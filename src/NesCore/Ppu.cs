@@ -37,6 +37,8 @@ public sealed partial class Ppu
     bool _odd;
     bool _preventVbl;
     int _warmup;
+    byte _maskLag1, _maskLag2;
+    int _ignoreVramRead;
     int _vDelay;
     ushort _vPending;
 
@@ -104,6 +106,8 @@ public sealed partial class Ppu
             if (!RenderingActive) _nes.Mapper.PpuAddressChanged((ushort)(V & 0x3FFF));
         }
         if (_warmup > 0) _warmup--;
+        if (_ignoreVramRead != 0) _ignoreVramRead--;
+        _maskLag1 = _maskLag2; _maskLag2 = Mask;
 
         if (++Dot > 340)
         {
@@ -128,7 +132,7 @@ public sealed partial class Ppu
         {
             if (dot == 1) Status &= 0x1F;
             if (dot != 0) RenderDot(sl, dot, true);
-            if (dot == 339 && _odd && (Mask & 0x18) != 0) Dot = 340;
+            if (dot == 339 && _odd && (_maskLag1 & 0x18) != 0) Dot = 340;
         }
         else if (sl == 241 && dot == 1)
         {
@@ -484,6 +488,8 @@ public sealed partial class Ppu
             }
             case 7:
             {
+                if (_ignoreVramRead != 0) return DecayedLatch(); // back-to-back $2007 read is ignored
+                _ignoreVramRead = 6;
                 int a = V & 0x3FFF;
                 byte r;
                 int refresh;

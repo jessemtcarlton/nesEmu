@@ -182,10 +182,10 @@ public sealed class Cpu
         Rd(PC);
         Push((byte)(PC >> 8));
         Push((byte)PC);
-        Push((byte)((P & ~FB) | FU));
-        P |= FI;
         ushort vec;
         if (_needNmi) { _needNmi = false; vec = 0xFFFA; } else vec = 0xFFFE;
+        Push((byte)((P & ~FB) | FU));
+        P |= FI;
         int lo = Rd(vec);
         int hi = Rd((ushort)(vec + 1));
         PC = (ushort)(lo | hi << 8);
@@ -385,14 +385,14 @@ public sealed class Cpu
                 Rd(PC++);
                 Push((byte)(PC >> 8));
                 Push((byte)PC);
-                Push((byte)(P | FB | FU));
-                P |= FI;
                 ushort vec;
                 if (_needNmi) { _needNmi = false; vec = 0xFFFA; } else vec = 0xFFFE;
+                Push((byte)(P | FB | FU));
+                P |= FI;
                 int lo = Rd(vec);
                 int hi = Rd((ushort)(vec + 1));
                 PC = (ushort)(lo | hi << 8);
-                break;
+                return; // no interrupt check right after BRK
             }
             case 0x48: Push(A); break;
             case 0x08: Push((byte)(P | FB | FU)); break;
