@@ -1,0 +1,192 @@
+using System.IO.Compression;
+using System.Text;
+using NesCore;
+
+// Headless test runner.
+//   NesTest nestest <nestest.nes> <nestest.log> [maxLines]
+//   NesTest blargg <rom-or-dir>... [--frames N] [--shots <dir>]   (blargg $6000 protocol; dirs searched recursively)
+//   NesTest shot <rom> <frames> <out.png> [--hold <buttons>@<frame>]
+//   NesTest frames <rom> <frames>                                   (speed benchmark)
+
+return args.Length == 0 ? Usage() : args[0] switch
+{
+    "nestest" => NesTest(args),
+    "blargg" => Blargg(args),
+    "shot" => Shot(args),
+    "frames" => Bench(args),
+    _ => Usage(),
+};
+
+static int Usage()
+{
+    Console.WriteLine("usage: nestest <rom> <log> | blargg <rom|dir>... [--frames N] [--shots dir] | shot <rom> <frames> <out.png> | frames <rom> <n>");
+    return 2;
+}
+
+static int NesTest(string[] a)
+{
+    var nes = new Nes();
+    nes.LoadCartridge(Cartridge.Load(nes, a[1]));
+    var lines = File.ReadAllLines(a[2]);
+    int max = a.Length > 3 ? int.Parse(a[3]) : lines.Length;
+    var cpu = nes.Cpu;
+    cpu.PC = 0xC000; cpu.SP = 0xFD; cpu.P = 0x24; cpu.A = cpu.X = cpu.Y = 0;
+    nes.CycleCount = 7;
+    for (int i = 0; i < Math.Min(max, lines.Length); i++)
+    {
+        string l = lines[i];
+        ushort pc = Convert.ToUInt16(l[..4], 16);
+        byte A = Hex(l, "A:"), X = Hex(l, "X:"), Y = Hex(l, "Y:"), P = Hex(l, "P:"), SP = Hex(l, "SP:");
+        long cyc = long.Parse(l[(l.IndexOf("CYC:") + 4)..].Trim());
+        string got = $"PC:{cpu.PC:X4} A:{cpu.A:X2} X:{cpu.X:X2} Y:{cpu.Y:X2} P:{cpu.P:X2} SP:{cpu.SP:X2} CYC:{nes.CycleCount}";
+        string exp = $"PC:{pc:X4} A:{A:X2} X:{X:X2} Y:{Y:X2} P:{P:X2} SP:{SP:X2} CYC:{cyc}";
+        if (got != exp)
+        {
+            Console.WriteLine($"MISMATCH at log line {i + 1}:\n  log: {l}\n  exp: {exp}\n  got: {got}");
+            if (i > 0) Console.WriteLine($"  prev log line: {lines[i - 1]}");
+            return 1;
+        }
+        cpu.Step();
+    }
+    Console.WriteLine($"nestest: all {Math.Min(max, lines.Length)} lines match. ($02={nes.Peek(2):X2} $03={nes.Peek(3):X2})");
+    return 0;
+
+    static byte Hex(string l, string key) { int i = l.IndexOf(key, 48); return Convert.ToByte(l.Substring(i + key.Length, 2), 16); }
+}
+
+static int Blargg(string[] a)
+{
+    int maxFrames = 60 * 60;
+    string? shots = null;
+    var roms = new List<string>();
+    for (int i = 1; i < a.Length; i++)
+    {
+        if (a[i] == "--frames") maxFrames = int.Parse(a[++i]);
+        else if (a[i] == "--shots") shots = a[++i];
+        else if (Directory.Exists(a[i])) roms.AddRange(Directory.GetFiles(a[i], "*.nes", SearchOption.AllDirectories).Order());
+        else roms.Add(a[i]);
+    }
+    if (shots != null) Directory.CreateDirectory(shots);
+    int pass = 0, fail = 0;
+    foreach (var rom in roms)
+    {
+        string result; bool ok;
+        try { (ok, result) = RunBlargg(rom, maxFrames, shots); }
+        catch (Exception e) { ok = false; result = "EXCEPTION " + e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace; }
+        if (ok) pass++; else fail++;
+        Console.WriteLine($"{(ok ? "PASS" : "FAIL")}  {rom}");
+        if (!ok) foreach (var line in result.Split('\n')) if (line.Trim().Length > 0) Console.WriteLine("        " + line.TrimEnd());
+    }
+    Console.WriteLine($"\n{pass} passed, {fail} failed");
+    return fail == 0 ? 0 : 1;
+}
+
+static (bool, string) RunBlargg(string rom, int maxFrames, string? shots)
+{
+    var nes = new Nes();
+    nes.LoadCartridge(Cartridge.Load(nes, rom));
+    bool started = false;
+    int resetAt = -1;
+    for (int f = 0; f < maxFrames; f++)
+    {
+        nes.RunFrame();
+        bool sig = nes.Peek(0x6001) == 0xDE && nes.Peek(0x6002) == 0xB0 && nes.Peek(0x6003) == 0x61;
+        if (!sig) continue;
+        byte st = nes.Peek(0x6000);
+        if (st == 0x80) { started = true; continue; }
+        if (st == 0x81)
+        {
+            if (resetAt < 0) resetAt = f + 10;
+            else if (f >= resetAt) { nes.Reset(); resetAt = -1; }
+            continue;
+        }
+        if (started)
+        {
+            string text = ReadText(nes);
+            if (shots != null) SavePng(nes.Ppu.FrameBuffer, Path.Combine(shots, Path.GetFileNameWithoutExtension(rom) + ".png"));
+            return (st == 0, $"status={st:X2}\n{text}");
+        }
+    }
+    if (shots != null) SavePng(nes.Ppu.FrameBuffer, Path.Combine(shots, Path.GetFileNameWithoutExtension(rom) + ".png"));
+    return (false, $"TIMEOUT after {maxFrames} frames (started={started}, $6000={nes.Peek(0x6000):X2}) PC={nes.Cpu.PC:X4}\n{ReadText(nes)}");
+}
+
+static string ReadText(Nes nes)
+{
+    var sb = new StringBuilder();
+    for (ushort p = 0x6004; p < 0x7000; p++) { byte b = nes.Peek(p); if (b == 0) break; sb.Append((char)b); }
+    return sb.ToString();
+}
+
+static int Shot(string[] a)
+{
+    var nes = new Nes();
+    nes.LoadCartridge(Cartridge.Load(nes, a[1]));
+    int frames = int.Parse(a[2]);
+    // optional: --press <buttonsHex>@<fromFrame>-<toFrame>  (may repeat)
+    var presses = new List<(byte b, int from, int to)>();
+    for (int i = 4; i < a.Length; i++)
+        if (a[i] == "--press")
+        {
+            var s = a[++i]; var parts = s.Split('@'); var r = parts[1].Split('-');
+            presses.Add((Convert.ToByte(parts[0], 16), int.Parse(r[0]), int.Parse(r[1])));
+        }
+    for (int f = 0; f < frames; f++)
+    {
+        byte b = 0;
+        foreach (var p in presses) if (f >= p.from && f <= p.to) b |= p.b;
+        nes.Pads[0].Buttons = b;
+        nes.RunFrame();
+    }
+    SavePng(nes.Ppu.FrameBuffer, a[3]);
+    Console.WriteLine($"saved {a[3]} after {frames} frames, PC={nes.Cpu.PC:X4}");
+    return 0;
+}
+
+static int Bench(string[] a)
+{
+    var nes = new Nes();
+    nes.LoadCartridge(Cartridge.Load(nes, a[1]));
+    int frames = int.Parse(a[2]);
+    var sw = System.Diagnostics.Stopwatch.StartNew();
+    for (int f = 0; f < frames; f++) nes.RunFrame();
+    Console.WriteLine($"{frames} frames in {sw.Elapsed.TotalSeconds:F2}s = {frames / sw.Elapsed.TotalSeconds:F1} fps");
+    return 0;
+}
+
+static void SavePng(uint[] argb, string path, int w = 256, int h = 240)
+{
+    var raw = new byte[h * (w * 3 + 1)];
+    int o = 0;
+    for (int y = 0; y < h; y++)
+    {
+        raw[o++] = 0;
+        for (int x = 0; x < w; x++)
+        {
+            uint c = argb[y * w + x];
+            raw[o++] = (byte)(c >> 16); raw[o++] = (byte)(c >> 8); raw[o++] = (byte)c;
+        }
+    }
+    using var ms = new MemoryStream();
+    using (var z = new ZLibStream(ms, CompressionLevel.Optimal, true)) z.Write(raw);
+    using var fs = File.Create(path);
+    fs.Write(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A });
+    var ihdr = new byte[13];
+    BE(ihdr, 0, (uint)w); BE(ihdr, 4, (uint)h); ihdr[8] = 8; ihdr[9] = 2;
+    Chunk(fs, "IHDR", ihdr); Chunk(fs, "IDAT", ms.ToArray()); Chunk(fs, "IEND", Array.Empty<byte>());
+
+    static void BE(byte[] b, int i, uint v) { b[i] = (byte)(v >> 24); b[i + 1] = (byte)(v >> 16); b[i + 2] = (byte)(v >> 8); b[i + 3] = (byte)v; }
+    static void Chunk(Stream s, string type, byte[] data)
+    {
+        var len = new byte[4]; BE(len, 0, (uint)data.Length); s.Write(len);
+        var td = new byte[4 + data.Length]; Encoding.ASCII.GetBytes(type).CopyTo(td, 0); data.CopyTo(td, 4);
+        s.Write(td);
+        var crc = new byte[4]; BE(crc, 0, Crc(td)); s.Write(crc);
+    }
+    static uint Crc(byte[] d)
+    {
+        uint c = 0xFFFFFFFF;
+        foreach (var b in d) { c ^= b; for (int k = 0; k < 8; k++) c = (c & 1) != 0 ? 0xEDB88320 ^ (c >> 1) : c >> 1; }
+        return ~c;
+    }
+}

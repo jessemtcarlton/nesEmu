@@ -1,0 +1,112 @@
+namespace NesCore;
+
+/// <summary>
+/// Cartridge board logic. Owns everything on the cartridge side of both buses:
+///   CPU $4020-$FFFF (PRG ROM/RAM, mapper registers)
+///   PPU $0000-$3EFF (CHR ROM/RAM at $0000-$1FFF, and nametables at $2000-$3EFF via CIRAM + mirroring,
+///   since on real hardware the cartridge controls CIRAM A10 / /CE).
+/// Palette RAM ($3F00-$3FFF) lives inside the PPU and never reaches the mapper.
+/// </summary>
+public abstract class Mapper
+{
+    protected readonly Nes Nes;
+    protected readonly Cartridge Cart;
+    protected byte[] PrgRam;
+    /// <summary>Console-internal 2KB nametable RAM plus 2KB extra for four-screen boards.</summary>
+    public readonly byte[] Ciram = new byte[0x1000];
+    public MirrorMode Mirroring;
+
+    protected Mapper(Nes nes, Cartridge cart)
+    {
+        Nes = nes;
+        Cart = cart;
+        PrgRam = new byte[cart.PrgRamSize];
+        Mirroring = cart.Mirroring;
+    }
+
+    public abstract string Name { get; }
+
+    public virtual void Reset(bool hard) { }
+
+    // ---------------- CPU side ----------------
+    /// <summary>Read $4020-$FFFF. Return -1 for open bus.</summary>
+    public abstract int CpuRead(ushort addr);
+    /// <summary>Side-effect-free read for debuggers. Override if CpuRead has side effects.</summary>
+    public virtual int CpuPeek(ushort addr) => CpuRead(addr);
+    public abstract void CpuWrite(ushort addr, byte value);
+    /// <summary>Called once at the start of every CPU cycle (M2). Use for cycle-based IRQ counters / filters.</summary>
+    public virtual void CpuCycle() { }
+    /// <summary>Cartridge IRQ line (true = asserted).</summary>
+    public virtual bool Irq => false;
+
+    // ---------------- PPU side ----------------
+    /// <summary>Pattern table read $0000-$1FFF.</summary>
+    public abstract byte ChrRead(ushort addr);
+    public abstract void ChrWrite(ushort addr, byte value);
+
+    /// <summary>
+    /// Called whenever the PPU drives a new address onto its bus (every rendering fetch, and when v changes via
+    /// $2006 / $2007). Used e.g. by MMC3 to watch A12. PpuRead/PpuWrite already call it.
+    /// </summary>
+    public virtual void PpuAddressChanged(ushort addr) { }
+
+    /// <summary>A PPU bus read of $0000-$3EFF (rendering fetch or $2007 access).</summary>
+    public virtual byte PpuRead(ushort addr)
+    {
+        addr &= 0x3FFF;
+        PpuAddressChanged(addr);
+        return addr < 0x2000 ? ChrRead(addr) : ReadNametable(addr);
+    }
+
+    public virtual void PpuWrite(ushort addr, byte value)
+    {
+        addr &= 0x3FFF;
+        PpuAddressChanged(addr);
+        if (addr < 0x2000) ChrWrite(addr, value);
+        else WriteNametable(addr, value);
+    }
+
+    /// <summary>Side-effect-free PPU read for viewers ($0000-$3EFF).</summary>
+    public virtual byte PpuPeek(ushort addr)
+    {
+        addr &= 0x3FFF;
+        return addr < 0x2000 ? ChrPeek(addr) : ReadNametable(addr);
+    }
+
+    /// <summary>Side-effect-free CHR read. Override if ChrRead has side effects (e.g. MMC2 latches).</summary>
+    public virtual byte ChrPeek(ushort addr) => ChrRead(addr);
+
+    protected virtual byte ReadNametable(ushort addr) => Ciram[NametableOffset(addr)];
+    protected virtual void WriteNametable(ushort addr, byte value) => Ciram[NametableOffset(addr)] = value;
+
+    /// <summary>Maps $2000-$3EFF to an offset in Ciram according to Mirroring.</summary>
+    protected int NametableOffset(ushort addr)
+    {
+        int a = addr & 0x0FFF;
+        int table = a >> 10, off = a & 0x3FF;
+        int page = Mirroring switch
+        {
+            MirrorMode.Horizontal => table >> 1,
+            MirrorMode.Vertical => table & 1,
+            MirrorMode.SingleScreenA => 0,
+            MirrorMode.SingleScreenB => 1,
+            _ => table,
+        };
+        return page * 0x400 + off;
+    }
+
+    // ---------------- helpers ----------------
+    protected int PrgRamRead(ushort addr) => PrgRam[(addr - 0x6000) % PrgRam.Length];
+    protected void PrgRamWrite(ushort addr, byte v) => PrgRam[(addr - 0x6000) % PrgRam.Length] = v;
+
+    /// <summary>Battery-backed save RAM (exposed for the UI to persist).</summary>
+    public byte[] SaveRam => PrgRam;
+
+    // ---------------- factory ----------------
+    public static Mapper Create(Nes nes, Cartridge cart) => cart.MapperNumber switch
+    {
+        0 => new Mappers.Mapper000(nes, cart),
+        _ => MapperRegistry.Create(nes, cart)
+            ?? throw new NotSupportedException($"Mapper {cart.MapperNumber} not supported"),
+    };
+}

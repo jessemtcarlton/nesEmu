@@ -1,0 +1,334 @@
+namespace NesCore;
+
+/// <summary>
+/// The NES motherboard: owns the chips, the CPU address bus, the master clock and DMA.
+///
+/// TIMING MODEL (NTSC): master clock = 21.477272 MHz. CPU cycle = 12 master clocks, PPU dot = 4 master clocks.
+/// Every call to CpuRead/CpuWrite is exactly ONE CPU cycle. The CPU must perform every bus access a real
+/// 6502 performs (including dummy reads/writes) and nothing else; time only advances through those calls.
+/// A cycle is split around the bus access (as in Mesen): for a read, the PPU is advanced 5 master clocks before
+/// the access and 7 after; for a write 7 before and 5 after. The APU and mapper are clocked once per cycle
+/// (at cycle start). At the end of every cycle the CPU samples its interrupt lines (Cpu.PollInterrupts).
+/// </summary>
+public sealed class Nes
+{
+    public readonly Cpu Cpu;
+    public readonly Ppu Ppu;
+    public readonly Apu Apu;
+    public readonly Controller[] Pads = { new Controller(), new Controller() };
+    public readonly byte[] Ram = new byte[0x800];
+
+    public Cartridge? Cart { get; private set; }
+    public Mapper Mapper => Cart!.Mapper;
+
+    /// <summary>Total CPU cycles executed since power on.</summary>
+    public long CycleCount;
+    /// <summary>Master clock (in master-clock ticks) at the current point within the CPU cycle.</summary>
+    public long MasterClock;
+    long _ppuClock;
+    /// <summary>PPU/CPU phase alignment in master clocks (subtracted from the PPU target).</summary>
+    public int PpuOffset = 1;
+
+    /// <summary>Last value seen on the CPU data bus (open bus).</summary>
+    public byte OpenBus;
+
+    // ---- DMA state (Mesen-style unified OAM/DMC DMA unit) ----
+    bool _needHalt, _needDummyRead, _spriteDmaTransfer, _dmcDmaRunning, _abortDmcDma;
+    byte _spriteDmaPage;
+
+    public Nes()
+    {
+        Cpu = new Cpu(this);
+        Ppu = new Ppu(this);
+        Apu = new Apu(this);
+    }
+
+    public bool IsLoaded => Cart != null;
+
+    public void LoadCartridge(Cartridge cart)
+    {
+        Cart = cart;
+        PowerOn();
+    }
+
+    public void PowerOn()
+    {
+        Array.Clear(Ram);
+        CycleCount = 0;
+        MasterClock = 0;
+        _ppuClock = 0;
+        OpenBus = 0;
+        _needHalt = _needDummyRead = _spriteDmaTransfer = _dmcDmaRunning = _abortDmcDma = false;
+        Mapper.Reset(true);
+        Ppu.Reset(true);
+        Apu.Reset(true);
+        Cpu.Reset(true);
+    }
+
+    /// <summary>Soft reset (reset button).</summary>
+    public void Reset()
+    {
+        _needHalt = _needDummyRead = _spriteDmaTransfer = _dmcDmaRunning = _abortDmcDma = false;
+        Mapper.Reset(false);
+        Ppu.Reset(false);
+        Apu.Reset(false);
+        Cpu.Reset(false);
+    }
+
+    /// <summary>Runs until the PPU signals a completed frame (start of vblank).</summary>
+    public void RunFrame()
+    {
+        if (Cart == null) return;
+        long frame = Ppu.FrameCount;
+        while (Ppu.FrameCount == frame)
+            Cpu.Step();
+    }
+
+    // =====================================================================================
+    //  CPU bus (each call = one CPU cycle)
+    // =====================================================================================
+
+    public byte CpuRead(ushort addr)
+    {
+        if (_needHalt) ProcessPendingDma(addr);
+        StartCycle(true);
+        byte v = ReadBus(addr);
+        EndCycle(true);
+        return v;
+    }
+
+    public void CpuWrite(ushort addr, byte value)
+    {
+        StartCycle(false);
+        WriteBus(addr, value);
+        EndCycle(false);
+    }
+
+    void StartCycle(bool forRead)
+    {
+        MasterClock += forRead ? 5 : 7;
+        CycleCount++;
+        RunPpu();
+        Mapper.CpuCycle();
+        Apu.Step();
+    }
+
+    void EndCycle(bool forRead)
+    {
+        MasterClock += forRead ? 7 : 5;
+        RunPpu();
+        Cpu.PollInterrupts();
+    }
+
+    void RunPpu()
+    {
+        long target = MasterClock - PpuOffset;
+        while (_ppuClock + 4 <= target)
+        {
+            Ppu.Step();
+            _ppuClock += 4;
+        }
+    }
+
+    /// <summary>Interrupt request line (active high here): APU frame/DMC IRQ or cartridge IRQ.</summary>
+    public bool IrqLine => Apu.Irq || Mapper.Irq;
+    /// <summary>NMI line from the PPU (CPU edge-detects it).</summary>
+    public bool NmiLine => Ppu.NmiLine;
+
+    byte ReadBus(ushort addr)
+    {
+        byte v;
+        if (addr < 0x2000) v = Ram[addr & 0x7FF];
+        else if (addr < 0x4000) v = Ppu.ReadRegister(addr);
+        else if (addr < 0x4020)
+        {
+            switch (addr)
+            {
+                case 0x4015:
+                    // $4015 is internal to the 2A03: it does not update the external data bus (bit 5 is open bus)
+                    return (byte)((Apu.ReadStatus() & 0xDF) | (OpenBus & 0x20));
+                case 0x4016: v = (byte)((OpenBus & 0xE0) | Pads[0].Read()); break;
+                case 0x4017: v = (byte)((OpenBus & 0xE0) | Pads[1].Read()); break;
+                default: v = OpenBus; break;
+            }
+        }
+        else
+        {
+            int r = Mapper.CpuRead(addr);
+            v = r < 0 ? OpenBus : (byte)r;
+        }
+        OpenBus = v;
+        return v;
+    }
+
+    void WriteBus(ushort addr, byte value)
+    {
+        OpenBus = value;
+        if (addr < 0x2000) Ram[addr & 0x7FF] = value;
+        else if (addr < 0x4000) Ppu.WriteRegister(addr, value);
+        else if (addr < 0x4020)
+        {
+            if (addr == 0x4014)
+            {
+                _spriteDmaPage = value;
+                _spriteDmaTransfer = true;
+                _needHalt = true;
+            }
+            else if (addr == 0x4016)
+            {
+                Pads[0].Write(value);
+                Pads[1].Write(value);
+            }
+            else
+            {
+                Apu.WriteRegister(addr, value); // $4000-$4013, $4015, $4017 (others ignored by APU)
+            }
+        }
+        else Mapper.CpuWrite(addr, value);
+    }
+
+    /// <summary>Side-effect-free read for debuggers / memory viewer.</summary>
+    public byte Peek(ushort addr)
+    {
+        if (Cart == null) return 0;
+        if (addr < 0x2000) return Ram[addr & 0x7FF];
+        if (addr < 0x4000) return Ppu.PeekRegister(addr);
+        if (addr < 0x4020)
+        {
+            if (addr == 0x4015) return Apu.PeekStatus();
+            if (addr == 0x4016) return (byte)((OpenBus & 0xE0) | Pads[0].Peek());
+            if (addr == 0x4017) return (byte)((OpenBus & 0xE0) | Pads[1].Peek());
+            return OpenBus;
+        }
+        int r = Mapper.CpuPeek(addr);
+        return r < 0 ? OpenBus : (byte)r;
+    }
+
+    /// <summary>Debugger write without bus side effects where possible (RAM / cartridge only).</summary>
+    public void Poke(ushort addr, byte value)
+    {
+        if (addr < 0x2000) Ram[addr & 0x7FF] = value;
+        else if (addr >= 0x6000 && addr < 0x8000) Mapper.CpuWrite(addr, value);
+    }
+
+    // =====================================================================================
+    //  DMA (OAM $4014 and DMC sample fetch). Halts the CPU on its next read cycle.
+    // =====================================================================================
+
+    /// <summary>Called by the APU when the DMC sample buffer is empty and bytes remain.</summary>
+    public void StartDmcDma()
+    {
+        _dmcDmaRunning = true;
+        _needDummyRead = true;
+        _needHalt = true;
+    }
+
+    /// <summary>Called by the APU when DMC is disabled via $4015 while a DMA may be pending.</summary>
+    public void StopDmcDma()
+    {
+        if (_dmcDmaRunning)
+        {
+            if (_needHalt)
+            {
+                _dmcDmaRunning = false;
+                _needDummyRead = false;
+                _needHalt = false;
+            }
+            else
+            {
+                _abortDmcDma = true;
+            }
+        }
+    }
+
+    void DmaCycleStart()
+    {
+        if (_abortDmcDma)
+        {
+            _dmcDmaRunning = false;
+            _abortDmcDma = false;
+            _needDummyRead = false;
+            _needHalt = false;
+        }
+        else if (_needHalt) _needHalt = false;
+        else if (_needDummyRead) _needDummyRead = false;
+        StartCycle(true);
+    }
+
+    void ProcessPendingDma(ushort readAddress)
+    {
+        if (!_needHalt) return;
+
+        // Halt cycle: the CPU's pending read is performed (and ignored)
+        StartCycle(true);
+        if (_abortDmcDma)
+        {
+            _dmcDmaRunning = false;
+            _abortDmcDma = false;
+            if (!_spriteDmaTransfer)
+            {
+                // DMC DMA cancelled and no OAM DMA about to start: stop processing DMA entirely
+                _needHalt = false;
+                _needDummyRead = false;
+                EndCycle(true);
+                return;
+            }
+        }
+        _needHalt = false;
+        ReadBus(readAddress);
+        EndCycle(true);
+
+        ushort spriteDmaCounter = 0;
+        byte spriteReadAddr = 0;
+        byte readValue = 0;
+        bool skipDummyReads = readAddress == 0x4016 || readAddress == 0x4017;
+
+        while (_dmcDmaRunning || _spriteDmaTransfer)
+        {
+            bool getCycle = (CycleCount & 1) == 0;
+            if (getCycle)
+            {
+                if (_dmcDmaRunning && !_needHalt && !_needDummyRead)
+                {
+                    DmaCycleStart();
+                    readValue = ReadBus(Apu.DmcReadAddress);
+                    EndCycle(true);
+                    _dmcDmaRunning = false;
+                    _abortDmcDma = false;
+                    Apu.SetDmcReadBuffer(readValue);
+                }
+                else if (_spriteDmaTransfer)
+                {
+                    DmaCycleStart();
+                    readValue = ReadBus((ushort)(_spriteDmaPage * 0x100 + spriteReadAddr));
+                    EndCycle(true);
+                    spriteReadAddr++;
+                    spriteDmaCounter++;
+                }
+                else
+                {
+                    DmaCycleStart();
+                    if (!skipDummyReads) ReadBus(readAddress);
+                    EndCycle(true);
+                }
+            }
+            else
+            {
+                if (_spriteDmaTransfer && (spriteDmaCounter & 1) != 0)
+                {
+                    DmaCycleStart();
+                    WriteBus(0x2004, readValue);
+                    EndCycle(true);
+                    spriteDmaCounter++;
+                    if (spriteDmaCounter == 0x200) _spriteDmaTransfer = false;
+                }
+                else
+                {
+                    DmaCycleStart();
+                    if (!skipDummyReads) ReadBus(readAddress);
+                    EndCycle(true);
+                }
+            }
+        }
+    }
+}

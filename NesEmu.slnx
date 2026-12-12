@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/NesCore/NesCore.csproj" />
+  <Project Path="src/NesEmu/NesEmu.csproj" />
+  <Project Path="tools/NesTest/NesTest.csproj" />
+</Solution>
