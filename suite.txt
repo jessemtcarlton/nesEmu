@@ -15,3 +15,13 @@ testroms/oam_stress
 testroms/mmc3_test_2/rom_singles
 testroms/dmc_dma_during_read4
 testroms/sprdma_and_dmc_dma
+testroms/sprite_hit_tests_2005.10.05
+testroms/sprite_overflow_tests
+testroms/blargg_ppu_tests_2005.09.15b
+testroms/vbl_nmi_timing
+testroms/cpu_timing_test6
+testroms/blargg_nes_cpu_test5
+testroms/mmc3_irq_tests
+testroms/blargg_apu_2005.07.30
+testroms/branch_timing_tests
+testroms/cpu_dummy_reads

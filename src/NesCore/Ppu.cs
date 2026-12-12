@@ -85,12 +85,19 @@ public sealed partial class Ppu
             _latch = 0;
             FrameCount = 0;
             Array.Clear(_latchRefresh);
-            Array.Clear(PaletteRam);
+            PowerUpPalette.CopyTo(PaletteRam, 0);
             Array.Clear(Oam);
             Array.Clear(FrameBuffer);
             Array.Clear(_sec);
         }
     }
+
+    /// <summary>Palette RAM contents at power-up on a real 2C02 (from blargg's power_up_palette test).</summary>
+    static readonly byte[] PowerUpPalette =
+    {
+        0x09, 0x01, 0x00, 0x01, 0x00, 0x02, 0x02, 0x0D, 0x08, 0x10, 0x08, 0x24, 0x00, 0x00, 0x04, 0x2C,
+        0x09, 0x01, 0x34, 0x03, 0x00, 0x04, 0x00, 0x14, 0x08, 0x3A, 0x00, 0x02, 0x00, 0x20, 0x2C, 0x08,
+    };
 
     /// <summary>NMI output (level): vblank flag && NMI enable. CPU edge-detects.</summary>
     public bool NmiLine => (Status & Ctrl & 0x80) != 0;

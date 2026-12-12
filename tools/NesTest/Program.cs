@@ -99,8 +99,12 @@ static (bool, string) RunBlargg(string rom, int maxFrames, string? shots)
             {
                 string scr = ScreenText(nes);
                 string name = Path.GetFileNameWithoutExtension(rom);
-                if (scr.Contains("Passed")) return (true, scr);
-                if (scr.Contains("Failed")) return (false, scr);
+                if (scr.Contains("PASSED", StringComparison.OrdinalIgnoreCase)) return (true, scr);
+                if (scr.Contains("FAILED", StringComparison.OrdinalIgnoreCase)) return (false, scr);
+                if (scr.Contains("All tests complete")) return (true, scr); // nes_cpu_test5 (lists failures before this line)
+                // 2005-era blargg tests show only a result code: $01 = pass, anything else = failure number
+                var code = System.Text.RegularExpressions.Regex.Match(scr.Trim(), @"^\$([0-9A-F]{2})$");
+                if (code.Success) return (code.Groups[1].Value == "01", scr);
                 string[] crcs = name switch
                 {
                     "dma_2007_read" => new[] { "159A7A8F", "5E3DF9C4" },

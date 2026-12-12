@@ -340,6 +340,17 @@ public sealed class Apu
         // behaves as if the last written $4017 value was rewritten
         _fcNewValue = _fcMode != 0 ? 0x80 : 0;
         _fcDelay = 3;
+        // blargg: after reset/power-up the APU acts as if $4017 was written 9-12 clocks before the first
+        // instruction. The CPU reset sequence provides 7 clocks; pre-run the frame counter for the rest.
+        for (int i = 0; i < 4; i++)
+        {
+            _fcCycle++;
+            if (_fcNewValue >= 0 && --_fcDelay <= 0)
+            {
+                _fcMode = (_fcNewValue & 0x80) != 0 ? 1 : 0;
+                _fcNewValue = -1; _fcStep = 0; _fcCycle = 0;
+            }
+        }
         if (hard) lock (_lock) { _ringHead = _ringCount = 0; }
         _acc = 0; _accN = 0; _phase = 0;
     }
