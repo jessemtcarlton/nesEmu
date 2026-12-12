@@ -1,13 +1,12 @@
 namespace NesCore;
 
 /// <summary>
-/// Ricoh 2C02 PPU. STUB — to be implemented by the PPU agent.
-/// CONTRACT:
+/// Ricoh 2C02 PPU (NTSC), dot-accurate.
 ///  * Step() advances exactly one PPU dot (341 dots x 262 scanlines, odd-frame skip when rendering).
 ///  * Memory: pattern tables + nametables via _nes.Mapper.PpuRead/PpuWrite ($0000-$3EFF), palette RAM internal.
-///  * FrameCount increments when a frame is complete (at the start of vblank, scanline 241 dot 1).
+///  * FrameCount increments at the start of vblank (scanline 241 dot 1).
 /// </summary>
-public sealed class Ppu
+public sealed partial class Ppu
 {
     readonly Nes _nes;
 
@@ -26,27 +25,572 @@ public sealed class Ppu
     public byte FineX;
     public bool W;
 
+    /// <summary>Scroll position in the 2x2 nametable space (0-511 / 0-479) captured at scanline 0.</summary>
+    public int FrameScrollX, FrameScrollY;
+    /// <summary>OAMADDR ($2003).</summary>
+    public byte OamAddr;
+
+    // ---- internal state ----
+    byte _readBuffer;
+    byte _latch;
+    readonly long[] _latchRefresh = new long[8];
+    bool _odd;
+    bool _preventVbl;
+    int _warmup;
+    int _vDelay;
+    ushort _vPending;
+
+    // background pipeline
+    byte _ntByte, _atBits, _tileLo, _tileHi;
+    int _bgLo, _bgHi, _atLo, _atHi;
+
+    // sprite evaluation
+    readonly byte[] _sec = new byte[32];
+    int _secAddr, _sprAddrH, _sprAddrL, _overflowBug;
+    bool _spriteInRange, _oamCopyDone, _sprite0Added;
+    byte _oamCopyBuffer;
+    int _evalCount;
+    bool _evalSprite0;
+
+    // sprite rendering (for the current line)
+    int _lineSprites;
+    bool _lineSprite0;
+    readonly byte[] _sprLo = new byte[8], _sprHi = new byte[8], _sprAttr = new byte[8], _sprX = new byte[8];
+    int _sprAddr;
+
+    // mask derived
+    int _greyMask = 0x3F, _emph;
+
     public Ppu(Nes nes) { _nes = nes; }
 
-    public void Reset(bool hard) { Scanline = 0; Dot = 0; }
-
-    public void Step()
+    public void Reset(bool hard)
     {
-        if (++Dot > 340)
+        Scanline = 0; Dot = 0;
+        Ctrl = 0; Mask = 0; W = false;
+        _greyMask = 0x3F; _emph = 0;
+        _readBuffer = 0;
+        _odd = false;
+        _preventVbl = false;
+        _vDelay = 0;
+        _warmup = 29658 * 3;
+        _lineSprites = 0; _lineSprite0 = false;
+        _evalCount = 0; _evalSprite0 = false;
+        Status = 0;
+        if (hard)
         {
-            Dot = 0;
-            if (++Scanline > 261) Scanline = 0;
+            V = 0; T = 0; FineX = 0;
+            OamAddr = 0;
+            _latch = 0;
+            FrameCount = 0;
+            Array.Clear(_latchRefresh);
+            Array.Clear(PaletteRam);
+            Array.Clear(Oam);
+            Array.Clear(FrameBuffer);
+            Array.Clear(_sec);
         }
-        if (Scanline == 241 && Dot == 1) FrameCount++;
     }
 
     /// <summary>NMI output (level): vblank flag && NMI enable. CPU edge-detects.</summary>
-    public bool NmiLine => false;
+    public bool NmiLine => (Status & Ctrl & 0x80) != 0;
 
-    public byte ReadRegister(ushort addr) => 0;
-    public void WriteRegister(ushort addr, byte value) { }
+    // =====================================================================================
+    //  Per-dot step
+    // =====================================================================================
+    public void Step()
+    {
+        if (_vDelay != 0 && --_vDelay == 0)
+        {
+            V = _vPending;
+            if (!RenderingActive) _nes.Mapper.PpuAddressChanged((ushort)(V & 0x3FFF));
+        }
+        if (_warmup > 0) _warmup--;
+
+        if (++Dot > 340)
+        {
+            Dot = 0;
+            if (++Scanline > 261) { Scanline = 0; _odd = !_odd; }
+        }
+        int sl = Scanline, dot = Dot;
+
+        if (sl < 240)
+        {
+            if (dot != 0)
+            {
+                if (sl == 0 && dot == 1)
+                {
+                    FrameScrollX = (((T & 0x1F) << 3) | FineX) + (((T >> 10) & 1) << 8);
+                    FrameScrollY = ((T >> 5) & 0x1F) * 8 + ((T >> 12) & 7) + ((T >> 11) & 1) * 240;
+                }
+                RenderDot(sl, dot, false);
+            }
+        }
+        else if (sl == 261)
+        {
+            if (dot == 1) Status &= 0x1F;
+            if (dot != 0) RenderDot(sl, dot, true);
+            if (dot == 339 && _odd && (Mask & 0x18) != 0) Dot = 340;
+        }
+        else if (sl == 241 && dot == 1)
+        {
+            if (!_preventVbl) Status |= 0x80;
+            _preventVbl = false;
+            FrameCount++;
+        }
+    }
+
+    void RenderDot(int sl, int dot, bool pre)
+    {
+        bool rend = (Mask & 0x18) != 0;
+
+        if (dot <= 256)
+        {
+            if (!pre) DrawPixel(sl, dot - 1, rend);
+            if (!rend) return;
+
+            if (!pre)
+            {
+                if (dot <= 64)
+                {
+                    if (dot == 1) _oamCopyBuffer = 0xFF;
+                    if ((dot & 1) == 0) _sec[(dot >> 1) - 1] = 0xFF;
+                }
+                else EvaluateSprites(sl, dot);
+            }
+
+            BgFetch(dot);
+            if ((dot & 7) == 0)
+            {
+                IncX();
+                if (dot == 256) IncY();
+            }
+            _bgLo <<= 1; _bgHi <<= 1; _atLo <<= 1; _atHi <<= 1;
+        }
+        else if (dot <= 320)
+        {
+            if (!rend) return;
+            if (dot == 257)
+            {
+                V = (ushort)((V & ~0x041F) | (T & 0x041F));
+                if (pre) { _lineSprites = 0; _lineSprite0 = false; }
+                else { _lineSprites = _evalCount; _lineSprite0 = _evalSprite0; }
+            }
+            else if (pre && dot >= 280 && dot <= 304)
+            {
+                V = (ushort)((V & ~0x7BE0) | (T & 0x7BE0));
+            }
+            OamAddr = 0;
+            FetchSprite(dot - 257, pre);
+        }
+        else if (dot <= 336)
+        {
+            if (!rend) return;
+            BgFetch(dot);
+            if ((dot & 7) == 0) IncX();
+            _bgLo <<= 1; _bgHi <<= 1; _atLo <<= 1; _atHi <<= 1;
+        }
+        else
+        {
+            if (!rend) return;
+            if (dot == 337) ReloadShifters();
+            if (dot == 337 || dot == 339)
+                _ntByte = _nes.Mapper.PpuRead((ushort)(0x2000 | (V & 0xFFF)));
+        }
+    }
+
+    /// <summary>One background fetch step (reads happen on the first dot of each 2-dot access).</summary>
+    void BgFetch(int dot)
+    {
+        switch (dot & 7)
+        {
+            case 1:
+                if (dot != 1 && dot != 321) ReloadShifters();
+                _ntByte = _nes.Mapper.PpuRead((ushort)(0x2000 | (V & 0xFFF)));
+                break;
+            case 3:
+            {
+                int v = V;
+                byte at = _nes.Mapper.PpuRead((ushort)(0x23C0 | (v & 0xC00) | ((v >> 4) & 0x38) | ((v >> 2) & 7)));
+                _atBits = (byte)((at >> (((v >> 4) & 4) | (v & 2))) & 3);
+                break;
+            }
+            case 5:
+                _tileLo = _nes.Mapper.PpuRead((ushort)(((Ctrl & 0x10) << 8) + (_ntByte << 4) + ((V >> 12) & 7)));
+                break;
+            case 7:
+                _tileHi = _nes.Mapper.PpuRead((ushort)(((Ctrl & 0x10) << 8) + (_ntByte << 4) + ((V >> 12) & 7) + 8));
+                break;
+        }
+    }
+
+    void ReloadShifters()
+    {
+        _bgLo = (_bgLo & 0xFF00) | _tileLo;
+        _bgHi = (_bgHi & 0xFF00) | _tileHi;
+        _atLo = (_atLo & 0xFF00) | ((_atBits & 1) != 0 ? 0xFF : 0);
+        _atHi = (_atHi & 0xFF00) | ((_atBits & 2) != 0 ? 0xFF : 0);
+    }
+
+    void IncX()
+    {
+        int v = V;
+        if ((v & 0x1F) == 31) v = (v & ~0x1F) ^ 0x400; else v++;
+        V = (ushort)v;
+    }
+
+    void IncY()
+    {
+        int v = V;
+        if ((v & 0x7000) != 0x7000) v += 0x1000;
+        else
+        {
+            v &= ~0x7000;
+            int y = (v & 0x3E0) >> 5;
+            if (y == 29) { y = 0; v ^= 0x800; }
+            else if (y == 31) y = 0;
+            else y++;
+            v = (v & ~0x3E0) | (y << 5);
+        }
+        V = (ushort)v;
+    }
+
+    // =====================================================================================
+    //  Pixel output
+    // =====================================================================================
+    void DrawPixel(int sl, int x, bool rend)
+    {
+        int idx;
+        if (!rend)
+        {
+            idx = (V & 0x3F00) == 0x3F00 ? PaletteIndex(V) : 0;
+        }
+        else
+        {
+            int mask = Mask;
+            int bgPix = 0, bgPal = 0;
+            if ((mask & 8) != 0 && (x >= 8 || (mask & 2) != 0))
+            {
+                int sh = 15 - FineX;
+                bgPix = (((_bgHi >> sh) & 1) << 1) | ((_bgLo >> sh) & 1);
+                if (bgPix != 0) bgPal = (((_atHi >> sh) & 1) << 1) | ((_atLo >> sh) & 1);
+            }
+            int sprPix = 0, sprAttr = 0;
+            if (_lineSprites != 0 && (mask & 0x10) != 0 && (x >= 8 || (mask & 4) != 0))
+            {
+                for (int i = 0; i < _lineSprites; i++)
+                {
+                    int off = x - _sprX[i];
+                    if ((uint)off < 8)
+                    {
+                        int b = 7 - off;
+                        int p = (((_sprHi[i] >> b) & 1) << 1) | ((_sprLo[i] >> b) & 1);
+                        if (p != 0)
+                        {
+                            sprPix = p; sprAttr = _sprAttr[i];
+                            if (i == 0 && _lineSprite0 && bgPix != 0 && x != 255) Status |= 0x40;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (sprPix != 0 && (bgPix == 0 || (sprAttr & 0x20) == 0)) idx = 0x10 | ((sprAttr & 3) << 2) | sprPix;
+            else if (bgPix != 0) idx = (bgPal << 2) | bgPix;
+            else idx = 0;
+        }
+        FrameBuffer[sl * Width + x] = ColorTable[_emph | (PaletteRam[idx] & _greyMask)];
+    }
+
+    // =====================================================================================
+    //  Sprites
+    // =====================================================================================
+    void EvaluateSprites(int sl, int dot)
+    {
+        if (dot == 65)
+        {
+            _sprite0Added = false; _spriteInRange = false; _secAddr = 0; _overflowBug = 0; _oamCopyDone = false;
+            _sprAddrH = (OamAddr >> 2) & 0x3F; _sprAddrL = OamAddr & 3;
+        }
+
+        if ((dot & 1) != 0)
+        {
+            _oamCopyBuffer = Oam[OamAddr];
+            return;
+        }
+
+        int height = (Ctrl & 0x20) != 0 ? 16 : 8;
+        if (_oamCopyDone)
+        {
+            _sprAddrH = (_sprAddrH + 1) & 0x3F;
+            if (_secAddr >= 0x20) _oamCopyBuffer = _sec[_secAddr & 0x1F];
+        }
+        else
+        {
+            if (!_spriteInRange && sl >= _oamCopyBuffer && sl < _oamCopyBuffer + height) _spriteInRange = true;
+            if (_secAddr < 0x20)
+            {
+                _sec[_secAddr] = _oamCopyBuffer;
+                if (_spriteInRange)
+                {
+                    _sprAddrL++;
+                    _secAddr++;
+                    if (_sprAddrH == 0) _sprite0Added = true;
+                    if ((_secAddr & 3) == 0)
+                    {
+                        _spriteInRange = false;
+                        _sprAddrL = 0;
+                        _sprAddrH = (_sprAddrH + 1) & 0x3F;
+                        if (_sprAddrH == 0) _oamCopyDone = true;
+                    }
+                }
+                else
+                {
+                    _sprAddrH = (_sprAddrH + 1) & 0x3F;
+                    if (_sprAddrH == 0) _oamCopyDone = true;
+                }
+            }
+            else
+            {
+                _oamCopyBuffer = _sec[_secAddr & 0x1F];
+                if (_spriteInRange)
+                {
+                    Status |= 0x20;
+                    _sprAddrL++;
+                    if (_sprAddrL == 4) { _sprAddrH = (_sprAddrH + 1) & 0x3F; _sprAddrL = 0; }
+                    if (_overflowBug == 0) _overflowBug = 3;
+                    else
+                    {
+                        _overflowBug--;
+                        if (_overflowBug == 0) { _oamCopyDone = true; _sprAddrL = 0; }
+                    }
+                }
+                else
+                {
+                    _sprAddrH = (_sprAddrH + 1) & 0x3F;
+                    _sprAddrL = (_sprAddrL + 1) & 3;
+                    if (_sprAddrH == 0) _oamCopyDone = true;
+                }
+            }
+        }
+        OamAddr = (byte)((_sprAddrL & 3) | (_sprAddrH << 2));
+
+        if (dot == 256)
+        {
+            _evalSprite0 = _sprite0Added;
+            _evalCount = Math.Min(_secAddr >> 2, 8);
+        }
+    }
+
+    /// <summary>Sprite fetch phase, i = dot - 257 (0..63).</summary>
+    void FetchSprite(int i, bool pre)
+    {
+        int phase = i & 7;
+        if ((phase & 1) != 0) return;
+        var m = _nes.Mapper;
+        int slot = i >> 3;
+        switch (phase)
+        {
+            case 0: m.PpuRead((ushort)(0x2000 | (V & 0xFFF))); break;
+            case 2:
+            {
+                int v = V;
+                m.PpuRead((ushort)(0x23C0 | (v & 0xC00) | ((v >> 4) & 0x38) | ((v >> 2) & 7)));
+                break;
+            }
+            case 4:
+            {
+                bool tall = (Ctrl & 0x20) != 0;
+                if (!pre && slot < _evalCount)
+                {
+                    int s = slot * 4;
+                    int y = _sec[s], tile = _sec[s + 1], attr = _sec[s + 2];
+                    int row = Scanline - y;
+                    if ((attr & 0x80) != 0) row = (tall ? 15 : 7) - row;
+                    if (tall) _sprAddr = ((tile & 1) << 12) + ((tile & 0xFE) << 4) + ((row & 8) << 1) + (row & 7);
+                    else _sprAddr = ((Ctrl & 8) << 9) + (tile << 4) + row;
+                    _sprAttr[slot] = (byte)attr;
+                    _sprX[slot] = _sec[s + 3];
+                    byte lo = m.PpuRead((ushort)_sprAddr);
+                    _sprLo[slot] = (attr & 0x40) != 0 ? ReverseBits[lo] : lo;
+                }
+                else
+                {
+                    // empty slot: dummy fetch of tile $FF (MMC3 counts these A12 rises)
+                    _sprAddr = tall ? 0x1FE0 : ((Ctrl & 8) << 9) + 0xFF0;
+                    m.PpuRead((ushort)_sprAddr);
+                    _sprLo[slot] = 0; _sprHi[slot] = 0; _sprAttr[slot] = 0; _sprX[slot] = 0xFF;
+                }
+                break;
+            }
+            case 6:
+            {
+                byte hi = m.PpuRead((ushort)(_sprAddr + 8));
+                if (!pre && slot < _evalCount)
+                    _sprHi[slot] = (_sprAttr[slot] & 0x40) != 0 ? ReverseBits[hi] : hi;
+                break;
+            }
+        }
+    }
+
+    // =====================================================================================
+    //  Registers
+    // =====================================================================================
+    void SetLatch(byte value, int bitMask)
+    {
+        _latch = (byte)((_latch & ~bitMask) | (value & bitMask));
+        for (int b = 0; b < 8; b++) if ((bitMask & (1 << b)) != 0) _latchRefresh[b] = FrameCount;
+    }
+
+    byte DecayedLatch()
+    {
+        for (int b = 0; b < 8; b++)
+            if ((_latch & (1 << b)) != 0 && FrameCount - _latchRefresh[b] > 36) _latch &= (byte)~(1 << b);
+        return _latch;
+    }
+
+    bool RenderingActive => (Mask & 0x18) != 0 && (Scanline < 240 || Scanline == 261);
+
+    public byte ReadRegister(ushort addr)
+    {
+        switch (addr & 7)
+        {
+            case 2:
+            {
+                byte r = (byte)((Status & 0xE0) | (DecayedLatch() & 0x1F));
+                SetLatch(r, 0xE0);
+                Status &= 0x7F;
+                W = false;
+                if (Scanline == 241 && Dot == 0) _preventVbl = true;
+                return r;
+            }
+            case 4:
+            {
+                byte r;
+                if (RenderingActive)
+                {
+                    if (Dot >= 257 && Dot <= 320)
+                    {
+                        int step = (Dot - 257) % 8;
+                        if (step > 3) step = 3;
+                        _oamCopyBuffer = _sec[((Dot - 257) / 8 * 4 + step) & 0x1F];
+                    }
+                    r = _oamCopyBuffer;
+                }
+                else
+                {
+                    r = Oam[OamAddr];
+                    if ((OamAddr & 3) == 2) r &= 0xE3;
+                }
+                SetLatch(r, 0xFF);
+                return r;
+            }
+            case 7:
+            {
+                int a = V & 0x3FFF;
+                byte r;
+                int refresh;
+                if (a >= 0x3F00)
+                {
+                    r = (byte)((PaletteRam[PaletteIndex((ushort)a)] & _greyMask) | (DecayedLatch() & 0xC0));
+                    _readBuffer = _nes.Mapper.PpuRead((ushort)(a & 0x2FFF));
+                    refresh = 0x3F;
+                }
+                else
+                {
+                    r = _readBuffer;
+                    _readBuffer = _nes.Mapper.PpuRead((ushort)a);
+                    refresh = 0xFF;
+                }
+                SetLatch(r, refresh);
+                IncrementV();
+                return r;
+            }
+            default:
+                return DecayedLatch();
+        }
+    }
+
+    void IncrementV()
+    {
+        if (RenderingActive) { IncX(); IncY(); }
+        else
+        {
+            V = (ushort)((V + ((Ctrl & 4) != 0 ? 32 : 1)) & 0x7FFF);
+            _nes.Mapper.PpuAddressChanged((ushort)(V & 0x3FFF));
+        }
+    }
+
+    public void WriteRegister(ushort addr, byte value)
+    {
+        SetLatch(value, 0xFF);
+        switch (addr & 7)
+        {
+            case 0:
+                if (_warmup > 0) return;
+                Ctrl = value;
+                T = (ushort)((T & 0xF3FF) | ((value & 3) << 10));
+                break;
+            case 1:
+                if (_warmup > 0) return;
+                Mask = value;
+                _greyMask = (value & 1) != 0 ? 0x30 : 0x3F;
+                _emph = (value & 0xE0) << 1;
+                break;
+            case 3:
+                OamAddr = value;
+                break;
+            case 4:
+                if (RenderingActive) OamAddr += 4;
+                else
+                {
+                    if ((OamAddr & 3) == 2) value &= 0xE3;
+                    Oam[OamAddr++] = value;
+                }
+                break;
+            case 5:
+                if (_warmup > 0) return;
+                if (!W)
+                {
+                    T = (ushort)((T & ~0x1F) | (value >> 3));
+                    FineX = (byte)(value & 7);
+                }
+                else
+                {
+                    T = (ushort)((T & ~0x73E0) | ((value & 7) << 12) | ((value >> 3) << 5));
+                }
+                W = !W;
+                break;
+            case 6:
+                if (_warmup > 0) return;
+                if (!W) T = (ushort)((T & 0x00FF) | ((value & 0x3F) << 8));
+                else
+                {
+                    T = (ushort)((T & 0xFF00) | value);
+                    _vPending = T;
+                    _vDelay = 3;
+                }
+                W = !W;
+                break;
+            case 7:
+            {
+                int a = V & 0x3FFF;
+                if (a >= 0x3F00) PaletteRam[PaletteIndex((ushort)a)] = (byte)(value & 0x3F);
+                else if (!RenderingActive) _nes.Mapper.PpuWrite((ushort)a, value);
+                IncrementV();
+                break;
+            }
+        }
+    }
+
     /// <summary>Side-effect-free register read for debuggers.</summary>
-    public byte PeekRegister(ushort addr) => 0;
+    public byte PeekRegister(ushort addr)
+    {
+        switch (addr & 7)
+        {
+            case 2: return (byte)((Status & 0xE0) | (_latch & 0x1F));
+            case 4: return Oam[OamAddr];
+            case 7: return _readBuffer;
+            default: return _latch;
+        }
+    }
 
     /// <summary>Side-effect-free read of PPU address space $0000-$3FFF (viewers).</summary>
     public byte PeekVram(ushort addr)
