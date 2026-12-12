@@ -1,36 +1,602 @@
+using System;
+
 namespace NesCore;
 
 /// <summary>
-/// 2A03 APU. STUB — to be implemented by the APU agent.
-/// CONTRACT:
+/// 2A03 APU (NTSC). Modeled after Mesen's behavior.
 ///  * Step() is called once per CPU cycle (at cycle start).
-///  * DMC sample fetch: call _nes.StartDmcDma() when a byte is needed; the bus later calls SetDmcReadBuffer()
-///    after reading DmcReadAddress. Call _nes.StopDmcDma() when DMC is disabled via $4015.
-///  * Audio output: mono float samples at SampleRate into an internal ring buffer; the frontend drains it via ReadSamples.
+///  * DMC sample fetch: _nes.StartDmcDma() when a byte is needed; the bus later calls SetDmcReadBuffer()
+///    after reading DmcReadAddress. _nes.StopDmcDma() when DMC is disabled via $4015.
+///  * Audio output: mono float samples at SampleRate in a ring buffer; the frontend drains it via ReadSamples.
 /// </summary>
 public sealed class Apu
 {
+    const double CpuClock = 1789773.0;
+
+    static readonly byte[] LengthTable =
+    {
+        10, 254, 20, 2, 40, 4, 80, 6, 160, 8, 60, 10, 14, 12, 26, 14,
+        12, 16, 24, 18, 48, 20, 96, 22, 192, 24, 72, 26, 16, 28, 32, 30
+    };
+
+    static readonly byte[][] Duties =
+    {
+        new byte[] { 0, 1, 0, 0, 0, 0, 0, 0 },
+        new byte[] { 0, 1, 1, 0, 0, 0, 0, 0 },
+        new byte[] { 0, 1, 1, 1, 1, 0, 0, 0 },
+        new byte[] { 1, 0, 0, 1, 1, 1, 1, 1 },
+    };
+
+    static readonly ushort[] NoisePeriods = { 4, 8, 16, 32, 64, 96, 128, 160, 202, 254, 380, 508, 762, 1016, 2034, 4068 };
+    static readonly ushort[] DmcRates = { 428, 380, 340, 320, 286, 254, 226, 214, 190, 160, 142, 128, 106, 84, 72, 54 };
+
+    static readonly byte[] TriSeq =
+    {
+        15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0,
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15
+    };
+
+    // frame counter step cycles: [mode][step]; type: 0 none, 1 quarter, 2 quarter+half
+    static readonly int[][] StepCycles =
+    {
+        new[] { 7457, 14913, 22371, 29828, 29829, 29830 },
+        new[] { 7457, 14913, 22371, 29829, 37281, 37282 },
+    };
+    static readonly byte[][] StepTypes =
+    {
+        new byte[] { 1, 2, 1, 0, 2, 0 },
+        new byte[] { 1, 2, 1, 0, 2, 0 },
+    };
+
+    static readonly float[] PulseTable = new float[31];
+    static readonly float[] TndTable = new float[203];
+
+    static Apu()
+    {
+        for (int i = 1; i < 31; i++) PulseTable[i] = (float)(95.52 / (8128.0 / i + 100));
+        for (int i = 1; i < 203; i++) TndTable[i] = (float)(163.67 / (24329.0 / i + 100));
+    }
+
+    // ---------------------------------------------------------------- building blocks
+    struct LengthCounter
+    {
+        public byte Counter, ReloadValue, PrevValue;
+        public bool Halt, NewHalt, Enabled;
+
+        public void Load(int index)
+        {
+            if (!Enabled) return;
+            ReloadValue = LengthTable[index];
+            PrevValue = Counter;
+        }
+        public void Reload()
+        {
+            if (ReloadValue != 0)
+            {
+                if (PrevValue == Counter) Counter = ReloadValue;
+                ReloadValue = 0;
+            }
+            Halt = NewHalt;
+        }
+        public void Clock() { if (Counter > 0 && !Halt) Counter--; }
+        public void SetEnabled(bool e) { Enabled = e; if (!e) Counter = 0; }
+    }
+
+    struct Envelope
+    {
+        public bool Start, Constant;
+        public byte Volume, Divider, Counter;
+        public byte Output => Constant ? Volume : Counter;
+        public void Clock(bool loop)
+        {
+            if (Start) { Counter = 15; Divider = Volume; Start = false; }
+            else if (Divider == 0)
+            {
+                Divider = Volume;
+                if (Counter > 0) Counter--;
+                else if (loop) Counter = 15;
+            }
+            else Divider--;
+        }
+    }
+
+    sealed class Pulse
+    {
+        readonly bool _isOne;
+        public LengthCounter Len;
+        public Envelope Env;
+        public byte Duty, DutyPos;
+        public int RealPeriod, Timer, TimerPeriod;
+        public bool SweepEnabled, SweepNegate, SweepReload;
+        public byte SweepPeriod, SweepShift, SweepDivider;
+        public int Target;
+        public byte Out;
+
+        public Pulse(bool isOne) { _isOne = isOne; }
+
+        public void Reset()
+        {
+            Len = default; Env = default;
+            Duty = DutyPos = 0; RealPeriod = 0; Timer = 0; TimerPeriod = 1;
+            SweepEnabled = SweepNegate = SweepReload = false;
+            SweepPeriod = 1; SweepShift = 0; SweepDivider = 0; Target = 0; Out = 0;
+        }
+
+        bool Muted => RealPeriod < 8 || (!SweepNegate && Target > 0x7FF);
+
+        void UpdateTarget()
+        {
+            int shifted = RealPeriod >> SweepShift;
+            if (SweepNegate) { Target = RealPeriod - shifted; if (_isOne) Target--; }
+            else Target = RealPeriod + shifted;
+        }
+
+        void SetPeriod(int p)
+        {
+            RealPeriod = p;
+            TimerPeriod = p * 2 + 1;
+            UpdateTarget();
+        }
+
+        public void Write(int reg, byte v)
+        {
+            switch (reg)
+            {
+                case 0:
+                    Duty = (byte)(v >> 6);
+                    Len.NewHalt = (v & 0x20) != 0;
+                    Env.Constant = (v & 0x10) != 0;
+                    Env.Volume = (byte)(v & 0xF);
+                    break;
+                case 1:
+                    SweepEnabled = (v & 0x80) != 0;
+                    SweepPeriod = (byte)(((v >> 4) & 7) + 1);
+                    SweepNegate = (v & 8) != 0;
+                    SweepShift = (byte)(v & 7);
+                    SweepReload = true;
+                    UpdateTarget();
+                    break;
+                case 2:
+                    SetPeriod((RealPeriod & 0x700) | v);
+                    break;
+                case 3:
+                    Len.Load(v >> 3);
+                    SetPeriod((RealPeriod & 0xFF) | ((v & 7) << 8));
+                    DutyPos = 0;
+                    Env.Start = true;
+                    break;
+            }
+        }
+
+        public void ClockSweep()
+        {
+            if (SweepDivider == 0 && SweepEnabled && SweepShift > 0 && !Muted) SetPeriod(Target);
+            if (SweepDivider == 0 || SweepReload) { SweepDivider = SweepPeriod; SweepReload = false; }
+            else SweepDivider--;
+        }
+
+        public void Tick()
+        {
+            if (Timer == 0)
+            {
+                Timer = TimerPeriod;
+                DutyPos = (byte)((DutyPos - 1) & 7);
+            }
+            else Timer--;
+            Out = (Len.Counter == 0 || Muted || Duties[Duty][DutyPos] == 0) ? (byte)0 : Env.Output;
+        }
+    }
+
+    sealed class Triangle
+    {
+        public LengthCounter Len;
+        public bool Control, LinearReloadFlag;
+        public byte LinearReload, Linear, SeqPos;
+        public int Period, Timer;
+        public byte Out;
+
+        public void Reset()
+        {
+            Len = default; Control = LinearReloadFlag = false;
+            LinearReload = Linear = SeqPos = 0; Period = Timer = 0; Out = 0;
+        }
+
+        public void Write(int reg, byte v)
+        {
+            switch (reg)
+            {
+                case 0:
+                    Control = (v & 0x80) != 0;
+                    LinearReload = (byte)(v & 0x7F);
+                    Len.NewHalt = Control;
+                    break;
+                case 2: Period = (Period & 0x700) | v; break;
+                case 3:
+                    Len.Load(v >> 3);
+                    Period = (Period & 0xFF) | ((v & 7) << 8);
+                    LinearReloadFlag = true;
+                    break;
+            }
+        }
+
+        public void ClockLinear()
+        {
+            if (LinearReloadFlag) Linear = LinearReload;
+            else if (Linear > 0) Linear--;
+            if (!Control) LinearReloadFlag = false;
+        }
+
+        public void Tick()
+        {
+            if (Timer == 0)
+            {
+                Timer = Period;
+                if (Len.Counter > 0 && Linear > 0)
+                {
+                    SeqPos = (byte)((SeqPos + 1) & 31);
+                    // ultrasonic: hold mid-level instead of aliasing
+                    Out = Period < 2 ? (byte)7 : TriSeq[SeqPos];
+                }
+            }
+            else Timer--;
+        }
+    }
+
+    sealed class Noise
+    {
+        public LengthCounter Len;
+        public Envelope Env;
+        public int Period = NoisePeriods[0] - 1, Timer;
+        public ushort Shift = 1;
+        public bool Mode;
+        public byte Out;
+
+        public void Reset()
+        {
+            Len = default; Env = default;
+            Period = NoisePeriods[0] - 1; Timer = 0; Shift = 1; Mode = false; Out = 0;
+        }
+
+        public void Write(int reg, byte v)
+        {
+            switch (reg)
+            {
+                case 0:
+                    Len.NewHalt = (v & 0x20) != 0;
+                    Env.Constant = (v & 0x10) != 0;
+                    Env.Volume = (byte)(v & 0xF);
+                    break;
+                case 2:
+                    Period = NoisePeriods[v & 0xF] - 1;
+                    Mode = (v & 0x80) != 0;
+                    break;
+                case 3:
+                    Len.Load(v >> 3);
+                    Env.Start = true;
+                    break;
+            }
+        }
+
+        public void Tick()
+        {
+            if (Timer == 0)
+            {
+                Timer = Period;
+                int fb = (Shift & 1) ^ ((Shift >> (Mode ? 6 : 1)) & 1);
+                Shift = (ushort)((Shift >> 1) | (fb << 14));
+            }
+            else Timer--;
+            Out = (Len.Counter == 0 || (Shift & 1) != 0) ? (byte)0 : Env.Output;
+        }
+    }
+
+    // ---------------------------------------------------------------- state
     readonly Nes _nes;
     public int SampleRate = 44100;
 
-    public Apu(Nes nes) { _nes = nes; }
+    readonly Pulse _p1 = new(true), _p2 = new(false);
+    readonly Triangle _tri = new();
+    readonly Noise _noise = new();
 
-    public void Reset(bool hard) { }
-    public void Step() { }
+    // DMC
+    bool _dmcIrqEnable, _dmcLoop, _dmcIrq, _dmcSilence = true, _dmcBufferEmpty = true, _dmcPending;
+    int _dmcPeriod = DmcRates[0] - 1, _dmcTimer, _dmcStartDelay;
+    ushort _dmcSampleAddr = 0xC000, _dmcCurAddr = 0xC000, _dmcSampleLen = 1, _dmcBytesLeft;
+    byte _dmcShift, _dmcReadBuf, _dmcBits = 8, _dmcLevel;
 
+    // frame counter
+    int _fcMode, _fcStep, _fcCycle, _fcNewValue = -1, _fcDelay, _fcBlock;
+    bool _fcInhibit, _frameIrq;
+    long _frameIrqSetCycle = -1;
+
+    // audio out
+    const int RingSize = 16384;
+    readonly float[] _ring = new float[RingSize];
+    int _ringHead, _ringCount;
+    readonly object _lock = new();
+    double _acc, _phase, _ratio = CpuClock / 44100.0;
+    int _accN;
+    double _hp1Y, _hp1X, _hp2Y, _hp2X, _lpY;
+
+    public Apu(Nes nes) { _nes = nes; Reset(true); }
+
+    public void Reset(bool hard)
+    {
+        _p1.Reset(); _p2.Reset(); _tri.Reset(); _noise.Reset();
+        _p1.Len.Enabled = _p2.Len.Enabled = _tri.Len.Enabled = _noise.Len.Enabled = false;
+        if (hard)
+        {
+            _dmcLevel = 0; _dmcSampleAddr = 0xC000; _dmcSampleLen = 1; _fcInhibit = false; _fcMode = 0;
+            _dmcShift = 0; _dmcReadBuf = 0; _dmcCurAddr = 0xC000;
+        }
+        _dmcIrqEnable = _dmcLoop = _dmcIrq = false;
+        _dmcSilence = true; _dmcBufferEmpty = true; _dmcPending = false;
+        _dmcPeriod = DmcRates[0] - 1; _dmcTimer = _dmcPeriod; _dmcStartDelay = 0;
+        _dmcBytesLeft = 0; _dmcBits = 8;
+
+        _frameIrq = false; _frameIrqSetCycle = -1;
+        _fcStep = 0; _fcCycle = 0; _fcBlock = 0;
+        // behaves as if the last written $4017 value was rewritten
+        _fcNewValue = _fcMode != 0 ? 0x80 : 0;
+        _fcDelay = 3;
+        if (hard) lock (_lock) { _ringHead = _ringCount = 0; }
+        _acc = 0; _accN = 0; _phase = 0;
+    }
+
+    // ---------------------------------------------------------------- per-cycle
+    public void Step()
+    {
+        // ---- frame counter
+        _fcCycle++;
+        if (_fcCycle >= StepCycles[_fcMode][_fcStep])
+        {
+            if (_fcMode == 0 && _fcStep >= 3 && !_fcInhibit)
+            {
+                _frameIrq = true;
+                _frameIrqSetCycle = _nes.CycleCount;
+            }
+            int type = StepTypes[_fcMode][_fcStep];
+            if (type != 0 && _fcBlock == 0)
+            {
+                ClockFrame(type);
+                _fcBlock = 2;
+            }
+            if (++_fcStep == 6) { _fcStep = 0; _fcCycle = 0; }
+        }
+        if (_fcNewValue >= 0 && --_fcDelay <= 0)
+        {
+            _fcMode = (_fcNewValue & 0x80) != 0 ? 1 : 0;
+            _fcNewValue = -1;
+            _fcStep = 0; _fcCycle = 0;
+            if (_fcMode == 1 && _fcBlock == 0)
+            {
+                ClockFrame(2);
+                _fcBlock = 2;
+            }
+        }
+        if (_fcBlock > 0) _fcBlock--;
+
+        // length counter reloads / halt latch
+        _p1.Len.Reload(); _p2.Len.Reload(); _tri.Len.Reload(); _noise.Len.Reload();
+
+        // ---- channels
+        _p1.Tick(); _p2.Tick(); _tri.Tick(); _noise.Tick();
+        StepDmc();
+
+        // ---- mix + downsample
+        _acc += PulseTable[_p1.Out + _p2.Out] + TndTable[3 * _tri.Out + 2 * _noise.Out + _dmcLevel];
+        _accN++;
+        _phase += 1.0;
+        if (_phase >= _ratio) EmitSample();
+    }
+
+    void ClockFrame(int type)
+    {
+        _p1.Env.Clock(_p1.Len.Halt); _p2.Env.Clock(_p2.Len.Halt); _noise.Env.Clock(_noise.Len.Halt);
+        _tri.ClockLinear();
+        if (type == 2)
+        {
+            _p1.Len.Clock(); _p2.Len.Clock(); _tri.Len.Clock(); _noise.Len.Clock();
+            _p1.ClockSweep(); _p2.ClockSweep();
+        }
+    }
+
+    void StepDmc()
+    {
+        if (_dmcStartDelay > 0 && --_dmcStartDelay == 0) TryStartDmcDma();
+
+        if (_dmcTimer == 0)
+        {
+            _dmcTimer = _dmcPeriod;
+            if (!_dmcSilence)
+            {
+                if ((_dmcShift & 1) != 0) { if (_dmcLevel <= 125) _dmcLevel += 2; }
+                else if (_dmcLevel >= 2) _dmcLevel -= 2;
+                _dmcShift >>= 1;
+            }
+            if (--_dmcBits == 0)
+            {
+                _dmcBits = 8;
+                if (_dmcBufferEmpty) _dmcSilence = true;
+                else
+                {
+                    _dmcSilence = false;
+                    _dmcShift = _dmcReadBuf;
+                    _dmcBufferEmpty = true;
+                    TryStartDmcDma();
+                }
+            }
+        }
+        else _dmcTimer--;
+    }
+
+    void TryStartDmcDma()
+    {
+        if (_dmcBufferEmpty && _dmcBytesLeft > 0 && !_dmcPending)
+        {
+            _dmcPending = true;
+            _nes.StartDmcDma();
+        }
+    }
+
+    void DmcInitSample()
+    {
+        _dmcCurAddr = _dmcSampleAddr;
+        _dmcBytesLeft = _dmcSampleLen;
+    }
+
+    public ushort DmcReadAddress => _dmcCurAddr;
+
+    public void SetDmcReadBuffer(byte value)
+    {
+        _dmcPending = false;
+        if (_dmcBytesLeft == 0) return;
+        _dmcReadBuf = value;
+        _dmcBufferEmpty = false;
+        _dmcCurAddr = (ushort)((_dmcCurAddr + 1) | 0x8000);
+        if (--_dmcBytesLeft == 0)
+        {
+            if (_dmcLoop) DmcInitSample();
+            else if (_dmcIrqEnable) _dmcIrq = true;
+        }
+    }
+
+    // ---------------------------------------------------------------- registers
     /// <summary>$4000-$4013, $4015, $4017. Ignore other addresses.</summary>
-    public void WriteRegister(ushort addr, byte value) { }
-    /// <summary>$4015 read (clears frame IRQ flag).</summary>
-    public byte ReadStatus() => 0;
-    public byte PeekStatus() => 0;
+    public void WriteRegister(ushort addr, byte value)
+    {
+        if (addr < 0x4004) { if (addr >= 0x4000) _p1.Write(addr & 3, value); }
+        else if (addr < 0x4008) _p2.Write(addr & 3, value);
+        else if (addr < 0x400C) _tri.Write(addr & 3, value);
+        else if (addr < 0x4010) _noise.Write(addr & 3, value);
+        else if (addr < 0x4014)
+        {
+            switch (addr & 3)
+            {
+                case 0:
+                    _dmcIrqEnable = (value & 0x80) != 0;
+                    _dmcLoop = (value & 0x40) != 0;
+                    _dmcPeriod = DmcRates[value & 0xF] - 1;
+                    if (!_dmcIrqEnable) _dmcIrq = false;
+                    break;
+                case 1: _dmcLevel = (byte)(value & 0x7F); break;
+                case 2: _dmcSampleAddr = (ushort)(0xC000 | (value << 6)); break;
+                case 3: _dmcSampleLen = (ushort)((value << 4) | 1); break;
+            }
+        }
+        else if (addr == 0x4015)
+        {
+            _p1.Len.SetEnabled((value & 1) != 0);
+            _p2.Len.SetEnabled((value & 2) != 0);
+            _tri.Len.SetEnabled((value & 4) != 0);
+            _noise.Len.SetEnabled((value & 8) != 0);
+            _dmcIrq = false;
+            if ((value & 0x10) == 0)
+            {
+                _dmcBytesLeft = 0;
+                _dmcStartDelay = 0;
+                if (_dmcPending) { _dmcPending = false; _nes.StopDmcDma(); }
+            }
+            else if (_dmcBytesLeft == 0)
+            {
+                DmcInitSample();
+                // DMA starts 2-3 cycles later depending on CPU cycle parity
+                _dmcStartDelay = (_nes.CycleCount & 1) != 0 ? 3 : 2;
+            }
+        }
+        else if (addr == 0x4017)
+        {
+            _fcNewValue = value;
+            _fcDelay = (_nes.CycleCount & 1) != 0 ? 4 : 3;
+            _fcInhibit = (value & 0x40) != 0;
+            if (_fcInhibit) _frameIrq = false;
+        }
+    }
+
+    byte Status()
+    {
+        int s = 0;
+        if (_p1.Len.Counter > 0) s |= 1;
+        if (_p2.Len.Counter > 0) s |= 2;
+        if (_tri.Len.Counter > 0) s |= 4;
+        if (_noise.Len.Counter > 0) s |= 8;
+        if (_dmcBytesLeft > 0) s |= 0x10;
+        if (_frameIrq) s |= 0x40;
+        if (_dmcIrq) s |= 0x80;
+        return (byte)s;
+    }
+
+    /// <summary>$4015 read (clears frame IRQ flag unless it was set this very cycle).</summary>
+    public byte ReadStatus()
+    {
+        byte s = Status();
+        if (_frameIrqSetCycle != _nes.CycleCount) _frameIrq = false;
+        return s;
+    }
+
+    public byte PeekStatus() => Status();
 
     /// <summary>Frame counter IRQ | DMC IRQ.</summary>
-    public bool Irq => false;
+    public bool Irq => _frameIrq | _dmcIrq;
 
-    public ushort DmcReadAddress => 0xC000;
-    public void SetDmcReadBuffer(byte value) { }
+    // ---------------------------------------------------------------- audio out
+    void EmitSample()
+    {
+        _phase -= _ratio;
+        double x = _acc / _accN;
+        _acc = 0; _accN = 0;
+        double rate = SampleRate;
+        _ratio = CpuClock / rate;
+        double dt = 1.0 / rate;
+
+        // first-order filters: HP 90 Hz, HP 440 Hz, LP 14 kHz
+        double a1 = HpAlpha(90.0, dt), a2 = HpAlpha(440.0, dt);
+        double y1 = a1 * (_hp1Y + x - _hp1X); _hp1X = x; _hp1Y = y1;
+        double y2 = a2 * (_hp2Y + y1 - _hp2X); _hp2X = y1; _hp2Y = y2;
+        double rc = 1.0 / (2 * Math.PI * 14000.0);
+        _lpY += dt / (rc + dt) * (y2 - _lpY);
+
+        float o = (float)(_lpY * 1.8); // full-scale mix is ~1.0 peak-to-peak after DC removal
+        if (o > 1f) o = 1f; else if (o < -1f) o = -1f;
+        lock (_lock)
+        {
+            if (_ringCount == RingSize) { _ringHead = (_ringHead + 1) & (RingSize - 1); _ringCount--; }
+            _ring[(_ringHead + _ringCount) & (RingSize - 1)] = o;
+            _ringCount++;
+        }
+    }
+
+    static double HpAlpha(double fc, double dt)
+    {
+        double rc = 1.0 / (2 * Math.PI * fc);
+        return rc / (rc + dt);
+    }
 
     /// <summary>Copies up to dest.Length pending samples into dest; returns count copied.</summary>
-    public int ReadSamples(float[] dest) => 0;
-    public int SamplesAvailable => 0;
+    public int ReadSamples(float[] dest)
+    {
+        lock (_lock)
+        {
+            int n = Math.Min(dest.Length, _ringCount);
+            for (int i = 0; i < n; i++) dest[i] = _ring[(_ringHead + i) & (RingSize - 1)];
+            _ringHead = (_ringHead + n) & (RingSize - 1);
+            _ringCount -= n;
+            return n;
+        }
+    }
+
+    public int SamplesAvailable { get { lock (_lock) return _ringCount; } }
+
+    // ---------------------------------------------------------------- debug accessors
+    public int Pulse1Volume => _p1.Out;
+    public int Pulse2Volume => _p2.Out;
+    public int TriangleVolume => _tri.Out;
+    public int NoiseVolume => _noise.Out;
+    public int DmcLevel => _dmcLevel;
+    public int Pulse1Period => _p1.RealPeriod;
+    public int Pulse2Period => _p2.RealPeriod;
+    public int TrianglePeriod => _tri.Period;
+    public int NoisePeriod => _noise.Period + 1;
+    public bool FrameIrqFlag => _frameIrq;
+    public bool DmcIrqFlag => _dmcIrq;
 }
