@@ -1,0 +1,45 @@
+using System.Text.Json;
+
+namespace NesEmu;
+
+public sealed class Settings
+{
+    public List<string> RecentFiles { get; set; } = new();
+    public int Scale { get; set; } = 3;
+    public bool IntegerScaling { get; set; } = true;
+    public bool ShowFps { get; set; }
+    /// <summary>Speed percent; 0 = unlimited.</summary>
+    public int Speed { get; set; } = 100;
+
+    static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "NesEmu");
+    static string FilePath => Path.Combine(Dir, "settings.json");
+    public static string SaveDir => Path.Combine(Dir, "saves");
+
+    public static Settings Load()
+    {
+        try
+        {
+            if (File.Exists(FilePath))
+                return JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings();
+        }
+        catch { }
+        return new Settings();
+    }
+
+    public void Save()
+    {
+        try
+        {
+            Directory.CreateDirectory(Dir);
+            File.WriteAllText(FilePath, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+        }
+        catch { }
+    }
+
+    public void AddRecent(string path)
+    {
+        RecentFiles.RemoveAll(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
+        RecentFiles.Insert(0, path);
+        if (RecentFiles.Count > 10) RecentFiles.RemoveRange(10, RecentFiles.Count - 10);
+    }
+}
