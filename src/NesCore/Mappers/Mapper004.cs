@@ -1,0 +1,114 @@
+namespace NesCore.Mappers;
+
+/// <summary>MMC3 (TxROM) with A12-filtered scanline IRQ counter.</summary>
+public sealed class Mapper004 : BankedMapper
+{
+    /// <summary>true = Sharp/"new" behavior (IRQ whenever counter is 0 after a clock); false = NEC/"old".</summary>
+    public bool NewIrqBehavior = true;
+
+    readonly int[] _r = new int[8];
+    int _sel;
+    int _latch, _counter;
+    bool _reload, _irqEnabled, _irq;
+    bool _a12High;
+    long _a12LowCycle = -100;
+
+    public Mapper004(Nes nes, Cartridge cart) : base(nes, cart) { Init(); }
+    public override string Name => "MMC3 (TxROM)";
+    public override bool Irq => _irq;
+
+    void Init()
+    {
+        _r[0] = 0; _r[1] = 2; _r[2] = 4; _r[3] = 5; _r[4] = 6; _r[5] = 7; _r[6] = 0; _r[7] = 1;
+        _sel = 0; _latch = 0; _counter = 0; _reload = false; _irqEnabled = false; _irq = false;
+        _a12High = false; _a12LowCycle = -100;
+        PrgRamEnabled = true; PrgRamWritable = true;
+        Update();
+    }
+    public override void Reset(bool hard) { if (hard) Init(); }
+
+    protected override void WriteReg(ushort addr, byte value)
+    {
+        bool odd = (addr & 1) != 0;
+        switch ((addr >> 13) & 3)
+        {
+            case 0:
+                if (!odd) _sel = value;
+                else _r[_sel & 7] = value;
+                Update();
+                break;
+            case 1:
+                if (!odd)
+                {
+                    if (!FourScreen) Mirroring = (value & 1) != 0 ? MirrorMode.Horizontal : MirrorMode.Vertical;
+                }
+                else
+                {
+                    PrgRamEnabled = (value & 0x80) != 0;
+                    PrgRamWritable = (value & 0x40) == 0;
+                }
+                break;
+            case 2:
+                if (!odd) _latch = value;
+                else { _counter = 0; _reload = true; }
+                break;
+            default:
+                if (!odd) { _irqEnabled = false; _irq = false; }
+                else _irqEnabled = true;
+                break;
+        }
+    }
+
+    void Update()
+    {
+        int r0 = _r[0] & 0xFE, r1 = _r[1] & 0xFE;
+        if ((_sel & 0x80) == 0)
+        {
+            SetChr2(0, r0 >> 1); SetChr2(2, r1 >> 1);
+            for (int i = 0; i < 4; i++) SetChr1(4 + i, _r[2 + i]);
+        }
+        else
+        {
+            for (int i = 0; i < 4; i++) SetChr1(i, _r[2 + i]);
+            SetChr2(4, r0 >> 1); SetChr2(6, r1 >> 1);
+        }
+        int r6 = _r[6] & 0x3F, r7 = _r[7] & 0x3F;
+        if ((_sel & 0x40) == 0) { SetPrg8(0, r6); SetPrg8(2, LastPrg8 - 1); }
+        else { SetPrg8(0, LastPrg8 - 1); SetPrg8(2, r6); }
+        SetPrg8(1, r7);
+        SetPrg8(3, LastPrg8);
+    }
+
+    /// <summary>
+    /// Rising A12 edge clocks the counter only if A12 was low for at least 3 CPU cycles (the MMC3's M2 filter).
+    /// Sprite fetch groups interleave $2xxx garbage fetches (A12 low, ~4 dots) with $1xxx pattern fetches, which
+    /// stays under the threshold, so only the real once-per-scanline edge counts.
+    /// </summary>
+    public override void PpuAddressChanged(ushort addr)
+    {
+        if ((addr & 0x1000) != 0)
+        {
+            if (!_a12High)
+            {
+                _a12High = true;
+                if (Nes.CycleCount - _a12LowCycle >= 3) ClockCounter();
+            }
+        }
+        else if (_a12High)
+        {
+            _a12High = false;
+            _a12LowCycle = Nes.CycleCount;
+        }
+    }
+
+    void ClockCounter()
+    {
+        int old = _counter;
+        bool wasReload = _reload;
+        if (_counter == 0 || _reload) _counter = _latch;
+        else _counter--;
+        _reload = false;
+        bool fire = NewIrqBehavior ? _counter == 0 : (old > 0 || wasReload) && _counter == 0;
+        if (fire && _irqEnabled) _irq = true;
+    }
+}
