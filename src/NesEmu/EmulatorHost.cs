@@ -1,0 +1,162 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using NesCore;
+
+namespace NesEmu;
+
+/// <summary>Owns the Nes instance, the emulation thread, frame pacing, audio and input.</summary>
+public sealed class EmulatorHost : IDisposable
+{
+    [DllImport("winmm.dll")] static extern uint timeBeginPeriod(uint ms);
+    [DllImport("winmm.dll")] static extern uint timeEndPeriod(uint ms);
+
+    public const double NtscFps = 60.0988;
+
+    public readonly Nes Nes = new();
+    /// <summary>Held around RunFrame and around every UI mutation of emulator state.</summary>
+    public readonly object EmuLock = new();
+    public readonly object FrontLock = new();
+    /// <summary>Last completed frame, 0x00RRGGBB ints (copy under FrontLock).</summary>
+    public readonly int[] Front = new int[Ppu.Width * Ppu.Height];
+
+    public volatile bool Paused;
+    /// <summary>Speed percent; 0 = unlimited.</summary>
+    public volatile int SpeedPercent = 100;
+    public long FramesRun;
+    public double Fps;
+    public string? RomPath { get; private set; }
+    public string RomName => RomPath == null ? "" : Path.GetFileNameWithoutExtension(RomPath);
+    public volatile bool IsFastForwarding;
+
+    public event Action? FrameReady;
+    public event Action<string>? Error;
+
+    readonly Input _input = new();
+    AudioOutput? _audio;
+    Thread? _thread;
+    volatile bool _quit;
+    int _stepReq;
+    readonly float[] _sampleBuf = new float[8192];
+
+    public bool IsLoaded => Nes.IsLoaded;
+
+    public void Start()
+    {
+        timeBeginPeriod(1);
+        try { _audio = new AudioOutput(Nes.Apu.SampleRate); } catch { _audio = null; }
+        _thread = new Thread(Loop) { IsBackground = true, Name = "Emulation", Priority = ThreadPriority.AboveNormal };
+        _thread.Start();
+    }
+
+    static string SavePath(string rom) => Path.Combine(Settings.SaveDir, Path.GetFileNameWithoutExtension(rom) + ".sav");
+
+    void SaveBattery()
+    {
+        try
+        {
+            var cart = Nes.Cart;
+            if (cart == null || !cart.HasBattery || RomPath == null) return;
+            Directory.CreateDirectory(Settings.SaveDir);
+            File.WriteAllBytes(SavePath(RomPath), cart.Mapper.SaveRam);
+        }
+        catch { }
+    }
+
+    /// <summary>Loads a ROM (throws on failure; the running state is untouched in that case).</summary>
+    public void LoadRom(string path)
+    {
+        lock (EmuLock)
+        {
+            var cart = Cartridge.Load(Nes, path);
+            SaveBattery();
+            Nes.LoadCartridge(cart);
+            RomPath = path;
+            try
+            {
+                if (cart.HasBattery && File.Exists(SavePath(path)))
+                {
+                    var data = File.ReadAllBytes(SavePath(path));
+                    Array.Copy(data, cart.Mapper.SaveRam, Math.Min(data.Length, cart.Mapper.SaveRam.Length));
+                }
+            }
+            catch { }
+            lock (FrontLock) Array.Clear(Front);
+            Paused = false;
+            Interlocked.Exchange(ref FramesRun, 0);
+        }
+        _audio?.Clear();
+    }
+
+    public void Reset() { lock (EmuLock) if (Nes.IsLoaded) Nes.Reset(); }
+    public void PowerCycle() { lock (EmuLock) if (Nes.IsLoaded) Nes.PowerOn(); }
+    public void Poke(ushort addr, byte value) { lock (EmuLock) if (Nes.IsLoaded) Nes.Poke(addr, value); }
+    public void StepFrame() => Interlocked.Exchange(ref _stepReq, 1);
+
+    void Loop()
+    {
+        var sw = Stopwatch.StartNew();
+        long freq = Stopwatch.Frequency;
+        long next = sw.ElapsedTicks, fpsStart = next;
+        int fpsCount = 0;
+        while (!_quit)
+        {
+            bool step = Interlocked.Exchange(ref _stepReq, 0) != 0;
+            if (!Nes.IsLoaded || (Paused && !step))
+            {
+                _audio?.Pump();
+                Thread.Sleep(5);
+                next = sw.ElapsedTicks; fpsStart = next; fpsCount = 0;
+                continue;
+            }
+            bool ff = _input.FastForwardHeld;
+            IsFastForwarding = ff;
+            int speed = SpeedPercent;
+            try
+            {
+                _input.Apply(Nes.Pads);
+                lock (EmuLock)
+                {
+                    Nes.RunFrame();
+                    int n = Nes.Apu.ReadSamples(_sampleBuf);
+                    if (n > 0 && !ff && speed == 100 && !Paused) _audio?.Enqueue(_sampleBuf, n);
+                }
+            }
+            catch (Exception ex)
+            {
+                Paused = true;
+                Error?.Invoke("Emulation error: " + ex.Message);
+                continue;
+            }
+            lock (FrontLock)
+                Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4);
+            Interlocked.Increment(ref FramesRun);
+            _audio?.Pump();
+            FrameReady?.Invoke();
+
+            fpsCount++;
+            long t = sw.ElapsedTicks;
+            if (t - fpsStart >= freq) { Fps = fpsCount * (double)freq / (t - fpsStart); fpsCount = 0; fpsStart = t; }
+
+            if (ff || speed == 0) { next = sw.ElapsedTicks; continue; }
+            next += (long)(freq / (NtscFps * speed / 100.0));
+            long now = sw.ElapsedTicks;
+            if (now > next + freq / 10) { next = now; continue; }
+            while (true)
+            {
+                long rem = next - sw.ElapsedTicks;
+                if (rem <= 0) break;
+                if (rem > freq / 500) Thread.Sleep(1); else Thread.SpinWait(50);
+            }
+            _audio?.Pump();
+        }
+    }
+
+    public void Dispose()
+    {
+        _quit = true;
+        _thread?.Join(1000);
+        lock (EmuLock) SaveBattery();
+        _audio?.Dispose();
+        timeEndPeriod(1);
+    }
+}

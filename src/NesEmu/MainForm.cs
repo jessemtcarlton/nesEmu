@@ -1,0 +1,251 @@
+using NesEmu.Controls;
+using NesEmu.Viewers;
+
+namespace NesEmu;
+
+public sealed class MainForm : Form
+{
+    public readonly EmulatorHost Host;
+    readonly Settings _settings;
+    readonly DisplayControl _display;
+    readonly MenuStrip _menu = new();
+    readonly ToolStripMenuItem _recent = new("Recent files");
+    readonly ToolStripMenuItem _pause = new("Pause");
+    readonly ToolStripMenuItem _frameAdvance = new("Frame advance");
+    readonly Dictionary<int, ToolStripMenuItem> _speedItems = new();
+    readonly Dictionary<int, ToolStripMenuItem> _scaleItems = new();
+    readonly ToolStripMenuItem _integer = new("Integer scaling") { CheckOnClick = true };
+    readonly ToolStripMenuItem _showFps = new("Show FPS") { CheckOnClick = true };
+    readonly System.Windows.Forms.Timer _titleTimer = new() { Interval = 500 };
+    int _repaintPending;
+
+    MemoryViewerForm? _mem;
+    PatternViewerForm? _pat;
+    NametableViewerForm? _nt;
+    StatusForm? _status;
+
+    public MainForm(EmulatorHost host, Settings settings)
+    {
+        Host = host;
+        _settings = settings;
+        Text = "NesEmu";
+        KeyPreview = true;
+        AllowDrop = true;
+
+        _display = new DisplayControl(host) { Dock = DockStyle.Fill, IntegerScaling = settings.IntegerScaling, ShowFps = settings.ShowFps };
+        Controls.Add(_display);
+        BuildMenu();
+        Controls.Add(_menu);
+        MainMenuStrip = _menu;
+        _menu.Dock = DockStyle.Top;
+        _display.BringToFront();
+
+        ApplyScale(settings.Scale);
+        MinimumSize = new Size(300, 300);
+        host.SpeedPercent = settings.Speed;
+        UpdateSpeedChecks();
+
+        host.FrameReady += OnFrameReady;
+        host.Error += msg => BeginInvokeSafe(() => { UpdatePauseText(); MessageBox.Show(this, msg, "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Error); });
+
+        DragEnter += (_, e) => { if (e.Data?.GetDataPresent(DataFormats.FileDrop) == true) e.Effect = DragDropEffects.Copy; };
+        DragDrop += (_, e) =>
+        {
+            if (e.Data?.GetData(DataFormats.FileDrop) is string[] files && files.Length > 0) OpenRom(files[0]);
+        };
+        _titleTimer.Tick += (_, _) => UpdateTitle();
+        _titleTimer.Start();
+        FormClosing += (_, _) =>
+        {
+            _settings.Save();
+            _titleTimer.Stop();
+        };
+        Deactivate += (_, _) => { };
+    }
+
+    void BeginInvokeSafe(Action a)
+    {
+        if (IsDisposed || !IsHandleCreated) return;
+        try { BeginInvoke(a); } catch (InvalidOperationException) { }
+    }
+
+    void OnFrameReady()
+    {
+        if (Interlocked.Exchange(ref _repaintPending, 1) != 0) return;
+        BeginInvokeSafe(() => { Interlocked.Exchange(ref _repaintPending, 0); _display.Invalidate(); });
+    }
+
+    // ------------------------------------------------------------------ menu
+    void BuildMenu()
+    {
+        var file = new ToolStripMenuItem("&File");
+        var open = new ToolStripMenuItem("&Open ROM...", null, (_, _) => OpenDialog()) { ShortcutKeys = Keys.Control | Keys.O };
+        file.DropDownItems.Add(open);
+        file.DropDownItems.Add(_recent);
+        file.DropDownItems.Add(new ToolStripSeparator());
+        file.DropDownItems.Add(new ToolStripMenuItem("E&xit", null, (_, _) => Close()));
+        file.DropDownOpening += (_, _) => RebuildRecent();
+
+        var emu = new ToolStripMenuItem("&Emulation");
+        _pause.ShortcutKeys = Keys.F5;
+        _pause.ShortcutKeyDisplayString = "P / F5";
+        _pause.Click += (_, _) => TogglePause();
+        emu.DropDownItems.Add(_pause);
+        emu.DropDownItems.Add(new ToolStripMenuItem("&Reset", null, (_, _) => Host.Reset()) { ShortcutKeys = Keys.Control | Keys.R });
+        emu.DropDownItems.Add(new ToolStripMenuItem("Power &Cycle", null, (_, _) => Host.PowerCycle()));
+        _frameAdvance.ShortcutKeys = Keys.F6;
+        _frameAdvance.Click += (_, _) => { if (Host.Paused) Host.StepFrame(); };
+        emu.DropDownItems.Add(_frameAdvance);
+        emu.DropDownItems.Add(new ToolStripSeparator());
+        var speed = new ToolStripMenuItem("&Speed");
+        foreach (var (pct, name) in new[] { (50, "50%"), (100, "100%"), (200, "200%"), (0, "Unlimited") })
+        {
+            var it = new ToolStripMenuItem(name);
+            int p = pct;
+            it.Click += (_, _) => { Host.SpeedPercent = p; _settings.Speed = p; UpdateSpeedChecks(); };
+            _speedItems[pct] = it;
+            speed.DropDownItems.Add(it);
+        }
+        speed.DropDownItems.Add(new ToolStripSeparator());
+        speed.DropDownItems.Add(new ToolStripMenuItem("Hold Tab = fast forward") { Enabled = false });
+        emu.DropDownItems.Add(speed);
+        emu.DropDownOpening += (_, _) => { _frameAdvance.Enabled = Host.Paused; UpdatePauseText(); };
+
+        var view = new ToolStripMenuItem("&View");
+        var scale = new ToolStripMenuItem("&Scale");
+        for (int s = 1; s <= 5; s++)
+        {
+            int sc = s;
+            var it = new ToolStripMenuItem($"{s}x", null, (_, _) => ApplyScale(sc));
+            _scaleItems[s] = it;
+            scale.DropDownItems.Add(it);
+        }
+        view.DropDownItems.Add(scale);
+        _integer.Checked = _settings.IntegerScaling;
+        _integer.Click += (_, _) => { _display.IntegerScaling = _integer.Checked; _settings.IntegerScaling = _integer.Checked; _display.Invalidate(); };
+        _showFps.Checked = _settings.ShowFps;
+        _showFps.Click += (_, _) => { _display.ShowFps = _showFps.Checked; _settings.ShowFps = _showFps.Checked; _display.Invalidate(); };
+        view.DropDownItems.Add(_integer);
+        view.DropDownItems.Add(_showFps);
+
+        var dbg = new ToolStripMenuItem("&Debug");
+        dbg.DropDownItems.Add(new ToolStripMenuItem("&Memory Viewer", null, (_, _) => ShowMemory()));
+        dbg.DropDownItems.Add(new ToolStripMenuItem("&Pattern Tables && Sprites", null, (_, _) => ShowPatterns()));
+        dbg.DropDownItems.Add(new ToolStripMenuItem("&Nametable (Background) Viewer", null, (_, _) => ShowNametables()));
+        dbg.DropDownItems.Add(new ToolStripMenuItem("CPU / PPU &Status", null, (_, _) => ShowStatus()));
+
+        _menu.Items.AddRange(new ToolStripItem[] { file, emu, view, dbg });
+    }
+
+    void UpdateSpeedChecks()
+    {
+        foreach (var (p, it) in _speedItems) it.Checked = p == Host.SpeedPercent;
+    }
+
+    void UpdatePauseText() => _pause.Text = Host.Paused ? "Resume" : "Pause";
+
+    void TogglePause()
+    {
+        Host.Paused = !Host.Paused;
+        UpdatePauseText();
+        _display.Invalidate();
+    }
+
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (keyData == Keys.P) { TogglePause(); return true; }
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    void RebuildRecent()
+    {
+        _recent.DropDownItems.Clear();
+        foreach (var path in _settings.RecentFiles.ToList())
+        {
+            string p = path;
+            var it = new ToolStripMenuItem(Path.GetFileName(p)) { ToolTipText = p };
+            it.Click += (_, _) => OpenRom(p);
+            _recent.DropDownItems.Add(it);
+        }
+        _recent.Enabled = _recent.DropDownItems.Count > 0;
+    }
+
+    public void ApplyScale(int s)
+    {
+        s = Math.Clamp(s, 1, 5);
+        _settings.Scale = s;
+        foreach (var (k, it) in _scaleItems) it.Checked = k == s;
+        if (WindowState == FormWindowState.Normal)
+            ClientSize = new Size(256 * s, 240 * s + _menu.Height);
+    }
+
+    // ------------------------------------------------------------------ ROMs
+    void OpenDialog()
+    {
+        using var dlg = new OpenFileDialog { Filter = "NES ROMs (*.nes)|*.nes|All files (*.*)|*.*", Title = "Open ROM" };
+        if (dlg.ShowDialog(this) == DialogResult.OK) OpenRom(dlg.FileName);
+    }
+
+    public bool OpenRom(string path)
+    {
+        try
+        {
+            Host.LoadRom(path);
+        }
+        catch (NotSupportedException ex)
+        {
+            MessageBox.Show(this, "This ROM uses an unsupported mapper.\n\n" + ex.Message, "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return false;
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, $"Could not load \"{Path.GetFileName(path)}\":\n\n{ex.Message}", "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return false;
+        }
+        _settings.AddRecent(path);
+        _settings.Save();
+        UpdatePauseText();
+        UpdateTitle();
+        _display.Invalidate();
+        return true;
+    }
+
+    void UpdateTitle()
+    {
+        string t = "NesEmu";
+        if (Host.IsLoaded)
+        {
+            t += " - " + Host.RomName;
+            if (Host.Paused) t += " [paused]"; else t += $" [{Host.Fps:0.0} fps]";
+        }
+        if (Text != t) Text = t;
+    }
+
+    // ------------------------------------------------------------------ debug windows
+    T Show<T>(ref T? field, Func<T> make, Point offset) where T : ViewerForm
+    {
+        if (field == null || field.IsDisposed)
+        {
+            var f = make();
+            f.Location = new Point(Left + offset.X, Top + offset.Y);
+            var captured = f;
+            f.FormClosed += (_, _) => { };
+            field = f;
+            f.Owner = this;
+            f.Show();
+        }
+        else
+        {
+            if (field.WindowState == FormWindowState.Minimized) field.WindowState = FormWindowState.Normal;
+            field.Activate();
+        }
+        return field;
+    }
+
+    public MemoryViewerForm ShowMemory() => Show(ref _mem, () => new MemoryViewerForm(Host), new Point(40, 40));
+    public PatternViewerForm ShowPatterns() => Show(ref _pat, () => new PatternViewerForm(Host), new Point(60, 60));
+    public NametableViewerForm ShowNametables() => Show(ref _nt, () => new NametableViewerForm(Host), new Point(80, 80));
+    public StatusForm ShowStatus() => Show(ref _status, () => new StatusForm(Host), new Point(100, 100));
+
+    public IEnumerable<ViewerForm> OpenViewers => new ViewerForm?[] { _mem, _pat, _nt, _status }.Where(v => v != null && !v.IsDisposed)!;
+}

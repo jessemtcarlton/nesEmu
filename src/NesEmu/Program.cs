@@ -1,12 +1,75 @@
+using System.Drawing.Imaging;
+
 namespace NesEmu;
 
-// STUB — the UI agent replaces this with the real frontend.
 static class Program
 {
     [STAThread]
-    static void Main(string[] args)
+    static int Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
-        Application.Run(new Form { Text = "NesEmu" });
+        Application.ThreadException += (_, e) => ShowFatal(e.Exception);
+
+        string? selfTest = null, outDir = null, rom = null;
+        for (int i = 0; i < args.Length; i++)
+        {
+            if (args[i] == "--selftest" && i + 1 < args.Length) selfTest = args[++i];
+            else if (args[i] == "--out" && i + 1 < args.Length) outDir = args[++i];
+            else if (!args[i].StartsWith("--")) rom ??= args[i];
+        }
+
+        var settings = selfTest != null ? new Settings() : Settings.Load();
+        using var host = new EmulatorHost();
+        var form = new MainForm(host, settings);
+        host.Start();
+
+        if (selfTest != null) return SelfTest(form, host, selfTest, outDir ?? ".");
+
+        if (rom != null) form.Shown += (_, _) => form.BeginInvoke(() => form.OpenRom(rom));
+        Application.Run(form);
+        return 0;
+    }
+
+    static void ShowFatal(Exception ex) =>
+        MessageBox.Show("Unexpected error:\n\n" + ex.Message, "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+    static void Pump(int ms)
+    {
+        var end = Environment.TickCount64 + ms;
+        while (Environment.TickCount64 < end) { Application.DoEvents(); Thread.Sleep(5); }
+    }
+
+    static int SelfTest(MainForm form, EmulatorHost host, string rom, string outDir)
+    {
+        Directory.CreateDirectory(outDir);
+        form.Show();
+        host.SpeedPercent = 0;
+        Pump(100);
+        try { host.LoadRom(rom); }
+        catch (Exception ex) { Console.Error.WriteLine("selftest: load failed: " + ex.Message); return 1; }
+
+        form.ShowMemory(); form.ShowPatterns(); form.ShowNametables(); form.ShowStatus();
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        while (Interlocked.Read(ref host.FramesRun) < 120 && sw.Elapsed.TotalSeconds < 30) Pump(20);
+        if (Interlocked.Read(ref host.FramesRun) < 120) { Console.Error.WriteLine("selftest: emulation too slow / stalled"); return 2; }
+        host.Paused = true;
+        Pump(150);
+
+        foreach (var v in form.OpenViewers) v.SafeRefresh();
+        Pump(100);
+
+        void Shot(Form f, string name)
+        {
+            using var bmp = new Bitmap(f.Width, f.Height, PixelFormat.Format32bppArgb);
+            f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height));
+            bmp.Save(Path.Combine(outDir, name + ".png"), ImageFormat.Png);
+        }
+        Shot(form, "main");
+        foreach (var v in form.OpenViewers)
+            Shot(v, v.GetType().Name.Replace("ViewerForm", "").Replace("Form", "").ToLowerInvariant());
+        Console.WriteLine($"selftest ok: frames={host.FramesRun} out={outDir}");
+        foreach (var v in form.OpenViewers.ToList()) v.Close();
+        form.Close();
+        return 0;
     }
 }

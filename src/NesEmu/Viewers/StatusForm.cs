@@ -1,0 +1,66 @@
+using System.Text;
+using NesCore;
+
+namespace NesEmu.Viewers;
+
+public sealed class StatusForm : ViewerForm
+{
+    readonly TextBox _text = new()
+    {
+        Multiline = true, ReadOnly = true, Dock = DockStyle.Fill, Font = new Font("Consolas", 10f),
+        BorderStyle = BorderStyle.None, BackColor = Color.White, ScrollBars = ScrollBars.Vertical,
+    };
+
+    public StatusForm(EmulatorHost host) : base(host, "CPU / PPU Status")
+    {
+        ClientSize = new Size(440, 470);
+        Controls.Add(_text);
+    }
+
+    static string Flags(byte p)
+    {
+        const string names = "NV-BDIZC";
+        var sb = new StringBuilder(8);
+        for (int i = 0; i < 8; i++) sb.Append((p & (0x80 >> i)) != 0 ? names[i] : '.');
+        return sb.ToString();
+    }
+
+    protected override void RefreshView()
+    {
+        var sb = new StringBuilder();
+        var nes = Nes;
+        if (!nes.IsLoaded)
+        {
+            sb.AppendLine("No ROM loaded.");
+        }
+        else
+        {
+            var c = nes.Cpu; var p = nes.Ppu; var cart = nes.Cart!;
+            sb.AppendLine("== CPU ==");
+            sb.AppendLine($"PC ${c.PC:X4}   A ${c.A:X2}   X ${c.X:X2}   Y ${c.Y:X2}");
+            sb.AppendLine($"SP ${c.SP:X2}   P ${c.P:X2}  [{Flags(c.P)}]" + (c.Jammed ? "  JAMMED" : ""));
+            sb.AppendLine($"Cycles {nes.CycleCount}");
+            sb.AppendLine($"IRQ line: {(nes.IrqLine ? "on" : "off")}   NMI line: {(nes.NmiLine ? "on" : "off")}");
+            sb.AppendLine();
+            sb.AppendLine("== PPU ==");
+            sb.AppendLine($"Scanline {p.Scanline,3}   Dot {p.Dot,3}   Frame {p.FrameCount}");
+            sb.AppendLine($"PPUCTRL   ${p.Ctrl:X2}  NMI={(p.Ctrl >> 7) & 1} sprH={(p.Ctrl >> 5) & 1} bgPT={(p.Ctrl >> 4) & 1} spPT={(p.Ctrl >> 3) & 1} inc={((p.Ctrl & 4) != 0 ? 32 : 1)} nt={p.Ctrl & 3}");
+            sb.AppendLine($"PPUMASK   ${p.Mask:X2}  bg={(p.Mask >> 3) & 1} spr={(p.Mask >> 4) & 1} bgL={(p.Mask >> 1) & 1} sprL={(p.Mask >> 2) & 1} gray={p.Mask & 1}");
+            sb.AppendLine($"PPUSTATUS ${p.Status:X2}  vblank={(p.Status >> 7) & 1} spr0={(p.Status >> 6) & 1} ovf={(p.Status >> 5) & 1}");
+            sb.AppendLine($"V ${p.V:X4}   T ${p.T:X4}   fineX {p.FineX}   W {(p.W ? 1 : 0)}");
+            sb.AppendLine();
+            sb.AppendLine("== Cartridge ==");
+            sb.AppendLine($"ROM       {host_name()}");
+            sb.AppendLine($"Mapper    {cart.MapperNumber} ({nes.Mapper.Name})" + (cart.SubMapper != 0 ? $" sub {cart.SubMapper}" : ""));
+            sb.AppendLine($"Mirroring {nes.Mapper.Mirroring}");
+            sb.AppendLine($"PRG {cart.Prg.Length / 1024} KB   CHR {cart.Chr.Length / 1024} KB{(cart.ChrIsRam ? " (RAM)" : "")}   PRG RAM {cart.Mapper.SaveRam.Length / 1024} KB{(cart.HasBattery ? " (battery)" : "")}");
+            sb.AppendLine();
+            sb.AppendLine("== Emulator ==");
+            sb.AppendLine($"{Host.Fps:0.0} fps   {(Host.Paused ? "paused" : "running")}   speed {(Host.SpeedPercent == 0 ? "unlimited" : Host.SpeedPercent + "%")}");
+        }
+        string s = sb.ToString().Replace("\r\n", "\n").Replace("\n", "\r\n");
+        if (_text.Text != s) _text.Text = s;
+    }
+
+    string host_name() => Host.RomName;
+}
