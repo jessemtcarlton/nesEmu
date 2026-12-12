@@ -25,5 +25,5 @@ Keys: arrows, X = A, Z = B, Enter = Start, Right Shift/Space = Select, P = pause
     dotnet run --project tools/NesTest -c Release -- blargg $(cat suite.txt)
     dotnet run --project tools/NesTest -c Release -- shot <rom> <frames> out.png
 
-Status: nestest matches all 8991 lines (incl. cycle counts); 73/74 of the suite pass (the remaining one,
-`6-MMC3_alt`, targets the old MMC3A IRQ revision and passes when NES 2.0 submapper 4 selects it).
+Status: nestest matches all 8991 lines (incl. cycle counts); 124/126 of the suite pass (the two failures, `6-MMC3_alt`
+and `5.MMC3_rev_A`, test the old MMC3A IRQ revision; NES 2.0 submapper 4 selects that mode).
