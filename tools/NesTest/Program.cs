@@ -14,6 +14,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "blargg" => Blargg(args),
     "shot" => Shot(args),
     "frames" => Bench(args),
+    "dump" => Dump(args),
     _ => Usage(),
 };
 
@@ -86,18 +87,37 @@ static (bool, string) RunBlargg(string rom, int maxFrames, string? shots)
     var nes = new Nes();
     nes.LoadCartridge(Cartridge.Load(nes, rom));
     bool started = false;
-    int resetAt = -1;
+    int resetAt = -1; bool stale = false;
     for (int f = 0; f < maxFrames; f++)
     {
         nes.RunFrame();
         bool sig = nes.Peek(0x6001) == 0xDE && nes.Peek(0x6002) == 0xB0 && nes.Peek(0x6003) == 0x61;
-        if (!sig) continue;
+        if (!sig)
+        {
+            // ROMs without the $6000 protocol print their result on screen
+            if (f % 30 == 29)
+            {
+                string scr = ScreenText(nes);
+                string name = Path.GetFileNameWithoutExtension(rom);
+                if (scr.Contains("Passed")) return (true, scr);
+                if (scr.Contains("Failed")) return (false, scr);
+                string[] crcs = name switch
+                {
+                    "dma_2007_read" => new[] { "159A7A8F", "5E3DF9C4" },
+                    "double_2007_read" => new[] { "85CFD627", "F018C287", "440EF923", "E52F41A5" },
+                    _ => Array.Empty<string>(),
+                };
+                if (crcs.Any(c => scr.Contains(c))) return (true, scr);
+            }
+            continue;
+        }
         byte st = nes.Peek(0x6000);
-        if (st == 0x80) { started = true; continue; }
+        if (st == 0x80) { started = true; stale = false; continue; }
         if (st == 0x81)
         {
+            if (stale) continue; // leftover from before the reset
             if (resetAt < 0) resetAt = f + 10;
-            else if (f >= resetAt) { nes.Reset(); resetAt = -1; }
+            else if (f >= resetAt) { nes.Reset(); resetAt = -1; stale = true; }
             continue;
         }
         if (started)
@@ -189,4 +209,36 @@ static void SavePng(uint[] argb, string path, int w = 256, int h = 240)
         foreach (var b in d) { c ^= b; for (int k = 0; k < 8; k++) c = (c & 1) != 0 ? 0xEDB88320 ^ (c >> 1) : c >> 1; }
         return ~c;
     }
+}
+
+static string ScreenText(Nes nes)
+{
+    var sb = new StringBuilder();
+    for (int y = 0; y < 30; y++)
+    {
+        var line = new StringBuilder();
+        for (int x = 0; x < 32; x++) { int t = nes.Mapper.PpuRead((ushort)(0x2000 + y * 32 + x)); line.Append(t >= 0x20 && t < 0x7F ? (char)t : ' '); }
+        var l = line.ToString().TrimEnd();
+        if (l.Length > 0) sb.AppendLine(l);
+    }
+    return sb.ToString();
+}
+
+static int Dump(string[] a)
+{
+    var nes = new Nes();
+    nes.LoadCartridge(Cartridge.Load(nes, a[1]));
+    int frames = int.Parse(a[2]);
+    for (int f = 0; f < frames; f++) nes.RunFrame();
+    for (int y = 0; y < 30; y++)
+    {
+        var sb = new StringBuilder();
+        for (int x = 0; x < 32; x++) { int t = nes.Mapper.PpuRead((ushort)(0x2000 + y * 32 + x)); sb.Append(t >= 0x20 && t < 0x7F ? (char)t : (t == 0 ? ' ' : '?')); }
+        var line = sb.ToString().TrimEnd();
+        if (line.Length > 0) Console.WriteLine(line);
+    }
+    ushort pc = nes.Cpu.PC;
+    for (int i = 0; i < 6; i++) { var d = Disassembler.Disassemble(nes.Peek, pc, out int len); Console.WriteLine($"{pc:X4}  {d}"); pc += (ushort)len; }
+    Console.WriteLine($"PC={nes.Cpu.PC:X4} $6000={nes.Peek(0x6000):X2} mask={nes.Ppu.Mask:X2} ctrl={nes.Ppu.Ctrl:X2}");
+    return 0;
 }

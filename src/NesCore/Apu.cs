@@ -332,7 +332,7 @@ public sealed class Apu
         }
         _dmcIrqEnable = _dmcLoop = _dmcIrq = false;
         _dmcSilence = true; _dmcBufferEmpty = true; _dmcPending = false;
-        _dmcPeriod = DmcRates[0] - 1; _dmcTimer = _dmcPeriod; _dmcStartDelay = 0;
+        _dmcPeriod = DmcRates[0] - 1; _dmcTimer = _dmcPeriod - 1; _dmcStartDelay = 0;
         _dmcBytesLeft = 0; _dmcBits = 8;
 
         _frameIrq = false; _frameIrqSetCycle = -1;
