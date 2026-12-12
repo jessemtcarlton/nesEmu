@@ -3,17 +3,19 @@ namespace NesCore.Mappers;
 /// <summary>MMC3 (TxROM) with A12-filtered scanline IRQ counter.</summary>
 public sealed class Mapper004 : BankedMapper
 {
-    /// <summary>true = Sharp/"new" behavior (IRQ whenever counter is 0 after a clock); false = NEC/"old".</summary>
+    /// <summary>true = Sharp/"new" behavior (IRQ whenever counter is 0 after a clock); false = NEC/"old" (auto-selected for NES 2.0 submapper 4 = MMC3A; test ROM 6-MMC3_alt needs it).</summary>
     public bool NewIrqBehavior = true;
 
     readonly int[] _r = new int[8];
     int _sel;
     int _latch, _counter;
     bool _reload, _irqEnabled, _irq;
+    const int A12MinLowDots = 10;
+    long PpuTime => Nes.Ppu.FrameCount * 89342 + ((Nes.Ppu.Scanline + 21) % 262) * 341 + Nes.Ppu.Dot;
     bool _a12High;
     long _a12LowCycle = -100;
 
-    public Mapper004(Nes nes, Cartridge cart) : base(nes, cart) { Init(); }
+    public Mapper004(Nes nes, Cartridge cart) : base(nes, cart) { NewIrqBehavior = cart.SubMapper != 4; Init(); }
     public override string Name => "MMC3 (TxROM)";
     public override bool Irq => _irq;
 
@@ -91,13 +93,13 @@ public sealed class Mapper004 : BankedMapper
             if (!_a12High)
             {
                 _a12High = true;
-                if (Nes.CycleCount - _a12LowCycle >= 3) ClockCounter();
+                if (PpuTime - _a12LowCycle >= A12MinLowDots) ClockCounter();
             }
         }
         else if (_a12High)
         {
             _a12High = false;
-            _a12LowCycle = Nes.CycleCount;
+            _a12LowCycle = PpuTime;
         }
     }
 

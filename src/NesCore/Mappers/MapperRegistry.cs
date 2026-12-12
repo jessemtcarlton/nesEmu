@@ -14,6 +14,7 @@ public static class MapperRegistry
         7 => new Mapper007(nes, cart),
         9 => new Mapper009(nes, cart, false),
         10 => new Mapper009(nes, cart, true),
+        28 => new Mapper028(nes, cart),
         11 => new Mapper011(nes, cart),
         34 => new Mapper034(nes, cart),
         66 => new Mapper066(nes, cart),
