@@ -322,8 +322,9 @@ public sealed class Apu
 
     public void Reset(bool hard)
     {
-        _p1.Reset(); _p2.Reset(); _tri.Reset(); _noise.Reset();
-        _p1.Len.Enabled = _p2.Len.Enabled = _tri.Len.Enabled = _noise.Len.Enabled = false;
+        _p1.Reset(); _p2.Reset(); _noise.Reset();
+        if (hard) _tri.Reset(); // soft reset leaves the triangle's counters untouched
+        _p1.Len.Enabled = _p2.Len.Enabled = _noise.Len.Enabled = _tri.Len.Enabled = false;
         if (hard)
         {
             _dmcLevel = 0; _dmcSampleAddr = 0xC000; _dmcSampleLen = 1; _fcInhibit = false; _fcMode = 0;
@@ -530,7 +531,7 @@ public sealed class Apu
     public byte ReadStatus()
     {
         byte s = Status();
-        if (_frameIrqSetCycle != _nes.CycleCount) _frameIrq = false;
+        _frameIrq = false;
         return s;
     }
 
