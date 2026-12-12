@@ -29,6 +29,9 @@ public sealed class AudioOutput : IDisposable
     readonly short[] _tmp = new short[BufSamples];
     static readonly int FlagsOffset = (int)Marshal.OffsetOf<WaveHdr>(nameof(WaveHdr.Flags));
     static readonly int HdrSize = Marshal.SizeOf<WaveHdr>();
+    public const int TargetSamples = BufSamples * 4;
+    /// <summary>Samples queued in ring plus in flight (approx. latency).</summary>
+    public int QueuedSamples { get { int n = _count; foreach (bool b in _inFlight) if (b) n += BufSamples; return n; } }
     public bool Available => _wave != IntPtr.Zero;
 
     public AudioOutput(int sampleRate)
@@ -80,6 +83,7 @@ public sealed class AudioOutput : IDisposable
             if (_inFlight[i]) continue;
             int inFlight = 0;
             foreach (bool b in _inFlight) if (b) inFlight++;
+            if (inFlight >= 3) break; // ~3 buffers of latency
             if (_count < BufSamples && inFlight > 0) break; // wait for more data unless about to underrun
             int n = Math.Min(_count, BufSamples);
             for (int k = 0; k < n; k++) _tmp[k] = _ring[(_head + k) % _ring.Length];

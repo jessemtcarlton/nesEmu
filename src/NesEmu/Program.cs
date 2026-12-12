@@ -42,6 +42,7 @@ static class Program
     static int SelfTest(MainForm form, EmulatorHost host, string rom, string outDir)
     {
         Directory.CreateDirectory(outDir);
+        new Thread(() => { Thread.Sleep(90000); Console.Error.WriteLine("selftest: hard timeout"); Environment.Exit(3); }) { IsBackground = true }.Start();
         form.Show();
         host.SpeedPercent = 0;
         Pump(100);
