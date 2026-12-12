@@ -22,7 +22,7 @@ public sealed class NametableViewerForm : ViewerForm
 
     public NametableViewerForm(EmulatorHost host) : base(host, "Nametable Viewer")
     {
-        ClientSize = new Size(700, 640);
+        ClientSize = new Size(800, 640);
         var top = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 40, Padding = new Padding(4, 6, 0, 0), WrapContents = false };
         _zoom.Items.AddRange(new object[] { "1x", "2x" });
         _zoom.SelectedIndex = 0;
@@ -97,9 +97,8 @@ public sealed class NametableViewerForm : ViewerForm
         for (int n = 0; n < 4; n++)
             for (int a = 0; a < 0x400; a++) _nt[n][a] = ppu.PeekVram((ushort)(0x2000 + n * 0x400 + a));
 
-        int t = ppu.T, fx = ppu.FineX;
-        _scrollX = (((t & 0x1F) << 3) | fx) + ((t >> 10) & 1) * 256;
-        _scrollY = ((((t >> 5) & 0x1F) << 3) | ((t >> 12) & 7)) + ((t >> 11) & 1) * 240;
+        _scrollX = ppu.FrameScrollX;
+        _scrollY = ppu.FrameScrollY;
 
         var px = _view.Pixels;
         for (int n = 0; n < 4; n++)

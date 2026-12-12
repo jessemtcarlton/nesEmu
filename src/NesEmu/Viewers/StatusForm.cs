@@ -13,7 +13,7 @@ public sealed class StatusForm : ViewerForm
 
     public StatusForm(EmulatorHost host) : base(host, "CPU / PPU Status")
     {
-        ClientSize = new Size(440, 470);
+        ClientSize = new Size(520, 780);
         Controls.Add(_text);
     }
 
@@ -54,6 +54,19 @@ public sealed class StatusForm : ViewerForm
             sb.AppendLine($"Mapper    {cart.MapperNumber} ({nes.Mapper.Name})" + (cart.SubMapper != 0 ? $" sub {cart.SubMapper}" : ""));
             sb.AppendLine($"Mirroring {nes.Mapper.Mirroring}");
             sb.AppendLine($"PRG {cart.Prg.Length / 1024} KB   CHR {cart.Chr.Length / 1024} KB{(cart.ChrIsRam ? " (RAM)" : "")}   PRG RAM {cart.Mapper.SaveRam.Length / 1024} KB{(cart.HasBattery ? " (battery)" : "")}");
+            sb.AppendLine();
+            sb.AppendLine("== Disassembly (from PC) ==");
+            ushort addr = c.PC;
+            for (int i = 0; i < 16; i++)
+            {
+                string d;
+                int len;
+                try { d = Disassembler.Disassemble(a => nes.Peek(a), addr, out len); }
+                catch { d = "???"; len = 1; }
+                if (len < 1) len = 1;
+                sb.AppendLine($"{(i == 0 ? ">" : " ")}{addr:X4}  {d}");
+                addr = (ushort)(addr + len);
+            }
             sb.AppendLine();
             sb.AppendLine("== Emulator ==");
             sb.AppendLine($"{Host.Fps:0.0} fps   {(Host.Paused ? "paused" : "running")}   speed {(Host.SpeedPercent == 0 ? "unlimited" : Host.SpeedPercent + "%")}");

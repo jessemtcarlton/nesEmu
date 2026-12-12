@@ -98,6 +98,7 @@ public sealed class EmulatorHost : IDisposable
         long freq = Stopwatch.Frequency;
         long next = sw.ElapsedTicks, fpsStart = next;
         int fpsCount = 0;
+        long lastNotify = 0;
         while (!_quit)
         {
             bool step = Interlocked.Exchange(ref _stepReq, 0) != 0;
@@ -131,14 +132,21 @@ public sealed class EmulatorHost : IDisposable
                 Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4);
             Interlocked.Increment(ref FramesRun);
             _audio?.Pump();
-            FrameReady?.Invoke();
+            long t = sw.ElapsedTicks;
+            if (t - lastNotify >= freq / 60) { lastNotify = t; FrameReady?.Invoke(); }
 
             fpsCount++;
-            long t = sw.ElapsedTicks;
             if (t - fpsStart >= freq) { Fps = fpsCount * (double)freq / (t - fpsStart); fpsCount = 0; fpsStart = t; }
 
             if (ff || speed == 0) { next = sw.ElapsedTicks; continue; }
-            next += (long)(freq / (NtscFps * speed / 100.0));
+            double ft = freq / (NtscFps * speed / 100.0);
+            if (speed == 100 && _audio is { Available: true })
+            {
+                // nudge by queue fill: target ~3 buffers; +-2% max
+                double err = (_audio.QueuedSamples - AudioOutput.TargetSamples) / (double)AudioOutput.TargetSamples;
+                ft *= 1.0 + Math.Clamp(err * 0.02, -0.02, 0.02);
+            }
+            next += (long)ft;
             long now = sw.ElapsedTicks;
             if (now > next + freq / 10) { next = now; continue; }
             while (true)
