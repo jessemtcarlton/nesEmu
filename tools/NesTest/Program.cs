@@ -8,6 +8,12 @@ using NesCore;
 //   NesTest shot <rom> <frames> <out.png> [--hold <buttons>@<frame>]
 //   NesTest frames <rom> <frames>                                   (speed benchmark)
 
+switch (Environment.GetEnvironmentVariable("NES_REGION")?.ToLowerInvariant())
+{
+    case "pal": Cartridge.ForceRegion = Region.Pal; break;
+    case "ntsc": Cartridge.ForceRegion = Region.Ntsc; break;
+}
+
 return args.Length == 0 ? Usage() : args[0] switch
 {
     "nestest" => NesTest(args),
@@ -281,6 +287,8 @@ static int Dump(string[] a)
     }
     ushort pc = nes.Cpu.PC;
     for (int i = 0; i < 6; i++) { var d = Disassembler.Disassemble(nes.Peek, pc, out int len); Console.WriteLine($"{pc:X4}  {d}"); pc += (ushort)len; }
+    if (Environment.GetEnvironmentVariable("RAM") != null) for (int pg = 0; pg < 8; pg++) { Console.WriteLine($"RAM page {pg}:"); for (int r = 0; r < 16; r++) { var sb2 = new StringBuilder(); for (int i = 0; i < 16; i++) sb2.Append($" {nes.Peek((ushort)(pg * 256 + r * 16 + i)):X2}"); Console.WriteLine($"{pg * 256 + r * 16:X4}:{sb2}"); } }
+    { var zp = new StringBuilder("ZP:"); for (int i = 0; i < 0x40; i++) zp.Append($" {nes.Peek((ushort)i):X2}"); Console.WriteLine(zp); }
     Console.WriteLine($"PC={nes.Cpu.PC:X4} $6000={nes.Peek(0x6000):X2} mask={nes.Ppu.Mask:X2} ctrl={nes.Ppu.Ctrl:X2}");
     return 0;
 }
