@@ -1,13 +1,17 @@
 namespace NesCore.Mappers;
 
+using NesCore.Audio;
+
 /// <summary>
 /// MMC5 (ExROM). PRG modes 0-3 with ROM/RAM, split CHR sets (A = sprites, B = background in 8x16 mode),
 /// nametable mapping (CIRAM / ExRAM / fill), ExRAM modes incl. extended attributes, scanline IRQ detected from
 /// PPU reads (3 identical nametable reads = new scanline; no read for 3 CPU cycles = out of frame), multiplier.
-/// Not implemented: vertical split mode ($5200-$5202), expansion audio.
+/// Expansion audio (2 pulses + PCM, $5000-$5015) lives in <see cref="Mmc5Audio"/>.
+/// Not implemented: vertical split mode ($5200-$5202).
 /// </summary>
 public sealed class Mapper005 : Mapper
 {
+    readonly Mmc5Audio _audio = new();
     readonly byte[] _exRam = new byte[0x400];
     readonly int _prg8Count, _chr1Count, _ramBanks;
 
@@ -41,12 +45,14 @@ public sealed class Mapper005 : Mapper
     }
 
     public override string Name => "MMC5 (ExROM)";
-    public override bool Irq => _irqPending && _irqEnabled;
+    public override bool Irq => (_irqPending && _irqEnabled) || _audio.Irq;
+    public override bool HasExpansionAudio => true;
+    public override float ExpansionAudio => _audio.Output;
     public override void Reset(bool hard) { if (hard) Init(); }
 
     void Init()
     {
-        Array.Clear(_exRam);
+        Array.Clear(_exRam); _audio.Reset();
         _prgMode = 3; _chrMode = 0; _exMode = 0; _ntMap = 0; _fillTile = 0; _fillAttr = 0;
         _protA = _protB = 0; _chrUpper = 0; _lastRegB = false;
         Array.Clear(_prgReg); Array.Clear(_chrReg);
@@ -134,6 +140,7 @@ public sealed class Mapper005 : Mapper
             return _slotRam[s] ? PrgRam[o] : Cart.Prg[o];
         }
         if (addr >= 0x5C00) return _exMode >= 2 ? _exRam[addr & 0x3FF] : -1;
+        if (addr >= 0x5010 && addr <= 0x5015) return _audio.Read(addr, true);
         switch (addr)
         {
             case 0x5204: return (_irqPending ? 0x80 : 0) | (_inFrame ? 0x40 : 0);
@@ -145,6 +152,8 @@ public sealed class Mapper005 : Mapper
 
     public override int CpuRead(ushort addr)
     {
+        if (addr >= 0x8000 && addr < 0xC000) { int pv = CpuPeek(addr); _audio.CpuReadPcm((byte)pv); return pv; }
+        if (addr >= 0x5010 && addr <= 0x5015) return _audio.Read(addr, false);
         if (addr == 0x5204)
         {
             int v = (_irqPending ? 0x80 : 0) | (_inFrame ? 0x40 : 0);
@@ -168,6 +177,7 @@ public sealed class Mapper005 : Mapper
             else if (_exMode == 2) _exRam[addr & 0x3FF] = value;
             return;
         }
+        if (addr >= 0x5000 && addr <= 0x5015) { _audio.Write(addr, value); return; }
         if (addr >= 0x5120 && addr <= 0x512B)
         {
             int i = addr - 0x5120;
@@ -198,6 +208,7 @@ public sealed class Mapper005 : Mapper
 
     public override void CpuCycle()
     {
+        _audio.Clock();
         if (_idle > 0 && --_idle == 0) _inFrame = false;
     }
 

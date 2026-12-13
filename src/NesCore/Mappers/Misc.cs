@@ -1,13 +1,16 @@
 namespace NesCore.Mappers;
 
+using NesCore.Audio;
+
 static class Mir
 {
     public static MirrorMode FromBits(int v) => (v & 3) switch { 0 => MirrorMode.Vertical, 1 => MirrorMode.Horizontal, 2 => MirrorMode.SingleScreenA, _ => MirrorMode.SingleScreenB };
 }
 
-/// <summary>Sunsoft FME-7 / 5A/5B (mapper 69): banking, $6000 ROM/RAM, 16-bit CPU-cycle down counter IRQ. No audio.</summary>
+/// <summary>Sunsoft FME-7 / 5A/5B (mapper 69): banking, $6000 ROM/RAM, 16-bit CPU-cycle down counter IRQ, 5B expansion audio.</summary>
 public sealed class Mapper069 : BankedMapper
 {
+    readonly Sunsoft5BAudio _audio = new();
     int _cmd, _ctl6, _counter;
     bool _irqEnable, _counterEnable, _pending;
     readonly int[] _prg = new int[3];
@@ -15,11 +18,14 @@ public sealed class Mapper069 : BankedMapper
     public Mapper069(Nes nes, Cartridge cart) : base(nes, cart) { Init(); }
     public override string Name => "Sunsoft FME-7";
     public override bool Irq => _pending;
+    public override bool HasExpansionAudio => true;
+    public override float ExpansionAudio => _audio.Output;
     public override void Reset(bool hard) { if (hard) Init(); }
 
     void Init()
     {
         _cmd = _ctl6 = _counter = 0; _irqEnable = _counterEnable = _pending = false;
+        _audio.Reset();
         Array.Clear(_prg);
         for (int i = 0; i < 8; i++) SetChr1(i, i);
         Prg();
@@ -27,6 +33,7 @@ public sealed class Mapper069 : BankedMapper
 
     public override void CpuCycle()
     {
+        _audio.Clock();
         if (!_counterEnable) return;
         _counter = (_counter - 1) & 0xFFFF;
         if (_counter == 0xFFFF && _irqEnable) _pending = true;
@@ -62,7 +69,7 @@ public sealed class Mapper069 : BankedMapper
     protected override void WriteReg(ushort addr, byte value)
     {
         if (addr < 0xA000) { _cmd = value & 0xF; return; }
-        if (addr >= 0xC000) return; // audio
+        if (addr >= 0xC000) { if (addr < 0xE000) _audio.WriteSelect(value); else _audio.WriteData(value); return; } // 5B audio
         int p = value;
         switch (_cmd)
         {
@@ -79,23 +86,25 @@ public sealed class Mapper069 : BankedMapper
     }
 }
 
-/// <summary>Namco 163 (mapper 19): banking, CIRAM-as-CHR / nametable selection, 15-bit IRQ. Audio not implemented (sound RAM port is emulated as plain RAM).</summary>
+/// <summary>Namco 163 (mapper 19): banking, CIRAM-as-CHR / nametable selection, 15-bit IRQ, wavetable audio (<see cref="Namco163Audio"/>; its 128-byte RAM is the $4800 port).</summary>
 public sealed class Mapper019 : BankedMapper
 {
     readonly int[] _chr = new int[8], _nt = new int[4], _prg = new int[3];
-    readonly byte[] _snd = new byte[128];
-    int _sndAddr, _irqCounter;
-    bool _autoInc, _pending, _dis0, _dis1;
+    readonly Namco163Audio _audio = new();
+    int _irqCounter;
+    bool _pending, _dis0, _dis1;
 
     public Mapper019(Nes nes, Cartridge cart) : base(nes, cart) { Init(); }
     public override string Name => "Namco 163";
     public override bool Irq => _pending;
+    public override bool HasExpansionAudio => true;
+    public override float ExpansionAudio => _audio.Output;
     public override void Reset(bool hard) { if (hard) Init(); }
 
     void Init()
     {
-        Array.Clear(_chr); Array.Clear(_nt); Array.Clear(_prg); Array.Clear(_snd);
-        _sndAddr = 0; _irqCounter = 0; _autoInc = _pending = _dis0 = _dis1 = false;
+        Array.Clear(_chr); Array.Clear(_nt); Array.Clear(_prg); _audio.Reset();
+        _irqCounter = 0; _pending = _dis0 = _dis1 = false;
         SetPrgs();
     }
 
@@ -103,6 +112,7 @@ public sealed class Mapper019 : BankedMapper
 
     public override void CpuCycle()
     {
+        _audio.Clock();
         if ((_irqCounter & 0x8000) != 0 && (_irqCounter & 0x7FFF) != 0x7FFF)
         {
             _irqCounter++;
@@ -115,14 +125,14 @@ public sealed class Mapper019 : BankedMapper
         if (addr >= 0x6000) return base.CpuRead(addr);
         if (addr >= 0x5800) return (_irqCounter >> 8) & 0xFF;
         if (addr >= 0x5000) return _irqCounter & 0xFF;
-        if (addr >= 0x4800) return _snd[_sndAddr];
+        if (addr >= 0x4800) return _audio.Ram[_audio.Addr];
         return -1;
     }
 
     public override int CpuRead(ushort addr)
     {
         int v = CpuPeek(addr);
-        if (addr >= 0x4800 && addr < 0x5000 && _autoInc) _sndAddr = (_sndAddr + 1) & 0x7F;
+        if (addr >= 0x4800 && addr < 0x5000) _audio.ReadData();
         return v;
     }
 
@@ -131,11 +141,7 @@ public sealed class Mapper019 : BankedMapper
         if (addr >= 0x6000) { base.CpuWrite(addr, value); return; }
         if (addr >= 0x5800) { _irqCounter = (_irqCounter & 0xFF) | (value << 8); _pending = false; }
         else if (addr >= 0x5000) { _irqCounter = (_irqCounter & 0xFF00) | value; _pending = false; }
-        else if (addr >= 0x4800)
-        {
-            _snd[_sndAddr] = value;
-            if (_autoInc) _sndAddr = (_sndAddr + 1) & 0x7F;
-        }
+        else if (addr >= 0x4800) _audio.WriteData(value);
     }
 
     protected override void WriteReg(ushort addr, byte value)
@@ -146,10 +152,10 @@ public sealed class Mapper019 : BankedMapper
                 _chr[(addr - 0x8000) >> 11] = value; break;
             case 0xC000: case 0xC800: case 0xD000: case 0xD800:
                 _nt[(addr - 0xC000) >> 11] = value; break;
-            case 0xE000: _prg[0] = value & 0x3F; SetPrgs(); break;
+            case 0xE000: _prg[0] = value & 0x3F; _audio.Disabled = (value & 0x40) != 0; SetPrgs(); break;
             case 0xE800: _prg[1] = value & 0x3F; _dis0 = (value & 0x40) != 0; _dis1 = (value & 0x80) != 0; SetPrgs(); break;
             case 0xF000: _prg[2] = value & 0x3F; SetPrgs(); break;
-            case 0xF800: _sndAddr = value & 0x7F; _autoInc = (value & 0x80) != 0; break;
+            case 0xF800: _audio.Addr = value & 0x7F; _audio.AutoInc = (value & 0x80) != 0; break;
         }
     }
 
