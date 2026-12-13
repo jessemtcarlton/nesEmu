@@ -1,4 +1,4 @@
-namespace NesCore;
+﻿namespace NesCore;
 
 public enum MirrorMode { Horizontal, Vertical, SingleScreenA, SingleScreenB, FourScreen }
 
@@ -23,14 +23,17 @@ public sealed class Cartridge
     public static Region? ForceRegion;
 
     public static Cartridge Load(Nes nes, string path)
+        => Load(nes, File.ReadAllBytes(path), path);
+
+    /// <summary>Loads from an in-memory image; <paramref name="fileName"/> (may be a bare name or a path) is used for the region tag and Path.</summary>
+    public static Cartridge Load(Nes nes, byte[] data, string fileName)
     {
-        var c = FromBytes(nes, File.ReadAllBytes(path));
-        c.Path = path;
+        var c = FromBytes(nes, data);
+        c.Path = fileName;
         if (ForceRegion != null) c.Region = ForceRegion.Value;
-        if (c.Region == Region.Ntsc && NameSaysPal(System.IO.Path.GetFileNameWithoutExtension(path))) c.Region = Region.Pal;
+        if (c.Region == Region.Ntsc && NameSaysPal(System.IO.Path.GetFileNameWithoutExtension(fileName))) c.Region = Region.Pal;
         return c;
     }
-
     public static Cartridge FromBytes(Nes nes, byte[] data)
     {
         if (data.Length < 16 || data[0] != 'N' || data[1] != 'E' || data[2] != 'S' || data[3] != 0x1A)

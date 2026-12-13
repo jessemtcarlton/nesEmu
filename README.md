@@ -29,3 +29,12 @@ PAL: region is taken from the header (NES 2.0 byte 12 / iNES byte 9), a `(E)`/`(
 
 Status: nestest matches all 8991 lines (incl. cycle counts); 124/126 of the suite pass (the two failures, `6-MMC3_alt`
 and `5.MMC3_rev_A`, test the old MMC3A IRQ revision; NES 2.0 submapper 4 selects that mode).
+
+## Android
+`src/NesAndroid` is an Android frontend (net11.0-android, API 24+; arm64, x64 and arm). It is not part of `NesEmu.slnx`; it needs the .NET Android workload, so build it with an SDK that has it:
+
+    $env:DOTNET_ROOT="C:\Android\dotnet"; $env:DOTNET_MULTILEVEL_LOOKUP="0"
+    & C:\Android\dotnet\dotnet.exe build src\NesAndroid -c Release "-p:AndroidSdkDirectory=C:\Android\sdk" "-p:JavaSdkDirectory=C:\Android\jdk"
+
+The installable APK is `src/NesAndroid/bin/Release/net11.0-android/com.example.nesemu-Signed.apk` (`adb install` it). No ROMs are bundled: use the menu (top-right) > Open ROM; the last ROM is reloaded on launch and battery saves live in the app's private files dir.
+Controls: on-screen D-pad (with diagonals), A, B, Select, Start (multi-touch); gamepads (D-pad/hat, left stick, A/B/X/Y, Start, Select) and keyboards (arrows/WASD, X = A, Z = B, Enter = Start, Shift/Space = Select). The touch overlay hides while a gamepad is used and returns on touch. Menu also has Reset, Pause/Resume and an FPS toggle.

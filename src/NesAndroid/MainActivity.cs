@@ -1,0 +1,338 @@
+using Android.Content;
+using Android.Content.PM;
+using Android.Graphics;
+using Android.Provider;
+using Android.Views;
+using Android.Widget;
+using Android.Util;
+
+namespace NesAndroid;
+
+/// <summary>Portrait: game on top (4:3), controls below. Landscape: game fills the screen, controls overlay the sides.</summary>
+public sealed class GameLayout : FrameLayout
+{
+    public View Game = null!;
+    public View Controls = null!;
+    public View MenuButton = null!;
+    public View OpenButton = null!;
+    public View FpsText = null!;
+
+    public GameLayout(Context c) : base(c) { }
+
+    protected override void OnLayout(bool changed, int l, int t, int r, int b)
+    {
+        int w = r - l, h = b - t;
+        bool portrait = h > w;
+        Game.Layout(0, 0, w, portrait ? Math.Min(h, w * 3 / 4) : h);
+        Controls.Layout(0, 0, w, h);
+        int pad = (int)(8 * Resources!.DisplayMetrics!.Density);
+        MenuButton.Layout(w - MenuButton.MeasuredWidth - pad, pad, w - pad, pad + MenuButton.MeasuredHeight);
+        FpsText.Layout(pad, pad, pad + FpsText.MeasuredWidth, pad + FpsText.MeasuredHeight);
+        int gh = portrait ? Math.Min(h, w * 3 / 4) : h;
+        int ow = OpenButton.MeasuredWidth, oh = OpenButton.MeasuredHeight;
+        OpenButton.Layout((w - ow) / 2, (gh - oh) / 2, (w + ow) / 2, (gh + oh) / 2);
+    }
+
+    protected override void OnMeasure(int widthMeasureSpec, int heightMeasureSpec)
+    {
+        int w = MeasureSpec.GetSize(widthMeasureSpec), h = MeasureSpec.GetSize(heightMeasureSpec);
+        SetMeasuredDimension(w, h);
+        int wrap = MeasureSpec.MakeMeasureSpec(0, MeasureSpecMode.Unspecified);
+        MenuButton.Measure(wrap, wrap);
+        OpenButton.Measure(wrap, wrap);
+        FpsText.Measure(wrap, wrap);
+    }
+}
+
+[Activity(Label = "NES Emu", MainLauncher = true, Exported = true,
+    Theme = "@android:style/Theme.Material.NoActionBar.Fullscreen",
+    ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize |
+                           ConfigChanges.ScreenLayout | ConfigChanges.KeyboardHidden | ConfigChanges.Keyboard |
+                           ConfigChanges.Navigation | ConfigChanges.UiMode | ConfigChanges.Density | ConfigChanges.LayoutDirection,
+    ScreenOrientation = ScreenOrientation.Unspecified)]
+public class MainActivity : Activity
+{
+    const int RequestOpen = 1;
+    const string Prefs = "nesemu", PrefUri = "last_uri", PrefFps = "show_fps";
+
+    readonly InputState _input = new();
+    EmulatorHost _host = null!;
+    SurfaceView _surface = null!;
+    TouchControlsView _controls = null!;
+    Button _openButton = null!;
+    TextView _fpsText = null!;
+    bool _showFps;
+    bool _destroyed;
+    readonly Action _fpsTick;
+
+    // pad/keyboard bookkeeping (UI thread only)
+    int _keyMask;
+
+    public MainActivity() { _fpsTick = UpdateFps; }
+
+    protected override void OnCreate(Bundle? savedInstanceState)
+    {
+        base.OnCreate(savedInstanceState);
+        Window!.AddFlags(WindowManagerFlags.KeepScreenOn);
+        if (OperatingSystem.IsAndroidVersionAtLeast(28))
+        {
+            var lp = Window.Attributes!;
+            lp.LayoutInDisplayCutoutMode = LayoutInDisplayCutoutMode.ShortEdges;
+            Window.Attributes = lp;
+        }
+        _showFps = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefFps, false);
+
+        _host = new EmulatorHost(_input, FilesDir!.AbsolutePath);
+        _host.Error += msg => RunOnUiThread(() => Toast.MakeText(this, msg, ToastLength.Long)!.Show());
+
+        float d = Resources!.DisplayMetrics!.Density;
+        var root = new GameLayout(this);
+        root.SetBackgroundColor(Color.Black);
+
+        _surface = new SurfaceView(this);
+        _surface.Holder!.AddCallback(_host);
+        _controls = new TouchControlsView(this, _input);
+        _controls.Touched = () => { };
+
+        var menu = new TextView(this) { Text = "☰" };
+        menu.SetTextColor(Color.White);
+        menu.TextSize = 22;
+        menu.SetPadding((int)(12 * d), (int)(6 * d), (int)(12 * d), (int)(6 * d));
+        menu.SetBackgroundColor(Color.Argb(90, 0, 0, 0));
+        menu.Click += (_, _) => ShowMenu(menu);
+
+        _openButton = new Button(this) { Text = "Open ROM" };
+        _openButton.Click += (_, _) => OpenRomPicker();
+
+        _fpsText = new TextView(this);
+        _fpsText.SetTextColor(Color.Yellow);
+        _fpsText.SetShadowLayer(3, 1, 1, Color.Black);
+        _fpsText.Visibility = _showFps ? ViewStates.Visible : ViewStates.Invisible;
+
+        root.Game = _surface; root.Controls = _controls; root.MenuButton = menu; root.OpenButton = _openButton; root.FpsText = _fpsText;
+        root.AddView(_surface);
+        root.AddView(_controls);
+        root.AddView(_fpsText);
+        root.AddView(menu);
+        root.AddView(_openButton);
+        SetContentView(root);
+
+        _host.Start();
+        LoadLastRom();
+    }
+
+    void ApplyImmersive()
+    {
+        if (OperatingSystem.IsAndroidVersionAtLeast(30))
+        {
+            Window!.SetDecorFitsSystemWindows(false);
+            var c = Window.InsetsController;
+            if (c != null)
+            {
+                c.Hide(WindowInsets.Type.SystemBars());
+                c.SystemBarsBehavior = (int)WindowInsetsControllerBehavior.ShowTransientBarsBySwipe;
+            }
+        }
+        else
+        {
+#pragma warning disable CS0618
+            Window!.DecorView.SystemUiVisibility = (StatusBarVisibility)(
+                (int)SystemUiFlags.ImmersiveSticky | (int)SystemUiFlags.HideNavigation | (int)SystemUiFlags.Fullscreen |
+                (int)SystemUiFlags.LayoutStable | (int)SystemUiFlags.LayoutHideNavigation | (int)SystemUiFlags.LayoutFullscreen);
+#pragma warning restore CS0618
+        }
+    }
+
+    public override void OnWindowFocusChanged(bool hasFocus)
+    {
+        base.OnWindowFocusChanged(hasFocus);
+        if (hasFocus) ApplyImmersive();
+    }
+
+    protected override void OnResume()
+    {
+        base.OnResume();
+        ApplyImmersive();
+        _host.LifecyclePaused = false;
+        UpdateOpenButton();
+        ScheduleFps();
+    }
+
+    protected override void OnPause()
+    {
+        _host.LifecyclePaused = true;
+        _host.SaveBatteryLocked();
+        _input.Touch = 0; _input.Keys = 0; _input.Axes = 0; _keyMask = 0;
+        base.OnPause();
+    }
+
+    protected override void OnDestroy()
+    {
+        _destroyed = true;
+        _host.Stop();
+        base.OnDestroy();
+    }
+
+    // ------------------------------------------------------------ menu
+    void ShowMenu(View anchor)
+    {
+        var popup = new PopupMenu(this, anchor);
+        var m = popup.Menu!;
+        m.Add(0, 1, 0, "Open ROM");
+        m.Add(0, 2, 1, "Reset")!.SetEnabled(_host.IsLoaded);
+        m.Add(0, 3, 2, _host.UserPaused ? "Resume" : "Pause")!.SetEnabled(_host.IsLoaded);
+        m.Add(0, 4, 3, _showFps ? "Hide FPS" : "Show FPS");
+        popup.MenuItemClick += (_, e) =>
+        {
+            switch (e.Item!.ItemId)
+            {
+                case 1: OpenRomPicker(); break;
+                case 2: _host.Reset(); break;
+                case 3: _host.UserPaused = !_host.UserPaused; break;
+                case 4:
+                    _showFps = !_showFps;
+                    GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutBoolean(PrefFps, _showFps)!.Apply();
+                    _fpsText.Visibility = _showFps ? ViewStates.Visible : ViewStates.Invisible;
+                    ScheduleFps();
+                    break;
+            }
+        };
+        popup.Show();
+    }
+
+    void ScheduleFps()
+    {
+        if (!_showFps || _destroyed) return;
+        _fpsText.RemoveCallbacks(_fpsTick);
+        _fpsText.PostDelayed(_fpsTick, 500);
+    }
+
+    void UpdateFps()
+    {
+        if (!_showFps || _destroyed) return;
+        _fpsText.Text = _host.Fps.ToString("0.0") + " fps";
+        _fpsText.PostDelayed(_fpsTick, 500);
+    }
+
+    void UpdateOpenButton() => _openButton.Visibility = _host.IsLoaded ? ViewStates.Gone : ViewStates.Visible;
+
+    // ------------------------------------------------------------ ROM loading
+    void OpenRomPicker()
+    {
+        var intent = new Intent(Intent.ActionOpenDocument);
+        intent.AddCategory(Intent.CategoryOpenable);
+        intent.SetType("*/*");
+        intent.AddFlags(ActivityFlags.GrantReadUriPermission | ActivityFlags.GrantPersistableUriPermission);
+        try { StartActivityForResult(intent, RequestOpen); }
+        catch (Exception ex) { Toast.MakeText(this, "Cannot open file picker: " + ex.Message, ToastLength.Long)!.Show(); }
+    }
+
+    protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
+    {
+        base.OnActivityResult(requestCode, resultCode, data);
+        if (requestCode != RequestOpen || resultCode != Result.Ok || data?.Data == null) return;
+        var uri = data.Data;
+        try { ContentResolver!.TakePersistableUriPermission(uri, ActivityFlags.GrantReadUriPermission); } catch { }
+        if (LoadRomFromUri(uri))
+            GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutString(PrefUri, uri.ToString())!.Apply();
+    }
+
+    void LoadLastRom()
+    {
+        var s = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetString(PrefUri, null);
+        if (string.IsNullOrEmpty(s)) return;
+        try { LoadRomFromUri(Android.Net.Uri.Parse(s)!, quiet: true); } catch { }
+    }
+
+    string DisplayName(Android.Net.Uri uri)
+    {
+        try
+        {
+            using var cur = ContentResolver!.Query(uri, new[] { IOpenableColumns.DisplayName }, null, null, null);
+            if (cur != null && cur.MoveToFirst())
+            {
+                int i = cur.GetColumnIndex(IOpenableColumns.DisplayName);
+                if (i >= 0) { var n = cur.GetString(i); if (!string.IsNullOrEmpty(n)) return n; }
+            }
+        }
+        catch { }
+        return uri.LastPathSegment ?? "rom.nes";
+    }
+
+    bool LoadRomFromUri(Android.Net.Uri uri, bool quiet = false)
+    {
+        try
+        {
+            string name = DisplayName(uri);
+            byte[] bytes;
+            using (var s = ContentResolver!.OpenInputStream(uri) ?? throw new IOException("Cannot open file"))
+            using (var ms = new MemoryStream())
+            {
+                s.CopyTo(ms);
+                bytes = ms.ToArray();
+            }
+            _host.LoadRom(bytes, name);
+            UpdateOpenButton();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            if (!quiet) Toast.MakeText(this, "Could not load ROM: " + ex.Message, ToastLength.Long)!.Show();
+            return false;
+        }
+    }
+
+    // ------------------------------------------------------------ gamepad / keyboard
+    static int KeyBit(Keycode k) => k switch
+    {
+        Keycode.DpadUp or Keycode.W => NesCore.Controller.Up,
+        Keycode.DpadDown or Keycode.S => NesCore.Controller.Down,
+        Keycode.DpadLeft or Keycode.A => NesCore.Controller.Left,
+        Keycode.DpadRight or Keycode.D => NesCore.Controller.Right,
+        Keycode.ButtonB or Keycode.ButtonY or Keycode.X => NesCore.Controller.A,
+        Keycode.ButtonA or Keycode.ButtonX or Keycode.Z => NesCore.Controller.B,
+        Keycode.ButtonStart or Keycode.Enter or Keycode.NumpadEnter => NesCore.Controller.Start,
+        Keycode.ButtonSelect or Keycode.ShiftRight or Keycode.ShiftLeft or Keycode.Space => NesCore.Controller.Select,
+        _ => 0,
+    };
+
+    void GamepadUsed()
+    {
+        if (!_controls.Hidden) { _controls.Hidden = true; _controls.Invalidate(); }
+    }
+
+    public override bool DispatchKeyEvent(KeyEvent? e)
+    {
+        if (e == null) return base.DispatchKeyEvent(e);
+        int bit = KeyBit(e.KeyCode);
+        if (bit != 0 && e.Action != KeyEventActions.Multiple)
+        {
+            if (e.Action == KeyEventActions.Down) _keyMask |= bit; else _keyMask &= ~bit;
+            _input.Keys = _keyMask;
+            var src = e.Source;
+            if ((src & InputSourceType.Gamepad) == InputSourceType.Gamepad || (src & InputSourceType.Dpad) == InputSourceType.Dpad
+                || e.KeyCode is Keycode.ButtonA or Keycode.ButtonB or Keycode.ButtonX or Keycode.ButtonY or Keycode.ButtonStart or Keycode.ButtonSelect)
+                GamepadUsed();
+            return true;
+        }
+        return base.DispatchKeyEvent(e);
+    }
+
+    public override bool DispatchGenericMotionEvent(MotionEvent? e)
+    {
+        if (e != null && (e.Source & InputSourceType.Joystick) == InputSourceType.Joystick && e.Action == MotionEventActions.Move)
+        {
+            float x = e.GetAxisValue(Axis.X), y = e.GetAxisValue(Axis.Y);
+            float hx = e.GetAxisValue(Axis.HatX), hy = e.GetAxisValue(Axis.HatY);
+            int m = 0;
+            if (x < -0.5f || hx < -0.5f) m |= NesCore.Controller.Left;
+            if (x > 0.5f || hx > 0.5f) m |= NesCore.Controller.Right;
+            if (y < -0.5f || hy < -0.5f) m |= NesCore.Controller.Up;
+            if (y > 0.5f || hy > 0.5f) m |= NesCore.Controller.Down;
+            if (m != 0) GamepadUsed();
+            _input.Axes = m;
+            return true;
+        }
+        return base.DispatchGenericMotionEvent(e);
+    }
+}

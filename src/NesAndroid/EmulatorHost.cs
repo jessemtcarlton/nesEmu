@@ -1,0 +1,335 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using Android.Graphics;
+using Android.Media;
+using Android.OS;
+using Android.Runtime;
+using Android.Views;
+using Java.Nio;
+using NesCore;
+
+namespace NesAndroid;
+
+/// <summary>
+/// Owns the Nes instance and the emulation thread. The emulation thread also does all drawing
+/// (SurfaceHolder.LockCanvas / UnlockCanvasAndPost) and audio writes, so the UI thread never touches them.
+/// </summary>
+public sealed unsafe class EmulatorHost : Java.Lang.Object, ISurfaceHolderCallback
+{
+    public const double NtscFps = 60.0988, PalFps = 50.0070;
+    const int W = Ppu.Width, H = Ppu.Height;
+
+    public readonly Nes Nes = new();
+    public readonly object EmuLock = new();
+    readonly InputState _input;
+    readonly string _saveDir;
+
+    public volatile bool UserPaused;
+    public volatile bool LifecyclePaused = true;
+    public volatile float Fps;
+    public string? RomName { get; private set; }
+    public bool IsLoaded => Nes.IsLoaded;
+    public event Action<string>? Error;
+
+    Thread? _thread;
+    volatile bool _quit;
+    string? _saveFile;
+
+    // --- video ---
+    ISurfaceHolder? _holder;
+    volatile int _surfW, _surfH;
+    volatile bool _redraw = true;
+    readonly object _surfLock = new();
+    Bitmap? _bitmap;
+    ByteBuffer? _pixBuf;
+    uint* _pix;
+    readonly Paint _paint = new() { FilterBitmap = false, Dither = false };
+    readonly Rect _src = new(0, 0, W, H);
+    readonly Rect _dst = new();
+
+    // --- audio ---
+    AudioTrack? _track;
+    ByteBuffer? _audBuf;
+    float* _aud;
+    const int AudCap = 8192;
+    readonly float[] _sampleBuf = new float[AudCap];
+    long _framesWritten;
+    int _targetSamples;
+    bool _audioPlaying;
+
+    public EmulatorHost(InputState input, string saveDir)
+    {
+        _input = input;
+        _saveDir = saveDir;
+    }
+
+    // ---------------------------------------------------------------- lifecycle
+    public void Start()
+    {
+        _pixBuf = ByteBuffer.AllocateDirect(W * H * 4)!;
+        _pixBuf.Order(ByteOrder.NativeOrder()!);
+        _pix = (uint*)JNIEnv.GetDirectBufferAddress(_pixBuf.Handle);
+        _bitmap = Bitmap.CreateBitmap(W, H, Bitmap.Config.Argb8888!)!;
+        _audBuf = ByteBuffer.AllocateDirect(AudCap * 4)!;
+        _audBuf.Order(ByteOrder.NativeOrder()!);
+        _aud = (float*)JNIEnv.GetDirectBufferAddress(_audBuf.Handle);
+        _thread = new Thread(Loop) { IsBackground = true, Name = "Emulation" };
+        _thread.Start();
+    }
+
+    public void Stop()
+    {
+        _quit = true;
+        _thread?.Join(2000);
+        lock (EmuLock) SaveBattery();
+        ReleaseAudio();
+    }
+
+    // ---------------------------------------------------------------- surface callbacks (UI thread)
+    public void SurfaceCreated(ISurfaceHolder? holder) { lock (_surfLock) _holder = holder; _redraw = true; }
+    public void SurfaceChanged(ISurfaceHolder? holder, Format format, int width, int height)
+    {
+        lock (_surfLock) { _holder = holder; _surfW = width; _surfH = height; }
+        _redraw = true;
+    }
+    public void SurfaceDestroyed(ISurfaceHolder? holder)
+    {
+        lock (_surfLock) { _holder = null; _surfW = _surfH = 0; }
+    }
+
+    // ---------------------------------------------------------------- ROM / save handling
+    string SaveFileFor(string name)
+    {
+        var chars = System.IO.Path.GetInvalidFileNameChars();
+        var safe = new string(System.IO.Path.GetFileNameWithoutExtension(name).Select(c => Array.IndexOf(chars, c) >= 0 ? '_' : c).ToArray());
+        return System.IO.Path.Combine(_saveDir, safe + ".sav");
+    }
+
+    void SaveBattery()
+    {
+        try
+        {
+            var cart = Nes.Cart;
+            if (cart == null || !cart.HasBattery || _saveFile == null) return;
+            Directory.CreateDirectory(_saveDir);
+            File.WriteAllBytes(_saveFile, cart.Mapper.SaveRam);
+        }
+        catch { }
+    }
+
+    public void SaveBatteryLocked() { lock (EmuLock) SaveBattery(); }
+
+    /// <summary>Loads a ROM image. Throws on failure, leaving the running game untouched.</summary>
+    public void LoadRom(byte[] data, string displayName)
+    {
+        lock (EmuLock)
+        {
+            var cart = Cartridge.Load(Nes, data, displayName);
+            SaveBattery();
+            Nes.LoadCartridge(cart);
+            RomName = displayName;
+            _saveFile = SaveFileFor(displayName);
+            try
+            {
+                if (cart.HasBattery && File.Exists(_saveFile))
+                {
+                    var sav = File.ReadAllBytes(_saveFile);
+                    Array.Copy(sav, cart.Mapper.SaveRam, Math.Min(sav.Length, cart.Mapper.SaveRam.Length));
+                }
+            }
+            catch { }
+            UserPaused = false;
+            Nes.Apu.ReadSamples(_sampleBuf); // drop stale audio
+            new Span<uint>(_pix, W * H).Clear();
+            _redraw = true;
+        }
+    }
+
+    public void Reset() { lock (EmuLock) if (Nes.IsLoaded) Nes.Reset(); }
+
+    // ---------------------------------------------------------------- audio
+    void EnsureAudio()
+    {
+        if (_track != null) return;
+        try
+        {
+            int sr = Nes.Apu.SampleRate;
+            int min = AudioTrack.GetMinBufferSize(sr, ChannelOut.Mono, Encoding.PcmFloat);
+            int bytes = Math.Max(min, 8192 * 4);
+            var b = new AudioTrack.Builder()
+                .SetAudioAttributes(new AudioAttributes.Builder()!
+                    .SetUsage(AudioUsageKind.Game)!
+                    .SetContentType(AudioContentType.Music)!
+                    .Build()!)!
+                .SetAudioFormat(new AudioFormat.Builder()!
+                    .SetEncoding(Encoding.PcmFloat)!
+                    .SetSampleRate(sr)!
+                    .SetChannelMask(ChannelOut.Mono)!
+                    .Build()!)!
+                .SetBufferSizeInBytes(bytes)!
+                .SetTransferMode(AudioTrackMode.Stream)!;
+            if (OperatingSystem.IsAndroidVersionAtLeast(26)) b = b.SetPerformanceMode(AudioTrackPerformanceMode.LowLatency)!;
+            _track = b.Build();
+            _targetSamples = sr / 60 * 3;
+            _framesWritten = 0;
+            _audioPlaying = false;
+            PrimeAudio();
+        }
+        catch { _track = null; }
+    }
+
+    void PrimeAudio()
+    {
+        if (_track == null) return;
+        // pre-fill with silence so playback starts with a small cushion
+        new Span<float>(_aud, AudCap).Clear();
+        int n = Math.Min(_targetSamples, AudCap);
+        _audBuf!.Rewind();
+        int w = _track.Write(_audBuf, n * 4, WriteMode.NonBlocking);
+        if (w > 0) _framesWritten += w / 4;
+    }
+
+    void ReleaseAudio()
+    {
+        var t = _track;
+        _track = null;
+        try { t?.Stop(); t?.Release(); t?.Dispose(); } catch { }
+    }
+
+    void AudioPause()
+    {
+        if (_track == null) return;
+        try { _track.Pause(); _track.Flush(); } catch { }
+        _audioPlaying = false;
+        _framesWritten = 0;
+    }
+
+    int AudioQueued()
+    {
+        if (_track == null) return 0;
+        uint played = (uint)_track.PlaybackHeadPosition;
+        return (int)(uint)((uint)_framesWritten - played);
+    }
+
+    void AudioWrite(int n)
+    {
+        if (_track == null || n <= 0) return;
+        for (int i = 0; i < n; i++) _aud[i] = _sampleBuf[i];
+        _audBuf!.Rewind();
+        int w = _track.Write(_audBuf, n * 4, WriteMode.NonBlocking); // excess is dropped if the buffer is full
+        if (w > 0) _framesWritten += w / 4;
+        if (!_audioPlaying) { _track.Play(); _audioPlaying = true; }
+    }
+
+    // ---------------------------------------------------------------- video
+    void Present(bool force)
+    {
+        ISurfaceHolder? h;
+        int sw, sh;
+        lock (_surfLock) { h = _holder; sw = _surfW; sh = _surfH; }
+        if (h == null || sw <= 0 || _bitmap == null) return;
+        _pixBuf!.Rewind();
+        _bitmap.CopyPixelsFromBuffer(_pixBuf);
+        Canvas? c = null;
+        try
+        {
+            c = h.LockCanvas();
+            if (c == null) return;
+            c.DrawColor(Color.Black);
+            // 4:3 letterbox
+            int dw = sw, dh = sw * 3 / 4;
+            if (dh > sh) { dh = sh; dw = sh * 4 / 3; }
+            int l = (sw - dw) / 2, t = (sh - dh) / 2;
+            _dst.Set(l, t, l + dw, t + dh);
+            c.DrawBitmap(_bitmap, _src, _dst, _paint);
+        }
+        catch { }
+        finally
+        {
+            if (c != null) { try { h.UnlockCanvasAndPost(c); } catch { } }
+        }
+    }
+
+    void ConvertFrame()
+    {
+        // Ppu.FrameBuffer is 0xAARRGGBB; Android ARGB_8888 memory order is R,G,B,A = 0xAABBGGRR as a little-endian uint.
+        var src = Nes.Ppu.FrameBuffer;
+        fixed (uint* s = src)
+        {
+            uint* d = _pix;
+            for (int i = 0; i < W * H; i++)
+            {
+                uint v = s[i];
+                d[i] = 0xFF000000u | (v & 0x0000FF00u) | ((v & 0xFFu) << 16) | ((v >> 16) & 0xFFu);
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- main loop
+    void Loop()
+    {
+        try { Android.OS.Process.SetThreadPriority(Android.OS.ThreadPriority.Display); } catch { }
+        var sw = Stopwatch.StartNew();
+        long freq = Stopwatch.Frequency;
+        long next = sw.ElapsedTicks, fpsStart = next;
+        int fpsCount = 0;
+        bool wasRunning = false;
+
+        while (!_quit)
+        {
+            bool running = Nes.IsLoaded && !UserPaused && !LifecyclePaused;
+            if (!running)
+            {
+                if (wasRunning) { AudioPause(); wasRunning = false; }
+                if (_redraw && !LifecyclePaused) { _redraw = false; Present(true); }
+                Thread.Sleep(16);
+                next = sw.ElapsedTicks; fpsStart = next; fpsCount = 0;
+                continue;
+            }
+            if (!wasRunning) { EnsureAudio(); if (_track != null && _framesWritten == 0) PrimeAudio(); wasRunning = true; next = sw.ElapsedTicks; }
+
+            int n;
+            try
+            {
+                Nes.Pads[0].Buttons = _input.Combined;
+                lock (EmuLock)
+                {
+                    Nes.RunFrame();
+                    n = Nes.Apu.ReadSamples(_sampleBuf);
+                    ConvertFrame();
+                }
+            }
+            catch (Exception ex)
+            {
+                UserPaused = true;
+                Error?.Invoke("Emulation error: " + ex.Message);
+                continue;
+            }
+            AudioWrite(n);
+            _redraw = false;
+            Present(false);
+
+            fpsCount++;
+            long t = sw.ElapsedTicks;
+            if (t - fpsStart >= freq) { Fps = fpsCount * (float)freq / (t - fpsStart); fpsCount = 0; fpsStart = t; }
+
+            double ft = freq / (Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps);
+            if (_track != null)
+            {
+                // nudge by audio queue fill: +-2% max
+                double err = (AudioQueued() - _targetSamples) / (double)_targetSamples;
+                ft *= 1.0 + Math.Clamp(err * 0.02, -0.02, 0.02);
+            }
+            next += (long)ft;
+            long now = sw.ElapsedTicks;
+            if (now > next + freq / 10) { next = now; continue; }
+            while (!_quit)
+            {
+                long rem = next - sw.ElapsedTicks;
+                if (rem <= 0) break;
+                if (rem > freq / 500) Thread.Sleep(1); else Thread.SpinWait(50);
+            }
+        }
+        AudioPause();
+    }
+}
