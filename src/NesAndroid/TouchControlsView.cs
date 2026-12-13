@@ -45,8 +45,20 @@ public sealed class TouchControlsView : View
             _br = Math.Min(w * 0.115f, ah * 0.17f);
             _ax = w * 0.86f; _ay = top + ah * 0.34f;
             _bx = w * 0.64f; _by = top + ah * 0.5f;
-            _ph = _br * 0.55f; _pw = _br * 1.7f;
-            _selX = w * 0.36f; _staX = w * 0.64f; _selY = _staY = top + ah * 0.85f;
+            _pw = Math.Min(_br * 1.1f, w * 0.13f); _ph = _pw * 0.36f;
+            _selX = w * 0.35f; _staX = w * 0.65f; _selY = _staY = top + ah * 0.85f;
+        }
+        else if ((w - h * 4f / 3f) / 2f >= h * 0.28f)
+        {
+            // Landscape with room either side of the 4:3 picture: keep every control in the side bars.
+            float sw = (w - h * 4f / 3f) / 2f;
+            _dr = Math.Min(sw * 0.42f, h * 0.24f);
+            _dx = sw * 0.5f; _dy = h * 0.55f;
+            _br = Math.Min(sw * 0.2f, h * 0.12f);
+            _ax = w - sw * 0.27f; _ay = h * 0.48f;
+            _bx = w - sw * 0.73f; _by = h * 0.6f;
+            _pw = Math.Min(sw * 0.3f, h * 0.13f); _ph = _pw * 0.36f;
+            _selX = sw * 0.5f; _staX = w - sw * 0.5f; _selY = _staY = h - _ph * 2.6f;
         }
         else
         {
@@ -55,8 +67,8 @@ public sealed class TouchControlsView : View
             _br = Math.Min(h * 0.14f, w * 0.09f);
             _ax = w - w * 0.07f - _br; _ay = h * 0.52f;
             _bx = _ax - _br * 2.4f; _by = _ay + _br * 0.9f;
-            _ph = _br * 0.5f; _pw = _br * 1.6f;
-            _selX = w * 0.5f - _pw * 0.9f; _staX = w * 0.5f + _pw * 0.9f; _selY = _staY = h - _ph * 2.2f;
+            _pw = _br * 1.1f; _ph = _pw * 0.36f;
+            _selX = w * 0.5f - _pw * 1.2f; _staX = w * 0.5f + _pw * 1.2f; _selY = _staY = h - _ph * 2.2f;
         }
         _text.TextSize = _br * 0.7f;
         _stroke.StrokeWidth = Math.Max(2f, m * 0.004f);
@@ -131,8 +143,8 @@ public sealed class TouchControlsView : View
         float r2 = _br * 1.25f; r2 *= r2;
         if (Sq(x - _ax, y - _ay) <= r2) m |= Controller.A;
         if (Sq(x - _bx, y - _by) <= r2) m |= Controller.B;
-        if (Math.Abs(x - _selX) <= _pw * 1.2f && Math.Abs(y - _selY) <= _ph * 2f) m |= Controller.Select;
-        if (Math.Abs(x - _staX) <= _pw * 1.2f && Math.Abs(y - _staY) <= _ph * 2f) m |= Controller.Start;
+        if (Math.Abs(x - _selX) <= _pw * 1.1f && Math.Abs(y - _selY) <= _ph * 2f) m |= Controller.Select;
+        if (Math.Abs(x - _staX) <= _pw * 1.1f && Math.Abs(y - _staY) <= _ph * 2f) m |= Controller.Start;
         return m;
     }
 

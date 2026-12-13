@@ -233,7 +233,8 @@ public sealed unsafe class EmulatorHost : Java.Lang.Object, ISurfaceHolderCallba
         Canvas? c = null;
         try
         {
-            c = h.LockCanvas();
+            // GPU-backed canvas on API 26+: the software canvas cannot scale to a 1080p surface at 60 fps.
+            c = OperatingSystem.IsAndroidVersionAtLeast(26) ? h.Surface!.LockHardwareCanvas() : h.LockCanvas();
             if (c == null) return;
             c.DrawColor(Color.Black);
             // 4:3 letterbox
@@ -246,7 +247,7 @@ public sealed unsafe class EmulatorHost : Java.Lang.Object, ISurfaceHolderCallba
         catch { }
         finally
         {
-            if (c != null) { try { h.UnlockCanvasAndPost(c); } catch { } }
+            if (c != null) { try { if (OperatingSystem.IsAndroidVersionAtLeast(26)) h.Surface!.UnlockCanvasAndPost(c); else h.UnlockCanvasAndPost(c); } catch { } }
         }
     }
 
