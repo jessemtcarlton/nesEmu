@@ -134,7 +134,7 @@ public sealed partial class EmulatorHost : IDisposable
         while (!_quit)
         {
             bool step = Interlocked.Exchange(ref _stepReq, 0) != 0;
-            if (!Nes.IsLoaded || (Paused && !step))
+            if (!Nes.IsLoaded || ((Paused || Nes.Debugger is { Broken: true }) && !step))
             {
                 _audio?.Pump();
                 Thread.Sleep(5);
@@ -144,15 +144,17 @@ public sealed partial class EmulatorHost : IDisposable
             bool ff = _input.FastForwardHeld;
             IsFastForwarding = ff;
             int speed = SpeedPercent;
+            bool frameDone = true;
             try
             {
                 _input.Apply(Nes.Pads);
                 lock (EmuLock)
                 {
-                    if (!RewindTick())
+                    // Rewind is suspended while the debugger is attached (its re-render would hit breakpoints).
+                    if (Nes.Debugger != null || !RewindTick())
                     {
-                        Nes.RunFrame();
-                        RewindCapture();
+                        frameDone = Nes.RunFrame();
+                        if (frameDone) RewindCapture();
                         int n = Nes.Apu.ReadSamples(_sampleBuf);
                         if (n > 0 && !ff && speed == 100 && !Paused) _audio?.Enqueue(_sampleBuf, n);
                     }
@@ -166,6 +168,7 @@ public sealed partial class EmulatorHost : IDisposable
             }
             lock (FrontLock)
                 Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4);
+            if (!frameDone) { FrameReady?.Invoke(); continue; } // stopped mid-frame by the debugger
             Interlocked.Increment(ref FramesRun);
             _audio?.Pump();
             long t = sw.ElapsedTicks;

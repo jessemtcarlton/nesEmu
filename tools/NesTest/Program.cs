@@ -32,6 +32,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "mappertest" => MapperTest.Run(),
     "ssbench" => RewindTest.Bench(args),
     "rewindtest" => RewindTest.Run(args),
+    "debugtest" => DebugTest.Run(args),
     _ => Usage(),
 };
 

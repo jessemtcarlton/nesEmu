@@ -12,6 +12,8 @@ public sealed class Cpu
     public ushort PC;
     public byte A, X, Y, SP, P;
     public bool Jammed;
+    /// <summary>Debugger aid: set to 1 (NMI) / 2 (IRQ) when an interrupt sequence ran; cleared by the debugger.</summary>
+    [NonState] public byte IntrKind;
 
     // interrupt state (Mesen style)
     bool _prevNmiLine, _needNmi, _prevNeedNmi, _runIrq, _prevRunIrq;
@@ -183,7 +185,7 @@ public sealed class Cpu
         Push((byte)(PC >> 8));
         Push((byte)PC);
         ushort vec;
-        if (_needNmi) { _needNmi = false; vec = 0xFFFA; } else vec = 0xFFFE;
+        if (_needNmi) { _needNmi = false; vec = 0xFFFA; IntrKind = 1; } else { vec = 0xFFFE; IntrKind = 2; }
         Push((byte)((P & ~FB) | FU));
         P |= FI;
         int lo = Rd(vec);

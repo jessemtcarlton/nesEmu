@@ -83,13 +83,27 @@ public sealed partial class Nes
         Cpu.Reset(false);
     }
 
-    /// <summary>Runs until the PPU signals a completed frame (start of vblank).</summary>
-    public void RunFrame()
+    [NonState] Debugger? _dbg;
+    /// <summary>True while any enabled watchpoint exists (checked once per bus cycle).</summary>
+    [NonState] internal bool DbgWatch;
+    /// <summary>Attached debugger or null. Not part of save states.</summary>
+    public Debugger? Debugger => _dbg;
+
+    public void AttachDebugger(Debugger d) { _dbg?.OnDetach(); _dbg = d; d.Rebuild(); }
+    public void DetachDebugger() { _dbg?.OnDetach(); _dbg = null; }
+
+    /// <summary>
+    /// Runs until the PPU signals a completed frame (start of vblank). Returns true when the frame completed, false if
+    /// an attached debugger stopped mid-frame (call again after resuming the debugger to continue the same frame).
+    /// </summary>
+    public bool RunFrame()
     {
-        if (Cart == null) return;
+        if (Cart == null) return true;
+        if (_dbg != null) return _dbg.RunFrame();
         long frame = Ppu.FrameCount;
         while (Ppu.FrameCount == frame)
             Cpu.Step();
+        return true;
     }
 
     // =====================================================================================
@@ -102,6 +116,7 @@ public sealed partial class Nes
         StartCycle(true);
         byte v = ReadBus(addr);
         EndCycle(true);
+        if (DbgWatch) _dbg!.OnAccess(addr, v, false);
         return v;
     }
 
@@ -110,6 +125,7 @@ public sealed partial class Nes
         StartCycle(false);
         WriteBus(addr, value);
         EndCycle(false);
+        if (DbgWatch) _dbg!.OnAccess(addr, value, true);
     }
 
     void StartCycle(bool forRead)
