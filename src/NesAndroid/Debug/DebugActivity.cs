@@ -61,13 +61,17 @@ public class DebugActivity : Activity
             _host.StepFrame();
             RefreshNow();
         };
-        bar.AddView(_runBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent) { LeftMargin = (int)(12 * d), RightMargin = (int)(4 * d) });
-        bar.AddView(step);
+        // Portrait: the tabs fill the width, so the run controls get their own row (otherwise they'd be scrolled off-screen).
+        bool portrait = Resources!.Configuration!.Orientation == Android.Content.Res.Orientation.Portrait;
+        var ctl = portrait ? new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal } : bar;
+        ctl.AddView(_runBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent) { LeftMargin = (int)((portrait ? 0 : 12) * d), RightMargin = (int)(4 * d) });
+        ctl.AddView(step);
         var hs = new HorizontalScrollView(this) { HorizontalScrollBarEnabled = false };
         hs.AddView(bar);
 
         _content = new FrameLayout(this);
         root.AddView(hs, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent));
+        if (portrait) root.AddView(ctl, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent) { TopMargin = (int)(4 * d) });
         root.AddView(_content, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 1f));
         SetContentView(root);
 
