@@ -181,6 +181,20 @@ public sealed unsafe class EmulatorHost : Java.Lang.Object, ISurfaceHolderCallba
 
     public void Reset() { lock (EmuLock) if (Nes.IsLoaded) Nes.Reset(); }
 
+    /// <summary>Debug: runs exactly one frame (call while paused) and refreshes the game surface.</summary>
+    public void StepFrame()
+    {
+        lock (EmuLock)
+        {
+            if (!Nes.IsLoaded) return;
+            Nes.Pads[0].Buttons = _input.Combined;
+            Nes.RunFrame();
+            Nes.Apu.ReadSamples(_sampleBuf); // discard audio
+            ConvertFrame();
+            _redraw = true;
+        }
+    }
+
     // ---------------------------------------------------------------- audio
     void EnsureAudio()
     {

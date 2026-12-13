@@ -83,6 +83,7 @@ public class MainActivity : Activity
         _showFps = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefFps, false);
 
         _host = new EmulatorHost(_input, FilesDir!.AbsolutePath);
+        NesAndroid.Debug.DebugHub.Host = _host;
         _host.Error += msg => RunOnUiThread(() => Toast.MakeText(this, msg, ToastLength.Long)!.Show());
 
         float d = Resources!.DisplayMetrics!.Density;
@@ -169,6 +170,7 @@ public class MainActivity : Activity
     protected override void OnDestroy()
     {
         _destroyed = true;
+        if (NesAndroid.Debug.DebugHub.Host == _host) NesAndroid.Debug.DebugHub.Host = null;
         _host.Stop();
         base.OnDestroy();
     }
@@ -182,6 +184,7 @@ public class MainActivity : Activity
         m.Add(0, 2, 1, "Reset")!.SetEnabled(_host.IsLoaded);
         m.Add(0, 3, 2, _host.UserPaused ? "Resume" : "Pause")!.SetEnabled(_host.IsLoaded);
         m.Add(0, 4, 3, _showFps ? "Hide FPS" : "Show FPS");
+        m.Add(0, 7, 6, "Debug");
         var ss = m.AddSubMenu(0, 5, 4, "Save State")!;
         var ls = m.AddSubMenu(0, 6, 5, "Load State")!;
         for (int i = 1; i <= 3; i++) { ss.Add(0, 10 + i, i, "Slot " + i)!.SetEnabled(_host.IsLoaded); ls.Add(0, 20 + i, i, "Slot " + i)!.SetEnabled(_host.IsLoaded); }
@@ -190,6 +193,7 @@ public class MainActivity : Activity
             switch (e.Item!.ItemId)
             {
                 case 1: OpenRomPicker(); break;
+                case 7: StartActivity(new Intent(this, typeof(NesAndroid.Debug.DebugActivity))); break;
                 case 2: _host.Reset(); break;
                 case 3: _host.UserPaused = !_host.UserPaused; break;
                 case >= 11 and <= 13: DoState(e.Item.ItemId - 10, save: true); break;

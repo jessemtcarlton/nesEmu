@@ -1,0 +1,138 @@
+using Android.Content.PM;
+using Android.Graphics;
+using Android.OS;
+using Android.Views;
+using Android.Widget;
+
+namespace NesAndroid.Debug;
+
+/// <summary>Debug screen: CPU/PPU, memory, pattern tables, nametables, sprites. Shares the host via <see cref="DebugHub"/>.</summary>
+[Activity(Label = "Debug", Theme = "@android:style/Theme.Material.NoActionBar",
+    ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize |
+                           ConfigChanges.ScreenLayout | ConfigChanges.KeyboardHidden | ConfigChanges.UiMode | ConfigChanges.Density,
+    ScreenOrientation = ScreenOrientation.Unspecified)]
+public class DebugActivity : Activity
+{
+    static readonly string[] TabNames = { "CPU/PPU", "Memory", "Patterns", "Nametables", "Sprites" };
+
+    EmulatorHost? _host;
+    DebugPanel[] _panels = null!;
+    Button[] _tabButtons = null!;
+    Button _runBtn = null!;
+    FrameLayout _content = null!;
+    int _tab;
+    Handler? _handler;
+    Java.Lang.IRunnable? _tick;
+    bool _active;
+
+    protected override void OnCreate(Bundle? savedInstanceState)
+    {
+        base.OnCreate(savedInstanceState);
+        _host = DebugHub.Host;
+        if (_host == null) { Finish(); return; }
+        Window!.AddFlags(WindowManagerFlags.KeepScreenOn);
+        float d = Resources!.DisplayMetrics!.Density;
+
+        var root = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical };
+        root.SetBackgroundColor(UiUtil.Bg);
+        root.SetFitsSystemWindows(true);
+
+        _panels = new DebugPanel[] { new CpuPanel(this), new MemoryPanel(this), new PatternPanel(this), new NametablePanel(this), new SpritesPanel(this) };
+
+        var bar = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
+        bar.SetPadding((int)(4 * d), (int)(4 * d), (int)(4 * d), (int)(4 * d));
+        _tabButtons = new Button[TabNames.Length];
+        for (int i = 0; i < TabNames.Length; i++)
+        {
+            int idx = i;
+            var b = UiUtil.Btn(this, TabNames[i]);
+            b.Click += (_, _) => SelectTab(idx);
+            _tabButtons[i] = b;
+            bar.AddView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent) { RightMargin = (int)(4 * d) });
+        }
+        _runBtn = UiUtil.Btn(this, "Pause");
+        _runBtn.Click += (_, _) => { _host.UserPaused = !_host.UserPaused; UpdateRunButton(); };
+        var step = UiUtil.Btn(this, "Step frame");
+        step.Click += (_, _) =>
+        {
+            if (!_host.IsLoaded) return;
+            _host.UserPaused = true;
+            UpdateRunButton();
+            _host.StepFrame();
+            RefreshNow();
+        };
+        bar.AddView(_runBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent) { LeftMargin = (int)(12 * d), RightMargin = (int)(4 * d) });
+        bar.AddView(step);
+        var hs = new HorizontalScrollView(this) { HorizontalScrollBarEnabled = false };
+        hs.AddView(bar);
+
+        _content = new FrameLayout(this);
+        root.AddView(hs, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent));
+        root.AddView(_content, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 1f));
+        SetContentView(root);
+
+        _handler = new Handler(Looper.MainLooper!);
+        _tick = new Java.Lang.Runnable(Tick);
+        SelectTab(savedInstanceState?.GetInt("tab", 0) ?? 0);
+    }
+
+    protected override void OnSaveInstanceState(Bundle outState)
+    {
+        base.OnSaveInstanceState(outState);
+        outState.PutInt("tab", _tab);
+    }
+
+    void SelectTab(int i)
+    {
+        _tab = i;
+        _content.RemoveAllViews();
+        _content.AddView(_panels[i].View, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent));
+        for (int k = 0; k < _tabButtons.Length; k++)
+            _tabButtons[k].SetBackgroundColor(k == i ? UiUtil.Accent : UiUtil.Panel);
+        RefreshNow();
+    }
+
+    void UpdateRunButton() => _runBtn.Text = _host!.UserPaused ? "Run" : "Pause";
+
+    protected override void OnResume()
+    {
+        base.OnResume();
+        if (_host == null) return;
+        _host.LifecyclePaused = false; // keep the game running behind the debug screen (unless user-paused)
+        UpdateRunButton();
+        _active = true;
+        RefreshNow();
+        _handler!.RemoveCallbacks(_tick!);
+        _handler.PostDelayed(_tick!, 100);
+    }
+
+    protected override void OnPause()
+    {
+        _active = false;
+        _handler?.RemoveCallbacks(_tick!);
+        if (_host != null) { _host.LifecyclePaused = true; _host.SaveBatteryLocked(); }
+        base.OnPause();
+    }
+
+    void Tick()
+    {
+        if (!_active) return;
+        RefreshNow();
+        _handler!.PostDelayed(_tick!, 100);
+    }
+
+    void RefreshNow()
+    {
+        if (_host == null) return;
+        var panel = _panels[_tab];
+        try
+        {
+            bool loaded = _host.IsLoaded;
+            panel.Loaded = loaded;
+            if (loaded)
+                lock (_host.EmuLock) panel.Capture(_host.Nes); // between frames: the emulation thread holds EmuLock while running a frame
+            panel.Render();
+        }
+        catch { }
+    }
+}
