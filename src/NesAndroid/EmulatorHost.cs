@@ -14,7 +14,7 @@ namespace NesAndroid;
 /// Owns the Nes instance and the emulation thread. The emulation thread also does all drawing
 /// (SurfaceHolder.LockCanvas / UnlockCanvasAndPost) and audio writes, so the UI thread never touches them.
 /// </summary>
-public sealed unsafe class EmulatorHost : Java.Lang.Object, ISurfaceHolderCallback
+public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHolderCallback
 {
     public const double NtscFps = 60.0988, PalFps = 50.0070;
     const int W = Ppu.Width, H = Ppu.Height;
@@ -127,6 +127,7 @@ public sealed unsafe class EmulatorHost : Java.Lang.Object, ISurfaceHolderCallba
             var cart = Cartridge.Load(Nes, data, displayName);
             SaveBattery();
             Nes.LoadCartridge(cart);
+            ResetRewind();
             RomName = displayName;
             _saveFile = SaveFileFor(displayName);
             try
@@ -173,6 +174,7 @@ public sealed unsafe class EmulatorHost : Java.Lang.Object, ISurfaceHolderCallba
             var f = StateFile(slot);
             if (!File.Exists(f)) return false;
             Nes.LoadState(File.ReadAllBytes(f));
+            ResetRewind();
             ConvertFrame();
             _redraw = true;
             return true;
@@ -343,8 +345,13 @@ public sealed unsafe class EmulatorHost : Java.Lang.Object, ISurfaceHolderCallba
                 Nes.Pads[0].Buttons = _input.Combined;
                 lock (EmuLock)
                 {
-                    Nes.RunFrame();
-                    n = Nes.Apu.ReadSamples(_sampleBuf);
+                    if (RewindTick()) n = 0;
+                    else
+                    {
+                        Nes.RunFrame();
+                        RewindCapture();
+                        n = Nes.Apu.ReadSamples(_sampleBuf);
+                    }
                     ConvertFrame();
                 }
             }
@@ -363,7 +370,7 @@ public sealed unsafe class EmulatorHost : Java.Lang.Object, ISurfaceHolderCallba
             if (t - fpsStart >= freq) { Fps = fpsCount * (float)freq / (t - fpsStart); fpsCount = 0; fpsStart = t; }
 
             double ft = freq / (Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps);
-            if (_track != null)
+            if (_track != null && !IsRewinding)
             {
                 // nudge by audio queue fill: +-2% max
                 double err = (AudioQueued() - _targetSamples) / (double)_targetSamples;

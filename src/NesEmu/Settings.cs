@@ -10,6 +10,8 @@ public sealed class Settings
     public bool ShowFps { get; set; }
     /// <summary>Speed percent; 0 = unlimited.</summary>
     public int Speed { get; set; } = 100;
+    /// <summary>Rewind (hold Backspace) enabled.</summary>
+    public bool RewindEnabled { get; set; } = true;
 
     static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "NesEmu");
     static string FilePath => Path.Combine(Dir, "settings.json");
