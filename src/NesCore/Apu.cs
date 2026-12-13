@@ -11,7 +11,7 @@ namespace NesCore;
 /// </summary>
 public sealed class Apu
 {
-    const double CpuClock = 1789773.0;
+    const double CpuClock = 1789773.0, CpuClockPal = 1662607.0;
 
     static readonly byte[] LengthTable =
     {
@@ -28,7 +28,9 @@ public sealed class Apu
     };
 
     static readonly ushort[] NoisePeriods = { 4, 8, 16, 32, 64, 96, 128, 160, 202, 254, 380, 508, 762, 1016, 2034, 4068 };
-    static readonly ushort[] DmcRates = { 428, 380, 340, 320, 286, 254, 226, 214, 190, 160, 142, 128, 106, 84, 72, 54 };
+    static readonly ushort[] NoisePeriodsPal = { 4, 8, 14, 30, 60, 88, 118, 148, 188, 236, 354, 472, 708, 944, 1890, 3778 };
+    static readonly ushort[] DmcRatesPal = { 398, 354, 316, 298, 276, 236, 210, 198, 176, 148, 132, 118, 98, 78, 66, 50 };
+    static readonly ushort[] DmcRatesNtsc = { 428, 380, 340, 320, 286, 254, 226, 214, 190, 160, 142, 128, 106, 84, 72, 54 };
 
     static readonly byte[] TriSeq =
     {
@@ -41,6 +43,11 @@ public sealed class Apu
     {
         new[] { 7457, 14913, 22371, 29828, 29829, 29830 },
         new[] { 7457, 14913, 22371, 29829, 37281, 37282 },
+    };
+    static readonly int[][] StepCyclesPal =
+    {
+        new[] { 8313, 16627, 24939, 33252, 33253, 33254 },
+        new[] { 8313, 16627, 24939, 33253, 41565, 41566 },
     };
     static readonly byte[][] StepTypes =
     {
@@ -246,6 +253,7 @@ public sealed class Apu
     {
         public LengthCounter Len;
         public Envelope Env;
+        public ushort[] Periods = NoisePeriods;
         public int Period = NoisePeriods[0] - 1, Timer;
         public ushort Shift = 1;
         public bool Mode;
@@ -254,7 +262,7 @@ public sealed class Apu
         public void Reset()
         {
             Len = default; Env = default;
-            Period = NoisePeriods[0] - 1; Timer = 0; Shift = 1; Mode = false; Out = 0;
+            Period = Periods[0] - 1; Timer = 0; Shift = 1; Mode = false; Out = 0;
         }
 
         public void Write(int reg, byte v)
@@ -267,7 +275,7 @@ public sealed class Apu
                     Env.Volume = (byte)(v & 0xF);
                     break;
                 case 2:
-                    Period = NoisePeriods[v & 0xF] - 1;
+                    Period = Periods[v & 0xF] - 1;
                     Mode = (v & 0x80) != 0;
                     break;
                 case 3:
@@ -300,7 +308,9 @@ public sealed class Apu
 
     // DMC
     bool _dmcIrqEnable, _dmcLoop, _dmcIrq, _dmcSilence = true, _dmcBufferEmpty = true, _dmcPending;
-    int _dmcPeriod = DmcRates[0] - 1, _dmcTimer, _dmcStartDelay;
+    ushort[] _dmcRates = DmcRatesNtsc;
+    int[][] _stepCycles = StepCycles;
+    int _dmcPeriod = DmcRatesNtsc[0] - 1, _dmcTimer, _dmcStartDelay;
     ushort _dmcSampleAddr = 0xC000, _dmcCurAddr = 0xC000, _dmcSampleLen = 1, _dmcBytesLeft;
     byte _dmcShift, _dmcReadBuf, _dmcBits = 8, _dmcLevel;
 
@@ -322,6 +332,11 @@ public sealed class Apu
 
     public void Reset(bool hard)
     {
+        bool pal = _nes.Region == Region.Pal;
+        _noise.Periods = pal ? NoisePeriodsPal : NoisePeriods;
+        _dmcRates = pal ? DmcRatesPal : DmcRatesNtsc;
+        _stepCycles = pal ? StepCyclesPal : StepCycles;
+        _ratio = (pal ? CpuClockPal : CpuClock) / SampleRate;
         _p1.Reset(); _p2.Reset(); _noise.Reset();
         if (hard) _tri.Reset(); // soft reset leaves the triangle's counters untouched
         _p1.Len.Enabled = _p2.Len.Enabled = _noise.Len.Enabled = _tri.Len.Enabled = false;
@@ -332,7 +347,7 @@ public sealed class Apu
         }
         _dmcIrqEnable = _dmcLoop = _dmcIrq = false;
         _dmcSilence = true; _dmcBufferEmpty = true; _dmcPending = false;
-        _dmcPeriod = DmcRates[0] - 1; _dmcTimer = _dmcPeriod - 1; _dmcStartDelay = 0;
+        _dmcPeriod = _dmcRates[0] - 1; _dmcTimer = _dmcPeriod - 1; _dmcStartDelay = 0;
         _dmcBytesLeft = 0; _dmcBits = 8;
 
         _frameIrq = false; _frameIrqSetCycle = -1;
@@ -360,7 +375,7 @@ public sealed class Apu
     {
         // ---- frame counter
         _fcCycle++;
-        if (_fcCycle >= StepCycles[_fcMode][_fcStep])
+        if (_fcCycle >= _stepCycles[_fcMode][_fcStep])
         {
             if (_fcMode == 0 && _fcStep >= 3 && !_fcInhibit)
             {
@@ -488,7 +503,7 @@ public sealed class Apu
                 case 0:
                     _dmcIrqEnable = (value & 0x80) != 0;
                     _dmcLoop = (value & 0x40) != 0;
-                    _dmcPeriod = DmcRates[value & 0xF] - 1;
+                    _dmcPeriod = _dmcRates[value & 0xF] - 1;
                     if (!_dmcIrqEnable) _dmcIrq = false;
                     break;
                 case 1: _dmcLevel = (byte)(value & 0x7F); break;
@@ -558,7 +573,7 @@ public sealed class Apu
         double x = _acc / _accN;
         _acc = 0; _accN = 0;
         double rate = SampleRate;
-        _ratio = CpuClock / rate;
+        _ratio = (_nes.Region == Region.Pal ? CpuClockPal : CpuClock) / rate;
         double dt = 1.0 / rate;
 
         // first-order filters: HP 90 Hz, HP 440 Hz, LP 14 kHz

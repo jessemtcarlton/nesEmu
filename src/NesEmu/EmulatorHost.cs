@@ -10,7 +10,7 @@ public sealed class EmulatorHost : IDisposable
     [DllImport("winmm.dll")] static extern uint timeBeginPeriod(uint ms);
     [DllImport("winmm.dll")] static extern uint timeEndPeriod(uint ms);
 
-    public const double NtscFps = 60.0988;
+    public const double NtscFps = 60.0988, PalFps = 50.0070;
 
     public readonly Nes Nes = new();
     /// <summary>Held around RunFrame and around every UI mutation of emulator state.</summary>
@@ -139,7 +139,7 @@ public sealed class EmulatorHost : IDisposable
             if (t - fpsStart >= freq) { Fps = fpsCount * (double)freq / (t - fpsStart); fpsCount = 0; fpsStart = t; }
 
             if (ff || speed == 0) { next = sw.ElapsedTicks; continue; }
-            double ft = freq / (NtscFps * speed / 100.0);
+            double ft = freq / ((Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps) * speed / 100.0);
             if (speed == 100 && _audio is { Available: true })
             {
                 // nudge by queue fill: target ~3 buffers; +-2% max

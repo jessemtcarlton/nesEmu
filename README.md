@@ -25,5 +25,7 @@ Keys: arrows, X = A, Z = B, Enter = Start, Right Shift/Space = Select, P = pause
     dotnet run --project tools/NesTest -c Release -- blargg $(cat suite.txt)
     dotnet run --project tools/NesTest -c Release -- shot <rom> <frames> out.png
 
+PAL: region is taken from the header (NES 2.0 byte 12 / iNES byte 9), a `(E)`/`(PAL)` file-name tag, or a tiny known-ROM table; env `NES_REGION=pal|ntsc` overrides in the test runner. PAL = 16 master clocks per CPU cycle, 5 per dot, 312 lines, PAL APU tables.
+
 Status: nestest matches all 8991 lines (incl. cycle counts); 124/126 of the suite pass (the two failures, `6-MMC3_alt`
 and `5.MMC3_rev_A`, test the old MMC3A IRQ revision; NES 2.0 submapper 4 selects that mode).

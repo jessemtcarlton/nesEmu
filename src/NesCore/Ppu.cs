@@ -35,6 +35,8 @@ public sealed partial class Ppu
     byte _latch;
     readonly long[] _latchRefresh = new long[8];
     bool _odd;
+    int _preLine = 261; // pre-render scanline: 261 (NTSC) / 311 (PAL)
+    bool _pal;
     bool _preventVbl;
     int _warmup;
     /// <summary>
@@ -72,6 +74,7 @@ public sealed partial class Ppu
 
     public void Reset(bool hard)
     {
+        _pal = _nes.Region == Region.Pal; _preLine = _pal ? 311 : 261;
         Scanline = 0; Dot = 0;
         Ctrl = 0; Mask = 0; W = false;
         _greyMask = 0x3F; _emph = 0;
@@ -124,7 +127,7 @@ public sealed partial class Ppu
         if (++Dot > 340)
         {
             Dot = 0;
-            if (++Scanline > 261) { Scanline = 0; _odd = !_odd; }
+            if (++Scanline > _preLine) { Scanline = 0; _odd = !_odd; }
         }
         int sl = Scanline, dot = Dot;
 
@@ -140,11 +143,11 @@ public sealed partial class Ppu
                 RenderDot(sl, dot, false);
             }
         }
-        else if (sl == 261)
+        else if (sl == _preLine)
         {
             if (dot == 1) Status &= 0x1F;
             if (dot != 0) RenderDot(sl, dot, true);
-            if (dot == 339 && _odd && (_maskLag1 & 0x18) != 0) Dot = 340;
+            if (dot == 339 && _odd && !_pal && (_maskLag1 & 0x18) != 0) Dot = 340;
         }
         else if (sl == 241 && dot == 1)
         {
@@ -462,7 +465,7 @@ public sealed partial class Ppu
         return _latch;
     }
 
-    bool RenderingActive => (Mask & 0x18) != 0 && (Scanline < 240 || Scanline == 261);
+    bool RenderingActive => (Mask & 0x18) != 0 && (Scanline < 240 || Scanline == _preLine);
 
     public byte ReadRegister(ushort addr)
     {
@@ -550,7 +553,7 @@ public sealed partial class Ppu
                 if (_warmup > 0) return;
                 Mask = value;
                 _greyMask = (value & 1) != 0 ? 0x30 : 0x3F;
-                _emph = (value & 0xE0) << 1;
+                _emph = _pal ? (((value & 0x80) | ((value & 0x20) << 1) | ((value & 0x40) >> 1)) << 1) : (value & 0xE0) << 1;
                 break;
             case 3:
                 OamAddr = value;

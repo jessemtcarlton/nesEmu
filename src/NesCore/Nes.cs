@@ -1,5 +1,7 @@
 namespace NesCore;
 
+public enum Region { Ntsc, Pal }
+
 /// <summary>
 /// The NES motherboard: owns the chips, the CPU address bus, the master clock and DMA.
 ///
@@ -26,6 +28,9 @@ public sealed class Nes
     /// <summary>Master clock (in master-clock ticks) at the current point within the CPU cycle.</summary>
     public long MasterClock;
     long _ppuClock;
+    /// <summary>Video/CPU timing standard. NTSC: CPU = 12 master clocks, PPU dot = 4. PAL: CPU = 16, PPU dot = 5 (3.2 dots per CPU cycle).</summary>
+    public Region Region = Region.Ntsc;
+    int _ppuDiv = 4, _startClk = 6, _endClk = 6;
     /// <summary>PPU/CPU phase alignment in master clocks (subtracted from the PPU target).</summary>
     public int PpuOffset = 1;
 
@@ -48,6 +53,7 @@ public sealed class Nes
     public void LoadCartridge(Cartridge cart)
     {
         Cart = cart;
+        Region = cart.Region;
         PowerOn();
     }
 
@@ -57,6 +63,8 @@ public sealed class Nes
         CycleCount = 0;
         MasterClock = 0;
         _ppuClock = 0;
+        bool pal = Region == Region.Pal;
+        _ppuDiv = pal ? 5 : 4; _startClk = _endClk = pal ? 8 : 6;
         OpenBus = 0;
         _needHalt = _needDummyRead = _spriteDmaTransfer = _dmcDmaRunning = _abortDmcDma = false;
         Mapper.Reset(true);
@@ -106,7 +114,7 @@ public sealed class Nes
 
     void StartCycle(bool forRead)
     {
-        MasterClock += forRead ? 5 : 7;
+        MasterClock += forRead ? _startClk - 1 : _startClk + 1;
         CycleCount++;
         RunPpu();
         Mapper.CpuCycle();
@@ -115,7 +123,7 @@ public sealed class Nes
 
     void EndCycle(bool forRead)
     {
-        MasterClock += forRead ? 7 : 5;
+        MasterClock += forRead ? _endClk + 1 : _endClk - 1;
         RunPpu();
         Cpu.PollInterrupts();
     }
@@ -123,10 +131,10 @@ public sealed class Nes
     void RunPpu()
     {
         long target = MasterClock - PpuOffset;
-        while (_ppuClock + 4 <= target)
+        while (_ppuClock + _ppuDiv <= target)
         {
             Ppu.Step();
-            _ppuClock += 4;
+            _ppuClock += _ppuDiv;
         }
     }
 

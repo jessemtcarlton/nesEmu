@@ -15,12 +15,19 @@ public sealed class Cartridge
     public int PrgRamSize = 0x2000;
     public bool IsNes20;
     public string Path = "";
+    /// <summary>Timing standard (detected from the header, the file name tag, or a small known-PAL table).</summary>
+    public Region Region = Region.Ntsc;
     public Mapper Mapper { get; private set; } = null!;
+
+    /// <summary>Overrides region auto-detection (e.g. env NES_REGION=pal in the test runner).</summary>
+    public static Region? ForceRegion;
 
     public static Cartridge Load(Nes nes, string path)
     {
         var c = FromBytes(nes, File.ReadAllBytes(path));
         c.Path = path;
+        if (ForceRegion != null) c.Region = ForceRegion.Value;
+        if (c.Region == Region.Ntsc && NameSaysPal(System.IO.Path.GetFileNameWithoutExtension(path))) c.Region = Region.Pal;
         return c;
     }
 
@@ -80,8 +87,33 @@ public sealed class Cartridge
             Array.Copy(data, offset, c.Chr, 0, Math.Min(chrSize, Math.Max(0, data.Length - offset)));
         }
 
+        // Region: NES 2.0 byte 12 (1 = PAL), iNES byte 9 bit 0, or a few PAL-only homebrew ROMs whose header says nothing.
+        // (The "PRG+CHR" CRC32 below identifies ROMs that are cycle-timed for 106.56-cycle PAL scanlines.)
+        if (c.IsNes20) { if ((data[12] & 3) == 1) c.Region = Region.Pal; }
+        else if ((data[9] & 1) != 0 && data[12] == 0 && data[13] == 0 && data[14] == 0 && data[15] == 0) c.Region = Region.Pal;
+        if (KnownPalCrc.Contains(Crc32(data.AsSpan(16)))) c.Region = Region.Pal;
+
         c.Mapper = Mapper.Create(nes, c);
         return c;
+    }
+
+    static readonly HashSet<uint> KnownPalCrc = new() { 0xD84AD16CU /* high-hopes.nes (PAL demo) */ };
+
+    static bool NameSaysPal(string n)
+    {
+        n = n.ToLowerInvariant();
+        return n.Contains("(e)") || n.Contains("(europe)") || n.Contains("(pal)") || n.EndsWith("_pal") || n.Contains("[pal]");
+    }
+
+    static uint Crc32(ReadOnlySpan<byte> data)
+    {
+        uint crc = 0xFFFFFFFF;
+        foreach (byte b in data)
+        {
+            crc ^= b;
+            for (int i = 0; i < 8; i++) crc = (crc & 1) != 0 ? (crc >> 1) ^ 0xEDB88320u : crc >> 1;
+        }
+        return ~crc;
     }
 
     static int ExpSize(byte b) => (1 << (b >> 2)) * ((b & 3) * 2 + 1);
