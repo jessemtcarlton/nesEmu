@@ -15,6 +15,8 @@ return args.Length == 0 ? Usage() : args[0] switch
     "shot" => Shot(args),
     "frames" => Bench(args),
     "dump" => Dump(args),
+    "probe" => Probe(args),
+    "trace" => Trace(args),
     _ => Usage(),
 };
 
@@ -155,11 +157,13 @@ static int Shot(string[] a)
             var s = a[++i]; var parts = s.Split('@'); var r = parts[1].Split('-');
             presses.Add((Convert.ToByte(parts[0], 16), int.Parse(r[0]), int.Parse(r[1])));
         }
+    bool debugPal = a.Contains("--debugpal");
     for (int f = 0; f < frames; f++)
     {
         byte b = 0;
         foreach (var p in presses) if (f >= p.from && f <= p.to) b |= p.b;
         nes.Pads[0].Buttons = b;
+        if (debugPal) for (int i = 0; i < 32; i++) nes.Ppu.PaletteRam[i] = (byte)(i % 4 == 0 ? 0x0F : 0x10 + (i / 4) * 0x11 % 0x0C + (i % 4) * 0x10 - 0x10 + 1);
         nes.RunFrame();
     }
     SavePng(nes.Ppu.FrameBuffer, a[3]);
@@ -226,6 +230,40 @@ static string ScreenText(Nes nes)
         if (l.Length > 0) sb.AppendLine(l);
     }
     return sb.ToString();
+}
+
+static int Trace(string[] a)
+{
+    // trace <rom> <count> [skip]: instruction trace with registers, PPU position and cycle count
+    var nes = new Nes();
+    nes.LoadCartridge(Cartridge.Load(nes, a[1]));
+    long count = long.Parse(a[2]), skip = a.Length > 3 ? long.Parse(a[3]) : 0;
+    var c = nes.Cpu;
+    for (long i = 0; i < skip + count; i++)
+    {
+        if (i >= skip)
+            Console.WriteLine($"{c.PC:X4}  {Disassembler.Disassemble(nes.Peek, c.PC, out _),-14} A:{c.A:X2} X:{c.X:X2} Y:{c.Y:X2} P:{c.P:X2} SP:{c.SP:X2} PPU:{nes.Ppu.Scanline,3},{nes.Ppu.Dot,3} CYC:{nes.CycleCount}");
+        c.Step();
+    }
+    return 0;
+}
+
+static int Probe(string[] a)
+{
+    // probe <rom> <frames> [every]: per-sample frame stats (distinct colours, non-backdrop pixels, PPU regs, palette)
+    var nes = new Nes();
+    nes.LoadCartridge(Cartridge.Load(nes, a[1]));
+    int frames = int.Parse(a[2]), every = a.Length > 3 ? int.Parse(a[3]) : 60;
+    for (int f = 1; f <= frames; f++)
+    {
+        nes.RunFrame();
+        if (f % every != 0) continue;
+        var fb = nes.Ppu.FrameBuffer;
+        var colours = new HashSet<uint>(fb);
+        int nonBg = fb.Count(c => c != fb[0]);
+        Console.WriteLine($"f={f,5} colours={colours.Count,3} nonBg={nonBg,6} mask={nes.Ppu.Mask:X2} ctrl={nes.Ppu.Ctrl:X2} PC={nes.Cpu.PC:X4} pal={Convert.ToHexString(nes.Ppu.PaletteRam)} chrNZ={nes.Cart!.Chr.Count(b => b != 0)} ntNZ={Enumerable.Range(0x2000, 0x800).Count(i => nes.Ppu.PeekVram((ushort)i) != 0)} oam0={Convert.ToHexString(nes.Ppu.Oam, 0, 4)}");
+    }
+    return 0;
 }
 
 static int Dump(string[] a)

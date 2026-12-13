@@ -37,6 +37,11 @@ public sealed partial class Ppu
     bool _odd;
     bool _preventVbl;
     int _warmup;
+    /// <summary>
+    /// Emulate the 2C02 power-up/reset warm-up: $2000/$2001/$2005/$2006 writes ignored for ~29658 CPU cycles.
+    /// Real hardware does this, but some older homebrew relies on it not happening, so (as in Mesen) it is off by default.
+    /// </summary>
+    public bool EmulateWarmup;
     byte _maskLag1, _maskLag2;
     int _ignoreVramRead;
     int _vDelay;
@@ -74,7 +79,7 @@ public sealed partial class Ppu
         _odd = false;
         _preventVbl = false;
         _vDelay = 0;
-        _warmup = 29658 * 3;
+        _warmup = EmulateWarmup ? 29658 * 3 : 0;
         _lineSprites = 0; _lineSprite0 = false;
         _evalCount = 0; _evalSprite0 = false;
         Status = 0;
