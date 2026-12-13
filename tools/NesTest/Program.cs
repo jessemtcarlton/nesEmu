@@ -7,6 +7,8 @@ using NesCore;
 //   NesTest blargg <rom-or-dir>... [--frames N] [--shots <dir>]   (blargg $6000 protocol; dirs searched recursively)
 //   NesTest shot <rom> <frames> <out.png> [--hold <buttons>@<frame>]
 //   NesTest frames <rom> <frames>                                   (speed benchmark)
+//   NesTest wav <rom> <seconds> <out.wav> [--press <hex>@<from>-<to>]...   (render audio to a 16-bit mono WAV)
+//   NesTest audiotest                                               (poke expansion-audio chips, check frequencies)
 
 switch (Environment.GetEnvironmentVariable("NES_REGION")?.ToLowerInvariant())
 {
@@ -23,6 +25,8 @@ return args.Length == 0 ? Usage() : args[0] switch
     "dump" => Dump(args),
     "probe" => Probe(args),
     "trace" => Trace(args),
+    "wav" => AudioTools.Wav(args),
+    "audiotest" => AudioTools.AudioTest(),
     _ => Usage(),
 };
 

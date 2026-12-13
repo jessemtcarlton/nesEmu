@@ -1,5 +1,7 @@
 namespace NesCore.Mappers;
 
+using NesCore.Audio;
+
 /// <summary>Shared Konami VRC IRQ counter (VRC4 / VRC6 / VRC7): 8-bit up counter with 341/3 scanline prescaler or CPU-cycle mode.</summary>
 public sealed class VrcIrq
 {
@@ -152,9 +154,10 @@ public sealed class MapperVrc24 : BankedMapper
     }
 }
 
-/// <summary>VRC6: mappers 24 (VRC6a) and 26 (VRC6b, A0/A1 swapped). Banking + IRQ; no expansion audio yet.</summary>
+/// <summary>VRC6: mappers 24 (VRC6a) and 26 (VRC6b, A0/A1 swapped). Banking + IRQ + expansion audio (<see cref="Vrc6Audio"/>).</summary>
 public sealed class MapperVrc6 : BankedMapper
 {
+    readonly Vrc6Audio _audio = new();
     readonly bool _swapLines;
     readonly VrcIrq _irq = new();
     readonly int[] _chr = new int[8];
@@ -163,12 +166,14 @@ public sealed class MapperVrc6 : BankedMapper
     public MapperVrc6(Nes nes, Cartridge cart) : base(nes, cart) { _swapLines = cart.MapperNumber == 26; Init(); }
     public override string Name => "VRC6";
     public override bool Irq => _irq.Pending;
-    public override void CpuCycle() => _irq.Clock();
+    public override bool HasExpansionAudio => true;
+    public override float ExpansionAudio => _audio.Output;
+    public override void CpuCycle() { _irq.Clock(); _audio.Clock(); }
     public override void Reset(bool hard) { if (hard) Init(); }
 
     void Init()
     {
-        _irq.Reset(); Array.Clear(_chr); _prg16 = _prg8 = _ctrl = 0;
+        _irq.Reset(); _audio.Reset(); Array.Clear(_chr); _prg16 = _prg8 = _ctrl = 0;
         PrgRamEnabled = false; PrgRamWritable = true;
         Update();
     }
@@ -179,10 +184,12 @@ public sealed class MapperVrc6 : BankedMapper
         if (_swapLines) reg = ((reg & 1) << 1) | (reg >> 1);
         switch (addr & 0xF000)
         {
+            case 0x9000: case 0xA000: _audio.Write((addr >> 12) - 9, reg, value); break;
             case 0x8000: _prg16 = value & 0xF; break;
             case 0xC000: _prg8 = value & 0x1F; break;
             case 0xB000:
                 if (reg == 3) { _ctrl = value; PrgRamEnabled = (value & 0x80) != 0; }
+                else _audio.Write(2, reg, value);
                 break;
             case 0xD000: _chr[reg] = value; break;
             case 0xE000: _chr[4 + reg] = value; break;
@@ -215,9 +222,10 @@ public sealed class MapperVrc6 : BankedMapper
     }
 }
 
-/// <summary>VRC7 (mapper 85): banking + IRQ; no FM audio.</summary>
+/// <summary>VRC7 (mapper 85): banking + IRQ + FM audio (<see cref="Vrc7Audio"/>).</summary>
 public sealed class MapperVrc7 : BankedMapper
 {
+    readonly Vrc7Audio _audio = new();
     readonly VrcIrq _irq = new();
     readonly int[] _chr = new int[8];
     readonly int[] _prg = new int[3];
@@ -225,12 +233,14 @@ public sealed class MapperVrc7 : BankedMapper
     public MapperVrc7(Nes nes, Cartridge cart) : base(nes, cart) { Init(); }
     public override string Name => "VRC7";
     public override bool Irq => _irq.Pending;
-    public override void CpuCycle() => _irq.Clock();
+    public override bool HasExpansionAudio => true;
+    public override float ExpansionAudio => _audio.Output;
+    public override void CpuCycle() { _irq.Clock(); _audio.Clock(); }
     public override void Reset(bool hard) { if (hard) Init(); }
 
     void Init()
     {
-        _irq.Reset(); Array.Clear(_chr); Array.Clear(_prg);
+        _irq.Reset(); _audio.Reset(); Array.Clear(_chr); Array.Clear(_prg);
         PrgRamEnabled = false; PrgRamWritable = true;
         Update();
     }
@@ -241,7 +251,11 @@ public sealed class MapperVrc7 : BankedMapper
         switch (addr & 0xF000)
         {
             case 0x8000: _prg[reg] = value & 0x3F; break;
-            case 0x9000: if (reg == 0) _prg[2] = value & 0x3F; break; // reg 1 = FM audio (not implemented)
+            case 0x9000:
+                if (reg == 0) _prg[2] = value & 0x3F;
+                else if ((addr & 0x20) != 0) _audio.WriteData(value); // $9030 / $9028
+                else _audio.WriteAddress(value);                      // $9010 / $9008
+                break;
             case 0xA000: case 0xB000: case 0xC000: case 0xD000:
                 _chr[((addr >> 12) - 0xA) * 2 + reg] = value; break;
             case 0xE000:

@@ -36,6 +36,13 @@ public abstract class Mapper
     public abstract void CpuWrite(ushort addr, byte value);
     /// <summary>Called once at the start of every CPU cycle (M2). Use for cycle-based IRQ counters / filters.</summary>
     public virtual void CpuCycle() { }
+    /// <summary>True if the board has expansion audio; the APU then adds <see cref="ExpansionAudio"/> to its mix every cycle.</summary>
+    public virtual bool HasExpansionAudio => false;
+    /// <summary>
+    /// Current expansion-audio output level, in units of the 2A03 mixer's full scale (pulse+TND at max ~= 1.0).
+    /// Updated by the chip in <see cref="CpuCycle"/>; read by the APU once per CPU cycle before filtering/downsampling.
+    /// </summary>
+    public virtual float ExpansionAudio => 0f;
     /// <summary>Cartridge IRQ line (true = asserted).</summary>
     public virtual bool Irq => false;
 

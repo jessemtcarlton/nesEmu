@@ -8,7 +8,8 @@ Built "from the chips up": each chip is its own class, wired together by a maste
 | 2A03 CPU | `src/NesCore/Cpu.cs` | All 256 opcodes, every dummy read/write, Mesen-style interrupt polling, NMI hijack |
 | 2C02 PPU | `src/NesCore/Ppu.cs` | Dot-accurate fetch pipeline, sprite evaluation incl. overflow bug, VBL races, open-bus decay |
 | 2A03 APU | `src/NesCore/Apu.cs` | Pulse/triangle/noise/DMC, exact frame counter, non-linear mixer, filtered 44.1 kHz output |
-| Mappers | `src/NesCore/Mappers/` | 0,1,2,3,4,7,9,10,11,28,34,66,71,206 |
+| Mappers | `src/NesCore/Mappers/` | 0,1,2,3,4,5,7,9,10,16,19,21-26,28,34,65,66,68,69,71,73,75,79,85,87,113,118,119,140,159,180,184,206,232,240 (see MapperRegistry.cs) |
+| Expansion audio | `src/NesCore/Audio/` | VRC6 (24/26), MMC5 (5), Namco 163 (19), Sunsoft 5B (69), VRC7 FM (85); mixed into the APU output via `Mapper.ExpansionAudio`; levels documented in each class |
 | Frontend | `src/NesEmu/` | WinForms, waveOut audio, keyboard + XInput |
 
 ## Run
@@ -24,11 +25,21 @@ Keys: arrows, X = A, Z = B, Enter = Start, Right Shift/Space = Select, P = pause
     dotnet run --project tools/NesTest -c Release -- nestest testroms/other/nestest.nes testroms/other/nestest.log
     dotnet run --project tools/NesTest -c Release -- blargg $(cat suite.txt)
     dotnet run --project tools/NesTest -c Release -- shot <rom> <frames> out.png
+    dotnet run --project tools/NesTest -c Release -- wav <rom> <seconds> out.wav [--press <hex>@<from>-<to>]   # render audio to WAV
+    dotnet run --project tools/NesTest -c Release -- audiotest   # pokes each expansion chip's registers and checks the output pitch
 
 PAL: region is taken from the header (NES 2.0 byte 12 / iNES byte 9), a `(E)`/`(PAL)` file-name tag, or a tiny known-ROM table; env `NES_REGION=pal|ntsc` overrides in the test runner. PAL = 16 master clocks per CPU cycle, 5 per dot, 312 lines, PAL APU tables.
 
 Status: nestest matches all 8991 lines (incl. cycle counts); 124/126 of the suite pass (the two failures, `6-MMC3_alt`
 and `5.MMC3_rev_A`, test the old MMC3A IRQ revision; NES 2.0 submapper 4 selects that mode).
+
+Expansion audio: no test ROMs for these chips are in the suite, so `audiotest` verifies pitch against the datasheet formulas
+(VRC6 pulse/saw incl. $9003 frequency shift, MMC5 pulse + length counter, N163 with 1 and 4 channels, 5B tone, VRC7 sine at two
+multipliers) and prints level/DC stats for the noise, envelope, PCM and the 15 VRC7 built-in patches.
+Known gaps: FDS audio (FDS itself is unsupported); VRC7 is an "accurate-enough" integer OPLL model (envelope/LFO timing follows the
+OPLL documentation but is not die-accurate, no rhythm mode, register-write delays and the $E000 reset bit are ignored); 5B
+noise/envelope rates are derived from the YM2149 datasheet and not verified against hardware; MMC5 PCM IRQ is basic; N163 output is the
+smooth mean of the active channels (the real chip's 15 CPU-cycle channel multiplexing whine is not reproduced).
 
 ## Android
 `src/NesAndroid` is an Android frontend (net11.0-android, API 24+; arm64, x64 and arm). It is not part of `NesEmu.slnx`; it needs the .NET Android workload, so build it with an SDK that has it:

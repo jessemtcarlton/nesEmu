@@ -300,6 +300,7 @@ public sealed class Apu
 
     // ---------------------------------------------------------------- state
     readonly Nes _nes;
+    Mapper? _exp; // mapper with expansion audio (null for most boards: keeps the hot path to one null check)
     public int SampleRate = 44100;
 
     readonly Pulse _p1 = new(true), _p2 = new(false);
@@ -337,6 +338,7 @@ public sealed class Apu
         _dmcRates = pal ? DmcRatesPal : DmcRatesNtsc;
         _stepCycles = pal ? StepCyclesPal : StepCycles;
         _ratio = (pal ? CpuClockPal : CpuClock) / SampleRate;
+        _exp = _nes.Cart != null && _nes.Mapper.HasExpansionAudio ? _nes.Mapper : null;
         _p1.Reset(); _p2.Reset(); _noise.Reset();
         if (hard) _tri.Reset(); // soft reset leaves the triangle's counters untouched
         _p1.Len.Enabled = _p2.Len.Enabled = _noise.Len.Enabled = _tri.Len.Enabled = false;
@@ -412,6 +414,7 @@ public sealed class Apu
 
         // ---- mix + downsample
         _acc += PulseTable[_p1.Out + _p2.Out] + TndTable[3 * _tri.Out + 2 * _noise.Out + _dmcLevel];
+        if (_exp != null) _acc += _exp.ExpansionAudio;
         _accN++;
         _phase += 1.0;
         if (_phase >= _ratio) EmitSample();
