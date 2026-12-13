@@ -33,6 +33,11 @@ public abstract class BankedMapper : Mapper
     protected void SetChr4(int slot, int bank) { SetChr2(slot, bank * 2); SetChr2(slot + 2, bank * 2 + 1); }
     protected void SetChr8(int bank) { SetChr4(0, bank * 2); SetChr4(4, bank * 2 + 1); }
 
+    /// <summary>Hardwired H/V mirroring control (ignored on four-screen boards).</summary>
+    protected void MirrorHv(bool horizontal) { if (!FourScreen) Mirroring = horizontal ? MirrorMode.Horizontal : MirrorMode.Vertical; }
+    /// <summary>Single-screen mirroring control (ignored on four-screen boards).</summary>
+    protected void MirrorOne(bool upper) { if (!FourScreen) Mirroring = upper ? MirrorMode.SingleScreenB : MirrorMode.SingleScreenA; }
+
     /// <summary>Handles a write to $8000-$FFFF.</summary>
     protected abstract void WriteReg(ushort addr, byte value);
 

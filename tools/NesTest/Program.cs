@@ -29,6 +29,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "trace" => Trace(args),
     "wav" => AudioTools.Wav(args),
     "audiotest" => AudioTools.AudioTest(),
+    "mappertest" => MapperTest.Run(),
     _ => Usage(),
 };
 

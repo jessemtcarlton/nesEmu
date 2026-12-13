@@ -79,28 +79,3 @@ public sealed class Mapper071 : BankedMapper
             Mirroring = (value & 0x10) != 0 ? MirrorMode.SingleScreenB : MirrorMode.SingleScreenA;
     }
 }
-
-/// <summary>Namco 108 / DxROM (MMC3 subset, no IRQ, fixed mirroring).</summary>
-public sealed class Mapper206 : BankedMapper
-{
-    int _sel;
-    readonly int[] _r = new int[8];
-    public Mapper206(Nes nes, Cartridge cart) : base(nes, cart) { Update(); }
-    public override string Name => "Namco 108 (DxROM)";
-    protected override void WriteReg(ushort addr, byte value)
-    {
-        if (addr >= 0xA000) return;
-        if ((addr & 1) == 0) _sel = value & 7;
-        else { _r[_sel] = value; Update(); }
-    }
-    void Update()
-    {
-        SetChr2(0, (_r[0] & 0x3E) >> 1);
-        SetChr2(2, (_r[1] & 0x3E) >> 1);
-        for (int i = 0; i < 4; i++) SetChr1(4 + i, _r[2 + i] & 0x3F);
-        SetPrg8(0, _r[6] & 0xF);
-        SetPrg8(1, _r[7] & 0xF);
-        SetPrg8(2, LastPrg8 - 1);
-        SetPrg8(3, LastPrg8);
-    }
-}

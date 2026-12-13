@@ -7,7 +7,8 @@ using NesCore.Audio;
 /// nametable mapping (CIRAM / ExRAM / fill), ExRAM modes incl. extended attributes, scanline IRQ detected from
 /// PPU reads (3 identical nametable reads = new scanline; no read for 3 CPU cycles = out of frame), multiplier.
 /// Expansion audio (2 pulses + PCM, $5000-$5015) lives in <see cref="Mmc5Audio"/>.
-/// Not implemented: vertical split mode ($5200-$5202).
+/// Vertical split mode ($5200-$5202): a left/right tile-column range is fetched from ExRAM (own scroll + 4KB CHR bank),
+/// located by counting nametable fetches since the scanline start (tile = (n + 2) % 42, as the real chip does).
 /// </summary>
 public sealed class Mapper005 : Mapper
 {
@@ -31,7 +32,10 @@ public sealed class Mapper005 : Mapper
     int _lastAddr = -1, _ntMatch, _idle;
     bool _inFrame, _irqPending, _irqEnabled;
     int _scanline, _irqTarget;
-    int _chrFetch;          // CHR reads since the scanline start (BG 0-59, sprites 60-75, BG after)
+    int _ntN = -1;          // index of the latest nametable (tile) fetch since the scanline start: 0-31 BG, 32-39 sprites, 40-41 next-line prefetch
+    int _splitCtl, _splitScroll, _splitBank;   // $5200-$5202
+    bool _inSplit;          // the tile being fetched lies in the vertical-split region
+    int _splitRow, _splitCol;
     byte _exByte;           // ExRAM byte of the tile being fetched (extended attribute mode)
     int _mulA = 0xFF, _mulB = 0xFF;
 
@@ -58,7 +62,8 @@ public sealed class Mapper005 : Mapper
         Array.Clear(_prgReg); Array.Clear(_chrReg);
         _prgReg[4] = 0xFF;
         _inFrame = false; _irqPending = _irqEnabled = false; _irqTarget = 0; _scanline = 0;
-        _lastAddr = -1; _ntMatch = 0; _idle = 0; _chrFetch = 0;
+        _lastAddr = -1; _ntMatch = 0; _idle = 0; _ntN = -1;
+        _splitCtl = _splitScroll = _splitBank = 0; _inSplit = false;
         UpdatePrg(); UpdateChr();
     }
 
@@ -199,6 +204,9 @@ public sealed class Mapper005 : Mapper
             case 0x5113: case 0x5114: case 0x5115: case 0x5116: case 0x5117:
                 _prgReg[addr - 0x5113] = value; UpdatePrg(); break;
             case 0x5130: _chrUpper = value & 3; break;
+            case 0x5200: _splitCtl = value; break;
+            case 0x5201: _splitScroll = value; break;
+            case 0x5202: _splitBank = value; break;
             case 0x5203: _irqTarget = value; break;
             case 0x5204: _irqEnabled = (value & 0x80) != 0; break;
             case 0x5205: _mulA = value; break;
@@ -224,6 +232,19 @@ public sealed class Mapper005 : Mapper
             if (_lastAddr == addr) { if (++_ntMatch >= 2) { ScanlineStart(); _ntMatch = 0; } }
             else _ntMatch = 0;
             _lastAddr = addr;
+            bool isTile = addr < 0x3000 && (addr & 0x3FF) < 0x3C0;
+            if (isTile)
+            {
+                if (_ntN < 200) _ntN++;
+                _inSplit = _inFrame && SplitTile();
+                if (_inSplit) return _exRam[_splitRow * 32 + _splitCol];
+            }
+            else if (_inSplit && addr < 0x3000)
+            {
+                // attribute byte of the split tile, replicated so any PPU shift picks the right quadrant
+                int a = _exRam[0x3C0 + (_splitRow >> 2) * 8 + (_splitCol >> 2)];
+                return (byte)(((a >> (((_splitRow & 2) << 1) | (_splitCol & 2))) & 3) * 0x55);
+            }
             byte b = ReadNametable(addr);
             if (_inFrame && _exMode == 1)
             {
@@ -235,17 +256,32 @@ public sealed class Mapper005 : Mapper
         }
         _ntMatch = 0; _lastAddr = addr;
         byte c;
-        if (_inFrame && _exMode == 1 && !InSpritePhase())
+        if (_inFrame && _inSplit && !InSpritePhase())
+            c = Cart.Chr[(int)((uint)_splitBank % (uint)Math.Max(1, Cart.Chr.Length / 0x1000)) * 0x1000 + (addr & 0xFFF)];
+        else if (_inFrame && _exMode == 1 && !InSpritePhase())
         {
             int bank = (_exByte & 0x3F) | (_chrUpper << 6);
             c = Cart.Chr[(int)((uint)bank % (uint)Math.Max(1, Cart.Chr.Length / 0x1000)) * 0x1000 + (addr & 0xFFF)];
         }
         else c = Cart.Chr[SelectMap(true)[(addr >> 10) & 7] + (addr & 0x3FF)];
-        if (_inFrame) _chrFetch++;
         return c;
     }
 
-    bool InSpritePhase() => _chrFetch >= 60 && _chrFetch < 76;
+    bool InSpritePhase() => _ntN >= 32 && _ntN < 40;
+
+    /// <summary>Is the tile just fetched (index _ntN) inside the vertical split region? Also latches its ExRAM row/column.</summary>
+    bool SplitTile()
+    {
+        if ((_splitCtl & 0x80) == 0) return false;
+        int tile = (_ntN + 2) % 42;
+        if (tile >= 32) return false;
+        int delim = _splitCtl & 0x1F;
+        if ((_splitCtl & 0x40) != 0 ? tile < delim : tile >= delim) return false;
+        int y = _scanline + (_ntN >= 40 ? 1 : 0);   // tiles 0/1 are prefetched at the end of the previous line
+        _splitRow = ((y + _splitScroll) >> 3) % 30;
+        _splitCol = tile;
+        return true;
+    }
 
     int[] SelectMap(bool counting)
     {
@@ -256,7 +292,7 @@ public sealed class Mapper005 : Mapper
 
     void ScanlineStart()
     {
-        _chrFetch = 0;
+        _ntN = -1;
         if (!_inFrame) { _inFrame = true; _scanline = 0; }
         else
         {
