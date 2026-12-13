@@ -30,6 +30,7 @@ public sealed class Input
     }
 
     public bool FastForwardHeld => AppActive() && Down(Keys.Tab);
+    public bool RewindHeld => AppActive() && Down(Keys.Back);
 
     static byte Keyboard()
     {

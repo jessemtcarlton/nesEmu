@@ -16,7 +16,7 @@ public sealed class MainForm : Form
     readonly Dictionary<int, ToolStripMenuItem> _scaleItems = new();
     readonly ToolStripMenuItem _integer = new("Integer scaling") { CheckOnClick = true };
     readonly ToolStripMenuItem _showFps = new("Show FPS") { CheckOnClick = true };
-    readonly System.Windows.Forms.Timer _titleTimer = new() { Interval = 500 };
+    readonly System.Windows.Forms.Timer _titleTimer = new() { Interval = 100 };
     int _repaintPending;
 
     MemoryViewerForm? _mem;
@@ -121,6 +121,10 @@ public sealed class MainForm : Form
         speed.DropDownItems.Add(new ToolStripSeparator());
         speed.DropDownItems.Add(new ToolStripMenuItem("Hold Tab = fast forward") { Enabled = false });
         emu.DropDownItems.Add(speed);
+        var rewind = new ToolStripMenuItem("Re&wind (hold Backspace)") { CheckOnClick = true, Checked = _settings.RewindEnabled };
+        Host.RewindEnabled = _settings.RewindEnabled;
+        rewind.Click += (_, _) => { Host.RewindEnabled = _settings.RewindEnabled = rewind.Checked; };
+        emu.DropDownItems.Add(rewind);
         emu.DropDownOpening += (_, _) => { _frameAdvance.Enabled = Host.Paused; UpdatePauseText(); };
 
         var view = new ToolStripMenuItem("&View");
@@ -274,8 +278,11 @@ public sealed class MainForm : Form
         {
             t += " - " + Host.RomName;
             if (Host.Paused) t += " [paused]"; else t += $" [{Host.Fps:0.0} fps]";
+            if (Host.IsRewinding) t += " [rewinding]";
         }
         if (Text != t) Text = t;
+        if (Host.IsRewinding) _statusLabel.Text = "Rewinding...";
+        else if (_statusLabel.Text == "Rewinding...") _statusLabel.Text = "";
     }
 
     // ------------------------------------------------------------------ debug windows

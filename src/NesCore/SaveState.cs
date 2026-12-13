@@ -32,8 +32,8 @@ internal sealed class StateSerializer
     /// <summary>Hash of the visited type/field layout (detects states from a different build).</summary>
     public uint Signature => _sig;
 
-    public StateSerializer(BinaryWriter w, IEnumerable<byte[]> excludedArrays) { _w = w; foreach (var a in excludedArrays) _excluded.Add(a); }
-    public StateSerializer(BinaryReader r, IEnumerable<byte[]> excludedArrays) { _r = r; foreach (var a in excludedArrays) _excluded.Add(a); }
+    public StateSerializer(BinaryWriter w, IEnumerable<Array> excludedArrays) { _w = w; foreach (var a in excludedArrays) _excluded.Add(a); }
+    public StateSerializer(BinaryReader r, IEnumerable<Array> excludedArrays) { _r = r; foreach (var a in excludedArrays) _excluded.Add(a); }
 
     void Mix(string s) { foreach (char c in s) _sig = (_sig ^ c) * 16777619; _sig = (_sig ^ 0xFF) * 16777619; }
 
@@ -258,6 +258,26 @@ public sealed partial class Nes
             if (got != len) throw new InvalidDataException("Save state is truncated or corrupt");
         }
         new StateSerializer(new BinaryReader(new MemoryStream(body)), StateExcludedArrays()).Run(this);
+        Apu.ClearAudioBuffer();
+    }
+
+    /// <summary>Fast internal snapshot: same serializer, no header and no compression, written into a reusable stream. Used by rewind.</summary>
+    public void SaveStateRaw(MemoryStream body)
+    {
+        if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
+        body.SetLength(0);
+        using var bw = new BinaryWriter(body, System.Text.Encoding.UTF8, true);
+        new StateSerializer(bw, StateExcludedArrays().Cast<Array>().Append(Ppu.FrameBuffer)).Run(this);
+    }
+
+    /// <summary>Restores a snapshot made by <see cref="SaveStateRaw"/> on this same Nes instance (no layout/ROM checks). The PPU frame buffer is NOT part of raw snapshots (run a frame to re-render).</summary>
+    public void LoadStateRaw(ReadOnlyMemory<byte> data)
+    {
+        if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
+        var seg = System.Runtime.InteropServices.MemoryMarshal.TryGetArray(data, out var arr)
+            ? new MemoryStream(arr.Array!, arr.Offset, arr.Count, false) : new MemoryStream(data.ToArray());
+        using var br = new BinaryReader(seg);
+        new StateSerializer(br, StateExcludedArrays().Cast<Array>().Append(Ppu.FrameBuffer)).Run(this);
         Apu.ClearAudioBuffer();
     }
 }

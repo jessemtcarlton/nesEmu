@@ -53,7 +53,7 @@ public sealed class GameLayout : FrameLayout
 public class MainActivity : Activity
 {
     const int RequestOpen = 1;
-    const string Prefs = "nesemu", PrefUri = "last_uri", PrefFps = "show_fps";
+    const string Prefs = "nesemu", PrefUri = "last_uri", PrefFps = "show_fps", PrefRewind = "rewind";
 
     readonly InputState _input = new();
     EmulatorHost _host = null!;
@@ -92,6 +92,7 @@ public class MainActivity : Activity
         _surface = new SurfaceView(this);
         _surface.Holder!.AddCallback(_host);
         _controls = new TouchControlsView(this, _input);
+        _host.RewindEnabled = _controls.RewindVisible = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefRewind, true);
         _controls.Touched = () => { };
 
         var menu = new TextView(this) { Text = "☰" };
@@ -182,6 +183,7 @@ public class MainActivity : Activity
         m.Add(0, 2, 1, "Reset")!.SetEnabled(_host.IsLoaded);
         m.Add(0, 3, 2, _host.UserPaused ? "Resume" : "Pause")!.SetEnabled(_host.IsLoaded);
         m.Add(0, 4, 3, _showFps ? "Hide FPS" : "Show FPS");
+        m.Add(0, 7, 3, "Rewind enabled")!.SetCheckable(true)!.SetChecked(_host.RewindEnabled);
         var ss = m.AddSubMenu(0, 5, 4, "Save State")!;
         var ls = m.AddSubMenu(0, 6, 5, "Load State")!;
         for (int i = 1; i <= 3; i++) { ss.Add(0, 10 + i, i, "Slot " + i)!.SetEnabled(_host.IsLoaded); ls.Add(0, 20 + i, i, "Slot " + i)!.SetEnabled(_host.IsLoaded); }
@@ -194,6 +196,11 @@ public class MainActivity : Activity
                 case 3: _host.UserPaused = !_host.UserPaused; break;
                 case >= 11 and <= 13: DoState(e.Item.ItemId - 10, save: true); break;
                 case >= 21 and <= 23: DoState(e.Item.ItemId - 20, save: false); break;
+                case 7:
+                    _host.RewindEnabled = _controls.RewindVisible = !_host.RewindEnabled;
+                    GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutBoolean(PrefRewind, _host.RewindEnabled)!.Apply();
+                    _controls.Invalidate();
+                    break;
                 case 4:
                     _showFps = !_showFps;
                     GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutBoolean(PrefFps, _showFps)!.Apply();

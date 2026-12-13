@@ -17,11 +17,16 @@ public sealed class TouchControlsView : View
     float _dx, _dy, _dr;                 // d-pad center / radius
     float _ax, _ay, _bx, _by, _br;       // A, B centers / radius
     float _selX, _selY, _staX, _staY, _pw, _ph; // select / start centers, pill size
+    float _rx, _ry, _rr;                 // rewind button center / radius
+    const int RewindBit = 0x100;
     int _mask;
+    readonly Android.Graphics.Path _path = new();
 
     /// <summary>When true the overlay is not drawn (a gamepad is in use). Touch brings it back.</summary>
     public bool Hidden { get; set; }
     public Action? Touched;
+    /// <summary>Show / enable the rewind button.</summary>
+    public bool RewindVisible { get; set; } = true;
 
     public TouchControlsView(Context context, InputState input) : base(context)
     {
@@ -47,6 +52,7 @@ public sealed class TouchControlsView : View
             _bx = w * 0.64f; _by = top + ah * 0.5f;
             _pw = Math.Min(_br * 1.1f, w * 0.13f); _ph = _pw * 0.36f;
             _selX = w * 0.35f; _staX = w * 0.65f; _selY = _staY = top + ah * 0.85f;
+            _rr = _br * 0.62f; _rx = w * 0.09f; _ry = top + ah * 0.1f;
         }
         else if ((w - h * 4f / 3f) / 2f >= h * 0.28f)
         {
@@ -59,6 +65,7 @@ public sealed class TouchControlsView : View
             _bx = w - sw * 0.73f; _by = h * 0.6f;
             _pw = Math.Min(sw * 0.3f, h * 0.13f); _ph = _pw * 0.36f;
             _selX = sw * 0.5f; _staX = w - sw * 0.5f; _selY = _staY = h - _ph * 2.6f;
+            _rr = Math.Min(sw * 0.17f, h * 0.07f); _rx = sw * 0.5f; _ry = h * 0.2f;
         }
         else
         {
@@ -69,6 +76,7 @@ public sealed class TouchControlsView : View
             _bx = _ax - _br * 2.4f; _by = _ay + _br * 0.9f;
             _pw = _br * 1.1f; _ph = _pw * 0.36f;
             _selX = w * 0.5f - _pw * 1.2f; _staX = w * 0.5f + _pw * 1.2f; _selY = _staY = h - _ph * 2.2f;
+            _rr = Math.Min(h * 0.075f, w * 0.05f); _rx = w * 0.1f; _ry = h * 0.22f;
         }
         _text.TextSize = _br * 0.7f;
         _stroke.StrokeWidth = Math.Max(2f, m * 0.004f);
@@ -93,6 +101,29 @@ public sealed class TouchControlsView : View
         Round(canvas, _bx, _by, _br, (_mask & Controller.B) != 0, "B");
         Pill(canvas, _selX, _selY, (_mask & Controller.Select) != 0, "SELECT");
         Pill(canvas, _staX, _staY, (_mask & Controller.Start) != 0, "START");
+        if (RewindVisible) DrawRewind(canvas);
+    }
+
+    void DrawRewind(Canvas c)
+    {
+        bool down = (_mask & RewindBit) != 0;
+        _fill.Color = Color.Argb(down ? 150 : 70, 255, 255, 255);
+        c.DrawCircle(_rx, _ry, _rr, _fill);
+        _stroke.Color = Color.Argb(140, 255, 255, 255);
+        c.DrawCircle(_rx, _ry, _rr, _stroke);
+        // two left-pointing triangles (rewind glyph)
+        float s = _rr * 0.38f;
+        _fill.Color = Color.Argb(down ? 255 : 200, 255, 255, 255);
+        for (int i = 0; i < 2; i++)
+        {
+            float cx = _rx + (i - 0.5f) * s * 1.6f;
+            _path.Reset();
+            _path.MoveTo(cx - s * 0.8f, _ry);
+            _path.LineTo(cx + s * 0.8f, _ry - s);
+            _path.LineTo(cx + s * 0.8f, _ry + s);
+            _path.Close();
+            c.DrawPath(_path, _fill);
+        }
     }
 
     void Rect(Canvas c, float l, float t, float r, float b) { _rect.Set(l, t, r, b); c.DrawRoundRect(_rect, 6, 6, _fill); }
@@ -145,6 +176,7 @@ public sealed class TouchControlsView : View
         if (Sq(x - _bx, y - _by) <= r2) m |= Controller.B;
         if (Math.Abs(x - _selX) <= _pw * 1.1f && Math.Abs(y - _selY) <= _ph * 2f) m |= Controller.Select;
         if (Math.Abs(x - _staX) <= _pw * 1.1f && Math.Abs(y - _staY) <= _ph * 2f) m |= Controller.Start;
+        if (RewindVisible && Sq(x - _rx, y - _ry) <= _rr * _rr * 1.5f) m |= RewindBit;
         return m;
     }
 
@@ -171,7 +203,8 @@ public sealed class TouchControlsView : View
         {
             if ((mask & ~_mask) != 0) PerformHapticFeedback(FeedbackConstants.VirtualKey);
             _mask = mask;
-            _input.Touch = mask;
+            _input.Touch = mask & 0xFF;
+            _input.Rewind = (mask & RewindBit) != 0;
             Invalidate();
         }
         return true;

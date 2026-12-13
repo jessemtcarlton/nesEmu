@@ -5,7 +5,7 @@ using NesCore;
 namespace NesEmu;
 
 /// <summary>Owns the Nes instance, the emulation thread, frame pacing, audio and input.</summary>
-public sealed class EmulatorHost : IDisposable
+public sealed partial class EmulatorHost : IDisposable
 {
     [DllImport("winmm.dll")] static extern uint timeBeginPeriod(uint ms);
     [DllImport("winmm.dll")] static extern uint timeEndPeriod(uint ms);
@@ -87,6 +87,7 @@ public sealed class EmulatorHost : IDisposable
             if (!Nes.IsLoaded || path == null) throw new InvalidOperationException("No ROM loaded");
             if (!File.Exists(path)) throw new FileNotFoundException("Slot " + slot + " is empty");
             Nes.LoadState(File.ReadAllBytes(path));
+            ResetRewind();
             lock (FrontLock) Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4);
         }
         _audio?.Clear();
@@ -100,6 +101,7 @@ public sealed class EmulatorHost : IDisposable
             var cart = Cartridge.Load(Nes, path);
             SaveBattery();
             Nes.LoadCartridge(cart);
+            ResetRewind();
             RomPath = path;
             try
             {
@@ -147,9 +149,13 @@ public sealed class EmulatorHost : IDisposable
                 _input.Apply(Nes.Pads);
                 lock (EmuLock)
                 {
-                    Nes.RunFrame();
-                    int n = Nes.Apu.ReadSamples(_sampleBuf);
-                    if (n > 0 && !ff && speed == 100 && !Paused) _audio?.Enqueue(_sampleBuf, n);
+                    if (!RewindTick())
+                    {
+                        Nes.RunFrame();
+                        RewindCapture();
+                        int n = Nes.Apu.ReadSamples(_sampleBuf);
+                        if (n > 0 && !ff && speed == 100 && !Paused) _audio?.Enqueue(_sampleBuf, n);
+                    }
                 }
             }
             catch (Exception ex)
@@ -170,7 +176,7 @@ public sealed class EmulatorHost : IDisposable
 
             if (ff || speed == 0) { next = sw.ElapsedTicks; continue; }
             double ft = freq / ((Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps) * speed / 100.0);
-            if (speed == 100 && _audio is { Available: true })
+            if (speed == 100 && !IsRewinding && _audio is { Available: true })
             {
                 // nudge by queue fill: target ~3 buffers; +-2% max
                 double err = (_audio.QueuedSamples - AudioOutput.TargetSamples) / (double)AudioOutput.TargetSamples;
