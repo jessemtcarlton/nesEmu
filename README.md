@@ -20,6 +20,8 @@ ROMs can be loaded from `.nes` or `.zip` (first `.nes` entry, else the largest e
 
 Keys: arrows, X = A, Z = B, Enter = Start, Right Shift/Space = Select, P = pause, F6 = frame advance, F5 = save state, F7 = load state, 0-9 / F8 = select state slot (files `<rom>.ss<N>` next to the battery saves), Tab = fast-forward, Ctrl+R = reset.
 **Debug menu:** Memory Viewer (CPU/PPU/OAM/palette/CHR/PRG, live, editable), Pattern Tables & Sprites, Nametable (background) viewer with scroll rectangle, CPU/PPU status with disassembly.
+Hold Backspace to rewind (Emulation > Rewind toggles it; 30 s of history).
+**Debugger** (Debug > Debugger, Ctrl+D): disassembly with breakpoint margin, editable registers/flags, stack, breakpoint and read/write watchpoint list, break on NMI/IRQ/BRK, nestest-format trace log. Keys in the debugger window: F6 continue, F10 step over, F11 step into, Shift+F11 step out, F4 run to cursor, F9 toggle breakpoint; toolbar also steps one scanline or frame. Breaks stop mid-frame on an instruction boundary and resume exactly; with no debugger attached the cost is one null check per frame. Rewind is suspended while the debugger is attached.
 
 ## Tests
 `testroms/` is the public [nes-test-roms](https://github.com/christopherpow/nes-test-roms) collection (gitignored).
@@ -30,6 +32,8 @@ Keys: arrows, X = A, Z = B, Enter = Start, Right Shift/Space = Select, P = pause
     dotnet run --project tools/NesTest -c Release -- shot <rom> <frames> out.png
     dotnet run --project tools/NesTest -c Release -- wav <rom> <seconds> out.wav [--press <hex>@<from>-<to>]   # render audio to WAV
     dotnet run --project tools/NesTest -c Release -- audiotest   # pokes each expansion chip's registers and checks the output pitch
+    dotnet run --project tools/NesTest -c Release -- debugtest testroms/other/nestest.nes testroms/other/nestest.log   # breakpoints/stepping/watchpoints vs the nestest log
+    dotnet run --project tools/NesTest -c Release -- rewindtest <rom>...   # rewind K frames, replay, compare every frame hash + rewound pictures
 
 PAL: region is taken from the header (NES 2.0 byte 12 / iNES byte 9), a `(E)`/`(PAL)` file-name tag, or a tiny known-ROM table; env `NES_REGION=pal|ntsc` overrides in the test runner. PAL = 16 master clocks per CPU cycle, 5 per dot, 312 lines, PAL APU tables.
 
@@ -47,6 +51,9 @@ smooth mean of the active channels (the real chip's 15 CPU-cycle channel multipl
 ## Save states
 `Nes.SaveState()` / `Nes.LoadState(byte[])` (`src/NesCore/SaveState.cs`) use a reflection walker over every instance field of NesCore objects (incl. private and base-class fields, structs, arrays; cycles/back-references handled), so new chip/mapper fields are saved automatically. Mark caches or buffers that must not be saved with `[NonState]` (ROM arrays and the APU audio ring already are; unsupported field types such as `List<T>` throw rather than being silently skipped). Header = magic, version, ROM CRC32 and a field-layout hash; the payload is Brotli-compressed. Check determinism with `dotnet run --project tools/NesTest -c Release -- statetest <rom>...` (save, replay, load, replay, compare hashes and final state); `ziptest <rom>` checks zip loading.
 
+## Rewind
+`RewindBuffer` (`src/NesCore/Rewind.cs`) keeps a ring of raw snapshots (`Nes.SaveStateRaw`: same serializer, uncompressed, without the frame buffer; ~15 KB, ~0.05 ms) taken every frame, with the controller input of that frame. 30 s by default, capped by a memory budget (64 MB desktop, 32 MB Android). Stepping back restores the previous snapshot and re-runs one frame with its original input to redraw it, so reverse playback shows exactly the original pictures. Audio is muted while rewinding.
+
 ## Android
 `src/NesAndroid` is an Android frontend (net11.0-android, API 24+; arm64, x64 and arm). It is not part of `NesEmu.slnx`; it needs the .NET Android workload, so build it with an SDK that has it:
 
@@ -54,4 +61,5 @@ smooth mean of the active channels (the real chip's 15 CPU-cycle channel multipl
     & C:\Android\dotnet\dotnet.exe build src\NesAndroid -c Release "-p:AndroidSdkDirectory=C:\Android\sdk" "-p:JavaSdkDirectory=C:\Android\jdk"
 
 The installable APK is `src/NesAndroid/bin/Release/net11.0-android/com.example.nesemu-Signed.apk` (`adb install` it). No ROMs are bundled: use the menu (top-right) > Open ROM; the last ROM is reloaded on launch and battery saves live in the app's private files dir.
-Controls: on-screen D-pad (with diagonals), A, B, Select, Start (multi-touch); gamepads (D-pad/hat, left stick, A/B/X/Y, Start, Select) and keyboards (arrows/WASD, X = A, Z = B, Enter = Start, Shift/Space = Select). The touch overlay hides while a gamepad is used and returns on touch. Menu also has Save/Load State (3 slots), Reset, Pause/Resume and an FPS toggle.
+Controls: on-screen D-pad (with diagonals), A, B, Select, Start (multi-touch); gamepads (D-pad/hat, left stick, A/B/X/Y, Start, Select) and keyboards (arrows/WASD, X = A, Z = B, Enter = Start, Shift/Space = Select). The touch overlay hides while a gamepad is used and returns on touch. Menu also has Save/Load State (3 slots), Reset, Pause/Resume, an FPS toggle and "Rewind enabled" (hold the ◀◀ button to rewind).
+Menu > Debug opens a debug screen with tabs: CPU/PPU (registers, flags, PPU registers and scroll, mapper, disassembly at PC), Memory (hex view of CPU/PPU/OAM/palette with go-to), Patterns (both tables, tap a palette), Nametables (all four with the scroll viewport), Sprites (64 OAM entries plus palette RAM); Pause/Run and Step frame buttons. The game keeps running behind it unless paused.
