@@ -49,10 +49,20 @@ static class Program
         try { host.LoadRom(rom); }
         catch (Exception ex) { Console.Error.WriteLine("selftest: load failed: " + ex.Message); return 1; }
 
-        form.ShowMemory(); form.ShowPatterns(); form.ShowNametables(); form.ShowStatus();
+        form.ShowMemory(); form.ShowPatterns(); form.ShowNametables(); form.ShowStatus(); form.ShowDebugger();
         var sw = System.Diagnostics.Stopwatch.StartNew();
         while (Interlocked.Read(ref host.FramesRun) < 120 && sw.Elapsed.TotalSeconds < 30) Pump(20);
         if (Interlocked.Read(ref host.FramesRun) < 120) { Console.Error.WriteLine("selftest: emulation too slow / stalled"); return 2; }
+        {
+            var d = host.Nes.Debugger!;
+            d.RequestBreak();
+            for (int i = 0; i < 100 && !d.Broken; i++) Pump(20);
+            if (!d.Broken) { Console.Error.WriteLine("selftest: debugger break failed"); return 4; }
+            lock (host.EmuLock) { d.AddBreakpoint(host.Nes.Cpu.PC); d.StepInto(); }
+            for (int i = 0; i < 100 && !d.Broken; i++) Pump(20);
+            if (!d.Broken) { Console.Error.WriteLine("selftest: debugger step failed"); return 5; }
+            Console.WriteLine("selftest: debugger stopped: " + d.ReasonText);
+        }
         host.Paused = true;
         Pump(150);
 

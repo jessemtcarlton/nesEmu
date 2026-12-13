@@ -30,6 +30,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "wav" => AudioTools.Wav(args),
     "audiotest" => AudioTools.AudioTest(),
     "mappertest" => MapperTest.Run(),
+    "debugtest" => DebugTest.Run(args),
     _ => Usage(),
 };
 
