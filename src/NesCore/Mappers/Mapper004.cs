@@ -1,13 +1,13 @@
 namespace NesCore.Mappers;
 
 /// <summary>MMC3 (TxROM) with A12-filtered scanline IRQ counter.</summary>
-public sealed class Mapper004 : BankedMapper
+public class Mapper004 : BankedMapper
 {
     /// <summary>true = Sharp/"new" behavior (IRQ whenever counter is 0 after a clock); false = NEC/"old" (auto-selected for NES 2.0 submapper 4 = MMC3A; test ROM 6-MMC3_alt needs it).</summary>
     public bool NewIrqBehavior = true;
 
-    readonly int[] _r = new int[8];
-    int _sel;
+    protected readonly int[] _r = new int[8];
+    protected int _sel;
     int _latch, _counter;
     bool _reload, _irqEnabled, _irq;
     const int A12MinLowDots = 10;
@@ -59,6 +59,14 @@ public sealed class Mapper004 : BankedMapper
                 else _irqEnabled = true;
                 break;
         }
+    }
+
+    /// <summary>Raw (unmasked) CHR register value controlling the 1KB PPU slot 0-7 (for TxSROM/TQROM variants).</summary>
+    protected int RawChrBank(int slot)
+    {
+        int s = (_sel & 0x80) != 0 ? slot ^ 4 : slot;
+        if (s < 4) return ((s < 2 ? _r[0] : _r[1]) & 0xFE) | (s & 1);
+        return _r[2 + s - 4];
     }
 
     void Update()
