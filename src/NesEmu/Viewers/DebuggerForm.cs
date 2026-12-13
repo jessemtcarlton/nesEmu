@@ -34,7 +34,7 @@ public sealed class DebuggerForm : ViewerForm
 
     public DebuggerForm(EmulatorHost host) : base(host, "Debugger")
     {
-        ClientSize = new Size(960, 640);
+        ClientSize = new Size(960, 680);
         KeyPreview = true;
         lock (host.EmuLock)
         {
@@ -115,7 +115,7 @@ public sealed class DebuggerForm : ViewerForm
 
         // breakpoint list + add controls
         var bpPanel = new Panel { Dock = DockStyle.Fill };
-        _list.Columns.Add("Type", 70); _list.Columns.Add("Address", 100); _list.Columns.Add("Mode", 50);
+        _list.Columns.Add("Type", 135); _list.Columns.Add("Address", 110); _list.Columns.Add("Mode", 60);
         _list.ItemChecked += (_, e) => { if (_updating) return; ApplyListChecks(); };
         var addBar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 76, Padding = new Padding(2) };
         addBar.Controls.Add(_addAddr);
