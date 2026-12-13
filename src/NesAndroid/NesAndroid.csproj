@@ -20,5 +20,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\NesCore\NesCore.csproj" />
+    <!-- save states walk NesCore fields via reflection: keep them all -->
+    <TrimmerRootAssembly Include="NesCore" />
   </ItemGroup>
 </Project>

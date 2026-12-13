@@ -1,0 +1,263 @@
+using System.Collections.Concurrent;
+using System.IO.Compression;
+using System.Reflection;
+
+namespace NesCore;
+
+/// <summary>Marks a field that must not be written to / restored from save states (caches, audio buffers, ROM data...).</summary>
+[AttributeUsage(AttributeTargets.Field)]
+public sealed class NonStateAttribute : Attribute { }
+
+/// <summary>
+/// Reflection-based save-state serializer. Walks every instance field (public/private, all base classes) of
+/// objects whose type lives in the NesCore assembly, starting from a root (the Nes). Fields are visited in a
+/// deterministic order (base first, then by name). Objects are visited once (back-references are written as tags),
+/// so loading restores values IN PLACE into the already-constructed object graph.
+/// Skipped: static fields, [NonState] fields, strings, delegates, plain System.Object (locks), System.Threading types,
+/// the cartridge ROM arrays. Unsupported field types (List, Dictionary, ...) throw so they get noticed in tests.
+/// </summary>
+internal sealed class StateSerializer
+{
+    const byte TagNull = 0, TagNew = 1, TagSeen = 2, TagExcluded = 3;
+    static readonly Assembly Core = typeof(StateSerializer).Assembly;
+    static readonly ConcurrentDictionary<Type, FieldInfo[]> FieldCache = new();
+
+    readonly BinaryWriter? _w;
+    readonly BinaryReader? _r;
+    readonly HashSet<object> _seen = new(ReferenceEqualityComparer.Instance);
+    readonly HashSet<object> _excluded = new(ReferenceEqualityComparer.Instance);
+    uint _sig = 2166136261;
+
+    bool Writing => _w != null;
+    /// <summary>Hash of the visited type/field layout (detects states from a different build).</summary>
+    public uint Signature => _sig;
+
+    public StateSerializer(BinaryWriter w, IEnumerable<byte[]> excludedArrays) { _w = w; foreach (var a in excludedArrays) _excluded.Add(a); }
+    public StateSerializer(BinaryReader r, IEnumerable<byte[]> excludedArrays) { _r = r; foreach (var a in excludedArrays) _excluded.Add(a); }
+
+    void Mix(string s) { foreach (char c in s) _sig = (_sig ^ c) * 16777619; _sig = (_sig ^ 0xFF) * 16777619; }
+
+    public void Run(object root) { _seen.Add(root); ProcessFields(root); }
+
+    static bool Skipped(FieldInfo f)
+    {
+        if (f.IsStatic || f.IsLiteral || f.IsDefined(typeof(NonStateAttribute), false)) return true;
+        var t = f.FieldType;
+        if (t == typeof(string) || t == typeof(object) || typeof(Delegate).IsAssignableFrom(t)) return true;
+        if (t.Namespace != null && t.Namespace.StartsWith("System.Threading")) return true;
+        return false;
+    }
+
+    static FieldInfo[] FieldsOf(Type type) => FieldCache.GetOrAdd(type, static t =>
+    {
+        var list = new List<FieldInfo>();
+        var chain = new Stack<Type>();
+        for (var b = t; b != null && b != typeof(object); b = b.BaseType) chain.Push(b);
+        foreach (var ty in chain)
+            list.AddRange(ty.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
+                .Where(f => !Skipped(f)).OrderBy(f => f.Name, StringComparer.Ordinal));
+        return list.ToArray();
+    });
+
+    /// <summary>Processes the fields of a class instance or a boxed struct.</summary>
+    void ProcessFields(object o)
+    {
+        var type = o.GetType();
+        Mix(type.FullName ?? type.Name);
+        foreach (var f in FieldsOf(type))
+        {
+            Mix(f.Name);
+            var cur = f.GetValue(o);
+            var nv = Process(f.FieldType, cur, f);
+            if (!ReferenceEquals(nv, cur) || f.FieldType.IsValueType) f.SetValue(o, nv);
+        }
+    }
+
+    object? Process(Type t, object? cur, FieldInfo? ctx)
+    {
+        if (t.IsEnum)
+        {
+            var u = Enum.GetUnderlyingType(t);
+            return Enum.ToObject(t, Prim(u, cur != null ? Convert.ChangeType(cur, u) : null));
+        }
+        if (t.IsPrimitive) return Prim(t, cur);
+        if (t.IsValueType)
+        {
+            if (t.Assembly != Core) throw new NotSupportedException($"Save state: unsupported value type {t} ({ctx?.DeclaringType}.{ctx?.Name}); mark it [NonState]");
+            ProcessFields(cur!);
+            return cur;
+        }
+        if (t.IsArray) return ProcessArray(t, (Array?)cur, ctx);
+        return ProcessClass(cur, ctx);
+    }
+
+    object? ProcessClass(object? cur, FieldInfo? ctx)
+    {
+        if (Writing)
+        {
+            if (cur == null) { _w!.Write(TagNull); return cur; }
+            CheckSupported(cur.GetType(), ctx);
+            if (!_seen.Add(cur)) { _w!.Write(TagSeen); return cur; }
+            _w!.Write(TagNew);
+            ProcessFields(cur);
+            return cur;
+        }
+        byte tag = _r!.ReadByte();
+        switch (tag)
+        {
+            case TagNull: return null;
+            case TagSeen: return cur;
+            default:
+                if (cur == null) throw new InvalidDataException($"Save state: field {ctx?.DeclaringType}.{ctx?.Name} is null but the state has data for it");
+                _seen.Add(cur);
+                ProcessFields(cur);
+                return cur;
+        }
+    }
+
+    static void CheckSupported(Type rt, FieldInfo? ctx)
+    {
+        if (rt.Assembly != Core || typeof(Delegate).IsAssignableFrom(rt))
+            throw new NotSupportedException($"Save state: unsupported type {rt} in {ctx?.DeclaringType}.{ctx?.Name}; mark the field [NonState] or use arrays/NesCore classes");
+    }
+
+    object? ProcessArray(Type at, Array? cur, FieldInfo? ctx)
+    {
+        var et = at.GetElementType()!;
+        if (at.GetArrayRank() != 1) throw new NotSupportedException($"Save state: multi-dimensional array in {ctx?.DeclaringType}.{ctx?.Name}");
+        if (Writing)
+        {
+            if (cur == null) { _w!.Write(TagNull); return cur; }
+            if (_excluded.Contains(cur)) { _w!.Write(TagExcluded); return cur; }
+            if (!_seen.Add(cur)) { _w!.Write(TagSeen); return cur; }
+            _w!.Write(TagNew);
+            _w.Write(cur.Length);
+            if (et.IsPrimitive)
+            {
+                var bytes = new byte[Buffer.ByteLength(cur)];
+                Buffer.BlockCopy(cur, 0, bytes, 0, bytes.Length);
+                _w.Write(bytes);
+            }
+            else for (int i = 0; i < cur.Length; i++) Process(et, cur.GetValue(i), ctx);
+            return cur;
+        }
+        byte tag = _r!.ReadByte();
+        if (tag == TagNull) return null;
+        if (tag == TagSeen || tag == TagExcluded) return cur;
+        int len = _r.ReadInt32();
+        if (cur == null || cur.Length != len) cur = Array.CreateInstance(et, len);
+        _seen.Add(cur);
+        if (et.IsPrimitive)
+        {
+            var bytes = _r.ReadBytes(Buffer.ByteLength(cur));
+            Buffer.BlockCopy(bytes, 0, cur, 0, bytes.Length);
+        }
+        else for (int i = 0; i < len; i++) cur.SetValue(Process(et, cur.GetValue(i), ctx), i);
+        return cur;
+    }
+
+    object Prim(Type t, object? cur)
+    {
+        if (Writing)
+        {
+            var w = _w!;
+            switch (Type.GetTypeCode(t))
+            {
+                case TypeCode.Boolean: w.Write((bool)cur!); break;
+                case TypeCode.Byte: w.Write((byte)cur!); break;
+                case TypeCode.SByte: w.Write((sbyte)cur!); break;
+                case TypeCode.Char: w.Write((ushort)(char)cur!); break;
+                case TypeCode.Int16: w.Write((short)cur!); break;
+                case TypeCode.UInt16: w.Write((ushort)cur!); break;
+                case TypeCode.Int32: w.Write((int)cur!); break;
+                case TypeCode.UInt32: w.Write((uint)cur!); break;
+                case TypeCode.Int64: w.Write((long)cur!); break;
+                case TypeCode.UInt64: w.Write((ulong)cur!); break;
+                case TypeCode.Single: w.Write((float)cur!); break;
+                case TypeCode.Double: w.Write((double)cur!); break;
+                default: throw new NotSupportedException($"Save state: unsupported primitive {t}");
+            }
+            return cur!;
+        }
+        var r = _r!;
+        return Type.GetTypeCode(t) switch
+        {
+            TypeCode.Boolean => r.ReadBoolean(),
+            TypeCode.Byte => r.ReadByte(),
+            TypeCode.SByte => r.ReadSByte(),
+            TypeCode.Char => (char)r.ReadUInt16(),
+            TypeCode.Int16 => r.ReadInt16(),
+            TypeCode.UInt16 => r.ReadUInt16(),
+            TypeCode.Int32 => r.ReadInt32(),
+            TypeCode.UInt32 => r.ReadUInt32(),
+            TypeCode.Int64 => r.ReadInt64(),
+            TypeCode.UInt64 => r.ReadUInt64(),
+            TypeCode.Single => r.ReadSingle(),
+            TypeCode.Double => r.ReadDouble(),
+            _ => throw new NotSupportedException($"Save state: unsupported primitive {t}"),
+        };
+    }
+}
+
+public sealed partial class Nes
+{
+    const uint StateMagic = 0x53534E45; // "ENSS"
+    const int StateVersion = 1;
+
+    IEnumerable<byte[]> StateExcludedArrays()
+    {
+        yield return Cart!.Prg;
+        if (!Cart.ChrIsRam) yield return Cart.Chr;
+    }
+
+    /// <summary>Serializes the complete emulation state (not the ROM) to a compressed blob. Call between frames.</summary>
+    public byte[] SaveState()
+    {
+        if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
+        var body = new MemoryStream();
+        uint sig;
+        using (var bw = new BinaryWriter(body, System.Text.Encoding.UTF8, true))
+        {
+            var ser = new StateSerializer(bw, StateExcludedArrays());
+            ser.Run(this);
+            sig = ser.Signature;
+        }
+        var outMs = new MemoryStream();
+        using (var hw = new BinaryWriter(outMs, System.Text.Encoding.UTF8, true))
+        {
+            hw.Write(StateMagic); hw.Write(StateVersion); hw.Write(Cart.Crc); hw.Write(sig); hw.Write((int)body.Length);
+        }
+        using (var z = new BrotliStream(outMs, CompressionLevel.Fastest, true)) z.Write(body.GetBuffer(), 0, (int)body.Length);
+        return outMs.ToArray();
+    }
+
+    /// <summary>Restores a state produced by <see cref="SaveState"/> for the same ROM. Throws InvalidDataException if it does not match.</summary>
+    public void LoadState(byte[] data)
+    {
+        if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
+        const int HeaderSize = 20;
+        if (data.Length < HeaderSize) throw new InvalidDataException("Not a save state (too short)");
+        var hr = new BinaryReader(new MemoryStream(data, 0, HeaderSize));
+        if (hr.ReadUInt32() != StateMagic) throw new InvalidDataException("Not a save state (bad magic)");
+        int ver = hr.ReadInt32();
+        if (ver != StateVersion) throw new InvalidDataException($"Unsupported save state version {ver}");
+        uint crc = hr.ReadUInt32(), sig = hr.ReadUInt32();
+        int len = hr.ReadInt32();
+        if (crc != Cart.Crc) throw new InvalidDataException("This save state belongs to a different ROM");
+
+        // layout check: dry-run the walk to learn the current field layout hash
+        var dry = new StateSerializer(new BinaryWriter(Stream.Null), StateExcludedArrays());
+        dry.Run(this);
+        if (dry.Signature != sig) throw new InvalidDataException("This save state was made by an incompatible emulator build");
+
+        var body = new byte[len];
+        using (var z = new BrotliStream(new MemoryStream(data, HeaderSize, data.Length - HeaderSize), CompressionMode.Decompress))
+        {
+            int got = 0, n;
+            while (got < len && (n = z.Read(body, got, len - got)) > 0) got += n;
+            if (got != len) throw new InvalidDataException("Save state is truncated or corrupt");
+        }
+        new StateSerializer(new BinaryReader(new MemoryStream(body)), StateExcludedArrays()).Run(this);
+        Apu.ClearAudioBuffer();
+    }
+}

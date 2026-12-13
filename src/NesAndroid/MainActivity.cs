@@ -1,4 +1,4 @@
-using Android.Content;
+﻿using Android.Content;
 using Android.Content.PM;
 using Android.Graphics;
 using Android.Provider;
@@ -182,6 +182,9 @@ public class MainActivity : Activity
         m.Add(0, 2, 1, "Reset")!.SetEnabled(_host.IsLoaded);
         m.Add(0, 3, 2, _host.UserPaused ? "Resume" : "Pause")!.SetEnabled(_host.IsLoaded);
         m.Add(0, 4, 3, _showFps ? "Hide FPS" : "Show FPS");
+        var ss = m.AddSubMenu(0, 5, 4, "Save State")!;
+        var ls = m.AddSubMenu(0, 6, 5, "Load State")!;
+        for (int i = 1; i <= 3; i++) { ss.Add(0, 10 + i, i, "Slot " + i)!.SetEnabled(_host.IsLoaded); ls.Add(0, 20 + i, i, "Slot " + i)!.SetEnabled(_host.IsLoaded); }
         popup.MenuItemClick += (_, e) =>
         {
             switch (e.Item!.ItemId)
@@ -189,6 +192,8 @@ public class MainActivity : Activity
                 case 1: OpenRomPicker(); break;
                 case 2: _host.Reset(); break;
                 case 3: _host.UserPaused = !_host.UserPaused; break;
+                case >= 11 and <= 13: DoState(e.Item.ItemId - 10, save: true); break;
+                case >= 21 and <= 23: DoState(e.Item.ItemId - 20, save: false); break;
                 case 4:
                     _showFps = !_showFps;
                     GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutBoolean(PrefFps, _showFps)!.Apply();
@@ -198,6 +203,17 @@ public class MainActivity : Activity
             }
         };
         popup.Show();
+    }
+
+    void DoState(int slot, bool save)
+    {
+        try
+        {
+            if (save) { _host.SaveState(slot); Toast.MakeText(this, "Saved state " + slot, ToastLength.Short)!.Show(); }
+            else if (_host.LoadState(slot)) Toast.MakeText(this, "Loaded state " + slot, ToastLength.Short)!.Show();
+            else Toast.MakeText(this, "State slot " + slot + " is empty", ToastLength.Short)!.Show();
+        }
+        catch (Exception ex) { Toast.MakeText(this, "State error: " + ex.Message, ToastLength.Long)!.Show(); }
     }
 
     void ScheduleFps()

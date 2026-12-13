@@ -1,4 +1,4 @@
-using System.IO.Compression;
+﻿using System.IO.Compression;
 using System.Text;
 using NesCore;
 
@@ -20,6 +20,8 @@ return args.Length == 0 ? Usage() : args[0] switch
     "blargg" => Blargg(args),
     "shot" => Shot(args),
     "frames" => Bench(args),
+    "statetest" => StateTest(args),
+    "ziptest" => ZipTest(args),
     "dump" => Dump(args),
     "probe" => Probe(args),
     "trace" => Trace(args),
@@ -186,6 +188,94 @@ static int Bench(string[] a)
     for (int f = 0; f < frames; f++) nes.RunFrame();
     Console.WriteLine($"{frames} frames in {sw.Elapsed.TotalSeconds:F2}s = {frames / sw.Elapsed.TotalSeconds:F1} fps");
     return 0;
+}
+
+static uint FbHash(Nes nes)
+{
+    uint h = 2166136261;
+    foreach (var px in nes.Ppu.FrameBuffer) h = (h ^ px) * 16777619;
+    return h;
+}
+
+static void RunPadFrame(Nes nes)
+{
+    // deterministic pseudo-random input derived from the frame counter (so it is part of the replayed state)
+    uint x = (uint)(nes.Ppu.FrameCount / 4) * 2654435761u;
+    nes.Pads[0].Buttons = (byte)((x >> 13) & 0xFF & (x >> 5));
+    nes.RunFrame();
+}
+
+// statetest <rom>... [--n N] [--m M]: run N frames, save, run M frames (record hashes), load, run M frames again and compare.
+static int StateTest(string[] a)
+{
+    int n = 120, m = 120;
+    var roms = new List<string>();
+    for (int i = 1; i < a.Length; i++)
+    {
+        if (a[i] == "--n") n = int.Parse(a[++i]);
+        else if (a[i] == "--m") m = int.Parse(a[++i]);
+        else roms.Add(a[i]);
+    }
+    int fails = 0;
+    foreach (var rom in roms)
+    {
+        try
+        {
+            var nes = new Nes();
+            nes.LoadCartridge(Cartridge.Load(nes, rom));
+            for (int f = 0; f < n; f++) RunPadFrame(nes);
+            var state = nes.SaveState();
+            var h1 = new uint[m];
+            for (int f = 0; f < m; f++) { RunPadFrame(nes); h1[f] = FbHash(nes); }
+            long cyc1 = nes.CycleCount;
+            var end1 = nes.SaveState();
+
+            nes.LoadState(state);
+            var h2 = new uint[m];
+            for (int f = 0; f < m; f++) { RunPadFrame(nes); h2[f] = FbHash(nes); }
+            var end2 = nes.SaveState();
+            int bad = -1;
+            for (int f = 0; f < m; f++) if (h1[f] != h2[f]) { bad = f; break; }
+            bool same = bad < 0 && cyc1 == nes.CycleCount && end1.AsSpan().SequenceEqual(end2);
+
+            // fresh instance of the same ROM must also accept the state
+            var nes2 = new Nes();
+            nes2.LoadCartridge(Cartridge.Load(nes2, rom));
+            nes2.LoadState(state);
+            for (int f = 0; f < m; f++) { RunPadFrame(nes2); if (FbHash(nes2) != h1[f]) { bad = f; same = false; break; } }
+
+            Console.WriteLine($"{(same ? "PASS" : "FAIL")}  {rom}  (state {state.Length} bytes{(same ? "" : $", first mismatch at frame {bad}")})");
+            if (!same) fails++;
+        }
+        catch (Exception e) { fails++; Console.WriteLine($"FAIL  {rom}  {e.GetType().Name}: {e.Message}"); }
+    }
+    Console.WriteLine($"{roms.Count - fails} passed, {fails} failed");
+    return fails == 0 ? 0 : 1;
+}
+
+// ziptest <rom>: wraps the ROM in a zip (with a decoy entry first) and checks it loads identically.
+static int ZipTest(string[] a)
+{
+    string dir = Path.Combine(Path.GetTempPath(), "nesziptest_" + Guid.NewGuid().ToString("N"));
+    Directory.CreateDirectory(dir);
+    try
+    {
+        string zip = Path.Combine(dir, "test.zip");
+        using (var za = ZipFile.Open(zip, ZipArchiveMode.Create))
+        {
+            using (var w = new StreamWriter(za.CreateEntry("readme.txt").Open())) w.Write("decoy");
+            za.CreateEntryFromFile(a[1], Path.GetFileName(a[1]));
+        }
+        uint Run(string path) { var nes = new Nes(); nes.LoadCartridge(Cartridge.Load(nes, path)); for (int f = 0; f < 30; f++) nes.RunFrame(); return FbHash(nes); }
+        uint direct = Run(a[1]), zipped = Run(zip);
+        var nes2 = new Nes();
+        nes2.LoadCartridge(Cartridge.Load(nes2, File.ReadAllBytes(zip), "test.zip"));
+        for (int f = 0; f < 30; f++) nes2.RunFrame();
+        bool ok = direct == zipped && direct == FbHash(nes2);
+        Console.WriteLine($"{(ok ? "PASS" : "FAIL")}  zip load matches direct load ({direct:X8} / {zipped:X8})");
+        return ok ? 0 : 1;
+    }
+    finally { Directory.Delete(dir, true); }
 }
 
 static void SavePng(uint[] argb, string path, int w = 256, int h = 240)

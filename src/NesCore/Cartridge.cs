@@ -5,7 +5,7 @@ public enum MirrorMode { Horizontal, Vertical, SingleScreenA, SingleScreenB, Fou
 /// <summary>iNES / NES 2.0 cartridge image.</summary>
 public sealed class Cartridge
 {
-    public byte[] Prg = Array.Empty<byte>();
+    [NonState] public byte[] Prg = Array.Empty<byte>();
     public byte[] Chr = Array.Empty<byte>();
     public bool ChrIsRam;
     public int MapperNumber;
@@ -15,6 +15,8 @@ public sealed class Cartridge
     public int PrgRamSize = 0x2000;
     public bool IsNes20;
     public string Path = "";
+    /// <summary>CRC32 of everything after the 16-byte header (PRG+CHR); identifies the ROM in save states.</summary>
+    [NonState] public uint Crc;
     /// <summary>Timing standard (detected from the header, the file name tag, or a small known-PAL table).</summary>
     public Region Region = Region.Ntsc;
     public Mapper Mapper { get; private set; } = null!;
@@ -28,12 +30,33 @@ public sealed class Cartridge
     /// <summary>Loads from an in-memory image; <paramref name="fileName"/> (may be a bare name or a path) is used for the region tag and Path.</summary>
     public static Cartridge Load(Nes nes, byte[] data, string fileName)
     {
+        if (data.Length >= 4 && data[0] == 'P' && data[1] == 'K' && data[2] == 3 && data[3] == 4)
+            (data, fileName) = ExtractZip(data, fileName);
         var c = FromBytes(nes, data);
         c.Path = fileName;
         if (ForceRegion != null) c.Region = ForceRegion.Value;
         if (c.Region == Region.Ntsc && NameSaysPal(System.IO.Path.GetFileNameWithoutExtension(fileName))) c.Region = Region.Pal;
         return c;
     }
+
+    /// <summary>Picks the first *.nes entry of a zip (else the largest entry) and returns its bytes and name.</summary>
+    static (byte[], string) ExtractZip(byte[] zip, string zipName)
+    {
+        using var za = new System.IO.Compression.ZipArchive(new MemoryStream(zip), System.IO.Compression.ZipArchiveMode.Read);
+        System.IO.Compression.ZipArchiveEntry? best = null;
+        foreach (var e in za.Entries)
+            if (e.Length > 0 && e.Name.EndsWith(".nes", StringComparison.OrdinalIgnoreCase)) { best = e; break; }
+        if (best == null)
+            foreach (var e in za.Entries)
+                if (e.Length > 0 && (best == null || e.Length > best.Length)) best = e;
+        if (best == null) throw new InvalidDataException("Zip archive contains no files");
+        using var s = best.Open();
+        var ms = new MemoryStream((int)best.Length);
+        s.CopyTo(ms);
+        string dir = System.IO.Path.GetDirectoryName(zipName) ?? "";
+        return (ms.ToArray(), System.IO.Path.Combine(dir, best.Name));
+    }
+
     public static Cartridge FromBytes(Nes nes, byte[] data)
     {
         if (data.Length < 16 || data[0] != 'N' || data[1] != 'E' || data[2] != 'S' || data[3] != 0x1A)
@@ -94,7 +117,8 @@ public sealed class Cartridge
         // (The "PRG+CHR" CRC32 below identifies ROMs that are cycle-timed for 106.56-cycle PAL scanlines.)
         if (c.IsNes20) { if ((data[12] & 3) == 1) c.Region = Region.Pal; }
         else if ((data[9] & 1) != 0 && data[12] == 0 && data[13] == 0 && data[14] == 0 && data[15] == 0) c.Region = Region.Pal;
-        if (KnownPalCrc.Contains(Crc32(data.AsSpan(16)))) c.Region = Region.Pal;
+        c.Crc = Crc32(data.AsSpan(16));
+        if (KnownPalCrc.Contains(c.Crc)) c.Region = Region.Pal;
 
         c.Mapper = Mapper.Create(nes, c);
         return c;

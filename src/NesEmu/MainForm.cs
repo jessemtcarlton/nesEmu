@@ -1,4 +1,4 @@
-using NesEmu.Controls;
+﻿using NesEmu.Controls;
 using NesEmu.Viewers;
 
 namespace NesEmu;
@@ -36,6 +36,7 @@ public sealed class MainForm : Form
         Controls.Add(_display);
         BuildMenu();
         Controls.Add(_menu);
+        InitStatusBar();
         MainMenuStrip = _menu;
         _menu.Dock = DockStyle.Top;
         _display.BringToFront();
@@ -83,12 +84,23 @@ public sealed class MainForm : Form
         file.DropDownItems.Add(open);
         file.DropDownItems.Add(_recent);
         file.DropDownItems.Add(new ToolStripSeparator());
+        file.DropDownItems.Add(new ToolStripMenuItem("&Save State", null, (_, _) => DoSaveState()) { ShortcutKeys = Keys.F5 });
+        file.DropDownItems.Add(new ToolStripMenuItem("&Load State", null, (_, _) => DoLoadState()) { ShortcutKeys = Keys.F7 });
+        var slotMenu = new ToolStripMenuItem("S&tate Slot");
+        for (int i = 0; i < 10; i++)
+        {
+            int sl = i;
+            var it = new ToolStripMenuItem($"Slot {i}", null, (_, _) => SelectSlot(sl)) { ShortcutKeyDisplayString = i.ToString() };
+            _slotItems[i] = it;
+            slotMenu.DropDownItems.Add(it);
+        }
+        file.DropDownItems.Add(slotMenu);
+        file.DropDownItems.Add(new ToolStripSeparator());
         file.DropDownItems.Add(new ToolStripMenuItem("E&xit", null, (_, _) => Close()));
         file.DropDownOpening += (_, _) => RebuildRecent();
 
         var emu = new ToolStripMenuItem("&Emulation");
-        _pause.ShortcutKeys = Keys.F5;
-        _pause.ShortcutKeyDisplayString = "P / F5";
+        _pause.ShortcutKeyDisplayString = "P";
         _pause.Click += (_, _) => TogglePause();
         emu.DropDownItems.Add(_pause);
         emu.DropDownItems.Add(new ToolStripMenuItem("&Reset", null, (_, _) => Host.Reset()) { ShortcutKeys = Keys.Control | Keys.R });
@@ -137,6 +149,49 @@ public sealed class MainForm : Form
         _menu.Items.AddRange(new ToolStripItem[] { file, emu, view, dbg });
     }
 
+    // ------------------------------------------------------------------ save states
+    int _slot;
+    readonly ToolStripMenuItem[] _slotItems = new ToolStripMenuItem[10];
+    readonly StatusStrip _statusBar = new();
+    readonly ToolStripStatusLabel _statusLabel = new() { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
+    readonly ToolStripStatusLabel _slotLabel = new();
+
+    void InitStatusBar()
+    {
+        _statusBar.Items.AddRange(new ToolStripItem[] { _statusLabel, _slotLabel });
+        _statusBar.SizingGrip = false;
+        Controls.Add(_statusBar);
+        UpdateSlotUi();
+    }
+
+    void UpdateSlotUi()
+    {
+        _slotLabel.Text = "State slot " + _slot + "  (F5 save, F7 load, 0-9 / F8 select)";
+        for (int i = 0; i < 10; i++) _slotItems[i].Checked = i == _slot;
+    }
+
+    void SelectSlot(int s)
+    {
+        _slot = s;
+        UpdateSlotUi();
+        _statusLabel.Text = "Selected state slot " + s + (Host.HasState(s) ? " (used)" : " (empty)");
+    }
+
+    void DoSaveState()
+    {
+        if (!Host.IsLoaded) return;
+        try { Host.SaveState(_slot); _statusLabel.Text = "Saved state to slot " + _slot; }
+        catch (Exception ex) { _statusLabel.Text = "Save state failed: " + ex.Message; }
+    }
+
+    void DoLoadState()
+    {
+        if (!Host.IsLoaded) return;
+        try { Host.LoadState(_slot); _statusLabel.Text = "Loaded state from slot " + _slot; _display.Invalidate(); }
+        catch (FileNotFoundException) { _statusLabel.Text = "Slot " + _slot + " is empty"; }
+        catch (Exception ex) { _statusLabel.Text = "Load state failed: " + ex.Message; }
+    }
+
     void UpdateSpeedChecks()
     {
         foreach (var (p, it) in _speedItems) it.Checked = p == Host.SpeedPercent;
@@ -154,6 +209,8 @@ public sealed class MainForm : Form
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
         if (keyData == Keys.P) { TogglePause(); return true; }
+        if (keyData >= Keys.D0 && keyData <= Keys.D9) { SelectSlot(keyData - Keys.D0); return true; }
+        if (keyData == Keys.F8) { SelectSlot((_slot + 1) % 10); return true; }
         return base.ProcessCmdKey(ref msg, keyData);
     }
 
@@ -176,13 +233,13 @@ public sealed class MainForm : Form
         _settings.Scale = s;
         foreach (var (k, it) in _scaleItems) it.Checked = k == s;
         if (WindowState == FormWindowState.Normal)
-            ClientSize = new Size(256 * s, 240 * s + _menu.Height);
+            ClientSize = new Size(256 * s, 240 * s + _menu.Height + _statusBar.Height);
     }
 
     // ------------------------------------------------------------------ ROMs
     void OpenDialog()
     {
-        using var dlg = new OpenFileDialog { Filter = "NES ROMs (*.nes)|*.nes|All files (*.*)|*.*", Title = "Open ROM" };
+        using var dlg = new OpenFileDialog { Filter = "NES ROMs (*.nes;*.zip)|*.nes;*.zip|All files (*.*)|*.*", Title = "Open ROM" };
         if (dlg.ShowDialog(this) == DialogResult.OK) OpenRom(dlg.FileName);
     }
 

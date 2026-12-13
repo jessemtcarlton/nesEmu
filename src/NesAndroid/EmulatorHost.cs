@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Android.Graphics;
 using Android.Media;
@@ -142,6 +142,40 @@ public sealed unsafe class EmulatorHost : Java.Lang.Object, ISurfaceHolderCallba
             Nes.Apu.ReadSamples(_sampleBuf); // drop stale audio
             new Span<uint>(_pix, W * H).Clear();
             _redraw = true;
+        }
+    }
+
+    string StateFile(int slot)
+    {
+        var chars = System.IO.Path.GetInvalidFileNameChars();
+        var safe = new string(System.IO.Path.GetFileNameWithoutExtension(RomName ?? "rom").Select(c => Array.IndexOf(chars, c) >= 0 ? '_' : c).ToArray());
+        return System.IO.Path.Combine(_saveDir, safe + ".ss" + slot);
+    }
+
+    /// <summary>Saves a state (under EmuLock, i.e. between frames of the emulation thread).</summary>
+    public void SaveState(int slot)
+    {
+        lock (EmuLock)
+        {
+            if (!Nes.IsLoaded) throw new InvalidOperationException("No ROM loaded");
+            var data = Nes.SaveState();
+            Directory.CreateDirectory(_saveDir);
+            File.WriteAllBytes(StateFile(slot), data);
+        }
+    }
+
+    /// <summary>Loads a state; returns false if the slot is empty. Throws InvalidDataException if it does not match the ROM.</summary>
+    public bool LoadState(int slot)
+    {
+        lock (EmuLock)
+        {
+            if (!Nes.IsLoaded) throw new InvalidOperationException("No ROM loaded");
+            var f = StateFile(slot);
+            if (!File.Exists(f)) return false;
+            Nes.LoadState(File.ReadAllBytes(f));
+            ConvertFrame();
+            _redraw = true;
+            return true;
         }
     }
 

@@ -253,7 +253,7 @@ public sealed class Apu
     {
         public LengthCounter Len;
         public Envelope Env;
-        public ushort[] Periods = NoisePeriods;
+        [NonState] public ushort[] Periods = NoisePeriods;
         public int Period = NoisePeriods[0] - 1, Timer;
         public ushort Shift = 1;
         public bool Mode;
@@ -308,8 +308,8 @@ public sealed class Apu
 
     // DMC
     bool _dmcIrqEnable, _dmcLoop, _dmcIrq, _dmcSilence = true, _dmcBufferEmpty = true, _dmcPending;
-    ushort[] _dmcRates = DmcRatesNtsc;
-    int[][] _stepCycles = StepCycles;
+    [NonState] ushort[] _dmcRates = DmcRatesNtsc;
+    [NonState] int[][] _stepCycles = StepCycles;
     int _dmcPeriod = DmcRatesNtsc[0] - 1, _dmcTimer, _dmcStartDelay;
     ushort _dmcSampleAddr = 0xC000, _dmcCurAddr = 0xC000, _dmcSampleLen = 1, _dmcBytesLeft;
     byte _dmcShift, _dmcReadBuf, _dmcBits = 8, _dmcLevel;
@@ -321,8 +321,8 @@ public sealed class Apu
 
     // audio out
     const int RingSize = 16384;
-    readonly float[] _ring = new float[RingSize];
-    int _ringHead, _ringCount;
+    [NonState] readonly float[] _ring = new float[RingSize];
+    [NonState] int _ringHead, _ringCount;
     readonly object _lock = new();
     double _acc, _phase, _ratio = CpuClock / 44100.0;
     int _accN;
@@ -611,6 +611,8 @@ public sealed class Apu
             return n;
         }
     }
+
+    public void ClearAudioBuffer() { lock (_lock) { _ringHead = _ringCount = 0; } }
 
     public int SamplesAvailable { get { lock (_lock) return _ringCount; } }
 

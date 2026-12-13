@@ -12,7 +12,7 @@ public enum Region { Ntsc, Pal }
 /// the access and 7 after; for a write 7 before and 5 after. The APU and mapper are clocked once per cycle
 /// (at cycle start). At the end of every cycle the CPU samples its interrupt lines (Cpu.PollInterrupts).
 /// </summary>
-public sealed class Nes
+public sealed partial class Nes
 {
     public readonly Cpu Cpu;
     public readonly Ppu Ppu;

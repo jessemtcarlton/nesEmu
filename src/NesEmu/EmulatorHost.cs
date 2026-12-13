@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Runtime.InteropServices;
 using NesCore;
 
@@ -60,6 +60,36 @@ public sealed class EmulatorHost : IDisposable
             File.WriteAllBytes(SavePath(RomPath), cart.Mapper.SaveRam);
         }
         catch { }
+    }
+
+    string? StatePath(int slot) => RomPath == null ? null : Path.Combine(Settings.SaveDir, RomName + ".ss" + slot);
+    public bool HasState(int slot) { var p = StatePath(slot); return p != null && File.Exists(p); }
+
+    /// <summary>Writes a save state to slot 0-9 (between frames, under EmuLock).</summary>
+    public void SaveState(int slot)
+    {
+        lock (EmuLock)
+        {
+            var path = StatePath(slot);
+            if (!Nes.IsLoaded || path == null) throw new InvalidOperationException("No ROM loaded");
+            var data = Nes.SaveState();
+            Directory.CreateDirectory(Settings.SaveDir);
+            File.WriteAllBytes(path, data);
+        }
+    }
+
+    /// <summary>Loads a save state from slot 0-9. Throws FileNotFoundException if the slot is empty, InvalidDataException if it does not fit.</summary>
+    public void LoadState(int slot)
+    {
+        lock (EmuLock)
+        {
+            var path = StatePath(slot);
+            if (!Nes.IsLoaded || path == null) throw new InvalidOperationException("No ROM loaded");
+            if (!File.Exists(path)) throw new FileNotFoundException("Slot " + slot + " is empty");
+            Nes.LoadState(File.ReadAllBytes(path));
+            lock (FrontLock) Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4);
+        }
+        _audio?.Clear();
     }
 
     /// <summary>Loads a ROM (throws on failure; the running state is untouched in that case).</summary>
