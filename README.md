@@ -8,7 +8,7 @@ Built "from the chips up": each chip is its own class, wired together by a maste
 | 2A03 CPU | `src/NesCore/Cpu.cs` | All 256 opcodes, every dummy read/write, Mesen-style interrupt polling, NMI hijack |
 | 2C02 PPU | `src/NesCore/Ppu.cs` | Dot-accurate fetch pipeline, sprite evaluation incl. overflow bug, VBL races, open-bus decay |
 | 2A03 APU | `src/NesCore/Apu.cs` | Pulse/triangle/noise/DMC, exact frame counter, non-linear mixer, filtered 44.1 kHz output |
-| Mappers | `src/NesCore/Mappers/` | 0,1,2,3,4,7,9,10,11,28,34,66,71,206 |
+| Mappers | `src/NesCore/Mappers/` | 0-5,7,9-11,15,16,19,21-26,28,33,34,41,46,48,58,61,64-66,68-73,75-80,82,85-89,92-97,113,118,119,140,152,154,159,180,184,185,189,191,192,194,200-207,210,212,213,225-233,235,240,242,243,246,250 (MMC5 incl. vertical split mode) |
 | Frontend | `src/NesEmu/` | WinForms, waveOut audio, keyboard + XInput |
 
 ## Run
@@ -22,6 +22,7 @@ Keys: arrows, X = A, Z = B, Enter = Start, Right Shift/Space = Select, P = pause
 `testroms/` is the public [nes-test-roms](https://github.com/christopherpow/nes-test-roms) collection (gitignored).
 
     dotnet run --project tools/NesTest -c Release -- nestest testroms/other/nestest.nes testroms/other/nestest.log
+    dotnet run --project tools/NesTest -c Release -- mappertest     # fake-cartridge bank/mirroring checks for every added mapper
     dotnet run --project tools/NesTest -c Release -- blargg $(cat suite.txt)
     dotnet run --project tools/NesTest -c Release -- shot <rom> <frames> out.png
 

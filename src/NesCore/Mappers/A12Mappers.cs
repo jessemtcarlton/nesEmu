@@ -1,0 +1,134 @@
+namespace NesCore.Mappers;
+
+/// <summary>Shared A12-edge scanline counter (MMC3-style filter) for non-MMC3 boards.</summary>
+public abstract class A12IrqMapper : BankedMapper
+{
+    protected int IrqLatch, IrqCounter;
+    protected bool IrqReload, IrqEnabled, IrqPending;
+    bool _a12High;
+    long _a12LowTime = -100;
+    long PpuTime => Nes.Ppu.FrameCount * 89342 + ((Nes.Ppu.Scanline + 21) % 262) * 341 + Nes.Ppu.Dot;
+
+    protected A12IrqMapper(Nes nes, Cartridge cart) : base(nes, cart) { }
+    public override bool Irq => IrqPending;
+
+    /// <summary>Whether A12 edges clock the counter (RAMBO-1 can switch to CPU-cycle mode).</summary>
+    protected virtual bool A12ClocksCounter => true;
+
+    public override void PpuAddressChanged(ushort addr)
+    {
+        if ((addr & 0x1000) != 0)
+        {
+            if (!_a12High)
+            {
+                _a12High = true;
+                if (A12ClocksCounter && PpuTime - _a12LowTime >= 10) ClockIrq();
+            }
+        }
+        else if (_a12High)
+        {
+            _a12High = false;
+            _a12LowTime = PpuTime;
+        }
+    }
+
+    /// <summary>One counter clock (MMC3 "new" behaviour: IRQ whenever the counter is 0 after a clock).</summary>
+    protected abstract void ClockIrq();
+}
+
+/// <summary>Taito TC0190 (33) and TC0690 (48, adds an MMC3-style scanline IRQ and moves the mirroring bit to $E000).</summary>
+public sealed class MapperTc0190 : A12IrqMapper
+{
+    readonly bool _m48;
+    public MapperTc0190(Nes nes, Cartridge cart) : base(nes, cart)
+    {
+        _m48 = cart.MapperNumber == 48;
+        SetPrg8(0, 0); SetPrg8(1, 1); SetPrg8(2, Prg8Count - 2); SetPrg8(3, LastPrg8);
+        for (int i = 0; i < 8; i++) SetChr1(i, i);
+    }
+    public override string Name => _m48 ? "Taito TC0690 (48)" : "Taito TC0190 (33)";
+
+    protected override void WriteReg(ushort addr, byte value)
+    {
+        if (!_m48 && addr >= 0xC000) return;
+        switch (addr & (_m48 ? 0xE003 : 0xA003))
+        {
+            case 0x8000: SetPrg8(0, value & 0x3F); if (!_m48) MirrorHv((value & 0x40) != 0); break;
+            case 0x8001: SetPrg8(1, value & 0x3F); break;
+            case 0x8002: SetChr2(0, value); break;
+            case 0x8003: SetChr2(2, value); break;
+            case 0xA000: case 0xA001: case 0xA002: case 0xA003: SetChr1(4 + (addr & 3), value); break;
+            case 0xC000: IrqLatch = value ^ 0xFF; break;
+            case 0xC001: IrqCounter = 0; IrqReload = true; break;
+            case 0xC002: IrqEnabled = true; break;
+            case 0xC003: IrqEnabled = false; IrqPending = false; break;
+            case 0xE000: MirrorHv((value & 0x40) != 0); break;
+        }
+    }
+
+    protected override void ClockIrq()
+    {
+        if (IrqCounter == 0 || IrqReload) IrqCounter = IrqLatch; else IrqCounter--;
+        IrqReload = false;
+        if (IrqCounter == 0 && IrqEnabled) IrqPending = true;
+    }
+}
+
+/// <summary>Tengen RAMBO-1 (mapper 64), including the CPU-cycle IRQ mode (clock every 4 CPU cycles).</summary>
+public sealed class Mapper064 : A12IrqMapper
+{
+    readonly int[] _r = new int[16];
+    int _cmd, _prescaler;
+    bool _cycleMode;
+
+    public Mapper064(Nes nes, Cartridge cart) : base(nes, cart)
+    {
+        _r[6] = 0; _r[7] = 1; _r[15] = 2;
+        _r[0] = 0; _r[1] = 2; _r[2] = 4; _r[3] = 5; _r[4] = 6; _r[5] = 7; _r[8] = 1; _r[9] = 3;
+        PrgRamEnabled = false;
+        Update();
+    }
+    public override string Name => "Tengen RAMBO-1";
+    protected override bool A12ClocksCounter => !_cycleMode;
+
+    protected override void WriteReg(ushort addr, byte value)
+    {
+        switch (addr & 0xE001)
+        {
+            case 0x8000: _cmd = value; Update(); break;
+            case 0x8001: _r[_cmd & 0xF] = value; Update(); break;
+            case 0xA000: MirrorHv((value & 1) != 0); break;
+            case 0xC000: IrqLatch = value; break;
+            case 0xC001: _cycleMode = (value & 1) != 0; IrqReload = true; _prescaler = 0; break;
+            case 0xE000: IrqEnabled = false; IrqPending = false; break;
+            case 0xE001: IrqEnabled = true; break;
+        }
+    }
+
+    public override void CpuCycle()
+    {
+        if (!_cycleMode) return;
+        if (++_prescaler >= 4) { _prescaler = 0; ClockIrq(); }
+    }
+
+    protected override void ClockIrq()
+    {
+        if (IrqReload) { IrqCounter = IrqLatch == 0 ? 0 : IrqLatch + 1; IrqReload = false; }
+        else if (IrqCounter == 0) IrqCounter = IrqLatch;
+        else IrqCounter--;
+        if (IrqCounter == 0 && IrqEnabled) IrqPending = true;
+    }
+
+    void Update()
+    {
+        bool k = (_cmd & 0x20) != 0, inv = (_cmd & 0x80) != 0;
+        Span<int> c = stackalloc int[8];
+        if (k) { c[0] = _r[0]; c[1] = _r[8]; c[2] = _r[1]; c[3] = _r[9]; }
+        else { c[0] = _r[0] & 0xFE; c[1] = _r[0] | 1; c[2] = _r[1] & 0xFE; c[3] = _r[1] | 1; }
+        for (int i = 0; i < 4; i++) c[4 + i] = _r[2 + i];
+        for (int i = 0; i < 8; i++) SetChr1(i, c[inv ? i ^ 4 : i]);
+        if ((_cmd & 0x40) == 0) { SetPrg8(0, _r[6]); SetPrg8(1, _r[7]); SetPrg8(2, _r[15]); }
+        else { SetPrg8(0, _r[15]); SetPrg8(1, _r[6]); SetPrg8(2, _r[7]); }
+        SetPrg8(3, LastPrg8);
+    }
+}

@@ -23,6 +23,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "dump" => Dump(args),
     "probe" => Probe(args),
     "trace" => Trace(args),
+    "mappertest" => MapperTest.Run(),
     _ => Usage(),
 };
 

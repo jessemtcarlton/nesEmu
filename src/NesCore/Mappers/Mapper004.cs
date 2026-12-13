@@ -69,24 +69,39 @@ public class Mapper004 : BankedMapper
         return _r[2 + s - 4];
     }
 
-    void Update()
+    /// <summary>Multicart/clone hook: when set, PRG/CHR bank numbers pass through (bank &amp; And) | Or and fixed banks use logical $3E/$3F.</summary>
+    protected bool Multicart;
+    protected int PrgAnd = 0x3F, PrgOr, ChrAnd = 0xFF, ChrOr;
+
+    protected int PrgBank(int b) => Multicart ? (b & PrgAnd) | PrgOr : b;
+    protected int ChrBank(int b) => Multicart ? (b & ChrAnd) | ChrOr : b;
+
+    protected virtual void Update() { UpdatePrg(); UpdateChr(); }
+
+    protected virtual void UpdateChr()
     {
         int r0 = _r[0] & 0xFE, r1 = _r[1] & 0xFE;
         if ((_sel & 0x80) == 0)
         {
-            SetChr2(0, r0 >> 1); SetChr2(2, r1 >> 1);
-            for (int i = 0; i < 4; i++) SetChr1(4 + i, _r[2 + i]);
+            SetChr2(0, ChrBank(r0) >> 1); SetChr2(2, ChrBank(r1) >> 1);
+            for (int i = 0; i < 4; i++) SetChr1(4 + i, ChrBank(_r[2 + i]));
         }
         else
         {
-            for (int i = 0; i < 4; i++) SetChr1(i, _r[2 + i]);
-            SetChr2(4, r0 >> 1); SetChr2(6, r1 >> 1);
+            for (int i = 0; i < 4; i++) SetChr1(i, ChrBank(_r[2 + i]));
+            SetChr2(4, ChrBank(r0) >> 1); SetChr2(6, ChrBank(r1) >> 1);
         }
+    }
+
+    protected virtual void UpdatePrg()
+    {
         int r6 = _r[6] & 0x3F, r7 = _r[7] & 0x3F;
-        if ((_sel & 0x40) == 0) { SetPrg8(0, r6); SetPrg8(2, LastPrg8 - 1); }
-        else { SetPrg8(0, LastPrg8 - 1); SetPrg8(2, r6); }
+        int second = Multicart ? PrgBank(0x3E) : LastPrg8 - 1, last = Multicart ? PrgBank(0x3F) : LastPrg8;
+        if (Multicart) { r6 = PrgBank(r6); r7 = PrgBank(r7); }
+        if ((_sel & 0x40) == 0) { SetPrg8(0, r6); SetPrg8(2, second); }
+        else { SetPrg8(0, second); SetPrg8(2, r6); }
         SetPrg8(1, r7);
-        SetPrg8(3, LastPrg8);
+        SetPrg8(3, last);
     }
 
     /// <summary>
