@@ -85,6 +85,7 @@ sealed class WasapiOutput : IDisposable
     int _baseTarget;
     long _lastTune;
     public volatile int TargetSamples;
+    long _playStart; // when playback last (re)started after a gap
 
     // Debug: NES_AUDIO_DUMP=<file prefix> records the enqueued stream (<prefix>.in.raw, float32 mono) and a per-wake
     // log of the render thread (<prefix>.log.csv: time ms, device padding, frames written, ring count, dropped, padded).
@@ -119,10 +120,14 @@ sealed class WasapiOutput : IDisposable
         lock (_lock)
         {
             long now = Stopwatch.GetTimestamp();
-            if (now - _lastEnqueue > Stopwatch.Frequency / 20)
+            bool restart = now - _lastEnqueue > Stopwatch.Frequency / 20;
+            if (restart) _playStart = now;
+            if (restart || now - _playStart < Stopwatch.Frequency / 2)
             {
-                // (re)starting after a gap (start-up, pause, rewind, muted fast-forward): queue a silent cushion up to the
-                // target so playback does not start on the edge of an underrun
+                // (re)starting after a gap (start-up, pause, rewind, muted fast-forward), and for the first half second
+                // after it (frames still arrive unevenly; game audio almost always starts silent): queue a silent cushion
+                // up to the target so playback does not start on the edge of an underrun or with a deficit the +-0.5%
+                // rate control needs ~10 s to make up
                 int pad = TargetSamples - n - _count - DevicePadding(now);
                 for (int i = 0; i < pad && _count < _ring.Length; i++) { _ring[(_head + _count) & (_ring.Length - 1)] = 0; _count++; _padded++; }
             }
@@ -234,8 +239,16 @@ sealed class WasapiOutput : IDisposable
                     // the engine pulled a period but less than that was queued (a glitch) while the game was producing
                     // audio: raise the target by one period (max 100 ms)
                     Underruns++;
-                    TargetSamples = Math.Min(SampleRate / 10, TargetSamples + PeriodFrames);
+                    // the first second of playback (JIT, refresh measurement, vsync lock) is not representative: refill
+                    // but do not raise the target for it, or start-up hiccups would cost latency for the next 30 s+
+                    if (Stopwatch.GetTimestamp() - _playStart > Stopwatch.Frequency)
+                        TargetSamples = Math.Min(SampleRate / 10, TargetSamples + PeriodFrames);
                     _lastTune = Stopwatch.GetTimestamp();
+                    // put the cushion back at once (silence ahead of what is queued). The rate control may only move
+                    // +-0.5%, which takes ~15 s to rebuild a cushion, so without this the queue hovers near empty and
+                    // every late frame is another dropout.
+                    int refill = TargetSamples - _count;
+                    for (int i = 0; i < refill && _count < _ring.Length; i++) { _head = (_head - 1) & (_ring.Length - 1); _ring[_head] = 0; _count++; _padded++; }
                 }
                 else if (playing && TargetSamples > _baseTarget && Stopwatch.GetTimestamp() - _lastTune > 30 * Stopwatch.Frequency)
                 {

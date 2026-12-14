@@ -63,6 +63,7 @@ public sealed partial class EmulatorHost : IDisposable
 
     public void Start()
     {
+        JitWarmup.Start();
         timeBeginPeriod(1);
         try { _audio = new AudioOutput(Nes.Apu.SampleRate); } catch { _audio = null; }
         if (_audio != null && _audio.SampleRate != Nes.Apu.SampleRate)
