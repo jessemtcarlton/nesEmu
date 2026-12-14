@@ -119,10 +119,15 @@ public sealed partial class EmulatorHost
     }
 
     /// <summary>Hands the frame just copied to Front to the GPU presenter (no-op for GDI, which paints from FrameReady).</summary>
-    void PresentToDisplay(bool lockedFrame, Stopwatch sw)
+    /// <param name="faster">Running above 100% (fast-forward, unlimited): the frame is only presented if the swap chain can
+    /// take it right now (its frame-latency signal is set) and skipped otherwise. A Present on a full queue blocks until the
+    /// vblank, which tied unlimited speed to the refresh rate (60-120 fps instead of ~475); and consuming one signal per
+    /// present keeps the signal count balanced, so none are banked for the next vsync lock (see DrainVBlankSignals).</param>
+    void PresentToDisplay(bool lockedFrame, Stopwatch sw, bool faster = false)
     {
         var p = Presenter;
         if (p is not { Active: true }) return;
+        if (!lockedFrame && faster && Sync != SyncMode.Vrr && !p.WaitForVBlank(0)) return;
         long t0 = Stopwatch.GetTimestamp();
         p.Present(lockedFrame ? _pacer.Interval : 0, Sync == SyncMode.Vrr);
         _trPresent = Stopwatch.GetTimestamp(); // absolute QPC: comparable with DWM vblank times

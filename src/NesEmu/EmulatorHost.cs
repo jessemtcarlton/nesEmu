@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using NesCore;
 using NesCore.Audio;
@@ -265,7 +265,7 @@ public sealed partial class EmulatorHost : IDisposable
             }
             else { _skipRun++; Interlocked.Increment(ref FramesSkipped); }
             // ---- presentation + pacing (EmulatorHost.Pacing.cs) ----
-            if (present) PresentToDisplay(locked, sw);
+            if (present) PresentToDisplay(locked, sw, speed == 0 || speed > 100);
             Stats?.Frame(Stopwatch.GetTimestamp() / (double)freq);
             if (!frameDone) { FrameReady?.Invoke(); continue; } // stopped mid-frame by the debugger
             Interlocked.Increment(ref FramesRun);
