@@ -2,7 +2,7 @@ using NesCore;
 
 namespace NesEmu.Viewers;
 
-/// <summary>Base for debug windows: a UI timer that refreshes at ~16 Hz. Never blocks the emulation thread.</summary>
+/// <summary>Base for debug windows: a UI timer that refreshes at ~16 Hz (override RefreshInterval). Never blocks the emulation thread.</summary>
 public abstract class ViewerForm : Form
 {
     protected readonly EmulatorHost Host;
@@ -16,6 +16,7 @@ public abstract class ViewerForm : Form
         Font = new Font("Segoe UI", 9f);
         StartPosition = FormStartPosition.Manual;
         ShowIcon = false;
+        _timer.Interval = RefreshInterval;
         _timer.Tick += (_, _) => SafeRefresh();
         Load += (_, _) => { SafeRefresh(); _timer.Start(); };
         FormClosed += (_, _) => _timer.Dispose();
@@ -30,6 +31,9 @@ public abstract class ViewerForm : Form
     }
 
     protected abstract void RefreshView();
+
+    /// <summary>UI refresh period in ms (WinForms timers resolve to ~15.6 ms).</summary>
+    protected virtual int RefreshInterval => 60;
 
     protected static void DoubleBuffer(Control c)
     {

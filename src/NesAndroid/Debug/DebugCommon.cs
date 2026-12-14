@@ -20,6 +20,8 @@ public abstract class DebugPanel
     public bool Loaded;
     public abstract void Capture(Nes nes);
     public abstract void Render();
+    /// <summary>Refresh period in ms while this panel is shown.</summary>
+    public virtual int RefreshMs => 100;
     /// <summary>Called (under EmuLock) when the panel stops being shown; release any emulator-side hooks.</summary>
     public virtual void Detach(Nes nes) { }
 }

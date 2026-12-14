@@ -18,6 +18,7 @@ public sealed class AudioViewerForm : ViewerForm
         public float[] Data = new float[Window];
         public bool Dim;
         public int Index;
+        readonly PointF[] _pts = new PointF[Window];
         public Scope() { DoubleBuffered = true; BackColor = Color.Black; }
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -26,7 +27,7 @@ public sealed class AudioViewerForm : ViewerForm
             int w = Width, h = Height, mid = h / 2;
             using (var grid = new Pen(Color.FromArgb(0x30, 0x38, 0x48))) g.DrawLine(grid, 0, mid, w, mid);
             float scale = AudioTap.FullScale[Index] / 2f;
-            var pts = new PointF[Window];
+            var pts = _pts;
             for (int i = 0; i < Window; i++)
                 pts[i] = new PointF(i * (w - 1f) / (Window - 1), mid - Math.Clamp(Data[i] / scale, -1f, 1f) * (mid - 2));
             using var pen = new Pen(Dim ? Color.FromArgb(0x60, 0x60, 0x60) : Colors[Index], 1.2f);
@@ -44,6 +45,9 @@ public sealed class AudioViewerForm : ViewerForm
         BorderStyle = BorderStyle.None, BackColor = Color.White, WordWrap = false, ScrollBars = ScrollBars.Both,
     };
     bool _updating;
+    long _lastWritten = -1;
+    readonly System.Diagnostics.Stopwatch _textClock = System.Diagnostics.Stopwatch.StartNew();
+    protected override int RefreshInterval => 15; // ~60 fps scopes
 
     public AudioViewerForm(EmulatorHost host) : base(host, "Audio Viewer")
     {
@@ -91,19 +95,32 @@ public sealed class AudioViewerForm : ViewerForm
         _updating = false;
         int mask = solo != 0 ? (~solo & 0x3F) : m;
         Host.Nes.Apu.MuteMask = mask;
-        for (int i = 0; i < _scopes.Length - 1; i++) _scopes[i].Dim = (mask & (1 << i)) != 0;
+        for (int i = 0; i < _scopes.Length - 1; i++) { _scopes[i].Dim = (mask & (1 << i)) != 0; _scopes[i].Invalidate(); }
     }
 
     protected override void RefreshView()
     {
         var apu = Nes.Apu;
-        for (int c = 0; c < Rows; c++)
+        long written = _tap.Written;
+        if (written != _lastWritten) // nothing new while paused: skip the copy and the repaint
         {
-            _tap.Copy(c, _raw);
-            AudioTap.Trigger(_raw, _scopes[c].Data, Window);
-            _scopes[c].Invalidate();
+            _lastWritten = written;
+            for (int c = 0; c < Rows; c++)
+            {
+                _tap.Copy(c, _raw);
+                AudioTap.Trigger(_raw, _scopes[c].Data, Window);
+                _scopes[c].Invalidate();
+            }
         }
+        // the register text is for reading, not watching: 4 updates/s keeps it legible and cheap
+        if (_textClock.ElapsedMilliseconds < 250 && _text.TextLength > 0) return;
+        _textClock.Restart();
         string s = Nes.IsLoaded ? apu.DescribeText().Replace("\n", "\r\n") : "No ROM loaded.";
-        if (_text.Text != s) _text.Text = s;
+        if (_text.Text != s)
+        {
+            int sel = _text.SelectionStart;
+            _text.Text = s;
+            _text.SelectionStart = Math.Min(sel, s.Length); _text.ScrollToCaret();
+        }
     }
 }

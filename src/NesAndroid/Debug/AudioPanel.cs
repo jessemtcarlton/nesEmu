@@ -117,6 +117,11 @@ public sealed class AudioPanel : DebugPanel
 
     public override View View => _root;
 
+    public override int RefreshMs => 16;
+    bool _fresh = true;
+    int _maskShown = -1; // ~60 fps scopes
+    long _lastWritten = -1, _lastText;
+
     public override void Capture(Nes nes)
     {
         var apu = nes.Apu;
@@ -127,12 +132,19 @@ public sealed class AudioPanel : DebugPanel
             apu.MuteMask = _appliedMask;
             _maskDirty = false;
         }
-        for (int c = 0; c < Rows; c++)
+        long written = _tap.Written;
+        _fresh = written != _lastWritten;
+        if (_fresh)
         {
-            _tap.Copy(c, _raw);
-            AudioTap.Trigger(_raw, _data[c], Window);
+            _lastWritten = written;
+            for (int c = 0; c < Rows; c++)
+            {
+                _tap.Copy(c, _raw);
+                AudioTap.Trigger(_raw, _data[c], Window);
+            }
         }
-        _text = apu.DescribeText();
+        long now = Environment.TickCount64;
+        if (now - _lastText >= 250 || _text.Length == 0) { _lastText = now; _text = apu.DescribeText(); }
     }
 
     public override void Detach(Nes nes)
@@ -145,7 +157,7 @@ public sealed class AudioPanel : DebugPanel
     public override void Render()
     {
         if (!Loaded) { _info.Text = "No ROM loaded."; return; }
-        _info.Text = _text;
-        _scopes.Invalidate();
+        if (_info.Text != _text) _info.Text = _text;
+        if (_fresh || _maskShown != _appliedMask) { _maskShown = _appliedMask; _scopes.Invalidate(); }
     }
 }

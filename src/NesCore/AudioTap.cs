@@ -48,18 +48,43 @@ public sealed class AudioTap
     }
 
     /// <summary>
-    /// Fills dest (window samples) from raw (Size samples): DC removed, aligned to the latest rising zero crossing
-    /// that leaves a full window, so periodic waveforms hold still on screen.
+    /// Fills dest (window samples) from raw (Size samples): DC removed, aligned to the latest rising crossing of the mean
+    /// that leaves a full window, so periodic waveforms hold still on screen. The crossing is located to a fraction of a
+    /// sample and the window is resampled from there (no 1-sample jitter between refreshes), and a crossing only counts
+    /// after the signal has dipped clearly below the mean (hysteresis), so small wiggles do not move the trigger.
     /// </summary>
     public static void Trigger(float[] raw, float[] dest, int window)
     {
         int span = Size - window;
-        double mean = 0;
-        for (int i = 0; i < Size; i++) mean += raw[i];
+        double mean = 0, min = double.MaxValue, max = double.MinValue;
+        for (int i = 0; i < Size; i++) { double v = raw[i]; mean += v; if (v < min) min = v; if (v > max) max = v; }
         mean /= Size;
-        int start = span;
-        for (int i = span - 1; i > 0; i--)
-            if (raw[i - 1] - mean < 0 && raw[i] - mean >= 0) { start = i; break; }
-        for (int i = 0; i < window; i++) dest[i] = (float)(raw[start + i] - mean);
+        double hyst = (max - min) * 0.1;
+        double pos = span;
+        if (hyst > 1e-7)
+        {
+            for (int i = span - 1; i > 0; i--)
+            {
+                if (!(raw[i - 1] < mean && raw[i] >= mean)) continue;
+                // confirm: walking back, the signal must reach mean - hyst before it climbs above mean + hyst
+                bool ok = false;
+                for (int k = i - 1; k >= 0; k--)
+                {
+                    if (raw[k] < mean - hyst) { ok = true; break; }
+                    if (raw[k] > mean + hyst) break;
+                }
+                if (!ok) continue;
+                double a = raw[i - 1] - mean, b = raw[i] - mean;
+                pos = i - 1 + (b - a != 0 ? -a / (b - a) : 0);
+                break;
+            }
+        }
+        int ip = (int)pos; float frac = (float)(pos - ip);
+        for (int i = 0; i < window; i++)
+        {
+            int j = ip + i;
+            float v = j + 1 < Size ? raw[j] + (raw[j + 1] - raw[j]) * frac : raw[j];
+            dest[i] = (float)(v - mean);
+        }
     }
 }

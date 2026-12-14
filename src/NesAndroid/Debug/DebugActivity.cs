@@ -119,7 +119,7 @@ public class DebugActivity : Activity
         _active = true;
         RefreshNow();
         _handler!.RemoveCallbacks(_tick!);
-        _handler.PostDelayed(_tick!, 100);
+        _handler.PostDelayed(_tick!, _panels[_tab].RefreshMs);
     }
 
     protected override void OnPause()
@@ -135,7 +135,7 @@ public class DebugActivity : Activity
     {
         if (!_active) return;
         RefreshNow();
-        _handler!.PostDelayed(_tick!, 100);
+        _handler!.PostDelayed(_tick!, _panels[_tab].RefreshMs);
     }
 
     void RefreshNow()
