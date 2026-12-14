@@ -31,10 +31,10 @@
       "3000": "d261d980:7348131e"
     },
     "lib:260-in-1.zip": {
-      "mapper": 7,
-      "600": "584eeb33:48ef4dc5",
-      "1800": "61c04b17:48ef4dc5",
-      "3000": "a3a6f259:48ef4dc5"
+      "mapper": 235,
+      "600": "3a5d7271:2cfe9bb3",
+      "1800": "e0d05011:743b2d82",
+      "3000": "e14aff65:f68ca43f"
     },
     "lib:3-D Battles of World Runner, The.zip": {
       "mapper": 2,
@@ -165,8 +165,8 @@
     "lib:Adventures of Rad Gravity, The.zip": {
       "mapper": 1,
       "600": "917d55e7:0fed14bd",
-      "1800": "661a7baf:19a7ee57",
-      "3000": "83b1bd84:9258bcfd"
+      "1800": "661a7baf:3d4ffdcf",
+      "3000": "83b1bd84:26a6e735"
     },
     "lib:Adventures of Rocky and Bullwinkle and Friends, The.zip": {
       "mapper": 4,
@@ -211,7 +211,7 @@
       "3000": "39e63e04:82514aca"
     },
     "lib:Alien Syndrome.zip": {
-      "mapper": 118,
+      "mapper": 158,
       "600": "30725eab:f9d519ee",
       "1800": "61303057:60b04d65",
       "3000": "652ffa5b:4779c0fa"
@@ -381,7 +381,7 @@
     "lib:Beauty and the Beast.zip": {
       "mapper": 4,
       "600": "1bcf8add:a042cdc5",
-      "1800": "253f6d5e:3eb1b795",
+      "1800": "253f6d5e:33d7f135",
       "3000": "a0c0fa59:e79fe22d"
     },
     "lib:Bee 52.zip": {
@@ -411,8 +411,8 @@
     "lib:Big Nose Freaks Out.zip": {
       "mapper": 71,
       "600": "509c2bed:3205baab",
-      "1800": "5e8a2c7c:1946a69e",
-      "3000": "c2226436:03447854"
+      "1800": "5e8a2c7c:6f9e6798",
+      "3000": "c2226436:098930be"
     },
     "lib:Big Nose the Caveman.zip": {
       "mapper": 71,
@@ -573,8 +573,8 @@
     "lib:Castlevania III - Dracula's Curse.zip": {
       "mapper": 5,
       "600": "17d56b17:ea21de75",
-      "1800": "3dc51971:0d1fe9ed",
-      "3000": "54dce3f0:48ea02c6"
+      "1800": "108f2371:0d1fe9ed",
+      "3000": "deab8246:48ea02c6"
     },
     "lib:Castlevania.zip": {
       "mapper": 2,
@@ -679,10 +679,10 @@
       "3000": "dabcc799:2172bf58"
     },
     "lib:Deathbots.zip": {
-      "mapper": 113,
-      "600": "01bb9bf0:ed1e1721",
-      "1800": "e44700d6:713544f2",
-      "3000": "f05c388d:96e2e8fa"
+      "mapper": 79,
+      "600": "01bb9bf0:6b007be5",
+      "1800": "94bab64b:2c4b8e2b",
+      "3000": "f05c388d:4b6834da"
     },
     "lib:Defender II.zip": {
       "mapper": 0,
@@ -1010,14 +1010,14 @@
     },
     "lib:Klax.zip": {
       "mapper": 64,
-      "600": "a70cf352:60f0d8ab",
-      "1800": "0b5b30ad:2e784b0d",
-      "3000": "aea67c7d:a042cdc5"
+      "600": "a70cf352:e9bb43e2",
+      "1800": "0b5b30ad:1c60d515",
+      "3000": "a5f4cec3:a042cdc5"
     },
     "lib:L'Empereur.zip": {
       "mapper": 5,
       "600": "4ca613ab:82f94f26",
-      "1800": "d86cd78f:5b7c5466",
+      "1800": "7bb75f39:5b7c5466",
       "3000": "6c087801:103da2c2"
     },
     "lib:Laser Invasion.zip": {
@@ -1167,7 +1167,7 @@
     "lib:Popeye.zip": {
       "mapper": 0,
       "600": "f6a1968f:fcf35906",
-      "1800": "cccedd15:2aa2a220",
+      "1800": "cccedd15:02ae27e8",
       "3000": "59b1a5b2:d277f951"
     },
     "lib:Punch-Out!!.zip": {
@@ -1179,8 +1179,8 @@
     "lib:Quattro Adventure.zip": {
       "mapper": 232,
       "600": "b1e20537:fb4c478b",
-      "1800": "4aae21f8:3e0cd4d5",
-      "3000": "18c06ef2:5506b5cf"
+      "1800": "4aae21f8:3ffc173c",
+      "3000": "18c06ef2:9c9e01a5"
     },
     "lib:Quattro Arcade.zip": {
       "mapper": 232,
@@ -1238,9 +1238,9 @@
     },
     "lib:Skull & Crossbones.zip": {
       "mapper": 64,
-      "600": "a49fdf5a:1d4a6ab5",
-      "1800": "9386c596:1d4a6ab5",
-      "3000": "f666d63d:c1623469"
+      "600": "ee636174:c6e4f0b5",
+      "1800": "713903df:c6e4f0b5",
+      "3000": "141c93d7:a2cc6a69"
     },
     "lib:Solar Jetman - Hunt for the Golden Warpship.zip": {
       "mapper": 7,
@@ -1261,7 +1261,7 @@
       "3000": "26f685b8:3e9c9786"
     },
     "lib:Splatter House - Wanpaku Graffiti.zip": {
-      "mapper": 19,
+      "mapper": 210,
       "600": "4b0f70b9:4a99a5d0",
       "1800": "1ffe51f8:3a45ea1d",
       "3000": "0af2c6a2:3a45ea1d"
@@ -1292,7 +1292,7 @@
     },
     "lib:Super Mario World.zip": {
       "mapper": 90,
-      "600": "d7c18286:e6ba39e2",
+      "600": "d7c18286:b7cb77ea",
       "1800": "7d43685a:65d35952",
       "3000": "e38de32d:632b39a0"
     },
@@ -1341,8 +1341,8 @@
     "lib:Ultimate Stuntman.zip": {
       "mapper": 71,
       "600": "932578c3:4bc9f7c6",
-      "1800": "792b1e3f:9323fd60",
-      "3000": "abfc0718:d95bc8d8"
+      "1800": "792b1e3f:5307c160",
+      "3000": "abfc0718:5f740cd8"
     },
     "lib:Uncharted Waters.zip": {
       "mapper": 5,
@@ -1429,10 +1429,10 @@
       "3000": "730a61f3:542f0204"
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/A/Arkanoid II/Arkanoid II (J) [!].nes": {
-      "mapper": 70,
-      "600": "3eb58b20:edfcd7a6",
-      "1800": "da2892da:da9bf826",
-      "3000": "5a14e76c:e6fae1fb"
+      "mapper": 152,
+      "600": "e03c4028:cb319b9c",
+      "1800": "fe3bc28e:da9bf826",
+      "3000": "8a3984ac:d5b8f884"
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/A/Astyanax/Lord of King, The (J) [!].nes": {
       "mapper": 18,
@@ -1495,7 +1495,7 @@
       "3000": "418a8b4f:6fd55e42"
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/C/Chou Hen/Galactic Crusader (Sachen) [!].nes": {
-      "mapper": 146,
+      "mapper": 79,
       "600": "033b6268:186c1f75",
       "1800": "d66752ac:9b373e93",
       "3000": "0e0d2f39:e40660d9"
@@ -1519,16 +1519,16 @@
       "3000": "e3451710:1578d403"
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/D/Demon Sword/Fudou Myouou Den (J) [!].nes": {
-      "mapper": 80,
-      "600": "a8b7f0d6:5d0c8f60",
-      "1800": "df2a4256:5d0c8f60",
-      "3000": "4b1c10c8:d9327b46"
+      "mapper": 207,
+      "600": "a8b7f0d6:a8db53c8",
+      "1800": "df2a4256:a8db53c8",
+      "3000": "4b1c10c8:875edc52"
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/D/Devil Man/Devil Man (J) [!].nes": {
-      "mapper": 88,
+      "mapper": 154,
       "600": "bae4b5a7:fa55ff69",
-      "1800": "73470790:36f8da80",
-      "3000": "5d89ff77:198c2402"
+      "1800": "73470790:0104f0f2",
+      "3000": "5d89ff77:5fe4a3a7"
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/D/Digital Devil Monogatari - Megami Tensei/Digital Devil Monogatari - Megami Tensei (J) [!].nes": {
       "mapper": 76,
@@ -1636,7 +1636,7 @@
       "mapper": 73,
       "600": "f762a3b1:ab24b6e3",
       "1800": "a6e89f60:99f88c9e",
-      "3000": "783f6569:0669f5af"
+      "3000": "783f6569:f4753cb5"
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Magical Taruruuto-kun - Fantastic World!!/Magical Taruruuto-kun - Fantastic World!! (J) (PRG0) [!].nes": {
       "mapper": 159,
@@ -1657,10 +1657,10 @@
       "3000": "cb5eb78e:385bea04"
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Mortal Kombat II/Mortal Kombat 2 (Unl) [!].nes": {
-      "mapper": 210,
-      "600": "98708646:48ef4dc5",
-      "1800": "98708646:48ef4dc5",
-      "3000": "98708646:48ef4dc5"
+      "mapper": 90,
+      "600": "99bc4e76:e9c65342",
+      "1800": "56a9f080:db8745dc",
+      "3000": "732683e4:453041d9"
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/100-in-1 (MG109) [p1][!].nes": {
       "mapper": 212,
@@ -1683,8 +1683,8 @@
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/15-in-1 (DK2) (GA23C8003 PCB) [p1][!].nes": {
       "mapper": 45,
       "600": "a335f3d9:88d2ca66",
-      "1800": "58169a40:ac360be2",
-      "3000": "c75ab7e5:6bee00ac"
+      "1800": "b3b09a40:ac360be2",
+      "3000": "dd76b7e5:ca7032bc"
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/150-in-1 (Mapper 202) [p1][!].nes": {
       "mapper": 202,
@@ -1717,10 +1717,10 @@
       "3000": "e14aff65:f68ca43f"
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/295-in-1 [p1][!].nes": {
-      "mapper": 227,
-      "600": "fcd8ec9e:f579638b",
-      "1800": "1ec825f8:a9e743f8",
-      "3000": "8821e938:64a476b0"
+      "mapper": 242,
+      "600": "234f92df:48ef4dc5",
+      "1800": "fa04c46b:48ef4dc5",
+      "3000": "b14adf31:48ef4dc5"
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/35-in-1 Happy [p1][!].nes": {
       "mapper": 203,
@@ -1777,10 +1777,10 @@
       "3000": "73c11784:48ef4dc5"
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/R/Ring King/VS. TKO Boxing (VS) [!].nes": {
-      "mapper": 151,
-      "600": "4d7705c5:48ef4dc5",
-      "1800": "4d7705c5:48ef4dc5",
-      "3000": "4d7705c5:48ef4dc5"
+      "mapper": 206,
+      "600": "61f905c5:48ef4dc5",
+      "1800": "61f905c5:48ef4dc5",
+      "3000": "61f905c5:48ef4dc5"
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/S/Street Fighter II - The World Warrior/Mario Fighter III (Unl) [!].nes": {
       "mapper": 189,

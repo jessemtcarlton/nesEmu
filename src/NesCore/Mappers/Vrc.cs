@@ -1,4 +1,4 @@
-﻿namespace NesCore.Mappers;
+namespace NesCore.Mappers;
 
 using NesCore.Audio;
 
@@ -61,6 +61,24 @@ public sealed class MapperVrc24 : BankedMapper
     }
 
     public override string Name => _isVrc4 ? "VRC4" : "VRC2";
+
+    // VRC2 boards without PRG-RAM have a 1-bit latch at $6000-$6FFF (the chip's "microwire" pins, NESdev wiki VRC2):
+    // a write stores D0, a read returns it in D0 with open bus in D1-D7. Contra (J) and Wai Wai World use it
+    // (copy-protection check); with the game database marking these boards RAM-less, plain open bus broke them.
+    int _wramLatch;
+    bool HasLatch => !_isVrc4 && !Cart.HasPrgRam;
+
+    public override int CpuRead(ushort addr)
+    {
+        if (addr is >= 0x6000 and < 0x7000 && HasLatch) return (Nes.OpenBus & 0xFE) | _wramLatch;
+        return base.CpuRead(addr);
+    }
+
+    public override void CpuWrite(ushort addr, byte value)
+    {
+        if (addr is >= 0x6000 and < 0x7000 && HasLatch) { _wramLatch = value & 1; return; }
+        base.CpuWrite(addr, value);
+    }
     public override bool Irq => _irq.Pending;
     public override void CpuCycle() => _irq.Clock();
     public override void Reset(bool hard) { if (hard) Init(); }
