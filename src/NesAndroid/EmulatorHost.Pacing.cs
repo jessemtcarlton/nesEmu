@@ -74,10 +74,44 @@ public sealed partial class EmulatorHost
 
     double GameFps => Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps;
 
+    /// <summary>Highest refresh rate the display supports (e.g. 120 on a Pixel 7 Pro), set by the activity.</summary>
+    public volatile float MaxRefreshHz = 60;
+    float _requestedHz = -1;
+    long _requestedAt;
+
+    /// <summary>
+    /// Asks the display for a refresh rate that fits the emulation speed (Surface.setFrameRate, Android 11+): the game's
+    /// frame rate at 100% and below (60 Hz: one frame per refresh), game fps x speed above it, capped at the fastest mode
+    /// (200% / fast-forward on a 120 Hz screen: 120 Hz, every frame shown instead of every other). FIXED_SOURCE lets the
+    /// system pick a whole multiple when that is the closer fit; on LTPO panels (Pixel) the switch is seamless.
+    /// </summary>
+    void RequestFrameRate(int speed, bool ff, long now)
+    {
+        if (!OperatingSystem.IsAndroidVersionAtLeast(30)) return;
+        if (ff) speed = FastForwardPercent;
+        float max = Math.Max(60f, MaxRefreshHz);
+        float want = speed == 0 ? max : (float)Math.Min(max, GameFps * Math.Max(100, speed) / 100.0);
+        if (Math.Abs(want - _requestedHz) < 0.5f) return;
+        if (now - _requestedAt < Stopwatch.Frequency / 4) return; // a fast-forward tap must not flip the mode back and forth
+        Surface? surf;
+        lock (_surfLock) surf = _surfW > 0 ? _holder?.Surface : null;
+        if (surf == null || !surf.IsValid) return;
+        try
+        {
+            if (OperatingSystem.IsAndroidVersionAtLeast(31))
+                surf.SetFrameRate(want, (int)SurfaceFrameRateCompatibility.FixedSource, 1 /* Surface.CHANGE_FRAME_RATE_ALWAYS */);
+            else
+                surf.SetFrameRate(want, (int)SurfaceFrameRateCompatibility.FixedSource);
+            _requestedHz = want; _requestedAt = now;
+        }
+        catch (Exception ex) { Android.Util.Log.Warn("NesEmu", "setFrameRate: " + ex.Message); _requestedHz = want; }
+    }
+
     /// <summary>Top of each running loop iteration: lock to vblank or not for the coming frame.</summary>
     void ChoosePacing(int speed, bool ff, bool netplay, long now)
     {
         StartVsync();
+        RequestFrameRate(netplay ? 100 : speed, ff && !netplay, now);
         bool eligible = VsyncLock && _vsyncThread != null && speed == 100 && !ff && !netplay && !IsRewinding && FrameSkip <= 0
                         && now >= _vsyncBadUntil && _surfW > 0;
         _pacer.Vsync.Nominal = DisplayRefreshHz;

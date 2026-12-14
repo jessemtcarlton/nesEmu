@@ -342,8 +342,8 @@ public partial class MainActivity
 
         // ---- Speed & audio
         Section("Speed & audio");
-        int[] speeds = { 25, 50, 75, 100 };
-        Choice("Game speed", new[] { "25%", "50%", "75%", "100%" }, () => Array.IndexOf(speeds, _host.SpeedPercent), i => SetGameSpeed(speeds[i]));
+        int[] speeds = { 25, 50, 75, 100, 125, 150, 200, 300 };
+        Choice("Game speed", Array.ConvertAll(speeds, v => v + "%"), () => Array.IndexOf(speeds, _host.SpeedPercent), i => SetGameSpeed(speeds[i]), perRow: 4);
         int[] ffs = { 200, 300, 400, 0 };
         Choice("Fast-forward speed (hold)", new[] { "2x", "3x", "4x", "Max" }, () => Array.IndexOf(ffs, _host.FastForwardPercent), i => SetFastForward(ffs[i]));
         Choice("Frameskip", new[] { "Auto", "0", "1", "2", "3" }, () => _host.FrameSkip + 1, i => SetFrameSkip(i - 1));

@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Android.Graphics;
 using Android.Media;
@@ -105,7 +105,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     }
 
     // ---------------------------------------------------------------- surface callbacks (UI thread)
-    public void SurfaceCreated(ISurfaceHolder? holder) { lock (_surfLock) _holder = holder; _redraw = true; }
+    public void SurfaceCreated(ISurfaceHolder? holder) { lock (_surfLock) _holder = holder; _redraw = true; _requestedHz = -1; }
     public void SurfaceChanged(ISurfaceHolder? holder, Format format, int width, int height)
     {
         lock (_surfLock) { _holder = holder; _surfW = width; _surfH = height; }
@@ -427,7 +427,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     {
         int fs = FrameSkip;
         bool p;
-        if (ff) p = now - _lastPresent >= freq / 60 && (fs < 0 || _skipRun >= fs); // present is display-rate bound: cap at ~60/s
+        if (ff) p = now - _lastPresent >= (long)(freq * 0.9 / Math.Max(30f, DisplayRefreshHz)) && (fs < 0 || _skipRun >= fs); // present is display-rate bound: cap at the refresh rate
         else if (fs >= 0) p = _skipRun >= fs;
         else p = _skipRun >= 3 || now <= next + (long)(freq / (Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps)); // behind by >1 frame: skip
         if (p) { _skipRun = 0; _lastPresent = now; } else { _skipRun++; FramesSkipped++; }
@@ -489,7 +489,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                         else if (frameDone && !Movies.Active) RewindCapture();
                         FdsTick();
                         n = Nes.Apu.ReadSamples(_sampleBuf);
-                        present = !frameDone || (_pacer.Locked ? ShowLocked() : ShouldPresent(sw.ElapsedTicks, next, freq, ff));
+                        present = !frameDone || (_pacer.Locked ? ShowLocked() : ShouldPresent(sw.ElapsedTicks, next, freq, ff || speed == 0 || speed > 100)); // above 100%: show at most one frame per refresh (the display cannot take more; waiting on it would cap the speed)
                     }
                     if (present) ConvertFrame(); // frameskip: skipped frames cost neither the conversion nor the Present
                 }

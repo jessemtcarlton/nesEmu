@@ -1,4 +1,4 @@
-﻿using NesCore;
+using NesCore;
 using Android.Content;
 using Android.Content.PM;
 using Android.Graphics;
@@ -205,7 +205,14 @@ public partial class MainActivity : Activity
         _host.ApplyDisplay(DisplayPrefs.Load(this)); // may have been changed in DisplayActivity
         _host.UseGl = DisplayPrefs.LoadGl(this);
         _host.VsyncLock = DisplayPrefs.LoadVsync(this);
-        try { _host.DisplayRefreshHz = WindowManager!.DefaultDisplay!.RefreshRate; } catch { }
+        UpdateRefresh();
+        if (_displayListener == null)
+            try
+            {
+                _displayListener = new DisplayListener(this);
+                ((Android.Hardware.Display.DisplayManager)GetSystemService(DisplayService)!).RegisterDisplayListener(_displayListener, null);
+            }
+            catch { _displayListener = null; }
         ApplyImmersive();
         _host.LifecyclePaused = false;
         UpdateOpenButton();
@@ -223,10 +230,37 @@ public partial class MainActivity : Activity
     protected override void OnDestroy()
     {
         _destroyed = true;
+        if (_displayListener != null)
+            try { ((Android.Hardware.Display.DisplayManager)GetSystemService(DisplayService)!).UnregisterDisplayListener(_displayListener); } catch { }
         if (NesAndroid.Debug.DebugHub.Host == _host) NesAndroid.Debug.DebugHub.Host = null;
         GamepadInput.MenuRequested = null; GamepadInput.PadUsed = null;
         _host.Stop();
         base.OnDestroy();
+    }
+
+    /// <summary>
+    /// Current and highest refresh rate of this window's display. The emulation asks for 60 or 120 Hz to suit the speed
+    /// (EmulatorHost.RequestFrameRate); the listener tracks the mode it actually got, which the pacing and frame cap use.
+    /// </summary>
+    void UpdateRefresh()
+    {
+        try
+        {
+            var d = WindowManager!.DefaultDisplay!;
+            _host.DisplayRefreshHz = d.RefreshRate;
+            float max = 0;
+            foreach (var m in d.GetSupportedModes() ?? []) max = Math.Max(max, m.RefreshRate);
+            if (max > 0) _host.MaxRefreshHz = max;
+        }
+        catch { }
+    }
+
+    DisplayListener? _displayListener;
+    sealed class DisplayListener(MainActivity a) : Java.Lang.Object, Android.Hardware.Display.DisplayManager.IDisplayListener
+    {
+        public void OnDisplayAdded(int displayId) { }
+        public void OnDisplayRemoved(int displayId) { }
+        public void OnDisplayChanged(int displayId) { if (!a._destroyed) a.UpdateRefresh(); }
     }
 
     // ------------------------------------------------------------ menu actions (called by the menu panel, MainActivity.Menu.cs)
@@ -242,7 +276,7 @@ public partial class MainActivity : Activity
     void TogglePause() => _host.SetPausedSynced(!_host.UserPaused);
     bool HasSavedPatch => _host.RomName != null && Store.GetString("patch_" + _host.RomName, null) != null;
 
-    /// <summary>Game speed while fast-forward is not held: 100 normal, 75/50/25 slow motion.</summary>
+    /// <summary>Game speed while fast-forward is not held: 100 normal, 25-75 slow motion, 125-300 faster.</summary>
     void SetGameSpeed(int percent) { _host.SpeedPercent = percent; Store.Edit()!.PutInt(PrefSpeed, percent)!.Apply(); }
     /// <summary>Fast-forward speed percent (0 = unlimited).</summary>
     void SetFastForward(int percent) { _host.FastForwardPercent = percent; Store.Edit()!.PutInt(PrefFfSpeed, percent)!.Apply(); }
