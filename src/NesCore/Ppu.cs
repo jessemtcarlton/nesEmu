@@ -177,7 +177,16 @@ public sealed partial class Ppu
             FrameEndHook?.Invoke();
         }
 
-        // end of the dot (Mesen 2 UpdateState order): rendering-enable pipeline, delayed $2006 V update, delayed $2007 increment
+        // end of the dot (Mesen 2 UpdateState order): rendering-enable pipeline, delayed $2006 V update, delayed $2007 increment.
+        // Common case (nothing changing, nothing pending) is two compares.
+        bool r1 = _rend1;
+        if (_rend2 != r1 || r1 != ((Mask & 0x18) != 0)) UpdateRenderEnable(sl);
+        if (_vDelay != 0 || _incPending) ApplyDelayedV();
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    void UpdateRenderEnable(int sl)
+    {
         if (_rend2 && !_rend1 && (sl < 240 || sl == _preLine))
         {
             // rendering just turned off mid-frame: the PPU drives V onto the address bus again (Mesen 2 SetBusAddress in
@@ -187,6 +196,11 @@ public sealed partial class Ppu
         }
         else _rend2 = _rend1;
         _rend1 = (Mask & 0x18) != 0;
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    void ApplyDelayedV()
+    {
         if (_vDelay != 0 && --_vDelay == 0)
         {
             V = _vPending;
@@ -388,7 +402,7 @@ public sealed partial class Ppu
             else idx = 0;
         }
         byte raw = PaletteRam[idx];
-        _lineRaw[x] = raw;
+        System.Runtime.CompilerServices.Unsafe.Add(ref System.Runtime.InteropServices.MemoryMarshal.GetArrayDataReference(_lineRaw), x) = raw; // x < 256
         int ci = _emph | (raw & _greyMask);
         FrameBuffer[sl * Width + x] = _colors[ci];
         if (CaptureIndices) IndexBuffer[sl * Width + x] = (ushort)ci;
