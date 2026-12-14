@@ -10,10 +10,11 @@ static class Program
         ApplicationConfiguration.Initialize();
         Application.ThreadException += (_, e) => ShowFatal(e.Exception);
 
-        string? selfTest = null, outDir = null, rom = null;
+        string? selfTest = null, outDir = null, rom = null, display = null;
         for (int i = 0; i < args.Length; i++)
         {
             if (args[i] == "--selftest" && i + 1 < args.Length) selfTest = args[++i];
+            else if (args[i] == "--display" && i + 1 < args.Length) display = args[++i];
             else if (args[i] == "--out" && i + 1 < args.Length) outDir = args[++i];
             else if (!args[i].StartsWith("--")) rom ??= args[i];
         }
@@ -21,6 +22,7 @@ static class Program
         var settings = selfTest != null ? new Settings() : Settings.Load();
         using var host = new EmulatorHost();
         var form = new MainForm(host, settings);
+        if (display != null) form.SetDisplayFromString(display);
         host.Start();
 
         if (selfTest != null) return SelfTest(form, host, selfTest, outDir ?? ".");

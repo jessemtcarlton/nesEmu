@@ -1,0 +1,110 @@
+using System.Globalization;
+
+namespace NesCore.Display;
+
+public enum AspectMode { Square = 0, Ntsc87 = 1, Stretch43 = 2 }
+public enum FilterMode { Nearest = 0, Smooth = 1, Scanlines = 2, Crt = 3, Ntsc = 4 }
+
+/// <summary>User-facing display settings (shared by desktop and Android). Treat instances as immutable once handed to a renderer: Clone, edit, replace.</summary>
+public sealed class DisplayOptions
+{
+    public AspectMode Aspect { get; set; } = AspectMode.Square;
+    public bool IntegerScaling { get; set; } = true;
+    public FilterMode Filter { get; set; } = FilterMode.Nearest;
+    /// <summary>Darkness of the darkest part of a scanline, percent 0..100.</summary>
+    public int ScanlineStrength { get; set; } = 40;
+    public int CropTop { get; set; }
+    public int CropBottom { get; set; }
+    public int CropLeft { get; set; }
+    public int CropRight { get; set; }
+
+    public const int MaxCrop = 16;
+
+    public DisplayOptions Clone() => (DisplayOptions)MemberwiseClone();
+
+    /// <summary>Clamps every field into its valid range (call after deserializing).</summary>
+    public DisplayOptions Normalize()
+    {
+        Aspect = Enum.IsDefined(Aspect) ? Aspect : AspectMode.Square;
+        Filter = Enum.IsDefined(Filter) ? Filter : FilterMode.Nearest;
+        ScanlineStrength = Math.Clamp(ScanlineStrength, 0, 100);
+        CropTop = Math.Clamp(CropTop, 0, MaxCrop); CropBottom = Math.Clamp(CropBottom, 0, MaxCrop);
+        CropLeft = Math.Clamp(CropLeft, 0, MaxCrop); CropRight = Math.Clamp(CropRight, 0, MaxCrop);
+        return this;
+    }
+
+    public int CroppedWidth => Ppu.Width - CropLeft - CropRight;
+    public int CroppedHeight => Ppu.Height - CropTop - CropBottom;
+
+    /// <summary>Compact "key=value;..." form (Android SharedPreferences).</summary>
+    public string Serialize() => string.Create(CultureInfo.InvariantCulture,
+        $"a={(int)Aspect};i={(IntegerScaling ? 1 : 0)};f={(int)Filter};s={ScanlineStrength};t={CropTop};b={CropBottom};l={CropLeft};r={CropRight}");
+
+    public static DisplayOptions Parse(string? s, DisplayOptions defaults)
+    {
+        var o = defaults.Clone();
+        if (string.IsNullOrEmpty(s)) return o;
+        foreach (var part in s.Split(';'))
+        {
+            int eq = part.IndexOf('=');
+            if (eq < 1 || !int.TryParse(part.AsSpan(eq + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int v)) continue;
+            switch (part[..eq])
+            {
+                case "a": o.Aspect = (AspectMode)v; break;
+                case "i": o.IntegerScaling = v != 0; break;
+                case "f": o.Filter = (FilterMode)v; break;
+                case "s": o.ScanlineStrength = v; break;
+                case "t": o.CropTop = v; break;
+                case "b": o.CropBottom = v; break;
+                case "l": o.CropLeft = v; break;
+                case "r": o.CropRight = v; break;
+            }
+        }
+        return o.Normalize();
+    }
+}
+
+public readonly record struct IntRect(int X, int Y, int W, int H)
+{
+    public int Right => X + W;
+    public int Bottom => Y + H;
+}
+
+/// <summary>Where the NES image goes inside a view. This is the single source of truth for drawing AND for mapping pointer coordinates back to NES pixels.</summary>
+public static class DisplayGeometry
+{
+    /// <summary>Width of one NES pixel relative to its height.</summary>
+    public static double PixelAspect(DisplayOptions o) => o.Aspect switch
+    {
+        AspectMode.Ntsc87 => 8.0 / 7.0,
+        AspectMode.Stretch43 => 4.0 / 3.0 * Ppu.Height / Ppu.Width, // 1.25: the full 256x240 frame fills 4:3
+        _ => 1.0,
+    };
+
+    /// <summary>Width / height of the displayed (cropped) picture.</summary>
+    public static double DisplayAspect(DisplayOptions o) => o.CroppedWidth * PixelAspect(o) / o.CroppedHeight;
+
+    /// <summary>Destination rectangle of the cropped picture inside a viewW x viewH view (centred, black bars around).</summary>
+    public static IntRect ComputeDestRect(DisplayOptions o, int viewW, int viewH)
+    {
+        if (viewW <= 0 || viewH <= 0) return default;
+        int h = o.CroppedHeight;
+        double lw = o.CroppedWidth * PixelAspect(o);
+        double fit = Math.Min(viewW / lw, viewH / (double)h);
+        double s = fit;
+        if (o.IntegerScaling && fit >= 1) s = Math.Floor(fit);
+        int w = Math.Min(viewW, (int)Math.Round(lw * s)), hh = Math.Min(viewH, (int)Math.Round(h * s));
+        return new IntRect((viewW - w) / 2, (viewH - hh) / 2, w, hh);
+    }
+
+    /// <summary>Maps a view position to NES frame coordinates (0..255, 0..239, cropping included). Returns false if outside the picture.</summary>
+    public static bool ViewToNes(DisplayOptions o, int viewW, int viewH, double vx, double vy, out int nx, out int ny)
+    {
+        var r = ComputeDestRect(o, viewW, viewH);
+        nx = ny = 0;
+        if (r.W <= 0 || r.H <= 0 || vx < r.X || vy < r.Y || vx >= r.Right || vy >= r.Bottom) return false;
+        nx = o.CropLeft + (int)((vx - r.X) * o.CroppedWidth / r.W);
+        ny = o.CropTop + (int)((vy - r.Y) * o.CroppedHeight / r.H);
+        return true;
+    }
+}

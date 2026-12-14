@@ -33,6 +33,9 @@ return args.Length == 0 ? Usage() : args[0] switch
     "ssbench" => RewindTest.Bench(args),
     "rewindtest" => RewindTest.Run(args),
     "debugtest" => DebugTest.Run(args),
+    "filterbench" => FilterTest.Bench(args),
+    "filtershots" => FilterTest.Shots(args),
+    "ntsccal" => FilterTest.Calibrate(),
     _ => Usage(),
 };
 

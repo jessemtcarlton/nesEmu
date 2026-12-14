@@ -85,6 +85,7 @@ public class MainActivity : Activity
 
         _host = new EmulatorHost(_input, FilesDir!.AbsolutePath);
         NesAndroid.Debug.DebugHub.Host = _host;
+        _host.ApplyDisplay(DisplayPrefs.Load(this));
         _host.Error += msg => RunOnUiThread(() => Toast.MakeText(this, msg, ToastLength.Long)!.Show());
 
         float d = Resources!.DisplayMetrics!.Density;
@@ -159,6 +160,7 @@ public class MainActivity : Activity
     protected override void OnResume()
     {
         base.OnResume();
+        _host.ApplyDisplay(DisplayPrefs.Load(this)); // may have been changed in DisplayActivity
         ApplyImmersive();
         _host.LifecyclePaused = false;
         UpdateOpenButton();
@@ -196,6 +198,8 @@ public class MainActivity : Activity
         m.Add(0, 4, 3, _showFps ? "Hide FPS" : "Show FPS");
         m.Add(0, 7, 3, "Rewind enabled")!.SetCheckable(true)!.SetChecked(_host.RewindEnabled);
         m.Add(0, 9, 6, "Controllers…");
+        m.Add(0, 60, 6, "Display…");
+        m.Add(0, 61, 6, "Screenshot")!.SetEnabled(_host.IsLoaded);
         m.Add(0, 8, 7, "Debug");
         var ss = m.AddSubMenu(0, 5, 4, "Save State")!;
         var ls = m.AddSubMenu(0, 6, 5, "Load State")!;
@@ -205,6 +209,8 @@ public class MainActivity : Activity
             switch (e.Item!.ItemId)
             {
                 case 1: OpenRomPicker(); break;
+                case 60: StartActivity(new Intent(this, typeof(DisplayActivity))); break;
+                case 61: TakeScreenshot(); break;
                 case 9: StartActivity(new Intent(this, typeof(ControllerSetupActivity))); break;
                 case 8: StartActivity(new Intent(this, typeof(NesAndroid.Debug.DebugActivity))); break;
                 case 2: _host.Reset(); break;
@@ -226,6 +232,18 @@ public class MainActivity : Activity
         };
         popup.DismissEvent += (_, _) => _menuOpen = false;
         popup.Show();
+    }
+
+    void TakeScreenshot()
+    {
+        try
+        {
+            var px = _host.GrabFrame();
+            if (px == null) { Toast.MakeText(this, "No ROM loaded", ToastLength.Short)!.Show(); return; }
+            string where = ScreenshotSaver.Save(this, px, NesCore.Ppu.Width, NesCore.Ppu.Height, _host.RomName ?? "nes");
+            Toast.MakeText(this, "Screenshot saved: " + where, ToastLength.Long)!.Show();
+        }
+        catch (Exception ex) { Toast.MakeText(this, "Screenshot failed: " + ex.Message, ToastLength.Long)!.Show(); }
     }
 
     void DoState(int slot, bool save)

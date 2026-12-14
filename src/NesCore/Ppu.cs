@@ -13,6 +13,11 @@ public sealed partial class Ppu
     public const int Width = 256, Height = 240;
     /// <summary>Output image, ARGB32 (0xFFRRGGBB), row-major 256x240.</summary>
     public readonly uint[] FrameBuffer = new uint[Width * Height];
+    /// <summary>When set, every pixel also records its 9-bit color index (emphasis&lt;&lt;6 | palette entry) in IndexBuffer (for the NTSC filter). Zero cost when off.</summary>
+    [NonState] public bool CaptureIndices;
+    [NonState] public readonly ushort[] IndexBuffer = new ushort[Width * Height];
+    /// <summary>NTSC subcarrier phase (in master clocks, 0..11) of scanline 0 of the current frame; each scanline adds 8.</summary>
+    public int ColorPhase => _odd ? 8 : 0;
     public long FrameCount;
     public int Scanline, Dot;
 
@@ -315,7 +320,9 @@ public sealed partial class Ppu
             else if (bgPix != 0) idx = (bgPal << 2) | bgPix;
             else idx = 0;
         }
-        FrameBuffer[sl * Width + x] = ColorTable[_emph | (PaletteRam[idx] & _greyMask)];
+        int ci = _emph | (PaletteRam[idx] & _greyMask);
+        FrameBuffer[sl * Width + x] = ColorTable[ci];
+        if (CaptureIndices) IndexBuffer[sl * Width + x] = (ushort)ci;
     }
 
     // =====================================================================================

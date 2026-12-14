@@ -1,0 +1,128 @@
+using System.Runtime.InteropServices;
+using Android.Graphics;
+using Android.Runtime;
+using Java.Nio;
+using NesCore;
+using NesCore.Display;
+
+namespace NesAndroid;
+
+/// <summary>Display options (aspect, integer scale, crop, filters) for the Android renderer.</summary>
+public sealed unsafe partial class EmulatorHost
+{
+    /// <summary>Current options. Replace the instance (never mutate) via <see cref="ApplyDisplay"/>.</summary>
+    public volatile DisplayOptions Display = DisplayPrefs.Default;
+
+    readonly FrameFilter _filter = new();
+    Bitmap? _ntscBmp;
+    ByteBuffer? _ntscBuf;
+    uint* _ntscPix;
+    int _ntscW, _ntscH;
+    volatile bool _ntscValid;
+
+    Bitmap? _overlay;
+    int _ovW, _ovH, _ovStrength, _ovCropH;
+    bool _ovCrt;
+    Paint? _ovPaint;
+    readonly Rect _cropSrc = new();
+
+    public void ApplyDisplay(DisplayOptions o)
+    {
+        Display = o;
+        // The composite filter needs palette indices; every other filter leaves the PPU on its zero-cost path.
+        Nes.Ppu.CaptureIndices = o.Filter == FilterMode.Ntsc;
+        _ntscValid = false;
+        _redraw = true;
+    }
+
+    /// <summary>Where the picture is drawn inside the game surface (surface coordinates). Source of truth for touch/light-gun mapping.</summary>
+    public Rect GetDisplayRect()
+    {
+        var r = DisplayGeometry.ComputeDestRect(Display, _surfW, _surfH);
+        return new Rect(r.X, r.Y, r.Right, r.Bottom);
+    }
+
+    /// <summary>Maps a point in surface coordinates to NES frame coordinates; false if outside the picture.</summary>
+    public bool SurfaceToNes(double x, double y, out int nx, out int ny) =>
+        DisplayGeometry.ViewToNes(Display, _surfW, _surfH, x, y, out nx, out ny);
+
+    /// <summary>Called from ConvertFrame (under EmuLock): runs the NTSC decode for the finished frame.</summary>
+    void ConvertDisplayExtras()
+    {
+        var o = Display;
+        if (o.Filter != FilterMode.Ntsc || !Nes.Ppu.CaptureIndices) { _ntscValid = false; return; }
+        _filter.Apply(o, Nes.Ppu.FrameBuffer, Nes.Ppu.IndexBuffer, Nes.Ppu.ColorPhase, 1, swapRb: true);
+        int w = _filter.OutW, h = _filter.OutH;
+        if (_ntscBmp == null || _ntscW != w || _ntscH != h)
+        {
+            _ntscBuf = ByteBuffer.AllocateDirect(w * h * 4)!;
+            _ntscBuf.Order(ByteOrder.NativeOrder()!);
+            _ntscPix = (uint*)JNIEnv.GetDirectBufferAddress(_ntscBuf.Handle);
+            var old = _ntscBmp;
+            _ntscBmp = Bitmap.CreateBitmap(w, h, Bitmap.Config.Argb8888!)!;
+            old?.Recycle();
+            _ntscW = w; _ntscH = h;
+        }
+        fixed (uint* s = _filter.Output) System.Buffer.MemoryCopy(s, _ntscPix, (long)w * h * 4, (long)w * h * 4);
+        _ntscValid = true;
+    }
+
+    /// <summary>Draws the current frame into the surface canvas using the display options.</summary>
+    void DrawGame(Canvas c, int sw, int sh)
+    {
+        var o = Display;
+        var d = DisplayGeometry.ComputeDestRect(o, sw, sh);
+        if (d.W <= 0) return;
+        _dst.Set(d.X, d.Y, d.Right, d.Bottom);
+        Bitmap bmp;
+        Rect src;
+        if (o.Filter == FilterMode.Ntsc && _ntscValid && _ntscBmp != null)
+        {
+            _ntscBuf!.Rewind();
+            _ntscBmp.CopyPixelsFromBuffer(_ntscBuf);
+            bmp = _ntscBmp; src = _cropSrc; src.Set(0, 0, _ntscW, _ntscH);
+        }
+        else
+        {
+            bmp = _bitmap!; src = _cropSrc;
+            src.Set(o.CropLeft, o.CropTop, Ppu.Width - o.CropRight, Ppu.Height - o.CropBottom);
+        }
+        _paint.FilterBitmap = o.Filter is FilterMode.Smooth or FilterMode.Crt or FilterMode.Ntsc;
+        c.DrawBitmap(bmp, src, _dst, _paint);
+
+        if (o.Filter is FilterMode.Scanlines or FilterMode.Crt && o.ScanlineStrength > 0)
+        {
+            bool crt = o.Filter == FilterMode.Crt;
+            int ch = o.CroppedHeight;
+            if (_overlay == null || _ovW != d.W || _ovH != d.H || _ovStrength != o.ScanlineStrength || _ovCrt != crt || _ovCropH != ch)
+            {
+                var px = FrameFilter.BuildOverlay(d.W, d.H, ch, o.ScanlineStrength, crt);
+                var ints = new int[px.Length];
+                System.Buffer.BlockCopy(px, 0, ints, 0, px.Length * 4);
+                var old = _overlay;
+                _overlay = Bitmap.CreateBitmap(ints, d.W, d.H, Bitmap.Config.Argb8888!)!;
+                old?.Recycle();
+                _ovW = d.W; _ovH = d.H; _ovStrength = o.ScanlineStrength; _ovCrt = crt; _ovCropH = ch;
+            }
+            _ovPaint ??= new Paint { FilterBitmap = false };
+            _ovPaint.SetXfermode(new PorterDuffXfermode(PorterDuff.Mode.Multiply!));
+            c.DrawBitmap(_overlay, d.X, d.Y, _ovPaint);
+        }
+    }
+
+    /// <summary>Raw 256x240 frame as 0xAARRGGBB ints (for screenshots), or null when nothing is loaded.</summary>
+    public int[]? GrabFrame()
+    {
+        lock (EmuLock)
+        {
+            if (!Nes.IsLoaded) return null;
+            var px = new int[W * H];
+            for (int i = 0; i < px.Length; i++)
+            {
+                uint v = _pix[i]; // 0xAABBGGRR
+                px[i] = (int)(0xFF000000u | (v & 0xFF00u) | ((v & 0xFFu) << 16) | ((v >> 16) & 0xFFu));
+            }
+            return px;
+        }
+    }
+}

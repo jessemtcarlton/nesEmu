@@ -1,0 +1,162 @@
+using Android.Content;
+using Android.Content.PM;
+using Android.Graphics;
+using Android.OS;
+using Android.Views;
+using Android.Widget;
+using NesAndroid.Debug;
+using NesCore.Display;
+
+namespace NesAndroid;
+
+/// <summary>Persistence of <see cref="DisplayOptions"/> in the app's SharedPreferences.</summary>
+public static class DisplayPrefs
+{
+    const string Prefs = "nesemu", Key = "display";
+
+    /// <summary>The look the app had before display options existed: 4:3 letterbox, no integer scaling, nearest.</summary>
+    public static DisplayOptions Default => new() { Aspect = AspectMode.Stretch43, IntegerScaling = false, Filter = FilterMode.Nearest };
+
+    public static DisplayOptions Load(Context c) =>
+        DisplayOptions.Parse(c.GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetString(Key, null), Default);
+
+    public static void Save(Context c, DisplayOptions o) =>
+        c.GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutString(Key, o.Serialize())!.Apply();
+}
+
+/// <summary>Aspect ratio, integer scaling, overscan crop, filter and scanline strength. Every change is saved immediately; MainActivity reloads on resume.</summary>
+[Activity(Label = "Display", Theme = "@android:style/Theme.Material.NoActionBar",
+    ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize |
+                           ConfigChanges.ScreenLayout | ConfigChanges.KeyboardHidden | ConfigChanges.Keyboard |
+                           ConfigChanges.Navigation | ConfigChanges.UiMode | ConfigChanges.Density,
+    ScreenOrientation = ScreenOrientation.Unspecified)]
+public class DisplayActivity : Activity
+{
+    DisplayOptions _o = null!;
+    readonly List<Action> _refresh = new();
+    int _p4, _p8;
+
+    protected override void OnCreate(Bundle? savedInstanceState)
+    {
+        base.OnCreate(savedInstanceState);
+        _o = DisplayPrefs.Load(this);
+        float d = Resources!.DisplayMetrics!.Density;
+        _p4 = (int)(4 * d); _p8 = (int)(8 * d);
+        var root = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical };
+        root.SetPadding(_p8, _p8, _p8, _p8);
+        var frame = new FrameLayout(this);
+        frame.SetBackgroundColor(UiUtil.Bg);
+        frame.SetFitsSystemWindows(true);
+        frame.AddView(root, new FrameLayout.LayoutParams(-1, -1));
+
+        var title = UiUtil.Mono(this, 16);
+        title.Text = "Display";
+        root.AddView(title);
+
+        var list = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical };
+        var sv = new ScrollView(this);
+        sv.AddView(list);
+        root.AddView(sv, new LinearLayout.LayoutParams(-1, 0, 1f) { TopMargin = _p8 });
+
+        AddHeader(list, "Aspect ratio");
+        AddChoice(list, new[] { "Square 1:1", "NTSC 8:7", "4:3 stretch" }, () => (int)_o.Aspect, i => _o.Aspect = (AspectMode)i);
+        var integer = UiUtil.Btn(this, "");
+        integer.Click += (_, _) => { _o.IntegerScaling = !_o.IntegerScaling; Changed(); };
+        _refresh.Add(() => integer.Text = "Integer scaling: " + (_o.IntegerScaling ? "ON" : "off"));
+        list.AddView(integer, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _p4 });
+
+        AddHeader(list, "Filter");
+        AddChoice(list, new[] { "Nearest", "Smooth", "Scanlines" }, () => (int)_o.Filter, i => _o.Filter = (FilterMode)i);
+        AddChoice(list, new[] { "CRT", "NTSC composite" }, () => (int)_o.Filter - 3, i => _o.Filter = (FilterMode)(i + 3));
+        var note = UiUtil.Mono(this, 11);
+        note.SetTextColor(UiUtil.Dim);
+        note.Text = "NTSC composite decodes the video signal on the CPU every frame (dot crawl, colour fringes). It is the heaviest option: use it on a fast phone.";
+        list.AddView(note);
+
+        var scanLabel = UiUtil.Mono(this, 13);
+        scanLabel.SetPadding(0, _p8, 0, 0);
+        var seek = new SeekBar(this) { Max = 100 };
+        seek.ProgressChanged += (_, e) => { if (e.FromUser) { _o.ScanlineStrength = e.Progress; Changed(); } };
+        _refresh.Add(() => { scanLabel.Text = "Scanline darkness: " + _o.ScanlineStrength + "%"; if (seek.Progress != _o.ScanlineStrength) seek.Progress = _o.ScanlineStrength; });
+        list.AddView(scanLabel);
+        list.AddView(seek);
+
+        AddHeader(list, "Overscan crop (pixels)");
+        AddStepper(list, "Top", () => _o.CropTop, v => _o.CropTop = v);
+        AddStepper(list, "Bottom", () => _o.CropBottom, v => _o.CropBottom = v);
+        AddStepper(list, "Left", () => _o.CropLeft, v => _o.CropLeft = v);
+        AddStepper(list, "Right", () => _o.CropRight, v => _o.CropRight = v);
+        var tv = UiUtil.Btn(this, "TV-like: crop 8 top and bottom");
+        tv.Click += (_, _) => { _o.CropTop = _o.CropBottom = 8; _o.CropLeft = _o.CropRight = 0; Changed(); };
+        var none = UiUtil.Btn(this, "No crop");
+        none.Click += (_, _) => { _o.CropTop = _o.CropBottom = _o.CropLeft = _o.CropRight = 0; Changed(); };
+        var pre = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
+        pre.AddView(tv, new LinearLayout.LayoutParams(0, -2, 1f) { RightMargin = _p4 });
+        pre.AddView(none, new LinearLayout.LayoutParams(0, -2, 1f));
+        list.AddView(pre, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _p4 });
+
+        var reset = UiUtil.Btn(this, "Reset to defaults");
+        reset.Click += (_, _) => { _o = DisplayPrefs.Default; Changed(); };
+        var done = UiUtil.Btn(this, "Done");
+        done.Click += (_, _) => Finish();
+        var bottom = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
+        bottom.AddView(reset, new LinearLayout.LayoutParams(0, -2, 1f) { RightMargin = _p4 });
+        bottom.AddView(done, new LinearLayout.LayoutParams(0, -2, 1f));
+        root.AddView(bottom, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _p8 });
+
+        SetContentView(frame);
+        Refresh();
+    }
+
+    void AddHeader(LinearLayout l, string text)
+    {
+        var t = UiUtil.Mono(this, 13);
+        t.Text = text;
+        t.SetTextColor(UiUtil.Accent);
+        t.SetPadding(0, _p8 * 2, 0, _p4);
+        l.AddView(t);
+    }
+
+    void AddChoice(LinearLayout l, string[] names, Func<int> get, Action<int> set)
+    {
+        var row = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
+        var btns = new Button[names.Length];
+        for (int i = 0; i < names.Length; i++)
+        {
+            int idx = i;
+            btns[i] = UiUtil.Btn(this, names[i]);
+            btns[i].Click += (_, _) => { set(idx); Changed(); };
+            row.AddView(btns[i], new LinearLayout.LayoutParams(0, -2, 1f) { RightMargin = i < names.Length - 1 ? _p4 : 0 });
+        }
+        _refresh.Add(() =>
+        {
+            int cur = get();
+            for (int i = 0; i < btns.Length; i++) btns[i].SetBackgroundColor(i == cur ? UiUtil.Accent : UiUtil.Panel);
+        });
+        l.AddView(row, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _p4 });
+    }
+
+    void AddStepper(LinearLayout l, string name, Func<int> get, Action<int> set)
+    {
+        var row = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
+        row.SetGravity(GravityFlags.CenterVertical);
+        var label = UiUtil.Mono(this, 13);
+        var minus = UiUtil.Btn(this, "  -  "); var plus = UiUtil.Btn(this, "  +  ");
+        minus.Click += (_, _) => { set(Math.Max(0, get() - 1)); Changed(); };
+        plus.Click += (_, _) => { set(Math.Min(DisplayOptions.MaxCrop, get() + 1)); Changed(); };
+        _refresh.Add(() => label.Text = $"{name,-7}{get(),2}");
+        row.AddView(label, new LinearLayout.LayoutParams(0, -2, 1f));
+        row.AddView(minus, new LinearLayout.LayoutParams(-2, -2) { RightMargin = _p4 });
+        row.AddView(plus);
+        l.AddView(row, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _p4 });
+    }
+
+    void Changed()
+    {
+        _o = _o.Normalize();
+        DisplayPrefs.Save(this, _o);
+        Refresh();
+    }
+
+    void Refresh() { foreach (var r in _refresh) r(); }
+}
