@@ -299,14 +299,14 @@ public partial class MainActivity
         // ---- Save / load state
         Section("Save / load state");
         Caption(() => !_host.IsLoaded ? "Load a game first." : _host.NetplayActive ? "Save states are not available during netplay." : "");
-        for (int slot = 1; slot <= 3; slot++)
+        for (int slot = 1; slot <= StateSlots; slot++)
         {
             int s = slot;
             var info = UiUtil.Mono(this, 12);
             _panelRefresh.Add(() =>
             {
                 var t = _host.StateTime(s);
-                info.Text = "Slot " + s + "\n" + (t == null ? "empty" : t.Value.ToString("g"));
+                info.Text = "Slot " + s + (s == _stateSlot ? " ◂" : "") + "\n" + (t == null ? "empty" : t.Value.ToString("g"));
                 info.SetTextColor(t == null ? UiUtil.Dim : UiUtil.Fg);
             });
             bool CanUse() => _host.IsLoaded && !_host.NetplayActive;
@@ -318,6 +318,7 @@ public partial class MainActivity
 
         // ---- Input
         Section("Input");
+        Caption(GamepadInput.Summary);
         Row(PanelButton("Controllers / remap…", Leave(OpenControllerSetup)));
         var devNames = Enumerable.Range(0, 5).Select(i => DevName((PortDevice)i)).ToArray();
         Dropdown("Port 1", devNames, () => (int)_host.Nes.InputConfig.Port1, i => SetPortDevice(1, (PortDevice)i), () => !_host.Nes.InputConfig.FourScore);

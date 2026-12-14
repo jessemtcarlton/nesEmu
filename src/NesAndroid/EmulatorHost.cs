@@ -418,7 +418,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         var s = Sampler;
         s.Pad1 = _input.Combined; s.Pad2 = _input.Pad2; s.Pad3 = _input.Pad3; s.Pad4 = _input.Pad4;
         s.Turbo = _input.Turbo;
-        s.Mic = _input.Mic;
+        s.Mic = _input.Mic || _input.PadMic;
         s.PowerPad = _input.PowerPad;
         // Arkanoid: finger position wins; otherwise the pad's left/right nudge the paddle and A/B press the button.
         int pt = Interlocked.Exchange(ref _input.PaddleTouch, -1);

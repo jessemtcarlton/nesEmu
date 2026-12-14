@@ -1,0 +1,877 @@
+// Controller mapping model for the Android app: bindings, profiles, hotkeys, player assignment and serialization.
+// Plain C# on purpose (no Android types): it is also compiled into tools/NesTest (androidinputtest).
+// GamepadInput.cs turns Android KeyEvent / MotionEvent into calls on InputRouter and publishes its output.
+using NesCore;
+
+namespace NesAndroid;
+
+/// <summary>Android key codes / axis ids used by the defaults and the names (values of android.view.KeyEvent / MotionEvent).</summary>
+public static class AKey
+{
+    public const int Back = 4, DpadUp = 19, DpadDown = 20, DpadLeft = 21, DpadRight = 22, DpadCenter = 23,
+        A = 29, D = 32, S = 47, W = 51, X = 52, Z = 54, ShiftLeft = 59, ShiftRight = 60, Space = 62, Enter = 66, Menu = 82,
+        ButtonA = 96, ButtonB = 97, ButtonC = 98, ButtonX = 99, ButtonY = 100, ButtonZ = 101, L1 = 102, R1 = 103, L2 = 104, R2 = 105,
+        ThumbL = 106, ThumbR = 107, Start = 108, Select = 109, Mode = 110, Escape = 111, NumpadEnter = 160;
+
+    public const int AxisX = 0, AxisY = 1, AxisZ = 11, AxisRx = 12, AxisRy = 13, AxisRz = 14, HatX = 15, HatY = 16,
+        LTrigger = 17, RTrigger = 18, Gas = 22, Brake = 23;
+
+    /// <summary>The axes read from a joystick motion event.</summary>
+    public static readonly int[] Axes = { AxisX, AxisY, AxisZ, AxisRx, AxisRy, AxisRz, HatX, HatY, LTrigger, RTrigger, Gas, Brake };
+
+    /// <summary>Android mouse button state bits (MotionEvent.BUTTON_*).</summary>
+    public const int MousePrimary = 1, MouseSecondary = 2, MouseTertiary = 4, MouseBack = 8, MouseForward = 16;
+}
+
+public enum RefKind : byte { None, Key, Axis, Mouse }
+
+/// <summary>One physical input: a key / pad button (Android key code), an axis direction, or a mouse button.</summary>
+public readonly record struct InputRef(RefKind Kind, int Code, int Dir = 0)
+{
+    public static InputRef Key(int code) => new(RefKind.Key, code);
+    public static InputRef Axis(int axis, int dir) => new(RefKind.Axis, axis, dir < 0 ? -1 : 1);
+    public static InputRef Mouse(int button) => new(RefKind.Mouse, button);
+
+    public override string ToString() => Kind switch
+    {
+        RefKind.Key => "k" + Code,
+        RefKind.Axis => "a" + Code + (Dir < 0 ? "-" : "+"),
+        RefKind.Mouse => "m" + Code,
+        _ => "",
+    };
+
+    public static bool TryParse(string s, out InputRef r)
+    {
+        r = default;
+        s = s.Trim();
+        if (s.Length < 2) return false;
+        char k = s[0];
+        if (k == 'a')
+        {
+            char d = s[^1];
+            if ((d != '+' && d != '-') || !int.TryParse(s.AsSpan(1, s.Length - 2), out int ax) || ax < 0) return false;
+            r = Axis(ax, d == '-' ? -1 : 1);
+            return true;
+        }
+        if (!int.TryParse(s.AsSpan(1), out int c) || c <= 0) return false;
+        if (k == 'k') { r = Key(c); return true; }
+        if (k == 'm') { r = Mouse(c); return true; }
+        return false;
+    }
+}
+
+/// <summary>A binding: one input, or a combo of up to 3 inputs that must all be held (hotkeys, e.g. Select + R1).</summary>
+public sealed class Binding : IEquatable<Binding>
+{
+    public const int MaxParts = 3;
+    public readonly InputRef[] Parts;
+
+    public Binding(params InputRef[] parts) => Parts = parts.Where(p => p.Kind != RefKind.None).Distinct().Take(MaxParts).ToArray();
+    public bool IsCombo => Parts.Length > 1;
+    public bool Contains(InputRef r) => Array.IndexOf(Parts, r) >= 0;
+    public bool HeldIn(HashSet<InputRef> held) { foreach (var p in Parts) if (!held.Contains(p)) return false; return Parts.Length > 0; }
+
+    public override string ToString() => string.Join("+", Parts);
+
+    public static Binding? Parse(string s) => BindingTable.ParseOne(s);
+
+    public bool Equals(Binding? o) => o != null && o.Parts.Length == Parts.Length && Parts.All(o.Contains);
+    public override bool Equals(object? o) => Equals(o as Binding);
+    public override int GetHashCode() { int h = Parts.Length; foreach (var p in Parts) h ^= p.GetHashCode(); return h; }
+}
+
+/// <summary>NES buttons a player profile binds (saved by id, so the order may change; append new ones at the end).</summary>
+public enum GameAction { Up, Down, Left, Right, A, B, Select, Start, TurboA, TurboB }
+
+/// <summary>Global hotkeys (from any controller / keyboard).</summary>
+public enum HotkeyAction { Menu, FastForward, FastForwardToggle, Rewind, Pause, SaveState, LoadState, NextSlot, PrevSlot, Screenshot, Reset, VsCoin, Microphone }
+
+/// <summary>For each action, its bindings (up to <see cref="MaxPerAction"/>).</summary>
+public sealed class BindingTable
+{
+    public const int MaxPerAction = 4;
+    public readonly string[] Ids;
+    public readonly List<Binding>[] Lists;
+
+    public BindingTable(string[] ids)
+    {
+        Ids = ids;
+        Lists = new List<Binding>[ids.Length];
+        for (int i = 0; i < ids.Length; i++) Lists[i] = new List<Binding>();
+    }
+
+    public int Count => Ids.Length;
+    public List<Binding> this[int action] => Lists[action];
+    public bool IsEmpty => Lists.All(l => l.Count == 0);
+
+    public BindingTable Clone()
+    {
+        var t = new BindingTable(Ids);
+        for (int i = 0; i < Count; i++) t.Lists[i].AddRange(Lists[i]);
+        return t;
+    }
+
+    public void CopyFrom(BindingTable o) { for (int i = 0; i < Count; i++) { Lists[i].Clear(); Lists[i].AddRange(o.Lists[i]); } }
+
+    /// <summary>Puts a binding into slot <paramref name="slot"/> of an action (appends when slot is past the end).
+    /// <paramref name="exclusive"/>: the same binding is removed from the other actions (game buttons: one input = one button).</summary>
+    public void Set(int action, int slot, Binding b, bool exclusive)
+    {
+        if (exclusive)
+            for (int i = 0; i < Count; i++) if (i != action) Lists[i].RemoveAll(x => x.Equals(b));
+        var l = Lists[action];
+        int dup = l.FindIndex(x => x.Equals(b));
+        if (dup >= 0) { if (slot >= l.Count || dup == slot) return; l.RemoveAt(dup); if (dup < slot) slot--; }
+        if (slot < l.Count) l[slot] = b;
+        else if (l.Count < MaxPerAction) l.Add(b);
+        else l[^1] = b;
+    }
+
+    public void RemoveAt(int action, int slot) { if (slot >= 0 && slot < Lists[action].Count) Lists[action].RemoveAt(slot); }
+    public void Clear(int action) => Lists[action].Clear();
+
+    /// <summary>"up=k19,a16-;down=..." (every action, empty list = cleared).</summary>
+    public string Serialize() => string.Join(";", Ids.Select((id, i) => id + "=" + string.Join(",", Lists[i])));
+
+    /// <summary>Reads a serialized table over <paramref name="defaults"/>: actions missing from the text keep their default
+    /// (actions added by a later version), unknown ids and unreadable bindings are skipped.</summary>
+    public static BindingTable Parse(string? text, BindingTable defaults)
+    {
+        var t = defaults.Clone();
+        if (string.IsNullOrEmpty(text)) return t;
+        foreach (var entry in text.Split(';', StringSplitOptions.RemoveEmptyEntries))
+        {
+            int eq = entry.IndexOf('=');
+            if (eq <= 0) continue;
+            int i = Array.IndexOf(t.Ids, entry[..eq].Trim());
+            if (i < 0) continue;
+            t.Lists[i].Clear();
+            foreach (var bs in entry[(eq + 1)..].Split(',', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var b = ParseBinding(bs);
+                if (b != null && t.Lists[i].Count < MaxPerAction && !t.Lists[i].Contains(b)) t.Lists[i].Add(b);
+            }
+        }
+        return t;
+    }
+
+    /// <summary>Parses "k109+k103" / "a1++k103" (an axis part keeps its sign; '+' after a sign is the separator).</summary>
+    static Binding? ParseBinding(string s)
+    {
+        var parts = new List<InputRef>();
+        int i = 0;
+        while (i < s.Length)
+        {
+            int j = i + 1;
+            if (s[i] == 'a')
+            {
+                while (j < s.Length && char.IsDigit(s[j])) j++;
+                if (j < s.Length) j++; // the sign
+            }
+            else while (j < s.Length && s[j] != '+') j++;
+            if (!InputRef.TryParse(s[i..j], out var r)) return null;
+            parts.Add(r);
+            i = j;
+            if (i < s.Length && s[i] == '+') i++;
+        }
+        return parts.Count == 0 ? null : new Binding(parts.ToArray());
+    }
+
+    public static Binding? ParseOne(string s) => ParseBinding(s);
+}
+
+/// <summary>Which devices drive a player. Pad: a remembered controller (auto-claimed, or Locked = chosen by the user).
+/// Keyboard: a specific keyboard / mouse (null = any keyboard).</summary>
+public sealed class PlayerSlot
+{
+    public string? PadDesc, PadName;
+    public bool Locked;
+    public string? KbDesc, KbName;
+    public PlayerSlot Clone() => (PlayerSlot)MemberwiseClone();
+}
+
+/// <summary>Minimal key/value store (SharedPreferences on Android, a dictionary in the tests).</summary>
+public interface IInputStore
+{
+    bool Contains(string key);
+    string? GetString(string key);
+    int GetInt(string key, int def);
+    /// <summary>null removes the key.</summary>
+    void PutString(string key, string? value);
+    void Commit();
+}
+
+public sealed class InputSettings
+{
+    public const int Players = 4;
+    public const int Version = 2;
+
+    public static readonly string[] ActionIds = { "up", "down", "left", "right", "a", "b", "select", "start", "turboa", "turbob" };
+    public static readonly string[] ActionNames = { "Up", "Down", "Left", "Right", "A", "B", "Select", "Start", "Turbo A", "Turbo B" };
+    public static readonly string[] HotkeyIds = { "menu", "ff", "fftoggle", "rewind", "pause", "save", "load", "nextslot", "prevslot", "screenshot", "reset", "coin", "mic" };
+    public static readonly string[] HotkeyNames =
+    {
+        "Open menu", "Fast forward (hold)", "Fast forward (toggle)", "Rewind (hold)", "Pause / resume", "Save state", "Load state",
+        "Next state slot", "Previous state slot", "Screenshot", "Reset", "Insert coin (Vs.)", "Microphone (hold)",
+    };
+    /// <summary>Hotkeys that act while held (the rest fire once when pressed).</summary>
+    public static bool IsHold(HotkeyAction h) => h is HotkeyAction.FastForward or HotkeyAction.Rewind or HotkeyAction.Microphone;
+
+    public readonly BindingTable[] Pad = new BindingTable[Players];
+    public readonly BindingTable[] Kb = new BindingTable[Players];
+    public BindingTable Hot = DefaultHot();
+    public readonly PlayerSlot[] Slots = new PlayerSlot[Players];
+    /// <summary>Analog stick / trigger threshold (0..1) for counting as pressed.</summary>
+    public float DeadZone = 0.5f;
+    /// <summary>On-screen controls: 0 = hide when a controller is used (touch brings them back), 1 = always shown, 2 = never shown.</summary>
+    public int TouchMode;
+
+    public InputSettings()
+    {
+        for (int p = 0; p < Players; p++) { Pad[p] = DefaultPad(); Kb[p] = DefaultKb(p); Slots[p] = new PlayerSlot(); }
+    }
+
+    static Binding B(params InputRef[] r) => new(r);
+    static InputRef K(int c) => InputRef.Key(c);
+
+    /// <summary>Controller defaults (as before remapping existed): D-pad keys, hat and left stick; NES A = pad B / Y, NES B = pad A / X.</summary>
+    public static BindingTable DefaultPad()
+    {
+        var t = new BindingTable(ActionIds);
+        t[(int)GameAction.Up].AddRange(new[] { B(K(AKey.DpadUp)), B(InputRef.Axis(AKey.HatY, -1)), B(InputRef.Axis(AKey.AxisY, -1)) });
+        t[(int)GameAction.Down].AddRange(new[] { B(K(AKey.DpadDown)), B(InputRef.Axis(AKey.HatY, 1)), B(InputRef.Axis(AKey.AxisY, 1)) });
+        t[(int)GameAction.Left].AddRange(new[] { B(K(AKey.DpadLeft)), B(InputRef.Axis(AKey.HatX, -1)), B(InputRef.Axis(AKey.AxisX, -1)) });
+        t[(int)GameAction.Right].AddRange(new[] { B(K(AKey.DpadRight)), B(InputRef.Axis(AKey.HatX, 1)), B(InputRef.Axis(AKey.AxisX, 1)) });
+        t[(int)GameAction.A].AddRange(new[] { B(K(AKey.ButtonB)), B(K(AKey.ButtonY)) });
+        t[(int)GameAction.B].AddRange(new[] { B(K(AKey.ButtonA)), B(K(AKey.ButtonX)) });
+        t[(int)GameAction.Select].Add(B(K(AKey.Select)));
+        t[(int)GameAction.Start].Add(B(K(AKey.Start)));
+        return t;
+    }
+
+    /// <summary>Keyboard defaults: player 1 = arrows / WASD, X = A, Z = B, Enter = Start, Shift / Space = Select (the old fixed keys).
+    /// Other players start empty (a keyboard only drives them once keys are bound or the keyboard is assigned to them).</summary>
+    public static BindingTable DefaultKb(int player)
+    {
+        var t = new BindingTable(ActionIds);
+        if (player != 0) return t;
+        t[(int)GameAction.Up].AddRange(new[] { B(K(AKey.DpadUp)), B(K(AKey.W)) });
+        t[(int)GameAction.Down].AddRange(new[] { B(K(AKey.DpadDown)), B(K(AKey.S)) });
+        t[(int)GameAction.Left].AddRange(new[] { B(K(AKey.DpadLeft)), B(K(AKey.A)) });
+        t[(int)GameAction.Right].AddRange(new[] { B(K(AKey.DpadRight)), B(K(AKey.D)) });
+        t[(int)GameAction.A].Add(B(K(AKey.X)));
+        t[(int)GameAction.B].Add(B(K(AKey.Z)));
+        t[(int)GameAction.Start].AddRange(new[] { B(K(AKey.Enter)), B(K(AKey.NumpadEnter)) });
+        t[(int)GameAction.Select].AddRange(new[] { B(K(AKey.ShiftRight)), B(K(AKey.ShiftLeft)), B(K(AKey.Space)) });
+        return t;
+    }
+
+    /// <summary>Hotkey defaults: Mode = menu, R1 = fast forward (hold), L1 = rewind (hold).</summary>
+    public static BindingTable DefaultHot()
+    {
+        var t = new BindingTable(HotkeyIds);
+        t[(int)HotkeyAction.Menu].Add(B(K(AKey.Mode)));
+        t[(int)HotkeyAction.FastForward].Add(B(K(AKey.R1)));
+        t[(int)HotkeyAction.Rewind].Add(B(K(AKey.L1)));
+        return t;
+    }
+
+    // ---------------------------------------------------------------- persistence
+    // v1 (before this model): map{p}_{i} = one custom key code per old action (0 = none; custom wins, defaults for the rest),
+    //   old actions: Up Down Left Right A B Select Start Rewind Menu FastForward TurboA TurboB; slot{p} = remembered pad descriptor.
+    // v2: input_v = 2, pad{p} / kb{p} / hot = BindingTable text, lock{p} / name{p} / kbdev{p} / kbname{p}, deadzone, touch_mode.
+    //   slot{p} keeps its meaning, so slot assignments carry over as they are.
+    const int OldCount = 13, OldRewind = 8, OldMenu = 9, OldFastForward = 10, OldTurboA = 11, OldTurboB = 12;
+
+    /// <summary>Old action index -> new game action (-1 = it was a hotkey).</summary>
+    static int OldToGame(int i) => i switch { < 8 => i, OldTurboA => (int)GameAction.TurboA, OldTurboB => (int)GameAction.TurboB, _ => -1 };
+    static int OldToHot(int i) => i switch { OldRewind => (int)HotkeyAction.Rewind, OldMenu => (int)HotkeyAction.Menu, OldFastForward => (int)HotkeyAction.FastForward, _ => -1 };
+
+    public static InputSettings Load(IInputStore s)
+    {
+        var r = new InputSettings();
+        for (int p = 0; p < Players; p++)
+        {
+            var sl = r.Slots[p];
+            sl.PadDesc = s.GetString("slot" + p);
+            sl.PadName = s.GetString("name" + p);
+            sl.Locked = s.GetString("lock" + p) == "1" && sl.PadDesc != null;
+            sl.KbDesc = s.GetString("kbdev" + p);
+            sl.KbName = s.GetString("kbname" + p);
+        }
+        if (float.TryParse(s.GetString("deadzone"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float dz))
+            r.DeadZone = Math.Clamp(dz, 0.05f, 0.95f);
+        if (int.TryParse(s.GetString("touch_mode"), out int tm)) r.TouchMode = Math.Clamp(tm, 0, 2);
+
+        if (s.GetString("input_v") != null)
+        {
+            for (int p = 0; p < Players; p++)
+            {
+                r.Pad[p] = BindingTable.Parse(s.GetString("pad" + p), DefaultPad());
+                r.Kb[p] = BindingTable.Parse(s.GetString("kb" + p), DefaultKb(p));
+            }
+            r.Hot = BindingTable.Parse(s.GetString("hot"), DefaultHot());
+            return r;
+        }
+        // v1 migration: rebuild the same key -> action table the old resolver produced.
+        var old = new int[Players, OldCount];
+        for (int p = 0; p < Players; p++)
+            for (int i = 0; i < OldCount; i++) old[p, i] = s.GetInt($"map{p}_{i}", 0);
+        for (int p = 0; p < Players; p++)
+        {
+            var t = r.Pad[p];
+            for (int i = 0; i < OldCount; i++)
+            {
+                int k = old[p, i];
+                if (k == 0) continue;
+                var b = B(K(k));
+                for (int a = 0; a < t.Count; a++) t[a].RemoveAll(x => x.Equals(b)); // the custom binding wins over the defaults
+                int g = OldToGame(i);
+                if (g >= 0) t[g].Insert(0, b);
+            }
+        }
+        // Old hotkeys lived in each player's map; they are global now: P1's map decides which default keys were taken over,
+        // and a custom hotkey key of any player keeps working.
+        var hot = r.Hot;
+        for (int i = 0; i < OldCount; i++)
+        {
+            int k = old[0, i];
+            if (k == 0) continue;
+            var b = B(K(k));
+            for (int h = 0; h < hot.Count; h++) hot[h].RemoveAll(x => x.Equals(b));
+        }
+        for (int p = 0; p < Players; p++)
+            for (int i = 0; i < OldCount; i++)
+            {
+                int h = OldToHot(i), k = old[p, i];
+                if (h < 0 || k == 0) continue;
+                var b = B(K(k));
+                if (!hot[h].Contains(b) && hot[h].Count < BindingTable.MaxPerAction) hot[h].Insert(0, b);
+            }
+        return r;
+    }
+
+    public void SaveSlots(IInputStore s)
+    {
+        for (int p = 0; p < Players; p++)
+        {
+            var sl = Slots[p];
+            s.PutString("slot" + p, sl.PadDesc);
+            s.PutString("name" + p, sl.PadDesc == null ? null : sl.PadName);
+            s.PutString("lock" + p, sl.Locked && sl.PadDesc != null ? "1" : null);
+            s.PutString("kbdev" + p, sl.KbDesc);
+            s.PutString("kbname" + p, sl.KbDesc == null ? null : sl.KbName);
+        }
+        s.Commit();
+    }
+
+    /// <summary>Writes everything (the first save turns migrated v1 data into v2).</summary>
+    public void SaveAll(IInputStore s)
+    {
+        s.PutString("input_v", Version.ToString());
+        for (int p = 0; p < Players; p++) { s.PutString("pad" + p, Pad[p].Serialize()); s.PutString("kb" + p, Kb[p].Serialize()); }
+        s.PutString("hot", Hot.Serialize());
+        s.PutString("deadzone", DeadZone.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        s.PutString("touch_mode", TouchMode.ToString());
+        SaveSlots(s);
+    }
+
+    /// <summary>NES button bit for a game action (turbo: 0x100 / 0x200).</summary>
+    public static int ActionBit(int a) => a switch
+    {
+        (int)GameAction.Up => Controller.Up, (int)GameAction.Down => Controller.Down,
+        (int)GameAction.Left => Controller.Left, (int)GameAction.Right => Controller.Right,
+        (int)GameAction.A => Controller.A, (int)GameAction.B => Controller.B,
+        (int)GameAction.Select => Controller.Select, (int)GameAction.Start => Controller.Start,
+        (int)GameAction.TurboA => InputRouter.TurboABit, (int)GameAction.TurboB => InputRouter.TurboBBit,
+        _ => 0,
+    };
+
+    // ---------------------------------------------------------------- conflicts
+    /// <summary>Human-readable conflicts: an input on two game buttons of one profile, a hotkey input that is also a game button,
+    /// the same hotkey binding twice, and a single-input hotkey that is also part of a combo.</summary>
+    public List<string> Conflicts(int players)
+    {
+        var res = new List<string>();
+        for (int p = 0; p < Players && p < players; p++)
+        {
+            ProfileConflicts(Pad[p], $"P{p + 1} controller", false, res);
+            ProfileConflicts(Kb[p], $"P{p + 1} keyboard", true, res);
+        }
+        for (int h = 0; h < Hot.Count; h++)
+            foreach (var b in Hot[h])
+            {
+                for (int h2 = h + 1; h2 < Hot.Count; h2++)
+                    if (Hot[h2].Contains(b)) res.Add($"{InputNames.Binding(b, false)}: {HotkeyNames[h]} and {HotkeyNames[h2]}");
+                if (b.IsCombo) continue;
+                var who = GameUsers(b.Parts[0], players);
+                if (who.Count > 0) res.Add($"{InputNames.Binding(b, false)}: {HotkeyNames[h]} and {string.Join(", ", who)}");
+            }
+        return res;
+    }
+
+    static void ProfileConflicts(BindingTable t, string who, bool kb, List<string> res)
+    {
+        for (int a = 0; a < t.Count; a++)
+            foreach (var b in t[a])
+                for (int a2 = a + 1; a2 < t.Count; a2++)
+                    if (t[a2].Contains(b)) res.Add($"{who}: {InputNames.Binding(b, kb)} is {ActionNames[a]} and {ActionNames[a2]}");
+    }
+
+    /// <summary>"P1 B" etc. for every game button bound to this single input.</summary>
+    public List<string> GameUsers(InputRef r, int players)
+    {
+        var res = new List<string>();
+        var b = new Binding(r);
+        for (int p = 0; p < Players && p < players; p++)
+            for (int a = 0; a < ActionIds.Length; a++)
+            {
+                if (Pad[p][a].Contains(b)) res.Add($"P{p + 1} {ActionNames[a]}");
+                else if (Kb[p][a].Contains(b)) res.Add($"P{p + 1} {ActionNames[a]} (keyboard)");
+            }
+        return res;
+    }
+
+    /// <summary>Conflict note for one hotkey row (null = none).</summary>
+    public string? HotkeyConflict(int h, int players)
+    {
+        var notes = new List<string>();
+        foreach (var b in Hot[h])
+        {
+            for (int h2 = 0; h2 < Hot.Count; h2++)
+                if (h2 != h && Hot[h2].Contains(b)) notes.Add($"{InputNames.Binding(b, false)} is also {HotkeyNames[h2]}");
+            if (!b.IsCombo)
+            {
+                var who = GameUsers(b.Parts[0], players);
+                if (who.Count > 0) notes.Add($"{InputNames.Binding(b, false)} also presses {string.Join(", ", who)}");
+            }
+        }
+        return notes.Count == 0 ? null : string.Join("; ", notes);
+    }
+
+    /// <summary>Conflict note for one game button row: the same input as a hotkey (both happen).</summary>
+    public string? ActionConflict(BindingTable t, int a, bool kb)
+    {
+        var notes = new List<string>();
+        foreach (var b in t[a])
+            for (int h = 0; h < Hot.Count; h++)
+                if (Hot[h].Contains(b)) notes.Add($"{InputNames.Binding(b, kb)} is also the {HotkeyNames[h]} hotkey");
+        return notes.Count == 0 ? null : string.Join("; ", notes);
+    }
+}
+
+/// <summary>Display names for inputs. Android sets <see cref="KeyName"/> to KeyEvent.keyCodeToString for keys not in the table.</summary>
+public static class InputNames
+{
+    public static Func<int, string>? KeyName;
+
+    public static string Ref(InputRef r, bool keyboard)
+    {
+        switch (r.Kind)
+        {
+            case RefKind.Key:
+                return r.Code switch
+                {
+                    AKey.DpadUp => keyboard ? "↑ key" : "D-pad ↑", AKey.DpadDown => keyboard ? "↓ key" : "D-pad ↓",
+                    AKey.DpadLeft => keyboard ? "← key" : "D-pad ←", AKey.DpadRight => keyboard ? "→ key" : "D-pad →",
+                    AKey.DpadCenter => "D-pad centre",
+                    AKey.ButtonA => "Pad A", AKey.ButtonB => "Pad B", AKey.ButtonC => "Pad C", AKey.ButtonX => "Pad X", AKey.ButtonY => "Pad Y",
+                    AKey.ButtonZ => "Pad Z", AKey.L1 => "L1", AKey.R1 => "R1", AKey.L2 => "L2", AKey.R2 => "R2",
+                    AKey.ThumbL => "L3", AKey.ThumbR => "R3", AKey.Start => "Start", AKey.Select => "Select", AKey.Mode => "Mode",
+                    AKey.Enter => "Enter", AKey.Space => "Space", AKey.ShiftLeft => "L-Shift", AKey.ShiftRight => "R-Shift", AKey.NumpadEnter => "Num Enter",
+                    AKey.Escape => "Esc", AKey.Back => "Back", AKey.Menu => "Menu key",
+                    _ => Pretty(KeyName?.Invoke(r.Code) ?? ("Key " + r.Code)),
+                };
+            case RefKind.Axis:
+                string d = r.Dir < 0 ? "-" : "+";
+                return r.Code switch
+                {
+                    AKey.AxisX => r.Dir < 0 ? "Stick ←" : "Stick →",
+                    AKey.AxisY => r.Dir < 0 ? "Stick ↑" : "Stick ↓",
+                    AKey.HatX => r.Dir < 0 ? "Hat ←" : "Hat →",
+                    AKey.HatY => r.Dir < 0 ? "Hat ↑" : "Hat ↓",
+                    AKey.AxisZ => r.Dir < 0 ? "R-stick ←" : "R-stick →",
+                    AKey.AxisRz => r.Dir < 0 ? "R-stick ↑" : "R-stick ↓",
+                    AKey.AxisRx => "RX" + d, AKey.AxisRy => "RY" + d,
+                    AKey.LTrigger => "LT" + (r.Dir < 0 ? "-" : ""), AKey.RTrigger => "RT" + (r.Dir < 0 ? "-" : ""),
+                    AKey.Brake => "Brake" + (r.Dir < 0 ? "-" : ""), AKey.Gas => "Gas" + (r.Dir < 0 ? "-" : ""),
+                    _ => "Axis " + r.Code + d,
+                };
+            case RefKind.Mouse:
+                return r.Code switch
+                {
+                    AKey.MousePrimary => "Mouse left", AKey.MouseSecondary => "Mouse right", AKey.MouseTertiary => "Mouse middle",
+                    AKey.MouseBack => "Mouse back", AKey.MouseForward => "Mouse fwd", _ => "Mouse " + r.Code,
+                };
+        }
+        return "?";
+    }
+
+    static string Pretty(string n) => n.StartsWith("KEYCODE_") ? n[8..] : n;
+
+    public static string Binding(Binding b, bool keyboard) => string.Join(" + ", b.Parts.Select(p => Ref(p, keyboard)));
+}
+
+/// <summary>Records the next input(s) for a binding. Single: the first press. Combo: every input pressed until one of them
+/// is released (so "hold Select, press R1, let go" gives Select + R1). Releases of inputs held before the capture are ignored.</summary>
+public sealed class BindCapture
+{
+    readonly bool _combo;
+    readonly List<InputRef> _down = new();
+    public BindCapture(bool combo) => _combo = combo;
+    public IReadOnlyList<InputRef> Pressed => _down;
+
+    /// <summary>Feed every input transition; returns the binding once complete.</summary>
+    public Binding? Feed(InputRef r, bool down)
+    {
+        if (down)
+        {
+            if (!_combo) return new Binding(r);
+            if (!_down.Contains(r)) _down.Add(r);
+            return _down.Count >= Binding.MaxParts ? new Binding(_down.ToArray()) : null;
+        }
+        return _down.Contains(r) ? new Binding(_down.ToArray()) : null;
+    }
+}
+
+public enum DevKind : byte { Pad, Keyboard, Mouse }
+
+/// <summary>A device seen by the router (key = platform id + class, e.g. "p12" / "k3"; Desc = stable descriptor across reconnects).</summary>
+public sealed class InputDev
+{
+    public required string Key;
+    public required string Desc;
+    public string Name = "";
+    public DevKind Kind;
+    public readonly HashSet<InputRef> Held = new();
+    /// <summary>Inputs taken by a combo hotkey: no game button until they are released.</summary>
+    public readonly HashSet<InputRef> Suppressed = new();
+    internal readonly Dictionary<int, int> AxisDir = new();
+    /// <summary>Axes that rest at -1 (their "-" direction is never a press).</summary>
+    internal readonly HashSet<int> RestNegative = new();
+    internal readonly List<(Binding b, int hot)> Active = new();
+    /// <summary>NES buttons this device currently presses (for the live view; turbo = 0x100 / 0x200).</summary>
+    public int Buttons;
+    public bool IsKeyboardLike => Kind != DevKind.Pad;
+}
+
+public struct InputOutput
+{
+    public int P1, P2, P3, P4;
+    /// <summary>Turbo A/B held per player (2 bits per player, P1 in bits 0-1).</summary>
+    public int Turbo;
+    public bool FastForward, Rewind, Mic;
+    public readonly int this[int p] => p switch { 0 => P1, 1 => P2, 2 => P3, _ => P4 };
+}
+
+/// <summary>
+/// Turns input transitions from any number of devices into per-player NES buttons and hotkeys.
+/// Controllers get a player on their first press (the first free one, preferring the one they had before, by descriptor)
+/// unless the user assigned them; keyboards / mice drive player 1 (and any player whose keyboard profile has bindings)
+/// unless the user assigned a specific keyboard to a player. Hotkeys work from every device.
+/// </summary>
+public sealed class InputRouter
+{
+    public const int TurboABit = 0x100, TurboBBit = 0x200;
+    public readonly InputSettings S;
+    readonly string?[] _claim = new string?[InputSettings.Players];
+    readonly Dictionary<string, InputDev> _devs = new();
+
+    public InputRouter(InputSettings s) => S = s;
+
+    /// <summary>2, or 4 with a Four Score / Famicom 4-player adapter: controllers claim P3/P4 only then.</summary>
+    public int PlayerCount = 2;
+    /// <summary>Setup screen: inputs are tracked (live view, slot claims) but hotkeys and "pad used" do not fire.</summary>
+    public bool Monitoring;
+
+    public Action<HotkeyAction>? HotkeyPressed;
+    public Action? PadUsed;
+    /// <summary>Every raw transition (setup screen: capture, press-a-button detection, live view).</summary>
+    public Action<InputDev, InputRef, bool>? Raw;
+    /// <summary>The player assignment changed (persist the slots).</summary>
+    public Action? SlotsChanged;
+    public InputOutput Output;
+
+    public IEnumerable<InputDev> Devices => _devs.Values;
+    int Players => Math.Clamp(PlayerCount, 2, InputSettings.Players);
+
+    // ---------------------------------------------------------------- devices
+    public InputDev Device(string key, string desc, string name, DevKind kind)
+    {
+        if (!_devs.TryGetValue(key, out var d) || d.Desc != desc || d.Kind != kind)
+        {
+            if (d != null) Disconnected(key);
+            _devs[key] = d = new InputDev { Key = key, Desc = desc, Kind = kind };
+        }
+        d.Name = name;
+        return d;
+    }
+
+    public InputDev? Find(string key) => _devs.TryGetValue(key, out var d) ? d : null;
+    public bool IsConnected(string? desc, bool pad) => desc != null && _devs.Values.Any(d => d.Desc == desc && (d.Kind == DevKind.Pad) == pad);
+
+    public void Disconnected(string key)
+    {
+        if (!_devs.Remove(key, out var d)) return;
+        for (int s = 0; s < _claim.Length; s++)
+        {
+            if (_claim[s] != key) continue;
+            _claim[s] = null;
+            // P1's (auto-assigned) controller vanished and another one is connected: the first of them becomes P1;
+            // the old P1 is remembered in that one's slot.
+            if (s == 0 && !S.Slots[0].Locked)
+                for (int j = 1; j < _claim.Length; j++)
+                    if (_claim[j] != null && !S.Slots[j].Locked)
+                    {
+                        (_claim[0], _claim[j]) = (_claim[j], null);
+                        var a = S.Slots[0]; var b = S.Slots[j];
+                        (a.PadDesc, b.PadDesc) = (b.PadDesc, a.PadDesc);
+                        (a.PadName, b.PadName) = (b.PadName, a.PadName);
+                        SlotsChanged?.Invoke();
+                        break;
+                    }
+        }
+        Recompute();
+    }
+
+    // ---------------------------------------------------------------- players
+    bool SlotFree(int s) => _claim[s] == null || !_devs.ContainsKey(_claim[s]!);
+
+    /// <summary>Player of a controller, -1 = none. <paramref name="assign"/>: claim a free player (a real press).</summary>
+    public int PadPlayer(InputDev d, bool assign)
+    {
+        for (int i = 0; i < _claim.Length; i++) if (_claim[i] == d.Key) return i;
+        for (int i = 0; i < _claim.Length; i++)
+            if (S.Slots[i].Locked && S.Slots[i].PadDesc == d.Desc)
+            {
+                if (!SlotFree(i)) return -1; // the same controller twice (same descriptor): the first one has it
+                _claim[i] = d.Key;
+                return i;
+            }
+        if (!assign) return -1;
+        int s = -1, n = Players;
+        for (int i = 0; i < n && s < 0; i++) if (!S.Slots[i].Locked && S.Slots[i].PadDesc == d.Desc && SlotFree(i)) s = i;
+        for (int i = 0; i < n && s < 0; i++) if (!S.Slots[i].Locked && SlotFree(i)) s = i;
+        if (s < 0) return -1;
+        for (int o = 0; o < _claim.Length; o++)
+        {
+            if (o == s) continue;
+            if (!S.Slots[o].Locked && S.Slots[o].PadDesc == d.Desc) { S.Slots[o].PadDesc = null; S.Slots[o].PadName = null; }
+        }
+        _claim[s] = d.Key;
+        S.Slots[s].PadDesc = d.Desc; S.Slots[s].PadName = d.Name;
+        SlotsChanged?.Invoke();
+        return s;
+    }
+
+    /// <summary>Players a keyboard / mouse drives: those it is assigned to; else P1 plus any player with keyboard bindings
+    /// that has no specific keyboard of its own.</summary>
+    public List<int> KbPlayers(InputDev d)
+    {
+        var res = new List<int>();
+        for (int i = 0; i < InputSettings.Players; i++) if (S.Slots[i].KbDesc == d.Desc) res.Add(i);
+        if (res.Count > 0) return res;
+        for (int i = 0; i < InputSettings.Players; i++)
+            if (S.Slots[i].KbDesc == null && (i == 0 || !S.Kb[i].IsEmpty)) res.Add(i);
+        return res;
+    }
+
+    public InputDev? ClaimedBy(int p) => _claim[p] != null && _devs.TryGetValue(_claim[p]!, out var d) ? d : null;
+
+    /// <summary>"Press a button" for player <paramref name="p"/>: the device becomes this player's (a controller is taken
+    /// away from any other player; a keyboard / mouse drives only the players it is assigned to).</summary>
+    public void AssignToPlayer(InputDev d, int p)
+    {
+        if (d.Kind == DevKind.Pad)
+        {
+            for (int o = 0; o < _claim.Length; o++)
+            {
+                if (o == p) continue;
+                if (_claim[o] == d.Key) _claim[o] = null;
+                if (S.Slots[o].PadDesc == d.Desc) { S.Slots[o].PadDesc = S.Slots[o].PadName = null; S.Slots[o].Locked = false; }
+            }
+            _claim[p] = d.Key;
+            S.Slots[p].PadDesc = d.Desc; S.Slots[p].PadName = d.Name; S.Slots[p].Locked = true;
+        }
+        else
+        {
+            for (int o = 0; o < InputSettings.Players; o++)
+                if (S.Slots[o].KbDesc == d.Desc) S.Slots[o].KbDesc = S.Slots[o].KbName = null;
+            S.Slots[p].KbDesc = d.Desc; S.Slots[p].KbName = d.Name;
+        }
+        SlotsChanged?.Invoke();
+        Recompute();
+    }
+
+    public void Swap(int a, int b)
+    {
+        if (a == b) return;
+        (S.Slots[a], S.Slots[b]) = (S.Slots[b], S.Slots[a]);
+        (_claim[a], _claim[b]) = (_claim[b], _claim[a]);
+        SlotsChanged?.Invoke();
+        Recompute();
+    }
+
+    /// <summary>Back to "any unassigned controller / any keyboard".</summary>
+    public void Forget(int p)
+    {
+        S.Slots[p] = new PlayerSlot();
+        _claim[p] = null;
+        SlotsChanged?.Invoke();
+        Recompute();
+    }
+
+    /// <summary>Player list for menus: "Touch + Xbox Wireless Controller + any keyboard".</summary>
+    public string Describe(int p)
+    {
+        var parts = new List<string>();
+        if (p == 0 && S.TouchMode != 2) parts.Add("Touch");
+        var sl = S.Slots[p];
+        var c = ClaimedBy(p);
+        if (c != null) parts.Add(c.Name);
+        else if (sl.PadDesc != null) parts.Add((sl.PadName ?? "controller") + (IsConnected(sl.PadDesc, true) ? "" : " (disconnected)"));
+        else if (p < Players) parts.Add("any controller");
+        if (sl.KbDesc != null) parts.Add((sl.KbName ?? "keyboard") + (IsConnected(sl.KbDesc, false) ? "" : " (disconnected)"));
+        else if (p == 0 || !S.Kb[p].IsEmpty) parts.Add("any keyboard");
+        return parts.Count == 0 ? "nothing" : string.Join(" + ", parts);
+    }
+
+    // ---------------------------------------------------------------- input
+    /// <summary>A press / release. Returns true when the input means something here (a game button of the device's
+    /// player or a hotkey), i.e. the platform should not handle it.</summary>
+    public bool Input(InputDev d, InputRef r, bool down)
+    {
+        if (down)
+        {
+            if (!d.Held.Add(r)) return IsBound(d, r); // key repeat
+            int player = d.Kind == DevKind.Pad ? PadPlayer(d, true) : 0;
+            Raw?.Invoke(d, r, true);
+            bool bound = IsBound(d, r);
+            if (!Monitoring) FireHotkeys(d, r);
+            if (d.Kind == DevKind.Pad && player >= 0 && bound && !Monitoring) PadUsed?.Invoke();
+            Recompute();
+            return bound;
+        }
+        if (!d.Held.Remove(r)) return IsBound(d, r);
+        d.Suppressed.Remove(r);
+        d.Active.RemoveAll(x => x.b.Contains(r));
+        Raw?.Invoke(d, r, false);
+        Recompute();
+        return IsBound(d, r);
+    }
+
+    /// <summary>An axis value (-1..1): crossing the dead zone presses / releases its direction (hats: fixed 0.5).</summary>
+    public void Axis(InputDev d, int axis, float v)
+    {
+        float dz = axis == AKey.HatX || axis == AKey.HatY ? 0.5f : S.DeadZone;
+        int dir = v >= dz ? 1 : v <= -dz ? -1 : 0;
+        if (!d.AxisDir.TryGetValue(axis, out int old))
+        {
+            // first value of a trigger-like axis (not a stick / hat) at -1: that is where it rests (some triggers rest at -1)
+            if (v < -0.95f && axis is not (AKey.AxisX or AKey.AxisY or AKey.HatX or AKey.HatY)) d.RestNegative.Add(axis);
+            old = 0;
+        }
+        if (dir < 0 && d.RestNegative.Contains(axis)) dir = 0;
+        if (dir == old) return;
+        d.AxisDir[axis] = dir;
+        if (old != 0) Input(d, InputRef.Axis(axis, old), false);
+        if (dir != 0) Input(d, InputRef.Axis(axis, dir), true);
+    }
+
+    bool IsBound(InputDev d, InputRef r)
+    {
+        foreach (var l in S.Hot.Lists) foreach (var b in l) if (b.Contains(r)) return true;
+        if (d.Kind == DevKind.Pad)
+        {
+            int p = PadPlayer(d, false);
+            return p >= 0 && TableHas(S.Pad[p], r);
+        }
+        foreach (int p in KbPlayers(d)) if (TableHas(S.Kb[p], r)) return true;
+        return false;
+    }
+
+    static bool TableHas(BindingTable t, InputRef r)
+    {
+        foreach (var l in t.Lists) foreach (var b in l) if (b.Contains(r)) return true;
+        return false;
+    }
+
+    /// <summary>The longest hotkey bindings that contain this input and are now fully held fire (Select + R1 beats R1 alone).</summary>
+    void FireHotkeys(InputDev d, InputRef r)
+    {
+        int best = 0;
+        var hits = new List<(Binding, int)>();
+        var hot = S.Hot;
+        for (int h = 0; h < hot.Count; h++)
+            foreach (var b in hot[h])
+            {
+                if (!b.Contains(r) || !b.HeldIn(d.Held)) continue;
+                if (b.Parts.Length > best) { best = b.Parts.Length; hits.Clear(); }
+                if (b.Parts.Length == best) hits.Add((b, h));
+            }
+        foreach (var (b, h) in hits)
+        {
+            d.Active.Add((b, h));
+            if (b.IsCombo) foreach (var p in b.Parts) d.Suppressed.Add(p);
+            if (!InputSettings.IsHold((HotkeyAction)h)) HotkeyPressed?.Invoke((HotkeyAction)h);
+        }
+    }
+
+    /// <summary>True if this single input (no combo) is bound to the hotkey (menu panel: the menu button closes it again).</summary>
+    public bool IsSingleHotkey(InputRef r, HotkeyAction h) => S.Hot[(int)h].Any(b => !b.IsCombo && b.Parts[0] == r);
+
+    public void ReleaseAll()
+    {
+        foreach (var d in _devs.Values) { d.Held.Clear(); d.Suppressed.Clear(); d.Active.Clear(); d.AxisDir.Clear(); d.Buttons = 0; }
+        Recompute();
+    }
+
+    static int Bits(BindingTable t, InputDev d)
+    {
+        int bits = 0;
+        for (int a = 0; a < t.Count; a++)
+            foreach (var b in t[a])
+            {
+                if (!b.HeldIn(d.Held)) continue;
+                bool sup = false;
+                foreach (var p in b.Parts) if (d.Suppressed.Contains(p)) { sup = true; break; }
+                if (!sup) { bits |= InputSettings.ActionBit(a); break; }
+            }
+        return bits;
+    }
+
+    public void Recompute()
+    {
+        var m = new int[InputSettings.Players];
+        var o = new InputOutput();
+        foreach (var d in _devs.Values)
+        {
+            foreach (var (_, h) in d.Active)
+                switch ((HotkeyAction)h)
+                {
+                    case HotkeyAction.FastForward: o.FastForward = true; break;
+                    case HotkeyAction.Rewind: o.Rewind = true; break;
+                    case HotkeyAction.Microphone: o.Mic = true; break;
+                }
+            d.Buttons = 0;
+            if (d.Held.Count == 0) { if (d.Kind == DevKind.Pad) PadPlayer(d, false); continue; }
+            if (d.Kind == DevKind.Pad)
+            {
+                int p = PadPlayer(d, false);
+                if (p < 0) continue;
+                d.Buttons = Bits(S.Pad[p], d);
+                m[p] |= d.Buttons;
+            }
+            else
+                foreach (int p in KbPlayers(d))
+                {
+                    int b = Bits(S.Kb[p], d);
+                    d.Buttons |= b;
+                    m[p] |= b;
+                }
+        }
+        o.P1 = m[0] & 0xFF; o.P2 = m[1] & 0xFF; o.P3 = m[2] & 0xFF; o.P4 = m[3] & 0xFF;
+        for (int i = 0; i < m.Length; i++) o.Turbo |= ((m[i] >> 8) & 3) << (i * 2);
+        Output = o;
+    }
+}
