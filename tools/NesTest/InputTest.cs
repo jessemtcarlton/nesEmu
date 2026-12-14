@@ -14,7 +14,8 @@ static class InputTest
         return nes;
     }
 
-    static void Latch(Nes n) { n.CpuWrite(0x4016, 1); n.CpuWrite(0x4016, 0); }
+    // $4016 writes reach the ports at the end of the next get cycle (as on a 2A03), so keep each level for 2 cycles
+    static void Latch(Nes n) { n.CpuWrite(0x4016, 1); n.CpuRead(0); n.CpuWrite(0x4016, 0); n.CpuRead(0); }
     static byte Rd(Nes n, ushort a) => n.CpuRead(a);
     /// <summary>Reads count bits from addr and returns them LSB first assembled (bit k = k-th read) at the given data bit.</summary>
     static uint Bits(Nes n, ushort a, int bit, int count)

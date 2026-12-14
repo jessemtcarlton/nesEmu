@@ -48,6 +48,9 @@ public sealed partial class Nes
     // ---- DMA state (Mesen-style unified OAM/DMC DMA unit) ----
     bool _needHalt, _needDummyRead, _spriteDmaTransfer, _dmcDmaRunning, _abortDmcDma;
     byte _spriteDmaPage;
+    /// <summary>Last $4016 write, applied to the controller ports at the end of the next APU get cycle.</summary>
+    byte _out4016;
+    bool _strobePending;
 
     public Nes()
     {
@@ -81,7 +84,7 @@ public sealed partial class Nes
         bool pal = Region == Region.Pal;
         _ppuDiv = pal ? 5 : 4; _startClk = _endClk = pal ? 8 : 6;
         OpenBus = 0;
-        _needHalt = _needDummyRead = _spriteDmaTransfer = _dmcDmaRunning = _abortDmcDma = false;
+        _needHalt = _needDummyRead = _spriteDmaTransfer = _dmcDmaRunning = _abortDmcDma = _strobePending = false;
         Mapper.Reset(true);
         Ppu.Reset(true);
         Apu.Reset(true);
@@ -187,6 +190,10 @@ public sealed partial class Nes
     {
         MasterClock += forRead ? _endClk + 1 : _endClk - 1;
         RunPpu();
+        // The 2A03's OUT0 pin (controller strobe) only follows the $4016 register on the get->put transition, i.e. at
+        // the end of an APU "get" cycle (odd CycleCount, as in ProcessPendingDma / Apu.Step). A 1-cycle $4016 pulse
+        // (DEC $4016) that is overwritten during a get cycle never reaches the controllers (AccuracyCoin "Controller Strobing" 3/4).
+        if (_strobePending && (CycleCount & 1) != 0) { _strobePending = false; StrobePorts(_out4016); }
         Cpu.PollInterrupts();
     }
 
@@ -247,7 +254,7 @@ public sealed partial class Nes
             }
             else if (addr == 0x4016)
             {
-                StrobePorts(value);
+                _out4016 = value; _strobePending = true; // reaches the ports at the end of the next get cycle (EndCycle)
                 Mapper.Write4016(value);
             }
             else
