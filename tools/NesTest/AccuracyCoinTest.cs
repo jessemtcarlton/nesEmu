@@ -42,6 +42,7 @@ static class AccuracyCoinTest
             else if (a[i] == "--frames") maxFrames = int.Parse(a[++i]);
             else if (a[i] == "--quiet") quiet = true;
             else if (a[i] == "--only") Only = a[++i]; // run only tests whose name contains this text (debugging)
+            else if (a[i] == "--oamcorruption") OamCorruption = true; // enable Ppu.EmulateOamCorruption (off by default)
         }
         var results = RunAll(rom, maxFrames, shot, out string err);
         if (Only != null) results = results?.Where(r => r.Name.Contains(Only, StringComparison.OrdinalIgnoreCase)).ToList();
@@ -65,6 +66,7 @@ static class AccuracyCoinTest
     /// so one bad test cannot hide the results of the rest. Crashed tests get Value = 0 and Crashed = true.
     /// </summary>
     static string? Only;
+    static bool OamCorruption;
 
     public static List<Result>? RunAll(string rom, int maxFrames, string? shot, out string err)
     {
@@ -80,6 +82,7 @@ static class AccuracyCoinTest
         {
             nes = new Nes();
             nes.LoadCartridge(Cartridge.Load(nes, rom));
+            nes.Ppu.EmulateOamCorruption = OamCorruption;
             tests ??= ParseMenu(nes);
             var scored = tests.Where(t => t.addr >> 8 != 3).ToList();
             // Wait for the main menu, mark already-known tests as skipped, then press Start on the page index.

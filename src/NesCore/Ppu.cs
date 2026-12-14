@@ -105,7 +105,7 @@ public sealed partial class Ppu
             PowerUpPalette.CopyTo(PaletteRam, 0);
             Array.Clear(Oam);
             Array.Clear(FrameBuffer);
-            Array.Clear(_sec);
+            Array.Clear(_sec); _oamCorruptRow = 0;
         }
     }
 
@@ -169,6 +169,7 @@ public sealed partial class Ppu
     void RenderDot(int sl, int dot, bool pre)
     {
         bool rend = (Mask & 0x18) != 0;
+        if (_oamCorruptRow != 0 && rend) CorruptOam();
 
         if (dot <= 256)
         {
@@ -435,6 +436,36 @@ public sealed partial class Ppu
     }
 
     /// <summary>
+    /// OAM row corruption (AccuracyCoin "OAM Corruption", NESdev wiki "PPU OAM"): disabling rendering mid-line latches the
+    /// secondary-OAM address (~2 dots after the $2001 write) as a row number; the next dot rendered on a visible or
+    /// pre-render line copies OAM row 0 (8 bytes) over that row. Row 0 is harmless, so 0 doubles as "nothing pending".
+    /// </summary>
+    int _oamCorruptRow;
+    /// <summary>
+    /// Emulate the OAM row corruption above. Off by default (as in Mesen): it passes AccuracyCoin "OAM Corruption", but
+    /// blargg's hardware-verified sprite_overflow_tests/5.Emulator (#3) disables rendering at line 126 dot ~13 and expects
+    /// no corruption, so the exact conditions (PPU revision / CPU-PPU alignment) are not settled yet.
+    /// </summary>
+    [NonState] public bool EmulateOamCorruption;
+
+    void SeedOamCorruption()
+    {
+        int d = Dot + 2, row;
+        if (d >= 1 && d <= 64) row = (d - 1) >> 1;                         // secondary OAM clear: one byte per 2 dots
+        else if (d <= 256) row = _secAddr >= 0x20 ? 0 : ((_secAddr + 3) & ~3) & 0x1F; // evaluation: rounded up to a sprite
+        else if (d <= 320) { int i = d - 257; row = (i >> 3) * 4 + Math.Min(i & 7, 3); } // sprite fetch: Y, tile, attr, X x5
+        else row = 0;
+        _oamCorruptRow = row;
+    }
+
+    void CorruptOam()
+    {
+        Array.Copy(Oam, 0, Oam, _oamCorruptRow * 8, 8);
+        _sec[_oamCorruptRow] = _sec[0];
+        _oamCorruptRow = 0;
+    }
+
+    /// <summary>
     /// Sprite-limit removal: scans all of OAM for sprites in range of line <paramref name="sl"/> and loads the 9th and later into
     /// the extra slots (side-effect-free CHR reads, so mapper A12/latch behaviour is untouched). Returns the extra count.
     /// </summary>
@@ -623,6 +654,7 @@ public sealed partial class Ppu
                 break;
             case 1:
                 if (_warmup > 0) return;
+                if ((Mask & 0x18) != 0 && (value & 0x18) == 0 && (Scanline < 240 || Scanline == _preLine) && EmulateOamCorruption) SeedOamCorruption();
                 Mask = value;
                 _greyMask = (value & 1) != 0 ? 0x30 : 0x3F;
                 _emph = _pal ? (((value & 0x80) | ((value & 0x20) << 1) | ((value & 0x40) >> 1)) << 1) : (value & 0xE0) << 1;
