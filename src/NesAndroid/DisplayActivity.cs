@@ -68,6 +68,10 @@ public class DisplayActivity : Activity
         AddHeader(list, "Filter");
         AddChoice(list, new[] { "Nearest", "Smooth", "Scanlines" }, () => (int)_o.Filter, i => _o.Filter = (FilterMode)i);
         AddChoice(list, new[] { "CRT", "NTSC composite" }, () => (int)_o.Filter - 3, i => _o.Filter = (FilterMode)(i + 3));
+        var merge = UiUtil.Btn(this, "");
+        merge.Click += (_, _) => { _o.NtscMergeFields = !_o.NtscMergeFields; Changed(); };
+        _refresh.Add(() => merge.Text = "NTSC: blend alternate fields (CRT look): " + (_o.NtscMergeFields ? "ON" : "off"));
+        list.AddView(merge, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _p4 });
         var note = UiUtil.Mono(this, 11);
         note.SetTextColor(UiUtil.Dim);
         note.Text = "NTSC composite decodes the video signal on the CPU every frame (dot crawl, colour fringes). It is the heaviest option: use it on a fast phone.";

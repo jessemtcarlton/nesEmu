@@ -13,6 +13,8 @@ public sealed class DisplayOptions
     public FilterMode Filter { get; set; } = FilterMode.Nearest;
     /// <summary>Darkness of the darkest part of a scanline, percent 0..100.</summary>
     public int ScanlineStrength { get; set; } = 40;
+    /// <summary>NTSC filter: blend the two alternating carrier phases as a CRT viewer perceives them (off = single raw field, stronger dot crawl).</summary>
+    public bool NtscMergeFields { get; set; } = true;
     public int CropTop { get; set; }
     public int CropBottom { get; set; }
     public int CropLeft { get; set; }
@@ -38,7 +40,7 @@ public sealed class DisplayOptions
 
     /// <summary>Compact "key=value;..." form (Android SharedPreferences).</summary>
     public string Serialize() => string.Create(CultureInfo.InvariantCulture,
-        $"a={(int)Aspect};i={(IntegerScaling ? 1 : 0)};f={(int)Filter};s={ScanlineStrength};t={CropTop};b={CropBottom};l={CropLeft};r={CropRight}");
+        $"a={(int)Aspect};i={(IntegerScaling ? 1 : 0)};f={(int)Filter};s={ScanlineStrength};t={CropTop};b={CropBottom};l={CropLeft};r={CropRight};m={(NtscMergeFields ? 1 : 0)}");
 
     public static DisplayOptions Parse(string? s, DisplayOptions defaults)
     {
@@ -58,6 +60,7 @@ public sealed class DisplayOptions
                 case "b": o.CropBottom = v; break;
                 case "l": o.CropLeft = v; break;
                 case "r": o.CropRight = v; break;
+                case "m": o.NtscMergeFields = v != 0; break;
             }
         }
         return o.Normalize();

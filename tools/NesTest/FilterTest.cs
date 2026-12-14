@@ -50,6 +50,10 @@ static class FilterTest
         if (ci > 0) { var c = a[ci + 1].Split(','); o.CropTop = int.Parse(c[0]); o.CropBottom = int.Parse(c[1]); o.CropLeft = int.Parse(c[2]); o.CropRight = int.Parse(c[3]); }
         string name = Path.GetFileNameWithoutExtension(rom);
         var ff = new FrameFilter();
+        // --sharp <0..1> / --nomerge tune the NTSC decoder
+        int si = Array.IndexOf(a, "--sharp");
+        if (si > 0) ff.Ntsc.Sharpness = float.Parse(a[si + 1], System.Globalization.CultureInfo.InvariantCulture);
+        if (a.Contains("--nomerge")) ff.Ntsc.MergeFields = false;
         foreach (FilterMode f in Enum.GetValues<FilterMode>())
         {
             o.Filter = f;

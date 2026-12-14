@@ -35,6 +35,7 @@ public sealed class FrameFilter
             {
                 if (idx == null) return false;
                 Ntsc.UseParallel = UseParallel;
+                Ntsc.MergeFields = o.NtscMergeFields;
                 Resize(NtscFilter.OutputWidth(cw), ch);
                 Ntsc.Render(idx, colorPhase, o, Output, swapRb);
                 return true;

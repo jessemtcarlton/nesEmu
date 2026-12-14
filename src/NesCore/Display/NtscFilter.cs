@@ -93,12 +93,25 @@ public sealed class NtscFilter
     public static int OutputWidth(int croppedWidth) => (croppedWidth * 7 + 1) / 3;
 
     /// <summary>0 = box-only (blurry, no dot crawl) .. 1 = strong carrier leakage.</summary>
-    public float Sharpness = 0.6f;
+    /// <summary>
+    /// How much of the half-cycle luma detail is let through (0 = luma fully notched at the carrier: soft, no carrier leak;
+    /// 1 = maximum detail and carrier leak). A TV's luma notch sits around 0.5: fine detail survives, edges get mild fringes.
+    /// </summary>
+    public float Sharpness = 0.5f;
+    /// <summary>
+    /// Average the two carrier phases a frame alternates between (the odd-frame dot skip shifts the carrier by 4 master
+    /// clocks, ColorPhase 0 / 8). On a CRT at 60 Hz the eye integrates the two, so the jagged dot crawl largely cancels and
+    /// what remains is the soft color fringing people remember. Off = one field as a camera with a fast shutter would see it.
+    /// </summary>
+    public bool MergeFields = true;
     public bool UseParallel = true;
 
     sealed class Scratch
     {
         public readonly float[] S = new float[Samples + 2 * Pad + 1], C = new float[Samples + 2 * Pad + 1], Q = new float[Samples + 2 * Pad + 1];
+        // second-stage prefix sums of the one-cycle chroma box (box * box = triangle, ~2 carrier cycles wide)
+        public readonly float[] C2 = new float[Samples + 2 * Pad + 1], Q2 = new float[Samples + 2 * Pad + 1];
+        public float[] R = Array.Empty<float>(), G = Array.Empty<float>(), B = Array.Empty<float>();
     }
 
     /// <summary>
@@ -111,18 +124,37 @@ public sealed class NtscFilter
         if (dst.Length < ow * ch) throw new ArgumentException("dst too small");
         int top = o.CropTop, left = o.CropLeft;
         float sh = Sharpness;
+        bool merge = MergeFields;
         if (UseParallel)
-            Parallel.For(0, ch, () => new Scratch(), (row, _, sc) => { Line(idx, colorPhase, top + row, left, cw, ow, sh, dst, row * ow, swapRb, sc); return sc; }, _ => { });
+            Parallel.For(0, ch, () => new Scratch(), (row, _, sc) => { Line(idx, colorPhase, merge, top + row, left, cw, ow, sh, dst, row * ow, swapRb, sc); return sc; }, _ => { });
         else
         {
             var sc = new Scratch();
-            for (int row = 0; row < ch; row++) Line(idx, colorPhase, top + row, left, cw, ow, sh, dst, row * ow, swapRb, sc);
+            for (int row = 0; row < ch; row++) Line(idx, colorPhase, merge, top + row, left, cw, ow, sh, dst, row * ow, swapRb, sc);
         }
     }
 
-    static void Line(ushort[] idx, int colorPhase, int y, int left, int cw, int ow, float sharp, uint[] dst, int dOff, bool swapRb, Scratch sc)
+    static void Line(ushort[] idx, int colorPhase, bool merge, int y, int left, int cw, int ow, float sharp, uint[] dst, int dOff, bool swapRb, Scratch sc)
     {
-        float[] ps = sc.S, pc = sc.C, pq = sc.Q;
+        if (sc.R.Length < ow) { sc.R = new float[ow]; sc.G = new float[ow]; sc.B = new float[ow]; }
+        Array.Clear(sc.R, 0, ow); Array.Clear(sc.G, 0, ow); Array.Clear(sc.B, 0, ow);
+        Decode(idx, colorPhase, y, left, cw, ow, sharp, sc, merge ? 0.5f : 1f);
+        if (merge) Decode(idx, colorPhase ^ 8, y, left, cw, ow, sharp, sc, 0.5f);
+        var gam = Gamma;
+        float[] rr = sc.R, gg = sc.G, bb = sc.B;
+        for (int j = 0; j < ow; j++)
+        {
+            uint R = gam[Math.Clamp((int)(rr[j] * 255f + 128.5f), 0, 1023)];
+            uint G = gam[Math.Clamp((int)(gg[j] * 255f + 128.5f), 0, 1023)];
+            uint B = gam[Math.Clamp((int)(bb[j] * 255f + 128.5f), 0, 1023)];
+            dst[dOff + j] = swapRb ? 0xFF000000u | (B << 16) | (G << 8) | R : 0xFF000000u | (R << 16) | (G << 8) | B;
+        }
+    }
+
+    /// <summary>Synthesises one scanline at the given frame carrier phase and adds weight * decoded RGB into sc.R/G/B.</summary>
+    static void Decode(ushort[] idx, int colorPhase, int y, int left, int cw, int ow, float sharp, Scratch sc, float weight)
+    {
+        float[] ps = sc.S, pc = sc.C, pq = sc.Q, pc2 = sc.C2, pq2 = sc.Q2;
         int P0 = (y * 8 + colorPhase) % 12, ph0 = P0 / 4;
         float cs = 0, cc = 0, cq = 0;
         int k = Pad; // prefix index of the first real sample; ps[0..Pad] stay 0
@@ -142,28 +174,36 @@ public sealed class NtscFilter
             }
             if (++ph == 3) ph = 0;
         }
+        int end = k + Pad;
         for (int e = 1; e <= Pad; e++) { ps[k + e] = cs; pc[k + e] = cc; pq[k + e] = cq; }
+        // Second stage: prefix sums of the one-cycle box output, so a second box gives a triangle (2 cycles, ~0.6 MHz
+        // chroma bandwidth, close to a TV's Q channel; the one-cycle box alone is ~2x wider and turns every luma edge
+        // into a sharp rainbow).
+        float a2 = 0, b2 = 0;
+        pc2[0] = pq2[0] = 0;
+        for (int n = 1; n <= end; n++)
+        {
+            int lo = Math.Max(n - 6, 0), hi = Math.Min(n + 6, end);
+            a2 += pc[hi] - pc[lo]; b2 += pq[hi] - pq[lo];
+            pc2[n] = a2; pq2[n] = b2;
+        }
 
         float m00 = _m00, m01 = _m01, m10 = _m10, m11 = _m11;
-        var gam = Gamma;
+        float[] rr = sc.R, gg = sc.G, bb = sc.B;
         for (int j = 0; j < ow; j++)
         {
             int n = left * 4 + (int)((long)(2 * j + 1) * cw * 4 / (2L * ow)) + Pad; // prefix-array index of the window centre
             float s12 = ps[n + 6] - ps[n - 6], s4 = ps[n + 2] - ps[n - 2];
             float y12 = s12 * (1f / 12f), y4 = s4 * 0.25f;
-            float i0 = (pc[n + 6] - pc[n - 6]) * (1f / 6f), q0 = (pq[n + 6] - pq[n - 6]) * (1f / 6f);
+            float i0 = (pc2[n + 6] - pc2[n - 6]) * (1f / 72f), q0 = (pq2[n + 6] - pq2[n - 6]) * (1f / 72f);
             // Sharper luma: the 4-sample mean minus the carrier estimated from the (blurrier) chroma. Exact on flat areas;
-            // on edges the estimate is wrong, and the leftover is the dot-crawl fringe.
+            // on edges the estimate is off, and the leftover is the dot-crawl fringe.
             int cp = (P0 + n - Pad) % 12;
             float Y = y12 + sharp * (y4 - (i0 * BoxCos4[cp] + q0 * BoxSin4[cp]) - y12);
             float I = m00 * i0 + m01 * q0, Q = m10 * i0 + m11 * q0;
-            float r = Y + 0.956f * I + 0.621f * Q;
-            float g = Y - 0.272f * I - 0.647f * Q;
-            float bl = Y - 1.106f * I + 1.703f * Q;
-            uint R = gam[Math.Clamp((int)(r * 255f + 128.5f), 0, 1023)];
-            uint G = gam[Math.Clamp((int)(g * 255f + 128.5f), 0, 1023)];
-            uint B = gam[Math.Clamp((int)(bl * 255f + 128.5f), 0, 1023)];
-            dst[dOff + j] = swapRb ? 0xFF000000u | (B << 16) | (G << 8) | R : 0xFF000000u | (R << 16) | (G << 8) | B;
+            rr[j] += weight * (Y + 0.956f * I + 0.621f * Q);
+            gg[j] += weight * (Y - 0.272f * I - 0.647f * Q);
+            bb[j] += weight * (Y - 1.106f * I + 1.703f * Q);
         }
     }
 }

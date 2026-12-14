@@ -7,6 +7,7 @@ public sealed partial class MainForm
 {
     readonly Dictionary<AspectMode, ToolStripMenuItem> _aspectItems = new();
     readonly Dictionary<FilterMode, ToolStripMenuItem> _filterItems = new();
+    readonly ToolStripMenuItem _ntscMergeItem = new("NTSC: blend alternate fields (as seen on a CRT)");
     readonly ToolStripMenuItem _fullscreenItem = new("&Fullscreen") { ShortcutKeyDisplayString = "F11 / Alt+Enter" };
     bool _fullscreen;
     FormBorderStyle _savedBorder;
@@ -33,6 +34,9 @@ public sealed partial class MainForm
             _filterItems[m] = it;
             filter.DropDownItems.Add(it);
         }
+        filter.DropDownItems.Add(new ToolStripSeparator());
+        _ntscMergeItem.Click += (_, _) => UpdateDisplay(o => o.NtscMergeFields = !o.NtscMergeFields);
+        filter.DropDownItems.Add(_ntscMergeItem);
         view.DropDownItems.Add(aspect);
         view.DropDownItems.Add(filter);
         view.DropDownItems.Add(new ToolStripMenuItem("&Display settings (overscan, scanlines)...", null, (_, _) => ShowDisplayDialog()));
@@ -58,6 +62,7 @@ public sealed partial class MainForm
         foreach (var (m, it) in _aspectItems) it.Checked = m == o.Aspect;
         foreach (var (m, it) in _filterItems) it.Checked = m == o.Filter;
         _integer.Checked = o.IntegerScaling;
+        _ntscMergeItem.Checked = o.NtscMergeFields;
     }
 
     /// <summary>Applies a change to a copy of the display options, then stores, persists on exit and redraws.</summary>
