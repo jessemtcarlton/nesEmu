@@ -88,11 +88,12 @@ public sealed partial class EmulatorHost
 
     /// <summary>
     /// The swap chain's frame-latency waitable object is a semaphore that is released once per retired present. Unlocked
-    /// (timer pacing: speed != 100%, unlimited, fast-forward, rewind...) nothing waits on it, so its count used to grow by
-    /// one per present; back at 100% the locked loop drained only 8, every remaining count let a "vblank wait" return at
+    /// (timer pacing: speed != 100%, unlimited, fast-forward, rewind...) nothing waits on it, so its count grows by one per
+    /// present; back at 100% the locked loop used to drain only 8, every remaining count let a "vblank wait" return at
     /// once, frames were presented ahead of the display and queued, and from then on exactly one frame per vblank kept
-    /// that queue (up to ~1 s of input lag) full forever - surviving reset/power cycle. Consuming the signals (non-blocking)
-    /// after every unlocked present, and fully on entering the lock, keeps the queue at its intended depth of one.
+    /// that queue (up to ~1 s of input lag) full forever - surviving reset/power cycle. Draining it completely on entering
+    /// the lock starts the locked loop with an empty queue. (Do not consume it while unlocked: once the app waits on the
+    /// object, DXGI holds later Present(0) calls until the vblank, which capped unlimited speed at 60 fps.)
     /// </summary>
     static void DrainVBlankSignals(IFramePresenter p)
     {
@@ -124,7 +125,6 @@ public sealed partial class EmulatorHost
         if (p is not { Active: true }) return;
         long t0 = Stopwatch.GetTimestamp();
         p.Present(lockedFrame ? _pacer.Interval : 0, Sync == SyncMode.Vrr);
-        if (!lockedFrame) DrainVBlankSignals(p);
         _trPresent = Stopwatch.GetTimestamp(); // absolute QPC: comparable with DWM vblank times
         _trPresentUs = (int)Math.Min(1 << 20, (_trPresent - t0) * 1000000 / Stopwatch.Frequency);
         Stats?.Present(_trPresent / (double)Stopwatch.Frequency);
