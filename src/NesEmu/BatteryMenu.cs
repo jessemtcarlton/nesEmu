@@ -1,0 +1,58 @@
+using System.Diagnostics;
+
+namespace NesEmu;
+
+/// <summary>File > Battery Save submenu: import / export the current game's .sav and open the saves folder.</summary>
+public static class BatteryMenu
+{
+    public static ToolStripMenuItem Build(Form owner, EmulatorHost host, Action<string> status)
+    {
+        var root = new ToolStripMenuItem("&Battery Save");
+        var export = new ToolStripMenuItem("&Export...", null, (_, _) => Export(owner, host, status));
+        var import = new ToolStripMenuItem("&Import...", null, (_, _) => Import(owner, host, status));
+        var open = new ToolStripMenuItem("&Open saves folder", null, (_, _) => OpenFolder(status));
+        root.DropDownItems.AddRange(new ToolStripItem[] { export, import, new ToolStripSeparator(), open });
+        root.DropDownOpening += (_, _) => export.Enabled = import.Enabled = host.HasBattery;
+        return root;
+    }
+
+    static void Export(Form owner, EmulatorHost host, Action<string> status)
+    {
+        var data = host.GetBatteryBytes();
+        if (data == null) { status("This game has no battery save"); return; }
+        using var dlg = new SaveFileDialog { Filter = "Battery save (*.sav)|*.sav|All files (*.*)|*.*", FileName = host.RomName + ".sav", Title = "Export battery save" };
+        if (dlg.ShowDialog(owner) != DialogResult.OK) return;
+        try { File.WriteAllBytes(dlg.FileName, data); status("Exported battery save to " + dlg.FileName); }
+        catch (Exception ex) { MessageBox.Show(owner, "Export failed:\n\n" + ex.Message, "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+    }
+
+    static void Import(Form owner, EmulatorHost host, Action<string> status)
+    {
+        if (!host.HasBattery) { status("This game has no battery save"); return; }
+        using var dlg = new OpenFileDialog { Filter = "Battery save (*.sav)|*.sav|All files (*.*)|*.*", Title = "Import battery save" };
+        if (dlg.ShowDialog(owner) != DialogResult.OK) return;
+        try
+        {
+            var data = File.ReadAllBytes(dlg.FileName);
+            if (data.Length != host.BatterySize)
+            {
+                MessageBox.Show(owner, $"This file is {data.Length} bytes but the current game's battery RAM is {host.BatterySize} bytes.", "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            if (MessageBox.Show(owner, "Overwrite the current save of \"" + host.RomName + "\" and reset the game?", "NesEmu", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
+            host.ImportBattery(data);
+            status("Imported battery save");
+        }
+        catch (Exception ex) { MessageBox.Show(owner, "Import failed:\n\n" + ex.Message, "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+    }
+
+    static void OpenFolder(Action<string> status)
+    {
+        try
+        {
+            Directory.CreateDirectory(Settings.SaveDir);
+            Process.Start(new ProcessStartInfo("explorer.exe", "\"" + Settings.SaveDir + "\"") { UseShellExecute = true });
+        }
+        catch (Exception ex) { status("Cannot open folder: " + ex.Message); }
+    }
+}

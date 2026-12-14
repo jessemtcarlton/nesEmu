@@ -113,6 +113,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             if (cart == null || !cart.HasBattery || _saveFile == null) return;
             Directory.CreateDirectory(_saveDir);
             File.WriteAllBytes(_saveFile, cart.Mapper.SaveRam);
+            _lastSaved = (byte[])cart.Mapper.SaveRam.Clone();
         }
         catch { }
     }
@@ -139,6 +140,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 }
             }
             catch { }
+            SnapshotBattery();
             UserPaused = false;
             Nes.Apu.ReadSamples(_sampleBuf); // drop stale audio
             new Span<uint>(_pix, W * H).Clear();
@@ -364,6 +366,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 continue;
             }
             AudioWrite(n);
+            BatteryTick();
             _redraw = false;
             Present(false);
 

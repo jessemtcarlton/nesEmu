@@ -58,6 +58,7 @@ public sealed partial class EmulatorHost : IDisposable
             if (cart == null || !cart.HasBattery || RomPath == null) return;
             Directory.CreateDirectory(Settings.SaveDir);
             File.WriteAllBytes(SavePath(RomPath), cart.Mapper.SaveRam);
+            _lastSaved = (byte[])cart.Mapper.SaveRam.Clone();
         }
         catch { }
     }
@@ -112,6 +113,7 @@ public sealed partial class EmulatorHost : IDisposable
                 }
             }
             catch { }
+            SnapshotBattery();
             lock (FrontLock) Array.Clear(Front);
             Paused = false;
             Interlocked.Exchange(ref FramesRun, 0);
@@ -170,6 +172,7 @@ public sealed partial class EmulatorHost : IDisposable
                 Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4);
             if (!frameDone) { FrameReady?.Invoke(); continue; } // stopped mid-frame by the debugger
             Interlocked.Increment(ref FramesRun);
+            BatteryTick();
             _audio?.Pump();
             long t = sw.ElapsedTicks;
             if (t - lastNotify >= freq / 60) { lastNotify = t; FrameReady?.Invoke(); }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 6-11 Auto Backup: battery saves, save states and preferences; no caches, rewind data or the (device specific) library list. -->
+<full-backup-content>
+  <include domain="file" path="." />
+  <exclude domain="file" path="rewind" />
+  <exclude domain="file" path="library.json" />
+  <exclude domain="file" path=".cache" />
+  <exclude domain="cache" path="." />
+  <include domain="sharedpref" path="." />
+</full-backup-content>

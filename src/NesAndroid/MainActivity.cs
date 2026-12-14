@@ -52,7 +52,7 @@ public sealed class GameLayout : FrameLayout
     ScreenOrientation = ScreenOrientation.Unspecified)]
 public class MainActivity : Activity
 {
-    const int RequestOpen = 1;
+    const int RequestOpen = 1, RequestLibrary = 70;
     const string Prefs = "nesemu", PrefUri = "last_uri", PrefFps = "show_fps", PrefRewind = "rewind";
 
     readonly InputState _input = new();
@@ -126,6 +126,7 @@ public class MainActivity : Activity
 
         _host.Start();
         LoadLastRom();
+        if (!_host.IsLoaded) StartActivityForResult(new Intent(this, typeof(LibraryActivity)), RequestLibrary);
     }
 
     void ApplyImmersive()
@@ -195,6 +196,12 @@ public class MainActivity : Activity
         m.Add(0, 3, 2, _host.UserPaused ? "Resume" : "Pause")!.SetEnabled(_host.IsLoaded);
         m.Add(0, 4, 3, _showFps ? "Hide FPS" : "Show FPS");
         m.Add(0, 7, 3, "Rewind enabled")!.SetCheckable(true)!.SetChecked(_host.RewindEnabled);
+        m.Add(0, 70, 6, "Library…");
+        var bs = m.AddSubMenu(0, 71, 6, "Battery save…")!;
+        bs.Add(0, 710, 0, "Export this game's save…")!.SetEnabled(_host.HasBattery);
+        bs.Add(0, 711, 1, "Import into this game…")!.SetEnabled(_host.HasBattery);
+        bs.Add(0, 712, 2, "Export all saves (.zip)…");
+        bs.Add(0, 713, 3, "Import all saves (.zip)…");
         m.Add(0, 9, 6, "Controllers…");
         m.Add(0, 8, 7, "Debug");
         var ss = m.AddSubMenu(0, 5, 4, "Save State")!;
@@ -205,6 +212,11 @@ public class MainActivity : Activity
             switch (e.Item!.ItemId)
             {
                 case 1: OpenRomPicker(); break;
+                case 70: StartActivityForResult(new Intent(this, typeof(LibraryActivity)), RequestLibrary); break;
+                case 710: BatteryTransfer.Start(this, _host, BatteryTransfer.ReqExportOne); break;
+                case 711: BatteryTransfer.Start(this, _host, BatteryTransfer.ReqImportOne); break;
+                case 712: BatteryTransfer.Start(this, _host, BatteryTransfer.ReqExportAll); break;
+                case 713: BatteryTransfer.Start(this, _host, BatteryTransfer.ReqImportAll); break;
                 case 9: StartActivity(new Intent(this, typeof(ControllerSetupActivity))); break;
                 case 8: StartActivity(new Intent(this, typeof(NesAndroid.Debug.DebugActivity))); break;
                 case 2: _host.Reset(); break;
@@ -269,6 +281,14 @@ public class MainActivity : Activity
     protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
     {
         base.OnActivityResult(requestCode, resultCode, data);
+        if (BatteryTransfer.HandleResult(this, _host, requestCode, resultCode, data)) return;
+        if (requestCode == RequestLibrary && resultCode == Result.Ok && data != null)
+        {
+            if (data.GetBooleanExtra(LibraryActivity.ExtraPick, false)) { OpenRomPicker(); return; }
+            if (data.Data != null && LoadRomFromUri(data.Data))
+                GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutString(PrefUri, data.Data.ToString())!.Apply();
+            return;
+        }
         if (requestCode != RequestOpen || resultCode != Result.Ok || data?.Data == null) return;
         var uri = data.Data;
         try { ContentResolver!.TakePersistableUriPermission(uri, ActivityFlags.GrantReadUriPermission); } catch { }
@@ -311,6 +331,7 @@ public class MainActivity : Activity
                 bytes = ms.ToArray();
             }
             _host.LoadRom(bytes, name);
+            LibraryStore.Touch(this, uri.ToString()!, name);
             UpdateOpenButton();
             return true;
         }
