@@ -297,6 +297,50 @@ static class Program
         finally { form.TestAnswer = null; _selftestErrors = null; }
     }
 
+    /// <summary>Selftest part 4: Input > Controllers opens (each tab captured), a hotkey edited in it applies through OK (bindings,
+    /// key dispatch, menu text, settings), Cancel changes nothing, and the defaults come back.</summary>
+    static int ControllersTest(MainForm form, EmulatorHost host, Action<Form, string> shot)
+    {
+        _selftestErrors = new();
+        try
+        {
+            int fail = 0;
+            void Check(bool ok, string what) { if (!ok) { fail++; Console.Error.WriteLine("selftest: controllers: FAIL " + what); } }
+            var devs = host.Input.Devices.Connected;
+            Console.WriteLine($"selftest: controllers connected: {devs.Length}" + (devs.Length > 0 ? " (" + string.Join(", ", devs.Select(d => d.Name)) + ")" : "") +
+                              (host.Input.Devices.Status.Length > 0 ? " - " + host.Input.Devices.Status : ""));
+            var dlg = form.ShowControllers(false);
+            Pump(300);
+            string[] names = { "players", "buttons", "hotkeys" };
+            for (int t = 0; t < names.Length; t++) { dlg.TestSelectTab(t); Pump(150); shot(dlg, "controllers-" + names[t]); }
+            dlg.TestSetBind(new BindTarget(BindTarget.HotkeyTable, (int)Hotkey.Pause, 1), Bind.Key(0x70)); // F1
+            dlg.TestSetBind(new BindTarget(BindTarget.Keyboard1, (int)NesButton.B, 1), Bind.Key('X'));     // conflicts with A
+            Pump(100);
+            Check(dlg.TestConflictText.Contains("Keyboard 1: A"), "conflict shown: " + dlg.TestConflictText);
+            shot(dlg, "controllers-conflict");
+            dlg.TestOk();
+            Pump(200);
+            Check(dlg.IsDisposed, "dialog closed");
+            var m = form.InputBindings;
+            Check(m.Hotkeys[(int)Hotkey.Pause, 1] == Bind.Key(0x70), "edited hotkey applied");
+            Check(host.Input.Resolver.MatchKey(0x70, 0, false) == (int)Hotkey.Pause, "key dispatch uses the new binding");
+            Check(form.AppSettings.InputMap?.Hotkeys["Pause"].Contains("F1") == true, "settings hold the binding");
+            Check(form.PauseMenuText.Contains("F1"), "menu shows the binding: " + form.PauseMenuText);
+            dlg = form.ShowControllers(false);
+            Pump(100);
+            dlg.TestSetBind(new BindTarget(BindTarget.HotkeyTable, (int)Hotkey.Pause, 0), default);
+            dlg.Close();
+            Pump(200);
+            Check(form.InputBindings.Hotkeys[(int)Hotkey.Pause, 0] == Bind.Key('P'), "Cancel keeps the bindings");
+            form.SetInputMap(InputMap.Defaults());
+            Check(host.Input.Resolver.MatchKey(0x70, 0, false) < 0 && host.Input.Resolver.MatchKey('P', 0, false) == (int)Hotkey.Pause, "defaults restored");
+            Check(_selftestErrors.Count == 0, "no errors");
+            Console.WriteLine("selftest: controllers dialog " + (fail == 0 ? "ok" : fail + " failures"));
+            return fail == 0 ? 0 : 30;
+        }
+        finally { _selftestErrors = null; }
+    }
+
     static int SelfTest(MainForm form, EmulatorHost host, string rom, string outDir, string? lua = null)
     {
         Directory.CreateDirectory(outDir);
@@ -363,6 +407,7 @@ static class Program
         foreach (var v in form.OpenViewers.ToList()) v.Close();
         if (LibraryShots(form, host, rom, outDir, Shot) is int libFail and > 0) return libFail;
         if (PatchedGameTest(form, host, rom, Shot) is int patchFail and > 0) return patchFail;
+        if (ControllersTest(form, host, Shot) is int ctlFail and > 0) return ctlFail;
         Console.WriteLine($"selftest ok: frames={host.FramesRun} out={outDir}");
         form.Close();
         return 0;

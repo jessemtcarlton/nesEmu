@@ -47,6 +47,8 @@ public sealed partial class EmulatorHost : IDisposable
     public event Action<string>? Error;
 
     readonly Input _input = new();
+    /// <summary>Keyboard / controller input and its bindings (the devices start on the UI thread, see MainForm.InitInput).</summary>
+    public Input Input => _input;
     /// <summary>Live host input (keyboard/gamepad poll + mouse); one <see cref="PortInput"/> is sampled per emulated frame.</summary>
     public readonly InputSampler Sampler = new();
     /// <summary>Mouse button state for the Arkanoid button (set by the display control).</summary>

@@ -1,4 +1,4 @@
-﻿using System.IO.Compression;
+using System.IO.Compression;
 using System.Text;
 using NesCore;
 
@@ -64,6 +64,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "debugtest2" => DebugTest2.Run(args),
     "inputtest" => InputTest.Run(),
     "androidinputtest" => AndroidInputTest.Run(),
+    "inputmaptest" => InputMapTest.Run(),
     "movietest" => MovieTest.Run(args),
     "netplaytest" => NetplayTest.Run(args),
     "luatest" => LuaTest.Run(args),

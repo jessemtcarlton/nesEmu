@@ -20,7 +20,14 @@ public sealed partial class MainForm : Form
     readonly Dictionary<int, ToolStripMenuItem> _expItems = new(), _turboItems = new();
     readonly ToolStripMenuItem _fourScore = new("Four Score (4 players, NES)") { CheckOnClick = true };
     readonly ToolStripMenuItem _autoDevices = new("Auto-select devices from ROM") { CheckOnClick = true };
-    readonly ToolStripMenuItem _ffToggle = new("Toggle fast forward") { ShortcutKeyDisplayString = "`" };
+    readonly ToolStripMenuItem _ffToggle = new("Toggle fast forward");
+    // items whose shortcut text follows the hotkey bindings (RefreshInputTexts)
+    readonly ToolStripMenuItem _saveItem = new("&Save State"), _loadItem = new("&Load State"), _resetItem = new("&Reset"), _powerItem = new("Power &Cycle"),
+        _slowItem = new("Toggle slow motion"), _ffHoldItem = new("") { Enabled = false }, _rewindItem = new("") { CheckOnClick = true },
+        _turboMenu = new(""), _micItem = new("") { Enabled = false };
+    InputMap _inputMap = InputMap.Defaults();
+    readonly System.Windows.Forms.Timer _padHotTimer = new() { Interval = 15 };
+    bool _controllersOpen;
     readonly ToolStripMenuItem _integer = new("Integer scaling") { CheckOnClick = true };
     readonly ToolStripMenuItem _showFps = new("Show FPS") { CheckOnClick = true };
     readonly System.Windows.Forms.Timer _titleTimer = new() { Interval = 100 };
@@ -42,6 +49,7 @@ public sealed partial class MainForm : Form
         Text = "NesEmu";
         PaletteUi.ApplySettings(settings);
         KeyPreview = true;
+        InitInput();
         AllowDrop = true;
 
         _display = new DisplayControl(host) { Dock = DockStyle.Fill, Options = settings.Display, ShowFps = settings.ShowFps };
@@ -102,13 +110,15 @@ public sealed partial class MainForm : Form
         file.DropDownItems.Add(new ToolStripMenuItem("&Library...", null, (_, _) => ShowLibrary()) { ShortcutKeys = Keys.Control | Keys.Shift | Keys.O });
         file.DropDownItems.Add(_recent);
         file.DropDownItems.Add(new ToolStripSeparator());
-        file.DropDownItems.Add(new ToolStripMenuItem("&Save State", null, (_, _) => DoSaveState()) { ShortcutKeys = Keys.F5 });
-        file.DropDownItems.Add(new ToolStripMenuItem("&Load State", null, (_, _) => DoLoadState()) { ShortcutKeys = Keys.F7 });
+        _saveItem.Click += (_, _) => DoSaveState();
+        _loadItem.Click += (_, _) => DoLoadState();
+        file.DropDownItems.Add(_saveItem);
+        file.DropDownItems.Add(_loadItem);
         var slotMenu = new ToolStripMenuItem("S&tate Slot");
         for (int i = 0; i < 10; i++)
         {
             int sl = i;
-            var it = new ToolStripMenuItem($"Slot {i}", null, (_, _) => SelectSlot(sl)) { ShortcutKeyDisplayString = i.ToString() };
+            var it = new ToolStripMenuItem($"Slot {i}", null, (_, _) => SelectSlot(sl));
             _slotItems[i] = it;
             slotMenu.DropDownItems.Add(it);
         }
@@ -121,12 +131,12 @@ public sealed partial class MainForm : Form
         file.DropDownOpening += (_, _) => { RebuildRecent(); RebuildPatchMenu(); };
 
         var emu = new ToolStripMenuItem("&Emulation");
-        _pause.ShortcutKeyDisplayString = "P";
         _pause.Click += (_, _) => TogglePause();
         emu.DropDownItems.Add(_pause);
-        emu.DropDownItems.Add(new ToolStripMenuItem("&Reset", null, (_, _) => Host.Reset()) { ShortcutKeys = Keys.Control | Keys.R });
-        emu.DropDownItems.Add(new ToolStripMenuItem("Power &Cycle", null, (_, _) => Host.PowerCycle()));
-        _frameAdvance.ShortcutKeys = Keys.F6;
+        _resetItem.Click += (_, _) => Host.Reset();
+        _powerItem.Click += (_, _) => Host.PowerCycle();
+        emu.DropDownItems.Add(_resetItem);
+        emu.DropDownItems.Add(_powerItem);
         _frameAdvance.Click += (_, _) => { if (Host.Paused) Host.StepFrame(); };
         emu.DropDownItems.Add(_frameAdvance);
         emu.DropDownItems.Add(new ToolStripSeparator());
@@ -160,21 +170,22 @@ public sealed partial class MainForm : Form
         speed.DropDownItems.Add(skip);
         _ffToggle.Click += (_, _) => ToggleFastForward();
         speed.DropDownItems.Add(_ffToggle);
-        speed.DropDownItems.Add(new ToolStripMenuItem("Hold Tab = fast forward") { Enabled = false });
+        speed.DropDownItems.Add(_ffHoldItem);
         speed.DropDownItems.Add(new ToolStripSeparator());
         var pitch = new ToolStripMenuItem("Pitch-corrected audio at non-1x speed") { CheckOnClick = true, Checked = _settings.PitchCorrectAudio, ToolTipText = "On: fast-forward / slow motion keep the original pitch (time-stretched). Off: muted." };
         Host.PitchCorrectAudio = _settings.PitchCorrectAudio;
         pitch.Click += (_, _) => Host.PitchCorrectAudio = _settings.PitchCorrectAudio = pitch.Checked;
         speed.DropDownItems.Add(pitch);
-        speed.DropDownItems.Add(new ToolStripMenuItem("Toggle slow motion", null, (_, _) => ToggleSlowMo()) { ShortcutKeyDisplayString = "\\" });
+        _slowItem.Click += (_, _) => ToggleSlowMo();
+        speed.DropDownItems.Add(_slowItem);
         Host.FastForwardPercent = _settings.FastForwardSpeed;
         Host.FrameSkip = _settings.FrameSkip;
         emu.DropDownItems.Add(speed);
         emu.DropDownItems.Add(BuildRunAheadMenu());
-        var rewind = new ToolStripMenuItem("Re&wind (hold Backspace)") { CheckOnClick = true, Checked = _settings.RewindEnabled };
+        _rewindItem.Checked = _settings.RewindEnabled;
         Host.RewindEnabled = _settings.RewindEnabled;
-        rewind.Click += (_, _) => { Host.RewindEnabled = _settings.RewindEnabled = rewind.Checked; };
-        emu.DropDownItems.Add(rewind);
+        _rewindItem.Click += (_, _) => { Host.RewindEnabled = _settings.RewindEnabled = _rewindItem.Checked; };
+        emu.DropDownItems.Add(_rewindItem);
         var vsDip = PaletteUi.BuildVsItem(this, () => Host.Nes.Vs);
         emu.DropDownItems.Add(vsDip);
         emu.DropDownOpening += (_, _) => { vsDip.Enabled = Host.Nes.Vs != null; _frameAdvance.Enabled = Host.Paused; UpdatePauseText(); };
@@ -218,6 +229,8 @@ public sealed partial class MainForm : Form
         dbg.DropDownItems.Add(new ToolStripMenuItem("&Audio Viewer", null, (_, _) => ShowAudio()));
 
         var input = new ToolStripMenuItem("&Input");
+        input.DropDownItems.Add(new ToolStripMenuItem("&Controllers, buttons && hotkeys...", null, (_, _) => ShowControllers()));
+        input.DropDownItems.Add(new ToolStripSeparator());
         var devNames = new[] { "Controller", "Zapper (mouse: left = shoot, right = shoot off-screen)", "Arkanoid paddle (mouse X, left click = button)", "Power Pad side A (keys 1-4 / Q-R / A-F)", "Power Pad side B (keys 1-4 / Q-R / A-F)" };
         for (int port = 0; port < 2; port++)
         {
@@ -246,7 +259,7 @@ public sealed partial class MainForm : Form
         _autoDevices.Checked = _settings.AutoDevices;
         input.DropDownItems.Add(_autoDevices);
         input.DropDownItems.Add(new ToolStripSeparator());
-        var turbo = new ToolStripMenuItem("Turbo rate (S = turbo A, A = turbo B, gamepad Y / RB)");
+        var turbo = _turboMenu;
         foreach (int hz in new[] { 30, 20, 15, 10 })
         {
             int r = hz;
@@ -255,7 +268,7 @@ public sealed partial class MainForm : Form
             turbo.DropDownItems.Add(it);
         }
         input.DropDownItems.Add(turbo);
-        input.DropDownItems.Add(new ToolStripMenuItem("Microphone: hold M (Famicom player 2 mic)") { Enabled = false });
+        input.DropDownItems.Add(_micItem);
         SetTurbo(_settings.TurboRate);
         if (_settings.ZapperPort != 0 && _settings.Port1 == 0 && _settings.Port2 == 0)
         {
@@ -272,8 +285,8 @@ public sealed partial class MainForm : Form
         var disk = new ToolStripMenuItem("&Disk");
         BuildDiskMenu(disk);
         disk.DropDownOpening += (_, _) => BuildDiskMenu(disk);
-        // F9 must keep working while the menu is closed: keep the shortcut item alive in the dropdown (rebuilt on opening)
         _menu.Items.AddRange(new ToolStripItem[] { file, emu, disk, view, input, tools, BuildNetplayMenu(), dbg });
+        RefreshInputTexts();
     }
 
     // ------------------------------------------------------------------ save states
@@ -293,7 +306,7 @@ public sealed partial class MainForm : Form
 
     void UpdateSlotUi()
     {
-        _slotLabel.Text = "State slot " + _slot + "  (F5 save, F7 load, 0-9 / F8 select)";
+        _slotLabel.Text = "State slot " + _slot + SlotHint();
         for (int i = 0; i < 10; i++) _slotItems[i].Checked = i == _slot;
     }
 
@@ -400,13 +413,7 @@ public sealed partial class MainForm : Form
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
         if (HandleDisplayKey(keyData)) return true;
-        if (keyData == Keys.P) { TogglePause(); return true; }
-        if (keyData == Keys.Oem5) { ToggleSlowMo(); return true; }
-        if (keyData == Keys.Oemtilde || keyData == (Keys.Shift | Keys.Tab)) { ToggleFastForward(); return true; }
-        var ic = Host.Nes.InputConfig;
-        bool padKeys = ic.Port1 is PortDevice.PowerPadA or PortDevice.PowerPadB || ic.Port2 is PortDevice.PowerPadA or PortDevice.PowerPadB; // digits are mat buttons then
-        if (keyData >= Keys.D0 && keyData <= Keys.D9 && !padKeys) { SelectSlot(keyData - Keys.D0); return true; }
-        if (keyData == Keys.F8) { SelectSlot((_slot + 1) % 10); return true; }
+        if (msg.Msg is 0x100 or 0x104 && HandleHotkeyKey(keyData)) return true; // WM_KEYDOWN / WM_SYSKEYDOWN
         return base.ProcessCmdKey(ref msg, keyData);
     }
 
@@ -514,7 +521,7 @@ public sealed partial class MainForm : Form
             int s = i;
             disk.DropDownItems.Add(new ToolStripMenuItem($"Insert disk {(s / 2) + 1} side {(char)('A' + (s & 1))}", null, (_, _) => Host.InsertDisk(s)) { Checked = cur == s });
         }
-        disk.DropDownItems.Add(new ToolStripMenuItem("&Switch side / next disk", null, (_, _) => Host.NextDiskSide()) { ShortcutKeys = Keys.F9, Enabled = sides > 0 });
+        disk.DropDownItems.Add(new ToolStripMenuItem("&Switch side / next disk", null, (_, _) => Host.NextDiskSide()) { ShortcutKeyDisplayString = _inputMap.HotkeyText(Hotkey.SwitchDiskSide), Enabled = sides > 0 });
         disk.DropDownItems.Add(new ToolStripSeparator());
         disk.DropDownItems.Add(new ToolStripMenuItem("Set FDS &BIOS...", null, (_, _) => LocateBios(false)));
     }

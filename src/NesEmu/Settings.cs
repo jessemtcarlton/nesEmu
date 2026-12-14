@@ -42,7 +42,10 @@ public sealed class Settings
     public bool AutoDevices { get; set; } = true;
     /// <summary>Turbo presses per second: 30, 20, 15 or 10.</summary>
     public int TurboRate { get; set; } = 15;
-    /// <summary>Rewind (hold Backspace) enabled.</summary>
+    /// <summary>Controller / keyboard / hotkey bindings and player assignment (see InputMap). Null in settings files written before
+    /// remapping existed: those load with the original fixed keys.</summary>
+    public InputMapSettings? InputMap { get; set; }
+    /// <summary>Rewind (hold the rewind hotkey, Backspace by default) enabled.</summary>
     public bool RewindEnabled { get; set; } = true;
     /// <summary>Draw more than 8 sprites per scanline (reduces flicker; flags/timing unchanged).</summary>
     public bool RemoveSpriteLimit { get; set; }
@@ -78,6 +81,9 @@ public sealed class Settings
     public static string ScreenshotDir => Path.Combine(Dir, "Screenshots");
     public static string SaveDir => Path.Combine(Dir, "saves");
 
+    /// <summary>Indented; '+' and quotes in binding texts ("Pad Back+RB") written as they are, not \u escapes.</summary>
+    public static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
     public static Settings Load()
     {
         try
@@ -95,7 +101,7 @@ public sealed class Settings
         try
         {
             Directory.CreateDirectory(Dir);
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+            File.WriteAllText(FilePath, JsonSerializer.Serialize(this, JsonOptions));
         }
         catch { }
     }

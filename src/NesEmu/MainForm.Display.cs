@@ -11,7 +11,8 @@ public sealed partial class MainForm
     readonly ToolStripMenuItem _curvatureItem = new("CRT: curved screen (Direct3D)");
     readonly ToolStripMenuItem _rendD3d = new("&Direct3D 11 (GPU shaders, vsync)"), _rendGdi = new("&GDI (CPU)");
     readonly Dictionary<EmulatorHost.SyncMode, ToolStripMenuItem> _syncItems = new();
-    readonly ToolStripMenuItem _fullscreenItem = new("&Fullscreen") { ShortcutKeyDisplayString = "F11 / Alt+Enter" };
+    readonly ToolStripMenuItem _fullscreenItem = new("&Fullscreen");
+    readonly ToolStripMenuItem _shotItem = new("Sc&reenshot"), _shotFItem = new("Screenshot (&filtered)");
     bool _fullscreen;
     FormBorderStyle _savedBorder;
     FormWindowState _savedState;
@@ -68,8 +69,10 @@ public sealed partial class MainForm
 
     void AddScreenshotMenu(ToolStripMenuItem file)
     {
-        file.DropDownItems.Add(new ToolStripMenuItem("Sc&reenshot", null, (_, _) => TakeScreenshot(false)) { ShortcutKeyDisplayString = "F12" });
-        file.DropDownItems.Add(new ToolStripMenuItem("Screenshot (&filtered)", null, (_, _) => TakeScreenshot(true)) { ShortcutKeyDisplayString = "Shift+F12" });
+        _shotItem.Click += (_, _) => TakeScreenshot(false);
+        _shotFItem.Click += (_, _) => TakeScreenshot(true);
+        file.DropDownItems.Add(_shotItem);
+        file.DropDownItems.Add(_shotFItem);
         file.DropDownItems.Add(new ToolStripMenuItem("Open screenshots folder", null, (_, _) =>
         {
             try { Directory.CreateDirectory(Settings.ScreenshotDir); System.Diagnostics.Process.Start("explorer.exe", Settings.ScreenshotDir); } catch { }
@@ -216,14 +219,8 @@ public sealed partial class MainForm
 
     bool HandleDisplayKey(Keys keyData)
     {
-        switch (keyData)
-        {
-            case Keys.F11:
-            case Keys.Alt | Keys.Enter: ToggleFullscreen(); return true;
-            case Keys.Escape when _fullscreen: ToggleFullscreen(); return true;
-            case Keys.F12: TakeScreenshot(false); return true;
-            case Keys.Shift | Keys.F12: TakeScreenshot(true); return true;
-        }
+        // Esc always leaves fullscreen (fixed); fullscreen / screenshots themselves are hotkeys (MainForm.Input.cs)
+        if (keyData == Keys.Escape && _fullscreen) { ToggleFullscreen(); return true; }
         return false;
     }
 }
