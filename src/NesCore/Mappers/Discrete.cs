@@ -100,7 +100,7 @@ public sealed class MapperMulti : BankedMapper
 
     public override int CpuRead(ushort addr)
     {
-        if ((_m == 225 || _m == 228) && addr >= 0x5000 && addr < 0x6000) return _ram[addr & 3] & 0xF;
+        if ((_m == 225 || _m == 228) && addr >= 0x5000 && addr < 0x6000) return (_ram[addr & 3] & 0xF) | (Nes.OpenBus & 0xF0); // 4-bit RAM: D4-D7 float
         return base.CpuRead(addr);
     }
 

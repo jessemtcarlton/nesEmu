@@ -178,7 +178,7 @@ static class CompatTest
         return h;
     }
 
-    static class Png
+    internal static class Png
     {
         public static void Save(uint[] argb, string path, int w = 256, int h = 240)
         {

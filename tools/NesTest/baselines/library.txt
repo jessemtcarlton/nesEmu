@@ -1,0 +1,301 @@
+# 300 ROMs covering 100 mappers (NesTest baseline pick)
+lib:10-Yard Fight.zip
+lib:15-in-1.zip
+lib:1942.zip
+lib:1943.zip
+lib:260-in-1.zip
+lib:3-D Battles of World Runner, The.zip
+lib:52 Games.zip
+lib:58-in-1.zip
+lib:72-in-1.zip
+lib:720.zip
+lib:8 Eyes.zip
+lib:AD&D Dragon Strike.zip
+lib:AD&D Heroes of the Lance.zip
+lib:AD&D Hillsfar.zip
+lib:AD&D Pool of Radiance.zip
+lib:Abadox.zip
+lib:Action 52.zip
+lib:Addams Family - Pugsley Scavenger Hunt.zip
+lib:Addams Family, The.zip
+lib:Adventures in the Magic Kingdom.zip
+lib:Adventures of Bayou Billy, The.zip
+lib:Adventures of Captain Comic, The.zip
+lib:Adventures of Dino Riki, The.zip
+lib:Adventures of Lolo 2.zip
+lib:Adventures of Lolo 3.zip
+lib:Adventures of Lolo.zip
+lib:Adventures of Rad Gravity, The.zip
+lib:Adventures of Rocky and Bullwinkle and Friends, The.zip
+lib:Adventures of Tom Sawyer.zip
+lib:After Burner.zip
+lib:Air Fortress.zip
+lib:Airwolf.zip
+lib:Alfred Chicken.zip
+lib:Alien 3.zip
+lib:Alien Syndrome.zip
+lib:Alpha Mission.zip
+lib:Amagon.zip
+lib:American Gladiators.zip
+lib:Anticipation.zip
+lib:Archon.zip
+lib:Arkanoid.zip
+lib:Arkista's Ring.zip
+lib:Astyanax.zip
+lib:Athena.zip
+lib:Attack of the Killer Tomatoes.zip
+lib:Baby Boomer.zip
+lib:Back to the Future II & III.zip
+lib:Back to the Future.zip
+lib:Bad Dudes.zip
+lib:Bad Street Brawler.zip
+lib:Barbie.zip
+lib:Bard's Tale, The - Tales of the Unknown.zip
+lib:Barker Bill's Trick Shooting.zip
+lib:Base Wars.zip
+lib:Batman - Return of the Joker.zip
+lib:Batman Returns.zip
+lib:Batman.zip
+lib:Battle Chess.zip
+lib:Battle Tank.zip
+lib:Battle of Olympus, The.zip
+lib:Battleship.zip
+lib:Battletoads.zip
+lib:Beauty and the Beast.zip
+lib:Bee 52.zip
+lib:Beetlejuice.zip
+lib:Bible Buffet.zip
+lib:Big Bird's Hide & Speak.zip
+lib:Big Nose Freaks Out.zip
+lib:Big Nose the Caveman.zip
+lib:Bigfoot.zip
+lib:Black Bass USA, The.zip
+lib:Blades of Steel.zip
+lib:Blue Marlin, The.zip
+lib:Blue Shadow.zip
+lib:Blues Brothers, The.zip
+lib:Bomberman Collection.zip
+lib:Bomberman.zip
+lib:Bonk's Adventure.zip
+lib:Bram Stoker's Dracula.zip
+lib:Bubble Bobble Part 2.zip
+lib:Bucky O'Hare.zip
+lib:Bugs Bunny Birthday Blowout, The.zip
+lib:Bump'n'Jump.zip
+lib:Burai Fighter.zip
+lib:Cabal.zip
+lib:California Games.zip
+lib:Capcom 30-in-1.zip
+lib:Captain America and The Avengers.zip
+lib:Captain Planet and The Planeteers.zip
+lib:Captain Skyhawk.zip
+lib:Castelian.zip
+lib:Castle of Deceit.zip
+lib:Castle of Dragon.zip
+lib:Castlequest.zip
+lib:Castlevania III - Dracula's Curse.zip
+lib:Castlevania.zip
+lib:Challenge of the Dragon.zip
+lib:Cheetah Men II.zip
+lib:Chiller.zip
+lib:Chubby Cherub.zip
+lib:City Connection.zip
+lib:Classic Concentration.zip
+lib:Cliffhanger.zip
+lib:Code Name - Viper.zip
+lib:Color A Dinosaur.zip
+lib:Commando.zip
+lib:Conan.zip
+lib:Contra.zip
+lib:Crystal Mines.zip
+lib:Cybernoid - The Fighting Machine.zip
+lib:Deadly Towers.zip
+lib:Death Race.zip
+lib:Deathbots.zip
+lib:Defender II.zip
+lib:Destination Earthstar.zip
+lib:Dick Tracy.zip
+lib:Dig Dug II.zip
+lib:Digger - The Legend of the Lost City.zip
+lib:Dizzy The Adventurer.zip
+lib:Donkey Kong Classics.zip
+lib:Donkey Kong Country 4.zip
+lib:Donkey Kong Jr. Math.zip
+lib:Donkey Kong Jr..zip
+lib:Donkey Kong.zip
+lib:Double Dare.zip
+lib:Double Dribble.zip
+lib:Double Strike.zip
+lib:Dr. Chaos.zip
+lib:Dragon Power.zip
+lib:Dragon's Lair.zip
+lib:Duck Hunt.zip
+lib:Duck Tales 2.zip
+lib:Duck Tales.zip
+lib:Dudes With Attitude.zip
+lib:Elevator Action.zip
+lib:Excitebike.zip
+lib:F-15 City War.zip
+lib:Fantastic Adventures of Dizzy, The.zip
+lib:Final Fantasy II.zip
+lib:Fire Emblem Gaiden.zip
+lib:Fire Hawk.zip
+lib:Firehouse Rescue.zip
+lib:Fist of the North Star.zip
+lib:Flight of the Intruder.zip
+lib:Friday the 13th.zip
+lib:Galaga.zip
+lib:Gemfire.zip
+lib:Ghostbusters.zip
+lib:Goal! Two.zip
+lib:Gotcha! - The Sport!.zip
+lib:Gradius.zip
+lib:Gyruss.zip
+lib:High Speed.zip
+lib:Hollywood Squares.zip
+lib:Hottaaman no Chitei Tankennder].zip
+lib:Hudson's Adventure Island.zip
+lib:Hydlide.zip
+lib:I Can Remember.zip
+lib:Ice Climber.zip
+lib:Ice Hockey.zip
+lib:Impossible Mission II.zip
+lib:Ironsword - Wizards & Warriors II.zip
+lib:Jaws.zip
+lib:Jeopardy! Junior Edition.zip
+lib:Jeopardy!.zip
+lib:Joust.zip
+lib:Karate Champ.zip
+lib:Klax.zip
+lib:L'Empereur.zip
+lib:Laser Invasion.zip
+lib:Linus Spacehead's Cosmic Crusade.zip
+lib:M.U.S.C.L.E..zip
+lib:Magmax.zip
+lib:Marble Madness.zip
+lib:Mario Bros. Classic.zip
+lib:Menace Beach.zip
+lib:Metal Fighter.zip
+lib:MiG 29 - Soviet Fighter.zip
+lib:Micro Machines.zip
+lib:Millipede.zip
+lib:Mission Cobra.zip
+lib:Moon Ranger.zip
+lib:Mortal Kombat 3 - Special 56 Peoples.zip
+lib:Ms. Pac-Man.zip
+lib:NARC.zip
+lib:Nightmare on Elm Street, A.zip
+lib:Nobunaga's Ambition 2.zip
+lib:Othello.zip
+lib:P'radikus Conflict, The.zip
+lib:Pac-Man.zip
+lib:Pesterminator - The Western Exterminator.zip
+lib:Pinball.zip
+lib:Pinbot.zip
+lib:Popeye.zip
+lib:Punch-Out!!.zip
+lib:Quattro Adventure.zip
+lib:Quattro Arcade.zip
+lib:R.C. Pro-Am 2.zip
+lib:Raid 2020.zip
+lib:Robodemons.zip
+lib:Romance of the Three Kingdoms II.zip
+lib:Secret Scout.zip
+lib:Shinobi.zip
+lib:Shockwave.zip
+lib:Silent Assault.zip
+lib:Skull & Crossbones.zip
+lib:Solar Jetman - Hunt for the Golden Warpship.zip
+lib:Solitaire.zip
+lib:Solstice.zip
+lib:Splatter House - Wanpaku Graffiti.zip
+lib:Street Fighter III.zip
+lib:Stunt Kids.zip
+lib:Sunday Funday.zip
+lib:Super Contra 3.zip
+lib:Super Mario World.zip
+lib:Super Spike V'Ball + Nintendo World Cup.zip
+lib:Tagin' Dragon.zip
+lib:Tekken 2.zip
+lib:Thunder & Lightning.zip
+lib:Trolls on Treasure Island.zip
+lib:TwinBee 3 - Poko Poko Dai Maou.zip
+lib:Ultimate League Soccer.zip
+lib:Ultimate Stuntman.zip
+lib:Uncharted Waters.zip
+lib:Videomation.zip
+lib:Wai Wai World.zip
+lib:Wally Bear and the No Gang.zip
+lib:Wheel of Fortune - Starring Vanna White.zip
+lib:Wheel of Fortune Family Edition.zip
+lib:Who Framed Roger Rabbit.zip
+lib:Wizards & Warriors 3.zip
+lib:Wizards & Warriors.zip
+lib:World Games.zip
+lib:Wrecking Crew.zip
+lib:[NES] - GoodNES V3.23b/AlphaSorted/A/Akira/Akira (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/A/Akuma-kun - Makai no Wana/Akuma-kun - Makai no Wana (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/A/Argus/Argus (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/A/Arkanoid II/Arkanoid II (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/A/Astyanax/Lord of King, The (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/A/Atlantis no Nazo/Atlantis no Nazo (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/A/Auto-Upturn/Auto-Upturn (Sachen) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/B/B-Wings/B-Wings (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/B/Bases Loaded II/Moero!! Pro Yakyuu '88 - Ketteiban (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/B/Bases Loaded/Moero!! Pro Yakyuu (J) (V1.0) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/B/Batman - Return of the Joker/Batman 4 (Unl) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/B/Bio Hazard/Bio Hazard (Unl) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/B/Bio Senshi Dan - Increaser Tono Tatakai/Bio Senshi Dan - Increaser Tono Tatakai (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/C/Castlevania III - Dracula's Curse/Akumajou Densetsu (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/C/Chou Hen/Galactic Crusader (Sachen) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/C/Commando/Senjou no Ookami (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/C/Crazy Climber/Crazy Climber (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/D/Daiku no Gen San 2 - Akage no Dan no Gyakushuu/Daiku no Gen San 2 - Akage no Dan no Gyakushuu (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/D/Demon Sword/Fudou Myouou Den (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/D/Devil Man/Devil Man (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/D/Digital Devil Monogatari - Megami Tensei/Digital Devil Monogatari - Megami Tensei (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/D/Dragon Buster/Dragon Buster (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/D/Dragon Quest VIII/Dragon Quest VIII (ES-1077) (Ch) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/E/Esper Dream 2 - Aratanaru Tatakai/Esper Dream 2 - Aratanaru Tatakai (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/F/Family Mahjong/Family Mahjong (J) (PRG1) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/F/Fantasy Zone (J)/Fantasy Zone (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/F/Fantasy Zone 2 - The Teardrop of Opa-Opa/Fantasy Zone 2 - The Teardrop of Opa-Opa (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/G/Ganbare Goemon Gaiden 2 - Tenka no Zaihou/Ganbare Goemon Gaiden 2 - Tenka no Zaihou (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/G/Ganbare Goemon! - Karakuri Douchuu/Ganbare Goemon! - Karakuri Douchuu (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/H/Holy Diver/Holy Diver (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/I/Image Fight/Image Fight (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/I/Insector X/Queen Bee V (Unl) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/J/Jing Ke Xin Zhuan/Jing Ke Xin Zhuan (Ch) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/J/Jovial Race/Jovial Race (Sachen) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/K/Kid Niki - Radical Ninja/Kaiketsu Yanchamaru (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/K/Kyuukyoku Harikiri Koushien/Kyuukyoku Harikiri Koushien (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/L/Lagrange Point/Lagrange Point (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/L/Life Force/Salamander (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Magical Taruruuto-kun - Fantastic World!!/Magical Taruruuto-kun - Fantastic World!! (J) (PRG0) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Mahjong World/Mahjong World (Sachen) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Moero!! Juudou Warriors/Moero!! Juudou Warriors (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Mortal Kombat II/Mortal Kombat 2 (Unl) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/100-in-1 (MG109) [p1][!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/1000-in-1 [p1][!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/116-in-1 [p1][!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/15-in-1 (DK2) (GA23C8003 PCB) [p1][!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/150-in-1 (Mapper 202) [p1][!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/20-in-1 [a1][p1][!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/20-in-1 [p1][!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/21-in-1 (2006-CA) [p1][!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/260-in-1 [p1][!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/295-in-1 [p1][!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/35-in-1 Happy [p1][!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/6-in-1 (Caltron) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/64-in-1 [p1][!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/76-in-1 [p1][!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/N/Napoleon Senki/Napoleon Senki (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/N/Nintendo World Championships 1990/Nintendo World Championships 1990 (U) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/O/Oeka Kids - Anpanman to Oekaki Shiyou!!/Oeka Kids - Anpanman to Oekaki Shiyou!! (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/P/Power Rangers III/Power Rangers III (Unl) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/Q/Q Boy/Q Boy (Sachen) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/R/Ring King/VS. TKO Boxing (VS) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/S/Street Fighter II - The World Warrior/Mario Fighter III (Unl) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/S/Super Mario Bros. + Tetris + Nintendo World Cup/Super Mario Bros. + Tetris + Nintendo World Cup (E) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/T/Tenka no Goikenban - Mito Koumon/Tenka no Goikenban - Mito Koumon (J) [!].nes
+lib:[NES] - GoodNES V3.23b/AlphaSorted/W/War in The Gulf/War in The Gulf (B) (Unl) [!].nes

@@ -1,0 +1,1747 @@
+{
+  "comment": "NesTest baseline: FNV-1a of CPU RAM and of the 9-bit screen color indices at scanline 240 dot 0 of each listed frame, DiffTest.DefaultInput on pad 1. Regenerate with \u0060NesTest baseline record \u003Cthis file\u003E\u0060 after an intended behaviour change.",
+  "frames": [
+    600,
+    1800,
+    3000
+  ],
+  "roms": {
+    "test:240pee/240pee-bnrom.nes": {
+      "mapper": 34,
+      "600": "4243cdce:02e990d1",
+      "1800": "0e2b6c56:7c874345",
+      "3000": "67f0ebe6:7c874345"
+    },
+    "test:240pee/240pee.nes": {
+      "mapper": 2,
+      "600": "ad829a1f:02e990d1",
+      "1800": "919bc917:7c874345",
+      "3000": "738b8f87:7c874345"
+    },
+    "test:MMC1_A12/mmc1_a12.nes": {
+      "mapper": 1,
+      "600": "e8cc3cea:5e71385a",
+      "1800": "7a68c9d0:5e71385a",
+      "3000": "0d12789d:5e71385a"
+    },
+    "test:PaddleTest3/PaddleTest.nes": {
+      "mapper": 0,
+      "600": "49b2c291:c086d83e",
+      "1800": "44d6e481:c086d83e",
+      "3000": "a86208f1:c086d83e"
+    },
+    "test:apu_mixer/dmc.nes": {
+      "mapper": 0,
+      "600": "ccabcf67:14604dc5",
+      "1800": "1ebb3087:c6f9634c",
+      "3000": "1ebb3087:c6f9634c"
+    },
+    "test:apu_mixer/noise.nes": {
+      "mapper": 0,
+      "600": "6f621213:14604dc5",
+      "1800": "61e11ff3:c92c32f5",
+      "3000": "61e11ff3:c92c32f5"
+    },
+    "test:apu_mixer/square.nes": {
+      "mapper": 0,
+      "600": "9d3e7237:14604dc5",
+      "1800": "573f6017:4f5b5314",
+      "3000": "573f6017:4f5b5314"
+    },
+    "test:apu_mixer/triangle.nes": {
+      "mapper": 0,
+      "600": "60e8b9df:14604dc5",
+      "1800": "9657d185:86ca1055",
+      "3000": "9657d185:86ca1055"
+    },
+    "test:apu_reset/4015_cleared.nes": {
+      "mapper": 0,
+      "600": "d04ca7ec:ef490085",
+      "1800": "d04ca7ec:ef490085",
+      "3000": "d04ca7ec:ef490085"
+    },
+    "test:apu_reset/4017_timing.nes": {
+      "mapper": 0,
+      "600": "d47bd868:dc40507c",
+      "1800": "d47bd868:dc40507c",
+      "3000": "d47bd868:dc40507c"
+    },
+    "test:apu_reset/4017_written.nes": {
+      "mapper": 0,
+      "600": "a6a37cfe:ef490085",
+      "1800": "a6a37cfe:ef490085",
+      "3000": "a6a37cfe:ef490085"
+    },
+    "test:apu_reset/irq_flag_cleared.nes": {
+      "mapper": 0,
+      "600": "345327bb:ef490085",
+      "1800": "345327bb:ef490085",
+      "3000": "345327bb:ef490085"
+    },
+    "test:apu_reset/len_ctrs_enabled.nes": {
+      "mapper": 0,
+      "600": "9575d076:ef490085",
+      "1800": "9575d076:ef490085",
+      "3000": "9575d076:ef490085"
+    },
+    "test:apu_reset/works_immediately.nes": {
+      "mapper": 0,
+      "600": "9b72a2f3:ef490085",
+      "1800": "9b72a2f3:ef490085",
+      "3000": "9b72a2f3:ef490085"
+    },
+    "test:apu_test/apu_test.nes": {
+      "mapper": 1,
+      "600": "b5a9890a:21f7a69d",
+      "1800": "b5a9890a:21f7a69d",
+      "3000": "b5a9890a:21f7a69d"
+    },
+    "test:apu_test/rom_singles/1-len_ctr.nes": {
+      "mapper": 0,
+      "600": "1462fc01:59b4ae3b",
+      "1800": "1462fc01:59b4ae3b",
+      "3000": "1462fc01:59b4ae3b"
+    },
+    "test:apu_test/rom_singles/2-len_table.nes": {
+      "mapper": 0,
+      "600": "44c37091:074ccbb1",
+      "1800": "44c37091:074ccbb1",
+      "3000": "44c37091:074ccbb1"
+    },
+    "test:apu_test/rom_singles/3-irq_flag.nes": {
+      "mapper": 0,
+      "600": "75f0bd5f:3bd01c03",
+      "1800": "75f0bd5f:3bd01c03",
+      "3000": "75f0bd5f:3bd01c03"
+    },
+    "test:apu_test/rom_singles/4-jitter.nes": {
+      "mapper": 0,
+      "600": "8808eeb8:2a120cfb",
+      "1800": "8808eeb8:2a120cfb",
+      "3000": "8808eeb8:2a120cfb"
+    },
+    "test:apu_test/rom_singles/5-len_timing.nes": {
+      "mapper": 0,
+      "600": "765a87fa:e4e86874",
+      "1800": "765a87fa:e4e86874",
+      "3000": "765a87fa:e4e86874"
+    },
+    "test:apu_test/rom_singles/6-irq_flag_timing.nes": {
+      "mapper": 0,
+      "600": "3358f141:167e2340",
+      "1800": "3358f141:167e2340",
+      "3000": "3358f141:167e2340"
+    },
+    "test:apu_test/rom_singles/7-dmc_basics.nes": {
+      "mapper": 0,
+      "600": "5e2c794d:51e05fe2",
+      "1800": "5e2c794d:51e05fe2",
+      "3000": "5e2c794d:51e05fe2"
+    },
+    "test:apu_test/rom_singles/8-dmc_rates.nes": {
+      "mapper": 0,
+      "600": "b8e21a0b:f74cccb3",
+      "1800": "b8e21a0b:f74cccb3",
+      "3000": "b8e21a0b:f74cccb3"
+    },
+    "test:blargg_apu_2005.07.30/01.len_ctr.nes": {
+      "mapper": 0,
+      "600": "b24670e0:25b74906",
+      "1800": "b24670e0:25b74906",
+      "3000": "b24670e0:25b74906"
+    },
+    "test:blargg_apu_2005.07.30/02.len_table.nes": {
+      "mapper": 0,
+      "600": "570e08c5:25b74906",
+      "1800": "570e08c5:25b74906",
+      "3000": "570e08c5:25b74906"
+    },
+    "test:blargg_apu_2005.07.30/03.irq_flag.nes": {
+      "mapper": 0,
+      "600": "f0e3bef8:25b74906",
+      "1800": "f0e3bef8:25b74906",
+      "3000": "f0e3bef8:25b74906"
+    },
+    "test:blargg_apu_2005.07.30/04.clock_jitter.nes": {
+      "mapper": 0,
+      "600": "07c600c0:25b74906",
+      "1800": "07c600c0:25b74906",
+      "3000": "07c600c0:25b74906"
+    },
+    "test:blargg_apu_2005.07.30/05.len_timing_mode0.nes": {
+      "mapper": 0,
+      "600": "dfa599a8:25b74906",
+      "1800": "dfa599a8:25b74906",
+      "3000": "dfa599a8:25b74906"
+    },
+    "test:blargg_apu_2005.07.30/06.len_timing_mode1.nes": {
+      "mapper": 0,
+      "600": "40f6da18:25b74906",
+      "1800": "40f6da18:25b74906",
+      "3000": "40f6da18:25b74906"
+    },
+    "test:blargg_apu_2005.07.30/07.irq_flag_timing.nes": {
+      "mapper": 0,
+      "600": "bd238c3b:25b74906",
+      "1800": "bd238c3b:25b74906",
+      "3000": "bd238c3b:25b74906"
+    },
+    "test:blargg_apu_2005.07.30/08.irq_timing.nes": {
+      "mapper": 0,
+      "600": "7446381b:25b74906",
+      "1800": "7446381b:25b74906",
+      "3000": "7446381b:25b74906"
+    },
+    "test:blargg_apu_2005.07.30/09.reset_timing.nes": {
+      "mapper": 0,
+      "600": "6442a8bc:25b74906",
+      "1800": "6442a8bc:25b74906",
+      "3000": "6442a8bc:25b74906"
+    },
+    "test:blargg_apu_2005.07.30/10.len_halt_timing.nes": {
+      "mapper": 0,
+      "600": "05981927:25b74906",
+      "1800": "05981927:25b74906",
+      "3000": "05981927:25b74906"
+    },
+    "test:blargg_apu_2005.07.30/11.len_reload_timing.nes": {
+      "mapper": 0,
+      "600": "dd3d3c5f:25b74906",
+      "1800": "dd3d3c5f:25b74906",
+      "3000": "dd3d3c5f:25b74906"
+    },
+    "test:blargg_litewall/blargg_litewall-10c.nes": {
+      "mapper": 1,
+      "600": "7cbda35c:a042cdc5",
+      "1800": "4ea2f011:7690af65",
+      "3000": "a88f50aa:90ba63ad"
+    },
+    "test:blargg_litewall/blargg_litewall-9.nes": {
+      "mapper": 1,
+      "600": "a3086abe:a042cdc5",
+      "1800": "bc2555ae:19d663a5",
+      "3000": "9f96dc9d:c1cad605"
+    },
+    "test:blargg_litewall/litewall2.nes": {
+      "mapper": 0,
+      "600": "1343f6d5:486d5825",
+      "1800": "2a9dc5eb:f109dde5",
+      "3000": "102ec2dd:8440d9e5"
+    },
+    "test:blargg_litewall/litewall3.nes": {
+      "mapper": 0,
+      "600": "6dd07b98:d8040e65",
+      "1800": "5043635b:0eb6dae5",
+      "3000": "cc899063:f9e944ec"
+    },
+    "test:blargg_litewall/litewall5.nes": {
+      "mapper": 0,
+      "600": "933d5bae:b7c3e5c5",
+      "1800": "fbe1a2c4:2994f405",
+      "3000": "98601251:0e2529c5"
+    },
+    "test:blargg_nes_cpu_test5/cpu.nes": {
+      "mapper": 1,
+      "600": "56b54e71:b842c61b",
+      "1800": "18b0e8d4:83515ea4",
+      "3000": "18b0e8d4:83515ea4"
+    },
+    "test:blargg_nes_cpu_test5/official.nes": {
+      "mapper": 1,
+      "600": "4f01a092:183e4d7e",
+      "1800": "18b0e8d4:83515ea4",
+      "3000": "18b0e8d4:83515ea4"
+    },
+    "test:blargg_ppu_tests_2005.09.15b/palette_ram.nes": {
+      "mapper": 0,
+      "600": "8b87c7a3:25b74906",
+      "1800": "8b87c7a3:25b74906",
+      "3000": "8b87c7a3:25b74906"
+    },
+    "test:blargg_ppu_tests_2005.09.15b/power_up_palette.nes": {
+      "mapper": 0,
+      "600": "ba90812f:25b74906",
+      "1800": "ba90812f:25b74906",
+      "3000": "ba90812f:25b74906"
+    },
+    "test:blargg_ppu_tests_2005.09.15b/sprite_ram.nes": {
+      "mapper": 0,
+      "600": "03ab65ce:25b74906",
+      "1800": "03ab65ce:25b74906",
+      "3000": "03ab65ce:25b74906"
+    },
+    "test:blargg_ppu_tests_2005.09.15b/vbl_clear_time.nes": {
+      "mapper": 0,
+      "600": "1514b56a:25b74906",
+      "1800": "1514b56a:25b74906",
+      "3000": "1514b56a:25b74906"
+    },
+    "test:blargg_ppu_tests_2005.09.15b/vram_access.nes": {
+      "mapper": 0,
+      "600": "75d759a0:25b74906",
+      "1800": "75d759a0:25b74906",
+      "3000": "75d759a0:25b74906"
+    },
+    "test:branch_timing_tests/1.Branch_Basics.nes": {
+      "mapper": 0,
+      "600": "75828247:a4bef9c9",
+      "1800": "75828247:a4bef9c9",
+      "3000": "75828247:a4bef9c9"
+    },
+    "test:branch_timing_tests/2.Backward_Branch.nes": {
+      "mapper": 0,
+      "600": "f37b5d97:6ff6567b",
+      "1800": "f37b5d97:6ff6567b",
+      "3000": "f37b5d97:6ff6567b"
+    },
+    "test:branch_timing_tests/3.Forward_Branch.nes": {
+      "mapper": 0,
+      "600": "f37b5d97:f50f219a",
+      "1800": "f37b5d97:f50f219a",
+      "3000": "f37b5d97:f50f219a"
+    },
+    "test:cpu_dummy_reads/cpu_dummy_reads.nes": {
+      "mapper": 3,
+      "600": "15b10faf:6c8005b8",
+      "1800": "15b10faf:6c8005b8",
+      "3000": "15b10faf:6c8005b8"
+    },
+    "test:cpu_dummy_writes/cpu_dummy_writes_oam.nes": {
+      "mapper": 0,
+      "600": "6274d012:f38ff98a",
+      "1800": "6274d012:f38ff98a",
+      "3000": "6274d012:f38ff98a"
+    },
+    "test:cpu_dummy_writes/cpu_dummy_writes_ppumem.nes": {
+      "mapper": 0,
+      "600": "3fa688e1:88d51140",
+      "1800": "3fa688e1:88d51140",
+      "3000": "3fa688e1:88d51140"
+    },
+    "test:cpu_exec_space/test_cpu_exec_space_apu.nes": {
+      "mapper": 0,
+      "600": "37493ac2:c80e9f64",
+      "1800": "37493ac2:c80e9f64",
+      "3000": "37493ac2:c80e9f64"
+    },
+    "test:cpu_exec_space/test_cpu_exec_space_ppuio.nes": {
+      "mapper": 0,
+      "600": "59fed905:7e45c375",
+      "1800": "59fed905:7e45c375",
+      "3000": "59fed905:7e45c375"
+    },
+    "test:cpu_interrupts_v2/cpu_interrupts.nes": {
+      "mapper": 1,
+      "600": "216db351:a042cdc5",
+      "1800": "8fc8c3f6:0d0b1b74",
+      "3000": "8fc8c3f6:0d0b1b74"
+    },
+    "test:cpu_interrupts_v2/rom_singles/1-cli_latency.nes": {
+      "mapper": 0,
+      "600": "619424fb:32302139",
+      "1800": "619424fb:32302139",
+      "3000": "619424fb:32302139"
+    },
+    "test:cpu_interrupts_v2/rom_singles/2-nmi_and_brk.nes": {
+      "mapper": 0,
+      "600": "4d7d8938:68ac201a",
+      "1800": "4d7d8938:68ac201a",
+      "3000": "4d7d8938:68ac201a"
+    },
+    "test:cpu_interrupts_v2/rom_singles/3-nmi_and_irq.nes": {
+      "mapper": 0,
+      "600": "37f0e76e:0471b03f",
+      "1800": "37f0e76e:0471b03f",
+      "3000": "37f0e76e:0471b03f"
+    },
+    "test:cpu_interrupts_v2/rom_singles/4-irq_and_dma.nes": {
+      "mapper": 0,
+      "600": "c4479d10:21dd30e8",
+      "1800": "c4479d10:21dd30e8",
+      "3000": "c4479d10:21dd30e8"
+    },
+    "test:cpu_interrupts_v2/rom_singles/5-branch_delays_irq.nes": {
+      "mapper": 0,
+      "600": "38b6b159:4c62d3b4",
+      "1800": "38b6b159:4c62d3b4",
+      "3000": "38b6b159:4c62d3b4"
+    },
+    "test:cpu_reset/ram_after_reset.nes": {
+      "mapper": 0,
+      "600": "e835c731:a042cdc5",
+      "1800": "e835c731:a042cdc5",
+      "3000": "e835c731:a042cdc5"
+    },
+    "test:cpu_reset/registers.nes": {
+      "mapper": 0,
+      "600": "6332996f:a042cdc5",
+      "1800": "6332996f:a042cdc5",
+      "3000": "6332996f:a042cdc5"
+    },
+    "test:cpu_timing_test6/cpu_timing_test.nes": {
+      "mapper": 0,
+      "600": "d3069efb:8f76a3de",
+      "1800": "872b6abf:bdd18488",
+      "3000": "872b6abf:bdd18488"
+    },
+    "test:dmc_dma_during_read4/dma_2007_read.nes": {
+      "mapper": 0,
+      "600": "705f289b:e8da3a50",
+      "1800": "705f289b:e8da3a50",
+      "3000": "705f289b:e8da3a50"
+    },
+    "test:dmc_dma_during_read4/dma_2007_write.nes": {
+      "mapper": 0,
+      "600": "dd38c58c:2f2a7852",
+      "1800": "dd38c58c:2f2a7852",
+      "3000": "dd38c58c:2f2a7852"
+    },
+    "test:dmc_dma_during_read4/dma_4016_read.nes": {
+      "mapper": 0,
+      "600": "390e4d8d:7dae2a40",
+      "1800": "390e4d8d:7dae2a40",
+      "3000": "390e4d8d:7dae2a40"
+    },
+    "test:dmc_dma_during_read4/double_2007_read.nes": {
+      "mapper": 0,
+      "600": "b3f2ca31:d0d89bb8",
+      "1800": "b3f2ca31:d0d89bb8",
+      "3000": "b3f2ca31:d0d89bb8"
+    },
+    "test:dmc_dma_during_read4/read_write_2007.nes": {
+      "mapper": 0,
+      "600": "f62c8982:e592e7bc",
+      "1800": "f62c8982:e592e7bc",
+      "3000": "f62c8982:e592e7bc"
+    },
+    "test:dmc_tests/buffer_retained.nes": {
+      "mapper": 0,
+      "600": "6a6898c5:48ef4dc5",
+      "1800": "6a6898c5:48ef4dc5",
+      "3000": "6a6898c5:48ef4dc5"
+    },
+    "test:dmc_tests/latency.nes": {
+      "mapper": 0,
+      "600": "8b72f072:48ef4dc5",
+      "1800": "8b72f072:48ef4dc5",
+      "3000": "8b72f072:48ef4dc5"
+    },
+    "test:dmc_tests/status.nes": {
+      "mapper": 0,
+      "600": "6a6898c5:48ef4dc5",
+      "1800": "6a6898c5:48ef4dc5",
+      "3000": "6a6898c5:48ef4dc5"
+    },
+    "test:dmc_tests/status_irq.nes": {
+      "mapper": 0,
+      "600": "6321cb52:48ef4dc5",
+      "1800": "6321cb52:48ef4dc5",
+      "3000": "6321cb52:48ef4dc5"
+    },
+    "test:dpcmletterbox/dpcmletterbox.nes": {
+      "mapper": 0,
+      "600": "15c955f0:6f0db985",
+      "1800": "7da9b8f0:0f3507e5",
+      "3000": "4a7341f0:0f3507e5"
+    },
+    "test:exram/mmc5exram.nes": {
+      "mapper": 5,
+      "600": "374b0908:7c9180f2",
+      "1800": "32555d24:1d41cfc6",
+      "3000": "a1320510:770302d1"
+    },
+    "test:full_palette/flowing_palette.nes": {
+      "mapper": 0,
+      "600": "ba9726b9:35aa1f27",
+      "1800": "7478ff75:65fd9765",
+      "3000": "4aa80a85:c01b388f"
+    },
+    "test:full_palette/full_palette.nes": {
+      "mapper": 0,
+      "600": "dd7d3780:541e80e9",
+      "1800": "d8885730:541e80e9",
+      "3000": "a84e7760:541e80e9"
+    },
+    "test:full_palette/full_palette_smooth.nes": {
+      "mapper": 0,
+      "600": "dd7d3780:f0ff12e9",
+      "1800": "d8885730:f0ff12e9",
+      "3000": "a84e7760:f0ff12e9"
+    },
+    "test:instr_misc/instr_misc.nes": {
+      "mapper": 1,
+      "600": "0eb623f6:9384f8a1",
+      "1800": "0eb623f6:9384f8a1",
+      "3000": "0eb623f6:9384f8a1"
+    },
+    "test:instr_misc/rom_singles/01-abs_x_wrap.nes": {
+      "mapper": 0,
+      "600": "a1e1c1e7:d8e88806",
+      "1800": "a1e1c1e7:d8e88806",
+      "3000": "a1e1c1e7:d8e88806"
+    },
+    "test:instr_misc/rom_singles/02-branch_wrap.nes": {
+      "mapper": 0,
+      "600": "3cbaa240:79890a90",
+      "1800": "3cbaa240:79890a90",
+      "3000": "3cbaa240:79890a90"
+    },
+    "test:instr_misc/rom_singles/03-dummy_reads.nes": {
+      "mapper": 0,
+      "600": "30521d04:03863b2d",
+      "1800": "30521d04:03863b2d",
+      "3000": "30521d04:03863b2d"
+    },
+    "test:instr_misc/rom_singles/04-dummy_reads_apu.nes": {
+      "mapper": 0,
+      "600": "959c650c:91cbecb0",
+      "1800": "959c650c:91cbecb0",
+      "3000": "959c650c:91cbecb0"
+    },
+    "test:instr_test-v3/all_instrs.nes": {
+      "mapper": 1,
+      "600": "04e63618:a042cdc5",
+      "1800": "6755bc2e:8eaf2056",
+      "3000": "642cc8e0:c6c8e4d5"
+    },
+    "test:instr_test-v3/official_only.nes": {
+      "mapper": 1,
+      "600": "8bc03c66:a042cdc5",
+      "1800": "da543d75:a042cdc5",
+      "3000": "642cc8e0:c6c8e4d5"
+    },
+    "test:instr_test-v3/rom_singles/01-implied.nes": {
+      "mapper": 0,
+      "600": "32848c90:354ef7ef",
+      "1800": "32848c90:354ef7ef",
+      "3000": "32848c90:354ef7ef"
+    },
+    "test:instr_test-v3/rom_singles/02-immediate.nes": {
+      "mapper": 0,
+      "600": "758dfbe5:6de2cdbf",
+      "1800": "758dfbe5:6de2cdbf",
+      "3000": "758dfbe5:6de2cdbf"
+    },
+    "test:instr_test-v3/rom_singles/03-zero_page.nes": {
+      "mapper": 0,
+      "600": "7e30bc2e:21936f70",
+      "1800": "7e30bc2e:21936f70",
+      "3000": "7e30bc2e:21936f70"
+    },
+    "test:instr_test-v3/rom_singles/04-zp_xy.nes": {
+      "mapper": 0,
+      "600": "075994ca:61929873",
+      "1800": "075994ca:61929873",
+      "3000": "075994ca:61929873"
+    },
+    "test:instr_test-v3/rom_singles/05-absolute.nes": {
+      "mapper": 0,
+      "600": "0c615be1:478878e4",
+      "1800": "0c615be1:478878e4",
+      "3000": "0c615be1:478878e4"
+    },
+    "test:instr_test-v3/rom_singles/06-abs_xy.nes": {
+      "mapper": 0,
+      "600": "74255171:553fc3d1",
+      "1800": "74255171:553fc3d1",
+      "3000": "74255171:553fc3d1"
+    },
+    "test:instr_test-v3/rom_singles/07-ind_x.nes": {
+      "mapper": 0,
+      "600": "b6fcf260:fddde1d2",
+      "1800": "b6fcf260:fddde1d2",
+      "3000": "b6fcf260:fddde1d2"
+    },
+    "test:instr_test-v3/rom_singles/08-ind_y.nes": {
+      "mapper": 0,
+      "600": "448bc1f9:71d861ae",
+      "1800": "448bc1f9:71d861ae",
+      "3000": "448bc1f9:71d861ae"
+    },
+    "test:instr_test-v3/rom_singles/09-branches.nes": {
+      "mapper": 0,
+      "600": "020d709a:7ca3518a",
+      "1800": "020d709a:7ca3518a",
+      "3000": "020d709a:7ca3518a"
+    },
+    "test:instr_test-v3/rom_singles/10-stack.nes": {
+      "mapper": 0,
+      "600": "e35d5fe7:ab9ad253",
+      "1800": "e35d5fe7:ab9ad253",
+      "3000": "e35d5fe7:ab9ad253"
+    },
+    "test:instr_test-v3/rom_singles/11-jmp_jsr.nes": {
+      "mapper": 0,
+      "600": "eec80073:5e4e1cc7",
+      "1800": "eec80073:5e4e1cc7",
+      "3000": "eec80073:5e4e1cc7"
+    },
+    "test:instr_test-v3/rom_singles/12-rts.nes": {
+      "mapper": 0,
+      "600": "15f2d447:c8dad43a",
+      "1800": "15f2d447:c8dad43a",
+      "3000": "15f2d447:c8dad43a"
+    },
+    "test:instr_test-v3/rom_singles/13-rti.nes": {
+      "mapper": 0,
+      "600": "8bf0ec2d:fb2c769e",
+      "1800": "8bf0ec2d:fb2c769e",
+      "3000": "8bf0ec2d:fb2c769e"
+    },
+    "test:instr_test-v3/rom_singles/14-brk.nes": {
+      "mapper": 0,
+      "600": "6a4758b5:b0a3c875",
+      "1800": "6a4758b5:b0a3c875",
+      "3000": "6a4758b5:b0a3c875"
+    },
+    "test:instr_test-v3/rom_singles/15-special.nes": {
+      "mapper": 0,
+      "600": "ee03862e:4fbdfca6",
+      "1800": "ee03862e:4fbdfca6",
+      "3000": "ee03862e:4fbdfca6"
+    },
+    "test:instr_test-v5/all_instrs.nes": {
+      "mapper": 1,
+      "600": "cea23706:a042cdc5",
+      "1800": "507e6c49:5ba32772",
+      "3000": "695f94bd:39670755"
+    },
+    "test:instr_test-v5/official_only.nes": {
+      "mapper": 1,
+      "600": "19498307:a042cdc5",
+      "1800": "8c943e93:a042cdc5",
+      "3000": "695f94bd:39670755"
+    },
+    "test:instr_test-v5/rom_singles/01-basics.nes": {
+      "mapper": 0,
+      "600": "e4caaa4e:e013cfd8",
+      "1800": "e4caaa4e:e013cfd8",
+      "3000": "e4caaa4e:e013cfd8"
+    },
+    "test:instr_test-v5/rom_singles/02-implied.nes": {
+      "mapper": 0,
+      "600": "21e5cf46:0c85bfde",
+      "1800": "21e5cf46:0c85bfde",
+      "3000": "21e5cf46:0c85bfde"
+    },
+    "test:instr_test-v5/rom_singles/03-immediate.nes": {
+      "mapper": 0,
+      "600": "ab6d9eed:23634712",
+      "1800": "ab6d9eed:23634712",
+      "3000": "ab6d9eed:23634712"
+    },
+    "test:instr_test-v5/rom_singles/04-zero_page.nes": {
+      "mapper": 0,
+      "600": "74940576:b5b1a7fb",
+      "1800": "74940576:b5b1a7fb",
+      "3000": "74940576:b5b1a7fb"
+    },
+    "test:instr_test-v5/rom_singles/05-zp_xy.nes": {
+      "mapper": 0,
+      "600": "4da94911:e386d722",
+      "1800": "4da94911:e386d722",
+      "3000": "4da94911:e386d722"
+    },
+    "test:instr_test-v5/rom_singles/06-absolute.nes": {
+      "mapper": 0,
+      "600": "e4ebc816:055fb540",
+      "1800": "e4ebc816:055fb540",
+      "3000": "e4ebc816:055fb540"
+    },
+    "test:instr_test-v5/rom_singles/07-abs_xy.nes": {
+      "mapper": 0,
+      "600": "d4d3d9d8:ce413af1",
+      "1800": "d4d3d9d8:ce413af1",
+      "3000": "d4d3d9d8:ce413af1"
+    },
+    "test:instr_test-v5/rom_singles/08-ind_x.nes": {
+      "mapper": 0,
+      "600": "22fddead:1a049d8f",
+      "1800": "22fddead:1a049d8f",
+      "3000": "22fddead:1a049d8f"
+    },
+    "test:instr_test-v5/rom_singles/09-ind_y.nes": {
+      "mapper": 0,
+      "600": "2fa89a08:426ecc5f",
+      "1800": "2fa89a08:426ecc5f",
+      "3000": "2fa89a08:426ecc5f"
+    },
+    "test:instr_test-v5/rom_singles/10-branches.nes": {
+      "mapper": 0,
+      "600": "21d28cb8:5cfabca0",
+      "1800": "21d28cb8:5cfabca0",
+      "3000": "21d28cb8:5cfabca0"
+    },
+    "test:instr_test-v5/rom_singles/11-stack.nes": {
+      "mapper": 0,
+      "600": "a94f6fdf:72cfa526",
+      "1800": "a94f6fdf:72cfa526",
+      "3000": "a94f6fdf:72cfa526"
+    },
+    "test:instr_test-v5/rom_singles/12-jmp_jsr.nes": {
+      "mapper": 0,
+      "600": "fbbdec81:fa610346",
+      "1800": "fbbdec81:fa610346",
+      "3000": "fbbdec81:fa610346"
+    },
+    "test:instr_test-v5/rom_singles/13-rts.nes": {
+      "mapper": 0,
+      "600": "4d44dd2a:53fd557b",
+      "1800": "4d44dd2a:53fd557b",
+      "3000": "4d44dd2a:53fd557b"
+    },
+    "test:instr_test-v5/rom_singles/14-rti.nes": {
+      "mapper": 0,
+      "600": "34fd970a:ecd2cbd5",
+      "1800": "34fd970a:ecd2cbd5",
+      "3000": "34fd970a:ecd2cbd5"
+    },
+    "test:instr_test-v5/rom_singles/15-brk.nes": {
+      "mapper": 0,
+      "600": "409e5a24:7f6b11e4",
+      "1800": "409e5a24:7f6b11e4",
+      "3000": "409e5a24:7f6b11e4"
+    },
+    "test:instr_test-v5/rom_singles/16-special.nes": {
+      "mapper": 0,
+      "600": "02e9bdcf:eef1378e",
+      "1800": "02e9bdcf:eef1378e",
+      "3000": "02e9bdcf:eef1378e"
+    },
+    "test:instr_timing/instr_timing.nes": {
+      "mapper": 1,
+      "600": "9dfff37a:a042cdc5",
+      "1800": "2dfd3e1e:ab8aadcb",
+      "3000": "2dfd3e1e:ab8aadcb"
+    },
+    "test:instr_timing/rom_singles/1-instr_timing.nes": {
+      "mapper": 0,
+      "600": "06fff37a:147bb32b",
+      "1800": "9f3fe318:c6a732e6",
+      "3000": "9f3fe318:c6a732e6"
+    },
+    "test:instr_timing/rom_singles/2-branch_timing.nes": {
+      "mapper": 0,
+      "600": "2e91ffc8:045fd453",
+      "1800": "2e91ffc8:045fd453",
+      "3000": "2e91ffc8:045fd453"
+    },
+    "test:m22chrbankingtest/0-127.nes": {
+      "mapper": 22,
+      "600": "af4dcb5e:a00e9959",
+      "1800": "5ec9664e:5bd7ba5c",
+      "3000": "be3122be:3aae6e82"
+    },
+    "test:mmc3_irq_tests/1.Clocking.nes": {
+      "mapper": 4,
+      "600": "be36729c:58850544",
+      "1800": "be36729c:58850544",
+      "3000": "be36729c:58850544"
+    },
+    "test:mmc3_irq_tests/2.Details.nes": {
+      "mapper": 4,
+      "600": "1cb73f50:83631d34",
+      "1800": "1cb73f50:83631d34",
+      "3000": "1cb73f50:83631d34"
+    },
+    "test:mmc3_irq_tests/3.A12_clocking.nes": {
+      "mapper": 4,
+      "600": "d681a29c:8f971fa1",
+      "1800": "d681a29c:8f971fa1",
+      "3000": "d681a29c:8f971fa1"
+    },
+    "test:mmc3_irq_tests/4.Scanline_timing.nes": {
+      "mapper": 4,
+      "600": "e539a1d6:9576c0de",
+      "1800": "e539a1d6:9576c0de",
+      "3000": "e539a1d6:9576c0de"
+    },
+    "test:mmc3_irq_tests/5.MMC3_rev_A.nes": {
+      "mapper": 4,
+      "600": "cf1b0bea:ff9a2dbf",
+      "1800": "cf1b0bea:ff9a2dbf",
+      "3000": "cf1b0bea:ff9a2dbf"
+    },
+    "test:mmc3_irq_tests/6.MMC3_rev_B.nes": {
+      "mapper": 4,
+      "600": "2aa7fea3:6684dafc",
+      "1800": "2aa7fea3:6684dafc",
+      "3000": "2aa7fea3:6684dafc"
+    },
+    "test:mmc3_test/1-clocking.nes": {
+      "mapper": 4,
+      "600": "43cf79d2:984743ab",
+      "1800": "43cf79d2:984743ab",
+      "3000": "43cf79d2:984743ab"
+    },
+    "test:mmc3_test/2-details.nes": {
+      "mapper": 4,
+      "600": "32135960:0c02d050",
+      "1800": "32135960:0c02d050",
+      "3000": "32135960:0c02d050"
+    },
+    "test:mmc3_test/3-A12_clocking.nes": {
+      "mapper": 4,
+      "600": "d6531d8f:7776d8d7",
+      "1800": "d6531d8f:7776d8d7",
+      "3000": "d6531d8f:7776d8d7"
+    },
+    "test:mmc3_test/4-scanline_timing.nes": {
+      "mapper": 4,
+      "600": "5ef7995d:335a2003",
+      "1800": "5ef7995d:335a2003",
+      "3000": "5ef7995d:335a2003"
+    },
+    "test:mmc3_test/5-MMC3.nes": {
+      "mapper": 4,
+      "600": "48be3196:c1935177",
+      "1800": "48be3196:c1935177",
+      "3000": "48be3196:c1935177"
+    },
+    "test:mmc3_test/6-MMC6.nes": {
+      "mapper": 4,
+      "600": "4620e48d:a1e2051e",
+      "1800": "4620e48d:a1e2051e",
+      "3000": "4620e48d:a1e2051e"
+    },
+    "test:mmc3_test_2/rom_singles/1-clocking.nes": {
+      "mapper": 4,
+      "600": "4c235124:984743ab",
+      "1800": "4c235124:984743ab",
+      "3000": "4c235124:984743ab"
+    },
+    "test:mmc3_test_2/rom_singles/2-details.nes": {
+      "mapper": 4,
+      "600": "8dc87352:0c02d050",
+      "1800": "8dc87352:0c02d050",
+      "3000": "8dc87352:0c02d050"
+    },
+    "test:mmc3_test_2/rom_singles/3-A12_clocking.nes": {
+      "mapper": 4,
+      "600": "f67363a8:7776d8d7",
+      "1800": "f67363a8:7776d8d7",
+      "3000": "f67363a8:7776d8d7"
+    },
+    "test:mmc3_test_2/rom_singles/4-scanline_timing.nes": {
+      "mapper": 4,
+      "600": "6194d079:335a2003",
+      "1800": "6194d079:335a2003",
+      "3000": "6194d079:335a2003"
+    },
+    "test:mmc3_test_2/rom_singles/5-MMC3.nes": {
+      "mapper": 4,
+      "600": "026a1448:c1935177",
+      "1800": "026a1448:c1935177",
+      "3000": "026a1448:c1935177"
+    },
+    "test:mmc3_test_2/rom_singles/6-MMC3_alt.nes": {
+      "mapper": 4,
+      "600": "716c6c95:4cc671ea",
+      "1800": "716c6c95:4cc671ea",
+      "3000": "716c6c95:4cc671ea"
+    },
+    "test:mmc5test/mmc5test.nes": {
+      "mapper": 5,
+      "600": "97c09118:ddc3ded7",
+      "1800": "2988952d:d1a2fb25",
+      "3000": "aff16c07:8b9e975d"
+    },
+    "test:mmc5test_v2/mmc5test.nes": {
+      "mapper": 5,
+      "600": "651c8bee:224e1131",
+      "1800": "a289f3af:050b46eb",
+      "3000": "aad6f977:0c3548ad"
+    },
+    "test:nes15-1.0.0/nes15-NTSC.nes": {
+      "mapper": 0,
+      "600": "52373436:ff1ada8b",
+      "1800": "0bc9c78f:f5d387cb",
+      "3000": "906460d8:f5d387cb"
+    },
+    "test:nes15-1.0.0/nes15-PAL.nes": {
+      "mapper": 0,
+      "600": "b5fb40f6:ff1ada8b",
+      "1800": "f9344dc1:f5d387cb",
+      "3000": "ad0c5ff9:f5d387cb"
+    },
+    "test:nes_instr_test/rom_singles/01-implied.nes": {
+      "mapper": 0,
+      "600": "985a4637:354ef7ef",
+      "1800": "985a4637:354ef7ef",
+      "3000": "985a4637:354ef7ef"
+    },
+    "test:nes_instr_test/rom_singles/02-immediate.nes": {
+      "mapper": 0,
+      "600": "b0e0ca81:6de2cdbf",
+      "1800": "b0e0ca81:6de2cdbf",
+      "3000": "b0e0ca81:6de2cdbf"
+    },
+    "test:nes_instr_test/rom_singles/03-zero_page.nes": {
+      "mapper": 0,
+      "600": "8ae5659c:21936f70",
+      "1800": "8ae5659c:21936f70",
+      "3000": "8ae5659c:21936f70"
+    },
+    "test:nes_instr_test/rom_singles/04-zp_xy.nes": {
+      "mapper": 0,
+      "600": "27246f34:61929873",
+      "1800": "27246f34:61929873",
+      "3000": "27246f34:61929873"
+    },
+    "test:nes_instr_test/rom_singles/05-absolute.nes": {
+      "mapper": 0,
+      "600": "fe304342:478878e4",
+      "1800": "fe304342:478878e4",
+      "3000": "fe304342:478878e4"
+    },
+    "test:nes_instr_test/rom_singles/06-abs_xy.nes": {
+      "mapper": 0,
+      "600": "437b29e6:553fc3d1",
+      "1800": "437b29e6:553fc3d1",
+      "3000": "437b29e6:553fc3d1"
+    },
+    "test:nes_instr_test/rom_singles/07-ind_x.nes": {
+      "mapper": 0,
+      "600": "bdf0ac2e:fddde1d2",
+      "1800": "bdf0ac2e:fddde1d2",
+      "3000": "bdf0ac2e:fddde1d2"
+    },
+    "test:nes_instr_test/rom_singles/08-ind_y.nes": {
+      "mapper": 0,
+      "600": "be68d998:71d861ae",
+      "1800": "be68d998:71d861ae",
+      "3000": "be68d998:71d861ae"
+    },
+    "test:nes_instr_test/rom_singles/09-branches.nes": {
+      "mapper": 0,
+      "600": "03f32900:7ca3518a",
+      "1800": "03f32900:7ca3518a",
+      "3000": "03f32900:7ca3518a"
+    },
+    "test:nes_instr_test/rom_singles/10-stack.nes": {
+      "mapper": 0,
+      "600": "9c369997:ab9ad253",
+      "1800": "9c369997:ab9ad253",
+      "3000": "9c369997:ab9ad253"
+    },
+    "test:nes_instr_test/rom_singles/11-special.nes": {
+      "mapper": 0,
+      "600": "16219f1a:7aef5a14",
+      "1800": "16219f1a:7aef5a14",
+      "3000": "16219f1a:7aef5a14"
+    },
+    "test:nmi_sync/demo_ntsc.nes": {
+      "mapper": 0,
+      "600": "39849c17:5681db44",
+      "1800": "03ec7847:5681db44",
+      "3000": "e561bdf7:5681db44"
+    },
+    "test:nmi_sync/demo_pal.nes": {
+      "mapper": 0,
+      "600": "345563c5:3569d514",
+      "1800": "036d16b5:3569d514",
+      "3000": "37927d25:3569d514"
+    },
+    "test:nrom368/fail368.nes": {
+      "mapper": 0,
+      "600": "84bf93d4:aca6f8c5",
+      "1800": "84bf93d4:aca6f8c5",
+      "3000": "84bf93d4:aca6f8c5"
+    },
+    "test:nrom368/test1.nes": {
+      "mapper": 0,
+      "600": "234f92df:48ef4dc5",
+      "1800": "fa04c46b:48ef4dc5",
+      "3000": "b14adf31:48ef4dc5"
+    },
+    "test:ny2011/ny2011.nes": {
+      "mapper": 0,
+      "600": "77beb657:bbda58a0",
+      "1800": "2c79a7e3:e1eee231",
+      "3000": "ebdb83f8:b6dae2fe"
+    },
+    "test:oam_read/oam_read.nes": {
+      "mapper": 0,
+      "600": "1d3f232c:14a7d082",
+      "1800": "1d3f232c:14a7d082",
+      "3000": "1d3f232c:14a7d082"
+    },
+    "test:oam_stress/oam_stress.nes": {
+      "mapper": 0,
+      "600": "1c0eb972:a042cdc5",
+      "1800": "0f2384d8:543fbd5d",
+      "3000": "0f2384d8:543fbd5d"
+    },
+    "test:other/2003-test.nes": {
+      "mapper": 0,
+      "600": "4df5f3a5:775a4a9a",
+      "1800": "4df5f3a5:775a4a9a",
+      "3000": "4df5f3a5:775a4a9a"
+    },
+    "test:other/8bitpeoples_-_deadline_console_invitro.nes": {
+      "mapper": 1,
+      "600": "0dec98e9:653e448d",
+      "1800": "fc479893:9cc8dad4",
+      "3000": "07146723:415dc47c"
+    },
+    "test:other/BLOCKS.NES": {
+      "mapper": 0,
+      "600": "db987ff8:b3406d14",
+      "1800": "7be48cc8:bd0cb0ca",
+      "3000": "03e48cc8:2de314b4"
+    },
+    "test:other/BladeBuster.nes": {
+      "mapper": 4,
+      "600": "cee8b214:e1d629c8",
+      "1800": "5dc2867f:1ff24cc1",
+      "3000": "7c4e9adc:0293f501"
+    },
+    "test:other/CMC80s.NES": {
+      "mapper": 3,
+      "600": "9ed9fba9:805054f5",
+      "1800": "87d42933:39ddf95d",
+      "3000": "3b912bfb:d191d475"
+    },
+    "test:other/DROPOFF7.NES": {
+      "mapper": 4,
+      "600": "aa4856c4:40c1ce72",
+      "1800": "a5663781:40c1ce72",
+      "3000": "ac355f01:40c1ce72"
+    },
+    "test:other/Duelito.nes": {
+      "mapper": 0,
+      "600": "8716ffdf:b74d4dc5",
+      "1800": "a056d85e:4d6dc2c1",
+      "3000": "9e2c955e:a2a2cf49"
+    },
+    "test:other/FLAME.NES": {
+      "mapper": 0,
+      "600": "9d6d615e:ce173f6a",
+      "1800": "2e40035e:831bff3b",
+      "3000": "b98bc55e:309d0ae7"
+    },
+    "test:other/GENIE.NES": {
+      "mapper": 0,
+      "600": "131d9052:134ed5c3",
+      "1800": "91dac093:a8f8c895",
+      "3000": "26e08a13:a8f8c895"
+    },
+    "test:other/GREYS.NES": {
+      "mapper": 0,
+      "600": "71d85d6b:ccdfabdc",
+      "1800": "71d85d6b:ccdfabdc",
+      "3000": "71d85d6b:ccdfabdc"
+    },
+    "test:other/LINUSMUS.NES": {
+      "error": "InvalidDataException: Not an iNES file"
+    },
+    "test:other/MOTION.NES": {
+      "mapper": 0,
+      "600": "9d6d615e:91a9d535",
+      "1800": "2e40035e:b08b6a95",
+      "3000": "b98bc55e:ca4ebbe5"
+    },
+    "test:other/PCM.demo.wgraphics.nes": {
+      "mapper": 2,
+      "600": "ee35ffb3:f9c43e84",
+      "1800": "7610cb79:82552853",
+      "3000": "efc98c34:cf0b5e34"
+    },
+    "test:other/RasterChromaLuma.NES": {
+      "mapper": 0,
+      "600": "0b3eec37:f23eb25d",
+      "1800": "bffa4bc0:3049895d",
+      "3000": "761cfd63:2f7eca5d"
+    },
+    "test:other/RasterDemo.NES": {
+      "mapper": 0,
+      "600": "ed748ee9:5f57a7e5",
+      "1800": "fcaa135e:8348d9b1",
+      "3000": "b1ab67a7:b267788f"
+    },
+    "test:other/RasterTest1.NES": {
+      "mapper": 0,
+      "600": "0a6ab934:c06354a2",
+      "1800": "947cf29c:2254fc9e",
+      "3000": "34b165a4:444c5547"
+    },
+    "test:other/RasterTest2.NES": {
+      "mapper": 0,
+      "600": "4f006cc5:8162d25e",
+      "1800": "4f006cc5:8162d25e",
+      "3000": "4f006cc5:8162d25e"
+    },
+    "test:other/RasterTest3.NES": {
+      "mapper": 0,
+      "600": "2055a2d2:13a1ab8a",
+      "1800": "2055a2d2:13a1ab8a",
+      "3000": "2055a2d2:13a1ab8a"
+    },
+    "test:other/RasterTest3a.NES": {
+      "mapper": 0,
+      "600": "2055a2d2:fe7fbe04",
+      "1800": "2055a2d2:fe7fbe04",
+      "3000": "2055a2d2:fe7fbe04"
+    },
+    "test:other/RasterTest3b.NES": {
+      "mapper": 0,
+      "600": "2055a2d2:467e1c86",
+      "1800": "2055a2d2:467e1c86",
+      "3000": "2055a2d2:467e1c86"
+    },
+    "test:other/RasterTest3c.NES": {
+      "mapper": 0,
+      "600": "2055a2d2:cbb6733c",
+      "1800": "2055a2d2:cbb6733c",
+      "3000": "2055a2d2:cbb6733c"
+    },
+    "test:other/RasterTest3d.NES": {
+      "mapper": 0,
+      "600": "3055a2d2:46afcfb6",
+      "1800": "3055a2d2:46afcfb6",
+      "3000": "3055a2d2:46afcfb6"
+    },
+    "test:other/RasterTest3e.NES": {
+      "mapper": 0,
+      "600": "5155a2d2:f9b39205",
+      "1800": "5155a2d2:f9b39205",
+      "3000": "5155a2d2:f9b39205"
+    },
+    "test:other/Retrocoders - Years behind.NES": {
+      "mapper": 1,
+      "600": "a80f38ac:c7619d67",
+      "1800": "a80f38ac:c7619d67",
+      "3000": "a80f38ac:c7619d67"
+    },
+    "test:other/S0.NES": {
+      "mapper": 0,
+      "600": "a8622bb8:be47cace",
+      "1800": "8601162b:17a95d51",
+      "3000": "f0a6cf4d:5c22b861"
+    },
+    "test:other/SPRITE.NES": {
+      "mapper": 0,
+      "600": "91559026:30bf1137",
+      "1800": "4d9aec5e:3f94ace3",
+      "3000": "79f9c1d0:7b6a6406"
+    },
+    "test:other/Sayoonara!.NES": {
+      "mapper": 0,
+      "600": "69b29e0d:5348d499",
+      "1800": "2bb60759:470e408d",
+      "3000": "d72617fa:ec5719c3"
+    },
+    "test:other/SimpleParallaxDemo.nes": {
+      "mapper": 0,
+      "600": "4edd55b8:bebcbbe0",
+      "1800": "4edd55b8:bebcbbe0",
+      "3000": "4edd55b8:bebcbbe0"
+    },
+    "test:other/Streemerz_bundle.nes": {
+      "mapper": 28,
+      "600": "43334b14:fa4edd9d",
+      "1800": "bb2c7848:209f668a",
+      "3000": "ea37b385:209f668a"
+    },
+    "test:other/TANESPOT.NES": {
+      "mapper": 3,
+      "600": "ba9af79f:9d1e1495",
+      "1800": "eeab4b5b:a96fe1c5",
+      "3000": "7a3455d2:45b320ec"
+    },
+    "test:other/TEST.NES": {
+      "mapper": 0,
+      "600": "c07c9678:7fa1173b",
+      "1800": "f9d982d9:f66feb5a",
+      "3000": "487891d9:63ad005b"
+    },
+    "test:other/apocalypse.nes": {
+      "mapper": 0,
+      "600": "9cc34136:ee4b18c8",
+      "1800": "ec447cd8:bf660738",
+      "3000": "d255e39b:b55711dc"
+    },
+    "test:other/blargg_litewall-2.nes": {
+      "mapper": 0,
+      "600": "49c0127b:da558c85",
+      "1800": "8e86bb52:e2ca66f5",
+      "3000": "a124b573:ef70bf65"
+    },
+    "test:other/blargg_litewall-9.nes": {
+      "mapper": 1,
+      "600": "a3086abe:a042cdc5",
+      "1800": "bc2555ae:19d663a5",
+      "3000": "9f96dc9d:c1cad605"
+    },
+    "test:other/demo jitter.nes": {
+      "mapper": 0,
+      "600": "60ac8a9c:1a942f39",
+      "1800": "ff50a8ac:f7bf9d52",
+      "3000": "c2eaa8ac:f7bf9d52"
+    },
+    "test:other/demo.nes": {
+      "mapper": 0,
+      "600": "ea578a9c:8fb22b0a",
+      "1800": "89efa8ac:2938c8fd",
+      "3000": "8943a8ac:2938c8fd"
+    },
+    "test:other/fceuxd.nes": {
+      "mapper": 11,
+      "600": "bc66b469:57054e25",
+      "1800": "bc66b469:57054e25",
+      "3000": "bc66b469:57054e25"
+    },
+    "test:other/firefly.nes": {
+      "mapper": 5,
+      "600": "d7018f43:787e39a1",
+      "1800": "d26c9da4:ba18f0f5",
+      "3000": "4733f33b:277723b7"
+    },
+    "test:other/high-hopes.nes": {
+      "mapper": 4,
+      "600": "9a631557:15796650",
+      "1800": "aaf50d28:d43a59a7",
+      "3000": "b529a76e:502f1549"
+    },
+    "test:other/logo (E).nes": {
+      "mapper": 0,
+      "600": "06d0dce1:a2f631c4",
+      "1800": "06d0dce1:a2f631c4",
+      "3000": "06d0dce1:a2f631c4"
+    },
+    "test:other/manhole.nes": {
+      "mapper": 0,
+      "600": "3b052dae:d21b95b0",
+      "1800": "8c70ce57:05eb3ef9",
+      "3000": "8c70ce57:05eb3ef9"
+    },
+    "test:other/max-300.nes": {
+      "mapper": 4,
+      "600": "1d56cce5:c2d9b0cb",
+      "1800": "cb467af1:8313c03f",
+      "3000": "e9c3376d:ebc821c1"
+    },
+    "test:other/midscanline.nes": {
+      "mapper": 1,
+      "600": "50dab3e5:b76243d6",
+      "1800": "50dab3e5:b76243d6",
+      "3000": "50dab3e5:b76243d6"
+    },
+    "test:other/minipack.nes": {
+      "mapper": 0,
+      "600": "d350d1b8:6e99510b",
+      "1800": "64675418:6e99510b",
+      "3000": "73b56878:6e99510b"
+    },
+    "test:other/nescafe.nes": {
+      "mapper": 0,
+      "600": "41add56b:bfe37bda",
+      "1800": "2db3d56b:b1052ebc",
+      "3000": "74b3d56b:5a731f9b"
+    },
+    "test:other/nestest.nes": {
+      "mapper": 0,
+      "600": "680c835f:ff26bca1",
+      "1800": "9b441cd4:ff26bca1",
+      "3000": "70441cd4:ff26bca1"
+    },
+    "test:other/nestopia.nes": {
+      "mapper": 11,
+      "600": "451e648a:24264e85",
+      "1800": "451e648a:24264e85",
+      "3000": "451e648a:24264e85"
+    },
+    "test:other/new-game.nes": {
+      "mapper": 0,
+      "600": "d5a4dcd3:31586018",
+      "1800": "d5a4dcd3:31586018",
+      "3000": "d5a4dcd3:31586018"
+    },
+    "test:other/nintendulator.nes": {
+      "mapper": 11,
+      "600": "01c5d9c8:62ef8625",
+      "1800": "01c5d9c8:62ef8625",
+      "3000": "01c5d9c8:62ef8625"
+    },
+    "test:other/oam3.nes": {
+      "mapper": 7,
+      "600": "c5cb958e:9e089889",
+      "1800": "3f94d48e:a3cea749",
+      "3000": "8e43f28e:02478da9"
+    },
+    "test:other/oc.nes": {
+      "mapper": 0,
+      "600": "958b229b:5c005d8f",
+      "1800": "6afd2dae:d55c770b",
+      "3000": "670dd819:fc3545cd"
+    },
+    "test:other/physics.0.1.nes": {
+      "mapper": 0,
+      "600": "e1a480e8:dc2b8361",
+      "1800": "05d5a037:62d74291",
+      "3000": "cc5f43cd:2862cf91"
+    },
+    "test:other/pulsar.nes": {
+      "mapper": 1,
+      "600": "baa82cdb:6ffd248c",
+      "1800": "02985881:66fb5c91",
+      "3000": "e7b96f11:507f8a2c"
+    },
+    "test:other/quantum_disco_brothers_by_wAMMA.nes": {
+      "mapper": 3,
+      "600": "ab86c7f0:1f06d03a",
+      "1800": "776dfdcc:14d1c17a",
+      "3000": "950f2ca6:658e75e6"
+    },
+    "test:other/rastesam4.nes": {
+      "mapper": 4,
+      "600": "75657b51:db52f4ca",
+      "1800": "4dc340a9:3abae3d2",
+      "3000": "a46a1bb0:5ddec4e6"
+    },
+    "test:other/read2004.nes": {
+      "mapper": 0,
+      "600": "b0945b9e:d38b6655",
+      "1800": "b0945b9e:d38b6655",
+      "3000": "b0945b9e:d38b6655"
+    },
+    "test:other/snow.nes": {
+      "mapper": 0,
+      "600": "677c496a:3cd53d16",
+      "1800": "3d8898ec:078577ab",
+      "3000": "9f74ad39:9e57b8ee"
+    },
+    "test:other/test001.nes": {
+      "mapper": 11,
+      "600": "2c4ae97f:ef6aefc5",
+      "1800": "515a0d7f:93a6efc5",
+      "3000": "6ac5ad7f:70c4efc5"
+    },
+    "test:other/test28.nes": {
+      "mapper": 28,
+      "600": "88ce456f:4520787c",
+      "1800": "58ce456f:4520787c",
+      "3000": "a8ce456f:4520787c"
+    },
+    "test:other/window2_ntsc.nes": {
+      "mapper": 0,
+      "600": "6796868f:d2e97fe3",
+      "1800": "3796868f:d2e97fe3",
+      "3000": "4796868f:d2e97fe3"
+    },
+    "test:other/window2_pal.nes": {
+      "mapper": 0,
+      "600": "5c3d84be:6c3024c5",
+      "1800": "ec3d84be:6c3024c5",
+      "3000": "bc3d84be:6c3024c5"
+    },
+    "test:other/window_old_ntsc.nes": {
+      "mapper": 0,
+      "600": "ea6aba7c:2760e950",
+      "1800": "ea6aba7c:2760e950",
+      "3000": "ea6aba7c:2760e950"
+    },
+    "test:other/window_old_pal.nes": {
+      "mapper": 0,
+      "600": "204d6c46:4d39a148",
+      "1800": "204d6c46:4d39a148",
+      "3000": "204d6c46:4d39a148"
+    },
+    "test:pal_apu_tests/01.len_ctr.nes": {
+      "mapper": 0,
+      "600": "c42e5d97:75ab5814",
+      "1800": "c42e5d97:75ab5814",
+      "3000": "c42e5d97:75ab5814"
+    },
+    "test:pal_apu_tests/02.len_table.nes": {
+      "mapper": 0,
+      "600": "ca595d97:8420b092",
+      "1800": "ca595d97:8420b092",
+      "3000": "ca595d97:8420b092"
+    },
+    "test:pal_apu_tests/03.irq_flag.nes": {
+      "mapper": 0,
+      "600": "c42e5d97:9ee9ede3",
+      "1800": "c42e5d97:9ee9ede3",
+      "3000": "c42e5d97:9ee9ede3"
+    },
+    "test:pal_apu_tests/04.clock_jitter.nes": {
+      "mapper": 0,
+      "600": "0f29feab:fb4c2fb3",
+      "1800": "0f29feab:fb4c2fb3",
+      "3000": "0f29feab:fb4c2fb3"
+    },
+    "test:pal_apu_tests/05.len_timing_mode0.nes": {
+      "mapper": 0,
+      "600": "d695608f:67655e51",
+      "1800": "d695608f:67655e51",
+      "3000": "d695608f:67655e51"
+    },
+    "test:pal_apu_tests/06.len_timing_mode1.nes": {
+      "mapper": 0,
+      "600": "acbd15d6:9e72a9f8",
+      "1800": "acbd15d6:9e72a9f8",
+      "3000": "acbd15d6:9e72a9f8"
+    },
+    "test:pal_apu_tests/07.irq_flag_timing.nes": {
+      "mapper": 0,
+      "600": "d2828da3:1789a7d3",
+      "1800": "d2828da3:1789a7d3",
+      "3000": "d2828da3:1789a7d3"
+    },
+    "test:pal_apu_tests/08.irq_timing.nes": {
+      "mapper": 0,
+      "600": "03f8ddfd:d35c924e",
+      "1800": "03f8ddfd:d35c924e",
+      "3000": "03f8ddfd:d35c924e"
+    },
+    "test:pal_apu_tests/10.len_halt_timing.nes": {
+      "mapper": 0,
+      "600": "eae1d51f:f8318633",
+      "1800": "eae1d51f:f8318633",
+      "3000": "eae1d51f:f8318633"
+    },
+    "test:pal_apu_tests/11.len_reload_timing.nes": {
+      "mapper": 0,
+      "600": "79a65932:c127514a",
+      "1800": "79a65932:c127514a",
+      "3000": "79a65932:c127514a"
+    },
+    "test:ppu_open_bus/ppu_open_bus.nes": {
+      "mapper": 0,
+      "600": "d2b33967:3ccb6745",
+      "1800": "d2b33967:3ccb6745",
+      "3000": "d2b33967:3ccb6745"
+    },
+    "test:ppu_read_buffer/test_ppu_read_buffer.nes": {
+      "mapper": 3,
+      "600": "a00b2caa:a042cdc5",
+      "1800": "25e47c20:d8982cfd",
+      "3000": "25e47c20:d8982cfd"
+    },
+    "test:ppu_vbl_nmi/ppu_vbl_nmi.nes": {
+      "mapper": 1,
+      "600": "e6d01107:a042cdc5",
+      "1800": "075e95d6:4c3bf202",
+      "3000": "075e95d6:4c3bf202"
+    },
+    "test:ppu_vbl_nmi/rom_singles/01-vbl_basics.nes": {
+      "mapper": 0,
+      "600": "2035ddd2:ae8ba0c5",
+      "1800": "2035ddd2:ae8ba0c5",
+      "3000": "2035ddd2:ae8ba0c5"
+    },
+    "test:ppu_vbl_nmi/rom_singles/02-vbl_set_time.nes": {
+      "mapper": 0,
+      "600": "752fba31:3ebe29bf",
+      "1800": "752fba31:3ebe29bf",
+      "3000": "752fba31:3ebe29bf"
+    },
+    "test:ppu_vbl_nmi/rom_singles/03-vbl_clear_time.nes": {
+      "mapper": 0,
+      "600": "274e131c:03807503",
+      "1800": "274e131c:03807503",
+      "3000": "274e131c:03807503"
+    },
+    "test:ppu_vbl_nmi/rom_singles/04-nmi_control.nes": {
+      "mapper": 0,
+      "600": "9a7d8fc1:5407fde2",
+      "1800": "9a7d8fc1:5407fde2",
+      "3000": "9a7d8fc1:5407fde2"
+    },
+    "test:ppu_vbl_nmi/rom_singles/05-nmi_timing.nes": {
+      "mapper": 0,
+      "600": "b3e0686a:0b89e1d9",
+      "1800": "b3e0686a:0b89e1d9",
+      "3000": "b3e0686a:0b89e1d9"
+    },
+    "test:ppu_vbl_nmi/rom_singles/06-suppression.nes": {
+      "mapper": 0,
+      "600": "a0b915a1:9eac91e2",
+      "1800": "a0b915a1:9eac91e2",
+      "3000": "a0b915a1:9eac91e2"
+    },
+    "test:ppu_vbl_nmi/rom_singles/07-nmi_on_timing.nes": {
+      "mapper": 0,
+      "600": "91527e4b:8436e58f",
+      "1800": "91527e4b:8436e58f",
+      "3000": "91527e4b:8436e58f"
+    },
+    "test:ppu_vbl_nmi/rom_singles/08-nmi_off_timing.nes": {
+      "mapper": 0,
+      "600": "814a1b1f:beef6db2",
+      "1800": "814a1b1f:beef6db2",
+      "3000": "814a1b1f:beef6db2"
+    },
+    "test:ppu_vbl_nmi/rom_singles/09-even_odd_frames.nes": {
+      "mapper": 0,
+      "600": "0c731a26:a4761e33",
+      "1800": "0c731a26:a4761e33",
+      "3000": "0c731a26:a4761e33"
+    },
+    "test:ppu_vbl_nmi/rom_singles/10-even_odd_timing.nes": {
+      "mapper": 0,
+      "600": "69734060:d6ed9f57",
+      "1800": "69734060:d6ed9f57",
+      "3000": "69734060:d6ed9f57"
+    },
+    "test:read_joy3/count_errors.nes": {
+      "mapper": 3,
+      "600": "bcc49b48:91ce912a",
+      "1800": "bcc49b48:91ce912a",
+      "3000": "bcc49b48:91ce912a"
+    },
+    "test:read_joy3/count_errors_fast.nes": {
+      "mapper": 3,
+      "600": "8af2bd4d:4e322c5b",
+      "1800": "8af2bd4d:4e322c5b",
+      "3000": "8af2bd4d:4e322c5b"
+    },
+    "test:read_joy3/test_buttons.nes": {
+      "mapper": 3,
+      "600": "4e685891:fe83a396",
+      "1800": "4e685891:fe83a396",
+      "3000": "4e685891:fe83a396"
+    },
+    "test:read_joy3/thorough_test.nes": {
+      "mapper": 3,
+      "600": "c0fa0f3c:09346417",
+      "1800": "c0fa0f3c:09346417",
+      "3000": "c0fa0f3c:09346417"
+    },
+    "test:scanline-a1/scanline.nes": {
+      "mapper": 0,
+      "600": "d89feaf0:2463fa45",
+      "1800": "d89feaf0:2463fa45",
+      "3000": "d89feaf0:2463fa45"
+    },
+    "test:scanline/scanline.nes": {
+      "mapper": 0,
+      "600": "d89feaf0:2463fa45",
+      "1800": "d89feaf0:2463fa45",
+      "3000": "d89feaf0:2463fa45"
+    },
+    "test:scrolltest/scroll.nes": {
+      "mapper": 1,
+      "600": "22b12b60:1dd64c7a",
+      "1800": "c294e0a1:97458522",
+      "3000": "eb7aee92:7c414d17"
+    },
+    "test:soundtest/SNDTEST.NES": {
+      "mapper": 0,
+      "600": "e6bf4cff:b1d7c973",
+      "1800": "5af9439b:27dfe000",
+      "3000": "9a35441b:a8d10643"
+    },
+    "test:sprdma_and_dmc_dma/sprdma_and_dmc_dma.nes": {
+      "mapper": 0,
+      "600": "50ec103e:b7031039",
+      "1800": "50ec103e:b7031039",
+      "3000": "50ec103e:b7031039"
+    },
+    "test:sprdma_and_dmc_dma/sprdma_and_dmc_dma_512.nes": {
+      "mapper": 0,
+      "600": "23c46608:8a61a495",
+      "1800": "23c46608:8a61a495",
+      "3000": "23c46608:8a61a495"
+    },
+    "test:sprite_hit_tests_2005.10.05/01.basics.nes": {
+      "mapper": 0,
+      "600": "41aefc50:3b597e8a",
+      "1800": "41aefc50:3b597e8a",
+      "3000": "41aefc50:3b597e8a"
+    },
+    "test:sprite_hit_tests_2005.10.05/02.alignment.nes": {
+      "mapper": 0,
+      "600": "18c1b616:0f42423b",
+      "1800": "18c1b616:0f42423b",
+      "3000": "18c1b616:0f42423b"
+    },
+    "test:sprite_hit_tests_2005.10.05/03.corners.nes": {
+      "mapper": 0,
+      "600": "000ebd16:2a31eb79",
+      "1800": "000ebd16:2a31eb79",
+      "3000": "000ebd16:2a31eb79"
+    },
+    "test:sprite_hit_tests_2005.10.05/04.flip.nes": {
+      "mapper": 0,
+      "600": "53a632be:a477ff69",
+      "1800": "53a632be:a477ff69",
+      "3000": "53a632be:a477ff69"
+    },
+    "test:sprite_hit_tests_2005.10.05/05.left_clip.nes": {
+      "mapper": 0,
+      "600": "d73e4448:546a7479",
+      "1800": "d73e4448:546a7479",
+      "3000": "d73e4448:546a7479"
+    },
+    "test:sprite_hit_tests_2005.10.05/06.right_edge.nes": {
+      "mapper": 0,
+      "600": "0023b4d0:6bb78695",
+      "1800": "0023b4d0:6bb78695",
+      "3000": "0023b4d0:6bb78695"
+    },
+    "test:sprite_hit_tests_2005.10.05/07.screen_bottom.nes": {
+      "mapper": 0,
+      "600": "a6d78526:62fa078c",
+      "1800": "a6d78526:62fa078c",
+      "3000": "a6d78526:62fa078c"
+    },
+    "test:sprite_hit_tests_2005.10.05/08.double_height.nes": {
+      "mapper": 0,
+      "600": "131bd0e0:90d245e3",
+      "1800": "131bd0e0:90d245e3",
+      "3000": "131bd0e0:90d245e3"
+    },
+    "test:sprite_hit_tests_2005.10.05/09.timing_basics.nes": {
+      "mapper": 0,
+      "600": "7808ba25:028c9a1c",
+      "1800": "7808ba25:028c9a1c",
+      "3000": "7808ba25:028c9a1c"
+    },
+    "test:sprite_hit_tests_2005.10.05/10.timing_order.nes": {
+      "mapper": 0,
+      "600": "4f162a73:87a10e5e",
+      "1800": "4f162a73:87a10e5e",
+      "3000": "4f162a73:87a10e5e"
+    },
+    "test:sprite_hit_tests_2005.10.05/11.edge_timing.nes": {
+      "mapper": 0,
+      "600": "27d108d0:21626846",
+      "1800": "27d108d0:21626846",
+      "3000": "27d108d0:21626846"
+    },
+    "test:sprite_overflow_tests/1.Basics.nes": {
+      "mapper": 0,
+      "600": "019857db:4ea9bbaf",
+      "1800": "019857db:4ea9bbaf",
+      "3000": "019857db:4ea9bbaf"
+    },
+    "test:sprite_overflow_tests/2.Details.nes": {
+      "mapper": 0,
+      "600": "b7fb1cd0:9e8f26e5",
+      "1800": "b7fb1cd0:9e8f26e5",
+      "3000": "b7fb1cd0:9e8f26e5"
+    },
+    "test:sprite_overflow_tests/3.Timing.nes": {
+      "mapper": 0,
+      "600": "b8c539ae:1adbe5d5",
+      "1800": "b8c539ae:1adbe5d5",
+      "3000": "b8c539ae:1adbe5d5"
+    },
+    "test:sprite_overflow_tests/4.Obscure.nes": {
+      "mapper": 0,
+      "600": "2dc80d17:abbe0e66",
+      "1800": "2dc80d17:abbe0e66",
+      "3000": "2dc80d17:abbe0e66"
+    },
+    "test:sprite_overflow_tests/5.Emulator.nes": {
+      "mapper": 0,
+      "600": "49850255:a27b6100",
+      "1800": "49850255:a27b6100",
+      "3000": "49850255:a27b6100"
+    },
+    "test:spritecans-2011/spritecans.nes": {
+      "mapper": 0,
+      "600": "f2ff1710:bec970d0",
+      "1800": "c09d5ebf:9c166a1f",
+      "3000": "66a49818:0e9b138c"
+    },
+    "test:stars_se/StarsSE.NES": {
+      "mapper": 0,
+      "600": "3c4ac6e3:14604dc5",
+      "1800": "3c4ac6e3:14604dc5",
+      "3000": "3c4ac6e3:14604dc5"
+    },
+    "test:stomper/smwstomp.nes": {
+      "mapper": 4,
+      "600": "51c7258e:ab67fe07",
+      "1800": "126b663c:67633153",
+      "3000": "36dd3eaf:d05fe28d"
+    },
+    "test:stress/NEStress.NES": {
+      "mapper": 0,
+      "600": "53fb4fda:0af880bf",
+      "1800": "6681c499:80ecfb82",
+      "3000": "bceb4b65:665512ab"
+    },
+    "test:tutor/tutor.nes": {
+      "mapper": 0,
+      "600": "be6f6c9d:a16280d3",
+      "1800": "c086a78a:31e41d35",
+      "3000": "7aefc580:a16280d3"
+    },
+    "test:tvpassfail/tv.nes": {
+      "mapper": 0,
+      "600": "c4cbe647:3c27ea3c",
+      "1800": "99fc5fde:7f79ce10",
+      "3000": "2ff30dd7:a623da0c"
+    },
+    "test:vaus-test/vaus-test.nes": {
+      "mapper": 0,
+      "600": "b4e63a35:9095d72b",
+      "1800": "9b35ab8c:fe8917e5",
+      "3000": "f3837009:fe8917e5"
+    },
+    "test:vbl_nmi_timing/1.frame_basics.nes": {
+      "mapper": 0,
+      "600": "a4b22fd9:53234abf",
+      "1800": "a4b22fd9:53234abf",
+      "3000": "a4b22fd9:53234abf"
+    },
+    "test:vbl_nmi_timing/2.vbl_timing.nes": {
+      "mapper": 0,
+      "600": "4483914c:ed6cb5c6",
+      "1800": "4483914c:ed6cb5c6",
+      "3000": "4483914c:ed6cb5c6"
+    },
+    "test:vbl_nmi_timing/3.even_odd_frames.nes": {
+      "mapper": 0,
+      "600": "5fcf742c:75a2f50c",
+      "1800": "5fcf742c:75a2f50c",
+      "3000": "5fcf742c:75a2f50c"
+    },
+    "test:vbl_nmi_timing/4.vbl_clear_timing.nes": {
+      "mapper": 0,
+      "600": "edf190b8:90e5bf94",
+      "1800": "edf190b8:90e5bf94",
+      "3000": "edf190b8:90e5bf94"
+    },
+    "test:vbl_nmi_timing/5.nmi_suppression.nes": {
+      "mapper": 0,
+      "600": "fda716ad:02ef00a5",
+      "1800": "fda716ad:02ef00a5",
+      "3000": "fda716ad:02ef00a5"
+    },
+    "test:vbl_nmi_timing/6.nmi_disable.nes": {
+      "mapper": 0,
+      "600": "0a76ae90:281817c9",
+      "1800": "0a76ae90:281817c9",
+      "3000": "0a76ae90:281817c9"
+    },
+    "test:vbl_nmi_timing/7.nmi_timing.nes": {
+      "mapper": 0,
+      "600": "c69edd54:43142251",
+      "1800": "c69edd54:43142251",
+      "3000": "c69edd54:43142251"
+    },
+    "test:volume_tests/volumes.nes": {
+      "mapper": 0,
+      "600": "24ed173f:14604dc5",
+      "1800": "43edbd0d:14604dc5",
+      "3000": "14949b24:14604dc5"
+    },
+    "test:window5/colorwin_ntsc.nes": {
+      "mapper": 0,
+      "600": "bae8f7d3:9dc50e7f",
+      "1800": "8ae8f7d3:9dc50e7f",
+      "3000": "5ae8f7d3:9dc50e7f"
+    },
+    "test:window5/colorwin_pal.nes": {
+      "mapper": 0,
+      "600": "86db7ed3:b4e90cde",
+      "1800": "36db7ed3:b4e90cde",
+      "3000": "66db7ed3:b4e90cde"
+    }
+  }
+}

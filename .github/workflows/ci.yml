@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    # NesEmu (WinForms) needs Windows; NesCore + NesTest alone would also build on Linux.
+    runs-on: windows-latest
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+      # public test ROM collection the baseline in tools/NesTest/baselines/testroms.json was recorded from (pinned)
+      TESTROMS_REPO: https://github.com/christopherpow/nes-test-roms.git
+      TESTROMS_COMMIT: 95d8f621ae55cee0d09b91519a8989ae0e64753b
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Build (desktop + core + tools; Android is not built here)
+        run: dotnet build NesEmu.slnx -c Release
+
+      - name: Fetch public test ROMs
+        shell: bash
+        run: |
+          git init -q nes-test-roms
+          git -C nes-test-roms remote add origin "$TESTROMS_REPO"
+          git -C nes-test-roms fetch -q --depth 1 origin "$TESTROMS_COMMIT"
+          git -C nes-test-roms checkout -q FETCH_HEAD
+
+      - name: nestest (CPU, golden log)
+        shell: bash
+        run: |
+          if [ -f nes-test-roms/other/nestest.nes ] && [ -f nes-test-roms/other/nestest.log ]; then
+            dotnet tools/NesTest/bin/Release/net11.0/NesTest.dll nestest nes-test-roms/other/nestest.nes nes-test-roms/other/nestest.log
+          else
+            echo "nestest ROM/log not in the test ROM checkout, skipped"
+          fi
+
+      - name: Test ROM regression baseline (RAM + screen hashes at frames 600/1800/3000)
+        run: dotnet tools/NesTest/bin/Release/net11.0/NesTest.dll baseline check tools/NesTest/baselines/testroms.json --testroms nes-test-roms
