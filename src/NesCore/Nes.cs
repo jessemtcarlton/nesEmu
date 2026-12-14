@@ -333,9 +333,18 @@ public sealed partial class Nes
         StartCycle(true);
     }
 
+    /// <summary>CycleCount when the last DMA finished halting the CPU; the halted read then runs as cycle DmaEndCycle + 1.</summary>
+    internal long DmaEndCycle = -1;
+
     void ProcessPendingDma(ushort readAddress)
     {
         if (!_needHalt) return;
+        ProcessPendingDmaCore(readAddress);
+        DmaEndCycle = CycleCount;
+    }
+
+    void ProcessPendingDmaCore(ushort readAddress)
+    {
 
         // Halt cycle: the CPU's pending read is performed (and ignored)
         StartCycle(true);
