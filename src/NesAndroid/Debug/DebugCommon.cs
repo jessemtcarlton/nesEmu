@@ -48,20 +48,13 @@ public sealed unsafe class PixelBitmap
 /// <summary>Shared PPU rendering helpers (colours are Android-native 0xAABBGGRR).</summary>
 public static unsafe class Gfx
 {
-    public static readonly uint[] SysPal = BuildSysPal();
     public const uint Transparent = 0;
-
-    static uint[] BuildSysPal()
-    {
-        var p = new uint[64];
-        for (int i = 0; i < 64; i++) p[i] = ToNative(Ppu.SystemPalette[i]);
-        return p;
-    }
 
     /// <summary>0xAARRGGBB (any alpha) to opaque Android native memory order.</summary>
     public static uint ToNative(uint v) => 0xFF000000u | (v & 0x0000FF00u) | ((v & 0xFFu) << 16) | ((v >> 16) & 0xFFu);
 
-    public static uint PalColor(byte[] palRam, int index) => SysPal[palRam[Ppu.PaletteIndex((ushort)(0x3F00 + index))] & 0x3F];
+    public static uint PalColor(byte[] palRam, int index) => ToNative(DebugHub.Host?.Nes.Ppu.Colorize(palRam[Ppu.PaletteIndex((ushort)(0x3F00 + index))])
+                                                                                   ?? Ppu.SystemPalette[palRam[Ppu.PaletteIndex((ushort)(0x3F00 + index))] & 0x3F]);
 
     /// <summary>Fills 8 palettes x 4 colours (0-3 background, 4-7 sprite).</summary>
     public static void BuildColors(byte[] palRam, uint[] colors)

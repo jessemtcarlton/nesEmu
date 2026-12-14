@@ -24,6 +24,8 @@ public sealed partial class Nes
     public readonly byte[] Ram = new byte[0x800];
 
     public Cartridge? Cart { get; private set; }
+    /// <summary>Vs. System coin/DIP inputs (null for other consoles). Not part of save states.</summary>
+    [NonState] public VsSystem? Vs;
     public Mapper Mapper => Cart!.Mapper;
 
     /// <summary>Total CPU cycles executed since power on.</summary>
@@ -58,6 +60,9 @@ public sealed partial class Nes
     {
         Cart = cart;
         Region = cart.Region;
+        // PlayChoice-10 / Vs. System: RGB PPU with a hardware palette, plus Vs. front-panel inputs
+        Ppu.SetRgbPpu(cart.RgbPaletteTable(), cart.Ppu2C05Swap);
+        Vs = cart.Console == ConsoleType.VsSystem ? new VsSystem(this) : null;
         PowerOn();
     }
 
@@ -175,8 +180,8 @@ public sealed partial class Nes
                 case 0x4015:
                     // $4015 is internal to the 2A03: it does not update the external data bus (bit 5 is open bus)
                     return (byte)((Apu.ReadStatus() & 0xDF) | (OpenBus & 0x20));
-                case 0x4016: v = (byte)((OpenBus & 0xE0) | (ZapperPort == 1 ? Zapper.Read() : Pads[0].Read())); break;
-                case 0x4017: v = (byte)((OpenBus & 0xE0) | (ZapperPort == 2 ? Zapper.Read() : Pads[1].Read())); break;
+                case 0x4016: v = (byte)((OpenBus & 0xE0) | (ZapperPort == 1 ? Zapper.Read() : Pads[0].Read())); if (Vs != null) v = Vs.Read4016(v); break;
+                case 0x4017: v = (byte)((OpenBus & 0xE0) | (ZapperPort == 2 ? Zapper.Read() : Pads[1].Read())); if (Vs != null) v = Vs.Read4017(v); break;
                 default: v = OpenBus; break;
             }
         }
@@ -206,6 +211,7 @@ public sealed partial class Nes
             {
                 Pads[0].Write(value);
                 Pads[1].Write(value);
+                Mapper.Write4016(value);
             }
             else
             {

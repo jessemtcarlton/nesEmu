@@ -90,7 +90,7 @@ public sealed class NametableViewerForm : ViewerForm
     {
         var ppu = Nes.Ppu;
         if (!Nes.IsLoaded) { Array.Clear(_view.Pixels); _view.Flush(); _mirror.Text = ""; return; }
-        for (int i = 0; i < 64; i++) _sysPal[i] = (int)(Ppu.SystemPalette[i] | 0xFF000000u);
+        for (int i = 0; i < 64; i++) _sysPal[i] = (int)(ppu.Colorize(i) | 0xFF000000u);
         for (int i = 0; i < 16; i++) _bgPal[i] = _sysPal[ppu.PaletteRam[Ppu.PaletteIndex((ushort)(0x3F00 + i))] & 0x3F];
         _bgBase = (ppu.Ctrl & 0x10) != 0 ? 0x1000 : 0;
         for (int a = 0; a < 0x1000; a++) _chr[_bgBase + a] = ppu.PeekVram((ushort)(_bgBase + a));

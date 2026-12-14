@@ -50,7 +50,7 @@ public sealed class GameLayout : FrameLayout
                            ConfigChanges.ScreenLayout | ConfigChanges.KeyboardHidden | ConfigChanges.Keyboard |
                            ConfigChanges.Navigation | ConfigChanges.UiMode | ConfigChanges.Density | ConfigChanges.LayoutDirection,
     ScreenOrientation = ScreenOrientation.Unspecified)]
-public class MainActivity : Activity
+public partial class MainActivity : Activity
 {
     const int RequestOpen = 1, RequestLibrary = 70;
     const string Prefs = "nesemu", PrefUri = "last_uri", PrefFps = "show_fps", PrefRewind = "rewind",
@@ -84,6 +84,7 @@ public class MainActivity : Activity
             Window.Attributes = lp;
         }
         _showFps = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefFps, false);
+        ApplySavedPalette();
 
         _host = new EmulatorHost(_input, FilesDir!.AbsolutePath);
         NesAndroid.Debug.DebugHub.Host = _host;
@@ -221,6 +222,7 @@ public class MainActivity : Activity
         bs.Add(0, 713, 3, "Import all saves (.zip)…");
         m.Add(0, 9, 6, "Controllers…");
         m.Add(0, 8, 7, "Debug");
+        BuildPaletteMenu(m);
         var ss = m.AddSubMenu(0, 5, 4, "Save State")!;
         var ls = m.AddSubMenu(0, 6, 5, "Load State")!;
         for (int i = 1; i <= 3; i++) { ss.Add(0, 10 + i, i, "Slot " + i)!.SetEnabled(_host.IsLoaded); ls.Add(0, 20 + i, i, "Slot " + i)!.SetEnabled(_host.IsLoaded); }
@@ -244,6 +246,7 @@ public class MainActivity : Activity
                 case 712: BatteryTransfer.Start(this, _host, BatteryTransfer.ReqExportAll); break;
                 case 713: BatteryTransfer.Start(this, _host, BatteryTransfer.ReqImportAll); break;
                 case 9: StartActivity(new Intent(this, typeof(ControllerSetupActivity))); break;
+                case >= 40 and <= 49: case >= 400 and <= 499: HandlePaletteMenu(e.Item.ItemId); break;
                 case 8: StartActivity(new Intent(this, typeof(NesAndroid.Debug.DebugActivity))); break;
                 case 2: _host.Reset(); break;
                 case 3: _host.UserPaused = !_host.UserPaused; break;
@@ -315,6 +318,7 @@ public class MainActivity : Activity
     protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
     {
         base.OnActivityResult(requestCode, resultCode, data);
+        if (HandlePaletteResult(requestCode, resultCode, data)) return;
         if (BatteryTransfer.HandleResult(this, _host, requestCode, resultCode, data)) return;
         if (requestCode == RequestLibrary && resultCode == Result.Ok && data != null)
         {

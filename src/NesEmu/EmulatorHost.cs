@@ -160,6 +160,7 @@ public sealed partial class EmulatorHost : IDisposable
             try
             {
                 _input.Apply(Nes.Pads);
+                _input.ApplyVs(Nes.Vs);
                 lock (EmuLock)
                 {
                     // Rewind is suspended while the debugger is attached (its re-render would hit breakpoints).

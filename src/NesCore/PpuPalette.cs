@@ -1,9 +1,9 @@
-namespace NesCore;
+﻿namespace NesCore;
 
 public sealed partial class Ppu
 {
     // Widely used 2C02 NTSC palette (RGB triplets).
-    static readonly int[] PaletteRgb =
+    internal static readonly int[] PaletteRgb =
     {
         0x666666, 0x002A88, 0x1412A7, 0x3B00A4, 0x5C007E, 0x6E0040, 0x6C0600, 0x561D00,
         0x333500, 0x0B4800, 0x005200, 0x004F08, 0x00404D, 0x000000, 0x000000, 0x000000,
@@ -16,24 +16,14 @@ public sealed partial class Ppu
     };
 
     /// <summary>64 colors x 8 emphasis combinations, indexed (emphasis &lt;&lt; 6) | colorIndex.</summary>
-    static readonly uint[] ColorTable = new uint[512];
+    internal static readonly uint[] ColorTable = new uint[512];
 
     static readonly byte[] ReverseBits = new byte[256];
 
     static Ppu()
     {
         for (int i = 0; i < 64; i++) SystemPalette[i] = 0xFF000000u | (uint)PaletteRgb[i];
-        for (int e = 0; e < 8; e++)
-            for (int i = 0; i < 64; i++)
-            {
-                int rgb = PaletteRgb[i];
-                double r = (rgb >> 16) & 0xFF, g = (rgb >> 8) & 0xFF, b = rgb & 0xFF;
-                // bit0 = red emphasis, bit1 = green, bit2 = blue: emphasized channels kept, the others attenuated
-                if ((e & 1) != 0) { g *= 0.816; b *= 0.816; }
-                if ((e & 2) != 0) { r *= 0.816; b *= 0.816; }
-                if ((e & 4) != 0) { r *= 0.816; g *= 0.816; }
-                ColorTable[(e << 6) | i] = 0xFF000000u | ((uint)(r + 0.5) << 16) | ((uint)(g + 0.5) << 8) | (uint)(b + 0.5);
-            }
+        Array.Copy(Palettes.FromRgb64(PaletteRgb), ColorTable, 512);
         for (int i = 0; i < 256; i++)
         {
             int r = 0;

@@ -21,6 +21,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "nestest" => NesTest(args),
     "blargg" => Blargg(args),
     "shot" => Shot(args),
+    "fbhash" => FbHashCmd(args),
     "frames" => Bench(args),
     "statetest" => StateTest(args),
     "ziptest" => ZipTest(args),
@@ -36,6 +37,8 @@ return args.Length == 0 ? Usage() : args[0] switch
     "debugtest" => DebugTest.Run(args),
     "compat" => CompatTest.Run(args),
     "zappertest" => ZapperTest.Run(),
+    "palettetest" => PaletteTest.Run(args),
+    "pc10test" => PaletteTest.RunPc10(),
     _ => Usage(),
 };
 
@@ -176,6 +179,11 @@ static int Shot(string[] a)
             var s = a[++i]; var parts = s.Split('@'); var r = parts[1].Split('-');
             presses.Add((Convert.ToByte(parts[0], 16), int.Parse(r[0]), int.Parse(r[1])));
         }
+    for (int i = 4; i < a.Length - 1; i++)
+    {
+        if (a[i] == "--palette") Palettes.Select(int.Parse(a[i + 1]));
+        if (a[i] == "--pal") { Palettes.LoadPal(File.ReadAllBytes(a[i + 1])); Palettes.Select(Palettes.Custom); }
+    }
     bool debugPal = a.Contains("--debugpal");
     for (int f = 0; f < frames; f++)
     {
@@ -198,6 +206,18 @@ static int Bench(string[] a)
     var sw = System.Diagnostics.Stopwatch.StartNew();
     for (int f = 0; f < frames; f++) nes.RunFrame();
     Console.WriteLine($"{frames} frames in {sw.Elapsed.TotalSeconds:F2}s = {frames / sw.Elapsed.TotalSeconds:F1} fps");
+    return 0;
+}
+
+static int FbHashCmd(string[] a)
+{
+    // fbhash <rom> <frames>: prints a hash of every 10th frame plus the last (palette-change regression check)
+    var nes = new Nes();
+    nes.LoadCartridge(Cartridge.Load(nes, a[1]));
+    uint h = 2166136261;
+    int frames = int.Parse(a[2]);
+    for (int f = 0; f < frames; f++) { RunPadFrame(nes); nes.RunFrame(); if (f % 10 == 9 || f == frames - 1) h = (h ^ FbHash(nes)) * 16777619; }
+    Console.WriteLine($"{Path.GetFileName(a[1])} {h:X8}");
     return 0;
 }
 

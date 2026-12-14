@@ -46,6 +46,7 @@ public static class MapperRegistry
         77 => new Mapper077(nes, cart),
         80 or 82 or 207 => new MapperTaitoX1(nes, cart),
         96 => new Mapper096(nes, cart),
+        99 => new Mapper099(nes, cart),
         189 => new Mapper189(nes, cart),
         191 or 192 or 194 => new MapperMmc3ChrRam(nes, cart),
         205 => new Mapper205(nes, cart),
