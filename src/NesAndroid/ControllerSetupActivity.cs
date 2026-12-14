@@ -46,11 +46,12 @@ public class ControllerSetupActivity : Activity
         var swap = UiUtil.Btn(this, "Swap P1 / P2");
         swap.Click += (_, _) => { GamepadInput.Swap(); Refresh(); };
         top.AddView(swap, new LinearLayout.LayoutParams(-2, -2) { RightMargin = p8 });
-        _tabs = new Button[2];
-        for (int i = 0; i < 2; i++)
+        int players = Math.Clamp(GamepadInput.PlayerCount, 2, GamepadInput.MaxSlots); // P3/P4 tabs only with a 4-player adapter
+        _tabs = new Button[players];
+        for (int i = 0; i < players; i++)
         {
             int idx = i;
-            _tabs[i] = UiUtil.Btn(this, "Player " + (i + 1));
+            _tabs[i] = UiUtil.Btn(this, (players > 2 ? "P" : "Player ") + (i + 1));
             _tabs[i].Click += (_, _) => { _capturing = -1; _player = idx; Refresh(); };
             top.AddView(_tabs[i], new LinearLayout.LayoutParams(-2, -2) { RightMargin = p4 });
         }
@@ -111,9 +112,10 @@ public class ControllerSetupActivity : Activity
 
     void Refresh()
     {
-        _devices.Text = "P1: " + GamepadInput.SlotName(0) + "\nP2: " + GamepadInput.SlotName(1) +
-                        "\n(keyboard and touch always drive P1)";
-        for (int i = 0; i < 2; i++) _tabs[i].SetBackgroundColor(i == _player ? UiUtil.Accent : UiUtil.Panel);
+        string devs = "P1: " + GamepadInput.SlotName(0) + "\nP2: " + GamepadInput.SlotName(1);
+        for (int i = 2; i < _tabs.Length; i++) devs += "\nP" + (i + 1) + ": " + GamepadInput.SlotName(i);
+        _devices.Text = devs + "\n(keyboard and touch always drive P1)";
+        for (int i = 0; i < _tabs.Length; i++) _tabs[i].SetBackgroundColor(i == _player ? UiUtil.Accent : UiUtil.Panel);
         var map = GamepadInput.Maps[_player];
         for (int i = 0; i < PadMapping.Count; i++)
         {

@@ -1,0 +1,257 @@
+using System.Runtime.InteropServices;
+
+namespace NesCore;
+
+/// <summary>Device plugged into a controller port ($4016 = port 1, $4017 = port 2).</summary>
+public enum PortDevice : byte { Controller, Zapper, Arkanoid, PowerPadA, PowerPadB }
+
+/// <summary>Famicom 15-pin expansion port device (reads on D1.. of $4016/$4017). The microphone is always available.</summary>
+public enum ExpansionDevice : byte { None, Famicom4Player, ArkanoidFamicom }
+
+/// <summary>Which devices are plugged in. A user setting (not part of save states / recordings).</summary>
+public struct InputConfig : IEquatable<InputConfig>
+{
+    public PortDevice Port1, Port2;
+    public ExpansionDevice Expansion;
+    /// <summary>NES Four Score on both ports (overrides Port1/Port2): P1+P3 on $4016, P2+P4 on $4017.</summary>
+    public bool FourScore;
+
+    public readonly bool Equals(InputConfig o) => Port1 == o.Port1 && Port2 == o.Port2 && Expansion == o.Expansion && FourScore == o.FourScore;
+    public override readonly bool Equals(object? o) => o is InputConfig c && Equals(c);
+    public override readonly int GetHashCode() => HashCode.Combine(Port1, Port2, Expansion, FourScore);
+    public override readonly string ToString() => FourScore ? $"FourScore exp={Expansion}" : $"P1={Port1} P2={Port2} exp={Expansion}";
+
+    /// <summary>Number of standard pads that can be driven (2 or 4).</summary>
+    public readonly int PlayerCount => FourScore || Expansion == ExpansionDevice.Famicom4Player ? 4 : 2;
+
+    /// <summary>Config suggested by NES 2.0 header byte 15 (default expansion device), or null if unspecified / unsupported.</summary>
+    public static InputConfig? FromHeader(byte dev) => dev switch
+    {
+        0x01 => new InputConfig(),
+        0x02 => new InputConfig { FourScore = true },
+        0x03 => new InputConfig { Expansion = ExpansionDevice.Famicom4Player },
+        0x07 or 0x08 or 0x09 => new InputConfig { Port2 = PortDevice.Zapper },
+        0x0B or 0x0D => new InputConfig { Port2 = PortDevice.PowerPadA },
+        0x0C or 0x0E => new InputConfig { Port2 = PortDevice.PowerPadB },
+        0x0F => new InputConfig { Port2 = PortDevice.Arkanoid },
+        0x10 => new InputConfig { Expansion = ExpansionDevice.ArkanoidFamicom },
+        _ => null,
+    };
+}
+
+/// <summary>
+/// Everything the host supplies for ONE emulated frame, for every input device. A plain 12-byte block
+/// (<see cref="Size"/>, <see cref="WriteTo"/>/<see cref="ReadFrom"/>) so it can be recorded and replayed (movies / netplay):
+/// feed the same sequence to <see cref="Nes.ApplyInput"/> before each <see cref="Nes.RunFrame"/> and emulation is exact.
+/// Turbo is expressed as held flags and expanded inside the core from the frame counter, so replays stay deterministic.
+/// </summary>
+[StructLayout(LayoutKind.Sequential, Pack = 1)]
+public struct PortInput : IEquatable<PortInput>
+{
+    public const int Size = 12;
+    public const byte FlagTrigger = 1, FlagPaddleButton = 2, FlagMic = 4, FlagZapperAim = 8;
+    public const byte TurboA = 1, TurboB = 2;
+
+    /// <summary>Raw button bits (Controller.A, B, Select, Start, Up, Down, Left, Right) of players 1-4.</summary>
+    public byte Pad1, Pad2, Pad3, Pad4;
+    /// <summary>Held turbo buttons, 2 bits per player (bit 2n = Turbo A, bit 2n+1 = Turbo B of player n+1).</summary>
+    public byte Turbo;
+    /// <summary>Frames per turbo cycle (2 = 30 Hz, 3 = 20 Hz, 4 = 15 Hz, 6 = 10 Hz); 0 = default (4). The first half of each cycle is "pressed".</summary>
+    public byte TurboPeriod;
+    /// <summary>Zapper aim in NES pixels (x 0-255, y 0-239); only valid when <see cref="FlagZapperAim"/> is set. Trigger = <see cref="FlagTrigger"/>.</summary>
+    public byte ZapperX, ZapperY;
+    /// <summary>Arkanoid paddle position, 0 = far left .. 255 = far right. Button = <see cref="FlagPaddleButton"/>.</summary>
+    public byte Paddle;
+    /// <summary>Power Pad: bit n = mat button n+1 (printed numbers 1-12, row-major in a 4-wide, 3-high grid).</summary>
+    public ushort PowerPad;
+    /// <summary>FlagTrigger | FlagPaddleButton | FlagMic (Famicom player 2 microphone) | FlagZapperAim.</summary>
+    public byte Flags;
+
+    public byte this[int pad]
+    {
+        readonly get => pad switch { 0 => Pad1, 1 => Pad2, 2 => Pad3, _ => Pad4 };
+        set { switch (pad) { case 0: Pad1 = value; break; case 1: Pad2 = value; break; case 2: Pad3 = value; break; default: Pad4 = value; break; } }
+    }
+
+    public readonly bool Has(byte flag) => (Flags & flag) != 0;
+    public void Set(byte flag, bool on) { if (on) Flags |= flag; else Flags &= (byte)~flag; }
+
+    public void SetZapper(int x, int y)
+    {
+        if (x < 0 || y < 0 || x > 255 || y > 239) { ZapperX = ZapperY = 0; Flags &= unchecked((byte)~FlagZapperAim); }
+        else { ZapperX = (byte)x; ZapperY = (byte)y; Flags |= FlagZapperAim; }
+    }
+
+    /// <summary>Serializes to exactly <see cref="Size"/> bytes.</summary>
+    public readonly void WriteTo(Span<byte> d)
+    {
+        d[0] = Pad1; d[1] = Pad2; d[2] = Pad3; d[3] = Pad4; d[4] = Turbo; d[5] = TurboPeriod;
+        d[6] = ZapperX; d[7] = ZapperY; d[8] = Paddle; d[9] = (byte)PowerPad; d[10] = (byte)(PowerPad >> 8); d[11] = Flags;
+    }
+
+    public static PortInput ReadFrom(ReadOnlySpan<byte> d) => new()
+    {
+        Pad1 = d[0], Pad2 = d[1], Pad3 = d[2], Pad4 = d[3], Turbo = d[4], TurboPeriod = d[5],
+        ZapperX = d[6], ZapperY = d[7], Paddle = d[8], PowerPad = (ushort)(d[9] | d[10] << 8), Flags = d[11],
+    };
+
+    public readonly byte[] ToBytes() { var b = new byte[Size]; WriteTo(b); return b; }
+    public readonly bool Equals(PortInput o) => ToBytes().AsSpan().SequenceEqual(o.ToBytes());
+    public override readonly bool Equals(object? o) => o is PortInput p && Equals(p);
+    public override readonly int GetHashCode() => HashCode.Combine(Pad1, Pad2, Pad3, Pad4, Turbo, Paddle, PowerPad);
+}
+
+/// <summary>Anything that sits on the $4016/$4017 serial lines.</summary>
+public interface IInputDevice
+{
+    /// <summary>$4016 bit 0 written (latch line).</summary>
+    void Strobe(bool level);
+    /// <summary>Read data bits (positioned as on the bus, D0-D4); advances the shift register.</summary>
+    byte Read();
+    byte Peek();
+}
+
+/// <summary>
+/// Thread-safe collector for a frontend: UI/input threads set fields at any time, the emulation thread calls
+/// <see cref="Sample"/> once per frame and hands the result to <see cref="Nes.ApplyInput"/>. Single place to hook a recorder.
+/// </summary>
+public sealed class InputSampler
+{
+    public volatile int Pad1, Pad2, Pad3, Pad4;
+    public volatile int Turbo;
+    public volatile int TurboPeriod = 4;
+    /// <summary>Zapper aim in NES pixels, -1 = off screen.</summary>
+    public volatile int AimX = -1, AimY = -1;
+    public volatile int Paddle = 128;
+    public volatile bool PaddleButton, Mic;
+    public volatile int PowerPad;
+    int _fire;
+
+    /// <summary>Pull the Zapper trigger for the given number of frames.</summary>
+    public void Fire(int frames = 4) => Interlocked.Exchange(ref _fire, Math.Max(1, frames));
+    public void ReleaseAll() { Pad1 = Pad2 = Pad3 = Pad4 = 0; Turbo = 0; PowerPad = 0; PaddleButton = Mic = false; }
+
+    public PortInput Sample()
+    {
+        var p = new PortInput
+        {
+            Pad1 = (byte)Pad1, Pad2 = (byte)Pad2, Pad3 = (byte)Pad3, Pad4 = (byte)Pad4,
+            Turbo = (byte)Turbo, TurboPeriod = (byte)TurboPeriod, Paddle = (byte)Paddle, PowerPad = (ushort)(PowerPad & 0xFFF),
+        };
+        p.SetZapper(AimX, AimY);
+        p.Set(PortInput.FlagPaddleButton, PaddleButton);
+        p.Set(PortInput.FlagMic, Mic);
+        int f = _fire;
+        if (f > 0) { p.Flags |= PortInput.FlagTrigger; Interlocked.CompareExchange(ref _fire, f - 1, f); }
+        return p;
+    }
+}
+
+/// <summary>NES Four Score: 24-bit serial per port. $4016 = P1, P3, signature $08; $4017 = P2, P4, signature $04 (LSB first).</summary>
+public sealed class FourScore
+{
+    readonly Controller[] _pads;
+    uint _s0, _s1;
+    bool _strobe;
+    public FourScore(Controller[] pads) { _pads = pads; }
+
+    uint Frame(int line) => line == 0
+        ? (uint)(_pads[0].Buttons | _pads[2].Buttons << 8 | 0x08 << 16)
+        : (uint)(_pads[1].Buttons | _pads[3].Buttons << 8 | 0x04 << 16);
+
+    public void Strobe(bool level)
+    {
+        _strobe = level;
+        if (level) { _s0 = Frame(0); _s1 = Frame(1); }
+    }
+
+    public byte Read(int line, bool peek)
+    {
+        if (_strobe) return (byte)(_pads[line].Buttons & 1);
+        uint s = line == 0 ? _s0 : _s1;
+        byte r = (byte)(s & 1);
+        if (!peek)
+        {
+            s = (s >> 1) | 0x800000; // exhausted: ones
+            if (line == 0) _s0 = s; else _s1 = s;
+        }
+        return r;
+    }
+}
+
+/// <summary>
+/// Arkanoid "Vaus" paddle. NES version: $4017 D3 = button, D4 = position (8 bits, MSB first). Famicom version: $4016 D1 = button,
+/// $4017 D1 = position. The latch is taken while the strobe is high.
+/// </summary>
+public sealed class Arkanoid : IInputDevice
+{
+    /// <summary>Paddle position range as the game interprets it (left = $62, right = $F2). The wire carries the bitwise inverse
+    /// (the pot count "increases counterclockwise", i.e. towards the left), shifted out MSB first.</summary>
+    public const int PosLeft = 0x62, PosRight = 0xF2;
+    byte _paddle = 128;
+    bool _button, _strobe;
+    byte _shift;
+
+    public void Update(in PortInput p) { _paddle = p.Paddle; _button = p.Has(PortInput.FlagPaddleButton); }
+
+    /// <summary>Position in the $62..$F2 range.</summary>
+    public byte Position => (byte)(PosLeft + (_paddle * (PosRight - PosLeft) + 127) / 255);
+    /// <summary>Value latched into the shift register (inverted position).</summary>
+    public byte Count => (byte)~Position;
+
+    public void Strobe(bool level)
+    {
+        _strobe = level;
+        if (level) _shift = Count;
+    }
+
+    byte Bit() => (byte)((_shift & 0x80) != 0 ? 1 : 0);
+    public byte Peek() => (byte)((_button ? 0x08 : 0) | (Bit() << 4));
+    public byte Read()
+    {
+        byte v = Peek(); // NES: D3 = button (1 = pressed), D4 = serial data
+        if (!_strobe) _shift <<= 1;
+        return v;
+    }
+
+    /// <summary>Famicom expansion read of $4016 (line 0: button on D1) / $4017 (line 1: data on D1).</summary>
+    public byte ReadExp(int line, bool peek)
+    {
+        if (line == 0) return (byte)(_button ? 0x02 : 0);
+        byte v = (byte)(Bit() << 1);
+        if (!peek && !_strobe) _shift <<= 1;
+        return v;
+    }
+}
+
+/// <summary>Power Pad / Family Trainer mat: $4017 D3 and D4 serial (8 bits each), 1 = pressed.</summary>
+public sealed class PowerPad : IInputDevice
+{
+    // Buttons (printed numbers) in the order they are shifted out.
+    static readonly int[] D4Order = { 2, 1, 5, 9, 6, 10, 11, 7 };
+    static readonly int[] D3Order = { 4, 3, 12, 8 };
+    ushort _buttons;
+    byte _s3, _s4;
+    bool _strobe;
+
+    /// <summary>Side A / side B of the mat are electrically identical (only the printed overlay differs), so there is no per-side logic here.</summary>
+    public void Update(in PortInput p) => _buttons = (ushort)(p.PowerPad & 0xFFF);
+
+    void Latch()
+    {
+        int a = 0, b = 0;
+        for (int i = 0; i < 8; i++) if ((_buttons >> (D4Order[i] - 1) & 1) != 0) a |= 1 << i;
+        for (int i = 0; i < 4; i++) if ((_buttons >> (D3Order[i] - 1) & 1) != 0) b |= 1 << i;
+        _s4 = (byte)a; _s3 = (byte)b;
+    }
+
+    public void Strobe(bool level) { _strobe = level; if (level) Latch(); }
+    public byte Peek() => (byte)(((_s3 & 1) != 0 ? 0x08 : 0) | ((_s4 & 1) != 0 ? 0x10 : 0));
+    public byte Read()
+    {
+        if (_strobe) Latch();
+        byte v = Peek();
+        if (!_strobe) { _s3 = (byte)(_s3 >> 1 | 0x80); _s4 = (byte)(_s4 >> 1 | 0x80); }
+        return v;
+    }
+}

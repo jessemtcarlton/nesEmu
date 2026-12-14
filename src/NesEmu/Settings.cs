@@ -17,8 +17,18 @@ public sealed class Settings
     public int FastForwardSpeed { get; set; }
     /// <summary>Frameskip 0-9, -1 = auto.</summary>
     public int FrameSkip { get; set; }
-    /// <summary>Zapper port: 0 = off, 1 or 2.</summary>
+    /// <summary>Legacy (old settings files): Zapper port 0 = off, 1 or 2. Migrated to Port1/Port2 on load.</summary>
     public int ZapperPort { get; set; }
+    /// <summary>NesCore.PortDevice per port (0 = controller, 1 = Zapper, 2 = Arkanoid, 3/4 = Power Pad side A/B).</summary>
+    public int Port1 { get; set; }
+    public int Port2 { get; set; }
+    /// <summary>NesCore.ExpansionDevice (0 = none, 1 = Famicom 4-player, 2 = Arkanoid Famicom).</summary>
+    public int Expansion { get; set; }
+    public bool FourScore { get; set; }
+    /// <summary>Pick the devices from the ROM header / known-title list when a ROM is loaded.</summary>
+    public bool AutoDevices { get; set; } = true;
+    /// <summary>Turbo presses per second: 30, 20, 15 or 10.</summary>
+    public int TurboRate { get; set; } = 15;
     /// <summary>Rewind (hold Backspace) enabled.</summary>
     public bool RewindEnabled { get; set; } = true;
     /// <summary>Draw more than 8 sprites per scanline (reduces flicker; flags/timing unchanged).</summary>

@@ -193,8 +193,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         lock (EmuLock)
         {
             if (!Nes.IsLoaded) return;
-            Nes.Pads[0].Buttons = _input.Combined;
-            Nes.Pads[1].Buttons = (byte)_input.Pad2;
+            ApplyHostInput();
             Nes.RunFrame();
             Nes.Apu.ReadSamples(_sampleBuf); // discard audio
             ConvertFrame();
@@ -327,8 +326,33 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     long _lastPresent;
     bool _wasFf;
 
-    /// <summary>0 = controllers, 2 = Zapper on port 2.</summary>
-    public void SetZapperPort(int port) { lock (EmuLock) Nes.ZapperPort = port; }
+    /// <summary>Live host input for the devices that are not plain pads (Zapper aim/trigger, paddle, mat, mic, turbo period).</summary>
+    public readonly InputSampler Sampler = new();
+    int _padPaddle = 128;
+
+    public void SetInputConfig(InputConfig cfg) { lock (EmuLock) Nes.InputConfig = cfg; }
+
+    /// <summary>Builds this frame's <see cref="PortInput"/> from touch / gamepad state and applies it (call on the emulation thread, inside EmuLock).</summary>
+    void ApplyHostInput()
+    {
+        var s = Sampler;
+        s.Pad1 = _input.Combined; s.Pad2 = _input.Pad2; s.Pad3 = _input.Pad3; s.Pad4 = _input.Pad4;
+        s.Turbo = _input.Turbo;
+        s.Mic = _input.Mic;
+        s.PowerPad = _input.PowerPad;
+        // Arkanoid: finger position wins; otherwise the pad's left/right nudge the paddle and A/B press the button.
+        int pt = Interlocked.Exchange(ref _input.PaddleTouch, -1);
+        int pad = _input.Combined;
+        if (pt >= 0) _padPaddle = pt;
+        else
+        {
+            if ((pad & Controller.Left) != 0) _padPaddle = Math.Max(0, _padPaddle - 5);
+            if ((pad & Controller.Right) != 0) _padPaddle = Math.Min(255, _padPaddle + 5);
+        }
+        s.Paddle = _padPaddle;
+        s.PaddleButton = _input.PaddleButtonTouch || (pad & (Controller.A | Controller.B)) != 0;
+        Nes.ApplyInput(s.Sample());
+    }
 
     /// <summary>
     /// Frameskip decision (emulation thread). Emulation always runs every frame; skipping only saves the
@@ -375,14 +399,13 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             bool frameDone = true;
             try
             {
-                Nes.Pads[0].Buttons = _input.Combined;
-                Nes.Pads[1].Buttons = (byte)_input.Pad2;
                 lock (EmuLock)
                 {
                     // Rewind is suspended while a debugger is attached (its re-render would hit breakpoints).
                     if (Nes.Debugger == null && RewindTick()) { n = 0; present = true; }
                     else
                     {
+                        ApplyHostInput();
                         frameDone = Nes.RunFrame();
                         if (frameDone) RewindCapture();
                         n = Nes.Apu.ReadSamples(_sampleBuf);

@@ -7,6 +7,7 @@ using NesCore;
 //   NesTest blargg <rom-or-dir>... [--frames N] [--shots <dir>]   (blargg $6000 protocol; dirs searched recursively)
 //   NesTest shot <rom> <frames> <out.png> [--hold <buttons>@<frame>]
 //   NesTest frames <rom> <frames>                                   (speed benchmark)
+//   NesTest shot <rom> <frames> <out.png> [input options, see InputOpts.cs]; inputtest   (controller devices)
 //   NesTest wav <rom> <seconds> <out.wav> [--press <hex>@<from>-<to>]...   (render audio to a 16-bit mono WAV)
 //   NesTest audiotest                                               (poke expansion-audio chips, check frequencies)
 
@@ -46,6 +47,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "filtershots" => FilterTest.Shots(args),
     "ntsccal" => FilterTest.Calibrate(),
     "debugtest2" => DebugTest2.Run(args),
+    "inputtest" => InputTest.Run(),
     _ => Usage(),
 };
 
@@ -178,14 +180,11 @@ static int Shot(string[] a)
     var nes = new Nes(); nes.Ppu.RemoveSpriteLimit = Environment.GetEnvironmentVariable("NES_NOSPRITELIMIT") == "1";
     nes.LoadCartridge(Cartridge.Load(nes, a[1]));
     int frames = int.Parse(a[2]);
-    // optional: --press <buttonsHex>@<fromFrame>-<toFrame>  (may repeat)
-    var presses = new List<(byte b, int from, int to)>();
-    for (int i = 4; i < a.Length; i++)
-        if (a[i] == "--press")
-        {
-            var s = a[++i]; var parts = s.Split('@'); var r = parts[1].Split('-');
-            presses.Add((Convert.ToByte(parts[0], 16), int.Parse(r[0]), int.Parse(r[1])));
-        }
+    // optional input scripting, see InputOpts.cs (--press/--press2.., --turbo, --zapper, --paddle, --powerpad, --mic, --dev, --auto)
+    var script = InputOpts.Parse(a, 4);
+    if (script.Auto && InputDb.Suggest(nes.Cart!) is { } hc) script.Config = hc;
+    if (script.Config is { } cfg) nes.InputConfig = cfg;
+    Console.WriteLine($"input: {nes.InputConfig}");
     for (int i = 4; i < a.Length - 1; i++)
     {
         if (a[i] == "--palette") Palettes.Select(int.Parse(a[i + 1]));
@@ -194,9 +193,7 @@ static int Shot(string[] a)
     bool debugPal = a.Contains("--debugpal");
     for (int f = 0; f < frames; f++)
     {
-        byte b = 0;
-        foreach (var p in presses) if (f >= p.from && f <= p.to) b |= p.b;
-        nes.Pads[0].Buttons = b;
+        nes.ApplyInput(script.At(f));
         if (debugPal) for (int i = 0; i < 32; i++) nes.Ppu.PaletteRam[i] = (byte)(i % 4 == 0 ? 0x0F : 0x10 + (i / 4) * 0x11 % 0x0C + (i % 4) * 0x10 - 0x10 + 1);
         nes.RunFrame();
     }

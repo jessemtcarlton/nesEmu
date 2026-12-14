@@ -1,0 +1,39 @@
+namespace NesCore;
+
+/// <summary>Picks controller devices for a ROM: NES 2.0 header byte 15 first, then a small list of well-known titles (by file name) for iNES 1.0 dumps.</summary>
+public static class InputDb
+{
+    static readonly string[] Zapper =
+    {
+        "duck hunt", "hogan's alley", "hogans alley", "wild gunman", "gumshoe", "operation wolf", "freedom force", "gotcha", "mechanized attack",
+        "barker bill", "shooting range", "laser invasion", "to the earth", "chiller", "baby boomer",
+    };
+    static readonly string[] PowerPad =
+    {
+        "world class track meet", "stadium events", "dance aerobics", "athletic world", "short order", "street cop", "super team games",
+        "dance dance revolution", "aerobics studio", "family trainer",
+    };
+    static readonly string[] FourScoreNames =
+    {
+        "gauntlet ii", "super spike v'ball", "nintendo world cup", "r.c. pro-am ii", "bomberman ii", "smash t.v.", "swords and serpents", "kings of the beach",
+        "harlem globetrotters", "danny sullivan", "greg norman", "monster truck rally", "m.u.l.e", "nes play action football", "roundball", "super off road",
+        "top players' tennis", "super jeopardy", "four players' tennis", "nintendo world cup",
+    };
+    static readonly string[] Vaus = { "arkanoid" };
+
+    static bool Has(string name, string[] list) { foreach (var k in list) if (name.Contains(k, StringComparison.Ordinal)) return true; return false; }
+
+    /// <summary>Suggested devices, or null when nothing is known (leave the user's configuration alone).</summary>
+    public static InputConfig? Suggest(Cartridge cart)
+    {
+        if (cart.DefaultInputDevice != 0 && InputConfig.FromHeader(cart.DefaultInputDevice) is { } h) return h;
+        string n = System.IO.Path.GetFileNameWithoutExtension(cart.Path).ToLowerInvariant();
+        if (n.Length == 0 || n.Contains("hack") || n.Contains("(unl)")) return null; // hacks (e.g. "Arkanoid (J) (Pad Hack)") use standard pads
+        if (Has(n, Vaus)) return n.Contains("(j)") || n.Contains("japan") || n.Contains("arkanoid ii")
+            ? new InputConfig { Expansion = ExpansionDevice.ArkanoidFamicom } : new InputConfig { Port2 = PortDevice.Arkanoid };
+        if (Has(n, Zapper)) return new InputConfig { Port2 = PortDevice.Zapper };
+        if (Has(n, PowerPad)) return new InputConfig { Port2 = n.Contains("track meet") || n.Contains("athletic world") || n.Contains("super team games") ? PortDevice.PowerPadB : PortDevice.PowerPadA };
+        if (Has(n, FourScoreNames)) return new InputConfig { FourScore = true };
+        return null;
+    }
+}

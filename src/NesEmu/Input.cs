@@ -57,8 +57,10 @@ public sealed class Input
         return b;
     }
 
-    byte GamePad(int index)
+    /// <summary>Returns the NES buttons; <paramref name="turbo"/> gets bit 0 = turbo A (Y), bit 1 = turbo B (right bumper).</summary>
+    byte GamePad(int index, out int turbo)
     {
+        turbo = 0;
         if (_xinputBroken) return 0;
         long now = Environment.TickCount64;
         if (now < _nextProbe[index]) return 0;
@@ -69,6 +71,8 @@ public sealed class Input
                 _nextProbe[index] = now + 2000; // disconnected: probe rarely
                 return 0;
             }
+            if ((s.Pad.Buttons & 0x8000) != 0) turbo |= PortInput.TurboA;  // Y
+            if ((s.Pad.Buttons & 0x0200) != 0) turbo |= PortInput.TurboB;  // right bumper
             int bt = s.Pad.Buttons;
             byte b = 0;
             if ((bt & 0x0001) != 0 || s.Pad.LY > 16000) b |= Controller.Up;
@@ -84,12 +88,40 @@ public sealed class Input
         catch { _xinputBroken = true; return 0; }
     }
 
-    public void Apply(Controller[] pads)
+    // Power Pad: 4 x 3 key grid (buttons 1-4 / 5-8 / 9-12)
+    static readonly Keys[] PowerPadKeys =
     {
-        byte p1 = (byte)(Keyboard() | GamePad(0));
-        byte p2 = GamePad(1);
-        pads[0].Buttons = Clean(p1);
-        pads[1].Buttons = Clean(p2);
+        Keys.D1, Keys.D2, Keys.D3, Keys.D4,
+        Keys.Q, Keys.W, Keys.E, Keys.R,
+        Keys.A, Keys.S, Keys.D, Keys.F,
+    };
+
+    /// <summary>
+    /// Fills the frame sampler: pads 1-4 (keyboard + XInput controllers 1-4), turbo (keyboard S = turbo A, A = turbo B for P1;
+    /// gamepad Y / RB), microphone (M), Power Pad key grid and the Arkanoid button (mouse button or X). Aim / paddle position come from the mouse.
+    /// </summary>
+    public void Apply(InputSampler s, InputConfig cfg, bool mouseButton)
+    {
+        bool active = AppActive();
+        bool powerPad = cfg.Port1 is PortDevice.PowerPadA or PortDevice.PowerPadB || cfg.Port2 is PortDevice.PowerPadA or PortDevice.PowerPadB;
+        byte p1 = (byte)(Keyboard() | GamePad(0, out int t0));
+        byte p2 = GamePad(1, out int t1);
+        byte p3 = GamePad(2, out int t2);
+        byte p4 = GamePad(3, out int t3);
+        if (active && !powerPad)
+        {
+            if (Down(Keys.S)) t0 |= PortInput.TurboA;
+            if (Down(Keys.A)) t0 |= PortInput.TurboB;
+        }
+        s.Pad1 = Clean(p1); s.Pad2 = Clean(p2); s.Pad3 = Clean(p3); s.Pad4 = Clean(p4);
+        s.Turbo = t0 | t1 << 2 | t2 << 4 | t3 << 6;
+        s.Mic = active && Down(Keys.M);
+        int pad = 0;
+        if (active && powerPad)
+            for (int i = 0; i < 12; i++) if (Down(PowerPadKeys[i])) pad |= 1 << i;
+        s.PowerPad = pad;
+        bool vaus = cfg.Port1 == PortDevice.Arkanoid || cfg.Port2 == PortDevice.Arkanoid || cfg.Expansion == ExpansionDevice.ArkanoidFamicom;
+        s.PaddleButton = mouseButton || (active && vaus && Down(Keys.X));
     }
 
     static byte Clean(byte b)

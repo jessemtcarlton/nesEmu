@@ -14,6 +14,8 @@ public sealed partial class Cartridge
     public bool HasBattery;
     public int PrgRamSize = 0x2000;
     public bool IsNes20;
+    /// <summary>NES 2.0 header byte 15: default expansion/input device (0 = unspecified, also for iNES 1.0).</summary>
+    public byte DefaultInputDevice;
     public string Path = "";
     /// <summary>CRC32 of everything after the 16-byte header (PRG+CHR); identifies the ROM in save states.</summary>
     [NonState] public uint Crc;
@@ -118,6 +120,7 @@ public sealed partial class Cartridge
             c.MapperNumber = (f6 >> 4) | (dirty ? 0 : (f7 & 0xF0));
         }
 
+        if (c.IsNes20) c.DefaultInputDevice = (byte)(data[15] & 0x3F);
         c.HasBattery = (f6 & 0x02) != 0;
         c.Mirroring = (f6 & 0x08) != 0 ? MirrorMode.FourScreen : (f6 & 0x01) != 0 ? MirrorMode.Vertical : MirrorMode.Horizontal;
 

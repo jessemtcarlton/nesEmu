@@ -19,7 +19,10 @@ public sealed class TouchControlsView : View
     float _selX, _selY, _staX, _staY, _pw, _ph; // select / start centers, pill size
     float _rx, _ry, _rr;                 // rewind button center / radius
     float _fx, _fy;                      // fast-forward button center (radius = _rr)
-    const int RewindBit = 0x100, FastForwardBit = 0x200;
+    const int RewindBit = 0x100, FastForwardBit = 0x200, TurboABit = 0x400, TurboBBit = 0x800, MicBit = 0x1000, PadShift = 16;
+    float _tr, _tax, _tay, _tbx, _tby;   // turbo A / B buttons (radius _tr)
+    float _mx, _my;                      // microphone button (radius = _rr)
+    float _gl, _gt, _gr, _gb;            // Power Pad grid rectangle (4 columns x 3 rows)
     int _mask;
     readonly Android.Graphics.Path _path = new();
 
@@ -28,12 +31,23 @@ public sealed class TouchControlsView : View
     public Action? Touched;
     /// <summary>Show / enable the rewind button.</summary>
     public bool RewindVisible { get; set; } = true;
-    /// <summary>Non-null = Zapper mode: a tap on the game image (not on a button) aims there and fires.</summary>
-    public Zapper? Gun { get; set; }
+    /// <summary>Live host input shared with the emulator (Zapper aim / trigger).</summary>
+    public InputSampler? Sampler { get; set; }
+    /// <summary>Zapper mode: a tap on the game image (not on a button) aims there and fires.</summary>
+    public bool ZapperMode { get; set; }
+    /// <summary>Arkanoid mode: dragging on the game image moves the paddle, a tap presses its button.</summary>
+    public bool PaddleMode { get; set; }
+    /// <summary>Power Pad mode: a 4x3 grid replaces the D-pad / A / B.</summary>
+    public bool PowerPadMode { get; set; }
+    /// <summary>Show small Turbo A / Turbo B buttons next to A / B.</summary>
+    public bool ShowTurbo { get; set; }
+    /// <summary>Show the Famicom microphone button (hold to blow).</summary>
+    public bool MicVisible { get; set; }
+    Action? _clearAim, _releasePaddleButton;
+    int _pdId = -1; float _pdX; long _pdT; bool _pdMoved;
     public delegate bool NesMapper(double x, double y, out int nx, out int ny);
     /// <summary>Maps view coordinates to NES pixels; set by MainActivity to the host's SurfaceToNes.</summary>
     public NesMapper? MapToNes { get; set; }
-    Action? _clearAim;
 
     public TouchControlsView(Context context, InputState input) : base(context)
     {
@@ -88,6 +102,14 @@ public sealed class TouchControlsView : View
             _rr = Math.Min(h * 0.075f, w * 0.05f); _rx = w * 0.1f; _ry = h * 0.22f;
             _fx = w - _rx; _fy = _ry;
         }
+        // Turbo A sits below A, turbo B above B: clear of the rewind / fast-forward circles and the select / start pills in all three layouts.
+        _tr = _br * 0.55f;
+        float gap = _br * 0.12f;
+        _tax = _ax; _tay = _ay + _br + _tr + gap;
+        _tbx = _bx; _tby = _by - _br - _tr - gap;
+        _mx = w * 0.5f; _my = _rr * 1.6f;
+        if (h > w) { float top = w * 3f / 4f, ah = h - top; _gl = w * 0.19f; _gr = w * 0.81f; _gt = top + ah * 0.04f; _gb = top + ah * 0.74f; }
+        else { _gl = w * 0.3f; _gr = w * 0.7f; _gt = h * 0.12f; _gb = h * 0.88f; }
         _text.TextSize = _br * 0.7f;
         _stroke.StrokeWidth = Math.Max(2f, m * 0.004f);
     }
@@ -95,6 +117,7 @@ public sealed class TouchControlsView : View
     protected override void OnDraw(Canvas canvas)
     {
         if (Hidden) return;
+        if (PowerPadMode) { DrawPowerPad(canvas); DrawCommon(canvas); return; }
         // D-pad: plus shape
         float t = _dr * 0.36f;
         DrawShape(canvas, _dx - _dr, _dy - t, _dx + _dr, _dy + t, t * 0.5f, _mask & (Controller.Left | Controller.Right), Controller.Left | Controller.Right);
@@ -111,8 +134,44 @@ public sealed class TouchControlsView : View
         Round(canvas, _bx, _by, _br, (_mask & Controller.B) != 0, "B");
         Pill(canvas, _selX, _selY, (_mask & Controller.Select) != 0, "SELECT");
         Pill(canvas, _staX, _staY, (_mask & Controller.Start) != 0, "START");
+        if (ShowTurbo)
+        {
+            Round(canvas, _tax, _tay, _tr, (_mask & TurboABit) != 0, "tA");
+            Round(canvas, _tbx, _tby, _tr, (_mask & TurboBBit) != 0, "tB");
+        }
+        DrawCommon(canvas);
+    }
+
+    void DrawCommon(Canvas canvas)
+    {
+        if (PowerPadMode)
+        {
+            Pill(canvas, _selX, _selY, (_mask & Controller.Select) != 0, "SELECT");
+            Pill(canvas, _staX, _staY, (_mask & Controller.Start) != 0, "START");
+        }
         if (RewindVisible) DrawRewind(canvas);
         DrawFastForward(canvas);
+        if (MicVisible) Round(canvas, _mx, _my, _rr * 1.15f, (_mask & MicBit) != 0, "MIC");
+    }
+
+    void DrawPowerPad(Canvas c)
+    {
+        float cw = (_gr - _gl) / 4f, ch = (_gb - _gt) / 3f;
+        float oldSize = _text.TextSize;
+        _text.TextSize = Math.Min(cw, ch) * 0.4f;
+        for (int i = 0; i < 12; i++)
+        {
+            int col = i % 4, row = i / 4;
+            float l = _gl + col * cw + 3, t = _gt + row * ch + 3;
+            _rect.Set(l, t, l + cw - 6, t + ch - 6);
+            bool down = ((_mask >> (PadShift + i)) & 1) != 0;
+            _fill.Color = Color.Argb(down ? 170 : 60, 255, 255, 255);
+            c.DrawRoundRect(_rect, 14, 14, _fill);
+            _stroke.Color = Color.Argb(140, 255, 255, 255);
+            c.DrawRoundRect(_rect, 14, 14, _stroke);
+            c.DrawText((i + 1).ToString(), l + (cw - 6) / 2, t + (ch - 6) / 2 + _text.TextSize * 0.35f, _text);
+        }
+        _text.TextSize = oldSize;
     }
 
     void DrawRewind(Canvas c)
@@ -196,17 +255,35 @@ public sealed class TouchControlsView : View
     {
         int m = 0;
         float ddx = x - _dx, ddy = y - _dy;
-        if (ddx * ddx + ddy * ddy <= _dr * _dr * 2.0f)
+        if (PowerPadMode)
         {
-            float dead = _dr * 0.28f;
-            if (ddx < -dead) m |= Controller.Left;
-            else if (ddx > dead) m |= Controller.Right;
-            if (ddy < -dead) m |= Controller.Up;
-            else if (ddy > dead) m |= Controller.Down;
+            if (x >= _gl && x < _gr && y >= _gt && y < _gb)
+            {
+                int col = Math.Min(3, (int)((x - _gl) * 4f / (_gr - _gl))), row = Math.Min(2, (int)((y - _gt) * 3f / (_gb - _gt)));
+                m |= 1 << (PadShift + row * 4 + col);
+            }
         }
-        float r2 = _br * 1.25f; r2 *= r2;
-        if (Sq(x - _ax, y - _ay) <= r2) m |= Controller.A;
-        if (Sq(x - _bx, y - _by) <= r2) m |= Controller.B;
+        else
+        {
+            if (ddx * ddx + ddy * ddy <= _dr * _dr * 2.0f)
+            {
+                float dead = _dr * 0.28f;
+                if (ddx < -dead) m |= Controller.Left;
+                else if (ddx > dead) m |= Controller.Right;
+                if (ddy < -dead) m |= Controller.Up;
+                else if (ddy > dead) m |= Controller.Down;
+            }
+            float r2 = _br * 1.25f; r2 *= r2;
+            if (Sq(x - _ax, y - _ay) <= r2) m |= Controller.A;
+            if (Sq(x - _bx, y - _by) <= r2) m |= Controller.B;
+            if (ShowTurbo)
+            {
+                float t2 = _tr * 1.3f; t2 *= t2;
+                if (Sq(x - _tax, y - _tay) <= t2) m |= TurboABit;
+                if (Sq(x - _tbx, y - _tby) <= t2) m |= TurboBBit;
+            }
+        }
+        if (MicVisible && Sq(x - _mx, y - _my) <= _rr * _rr * 2f) m |= MicBit;
         if (Math.Abs(x - _selX) <= _pw * 1.1f && Math.Abs(y - _selY) <= _ph * 2f) m |= Controller.Select;
         if (Math.Abs(x - _staX) <= _pw * 1.1f && Math.Abs(y - _staY) <= _ph * 2f) m |= Controller.Start;
         if (RewindVisible && Sq(x - _rx, y - _ry) <= _rr * _rr * 1.5f) m |= RewindBit;
@@ -234,14 +311,45 @@ public sealed class TouchControlsView : View
 
     void Shoot(int nx, int ny)
     {
-        var g = Gun!;
+        var g = Sampler;
+        if (g == null) return;
         g.AimX = nx; g.AimY = ny;
         g.Fire(4);
         PerformHapticFeedback(FeedbackConstants.VirtualKey);
         // keep the aim long enough for the game to read the flash, then point off-screen again
-        _clearAim ??= () => { var gun = Gun; if (gun != null) gun.AimX = gun.AimY = -1; };
+        _clearAim ??= () => { var s = Sampler; if (s != null) s.AimX = s.AimY = -1; };
         RemoveCallbacks(_clearAim);
         PostDelayed(_clearAim, 500);
+    }
+
+    /// <summary>Arkanoid: finger drag = absolute paddle position over the game image; a short tap = button press.</summary>
+    void PaddleTouch(MotionEvent e, MotionEventActions action, int skip)
+    {
+        float slop = 24f * Resources!.DisplayMetrics!.Density;
+        int n = e.PointerCount;
+        for (int i = 0; i < n; i++)
+        {
+            if (i == skip) continue;
+            float px = e.GetX(i), py = e.GetY(i);
+            if (HitTest(px, py) != 0) continue;
+            if (!GameToNes(px, py, out int nx, out _)) continue;
+            int id = e.GetPointerId(i);
+            if ((action == MotionEventActions.Down || action == MotionEventActions.PointerDown) && i == e.ActionIndex)
+            { _pdId = id; _pdX = px; _pdT = e.EventTime; _pdMoved = false; }
+            if (id == _pdId && Math.Abs(px - _pdX) > slop) _pdMoved = true;
+            _input.PaddleTouch = nx;
+        }
+        if ((action == MotionEventActions.Up || action == MotionEventActions.PointerUp) && skip >= 0 && e.GetPointerId(skip) == _pdId)
+        {
+            if (!_pdMoved && e.EventTime - _pdT < 350)
+            {
+                _input.PaddleButtonTouch = true;
+                _releasePaddleButton ??= () => _input.PaddleButtonTouch = false;
+                RemoveCallbacks(_releasePaddleButton);
+                PostDelayed(_releasePaddleButton, 150);
+            }
+            _pdId = -1;
+        }
     }
 
     static float Sq(float a, float b) => a * a + b * b;
@@ -262,11 +370,12 @@ public sealed class TouchControlsView : View
                 if (i == skip) continue;
                 float px = e.GetX(i), py = e.GetY(i);
                 int hm = HitTest(px, py);
-                if (Gun != null && hm == 0 && i == e.ActionIndex && (action == MotionEventActions.Down || action == MotionEventActions.PointerDown)
+                if (ZapperMode && hm == 0 && i == e.ActionIndex && (action == MotionEventActions.Down || action == MotionEventActions.PointerDown)
                     && GameToNes(px, py, out int nx, out int ny)) { Shoot(nx, ny); continue; }
                 mask |= hm;
             }
         }
+        if (PaddleMode && action != MotionEventActions.Cancel) PaddleTouch(e, action, skip);
         if (mask != _mask)
         {
             if ((mask & ~_mask) != 0) PerformHapticFeedback(FeedbackConstants.VirtualKey);
@@ -274,6 +383,9 @@ public sealed class TouchControlsView : View
             _input.Touch = mask & 0xFF;
             _input.Rewind = (mask & RewindBit) != 0;
             _input.FastForward = (mask & FastForwardBit) != 0;
+            _input.TurboTouch = (mask >> 10) & 3;
+            _input.Mic = (mask & MicBit) != 0;
+            _input.PowerPad = (mask >> PadShift) & 0xFFF;
             Invalidate();
         }
         return true;

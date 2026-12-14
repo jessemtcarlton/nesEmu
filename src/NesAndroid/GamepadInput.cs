@@ -5,19 +5,20 @@ using Android.Views;
 
 namespace NesAndroid;
 
-public enum PadAction { Up, Down, Left, Right, A, B, Select, Start, Rewind, Menu, FastForward }
+// New actions must be appended at the END (saved mappings store the action index).
+public enum PadAction { Up, Down, Left, Right, A, B, Select, Start, Rewind, Menu, FastForward, TurboA, TurboB }
 
 /// <summary>Per-player gamepad key bindings. A custom binding (keycode, 0 = none) wins; unbound keys fall back to built-in defaults.</summary>
 public sealed class PadMapping
 {
-    public const int Count = 11;
+    public const int Count = 13;
     public readonly int[] Keys = new int[Count];
 
-    public static readonly string[] Names = { "Up", "Down", "Left", "Right", "A", "B", "Select", "Start", "Rewind (hold)", "Open menu", "Fast forward (hold)" };
+    public static readonly string[] Names = { "Up", "Down", "Left", "Right", "A", "B", "Select", "Start", "Rewind (hold)", "Open menu", "Fast forward (hold)", "Turbo A (hold)", "Turbo B (hold)" };
     public static readonly string[] DefaultText =
     {
         "D-pad up / stick", "D-pad down / stick", "D-pad left / stick", "D-pad right / stick",
-        "Button B, Button Y", "Button A, Button X", "Select", "Start", "L1", "Mode", "R1",
+        "Button B, Button Y", "Button A, Button X", "Select", "Start", "L1", "Mode", "R1", "(unbound)", "(unbound)",
     };
 
     static int Default(Keycode k) => k switch
@@ -66,6 +67,8 @@ public sealed class PadMapping
         (int)PadAction.Start => NesCore.Controller.Start,
         (int)PadAction.Rewind => GamepadInput.RewindBit,
         (int)PadAction.FastForward => GamepadInput.FastForwardBit,
+        (int)PadAction.TurboA => GamepadInput.TurboABit,
+        (int)PadAction.TurboB => GamepadInput.TurboBBit,
         _ => 0,
     };
 }
@@ -80,12 +83,16 @@ public static class GamepadInput
 {
     public const int RewindBit = 0x100;
     public const int FastForwardBit = 0x200;
+    public const int TurboABit = 0x400, TurboBBit = 0x800;
     const int None = int.MinValue;
     const string PrefsName = "nesemu_pad";
 
-    public static readonly PadMapping[] Maps = { new(), new() };
-    static readonly int[] SlotDev = { None, None };
-    static readonly string?[] SlotDesc = new string?[2];
+    public const int MaxSlots = 4;
+    public static readonly PadMapping[] Maps = { new(), new(), new(), new() };
+    static readonly int[] SlotDev = { None, None, None, None };
+    static readonly string?[] SlotDesc = new string?[MaxSlots];
+    /// <summary>2, or 4 when a Four Score / Famicom 4-player adapter is selected: gamepads can claim slots P3/P4 only then.</summary>
+    public static int PlayerCount { get; set; } = 2;
 
     sealed class Dev { public bool Pad; public readonly HashSet<int> Held = new(); public int Axes; }
     static readonly Dictionary<int, Dev> Devs = new();
@@ -104,7 +111,7 @@ public static class GamepadInput
         _input = input;
         if (_prefs != null) return;
         _prefs = ctx.ApplicationContext!.GetSharedPreferences(PrefsName, FileCreationMode.Private);
-        for (int p = 0; p < 2; p++)
+        for (int p = 0; p < MaxSlots; p++)
         {
             SlotDesc[p] = _prefs!.GetString("slot" + p, null);
             for (int i = 0; i < PadMapping.Count; i++) Maps[p].Keys[i] = _prefs.GetInt($"map{p}_{i}", 0);
@@ -134,7 +141,7 @@ public static class GamepadInput
     {
         var e = _prefs?.Edit();
         if (e == null) return;
-        for (int p = 0; p < 2; p++) { if (SlotDesc[p] == null) e.Remove("slot" + p); else e.PutString("slot" + p, SlotDesc[p]); }
+        for (int p = 0; p < MaxSlots; p++) { if (SlotDesc[p] == null) e.Remove("slot" + p); else e.PutString("slot" + p, SlotDesc[p]); }
         e.Apply();
     }
 
@@ -172,17 +179,19 @@ public static class GamepadInput
 
     static int SlotOf(int id, bool assign)
     {
-        if (SlotDev[0] == id) return 0;
-        if (SlotDev[1] == id) return 1;
+        for (int i = 0; i < MaxSlots; i++) if (SlotDev[i] == id) return i;
         if (!assign) return -1;
         string desc = Descriptor(id);
-        int s = -1;
-        for (int i = 0; i < 2 && s < 0; i++) if (SlotDesc[i] == desc && SlotFree(i)) s = i;
-        for (int i = 0; i < 2 && s < 0; i++) if (SlotFree(i)) s = i;
+        int s = -1, n = Math.Clamp(PlayerCount, 2, MaxSlots);
+        for (int i = 0; i < n && s < 0; i++) if (SlotDesc[i] == desc && SlotFree(i)) s = i;
+        for (int i = 0; i < n && s < 0; i++) if (SlotFree(i)) s = i;
         if (s < 0) return -1;
-        int o = 1 - s;
-        if (SlotDesc[o] == desc) SlotDesc[o] = null;
-        if (SlotDev[o] == id) SlotDev[o] = None;
+        for (int o = 0; o < MaxSlots; o++)
+        {
+            if (o == s) continue;
+            if (SlotDesc[o] == desc) SlotDesc[o] = null;
+            if (SlotDev[o] == id) SlotDev[o] = None;
+        }
         SlotDev[s] = id; SlotDesc[s] = desc;
         SaveSlots();
         return s;
@@ -191,17 +200,20 @@ public static class GamepadInput
     static void Removed(int id)
     {
         Devs.Remove(id);
-        for (int s = 0; s < 2; s++)
+        for (int s = 0; s < MaxSlots; s++)
             if (SlotDev[s] == id)
             {
                 SlotDev[s] = None;
-                // P1 vanished and P2 is the only pad left: it becomes P1 (the old P1 is remembered as P2).
-                if (s == 0 && SlotDev[1] != None)
-                {
-                    (SlotDev[0], SlotDev[1]) = (SlotDev[1], None);
-                    (SlotDesc[0], SlotDesc[1]) = (SlotDesc[1], SlotDesc[0]);
-                    SaveSlots();
-                }
+                // P1 vanished and another pad is connected: the first of them becomes P1 (the old P1 is remembered in its slot).
+                if (s == 0)
+                    for (int j = 1; j < MaxSlots; j++)
+                        if (SlotDev[j] != None)
+                        {
+                            (SlotDev[0], SlotDev[j]) = (SlotDev[j], None);
+                            (SlotDesc[0], SlotDesc[j]) = (SlotDesc[j], SlotDesc[0]);
+                            SaveSlots();
+                            break;
+                        }
             }
         Recompute();
     }
@@ -288,20 +300,26 @@ public static class GamepadInput
     static void Recompute()
     {
         if (_input == null) return;
-        int m0 = 0, m1 = 0;
+        var m = new int[MaxSlots];
         foreach (var (id, d) in Devs)
         {
             int slot = d.Pad ? SlotOf(id, false) : 0;
             if (slot < 0) continue;
-            int m = d.Axes;
+            int bits = d.Axes;
             foreach (int k in d.Held)
-                m |= d.Pad ? PadMapping.ActionBit(Maps[slot].Resolve(k)) : KeyboardBit((Keycode)k);
-            if (slot == 0) m0 |= m; else m1 |= m;
+                bits |= d.Pad ? PadMapping.ActionBit(Maps[slot].Resolve(k)) : KeyboardBit((Keycode)k);
+            m[slot] |= bits;
         }
-        _input.Keys = m0 & 0xFF;
+        _input.Keys = m[0] & 0xFF;
         _input.Axes = 0;
-        _input.Pad2 = m1 & 0xFF;
-        _input.PadRewind = ((m0 | m1) & RewindBit) != 0;
-        _input.PadFastForward = ((m0 | m1) & FastForwardBit) != 0;
+        _input.Pad2 = m[1] & 0xFF;
+        _input.Pad3 = m[2] & 0xFF;
+        _input.Pad4 = m[3] & 0xFF;
+        int all = m[0] | m[1] | m[2] | m[3];
+        _input.PadRewind = (all & RewindBit) != 0;
+        _input.PadFastForward = (all & FastForwardBit) != 0;
+        int turbo = 0;
+        for (int i = 0; i < MaxSlots; i++) turbo |= ((m[i] >> 10) & 3) << (i * 2);
+        _input.TurboPad = turbo;
     }
 }

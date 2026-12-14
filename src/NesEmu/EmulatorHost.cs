@@ -40,6 +40,10 @@ public sealed partial class EmulatorHost : IDisposable
     public event Action<string>? Error;
 
     readonly Input _input = new();
+    /// <summary>Live host input (keyboard/gamepad poll + mouse); one <see cref="PortInput"/> is sampled per emulated frame.</summary>
+    public readonly InputSampler Sampler = new();
+    /// <summary>Mouse button state for the Arkanoid button (set by the display control).</summary>
+    public volatile bool MouseButton;
     AudioOutput? _audio;
     Thread? _thread;
     volatile bool _quit;
@@ -132,8 +136,7 @@ public sealed partial class EmulatorHost : IDisposable
         _audio?.Clear();
     }
 
-    /// <summary>0 = controllers on both ports, 1/2 = Zapper replaces the pad on that port.</summary>
-    public void SetZapperPort(int port) { lock (EmuLock) Nes.ZapperPort = port; }
+    public void SetInputConfig(InputConfig cfg) { lock (EmuLock) Nes.InputConfig = cfg; }
     public void Reset() { lock (EmuLock) if (Nes.IsLoaded) Nes.Reset(); }
     public void PowerCycle() { lock (EmuLock) if (Nes.IsLoaded) Nes.PowerOn(); }
     public void Poke(ushort addr, byte value) { lock (EmuLock) if (Nes.IsLoaded) Nes.Poke(addr, value); }
@@ -162,13 +165,14 @@ public sealed partial class EmulatorHost : IDisposable
             bool frameDone = true;
             try
             {
-                _input.Apply(Nes.Pads);
+                _input.Apply(Sampler, Nes.InputConfig, MouseButton);
                 _input.ApplyVs(Nes.Vs);
                 lock (EmuLock)
                 {
                     // Rewind is suspended while the debugger is attached (its re-render would hit breakpoints).
                     if (Nes.Debugger != null || !RewindTick())
                     {
+                        Nes.ApplyInput(Sampler.Sample());
                         frameDone = Nes.RunFrame();
                         if (frameDone) RewindCapture();
                         int n = Nes.Apu.ReadSamples(_sampleBuf);
