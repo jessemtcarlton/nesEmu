@@ -120,7 +120,7 @@ public sealed partial class Cartridge
 
         var c = new Cartridge();
         byte f6 = data[6], f7 = data[7];
-        c.IsNes20 = (f7 & 0x0C) == 0x08;
+        c.IsNes20 = (f7 & 0x0C) == 0x08 && Nes20SizesPlausible(data);
 
         int prgSize, chrSize;
         if (c.IsNes20)
@@ -137,6 +137,7 @@ public sealed partial class Cartridge
         else
         {
             prgSize = data[4] * 0x4000;
+            if (data[4] == 0 && data.Length > 16 + 0x4000) prgSize = 256 * 0x4000; // multicarts: 0 means 256 x 16KB (4MB); clamped to the file below
             chrSize = data[5] * 0x2000;
             // Old dumps sometimes have garbage ("DiskDude!") in bytes 7-15
             bool dirty = data[12] != 0 || data[13] != 0 || data[14] != 0 || data[15] != 0;
@@ -178,10 +179,27 @@ public sealed partial class Cartridge
         else if ((data[9] & 1) != 0 && data[12] == 0 && data[13] == 0 && data[14] == 0 && data[15] == 0) c.Region = Region.Pal;
         c.Crc = Crc32(data.AsSpan(16));
         if (KnownPalCrc.Contains(c.Crc)) c.Region = Region.Pal;
+        if (MapperFixCrc.TryGetValue(c.Crc, out int fixedMapper)) c.MapperNumber = fixedMapper;
 
         c.Mapper = Mapper.Create(nes, c);
         return c;
     }
+
+    /// <summary>Rejects garbage headers (translation hacks, "DiskDude!") whose byte 7 happens to look like NES 2.0: PRG+CHR sizes must fit in the file.</summary>
+    static bool Nes20SizesPlausible(byte[] data)
+    {
+        int prgMsb = data[9] & 0x0F, chrMsb = data[9] >> 4;
+        long prg = prgMsb == 0x0F ? ExpSize(data[4]) : ((long)((prgMsb << 8) | data[4])) * 0x4000;
+        long chr = chrMsb == 0x0F ? ExpSize(data[5]) : ((long)((chrMsb << 8) | data[5])) * 0x2000;
+        return 16 + prg + chr <= data.Length + 0x4000;
+    }
+
+    /// <summary>PRG+CHR CRC32 -> real mapper for dumps whose header names the wrong board.</summary>
+    static readonly Dictionary<uint, int> MapperFixCrc = new()
+    {
+        [0x5CAA3E61u] = 144, // Death Race (header says 11; the board is mapper 144)
+        [0x6C4A9735u] = 7,   // WWF WrestleMania (E) (header says 1; it is AxROM like the US release)
+    };
 
     static readonly HashSet<uint> KnownPalCrc = new() { 0xD84AD16CU /* high-hopes.nes (PAL demo) */ };
 

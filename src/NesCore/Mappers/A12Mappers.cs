@@ -7,7 +7,7 @@ public abstract class A12IrqMapper : BankedMapper
     protected bool IrqReload, IrqEnabled, IrqPending;
     bool _a12High;
     long _a12LowTime = -100;
-    long PpuTime => Nes.Ppu.FrameCount * 89342 + ((Nes.Ppu.Scanline + 21) % 262) * 341 + Nes.Ppu.Dot;
+    long PpuTime => PpuDotTime;
 
     protected A12IrqMapper(Nes nes, Cartridge cart) : base(nes, cart) { }
     public override bool Irq => IrqPending;

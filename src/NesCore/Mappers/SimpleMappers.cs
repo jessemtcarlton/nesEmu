@@ -33,9 +33,14 @@ public sealed class Mapper007 : BankedMapper
 /// <summary>Color Dreams.</summary>
 public sealed class Mapper011 : BankedMapper
 {
-    public Mapper011(Nes nes, Cartridge cart) : base(nes, cart) { SetPrg32(0); SetChr8(0); }
-    public override string Name => "Color Dreams";
-    protected override void WriteReg(ushort addr, byte value) { SetPrg32(value & 3); SetChr8(value >> 4); }
+    readonly bool _m144;
+    public Mapper011(Nes nes, Cartridge cart) : base(nes, cart) { _m144 = cart.MapperNumber == 144; SetPrg32(0); SetChr8(0); }
+    public override string Name => _m144 ? "Color Dreams (Death Race, 144)" : "Color Dreams";
+    protected override void WriteReg(ushort addr, byte value)
+    {
+        if (_m144 && addr == 0x8000) return; // mapper 144: writes to $8000 are ignored (Death Race's bus conflict trick)
+        SetPrg32(value & 3); SetChr8(value >> 4);
+    }
 }
 
 /// <summary>BNROM (32KB PRG at $8000-$FFFF) / NINA-001 (registers at $7FFD-$7FFF) when CHR is more than 8KB.</summary>
