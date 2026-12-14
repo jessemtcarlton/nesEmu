@@ -21,6 +21,8 @@ switch (Environment.GetEnvironmentVariable("NES_REGION")?.ToLowerInvariant())
     case "ntsc": Cartridge.ForceRegion = Region.Ntsc; break;
 }
 
+if (Environment.GetEnvironmentVariable("NES_GAMEDB") == "0") GameDb.Enabled = false; // header-only loading (A/B against the game DB)
+
 return args.Length == 0 ? Usage() : args[0] switch
 {
     "nestest" => NesTest(args),
@@ -46,6 +48,8 @@ return args.Length == 0 ? Usage() : args[0] switch
     "debugtest" => DebugTest.Run(args),
     "compat" => CompatTest.Run(args),
     "diff" => DiffTest.Run(args),
+    "dbgen" => DbGen.Run(args),
+    "dbcheck" => DbGen.Check(args),
     "baseline" => Baseline.Run(args),
     "zappertest" => ZapperTest.Run(),
     "palettetest" => PaletteTest.Run(args),

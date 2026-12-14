@@ -1,4 +1,4 @@
-namespace NesCore.Mappers;
+﻿namespace NesCore.Mappers;
 
 /// <summary>Shared A12-edge scanline counter (MMC3-style filter) for non-MMC3 boards.</summary>
 public abstract class A12IrqMapper : BankedMapper
@@ -75,11 +75,13 @@ public sealed class MapperTc0190 : A12IrqMapper
 }
 
 /// <summary>Tengen RAMBO-1 (mapper 64), including the CPU-cycle IRQ mode (clock every 4 CPU cycles).</summary>
-public sealed class Mapper064 : A12IrqMapper
+public class Mapper064 : A12IrqMapper
 {
     readonly int[] _r = new int[16];
     int _cmd, _prescaler;
     bool _cycleMode;
+    /// <summary>Raw CHR bank number of each 1KB PPU slot (mapper 158 takes CIRAM A10 from bit 7).</summary>
+    protected readonly int[] ChrReg = new int[8];
 
     public Mapper064(Nes nes, Cartridge cart) : base(nes, cart)
     {
@@ -126,7 +128,7 @@ public sealed class Mapper064 : A12IrqMapper
         if (k) { c[0] = _r[0]; c[1] = _r[8]; c[2] = _r[1]; c[3] = _r[9]; }
         else { c[0] = _r[0] & 0xFE; c[1] = _r[0] | 1; c[2] = _r[1] & 0xFE; c[3] = _r[1] | 1; }
         for (int i = 0; i < 4; i++) c[4 + i] = _r[2 + i];
-        for (int i = 0; i < 8; i++) SetChr1(i, c[inv ? i ^ 4 : i]);
+        for (int i = 0; i < 8; i++) SetChr1(i, ChrReg[i] = c[inv ? i ^ 4 : i]);
         if ((_cmd & 0x40) == 0) { SetPrg8(0, _r[6]); SetPrg8(1, _r[7]); SetPrg8(2, _r[15]); }
         else { SetPrg8(0, _r[15]); SetPrg8(1, _r[6]); SetPrg8(2, _r[7]); }
         SetPrg8(3, LastPrg8);

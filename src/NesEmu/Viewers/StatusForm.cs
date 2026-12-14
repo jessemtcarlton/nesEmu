@@ -53,6 +53,7 @@ public sealed class StatusForm : ViewerForm
             sb.AppendLine($"ROM       {host_name()}");
             sb.AppendLine($"Mapper    {cart.MapperNumber} ({nes.Mapper.Name})" + (cart.SubMapper != 0 ? $" sub {cart.SubMapper}" : ""));
             sb.AppendLine($"Mirroring {nes.Mapper.Mirroring}");
+            if (cart.DbMatch is { } db) sb.AppendLine($"Game DB   {db}" + (cart.DbApplied ? " (applied)" : cart.IsNes20 ? " (NES 2.0 header kept)" : ""));
             sb.AppendLine($"PRG {cart.Prg.Length / 1024} KB   CHR {cart.Chr.Length / 1024} KB{(cart.ChrIsRam ? " (RAM)" : "")}   PRG RAM {cart.Mapper.SaveRam.Length / 1024} KB{(cart.HasBattery ? " (battery)" : "")}");
             sb.AppendLine();
             sb.AppendLine("== Disassembly (from PC) ==");
