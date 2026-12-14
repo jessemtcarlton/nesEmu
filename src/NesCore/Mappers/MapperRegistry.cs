@@ -1,4 +1,4 @@
-namespace NesCore;
+﻿namespace NesCore;
 
 using NesCore.Mappers;
 
@@ -10,6 +10,8 @@ public static class MapperRegistry
         1 => new Mapper001(nes, cart),
         2 => new Mapper002(nes, cart),
         3 => new Mapper003(nes, cart),
+        4 when cart.SubMapper == 1 => new Mmc6(nes, cart),
+        4 when cart.SubMapper == 3 => new McAcc(nes, cart),
         4 => new Mapper004(nes, cart),
         5 => new Mapper005(nes, cart),
         7 => new Mapper007(nes, cart),
@@ -42,6 +44,7 @@ public static class MapperRegistry
             or 230 or 231 or 233 or 235 or 242 => new MapperMulti(nes, cart),
         33 or 48 => new MapperTc0190(nes, cart),
         64 => new Mapper064(nes, cart),
+        158 => new Mapper158(nes, cart),
         70 or 72 or 78 or 86 or 89 or 92 or 93 or 94 or 97 or 152 or 185 => new MapperDiscrete(nes, cart),
         77 => new Mapper077(nes, cart),
         80 or 82 or 207 => new MapperTaitoX1(nes, cart),
