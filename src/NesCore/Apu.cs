@@ -312,6 +312,7 @@ public sealed partial class Apu
     [NonState] ushort[] _dmcRates = DmcRatesNtsc;
     [NonState] int[][] _stepCycles = StepCycles;
     int _dmcPeriod = DmcRatesNtsc[0] - 1, _dmcTimer, _dmcStartDelay, _dmcDisableDelay;
+    long _dmcReloadCycle = -1;
     ushort _dmcSampleAddr = 0xC000, _dmcCurAddr = 0xC000, _dmcSampleLen = 1, _dmcBytesLeft;
     byte _dmcShift, _dmcReadBuf, _dmcBits = 8, _dmcLevel;
 
@@ -459,6 +460,7 @@ public sealed partial class Apu
         if (_dmcTimer == 0)
         {
             _dmcTimer = _dmcPeriod;
+            _dmcReloadCycle = _nes.CycleCount;
             if (!_dmcSilence)
             {
                 if ((_dmcShift & 1) != 0) { if (_dmcLevel <= 125) _dmcLevel += 2; }
@@ -511,6 +513,17 @@ public sealed partial class Apu
             if (_dmcLoop) DmcInitSample();
             else if (_dmcIrqEnable) _dmcIrq = true;
         }
+        // Implicit abort (AccuracyCoin "Implicit DMA Abort", behaviour of pre-mid-1990 2A03s; same model as Mesen):
+        // a 1-byte non-looping sample whose fetch completes on the APU cycle before the bit counter reloads gets
+        // its byte moved straight into the shifter and the sample restarted; the reload DMA this requests is
+        // aborted one cycle later, leaving a single halted CPU cycle.
+        if (_dmcSampleLen == 1 && !_dmcLoop && _dmcBits == 1 && _dmcTimer < 2)
+        {
+            _dmcShift = _dmcReadBuf;
+            _dmcBufferEmpty = false;
+            DmcInitSample();
+            _dmcDisableDelay = 3;
+        }
     }
 
     // ---------------------------------------------------------------- registers
@@ -529,6 +542,8 @@ public sealed partial class Apu
                     _dmcIrqEnable = (value & 0x80) != 0;
                     _dmcLoop = (value & 0x40) != 0;
                     _dmcPeriod = _dmcRates[value & 0xF] - 1;
+                    // a write on the cycle the timer reloads still gets the new period (AccuracyCoin "DMC Reload Timing")
+                    if (_dmcReloadCycle == _nes.CycleCount) _dmcTimer = _dmcPeriod;
                     if (!_dmcIrqEnable) _dmcIrq = false;
                     break;
                 case 1: _dmcLevel = (byte)(value & 0x7F); break;
