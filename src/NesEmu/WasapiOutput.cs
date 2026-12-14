@@ -86,6 +86,13 @@ sealed class WasapiOutput : IDisposable
     long _lastTune;
     public volatile int TargetSamples;
 
+    // Debug: NES_AUDIO_DUMP=<file prefix> records the enqueued stream (<prefix>.in.raw, float32 mono) and a per-wake
+    // log of the render thread (<prefix>.log.csv: time ms, device padding, frames written, ring count, dropped, padded).
+    static readonly string? DumpPrefix = Environment.GetEnvironmentVariable("NES_AUDIO_DUMP");
+    readonly BinaryWriter? _dumpIn = DumpPrefix == null ? null : new BinaryWriter(File.Create(DumpPrefix + ".in.raw"));
+    readonly StreamWriter? _dumpLog = DumpPrefix == null ? null : new StreamWriter(DumpPrefix + ".log.csv") { AutoFlush = false };
+    int _dropped, _padded;
+
     WasapiOutput()
     {
         _thread = new Thread(Run) { IsBackground = true, Name = "Audio (WASAPI)", Priority = ThreadPriority.Highest };
@@ -117,8 +124,9 @@ sealed class WasapiOutput : IDisposable
                 // (re)starting after a gap (start-up, pause, rewind, muted fast-forward): queue a silent cushion up to the
                 // target so playback does not start on the edge of an underrun
                 int pad = TargetSamples - n - _count - DevicePadding(now);
-                for (int i = 0; i < pad && _count < _ring.Length; i++) { _ring[(_head + _count) & (_ring.Length - 1)] = 0; _count++; }
+                for (int i = 0; i < pad && _count < _ring.Length; i++) { _ring[(_head + _count) & (_ring.Length - 1)] = 0; _count++; _padded++; }
             }
+            if (_dumpIn != null) for (int i = 0; i < n; i++) _dumpIn.Write(samples[i]);
             for (int i = 0; i < n; i++)
             {
                 if (_count == _ring.Length) { _head = (_head + 1) & (_ring.Length - 1); _count--; }
@@ -126,7 +134,7 @@ sealed class WasapiOutput : IDisposable
                 _count++;
             }
             int max = Math.Max(SampleRate / 10, TargetSamples * 2); // bound latency if the device stalls
-            if (_count > max) { _head = (_head + _count - max) & (_ring.Length - 1); _count = max; }
+            if (_count > max) { _dropped += _count - max; _head = (_head + _count - max) & (_ring.Length - 1); _count = max; }
             _lastEnqueue = now;
         }
         _event.Set(); // wake the audio thread now: the new frame goes into the endpoint buffer immediately, not at the next period
@@ -248,11 +256,13 @@ sealed class WasapiOutput : IDisposable
                     _head = (_head + n) & (_ring.Length - 1); _count -= n;
                     pad += (uint)n;
                 }
+                _dumpLog?.WriteLine($"{Stopwatch.GetTimestamp() * 1000.0 / Stopwatch.Frequency:0.00},{pad - (uint)Math.Max(0, n)},{Math.Max(0, n)},{_count},{_dropped},{_padded}");
                 _padding = pad; _paddingTs = Stopwatch.GetTimestamp();
                 lastFill = playing ? (int)pad : -1;
             }
         }
         Close();
+        lock (_lock) { _dumpIn?.Dispose(); _dumpLog?.Dispose(); }
     }
 
     public void Dispose()
