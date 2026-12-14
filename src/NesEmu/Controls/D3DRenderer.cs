@@ -1,0 +1,387 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using NesCore;
+using NesCore.Display;
+using Vortice.D3DCompiler;
+using Vortice.Direct3D;
+using Vortice.Direct3D11;
+using Vortice.DXGI;
+using Vortice.Mathematics;
+using MapFlags = Vortice.Direct3D11.MapFlags;
+
+namespace NesEmu.Controls;
+
+/// <summary>What one draw needs: options, the frame and (optionally) the CPU-decoded NTSC image, overlay and HUD.</summary>
+public sealed class GpuFrame
+{
+    public DisplayOptions Options = new();
+    /// <summary>256x240 0x00RRGGBB.</summary>
+    public uint[] Frame = new uint[Ppu.Width * Ppu.Height];
+    /// <summary>NTSC filter output (0xFFRRGGBB, NtscW x NtscH) when Options.Filter is Ntsc and it was available.</summary>
+    public uint[]? Ntsc;
+    public int NtscW, NtscH;
+    /// <summary>Premultiplied overlay at view resolution (OverlayW x OverlayH = the view size), or null.</summary>
+    public uint[]? Overlay;
+    public int OverlayW, OverlayH;
+    public bool OverlayChanged;
+    /// <summary>Premultiplied HUD image drawn at (4, 4), or null.</summary>
+    public uint[]? Hud;
+    public int HudW, HudH;
+    public bool HudChanged;
+}
+
+/// <summary>
+/// Direct3D 11 renderer for the game view: a flip-model swap chain (FLIP_DISCARD, frame-latency waitable, max latency 1)
+/// on a window, the frame uploaded as a 256x240 BGRA texture each frame and drawn by the shared filter shaders
+/// (NesCore/Display/Shaders: nearest, smooth, sharp bilinear, scanlines, CRT (Lottes), NTSC (the CPU composite decode,
+/// scaled sharp-bilinear)), then the Lua overlay / HUD alpha-blended (premultiplied) on top.
+/// Thread model: created and disposed on the UI thread; <see cref="Render"/>, <see cref="RenderToArgb"/> and resizing take
+/// <see cref="Lock"/> (the immediate context is single-threaded). <see cref="WaitForVBlank"/> takes no lock.
+/// </summary>
+public sealed unsafe class D3DRenderer : IDisposable
+{
+    [DllImport("kernel32.dll")] static extern uint WaitForSingleObjectEx(IntPtr h, uint ms, bool alertable);
+    [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+
+    public readonly object Lock = new();
+    readonly ID3D11Device _dev;
+    readonly ID3D11DeviceContext _ctx;
+    readonly IDXGISwapChain2 _sc;
+    readonly IntPtr _waitable;
+    readonly bool _tearingSupported;
+    readonly SwapChainFlags _scFlags;
+    ID3D11RenderTargetView? _rtv;
+    readonly ID3D11VertexShader _vs;
+    readonly Dictionary<int, ID3D11PixelShader> _ps = new();
+    readonly ID3D11Buffer _cb;
+    readonly ID3D11SamplerState _linear;
+    readonly ID3D11BlendState _premul;
+    readonly ID3D11RasterizerState _rs;
+    Tex? _frameTex, _ntscTex, _ovTex, _hudTex;
+    int _w, _h, _pendW, _pendH;
+    bool _disposed;
+    public string AdapterName { get; }
+    public bool TearingSupported => _tearingSupported;
+    /// <summary>Set when the device was lost or a draw failed; the owner falls back to GDI.</summary>
+    public volatile string? Failure;
+
+    sealed class Tex : IDisposable
+    {
+        public ID3D11Texture2D T = null!;
+        public ID3D11ShaderResourceView V = null!;
+        public int W, H;
+        public void Dispose() { V.Dispose(); T.Dispose(); }
+    }
+
+    /// <summary>Compiled shader bytecode, shared by every renderer instance (compiled once per process).</summary>
+    static Dictionary<int, byte[]>? _psCode;
+    static byte[]? _vsCode;
+    static readonly object CompileLock = new();
+    public static double CompileMs { get; private set; }
+
+    /// <summary>Compiles every program (vs_4_0 / ps_4_0). Throws with the compiler log on error.</summary>
+    public static void CompileShaders()
+    {
+        lock (CompileLock)
+        {
+            if (_psCode != null) return;
+            var sw = Stopwatch.StartNew();
+            var ps = new Dictionary<int, byte[]>();
+            byte[]? vs = null;
+            foreach (int p in ShaderSources.AllPrograms)
+            {
+                string src = ShaderSources.Hlsl(p);
+                if (vs == null) vs = Compile(src, "VSMain", "vs_4_0", p);
+                ps[p] = Compile(src, "PSMain", "ps_4_0", p);
+            }
+            _vsCode = vs; _psCode = ps;
+            CompileMs = sw.Elapsed.TotalMilliseconds;
+        }
+    }
+
+    static byte[] Compile(string src, string entry, string profile, int program)
+    {
+        var r = Compiler.Compile(src, Array.Empty<ShaderMacro>(), null!, entry, "filter" + program, profile,
+            ShaderFlags.OptimizationLevel3, out Blob? code, out Blob? err);
+        try
+        {
+            if (r.Failure || code == null)
+                throw new InvalidOperationException($"shader {program} ({profile}) failed: " + (err != null ? Marshal.PtrToStringAnsi(err.BufferPointer) : r.ToString()));
+            return code.AsBytes();
+        }
+        finally { code?.Dispose(); err?.Dispose(); }
+    }
+
+    D3DRenderer(IntPtr hwnd, int w, int h)
+    {
+        CompileShaders();
+        var levels = new[] { FeatureLevel.Level_11_0, FeatureLevel.Level_10_1, FeatureLevel.Level_10_0 };
+        D3D11.D3D11CreateDevice(IntPtr.Zero, DriverType.Hardware, DeviceCreationFlags.BgraSupport, levels, out var dev, out var ctx).CheckError();
+        _dev = dev!; _ctx = ctx!;
+        using var dxgiDev = _dev.QueryInterface<IDXGIDevice1>();
+        dxgiDev.MaximumFrameLatency = 1;
+        using var adapter = dxgiDev.GetAdapter();
+        AdapterName = adapter.Description.Description;
+        using var factory = adapter.GetParent<IDXGIFactory2>();
+        using (var f5 = factory.QueryInterfaceOrNull<IDXGIFactory5>()) _tearingSupported = f5 != null && f5.PresentAllowTearing;
+        _scFlags = SwapChainFlags.FrameLatencyWaitableObject | (_tearingSupported ? SwapChainFlags.AllowTearing : 0);
+        _w = Math.Max(1, w); _h = Math.Max(1, h);
+        var desc = new SwapChainDescription1
+        {
+            Width = (uint)_w, Height = (uint)_h, Format = Format.B8G8R8A8_UNorm, Stereo = false,
+            SampleDescription = new SampleDescription(1, 0), BufferUsage = Usage.RenderTargetOutput, BufferCount = 3,
+            Scaling = Scaling.Stretch, SwapEffect = SwapEffect.FlipDiscard, AlphaMode = AlphaMode.Ignore, Flags = _scFlags,
+        };
+        using (var sc1 = factory.CreateSwapChainForHwnd(_dev, hwnd, desc, null, null))
+            _sc = sc1.QueryInterface<IDXGISwapChain2>();
+        factory.MakeWindowAssociation(hwnd, WindowAssociationFlags.IgnoreAll); // F11 / Alt+Enter are the app's (borderless fullscreen)
+        _sc.MaximumFrameLatency = 1;
+        _waitable = _sc.FrameLatencyWaitableObject;
+        CreateRtv();
+
+        _vs = _dev.CreateVertexShader(_vsCode!);
+        foreach (var (id, code) in _psCode!) _ps[id] = _dev.CreatePixelShader(code);
+        _cb = _dev.CreateBuffer(64, BindFlags.ConstantBuffer, ResourceUsage.Dynamic, CpuAccessFlags.Write);
+        _linear = _dev.CreateSamplerState(new SamplerDescription(Filter.MinMagMipLinear, TextureAddressMode.Clamp, 0, 1, ComparisonFunction.Never, 0, 0));
+        var bd = new BlendDescription();
+        bd.RenderTarget[0] = new RenderTargetBlendDescription
+        {
+            BlendEnable = true, SourceBlend = Blend.One, DestinationBlend = Blend.InverseSourceAlpha, BlendOperation = BlendOperation.Add,
+            SourceBlendAlpha = Blend.One, DestinationBlendAlpha = Blend.InverseSourceAlpha, BlendOperationAlpha = BlendOperation.Add,
+            RenderTargetWriteMask = ColorWriteEnable.All,
+        };
+        _premul = _dev.CreateBlendState(bd);
+        _rs = _dev.CreateRasterizerState(RasterizerDescription.CullNone);
+    }
+
+    /// <summary>Creates the renderer for a window, or returns null with the reason (no D3D11 device, shader error, ...).</summary>
+    public static D3DRenderer? TryCreate(IntPtr hwnd, int w, int h, out string? error)
+    {
+        try { error = null; return new D3DRenderer(hwnd, w, h); }
+        catch (Exception ex) { error = ex.Message; return null; }
+    }
+
+    void CreateRtv()
+    {
+        using var bb = _sc.GetBuffer<ID3D11Texture2D>(0);
+        _rtv = _dev.CreateRenderTargetView(bb);
+    }
+
+    /// <summary>The view was resized (UI thread); applied before the next draw.</summary>
+    public void RequestResize(int w, int h) { Volatile.Write(ref _pendW, Math.Max(1, w)); Volatile.Write(ref _pendH, Math.Max(1, h)); }
+
+    void ApplyResize()
+    {
+        int w = Volatile.Read(ref _pendW), h = Volatile.Read(ref _pendH);
+        if (w <= 0 || (w == _w && h == _h)) return;
+        _ctx.OMSetRenderTargets((ID3D11RenderTargetView)null!, null);
+        _rtv?.Dispose(); _rtv = null;
+        _ctx.Flush();
+        _sc.ResizeBuffers(3, (uint)w, (uint)h, Format.B8G8R8A8_UNorm, _scFlags).CheckError();
+        _w = w; _h = h;
+        CreateRtv();
+    }
+
+    /// <summary>Blocks until the swap chain can take another frame (the vblank after the last present). False on timeout.</summary>
+    public bool WaitForVBlank(int timeoutMs)
+    {
+        Interlocked.Increment(ref _waiters);
+        try { return !_disposed && WaitForSingleObjectEx(_waitable, (uint)timeoutMs, true) == 0; }
+        finally { Interlocked.Decrement(ref _waiters); }
+    }
+    int _waiters;
+
+    /// <summary>DXGI frame statistics of the swap chain (false while unavailable).</summary>
+    public bool GetStats(out FrameStatistics fs)
+    {
+        fs = default;
+        lock (Lock)
+        {
+            if (_disposed) return false;
+            return _sc.GetFrameStatistics(out fs).Success;
+        }
+    }
+
+    Tex EnsureTex(ref Tex? t, int w, int h)
+    {
+        if (t != null && t.W == w && t.H == h) return t;
+        t?.Dispose();
+        var d = new Texture2DDescription(Format.B8G8R8A8_UNorm, (uint)w, (uint)h, 1, 1, BindFlags.ShaderResource, ResourceUsage.Dynamic, CpuAccessFlags.Write);
+        var tex = _dev.CreateTexture2D(d);
+        t = new Tex { T = tex, V = _dev.CreateShaderResourceView(tex), W = w, H = h };
+        return t;
+    }
+
+    void Upload(Tex t, uint[] px, int w, int h, bool forceAlpha)
+    {
+        var m = _ctx.Map(t.T, 0, MapMode.WriteDiscard, MapFlags.None);
+        try
+        {
+            fixed (uint* s = px)
+            {
+                for (int y = 0; y < h; y++)
+                {
+                    uint* d = (uint*)((byte*)m.DataPointer + (long)y * m.RowPitch);
+                    if (!forceAlpha) Buffer.MemoryCopy(s + (long)y * w, d, w * 4, w * 4);
+                    else { uint* r = s + (long)y * w; for (int x = 0; x < w; x++) d[x] = r[x] | 0xFF000000u; }
+                }
+            }
+        }
+        finally { _ctx.Unmap(t.T, 0); }
+    }
+
+    void SetParams(ReadOnlySpan<float> p)
+    {
+        var m = _ctx.Map(_cb, 0, MapMode.WriteDiscard, MapFlags.None);
+        fixed (float* s = p) Buffer.MemoryCopy(s, (void*)m.DataPointer, 64, 64);
+        _ctx.Unmap(_cb, 0);
+    }
+
+    void DrawPass(int program, Tex src, float x, float y, float w, float h, ReadOnlySpan<float> p, bool blend)
+    {
+        SetParams(p);
+        _ctx.RSSetViewport(new Viewport(x, y, w, h, 0, 1));
+        _ctx.PSSetShader(_ps[program]);
+        _ctx.PSSetShaderResource(0, src.V);
+        _ctx.OMSetBlendState(blend ? _premul : null);
+        _ctx.Draw(4, 0);
+    }
+
+    /// <summary>The CRT filter is drawn curved (pointer aiming must follow).</summary>
+    public static bool Curved(DisplayOptions o) => o.Filter == FilterMode.Crt && o.CrtCurvature;
+
+    /// <summary>Draws one frame into rtv (size viewW x viewH): picture at the options' destination rectangle, then overlay / HUD.</summary>
+    void DrawScene(ID3D11RenderTargetView rtv, int viewW, int viewH, GpuFrame f, bool withOverlays)
+    {
+        var o = f.Options;
+        _ctx.OMSetRenderTargets(rtv, null);
+        _ctx.ClearRenderTargetView(rtv, new Color4(0, 0, 0, 1));
+        _ctx.IASetPrimitiveTopology(PrimitiveTopology.TriangleStrip);
+        _ctx.IASetInputLayout(null);
+        _ctx.RSSetState(_rs);
+        _ctx.VSSetShader(_vs);
+        _ctx.PSSetSampler(0, _linear);
+        _ctx.PSSetConstantBuffer(0, _cb);
+        Span<float> p = stackalloc float[16];
+        var d = DisplayGeometry.ComputeDestRect(o, viewW, viewH);
+        if (d.W > 0 && d.H > 0)
+        {
+            bool curved = Curved(o);
+            if (o.Filter == FilterMode.Ntsc && f.Ntsc != null)
+            {
+                var t = EnsureTex(ref _ntscTex, f.NtscW, f.NtscH);
+                Upload(t, f.Ntsc, f.NtscW, f.NtscH, false);
+                ShaderSources.FilterParams(p, o, t.W, t.H, 0, 0, f.NtscW, f.NtscH, d.W, d.H, false);
+                DrawPass((int)FilterMode.Ntsc, t, d.X, d.Y, d.W, d.H, p, false);
+            }
+            else
+            {
+                var t = EnsureTex(ref _frameTex, Ppu.Width, Ppu.Height);
+                Upload(t, f.Frame, Ppu.Width, Ppu.Height, true);
+                // NTSC without its input yet (first frame after switching): sharp bilinear
+                int prog = o.Filter == FilterMode.Ntsc ? (int)FilterMode.SharpBilinear : (int)o.Filter;
+                ShaderSources.FilterParams(p, o, t.W, t.H, o.CropLeft, o.CropTop, o.CroppedWidth, o.CroppedHeight, d.W, d.H, curved);
+                DrawPass(prog, t, d.X, d.Y, d.W, d.H, p, false);
+            }
+            if (withOverlays && f.Overlay != null && f.OverlayW == viewW && f.OverlayH == viewH)
+            {
+                bool fresh = _ovTex == null || _ovTex.W != viewW || _ovTex.H != viewH;
+                var t = EnsureTex(ref _ovTex, viewW, viewH);
+                if (fresh || f.OverlayChanged) Upload(t, f.Overlay, viewW, viewH, false);
+                f.OverlayChanged = false;
+                p.Clear();
+                p[0] = d.X; p[1] = d.Y; p[2] = d.W; p[3] = d.H;
+                p[4] = viewW; p[5] = viewH; p[6] = 1f / viewW; p[7] = 1f / viewH;
+                p[8] = viewW; p[9] = viewH; p[10] = 1f / viewW; p[11] = 1f / viewH;
+                p[13] = curved ? 1 : 0;
+                DrawPass(ShaderSources.Overlay, t, 0, 0, viewW, viewH, p, true);
+            }
+        }
+        if (withOverlays && f.Hud != null)
+        {
+            bool fresh = _hudTex == null || _hudTex.W != f.HudW || _hudTex.H != f.HudH;
+            var t = EnsureTex(ref _hudTex, f.HudW, f.HudH);
+            if (fresh || f.HudChanged) Upload(t, f.Hud, f.HudW, f.HudH, false);
+            f.HudChanged = false;
+            p.Clear();
+            p[2] = f.HudW; p[3] = f.HudH; p[4] = f.HudW; p[5] = f.HudH; p[8] = f.HudW; p[9] = f.HudH;
+            p[6] = 1f / f.HudW; p[7] = 1f / f.HudH; p[10] = p[6]; p[11] = p[7];
+            DrawPass(ShaderSources.Overlay, t, 4, 4, f.HudW, f.HudH, p, true);
+        }
+    }
+
+    /// <summary>
+    /// Draws the frame to the swap chain and presents it. syncInterval: vblanks to show it for (1 = vsync, 2 = every other
+    /// vblank at 120 Hz); 0 = do not wait (flip model: the newest frame is shown at the next vblank); tearing: present
+    /// immediately (VRR displays). Returns false if the device failed.
+    /// </summary>
+    public bool Render(GpuFrame f, int syncInterval, bool tearing)
+    {
+        lock (Lock)
+        {
+            if (_disposed || Failure != null) return false;
+            try
+            {
+                ApplyResize();
+                DrawScene(_rtv!, _w, _h, f, true);
+                var flags = syncInterval == 0 && tearing && _tearingSupported ? PresentFlags.AllowTearing : PresentFlags.None;
+                var r = _sc.Present((uint)syncInterval, flags);
+                if (r.Code == Vortice.DXGI.ResultCode.DeviceRemoved.Code || r.Code == Vortice.DXGI.ResultCode.DeviceReset.Code)
+                {
+                    Failure = "Direct3D device lost (" + _dev.DeviceRemovedReason + ")";
+                    return false;
+                }
+                return true;
+            }
+            catch (Exception ex) { Failure = "Direct3D error: " + ex.Message; return false; }
+        }
+    }
+
+    /// <summary>Renders the frame (no HUD) at w x h off screen and reads it back as 0xFFRRGGBB (screenshots, selftest).</summary>
+    public uint[] RenderToArgb(GpuFrame f, int w, int h)
+    {
+        lock (Lock)
+        {
+            var desc = new Texture2DDescription(Format.B8G8R8A8_UNorm, (uint)w, (uint)h, 1, 1, BindFlags.RenderTarget, ResourceUsage.Default, CpuAccessFlags.None);
+            using var rt = _dev.CreateTexture2D(desc);
+            using var rtv = _dev.CreateRenderTargetView(rt);
+            var hud = f.Hud; f.Hud = null;
+            try { DrawScene(rtv, w, h, f, true); }
+            finally { f.Hud = hud; }
+            var sd = new Texture2DDescription(Format.B8G8R8A8_UNorm, (uint)w, (uint)h, 1, 1, BindFlags.None, ResourceUsage.Staging, CpuAccessFlags.Read);
+            using var st = _dev.CreateTexture2D(sd);
+            _ctx.CopyResource(st, rt);
+            var m = _ctx.Map(st, 0, MapMode.Read, MapFlags.None);
+            var px = new uint[w * h];
+            try
+            {
+                fixed (uint* d = px)
+                    for (int y = 0; y < h; y++)
+                    {
+                        uint* s = (uint*)((byte*)m.DataPointer + (long)y * m.RowPitch);
+                        for (int x = 0; x < w; x++) d[y * w + x] = s[x] | 0xFF000000u;
+                    }
+            }
+            finally { _ctx.Unmap(st, 0); }
+            return px;
+        }
+    }
+
+    public void Dispose()
+    {
+        lock (Lock)
+        {
+            if (_disposed) return;
+            _disposed = true;
+            _ctx.ClearState();
+            _frameTex?.Dispose(); _ntscTex?.Dispose(); _ovTex?.Dispose(); _hudTex?.Dispose();
+            foreach (var p in _ps.Values) p.Dispose();
+            _vs.Dispose(); _cb.Dispose(); _linear.Dispose(); _premul.Dispose(); _rs.Dispose();
+            _rtv?.Dispose();
+            _sc.Dispose();
+            for (int i = 0; i < 100 && Volatile.Read(ref _waiters) > 0; i++) Thread.Sleep(2); // a wait has a short timeout
+            if (_waitable != IntPtr.Zero) CloseHandle(_waitable);
+            _ctx.Dispose(); _dev.Dispose();
+        }
+    }
+}

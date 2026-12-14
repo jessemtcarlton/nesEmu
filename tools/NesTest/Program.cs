@@ -59,6 +59,8 @@ return args.Length == 0 ? Usage() : args[0] switch
     "netplaytest" => NetplayTest.Run(args),
     "luatest" => LuaTest.Run(args),
     "luashot" => LuaTest.Shot(args),
+    "pacingsim" => PacingSim.Run(args),
+    "shaders" => ShaderDump.Run(args),
     "runaheadtest" => RunAheadTest.Run(args),
     "accuracycoin" => AccuracyCoinTest.Run(args),
     "testsuite" => TestSuite.Run(args, (rom, frames) => RunBlargg(rom, frames, null)),

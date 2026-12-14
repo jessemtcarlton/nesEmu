@@ -67,6 +67,7 @@ public sealed partial class MainForm : Form
         {
             if (e.Data?.GetData(DataFormats.FileDrop) is string[] files && files.Length > 0) OpenRom(files[0]);
         };
+        Load += (_, _) => InitRenderer();
         _titleTimer.Tick += (_, _) => UpdateTitle();
         _titleTimer.Start();
         FormClosing += (_, _) =>

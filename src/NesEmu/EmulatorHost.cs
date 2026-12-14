@@ -175,6 +175,7 @@ public sealed partial class EmulatorHost : IDisposable
 
     void Loop()
     {
+        JoinMmcss();
         var sw = Stopwatch.StartNew();
         long freq = Stopwatch.Frequency;
         long next = sw.ElapsedTicks, fpsStart = next;
@@ -187,6 +188,7 @@ public sealed partial class EmulatorHost : IDisposable
             {
                 _audio?.Pump();
                 _speedAudio.ResetMeasure();
+                IdlePacing(); // GPU view: redraw after a resize / option change while paused
                 Thread.Sleep(5);
                 next = sw.ElapsedTicks; fpsStart = next; fpsCount = 0;
                 continue;
@@ -195,6 +197,7 @@ public sealed partial class EmulatorHost : IDisposable
             bool ff = np == null && (_input.FastForwardHeld || FastForwardLocked);
             IsFastForwarding = ff;
             int speed = np != null ? 100 : ff ? FastForwardPercent : SpeedPercent;
+            ChoosePacing(speed, ff, np != null, step, sw.ElapsedTicks); // vsync-locked or timer pacing for this frame (EmulatorHost.Pacing.cs)
             bool frameDone = true;
             PortInput netInput = default;
             if (np != null)
@@ -223,13 +226,13 @@ public sealed partial class EmulatorHost : IDisposable
                         else if (frameDone && !Movies.Active) RewindCapture();
                         if (frameDone) FdsTick();
                         int n = Nes.Apu.ReadSamples(_sampleBuf);
-                        if (_audioResetReq) { _audioResetReq = false; _speedAudio.Reset(); }
+                        if (_audioResetReq) { _audioResetReq = false; _speedAudio.Reset(); _drcResampler.Reset(); }
                         if (n > 0 && !Paused && _audio != null)
                         {
                             // tempo = actual emulation speed (unthrottled: measured); 1 passes straight through
                             double tempo = speed == 0 ? _speedAudio.MeasureSpeed(sw.ElapsedTicks, freq, Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps) : speed / 100.0;
                             var o = _speedAudio.Process(_sampleBuf, n, tempo, out int m);
-                            if (m > 0) _audio.Enqueue(o, m);
+                            if (m > 0) EnqueueAudio(o, m); // dynamic rate control resampling (EmulatorHost.Pacing.cs)
                         }
                     }
                 }
@@ -242,7 +245,8 @@ public sealed partial class EmulatorHost : IDisposable
             }
             // Frameskip: emulation always runs the whole frame; only the blit to Front (and the repaint request) is skipped.
             long tr = sw.ElapsedTicks;
-            bool present = !frameDone || step || IsRewinding;
+            bool locked = _pacer.Locked && frameDone; // vsync-locked: every frame is shown, for exactly N vblanks
+            bool present = !frameDone || step || IsRewinding || locked;
             if (!present)
             {
                 int fs = FrameSkip;
@@ -260,6 +264,9 @@ public sealed partial class EmulatorHost : IDisposable
                 }
             }
             else { _skipRun++; Interlocked.Increment(ref FramesSkipped); }
+            // ---- presentation + pacing (EmulatorHost.Pacing.cs) ----
+            if (present) PresentToDisplay(locked, sw);
+            Stats?.Frame(Stopwatch.GetTimestamp() / (double)freq);
             if (!frameDone) { FrameReady?.Invoke(); continue; } // stopped mid-frame by the debugger
             Interlocked.Increment(ref FramesRun);
             BatteryTick();
@@ -272,6 +279,7 @@ public sealed partial class EmulatorHost : IDisposable
             fpsCount++;
             if (t - fpsStart >= freq) { Fps = fpsCount * (double)freq / (t - fpsStart); fpsCount = 0; fpsStart = t; }
 
+            if (locked && WaitVBlank(sw, freq)) { next = sw.ElapsedTicks; _audio?.Pump(); continue; } // the display paces
             if (speed == 0) { next = sw.ElapsedTicks; continue; }
             double ft = freq / ((Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps) * speed / 100.0);
             if (speed != 0 && !IsRewinding && _audio is { Available: true } && (speed == 100 || _speedAudio.PitchCorrect))

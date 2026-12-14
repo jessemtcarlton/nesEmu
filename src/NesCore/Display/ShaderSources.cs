@@ -1,0 +1,55 @@
+using System.Reflection;
+
+namespace NesCore.Display;
+
+/// <summary>
+/// The GPU filter shaders, shared by the desktop Direct3D 11 renderer (HLSL) and the Android OpenGL ES 3 renderer (GLSL ES):
+/// one body (Shaders/filters.fxh) written in the common subset of both languages plus a small prelude per language.
+/// </summary>
+public static class ShaderSources
+{
+    /// <summary>Program ids: the <see cref="FilterMode"/> values, plus the overlay pass.</summary>
+    public const int Overlay = 9;
+
+    /// <summary>Every program a renderer needs (all filters + overlay).</summary>
+    public static readonly int[] AllPrograms = { (int)FilterMode.Nearest, (int)FilterMode.Smooth, (int)FilterMode.Scanlines, (int)FilterMode.Crt, (int)FilterMode.Ntsc, (int)FilterMode.SharpBilinear, Overlay };
+
+    static string Load(string name)
+    {
+        using var s = typeof(ShaderSources).Assembly.GetManifestResourceStream("NesCore.Shaders." + name)
+            ?? throw new InvalidOperationException("missing shader resource " + name);
+        using var r = new StreamReader(s);
+        return r.ReadToEnd();
+    }
+
+    static readonly Lazy<string> Body = new(() => Load("filters.fxh"));
+    static readonly Lazy<string> HlslPrelude = new(() => Load("prelude.hlsl"));
+    static readonly Lazy<string> GlslPrelude = new(() => Load("prelude.glsl"));
+
+    /// <summary>HLSL source with entry points VSMain (vs_4_0) and PSMain (ps_4_0) for the given program.</summary>
+    public static string Hlsl(int program) =>
+        $"#define FILTER {program}\n{HlslPrelude.Value}\n#line 1 \"filters.fxh\"\n{Body.Value}\n" +
+        "float4 PSMain(VsOut i) : SV_Target { return FilterMain(i.uv); }\n";
+
+    /// <summary>GLSL ES 3.00 fragment shader for the given program.</summary>
+    public static string GlslFragment(int program) =>
+        $"#version 300 es\n#define FILTER {program}\n{GlslPrelude.Value}\n{Body.Value}\nvoid main() {{ fragColor = FilterMain(vUv); }}\n";
+
+    /// <summary>GLSL ES 3.00 vertex shader: a full-viewport quad from gl_VertexID (4-vertex triangle strip, no buffers).</summary>
+    public const string GlslVertex =
+        "#version 300 es\nout vec2 vUv;\nvoid main() {\n" +
+        "  vec2 t = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1));\n" +
+        "  vUv = t;\n  gl_Position = vec4(t.x * 2.0 - 1.0, 1.0 - t.y * 2.0, 0.0, 1.0);\n}\n";
+
+    /// <summary>The source texture a filter samples: the CPU-decoded composite image for NTSC, else the raw frame.</summary>
+    public static bool UsesNtscTexture(FilterMode f) => f == FilterMode.Ntsc;
+
+    /// <summary>Uniform block (16 floats, same layout as the HLSL cbuffer) for a filter pass.</summary>
+    public static void FilterParams(Span<float> p, DisplayOptions o, int texW, int texH, float srcX, float srcY, float srcW, float srcH, int outW, int outH, bool curvature)
+    {
+        p[0] = srcX; p[1] = srcY; p[2] = srcW; p[3] = srcH;
+        p[4] = texW; p[5] = texH; p[6] = 1f / texW; p[7] = 1f / texH;
+        p[8] = outW; p[9] = outH; p[10] = 1f / Math.Max(1, outW); p[11] = 1f / Math.Max(1, outH);
+        p[12] = o.ScanlineStrength / 100f; p[13] = curvature ? 1f : 0f; p[14] = 0; p[15] = 0;
+    }
+}

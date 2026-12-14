@@ -95,6 +95,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     {
         _quit = true;
         _thread?.Join(2000);
+        StopVsync();
         DisconnectNetplay();
         lock (EmuLock) { StopMovieLocked(); SaveBattery(); }
         ReleaseAudio();
@@ -110,6 +111,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     public void SurfaceDestroyed(ISurfaceHolder? holder)
     {
         lock (_surfLock) { _holder = null; _surfW = _surfH = 0; }
+        GlSurfaceGone(); // the emulation thread lets go of the EGL surface before the surface is torn down
     }
 
     // ---------------------------------------------------------------- ROM / save handling
@@ -332,6 +334,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         int sw, sh;
         lock (_surfLock) { h = _holder; sw = _surfW; sh = _surfH; }
         if (h == null || sw <= 0 || _bitmap == null) return;
+        if (GlPresent(h, sw, sh)) { Stats?.Present(Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency); return; } // OpenGL ES (EmulatorHost.Gl.cs)
         _pixBuf!.Rewind();
         _bitmap.CopyPixelsFromBuffer(_pixBuf);
         Canvas? c = null;
@@ -433,6 +436,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
 
         while (!_quit)
         {
+            GlServiceRelease();
             // a debugger stop (breakpoint / step) idles the loop exactly like a pause; the debug screen resumes it
             bool running = Nes.IsLoaded && !_netHold && !UserPaused && !LifecyclePaused && Nes.Debugger is not { Broken: true };
             if (!running)
@@ -449,6 +453,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             var np = Netplay;
             bool ff = np == null && _input.FastForwardHeld, present;
             int speed = np != null ? 100 : ff ? FastForwardPercent : SpeedPercent; // 0 = unlimited
+            ChoosePacing(speed, ff, np != null, Stopwatch.GetTimestamp()); // vsync-locked or timer pacing (EmulatorHost.Pacing.cs)
             bool frameDone = true;
             PortInput netIn = default;
             if (np != null)
@@ -474,7 +479,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                         else if (frameDone && !Movies.Active) RewindCapture();
                         FdsTick();
                         n = Nes.Apu.ReadSamples(_sampleBuf);
-                        present = !frameDone || ShouldPresent(sw.ElapsedTicks, next, freq, ff);
+                        present = !frameDone || (_pacer.Locked ? ShowLocked() : ShouldPresent(sw.ElapsedTicks, next, freq, ff));
                     }
                     if (present) ConvertFrame(); // frameskip: skipped frames cost neither the conversion nor the Present
                 }
@@ -496,6 +501,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 {
                     double tempo = speed == 0 ? _speedAudio!.MeasureSpeed(sw.ElapsedTicks, freq, Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps) : speed / 100.0;
                     var o = _speedAudio!.Process(_sampleBuf, n, tempo, out int m);
+                    o = ResampleForRate(o, m, out m); // dynamic rate control (EmulatorHost.Pacing.cs)
                     AudioWrite(o, m);
                 }
             }
@@ -510,6 +516,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             long t = sw.ElapsedTicks;
             if (t - fpsStart >= freq) { Fps = fpsCount * (float)freq / (t - fpsStart); fpsCount = 0; fpsStart = t; }
 
+            // ---- pacing: vsync-locked frames wait for their vblank (EmulatorHost.Pacing.cs); otherwise the timer below
+            if (_pacer.Locked && WaitVsync()) { next = sw.ElapsedTicks; continue; }
             double ft = freq / (Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps);
             if (speed <= 0) { next = sw.ElapsedTicks; continue; } // unlimited: no pacing
             ft /= speed / 100.0;
@@ -530,5 +538,6 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             }
         }
         AudioPause();
+        GlShutdown();
     }
 }

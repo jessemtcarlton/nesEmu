@@ -40,6 +40,14 @@ public sealed class FrameFilter
                 Ntsc.Render(idx, colorPhase, o, Output, swapRb);
                 return true;
             }
+            case FilterMode.SharpBilinear:
+            {
+                // integer nearest prescale; the caller scales the result bilinearly (= sharp bilinear)
+                int k = Math.Clamp(scale, 1, 6);
+                Resize(cw * k, ch * k);
+                RenderNearest(o, src, k, swapRb);
+                return true;
+            }
             default: return false;
         }
     }
@@ -48,6 +56,23 @@ public sealed class FrameFilter
     {
         OutW = w; OutH = h;
         if (Output.Length < w * h) Output = new uint[w * h];
+    }
+
+    void RenderNearest(DisplayOptions o, uint[] src, int k, bool swapRb)
+    {
+        int cw = o.CroppedWidth, ch = o.CroppedHeight, ow = cw * k;
+        var dst = Output;
+        for (int row = 0; row < ch; row++)
+        {
+            int s = (o.CropTop + row) * Ppu.Width + o.CropLeft, d = row * k * ow;
+            for (int x = 0; x < cw; x++)
+            {
+                uint c = src[s + x] | 0xFF000000u;
+                if (swapRb) c = (c & 0xFF00FF00u) | ((c & 0xFFu) << 16) | ((c >> 16) & 0xFFu);
+                for (int i = 0; i < k; i++) dst[d + x * k + i] = c;
+            }
+            for (int r = 1; r < k; r++) Array.Copy(dst, d, dst, d + r * ow, ow);
+        }
     }
 
     /// <summary>Per-row brightness for k output rows covering one source line (darkest row = 1 - strength).</summary>

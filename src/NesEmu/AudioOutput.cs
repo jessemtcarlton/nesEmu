@@ -31,6 +31,11 @@ public sealed class AudioOutput : IDisposable
         ? $"WASAPI shared {SampleRate} Hz, period {_wasapi.PeriodFrames}, target {TargetSamples} samples = {TargetSamples * 1000.0 / SampleRate:F1} ms + engine {_wasapi.StreamLatencyMs:F1} ms, underruns {_wasapi.Underruns}"
         : $"waveOut {SampleRate} Hz, target {TargetSamples} samples = {TargetSamples * 1000.0 / SampleRate:F1} ms";
 
+    /// <summary>Queue fill for dynamic rate control: WASAPI's is sample-exact already (ring + device padding); waveOut uses the play position.</summary>
+    public int PreciseQueued => _wasapi != null ? QueuedSamples : _wave!.PreciseQueued;
+    /// <summary>Audible gaps so far (WASAPI underruns / waveOut buffers sent short).</summary>
+    public long Starved => _wasapi?.Underruns ?? _wave!.Starved;
+
     public void Enqueue(float[] samples, int n) { if (_wasapi != null) _wasapi.Enqueue(samples, n); else _wave!.Enqueue(samples, n); }
     public void Pump() => _wave?.Pump();
     public void Clear() { _wasapi?.Clear(); _wave?.Clear(); }
@@ -54,6 +59,12 @@ sealed class WaveOutOutput : IDisposable
     [DllImport("winmm.dll")] static extern int waveOutPrepareHeader(IntPtr h, IntPtr hdr, int size);
     [DllImport("winmm.dll")] static extern int waveOutUnprepareHeader(IntPtr h, IntPtr hdr, int size);
     [DllImport("winmm.dll")] static extern int waveOutWrite(IntPtr h, IntPtr hdr, int size);
+    [StructLayout(LayoutKind.Sequential)] struct MmTime { public uint Type, Value, Pad; }
+    [DllImport("winmm.dll")] static extern int waveOutGetPosition(IntPtr h, ref MmTime t, int size);
+    const uint TIME_SAMPLES = 2;
+    uint _submitted;
+    /// <summary>Buffers that went out short or silent because the queue ran dry (each one is an audible gap).</summary>
+    public long Starved;
 
     IntPtr _wave;
     readonly IntPtr[] _hdr = new IntPtr[BufCount];
@@ -68,6 +79,19 @@ sealed class WaveOutOutput : IDisposable
     /// <summary>Samples queued in ring plus in flight (approx. latency).</summary>
     public int QueuedSamples { get { int n = _count; foreach (bool b in _inFlight) if (b) n += BufSamples; return n; } }
     public bool Available => _wave != IntPtr.Zero;
+
+    /// <summary>Samples queued (ring + submitted but not yet played) from the device's play position: sample-exact, for rate control.</summary>
+    public int PreciseQueued
+    {
+        get
+        {
+            if (_wave == IntPtr.Zero) return _count;
+            var t = new MmTime { Type = TIME_SAMPLES };
+            if (waveOutGetPosition(_wave, ref t, Marshal.SizeOf<MmTime>()) != 0 || t.Type != TIME_SAMPLES) return QueuedSamples;
+            uint pending = unchecked(_submitted - t.Value);
+            return _count + (int)Math.Min(pending, (uint)(BufCount * BufSamples));
+        }
+    }
 
     public WaveOutOutput(int sampleRate)
     {
@@ -124,8 +148,9 @@ sealed class WaveOutOutput : IDisposable
             for (int k = 0; k < n; k++) _tmp[k] = _ring[(_head + k) % _ring.Length];
             _head = (_head + n) % _ring.Length; _count -= n;
             for (int k = n; k < BufSamples; k++) _tmp[k] = 0;
+            if (n < BufSamples) Starved++;
             Marshal.Copy(_tmp, 0, _data[i], BufSamples);
-            if (waveOutWrite(_wave, _hdr[i], HdrSize) == 0) _inFlight[i] = true;
+            if (waveOutWrite(_wave, _hdr[i], HdrSize) == 0) { _inFlight[i] = true; _submitted += BufSamples; }
         }
     }
 
