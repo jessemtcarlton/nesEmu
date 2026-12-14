@@ -34,6 +34,11 @@ Hold Backspace to rewind (Emulation > Rewind toggles it; 30 s of history).
     dotnet run --project tools/NesTest -c Release -- audiotest   # pokes each expansion chip's registers and checks the output pitch
     dotnet run --project tools/NesTest -c Release -- debugtest testroms/other/nestest.nes testroms/other/nestest.log   # breakpoints/stepping/watchpoints vs the nestest log
     dotnet run --project tools/NesTest -c Release -- rewindtest <rom>...   # rewind K frames, replay, compare every frame hash + rewound pictures
+    dotnet run --project tools/NesTest -c Release -- baseline check tools/NesTest/baselines/testroms.json   # regression: RAM+screen hashes at frames 600/1800/3000 (also run by CI)
+    dotnet run --project tools/NesTest -c Release -- baseline check tools/NesTest/baselines/library.json    # same over ~300 games of the local library (--lib <dir>)
+    dotnet run --project tools/NesTest -c Release -- diff <dir|roms> --mesen <Mesen.exe> [--frames N]      # differential test against Mesen 2
+
+Differential testing against Mesen 2 and the regression baselines are described in [docs/accuracy/mesen-diff.md](docs/accuracy/mesen-diff.md).
 
 PAL: region is taken from the header (NES 2.0 byte 12 / iNES byte 9), a `(E)`/`(PAL)` file-name tag, or a tiny known-ROM table; env `NES_REGION=pal|ntsc` overrides in the test runner. PAL = 16 master clocks per CPU cycle, 5 per dot, 312 lines, PAL APU tables.
 

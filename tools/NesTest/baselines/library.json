@@ -1,0 +1,1810 @@
+{
+  "comment": "NesTest baseline: FNV-1a of CPU RAM and of the 9-bit screen color indices at scanline 240 dot 0 of each listed frame, DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+  "frames": [
+    600,
+    1800,
+    3000
+  ],
+  "roms": {
+    "lib:10-Yard Fight.zip": {
+      "mapper": 0,
+      "600": "f856b52c:2774562a",
+      "1800": "69f42d68:32843f03",
+      "3000": "c8863d11:a415a09d"
+    },
+    "lib:15-in-1.zip": {
+      "mapper": 205,
+      "600": "b91f06ca:d04e10bf",
+      "1800": "0793b6cd:dd4bbdbd",
+      "3000": "68408a03:3898a73b"
+    },
+    "lib:1942.zip": {
+      "mapper": 0,
+      "600": "c388e36e:5ffd964f",
+      "1800": "ac0dcf8b:27439c92",
+      "3000": "6c250f47:2d85002f"
+    },
+    "lib:1943.zip": {
+      "mapper": 2,
+      "600": "0b2f5675:7348131e",
+      "1800": "e1549dd1:7348131e",
+      "3000": "d261d980:7348131e"
+    },
+    "lib:260-in-1.zip": {
+      "mapper": 7,
+      "600": "584eeb33:48ef4dc5",
+      "1800": "61c04b17:48ef4dc5",
+      "3000": "a3a6f259:48ef4dc5"
+    },
+    "lib:3-D Battles of World Runner, The.zip": {
+      "mapper": 2,
+      "600": "a1c77e1e:102d9d91",
+      "1800": "f0c4a9c9:331715ee",
+      "3000": "2e1cd5a0:70a98f0b"
+    },
+    "lib:52 Games.zip": {
+      "mapper": 225,
+      "600": "a05fdb4c:16713810",
+      "1800": "e20c78f2:d50a4c15",
+      "3000": "7880bb93:22936449"
+    },
+    "lib:58-in-1.zip": {
+      "mapper": 225,
+      "600": "daa12969:8bd58345",
+      "1800": "b42ea6e2:e981141c",
+      "3000": "c0ab59ed:81f86753"
+    },
+    "lib:72-in-1.zip": {
+      "mapper": 225,
+      "600": "9af0f261:d76b05d6",
+      "1800": "5000959e:d76b05d6",
+      "3000": "6f1835c3:d76b05d6"
+    },
+    "lib:720.zip": {
+      "mapper": 1,
+      "600": "c431e80b:af94f122",
+      "1800": "84b689bd:af94f122",
+      "3000": "e7259b13:af94f122"
+    },
+    "lib:8 Eyes.zip": {
+      "mapper": 4,
+      "600": "bc241817:8d52e2ce",
+      "1800": "3f9bb542:ee675f82",
+      "3000": "ae0931b5:ee675f82"
+    },
+    "lib:AD&D Dragon Strike.zip": {
+      "mapper": 4,
+      "600": "d9285815:d570730c",
+      "1800": "990aec2a:63da1bf0",
+      "3000": "0fb19e5b:62fcc5c2"
+    },
+    "lib:AD&D Heroes of the Lance.zip": {
+      "mapper": 1,
+      "600": "a27979c3:78ee12fa",
+      "1800": "a43c1adc:a042cdc5",
+      "3000": "7b1c4e7e:be0afe12"
+    },
+    "lib:AD&D Hillsfar.zip": {
+      "mapper": 1,
+      "600": "9d25234d:3ac6b21b",
+      "1800": "4d4d3364:3ac6b21b",
+      "3000": "968add9f:3ac6b21b"
+    },
+    "lib:AD&D Pool of Radiance.zip": {
+      "mapper": 4,
+      "600": "24142fe9:a38171e5",
+      "1800": "b8ce3cb0:4bdb5ca1",
+      "3000": "5b4e32b0:4fd48afd"
+    },
+    "lib:Abadox.zip": {
+      "mapper": 1,
+      "600": "8a280332:fb9c0a77",
+      "1800": "2b933a22:fb9c0a77",
+      "3000": "5e8820a2:fb9c0a77"
+    },
+    "lib:Action 52.zip": {
+      "mapper": 228,
+      "600": "e811dbef:1ccd758e",
+      "1800": "f2a9e577:ebb29df7",
+      "3000": "f2a9e577:ebb29df7"
+    },
+    "lib:Addams Family - Pugsley Scavenger Hunt.zip": {
+      "mapper": 1,
+      "600": "aa184cee:45eff9c9",
+      "1800": "db14691d:ed8cd01a",
+      "3000": "ad8ca449:92a6b091"
+    },
+    "lib:Addams Family, The.zip": {
+      "mapper": 1,
+      "600": "72c44ee6:eeffef52",
+      "1800": "b00f8d93:091bc886",
+      "3000": "e2bf2f16:cbcb1450"
+    },
+    "lib:Adventures in the Magic Kingdom.zip": {
+      "mapper": 1,
+      "600": "7b78922f:7cf246db",
+      "1800": "6023dbe5:9f9e47c7",
+      "3000": "e08e0815:9f9e47c7"
+    },
+    "lib:Adventures of Bayou Billy, The.zip": {
+      "mapper": 1,
+      "600": "635e9574:a042cdc5",
+      "1800": "00e4b1e0:e1af0f6b",
+      "3000": "9eda5966:dc85d886"
+    },
+    "lib:Adventures of Captain Comic, The.zip": {
+      "mapper": 11,
+      "600": "4460f3b3:f0dc8210",
+      "1800": "b2f7b5c0:f0dc8210",
+      "3000": "cf14107e:f0dc8210"
+    },
+    "lib:Adventures of Dino Riki, The.zip": {
+      "mapper": 3,
+      "600": "e17f4bc5:991e43c3",
+      "1800": "c8d96eb3:a2648c88",
+      "3000": "0d92523a:40cb6347"
+    },
+    "lib:Adventures of Lolo 2.zip": {
+      "mapper": 4,
+      "600": "af3aa3ab:965d044d",
+      "1800": "de0f8dfc:2c363f60",
+      "3000": "82151b7f:195022d3"
+    },
+    "lib:Adventures of Lolo 3.zip": {
+      "mapper": 1,
+      "600": "1996939f:88cadeb3",
+      "1800": "ae0368a2:88cadeb3",
+      "3000": "fab0e686:88cadeb3"
+    },
+    "lib:Adventures of Lolo.zip": {
+      "mapper": 1,
+      "600": "783fa547:fbd5b9bf",
+      "1800": "bae7633f:aa6bbae0",
+      "3000": "03f411bd:aa6bbae0"
+    },
+    "lib:Adventures of Rad Gravity, The.zip": {
+      "mapper": 1,
+      "600": "917d55e7:0fed14bd",
+      "1800": "661a7baf:19a7ee57",
+      "3000": "83b1bd84:9258bcfd"
+    },
+    "lib:Adventures of Rocky and Bullwinkle and Friends, The.zip": {
+      "mapper": 4,
+      "600": "583e5590:3ffb62de",
+      "1800": "2136a5da:3ffb62de",
+      "3000": "1cff1a1d:3ffb62de"
+    },
+    "lib:Adventures of Tom Sawyer.zip": {
+      "mapper": 1,
+      "600": "74d92efe:f81ca467",
+      "1800": "b5468c94:1ed251b8",
+      "3000": "aed22079:b0eb9df1"
+    },
+    "lib:After Burner.zip": {
+      "mapper": 68,
+      "600": "f5ea84b4:0f63040c",
+      "1800": "4b2989c5:3855887b",
+      "3000": "c6c0b16b:f555163b"
+    },
+    "lib:Air Fortress.zip": {
+      "mapper": 1,
+      "600": "a0dd3362:e3e5ed06",
+      "1800": "1003c32e:fbd406fe",
+      "3000": "ccbd8a41:8edd3362"
+    },
+    "lib:Airwolf.zip": {
+      "mapper": 1,
+      "600": "c01e1c5f:bfbd3131",
+      "1800": "71c4a5f6:7fea2eb1",
+      "3000": "7e9f0329:7fea2eb1"
+    },
+    "lib:Alfred Chicken.zip": {
+      "mapper": 2,
+      "600": "7a9a5cdc:c187ee35",
+      "1800": "3b5eef8e:346c7147",
+      "3000": "78422fd4:e99bdeaf"
+    },
+    "lib:Alien 3.zip": {
+      "mapper": 4,
+      "600": "b1e4ba08:8c7fede4",
+      "1800": "9f8b28a9:6fb3289a",
+      "3000": "39e63e04:82514aca"
+    },
+    "lib:Alien Syndrome.zip": {
+      "mapper": 118,
+      "600": "30725eab:f9d519ee",
+      "1800": "61303057:60b04d65",
+      "3000": "652ffa5b:4779c0fa"
+    },
+    "lib:Alpha Mission.zip": {
+      "mapper": 3,
+      "600": "a024e444:4f329d1e",
+      "1800": "852908fd:8665199c",
+      "3000": "83b8172b:13f17214"
+    },
+    "lib:Amagon.zip": {
+      "mapper": 2,
+      "600": "5ebe13af:ce8f8d32",
+      "1800": "3c6ec655:ce8f8d32",
+      "3000": "7d54726b:ce8f8d32"
+    },
+    "lib:American Gladiators.zip": {
+      "mapper": 1,
+      "600": "4a38b0ba:ab7d5e57",
+      "1800": "0a518fe7:97faae2d",
+      "3000": "22780da8:6ea5d683"
+    },
+    "lib:Anticipation.zip": {
+      "mapper": 1,
+      "600": "8cf354c6:63f95dff",
+      "1800": "8aac6d9a:135703f6",
+      "3000": "368d7a4f:cf1d8d9e"
+    },
+    "lib:Archon.zip": {
+      "mapper": 2,
+      "600": "f165c66a:0d2a9b07",
+      "1800": "e37a8a12:0d2a9b07",
+      "3000": "a34fb493:0d2a9b07"
+    },
+    "lib:Arkanoid.zip": {
+      "mapper": 3,
+      "600": "3b39a312:2c3d277b",
+      "1800": "c650de8e:70b11c9f",
+      "3000": "1baa6c15:f99ac3a3"
+    },
+    "lib:Arkista's Ring.zip": {
+      "mapper": 3,
+      "600": "b9f1beda:cbefc337",
+      "1800": "2f8ff557:3a863847",
+      "3000": "93e5a88b:3a863847"
+    },
+    "lib:Astyanax.zip": {
+      "mapper": 4,
+      "600": "e1dd533e:620c8fac",
+      "1800": "0abd40b9:3846fc3b",
+      "3000": "da174e9f:994f07e2"
+    },
+    "lib:Athena.zip": {
+      "mapper": 2,
+      "600": "66c537be:a042cdc5",
+      "1800": "1ec18dd6:dab588be",
+      "3000": "7f4c2c20:34f086d2"
+    },
+    "lib:Attack of the Killer Tomatoes.zip": {
+      "mapper": 1,
+      "600": "2bb33b78:229cdc76",
+      "1800": "8273f093:c4a20f96",
+      "3000": "79f3bec0:336e805a"
+    },
+    "lib:Baby Boomer.zip": {
+      "mapper": 11,
+      "600": "d3ae9e06:04da7de0",
+      "1800": "112e7831:8d4b53cd",
+      "3000": "68e5c2c7:25058fed"
+    },
+    "lib:Back to the Future II & III.zip": {
+      "mapper": 1,
+      "600": "d5ad4ddc:18f2cdc5",
+      "1800": "edcefdb8:f1123dad",
+      "3000": "9ca2d010:f1123dad"
+    },
+    "lib:Back to the Future.zip": {
+      "mapper": 3,
+      "600": "2ce5630c:0dff8027",
+      "1800": "0e32c4c0:0dff8027",
+      "3000": "3a3fdb10:0dff8027"
+    },
+    "lib:Bad Dudes.zip": {
+      "mapper": 4,
+      "600": "5634d958:ce22e89d",
+      "1800": "3acf0c38:cf589e08",
+      "3000": "f8602199:cf589e08"
+    },
+    "lib:Bad Street Brawler.zip": {
+      "mapper": 1,
+      "600": "3d213cfc:758f5e02",
+      "1800": "f2b5de0c:ea82e9d0",
+      "3000": "f30ca6d1:ea82e9d0"
+    },
+    "lib:Barbie.zip": {
+      "mapper": 1,
+      "600": "152a9523:5d3b1988",
+      "1800": "4b878002:b60d3078",
+      "3000": "cff5d217:62a03392"
+    },
+    "lib:Bard's Tale, The - Tales of the Unknown.zip": {
+      "mapper": 1,
+      "600": "cb2c81f7:a042cdc5",
+      "1800": "74416564:fdb371ea",
+      "3000": "e10121d9:fdb371ea"
+    },
+    "lib:Barker Bill's Trick Shooting.zip": {
+      "mapper": 1,
+      "600": "84a227b2:819269fa",
+      "1800": "34910750:5385547c",
+      "3000": "01ff1f37:c7f97df1"
+    },
+    "lib:Base Wars.zip": {
+      "mapper": 4,
+      "600": "55cc98dd:ad3b95b8",
+      "1800": "c27848b3:5f21907b",
+      "3000": "993608a0:5f21907b"
+    },
+    "lib:Batman - Return of the Joker.zip": {
+      "mapper": 69,
+      "600": "33e59df5:a042cdc5",
+      "1800": "f08b00a5:9764602b",
+      "3000": "591ced3d:9764602b"
+    },
+    "lib:Batman Returns.zip": {
+      "mapper": 4,
+      "600": "fb075789:ac79c4ce",
+      "1800": "e5a4eaf6:902e076e",
+      "3000": "51104c25:5cf1cc38"
+    },
+    "lib:Batman.zip": {
+      "mapper": 4,
+      "600": "3f58abbe:895f675d",
+      "1800": "1ab7d3c1:56d365ae",
+      "3000": "43b0dedc:eaf58187"
+    },
+    "lib:Battle Chess.zip": {
+      "mapper": 1,
+      "600": "5ea6ee2f:3d89b665",
+      "1800": "98999b85:9796e0cd",
+      "3000": "6f6b76ab:303ea7c1"
+    },
+    "lib:Battle Tank.zip": {
+      "mapper": 3,
+      "600": "6bb489f5:4d299c11",
+      "1800": "00cf9e16:4694b3d6",
+      "3000": "22e272e6:66a0a7e6"
+    },
+    "lib:Battle of Olympus, The.zip": {
+      "mapper": 1,
+      "600": "f613f72b:537ac80f",
+      "1800": "9e312759:2fd13042",
+      "3000": "5d2a2c23:e1721002"
+    },
+    "lib:Battleship.zip": {
+      "mapper": 3,
+      "600": "5adb4880:5078d607",
+      "1800": "c6df619e:17a5dbdc",
+      "3000": "c2bf71ae:17a5dbdc"
+    },
+    "lib:Battletoads.zip": {
+      "mapper": 7,
+      "600": "6e207b46:9d4f6d86",
+      "1800": "a2301adb:694bc35d",
+      "3000": "9173bc28:694bc35d"
+    },
+    "lib:Beauty and the Beast.zip": {
+      "mapper": 4,
+      "600": "1bcf8add:a042cdc5",
+      "1800": "253f6d5e:3eb1b795",
+      "3000": "a0c0fa59:e79fe22d"
+    },
+    "lib:Bee 52.zip": {
+      "mapper": 71,
+      "600": "51acee9c:39cfbf76",
+      "1800": "762146e5:c89ac9a9",
+      "3000": "283c4c23:a443457f"
+    },
+    "lib:Beetlejuice.zip": {
+      "mapper": 7,
+      "600": "3f943b01:02a55367",
+      "1800": "5cccebe8:0c4c0cf6",
+      "3000": "c0c0920d:62f4e587"
+    },
+    "lib:Bible Buffet.zip": {
+      "mapper": 11,
+      "600": "763f9d3f:72e6043c",
+      "1800": "df5da4a4:72e6043c",
+      "3000": "bdf4d5de:72e6043c"
+    },
+    "lib:Big Bird's Hide & Speak.zip": {
+      "mapper": 1,
+      "600": "f2b826b5:d6ba897c",
+      "1800": "249d0ab3:f9e240ce",
+      "3000": "30d505bb:8d3840ea"
+    },
+    "lib:Big Nose Freaks Out.zip": {
+      "mapper": 71,
+      "600": "509c2bed:3205baab",
+      "1800": "5e8a2c7c:1946a69e",
+      "3000": "c2226436:03447854"
+    },
+    "lib:Big Nose the Caveman.zip": {
+      "mapper": 71,
+      "600": "dc75321d:5c5e20fd",
+      "1800": "618a22f0:fcc9869d",
+      "3000": "618a22f0:fcc9869d"
+    },
+    "lib:Bigfoot.zip": {
+      "mapper": 1,
+      "600": "1e596c3b:1e9fdbff",
+      "1800": "9d8cefac:1e9fdbff",
+      "3000": "233f309b:1e9fdbff"
+    },
+    "lib:Black Bass USA, The.zip": {
+      "mapper": 2,
+      "600": "eeef4ff1:513c0f8c",
+      "1800": "c9381ab6:4baae822",
+      "3000": "68048da3:4baae822"
+    },
+    "lib:Blades of Steel.zip": {
+      "mapper": 2,
+      "600": "352373f1:4bdbc794",
+      "1800": "d05ddb2f:20a52e32",
+      "3000": "b79f978c:dfd4c331"
+    },
+    "lib:Blue Marlin, The.zip": {
+      "mapper": 4,
+      "600": "ac53b860:90ddf1c1",
+      "1800": "aa7fe803:b47143b0",
+      "3000": "d9d4db77:aa42c99f"
+    },
+    "lib:Blue Shadow.zip": {
+      "mapper": 4,
+      "600": "b62e9d23:808e8c89",
+      "1800": "762c47a6:86db7dd5",
+      "3000": "3d9c43d6:86db7dd5"
+    },
+    "lib:Blues Brothers, The.zip": {
+      "mapper": 2,
+      "600": "c1cc344f:4f7eec9b",
+      "1800": "08fba525:3dd46302",
+      "3000": "f720bf18:3dd46302"
+    },
+    "lib:Bomberman Collection.zip": {
+      "mapper": 0,
+      "600": "bbaa08d5:f403578e",
+      "1800": "97aa08d5:f403578e",
+      "3000": "97aa08d5:f403578e"
+    },
+    "lib:Bomberman.zip": {
+      "mapper": 0,
+      "600": "2d3611d1:e1f41611",
+      "1800": "7076c234:e1f41611",
+      "3000": "9dffc54e:e1f41611"
+    },
+    "lib:Bonk's Adventure.zip": {
+      "mapper": 4,
+      "600": "f91ffae7:37f7f89a",
+      "1800": "88e5f506:44dc4e62",
+      "3000": "d9fea3bd:9bc61ba2"
+    },
+    "lib:Bram Stoker's Dracula.zip": {
+      "mapper": 4,
+      "600": "91b8a022:5d489beb",
+      "1800": "67c88a02:3bfbfc37",
+      "3000": "b23f4831:f4b35147"
+    },
+    "lib:Bubble Bobble Part 2.zip": {
+      "mapper": 4,
+      "600": "9d857d1f:28d1e381",
+      "1800": "dddedf4e:ea100bae",
+      "3000": "6fc95ded:4d8d458b"
+    },
+    "lib:Bucky O'Hare.zip": {
+      "mapper": 4,
+      "600": "727945c4:bac86dec",
+      "1800": "13ac42f7:cb2ebe88",
+      "3000": "224f8425:176de27b"
+    },
+    "lib:Bugs Bunny Birthday Blowout, The.zip": {
+      "mapper": 4,
+      "600": "50ae60ad:c6a1422d",
+      "1800": "13628076:57e1ff4f",
+      "3000": "e769f8c0:ff6ef9e6"
+    },
+    "lib:Bump'n'Jump.zip": {
+      "mapper": 3,
+      "600": "2d1c0012:c3c13931",
+      "1800": "9988b414:9f8603f7",
+      "3000": "00d1abc2:a83aa8eb"
+    },
+    "lib:Burai Fighter.zip": {
+      "mapper": 4,
+      "600": "f587fcf9:561e2083",
+      "1800": "c47189f9:561e2083",
+      "3000": "5919f6f9:561e2083"
+    },
+    "lib:Cabal.zip": {
+      "mapper": 7,
+      "600": "fd34a9d2:8b54372b",
+      "1800": "01802ac3:8b54372b",
+      "3000": "1d974463:8b54372b"
+    },
+    "lib:California Games.zip": {
+      "mapper": 2,
+      "600": "303afec3:bc10d75f",
+      "1800": "6d6f400b:f800540e",
+      "3000": "a302680a:f800540e"
+    },
+    "lib:Capcom 30-in-1.zip": {
+      "mapper": 4,
+      "600": "fe8c9949:2376aea3",
+      "1800": "976f10dd:4d52a993",
+      "3000": "ade310dd:4d52a993"
+    },
+    "lib:Captain America and The Avengers.zip": {
+      "mapper": 4,
+      "600": "e945758d:8a535bf8",
+      "1800": "3832b171:196fcaba",
+      "3000": "c7d9a8ad:856cf0b6"
+    },
+    "lib:Captain Planet and The Planeteers.zip": {
+      "mapper": 4,
+      "600": "367b5763:8c2fe1c4",
+      "1800": "6ffe0bbc:4b869e4e",
+      "3000": "fac1483b:14b9e362"
+    },
+    "lib:Captain Skyhawk.zip": {
+      "mapper": 7,
+      "600": "3afaa944:ab363de7",
+      "1800": "d7ad4fb4:4053ccb4",
+      "3000": "07ca7803:9b6b1c94"
+    },
+    "lib:Castelian.zip": {
+      "mapper": 2,
+      "600": "f3d4d5eb:613dec81",
+      "1800": "1b018d6d:5db89be5",
+      "3000": "0ac41df3:16e730c2"
+    },
+    "lib:Castle of Deceit.zip": {
+      "mapper": 11,
+      "600": "76854f48:84759232",
+      "1800": "4d3706b2:2c9d26c6",
+      "3000": "43bae69e:ef8981f0"
+    },
+    "lib:Castle of Dragon.zip": {
+      "mapper": 2,
+      "600": "aa06b3f1:26bdbfa7",
+      "1800": "26cd3457:4114be9e",
+      "3000": "b022ce36:a01c1e90"
+    },
+    "lib:Castlequest.zip": {
+      "mapper": 3,
+      "600": "0aebbcba:42ef8ec2",
+      "1800": "7c879c5c:0185bf79",
+      "3000": "a4d0509e:7c65cf3c"
+    },
+    "lib:Castlevania III - Dracula's Curse.zip": {
+      "mapper": 5,
+      "600": "17d56b17:ea21de75",
+      "1800": "3dc51971:0d1fe9ed",
+      "3000": "a21dbaa7:48ea02c6"
+    },
+    "lib:Castlevania.zip": {
+      "mapper": 2,
+      "600": "0c071f37:b36827b7",
+      "1800": "b7b9e519:2860faff",
+      "3000": "28887218:352f3014"
+    },
+    "lib:Challenge of the Dragon.zip": {
+      "mapper": 11,
+      "600": "cfc61c84:f6942af8",
+      "1800": "a020197b:32878a8b",
+      "3000": "8a5083f4:32878a8b"
+    },
+    "lib:Cheetah Men II.zip": {
+      "mapper": 228,
+      "600": "84047026:fb995144",
+      "1800": "972149e2:83a9b111",
+      "3000": "7619fbe4:83a9b111"
+    },
+    "lib:Chiller.zip": {
+      "mapper": 11,
+      "600": "f026030e:1dfefe6d",
+      "1800": "954dd50c:23030362",
+      "3000": "8dea3351:65498d58"
+    },
+    "lib:Chubby Cherub.zip": {
+      "mapper": 0,
+      "600": "f5e001d7:64592812",
+      "1800": "64ba04aa:64592812",
+      "3000": "69159f9a:64592812"
+    },
+    "lib:City Connection.zip": {
+      "mapper": 3,
+      "600": "8d353659:26473048",
+      "1800": "dfe248e1:a46b34c9",
+      "3000": "7375d2e6:a128b37e"
+    },
+    "lib:Classic Concentration.zip": {
+      "mapper": 7,
+      "600": "f5e05ecc:ad58018d",
+      "1800": "bf3a3a89:e98b63a8",
+      "3000": "50c76f4b:0db21397"
+    },
+    "lib:Cliffhanger.zip": {
+      "mapper": 4,
+      "600": "5a6412bd:bc5bc16a",
+      "1800": "be679fb3:4d9f711f",
+      "3000": "f67bb412:4d9f711f"
+    },
+    "lib:Code Name - Viper.zip": {
+      "mapper": 4,
+      "600": "08f8ddde:75ce0375",
+      "1800": "7253cfa4:60942836",
+      "3000": "62909f35:a042cdc5"
+    },
+    "lib:Color A Dinosaur.zip": {
+      "mapper": 2,
+      "600": "689c79e5:13353c4c",
+      "1800": "bb0ebe6e:7af9d3c7",
+      "3000": "05ac5e5e:7af9d3c7"
+    },
+    "lib:Commando.zip": {
+      "mapper": 2,
+      "600": "cbde9ef5:04fd6473",
+      "1800": "b36a27e1:92443fad",
+      "3000": "e44402d4:34372ab3"
+    },
+    "lib:Conan.zip": {
+      "mapper": 2,
+      "600": "3f16a2aa:62091e6e",
+      "1800": "d8cdcb60:fd2e2575",
+      "3000": "fea84bb6:3491d5aa"
+    },
+    "lib:Contra.zip": {
+      "mapper": 23,
+      "600": "8f5c325e:b0f3628e",
+      "1800": "0e6650bb:ce0c5631",
+      "3000": "31d101ca:c4f7d1ad"
+    },
+    "lib:Crystal Mines.zip": {
+      "mapper": 11,
+      "600": "a3c3cf7f:8d494e54",
+      "1800": "89e54e85:5be8c08a",
+      "3000": "67f24e85:5be8c08a"
+    },
+    "lib:Cybernoid - The Fighting Machine.zip": {
+      "mapper": 3,
+      "600": "b5c79e7a:ca93db23",
+      "1800": "c67a6d07:74330887",
+      "3000": "a5a0dbb2:74330887"
+    },
+    "lib:Deadly Towers.zip": {
+      "mapper": 34,
+      "600": "ac659bc9:b3042220",
+      "1800": "f0cbccb1:d84eaebb",
+      "3000": "71008154:ce40c5dc"
+    },
+    "lib:Death Race.zip": {
+      "mapper": 144,
+      "600": "7dd05259:7806ca62",
+      "1800": "86369552:89140dfb",
+      "3000": "dabcc799:2172bf58"
+    },
+    "lib:Deathbots.zip": {
+      "mapper": 113,
+      "600": "01bb9bf0:ed1e1721",
+      "1800": "e44700d6:713544f2",
+      "3000": "f05c388d:96e2e8fa"
+    },
+    "lib:Defender II.zip": {
+      "mapper": 0,
+      "600": "8ff7b4bf:687886a9",
+      "1800": "29155330:5c37b7ca",
+      "3000": "298b6fab:2c5ccb1a"
+    },
+    "lib:Destination Earthstar.zip": {
+      "mapper": 3,
+      "600": "1d0540e6:da1596b9",
+      "1800": "72da7e64:d45c0130",
+      "3000": "2c7a5076:1df09fcf"
+    },
+    "lib:Dick Tracy.zip": {
+      "mapper": 2,
+      "600": "5928465e:8ee3fd30",
+      "1800": "7de2b9ac:3e8fdbcd",
+      "3000": "a3787a68:aa3f29e5"
+    },
+    "lib:Dig Dug II.zip": {
+      "mapper": 0,
+      "600": "3c000136:03de96a2",
+      "1800": "9e7c093d:8d42373a",
+      "3000": "d3831b03:f63fe712"
+    },
+    "lib:Digger - The Legend of the Lost City.zip": {
+      "mapper": 7,
+      "600": "def94232:7e84ec9e",
+      "1800": "64dd5aed:8f9be90f",
+      "3000": "737475c6:1bbc1370"
+    },
+    "lib:Dizzy The Adventurer.zip": {
+      "mapper": 71,
+      "600": "d4067859:ba9e2861",
+      "1800": "916cc6b6:b25c8c58",
+      "3000": "642bed11:17ff9ca9"
+    },
+    "lib:Donkey Kong Classics.zip": {
+      "mapper": 3,
+      "600": "c359fcfc:0bdb3854",
+      "1800": "c0d404c7:62f06fad",
+      "3000": "3d089dac:a5a69c0c"
+    },
+    "lib:Donkey Kong Country 4.zip": {
+      "mapper": 211,
+      "600": "bca2e3a1:9bacc945",
+      "1800": "adcf7fea:757150e0",
+      "3000": "da9d14e6:98b924b0"
+    },
+    "lib:Donkey Kong Jr. Math.zip": {
+      "mapper": 0,
+      "600": "ac75dadf:98b1a47d",
+      "1800": "49077113:9acf34a6",
+      "3000": "97c1ccd0:9acf34a6"
+    },
+    "lib:Donkey Kong Jr..zip": {
+      "mapper": 0,
+      "600": "fa3ce137:e2e63e18",
+      "1800": "f221f29d:e2e63e18",
+      "3000": "d76119db:e2e63e18"
+    },
+    "lib:Donkey Kong.zip": {
+      "mapper": 0,
+      "600": "f586234c:0bdb3854",
+      "1800": "23ad3934:393f682d",
+      "3000": "7946905a:3c928116"
+    },
+    "lib:Double Dare.zip": {
+      "mapper": 7,
+      "600": "102a6c63:be91c458",
+      "1800": "81f65a6d:2115d7ba",
+      "3000": "8f9e6cd3:68f00f4e"
+    },
+    "lib:Double Dribble.zip": {
+      "mapper": 2,
+      "600": "cf766cea:3ebe8439",
+      "1800": "28b3ec0c:ad0ebea2",
+      "3000": "afc56a05:e8ad2c3c"
+    },
+    "lib:Double Strike.zip": {
+      "mapper": 79,
+      "600": "72674f36:0973f895",
+      "1800": "3ce69e6f:8ba7c2fe",
+      "3000": "ea36cbfd:fb89a5d2"
+    },
+    "lib:Dr. Chaos.zip": {
+      "mapper": 2,
+      "600": "8028c221:55683f00",
+      "1800": "f16d88e4:fd48436b",
+      "3000": "447e40ed:914862bf"
+    },
+    "lib:Dragon Power.zip": {
+      "mapper": 66,
+      "600": "320968d2:4c21c536",
+      "1800": "3ce338a3:67cda6ac",
+      "3000": "efceb77e:a042cdc5"
+    },
+    "lib:Dragon's Lair.zip": {
+      "mapper": 2,
+      "600": "f86f86e5:6d0f57d9",
+      "1800": "4d7a9381:13b313bf",
+      "3000": "7870576f:e29e82f7"
+    },
+    "lib:Duck Hunt.zip": {
+      "mapper": 99,
+      "600": "aabaa630:08319d6e",
+      "1800": "82fc7079:2b52839a",
+      "3000": "ab5d952d:d55bc19a"
+    },
+    "lib:Duck Tales 2.zip": {
+      "mapper": 2,
+      "600": "68c28ac0:65a25520",
+      "1800": "1e7ea609:e75758e7",
+      "3000": "96c7e725:b646e389"
+    },
+    "lib:Duck Tales.zip": {
+      "mapper": 2,
+      "600": "7174f88d:b96892b3",
+      "1800": "b3c547ed:832515ae",
+      "3000": "4bb03409:5390af99"
+    },
+    "lib:Dudes With Attitude.zip": {
+      "mapper": 79,
+      "600": "b39b45f9:1b4fb39e",
+      "1800": "7cd5732a:031ead10",
+      "3000": "9fa1e7c4:22adf737"
+    },
+    "lib:Elevator Action.zip": {
+      "mapper": 0,
+      "600": "01b01f7c:bdfe4614",
+      "1800": "9bc05ea9:d64d7bee",
+      "3000": "dbb39f7c:bdfe4614"
+    },
+    "lib:Excitebike.zip": {
+      "mapper": 0,
+      "600": "18f7b6e4:7a75e689",
+      "1800": "492971af:7a75e689",
+      "3000": "c8f4793f:7a75e689"
+    },
+    "lib:F-15 City War.zip": {
+      "mapper": 79,
+      "600": "67f0493d:2b5a5136",
+      "1800": "85c12a68:e4de96c9",
+      "3000": "7f73c52b:5cdefb0e"
+    },
+    "lib:Fantastic Adventures of Dizzy, The.zip": {
+      "mapper": 71,
+      "600": "cea1b0e9:5e66f63e",
+      "1800": "aef40c4e:9dc52193",
+      "3000": "9f0748f0:a595c29f"
+    },
+    "lib:Final Fantasy II.zip": {
+      "mapper": 2,
+      "600": "61953a22:2ec342ae",
+      "1800": "9eaa979c:37e3f19d",
+      "3000": "1a488d90:790c1b67"
+    },
+    "lib:Fire Emblem Gaiden.zip": {
+      "mapper": 10,
+      "600": "8dc2a537:2ae9af42",
+      "1800": "561b509c:ba865df2",
+      "3000": "35cff99f:ba865df2"
+    },
+    "lib:Fire Hawk.zip": {
+      "mapper": 71,
+      "600": "5ea31f43:e0ec1b92",
+      "1800": "8cd25a67:e0ec1b92",
+      "3000": "05882110:e0ec1b92"
+    },
+    "lib:Firehouse Rescue.zip": {
+      "mapper": 3,
+      "600": "c1c57791:6727aa38",
+      "1800": "14c96369:a4a5a6a4",
+      "3000": "8bc96369:a4a5a6a4"
+    },
+    "lib:Fist of the North Star.zip": {
+      "mapper": 2,
+      "600": "0eb5657d:3368fede",
+      "1800": "e5da0ec3:1bba1804",
+      "3000": "13a55a24:2b9efc5d"
+    },
+    "lib:Flight of the Intruder.zip": {
+      "mapper": 2,
+      "600": "a62593ff:db103657",
+      "1800": "5bcb1a56:babcb00f",
+      "3000": "11378fd8:babcb00f"
+    },
+    "lib:Friday the 13th.zip": {
+      "mapper": 3,
+      "600": "4e9636e8:aa3911ae",
+      "1800": "8be6fd3f:75c97670",
+      "3000": "95246305:75c97670"
+    },
+    "lib:Galaga.zip": {
+      "mapper": 0,
+      "600": "e01d4711:d7107a87",
+      "1800": "d7f8d369:8ea95538",
+      "3000": "875a5fa3:634f0075"
+    },
+    "lib:Gemfire.zip": {
+      "mapper": 5,
+      "600": "038296cb:4c5b3206",
+      "1800": "db0f632e:58aab98a",
+      "3000": "9aeec614:58aab98a"
+    },
+    "lib:Ghostbusters.zip": {
+      "mapper": 3,
+      "600": "6b2f83e0:5e98c724",
+      "1800": "adcddfa9:d3b6669c",
+      "3000": "89cb05d3:4a99a857"
+    },
+    "lib:Goal! Two.zip": {
+      "mapper": 118,
+      "600": "dbc10070:b9688fb8",
+      "1800": "119d8cd9:3425d44e",
+      "3000": "1f82fdc3:8cf5feae"
+    },
+    "lib:Gotcha! - The Sport!.zip": {
+      "mapper": 3,
+      "600": "097f996f:db809fee",
+      "1800": "408a7caf:2b75115d",
+      "3000": "bf84364c:94ce8151"
+    },
+    "lib:Gradius.zip": {
+      "mapper": 3,
+      "600": "0ab510fb:1995588e",
+      "1800": "5995d8a3:1995588e",
+      "3000": "fabb24ab:1995588e"
+    },
+    "lib:Gyruss.zip": {
+      "mapper": 3,
+      "600": "8c6c2157:fd56aaed",
+      "1800": "01056d27:b15191ee",
+      "3000": "a34491a7:6f448729"
+    },
+    "lib:High Speed.zip": {
+      "mapper": 119,
+      "600": "f12c5e27:87902c78",
+      "1800": "0b94c9e3:ca0aff82",
+      "3000": "a3fd7689:f42e2878"
+    },
+    "lib:Hollywood Squares.zip": {
+      "mapper": 7,
+      "600": "1ff36fc2:e35d6e99",
+      "1800": "3ba8c5e0:655a7a3c",
+      "3000": "8048ba3c:77a9b66b"
+    },
+    "lib:Hottaaman no Chitei Tankennder].zip": {
+      "mapper": 3,
+      "600": "f7b8bc3c:a3296e7e",
+      "1800": "73a88ab5:071251a0",
+      "3000": "2a47d64b:84fcd716"
+    },
+    "lib:Hudson's Adventure Island.zip": {
+      "mapper": 3,
+      "600": "c1d5746a:5a3ec83d",
+      "1800": "fecfc73f:5a3ec83d",
+      "3000": "fecfc73f:5a3ec83d"
+    },
+    "lib:Hydlide.zip": {
+      "mapper": 0,
+      "600": "9b03bfc1:700c1bb4",
+      "1800": "0edc43f2:700c1bb4",
+      "3000": "1bc9c7ce:700c1bb4"
+    },
+    "lib:I Can Remember.zip": {
+      "mapper": 3,
+      "600": "8c47629b:01cb9ad1",
+      "1800": "72342bd1:be8ca5fe",
+      "3000": "b63d06ec:be8ca5fe"
+    },
+    "lib:Ice Climber.zip": {
+      "mapper": 0,
+      "600": "13dedded:fa70eb5b",
+      "1800": "3ad7249b:5d23a093",
+      "3000": "70aa96e1:1af86c84"
+    },
+    "lib:Ice Hockey.zip": {
+      "mapper": 0,
+      "600": "9ae8eee7:f74aa128",
+      "1800": "d9967ed1:fcc039db",
+      "3000": "62083186:fcc039db"
+    },
+    "lib:Impossible Mission II.zip": {
+      "mapper": 34,
+      "600": "28d869c0:ac80cc5e",
+      "1800": "772c6536:06d6b7de",
+      "3000": "89fa84c7:e799382e"
+    },
+    "lib:Ironsword - Wizards & Warriors II.zip": {
+      "mapper": 7,
+      "600": "87a606e7:9276ac03",
+      "1800": "f851fdf2:b1fec843",
+      "3000": "677186ae:ef50587b"
+    },
+    "lib:Jaws.zip": {
+      "mapper": 3,
+      "600": "aeb3ae31:003d0983",
+      "1800": "41853a79:003d0983",
+      "3000": "84bf5d51:003d0983"
+    },
+    "lib:Jeopardy! Junior Edition.zip": {
+      "mapper": 7,
+      "600": "8359dbf6:b74702de",
+      "1800": "018c2b00:976d7ac9",
+      "3000": "a23ce1e0:6916f585"
+    },
+    "lib:Jeopardy!.zip": {
+      "mapper": 7,
+      "600": "8f9baf72:6e5daa16",
+      "1800": "b6eeaa4b:4afc0ec5",
+      "3000": "7e1a46c8:68544507"
+    },
+    "lib:Joust.zip": {
+      "mapper": 3,
+      "600": "2d88af60:5b6f84b5",
+      "1800": "9513c499:7d5fa2cd",
+      "3000": "ad887de9:26745082"
+    },
+    "lib:Karate Champ.zip": {
+      "mapper": 3,
+      "600": "53580265:f8370b66",
+      "1800": "f5e1ccba:11b478cd",
+      "3000": "6a655f59:2861be93"
+    },
+    "lib:Klax.zip": {
+      "mapper": 64,
+      "600": "a70cf352:60f0d8ab",
+      "1800": "0b5b30ad:2e784b0d",
+      "3000": "aea67c7d:a042cdc5"
+    },
+    "lib:L'Empereur.zip": {
+      "mapper": 5,
+      "600": "4ca613ab:82f94f26",
+      "1800": "d86cd78f:5b7c5466",
+      "3000": "6c087801:103da2c2"
+    },
+    "lib:Laser Invasion.zip": {
+      "mapper": 5,
+      "600": "eef35e30:fdaf7319",
+      "1800": "6f727687:3f202abb",
+      "3000": "64afe8f2:8dea004f"
+    },
+    "lib:Linus Spacehead's Cosmic Crusade.zip": {
+      "mapper": 71,
+      "600": "144469ce:9e3445c7",
+      "1800": "ce22e991:14604dc5",
+      "3000": "0498575c:f820d0c6"
+    },
+    "lib:M.U.S.C.L.E..zip": {
+      "mapper": 0,
+      "600": "67e4b921:16370bb5",
+      "1800": "139ee210:0e052bf3",
+      "3000": "ce44d00b:87f93c39"
+    },
+    "lib:Magmax.zip": {
+      "mapper": 0,
+      "600": "7de13077:9e1b47a6",
+      "1800": "c8293a3f:95afd821",
+      "3000": "6727d9a5:4974bbd8"
+    },
+    "lib:Marble Madness.zip": {
+      "mapper": 7,
+      "600": "d0af6d6b:10e562ac",
+      "1800": "5c5ebcb4:08a871f9",
+      "3000": "425ca796:d86fd4bf"
+    },
+    "lib:Mario Bros. Classic.zip": {
+      "mapper": 0,
+      "600": "8581c505:ba9f2bd0",
+      "1800": "d309f61f:d802d9d5",
+      "3000": "12ca05a6:fe223209"
+    },
+    "lib:Menace Beach.zip": {
+      "mapper": 11,
+      "600": "1cd56d26:102c064e",
+      "1800": "1978c5fe:102c064e",
+      "3000": "66624138:102c064e"
+    },
+    "lib:Metal Fighter.zip": {
+      "mapper": 11,
+      "600": "94b7bd35:4de98733",
+      "1800": "be6473cb:155835b5",
+      "3000": "f5d3850a:ef47d819"
+    },
+    "lib:MiG 29 - Soviet Fighter.zip": {
+      "mapper": 71,
+      "600": "c5662af0:eb4dcdfb",
+      "1800": "0064fab4:0f08a0c5",
+      "3000": "2bc0ad24:0f08a0c5"
+    },
+    "lib:Micro Machines.zip": {
+      "mapper": 71,
+      "600": "4e452e52:637b367e",
+      "1800": "1feb781e:42f6419c",
+      "3000": "43460414:42f6419c"
+    },
+    "lib:Millipede.zip": {
+      "mapper": 0,
+      "600": "ace7e1cb:72b2685b",
+      "1800": "5a3e3205:72b2685b",
+      "3000": "c11fbeea:72b2685b"
+    },
+    "lib:Mission Cobra.zip": {
+      "mapper": 11,
+      "600": "9dc00841:8df7149a",
+      "1800": "52483135:a37727b7",
+      "3000": "9c1b4490:be49c777"
+    },
+    "lib:Moon Ranger.zip": {
+      "mapper": 11,
+      "600": "4ffdefb0:9cf6ba57",
+      "1800": "d479bd4f:cbad481a",
+      "3000": "02ee6278:39bcda1c"
+    },
+    "lib:Mortal Kombat 3 - Special 56 Peoples.zip": {
+      "mapper": 90,
+      "600": "32140f16:9090a26a",
+      "1800": "f99a64d0:026395a4",
+      "3000": "6085f070:ec970f66"
+    },
+    "lib:Ms. Pac-Man.zip": {
+      "mapper": 0,
+      "600": "63924b58:997b6e3a",
+      "1800": "9adea3a8:94aa81ea",
+      "3000": "a776fb08:350384f2"
+    },
+    "lib:NARC.zip": {
+      "mapper": 7,
+      "600": "01585fea:243f8b70",
+      "1800": "39bcda78:2fbcb244",
+      "3000": "5ef287fd:fbea6305"
+    },
+    "lib:Nightmare on Elm Street, A.zip": {
+      "mapper": 7,
+      "600": "108ff166:bd36dac5",
+      "1800": "06559846:5ac64a9f",
+      "3000": "422e2fb8:f1b28289"
+    },
+    "lib:Nobunaga's Ambition 2.zip": {
+      "mapper": 5,
+      "600": "3ba51531:52137938",
+      "1800": "9697cbed:870ce927",
+      "3000": "882d32cd:436ce7de"
+    },
+    "lib:Othello.zip": {
+      "mapper": 0,
+      "600": "a5155d4d:f084fe3c",
+      "1800": "509b9415:6bd8a7a3",
+      "3000": "3c4773d0:e7f92d49"
+    },
+    "lib:P'radikus Conflict, The.zip": {
+      "mapper": 11,
+      "600": "917e50c2:24182c39",
+      "1800": "c29c6fd4:f3d15d6c",
+      "3000": "400d8fbc:f3d15d6c"
+    },
+    "lib:Pac-Man.zip": {
+      "mapper": 0,
+      "600": "592d6f4d:6e398bd7",
+      "1800": "3afaac18:3bc55cc7",
+      "3000": "25251feb:7aea8481"
+    },
+    "lib:Pesterminator - The Western Exterminator.zip": {
+      "mapper": 11,
+      "600": "7f41e71b:aeeb2925",
+      "1800": "54bf6d79:1ae4141f",
+      "3000": "fcbda67c:636795b9"
+    },
+    "lib:Pinball.zip": {
+      "mapper": 0,
+      "600": "bd28bba2:727f3d88",
+      "1800": "aac29e51:faeb9618",
+      "3000": "4edc40fe:1cb63efc"
+    },
+    "lib:Pinbot.zip": {
+      "mapper": 119,
+      "600": "0dabad78:81e1a394",
+      "1800": "d784304d:9b0f6fca",
+      "3000": "f9e9de81:9b0f6fca"
+    },
+    "lib:Popeye.zip": {
+      "mapper": 0,
+      "600": "f6a1968f:fcf35906",
+      "1800": "cccedd15:2aa2a220",
+      "3000": "59b1a5b2:d277f951"
+    },
+    "lib:Punch-Out!!.zip": {
+      "mapper": 9,
+      "600": "1751c419:049098e9",
+      "1800": "81497b08:c52edf13",
+      "3000": "4867bc6e:62bd88a2"
+    },
+    "lib:Quattro Adventure.zip": {
+      "mapper": 232,
+      "600": "b1e20537:fb4c478b",
+      "1800": "4aae21f8:3e0cd4d5",
+      "3000": "18c06ef2:5506b5cf"
+    },
+    "lib:Quattro Arcade.zip": {
+      "mapper": 232,
+      "600": "71c0a23d:91139e29",
+      "1800": "21438640:24d92662",
+      "3000": "0bc070a2:55b01a7d"
+    },
+    "lib:R.C. Pro-Am 2.zip": {
+      "mapper": 7,
+      "600": "40e59af5:75bc302f",
+      "1800": "37eeee0a:9228a405",
+      "3000": "54f972bc:ba641bc4"
+    },
+    "lib:Raid 2020.zip": {
+      "mapper": 11,
+      "600": "16b9a1c8:c51dab5b",
+      "1800": "c29b2d06:eb67f3fc",
+      "3000": "f0655b39:0161679b"
+    },
+    "lib:Robodemons.zip": {
+      "mapper": 11,
+      "600": "d0f117d6:c2c89471",
+      "1800": "fbd5c7a1:f5e29be2",
+      "3000": "cd99c97e:788437d3"
+    },
+    "lib:Romance of the Three Kingdoms II.zip": {
+      "mapper": 5,
+      "600": "7f027b3e:565d838c",
+      "1800": "5feb4353:7b18c863",
+      "3000": "211fc3c6:7b18c863"
+    },
+    "lib:Secret Scout.zip": {
+      "mapper": 11,
+      "600": "cddf5ec8:56359bb9",
+      "1800": "6f18dbbb:59757599",
+      "3000": "3748b500:fa68a306"
+    },
+    "lib:Shinobi.zip": {
+      "mapper": 64,
+      "600": "340b88c8:95f3a421",
+      "1800": "a23dcbb8:95f3a421",
+      "3000": "92a902ac:95f3a421"
+    },
+    "lib:Shockwave.zip": {
+      "mapper": 11,
+      "600": "8df415b0:372130aa",
+      "1800": "240a094c:372130aa",
+      "3000": "88d82040:372130aa"
+    },
+    "lib:Silent Assault.zip": {
+      "mapper": 11,
+      "600": "594c9be0:5a0161eb",
+      "1800": "48ef840d:e1a9670f",
+      "3000": "90a0c70a:959709c3"
+    },
+    "lib:Skull & Crossbones.zip": {
+      "mapper": 64,
+      "600": "a49fdf5a:1d4a6ab5",
+      "1800": "9386c596:1d4a6ab5",
+      "3000": "f666d63d:c1623469"
+    },
+    "lib:Solar Jetman - Hunt for the Golden Warpship.zip": {
+      "mapper": 7,
+      "600": "dd3d8ecb:0e9b509e",
+      "1800": "a5917301:a301ceea",
+      "3000": "8c1e04e0:6728203b"
+    },
+    "lib:Solitaire.zip": {
+      "mapper": 79,
+      "600": "36b88594:2988ed07",
+      "1800": "9f05d715:b2eb7ef0",
+      "3000": "413924dc:b2eb7ef0"
+    },
+    "lib:Solstice.zip": {
+      "mapper": 7,
+      "600": "0fbd907a:ca9a62a5",
+      "1800": "97063274:71fe1d33",
+      "3000": "26f685b8:3e9c9786"
+    },
+    "lib:Splatter House - Wanpaku Graffiti.zip": {
+      "mapper": 19,
+      "600": "4b0f70b9:4a99a5d0",
+      "1800": "1ffe51f8:3a45ea1d",
+      "3000": "0af2c6a2:3a45ea1d"
+    },
+    "lib:Street Fighter III.zip": {
+      "mapper": 91,
+      "600": "1f3e2c43:cac104dd",
+      "1800": "29fc9278:3cce24c5",
+      "3000": "4b072388:eb8c69a9"
+    },
+    "lib:Stunt Kids.zip": {
+      "mapper": 71,
+      "600": "f786e4d2:48a05c04",
+      "1800": "6ed7fd6b:89320414",
+      "3000": "f16d57e8:a3a50c5d"
+    },
+    "lib:Sunday Funday.zip": {
+      "mapper": 11,
+      "600": "320cf296:7f8a4ef7",
+      "1800": "e0647931:4fefee95",
+      "3000": "60a9acf7:f1267334"
+    },
+    "lib:Super Contra 3.zip": {
+      "mapper": 90,
+      "600": "4705401b:55d50bb8",
+      "1800": "8c70cee1:55d50bb8",
+      "3000": "1c674df5:55d50bb8"
+    },
+    "lib:Super Mario World.zip": {
+      "mapper": 90,
+      "600": "d7c18286:e6ba39e2",
+      "1800": "7d43685a:65d35952",
+      "3000": "e38de32d:632b39a0"
+    },
+    "lib:Super Spike V'Ball + Nintendo World Cup.zip": {
+      "mapper": 47,
+      "600": "ff823dcd:e715a0ed",
+      "1800": "a4eb2cfa:e715a0ed",
+      "3000": "9788c8e1:e715a0ed"
+    },
+    "lib:Tagin' Dragon.zip": {
+      "mapper": 11,
+      "600": "c2983565:db453a15",
+      "1800": "21a17359:db453a15",
+      "3000": "7e77eb9d:db453a15"
+    },
+    "lib:Tekken 2.zip": {
+      "mapper": 90,
+      "600": "608b42d6:5cd78f6d",
+      "1800": "51e01c45:2e9b7ea9",
+      "3000": "95d19779:d492bb32"
+    },
+    "lib:Thunder & Lightning.zip": {
+      "mapper": 66,
+      "600": "959e47db:5bd5aa4c",
+      "1800": "5d45933c:2de14802",
+      "3000": "550af848:fd529bfa"
+    },
+    "lib:Trolls on Treasure Island.zip": {
+      "mapper": 79,
+      "600": "96afc8e8:67f49f5e",
+      "1800": "2a0c8dba:67f49f5e",
+      "3000": "1ef4932c:2fdfcd0e"
+    },
+    "lib:TwinBee 3 - Poko Poko Dai Maou.zip": {
+      "mapper": 22,
+      "600": "d1ae407d:0b021c79",
+      "1800": "6947411b:235bfe19",
+      "3000": "e1908098:0d333840"
+    },
+    "lib:Ultimate League Soccer.zip": {
+      "mapper": 79,
+      "600": "107b3217:9d0d2490",
+      "1800": "0272db66:272ce4e8",
+      "3000": "2f14077e:2bd9ebbf"
+    },
+    "lib:Ultimate Stuntman.zip": {
+      "mapper": 71,
+      "600": "932578c3:4bc9f7c6",
+      "1800": "792b1e3f:9323fd60",
+      "3000": "abfc0718:d95bc8d8"
+    },
+    "lib:Uncharted Waters.zip": {
+      "mapper": 5,
+      "600": "9c17d639:7bfa87c5",
+      "1800": "96c12866:7bfa87c5",
+      "3000": "89e8957b:7bfa87c5"
+    },
+    "lib:Videomation.zip": {
+      "mapper": 13,
+      "600": "1202b25d:bf5948b1",
+      "1800": "ee9bf58d:6acf9991",
+      "3000": "507d64f3:4c165cc1"
+    },
+    "lib:Wai Wai World.zip": {
+      "mapper": 23,
+      "600": "c5c4f993:ba268987",
+      "1800": "4f4add2b:aa845581",
+      "3000": "a5f4a356:645687c2"
+    },
+    "lib:Wally Bear and the No Gang.zip": {
+      "mapper": 11,
+      "600": "acdefdec:795220d1",
+      "1800": "1a3d7ad8:795220d1",
+      "3000": "65fde232:795220d1"
+    },
+    "lib:Wheel of Fortune - Starring Vanna White.zip": {
+      "mapper": 7,
+      "600": "8d7fe6f5:8a3701ff",
+      "1800": "60614947:a042cdc5",
+      "3000": "4a5626fb:eba7287c"
+    },
+    "lib:Wheel of Fortune Family Edition.zip": {
+      "mapper": 7,
+      "600": "2bc8b164:798fda6c",
+      "1800": "10b9329e:333cea07",
+      "3000": "5962fc92:8ceafaa7"
+    },
+    "lib:Who Framed Roger Rabbit.zip": {
+      "mapper": 7,
+      "600": "1dc7a7ad:da5b6c4f",
+      "1800": "facaa012:b481dd51",
+      "3000": "271fe31b:b481dd51"
+    },
+    "lib:Wizards & Warriors 3.zip": {
+      "mapper": 7,
+      "600": "4c52f83d:568a1949",
+      "1800": "eef79d0b:9373f9ce",
+      "3000": "fa72e1d0:988c846f"
+    },
+    "lib:Wizards & Warriors.zip": {
+      "mapper": 7,
+      "600": "7fab9e7f:d1407f1b",
+      "1800": "c0541623:91a0dc4b",
+      "3000": "a000e9f0:0338c677"
+    },
+    "lib:World Games.zip": {
+      "mapper": 7,
+      "600": "0ac87c90:58250894",
+      "1800": "7b91e92f:5f994857",
+      "3000": "897c3617:6ed489eb"
+    },
+    "lib:Wrecking Crew.zip": {
+      "mapper": 99,
+      "600": "3472eb9a:48ef4dc5",
+      "1800": "3472eb9a:48ef4dc5",
+      "3000": "3472eb9a:48ef4dc5"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/A/Akira/Akira (J) [!].nes": {
+      "mapper": 33,
+      "600": "ddbb3969:75d940a1",
+      "1800": "bb516b3d:a6235f0d",
+      "3000": "98ccfc61:2ccb4ebd"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/A/Akuma-kun - Makai no Wana/Akuma-kun - Makai no Wana (J) [!].nes": {
+      "mapper": 16,
+      "600": "2940546d:523ea749",
+      "1800": "483856d6:48b4b4a3",
+      "3000": "1175fe8c:a042cdc5"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/A/Argus/Argus (J) [!].nes": {
+      "mapper": 87,
+      "600": "ff273076:e2a6b392",
+      "1800": "3ea33224:5b0ec548",
+      "3000": "730a61f3:542f0204"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/A/Arkanoid II/Arkanoid II (J) [!].nes": {
+      "mapper": 70,
+      "600": "3eb58b20:edfcd7a6",
+      "1800": "da2892da:da9bf826",
+      "3000": "5a14e76c:e6fae1fb"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/A/Astyanax/Lord of King, The (J) [!].nes": {
+      "mapper": 18,
+      "600": "27c8f58b:620c8fac",
+      "1800": "682ce67e:155c9a4c",
+      "3000": "852f2dab:3aa9a015"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/A/Atlantis no Nazo/Atlantis no Nazo (J) [!].nes": {
+      "mapper": 184,
+      "600": "8ce9d7a6:89c30f0a",
+      "1800": "2200038d:1e64634c",
+      "3000": "8d350494:dd12860a"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/A/Auto-Upturn/Auto-Upturn (Sachen) [!].nes": {
+      "mapper": 243,
+      "600": "1d959da8:8cc18c44",
+      "1800": "8ca5df37:2ea21bd3",
+      "3000": "9f451110:4d4c7d7d"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/B/B-Wings/B-Wings (J) [!].nes": {
+      "mapper": 185,
+      "600": "8fe3b844:59825d27",
+      "1800": "431ea9c0:08c2fba7",
+      "3000": "6bc41609:334657ab"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/B/Bases Loaded II/Moero!! Pro Yakyuu '88 - Ketteiban (J) [!].nes": {
+      "mapper": 92,
+      "600": "d75947a3:604c07c2",
+      "1800": "53e26c29:91c776a9",
+      "3000": "1e13c2e8:ac481e75"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/B/Bases Loaded/Moero!! Pro Yakyuu (J) (V1.0) [!].nes": {
+      "mapper": 86,
+      "600": "19fe460d:dc8aa803",
+      "1800": "418c8ca1:d1b357d1",
+      "3000": "5fef7c02:84e0b34c"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/B/Batman - Return of the Joker/Batman 4 (Unl) [!].nes": {
+      "mapper": 25,
+      "600": "c7fef585:a042cdc5",
+      "1800": "d3049467:9764602b",
+      "3000": "a3f3f09f:9764602b"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/B/Bio Hazard/Bio Hazard (Unl) [!].nes": {
+      "mapper": 15,
+      "600": "73cb4b27:fffd1f48",
+      "1800": "ef32a50f:cd91397e",
+      "3000": "a168743b:cd91397e"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/B/Bio Senshi Dan - Increaser Tono Tatakai/Bio Senshi Dan - Increaser Tono Tatakai (J) [!].nes": {
+      "mapper": 140,
+      "600": "bee7c8cc:d4ba9f07",
+      "1800": "2f72f24b:b71f63ba",
+      "3000": "a99a2a25:706b67fa"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/C/Castlevania III - Dracula's Curse/Akumajou Densetsu (J) [!].nes": {
+      "mapper": 24,
+      "600": "4a745820:233440b5",
+      "1800": "478a2daf:0d130824",
+      "3000": "9071bad4:6fd55e42"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/C/Chou Hen/Galactic Crusader (Sachen) [!].nes": {
+      "mapper": 146,
+      "600": "033b6268:186c1f75",
+      "1800": "d66752ac:9b373e93",
+      "3000": "0e0d2f39:e40660d9"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/C/Commando/Senjou no Ookami (J) [!].nes": {
+      "mapper": 94,
+      "600": "04683339:4dd1f84f",
+      "1800": "059d8bfa:d4890dd5",
+      "3000": "5a3ab2a6:27f8f744"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/C/Crazy Climber/Crazy Climber (J) [!].nes": {
+      "mapper": 180,
+      "600": "f0a7bf7a:d628c7d0",
+      "1800": "d3a67570:2449e89b",
+      "3000": "cb5e3614:3ec87cb2"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/D/Daiku no Gen San 2 - Akage no Dan no Gyakushuu/Daiku no Gen San 2 - Akage no Dan no Gyakushuu (J) [!].nes": {
+      "mapper": 65,
+      "600": "f218ee9d:a99c9dcd",
+      "1800": "1ec492a2:41101a37",
+      "3000": "e3451710:1578d403"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/D/Demon Sword/Fudou Myouou Den (J) [!].nes": {
+      "mapper": 80,
+      "600": "a8b7f0d6:5d0c8f60",
+      "1800": "df2a4256:5d0c8f60",
+      "3000": "4b1c10c8:d9327b46"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/D/Devil Man/Devil Man (J) [!].nes": {
+      "mapper": 88,
+      "600": "bae4b5a7:fa55ff69",
+      "1800": "73470790:36f8da80",
+      "3000": "5d89ff77:198c2402"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/D/Digital Devil Monogatari - Megami Tensei/Digital Devil Monogatari - Megami Tensei (J) [!].nes": {
+      "mapper": 76,
+      "600": "6a11462f:ffa7ea85",
+      "1800": "ecfeb096:ffa7ea85",
+      "3000": "a2737b26:ffa7ea85"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/D/Dragon Buster/Dragon Buster (J) [!].nes": {
+      "mapper": 95,
+      "600": "97c04fb5:8996b9ba",
+      "1800": "98a3cf40:95ece92f",
+      "3000": "4d711a59:b31901a8"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/D/Dragon Quest VIII/Dragon Quest VIII (ES-1077) (Ch) [!].nes": {
+      "mapper": 242,
+      "600": "f96a99d3:0a9bca31",
+      "1800": "40ec3130:9d057e8b",
+      "3000": "acdf4b1a:9d057e8b"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/E/Esper Dream 2 - Aratanaru Tatakai/Esper Dream 2 - Aratanaru Tatakai (J) [!].nes": {
+      "mapper": 26,
+      "600": "be19fd52:411cc470",
+      "1800": "c2bc6258:0e595678",
+      "3000": "767de9a2:411cc470"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/F/Family Mahjong/Family Mahjong (J) (PRG1) [!].nes": {
+      "mapper": 206,
+      "600": "0d7d70dc:fb7e4e53",
+      "1800": "6fd10600:ea605cb7",
+      "3000": "b5908a5b:72b38b9a"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/F/Fantasy Zone (J)/Fantasy Zone (J) [!].nes": {
+      "mapper": 93,
+      "600": "4fd0a911:42a3d08f",
+      "1800": "32ae6184:1310a7a3",
+      "3000": "40ca75ee:6e7c40c9"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/F/Fantasy Zone 2 - The Teardrop of Opa-Opa/Fantasy Zone 2 - The Teardrop of Opa-Opa (J) [!].nes": {
+      "mapper": 67,
+      "600": "bed7fb41:58710421",
+      "1800": "84762d36:d9490baa",
+      "3000": "8db6b4cd:88334e50"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/G/Ganbare Goemon Gaiden 2 - Tenka no Zaihou/Ganbare Goemon Gaiden 2 - Tenka no Zaihou (J) [!].nes": {
+      "mapper": 21,
+      "600": "b2cd737d:e19ed705",
+      "1800": "d216121a:a042cdc5",
+      "3000": "752a8320:3dad61ce"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/G/Ganbare Goemon! - Karakuri Douchuu/Ganbare Goemon! - Karakuri Douchuu (J) [!].nes": {
+      "mapper": 75,
+      "600": "2b68e66f:ae206d29",
+      "1800": "7ab170c7:b1e5c12c",
+      "3000": "0d000263:a2f5104f"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/H/Holy Diver/Holy Diver (J) [!].nes": {
+      "mapper": 78,
+      "600": "7cfc1e0f:e2d27c62",
+      "1800": "ad886403:c2c71bfa",
+      "3000": "d53fedee:0ed07a2d"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/I/Image Fight/Image Fight (J) [!].nes": {
+      "mapper": 32,
+      "600": "b632da0b:1cc126ac",
+      "1800": "ed5bafe3:96e6cfab",
+      "3000": "45447c6c:96e6cfab"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/I/Insector X/Queen Bee V (Unl) [!].nes": {
+      "mapper": 250,
+      "600": "b306b801:f1e4828b",
+      "1800": "e6ba97a1:f1e4828b",
+      "3000": "d5ebdf41:f1e4828b"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/J/Jing Ke Xin Zhuan/Jing Ke Xin Zhuan (Ch) [!].nes": {
+      "mapper": 240,
+      "600": "2729394d:7e9cb5dd",
+      "1800": "8407d22f:cab94e7f",
+      "3000": "67e6331e:6988bc4e"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/J/Jovial Race/Jovial Race (Sachen) [!].nes": {
+      "mapper": 133,
+      "600": "881089de:de48267c",
+      "1800": "9c0101de:fd350704",
+      "3000": "9657d688:1ff31037"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/K/Kid Niki - Radical Ninja/Kaiketsu Yanchamaru (J) [!].nes": {
+      "mapper": 97,
+      "600": "c8e3f9a7:bc2877d0",
+      "1800": "487ccd32:899450b2",
+      "3000": "a314f943:d98792d4"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/K/Kyuukyoku Harikiri Koushien/Kyuukyoku Harikiri Koushien (J) [!].nes": {
+      "mapper": 82,
+      "600": "ca7f2acb:fda7cfa0",
+      "1800": "e8296773:fda7cfa0",
+      "3000": "80b1ea7b:fda7cfa0"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/L/Lagrange Point/Lagrange Point (J) [!].nes": {
+      "mapper": 85,
+      "600": "2630cc7e:2930f662",
+      "1800": "e0f047b5:52ec2d60",
+      "3000": "d70598ec:a1c433c9"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/L/Life Force/Salamander (J) [!].nes": {
+      "mapper": 73,
+      "600": "f762a3b1:ab24b6e3",
+      "1800": "a6e89f60:99f88c9e",
+      "3000": "783f6569:0669f5af"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Magical Taruruuto-kun - Fantastic World!!/Magical Taruruuto-kun - Fantastic World!! (J) (PRG0) [!].nes": {
+      "mapper": 159,
+      "600": "23233f5e:48ef4dc5",
+      "1800": "23233f5e:48ef4dc5",
+      "3000": "23233f5e:48ef4dc5"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Mahjong World/Mahjong World (Sachen) [!].nes": {
+      "mapper": 148,
+      "600": "5c6b3908:8fe08083",
+      "1800": "79055ddf:409516b2",
+      "3000": "edb241df:8f2eb392"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Moero!! Juudou Warriors/Moero!! Juudou Warriors (J) [!].nes": {
+      "mapper": 72,
+      "600": "a43caa37:957af26c",
+      "1800": "729ef43f:eb12ea6c",
+      "3000": "cb5eb78e:385bea04"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Mortal Kombat II/Mortal Kombat 2 (Unl) [!].nes": {
+      "mapper": 210,
+      "600": "98708646:48ef4dc5",
+      "1800": "98708646:48ef4dc5",
+      "3000": "98708646:48ef4dc5"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/100-in-1 (MG109) [p1][!].nes": {
+      "mapper": 212,
+      "600": "82d8e457:fd8eb03a",
+      "1800": "20f08fbd:300d97b2",
+      "3000": "93920c81:2ede6872"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/1000-in-1 [p1][!].nes": {
+      "mapper": 200,
+      "600": "9bc71587:331ebb89",
+      "1800": "284c2ef1:331ebb89",
+      "3000": "500a43a0:331ebb89"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/116-in-1 [p1][!].nes": {
+      "mapper": 58,
+      "600": "e51cdd51:d6b78ba5",
+      "1800": "86c99fe5:c7e75e32",
+      "3000": "52e83751:fb510047"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/15-in-1 (DK2) (GA23C8003 PCB) [p1][!].nes": {
+      "mapper": 45,
+      "600": "a335f3d9:88d2ca66",
+      "1800": "58169a40:ac360be2",
+      "3000": "c75ab7e5:6bee00ac"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/150-in-1 (Mapper 202) [p1][!].nes": {
+      "mapper": 202,
+      "600": "931093d6:c63fae02",
+      "1800": "7f4f0617:5976d46c",
+      "3000": "2a6ed986:fd737101"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/20-in-1 [a1][p1][!].nes": {
+      "mapper": 61,
+      "600": "db8d8b20:6ca87dfb",
+      "1800": "5a309538:5fe51343",
+      "3000": "93f5c473:89368323"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/20-in-1 [p1][!].nes": {
+      "mapper": 231,
+      "600": "25c80287:1e64b766",
+      "1800": "7cb8cbe6:a65dc9f0",
+      "3000": "d06ead19:1950b6c6"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/21-in-1 (2006-CA) [p1][!].nes": {
+      "mapper": 201,
+      "600": "2a6a4af8:0bd7fc36",
+      "1800": "85ceb596:0bd7fc36",
+      "3000": "bab09ef0:0bd7fc36"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/260-in-1 [p1][!].nes": {
+      "mapper": 235,
+      "600": "3a5d7271:2cfe9bb3",
+      "1800": "e0d05011:743b2d82",
+      "3000": "e14aff65:f68ca43f"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/295-in-1 [p1][!].nes": {
+      "mapper": 227,
+      "600": "fcd8ec9e:f579638b",
+      "1800": "1ec825f8:a9e743f8",
+      "3000": "8821e938:64a476b0"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/35-in-1 Happy [p1][!].nes": {
+      "mapper": 203,
+      "600": "aac158ae:cb9bc58a",
+      "1800": "69695516:3ddba128",
+      "3000": "4ad28034:c976c153"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/6-in-1 (Caltron) [!].nes": {
+      "mapper": 41,
+      "600": "7bfc1545:f2b889a7",
+      "1800": "c080d67d:e4f957b2",
+      "3000": "60c9c0b0:8fd656b1"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/64-in-1 [p1][!].nes": {
+      "mapper": 204,
+      "600": "b8935a36:343569d3",
+      "1800": "937563e7:343569d3",
+      "3000": "f1284468:343569d3"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/76-in-1 [p1][!].nes": {
+      "mapper": 226,
+      "600": "49e2f96e:641b09cd",
+      "1800": "4bcb1837:2ee82849",
+      "3000": "d39405dc:449b85e0"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/N/Napoleon Senki/Napoleon Senki (J) [!].nes": {
+      "mapper": 77,
+      "600": "fbb0c317:9559ff1a",
+      "1800": "ad3a9b1d:9559ff1a",
+      "3000": "b25fb6a8:9559ff1a"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/N/Nintendo World Championships 1990/Nintendo World Championships 1990 (U) [!].nes": {
+      "mapper": 105,
+      "600": "d486f6c7:1964a023",
+      "1800": "5de3ebc0:1964a023",
+      "3000": "3ae953c3:1964a023"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/O/Oeka Kids - Anpanman to Oekaki Shiyou!!/Oeka Kids - Anpanman to Oekaki Shiyou!! (J) [!].nes": {
+      "mapper": 96,
+      "600": "9682a7ef:82185d01",
+      "1800": "3ed95fac:82185d01",
+      "3000": "a638c251:82185d01"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/P/Power Rangers III/Power Rangers III (Unl) [!].nes": {
+      "mapper": 209,
+      "600": "5bcd5c54:9adc16c4",
+      "1800": "9961e295:5e564c5b",
+      "3000": "a718bfba:cffa73c1"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/Q/Q Boy/Q Boy (Sachen) [!].nes": {
+      "mapper": 191,
+      "600": "113b9fb5:48ef4dc5",
+      "1800": "6e9f65eb:48ef4dc5",
+      "3000": "73c11784:48ef4dc5"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/R/Ring King/VS. TKO Boxing (VS) [!].nes": {
+      "mapper": 151,
+      "600": "4d7705c5:48ef4dc5",
+      "1800": "4d7705c5:48ef4dc5",
+      "3000": "4d7705c5:48ef4dc5"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/S/Street Fighter II - The World Warrior/Mario Fighter III (Unl) [!].nes": {
+      "mapper": 189,
+      "600": "168d912b:3b25b45e",
+      "1800": "b744fb34:29647c8b",
+      "3000": "f0503b1c:207ebaf4"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/S/Super Mario Bros. + Tetris + Nintendo World Cup/Super Mario Bros. + Tetris + Nintendo World Cup (E) [!].nes": {
+      "mapper": 37,
+      "600": "e1834632:2b9cf686",
+      "1800": "6a07fb28:2b9cf686",
+      "3000": "7af37978:2b9cf686"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/T/Tenka no Goikenban - Mito Koumon/Tenka no Goikenban - Mito Koumon (J) [!].nes": {
+      "mapper": 89,
+      "600": "2802bfc1:4bbdc918",
+      "1800": "25b0bed4:02a53de6",
+      "3000": "7595f44f:c789c324"
+    },
+    "lib:[NES] - GoodNES V3.23b/AlphaSorted/W/War in The Gulf/War in The Gulf (B) (Unl) [!].nes": {
+      "mapper": 193,
+      "600": "417fd204:621a7be6",
+      "1800": "d92839f9:645ef1f4",
+      "3000": "bff4a2eb:8f5bc30c"
+    }
+  }
+}

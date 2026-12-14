@@ -1,0 +1,267 @@
+# Differential testing against Mesen 2
+
+`NesTest diff` runs every ROM in Mesen 2 (the accuracy reference) and in our core with the same scripted input and compares, frame by
+frame, a hash of CPU RAM and a hash of the picture as PPU color indices. This document describes the setup, how to run it, the
+results of a full run over the 646 top-level games of the local library, and the emulator bugs the divergences point to.
+The regression baselines (`NesTest baseline`) and the CI workflow are described at the end.
+
+## Mesen setup
+
+* **Version:** Mesen 2.1.1 (official Windows release `Mesen_2.1.1_Windows.zip`, a single self-contained `Mesen.exe`; it runs on the
+  installed .NET 8 desktop runtime, nothing is installed system-wide). Unpack it into its own folder, outside the repository.
+* **Portable config:** `NesTest diff` writes `settings.json` next to `Mesen.exe` on first use. A `settings.json` there switches Mesen to
+  portable mode, so the harness never reads or changes a Mesen install elsewhere. If a `settings.json` exists that is not the harness
+  config, the tool refuses to overwrite it unless you pass `--force-config`. The settings are:
+  * `Nes.UserPalette` = 512 entries, entry *i* = `0xFF000000 | i`. Mesen's NES video filter maps each 9-bit pixel
+    (emphasis<<6 | palette value) through this table, so `emu.getScreenBuffer()` returns the raw **color index** and nothing about
+    palettes, NTSC filtering or emphasis tinting gets in the way. Our side compares `Ppu.IndexBuffer`, which holds the same 9-bit value.
+  * `NtscOverscan`/`PalOverscan` all 0 (full 256x240 picture), `EnableHdPacks` off, audio off.
+  * `RamPowerOnState = AllZeros` (Mesen's default; our `Nes.PowerOn` also clears RAM). `RandomizeCpuPpuAlignment = false` and
+    `RandomizeMapperPowerOnState = false` (both Mesen defaults), so Mesen uses its fixed default CPU/PPU alignment (see below).
+  * `AutoConfigureInput = false`, standard controllers in ports 1 and 2, nothing in the expansion port, no key bindings
+    (no host keyboard input can leak in).
+  * `Debug.ScriptWindow.AllowIoOsAccess = true` so the Lua script may write its result file.
+  * Everything else is Mesen's default (region Auto, game database enabled, `RestrictPpuAccessOnFirstFrame` off, no OAM decay, ...).
+* **Test runner:** `Mesen.exe --testrunner <script.lua> <rom> --timeout=<s> --enablestdout` (Mesen 2's `TestRunner.cs`: headless,
+  maximum speed, process exit code = `emu.stop(code)`). Its stdout carries the ROM loader log, from which the harness takes the mapper
+  and submapper Mesen actually used (after its game-database override).
+* **Zips:** the test runner cannot open zip archives (it returns -1 without output), so the harness extracts the ROM entry (the same
+  entry our `Cartridge.ExtractZip` picks) to a temporary work folder (`%TEMP%\nesdiff-<pid>`, deleted afterwards). Every Mesen run uses
+  a fresh file name, so a battery save Mesen writes on exit is never loaded by the next run. Zips that contain an IPS/UPS/BPS patch are
+  skipped (we would apply it, Mesen would not).
+
+### What is compared, and when
+
+The generated Lua script hooks two events:
+
+* `inputPolled` (Mesen polls the pads at scanline 241 dot 0): `emu.setInput(...)` with the scripted pad-1 byte for frame *n*, where *n*
+  is the number of `endFrame` events seen so far.
+* `endFrame` (scanline 240 dot 0, *in the middle of a CPU cycle*): hash RAM ($0000-$07FF, FNV-1a over little-endian 32-bit words read with
+  `emu.read32(.., nesInternalRam)`) and the screen (FNV-1a over the 61440 indices), and write `n ramhash screenhash`.
+
+Our side (`DiffTest.RunOurs`) uses a new zero-cost hook, `Ppu.FrameEndHook`, raised by the PPU at scanline 240 dot 0, i.e. at exactly
+the same PPU position and also mid-CPU-cycle, and sets pad 1 for frame *n* when the frame starts (scanline 241 dot 1; Mesen switches one dot
+earlier, which only matters for a `$4016` read in that very dot). Frame 1 is not compared (`--from`, default 2): our PPU starts at scanline
+0 dot 0 and never writes the first ~25 pixels of the first frame.
+
+The default input (`DiffTest.DefaultInput`) is: Start for 6 frames at 120, 300 and 480; from frame 600 hold Right and tap A (6 of every 48
+frames). `--press <hex>@<from>-<to>` (the `shot`/`InputOpts` syntax, pad 1) replaces it.
+
+### Power-on CPU/PPU alignment (an allowed difference, normalized by default)
+
+Mesen starts its CPU master clock at one CPU cycle (12 master clocks NTSC, 16 PAL), runs **8** reset cycles and puts the PPU at
+scanline -1 dot 340; we start at master clock 0, run **7** reset cycles, PPU at scanline 0 dot 0. Both report the same CPU cycle count at
+the reset vector, but Mesen's PPU is 2 CPU cycles minus 1 dot further along: **5 dots** (NTSC; 5.4 dots PAL). Both emulators use the same
+sub-cycle offset (`PpuOffset` = Mesen's `_ppuOffset` = 1 master clock). The real power-on relationship varies between consoles and power
+cycles, so this is a legitimate choice, not a bug, but it makes almost every game diverge within a few frames as soon as code polls
+`$2002` or races the NMI (with our native alignment only **17 of 642** games stay identical for 3000 frames, against 316 aligned).
+
+The harness therefore runs our core with `nes.PpuOffset = 1 - (2*cpuDivider - ppuDivider)` (`DiffTest.MesenPpuOffset`, -19 master
+clocks NTSC, -26 PAL) by default (`--align mesen`); with that, CPU traces line up to the cycle *and* PPU dot. The CSV keeps the first
+divergence under our native alignment in the extra column `native_align_first_diff`; `--align native` swaps the two.
+
+Other legitimate differences seen in this run:
+
+* **Region:** we run each game in the region Mesen picked (from its game database; ours comes from the header, a file-name tag or a
+  small CRC table). Mesen chose PAL for 8 games, Dendy for 2 (skipped, we have no Dendy timing).
+* **Mapper/submapper:** Mesen's game database overrides iNES 1.0 headers. For 161 of the 642 games the submapper Mesen used differs from
+  ours, but in 119 cases that is only "x.2" (bus conflicts) or 7.1/7.2 (AxROM bus conflicts) which made no difference; 42 games run on a
+  genuinely different board (table below).
+* **Things Mesen does not emulate by default:** PPU warm-up (`RestrictPpuAccessOnFirstFrame` off; our `Ppu.EmulateWarmup` is off by
+  default too), OAM decay, OAM row corruption.
+
+## Usage
+
+    # from the folder that contains testroms/ (only needed for test ROMs)
+    dotnet tools/NesTest/bin/Release/net11.0/NesTest.dll diff <dir|rom|@list.txt>... --mesen <path>\Mesen.exe
+        [--frames 3000] [--out diffout] [--jobs N] [--timeout 600] [--trace | --trace-frames K] [--ram-only]
+        [--align mesen|native] [--from 2] [--press <hex>@<a>-<b> ...] [--keep] [--work dir] [--force-config]
+
+* Directories are scanned for `.nes/.zip/.unf/.fds` (top level only); `@list.txt` = one path per line. FDS images are skipped.
+* One Mesen process per ROM, `--jobs` in parallel (default: cores - 2). A 3000-frame Mesen run takes 15-40 s under full load.
+* Output (`--out`): `diff.csv` (one row per ROM: status, our mapper / Mesen's, region, first diverging frame overall / for RAM / for the
+  screen, `kind` = ram|screen|both, differing RAM bytes and pixels at that frame, native-alignment first diff), and for each diverging ROM
+  `<rom>.png` (ours | Mesen | difference in red) and `<rom>.txt` (the RAM bytes that differ, the first 24 differing pixels with both color
+  indices, and with `--trace` a CPU trace comparison).
+* Second pass: for each diverging ROM both emulators are re-run up to the first diverging frame *F* and dump full RAM and screen there.
+  With `--trace` (or `--trace-frames K`) both also log every instruction (PC, A, X, Y, P, SP, CPU cycle, scanline, dot; Mesen via an `exec`
+  memory callback + `emu.getState()`, ours with disassembly) from endFrame *F-K* to *F*; the report shows the first instruction where the
+  timing (cycle/dot) or the registers disagree, with context. That usually names the culprit directly (an `LDA $4016` returning a
+  different bit, an IRQ taken one instruction earlier, an `STA $4015` stalling a different number of cycles...).
+* `--ram-only` ignores screen hashes (useful when a harmless pixel difference hides the first RAM divergence).
+* Statuses: `identical`, `diverged`, `skip-ours` (we cannot load it: unsupported mapper, bad file), `skip-mesen` (Mesen's loader failed or
+  no frame was produced), `skip-mesen-timeout`, `skip-dendy`, `skip-fds`, `skip-patched`, `error`.
+
+## Results: 646 top-level zips, 3000 frames
+
+Run of 2026-12-14 against Mesen 2.1.1, default input, Mesen-aligned power-on phase, `--trace`; RAM divergences re-run with
+`--ram-only --trace-frames 2` for the trace buckets below.
+
+| | games |
+|---|---:|
+| compared | 642 |
+| **identical for 3000 frames (RAM + screen)** | **316** (49%) |
+| diverged | 326 |
+| &nbsp;&nbsp;screen only (RAM identical for all 3000 frames) | 219 |
+| &nbsp;&nbsp;RAM diverged | 107 |
+| skipped: Mesen failed to load (Deep Dungeon 4, Wrecking Crew [VS]) | 2 |
+| skipped: Dendy per Mesen's DB (Dragon Quest VI, Super Contra 7 [pirate]) | 2 |
+| skipped: unsupported by us | 0 |
+| identical with our *native* power-on alignment | 17 |
+
+First diverging frame (any kind): 2-10: 124, 11-60: 43, 61-300: 45, 301-1000: 81, 1001-3000: 33.
+First RAM divergence: 2-10: 8, 11-60: 11, 61-300: 10, 301-1000: 39, 1001-3000: 39.
+PAL (Mesen's choice): 8 compared, 5 diverged (Dr. Mario and Ufouria hit the PAL DMA difference below).
+
+By mapper (ours; compared / identical / diverged / of which RAM diverged):
+
+| mapper | compared | identical | diverged | RAM diverged |
+|---|---:|---:|---:|---:|
+| 4 MMC3 | 195 | 95 | 100 | 38 |
+| 1 MMC1 | 184 | 99 | 85 | 26 |
+| 2 UxROM | 71 | 33 | 38 | 10 |
+| 3 CNROM | 51 | 30 | 21 | 2 |
+| 0 NROM | 34 | 16 | 18 | 2 |
+| 7 AxROM | 24 | 18 | 6 | 1 |
+| 11 Color Dreams | 21 | 10 | 11 | 4 |
+| 71 Camerica | 11 | 0 | 11 | 3 |
+| 5 MMC5 | 7 | 1 | 6 | 6 |
+| 79 NINA-03/06 | 6 | 3 | 3 | 0 |
+| 90 J.Y. Company | 4 | 0 | 4 | 4 |
+| 64 RAMBO-1 | 3 | 0 | 3 | 2 |
+| 225 | 3 | 1 | 2 | 1 |
+| 23, 66, 228, 232 | 2 each | 0 | 2 each | 2, 1, 0, 0 |
+| 34, 118, 119 | 2 each | 1, 1, 2 | 1, 1, 0 | 0 |
+| 9, 10, 19, 68, 69, 144 | 1 each | 1 each | 0 | 0 |
+| 13, 22, 47, 91, 99, 113, 205, 211 | 1 each | 0 | 1 each | 22, 91, 99, 113, 211 |
+
+### Screen-only divergences (219 games, RAM identical for 3000 frames)
+
+Classified from the first diverging frame's pixel list:
+
+| bucket | games | examples |
+|---|---:|---|
+| isolated single pixels spread over several rows, one per `$2007` write while rendering is off and V points into the palette | 100 | 1942 (f7), 1943, AD&D Heroes of the Lance, Adventures of Lolo 1/3, Elevator Action |
+| short run of pixels (1-16) on 1-2 rows: a mid-scanline register write lands a few dots apart | 77 | Athena, Action 52, Barker Bill's Trick Shooting, Crystalis, Chubby Cherub |
+| other small areas, incl. one 8x5 sprite on the Codemasters logo in **all 11** Camerica games | 29 | Micro Machines, Fire Hawk, Big Nose the Caveman, Dick Tracy, Karnov |
+| exactly 2 pixels whose emphasis bits differ (`$2001` emphasis change) | 10 | Battle Chess, Indiana Jones, Ironsword, Punisher, Widget |
+| whole-picture difference | 3 | Top Gun (frame 2, backdrop 09 vs 00), Commando (f6), Digger |
+
+### RAM divergences (107 games), classified from the CPU trace at the first RAM difference
+
+| bucket | games | examples |
+|---|---:|---|
+| `LDA $4016/$4017` returns a different bit 0 | 34 | Super C, Bomberman II, Castlevania II, Contra Force, TMNT, Batman, Snake's Revenge, Ultima V |
+| board differs from Mesen's game DB (submapper/mapper) | 12 | StarTropics 1/2 (4 vs MMC6 4.1), Alien 3 / Crash Dummies / Mickey's Safari / Spider-Man (4 vs MC-ACC 4.3), Rolling Thunder (4 vs 64), Contra / Wai Wai World (23 vs 23.3), Deathbots (113 vs 79), 260-in-1 (7 vs 235), Dr. Mario (1 vs 1.5) |
+| timing already off when the trace window starts (drift earlier; needs `--trace-frames` > 2) | 12 | Lemmings, Pinball, Deja Vu, Journey to Silius, Kirby's Adventure (PAL), L'Empereur, Uncharted Waters |
+| IRQ taken one instruction later than Mesen | 9 | MMC3: Mega Man 5, Jungle Book, Gargoyle's Quest II, Nintendo World Cup, Wario's Woods; J.Y. 90: Super Mario World, Tekken 2, MK3; 91: Street Fighter III |
+| IRQ taken one instruction earlier than Mesen | 8 | RAMBO-1 (64): Klax, Skull & Crossbones; MMC5: Castlevania III, Laser Invasion; MMC3: Hunt for Red October, Kid Klown; 211: DKC4; 90: Super Contra 3 |
+| read of `$6000-$7FFF` returns 00 (our PRG-RAM) where Mesen returns open bus (`$7F`) | 8 | Castlevania, Ghosts'n Goblins, Ninja Gaiden 1/2, Rambo, Whomp'Em, Super Spy Hunter, Super Donkey Kong 2 |
+| `$2002` value differs (sprite-0 hit / overflow / open-bus bits) | 7 | Bubble Bobble, Deathbots, Raid 2020, Pesterminator, Super Dodge Ball, T&C Surf Design, Final Fantasy II, Magic Darts |
+| `$2002` read at pre-render dot 0-1: we still return sprite-0/overflow set, Mesen has cleared them | 6 | Cobra Command, Goonies II, Legacy of the Wizard, Shingen, Sunday Funday, TwinBee 3 |
+| CPU stall after an APU write differs (DMC DMA) | 6 | Sword Master, Gremlins 2, TMNT III, TMNT Tournament Fighters, Ultimate Air Combat, Ufouria (PAL) |
+| `$2004` read during rendering | 2 | Big Nose Freaks Out, Dizzy the Adventurer |
+| MMC5 `$5204` in-frame flag | 2 | Gemfire, Nobunaga's Ambition 2 |
+| back-to-back `$2007` reads | 1 | Ms. Pac-Man |
+
+## Bug candidates
+
+Ordered by the number of games affected. "Ours" refers to `src/NesCore`. None of these were fixed here (the core is being changed
+concurrently for AccuracyCoin), except the one-line mapper 225/228 fix noted at the end.
+
+1. **`$2007` access: VRAM address increment is immediate** (`Ppu.cs` `WriteRegister`/`ReadRegister` case 7 call `IncrementV()` at once).
+   Mesen delays the increment by one PPU cycle (`_needVideoRamIncrement`, applied at the end of the next `UpdateState`, with the comment
+   that the full_palette tests show single-pixel glitches with the old address on hardware). With rendering off and V in `$3F00-$3FFF` the
+   pixel output is the palette entry at V, so at each write the pixel shows the *next* entry's old value with us and the freshly written
+   entry with Mesen. ~100 games (all palette uploads that straddle visible lines), screen only.
+2. **DMC DMA vs. controller / APU reads** (`Nes.cs` `ProcessPendingDma`, ported from an older Mesen). Mesen 2.1.1 additionally
+   (a) skips the halt-cycle read of `$4016/7` when the DMC sample address has the same low 5 bits as the CPU read (`skipFirstInputClock`:
+   /OE stays asserted, the pads see one read), (b) skips the halt-cycle dummy read of `$4016/7` when the DMA was aborted, and (c) on PAL
+   only starts DMA on an opcode fetch (so PAL has no bit deletions). 34 games read a different controller bit (bit deletion vs none), and 6
+   stall a different number of cycles right after `STA $4015`/`$4010`/`$4005` (Sword Master: Mesen steals 4 cycles at the instruction after
+   `STA $4015`, we do not; TMNT III/Tournament Fighters: 1 cycle; Ufouria and Dr. Mario are PAL). Also check the DMC "load" DMA start delay
+   after enabling the channel (Mesen `_transferStartDelay`).
+3. **Phantom PRG-RAM on boards without it** (`Cartridge.PrgRamSize` defaults to 8 KB, `BankedMapper.CpuRead` maps it at `$6000` for every
+   board). Mesen maps open bus there unless the header/game DB declares WRAM; games that read stray pointers into `$7Fxx` (Castlevania,
+   Ninja Gaiden 1 and 2, Ghosts'n Goblins, Rambo, Whomp'Em, ...) get 00 instead of the open-bus high byte and take different paths.
+   Needs a per-board WRAM decision (NES 2.0 RAM size, a board/CRC table) rather than a global default. 8 games.
+4. **IRQ timing on scanline-counter mappers.** With identical cycle/dot traces, the IRQ is taken one instruction *later* than Mesen on
+   MMC3 (Mega Man 5, Jungle Book, Gargoyle's Quest II, NWC, Wario's Woods: the IRQ hits around dot 260-290) and J.Y. 90/91, and one
+   instruction *earlier* on RAMBO-1 64 (Klax, Skull & Crossbones: Mesen delays the RAMBO-1 IRQ by a CPU cycle), MMC5 (Castlevania III,
+   Laser Invasion) and 211. For MMC3 compare the A12 rise detection/filter and the IRQ line latency in `Mappers/Mapper004.cs` and
+   `A12Mappers.cs` against Mesen's `MMC3.h` (`_irqDelay`/A12 watcher). Kid Klown takes an MMC3 IRQ in vblank right after
+   `STA $2006` = `$3F00` (A12 rise from a `$2006` write; Mesen applies `$2006` with a 3-dot delay and its A12 filter rejects it). 17 games.
+5. **Game database / submapper detection for iNES 1.0 dumps** (no DB in `Cartridge.cs`). Mesen's DB turned 42 of these games into a
+   different board; 25 of them diverge, 12 in RAM: MMC6 (StarTropics 1/2 read `$7xxx` with MMC6 RAM protection: we return open bus `$71`,
+   Mesen 0; there is no MMC6 support at all), MMC3 MC-ACC 4.3 (Acclaim: Alien 3, Crash Dummies, Mickey's Safari, Spider-Man, T&C 2,
+   Roger Clemens: IRQ fires a few dots later on the real board), Tengen RAMBO-1 dumped as mapper 4 (Rolling Thunder, Road Runner),
+   Namco 206 dumped as 4 (Fantasy Zone, Ring King), VRC2/4 23.3 (Contra, Wai Wai World), 113 vs 79 (Deathbots), 7 vs 235 (260-in-1),
+   1.5 (SEROM/SHROM: Dr. Mario, Palamedes, Sesame Street 123), 34.1 (Impossible Mission II), 118 vs 158 (Alien Syndrome).
+   A CRC-keyed board table (or importing Mesen's `MesenNesDB.txt` format) would fix all of these.
+6. **`$2001` emphasis timing:** in 10 games exactly two pixels differ, always with the emphasis bits applied 2 dots later by us than by
+   Mesen (in both directions: emphasis set and cleared). `Ppu.cs` applies `_emph` immediately on the write; Mesen latches it with
+   `UpdateGrayscaleAndIntensifyBits` relative to its pixel pipeline. Probably the same 2-dot offset is behind part of the 77
+   "short run of pixels" cases (mid-line `$2001`/`$2006` writes on rendering-off lines: Barker Bill, Crystalis, Athena, Action 52).
+7. **Sprite-0 hit / `$2002` corner cases:** 7 games read a different sprite-0/overflow bit in mid-frame `$2002` polls (both directions:
+   Bubble Bobble, Pesterminator and Deathbots miss a hit Mesen reports; Raid 2020 and Super Dodge Ball see one Mesen does not). 6 more
+   read `$2002` in the first dots of the pre-render line: Mesen clears sprite-0/overflow at dot 0, we at dot 1 (nesdev says dot 1; this one
+   is probably a Mesen simplification and could be accepted). `$2002` open-bus bits: Mesen decays an unrefreshed bit after 3 frames, we
+   after 36 (~600 ms, closer to measured hardware) - Final Fantasy II and Magic Darts diverge on that; accept or align.
+8. **Codemasters logo sprite (all 11 Camerica/mapper 71 games):** an 8x5 block next to the "Code Masters" logo is drawn from a sprite by us
+   and from the background by Mesen (frames 33-69). RAM is identical, so it is OAM content/evaluation (the intro uses `$2003/$2004`
+   tricks; Big Nose Freaks Out and Dizzy also read `$2004` mid-frame and get different N/V flags). Look at `$2004` reads/writes during
+   rendering and the OAMADDR behaviour.
+9. **MMC5 `$5204` in-frame flag:** Gemfire and Nobunaga's Ambition 2 poll `$5204` around scanline 0 dot 3-9; we already report
+   "in frame", Mesen does not yet (`Mappers/Mapper005.cs` scanline detection timing). Castlevania III / Laser Invasion IRQ one
+   instruction early is probably the same.
+10. **Back-to-back `$2007` reads** (Ms. Pac-Man, `LDA $2007` twice 4 CPU cycles apart in vblank): we return the second read normally,
+    Mesen returns open bus because its `_ignoreVramRead` window (6) counts PPU cycles from the first read differently.
+11. **Mapper 225/228 nibble RAM** (`$5000-$5FFF`): we returned the 4-bit value with D4-D7 = 0; on hardware the upper bits float. Fixed
+    here (`Mappers/Discrete.cs`, D4-D7 = open bus). Mesen has no RAM there at all (its multicart menus may behave differently; 58-in-1,
+    72-in-1 still differ for that reason).
+
+Not investigated further: the 12 games whose cycle drift starts before the trace window (rerun them with `--trace-frames 10`), Top Gun
+(backdrop color index of frame 2), Commando and Digger (whole-screen color differences on a single early frame), and VS Duck Hunt
+(different `$4016` VS bits, DIP switch defaults).
+
+## Regression baselines (`NesTest baseline`)
+
+A baseline is a JSON file with, per ROM, `ramhash:screenhash` at fixed frames (default 600, 1800, 3000) under `DiffTest.DefaultInput`
+and our native power-on alignment (same hash functions as `diff`). ROMs are named `test:<path under the test ROM root>` or
+`lib:<path under the library root>`; roots default to `./testroms` and `X:\Emulators\Console\NES\Roms` and are overridden with
+`--testroms` / `--lib` or the environment variables `NES_TESTROMS` / `NES_LIB`. Missing files are reported as skipped.
+
+    NesTest baseline check  tools/NesTest/baselines/testroms.json [--testroms dir]   # 290 test ROMs (nes-test-roms), ~2 min on 24 cores
+    NesTest baseline check  tools/NesTest/baselines/library.json  [--lib dir]        # 300 games, ~3 min, local only
+    NesTest baseline record <file.json> [--list roms.txt] [--frames 600,1800,3000]   # (re)record; without --list re-records the same ROMs
+    NesTest baseline pick   roms.txt [--count 300]     # choose a mapper-diverse game list from the library
+    NesTest baseline testlist roms.txt                  # every .nes under the test ROM root
+
+`check` runs in parallel (`--jobs`), prints `CHANGED <rom>: frames 1800 (ram+screen), ...` for every ROM whose hashes changed (or that
+now fails/stops failing to load) and exits with 1 if any did. After an intended behaviour change, run `baseline record <file>` and commit
+the new JSON along with the change (the diff of the JSON shows which ROMs moved).
+
+* `tools/NesTest/baselines/testroms.txt/.json`: all 290 `.nes` files of
+  [christopherpow/nes-test-roms](https://github.com/christopherpow/nes-test-roms) at commit `95d8f621`, which is also the layout of the
+  local `testroms/` folder (one ROM, `other/LINUSMUS.NES`, is not an iNES file and is recorded as an expected load error).
+* `tools/NesTest/baselines/library.txt/.json`: 300 games chosen by `baseline pick`: at least one game for each of the 100 mappers we
+  support that occur in the library (top-level zips first, then GoodNES `[!]` dumps from
+  `[NES] - GoodNES V3.23b\AlphaSorted` for mappers the top level lacks), the rest filled round-robin across mappers.
+  This file is useful only on a machine with that library; run it from anywhere with `--lib <root>`.
+
+## CI
+
+`.github/workflows/ci.yml` (Windows runner, .NET 11): builds `NesEmu.slnx` (core, desktop, tools; Android is not built), fetches
+nes-test-roms at the pinned commit, runs `nestest` against its golden log and `baseline check tools/NesTest/baselines/testroms.json`.
+The library baseline and the Mesen diff are local-only (they need the ROM library, and the diff needs Mesen).
+
+## Reproducing this run
+
+    # Mesen: unpack Mesen_2.1.1_Windows.zip to e.g. %TEMP%\mesen (any folder outside the repo)
+    cd C:\repos\nes
+    dotnet <worktree>\tools\NesTest\bin\Release\net11.0\NesTest.dll diff "X:\Emulators\Console\NES\Roms" --mesen %TEMP%\mesen\Mesen.exe --frames 3000 --out diffout --trace
+    # first RAM divergence with a longer trace, for the games that diverged in RAM:
+    NesTest diff @ramdiv.txt --mesen ... --ram-only --trace-frames 2 --out diffout-ram
+
+The full run took ~85 minutes on 24 cores (22 Mesen processes; the `--trace` second pass is the slow part, `emu.getState()` per
+instruction). Without `--trace` it is roughly half.

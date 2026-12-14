@@ -41,6 +41,8 @@ return args.Length == 0 ? Usage() : args[0] switch
     "rewindtest" => RewindTest.Run(args),
     "debugtest" => DebugTest.Run(args),
     "compat" => CompatTest.Run(args),
+    "diff" => DiffTest.Run(args),
+    "baseline" => Baseline.Run(args),
     "zappertest" => ZapperTest.Run(),
     "palettetest" => PaletteTest.Run(args),
     "pc10test" => PaletteTest.RunPc10(),

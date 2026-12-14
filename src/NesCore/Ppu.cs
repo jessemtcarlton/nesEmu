@@ -16,6 +16,8 @@ public sealed partial class Ppu
     /// <summary>When set, every pixel also records its 9-bit color index (emphasis&lt;&lt;6 | palette entry) in IndexBuffer (for the NTSC filter). Zero cost when off.</summary>
     [NonState] public bool CaptureIndices;
     [NonState] public readonly ushort[] IndexBuffer = new ushort[Width * Height];
+    /// <summary>Called at scanline 240 dot 0 (the point where Mesen 2 raises its endFrame event), mid-CPU-cycle; used by the differential-test harness. Null = no cost.</summary>
+    [NonState] public Action? FrameEndHook;
     /// <summary>NTSC subcarrier phase (in master clocks, 0..11) of scanline 0 of the current frame; each scanline adds 8.</summary>
     public int ColorPhase => _odd ? 8 : 0;
     public long FrameCount;
@@ -164,6 +166,7 @@ public sealed partial class Ppu
             _preventVbl = false;
             FrameCount++;
         }
+        else if (sl == 240 && dot == 0) FrameEndHook?.Invoke();
     }
 
     void RenderDot(int sl, int dot, bool pre)
