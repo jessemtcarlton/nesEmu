@@ -7,6 +7,7 @@ using Android.Runtime;
 using Android.Views;
 using Java.Nio;
 using NesCore;
+using NesCore.Audio;
 
 namespace NesAndroid;
 
@@ -56,6 +57,13 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     long _framesWritten;
     int _targetSamples;
     bool _audioPlaying;
+    SpeedAudio? _speedAudio;
+    bool _audioMuted, _wasRewindAudio;
+    /// <summary>Emulation speed percent while the fast-forward button is not held (100 normal; 75/50/25 = slow motion; 0 = unlimited).</summary>
+    public volatile int SpeedPercent = 100;
+    bool _pitchCorrect = true;
+    /// <summary>Keep the original pitch (time-stretched audio) at fast-forward / slow motion; off = muted at non-1x speeds.</summary>
+    public bool PitchCorrectAudio { get => _pitchCorrect; set { _pitchCorrect = value; if (_speedAudio != null) _speedAudio.PitchCorrect = value; } }
 
     public EmulatorHost(InputState input, string saveDir)
     {
@@ -73,6 +81,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         _audBuf = ByteBuffer.AllocateDirect(AudCap * 4)!;
         _audBuf.Order(ByteOrder.NativeOrder()!);
         _aud = (float*)JNIEnv.GetDirectBufferAddress(_audBuf.Handle);
+        _speedAudio = new SpeedAudio(Nes.Apu.SampleRate) { PitchCorrect = _pitchCorrect };
         InitMovies();
         _thread = new Thread(Loop) { IsBackground = true, Name = "Emulation" };
         _thread.Start();
@@ -280,13 +289,17 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         return (int)(uint)((uint)_framesWritten - played);
     }
 
-    void AudioWrite(int n)
+    void AudioWrite(float[] buf, int n)
     {
         if (_track == null || n <= 0) return;
-        for (int i = 0; i < n; i++) _aud[i] = _sampleBuf[i];
-        _audBuf!.Rewind();
-        int w = _track.Write(_audBuf, n * 4, WriteMode.NonBlocking); // excess is dropped if the buffer is full
-        if (w > 0) _framesWritten += w / 4;
+        for (int off = 0; off < n; off += AudCap)
+        {
+            int c = Math.Min(AudCap, n - off);
+            for (int i = 0; i < c; i++) _aud[i] = buf[off + i];
+            _audBuf!.Rewind();
+            int w = _track.Write(_audBuf, c * 4, WriteMode.NonBlocking); // excess is dropped if the buffer is full
+            if (w > 0) _framesWritten += w / 4;
+        }
         if (!_audioPlaying) { _track.Play(); _audioPlaying = true; }
     }
 
@@ -402,7 +415,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             bool running = Nes.IsLoaded && !_netHold && !UserPaused && !LifecyclePaused && Nes.Debugger is not { Broken: true };
             if (!running)
             {
-                if (wasRunning) { AudioPause(); wasRunning = false; }
+                if (wasRunning) { AudioPause(); wasRunning = false; _speedAudio?.ResetMeasure(); }
                 if (_redraw && !LifecyclePaused) { _redraw = false; Present(true); }
                 Thread.Sleep(16);
                 next = sw.ElapsedTicks; fpsStart = next; fpsCount = 0;
@@ -413,7 +426,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             int n;
             var np = Netplay;
             bool ff = np == null && _input.FastForwardHeld, present;
-            int ffPct = FastForwardPercent;
+            int speed = np != null ? 100 : ff ? FastForwardPercent : SpeedPercent; // 0 = unlimited
             bool frameDone = true;
             PortInput netIn = default;
             if (np != null)
@@ -429,7 +442,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 {
                     if (np != null && Netplay != np) continue; // disconnected meanwhile
                     // Rewind is suspended while a debugger is attached (its re-render would hit breakpoints) and during movies / netplay.
-                    if (Nes.Debugger == null && np == null && !Movies.Active && RewindTick()) { n = 0; present = true; }
+                    if (Nes.Debugger == null && np == null && !Movies.Active && RewindTick()) { n = 0; present = true; _wasRewindAudio = true; }
                     else
                     {
                         if (np != null) Nes.ApplyInput(netIn); else ApplyHostInput();
@@ -449,8 +462,21 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 Error?.Invoke("Emulation error: " + ex.Message);
                 continue;
             }
-            // Fast forward mutes audio (nothing is queued, the track simply runs dry); on release a short silent cushion is re-primed.
-            if (!ff) { if (_wasFf) PrimeAudio(); AudioWrite(n); }
+            // Audio: samples go through the time stretcher at the actual emulation speed (pitch preserved). Without
+            // pitch correction non-1x speeds are muted (the track runs dry) and a silent cushion is re-primed on return.
+            bool audible = speed == 100 || _pitchCorrect;
+            if (audible)
+            {
+                if (_audioMuted) PrimeAudio();
+                if (_wasRewindAudio) { _speedAudio!.Reset(); _wasRewindAudio = false; }
+                if (n > 0)
+                {
+                    double tempo = speed == 0 ? _speedAudio!.MeasureSpeed(sw.ElapsedTicks, freq, Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps) : speed / 100.0;
+                    var o = _speedAudio!.Process(_sampleBuf, n, tempo, out int m);
+                    AudioWrite(o, m);
+                }
+            }
+            _audioMuted = !audible;
             _wasFf = ff;
             BatteryTick();
             _redraw = false;
@@ -462,12 +488,9 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             if (t - fpsStart >= freq) { Fps = fpsCount * (float)freq / (t - fpsStart); fpsCount = 0; fpsStart = t; }
 
             double ft = freq / (Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps);
-            if (ff)
-            {
-                if (ffPct <= 0) { next = sw.ElapsedTicks; continue; } // max speed: no pacing
-                ft /= ffPct / 100.0;
-            }
-            else if (_track != null && !IsRewinding)
+            if (speed <= 0) { next = sw.ElapsedTicks; continue; } // unlimited: no pacing
+            ft /= speed / 100.0;
+            if (_track != null && !IsRewinding && audible)
             {
                 // nudge by audio queue fill: +-2% max
                 double err = (AudioQueued() - _targetSamples) / (double)_targetSamples;

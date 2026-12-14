@@ -126,11 +126,11 @@ public sealed partial class MainForm : Form
         emu.DropDownItems.Add(_frameAdvance);
         emu.DropDownItems.Add(new ToolStripSeparator());
         var speed = new ToolStripMenuItem("&Speed");
-        foreach (var (pct, name) in new[] { (50, "50%"), (100, "100%"), (200, "200%"), (0, "Unlimited") })
+        foreach (var (pct, name) in new[] { (25, "25% (slow motion)"), (50, "50% (slow motion)"), (75, "75% (slow motion)"), (100, "100%"), (200, "200%"), (0, "Unlimited") })
         {
             var it = new ToolStripMenuItem(name);
             int p = pct;
-            it.Click += (_, _) => { Host.SpeedPercent = p; _settings.Speed = p; UpdateSpeedChecks(); };
+            it.Click += (_, _) => SetSpeed(p);
             _speedItems[pct] = it;
             speed.DropDownItems.Add(it);
         }
@@ -156,6 +156,12 @@ public sealed partial class MainForm : Form
         _ffToggle.Click += (_, _) => ToggleFastForward();
         speed.DropDownItems.Add(_ffToggle);
         speed.DropDownItems.Add(new ToolStripMenuItem("Hold Tab = fast forward") { Enabled = false });
+        speed.DropDownItems.Add(new ToolStripSeparator());
+        var pitch = new ToolStripMenuItem("Pitch-corrected audio at non-1x speed") { CheckOnClick = true, Checked = _settings.PitchCorrectAudio, ToolTipText = "On: fast-forward / slow motion keep the original pitch (time-stretched). Off: muted." };
+        Host.PitchCorrectAudio = _settings.PitchCorrectAudio;
+        pitch.Click += (_, _) => Host.PitchCorrectAudio = _settings.PitchCorrectAudio = pitch.Checked;
+        speed.DropDownItems.Add(pitch);
+        speed.DropDownItems.Add(new ToolStripMenuItem("Toggle slow motion", null, (_, _) => ToggleSlowMo()) { ShortcutKeyDisplayString = "\\" });
         Host.FastForwardPercent = _settings.FastForwardSpeed;
         Host.FrameSkip = _settings.FrameSkip;
         emu.DropDownItems.Add(speed);
@@ -313,6 +319,22 @@ public sealed partial class MainForm : Form
         _ffToggle.Checked = Host.FastForwardLocked;
     }
 
+    int _slowMoPct = 50;
+
+    void SetSpeed(int pct)
+    {
+        if (pct is > 0 and < 100) _slowMoPct = pct;
+        Host.SpeedPercent = _settings.Speed = pct;
+        UpdateSpeedChecks();
+    }
+
+    /// <summary>Backslash: toggles between normal speed and the last chosen slow-motion speed (50% by default).</summary>
+    void ToggleSlowMo()
+    {
+        if (Host.SpeedPercent is > 0 and < 100) SetSpeed(100); else SetSpeed(_slowMoPct);
+        _statusLabel.Text = Host.SpeedPercent == 100 ? "Normal speed" : "Speed " + Host.SpeedPercent + "%";
+    }
+
     void ToggleFastForward()
     {
         Host.FastForwardLocked = !Host.FastForwardLocked;
@@ -371,6 +393,7 @@ public sealed partial class MainForm : Form
     {
         if (HandleDisplayKey(keyData)) return true;
         if (keyData == Keys.P) { TogglePause(); return true; }
+        if (keyData == Keys.Oem5) { ToggleSlowMo(); return true; }
         if (keyData == Keys.Oemtilde || keyData == (Keys.Shift | Keys.Tab)) { ToggleFastForward(); return true; }
         var ic = Host.Nes.InputConfig;
         bool padKeys = ic.Port1 is PortDevice.PowerPadA or PortDevice.PowerPadB || ic.Port2 is PortDevice.PowerPadA or PortDevice.PowerPadB; // digits are mat buttons then

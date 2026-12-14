@@ -32,6 +32,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "trace" => Trace(args),
     "wav" => AudioTools.Wav(args),
     "audiotest" => AudioTools.AudioTest(),
+    "stretchtest" => StretchTest.Run(args),
     "audioviewtest" => AudioViewTest.Run(),
     "fdstest" => FdsTest.Run(args),
     "mappertest" => MapperTest.Run(),

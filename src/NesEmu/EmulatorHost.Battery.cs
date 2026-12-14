@@ -59,6 +59,6 @@ public sealed partial class EmulatorHost
             Nes.Reset();
             ResetRewind();
         }
-        _audio?.Clear();
+        ClearAudio();
     }
 }

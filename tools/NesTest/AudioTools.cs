@@ -18,7 +18,7 @@ static class AudioTools
         return all.ToArray();
     }
 
-    static void WriteWav(string path, float[] s, int rate)
+    internal static void WriteWav(string path, float[] s, int rate)
     {
         using var fs = File.Create(path);
         using var w = new BinaryWriter(fs);
@@ -29,7 +29,7 @@ static class AudioTools
         foreach (var f in s) w.Write((short)Math.Clamp((int)Math.Round(f * 32767.0), -32768, 32767));
     }
 
-    static string Stats(float[] s)
+    internal static string Stats(float[] s)
     {
         double sum = 0, sq = 0, peak = 0;
         foreach (var f in s) { sum += f; sq += f * f; peak = Math.Max(peak, Math.Abs(f)); }

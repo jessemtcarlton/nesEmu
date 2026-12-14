@@ -1,6 +1,7 @@
 ﻿using System.Diagnostics;
 using System.Runtime.InteropServices;
 using NesCore;
+using NesCore.Audio;
 
 namespace NesEmu;
 
@@ -45,10 +46,18 @@ public sealed partial class EmulatorHost : IDisposable
     /// <summary>Mouse button state for the Arkanoid button (set by the display control).</summary>
     public volatile bool MouseButton;
     AudioOutput? _audio;
+    readonly SpeedAudio _speedAudio;
+    volatile bool _audioResetReq;
+    /// <summary>Keep the original pitch at fast-forward / slow motion (time-stretched audio); off = muted at non-1x speeds.</summary>
+    public bool PitchCorrectAudio { get => _speedAudio.PitchCorrect; set => _speedAudio.PitchCorrect = value; }
+    /// <summary>Flushes the device queue and (on the emulation thread) the time stretcher.</summary>
+    void ClearAudio() { _audio?.Clear(); _audioResetReq = true; }
     Thread? _thread;
     volatile bool _quit;
     int _stepReq, _skipRun;
     readonly float[] _sampleBuf = new float[8192];
+
+    public EmulatorHost() { _speedAudio = new SpeedAudio(Nes.Apu.SampleRate); }
 
     public bool IsLoaded => Nes.IsLoaded;
 
@@ -113,7 +122,7 @@ public sealed partial class EmulatorHost : IDisposable
             ResetRewind();
             lock (FrontLock) { Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4); CopyFrontExtras(); }
         }
-        _audio?.Clear();
+        ClearAudio();
     }
 
     /// <summary>Loads a ROM (throws on failure; the running state is untouched in that case).</summary>
@@ -146,7 +155,7 @@ public sealed partial class EmulatorHost : IDisposable
             Paused = false;
             Interlocked.Exchange(ref FramesRun, 0);
         }
-        _audio?.Clear();
+        ClearAudio();
     }
 
     public void SetInputConfig(InputConfig cfg) { lock (EmuLock) Nes.InputConfig = cfg; }
@@ -168,6 +177,7 @@ public sealed partial class EmulatorHost : IDisposable
             if (!Nes.IsLoaded || _netHold || ((Paused || Nes.Debugger is { Broken: true }) && !step))
             {
                 _audio?.Pump();
+                _speedAudio.ResetMeasure();
                 Thread.Sleep(5);
                 next = sw.ElapsedTicks; fpsStart = next; fpsCount = 0;
                 continue;
@@ -202,7 +212,14 @@ public sealed partial class EmulatorHost : IDisposable
                         else if (frameDone && !Movies.Active) RewindCapture();
                         if (frameDone) FdsTick();
                         int n = Nes.Apu.ReadSamples(_sampleBuf);
-                        if (n > 0 && !ff && speed == 100 && !Paused) _audio?.Enqueue(_sampleBuf, n);
+                        if (_audioResetReq) { _audioResetReq = false; _speedAudio.Reset(); }
+                        if (n > 0 && !Paused && _audio != null)
+                        {
+                            // tempo = actual emulation speed (unthrottled: measured); 1 passes straight through
+                            double tempo = speed == 0 ? _speedAudio.MeasureSpeed(sw.ElapsedTicks, freq, Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps) : speed / 100.0;
+                            var o = _speedAudio.Process(_sampleBuf, n, tempo, out int m);
+                            if (m > 0) _audio.Enqueue(o, m);
+                        }
                     }
                 }
             }
@@ -244,7 +261,7 @@ public sealed partial class EmulatorHost : IDisposable
 
             if (speed == 0) { next = sw.ElapsedTicks; continue; }
             double ft = freq / ((Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps) * speed / 100.0);
-            if (speed == 100 && !ff && !IsRewinding && _audio is { Available: true })
+            if (speed != 0 && !IsRewinding && _audio is { Available: true } && (speed == 100 || _speedAudio.PitchCorrect))
             {
                 // nudge by queue fill: target ~3 buffers; +-2% max
                 double err = (_audio.QueuedSamples - AudioOutput.TargetSamples) / (double)AudioOutput.TargetSamples;

@@ -35,7 +35,7 @@ public sealed partial class EmulatorHost
             ResetRewind();
             Paused = false;
         }
-        _audio?.Clear();
+        ClearAudio();
     }
 
     public void StartMoviePlayback(Movie movie, string? path, bool readOnly)
@@ -50,7 +50,7 @@ public sealed partial class EmulatorHost
             ResetRewind();
             Paused = false;
         }
-        _audio?.Clear();
+        ClearAudio();
     }
 
     /// <summary>Stops the movie; a recording (or a read+write playback that turned into one) is written to <see cref="MoviePath"/>.</summary>
@@ -150,7 +150,7 @@ public sealed partial class EmulatorHost
             Netplay = ses;
             lock (FrontLock) { Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4); CopyFrontExtras(); }
         }
-        _audio?.Clear();
+        ClearAudio();
         Notice?.Invoke($"Netplay started ({ses.Role}, vs {ses.PeerName}, input delay {ses.Delay} frames)");
     }
 

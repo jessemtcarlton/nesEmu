@@ -59,7 +59,7 @@ public partial class MainActivity : Activity
 {
     const int RequestOpen = 1, RequestPatch = 2, RequestBios = 3, RequestLibrary = 70;
     const string Prefs = "nesemu", PrefUri = "last_uri", PrefFps = "show_fps", PrefRewind = "rewind",
-        PrefFfSpeed = "ff_speed", PrefSkip = "frameskip", PrefZapper = "zapper", PrefNoSpriteLimit = "no_sprite_limit",
+        PrefFfSpeed = "ff_speed", PrefSpeed = "emu_speed", PrefPitchAudio = "pitch_audio", PrefSkip = "frameskip", PrefZapper = "zapper", PrefNoSpriteLimit = "no_sprite_limit",
         PrefPort1 = "port1", PrefPort2 = "port2", PrefExp = "expansion", PrefFourScore = "fourscore", PrefAutoDev = "auto_devices",
         PrefTurbo = "turbo_rate", PrefShowTurbo = "show_turbo", PrefMic = "mic_button";
     InputConfig _manualCfg;
@@ -116,6 +116,8 @@ public partial class MainActivity : Activity
             var p = GetSharedPreferences(Prefs, FileCreationMode.Private)!;
             _host.FastForwardPercent = p.GetInt(PrefFfSpeed, 300);
             _host.FrameSkip = p.GetInt(PrefSkip, -1);
+            _host.SpeedPercent = p.GetInt(PrefSpeed, 100);
+            _host.PitchCorrectAudio = p.GetBoolean(PrefPitchAudio, true);
             LoadInputPrefs(p);
         }
 
@@ -276,6 +278,8 @@ public partial class MainActivity : Activity
         st.Add(0, 7, 2, "Rewind enabled")!.SetCheckable(true)!.SetChecked(_host.RewindEnabled);
         st.Add(0, 27, 3, "Remove sprite limit")!.SetCheckable(true)!.SetChecked(_host.RemoveSpriteLimit);
         st.Add(0, 51, 4, "Fast-forward speed: " + (_host.FastForwardPercent == 0 ? "Max" : _host.FastForwardPercent / 100 + "x"));
+        st.Add(0, 53, 6, "Game speed: " + (_host.SpeedPercent == 100 ? "Normal" : _host.SpeedPercent + "% (slow motion)"));
+        st.Add(0, 54, 7, "Pitch-corrected audio at non-1x speed")!.SetCheckable(true)!.SetChecked(_host.PitchCorrectAudio);
         st.Add(0, 52, 5, "Frameskip: " + (_host.FrameSkip < 0 ? "Auto" : _host.FrameSkip.ToString()));
 
         BuildMovieNetplayMenu(m);
@@ -292,6 +296,16 @@ public partial class MainActivity : Activity
             case 1: OpenRomPicker(); break;
             case >= 800 and <= 807: OnInputMenu(id); break;
             case 51: HandleMenuId(_host.FastForwardPercent switch { 200 => 511, 300 => 512, 400 => 513, _ => 510 }); break;
+            case 53: HandleMenuId(_host.SpeedPercent switch { 100 => 531, 75 => 532, 50 => 533, _ => 530 }); break; // cycles 100 -> 75 -> 50 -> 25 -> 100
+            case >= 530 and <= 533:
+                _host.SpeedPercent = id switch { 531 => 75, 532 => 50, 533 => 25, _ => 100 };
+                GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutInt(PrefSpeed, _host.SpeedPercent)!.Apply();
+                Toast.MakeText(this, _host.SpeedPercent == 100 ? "Normal speed" : "Speed " + _host.SpeedPercent + "%", ToastLength.Short)!.Show();
+                break;
+            case 54:
+                _host.PitchCorrectAudio = !_host.PitchCorrectAudio;
+                GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutBoolean(PrefPitchAudio, _host.PitchCorrectAudio)!.Apply();
+                break;
             case 52: HandleMenuId(_host.FrameSkip switch { -1 => 521, 0 => 522, 1 => 523, 2 => 524, _ => 520 }); break;
             case >= 510 and <= 513:
                 _host.FastForwardPercent = id switch { 510 => 200, 511 => 300, 512 => 400, _ => 0 };

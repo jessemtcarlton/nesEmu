@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using NesCore.Display;
 
 namespace NesEmu;
@@ -15,6 +15,8 @@ public sealed class Settings
     public int Speed { get; set; } = 100;
     /// <summary>Fast-forward speed percent (0 = unlimited).</summary>
     public int FastForwardSpeed { get; set; }
+    /// <summary>Keep the original pitch (time-stretched audio) at fast-forward / slow motion; off = muted.</summary>
+    public bool PitchCorrectAudio { get; set; } = true;
     /// <summary>Frameskip 0-9, -1 = auto.</summary>
     public int FrameSkip { get; set; }
     /// <summary>Legacy (old settings files): Zapper port 0 = off, 1 or 2. Migrated to Port1/Port2 on load.</summary>

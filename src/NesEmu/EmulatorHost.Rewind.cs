@@ -34,7 +34,7 @@ public sealed partial class EmulatorHost
             IsRewinding = _wasRewinding = true;
             return true;
         }
-        if (_wasRewinding) { _wasRewinding = IsRewinding = false; _audio?.Clear(); }
+        if (_wasRewinding) { _wasRewinding = IsRewinding = false; ClearAudio(); }
         return false;
     }
 }
