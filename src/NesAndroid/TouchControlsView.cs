@@ -28,6 +28,11 @@ public sealed class TouchControlsView : View
 
     /// <summary>When true the overlay is not drawn (a gamepad is in use). Touch brings it back.</summary>
     public bool Hidden { get; set; }
+    /// <summary>0 = hide when a controller is used (touch brings it back), 1 = always shown, 2 = never shown (the on-screen
+    /// buttons do nothing; Zapper / paddle touches on the picture still work).</summary>
+    public int TouchMode { get; set; }
+    bool Off => TouchMode == 2;
+    bool _mouseGesture;
     /// <summary>Set while the menu panel is open: touches are ignored (and released) until cleared.</summary>
     public bool Blocked { get; set; }
 
@@ -130,7 +135,7 @@ public sealed class TouchControlsView : View
 
     protected override void OnDraw(Canvas canvas)
     {
-        if (Hidden) return;
+        if (Hidden || Off) return;
         if (PowerPadMode) { DrawPowerPad(canvas); DrawCommon(canvas); return; }
         // D-pad: plus shape
         float t = _dr * 0.36f;
@@ -291,6 +296,7 @@ public sealed class TouchControlsView : View
     int HitTest(float x, float y)
     {
         int m = 0;
+        if (Off) return 0;
         float ddx = x - _dx, ddy = y - _dy;
         if (PowerPadMode)
         {
@@ -388,10 +394,58 @@ public sealed class TouchControlsView : View
 
     static float Sq(float a, float b) => a * a + b * b;
 
+    static bool IsMouse(MotionEvent e) => (e.Source & InputSourceType.Mouse) == InputSourceType.Mouse && e.GetToolType(0) == MotionEventToolType.Mouse;
+
+    /// <summary>
+    /// Mouse over the game picture: Zapper aims at the pointer (left button fires), the Arkanoid paddle follows the pointer's X
+    /// (left button = paddle button). Returns false when the mouse is not used as a device (then it clicks like a finger).
+    /// </summary>
+    bool MouseDevice(MotionEvent e)
+    {
+        if (!ZapperMode && !PaddleMode) return false;
+        var action = e.ActionMasked;
+        float x = e.GetX(), y = e.GetY();
+        bool inside = GameToNes(x, y, out int nx, out int ny);
+        if (HitTest(x, y) != 0 && action == MotionEventActions.Down) return false; // a click on an on-screen button
+        bool primary = (e.ButtonState & MotionEventButtonState.Primary) != 0;
+        if (ZapperMode)
+        {
+            var g = Sampler;
+            if (g == null) return true;
+            if (_clearAim != null) RemoveCallbacks(_clearAim);
+            if (inside) { g.AimX = nx; g.AimY = ny; } else g.AimX = g.AimY = -1;
+            if (action == MotionEventActions.Down && primary && inside) g.Fire(4);
+            if (action == MotionEventActions.HoverExit) g.AimX = g.AimY = -1;
+        }
+        else
+        {
+            if (inside) _input.PaddleTouch = nx;
+            if (action is MotionEventActions.Down or MotionEventActions.Move) _input.PaddleButtonTouch = primary && (inside || _input.PaddleButtonTouch);
+            if (action is MotionEventActions.Up or MotionEventActions.Cancel or MotionEventActions.HoverExit) _input.PaddleButtonTouch = false;
+        }
+        return true;
+    }
+
+    public override bool OnHoverEvent(MotionEvent? e)
+    {
+        if (e != null && !Blocked && IsMouse(e) && MouseDevice(e)) return true;
+        return base.OnHoverEvent(e);
+    }
+
     public override bool OnTouchEvent(MotionEvent? e)
     {
         if (e == null) return false;
         if (Blocked) { ReleaseTouches(); return true; } // menu panel open: fingers already down here stay inert
+        if (IsMouse(e))
+        {
+            // a mouse press that starts on the game picture (Zapper / paddle) stays a device gesture until it is released
+            var ma = e.ActionMasked;
+            if (ma == MotionEventActions.Down) _mouseGesture = MouseDevice(e);
+            else if (_mouseGesture) MouseDevice(e);
+            bool was = _mouseGesture;
+            if (ma is MotionEventActions.Up or MotionEventActions.Cancel) _mouseGesture = false;
+            if (was) return true;
+        }
         var action = e.ActionMasked;
         if (action == MotionEventActions.Down && Hidden) { Hidden = false; Touched?.Invoke(); Invalidate(); }
         int skip = -1;

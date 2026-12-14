@@ -13,4 +13,8 @@
     <Compile Include="..\..\src\NesEmu\Settings.cs" Link="NesEmu\Settings.cs" />
     <Compile Include="..\..\src\NesEmu\LibrarySettings.cs" Link="NesEmu\LibrarySettings.cs" />
   </ItemGroup>
+  <!-- the Android app's controller mapping model (plain C#, no Android types), for androidinputtest -->
+  <ItemGroup>
+    <Compile Include="..\..\src\NesAndroid\InputMap.cs" Link="NesAndroid\InputMap.cs" />
+  </ItemGroup>
 </Project>

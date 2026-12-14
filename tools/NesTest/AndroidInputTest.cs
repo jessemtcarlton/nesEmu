@@ -1,0 +1,388 @@
+using NesAndroid;
+using NesCore;
+
+/// <summary>
+/// Android controller mapping (src/NesAndroid/InputMap.cs, compiled in): defaults == the old fixed behaviour, migration of
+/// old map{p}_{i} preferences, multi-binding, combo hotkeys, player assignment by descriptor across reorder / hot-plug,
+/// keyboards, dead zone, capture and serialization.
+/// </summary>
+static class AndroidInputTest
+{
+    sealed class Store : IInputStore
+    {
+        public readonly Dictionary<string, object> D = new();
+        public bool Contains(string key) => D.ContainsKey(key);
+        public string? GetString(string key) => D.TryGetValue(key, out var v) ? v as string : null;
+        public int GetInt(string key, int def) => D.TryGetValue(key, out var v) && v is int i ? i : def;
+        public void PutString(string key, string? value) { if (value == null) D.Remove(key); else D[key] = value; }
+        public void Commit() { }
+    }
+
+    // ---------------------------------------------------------------- the old resolver (GamepadInput.cs before the rework)
+    const int OldRewindBit = 0x100, OldFfBit = 0x200, OldTurboA = 0x400, OldTurboB = 0x800, OldMenu = 0x1000;
+
+    static int OldDefault(int k) => k switch
+    {
+        AKey.DpadUp => 0, AKey.DpadDown => 1, AKey.DpadLeft => 2, AKey.DpadRight => 3,
+        AKey.ButtonB or AKey.ButtonY => 4, AKey.ButtonA or AKey.ButtonX => 5,
+        AKey.Select => 6, AKey.Start => 7, AKey.L1 => 8, AKey.Mode => 9, AKey.R1 => 10, _ => -1,
+    };
+
+    static int OldResolve(int[] keys, int k)
+    {
+        if (k == 0) return -1;
+        for (int i = 0; i < 13; i++) if (keys[i] == k) return i;
+        return OldDefault(k);
+    }
+
+    static int OldBit(int a) => a switch
+    {
+        0 => Controller.Up, 1 => Controller.Down, 2 => Controller.Left, 3 => Controller.Right, 4 => Controller.A, 5 => Controller.B,
+        6 => Controller.Select, 7 => Controller.Start, 8 => OldRewindBit, 9 => OldMenu, 10 => OldFfBit, 11 => OldTurboA, 12 => OldTurboB, _ => 0,
+    };
+
+    static int OldKeyboardBit(int k) => k switch
+    {
+        AKey.DpadUp or AKey.W => Controller.Up, AKey.DpadDown or AKey.S => Controller.Down,
+        AKey.DpadLeft or AKey.A => Controller.Left, AKey.DpadRight or AKey.D => Controller.Right,
+        AKey.X => Controller.A, AKey.Z => Controller.B, AKey.Enter or AKey.NumpadEnter => Controller.Start,
+        AKey.ShiftRight or AKey.ShiftLeft or AKey.Space => Controller.Select, _ => 0,
+    };
+
+    static void OldBind(int[] keys, int action, int k) { for (int i = 0; i < 13; i++) if (keys[i] == k) keys[i] = 0; keys[action] = k; }
+
+    /// <summary>Everything one held pad key does through the new router, in the old bit layout.</summary>
+    static int NewPadPress(InputRouter r, InputDev d, int k, int player)
+    {
+        int menu = 0;
+        r.HotkeyPressed = h => { if (h == HotkeyAction.Menu) menu = OldMenu; };
+        r.Input(d, InputRef.Key(k), true);
+        var o = r.Output;
+        int bits = o[player] | (o.Rewind ? OldRewindBit : 0) | (o.FastForward ? OldFfBit : 0) | menu;
+        int t = (o.Turbo >> (player * 2)) & 3;
+        if ((t & 1) != 0) bits |= OldTurboA;
+        if ((t & 2) != 0) bits |= OldTurboB;
+        r.Input(d, InputRef.Key(k), false);
+        r.HotkeyPressed = null;
+        return bits;
+    }
+
+    public static int Run()
+    {
+        int fail = 0;
+        void Check(string name, bool ok, string extra = "") { Console.WriteLine($"{(ok ? "ok  " : "FAIL")} {name} {extra}"); if (!ok) fail++; }
+
+        // ---- defaults == old behaviour (pad keys, keyboard keys, stick / hat)
+        {
+            var r = new InputRouter(new InputSettings());
+            var pad = r.Device("p5", "descA", "Pad A", DevKind.Pad);
+            var kb = r.Device("k1", "kbd", "Keyboard", DevKind.Keyboard);
+            int bad = 0, badKb = 0;
+            var none = new int[13];
+            for (int k = 1; k < 300; k++)
+            {
+                int ob = OldResolve(none, k) is int a and >= 0 ? OldBit(a) : 0;
+                if (NewPadPress(r, pad, k, 0) != ob) bad++;
+                int okb = OldKeyboardBit(k);
+                r.Input(kb, InputRef.Key(k), true);
+                int nkb = r.Output.P1 | (r.Output.FastForward || r.Output.Rewind ? 0x1000 : 0);
+                r.Input(kb, InputRef.Key(k), false);
+                // the keyboard had no hotkeys before; the default hotkeys are pad buttons, which keyboards do not send
+                if (nkb != okb && !(k >= AKey.ButtonA && k <= AKey.Mode)) badKb++;
+            }
+            Check("defaults: pad keys 1-299 = old resolver", bad == 0, $"({bad} differ)");
+            Check("defaults: keyboard keys 1-299 = old fixed keys", badKb == 0, $"({badKb} differ)");
+            int Stick(int axis, float v)
+            {
+                r.Axis(pad, axis, v);
+                int b = r.Output.P1;
+                r.Axis(pad, axis, 0);
+                return b;
+            }
+            Check("defaults: stick / hat directions (0.5 threshold)",
+                Stick(AKey.AxisX, -0.6f) == Controller.Left && Stick(AKey.AxisX, 0.6f) == Controller.Right &&
+                Stick(AKey.AxisY, -0.6f) == Controller.Up && Stick(AKey.AxisY, 0.6f) == Controller.Down &&
+                Stick(AKey.HatX, -1f) == Controller.Left && Stick(AKey.HatY, 1f) == Controller.Down &&
+                Stick(AKey.AxisX, 0.4f) == 0);
+            Check("defaults: pad claimed P1, keyboard on P1", r.PadPlayer(pad, false) == 0 && r.KbPlayers(kb).SequenceEqual(new[] { 0 }));
+        }
+
+        // ---- migration from v1 preferences (random old maps, compared with the old resolver key by key)
+        {
+            var rnd = new Random(1234);
+            int[] pool = { AKey.ButtonA, AKey.ButtonB, AKey.ButtonX, AKey.ButtonY, AKey.L1, AKey.R1, AKey.L2, AKey.R2, AKey.Select, AKey.Start,
+                           AKey.Mode, AKey.ThumbL, AKey.ThumbR, AKey.DpadUp, AKey.DpadDown, AKey.DpadLeft, AKey.DpadRight, AKey.ButtonC, AKey.ButtonZ };
+            int mismatches = 0, cases = 0;
+            for (int trial = 0; trial < 300; trial++)
+            {
+                var maps = new int[2][];
+                var st = new Store();
+                for (int p = 0; p < 2; p++)
+                {
+                    maps[p] = new int[13];
+                    int n = rnd.Next(0, 6);
+                    for (int j = 0; j < n; j++)
+                    {
+                        int act = rnd.Next(13);
+                        if (p > 0 && act is 8 or 9 or 10) act = rnd.Next(8); // other players' old hotkeys are global now (checked separately)
+                        OldBind(maps[p], act, pool[rnd.Next(pool.Length)]);
+                    }
+                    for (int i = 0; i < 13; i++) if (maps[p][i] != 0 || rnd.Next(2) == 0) st.D[$"map{p}_{i}"] = maps[p][i];
+                }
+                var r = new InputRouter(InputSettings.Load(st));
+                var p1 = r.Device("p1", "d1", "one", DevKind.Pad);
+                var p2 = r.Device("p2", "d2", "two", DevKind.Pad);
+                r.Input(p1, InputRef.Key(AKey.ButtonC + 50), true); r.Input(p1, InputRef.Key(AKey.ButtonC + 50), false); // claim P1
+                r.Input(p2, InputRef.Key(AKey.ButtonC + 50), true); r.Input(p2, InputRef.Key(AKey.ButtonC + 50), false); // claim P2
+                for (int p = 0; p < 2; p++)
+                    foreach (int k in pool)
+                    {
+                        int a = OldResolve(maps[p], k);
+                        int ob = a >= 0 ? OldBit(a) : 0;
+                        int nb = NewPadPress(r, p == 0 ? p1 : p2, k, p);
+                        // hotkeys are global now: P1's map decides which default hotkey keys were taken over,
+                        // and a custom hotkey of any player works on every pad. Compare game buttons for P2 only where P1 agrees.
+                        int hotMask = OldRewindBit | OldFfBit | OldMenu;
+                        if (p == 0) { if (nb != ob) { mismatches++; if (mismatches < 4) Console.WriteLine($"     P1 key {k}: old {ob:X} new {nb:X} map [{string.Join(",", maps[0])}]"); } }
+                        else if ((nb & ~hotMask) != (ob & ~hotMask)) { mismatches++; if (mismatches < 4) Console.WriteLine($"     P2 key {k}: old {ob:X} new {nb:X}"); }
+                        cases++;
+                    }
+            }
+            Check("migration: random old maps resolve like the old code", mismatches == 0, $"({cases} key checks, {mismatches} differ)");
+
+            var s2 = new Store();
+            s2.D["map0_4"] = AKey.ButtonX;   // A = pad X (takes X away from B)
+            s2.D["map0_8"] = AKey.L2;        // rewind = L2 (L1 keeps rewinding: defaults stay for unbound keys)
+            s2.D["map0_11"] = AKey.R1;       // turbo A = R1 (no more fast forward on R1)
+            s2.D["slot0"] = "descB"; s2.D["slot1"] = "descA";
+            var set = InputSettings.Load(s2);
+            Check("migration: custom key moved from B to A", set.Pad[0][(int)GameAction.A][0].Equals(new Binding(InputRef.Key(AKey.ButtonX)))
+                && !set.Pad[0][(int)GameAction.B].Contains(new Binding(InputRef.Key(AKey.ButtonX))));
+            Check("migration: hotkeys", set.Hot[(int)HotkeyAction.Rewind].Contains(new Binding(InputRef.Key(AKey.L2)))
+                && set.Hot[(int)HotkeyAction.Rewind].Contains(new Binding(InputRef.Key(AKey.L1)))
+                && set.Hot[(int)HotkeyAction.FastForward].Count == 0
+                && set.Pad[0][(int)GameAction.TurboA].Contains(new Binding(InputRef.Key(AKey.R1))));
+            Check("migration: slot descriptors kept", set.Slots[0].PadDesc == "descB" && set.Slots[1].PadDesc == "descA" && !set.Slots[0].Locked);
+            // first v2 save materializes the same table; a reload gives the same result
+            set.SaveAll(s2);
+            var again = InputSettings.Load(s2);
+            bool same = true;
+            for (int p = 0; p < 4; p++) same &= again.Pad[p].Serialize() == set.Pad[p].Serialize() && again.Kb[p].Serialize() == set.Kb[p].Serialize();
+            same &= again.Hot.Serialize() == set.Hot.Serialize();
+            Check("v2 save / load round trip", same && s2.GetString("input_v") == "2");
+            Check("v2 ignores old map keys once saved", InputSettings.Load(s2).Pad[0].Serialize() == set.Pad[0].Serialize());
+        }
+
+        // ---- serialization details
+        {
+            var t = InputSettings.DefaultPad();
+            t.Set((int)GameAction.A, 5, new Binding(InputRef.Axis(AKey.RTrigger, 1)), true);
+            var text = t.Serialize();
+            var back = BindingTable.Parse(text, InputSettings.DefaultPad());
+            Check("table text round trip", back.Serialize() == text, text.Length > 60 ? text[..60] + "…" : text);
+            var hot = InputSettings.DefaultHot();
+            hot.Set((int)HotkeyAction.Screenshot, 0, new Binding(InputRef.Axis(AKey.AxisY, 1), InputRef.Key(AKey.R1)), false);
+            var hb = BindingTable.Parse(hot.Serialize(), InputSettings.DefaultHot());
+            Check("combo with an axis part round trip", hb[(int)HotkeyAction.Screenshot][0].Equals(new Binding(InputRef.Key(AKey.R1), InputRef.Axis(AKey.AxisY, 1))),
+                hot.Serialize().Split(';').First(x => x.StartsWith("screenshot")));
+            var junk = BindingTable.Parse("up=k19,zz,a1-;bogus=k5;b=;start=m1", InputSettings.DefaultPad());
+            Check("tolerant parse (junk skipped, missing ids keep defaults, empty = cleared)",
+                junk[(int)GameAction.Up].Count == 2 && junk[(int)GameAction.B].Count == 0 && junk[(int)GameAction.Start][0].Parts[0] == InputRef.Mouse(1)
+                && junk[(int)GameAction.A].Count == 2);
+            var excl = InputSettings.DefaultPad();
+            excl.Set((int)GameAction.TurboB, 0, new Binding(InputRef.Key(AKey.ButtonX)), true);
+            Check("binding a button to another NES button moves it", excl[(int)GameAction.B].Count == 1 && excl[(int)GameAction.TurboB].Count == 1);
+        }
+
+        // ---- multi-binding
+        {
+            var s = new InputSettings();
+            s.Pad[0].Set((int)GameAction.A, 2, new Binding(InputRef.Axis(AKey.RTrigger, 1)), true);
+            var r = new InputRouter(s);
+            var d = r.Device("p1", "d", "pad", DevKind.Pad);
+            r.Input(d, InputRef.Key(AKey.ButtonB), true);
+            bool a1 = r.Output.P1 == Controller.A;
+            r.Axis(d, AKey.RTrigger, 0.9f);
+            r.Input(d, InputRef.Key(AKey.ButtonB), false);
+            bool a2 = r.Output.P1 == Controller.A; // still held through the trigger
+            r.Axis(d, AKey.RTrigger, 0.1f);
+            Check("multi-binding: two inputs for A, either holds it", a1 && a2 && r.Output.P1 == 0);
+            s.DeadZone = 0.3f;
+            r.Axis(d, AKey.AxisX, 0.35f);
+            bool dz = r.Output.P1 == Controller.Right;
+            r.Axis(d, AKey.AxisX, 0.2f);
+            Check("dead zone setting", dz && r.Output.P1 == 0);
+            // trigger resting at -1 is not a press of "LT-"
+            var d2 = r.Device("p2", "d2", "pad2", DevKind.Pad);
+            int raw = 0;
+            r.Raw = (_, _, down) => { if (down) raw++; };
+            r.Axis(d2, AKey.LTrigger, -1f);
+            r.Axis(d2, AKey.LTrigger, -1f);
+            Check("axis resting at -1 is not a press", raw == 0);
+            r.Axis(d2, AKey.LTrigger, 1f);
+            Check("...but pulling it is", raw == 1);
+            r.Raw = null;
+            // turbo bits
+            s.Pad[0].Set((int)GameAction.TurboB, 0, new Binding(InputRef.Key(AKey.L2)), true);
+            r.Input(d, InputRef.Key(AKey.L2), true);
+            Check("turbo B on P1", r.Output.Turbo == 2 && r.Output.P1 == 0);
+            r.Input(d, InputRef.Key(AKey.L2), false);
+        }
+
+        // ---- combo hotkeys
+        {
+            var s = new InputSettings();
+            s.Hot.Set((int)HotkeyAction.Screenshot, 0, new Binding(InputRef.Key(AKey.Select), InputRef.Key(AKey.R1)), false);
+            var r = new InputRouter(s);
+            var d = r.Device("p1", "d", "pad", DevKind.Pad);
+            var fired = new List<HotkeyAction>();
+            r.HotkeyPressed = fired.Add;
+            r.Input(d, InputRef.Key(AKey.Select), true);
+            bool selFirst = r.Output.P1 == Controller.Select;
+            r.Input(d, InputRef.Key(AKey.R1), true);
+            bool shot = fired.SequenceEqual(new[] { HotkeyAction.Screenshot });
+            bool noFf = !r.Output.FastForward; // R1 alone is fast forward, but the longer combo wins
+            bool selSup = r.Output.P1 == 0;    // Select taken by the combo
+            r.Input(d, InputRef.Key(AKey.R1), false);
+            bool stillSup = r.Output.P1 == 0;  // until Select itself is released
+            r.Input(d, InputRef.Key(AKey.Select), false);
+            r.Input(d, InputRef.Key(AKey.R1), true);
+            bool ff = r.Output.FastForward && fired.Count == 1;
+            r.Input(d, InputRef.Key(AKey.R1), false);
+            Check("combo: Select+R1 screenshot beats R1 fast forward", selFirst && shot && noFf && selSup && stillSup && ff && !r.Output.FastForward);
+            // R1 first, then Select: fast forward is running, the combo still fires
+            r.Input(d, InputRef.Key(AKey.R1), true);
+            r.Input(d, InputRef.Key(AKey.Select), true);
+            Check("combo: other press order", fired.Count == 2 && fired[1] == HotkeyAction.Screenshot);
+            r.ReleaseAll();
+            // hold-type combo
+            s.Hot.Set((int)HotkeyAction.Rewind, 0, new Binding(InputRef.Key(AKey.Select), InputRef.Key(AKey.L1)), false);
+            s.Hot[(int)HotkeyAction.Rewind].RemoveAll(b => !b.IsCombo);
+            r.Input(d, InputRef.Key(AKey.L1), true);
+            bool noRw = !r.Output.Rewind;
+            r.Input(d, InputRef.Key(AKey.Select), true);
+            bool rw = r.Output.Rewind;
+            r.Input(d, InputRef.Key(AKey.L1), false);
+            Check("combo: hold hotkey active while the combo is held", noRw && rw && !r.Output.Rewind);
+            r.ReleaseAll();
+            // monitoring (setup screen): no hotkeys
+            r.Monitoring = true;
+            r.Input(d, InputRef.Key(AKey.Mode), true);
+            r.Input(d, InputRef.Key(AKey.Mode), false);
+            Check("monitoring: hotkeys do not fire", fired.Count == 2);
+            r.Monitoring = false;
+            // conflicts
+            s.Pad[0].Set((int)GameAction.B, 0, new Binding(InputRef.Key(AKey.R1)), true);
+            var c = s.Conflicts(2);
+            Check("conflict: hotkey input that is also a game button", c.Any(x => x.Contains("Fast forward") && x.Contains("P1 B")), string.Join(" | ", c));
+            Check("conflict note per hotkey row", s.HotkeyConflict((int)HotkeyAction.FastForward, 2) != null && s.HotkeyConflict((int)HotkeyAction.Screenshot, 2) == null);
+        }
+
+        // ---- capture
+        {
+            var one = new BindCapture(false);
+            Check("capture: single = first press", one.Feed(InputRef.Key(AKey.ButtonA), true)?.ToString() == "k96");
+            var combo = new BindCapture(true);
+            bool a = combo.Feed(InputRef.Key(AKey.ButtonA), false) == null; // release of something held before the capture
+            bool b = combo.Feed(InputRef.Key(AKey.Select), true) == null;
+            bool c = combo.Feed(InputRef.Key(AKey.R1), true) == null;
+            var res = combo.Feed(InputRef.Key(AKey.R1), false);
+            Check("capture: combo = everything held until the first release", a && b && c && res != null && res.Equals(new Binding(InputRef.Key(AKey.R1), InputRef.Key(AKey.Select))));
+        }
+
+        // ---- player assignment by descriptor: reorder, hot-plug, locks, swap, forget
+        {
+            var st = new Store();
+            var s = new InputSettings();
+            var r = new InputRouter(s);
+            r.SlotsChanged = () => s.SaveSlots(st);
+            void Press(InputDev d) { r.Input(d, InputRef.Key(AKey.ButtonA), true); r.Input(d, InputRef.Key(AKey.ButtonA), false); }
+            var a = r.Device("p10", "descA", "Pad A", DevKind.Pad);
+            var b = r.Device("p11", "descB", "Pad B", DevKind.Pad);
+            Press(b); Press(a);
+            Check("first press claims: B = P1, A = P2", r.PadPlayer(b, false) == 0 && r.PadPlayer(a, false) == 1);
+            // both disconnect; they come back with new ids, A first
+            r.Disconnected("p10"); r.Disconnected("p11");
+            var a2 = r.Device("p20", "descA", "Pad A", DevKind.Pad);
+            var b2 = r.Device("p21", "descB", "Pad B", DevKind.Pad);
+            Press(a2);
+            Check("reconnect in another order: A gets its P2 back", r.PadPlayer(a2, false) == 1);
+            Press(b2);
+            Check("...and B its P1", r.PadPlayer(b2, false) == 0);
+            // persisted: a new router (app restart) keeps the descriptors
+            var r2 = new InputRouter(InputSettings.Load(st));
+            var a3 = r2.Device("p30", "descA", "Pad A", DevKind.Pad);
+            r2.Input(a3, InputRef.Key(AKey.ButtonA), true);
+            Check("restart: A still P2", r2.PadPlayer(a3, false) == 1);
+            // third pad with two players: ignored, but a Four Score opens P3
+            var c = r.Device("p22", "descC", "Pad C", DevKind.Pad);
+            Press(c);
+            bool none3 = r.PadPlayer(c, false) == -1;
+            r.PlayerCount = 4;
+            Press(c);
+            Check("third pad: no player with 2, P3 with 4", none3 && r.PadPlayer(c, false) == 2);
+            r.PlayerCount = 2;
+            // P1 (auto) unplugged: the other connected pad slides to P1 (old behaviour)
+            r.Disconnected("p21");
+            Check("P1 unplugged: P2's pad becomes P1", r.PadPlayer(a2, false) == 0 && s.Slots[1].PadDesc == "descB");
+            // lock: assign B to P1 explicitly; A is moved out
+            var b4 = r.Device("p23", "descB", "Pad B", DevKind.Pad);
+            r.AssignToPlayer(b4, 0);
+            Press(a2);
+            Check("assign B to P1: A gets P2", r.PadPlayer(b4, false) == 0 && r.PadPlayer(a2, false) == 1 && s.Slots[0].Locked);
+            // B unplugged: P1 stays reserved for it, A stays P2, a new pad D cannot take P1
+            r.Disconnected("p23");
+            var dd = r.Device("p24", "descD", "Pad D", DevKind.Pad);
+            Press(dd);
+            Check("locked P1 survives unplug (no slide, no stealing)", r.PadPlayer(a2, false) == 1 && r.PadPlayer(dd, false) == -1 && s.Slots[0].PadDesc == "descB");
+            Check("describe disconnected", r.Describe(0).Contains("Pad B (disconnected)"), r.Describe(0));
+            // B is back with a new id: P1 at once (locked devices need no press)
+            var b5 = r.Device("p25", "descB", "Pad B", DevKind.Pad);
+            r.Recompute();
+            Check("locked pad back: P1 without a press", r.PadPlayer(b5, false) == 0);
+            r.Swap(0, 1);
+            Check("swap P1 / P2", r.PadPlayer(a2, false) == 0 && r.PadPlayer(b5, false) == 1 && s.Slots[1].Locked && !s.Slots[0].Locked);
+            r.Forget(1);
+            Check("forget: B unassigned until it presses again", r.PadPlayer(b5, false) == -1 && s.Slots[1].PadDesc == null);
+            Press(b5);
+            Check("...then takes the free P2", r.PadPlayer(b5, false) == 1);
+            var re = InputSettings.Load(st);
+            Check("slots persisted", re.Slots[0].PadDesc == "descA" && re.Slots[1].PadDesc == "descB" && !re.Slots[1].Locked);
+        }
+
+        // ---- keyboards
+        {
+            var s = new InputSettings();
+            var r = new InputRouter(s);
+            var k1 = r.Device("k1", "kb1", "Keyboard 1", DevKind.Keyboard);
+            var k2 = r.Device("k2", "kb2", "Keyboard 2", DevKind.Keyboard);
+            r.Input(k2, InputRef.Key(AKey.X), true);
+            bool anyP1 = r.Output.P1 == Controller.A;
+            r.Input(k2, InputRef.Key(AKey.X), false);
+            // a second keyboard profile: P2 on IJKL from the same keyboard
+            s.Kb[1].Set((int)GameAction.Up, 0, new Binding(InputRef.Key(37)), true); // I
+            r.Input(k1, InputRef.Key(37), true);
+            bool p2 = r.Output.P2 == Controller.Up && r.Output.P1 == 0;
+            r.Input(k1, InputRef.Key(37), false);
+            // keyboard 2 assigned to P2: only P2 from it, with P2's keyboard profile; keyboard 1 still P1 (+P2 profile)
+            r.AssignToPlayer(k2, 1);
+            r.Input(k2, InputRef.Key(AKey.X), true);
+            bool k2NotP1 = r.Output.P1 == 0;
+            r.Input(k2, InputRef.Key(AKey.X), false);
+            r.Input(k2, InputRef.Key(37), true);
+            bool k2p2 = r.Output.P2 == Controller.Up;
+            r.Input(k2, InputRef.Key(37), false);
+            Check("keyboards: any keyboard = P1, second profile, assigned keyboard", anyP1 && p2 && k2NotP1 && k2p2);
+            var m = r.Device("m3", "mouse", "Mouse", DevKind.Mouse);
+            s.Kb[0].Set((int)GameAction.B, 0, new Binding(InputRef.Mouse(AKey.MouseSecondary)), true);
+            bool consumed = r.Input(m, InputRef.Mouse(AKey.MouseSecondary), true);
+            Check("mouse button bound to B", consumed && r.Output.P1 == Controller.B);
+            r.Input(m, InputRef.Mouse(AKey.MouseSecondary), false);
+            Check("unbound keyboard key is not consumed (Back still works)", !r.Input(k1, InputRef.Key(AKey.Back), true));
+            Check("describe P1", r.Describe(0) == "Touch + any controller + any keyboard", r.Describe(0));
+        }
+
+        Console.WriteLine(fail == 0 ? "androidinputtest: all passed" : $"androidinputtest: {fail} FAILED");
+        return fail == 0 ? 0 : 1;
+    }
+}

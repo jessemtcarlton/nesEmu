@@ -181,8 +181,9 @@ public partial class MainActivity : Activity
         menu.Focusable = false; // touch opener; pads use their "Open menu" button
         _menuButton = menu;
         GamepadInput.Init(this, _input);
-        GamepadInput.MenuRequested = () => OpenMenu();
+        GamepadInput.HotkeyPressed = OnHotkey;
         GamepadInput.PadUsed = GamepadUsed;
+        ApplyTouchMode();
 
         _openButton = new Button(this) { Text = "Open ROM" };
         _openButton.Click += (_, _) => OpenRomPicker();
@@ -260,6 +261,8 @@ public partial class MainActivity : Activity
             catch { _displayListener = null; }
         ApplyImmersive();
         RefreshGameTitle(); // a patched game may have been renamed in the library
+        GamepadInput.Monitoring = false;
+        ApplyTouchMode(); // may have been changed on the controller setup screen
         _host.LifecyclePaused = false;
         UpdateOpenButton();
         ScheduleFps();
@@ -279,7 +282,7 @@ public partial class MainActivity : Activity
         if (_displayListener != null)
             try { ((Android.Hardware.Display.DisplayManager)GetSystemService(DisplayService)!).UnregisterDisplayListener(_displayListener); } catch { }
         if (NesAndroid.Debug.DebugHub.Host == _host) NesAndroid.Debug.DebugHub.Host = null;
-        GamepadInput.MenuRequested = null; GamepadInput.PadUsed = null;
+        GamepadInput.HotkeyPressed = null; GamepadInput.PadUsed = null;
         _host.Stop();
         base.OnDestroy();
     }
@@ -655,8 +658,48 @@ public partial class MainActivity : Activity
     // ------------------------------------------------------------ gamepad / keyboard
     void GamepadUsed()
     {
-        if (!_controls.Hidden) { _controls.Hidden = true; _controls.Invalidate(); }
+        if (GamepadInput.Settings.TouchMode == 0 && !_controls.Hidden) { _controls.Hidden = true; _controls.Invalidate(); }
     }
+
+    /// <summary>On-screen controls: hide when a controller is used (default), always shown, or never shown.</summary>
+    void ApplyTouchMode()
+    {
+        int m = GamepadInput.Settings.TouchMode;
+        _controls.TouchMode = m;
+        if (m == 1 && _controls.Hidden) _controls.Hidden = false;
+        _controls.Invalidate();
+    }
+
+    int _stateSlot = 1;
+
+    /// <summary>Hotkeys from a controller / keyboard (InputMap.cs). Hold-type ones (fast forward, rewind, mic) arrive through InputState.</summary>
+    void OnHotkey(HotkeyAction h)
+    {
+        if (_destroyed) return;
+        switch (h)
+        {
+            case HotkeyAction.Menu: OpenMenu(); break;
+            case HotkeyAction.Pause: if (_host.IsLoaded) TogglePause(); break;
+            case HotkeyAction.FastForwardToggle:
+                _input.FastForwardLatched = !_input.FastForwardLatched;
+                Toast.MakeText(this, _input.FastForwardLatched ? "Fast forward on" : "Fast forward off", ToastLength.Short)!.Show();
+                break;
+            case HotkeyAction.SaveState: if (_host.IsLoaded && !_host.NetplayActive) DoState(_stateSlot, save: true); break;
+            case HotkeyAction.LoadState: if (_host.IsLoaded && !_host.NetplayActive) DoState(_stateSlot, save: false); break;
+            case HotkeyAction.NextSlot:
+            case HotkeyAction.PrevSlot:
+                _stateSlot = (_stateSlot - 1 + (h == HotkeyAction.NextSlot ? 1 : StateSlots - 1)) % StateSlots + 1;
+                var t = _host.StateTime(_stateSlot);
+                Toast.MakeText(this, "State slot " + _stateSlot + (t == null ? " (empty)" : " (" + t.Value.ToString("g") + ")"), ToastLength.Short)!.Show();
+                break;
+            case HotkeyAction.Screenshot: TakeScreenshot(); break;
+            case HotkeyAction.Reset: if (_host.IsLoaded) { _host.Reset(); Toast.MakeText(this, "Reset", ToastLength.Short)!.Show(); } break;
+            case HotkeyAction.VsCoin: if (_host.Nes.Vs != null) InsertVsCoin(); break;
+        }
+    }
+
+    /// <summary>State slots shown in the menu (and cycled by the slot hotkeys).</summary>
+    const int StateSlots = 3;
 
     public override bool DispatchKeyEvent(KeyEvent? e)
     {
