@@ -169,7 +169,13 @@ public sealed partial class Ppu
             _preventVbl = false;
             FrameCount++;
         }
-        else if (sl == 240 && dot == 0) FrameEndHook?.Invoke();
+        else if (sl == 240 && dot == 0)
+        {
+            // vblank: the address bus goes back to V (Mesen 2 sets it at scanline 240; an MMC3 then sees no new A12 rise
+            // when a later $2006 write points V at $3F00 with A12 already high, Kid Klown)
+            _nes.Mapper.PpuAddressChanged((ushort)(V & 0x3FFF));
+            FrameEndHook?.Invoke();
+        }
 
         // end of the dot (Mesen 2 UpdateState order): rendering-enable pipeline, delayed $2006 V update, delayed $2007 increment
         if (_rend2 && !_rend1 && (sl < 240 || sl == _preLine))

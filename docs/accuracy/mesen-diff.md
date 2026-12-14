@@ -225,7 +225,7 @@ concurrently for AccuracyCoin), except the one-line mapper 225/228 fix noted at 
     here (`Mappers/Discrete.cs`, D4-D7 = open bus). Mesen has no RAM there at all (its multicart menus may behave differently; 58-in-1,
     72-in-1 still differ for that reason).
 
-### Status of the PPU candidates (1, 6, 7, 8, 10)
+### Status of the PPU candidates (1, 4, 6, 7, 8, 10)
 
 Fixed in `Ppu.cs` (AccuracyCoin unchanged at 136/147, `testsuite` OK):
 
@@ -246,6 +246,11 @@ Fixed in `Ppu.cs` (AccuracyCoin unchanged at 136/147, `testsuite` OK):
   the pre-render line. 5 of the 11 Camerica games are now identical.
 * **10 (Ms. Pac-Man):** not a `$2007` timing issue. Both reads happen 12 dots apart in both emulators; the second read returns the
   nametable byte at `$240C`, which is `$2D` for us and `$00` for Mesen, i.e. a nametable mirroring difference (Mesen's game DB), not PPU.
+
+* **4 (MMC3 IRQ one instruction late/early, PPU side):** the PPU now puts V back on the address bus (`Mapper.PpuAddressChanged`)
+  when rendering is switched off mid-frame (Mega Man 5 disables rendering with an odd fine Y: the MMC3 counts that A12 rise) and at
+  the start of vblank (scanline 240, as Mesen; afterwards a `$2006` write to `$3F00` is no new A12 rise, Kid Klown). Mega Man 5,
+  Kid Klown, Jungle Book and Gargoyle's Quest II are now identical, Nintendo World Cup diverges at frame 933 instead of 502.
 
 Remaining known PPU-side differences, all Mesen simplifications: after rendering is re-enabled mid-line, the first pattern fetches use
 the stale nametable latch; Mesen uses its `_tile.TileAddr`, which after dots 337/339 holds the raw tile index without the pattern table
