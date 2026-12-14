@@ -58,7 +58,6 @@ public sealed class RamSearchForm : ViewerForm
     Cartridge? _cart;
     bool _updatingGrid;
 
-    protected override int RefreshInterval => 100;
 
     public RamSearchForm(EmulatorHost host) : base(host, "RAM Search")
     {
@@ -271,6 +270,23 @@ public sealed class RamSearchForm : ViewerForm
 
     string Fmt(long v) => _search == null ? "" : _search.Format.Format(v, _hex.Checked);
 
+    bool[] _rowDirty = Array.Empty<bool>();
+    /// <summary>Repaints only the visible result rows whose value or highlight changed (a full ListView repaint every frame is costly).</summary>
+    void RedrawChangedRows()
+    {
+        var s = _search;
+        int n = _results.VirtualListSize;
+        if (s == null || n == 0) return;
+        int top = _results.TopItem?.Index ?? 0;
+        int rowH = Math.Max(1, _results.GetItemRect(top).Height);
+        int last = Math.Min(n - 1, top + _results.ClientSize.Height / rowH + 1);
+        for (int k = top; k <= last; k++)
+        {
+            int idx = IndexOf(s, k);
+            if (idx >= 0 && idx < _rowDirty.Length && _rowDirty[idx]) _results.RedrawItems(k, k, true);
+        }
+    }
+
     void OnRetrieve(object? sender, RetrieveVirtualItemEventArgs e)
     {
         var s = _search;
@@ -366,18 +382,26 @@ public sealed class RamSearchForm : ViewerForm
         RefreshGridValues();
     }
 
+    readonly Dictionary<WatchEntry, long> _gridValues = new();
+    void ReadGridValues()
+    {
+        _gridValues.Clear();
+        for (int i = 0; i < _grid.Rows.Count; i++)
+            if (_grid.Rows[i].Tag is WatchEntry e) _gridValues[e] = WatchList.Read(Nes, e);
+    }
+
     void RefreshGridValues()
     {
         var cell = _grid.CurrentCell;
         for (int i = 0; i < _grid.Rows.Count; i++)
         {
-            if (_grid.Rows[i].Tag is not WatchEntry e) continue;
+            if (_grid.Rows[i].Tag is not WatchEntry e || !_gridValues.TryGetValue(e, out long v)) continue;
             var c = _grid.Rows[i].Cells["value"];
             if (_grid.IsCurrentCellInEditMode && cell == c) continue;
-            long v = WatchList.Read(Nes, e);
             string t = e.Format.Format(v, e.Hex);
             if ((string?)c.Value != t) { _updatingGrid = true; c.Value = t; _updatingGrid = false; }
-            _grid.Rows[i].DefaultCellStyle.BackColor = e.Frozen ? Color.FromArgb(220, 235, 255) : SystemColors.Window;
+            var back = e.Frozen ? Color.FromArgb(220, 235, 255) : SystemColors.Window;
+            if (_grid.Rows[i].DefaultCellStyle.BackColor != back) _grid.Rows[i].DefaultCellStyle.BackColor = back; // setting it repaints the row
         }
     }
 
@@ -416,21 +440,27 @@ public sealed class RamSearchForm : ViewerForm
     {
         if (Nes.Cart != _cart) SyncRom();
         byte[]? snap = null;
+        // read under the emulation lock, touch the UI outside it (refreshes run once per emulated frame)
         lock (Host.EmuLock)
         {
             if (_search is { Active: true }) snap = _search.Capture();
-            RefreshGridValues();
+            ReadGridValues();
         }
+        RefreshGridValues();
         if (snap != null)
         {
             if (_flash.Length != snap.Length) _flash = new int[snap.Length];
+            if (_rowDirty.Length != snap.Length) _rowDirty = new bool[snap.Length];
             for (int i = 0; i < snap.Length; i++)
             {
+                bool changed = i < _snap.Length && snap[i] != _snap[i];
+                bool wasRed = _flash[i] > 0;
                 if (_flash[i] > 0) _flash[i]--;
-                if (i < _snap.Length && snap[i] != _snap[i]) _flash[i] = 8;
+                if (changed) _flash[i] = 30; // ~0.5 s highlight at 60 Hz
+                _rowDirty[i] = changed || (wasRed && _flash[i] == 0);
             }
             _snap = snap;
-            _results.Invalidate();
+            RedrawChangedRows();
         }
         if (_status.Text.Length == 0 && _search == null) _status.Text = Host.IsLoaded ? "Pick a value type and scan type, then press First Scan. Change the value in the game and press Next Scan." : "Load a ROM first.";
     }

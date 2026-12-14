@@ -55,12 +55,17 @@ public sealed class HexView : Control
         }
         else
         {
+            bool dirty = false;
             for (int i = 0; i < size; i++)
             {
-                if (data[i] != _data[i]) _fade[i] = 255;
-                else if (_fade[i] > 0) _fade[i] = (byte)Math.Max(0, _fade[i] - 40);
+                if (data[i] != _data[i]) { _fade[i] = 255; dirty = true; }
+                else if (_fade[i] > 0) { _fade[i] = (byte)Math.Max(0, _fade[i] - 40); dirty = true; }
                 _data[i] = data[i];
             }
+            _size = size;
+            UpdateScroll();
+            if (dirty) Invalidate(); // nothing changed: skip the repaint
+            return;
         }
         _size = size;
         UpdateScroll();
@@ -135,32 +140,41 @@ public sealed class HexView : Control
             int y = _rowH + r * _rowH;
             string addr = (BaseAddress + off).ToString(AddrDigits == 6 ? "X6" : "X4");
             TextRenderer.DrawText(g, addr, _font, new Point(0, y), Color.Navy, flags);
-            for (int c = 0; c < Cols; c++)
+            int n = Math.Min(Cols, _size - off);
+            // backgrounds first (change fade, selection), then text in runs of equal color: one DrawText per run
+            // instead of two per byte keeps a full repaint cheap enough for every frame
+            for (int c = 0; c < n; c++)
             {
-                int i = off + c;
-                if (i >= _size) break;
-                int x = HexX + c * 3 * _charW;
-                int f = _fade[i];
-                if (f > 0)
+                int i = off + c, x = HexX + c * 3 * _charW, f = _fade[i];
+                if (f > 0) { _fadeBrush.Color = Color.FromArgb(f, 255, 90, 90); g.FillRectangle(_fadeBrush, x - 2, y, _charW * 2 + 4, _rowH); }
+                if (i == _selected) { g.FillRectangle(_selBrush, x - 2, y, _charW * 2 + 4, _rowH); g.FillRectangle(_selBrush, AsciiX + c * _charW, y, _charW, _rowH); }
+            }
+            for (int pass = 0; pass < 2; pass++) // 0 = hex, 1 = ascii
+            {
+                int c = 0;
+                while (c < n)
                 {
-                    using var b = new SolidBrush(Color.FromArgb(f, 255, 90, 90));
-                    g.FillRectangle(b, x - 2, y, _charW * 2 + 4, _rowH);
+                    Color col = CellColor(off + c, pass);
+                    _sb.Clear();
+                    int start = c;
+                    while (c < n && CellColor(off + c, pass) == col)
+                    {
+                        byte v = _data[off + c];
+                        if (pass == 0) { _sb.Append(Hex[v >> 4]).Append(Hex[v & 15]); if (c + 1 < n) _sb.Append(' '); }
+                        else _sb.Append(v >= 0x20 && v < 0x7F ? (char)v : '.');
+                        c++;
+                    }
+                    int x = pass == 0 ? HexX + start * 3 * _charW : AsciiX + start * _charW;
+                    TextRenderer.DrawText(g, _sb.ToString(), _font, new Point(x, y), col, flags);
                 }
-                bool sel = i == _selected;
-                if (sel)
-                {
-                    using var b = new SolidBrush(Color.FromArgb(0, 120, 215));
-                    g.FillRectangle(b, x - 2, y, _charW * 2 + 4, _rowH);
-                    g.FillRectangle(b, AsciiX + c * _charW, y, _charW, _rowH);
-                }
-                byte v = _data[i];
-                Color fc = sel ? Color.White : (v == 0 ? Color.Gray : Color.Black);
-                TextRenderer.DrawText(g, v.ToString("X2"), _font, new Point(x, y), fc, flags);
-                char ch = v >= 0x20 && v < 0x7F ? (char)v : '.';
-                TextRenderer.DrawText(g, ch.ToString(), _font, new Point(AsciiX + c * _charW, y), sel ? Color.White : Color.Black, flags);
             }
         }
     }
+
+    const string Hex = "0123456789ABCDEF";
+    readonly System.Text.StringBuilder _sb = new(64);
+    readonly SolidBrush _fadeBrush = new(Color.Red), _selBrush = new(Color.FromArgb(0, 120, 215));
+    Color CellColor(int i, int pass) => i == _selected ? Color.White : pass == 1 ? Color.Black : _data[i] == 0 ? Color.Gray : Color.Black;
 
     int HitTest(Point p)
     {

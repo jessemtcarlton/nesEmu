@@ -35,6 +35,7 @@ static class Program
         if (selfTest != null) return SelfTest(form, host, selfTest, outDir ?? ".", lua);
 
         if (rom != null) form.Shown += (_, _) => form.BeginInvoke(() => { form.OpenRom(rom); if (lua != null) host.RunLuaScript(lua); });
+        if (Environment.GetEnvironmentVariable("NES_OPEN_VIEWERS") is "1" or "2") form.Shown += (_, _) => { form.ShowMemory(); form.ShowPatterns(); if (Environment.GetEnvironmentVariable("NES_OPEN_VIEWERS") == "2") return; form.ShowNametables(); form.ShowStatus(); form.ShowAudio(); form.ShowDebugger(); form.ShowCdl(); form.ShowRamSearch(); };
         Application.Run(form);
         return 0;
     }
@@ -96,6 +97,15 @@ static class Program
         var sw = System.Diagnostics.Stopwatch.StartNew();
         while (Interlocked.Read(ref host.FramesRun) < 120 && sw.Elapsed.TotalSeconds < 30) Pump(20);
         if (Interlocked.Read(ref host.FramesRun) < 120) { Console.Error.WriteLine("selftest: emulation too slow / stalled"); return 2; }
+        // cost of one refresh per viewer while the game runs (each viewer is refreshed once per presented frame)
+        foreach (var v in form.OpenViewers)
+        {
+            var t = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = 0; i < 30; i++) { v.SafeRefresh(); v.Update(); }
+            Console.WriteLine($"selftest: refresh {v.GetType().Name,-22} {t.Elapsed.TotalMilliseconds / 30,6:0.00} ms (incl. paint)");
+        }
+        { long f0 = Interlocked.Read(ref host.FramesRun); var t = System.Diagnostics.Stopwatch.StartNew(); Pump(2000);
+          Console.WriteLine($"selftest: with all viewers open: {(Interlocked.Read(ref host.FramesRun) - f0) / t.Elapsed.TotalSeconds:0.0} emulated fps"); }
         ramForm.DemoNext();
         {
             var d = host.Nes.Debugger!;
@@ -120,6 +130,7 @@ static class Program
 
         foreach (var v in form.OpenViewers) v.SafeRefresh();
         Pump(100);
+
 
         void Shot(Form f, string name)
         {

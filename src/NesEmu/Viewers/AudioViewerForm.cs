@@ -47,7 +47,6 @@ public sealed class AudioViewerForm : ViewerForm
     bool _updating;
     long _lastWritten = -1;
     readonly System.Diagnostics.Stopwatch _textClock = System.Diagnostics.Stopwatch.StartNew();
-    protected override int RefreshInterval => 15; // ~60 fps scopes
 
     public AudioViewerForm(EmulatorHost host) : base(host, "Audio Viewer")
     {

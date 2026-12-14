@@ -117,7 +117,6 @@ public sealed class AudioPanel : DebugPanel
 
     public override View View => _root;
 
-    public override int RefreshMs => 16;
     bool _fresh = true;
     int _maskShown = -1; // ~60 fps scopes
     long _lastWritten = -1, _lastText;

@@ -85,6 +85,7 @@ public class DebugActivity : Activity
 
         _handler = new Handler(Looper.MainLooper!);
         _tick = new Java.Lang.Runnable(Tick);
+        _vsync = new VsyncCallback(OnVsync);
         SelectTab(savedInstanceState?.GetInt("tab", Intent?.GetIntExtra("tab", 0) ?? 0) ?? Intent?.GetIntExtra("tab", 0) ?? 0);
     }
 
@@ -121,7 +122,9 @@ public class DebugActivity : Activity
         _active = true;
         RefreshNow();
         _handler!.RemoveCallbacks(_tick!);
-        _handler.PostDelayed(_tick!, _panels[_tab].RefreshMs);
+        _handler.PostDelayed(_tick!, FallbackMs);
+        Choreographer.Instance!.RemoveFrameCallback(_vsync);
+        Choreographer.Instance!.PostFrameCallback(_vsync);
     }
 
     protected override void OnPause()
@@ -129,18 +132,58 @@ public class DebugActivity : Activity
         _active = false;
         DetachPanel();
         _handler?.RemoveCallbacks(_tick!);
+        if (_vsync != null) Choreographer.Instance!.RemoveFrameCallback(_vsync);
         if (_host != null) { DebugSession.Leave(_host); _host.LifecyclePaused = true; _host.SaveBatteryLocked(); }
         base.OnPause();
+    }
+
+    // Refresh scheduling: once per display vsync (Choreographer) whenever the emulator produced a new frame since the last
+    // refresh, i.e. at the game's 50/60 Hz even on 90/120 Hz screens, never more often than anything can change. The slow
+    // fallback tick keeps paused state and edits current. A refresh that overruns a vsync just delays the next callback.
+    const int FallbackMs = 200;
+    VsyncCallback? _vsync;
+    long _lastFrame = -1, _lastRefreshMs;
+
+    void OnVsync()
+    {
+        if (!_active || _host == null) return;
+        long f = _host.Nes.Ppu.FrameCount;
+        if (f != _lastFrame) { _lastFrame = f; RefreshNow(); }
+        Choreographer.Instance!.PostFrameCallback(_vsync);
     }
 
     void Tick()
     {
         if (!_active) return;
-        RefreshNow();
-        _handler!.PostDelayed(_tick!, _panels[_tab].RefreshMs);
+        if (Android.OS.SystemClock.UptimeMillis() - _lastRefreshMs >= FallbackMs) RefreshNow();
+        _handler!.PostDelayed(_tick!, FallbackMs);
     }
 
+    sealed class VsyncCallback : Java.Lang.Object, Choreographer.IFrameCallback
+    {
+        readonly Action _a;
+        public VsyncCallback(Action a) => _a = a;
+        public void DoFrame(long frameTimeNanos) => _a();
+    }
+
+    int _statN; double _statMs; long _statStart;
     void RefreshNow()
+    {
+        long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+        _lastRefreshMs = Android.OS.SystemClock.UptimeMillis();
+        try { RefreshCore(); }
+        finally
+        {
+            _statN++; _statMs += System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
+            if (_lastRefreshMs - _statStart >= 2000)
+            {
+                if (_statStart != 0) Android.Util.Log.Debug("NesDebug", $"tab {_tab}: {_statN * 1000.0 / (_lastRefreshMs - _statStart):0.0} refreshes/s, {_statMs / _statN:0.00} ms each");
+                _statStart = _lastRefreshMs; _statN = 0; _statMs = 0;
+            }
+        }
+    }
+
+    void RefreshCore()
     {
         if (_host == null) return;
         var panel = _panels[_tab];

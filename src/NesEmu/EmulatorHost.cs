@@ -258,7 +258,9 @@ public sealed partial class EmulatorHost : IDisposable
             BatteryTick();
             _audio?.Pump();
             long t = sw.ElapsedTicks;
-            if (present && t - lastNotify >= freq / 60) { lastNotify = t; FrameReady?.Invoke(); }
+            // Notify every presented frame. The cap only bounds fast-forward (receivers coalesce anyway); it must sit well above
+            // 60.1 Hz, or frames 16.64 ms apart regularly fall under a 16.67 ms threshold and get dropped (visible judder).
+            if (present && t - lastNotify >= freq / 240) { lastNotify = t; FrameReady?.Invoke(); }
 
             fpsCount++;
             if (t - fpsStart >= freq) { Fps = fpsCount * (double)freq / (t - fpsStart); fpsCount = 0; fpsStart = t; }

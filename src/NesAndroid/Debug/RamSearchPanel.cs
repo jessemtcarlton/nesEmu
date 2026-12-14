@@ -143,7 +143,6 @@ public sealed class RamSearchPanel : DebugPanel
     }
 
     public override View View => _root;
-    public override int RefreshMs => 150;
 
     // ------------------------------------------------------------------ helpers
     RamFormat CurFormat()

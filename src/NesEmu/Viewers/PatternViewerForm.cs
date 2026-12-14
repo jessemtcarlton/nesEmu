@@ -141,6 +141,19 @@ public sealed class PatternViewerForm : ViewerForm
 
     int Color32(int paletteIndex) => _sysPal[_pal[Ppu.PaletteIndex((ushort)(0x3F00 + paletteIndex))] & 0x3F];
 
+    static readonly int[] Checker = MakeChecker();
+    static int[] MakeChecker()
+    {
+        var a = new int[256 * 240];
+        for (int y = 0; y < 240; y++)
+            for (int x = 0; x < 256; x++)
+                a[y * 256 + x] = ((x >> 3) + (y >> 3) & 1) == 0 ? unchecked((int)0xFF303038) : unchecked((int)0xFF282830);
+        return a;
+    }
+    readonly byte[] _chrShown = new byte[0x2000], _palShown = new byte[32], _oamDrawn = new byte[256];
+    readonly int[] _sysPalShown = new int[64];
+    int _ctrlShown = -1, _selShown = -1;
+
     protected override void RefreshView()
     {
         var ppu = Nes.Ppu;
@@ -157,15 +170,27 @@ public sealed class PatternViewerForm : ViewerForm
         if (Nes.IsLoaded)
             for (int a = 0; a < 0x2000; a++) _chr[a] = ppu.PeekVram((ushort)a);
 
+        // Nothing the viewer shows changed since the last refresh (typical for CHR-ROM games standing still): skip the
+        // re-render. Comparing 8 KB + 300 bytes is far cheaper than redrawing four bitmaps every frame.
+        bool tablesSame = _chr.AsSpan().SequenceEqual(_chrShown) && _pal.AsSpan().SequenceEqual(_palShown)
+                          && _sysPal.AsSpan().SequenceEqual(_sysPalShown) && _selPalette == _selShown;
+        bool same = tablesSame && _oam.AsSpan().SequenceEqual(_oamDrawn) && _ctrl == _ctrlShown;
+        if (same) { if (_hoverSprite < 0) UpdateSpriteInfo(); return; }
+        Array.Copy(_chr, _chrShown, _chr.Length); Array.Copy(_pal, _palShown, 32); Array.Copy(_oam, _oamDrawn, 256);
+        Array.Copy(_sysPal, _sysPalShown, 64); _ctrlShown = _ctrl; _selShown = _selPalette;
+
         for (int p = 0; p < 8; p++)
             for (int c = 0; c < 4; c++) _colors[p][c] = Color32(p * 4 + c);
 
-        _strip.Update(_pal, _sysPal, _selPalette);
+        if (!tablesSame) _strip.Update(_pal, _sysPal, _selPalette);
 
         var pc = _colors[_selPalette];
-        RenderTable(_pt0.Pixels, 0x0000, pc);
-        RenderTable(_pt1.Pixels, 0x1000, pc);
-        _pt0.Flush(); _pt1.Flush();
+        if (!tablesSame) // only sprites moved: the two pattern tables are unchanged
+        {
+            RenderTable(_pt0.Pixels, 0x0000, pc);
+            RenderTable(_pt1.Pixels, 0x1000, pc);
+            _pt0.Flush(); _pt1.Flush();
+        }
 
         // Sprite grid
         var gp = _grid.Pixels;
@@ -176,9 +201,7 @@ public sealed class PatternViewerForm : ViewerForm
 
         // Sprite layer
         var lp = _layer.Pixels;
-        for (int y = 0; y < 240; y++)
-            for (int x = 0; x < 256; x++)
-                lp[y * 256 + x] = ((x >> 3) + (y >> 3) & 1) == 0 ? unchecked((int)0xFF303038) : unchecked((int)0xFF282830);
+        Array.Copy(Checker, lp, Checker.Length);
         for (int i = 63; i >= 0; i--)
             BlitSprite(lp, 256, 240, _oam[i * 4 + 3], _oam[i * 4] + 1, i);
         _layer.Flush();
