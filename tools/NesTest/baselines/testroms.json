@@ -1010,9 +1010,9 @@
     },
     "test:other/Duelito.nes": {
       "mapper": 0,
-      "600": "8716ffdf:b74d4dc5",
-      "1800": "a056d85e:1cc39e43",
-      "3000": "9e2c955e:5713a2bf"
+      "600": "8716ffdf:64c4296c",
+      "1800": "a056d85e:212aa3a5",
+      "3000": "9e2c955e:49f01f64"
     },
     "test:other/FLAME.NES": {
       "mapper": 0,
@@ -1146,8 +1146,8 @@
     "test:other/TANESPOT.NES": {
       "mapper": 3,
       "600": "ba9af79f:9d1e1495",
-      "1800": "eeab4b5b:a96fe1c5",
-      "3000": "7a3455d2:45b320ec"
+      "1800": "eeab4b5b:5fc430b2",
+      "3000": "7a3455d2:e474d91d"
     },
     "test:other/TEST.NES": {
       "mapper": 0,
@@ -1157,9 +1157,9 @@
     },
     "test:other/apocalypse.nes": {
       "mapper": 0,
-      "600": "9cc34136:ee4b18c8",
-      "1800": "ec447cd8:bf660738",
-      "3000": "d255e39b:b55711dc"
+      "600": "9cc34136:b0519061",
+      "1800": "ec447cd8:3430b587",
+      "3000": "d255e39b:7158339b"
     },
     "test:other/blargg_litewall-2.nes": {
       "mapper": 0,

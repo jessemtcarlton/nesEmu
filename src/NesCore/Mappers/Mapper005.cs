@@ -173,7 +173,8 @@ public sealed class Mapper005 : Mapper
         {
             // the MMC5 watches for the NMI vector fetch: it leaves the frame, resets the scanline counter and acknowledges
             // the IRQ, and forgets the last PPU read, so the nametable reads at the end of line 239 and on the pre-render
-            // line never combine into a scanline detection there (NESdev wiki MMC5; Mesen 2)
+            // line never combine into a scanline detection there (NESdev wiki MMC5; Mesen 2). Laser Invasion arms the IRQ in its NMI
+            // handler after a frame whose compare value matched.
             _inFrame = false; _lastAddr = 0; _scanline = 0; _irqPending = false;
         }
         return CpuPeek(addr);

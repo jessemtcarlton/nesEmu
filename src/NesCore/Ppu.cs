@@ -160,13 +160,14 @@ public sealed partial class Ppu
                 }
                 RenderDot(sl, dot, false);
             }
-            else if (_rend2)
+            else
             {
-                // dot 0 (idle): the address bus carries the pattern address of the tile named by the dummy nametable
-                // fetches at the end of the previous line (BG low byte, fetched for real at dot 5); not on line 0 when the
-                // pre-render line's last dot was skipped (Mesen 2 ProcessScanlineFirstCycle). An MMC3 sees the A12 blip.
-                if (sl != 0 || !_lastDotSkipped)
-                    _nes.Mapper.PpuAddressChanged((ushort)((_ntByte << 4) | (V >> 12) | ((Ctrl & 0x10) << 8)));
+                // idle dot 0: the address bus carries the pattern address of the tile named by the dummy nametable fetches at
+                // the end of the previous line (Mesen 2 ProcessScanlineFirstCycle). $2007 writes during rendering see it;
+                // an MMC3 sees the A12 blip (not on line 0 when the pre-render line's last dot was skipped).
+                ushort pa = (ushort)(((Ctrl & 0x10) << 8) | (_ntByte << 4) | (V >> 12));
+                if (_rend1) _busAddr = pa;
+                if (_rend2 && (sl != 0 || !_lastDotSkipped)) _nes.Mapper.PpuAddressChanged(pa);
             }
             if (sl == 0 && dot == 0) _lastDotSkipped = false;
         }
@@ -207,6 +208,9 @@ public sealed partial class Ppu
             // UpdateState), which an MMC3 sees as an A12 rise when fine Y is odd (Mega Man 5)
             _rend2 = false;
             _nes.Mapper.PpuAddressChanged((ushort)(V & 0x3FFF));
+            // disabling rendering during sprite evaluation (dots 65-256) bumps OAMADDR by one (Mesen 2 UpdateState, which applies
+            // it on the pre-render line too; Lemmings turns rendering off at pre-render dot ~190 and DMAs at OAMADDR 1 next)
+            if (Dot >= 65 && Dot <= 256) OamAddr++;
         }
         else _rend2 = _rend1;
         _rend1 = (Mask & 0x18) != 0;
@@ -296,9 +300,16 @@ public sealed partial class Ppu
             if (!rend) return;
             if (dot == 337) ReloadShifters();
             if (dot == 337 || dot == 339)
-                _ntByte = _nes.Mapper.PpuRead((ushort)(0x2000 | (V & 0xFFF)));
+                _ntByte = Fetch((ushort)(0x2000 | (V & 0xFFF)));
         }
     }
+
+    /// <summary>Address of the last rendering fetch: what the PPU drives on its bus while rendering (used by $2007 writes then).</summary>
+    ushort _busAddr;
+
+    /// <summary>A rendering fetch: puts <paramref name="addr"/> on the PPU bus and reads it.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    byte Fetch(ushort addr) { _busAddr = addr; return _nes.Mapper.PpuRead(addr); }
 
     /// <summary>One background fetch step (reads happen on the first dot of each 2-dot access).</summary>
     void BgFetch(int dot)
@@ -307,21 +318,21 @@ public sealed partial class Ppu
         {
             case 1:
                 if (dot != 1 && dot != 321) ReloadShifters();
-                _ntByte = _nes.Mapper.PpuRead((ushort)(0x2000 | (V & 0xFFF)));
+                _ntByte = Fetch((ushort)(0x2000 | (V & 0xFFF)));
                 break;
             case 3:
             {
                 int v = V;
-                byte at = _nes.Mapper.PpuRead((ushort)(0x23C0 | (v & 0xC00) | ((v >> 4) & 0x38) | ((v >> 2) & 7)));
+                byte at = Fetch((ushort)(0x23C0 | (v & 0xC00) | ((v >> 4) & 0x38) | ((v >> 2) & 7)));
                 _atBits = (byte)((at >> (((v >> 4) & 4) | (v & 2))) & 3);
                 break;
             }
             case 5:
-                _tileLo = _nes.Mapper.PpuRead((ushort)(((Ctrl & 0x10) << 8) + (_ntByte << 4) + ((V >> 12) & 7)));
+                _tileLo = Fetch((ushort)(((Ctrl & 0x10) << 8) + (_ntByte << 4) + ((V >> 12) & 7)));
                 _nes.CdlHook?.MarkChr((ushort)(((Ctrl & 0x10) << 8) + (_ntByte << 4) + ((V >> 12) & 7)), Cdl.ChrRendered);
                 break;
             case 7:
-                _tileHi = _nes.Mapper.PpuRead((ushort)(((Ctrl & 0x10) << 8) + (_ntByte << 4) + ((V >> 12) & 7) + 8));
+                _tileHi = Fetch((ushort)(((Ctrl & 0x10) << 8) + (_ntByte << 4) + ((V >> 12) & 7) + 8));
                 _nes.CdlHook?.MarkChr((ushort)(((Ctrl & 0x10) << 8) + (_ntByte << 4) + ((V >> 12) & 7) + 8), Cdl.ChrRendered);
                 break;
         }
@@ -570,15 +581,14 @@ public sealed partial class Ppu
     {
         int phase = i & 7;
         if ((phase & 1) != 0) return;
-        var m = _nes.Mapper;
         int slot = i >> 3;
         switch (phase)
         {
-            case 0: m.PpuRead((ushort)(0x2000 | (V & 0xFFF))); break;
+            case 0: Fetch((ushort)(0x2000 | (V & 0xFFF))); break;
             case 2:
             {
                 int v = V;
-                m.PpuRead((ushort)(0x23C0 | (v & 0xC00) | ((v >> 4) & 0x38) | ((v >> 2) & 7)));
+                Fetch((ushort)(0x23C0 | (v & 0xC00) | ((v >> 4) & 0x38) | ((v >> 2) & 7)));
                 break;
             }
             case 4:
@@ -594,7 +604,7 @@ public sealed partial class Ppu
                     else _sprAddr = ((Ctrl & 8) << 9) + (tile << 4) + row;
                     _sprAttr[slot] = (byte)attr;
                     _sprX[slot] = _sec[s + 3];
-                    byte lo = m.PpuRead((ushort)_sprAddr);
+                    byte lo = Fetch((ushort)_sprAddr);
                     _nes.CdlHook?.MarkChr((ushort)_sprAddr, Cdl.ChrRendered);
                     _sprLo[slot] = (attr & 0x40) != 0 ? ReverseBits[lo] : lo;
                 }
@@ -602,14 +612,17 @@ public sealed partial class Ppu
                 {
                     // empty slot: dummy fetch of tile $FF (MMC3 counts these A12 rises)
                     _sprAddr = tall ? 0x1FE0 : ((Ctrl & 8) << 9) + 0xFF0;
-                    m.PpuRead((ushort)_sprAddr);
+                    Fetch((ushort)_sprAddr);
                     _sprLo[slot] = 0; _sprHi[slot] = 0; _sprAttr[slot] = 0; _sprX[slot] = 0xFF;
                 }
+                // Mesen 2 fetches both sprite planes here (LoadSpriteTileInfo), leaving the high-plane address on the bus
+                // for a $2007 write during the next two dots (Commando's late palette upload)
+                _busAddr = (ushort)(_sprAddr + 8);
                 break;
             }
             case 6:
             {
-                byte hi = m.PpuRead((ushort)(_sprAddr + 8));
+                byte hi = Fetch((ushort)(_sprAddr + 8));
                 if (!pre && slot < _evalCount) _nes.CdlHook?.MarkChr((ushort)(_sprAddr + 8), Cdl.ChrRendered);
                 if (!pre && slot < _evalCount)
                     _sprHi[slot] = (_sprAttr[slot] & 0x40) != 0 ? ReverseBits[hi] : hi;
@@ -776,9 +789,18 @@ public sealed partial class Ppu
                 break;
             case 7:
             {
+                if (RenderingActive)
+                {
+                    // During rendering the write lands on whatever address the fetch logic has on the bus (never palette RAM),
+                    // and the multiplexed AD0-7 lines still carry that address' low byte, which is what gets written
+                    // (Mesen 2 / Visual NES model; Commando uploads its palette late, at scanline 40 of a rendered frame).
+                    _nes.Mapper.PpuWrite((ushort)(_busAddr & 0x3FFF), (byte)_busAddr);
+                    _incPending = true;
+                    break;
+                }
                 int a = V & 0x3FFF;
                 if (a >= 0x3F00) PaletteRam[PaletteIndex((ushort)a)] = (byte)(value & 0x3F);
-                else if (!RenderingActive) _nes.Mapper.PpuWrite((ushort)a, value);
+                else _nes.Mapper.PpuWrite((ushort)a, value);
                 _incPending = true;
                 break;
             }
