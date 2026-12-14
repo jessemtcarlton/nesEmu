@@ -328,12 +328,14 @@ public partial class MainActivity
         Toggle("Four Score (4 players)", () => _host.Nes.InputConfig.FourScore, SetFourScore);
         Toggle("Auto-select devices from ROM", () => _autoDev, SetAutoDevices);
         Stepper("Turbo rate", () => _turboRate + " / s", () => StepTurboRate(-1), () => StepTurboRate(1));
+        Choice("Touch d-pad", new[] { "8-way (diagonals)", "4-way" }, () => _controls.FourWay ? 1 : 0, i => SetFourWay(i == 1));
         Toggle("Show turbo buttons", () => _showTurbo, SetShowTurbo);
         Toggle("Microphone button", () => _micBtn, SetMicButton);
 
         // ---- Display & palette
         Section("Display & palette");
         Row(PanelButton("Display… (aspect, filter, renderer)", Leave(OpenDisplaySettings)));
+        Toggle("Keep clear of camera cutout & rounded corners", () => GameLayout.SafeZone, SetSafeZone);
         Toggle("Show FPS", () => _showFps, SetShowFps);
         Toggle("Remove sprite limit (less flicker)", () => _host.RemoveSpriteLimit, SetRemoveSpriteLimit);
         var palNames = Palettes.Names.Take(Palettes.HasCustom ? Palettes.Custom + 1 : Palettes.Custom).ToArray();

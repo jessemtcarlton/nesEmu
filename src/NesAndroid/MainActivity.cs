@@ -23,23 +23,65 @@ public sealed class GameLayout : FrameLayout
 
     public GameLayout(Context c) : base(c) { }
 
-    /// <summary>Height of the game picture area for a w x h layout (portrait: 4:3 on top; landscape: full height).</summary>
-    public static int GameHeight(int w, int h) => h > w ? Math.Min(h, w * 3 / 4) : h;
+    /// <summary>Keep the game picture (and the top-row buttons) clear of the camera cutout and the rounded screen corners.</summary>
+    public static bool SafeZone = true;
+    // raw insets from the window (px): display cutout safe insets and the top rounded-corner radius
+    static int _cutTop, _cutLeft, _cutRight, _cornerTop;
+
+    /// <summary>Insets in effect for a w x h layout. Portrait: the picture spans the full width at the top, so it moves below
+    /// the cutout and below the corner curve. Landscape: the 4:3 picture is pillarboxed, so only a side cutout matters.</summary>
+    public static (int top, int left, int right) Insets(int w, int h) =>
+        !SafeZone ? (0, 0, 0) : h > w ? (Math.Max(_cutTop, _cornerTop), 0, 0) : (0, _cutLeft, _cutRight);
+
+    /// <summary>The game picture area for a w x h layout (portrait: max 4:3 at the top; landscape: full height).</summary>
+    public static Android.Graphics.Rect GameArea(int w, int h)
+    {
+        var (top, left, right) = Insets(w, h);
+        return h > w ? new Android.Graphics.Rect(0, top, w, top + Math.Min(h - top, w * 3 / 4)) : new Android.Graphics.Rect(left, 0, w - right, h);
+    }
+
+    /// <summary>Bottom edge of the game picture area (portrait: where the touch controls / menu sheet start).</summary>
+    public static int GameHeight(int w, int h) => GameArea(w, h).Bottom;
+
+    public override WindowInsets OnApplyWindowInsets(WindowInsets? insets)
+    {
+        int ct = 0, cl = 0, cr = 0, rt = 0;
+        if (insets != null && OperatingSystem.IsAndroidVersionAtLeast(28) && insets.DisplayCutout is { } c)
+        { ct = c.SafeInsetTop; cl = c.SafeInsetLeft; cr = c.SafeInsetRight; }
+        if (insets != null && OperatingSystem.IsAndroidVersionAtLeast(31))
+        {
+            // the picture's top corners sit at the screen's corners: clear the larger of the two radii
+            rt = Math.Max(insets.GetRoundedCorner((int)RoundedCornerPosition.TopLeft)?.Radius ?? 0,
+                          insets.GetRoundedCorner((int)RoundedCornerPosition.TopRight)?.Radius ?? 0);
+        }
+        if (ct != _cutTop || cl != _cutLeft || cr != _cutRight || rt != _cornerTop)
+        {
+            _cutTop = ct; _cutLeft = cl; _cutRight = cr; _cornerTop = rt;
+            RequestLayout();
+            InsetsChanged?.Invoke();
+        }
+        return base.OnApplyWindowInsets(insets)!;
+    }
+
+    /// <summary>Raised when the safe insets change (rotation) so dependants can re-place themselves.</summary>
+    public static Action? InsetsChanged;
 
     protected override void OnLayout(bool changed, int l, int t, int r, int b)
     {
         int w = r - l, h = b - t;
-        bool portrait = h > w;
-        Game.Layout(0, 0, w, portrait ? Math.Min(h, w * 3 / 4) : h);
+        var g = GameArea(w, h);
+        var (top, left, right) = Insets(w, h);
+        Game.Layout(g.Left, g.Top, g.Right, g.Bottom);
         Controls.Layout(0, 0, w, h);
         int pad = (int)(8 * Resources!.DisplayMetrics!.Density);
-        MenuButton.Layout(w - MenuButton.MeasuredWidth - pad, pad, w - pad, pad + MenuButton.MeasuredHeight);
-        FpsText.Layout(pad, pad, pad + FpsText.MeasuredWidth, pad + FpsText.MeasuredHeight);
-        int iy = pad + FpsText.MeasuredHeight + pad;
-        InfoText.Layout(pad, iy, pad + InfoText.MeasuredWidth, iy + InfoText.MeasuredHeight);
-        int gh = portrait ? Math.Min(h, w * 3 / 4) : h;
+        int bt = top + pad;
+        MenuButton.Layout(w - right - MenuButton.MeasuredWidth - pad, bt, w - right - pad, bt + MenuButton.MeasuredHeight);
+        FpsText.Layout(left + pad, bt, left + pad + FpsText.MeasuredWidth, bt + FpsText.MeasuredHeight);
+        int iy = bt + FpsText.MeasuredHeight + pad;
+        InfoText.Layout(left + pad, iy, left + pad + InfoText.MeasuredWidth, iy + InfoText.MeasuredHeight);
         int ow = OpenButton.MeasuredWidth, oh = OpenButton.MeasuredHeight;
-        OpenButton.Layout((w - ow) / 2, (gh - oh) / 2, (w + ow) / 2, (gh + oh) / 2);
+        int cx = g.CenterX(), cy = g.CenterY();
+        OpenButton.Layout(cx - ow / 2, cy - oh / 2, cx - ow / 2 + ow, cy - oh / 2 + oh);
         MenuOverlay?.Layout(0, 0, w, h);
     }
 
@@ -68,7 +110,7 @@ public partial class MainActivity : Activity
     const string Prefs = "nesemu", PrefUri = "last_uri", PrefFps = "show_fps", PrefRewind = "rewind",
         PrefFfSpeed = "ff_speed", PrefSpeed = "emu_speed", PrefPitchAudio = "pitch_audio", PrefSkip = "frameskip", PrefRunAhead = "run_ahead", PrefZapper = "zapper", PrefNoSpriteLimit = "no_sprite_limit",
         PrefPort1 = "port1", PrefPort2 = "port2", PrefExp = "expansion", PrefFourScore = "fourscore", PrefAutoDev = "auto_devices",
-        PrefTurbo = "turbo_rate", PrefShowTurbo = "show_turbo", PrefMic = "mic_button";
+        PrefTurbo = "turbo_rate", PrefShowTurbo = "show_turbo", PrefMic = "mic_button", PrefSafeZone = "safe_zone", PrefFourWay = "dpad_4way";
     InputConfig _manualCfg;
     bool _autoDev = true, _showTurbo, _micBtn;
     int _turboRate = 15;
@@ -101,6 +143,7 @@ public partial class MainActivity : Activity
             Window.Attributes = lp;
         }
         _showFps = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefFps, false);
+        GameLayout.SafeZone = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefSafeZone, true);
         ApplySavedPalette();
 
         _host = new EmulatorHost(_input, FilesDir!.AbsolutePath);
@@ -157,6 +200,7 @@ public partial class MainActivity : Activity
         root.InfoText = _infoText;
         root.AddView(_infoText);
         root.Game = _surface; root.Controls = _controls; root.MenuButton = menu; root.OpenButton = _openButton; root.FpsText = _fpsText;
+        GameLayout.InsetsChanged = () => _controls.Relayout();
         root.AddView(_surface);
         root.AddView(_controls);
         root.AddView(_fpsText);
@@ -277,6 +321,15 @@ public partial class MainActivity : Activity
     bool HasSavedPatch => _host.RomName != null && Store.GetString("patch_" + _host.RomName, null) != null;
 
     /// <summary>Game speed while fast-forward is not held: 100 normal, 25-75 slow motion, 125-300 faster.</summary>
+    /// <summary>Camera cutout / rounded-corner safe zone on or off: re-places the picture, buttons and touch controls.</summary>
+    void SetSafeZone(bool on)
+    {
+        GameLayout.SafeZone = on;
+        Store.Edit()!.PutBoolean(PrefSafeZone, on)!.Apply();
+        _surface.Parent?.RequestLayout();
+        _controls.Relayout();
+    }
+
     void SetGameSpeed(int percent) { _host.SpeedPercent = percent; Store.Edit()!.PutInt(PrefSpeed, percent)!.Apply(); }
     /// <summary>Fast-forward speed percent (0 = unlimited).</summary>
     void SetFastForward(int percent) { _host.FastForwardPercent = percent; Store.Edit()!.PutInt(PrefFfSpeed, percent)!.Apply(); }
@@ -325,6 +378,7 @@ public partial class MainActivity : Activity
         _showTurbo = p.GetBoolean(PrefShowTurbo, false);
         _micBtn = p.GetBoolean(PrefMic, false);
         _controls.ShowTurbo = _showTurbo; _controls.MicVisible = _micBtn;
+        _controls.FourWay = p.GetBoolean(PrefFourWay, false);
         _host.Sampler.TurboPeriod = TurboPeriod();
         SetInputConfig(c, false);
     }
@@ -344,7 +398,7 @@ public partial class MainActivity : Activity
         GamepadInput.PlayerCount = c.PlayerCount;
         bool Is(PortDevice d) => !c.FourScore && (c.Port1 == d || c.Port2 == d);
         _controls.ZapperMode = Is(PortDevice.Zapper);
-        _controls.MapToNes = _host.SurfaceToNes; // aim through the display geometry (aspect, crop, scaling)
+        _controls.MapToNes = (double x, double y, out int nx, out int ny) => _host.SurfaceToNes(x - _surface.Left, y - _surface.Top, out nx, out ny); // aim through the display geometry (aspect, crop, scaling); the surface may sit below the safe zone
         _controls.PaddleMode = Is(PortDevice.Arkanoid) || c.Expansion == ExpansionDevice.ArkanoidFamicom;
         _controls.PowerPadMode = Is(PortDevice.PowerPadA) || Is(PortDevice.PowerPadB);
         if (!_controls.ZapperMode) _host.Sampler.AimX = _host.Sampler.AimY = -1;
@@ -382,6 +436,7 @@ public partial class MainActivity : Activity
         SetTurboRate(TurboRates[Math.Clamp(i, 0, TurboRates.Length - 1)]);
     }
 
+    void SetFourWay(bool on) { _controls.FourWay = on; Store.Edit()!.PutBoolean(PrefFourWay, on)!.Apply(); }
     void SetShowTurbo(bool on) { _showTurbo = _controls.ShowTurbo = on; Store.Edit()!.PutBoolean(PrefShowTurbo, on)!.Apply(); _controls.Invalidate(); }
     void SetMicButton(bool on) { _micBtn = _controls.MicVisible = on; Store.Edit()!.PutBoolean(PrefMic, on)!.Apply(); _controls.Invalidate(); }
 

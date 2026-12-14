@@ -69,13 +69,16 @@ public sealed class TouchControlsView : View
         _text.FakeBoldText = true;
     }
 
+    /// <summary>Re-places the controls for the current size (the game area moved: safe zone toggled / insets changed).</summary>
+    public void Relayout() { if (Width > 0) { OnSizeChanged(Width, Height, Width, Height); Invalidate(); } }
+
     protected override void OnSizeChanged(int w, int h, int oldw, int oldh)
     {
         base.OnSizeChanged(w, h, oldw, oldh);
         float m = Math.Min(w, h);
         if (h > w)
         {
-            float top = w * 3f / 4f;
+            float top = GameLayout.GameHeight(w, h);
             float ah = h - top;
             _dr = Math.Min(w * 0.2f, ah * 0.27f);
             _dx = w * 0.26f; _dy = top + ah * 0.42f;
@@ -119,7 +122,7 @@ public sealed class TouchControlsView : View
         _tax = _ax; _tay = _ay + _br + _tr + gap;
         _tbx = _bx; _tby = _by - _br - _tr - gap;
         _mx = w * 0.5f; _my = _rr * 1.6f;
-        if (h > w) { float top = w * 3f / 4f, ah = h - top; _gl = w * 0.19f; _gr = w * 0.81f; _gt = top + ah * 0.04f; _gb = top + ah * 0.74f; }
+        if (h > w) { float top = GameLayout.GameHeight(w, h), ah = h - top; _gl = w * 0.19f; _gr = w * 0.81f; _gt = top + ah * 0.04f; _gb = top + ah * 0.74f; }
         else { _gl = w * 0.3f; _gr = w * 0.7f; _gt = h * 0.12f; _gb = h * 0.88f; }
         _text.TextSize = _br * 0.7f;
         _stroke.StrokeWidth = Math.Max(2f, m * 0.004f);
@@ -262,6 +265,29 @@ public sealed class TouchControlsView : View
         _text.TextSize = old;
     }
 
+    /// <summary>4-way: only one direction at a time (90-degree wedges). 8-way (default): diagonals too.</summary>
+    public bool FourWay { get; set; }
+
+    /// <summary>
+    /// Direction for a touch at (dx, dy) from the d-pad centre, by angle (the old per-axis dead zone made every touch more than
+    /// ~16 degrees off an axis on the outer pad a diagonal: "up" slightly left of centre pressed Up+Left). 8-way: 45-degree
+    /// sectors, a diagonal only within 22.5 degrees of it; 4-way: 90-degree sectors.
+    /// </summary>
+    public static int DpadDirection(float dx, float dy, float dead, bool fourWay)
+    {
+        if (dx * dx + dy * dy < dead * dead) return 0;
+        double a = Math.Atan2(-dy, dx) * 180 / Math.PI; // 0 = right, 90 = up
+        if (a < 0) a += 360;
+        if (fourWay)
+            return a < 45 || a >= 315 ? Controller.Right : a < 135 ? Controller.Up : a < 225 ? Controller.Left : Controller.Down;
+        int sector = (int)((a + 22.5) / 45) % 8; // 0 = R, 1 = UR, 2 = U, ...
+        return sector switch
+        {
+            0 => Controller.Right, 1 => Controller.Right | Controller.Up, 2 => Controller.Up, 3 => Controller.Up | Controller.Left,
+            4 => Controller.Left, 5 => Controller.Left | Controller.Down, 6 => Controller.Down, _ => Controller.Down | Controller.Right,
+        };
+    }
+
     int HitTest(float x, float y)
     {
         int m = 0;
@@ -278,11 +304,7 @@ public sealed class TouchControlsView : View
         {
             if (ddx * ddx + ddy * ddy <= _dr * _dr * 2.0f)
             {
-                float dead = _dr * 0.28f;
-                if (ddx < -dead) m |= Controller.Left;
-                else if (ddx > dead) m |= Controller.Right;
-                if (ddy < -dead) m |= Controller.Up;
-                else if (ddy > dead) m |= Controller.Down;
+                m |= DpadDirection(ddx, ddy, _dr * 0.2f, FourWay);
             }
             float r2 = _br * 1.25f; r2 *= r2;
             if (Sq(x - _ax, y - _ay) <= r2) m |= Controller.A;
@@ -310,10 +332,11 @@ public sealed class TouchControlsView : View
         nx = ny = -1;
         int w = Width, h = Height;
         if (w <= 0 || h <= 0) return false;
-        int gh = h > w ? Math.Min(h, w * 3 / 4) : h;
-        int dw = w, dh = w * 3 / 4;
+        var g = GameLayout.GameArea(w, h);
+        int gw = g.Width(), gh = g.Height();
+        int dw = gw, dh = gw * 3 / 4;
         if (dh > gh) { dh = gh; dw = gh * 4 / 3; }
-        float l = (w - dw) / 2f, t = (gh - dh) / 2f;
+        float l = g.Left + (gw - dw) / 2f, t = g.Top + (gh - dh) / 2f;
         if (x < l || y < t || x >= l + dw || y >= t + dh) return false;
         nx = Math.Clamp((int)((x - l) * Ppu.Width / dw), 0, Ppu.Width - 1);
         ny = Math.Clamp((int)((y - t) * Ppu.Height / dh), 0, Ppu.Height - 1);
