@@ -46,7 +46,7 @@ public sealed partial class EmulatorHost : IDisposable
     /// <summary>Mouse button state for the Arkanoid button (set by the display control).</summary>
     public volatile bool MouseButton;
     AudioOutput? _audio;
-    readonly SpeedAudio _speedAudio;
+    SpeedAudio _speedAudio;
     volatile bool _audioResetReq;
     /// <summary>Keep the original pitch at fast-forward / slow motion (time-stretched audio); off = muted at non-1x speeds.</summary>
     public bool PitchCorrectAudio { get => _speedAudio.PitchCorrect; set => _speedAudio.PitchCorrect = value; }
@@ -65,6 +65,13 @@ public sealed partial class EmulatorHost : IDisposable
     {
         timeBeginPeriod(1);
         try { _audio = new AudioOutput(Nes.Apu.SampleRate); } catch { _audio = null; }
+        if (_audio != null && _audio.SampleRate != Nes.Apu.SampleRate)
+        {
+            // WASAPI runs at the device mix rate: emulate at that rate so nothing resamples
+            Nes.Apu.SampleRate = _audio.SampleRate;
+            _speedAudio = new SpeedAudio(_audio.SampleRate) { PitchCorrect = _speedAudio.PitchCorrect };
+        }
+        Debug.WriteLine("Audio: " + (_audio?.Info ?? "none"));
         InitMovies();
         _thread = new Thread(Loop) { IsBackground = true, Name = "Emulation", Priority = ThreadPriority.AboveNormal };
         _thread.Start();
@@ -210,7 +217,7 @@ public sealed partial class EmulatorHost : IDisposable
                         if (np != null && Netplay != np) continue; // disconnected meanwhile: drop this frame
                         var luaIn = Lua.BeforeFrame(Sampler.Sample()); // script callbacks + joypad.set (ignored while a movie plays)
                         Nes.ApplyInput(np != null ? netInput : Movies.Process(luaIn));
-                        frameDone = Nes.RunFrame();
+                        frameDone = RunHostFrame(np != null, speed); // real frame + run-ahead (EmulatorHost.RunAhead.cs)
                         if (frameDone) Lua.AfterFrame();
                         if (np != null) np.EndFrame();
                         else if (frameDone && !Movies.Active) RewindCapture();

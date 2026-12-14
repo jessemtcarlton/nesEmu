@@ -59,7 +59,7 @@ public partial class MainActivity : Activity
 {
     const int RequestOpen = 1, RequestPatch = 2, RequestBios = 3, RequestLibrary = 70;
     const string Prefs = "nesemu", PrefUri = "last_uri", PrefFps = "show_fps", PrefRewind = "rewind",
-        PrefFfSpeed = "ff_speed", PrefSpeed = "emu_speed", PrefPitchAudio = "pitch_audio", PrefSkip = "frameskip", PrefZapper = "zapper", PrefNoSpriteLimit = "no_sprite_limit",
+        PrefFfSpeed = "ff_speed", PrefSpeed = "emu_speed", PrefPitchAudio = "pitch_audio", PrefSkip = "frameskip", PrefRunAhead = "run_ahead", PrefZapper = "zapper", PrefNoSpriteLimit = "no_sprite_limit",
         PrefPort1 = "port1", PrefPort2 = "port2", PrefExp = "expansion", PrefFourScore = "fourscore", PrefAutoDev = "auto_devices",
         PrefTurbo = "turbo_rate", PrefShowTurbo = "show_turbo", PrefMic = "mic_button";
     InputConfig _manualCfg;
@@ -116,6 +116,7 @@ public partial class MainActivity : Activity
             var p = GetSharedPreferences(Prefs, FileCreationMode.Private)!;
             _host.FastForwardPercent = p.GetInt(PrefFfSpeed, 300);
             _host.FrameSkip = p.GetInt(PrefSkip, -1);
+            _host.RunAhead = Math.Clamp(p.GetInt(PrefRunAhead, 0), 0, 4);
             _host.SpeedPercent = p.GetInt(PrefSpeed, 100);
             _host.PitchCorrectAudio = p.GetBoolean(PrefPitchAudio, true);
             LoadInputPrefs(p);
@@ -283,6 +284,7 @@ public partial class MainActivity : Activity
         st.Add(0, 53, 6, "Game speed: " + (_host.SpeedPercent == 100 ? "Normal" : _host.SpeedPercent + "% (slow motion)"));
         st.Add(0, 54, 7, "Pitch-corrected audio at non-1x speed")!.SetCheckable(true)!.SetChecked(_host.PitchCorrectAudio);
         st.Add(0, 52, 5, "Frameskip: " + (_host.FrameSkip < 0 ? "Auto" : _host.FrameSkip.ToString()));
+        st.Add(0, 55, 8, "Run-ahead: " + (_host.RunAhead == 0 ? "Off" : _host.RunAhead + (_host.RunAhead == 1 ? " frame" : " frames")));
 
         BuildMovieNetplayMenu(m);
         m.Add(0, 8, 9, "Debug");
@@ -307,6 +309,13 @@ public partial class MainActivity : Activity
             case 54:
                 _host.PitchCorrectAudio = !_host.PitchCorrectAudio;
                 GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutBoolean(PrefPitchAudio, _host.PitchCorrectAudio)!.Apply();
+                break;
+            case 55: HandleMenuId(550 + (_host.RunAhead + 1) % 5); break; // cycles Off -> 1 -> 2 -> 3 -> 4 -> Off
+            case >= 550 and <= 554:
+                _host.RunAhead = id - 550;
+                GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutInt(PrefRunAhead, _host.RunAhead)!.Apply();
+                Toast.MakeText(this, _host.RunAhead == 0 ? "Run-ahead off"
+                    : "Run-ahead " + _host.RunAhead + ": " + (_host.RunAhead + 1) + "x emulation CPU per frame (more battery; lower setting if the game slows down)", ToastLength.Long)!.Show();
                 break;
             case 52: HandleMenuId(_host.FrameSkip switch { -1 => 521, 0 => 522, 1 => 523, 2 => 524, _ => 520 }); break;
             case >= 510 and <= 513:

@@ -19,6 +19,9 @@ public sealed class Settings
     public bool PitchCorrectAudio { get; set; } = true;
     /// <summary>Frameskip 0-9, -1 = auto.</summary>
     public int FrameSkip { get; set; }
+    /// <summary>Run-ahead frames 0-4 (input-lag reduction). Default 1: nearly every NES game polls input at least one frame
+    /// before it shows the result, so 1 removes a frame of lag with no visible artefacts, at ~2x emulation CPU (tiny on a desktop).</summary>
+    public int RunAhead { get; set; } = 1;
     /// <summary>Legacy (old settings files): Zapper port 0 = off, 1 or 2. Migrated to Port1/Port2 on load.</summary>
     public int ZapperPort { get; set; }
     /// <summary>NesCore.PortDevice per port (0 = controller, 1 = Zapper, 2 = Arkanoid, 3/4 = Power Pad side A/B).</summary>

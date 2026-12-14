@@ -82,6 +82,9 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         _audBuf = ByteBuffer.AllocateDirect(AudCap * 4)!;
         _audBuf.Order(ByteOrder.NativeOrder()!);
         _aud = (float*)JNIEnv.GetDirectBufferAddress(_audBuf.Handle);
+        // Emulate straight at the device's native output rate: no resampling in the mixer, which is what keeps an
+        // AudioTrack on the FAST (low-latency) path.
+        (Nes.Apu.SampleRate, _burst) = NativeAudioConfig();
         _speedAudio = new SpeedAudio(Nes.Apu.SampleRate) { PitchCorrect = _pitchCorrect };
         InitMovies();
         _thread = new Thread(Loop) { IsBackground = true, Name = "Emulation" };
@@ -236,7 +239,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         {
             int sr = Nes.Apu.SampleRate;
             int min = AudioTrack.GetMinBufferSize(sr, ChannelOut.Mono, Encoding.PcmFloat);
-            int bytes = Math.Max(min, 8192 * 4);
+            // Capacity only bounds the non-blocking writes; the latency is the fill level the loop paces to (_targetSamples).
+            int bytes = Math.Max(min, Math.Min(sr / 8, AudCap) * 4);
             var b = new AudioTrack.Builder()
                 .SetAudioAttributes(new AudioAttributes.Builder()!
                     .SetUsage(AudioUsageKind.Game)!
@@ -251,9 +255,22 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 .SetTransferMode(AudioTrackMode.Stream)!;
             if (OperatingSystem.IsAndroidVersionAtLeast(26)) b = b.SetPerformanceMode(AudioTrackPerformanceMode.LowLatency)!;
             _track = b.Build();
-            _targetSamples = sr / 60 * 3;
+            // Target fill: one video frame of audio (the emulator writes once per frame) plus a cushion of two hardware
+            // bursts (>= 4 ms). Raised by the latency tuner in AudioWrite when the track underruns.
+            _targetSamples = sr / 60 + Math.Max(2 * _burst, sr / 250);
+            _maxTarget = Math.Min(sr / 10, AudCap);
+            try
+            {
+                // a FAST track may come back with a smaller effective size than requested: use all of it, and never pace
+                // to a fill level the track cannot hold (a frame's worth of writes must still fit on top)
+                _track!.SetBufferSizeInFrames(_track.BufferCapacityInFrames);
+                _maxTarget = Math.Max(sr / 60, Math.Min(_maxTarget, _track.BufferSizeInFrames - sr / 60));
+            }
+            catch { }
+            _targetSamples = Math.Min(_targetSamples, _maxTarget);
             _framesWritten = 0;
             _audioPlaying = false;
+            LogAudioConfig("start");
             PrimeAudio();
         }
         catch { _track = null; }
@@ -268,6 +285,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         _audBuf!.Rewind();
         int w = _track.Write(_audBuf, n * 4, WriteMode.NonBlocking);
         if (w > 0) _framesWritten += w / 4;
+        _lastWriteTs = 0; // the next write re-baselines the underrun counter (a starved / paused gap is not a tuning signal)
     }
 
     void ReleaseAudio()
@@ -303,7 +321,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             int w = _track.Write(_audBuf, c * 4, WriteMode.NonBlocking); // excess is dropped if the buffer is full
             if (w > 0) _framesWritten += w / 4;
         }
-        if (!_audioPlaying) { _track.Play(); _audioPlaying = true; }
+        if (!_audioPlaying) { _track.Play(); _audioPlaying = true; _lastWriteTs = 0; }
+        TuneLatency();
     }
 
     // ---------------------------------------------------------------- video
@@ -449,7 +468,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                     else
                     {
                         if (np != null) Nes.ApplyInput(netIn); else ApplyHostInput();
-                        frameDone = Nes.RunFrame();
+                        frameDone = RunHostFrame(np != null, speed); // real frame + run-ahead (EmulatorHost.RunAhead.cs)
                         if (frameDone) Lua.AfterFrame();
                         if (np != null) np.EndFrame();
                         else if (frameDone && !Movies.Active) RewindCapture();

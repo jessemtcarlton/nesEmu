@@ -272,8 +272,9 @@ public sealed partial class Nes
         new StateSerializer(bw, StateExcludedArrays().Cast<Array>().Append(Ppu.FrameBuffer)).Run(this);
     }
 
-    /// <summary>Restores a snapshot made by <see cref="SaveStateRaw"/> on this same Nes instance (no layout/ROM checks). The PPU frame buffer is NOT part of raw snapshots (run a frame to re-render).</summary>
-    public void LoadStateRaw(ReadOnlyMemory<byte> data)
+    /// <summary>Restores a snapshot made by <see cref="SaveStateRaw"/> on this same Nes instance (no layout/ROM checks). The PPU frame buffer is NOT part of raw snapshots (run a frame to re-render).
+    /// <paramref name="keepAudio"/>: leave the queued output samples alone (run-ahead keeps the real frame's audio).</summary>
+    public void LoadStateRaw(ReadOnlyMemory<byte> data, bool keepAudio = false)
     {
         if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
         var seg = System.Runtime.InteropServices.MemoryMarshal.TryGetArray(data, out var arr)
@@ -282,6 +283,6 @@ public sealed partial class Nes
         int sampleRate = Apu.SampleRate;
         new StateSerializer(br, StateExcludedArrays().Cast<Array>().Append(Ppu.FrameBuffer)).Run(this);
         Apu.SampleRate = sampleRate;
-        Apu.ClearAudioBuffer();
+        if (!keepAudio) Apu.ClearAudioBuffer();
     }
 }
