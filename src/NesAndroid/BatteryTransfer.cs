@@ -90,7 +90,7 @@ public static class BatteryTransfer
             Toast.MakeText(a, $"Wrong size: file is {data.Length} bytes, this game's battery RAM is {host.BatterySize} bytes", ToastLength.Long)!.Show();
             return;
         }
-        Confirm(a, "Import save", "Overwrite the current save of \"" + host.RomName + "\" and reset the game?", () =>
+        Confirm(a, "Import save", "Overwrite the current save of \"" + (host.GameTitle ?? host.RomName) + "\" and reset the game?", () =>
         {
             try { host.ImportBattery(data); Toast.MakeText(a, "Save imported", ToastLength.Short)!.Show(); }
             catch (Exception ex) { Toast.MakeText(a, "Import failed: " + ex.Message, ToastLength.Long)!.Show(); }

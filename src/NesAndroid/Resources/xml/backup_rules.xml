@@ -4,6 +4,7 @@
   <include domain="file" path="." />
   <exclude domain="file" path="rewind" />
   <exclude domain="file" path="library.json" />
+  <exclude domain="file" path="patched.txt" />
   <exclude domain="file" path=".cache" />
   <exclude domain="cache" path="." />
   <include domain="sharedpref" path="." />

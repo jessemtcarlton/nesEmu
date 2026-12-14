@@ -107,7 +107,7 @@ public sealed class GameLayout : FrameLayout
 public partial class MainActivity : Activity
 {
     const int RequestOpen = 1, RequestPatch = 2, RequestBios = 3, RequestLibrary = 70;
-    const string Prefs = "nesemu", PrefUri = "last_uri", PrefFps = "show_fps", PrefRewind = "rewind",
+    const string Prefs = "nesemu", PrefUri = "last_uri", PrefPatch = "last_patch", PrefFps = "show_fps", PrefRewind = "rewind",
         PrefFfSpeed = "ff_speed", PrefSpeed = "emu_speed", PrefPitchAudio = "pitch_audio", PrefSkip = "frameskip", PrefRunAhead = "run_ahead", PrefZapper = "zapper", PrefNoSpriteLimit = "no_sprite_limit",
         PrefPort1 = "port1", PrefPort2 = "port2", PrefExp = "expansion", PrefFourScore = "fourscore", PrefAutoDev = "auto_devices",
         PrefTurbo = "turbo_rate", PrefShowTurbo = "show_turbo", PrefMic = "mic_button", PrefSafeZone = "safe_zone", PrefFourWay = "dpad_4way";
@@ -211,6 +211,7 @@ public partial class MainActivity : Activity
 
         _host.Start();
         InitMovieNetplay();
+        MigrateOldPatches();
         LoadLastRom();
         if (!_host.IsLoaded) StartActivityForResult(new Intent(this, typeof(LibraryActivity)), RequestLibrary);
     }
@@ -258,6 +259,7 @@ public partial class MainActivity : Activity
             }
             catch { _displayListener = null; }
         ApplyImmersive();
+        RefreshGameTitle(); // a patched game may have been renamed in the library
         _host.LifecyclePaused = false;
         UpdateOpenButton();
         ScheduleFps();
@@ -318,7 +320,6 @@ public partial class MainActivity : Activity
     void OpenDebug() => StartActivity(new Intent(this, typeof(NesAndroid.Debug.DebugActivity)));
     void OpenNetplay() => StartActivity(new Intent(this, typeof(NetplayActivity)));
     void TogglePause() => _host.SetPausedSynced(!_host.UserPaused);
-    bool HasSavedPatch => _host.RomName != null && Store.GetString("patch_" + _host.RomName, null) != null;
 
     /// <summary>Game speed while fast-forward is not held: 100 normal, 25-75 slow motion, 125-300 faster.</summary>
     /// <summary>Camera cutout / rounded-corner safe zone on or off: re-places the picture, buttons and touch controls.</summary>
@@ -458,7 +459,7 @@ public partial class MainActivity : Activity
             if (px == null) { Toast.MakeText(this, "No ROM loaded", ToastLength.Short)!.Show(); return; }
             int sw = NesCore.Ppu.Width, sh = NesCore.Ppu.Height;
             px = _host.AddLuaOverlay(px, ref sw, ref sh); // Lua overlay (if a script is drawing) burned in at 4x
-            string where = ScreenshotSaver.Save(this, px, sw, sh, _host.RomName ?? "nes");
+            string where = ScreenshotSaver.Save(this, px, sw, sh, _host.SaveBase ?? "nes");
             Toast.MakeText(this, "Screenshot saved: " + where, ToastLength.Long)!.Show();
         }
         catch (Exception ex) { Toast.MakeText(this, "Screenshot failed: " + ex.Message, ToastLength.Long)!.Show(); }
@@ -512,14 +513,17 @@ public partial class MainActivity : Activity
         if (requestCode == RequestLibrary && resultCode == Result.Ok && data != null)
         {
             if (data.GetBooleanExtra(LibraryActivity.ExtraPick, false)) { OpenRomPicker(); return; }
-            if (data.Data != null && LoadRomFromUri(data.Data))
-                GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutString(PrefUri, data.Data.ToString())!.Apply();
+            var patch = data.GetStringExtra(LibraryActivity.ExtraPatch);
+            if (data.Data != null)
+            {
+                if (patch != null) OpenPatched(data.Data, Android.Net.Uri.Parse(patch)!);
+                else LoadRomFromUri(data.Data);
+            }
             return;
         }
-        if (requestCode == RequestPatch && resultCode == Result.Ok && data?.Data != null && _romUri != null)
+        if (requestCode == RequestPatch)
         {
-            try { ContentResolver!.TakePersistableUriPermission(data.Data, ActivityFlags.GrantReadUriPermission); } catch { }
-            LoadRomFromUri(_romUri, explicitPatch: data.Data);
+            if (resultCode == Result.Ok && data?.Data != null) OnPatchPicked(data.Data);
             return;
         }
         if (requestCode == RequestBios)
@@ -534,8 +538,8 @@ public partial class MainActivity : Activity
                 Toast.MakeText(this, "FDS BIOS installed", ToastLength.Short)!.Show();
                 if (_pendingDisk != null)
                 {
-                    var (b, n) = _pendingDisk.Value; _pendingDisk = null;
-                    try { _host.LoadRom(b, n); UpdateOpenButton(); } catch (Exception ex) { Toast.MakeText(this, "Could not load ROM: " + ex.Message, ToastLength.Long)!.Show(); }
+                    var (u, p) = _pendingDisk.Value; _pendingDisk = null;
+                    LoadRomFromUri(u, patchUri: p);
                 }
             }
             catch (Exception ex) { Toast.MakeText(this, "BIOS error: " + ex.Message, ToastLength.Long)!.Show(); }
@@ -544,11 +548,11 @@ public partial class MainActivity : Activity
         if (requestCode != RequestOpen || resultCode != Result.Ok || data?.Data == null) return;
         var uri = data.Data;
         try { ContentResolver!.TakePersistableUriPermission(uri, ActivityFlags.GrantReadUriPermission); } catch { }
-        if (LoadRomFromUri(uri))
-            GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutString(PrefUri, uri.ToString())!.Apply();
+        LoadRomFromUri(uri);
     }
 
-    (byte[], string)? _pendingDisk;
+    /// <summary>An FDS image waiting for the BIOS to be chosen: its uri and patch.</summary>
+    (Android.Net.Uri uri, Android.Net.Uri? patch)? _pendingDisk;
 
     /// <summary>Document picker for the user's FDS BIOS (disksys.rom, or a .nes that contains it). Copied into the app files dir.</summary>
     void OpenBiosPicker()
@@ -572,25 +576,13 @@ public partial class MainActivity : Activity
 
     void LoadLastRom()
     {
-        var s = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetString(PrefUri, null);
+        var s = Store.GetString(PrefUri, null);
         if (string.IsNullOrEmpty(s)) return;
-        try { LoadRomFromUri(Android.Net.Uri.Parse(s)!, quiet: true); } catch { }
+        var p = Store.GetString(PrefPatch, null); // the last game was a patched one: reopen it patched
+        try { LoadRomFromUri(Android.Net.Uri.Parse(s)!, quiet: true, patchUri: string.IsNullOrEmpty(p) ? null : Android.Net.Uri.Parse(p)); } catch { }
     }
 
-    string DisplayName(Android.Net.Uri uri)
-    {
-        try
-        {
-            using var cur = ContentResolver!.Query(uri, new[] { IOpenableColumns.DisplayName }, null, null, null);
-            if (cur != null && cur.MoveToFirst())
-            {
-                int i = cur.GetColumnIndex(IOpenableColumns.DisplayName);
-                if (i >= 0) { var n = cur.GetString(i); if (!string.IsNullOrEmpty(n)) return n; }
-            }
-        }
-        catch { }
-        return uri.LastPathSegment ?? "rom.nes";
-    }
+    string DisplayName(Android.Net.Uri uri) => PatchStore.DisplayName(this, uri, "rom.nes");
 
     byte[] ReadUri(Android.Net.Uri uri)
     {
@@ -600,55 +592,55 @@ public partial class MainActivity : Activity
         return ms.ToArray();
     }
 
-    void PickPatch()
-    {
-        var intent = new Intent(Intent.ActionOpenDocument);
-        intent.AddCategory(Intent.CategoryOpenable);
-        intent.SetType("*/*");
-        intent.AddFlags(ActivityFlags.GrantReadUriPermission | ActivityFlags.GrantPersistableUriPermission);
-        try { StartActivityForResult(intent, RequestPatch); }
-        catch (Exception ex) { Toast.MakeText(this, "Cannot open file picker: " + ex.Message, ToastLength.Long)!.Show(); }
-    }
-
-    void ClearPatch()
-    {
-        if (_host.RomName == null || _romUri == null) return;
-        GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.Remove("patch_" + _host.RomName)!.Apply();
-        LoadRomFromUri(_romUri);
-    }
-
-    /// <summary>Loads a ROM; applies <paramref name="explicitPatch"/> (and remembers it for this ROM) or else the patch remembered for it.</summary>
-    bool LoadRomFromUri(Android.Net.Uri uri, bool quiet = false, Android.Net.Uri? explicitPatch = null)
+    /// <summary>
+    /// Loads a ROM, unpatched or with <paramref name="patchUri"/> (a patched game: its own identity, saves and library entry, remembered
+    /// on success). Opening a ROM never applies a patch by itself. A patch that does not fit (or cannot be read) is reported and the
+    /// running game keeps running unchanged. Remembers the game for the next start.
+    /// </summary>
+    bool LoadRomFromUri(Android.Net.Uri uri, bool quiet = false, Android.Net.Uri? patchUri = null)
     {
         try
         {
             string name = DisplayName(uri);
             byte[] bytes = ReadUri(uri);
-            var prefs = GetSharedPreferences(Prefs, FileCreationMode.Private)!;
-            string? patchSrc = explicitPatch?.ToString() ?? prefs.GetString("patch_" + name, null);
             byte[]? patch = null; string? patchName = null;
-            if (patchSrc != null)
+            if (patchUri != null)
             {
-                try { var pu = Android.Net.Uri.Parse(patchSrc)!; patch = ReadUri(pu); patchName = DisplayName(pu); }
-                catch (Exception) when (explicitPatch == null) { patch = null; }
+                try { patch = ReadUri(patchUri); patchName = PatchStore.DisplayName(this, patchUri, "patch.ips"); }
+                catch (Exception ex)
+                {
+                    if (!quiet) ShowMessage("Patch not accessible", "The patch file can no longer be opened (moved, deleted or access revoked).\n\n" + ex.Message +
+                                            (_host.IsLoaded ? "\n\nThe current game keeps running." : ""));
+                    return false;
+                }
             }
             try { _host.LoadRom(bytes, name, patch, patchName); }
             catch (NesCore.FdsBiosMissingException)
             {
                 if (quiet) return false;
-                _pendingDisk = (bytes, name);
+                _pendingDisk = (uri, patchUri);
                 AskForBios();
                 return false;
             }
-            catch (InvalidDataException ex) when (patch != null && explicitPatch == null)
+            catch (InvalidDataException ex) when (patch != null)
             {
-                _host.LoadRom(bytes, name);
-                Toast.MakeText(this, "Saved patch not applied: " + ex.Message, ToastLength.Long)!.Show();
+                if (!quiet) ShowMessage("Patch does not fit", "\"" + patchName + "\" cannot be applied to \"" + name + "\":\n" + ex.Message +
+                                        (_host.IsLoaded ? "\n\nThe current game keeps running unchanged." : ""));
+                return false;
             }
-            if (explicitPatch != null) prefs.Edit()!.PutString("patch_" + name, explicitPatch.ToString())!.Apply();
-            _romUri = uri;
+            string key = NesCore.Library.RomIndex.KeyForRom(bytes);
+            _romUri = uri; _patchUri = patchUri; _romKey = key;
+            if (patchUri != null) PatchStore.Touch(this, uri.ToString()!, patchUri.ToString()!, name, patchName!, key);
+            else
+            {
+                LibraryStore.Touch(this, uri.ToString()!, name, key);
+                PatchStore.AdoptRom(this, uri.ToString()!, name, key);
+            }
+            var ed = Store.Edit()!.PutString(PrefUri, uri.ToString())!;
+            if (patchUri != null) ed.PutString(PrefPatch, patchUri.ToString()); else ed.Remove(PrefPatch);
+            ed.Apply();
+            RefreshGameTitle();
             if (_host.PatchStatus != null) Toast.MakeText(this, _host.PatchStatus, ToastLength.Short)!.Show();
-            LibraryStore.Touch(this, uri.ToString()!, name, NesCore.Library.RomIndex.KeyForRom(bytes));
             AutoSelectDevices();
             UpdateOpenButton();
             return true;

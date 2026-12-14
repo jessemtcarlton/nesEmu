@@ -37,7 +37,7 @@ public class CheatsActivity : Activity
         frame.AddView(root, new FrameLayout.LayoutParams(-1, -1));
 
         var title = UiUtil.Mono(this, 16);
-        title.Text = "Cheats" + (_host is { IsLoaded: true } ? " - " + _host.RomName : "");
+        title.Text = "Cheats" + (_host is { IsLoaded: true } ? " - " + (_host.GameTitle ?? _host.RomName) : "");
         root.AddView(title);
         var help = UiUtil.Mono(this, 11);
         help.SetTextColor(UiUtil.Dim);

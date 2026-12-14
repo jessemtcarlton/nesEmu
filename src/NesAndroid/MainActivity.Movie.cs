@@ -56,7 +56,7 @@ public partial class MainActivity
         var i = new Intent(Intent.ActionCreateDocument);
         i.AddCategory(Intent.CategoryOpenable);
         i.SetType("application/octet-stream");
-        i.PutExtra(Intent.ExtraTitle, (_host.RomName != null ? System.IO.Path.GetFileNameWithoutExtension(_host.RomName) : "movie") + ".nesmov");
+        i.PutExtra(Intent.ExtraTitle, (_host.SaveBase ?? "movie") + ".nesmov");
         try { StartActivityForResult(i, RequestMovieRecord); } catch (Exception ex) { Toast.MakeText(this, ex.Message, ToastLength.Long)!.Show(); }
     }
 
@@ -74,7 +74,7 @@ public partial class MainActivity
         var i = new Intent(Intent.ActionCreateDocument);
         i.AddCategory(Intent.CategoryOpenable);
         i.SetType("text/plain");
-        i.PutExtra(Intent.ExtraTitle, (_host.RomName != null ? System.IO.Path.GetFileNameWithoutExtension(_host.RomName) : "movie") + ".fm2");
+        i.PutExtra(Intent.ExtraTitle, (_host.SaveBase ?? "movie") + ".fm2");
         try { StartActivityForResult(i, RequestMovieExport); } catch (Exception ex) { Toast.MakeText(this, ex.Message, ToastLength.Long)!.Show(); }
     }
 
