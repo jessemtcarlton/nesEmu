@@ -5,19 +5,19 @@ using Android.Views;
 
 namespace NesAndroid;
 
-public enum PadAction { Up, Down, Left, Right, A, B, Select, Start, Rewind, Menu }
+public enum PadAction { Up, Down, Left, Right, A, B, Select, Start, Rewind, Menu, FastForward }
 
 /// <summary>Per-player gamepad key bindings. A custom binding (keycode, 0 = none) wins; unbound keys fall back to built-in defaults.</summary>
 public sealed class PadMapping
 {
-    public const int Count = 10;
+    public const int Count = 11;
     public readonly int[] Keys = new int[Count];
 
-    public static readonly string[] Names = { "Up", "Down", "Left", "Right", "A", "B", "Select", "Start", "Rewind (hold)", "Open menu" };
+    public static readonly string[] Names = { "Up", "Down", "Left", "Right", "A", "B", "Select", "Start", "Rewind (hold)", "Open menu", "Fast forward (hold)" };
     public static readonly string[] DefaultText =
     {
         "D-pad up / stick", "D-pad down / stick", "D-pad left / stick", "D-pad right / stick",
-        "Button B, Button Y", "Button A, Button X", "Select", "Start", "L1", "Mode",
+        "Button B, Button Y", "Button A, Button X", "Select", "Start", "L1", "Mode", "R1",
     };
 
     static int Default(Keycode k) => k switch
@@ -32,6 +32,7 @@ public sealed class PadMapping
         Keycode.ButtonStart => (int)PadAction.Start,
         Keycode.ButtonL1 => (int)PadAction.Rewind,
         Keycode.ButtonMode => (int)PadAction.Menu,
+        Keycode.ButtonR1 => (int)PadAction.FastForward,
         _ => -1,
     };
 
@@ -64,6 +65,7 @@ public sealed class PadMapping
         (int)PadAction.Select => NesCore.Controller.Select,
         (int)PadAction.Start => NesCore.Controller.Start,
         (int)PadAction.Rewind => GamepadInput.RewindBit,
+        (int)PadAction.FastForward => GamepadInput.FastForwardBit,
         _ => 0,
     };
 }
@@ -77,6 +79,7 @@ public sealed class PadMapping
 public static class GamepadInput
 {
     public const int RewindBit = 0x100;
+    public const int FastForwardBit = 0x200;
     const int None = int.MinValue;
     const string PrefsName = "nesemu_pad";
 
@@ -299,5 +302,6 @@ public static class GamepadInput
         _input.Axes = 0;
         _input.Pad2 = m1 & 0xFF;
         _input.PadRewind = ((m0 | m1) & RewindBit) != 0;
+        _input.PadFastForward = ((m0 | m1) & FastForwardBit) != 0;
     }
 }

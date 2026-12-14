@@ -27,6 +27,14 @@ public sealed partial class EmulatorHost : IDisposable
     public string? RomPath { get; private set; }
     public string RomName => RomPath == null ? "" : Path.GetFileNameWithoutExtension(RomPath);
     public volatile bool IsFastForwarding;
+    /// <summary>Fast-forward speed percent (0 = unlimited) used while Tab is held or fast-forward is toggled on.</summary>
+    public volatile int FastForwardPercent;
+    /// <summary>Toggled fast-forward (backquote key / menu).</summary>
+    public volatile bool FastForwardLocked;
+    /// <summary>Frames to skip presenting between presented frames (0-9); -1 = auto (skip when behind schedule).</summary>
+    public volatile int FrameSkip;
+    /// <summary>Frames whose blit/present was skipped (diagnostics).</summary>
+    public long FramesSkipped;
 
     public event Action? FrameReady;
     public event Action<string>? Error;
@@ -35,7 +43,7 @@ public sealed partial class EmulatorHost : IDisposable
     AudioOutput? _audio;
     Thread? _thread;
     volatile bool _quit;
-    int _stepReq;
+    int _stepReq, _skipRun;
     readonly float[] _sampleBuf = new float[8192];
 
     public bool IsLoaded => Nes.IsLoaded;
@@ -119,6 +127,8 @@ public sealed partial class EmulatorHost : IDisposable
         _audio?.Clear();
     }
 
+    /// <summary>0 = controllers on both ports, 1/2 = Zapper replaces the pad on that port.</summary>
+    public void SetZapperPort(int port) { lock (EmuLock) Nes.ZapperPort = port; }
     public void Reset() { lock (EmuLock) if (Nes.IsLoaded) Nes.Reset(); }
     public void PowerCycle() { lock (EmuLock) if (Nes.IsLoaded) Nes.PowerOn(); }
     public void Poke(ushort addr, byte value) { lock (EmuLock) if (Nes.IsLoaded) Nes.Poke(addr, value); }
@@ -130,7 +140,7 @@ public sealed partial class EmulatorHost : IDisposable
         long freq = Stopwatch.Frequency;
         long next = sw.ElapsedTicks, fpsStart = next;
         int fpsCount = 0;
-        long lastNotify = 0;
+        long lastNotify = 0, lastPresent = 0;
         while (!_quit)
         {
             bool step = Interlocked.Exchange(ref _stepReq, 0) != 0;
@@ -141,9 +151,9 @@ public sealed partial class EmulatorHost : IDisposable
                 next = sw.ElapsedTicks; fpsStart = next; fpsCount = 0;
                 continue;
             }
-            bool ff = _input.FastForwardHeld;
+            bool ff = _input.FastForwardHeld || FastForwardLocked;
             IsFastForwarding = ff;
-            int speed = SpeedPercent;
+            int speed = ff ? FastForwardPercent : SpeedPercent;
             bool frameDone = true;
             try
             {
@@ -166,20 +176,35 @@ public sealed partial class EmulatorHost : IDisposable
                 Error?.Invoke("Emulation error: " + ex.Message);
                 continue;
             }
-            lock (FrontLock)
-                Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4);
+            // Frameskip: emulation always runs the whole frame; only the blit to Front (and the repaint request) is skipped.
+            long tr = sw.ElapsedTicks;
+            bool present = !frameDone || step || IsRewinding;
+            if (!present)
+            {
+                int fs = FrameSkip;
+                if (fs >= 0) present = _skipRun >= fs;
+                else if (speed == 0) present = tr - lastPresent >= freq / 60;
+                else present = _skipRun >= 9 || tr <= next + (long)(freq / ((Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps) * speed / 100.0));
+            }
+            if (present)
+            {
+                _skipRun = 0; lastPresent = tr;
+                lock (FrontLock)
+                    Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4);
+            }
+            else { _skipRun++; Interlocked.Increment(ref FramesSkipped); }
             if (!frameDone) { FrameReady?.Invoke(); continue; } // stopped mid-frame by the debugger
             Interlocked.Increment(ref FramesRun);
             _audio?.Pump();
             long t = sw.ElapsedTicks;
-            if (t - lastNotify >= freq / 60) { lastNotify = t; FrameReady?.Invoke(); }
+            if (present && t - lastNotify >= freq / 60) { lastNotify = t; FrameReady?.Invoke(); }
 
             fpsCount++;
             if (t - fpsStart >= freq) { Fps = fpsCount * (double)freq / (t - fpsStart); fpsCount = 0; fpsStart = t; }
 
-            if (ff || speed == 0) { next = sw.ElapsedTicks; continue; }
+            if (speed == 0) { next = sw.ElapsedTicks; continue; }
             double ft = freq / ((Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps) * speed / 100.0);
-            if (speed == 100 && !IsRewinding && _audio is { Available: true })
+            if (speed == 100 && !ff && !IsRewinding && _audio is { Available: true })
             {
                 // nudge by queue fill: target ~3 buffers; +-2% max
                 double err = (_audio.QueuedSamples - AudioOutput.TargetSamples) / (double)AudioOutput.TargetSamples;

@@ -35,6 +35,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "rewindtest" => RewindTest.Run(args),
     "debugtest" => DebugTest.Run(args),
     "compat" => CompatTest.Run(args),
+    "zappertest" => ZapperTest.Run(),
     _ => Usage(),
 };
 

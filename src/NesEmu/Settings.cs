@@ -10,6 +10,12 @@ public sealed class Settings
     public bool ShowFps { get; set; }
     /// <summary>Speed percent; 0 = unlimited.</summary>
     public int Speed { get; set; } = 100;
+    /// <summary>Fast-forward speed percent (0 = unlimited).</summary>
+    public int FastForwardSpeed { get; set; }
+    /// <summary>Frameskip 0-9, -1 = auto.</summary>
+    public int FrameSkip { get; set; }
+    /// <summary>Zapper port: 0 = off, 1 or 2.</summary>
+    public int ZapperPort { get; set; }
     /// <summary>Rewind (hold Backspace) enabled.</summary>
     public bool RewindEnabled { get; set; } = true;
 

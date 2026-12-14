@@ -18,7 +18,8 @@ public sealed class TouchControlsView : View
     float _ax, _ay, _bx, _by, _br;       // A, B centers / radius
     float _selX, _selY, _staX, _staY, _pw, _ph; // select / start centers, pill size
     float _rx, _ry, _rr;                 // rewind button center / radius
-    const int RewindBit = 0x100;
+    float _fx, _fy;                      // fast-forward button center (radius = _rr)
+    const int RewindBit = 0x100, FastForwardBit = 0x200;
     int _mask;
     readonly Android.Graphics.Path _path = new();
 
@@ -27,6 +28,9 @@ public sealed class TouchControlsView : View
     public Action? Touched;
     /// <summary>Show / enable the rewind button.</summary>
     public bool RewindVisible { get; set; } = true;
+    /// <summary>Non-null = Zapper mode: a tap on the game image (not on a button) aims there and fires.</summary>
+    public Zapper? Gun { get; set; }
+    Action? _clearAim;
 
     public TouchControlsView(Context context, InputState input) : base(context)
     {
@@ -53,6 +57,7 @@ public sealed class TouchControlsView : View
             _pw = Math.Min(_br * 1.1f, w * 0.13f); _ph = _pw * 0.36f;
             _selX = w * 0.35f; _staX = w * 0.65f; _selY = _staY = top + ah * 0.85f;
             _rr = _br * 0.62f; _rx = w * 0.09f; _ry = top + ah * 0.1f;
+            _fx = w - _rx; _fy = Math.Min(_ry, _ay - _br * 1.25f - _rr);
         }
         else if ((w - h * 4f / 3f) / 2f >= h * 0.28f)
         {
@@ -66,6 +71,7 @@ public sealed class TouchControlsView : View
             _pw = Math.Min(sw * 0.3f, h * 0.13f); _ph = _pw * 0.36f;
             _selX = sw * 0.5f; _staX = w - sw * 0.5f; _selY = _staY = h - _ph * 2.6f;
             _rr = Math.Min(sw * 0.17f, h * 0.07f); _rx = sw * 0.5f; _ry = h * 0.2f;
+            _fx = w - sw * 0.5f; _fy = _ry;
         }
         else
         {
@@ -77,6 +83,7 @@ public sealed class TouchControlsView : View
             _pw = _br * 1.1f; _ph = _pw * 0.36f;
             _selX = w * 0.5f - _pw * 1.2f; _staX = w * 0.5f + _pw * 1.2f; _selY = _staY = h - _ph * 2.2f;
             _rr = Math.Min(h * 0.075f, w * 0.05f); _rx = w * 0.1f; _ry = h * 0.22f;
+            _fx = w - _rx; _fy = _ry;
         }
         _text.TextSize = _br * 0.7f;
         _stroke.StrokeWidth = Math.Max(2f, m * 0.004f);
@@ -102,6 +109,7 @@ public sealed class TouchControlsView : View
         Pill(canvas, _selX, _selY, (_mask & Controller.Select) != 0, "SELECT");
         Pill(canvas, _staX, _staY, (_mask & Controller.Start) != 0, "START");
         if (RewindVisible) DrawRewind(canvas);
+        DrawFastForward(canvas);
     }
 
     void DrawRewind(Canvas c)
@@ -121,6 +129,28 @@ public sealed class TouchControlsView : View
             _path.MoveTo(cx - s * 0.8f, _ry);
             _path.LineTo(cx + s * 0.8f, _ry - s);
             _path.LineTo(cx + s * 0.8f, _ry + s);
+            _path.Close();
+            c.DrawPath(_path, _fill);
+        }
+    }
+
+    void DrawFastForward(Canvas c)
+    {
+        bool down = (_mask & FastForwardBit) != 0;
+        _fill.Color = Color.Argb(down ? 150 : 70, 255, 255, 255);
+        c.DrawCircle(_fx, _fy, _rr, _fill);
+        _stroke.Color = Color.Argb(140, 255, 255, 255);
+        c.DrawCircle(_fx, _fy, _rr, _stroke);
+        // two right-pointing triangles (fast-forward glyph)
+        float s = _rr * 0.38f;
+        _fill.Color = Color.Argb(down ? 255 : 200, 255, 255, 255);
+        for (int i = 0; i < 2; i++)
+        {
+            float cx = _fx + (i - 0.5f) * s * 1.6f;
+            _path.Reset();
+            _path.MoveTo(cx + s * 0.8f, _fy);
+            _path.LineTo(cx - s * 0.8f, _fy - s);
+            _path.LineTo(cx - s * 0.8f, _fy + s);
             _path.Close();
             c.DrawPath(_path, _fill);
         }
@@ -177,7 +207,36 @@ public sealed class TouchControlsView : View
         if (Math.Abs(x - _selX) <= _pw * 1.1f && Math.Abs(y - _selY) <= _ph * 2f) m |= Controller.Select;
         if (Math.Abs(x - _staX) <= _pw * 1.1f && Math.Abs(y - _staY) <= _ph * 2f) m |= Controller.Start;
         if (RewindVisible && Sq(x - _rx, y - _ry) <= _rr * _rr * 1.5f) m |= RewindBit;
+        if (Sq(x - _fx, y - _fy) <= _rr * _rr * 1.5f) m |= FastForwardBit;
         return m;
+    }
+
+    /// <summary>Maps a view point to NES pixels, mirroring GameLayout (portrait: game on top, max 4:3) and the 4:3 letterbox of EmulatorHost.Present.</summary>
+    bool GameToNes(float x, float y, out int nx, out int ny)
+    {
+        nx = ny = -1;
+        int w = Width, h = Height;
+        if (w <= 0 || h <= 0) return false;
+        int gh = h > w ? Math.Min(h, w * 3 / 4) : h;
+        int dw = w, dh = w * 3 / 4;
+        if (dh > gh) { dh = gh; dw = gh * 4 / 3; }
+        float l = (w - dw) / 2f, t = (gh - dh) / 2f;
+        if (x < l || y < t || x >= l + dw || y >= t + dh) return false;
+        nx = Math.Clamp((int)((x - l) * Ppu.Width / dw), 0, Ppu.Width - 1);
+        ny = Math.Clamp((int)((y - t) * Ppu.Height / dh), 0, Ppu.Height - 1);
+        return true;
+    }
+
+    void Shoot(int nx, int ny)
+    {
+        var g = Gun!;
+        g.AimX = nx; g.AimY = ny;
+        g.Fire(4);
+        PerformHapticFeedback(FeedbackConstants.VirtualKey);
+        // keep the aim long enough for the game to read the flash, then point off-screen again
+        _clearAim ??= () => { var gun = Gun; if (gun != null) gun.AimX = gun.AimY = -1; };
+        RemoveCallbacks(_clearAim);
+        PostDelayed(_clearAim, 500);
     }
 
     static float Sq(float a, float b) => a * a + b * b;
@@ -196,7 +255,11 @@ public sealed class TouchControlsView : View
             for (int i = 0; i < n; i++)
             {
                 if (i == skip) continue;
-                mask |= HitTest(e.GetX(i), e.GetY(i));
+                float px = e.GetX(i), py = e.GetY(i);
+                int hm = HitTest(px, py);
+                if (Gun != null && hm == 0 && i == e.ActionIndex && (action == MotionEventActions.Down || action == MotionEventActions.PointerDown)
+                    && GameToNes(px, py, out int nx, out int ny)) { Shoot(nx, ny); continue; }
+                mask |= hm;
             }
         }
         if (mask != _mask)
@@ -205,6 +268,7 @@ public sealed class TouchControlsView : View
             _mask = mask;
             _input.Touch = mask & 0xFF;
             _input.Rewind = (mask & RewindBit) != 0;
+            _input.FastForward = (mask & FastForwardBit) != 0;
             Invalidate();
         }
         return true;

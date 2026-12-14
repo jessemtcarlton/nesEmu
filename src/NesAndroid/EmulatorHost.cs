@@ -317,6 +317,34 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         }
     }
 
+    // ---------------------------------------------------------------- fast forward / frameskip
+    /// <summary>Fast-forward speed percent while the button is held (0 = unlimited).</summary>
+    public volatile int FastForwardPercent = 300;
+    /// <summary>Frames skipped between presented frames: 0-3, or -1 = auto (skip when behind schedule).</summary>
+    public volatile int FrameSkip = -1;
+    public long FramesSkipped;
+    int _skipRun;
+    long _lastPresent;
+    bool _wasFf;
+
+    /// <summary>0 = controllers, 2 = Zapper on port 2.</summary>
+    public void SetZapperPort(int port) { lock (EmuLock) Nes.ZapperPort = port; }
+
+    /// <summary>
+    /// Frameskip decision (emulation thread). Emulation always runs every frame; skipping only saves the
+    /// pixel conversion, Bitmap upload and the (vsync-blocking) LockHardwareCanvas/UnlockCanvasAndPost round trip.
+    /// </summary>
+    bool ShouldPresent(long now, long next, long freq, bool ff)
+    {
+        int fs = FrameSkip;
+        bool p;
+        if (ff) p = now - _lastPresent >= freq / 60 && (fs < 0 || _skipRun >= fs); // present is display-rate bound: cap at ~60/s
+        else if (fs >= 0) p = _skipRun >= fs;
+        else p = _skipRun >= 3 || now <= next + (long)(freq / (Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps)); // behind by >1 frame: skip
+        if (p) { _skipRun = 0; _lastPresent = now; } else { _skipRun++; FramesSkipped++; }
+        return p;
+    }
+
     // ---------------------------------------------------------------- main loop
     void Loop()
     {
@@ -341,20 +369,23 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             if (!wasRunning) { EnsureAudio(); if (_track != null && _framesWritten == 0) PrimeAudio(); wasRunning = true; next = sw.ElapsedTicks; }
 
             int n;
+            bool ff = _input.FastForwardHeld, present;
+            int ffPct = FastForwardPercent;
             try
             {
                 Nes.Pads[0].Buttons = _input.Combined;
                 Nes.Pads[1].Buttons = (byte)_input.Pad2;
                 lock (EmuLock)
                 {
-                    if (RewindTick()) n = 0;
+                    if (RewindTick()) { n = 0; present = true; }
                     else
                     {
                         Nes.RunFrame();
                         RewindCapture();
                         n = Nes.Apu.ReadSamples(_sampleBuf);
+                        present = ShouldPresent(sw.ElapsedTicks, next, freq, ff);
                     }
-                    ConvertFrame();
+                    if (present) ConvertFrame(); // frameskip: skipped frames cost neither the conversion nor the Present
                 }
             }
             catch (Exception ex)
@@ -363,16 +394,23 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 Error?.Invoke("Emulation error: " + ex.Message);
                 continue;
             }
-            AudioWrite(n);
+            // Fast forward mutes audio (nothing is queued, the track simply runs dry); on release a short silent cushion is re-primed.
+            if (!ff) { if (_wasFf) PrimeAudio(); AudioWrite(n); }
+            _wasFf = ff;
             _redraw = false;
-            Present(false);
+            if (present) Present(false);
 
             fpsCount++;
             long t = sw.ElapsedTicks;
             if (t - fpsStart >= freq) { Fps = fpsCount * (float)freq / (t - fpsStart); fpsCount = 0; fpsStart = t; }
 
             double ft = freq / (Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps);
-            if (_track != null && !IsRewinding)
+            if (ff)
+            {
+                if (ffPct <= 0) { next = sw.ElapsedTicks; continue; } // max speed: no pacing
+                ft /= ffPct / 100.0;
+            }
+            else if (_track != null && !IsRewinding)
             {
                 // nudge by audio queue fill: +-2% max
                 double err = (AudioQueued() - _targetSamples) / (double)_targetSamples;
