@@ -123,7 +123,11 @@ public sealed class Cpu
 
     void StoreUnstable(ushort a, byte val)
     {
-        byte v = (byte)(val & (_baseHi + 1));
+        // SHA/SHX/SHY/SHS write val & (H+1). If a DMA halted the CPU on the dummy read just before the write
+        // (RDY low), the "& (H+1)" term drops out and the plain register value is written
+        // (NESdev wiki "Programming with unofficial opcodes"; AccuracyCoin SH* error 7).
+        bool dmaBefore = _nes.DmaEndCycle == _nes.CycleCount - 1;
+        byte v = dmaBefore ? val : (byte)(val & (_baseHi + 1));
         if (_crossed) a = (ushort)((v << 8) | (a & 0xFF));
         Wr(a, v);
     }

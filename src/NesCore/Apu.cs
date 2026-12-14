@@ -311,13 +311,16 @@ public sealed partial class Apu
     bool _dmcIrqEnable, _dmcLoop, _dmcIrq, _dmcSilence = true, _dmcBufferEmpty = true, _dmcPending;
     [NonState] ushort[] _dmcRates = DmcRatesNtsc;
     [NonState] int[][] _stepCycles = StepCycles;
-    int _dmcPeriod = DmcRatesNtsc[0] - 1, _dmcTimer, _dmcStartDelay;
+    int _dmcPeriod = DmcRatesNtsc[0] - 1, _dmcTimer, _dmcStartDelay, _dmcDisableDelay;
+    long _dmcReloadCycle = -1;
     ushort _dmcSampleAddr = 0xC000, _dmcCurAddr = 0xC000, _dmcSampleLen = 1, _dmcBytesLeft;
     byte _dmcShift, _dmcReadBuf, _dmcBits = 8, _dmcLevel;
 
     // frame counter
     int _fcMode, _fcStep, _fcCycle, _fcNewValue = -1, _fcDelay, _fcBlock;
     bool _fcInhibit, _frameIrq;
+    /// <summary>A $4015 read happened: the frame IRQ flag is cleared at the start of the next APU "get" cycle (AccuracyCoin "Frame Counter IRQ" 6/7).</summary>
+    bool _frameIrqClearPending;
     long _frameIrqSetCycle = -1;
 
     // audio out
@@ -352,10 +355,10 @@ public sealed partial class Apu
         }
         _dmcIrqEnable = _dmcLoop = _dmcIrq = false;
         _dmcSilence = true; _dmcBufferEmpty = true; _dmcPending = false;
-        _dmcPeriod = _dmcRates[0] - 1; _dmcTimer = _dmcPeriod - 1; _dmcStartDelay = 0;
+        _dmcPeriod = _dmcRates[0] - 1; _dmcTimer = _dmcPeriod - 1; _dmcStartDelay = 0; _dmcDisableDelay = 0;
         _dmcBytesLeft = 0; _dmcBits = 8;
 
-        _frameIrq = false; _frameIrqSetCycle = -1;
+        _frameIrq = false; _frameIrqSetCycle = -1; _frameIrqClearPending = false;
         _fcStep = 0; _fcCycle = 0; _fcBlock = 0;
         // behaves as if the last written $4017 value was rewritten
         _fcNewValue = _fcMode != 0 ? 0x80 : 0;
@@ -378,13 +381,21 @@ public sealed partial class Apu
     // ---------------------------------------------------------------- per-cycle
     public void Step()
     {
+        // A $4015 read clears the frame IRQ flag only when the APU next enters a "get" cycle (odd CycleCount here,
+        // see Nes.ProcessPendingDma): reading on a put cycle clears it before the following cycle, reading on a
+        // get cycle leaves it visible for one more cycle. Done before the frame counter may set it again this cycle.
+        if (_frameIrqClearPending && (_nes.CycleCount & 1) != 0) { _frameIrq = false; _frameIrqClearPending = false; }
+
         // ---- frame counter
         _fcCycle++;
         if (_fcCycle >= _stepCycles[_fcMode][_fcStep])
         {
-            if (_fcMode == 0 && _fcStep >= 3 && !_fcInhibit)
+            if (_fcMode == 0 && _fcStep >= 3)
             {
-                _frameIrq = true;
+                // The flag is raised on 3 consecutive cycles (29828-29830). The first two set it even while IRQs are
+                // inhibited by $4017 bit 6 (visible in $4015 only, the IRQ line stays high); the third sets it to
+                // !inhibit, so an inhibited flag is gone again one cycle later (AccuracyCoin "Frame Counter IRQ" I-M).
+                _frameIrq = _fcStep < 5 || !_fcInhibit;
                 _frameIrqSetCycle = _nes.CycleCount;
             }
             int type = StepTypes[_fcMode][_fcStep];
@@ -440,11 +451,18 @@ public sealed partial class Apu
 
     void StepDmc()
     {
+        if (_dmcDisableDelay > 0 && --_dmcDisableDelay == 0)
+        {
+            // $4015 disable lands now: a DMA that was requested meanwhile is aborted (it may still cost a halt cycle)
+            _dmcBytesLeft = 0;
+            if (_dmcPending) { _dmcPending = false; _nes.StopDmcDma(); }
+        }
         if (_dmcStartDelay > 0 && --_dmcStartDelay == 0) TryStartDmcDma();
 
         if (_dmcTimer == 0)
         {
             _dmcTimer = _dmcPeriod;
+            _dmcReloadCycle = _nes.CycleCount;
             if (!_dmcSilence)
             {
                 if ((_dmcShift & 1) != 0) { if (_dmcLevel <= 125) _dmcLevel += 2; }
@@ -460,7 +478,8 @@ public sealed partial class Apu
                     _dmcSilence = false;
                     _dmcShift = _dmcReadBuf;
                     _dmcBufferEmpty = true;
-                    TryStartDmcDma();
+                    // a $4015 enable still in its 2-3 cycle start delay owns the next fetch (AccuracyCoin DMC L-N)
+                    if (_dmcStartDelay == 0) TryStartDmcDma();
                 }
             }
         }
@@ -496,6 +515,17 @@ public sealed partial class Apu
             if (_dmcLoop) DmcInitSample();
             else if (_dmcIrqEnable) _dmcIrq = true;
         }
+        // Implicit abort (AccuracyCoin "Implicit DMA Abort", behaviour of pre-mid-1990 2A03s; same model as Mesen):
+        // a 1-byte non-looping sample whose fetch completes on the APU cycle before the bit counter reloads gets
+        // its byte moved straight into the shifter and the sample restarted; the reload DMA this requests is
+        // aborted one cycle later, leaving a single halted CPU cycle.
+        if (_dmcSampleLen == 1 && !_dmcLoop && _dmcBits == 1 && _dmcTimer < 2)
+        {
+            _dmcShift = _dmcReadBuf;
+            _dmcBufferEmpty = false;
+            DmcInitSample();
+            _dmcDisableDelay = 3;
+        }
     }
 
     // ---------------------------------------------------------------- registers
@@ -514,6 +544,8 @@ public sealed partial class Apu
                     _dmcIrqEnable = (value & 0x80) != 0;
                     _dmcLoop = (value & 0x40) != 0;
                     _dmcPeriod = _dmcRates[value & 0xF] - 1;
+                    // a write on the cycle the timer reloads still gets the new period (AccuracyCoin "DMC Reload Timing")
+                    if (_dmcReloadCycle == _nes.CycleCount) _dmcTimer = _dmcPeriod;
                     if (!_dmcIrqEnable) _dmcIrq = false;
                     break;
                 case 1: _dmcLevel = (byte)(value & 0x7F); break;
@@ -530,9 +562,10 @@ public sealed partial class Apu
             _dmcIrq = false;
             if ((value & 0x10) == 0)
             {
-                _dmcBytesLeft = 0;
+                // Disabling takes effect 2-3 cycles later (parity as for enabling): a DMA that starts in between is
+                // aborted then, halting the CPU briefly (AccuracyCoin "Explicit DMA Abort"; Mesen does the same).
                 _dmcStartDelay = 0;
-                if (_dmcPending) { _dmcPending = false; _nes.StopDmcDma(); }
+                if (_dmcDisableDelay == 0) _dmcDisableDelay = (_nes.CycleCount & 1) != 0 ? 3 : 2;
             }
             else if (_dmcBytesLeft == 0)
             {
@@ -563,18 +596,18 @@ public sealed partial class Apu
         return (byte)s;
     }
 
-    /// <summary>$4015 read (clears frame IRQ flag unless it was set this very cycle).</summary>
+    /// <summary>$4015 read: returns the status; the frame IRQ flag is cleared on the next APU get cycle (see Step).</summary>
     public byte ReadStatus()
     {
         byte s = Status();
-        _frameIrq = false;
+        if (_frameIrq) _frameIrqClearPending = true;
         return s;
     }
 
     public byte PeekStatus() => Status();
 
     /// <summary>Frame counter IRQ | DMC IRQ.</summary>
-    public bool Irq => _frameIrq | _dmcIrq;
+    public bool Irq => (_frameIrq && !_fcInhibit) | _dmcIrq;
 
     // ---------------------------------------------------------------- audio out
     void EmitSample()

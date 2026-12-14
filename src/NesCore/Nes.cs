@@ -44,10 +44,19 @@ public sealed partial class Nes
 
     /// <summary>Last value seen on the CPU data bus (open bus).</summary>
     public byte OpenBus;
+    /// <summary>
+    /// The 2A03's internal data bus. Every CPU read/write updates it, $4015 reads update ONLY it (not the external bus,
+    /// OpenBus), and DMC DMA fetches update only the external bus. $4015 bit 5 comes from here
+    /// (AccuracyCoin "Internal Data Bus" 2/3).
+    /// </summary>
+    byte _internalBus;
 
     // ---- DMA state (Mesen-style unified OAM/DMC DMA unit) ----
     bool _needHalt, _needDummyRead, _spriteDmaTransfer, _dmcDmaRunning, _abortDmcDma;
     byte _spriteDmaPage;
+    /// <summary>Last $4016 write, applied to the controller ports at the end of the next APU get cycle.</summary>
+    byte _out4016;
+    bool _strobePending;
 
     public Nes()
     {
@@ -80,8 +89,8 @@ public sealed partial class Nes
         _ppuClock = 0;
         bool pal = Region == Region.Pal;
         _ppuDiv = pal ? 5 : 4; _startClk = _endClk = pal ? 8 : 6;
-        OpenBus = 0;
-        _needHalt = _needDummyRead = _spriteDmaTransfer = _dmcDmaRunning = _abortDmcDma = false;
+        OpenBus = _internalBus = 0;
+        _needHalt = _needDummyRead = _spriteDmaTransfer = _dmcDmaRunning = _abortDmcDma = _strobePending = false;
         Mapper.Reset(true);
         Ppu.Reset(true);
         Apu.Reset(true);
@@ -187,6 +196,10 @@ public sealed partial class Nes
     {
         MasterClock += forRead ? _endClk + 1 : _endClk - 1;
         RunPpu();
+        // The 2A03's OUT0 pin (controller strobe) only follows the $4016 register on the get->put transition, i.e. at
+        // the end of an APU "get" cycle (odd CycleCount, as in ProcessPendingDma / Apu.Step). A 1-cycle $4016 pulse
+        // (DEC $4016) that is overwritten during a get cycle never reaches the controllers (AccuracyCoin "Controller Strobing" 3/4).
+        if (_strobePending && (CycleCount & 1) != 0) { _strobePending = false; StrobePorts(_out4016); }
         Cpu.PollInterrupts();
     }
 
@@ -215,8 +228,8 @@ public sealed partial class Nes
             switch (addr)
             {
                 case 0x4015:
-                    // $4015 is internal to the 2A03: it does not update the external data bus (bit 5 is open bus)
-                    return (byte)((Apu.ReadStatus() & 0xDF) | (OpenBus & 0x20));
+                    // $4015 is internal to the 2A03: it does not update the external data bus (bit 5 is internal-bus open bus)
+                    return _internalBus = (byte)((Apu.ReadStatus() & 0xDF) | (_internalBus & 0x20));
                 case 0x4016: v = (byte)((OpenBus & 0xE0) | ReadPort(0, false)); if (Vs != null) v = Vs.Read4016(v); break;
                 case 0x4017: v = (byte)((OpenBus & 0xE0) | ReadPort(1, false)); if (Vs != null) v = Vs.Read4017(v); break;
                 default: v = OpenBus; break;
@@ -228,13 +241,13 @@ public sealed partial class Nes
             if (addr >= 0x8000 && Cheats.HasRomTable) r = Cheats.ApplyRead(addr, r);
             v = r < 0 ? OpenBus : (byte)r;
         }
-        OpenBus = v;
+        OpenBus = _internalBus = v;
         return v;
     }
 
     void WriteBus(ushort addr, byte value)
     {
-        OpenBus = value;
+        OpenBus = _internalBus = value;
         if (addr < 0x2000) Ram[addr & 0x7FF] = value;
         else if (addr < 0x4000) Ppu.WriteRegister(addr, value);
         else if (addr < 0x4020)
@@ -247,7 +260,7 @@ public sealed partial class Nes
             }
             else if (addr == 0x4016)
             {
-                StrobePorts(value);
+                _out4016 = value; _strobePending = true; // reaches the ports at the end of the next get cycle (EndCycle)
                 Mapper.Write4016(value);
             }
             else
@@ -312,6 +325,52 @@ public sealed partial class Nes
         }
     }
 
+    /// <summary>
+    /// A DMA unit read (DMC sample byte or OAM DMA source byte). AccuracyCoin "APU Register Activation", "DMC DMA Bus
+    /// Conflicts", "Internal Data Bus" (behaviour as modelled by Mesen):
+    ///  * normally the external bus is read; nothing drives it at $4000-$401F, so those read as open bus;
+    ///  * with the CPU halted on a $4000-$401F read, register $4000 | (addr &amp; $1F) is also selected:
+    ///    $4015: the OAM DMA copies the status byte (bit 5 open bus, which also becomes the bus value); for the DMC
+    ///    the status read only clears the frame IRQ and the sample byte comes from the external bus;
+    ///    $4016/$4017 clock the controller, whose bits 0-4 replace the external byte's (bits 5-7 stay open bus);
+    ///    reading the same port register twice in a row does not clock it again (NES behaviour).
+    /// </summary>
+    byte DmaRead(ushort addr, bool internalRegs, ref ushort prevRead, bool dmc)
+    {
+        if (!internalRegs)
+        {
+            prevRead = addr;
+            if ((addr & 0xFFE0) == 0x4000) return OpenBus;
+            return ReadBus(addr);
+        }
+        ushort reg = (ushort)(0x4000 | (addr & 0x1F));
+        byte v;
+        switch (reg)
+        {
+            case 0x4015:
+            {
+                byte st = (byte)((Apu.ReadStatus() & 0xDF) | (OpenBus & 0x20));
+                v = dmc ? ReadBus(addr) : (OpenBus = st);
+                break;
+            }
+            case 0x4016:
+            case 0x4017:
+            {
+                if (prevRead == reg) { v = OpenBus; break; }
+                byte port = ReadPort(reg - 0x4016, false);
+                byte ext = addr == reg ? OpenBus : ReadBus(addr);
+                v = (byte)((ext & 0xE0) | (port & 0x1F));
+                OpenBus = v;
+                break;
+            }
+            default:
+                v = (addr & 0xFFE0) == 0x4000 ? OpenBus : ReadBus(addr);
+                break;
+        }
+        prevRead = reg;
+        return v;
+    }
+
     void DmaCycleStart()
     {
         if (_abortDmcDma)
@@ -326,9 +385,26 @@ public sealed partial class Nes
         StartCycle(true);
     }
 
+    /// <summary>CycleCount when the last DMA finished halting the CPU; the halted read then runs as cycle DmaEndCycle + 1.</summary>
+    internal long DmaEndCycle = -1;
+
     void ProcessPendingDma(ushort readAddress)
     {
         if (!_needHalt) return;
+        ProcessPendingDmaCore(readAddress);
+        DmaEndCycle = CycleCount;
+    }
+
+    void ProcessPendingDmaCore(ushort readAddress)
+    {
+        // If the CPU is halted while its address bus is in $4000-$401F, the 2A03's internal APU/IO registers stay
+        // selected (decoded from the low 5 address bits) during every DMA read: see DmaRead.
+        bool internalRegs = (readAddress & 0xFFE0) == 0x4000;
+        ushort prevRead = readAddress;
+        // A DMC fetch that will hit the same port register the CPU is reading keeps /OE active the whole time,
+        // so the halt-cycle read does not clock the controller separately.
+        bool skipHaltRead = internalRegs && _dmcDmaRunning && (readAddress == 0x4016 || readAddress == 0x4017)
+            && ((Apu.DmcReadAddress ^ readAddress) & 0x1F) == 0;
 
         // Halt cycle: the CPU's pending read is performed (and ignored)
         StartCycle(true);
@@ -346,7 +422,7 @@ public sealed partial class Nes
             }
         }
         _needHalt = false;
-        ReadBus(readAddress);
+        if (!skipHaltRead) ReadBus(readAddress);
         EndCycle(true);
 
         ushort spriteDmaCounter = 0;
@@ -362,7 +438,9 @@ public sealed partial class Nes
                 if (_dmcDmaRunning && !_needHalt && !_needDummyRead)
                 {
                     DmaCycleStart();
-                    readValue = ReadBus(Apu.DmcReadAddress);
+                    byte ib = _internalBus; // the DMC fetch only drives the external bus
+                    readValue = DmaRead(Apu.DmcReadAddress, internalRegs, ref prevRead, true);
+                    _internalBus = ib;
                     EndCycle(true);
                     _dmcDmaRunning = false;
                     _abortDmcDma = false;
@@ -371,7 +449,7 @@ public sealed partial class Nes
                 else if (_spriteDmaTransfer)
                 {
                     DmaCycleStart();
-                    readValue = ReadBus((ushort)(_spriteDmaPage * 0x100 + spriteReadAddr));
+                    readValue = DmaRead((ushort)(_spriteDmaPage * 0x100 + spriteReadAddr), internalRegs, ref prevRead, false);
                     EndCycle(true);
                     spriteReadAddr++;
                     spriteDmaCounter++;

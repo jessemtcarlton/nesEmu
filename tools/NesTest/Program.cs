@@ -10,6 +10,8 @@ using NesCore;
 //   NesTest shot <rom> <frames> <out.png> [input options, see InputOpts.cs]; inputtest   (controller devices)
 //   NesTest wav <rom> <seconds> <out.wav> [--press <hex>@<from>-<to>]...   (render audio to a 16-bit mono WAV)
 //   NesTest audiotest                                               (poke expansion-audio chips, check frequencies)
+//   NesTest accuracycoin <AccuracyCoin.nes> [--quiet] [--only <name>] [--shot out.png]   (all AccuracyCoin tests)
+//   NesTest testsuite [--root <dir with testroms/>] [--serial]     (every machine-checkable test ROM, CI summary)
 
 switch (Environment.GetEnvironmentVariable("NES_REGION")?.ToLowerInvariant())
 {
@@ -58,6 +60,8 @@ return args.Length == 0 ? Usage() : args[0] switch
     "luatest" => LuaTest.Run(args),
     "luashot" => LuaTest.Shot(args),
     "runaheadtest" => RunAheadTest.Run(args),
+    "accuracycoin" => AccuracyCoinTest.Run(args),
+    "testsuite" => TestSuite.Run(args, (rom, frames) => RunBlargg(rom, frames, null)),
     _ => Usage(),
 };
 
