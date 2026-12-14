@@ -483,7 +483,7 @@ public partial class MainActivity : Activity
     void UpdateFps()
     {
         if (!_showFps || _destroyed) return;
-        _fpsText.Text = _host.Fps.ToString("0.0") + " fps";
+        _fpsText.Text = _host.Fps.ToString("0.0") + " fps" + (_host.PacingLocked ? $" vsync {_host.MeasuredRefreshHz:0.00} Hz, audio x{_host.AudioRatio:0.0000}" : "") + (_host.GlActive ? " GL" : "");
         _fpsText.PostDelayed(_fpsTick, 500);
     }
 
