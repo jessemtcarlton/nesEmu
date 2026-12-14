@@ -80,10 +80,23 @@ public sealed partial class EmulatorHost
         _pacer.Update(eligible, GameFps);
         if (_pacer.Locked && !_wasLocked)
         {
-            for (int i = 0; i < 8 && p!.WaitForVBlank(0); i++) { } // drop wake-ups banked while not waiting
+            DrainVBlankSignals(p!); // start the lock with an empty frame queue (see DrainVBlankSignals)
             _lastVblank = 0;
         }
         _wasLocked = _pacer.Locked;
+    }
+
+    /// <summary>
+    /// The swap chain's frame-latency waitable object is a semaphore that is released once per retired present. Unlocked
+    /// (timer pacing: speed != 100%, unlimited, fast-forward, rewind...) nothing waits on it, so its count used to grow by
+    /// one per present; back at 100% the locked loop drained only 8, every remaining count let a "vblank wait" return at
+    /// once, frames were presented ahead of the display and queued, and from then on exactly one frame per vblank kept
+    /// that queue (up to ~1 s of input lag) full forever - surviving reset/power cycle. Consuming the signals (non-blocking)
+    /// after every unlocked present, and fully on entering the lock, keeps the queue at its intended depth of one.
+    /// </summary>
+    static void DrainVBlankSignals(IFramePresenter p)
+    {
+        for (int i = 0; i < 100_000 && p.WaitForVBlank(0); i++) { }
     }
 
     void IdlePacing()
@@ -111,6 +124,7 @@ public sealed partial class EmulatorHost
         if (p is not { Active: true }) return;
         long t0 = Stopwatch.GetTimestamp();
         p.Present(lockedFrame ? _pacer.Interval : 0, Sync == SyncMode.Vrr);
+        if (!lockedFrame) DrainVBlankSignals(p);
         _trPresent = Stopwatch.GetTimestamp(); // absolute QPC: comparable with DWM vblank times
         _trPresentUs = (int)Math.Min(1 << 20, (_trPresent - t0) * 1000000 / Stopwatch.Frequency);
         Stats?.Present(_trPresent / (double)Stopwatch.Frequency);
