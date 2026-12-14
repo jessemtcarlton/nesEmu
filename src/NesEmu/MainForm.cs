@@ -9,7 +9,7 @@ public sealed class MainForm : Form
     readonly Settings _settings;
     readonly DisplayControl _display;
     readonly MenuStrip _menu = new();
-    readonly ToolStripMenuItem _recent = new("Recent files");
+    readonly ToolStripMenuItem _recent = new("Recent &ROMs");
     readonly ToolStripMenuItem _pause = new("Pause");
     readonly ToolStripMenuItem _frameAdvance = new("Frame advance");
     readonly Dictionary<int, ToolStripMenuItem> _speedItems = new();
@@ -99,6 +99,7 @@ public sealed class MainForm : Form
             slotMenu.DropDownItems.Add(it);
         }
         file.DropDownItems.Add(slotMenu);
+        file.DropDownItems.Add(BatteryMenu.Build(this, Host, t => _statusLabel.Text = t));
         file.DropDownItems.Add(new ToolStripSeparator());
         file.DropDownItems.Add(new ToolStripMenuItem("E&xit", null, (_, _) => Close()));
         file.DropDownOpening += (_, _) => RebuildRecent();
@@ -279,12 +280,19 @@ public sealed class MainForm : Form
     void RebuildRecent()
     {
         _recent.DropDownItems.Clear();
+        int n = 0;
         foreach (var path in _settings.RecentFiles.ToList())
         {
             string p = path;
-            var it = new ToolStripMenuItem(Path.GetFileName(p)) { ToolTipText = p };
+            bool exists = File.Exists(p);
+            var it = new ToolStripMenuItem((++n <= 9 ? "&" + n + " " : "") + Path.GetFileName(p).Replace("&", "&&") + (exists ? "" : " (missing)")) { ToolTipText = p, Enabled = exists };
             it.Click += (_, _) => OpenRom(p);
             _recent.DropDownItems.Add(it);
+        }
+        if (_recent.DropDownItems.Count > 0)
+        {
+            _recent.DropDownItems.Add(new ToolStripSeparator());
+            _recent.DropDownItems.Add(new ToolStripMenuItem("&Clear list", null, (_, _) => { _settings.RecentFiles.Clear(); _settings.Save(); }));
         }
         _recent.Enabled = _recent.DropDownItems.Count > 0;
     }
@@ -318,6 +326,7 @@ public sealed class MainForm : Form
         }
         catch (Exception ex)
         {
+            if (ex is FileNotFoundException or DirectoryNotFoundException) { _settings.RecentFiles.RemoveAll(r => string.Equals(r, path, StringComparison.OrdinalIgnoreCase)); _settings.Save(); }
             MessageBox.Show(this, $"Could not load \"{Path.GetFileName(path)}\":\n\n{ex.Message}", "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return false;
         }
