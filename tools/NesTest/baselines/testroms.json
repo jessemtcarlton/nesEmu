@@ -1,5 +1,5 @@
 {
-  "comment": "NesTest baseline: FNV-1a of CPU RAM and of the 9-bit screen color indices at scanline 240 dot 0 of each listed frame, DiffTest.DefaultInput on pad 1. Regenerate with \u0060NesTest baseline record \u003Cthis file\u003E\u0060 after an intended behaviour change.",
+  "comment": "NesTest baseline: FNV-1a of CPU RAM and of the 9-bit screen color indices at scanline 240 dot 0 of each listed frame, DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
   "frames": [
     600,
     1800,
@@ -1487,15 +1487,15 @@
     },
     "test:read_joy3/count_errors.nes": {
       "mapper": 3,
-      "600": "bcc49b48:91ce912a",
-      "1800": "bcc49b48:91ce912a",
-      "3000": "bcc49b48:91ce912a"
+      "600": "91f8583b:e5d47d2e",
+      "1800": "91f8583b:e5d47d2e",
+      "3000": "91f8583b:e5d47d2e"
     },
     "test:read_joy3/count_errors_fast.nes": {
       "mapper": 3,
-      "600": "8af2bd4d:4e322c5b",
-      "1800": "8af2bd4d:4e322c5b",
-      "3000": "8af2bd4d:4e322c5b"
+      "600": "1d0d3b8f:eaad60bd",
+      "1800": "1d0d3b8f:eaad60bd",
+      "3000": "1d0d3b8f:eaad60bd"
     },
     "test:read_joy3/test_buttons.nes": {
       "mapper": 3,
@@ -1524,8 +1524,8 @@
     "test:scrolltest/scroll.nes": {
       "mapper": 1,
       "600": "22b12b60:1dd64c7a",
-      "1800": "c294e0a1:97458522",
-      "3000": "eb7aee92:7c414d17"
+      "1800": "ab850138:04b15c46",
+      "3000": "0c5a68d4:3609a9da"
     },
     "test:soundtest/SNDTEST.NES": {
       "mapper": 0,
@@ -1662,7 +1662,7 @@
     "test:stress/NEStress.NES": {
       "mapper": 0,
       "600": "53fb4fda:0af880bf",
-      "1800": "6681c499:80ecfb82",
+      "1800": "c3a0c499:46f10a87",
       "3000": "bceb4b65:665512ab"
     },
     "test:tutor/tutor.nes": {

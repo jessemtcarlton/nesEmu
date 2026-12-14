@@ -14,7 +14,7 @@
     },
     "lib:15-in-1.zip": {
       "mapper": 205,
-      "600": "b91f06ca:d04e10bf",
+      "600": "c8201b7c:d04e10bf",
       "1800": "0793b6cd:dd4bbdbd",
       "3000": "68408a03:3898a73b"
     },
@@ -129,8 +129,8 @@
     "lib:Adventures of Bayou Billy, The.zip": {
       "mapper": 1,
       "600": "635e9574:a042cdc5",
-      "1800": "00e4b1e0:e1af0f6b",
-      "3000": "9eda5966:dc85d886"
+      "1800": "ace4b1e0:e1af0f6b",
+      "3000": "fb3f4627:bd68b689"
     },
     "lib:Adventures of Captain Comic, The.zip": {
       "mapper": 11,
@@ -334,7 +334,7 @@
       "mapper": 69,
       "600": "33e59df5:a042cdc5",
       "1800": "f08b00a5:9764602b",
-      "3000": "591ced3d:9764602b"
+      "3000": "f5f7ac3d:9764602b"
     },
     "lib:Batman Returns.zip": {
       "mapper": 4,
@@ -435,8 +435,8 @@
     "lib:Blades of Steel.zip": {
       "mapper": 2,
       "600": "352373f1:4bdbc794",
-      "1800": "d05ddb2f:20a52e32",
-      "3000": "b79f978c:dfd4c331"
+      "1800": "3468418b:20a52e32",
+      "3000": "7bd5f89f:1c7a45ae"
     },
     "lib:Blue Marlin, The.zip": {
       "mapper": 4,
@@ -495,8 +495,8 @@
     "lib:Bugs Bunny Birthday Blowout, The.zip": {
       "mapper": 4,
       "600": "50ae60ad:c6a1422d",
-      "1800": "13628076:57e1ff4f",
-      "3000": "e769f8c0:ff6ef9e6"
+      "1800": "466e0e76:57e1ff4f",
+      "3000": "b805aec0:ff6ef9e6"
     },
     "lib:Bump'n'Jump.zip": {
       "mapper": 3,
@@ -574,7 +574,7 @@
       "mapper": 5,
       "600": "17d56b17:ea21de75",
       "1800": "3dc51971:0d1fe9ed",
-      "3000": "a21dbaa7:48ea02c6"
+      "3000": "54dce3f0:48ea02c6"
     },
     "lib:Castlevania.zip": {
       "mapper": 2,
@@ -652,7 +652,7 @@
       "mapper": 23,
       "600": "8f5c325e:b0f3628e",
       "1800": "0e6650bb:ce0c5631",
-      "3000": "31d101ca:c4f7d1ad"
+      "3000": "e6fecd0f:3599ed24"
     },
     "lib:Crystal Mines.zip": {
       "mapper": 11,
@@ -1094,9 +1094,9 @@
     },
     "lib:Moon Ranger.zip": {
       "mapper": 11,
-      "600": "4ffdefb0:9cf6ba57",
-      "1800": "d479bd4f:cbad481a",
-      "3000": "02ee6278:39bcda1c"
+      "600": "3f7d7e6e:9cf6ba57",
+      "1800": "b6999be0:cbad481a",
+      "3000": "026e005c:39bcda1c"
     },
     "lib:Mortal Kombat 3 - Special 56 Peoples.zip": {
       "mapper": 90,
@@ -1282,7 +1282,7 @@
       "mapper": 11,
       "600": "320cf296:7f8a4ef7",
       "1800": "e0647931:4fefee95",
-      "3000": "60a9acf7:f1267334"
+      "3000": "5ea9acf7:f1267334"
     },
     "lib:Super Contra 3.zip": {
       "mapper": 90,
@@ -1316,8 +1316,8 @@
     },
     "lib:Thunder & Lightning.zip": {
       "mapper": 66,
-      "600": "959e47db:5bd5aa4c",
-      "1800": "5d45933c:2de14802",
+      "600": "619e47db:5bd5aa4c",
+      "1800": "8945933c:2de14802",
       "3000": "550af848:fd529bfa"
     },
     "lib:Trolls on Treasure Island.zip": {
@@ -1329,8 +1329,8 @@
     "lib:TwinBee 3 - Poko Poko Dai Maou.zip": {
       "mapper": 22,
       "600": "d1ae407d:0b021c79",
-      "1800": "6947411b:235bfe19",
-      "3000": "e1908098:0d333840"
+      "1800": "55f48d04:6f9631a5",
+      "3000": "3eb51aa7:0d333840"
     },
     "lib:Ultimate League Soccer.zip": {
       "mapper": 79,
@@ -1491,8 +1491,8 @@
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/C/Castlevania III - Dracula's Curse/Akumajou Densetsu (J) [!].nes": {
       "mapper": 24,
       "600": "4a745820:233440b5",
-      "1800": "478a2daf:0d130824",
-      "3000": "9071bad4:6fd55e42"
+      "1800": "3d227177:0d130824",
+      "3000": "418a8b4f:6fd55e42"
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/C/Chou Hen/Galactic Crusader (Sachen) [!].nes": {
       "mapper": 146,
@@ -1551,8 +1551,8 @@
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/E/Esper Dream 2 - Aratanaru Tatakai/Esper Dream 2 - Aratanaru Tatakai (J) [!].nes": {
       "mapper": 26,
       "600": "be19fd52:411cc470",
-      "1800": "c2bc6258:0e595678",
-      "3000": "767de9a2:411cc470"
+      "1800": "b47f5bfa:0e595678",
+      "3000": "6d33fc63:411cc470"
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/F/Family Mahjong/Family Mahjong (J) (PRG1) [!].nes": {
       "mapper": 206,
