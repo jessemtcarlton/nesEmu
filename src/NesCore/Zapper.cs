@@ -7,7 +7,7 @@ namespace NesCore;
 /// Light model: the photodiode sees the pixels around the aim point if the PPU beam has drawn them within the last
 /// <see cref="DecayLines"/> scanlines and they are bright enough (luminance &gt;= <see cref="Threshold"/>).
 /// </summary>
-public sealed class Zapper
+public sealed class Zapper : IInputDevice
 {
     readonly Nes _nes;
     public volatile int AimX = -1, AimY = -1;
@@ -18,6 +18,16 @@ public sealed class Zapper
     volatile int _triggerUntilFrame = -1;
 
     public Zapper(Nes nes) { _nes = nes; }
+
+    public void Strobe(bool level) { }
+    public byte Peek() => Read();
+
+    /// <summary>Sets aim and trigger from the per-frame host input (see <see cref="PortInput"/>).</summary>
+    public void Update(in PortInput p)
+    {
+        if (p.Has(PortInput.FlagZapperAim)) { AimX = p.ZapperX; AimY = p.ZapperY; } else AimX = AimY = -1;
+        if (p.Has(PortInput.FlagTrigger)) Fire(1); else Release();
+    }
 
     /// <summary>Pull the trigger; it stays pulled for the given number of frames.</summary>
     public void Fire(int frames = 3) => _triggerUntilFrame = (int)_nes.Ppu.FrameCount + Math.Max(1, frames);

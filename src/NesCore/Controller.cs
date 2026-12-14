@@ -1,7 +1,7 @@
 namespace NesCore;
 
 /// <summary>Standard controller (4021 shift register).</summary>
-public sealed class Controller
+public sealed class Controller : IInputDevice
 {
     public const byte A = 0x01, B = 0x02, Select = 0x04, Start = 0x08, Up = 0x10, Down = 0x20, Left = 0x40, Right = 0x80;
 
@@ -10,9 +10,11 @@ public sealed class Controller
     byte _shift;
     bool _strobe;
 
-    public void Write(byte value)
+    public void Write(byte value) => Strobe((value & 1) != 0);
+
+    public void Strobe(bool level)
     {
-        _strobe = (value & 1) != 0;
+        _strobe = level;
         if (_strobe) _shift = Buttons;
     }
 

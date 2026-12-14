@@ -17,10 +17,9 @@ public sealed partial class Nes
     public readonly Cpu Cpu;
     public readonly Ppu Ppu;
     public readonly Apu Apu;
-    public readonly Controller[] Pads = { new Controller(), new Controller() };
-    /// <summary>Zapper light gun and the port (0 = none, 1, 2) it replaces the pad on.</summary>
+    /// <summary>Standard pads 1-4 (3/4 are used by the Four Score / Famicom 4-player adapter). See Nes.Input.cs.</summary>
+    public readonly Controller[] Pads = { new Controller(), new Controller(), new Controller(), new Controller() };
     [NonState] public readonly Zapper Zapper;
-    [NonState] public int ZapperPort;
     public readonly byte[] Ram = new byte[0x800];
 
     public Cartridge? Cart { get; private set; }
@@ -48,6 +47,8 @@ public sealed partial class Nes
     {
         Cpu = new Cpu(this);
         Zapper = new Zapper(this);
+        FourScore = new FourScore(Pads);
+        FourScore = new FourScore(Pads);
         Ppu = new Ppu(this);
         Apu = new Apu(this);
     }
@@ -175,8 +176,8 @@ public sealed partial class Nes
                 case 0x4015:
                     // $4015 is internal to the 2A03: it does not update the external data bus (bit 5 is open bus)
                     return (byte)((Apu.ReadStatus() & 0xDF) | (OpenBus & 0x20));
-                case 0x4016: v = (byte)((OpenBus & 0xE0) | (ZapperPort == 1 ? Zapper.Read() : Pads[0].Read())); break;
-                case 0x4017: v = (byte)((OpenBus & 0xE0) | (ZapperPort == 2 ? Zapper.Read() : Pads[1].Read())); break;
+                case 0x4016: v = (byte)((OpenBus & 0xE0) | ReadPort(0, false)); break;
+                case 0x4017: v = (byte)((OpenBus & 0xE0) | ReadPort(1, false)); break;
                 default: v = OpenBus; break;
             }
         }
@@ -204,8 +205,7 @@ public sealed partial class Nes
             }
             else if (addr == 0x4016)
             {
-                Pads[0].Write(value);
-                Pads[1].Write(value);
+                StrobePorts(value);
             }
             else
             {
@@ -224,8 +224,8 @@ public sealed partial class Nes
         if (addr < 0x4020)
         {
             if (addr == 0x4015) return Apu.PeekStatus();
-            if (addr == 0x4016) return (byte)((OpenBus & 0xE0) | (ZapperPort == 1 ? Zapper.Read() : Pads[0].Peek()));
-            if (addr == 0x4017) return (byte)((OpenBus & 0xE0) | (ZapperPort == 2 ? Zapper.Read() : Pads[1].Peek()));
+            if (addr == 0x4016) return (byte)((OpenBus & 0xE0) | ReadPort(0, true));
+            if (addr == 0x4017) return (byte)((OpenBus & 0xE0) | ReadPort(1, true));
             return OpenBus;
         }
         int r = Mapper.CpuPeek(addr);

@@ -15,7 +15,7 @@ public sealed class RewindBuffer
 
     byte[]?[] _slots = Array.Empty<byte[]>();
     int[] _lens = Array.Empty<int>();
-    ushort[] _pads = Array.Empty<ushort>(); // controller buttons used during the frame that ended at each snapshot
+    uint[] _pads = Array.Empty<uint>(); // controller buttons used during the frame that ended at each snapshot
     int _capacity;       // max snapshots (known after first capture)
     int _head;           // index of the oldest snapshot
     int _count;
@@ -41,7 +41,7 @@ public sealed class RewindBuffer
     public void Clear()
     {
         _head = 0; _count = 0; _frameCounter = 0; _capacity = 0; _bytes = 0;
-        _slots = Array.Empty<byte[]>(); _lens = Array.Empty<int>(); _pads = Array.Empty<ushort>();
+        _slots = Array.Empty<byte[]>(); _lens = Array.Empty<int>(); _pads = Array.Empty<uint>();
     }
 
     /// <summary>Call once after every emulated frame (between frames); takes a snapshot every Interval frames.</summary>
@@ -57,7 +57,7 @@ public sealed class RewindBuffer
             _capacity = (int)Math.Clamp(Math.Min((long)Seconds * 60 / Interval, MemoryBudget / per), 2, int.MaxValue);
             _slots = new byte[_capacity][];
             _lens = new int[_capacity];
-            _pads = new ushort[_capacity];
+            _pads = new uint[_capacity];
             _head = _count = 0;
         }
         int idx;
@@ -72,7 +72,7 @@ public sealed class RewindBuffer
         }
         Buffer.BlockCopy(_tmp.GetBuffer(), 0, slot, 0, len);
         _lens[idx] = len;
-        _pads[idx] = (ushort)(nes.Pads[0].Buttons | nes.Pads[1].Buttons << 8);
+        _pads[idx] = (uint)(nes.Pads[0].Buttons | nes.Pads[1].Buttons << 8 | nes.Pads[2].Buttons << 16 | nes.Pads[3].Buttons << 24);
     }
 
     /// <summary>
@@ -84,13 +84,13 @@ public sealed class RewindBuffer
     {
         if (_count < 2) return false;
         _count--;  // discard newest (== present)
-        ushort pads = _pads[(_head + _count) % _capacity]; // input of the frame between the restored snapshot and the dropped one
+        uint pads = _pads[(_head + _count) % _capacity]; // input of the frame between the restored snapshot and the dropped one
         int idx = (_head + _count - 1) % _capacity;
         var mem = new ReadOnlyMemory<byte>(_slots[idx]!, 0, _lens[idx]);
         nes.LoadStateRaw(mem);
         // Re-render (snapshots do not contain the frame buffer) with the input that frame originally had, so the
         // picture matches what was shown when it was first played.
-        nes.Pads[0].Buttons = (byte)pads; nes.Pads[1].Buttons = (byte)(pads >> 8);
+        for (int i = 0; i < 4; i++) nes.Pads[i].Buttons = (byte)(pads >> (i * 8));
         nes.RunFrame();
         nes.LoadStateRaw(mem);
         _frameCounter = 0;

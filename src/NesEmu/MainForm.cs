@@ -1,4 +1,5 @@
-﻿using NesEmu.Controls;
+﻿using NesCore;
+using NesEmu.Controls;
 using NesEmu.Viewers;
 
 namespace NesEmu;
@@ -14,7 +15,11 @@ public sealed class MainForm : Form
     readonly ToolStripMenuItem _frameAdvance = new("Frame advance");
     readonly Dictionary<int, ToolStripMenuItem> _speedItems = new();
     readonly Dictionary<int, ToolStripMenuItem> _scaleItems = new();
-    readonly Dictionary<int, ToolStripMenuItem> _ffItems = new(), _skipItems = new(), _zapperItems = new();
+    readonly Dictionary<int, ToolStripMenuItem> _ffItems = new(), _skipItems = new();
+    readonly Dictionary<int, ToolStripMenuItem>[] _portItems = { new(), new() };
+    readonly Dictionary<int, ToolStripMenuItem> _expItems = new(), _turboItems = new();
+    readonly ToolStripMenuItem _fourScore = new("Four Score (4 players, NES)") { CheckOnClick = true };
+    readonly ToolStripMenuItem _autoDevices = new("Auto-select devices from ROM") { CheckOnClick = true };
     readonly ToolStripMenuItem _ffToggle = new("Toggle fast forward") { ShortcutKeyDisplayString = "`" };
     readonly ToolStripMenuItem _integer = new("Integer scaling") { CheckOnClick = true };
     readonly ToolStripMenuItem _showFps = new("Show FPS") { CheckOnClick = true };
@@ -180,14 +185,56 @@ public sealed class MainForm : Form
         dbg.DropDownItems.Add(new ToolStripMenuItem("&Audio Viewer", null, (_, _) => ShowAudio()));
 
         var input = new ToolStripMenuItem("&Input");
-        foreach (var (port, name) in new[] { (0, "Both ports: Controllers"), (2, "Port 2: Zapper (mouse: left = shoot, right = shoot off-screen)"), (1, "Port 1: Zapper") })
+        var devNames = new[] { "Controller", "Zapper (mouse: left = shoot, right = shoot off-screen)", "Arkanoid paddle (mouse X, left click = button)", "Power Pad side A (keys 1-4 / Q-R / A-F)", "Power Pad side B (keys 1-4 / Q-R / A-F)" };
+        for (int port = 0; port < 2; port++)
         {
-            int pt = port;
-            var it = new ToolStripMenuItem(name, null, (_, _) => SetZapper(pt));
-            _zapperItems[port] = it;
-            input.DropDownItems.Add(it);
+            var sub = new ToolStripMenuItem("Port " + (port + 1));
+            for (int d = 0; d < devNames.Length; d++)
+            {
+                int pt = port, dv = d;
+                var it = new ToolStripMenuItem(devNames[d], null, (_, _) => { var c = Host.Nes.InputConfig; if (pt == 0) c.Port1 = (PortDevice)dv; else c.Port2 = (PortDevice)dv; c.FourScore = false; SetInputConfig(c, true); });
+                _portItems[port][d] = it;
+                sub.DropDownItems.Add(it);
+            }
+            input.DropDownItems.Add(sub);
         }
-        SetZapper(_settings.ZapperPort);
+        var exp = new ToolStripMenuItem("Expansion port (Famicom)");
+        foreach (var (e, name) in new[] { (0, "None"), (1, "Famicom 4-player adapter (players 3/4)"), (2, "Arkanoid paddle (Famicom)") })
+        {
+            int ev = e;
+            var it = new ToolStripMenuItem(name, null, (_, _) => { var c = Host.Nes.InputConfig; c.Expansion = (ExpansionDevice)ev; SetInputConfig(c, true); });
+            _expItems[e] = it;
+            exp.DropDownItems.Add(it);
+        }
+        input.DropDownItems.Add(exp);
+        _fourScore.Click += (_, _) => { var c = Host.Nes.InputConfig; c.FourScore = _fourScore.Checked; SetInputConfig(c, true); };
+        input.DropDownItems.Add(_fourScore);
+        _autoDevices.Click += (_, _) => { _settings.AutoDevices = _autoDevices.Checked; _settings.Save(); };
+        _autoDevices.Checked = _settings.AutoDevices;
+        input.DropDownItems.Add(_autoDevices);
+        input.DropDownItems.Add(new ToolStripSeparator());
+        var turbo = new ToolStripMenuItem("Turbo rate (S = turbo A, A = turbo B, gamepad Y / RB)");
+        foreach (int hz in new[] { 30, 20, 15, 10 })
+        {
+            int r = hz;
+            var it = new ToolStripMenuItem(hz + " presses / second", null, (_, _) => SetTurbo(r));
+            _turboItems[hz] = it;
+            turbo.DropDownItems.Add(it);
+        }
+        input.DropDownItems.Add(turbo);
+        input.DropDownItems.Add(new ToolStripMenuItem("Microphone: hold M (Famicom player 2 mic)") { Enabled = false });
+        SetTurbo(_settings.TurboRate);
+        if (_settings.ZapperPort != 0 && _settings.Port1 == 0 && _settings.Port2 == 0)
+        {
+            if (_settings.ZapperPort == 1) _settings.Port1 = (int)PortDevice.Zapper; else _settings.Port2 = (int)PortDevice.Zapper;
+            _settings.ZapperPort = 0;
+        }
+        _manualConfig = new InputConfig
+        {
+            Port1 = (PortDevice)_settings.Port1, Port2 = (PortDevice)_settings.Port2,
+            Expansion = (ExpansionDevice)_settings.Expansion, FourScore = _settings.FourScore,
+        };
+        SetInputConfig(_manualConfig, false);
 
         _menu.Items.AddRange(new ToolStripItem[] { file, emu, view, input, dbg });
     }
@@ -250,12 +297,42 @@ public sealed class MainForm : Form
         _statusLabel.Text = Host.FastForwardLocked ? "Fast forward on" : "Fast forward off";
     }
 
-    void SetZapper(int port)
+    InputConfig _manualConfig;
+
+    void SetTurbo(int hz)
     {
-        _settings.ZapperPort = port;
-        Host.SetZapperPort(port);
-        _display.ZapperActive = port != 0;
-        foreach (var (p, it) in _zapperItems) it.Checked = p == port;
+        _settings.TurboRate = hz;
+        Host.Sampler.TurboPeriod = Math.Max(2, 60 / hz);
+        foreach (var (r, it) in _turboItems) it.Checked = r == hz;
+    }
+
+    /// <summary>Plugs in devices. <paramref name="persist"/> = the user chose this in the menu (remembered); auto-selected configs are not saved.</summary>
+    void SetInputConfig(InputConfig c, bool persist)
+    {
+        if (persist)
+        {
+            _manualConfig = c;
+            _settings.Port1 = (int)c.Port1; _settings.Port2 = (int)c.Port2; _settings.Expansion = (int)c.Expansion; _settings.FourScore = c.FourScore;
+            _settings.Save();
+        }
+        Host.SetInputConfig(c);
+        bool Is(PortDevice d) => !c.FourScore && (c.Port1 == d || c.Port2 == d);
+        _display.ZapperActive = Is(PortDevice.Zapper);
+        _display.PaddleActive = Is(PortDevice.Arkanoid) || c.Expansion == ExpansionDevice.ArkanoidFamicom;
+        for (int p = 0; p < 2; p++)
+            foreach (var (d, it) in _portItems[p]) it.Checked = !c.FourScore && (int)(p == 0 ? c.Port1 : c.Port2) == d;
+        foreach (var (e, it) in _expItems) it.Checked = (int)c.Expansion == e;
+        _fourScore.Checked = c.FourScore;
+    }
+
+    /// <summary>After a ROM load: auto-select devices from the header / known titles, else the user's own configuration.</summary>
+    void AutoSelectDevices()
+    {
+        var cart = Host.Nes.Cart;
+        if (cart == null) return;
+        var c = _settings.AutoDevices ? InputDb.Suggest(cart) : null;
+        SetInputConfig(c ?? _manualConfig, false);
+        if (c != null) _statusLabel.Text = "Input devices: " + c.Value;
     }
 
     void UpdatePauseText() => _pause.Text = Host.Paused ? "Resume" : "Pause";
@@ -271,7 +348,9 @@ public sealed class MainForm : Form
     {
         if (keyData == Keys.P) { TogglePause(); return true; }
         if (keyData == Keys.Oemtilde || keyData == (Keys.Shift | Keys.Tab)) { ToggleFastForward(); return true; }
-        if (keyData >= Keys.D0 && keyData <= Keys.D9) { SelectSlot(keyData - Keys.D0); return true; }
+        var ic = Host.Nes.InputConfig;
+        bool padKeys = ic.Port1 is PortDevice.PowerPadA or PortDevice.PowerPadB || ic.Port2 is PortDevice.PowerPadA or PortDevice.PowerPadB; // digits are mat buttons then
+        if (keyData >= Keys.D0 && keyData <= Keys.D9 && !padKeys) { SelectSlot(keyData - Keys.D0); return true; }
         if (keyData == Keys.F8) { SelectSlot((_slot + 1) % 10); return true; }
         return base.ProcessCmdKey(ref msg, keyData);
     }
@@ -323,6 +402,7 @@ public sealed class MainForm : Form
         }
         _settings.AddRecent(path);
         _settings.Save();
+        AutoSelectDevices();
         UpdatePauseText();
         UpdateTitle();
         _display.Invalidate();

@@ -1,4 +1,5 @@
-﻿using Android.Content;
+﻿using NesCore;
+using Android.Content;
 using Android.Content.PM;
 using Android.Graphics;
 using Android.Provider;
@@ -54,8 +55,12 @@ public class MainActivity : Activity
 {
     const int RequestOpen = 1;
     const string Prefs = "nesemu", PrefUri = "last_uri", PrefFps = "show_fps", PrefRewind = "rewind",
-        PrefFfSpeed = "ff_speed", PrefSkip = "frameskip", PrefZapper = "zapper";
-    bool _zapper;
+        PrefFfSpeed = "ff_speed", PrefSkip = "frameskip", PrefZapper = "zapper",
+        PrefPort1 = "port1", PrefPort2 = "port2", PrefExp = "expansion", PrefFourScore = "fourscore", PrefAutoDev = "auto_devices",
+        PrefTurbo = "turbo_rate", PrefShowTurbo = "show_turbo", PrefMic = "mic_button";
+    InputConfig _manualCfg;
+    bool _autoDev = true, _showTurbo, _micBtn;
+    int _turboRate = 15;
 
     readonly InputState _input = new();
     EmulatorHost _host = null!;
@@ -95,14 +100,14 @@ public class MainActivity : Activity
 
         _surface = new SurfaceView(this);
         _surface.Holder!.AddCallback(_host);
-        _controls = new TouchControlsView(this, _input);
+        _controls = new TouchControlsView(this, _input) { Sampler = _host.Sampler };
         _host.RewindEnabled = _controls.RewindVisible = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefRewind, true);
         _controls.Touched = () => { };
         {
             var p = GetSharedPreferences(Prefs, FileCreationMode.Private)!;
             _host.FastForwardPercent = p.GetInt(PrefFfSpeed, 300);
             _host.FrameSkip = p.GetInt(PrefSkip, -1);
-            SetZapper(p.GetBoolean(PrefZapper, false));
+            LoadInputPrefs(p);
         }
 
         var menu = new TextView(this) { Text = "☰" };
@@ -203,7 +208,16 @@ public class MainActivity : Activity
         m.Add(0, 3, 2, _host.UserPaused ? "Resume" : "Pause")!.SetEnabled(_host.IsLoaded);
         m.Add(0, 4, 3, _showFps ? "Hide FPS" : "Show FPS");
         m.Add(0, 7, 3, "Rewind enabled")!.SetCheckable(true)!.SetChecked(_host.RewindEnabled);
-        m.Add(0, 50, 6, "Zapper (touch to shoot)")!.SetCheckable(true)!.SetChecked(_zapper);
+        var cur = _host.Nes.InputConfig;
+        var im = m.AddSubMenu(0, 80, 6, "Input devices")!;
+        im.Add(1, 800, 0, "Port 1: " + (cur.FourScore ? "Four Score" : DevName(cur.Port1)))!.SetEnabled(!cur.FourScore);
+        im.Add(1, 801, 1, "Port 2: " + (cur.FourScore ? "Four Score" : DevName(cur.Port2)))!.SetEnabled(!cur.FourScore);
+        im.Add(1, 802, 2, "Expansion: " + cur.Expansion switch { ExpansionDevice.Famicom4Player => "Famicom 4-player", ExpansionDevice.ArkanoidFamicom => "Arkanoid (Famicom)", _ => "None" });
+        im.Add(1, 803, 3, "Four Score (4 players)")!.SetCheckable(true)!.SetChecked(cur.FourScore);
+        im.Add(1, 804, 4, "Auto-select from ROM")!.SetCheckable(true)!.SetChecked(_autoDev);
+        im.Add(1, 805, 5, "Turbo rate: " + _turboRate + " / s");
+        im.Add(1, 806, 6, "Show turbo buttons")!.SetCheckable(true)!.SetChecked(_showTurbo);
+        im.Add(1, 807, 7, "Microphone button")!.SetCheckable(true)!.SetChecked(_micBtn);
         var ffm = m.AddSubMenu(0, 51, 6, "Fast-forward speed")!;
         foreach (var (id, pct, name) in new[] { (510, 200, "2x"), (511, 300, "3x"), (512, 400, "4x"), (513, 0, "Max") })
             ffm.Add(1, id, 0, name)!.SetCheckable(true)!.SetChecked(_host.FastForwardPercent == pct);
@@ -222,7 +236,7 @@ public class MainActivity : Activity
             switch (e.Item!.ItemId)
             {
                 case 1: OpenRomPicker(); break;
-                case 50: SetZapper(!_zapper); GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutBoolean(PrefZapper, _zapper)!.Apply(); break;
+                case >= 800 and <= 807: OnInputMenu(e.Item.ItemId); break;
                 case >= 510 and <= 513:
                     _host.FastForwardPercent = e.Item.ItemId switch { 510 => 200, 511 => 300, 512 => 400, _ => 0 };
                     GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutInt(PrefFfSpeed, _host.FastForwardPercent)!.Apply();
@@ -254,12 +268,81 @@ public class MainActivity : Activity
         popup.Show();
     }
 
-    void SetZapper(bool on)
+    static string DevName(PortDevice d) => d switch
     {
-        _zapper = on;
-        _host.SetZapperPort(on ? 2 : 0);
-        _controls.Gun = on ? _host.Nes.Zapper : null;
-        if (!on) _host.Nes.Zapper.AimX = _host.Nes.Zapper.AimY = -1;
+        PortDevice.Zapper => "Zapper (tap to shoot)", PortDevice.Arkanoid => "Arkanoid paddle (drag, tap)",
+        PortDevice.PowerPadA => "Power Pad side A", PortDevice.PowerPadB => "Power Pad side B", _ => "Controller",
+    };
+
+    void LoadInputPrefs(ISharedPreferences p)
+    {
+        var c = new InputConfig
+        {
+            Port1 = (PortDevice)p.GetInt(PrefPort1, 0), Port2 = (PortDevice)p.GetInt(PrefPort2, 0),
+            Expansion = (ExpansionDevice)p.GetInt(PrefExp, 0), FourScore = p.GetBoolean(PrefFourScore, false),
+        };
+        if (!p.Contains(PrefPort2) && p.GetBoolean(PrefZapper, false)) c.Port2 = PortDevice.Zapper; // old "Zapper" toggle
+        _manualCfg = c;
+        _autoDev = p.GetBoolean(PrefAutoDev, true);
+        _turboRate = p.GetInt(PrefTurbo, 15);
+        _showTurbo = p.GetBoolean(PrefShowTurbo, false);
+        _micBtn = p.GetBoolean(PrefMic, false);
+        _controls.ShowTurbo = _showTurbo; _controls.MicVisible = _micBtn;
+        _host.Sampler.TurboPeriod = TurboPeriod();
+        SetInputConfig(c, false);
+    }
+
+    int TurboPeriod() => Math.Max(2, 60 / Math.Max(1, _turboRate));
+
+    /// <summary>Plugs in devices and switches the touch overlay to match. <paramref name="persist"/> = the user chose it (remembered); auto-selected configs are not saved.</summary>
+    void SetInputConfig(InputConfig c, bool persist)
+    {
+        if (persist)
+        {
+            _manualCfg = c;
+            GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutInt(PrefPort1, (int)c.Port1)!.PutInt(PrefPort2, (int)c.Port2)!
+                .PutInt(PrefExp, (int)c.Expansion)!.PutBoolean(PrefFourScore, c.FourScore)!.Apply();
+        }
+        _host.SetInputConfig(c);
+        GamepadInput.PlayerCount = c.PlayerCount;
+        bool Is(PortDevice d) => !c.FourScore && (c.Port1 == d || c.Port2 == d);
+        _controls.ZapperMode = Is(PortDevice.Zapper);
+        _controls.PaddleMode = Is(PortDevice.Arkanoid) || c.Expansion == ExpansionDevice.ArkanoidFamicom;
+        _controls.PowerPadMode = Is(PortDevice.PowerPadA) || Is(PortDevice.PowerPadB);
+        if (!_controls.ZapperMode) _host.Sampler.AimX = _host.Sampler.AimY = -1;
+        _controls.Invalidate();
+    }
+
+    void OnInputMenu(int id)
+    {
+        var p = GetSharedPreferences(Prefs, FileCreationMode.Private)!;
+        var c = _host.Nes.InputConfig;
+        switch (id)
+        {
+            case 800: c.Port1 = (PortDevice)(((int)c.Port1 + 1) % 5); SetInputConfig(c, true); break;
+            case 801: c.Port2 = (PortDevice)(((int)c.Port2 + 1) % 5); SetInputConfig(c, true); break;
+            case 802: c.Expansion = (ExpansionDevice)(((int)c.Expansion + 1) % 3); SetInputConfig(c, true); break;
+            case 803: c.FourScore = !c.FourScore; SetInputConfig(c, true); break;
+            case 804: _autoDev = !_autoDev; p.Edit()!.PutBoolean(PrefAutoDev, _autoDev)!.Apply(); break;
+            case 805:
+                _turboRate = _turboRate switch { 30 => 20, 20 => 15, 15 => 10, _ => 30 };
+                _host.Sampler.TurboPeriod = TurboPeriod();
+                p.Edit()!.PutInt(PrefTurbo, _turboRate)!.Apply();
+                Toast.MakeText(this, "Turbo rate " + _turboRate + " / s", ToastLength.Short)!.Show();
+                break;
+            case 806: _showTurbo = _controls.ShowTurbo = !_showTurbo; p.Edit()!.PutBoolean(PrefShowTurbo, _showTurbo)!.Apply(); _controls.Invalidate(); break;
+            case 807: _micBtn = _controls.MicVisible = !_micBtn; p.Edit()!.PutBoolean(PrefMic, _micBtn)!.Apply(); _controls.Invalidate(); break;
+        }
+    }
+
+    /// <summary>After a ROM load: devices from the header / known titles, else the user's own selection.</summary>
+    void AutoSelectDevices()
+    {
+        var cart = _host.Nes.Cart;
+        if (cart == null) return;
+        var c = _autoDev ? InputDb.Suggest(cart) : null;
+        SetInputConfig(c ?? _manualCfg, false);
+        if (c != null) Toast.MakeText(this, "Input: " + (c.Value.FourScore ? "Four Score" : c.Value.Expansion != ExpansionDevice.None ? c.Value.Expansion.ToString() : DevName(c.Value.Port2)), ToastLength.Short)!.Show();
     }
 
     void DoState(int slot, bool save)
@@ -345,6 +428,7 @@ public class MainActivity : Activity
                 bytes = ms.ToArray();
             }
             _host.LoadRom(bytes, name);
+            AutoSelectDevices();
             UpdateOpenButton();
             return true;
         }
