@@ -3,25 +3,40 @@ using NesCore;
 
 namespace NesEmu;
 
-/// <summary>Keyboard (GetAsyncKeyState while our process is foreground) and XInput gamepads.</summary>
-public sealed class Input
+/// <summary>Keyboard and mouse buttons through GetAsyncKeyState.</summary>
+public sealed class Win32Keys : KeyReader
 {
     [DllImport("user32.dll")] static extern short GetAsyncKeyState(int vKey);
+    public static readonly Win32Keys Instance = new();
+    public override bool Down(int vk) => (GetAsyncKeyState(vk) & 0x8000) != 0;
+}
+
+/// <summary>
+/// Live host input for the emulation thread: keyboard / mouse buttons (only while one of our windows is in front) and controllers
+/// (also in the background if the user allows it), resolved through the user's bindings (<see cref="InputResolver"/>).
+/// No allocation per frame: the player &lt;-&gt; controller assignment is recomputed only when a controller connects / disconnects
+/// or the bindings change.
+/// </summary>
+public sealed class Input
+{
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
 
-    [StructLayout(LayoutKind.Sequential)]
-    struct XInputGamepad { public ushort Buttons; public byte LT, RT; public short LX, LY, RX, RY; }
-    [StructLayout(LayoutKind.Sequential)]
-    struct XInputState { public uint Packet; public XInputGamepad Pad; }
-    [DllImport("xinput1_4.dll")] static extern uint XInputGetState(uint index, out XInputState state);
+    public readonly InputDevices Devices = new();
+    volatile InputResolver _res = new(InputMap.Defaults());
+    // assignment cache (emulation thread)
+    InputResolver? _assignRes;
+    int _assignVer = -1;
+    PadDevice[] _assignDevs = Array.Empty<PadDevice>();
+    int[][] _assign = { Array.Empty<int>(), Array.Empty<int>(), Array.Empty<int>(), Array.Empty<int>() };
+    ulong[] _masks = new ulong[8];
+    ulong _anyPads;
+    ulong _hotPrev;
 
-    bool _xinputBroken;
-    readonly long[] _nextProbe = new long[4];
+    /// <summary>The bindings in effect (replace to apply new ones; any thread).</summary>
+    public InputResolver Resolver { get => _res; set => _res = value; }
 
-    static bool Down(Keys k) => (GetAsyncKeyState((int)k) & 0x8000) != 0;
-
-    static bool AppActive()
+    public static bool AppActive()
     {
         var h = GetForegroundWindow();
         if (h == IntPtr.Zero) return false;
@@ -29,107 +44,106 @@ public sealed class Input
         return pid == (uint)Environment.ProcessId;
     }
 
-    public bool FastForwardHeld => AppActive() && Down(Keys.Tab);
-    public bool RewindHeld => AppActive() && Down(Keys.Back);
+    static KeyReader? Keys(bool active) => active ? Win32Keys.Instance : null;
 
-    /// <summary>Vs. System front panel: F2/F3 = coin 1/2 (held), F4 = service.</summary>
+    public bool FastForwardHeld => _res.Held(Hotkey.FastForward, Keys(AppActive()), _anyPads, false);
+    public bool RewindHeld => _res.Held(Hotkey.Rewind, Keys(AppActive()), _anyPads, false);
+
+    /// <summary>Vs. System front panel: coin 1/2 (held), service.</summary>
     public void ApplyVs(VsSystem? vs)
     {
         if (vs == null) return;
-        bool act = AppActive();
-        vs.SetCoin(0, act && Down(Keys.F2));
-        vs.SetCoin(1, act && Down(Keys.F3));
-        vs.Service = act && Down(Keys.F4);
+        var r = _res;
+        var k = Keys(AppActive());
+        vs.SetCoin(0, r.Held(Hotkey.VsCoin1, k, _anyPads, false));
+        vs.SetCoin(1, r.Held(Hotkey.VsCoin2, k, _anyPads, false));
+        vs.Service = r.Held(Hotkey.VsService, k, _anyPads, false);
     }
 
-    static byte Keyboard()
+    /// <summary>Polls the controllers and returns each connected one's active elements (index = <see cref="InputDevices.Connected"/>).</summary>
+    PadDevice[] PollPads(InputResolver r, bool padsAllowed)
     {
-        if (!AppActive()) return 0;
-        byte b = 0;
-        if (Down(Keys.X)) b |= Controller.A;
-        if (Down(Keys.Z)) b |= Controller.B;
-        if (Down(Keys.Enter)) b |= Controller.Start;
-        if (Down(Keys.RShiftKey) || Down(Keys.Space)) b |= Controller.Select;
-        if (Down(Keys.Up)) b |= Controller.Up;
-        if (Down(Keys.Down)) b |= Controller.Down;
-        if (Down(Keys.Left)) b |= Controller.Left;
-        if (Down(Keys.Right)) b |= Controller.Right;
-        return b;
-    }
-
-    /// <summary>Returns the NES buttons; <paramref name="turbo"/> gets bit 0 = turbo A (Y), bit 1 = turbo B (right bumper).</summary>
-    byte GamePad(int index, out int turbo)
-    {
-        turbo = 0;
-        if (_xinputBroken) return 0;
-        long now = Environment.TickCount64;
-        if (now < _nextProbe[index]) return 0;
-        try
+        if (padsAllowed) Devices.PollXInput();
+        var devs = Devices.Connected;
+        if (_masks.Length < devs.Length) _masks = new ulong[devs.Length * 2];
+        ulong any = 0;
+        for (int i = 0; i < devs.Length; i++)
         {
-            if (XInputGetState((uint)index, out var s) != 0)
-            {
-                _nextProbe[index] = now + 2000; // disconnected: probe rarely
-                return 0;
-            }
-            if ((s.Pad.Buttons & 0x8000) != 0) turbo |= PortInput.TurboA;  // Y
-            if ((s.Pad.Buttons & 0x0200) != 0) turbo |= PortInput.TurboB;  // right bumper
-            int bt = s.Pad.Buttons;
-            byte b = 0;
-            if ((bt & 0x0001) != 0 || s.Pad.LY > 16000) b |= Controller.Up;
-            if ((bt & 0x0002) != 0 || s.Pad.LY < -16000) b |= Controller.Down;
-            if ((bt & 0x0004) != 0 || s.Pad.LX < -16000) b |= Controller.Left;
-            if ((bt & 0x0008) != 0 || s.Pad.LX > 16000) b |= Controller.Right;
-            if ((bt & 0x0010) != 0) b |= Controller.Start;
-            if ((bt & 0x0020) != 0) b |= Controller.Select;
-            if ((bt & 0x1000) != 0) b |= Controller.A;                        // A
-            if ((bt & 0x2000) != 0 || (bt & 0x4000) != 0) b |= Controller.B;  // B / X
-            return b;
+            ulong m = padsAllowed && devs[i].Connected ? devs[i].State.Active(r.Threshold) : 0;
+            _masks[i] = m;
+            any |= m;
         }
-        catch { _xinputBroken = true; return 0; }
+        _anyPads = any;
+        return devs;
     }
 
-    // Power Pad: 4 x 3 key grid (buttons 1-4 / 5-8 / 9-12)
-    static readonly Keys[] PowerPadKeys =
+    void EnsureAssignment(InputResolver r, PadDevice[] devs)
     {
-        Keys.D1, Keys.D2, Keys.D3, Keys.D4,
-        Keys.Q, Keys.W, Keys.E, Keys.R,
-        Keys.A, Keys.S, Keys.D, Keys.F,
-    };
+        int ver = Devices.Version;
+        if (ver == _assignVer && ReferenceEquals(r, _assignRes) && ReferenceEquals(devs, _assignDevs)) return;
+        var infos = new PadInfo[devs.Length];
+        for (int i = 0; i < devs.Length; i++) infos[i] = devs[i].Info;
+        _assign = PadAssigner.Assign(infos, r.Map);
+        _assignVer = ver; _assignRes = r; _assignDevs = devs;
+    }
 
     /// <summary>
-    /// Fills the frame sampler: pads 1-4 (keyboard + XInput controllers 1-4), turbo (keyboard S = turbo A, A = turbo B for P1;
-    /// gamepad Y / RB), microphone (M), Power Pad key grid and the Arkanoid button (mouse button or X). Aim / paddle position come from the mouse.
+    /// Fills the frame sampler: pads 1-4 and their turbo buttons from the bindings, microphone, Power Pad key grid (fixed keys
+    /// 1-4 / Q-R / A-F) and the Arkanoid button (mouse button or player 1's A). Aim / paddle position come from the mouse.
     /// </summary>
     public void Apply(InputSampler s, InputConfig cfg, bool mouseButton)
     {
+        var r = _res;
         bool active = AppActive();
+        var keys = Keys(active);
         bool powerPad = cfg.Port1 is PortDevice.PowerPadA or PortDevice.PowerPadB || cfg.Port2 is PortDevice.PowerPadA or PortDevice.PowerPadB;
-        byte p1 = (byte)(Keyboard() | GamePad(0, out int t0));
-        byte p2 = GamePad(1, out int t1);
-        byte p3 = GamePad(2, out int t2);
-        byte p4 = GamePad(3, out int t3);
-        if (active && !powerPad)
+        var devs = PollPads(r, active || r.Background);
+        EnsureAssignment(r, devs);
+        int turbo = 0, p1 = 0;
+        for (int p = 0; p < InputMap.Players; p++)
         {
-            if (Down(Keys.S)) t0 |= PortInput.TurboA;
-            if (Down(Keys.A)) t0 |= PortInput.TurboB;
+            ulong m = 0;
+            foreach (int i in _assign[p]) if (i < devs.Length) m |= _masks[i];
+            int v = r.Resolve(p, keys, m, powerPad);
+            if (p == 0) p1 = v;
+            byte b = InputResolver.Clean(v);
+            switch (p) { case 0: s.Pad1 = b; break; case 1: s.Pad2 = b; break; case 2: s.Pad3 = b; break; default: s.Pad4 = b; break; }
+            if ((v & InputResolver.TurboABit) != 0) turbo |= PortInput.TurboA << (2 * p);
+            if ((v & InputResolver.TurboBBit) != 0) turbo |= PortInput.TurboB << (2 * p);
         }
-        s.Pad1 = Clean(p1); s.Pad2 = Clean(p2); s.Pad3 = Clean(p3); s.Pad4 = Clean(p4);
-        s.Turbo = t0 | t1 << 2 | t2 << 4 | t3 << 6;
-        s.Mic = active && Down(Keys.M);
+        s.Turbo = turbo;
+        s.Mic = r.Held(Hotkey.Microphone, keys, _anyPads, powerPad);
         int pad = 0;
         if (active && powerPad)
-            for (int i = 0; i < 12; i++) if (Down(PowerPadKeys[i])) pad |= 1 << i;
+            for (int i = 0; i < 12; i++) if (Win32Keys.Instance.Down(Vk.PowerPadKeys[i])) pad |= 1 << i;
         s.PowerPad = pad;
         bool vaus = cfg.Port1 == PortDevice.Arkanoid || cfg.Port2 == PortDevice.Arkanoid || cfg.Expansion == ExpansionDevice.ArkanoidFamicom;
-        s.PaddleButton = mouseButton || (active && vaus && Down(Keys.X));
+        s.PaddleButton = mouseButton || (vaus && (p1 & Controller.A) != 0);
     }
 
-    static byte Clean(byte b)
+    /// <summary>UI thread: controller hotkeys that were just pressed (bit = <see cref="Hotkey"/>). Polls the controllers itself so
+    /// it also works while paused.</summary>
+    public ulong PollPadHotkeys()
     {
-        if ((b & (Controller.Left | Controller.Right)) == (Controller.Left | Controller.Right))
-            b &= unchecked((byte)~(Controller.Left | Controller.Right));
-        if ((b & (Controller.Up | Controller.Down)) == (Controller.Up | Controller.Down))
-            b &= unchecked((byte)~(Controller.Up | Controller.Down));
-        return b;
+        var r = _res;
+        bool allowed = AppActive() || r.Background;
+        if (allowed) Devices.PollXInput();
+        ulong now = 0;
+        if (allowed)
+            foreach (var d in Devices.Connected) if (d.Connected) now |= d.State.Active(r.Threshold);
+        ulong fired = r.PadEdges(_hotPrev, now);
+        _hotPrev = now;
+        return fired;
+    }
+
+    /// <summary>Players a controller drives under a map (UI: status messages, dialog), 0-based; empty if none.</summary>
+    public List<int> PlayersOf(PadDevice d, InputMap map)
+    {
+        var devs = Devices.Connected;
+        var a = PadAssigner.Assign(devs.Select(x => x.Info).ToList(), map);
+        int idx = Array.IndexOf(devs, d);
+        var res = new List<int>();
+        for (int p = 0; p < InputMap.Players; p++) if (idx >= 0 && a[p].Contains(idx)) res.Add(p);
+        return res;
     }
 }

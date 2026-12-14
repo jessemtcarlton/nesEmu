@@ -63,6 +63,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "ntsccal" => FilterTest.Calibrate(),
     "debugtest2" => DebugTest2.Run(args),
     "inputtest" => InputTest.Run(),
+    "inputmaptest" => InputMapTest.Run(),
     "movietest" => MovieTest.Run(args),
     "netplaytest" => NetplayTest.Run(args),
     "luatest" => LuaTest.Run(args),

@@ -12,5 +12,6 @@
   <ItemGroup>
     <Compile Include="..\..\src\NesEmu\Settings.cs" Link="NesEmu\Settings.cs" />
     <Compile Include="..\..\src\NesEmu\LibrarySettings.cs" Link="NesEmu\LibrarySettings.cs" />
+    <Compile Include="..\..\src\NesEmu\InputMap.cs" Link="NesEmu\InputMap.cs" />
   </ItemGroup>
 </Project>

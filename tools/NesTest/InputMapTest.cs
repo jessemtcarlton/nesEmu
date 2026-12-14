@@ -1,0 +1,444 @@
+using System.Text.Json;
+using NesCore;
+using NesEmu;
+
+/// <summary>
+/// "inputmaptest": the desktop input bindings (src/NesEmu/InputMap.cs) without devices or windows.
+/// - default bindings reproduce the original hard-coded input exactly (keyboard, XInput pads 1-4, turbo, hotkeys), checked
+///   against a copy of the old code over random key / pad states;
+/// - text and settings.json round trips, old settings files (no InputMap) and partial maps load with the defaults;
+/// - conflict detection and the capture state machine (held keys ignored, Esc / Delete, modifiers, pad combos, mouse over target);
+/// - player &lt;-&gt; controller assignment by id surviving reordering, hot-plug and a re-plug into another port (simulated devices);
+/// - HID layout helpers (hat, axes, normalization) and no allocation per resolved frame.
+/// </summary>
+static class InputMapTest
+{
+    static int _fail, _checks;
+    static void Check(bool ok, string what) { _checks++; if (!ok) { _fail++; Console.WriteLine("FAIL: " + what); } }
+
+    sealed class FakeKeys : KeyReader
+    {
+        public readonly bool[] D = new bool[256];
+        public override bool Down(int vk) => vk is > 0 and < 256 && D[vk];
+        public FakeKeys Set(params int[] vks) { Array.Clear(D); foreach (var v in vks) D[v] = true; return this; }
+    }
+
+    public static int Run()
+    {
+        _fail = _checks = 0;
+        DefaultsMatchOldKeyboard();
+        DefaultsMatchOldPads();
+        DefaultHotkeys();
+        TextRoundTrip();
+        SettingsRoundTrip();
+        Conflicts();
+        Capture();
+        Assignment();
+        Hid();
+        NoAllocation();
+        Console.WriteLine(_fail == 0 ? $"inputmaptest: all {_checks} checks ok" : $"inputmaptest: {_fail} of {_checks} checks FAILED");
+        return _fail == 0 ? 0 : 1;
+    }
+
+    // ---------------------------------------------------------------- the original Input.cs, as reference
+    static byte OldKeyboard(KeyReader k)
+    {
+        byte b = 0;
+        if (k.Down('X')) b |= Controller.A;
+        if (k.Down('Z')) b |= Controller.B;
+        if (k.Down(Vk.Return)) b |= Controller.Start;
+        if (k.Down(Vk.RShift) || k.Down(Vk.Space)) b |= Controller.Select;
+        if (k.Down(Vk.Up)) b |= Controller.Up;
+        if (k.Down(Vk.Down)) b |= Controller.Down;
+        if (k.Down(Vk.Left)) b |= Controller.Left;
+        if (k.Down(Vk.Right)) b |= Controller.Right;
+        return b;
+    }
+
+    static byte OldPad(ushort bt, short lx, short ly, out int turbo)
+    {
+        turbo = 0;
+        if ((bt & 0x8000) != 0) turbo |= PortInput.TurboA;
+        if ((bt & 0x0200) != 0) turbo |= PortInput.TurboB;
+        byte b = 0;
+        if ((bt & 0x0001) != 0 || ly > 16000) b |= Controller.Up;
+        if ((bt & 0x0002) != 0 || ly < -16000) b |= Controller.Down;
+        if ((bt & 0x0004) != 0 || lx < -16000) b |= Controller.Left;
+        if ((bt & 0x0008) != 0 || lx > 16000) b |= Controller.Right;
+        if ((bt & 0x0010) != 0) b |= Controller.Start;
+        if ((bt & 0x0020) != 0) b |= Controller.Select;
+        if ((bt & 0x1000) != 0) b |= Controller.A;
+        if ((bt & 0x2000) != 0 || (bt & 0x4000) != 0) b |= Controller.B;
+        return b;
+    }
+
+    static readonly int[] KeyPool = { 'X', 'Z', Vk.Return, Vk.RShift, Vk.LShift, Vk.Space, Vk.Up, Vk.Down, Vk.Left, Vk.Right, 'S', 'A', 'Q', 'W', 'D', 'M', Vk.Tab, '1', 'G', 'H' };
+
+    static void DefaultsMatchOldKeyboard()
+    {
+        var r = new InputResolver(InputMap.Defaults());
+        var rng = new Random(1);
+        var k = new FakeKeys();
+        int mism = 0;
+        for (int i = 0; i < 20000; i++)
+        {
+            Array.Clear(k.D);
+            foreach (var v in KeyPool) if (rng.Next(4) == 0) k.D[v] = true;
+            bool powerPad = rng.Next(3) == 0;
+            int oldTurbo = 0;
+            if (!powerPad) { if (k.Down('S')) oldTurbo |= PortInput.TurboA; if (k.Down('A')) oldTurbo |= PortInput.TurboB; }
+            int v1 = r.Resolve(0, k, 0, powerPad);
+            int newTurbo = ((v1 & InputResolver.TurboABit) != 0 ? PortInput.TurboA : 0) | ((v1 & InputResolver.TurboBBit) != 0 ? PortInput.TurboB : 0);
+            if (InputResolver.Clean(v1) != InputResolver.Clean(OldKeyboard(k)) || newTurbo != oldTurbo) mism++;
+            for (int p = 1; p < 4; p++) if (r.Resolve(p, k, 0, powerPad) != 0) mism++; // keyboard drove player 1 only
+        }
+        Check(mism == 0, $"default keyboard = original keys (player 1 only, turbo S/A off with a Power Pad): {mism} mismatches");
+        Check(r.Resolve(0, null, 0, false) == 0, "keyboard ignored when the window is not in front");
+    }
+
+    static void DefaultsMatchOldPads()
+    {
+        var map = InputMap.Defaults();
+        var r = new InputResolver(map);
+        var rng = new Random(2);
+        int mism = 0;
+        short Stick() => rng.Next(4) switch { 0 => (short)rng.Next(-32768, 32768), 1 => (short)(16000 + rng.Next(-2, 3)), 2 => (short)(-16000 + rng.Next(-2, 3)), _ => 0 };
+        for (int i = 0; i < 20000; i++)
+        {
+            ushort bt = (ushort)rng.Next(0x10000);
+            short lx = Stick(), ly = Stick(), rx = Stick(), ry = Stick();
+            byte lt = (byte)rng.Next(256), rt = (byte)rng.Next(256);
+            var st = XInputLayout.ToState(bt, lt, rt, lx, ly, rx, ry);
+            byte old = OldPad(bt, lx, ly, out int oldTurbo);
+            int p = rng.Next(4);
+            int v = r.Resolve(p, null, st.Active(map.StickThreshold), false);
+            int newTurbo = ((v & InputResolver.TurboABit) != 0 ? PortInput.TurboA : 0) | ((v & InputResolver.TurboBBit) != 0 ? PortInput.TurboB : 0);
+            if (InputResolver.Clean(v) != InputResolver.Clean(old) || newTurbo != oldTurbo) mism++;
+        }
+        Check(mism == 0, $"default controller bindings = original XInput mapping (D-pad / left stick past 16000, A, B/X, Back, Start, Y / RB turbo): {mism} mismatches");
+        // XInput slot n -> player n+1 for every combination of connected slots, as before
+        int bad = 0;
+        for (int mask = 0; mask < 16; mask++)
+        {
+            var pads = new List<PadInfo>();
+            for (int s = 0; s < 4; s++) if ((mask >> s & 1) != 0) pads.Add(new PadInfo("xinput:" + s, "xinput", "x" + s));
+            pads.Reverse(); // order must not matter
+            var a = PadAssigner.Assign(pads, map);
+            for (int s = 0; s < 4; s++)
+            {
+                bool want = (mask >> s & 1) != 0;
+                bool got = a[s].Length == 1 && pads[a[s][0]].Id == "xinput:" + s;
+                if (want != got || (!want && a[s].Length != 0)) bad++;
+            }
+        }
+        Check(bad == 0, $"default assignment: XInput controller n drives player n+1 for all 16 slot combinations ({bad} wrong)");
+    }
+
+    static void DefaultHotkeys()
+    {
+        var r = new InputResolver(InputMap.Defaults());
+        void Key(int vk, int mods, Hotkey? want, bool powerPad = false)
+        {
+            int h = r.MatchKey(vk, mods, powerPad);
+            Check(want == null ? h < 0 : h == (int)want, $"key {Bind.Key(vk, mods).Display}{(powerPad ? " (Power Pad)" : "")} -> {(want?.ToString() ?? "nothing")}, got {(h < 0 ? "nothing" : ((Hotkey)h).ToString())}");
+        }
+        Key('P', 0, Hotkey.Pause); Key(Vk.Oem5, 0, Hotkey.ToggleSlowMotion); Key(Vk.Oemtilde, 0, Hotkey.ToggleFastForward); Key(Vk.Tab, Bind.ModShift, Hotkey.ToggleFastForward);
+        for (int i = 0; i < 10; i++) Key(Vk.D0 + i, 0, Hotkey.Slot0 + i);
+        Key(0x77, 0, Hotkey.NextSlot); Key(0x7A, 0, Hotkey.Fullscreen); Key(Vk.Return, Bind.ModAlt, Hotkey.Fullscreen); Key(0x7B, 0, Hotkey.Screenshot); Key(0x7B, Bind.ModShift, Hotkey.ScreenshotFiltered);
+        Key(0x74, 0, Hotkey.SaveState); Key(0x76, 0, Hotkey.LoadState); Key(0x75, 0, Hotkey.FrameAdvance); Key('R', Bind.ModCtrl, Hotkey.Reset); Key(0x78, 0, Hotkey.SwitchDiskSide);
+        Key('R', 0, null); Key(Vk.Return, 0, null); Key('X', 0, null); Key(Vk.Tab, 0, null); // Tab alone is the held fast forward, not a key event
+        Key('1', 0, null, true); Key('4', 0, null, true); // Power Pad mat keys
+        var k = new FakeKeys();
+        Check(r.Held(Hotkey.FastForward, k.Set(Vk.Tab), 0, false) && r.Held(Hotkey.FastForward, k.Set(Vk.Tab, Vk.Shift), 0, false), "Tab held = fast forward");
+        Check(!r.Held(Hotkey.FastForward, null, 0, false), "held hotkeys need the window in front");
+        Check(r.Held(Hotkey.Rewind, k.Set(Vk.Back), 0, false), "Backspace held = rewind");
+        Check(r.Held(Hotkey.VsCoin1, k.Set(0x71), 0, false) && r.Held(Hotkey.VsCoin2, k.Set(0x72), 0, false) && r.Held(Hotkey.VsService, k.Set(0x73), 0, false), "F2 / F3 / F4 = Vs. coins / service");
+        Check(r.Held(Hotkey.Microphone, k.Set('M'), 0, false), "M = microphone");
+        Check(!r.HasPadHotkeys, "no controller hotkeys by default (the UI timer stays off)");
+        var m = InputMap.Defaults();
+        Check(m.HotkeyText(Hotkey.Fullscreen) == "F11 / Alt+Enter" && m.HotkeyText(Hotkey.ToggleFastForward) == "` / Shift+Tab", "menu texts: " + m.HotkeyText(Hotkey.Fullscreen) + ", " + m.HotkeyText(Hotkey.ToggleFastForward));
+        Check(m.ButtonText(0, NesButton.TurboA) == "S, Pad Y" && m.ButtonText(1, NesButton.TurboB) == "Pad RB", "turbo menu text: " + m.ButtonText(0, NesButton.TurboA) + " | " + m.ButtonText(1, NesButton.TurboB));
+        // edges: controller hotkeys
+        m.Hotkeys[(int)Hotkey.Pause, 0] = Bind.Pad(PadElem.RB);
+        m.Hotkeys[(int)Hotkey.SaveState, 0] = Bind.Pad(PadElem.Back, PadElem.RB);
+        m.Hotkeys[(int)Hotkey.FastForward, 0] = Bind.Pad(PadElem.RT);
+        r = new InputResolver(m);
+        ulong rb = 1UL << PadElem.RB, back = 1UL << PadElem.Back;
+        Check(r.HasPadHotkeys, "controller hotkeys present");
+        Check(r.PadEdges(0, rb) == 1UL << (int)Hotkey.Pause, "RB press fires pause");
+        Check(r.PadEdges(rb, rb) == 0, "held RB does not repeat");
+        Check(r.PadEdges(back, back | rb) == 1UL << (int)Hotkey.SaveState, "Back+RB fires save state only (combo suppresses the RB hotkey)");
+        Check(r.Held(Hotkey.FastForward, null, 1UL << PadElem.RT, false), "RT held = fast forward (controller, window not in front)");
+        Check(r.PadEdges(0, 1UL << PadElem.RT) == 0, "held hotkeys never fire as edges");
+    }
+
+    static void TextRoundTrip()
+    {
+        int bad = 0;
+        for (int vk = 1; vk < 256; vk++)
+            foreach (int mods in new[] { 0, 1, 2, 4, 7 })
+            {
+                var b = Bind.Key(vk, mods);
+                if (Bind.Parse(b.ToString()) != b) { bad++; if (bad < 5) Console.WriteLine("  key round trip: " + b + " -> " + Bind.Parse(b.ToString())); }
+            }
+        for (int e = 0; e < PadElem.Count; e++)
+            for (int f = -1; f < PadElem.Count; f += 7)
+            {
+                var b = Bind.Pad(e, f);
+                if (Bind.Parse(b.ToString()) != b) { bad++; if (bad < 5) Console.WriteLine("  pad round trip: " + b); }
+            }
+        Check(bad == 0, $"binding text round trip (every key x modifiers, pad elements and combos): {bad} bad");
+        Check(Bind.Parse("Ctrl+Num+") == Bind.Key(0x6B, Bind.ModCtrl), "Ctrl+Num+ parses");
+        Check(Bind.Parse("shift+f12") == Bind.Key(0x7B, Bind.ModShift), "case-insensitive");
+        Check(Bind.Parse("Mouse Left").IsMouse && Bind.Parse("Pad Back+RB").IsCombo, "mouse / combo parse");
+        Check(Bind.Parse("nonsense").IsNone && Bind.Parse("Pad Nope").IsNone && Bind.Parse("Pad A+B+X").IsNone && Bind.Parse("").IsNone, "garbage parses to unbound");
+    }
+
+    static InputMap Custom()
+    {
+        var m = InputMap.Defaults();
+        m.Player[0].Controller = @"hid:\\?\hid#vid_054c&pid_09cc&mi_03#8&1a2b3c&0&0000#{4d1e55b2-f16f-11cf-88cb-001111000030}";
+        m.Player[0].ControllerName = "DualShock 4 - Wireless Controller";
+        m.Player[1].Keyboard = 2;
+        m.Player[1].Controller = "";
+        m.Player[2].Controller = "xinput:3";
+        m.Keyboard[0][(int)NesButton.A, 1] = Bind.Key(Vk.LButton);
+        m.Keyboard[0][(int)NesButton.Select, 1] = default; // cleared
+        m.Keyboard[1][(int)NesButton.Start, 0] = Bind.Key(Vk.Return);
+        m.Player[3].Pad[(int)NesButton.A, 0] = Bind.Pad(PadElem.ExtraBase + 4);
+        m.Player[3].Pad[(int)NesButton.B, 1] = Bind.Pad(PadElem.LT);
+        m.Hotkeys[(int)Hotkey.Pause, 1] = Bind.Pad(PadElem.Back, PadElem.RB);
+        m.Hotkeys[(int)Hotkey.Rewind, 0] = default;
+        m.Hotkeys[(int)Hotkey.PreviousSlot, 0] = Bind.Key(0x77, Bind.ModShift);
+        m.StickThreshold = 9000;
+        m.BackgroundControllers = true;
+        return m;
+    }
+
+    static bool Same(InputMap a, InputMap b)
+    {
+        if (a.StickThreshold != b.StickThreshold || a.BackgroundControllers != b.BackgroundControllers) return false;
+        for (int p = 0; p < 4; p++)
+        {
+            var x = a.Player[p]; var y = b.Player[p];
+            if (x.Keyboard != y.Keyboard || x.Controller != y.Controller || x.ControllerName != y.ControllerName) return false;
+            if (!x.Pad.Cast<Bind>().SequenceEqual(y.Pad.Cast<Bind>())) return false;
+        }
+        for (int k = 0; k < 2; k++) if (!a.Keyboard[k].Cast<Bind>().SequenceEqual(b.Keyboard[k].Cast<Bind>())) return false;
+        return a.Hotkeys.Cast<Bind>().SequenceEqual(b.Hotkeys.Cast<Bind>());
+    }
+
+    static void SettingsRoundTrip()
+    {
+        var m = Custom();
+        var json = JsonSerializer.Serialize(m.ToSettings(), Settings.JsonOptions);
+        var back = InputMap.FromSettings(JsonSerializer.Deserialize<InputMapSettings>(json));
+        Check(Same(m, back), "InputMap -> json -> InputMap");
+        Check(Same(InputMap.Defaults(), InputMap.FromSettings(JsonSerializer.Deserialize<InputMapSettings>(JsonSerializer.Serialize(InputMap.Defaults().ToSettings())))), "defaults round trip");
+        Check(json.Contains("\"Pad Back+RB\"") && json.Contains("\"Mouse Left\"") && json.Contains("\"Shift+F8\""), "readable binding text in settings.json");
+
+        string dir = Path.Combine(Path.GetTempPath(), "nesinputmap_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        string? oldDir = Settings.TestDir;
+        try
+        {
+            Settings.TestDir = dir;
+            // a settings.json from before remapping existed
+            File.WriteAllText(Path.Combine(dir, "settings.json"), "{\"RecentFiles\":[\"C:\\\\x.nes\"],\"Scale\":4,\"Port1\":0,\"Port2\":1,\"FourScore\":false,\"TurboRate\":20}");
+            var old = Settings.Load();
+            Check(old.Scale == 4 && old.Port2 == 1 && old.TurboRate == 20, "old settings file still loads");
+            Check(old.InputMap == null && Same(InputMap.FromSettings(old.InputMap), InputMap.Defaults()), "old settings file -> default (original) bindings");
+            // partial map: only one hotkey stored
+            File.WriteAllText(Path.Combine(dir, "settings.json"), "{\"InputMap\":{\"Hotkeys\":{\"Pause\":[\"F1\"],\"Bogus\":[\"X\"]},\"Players\":[{\"Keyboard\":1,\"Controller\":\"any\"}]}}");
+            var part = InputMap.FromSettings(Settings.Load().InputMap);
+            var want = InputMap.Defaults();
+            want.Hotkeys[(int)Hotkey.Pause, 0] = Bind.Key(0x70); want.Hotkeys[(int)Hotkey.Pause, 1] = default;
+            Check(Same(part, want), "partial map: missing entries keep their defaults, unknown names ignored");
+            // full Settings save / load
+            var s = new Settings { InputMap = m.ToSettings() };
+            s.Save();
+            var loaded = Settings.Load();
+            Check(loaded.InputMap != null && Same(InputMap.FromSettings(loaded.InputMap), m), "Settings.Save / Load keeps the bindings");
+            File.WriteAllText(Path.Combine(dir, "settings.json"), "{\"InputMap\":{\"StickThreshold\":99999,\"Players\":[{\"Keyboard\":7,\"Controller\":null}]}}");
+            var clamped = InputMap.FromSettings(Settings.Load().InputMap);
+            Check(clamped.StickThreshold == 32000 && clamped.Player[0].Keyboard == 2 && clamped.Player[0].Controller == "", "out of range values clamped");
+        }
+        finally { Settings.TestDir = oldDir; try { Directory.Delete(dir, true); } catch { } }
+    }
+
+    static void Conflicts()
+    {
+        var m = InputMap.Defaults();
+        var all = InputConflicts.All(m);
+        Check(all.Count == 0, "defaults have no conflicts: " + string.Join("; ", all));
+        m.Player[1].Keyboard = 2; // profile 2 (W/A/S/D) next to profile 1 (turbo S/A)
+        all = InputConflicts.All(m);
+        Check(all.Count == 2 && all.All(c => c.StartsWith("S:") || c.StartsWith("A:")), "keyboard 2 in use: S and A collide with keyboard 1's turbo keys: " + string.Join("; ", all));
+        m = InputMap.Defaults();
+        var t = new BindTarget(BindTarget.Keyboard1, (int)NesButton.B, 0);
+        var uses = InputConflicts.UsesOf(m, t, Bind.Key('X'));
+        Check(uses.Count == 1 && uses[0] == "Keyboard 1: A", "capturing X for B reports keyboard 1 A: " + string.Join(", ", uses));
+        uses = InputConflicts.UsesOf(m, t, Bind.Key('Z'));
+        Check(uses.Count == 0, "rebinding the same key in place is no conflict");
+        uses = InputConflicts.UsesOf(m, t, Bind.Key('P'));
+        Check(uses.SequenceEqual(new[] { "Hotkey: Pause / resume" }), "game key P collides with the Pause hotkey: " + string.Join(", ", uses));
+        uses = InputConflicts.UsesOf(m, t, Bind.Key('R'));
+        Check(uses.Count == 0, "game key R does not collide with Ctrl+R");
+        var ht = new BindTarget(BindTarget.HotkeyTable, (int)Hotkey.Pause, 1);
+        Check(InputConflicts.UsesOf(m, ht, Bind.Key(0x74)).SequenceEqual(new[] { "Hotkey: Save state" }), "hotkey F5 collides with Save state");
+        Check(InputConflicts.UsesOf(m, ht, Bind.Key('O', Bind.ModCtrl)).Single().Contains("Open ROM"), "Ctrl+O is reserved");
+        Check(InputConflicts.UsesOf(m, ht, Bind.Key('X')).SequenceEqual(new[] { "Keyboard 1: A" }), "hotkey X collides with keyboard 1 A");
+        Check(InputConflicts.UsesOf(m, ht, Bind.Key('X', Bind.ModCtrl)).Count == 0, "hotkey Ctrl+X does not");
+        var pt = new BindTarget(BindTarget.Pad1, (int)NesButton.Start, 1);
+        Check(InputConflicts.UsesOf(m, pt, Bind.Pad(PadElem.A)).SequenceEqual(new[] { "Player 1 controller: A" }), "same controller element twice for one player collides");
+        Check(InputConflicts.UsesOf(m, ht, Bind.Pad(PadElem.Start)).Count == 4, "a single controller hotkey on Start collides with every player's Start");
+        Check(InputConflicts.UsesOf(m, ht, Bind.Pad(PadElem.Back, PadElem.RB)).Count == 0, "a combo hotkey does not collide with game buttons");
+        Check(InputConflicts.UsesOf(m, new BindTarget(BindTarget.Keyboard2, 0, 0), Bind.Key('X')).Count == 0, "keyboard 2 unused: no collision with keyboard 1");
+    }
+
+    static void Capture()
+    {
+        var k = new FakeKeys();
+        ulong[] none = { 0, 0 };
+        // the click that started the capture is ignored; X binds
+        k.Set(Vk.LButton);
+        var c = new CaptureTracker(CaptureTracker.Mode.Keyboard, k, none);
+        Check(c.Feed(k, none, true) == CaptureTracker.State.Pending, "held mouse button at start ignored");
+        k.Set(); c.Feed(k, none, true);
+        k.Set('X');
+        Check(c.Feed(k, none, true) == CaptureTracker.State.Done && c.Bind == Bind.Key('X'), "key X captured");
+        // mouse button only over the target
+        c = new CaptureTracker(CaptureTracker.Mode.Keyboard, k.Set(), none);
+        k.Set(Vk.RButton);
+        Check(c.Feed(k, none, false) == CaptureTracker.State.Pending, "mouse button away from the binding ignored");
+        Check(c.Feed(k, none, true) == CaptureTracker.State.Done && c.Bind == Bind.Key(Vk.RButton), "mouse button over the binding captured");
+        // Esc / Delete
+        c = new CaptureTracker(CaptureTracker.Mode.Keyboard, k.Set(), none);
+        Check(c.Feed(k.Set(Vk.Escape), none, false) == CaptureTracker.State.Cancelled, "Esc cancels");
+        c = new CaptureTracker(CaptureTracker.Mode.Pad, k.Set(), none);
+        Check(c.Feed(k.Set(Vk.Delete), none, false) == CaptureTracker.State.Cleared, "Delete clears");
+        // Esc held when capture started (it opened nothing) is not a cancel until pressed again
+        c = new CaptureTracker(CaptureTracker.Mode.Keyboard, k.Set(Vk.Escape), none);
+        Check(c.Feed(k, none, false) == CaptureTracker.State.Pending, "Esc held at start ignored");
+        // game keys: a modifier binds by itself (Right Shift = Select)
+        c = new CaptureTracker(CaptureTracker.Mode.Keyboard, k.Set(), none);
+        Check(c.Feed(k.Set(Vk.Shift, Vk.RShift), none, false) == CaptureTracker.State.Done && c.Bind == Bind.Key(Vk.RShift), "Right Shift captured as a game key");
+        // hotkeys: Shift+F12; a modifier alone binds on release
+        c = new CaptureTracker(CaptureTracker.Mode.Hotkey, k.Set(), none);
+        Check(c.Feed(k.Set(Vk.Shift, Vk.LShift), none, false) == CaptureTracker.State.Pending, "hotkey: modifier waits");
+        Check(c.Feed(k.Set(Vk.Shift, Vk.LShift, 0x7B), none, false) == CaptureTracker.State.Done && c.Bind == Bind.Key(0x7B, Bind.ModShift), "hotkey Shift+F12");
+        c = new CaptureTracker(CaptureTracker.Mode.Hotkey, k.Set(), none);
+        c.Feed(k.Set(Vk.Control, Vk.RControl), none, false);
+        Check(c.Feed(k.Set(), none, false) == CaptureTracker.State.Done && c.Bind == Bind.Key(Vk.RControl), "hotkey: Right Ctrl alone");
+        // controller: held element at start ignored, new one binds, pad index reported
+        ulong a = 1UL << PadElem.A, rb = 1UL << PadElem.RB, back = 1UL << PadElem.Back, lstick = 1UL << PadElem.LStickLeft;
+        c = new CaptureTracker(CaptureTracker.Mode.Pad, k.Set(), new[] { 0UL, lstick });
+        Check(c.Feed(k, new[] { 0UL, lstick }, false) == CaptureTracker.State.Pending, "resting / held stick at start ignored");
+        Check(c.Feed(k, new[] { 0UL, lstick | a }, false) == CaptureTracker.State.Done && c.Bind == Bind.Pad(PadElem.A) && c.PadIndex == 1, "pad A captured on pad 2");
+        c = new CaptureTracker(CaptureTracker.Mode.Pad, k.Set(), none);
+        Check(c.Feed(k.Set('X'), none, false) == CaptureTracker.State.Pending, "controller column ignores keys");
+        c = new CaptureTracker(CaptureTracker.Mode.Keyboard, k.Set(), none);
+        Check(c.Feed(k.Set(), new[] { a, 0UL }, false) == CaptureTracker.State.Pending, "keyboard column ignores controllers");
+        // hotkey combo vs single
+        c = new CaptureTracker(CaptureTracker.Mode.Hotkey, k.Set(), none);
+        c.Feed(k, new[] { back, 0UL }, false);
+        Check(c.Feed(k, new[] { back | rb, 0UL }, false) == CaptureTracker.State.Done && c.Bind == Bind.Pad(PadElem.Back, PadElem.RB), "hotkey combo Back+RB");
+        c = new CaptureTracker(CaptureTracker.Mode.Hotkey, k.Set(), none);
+        c.Feed(k, new[] { 0UL, rb }, false);
+        Check(c.Feed(k, new[] { 0UL, 0UL }, false) == CaptureTracker.State.Done && c.Bind == Bind.Pad(PadElem.RB) && c.PadIndex == 1, "hotkey single RB on release");
+        // player detect: the next key or controller button
+        c = new CaptureTracker(CaptureTracker.Mode.AnyDevice, k.Set(), none);
+        Check(c.Feed(k.Set(Vk.LButton), none, true) == CaptureTracker.State.Pending, "detect ignores the mouse");
+        Check(c.Feed(k.Set(), new[] { 0UL, a }, false) == CaptureTracker.State.Done && c.PadIndex == 1, "detect: controller 2");
+    }
+
+    static void Assignment()
+    {
+        const string A = @"hid:\\?\hid#vid_054c&pid_09cc#7&aaaa&0&0000#{x}", B = @"hid:\\?\hid#vid_054c&pid_09cc#7&bbbb&0&0000#{x}", A2 = @"hid:\\?\hid#vid_054c&pid_09cc#7&cccc&0&0000#{x}";
+        const string Sw = @"hid:\\?\hid#{00001124-0000-1000-8000-00805f9b34fb}_vid&0002057e_pid&2009#9&zzz&0&0000#{x}";
+        PadInfo P(string id) => new(id, PadAssigner.TypeOfId(id), id);
+        Check(PadAssigner.TypeOfId(A) == "hid:054c:09cc" && PadAssigner.TypeOfId(Sw) == "hid:057e:2009" && PadAssigner.TypeOfId("xinput:2") == "xinput", "type keys (USB and Bluetooth paths): " + PadAssigner.TypeOfId(Sw));
+        var m = InputMap.Defaults();
+        m.Player[0].Controller = B; m.Player[1].Controller = A;
+        string? Owner(int[][] asg, List<PadInfo> pads, int p) => asg[p].Length == 0 ? null : pads[asg[p][0]].Id;
+        var pads = new List<PadInfo> { P("xinput:0"), P(A), P(B) };
+        var asg = PadAssigner.Assign(pads, m);
+        Check(Owner(asg, pads, 0) == B && Owner(asg, pads, 1) == A && Owner(asg, pads, 2) == "xinput:0" && asg[3].Length == 0, "explicit ids; the free XInput pad goes to the first 'any' player without one (3)");
+        Check(asg[0].Length == 1, "player 1 has only its explicit pad");
+        pads = new List<PadInfo> { P(B), P(A), P("xinput:0") };
+        asg = PadAssigner.Assign(pads, m);
+        Check(Owner(asg, pads, 0) == B && Owner(asg, pads, 1) == A, "reordered device list: same players");
+        // B unplugged: player 1 has nothing (A belongs to player 2); XInput 0 still with nobody named -> leftover to the first 'any' player (3)
+        pads = new List<PadInfo> { P(A), P("xinput:0") };
+        asg = PadAssigner.Assign(pads, m);
+        Check(asg[0].Length == 0 && Owner(asg, pads, 1) == A, "disconnected explicit pad: player keeps waiting, the other pad stays with player 2");
+        Check(Owner(asg, pads, 2) == "xinput:0", "an 'any' player gets the free pad");
+        // B re-plugged into another port (new id, same type): stands in for B
+        pads = new List<PadInfo> { P(A2), P(A) };
+        asg = PadAssigner.Assign(pads, m);
+        Check(Owner(asg, pads, 0) == A2 && Owner(asg, pads, 1) == A, "same pad in another port (new id, same type) returns to player 1");
+        // B back with its own id: exact match wins over the stand-in
+        pads = new List<PadInfo> { P(A2), P(A), P(B) };
+        asg = PadAssigner.Assign(pads, m);
+        Check(Owner(asg, pads, 0) == B && Owner(asg, pads, 1) == A && Owner(asg, pads, 2) == A2, "exact id wins; the extra pad goes to an 'any' player");
+        // 'any' dealing: XInput slot first, then others in order, leftovers to the first 'any' player
+        m = InputMap.Defaults();
+        pads = new List<PadInfo> { P(Sw), P("xinput:1"), P(A), P(B), P(A2) };
+        asg = PadAssigner.Assign(pads, m);
+        Check(Owner(asg, pads, 1) == "xinput:1" && Owner(asg, pads, 0) == Sw && Owner(asg, pads, 2) == A && Owner(asg, pads, 3) == B, "any: XInput 2 -> player 2, others dealt in order");
+        Check(asg[0].Length == 2 && pads[asg[0][1]].Id == A2, "leftover pad also drives the first 'any' player");
+        m.Player[1].Controller = ""; m.Player[2].Controller = ""; m.Player[3].Controller = "";
+        pads = new List<PadInfo> { P(A), P(B) };
+        asg = PadAssigner.Assign(pads, m);
+        Check(asg[0].Length == 2 && asg[1].Length == 0, "single 'any' player takes every unassigned pad");
+        // hot-plug order changes do not move explicit pads; Resolve uses the player's pads only
+        m = InputMap.Defaults();
+        m.Player[0].Controller = A; m.Player[1].Controller = B;
+        var r = new InputResolver(m);
+        pads = new List<PadInfo> { P(B), P(A) };
+        asg = PadAssigner.Assign(pads, m);
+        ulong[] masks = { 1UL << PadElem.A, 0 }; // A button on pad B
+        int Pl(int p) { ulong x = 0; foreach (int i in asg[p]) x |= masks[i]; return r.Resolve(p, null, x, false); }
+        Check((Pl(1) & Controller.A) != 0 && Pl(0) == 0, "button on pad B reaches player 2 only");
+        m.Player[0].Controller = "";
+        Check(PadAssigner.Assign(pads, m)[0].Length == 0, "player with 'None' gets no controller");
+    }
+
+    static void Hid()
+    {
+        uint U = 1u << PadElem.DUp, R = 1u << PadElem.DRight, D = 1u << PadElem.DDown, L = 1u << PadElem.DLeft;
+        Check(HidLayout.HatButtons(0, 0, 7) == U && HidLayout.HatButtons(1, 0, 7) == (U | R) && HidLayout.HatButtons(4, 0, 7) == D && HidLayout.HatButtons(7, 0, 7) == (L | U), "8-way hat");
+        Check(HidLayout.HatButtons(8, 0, 7) == 0 && HidLayout.HatButtons(15, 0, 7) == 0, "hat null state = centred");
+        Check(HidLayout.HatButtons(1, 1, 8) == U && HidLayout.HatButtons(3, 0, 3) == L, "hat with offset / 4-way hat");
+        Check(HidLayout.Normalize(0, 0, 255, false, false) == -32768 && HidLayout.Normalize(255, 0, 255, false, false) == 32767, "axis range");
+        Check(HidLayout.Normalize(0, 0, 255, true, false) == 32767 && HidLayout.Normalize(255, 0, 255, true, false) == -32768, "Y axis inverted (HID down = positive)");
+        Check(Math.Abs(HidLayout.Normalize(128, 0, 255, false, false)) < 300 && HidLayout.Normalize(0, 0, 255, false, true) == 0 && HidLayout.Normalize(255, 0, 255, false, true) == 32767, "centre / trigger range");
+        Check(HidLayout.AxisFor(HidLayout.UsageRx, true, true, true, true, out _, out bool trig) == PadElem.AxLT && trig, "DualShock 4: Rx = left trigger");
+        Check(HidLayout.AxisFor(HidLayout.UsageRz, true, true, true, true, out bool inv, out _) == PadElem.AxRY && inv, "Rz = right stick Y");
+        Check(HidLayout.AxisFor(HidLayout.UsageRx, false, false, true, true, out _, out trig) == PadElem.AxRX && !trig, "4-axis pad: Rx/Ry = right stick");
+        Check(HidLayout.ButtonMap(0x054C, 0x09CC)[1] == PadElem.A && HidLayout.ButtonMap(0x054C, 0x09CC)[0] == PadElem.X && HidLayout.ButtonMap(0x054C, 0x09CC)[9] == PadElem.Start, "DualShock 4: Cross = A (bottom), Square = X, Options = Start");
+        Check(HidLayout.ButtonMap(0x057E, 0x2009)[0] == PadElem.A && HidLayout.ButtonMap(0x057E, 0x2009)[8] == PadElem.Back, "Switch Pro: bottom button = A, Minus = Back");
+        Check(HidLayout.ButtonMap(0x1234, 0x5678)[6] == PadElem.ExtraBase + 6 && HidLayout.ButtonMap(0x1234, 0x5678)[20] == -1, "unnamed buttons = Button n, beyond 16 dropped");
+        var s = new PadState { LX = 16001, LY = -16001, LT = 20000 };
+        ulong act = s.Active(16000);
+        Check((act >> PadElem.LStickRight & 1) != 0 && (act >> PadElem.LStickDown & 1) != 0 && (act >> PadElem.LT & 1) != 0 && (act >> PadElem.LStickLeft & 1) == 0, "stick / trigger directions past the threshold");
+        Check(new PadState { LX = 16000 }.Active(16000) == 0, "exactly at the threshold is not pressed (as before: > 16000)");
+    }
+
+    static void NoAllocation()
+    {
+        var r = new InputResolver(InputMap.Defaults());
+        var k = new FakeKeys().Set('X', Vk.Up);
+        int sink = 0;
+        for (int i = 0; i < 1000; i++) sink += r.Resolve(i & 3, k, (ulong)i, (i & 8) != 0) + (r.Held(Hotkey.FastForward, k, (ulong)i, false) ? 1 : 0);
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 100000; i++)
+        {
+            var st = new PadState { Buttons = (uint)i, LX = i - 50000 };
+            sink += r.Resolve(i & 3, k, st.Active(16000), (i & 8) != 0) + InputResolver.Clean(i) + (r.Held(Hotkey.Rewind, k, (ulong)i, false) ? 1 : 0);
+            sink += (int)r.PadEdges((ulong)i, (ulong)(i + 1));
+        }
+        long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+        Check(bytes == 0, $"resolving 100000 frames allocates nothing ({bytes} bytes; sink {sink & 1})");
+    }
+}
