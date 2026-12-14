@@ -1,0 +1,568 @@
+using System.Runtime.InteropServices;
+using System.Text.Json.Serialization;
+using NesCore.Library;
+
+namespace NesEmu;
+
+/// <summary>Persisted library settings (part of settings.json).</summary>
+public sealed class LibrarySettings
+{
+    public const string DefaultFolder = @"X:\Emulators\Console\NES\Roms\Definitive";
+    /// <summary>Library folder; null = not chosen yet (the default folder is used if it exists).</summary>
+    public string? Folder { get; set; }
+    /// <summary>Open the library window when NesEmu starts without a ROM (and a folder is configured).</summary>
+    public bool ShowOnStartup { get; set; } = true;
+    /// <summary>Selected view: a category ("Games", "_Homebrew", ...) or "*all", "*fav", "*recent".</summary>
+    public string View { get; set; } = "Games";
+    public int Sort { get; set; }
+    public bool Descending { get; set; }
+    public int Region { get; set; }
+    public int Mapper { get; set; } = -1;
+    public int[]? Bounds { get; set; }
+    public bool Maximized { get; set; }
+    /// <summary>Favourite keys and play history (key -> unix ms), see NesCore.Library.LibraryState.</summary>
+    public HashSet<string> Favourites { get; set; } = new();
+    public Dictionary<string, long> Played { get; set; } = new();
+
+    LibraryState? _state;
+    [JsonIgnore] public LibraryState State => _state ??= new LibraryState { Favourites = Favourites, Played = Played };
+
+    /// <summary>The folder to use: the chosen one, else the default folder if it exists; null = ask.</summary>
+    [JsonIgnore] public string? EffectiveFolder => Folder is { Length: > 0 } f ? f : Directory.Exists(DefaultFolder) ? DefaultFolder : null;
+}
+
+/// <summary>
+/// Game library browser (File > Library..., Ctrl+Shift+O): the configured folder's index.csv (or a scan of it), with instant search,
+/// category / region / mapper filters, favourites and play history, and a screenshot preview. Keyboard: type to search, Up/Down
+/// move the selection while typing, Enter plays, Ctrl+D favourite, Ctrl+1..9 views, Esc clears the search / closes.
+/// </summary>
+public sealed class LibraryForm : Form
+{
+    readonly MainForm _main;
+    readonly Settings _settings;
+    LibrarySettings L => _settings.Library;
+
+    readonly TextBox _search = new() { PlaceholderText = "Search titles  (Ctrl+F)", Width = 340, Font = new Font("Segoe UI", 11f), Margin = new Padding(0, 0, 10, 0) };
+    readonly ComboBox _region = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 120, Margin = new Padding(0, 4, 8, 0) };
+    readonly ComboBox _mapper = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 170, Margin = new Padding(0, 4, 8, 0) };
+    readonly ToolStrip _views = new() { GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(6, 2, 6, 2), RenderMode = ToolStripRenderMode.System, Dock = DockStyle.Top, LayoutStyle = ToolStripLayoutStyle.Flow, AutoSize = true };
+    readonly ListView _list = new()
+    {
+        View = View.Details, VirtualMode = true, FullRowSelect = true, MultiSelect = false, HideSelection = false, Dock = DockStyle.Fill,
+        BorderStyle = BorderStyle.None, HeaderStyle = ColumnHeaderStyle.Clickable, Font = new Font("Segoe UI", 9.75f),
+    };
+    readonly PictureBox _preview = new() { Dock = DockStyle.Top, Height = 225, SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.FromArgb(20, 20, 24) };
+    readonly Label _details = new() { Dock = DockStyle.Fill, Padding = new Padding(8, 8, 8, 8), Font = new Font("Segoe UI", 9f), AutoEllipsis = true };
+    readonly ToolStripStatusLabel _status = new() { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
+    readonly ToolStripDropDownButton _folderBtn = new() { ShowDropDownArrow = true };
+    readonly ContextMenuStrip _menu = new();
+
+    static readonly (string id, string label)[] SpecialViews = { ("*fav", "★ Favourites"), ("*recent", "Recent"), ("*all", "All") };
+    static readonly RegionGroup[] RegionChoices = { RegionGroup.None, RegionGroup.Usa, RegionGroup.Europe, RegionGroup.Japan, RegionGroup.World, RegionGroup.Other };
+    static readonly Dictionary<int, string> MapperNames = new()
+    {
+        [0] = "NROM", [1] = "MMC1", [2] = "UxROM", [3] = "CNROM", [4] = "MMC3", [5] = "MMC5", [7] = "AxROM", [9] = "MMC2", [10] = "MMC4",
+        [11] = "Color Dreams", [16] = "Bandai FCG", [19] = "Namco 163", [21] = "VRC4", [22] = "VRC2", [23] = "VRC2/4", [24] = "VRC6", [25] = "VRC4",
+        [26] = "VRC6", [34] = "BNROM", [66] = "GxROM", [69] = "FME-7", [71] = "Camerica", [85] = "VRC7", [206] = "Namco 108",
+    };
+    static readonly string[] Headers = { "★", "Title", "Version / tags", "Category", "Region", "✓", "Mapper", "Last played" };
+    static readonly LibrarySort?[] HeaderSort = { null, LibrarySort.Title, LibrarySort.Title, null, LibrarySort.Region, null, LibrarySort.Mapper, LibrarySort.LastPlayed };
+
+    RomIndex? _index;
+    List<RomEntry> _rows = new();
+    CancellationTokenSource? _loadCts;
+    Dictionary<string, string>? _shots;   // sanitized rom name -> newest screenshot
+    string? _previewFor;
+    bool _syncing;
+
+    public bool IndexLoaded => _index != null;
+    public int RowCount => _rows.Count;
+
+    public LibraryForm(MainForm main, Settings settings)
+    {
+        _main = main;
+        _settings = settings;
+        Text = "Library";
+        Icon = main.Icon;
+        ShowInTaskbar = false;
+        KeyPreview = true;
+        MinimumSize = new Size(640, 360);
+        StartPosition = FormStartPosition.Manual;
+        Font = new Font("Segoe UI", 9f);
+
+        // list (fill)
+        foreach (var (h, i) in Headers.Select((h, i) => (h, i)))
+            _list.Columns.Add(h, 50, i is 0 or 5 ? HorizontalAlignment.Center : HorizontalAlignment.Left);
+        _list.HandleCreated += (_, _) => SizeColumns();
+        _list.Resize += (_, _) => SizeColumns();
+        _list.RetrieveVirtualItem += (_, e) => e.Item = MakeItem(e.ItemIndex);
+        _list.ColumnClick += (_, e) => SortBy(e.Column);
+        _list.ItemActivate += (_, _) => OpenSelected();
+        _list.SelectedIndexChanged += (_, _) => UpdatePreview();
+        _list.VirtualItemsSelectionRangeChanged += (_, _) => UpdatePreview();
+        _list.KeyPress += OnListKeyPress;
+        _list.KeyDown += (_, e) =>
+        {
+            if (e.KeyCode == Keys.Up && SelectedIndex <= 0) { _search.Focus(); e.Handled = true; }
+            else if (e.KeyCode == Keys.Back && _search.Text.Length > 0) { _search.Text = _search.Text[..^1]; e.Handled = true; }
+        };
+        _list.ContextMenuStrip = _menu;
+        _list.HandleCreated += (_, _) => { try { SetWindowTheme(_list.Handle, "Explorer", null); } catch { } };
+        _menu.Opening += (_, e) => { if (!BuildContextMenu()) e.Cancel = true; };
+        Controls.Add(_list);
+
+        // preview (right)
+        _preview.Height = (int)(225 * DeviceDpi / 96f);
+        var side = new Panel { Dock = DockStyle.Right, Width = (int)(300 * DeviceDpi / 96f), Padding = new Padding(1, 0, 0, 0), BackColor = SystemColors.ControlLight };
+        var sideInner = new Panel { Dock = DockStyle.Fill, BackColor = SystemColors.Window };
+        sideInner.Controls.Add(_details);
+        sideInner.Controls.Add(_preview);
+        side.Controls.Add(sideInner);
+        _preview.Paint += (_, e) =>
+        {
+            if (_preview.Image != null) return;
+            TextRenderer.DrawText(e.Graphics, _previewFor == null ? "" : "No screenshot", Font, _preview.ClientRectangle, Color.Gray,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+        };
+        Controls.Add(side);
+
+        // view tabs + search bar (top)
+        Controls.Add(_views);
+        var bar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(8, 7, 8, 4), WrapContents = false };
+        bar.Controls.Add(_search);
+        bar.Controls.Add(_region);
+        bar.Controls.Add(_mapper);
+        Controls.Add(bar);
+
+        // status (bottom)
+        var strip = new StatusStrip { SizingGrip = true };
+        strip.Items.Add(_status);
+        strip.Items.Add(_folderBtn);
+        Controls.Add(strip);
+        BuildFolderMenu();
+
+        foreach (var r in RegionChoices) _region.Items.Add(RomIndex.RegionLabel(r));
+        _region.SelectedIndex = Math.Max(0, Array.IndexOf(RegionChoices, (RegionGroup)L.Region));
+        _region.SelectedIndexChanged += (_, _) => { if (!_syncing) { L.Region = (int)RegionChoices[Math.Max(0, _region.SelectedIndex)]; Refilter(); } };
+        _mapper.SelectedIndexChanged += (_, _) => { if (!_syncing) { L.Mapper = _mapper.SelectedItem is MapperItem m ? m.Mapper : -1; Refilter(); } };
+        _search.TextChanged += (_, _) => Refilter();
+        _search.KeyDown += OnSearchKeyDown;
+
+        RestoreBounds_();
+        Shown += (_, _) => { _search.Focus(); LoadFolder(false); };
+        FormClosing += (_, _) =>
+        {
+            _loadCts?.Cancel();
+            L.Maximized = WindowState == FormWindowState.Maximized;
+            var b = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+            L.Bounds = new[] { b.X, b.Y, b.Width, b.Height };
+            _settings.Save();
+        };
+        FormClosed += (_, _) => { _preview.Image?.Dispose(); _preview.Image = null; };
+    }
+
+    // fixed columns scale with the DPI; the title column takes the rest
+    static readonly int[] ColWidths = { 26, 0, 170, 110, 70, 28, 112, 118 };
+    void SizeColumns()
+    {
+        if (!_list.IsHandleCreated) return;
+        float k = _list.DeviceDpi / 96f;
+        int rest = _list.ClientSize.Width - SystemInformation.VerticalScrollBarWidth;
+        for (int i = 0; i < ColWidths.Length; i++)
+            if (i != 1) { int w = (int)(ColWidths[i] * k); if (_list.Columns[i].Width != w) _list.Columns[i].Width = w; rest -= w; }
+        int tw = Math.Max((int)(200 * k), rest);
+        if (_list.Columns[1].Width != tw) _list.Columns[1].Width = tw;
+    }
+
+    [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
+    static extern int SetWindowTheme(IntPtr hwnd, string? app, string? idList);
+
+    void RestoreBounds_()
+    {
+        var r = L.Bounds is { Length: 4 } b ? new Rectangle(b[0], b[1], b[2], b[3]) : Rectangle.Empty;
+        if (r.Width >= MinimumSize.Width && r.Height >= MinimumSize.Height && Screen.AllScreens.Any(s => s.WorkingArea.IntersectsWith(r)))
+            Bounds = r;
+        else
+        {
+            var wa = Screen.FromControl(_main).WorkingArea;
+            float k = DeviceDpi / 96f;
+            var size = new Size(Math.Min((int)(1240 * k), wa.Width - 40), Math.Min((int)(720 * k), wa.Height - 40));
+            var c = _main.Visible ? new Point(_main.Left + _main.Width / 2, _main.Top + _main.Height / 2) : new Point(wa.Left + wa.Width / 2, wa.Top + wa.Height / 2);
+            Bounds = new Rectangle(Math.Clamp(c.X - size.Width / 2, wa.Left, wa.Right - size.Width), Math.Clamp(c.Y - size.Height / 2, wa.Top, wa.Bottom - size.Height), size.Width, size.Height);
+        }
+        if (L.Maximized) WindowState = FormWindowState.Maximized;
+    }
+
+    // ------------------------------------------------------------------ folder / loading
+    void BuildFolderMenu()
+    {
+        _folderBtn.DropDownItems.Clear();
+        _folderBtn.Text = L.EffectiveFolder is string f ? "Folder: " + f : "Choose library folder…";
+        _folderBtn.DropDownItems.Add(new ToolStripMenuItem("&Change folder…", null, (_, _) => ChooseFolder()));
+        _folderBtn.DropDownItems.Add(new ToolStripMenuItem("&Reload", null, (_, _) => LoadFolder(true)) { ShortcutKeyDisplayString = "F5" });
+        _folderBtn.DropDownItems.Add(new ToolStripMenuItem("&Open in Explorer", null, (_, _) => { if (L.EffectiveFolder is string d && Directory.Exists(d)) StartExplorer("\"" + d + "\""); }));
+        _folderBtn.DropDownItems.Add(new ToolStripSeparator());
+        var startup = new ToolStripMenuItem("Show library when NesEmu starts without a game") { CheckOnClick = true, Checked = L.ShowOnStartup };
+        startup.Click += (_, _) => { L.ShowOnStartup = startup.Checked; _settings.Save(); };
+        _folderBtn.DropDownItems.Add(startup);
+    }
+
+    void ChooseFolder()
+    {
+        using var dlg = new FolderBrowserDialog { Description = "Choose the folder with your ROMs (a folder with an index.csv, e.g. the Definitive set, is used as is; others are scanned)", UseDescriptionForTitle = true };
+        if (L.EffectiveFolder is string cur && Directory.Exists(cur)) dlg.InitialDirectory = cur;
+        if (dlg.ShowDialog(this) != DialogResult.OK) return;
+        L.Folder = dlg.SelectedPath;
+        _settings.Save();
+        BuildFolderMenu();
+        LoadFolder(true);
+    }
+
+    /// <summary>Loads the folder's index in the background (index.csv: ~10 ms for 3000+ games; a scan reads every iNES header).</summary>
+    void LoadFolder(bool noPrompt)
+    {
+        string? folder = L.EffectiveFolder;
+        if (folder == null || !Directory.Exists(folder))
+        {
+            _index = null;
+            BuildViews();
+            Refilter();
+            _status.Text = folder == null ? "No library folder - choose one (bottom right)" : "Folder not found: " + folder;
+            _details.Text = "Choose the folder that holds your ROMs.\n\nA folder with an index.csv (e.g. the Definitive set made by tools/romset/definitive.py) gives titles, categories, regions and mappers; any other folder is scanned.";
+            if (!noPrompt && folder == null) BeginInvoke(() => { ChooseFolder(); });
+            return;
+        }
+        _loadCts?.Cancel();
+        var cts = _loadCts = new CancellationTokenSource();
+        _status.Text = "Loading " + folder + "…";
+        Task.Run(() => RomIndex.Load(folder, true, cts.Token), cts.Token).ContinueWith(t =>
+        {
+            if (cts.IsCancellationRequested || IsDisposed) return;
+            BeginInvoke(() =>
+            {
+                if (cts.IsCancellationRequested || IsDisposed) return;
+                if (t.IsFaulted) { _index = null; _status.Text = "Could not load the library: " + t.Exception?.GetBaseException().Message; return; }
+                _index = t.Result;
+                BuildViews();
+                BuildMapperChoices();
+                Refilter();
+            });
+        });
+    }
+
+    sealed record MapperItem(int Mapper, string Text) { public override string ToString() => Text; }
+
+    void BuildMapperChoices()
+    {
+        _syncing = true;
+        _mapper.Items.Clear();
+        _mapper.Items.Add(new MapperItem(-1, "All mappers"));
+        if (_index != null)
+            foreach (var g in _index.Entries.Where(e => e.Mapper >= 0).GroupBy(e => e.Mapper).OrderBy(g => g.Key))
+                _mapper.Items.Add(new MapperItem(g.Key, $"{g.Key}{(MapperNames.TryGetValue(g.Key, out var n) ? " " + n : "")}  ({g.Count()})"));
+        int sel = 0;
+        for (int i = 0; i < _mapper.Items.Count; i++) if (((MapperItem)_mapper.Items[i]!).Mapper == L.Mapper) sel = i;
+        _mapper.SelectedIndex = sel;
+        _syncing = false;
+    }
+
+    void BuildViews()
+    {
+        _views.Items.Clear();
+        var cats = _index?.Categories ?? new List<string>();
+        var counts = _index?.Entries.GroupBy(e => e.Category).ToDictionary(g => g.Key, g => g.Count()) ?? new();
+        var ids = SpecialViews.Select(v => v.id).Concat(cats).ToList();
+        if (!ids.Contains(L.View)) L.View = cats.Contains("Games") ? "Games" : "*all";
+        int n = 0;
+        foreach (var id in ids)
+        {
+            string label = SpecialViews.FirstOrDefault(v => v.id == id).label ?? RomIndex.CategoryLabel(id);
+            if (id == "*all" && _index != null) label += "  " + _index.Entries.Count;
+            else if (counts.TryGetValue(id, out var c)) label += "  " + c;
+            var b = new ToolStripButton(label) { Tag = id, Checked = id == L.View, Padding = new Padding(4, 1, 4, 1), ToolTipText = ++n <= 9 ? "Ctrl+" + n : null };
+            b.Click += (_, _) => SelectView((string)b.Tag!);
+            _views.Items.Add(b);
+            if (id == "*all") _views.Items.Add(new ToolStripSeparator());
+        }
+    }
+
+    /// <summary>Selects a view: a category name or "*all" / "*fav" / "*recent".</summary>
+    public void SelectView(string id)
+    {
+        L.View = id;
+        foreach (var b in _views.Items.OfType<ToolStripButton>()) b.Checked = (string)b.Tag! == id;
+        Refilter();
+    }
+
+    // ------------------------------------------------------------------ filtering
+    LibraryState State => L.State;
+
+    void Refilter()
+    {
+        var keep = SelectedEntry;
+        if (_index == null) _rows = new();
+        else
+        {
+            var q = new LibraryQuery
+            {
+                Text = _search.Text,
+                Category = L.View.StartsWith('*') ? null : L.View,
+                FavouritesOnly = L.View == "*fav",
+                PlayedOnly = L.View == "*recent",
+                Regions = (RegionGroup)L.Region,
+                Mapper = L.Mapper >= 0 ? L.Mapper : null,
+                Sort = L.View == "*recent" ? LibrarySort.LastPlayed : (LibrarySort)L.Sort,
+                Descending = L.View != "*recent" && L.Descending,
+            };
+            _rows = _index.Query(q, State);
+        }
+        _list.BeginUpdate();
+        _list.SelectedIndices.Clear();
+        _list.VirtualListSize = _rows.Count;
+        _list.EndUpdate();
+        int sel = keep != null && _search.Text.Length == 0 ? _rows.IndexOf(keep) : -1;
+        if (sel < 0 && _rows.Count > 0) sel = 0;
+        if (sel >= 0) Select(sel);
+        _list.Invalidate();
+        UpdateHeaders();
+        UpdateStatus();
+        UpdatePreview();
+    }
+
+    void UpdateStatus()
+    {
+        if (_index == null) return;
+        string src = _index.FromIndex ? "index.csv" : "folder scan";
+        string filt = (L.Region != 0 ? " · " + RomIndex.RegionLabel((RegionGroup)L.Region) : "") + (L.Mapper >= 0 ? " · mapper " + L.Mapper : "");
+        _status.Text = $"{_rows.Count} shown{filt}   ·   {_index.Entries.Count} in library ({src}, loaded in {_index.LoadMs:0} ms)   ·   {State.Favourites.Count} favourites";
+    }
+
+    void UpdateHeaders()
+    {
+        var sort = L.View == "*recent" ? LibrarySort.LastPlayed : (LibrarySort)L.Sort;
+        bool desc = L.View != "*recent" && L.Descending;
+        int[] cols = sort switch { LibrarySort.Region => new[] { 4 }, LibrarySort.Mapper => new[] { 6 }, LibrarySort.LastPlayed => new[] { 7 }, _ => new[] { 1 } };
+        for (int i = 0; i < Headers.Length; i++)
+        {
+            string t = Headers[i] + (cols.Contains(i) ? (desc ? "  ▼" : "  ▲") : "");
+            if (_list.Columns[i].Text != t) _list.Columns[i].Text = t;
+        }
+    }
+
+    void SortBy(int column)
+    {
+        if (HeaderSort[column] is not LibrarySort s) return;
+        if (L.View == "*recent") return;
+        if ((LibrarySort)L.Sort == s) L.Descending = !L.Descending;
+        else { L.Sort = (int)s; L.Descending = false; }
+        Refilter();
+    }
+
+    ListViewItem MakeItem(int i)
+    {
+        if (i < 0 || i >= _rows.Count) return new ListViewItem(new string[Headers.Length]);
+        var e = _rows[i];
+        long played = State.LastPlayed(e);
+        return new ListViewItem(new[]
+        {
+            State.IsFavourite(e) ? "★" : "",
+            e.Title,
+            e.Tags,
+            e.CategoryLabel,
+            e.Region,
+            e.Verified ? "✓" : "",
+            e.Mapper < 0 ? "" : e.Mapper + (MapperNames.TryGetValue(e.Mapper, out var n) ? "  " + n : ""),
+            played == 0 ? "" : When(played),
+        });
+    }
+
+    static string When(long unixMs)
+    {
+        var t = DateTimeOffset.FromUnixTimeMilliseconds(unixMs).LocalDateTime;
+        var days = (DateTime.Today - t.Date).TotalDays;
+        return days switch
+        {
+            0 => "Today " + t.ToString("HH:mm"),
+            1 => "Yesterday " + t.ToString("HH:mm"),
+            < 7 => t.ToString("dddd"),
+            _ => t.ToString("yyyy-MM-dd"),
+        };
+    }
+
+    // ------------------------------------------------------------------ selection / keys
+    int SelectedIndex => _list.SelectedIndices.Count > 0 ? _list.SelectedIndices[0] : -1;
+    RomEntry? SelectedEntry => SelectedIndex is int i && i >= 0 && i < _rows.Count ? _rows[i] : null;
+
+    void Select(int i)
+    {
+        if (_rows.Count == 0) return;
+        i = Math.Clamp(i, 0, _rows.Count - 1);
+        _list.SelectedIndices.Clear();
+        _list.SelectedIndices.Add(i);
+        _list.FocusedItem = _list.Items[i];
+        _list.EnsureVisible(i);
+    }
+
+    void OnSearchKeyDown(object? sender, KeyEventArgs e)
+    {
+        int page = Math.Max(1, _list.ClientSize.Height / Math.Max(1, _list.Font.Height + 4) - 1);
+        int step = e.KeyCode switch { Keys.Down => 1, Keys.Up => -1, Keys.PageDown => page, Keys.PageUp => -page, _ => 0 };
+        if (step == 0 || _rows.Count == 0) return;
+        Select(Math.Max(0, SelectedIndex) + step);
+        e.Handled = e.SuppressKeyPress = true;
+    }
+
+    void OnListKeyPress(object? sender, KeyPressEventArgs e)
+    {
+        if (char.IsControl(e.KeyChar)) return;
+        _search.Focus();
+        _search.AppendText(e.KeyChar.ToString());
+        e.Handled = true;
+    }
+
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        switch (keyData)
+        {
+            case Keys.Control | Keys.F:
+            case Keys.F3:
+                _search.Focus(); _search.SelectAll(); return true;
+            case Keys.Escape:
+                if (_search.Text.Length > 0) { _search.Clear(); _search.Focus(); } else Close();
+                return true;
+            case Keys.Enter:
+                if (_region.DroppedDown || _mapper.DroppedDown) break;
+                OpenSelected(); return true;
+            case Keys.Control | Keys.D:
+                ToggleFavourite(); return true;
+            case Keys.F5:
+                LoadFolder(true); return true;
+        }
+        if ((keyData & ~Keys.KeyCode) == Keys.Control && (keyData & Keys.KeyCode) is >= Keys.D1 and <= Keys.D9)
+        {
+            var ids = _views.Items.OfType<ToolStripButton>().Select(b => (string)b.Tag!).ToList();
+            int n = (keyData & Keys.KeyCode) - Keys.D1;
+            if (n < ids.Count) SelectView(ids[n]);
+            return true;
+        }
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    // ------------------------------------------------------------------ actions
+    void OpenSelected()
+    {
+        var e = SelectedEntry ?? (_rows.Count > 0 ? _rows[0] : null);
+        if (e?.FullPath == null) return;
+        if (!File.Exists(e.FullPath))
+        {
+            MessageBox.Show(this, "File not found:\n" + e.FullPath + "\n\nThe index may be out of date (F5 reloads it).", "Library", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        if (_main.OpenRom(e.FullPath)) Close();
+    }
+
+    void ToggleFavourite()
+    {
+        if (SelectedEntry is not RomEntry e) return;
+        State.ToggleFavourite(e);
+        _settings.Save();
+        if (L.View == "*fav") Refilter(); else { _list.Invalidate(); UpdateStatus(); }
+    }
+
+    bool BuildContextMenu()
+    {
+        _menu.Items.Clear();
+        if (SelectedEntry is not RomEntry e) return false;
+        _menu.Items.Add(new ToolStripMenuItem("&Play", null, (_, _) => OpenSelected()) { ShortcutKeyDisplayString = "Enter", Font = new Font(_menu.Font, FontStyle.Bold) });
+        _menu.Items.Add(new ToolStripMenuItem(State.IsFavourite(e) ? "Remove from &favourites" : "Add to &favourites", null, (_, _) => ToggleFavourite()) { ShortcutKeyDisplayString = "Ctrl+D" });
+        if (State.LastPlayed(e) > 0)
+            _menu.Items.Add(new ToolStripMenuItem("Remove from &recently played", null, (_, _) =>
+            {
+                State.Played.Remove(e.Key); State.Played.Remove(e.PathKey); _settings.Save(); Refilter();
+            }));
+        _menu.Items.Add(new ToolStripSeparator());
+        _menu.Items.Add(new ToolStripMenuItem("Open containing &folder", null, (_, _) => { if (e.FullPath != null) StartExplorer("/select,\"" + e.FullPath + "\""); }));
+        _menu.Items.Add(new ToolStripMenuItem("&Copy path", null, (_, _) => { if (e.FullPath != null) Clipboard.SetText(e.FullPath); }));
+        return true;
+    }
+
+    static void StartExplorer(string args)
+    {
+        try { System.Diagnostics.Process.Start("explorer.exe", args); } catch { }
+    }
+
+    /// <summary>Records a successful ROM load in the play history (CRC key, so it matches library entries, plus the path key).</summary>
+    public static void RecordPlayed(Settings settings, string path)
+    {
+        try
+        {
+            string full = Path.GetFullPath(path);
+            settings.Library.State.MarkPlayed(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), 2000, RomIndex.KeyForFile(full), RomIndex.PathKey(full));
+        }
+        catch { }
+    }
+
+    // ------------------------------------------------------------------ preview
+    void UpdatePreview()
+    {
+        var e = SelectedEntry;
+        if (e?.File == _previewFor && e != null) return;
+        _previewFor = e?.File;
+        _preview.Image?.Dispose();
+        _preview.Image = null;
+        if (e == null) { if (_index != null) _details.Text = _rows.Count == 0 ? "Nothing matches." : ""; _preview.Invalidate(); return; }
+        string? img = FindImage(e);
+        if (img != null)
+        {
+            try { using var fs = File.OpenRead(img); using var tmp = Image.FromStream(fs); _preview.Image = new Bitmap(tmp); } catch { }
+        }
+        _preview.Invalidate();
+        long played = State.LastPlayed(e);
+        var lines = new List<string> { e.Title };
+        if (e.Tags.Length > 0) lines.Add(e.Tags);
+        lines.Add("");
+        lines.Add($"{e.CategoryLabel}   ·   {(e.Region.Length > 0 ? e.Region : "no region")}   ·   {(e.Verified ? "verified good dump [!]" : "not verified")}");
+        if (e.Mapper >= 0) lines.Add("Mapper " + e.Mapper + (MapperNames.TryGetValue(e.Mapper, out var mn) ? " (" + mn + ")" : ""));
+        if (e.Crc32NoHeader is uint crc) lines.Add($"CRC32 {crc:X8} (without header)");
+        if (e.Size > 0) lines.Add($"{e.Size / 1024.0:0.#} KB");
+        if (e.Note.Length > 0) lines.Add("Note: " + e.Note);
+        lines.Add(played > 0 ? "Last played " + DateTimeOffset.FromUnixTimeMilliseconds(played).LocalDateTime.ToString("yyyy-MM-dd HH:mm") : "Never played");
+        if (State.IsFavourite(e)) lines.Add("★ Favourite");
+        lines.Add("");
+        lines.Add(e.File);
+        _details.Text = string.Join("\n", lines);
+    }
+
+    /// <summary>Same-name .png/.jpg next to the ROM, else the newest screenshot of it in the app's screenshot folder.</summary>
+    string? FindImage(RomEntry e)
+    {
+        if (e.FullPath == null) return null;
+        foreach (var ext in new[] { ".png", ".jpg" })
+        {
+            var p = Path.ChangeExtension(e.FullPath, ext);
+            if (File.Exists(p)) return p;
+        }
+        _shots ??= IndexScreenshots();
+        string name = string.Concat(Path.GetFileNameWithoutExtension(e.FullPath).Select(c => Array.IndexOf(Path.GetInvalidFileNameChars(), c) >= 0 ? '_' : c));
+        return _shots.TryGetValue(name, out var s) ? s : null;
+    }
+
+    // screenshots are saved as "<rom name>_yyyyMMdd_HHmmss_fff[_filtered].png" (MainForm.TakeScreenshot)
+    static Dictionary<string, string> IndexScreenshots()
+    {
+        var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            if (!Directory.Exists(Settings.ScreenshotDir)) return d;
+            var rx = new System.Text.RegularExpressions.Regex(@"^(.*)_(\d{8}_\d{6}_\d{3})(_filtered)?\.png$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            foreach (var f in Directory.EnumerateFiles(Settings.ScreenshotDir, "*.png").OrderBy(f => f, StringComparer.Ordinal))
+                if (rx.Match(Path.GetFileName(f)) is { Success: true } m) d[m.Groups[1].Value] = f;   // later (newer) names win
+        }
+        catch { }
+        return d;
+    }
+
+    // ------------------------------------------------------------------ selftest
+    /// <summary>Test hook (NesEmu --selftest): sets the search text as if typed.</summary>
+    public void SetSearch(string text) { _search.Focus(); _search.Text = text; _search.SelectionStart = text.Length; }
+}

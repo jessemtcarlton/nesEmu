@@ -30,6 +30,7 @@ static class Program
         }
 
         var settings = selfTest != null || pacingSecs > 0 ? new Settings() : Settings.Load();
+        settings.NoSave = selfTest != null || pacingSecs > 0;   // test runs must not overwrite the user's settings.json
         if (renderer != null) settings.Renderer = renderer.Equals("gdi", StringComparison.OrdinalIgnoreCase) ? "GDI" : "D3D11";
         if (sync != null) settings.SyncMode = sync.ToLowerInvariant() switch { "timer" => 1, "vrr" => 2, _ => 0 };
         EmulatorHost.InitFds();
@@ -43,6 +44,8 @@ static class Program
         if (selfTest != null) return SelfTest(form, host, selfTest, outDir ?? ".", lua);
 
         if (rom != null) form.Shown += (_, _) => form.BeginInvoke(() => { form.OpenRom(rom); if (lua != null) host.RunLuaScript(lua); });
+        else if (settings.Library.ShowOnStartup && settings.Library.EffectiveFolder is string libDir && Directory.Exists(libDir))
+            form.Shown += (_, _) => form.BeginInvoke(() => form.ShowLibrary());
         if (Environment.GetEnvironmentVariable("NES_OPEN_VIEWERS") is "1" or "2") form.Shown += (_, _) => { form.ShowMemory(); form.ShowPatterns(); if (Environment.GetEnvironmentVariable("NES_OPEN_VIEWERS") == "2") return; form.ShowNametables(); form.ShowStatus(); form.ShowAudio(); form.ShowDebugger(); form.ShowCdl(); form.ShowRamSearch(); };
         Application.Run(form);
         return 0;
@@ -185,6 +188,29 @@ static class Program
         return 0;
     }
 
+    /// <summary>Selftest part 2: opens the library window (configured / default folder), screenshots it, types a search, screenshots again.</summary>
+    static int LibraryShots(MainForm form, string rom, string outDir, Action<Form, string> shot)
+    {
+        if (form.AppSettings.Library.EffectiveFolder is not string dir || !Directory.Exists(dir)) { Console.WriteLine("selftest: no library folder, library shots skipped"); return 0; }
+        // the selftest ROM counts as played and favourite (settings are not saved in test runs)
+        LibraryForm.RecordPlayed(form.AppSettings, rom);
+        form.AppSettings.Library.State.Favourites.Add(NesCore.Library.RomIndex.KeyForFile(rom));
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var lib = form.ShowLibrary();
+        while (!lib.IndexLoaded && sw.Elapsed.TotalSeconds < 20) Pump(10);
+        if (!lib.IndexLoaded) { Console.Error.WriteLine("selftest: library did not load"); return 9; }
+        Console.WriteLine($"selftest: library {dir}: {lib.RowCount} rows shown, window + index ready in {sw.Elapsed.TotalMilliseconds:0} ms");
+        Pump(200);
+        shot(lib, "library");
+        foreach (var q in new[] { "z", "ze", "zel", "zelda" }) { lib.SetSearch(q); Pump(40); }
+        lib.SelectView("*all");
+        Pump(200);
+        Console.WriteLine($"selftest: library search \"zelda\" (All): {lib.RowCount} rows");
+        shot(lib, "library-search");
+        lib.Close();
+        return lib.RowCount > 0 ? 0 : 10;
+    }
+
     static int SelfTest(MainForm form, EmulatorHost host, string rom, string outDir, string? lua = null)
     {
         Directory.CreateDirectory(outDir);
@@ -248,8 +274,9 @@ static class Program
         Shot(form, "main");
         foreach (var v in form.OpenViewers)
             Shot(v, v.GetType().Name.Replace("ViewerForm", "").Replace("Form", "").ToLowerInvariant());
-        Console.WriteLine($"selftest ok: frames={host.FramesRun} out={outDir}");
         foreach (var v in form.OpenViewers.ToList()) v.Close();
+        if (LibraryShots(form, rom, outDir, Shot) is int libFail and > 0) return libFail;
+        Console.WriteLine($"selftest ok: frames={host.FramesRun} out={outDir}");
         form.Close();
         return 0;
     }

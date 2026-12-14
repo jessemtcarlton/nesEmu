@@ -97,6 +97,7 @@ public sealed partial class MainForm : Form
         var open = new ToolStripMenuItem("&Open ROM...", null, (_, _) => OpenDialog()) { ShortcutKeys = Keys.Control | Keys.O };
         file.DropDownItems.Add(open);
         file.DropDownItems.Add(new ToolStripMenuItem("Open ROM with &patch...", null, (_, _) => OpenWithPatchDialog()));
+        file.DropDownItems.Add(new ToolStripMenuItem("&Library...", null, (_, _) => ShowLibrary()) { ShortcutKeys = Keys.Control | Keys.Shift | Keys.O });
         file.DropDownItems.Add(_recent);
         file.DropDownItems.Add(new ToolStripSeparator());
         file.DropDownItems.Add(new ToolStripMenuItem("&Save State", null, (_, _) => DoSaveState()) { ShortcutKeys = Keys.F5 });
@@ -476,6 +477,7 @@ public sealed partial class MainForm : Form
             return false;
         }
         _settings.AddRecent(path);
+        LibraryForm.RecordPlayed(_settings, path);
         _settings.Save();
         AutoSelectDevices();
         UpdatePauseText();

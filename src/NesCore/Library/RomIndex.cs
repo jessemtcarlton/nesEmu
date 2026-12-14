@@ -1,0 +1,526 @@
+using System.Globalization;
+using System.Text;
+
+namespace NesCore.Library;
+
+/// <summary>Region groups used by the library filter (an entry can be in several, e.g. "(JU)").</summary>
+[Flags]
+public enum RegionGroup { None = 0, Usa = 1, Europe = 2, Japan = 4, World = 8, Other = 16 }
+
+public enum LibrarySort { Title, LastPlayed, Region, Mapper }
+
+/// <summary>One ROM of a library folder (a row of index.csv, or a file found by the fallback scan).</summary>
+public sealed class RomEntry
+{
+    /// <summary>Display title: the file name without extension and trailing (tags) / [tags], e.g. "Legend of Zelda, The".</summary>
+    public string Title = "";
+    /// <summary>The trailing tags removed from the title, e.g. "(U) (PRG1)" or "(J) [T+Eng1.03_DvD Translations]".</summary>
+    public string Tags = "";
+    /// <summary>Normalized sort key: lower case, no diacritics, leading "The"/"A"/"An" moved to the end, leading punctuation dropped.</summary>
+    public string SortTitle = "";
+    /// <summary>Category as in index.csv ("Games", "_Translations", ...); for scanned folders the top-level subfolder name, "Games" at the top.</summary>
+    public string Category = "Games";
+    /// <summary>GoodNES region code(s) as written ("U", "JU", "R,PD", ...); may be empty.</summary>
+    public string Region = "";
+    public RegionGroup Regions;
+    public bool Verified;
+    /// <summary>iNES mapper number; -1 = unknown / not an iNES file.</summary>
+    public int Mapper = -1;
+    /// <summary>Path relative to the library root, '/' separated (as in index.csv).</summary>
+    public string File = "";
+    /// <summary>Full file-system path when the index was loaded from a directory (null for an index parsed from a stream, e.g. Android SAF).</summary>
+    public string? FullPath;
+    public uint? Crc32, Crc32NoHeader;
+    public long Size;
+    public string Note = "";
+    /// <summary>The index's "game" column (GoodNES game folder), empty for scanned entries.</summary>
+    public string Game = "";
+
+    /// <summary>Stable key for favourites / play history: "crc:XXXXXXXX" (CRC32 without the iNES header) when known, else <see cref="PathKey"/>.</summary>
+    public string Key = "";
+    /// <summary>"path:" key of the full location (lower case, '/' separated).</summary>
+    public string PathKey = "";
+
+    internal string Search = "", Squashed = "";
+
+    public string FileName => File[(File.LastIndexOf('/') + 1)..];
+    public string CategoryLabel => RomIndex.CategoryLabel(Category);
+    public override string ToString() => File;
+}
+
+/// <summary>Filter + sort parameters for <see cref="RomIndex.Query"/>.</summary>
+public sealed class LibraryQuery
+{
+    public string Text = "";
+    /// <summary>Category to show (as stored, e.g. "_Homebrew"); null = all.</summary>
+    public string? Category = "Games";
+    /// <summary>Region groups to show; None = any.</summary>
+    public RegionGroup Regions;
+    /// <summary>Mapper to show; null = any.</summary>
+    public int? Mapper;
+    public bool FavouritesOnly, PlayedOnly;
+    public LibrarySort Sort;
+    public bool Descending;
+    /// <summary>While searching with the title sort: best matches first (whole-word-start matches, then the main categories), title order within.</summary>
+    public bool RankMatches = true;
+}
+
+/// <summary>
+/// Host-stored favourites and play history. Keys are <see cref="RomEntry.Key"/> ("crc:..." when the CRC is known, so they survive
+/// renames and moves) or "path:..." keys. The hosts persist it (desktop settings.json, Android library file).
+/// </summary>
+public sealed class LibraryState
+{
+    public HashSet<string> Favourites = new(StringComparer.Ordinal);
+    /// <summary>Key -> last played, unix milliseconds.</summary>
+    public Dictionary<string, long> Played = new(StringComparer.Ordinal);
+
+    public bool IsFavourite(RomEntry e) => Favourites.Contains(e.Key) || (e.PathKey.Length > 0 && Favourites.Contains(e.PathKey));
+
+    public long LastPlayed(RomEntry e)
+    {
+        long t = Played.TryGetValue(e.Key, out var a) ? a : 0;
+        if (e.PathKey.Length > 0 && Played.TryGetValue(e.PathKey, out var b) && b > t) t = b;
+        return t;
+    }
+
+    public bool ToggleFavourite(RomEntry e)
+    {
+        if (IsFavourite(e)) { Favourites.Remove(e.Key); Favourites.Remove(e.PathKey); return false; }
+        Favourites.Add(e.Key);
+        return true;
+    }
+
+    /// <summary>Records a play under every given key (e.g. the CRC key and the path key); keeps the newest <paramref name="max"/>.</summary>
+    public void MarkPlayed(long unixMs, int max, params string?[] keys)
+    {
+        foreach (var k in keys) if (!string.IsNullOrEmpty(k)) Played[k] = unixMs;
+        if (Played.Count > max)
+            foreach (var old in Played.OrderByDescending(p => p.Value).Skip(max).Select(p => p.Key).ToList()) Played.Remove(old);
+    }
+}
+
+/// <summary>
+/// A library folder: loaded from its index.csv (written by tools/romset/definitive.py; columns
+/// category,game,file,source,region,verified,note,mapper,crc32,crc32_no_header,size) or, without one, by scanning the folder.
+/// Search, filters and sorting are pure in-memory operations (a few ms for 3000+ entries).
+/// </summary>
+public sealed class RomIndex
+{
+    public const string IndexFileName = "index.csv";
+    public static readonly string[] RomExtensions = { ".nes", ".unf", ".unif", ".fds", ".zip" };
+    /// <summary>Known categories in display order (others found in a folder are appended).</summary>
+    public static readonly string[] KnownCategories = { "Games", "_Translations", "_Homebrew", "_Asia Unlicensed", "_Arcade", "_Prototypes" };
+
+    public string Root = "";
+    public List<RomEntry> Entries = new();
+    /// <summary>True when loaded from index.csv, false for a folder scan.</summary>
+    public bool FromIndex;
+    public double LoadMs;
+
+    /// <summary>Categories present, in display order.</summary>
+    public List<string> Categories
+    {
+        get
+        {
+            var present = Entries.Select(e => e.Category).Distinct().ToHashSet();
+            var list = KnownCategories.Where(present.Contains).ToList();
+            list.AddRange(present.Except(KnownCategories).OrderBy(c => c, StringComparer.OrdinalIgnoreCase));
+            return list;
+        }
+    }
+
+    public static string CategoryLabel(string cat) => cat.TrimStart('_');
+
+    // ------------------------------------------------------------------ loading
+    /// <summary>Loads <paramref name="folder"/>/index.csv if present, else scans the folder.</summary>
+    public static RomIndex Load(string folder, bool readHeaders = true, CancellationToken ct = default)
+    {
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        string csv = Path.Combine(folder, IndexFileName);
+        RomIndex idx;
+        if (System.IO.File.Exists(csv))
+        {
+            using var r = new StreamReader(csv, Encoding.UTF8, true);
+            idx = Parse(r, folder, true);
+        }
+        else idx = Scan(folder, readHeaders, ct);
+        idx.LoadMs = sw.Elapsed.TotalMilliseconds;
+        return idx;
+    }
+
+    /// <summary>
+    /// Parses an index.csv. <paramref name="root"/> is the folder path (or any root string, e.g. a SAF tree uri);
+    /// with <paramref name="fileSystemRoot"/> the entries get a <see cref="RomEntry.FullPath"/>.
+    /// </summary>
+    public static RomIndex Parse(TextReader reader, string root, bool fileSystemRoot = false)
+    {
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var idx = new RomIndex { Root = root, FromIndex = true };
+        var rows = ReadCsv(reader);
+        if (rows.Count == 0) return idx;
+        var head = rows[0];
+        int Col(string name) => head.FindIndex(h => string.Equals(h.Trim(), name, StringComparison.OrdinalIgnoreCase));
+        int cCat = Col("category"), cGame = Col("game"), cFile = Col("file"), cRegion = Col("region"), cVer = Col("verified"), cNote = Col("note"),
+            cMapper = Col("mapper"), cCrc = Col("crc32"), cCrcNh = Col("crc32_no_header"), cSize = Col("size");
+        if (cFile < 0) throw new InvalidDataException("index.csv has no \"file\" column");
+        string Get(List<string> row, int c) => c >= 0 && c < row.Count ? row[c] : "";
+        for (int i = 1; i < rows.Count; i++)
+        {
+            var row = rows[i];
+            string file = Get(row, cFile).Replace('\\', '/').Trim();
+            if (file.Length == 0) continue;
+            var e = new RomEntry
+            {
+                File = file,
+                Category = Get(row, cCat) is { Length: > 0 } cat ? cat : "Games",
+                Game = Get(row, cGame),
+                Region = Get(row, cRegion),
+                Verified = Get(row, cVer).Trim().ToLowerInvariant() is "yes" or "y" or "true" or "1",
+                Note = Get(row, cNote),
+                Mapper = int.TryParse(Get(row, cMapper), NumberStyles.Integer, CultureInfo.InvariantCulture, out var m) ? m : -1,
+                Crc32 = ParseHex(Get(row, cCrc)),
+                Crc32NoHeader = ParseHex(Get(row, cCrcNh)),
+                Size = long.TryParse(Get(row, cSize), NumberStyles.Integer, CultureInfo.InvariantCulture, out var sz) ? sz : 0,
+            };
+            if (fileSystemRoot) e.FullPath = Path.Combine(root, file.Replace('/', Path.DirectorySeparatorChar));
+            Finish(e, root);
+            idx.Entries.Add(e);
+        }
+        idx.LoadMs = sw.Elapsed.TotalMilliseconds;
+        return idx;
+    }
+
+    /// <summary>Fallback for a folder without index.csv: recursive scan; category = top-level subfolder; region from GoodNES tags.</summary>
+    public static RomIndex Scan(string folder, bool readHeaders = true, CancellationToken ct = default)
+    {
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var idx = new RomIndex { Root = folder };
+        var opts = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.Hidden | FileAttributes.System, MaxRecursionDepth = 8 };
+        foreach (var path in Directory.EnumerateFiles(folder, "*", opts))
+        {
+            if (ct.IsCancellationRequested) break;
+            if (!IsRom(path)) continue;
+            string rel = Path.GetRelativePath(folder, path).Replace('\\', '/');
+            int slash = rel.IndexOf('/');
+            var e = new RomEntry { File = rel, FullPath = path, Category = slash > 0 ? rel[..slash] : "Games" };
+            e.Region = RegionFromFileName(Path.GetFileName(path));
+            e.Verified = Path.GetFileName(path).Contains("[!]", StringComparison.Ordinal);
+            try { e.Size = new FileInfo(path).Length; } catch { }
+            if (readHeaders) e.Mapper = ReadMapper(path);
+            Finish(e, folder);
+            idx.Entries.Add(e);
+        }
+        idx.LoadMs = sw.Elapsed.TotalMilliseconds;
+        return idx;
+    }
+
+    public static bool IsRom(string name) => RomExtensions.Contains(Path.GetExtension(name).ToLowerInvariant());
+
+    static void Finish(RomEntry e, string root)
+    {
+        (e.Title, e.Tags) = SplitTitle(e.FileName);
+        e.SortTitle = SortKey(e.Title);
+        e.Regions = ParseRegion(e.Region);
+        string full = e.FullPath ?? (root.TrimEnd('/', '\\') + "/" + e.File);
+        e.PathKey = PathKey(full);
+        e.Key = e.Crc32NoHeader is uint c ? CrcKey(c) : e.PathKey;
+        e.Search = Fold(e.Title + " " + e.Tags);
+        e.Squashed = Squash(e.Search);
+    }
+
+    static uint? ParseHex(string s) => uint.TryParse(s.Trim(), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var v) ? v : null;
+
+    /// <summary>RFC 4180 CSV: quoted fields, doubled quotes, separators and line breaks inside quotes; CRLF or LF.</summary>
+    public static List<List<string>> ReadCsv(TextReader r)
+    {
+        var rows = new List<List<string>>();
+        var row = new List<string>();
+        var sb = new StringBuilder();
+        bool inQ = false, any = false;
+        int ch;
+        while ((ch = r.Read()) >= 0)
+        {
+            char c = (char)ch;
+            if (inQ)
+            {
+                if (c == '"')
+                {
+                    if (r.Peek() == '"') { r.Read(); sb.Append('"'); }
+                    else inQ = false;
+                }
+                else sb.Append(c);
+                continue;
+            }
+            switch (c)
+            {
+                case '"': inQ = true; any = true; break;
+                case ',': row.Add(sb.ToString()); sb.Clear(); any = true; break;
+                case '\r': break;
+                case '\n':
+                    if (any || sb.Length > 0) { row.Add(sb.ToString()); rows.Add(row); }
+                    row = new List<string>(row.Count); sb.Clear(); any = false;
+                    break;
+                default: sb.Append(c); any = true; break;
+            }
+        }
+        if (any || sb.Length > 0) { row.Add(sb.ToString()); rows.Add(row); }
+        if (rows.Count > 0 && rows[0].Count > 0 && rows[0][0].Length > 0 && rows[0][0][0] == '﻿') rows[0][0] = rows[0][0][1..];
+        return rows;
+    }
+
+    // ------------------------------------------------------------------ names, regions, keys
+    /// <summary>"Legend of Zelda, The (U) (PRG1).nes" -> ("Legend of Zelda, The", "(U) (PRG1)").</summary>
+    public static (string title, string tags) SplitTitle(string fileName)
+    {
+        string s = Path.GetFileNameWithoutExtension(fileName).Trim();
+        int end = s.Length;
+        while (end > 0)
+        {
+            int e = end;
+            while (e > 0 && s[e - 1] == ' ') e--;
+            if (e == 0) break;
+            char close = s[e - 1];
+            if (close != ')' && close != ']') break;
+            char open = close == ')' ? '(' : '[';
+            int o = s.LastIndexOf(open, e - 1);
+            if (o <= 0) break;   // the whole name is a tag: keep it
+            end = o;
+        }
+        string title = s[..end].TrimEnd();
+        if (title.Length == 0) return (s, "");
+        return (title, s[end..].Trim());
+    }
+
+    /// <summary>Sort key: folded, leading punctuation dropped, leading article moved to the end ("the legend of zelda" -> "legend of zelda, the").</summary>
+    public static string SortKey(string title)
+    {
+        string t = Fold(title);
+        int i = 0;
+        while (i < t.Length && !char.IsLetterOrDigit(t[i])) i++;
+        t = t[i..];
+        foreach (var art in new[] { "the ", "a ", "an " })
+            if (t.StartsWith(art, StringComparison.Ordinal) && t.Length > art.Length)
+            {
+                string rest = t[art.Length..];
+                int cut = rest.IndexOf(" - ", StringComparison.Ordinal);   // "The Foo - Bar" -> "foo, the - bar" like GoodNES names
+                return cut > 0 ? rest[..cut] + ", " + art.TrimEnd() + rest[cut..] : rest + ", " + art.TrimEnd();
+            }
+        return t;
+    }
+
+    static readonly HashSet<string> EuropeCodes = new(StringComparer.OrdinalIgnoreCase) { "E", "PAL", "A", "F", "G", "S", "Sw", "I", "NL", "UK", "Gr", "FN", "Fn", "D", "Nl", "No", "Dk" };
+    static readonly HashSet<string> RegionishCodes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "U", "E", "J", "W", "JU", "UE", "JE", "JUE", "PD", "Unl", "Ch", "PAL", "A", "F", "G", "S", "Sw", "I", "NL", "UK", "K", "R", "B", "HK", "C",
+        "Tw", "Gr", "FN", "VS", "HES", "AVE", "Chi", "ChS", "Unk",
+    };
+
+    /// <summary>Maps GoodNES region codes ("U", "JU", "R,PD", "PD,PAL", ...) to filter groups; unknown / empty -> Other.</summary>
+    public static RegionGroup ParseRegion(string region)
+    {
+        var g = RegionGroup.None;
+        foreach (var raw in region.Split(new[] { ',', ' ', '+' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            string c = raw.Trim();
+            if (c.Length is > 0 and <= 3 && c.All(ch => ch is 'J' or 'U' or 'E'))
+            {
+                foreach (char ch in c) g |= ch switch { 'J' => RegionGroup.Japan, 'U' => RegionGroup.Usa, _ => RegionGroup.Europe };
+            }
+            else if (c == "W") g |= RegionGroup.World;
+            else if (EuropeCodes.Contains(c)) g |= RegionGroup.Europe;
+        }
+        return g == RegionGroup.None ? RegionGroup.Other : g;
+    }
+
+    /// <summary>Region code(s) from GoodNES tags in a file name: "Foo (JU) [!].nes" -> "JU", "Bar (R) (PD).nes" -> "R,PD"; "" if none.</summary>
+    public static string RegionFromFileName(string fileName)
+    {
+        string s = Path.GetFileNameWithoutExtension(fileName);
+        var found = new List<string>();
+        int i = 0;
+        while ((i = s.IndexOf('(', i)) >= 0)
+        {
+            int j = s.IndexOf(')', i + 1);
+            if (j < 0) break;
+            var parts = s[(i + 1)..j].Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length > 0 && parts.All(RegionishCodes.Contains)) found.AddRange(parts);
+            i = j + 1;
+        }
+        return string.Join(",", found.Distinct());
+    }
+
+    public static string RegionLabel(RegionGroup g) => g switch
+    {
+        RegionGroup.Usa => "USA", RegionGroup.Europe => "Europe", RegionGroup.Japan => "Japan", RegionGroup.World => "World", RegionGroup.Other => "Other",
+        _ => "All regions",
+    };
+
+    public static string CrcKey(uint crc) => "crc:" + crc.ToString("X8", CultureInfo.InvariantCulture);
+    public static string PathKey(string fullPathOrUri) => "path:" + fullPathOrUri.Replace('\\', '/').ToLowerInvariant();
+
+    /// <summary>CRC32 of a ROM image the way index.csv's crc32_no_header is computed: iNES files without the 16-byte header (and trainer), others whole.</summary>
+    public static uint BodyCrc(ReadOnlySpan<byte> data)
+    {
+        if (data.Length >= 16 && data[0] == 'N' && data[1] == 'E' && data[2] == 'S' && data[3] == 0x1A)
+        {
+            int skip = 16 + ((data[6] & 4) != 0 ? 512 : 0);
+            return RomPatcher.Crc32(data[Math.Min(skip, data.Length)..]);
+        }
+        return RomPatcher.Crc32(data);
+    }
+
+    /// <summary>Favourite / history key of a loaded ROM image.</summary>
+    public static string KeyForRom(ReadOnlySpan<byte> data) => CrcKey(BodyCrc(data));
+
+    /// <summary>Key of a ROM file on disk (zip archives and unreadable files fall back to the path key).</summary>
+    public static string KeyForFile(string path)
+    {
+        try
+        {
+            if (!Path.GetExtension(path).Equals(".zip", StringComparison.OrdinalIgnoreCase) && new FileInfo(path).Length <= 16 << 20)
+                return KeyForRom(System.IO.File.ReadAllBytes(path));
+        }
+        catch { }
+        return PathKey(Path.GetFullPath(path));
+    }
+
+    /// <summary>iNES mapper from the file header; -1 if not an iNES file.</summary>
+    public static int ReadMapper(string path)
+    {
+        if (!Path.GetExtension(path).Equals(".nes", StringComparison.OrdinalIgnoreCase)) return -1;
+        try
+        {
+            Span<byte> h = stackalloc byte[16];
+            using var f = System.IO.File.OpenRead(path);
+            if (f.ReadAtLeast(h, 16, false) < 16 || h[0] != 'N' || h[1] != 'E' || h[2] != 'S' || h[3] != 0x1A) return -1;
+            int m = (h[6] >> 4) | (h[7] & 0xF0);
+            if ((h[7] & 0x0C) == 0x08) m |= (h[8] & 0x0F) << 8;   // NES 2.0 mapper bits 8-11
+            return m;
+        }
+        catch { return -1; }
+    }
+
+    // ------------------------------------------------------------------ search
+    /// <summary>Lower case, diacritics removed ("Pokémon" -> "pokemon").</summary>
+    public static string Fold(string s)
+    {
+        bool ascii = true;
+        foreach (char c in s) if (c > 0x7F) { ascii = false; break; }
+        if (ascii) return s.ToLowerInvariant();
+        string d;
+        try { d = s.Normalize(NormalizationForm.FormD); } catch { d = s; }
+        var sb = new StringBuilder(d.Length);
+        foreach (char c in d)
+            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark) sb.Append(char.ToLowerInvariant(c));
+        return sb.ToString();
+    }
+
+    static string Squash(string folded)
+    {
+        var sb = new StringBuilder(folded.Length);
+        foreach (char c in folded) if (char.IsLetterOrDigit(c)) sb.Append(c);
+        return sb.ToString();
+    }
+
+    /// <summary>Splits a query into folded words (all must match).</summary>
+    public static string[] SearchWords(string query) => Fold(query).Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    /// <summary>True if every word is a substring of the title (case / diacritic-insensitive; punctuation and spaces optional: "megaman" finds "Mega Man").</summary>
+    public static bool Matches(RomEntry e, string[] words)
+    {
+        foreach (var w in words)
+        {
+            if (e.Search.Contains(w, StringComparison.Ordinal)) continue;
+            var sq = Squash(w);
+            if (sq.Length == 0 || !e.Squashed.Contains(sq, StringComparison.Ordinal)) return false;
+        }
+        return true;
+    }
+
+    /// <summary>Same test for any text (e.g. a plain file name).</summary>
+    public static bool MatchesText(string text, string[] words)
+    {
+        if (words.Length == 0) return true;
+        string f = Fold(text), sqf = Squash(f);
+        foreach (var w in words)
+        {
+            if (f.Contains(w, StringComparison.Ordinal)) continue;
+            var sq = Squash(w);
+            if (sq.Length == 0 || !sqf.Contains(sq, StringComparison.Ordinal)) return false;
+        }
+        return true;
+    }
+
+    // ------------------------------------------------------------------ query
+    /// <summary>Filters and sorts the entries. <paramref name="state"/> supplies favourites / play history (may be null).</summary>
+    public List<RomEntry> Query(LibraryQuery q, LibraryState? state = null)
+    {
+        var words = SearchWords(q.Text);
+        var res = new List<RomEntry>(Entries.Count);
+        foreach (var e in Entries)
+        {
+            if (q.Category != null && !string.Equals(e.Category, q.Category, StringComparison.OrdinalIgnoreCase)) continue;
+            if (q.Regions != RegionGroup.None && (e.Regions & q.Regions) == 0) continue;
+            if (q.Mapper is int m && e.Mapper != m) continue;
+            if (q.FavouritesOnly && (state == null || !state.IsFavourite(e))) continue;
+            if (q.PlayedOnly && (state == null || state.LastPlayed(e) == 0)) continue;
+            if (words.Length > 0 && !Matches(e, words)) continue;
+            res.Add(e);
+        }
+        Sort(res, q.Sort, q.Descending, state);
+        if (words.Length > 0 && q.RankMatches && q.Sort == LibrarySort.Title && !q.Descending)
+        {
+            var rank = new Dictionary<RomEntry, int>(res.Count);
+            foreach (var e in res)
+            {
+                int cat = Array.IndexOf(KnownCategories, e.Category);
+                rank[e] = (words.All(w => WordStart(e.Search, w)) ? 0 : 100) + (cat < 0 ? KnownCategories.Length : cat);
+            }
+            var ranked = res.Select((e, i) => (e, i)).OrderBy(t => rank[t.e]).ThenBy(t => t.i).Select(t => t.e).ToList();
+            res = ranked;
+        }
+        return res;
+    }
+
+    // true if w occurs in s at the start of a word
+    static bool WordStart(string s, string w)
+    {
+        for (int i = s.IndexOf(w, StringComparison.Ordinal); i >= 0; i = s.IndexOf(w, i + 1, StringComparison.Ordinal))
+            if (i == 0 || !char.IsLetterOrDigit(s[i - 1])) return true;
+        return false;
+    }
+
+    public static void Sort(List<RomEntry> list, LibrarySort sort, bool descending, LibraryState? state)
+    {
+        static int ByTitle(RomEntry a, RomEntry b)
+        {
+            int c = string.CompareOrdinal(a.SortTitle, b.SortTitle);
+            return c != 0 ? c : string.CompareOrdinal(a.File, b.File);
+        }
+        Comparison<RomEntry> cmp = sort switch
+        {
+            // most recent first; never played last (by title)
+            LibrarySort.LastPlayed when state != null => (a, b) =>
+            {
+                int c = state.LastPlayed(b).CompareTo(state.LastPlayed(a));
+                return c != 0 ? c : ByTitle(a, b);
+            },
+            LibrarySort.Region => (a, b) =>
+            {
+                int c = RegionRank(a.Regions).CompareTo(RegionRank(b.Regions));
+                return c != 0 ? c : ByTitle(a, b);
+            },
+            LibrarySort.Mapper => (a, b) =>
+            {
+                int c = (a.Mapper < 0 ? int.MaxValue : a.Mapper).CompareTo(b.Mapper < 0 ? int.MaxValue : b.Mapper);
+                return c != 0 ? c : ByTitle(a, b);
+            },
+            _ => ByTitle,
+        };
+        list.Sort(descending ? (a, b) => cmp(b, a) : cmp);
+    }
+
+    // U, E, J, W, other: the lowest set bit decides
+    static int RegionRank(RegionGroup g) => g == RegionGroup.None ? 99 : System.Numerics.BitOperations.TrailingZeroCount((int)g);
+}
