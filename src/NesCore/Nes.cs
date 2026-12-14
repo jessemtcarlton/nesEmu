@@ -27,6 +27,8 @@ public sealed partial class Nes
     [NonState] public VsSystem? Vs;
     /// <summary>Game Genie / RAM cheats (not part of save states).</summary>
     [NonState] public readonly CheatSet Cheats = new();
+    /// <summary>RAM-search address list (frozen values re-written each frame; not part of save states).</summary>
+    [NonState] public readonly WatchList Watch = new();
     public Mapper Mapper => Cart!.Mapper;
 
     /// <summary>Total CPU cycles executed since power on.</summary>
@@ -49,6 +51,7 @@ public sealed partial class Nes
 
     public Nes()
     {
+        Cheats.Watch = Watch;
         Cpu = new Cpu(this);
         Zapper = new Zapper(this);
         FourScore = new FourScore(Pads);

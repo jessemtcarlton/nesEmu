@@ -33,6 +33,7 @@ public sealed partial class MainForm : Form
     AudioViewerForm? _audio;
     DebuggerForm? _debugger;
     CdlForm? _cdl;
+    RamSearchForm? _ramSearch;
 
     public MainForm(EmulatorHost host, Settings settings)
     {
@@ -198,6 +199,7 @@ public sealed partial class MainForm : Form
 
         var tools = new ToolStripMenuItem("&Tools");
         tools.DropDownItems.Add(new ToolStripMenuItem("&Cheats...", null, (_, _) => { using var f = new CheatsForm(Host); f.ShowDialog(this); }));
+        tools.DropDownItems.Add(new ToolStripMenuItem("&RAM Search...", null, (_, _) => ShowRamSearch()) { ShortcutKeys = Keys.Control | Keys.F });
 
         var dbg = new ToolStripMenuItem("&Debug");
         dbg.DropDownItems.Add(new ToolStripMenuItem("&Debugger...", null, (_, _) => ShowDebugger()) { ShortcutKeys = Keys.Control | Keys.D });
@@ -551,6 +553,7 @@ public sealed partial class MainForm : Form
     public AudioViewerForm ShowAudio() => Show(ref _audio, () => new AudioViewerForm(Host), new Point(120, 120));
     public DebuggerForm ShowDebugger() => NetBlocked() ? _debugger! : Show(ref _debugger, () => new DebuggerForm(Host), new Point(30, 30));
     public CdlForm ShowCdl() => NetBlocked() ? _cdl! : Show(ref _cdl, () => new CdlForm(Host), new Point(50, 50));
+    public RamSearchForm ShowRamSearch() => Show(ref _ramSearch, () => new RamSearchForm(Host), new Point(70, 70));
 
-    public IEnumerable<ViewerForm> OpenViewers => new ViewerForm?[] { _mem, _pat, _nt, _status, _audio, _debugger, _cdl }.Where(v => v != null && !v.IsDisposed)!;
+    public IEnumerable<ViewerForm> OpenViewers => new ViewerForm?[] { _mem, _pat, _nt, _status, _audio, _debugger, _cdl, _ramSearch }.Where(v => v != null && !v.IsDisposed)!;
 }

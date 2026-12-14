@@ -140,6 +140,7 @@ public sealed partial class EmulatorHost : IDisposable
             RomPath = path;
             PatchStatus = cart.PatchedWith != null ? "Patched with " + cart.PatchedWith : cart.PatchWarning != null ? "Patch not applied: " + cart.PatchWarning : null;
             LoadCheats();
+            LoadWatch();
             FdsAfterLoad(cart, path);
             try
             {

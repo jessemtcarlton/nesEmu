@@ -148,6 +148,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             _saveFile = SaveFileFor(displayName);
             PatchStatus = cart.PatchedWith != null ? "Patched with " + cart.PatchedWith : cart.PatchWarning != null ? "Patch not applied: " + cart.PatchWarning : null;
             LoadCheats();
+            LoadWatch();
             try
             {
                 if (cart.HasBattery && File.Exists(_saveFile))

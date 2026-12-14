@@ -213,6 +213,7 @@ public sealed class NetplaySession : IDisposable
     void DisableCheats()
     {
         foreach (var c in _nes.Cheats.Items) { _cheatBackup.Add((c, c.Enabled)); c.Enabled = false; }
+        _nes.Cheats.Suspended = true; // also stops RAM-search freezes
         _nes.Cheats.Changed();
     }
 
@@ -386,6 +387,7 @@ public sealed class NetplaySession : IDisposable
         {
             foreach (var (c, en) in _cheatBackup) c.Enabled = en;
             _cheatBackup.Clear();
+            _nes.Cheats.Suspended = false;
             _nes.Cheats.Changed();
         }
     }

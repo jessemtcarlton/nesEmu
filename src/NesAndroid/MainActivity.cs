@@ -232,6 +232,7 @@ public partial class MainActivity : Activity
         game.Add(0, 2, 0, "Reset")!.SetEnabled(_host.IsLoaded);
         game.Add(0, 3, 1, _host.UserPaused ? "Resume" : "Pause")!.SetEnabled(_host.IsLoaded);
         game.Add(0, 26, 2, "Cheats…")!.SetEnabled(_host.IsLoaded);
+        game.Add(0, 28, 2, "RAM search…")!.SetEnabled(_host.IsLoaded);
         game.Add(0, 24, 3, "Apply patch…")!.SetEnabled(_romUri != null && _host.IsLoaded);
         if (_host.RomName != null && GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetString("patch_" + _host.RomName, null) != null)
             game.Add(0, 25, 4, "Clear patch");
@@ -330,6 +331,7 @@ public partial class MainActivity : Activity
             case 24: PickPatch(); break;
             case 25: ClearPatch(); break;
             case 26: StartActivity(new Intent(this, typeof(CheatsActivity))); break;
+            case 28: StartActivity(new Intent(this, typeof(NesAndroid.Debug.DebugActivity)).PutExtra("tab", NesAndroid.Debug.DebugActivity.RamSearchTab)); break;
             case 27:
                 _host.RemoveSpriteLimit = !_host.RemoveSpriteLimit;
                 GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutBoolean(PrefNoSpriteLimit, _host.RemoveSpriteLimit)!.Apply();

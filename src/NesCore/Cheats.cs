@@ -36,7 +36,12 @@ public sealed class CheatSet
     int[]? _table;
     Cheat[] _freeze = Array.Empty<Cheat>();
 
-    public bool AnyActive => _table != null || _freeze.Length != 0;
+    public bool AnyActive => _table != null || HasFreeze;
+
+    /// <summary>The RAM-search address list whose frozen values are also applied at frame start (set by <see cref="Nes"/>).</summary>
+    internal WatchList? Watch;
+    /// <summary>When true nothing is applied (netplay: cheats and freezes would desync). ROM cheats are switched off via Enabled instead.</summary>
+    public bool Suspended;
 
     /// <summary>Rebuilds the lookup table / freeze list from <see cref="Items"/> (call after any edit).</summary>
     public void Changed()
@@ -56,7 +61,7 @@ public sealed class CheatSet
     }
 
     internal bool HasRomTable => _table != null;
-    internal bool HasFreeze => _freeze.Length != 0;
+    internal bool HasFreeze => !Suspended && (_freeze.Length != 0 || (Watch?.HasFrozen ?? false));
 
     /// <summary>Called by Nes for reads at $8000+ when a table exists. <paramref name="r"/> is the mapper's value (-1 = open bus).</summary>
     internal int ApplyRead(ushort addr, int r)
@@ -72,6 +77,7 @@ public sealed class CheatSet
     internal void ApplyFreeze(Nes nes)
     {
         foreach (var c in _freeze) nes.Poke((ushort)c.Address, (byte)c.Value);
+        Watch?.Apply(nes);
     }
 
     public Cheat Add(string code, string description = "", bool enabled = true)

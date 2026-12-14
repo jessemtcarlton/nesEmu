@@ -14,9 +14,11 @@ namespace NesAndroid.Debug;
 public class DebugActivity : Activity
 {
     static readonly string[] TabNames = { "CPU/PPU", "Memory", "Patterns", "Nametables", "Sprites", "Audio" };
+    /// <summary>Index of the "RAM search" tab (menu Game > RAM search opens the screen on it via the "tab" intent extra).</summary>
+    public const int RamSearchTab = 7;
 
     // the Debugger tab is appended after whatever TabNames/_panels hold
-    static string[] AllTabs => TabNames.Append("Debugger").ToArray();
+    static string[] AllTabs => TabNames.Append("Debugger").Append("RAM search").ToArray();
 
     EmulatorHost? _host;
     DebugPanel[] _panels = null!;
@@ -42,7 +44,7 @@ public class DebugActivity : Activity
 
         _panels = new DebugPanel[] { new CpuPanel(this), new MemoryPanel(this), new PatternPanel(this), new NametablePanel(this), new SpritesPanel(this), new AudioPanel(this) };
 
-        _panels = _panels.Append(new DebuggerPanel(this, _host)).ToArray();
+        _panels = _panels.Append(new DebuggerPanel(this, _host)).Append(new RamSearchPanel(this, _host)).ToArray();
         var tabNames = AllTabs;
 
         var bar = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
@@ -83,7 +85,7 @@ public class DebugActivity : Activity
 
         _handler = new Handler(Looper.MainLooper!);
         _tick = new Java.Lang.Runnable(Tick);
-        SelectTab(savedInstanceState?.GetInt("tab", 0) ?? 0);
+        SelectTab(savedInstanceState?.GetInt("tab", Intent?.GetIntExtra("tab", 0) ?? 0) ?? Intent?.GetIntExtra("tab", 0) ?? 0);
     }
 
     protected override void OnSaveInstanceState(Bundle outState)

@@ -45,6 +45,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "palettetest" => PaletteTest.Run(args),
     "pc10test" => PaletteTest.RunPc10(),
     "cheattest" => CheatTest.Run(args),
+    "ramsearchtest" => RamSearchTest.Run(args),
     "spritetest" => SpriteLimitTest.Run(args),
     "patchtest" => PatchTest.Run(args),
     "filterbench" => FilterTest.Bench(args),
