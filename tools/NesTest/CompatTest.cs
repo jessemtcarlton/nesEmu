@@ -26,7 +26,10 @@ static class CompatTest
                 case "--shots": shots = a[++i]; break;
                 case "--csv": csv = a[++i]; break;
                 case "--recursive": recursive = true; break;
-                default: inputs.Add(a[i]); break;
+                default:
+                    if (a[i].StartsWith('@')) inputs.AddRange(File.ReadAllLines(a[i][1..]).Where(l => l.Length > 0)); // @list.txt = one ROM path per line
+                    else inputs.Add(a[i]);
+                    break;
             }
         }
         var roms = new List<string>();

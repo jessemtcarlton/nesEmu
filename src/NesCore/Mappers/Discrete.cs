@@ -62,7 +62,7 @@ public sealed class MapperDiscrete : BankedMapper
 
     protected override void WriteLowReg(ushort addr, byte v)
     {
-        if (_m == 86) { SetPrg32((v >> 4) & 3); SetChr8((v & 3) | ((v >> 4) & 4)); }
+        if (_m == 86 && addr < 0x7000) { SetPrg32((v >> 4) & 3); SetChr8((v & 3) | ((v >> 4) & 4)); }
     }
 
     public override byte ChrRead(ushort addr) => _chrOn ? base.ChrRead(addr) : (byte)0xFF;

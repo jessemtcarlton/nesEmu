@@ -153,7 +153,7 @@ public sealed partial class Cartridge
         else if ((data[9] & 1) != 0 && data[12] == 0 && data[13] == 0 && data[14] == 0 && data[15] == 0) c.Region = Region.Pal;
         c.Crc = Crc32(data.AsSpan(16));
         if (KnownPalCrc.Contains(c.Crc)) c.Region = Region.Pal;
-        if (c.MapperNumber == 11 && c.Crc == 0x5CAA3E61u) c.MapperNumber = 144; // Death Race (header says 11; board is mapper 144)
+        if (MapperFixCrc.TryGetValue(c.Crc, out int fixedMapper)) c.MapperNumber = fixedMapper;
 
         c.Mapper = Mapper.Create(nes, c);
         return c;
@@ -167,6 +167,13 @@ public sealed partial class Cartridge
         long chr = chrMsb == 0x0F ? ExpSize(data[5]) : ((long)((chrMsb << 8) | data[5])) * 0x2000;
         return 16 + prg + chr <= data.Length + 0x4000;
     }
+
+    /// <summary>PRG+CHR CRC32 -> real mapper for dumps whose header names the wrong board.</summary>
+    static readonly Dictionary<uint, int> MapperFixCrc = new()
+    {
+        [0x5CAA3E61u] = 144, // Death Race (header says 11; the board is mapper 144)
+        [0x6C4A9735u] = 7,   // WWF WrestleMania (E) (header says 1; it is AxROM like the US release)
+    };
 
     static readonly HashSet<uint> KnownPalCrc = new() { 0xD84AD16CU /* high-hopes.nes (PAL demo) */ };
 

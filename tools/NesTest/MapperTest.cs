@@ -518,6 +518,56 @@ static class MapperTest
             r.W(0x7006, 0);
             Eq("91 irq ack", r.M.Irq, false);
         });
+        Case("18 Jaleco SS 88006", 18, 32, 256, r =>
+        {
+            r.W(0x8000, 5); r.W(0x8001, 0); r.W(0x8002, 0xA); r.W(0x8003, 1); r.W(0x9000, 3);
+            r.Prg("18 prg", 5, 26, 3, 31);
+            r.W(0xA000, 5); r.W(0xA001, 1); r.W(0xA002, 0xF); r.W(0xA003, 2); r.W(0xD002, 1); r.W(0xD003, 0xE);
+            r.Chr("18 chr", 21, 47, -1, -1, -1, -1, -1, 225);
+            r.W(0xF002, 2); r.Mir("18 mirror", A);
+            r.W(0xE000, 3); r.W(0xF000, 0); r.W(0xF001, 9);   // reload 3, 4-bit counter, enabled
+            r.M.CpuCycle(); r.M.CpuCycle();
+            Eq("18 irq before", r.M.Irq, false);
+            r.M.CpuCycle();
+            Eq("18 irq at zero", r.M.Irq, true);
+            r.W(0xF000, 0); Eq("18 irq ack", r.M.Irq, false);
+        });
+        Case("32 Irem G-101", 32, 32, 256, r =>
+        {
+            r.W(0x8000, 3); r.W(0xA000, 4); r.Prg("32 mode0", 3, 4, 30, 31);
+            r.W(0x9000, 2); r.Prg("32 mode1", 30, 4, 3, 31);
+            r.W(0xB003, 9); r.Chr("32 chr", -1, -1, -1, 9, -1, -1, -1, -1);
+            r.W(0x9000, 1); r.Mir("32 H", H);
+        });
+        Case("67 Sunsoft-3", 67, 16, 256, r =>
+        {
+            r.W(0xF800, 3); r.Prg("67 prg", 6, 7, 14, 15);
+            r.W(0x8800, 5); r.Chr("67 chr", 10, 11, -1, -1, -1, -1, -1, -1);
+            r.W(0xE800, 1); r.Mir("67 H", H);
+            r.W(0xC800, 0); r.W(0xC800, 2); r.W(0xD800, 0x10);
+            r.M.CpuCycle(); r.M.CpuCycle();
+            Eq("67 irq before", r.M.Irq, false);
+            r.M.CpuCycle();
+            Eq("67 irq on underflow", r.M.Irq, true);
+            r.W(0xD800, 0); Eq("67 irq ack", r.M.Irq, false);
+        });
+        Case("45 MMC3 outer registers", 45, 64, 256, r =>
+        {
+            r.W(0x6000, 0); r.W(0x6000, 0x10); r.W(0x6000, 0); r.W(0x6000, 0x30);
+            M3(r, 6, 0x25);
+            r.Prg("45 prg", 21, -1, 30, 31);
+        });
+        Case("148 Sachen SA-008-A", 148, 8, 64, r =>
+        {
+            r.C.Prg[0x10] = 0xFF;
+            r.W(0x8010, 0x0D);
+            r.Prg("148 prg", 4, 5, 6, 7); r.Chr("148 chr", 40, 41, 42, 43, 44, 45, 46, 47);
+        });
+        Case("133 Sachen SA72008", 133, 8, 32, r =>
+        {
+            r.W(0x4100, 6);
+            r.Prg("133 prg", 4, 5, 6, 7); r.Chr("133 chr", 16, 17, 18, 19, 20, 21, 22, 23);
+        });
         Case("90 JY PRG modes", 90, 64, 256, r =>
         {
             for (int i = 0; i < 4; i++) r.W(0x8000 + i, 5 + i);
@@ -617,7 +667,7 @@ static class MapperTest
     {
         int[] all = { 0, 1, 2, 3, 4, 5, 7, 9, 10, 11, 15, 16, 19, 21, 22, 23, 24, 25, 26, 28, 33, 34, 41, 46, 48, 58, 61, 64, 65, 66, 68, 69, 70, 71, 72, 73, 75, 76, 77, 78, 79, 80,
             82, 85, 86, 87, 88, 89, 92, 93, 94, 95, 96, 97, 113, 118, 119, 140, 152, 154, 159, 180, 184, 185, 189, 191, 192, 194, 200, 201, 202, 203, 204, 205, 206, 207, 210, 212,
-            213, 225, 226, 227, 228, 229, 230, 231, 232, 233, 235, 240, 242, 243, 246, 250, 13, 47, 90, 91, 144, 193, 209, 211 };
+            213, 225, 226, 227, 228, 229, 230, 231, 232, 233, 235, 240, 242, 243, 246, 250, 13, 18, 32, 45, 47, 67, 90, 91, 133, 144, 148, 151, 146, 193, 209, 211 };
         _case = "smoke";
         int failBefore = _fail;
         foreach (int m in all)
