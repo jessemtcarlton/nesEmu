@@ -44,7 +44,7 @@ public partial class MainActivity
 
     void BuildPaletteMenu(IMenu m)
     {
-        var pm = m.AddSubMenu(0, 40, 8, "Palette…")!;
+        var pm = m.AddSubMenu(0, 40, 6, "Palette")!;
         for (int i = 0; i < Palettes.Custom; i++)
             pm.Add(1, 400 + i, i, Palettes.Names[i])!.SetCheckable(true)!.SetChecked(Palettes.ActiveId == i);
         pm.Add(1, 400 + Palettes.Custom, Palettes.Custom, Palettes.Names[Palettes.Custom])!.SetCheckable(true)!
@@ -52,11 +52,6 @@ public partial class MainActivity
         pm.SetGroupCheckable(1, true, true);
         pm.Add(0, 410, 20, "Load .pal file…");
         pm.Add(0, 411, 21, "NTSC adjust…");
-        if (_host.Nes.Vs != null)
-        {
-            m.Add(0, 41, 9, "Insert coin (Vs.)");
-            m.Add(0, 42, 9, "Vs. DIP switches…");
-        }
     }
 
     void HandlePaletteMenu(int id)

@@ -210,111 +210,121 @@ public partial class MainActivity : Activity
         GamepadInput.ReleaseAll();
         var popup = new PopupMenu(this, anchor);
         var m = popup.Menu!;
+        // Top level stays short; Android popup menus nest only one level, so related items are grouped into submenus.
         m.Add(0, 1, 0, "Open ROM");
-        m.Add(0, 2, 1, "Reset")!.SetEnabled(_host.IsLoaded);
-        m.Add(0, 3, 2, _host.UserPaused ? "Resume" : "Pause")!.SetEnabled(_host.IsLoaded);
-        m.Add(0, 4, 3, _showFps ? "Hide FPS" : "Show FPS");
-        m.Add(0, 7, 3, "Rewind enabled")!.SetCheckable(true)!.SetChecked(_host.RewindEnabled);
-        var cur = _host.Nes.InputConfig;
-        var im = m.AddSubMenu(0, 80, 6, "Input devices")!;
-        im.Add(1, 800, 0, "Port 1: " + (cur.FourScore ? "Four Score" : DevName(cur.Port1)))!.SetEnabled(!cur.FourScore);
-        im.Add(1, 801, 1, "Port 2: " + (cur.FourScore ? "Four Score" : DevName(cur.Port2)))!.SetEnabled(!cur.FourScore);
-        im.Add(1, 802, 2, "Expansion: " + cur.Expansion switch { ExpansionDevice.Famicom4Player => "Famicom 4-player", ExpansionDevice.ArkanoidFamicom => "Arkanoid (Famicom)", _ => "None" });
-        im.Add(1, 803, 3, "Four Score (4 players)")!.SetCheckable(true)!.SetChecked(cur.FourScore);
-        im.Add(1, 804, 4, "Auto-select from ROM")!.SetCheckable(true)!.SetChecked(_autoDev);
-        im.Add(1, 805, 5, "Turbo rate: " + _turboRate + " / s");
-        im.Add(1, 806, 6, "Show turbo buttons")!.SetCheckable(true)!.SetChecked(_showTurbo);
-        im.Add(1, 807, 7, "Microphone button")!.SetCheckable(true)!.SetChecked(_micBtn);
-        var ffm = m.AddSubMenu(0, 51, 6, "Fast-forward speed")!;
-        foreach (var (id, pct, name) in new[] { (510, 200, "2x"), (511, 300, "3x"), (512, 400, "4x"), (513, 0, "Max") })
-            ffm.Add(1, id, 0, name)!.SetCheckable(true)!.SetChecked(_host.FastForwardPercent == pct);
-        ffm.SetGroupCheckable(1, true, true);
-        var fsm = m.AddSubMenu(0, 52, 6, "Frameskip")!;
-        foreach (var (id, fs, name) in new[] { (520, -1, "Auto"), (521, 0, "0"), (522, 1, "1"), (523, 2, "2"), (524, 3, "3") })
-            fsm.Add(2, id, 0, name)!.SetCheckable(true)!.SetChecked(_host.FrameSkip == fs);
-        fsm.SetGroupCheckable(2, true, true);
-        m.Add(0, 70, 6, "Library…");
-        var bs = m.AddSubMenu(0, 71, 6, "Battery save…")!;
-        bs.Add(0, 710, 0, "Export this game's save…")!.SetEnabled(_host.HasBattery);
-        bs.Add(0, 711, 1, "Import into this game…")!.SetEnabled(_host.HasBattery);
-        bs.Add(0, 712, 2, "Export all saves (.zip)…");
-        bs.Add(0, 713, 3, "Import all saves (.zip)…");
-        m.Add(0, 9, 6, "Controllers…");
-        m.Add(0, 60, 6, "Display…");
-        m.Add(0, 61, 6, "Screenshot")!.SetEnabled(_host.IsLoaded);
-        m.Add(0, 8, 7, "Debug");
-        BuildPaletteMenu(m);
-        m.Add(0, 24, 8, "Apply patch…")!.SetEnabled(_romUri != null && _host.IsLoaded);
+        m.Add(0, 70, 1, "Library…");
+
+        var game = m.AddSubMenu(0, 100, 2, "Game")!;
+        game.Add(0, 2, 0, "Reset")!.SetEnabled(_host.IsLoaded);
+        game.Add(0, 3, 1, _host.UserPaused ? "Resume" : "Pause")!.SetEnabled(_host.IsLoaded);
+        game.Add(0, 26, 2, "Cheats…")!.SetEnabled(_host.IsLoaded);
+        game.Add(0, 24, 3, "Apply patch…")!.SetEnabled(_romUri != null && _host.IsLoaded);
         if (_host.RomName != null && GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetString("patch_" + _host.RomName, null) != null)
-            m.Add(0, 25, 8, "Clear patch");
-        m.Add(0, 26, 8, "Cheats…")!.SetEnabled(_host.IsLoaded);
-        m.Add(0, 27, 8, "Remove sprite limit")!.SetCheckable(true)!.SetChecked(_host.RemoveSpriteLimit);
-        var ss = m.AddSubMenu(0, 5, 4, "Save State")!;
-        var ls = m.AddSubMenu(0, 6, 5, "Load State")!;
-        for (int i = 1; i <= 3; i++) { ss.Add(0, 10 + i, i, "Slot " + i)!.SetEnabled(_host.IsLoaded); ls.Add(0, 20 + i, i, "Slot " + i)!.SetEnabled(_host.IsLoaded); }
-        m.Add(0, 30, 8, _host.HasBios ? "Set FDS BIOS… (set)" : "Set FDS BIOS…");
+            game.Add(0, 25, 4, "Clear patch");
+        game.Add(0, 61, 5, "Screenshot")!.SetEnabled(_host.IsLoaded);
+        game.Add(0, 710, 6, "Export battery save…")!.SetEnabled(_host.HasBattery);
+        game.Add(0, 711, 7, "Import battery save…")!.SetEnabled(_host.HasBattery);
+        game.Add(0, 712, 8, "Export all saves (.zip)…");
+        game.Add(0, 713, 9, "Import all saves (.zip)…");
+        if (_host.Nes.Vs != null)
+        {
+            game.Add(0, 41, 10, "Insert coin (Vs.)");
+            game.Add(0, 42, 11, "Vs. DIP switches…");
+        }
         if (_host.IsFds)
         {
-            var dm = m.AddSubMenu(0, 31, 9, "Disk side…")!;
             int curSide = _host.DiskSide;
-            dm.Add(0, 300, 0, "Eject")!.SetCheckable(true)!.SetChecked(curSide == -1);
+            game.Add(0, 300, 12, "Eject disk")!.SetCheckable(true)!.SetChecked(curSide == -1);
             for (int s = 0; s < _host.DiskSides; s++)
-                dm.Add(0, 310 + s, s + 1, $"Disk {s / 2 + 1} side {(char)('A' + (s & 1))}")!.SetCheckable(true)!.SetChecked(curSide == s);
+                game.Add(0, 310 + s, 13 + s, $"Disk {s / 2 + 1} side {(char)('A' + (s & 1))}")!.SetCheckable(true)!.SetChecked(curSide == s);
         }
-        popup.MenuItemClick += (_, e) =>
-        {
-            switch (e.Item!.ItemId)
-            {
-                case 1: OpenRomPicker(); break;
-                case >= 800 and <= 807: OnInputMenu(e.Item.ItemId); break;
-                case >= 510 and <= 513:
-                    _host.FastForwardPercent = e.Item.ItemId switch { 510 => 200, 511 => 300, 512 => 400, _ => 0 };
-                    GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutInt(PrefFfSpeed, _host.FastForwardPercent)!.Apply();
-                    break;
-                case >= 520 and <= 524:
-                    _host.FrameSkip = e.Item.ItemId - 521;
-                    GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutInt(PrefSkip, _host.FrameSkip)!.Apply();
-                    break;
-                case 70: StartActivityForResult(new Intent(this, typeof(LibraryActivity)), RequestLibrary); break;
-                case 710: BatteryTransfer.Start(this, _host, BatteryTransfer.ReqExportOne); break;
-                case 711: BatteryTransfer.Start(this, _host, BatteryTransfer.ReqImportOne); break;
-                case 712: BatteryTransfer.Start(this, _host, BatteryTransfer.ReqExportAll); break;
-                case 713: BatteryTransfer.Start(this, _host, BatteryTransfer.ReqImportAll); break;
-                case 60: StartActivity(new Intent(this, typeof(DisplayActivity))); break;
-                case 61: TakeScreenshot(); break;
-                case 30: OpenBiosPicker(); break;
-                case 300: _host.EjectDisk(); break;
-                case >= 310 and <= 389: _host.InsertDisk(e.Item.ItemId - 310); break;
-                case 9: StartActivity(new Intent(this, typeof(ControllerSetupActivity))); break;
-                case >= 40 and <= 49: case >= 400 and <= 499: HandlePaletteMenu(e.Item.ItemId); break;
-                case 24: PickPatch(); break;
-                case 25: ClearPatch(); break;
-                case 26: StartActivity(new Intent(this, typeof(CheatsActivity))); break;
-                case 27:
-                    _host.RemoveSpriteLimit = !_host.RemoveSpriteLimit;
-                    GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutBoolean(PrefNoSpriteLimit, _host.RemoveSpriteLimit)!.Apply();
-                    break;
-                case 8: StartActivity(new Intent(this, typeof(NesAndroid.Debug.DebugActivity))); break;
-                case 2: _host.Reset(); break;
-                case 3: _host.UserPaused = !_host.UserPaused; break;
-                case >= 11 and <= 13: DoState(e.Item.ItemId - 10, save: true); break;
-                case >= 21 and <= 23: DoState(e.Item.ItemId - 20, save: false); break;
-                case 7:
-                    _host.RewindEnabled = _controls.RewindVisible = !_host.RewindEnabled;
-                    GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutBoolean(PrefRewind, _host.RewindEnabled)!.Apply();
-                    _controls.Invalidate();
-                    break;
-                case 4:
-                    _showFps = !_showFps;
-                    GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutBoolean(PrefFps, _showFps)!.Apply();
-                    _fpsText.Visibility = _showFps ? ViewStates.Visible : ViewStates.Invisible;
-                    ScheduleFps();
-                    break;
-            }
-        };
+        game.Add(0, 30, 90, _host.HasBios ? "Set FDS BIOS… (set)" : "Set FDS BIOS…");
+
+        var ss = m.AddSubMenu(0, 5, 3, "Save State")!;
+        var ls = m.AddSubMenu(0, 6, 4, "Load State")!;
+        for (int i = 1; i <= 3; i++) { ss.Add(0, 10 + i, i, "Slot " + i)!.SetEnabled(_host.IsLoaded); ls.Add(0, 20 + i, i, "Slot " + i)!.SetEnabled(_host.IsLoaded); }
+
+        var cur = _host.Nes.InputConfig;
+        var im = m.AddSubMenu(0, 80, 5, "Input")!;
+        im.Add(0, 9, 0, "Controllers / remap…");
+        im.Add(1, 800, 1, "Port 1: " + (cur.FourScore ? "Four Score" : DevName(cur.Port1)))!.SetEnabled(!cur.FourScore);
+        im.Add(1, 801, 2, "Port 2: " + (cur.FourScore ? "Four Score" : DevName(cur.Port2)))!.SetEnabled(!cur.FourScore);
+        im.Add(1, 802, 3, "Expansion: " + cur.Expansion switch { ExpansionDevice.Famicom4Player => "Famicom 4-player", ExpansionDevice.ArkanoidFamicom => "Arkanoid (Famicom)", _ => "None" });
+        im.Add(1, 803, 4, "Four Score (4 players)")!.SetCheckable(true)!.SetChecked(cur.FourScore);
+        im.Add(1, 804, 5, "Auto-select from ROM")!.SetCheckable(true)!.SetChecked(_autoDev);
+        im.Add(1, 805, 6, "Turbo rate: " + _turboRate + " / s");
+        im.Add(1, 806, 7, "Show turbo buttons")!.SetCheckable(true)!.SetChecked(_showTurbo);
+        im.Add(1, 807, 8, "Microphone button")!.SetCheckable(true)!.SetChecked(_micBtn);
+
+        BuildPaletteMenu(m);
+
+        var st = m.AddSubMenu(0, 101, 7, "Settings")!;
+        st.Add(0, 60, 0, "Display…");
+        st.Add(0, 4, 1, "Show FPS")!.SetCheckable(true)!.SetChecked(_showFps);
+        st.Add(0, 7, 2, "Rewind enabled")!.SetCheckable(true)!.SetChecked(_host.RewindEnabled);
+        st.Add(0, 27, 3, "Remove sprite limit")!.SetCheckable(true)!.SetChecked(_host.RemoveSpriteLimit);
+        st.Add(0, 51, 4, "Fast-forward speed: " + (_host.FastForwardPercent == 0 ? "Max" : _host.FastForwardPercent / 100 + "x"));
+        st.Add(0, 52, 5, "Frameskip: " + (_host.FrameSkip < 0 ? "Auto" : _host.FrameSkip.ToString()));
+
+        m.Add(0, 8, 8, "Debug");
+        popup.MenuItemClick += (_, e) => HandleMenuId(e.Item!.ItemId);
         popup.DismissEvent += (_, _) => _menuOpen = false;
         popup.Show();
     }
+
+    void HandleMenuId(int id)
+    {
+        switch (id)
+        {
+            case 1: OpenRomPicker(); break;
+            case >= 800 and <= 807: OnInputMenu(id); break;
+            case 51: HandleMenuId(_host.FastForwardPercent switch { 200 => 511, 300 => 512, 400 => 513, _ => 510 }); break;
+            case 52: HandleMenuId(_host.FrameSkip switch { -1 => 521, 0 => 522, 1 => 523, 2 => 524, _ => 520 }); break;
+            case >= 510 and <= 513:
+                _host.FastForwardPercent = id switch { 510 => 200, 511 => 300, 512 => 400, _ => 0 };
+                GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutInt(PrefFfSpeed, _host.FastForwardPercent)!.Apply();
+                break;
+            case >= 520 and <= 524:
+                _host.FrameSkip = id - 521;
+                GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutInt(PrefSkip, _host.FrameSkip)!.Apply();
+                break;
+            case 70: StartActivityForResult(new Intent(this, typeof(LibraryActivity)), RequestLibrary); break;
+            case 710: BatteryTransfer.Start(this, _host, BatteryTransfer.ReqExportOne); break;
+            case 711: BatteryTransfer.Start(this, _host, BatteryTransfer.ReqImportOne); break;
+            case 712: BatteryTransfer.Start(this, _host, BatteryTransfer.ReqExportAll); break;
+            case 713: BatteryTransfer.Start(this, _host, BatteryTransfer.ReqImportAll); break;
+            case 60: StartActivity(new Intent(this, typeof(DisplayActivity))); break;
+            case 61: TakeScreenshot(); break;
+            case 30: OpenBiosPicker(); break;
+            case 300: _host.EjectDisk(); break;
+            case >= 310 and <= 389: _host.InsertDisk(id - 310); break;
+            case 9: StartActivity(new Intent(this, typeof(ControllerSetupActivity))); break;
+            case >= 40 and <= 49: case >= 400 and <= 499: HandlePaletteMenu(id); break;
+            case 24: PickPatch(); break;
+            case 25: ClearPatch(); break;
+            case 26: StartActivity(new Intent(this, typeof(CheatsActivity))); break;
+            case 27:
+                _host.RemoveSpriteLimit = !_host.RemoveSpriteLimit;
+                GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutBoolean(PrefNoSpriteLimit, _host.RemoveSpriteLimit)!.Apply();
+                break;
+            case 8: StartActivity(new Intent(this, typeof(NesAndroid.Debug.DebugActivity))); break;
+            case 2: _host.Reset(); break;
+            case 3: _host.UserPaused = !_host.UserPaused; break;
+            case >= 11 and <= 13: DoState(id - 10, save: true); break;
+            case >= 21 and <= 23: DoState(id - 20, save: false); break;
+            case 7:
+                _host.RewindEnabled = _controls.RewindVisible = !_host.RewindEnabled;
+                GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutBoolean(PrefRewind, _host.RewindEnabled)!.Apply();
+                _controls.Invalidate();
+                break;
+            case 4:
+                _showFps = !_showFps;
+                GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutBoolean(PrefFps, _showFps)!.Apply();
+                _fpsText.Visibility = _showFps ? ViewStates.Visible : ViewStates.Invisible;
+                ScheduleFps();
+                break;
+        }
+}
 
     static string DevName(PortDevice d) => d switch
     {
