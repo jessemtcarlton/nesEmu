@@ -221,7 +221,10 @@ public sealed partial class Cartridge
         MapperNumber = e.Mapper; SubMapper = e.SubMapper;
         if (e.Mapper != 0 && !MapperSupported(nes, this)) { MapperNumber = mapper; SubMapper = sub; return; }
         DbApplied = true;
-        Mirroring = e.Mirroring switch { 'h' => MirrorMode.Horizontal, 'v' => MirrorMode.Vertical, '4' => MirrorMode.FourScreen, _ => Mirroring };
+        // Boards whose mapper sets mirroring by register keep the header value as the power-on state (only four-screen is taken):
+        // Mesen powers MMC3 up vertical whatever the DB says, and Shadowgate (TKROM, header V, DB H) depends on it.
+        if (!RegisterMirroring.Contains(e.Mapper) || e.Mirroring == '4')
+            Mirroring = e.Mirroring switch { 'h' => MirrorMode.Horizontal, 'v' => MirrorMode.Vertical, '4' => MirrorMode.FourScreen, _ => Mirroring };
         HasBattery |= e.Battery;
         HasPrgRam = e.HasPrgRam;
         int ram = (e.PrgRamKb + e.PrgNvRamKb) * 1024;
@@ -229,6 +232,12 @@ public sealed partial class Cartridge
         if (ChrIsRam && e.ChrRamKb > 0 && e.ChrRamKb * 1024 != Chr.Length) Chr = new byte[e.ChrRamKb * 1024];
         if (e.Region is { } r && r != Region && ForceRegion == null) Region = r;
     }
+
+    /// <summary>Mappers with software-controlled H/V or single-screen mirroring.</summary>
+    static readonly HashSet<int> RegisterMirroring = new()
+    {
+        1, 4, 5, 7, 9, 10, 16, 18, 19, 21, 22, 23, 24, 25, 26, 32, 33, 48, 64, 65, 67, 68, 69, 85, 90, 91, 118, 119, 158, 159, 209, 211,
+    };
 
     static bool MapperSupported(Nes nes, Cartridge c)
     {
