@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.IO.Compression;
 using System.Text;
 using NesCore;
@@ -70,6 +70,48 @@ static class CompatTest
         return 0;
     }
 
+    /// <summary>The compat sweep's scripted pad input for frame <paramref name="f"/>: Start taps, A taps, then walk right.</summary>
+    static byte ScriptedInput(int f)
+    {
+        byte b = 0;
+        int t = f % 600;
+        if (f >= 240 && t is >= 0 and < 8) b |= Controller.Start;
+        if (f >= 240 && t is >= 300 and < 308) b |= Controller.A;
+        if (f >= 900 && t is >= 100 and < 260) b |= Controller.Right;
+        return b;
+    }
+
+    /// <summary>jamtrace &lt;rom&gt; &lt;jamFrame&gt; [n]: replays the compat input and prints the last n (default 80) instructions before the CPU jams in that frame.</summary>
+    public static int JamTrace(string[] a)
+    {
+        var nes = new Nes();
+        nes.LoadCartridge(Cartridge.Load(nes, a[1]));
+        int jf = int.Parse(a[2]), n = a.Length > 3 ? int.Parse(a[3]) : 80;
+        for (int f = 0; f < jf; f++) { nes.Pads[0].Buttons = ScriptedInput(f); nes.RunFrame(); }
+        nes.Pads[0].Buttons = ScriptedInput(jf);
+        var ring = new Queue<string>();
+        long fc = nes.Ppu.FrameCount;
+        var c = nes.Cpu;
+        bool brk = a.Length > 4 && a[4] == "brk"; // stop at the first BRK opcode, scanning up to 400 frames from jf
+        long fc0 = fc, endFc = brk ? fc + 400 : fc + 1;
+        while (!c.Jammed && fc < endFc &&!(brk && nes.Peek(c.PC) == 0 && ring.Count > 0))
+        {
+            ring.Enqueue($"{c.PC:X4}  {Disassembler.Disassemble(nes.Peek, c.PC, out _),-14} A:{c.A:X2} X:{c.X:X2} Y:{c.Y:X2} P:{c.P:X2} SP:{c.SP:X2} PPU:{nes.Ppu.Scanline,3},{nes.Ppu.Dot,3} CYC:{nes.CycleCount}");
+            if (ring.Count > n) ring.Dequeue();
+            c.Step();
+            if (nes.Ppu.FrameCount != fc) { fc = nes.Ppu.FrameCount; nes.Pads[0].Buttons = ScriptedInput(jf + (int)(fc - fc0)); }
+        }
+        foreach (var l in ring) Console.WriteLine(l);
+        Console.WriteLine(c.Jammed ? "JAMMED" : "no jam");
+        for (var t = nes.Cart!.Mapper.GetType(); t != null; t = t.BaseType)
+        {
+            if (t.GetField("PrgMap", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(nes.Cart.Mapper) is int[] pm)
+            { Console.WriteLine("PrgMap(8K banks)=" + string.Join(' ', pm.Select(x => (x / 0x2000).ToString()))); break; }
+        }
+        Console.WriteLine($"PC={c.PC:X4} SP={c.SP:X2} stack[SP+1..+8]={string.Join(' ', Enumerable.Range(1, 8).Select(i => nes.Peek((ushort)(0x100 + ((c.SP + i) & 0xFF))).ToString("X2")))}");
+        return 0;
+    }
+
     static Result RunOne(string rom, int frames, string? shots)
     {
         var sw = System.Diagnostics.Stopwatch.StartNew();
@@ -92,13 +134,7 @@ static class CompatTest
         {
             for (int f = 0; f < frames; f++)
             {
-                // Scripted input: tap Start at a few points (title → game), tap A sometimes, walk right a bit.
-                byte b = 0;
-                int t = f % 600;
-                if (f >= 240 && t is >= 0 and < 8) b |= Controller.Start;
-                if (f >= 240 && t is >= 300 and < 308) b |= Controller.A;
-                if (f >= 900 && t is >= 100 and < 260) b |= Controller.Right;
-                nes.Pads[0].Buttons = b;
+                nes.Pads[0].Buttons = ScriptedInput(f);
                 nes.RunFrame();
                 if (nes.Cpu.Jammed)
                     return Finish(rom, mapper, "jam", $"CPU jammed at frame {f} PC=${nes.Cpu.PC:X4}", nes, shots, false, sw);

@@ -106,6 +106,16 @@ public abstract class Mapper
     }
 
     // ---------------- helpers ----------------
+    /// <summary>Monotonic PPU dot counter (frame = 262 or 312 lines, counted from vblank start); used by A12 low-time filters.</summary>
+    protected long PpuDotTime
+    {
+        get
+        {
+            int lines = Nes.Region == Region.Pal ? 312 : 262;
+            return Nes.Ppu.FrameCount * (lines * 341) + ((Nes.Ppu.Scanline + lines - 241) % lines) * 341 + Nes.Ppu.Dot;
+        }
+    }
+
     protected int PrgRamRead(ushort addr) => PrgRam[(addr - 0x6000) % PrgRam.Length];
     protected void PrgRamWrite(ushort addr, byte v) => PrgRam[(addr - 0x6000) % PrgRam.Length] = v;
 

@@ -77,6 +77,7 @@ static class MapperTest
         DiscreteBoards();
         Multicarts();
         Misc();
+        NewBoards();
         Smoke();
         Console.WriteLine($"\nmappertest: {_pass} checks passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;
@@ -473,6 +474,106 @@ static class MapperTest
         }, chrRam: true);
     }
 
+    static void NewBoards()
+    {
+        Case("13 CPROM", 13, 4, 8, r =>
+        {
+            r.Prg("13", 0, 1, 2, 3);
+            r.C.Prg[0x10] = 0xFF; // a bus-conflict-free write location
+            r.W(0x8010, 2);
+            r.Chr("13 bank 2", 0, 1, 2, 3, 8, 9, 10, 11);
+            r.W(0x8000, 3);       // ROM byte there is 0 -> AND = 0
+            r.Chr("13 bus conflict", 0, 1, 2, 3, 0, 1, 2, 3);
+        }, chrRam: true);
+        Case("47 MMC3 outer block via $6000", 47, 32, 256, r =>
+        {
+            M3(r, 6, 3); M3(r, 7, 4); M3(r, 0, 0x0A);
+            r.Prg("47 block0", 3, 4, 14, 15);
+            r.Chr("47 block0", 10, 11, -1, -1, -1, -1, -1, -1);
+            r.W(0x6000, 1);
+            r.Prg("47 block1", 19, 20, 30, 31);
+            r.Chr("47 block1", 138, 139, -1, -1, -1, -1, -1, -1);
+            r.W(0x6000, 0);
+            r.Prg("47 block0 again", 3, 4, 14, 15);
+        });
+        Case("193 TC-112", 193, 16, 64, r =>
+        {
+            r.Prg("193 reset", 0, 13, 14, 15);
+            r.W(0x6003, 5); r.Prg("193 prg", 5, 13, 14, 15);
+            r.W(0x6000, 0x14); r.W(0x6001, 6); r.W(0x6002, 0x0A);
+            r.Chr("193 chr", 20, 21, 22, 23, 6, 7, 10, 11);
+            r.W(0x6004, 1); r.Mir("193 mirror", H);
+        });
+        Case("91 J.Y./Hummer", 91, 16, 256, r =>
+        {
+            r.W(0x6000, 3); r.W(0x6001, 0x10); r.W(0x6002, 1); r.W(0x6003, 0x20);
+            r.Chr("91 chr", 6, 7, 32, 33, 2, 3, 64, 65);
+            r.W(0x7000, 2); r.W(0x7001, 3);
+            r.Prg("91 prg", 2, 3, 14, 15);
+            r.W(0x7007, 0);
+            for (int i = 0; i < 63; i++) { r.M.PpuAddressChanged(0x1000); r.M.PpuAddressChanged(0x0000); }
+            Eq("91 irq before 64", r.M.Irq, false);
+            r.M.PpuAddressChanged(0x1000);
+            Eq("91 irq at 64", r.M.Irq, true);
+            r.W(0x7006, 0);
+            Eq("91 irq ack", r.M.Irq, false);
+        });
+        Case("90 JY PRG modes", 90, 64, 256, r =>
+        {
+            for (int i = 0; i < 4; i++) r.W(0x8000 + i, 5 + i);
+            r.W(0xD000, 0x06); r.Prg("90 8K, last=reg3", 5, 6, 7, 8);
+            r.W(0xD000, 0x02); r.Prg("90 8K, fixed last", 5, 6, 7, 63);
+            r.W(0xD000, 0x01); r.Prg("90 16K", 12, 13, 62, 63);
+            r.W(0xD000, 0x05); r.Prg("90 16K last=reg3", 12, 13, 16, 17);
+            r.W(0xD000, 0x04); r.Prg("90 32K last=reg3", 32, 33, 34, 35);
+            r.W(0xD000, 0x00); r.Prg("90 32K fixed", 60, 61, 62, 63);
+            r.W(0x8000, 3); r.W(0xD000, 0x03); r.Prg("90 8K reversed", 32, 48, 48, 63);   // rev7(3)=0x60 -> &0x3F=32, rev7(6)=0x30, rev7(7)=0x70 -> 0x30
+        });
+        Case("90 JY CHR modes", 90, 64, 256, r =>
+        {
+            r.W(0xD000, 0x18); for (int i = 0; i < 8; i++) r.W(0x9000 + i, 0x10 + i);
+            r.Chr("90 1K", 16, 17, 18, 19, 20, 21, 22, 23);
+            r.W(0xD000, 0x10); r.Chr("90 2K", 32, 33, 36, 37, 40, 41, 44, 45);
+            r.W(0xD000, 0x08); r.Chr("90 4K", 64, 65, 66, 67, 80, 81, 82, 83);
+            r.W(0xD000, 0x00); r.Chr("90 8K", 128, 129, 130, 131, 132, 133, 134, 135);
+        });
+        Case("90 JY 512KB CHR + mirroring + multiplier", 90, 64, 512, r =>
+        {
+            r.W(0xD000, 0x18); r.W(0xD003, 0x20);
+            r.W(0x9001, 5); r.W(0xA001, 1); r.Chr("90 hi byte", -1, 261, -1, -1, -1, -1, -1, -1);
+            r.W(0xD001, 0); r.Mir("jy V", V); r.W(0xD001, 1); r.Mir("jy H", H);
+            r.W(0xD001, 2); r.Mir("jy A", A); r.W(0xD001, 3); r.Mir("jy B", B);
+            r.W(0x5800, 13); r.W(0x5801, 20);
+            Eq("mul lo", r.M.CpuRead(0x5800), 4); Eq("mul hi", r.M.CpuRead(0x5801), 1);
+            r.W(0x5803, 0x5A); Eq("test reg", r.M.CpuRead(0x5803), 0x5A);
+        });
+        Case("209 JY ROM nametables", 209, 64, 256, r =>
+        {
+            r.W(0xD000, 0x20); r.W(0xD002, 0x80); r.W(0xB000, 7); r.W(0xB001, 0x81); r.W(0xB004, 0); r.W(0xB005, 0);
+            Eq("209 nt0 ROM bank 7", r.M.PpuPeek(0x2000) | (r.M.PpuPeek(0x2001) << 8), 7);
+            r.M.PpuWrite(0x2400, 0x42); Eq("209 nt1 CIRAM page 1", r.M.Ciram[0x400], (byte)0x42);
+            r.W(0xD000, 0x60); r.W(0xB001, 9); Eq("209 all-ROM nt1", r.M.PpuPeek(0x2400) | (r.M.PpuPeek(0x2401) << 8), 9);
+        });
+        Case("211 JY always ROM nametables", 211, 64, 256, r =>
+        {
+            r.W(0xD002, 0x80); r.W(0xB000, 3);
+            Eq("211 nt0 ROM", r.M.PpuPeek(0x2000) | (r.M.PpuPeek(0x2001) << 8), 3);
+        });
+        Case("90 JY IRQ (M2 source)", 90, 64, 256, r =>
+        {
+            r.W(0xC001, 0x40); r.W(0xC004, 0xFF); r.W(0xC005, 0xFF); r.W(0xC003, 0);
+            Eq("irq before", r.M.Irq, false);
+            r.M.CpuCycle();
+            Eq("irq after one M2", r.M.Irq, true);
+            r.W(0xC002, 0); Eq("irq ack", r.M.Irq, false);
+            r.W(0xC006, 0x55); r.W(0xC001, 0x84); r.W(0xC004, 0x55 ^ 0x01); r.W(0xC005, 0x55 ^ 0x01); r.W(0xC003, 0);
+            for (int i = 0; i < 2; i++) r.M.CpuCycle();   // 3-bit prescaler 1 -> 0 -> 7 (clocks the counter 1 -> 0)
+            Eq("irq not yet", r.M.Irq, false);
+            for (int i = 0; i < 8; i++) r.M.CpuCycle();   // counter wraps 0 -> $FF
+            Eq("irq after counter wrap", r.M.Irq, true);
+        });
+    }
+
     static void Misc()
     {
         Case("243 Sachen SA-020A", 243, 16, 128, r =>
@@ -516,7 +617,7 @@ static class MapperTest
     {
         int[] all = { 0, 1, 2, 3, 4, 5, 7, 9, 10, 11, 15, 16, 19, 21, 22, 23, 24, 25, 26, 28, 33, 34, 41, 46, 48, 58, 61, 64, 65, 66, 68, 69, 70, 71, 72, 73, 75, 76, 77, 78, 79, 80,
             82, 85, 86, 87, 88, 89, 92, 93, 94, 95, 96, 97, 113, 118, 119, 140, 152, 154, 159, 180, 184, 185, 189, 191, 192, 194, 200, 201, 202, 203, 204, 205, 206, 207, 210, 212,
-            213, 225, 226, 227, 228, 229, 230, 231, 232, 233, 235, 240, 242, 243, 246, 250 };
+            213, 225, 226, 227, 228, 229, 230, 231, 232, 233, 235, 240, 242, 243, 246, 250, 13, 47, 90, 91, 144, 193, 209, 211 };
         _case = "smoke";
         int failBefore = _fail;
         foreach (int m in all)

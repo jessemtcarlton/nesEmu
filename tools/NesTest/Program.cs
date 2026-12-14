@@ -25,6 +25,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "frames" => Bench(args),
     "statetest" => StateTest(args),
     "ziptest" => ZipTest(args),
+    "jamtrace" => CompatTest.JamTrace(args),
     "dump" => Dump(args),
     "probe" => Probe(args),
     "trace" => Trace(args),

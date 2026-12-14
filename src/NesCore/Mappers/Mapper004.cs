@@ -11,7 +11,7 @@ public class Mapper004 : BankedMapper
     int _latch, _counter;
     bool _reload, _irqEnabled, _irq;
     const int A12MinLowDots = 10;
-    long PpuTime => Nes.Ppu.FrameCount * 89342 + ((Nes.Ppu.Scanline + 21) % 262) * 341 + Nes.Ppu.Dot;
+    long PpuTime => PpuDotTime;
     bool _a12High;
     long _a12LowCycle = -100;
 
