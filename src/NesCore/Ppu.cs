@@ -373,28 +373,34 @@ public sealed partial class Ppu
         }
         else
         {
-            if (!_spriteInRange && sl >= _oamCopyBuffer && sl < _oamCopyBuffer + height) _spriteInRange = true;
+            bool inRange = sl >= _oamCopyBuffer && sl < _oamCopyBuffer + height;
+            if (!_spriteInRange && inRange) _spriteInRange = true;
             if (_secAddr < 0x20)
             {
+                // OAMADDR behaves as one 8-bit counter here (AccuracyCoin "Misaligned OAM behavior" / "Arbitrary Sprite Zero"):
+                //  Y byte in range: +1 (copy the sprite); not in range: +4 then & $FC (realigns a misaligned OAMADDR).
+                //  bytes 2-3: +1. X byte: the same range comparator runs on it; in range: +1 (stays misaligned),
+                //  not in range: +1 then & $FC (which can step back to an earlier address).
+                // The sprite found by the first comparison (dot 66) is "sprite 0" for hits, whatever its OAM index.
+                int addr = (_sprAddrH << 2) | _sprAddrL;
                 _sec[_secAddr] = _oamCopyBuffer;
-                if (_spriteInRange)
+                if ((_secAddr & 3) == 0)
                 {
-                    _sprAddrL++;
-                    _secAddr++;
-                    if (_sprAddrH == 0) _sprite0Added = true;
-                    if ((_secAddr & 3) == 0)
+                    if (_spriteInRange)
                     {
-                        _spriteInRange = false;
-                        _sprAddrL = 0;
-                        _sprAddrH = (_sprAddrH + 1) & 0x3F;
-                        if (_sprAddrH == 0) _oamCopyDone = true;
+                        if (dot == 66) _sprite0Added = true;
+                        _secAddr++; addr++;
                     }
+                    else addr = (addr + 4) & 0x1FC;
                 }
                 else
                 {
-                    _sprAddrH = (_sprAddrH + 1) & 0x3F;
-                    if (_sprAddrH == 0) _oamCopyDone = true;
+                    _secAddr++;
+                    if ((_secAddr & 3) == 0) { _spriteInRange = false; addr = inRange ? addr + 1 : (addr + 1) & 0x1FC; }
+                    else addr++;
                 }
+                if (addr > 0xFF) _oamCopyDone = true; // wrapped past the end of OAM
+                _sprAddrH = (addr >> 2) & 0x3F; _sprAddrL = addr & 3;
             }
             else
             {
@@ -424,7 +430,7 @@ public sealed partial class Ppu
         if (dot == 256)
         {
             _evalSprite0 = _sprite0Added;
-            _evalCount = Math.Min(_secAddr >> 2, 8);
+            _evalCount = Math.Min((_secAddr + 3) >> 2, 8); // a sprite cut short by the end of OAM still counts
         }
     }
 
@@ -534,6 +540,10 @@ public sealed partial class Ppu
             case 2:
             {
                 byte r = (byte)((Status & 0xE0) | (DecayedLatch() & 0x1F));
+                // The vblank bit is latched when M2 rises, but the sprite 0 / overflow bits only when M2 falls
+                // ~1.9 dots later, so a read on dot 0 of the pre-render line already sees them cleared by dot 1
+                // (AccuracyCoin "$2002 flag timing").
+                if (Dot == 0 && Scanline == _preLine) r &= 0x9F;
                 SetLatch(r, 0xE0);
                 Status &= 0x7F;
                 W = false;
@@ -621,7 +631,9 @@ public sealed partial class Ppu
                 OamAddr = value;
                 break;
             case 4:
-                if (RenderingActive) OamAddr += 4;
+                // during rendering the write is ignored and OAMADDR is bumped to the next sprite: +4, low 2 bits cleared
+                // (2C02G; AccuracyCoin "Address $2004 behavior" A)
+                if (RenderingActive) OamAddr = (byte)((OamAddr + 4) & 0xFC);
                 else
                 {
                     if ((OamAddr & 3) == 2) value &= 0xE3;
