@@ -27,6 +27,9 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
 
     public volatile bool UserPaused;
     public volatile bool LifecyclePaused = true;
+    /// <summary>Held while the in-game menu panel is open ("Pause while menu is open"). Separate from <see cref="UserPaused"/>
+    /// so closing the menu never resumes a game the user paused; ignored during netplay (lockstep: pausing one side would stall the peer).</summary>
+    public volatile bool MenuPaused;
     public volatile float Fps;
     public string? RomName { get; private set; }
     public bool IsLoaded => Nes.IsLoaded;
@@ -178,6 +181,13 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         var chars = System.IO.Path.GetInvalidFileNameChars();
         var safe = new string(System.IO.Path.GetFileNameWithoutExtension(RomName ?? "rom").Select(c => Array.IndexOf(chars, c) >= 0 ? '_' : c).ToArray());
         return System.IO.Path.Combine(_saveDir, safe + ".ss" + slot);
+    }
+
+    /// <summary>Last write time of a state slot of the loaded ROM, or null if the slot is empty.</summary>
+    public DateTime? StateTime(int slot)
+    {
+        if (RomName == null) return null;
+        try { var f = StateFile(slot); return File.Exists(f) ? File.GetLastWriteTime(f) : null; } catch { return null; }
     }
 
     /// <summary>Saves a state (under EmuLock, i.e. between frames of the emulation thread).</summary>
@@ -438,7 +448,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         {
             GlServiceRelease();
             // a debugger stop (breakpoint / step) idles the loop exactly like a pause; the debug screen resumes it
-            bool running = Nes.IsLoaded && !_netHold && !UserPaused && !LifecyclePaused && Nes.Debugger is not { Broken: true };
+            bool running = Nes.IsLoaded && !_netHold && !UserPaused && !LifecyclePaused && !(MenuPaused && Netplay == null) && Nes.Debugger is not { Broken: true };
             if (!running)
             {
                 if (wasRunning) { AudioPause(); wasRunning = false; _speedAudio?.ResetMeasure(); }

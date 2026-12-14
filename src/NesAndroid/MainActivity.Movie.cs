@@ -15,35 +15,10 @@ public partial class MainActivity
     TextView _infoText = null!;
     readonly Action _infoTick;
 
-    /// <summary>Adds the "Movie" submenu (id 90, children 900+) and the "Netplay…" item (id 91).</summary>
-    void BuildMovieNetplayMenu(IMenu m)
+    void SetMovieReadOnly(bool on)
     {
-        var mv = m.AddSubMenu(0, 90, 6, "Movie")!;
-        bool loaded = _host.IsLoaded, active = _host.Movies.Active, net = _host.NetplayActive;
-        mv.Add(0, 900, 0, "Record from power on…")!.SetEnabled(loaded && !net);
-        mv.Add(0, 901, 1, "Record from now…")!.SetEnabled(loaded && !net);
-        mv.Add(0, 902, 2, "Play (.nesmov / .fm2)…")!.SetEnabled(loaded && !net);
-        mv.Add(0, 903, 3, active ? "Stop (" + _host.Movies.Describe() + ")" : "Stop")!.SetEnabled(active);
-        mv.Add(0, 904, 4, "Read-only")!.SetCheckable(true)!.SetChecked(_movieReadOnly);
-        mv.Add(0, 905, 5, "Export last movie as .fm2…")!.SetEnabled(_host.Movies.Movie != null && !active);
-        m.Add(0, 91, 6, _host.NetplayActive ? "Netplay… (connected)" : "Netplay…");
-    }
-
-    bool HandleMovieNetplayMenu(int id)
-    {
-        switch (id)
-        {
-            case 91: StartActivity(new Intent(this, typeof(NetplayActivity))); return true;
-            case 900: case 901: PickMovieSave(id == 900); return true;
-            case 902: PickMovieOpen(); return true;
-            case 903: _host.StopMovie(); return true;
-            case 904:
-                _movieReadOnly = !_movieReadOnly;
-                lock (_host.EmuLock) _host.Movies.ReadOnly = _movieReadOnly;
-                return true;
-            case 905: PickFm2Save(); return true;
-        }
-        return id is 90 or (>= 900 and <= 999);
+        _movieReadOnly = on;
+        lock (_host.EmuLock) _host.Movies.ReadOnly = on;
     }
 
     void InitMovieNetplay()
@@ -119,7 +94,7 @@ public partial class MainActivity
             if (requestCode == RequestMovieRecord)
             {
                 _host.StartMovieRecording(_movieFromPower, UriSink(uri));
-                Toast.MakeText(this, "Recording movie (Menu > Movie > Stop to save)", ToastLength.Long)!.Show();
+                Toast.MakeText(this, "Recording movie (Menu > Movie & netplay > Stop to save)", ToastLength.Long)!.Show();
             }
             else if (requestCode == RequestMovieExport)
             {

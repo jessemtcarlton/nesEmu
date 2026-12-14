@@ -28,6 +28,17 @@ public sealed class TouchControlsView : View
 
     /// <summary>When true the overlay is not drawn (a gamepad is in use). Touch brings it back.</summary>
     public bool Hidden { get; set; }
+    /// <summary>Set while the menu panel is open: touches are ignored (and released) until cleared.</summary>
+    public bool Blocked { get; set; }
+
+    /// <summary>Lets go of every touch-held button (as if all fingers were lifted).</summary>
+    public void ReleaseTouches()
+    {
+        if (_mask == 0 && _input.Touch == 0) return;
+        _mask = 0;
+        _input.Touch = 0; _input.Rewind = false; _input.FastForward = false; _input.TurboTouch = 0; _input.Mic = false; _input.PowerPad = 0;
+        Invalidate();
+    }
     public Action? Touched;
     /// <summary>Show / enable the rewind button.</summary>
     public bool RewindVisible { get; set; } = true;
@@ -357,6 +368,7 @@ public sealed class TouchControlsView : View
     public override bool OnTouchEvent(MotionEvent? e)
     {
         if (e == null) return false;
+        if (Blocked) { ReleaseTouches(); return true; } // menu panel open: fingers already down here stay inert
         var action = e.ActionMasked;
         if (action == MotionEventActions.Down && Hidden) { Hidden = false; Touched?.Invoke(); Invalidate(); }
         int skip = -1;

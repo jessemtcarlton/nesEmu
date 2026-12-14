@@ -246,6 +246,14 @@ public static class GamepadInput
         _ => 0,
     };
 
+    /// <summary>True if the key is bound to "Open menu" for this pad (its player slot's mapping, else the defaults). Does not assign slots.</summary>
+    public static bool IsMenuKey(KeyEvent e)
+    {
+        if (!IsPad(e)) return false;
+        int slot = SlotOf(e.DeviceId, false);
+        return Maps[slot < 0 ? 0 : slot].Resolve((int)e.KeyCode) == (int)PadAction.Menu;
+    }
+
     /// <summary>Returns true if the event was consumed as game input.</summary>
     public static bool HandleKey(KeyEvent e)
     {

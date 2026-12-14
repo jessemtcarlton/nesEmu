@@ -6,7 +6,7 @@ using NesCore;
 
 namespace NesAndroid;
 
-/// <summary>Palette selection (menu ids 40-49, submenu children 400-499), .pal loading via the document picker, Vs. coin / DIP.</summary>
+/// <summary>Palette selection .pal loading via the document picker, Vs. coin / DIP.</summary>
 public partial class MainActivity
 {
     const int RequestPal = 40;
@@ -42,35 +42,24 @@ public partial class MainActivity
             .Apply();
     }
 
-    void BuildPaletteMenu(IMenu m)
+    /// <summary>Selects a built-in palette (or the loaded custom .pal) and remembers it.</summary>
+    void SelectPalette(int id)
     {
-        var pm = m.AddSubMenu(0, 40, 6, "Palette")!;
-        for (int i = 0; i < Palettes.Custom; i++)
-            pm.Add(1, 400 + i, i, Palettes.Names[i])!.SetCheckable(true)!.SetChecked(Palettes.ActiveId == i);
-        pm.Add(1, 400 + Palettes.Custom, Palettes.Custom, Palettes.Names[Palettes.Custom])!.SetCheckable(true)!
-            .SetChecked(Palettes.ActiveId == Palettes.Custom)!.SetEnabled(Palettes.HasCustom);
-        pm.SetGroupCheckable(1, true, true);
-        pm.Add(0, 410, 20, "Load .pal file…");
-        pm.Add(0, 411, 21, "NTSC adjust…");
+        if (id == Palettes.Custom && !Palettes.HasCustom) { PickPalFile(); return; }
+        Palettes.Select(id);
+        SavePalettePrefs();
     }
 
-    void HandlePaletteMenu(int id)
+    void PickPalFile()
     {
-        if (id >= 400 && id <= 400 + Palettes.Custom) { Palettes.Select(id - 400); SavePalettePrefs(); return; }
-        switch (id)
-        {
-            case 410:
-                var intent = new Intent(Intent.ActionOpenDocument);
-                intent.AddCategory(Intent.CategoryOpenable);
-                intent.SetType("*/*");
-                try { StartActivityForResult(intent, RequestPal); }
-                catch (Exception ex) { Toast.MakeText(this, "Cannot open file picker: " + ex.Message, ToastLength.Long)!.Show(); }
-                break;
-            case 411: ShowNtscDialog(); break;
-            case 41: _host.Nes.Vs?.InsertCoin(0); break;
-            case 42: ShowDipDialog(); break;
-        }
+        var intent = new Intent(Intent.ActionOpenDocument);
+        intent.AddCategory(Intent.CategoryOpenable);
+        intent.SetType("*/*");
+        try { StartActivityForResult(intent, RequestPal); }
+        catch (Exception ex) { Toast.MakeText(this, "Cannot open file picker: " + ex.Message, ToastLength.Long)!.Show(); }
     }
+
+    void InsertVsCoin() => _host.Nes.Vs?.InsertCoin(0);
 
     bool HandlePaletteResult(int requestCode, Result resultCode, Intent? data)
     {

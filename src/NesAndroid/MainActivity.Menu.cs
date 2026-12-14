@@ -1,0 +1,538 @@
+using Android.Content;
+using Android.Content.Res;
+using Android.Graphics;
+using Android.Graphics.Drawables;
+using Android.Text;
+using Android.Views;
+using Android.Widget;
+using NesAndroid.Debug;
+using NesCore;
+
+namespace NesAndroid;
+
+/// <summary>
+/// Full-size overlay for the menu panel: a translucent scrim (tap = close) plus the panel itself.
+/// Landscape: the panel is a column on the right (~40% of the width). Portrait: a sheet that fills the area below
+/// the game picture (the controls area), so the game stays fully visible above it.
+/// </summary>
+public sealed class MenuOverlay : ViewGroup
+{
+    public readonly View Scrim;
+    public readonly View Panel;
+
+    public MenuOverlay(Context c, View panel) : base(c)
+    {
+        Scrim = new View(c) { Focusable = false, Clickable = true };
+        Scrim.SetBackgroundColor(Color.Argb(80, 0, 0, 0));
+        Panel = panel;
+        AddView(Scrim);
+        AddView(panel);
+    }
+
+    public static bool IsPortrait(int w, int h) => h > w;
+
+    Rect PanelRect(int w, int h)
+    {
+        float d = Resources!.DisplayMetrics!.Density;
+        if (IsPortrait(w, h))
+        {
+            int top = Math.Min(GameLayout.GameHeight(w, h), h * 55 / 100); // at least 45% of the height for the sheet
+            return new Rect(0, top, w, h);
+        }
+        int pw = Math.Max(w * 40 / 100, (int)(340 * d));
+        pw = Math.Min(pw, w * 65 / 100);
+        return new Rect(w - pw, 0, w, h);
+    }
+
+    protected override void OnMeasure(int widthMeasureSpec, int heightMeasureSpec)
+    {
+        int w = MeasureSpec.GetSize(widthMeasureSpec), h = MeasureSpec.GetSize(heightMeasureSpec);
+        SetMeasuredDimension(w, h);
+        Scrim.Measure(MeasureSpec.MakeMeasureSpec(w, MeasureSpecMode.Exactly), MeasureSpec.MakeMeasureSpec(h, MeasureSpecMode.Exactly));
+        var r = PanelRect(w, h);
+        Panel.Measure(MeasureSpec.MakeMeasureSpec(r.Width(), MeasureSpecMode.Exactly), MeasureSpec.MakeMeasureSpec(r.Height(), MeasureSpecMode.Exactly));
+    }
+
+    protected override void OnLayout(bool changed, int l, int t, int r, int b)
+    {
+        int w = r - l, h = b - t;
+        Scrim.Layout(0, 0, w, h);
+        var p = PanelRect(w, h);
+        Panel.Layout(p.Left, p.Top, p.Right, p.Bottom);
+    }
+}
+
+/// <summary>Spinner adapter: light text with a ▾ marker on the closed spinner.</summary>
+sealed class DropAdapter : ArrayAdapter<string>
+{
+    readonly string[] _items;
+
+    public DropAdapter(Context c, string[] items) : base(c, Android.Resource.Layout.SimpleSpinnerItem, items)
+    {
+        _items = items;
+        SetDropDownViewResource(Android.Resource.Layout.SimpleSpinnerDropDownItem);
+    }
+
+    public override View GetView(int position, View? convertView, ViewGroup parent)
+    {
+        var v = base.GetView(position, convertView, parent);
+        if (v is TextView t)
+        {
+            t.Text = _items[position] + "  ▾";
+            t.SetTextColor(UiUtil.Fg);
+            t.SetSingleLine(true);
+            t.Ellipsize = TextUtils.TruncateAt.End;
+        }
+        return v;
+    }
+}
+
+sealed class BackCallback : Java.Lang.Object, Android.Window.IOnBackInvokedCallback
+{
+    readonly Action _a;
+    public BackCallback(Action a) => _a = a;
+    public void OnBackInvoked() => _a();
+}
+
+/// <summary>
+/// The in-game menu: a persistent panel (not a popup) that stays open while settings are changed. Every setting shows
+/// all of its values at once (segmented buttons, switches, dropdowns, steppers) and re-binds after each change.
+/// Closes via ✕, a tap outside, Back, the ☰ button / pad menu button, or pad B / Start. Anything that leaves the
+/// panel (another screen, a file picker or a dialog) closes it first.
+/// "Pause while menu is open" holds emulation through <see cref="EmulatorHost.MenuPaused"/> (never during netplay).
+/// </summary>
+public partial class MainActivity
+{
+    const string PrefMenuPause = "menu_pause";
+    bool _pauseInMenu = true;
+    MenuOverlay _overlay = null!;
+    LinearLayout _panelList = null!, _panelNav = null!;
+    ScrollView _panelScroll = null!;
+    TextView _panelSub = null!;
+    readonly List<Action> _panelRefresh = new();
+    readonly HashSet<Keycode> _swallowUp = new();
+    BackCallback? _backCb;
+    int _mp4, _mp8;
+    float _md;
+
+    // ------------------------------------------------------------ open / close
+    void CreateMenuPanel(GameLayout root)
+    {
+        _md = Resources!.DisplayMetrics!.Density;
+        _mp4 = (int)(4 * _md); _mp8 = (int)(8 * _md);
+        _pauseInMenu = Store.GetBoolean(PrefMenuPause, true);
+
+        var panel = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical, Clickable = true };
+        panel.SetBackgroundColor(UiUtil.Bg);
+        panel.SetPadding(_mp8, _mp8, _mp8, 0);
+        panel.Elevation = 12 * _md;
+
+        // header: title + status, close button
+        var header = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
+        header.SetGravity(GravityFlags.CenterVertical);
+        var titles = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical };
+        var title = UiUtil.Mono(this, 16);
+        title.Text = "Menu";
+        _panelSub = UiUtil.Mono(this, 11);
+        _panelSub.SetTextColor(UiUtil.Dim);
+        _panelSub.SetSingleLine(true);
+        _panelSub.Ellipsize = TextUtils.TruncateAt.End;
+        titles.AddView(title);
+        titles.AddView(_panelSub);
+        header.AddView(titles, new LinearLayout.LayoutParams(0, -2, 1f));
+        var close = PanelButton("  ✕  ", CloseMenu);
+        close.TextSize = 18;
+        header.AddView(close, new LinearLayout.LayoutParams(-2, -2));
+        panel.AddView(header, new LinearLayout.LayoutParams(-1, -2));
+
+        // section jump row
+        _panelNav = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
+        var navScroll = new HorizontalScrollView(this) { HorizontalScrollBarEnabled = false };
+        navScroll.AddView(_panelNav);
+        panel.AddView(navScroll, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp8 });
+
+        _panelList = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical };
+        _panelList.SetPadding(0, 0, 0, _mp8 * 3);
+        _panelScroll = new ScrollView(this) { FillViewport = true };
+        _panelScroll.AddView(_panelList);
+        panel.AddView(_panelScroll, new LinearLayout.LayoutParams(-1, 0, 1f) { TopMargin = _mp4 });
+
+        _overlay = new MenuOverlay(this, panel) { Visibility = ViewStates.Gone };
+        _overlay.Scrim.Click += (_, _) => CloseMenu();
+        root.MenuOverlay = _overlay;
+        root.AddView(_overlay);
+    }
+
+    void ToggleMenu() { if (_menuOpen) CloseMenu(); else OpenMenu(); }
+
+    void OpenMenu()
+    {
+        if (_menuOpen || _destroyed) return;
+        _menuOpen = true;
+        GamepadInput.ReleaseAll();
+        _controls.ReleaseTouches();
+        _controls.Blocked = true; // touches under / beside the panel never reach the game
+        ApplyMenuPause();
+        BuildPanel();
+        _openButton.Focusable = false;
+        _overlay.Visibility = ViewStates.Visible;
+        var p = _overlay.Panel;
+        p.Animate()!.Cancel();
+        p.Alpha = 0;
+        p.Post(() =>
+        {
+            if (!_menuOpen) return;
+            bool portrait = MenuOverlay.IsPortrait(_overlay.Width, _overlay.Height);
+            p.TranslationX = portrait ? 0 : p.Width;
+            p.TranslationY = portrait ? p.Height : 0;
+            p.Alpha = 1;
+            p.Animate()!.TranslationX(0).TranslationY(0).SetDuration(180).Start();
+        });
+        if (OperatingSystem.IsAndroidVersionAtLeast(33))
+        {
+            _backCb ??= new BackCallback(CloseMenu);
+            OnBackInvokedDispatcher.RegisterOnBackInvokedCallback(0, _backCb);
+        }
+        // opened from a pad / keyboard (not in touch mode): put the focus in the panel so D-pad + A work at once
+        if (!_overlay.IsInTouchMode && _panelNav.ChildCount > 0) _panelNav.GetChildAt(0)!.RequestFocus();
+    }
+
+    void CloseMenu()
+    {
+        if (!_menuOpen) return;
+        _menuOpen = false;
+        _controls.Blocked = false;
+        ApplyMenuPause();
+        _openButton.Focusable = true;
+        if (OperatingSystem.IsAndroidVersionAtLeast(33) && _backCb != null)
+            OnBackInvokedDispatcher.UnregisterOnBackInvokedCallback(_backCb);
+        CurrentFocus?.ClearFocus();
+        var p = _overlay.Panel;
+        bool portrait = MenuOverlay.IsPortrait(_overlay.Width, _overlay.Height);
+        p.Animate()!.Cancel();
+        p.Animate()!.TranslationX(portrait ? 0 : p.Width).TranslationY(portrait ? p.Height : 0).SetDuration(150)
+            .WithEndAction(new Java.Lang.Runnable(() => { if (!_menuOpen) _overlay.Visibility = ViewStates.Gone; }))!.Start();
+    }
+
+    /// <summary>Holds emulation while the panel is open if the user wants that. The host ignores it during netplay.</summary>
+    void ApplyMenuPause() => _host.MenuPaused = _menuOpen && _pauseInMenu;
+
+    void SetPauseInMenu(bool on)
+    {
+        _pauseInMenu = on;
+        Store.Edit()!.PutBoolean(PrefMenuPause, on)!.Apply();
+        ApplyMenuPause();
+    }
+
+    /// <summary>Closes the panel, then runs an action that leaves it (another screen, file picker or dialog).</summary>
+    Action Leave(Action a) => () => { CloseMenu(); a(); };
+
+    /// <summary>Key handling while the panel is open. D-pad moves the focus (default handling; analog sticks and hats are
+    /// turned into D-pad keys by the system), pad A activates, B / Start / Menu / Back close.</summary>
+    bool MenuPanelKey(KeyEvent e)
+    {
+        var k = e.KeyCode;
+        if (e.Action == KeyEventActions.Multiple) return false;
+        bool down = e.Action == KeyEventActions.Down;
+        if (k is Keycode.Back or Keycode.Escape or Keycode.ButtonB or Keycode.ButtonStart or Keycode.ButtonMode or Keycode.Menu
+            || GamepadInput.IsMenuKey(e))
+        {
+            if (down && e.RepeatCount == 0) { _swallowUp.Add(k); CloseMenu(); }
+            return true;
+        }
+        if (k == Keycode.ButtonA)
+        {
+            var c = new KeyEvent(e.DownTime, e.EventTime, e.Action, Keycode.DpadCenter, e.RepeatCount, e.MetaState, e.DeviceId, e.ScanCode, e.Flags, e.Source);
+            base.DispatchKeyEvent(c);
+            return true;
+        }
+        return false;
+    }
+
+    // ------------------------------------------------------------ content
+    void RefreshPanel()
+    {
+        if (!_menuOpen) return;
+        foreach (var r in _panelRefresh) r();
+        string status = !_host.IsLoaded ? "" : _host.NetplayActive ? " · netplay (running)" : _host.UserPaused ? " · paused"
+            : _host.MenuPaused ? " · paused while the menu is open" : " · running";
+        _panelSub.Text = (_host.RomName ?? "No game loaded") + status;
+    }
+
+    void BuildPanel()
+    {
+        _panelList.RemoveAllViews();
+        _panelNav.RemoveAllViews();
+        _panelRefresh.Clear();
+        bool loaded = _host.IsLoaded;
+
+        Toggle("Pause while menu is open", () => _pauseInMenu, SetPauseInMenu, () => !_host.NetplayActive);
+        Caption(() => _host.NetplayActive ? "Netplay: the game keeps running while the menu is open (pausing one side would stall the other player)." : "");
+
+        // ---- Game
+        Section("Game");
+        Row(PanelButton("Open ROM…", Leave(OpenRomPicker)), PanelButton("Library…", Leave(OpenLibrary)));
+        var pause = PanelButton("Pause", TogglePause, () => _host.IsLoaded);
+        _panelRefresh.Add(() => pause.Text = _host.UserPaused ? "Resume" : "Pause");
+        Row(PanelButton("Reset", () => _host.Reset(), () => _host.IsLoaded), pause, PanelButton("Screenshot", TakeScreenshot, () => _host.IsLoaded));
+        Row(PanelButton("Cheats…", Leave(OpenCheats), () => _host.IsLoaded), PanelButton("RAM search…", Leave(OpenRamSearch), () => _host.IsLoaded),
+            PanelButton("Lua script…", Leave(ShowLuaDialog)));
+        Row(PanelButton("Apply patch…", Leave(PickPatch), () => _romUri != null && _host.IsLoaded),
+            PanelButton("Clear patch", () => { ClearPatch(); BuildPanel(); }, () => HasSavedPatch && _romUri != null));
+        if (_host.IsFds)
+        {
+            var names = new List<string> { "Eject" };
+            for (int s = 0; s < _host.DiskSides; s++) names.Add($"Disk {s / 2 + 1}{(char)('A' + (s & 1))}");
+            Choice("FDS disk", names.ToArray(), () => _host.DiskSide < 0 ? (_host.DiskSide == -1 ? 0 : -1) : _host.DiskSide + 1,
+                i => { if (i == 0) _host.EjectDisk(); else _host.InsertDisk(i - 1); }, perRow: 3);
+        }
+        var bios = PanelButton("Set FDS BIOS…", Leave(OpenBiosPicker));
+        _panelRefresh.Add(() => bios.Text = _host.HasBios ? "Set FDS BIOS… (set)" : "Set FDS BIOS…");
+        Row(bios);
+        if (_host.Nes.Vs != null)
+            Row(PanelButton("Insert coin (Vs.)", InsertVsCoin), PanelButton("Vs. DIP switches…", Leave(ShowDipDialog)));
+        Label("Battery saves");
+        Row(PanelButton("Export battery save…", Leave(() => BatteryTransfer.Start(this, _host, BatteryTransfer.ReqExportOne)), () => _host.HasBattery),
+            PanelButton("Import battery save…", Leave(() => BatteryTransfer.Start(this, _host, BatteryTransfer.ReqImportOne)), () => _host.HasBattery));
+        Row(PanelButton("Export all saves (.zip)…", Leave(() => BatteryTransfer.Start(this, _host, BatteryTransfer.ReqExportAll))),
+            PanelButton("Import all saves (.zip)…", Leave(() => BatteryTransfer.Start(this, _host, BatteryTransfer.ReqImportAll))));
+
+        // ---- Save / load state
+        Section("Save / load state");
+        Caption(() => !_host.IsLoaded ? "Load a game first." : _host.NetplayActive ? "Save states are not available during netplay." : "");
+        for (int slot = 1; slot <= 3; slot++)
+        {
+            int s = slot;
+            var info = UiUtil.Mono(this, 12);
+            _panelRefresh.Add(() =>
+            {
+                var t = _host.StateTime(s);
+                info.Text = "Slot " + s + "\n" + (t == null ? "empty" : t.Value.ToString("g"));
+                info.SetTextColor(t == null ? UiUtil.Dim : UiUtil.Fg);
+            });
+            bool CanUse() => _host.IsLoaded && !_host.NetplayActive;
+            var row = Row(info, PanelButton("Save", () => DoState(s, save: true), CanUse),
+                PanelButton("Load", () => DoState(s, save: false), () => CanUse() && _host.StateTime(s) != null));
+            ((LinearLayout.LayoutParams)info.LayoutParameters!).Weight = 1.3f;
+            row.SetGravity(GravityFlags.CenterVertical);
+        }
+
+        // ---- Input
+        Section("Input");
+        Row(PanelButton("Controllers / remap…", Leave(OpenControllerSetup)));
+        var devNames = Enumerable.Range(0, 5).Select(i => DevName((PortDevice)i)).ToArray();
+        Dropdown("Port 1", devNames, () => (int)_host.Nes.InputConfig.Port1, i => SetPortDevice(1, (PortDevice)i), () => !_host.Nes.InputConfig.FourScore);
+        Dropdown("Port 2", devNames, () => (int)_host.Nes.InputConfig.Port2, i => SetPortDevice(2, (PortDevice)i), () => !_host.Nes.InputConfig.FourScore);
+        Caption(() => _host.Nes.InputConfig.FourScore ? "Four Score is plugged into both ports (4 controllers)." : "");
+        Choice("Expansion port", new[] { "None", "Famicom 4-player", "Arkanoid (FC)" }, () => (int)_host.Nes.InputConfig.Expansion, i => SetExpansion((ExpansionDevice)i));
+        Toggle("Four Score (4 players)", () => _host.Nes.InputConfig.FourScore, SetFourScore);
+        Toggle("Auto-select devices from ROM", () => _autoDev, SetAutoDevices);
+        Stepper("Turbo rate", () => _turboRate + " / s", () => StepTurboRate(-1), () => StepTurboRate(1));
+        Toggle("Show turbo buttons", () => _showTurbo, SetShowTurbo);
+        Toggle("Microphone button", () => _micBtn, SetMicButton);
+
+        // ---- Display & palette
+        Section("Display & palette");
+        Row(PanelButton("Display… (aspect, filter, renderer)", Leave(OpenDisplaySettings)));
+        Toggle("Show FPS", () => _showFps, SetShowFps);
+        Toggle("Remove sprite limit (less flicker)", () => _host.RemoveSpriteLimit, SetRemoveSpriteLimit);
+        var palNames = Palettes.Names.Take(Palettes.HasCustom ? Palettes.Custom + 1 : Palettes.Custom).ToArray();
+        Dropdown("Palette", palNames, () => Palettes.ActiveId, SelectPalette);
+        Row(PanelButton("Load .pal file…", Leave(PickPalFile)), PanelButton("NTSC adjust…", Leave(ShowNtscDialog)));
+
+        // ---- Speed & audio
+        Section("Speed & audio");
+        int[] speeds = { 25, 50, 75, 100 };
+        Choice("Game speed", new[] { "25%", "50%", "75%", "100%" }, () => Array.IndexOf(speeds, _host.SpeedPercent), i => SetGameSpeed(speeds[i]));
+        int[] ffs = { 200, 300, 400, 0 };
+        Choice("Fast-forward speed (hold)", new[] { "2x", "3x", "4x", "Max" }, () => Array.IndexOf(ffs, _host.FastForwardPercent), i => SetFastForward(ffs[i]));
+        Choice("Frameskip", new[] { "Auto", "0", "1", "2", "3" }, () => _host.FrameSkip + 1, i => SetFrameSkip(i - 1));
+        Choice("Run-ahead (frames)", new[] { "Off", "1", "2", "3", "4" }, () => _host.RunAhead, SetRunAhead);
+        Caption(() => RunAheadHint);
+        Toggle("Pitch-corrected audio at non-1x speed", () => _host.PitchCorrectAudio, SetPitchAudio);
+        Toggle("Rewind enabled", () => _host.RewindEnabled, SetRewind);
+
+        // ---- Movie & netplay
+        Section("Movie & netplay");
+        bool CanMovie() => _host.IsLoaded && !_host.NetplayActive;
+        Row(PanelButton("Record from power on…", Leave(() => PickMovieSave(true)), CanMovie),
+            PanelButton("Record from now…", Leave(() => PickMovieSave(false)), CanMovie));
+        var stop = PanelButton("Stop", () => _host.StopMovie(), () => _host.Movies.Active);
+        _panelRefresh.Add(() => stop.Text = _host.Movies.Active ? "Stop (" + _host.Movies.Describe() + ")" : "Stop");
+        Row(PanelButton("Play (.nesmov / .fm2)…", Leave(PickMovieOpen), CanMovie), stop);
+        Toggle("Read-only playback", () => _movieReadOnly, SetMovieReadOnly);
+        Row(PanelButton("Export last movie as .fm2…", Leave(PickFm2Save), () => _host.Movies.Movie != null && !_host.Movies.Active));
+        var net = PanelButton("Netplay…", Leave(OpenNetplay));
+        _panelRefresh.Add(() => net.Text = _host.NetplayActive ? "Netplay… (connected)" : "Netplay…");
+        Row(net);
+
+        // ---- Debug
+        Section("Debug");
+        Row(PanelButton("Debugger / viewers…", Leave(OpenDebug)));
+
+        RefreshPanel();
+    }
+
+    // ------------------------------------------------------------ control builders
+    Drawable ChipBg(Color fill, bool transparent = false)
+    {
+        GradientDrawable Make(Color c, bool focus)
+        {
+            var g = new GradientDrawable();
+            g.SetColor(transparent && !focus ? Color.Transparent.ToArgb() : c.ToArgb());
+            g.SetCornerRadius(6 * _md);
+            if (focus) g.SetStroke((int)(2.5f * _md), Color.White);
+            return g;
+        }
+        var lighter = Color.Rgb(Math.Min(255, fill.R + 28), Math.Min(255, fill.G + 28), Math.Min(255, fill.B + 28));
+        var s = new StateListDrawable();
+        s.AddState(new[] { Android.Resource.Attribute.StateFocused }, Make(transparent ? UiUtil.Panel : fill, true));
+        s.AddState(new[] { Android.Resource.Attribute.StatePressed }, Make(transparent ? UiUtil.Panel : lighter, false));
+        s.AddState(Array.Empty<int>(), Make(fill, false));
+        return s;
+    }
+
+    void BindEnabled(View v, Func<bool>? enabled)
+    {
+        if (enabled == null) return;
+        _panelRefresh.Add(() => { bool e = enabled(); v.Enabled = e; v.Alpha = e ? 1f : 0.4f; });
+    }
+
+    Button PanelButton(string text, Action onClick, Func<bool>? enabled = null)
+    {
+        var b = UiUtil.Btn(this, text);
+        b.Background = ChipBg(UiUtil.Panel);
+        b.Focusable = true;
+        b.SetPadding(_mp8, _mp8, _mp8, _mp8);
+        b.Click += (_, _) => { onClick(); RefreshPanel(); };
+        BindEnabled(b, enabled);
+        return b;
+    }
+
+    LinearLayout Row(params View[] views)
+    {
+        var row = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
+        for (int i = 0; i < views.Length; i++)
+            row.AddView(views[i], new LinearLayout.LayoutParams(0, -1, 1f) { RightMargin = i < views.Length - 1 ? _mp4 : 0 });
+        _panelList.AddView(row, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp4 });
+        return row;
+    }
+
+    void Section(string name)
+    {
+        var h = UiUtil.Mono(this, 13);
+        h.Text = name;
+        h.SetTextColor(UiUtil.Accent);
+        h.SetPadding(0, _mp8 * 2, 0, _mp4);
+        _panelList.AddView(h);
+        var nav = UiUtil.Btn(this, name);
+        nav.Background = ChipBg(UiUtil.Panel);
+        nav.Focusable = true;
+        nav.Click += (_, _) => _panelScroll.SmoothScrollTo(0, h.Top);
+        _panelNav.AddView(nav, new LinearLayout.LayoutParams(-2, -2) { RightMargin = _mp4 });
+    }
+
+    void Label(string text)
+    {
+        var t = UiUtil.Mono(this, 12);
+        t.Text = text;
+        t.SetPadding(0, _mp8, 0, 0);
+        _panelList.AddView(t);
+    }
+
+    void Caption(Func<string> text)
+    {
+        var t = UiUtil.Mono(this, 11);
+        t.SetTextColor(UiUtil.Dim);
+        t.SetPadding(0, _mp4, 0, 0);
+        _panelRefresh.Add(() => { var s = text(); t.Text = s; t.Visibility = s.Length == 0 ? ViewStates.Gone : ViewStates.Visible; });
+        _panelList.AddView(t);
+    }
+
+    /// <summary>Segmented buttons: all values visible, the current one highlighted. get() may return -1 (none matches).</summary>
+    void Choice(string label, string[] names, Func<int> get, Action<int> set, Func<bool>? enabled = null, int perRow = 0)
+    {
+        Label(label);
+        if (perRow <= 0) perRow = names.Length;
+        var btns = new Button[names.Length];
+        LinearLayout? row = null;
+        for (int i = 0; i < names.Length; i++)
+        {
+            if (i % perRow == 0)
+            {
+                row = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal, WeightSum = perRow };
+                _panelList.AddView(row, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp4 });
+            }
+            int idx = i;
+            var b = UiUtil.Btn(this, names[i]);
+            b.Focusable = true;
+            b.SetPadding(_mp4, _mp8, _mp4, _mp8);
+            b.Click += (_, _) => { set(idx); RefreshPanel(); };
+            BindEnabled(b, enabled);
+            row!.AddView(b, new LinearLayout.LayoutParams(0, -1, 1f) { RightMargin = (i % perRow) < perRow - 1 ? _mp4 : 0 });
+            btns[i] = b;
+        }
+        int shown = int.MinValue;
+        _panelRefresh.Add(() =>
+        {
+            int cur = get();
+            if (cur == shown) return;
+            shown = cur;
+            for (int i = 0; i < btns.Length; i++)
+            {
+                bool on = i == cur;
+                btns[i].Background = ChipBg(on ? UiUtil.Accent : UiUtil.Panel);
+                btns[i].SetTextColor(on ? UiUtil.Bg : UiUtil.Fg);
+                btns[i].SetTypeface(null, on ? TypefaceStyle.Bold : TypefaceStyle.Normal);
+            }
+        });
+    }
+
+    void Toggle(string text, Func<bool> get, Action<bool> set, Func<bool>? enabled = null)
+    {
+        var sw = new Switch(this) { Text = text, TextSize = 14, Focusable = true };
+        sw.SetTextColor(UiUtil.Fg);
+        sw.Background = ChipBg(UiUtil.Bg, transparent: true);
+        sw.SetPadding(_mp8, _mp8, _mp8, _mp8);
+        int[][] states = { new[] { Android.Resource.Attribute.StateChecked }, Array.Empty<int>() };
+        sw.ThumbTintList = new ColorStateList(states, new[] { UiUtil.Accent.ToArgb(), Color.Rgb(0xB0, 0xB4, 0xC0).ToArgb() });
+        sw.TrackTintList = new ColorStateList(states, new[] { Color.Argb(0x90, 0x5C, 0x9D, 0xFF).ToArgb(), Color.Argb(0x70, 0x90, 0x98, 0xB0).ToArgb() });
+        sw.Click += (_, _) => { set(sw.Checked); RefreshPanel(); };
+        _panelRefresh.Add(() => { bool v = get(); if (sw.Checked != v) sw.Checked = v; });
+        BindEnabled(sw, enabled);
+        _panelList.AddView(sw, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp4 });
+    }
+
+    void Dropdown(string label, string[] names, Func<int> get, Action<int> set, Func<bool>? enabled = null)
+    {
+        var row = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
+        row.SetGravity(GravityFlags.CenterVertical);
+        var l = UiUtil.Mono(this, 13);
+        l.Text = label;
+        var sp = new Spinner(this, SpinnerMode.Dropdown) { Adapter = new DropAdapter(this, names), Focusable = true };
+        sp.Background = ChipBg(UiUtil.Panel);
+        sp.SetPadding(_mp8, _mp4, _mp8, _mp4);
+        sp.ItemSelected += (_, e) => { if (e.Position != get()) { set(e.Position); RefreshPanel(); } };
+        _panelRefresh.Add(() => { int v = get(); if (v >= 0 && v < names.Length && sp.SelectedItemPosition != v) sp.SetSelection(v, false); });
+        BindEnabled(sp, enabled);
+        row.AddView(l, new LinearLayout.LayoutParams(0, -2, 1f));
+        row.AddView(sp, new LinearLayout.LayoutParams(0, -2, 2f));
+        _panelList.AddView(row, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp8 });
+    }
+
+    void Stepper(string label, Func<string> value, Action minus, Action plus)
+    {
+        var row = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
+        row.SetGravity(GravityFlags.CenterVertical);
+        var l = UiUtil.Mono(this, 13);
+        l.Text = label;
+        var v = UiUtil.Mono(this, 14);
+        v.Gravity = GravityFlags.Center;
+        _panelRefresh.Add(() => v.Text = value());
+        row.AddView(l, new LinearLayout.LayoutParams(0, -2, 1f));
+        row.AddView(PanelButton("  −  ", minus), new LinearLayout.LayoutParams(-2, -2));
+        row.AddView(v, new LinearLayout.LayoutParams((int)(80 * _md), -2));
+        row.AddView(PanelButton("  +  ", plus), new LinearLayout.LayoutParams(-2, -2));
+        _panelList.AddView(row, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp8 });
+    }
+}

@@ -18,8 +18,13 @@ public sealed class GameLayout : FrameLayout
     public View OpenButton = null!;
     public View FpsText = null!;
     public View InfoText = null!;
+    /// <summary>The menu panel overlay (full size, on top of everything; it places its own panel).</summary>
+    public View? MenuOverlay;
 
     public GameLayout(Context c) : base(c) { }
+
+    /// <summary>Height of the game picture area for a w x h layout (portrait: 4:3 on top; landscape: full height).</summary>
+    public static int GameHeight(int w, int h) => h > w ? Math.Min(h, w * 3 / 4) : h;
 
     protected override void OnLayout(bool changed, int l, int t, int r, int b)
     {
@@ -35,6 +40,7 @@ public sealed class GameLayout : FrameLayout
         int gh = portrait ? Math.Min(h, w * 3 / 4) : h;
         int ow = OpenButton.MeasuredWidth, oh = OpenButton.MeasuredHeight;
         OpenButton.Layout((w - ow) / 2, (gh - oh) / 2, (w + ow) / 2, (gh + oh) / 2);
+        MenuOverlay?.Layout(0, 0, w, h);
     }
 
     protected override void OnMeasure(int widthMeasureSpec, int heightMeasureSpec)
@@ -46,6 +52,7 @@ public sealed class GameLayout : FrameLayout
         OpenButton.Measure(wrap, wrap);
         FpsText.Measure(wrap, wrap);
         InfoText.Measure(wrap, wrap);
+        MenuOverlay?.Measure(MeasureSpec.MakeMeasureSpec(w, MeasureSpecMode.Exactly), MeasureSpec.MakeMeasureSpec(h, MeasureSpecMode.Exactly));
     }
 }
 
@@ -127,10 +134,11 @@ public partial class MainActivity : Activity
         menu.TextSize = 22;
         menu.SetPadding((int)(12 * d), (int)(6 * d), (int)(12 * d), (int)(6 * d));
         menu.SetBackgroundColor(Color.Argb(90, 0, 0, 0));
-        menu.Click += (_, _) => ShowMenu(menu);
+        menu.Click += (_, _) => ToggleMenu();
+        menu.Focusable = false; // touch opener; pads use their "Open menu" button
         _menuButton = menu;
         GamepadInput.Init(this, _input);
-        GamepadInput.MenuRequested = () => { if (!_menuOpen) ShowMenu(_menuButton); };
+        GamepadInput.MenuRequested = () => OpenMenu();
         GamepadInput.PadUsed = GamepadUsed;
 
         _openButton = new Button(this) { Text = "Open ROM" };
@@ -154,6 +162,7 @@ public partial class MainActivity : Activity
         root.AddView(_fpsText);
         root.AddView(menu);
         root.AddView(_openButton);
+        CreateMenuPanel(root);
         SetContentView(root);
 
         _host.Start();
@@ -220,155 +229,47 @@ public partial class MainActivity : Activity
         base.OnDestroy();
     }
 
-    // ------------------------------------------------------------ menu
-    void ShowMenu(View anchor)
+    // ------------------------------------------------------------ menu actions (called by the menu panel, MainActivity.Menu.cs)
+    ISharedPreferences Store => GetSharedPreferences(Prefs, FileCreationMode.Private)!;
+
+    void OpenLibrary() => StartActivityForResult(new Intent(this, typeof(LibraryActivity)), RequestLibrary);
+    void OpenDisplaySettings() => StartActivity(new Intent(this, typeof(DisplayActivity)));
+    void OpenControllerSetup() => StartActivity(new Intent(this, typeof(ControllerSetupActivity)));
+    void OpenCheats() => StartActivity(new Intent(this, typeof(CheatsActivity)));
+    void OpenRamSearch() => StartActivity(new Intent(this, typeof(NesAndroid.Debug.DebugActivity)).PutExtra("tab", NesAndroid.Debug.DebugActivity.RamSearchTab));
+    void OpenDebug() => StartActivity(new Intent(this, typeof(NesAndroid.Debug.DebugActivity)));
+    void OpenNetplay() => StartActivity(new Intent(this, typeof(NetplayActivity)));
+    void TogglePause() => _host.SetPausedSynced(!_host.UserPaused);
+    bool HasSavedPatch => _host.RomName != null && Store.GetString("patch_" + _host.RomName, null) != null;
+
+    /// <summary>Game speed while fast-forward is not held: 100 normal, 75/50/25 slow motion.</summary>
+    void SetGameSpeed(int percent) { _host.SpeedPercent = percent; Store.Edit()!.PutInt(PrefSpeed, percent)!.Apply(); }
+    /// <summary>Fast-forward speed percent (0 = unlimited).</summary>
+    void SetFastForward(int percent) { _host.FastForwardPercent = percent; Store.Edit()!.PutInt(PrefFfSpeed, percent)!.Apply(); }
+    /// <summary>-1 = auto, else frames skipped per shown frame.</summary>
+    void SetFrameSkip(int skip) { _host.FrameSkip = skip; Store.Edit()!.PutInt(PrefSkip, skip)!.Apply(); }
+    void SetRunAhead(int frames) { _host.RunAhead = Math.Clamp(frames, 0, 4); Store.Edit()!.PutInt(PrefRunAhead, _host.RunAhead)!.Apply(); }
+    void SetPitchAudio(bool on) { _host.PitchCorrectAudio = on; Store.Edit()!.PutBoolean(PrefPitchAudio, on)!.Apply(); }
+    void SetRemoveSpriteLimit(bool on) { _host.RemoveSpriteLimit = on; Store.Edit()!.PutBoolean(PrefNoSpriteLimit, on)!.Apply(); }
+
+    void SetRewind(bool on)
     {
-        if (_menuOpen) return;
-        _menuOpen = true;
-        GamepadInput.ReleaseAll();
-        var popup = new PopupMenu(this, anchor);
-        var m = popup.Menu!;
-        // Top level stays short; Android popup menus nest only one level, so related items are grouped into submenus.
-        m.Add(0, 1, 0, "Open ROM");
-        m.Add(0, 70, 1, "Library…");
-
-        var game = m.AddSubMenu(0, 100, 2, "Game")!;
-        game.Add(0, 2, 0, "Reset")!.SetEnabled(_host.IsLoaded);
-        game.Add(0, 3, 1, _host.UserPaused ? "Resume" : "Pause")!.SetEnabled(_host.IsLoaded);
-        game.Add(0, 26, 2, "Cheats…")!.SetEnabled(_host.IsLoaded);
-        game.Add(0, 28, 2, "RAM search…")!.SetEnabled(_host.IsLoaded);
-        game.Add(0, 29, 3, "Lua script…");
-        game.Add(0, 24, 3, "Apply patch…")!.SetEnabled(_romUri != null && _host.IsLoaded);
-        if (_host.RomName != null && GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetString("patch_" + _host.RomName, null) != null)
-            game.Add(0, 25, 4, "Clear patch");
-        game.Add(0, 61, 5, "Screenshot")!.SetEnabled(_host.IsLoaded);
-        game.Add(0, 710, 6, "Export battery save…")!.SetEnabled(_host.HasBattery);
-        game.Add(0, 711, 7, "Import battery save…")!.SetEnabled(_host.HasBattery);
-        game.Add(0, 712, 8, "Export all saves (.zip)…");
-        game.Add(0, 713, 9, "Import all saves (.zip)…");
-        if (_host.Nes.Vs != null)
-        {
-            game.Add(0, 41, 10, "Insert coin (Vs.)");
-            game.Add(0, 42, 11, "Vs. DIP switches…");
-        }
-        if (_host.IsFds)
-        {
-            int curSide = _host.DiskSide;
-            game.Add(0, 300, 12, "Eject disk")!.SetCheckable(true)!.SetChecked(curSide == -1);
-            for (int s = 0; s < _host.DiskSides; s++)
-                game.Add(0, 310 + s, 13 + s, $"Disk {s / 2 + 1} side {(char)('A' + (s & 1))}")!.SetCheckable(true)!.SetChecked(curSide == s);
-        }
-        game.Add(0, 30, 90, _host.HasBios ? "Set FDS BIOS… (set)" : "Set FDS BIOS…");
-
-        var ss = m.AddSubMenu(0, 5, 3, "Save State")!;
-        var ls = m.AddSubMenu(0, 6, 4, "Load State")!;
-        for (int i = 1; i <= 3; i++) { ss.Add(0, 10 + i, i, "Slot " + i)!.SetEnabled(_host.IsLoaded); ls.Add(0, 20 + i, i, "Slot " + i)!.SetEnabled(_host.IsLoaded); }
-
-        var cur = _host.Nes.InputConfig;
-        var im = m.AddSubMenu(0, 80, 5, "Input")!;
-        im.Add(0, 9, 0, "Controllers / remap…");
-        im.Add(1, 800, 1, "Port 1: " + (cur.FourScore ? "Four Score" : DevName(cur.Port1)))!.SetEnabled(!cur.FourScore);
-        im.Add(1, 801, 2, "Port 2: " + (cur.FourScore ? "Four Score" : DevName(cur.Port2)))!.SetEnabled(!cur.FourScore);
-        im.Add(1, 802, 3, "Expansion: " + cur.Expansion switch { ExpansionDevice.Famicom4Player => "Famicom 4-player", ExpansionDevice.ArkanoidFamicom => "Arkanoid (Famicom)", _ => "None" });
-        im.Add(1, 803, 4, "Four Score (4 players)")!.SetCheckable(true)!.SetChecked(cur.FourScore);
-        im.Add(1, 804, 5, "Auto-select from ROM")!.SetCheckable(true)!.SetChecked(_autoDev);
-        im.Add(1, 805, 6, "Turbo rate: " + _turboRate + " / s");
-        im.Add(1, 806, 7, "Show turbo buttons")!.SetCheckable(true)!.SetChecked(_showTurbo);
-        im.Add(1, 807, 8, "Microphone button")!.SetCheckable(true)!.SetChecked(_micBtn);
-
-        BuildPaletteMenu(m);
-
-        var st = m.AddSubMenu(0, 101, 7, "Settings")!;
-        st.Add(0, 60, 0, "Display…");
-        st.Add(0, 4, 1, "Show FPS")!.SetCheckable(true)!.SetChecked(_showFps);
-        st.Add(0, 7, 2, "Rewind enabled")!.SetCheckable(true)!.SetChecked(_host.RewindEnabled);
-        st.Add(0, 27, 3, "Remove sprite limit")!.SetCheckable(true)!.SetChecked(_host.RemoveSpriteLimit);
-        st.Add(0, 51, 4, "Fast-forward speed: " + (_host.FastForwardPercent == 0 ? "Max" : _host.FastForwardPercent / 100 + "x"));
-        st.Add(0, 53, 6, "Game speed: " + (_host.SpeedPercent == 100 ? "Normal" : _host.SpeedPercent + "% (slow motion)"));
-        st.Add(0, 54, 7, "Pitch-corrected audio at non-1x speed")!.SetCheckable(true)!.SetChecked(_host.PitchCorrectAudio);
-        st.Add(0, 52, 5, "Frameskip: " + (_host.FrameSkip < 0 ? "Auto" : _host.FrameSkip.ToString()));
-        st.Add(0, 55, 8, "Run-ahead: " + (_host.RunAhead == 0 ? "Off" : _host.RunAhead + (_host.RunAhead == 1 ? " frame" : " frames")));
-
-        BuildMovieNetplayMenu(m);
-        m.Add(0, 8, 9, "Debug");
-        popup.MenuItemClick += (_, e) => HandleMenuId(e.Item!.ItemId);
-        popup.DismissEvent += (_, _) => _menuOpen = false;
-        popup.Show();
+        _host.RewindEnabled = _controls.RewindVisible = on;
+        Store.Edit()!.PutBoolean(PrefRewind, on)!.Apply();
+        _controls.Invalidate();
     }
 
-    void HandleMenuId(int id)
+    void SetShowFps(bool on)
     {
-        switch (id)
-        {
-            case 1: OpenRomPicker(); break;
-            case >= 800 and <= 807: OnInputMenu(id); break;
-            case 51: HandleMenuId(_host.FastForwardPercent switch { 200 => 511, 300 => 512, 400 => 513, _ => 510 }); break;
-            case 53: HandleMenuId(_host.SpeedPercent switch { 100 => 531, 75 => 532, 50 => 533, _ => 530 }); break; // cycles 100 -> 75 -> 50 -> 25 -> 100
-            case >= 530 and <= 533:
-                _host.SpeedPercent = id switch { 531 => 75, 532 => 50, 533 => 25, _ => 100 };
-                GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutInt(PrefSpeed, _host.SpeedPercent)!.Apply();
-                Toast.MakeText(this, _host.SpeedPercent == 100 ? "Normal speed" : "Speed " + _host.SpeedPercent + "%", ToastLength.Short)!.Show();
-                break;
-            case 54:
-                _host.PitchCorrectAudio = !_host.PitchCorrectAudio;
-                GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutBoolean(PrefPitchAudio, _host.PitchCorrectAudio)!.Apply();
-                break;
-            case 55: HandleMenuId(550 + (_host.RunAhead + 1) % 5); break; // cycles Off -> 1 -> 2 -> 3 -> 4 -> Off
-            case >= 550 and <= 554:
-                _host.RunAhead = id - 550;
-                GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutInt(PrefRunAhead, _host.RunAhead)!.Apply();
-                Toast.MakeText(this, _host.RunAhead == 0 ? "Run-ahead off"
-                    : "Run-ahead " + _host.RunAhead + ": " + (_host.RunAhead + 1) + "x emulation CPU per frame (more battery; lower setting if the game slows down)", ToastLength.Long)!.Show();
-                break;
-            case 52: HandleMenuId(_host.FrameSkip switch { -1 => 521, 0 => 522, 1 => 523, 2 => 524, _ => 520 }); break;
-            case >= 510 and <= 513:
-                _host.FastForwardPercent = id switch { 510 => 200, 511 => 300, 512 => 400, _ => 0 };
-                GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutInt(PrefFfSpeed, _host.FastForwardPercent)!.Apply();
-                break;
-            case >= 520 and <= 524:
-                _host.FrameSkip = id - 521;
-                GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutInt(PrefSkip, _host.FrameSkip)!.Apply();
-                break;
-            case 70: StartActivityForResult(new Intent(this, typeof(LibraryActivity)), RequestLibrary); break;
-            case 710: BatteryTransfer.Start(this, _host, BatteryTransfer.ReqExportOne); break;
-            case 711: BatteryTransfer.Start(this, _host, BatteryTransfer.ReqImportOne); break;
-            case 712: BatteryTransfer.Start(this, _host, BatteryTransfer.ReqExportAll); break;
-            case 713: BatteryTransfer.Start(this, _host, BatteryTransfer.ReqImportAll); break;
-            case 60: StartActivity(new Intent(this, typeof(DisplayActivity))); break;
-            case 61: TakeScreenshot(); break;
-            case 30: OpenBiosPicker(); break;
-            case 300: _host.EjectDisk(); break;
-            case >= 310 and <= 389: _host.InsertDisk(id - 310); break;
-            case 9: StartActivity(new Intent(this, typeof(ControllerSetupActivity))); break;
-            case >= 40 and <= 49: case >= 400 and <= 499: HandlePaletteMenu(id); break;
-            case 24: PickPatch(); break;
-            case 25: ClearPatch(); break;
-            case 26: StartActivity(new Intent(this, typeof(CheatsActivity))); break;
-            case 28: StartActivity(new Intent(this, typeof(NesAndroid.Debug.DebugActivity)).PutExtra("tab", NesAndroid.Debug.DebugActivity.RamSearchTab)); break;
-            case 29: ShowLuaDialog(); break;
-            case 27:
-                _host.RemoveSpriteLimit = !_host.RemoveSpriteLimit;
-                GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutBoolean(PrefNoSpriteLimit, _host.RemoveSpriteLimit)!.Apply();
-                break;
-            case 8: StartActivity(new Intent(this, typeof(NesAndroid.Debug.DebugActivity))); break;
-            case 2: _host.Reset(); break;
-            case 3: _host.SetPausedSynced(!_host.UserPaused); break;
-            case 90: case 91: case >= 900 and <= 999: HandleMovieNetplayMenu(id); break;
-            case >= 11 and <= 13: DoState(id - 10, save: true); break;
-            case >= 21 and <= 23: DoState(id - 20, save: false); break;
-            case 7:
-                _host.RewindEnabled = _controls.RewindVisible = !_host.RewindEnabled;
-                GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutBoolean(PrefRewind, _host.RewindEnabled)!.Apply();
-                _controls.Invalidate();
-                break;
-            case 4:
-                _showFps = !_showFps;
-                GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutBoolean(PrefFps, _showFps)!.Apply();
-                _fpsText.Visibility = _showFps ? ViewStates.Visible : ViewStates.Invisible;
-                ScheduleFps();
-                break;
-        }
-}
+        _showFps = on;
+        Store.Edit()!.PutBoolean(PrefFps, on)!.Apply();
+        _fpsText.Visibility = on ? ViewStates.Visible : ViewStates.Invisible;
+        ScheduleFps();
+    }
+
+    string RunAheadHint => _host.RunAhead == 0
+        ? "Run-ahead hides input lag by emulating extra frames ahead."
+        : "Run-ahead " + _host.RunAhead + ": " + (_host.RunAhead + 1) + "x emulation CPU per frame (more battery; lower it if the game slows down).";
 
     static string DevName(PortDevice d) => d switch
     {
@@ -416,27 +317,39 @@ public partial class MainActivity : Activity
         _controls.Invalidate();
     }
 
-    void OnInputMenu(int id)
+    /// <summary>Turbo rates offered by the menu stepper (presses per second; the period is 60 / rate frames).</summary>
+    static readonly int[] TurboRates = { 5, 6, 10, 12, 15, 20, 30 };
+
+    void SetPortDevice(int port, PortDevice d)
     {
-        var p = GetSharedPreferences(Prefs, FileCreationMode.Private)!;
         var c = _host.Nes.InputConfig;
-        switch (id)
-        {
-            case 800: c.Port1 = (PortDevice)(((int)c.Port1 + 1) % 5); SetInputConfig(c, true); break;
-            case 801: c.Port2 = (PortDevice)(((int)c.Port2 + 1) % 5); SetInputConfig(c, true); break;
-            case 802: c.Expansion = (ExpansionDevice)(((int)c.Expansion + 1) % 3); SetInputConfig(c, true); break;
-            case 803: c.FourScore = !c.FourScore; SetInputConfig(c, true); break;
-            case 804: _autoDev = !_autoDev; p.Edit()!.PutBoolean(PrefAutoDev, _autoDev)!.Apply(); break;
-            case 805:
-                _turboRate = _turboRate switch { 30 => 20, 20 => 15, 15 => 10, _ => 30 };
-                _host.Sampler.TurboPeriod = TurboPeriod();
-                p.Edit()!.PutInt(PrefTurbo, _turboRate)!.Apply();
-                Toast.MakeText(this, "Turbo rate " + _turboRate + " / s", ToastLength.Short)!.Show();
-                break;
-            case 806: _showTurbo = _controls.ShowTurbo = !_showTurbo; p.Edit()!.PutBoolean(PrefShowTurbo, _showTurbo)!.Apply(); _controls.Invalidate(); break;
-            case 807: _micBtn = _controls.MicVisible = !_micBtn; p.Edit()!.PutBoolean(PrefMic, _micBtn)!.Apply(); _controls.Invalidate(); break;
-        }
+        if (port == 1) c.Port1 = d; else c.Port2 = d;
+        SetInputConfig(c, true);
     }
+
+    void SetExpansion(ExpansionDevice d) { var c = _host.Nes.InputConfig; c.Expansion = d; SetInputConfig(c, true); }
+    void SetFourScore(bool on) { var c = _host.Nes.InputConfig; c.FourScore = on; SetInputConfig(c, true); }
+    void SetAutoDevices(bool on) { _autoDev = on; Store.Edit()!.PutBoolean(PrefAutoDev, on)!.Apply(); }
+
+    void SetTurboRate(int rate)
+    {
+        _turboRate = rate;
+        _host.Sampler.TurboPeriod = TurboPeriod();
+        Store.Edit()!.PutInt(PrefTurbo, rate)!.Apply();
+    }
+
+    /// <summary>Next / previous entry of <see cref="TurboRates"/> from the current rate.</summary>
+    void StepTurboRate(int dir)
+    {
+        int i = 0;
+        while (i < TurboRates.Length - 1 && TurboRates[i] < _turboRate) i++;
+        if (dir < 0 && TurboRates[i] >= _turboRate) i--;
+        else if (dir > 0 && TurboRates[i] <= _turboRate) i++;
+        SetTurboRate(TurboRates[Math.Clamp(i, 0, TurboRates.Length - 1)]);
+    }
+
+    void SetShowTurbo(bool on) { _showTurbo = _controls.ShowTurbo = on; Store.Edit()!.PutBoolean(PrefShowTurbo, on)!.Apply(); _controls.Invalidate(); }
+    void SetMicButton(bool on) { _micBtn = _controls.MicVisible = on; Store.Edit()!.PutBoolean(PrefMic, on)!.Apply(); _controls.Invalidate(); }
 
     /// <summary>After a ROM load: devices from the header / known titles, else the user's own selection.</summary>
     void AutoSelectDevices()
@@ -666,12 +579,14 @@ public partial class MainActivity : Activity
 
     public override bool DispatchKeyEvent(KeyEvent? e)
     {
-        // While the popup menu is open it gets D-pad/A navigation; game input is paused.
-        if (e != null && !_menuOpen)
+        // While the menu panel is open it gets D-pad/A/B navigation (MenuPanelKey); no game input.
+        if (e != null && _menuOpen) return MenuPanelKey(e) || base.DispatchKeyEvent(e);
+        if (e != null && _swallowUp.Count > 0 && e.Action == KeyEventActions.Up && _swallowUp.Remove(e.KeyCode)) return true;
+        if (e != null)
         {
             if (e.KeyCode == Keycode.Menu && e.Action != KeyEventActions.Multiple)
             {
-                if (e.Action == KeyEventActions.Down && e.RepeatCount == 0) ShowMenu(_menuButton);
+                if (e.Action == KeyEventActions.Down && e.RepeatCount == 0) OpenMenu();
                 return true;
             }
             if (GamepadInput.HandleKey(e)) return true;
