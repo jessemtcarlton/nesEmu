@@ -154,11 +154,15 @@ sealed class WasapiOutput : IDisposable
             if (dev.Activate(ref iid, CLSCTX_ALL, IntPtr.Zero, out var o) != 0) return false;
             var client = (IAudioClient)o;
             if (client.GetMixFormat(out mix) != 0) return false;
-            int ch = Marshal.ReadInt16(mix, 2);
+            int mixCh = Marshal.ReadInt16(mix, 2);
             int mixRate = Marshal.ReadInt32(mix, 4);
-            int mask = Marshal.ReadInt16(mix, 0) == unchecked((short)0xFFFE) ? Marshal.ReadInt32(mix, 20) : (ch == 2 ? 3 : ch == 1 ? 4 : 0);
             if (rate == 0) rate = mixRate;
-            // float32, the mix format's channel layout, our rate
+            // Always a plain stereo stream (front left + right), like any other app: Windows maps it onto the device layout.
+            // Copying the mono signal into every channel of a 5.1/7.1 mix format put full-range audio into the LFE and
+            // surround channels, which bass management / virtual surround then filtered and mixed into a thin, wrong sound
+            // (pulse channels seemed to be missing).
+            int ch = 2, mask = 3;
+            // float32 stereo, our rate
             fmt = Marshal.AllocHGlobal(40);
             Marshal.WriteInt16(fmt, 0, unchecked((short)0xFFFE));
             Marshal.WriteInt16(fmt, 2, (short)ch);
@@ -170,7 +174,7 @@ sealed class WasapiOutput : IDisposable
             Marshal.WriteInt16(fmt, 18, 32);
             Marshal.WriteInt32(fmt, 20, mask);
             Marshal.Copy(FloatSubtype.ToByteArray(), 0, fmt + 24, 16);
-            uint flags = EVENTCALLBACK | (rate != mixRate ? AUTOCONVERTPCM | SRC_DEFAULT_QUALITY : 0);
+            uint flags = EVENTCALLBACK | (rate != mixRate || ch != mixCh ? AUTOCONVERTPCM | SRC_DEFAULT_QUALITY : 0);
             if (client.Initialize(SHARED, flags, BufferDuration, 0, fmt, IntPtr.Zero) != 0) return false;
             if (client.SetEventHandle(_event.SafeWaitHandle.DangerousGetHandle()) != 0) return false;
             client.GetBufferSize(out _bufferFrames);
