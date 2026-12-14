@@ -87,6 +87,7 @@ public sealed class MainForm : Form
         var file = new ToolStripMenuItem("&File");
         var open = new ToolStripMenuItem("&Open ROM...", null, (_, _) => OpenDialog()) { ShortcutKeys = Keys.Control | Keys.O };
         file.DropDownItems.Add(open);
+        file.DropDownItems.Add(new ToolStripMenuItem("Open ROM with &patch...", null, (_, _) => OpenWithPatchDialog()));
         file.DropDownItems.Add(_recent);
         file.DropDownItems.Add(new ToolStripSeparator());
         file.DropDownItems.Add(new ToolStripMenuItem("&Save State", null, (_, _) => DoSaveState()) { ShortcutKeys = Keys.F5 });
@@ -174,6 +175,13 @@ public sealed class MainForm : Form
         view.DropDownItems.Add(_integer);
         view.DropDownItems.Add(_showFps);
         view.DropDownItems.Add(PaletteUi.BuildMenu(this, _settings));
+        var noLimit = new ToolStripMenuItem("Remove &sprite limit (reduce flicker)") { CheckOnClick = true, Checked = _settings.RemoveSpriteLimit };
+        Host.RemoveSpriteLimit = _settings.RemoveSpriteLimit;
+        noLimit.Click += (_, _) => { Host.RemoveSpriteLimit = _settings.RemoveSpriteLimit = noLimit.Checked; };
+        view.DropDownItems.Add(noLimit);
+
+        var tools = new ToolStripMenuItem("&Tools");
+        tools.DropDownItems.Add(new ToolStripMenuItem("&Cheats...", null, (_, _) => { using var f = new CheatsForm(Host); f.ShowDialog(this); }));
 
         var dbg = new ToolStripMenuItem("&Debug");
         dbg.DropDownItems.Add(new ToolStripMenuItem("&Debugger...", null, (_, _) => ShowDebugger()) { ShortcutKeys = Keys.Control | Keys.D });
@@ -194,7 +202,7 @@ public sealed class MainForm : Form
         }
         SetZapper(_settings.ZapperPort);
 
-        _menu.Items.AddRange(new ToolStripItem[] { file, emu, view, input, dbg });
+        _menu.Items.AddRange(new ToolStripItem[] { file, emu, view, input, tools, dbg });
     }
 
     // ------------------------------------------------------------------ save states
@@ -317,11 +325,21 @@ public sealed class MainForm : Form
         if (dlg.ShowDialog(this) == DialogResult.OK) OpenRom(dlg.FileName);
     }
 
-    public bool OpenRom(string path)
+    void OpenWithPatchDialog()
+    {
+        using var rom = new OpenFileDialog { Filter = "NES ROMs (*.nes;*.zip)|*.nes;*.zip|All files (*.*)|*.*", Title = "Open ROM (step 1 of 2: ROM)" };
+        if (rom.ShowDialog(this) != DialogResult.OK) return;
+        using var patch = new OpenFileDialog { Filter = "Patches (*.ips;*.ups;*.bps)|*.ips;*.ups;*.bps|All files (*.*)|*.*", Title = "Open ROM (step 2 of 2: patch)" };
+        if (patch.ShowDialog(this) != DialogResult.OK) return;
+        OpenRom(rom.FileName, patch.FileName);
+    }
+
+    public bool OpenRom(string path, string? patchPath = null)
     {
         try
         {
-            Host.LoadRom(path);
+            Host.LoadRom(path, patchPath);
+            _statusLabel.Text = Host.PatchStatus ?? "";
         }
         catch (NotSupportedException ex)
         {

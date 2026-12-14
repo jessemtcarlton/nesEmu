@@ -18,6 +18,8 @@ public sealed class Settings
     public int ZapperPort { get; set; }
     /// <summary>Rewind (hold Backspace) enabled.</summary>
     public bool RewindEnabled { get; set; } = true;
+    /// <summary>Draw more than 8 sprites per scanline (reduces flicker; flags/timing unchanged).</summary>
+    public bool RemoveSpriteLimit { get; set; }
 
     /// <summary>Palette id (see NesCore.Palettes), custom .pal path and NTSC generator parameters.</summary>
     public int PaletteId { get; set; }

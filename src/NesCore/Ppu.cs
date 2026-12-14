@@ -66,6 +66,10 @@ public sealed partial class Ppu
     bool _lineSprite0;
     readonly byte[] _sprLo = new byte[8], _sprHi = new byte[8], _sprAttr = new byte[8], _sprX = new byte[8];
     int _sprAddr;
+    /// <summary>User option: draw every in-range sprite (up to 64 per line) instead of the hardware's 8. Flags/timing still use the real 8.</summary>
+    [NonState] public bool RemoveSpriteLimit;
+    [NonState] readonly byte[] _exLo = new byte[56], _exHi = new byte[56], _exAttr = new byte[56], _exX = new byte[56];
+    [NonState] int _exCount;
 
     // mask derived
     int _greyMask = 0x3F, _emph;
@@ -190,8 +194,12 @@ public sealed partial class Ppu
             if (dot == 257)
             {
                 V = (ushort)((V & ~0x041F) | (T & 0x041F));
-                if (pre) { _lineSprites = 0; _lineSprite0 = false; }
-                else { _lineSprites = _evalCount; _lineSprite0 = _evalSprite0; }
+                if (pre) { _lineSprites = 0; _lineSprite0 = false; _exCount = 0; }
+                else
+                {
+                    _lineSprites = _evalCount; _lineSprite0 = _evalSprite0;
+                    _exCount = RemoveSpriteLimit && _evalCount == 8 ? BuildExtraSprites(sl) : 0;
+                }
             }
             else if (pre && dot >= 280 && dot <= 304)
             {
@@ -311,6 +319,19 @@ public sealed partial class Ppu
                     }
                 }
             }
+            if (sprPix == 0 && _exCount != 0 && (mask & 0x10) != 0 && (x >= 8 || (mask & 4) != 0))
+            {
+                for (int i = 0; i < _exCount; i++)
+                {
+                    int off = x - _exX[i];
+                    if ((uint)off < 8)
+                    {
+                        int b = 7 - off;
+                        int p = (((_exHi[i] >> b) & 1) << 1) | ((_exLo[i] >> b) & 1);
+                        if (p != 0) { sprPix = p; sprAttr = _exAttr[i]; break; }
+                    }
+                }
+            }
             if (sprPix != 0 && (bgPix == 0 || (sprAttr & 0x20) == 0)) idx = 0x10 | ((sprAttr & 3) << 2) | sprPix;
             else if (bgPix != 0) idx = (bgPal << 2) | bgPix;
             else idx = 0;
@@ -396,6 +417,33 @@ public sealed partial class Ppu
             _evalSprite0 = _sprite0Added;
             _evalCount = Math.Min(_secAddr >> 2, 8);
         }
+    }
+
+    /// <summary>
+    /// Sprite-limit removal: scans all of OAM for sprites in range of line <paramref name="sl"/> and loads the 9th and later into
+    /// the extra slots (side-effect-free CHR reads, so mapper A12/latch behaviour is untouched). Returns the extra count.
+    /// </summary>
+    int BuildExtraSprites(int sl)
+    {
+        bool tall = (Ctrl & 0x20) != 0;
+        int height = tall ? 16 : 8, found = 0, n = 0;
+        var m = _nes.Mapper;
+        for (int k = 0; k < 64 && n < 56; k++)
+        {
+            int y = Oam[k * 4];
+            if (sl < y || sl >= y + height) continue;
+            if (found++ < 8) continue;
+            int tile = Oam[k * 4 + 1], attr = Oam[k * 4 + 2];
+            int row = sl - y;
+            if ((attr & 0x80) != 0) row = (tall ? 15 : 7) - row;
+            int addr = tall ? ((tile & 1) << 12) + ((tile & 0xFE) << 4) + ((row & 8) << 1) + (row & 7)
+                            : ((Ctrl & 8) << 9) + (tile << 4) + row;
+            byte lo = m.ChrPeek((ushort)addr), hi = m.ChrPeek((ushort)(addr + 8));
+            if ((attr & 0x40) != 0) { lo = ReverseBits[lo]; hi = ReverseBits[hi]; }
+            _exLo[n] = lo; _exHi[n] = hi; _exAttr[n] = (byte)attr; _exX[n] = Oam[k * 4 + 3];
+            n++;
+        }
+        return n;
     }
 
     /// <summary>Sprite fetch phase, i = dot - 257 (0..63).</summary>
