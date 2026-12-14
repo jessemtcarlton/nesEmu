@@ -14,6 +14,8 @@ public abstract class A12IrqMapper : BankedMapper
 
     /// <summary>Whether A12 edges clock the counter (RAMBO-1 can switch to CPU-cycle mode).</summary>
     protected virtual bool A12ClocksCounter => true;
+    /// <summary>A rising A12 edge counts only after A12 was low for at least this many PPU dots.</summary>
+    protected virtual int A12MinLowDots => 10;
 
     public override void PpuAddressChanged(ushort addr)
     {
@@ -22,7 +24,7 @@ public abstract class A12IrqMapper : BankedMapper
             if (!_a12High)
             {
                 _a12High = true;
-                if (A12ClocksCounter && PpuTime - _a12LowTime >= 10) ClockIrq();
+                if (A12ClocksCounter && PpuTime - _a12LowTime >= A12MinLowDots) ClockIrq();
             }
         }
         else if (_a12High)
@@ -74,12 +76,17 @@ public sealed class MapperTc0190 : A12IrqMapper
     }
 }
 
-/// <summary>Tengen RAMBO-1 (mapper 64), including the CPU-cycle IRQ mode (clock every 4 CPU cycles).</summary>
+/// <summary>
+/// Tengen RAMBO-1 (mapper 64), including the CPU-cycle IRQ mode (clock every 4 CPU cycles).
+/// The /IRQ output lags the counter reaching zero: by 2 CPU cycles after an A12 clock, 1 after a CPU-mode clock
+/// (as in Mesen 2; Klax and Skull &amp; Crossbones depend on it). Switching from CPU to A12 mode lets one more
+/// prescaler clock through ("more than four CPU cycles before the switch takes place", FHorse).
+/// </summary>
 public sealed class Mapper064 : A12IrqMapper
 {
     readonly int[] _r = new int[16];
-    int _cmd, _prescaler;
-    bool _cycleMode;
+    int _cmd, _prescaler, _irqDelay;
+    bool _cycleMode, _forceClock;
 
     public Mapper064(Nes nes, Cartridge cart) : base(nes, cart)
     {
@@ -90,6 +97,7 @@ public sealed class Mapper064 : A12IrqMapper
     }
     public override string Name => "Tengen RAMBO-1";
     protected override bool A12ClocksCounter => !_cycleMode;
+    protected override int A12MinLowDots => 30;
 
     protected override void WriteReg(ushort addr, byte value)
     {
@@ -99,7 +107,12 @@ public sealed class Mapper064 : A12IrqMapper
             case 0x8001: _r[_cmd & 0xF] = value; Update(); break;
             case 0xA000: MirrorHv((value & 1) != 0); break;
             case 0xC000: IrqLatch = value; break;
-            case 0xC001: _cycleMode = (value & 1) != 0; IrqReload = true; _prescaler = 0; break;
+            case 0xC001:
+                if (_cycleMode && (value & 1) == 0) _forceClock = true;
+                _cycleMode = (value & 1) != 0;
+                if (_cycleMode) _prescaler = 0;
+                IrqReload = true;
+                break;
             case 0xE000: IrqEnabled = false; IrqPending = false; break;
             case 0xE001: IrqEnabled = true; break;
         }
@@ -107,16 +120,19 @@ public sealed class Mapper064 : A12IrqMapper
 
     public override void CpuCycle()
     {
-        if (!_cycleMode) return;
-        if (++_prescaler >= 4) { _prescaler = 0; ClockIrq(); }
+        if (_irqDelay > 0 && --_irqDelay == 0) IrqPending = true;
+        if (!_cycleMode && !_forceClock) return;
+        if (++_prescaler >= 4) { _prescaler = 0; _forceClock = false; Clock(1); }
     }
 
-    protected override void ClockIrq()
+    protected override void ClockIrq() => Clock(2);
+
+    void Clock(int irqDelay)
     {
-        if (IrqReload) { IrqCounter = IrqLatch == 0 ? 0 : IrqLatch + 1; IrqReload = false; }
+        if (IrqReload) { IrqCounter = IrqLatch <= 1 ? IrqLatch : IrqLatch + 1; IrqReload = false; }
         else if (IrqCounter == 0) IrqCounter = IrqLatch;
         else IrqCounter--;
-        if (IrqCounter == 0 && IrqEnabled) IrqPending = true;
+        if (IrqCounter == 0 && IrqEnabled) _irqDelay = irqDelay;
     }
 
     void Update()

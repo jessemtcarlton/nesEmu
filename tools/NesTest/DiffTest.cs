@@ -474,7 +474,8 @@ end, emu.eventType.endFrame)
         if (kc == n && ours.Count == mesen.Count) { sb.Append("  traces identical (registers, cycles, PPU position)\n"); return sb.ToString(); }
         if (kc < k) { sb.Append($"  first timing mismatch (cycle count / PPU position) at instruction {kc}, first register mismatch at {k}\n"); k = kc; }
         else sb.Append($"  first register mismatch at instruction {k}\n");
-        for (int i = Math.Max(0, k - 12); i < Math.Min(n, k + 4); i++)
+        int ctx = int.TryParse(Environment.GetEnvironmentVariable("NESDIFF_TRACE_CONTEXT"), out int c) ? c : 12;
+        for (int i = Math.Max(0, k - ctx); i < Math.Min(n, k + 4); i++)
             sb.Append($"  {(i == k ? ">" : " ")} ours  {ours[i]}\n  {(i == k ? ">" : " ")} mesen {mesen[i]}\n");
         return sb.ToString();
     }
