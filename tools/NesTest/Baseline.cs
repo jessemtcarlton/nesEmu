@@ -83,7 +83,7 @@ static class Baseline
         var res = new ConcurrentDictionary<string, JsonObject>();
         var sw = Stopwatch.StartNew();
         int missing = 0;
-        Parallel.ForEach(ids, new ParallelOptions { MaxDegreeOfParallelism = jobs }, id =>
+        Limits.ForEach(ids, jobs, id =>
         {
             var p = roots.Resolve(id);
             if (p == null || !File.Exists(p)) { Interlocked.Increment(ref missing); Console.WriteLine($"missing {id}"); return; }
@@ -114,7 +114,7 @@ static class Baseline
         int same = 0, changed = 0, missing = 0;
         var report = new ConcurrentBag<string>();
         var sw = Stopwatch.StartNew();
-        Parallel.ForEach(entries, new ParallelOptions { MaxDegreeOfParallelism = jobs }, e =>
+        Limits.ForEach(entries, jobs, e =>
         {
             var (id, exp) = e;
             var p = roots.Resolve(id);
@@ -154,7 +154,7 @@ static class Baseline
             : new List<string>();
         Console.WriteLine($"pick: scanning {top.Count} top-level zips + {goodFiles.Count} GoodNES [!] dumps");
         var probe = new ConcurrentBag<(string path, bool isTop, int mapper)>();
-        Parallel.ForEach(top.Select(p => (p, true)).Concat(goodFiles.Select(p => (p, false))), new ParallelOptions { MaxDegreeOfParallelism = jobs }, t =>
+        Limits.ForEach(top.Select(p => (p, true)).Concat(goodFiles.Select(p => (p, false))), jobs, t =>
         {
             try
             {
