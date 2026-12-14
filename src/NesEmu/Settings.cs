@@ -13,6 +13,15 @@ public sealed class Settings
     /// <summary>Rewind (hold Backspace) enabled.</summary>
     public bool RewindEnabled { get; set; } = true;
 
+    /// <summary>Palette id (see NesCore.Palettes), custom .pal path and NTSC generator parameters.</summary>
+    public int PaletteId { get; set; }
+    public string PaletteFile { get; set; } = "";
+    public double NtscHue { get; set; }
+    public double NtscSaturation { get; set; } = 1;
+    public double NtscBrightness { get; set; }
+    public double NtscContrast { get; set; } = 1;
+    public double NtscGamma { get; set; } = 1;
+
     static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "NesEmu");
     static string FilePath => Path.Combine(Dir, "settings.json");
     public static string SaveDir => Path.Combine(Dir, "saves");

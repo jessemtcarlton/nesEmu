@@ -50,7 +50,7 @@ public sealed class GameLayout : FrameLayout
                            ConfigChanges.ScreenLayout | ConfigChanges.KeyboardHidden | ConfigChanges.Keyboard |
                            ConfigChanges.Navigation | ConfigChanges.UiMode | ConfigChanges.Density | ConfigChanges.LayoutDirection,
     ScreenOrientation = ScreenOrientation.Unspecified)]
-public class MainActivity : Activity
+public partial class MainActivity : Activity
 {
     const int RequestOpen = 1;
     const string Prefs = "nesemu", PrefUri = "last_uri", PrefFps = "show_fps", PrefRewind = "rewind";
@@ -82,6 +82,7 @@ public class MainActivity : Activity
             Window.Attributes = lp;
         }
         _showFps = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefFps, false);
+        ApplySavedPalette();
 
         _host = new EmulatorHost(_input, FilesDir!.AbsolutePath);
         NesAndroid.Debug.DebugHub.Host = _host;
@@ -197,6 +198,7 @@ public class MainActivity : Activity
         m.Add(0, 7, 3, "Rewind enabled")!.SetCheckable(true)!.SetChecked(_host.RewindEnabled);
         m.Add(0, 9, 6, "Controllers…");
         m.Add(0, 8, 7, "Debug");
+        BuildPaletteMenu(m);
         var ss = m.AddSubMenu(0, 5, 4, "Save State")!;
         var ls = m.AddSubMenu(0, 6, 5, "Load State")!;
         for (int i = 1; i <= 3; i++) { ss.Add(0, 10 + i, i, "Slot " + i)!.SetEnabled(_host.IsLoaded); ls.Add(0, 20 + i, i, "Slot " + i)!.SetEnabled(_host.IsLoaded); }
@@ -206,6 +208,7 @@ public class MainActivity : Activity
             {
                 case 1: OpenRomPicker(); break;
                 case 9: StartActivity(new Intent(this, typeof(ControllerSetupActivity))); break;
+                case >= 40 and <= 49: case >= 400 and <= 499: HandlePaletteMenu(e.Item.ItemId); break;
                 case 8: StartActivity(new Intent(this, typeof(NesAndroid.Debug.DebugActivity))); break;
                 case 2: _host.Reset(); break;
                 case 3: _host.UserPaused = !_host.UserPaused; break;
@@ -269,6 +272,7 @@ public class MainActivity : Activity
     protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
     {
         base.OnActivityResult(requestCode, resultCode, data);
+        if (HandlePaletteResult(requestCode, resultCode, data)) return;
         if (requestCode != RequestOpen || resultCode != Result.Ok || data?.Data == null) return;
         var uri = data.Data;
         try { ContentResolver!.TakePersistableUriPermission(uri, ActivityFlags.GrantReadUriPermission); } catch { }

@@ -144,7 +144,7 @@ public sealed class PatternViewerForm : ViewerForm
     protected override void RefreshView()
     {
         var ppu = Nes.Ppu;
-        for (int i = 0; i < 64; i++) _sysPal[i] = (int)(Ppu.SystemPalette[i] | 0xFF000000u);
+        for (int i = 0; i < 64; i++) _sysPal[i] = (int)(ppu.Colorize(i) | 0xFF000000u);
         Array.Copy(ppu.PaletteRam, _pal, 32);
         Array.Copy(ppu.Oam, _oam, 256);
         _ctrl = ppu.Ctrl;

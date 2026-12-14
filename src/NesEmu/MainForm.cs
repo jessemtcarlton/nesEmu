@@ -30,6 +30,7 @@ public sealed class MainForm : Form
         Host = host;
         _settings = settings;
         Text = "NesEmu";
+        PaletteUi.ApplySettings(settings);
         KeyPreview = true;
         AllowDrop = true;
 
@@ -126,7 +127,9 @@ public sealed class MainForm : Form
         Host.RewindEnabled = _settings.RewindEnabled;
         rewind.Click += (_, _) => { Host.RewindEnabled = _settings.RewindEnabled = rewind.Checked; };
         emu.DropDownItems.Add(rewind);
-        emu.DropDownOpening += (_, _) => { _frameAdvance.Enabled = Host.Paused; UpdatePauseText(); };
+        var vsDip = PaletteUi.BuildVsItem(this, () => Host.Nes.Vs);
+        emu.DropDownItems.Add(vsDip);
+        emu.DropDownOpening += (_, _) => { vsDip.Enabled = Host.Nes.Vs != null; _frameAdvance.Enabled = Host.Paused; UpdatePauseText(); };
 
         var view = new ToolStripMenuItem("&View");
         var scale = new ToolStripMenuItem("&Scale");
@@ -144,6 +147,7 @@ public sealed class MainForm : Form
         _showFps.Click += (_, _) => { _display.ShowFps = _showFps.Checked; _settings.ShowFps = _showFps.Checked; _display.Invalidate(); };
         view.DropDownItems.Add(_integer);
         view.DropDownItems.Add(_showFps);
+        view.DropDownItems.Add(PaletteUi.BuildMenu(this, _settings));
 
         var dbg = new ToolStripMenuItem("&Debug");
         dbg.DropDownItems.Add(new ToolStripMenuItem("&Debugger...", null, (_, _) => ShowDebugger()) { ShortcutKeys = Keys.Control | Keys.D });

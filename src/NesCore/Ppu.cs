@@ -315,7 +315,7 @@ public sealed partial class Ppu
             else if (bgPix != 0) idx = (bgPal << 2) | bgPix;
             else idx = 0;
         }
-        FrameBuffer[sl * Width + x] = ColorTable[_emph | (PaletteRam[idx] & _greyMask)];
+        FrameBuffer[sl * Width + x] = _colors[_emph | (PaletteRam[idx] & _greyMask)];
     }
 
     // =====================================================================================
@@ -469,6 +469,7 @@ public sealed partial class Ppu
 
     public byte ReadRegister(ushort addr)
     {
+        if (_swap2005 && (addr & 6) == 0) addr ^= 1;
         switch (addr & 7)
         {
             case 2:
@@ -541,6 +542,7 @@ public sealed partial class Ppu
 
     public void WriteRegister(ushort addr, byte value)
     {
+        if (_swap2005 && (addr & 6) == 0) addr ^= 1;
         SetLatch(value, 0xFF);
         switch (addr & 7)
         {

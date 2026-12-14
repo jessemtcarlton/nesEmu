@@ -28,6 +28,9 @@ public abstract class Mapper
 
     public virtual void Reset(bool hard) { }
 
+    /// <summary>CPU write to $4016 (controller strobe port); used by Vs. System boards (mapper 99) for bank switching.</summary>
+    public virtual void Write4016(byte value) { }
+
     // ---------------- CPU side ----------------
     /// <summary>Read $4020-$FFFF. Return -1 for open bus.</summary>
     public abstract int CpuRead(ushort addr);

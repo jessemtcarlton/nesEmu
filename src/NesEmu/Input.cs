@@ -32,6 +32,16 @@ public sealed class Input
     public bool FastForwardHeld => AppActive() && Down(Keys.Tab);
     public bool RewindHeld => AppActive() && Down(Keys.Back);
 
+    /// <summary>Vs. System front panel: F2/F3 = coin 1/2 (held), F4 = service.</summary>
+    public void ApplyVs(VsSystem? vs)
+    {
+        if (vs == null) return;
+        bool act = AppActive();
+        vs.SetCoin(0, act && Down(Keys.F2));
+        vs.SetCoin(1, act && Down(Keys.F3));
+        vs.Service = act && Down(Keys.F4);
+    }
+
     static byte Keyboard()
     {
         if (!AppActive()) return 0;

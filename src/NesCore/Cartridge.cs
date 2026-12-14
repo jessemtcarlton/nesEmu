@@ -3,7 +3,7 @@
 public enum MirrorMode { Horizontal, Vertical, SingleScreenA, SingleScreenB, FourScreen }
 
 /// <summary>iNES / NES 2.0 cartridge image.</summary>
-public sealed class Cartridge
+public sealed partial class Cartridge
 {
     [NonState] public byte[] Prg = Array.Empty<byte>();
     public byte[] Chr = Array.Empty<byte>();
@@ -112,6 +112,8 @@ public sealed class Cartridge
             c.Chr = new byte[chrSize];
             Array.Copy(data, offset, c.Chr, 0, Math.Min(chrSize, Math.Max(0, data.Length - offset)));
         }
+
+        c.ParseConsole(data, offset + chrSize);
 
         // Region: NES 2.0 byte 12 (1 = PAL), iNES byte 9 bit 0, or a few PAL-only homebrew ROMs whose header says nothing.
         // (The "PRG+CHR" CRC32 below identifies ROMs that are cycle-timed for 106.56-cycle PAL scanlines.)
