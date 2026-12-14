@@ -14,10 +14,21 @@ public static class FdsDisk
     /// <summary>True for an fwNES "FDS\x1A" header.</summary>
     public static bool HasHeader(byte[] d) => d.Length >= 16 && d[0] == 'F' && d[1] == 'D' && d[2] == 'S' && d[3] == 0x1A;
 
+    static bool HvcAt(byte[] d, int o)
+    {
+        const string Sig = "*NINTENDO-HVC*";
+        if (d.Length < o + 15 + 0x40 || d[o] != 1) return false;
+        for (int i = 0; i < Sig.Length; i++) if (d[o + 1 + i] != Sig[i]) return false;
+        return true;
+    }
+    /// <summary>A raw disk image (side starts with the 0x01 "*NINTENDO-HVC*" block) preceded by a 16-byte junk header (e.g. a ".nes"-named FDS conversion).</summary>
+    static bool RawWithJunkHeader(byte[] d) => !HasHeader(d) && !(d.Length >= 4 && d[0] == 'N' && d[1] == 'E' && d[2] == 'S' && d[3] == 0x1A) && !HvcAt(d, 0) && HvcAt(d, 16);
+
     public static bool LooksLikeDisk(byte[] d, string? name)
     {
         if (HasHeader(d)) return true;
         if (d.Length >= 4 && d[0] == 'N' && d[1] == 'E' && d[2] == 'S' && d[3] == 0x1A) return false;
+        if (HvcAt(d, 0) || RawWithJunkHeader(d)) return true;
         var ext = System.IO.Path.GetExtension(name ?? "").ToLowerInvariant();
         return ext == ".fds" || ext == ".qd";
     }
@@ -25,7 +36,7 @@ public static class FdsDisk
     /// <summary>Splits an .fds (optionally headered) or .qd (65536-byte sides) image into 65500-byte sides.</summary>
     public static byte[][] ParseSides(byte[] d)
     {
-        int off = HasHeader(d) ? 16 : 0;
+        int off = HasHeader(d) || RawWithJunkHeader(d) ? 16 : 0;
         int len = d.Length - off;
         int stride = SideSize;
         if (!HasHeader(d) && len % SideSize != 0 && len % 65536 == 0) stride = 65536;

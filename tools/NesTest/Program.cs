@@ -36,6 +36,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "audioviewtest" => AudioViewTest.Run(),
     "fdstest" => FdsTest.Run(args),
     "mappertest" => MapperTest.Run(),
+    "uniftest" => UnifTest.Run(),
     "ssbench" => RewindTest.Bench(args),
     "rewindtest" => RewindTest.Run(args),
     "debugtest" => DebugTest.Run(args),
