@@ -27,9 +27,12 @@ public class ControllerSetupActivity : Activity
         float d = Resources!.DisplayMetrics!.Density;
         int p4 = (int)(4 * d), p8 = (int)(8 * d);
         var root = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical };
-        root.SetBackgroundColor(UiUtil.Bg);
-        root.SetFitsSystemWindows(true);
         root.SetPadding(p8, p8, p8, p8);
+        // fitsSystemWindows replaces a view's own padding with the insets, so it goes on an outer frame.
+        var frame = new FrameLayout(this);
+        frame.SetBackgroundColor(UiUtil.Bg);
+        frame.SetFitsSystemWindows(true);
+        frame.AddView(root, new FrameLayout.LayoutParams(-1, -1));
 
         var title = UiUtil.Mono(this, 16);
         title.Text = "Controller setup";
@@ -81,9 +84,15 @@ public class ControllerSetupActivity : Activity
             GamepadInput.SaveMap(_player);
             Refresh();
         };
-        root.AddView(reset, new LinearLayout.LayoutParams(-1, -2));
+        var bottom = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
+        bottom.AddView(reset, new LinearLayout.LayoutParams(0, -2, 1f) { RightMargin = p4 });
+        // Explicit exit so a controller-only user doesn't depend on the pad mapping a button to system Back.
+        var done = UiUtil.Btn(this, "Done");
+        done.Click += (_, _) => Finish();
+        bottom.AddView(done, new LinearLayout.LayoutParams(0, -2, 1f));
+        root.AddView(bottom, new LinearLayout.LayoutParams(-1, -2));
 
-        SetContentView(root);
+        SetContentView(frame);
         Refresh();
     }
 
