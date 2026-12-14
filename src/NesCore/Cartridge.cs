@@ -13,7 +13,13 @@ public sealed partial class Cartridge
     public MirrorMode Mirroring;
     public bool HasBattery;
     public int PrgRamSize = 0x2000;
-    public bool HasPrgRam = true;
+    /// <summary>
+    /// False when the board has no PRG-RAM at $6000-$7FFF: reads there return open bus and writes are ignored
+    /// (BankedMapper / NROM). Cleared for NES 2.0 headers that declare no PRG-RAM and for the iNES 1.0 dumps in
+    /// <see cref="NoPrgRamCrc"/>; iNES 1.0 cannot express it, so everything else keeps 8 KB (test ROMs on NROM/CNROM
+    /// boards report through $6000). A game database may override it before the mapper runs.
+    /// </summary>
+    [NonState] public bool HasPrgRam = true;
     public bool IsNes20;
     /// <summary>NES 2.0 header byte 15: default expansion/input device (0 = unspecified, also for iNES 1.0).</summary>
     public byte DefaultInputDevice;
