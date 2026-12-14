@@ -67,6 +67,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "shaders" => ShaderDump.Run(args),
     "runaheadtest" => RunAheadTest.Run(args),
     "accuracycoin" => AccuracyCoinTest.Run(args),
+    "libtest" => LibraryTest.Run(args),
     "testsuite" => TestSuite.Run(args, (rom, frames) => RunBlargg(rom, frames, null)),
     _ => Usage(),
 };

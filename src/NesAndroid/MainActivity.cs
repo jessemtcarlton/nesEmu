@@ -646,7 +646,7 @@ public partial class MainActivity : Activity
             if (explicitPatch != null) prefs.Edit()!.PutString("patch_" + name, explicitPatch.ToString())!.Apply();
             _romUri = uri;
             if (_host.PatchStatus != null) Toast.MakeText(this, _host.PatchStatus, ToastLength.Short)!.Show();
-            LibraryStore.Touch(this, uri.ToString()!, name);
+            LibraryStore.Touch(this, uri.ToString()!, name, NesCore.Library.RomIndex.KeyForRom(bytes));
             AutoSelectDevices();
             UpdateOpenButton();
             return true;

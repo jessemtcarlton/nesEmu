@@ -4,24 +4,29 @@ using Android.Content.PM;
 using Android.Graphics;
 using Android.OS;
 using Android.Views;
+using Android.Views.InputMethods;
 using Android.Widget;
 using NesAndroid.Debug;
+using NesCore.Library;
 
 namespace NesAndroid;
 
 /// <summary>
-/// Game library: recently played ROMs plus ROMs found in user-added folders (ACTION_OPEN_DOCUMENT_TREE).
-/// Tap = play (returns the uri to MainActivity), long-press = remove. Optional box art: image with the same base name next to the ROM.
+/// Game library: favourites, recently played ROMs and ROMs found in user-added folders (ACTION_OPEN_DOCUMENT_TREE).
+/// A folder with an index.csv (the Definitive set, tools/romset/definitive.py) is read through the shared NesCore RomIndex:
+/// titles from the index, category / region chips, search. Other folders are scanned as before.
+/// Tap = play (returns the uri to MainActivity), long-press = favourite / remove. Optional box art: image with the same base name next to the ROM.
 /// </summary>
 [Activity(Label = "Library", Theme = "@android:style/Theme.Material.NoActionBar",
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize |
                            ConfigChanges.ScreenLayout | ConfigChanges.KeyboardHidden | ConfigChanges.Keyboard |
                            ConfigChanges.Navigation | ConfigChanges.UiMode | ConfigChanges.Density,
-    ScreenOrientation = ScreenOrientation.Unspecified)]
+    ScreenOrientation = ScreenOrientation.Unspecified, WindowSoftInputMode = SoftInput.StateHidden | SoftInput.AdjustResize)]
 public class LibraryActivity : Activity
 {
     public const string ExtraPick = "pick", ExtraName = "name";
     const int RequestTree = 1;
+    const string PrefsName = "library_ui";
 
     sealed class Row
     {
@@ -33,19 +38,31 @@ public class LibraryActivity : Activity
 
     readonly List<Row> _rows = new();
     readonly Dictionary<string, string?> _artByUri = new();           // rom uri -> art uri, from scans
-    readonly Dictionary<string, List<LibEntry>?> _scans = new();      // folder uri -> games (null = inaccessible)
+    readonly Dictionary<string, List<LibEntry>?> _scans = new();      // folder uri -> games (null = inaccessible), folders without index
+    readonly Dictionary<string, IndexedFolder> _indexed = new();      // folder uri -> index + resolved games
+    readonly Dictionary<string, LibEntry> _byKey = new();             // CRC key -> indexed game (titles / art for recents and favourites)
     readonly Dictionary<string, Bitmap?> _thumbs = new();
+    readonly Dictionary<string, long> _playedByKey = new();           // key -> last played (from the recent list)
     List<LibEntry> _recent = new();
     List<(string uri, string name)> _folders = new();
+    HashSet<string> _favs = new();
     ListView _list = null!;
     TextView _empty = null!;
+    EditText _search = null!;
+    LinearLayout _catRow = null!, _regionRow = null!;
+    View _chips = null!;
     RowAdapter _adapter = null!;
     CancellationTokenSource? _cts;
     bool _destroyed;
+    string _category = "Games";              // "" = all
+    RegionGroup _region;
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
+        var prefs = GetSharedPreferences(PrefsName, FileCreationMode.Private)!;
+        _category = prefs.GetString("category", "Games") ?? "Games";
+        _region = (RegionGroup)prefs.GetInt("region", 0);
         float d = Resources!.DisplayMetrics!.Density;
         int p8 = (int)(8 * d);
         var frame = new FrameLayout(this);
@@ -72,15 +89,46 @@ public class LibraryActivity : Activity
         bar.AddView(close);
         root.AddView(bar);
 
+        _search = new EditText(this) { Hint = "Search", Typeface = Typeface.Monospace, TextSize = 14 };
+        _search.SetSingleLine(true);
+        _search.SetTextColor(UiUtil.Fg);
+        _search.SetHintTextColor(UiUtil.Dim);
+        _search.SetBackgroundColor(UiUtil.Panel);
+        _search.SetPadding(p8 + p8 / 2, p8, p8, p8);
+        _search.ImeOptions = ImeAction.Search;
+        _search.TextChanged += (_, _) => Rebuild();
+        _search.EditorAction += (_, e) =>
+        {
+            e.Handled = true;
+            var top = _rows.FirstOrDefault(r => r.Entry != null);
+            if (top != null) OnTap(top);
+        };
+        root.AddView(_search, new LinearLayout.LayoutParams(-1, -2) { BottomMargin = p8 / 2 });
+
+        // category + region chips (only when a folder with an index.csv is loaded)
+        var chips = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical };
+        _catRow = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
+        _regionRow = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
+        foreach (var row in new[] { _catRow, _regionRow })
+        {
+            var hs = new HorizontalScrollView(this) { HorizontalScrollBarEnabled = false };
+            hs.AddView(row);
+            chips.AddView(hs, new LinearLayout.LayoutParams(-1, -2) { BottomMargin = p8 / 2 });
+        }
+        _chips = chips;
+        _chips.Visibility = ViewStates.Gone;
+        root.AddView(chips);
+
         _empty = UiUtil.Mono(this, 13);
         _empty.SetTextColor(UiUtil.Dim);
-        _empty.Text = "No games yet.\nUse \"Open file…\" or \"Add folder…\" to find your ROMs.";
+        _empty.Text = "No games yet.\nUse \"Open file…\" or \"Add folder…\" to find your ROMs.\n\nCopy your Definitive folder to the phone and add it here: its index.csv gives titles, categories (Games, Translations, Homebrew, …) and regions.";
         _empty.SetPadding(0, p8 * 2, 0, 0);
         root.AddView(_empty);
 
         _adapter = new RowAdapter(this);
         _list = new ListView(this) { Adapter = _adapter };
         _list.Divider = null;
+        _list.FastScrollEnabled = true;
         _list.ItemClick += (_, e) => OnTap(_rows[e.Position]);
         _list.ItemLongClick += (_, e) => OnLong(_rows[e.Position]);
         root.AddView(_list, new LinearLayout.LayoutParams(-1, 0, 1f));
@@ -96,6 +144,7 @@ public class LibraryActivity : Activity
     protected override void OnPause()
     {
         _cts?.Cancel();
+        GetSharedPreferences(PrefsName, FileCreationMode.Private)!.Edit()!.PutString("category", _category)!.PutInt("region", (int)_region)!.Apply();
         base.OnPause();
     }
 
@@ -108,7 +157,7 @@ public class LibraryActivity : Activity
 
     void Reload()
     {
-        (_recent, _folders) = LibraryStore.Load(this);
+        (_recent, _folders, _favs) = LibraryStore.LoadAll(this);
         Rebuild();
         _cts?.Cancel();
         var cts = _cts = new CancellationTokenSource();
@@ -118,43 +167,144 @@ public class LibraryActivity : Activity
             string u = uri, n = name;
             Task.Run(() =>
             {
-                List<LibEntry>? games;
-                try { games = LibraryStore.Scan(this, u, n, cts.Token); }
-                catch { games = null; }   // permission revoked / folder deleted
+                IndexedFolder? idx = null;
+                List<LibEntry>? games = null;
+                try
+                {
+                    idx = LibraryStore.ScanIndexed(this, u, n, cts.Token);
+                    if (idx == null && !cts.IsCancellationRequested) games = LibraryStore.Scan(this, u, n, cts.Token);
+                }
+                catch { idx = null; games = null; }   // permission revoked / folder deleted
                 if (cts.IsCancellationRequested) return;
                 RunOnUiThread(() =>
                 {
                     if (_destroyed || cts.IsCancellationRequested) return;
-                    _scans[u] = games;
-                    if (games != null) foreach (var g in games) _artByUri[g.Uri] = g.Art;
+                    if (idx != null)
+                    {
+                        _indexed[u] = idx;
+                        _scans.Remove(u);
+                        foreach (var g in idx.Games) { _artByUri[g.Uri] = g.Art; if (g.Key != null) _byKey[g.Key] = g; }
+                        BuildChips();
+                    }
+                    else
+                    {
+                        _indexed.Remove(u);
+                        _scans[u] = games;
+                        if (games != null) foreach (var g in games) _artByUri[g.Uri] = g.Art;
+                    }
                     Rebuild();
                 });
             });
         }
     }
 
+    // ------------------------------------------------------------ chips (category / region)
+    TextView Chip(string text, bool on, Action click)
+    {
+        float d = Resources!.DisplayMetrics!.Density;
+        var t = UiUtil.Mono(this, 12);
+        t.Text = text;
+        t.SetPadding((int)(12 * d), (int)(6 * d), (int)(12 * d), (int)(6 * d));
+        t.SetBackgroundColor(on ? UiUtil.Accent : UiUtil.Panel);
+        t.SetTextColor(on ? Color.White : UiUtil.Fg);
+        t.Clickable = true;
+        t.Click += (_, _) => click();
+        t.LayoutParameters = new LinearLayout.LayoutParams(-2, -2) { RightMargin = (int)(6 * d) };
+        return t;
+    }
+
+    void BuildChips()
+    {
+        _catRow.RemoveAllViews();
+        _regionRow.RemoveAllViews();
+        if (_indexed.Count == 0) { _chips.Visibility = ViewStates.Gone; return; }
+        _chips.Visibility = ViewStates.Visible;
+        var counts = new Dictionary<string, int>();
+        foreach (var f in _indexed.Values)
+            foreach (var g in f.Games) counts[g.Rom!.Category] = counts.GetValueOrDefault(g.Rom.Category) + 1;
+        var cats = RomIndex.KnownCategories.Where(counts.ContainsKey).Concat(counts.Keys.Except(RomIndex.KnownCategories).OrderBy(c => c)).ToList();
+        if (_category.Length > 0 && !cats.Contains(_category)) _category = "";
+        _catRow.AddView(Chip("All " + counts.Values.Sum(), _category == "", () => { _category = ""; BuildChips(); Rebuild(); }));
+        foreach (var c in cats)
+        {
+            string cat = c;
+            _catRow.AddView(Chip(RomIndex.CategoryLabel(c) + " " + counts[c], _category == c, () => { _category = cat; BuildChips(); Rebuild(); }));
+        }
+        foreach (var r in new[] { RegionGroup.None, RegionGroup.Usa, RegionGroup.Europe, RegionGroup.Japan, RegionGroup.World, RegionGroup.Other })
+        {
+            var rg = r;
+            _regionRow.AddView(Chip(RomIndex.RegionLabel(r), _region == r, () => { _region = rg; BuildChips(); Rebuild(); }));
+        }
+    }
+
+    // ------------------------------------------------------------ rows
+    bool IsFav(LibEntry e) => _favs.Contains(e.FavKey) || _favs.Contains(e.Uri);
+
+    // a recent / favourite entry shown with the index's title and art when its CRC key is in an indexed folder
+    LibEntry Resolve(LibEntry r)
+    {
+        if (r.Key != null && _byKey.TryGetValue(r.Key, out var g))
+            return new LibEntry { Uri = r.Uri, Name = r.Name, LastPlayed = r.LastPlayed, Key = r.Key, Rom = g.Rom, Art = g.Art, Folder = g.Folder };
+        if (r.Art == null && _artByUri.TryGetValue(r.Uri, out var a)) r.Art = a;
+        return r;
+    }
+
     void Rebuild()
     {
         _rows.Clear();
-        if (_recent.Count > 0)
+        _playedByKey.Clear();
+        foreach (var r in _recent) if (r.Key != null && r.LastPlayed > _playedByKey.GetValueOrDefault(r.Key)) _playedByKey[r.Key] = r.LastPlayed;
+        var words = RomIndex.SearchWords(_search.Text ?? "");
+        bool Match(LibEntry e) => words.Length == 0 || (e.Rom != null ? RomIndex.Matches(e.Rom, words) : RomIndex.MatchesText(e.Name, words));
+
+        // favourites: indexed games, scanned games and recents whose key is starred (deduplicated by key)
+        var favRows = new List<LibEntry>();
+        if (_favs.Count > 0)
+        {
+            var seen = new HashSet<string>();
+            void Consider(LibEntry e) { if (IsFav(e) && seen.Add(e.FavKey) && Match(e)) favRows.Add(e); }
+            foreach (var r in _recent) Consider(Resolve(r));
+            foreach (var f in _indexed.Values) foreach (var g in f.Games) Consider(g);
+            foreach (var s in _scans.Values) if (s != null) foreach (var g in s) Consider(g);
+            favRows.Sort((a, b) => string.Compare(a.Rom?.SortTitle ?? a.Title, b.Rom?.SortTitle ?? b.Title, StringComparison.OrdinalIgnoreCase));
+        }
+        if (favRows.Count > 0)
+        {
+            _rows.Add(new Row { Header = "★ Favourites" });
+            foreach (var e in favRows) _rows.Add(new Row { Entry = e });
+        }
+        var recentRows = _recent.Select(Resolve).Where(Match).ToList();
+        if (recentRows.Count > 0)
         {
             _rows.Add(new Row { Header = "Recently played" });
-            foreach (var r in _recent) { if (_artByUri.TryGetValue(r.Uri, out var a)) r.Art = a; _rows.Add(new Row { Entry = r, IsRecent = true }); }
+            foreach (var r in recentRows) _rows.Add(new Row { Entry = r, IsRecent = true });
         }
         foreach (var (uri, name) in _folders)
         {
-            if (_scans.TryGetValue(uri, out var games))
+            if (_indexed.TryGetValue(uri, out var idx))
+            {
+                var byRom = new Dictionary<RomEntry, LibEntry>(idx.Games.Count);
+                foreach (var g in idx.Games) byRom[g.Rom!] = g;
+                var q = new LibraryQuery { Text = _search.Text ?? "", Category = _category.Length == 0 ? null : _category, Regions = _region };
+                var shown = idx.Index.Query(q).Where(byRom.ContainsKey).Select(r => byRom[r]).ToList();
+                string what = (_category.Length == 0 ? "all" : RomIndex.CategoryLabel(_category)) + (_region != RegionGroup.None ? ", " + RomIndex.RegionLabel(_region) : "");
+                _rows.Add(new Row { Header = $"{name} · {what} ({shown.Count} of {idx.Games.Count})" + (idx.Missing > 0 ? $" · {idx.Missing} files from index.csv not found" : "") +
+                                   (idx.FromCache ? "" : $" · indexed in {idx.TotalMs:0} ms"), FolderUri = uri });
+                foreach (var g in shown) _rows.Add(new Row { Entry = g });
+            }
+            else if (_scans.TryGetValue(uri, out var games))
             {
                 if (games == null) _rows.Add(new Row { Header = name + " - not accessible (long-press to remove)", FolderUri = uri });
                 else
                 {
-                    _rows.Add(new Row { Header = name + " (" + games.Count + ")", FolderUri = uri });
-                    foreach (var g in games) _rows.Add(new Row { Entry = g });
+                    var shown = games.Where(Match).ToList();
+                    _rows.Add(new Row { Header = name + " (" + (words.Length > 0 ? shown.Count + " of " : "") + games.Count + ")", FolderUri = uri });
+                    foreach (var g in shown) _rows.Add(new Row { Entry = g });
                 }
             }
             else _rows.Add(new Row { Header = name + " - scanning…", FolderUri = uri });
         }
-        _empty.Visibility = _rows.Count == 0 ? ViewStates.Visible : ViewStates.Gone;
+        _empty.Visibility = _rows.Count == 0 && words.Length == 0 ? ViewStates.Visible : ViewStates.Gone;
         _adapter.NotifyDataSetChanged();
     }
 
@@ -184,16 +334,27 @@ public class LibraryActivity : Activity
         {
             string u = r.FolderUri;
             new AlertDialog.Builder(this)!.SetTitle("Remove folder")!.SetMessage("Stop scanning this folder? Your files are not touched.")!
-                .SetPositiveButton("Remove", (_, _) => { LibraryStore.RemoveFolder(this, u); _scans.Remove(u); Reload(); })!
+                .SetPositiveButton("Remove", (_, _) => { LibraryStore.RemoveFolder(this, u); _scans.Remove(u); _indexed.Remove(u); BuildChips(); Reload(); })!
                 .SetNegativeButton("Cancel", (_, _) => { })!.Show();
+            return;
         }
-        else if (r.IsRecent && r.Entry != null)
+        if (r.Entry == null) return;
+        var e = r.Entry;
+        bool fav = IsFav(e);
+        var items = new List<(string text, Action act)>
         {
-            var e = r.Entry;
-            new AlertDialog.Builder(this)!.SetTitle("Remove from recent")!.SetMessage("Remove \"" + e.Name + "\" from the recently played list?")!
-                .SetPositiveButton("Remove", (_, _) => { LibraryStore.RemoveRecent(this, e.Uri); Reload(); })!
-                .SetNegativeButton("Cancel", (_, _) => { })!.Show();
-        }
+            (fav ? "Remove from favourites" : "Add to favourites", () =>
+            {
+                if (!fav) LibraryStore.ToggleFavourite(this, e.FavKey);
+                else foreach (var k in new[] { e.FavKey, e.Uri }.Distinct()) if (_favs.Contains(k)) LibraryStore.ToggleFavourite(this, k);
+                _favs = LibraryStore.LoadAll(this).favourites;
+                Rebuild();
+            }),
+        };
+        if (r.IsRecent) items.Add(("Remove from recently played", () => { LibraryStore.RemoveRecent(this, e.Uri); Reload(); }));
+        new AlertDialog.Builder(this)!.SetTitle(e.Title)!
+            .SetItems(items.Select(i => i.text).ToArray(), (_, a) => items[a.Which].act())!
+            .SetNegativeButton("Cancel", (_, _) => { })!.Show();
     }
 
     void AddFolder()
@@ -221,8 +382,8 @@ public class LibraryActivity : Activity
     // ------------------------------------------------------------ thumbnails
     void LoadThumb(ImageView iv, string artUri)
     {
-        if (_thumbs.TryGetValue(artUri, out var cached)) { if (cached != null) iv.SetImageBitmap(cached); return; }
         iv.SetTag(Resource_TagKey, artUri);
+        if (_thumbs.TryGetValue(artUri, out var cached)) { iv.SetImageBitmap(cached); return; }
         Task.Run(() =>
         {
             Bitmap? bmp = null;
@@ -248,6 +409,12 @@ public class LibraryActivity : Activity
 
     const int Resource_TagKey = unchecked((int)0x7f0b0001);
 
+    sealed class Holder : Java.Lang.Object
+    {
+        public ImageView Art = null!;
+        public TextView Name = null!, Sub = null!;
+    }
+
     sealed class RowAdapter : BaseAdapter
     {
         readonly LibraryActivity _a;
@@ -255,6 +422,8 @@ public class LibraryActivity : Activity
         public override int Count => _a._rows.Count;
         public override Java.Lang.Object? GetItem(int position) => null;
         public override long GetItemId(int position) => position;
+        public override int ViewTypeCount => 2;
+        public override int GetItemViewType(int position) => _a._rows[position].Header != null ? 0 : 1;
         public override bool IsEnabled(int position) => _a._rows[position].Entry != null || _a._rows[position].FolderUri != null;
 
         public override View GetView(int position, View? convertView, ViewGroup? parent)
@@ -265,41 +434,68 @@ public class LibraryActivity : Activity
             int p8 = (int)(8 * d);
             if (r.Header != null)
             {
-                var h = UiUtil.Mono(a, 12);
+                var h = convertView as TextView;
+                if (h == null)
+                {
+                    h = UiUtil.Mono(a, 12);
+                    h.SetTextColor(UiUtil.Accent);
+                    h.SetPadding(p8, p8 * 2, p8, p8 / 2);
+                }
                 h.Text = r.Header;
-                h.SetTextColor(UiUtil.Accent);
-                h.SetPadding(p8, p8 * 2, p8, p8 / 2);
                 return h;
             }
             var e = r.Entry!;
-            var row = new LinearLayout(a) { Orientation = Android.Widget.Orientation.Horizontal };
-            row.SetGravity(GravityFlags.CenterVertical);
-            row.SetBackgroundColor(UiUtil.Panel);
-            row.SetPadding(p8, p8 / 2, p8, p8 / 2);
-            var iv = new ImageView(a);
-            iv.SetScaleType(ImageView.ScaleType.CenterCrop);
-            iv.SetBackgroundColor(Color.Rgb(0x18, 0x1B, 0x24));
-            row.AddView(iv, new LinearLayout.LayoutParams((int)(52 * d), (int)(52 * d)) { RightMargin = p8 });
-            if (e.Art != null) a.LoadThumb(iv, e.Art);
-            var col = new LinearLayout(a) { Orientation = Android.Widget.Orientation.Vertical };
-            var name = UiUtil.Mono(a, 14);
-            name.Text = System.IO.Path.GetFileNameWithoutExtension(e.Name);
-            name.SetSingleLine(true);
-            name.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
-            col.AddView(name);
-            var sub = UiUtil.Mono(a, 11);
-            sub.SetTextColor(UiUtil.Dim);
-            sub.Text = e.LastPlayed > 0
-                ? "Played " + DateTimeOffset.FromUnixTimeMilliseconds(e.LastPlayed).LocalDateTime.ToString("yyyy-MM-dd HH:mm")
-                : (e.Folder ?? "");
-            col.AddView(sub);
-            row.AddView(col, new LinearLayout.LayoutParams(0, -2, 1f));
-            // spacing between rows
-            var wrap = new FrameLayout(a);
-            wrap.SetPadding(0, 0, 0, (int)(3 * d));
-            wrap.AddView(row);
-            wrap.LayoutParameters = new AbsListView.LayoutParams(-1, -2);
-            return wrap;
+            Holder? vh = convertView?.Tag as Holder;
+            View view;
+            if (convertView == null || vh == null)
+            {
+                var row = new LinearLayout(a) { Orientation = Android.Widget.Orientation.Horizontal };
+                row.SetGravity(GravityFlags.CenterVertical);
+                row.SetBackgroundColor(UiUtil.Panel);
+                row.SetPadding(p8, p8 / 2, p8, p8 / 2);
+                var iv = new ImageView(a);
+                iv.SetScaleType(ImageView.ScaleType.CenterCrop);
+                iv.SetBackgroundColor(Color.Rgb(0x18, 0x1B, 0x24));
+                row.AddView(iv, new LinearLayout.LayoutParams((int)(52 * d), (int)(52 * d)) { RightMargin = p8 });
+                var col = new LinearLayout(a) { Orientation = Android.Widget.Orientation.Vertical };
+                var name = UiUtil.Mono(a, 14);
+                name.SetSingleLine(true);
+                name.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
+                col.AddView(name);
+                var sub = UiUtil.Mono(a, 11);
+                sub.SetTextColor(UiUtil.Dim);
+                sub.SetSingleLine(true);
+                sub.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
+                col.AddView(sub);
+                row.AddView(col, new LinearLayout.LayoutParams(0, -2, 1f));
+                // spacing between rows
+                var wrap = new FrameLayout(a);
+                wrap.SetPadding(0, 0, 0, (int)(3 * d));
+                wrap.AddView(row);
+                wrap.LayoutParameters = new AbsListView.LayoutParams(-1, -2);
+                vh = new Holder { Art = iv, Name = name, Sub = sub };
+                wrap.Tag = vh;
+                view = wrap;
+            }
+            else view = convertView;
+
+            vh.Name.Text = (a.IsFav(e) ? "★ " : "") + e.Title + (e.Rom != null && e.Rom.Tags.Length > 0 ? "  " + e.Rom.Tags : "");
+            var parts = new List<string>();
+            if (e.Rom != null)
+            {
+                parts.Add(e.Rom.CategoryLabel);
+                if (e.Rom.Region.Length > 0) parts.Add(e.Rom.Region);
+                if (e.Rom.Verified) parts.Add("✓");
+                if (e.Rom.Mapper >= 0) parts.Add("mapper " + e.Rom.Mapper);
+            }
+            long played = e.LastPlayed > 0 ? e.LastPlayed : e.Key != null ? a._playedByKey.GetValueOrDefault(e.Key) : 0;
+            if (played > 0) parts.Add("Played " + DateTimeOffset.FromUnixTimeMilliseconds(played).LocalDateTime.ToString("yyyy-MM-dd HH:mm"));
+            else if (e.Rom == null && e.Folder != null) parts.Add(e.Folder);
+            vh.Sub.Text = string.Join(" · ", parts);
+            vh.Art.SetImageBitmap(null);
+            vh.Art.SetTag(Resource_TagKey, null);
+            if (e.Art != null) a.LoadThumb(vh.Art, e.Art);
+            return view;
         }
     }
 }
