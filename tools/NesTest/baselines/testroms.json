@@ -446,8 +446,8 @@
     },
     "test:exram/mmc5exram.nes": {
       "mapper": 5,
-      "600": "374b0908:dc464f01",
-      "1800": "32555d24:51ff76c5",
+      "600": "374b0908:a53ad3d9",
+      "1800": "32555d24:3121bd65",
       "3000": "a1320510:770302d1"
     },
     "test:full_palette/flowing_palette.nes": {
@@ -843,7 +843,7 @@
     "test:mmc5test/mmc5test.nes": {
       "mapper": 5,
       "600": "97c09118:9b4aa0bd",
-      "1800": "2988952d:dc5d085d",
+      "1800": "2988952d:6b3f8cfd",
       "3000": "aff16c07:4883b47d"
     },
     "test:mmc5test_v2/mmc5test.nes": {
@@ -1062,14 +1062,14 @@
     "test:other/RasterTest1.NES": {
       "mapper": 0,
       "600": "0a6ab934:f6c4552c",
-      "1800": "947cf29c:e5d24ad1",
-      "3000": "34b165a4:9b8de484"
+      "1800": "947cf29c:2fd99e86",
+      "3000": "34b165a4:dff1985e"
     },
     "test:other/RasterTest2.NES": {
       "mapper": 0,
-      "600": "4f006cc5:9acbb8f8",
-      "1800": "4f006cc5:9acbb8f8",
-      "3000": "4f006cc5:9acbb8f8"
+      "600": "4f006cc5:3636c4b8",
+      "1800": "4f006cc5:3636c4b8",
+      "3000": "4f006cc5:3636c4b8"
     },
     "test:other/RasterTest3.NES": {
       "mapper": 0,
@@ -1109,9 +1109,9 @@
     },
     "test:other/Retrocoders - Years behind.NES": {
       "mapper": 1,
-      "600": "a23285b2:ff9776b9",
+      "600": "a23285b2:dd7b9f7f",
       "1800": "a94051d8:ac007cdd",
-      "3000": "ce3501b7:423ad0c3"
+      "3000": "ce3501b7:b9d051dc"
     },
     "test:other/S0.NES": {
       "mapper": 0,
@@ -1127,9 +1127,9 @@
     },
     "test:other/Sayoonara!.NES": {
       "mapper": 0,
-      "600": "69b29e0d:bfaa5073",
+      "600": "69b29e0d:d1df67b9",
       "1800": "2bb60759:b283c7e3",
-      "3000": "d72617fa:337cacaf"
+      "3000": "d72617fa:1b683860"
     },
     "test:other/SimpleParallaxDemo.nes": {
       "mapper": 0,
@@ -1295,9 +1295,9 @@
     },
     "test:other/rastesam4.nes": {
       "mapper": 4,
-      "600": "75657b51:f1874600",
-      "1800": "4dc340a9:4bf1067b",
-      "3000": "a46a1bb0:586aa8d8"
+      "600": "75657b51:e5ba8342",
+      "1800": "4dc340a9:d3f01353",
+      "3000": "a46a1bb0:600c4045"
     },
     "test:other/read2004.nes": {
       "mapper": 0,
@@ -1325,27 +1325,27 @@
     },
     "test:other/window2_ntsc.nes": {
       "mapper": 0,
-      "600": "6796868f:d2e97fe3",
-      "1800": "3796868f:d2e97fe3",
-      "3000": "4796868f:d2e97fe3"
+      "600": "6796868f:7577d646",
+      "1800": "3796868f:7577d646",
+      "3000": "4796868f:7577d646"
     },
     "test:other/window2_pal.nes": {
       "mapper": 0,
-      "600": "5c3d84be:e32a84d4",
-      "1800": "ec3d84be:e32a84d4",
-      "3000": "bc3d84be:e32a84d4"
+      "600": "5c3d84be:72078174",
+      "1800": "ec3d84be:72078174",
+      "3000": "bc3d84be:72078174"
     },
     "test:other/window_old_ntsc.nes": {
       "mapper": 0,
-      "600": "ea6aba7c:2760e950",
-      "1800": "ea6aba7c:2760e950",
-      "3000": "ea6aba7c:2760e950"
+      "600": "ea6aba7c:89e190ff",
+      "1800": "ea6aba7c:89e190ff",
+      "3000": "ea6aba7c:89e190ff"
     },
     "test:other/window_old_pal.nes": {
       "mapper": 0,
-      "600": "204d6c46:b196f2c8",
-      "1800": "204d6c46:b196f2c8",
-      "3000": "204d6c46:b196f2c8"
+      "600": "204d6c46:4d39a148",
+      "1800": "204d6c46:4d39a148",
+      "3000": "204d6c46:4d39a148"
     },
     "test:pal_apu_tests/01.len_ctr.nes": {
       "mapper": 0,
@@ -1733,15 +1733,15 @@
     },
     "test:window5/colorwin_ntsc.nes": {
       "mapper": 0,
-      "600": "bae8f7d3:9dc50e7f",
-      "1800": "8ae8f7d3:9dc50e7f",
-      "3000": "5ae8f7d3:9dc50e7f"
+      "600": "bae8f7d3:78ba1033",
+      "1800": "8ae8f7d3:78ba1033",
+      "3000": "5ae8f7d3:78ba1033"
     },
     "test:window5/colorwin_pal.nes": {
       "mapper": 0,
-      "600": "86db7ed3:f1d03358",
-      "1800": "36db7ed3:f1d03358",
-      "3000": "66db7ed3:f1d03358"
+      "600": "86db7ed3:8e3b123b",
+      "1800": "36db7ed3:8e3b123b",
+      "3000": "66db7ed3:8e3b123b"
     }
   }
 }

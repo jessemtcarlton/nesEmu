@@ -32,9 +32,9 @@
     },
     "lib:260-in-1.zip": {
       "mapper": 235,
-      "600": "3a5d7271:2cfe9bb3",
-      "1800": "e0d05011:743b2d82",
-      "3000": "e14aff65:f68ca43f"
+      "600": "08b4f9a1:18aa2c84",
+      "1800": "74fefe99:26305143",
+      "3000": "a8874fb5:011009c5"
     },
     "lib:3-D Battles of World Runner, The.zip": {
       "mapper": 2,
@@ -56,9 +56,9 @@
     },
     "lib:72-in-1.zip": {
       "mapper": 225,
-      "600": "9af0f261:d76b05d6",
-      "1800": "5000959e:d76b05d6",
-      "3000": "6f1835c3:d76b05d6"
+      "600": "7ab3f261:d76b05d6",
+      "1800": "e983959e:d76b05d6",
+      "3000": "da7435c3:d76b05d6"
     },
     "lib:720.zip": {
       "mapper": 1,
@@ -381,7 +381,7 @@
     "lib:Beauty and the Beast.zip": {
       "mapper": 4,
       "600": "1bcf8add:a042cdc5",
-      "1800": "253f6d5e:33d7f135",
+      "1800": "253f6d5e:8770ec1d",
       "3000": "a0c0fa59:e79fe22d"
     },
     "lib:Bee 52.zip": {
@@ -411,8 +411,8 @@
     "lib:Big Nose Freaks Out.zip": {
       "mapper": 71,
       "600": "509c2bed:3205baab",
-      "1800": "5e8a2c7c:6f9e6798",
-      "3000": "c2226436:098930be"
+      "1800": "5e8a2c7c:0326c6b8",
+      "3000": "c2226436:0161969a"
     },
     "lib:Big Nose the Caveman.zip": {
       "mapper": 71,
@@ -627,7 +627,7 @@
     "lib:Code Name - Viper.zip": {
       "mapper": 4,
       "600": "08f8ddde:75ce0375",
-      "1800": "7253cfa4:60942836",
+      "1800": "7253cfa4:e72d5181",
       "3000": "62909f35:a042cdc5"
     },
     "lib:Color A Dinosaur.zip": {
@@ -663,8 +663,8 @@
     "lib:Cybernoid - The Fighting Machine.zip": {
       "mapper": 3,
       "600": "b5c79e7a:ca93db23",
-      "1800": "c67a6d07:74330887",
-      "3000": "a5a0dbb2:74330887"
+      "1800": "29716d07:ca93db23",
+      "3000": "e2cde494:ca93db23"
     },
     "lib:Deadly Towers.zip": {
       "mapper": 34,
@@ -884,9 +884,9 @@
     },
     "lib:Gemfire.zip": {
       "mapper": 5,
-      "600": "038296cb:df2eb776",
-      "1800": "db0f632e:b1e45cfa",
-      "3000": "9aeec614:b1e45cfa"
+      "600": "038296cb:396d323e",
+      "1800": "db0f632e:baaf9fa2",
+      "3000": "9aeec614:baaf9fa2"
     },
     "lib:Ghostbusters.zip": {
       "mapper": 3,
@@ -1017,7 +1017,7 @@
     "lib:L'Empereur.zip": {
       "mapper": 5,
       "600": "4ca613ab:82f94f26",
-      "1800": "7bb75f39:5b7c5466",
+      "1800": "d86cd78f:5b7c5466",
       "3000": "6c087801:103da2c2"
     },
     "lib:Laser Invasion.zip": {
@@ -1180,7 +1180,7 @@
       "mapper": 232,
       "600": "b1e20537:fb4c478b",
       "1800": "4aae21f8:3ffc173c",
-      "3000": "18c06ef2:9c9e01a5"
+      "3000": "18c06ef2:c4bd6ebf"
     },
     "lib:Quattro Arcade.zip": {
       "mapper": 232,
@@ -1346,9 +1346,9 @@
     },
     "lib:Uncharted Waters.zip": {
       "mapper": 5,
-      "600": "9c17d639:a15d3255",
-      "1800": "96c12866:a15d3255",
-      "3000": "89e8957b:a15d3255"
+      "600": "9c17d639:779cca2f",
+      "1800": "96c12866:779cca2f",
+      "3000": "89e8957b:779cca2f"
     },
     "lib:Videomation.zip": {
       "mapper": 13,
@@ -1370,7 +1370,7 @@
     },
     "lib:Wheel of Fortune - Starring Vanna White.zip": {
       "mapper": 7,
-      "600": "8d7fe6f5:8a3701ff",
+      "600": "8d7fe6f5:bc666089",
       "1800": "60614947:a042cdc5",
       "3000": "4a5626fb:eba7287c"
     },
@@ -1562,7 +1562,7 @@
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/F/Fantasy Zone (J)/Fantasy Zone (J) [!].nes": {
       "mapper": 93,
-      "600": "4fd0a911:42a3d08f",
+      "600": "4fd0a911:d10492cb",
       "1800": "32ae6184:1310a7a3",
       "3000": "40ca75ee:6e7c40c9"
     },
@@ -1634,8 +1634,8 @@
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/L/Life Force/Salamander (J) [!].nes": {
       "mapper": 73,
-      "600": "f762a3b1:ab24b6e3",
-      "1800": "a6e89f60:99f88c9e",
+      "600": "f762a3b1:b7fc10a1",
+      "1800": "a6e89f60:c72888c0",
       "3000": "783f6569:f4753cb5"
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Magical Taruruuto-kun - Fantastic World!!/Magical Taruruuto-kun - Fantastic World!! (J) (PRG0) [!].nes": {
@@ -1712,9 +1712,9 @@
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/260-in-1 [p1][!].nes": {
       "mapper": 235,
-      "600": "3a5d7271:2cfe9bb3",
-      "1800": "e0d05011:743b2d82",
-      "3000": "e14aff65:f68ca43f"
+      "600": "e5ae3dc8:3d2def9f",
+      "1800": "000a2cce:743b2d82",
+      "3000": "758da06e:f68ca43f"
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/295-in-1 [p1][!].nes": {
       "mapper": 242,

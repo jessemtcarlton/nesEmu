@@ -71,6 +71,13 @@ public sealed partial class Ppu
 
     // background pipeline
     byte _ntByte, _atBits, _tileLo, _tileHi;
+    /// <summary>
+    /// Pattern address of the background tile being fetched: base + tile * 16 + fine Y, all latched at the nametable fetch (as in
+    /// Mesen 2: a $2000/$2006 write landing between the NT and pattern fetches does not change the tile row/table). The
+    /// dummy NT fetches at 337/339 leave the raw tile number here, which is what a fetch right after rendering is re-enabled
+    /// mid-line (before the next NT fetch) reads from — the hardware value of this stale garbage tile is unverified.
+    /// </summary>
+    int _tileAddr, _ntAddr;
     int _bgLo, _bgHi, _atLo, _atHi;
 
     // sprite evaluation
@@ -85,7 +92,7 @@ public sealed partial class Ppu
     int _lineSprites;
     bool _lineSprite0;
     readonly byte[] _sprLo = new byte[8], _sprHi = new byte[8], _sprAttr = new byte[8], _sprX = new byte[8];
-    int _sprAddr;
+    int _sprAddr, _sprSlot, _sprCur;
     /// <summary>User option: draw every in-range sprite (up to 64 per line) instead of the hardware's 8. Flags/timing still use the real 8.</summary>
     [NonState] public bool RemoveSpriteLimit;
     [NonState] readonly byte[] _exLo = new byte[56], _exHi = new byte[56], _exAttr = new byte[56], _exX = new byte[56];
@@ -214,6 +221,7 @@ public sealed partial class Ppu
         }
         else _rend2 = _rend1;
         _rend1 = (Mask & 0x18) != 0;
+        _ntAddr = -1; // no hybrid NT read across a rendering on/off edge
     }
 
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
@@ -267,7 +275,15 @@ public sealed partial class Ppu
             if (dot == 257)
             {
                 if (_rend2) V = (ushort)((V & ~0x041F) | (T & 0x041F));
-                if (!rend) { _lineSprites = 0; _lineSprite0 = false; _exCount = 0; }
+                _sprSlot = 0; _sprCur = -1;
+                if (!rend)
+                {
+                    // Rendering off at the start of the sprite fetches: no slot is loaded yet. If rendering comes back on before
+                    // 320, the slots fetched from then on still load the stale secondary-OAM sprites (count from the last
+                    // evaluation) and are drawn on the next line; the unfetched slots stay transparent (Mesen 2 LoadSprite).
+                    _lineSprites = pre ? 0 : _evalCount; _lineSprite0 = !pre && _evalSprite0; _exCount = 0;
+                    Array.Clear(_sprLo); Array.Clear(_sprHi);
+                }
             }
             if (!rend) return;
             if (dot == 257)
@@ -300,7 +316,7 @@ public sealed partial class Ppu
             if (!rend) return;
             if (dot == 337) ReloadShifters();
             if (dot == 337 || dot == 339)
-                _ntByte = Fetch((ushort)(0x2000 | (V & 0xFFF)));
+                _tileAddr = _ntByte = Fetch((ushort)(0x2000 | (V & 0xFFF)));
         }
     }
 
@@ -318,7 +334,21 @@ public sealed partial class Ppu
         {
             case 1:
                 if (dot != 1 && dot != 321) ReloadShifters();
+                _ntAddr = V;
                 _ntByte = Fetch((ushort)(0x2000 | (V & 0xFFF)));
+                _tileAddr = ((Ctrl & 0x10) << 8) + (_ntByte << 4) + ((V >> 12) & 7);
+                break;
+            case 2:
+                if (_ntAddr >= 0 && ((V ^ _ntAddr) & 0x0F00) != 0)
+                {
+                    // V's high byte changed ($2006 / $2007 landing) between the address (ALE) dot and the read dot: the read
+                    // uses the new high byte with the low byte still held in the address latch (AccuracyCoin "Hybrid Addresses")
+                    // (side-effect-free: the mapper already saw this access as the ALE-dot read above)
+                    _busAddr = (ushort)(0x2000 | (V & 0xF00) | (_ntAddr & 0xFF));
+                    _ntByte = _nes.Mapper.PpuPeek(_busAddr);
+                    _tileAddr = ((Ctrl & 0x10) << 8) + (_ntByte << 4) + ((V >> 12) & 7);
+                }
+                _ntAddr = -1; // only the read dot right after an NT address dot can be hybrid
                 break;
             case 3:
             {
@@ -328,12 +358,12 @@ public sealed partial class Ppu
                 break;
             }
             case 5:
-                _tileLo = Fetch((ushort)(((Ctrl & 0x10) << 8) + (_ntByte << 4) + ((V >> 12) & 7)));
-                _nes.CdlHook?.MarkChr((ushort)(((Ctrl & 0x10) << 8) + (_ntByte << 4) + ((V >> 12) & 7)), Cdl.ChrRendered);
+                _tileLo = Fetch((ushort)_tileAddr);
+                _nes.CdlHook?.MarkChr((ushort)_tileAddr, Cdl.ChrRendered);
                 break;
             case 7:
-                _tileHi = Fetch((ushort)(((Ctrl & 0x10) << 8) + (_ntByte << 4) + ((V >> 12) & 7) + 8));
-                _nes.CdlHook?.MarkChr((ushort)(((Ctrl & 0x10) << 8) + (_ntByte << 4) + ((V >> 12) & 7) + 8), Cdl.ChrRendered);
+                _tileHi = Fetch((ushort)(_tileAddr + 8));
+                _nes.CdlHook?.MarkChr((ushort)(_tileAddr + 8), Cdl.ChrRendered);
                 break;
         }
     }
@@ -581,7 +611,9 @@ public sealed partial class Ppu
     {
         int phase = i & 7;
         if ((phase & 1) != 0) return;
-        int slot = i >> 3;
+        // the slot is the number of loads so far on this line (Mesen 2 _spriteIndex): after rendering is re-enabled in the middle
+        // of the sprite fetches, the first slot loaded is secondary-OAM sprite 0, not the slot of the current 8-dot window
+        int slot = phase == 4 ? (_sprCur = _sprSlot++) : _sprCur;
         switch (phase)
         {
             case 0: Fetch((ushort)(0x2000 | (V & 0xFFF))); break;
@@ -594,7 +626,7 @@ public sealed partial class Ppu
             case 4:
             {
                 bool tall = (Ctrl & 0x20) != 0;
-                if (!pre && slot < _evalCount)
+                if (!pre && slot >= 0 && slot < _evalCount)
                 {
                     int s = slot * 4;
                     int y = _sec[s], tile = _sec[s + 1], attr = _sec[s + 2];
@@ -623,8 +655,8 @@ public sealed partial class Ppu
             case 6:
             {
                 byte hi = Fetch((ushort)(_sprAddr + 8));
-                if (!pre && slot < _evalCount) _nes.CdlHook?.MarkChr((ushort)(_sprAddr + 8), Cdl.ChrRendered);
-                if (!pre && slot < _evalCount)
+                if (!pre && slot >= 0 && slot < _evalCount) _nes.CdlHook?.MarkChr((ushort)(_sprAddr + 8), Cdl.ChrRendered);
+                if (!pre && slot >= 0 && slot < _evalCount)
                     _sprHi[slot] = (_sprAttr[slot] & 0x40) != 0 ? ReverseBits[hi] : hi;
                 break;
             }
