@@ -1,4 +1,4 @@
-using NesCore;
+﻿using NesCore;
 
 /// <summary>
 /// "mappertest": builds fake cartridges (every 8KB PRG bank / 1KB CHR bank carries its own index in its first two bytes),
@@ -496,6 +496,65 @@ static class MapperTest
             r.W(0x6000, 0);
             r.Prg("47 block0 again", 3, 4, 14, 15);
         });
+        Case("37 MMC3 outer register (SMB + Tetris + NWC)", 37, 32, 256, r =>
+        {
+            M3(r, 6, 3); M3(r, 7, 4); M3(r, 0, 0x0A);
+            r.Prg("37 outer 0", 3, 4, 6, 7);
+            r.Chr("37 outer 0", 10, 11, -1, -1, -1, -1, -1, -1);
+            r.W(0x6000, 3);
+            r.Prg("37 outer 3", 11, 12, 14, 15);
+            r.W(0x6000, 4);
+            r.Prg("37 outer 4", 19, 20, 30, 31);
+            r.Chr("37 outer 4", 138, 139, -1, -1, -1, -1, -1, -1);
+            r.W(0x6000, 7);
+            r.Prg("37 outer 7", 27, 28, 30, 31);
+            r.Chr("37 outer 7", 138, 139, -1, -1, -1, -1, -1, -1);
+            r.W(0xA001, 0x40); // WRAM write-protected: the outer register ignores writes
+            r.W(0x6000, 0);
+            r.Prg("37 protected", 27, 28, 30, 31);
+            r.W(0xA001, 0x80);
+            r.W(0x6000, 1);
+            r.Prg("37 outer 1", 3, 4, 6, 7);
+            r.W(0x6000, 7);
+            r.M.Reset(false); // the CIC reset line clears the register: back to the menu block
+            r.Prg("37 after reset", 3, 4, 6, 7);
+        });
+        Case("105 NES-EVENT lock, 32K mode, MMC1 chip 2, timer", 105, 32, 0, r =>
+        {
+            void Mmc1(int addr, int v) { for (int i = 0; i < 5; i++) { r.N.CycleCount += 4; r.W(addr, (v >> i) & 1); } }
+            r.Prg("105 power-on", 0, 1, 2, 3);
+            r.N.CycleCount += 4; r.W(0x8000, 0x80);
+            Mmc1(0xA000, 0x02);          // I=0, 32K bank 1 -- but still locked (I never went 0 -> 1 after init)
+            r.Prg("105 locked", 0, 1, 2, 3);
+            Mmc1(0xA000, 0x12);          // I=1 -> unlock, reset timer
+            r.Prg("105 unlocked 32K bank 1", 4, 5, 6, 7);
+            Mmc1(0xA000, 0x06);          // 32K bank 3 (bits 1-2), I=0 runs the timer
+            r.Prg("105 32K bank 3", 12, 13, 14, 15);
+            Mmc1(0xA000, 0x08);          // O=1: MMC1 over the second 128K
+            Mmc1(0x8000, 0x0C);          // PRG mode 3: switchable $8000, fixed last
+            Mmc1(0xE000, 0x02);
+            r.Prg("105 chip 2 mode 3", 16 + 4, 16 + 5, 16 + 14, 16 + 15);
+            Mmc1(0x8000, 0x08);          // PRG mode 2: first bank fixed at $8000
+            r.Prg("105 chip 2 mode 2", 16, 17, 16 + 4, 16 + 5);
+            Mmc1(0x8000, 0x00);          // mode 0/1: 32K
+            Mmc1(0xE000, 0x02);
+            r.Prg("105 chip 2 32K", 16 + 4, 16 + 5, 16 + 6, 16 + 7);
+            Mmc1(0x8000, 0x0F);
+            r.Mir("105 horizontal", H);
+            // timer: dip 4 -> threshold $28000000; jump the counter just below it
+            Mmc1(0xA000, 0x00);
+            var m = (NesCore.Mappers.Mapper105)r.M;
+            Eq("105 default dip", m.DipSwitches, 4);
+            m.DipSwitches = 1;
+            Eq("105 no irq yet", m.Irq, false);
+            typeof(NesCore.Mappers.Mapper105).GetField("_counter", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(m, 0x22000000 - 3);
+            for (int i = 0; i < 2; i++) m.CpuCycle();
+            Eq("105 irq not before threshold", m.Irq, false);
+            for (int i = 0; i < 3; i++) m.CpuCycle();
+            Eq("105 irq at $22000000", m.Irq, true);
+            Mmc1(0xA000, 0x10);          // I=1 acknowledges and resets
+            Eq("105 irq acked", m.Irq, false);
+        }, chrRam: true);
         Case("193 TC-112", 193, 16, 64, r =>
         {
             r.Prg("193 reset", 0, 13, 14, 15);
@@ -667,7 +726,7 @@ static class MapperTest
     {
         int[] all = { 0, 1, 2, 3, 4, 5, 7, 9, 10, 11, 15, 16, 19, 21, 22, 23, 24, 25, 26, 28, 33, 34, 41, 46, 48, 58, 61, 64, 65, 66, 68, 69, 70, 71, 72, 73, 75, 76, 77, 78, 79, 80,
             82, 85, 86, 87, 88, 89, 92, 93, 94, 95, 96, 97, 113, 118, 119, 140, 152, 154, 159, 180, 184, 185, 189, 191, 192, 194, 200, 201, 202, 203, 204, 205, 206, 207, 210, 212,
-            213, 225, 226, 227, 228, 229, 230, 231, 232, 233, 235, 240, 242, 243, 246, 250, 13, 18, 32, 45, 47, 67, 90, 91, 133, 144, 148, 151, 146, 193, 209, 211 };
+            213, 225, 226, 227, 228, 229, 230, 231, 232, 233, 235, 240, 242, 243, 246, 250, 13, 18, 32, 37, 45, 47, 67, 105, 90, 91, 133, 144, 148, 151, 146, 193, 209, 211 };
         _case = "smoke";
         int failBefore = _fail;
         foreach (int m in all)

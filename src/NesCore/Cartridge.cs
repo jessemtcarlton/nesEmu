@@ -24,7 +24,7 @@ public sealed partial class Cartridge
     /// <summary>Famicom Disk System: the disk sides in compact (.fds) form; null for normal cartridges. Prg holds the BIOS.</summary>
     [NonState] public byte[][]? FdsSides;
     public bool IsFds => FdsSides != null;
-    public Mapper Mapper { get; private set; } = null!;
+    public Mapper Mapper { get; internal set; } = null!;
 
     /// <summary>Overrides region auto-detection (e.g. env NES_REGION=pal in the test runner).</summary>
     public static Region? ForceRegion;
@@ -77,7 +77,8 @@ public sealed partial class Cartridge
         {
             if (e.Length > 0 && RomPatcher.IsPatchName(e.Name)) patch ??= e;
             else if (e.Length > 0 && best == null && (e.Name.EndsWith(".nes", StringComparison.OrdinalIgnoreCase)
-                || e.Name.EndsWith(".fds", StringComparison.OrdinalIgnoreCase) || e.Name.EndsWith(".qd", StringComparison.OrdinalIgnoreCase))) best = e;
+                || e.Name.EndsWith(".fds", StringComparison.OrdinalIgnoreCase)
+                || e.Name.EndsWith(".unf", StringComparison.OrdinalIgnoreCase) || e.Name.EndsWith(".unif", StringComparison.OrdinalIgnoreCase) || e.Name.EndsWith(".qd", StringComparison.OrdinalIgnoreCase))) best = e;
         }
         if (best == null)
             foreach (var e in za.Entries)
@@ -115,6 +116,7 @@ public sealed partial class Cartridge
     public static Cartridge FromBytes(Nes nes, byte[] data)
     {
         if (FdsDisk.HasHeader(data)) return FromFds(nes, data, FdsBios.Find(null));
+        if (Unif.HasHeader(data)) return Unif.Parse(nes, data);
         if (data.Length < 16 || data[0] != 'N' || data[1] != 'E' || data[2] != 'S' || data[3] != 0x1A)
             throw new InvalidDataException("Not an iNES file");
 

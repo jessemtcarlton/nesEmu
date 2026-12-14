@@ -1,10 +1,10 @@
 namespace NesCore.Mappers;
 
 /// <summary>MMC1 (SxROM), including SUROM 512KB PRG and SOROM/SXROM RAM banking.</summary>
-public sealed class Mapper001 : BankedMapper
+public class Mapper001 : BankedMapper
 {
     int _shift, _count;
-    int _control, _chr0, _chr1, _prg;
+    protected int _control, _chr0, _chr1, _prg;
     long _lastWriteCycle = -10;
 
     public Mapper001(Nes nes, Cartridge cart) : base(nes, cart) { Init(); }
@@ -51,7 +51,7 @@ public sealed class Mapper001 : BankedMapper
         Update();
     }
 
-    void Update()
+    protected virtual void Update()
     {
         if (!FourScreen)
             Mirroring = (_control & 3) switch

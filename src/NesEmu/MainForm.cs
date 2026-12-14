@@ -411,13 +411,13 @@ public sealed partial class MainForm : Form
     // ------------------------------------------------------------------ ROMs
     void OpenDialog()
     {
-        using var dlg = new OpenFileDialog { Filter = "NES / Famicom Disk System (*.nes;*.fds;*.qd;*.zip)|*.nes;*.fds;*.qd;*.zip|All files (*.*)|*.*", Title = "Open ROM" };
+        using var dlg = new OpenFileDialog { Filter = "NES / Famicom Disk System (*.nes;*.unf;*.unif;*.fds;*.qd;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.zip|All files (*.*)|*.*", Title = "Open ROM" };
         if (dlg.ShowDialog(this) == DialogResult.OK) OpenRom(dlg.FileName);
     }
 
     void OpenWithPatchDialog()
     {
-        using var rom = new OpenFileDialog { Filter = "NES ROMs (*.nes;*.zip)|*.nes;*.zip|All files (*.*)|*.*", Title = "Open ROM (step 1 of 2: ROM)" };
+        using var rom = new OpenFileDialog { Filter = "NES ROMs (*.nes;*.unf;*.unif;*.zip)|*.nes;*.unf;*.unif;*.zip|All files (*.*)|*.*", Title = "Open ROM (step 1 of 2: ROM)" };
         if (rom.ShowDialog(this) != DialogResult.OK) return;
         using var patch = new OpenFileDialog { Filter = "Patches (*.ips;*.ups;*.bps)|*.ips;*.ups;*.bps|All files (*.*)|*.*", Title = "Open ROM (step 2 of 2: patch)" };
         if (patch.ShowDialog(this) != DialogResult.OK) return;

@@ -112,3 +112,94 @@ public sealed class Mapper091 : BankedMapper
         _a12 = high;
     }
 }
+
+/// <summary>
+/// Mapper 105 (NES-EVENT, Nintendo World Championships 1990): MMC1 with a 256KB PRG made of two 128KB chips and a 30-bit CPU-cycle timer.
+/// CHR reg 0 (written at $A000) is repurposed: bit 4 = I (1 resets/holds the timer and acknowledges the IRQ, 0 runs it), bit 3 = O
+/// (0: 32KB banks from the first chip chosen by bits 1-2; 1: normal MMC1 banking inside the second chip). After power-on / reset the first
+/// 32KB stays mapped until I has been written 0 then 1. The IRQ fires when the counter reaches $20000000 | dip &lt;&lt; 25.
+/// </summary>
+public sealed class Mapper105 : Mapper001
+{
+    /// <summary>Four DIP switches (bit 0 = A ... bit 3 = D, 1 = closed); the tournament setting closes only C (value 4: 6:15 on NTSC).</summary>
+    [NonState] int _dip = 4;
+    public int DipSwitches { get => _dip; set => _dip = value & 15; }
+    /// <summary>0 = locked, 1 = saw I=0, 2 = unlocked (timer armed).</summary>
+    int _init;
+    int _counter;
+    bool _irq;
+
+    public Mapper105(Nes nes, Cartridge cart) : base(nes, cart) { Update(); }
+    public override string Name => "NES-EVENT (105)";
+    public override bool Irq => _irq;
+
+    public override void Reset(bool hard)
+    {
+        base.Reset(hard);
+        _init = 0; _counter = 0; _irq = false;
+        Update();
+    }
+
+    protected override void WriteReg(ushort addr, byte value)
+    {
+        base.WriteReg(addr, value);
+        int before = _init;
+        bool i = (_chr0 & 0x10) != 0;
+        if (_init == 0 && !i) _init = 1;
+        else if (_init == 1 && i) _init = 2;
+        if (_init != before) Update();
+    }
+
+    protected override void Update()
+    {
+        base.Update();
+        bool i = (_chr0 & 0x10) != 0;
+        if (i) { _counter = 0; _irq = false; }
+        // CHR is fixed 8KB RAM
+        SetChr8(0);
+        if (_init != 2) { SetPrg32(0); return; }
+        if ((_chr0 & 0x08) == 0) { SetPrg32((_chr0 >> 1) & 3); return; }
+        // second chip: MMC1 PRG banking over the upper 128KB (16KB units 8..15)
+        switch ((_control >> 2) & 3)
+        {
+            case 0:
+            case 1: SetPrg16(0, 8 | (_prg & 6)); SetPrg16(2, 8 | (_prg & 6) | 1); break;
+            case 2: SetPrg16(0, 8); SetPrg16(2, 8 | (_prg & 7)); break;
+            default: SetPrg16(0, 8 | (_prg & 7)); SetPrg16(2, 15); break;
+        }
+    }
+
+    public override void CpuCycle()
+    {
+        if (_init != 2 || (_chr0 & 0x10) != 0) return;
+        _counter = (_counter + 1) & 0x3FFFFFFF;
+        if (_counter == (0x20000000 | (_dip << 25))) _irq = true;
+    }
+}
+
+/// <summary>Mapper 37 (Super Mario Bros. + Tetris + Nintendo World Cup, PAL): MMC3 with a 3-bit outer register at $6000-$7FFF (written like WRAM), cleared by reset.</summary>
+public sealed class Mapper037 : Mapper004
+{
+    int _outer;
+    public Mapper037(Nes nes, Cartridge cart) : base(nes, cart) { Multicart = true; SetOuter(0); }
+    public override string Name => "MMC3 multicart (37)";
+    void SetOuter(int v)
+    {
+        _outer = v & 7;
+        switch (_outer)
+        {
+            case 0: case 1: case 2: PrgAnd = 0x07; PrgOr = 0x00; break;
+            case 3: PrgAnd = 0x07; PrgOr = 0x08; break;
+            case 7: PrgAnd = 0x07; PrgOr = 0x18; break;
+            default: PrgAnd = 0x0F; PrgOr = 0x10; break;
+        }
+        ChrAnd = 0x7F; ChrOr = (_outer & 4) != 0 ? 0x80 : 0;
+        Update();
+    }
+    public override void CpuWrite(ushort addr, byte value)
+    {
+        if (addr >= 0x6000 && addr < 0x8000 && PrgRamEnabled && PrgRamWritable) SetOuter(value);
+        base.CpuWrite(addr, value);
+    }
+    public override void Reset(bool hard) { base.Reset(hard); SetOuter(0); }
+}
