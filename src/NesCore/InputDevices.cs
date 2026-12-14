@@ -50,6 +50,8 @@ public struct PortInput : IEquatable<PortInput>
 {
     public const int Size = 12;
     public const byte FlagTrigger = 1, FlagPaddleButton = 2, FlagMic = 4, FlagZapperAim = 8;
+    /// <summary>Soft reset / power cycle before this frame (only set by movie playback; host samplers never set them).</summary>
+    public const byte FlagReset = 0x10, FlagPower = 0x20;
     public const byte TurboA = 1, TurboB = 2;
 
     /// <summary>Raw button bits (Controller.A, B, Select, Start, Up, Down, Left, Right) of players 1-4.</summary>

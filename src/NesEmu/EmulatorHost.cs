@@ -56,6 +56,7 @@ public sealed partial class EmulatorHost : IDisposable
     {
         timeBeginPeriod(1);
         try { _audio = new AudioOutput(Nes.Apu.SampleRate); } catch { _audio = null; }
+        InitMovies();
         _thread = new Thread(Loop) { IsBackground = true, Name = "Emulation", Priority = ThreadPriority.AboveNormal };
         _thread.Start();
     }
@@ -86,9 +87,12 @@ public sealed partial class EmulatorHost : IDisposable
         {
             var path = StatePath(slot);
             if (!Nes.IsLoaded || path == null) throw new InvalidOperationException("No ROM loaded");
+            if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
             var data = Nes.SaveState();
             Directory.CreateDirectory(Settings.SaveDir);
             File.WriteAllBytes(path, data);
+            var marker = Movies.Marker(); // movie position, so loading this state during the movie can rerecord
+            if (marker != null) File.WriteAllBytes(path + ".mv", marker); else if (File.Exists(path + ".mv")) File.Delete(path + ".mv");
         }
     }
 
@@ -100,7 +104,12 @@ public sealed partial class EmulatorHost : IDisposable
             var path = StatePath(slot);
             if (!Nes.IsLoaded || path == null) throw new InvalidOperationException("No ROM loaded");
             if (!File.Exists(path)) throw new FileNotFoundException("Slot " + slot + " is empty");
+            if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
+            var marker = ReadMarker(path);
+            var why = Movies.ValidateLoad(marker);
+            if (why != null) throw new InvalidOperationException(why);
             Nes.LoadState(File.ReadAllBytes(path));
+            Movies.CommitLoad(marker);
             ResetRewind();
             lock (FrontLock) { Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4); CopyFrontExtras(); }
         }
@@ -110,8 +119,10 @@ public sealed partial class EmulatorHost : IDisposable
     /// <summary>Loads a ROM (throws on failure; the running state is untouched in that case).</summary>
     public void LoadRom(string path, string? patchPath = null)
     {
+        DisconnectNetplay();
         lock (EmuLock)
         {
+            StopMovieLocked();
             var cart = patchPath == null ? Cartridge.Load(Nes, path)
                 : Cartridge.Load(Nes, File.ReadAllBytes(path), path, File.ReadAllBytes(patchPath), Path.GetFileName(patchPath));
             SaveBattery();
@@ -139,8 +150,8 @@ public sealed partial class EmulatorHost : IDisposable
     }
 
     public void SetInputConfig(InputConfig cfg) { lock (EmuLock) Nes.InputConfig = cfg; }
-    public void Reset() { lock (EmuLock) if (Nes.IsLoaded) Nes.Reset(); }
-    public void PowerCycle() { lock (EmuLock) if (Nes.IsLoaded) Nes.PowerOn(); }
+    public void Reset() { lock (EmuLock) if (Nes.IsLoaded && ResetAllowed(false)) Nes.Reset(); }
+    public void PowerCycle() { lock (EmuLock) if (Nes.IsLoaded && ResetAllowed(true)) Nes.PowerOn(); }
     public void Poke(ushort addr, byte value) { lock (EmuLock) if (Nes.IsLoaded) Nes.Poke(addr, value); }
     public void StepFrame() => Interlocked.Exchange(ref _stepReq, 1);
 
@@ -154,29 +165,42 @@ public sealed partial class EmulatorHost : IDisposable
         while (!_quit)
         {
             bool step = Interlocked.Exchange(ref _stepReq, 0) != 0;
-            if (!Nes.IsLoaded || ((Paused || Nes.Debugger is { Broken: true }) && !step))
+            if (!Nes.IsLoaded || _netHold || ((Paused || Nes.Debugger is { Broken: true }) && !step))
             {
                 _audio?.Pump();
                 Thread.Sleep(5);
                 next = sw.ElapsedTicks; fpsStart = next; fpsCount = 0;
                 continue;
             }
-            bool ff = _input.FastForwardHeld || FastForwardLocked;
+            var np = Netplay;
+            bool ff = np == null && (_input.FastForwardHeld || FastForwardLocked);
             IsFastForwarding = ff;
-            int speed = ff ? FastForwardPercent : SpeedPercent;
+            int speed = np != null ? 100 : ff ? FastForwardPercent : SpeedPercent;
             bool frameDone = true;
+            PortInput netInput = default;
+            if (np != null)
+            {
+                // lockstep: wait (outside the emulation lock) for the peer's input for this frame
+                _input.Apply(Sampler, Nes.InputConfig, MouseButton);
+                var st = np.BeginFrame(Sampler.Sample(), out netInput);
+                if (st == NetStep.Closed) { DisconnectNetplay(); continue; }
+                if (st == NetStep.Stall) { _audio?.Pump(); next = sw.ElapsedTicks; continue; }
+            }
             try
             {
                 _input.Apply(Sampler, Nes.InputConfig, MouseButton);
                 _input.ApplyVs(Nes.Vs);
                 lock (EmuLock)
                 {
-                    // Rewind is suspended while the debugger is attached (its re-render would hit breakpoints).
-                    if (Nes.Debugger != null || !RewindTick())
+                    // Rewind is suspended while the debugger is attached (its re-render would hit breakpoints) and during movies / netplay.
+                    if (Nes.Debugger != null || np != null || Movies.Active || !RewindTick())
                     {
-                        Nes.ApplyInput(Sampler.Sample());
+                        if (np != null && Netplay != np) continue; // disconnected meanwhile: drop this frame
+                        Nes.ApplyInput(np != null ? netInput : Movies.Process(Sampler.Sample()));
                         frameDone = Nes.RunFrame();
-                        if (frameDone) { RewindCapture(); FdsTick(); }
+                        if (np != null) np.EndFrame();
+                        else if (frameDone && !Movies.Active) RewindCapture();
+                        if (frameDone) FdsTick();
                         int n = Nes.Apu.ReadSamples(_sampleBuf);
                         if (n > 0 && !ff && speed == 100 && !Paused) _audio?.Enqueue(_sampleBuf, n);
                     }
@@ -243,7 +267,8 @@ public sealed partial class EmulatorHost : IDisposable
     {
         _quit = true;
         _thread?.Join(1000);
-        lock (EmuLock) SaveBattery();
+        DisconnectNetplay();
+        lock (EmuLock) { StopMovieLocked(); SaveBattery(); }
         _audio?.Dispose();
         timeEndPeriod(1);
     }

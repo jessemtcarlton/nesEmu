@@ -10,12 +10,16 @@ static class Program
         ApplicationConfiguration.Initialize();
         Application.ThreadException += (_, e) => ShowFatal(e.Exception);
 
-        string? selfTest = null, outDir = null, rom = null, display = null;
+        string? selfTest = null, outDir = null, rom = null, display = null, npHost = null, npJoin = null;
+        int npFrames = 600;
         for (int i = 0; i < args.Length; i++)
         {
             if (args[i] == "--selftest" && i + 1 < args.Length) selfTest = args[++i];
             else if (args[i] == "--display" && i + 1 < args.Length) display = args[++i];
             else if (args[i] == "--out" && i + 1 < args.Length) outDir = args[++i];
+            else if (args[i] == "--netplay-host" && i + 1 < args.Length) npHost = args[++i];
+            else if (args[i] == "--netplay-join" && i + 1 < args.Length) npJoin = args[++i];
+            else if (args[i] == "--np-frames" && i + 1 < args.Length) npFrames = int.Parse(args[++i]);
             else if (!args[i].StartsWith("--")) rom ??= args[i];
         }
 
@@ -26,6 +30,7 @@ static class Program
         if (display != null) form.SetDisplayFromString(display);
         host.Start();
 
+        if ((npHost != null || npJoin != null) && rom != null) return NetplaySmoke(form, host, rom, npHost, npJoin, npFrames, outDir ?? ".");
         if (selfTest != null) return SelfTest(form, host, selfTest, outDir ?? ".");
 
         if (rom != null) form.Shown += (_, _) => form.BeginInvoke(() => form.OpenRom(rom));
@@ -40,6 +45,37 @@ static class Program
     {
         var end = Environment.TickCount64 + ms;
         while (Environment.TickCount64 < end) { Application.DoEvents(); Thread.Sleep(5); }
+    }
+
+    // Hidden smoke test: NesEmu.exe <rom> --netplay-host <port> | --netplay-join <host:port> [--np-frames N] [--out dir]
+    static int NetplaySmoke(MainForm form, EmulatorHost host, string rom, string? hostPort, string? join, int frames, string outDir)
+    {
+        Directory.CreateDirectory(outDir);
+        bool isHost = hostPort != null;
+        string tag = isHost ? "host" : "client";
+        new Thread(() => { Thread.Sleep(120000); Console.Error.WriteLine(tag + ": hard timeout"); Environment.Exit(3); }) { IsBackground = true }.Start();
+        form.Show();
+        Pump(100);
+        try { host.LoadRom(rom); } catch (Exception ex) { Console.Error.WriteLine(tag + ": load failed: " + ex.Message); return 1; }
+        host.Notice += m => Console.WriteLine(tag + ": " + m);
+        var t = form.StartNetplayFromCommandLine(isHost, isHost ? hostPort! : join!, s => Console.WriteLine(tag + ": " + s));
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        while (!t.IsCompleted && sw.Elapsed.TotalSeconds < 100) Pump(20);
+        if (t.IsFaulted || host.Netplay == null) { Console.Error.WriteLine(tag + ": netplay failed: " + t.Exception?.GetBaseException().Message); return 2; }
+        var ses = host.Netplay;
+        while (ses.Frame < frames && !ses.Closed && sw.Elapsed.TotalSeconds < 100)
+        {
+            long f = ses.Frame;
+            host.Sampler.Pad1 = (int)(((f / 7) * 2654435761L >> 9) & 0xFF);
+            Pump(10);
+        }
+        Pump(500);
+        Console.WriteLine($"{tag}: frame={ses.Frame} delay={ses.Delay} rtt={ses.RttMs:F1}ms desyncFrame={ses.DesyncFrame} closed={ses.Closed}");
+        form.SaveScreenshotTo(Path.Combine(outDir, "netplay-" + tag + ".png"));
+        bool ok = ses.Frame >= frames && ses.DesyncFrame < 0 && !ses.Closed;
+        Console.WriteLine(tag + ": " + (ok ? "NETPLAY OK" : "NETPLAY FAILED"));
+        Pump(1500); // let the peer finish before we drop the connection
+        return ok ? 0 : 4;
     }
 
     static int SelfTest(MainForm form, EmulatorHost host, string rom, string outDir)

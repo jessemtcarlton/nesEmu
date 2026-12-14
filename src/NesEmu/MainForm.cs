@@ -58,6 +58,7 @@ public sealed partial class MainForm : Form
         UpdateSpeedChecks();
 
         host.FrameReady += OnFrameReady;
+        InitMovieNetplayUi();
         host.Error += msg => BeginInvokeSafe(() => { UpdatePauseText(); MessageBox.Show(this, msg, "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Error); });
 
         DragEnter += (_, e) => { if (e.Data?.GetDataPresent(DataFormats.FileDrop) == true) e.Effect = DragDropEffects.Copy; };
@@ -108,6 +109,7 @@ public sealed partial class MainForm : Form
         }
         file.DropDownItems.Add(slotMenu);
         file.DropDownItems.Add(BatteryMenu.Build(this, Host, t => _statusLabel.Text = t));
+        file.DropDownItems.Add(BuildMovieMenu());
         file.DropDownItems.Add(new ToolStripSeparator());
         AddScreenshotMenu(file);
         file.DropDownItems.Add(new ToolStripMenuItem("E&xit", null, (_, _) => Close()));
@@ -257,7 +259,7 @@ public sealed partial class MainForm : Form
         BuildDiskMenu(disk);
         disk.DropDownOpening += (_, _) => BuildDiskMenu(disk);
         // F9 must keep working while the menu is closed: keep the shortcut item alive in the dropdown (rebuilt on opening)
-        _menu.Items.AddRange(new ToolStripItem[] { file, emu, disk, view, input, tools, dbg });
+        _menu.Items.AddRange(new ToolStripItem[] { file, emu, disk, view, input, tools, BuildNetplayMenu(), dbg });
     }
 
     // ------------------------------------------------------------------ save states
@@ -269,7 +271,7 @@ public sealed partial class MainForm : Form
 
     void InitStatusBar()
     {
-        _statusBar.Items.AddRange(new ToolStripItem[] { _statusLabel, _slotLabel });
+        _statusBar.Items.AddRange(new ToolStripItem[] { _statusLabel, _infoLabel, _slotLabel });
         _statusBar.SizingGrip = false;
         Controls.Add(_statusBar);
         UpdateSlotUi();
@@ -360,7 +362,7 @@ public sealed partial class MainForm : Form
 
     void TogglePause()
     {
-        Host.Paused = !Host.Paused;
+        Host.SetPausedSynced(!Host.Paused);
         UpdatePauseText();
         _display.Invalidate();
     }
@@ -493,6 +495,7 @@ public sealed partial class MainForm : Form
             if (Host.IsRewinding) t += " [rewinding]";
         }
         if (Text != t) Text = t;
+        UpdateInfo();
         if (Host.IsRewinding) _statusLabel.Text = "Rewinding...";
         else if (_statusLabel.Text == "Rewinding...") _statusLabel.Text = "";
     }
@@ -523,8 +526,8 @@ public sealed partial class MainForm : Form
     public NametableViewerForm ShowNametables() => Show(ref _nt, () => new NametableViewerForm(Host), new Point(80, 80));
     public StatusForm ShowStatus() => Show(ref _status, () => new StatusForm(Host), new Point(100, 100));
     public AudioViewerForm ShowAudio() => Show(ref _audio, () => new AudioViewerForm(Host), new Point(120, 120));
-    public DebuggerForm ShowDebugger() => Show(ref _debugger, () => new DebuggerForm(Host), new Point(30, 30));
-    public CdlForm ShowCdl() => Show(ref _cdl, () => new CdlForm(Host), new Point(50, 50));
+    public DebuggerForm ShowDebugger() => NetBlocked() ? _debugger! : Show(ref _debugger, () => new DebuggerForm(Host), new Point(30, 30));
+    public CdlForm ShowCdl() => NetBlocked() ? _cdl! : Show(ref _cdl, () => new CdlForm(Host), new Point(50, 50));
 
     public IEnumerable<ViewerForm> OpenViewers => new ViewerForm?[] { _mem, _pat, _nt, _status, _audio, _debugger, _cdl }.Where(v => v != null && !v.IsDisposed)!;
 }
