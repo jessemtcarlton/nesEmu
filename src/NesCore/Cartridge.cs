@@ -1,4 +1,4 @@
-﻿namespace NesCore;
+namespace NesCore;
 
 public enum MirrorMode { Horizontal, Vertical, SingleScreenA, SingleScreenB, FourScreen }
 
@@ -148,6 +148,7 @@ public sealed partial class Cartridge
             int prgRamShift = data[10] & 0x0F, prgNvShift = data[10] >> 4;
             int ram = (prgRamShift > 0 ? 64 << prgRamShift : 0) + (prgNvShift > 0 ? 64 << prgNvShift : 0);
             c.PrgRamSize = Math.Max(ram, 0x2000);
+            c.HasPrgRam = ram > 0;
         }
         else
         {
@@ -194,6 +195,7 @@ public sealed partial class Cartridge
         else if ((data[9] & 1) != 0 && data[12] == 0 && data[13] == 0 && data[14] == 0 && data[15] == 0) c.Region = Region.Pal;
         c.Crc = Crc32(data.AsSpan(16));
         if (KnownPalCrc.Contains(c.Crc)) c.Region = Region.Pal;
+        if (!c.IsNes20 && NoPrgRamCrc.Contains(c.Crc)) c.HasPrgRam = false;
         if (MapperFixCrc.TryGetValue(c.Crc, out int fixedMapper)) c.MapperNumber = fixedMapper;
         c.ApplyGameDb(nes);
 
@@ -244,6 +246,16 @@ public sealed partial class Cartridge
         try { return MapperRegistry.Create(nes, c) != null; }
         catch { return false; }
     }
+
+    /// <summary>
+    /// PRG+CHR CRC32 of iNES 1.0 dumps whose board has no PRG-RAM and whose code reads stray pointers into $6000-$7FFF,
+    /// so it must see open bus there (real carts; Mesen 2's game DB agrees): Castlevania, Ghosts'n Goblins, Rambo (UNROM),
+    /// Ninja Gaiden (SLROM), Ninja Gaiden II, Whomp'Em, Super Spy Hunter (TLROM), Super Donkey Kong 2 (pirate MMC3).
+    /// </summary>
+    static readonly HashSet<uint> NoPrgRamCrc = new()
+    {
+        0xB668C7FC, 0xB4E4879E, 0xA342A5FD, 0x7C4A72D8, 0xB780521C, 0x6FD5A271, 0xAB41445E, 0x6FB28AF7,
+    };
 
     /// <summary>Rejects garbage headers (translation hacks, "DiskDude!") whose byte 7 happens to look like NES 2.0: PRG+CHR sizes must fit in the file.</summary>
     static bool Nes20SizesPlausible(byte[] data)

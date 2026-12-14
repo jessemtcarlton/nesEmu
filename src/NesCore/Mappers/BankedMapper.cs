@@ -44,7 +44,7 @@ public abstract class BankedMapper : Mapper
     public override int CpuRead(ushort addr)
     {
         if (addr >= 0x8000) return Cart.Prg[PrgMap[(addr >> 13) & 3] + (addr & 0x1FFF)];
-        if (addr >= 0x6000 && PrgRamEnabled) return PrgRam[(PrgRamBase + addr - 0x6000) % PrgRam.Length];
+        if (addr >= 0x6000 && PrgRamEnabled && Cart.HasPrgRam) return PrgRam[(PrgRamBase + addr - 0x6000) % PrgRam.Length];
         return -1;
     }
 
@@ -53,7 +53,7 @@ public abstract class BankedMapper : Mapper
         if (addr >= 0x8000) WriteReg(addr, value);
         else if (addr >= 0x6000)
         {
-            if (PrgRamEnabled && PrgRamWritable) PrgRam[(PrgRamBase + addr - 0x6000) % PrgRam.Length] = value;
+            if (PrgRamEnabled && PrgRamWritable && Cart.HasPrgRam) PrgRam[(PrgRamBase + addr - 0x6000) % PrgRam.Length] = value;
             WriteLowReg(addr, value);
         }
     }

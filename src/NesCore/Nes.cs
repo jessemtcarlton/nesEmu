@@ -167,7 +167,18 @@ public sealed partial class Nes
 
     public byte CpuRead(ushort addr)
     {
-        if (_needHalt) ProcessPendingDma(addr);
+        if (_needHalt) ProcessPendingDma(addr, false);
+        StartCycle(true);
+        byte v = ReadBus(addr);
+        EndCycle(true);
+        if (DbgWatch) OnBusWatch(addr, v, false);
+        return v;
+    }
+
+    /// <summary>Opcode fetch (first cycle of an instruction): the only read on which a PAL 2A07 starts a DMA.</summary>
+    public byte CpuReadOpcode(ushort addr)
+    {
+        if (_needHalt) ProcessPendingDma(addr, true);
         StartCycle(true);
         byte v = ReadBus(addr);
         EndCycle(true);
@@ -388,9 +399,15 @@ public sealed partial class Nes
     /// <summary>CycleCount when the last DMA finished halting the CPU; the halted read then runs as cycle DmaEndCycle + 1.</summary>
     internal long DmaEndCycle = -1;
 
-    void ProcessPendingDma(ushort readAddress)
+    /// <summary>
+    /// On PAL (2A07) a pending DMA only halts the CPU when it fetches an opcode (or starts an interrupt sequence),
+    /// so the halt/dummy reads never hit $4016/$4017 or $2007 in the middle of an instruction (no DMC bit deletions
+    /// on PAL). Same model as Mesen 2.
+    /// </summary>
+    internal void ProcessPendingDma(ushort readAddress, bool opcodeFetch)
     {
         if (!_needHalt) return;
+        if (Region == Region.Pal && !opcodeFetch) return;
         ProcessPendingDmaCore(readAddress);
         DmaEndCycle = CycleCount;
     }
@@ -406,8 +423,14 @@ public sealed partial class Nes
         bool skipHaltRead = internalRegs && _dmcDmaRunning && (readAddress == 0x4016 || readAddress == 0x4017)
             && ((Apu.DmcReadAddress ^ readAddress) & 0x1F) == 0;
 
-        // Halt cycle: the CPU's pending read is performed (and ignored)
+        bool portRead = readAddress == 0x4016 || readAddress == 0x4017;
+
+        // Halt cycle: the CPU's pending read is performed (and ignored). When the DMC DMA was aborted and the CPU
+        // is about to read $4016/$4017, the controllers see that read only once (NES/AV Famicom; Mesen 2 does the same).
+        _needHalt = false;
         StartCycle(true);
+        if (!skipHaltRead && !(_abortDmcDma && portRead)) ReadBus(readAddress);
+        EndCycle(true);
         if (_abortDmcDma)
         {
             _dmcDmaRunning = false;
@@ -415,20 +438,15 @@ public sealed partial class Nes
             if (!_spriteDmaTransfer)
             {
                 // DMC DMA cancelled and no OAM DMA about to start: stop processing DMA entirely
-                _needHalt = false;
                 _needDummyRead = false;
-                EndCycle(true);
                 return;
             }
         }
-        _needHalt = false;
-        if (!skipHaltRead) ReadBus(readAddress);
-        EndCycle(true);
 
         ushort spriteDmaCounter = 0;
         byte spriteReadAddr = 0;
         byte readValue = 0;
-        bool skipDummyReads = readAddress == 0x4016 || readAddress == 0x4017;
+        bool skipDummyReads = portRead;
 
         while (_dmcDmaRunning || _spriteDmaTransfer)
         {

@@ -184,6 +184,8 @@ public sealed class Cpu
 
     void Interrupt()
     {
+        // PAL: the interrupt sequence's first read also lets a pending DMA start (see Nes.ProcessPendingDma)
+        if (_nes.Region == Region.Pal) _nes.ProcessPendingDma(PC, true);
         Rd(PC);
         Rd(PC);
         Push((byte)(PC >> 8));
@@ -203,7 +205,7 @@ public sealed class Cpu
     {
         if (Jammed) { Rd(PC); return; }
 
-        byte op = Rd(PC++);
+        byte op = _nes.CpuReadOpcode(PC++);
         ushort a = GetAddr(Modes[op]);
 
         switch (op)

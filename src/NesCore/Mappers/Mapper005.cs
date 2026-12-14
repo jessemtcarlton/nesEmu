@@ -30,6 +30,8 @@ public sealed class Mapper005 : Mapper
 
     // scanline detection
     int _lastAddr = -1, _ntMatch, _idle;
+    /// <summary>Three identical nametable reads seen: the next PPU read (the attribute fetch at dot 3) is the scanline detection point.</summary>
+    bool _detectPending;
     bool _inFrame, _irqPending, _irqEnabled;
     int _scanline, _irqTarget;
     int _ntN = -1;          // index of the latest nametable (tile) fetch since the scanline start: 0-31 BG, 32-39 sprites, 40-41 next-line prefetch
@@ -62,7 +64,7 @@ public sealed class Mapper005 : Mapper
         Array.Clear(_prgReg); Array.Clear(_chrReg);
         _prgReg[4] = 0xFF;
         _inFrame = false; _irqPending = _irqEnabled = false; _irqTarget = 0; _scanline = 0;
-        _lastAddr = -1; _ntMatch = 0; _idle = 0; _ntN = -1;
+        _lastAddr = -1; _ntMatch = 0; _idle = 0; _ntN = -1; _detectPending = false;
         _splitCtl = _splitScroll = _splitBank = 0; _inSplit = false;
         UpdatePrg(); UpdateChr();
     }
@@ -227,9 +229,10 @@ public sealed class Mapper005 : Mapper
     {
         addr &= 0x3FFF;
         _idle = 3;
+        if (_detectPending) { _detectPending = false; ScanlineDetected(); }
         if (addr >= 0x2000)
         {
-            if (_lastAddr == addr) { if (++_ntMatch >= 2) { ScanlineStart(); _ntMatch = 0; } }
+            if (_lastAddr == addr) { if (++_ntMatch >= 2) { _ntN = -1; _detectPending = true; _ntMatch = 0; } }
             else _ntMatch = 0;
             _lastAddr = addr;
             bool isTile = addr < 0x3000 && (addr & 0x3FF) < 0x3C0;
@@ -290,9 +293,13 @@ public sealed class Mapper005 : Mapper
         return _lastRegB ? _chrB : _chrA;
     }
 
-    void ScanlineStart()
+    /// <summary>
+    /// Scanline detection (NESdev wiki MMC5): after three consecutive reads of the same nametable address, the next PPU
+    /// read, whatever its address (the attribute fetch at PPU cycle 4), sets in-frame / clocks the scanline counter and
+    /// raises IRQ pending on a match with $5203.
+    /// </summary>
+    void ScanlineDetected()
     {
-        _ntN = -1;
         if (!_inFrame) { _inFrame = true; _scanline = 0; }
         else
         {
