@@ -14,6 +14,8 @@ public sealed class MainForm : Form
     readonly ToolStripMenuItem _frameAdvance = new("Frame advance");
     readonly Dictionary<int, ToolStripMenuItem> _speedItems = new();
     readonly Dictionary<int, ToolStripMenuItem> _scaleItems = new();
+    readonly Dictionary<int, ToolStripMenuItem> _ffItems = new(), _skipItems = new(), _zapperItems = new();
+    readonly ToolStripMenuItem _ffToggle = new("Toggle fast forward") { ShortcutKeyDisplayString = "`" };
     readonly ToolStripMenuItem _integer = new("Integer scaling") { CheckOnClick = true };
     readonly ToolStripMenuItem _showFps = new("Show FPS") { CheckOnClick = true };
     readonly System.Windows.Forms.Timer _titleTimer = new() { Interval = 100 };
@@ -120,7 +122,29 @@ public sealed class MainForm : Form
             speed.DropDownItems.Add(it);
         }
         speed.DropDownItems.Add(new ToolStripSeparator());
+        var ffSpeed = new ToolStripMenuItem("Fast-forward speed");
+        foreach (var (pct, name) in new[] { (200, "2x"), (300, "3x"), (400, "4x"), (800, "8x"), (0, "Unlimited") })
+        {
+            int p = pct;
+            var it = new ToolStripMenuItem(name, null, (_, _) => { Host.FastForwardPercent = _settings.FastForwardSpeed = p; UpdateSpeedChecks(); });
+            _ffItems[pct] = it;
+            ffSpeed.DropDownItems.Add(it);
+        }
+        speed.DropDownItems.Add(ffSpeed);
+        var skip = new ToolStripMenuItem("Frameskip");
+        foreach (var fs in new[] { -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 })
+        {
+            int f = fs;
+            var it = new ToolStripMenuItem(fs < 0 ? "Auto" : fs.ToString(), null, (_, _) => { Host.FrameSkip = _settings.FrameSkip = f; UpdateSpeedChecks(); });
+            _skipItems[fs] = it;
+            skip.DropDownItems.Add(it);
+        }
+        speed.DropDownItems.Add(skip);
+        _ffToggle.Click += (_, _) => ToggleFastForward();
+        speed.DropDownItems.Add(_ffToggle);
         speed.DropDownItems.Add(new ToolStripMenuItem("Hold Tab = fast forward") { Enabled = false });
+        Host.FastForwardPercent = _settings.FastForwardSpeed;
+        Host.FrameSkip = _settings.FrameSkip;
         emu.DropDownItems.Add(speed);
         var rewind = new ToolStripMenuItem("Re&wind (hold Backspace)") { CheckOnClick = true, Checked = _settings.RewindEnabled };
         Host.RewindEnabled = _settings.RewindEnabled;
@@ -153,7 +177,17 @@ public sealed class MainForm : Form
         dbg.DropDownItems.Add(new ToolStripMenuItem("&Nametable (Background) Viewer", null, (_, _) => ShowNametables()));
         dbg.DropDownItems.Add(new ToolStripMenuItem("CPU / PPU &Status", null, (_, _) => ShowStatus()));
 
-        _menu.Items.AddRange(new ToolStripItem[] { file, emu, view, dbg });
+        var input = new ToolStripMenuItem("&Input");
+        foreach (var (port, name) in new[] { (0, "Both ports: Controllers"), (2, "Port 2: Zapper (mouse: left = shoot, right = shoot off-screen)"), (1, "Port 1: Zapper") })
+        {
+            int pt = port;
+            var it = new ToolStripMenuItem(name, null, (_, _) => SetZapper(pt));
+            _zapperItems[port] = it;
+            input.DropDownItems.Add(it);
+        }
+        SetZapper(_settings.ZapperPort);
+
+        _menu.Items.AddRange(new ToolStripItem[] { file, emu, view, input, dbg });
     }
 
     // ------------------------------------------------------------------ save states
@@ -202,6 +236,24 @@ public sealed class MainForm : Form
     void UpdateSpeedChecks()
     {
         foreach (var (p, it) in _speedItems) it.Checked = p == Host.SpeedPercent;
+        foreach (var (p, it) in _ffItems) it.Checked = p == Host.FastForwardPercent;
+        foreach (var (p, it) in _skipItems) it.Checked = p == Host.FrameSkip;
+        _ffToggle.Checked = Host.FastForwardLocked;
+    }
+
+    void ToggleFastForward()
+    {
+        Host.FastForwardLocked = !Host.FastForwardLocked;
+        UpdateSpeedChecks();
+        _statusLabel.Text = Host.FastForwardLocked ? "Fast forward on" : "Fast forward off";
+    }
+
+    void SetZapper(int port)
+    {
+        _settings.ZapperPort = port;
+        Host.SetZapperPort(port);
+        _display.ZapperActive = port != 0;
+        foreach (var (p, it) in _zapperItems) it.Checked = p == port;
     }
 
     void UpdatePauseText() => _pause.Text = Host.Paused ? "Resume" : "Pause";
@@ -216,6 +268,7 @@ public sealed class MainForm : Form
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
         if (keyData == Keys.P) { TogglePause(); return true; }
+        if (keyData == Keys.Oemtilde || keyData == (Keys.Shift | Keys.Tab)) { ToggleFastForward(); return true; }
         if (keyData >= Keys.D0 && keyData <= Keys.D9) { SelectSlot(keyData - Keys.D0); return true; }
         if (keyData == Keys.F8) { SelectSlot((_slot + 1) % 10); return true; }
         return base.ProcessCmdKey(ref msg, keyData);

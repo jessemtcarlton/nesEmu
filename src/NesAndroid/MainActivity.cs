@@ -53,7 +53,9 @@ public sealed class GameLayout : FrameLayout
 public class MainActivity : Activity
 {
     const int RequestOpen = 1;
-    const string Prefs = "nesemu", PrefUri = "last_uri", PrefFps = "show_fps", PrefRewind = "rewind";
+    const string Prefs = "nesemu", PrefUri = "last_uri", PrefFps = "show_fps", PrefRewind = "rewind",
+        PrefFfSpeed = "ff_speed", PrefSkip = "frameskip", PrefZapper = "zapper";
+    bool _zapper;
 
     readonly InputState _input = new();
     EmulatorHost _host = null!;
@@ -96,6 +98,12 @@ public class MainActivity : Activity
         _controls = new TouchControlsView(this, _input);
         _host.RewindEnabled = _controls.RewindVisible = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefRewind, true);
         _controls.Touched = () => { };
+        {
+            var p = GetSharedPreferences(Prefs, FileCreationMode.Private)!;
+            _host.FastForwardPercent = p.GetInt(PrefFfSpeed, 300);
+            _host.FrameSkip = p.GetInt(PrefSkip, -1);
+            SetZapper(p.GetBoolean(PrefZapper, false));
+        }
 
         var menu = new TextView(this) { Text = "☰" };
         menu.SetTextColor(Color.White);
@@ -195,6 +203,15 @@ public class MainActivity : Activity
         m.Add(0, 3, 2, _host.UserPaused ? "Resume" : "Pause")!.SetEnabled(_host.IsLoaded);
         m.Add(0, 4, 3, _showFps ? "Hide FPS" : "Show FPS");
         m.Add(0, 7, 3, "Rewind enabled")!.SetCheckable(true)!.SetChecked(_host.RewindEnabled);
+        m.Add(0, 50, 6, "Zapper (touch to shoot)")!.SetCheckable(true)!.SetChecked(_zapper);
+        var ffm = m.AddSubMenu(0, 51, 6, "Fast-forward speed")!;
+        foreach (var (id, pct, name) in new[] { (510, 200, "2x"), (511, 300, "3x"), (512, 400, "4x"), (513, 0, "Max") })
+            ffm.Add(1, id, 0, name)!.SetCheckable(true)!.SetChecked(_host.FastForwardPercent == pct);
+        ffm.SetGroupCheckable(1, true, true);
+        var fsm = m.AddSubMenu(0, 52, 6, "Frameskip")!;
+        foreach (var (id, fs, name) in new[] { (520, -1, "Auto"), (521, 0, "0"), (522, 1, "1"), (523, 2, "2"), (524, 3, "3") })
+            fsm.Add(2, id, 0, name)!.SetCheckable(true)!.SetChecked(_host.FrameSkip == fs);
+        fsm.SetGroupCheckable(2, true, true);
         m.Add(0, 9, 6, "Controllers…");
         m.Add(0, 8, 7, "Debug");
         var ss = m.AddSubMenu(0, 5, 4, "Save State")!;
@@ -205,6 +222,15 @@ public class MainActivity : Activity
             switch (e.Item!.ItemId)
             {
                 case 1: OpenRomPicker(); break;
+                case 50: SetZapper(!_zapper); GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutBoolean(PrefZapper, _zapper)!.Apply(); break;
+                case >= 510 and <= 513:
+                    _host.FastForwardPercent = e.Item.ItemId switch { 510 => 200, 511 => 300, 512 => 400, _ => 0 };
+                    GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutInt(PrefFfSpeed, _host.FastForwardPercent)!.Apply();
+                    break;
+                case >= 520 and <= 524:
+                    _host.FrameSkip = e.Item.ItemId - 521;
+                    GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutInt(PrefSkip, _host.FrameSkip)!.Apply();
+                    break;
                 case 9: StartActivity(new Intent(this, typeof(ControllerSetupActivity))); break;
                 case 8: StartActivity(new Intent(this, typeof(NesAndroid.Debug.DebugActivity))); break;
                 case 2: _host.Reset(); break;
@@ -226,6 +252,14 @@ public class MainActivity : Activity
         };
         popup.DismissEvent += (_, _) => _menuOpen = false;
         popup.Show();
+    }
+
+    void SetZapper(bool on)
+    {
+        _zapper = on;
+        _host.SetZapperPort(on ? 2 : 0);
+        _controls.Gun = on ? _host.Nes.Zapper : null;
+        if (!on) _host.Nes.Zapper.AimX = _host.Nes.Zapper.AimY = -1;
     }
 
     void DoState(int slot, bool save)

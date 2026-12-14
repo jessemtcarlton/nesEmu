@@ -6,7 +6,7 @@ using NesCore;
 namespace NesEmu.Controls;
 
 /// <summary>The emulator screen: draws the host's front buffer scaled with nearest neighbour.</summary>
-public sealed class DisplayControl : Control
+public sealed partial class DisplayControl : Control
 {
     readonly EmulatorHost _host;
     readonly Bitmap _bmp = new(Ppu.Width, Ppu.Height, PixelFormat.Format32bppRgb);
@@ -39,12 +39,8 @@ public sealed class DisplayControl : Control
         try { lock (_host.FrontLock) Marshal.Copy(_host.Front, 0, bd.Scan0, _host.Front.Length); }
         finally { _bmp.UnlockBits(bd); }
 
-        int cw = ClientSize.Width, ch = ClientSize.Height;
-        if (cw <= 0 || ch <= 0) return;
-        double s = Math.Min(cw / (double)Ppu.Width, ch / (double)Ppu.Height);
-        if (IntegerScaling) s = Math.Max(1, Math.Floor(s));
-        int w = (int)(Ppu.Width * s), h = (int)(Ppu.Height * s);
-        var dest = new Rectangle((cw - w) / 2, (ch - h) / 2, w, h);
+        var dest = DestRect();
+        if (dest.Width <= 0) return;
         g.InterpolationMode = InterpolationMode.NearestNeighbor;
         g.PixelOffsetMode = PixelOffsetMode.Half;
         g.DrawImage(_bmp, dest, 0, 0, Ppu.Width, Ppu.Height, GraphicsUnit.Pixel);
