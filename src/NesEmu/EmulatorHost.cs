@@ -57,7 +57,7 @@ public sealed partial class EmulatorHost : IDisposable
     int _stepReq, _skipRun;
     readonly float[] _sampleBuf = new float[8192];
 
-    public EmulatorHost() { _speedAudio = new SpeedAudio(Nes.Apu.SampleRate); }
+    public EmulatorHost() { _speedAudio = new SpeedAudio(Nes.Apu.SampleRate); Lua = new NesCore.Scripting.LuaHost(Nes, new LuaEnv(this)); }
 
     public bool IsLoaded => Nes.IsLoaded;
 
@@ -132,6 +132,7 @@ public sealed partial class EmulatorHost : IDisposable
         lock (EmuLock)
         {
             StopMovieLocked();
+            Lua.Stop();
             var cart = patchPath == null ? Cartridge.Load(Nes, path)
                 : Cartridge.Load(Nes, File.ReadAllBytes(path), path, File.ReadAllBytes(patchPath), Path.GetFileName(patchPath));
             SaveBattery();
@@ -207,8 +208,10 @@ public sealed partial class EmulatorHost : IDisposable
                     if (Nes.Debugger != null || np != null || Movies.Active || !RewindTick())
                     {
                         if (np != null && Netplay != np) continue; // disconnected meanwhile: drop this frame
-                        Nes.ApplyInput(np != null ? netInput : Movies.Process(Sampler.Sample()));
+                        var luaIn = Lua.BeforeFrame(Sampler.Sample()); // script callbacks + joypad.set (ignored while a movie plays)
+                        Nes.ApplyInput(np != null ? netInput : Movies.Process(luaIn));
                         frameDone = Nes.RunFrame();
+                        if (frameDone) Lua.AfterFrame();
                         if (np != null) np.EndFrame();
                         else if (frameDone && !Movies.Active) RewindCapture();
                         if (frameDone) FdsTick();

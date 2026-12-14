@@ -108,6 +108,7 @@ public sealed unsafe partial class EmulatorHost
             _ovPaint.SetXfermode(new PorterDuffXfermode(PorterDuff.Mode.Multiply!));
             c.DrawBitmap(_overlay, d.X, d.Y, _ovPaint);
         }
+        DrawLuaOverlay(c, sw, sh, o);
     }
 
     /// <summary>Raw 256x240 frame as 0xAARRGGBB ints (for screenshots), or null when nothing is loaded.</summary>

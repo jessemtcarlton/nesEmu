@@ -36,6 +36,11 @@ public sealed class Settings
     /// <summary>Draw more than 8 sprites per scanline (reduces flicker; flags/timing unchanged).</summary>
     public bool RemoveSpriteLimit { get; set; }
 
+    /// <summary>Lua scripting: recent script files, auto-reload on change, burn the overlay into screenshots.</summary>
+    public List<string> LuaRecent { get; set; } = new();
+    public bool LuaAutoReload { get; set; } = true;
+    public bool LuaScreenshotOverlay { get; set; } = true;
+
     /// <summary>Palette id (see NesCore.Palettes), custom .pal path and NTSC generator parameters.</summary>
     public int PaletteId { get; set; }
     public string PaletteFile { get; set; } = "";

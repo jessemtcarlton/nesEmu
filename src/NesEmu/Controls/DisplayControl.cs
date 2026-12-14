@@ -78,6 +78,7 @@ public sealed unsafe partial class DisplayControl : Control
         _host.Nes.Ppu.CaptureIndices = ntsc; // zero cost for every other filter
         SnapshotFront(ntsc);
         DrawFrame(g, o, GetDisplayRect());
+        DrawLuaOverlay(g, o);
 
         if (ShowFps)
         {

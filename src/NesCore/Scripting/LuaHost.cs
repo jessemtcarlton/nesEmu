@@ -1,0 +1,236 @@
+using System.Diagnostics;
+using MoonSharp.Interpreter;
+
+namespace NesCore.Scripting;
+
+/// <summary>What the Lua host needs from the frontend (all members are called on the emulation thread under the emulation lock).</summary>
+public class LuaEnvironment
+{
+    /// <summary>Netplay is active: memory writes, joypad.set, state loads and bus hooks are disabled.</summary>
+    public virtual bool NetplayActive => false;
+    public virtual bool Paused { get; set; }
+    /// <summary>Emulation speed percent (0 = unlimited).</summary>
+    public virtual int SpeedPercent { get; set; } = 100;
+    /// <summary>Called after a script loaded a save state (reset rewind, refresh the front buffer, flush audio).</summary>
+    public virtual void StateLoaded() { }
+    /// <summary>Returns null when loading a save state from a script is allowed, otherwise the reason.</summary>
+    public virtual string? StateLoadBlocked() => null;
+    /// <summary>Currently loaded ROM's file name without extension (emu.romname()).</summary>
+    public virtual string RomName => "";
+}
+
+/// <summary>
+/// Lua scripting host (MoonSharp, Lua 5.2 dialect, FCEUX/BizHawk-flavoured API; see scripts/README in the repo).
+/// Threading: every member except <see cref="Overlay"/>, <see cref="Running"/> and the console accessors must be called
+/// on the emulation thread / under the host's emulation lock. The script's main body is a coroutine resumed once per frame.
+/// </summary>
+public sealed partial class LuaHost : IBusHooks
+{
+    const string FrameTag = "\u0001frame";
+    const int ConsoleMax = 2000;
+
+    readonly Nes _nes;
+    readonly LuaEnvironment _env;
+    Script? _script;
+    DynValue? _main;
+    bool _inMain;
+    readonly OverlayBuilder _draw = new();
+    long _used;                 // Stopwatch ticks of Lua execution so far this frame
+    long _frameIndex;           // host frames since Start (graph de-duplication)
+
+    /// <summary>Per-frame Lua time budget (infinite loop watchdog), milliseconds.</summary>
+    public int FrameBudgetMs { get; set; } = 250;
+    /// <summary>Lua VM instructions between watchdog checks.</summary>
+    public int AutoYieldInstructions { get; set; } = 4000;
+
+    /// <summary>Latest drawing, safe to read from any thread.</summary>
+    public volatile OverlayFrame Overlay = OverlayFrame.Empty;
+    public volatile bool Running;
+    public string? ScriptName { get; private set; }
+    public string? LastError { get; private set; }
+    /// <summary>True when the last stop was caused by an error.</summary>
+    public bool Failed => LastError != null;
+
+    /// <summary>A console line was produced (may be raised on the emulation thread).</summary>
+    public event Action<string>? ConsoleLine;
+    /// <summary>Running/stopped state changed.</summary>
+    public event Action? StateChanged;
+
+    readonly List<string> _console = new();
+    public int ConsoleVersion { get; private set; }
+
+    public LuaHost(Nes nes, LuaEnvironment env) { _nes = nes; _env = env; }
+
+    public string[] ConsoleSnapshot() { lock (_console) return _console.ToArray(); }
+    public void ClearConsole() { lock (_console) { _console.Clear(); ConsoleVersion++; } }
+
+    public void Print(string line)
+    {
+        lock (_console)
+        {
+            _console.Add(line);
+            if (_console.Count > ConsoleMax) _console.RemoveRange(0, _console.Count - ConsoleMax);
+            ConsoleVersion++;
+        }
+        ConsoleLine?.Invoke(line);
+    }
+
+    // ------------------------------------------------------------------ lifecycle
+
+    /// <summary>Compiles and starts a script. Runs the main body up to its first emu.frameadvance(). Returns false (and prints the error) on failure.</summary>
+    public bool Start(string code, string name)
+    {
+        Stop(false);
+        LastError = null;
+        ScriptName = name;
+        _draw.Clear();
+        _used = 0; _frameIndex = 0;
+        try
+        {
+            _script = new Script(CoreModules.Preset_SoftSandbox);
+            _script.Options.DebugPrint = s => Print(s);
+            _script.Options.CheckThreadAccess = false;
+            RegisterApi();
+            var fn = _script.LoadString(code, null, name);
+            _main = _script.CreateCoroutine(fn);
+            _main.Coroutine.AutoYieldCounter = AutoYieldInstructions;
+        }
+        catch (InterpreterException ex) { Fail(ex); return false; }
+        catch (Exception ex) { Fail(ex); return false; }
+        Running = true;
+        StateChanged?.Invoke();
+        RunMain();
+        Publish();
+        return Running || LastError == null;
+    }
+
+    /// <summary>Stops the script (runs registerexit callbacks, removes hooks, clears the overlay).</summary>
+    public void Stop() => Stop(true);
+
+    void Stop(bool announce)
+    {
+        bool was = _script != null;
+        if (_script != null && _exit.Count > 0 && LastError == null)
+        {
+            foreach (var f in _exit.ToArray()) CallFn(f, noFail: true);
+        }
+        _script = null; _main = null;
+        _before.Clear(); _after.Clear(); _exit.Clear();
+        _wr = _rd = Array.Empty<Hook>(); _ex = Array.Empty<Hook>();
+        Array.Clear(_rw); Array.Clear(_execMask); _execCount = 0;
+        _graphs.Clear(); _states.Clear();
+        _padMask = _padBits = 0;
+        UpdateHooks();
+        bool wasRunning = Running;
+        Running = false;
+        Overlay = OverlayFrame.Empty;
+        _draw.Clear();
+        if (was && announce) Print("Script stopped.");
+        if (wasRunning || was) StateChanged?.Invoke();
+    }
+
+    void Fail(Exception ex)
+    {
+        string msg = ex is InterpreterException ie ? (ie.DecoratedMessage ?? ie.Message) : ex.GetType().Name + ": " + ex.Message;
+        Print("Lua error: " + msg);
+        LastError = msg;
+        // keep whatever was drawn so far visible? no: errors stop the script and clear its overlay
+        _failing = true;
+        try { Stop(false); } finally { _failing = false; }
+        Print("Script stopped due to an error.");
+    }
+    bool _failing;
+
+    // ------------------------------------------------------------------ frame integration
+
+    /// <summary>Call before Nes.ApplyInput/RunFrame: runs registerbefore callbacks and applies joypad.set overrides.</summary>
+    public PortInput BeforeFrame(PortInput input)
+    {
+        if (_script == null) return input;
+        _used = 0; _frameIndex++;
+        if (!_persist) _draw.Clear();
+        foreach (var f in _before.ToArray()) { if (_script == null) break; CallFn(f); }
+        if (_padMask != 0)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                byte m = (byte)(_padMask >> (i * 8)), b = (byte)(_padBits >> (i * 8));
+                if (m == 0) continue;
+                input[i] = (byte)((input[i] & ~m) | b);
+            }
+            _padMask = _padBits = 0;
+        }
+        return input;
+    }
+
+    /// <summary>Call after a completed Nes.RunFrame: runs registerafter callbacks, resumes the script's main body and publishes the overlay.</summary>
+    public void AfterFrame()
+    {
+        if (_script == null) return;
+        foreach (var f in _after.ToArray()) { if (_script == null) break; CallFn(f); }
+        if (_script != null) RunMain();
+        Publish();
+    }
+
+    void Publish()
+    {
+        if (_script == null && !_failing) { Overlay = OverlayFrame.Empty; return; }
+        Overlay = _draw.Count == 0 ? OverlayFrame.Empty : _draw.Snapshot(_nes.Ppu.FrameCount);
+        if (_draw.Overflowed) { Print("Warning: too many draw calls in one frame (limit " + OverlayBuilder.MaxCommands + ")"); }
+    }
+
+    // ------------------------------------------------------------------ running Lua
+
+    bool IsFrameYield(DynValue r) => r.Type == DataType.String && r.String == FrameTag;
+
+    void RunMain()
+    {
+        if (_main == null) return;
+        var co = _main.Coroutine;
+        if (co.State == CoroutineState.Dead) return;
+        _inMain = true;
+        try
+        {
+            var r = Drive(co, null);
+            if (co.State == CoroutineState.Dead) { /* body finished: callbacks keep working */ }
+        }
+        catch (InterpreterException ex) { Fail(ex); }
+        catch (Exception ex) { Fail(ex); }
+        finally { _inMain = false; }
+    }
+
+    /// <summary>Resumes <paramref name="co"/> until it finishes or yields for a frame, auto-yields count against the frame budget.</summary>
+    DynValue Drive(Coroutine co, DynValue[]? args)
+    {
+        long budget = FrameBudgetMs * Stopwatch.Frequency / 1000;
+        long t0 = Stopwatch.GetTimestamp();
+        DynValue r = args == null ? co.Resume() : co.Resume(args);
+        while (true)
+        {
+            long now = Stopwatch.GetTimestamp();
+            _used += now - t0; t0 = now;
+            if (co.State == CoroutineState.Dead || IsFrameYield(r)) return r;
+            if (_used > budget)
+                throw new ScriptRuntimeException($"script used more than {FrameBudgetMs} ms in one frame without calling emu.frameadvance() (infinite loop?)");
+            r = co.Resume();
+        }
+    }
+
+    /// <summary>Calls a Lua function (event callback) in its own coroutine; returns false on error (script is stopped).</summary>
+    bool CallFn(DynValue fn, bool noFail = false, params DynValue[] args)
+    {
+        if (_script == null) return false;
+        
+        try
+        {
+            var co = _script.CreateCoroutine(fn);
+            co.Coroutine.AutoYieldCounter = AutoYieldInstructions;
+            var r = Drive(co.Coroutine, args);
+            if (IsFrameYield(r)) throw new ScriptRuntimeException("emu.frameadvance() can only be called from the script's main body");
+            return true;
+        }
+        catch (InterpreterException ex) { if (!noFail) Fail(ex); else Print("Lua error: " + (ex.DecoratedMessage ?? ex.Message)); return false; }
+        catch (Exception ex) { if (!noFail) Fail(ex); return false; }
+        finally { }
+    }
+}

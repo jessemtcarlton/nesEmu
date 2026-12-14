@@ -10,12 +10,13 @@ static class Program
         ApplicationConfiguration.Initialize();
         Application.ThreadException += (_, e) => ShowFatal(e.Exception);
 
-        string? selfTest = null, outDir = null, rom = null, display = null, npHost = null, npJoin = null;
+        string? selfTest = null, outDir = null, rom = null, display = null, npHost = null, npJoin = null, lua = null;
         int npFrames = 600;
         for (int i = 0; i < args.Length; i++)
         {
             if (args[i] == "--selftest" && i + 1 < args.Length) selfTest = args[++i];
             else if (args[i] == "--display" && i + 1 < args.Length) display = args[++i];
+            else if (args[i] == "--lua" && i + 1 < args.Length) lua = args[++i];
             else if (args[i] == "--out" && i + 1 < args.Length) outDir = args[++i];
             else if (args[i] == "--netplay-host" && i + 1 < args.Length) npHost = args[++i];
             else if (args[i] == "--netplay-join" && i + 1 < args.Length) npJoin = args[++i];
@@ -31,9 +32,9 @@ static class Program
         host.Start();
 
         if ((npHost != null || npJoin != null) && rom != null) return NetplaySmoke(form, host, rom, npHost, npJoin, npFrames, outDir ?? ".");
-        if (selfTest != null) return SelfTest(form, host, selfTest, outDir ?? ".");
+        if (selfTest != null) return SelfTest(form, host, selfTest, outDir ?? ".", lua);
 
-        if (rom != null) form.Shown += (_, _) => form.BeginInvoke(() => form.OpenRom(rom));
+        if (rom != null) form.Shown += (_, _) => form.BeginInvoke(() => { form.OpenRom(rom); if (lua != null) host.RunLuaScript(lua); });
         Application.Run(form);
         return 0;
     }
@@ -78,7 +79,7 @@ static class Program
         return ok ? 0 : 4;
     }
 
-    static int SelfTest(MainForm form, EmulatorHost host, string rom, string outDir)
+    static int SelfTest(MainForm form, EmulatorHost host, string rom, string outDir, string? lua = null)
     {
         Directory.CreateDirectory(outDir);
         new Thread(() => { Thread.Sleep(90000); Console.Error.WriteLine("selftest: hard timeout"); Environment.Exit(3); }) { IsBackground = true }.Start();
@@ -88,6 +89,7 @@ static class Program
         try { host.LoadRom(rom); }
         catch (Exception ex) { Console.Error.WriteLine("selftest: load failed: " + ex.Message); return 1; }
 
+        if (lua != null) host.RunLuaScript(lua);
         form.ShowMemory(); form.ShowPatterns(); form.ShowNametables(); form.ShowStatus(); form.ShowAudio(); form.ShowDebugger(); form.ShowCdl(); var ramForm = form.ShowRamSearch();
         lock (host.EmuLock) host.Nes.Debugger!.StartCdl();
         ramForm.DemoFirst();

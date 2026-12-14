@@ -55,6 +55,8 @@ return args.Length == 0 ? Usage() : args[0] switch
     "inputtest" => InputTest.Run(),
     "movietest" => MovieTest.Run(args),
     "netplaytest" => NetplayTest.Run(args),
+    "luatest" => LuaTest.Run(args),
+    "luashot" => LuaTest.Shot(args),
     _ => Usage(),
 };
 
