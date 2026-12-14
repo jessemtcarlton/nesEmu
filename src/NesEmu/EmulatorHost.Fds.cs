@@ -48,14 +48,14 @@ public sealed partial class EmulatorHost
     }
 
     /// <summary>Called under EmuLock right after a cartridge was loaded: restores the modified disk image if one was saved.</summary>
-    void FdsAfterLoad(Cartridge cart, string path)
+    void FdsAfterLoad(Cartridge cart)
     {
         _fdsFrames = 0;
         if (cart.Mapper is not FdsMapper f) return;
         try
         {
-            var p = Path.Combine(Settings.SaveDir, Path.GetFileNameWithoutExtension(path) + ".fds.sav");
-            if (File.Exists(p)) f.ImportImage(File.ReadAllBytes(p));
+            var p = DiskSavePath;
+            if (p != null && File.Exists(p)) f.ImportImage(File.ReadAllBytes(p));
         }
         catch { }
     }

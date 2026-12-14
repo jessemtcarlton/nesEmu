@@ -43,6 +43,12 @@ public sealed class RomEntry
 
     internal string Search = "", Squashed = "";
 
+    /// <summary>Set for a remembered ROM + patch combination (see <see cref="PatchedGame.Entries"/>); <see cref="FullPath"/> is then the base ROM.</summary>
+    public PatchedGame? Patched;
+    /// <summary>For a patched entry: the base ROM's own entry when it is in the index (else null).</summary>
+    public RomEntry? Base;
+    public bool IsPatched => Patched != null;
+
     public string FileName => File[(File.LastIndexOf('/') + 1)..];
     public string CategoryLabel => RomIndex.CategoryLabel(Category);
     public override string ToString() => File;
@@ -75,10 +81,11 @@ public sealed class LibraryState
     /// <summary>Key -> last played, unix milliseconds.</summary>
     public Dictionary<string, long> Played = new(StringComparer.Ordinal);
 
-    public bool IsFavourite(RomEntry e) => Favourites.Contains(e.Key) || (e.PathKey.Length > 0 && Favourites.Contains(e.PathKey));
+    public bool IsFavourite(RomEntry e) => e.Patched is { } p ? p.Favourite : Favourites.Contains(e.Key) || (e.PathKey.Length > 0 && Favourites.Contains(e.PathKey));
 
     public long LastPlayed(RomEntry e)
     {
+        if (e.Patched is { } p) return p.LastPlayed;
         long t = Played.TryGetValue(e.Key, out var a) ? a : 0;
         if (e.PathKey.Length > 0 && Played.TryGetValue(e.PathKey, out var b) && b > t) t = b;
         return t;
@@ -86,6 +93,7 @@ public sealed class LibraryState
 
     public bool ToggleFavourite(RomEntry e)
     {
+        if (e.Patched is { } p) return p.Favourite = !p.Favourite;
         if (IsFavourite(e)) { Favourites.Remove(e.Key); Favourites.Remove(e.PathKey); return false; }
         Favourites.Add(e.Key);
         return true;
@@ -225,7 +233,13 @@ public sealed class RomIndex
         string full = e.FullPath ?? (root.TrimEnd('/', '\\') + "/" + e.File);
         e.PathKey = PathKey(full);
         e.Key = e.Crc32NoHeader is uint c ? CrcKey(c) : e.PathKey;
-        e.Search = Fold(e.Title + " " + e.Tags);
+        SetSearchText(e, e.Title + " " + e.Tags);
+    }
+
+    /// <summary>Sets the text a search matches against (folded and squashed forms).</summary>
+    public static void SetSearchText(RomEntry e, string text)
+    {
+        e.Search = Fold(text);
         e.Squashed = Squash(e.Search);
     }
 
@@ -453,12 +467,13 @@ public sealed class RomIndex
     }
 
     // ------------------------------------------------------------------ query
-    /// <summary>Filters and sorts the entries. <paramref name="state"/> supplies favourites / play history (may be null).</summary>
-    public List<RomEntry> Query(LibraryQuery q, LibraryState? state = null)
+    /// <summary>Filters and sorts the entries. <paramref name="state"/> supplies favourites / play history (may be null);
+    /// <paramref name="extra"/> entries (e.g. <see cref="PatchedGame.Entries"/>) are filtered and sorted along with the index's own.</summary>
+    public List<RomEntry> Query(LibraryQuery q, LibraryState? state = null, IReadOnlyCollection<RomEntry>? extra = null)
     {
         var words = SearchWords(q.Text);
-        var res = new List<RomEntry>(Entries.Count);
-        foreach (var e in Entries)
+        var res = new List<RomEntry>(Entries.Count + (extra?.Count ?? 0));
+        foreach (var e in extra == null ? Entries : Entries.Concat(extra))
         {
             if (q.Category != null && !string.Equals(e.Category, q.Category, StringComparison.OrdinalIgnoreCase)) continue;
             if (q.Regions != RegionGroup.None && (e.Regions & q.Regions) == 0) continue;

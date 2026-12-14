@@ -235,6 +235,68 @@ static class Program
         return 0;
     }
 
+    /// <summary>Selftest part 3: a ROM + patch as its own game - a patch that does not fit leaves the game running, applying a
+    /// (synthetic, no-op) IPS gives the patched identity (own save name, title, recent entry, remembered combination, library entry
+    /// opened with Enter), removing it goes back to the unpatched game. Questions are answered "No" without dialogs.</summary>
+    static int PatchedGameTest(MainForm form, EmulatorHost host, string rom, Action<Form, string> shot)
+    {
+        rom = Path.GetFullPath(rom);
+        var data = File.ReadAllBytes(rom);
+        if (data.Length < 32 || data[0] != 'N' || data[1] != 'E' || data[2] != 'S') { Console.WriteLine("selftest: not an iNES file, patched-game test skipped"); return 0; }
+        var s = form.AppSettings;
+        string dir = Path.Combine(Settings.TestDir!, "patches");
+        Directory.CreateDirectory(dir);
+        var ips = new List<byte>("PATCH"u8.ToArray()) { 0, 0, 16, 0, 8 };   // rewrites the first 8 PRG bytes with their own values
+        ips.AddRange(data[16..24]); ips.AddRange("EOF"u8.ToArray());
+        string patch = Path.Combine(dir, "Selftest Patch.ips"), bad = Path.Combine(dir, "Truncated.ips");
+        File.WriteAllBytes(patch, ips.ToArray());
+        File.WriteAllBytes(bad, new byte[] { (byte)'P', (byte)'A', (byte)'T', (byte)'C', (byte)'H', 0, 0, 16, 0, 8, 1, 2 });
+        _selftestErrors = new();
+        form.TestAnswer = q => { Console.WriteLine("selftest: asked: " + q.Split('\n')[0] + " -> No"); return false; };
+        try
+        {
+            int fail = 0;
+            void Check(bool ok, string what) { if (!ok) { fail++; Console.Error.WriteLine("selftest: patched game: FAIL " + what); } }
+            if (!form.OpenRom(rom)) return 20;
+            string plainName = host.RomName, plainSave = EmulatorHost.SavePathFor(plainName);
+            Check(!form.ApplyPatch(bad, false) && host.IsLoaded && host.PatchPath == null && host.RomName == plainName, "a patch that does not fit leaves the game unpatched");
+            Check(form.ApplyPatch(patch, false), "apply patch");
+            Check(host.PatchPath == patch, "host patch path");
+            Check(host.RomName == NesCore.Library.PatchedGame.SaveName(rom, patch) && host.RomName != plainName, "own save name: " + host.RomName);
+            Check(EmulatorHost.SavePathFor(host.RomName) != plainSave, "own battery save file");
+            Pump(150);
+            Check(form.Text.Contains("[Selftest Patch]"), "window title: " + form.Text);
+            Check(s.PatchedGames.Count == 1 && s.PatchedGames[0].Is(rom, patch) && s.PatchedGames[0].LastPlayed > 0, "remembered combination");
+            Check(s.RecentFiles.Count > 0 && s.RecentFiles[0] == NesCore.Library.PatchedGame.EncodeRecent(rom, patch), "recent entry: " + s.RecentFiles.FirstOrDefault());
+            Console.WriteLine($"selftest: patched game \"{s.PatchedGames[0].Name}\": saves \"{host.RomName}\", title \"{form.Text}\"");
+            if (s.Library.EffectiveFolder is string libDir && Directory.Exists(libDir))
+            {
+                Check(form.RemovePatch(false) && host.PatchPath == null && host.RomName == plainName, "remove patch");
+                var lib = form.ShowLibrary();
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                while (!lib.IndexLoaded && sw.Elapsed.TotalSeconds < 20) Pump(10);
+                lib.SetSearch("zelda"); lib.SelectView("*all"); Pump(200);
+                shot(lib, "library-patched");
+                lib.SetSearch("selftest patch"); Pump(100);
+                Console.WriteLine($"selftest: library search \"selftest patch\": {lib.RowCount} rows");
+                Check(lib.RowCount == 1, "library lists the patched entry");
+                lib.SetSearch(""); lib.SelectView("*recent"); Pump(100);
+                Check(lib.RowCount >= 1, "library recent view");
+                lib.SetSearch("selftest patch"); lib.SelectView("*all"); Pump(100);
+                lib.TestActivateFirst(false);
+                var t0 = System.Diagnostics.Stopwatch.StartNew();
+                while (!lib.IsDisposed && t0.Elapsed.TotalSeconds < 10) Pump(20);
+                Pump(200);
+                Check(lib.IsDisposed && host.PatchPath == patch, "library entry opens ROM + patch");
+            }
+            Check(form.RemovePatch(false) && host.PatchPath == null && host.RomName == plainName, "remove patch");
+            Check(_selftestErrors.Count == 0, "no errors");
+            Console.WriteLine("selftest: patched game " + (fail == 0 ? "ok" : fail + " failures"));
+            return fail == 0 ? 0 : 21;
+        }
+        finally { form.TestAnswer = null; _selftestErrors = null; }
+    }
+
     static int SelfTest(MainForm form, EmulatorHost host, string rom, string outDir, string? lua = null)
     {
         Directory.CreateDirectory(outDir);
@@ -300,6 +362,7 @@ static class Program
             Shot(v, v.GetType().Name.Replace("ViewerForm", "").Replace("Form", "").ToLowerInvariant());
         foreach (var v in form.OpenViewers.ToList()) v.Close();
         if (LibraryShots(form, host, rom, outDir, Shot) is int libFail and > 0) return libFail;
+        if (PatchedGameTest(form, host, rom, Shot) is int patchFail and > 0) return patchFail;
         Console.WriteLine($"selftest ok: frames={host.FramesRun} out={outDir}");
         form.Close();
         return 0;

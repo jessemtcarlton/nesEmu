@@ -12,7 +12,7 @@ public sealed partial class EmulatorHost
     public bool HasBattery => Nes.Cart is { HasBattery: true };
     /// <summary>Size in bytes of the current cartridge's battery RAM (0 if none).</summary>
     public int BatterySize => Nes.Cart is { HasBattery: true } c ? c.Mapper.SaveRam.Length : 0;
-    public string? BatteryFile => RomPath == null ? null : SavePath(RomPath);
+    public string? BatteryFile => RomPath == null ? null : SavePathFor(RomName);
 
     void SnapshotBattery()
     {

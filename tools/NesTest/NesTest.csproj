@@ -8,4 +8,9 @@
     <Optimize>true</Optimize>
   </PropertyGroup>
   <ItemGroup><ProjectReference Include="..\..\src\NesCore\NesCore.csproj" /></ItemGroup>
+  <!-- the desktop app's settings model (no WinForms dependency), for patchtest's settings.json round trips -->
+  <ItemGroup>
+    <Compile Include="..\..\src\NesEmu\Settings.cs" Link="NesEmu\Settings.cs" />
+    <Compile Include="..\..\src\NesEmu\LibrarySettings.cs" Link="NesEmu\LibrarySettings.cs" />
+  </ItemGroup>
 </Project>

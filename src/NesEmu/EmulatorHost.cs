@@ -26,7 +26,13 @@ public sealed partial class EmulatorHost : IDisposable
     public long FramesRun;
     public double Fps;
     public string? RomPath { get; private set; }
-    public string RomName => RomPath == null ? "" : Path.GetFileNameWithoutExtension(RomPath);
+    /// <summary>Patch explicitly applied to <see cref="RomPath"/> (a remembered ROM + patch combination); null = none
+    /// (a same-named .ips next to the ROM or a patch inside its zip is part of the ROM itself and does not count).</summary>
+    public string? PatchPath { get; private set; }
+    /// <summary>Game identity used to name its files (battery save, save states, cheats, RAM watch, FDS disk save, screenshots):
+    /// the ROM file name, or "rom + patch" for a patched game so it never shares saves with the unpatched ROM.</summary>
+    public string RomName => RomPath == null ? "" : RomNameFor(RomPath, PatchPath);
+    public static string RomNameFor(string rom, string? patch) => patch == null ? Path.GetFileNameWithoutExtension(rom) : NesCore.Library.PatchedGame.SaveName(rom, patch);
     public volatile bool IsFastForwarding;
     /// <summary>Fast-forward speed percent (0 = unlimited) used while Tab is held or fast-forward is toggled on.</summary>
     public volatile int FastForwardPercent;
@@ -78,7 +84,8 @@ public sealed partial class EmulatorHost : IDisposable
         _thread.Start();
     }
 
-    static string SavePath(string rom) => Path.Combine(Settings.SaveDir, Path.GetFileNameWithoutExtension(rom) + ".sav");
+    /// <summary>Battery save file of a game identity (<see cref="RomName"/>).</summary>
+    public static string SavePathFor(string romName) => Path.Combine(Settings.SaveDir, romName + ".sav");
 
     void SaveBattery()
     {
@@ -88,7 +95,7 @@ public sealed partial class EmulatorHost : IDisposable
             var cart = Nes.Cart;
             if (cart == null || !cart.HasBattery || RomPath == null) return;
             Directory.CreateDirectory(Settings.SaveDir);
-            File.WriteAllBytes(SavePath(RomPath), cart.Mapper.SaveRam);
+            File.WriteAllBytes(SavePathFor(RomName), cart.Mapper.SaveRam);
             _lastSaved = (byte[])cart.Mapper.SaveRam.Clone();
         }
         catch { }
@@ -133,29 +140,33 @@ public sealed partial class EmulatorHost : IDisposable
         ClearAudio();
     }
 
-    /// <summary>Loads a ROM (throws on failure; the running state is untouched in that case).</summary>
+    /// <summary>Loads a ROM, optionally with an explicit IPS / UPS / BPS patch (a separate game identity, see <see cref="RomName"/>).
+    /// Throws on failure, including a patch that does not fit the ROM; the running game is untouched in that case.</summary>
     public void LoadRom(string path, string? patchPath = null)
     {
+        Cartridge cart;
+        lock (EmuLock)
+            cart = patchPath == null ? Cartridge.Load(Nes, path)
+                : Cartridge.Load(Nes, File.ReadAllBytes(path), path, File.ReadAllBytes(patchPath), Path.GetFileName(patchPath));
         DisconnectNetplay();
         lock (EmuLock)
         {
             StopMovieLocked();
             Lua.Stop();
-            var cart = patchPath == null ? Cartridge.Load(Nes, path)
-                : Cartridge.Load(Nes, File.ReadAllBytes(path), path, File.ReadAllBytes(patchPath), Path.GetFileName(patchPath));
             SaveBattery();
             Nes.LoadCartridge(cart);
             ResetRewind();
             RomPath = path;
+            PatchPath = patchPath;
             PatchStatus = cart.PatchedWith != null ? "Patched with " + cart.PatchedWith : cart.PatchWarning != null ? "Patch not applied: " + cart.PatchWarning : null;
             LoadCheats();
             LoadWatch();
-            FdsAfterLoad(cart, path);
+            FdsAfterLoad(cart);
             try
             {
-                if (cart.HasBattery && File.Exists(SavePath(path)))
+                if (cart.HasBattery && File.Exists(SavePathFor(RomName)))
                 {
-                    var data = File.ReadAllBytes(SavePath(path));
+                    var data = File.ReadAllBytes(SavePathFor(RomName));
                     Array.Copy(data, cart.Mapper.SaveRam, Math.Min(data.Length, cart.Mapper.SaveRam.Length));
                 }
             }

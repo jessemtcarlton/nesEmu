@@ -4,33 +4,6 @@ using NesCore.Library;
 
 namespace NesEmu;
 
-/// <summary>Persisted library settings (part of settings.json).</summary>
-public sealed class LibrarySettings
-{
-    public const string DefaultFolder = @"X:\Emulators\Console\NES\Roms\Definitive";
-    /// <summary>Library folder; null = not chosen yet (the default folder is used if it exists).</summary>
-    public string? Folder { get; set; }
-    /// <summary>Open the library window when NesEmu starts without a ROM (and a folder is configured).</summary>
-    public bool ShowOnStartup { get; set; } = true;
-    /// <summary>Selected view: a category ("Games", "_Homebrew", ...) or "*all", "*fav", "*recent".</summary>
-    public string View { get; set; } = "Games";
-    public int Sort { get; set; }
-    public bool Descending { get; set; }
-    public int Region { get; set; }
-    public int Mapper { get; set; } = -1;
-    public int[]? Bounds { get; set; }
-    public bool Maximized { get; set; }
-    /// <summary>Favourite keys and play history (key -> unix ms), see NesCore.Library.LibraryState.</summary>
-    public HashSet<string> Favourites { get; set; } = new();
-    public Dictionary<string, long> Played { get; set; } = new();
-
-    LibraryState? _state;
-    [JsonIgnore] public LibraryState State => _state ??= new LibraryState { Favourites = Favourites, Played = Played };
-
-    /// <summary>The folder to use: the chosen one, else the default folder if it exists; null = ask.</summary>
-    [JsonIgnore] public string? EffectiveFolder => Folder is { Length: > 0 } f ? f : Directory.Exists(DefaultFolder) ? DefaultFolder : null;
-}
-
 /// <summary>
 /// Game library browser (File > Library..., Ctrl+Shift+O): the configured folder's index.csv (or a scan of it), with instant search,
 /// category / region / mapper filters, favourites and play history, and a screenshot preview. Keyboard: type to search, Up/Down
@@ -70,6 +43,12 @@ public sealed class LibraryForm : Form
 
     RomIndex? _index;
     List<RomEntry> _rows = new();
+    // remembered ROM + patch combinations (settings.PatchedGames) as entries of their own, listed with the index's entries
+    List<RomEntry> _patched = new();
+    HashSet<RomEntry> _missing = new();
+    bool _patchedDirty = true;
+    string _patchedSig = "";
+    static readonly RomIndex EmptyIndex = new();
     CancellationTokenSource? _loadCts;
     Dictionary<string, string>? _shots;   // sanitized rom name -> newest screenshot
     string? _previewFor;
@@ -107,6 +86,7 @@ public sealed class LibraryForm : Form
             else if (e.KeyCode == Keys.Back && _search.Text.Length > 0) { _search.Text = _search.Text[..^1]; e.Handled = true; }
         };
         _list.ContextMenuStrip = _menu;
+        _list.ShowItemToolTips = true;
         _list.HandleCreated += (_, _) => { try { SetWindowTheme(_list.Handle, "Explorer", null); } catch { } };
         _menu.Opening += (_, e) => { if (!BuildContextMenu()) e.Cancel = true; };
         Controls.Add(_list);
@@ -159,6 +139,8 @@ public sealed class LibraryForm : Form
             _settings.Save();
         };
         FormClosed += (_, _) => { _preview.Image?.Dispose(); _preview.Image = null; };
+        // a patch applied in the main window meanwhile: show its entry
+        Activated += (_, _) => { if (PatchedSignature() != _patchedSig) { _patchedDirty = true; BuildViews(); Refilter(); } };
     }
 
     // fixed columns scale with the DPI; the title column takes the rest
@@ -225,6 +207,7 @@ public sealed class LibraryForm : Form
         if (folder == null || !Directory.Exists(folder))
         {
             _index = null;
+            _patchedDirty = true;
             BuildViews();
             Refilter();
             _status.Text = folder == null ? "No library folder - choose one (bottom right)" : "Folder not found: " + folder;
@@ -243,6 +226,7 @@ public sealed class LibraryForm : Form
                 if (cts.IsCancellationRequested || IsDisposed) return;
                 if (t.IsFaulted) { _index = null; _status.Text = "Could not load the library: " + t.Exception?.GetBaseException().Message; return; }
                 _index = t.Result;
+                _patchedDirty = true;
                 BuildViews();
                 BuildMapperChoices();
                 Refilter();
@@ -266,18 +250,33 @@ public sealed class LibraryForm : Form
         _syncing = false;
     }
 
+    string PatchedSignature() => string.Join("\n", _settings.PatchedGames.Select(g => g.KeyOf() + "\t" + g.Name + "\t" + g.LastPlayed + "\t" + g.Favourite));
+
+    /// <summary>Rebuilds the patched entries (after a load of the index, a rename / removal, or a patch applied in the main window).</summary>
+    void EnsurePatched()
+    {
+        if (!_patchedDirty) return;
+        _patchedDirty = false;
+        _patchedSig = PatchedSignature();
+        _patched = PatchedGame.Entries(_settings.PatchedGames, _index);
+        _missing = _patched.Where(e => !File.Exists(e.Patched!.Rom) || !File.Exists(e.Patched.Patch)).ToHashSet();
+    }
+
     void BuildViews()
     {
+        EnsurePatched();
         _views.Items.Clear();
+        var all = (_index?.Entries ?? new List<RomEntry>()).Concat(_patched).ToList();
         var cats = _index?.Categories ?? new List<string>();
-        var counts = _index?.Entries.GroupBy(e => e.Category).ToDictionary(g => g.Key, g => g.Count()) ?? new();
+        foreach (var c in _patched.Select(e => e.Category).Distinct()) if (!cats.Contains(c)) cats.Add(c);
+        var counts = all.GroupBy(e => e.Category).ToDictionary(g => g.Key, g => g.Count());
         var ids = SpecialViews.Select(v => v.id).Concat(cats).ToList();
         if (!ids.Contains(L.View)) L.View = cats.Contains("Games") ? "Games" : "*all";
         int n = 0;
         foreach (var id in ids)
         {
             string label = SpecialViews.FirstOrDefault(v => v.id == id).label ?? RomIndex.CategoryLabel(id);
-            if (id == "*all" && _index != null) label += "  " + _index.Entries.Count;
+            if (id == "*all" && all.Count > 0) label += "  " + all.Count;
             else if (counts.TryGetValue(id, out var c)) label += "  " + c;
             var b = new ToolStripButton(label) { Tag = id, Checked = id == L.View, Padding = new Padding(4, 1, 4, 1), ToolTipText = ++n <= 9 ? "Ctrl+" + n : null };
             b.Click += (_, _) => SelectView((string)b.Tag!);
@@ -300,7 +299,8 @@ public sealed class LibraryForm : Form
     void Refilter()
     {
         var keep = SelectedEntry;
-        if (_index == null) _rows = new();
+        EnsurePatched();
+        if (_index == null && _patched.Count == 0) _rows = new();
         else
         {
             var q = new LibraryQuery
@@ -314,13 +314,13 @@ public sealed class LibraryForm : Form
                 Sort = L.View == "*recent" ? LibrarySort.LastPlayed : (LibrarySort)L.Sort,
                 Descending = L.View != "*recent" && L.Descending,
             };
-            _rows = _index.Query(q, State);
+            _rows = (_index ?? EmptyIndex).Query(q, State, _patched);
         }
         _list.BeginUpdate();
         _list.SelectedIndices.Clear();
         _list.VirtualListSize = _rows.Count;
         _list.EndUpdate();
-        int sel = keep != null && _search.Text.Length == 0 ? _rows.IndexOf(keep) : -1;
+        int sel = keep != null && _search.Text.Length == 0 ? _rows.FindIndex(r => r == keep || (keep.Patched != null && r.Key == keep.Key)) : -1;
         if (sel < 0 && _rows.Count > 0) sel = 0;
         if (sel >= 0) Select(sel);
         _list.Invalidate();
@@ -334,7 +334,8 @@ public sealed class LibraryForm : Form
         if (_index == null) return;
         string src = _index.FromIndex ? "index.csv" : "folder scan";
         string filt = (L.Region != 0 ? " · " + RomIndex.RegionLabel((RegionGroup)L.Region) : "") + (L.Mapper >= 0 ? " · mapper " + L.Mapper : "");
-        _status.Text = $"{_rows.Count} shown{filt}   ·   {_index.Entries.Count} in library ({src}, loaded in {_index.LoadMs:0} ms)   ·   {State.Favourites.Count} favourites";
+        _status.Text = $"{_rows.Count} shown{filt}   ·   {_index.Entries.Count} in library ({src}, loaded in {_index.LoadMs:0} ms)" +
+                       (_patched.Count > 0 ? $" + {_patched.Count} patched" : "") + $"   ·   {State.Favourites.Count + _settings.PatchedGames.Count(g => g.Favourite)} favourites";
     }
 
     void UpdateHeaders()
@@ -363,7 +364,7 @@ public sealed class LibraryForm : Form
         if (i < 0 || i >= _rows.Count) return new ListViewItem(new string[Headers.Length]);
         var e = _rows[i];
         long played = State.LastPlayed(e);
-        return new ListViewItem(new[]
+        var item = new ListViewItem(new[]
         {
             State.IsFavourite(e) ? "★" : "",
             e.Title,
@@ -374,6 +375,21 @@ public sealed class LibraryForm : Form
             e.Mapper < 0 ? "" : e.Mapper + (MapperNames.TryGetValue(e.Mapper, out var n) ? "  " + n : ""),
             played == 0 ? "" : When(played),
         });
+        if (e.Patched is { } pg)
+        {
+            bool missing = _missing.Contains(e);
+            if (missing) item.ForeColor = SystemColors.GrayText;
+            item.ToolTipText = (missing ? MissingText(pg) + "\n\n" : "") + "ROM: " + pg.Rom + "\nPatch: " + pg.Patch;
+        }
+        return item;
+    }
+
+    static string MissingText(PatchedGame g)
+    {
+        var parts = new List<string>();
+        if (!File.Exists(g.Rom)) parts.Add("ROM not found: " + g.Rom);
+        if (!File.Exists(g.Patch)) parts.Add("Patch not found: " + g.Patch);
+        return string.Join("\n", parts);
     }
 
     static string When(long unixMs)
@@ -435,6 +451,9 @@ public sealed class LibraryForm : Form
                 OpenSelected(); return true;
             case Keys.Control | Keys.D:
                 ToggleFavourite(); return true;
+            case Keys.F2:
+                if (SelectedEntry?.Patched is { } pg) RenamePatched(pg);
+                return true;
             case Keys.F5:
                 LoadFolder(true); return true;
         }
@@ -452,6 +471,19 @@ public sealed class LibraryForm : Form
     void OpenSelected()
     {
         var e = SelectedEntry ?? (_rows.Count > 0 ? _rows[0] : null);
+        if (e?.Patched is { } pg)
+        {
+            if (!File.Exists(pg.Rom) || !File.Exists(pg.Patch))
+            {
+                MessageBox.Show(this, "\"" + pg.Name + "\" cannot be opened:\n\n" + MissingText(pg) +
+                    "\n\nPut the file back, or right-click > Remove from library to forget this patched game.", "Library", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                _patchedDirty = true; Refilter();
+                return;
+            }
+            string rom = pg.Rom, patch = pg.Patch;
+            BeginInvoke(() => { if (!IsDisposed && _main.OpenRom(rom, patch) && !IsDisposed) Close(); });
+            return;
+        }
         if (e?.FullPath == null) return;
         if (!File.Exists(e.FullPath))
         {
@@ -481,12 +513,60 @@ public sealed class LibraryForm : Form
         if (State.LastPlayed(e) > 0)
             _menu.Items.Add(new ToolStripMenuItem("Remove from &recently played", null, (_, _) =>
             {
-                State.Played.Remove(e.Key); State.Played.Remove(e.PathKey); _settings.Save(); Refilter();
+                if (e.Patched != null) { e.Patched.LastPlayed = 0; _patchedDirty = true; }
+                else { State.Played.Remove(e.Key); State.Played.Remove(e.PathKey); }
+                _settings.Save(); Refilter();
             }));
+        _menu.Items.Add(new ToolStripSeparator());
+        if (e.Patched is { } pg)
+        {
+            _menu.Items.Add(new ToolStripMenuItem("Re&name...", null, (_, _) => RenamePatched(pg)) { ShortcutKeyDisplayString = "F2" });
+            _menu.Items.Add(new ToolStripMenuItem("Remove from &library", null, (_, _) => ForgetPatched(pg))
+                { ToolTipText = "Forgets this ROM + patch combination. The ROM, the patch and the saves stay on disk." });
+            _menu.Items.Add(new ToolStripMenuItem("Show &patch file in Explorer", null, (_, _) => { if (File.Exists(pg.Patch)) StartExplorer("/select,\"" + pg.Patch + "\""); }) { Enabled = File.Exists(pg.Patch) });
+            _menu.Items.Add(new ToolStripMenuItem("Open containing &folder (ROM)", null, (_, _) => { if (File.Exists(pg.Rom)) StartExplorer("/select,\"" + pg.Rom + "\""); }) { Enabled = File.Exists(pg.Rom) });
+            _menu.Items.Add(new ToolStripMenuItem("&Copy paths", null, (_, _) => Clipboard.SetText(pg.Rom + Environment.NewLine + pg.Patch)));
+            return true;
+        }
+        _menu.Items.Add(new ToolStripMenuItem("&Apply patch...", null, (_, _) => ApplyPatchTo(e))
+            { ToolTipText = "Play this ROM with an IPS / UPS / BPS patch; the combination is remembered as its own library entry with its own saves" });
         _menu.Items.Add(new ToolStripSeparator());
         _menu.Items.Add(new ToolStripMenuItem("Open containing &folder", null, (_, _) => { if (e.FullPath != null) StartExplorer("/select,\"" + e.FullPath + "\""); }));
         _menu.Items.Add(new ToolStripMenuItem("&Copy path", null, (_, _) => { if (e.FullPath != null) Clipboard.SetText(e.FullPath); }));
         return true;
+    }
+
+    void ApplyPatchTo(RomEntry e)
+    {
+        if (e.FullPath == null || !File.Exists(e.FullPath)) { MessageBox.Show(this, "File not found:\n" + e.FullPath, "Library", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+        using var dlg = new OpenFileDialog { Filter = "Patches (*.ips;*.ups;*.bps)|*.ips;*.ups;*.bps|All files (*.*)|*.*", Title = "Apply patch to " + e.Title };
+        if (dlg.ShowDialog(this) != DialogResult.OK) return;
+        string rom = e.FullPath, patch = dlg.FileName;
+        BeginInvoke(() => { if (!IsDisposed && _main.OpenRom(rom, patch) && !IsDisposed) Close(); });
+    }
+
+    void RenamePatched(PatchedGame g)
+    {
+        var r = NesEmu.Viewers.PromptDialog.Ask(this, "Rename patched game", ("Name", g.Name));
+        if (r == null) return;
+        string name = r[0].Trim();
+        g.Name = name.Length > 0 ? name : PatchedGame.DefaultName(g.Rom, g.Patch);
+        _previewFor = null;
+        _settings.Save();
+        _patchedDirty = true;
+        Refilter();
+        _main.RefreshGameName();
+    }
+
+    void ForgetPatched(PatchedGame g)
+    {
+        if (MessageBox.Show(this, $"Remove \"{g.Name}\" from the library?\n\nThis forgets the ROM + patch combination. The ROM, the patch and the saves stay on disk; applying the patch again brings it back.",
+                "Library", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
+        _settings.ForgetPatched(g);
+        _settings.Save();
+        _patchedDirty = true;
+        BuildViews();
+        Refilter();
     }
 
     static void StartExplorer(string args)
@@ -523,7 +603,13 @@ public sealed class LibraryForm : Form
         _preview.Invalidate();
         long played = State.LastPlayed(e);
         var lines = new List<string> { e.Title };
-        if (e.Tags.Length > 0) lines.Add(e.Tags);
+        if (e.Patched is { } pg)
+        {
+            lines.Add("Patched game: " + Path.GetFileName(pg.Rom) + " + " + Path.GetFileName(pg.Patch));
+            if (_missing.Contains(e)) lines.Add("⚠ " + MissingText(pg));
+            lines.Add("Own saves: \"" + PatchedGame.SaveName(pg.Rom, pg.Patch) + "\"");
+        }
+        else if (e.Tags.Length > 0) lines.Add(e.Tags);
         lines.Add("");
         lines.Add($"{e.CategoryLabel}   ·   {(e.Region.Length > 0 ? e.Region : "no region")}   ·   {(e.Verified ? "verified good dump [!]" : "not verified")}");
         if (e.Mapper >= 0) lines.Add("Mapper " + e.Mapper + (MapperNames.TryGetValue(e.Mapper, out var mn) ? " (" + mn + ")" : ""));
@@ -533,7 +619,7 @@ public sealed class LibraryForm : Form
         lines.Add(played > 0 ? "Last played " + DateTimeOffset.FromUnixTimeMilliseconds(played).LocalDateTime.ToString("yyyy-MM-dd HH:mm") : "Never played");
         if (State.IsFavourite(e)) lines.Add("★ Favourite");
         lines.Add("");
-        lines.Add(e.File);
+        lines.Add(e.Patched is { } p2 ? p2.Patch : e.File);
         _details.Text = string.Join("\n", lines);
     }
 
@@ -541,6 +627,13 @@ public sealed class LibraryForm : Form
     string? FindImage(RomEntry e)
     {
         if (e.FullPath == null) return null;
+        if (e.Patched is { } pg)
+        {
+            // the patched game's own screenshots (named after its save name), else the base ROM's picture
+            _shots ??= IndexScreenshots();
+            string pn = string.Concat(PatchedGame.SaveName(pg.Rom, pg.Patch).Select(c => Array.IndexOf(Path.GetInvalidFileNameChars(), c) >= 0 ? '_' : c));
+            if (_shots.TryGetValue(pn, out var ps)) return ps;
+        }
         foreach (var ext in new[] { ".png", ".jpg" })
         {
             var p = Path.ChangeExtension(e.FullPath, ext);

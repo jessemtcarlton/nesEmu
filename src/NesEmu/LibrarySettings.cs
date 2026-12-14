@@ -1,0 +1,31 @@
+using System.Text.Json.Serialization;
+using NesCore.Library;
+
+namespace NesEmu;
+
+/// <summary>Persisted library settings (part of settings.json).</summary>
+public sealed class LibrarySettings
+{
+    public const string DefaultFolder = @"X:\Emulators\Console\NES\Roms\Definitive";
+    /// <summary>Library folder; null = not chosen yet (the default folder is used if it exists).</summary>
+    public string? Folder { get; set; }
+    /// <summary>Open the library window when NesEmu starts without a ROM (and a folder is configured).</summary>
+    public bool ShowOnStartup { get; set; } = true;
+    /// <summary>Selected view: a category ("Games", "_Homebrew", ...) or "*all", "*fav", "*recent".</summary>
+    public string View { get; set; } = "Games";
+    public int Sort { get; set; }
+    public bool Descending { get; set; }
+    public int Region { get; set; }
+    public int Mapper { get; set; } = -1;
+    public int[]? Bounds { get; set; }
+    public bool Maximized { get; set; }
+    /// <summary>Favourite keys and play history (key -> unix ms), see NesCore.Library.LibraryState.</summary>
+    public HashSet<string> Favourites { get; set; } = new();
+    public Dictionary<string, long> Played { get; set; } = new();
+
+    LibraryState? _state;
+    [JsonIgnore] public LibraryState State => _state ??= new LibraryState { Favourites = Favourites, Played = Played };
+
+    /// <summary>The folder to use: the chosen one, else the default folder if it exists; null = ask.</summary>
+    [JsonIgnore] public string? EffectiveFolder => Folder is { Length: > 0 } f ? f : Directory.Exists(DefaultFolder) ? DefaultFolder : null;
+}

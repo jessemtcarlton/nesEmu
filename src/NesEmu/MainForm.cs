@@ -65,7 +65,8 @@ public sealed partial class MainForm : Form
         DragEnter += (_, e) => { if (e.Data?.GetDataPresent(DataFormats.FileDrop) == true) e.Effect = DragDropEffects.Copy; };
         DragDrop += (_, e) =>
         {
-            if (e.Data?.GetData(DataFormats.FileDrop) is string[] files && files.Length > 0) OpenRom(files[0]);
+            // deferred: dialogs shown inside the OLE drop would block the Explorer window the files came from
+            if (e.Data?.GetData(DataFormats.FileDrop) is string[] files && files.Length > 0) BeginInvokeSafe(() => OpenDropped(files));
         };
         Load += (_, _) => InitRenderer();
         _titleTimer.Tick += (_, _) => UpdateTitle();
@@ -96,7 +97,8 @@ public sealed partial class MainForm : Form
         var file = new ToolStripMenuItem("&File");
         var open = new ToolStripMenuItem("&Open ROM...", null, (_, _) => OpenDialog()) { ShortcutKeys = Keys.Control | Keys.O };
         file.DropDownItems.Add(open);
-        file.DropDownItems.Add(new ToolStripMenuItem("Open ROM with &patch...", null, (_, _) => OpenWithPatchDialog()));
+        file.DropDownItems.Add(_patchMenu);
+        RebuildPatchMenu();
         file.DropDownItems.Add(new ToolStripMenuItem("&Library...", null, (_, _) => ShowLibrary()) { ShortcutKeys = Keys.Control | Keys.Shift | Keys.O });
         file.DropDownItems.Add(_recent);
         file.DropDownItems.Add(new ToolStripSeparator());
@@ -116,7 +118,7 @@ public sealed partial class MainForm : Form
         file.DropDownItems.Add(new ToolStripSeparator());
         AddScreenshotMenu(file);
         file.DropDownItems.Add(new ToolStripMenuItem("E&xit", null, (_, _) => Close()));
-        file.DropDownOpening += (_, _) => RebuildRecent();
+        file.DropDownOpening += (_, _) => { RebuildRecent(); RebuildPatchMenu(); };
 
         var emu = new ToolStripMenuItem("&Emulation");
         _pause.ShortcutKeyDisplayString = "P";
@@ -283,7 +285,7 @@ public sealed partial class MainForm : Form
 
     void InitStatusBar()
     {
-        _statusBar.Items.AddRange(new ToolStripItem[] { _statusLabel, _infoLabel, _slotLabel });
+        _statusBar.Items.AddRange(new ToolStripItem[] { _statusLabel, _infoLabel, _patchLabel, _slotLabel });
         _statusBar.SizingGrip = false;
         Controls.Add(_statusBar);
         UpdateSlotUi();
@@ -412,12 +414,14 @@ public sealed partial class MainForm : Form
     {
         _recent.DropDownItems.Clear();
         int n = 0;
-        foreach (var path in _settings.RecentFiles.ToList())
+        foreach (var item in _settings.RecentFiles.ToList())
         {
-            string p = path;
-            bool exists = File.Exists(p);
-            var it = new ToolStripMenuItem((++n <= 9 ? "&" + n + " " : "") + Path.GetFileName(p).Replace("&", "&&") + (exists ? "" : " (missing)")) { ToolTipText = p, Enabled = exists };
-            it.Click += (_, _) => OpenRom(p);
+            var (p, patch) = NesCore.Library.PatchedGame.DecodeRecent(item);
+            bool exists = File.Exists(p) && (patch == null || File.Exists(patch));
+            string label = patch == null ? Path.GetFileName(p) : _settings.DisplayName(p, patch);
+            var it = new ToolStripMenuItem((++n <= 9 ? "&" + n + " " : "") + label.Replace("&", "&&") + (exists ? "" : " (missing)"))
+                { ToolTipText = patch == null ? p : p + "\npatched with " + patch, Enabled = exists };
+            it.Click += (_, _) => OpenRom(p, patch);
             _recent.DropDownItems.Add(it);
         }
         if (_recent.DropDownItems.Count > 0)
@@ -444,15 +448,6 @@ public sealed partial class MainForm : Form
         if (dlg.ShowDialog(this) == DialogResult.OK) OpenRom(dlg.FileName);
     }
 
-    void OpenWithPatchDialog()
-    {
-        using var rom = new OpenFileDialog { Filter = "NES ROMs (*.nes;*.unf;*.unif;*.zip)|*.nes;*.unf;*.unif;*.zip|All files (*.*)|*.*", Title = "Open ROM (step 1 of 2: ROM)" };
-        if (rom.ShowDialog(this) != DialogResult.OK) return;
-        using var patch = new OpenFileDialog { Filter = "Patches (*.ips;*.ups;*.bps)|*.ips;*.ups;*.bps|All files (*.*)|*.*", Title = "Open ROM (step 2 of 2: patch)" };
-        if (patch.ShowDialog(this) != DialogResult.OK) return;
-        OpenRom(rom.FileName, patch.FileName);
-    }
-
     public bool OpenRom(string path, string? patchPath = null)
     {
         try
@@ -465,6 +460,13 @@ public sealed partial class MainForm : Form
             }
             _statusLabel.Text = Host.PatchStatus ?? "";
         }
+        catch (InvalidDataException ex) when (patchPath != null)
+        {
+            Warn($"The patch \"{Path.GetFileName(patchPath)}\" could not be applied to \"{Path.GetFileName(path)}\":\n\n{ex.Message}\n\n" +
+                "Patches are made for one exact ROM version (region, revision, with or without the 16-byte header); check the patch's readme." +
+                (Host.IsLoaded ? "\n\nThe current game keeps running unchanged." : ""), "NesEmu - patch does not fit");
+            return false;
+        }
         catch (NotSupportedException ex)
         {
             MessageBox.Show(this, "This ROM uses an unsupported mapper.\n\n" + ex.Message, "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -472,13 +474,15 @@ public sealed partial class MainForm : Form
         }
         catch (Exception ex)
         {
-            if (ex is FileNotFoundException or DirectoryNotFoundException) { _settings.RecentFiles.RemoveAll(r => string.Equals(r, path, StringComparison.OrdinalIgnoreCase)); _settings.Save(); }
-            MessageBox.Show(this, $"Could not load \"{Path.GetFileName(path)}\":\n\n{ex.Message}", "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            if (ex is FileNotFoundException or DirectoryNotFoundException) { _settings.RemoveRecent(path, patchPath); _settings.Save(); }
+            MessageBox.Show(this, $"Could not load \"{Path.GetFileName(path)}\"{(patchPath != null ? " with the patch \"" + Path.GetFileName(patchPath) + "\"" : "")}:\n\n{ex.Message}", "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return false;
         }
-        _settings.AddRecent(path);
-        LibraryForm.RecordPlayed(_settings, path);
+        _settings.AddRecent(path, patchPath);
+        if (patchPath != null) _settings.RememberPatched(path, patchPath, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+        else LibraryForm.RecordPlayed(_settings, path);
         _settings.Save();
+        RefreshGameName();
         AutoSelectDevices();
         UpdatePauseText();
         UpdateTitle();
@@ -520,7 +524,7 @@ public sealed partial class MainForm : Form
         string t = "NesEmu";
         if (Host.IsLoaded)
         {
-            t += " - " + Host.RomName;
+            t += " - " + (_gameName.Length > 0 ? _gameName : Host.RomName);
             if (Host.Paused) t += " [paused]"; else t += $" [{Host.Fps:0.0} fps]";
             if (Host.IsRewinding) t += " [rewinding]";
         }

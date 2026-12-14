@@ -30,6 +30,7 @@ static class PatchTest
         TestUps();
         TestBps();
         TestCartridgeIntegration();
+        _fail += PatchedGameTest.Run();
         Console.WriteLine(_fail == 0 ? "patchtest: all checks passed" : $"patchtest: {_fail} FAILURES");
         return _fail == 0 ? 0 : 1;
     }

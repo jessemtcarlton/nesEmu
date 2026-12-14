@@ -1,11 +1,15 @@
 using System.Text.Json;
 using NesCore.Display;
+using NesCore.Library;
 
 namespace NesEmu;
 
 public sealed class Settings
 {
+    /// <summary>Recent ROMs, newest first: a path, or "rom|patch" for a patched game (<see cref="PatchedGame.EncodeRecent"/>).</summary>
     public List<string> RecentFiles { get; set; } = new();
+    /// <summary>Remembered ROM + patch combinations (library entries of their own, separate saves), see <see cref="PatchedGame"/>.</summary>
+    public List<PatchedGame> PatchedGames { get; set; } = new();
     public int Scale { get; set; } = 3;
     public DisplayOptions Display { get; set; } = new();
     /// <summary>Legacy key, kept so old settings files load; forwards to Display.</summary>
@@ -79,7 +83,7 @@ public sealed class Settings
         try
         {
             if (File.Exists(FilePath))
-                { var st = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings(); st.Display ??= new(); st.Display.Normalize(); st.Library ??= new(); return st; }
+                { var st = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings(); st.Display ??= new(); st.Display.Normalize(); st.Library ??= new(); st.RecentFiles ??= new(); st.PatchedGames ??= new(); return st; }
         }
         catch { }
         return new Settings();
@@ -96,10 +100,58 @@ public sealed class Settings
         catch { }
     }
 
-    public void AddRecent(string path)
+    public void AddRecent(string path, string? patch = null)
     {
-        RecentFiles.RemoveAll(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
-        RecentFiles.Insert(0, path);
+        string item = PatchedGame.EncodeRecent(path, patch);
+        RecentFiles.RemoveAll(p => string.Equals(p, item, StringComparison.OrdinalIgnoreCase));
+        RecentFiles.Insert(0, item);
         if (RecentFiles.Count > 10) RecentFiles.RemoveRange(10, RecentFiles.Count - 10);
     }
+
+    public void RemoveRecent(string path, string? patch = null)
+    {
+        string item = PatchedGame.EncodeRecent(path, patch);
+        RecentFiles.RemoveAll(p => string.Equals(p, item, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>The remembered ROM + patch combination, or null.</summary>
+    public PatchedGame? FindPatched(string rom, string patch)
+    {
+        string k = PatchedGame.KeyFor(Full(rom), Full(patch));
+        return PatchedGames.FirstOrDefault(g => g.KeyOf() == k);
+    }
+
+    /// <summary>Remembered patches of a ROM, most recently played first.</summary>
+    public List<PatchedGame> PatchesOf(string rom)
+    {
+        string r = Full(rom);
+        return PatchedGames.Where(g => string.Equals(Full(g.Rom), r, StringComparison.OrdinalIgnoreCase)).OrderByDescending(g => g.LastPlayed).ToList();
+    }
+
+    /// <summary>Records a play of a ROM + patch: adds the combination (default name) if new, updates its last-played time.</summary>
+    public PatchedGame RememberPatched(string rom, string patch, long unixMs)
+    {
+        var g = FindPatched(rom, patch);
+        if (g == null)
+        {
+            g = new PatchedGame { Rom = Full(rom), Patch = Full(patch), Name = PatchedGame.DefaultName(rom, patch) };
+            PatchedGames.Add(g);
+        }
+        g.LastPlayed = unixMs;
+        return g;
+    }
+
+    /// <summary>Forgets a combination (library entry, recent-files entry); the ROM, the patch and the saves stay on disk.</summary>
+    public void ForgetPatched(PatchedGame g)
+    {
+        PatchedGames.Remove(g);
+        RemoveRecent(g.Rom, g.Patch);
+    }
+
+    /// <summary>Name to show for a ROM + optional patch (window title): the remembered name, else "rom name [patch name]".</summary>
+    public string DisplayName(string rom, string? patch)
+        => patch == null ? Path.GetFileNameWithoutExtension(rom)
+         : FindPatched(rom, patch) is { Name.Length: > 0 } g ? g.Name : PatchedGame.DefaultName(rom, patch);
+
+    static string Full(string p) { try { return Path.GetFullPath(p); } catch { return p; } }
 }
