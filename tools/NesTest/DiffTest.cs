@@ -76,7 +76,7 @@ static class DiffTest
     }
 
     /// <summary>Runs <paramref name="frames"/> endFrame events (scanline 240 dot 0) and hashes RAM + screen indices at each one.
-    /// Input for the frame after endFrame #k is input[k] (Mesen applies it at its inputPolled event on scanline 241).</summary>
+    /// Input for the frame after endFrame #k is input[k], applied at scanline 241 dot 0 (Mesen's inputPolled event, InputScanline 241).</summary>
     /// <param name="mesenAlign">Shift our PPU so its power-on phase relative to the CPU matches Mesen 2's (see <see cref="MesenPpuOffset"/>).</param>
     public static OurRun RunOurs(string rom, Region? region, byte[] input, int frames, int dumpFrame = -1, bool trace = false, bool mesenAlign = false, ISet<int>? only = null)
     {
@@ -100,11 +100,14 @@ static class DiffTest
             if (n == dumpFrame) { r.DumpRam = (byte[])nes.Ram.Clone(); r.DumpScr = (ushort[])nes.Ppu.IndexBuffer.Clone(); }
             tracing = trace && n >= dumpFrame - TraceFrames && n < dumpFrame;
         };
+        // Mesen applies the pad state for the frame after endFrame #k at scanline 241 dot 0; doing it between instructions
+        // instead (after the NMI entry) let a $4016 strobe in the first ~10 dots of vblank latch a different state.
+        nes.Pads[0].Buttons = input[0];
+        nes.Ppu.InputPollHook = () => nes.Pads[0].Buttons = input[Math.Min(n, input.Length - 1)];
         var c = nes.Cpu;
         while (n < frames)
         {
             long fc = nes.Ppu.FrameCount;
-            nes.Pads[0].Buttons = input[Math.Min(n, input.Length - 1)];
             if (trace)
                 while (nes.Ppu.FrameCount == fc)
                 {
@@ -243,6 +246,10 @@ end, emu.eventType.endFrame)
         string outFile = Path.Combine(work, tag + ".hashes"), lua = Path.Combine(work, tag + ".lua");
         string? dumpFile = dumpFrame > 0 ? Path.Combine(work, tag + ".dump") : null;
         File.WriteAllText(lua, Script(outFile, frames, input, dumpFrame, dumpFile, trace));
+        // Mesen (portable) keeps battery saves in Saves/<rom name>.sav next to the exe; the ROM names are reused by later runs (and by
+        // concurrent diff processes), so a stale save from another game would be loaded. Start every run with none and leave none behind.
+        string sav = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(exe))!, "Saves", Path.GetFileNameWithoutExtension(romFile) + ".sav");
+        TryDelete(sav);
         var psi = new ProcessStartInfo(exe) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true };
         foreach (var x in new[] { "--testrunner", lua, romFile, "--timeout=" + timeout, "--enablestdout" }) psi.ArgumentList.Add(x);
         var r = new MesenRun();
@@ -277,6 +284,7 @@ end, emu.eventType.endFrame)
                 else if (l.StartsWith("T ")) (r.Trace ??= new()).Add(l[2..]);
             }
         }
+        TryDelete(sav);
         if (!KeepFiles) { TryDelete(outFile); TryDelete(lua); if (dumpFile != null) TryDelete(dumpFile); }
         return r;
     }
@@ -400,9 +408,9 @@ end, emu.eventType.endFrame)
         if (patched) return Skip("skip-patched");
         string ext = Path.GetExtension(entry).ToLowerInvariant();
         if (ext is not (".nes" or ".unf" or ".unif")) ext = ".nes";
-        string romFile = Path.Combine(work, $"r{id}a{ext}");
+        string romFile = Path.Combine(work, $"p{Environment.ProcessId}r{id}a{ext}");
         File.WriteAllBytes(romFile, data);
-        var me = RunMesen(mesen, romFile, work, $"r{id}a", input, frames, timeout);
+        var me = RunMesen(mesen, romFile, work, $"p{Environment.ProcessId}r{id}a", input, frames, timeout);
         TryDelete(romFile);
         if (me.Frames == 0)
             return Skip(me.Exit == -999 ? "skip-mesen-timeout" : "skip-mesen", $"exit {me.Exit} " + me.Log.Split('\n').Select(l => l.Trim()).LastOrDefault(l => l.Length > 0));
@@ -419,8 +427,8 @@ end, emu.eventType.endFrame)
 
         // pass 2: dump RAM + screen at the first diverging frame from both
         int F = fr < 0 ? fs : fs < 0 ? fr : Math.Min(fr, fs);
-        File.WriteAllBytes(romFile = Path.Combine(work, $"r{id}b{ext}"), data);
-        var md = RunMesen(mesen, romFile, work, $"r{id}b", input, F, timeout, F, trace);
+        File.WriteAllBytes(romFile = Path.Combine(work, $"p{Environment.ProcessId}r{id}b{ext}"), data);
+        var md = RunMesen(mesen, romFile, work, $"p{Environment.ProcessId}r{id}b", input, F, timeout, F, trace);
         TryDelete(romFile);
         var od = RunOurs(rom, reg, input, F, F, trace, AlignMesen);
         int ramBytes = 0, pixels = 0;
@@ -442,7 +450,18 @@ end, emu.eventType.endFrame)
                 if (od.DumpScr[i] != md.DumpScr[i]) { k++; rep.Append($"  ({i % 256,3},{i / 256,3}) ours {od.DumpScr[i]:X3} mesen {md.DumpScr[i]:X3}\n"); }
             SideBySide(od.DumpScr, md.DumpScr, Path.Combine(outDir, stem + ".png"));
         }
-        if (od.Trace != null && md.Trace != null) rep.Append(CompareTraces(od.Trace, md.Trace));
+        if (od.Trace != null && md.Trace != null)
+        {
+            rep.Append(CompareTraces(od.Trace, md.Trace));
+            // NESDIFF_TRACE_DIR: also keep both full traces (<stem>.ours.trace / <stem>.mesen.trace) for offline comparison
+            var td = Environment.GetEnvironmentVariable("NESDIFF_TRACE_DIR");
+            if (!string.IsNullOrEmpty(td))
+            {
+                Directory.CreateDirectory(td);
+                File.WriteAllLines(Path.Combine(td, stem + ".ours.trace"), od.Trace);
+                File.WriteAllLines(Path.Combine(td, stem + ".mesen.trace"), md.Trace);
+            }
+        }
         File.WriteAllText(Path.Combine(outDir, stem + ".txt"), rep.ToString());
         return new Row(rom, "diverged", m, me.Mapper, me.Region, ourRegion.ToString(), fr, fs, ramBytes, pixels, n, sw.Elapsed.TotalSeconds, detail.Trim(), other);
 

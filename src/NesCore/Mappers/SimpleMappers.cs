@@ -5,7 +5,7 @@ public sealed class Mapper002 : BankedMapper
 {
     public Mapper002(Nes nes, Cartridge cart) : base(nes, cart) { SetPrg16(0, 0); SetPrg16(2, Prg8Count / 2 - 1); SetChr8(0); }
     public override string Name => "UxROM";
-    protected override void WriteReg(ushort addr, byte value) => SetPrg16(0, value);
+    protected override void WriteReg(ushort addr, byte value) => SetPrg16(0, BusConflict(addr, value));
 }
 
 /// <summary>CNROM: 8KB CHR switching.</summary>
@@ -13,7 +13,7 @@ public sealed class Mapper003 : BankedMapper
 {
     public Mapper003(Nes nes, Cartridge cart) : base(nes, cart) { SetPrg32(0); SetChr8(0); }
     public override string Name => "CNROM";
-    protected override void WriteReg(ushort addr, byte value) => SetChr8(value);
+    protected override void WriteReg(ushort addr, byte value) => SetChr8(BusConflict(addr, value));
 }
 
 /// <summary>AxROM: 32KB PRG, single-screen select.</summary>
@@ -25,6 +25,7 @@ public sealed class Mapper007 : BankedMapper
     public override void Reset(bool hard) { if (hard) Init(); }
     protected override void WriteReg(ushort addr, byte value)
     {
+        value = BusConflict(addr, value);
         SetPrg32(value & 7);
         Mirroring = (value & 0x10) != 0 ? MirrorMode.SingleScreenB : MirrorMode.SingleScreenA;
     }

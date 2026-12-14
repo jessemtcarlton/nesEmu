@@ -38,6 +38,11 @@ public abstract class BankedMapper : Mapper
     /// <summary>Single-screen mirroring control (ignored on four-screen boards).</summary>
     protected void MirrorOne(bool upper) { if (!FourScreen) Mirroring = upper ? MirrorMode.SingleScreenB : MirrorMode.SingleScreenA; }
 
+    /// <summary>NES 2.0 submapper 2 of the discrete boards (UxROM, CNROM, AxROM): the ROM drives the data bus during the
+    /// register write, so the latch receives value AND the ROM byte at the written address (submapper 1 / 0: no conflicts).</summary>
+    protected byte BusConflict(ushort addr, byte value)
+        => Cart.SubMapper == 2 ? (byte)(value & Cart.Prg[PrgMap[(addr >> 13) & 3] + (addr & 0x1FFF)]) : value;
+
     /// <summary>Handles a write to $8000-$FFFF.</summary>
     protected abstract void WriteReg(ushort addr, byte value);
 

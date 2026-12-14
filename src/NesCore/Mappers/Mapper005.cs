@@ -32,6 +32,8 @@ public sealed class Mapper005 : Mapper
     int _lastAddr = -1, _ntMatch, _idle;
     /// <summary>Three identical nametable reads seen: the next PPU read (the attribute fetch at dot 3) is the scanline detection point.</summary>
     bool _detectPending;
+    /// <summary>Scanline detected while not in frame: in-frame is set on the next nametable tile fetch (dot 9), as in Mesen 2.</summary>
+    bool _needInFrame;
     bool _inFrame, _irqPending, _irqEnabled;
     int _scanline, _irqTarget;
     int _ntN = -1;          // index of the latest nametable (tile) fetch since the scanline start: 0-31 BG, 32-39 sprites, 40-41 next-line prefetch
@@ -64,7 +66,7 @@ public sealed class Mapper005 : Mapper
         Array.Clear(_prgReg); Array.Clear(_chrReg);
         _prgReg[4] = 0xFF;
         _inFrame = false; _irqPending = _irqEnabled = false; _irqTarget = 0; _scanline = 0;
-        _lastAddr = -1; _ntMatch = 0; _idle = 0; _ntN = -1; _detectPending = false;
+        _lastAddr = -1; _ntMatch = 0; _idle = 0; _ntN = -1; _detectPending = false; _needInFrame = false;
         _splitCtl = _splitScroll = _splitBank = 0; _inSplit = false;
         UpdatePrg(); UpdateChr();
     }
@@ -167,6 +169,13 @@ public sealed class Mapper005 : Mapper
             _irqPending = false;
             return v;
         }
+        if (addr is 0xFFFA or 0xFFFB)
+        {
+            // the MMC5 watches for the NMI vector fetch: it leaves the frame, resets the scanline counter and acknowledges
+            // the IRQ, and forgets the last PPU read, so the nametable reads at the end of line 239 and on the pre-render
+            // line never combine into a scanline detection there (NESdev wiki MMC5; Mesen 2)
+            _inFrame = false; _lastAddr = 0; _scanline = 0; _irqPending = false;
+        }
         return CpuPeek(addr);
     }
 
@@ -239,6 +248,7 @@ public sealed class Mapper005 : Mapper
             if (isTile)
             {
                 if (_ntN < 200) _ntN++;
+                if (!_inFrame && _needInFrame) { _needInFrame = false; _inFrame = true; }
                 _inSplit = _inFrame && SplitTile();
                 if (_inSplit) return _exRam[_splitRow * 32 + _splitCol];
             }
@@ -300,7 +310,7 @@ public sealed class Mapper005 : Mapper
     /// </summary>
     void ScanlineDetected()
     {
-        if (!_inFrame) { _inFrame = true; _scanline = 0; }
+        if (!_inFrame && !_needInFrame) { _needInFrame = true; _scanline = 0; }
         else
         {
             _scanline++;

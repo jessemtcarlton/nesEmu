@@ -78,6 +78,7 @@ public sealed partial class Nes
         // PlayChoice-10 / Vs. System: RGB PPU with a hardware palette, plus Vs. front-panel inputs
         Ppu.SetRgbPpu(cart.RgbPaletteTable(), cart.Ppu2C05Swap);
         Vs = cart.Console == ConsoleType.VsSystem ? new VsSystem(this) : null;
+        foreach (var pad in Pads) pad.SwapStartSelect = Vs != null;
         PowerOn();
     }
 
@@ -199,6 +200,11 @@ public sealed partial class Nes
         MasterClock += forRead ? _startClk - 1 : _startClk + 1;
         CycleCount++;
         RunPpu();
+        // The 2A03's OUT0 pin (controller strobe) only follows the $4016 register at the start of an APU "put" cycle
+        // (even CycleCount, as in ProcessPendingDma / Apu.Step), after the PPU has caught up to it (Mesen 2 ProcessWrites
+        // in ProcessCpuClock). A 1-cycle $4016 pulse (DEC $4016) that is overwritten before then never reaches the
+        // controllers (AccuracyCoin "Controller Strobing" 3/4).
+        if (_strobePending && (CycleCount & 1) == 0) { _strobePending = false; StrobePorts(_out4016); }
         Mapper.CpuCycle();
         Apu.Step();
     }
@@ -207,10 +213,6 @@ public sealed partial class Nes
     {
         MasterClock += forRead ? _endClk + 1 : _endClk - 1;
         RunPpu();
-        // The 2A03's OUT0 pin (controller strobe) only follows the $4016 register on the get->put transition, i.e. at
-        // the end of an APU "get" cycle (odd CycleCount, as in ProcessPendingDma / Apu.Step). A 1-cycle $4016 pulse
-        // (DEC $4016) that is overwritten during a get cycle never reaches the controllers (AccuracyCoin "Controller Strobing" 3/4).
-        if (_strobePending && (CycleCount & 1) != 0) { _strobePending = false; StrobePorts(_out4016); }
         Cpu.PollInterrupts();
     }
 
@@ -271,7 +273,7 @@ public sealed partial class Nes
             }
             else if (addr == 0x4016)
             {
-                _out4016 = value; _strobePending = true; // reaches the ports at the end of the next get cycle (EndCycle)
+                _out4016 = value; _strobePending = true; // reaches the ports at the start of the next put cycle (StartCycle)
                 Mapper.Write4016(value);
             }
             else

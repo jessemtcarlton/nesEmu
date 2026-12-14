@@ -79,6 +79,7 @@ public sealed class MapperMulti : BankedMapper
     int _addr, _val;         // last latched address / data
     int _r0, _r1;            // two-register boards (41, 46, 226)
     bool _flip;              // reset toggled outer state (230, 233)
+    bool _openBus;           // 235: the selected PRG chip is not populated
     readonly byte[] _ram = new byte[4];
 
     public MapperMulti(Nes nes, Cartridge cart) : base(nes, cart)
@@ -100,6 +101,7 @@ public sealed class MapperMulti : BankedMapper
 
     public override int CpuRead(ushort addr)
     {
+        if (_openBus && addr >= 0x8000) return -1;
         if ((_m == 225 || _m == 228) && addr >= 0x5000 && addr < 0x6000) return (_ram[addr & 3] & 0xF) | (Nes.OpenBus & 0xF0); // 4-bit RAM: D4-D7 float
         return base.CpuRead(addr);
     }
@@ -256,7 +258,12 @@ public sealed class MapperMulti : BankedMapper
             }
             case 235:
             {
-                int p = a & 0xFF;
+                // A0-A4 select the 32 KiB bank inside a 1 MiB chip, A8-A9 the chip; chips a smaller cart lacks read as open bus
+                // (the menus probe for them). Chip -> bank bits per PRG size (1/2/4 MiB, else 3 MiB style), as Mesen 2 / FCEUX.
+                int sz = (Cart.Prg.Length >> 14) switch { 64 => 0, 128 => 1, 256 => 2, _ => 3 }, chip = (a >> 8) & 3;
+                int hi = sz switch { 0 => 0, 1 => chip == 2 ? 0x20 : 0, 2 => chip == 2 ? 0x20 : chip == 3 ? 0x40 : 0, _ => chip << 5 };
+                _openBus = chip != 0 && (sz == 0 || (sz == 1 && chip != 2) || (sz == 2 && chip == 1));
+                int p = hi | (a & 0x1F);
                 if ((a & 0x800) != 0) Prg16Both((p << 1) | ((a >> 12) & 1)); else SetPrg32(p);
                 SetChr8(0);
                 if ((a & 0x400) != 0) MirrorOne(false); else MirrorHv((a & 0x2000) != 0);
