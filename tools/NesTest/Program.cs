@@ -13,6 +13,8 @@ using NesCore;
 //   NesTest accuracycoin <AccuracyCoin.nes> [--quiet] [--only <name>] [--shot out.png]   (all AccuracyCoin tests)
 //   NesTest testsuite [--root <dir with testroms/>] [--serial]     (every machine-checkable test ROM, CI summary)
 
+Limits.Init();
+
 switch (Environment.GetEnvironmentVariable("NES_REGION")?.ToLowerInvariant())
 {
     case "pal": Cartridge.ForceRegion = Region.Pal; break;

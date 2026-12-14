@@ -349,7 +349,7 @@ end, emu.eventType.endFrame)
 
         var rows = new ConcurrentBag<Row>();
         int done = 0, idx = 0;
-        Parallel.ForEach(roms, new ParallelOptions { MaxDegreeOfParallelism = jobs }, rom =>
+        Limits.ForEach(roms, jobs, rom =>
         {
             int id = Interlocked.Increment(ref idx);
             Row row;
