@@ -17,6 +17,7 @@ public sealed class GameLayout : FrameLayout
     public View MenuButton = null!;
     public View OpenButton = null!;
     public View FpsText = null!;
+    public View InfoText = null!;
 
     public GameLayout(Context c) : base(c) { }
 
@@ -29,6 +30,8 @@ public sealed class GameLayout : FrameLayout
         int pad = (int)(8 * Resources!.DisplayMetrics!.Density);
         MenuButton.Layout(w - MenuButton.MeasuredWidth - pad, pad, w - pad, pad + MenuButton.MeasuredHeight);
         FpsText.Layout(pad, pad, pad + FpsText.MeasuredWidth, pad + FpsText.MeasuredHeight);
+        int iy = pad + FpsText.MeasuredHeight + pad;
+        InfoText.Layout(pad, iy, pad + InfoText.MeasuredWidth, iy + InfoText.MeasuredHeight);
         int gh = portrait ? Math.Min(h, w * 3 / 4) : h;
         int ow = OpenButton.MeasuredWidth, oh = OpenButton.MeasuredHeight;
         OpenButton.Layout((w - ow) / 2, (gh - oh) / 2, (w + ow) / 2, (gh + oh) / 2);
@@ -42,6 +45,7 @@ public sealed class GameLayout : FrameLayout
         MenuButton.Measure(wrap, wrap);
         OpenButton.Measure(wrap, wrap);
         FpsText.Measure(wrap, wrap);
+        InfoText.Measure(wrap, wrap);
     }
 }
 
@@ -77,7 +81,7 @@ public partial class MainActivity : Activity
     bool _menuOpen;
     View _menuButton = null!;
 
-    public MainActivity() { _fpsTick = UpdateFps; }
+    public MainActivity() { _fpsTick = UpdateFps; _infoTick = UpdateInfo; }
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
@@ -133,6 +137,13 @@ public partial class MainActivity : Activity
         _fpsText.SetShadowLayer(3, 1, 1, Color.Black);
         _fpsText.Visibility = _showFps ? ViewStates.Visible : ViewStates.Invisible;
 
+        _infoText = new TextView(this);
+        _infoText.SetTextColor(Color.Rgb(255, 160, 160));
+        _infoText.TextSize = 12;
+        _infoText.Typeface = Typeface.Monospace;
+        _infoText.SetShadowLayer(3, 1, 1, Color.Black);
+        root.InfoText = _infoText;
+        root.AddView(_infoText);
         root.Game = _surface; root.Controls = _controls; root.MenuButton = menu; root.OpenButton = _openButton; root.FpsText = _fpsText;
         root.AddView(_surface);
         root.AddView(_controls);
@@ -142,6 +153,7 @@ public partial class MainActivity : Activity
         SetContentView(root);
 
         _host.Start();
+        InitMovieNetplay();
         LoadLastRom();
         if (!_host.IsLoaded) StartActivityForResult(new Intent(this, typeof(LibraryActivity)), RequestLibrary);
     }
@@ -238,6 +250,7 @@ public partial class MainActivity : Activity
         bs.Add(0, 711, 1, "Import into this game…")!.SetEnabled(_host.HasBattery);
         bs.Add(0, 712, 2, "Export all saves (.zip)…");
         bs.Add(0, 713, 3, "Import all saves (.zip)…");
+        BuildMovieNetplayMenu(m);
         m.Add(0, 9, 6, "Controllers…");
         m.Add(0, 60, 6, "Display…");
         m.Add(0, 61, 6, "Screenshot")!.SetEnabled(_host.IsLoaded);
@@ -283,7 +296,8 @@ public partial class MainActivity : Activity
                     break;
                 case 8: StartActivity(new Intent(this, typeof(NesAndroid.Debug.DebugActivity))); break;
                 case 2: _host.Reset(); break;
-                case 3: _host.UserPaused = !_host.UserPaused; break;
+                case 3: _host.SetPausedSynced(!_host.UserPaused); break;
+                case 90: case 91: case >= 900 and <= 999: HandleMovieNetplayMenu(e.Item.ItemId); break;
                 case >= 11 and <= 13: DoState(e.Item.ItemId - 10, save: true); break;
                 case >= 21 and <= 23: DoState(e.Item.ItemId - 20, save: false); break;
                 case 7:
@@ -435,6 +449,7 @@ public partial class MainActivity : Activity
     {
         base.OnActivityResult(requestCode, resultCode, data);
         if (HandlePaletteResult(requestCode, resultCode, data)) return;
+        if (HandleMovieResult(requestCode, resultCode, data)) return;
         if (BatteryTransfer.HandleResult(this, _host, requestCode, resultCode, data)) return;
         if (requestCode == RequestLibrary && resultCode == Result.Ok && data != null)
         {

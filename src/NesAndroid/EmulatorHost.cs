@@ -73,6 +73,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         _audBuf = ByteBuffer.AllocateDirect(AudCap * 4)!;
         _audBuf.Order(ByteOrder.NativeOrder()!);
         _aud = (float*)JNIEnv.GetDirectBufferAddress(_audBuf.Handle);
+        InitMovies();
         _thread = new Thread(Loop) { IsBackground = true, Name = "Emulation" };
         _thread.Start();
     }
@@ -81,7 +82,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     {
         _quit = true;
         _thread?.Join(2000);
-        lock (EmuLock) SaveBattery();
+        DisconnectNetplay();
+        lock (EmuLock) { StopMovieLocked(); SaveBattery(); }
         ReleaseAudio();
     }
 
@@ -123,9 +125,11 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     /// <summary>Loads a ROM image. Throws on failure, leaving the running game untouched.</summary>
     public void LoadRom(byte[] data, string displayName, byte[]? patch = null, string? patchName = null)
     {
+        DisconnectNetplay();
         lock (EmuLock)
         {
             var cart = Cartridge.Load(Nes, data, displayName, patch, patchName);
+            StopMovieLocked();
             SaveBattery();
             Nes.LoadCartridge(cart);
             ResetRewind();
@@ -163,9 +167,13 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         lock (EmuLock)
         {
             if (!Nes.IsLoaded) throw new InvalidOperationException("No ROM loaded");
+            if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
             var data = Nes.SaveState();
             Directory.CreateDirectory(_saveDir);
             File.WriteAllBytes(StateFile(slot), data);
+            var marker = Movies.Marker(); // movie position, so loading this state during the movie can rerecord
+            var mf = StateFile(slot) + ".mv";
+            if (marker != null) File.WriteAllBytes(mf, marker); else if (File.Exists(mf)) File.Delete(mf);
         }
     }
 
@@ -177,7 +185,12 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             if (!Nes.IsLoaded) throw new InvalidOperationException("No ROM loaded");
             var f = StateFile(slot);
             if (!File.Exists(f)) return false;
+            if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
+            var marker = ReadMarker(f);
+            var why = Movies.ValidateLoad(marker);
+            if (why != null) throw new InvalidOperationException(why);
             Nes.LoadState(File.ReadAllBytes(f));
+            Movies.CommitLoad(marker);
             ResetRewind();
             ConvertFrame();
             _redraw = true;
@@ -185,7 +198,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         }
     }
 
-    public void Reset() { lock (EmuLock) if (Nes.IsLoaded) Nes.Reset(); }
+    public void Reset() { lock (EmuLock) if (Nes.IsLoaded && ResetAllowed(false)) Nes.Reset(); }
 
     /// <summary>Debug: runs exactly one frame (call while paused) and refreshes the game surface.</summary>
     public void StepFrame()
@@ -333,7 +346,9 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     public void SetInputConfig(InputConfig cfg) { lock (EmuLock) Nes.InputConfig = cfg; }
 
     /// <summary>Builds this frame's <see cref="PortInput"/> from touch / gamepad state and applies it (call on the emulation thread, inside EmuLock).</summary>
-    void ApplyHostInput()
+    void ApplyHostInput() => Nes.ApplyInput(Movies.Process(FillSampler()));
+
+    PortInput FillSampler()
     {
         var s = Sampler;
         s.Pad1 = _input.Combined; s.Pad2 = _input.Pad2; s.Pad3 = _input.Pad3; s.Pad4 = _input.Pad4;
@@ -351,7 +366,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         }
         s.Paddle = _padPaddle;
         s.PaddleButton = _input.PaddleButtonTouch || (pad & (Controller.A | Controller.B)) != 0;
-        Nes.ApplyInput(s.Sample());
+        return s.Sample();
     }
 
     /// <summary>
@@ -382,7 +397,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         while (!_quit)
         {
             // a debugger stop (breakpoint / step) idles the loop exactly like a pause; the debug screen resumes it
-            bool running = Nes.IsLoaded && !UserPaused && !LifecyclePaused && Nes.Debugger is not { Broken: true };
+            bool running = Nes.IsLoaded && !_netHold && !UserPaused && !LifecyclePaused && Nes.Debugger is not { Broken: true };
             if (!running)
             {
                 if (wasRunning) { AudioPause(); wasRunning = false; }
@@ -394,20 +409,31 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             if (!wasRunning) { EnsureAudio(); if (_track != null && _framesWritten == 0) PrimeAudio(); wasRunning = true; next = sw.ElapsedTicks; }
 
             int n;
-            bool ff = _input.FastForwardHeld, present;
+            var np = Netplay;
+            bool ff = np == null && _input.FastForwardHeld, present;
             int ffPct = FastForwardPercent;
             bool frameDone = true;
+            PortInput netIn = default;
+            if (np != null)
+            {
+                // lockstep: wait (outside the emulation lock) for the peer's input for this frame
+                var st = np.BeginFrame(FillSampler(), out netIn);
+                if (st == NetStep.Closed) { DisconnectNetplay(); continue; }
+                if (st == NetStep.Stall) { next = sw.ElapsedTicks; continue; }
+            }
             try
             {
                 lock (EmuLock)
                 {
-                    // Rewind is suspended while a debugger is attached (its re-render would hit breakpoints).
-                    if (Nes.Debugger == null && RewindTick()) { n = 0; present = true; }
+                    if (np != null && Netplay != np) continue; // disconnected meanwhile
+                    // Rewind is suspended while a debugger is attached (its re-render would hit breakpoints) and during movies / netplay.
+                    if (Nes.Debugger == null && np == null && !Movies.Active && RewindTick()) { n = 0; present = true; }
                     else
                     {
-                        ApplyHostInput();
+                        if (np != null) Nes.ApplyInput(netIn); else ApplyHostInput();
                         frameDone = Nes.RunFrame();
-                        if (frameDone) RewindCapture();
+                        if (np != null) np.EndFrame();
+                        else if (frameDone && !Movies.Active) RewindCapture();
                         n = Nes.Apu.ReadSamples(_sampleBuf);
                         present = !frameDone || ShouldPresent(sw.ElapsedTicks, next, freq, ff);
                     }

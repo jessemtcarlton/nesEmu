@@ -83,6 +83,7 @@ public sealed partial class Nes
     public void ApplyInput(in PortInput p)
     {
         LastInput = p;
+        if (p.Has(PortInput.FlagPower)) PowerOn(); else if (p.Has(PortInput.FlagReset)) Reset();
         int period = p.TurboPeriod == 0 ? 4 : p.TurboPeriod;
         bool turboOn = (int)(Ppu.FrameCount % period) < (period + 1) / 2;
         for (int i = 0; i < 4; i++)
