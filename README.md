@@ -43,7 +43,7 @@ and `5.MMC3_rev_A`, test the old MMC3A IRQ revision; NES 2.0 submapper 4 selects
 Expansion audio: no test ROMs for these chips are in the suite, so `audiotest` verifies pitch against the datasheet formulas
 (VRC6 pulse/saw incl. $9003 frequency shift, MMC5 pulse + length counter, N163 with 1 and 4 channels, 5B tone, VRC7 sine at two
 multipliers) and prints level/DC stats for the noise, envelope, PCM and the 15 VRC7 built-in patches.
-Known gaps: FDS audio (FDS itself is unsupported); VRC7 is an "accurate-enough" integer OPLL model (envelope/LFO timing follows the
+Known gaps: VRC7 is an "accurate-enough" integer OPLL model (envelope/LFO timing follows the
 OPLL documentation but is not die-accurate, no rhythm mode, register-write delays and the $E000 reset bit are ignored); 5B
 noise/envelope rates are derived from the YM2149 datasheet and not verified against hardware; MMC5 PCM IRQ is basic; N163 output is the
 smooth mean of the active channels (the real chip's 15 CPU-cycle channel multiplexing whine is not reproduced).
@@ -58,6 +58,17 @@ smooth mean of the active channels (the real chip's 15 CPU-cycle channel multipl
 
 ## Rewind
 `RewindBuffer` (`src/NesCore/Rewind.cs`) keeps a ring of raw snapshots (`Nes.SaveStateRaw`: same serializer, uncompressed, without the frame buffer; ~15 KB, ~0.05 ms) taken every frame, with the controller input of that frame. 30 s by default, capped by a memory budget (64 MB desktop, 32 MB Android). Stepping back restores the previous snapshot and re-runs one frame with its original input to redraw it, so reverse playback shows exactly the original pictures. Audio is muted while rewinding.
+
+## Other features
+- **Input devices** (Input menu): standard pads, Four Score / Famicom 4-player adapter, Zapper (mouse / touch), Arkanoid paddle, Power Pad, Famicom mic; auto-selected per game from a small database. Turbo A/B with selectable rate.
+- **Movies** (File > Movie; Android Menu > Movie): `.nesmov` record from power-on or from the current state, playback, read-only / read+write (rerecording via save states), FCEUX `.fm2` import/export. `NesTest movietest`.
+- **Netplay** (Netplay menu; Android Menu > Netplay…): 2-player deterministic lockstep over TCP (default port 7845), auto input delay from ping, state sync at start, desync detection every 60 frames, synced pause. Desktop and Android interoperate. `NesTest netplaytest`; `NesEmu.exe <rom> --netplay-host <port>` / `--netplay-join <host:port>` with `--np-frames N --out dir` for headless smoke tests.
+- **Cheats & patches**: Game Genie / raw codes, IPS/UPS/BPS (explicit, inside a zip, or same-named next to the ROM, applied automatically).
+- **Display**: palettes (several built-in, `.pal` files, NTSC generator), filters, aspect/integer scaling, overscan crop, screenshots (F12), sprite-limit removal.
+- **Vs. System / PlayChoice-10**: coins (F2-F4) and DIP switches; Vs. palettes.
+- **Debugger extras**: expression breakpoints, symbol files, code/data logger, audio viewer.
+- **Library / recent ROMs**, fast-forward / frameskip, battery-save import/export (Android).
+- **FDS**: F9 switches disk side.
 
 ## Android
 `src/NesAndroid` is an Android frontend (net11.0-android, API 24+; arm64, x64 and arm). It is not part of `NesEmu.slnx`; it needs the .NET Android workload, so build it with an SDK that has it:
