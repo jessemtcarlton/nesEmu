@@ -247,9 +247,11 @@ public sealed partial class Ppu
             }
             case 5:
                 _tileLo = _nes.Mapper.PpuRead((ushort)(((Ctrl & 0x10) << 8) + (_ntByte << 4) + ((V >> 12) & 7)));
+                _nes.CdlHook?.MarkChr((ushort)(((Ctrl & 0x10) << 8) + (_ntByte << 4) + ((V >> 12) & 7)), Cdl.ChrRendered);
                 break;
             case 7:
                 _tileHi = _nes.Mapper.PpuRead((ushort)(((Ctrl & 0x10) << 8) + (_ntByte << 4) + ((V >> 12) & 7) + 8));
+                _nes.CdlHook?.MarkChr((ushort)(((Ctrl & 0x10) << 8) + (_ntByte << 4) + ((V >> 12) & 7) + 8), Cdl.ChrRendered);
                 break;
         }
     }
@@ -483,6 +485,7 @@ public sealed partial class Ppu
                     _sprAttr[slot] = (byte)attr;
                     _sprX[slot] = _sec[s + 3];
                     byte lo = m.PpuRead((ushort)_sprAddr);
+                    _nes.CdlHook?.MarkChr((ushort)_sprAddr, Cdl.ChrRendered);
                     _sprLo[slot] = (attr & 0x40) != 0 ? ReverseBits[lo] : lo;
                 }
                 else
@@ -497,6 +500,7 @@ public sealed partial class Ppu
             case 6:
             {
                 byte hi = m.PpuRead((ushort)(_sprAddr + 8));
+                if (!pre && slot < _evalCount) _nes.CdlHook?.MarkChr((ushort)(_sprAddr + 8), Cdl.ChrRendered);
                 if (!pre && slot < _evalCount)
                     _sprHi[slot] = (_sprAttr[slot] & 0x40) != 0 ? ReverseBits[hi] : hi;
                 break;
@@ -574,6 +578,7 @@ public sealed partial class Ppu
                 {
                     r = _readBuffer;
                     _readBuffer = _nes.Mapper.PpuRead((ushort)a);
+                    if (a < 0x2000) _nes.CdlHook?.MarkChr((ushort)a, Cdl.ChrRead);
                     refresh = 0xFF;
                 }
                 SetLatch(r, refresh);

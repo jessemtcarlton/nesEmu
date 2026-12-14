@@ -97,6 +97,8 @@ public sealed partial class Nes
     [NonState] Debugger? _dbg;
     /// <summary>True while any enabled watchpoint exists (checked once per bus cycle).</summary>
     [NonState] internal bool DbgWatch;
+    /// <summary>Code/Data logger hook; non-null only while the debugger is logging (PPU pattern fetches report to it).</summary>
+    [NonState] internal Cdl? CdlHook;
     /// <summary>Attached debugger or null. Not part of save states.</summary>
     public Debugger? Debugger => _dbg;
 

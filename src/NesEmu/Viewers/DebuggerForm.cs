@@ -11,18 +11,17 @@ namespace NesEmu.Viewers;
 /// </summary>
 public sealed class DebuggerForm : ViewerForm
 {
-    static Debugger? s_dbg;       // kept across window instances so breakpoints survive closing the window
-    static Nes? s_dbgNes;
-
     readonly Debugger _dbg;
     readonly DisasmView _view;
     readonly Label _status = new() { Dock = DockStyle.Bottom, Height = 22, Font = new Font("Consolas", 10f), Padding = new Padding(4, 3, 0, 0), BackColor = Color.FromArgb(235, 235, 235) };
     readonly TextBox _pc = Reg(), _a = Reg(), _x = Reg(), _y = Reg(), _sp = Reg();
     readonly CheckBox[] _flags = new CheckBox[8];
     readonly Label _ppu = new() { AutoSize = true, Font = new Font("Consolas", 10f) };
-    readonly TextBox _stack = new() { Multiline = true, ReadOnly = true, Font = new Font("Consolas", 10f), BackColor = Color.White, Height = 150, Dock = DockStyle.Top, ScrollBars = ScrollBars.Vertical, BorderStyle = BorderStyle.FixedSingle };
+    readonly TextBox _stack = new() { Multiline = true, ReadOnly = true, Font = new Font("Consolas", 10f), BackColor = Color.White, Height = 100, Dock = DockStyle.Top, ScrollBars = ScrollBars.Vertical, BorderStyle = BorderStyle.FixedSingle };
     readonly ListView _list = new() { View = View.Details, CheckBoxes = true, FullRowSelect = true, HideSelection = false, Dock = DockStyle.Fill, Font = new Font("Consolas", 9.5f) };
-    readonly TextBox _goto = new() { Width = 56, Font = new Font("Consolas", 10f), Text = "" };
+    readonly TextBox _goto = new() { Width = 110, Font = new Font("Consolas", 10f), Text = "" };
+    readonly TextBox _logBox = new() { Multiline = true, ReadOnly = true, Font = new Font("Consolas", 9f), BackColor = Color.White, Dock = DockStyle.Fill, ScrollBars = ScrollBars.Vertical, BorderStyle = BorderStyle.FixedSingle };
+    int _logVersion = -1, _symVersion = -1;
     readonly TextBox _addAddr = new() { Width = 90, Font = new Font("Consolas", 10f), PlaceholderText = "addr[-addr]" };
     readonly CheckBox _wr = new() { Text = "R", AutoSize = true }, _ww = new() { Text = "W", AutoSize = true, Checked = true };
     readonly ToolStripButton _traceBtn = new("Trace...") { CheckOnClick = false };
@@ -34,17 +33,13 @@ public sealed class DebuggerForm : ViewerForm
 
     public DebuggerForm(EmulatorHost host) : base(host, "Debugger")
     {
-        ClientSize = new Size(960, 680);
+        ClientSize = new Size(1080, 740);
         KeyPreview = true;
-        lock (host.EmuLock)
-        {
-            if (s_dbg == null || s_dbgNes != host.Nes) { s_dbg = new Debugger(host.Nes); s_dbgNes = host.Nes; }
-            _dbg = s_dbg;
-            host.Nes.AttachDebugger(_dbg);
-        }
+        _dbg = DebuggerHub.Acquire(host);
 
         _view = new DisasmView(host.Nes, _dbg) { Dock = DockStyle.Fill };
         _view.MarginToggled += a => Do(() => _dbg.ToggleBreakpoint(a));
+        _view.ContextMenuStrip = BuildViewMenu();
 
         // ---- toolbar
         var tb = new ToolStrip { GripStyle = ToolStripGripStyle.Hidden };
@@ -70,10 +65,18 @@ public sealed class DebuggerForm : ViewerForm
         tb.Items.AddRange(new ToolStripItem[] { nmi, irq, brk, new ToolStripSeparator() });
         _traceBtn.Click += (_, _) => ToggleTrace();
         tb.Items.Add(_traceBtn);
+        tb.Items.Add(new ToolStripSeparator());
+        var symMenu = new ToolStripDropDownButton("Symbols");
+        symMenu.DropDownItems.Add("Load symbol file (.dbg .nl .mlb .labels)...", null, (_, _) => LoadSymbolFile());
+        symMenu.DropDownItems.Add("Reload symbol files next to the ROM", null, (_, _) => Do(() => { _dbg.Symbols.Clear(); if (Host.RomPath != null) _dbg.Symbols.LoadForRom(Host.RomPath); }));
+        symMenu.DropDownItems.Add("Save user labels", null, (_, _) => SaveLabels());
+        symMenu.DropDownItems.Add("Clear all symbols", null, (_, _) => Do(() => _dbg.Symbols.Clear()));
+        tb.Items.Add(symMenu);
+        B("CDL...", "Code/Data Logger window", () => (Owner as MainForm)?.ShowCdl());
 
         // ---- goto bar (above disassembly)
         var gb = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 36, Padding = new Padding(2, 2, 0, 0) };
-        gb.Controls.Add(new Label { Text = "Go to $", AutoSize = true, Margin = new Padding(3, 6, 0, 0) });
+        gb.Controls.Add(new Label { Text = "Go to (label / $addr)", AutoSize = true, Margin = new Padding(3, 6, 0, 0) });
         gb.Controls.Add(_goto);
         var go = new Button { Text = "Go", AutoSize = true };
         gb.Controls.Add(go);
@@ -88,7 +91,7 @@ public sealed class DebuggerForm : ViewerForm
         left.Controls.Add(gb);
 
         // ---- right column
-        var right = new Panel { Dock = DockStyle.Right, Width = 400 };
+        var right = new Panel { Dock = DockStyle.Right, Width = 440 };
         var regs = new TableLayoutPanel { Dock = DockStyle.Top, Height = 124, ColumnCount = 4, RowCount = 3, Padding = new Padding(4) };
         void AddReg(string name, TextBox tb2, int col, int row) { regs.Controls.Add(new Label { Text = name, AutoSize = true, Font = new Font("Consolas", 10f, FontStyle.Bold), Margin = new Padding(3, 6, 0, 0) }, col, row); regs.Controls.Add(tb2, col + 1, row); }
         AddReg("PC", _pc, 0, 0); AddReg("SP", _sp, 2, 0);
@@ -115,7 +118,7 @@ public sealed class DebuggerForm : ViewerForm
 
         // breakpoint list + add controls
         var bpPanel = new Panel { Dock = DockStyle.Fill };
-        _list.Columns.Add("Type", 135); _list.Columns.Add("Address", 110); _list.Columns.Add("Mode", 60);
+        _list.Columns.Add("Type", 70); _list.Columns.Add("Address", 120); _list.Columns.Add("Mode", 40); _list.Columns.Add("Condition / log", 150); _list.Columns.Add("Hits", 50);
         _list.ItemChecked += (_, e) => { if (_updating) return; ApplyListChecks(); };
         var addBar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 76, Padding = new Padding(2) };
         addBar.Controls.Add(_addAddr);
@@ -125,10 +128,23 @@ public sealed class DebuggerForm : ViewerForm
         addBar.Controls.AddRange(new Control[] { addBp, addW, _wr, _ww, del });
         addBp.Click += (_, _) => { if (ParseRange(_addAddr.Text, out var s, out _)) Do(() => _dbg.AddBreakpoint(s)); };
         addW.Click += (_, _) => { if (ParseRange(_addAddr.Text, out var s, out var e2) && (_wr.Checked || _ww.Checked)) Do(() => _dbg.AddWatchpoint(s, e2, _wr.Checked, _ww.Checked)); };
+        _addAddr.PlaceholderText = "addr[-addr] or label";
         del.Click += (_, _) => RemoveSelected();
+        var listMenu = new ContextMenuStrip();
+        listMenu.Items.Add("Properties (condition, hit count, logpoint)...", null, (_, _) => { if (_list.SelectedItems.Count > 0 && _list.SelectedItems[0].Tag is BreakItem bi) EditBreakItem(bi); });
+        listMenu.Items.Add("Reset hit counts", null, (_, _) => Do(_dbg.ResetHitCounts));
+        listMenu.Items.Add("Remove", null, (_, _) => RemoveSelected());
+        _list.ContextMenuStrip = listMenu;
         _list.KeyDown += (_, e) => { if (e.KeyCode == Keys.Delete) RemoveSelected(); };
         _list.DoubleClick += (_, _) => { if (_list.SelectedItems.Count > 0 && _list.SelectedItems[0].Tag is Breakpoint b) _view.CenterOn(b.Address, true); };
+        var logPanel = new Panel { Dock = DockStyle.Bottom, Height = 84 };
+        var clearLog = new Button { Text = "Clear", Dock = DockStyle.Right, Width = 48 };
+        clearLog.Click += (_, _) => { _dbg.ClearLog(); _logVersion = -1; SafeRefresh(); };
+        logPanel.Controls.Add(_logBox);
+        logPanel.Controls.Add(new Label { Text = "Log", Dock = DockStyle.Top, Height = 18, Padding = new Padding(4, 2, 0, 0) });
+        logPanel.Controls.Add(clearLog);
         bpPanel.Controls.Add(_list);
+        bpPanel.Controls.Add(logPanel);
         bpPanel.Controls.Add(addBar);
         bpPanel.Controls.Add(new Label { Text = "Breakpoints / watchpoints", Dock = DockStyle.Top, Height = 24, Padding = new Padding(4, 2, 0, 0) });
 
@@ -144,15 +160,7 @@ public sealed class DebuggerForm : ViewerForm
         Controls.Add(tb);
         Controls.Add(_status);
 
-        FormClosed += (_, _) =>
-        {
-            lock (host.EmuLock)
-            {
-                if (_dbg.Broken) _dbg.Continue();
-                _dbg.StopTrace();
-                host.Nes.DetachDebugger();
-            }
-        };
+        FormClosed += (_, _) => DebuggerHub.Release(host);
     }
 
     // ------------------------------------------------------------------ commands
@@ -185,20 +193,91 @@ public sealed class DebuggerForm : ViewerForm
 
     void DoGoto()
     {
-        if (TryHex(_goto.Text, out int a)) _view.CenterOn((ushort)a, false, true);
+        if (_dbg.TryParseAddress(_goto.Text, out ushort a)) _view.CenterOn(a, false, true);
+        else _status.Text = "Unknown label / address: " + _goto.Text;
+    }
+
+    // ------------------------------------------------------------------ labels / breakpoint properties
+
+    ContextMenuStrip BuildViewMenu()
+    {
+        var m = new ContextMenuStrip();
+        ushort Sel() => _view.Selected >= 0 ? (ushort)_view.Selected : Nes.Cpu.PC;
+        m.Items.Add("Toggle breakpoint (F9)", null, (_, _) => { var a = Sel(); Do(() => _dbg.ToggleBreakpoint(a)); });
+        m.Items.Add("Breakpoint properties (condition / hit count / logpoint)...", null, (_, _) => { var a = Sel(); EditBreakItem(_dbg.FindBreakpoint(a) ?? AddBp(a)); });
+        m.Items.Add("Run to here (F4)", null, (_, _) => RunToCursor());
+        m.Items.Add("Set PC here", null, (_, _) => { var a = Sel(); if (_dbg.Broken) { Do(() => Nes.Cpu.PC = a); _lastStop = -1; } });
+        m.Items.Add(new ToolStripSeparator());
+        m.Items.Add("Add / edit label...", null, (_, _) => EditLabel(Sel()));
+        m.Items.Add("Remove label", null, (_, _) => { var a = Sel(); Do(() => _dbg.Symbols.Remove(a)); SaveLabels(); });
+        m.Items.Add(new ToolStripSeparator());
+        m.Items.Add("Copy address", null, (_, _) => Clipboard.SetText("$" + Sel().ToString("X4")));
+        m.Opening += (_, _) => { if (_view.Selected < 0) _view.Selected = Nes.Cpu.PC; };
+        return m;
+    }
+
+    Breakpoint AddBp(ushort a) { lock (Host.EmuLock) return _dbg.AddBreakpoint(a); }
+
+    void EditLabel(ushort addr)
+    {
+        var cur = _dbg.Symbols.Find(addr);
+        var r = PromptDialog.Ask(this, $"Label at ${addr:X4}", ("Name (empty = remove)", cur?.Name ?? ""), ("Comment", cur?.Comment ?? ""));
+        if (r == null) return;
+        string name = r[0].Trim().Replace(' ', '_').Replace(':', '_');
+        lock (Host.EmuLock)
+        {
+            if (name.Length == 0) _dbg.Symbols.Remove(addr);
+            else _dbg.Symbols.Add(addr, name, r[1].Trim());
+        }
+        SaveLabels();
+        SafeRefresh();
+    }
+
+    void SaveLabels()
+    {
+        try { _dbg.Symbols.SaveUser(); }
+        catch (Exception ex) { _status.Text = "Could not save labels: " + ex.Message; }
+    }
+
+    void LoadSymbolFile()
+    {
+        using var dlg = new OpenFileDialog { Filter = "Symbol files (*.dbg;*.nl;*.mlb;*.labels)|*.dbg;*.nl;*.mlb;*.labels|All files|*.*" };
+        if (dlg.ShowDialog(this) != DialogResult.OK) return;
+        try { int n = 0; lock (Host.EmuLock) n = _dbg.Symbols.LoadFile(dlg.FileName); _status.Text = $"Loaded {n} symbols"; }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, "Symbols", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+    }
+
+    void EditBreakItem(BreakItem item)
+    {
+        var r = PromptDialog.Ask(this, "Breakpoint properties",
+            ("Condition (e.g. A == $10 && X > 3)", item.Condition),
+            ("Break after N hits (0 = always)", item.BreakAfter.ToString()),
+            ("Log message (logpoint, no break)", item.LogMessage));
+        if (r == null) return;
+        try
+        {
+            lock (Host.EmuLock)
+            {
+                _dbg.SetCondition(item, r[0]);
+                _dbg.SetLogMessage(item, r[2]);
+                item.BreakAfter = int.TryParse(r[1], out int n) && n > 0 ? n : 0;
+                item.HitCount = 0;
+            }
+        }
+        catch (ExprException ex) { MessageBox.Show(this, ex.Message, "Expression error", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        _listKey = "";
+        SafeRefresh();
     }
 
     static bool TryHex(string s, out int v) => int.TryParse(s.Trim().TrimStart('$'), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out v) && v >= 0 && v <= 0xFFFF;
 
-    static bool ParseRange(string s, out ushort a, out ushort b)
+    bool ParseRange(string s, out ushort a, out ushort b)
     {
         a = b = 0;
         var parts = s.Split('-');
-        if (parts.Length is < 1 or > 2 || !TryHex(parts[0], out int x)) return false;
-        int y = x;
-        if (parts.Length == 2 && !TryHex(parts[1], out y)) return false;
-        a = (ushort)x; b = (ushort)y;
-        return true;
+        if (parts.Length is < 1 or > 2 || !_dbg.TryParseAddress(parts[0], out a)) return false;
+        b = a;
+        return parts.Length == 1 || _dbg.TryParseAddress(parts[1], out b);
     }
 
     void ApplyRegs()
@@ -321,8 +400,9 @@ public sealed class DebuggerForm : ViewerForm
 
         // breakpoint / watchpoint list
         var key = new StringBuilder();
-        foreach (var b in _dbg.Breakpoints) key.Append("B").Append(b.Address).Append(b.Enabled ? '1' : '0');
-        foreach (var w in _dbg.Watchpoints) key.Append("W").Append(w.Start).Append('-').Append(w.End).Append(w.Read ? 'r' : '_').Append(w.Write ? 'w' : '_').Append(w.Enabled ? '1' : '0');
+        foreach (var b in _dbg.Breakpoints) key.Append("B").Append(b.Address).Append(b.Enabled ? '1' : '0').Append(b.Condition).Append('|').Append(b.LogMessage).Append(b.BreakAfter);
+        foreach (var w in _dbg.Watchpoints) key.Append("W").Append(w.Start).Append('-').Append(w.End).Append(w.Read ? 'r' : '_').Append(w.Write ? 'w' : '_').Append(w.Enabled ? '1' : '0').Append(w.Condition).Append('|').Append(w.LogMessage).Append(w.BreakAfter);
+        key.Append("S").Append(_dbg.Symbols.Version);
         if (key.ToString() != _listKey)
         {
             _listKey = key.ToString();
@@ -331,18 +411,34 @@ public sealed class DebuggerForm : ViewerForm
             {
                 _list.BeginUpdate();
                 _list.Items.Clear();
+                string Cond(BreakItem i) => (i.Condition.Length > 0 ? i.Condition : "") + (i.BreakAfter > 1 ? $" [after {i.BreakAfter}]" : "") + (i.LogMessage.Length > 0 ? $" LOG: {i.LogMessage}" : "");
+                string Lbl(ushort a) { var l = _dbg.Symbols.Label(a); return l == null ? "" : " " + l; }
                 foreach (var b in _dbg.Breakpoints.ToArray())
-                    _list.Items.Add(new ListViewItem(new[] { "Execute", "$" + b.Address.ToString("X4"), "x" }) { Checked = b.Enabled, Tag = b });
+                    _list.Items.Add(new ListViewItem(new[] { b.LogMessage.Length > 0 ? "Logpoint" : "Execute", "$" + b.Address.ToString("X4") + Lbl(b.Address), "x", Cond(b), b.HitCount.ToString() }) { Checked = b.Enabled, Tag = b });
                 foreach (var w in _dbg.Watchpoints.ToArray())
-                    _list.Items.Add(new ListViewItem(new[] { "Watch", w.Start == w.End ? "$" + w.Start.ToString("X4") : $"${w.Start:X4}-${w.End:X4}", (w.Read ? "R" : "") + (w.Write ? "W" : "") }) { Checked = w.Enabled, Tag = w });
+                    _list.Items.Add(new ListViewItem(new[] { "Watch", w.Start == w.End ? "$" + w.Start.ToString("X4") + Lbl(w.Start) : $"${w.Start:X4}-${w.End:X4}", (w.Read ? "R" : "") + (w.Write ? "W" : ""), Cond(w), w.HitCount.ToString() }) { Checked = w.Enabled, Tag = w });
                 _list.EndUpdate();
             }
             finally { _updating = false; }
         }
 
+        foreach (ListViewItem it in _list.Items)
+        {
+            string hits = it.Tag is BreakItem bi ? bi.HitCount.ToString() : "";
+            if (it.SubItems.Count > 4 && it.SubItems[4].Text != hits) it.SubItems[4].Text = hits;
+        }
+        if (_logVersion != _dbg.LogVersion)
+        {
+            _logVersion = _dbg.LogVersion;
+            var ll = _dbg.LogSnapshot();
+            _logBox.Text = string.Join("\r\n", ll.Skip(Math.Max(0, ll.Length - 200)));
+            _logBox.SelectionStart = _logBox.TextLength; _logBox.ScrollToCaret();
+        }
         _traceBtn.Text = _dbg.Tracing ? "Stop Trace" : "Trace...";
+        var srcLine = _view.Selected >= 0 ? _dbg.Symbols.SourceLine((ushort)_view.Selected) : null;
+        string src = srcLine != null ? $"   [{Path.GetFileName(srcLine.Value.File)}:{srcLine.Value.Line}]" : "";
         string st = !nes.IsLoaded ? "No ROM loaded"
-            : broken ? $"Stopped: {_dbg.ReasonText}   PC=${c.PC:X4}"
+            : broken ? $"Stopped: {_dbg.ReasonText}   PC=${c.PC:X4}{src}"
             : Host.Paused ? "Emulation paused (P) - step commands advance one frame at a time" : "Running";
         if (_status.Text != st) _status.Text = st;
         _view.Invalidate();
@@ -355,7 +451,8 @@ public sealed class DebuggerForm : ViewerForm
         readonly Nes _nes;
         readonly Debugger _dbg;
         readonly Font _font = new("Consolas", 10.5f);
-        readonly List<(ushort addr, int len)> _lines = new();
+        // row = instruction (len >= 1) or a label header (isLabel) shown above the instruction at addr
+        readonly List<(ushort addr, int len, bool isLabel)> _lines = new();
         int _lineH = 17;
         const int MarginW = 22;
 
@@ -377,9 +474,9 @@ public sealed class DebuggerForm : ViewerForm
         int _cw;
         int CharW(Graphics g) => _cw > 0 ? _cw : _cw = (int)Math.Ceiling(g.MeasureString("0000000000", _font, 1000, StringFormat.GenericTypographic).Width / 10);
 
-        int Len(ushort a) { try { Disassembler.Disassemble(_nes.Peek, a, out int l); return Math.Max(1, l); } catch { return 1; } }
+        int Len(ushort a) { try { _dbg.Disassemble(a, out int l); return Math.Max(1, l); } catch { return 1; } }
 
-        public bool IsVisible(ushort a) { foreach (var l in _lines) if (l.addr == a) return true; return false; }
+        public bool IsVisible(ushort a) { foreach (var l in _lines) if (!l.isLabel && l.addr == a) return true; return false; }
 
         ushort Prev(ushort a)
         {
@@ -419,14 +516,15 @@ public sealed class DebuggerForm : ViewerForm
 
         protected override void OnKeyDown(KeyEventArgs e)
         {
+            var ins = _lines.Where(l => !l.isLabel).ToList();
             int idx = -1;
-            for (int i = 0; i < _lines.Count; i++) if (_lines[i].addr == Selected) idx = i;
+            for (int i = 0; i < ins.Count; i++) if (ins[i].addr == Selected) idx = i;
             switch (e.KeyCode)
             {
-                case Keys.Down: if (idx >= 0 && idx + 1 < _lines.Count) Selected = _lines[idx + 1].addr; if (idx + 2 >= _lines.Count) TopAddr = (ushort)(TopAddr + Len(TopAddr)); break;
-                case Keys.Up: if (idx > 0) Selected = _lines[idx - 1].addr; else if (idx == 0) { TopAddr = Prev(TopAddr); Selected = TopAddr; } break;
-                case Keys.PageDown: TopAddr = (ushort)(TopAddr + _lines.Sum(l => l.len)); break;
-                case Keys.PageUp: for (int i = 0; i < _lines.Count; i++) TopAddr = Prev(TopAddr); break;
+                case Keys.Down: if (idx >= 0 && idx + 1 < ins.Count) Selected = ins[idx + 1].addr; if (idx + 2 >= ins.Count) TopAddr = (ushort)(TopAddr + Len(TopAddr)); break;
+                case Keys.Up: if (idx > 0) Selected = ins[idx - 1].addr; else if (idx == 0) { TopAddr = Prev(TopAddr); Selected = TopAddr; } break;
+                case Keys.PageDown: TopAddr = (ushort)(TopAddr + ins.Sum(l => l.len)); break;
+                case Keys.PageUp: for (int i = 0; i < ins.Count; i++) TopAddr = Prev(TopAddr); break;
             }
             Invalidate();
         }
@@ -437,7 +535,7 @@ public sealed class DebuggerForm : ViewerForm
             int row = e.Y / _lineH;
             if (row < 0 || row >= _lines.Count) return;
             var a = _lines[row].addr;
-            if (e.X < MarginW) MarginToggled?.Invoke(a);
+            if (e.X < MarginW && e.Button == MouseButtons.Left) MarginToggled?.Invoke(a);
             else Selected = a;
             Invalidate();
         }
@@ -453,13 +551,25 @@ public sealed class DebuggerForm : ViewerForm
             int rows = Height / _lineH + 1;
             ushort addr = TopAddr;
             var bps = _dbg.Breakpoints.ToArray();
+            var syms = _dbg.Symbols;
+            int cw = CharW(g); int x0 = MarginW + 8;
+            using var labelBrush = new SolidBrush(Color.FromArgb(0, 110, 60));
+            using var dataBrush = new SolidBrush(Color.SteelBlue);
             for (int r = 0; r < rows; r++)
             {
-                string d; int len;
-                try { d = Disassembler.Disassemble(_nes.Peek, addr, out len); } catch { d = "???"; len = 1; }
-                if (len < 1) len = 1;
                 int y = r * _lineH;
-                _lines.Add((addr, len));
+                var sym = syms.Find(addr);
+                // label header row (only when the instruction row itself still fits afterwards)
+                if (sym != null && r + 1 < rows && !(r > 0 && _lines[^1].isLabel))
+                {
+                    _lines.Add((addr, 0, true));
+                    g.DrawString(sym.Name + ":", _font, labelBrush, x0 + 6 * cw, y, StringFormat.GenericTypographic);
+                    r++; y = r * _lineH;
+                }
+                string d; int len;
+                try { d = _dbg.Disassemble(addr, out len); } catch { d = "???"; len = 1; }
+                if (len < 1) len = 1;
+                _lines.Add((addr, len, false));
                 bool cur = addr == Pc;
                 bool sel = addr == Selected;
                 if (cur) g.FillRectangle(Stopped ? Brushes.Gold : Brushes.LightGray, MarginW, y, Width, _lineH);
@@ -468,16 +578,19 @@ public sealed class DebuggerForm : ViewerForm
                 foreach (var b in bps) if (b.Address == addr) bp = b;
                 if (bp != null)
                 {
-                    using var br = new SolidBrush(bp.Enabled ? Color.Firebrick : Color.Silver);
+                    using var br = new SolidBrush(!bp.Enabled ? Color.Silver : bp.LogMessage.Length > 0 ? Color.DarkOrange : bp.Condition.Length > 0 || bp.BreakAfter > 1 ? Color.MediumVioletRed : Color.Firebrick);
                     g.FillEllipse(br, 4, y + 2, _lineH - 4, _lineH - 4);
                 }
                 if (cur) g.DrawString(">", _font, Brushes.Black, MarginW - 4, y);
                 var sb = new StringBuilder();
                 for (int i = 0; i < 3; i++) sb.Append(i < len ? _nes.Peek((ushort)(addr + i)).ToString("X2") + " " : "   ");
-                int cw = CharW(g); int x0 = MarginW + 8;
                 g.DrawString(addr.ToString("X4"), _font, Brushes.DarkBlue, x0, y, StringFormat.GenericTypographic);
                 g.DrawString(sb.ToString(), _font, Brushes.Gray, x0 + 6 * cw, y, StringFormat.GenericTypographic);
-                g.DrawString(d, _font, d.StartsWith((char)42) ? Brushes.DimGray : Brushes.Black, x0 + 16 * cw, y, StringFormat.GenericTypographic);
+                var brush = d.StartsWith(".db") ? dataBrush : d.StartsWith((char)42) ? Brushes.DimGray : Brushes.Black;
+                g.DrawString(d, _font, brush, x0 + 16 * cw, y, StringFormat.GenericTypographic);
+                string? cmt = sym?.Comment;
+                if (!string.IsNullOrEmpty(cmt))
+                    g.DrawString("; " + cmt, _font, labelBrush, x0 + (16 + Math.Max(d.Length, 12) + 2) * cw, y, StringFormat.GenericTypographic);
                 addr = (ushort)(addr + len);
             }
         }

@@ -15,6 +15,9 @@ public class DebugActivity : Activity
 {
     static readonly string[] TabNames = { "CPU/PPU", "Memory", "Patterns", "Nametables", "Sprites", "Audio" };
 
+    // the Debugger tab is appended after whatever TabNames/_panels hold
+    static string[] AllTabs => TabNames.Append("Debugger").ToArray();
+
     EmulatorHost? _host;
     DebugPanel[] _panels = null!;
     Button[] _tabButtons = null!;
@@ -39,19 +42,22 @@ public class DebugActivity : Activity
 
         _panels = new DebugPanel[] { new CpuPanel(this), new MemoryPanel(this), new PatternPanel(this), new NametablePanel(this), new SpritesPanel(this), new AudioPanel(this) };
 
+        _panels = _panels.Append(new DebuggerPanel(this, _host)).ToArray();
+        var tabNames = AllTabs;
+
         var bar = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
         bar.SetPadding((int)(4 * d), (int)(4 * d), (int)(4 * d), (int)(4 * d));
-        _tabButtons = new Button[TabNames.Length];
-        for (int i = 0; i < TabNames.Length; i++)
+        _tabButtons = new Button[tabNames.Length];
+        for (int i = 0; i < tabNames.Length; i++)
         {
             int idx = i;
-            var b = UiUtil.Btn(this, TabNames[i]);
+            var b = UiUtil.Btn(this, tabNames[i]);
             b.Click += (_, _) => SelectTab(idx);
             _tabButtons[i] = b;
             bar.AddView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent) { RightMargin = (int)(4 * d) });
         }
         _runBtn = UiUtil.Btn(this, "Pause");
-        _runBtn.Click += (_, _) => { _host.UserPaused = !_host.UserPaused; UpdateRunButton(); };
+        _runBtn.Click += (_, _) => { _host.UserPaused = !_host.UserPaused; if (!_host.UserPaused) DebugSession.ContinueIfBroken(_host); UpdateRunButton(); };
         var step = UiUtil.Btn(this, "Step frame");
         step.Click += (_, _) =>
         {
@@ -121,7 +127,7 @@ public class DebugActivity : Activity
         _active = false;
         DetachPanel();
         _handler?.RemoveCallbacks(_tick!);
-        if (_host != null) { _host.LifecyclePaused = true; _host.SaveBatteryLocked(); }
+        if (_host != null) { DebugSession.Leave(_host); _host.LifecyclePaused = true; _host.SaveBatteryLocked(); }
         base.OnPause();
     }
 

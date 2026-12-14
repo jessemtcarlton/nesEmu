@@ -357,7 +357,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
 
         while (!_quit)
         {
-            bool running = Nes.IsLoaded && !UserPaused && !LifecyclePaused;
+            // a debugger stop (breakpoint / step) idles the loop exactly like a pause; the debug screen resumes it
+            bool running = Nes.IsLoaded && !UserPaused && !LifecyclePaused && Nes.Debugger is not { Broken: true };
             if (!running)
             {
                 if (wasRunning) { AudioPause(); wasRunning = false; }
@@ -371,19 +372,21 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             int n;
             bool ff = _input.FastForwardHeld, present;
             int ffPct = FastForwardPercent;
+            bool frameDone = true;
             try
             {
                 Nes.Pads[0].Buttons = _input.Combined;
                 Nes.Pads[1].Buttons = (byte)_input.Pad2;
                 lock (EmuLock)
                 {
-                    if (RewindTick()) { n = 0; present = true; }
+                    // Rewind is suspended while a debugger is attached (its re-render would hit breakpoints).
+                    if (Nes.Debugger == null && RewindTick()) { n = 0; present = true; }
                     else
                     {
-                        Nes.RunFrame();
-                        RewindCapture();
+                        frameDone = Nes.RunFrame();
+                        if (frameDone) RewindCapture();
                         n = Nes.Apu.ReadSamples(_sampleBuf);
-                        present = ShouldPresent(sw.ElapsedTicks, next, freq, ff);
+                        present = !frameDone || ShouldPresent(sw.ElapsedTicks, next, freq, ff);
                     }
                     if (present) ConvertFrame(); // frameskip: skipped frames cost neither the conversion nor the Present
                 }
@@ -400,6 +403,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             BatteryTick();
             _redraw = false;
             if (present) Present(false);
+            if (!frameDone) { _redraw = true; next = sw.ElapsedTicks; continue; } // stopped mid-frame by the debugger
 
             fpsCount++;
             long t = sw.ElapsedTicks;

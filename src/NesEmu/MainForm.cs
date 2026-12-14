@@ -27,6 +27,7 @@ public sealed partial class MainForm : Form
     StatusForm? _status;
     AudioViewerForm? _audio;
     DebuggerForm? _debugger;
+    CdlForm? _cdl;
 
     public MainForm(EmulatorHost host, Settings settings)
     {
@@ -187,6 +188,7 @@ public sealed partial class MainForm : Form
 
         var dbg = new ToolStripMenuItem("&Debug");
         dbg.DropDownItems.Add(new ToolStripMenuItem("&Debugger...", null, (_, _) => ShowDebugger()) { ShortcutKeys = Keys.Control | Keys.D });
+        dbg.DropDownItems.Add(new ToolStripMenuItem("&Code/Data Logger...", null, (_, _) => ShowCdl()));
         dbg.DropDownItems.Add(new ToolStripSeparator());
         dbg.DropDownItems.Add(new ToolStripMenuItem("&Memory Viewer", null, (_, _) => ShowMemory()));
         dbg.DropDownItems.Add(new ToolStripMenuItem("&Pattern Tables && Sprites", null, (_, _) => ShowPatterns()));
@@ -404,6 +406,7 @@ public sealed partial class MainForm : Form
     public StatusForm ShowStatus() => Show(ref _status, () => new StatusForm(Host), new Point(100, 100));
     public AudioViewerForm ShowAudio() => Show(ref _audio, () => new AudioViewerForm(Host), new Point(120, 120));
     public DebuggerForm ShowDebugger() => Show(ref _debugger, () => new DebuggerForm(Host), new Point(30, 30));
+    public CdlForm ShowCdl() => Show(ref _cdl, () => new CdlForm(Host), new Point(50, 50));
 
-    public IEnumerable<ViewerForm> OpenViewers => new ViewerForm?[] { _mem, _pat, _nt, _status, _audio, _debugger }.Where(v => v != null && !v.IsDisposed)!;
+    public IEnumerable<ViewerForm> OpenViewers => new ViewerForm?[] { _mem, _pat, _nt, _status, _audio, _debugger, _cdl }.Where(v => v != null && !v.IsDisposed)!;
 }

@@ -51,7 +51,8 @@ static class Program
         try { host.LoadRom(rom); }
         catch (Exception ex) { Console.Error.WriteLine("selftest: load failed: " + ex.Message); return 1; }
 
-        form.ShowMemory(); form.ShowPatterns(); form.ShowNametables(); form.ShowStatus(); form.ShowAudio(); form.ShowDebugger();
+        form.ShowMemory(); form.ShowPatterns(); form.ShowNametables(); form.ShowStatus(); form.ShowAudio(); form.ShowDebugger(); form.ShowCdl();
+        lock (host.EmuLock) host.Nes.Debugger!.StartCdl();
         var sw = System.Diagnostics.Stopwatch.StartNew();
         while (Interlocked.Read(ref host.FramesRun) < 120 && sw.Elapsed.TotalSeconds < 30) Pump(20);
         if (Interlocked.Read(ref host.FramesRun) < 120) { Console.Error.WriteLine("selftest: emulation too slow / stalled"); return 2; }
@@ -60,7 +61,15 @@ static class Program
             d.RequestBreak();
             for (int i = 0; i < 100 && !d.Broken; i++) Pump(20);
             if (!d.Broken) { Console.Error.WriteLine("selftest: debugger break failed"); return 4; }
-            lock (host.EmuLock) { d.AddBreakpoint(host.Nes.Cpu.PC); d.StepInto(); }
+            lock (host.EmuLock)
+            {
+                var pc0 = host.Nes.Cpu.PC;
+                d.Symbols.Add(pc0, "selftest_pc", "a user label");
+                var bp0 = d.AddBreakpoint(pc0); d.SetCondition(bp0, "A == $10 && X > 3 || scanline == 100");
+                var bp1 = d.AddBreakpoint((ushort)(pc0 + 1)); d.SetLogMessage(bp1, "log A={A:X2} X={X:X2}");
+                d.AddWatchpoint(0x0000, 0x00FF, false, true).BreakAfter = 5;
+                d.StepInto();
+            }
             for (int i = 0; i < 100 && !d.Broken; i++) Pump(20);
             if (!d.Broken) { Console.Error.WriteLine("selftest: debugger step failed"); return 5; }
             Console.WriteLine("selftest: debugger stopped: " + d.ReasonText);

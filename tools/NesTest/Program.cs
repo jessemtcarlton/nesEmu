@@ -45,6 +45,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "filterbench" => FilterTest.Bench(args),
     "filtershots" => FilterTest.Shots(args),
     "ntsccal" => FilterTest.Calibrate(),
+    "debugtest2" => DebugTest2.Run(args),
     _ => Usage(),
 };
 
