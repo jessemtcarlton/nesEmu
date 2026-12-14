@@ -20,6 +20,13 @@ public static class DisplayPrefs
     public static DisplayOptions Load(Context c) =>
         DisplayOptions.Parse(c.GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetString(Key, null), Default);
 
+    /// <summary>Renderer: OpenGL ES 3 shaders (default) or the Canvas fallback.</summary>
+    public static bool LoadGl(Context c) => c.GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean("renderer_gl", true);
+    public static void SaveGl(Context c, bool v) => c.GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutBoolean("renderer_gl", v)!.Apply();
+    /// <summary>Lock emulation to the display refresh (vsync + audio rate control).</summary>
+    public static bool LoadVsync(Context c) => c.GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean("vsync_lock", true);
+    public static void SaveVsync(Context c, bool v) => c.GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutBoolean("vsync_lock", v)!.Apply();
+
     public static void Save(Context c, DisplayOptions o) =>
         c.GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutString(Key, o.Serialize())!.Apply();
 }
@@ -67,7 +74,11 @@ public class DisplayActivity : Activity
 
         AddHeader(list, "Filter");
         AddChoice(list, new[] { "Nearest", "Smooth", "Scanlines" }, () => (int)_o.Filter, i => _o.Filter = (FilterMode)i);
-        AddChoice(list, new[] { "CRT", "NTSC composite" }, () => (int)_o.Filter - 3, i => _o.Filter = (FilterMode)(i + 3));
+        AddChoice(list, new[] { "CRT", "NTSC composite", "Sharp bilinear" }, () => (int)_o.Filter - 3, i => _o.Filter = (FilterMode)(i + 3));
+        var curve = UiUtil.Btn(this, "");
+        curve.Click += (_, _) => { _o.CrtCurvature = !_o.CrtCurvature; Changed(); };
+        _refresh.Add(() => curve.Text = "CRT: curved screen (OpenGL): " + (_o.CrtCurvature ? "ON" : "off"));
+        list.AddView(curve, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _p4 });
         var merge = UiUtil.Btn(this, "");
         merge.Click += (_, _) => { _o.NtscMergeFields = !_o.NtscMergeFields; Changed(); };
         _refresh.Add(() => merge.Text = "NTSC: blend alternate fields (CRT look): " + (_o.NtscMergeFields ? "ON" : "off"));
@@ -84,6 +95,16 @@ public class DisplayActivity : Activity
         _refresh.Add(() => { scanLabel.Text = "Scanline darkness: " + _o.ScanlineStrength + "%"; if (seek.Progress != _o.ScanlineStrength) seek.Progress = _o.ScanlineStrength; });
         list.AddView(scanLabel);
         list.AddView(seek);
+
+        AddHeader(list, "Renderer and timing");
+        var gl = UiUtil.Btn(this, "");
+        gl.Click += (_, _) => { DisplayPrefs.SaveGl(this, !DisplayPrefs.LoadGl(this)); Refresh(); };
+        _refresh.Add(() => gl.Text = "Renderer: " + (DisplayPrefs.LoadGl(this) ? "OpenGL ES (GPU shaders)" : "Canvas (fallback)"));
+        list.AddView(gl, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _p4 });
+        var vs = UiUtil.Btn(this, "");
+        vs.Click += (_, _) => { DisplayPrefs.SaveVsync(this, !DisplayPrefs.LoadVsync(this)); Refresh(); };
+        _refresh.Add(() => vs.Text = "Lock to display refresh (smooth, audio rate control): " + (DisplayPrefs.LoadVsync(this) ? "ON" : "off"));
+        list.AddView(vs, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _p4 });
 
         AddHeader(list, "Overscan crop (pixels)");
         AddStepper(list, "Top", () => _o.CropTop, v => _o.CropTop = v);

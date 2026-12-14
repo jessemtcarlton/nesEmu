@@ -167,6 +167,7 @@ public sealed partial class MainForm : Form
         Host.FastForwardPercent = _settings.FastForwardSpeed;
         Host.FrameSkip = _settings.FrameSkip;
         emu.DropDownItems.Add(speed);
+        emu.DropDownItems.Add(BuildRunAheadMenu());
         var rewind = new ToolStripMenuItem("Re&wind (hold Backspace)") { CheckOnClick = true, Checked = _settings.RewindEnabled };
         Host.RewindEnabled = _settings.RewindEnabled;
         rewind.Click += (_, _) => { Host.RewindEnabled = _settings.RewindEnabled = rewind.Checked; };

@@ -58,6 +58,8 @@ return args.Length == 0 ? Usage() : args[0] switch
     "luatest" => LuaTest.Run(args),
     "luashot" => LuaTest.Shot(args),
     "pacingsim" => PacingSim.Run(args),
+    "shaders" => ShaderDump.Run(args),
+    "runaheadtest" => RunAheadTest.Run(args),
     _ => Usage(),
 };
 

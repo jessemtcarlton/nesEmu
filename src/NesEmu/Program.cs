@@ -179,6 +179,7 @@ static class Program
             Console.WriteLine($"pacing: DXGI: {vblanks} vblanks, {shown} frames reached the screen, " +
                               $"{Math.Max(0, res.Presented - shown)} presents never shown, {Math.Max(0, vblanks - shown * expected)} vblanks without a new frame");
         }
+        Console.WriteLine("pacing: audio: " + host.AudioInfo);
         Console.WriteLine($"pacing: audio ratio {rMin:0.00000}..{rMax:0.00000}, queue {qMin}..{qMax} samples, starved buffers {starved}; GCs gen0/1/2 {GC.CollectionCount(0) - gc0}/{GC.CollectionCount(1) - gc1}/{GC.CollectionCount(2) - gc2}, lock contentions {Monitor.LockContentionCount - lc0}");
         form.Close();
         return 0;

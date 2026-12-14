@@ -125,6 +125,23 @@ static class ZapperTest
         Check("port 1: $4016 shows trigger", (nes.Peek(0x4016) & 0x10) != 0);
         Check("port 1: $4017 is the pad", (nes.Peek(0x4017) & 0x18) == 0);
 
+        // aiming through the GPU renderers' geometry: flat filters map linearly; the curved CRT maps through the shader's warp
+        {
+            var o = new NesCore.Display.DisplayOptions { Aspect = NesCore.Display.AspectMode.Square, IntegerScaling = true, Filter = NesCore.Display.FilterMode.Crt };
+            int vw = 1280, vh = 1000; // dest rect 1024x960 at (128, 20)
+            bool c0 = NesCore.Display.DisplayGeometry.ViewToNes(o, vw, vh, 128 + 512, 20 + 480, out int cx, out int cy, crtWarp: true);
+            Check("crt warp: centre maps to centre", c0 && cx == 128 && cy == 120, $"({cx},{cy})");
+            bool f1 = NesCore.Display.DisplayGeometry.ViewToNes(o, vw, vh, 128 + 100, 20 + 100, out int fx, out int fy);
+            bool w1 = NesCore.Display.DisplayGeometry.ViewToNes(o, vw, vh, 128 + 100, 20 + 100, out int wx, out int wy, crtWarp: true);
+            Check("flat: linear mapping", f1 && fx == 25 && fy == 25, $"({fx},{fy})");
+            Check("crt warp: corner region pushed outwards", w1 && wx < fx && wy < fy, $"({wx},{wy}) vs ({fx},{fy})");
+            bool w2 = NesCore.Display.DisplayGeometry.ViewToNes(o, vw, vh, 128 + 1, 20 + 1, out _, out _, crtWarp: true);
+            Check("crt warp: extreme corner is off the tube", !w2);
+            // same function as the shader's Warp(): (0.25, 0.25) -> pos (-0.5, -0.5) * (1 + 0.25 * 0.031, 1 + 0.25 * 0.041) * 0.5 + 0.5
+            var (u, v) = NesCore.Display.DisplayGeometry.CrtWarp(0.25, 0.25, 1);
+            Check("crt warp matches shader formula", Math.Abs(u - 0.2480625) < 1e-9 && Math.Abs(v - 0.2474375) < 1e-9, $"{u:0.0000000},{v:0.0000000}");
+        }
+
         Console.WriteLine(fail == 0 ? "zappertest: all passed" : $"zappertest: {fail} FAILED");
         return fail == 0 ? 0 : 1;
     }

@@ -1,0 +1,264 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+
+namespace NesEmu;
+
+/// <summary>
+/// WASAPI shared-mode, event-driven float output (COM interop, no extra dependencies). A dedicated MTA thread owns all COM
+/// objects: it waits on the engine's buffer event (one device period, typically 10 ms) - and is also woken by every
+/// Enqueue - and moves queued samples from the ring into the endpoint buffer, so new audio reaches the device at once.
+/// The stream runs at the mix format's rate (no resampling; the host emulates at that rate). Default-device changes /
+/// invalidation re-open the stream (auto-converting if the new device's rate differs). Latency control: the host paces
+/// emulation to keep <see cref="QueuedSamples"/> at <see cref="TargetSamples"/>; underruns during continuous playback
+/// raise the target by one period (Oboe-style latency tuner, capped at 100 ms); 30 s without one gives a period back.
+/// </summary>
+sealed class WasapiOutput : IDisposable
+{
+    // ---- COM interop
+    [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class MMDeviceEnumeratorCo { }
+
+    [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IMMDeviceEnumerator
+    {
+        [PreserveSig] int EnumAudioEndpoints(int dataFlow, int stateMask, out IntPtr devices);
+        [PreserveSig] int GetDefaultAudioEndpoint(int dataFlow, int role, out IMMDevice device);
+    }
+
+    [ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IMMDevice
+    {
+        [PreserveSig] int Activate(ref Guid iid, int clsCtx, IntPtr activationParams, [MarshalAs(UnmanagedType.IUnknown)] out object iface);
+    }
+
+    [ComImport, Guid("1CB9AD4C-DBFA-4c32-B178-C2F568A703B2"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IAudioClient
+    {
+        [PreserveSig] int Initialize(int shareMode, uint streamFlags, long bufferDuration, long periodicity, IntPtr format, IntPtr sessionGuid);
+        [PreserveSig] int GetBufferSize(out uint frames);
+        [PreserveSig] int GetStreamLatency(out long latency);
+        [PreserveSig] int GetCurrentPadding(out uint padding);
+        [PreserveSig] int IsFormatSupported(int shareMode, IntPtr format, out IntPtr closest);
+        [PreserveSig] int GetMixFormat(out IntPtr format);
+        [PreserveSig] int GetDevicePeriod(out long defaultPeriod, out long minPeriod);
+        [PreserveSig] int Start();
+        [PreserveSig] int Stop();
+        [PreserveSig] int Reset();
+        [PreserveSig] int SetEventHandle(IntPtr handle);
+        [PreserveSig] int GetService(ref Guid iid, [MarshalAs(UnmanagedType.IUnknown)] out object service);
+    }
+
+    [ComImport, Guid("F294ACFC-3146-4483-A7BF-ADDCA7C260E2"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IAudioRenderClient
+    {
+        [PreserveSig] int GetBuffer(uint frames, out IntPtr data);
+        [PreserveSig] int ReleaseBuffer(uint frames, uint flags);
+    }
+
+    const int eRender = 0, eConsole = 0, CLSCTX_ALL = 0x17, SHARED = 0;
+    const uint EVENTCALLBACK = 0x00040000, AUTOCONVERTPCM = 0x80000000, SRC_DEFAULT_QUALITY = 0x08000000;
+    const long BufferDuration = 500_000; // 50 ms endpoint buffer (capacity only; the fill level is what the host paces to)
+    static readonly Guid IidAudioClient = new("1CB9AD4C-DBFA-4c32-B178-C2F568A703B2");
+    static readonly Guid IidRenderClient = new("F294ACFC-3146-4483-A7BF-ADDCA7C260E2");
+    static readonly Guid FloatSubtype = new("00000003-0000-0010-8000-00aa00389b71");
+
+    // ---- shared state (guarded by _lock)
+    readonly object _lock = new();
+    readonly float[] _ring = new float[1 << 15];
+    int _head, _count;
+    uint _padding;
+    long _lastEnqueue, _paddingTs;
+
+    readonly Thread _thread;
+    readonly AutoResetEvent _event = new(false);
+    readonly ManualResetEventSlim _ready = new(false);
+    volatile bool _quit, _ok;
+    IAudioClient? _client;
+    IAudioRenderClient? _render;
+    int _channels;
+    uint _bufferFrames;
+
+    public int SampleRate { get; private set; }
+    public int PeriodFrames { get; private set; }
+    /// <summary>Engine-reported stream latency (on top of the queued samples), ms.</summary>
+    public double StreamLatencyMs { get; private set; }
+    public int Underruns { get; private set; }
+    int _baseTarget;
+    long _lastTune;
+    public volatile int TargetSamples;
+
+    WasapiOutput()
+    {
+        _thread = new Thread(Run) { IsBackground = true, Name = "Audio (WASAPI)", Priority = ThreadPriority.Highest };
+        _thread.SetApartmentState(ApartmentState.MTA);
+    }
+
+    /// <summary>Opens the default render endpoint; null when WASAPI is unavailable.</summary>
+    public static WasapiOutput? TryCreate()
+    {
+        var w = new WasapiOutput();
+        w._thread.Start();
+        w._ready.Wait(3000);
+        if (w._ok) return w;
+        w.Dispose();
+        return null;
+    }
+
+    /// <summary>Samples not yet played: ring + endpoint padding, the latter extrapolated from the last buffer event.</summary>
+    public int QueuedSamples { get { lock (_lock) return _count + DevicePadding(Stopwatch.GetTimestamp()); } }
+    int DevicePadding(long now) => (int)Math.Max(0, _padding - (now - _paddingTs) * SampleRate / Stopwatch.Frequency);
+
+    public void Enqueue(float[] samples, int n)
+    {
+        lock (_lock)
+        {
+            long now = Stopwatch.GetTimestamp();
+            if (now - _lastEnqueue > Stopwatch.Frequency / 20)
+            {
+                // (re)starting after a gap (start-up, pause, rewind, muted fast-forward): queue a silent cushion up to the
+                // target so playback does not start on the edge of an underrun
+                int pad = TargetSamples - n - _count - DevicePadding(now);
+                for (int i = 0; i < pad && _count < _ring.Length; i++) { _ring[(_head + _count) & (_ring.Length - 1)] = 0; _count++; }
+            }
+            for (int i = 0; i < n; i++)
+            {
+                if (_count == _ring.Length) { _head = (_head + 1) & (_ring.Length - 1); _count--; }
+                _ring[(_head + _count) & (_ring.Length - 1)] = samples[i];
+                _count++;
+            }
+            int max = Math.Max(SampleRate / 10, TargetSamples * 2); // bound latency if the device stalls
+            if (_count > max) { _head = (_head + _count - max) & (_ring.Length - 1); _count = max; }
+            _lastEnqueue = now;
+        }
+        _event.Set(); // wake the audio thread now: the new frame goes into the endpoint buffer immediately, not at the next period
+    }
+
+    public void Clear() { lock (_lock) _head = _count = 0; }
+
+    bool Open(int rate)
+    {
+        Close();
+        IntPtr mix = IntPtr.Zero, fmt = IntPtr.Zero;
+        try
+        {
+            var en = (IMMDeviceEnumerator)new MMDeviceEnumeratorCo();
+            if (en.GetDefaultAudioEndpoint(eRender, eConsole, out var dev) != 0 || dev == null) return false;
+            var iid = IidAudioClient;
+            if (dev.Activate(ref iid, CLSCTX_ALL, IntPtr.Zero, out var o) != 0) return false;
+            var client = (IAudioClient)o;
+            if (client.GetMixFormat(out mix) != 0) return false;
+            int ch = Marshal.ReadInt16(mix, 2);
+            int mixRate = Marshal.ReadInt32(mix, 4);
+            int mask = Marshal.ReadInt16(mix, 0) == unchecked((short)0xFFFE) ? Marshal.ReadInt32(mix, 20) : (ch == 2 ? 3 : ch == 1 ? 4 : 0);
+            if (rate == 0) rate = mixRate;
+            // float32, the mix format's channel layout, our rate
+            fmt = Marshal.AllocHGlobal(40);
+            Marshal.WriteInt16(fmt, 0, unchecked((short)0xFFFE));
+            Marshal.WriteInt16(fmt, 2, (short)ch);
+            Marshal.WriteInt32(fmt, 4, rate);
+            Marshal.WriteInt32(fmt, 8, rate * ch * 4);
+            Marshal.WriteInt16(fmt, 12, (short)(ch * 4));
+            Marshal.WriteInt16(fmt, 14, 32);
+            Marshal.WriteInt16(fmt, 16, 22);
+            Marshal.WriteInt16(fmt, 18, 32);
+            Marshal.WriteInt32(fmt, 20, mask);
+            Marshal.Copy(FloatSubtype.ToByteArray(), 0, fmt + 24, 16);
+            uint flags = EVENTCALLBACK | (rate != mixRate ? AUTOCONVERTPCM | SRC_DEFAULT_QUALITY : 0);
+            if (client.Initialize(SHARED, flags, BufferDuration, 0, fmt, IntPtr.Zero) != 0) return false;
+            if (client.SetEventHandle(_event.SafeWaitHandle.DangerousGetHandle()) != 0) return false;
+            client.GetBufferSize(out _bufferFrames);
+            client.GetDevicePeriod(out long defPeriod, out _);
+            client.GetStreamLatency(out long lat);
+            var riid = IidRenderClient;
+            if (client.GetService(ref riid, out var ro) != 0) return false;
+            _render = (IAudioRenderClient)ro;
+            _client = client;
+            _channels = ch;
+            SampleRate = rate;
+            PeriodFrames = (int)Math.Max(1, defPeriod * rate / 10_000_000);
+            StreamLatencyMs = lat / 10_000.0;
+            if (TargetSamples == 0) TargetSamples = _baseTarget = rate / 60 + PeriodFrames + rate / 200; // one video frame + one period + 5 ms
+            return client.Start() == 0;
+        }
+        catch { Close(); return false; }
+        finally
+        {
+            if (mix != IntPtr.Zero) Marshal.FreeCoTaskMem(mix);
+            if (fmt != IntPtr.Zero) Marshal.FreeHGlobal(fmt);
+        }
+    }
+
+    void Close()
+    {
+        try { _client?.Stop(); } catch { }
+        if (_render != null) { try { Marshal.ReleaseComObject(_render); } catch { } _render = null; }
+        if (_client != null) { try { Marshal.ReleaseComObject(_client); } catch { } _client = null; }
+        lock (_lock) _padding = 0;
+    }
+
+    void Run()
+    {
+        _ok = Open(0);
+        _ready.Set();
+        if (!_ok) { Close(); return; }
+        int lastFill = -1; // endpoint fill after the previous wake's write (-1 = not playing; 0 = already counted as dry)
+        while (!_quit)
+        {
+            _event.WaitOne(100);
+            if (_quit) break;
+            var c = _client; var r = _render;
+            if (c == null || r == null || c.GetCurrentPadding(out uint pad) != 0)
+            {
+                // device lost / default device changed: reopen at the same rate (the engine converts if the device differs)
+                Thread.Sleep(200);
+                if (!_quit) Open(SampleRate);
+                lastFill = -1;
+                continue;
+            }
+            lock (_lock)
+            {
+                bool playing = Stopwatch.GetTimestamp() - _lastEnqueue < Stopwatch.Frequency / 20;
+                if (pad == 0 && lastFill > 0 && lastFill < PeriodFrames && playing)
+                {
+                    // the engine pulled a period but less than that was queued (a glitch) while the game was producing
+                    // audio: raise the target by one period (max 100 ms)
+                    Underruns++;
+                    TargetSamples = Math.Min(SampleRate / 10, TargetSamples + PeriodFrames);
+                    _lastTune = Stopwatch.GetTimestamp();
+                }
+                else if (playing && TargetSamples > _baseTarget && Stopwatch.GetTimestamp() - _lastTune > 30 * Stopwatch.Frequency)
+                {
+                    // 30 s without a glitch: give one period back (a transient load spike should not cost latency forever)
+                    TargetSamples = Math.Max(_baseTarget, TargetSamples - PeriodFrames);
+                    _lastTune = Stopwatch.GetTimestamp();
+                }
+                int n = (int)Math.Min(_bufferFrames - pad, (uint)_count);
+                if (n > 0 && r.GetBuffer((uint)n, out IntPtr data) == 0)
+                {
+                    unsafe
+                    {
+                        float* d = (float*)data;
+                        int ch = _channels, mask = _ring.Length - 1;
+                        for (int i = 0; i < n; i++)
+                        {
+                            float s = _ring[(_head + i) & mask];
+                            for (int k = 0; k < ch; k++) *d++ = s;
+                        }
+                    }
+                    r.ReleaseBuffer((uint)n, 0);
+                    _head = (_head + n) & (_ring.Length - 1); _count -= n;
+                    pad += (uint)n;
+                }
+                _padding = pad; _paddingTs = Stopwatch.GetTimestamp();
+                lastFill = playing ? (int)pad : -1;
+            }
+        }
+        Close();
+    }
+
+    public void Dispose()
+    {
+        _quit = true;
+        _event.Set();
+        if (_thread.IsAlive) _thread.Join(1000);
+    }
+}

@@ -2,8 +2,48 @@ using System.Runtime.InteropServices;
 
 namespace NesEmu;
 
-/// <summary>16-bit mono waveOut output with polling (no callback). Silence when starved or unavailable.</summary>
+/// <summary>
+/// Host audio sink. Prefers WASAPI shared event-driven output (<see cref="WasapiOutput"/>: device-rate float, ~25-35 ms
+/// total queue); falls back to the polled waveOut path (<see cref="WaveOutOutput"/>, ~93 ms queue) if WASAPI cannot open
+/// (or NES_AUDIO=waveout). The emulation loop paces itself to keep <see cref="QueuedSamples"/> near <see cref="TargetSamples"/>.
+/// </summary>
 public sealed class AudioOutput : IDisposable
+{
+    readonly WasapiOutput? _wasapi;
+    readonly WaveOutOutput? _wave;
+
+    /// <summary>Creates the output. <see cref="SampleRate"/> may differ from <paramref name="preferredRate"/> (WASAPI uses the device mix rate): the host must emulate at <see cref="SampleRate"/>.</summary>
+    public AudioOutput(int preferredRate)
+    {
+        if (Environment.GetEnvironmentVariable("NES_AUDIO") != "waveout") _wasapi = WasapiOutput.TryCreate();
+        if (_wasapi == null) _wave = new WaveOutOutput(preferredRate);
+        SampleRate = _wasapi?.SampleRate ?? preferredRate;
+        TargetSamples = _wasapi?.TargetSamples ?? WaveOutOutput.TargetSamples;
+    }
+
+    public int SampleRate { get; }
+    /// <summary>Fill level (samples queued, ring + device) the emulation loop paces to; the WASAPI path raises it on underruns.</summary>
+    public static int TargetSamples { get; private set; } = WaveOutOutput.TargetSamples;
+    public int QueuedSamples { get { if (_wasapi != null) { TargetSamples = _wasapi.TargetSamples; return _wasapi.QueuedSamples; } return _wave!.QueuedSamples; } }
+    public bool Available => _wasapi != null || _wave!.Available;
+    /// <summary>Backend / latency summary for diagnostics.</summary>
+    public string Info => _wasapi != null
+        ? $"WASAPI shared {SampleRate} Hz, period {_wasapi.PeriodFrames}, target {TargetSamples} samples = {TargetSamples * 1000.0 / SampleRate:F1} ms + engine {_wasapi.StreamLatencyMs:F1} ms, underruns {_wasapi.Underruns}"
+        : $"waveOut {SampleRate} Hz, target {TargetSamples} samples = {TargetSamples * 1000.0 / SampleRate:F1} ms";
+
+    /// <summary>Queue fill for dynamic rate control: WASAPI's is sample-exact already (ring + device padding); waveOut uses the play position.</summary>
+    public int PreciseQueued => _wasapi != null ? QueuedSamples : _wave!.PreciseQueued;
+    /// <summary>Audible gaps so far (WASAPI underruns / waveOut buffers sent short).</summary>
+    public long Starved => _wasapi?.Underruns ?? _wave!.Starved;
+
+    public void Enqueue(float[] samples, int n) { if (_wasapi != null) _wasapi.Enqueue(samples, n); else _wave!.Enqueue(samples, n); }
+    public void Pump() => _wave?.Pump();
+    public void Clear() { _wasapi?.Clear(); _wave?.Clear(); }
+    public void Dispose() { _wasapi?.Dispose(); _wave?.Dispose(); }
+}
+
+/// <summary>16-bit mono waveOut output with polling (no callback). Silence when starved or unavailable.</summary>
+sealed class WaveOutOutput : IDisposable
 {
     const int WAVE_MAPPER = -1, CALLBACK_NULL = 0, WHDR_DONE = 1;
     const int BufCount = 6, BufSamples = 1024;
@@ -53,7 +93,7 @@ public sealed class AudioOutput : IDisposable
         }
     }
 
-    public AudioOutput(int sampleRate)
+    public WaveOutOutput(int sampleRate)
     {
         try
         {

@@ -44,7 +44,7 @@ public sealed unsafe partial class EmulatorHost
 
     /// <summary>Maps a point in surface coordinates to NES frame coordinates; false if outside the picture.</summary>
     public bool SurfaceToNes(double x, double y, out int nx, out int ny) =>
-        DisplayGeometry.ViewToNes(Display, _surfW, _surfH, x, y, out nx, out ny);
+        DisplayGeometry.ViewToNes(Display, _surfW, _surfH, x, y, out nx, out ny, crtWarp: CrtWarpActive);
 
     /// <summary>Called from ConvertFrame (under EmuLock): runs the NTSC decode for the finished frame.</summary>
     void ConvertDisplayExtras()
@@ -87,7 +87,7 @@ public sealed unsafe partial class EmulatorHost
             bmp = _bitmap!; src = _cropSrc;
             src.Set(o.CropLeft, o.CropTop, Ppu.Width - o.CropRight, Ppu.Height - o.CropBottom);
         }
-        _paint.FilterBitmap = o.Filter is FilterMode.Smooth or FilterMode.Crt or FilterMode.Ntsc;
+        _paint.FilterBitmap = o.Filter is FilterMode.Smooth or FilterMode.Crt or FilterMode.Ntsc or FilterMode.SharpBilinear; // (sharp bilinear: plain bilinear on Canvas)
         c.DrawBitmap(bmp, src, _dst, _paint);
 
         if (o.Filter is FilterMode.Scanlines or FilterMode.Crt && o.ScanlineStrength > 0)

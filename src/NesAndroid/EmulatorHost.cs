@@ -82,6 +82,9 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         _audBuf = ByteBuffer.AllocateDirect(AudCap * 4)!;
         _audBuf.Order(ByteOrder.NativeOrder()!);
         _aud = (float*)JNIEnv.GetDirectBufferAddress(_audBuf.Handle);
+        // Emulate straight at the device's native output rate: no resampling in the mixer, which is what keeps an
+        // AudioTrack on the FAST (low-latency) path.
+        (Nes.Apu.SampleRate, _burst) = NativeAudioConfig();
         _speedAudio = new SpeedAudio(Nes.Apu.SampleRate) { PitchCorrect = _pitchCorrect };
         InitMovies();
         _thread = new Thread(Loop) { IsBackground = true, Name = "Emulation" };
@@ -92,6 +95,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     {
         _quit = true;
         _thread?.Join(2000);
+        StopVsync();
         DisconnectNetplay();
         lock (EmuLock) { StopMovieLocked(); SaveBattery(); }
         ReleaseAudio();
@@ -107,6 +111,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     public void SurfaceDestroyed(ISurfaceHolder? holder)
     {
         lock (_surfLock) { _holder = null; _surfW = _surfH = 0; }
+        GlSurfaceGone(); // the emulation thread lets go of the EGL surface before the surface is torn down
     }
 
     // ---------------------------------------------------------------- ROM / save handling
@@ -236,7 +241,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         {
             int sr = Nes.Apu.SampleRate;
             int min = AudioTrack.GetMinBufferSize(sr, ChannelOut.Mono, Encoding.PcmFloat);
-            int bytes = Math.Max(min, 8192 * 4);
+            // Capacity only bounds the non-blocking writes; the latency is the fill level the loop paces to (_targetSamples).
+            int bytes = Math.Max(min, Math.Min(sr / 8, AudCap) * 4);
             var b = new AudioTrack.Builder()
                 .SetAudioAttributes(new AudioAttributes.Builder()!
                     .SetUsage(AudioUsageKind.Game)!
@@ -251,9 +257,22 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 .SetTransferMode(AudioTrackMode.Stream)!;
             if (OperatingSystem.IsAndroidVersionAtLeast(26)) b = b.SetPerformanceMode(AudioTrackPerformanceMode.LowLatency)!;
             _track = b.Build();
-            _targetSamples = sr / 60 * 3;
+            // Target fill: one video frame of audio (the emulator writes once per frame) plus a cushion of two hardware
+            // bursts (>= 4 ms). Raised by the latency tuner in AudioWrite when the track underruns.
+            _targetSamples = sr / 60 + Math.Max(2 * _burst, sr / 250);
+            _maxTarget = Math.Min(sr / 10, AudCap);
+            try
+            {
+                // a FAST track may come back with a smaller effective size than requested: use all of it, and never pace
+                // to a fill level the track cannot hold (a frame's worth of writes must still fit on top)
+                _track!.SetBufferSizeInFrames(_track.BufferCapacityInFrames);
+                _maxTarget = Math.Max(sr / 60, Math.Min(_maxTarget, _track.BufferSizeInFrames - sr / 60));
+            }
+            catch { }
+            _targetSamples = Math.Min(_targetSamples, _maxTarget);
             _framesWritten = 0;
             _audioPlaying = false;
+            LogAudioConfig("start");
             PrimeAudio();
         }
         catch { _track = null; }
@@ -268,6 +287,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         _audBuf!.Rewind();
         int w = _track.Write(_audBuf, n * 4, WriteMode.NonBlocking);
         if (w > 0) _framesWritten += w / 4;
+        _lastWriteTs = 0; // the next write re-baselines the underrun counter (a starved / paused gap is not a tuning signal)
     }
 
     void ReleaseAudio()
@@ -303,7 +323,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             int w = _track.Write(_audBuf, c * 4, WriteMode.NonBlocking); // excess is dropped if the buffer is full
             if (w > 0) _framesWritten += w / 4;
         }
-        if (!_audioPlaying) { _track.Play(); _audioPlaying = true; }
+        if (!_audioPlaying) { _track.Play(); _audioPlaying = true; _lastWriteTs = 0; }
+        TuneLatency();
     }
 
     // ---------------------------------------------------------------- video
@@ -313,6 +334,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         int sw, sh;
         lock (_surfLock) { h = _holder; sw = _surfW; sh = _surfH; }
         if (h == null || sw <= 0 || _bitmap == null) return;
+        if (GlPresent(h, sw, sh)) { Stats?.Present(Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency); return; } // OpenGL ES (EmulatorHost.Gl.cs)
         _pixBuf!.Rewind();
         _bitmap.CopyPixelsFromBuffer(_pixBuf);
         Canvas? c = null;
@@ -414,6 +436,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
 
         while (!_quit)
         {
+            GlServiceRelease();
             // a debugger stop (breakpoint / step) idles the loop exactly like a pause; the debug screen resumes it
             bool running = Nes.IsLoaded && !_netHold && !UserPaused && !LifecyclePaused && Nes.Debugger is not { Broken: true };
             if (!running)
@@ -430,6 +453,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             var np = Netplay;
             bool ff = np == null && _input.FastForwardHeld, present;
             int speed = np != null ? 100 : ff ? FastForwardPercent : SpeedPercent; // 0 = unlimited
+            ChoosePacing(speed, ff, np != null, Stopwatch.GetTimestamp()); // vsync-locked or timer pacing (EmulatorHost.Pacing.cs)
             bool frameDone = true;
             PortInput netIn = default;
             if (np != null)
@@ -449,13 +473,13 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                     else
                     {
                         if (np != null) Nes.ApplyInput(netIn); else ApplyHostInput();
-                        frameDone = Nes.RunFrame();
+                        frameDone = RunHostFrame(np != null, speed); // real frame + run-ahead (EmulatorHost.RunAhead.cs)
                         if (frameDone) Lua.AfterFrame();
                         if (np != null) np.EndFrame();
                         else if (frameDone && !Movies.Active) RewindCapture();
                         FdsTick();
                         n = Nes.Apu.ReadSamples(_sampleBuf);
-                        present = !frameDone || ShouldPresent(sw.ElapsedTicks, next, freq, ff);
+                        present = !frameDone || (_pacer.Locked ? ShowLocked() : ShouldPresent(sw.ElapsedTicks, next, freq, ff));
                     }
                     if (present) ConvertFrame(); // frameskip: skipped frames cost neither the conversion nor the Present
                 }
@@ -477,6 +501,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 {
                     double tempo = speed == 0 ? _speedAudio!.MeasureSpeed(sw.ElapsedTicks, freq, Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps) : speed / 100.0;
                     var o = _speedAudio!.Process(_sampleBuf, n, tempo, out int m);
+                    o = ResampleForRate(o, m, out m); // dynamic rate control (EmulatorHost.Pacing.cs)
                     AudioWrite(o, m);
                 }
             }
@@ -491,6 +516,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             long t = sw.ElapsedTicks;
             if (t - fpsStart >= freq) { Fps = fpsCount * (float)freq / (t - fpsStart); fpsCount = 0; fpsStart = t; }
 
+            // ---- pacing: vsync-locked frames wait for their vblank (EmulatorHost.Pacing.cs); otherwise the timer below
+            if (_pacer.Locked && WaitVsync()) { next = sw.ElapsedTicks; continue; }
             double ft = freq / (Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps);
             if (speed <= 0) { next = sw.ElapsedTicks; continue; } // unlimited: no pacing
             ft /= speed / 100.0;
@@ -511,5 +538,6 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             }
         }
         AudioPause();
+        GlShutdown();
     }
 }

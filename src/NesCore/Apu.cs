@@ -328,6 +328,8 @@ public sealed partial class Apu
     double _acc, _phase, _ratio = CpuClock / 44100.0;
     int _accN;
     [NonState] int _accN0;
+    /// <summary>Run-ahead: while set, generated samples are dropped (not queued, not tapped). See <see cref="Nes.RunFrameAhead"/>.</summary>
+    [NonState] internal bool DiscardOutput;
     double _hp1Y, _hp1X, _hp2Y, _hp2X, _lpY;
 
     public Apu(Nes nes) { _nes = nes; Reset(true); }
@@ -594,6 +596,7 @@ public sealed partial class Apu
 
         float o = (float)(_lpY * 1.8); // full-scale mix is ~1.0 peak-to-peak after DC removal
         if (o > 1f) o = 1f; else if (o < -1f) o = -1f;
+        if (DiscardOutput) return; // run-ahead speculative frame: its audio is never heard
         _tap?.Commit(_accN0, o);
         lock (_lock)
         {

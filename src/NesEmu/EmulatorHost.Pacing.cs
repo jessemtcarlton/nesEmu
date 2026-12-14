@@ -53,6 +53,7 @@ public sealed partial class EmulatorHost
     public double MeasuredRefreshHz => _pacer.Vsync.Hz;
     public long AudioStarved => _audio?.Starved ?? 0;
     public int AudioQueued => _audio?.PreciseQueued ?? 0;
+    public string AudioInfo => _audio?.Info ?? "no audio";
 
     [System.Runtime.InteropServices.DllImport("avrt.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
     static extern IntPtr AvSetMmThreadCharacteristics(string task, ref uint index);

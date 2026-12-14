@@ -33,7 +33,7 @@ public sealed partial class Apu
         int m = _muteMask;
         int p1 = _p1.Out, p2 = _p2.Out, tr = _tri.Out, nz = _noise.Out, dm = _dmcLevel;
         float ex = _exp != null ? _exp.ExpansionAudio : 0f;
-        var t = _tap;
+        var t = DiscardOutput ? null : _tap; // run-ahead: speculative frames are not recorded
         if (t != null)
         {
             var a = t.Acc;

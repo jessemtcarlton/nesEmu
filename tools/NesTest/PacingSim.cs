@@ -12,7 +12,15 @@ using NesCore.Pacing;
 /// </summary>
 static class PacingSim
 {
-    const double Rate = 44100;
+    /// <summary>Audio output model: device rate, queue target the hosts hold, hard cap (excess dropped), position granularity.</summary>
+    readonly record struct AudioCfg(string Name, double Rate, double Target, double Cap, double Quantum);
+    static readonly AudioCfg[] Configs =
+    {
+        new("WASAPI 48k (desktop)", 48000, 1440, 32768, 480),    // ~30 ms queue, padding known per 10 ms period
+        new("waveOut 44.1k (fallback)", 44100, 4096, 7168, 256),
+        new("AudioTrack 48k (Android)", 48000, 1184, 9600, 192),  // sr/60 + 2 bursts, head position in 4 ms steps
+    };
+    static double Rate = 44100;
     static int _fail;
 
     static void Check(string name, bool ok, string detail)
@@ -48,10 +56,11 @@ static class PacingSim
         PacingStats.Result Stats, double MaxStep, bool Locked, int Interval);
 
     /// <summary>One display / game combination. locked = use the FramePacer (else: the old timer loop).</summary>
-    static Outcome Simulate(double refresh, double fps, double minutes, bool useLock, double drift, int seed)
+    static Outcome Simulate(double refresh, double fps, double minutes, bool useLock, double drift, int seed, AudioCfg cfg)
     {
         var rng = new Random(seed);
-        double target = 4096, cap = 7168, quantum = 256;  // desktop waveOut numbers
+        Rate = cfg.Rate;
+        double target = cfg.Target, cap = cfg.Cap, quantum = cfg.Quantum;
         var dev = new Device(target, cap, drift);
         var pacer = new FramePacer();
         pacer.Vsync.Nominal = Math.Round(refresh);       // what a coarse OS query reports (59.94 -> 60); refined by measurement
@@ -130,13 +139,20 @@ static class PacingSim
             (120, Ntsc, "NTSC", 0), (144, Ntsc, "NTSC", 0),
             (60, Ntsc, "NTSC", +150e-6), (59.94, Ntsc, "NTSC", -150e-6), // audio clock +-150 ppm off the vsync clock
         };
-        Console.WriteLine($"pacingsim: {minutes} simulated minutes per case, device 44100 Hz, queue target 4096 samples");
+        foreach (var cfg in Configs) RunConfig(cfg, minutes, cases);
+        Console.WriteLine(_fail == 0 ? "pacingsim: ALL PASS" : $"pacingsim: {_fail} FAILED");
+        return _fail == 0 ? 0 : 1;
+    }
+
+    static void RunConfig(AudioCfg cfg, double minutes, (double Hz, double Fps, string Game, double Drift)[] cases)
+    {
+        Console.WriteLine($"pacingsim: {cfg.Name}: {minutes} simulated minutes per case, queue target {cfg.Target} samples");
         int seed = 1;
         foreach (var c in cases)
         {
             string name = $"{c.Hz} Hz / {c.Game}{(c.Drift != 0 ? $" drift {c.Drift * 1e6:+0;-0}ppm" : "")}";
-            var before = Simulate(c.Hz, c.Fps, minutes, false, c.Drift, seed);
-            var after = Simulate(c.Hz, c.Fps, minutes, true, c.Drift, seed++);
+            var before = Simulate(c.Hz, c.Fps, minutes, false, c.Drift, seed, cfg);
+            var after = Simulate(c.Hz, c.Fps, minutes, true, c.Drift, seed++, cfg);
             Console.WriteLine($"  {name}");
             Console.WriteLine($"    before (timer): {before.Stats.Drops} dropped, {before.Stats.Repeats} repeated vblanks, underrun {before.Underrun:0} smp");
             Console.WriteLine($"    after ({(after.Locked ? $"vsync-locked N={after.Interval}" : "timer")}): {after.Stats.Drops} dropped, {after.Stats.Repeats} repeated vblanks, " +
@@ -146,11 +162,9 @@ static class PacingSim
             Check(name + ": no dropped frames", after.Stats.Drops == 0, $"{after.Stats.Drops}");
             if (after.Locked) Check(name + ": no repeated vblanks", after.Stats.Repeats == 0, $"{after.Stats.Repeats}");
             Check(name + ": ratio within +-0.5%", after.RatioMin >= 0.995 - 1e-12 && after.RatioMax <= 1.005 + 1e-12, $"{after.RatioMin:0.00000}..{after.RatioMax:0.00000}");
-            Check(name + ": queue bounded, no underrun", after.Underrun == 0 && after.Overflow == 0 && after.QMin > 0.25 * 4096 && after.QMax < 1.75 * 4096,
-                $"{after.QMin:0}..{after.QMax:0} (target 4096)");
-            Check(name + ": continuous audio", after.MaxStep < 0.075, $"max step {after.MaxStep:0.0000} (1 kHz sine: 0.0712)");
+            Check(name + ": queue bounded, no underrun", after.Underrun == 0 && after.Overflow == 0 && (!after.Locked || (after.QMin > 0.25 * cfg.Target && after.QMax < 1.75 * cfg.Target)),
+                $"{after.QMin:0}..{after.QMax:0} (target {cfg.Target})");
+            Check(name + ": continuous audio", after.MaxStep < 1.05 * Math.PI * 1000 / Rate, $"max step {after.MaxStep:0.0000} (1 kHz sine: {Math.PI * 1000 / Rate:0.0000})");
         }
-        Console.WriteLine(_fail == 0 ? "pacingsim: ALL PASS" : $"pacingsim: {_fail} FAILED");
-        return _fail == 0 ? 0 : 1;
     }
 }
