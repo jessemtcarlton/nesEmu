@@ -29,6 +29,8 @@ static class Program
             else if (!args[i].StartsWith("--")) rom ??= args[i];
         }
 
+        if (selfTest != null || pacingSecs > 0)   // test runs: battery saves, RAM watches, screenshots go to a throwaway folder
+            Settings.TestDir = Path.Combine(Path.GetTempPath(), "NesEmu-test-" + Environment.ProcessId);
         var settings = selfTest != null || pacingSecs > 0 ? new Settings() : Settings.Load();
         settings.NoSave = selfTest != null || pacingSecs > 0;   // test runs must not overwrite the user's settings.json
         if (renderer != null) settings.Renderer = renderer.Equals("gdi", StringComparison.OrdinalIgnoreCase) ? "GDI" : "D3D11";

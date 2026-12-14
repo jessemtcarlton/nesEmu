@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using NesCore.Display;
 
 namespace NesEmu;
@@ -62,7 +62,14 @@ public sealed class Settings
     /// <summary>Test runs (--selftest): never write settings.json.</summary>
     [System.Text.Json.Serialization.JsonIgnore] public bool NoSave { get; set; }
 
-    static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "NesEmu");
+    /// <summary>Portable mode: a "portable.txt" next to the exe keeps settings, saves and screenshots in a UserData folder
+    /// beside it (the portable zip ships with that file); otherwise %AppData%\NesEmu.</summary>
+    public static bool Portable { get; } = File.Exists(Path.Combine(AppContext.BaseDirectory, "portable.txt"));
+    /// <summary>Test runs (--selftest, --pacing) redirect all user data here so they never touch the real saves.</summary>
+    public static string? TestDir { get; set; }
+    static string Dir => TestDir ?? (Portable
+        ? Path.Combine(AppContext.BaseDirectory, "UserData")
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "NesEmu"));
     static string FilePath => Path.Combine(Dir, "settings.json");
     public static string ScreenshotDir => Path.Combine(Dir, "Screenshots");
     public static string SaveDir => Path.Combine(Dir, "saves");

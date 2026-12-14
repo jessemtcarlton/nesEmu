@@ -1,7 +1,8 @@
+*.user
+.claude/
+.vs/
+artifacts/
+artifacts/*.zip
 bin/
 obj/
-artifacts/
 testroms/
-*.user
-.vs/
-.claude/
