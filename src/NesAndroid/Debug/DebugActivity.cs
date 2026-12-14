@@ -13,7 +13,7 @@ namespace NesAndroid.Debug;
     ScreenOrientation = ScreenOrientation.Unspecified)]
 public class DebugActivity : Activity
 {
-    static readonly string[] TabNames = { "CPU/PPU", "Memory", "Patterns", "Nametables", "Sprites" };
+    static readonly string[] TabNames = { "CPU/PPU", "Memory", "Patterns", "Nametables", "Sprites", "Audio" };
 
     EmulatorHost? _host;
     DebugPanel[] _panels = null!;
@@ -37,7 +37,7 @@ public class DebugActivity : Activity
         root.SetBackgroundColor(UiUtil.Bg);
         root.SetFitsSystemWindows(true);
 
-        _panels = new DebugPanel[] { new CpuPanel(this), new MemoryPanel(this), new PatternPanel(this), new NametablePanel(this), new SpritesPanel(this) };
+        _panels = new DebugPanel[] { new CpuPanel(this), new MemoryPanel(this), new PatternPanel(this), new NametablePanel(this), new SpritesPanel(this), new AudioPanel(this) };
 
         var bar = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
         bar.SetPadding((int)(4 * d), (int)(4 * d), (int)(4 * d), (int)(4 * d));
@@ -86,8 +86,14 @@ public class DebugActivity : Activity
         outState.PutInt("tab", _tab);
     }
 
+    void DetachPanel()
+    {
+        if (_host != null && _panels != null && _host.IsLoaded) lock (_host.EmuLock) _panels[_tab].Detach(_host.Nes);
+    }
+
     void SelectTab(int i)
     {
+        if (_content.ChildCount > 0) DetachPanel();
         _tab = i;
         _content.RemoveAllViews();
         _content.AddView(_panels[i].View, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent));
@@ -113,6 +119,7 @@ public class DebugActivity : Activity
     protected override void OnPause()
     {
         _active = false;
+        DetachPanel();
         _handler?.RemoveCallbacks(_tick!);
         if (_host != null) { _host.LifecyclePaused = true; _host.SaveBatteryLocked(); }
         base.OnPause();

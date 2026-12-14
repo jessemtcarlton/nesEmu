@@ -65,7 +65,7 @@ static class AudioTools
     }
 
     /// <summary>Frequency from positive-going zero crossings (DC removed, hysteresis), sub-sample interpolated.</summary>
-    static double EstimateFreq(float[] s, int rate, int from, int to)
+    internal static double EstimateFreq(float[] s, int rate, int from, int to)
     {
         double mean = 0; for (int i = from; i < to; i++) mean += s[i]; mean /= (to - from);
         double peak = 0; for (int i = from; i < to; i++) peak = Math.Max(peak, Math.Abs(s[i] - mean));
@@ -89,7 +89,7 @@ static class AudioTools
         return (count - 1) * rate / (lastPos - firstPos);
     }
 
-    static Nes MakeChipNes(int mapper)
+    internal static Nes MakeChipNes(int mapper)
     {
         var rom = new byte[16 + 0x8000 + 0x2000];
         rom[0] = (byte)'N'; rom[1] = (byte)'E'; rom[2] = (byte)'S'; rom[3] = 0x1A; rom[4] = 2; rom[5] = 1;

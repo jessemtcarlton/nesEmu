@@ -49,7 +49,7 @@ static class Program
         try { host.LoadRom(rom); }
         catch (Exception ex) { Console.Error.WriteLine("selftest: load failed: " + ex.Message); return 1; }
 
-        form.ShowMemory(); form.ShowPatterns(); form.ShowNametables(); form.ShowStatus(); form.ShowDebugger();
+        form.ShowMemory(); form.ShowPatterns(); form.ShowNametables(); form.ShowStatus(); form.ShowAudio(); form.ShowDebugger();
         var sw = System.Diagnostics.Stopwatch.StartNew();
         while (Interlocked.Read(ref host.FramesRun) < 120 && sw.Elapsed.TotalSeconds < 30) Pump(20);
         if (Interlocked.Read(ref host.FramesRun) < 120) { Console.Error.WriteLine("selftest: emulation too slow / stalled"); return 2; }

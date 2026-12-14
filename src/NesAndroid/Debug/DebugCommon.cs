@@ -20,6 +20,8 @@ public abstract class DebugPanel
     public bool Loaded;
     public abstract void Capture(Nes nes);
     public abstract void Render();
+    /// <summary>Called (under EmuLock) when the panel stops being shown; release any emulator-side hooks.</summary>
+    public virtual void Detach(Nes nes) { }
 }
 
 /// <summary>A bitmap backed by a direct buffer so pixels are written without per-refresh array allocations.</summary>

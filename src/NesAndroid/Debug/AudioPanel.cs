@@ -1,0 +1,151 @@
+using Android.Content;
+using Android.Graphics;
+using Android.Views;
+using Android.Widget;
+using NesCore;
+
+namespace NesAndroid.Debug;
+
+/// <summary>Audio tab: per-channel oscilloscopes + channel state. Tap a strip to mute/unmute, long-press to solo.</summary>
+public sealed class AudioPanel : DebugPanel
+{
+    const int Rows = AudioTap.ChannelCount;
+    const int Window = 512;
+    static readonly uint[] ChanColors =
+    {
+        0xFFE05050, 0xFFE09040, 0xFF50C060, 0xFFA0A0A0, 0xFFA060E0, 0xFF40B0E0, 0xFFF0F060,
+    };
+
+    sealed class ScopeView : View
+    {
+        readonly AudioPanel _p;
+        readonly Paint _line = new(PaintFlags.AntiAlias) { StrokeWidth = 2f };
+        readonly Paint _grid = new() { StrokeWidth = 1f };
+        readonly Paint _fill = new();
+        readonly Paint _text = new(PaintFlags.AntiAlias);
+        readonly Android.Graphics.Path _path = new();
+        float _downY; long _downT;
+
+        public ScopeView(Context c, AudioPanel p) : base(c)
+        {
+            _p = p;
+            _line.SetStyle(Paint.Style.Stroke);
+            _grid.Color = Color.Rgb(0x30, 0x38, 0x48);
+            _fill.Color = Color.Rgb(0x10, 0x14, 0x1C);
+            _text.TextSize = 11f * c.Resources!.DisplayMetrics!.Density;
+        }
+
+        protected override void OnDraw(Canvas canvas)
+        {
+            base.OnDraw(canvas);
+            int w = Width, h = Height;
+            float rowH = h / (float)Rows, gap = 2f;
+            for (int r = 0; r < Rows; r++)
+            {
+                float top = r * rowH + gap, bot = (r + 1) * rowH - gap, mid = (top + bot) / 2;
+                canvas.DrawRect(0, top, w, bot, _fill);
+                canvas.DrawLine(0, mid, w, mid, _grid);
+                bool silenced = r < Rows - 1 && (_p._appliedMask & (1 << r)) != 0;
+                _line.Color = silenced ? Color.Rgb(0x60, 0x60, 0x60) : new Color((int)ChanColors[r]);
+                float scale = AudioTap.FullScale[r] / 2f, amp = (bot - top) / 2 - 2;
+                _path.Reset();
+                var d = _p._data[r];
+                for (int i = 0; i < Window; i++)
+                {
+                    float x = i * (w - 1f) / (Window - 1);
+                    float y = mid - Math.Clamp(d[i] / scale, -1f, 1f) * amp;
+                    if (i == 0) _path.MoveTo(x, y); else _path.LineTo(x, y);
+                }
+                canvas.DrawPath(_path, _line);
+                string label = AudioTap.Names[r] + (r < Rows - 1 && (_p._solo & (1 << r)) != 0 ? " [solo]" : silenced ? " [muted]" : "");
+                _text.Color = UiUtil.Dim;
+                canvas.DrawText(label, 6, top + _text.TextSize + 2, _text);
+            }
+        }
+
+        public override bool OnTouchEvent(MotionEvent? e)
+        {
+            if (e == null) return false;
+            switch (e.Action)
+            {
+                case MotionEventActions.Down: _downY = e.GetY(); _downT = e.EventTime; return true;
+                case MotionEventActions.Up:
+                {
+                    int row = (int)(_downY / (Height / (float)Rows));
+                    if (row >= 0 && row < Rows - 1)
+                    {
+                        if (e.EventTime - _downT >= 500) _p._solo ^= 1 << row; // long press: solo
+                        else _p._mute ^= 1 << row;
+                        _p._maskDirty = true;
+                        Invalidate();
+                    }
+                    return true;
+                }
+            }
+            return true;
+        }
+    }
+
+    readonly LinearLayout _root;
+    readonly ScopeView _scopes;
+    readonly TextView _info;
+    readonly float[][] _data = new float[Rows][];
+    readonly float[] _raw = new float[AudioTap.Size];
+    readonly AudioTap _tap = new();
+    string _text = "";
+    int _mute, _solo, _appliedMask;
+    bool _maskDirty = true;
+
+    public AudioPanel(Context c)
+    {
+        float d = c.Resources!.DisplayMetrics!.Density;
+        for (int i = 0; i < Rows; i++) _data[i] = new float[Window];
+        _root = new LinearLayout(c) { Orientation = Android.Widget.Orientation.Vertical };
+        _scopes = new ScopeView(c, this);
+        _info = UiUtil.Mono(c, 10);
+        _info.SetPadding((int)(6 * d), (int)(4 * d), (int)(6 * d), (int)(4 * d));
+        var hint = UiUtil.Mono(c, 10);
+        hint.Text = "tap strip: mute / unmute   long-press: solo";
+        hint.SetTextColor(UiUtil.Dim);
+        hint.SetPadding((int)(6 * d), (int)(2 * d), 0, 0);
+        _root.AddView(hint);
+        _root.AddView(_scopes, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 3f));
+        var sv = new ScrollView(c);
+        sv.AddView(_info);
+        _root.AddView(sv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 2f));
+    }
+
+    public override View View => _root;
+
+    public override void Capture(Nes nes)
+    {
+        var apu = nes.Apu;
+        if (apu.Tap != _tap) apu.Tap = _tap;
+        if (_maskDirty)
+        {
+            _appliedMask = _solo != 0 ? ~_solo & 0x3F : _mute & 0x3F;
+            apu.MuteMask = _appliedMask;
+            _maskDirty = false;
+        }
+        for (int c = 0; c < Rows; c++)
+        {
+            _tap.Copy(c, _raw);
+            AudioTap.Trigger(_raw, _data[c], Window);
+        }
+        _text = apu.DescribeText();
+    }
+
+    public override void Detach(Nes nes)
+    {
+        if (nes.Apu.Tap == _tap) nes.Apu.Tap = null;
+        nes.Apu.MuteMask = 0;
+        _maskDirty = true;
+    }
+
+    public override void Render()
+    {
+        if (!Loaded) { _info.Text = "No ROM loaded."; return; }
+        _info.Text = _text;
+        _scopes.Invalidate();
+    }
+}

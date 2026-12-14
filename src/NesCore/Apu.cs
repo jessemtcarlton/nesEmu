@@ -9,7 +9,7 @@ namespace NesCore;
 ///    after reading DmcReadAddress. _nes.StopDmcDma() when DMC is disabled via $4015.
 ///  * Audio output: mono float samples at SampleRate in a ring buffer; the frontend drains it via ReadSamples.
 /// </summary>
-public sealed class Apu
+public sealed partial class Apu
 {
     const double CpuClock = 1789773.0, CpuClockPal = 1662607.0;
 
@@ -327,6 +327,7 @@ public sealed class Apu
     readonly object _lock = new();
     double _acc, _phase, _ratio = CpuClock / 44100.0;
     int _accN;
+    [NonState] int _accN0;
     double _hp1Y, _hp1X, _hp2Y, _hp2X, _lpY;
 
     public Apu(Nes nes) { _nes = nes; Reset(true); }
@@ -413,8 +414,12 @@ public sealed class Apu
         StepDmc();
 
         // ---- mix + downsample
-        _acc += PulseTable[_p1.Out + _p2.Out] + TndTable[3 * _tri.Out + 2 * _noise.Out + _dmcLevel];
-        if (_exp != null) _acc += _exp.ExpansionAudio;
+        if (_slowMix) MixTapped();
+        else
+        {
+            _acc += PulseTable[_p1.Out + _p2.Out] + TndTable[3 * _tri.Out + 2 * _noise.Out + _dmcLevel];
+            if (_exp != null) _acc += _exp.ExpansionAudio;
+        }
         _accN++;
         _phase += 1.0;
         if (_phase >= _ratio) EmitSample();
@@ -574,6 +579,7 @@ public sealed class Apu
     {
         _phase -= _ratio;
         double x = _acc / _accN;
+        _accN0 = _accN;
         _acc = 0; _accN = 0;
         double rate = SampleRate;
         _ratio = (_nes.Region == Region.Pal ? CpuClockPal : CpuClock) / rate;
@@ -588,6 +594,7 @@ public sealed class Apu
 
         float o = (float)(_lpY * 1.8); // full-scale mix is ~1.0 peak-to-peak after DC removal
         if (o > 1f) o = 1f; else if (o < -1f) o = -1f;
+        _tap?.Commit(_accN0, o);
         lock (_lock)
         {
             if (_ringCount == RingSize) { _ringHead = (_ringHead + 1) & (RingSize - 1); _ringCount--; }

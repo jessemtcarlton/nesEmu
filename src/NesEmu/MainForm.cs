@@ -23,6 +23,7 @@ public sealed class MainForm : Form
     PatternViewerForm? _pat;
     NametableViewerForm? _nt;
     StatusForm? _status;
+    AudioViewerForm? _audio;
     DebuggerForm? _debugger;
 
     public MainForm(EmulatorHost host, Settings settings)
@@ -152,6 +153,7 @@ public sealed class MainForm : Form
         dbg.DropDownItems.Add(new ToolStripMenuItem("&Pattern Tables && Sprites", null, (_, _) => ShowPatterns()));
         dbg.DropDownItems.Add(new ToolStripMenuItem("&Nametable (Background) Viewer", null, (_, _) => ShowNametables()));
         dbg.DropDownItems.Add(new ToolStripMenuItem("CPU / PPU &Status", null, (_, _) => ShowStatus()));
+        dbg.DropDownItems.Add(new ToolStripMenuItem("&Audio Viewer", null, (_, _) => ShowAudio()));
 
         _menu.Items.AddRange(new ToolStripItem[] { file, emu, view, dbg });
     }
@@ -313,7 +315,8 @@ public sealed class MainForm : Form
     public PatternViewerForm ShowPatterns() => Show(ref _pat, () => new PatternViewerForm(Host), new Point(60, 60));
     public NametableViewerForm ShowNametables() => Show(ref _nt, () => new NametableViewerForm(Host), new Point(80, 80));
     public StatusForm ShowStatus() => Show(ref _status, () => new StatusForm(Host), new Point(100, 100));
+    public AudioViewerForm ShowAudio() => Show(ref _audio, () => new AudioViewerForm(Host), new Point(120, 120));
     public DebuggerForm ShowDebugger() => Show(ref _debugger, () => new DebuggerForm(Host), new Point(30, 30));
 
-    public IEnumerable<ViewerForm> OpenViewers => new ViewerForm?[] { _mem, _pat, _nt, _status, _debugger }.Where(v => v != null && !v.IsDisposed)!;
+    public IEnumerable<ViewerForm> OpenViewers => new ViewerForm?[] { _mem, _pat, _nt, _status, _audio, _debugger }.Where(v => v != null && !v.IsDisposed)!;
 }
