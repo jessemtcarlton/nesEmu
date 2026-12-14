@@ -266,10 +266,10 @@ public sealed class Debugger
         Array.Clear(_exec);
         foreach (var b in _bps) if (b.Enabled) _exec[b.Address] = true;
         _watchArr = _watch.Where(w => w.Enabled && (w.Read || w.Write)).ToArray();
-        _nes.DbgWatch = _watchArr.Length > 0 || CdlLogging;
+        _nes.SetDbgWatch(_watchArr.Length > 0 || CdlLogging);
     }
 
-    internal void OnDetach() { _nes.DbgWatch = false; _nes.CdlHook = null; if (Cdl != null) Cdl.Logging = false; StopTrace(); }
+    internal void OnDetach() { _nes.SetDbgWatch(false); _nes.CdlHook = null; if (Cdl != null) Cdl.Logging = false; StopTrace(); }
 
     // ------------------------------------------------------------------ watchpoints (called from the bus)
 
@@ -372,6 +372,7 @@ public sealed class Debugger
             ushort pc = cpu.PC;
             if (pc != skip)
             {
+                if (nes.Hooks?.ExecMask is { } hx && hx[pc]) nes.Hooks.OnExec(pc);
                 if (_exec[pc])
                 {
                     var bp = FindBreakpoint(pc);

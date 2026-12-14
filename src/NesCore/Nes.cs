@@ -97,7 +97,24 @@ public sealed partial class Nes
 
     [NonState] Debugger? _dbg;
     /// <summary>True while any enabled watchpoint exists (checked once per bus cycle).</summary>
+    /// <summary>True when the bus must report accesses: debugger watchpoints/CDL (<see cref="_dbgWatch"/>) and/or script hooks.</summary>
     [NonState] internal bool DbgWatch;
+    [NonState] bool _dbgWatch;
+    /// <summary>Script/embedding hooks (Lua). Null = zero cost. Exec hooks are polled per instruction only while <see cref="IBusHooks.ExecMask"/> is non-null.</summary>
+    [NonState] IBusHooks? _hooks;
+    public IBusHooks? Hooks
+    {
+        get => _hooks;
+        set { _hooks = value; DbgWatch = _dbgWatch || (value?.WantsAccess ?? false); }
+    }
+    internal void SetDbgWatch(bool on) { _dbgWatch = on; DbgWatch = on || (_hooks?.WantsAccess ?? false); }
+    /// <summary>Call after the hook set changed (hooks added/removed).</summary>
+    public void HooksChanged() { DbgWatch = _dbgWatch || (_hooks?.WantsAccess ?? false); }
+    void Watch(ushort addr, byte v, bool write)
+    {
+        if (_dbgWatch) _dbg!.OnAccess(addr, v, write);
+        _hooks?.OnAccess(addr, v, write);
+    }
     /// <summary>Code/Data logger hook; non-null only while the debugger is logging (PPU pattern fetches report to it).</summary>
     [NonState] internal Cdl? CdlHook;
     /// <summary>Attached debugger or null. Not part of save states.</summary>
@@ -116,6 +133,17 @@ public sealed partial class Nes
         if (Cheats.HasFreeze) Cheats.ApplyFreeze(this);
         if (_dbg != null) return _dbg.RunFrame();
         long frame = Ppu.FrameCount;
+        var exec = _hooks?.ExecMask;
+        if (exec != null)
+        {
+            while (Ppu.FrameCount == frame)
+            {
+                ushort pc = Cpu.PC;
+                if (exec[pc]) _hooks!.OnExec(pc);
+                Cpu.Step();
+            }
+            return true;
+        }
         while (Ppu.FrameCount == frame)
             Cpu.Step();
         return true;
@@ -131,7 +159,7 @@ public sealed partial class Nes
         StartCycle(true);
         byte v = ReadBus(addr);
         EndCycle(true);
-        if (DbgWatch) _dbg!.OnAccess(addr, v, false);
+        if (DbgWatch) Watch(addr, v, false);
         return v;
     }
 
@@ -140,7 +168,7 @@ public sealed partial class Nes
         StartCycle(false);
         WriteBus(addr, value);
         EndCycle(false);
-        if (DbgWatch) _dbg!.OnAccess(addr, value, true);
+        if (DbgWatch) Watch(addr, value, true);
     }
 
     void StartCycle(bool forRead)

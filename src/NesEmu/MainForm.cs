@@ -198,6 +198,7 @@ public sealed partial class MainForm : Form
 
         var tools = new ToolStripMenuItem("&Tools");
         tools.DropDownItems.Add(new ToolStripMenuItem("&Cheats...", null, (_, _) => { using var f = new CheatsForm(Host); f.ShowDialog(this); }));
+        tools.DropDownItems.Add(new ToolStripMenuItem("&Lua Script Window...", null, (_, _) => ShowLua()) { ShortcutKeys = Keys.Control | Keys.L });
 
         var dbg = new ToolStripMenuItem("&Debug");
         dbg.DropDownItems.Add(new ToolStripMenuItem("&Debugger...", null, (_, _) => ShowDebugger()) { ShortcutKeys = Keys.Control | Keys.D });

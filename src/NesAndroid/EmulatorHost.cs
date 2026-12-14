@@ -69,6 +69,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     {
         _input = input;
         _saveDir = saveDir;
+        Lua = new NesCore.Scripting.LuaHost(Nes, new LuaEnv(this));
     }
 
     // ---------------------------------------------------------------- lifecycle
@@ -140,6 +141,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         {
             var cart = Cartridge.Load(Nes, data, displayName, patch, patchName);
             StopMovieLocked();
+            Lua.Stop();
             SaveBattery();
             Nes.LoadCartridge(cart);
             ResetRewind();
@@ -361,7 +363,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     public void SetInputConfig(InputConfig cfg) { lock (EmuLock) Nes.InputConfig = cfg; }
 
     /// <summary>Builds this frame's <see cref="PortInput"/> from touch / gamepad state and applies it (call on the emulation thread, inside EmuLock).</summary>
-    void ApplyHostInput() => Nes.ApplyInput(Movies.Process(FillSampler()));
+    void ApplyHostInput() => Nes.ApplyInput(Movies.Process(Lua.BeforeFrame(FillSampler())));
 
     PortInput FillSampler()
     {
@@ -447,6 +449,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                     {
                         if (np != null) Nes.ApplyInput(netIn); else ApplyHostInput();
                         frameDone = Nes.RunFrame();
+                        if (frameDone) Lua.AfterFrame();
                         if (np != null) np.EndFrame();
                         else if (frameDone && !Movies.Active) RewindCapture();
                         FdsTick();

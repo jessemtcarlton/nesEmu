@@ -148,9 +148,16 @@ public sealed partial class MainForm
             if (filtered)
             {
                 var px = _display.CaptureFiltered(out int w, out int h);
+                if (_settings.LuaScreenshotOverlay) px = _display.ApplyOverlay(px, ref w, ref h, true);
                 PngWriter.Save(path, px, w, h);
             }
-            else PngWriter.Save(path, _display.CaptureRaw(), NesCore.Ppu.Width, NesCore.Ppu.Height);
+            else
+            {
+                var px = _display.CaptureRaw();
+                int w = NesCore.Ppu.Width, h = NesCore.Ppu.Height;
+                if (_settings.LuaScreenshotOverlay) px = _display.ApplyOverlay(px, ref w, ref h, false);
+                PngWriter.Save(path, px, w, h);
+            }
             _statusLabel.Text = "Screenshot saved: " + path;
         }
         catch (Exception ex) { _statusLabel.Text = "Screenshot failed: " + ex.Message; }

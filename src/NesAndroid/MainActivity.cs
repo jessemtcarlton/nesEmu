@@ -232,6 +232,7 @@ public partial class MainActivity : Activity
         game.Add(0, 2, 0, "Reset")!.SetEnabled(_host.IsLoaded);
         game.Add(0, 3, 1, _host.UserPaused ? "Resume" : "Pause")!.SetEnabled(_host.IsLoaded);
         game.Add(0, 26, 2, "Cheats…")!.SetEnabled(_host.IsLoaded);
+        game.Add(0, 29, 2, "Lua script…");
         game.Add(0, 24, 3, "Apply patch…")!.SetEnabled(_romUri != null && _host.IsLoaded);
         if (_host.RomName != null && GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetString("patch_" + _host.RomName, null) != null)
             game.Add(0, 25, 4, "Clear patch");
@@ -330,6 +331,7 @@ public partial class MainActivity : Activity
             case 24: PickPatch(); break;
             case 25: ClearPatch(); break;
             case 26: StartActivity(new Intent(this, typeof(CheatsActivity))); break;
+            case 29: ShowLuaDialog(); break;
             case 27:
                 _host.RemoveSpriteLimit = !_host.RemoveSpriteLimit;
                 GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutBoolean(PrefNoSpriteLimit, _host.RemoveSpriteLimit)!.Apply();
@@ -438,7 +440,9 @@ public partial class MainActivity : Activity
         {
             var px = _host.GrabFrame();
             if (px == null) { Toast.MakeText(this, "No ROM loaded", ToastLength.Short)!.Show(); return; }
-            string where = ScreenshotSaver.Save(this, px, NesCore.Ppu.Width, NesCore.Ppu.Height, _host.RomName ?? "nes");
+            int sw = NesCore.Ppu.Width, sh = NesCore.Ppu.Height;
+            px = _host.AddLuaOverlay(px, ref sw, ref sh); // Lua overlay (if a script is drawing) burned in at 4x
+            string where = ScreenshotSaver.Save(this, px, sw, sh, _host.RomName ?? "nes");
             Toast.MakeText(this, "Screenshot saved: " + where, ToastLength.Long)!.Show();
         }
         catch (Exception ex) { Toast.MakeText(this, "Screenshot failed: " + ex.Message, ToastLength.Long)!.Show(); }
@@ -487,6 +491,7 @@ public partial class MainActivity : Activity
         base.OnActivityResult(requestCode, resultCode, data);
         if (HandlePaletteResult(requestCode, resultCode, data)) return;
         if (HandleMovieResult(requestCode, resultCode, data)) return;
+        if (HandleLuaResult(requestCode, resultCode, data)) return;
         if (BatteryTransfer.HandleResult(this, _host, requestCode, resultCode, data)) return;
         if (requestCode == RequestLibrary && resultCode == Result.Ok && data != null)
         {
