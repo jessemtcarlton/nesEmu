@@ -118,7 +118,7 @@ static class TestSuite
                 catch (Exception e) { res[i] = (roms[i], false, e.GetType().Name + ": " + e.Message); }
             }
             if (serial) for (int i = 0; i < roms.Count; i++) One(i);
-            else Parallel.For(0, roms.Count, One);
+            else Limits.For(0, roms.Count, One);
             Cartridge.ForceRegion = null;
             Score(g.Name, res);
         }

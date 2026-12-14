@@ -48,7 +48,7 @@ static class CompatTest
 
         var results = new ConcurrentBag<Result>();
         int done = 0;
-        Parallel.ForEach(roms, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) }, rom =>
+        Limits.ForEach(roms, Math.Max(1, Environment.ProcessorCount - 1), rom =>
         {
             var r = RunOne(rom, frames, shots);
             results.Add(r);
