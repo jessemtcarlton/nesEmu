@@ -41,8 +41,10 @@ static class AccuracyCoinTest
             if (a[i] == "--shot") shot = a[++i];
             else if (a[i] == "--frames") maxFrames = int.Parse(a[++i]);
             else if (a[i] == "--quiet") quiet = true;
+            else if (a[i] == "--only") Only = a[++i]; // run only tests whose name contains this text (debugging)
         }
         var results = RunAll(rom, maxFrames, shot, out string err);
+        if (Only != null) results = results?.Where(r => r.Name.Contains(Only, StringComparison.OrdinalIgnoreCase)).ToList();
         if (results == null) { Console.WriteLine("FAIL  " + err); return 1; }
         string page = "";
         foreach (var r in results)
@@ -62,10 +64,12 @@ static class AccuracyCoinTest
     /// already has a result, plus the crashing one, marked as skipped ($FF, the ROM's own B-button skip marker),
     /// so one bad test cannot hide the results of the rest. Crashed tests get Value = 0 and Crashed = true.
     /// </summary>
+    static string? Only;
+
     public static List<Result>? RunAll(string rom, int maxFrames, string? shot, out string err)
     {
         const ushort RunningAllTests = 0x35, PostAllTestTally = 0x37;
-        const int HangFrames = 60 * 30; // no single test takes anywhere near 30 s
+        const int HangFrames = 60 * 20; // no single test takes anywhere near 20 s
         bool dbg = Environment.GetEnvironmentVariable("AC_DEBUG") == "1";
         err = "";
         var known = new Dictionary<ushort, byte>();
@@ -81,34 +85,38 @@ static class AccuracyCoinTest
             // Wait for the main menu, mark already-known tests as skipped, then press Start on the page index.
             int f = 0;
             for (; f < 120; f++) nes.RunFrame();
-            foreach (var t in scored) if (known.ContainsKey(t.addr) || crashed.Contains(t.addr)) nes.Poke(t.addr, 0xFF);
-            bool started = false, done = false; int lastTally = 0, tallyFrame = f;
-            var snap = new byte[0x100];
+            foreach (var t in scored)
+                if (known.ContainsKey(t.addr) || crashed.Contains(t.addr) || (Only != null && !t.name.Contains(Only, StringComparison.OrdinalIgnoreCase)))
+                    nes.Poke(t.addr, 0xFF);
+            // Progress = a change in the result page. Tests may clear zero page (where the "running" flag lives) and
+            // a crash may reset the ROM (which clears page 4), so results are collected every frame as they appear.
+            bool started = false, done = false; int progressFrame = f; uint lastHash = 0;
+            var got = new Dictionary<ushort, byte>();
             for (; f < maxFrames; f++)
             {
                 nes.Pads[0].Buttons = f < 130 ? Controller.Start : (byte)0;
                 nes.RunFrame();
-                byte running = nes.Peek(RunningAllTests), tally = nes.Peek(PostAllTestTally);
-                if (dbg) Console.WriteLine($"f={f} run={running} tally={tally} PC={nes.Cpu.PC:X4}");
-                if (running == 1)
-                {
-                    started = true;
-                    if (tally != lastTally) { lastTally = tally; tallyFrame = f; }
-                    for (int i = 0; i < 0x100; i++) snap[i] = nes.Peek((ushort)(0x400 + i));
-                    if (f - tallyFrame < HangFrames) continue;
-                }
-                else if (!started) continue;
-                // Finished (flag cleared) or crashed/hung: a normal finish has every scored test filled in.
-                bool allFilled = running == 0 && scored.All(t => nes.Peek(t.addr) != 0);
-                if (allFilled) { done = true; break; }
-                // crash: keep the results finished so far, mark the current test (tally-th scored test) crashed
+                byte running = nes.Peek(RunningAllTests);
+                if (dbg) Console.WriteLine($"f={f} run={running} tally={nes.Peek(PostAllTestTally)} PC={nes.Cpu.PC:X4}");
+                if (running == 1) started = true;
+                if (!started) continue;
+                uint h = 2166136261;
                 foreach (var t in scored)
                 {
-                    byte v = snap[t.addr - 0x400];
-                    if (v != 0 && v != 0xFF && !known.ContainsKey(t.addr)) known[t.addr] = v;
+                    byte v = nes.Peek(t.addr);
+                    h = (h ^ v) * 16777619;
+                    if (v != 0 && v != 0xFF) got[t.addr] = v;
                 }
-                if (lastTally >= 1 && lastTally <= scored.Count) crashed.Add(scored[lastTally - 1].addr);
-                if (dbg) Console.WriteLine($"crash/hang in test #{lastTally} {(lastTally >= 1 ? scored[lastTally - 1].name : "?")}");
+                if (h != lastHash) { lastHash = h; progressFrame = f; }
+                if (running == 0 && scored.All(t => nes.Peek(t.addr) != 0)) { done = true; break; }
+                if (f - progressFrame < HangFrames) continue;
+                // crash/hang: keep what finished, mark the first test without a result (tests run in menu order) as crashed
+                foreach (var kv in got) known.TryAdd(kv.Key, kv.Value);
+                var victim = scored.FirstOrDefault(t => !known.ContainsKey(t.addr) && !crashed.Contains(t.addr)
+                    && (Only == null || t.name.Contains(Only, StringComparison.OrdinalIgnoreCase)));
+                if (victim.name == null) { done = true; break; }
+                crashed.Add(victim.addr);
+                if (dbg) Console.WriteLine($"crash/hang in {victim.name}");
                 break;
             }
             if (done)
