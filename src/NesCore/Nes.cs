@@ -21,6 +21,8 @@ public sealed partial class Nes
     public readonly byte[] Ram = new byte[0x800];
 
     public Cartridge? Cart { get; private set; }
+    /// <summary>Game Genie / RAM cheats (not part of save states).</summary>
+    [NonState] public readonly CheatSet Cheats = new();
     public Mapper Mapper => Cart!.Mapper;
 
     /// <summary>Total CPU cycles executed since power on.</summary>
@@ -99,6 +101,7 @@ public sealed partial class Nes
     public bool RunFrame()
     {
         if (Cart == null) return true;
+        if (Cheats.HasFreeze) Cheats.ApplyFreeze(this);
         if (_dbg != null) return _dbg.RunFrame();
         long frame = Ppu.FrameCount;
         while (Ppu.FrameCount == frame)
@@ -179,6 +182,7 @@ public sealed partial class Nes
         else
         {
             int r = Mapper.CpuRead(addr);
+            if (addr >= 0x8000 && Cheats.HasRomTable) r = Cheats.ApplyRead(addr, r);
             v = r < 0 ? OpenBus : (byte)r;
         }
         OpenBus = v;

@@ -94,15 +94,18 @@ public sealed partial class EmulatorHost : IDisposable
     }
 
     /// <summary>Loads a ROM (throws on failure; the running state is untouched in that case).</summary>
-    public void LoadRom(string path)
+    public void LoadRom(string path, string? patchPath = null)
     {
         lock (EmuLock)
         {
-            var cart = Cartridge.Load(Nes, path);
+            var cart = patchPath == null ? Cartridge.Load(Nes, path)
+                : Cartridge.Load(Nes, File.ReadAllBytes(path), path, File.ReadAllBytes(patchPath), Path.GetFileName(patchPath));
             SaveBattery();
             Nes.LoadCartridge(cart);
             ResetRewind();
             RomPath = path;
+            PatchStatus = cart.PatchedWith != null ? "Patched with " + cart.PatchedWith : cart.PatchWarning != null ? "Patch not applied: " + cart.PatchWarning : null;
+            LoadCheats();
             try
             {
                 if (cart.HasBattery && File.Exists(SavePath(path)))

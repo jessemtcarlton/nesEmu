@@ -24,15 +24,39 @@ public sealed class Cartridge
     /// <summary>Overrides region auto-detection (e.g. env NES_REGION=pal in the test runner).</summary>
     public static Region? ForceRegion;
 
+    /// <summary>Name of the patch applied while loading (null = none).</summary>
+    [NonState] public string? PatchedWith;
+    /// <summary>Set when an automatically found patch could not be applied (the ROM was loaded unpatched).</summary>
+    [NonState] public string? PatchWarning;
+
     public static Cartridge Load(Nes nes, string path)
         => Load(nes, File.ReadAllBytes(path), path);
 
-    /// <summary>Loads from an in-memory image; <paramref name="fileName"/> (may be a bare name or a path) is used for the region tag and Path.</summary>
-    public static Cartridge Load(Nes nes, byte[] data, string fileName)
+    /// <summary>Loads from an in-memory image; <paramref name="fileName"/> (may be a bare name or a path) is used for the region tag and Path.
+    /// An explicit <paramref name="patch"/> (IPS/UPS/BPS) is applied to the raw file bytes (throws if it does not fit); without one, a
+    /// patch entry inside a zip or a same-named .ips/.ups/.bps next to the ROM (rooted paths only) is applied automatically.</summary>
+    public static Cartridge Load(Nes nes, byte[] data, string fileName, byte[]? patch = null, string? patchName = null)
     {
+        string origName = fileName;
+        bool auto = patch == null;
         if (data.Length >= 4 && data[0] == 'P' && data[1] == 'K' && data[2] == 3 && data[3] == 4)
-            (data, fileName) = ExtractZip(data, fileName);
+        {
+            byte[]? zp; string? zpn;
+            (data, fileName, zp, zpn) = ExtractZip(data, fileName);
+            if (patch == null) (patch, patchName) = (zp, zpn);
+        }
+        if (patch == null && RomPatcher.FindSibling(fileName, origName) is { } sib)
+        {
+            try { (patch, patchName) = (File.ReadAllBytes(sib), System.IO.Path.GetFileName(sib)); } catch { }
+        }
+        string? patched = null, warn = null;
+        if (patch != null)
+        {
+            try { data = RomPatcher.Apply(data, patch); patched = patchName ?? "patch"; }
+            catch (InvalidDataException ex) when (auto) { warn = (patchName ?? "patch") + ": " + ex.Message; }
+        }
         var c = FromBytes(nes, data);
+        c.PatchedWith = patched; c.PatchWarning = warn;
         c.Path = fileName;
         if (ForceRegion != null) c.Region = ForceRegion.Value;
         if (c.Region == Region.Ntsc && NameSaysPal(System.IO.Path.GetFileNameWithoutExtension(fileName))) c.Region = Region.Pal;
@@ -40,21 +64,28 @@ public sealed class Cartridge
     }
 
     /// <summary>Picks the first *.nes entry of a zip (else the largest entry) and returns its bytes and name.</summary>
-    static (byte[], string) ExtractZip(byte[] zip, string zipName)
+    static (byte[], string, byte[]?, string?) ExtractZip(byte[] zip, string zipName)
     {
         using var za = new System.IO.Compression.ZipArchive(new MemoryStream(zip), System.IO.Compression.ZipArchiveMode.Read);
-        System.IO.Compression.ZipArchiveEntry? best = null;
+        System.IO.Compression.ZipArchiveEntry? best = null, patch = null;
         foreach (var e in za.Entries)
-            if (e.Length > 0 && e.Name.EndsWith(".nes", StringComparison.OrdinalIgnoreCase)) { best = e; break; }
+        {
+            if (e.Length > 0 && RomPatcher.IsPatchName(e.Name)) patch ??= e;
+            else if (e.Length > 0 && e.Name.EndsWith(".nes", StringComparison.OrdinalIgnoreCase) && best == null) best = e;
+        }
         if (best == null)
             foreach (var e in za.Entries)
-                if (e.Length > 0 && (best == null || e.Length > best.Length)) best = e;
+                if (e.Length > 0 && !RomPatcher.IsPatchName(e.Name) && (best == null || e.Length > best.Length)) best = e;
         if (best == null) throw new InvalidDataException("Zip archive contains no files");
-        using var s = best.Open();
-        var ms = new MemoryStream((int)best.Length);
-        s.CopyTo(ms);
+        byte[] Read(System.IO.Compression.ZipArchiveEntry e)
+        {
+            using var s = e.Open();
+            var ms = new MemoryStream((int)e.Length);
+            s.CopyTo(ms);
+            return ms.ToArray();
+        }
         string dir = System.IO.Path.GetDirectoryName(zipName) ?? "";
-        return (ms.ToArray(), System.IO.Path.Combine(dir, best.Name));
+        return (Read(best), System.IO.Path.Combine(dir, best.Name), patch == null ? null : Read(patch), patch?.Name);
     }
 
     public static Cartridge FromBytes(Nes nes, byte[] data)

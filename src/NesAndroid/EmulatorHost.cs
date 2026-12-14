@@ -120,16 +120,18 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     public void SaveBatteryLocked() { lock (EmuLock) SaveBattery(); }
 
     /// <summary>Loads a ROM image. Throws on failure, leaving the running game untouched.</summary>
-    public void LoadRom(byte[] data, string displayName)
+    public void LoadRom(byte[] data, string displayName, byte[]? patch = null, string? patchName = null)
     {
         lock (EmuLock)
         {
-            var cart = Cartridge.Load(Nes, data, displayName);
+            var cart = Cartridge.Load(Nes, data, displayName, patch, patchName);
             SaveBattery();
             Nes.LoadCartridge(cart);
             ResetRewind();
             RomName = displayName;
             _saveFile = SaveFileFor(displayName);
+            PatchStatus = cart.PatchedWith != null ? "Patched with " + cart.PatchedWith : cart.PatchWarning != null ? "Patch not applied: " + cart.PatchWarning : null;
+            LoadCheats();
             try
             {
                 if (cart.HasBattery && File.Exists(_saveFile))

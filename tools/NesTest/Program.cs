@@ -33,6 +33,9 @@ return args.Length == 0 ? Usage() : args[0] switch
     "ssbench" => RewindTest.Bench(args),
     "rewindtest" => RewindTest.Run(args),
     "debugtest" => DebugTest.Run(args),
+    "cheattest" => CheatTest.Run(args),
+    "spritetest" => SpriteLimitTest.Run(args),
+    "patchtest" => PatchTest.Run(args),
     _ => Usage(),
 };
 
@@ -102,7 +105,7 @@ static int Blargg(string[] a)
 
 static (bool, string) RunBlargg(string rom, int maxFrames, string? shots)
 {
-    var nes = new Nes();
+    var nes = new Nes(); nes.Ppu.RemoveSpriteLimit = Environment.GetEnvironmentVariable("NES_NOSPRITELIMIT") == "1";
     nes.LoadCartridge(Cartridge.Load(nes, rom));
     bool started = false;
     int resetAt = -1; bool stale = false;
@@ -162,7 +165,7 @@ static string ReadText(Nes nes)
 
 static int Shot(string[] a)
 {
-    var nes = new Nes();
+    var nes = new Nes(); nes.Ppu.RemoveSpriteLimit = Environment.GetEnvironmentVariable("NES_NOSPRITELIMIT") == "1";
     nes.LoadCartridge(Cartridge.Load(nes, a[1]));
     int frames = int.Parse(a[2]);
     // optional: --press <buttonsHex>@<fromFrame>-<toFrame>  (may repeat)
