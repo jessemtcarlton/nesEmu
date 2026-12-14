@@ -160,6 +160,12 @@ public sealed class Mapper005 : Mapper
     public override int CpuRead(ushort addr)
     {
         if (addr >= 0x8000 && addr < 0xC000) { int pv = CpuPeek(addr); _audio.CpuReadPcm((byte)pv); return pv; }
+        if (addr is 0xFFFA or 0xFFFB)
+        {
+            // the NMI vector fetch ends the frame: in-frame and the IRQ pending flag clear (NESdev wiki MMC5 "Scanline
+            // detection"; Mesen 2). Laser Invasion arms the IRQ in its NMI handler after a frame whose compare value matched.
+            _inFrame = false; _scanline = 0; _irqPending = false; _lastAddr = 0;
+        }
         if (addr >= 0x5010 && addr <= 0x5015) return _audio.Read(addr, false);
         if (addr == 0x5204)
         {

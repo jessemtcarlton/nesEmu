@@ -92,8 +92,8 @@ public class Mapper064 : A12IrqMapper
 
     public Mapper064(Nes nes, Cartridge cart) : base(nes, cart)
     {
-        _r[6] = 0; _r[7] = 1; _r[15] = 2;
-        _r[0] = 0; _r[1] = 2; _r[2] = 4; _r[3] = 5; _r[4] = 6; _r[5] = 7; _r[8] = 1; _r[9] = 3;
+        // power-on registers are all zero (Mesen 2 Rambo1::InitMapper; Alien Syndrome (158) never writes R2-R5 before its
+        // status bar is shown, so they must read as bank 0 there)
         PrgRamEnabled = false;
         Update();
     }

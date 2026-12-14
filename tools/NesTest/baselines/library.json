@@ -524,9 +524,9 @@
     },
     "lib:Capcom 30-in-1.zip": {
       "mapper": 4,
-      "600": "fe8c9949:2376aea3",
-      "1800": "976f10dd:4d52a993",
-      "3000": "ade310dd:4d52a993"
+      "600": "fe8c9949:b87d5dc5",
+      "1800": "976f10dd:b87d5dc5",
+      "3000": "ade310dd:b87d5dc5"
     },
     "lib:Captain America and The Avengers.zip": {
       "mapper": 4,
@@ -884,9 +884,9 @@
     },
     "lib:Gemfire.zip": {
       "mapper": 5,
-      "600": "038296cb:4c5b3206",
-      "1800": "db0f632e:58aab98a",
-      "3000": "9aeec614:58aab98a"
+      "600": "038296cb:df2eb776",
+      "1800": "db0f632e:b1e45cfa",
+      "3000": "9aeec614:b1e45cfa"
     },
     "lib:Ghostbusters.zip": {
       "mapper": 3,
@@ -1346,9 +1346,9 @@
     },
     "lib:Uncharted Waters.zip": {
       "mapper": 5,
-      "600": "9c17d639:7bfa87c5",
-      "1800": "96c12866:7bfa87c5",
-      "3000": "89e8957b:7bfa87c5"
+      "600": "9c17d639:a15d3255",
+      "1800": "96c12866:a15d3255",
+      "3000": "89e8957b:a15d3255"
     },
     "lib:Videomation.zip": {
       "mapper": 13,
