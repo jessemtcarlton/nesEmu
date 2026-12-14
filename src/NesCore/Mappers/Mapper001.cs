@@ -1,4 +1,4 @@
-namespace NesCore.Mappers;
+﻿namespace NesCore.Mappers;
 
 /// <summary>MMC1 (SxROM), including SUROM 512KB PRG and SOROM/SXROM RAM banking.</summary>
 public class Mapper001 : BankedMapper
@@ -81,6 +81,7 @@ public class Mapper001 : BankedMapper
                 SetPrg16(2, big ? (outer | 0xF) : Prg8Count / 2 - 1);
                 break;
         }
+        if (Cart.SubMapper == 5) SetPrg32(0); // SEROM/SHROM/SH1ROM: PRG A14 wired to CPU A14, 32KB fixed
 
         if ((_control & 0x10) == 0)
         {

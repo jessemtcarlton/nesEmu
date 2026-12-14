@@ -1,4 +1,4 @@
-namespace NesCore.Mappers;
+﻿namespace NesCore.Mappers;
 
 /// <summary>MMC3 (TxROM) with A12-filtered scanline IRQ counter.</summary>
 public class Mapper004 : BankedMapper
@@ -126,7 +126,7 @@ public class Mapper004 : BankedMapper
         }
     }
 
-    void ClockCounter()
+    protected void ClockCounter()
     {
         int old = _counter;
         bool wasReload = _reload;

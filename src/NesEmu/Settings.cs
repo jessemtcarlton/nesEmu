@@ -57,6 +57,11 @@ public sealed class Settings
     public double NtscContrast { get; set; } = 1;
     public double NtscGamma { get; set; } = 1;
 
+    /// <summary>Game library window (folder, favourites, play history, layout), see LibraryForm.</summary>
+    public LibrarySettings Library { get; set; } = new();
+    /// <summary>Test runs (--selftest): never write settings.json.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public bool NoSave { get; set; }
+
     static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "NesEmu");
     static string FilePath => Path.Combine(Dir, "settings.json");
     public static string ScreenshotDir => Path.Combine(Dir, "Screenshots");
@@ -67,7 +72,7 @@ public sealed class Settings
         try
         {
             if (File.Exists(FilePath))
-                { var st = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings(); st.Display ??= new(); st.Display.Normalize(); return st; }
+                { var st = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings(); st.Display ??= new(); st.Display.Normalize(); st.Library ??= new(); return st; }
         }
         catch { }
         return new Settings();
@@ -75,6 +80,7 @@ public sealed class Settings
 
     public void Save()
     {
+        if (NoSave) return;
         try
         {
             Directory.CreateDirectory(Dir);

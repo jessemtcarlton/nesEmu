@@ -13,6 +13,13 @@ public sealed partial class Cartridge
     public MirrorMode Mirroring;
     public bool HasBattery;
     public int PrgRamSize = 0x2000;
+    /// <summary>
+    /// False when the board has no PRG-RAM at $6000-$7FFF: reads there return open bus and writes are ignored
+    /// (BankedMapper / NROM). Cleared for NES 2.0 headers that declare no PRG-RAM and for the iNES 1.0 dumps in
+    /// <see cref="NoPrgRamCrc"/>; iNES 1.0 cannot express it, so everything else keeps 8 KB (test ROMs on NROM/CNROM
+    /// boards report through $6000). A game database may override it before the mapper runs.
+    /// </summary>
+    [NonState] public bool HasPrgRam = true;
     public bool IsNes20;
     /// <summary>NES 2.0 header byte 15: default expansion/input device (0 = unspecified, also for iNES 1.0).</summary>
     public byte DefaultInputDevice;
@@ -25,6 +32,12 @@ public sealed partial class Cartridge
     [NonState] public byte[][]? FdsSides;
     public bool IsFds => FdsSides != null;
     public Mapper Mapper { get; internal set; } = null!;
+    /// <summary>Game-database row matching the PRG+CHR CRC32 (null = not in the database or database disabled).</summary>
+    [NonState] public GameDbEntry? DbMatch;
+    /// <summary>True when <see cref="DbMatch"/> overrode header fields (iNES 1.0 header); false for NES 2.0 headers, which are trusted.</summary>
+    [NonState] public bool DbApplied;
+    /// <summary>CRC32 of PRG ROM + CHR ROM only (the game-database key).</summary>
+    [NonState] public uint PrgChrCrc;
 
     /// <summary>Overrides region auto-detection (e.g. env NES_REGION=pal in the test runner).</summary>
     public static Region? ForceRegion;
@@ -182,9 +195,54 @@ public sealed partial class Cartridge
         c.Crc = Crc32(data.AsSpan(16));
         if (KnownPalCrc.Contains(c.Crc)) c.Region = Region.Pal;
         if (MapperFixCrc.TryGetValue(c.Crc, out int fixedMapper)) c.MapperNumber = fixedMapper;
+        c.ApplyGameDb(nes);
 
         c.Mapper = Mapper.Create(nes, c);
         return c;
+    }
+
+    /// <summary>
+    /// Looks up the PRG+CHR CRC32 in <see cref="GameDb"/>. A valid NES 2.0 header is trusted (the match is only recorded); for iNES 1.0
+    /// headers the database supplies mapper, submapper, mirroring, battery, PRG-RAM presence/size, CHR-RAM size and region.
+    /// A mapper we do not implement, or a PRG size that does not match the file, leaves the header alone.
+    /// </summary>
+    void ApplyGameDb(Nes nes)
+    {
+        if (!GameDb.Enabled) return;
+        var crc = new Crc32State();
+        crc.Append(Prg);
+        if (!ChrIsRam) crc.Append(Chr);
+        PrgChrCrc = crc.Value;
+        var e = GameDb.Find(PrgChrCrc);
+        if (e == null || e.PrgKb * 1024 != Prg.Length) return;
+        DbMatch = e;
+        if (IsNes20) return;
+        int mapper = MapperNumber, sub = SubMapper;
+        MapperNumber = e.Mapper; SubMapper = e.SubMapper;
+        if (e.Mapper != 0 && !MapperSupported(nes, this)) { MapperNumber = mapper; SubMapper = sub; return; }
+        DbApplied = true;
+        // Boards whose mapper sets mirroring by register keep the header value as the power-on state (only four-screen is taken):
+        // Mesen powers MMC3 up vertical whatever the DB says, and Shadowgate (TKROM, header V, DB H) depends on it.
+        if (!RegisterMirroring.Contains(e.Mapper) || e.Mirroring == '4')
+            Mirroring = e.Mirroring switch { 'h' => MirrorMode.Horizontal, 'v' => MirrorMode.Vertical, '4' => MirrorMode.FourScreen, _ => Mirroring };
+        HasBattery |= e.Battery;
+        HasPrgRam = e.HasPrgRam;
+        int ram = (e.PrgRamKb + e.PrgNvRamKb) * 1024;
+        if (ram > PrgRamSize) PrgRamSize = ram;
+        if (ChrIsRam && e.ChrRamKb > 0 && e.ChrRamKb * 1024 != Chr.Length) Chr = new byte[e.ChrRamKb * 1024];
+        if (e.Region is { } r && r != Region && ForceRegion == null) Region = r;
+    }
+
+    /// <summary>Mappers with software-controlled H/V or single-screen mirroring.</summary>
+    static readonly HashSet<int> RegisterMirroring = new()
+    {
+        1, 4, 5, 7, 9, 10, 16, 18, 19, 21, 22, 23, 24, 25, 26, 32, 33, 48, 64, 65, 67, 68, 69, 85, 90, 91, 118, 119, 158, 159, 209, 211,
+    };
+
+    static bool MapperSupported(Nes nes, Cartridge c)
+    {
+        try { return MapperRegistry.Create(nes, c) != null; }
+        catch { return false; }
     }
 
     /// <summary>Rejects garbage headers (translation hacks, "DiskDude!") whose byte 7 happens to look like NES 2.0: PRG+CHR sizes must fit in the file.</summary>
@@ -213,13 +271,35 @@ public sealed partial class Cartridge
 
     static uint Crc32(ReadOnlySpan<byte> data)
     {
-        uint crc = 0xFFFFFFFF;
-        foreach (byte b in data)
+        var s = new Crc32State();
+        s.Append(data);
+        return s.Value;
+    }
+
+    static readonly uint[] CrcTable = MakeCrcTable();
+    static uint[] MakeCrcTable()
+    {
+        var t = new uint[256];
+        for (uint n = 0; n < 256; n++)
         {
-            crc ^= b;
-            for (int i = 0; i < 8; i++) crc = (crc & 1) != 0 ? (crc >> 1) ^ 0xEDB88320u : crc >> 1;
+            uint c = n;
+            for (int i = 0; i < 8; i++) c = (c & 1) != 0 ? (c >> 1) ^ 0xEDB88320u : c >> 1;
+            t[n] = c;
         }
-        return ~crc;
+        return t;
+    }
+
+    struct Crc32State
+    {
+        uint _crc;
+        public Crc32State() { _crc = 0xFFFFFFFF; }
+        public void Append(ReadOnlySpan<byte> data)
+        {
+            uint crc = _crc;
+            foreach (byte b in data) crc = CrcTable[(crc ^ b) & 0xFF] ^ (crc >> 8);
+            _crc = crc;
+        }
+        public readonly uint Value => ~_crc;
     }
 
     static int ExpSize(byte b) => (1 << (b >> 2)) * ((b & 3) * 2 + 1);

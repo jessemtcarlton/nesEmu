@@ -1,4 +1,4 @@
-namespace NesCore.Mappers;
+﻿namespace NesCore.Mappers;
 
 using NesCore.Audio;
 
@@ -54,7 +54,7 @@ public sealed class MapperVrc24 : BankedMapper
     public MapperVrc24(Nes nes, Cartridge cart) : base(nes, cart)
     {
         _mapper = cart.MapperNumber;
-        _sub = cart.IsNes20 ? cart.SubMapper : 0;
+        _sub = cart.SubMapper; // NES 2.0 header or game database (0 = unknown wiring)
         // VRC2: 22, and NES 2.0 submapper 3 of 23/25. Others are VRC4 (a VRC2 simply never uses the extra registers).
         _isVrc4 = _mapper != 22 && !(_sub == 3 && (_mapper == 23 || _mapper == 25));
         Init();
@@ -145,7 +145,7 @@ public sealed class MapperVrc24 : BankedMapper
 
     void Update()
     {
-        int prg0 = _isVrc4 ? _prg0 : _prg0 & 0xF, prg1 = _isVrc4 ? _prg1 : _prg1 & 0xF;
+        int prg0 = _prg0, prg1 = _prg1; // 5 bits on VRC2 as well (256KB: Ganbare Goemon Gaiden, 25.3)
         if (!_swap) { SetPrg8(0, prg0); SetPrg8(2, LastPrg8 - 1); }
         else { SetPrg8(0, LastPrg8 - 1); SetPrg8(2, prg0); }
         SetPrg8(1, prg1);

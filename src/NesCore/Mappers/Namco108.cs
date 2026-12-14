@@ -1,4 +1,4 @@
-namespace NesCore.Mappers;
+﻿namespace NesCore.Mappers;
 
 /// <summary>
 /// Namco 108 family: 206 (DxROM), 88 (Namco 3433/3443: CHR A16 forced for the 1KB banks), 154 (88 + single-screen
@@ -9,7 +9,7 @@ public sealed class Mapper206 : BankedMapper
 {
     readonly int _m;
     int _sel;
-    readonly int[] _r = new int[8];
+    readonly int[] _r = { 0, 2, 4, 5, 6, 7, 0, 1 }; // MMC3-like power-on banks (as Mesen; Toobin' renders before setting CHR)
     public Mapper206(Nes nes, Cartridge cart) : base(nes, cart)
     {
         _m = cart.MapperNumber;
