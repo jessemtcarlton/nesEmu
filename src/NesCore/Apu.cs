@@ -318,6 +318,8 @@ public sealed partial class Apu
     // frame counter
     int _fcMode, _fcStep, _fcCycle, _fcNewValue = -1, _fcDelay, _fcBlock;
     bool _fcInhibit, _frameIrq;
+    /// <summary>A $4015 read happened: the frame IRQ flag is cleared at the start of the next APU "get" cycle (AccuracyCoin "Frame Counter IRQ" 6/7).</summary>
+    bool _frameIrqClearPending;
     long _frameIrqSetCycle = -1;
 
     // audio out
@@ -353,7 +355,7 @@ public sealed partial class Apu
         _dmcPeriod = _dmcRates[0] - 1; _dmcTimer = _dmcPeriod - 1; _dmcStartDelay = 0;
         _dmcBytesLeft = 0; _dmcBits = 8;
 
-        _frameIrq = false; _frameIrqSetCycle = -1;
+        _frameIrq = false; _frameIrqSetCycle = -1; _frameIrqClearPending = false;
         _fcStep = 0; _fcCycle = 0; _fcBlock = 0;
         // behaves as if the last written $4017 value was rewritten
         _fcNewValue = _fcMode != 0 ? 0x80 : 0;
@@ -376,13 +378,21 @@ public sealed partial class Apu
     // ---------------------------------------------------------------- per-cycle
     public void Step()
     {
+        // A $4015 read clears the frame IRQ flag only when the APU next enters a "get" cycle (odd CycleCount here,
+        // see Nes.ProcessPendingDma): reading on a put cycle clears it before the following cycle, reading on a
+        // get cycle leaves it visible for one more cycle. Done before the frame counter may set it again this cycle.
+        if (_frameIrqClearPending && (_nes.CycleCount & 1) != 0) { _frameIrq = false; _frameIrqClearPending = false; }
+
         // ---- frame counter
         _fcCycle++;
         if (_fcCycle >= _stepCycles[_fcMode][_fcStep])
         {
-            if (_fcMode == 0 && _fcStep >= 3 && !_fcInhibit)
+            if (_fcMode == 0 && _fcStep >= 3)
             {
-                _frameIrq = true;
+                // The flag is raised on 3 consecutive cycles (29828-29830). The first two set it even while IRQs are
+                // inhibited by $4017 bit 6 (visible in $4015 only, the IRQ line stays high); the third sets it to
+                // !inhibit, so an inhibited flag is gone again one cycle later (AccuracyCoin "Frame Counter IRQ" I-M).
+                _frameIrq = _fcStep < 5 || !_fcInhibit;
                 _frameIrqSetCycle = _nes.CycleCount;
             }
             int type = StepTypes[_fcMode][_fcStep];
@@ -561,18 +571,18 @@ public sealed partial class Apu
         return (byte)s;
     }
 
-    /// <summary>$4015 read (clears frame IRQ flag unless it was set this very cycle).</summary>
+    /// <summary>$4015 read: returns the status; the frame IRQ flag is cleared on the next APU get cycle (see Step).</summary>
     public byte ReadStatus()
     {
         byte s = Status();
-        _frameIrq = false;
+        if (_frameIrq) _frameIrqClearPending = true;
         return s;
     }
 
     public byte PeekStatus() => Status();
 
     /// <summary>Frame counter IRQ | DMC IRQ.</summary>
-    public bool Irq => _frameIrq | _dmcIrq;
+    public bool Irq => (_frameIrq && !_fcInhibit) | _dmcIrq;
 
     // ---------------------------------------------------------------- audio out
     void EmitSample()
