@@ -220,6 +220,32 @@ concurrently for AccuracyCoin), except the one-line mapper 225/228 fix noted at 
     here (`Mappers/Discrete.cs`, D4-D7 = open bus). Mesen has no RAM there at all (its multicart menus may behave differently; 58-in-1,
     72-in-1 still differ for that reason).
 
+### Status of the PPU candidates (1, 6, 7, 8, 10)
+
+Fixed in `Ppu.cs` (AccuracyCoin unchanged at 136/147, `testsuite` OK):
+
+* **1:** `$2007` read/write increments V at the end of the next dot. The delayed `$2006` V update is likewise applied at the *end* of
+  the 3rd dot (it was the start), which removes the single-pixel diffs where a `$2006` write lands on a forced-blank line (Ironsword).
+* **6:** grayscale/emphasis act on the video output, which trails the pixel pipeline by two dots: a `$2001` write recolours the last
+  two pixels drawn (`RecolorLastPixels`, same rule as Mesen's `UpdateGrayscaleAndIntensifyBits`). The rendering-enable bits are
+  pipelined as in Mesen: fetches/sprite evaluation/`$2004`/`$2007` behaviour see a `$2001` change one dot late, the V increments and
+  copies two dots late; the pixel output's BG/sprite enable and clip bits act at once. The BG shifters are *not* clocked while
+  rendering is off (AccuracyCoin "Stale BG Shift Registers"; Mesen keeps shifting).
+* **7:** the mid-frame sprite-0/overflow polls (Bubble Bobble, Deathbots, Pesterminator, Raid 2020, Super Dodge Ball) were the
+  rendering-enable pipeline above and are now identical; the pre-render dot-0 reads (Cobra Command, Goonies II, Legacy of the Wizard,
+  Shingen, Sunday Funday, TwinBee 3) were already fixed by the AccuracyCoin "$2002 flag timing" masking (hardware: sprite-0/overflow
+  clear at dot 1, but a read on dot 0 latches them after M2 falls, so it already sees them clear). Open-bus decay stays at ~36 frames
+  (~600 ms, measured hardware; Mesen uses 3 frames): Final Fantasy II and Magic Darts keep diverging on that, accepted.
+* **8:** the Codemasters logo sprite was the OAMADDR bug: if OAMADDR >= 8 when rendering runs on pre-render dots 1-8, the 8 bytes at
+  OAMADDR & $F8 are copied over OAM 0-7 (NESdev wiki, OAMADDR). The Codemasters intro leaves rendering on while its OAM DMA runs into
+  the pre-render line. 5 of the 11 Camerica games are now identical.
+* **10 (Ms. Pac-Man):** not a `$2007` timing issue. Both reads happen 12 dots apart in both emulators; the second read returns the
+  nametable byte at `$240C`, which is `$2D` for us and `$00` for Mesen, i.e. a nametable mirroring difference (Mesen's game DB), not PPU.
+
+Remaining known PPU-side differences, all Mesen simplifications: after rendering is re-enabled mid-line, the first pattern fetches use
+the stale nametable latch; Mesen uses its `_tile.TileAddr`, which after dots 337/339 holds the raw tile index without the pattern table
+base and fine Y (Crystalis, Athena, Barker Bill: one 8-pixel tile on the enable line).
+
 Not investigated further: the 12 games whose cycle drift starts before the trace window (rerun them with `--trace-frames 10`), Top Gun
 (backdrop color index of frame 2), Commando and Digger (whole-screen color differences on a single early frame), and VS Duck Hunt
 (different `$4016` VS bits, DIP switch defaults).

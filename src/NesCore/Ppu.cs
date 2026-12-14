@@ -172,7 +172,15 @@ public sealed partial class Ppu
         else if (sl == 240 && dot == 0) FrameEndHook?.Invoke();
 
         // end of the dot (Mesen 2 UpdateState order): rendering-enable pipeline, delayed $2006 V update, delayed $2007 increment
-        _rend2 = _rend1; _rend1 = (Mask & 0x18) != 0;
+        if (_rend2 && !_rend1 && (sl < 240 || sl == _preLine))
+        {
+            // rendering just turned off mid-frame: the PPU drives V onto the address bus again (Mesen 2 SetBusAddress in
+            // UpdateState), which an MMC3 sees as an A12 rise when fine Y is odd (Mega Man 5)
+            _rend2 = false;
+            _nes.Mapper.PpuAddressChanged((ushort)(V & 0x3FFF));
+        }
+        else _rend2 = _rend1;
+        _rend1 = (Mask & 0x18) != 0;
         if (_vDelay != 0 && --_vDelay == 0)
         {
             V = _vPending;
