@@ -51,8 +51,17 @@ public sealed partial class Ppu
     /// Real hardware does this, but some older homebrew relies on it not happening, so (as in Mesen) it is off by default.
     /// </summary>
     public bool EmulateWarmup;
-    byte _maskLag1, _maskLag2;
+    /// <summary>
+    /// Rendering enable as seen by the fetch/evaluation logic (_rend1) and by the scroll counters (_rend2): a $2001 write takes
+    /// effect for fetches one dot after the next dot and for the V increments/copies one dot later still (Mesen 2
+    /// `_renderingEnabled`/`_prevRenderingEnabled`). The pixel output's background/sprite enable bits act at once.
+    /// </summary>
+    bool _rend1, _rend2;
     int _ignoreVramRead;
+    /// <summary>A $2007 access increments V one dot later (Mesen 2 `_needVideoRamIncrement`; blargg full_palette shows the old address for a pixel).</summary>
+    bool _incPending;
+    /// <summary>Raw palette-RAM value of each pixel drawn on the current line (for the retroactive $2001 grayscale/emphasis update).</summary>
+    readonly byte[] _lineRaw = new byte[Width];
     int _vDelay;
     ushort _vPending;
 
@@ -92,7 +101,7 @@ public sealed partial class Ppu
         _readBuffer = 0;
         _odd = false;
         _preventVbl = false;
-        _vDelay = 0;
+        _vDelay = 0; _incPending = false; _rend1 = _rend2 = false;
         _warmup = EmulateWarmup ? 29658 * 3 : 0;
         _lineSprites = 0; _lineSprite0 = false;
         _evalCount = 0; _evalSprite0 = false;
@@ -126,14 +135,8 @@ public sealed partial class Ppu
     // =====================================================================================
     public void Step()
     {
-        if (_vDelay != 0 && --_vDelay == 0)
-        {
-            V = _vPending;
-            if (!RenderingActive) _nes.Mapper.PpuAddressChanged((ushort)(V & 0x3FFF));
-        }
         if (_warmup > 0) _warmup--;
         if (_ignoreVramRead != 0) _ignoreVramRead--;
-        _maskLag1 = _maskLag2; _maskLag2 = Mask;
 
         if (++Dot > 340)
         {
@@ -158,7 +161,7 @@ public sealed partial class Ppu
         {
             if (dot == 1) Status &= 0x1F;
             if (dot != 0) RenderDot(sl, dot, true);
-            if (dot == 339 && _odd && !_pal && (_maskLag1 & 0x18) != 0) Dot = 340;
+            if (dot == 339 && _odd && !_pal && _rend1) Dot = 340;
         }
         else if (sl == 241 && dot == 1)
         {
@@ -166,43 +169,91 @@ public sealed partial class Ppu
             _preventVbl = false;
             FrameCount++;
         }
-        else if (sl == 240 && dot == 0) FrameEndHook?.Invoke();
+        else if (sl == 240 && dot == 0)
+        {
+            // vblank: the address bus goes back to V (Mesen 2 sets it at scanline 240; an MMC3 then sees no new A12 rise
+            // when a later $2006 write points V at $3F00 with A12 already high, Kid Klown)
+            _nes.Mapper.PpuAddressChanged((ushort)(V & 0x3FFF));
+            FrameEndHook?.Invoke();
+        }
+
+        // end of the dot (Mesen 2 UpdateState order): rendering-enable pipeline, delayed $2006 V update, delayed $2007 increment.
+        // Common case (nothing changing, nothing pending) is two compares.
+        bool r1 = _rend1;
+        if (_rend2 != r1 || r1 != ((Mask & 0x18) != 0)) UpdateRenderEnable(sl);
+        if (_vDelay != 0 || _incPending) ApplyDelayedV();
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    void UpdateRenderEnable(int sl)
+    {
+        if (_rend2 && !_rend1 && (sl < 240 || sl == _preLine))
+        {
+            // rendering just turned off mid-frame: the PPU drives V onto the address bus again (Mesen 2 SetBusAddress in
+            // UpdateState), which an MMC3 sees as an A12 rise when fine Y is odd (Mega Man 5)
+            _rend2 = false;
+            _nes.Mapper.PpuAddressChanged((ushort)(V & 0x3FFF));
+        }
+        else _rend2 = _rend1;
+        _rend1 = (Mask & 0x18) != 0;
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    void ApplyDelayedV()
+    {
+        if (_vDelay != 0 && --_vDelay == 0)
+        {
+            V = _vPending;
+            if (!RenderingActive) _nes.Mapper.PpuAddressChanged((ushort)(V & 0x3FFF));
+        }
+        if (_incPending) { _incPending = false; IncrementV(); }
     }
 
     void RenderDot(int sl, int dot, bool pre)
     {
-        bool rend = (Mask & 0x18) != 0;
+        bool rend = _rend1;
         if (_oamCorruptRow != 0 && rend) CorruptOam();
 
         if (dot <= 256)
         {
-            if (!pre) DrawPixel(sl, dot - 1, rend);
-            if (!rend) return;
-
-            if (!pre)
+            if (!pre) DrawPixel(sl, dot - 1);
+            if (rend)
             {
-                if (dot <= 64)
+                if (!pre)
                 {
-                    if (dot == 1) _oamCopyBuffer = 0xFF;
-                    if ((dot & 1) == 0) _sec[(dot >> 1) - 1] = 0xFF;
+                    if (dot <= 64)
+                    {
+                        if (dot == 1) _oamCopyBuffer = 0xFF;
+                        if ((dot & 1) == 0) _sec[(dot >> 1) - 1] = 0xFF;
+                    }
+                    else EvaluateSprites(sl, dot);
                 }
-                else EvaluateSprites(sl, dot);
+                else if (dot <= 8 && OamAddr >= 8)
+                {
+                    // OAMADDR bug (NESdev wiki "PPU registers", OAMADDR): if OAMADDR >= 8 when rendering starts, the 8 bytes at
+                    // OAMADDR & $F8 are copied over OAM 0-7, one per dot (Codemasters intros DMA into the pre-render line)
+                    Oam[dot - 1] = Oam[(OamAddr & 0xF8) + dot - 1];
+                }
+                BgFetch(dot);
+                // the background shifters are not clocked while rendering is off (AccuracyCoin "Stale BG Shift Registers")
+                _bgLo <<= 1; _bgHi <<= 1; _atLo <<= 1; _atHi <<= 1;
             }
-
-            BgFetch(dot);
-            if ((dot & 7) == 0)
+            if ((dot & 7) == 0 && _rend2)
             {
                 IncX();
                 if (dot == 256) IncY();
             }
-            _bgLo <<= 1; _bgHi <<= 1; _atLo <<= 1; _atHi <<= 1;
         }
         else if (dot <= 320)
         {
+            if (dot == 257)
+            {
+                if (_rend2) V = (ushort)((V & ~0x041F) | (T & 0x041F));
+                if (!rend) { _lineSprites = 0; _lineSprite0 = false; _exCount = 0; }
+            }
             if (!rend) return;
             if (dot == 257)
             {
-                V = (ushort)((V & ~0x041F) | (T & 0x041F));
                 if (pre) { _lineSprites = 0; _lineSprite0 = false; _exCount = 0; }
                 else
                 {
@@ -219,10 +270,12 @@ public sealed partial class Ppu
         }
         else if (dot <= 336)
         {
-            if (!rend) return;
-            BgFetch(dot);
-            if ((dot & 7) == 0) IncX();
-            _bgLo <<= 1; _bgHi <<= 1; _atLo <<= 1; _atHi <<= 1;
+            if (rend)
+            {
+                BgFetch(dot);
+                _bgLo <<= 1; _bgHi <<= 1; _atLo <<= 1; _atHi <<= 1;
+            }
+            if ((dot & 7) == 0 && _rend2) IncX();
         }
         else
         {
@@ -294,12 +347,13 @@ public sealed partial class Ppu
     // =====================================================================================
     //  Pixel output
     // =====================================================================================
-    void DrawPixel(int sl, int x, bool rend)
+    void DrawPixel(int sl, int x)
     {
         int idx;
-        if (!rend)
+        if (!_rend1 && (V & 0x3F00) == 0x3F00)
         {
-            idx = (V & 0x3F00) == 0x3F00 ? PaletteIndex(V) : 0;
+            // forced blanking with V in the palette: that entry is shown instead of the backdrop
+            idx = PaletteIndex(V);
         }
         else
         {
@@ -347,7 +401,9 @@ public sealed partial class Ppu
             else if (bgPix != 0) idx = (bgPal << 2) | bgPix;
             else idx = 0;
         }
-        int ci = _emph | (PaletteRam[idx] & _greyMask);
+        byte raw = PaletteRam[idx];
+        System.Runtime.CompilerServices.Unsafe.Add(ref System.Runtime.InteropServices.MemoryMarshal.GetArrayDataReference(_lineRaw), x) = raw; // x < 256
+        int ci = _emph | (raw & _greyMask);
         FrameBuffer[sl * Width + x] = _colors[ci];
         if (CaptureIndices) IndexBuffer[sl * Width + x] = (ushort)ci;
     }
@@ -564,7 +620,7 @@ public sealed partial class Ppu
         return _latch;
     }
 
-    bool RenderingActive => (Mask & 0x18) != 0 && (Scanline < 240 || Scanline == _preLine);
+    bool RenderingActive => _rend1 && (Scanline < 240 || Scanline == _preLine);
 
     public byte ReadRegister(ushort addr)
     {
@@ -626,7 +682,7 @@ public sealed partial class Ppu
                     refresh = 0xFF;
                 }
                 SetLatch(r, refresh);
-                IncrementV();
+                _incPending = true;
                 return r;
             }
             default:
@@ -659,8 +715,13 @@ public sealed partial class Ppu
                 if (_warmup > 0) return;
                 if ((Mask & 0x18) != 0 && (value & 0x18) == 0 && (Scanline < 240 || Scanline == _preLine) && EmulateOamCorruption) SeedOamCorruption();
                 Mask = value;
-                _greyMask = (value & 1) != 0 ? 0x30 : 0x3F;
-                _emph = _pal ? (((value & 0x80) | ((value & 0x20) << 1) | ((value & 0x40) >> 1)) << 1) : (value & 0xE0) << 1;
+                int grey = (value & 1) != 0 ? 0x30 : 0x3F;
+                int emph = _pal ? (((value & 0x80) | ((value & 0x20) << 1) | ((value & 0x40) >> 1)) << 1) : (value & 0xE0) << 1;
+                if (grey != _greyMask || emph != _emph)
+                {
+                    _greyMask = grey; _emph = emph;
+                    RecolorLastPixels();
+                }
                 break;
             case 3:
                 OamAddr = value;
@@ -704,9 +765,27 @@ public sealed partial class Ppu
                 int a = V & 0x3FFF;
                 if (a >= 0x3F00) PaletteRam[PaletteIndex((ushort)a)] = (byte)(value & 0x3F);
                 else if (!RenderingActive) _nes.Mapper.PpuWrite((ushort)a, value);
-                IncrementV();
+                _incPending = true;
                 break;
             }
+        }
+    }
+
+    /// <summary>
+    /// Grayscale and emphasis act on the PPU's video output, which trails the pixel pipeline modelled here (pixel x at dot x+1)
+    /// by two dots: a $2001 write after dot c already changes the pixels drawn at dots c-1 and c (x = c-2, c-1).
+    /// Same as Mesen 2 (`UpdateGrayscaleAndIntensifyBits`: pixels up to dot-3 keep the old bits).
+    /// </summary>
+    void RecolorLastPixels()
+    {
+        int sl = Scanline, c = Dot;
+        if (sl >= 240 || c < 1 || c > 257) return;
+        int from = Math.Max(c - 2, 0), to = Math.Min(c - 1, Width - 1);
+        for (int x = from; x <= to; x++)
+        {
+            int ci = _emph | (_lineRaw[x] & _greyMask);
+            FrameBuffer[sl * Width + x] = _colors[ci];
+            if (CaptureIndices) IndexBuffer[sl * Width + x] = (ushort)ci;
         }
     }
 
