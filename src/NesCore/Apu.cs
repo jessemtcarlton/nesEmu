@@ -311,7 +311,7 @@ public sealed partial class Apu
     bool _dmcIrqEnable, _dmcLoop, _dmcIrq, _dmcSilence = true, _dmcBufferEmpty = true, _dmcPending;
     [NonState] ushort[] _dmcRates = DmcRatesNtsc;
     [NonState] int[][] _stepCycles = StepCycles;
-    int _dmcPeriod = DmcRatesNtsc[0] - 1, _dmcTimer, _dmcStartDelay;
+    int _dmcPeriod = DmcRatesNtsc[0] - 1, _dmcTimer, _dmcStartDelay, _dmcDisableDelay;
     ushort _dmcSampleAddr = 0xC000, _dmcCurAddr = 0xC000, _dmcSampleLen = 1, _dmcBytesLeft;
     byte _dmcShift, _dmcReadBuf, _dmcBits = 8, _dmcLevel;
 
@@ -352,7 +352,7 @@ public sealed partial class Apu
         }
         _dmcIrqEnable = _dmcLoop = _dmcIrq = false;
         _dmcSilence = true; _dmcBufferEmpty = true; _dmcPending = false;
-        _dmcPeriod = _dmcRates[0] - 1; _dmcTimer = _dmcPeriod - 1; _dmcStartDelay = 0;
+        _dmcPeriod = _dmcRates[0] - 1; _dmcTimer = _dmcPeriod - 1; _dmcStartDelay = 0; _dmcDisableDelay = 0;
         _dmcBytesLeft = 0; _dmcBits = 8;
 
         _frameIrq = false; _frameIrqSetCycle = -1; _frameIrqClearPending = false;
@@ -448,6 +448,12 @@ public sealed partial class Apu
 
     void StepDmc()
     {
+        if (_dmcDisableDelay > 0 && --_dmcDisableDelay == 0)
+        {
+            // $4015 disable lands now: a DMA that was requested meanwhile is aborted (it may still cost a halt cycle)
+            _dmcBytesLeft = 0;
+            if (_dmcPending) { _dmcPending = false; _nes.StopDmcDma(); }
+        }
         if (_dmcStartDelay > 0 && --_dmcStartDelay == 0) TryStartDmcDma();
 
         if (_dmcTimer == 0)
@@ -468,7 +474,8 @@ public sealed partial class Apu
                     _dmcSilence = false;
                     _dmcShift = _dmcReadBuf;
                     _dmcBufferEmpty = true;
-                    TryStartDmcDma();
+                    // a $4015 enable still in its 2-3 cycle start delay owns the next fetch (AccuracyCoin DMC L-N)
+                    if (_dmcStartDelay == 0) TryStartDmcDma();
                 }
             }
         }
@@ -538,9 +545,10 @@ public sealed partial class Apu
             _dmcIrq = false;
             if ((value & 0x10) == 0)
             {
-                _dmcBytesLeft = 0;
+                // Disabling takes effect 2-3 cycles later (parity as for enabling): a DMA that starts in between is
+                // aborted then, halting the CPU briefly (AccuracyCoin "Explicit DMA Abort"; Mesen does the same).
                 _dmcStartDelay = 0;
-                if (_dmcPending) { _dmcPending = false; _nes.StopDmcDma(); }
+                if (_dmcDisableDelay == 0) _dmcDisableDelay = (_nes.CycleCount & 1) != 0 ? 3 : 2;
             }
             else if (_dmcBytesLeft == 0)
             {
