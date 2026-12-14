@@ -153,7 +153,11 @@ public sealed class MainForm : Form
         dbg.DropDownItems.Add(new ToolStripMenuItem("&Nametable (Background) Viewer", null, (_, _) => ShowNametables()));
         dbg.DropDownItems.Add(new ToolStripMenuItem("CPU / PPU &Status", null, (_, _) => ShowStatus()));
 
-        _menu.Items.AddRange(new ToolStripItem[] { file, emu, view, dbg });
+        var disk = new ToolStripMenuItem("&Disk");
+        BuildDiskMenu(disk);
+        disk.DropDownOpening += (_, _) => BuildDiskMenu(disk);
+        // F12 must keep working while the menu is closed: keep the shortcut item alive in the dropdown (rebuilt on opening)
+        _menu.Items.AddRange(new ToolStripItem[] { file, emu, disk, view, dbg });
     }
 
     // ------------------------------------------------------------------ save states
@@ -246,7 +250,7 @@ public sealed class MainForm : Form
     // ------------------------------------------------------------------ ROMs
     void OpenDialog()
     {
-        using var dlg = new OpenFileDialog { Filter = "NES ROMs (*.nes;*.zip)|*.nes;*.zip|All files (*.*)|*.*", Title = "Open ROM" };
+        using var dlg = new OpenFileDialog { Filter = "NES / Famicom Disk System (*.nes;*.fds;*.qd;*.zip)|*.nes;*.fds;*.qd;*.zip|All files (*.*)|*.*", Title = "Open ROM" };
         if (dlg.ShowDialog(this) == DialogResult.OK) OpenRom(dlg.FileName);
     }
 
@@ -254,7 +258,12 @@ public sealed class MainForm : Form
     {
         try
         {
-            Host.LoadRom(path);
+            try { Host.LoadRom(path); }
+            catch (NesCore.FdsBiosMissingException)
+            {
+                if (!LocateBios(true)) return false;
+                Host.LoadRom(path);
+            }
         }
         catch (NotSupportedException ex)
         {
@@ -272,6 +281,35 @@ public sealed class MainForm : Form
         UpdateTitle();
         _display.Invalidate();
         return true;
+    }
+
+    /// <summary>Asks the user for the FDS BIOS (disksys.rom, or a .nes containing it) and copies it into the settings dir.</summary>
+    bool LocateBios(bool explain)
+    {
+        if (explain && MessageBox.Show(this,
+                "Famicom Disk System games need the FDS BIOS (disksys.rom, 8 KB), which is not included.\n\n" +
+                "Place disksys.rom next to NesEmu.exe, next to the game, or select it now. It will be copied to:\n" + EmulatorHost.BiosPath +
+                "\n\nSelect the BIOS file now?", "NesEmu - FDS BIOS required", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            return false;
+        using var dlg = new OpenFileDialog { Title = "Locate FDS BIOS (disksys.rom)", Filter = "FDS BIOS (*.rom;*.bin;*.nes)|*.rom;*.bin;*.nes|All files (*.*)|*.*" };
+        if (dlg.ShowDialog(this) != DialogResult.OK) return false;
+        try { EmulatorHost.InstallBios(dlg.FileName); return true; }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Error); return false; }
+    }
+
+    void BuildDiskMenu(ToolStripMenuItem disk)
+    {
+        disk.DropDownItems.Clear();
+        int sides = Host.DiskSides, cur = Host.DiskSide;
+        disk.DropDownItems.Add(new ToolStripMenuItem("&Eject disk", null, (_, _) => Host.EjectDisk()) { Enabled = sides > 0, Checked = sides > 0 && cur == -1 });
+        for (int i = 0; i < sides; i++)
+        {
+            int s = i;
+            disk.DropDownItems.Add(new ToolStripMenuItem($"Insert disk {(s / 2) + 1} side {(char)('A' + (s & 1))}", null, (_, _) => Host.InsertDisk(s)) { Checked = cur == s });
+        }
+        disk.DropDownItems.Add(new ToolStripMenuItem("&Switch side / next disk", null, (_, _) => Host.NextDiskSide()) { ShortcutKeys = Keys.F12, Enabled = sides > 0 });
+        disk.DropDownItems.Add(new ToolStripSeparator());
+        disk.DropDownItems.Add(new ToolStripMenuItem("Set FDS &BIOS...", null, (_, _) => LocateBios(false)));
     }
 
     void UpdateTitle()

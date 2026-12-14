@@ -29,6 +29,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "trace" => Trace(args),
     "wav" => AudioTools.Wav(args),
     "audiotest" => AudioTools.AudioTest(),
+    "fdstest" => FdsTest.Run(args),
     "mappertest" => MapperTest.Run(),
     "ssbench" => RewindTest.Bench(args),
     "rewindtest" => RewindTest.Run(args),
@@ -174,8 +175,14 @@ static int Shot(string[] a)
             presses.Add((Convert.ToByte(parts[0], 16), int.Parse(r[0]), int.Parse(r[1])));
         }
     bool debugPal = a.Contains("--debugpal");
+    // FDS: --side <n>@<frame> switches to side n (0-based), --side -1@<frame> ejects
+    var sideSwitches = new List<(int side, int frame)>();
+    for (int i = 4; i < a.Length; i++)
+        if (a[i] == "--side") { var p = a[++i].Split('@'); sideSwitches.Add((int.Parse(p[0]), int.Parse(p[1]))); }
     for (int f = 0; f < frames; f++)
     {
+        foreach (var sw in sideSwitches)
+            if (sw.frame == f && nes.Mapper is NesCore.Mappers.FdsMapper fm) { if (sw.side < 0) fm.Eject(); else fm.SwitchSide(sw.side); }
         byte b = 0;
         foreach (var p in presses) if (f >= p.from && f <= p.to) b |= p.b;
         nes.Pads[0].Buttons = b;

@@ -65,7 +65,7 @@ static class AudioTools
     }
 
     /// <summary>Frequency from positive-going zero crossings (DC removed, hysteresis), sub-sample interpolated.</summary>
-    static double EstimateFreq(float[] s, int rate, int from, int to)
+    internal static double EstimateFreq(float[] s, int rate, int from, int to)
     {
         double mean = 0; for (int i = from; i < to; i++) mean += s[i]; mean /= (to - from);
         double peak = 0; for (int i = from; i < to; i++) peak = Math.Max(peak, Math.Abs(s[i] - mean));

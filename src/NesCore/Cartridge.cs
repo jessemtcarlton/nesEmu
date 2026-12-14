@@ -19,6 +19,9 @@ public sealed class Cartridge
     [NonState] public uint Crc;
     /// <summary>Timing standard (detected from the header, the file name tag, or a small known-PAL table).</summary>
     public Region Region = Region.Ntsc;
+    /// <summary>Famicom Disk System: the disk sides in compact (.fds) form; null for normal cartridges. Prg holds the BIOS.</summary>
+    [NonState] public byte[][]? FdsSides;
+    public bool IsFds => FdsSides != null;
     public Mapper Mapper { get; private set; } = null!;
 
     /// <summary>Overrides region auto-detection (e.g. env NES_REGION=pal in the test runner).</summary>
@@ -32,7 +35,7 @@ public sealed class Cartridge
     {
         if (data.Length >= 4 && data[0] == 'P' && data[1] == 'K' && data[2] == 3 && data[3] == 4)
             (data, fileName) = ExtractZip(data, fileName);
-        var c = FromBytes(nes, data);
+        var c = FdsDisk.LooksLikeDisk(data, fileName) ? FromFds(nes, data, FdsBios.Find(fileName), fileName) : FromBytes(nes, data);
         c.Path = fileName;
         if (ForceRegion != null) c.Region = ForceRegion.Value;
         if (c.Region == Region.Ntsc && NameSaysPal(System.IO.Path.GetFileNameWithoutExtension(fileName))) c.Region = Region.Pal;
@@ -45,7 +48,8 @@ public sealed class Cartridge
         using var za = new System.IO.Compression.ZipArchive(new MemoryStream(zip), System.IO.Compression.ZipArchiveMode.Read);
         System.IO.Compression.ZipArchiveEntry? best = null;
         foreach (var e in za.Entries)
-            if (e.Length > 0 && e.Name.EndsWith(".nes", StringComparison.OrdinalIgnoreCase)) { best = e; break; }
+            if (e.Length > 0 && (e.Name.EndsWith(".nes", StringComparison.OrdinalIgnoreCase) || e.Name.EndsWith(".fds", StringComparison.OrdinalIgnoreCase)
+                || e.Name.EndsWith(".qd", StringComparison.OrdinalIgnoreCase))) { best = e; break; }
         if (best == null)
             foreach (var e in za.Entries)
                 if (e.Length > 0 && (best == null || e.Length > best.Length)) best = e;
@@ -57,8 +61,27 @@ public sealed class Cartridge
         return (ms.ToArray(), System.IO.Path.Combine(dir, best.Name));
     }
 
+    /// <summary>Builds a Famicom Disk System "cartridge" from an .fds/.qd image and a BIOS (null = throws <see cref="FdsBiosMissingException"/>).</summary>
+    public static Cartridge FromFds(Nes nes, byte[] data, byte[]? bios, string? path = null)
+    {
+        if (bios == null)
+            throw new FdsBiosMissingException("The Famicom Disk System BIOS (disksys.rom, 8 KB) is required to run disk images.");
+        var sides = FdsDisk.ParseSides(data);
+        var c = new Cartridge
+        {
+            Prg = bios, Chr = new byte[0x2000], ChrIsRam = true, MapperNumber = 20, PrgRamSize = 0x8000,
+            Mirroring = MirrorMode.Vertical, FdsSides = sides, Path = path ?? "", Region = Region.Ntsc,
+        };
+        c.Crc = Crc32(FdsDisk.Join(sides, false));
+        c.Mapper = Mapper.Create(nes, c);
+        return c;
+    }
+
+    public static uint Crc32Of(ReadOnlySpan<byte> data) => Crc32(data);
+
     public static Cartridge FromBytes(Nes nes, byte[] data)
     {
+        if (FdsDisk.HasHeader(data)) return FromFds(nes, data, FdsBios.Find(null));
         if (data.Length < 16 || data[0] != 'N' || data[1] != 'E' || data[2] != 'S' || data[3] != 0x1A)
             throw new InvalidDataException("Not an iNES file");
 

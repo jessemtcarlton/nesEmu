@@ -109,6 +109,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     {
         try
         {
+            SaveDisk();
             var cart = Nes.Cart;
             if (cart == null || !cart.HasBattery || _saveFile == null) return;
             Directory.CreateDirectory(_saveDir);
@@ -129,6 +130,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             Nes.LoadCartridge(cart);
             ResetRewind();
             RomName = displayName;
+            FdsAfterLoad(cart, displayName);
             _saveFile = SaveFileFor(displayName);
             try
             {
@@ -351,7 +353,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                     else
                     {
                         Nes.RunFrame();
-                        RewindCapture();
+                        RewindCapture(); FdsTick();
                         n = Nes.Apu.ReadSamples(_sampleBuf);
                     }
                     ConvertFrame();

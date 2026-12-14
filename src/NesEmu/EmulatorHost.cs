@@ -54,6 +54,7 @@ public sealed partial class EmulatorHost : IDisposable
     {
         try
         {
+            SaveDisk();
             var cart = Nes.Cart;
             if (cart == null || !cart.HasBattery || RomPath == null) return;
             Directory.CreateDirectory(Settings.SaveDir);
@@ -98,11 +99,12 @@ public sealed partial class EmulatorHost : IDisposable
     {
         lock (EmuLock)
         {
-            var cart = Cartridge.Load(Nes, path);
+            var cart = Cartridge.Load(Nes, path);   // throws FdsBiosMissingException for disk images without a BIOS
             SaveBattery();
             Nes.LoadCartridge(cart);
             ResetRewind();
             RomPath = path;
+            FdsAfterLoad(cart, path);
             try
             {
                 if (cart.HasBattery && File.Exists(SavePath(path)))
@@ -154,7 +156,7 @@ public sealed partial class EmulatorHost : IDisposable
                     if (Nes.Debugger != null || !RewindTick())
                     {
                         frameDone = Nes.RunFrame();
-                        if (frameDone) RewindCapture();
+                        if (frameDone) { RewindCapture(); FdsTick(); }
                         int n = Nes.Apu.ReadSamples(_sampleBuf);
                         if (n > 0 && !ff && speed == 100 && !Paused) _audio?.Enqueue(_sampleBuf, n);
                     }

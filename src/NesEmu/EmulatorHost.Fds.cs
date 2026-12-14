@@ -1,0 +1,81 @@
+using NesCore;
+using NesCore.Mappers;
+
+namespace NesEmu;
+
+// Famicom Disk System support: BIOS lookup, disk side control and persistence of modified disks.
+public sealed partial class EmulatorHost
+{
+    int _fdsFrames;
+
+    /// <summary>Directory (the settings data dir) where a user-supplied BIOS is kept.</summary>
+    public static string DataDir => Path.GetDirectoryName(Settings.SaveDir)!;
+    public static string BiosPath => Path.Combine(DataDir, "disksys.rom");
+
+    /// <summary>Registers the settings dir as a BIOS search location. Call once at start-up.</summary>
+    public static void InitFds()
+    {
+        if (!FdsBios.SearchDirs.Contains(DataDir)) FdsBios.SearchDirs.Add(DataDir);
+    }
+
+    /// <summary>Validates the chosen BIOS (raw 8 KB or a .nes containing it), stores it as disksys.rom in the settings dir. Throws if it is not a BIOS.</summary>
+    public static void InstallBios(string file)
+    {
+        var bios = FdsBios.Extract(File.ReadAllBytes(file)) ?? throw new InvalidDataException("That file is not an 8 KB FDS BIOS (disksys.rom).");
+        Directory.CreateDirectory(DataDir);
+        File.WriteAllBytes(BiosPath, bios);
+    }
+
+    FdsMapper? Fds => Nes.Cart?.Mapper as FdsMapper;
+    public bool IsFds => Fds != null;
+    public int DiskSides => Fds?.SideCount ?? 0;
+    /// <summary>Inserted side (0-based), -1 = ejected / pending insert, or -2 when not an FDS game.</summary>
+    public int DiskSide => Fds?.CurrentSide ?? -2;
+
+    string? DiskSavePath => RomPath == null ? null : Path.Combine(Settings.SaveDir, RomName + ".fds.sav");
+
+    public void EjectDisk() { lock (EmuLock) Fds?.Eject(); }
+    public void InsertDisk(int side) { lock (EmuLock) Fds?.SwitchSide(side); }
+    /// <summary>Ejects and inserts the next side (wraps around).</summary>
+    public void NextDiskSide()
+    {
+        lock (EmuLock)
+        {
+            var f = Fds; if (f == null) return;
+            int cur = f.PendingSide >= 0 ? f.PendingSide : f.CurrentSide;
+            f.SwitchSide((cur + 1) % f.SideCount);
+        }
+    }
+
+    /// <summary>Called under EmuLock right after a cartridge was loaded: restores the modified disk image if one was saved.</summary>
+    void FdsAfterLoad(Cartridge cart, string path)
+    {
+        _fdsFrames = 0;
+        if (cart.Mapper is not FdsMapper f) return;
+        try
+        {
+            var p = Path.Combine(Settings.SaveDir, Path.GetFileNameWithoutExtension(path) + ".fds.sav");
+            if (File.Exists(p)) f.ImportImage(File.ReadAllBytes(p));
+        }
+        catch { }
+    }
+
+    /// <summary>Writes the modified disk to the sidecar (original file is never touched). Call under EmuLock or from the emulation thread.</summary>
+    void SaveDisk()
+    {
+        try
+        {
+            if (Nes.Cart?.Mapper is not FdsMapper f || !f.DiskModified || DiskSavePath == null) return;
+            Directory.CreateDirectory(Settings.SaveDir);
+            File.WriteAllBytes(DiskSavePath, f.ExportImage());
+            f.ClearModified();
+        }
+        catch { }
+    }
+
+    /// <summary>Per-frame hook (emulation thread): flushes disk writes a couple of seconds after they happen.</summary>
+    void FdsTick()
+    {
+        if (++_fdsFrames >= 120) { _fdsFrames = 0; SaveDisk(); }
+    }
+}
