@@ -190,6 +190,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         {
             if (!Nes.IsLoaded) return;
             Nes.Pads[0].Buttons = _input.Combined;
+            Nes.Pads[1].Buttons = (byte)_input.Pad2;
             Nes.RunFrame();
             Nes.Apu.ReadSamples(_sampleBuf); // discard audio
             ConvertFrame();
@@ -343,6 +344,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             try
             {
                 Nes.Pads[0].Buttons = _input.Combined;
+                Nes.Pads[1].Buttons = (byte)_input.Pad2;
                 lock (EmuLock)
                 {
                     if (RewindTick()) n = 0;

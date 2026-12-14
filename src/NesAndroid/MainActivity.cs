@@ -66,7 +66,8 @@ public class MainActivity : Activity
     readonly Action _fpsTick;
 
     // pad/keyboard bookkeeping (UI thread only)
-    int _keyMask;
+    bool _menuOpen;
+    View _menuButton = null!;
 
     public MainActivity() { _fpsTick = UpdateFps; }
 
@@ -102,6 +103,10 @@ public class MainActivity : Activity
         menu.SetPadding((int)(12 * d), (int)(6 * d), (int)(12 * d), (int)(6 * d));
         menu.SetBackgroundColor(Color.Argb(90, 0, 0, 0));
         menu.Click += (_, _) => ShowMenu(menu);
+        _menuButton = menu;
+        GamepadInput.Init(this, _input);
+        GamepadInput.MenuRequested = () => { if (!_menuOpen) ShowMenu(_menuButton); };
+        GamepadInput.PadUsed = GamepadUsed;
 
         _openButton = new Button(this) { Text = "Open ROM" };
         _openButton.Click += (_, _) => OpenRomPicker();
@@ -164,7 +169,7 @@ public class MainActivity : Activity
     {
         _host.LifecyclePaused = true;
         _host.SaveBatteryLocked();
-        _input.Touch = 0; _input.Keys = 0; _input.Axes = 0; _keyMask = 0;
+        _input.Touch = 0; GamepadInput.ReleaseAll();
         base.OnPause();
     }
 
@@ -172,6 +177,7 @@ public class MainActivity : Activity
     {
         _destroyed = true;
         if (NesAndroid.Debug.DebugHub.Host == _host) NesAndroid.Debug.DebugHub.Host = null;
+        GamepadInput.MenuRequested = null; GamepadInput.PadUsed = null;
         _host.Stop();
         base.OnDestroy();
     }
@@ -179,6 +185,9 @@ public class MainActivity : Activity
     // ------------------------------------------------------------ menu
     void ShowMenu(View anchor)
     {
+        if (_menuOpen) return;
+        _menuOpen = true;
+        GamepadInput.ReleaseAll();
         var popup = new PopupMenu(this, anchor);
         var m = popup.Menu!;
         m.Add(0, 1, 0, "Open ROM");
@@ -186,7 +195,8 @@ public class MainActivity : Activity
         m.Add(0, 3, 2, _host.UserPaused ? "Resume" : "Pause")!.SetEnabled(_host.IsLoaded);
         m.Add(0, 4, 3, _showFps ? "Hide FPS" : "Show FPS");
         m.Add(0, 7, 3, "Rewind enabled")!.SetCheckable(true)!.SetChecked(_host.RewindEnabled);
-        m.Add(0, 8, 6, "Debug");
+        m.Add(0, 9, 6, "Controllers…");
+        m.Add(0, 8, 7, "Debug");
         var ss = m.AddSubMenu(0, 5, 4, "Save State")!;
         var ls = m.AddSubMenu(0, 6, 5, "Load State")!;
         for (int i = 1; i <= 3; i++) { ss.Add(0, 10 + i, i, "Slot " + i)!.SetEnabled(_host.IsLoaded); ls.Add(0, 20 + i, i, "Slot " + i)!.SetEnabled(_host.IsLoaded); }
@@ -195,6 +205,7 @@ public class MainActivity : Activity
             switch (e.Item!.ItemId)
             {
                 case 1: OpenRomPicker(); break;
+                case 9: StartActivity(new Intent(this, typeof(ControllerSetupActivity))); break;
                 case 8: StartActivity(new Intent(this, typeof(NesAndroid.Debug.DebugActivity))); break;
                 case 2: _host.Reset(); break;
                 case 3: _host.UserPaused = !_host.UserPaused; break;
@@ -213,6 +224,7 @@ public class MainActivity : Activity
                     break;
             }
         };
+        popup.DismissEvent += (_, _) => _menuOpen = false;
         popup.Show();
     }
 
@@ -310,19 +322,6 @@ public class MainActivity : Activity
     }
 
     // ------------------------------------------------------------ gamepad / keyboard
-    static int KeyBit(Keycode k) => k switch
-    {
-        Keycode.DpadUp or Keycode.W => NesCore.Controller.Up,
-        Keycode.DpadDown or Keycode.S => NesCore.Controller.Down,
-        Keycode.DpadLeft or Keycode.A => NesCore.Controller.Left,
-        Keycode.DpadRight or Keycode.D => NesCore.Controller.Right,
-        Keycode.ButtonB or Keycode.ButtonY or Keycode.X => NesCore.Controller.A,
-        Keycode.ButtonA or Keycode.ButtonX or Keycode.Z => NesCore.Controller.B,
-        Keycode.ButtonStart or Keycode.Enter or Keycode.NumpadEnter => NesCore.Controller.Start,
-        Keycode.ButtonSelect or Keycode.ShiftRight or Keycode.ShiftLeft or Keycode.Space => NesCore.Controller.Select,
-        _ => 0,
-    };
-
     void GamepadUsed()
     {
         if (!_controls.Hidden) { _controls.Hidden = true; _controls.Invalidate(); }
@@ -330,36 +329,22 @@ public class MainActivity : Activity
 
     public override bool DispatchKeyEvent(KeyEvent? e)
     {
-        if (e == null) return base.DispatchKeyEvent(e);
-        int bit = KeyBit(e.KeyCode);
-        if (bit != 0 && e.Action != KeyEventActions.Multiple)
+        // While the popup menu is open it gets D-pad/A navigation; game input is paused.
+        if (e != null && !_menuOpen)
         {
-            if (e.Action == KeyEventActions.Down) _keyMask |= bit; else _keyMask &= ~bit;
-            _input.Keys = _keyMask;
-            var src = e.Source;
-            if ((src & InputSourceType.Gamepad) == InputSourceType.Gamepad || (src & InputSourceType.Dpad) == InputSourceType.Dpad
-                || e.KeyCode is Keycode.ButtonA or Keycode.ButtonB or Keycode.ButtonX or Keycode.ButtonY or Keycode.ButtonStart or Keycode.ButtonSelect)
-                GamepadUsed();
-            return true;
+            if (e.KeyCode == Keycode.Menu && e.Action != KeyEventActions.Multiple)
+            {
+                if (e.Action == KeyEventActions.Down && e.RepeatCount == 0) ShowMenu(_menuButton);
+                return true;
+            }
+            if (GamepadInput.HandleKey(e)) return true;
         }
         return base.DispatchKeyEvent(e);
     }
 
     public override bool DispatchGenericMotionEvent(MotionEvent? e)
     {
-        if (e != null && (e.Source & InputSourceType.Joystick) == InputSourceType.Joystick && e.Action == MotionEventActions.Move)
-        {
-            float x = e.GetAxisValue(Axis.X), y = e.GetAxisValue(Axis.Y);
-            float hx = e.GetAxisValue(Axis.HatX), hy = e.GetAxisValue(Axis.HatY);
-            int m = 0;
-            if (x < -0.5f || hx < -0.5f) m |= NesCore.Controller.Left;
-            if (x > 0.5f || hx > 0.5f) m |= NesCore.Controller.Right;
-            if (y < -0.5f || hy < -0.5f) m |= NesCore.Controller.Up;
-            if (y > 0.5f || hy > 0.5f) m |= NesCore.Controller.Down;
-            if (m != 0) GamepadUsed();
-            _input.Axes = m;
-            return true;
-        }
+        if (e != null && !_menuOpen && GamepadInput.HandleMotion(e)) return true;
         return base.DispatchGenericMotionEvent(e);
     }
 }

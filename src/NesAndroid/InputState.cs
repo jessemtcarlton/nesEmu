@@ -8,5 +8,10 @@ public sealed class InputState
     public volatile int Axes;
     /// <summary>On-screen rewind button held.</summary>
     public volatile bool Rewind;
+    /// <summary>Player 2 button mask (gamepad assigned to P2).</summary>
+    public volatile int Pad2;
+    /// <summary>Rewind held on a gamepad.</summary>
+    public volatile bool PadRewind;
+    public bool RewindHeld => Rewind || PadRewind;
     public byte Combined => (byte)(Touch | Keys | Axes);
 }

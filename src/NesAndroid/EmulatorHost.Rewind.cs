@@ -23,7 +23,7 @@ public sealed unsafe partial class EmulatorHost
     /// <summary>If the rewind button is held, steps back one frame and returns true (caller skips normal emulation).</summary>
     bool RewindTick()
     {
-        if (RewindEnabled && _rewind != null && _input.Rewind)
+        if (RewindEnabled && _rewind != null && _input.RewindHeld)
         {
             _rewind.StepBack(Nes);   // false = at oldest snapshot: keep showing it
             Nes.Apu.ClearAudioBuffer();
