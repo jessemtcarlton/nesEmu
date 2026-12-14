@@ -42,7 +42,7 @@ public sealed unsafe partial class DisplayControl : Control
 
     /// <summary>Maps a client-area point to NES frame coordinates (0..255, 0..239); false when outside the picture.</summary>
     public bool ClientToNes(Point p, out int nx, out int ny) =>
-        DisplayGeometry.ViewToNes(Options, ClientSize.Width, ClientSize.Height, p.X, p.Y, out nx, out ny);
+        DisplayGeometry.ViewToNes(Options, ClientSize.Width, ClientSize.Height, p.X, p.Y, out nx, out ny, crtWarp: _gpu != null && D3DRenderer.Curved(Options));
 
     void SnapshotFront(bool wantIdx)
     {
@@ -73,6 +73,7 @@ public sealed unsafe partial class DisplayControl : Control
             return;
         }
         if (ClientSize.Width <= 0 || ClientSize.Height <= 0) return;
+        if (_gpu != null) { SyncSurface(); if (_surfaceShown) return; } // the Direct3D child window shows the game
         var o = Options;
         bool ntsc = o.Filter == FilterMode.Ntsc;
         _host.Nes.Ppu.CaptureIndices = ntsc; // zero cost for every other filter
@@ -86,13 +87,14 @@ public sealed unsafe partial class DisplayControl : Control
             g.DrawString(t, Font, Brushes.Black, 5, 5);
             g.DrawString(t, Font, Brushes.Yellow, 4, 4);
         }
+        _host.Stats?.Present(System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency);
     }
 
     void DrawFrame(Graphics g, DisplayOptions o, Rectangle dest)
     {
         g.PixelOffsetMode = PixelOffsetMode.Half;
-        int k = Math.Max(2, dest.Height / Math.Max(1, o.CroppedHeight));
-        if (o.Filter is FilterMode.Scanlines or FilterMode.Crt or FilterMode.Ntsc
+        int k = Math.Max(o.Filter == FilterMode.SharpBilinear ? 1 : 2, dest.Height / Math.Max(1, o.CroppedHeight));
+        if (o.Filter is FilterMode.Scanlines or FilterMode.Crt or FilterMode.Ntsc or FilterMode.SharpBilinear
             && _filter.Apply(o, _frame, _idxValid ? _idx : null, _phase, k))
         {
             _fbmp = Ensure(_fbmp, _filter.OutW, _filter.OutH);
@@ -140,7 +142,7 @@ public sealed unsafe partial class DisplayControl : Control
         var o = Options;
         SnapshotFront(o.Filter == FilterMode.Ntsc);
         var f = new FrameFilter();
-        if (o.Filter is FilterMode.Scanlines or FilterMode.Crt or FilterMode.Ntsc && f.Apply(o, _frame, _idxValid ? _idx : null, _phase, 3))
+        if (o.Filter is FilterMode.Scanlines or FilterMode.Crt or FilterMode.Ntsc or FilterMode.SharpBilinear && f.Apply(o, _frame, _idxValid ? _idx : null, _phase, 3))
         {
             w = f.OutW; h = f.OutH;
             return f.Output.AsSpan(0, w * h).ToArray();
@@ -149,6 +151,18 @@ public sealed unsafe partial class DisplayControl : Control
         var px = new uint[w * h];
         for (int y = 0; y < h; y++) Array.Copy(_frame, (o.CropTop + y) * Ppu.Width + o.CropLeft, px, y * w, w);
         return px;
+    }
+
+    /// <summary>
+    /// Filtered screenshot: with the Direct3D renderer the picture exactly as the shaders draw it (overlay drawn by the GPU too),
+    /// otherwise the CPU filter at 3x (overlay burnt in by the core rasterizer).
+    /// </summary>
+    public uint[] CaptureFilteredWithOverlay(bool overlay, out int w, out int h)
+    {
+        try { if (CaptureGpu(Options, overlay, out w, out h) is { } gpx) return gpx; }
+        catch { }
+        var px = CaptureFiltered(out w, out h);
+        return overlay ? ApplyOverlay(px, ref w, ref h, true) : px;
     }
 
     protected override void Dispose(bool disposing)

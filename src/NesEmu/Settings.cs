@@ -11,6 +11,10 @@ public sealed class Settings
     /// <summary>Legacy key, kept so old settings files load; forwards to Display.</summary>
     public bool IntegerScaling { get => Display.IntegerScaling; set => Display.IntegerScaling = value; }
     public bool ShowFps { get; set; }
+    /// <summary>Game view renderer: "D3D11" (GPU shaders, vsync-locked pacing; falls back to GDI if unavailable) or "GDI".</summary>
+    public string Renderer { get; set; } = "D3D11";
+    /// <summary>EmulatorHost.SyncMode: 0 = auto (lock to the display + dynamic rate control), 1 = timer, 2 = VRR (G-Sync / FreeSync).</summary>
+    public int SyncMode { get; set; }
     /// <summary>Speed percent; 0 = unlimited.</summary>
     public int Speed { get; set; } = 100;
     /// <summary>Fast-forward speed percent (0 = unlimited).</summary>

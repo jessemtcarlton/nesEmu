@@ -8,6 +8,9 @@ public sealed partial class MainForm
     readonly Dictionary<AspectMode, ToolStripMenuItem> _aspectItems = new();
     readonly Dictionary<FilterMode, ToolStripMenuItem> _filterItems = new();
     readonly ToolStripMenuItem _ntscMergeItem = new("NTSC: blend alternate fields (as seen on a CRT)");
+    readonly ToolStripMenuItem _curvatureItem = new("CRT: curved screen (Direct3D)");
+    readonly ToolStripMenuItem _rendD3d = new("&Direct3D 11 (GPU shaders, vsync)"), _rendGdi = new("&GDI (CPU)");
+    readonly Dictionary<EmulatorHost.SyncMode, ToolStripMenuItem> _syncItems = new();
     readonly ToolStripMenuItem _fullscreenItem = new("&Fullscreen") { ShortcutKeyDisplayString = "F11 / Alt+Enter" };
     bool _fullscreen;
     FormBorderStyle _savedBorder;
@@ -26,7 +29,7 @@ public sealed partial class MainForm
             aspect.DropDownItems.Add(it);
         }
         var filter = new ToolStripMenuItem("&Filter");
-        foreach (var (m, name) in new[] { (FilterMode.Nearest, "Nearest (sharp)"), (FilterMode.Smooth, "Smooth (bilinear)"), (FilterMode.Scanlines, "Scanlines"),
+        foreach (var (m, name) in new[] { (FilterMode.Nearest, "Nearest (sharp)"), (FilterMode.SharpBilinear, "Sharp bilinear (clean, even pixels)"), (FilterMode.Smooth, "Smooth (bilinear)"), (FilterMode.Scanlines, "Scanlines"),
                                           (FilterMode.Crt, "CRT (scanlines + bloom + aperture grille)"), (FilterMode.Ntsc, "NTSC composite (artifacts / dot crawl)") })
         {
             var mode = m;
@@ -37,11 +40,29 @@ public sealed partial class MainForm
         filter.DropDownItems.Add(new ToolStripSeparator());
         _ntscMergeItem.Click += (_, _) => UpdateDisplay(o => o.NtscMergeFields = !o.NtscMergeFields);
         filter.DropDownItems.Add(_ntscMergeItem);
+        _curvatureItem.Click += (_, _) => UpdateDisplay(o => o.CrtCurvature = !o.CrtCurvature);
+        filter.DropDownItems.Add(_curvatureItem);
         view.DropDownItems.Add(aspect);
         view.DropDownItems.Add(filter);
         view.DropDownItems.Add(new ToolStripMenuItem("&Display settings (overscan, scanlines)...", null, (_, _) => ShowDisplayDialog()));
         _fullscreenItem.Click += (_, _) => ToggleFullscreen();
         view.DropDownItems.Add(_fullscreenItem);
+        var rend = new ToolStripMenuItem("&Renderer");
+        _rendD3d.Click += (_, _) => SetRenderer(true, true);
+        _rendGdi.Click += (_, _) => SetRenderer(false, true);
+        rend.DropDownItems.Add(_rendD3d);
+        rend.DropDownItems.Add(_rendGdi);
+        rend.DropDownItems.Add(new ToolStripSeparator());
+        foreach (var (m, name) in new[] { (EmulatorHost.SyncMode.Auto, "Sync: lock to display refresh (vsync + audio rate control)"),
+                                          (EmulatorHost.SyncMode.Timer, "Sync: timer (no vsync lock)"),
+                                          (EmulatorHost.SyncMode.Vrr, "Sync: variable refresh (G-Sync / FreeSync)") })
+        {
+            var mode = m;
+            var it = new ToolStripMenuItem(name, null, (_, _) => { Host.Sync = mode; _settings.SyncMode = (int)mode; RefreshDisplayChecks(); });
+            _syncItems[m] = it;
+            rend.DropDownItems.Add(it);
+        }
+        view.DropDownItems.Add(rend);
         RefreshDisplayChecks();
     }
 
@@ -63,6 +84,10 @@ public sealed partial class MainForm
         foreach (var (m, it) in _filterItems) it.Checked = m == o.Filter;
         _integer.Checked = o.IntegerScaling;
         _ntscMergeItem.Checked = o.NtscMergeFields;
+        _curvatureItem.Checked = o.CrtCurvature;
+        _rendD3d.Checked = _display.GpuActive;
+        _rendGdi.Checked = !_display.GpuActive;
+        foreach (var (m, it) in _syncItems) { it.Checked = m == Host.Sync; it.Enabled = _display.GpuActive; }
     }
 
     /// <summary>Applies a change to a copy of the display options, then stores, persists on exit and redraws.</summary>
@@ -97,6 +122,33 @@ public sealed partial class MainForm
         var before = _display.Options;
         using var dlg = new DisplayDialog(before, SetDisplayOptions);
         if (dlg.ShowDialog(this) != DialogResult.OK) SetDisplayOptions(before);
+    }
+
+    // ------------------------------------------------------------------ renderer
+    /// <summary>The game view (selftest / pacing test hooks).</summary>
+    public Controls.DisplayControl GameView => _display;
+
+    /// <summary>Starts the configured renderer once the window exists; Direct3D 11 falls back to GDI with a status message.</summary>
+    void InitRenderer()
+    {
+        Host.Sync = (EmulatorHost.SyncMode)Math.Clamp(_settings.SyncMode, 0, 2);
+        _display.RendererFallback += why => { _statusLabel.Text = why + " - switched to GDI"; RefreshDisplayChecks(); };
+        SetRenderer(!string.Equals(_settings.Renderer, "GDI", StringComparison.OrdinalIgnoreCase), false);
+        LocationChanged += (_, _) => _display.UpdateRefresh();
+        Resize += (_, _) => _display.UpdateRefresh();
+        Microsoft.Win32.SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
+        FormClosed += (_, _) => Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+    }
+
+    void OnDisplaySettingsChanged(object? sender, EventArgs e) => BeginInvokeSafe(_display.UpdateRefresh);
+
+    void SetRenderer(bool d3d, bool save)
+    {
+        if (!_display.SetRenderer(d3d, out var err)) _statusLabel.Text = "Direct3D 11 unavailable (" + err + ") - using GDI";
+        else if (save) _statusLabel.Text = "Renderer: " + _display.RendererName;
+        if (save) { _settings.Renderer = d3d ? "D3D11" : "GDI"; _settings.Save(); }
+        RefreshDisplayChecks();
+        _display.Invalidate();
     }
 
     // ------------------------------------------------------------------ fullscreen
@@ -147,8 +199,7 @@ public sealed partial class MainForm
             string path = Path.Combine(Settings.ScreenshotDir, $"{name}_{DateTime.Now:yyyyMMdd_HHmmss_fff}{(filtered ? "_filtered" : "")}.png");
             if (filtered)
             {
-                var px = _display.CaptureFiltered(out int w, out int h);
-                if (_settings.LuaScreenshotOverlay) px = _display.ApplyOverlay(px, ref w, ref h, true);
+                var px = _display.CaptureFilteredWithOverlay(_settings.LuaScreenshotOverlay, out int w, out int h);
                 PngWriter.Save(path, px, w, h);
             }
             else

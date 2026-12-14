@@ -3,7 +3,8 @@ using System.Globalization;
 namespace NesCore.Display;
 
 public enum AspectMode { Square = 0, Ntsc87 = 1, Stretch43 = 2 }
-public enum FilterMode { Nearest = 0, Smooth = 1, Scanlines = 2, Crt = 3, Ntsc = 4 }
+/// <summary>Picture filter. SharpBilinear (integer prescale + bilinear) is drawn by the GPU renderers; CPU paths approximate it.</summary>
+public enum FilterMode { Nearest = 0, Smooth = 1, Scanlines = 2, Crt = 3, Ntsc = 4, SharpBilinear = 5 }
 
 /// <summary>User-facing display settings (shared by desktop and Android). Treat instances as immutable once handed to a renderer: Clone, edit, replace.</summary>
 public sealed class DisplayOptions
@@ -15,6 +16,8 @@ public sealed class DisplayOptions
     public int ScanlineStrength { get; set; } = 40;
     /// <summary>NTSC filter: blend the two alternating carrier phases as a CRT viewer perceives them (off = single raw field, stronger dot crawl).</summary>
     public bool NtscMergeFields { get; set; } = true;
+    /// <summary>CRT filter: barrel curvature of the tube (GPU renderers only; pointer aiming follows it, see <see cref="DisplayGeometry.ViewToNes"/>).</summary>
+    public bool CrtCurvature { get; set; } = true;
     public int CropTop { get; set; }
     public int CropBottom { get; set; }
     public int CropLeft { get; set; }
@@ -40,7 +43,7 @@ public sealed class DisplayOptions
 
     /// <summary>Compact "key=value;..." form (Android SharedPreferences).</summary>
     public string Serialize() => string.Create(CultureInfo.InvariantCulture,
-        $"a={(int)Aspect};i={(IntegerScaling ? 1 : 0)};f={(int)Filter};s={ScanlineStrength};t={CropTop};b={CropBottom};l={CropLeft};r={CropRight};m={(NtscMergeFields ? 1 : 0)}");
+        $"a={(int)Aspect};i={(IntegerScaling ? 1 : 0)};f={(int)Filter};s={ScanlineStrength};t={CropTop};b={CropBottom};l={CropLeft};r={CropRight};m={(NtscMergeFields ? 1 : 0)};c={(CrtCurvature ? 1 : 0)}");
 
     public static DisplayOptions Parse(string? s, DisplayOptions defaults)
     {
@@ -61,6 +64,7 @@ public sealed class DisplayOptions
                 case "l": o.CropLeft = v; break;
                 case "r": o.CropRight = v; break;
                 case "m": o.NtscMergeFields = v != 0; break;
+                case "c": o.CrtCurvature = v != 0; break;
             }
         }
         return o.Normalize();
@@ -100,14 +104,32 @@ public static class DisplayGeometry
         return new IntRect((viewW - w) / 2, (viewH - hh) / 2, w, hh);
     }
 
-    /// <summary>Maps a view position to NES frame coordinates (0..255, 0..239, cropping included). Returns false if outside the picture.</summary>
-    public static bool ViewToNes(DisplayOptions o, int viewW, int viewH, double vx, double vy, out int nx, out int ny)
+    /// <summary>
+    /// Maps a view position to NES frame coordinates (0..255, 0..239, cropping included). Returns false if outside the picture.
+    /// <paramref name="crtWarp"/>: the picture is drawn by a GPU renderer with the curved CRT filter; the position goes through
+    /// the same barrel warp as the shader (filters.fxh Warp), so a light gun hits what is drawn under the pointer.
+    /// </summary>
+    public static bool ViewToNes(DisplayOptions o, int viewW, int viewH, double vx, double vy, out int nx, out int ny, bool crtWarp = false)
     {
         var r = ComputeDestRect(o, viewW, viewH);
         nx = ny = 0;
         if (r.W <= 0 || r.H <= 0 || vx < r.X || vy < r.Y || vx >= r.Right || vy >= r.Bottom) return false;
-        nx = o.CropLeft + (int)((vx - r.X) * o.CroppedWidth / r.W);
-        ny = o.CropTop + (int)((vy - r.Y) * o.CroppedHeight / r.H);
+        double u = (vx - r.X) / r.W, v = (vy - r.Y) / r.H;
+        if (crtWarp)
+        {
+            (u, v) = CrtWarp(u, v, 1.0);
+            if (u < 0 || v < 0 || u >= 1 || v >= 1) return false;
+        }
+        nx = o.CropLeft + Math.Min(o.CroppedWidth - 1, (int)(u * o.CroppedWidth));
+        ny = o.CropTop + Math.Min(o.CroppedHeight - 1, (int)(v * o.CroppedHeight));
         return true;
+    }
+
+    /// <summary>The CRT shader's barrel warp (screen 0..1 -> picture 0..1), kept identical to Warp() in Shaders/filters.fxh.</summary>
+    public static (double U, double V) CrtWarp(double u, double v, double amount)
+    {
+        double x = u * 2 - 1, y = v * 2 - 1;
+        double wx = x * (1 + y * y * 0.031 * amount), wy = y * (1 + x * x * 0.041 * amount);
+        return (wx * 0.5 + 0.5, wy * 0.5 + 0.5);
     }
 }

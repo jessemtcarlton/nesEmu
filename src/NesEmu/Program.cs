@@ -12,6 +12,8 @@ static class Program
 
         string? selfTest = null, outDir = null, rom = null, display = null, npHost = null, npJoin = null, lua = null;
         int npFrames = 600;
+        double pacingSecs = 0;
+        string? renderer = null, sync = null;
         for (int i = 0; i < args.Length; i++)
         {
             if (args[i] == "--selftest" && i + 1 < args.Length) selfTest = args[++i];
@@ -21,10 +23,15 @@ static class Program
             else if (args[i] == "--netplay-host" && i + 1 < args.Length) npHost = args[++i];
             else if (args[i] == "--netplay-join" && i + 1 < args.Length) npJoin = args[++i];
             else if (args[i] == "--np-frames" && i + 1 < args.Length) npFrames = int.Parse(args[++i]);
+            else if (args[i] == "--pacing" && i + 1 < args.Length) pacingSecs = double.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture);
+            else if (args[i] == "--renderer" && i + 1 < args.Length) renderer = args[++i];
+            else if (args[i] == "--sync" && i + 1 < args.Length) sync = args[++i];
             else if (!args[i].StartsWith("--")) rom ??= args[i];
         }
 
-        var settings = selfTest != null ? new Settings() : Settings.Load();
+        var settings = selfTest != null || pacingSecs > 0 ? new Settings() : Settings.Load();
+        if (renderer != null) settings.Renderer = renderer.Equals("gdi", StringComparison.OrdinalIgnoreCase) ? "GDI" : "D3D11";
+        if (sync != null) settings.SyncMode = sync.ToLowerInvariant() switch { "timer" => 1, "vrr" => 2, _ => 0 };
         EmulatorHost.InitFds();
         using var host = new EmulatorHost();
         var form = new MainForm(host, settings);
@@ -32,6 +39,7 @@ static class Program
         host.Start();
 
         if ((npHost != null || npJoin != null) && rom != null) return NetplaySmoke(form, host, rom, npHost, npJoin, npFrames, outDir ?? ".");
+        if (pacingSecs > 0 && rom != null) return PacingTest(form, host, rom, pacingSecs);
         if (selfTest != null) return SelfTest(form, host, selfTest, outDir ?? ".", lua);
 
         if (rom != null) form.Shown += (_, _) => form.BeginInvoke(() => { form.OpenRom(rom); if (lua != null) host.RunLuaScript(lua); });
@@ -80,6 +88,102 @@ static class Program
         return ok ? 0 : 4;
     }
 
+    /// <summary>
+    /// GPU part of the selftest: compiles every HLSL program (shared filter shaders) and renders each filter to a texture,
+    /// read back to gpu-(filter).png: the picture exactly as the Direct3D path draws it. Returns 0 or a failure code.
+    /// </summary>
+    static int GpuShots(MainForm form, EmulatorHost host, string outDir)
+    {
+        try { Controls.D3DRenderer.CompileShaders(); Console.WriteLine($"selftest: HLSL: {NesCore.Display.ShaderSources.AllPrograms.Length} programs compiled in {Controls.D3DRenderer.CompileMs:0} ms"); }
+        catch (Exception ex) { Console.Error.WriteLine("selftest: shader compile failed: " + ex.Message); return 6; }
+        var view = form.GameView;
+        if (!view.GpuActive) { Console.WriteLine("selftest: Direct3D 11 renderer not active (" + view.RendererName + "), GPU shots skipped"); return 0; }
+        Console.WriteLine("selftest: renderer " + view.RendererName);
+        var keep = view.Options;
+        var ntsc = keep.Clone(); ntsc.Filter = NesCore.Display.FilterMode.Ntsc;
+        view.Options = ntsc; // the presenter captures palette indices while NTSC is selected
+        Pump(300);
+        foreach (var f in new[] { NesCore.Display.FilterMode.Nearest, NesCore.Display.FilterMode.SharpBilinear, NesCore.Display.FilterMode.Smooth,
+                                  NesCore.Display.FilterMode.Scanlines, NesCore.Display.FilterMode.Crt, NesCore.Display.FilterMode.Ntsc })
+        {
+            var o = keep.Clone(); o.Filter = f; o.Aspect = NesCore.Display.AspectMode.Ntsc87; o.CropTop = o.CropBottom = 8;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var px = view.CaptureGpu(o, true, out int w, out int h, 896);
+            if (px == null) { Console.Error.WriteLine("selftest: GPU capture failed"); return 7; }
+            long sum = 0; foreach (var c in px) sum += (c & 0xFF) + ((c >> 8) & 0xFF) + ((c >> 16) & 0xFF);
+            NesCore.Display.PngWriter.Save(Path.Combine(outDir, "gpu-" + f.ToString().ToLowerInvariant() + ".png"), px, w, h);
+            Console.WriteLine($"selftest: gpu-{f,-14} {w}x{h} mean {sum / (3.0 * px.Length):0.0} ({sw.Elapsed.TotalMilliseconds:0.0} ms)");
+            if (sum == 0) { Console.Error.WriteLine("selftest: GPU filter " + f + " drew nothing"); return 8; }
+        }
+        view.Options = keep;
+        return 0;
+    }
+
+    /// <summary>
+    /// NesEmu.exe (rom) --pacing (seconds) [--renderer d3d|gdi] [--sync auto|timer|vrr]: runs the game at 1x and reports frame
+    /// pacing (present intervals vs the display's vblanks; DXGI frame statistics on Direct3D) and the audio rate control.
+    /// </summary>
+    static int PacingTest(MainForm form, EmulatorHost host, string rom, double secs)
+    {
+        new Thread(() => { Thread.Sleep((int)(secs * 1000) + 60000); Console.Error.WriteLine("pacing: hard timeout"); Environment.Exit(3); }) { IsBackground = true }.Start();
+        form.Show();
+        Pump(300);
+        try { host.LoadRom(rom); } catch (Exception ex) { Console.Error.WriteLine("pacing: load failed: " + ex.Message); return 1; }
+        host.SpeedPercent = 100;
+        var view = form.GameView;
+        Pump(4000); // settle: refresh measurement, audio queue, DRC
+        var gpu = view.Gpu;
+        Vortice.DXGI.FrameStatistics fs0 = default, fs1 = default;
+        bool dxgi = gpu != null && gpu.GetStats(out fs0);
+        var stats = new NesCore.Pacing.PacingStats();
+        long starved0 = host.AudioStarved;
+        int gc0 = GC.CollectionCount(0), gc1 = GC.CollectionCount(1), gc2 = GC.CollectionCount(2); long lc0 = Monitor.LockContentionCount;
+        double rMin = 9, rMax = 0; int qMin = int.MaxValue, qMax = 0; int lockedSamples = 0, samples = 0;
+        host.Stats = stats;
+        var trace = Environment.GetEnvironmentVariable("NES_PACING_TRACE") is { Length: > 0 } tp ? new List<(long, long, long, int)>(1 << 16) : null;
+        host.Trace = trace;
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        while (sw.Elapsed.TotalSeconds < secs)
+        {
+            Pump(50);
+            double r = host.AudioRatio; int q = host.AudioQueued;
+            rMin = Math.Min(rMin, r); rMax = Math.Max(rMax, r); qMin = Math.Min(qMin, q); qMax = Math.Max(qMax, q);
+            samples++; if (host.PacingLocked) lockedSamples++;
+        }
+        host.Stats = null;
+        host.Trace = null;
+        if (trace != null)
+        {
+            DisplayTiming.DwmVBlank(out long tvb, out long tper, out _);
+            using var tw = new StreamWriter(Environment.GetEnvironmentVariable("NES_PACING_TRACE")!);
+            tw.WriteLine($"# freq {System.Diagnostics.Stopwatch.Frequency} vblank {tvb} period {tper}");
+            foreach (var (a, b, c, d) in trace) tw.WriteLine($"{a},{b},{c},{d}");
+        }
+        if (dxgi) dxgi = gpu!.GetStats(out fs1);
+        long starved = host.AudioStarved - starved0;
+        double hz = host.MeasuredRefreshHz;
+        double? phase = null;
+        if (DisplayTiming.DwmVBlank(out long vb, out long per, out double dwmHz))
+        {
+            hz = System.Diagnostics.Stopwatch.Frequency / (double)per;
+            phase = vb / (double)System.Diagnostics.Stopwatch.Frequency;
+        }
+        int expected = Math.Max(1, host.PacingInterval);
+        var res = stats.Analyze(hz, expected, phase);
+        Console.WriteLine("pacing: displays: " + DisplayTiming.Describe());
+        Console.WriteLine($"pacing: renderer {view.RendererName}, sync {host.Sync}, locked {100.0 * lockedSamples / Math.Max(1, samples):0}% of the time (N={host.PacingInterval}), refresh {hz:0.0000} Hz (measured {host.MeasuredRefreshHz:0.0000}, DWM {dwmHz:0.0000})");
+        Console.WriteLine("pacing: " + res);
+        if (dxgi)
+        {
+            long shown = fs1.PresentCount - fs0.PresentCount, vblanks = fs1.SyncRefreshCount - fs0.SyncRefreshCount;
+            Console.WriteLine($"pacing: DXGI: {vblanks} vblanks, {shown} frames reached the screen, " +
+                              $"{Math.Max(0, res.Presented - shown)} presents never shown, {Math.Max(0, vblanks - shown * expected)} vblanks without a new frame");
+        }
+        Console.WriteLine($"pacing: audio ratio {rMin:0.00000}..{rMax:0.00000}, queue {qMin}..{qMax} samples, starved buffers {starved}; GCs gen0/1/2 {GC.CollectionCount(0) - gc0}/{GC.CollectionCount(1) - gc1}/{GC.CollectionCount(2) - gc2}, lock contentions {Monitor.LockContentionCount - lc0}");
+        form.Close();
+        return 0;
+    }
+
     static int SelfTest(MainForm form, EmulatorHost host, string rom, string outDir, string? lua = null)
     {
         Directory.CreateDirectory(outDir);
@@ -91,6 +195,8 @@ static class Program
         catch (Exception ex) { Console.Error.WriteLine("selftest: load failed: " + ex.Message); return 1; }
 
         if (lua != null) host.RunLuaScript(lua);
+        { long f0 = Interlocked.Read(ref host.FramesRun); var t0 = System.Diagnostics.Stopwatch.StartNew(); while (Interlocked.Read(ref host.FramesRun) < f0 + 30 && t0.Elapsed.TotalSeconds < 10) Pump(20); }
+        if (GpuShots(form, host, outDir) is int gpuFail and > 0) return gpuFail;
         form.ShowMemory(); form.ShowPatterns(); form.ShowNametables(); form.ShowStatus(); form.ShowAudio(); form.ShowDebugger(); form.ShowCdl(); var ramForm = form.ShowRamSearch();
         lock (host.EmuLock) host.Nes.Debugger!.StartCdl();
         ramForm.DemoFirst();
