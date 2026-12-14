@@ -145,7 +145,7 @@ public sealed class MapperVrc24 : BankedMapper
 
     void Update()
     {
-        int prg0 = _isVrc4 ? _prg0 : _prg0 & 0xF, prg1 = _isVrc4 ? _prg1 : _prg1 & 0xF;
+        int prg0 = _prg0, prg1 = _prg1; // 5 bits on VRC2 as well (256KB: Ganbare Goemon Gaiden, 25.3)
         if (!_swap) { SetPrg8(0, prg0); SetPrg8(2, LastPrg8 - 1); }
         else { SetPrg8(0, LastPrg8 - 1); SetPrg8(2, prg0); }
         SetPrg8(1, prg1);
