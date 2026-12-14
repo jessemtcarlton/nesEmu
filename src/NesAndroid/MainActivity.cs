@@ -53,7 +53,7 @@ public sealed class GameLayout : FrameLayout
     ScreenOrientation = ScreenOrientation.Unspecified)]
 public partial class MainActivity : Activity
 {
-    const int RequestOpen = 1, RequestPatch = 2, RequestLibrary = 70;
+    const int RequestOpen = 1, RequestPatch = 2, RequestBios = 3, RequestLibrary = 70;
     const string Prefs = "nesemu", PrefUri = "last_uri", PrefFps = "show_fps", PrefRewind = "rewind",
         PrefFfSpeed = "ff_speed", PrefSkip = "frameskip", PrefZapper = "zapper", PrefNoSpriteLimit = "no_sprite_limit",
         PrefPort1 = "port1", PrefPort2 = "port2", PrefExp = "expansion", PrefFourScore = "fourscore", PrefAutoDev = "auto_devices",
@@ -93,6 +93,7 @@ public partial class MainActivity : Activity
         ApplySavedPalette();
 
         _host = new EmulatorHost(_input, FilesDir!.AbsolutePath);
+        _host.InitFds();
         NesAndroid.Debug.DebugHub.Host = _host;
         _host.Nes.Ppu.RemoveSpriteLimit = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefNoSpriteLimit, false);
         _host.ApplyDisplay(DisplayPrefs.Load(this));
@@ -251,6 +252,15 @@ public partial class MainActivity : Activity
         var ss = m.AddSubMenu(0, 5, 4, "Save State")!;
         var ls = m.AddSubMenu(0, 6, 5, "Load State")!;
         for (int i = 1; i <= 3; i++) { ss.Add(0, 10 + i, i, "Slot " + i)!.SetEnabled(_host.IsLoaded); ls.Add(0, 20 + i, i, "Slot " + i)!.SetEnabled(_host.IsLoaded); }
+        m.Add(0, 30, 8, _host.HasBios ? "Set FDS BIOS… (set)" : "Set FDS BIOS…");
+        if (_host.IsFds)
+        {
+            var dm = m.AddSubMenu(0, 31, 9, "Disk side…")!;
+            int curSide = _host.DiskSide;
+            dm.Add(0, 300, 0, "Eject")!.SetCheckable(true)!.SetChecked(curSide == -1);
+            for (int s = 0; s < _host.DiskSides; s++)
+                dm.Add(0, 310 + s, s + 1, $"Disk {s / 2 + 1} side {(char)('A' + (s & 1))}")!.SetCheckable(true)!.SetChecked(curSide == s);
+        }
         popup.MenuItemClick += (_, e) =>
         {
             switch (e.Item!.ItemId)
@@ -272,6 +282,9 @@ public partial class MainActivity : Activity
                 case 713: BatteryTransfer.Start(this, _host, BatteryTransfer.ReqImportAll); break;
                 case 60: StartActivity(new Intent(this, typeof(DisplayActivity))); break;
                 case 61: TakeScreenshot(); break;
+                case 30: OpenBiosPicker(); break;
+                case 300: _host.EjectDisk(); break;
+                case >= 310 and <= 389: _host.InsertDisk(e.Item.ItemId - 310); break;
                 case 9: StartActivity(new Intent(this, typeof(ControllerSetupActivity))); break;
                 case >= 40 and <= 49: case >= 400 and <= 499: HandlePaletteMenu(e.Item.ItemId); break;
                 case 24: PickPatch(); break;
@@ -449,11 +462,52 @@ public partial class MainActivity : Activity
             LoadRomFromUri(_romUri, explicitPatch: data.Data);
             return;
         }
+        if (requestCode == RequestBios)
+        {
+            if (resultCode != Result.Ok || data?.Data == null) return;
+            try
+            {
+                using var s = ContentResolver!.OpenInputStream(data.Data) ?? throw new IOException("Cannot open file");
+                using var ms = new MemoryStream();
+                s.CopyTo(ms);
+                _host.SetBios(ms.ToArray());
+                Toast.MakeText(this, "FDS BIOS installed", ToastLength.Short)!.Show();
+                if (_pendingDisk != null)
+                {
+                    var (b, n) = _pendingDisk.Value; _pendingDisk = null;
+                    try { _host.LoadRom(b, n); UpdateOpenButton(); } catch (Exception ex) { Toast.MakeText(this, "Could not load ROM: " + ex.Message, ToastLength.Long)!.Show(); }
+                }
+            }
+            catch (Exception ex) { Toast.MakeText(this, "BIOS error: " + ex.Message, ToastLength.Long)!.Show(); }
+            return;
+        }
         if (requestCode != RequestOpen || resultCode != Result.Ok || data?.Data == null) return;
         var uri = data.Data;
         try { ContentResolver!.TakePersistableUriPermission(uri, ActivityFlags.GrantReadUriPermission); } catch { }
         if (LoadRomFromUri(uri))
             GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutString(PrefUri, uri.ToString())!.Apply();
+    }
+
+    (byte[], string)? _pendingDisk;
+
+    /// <summary>Document picker for the user's FDS BIOS (disksys.rom, or a .nes that contains it). Copied into the app files dir.</summary>
+    void OpenBiosPicker()
+    {
+        var intent = new Intent(Intent.ActionOpenDocument);
+        intent.AddCategory(Intent.CategoryOpenable);
+        intent.SetType("*/*");
+        try { StartActivityForResult(intent, RequestBios); }
+        catch (Exception ex) { Toast.MakeText(this, "Cannot open file picker: " + ex.Message, ToastLength.Long)!.Show(); }
+    }
+
+    void AskForBios()
+    {
+        new AlertDialog.Builder(this)!
+            .SetTitle("FDS BIOS required")!
+            .SetMessage("Famicom Disk System games need the FDS BIOS (disksys.rom, 8 KB). It is not included; choose your own copy.")!
+            .SetPositiveButton("Choose file…", (_, _) => OpenBiosPicker())!
+            .SetNegativeButton("Cancel", (_, _) => _pendingDisk = null)!
+            .Show();
     }
 
     void LoadLastRom()
@@ -519,6 +573,13 @@ public partial class MainActivity : Activity
                 catch (Exception) when (explicitPatch == null) { patch = null; }
             }
             try { _host.LoadRom(bytes, name, patch, patchName); }
+            catch (NesCore.FdsBiosMissingException)
+            {
+                if (quiet) return false;
+                _pendingDisk = (bytes, name);
+                AskForBios();
+                return false;
+            }
             catch (InvalidDataException ex) when (patch != null && explicitPatch == null)
             {
                 _host.LoadRom(bytes, name);

@@ -129,6 +129,7 @@ public abstract class Mapper
     public static Mapper Create(Nes nes, Cartridge cart) => cart.MapperNumber switch
     {
         0 => new Mappers.Mapper000(nes, cart),
+        20 when cart.FdsSides != null => new Mappers.FdsMapper(nes, cart),
         _ => MapperRegistry.Create(nes, cart)
             ?? throw new NotSupportedException($"Mapper {cart.MapperNumber} not supported"),
     };

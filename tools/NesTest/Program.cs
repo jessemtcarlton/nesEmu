@@ -32,6 +32,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "wav" => AudioTools.Wav(args),
     "audiotest" => AudioTools.AudioTest(),
     "audioviewtest" => AudioViewTest.Run(),
+    "fdstest" => FdsTest.Run(args),
     "mappertest" => MapperTest.Run(),
     "ssbench" => RewindTest.Bench(args),
     "rewindtest" => RewindTest.Run(args),
@@ -191,8 +192,14 @@ static int Shot(string[] a)
         if (a[i] == "--pal") { Palettes.LoadPal(File.ReadAllBytes(a[i + 1])); Palettes.Select(Palettes.Custom); }
     }
     bool debugPal = a.Contains("--debugpal");
+    // FDS: --side <n>@<frame> switches to side n (0-based), --side -1@<frame> ejects
+    var sideSwitches = new List<(int side, int frame)>();
+    for (int i = 4; i < a.Length; i++)
+        if (a[i] == "--side") { var p = a[++i].Split('@'); sideSwitches.Add((int.Parse(p[0]), int.Parse(p[1]))); }
     for (int f = 0; f < frames; f++)
     {
+        foreach (var sw in sideSwitches)
+            if (sw.frame == f && nes.Mapper is NesCore.Mappers.FdsMapper fm) { if (sw.side < 0) fm.Eject(); else fm.SwitchSide(sw.side); }
         nes.ApplyInput(script.At(f));
         if (debugPal) for (int i = 0; i < 32; i++) nes.Ppu.PaletteRam[i] = (byte)(i % 4 == 0 ? 0x0F : 0x10 + (i / 4) * 0x11 % 0x0C + (i % 4) * 0x10 - 0x10 + 1);
         nes.RunFrame();

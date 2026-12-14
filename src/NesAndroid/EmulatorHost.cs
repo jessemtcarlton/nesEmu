@@ -109,6 +109,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     {
         try
         {
+            SaveDisk();
             var cart = Nes.Cart;
             if (cart == null || !cart.HasBattery || _saveFile == null) return;
             Directory.CreateDirectory(_saveDir);
@@ -130,6 +131,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             Nes.LoadCartridge(cart);
             ResetRewind();
             RomName = displayName;
+            FdsAfterLoad(cart, displayName);
             _saveFile = SaveFileFor(displayName);
             PatchStatus = cart.PatchedWith != null ? "Patched with " + cart.PatchedWith : cart.PatchWarning != null ? "Patch not applied: " + cart.PatchWarning : null;
             LoadCheats();
@@ -408,6 +410,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                         ApplyHostInput();
                         frameDone = Nes.RunFrame();
                         if (frameDone) RewindCapture();
+                        FdsTick();
                         n = Nes.Apu.ReadSamples(_sampleBuf);
                         present = !frameDone || ShouldPresent(sw.ElapsedTicks, next, freq, ff);
                     }

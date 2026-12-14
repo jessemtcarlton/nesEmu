@@ -20,6 +20,7 @@ static class Program
         }
 
         var settings = selfTest != null ? new Settings() : Settings.Load();
+        EmulatorHost.InitFds();
         using var host = new EmulatorHost();
         var form = new MainForm(host, settings);
         if (display != null) form.SetDisplayFromString(display);

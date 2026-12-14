@@ -66,6 +66,7 @@ public sealed partial class EmulatorHost : IDisposable
     {
         try
         {
+            SaveDisk();
             var cart = Nes.Cart;
             if (cart == null || !cart.HasBattery || RomPath == null) return;
             Directory.CreateDirectory(Settings.SaveDir);
@@ -119,6 +120,7 @@ public sealed partial class EmulatorHost : IDisposable
             RomPath = path;
             PatchStatus = cart.PatchedWith != null ? "Patched with " + cart.PatchedWith : cart.PatchWarning != null ? "Patch not applied: " + cart.PatchWarning : null;
             LoadCheats();
+            FdsAfterLoad(cart, path);
             try
             {
                 if (cart.HasBattery && File.Exists(SavePath(path)))
@@ -174,7 +176,7 @@ public sealed partial class EmulatorHost : IDisposable
                     {
                         Nes.ApplyInput(Sampler.Sample());
                         frameDone = Nes.RunFrame();
-                        if (frameDone) RewindCapture();
+                        if (frameDone) { RewindCapture(); FdsTick(); }
                         int n = Nes.Apu.ReadSamples(_sampleBuf);
                         if (n > 0 && !ff && speed == 100 && !Paused) _audio?.Enqueue(_sampleBuf, n);
                     }
