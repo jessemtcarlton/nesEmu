@@ -390,7 +390,7 @@ public sealed class LibraryForm : Form
     }
 
     // ------------------------------------------------------------------ selection / keys
-    int SelectedIndex => _list.SelectedIndices.Count > 0 ? _list.SelectedIndices[0] : -1;
+    int SelectedIndex => !_list.IsDisposed && _list.SelectedIndices.Count > 0 ? _list.SelectedIndices[0] : -1;
     RomEntry? SelectedEntry => SelectedIndex is int i && i >= 0 && i < _rows.Count ? _rows[i] : null;
 
     void Select(int i)
@@ -428,7 +428,7 @@ public sealed class LibraryForm : Form
             case Keys.F3:
                 _search.Focus(); _search.SelectAll(); return true;
             case Keys.Escape:
-                if (_search.Text.Length > 0) { _search.Clear(); _search.Focus(); } else Close();
+                if (_search.Text.Length > 0) { _search.Clear(); _search.Focus(); } else BeginInvoke(() => { if (!IsDisposed) Close(); });
                 return true;
             case Keys.Enter:
                 if (_region.DroppedDown || _mapper.DroppedDown) break;
@@ -458,7 +458,10 @@ public sealed class LibraryForm : Form
             MessageBox.Show(this, "File not found:\n" + e.FullPath + "\n\nThe index may be out of date (F5 reloads it).", "Library", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
-        if (_main.OpenRom(e.FullPath)) Close();
+        // Deferred: this runs inside ListView/TextBox message handlers (ItemActivate, Enter); closing the form there
+        // disposes the ListView while it is still processing the message -> ObjectDisposedException afterwards.
+        string path = e.FullPath;
+        BeginInvoke(() => { if (!IsDisposed && _main.OpenRom(path) && !IsDisposed) Close(); });
     }
 
     void ToggleFavourite()
@@ -505,6 +508,7 @@ public sealed class LibraryForm : Form
     // ------------------------------------------------------------------ preview
     void UpdatePreview()
     {
+        if (IsDisposed || Disposing || _list.IsDisposed || _list.Disposing) return; // ListView raises selection events while being destroyed
         var e = SelectedEntry;
         if (e?.File == _previewFor && e != null) return;
         _previewFor = e?.File;
@@ -564,5 +568,26 @@ public sealed class LibraryForm : Form
 
     // ------------------------------------------------------------------ selftest
     /// <summary>Test hook (NesEmu --selftest): sets the search text as if typed.</summary>
+    /// <summary>Selftest: selects the first row and posts Enter or a double-click to the list itself (real window messages,
+    /// nothing goes to other applications).</summary>
+    internal void TestActivateFirst(bool doubleClick)
+    {
+        if (_rows.Count == 0) return;
+        _list.Focus();
+        _list.SelectedIndices.Clear(); _list.SelectedIndices.Add(0); _list.FocusedItem = _list.Items[0];
+        if (doubleClick)
+        {
+            var r = _list.GetItemRect(0);
+            nint lp = ((r.Top + r.Height / 2) << 16) | (r.Left + 40);
+            PostMessage(_list.Handle, 0x0201, 1, lp); PostMessage(_list.Handle, 0x0202, 0, lp);   // LBUTTONDOWN/UP
+            PostMessage(_list.Handle, 0x0203, 1, lp); PostMessage(_list.Handle, 0x0202, 0, lp);   // LBUTTONDBLCLK/UP
+        }
+        else
+        {
+            PostMessage(_list.Handle, 0x0100, 0x0D, 0x001C0001); PostMessage(_list.Handle, 0x0101, 0x0D, unchecked((nint)0xC01C0001)); // WM_KEYDOWN/UP Enter
+        }
+    }
+    [System.Runtime.InteropServices.DllImport("user32")] static extern bool PostMessage(nint hWnd, int msg, nint wParam, nint lParam);
+
     public void SetSearch(string text) { _search.Focus(); _search.Text = text; _search.SelectionStart = text.Length; }
 }

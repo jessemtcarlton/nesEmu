@@ -51,8 +51,14 @@ static class Program
         return 0;
     }
 
-    static void ShowFatal(Exception ex) =>
+    /// <summary>Set during --selftest: errors are recorded and printed instead of shown in a message box.</summary>
+    static List<Exception>? _selftestErrors;
+
+    static void ShowFatal(Exception ex)
+    {
+        if (_selftestErrors != null) { _selftestErrors.Add(ex); Console.Error.WriteLine("selftest: unexpected error: " + ex); return; }
         MessageBox.Show("Unexpected error:\n\n" + ex.Message, "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Error);
+    }
 
     static void Pump(int ms)
     {
@@ -189,7 +195,7 @@ static class Program
     }
 
     /// <summary>Selftest part 2: opens the library window (configured / default folder), screenshots it, types a search, screenshots again.</summary>
-    static int LibraryShots(MainForm form, string rom, string outDir, Action<Form, string> shot)
+    static int LibraryShots(MainForm form, EmulatorHost host, string rom, string outDir, Action<Form, string> shot)
     {
         if (form.AppSettings.Library.EffectiveFolder is not string dir || !Directory.Exists(dir)) { Console.WriteLine("selftest: no library folder, library shots skipped"); return 0; }
         // the selftest ROM counts as played and favourite (settings are not saved in test runs)
@@ -207,8 +213,24 @@ static class Program
         Pump(200);
         Console.WriteLine($"selftest: library search \"zelda\" (All): {lib.RowCount} rows");
         shot(lib, "library-search");
-        lib.Close();
-        return lib.RowCount > 0 ? 0 : 10;
+        if (lib.RowCount == 0) return 10;
+        // Open a game from the list the way a user does (Enter, then double-click), which closes the window from inside
+        // the ListView's own message handling; that used to throw "Cannot access a disposed object: ListView".
+        _selftestErrors = new();
+        foreach (bool dbl in new[] { false, true })
+        {
+            lib = form.ShowLibrary();
+            while (!lib.IndexLoaded) Pump(10);
+            lib.SetSearch("zelda"); lib.SelectView("*all"); Pump(100);
+            lib.TestActivateFirst(dbl);
+            var t0 = System.Diagnostics.Stopwatch.StartNew();
+            while (!lib.IsDisposed && t0.Elapsed.TotalSeconds < 10) Pump(20);
+            Pump(300);
+            Console.WriteLine($"selftest: library open via {(dbl ? "double-click" : "Enter")}: window closed={lib.IsDisposed}, rom={host.RomName}, errors={_selftestErrors.Count}");
+            if (!lib.IsDisposed || _selftestErrors.Count > 0) return 11;
+        }
+        _selftestErrors = null;
+        return 0;
     }
 
     static int SelfTest(MainForm form, EmulatorHost host, string rom, string outDir, string? lua = null)
@@ -275,7 +297,7 @@ static class Program
         foreach (var v in form.OpenViewers)
             Shot(v, v.GetType().Name.Replace("ViewerForm", "").Replace("Form", "").ToLowerInvariant());
         foreach (var v in form.OpenViewers.ToList()) v.Close();
-        if (LibraryShots(form, rom, outDir, Shot) is int libFail and > 0) return libFail;
+        if (LibraryShots(form, host, rom, outDir, Shot) is int libFail and > 0) return libFail;
         Console.WriteLine($"selftest ok: frames={host.FramesRun} out={outDir}");
         form.Close();
         return 0;
