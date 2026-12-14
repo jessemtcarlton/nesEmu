@@ -14,7 +14,11 @@ public sealed class LibEntry
     public string? Key;
     /// <summary>The index.csv entry when the ROM comes from an indexed folder (title, category, region, ...).</summary>
     public NesCore.Library.RomEntry? Rom;
-    public string Title => Rom?.Title ?? System.IO.Path.GetFileNameWithoutExtension(Name);
+    /// <summary>Set for a patched game (ROM + patch): Uri / Name are the base ROM's, Rom / Art its base's index entry and art.</summary>
+    public PatchRecord? Patch;
+    /// <summary>Patched game whose ROM or patch cannot be read: the reason (shown greyed).</summary>
+    public string? Problem;
+    public string Title => Patch?.Name ?? Rom?.Title ?? System.IO.Path.GetFileNameWithoutExtension(Name);
     public string FavKey => Key ?? Uri;
 }
 
@@ -161,9 +165,22 @@ public static class LibraryStore
         {
             if (folders.Any(f => uri.StartsWith(f.uri, StringComparison.Ordinal))) return;
             if (uri.Contains("/tree/")) return;
+            if (PatchStore.Uses(c, uri)) return; // still the ROM or the patch of a patched game
             c.ContentResolver!.ReleasePersistableUriPermission(Android.Net.Uri.Parse(uri)!, ActivityFlags.GrantReadUriPermission);
         }
         catch { }
+    }
+
+    /// <summary>Drops the read grant of a single document nothing refers to any more (not a recent ROM, not under a saved folder,
+    /// not part of a patched game).</summary>
+    public static void ReleaseIfUnused(Context c, string uri)
+    {
+        lock (Gate)
+        {
+            var (recent, folders) = Load(c);
+            if (recent.Any(e => e.Uri == uri)) return;
+            Release(c, uri, folders);
+        }
     }
 
     /// <summary>True if we still hold a persisted read grant covering the uri (or it is not a SAF uri at all).</summary>

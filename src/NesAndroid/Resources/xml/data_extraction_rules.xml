@@ -5,6 +5,7 @@
     <include domain="file" path="." />
     <exclude domain="file" path="rewind" />
     <exclude domain="file" path="library.json" />
+    <exclude domain="file" path="patched.txt" />
     <exclude domain="file" path=".cache" />
     <include domain="sharedpref" path="." />
   </cloud-backup>

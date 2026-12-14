@@ -32,6 +32,16 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     public volatile bool MenuPaused;
     public volatile float Fps;
     public string? RomName { get; private set; }
+    /// <summary>Display file name of the patch explicitly applied to the loaded ROM (a patched game), or null.</summary>
+    public string? PatchName { get; private set; }
+    /// <summary>Base name of the loaded game's own files (battery .sav, states, .cht, .ramwatch.json, .fds.sav, screenshots, movie
+    /// file suggestions): the ROM file name without extension, or <see cref="NesCore.Library.PatchedGame.SaveName"/> for a patched
+    /// game, so it never shares saves with the unpatched ROM. Already safe as a file name.</summary>
+    public string? SaveBase { get; private set; }
+    /// <summary>Name shown for the game (menu header, cheats title); set by the activity after a load (patched: "Title [patch]").</summary>
+    public string? GameTitle { get; set; }
+    /// <summary>Frames emulated since the last ROM load (the "restart after a minute of play" question).</summary>
+    public long FramesRun;
     public bool IsLoaded => Nes.IsLoaded;
     public event Action<string>? Error;
 
@@ -118,12 +128,16 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     }
 
     // ---------------------------------------------------------------- ROM / save handling
-    string SaveFileFor(string name)
+    /// <summary>File-name-safe identity of a game: the ROM name without extension, or "rom + patch" for a patched game.</summary>
+    public static string SaveBaseFor(string romName, string? patchName)
     {
+        string b = patchName == null ? System.IO.Path.GetFileNameWithoutExtension(romName) : NesCore.Library.PatchedGame.SaveName(romName, patchName);
         var chars = System.IO.Path.GetInvalidFileNameChars();
-        var safe = new string(System.IO.Path.GetFileNameWithoutExtension(name).Select(c => Array.IndexOf(chars, c) >= 0 ? '_' : c).ToArray());
-        return System.IO.Path.Combine(_saveDir, safe + ".sav");
+        return new string(b.Select(c => Array.IndexOf(chars, c) >= 0 ? '_' : c).ToArray());
     }
+
+    /// <summary>Battery save file of a game identity (<see cref="SaveBaseFor"/>).</summary>
+    public string SaveFileFor(string saveBase) => System.IO.Path.Combine(_saveDir, saveBase + ".sav");
 
     void SaveBattery()
     {
@@ -141,21 +155,27 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
 
     public void SaveBatteryLocked() { lock (EmuLock) SaveBattery(); }
 
-    /// <summary>Loads a ROM image. Throws on failure, leaving the running game untouched.</summary>
+    /// <summary>Loads a ROM image, optionally with an explicit IPS / UPS / BPS patch (a separate game identity, see <see cref="SaveBase"/>).
+    /// Throws on failure, including a patch that does not fit the ROM (InvalidDataException); the running game is untouched then.</summary>
     public void LoadRom(byte[] data, string displayName, byte[]? patch = null, string? patchName = null)
     {
+        Cartridge cart;
+        lock (EmuLock) cart = Cartridge.Load(Nes, data, displayName, patch, patchName);
         DisconnectNetplay();
         lock (EmuLock)
         {
-            var cart = Cartridge.Load(Nes, data, displayName, patch, patchName);
             StopMovieLocked();
             Lua.Stop();
             SaveBattery();
             Nes.LoadCartridge(cart);
             ResetRewind();
             RomName = displayName;
-            FdsAfterLoad(cart, displayName);
-            _saveFile = SaveFileFor(displayName);
+            PatchName = patch != null ? patchName ?? "patch" : null;
+            SaveBase = SaveBaseFor(displayName, PatchName);
+            GameTitle = null;
+            FramesRun = 0;
+            FdsAfterLoad(cart);
+            _saveFile = SaveFileFor(SaveBase);
             PatchStatus = cart.PatchedWith != null ? "Patched with " + cart.PatchedWith : cart.PatchWarning != null ? "Patch not applied: " + cart.PatchWarning : null;
             LoadCheats();
             LoadWatch();
@@ -176,12 +196,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         }
     }
 
-    string StateFile(int slot)
-    {
-        var chars = System.IO.Path.GetInvalidFileNameChars();
-        var safe = new string(System.IO.Path.GetFileNameWithoutExtension(RomName ?? "rom").Select(c => Array.IndexOf(chars, c) >= 0 ? '_' : c).ToArray());
-        return System.IO.Path.Combine(_saveDir, safe + ".ss" + slot);
-    }
+    string StateFile(int slot) => System.IO.Path.Combine(_saveDir, (SaveBase ?? "rom") + ".ss" + slot);
 
     /// <summary>Last write time of a state slot of the loaded ROM, or null if the slot is empty.</summary>
     public DateTime? StateTime(int slot)
@@ -484,7 +499,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                     {
                         if (np != null) Nes.ApplyInput(netIn); else ApplyHostInput();
                         frameDone = RunHostFrame(np != null, speed); // real frame + run-ahead (EmulatorHost.RunAhead.cs)
-                        if (frameDone) Lua.AfterFrame();
+                        if (frameDone) { Lua.AfterFrame(); FramesRun++; }
                         if (np != null) np.EndFrame();
                         else if (frameDone && !Movies.Active) RewindCapture();
                         FdsTick();

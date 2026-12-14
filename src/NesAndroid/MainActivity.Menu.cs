@@ -256,7 +256,7 @@ public partial class MainActivity
         foreach (var r in _panelRefresh) r();
         string status = !_host.IsLoaded ? "" : _host.NetplayActive ? " · netplay (running)" : _host.UserPaused ? " · paused"
             : _host.MenuPaused ? " · paused while the menu is open" : " · running";
-        _panelSub.Text = (_host.RomName ?? "No game loaded") + status;
+        _panelSub.Text = (!_host.IsLoaded ? "No game loaded" : _host.GameTitle ?? _host.RomName ?? "") + status;
     }
 
     void BuildPanel()
@@ -277,8 +277,7 @@ public partial class MainActivity
         Row(PanelButton("Reset", () => _host.Reset(), () => _host.IsLoaded), pause, PanelButton("Screenshot", TakeScreenshot, () => _host.IsLoaded));
         Row(PanelButton("Cheats…", Leave(OpenCheats), () => _host.IsLoaded), PanelButton("RAM search…", Leave(OpenRamSearch), () => _host.IsLoaded),
             PanelButton("Lua script…", Leave(ShowLuaDialog)));
-        Row(PanelButton("Apply patch…", Leave(PickPatch), () => _romUri != null && _host.IsLoaded),
-            PanelButton("Clear patch", () => { ClearPatch(); BuildPanel(); }, () => HasSavedPatch && _romUri != null));
+        BuildPatchRows();
         if (_host.IsFds)
         {
             var names = new List<string> { "Eject" };

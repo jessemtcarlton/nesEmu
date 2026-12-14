@@ -15,7 +15,8 @@ namespace NesAndroid;
 /// Game library: favourites, recently played ROMs and ROMs found in user-added folders (ACTION_OPEN_DOCUMENT_TREE).
 /// A folder with an index.csv (the Definitive set, tools/romset/definitive.py) is read through the shared NesCore RomIndex:
 /// titles from the index, category / region chips, search. Other folders are scanned as before.
-/// Tap = play (returns the uri to MainActivity), long-press = favourite / remove. Optional box art: image with the same base name next to the ROM.
+/// Tap = play (returns the uri to MainActivity), long-press = favourite / remove / apply patch. Optional box art: image with the same base name next to the ROM.
+/// Patched games (ROM + patch, PatchStore) are listed right after their base ROM with its art and metadata, and in favourites / recent.
 /// </summary>
 [Activity(Label = "Library", Theme = "@android:style/Theme.Material.NoActionBar",
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize |
@@ -24,8 +25,8 @@ namespace NesAndroid;
     ScreenOrientation = ScreenOrientation.Unspecified, WindowSoftInputMode = SoftInput.StateHidden | SoftInput.AdjustResize)]
 public class LibraryActivity : Activity
 {
-    public const string ExtraPick = "pick", ExtraName = "name";
-    const int RequestTree = 1;
+    public const string ExtraPick = "pick", ExtraName = "name", ExtraPatch = "patch";
+    const int RequestTree = 1, RequestPatchPick = 2;
     const string PrefsName = "library_ui";
 
     sealed class Row
@@ -44,6 +45,9 @@ public class LibraryActivity : Activity
     readonly Dictionary<string, Bitmap?> _thumbs = new();
     readonly Dictionary<string, long> _playedByKey = new();           // key -> last played (from the recent list)
     List<LibEntry> _recent = new();
+    List<PatchRecord> _patched = new();
+    readonly Dictionary<string, string> _patchProblems = new();         // "rom\tpatch" -> why it cannot be opened
+    string? _patchForRom;                                             // ROM uri waiting for the "Apply patch…" picker
     List<(string uri, string name)> _folders = new();
     HashSet<string> _favs = new();
     ListView _list = null!;
@@ -158,9 +162,24 @@ public class LibraryActivity : Activity
     void Reload()
     {
         (_recent, _folders, _favs) = LibraryStore.LoadAll(this);
+        _patched = PatchStore.Load(this);
         Rebuild();
         _cts?.Cancel();
         var cts = _cts = new CancellationTokenSource();
+        var patched = _patched.ToList();
+        if (patched.Count > 0)
+            Task.Run(() =>
+            {
+                var problems = new Dictionary<string, string>();
+                foreach (var p in patched) if (PatchProblem(p) is { } why) problems[ProblemKey(p)] = why;
+                RunOnUiThread(() =>
+                {
+                    if (_destroyed || cts.IsCancellationRequested) return;
+                    _patchProblems.Clear();
+                    foreach (var kv in problems) _patchProblems[kv.Key] = kv.Value;
+                    Rebuild();
+                });
+            });
         var folders = _folders.ToList();
         foreach (var (uri, name) in folders)
         {
@@ -238,7 +257,34 @@ public class LibraryActivity : Activity
     }
 
     // ------------------------------------------------------------ rows
-    bool IsFav(LibEntry e) => _favs.Contains(e.FavKey) || _favs.Contains(e.Uri);
+    bool IsFav(LibEntry e) => e.Patch != null ? e.Patch.Game.Favourite : _favs.Contains(e.FavKey) || _favs.Contains(e.Uri);
+
+    static string ProblemKey(PatchRecord p) => p.Game.Rom + "\t" + p.Game.Patch;
+
+    /// <summary>Why a patched game cannot be opened (ROM / patch moved, deleted, access revoked, or the ROM not found yet), or null.</summary>
+    string? PatchProblem(PatchRecord p)
+    {
+        if (p.Game.Rom.Length == 0) return "ROM not found yet: open \"" + p.RomFile + "\" once and this entry picks it up";
+        if (!LibraryStore.CanRead(this, p.Game.Rom)) return "ROM missing: " + p.RomFile;
+        if (!LibraryStore.CanRead(this, p.Game.Patch)) return "Patch missing: " + p.PatchFile;
+        return null;
+    }
+
+    /// <summary>A patched game as a row: the base ROM's index entry, art and folder when it is in a scanned folder.</summary>
+    LibEntry PatchedEntry(PatchRecord p, Dictionary<string, LibEntry> baseByUri)
+    {
+        var e = new LibEntry { Uri = p.Game.Rom, Name = p.RomFile, LastPlayed = p.Game.LastPlayed, Key = p.RomKey, Patch = p,
+                               Problem = _patchProblems.GetValueOrDefault(ProblemKey(p)) };
+        LibEntry? b = null;
+        if (p.Game.Rom.Length > 0) baseByUri.TryGetValue(p.Game.Rom, out b);
+        if (b == null && p.RomKey != null) _byKey.TryGetValue(p.RomKey, out b);
+        if (b != null) { e.Rom = b.Rom; e.Art = b.Art; e.Folder = b.Folder; }
+        else if (p.Game.Rom.Length > 0 && _artByUri.TryGetValue(p.Game.Rom, out var a)) e.Art = a;
+        return e;
+    }
+
+    static bool MatchPatched(LibEntry e, string[] words) => words.Length == 0 ||
+        RomIndex.MatchesText(e.Title + " patched " + e.Patch!.PatchFile + " " + (e.Rom != null ? e.Rom.Title + " " + e.Rom.Tags : e.Name), words);
 
     // a recent / favourite entry shown with the index's title and art when its CRC key is in an indexed folder
     LibEntry Resolve(LibEntry r)
@@ -255,14 +301,28 @@ public class LibraryActivity : Activity
         _playedByKey.Clear();
         foreach (var r in _recent) if (r.Key != null && r.LastPlayed > _playedByKey.GetValueOrDefault(r.Key)) _playedByKey[r.Key] = r.LastPlayed;
         var words = RomIndex.SearchWords(_search.Text ?? "");
-        bool Match(LibEntry e) => words.Length == 0 || (e.Rom != null ? RomIndex.Matches(e.Rom, words) : RomIndex.MatchesText(e.Name, words));
+        bool Match(LibEntry e) => e.Patch != null ? MatchPatched(e, words) : words.Length == 0 || (e.Rom != null ? RomIndex.Matches(e.Rom, words) : RomIndex.MatchesText(e.Name, words));
+
+        // patched games: built against the base ROMs found in the folders
+        var baseByUri = new Dictionary<string, LibEntry>();
+        foreach (var f in _indexed.Values) foreach (var g in f.Games) baseByUri.TryAdd(g.Uri, g);
+        foreach (var sc in _scans.Values) if (sc != null) foreach (var g in sc) baseByUri.TryAdd(g.Uri, g);
+        var patchedRows = _patched.Select(p => PatchedEntry(p, baseByUri)).OrderBy(e => e.Title, StringComparer.OrdinalIgnoreCase).ToList();
+        var placed = new HashSet<LibEntry>();
+        // the patched games of a base ROM, right after it (each listed once, at its first base)
+        void AddPatchedAfter(LibEntry g)
+        {
+            foreach (var pe in patchedRows)
+                if (!placed.Contains(pe) && pe.Patch!.OfRom(g.Uri, g.Key) && Match(pe)) { placed.Add(pe); _rows.Add(new Row { Entry = pe }); }
+        }
 
         // favourites: indexed games, scanned games and recents whose key is starred (deduplicated by key)
         var favRows = new List<LibEntry>();
-        if (_favs.Count > 0)
+        if (_favs.Count > 0 || patchedRows.Any(p => p.Patch!.Game.Favourite))
         {
             var seen = new HashSet<string>();
             void Consider(LibEntry e) { if (IsFav(e) && seen.Add(e.FavKey) && Match(e)) favRows.Add(e); }
+            foreach (var pe in patchedRows) if (pe.Patch!.Game.Favourite && Match(pe)) favRows.Add(pe);
             foreach (var r in _recent) Consider(Resolve(r));
             foreach (var f in _indexed.Values) foreach (var g in f.Games) Consider(g);
             foreach (var s in _scans.Values) if (s != null) foreach (var g in s) Consider(g);
@@ -273,7 +333,8 @@ public class LibraryActivity : Activity
             _rows.Add(new Row { Header = "★ Favourites" });
             foreach (var e in favRows) _rows.Add(new Row { Entry = e });
         }
-        var recentRows = _recent.Select(Resolve).Where(Match).ToList();
+        var recentRows = _recent.Select(Resolve).Concat(patchedRows.Where(p => p.LastPlayed > 0)).Where(Match)
+            .OrderByDescending(e => e.LastPlayed).Take(LibraryStore.MaxRecent).ToList();
         if (recentRows.Count > 0)
         {
             _rows.Add(new Row { Header = "Recently played" });
@@ -290,7 +351,7 @@ public class LibraryActivity : Activity
                 string what = (_category.Length == 0 ? "all" : RomIndex.CategoryLabel(_category)) + (_region != RegionGroup.None ? ", " + RomIndex.RegionLabel(_region) : "");
                 _rows.Add(new Row { Header = $"{name} · {what} ({shown.Count} of {idx.Games.Count})" + (idx.Missing > 0 ? $" · {idx.Missing} files from index.csv not found" : "") +
                                    (idx.FromCache ? "" : $" · indexed in {idx.TotalMs:0} ms"), FolderUri = uri });
-                foreach (var g in shown) _rows.Add(new Row { Entry = g });
+                foreach (var g in shown) { _rows.Add(new Row { Entry = g }); AddPatchedAfter(g); }
             }
             else if (_scans.TryGetValue(uri, out var games))
             {
@@ -299,10 +360,18 @@ public class LibraryActivity : Activity
                 {
                     var shown = games.Where(Match).ToList();
                     _rows.Add(new Row { Header = name + " (" + (words.Length > 0 ? shown.Count + " of " : "") + games.Count + ")", FolderUri = uri });
-                    foreach (var g in shown) _rows.Add(new Row { Entry = g });
+                    foreach (var g in shown) { _rows.Add(new Row { Entry = g }); AddPatchedAfter(g); }
                 }
             }
             else _rows.Add(new Row { Header = name + " - scanning…", FolderUri = uri });
+        }
+        // patched games whose ROM is not in a folder (opened with "Open file…"), or found by a search that hid their base ROM
+        var rest = patchedRows.Where(pe => !placed.Contains(pe) && Match(pe) &&
+                                           (words.Length > 0 || pe.Patch!.Game.Rom.Length == 0 || !baseByUri.ContainsKey(pe.Patch.Game.Rom))).ToList();
+        if (rest.Count > 0)
+        {
+            _rows.Add(new Row { Header = "Patched games" });
+            foreach (var pe in rest) _rows.Add(new Row { Entry = pe });
         }
         _empty.Visibility = _rows.Count == 0 && words.Length == 0 ? ViewStates.Visible : ViewStates.Gone;
         _adapter.NotifyDataSetChanged();
@@ -313,6 +382,7 @@ public class LibraryActivity : Activity
     {
         if (r.Entry == null) return;
         var e = r.Entry;
+        if (e.Patch != null) { OpenPatched(e.Patch); return; }
         if (!LibraryStore.CanRead(this, e.Uri))
         {
             new AlertDialog.Builder(this)!.SetTitle("File not accessible")!
@@ -328,8 +398,87 @@ public class LibraryActivity : Activity
         Finish();
     }
 
+    /// <summary>Returns ROM + patch to MainActivity, or explains why the patched game cannot be opened.</summary>
+    void OpenPatched(PatchRecord p)
+    {
+        var why = PatchProblem(p);
+        if (why != null)
+        {
+            new AlertDialog.Builder(this)!.SetTitle("Cannot open " + p.Name)!
+                .SetMessage(why + ".\n\n" + (p.Game.Rom.Length == 0 ? "" : "The file was moved, deleted or access to it was revoked. ") +
+                            "Remove this patched game from the library? Its saves are kept.")!
+                .SetPositiveButton("Remove", (_, _) => { PatchStore.Remove(this, p); Reload(); })!
+                .SetNegativeButton("Keep", (_, _) => { })!.Show();
+            return;
+        }
+        Return(p.Game.Rom, p.RomFile, p.Game.Patch);
+    }
+
+    void Return(string romUri, string name, string? patchUri)
+    {
+        var i = new Intent();
+        i.SetData(Android.Net.Uri.Parse(romUri));
+        i.PutExtra(ExtraName, name);
+        if (patchUri != null) i.PutExtra(ExtraPatch, patchUri);
+        SetResult(Result.Ok, i);
+        Finish();
+    }
+
+    void OnLongPatched(PatchRecord p)
+    {
+        var items = new List<(string text, Action act)>
+        {
+            ("Open", () => OpenPatched(p)),
+            ("Rename…", () => RenamePatched(p)),
+            (p.Game.Favourite ? "Remove from favourites" : "Add to favourites", () => { PatchStore.SetFavourite(this, p, !p.Game.Favourite); Rebuild(); }),
+            ("Remove from library", () =>
+                new AlertDialog.Builder(this)!.SetTitle("Remove " + p.Name)!
+                    .SetMessage("Forget this ROM + patch combination? The ROM, the patch file and the patched game's saves are not deleted; " +
+                                "applying the patch again brings the saves back.")!
+                    .SetPositiveButton("Remove", (_, _) => { PatchStore.Remove(this, p); Reload(); })!
+                    .SetNegativeButton("Cancel", (_, _) => { })!.Show()),
+        };
+        // a list dialog cannot also show a message: the patch / ROM file names go into a two-line title
+        float d = Resources!.DisplayMetrics!.Density;
+        var head = new TextView(this) { Text = p.Name + "\nPatched: " + p.PatchFile + " · ROM: " + p.RomFile, TextSize = 15 };
+        head.SetPadding((int)(24 * d), (int)(18 * d), (int)(24 * d), (int)(6 * d));
+        new AlertDialog.Builder(this)!.SetCustomTitle(head)!
+            .SetItems(items.Select(i => i.text).ToArray(), (_, a) => items[a.Which].act())!
+            .SetNegativeButton("Cancel", (_, _) => { })!.Show();
+    }
+
+    void RenamePatched(PatchRecord p)
+    {
+        var edit = new EditText(this) { Text = p.Name };
+        edit.SetSingleLine(true);
+        edit.SelectAll();
+        float d = Resources!.DisplayMetrics!.Density;
+        var frame = new FrameLayout(this);
+        frame.SetPadding((int)(20 * d), (int)(8 * d), (int)(20 * d), 0);
+        frame.AddView(edit);
+        new AlertDialog.Builder(this)!.SetTitle("Rename patched game")!
+            .SetMessage("Empty = default name (" + NesCore.Library.PatchedGame.DefaultName(p.RomFile, p.PatchFile) + "). Its saves keep their file names.")!
+            .SetView(frame)!
+            .SetPositiveButton("Rename", (_, _) => { PatchStore.Rename(this, p, edit.Text ?? ""); Rebuild(); })!
+            .SetNegativeButton("Cancel", (_, _) => { })!.Show();
+    }
+
+    /// <summary>Long-press "Apply patch…" on a ROM: pick the patch, then open the ROM patched (remembered once it loads).</summary>
+    void PickPatchFor(LibEntry e)
+    {
+        if (!LibraryStore.CanRead(this, e.Uri)) { Toast.MakeText(this, "\"" + e.Name + "\" can no longer be opened", ToastLength.Long)!.Show(); return; }
+        _patchForRom = e.Uri;
+        var intent = new Intent(Intent.ActionOpenDocument);
+        intent.AddCategory(Intent.CategoryOpenable);
+        intent.SetType("*/*");
+        intent.AddFlags(ActivityFlags.GrantReadUriPermission | ActivityFlags.GrantPersistableUriPermission);
+        try { StartActivityForResult(intent, RequestPatchPick); }
+        catch (Exception ex) { Toast.MakeText(this, "Cannot open file picker: " + ex.Message, ToastLength.Long)!.Show(); }
+    }
+
     void OnLong(Row r)
     {
+        if (r.Entry?.Patch != null) { OnLongPatched(r.Entry.Patch); return; }
         if (r.FolderUri != null)
         {
             string u = r.FolderUri;
@@ -351,6 +500,7 @@ public class LibraryActivity : Activity
                 Rebuild();
             }),
         };
+        items.Add(("Apply patch… (IPS / UPS / BPS)", () => PickPatchFor(e)));
         if (r.IsRecent) items.Add(("Remove from recently played", () => { LibraryStore.RemoveRecent(this, e.Uri); Reload(); }));
         new AlertDialog.Builder(this)!.SetTitle(e.Title)!
             .SetItems(items.Select(i => i.text).ToArray(), (_, a) => items[a.Which].act())!
@@ -368,6 +518,15 @@ public class LibraryActivity : Activity
     protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
     {
         base.OnActivityResult(requestCode, resultCode, data);
+        if (requestCode == RequestPatchPick)
+        {
+            var rom = _patchForRom;
+            _patchForRom = null;
+            if (resultCode != Result.Ok || data?.Data == null || rom == null) return;
+            try { ContentResolver!.TakePersistableUriPermission(data.Data, ActivityFlags.GrantReadUriPermission); } catch { }
+            Return(rom, "", data.Data.ToString());
+            return;
+        }
         if (requestCode != RequestTree || resultCode != Result.Ok || data?.Data == null) return;
         var uri = data.Data;
         try { ContentResolver!.TakePersistableUriPermission(uri, ActivityFlags.GrantReadUriPermission); }
@@ -479,7 +638,8 @@ public class LibraryActivity : Activity
             }
             else view = convertView;
 
-            vh.Name.Text = (a.IsFav(e) ? "★ " : "") + e.Title + (e.Rom != null && e.Rom.Tags.Length > 0 ? "  " + e.Rom.Tags : "");
+            vh.Name.Text = (a.IsFav(e) ? "★ " : "") + e.Title + (e.Patch != null ? "  Patched: " + e.Patch.PatchFile : e.Rom != null && e.Rom.Tags.Length > 0 ? "  " + e.Rom.Tags : "");
+            view.Alpha = e.Problem != null ? 0.45f : 1f;
             var parts = new List<string>();
             if (e.Rom != null)
             {
@@ -488,7 +648,8 @@ public class LibraryActivity : Activity
                 if (e.Rom.Verified) parts.Add("✓");
                 if (e.Rom.Mapper >= 0) parts.Add("mapper " + e.Rom.Mapper);
             }
-            long played = e.LastPlayed > 0 ? e.LastPlayed : e.Key != null ? a._playedByKey.GetValueOrDefault(e.Key) : 0;
+            long played = e.Patch != null ? e.LastPlayed : e.LastPlayed > 0 ? e.LastPlayed : e.Key != null ? a._playedByKey.GetValueOrDefault(e.Key) : 0;
+            if (e.Problem != null) parts.Insert(0, e.Problem);
             if (played > 0) parts.Add("Played " + DateTimeOffset.FromUnixTimeMilliseconds(played).LocalDateTime.ToString("yyyy-MM-dd HH:mm"));
             else if (e.Rom == null && e.Folder != null) parts.Add(e.Folder);
             vh.Sub.Text = string.Join(" · ", parts);

@@ -36,27 +36,23 @@ public sealed unsafe partial class EmulatorHost
     public void EjectDisk() { lock (EmuLock) Fds?.Eject(); }
     public void InsertDisk(int side) { lock (EmuLock) Fds?.SwitchSide(side); }
 
-    string DiskFile(string name)
-    {
-        var chars = System.IO.Path.GetInvalidFileNameChars();
-        var safe = new string(System.IO.Path.GetFileNameWithoutExtension(name).Select(c => Array.IndexOf(chars, c) >= 0 ? '_' : c).ToArray());
-        return System.IO.Path.Combine(_saveDir, safe + ".fds.sav");
-    }
+    string DiskFile(string saveBase) => System.IO.Path.Combine(_saveDir, saveBase + ".fds.sav");
 
-    void FdsAfterLoad(Cartridge cart, string name)
+    /// <summary>Under EmuLock right after a load (<see cref="SaveBase"/> is already set): restores the saved disk image, if any.</summary>
+    void FdsAfterLoad(Cartridge cart)
     {
         _fdsFrames = 0;
-        if (cart.Mapper is not FdsMapper f) return;
-        try { var p = DiskFile(name); if (File.Exists(p)) f.ImportImage(File.ReadAllBytes(p)); } catch { }
+        if (cart.Mapper is not FdsMapper f || SaveBase == null) return;
+        try { var p = DiskFile(SaveBase); if (File.Exists(p)) f.ImportImage(File.ReadAllBytes(p)); } catch { }
     }
 
     void SaveDisk()
     {
         try
         {
-            if (Nes.Cart?.Mapper is not FdsMapper f || !f.DiskModified || RomName == null) return;
+            if (Nes.Cart?.Mapper is not FdsMapper f || !f.DiskModified || SaveBase == null) return;
             Directory.CreateDirectory(_saveDir);
-            File.WriteAllBytes(DiskFile(RomName), f.ExportImage());
+            File.WriteAllBytes(DiskFile(SaveBase), f.ExportImage());
             f.ClearModified();
         }
         catch { }
