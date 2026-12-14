@@ -1,4 +1,4 @@
-﻿using NesCore;
+using NesCore;
 
 /// <summary>
 /// "mappertest": builds fake cartridges (every 8KB PRG bank / 1KB CHR bank carries its own index in its first two bytes),
@@ -231,10 +231,10 @@ static class MapperTest
         Case("64 RAMBO-1 cycle IRQ", 64, 32, 256, r =>
         {
             r.W(0xC000, 3); r.W(0xC001, 1); r.W(0xE001, 0);
-            for (int i = 0; i < 19; i++) r.M.CpuCycle();
-            Eq("64 irq not yet", r.M.Irq, false);
+            for (int i = 0; i < 20; i++) r.M.CpuCycle();
+            Eq("64 irq not yet (counter hits 0 on cycle 20, /IRQ follows one cycle later)", r.M.Irq, false);
             r.M.CpuCycle();
-            Eq("64 irq after 20 cycles", r.M.Irq, true);
+            Eq("64 irq after 21 cycles", r.M.Irq, true);
             r.W(0xE000, 0);
             Eq("64 irq acked", r.M.Irq, false);
         });
