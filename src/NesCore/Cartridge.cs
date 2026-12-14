@@ -13,6 +13,13 @@ public sealed partial class Cartridge
     public MirrorMode Mirroring;
     public bool HasBattery;
     public int PrgRamSize = 0x2000;
+    /// <summary>
+    /// False when the board has no PRG-RAM at $6000-$7FFF: reads there return open bus and writes are ignored
+    /// (BankedMapper / NROM). Cleared for NES 2.0 headers that declare no PRG-RAM and for the iNES 1.0 dumps in
+    /// <see cref="NoPrgRamCrc"/>; iNES 1.0 cannot express it, so everything else keeps 8 KB (test ROMs on NROM/CNROM
+    /// boards report through $6000). A game database may override it before the mapper runs.
+    /// </summary>
+    [NonState] public bool HasPrgRam = true;
     public bool IsNes20;
     /// <summary>NES 2.0 header byte 15: default expansion/input device (0 = unspecified, also for iNES 1.0).</summary>
     public byte DefaultInputDevice;
@@ -135,6 +142,7 @@ public sealed partial class Cartridge
             int prgRamShift = data[10] & 0x0F, prgNvShift = data[10] >> 4;
             int ram = (prgRamShift > 0 ? 64 << prgRamShift : 0) + (prgNvShift > 0 ? 64 << prgNvShift : 0);
             c.PrgRamSize = Math.Max(ram, 0x2000);
+            c.HasPrgRam = ram > 0;
         }
         else
         {
@@ -181,11 +189,22 @@ public sealed partial class Cartridge
         else if ((data[9] & 1) != 0 && data[12] == 0 && data[13] == 0 && data[14] == 0 && data[15] == 0) c.Region = Region.Pal;
         c.Crc = Crc32(data.AsSpan(16));
         if (KnownPalCrc.Contains(c.Crc)) c.Region = Region.Pal;
+        if (!c.IsNes20 && NoPrgRamCrc.Contains(c.Crc)) c.HasPrgRam = false;
         if (MapperFixCrc.TryGetValue(c.Crc, out int fixedMapper)) c.MapperNumber = fixedMapper;
 
         c.Mapper = Mapper.Create(nes, c);
         return c;
     }
+
+    /// <summary>
+    /// PRG+CHR CRC32 of iNES 1.0 dumps whose board has no PRG-RAM and whose code reads stray pointers into $6000-$7FFF,
+    /// so it must see open bus there (real carts; Mesen 2's game DB agrees): Castlevania, Ghosts'n Goblins, Rambo (UNROM),
+    /// Ninja Gaiden (SLROM), Ninja Gaiden II, Whomp'Em, Super Spy Hunter (TLROM), Super Donkey Kong 2 (pirate MMC3).
+    /// </summary>
+    static readonly HashSet<uint> NoPrgRamCrc = new()
+    {
+        0xB668C7FC, 0xB4E4879E, 0xA342A5FD, 0x7C4A72D8, 0xB780521C, 0x6FD5A271, 0xAB41445E, 0x6FB28AF7,
+    };
 
     /// <summary>Rejects garbage headers (translation hacks, "DiskDude!") whose byte 7 happens to look like NES 2.0: PRG+CHR sizes must fit in the file.</summary>
     static bool Nes20SizesPlausible(byte[] data)
