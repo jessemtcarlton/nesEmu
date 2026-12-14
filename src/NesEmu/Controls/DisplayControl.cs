@@ -1,16 +1,25 @@
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
-using System.Runtime.InteropServices;
 using NesCore;
+using NesCore.Display;
 
 namespace NesEmu.Controls;
 
-/// <summary>The emulator screen: draws the host's front buffer scaled with nearest neighbour.</summary>
-public sealed partial class DisplayControl : Control
+/// <summary>The emulator screen: draws the host's front buffer with the configured aspect, cropping and filter.</summary>
+public sealed unsafe partial class DisplayControl : Control
 {
     readonly EmulatorHost _host;
     readonly Bitmap _bmp = new(Ppu.Width, Ppu.Height, PixelFormat.Format32bppRgb);
-    public bool IntegerScaling = true;
+    Bitmap? _fbmp;
+    readonly FrameFilter _filter = new();
+    readonly uint[] _frame = new uint[Ppu.Width * Ppu.Height];
+    readonly ushort[] _idx = new ushort[Ppu.Width * Ppu.Height];
+    bool _idxValid;
+    int _phase;
+
+    /// <summary>Current display settings. Replace the instance to change them (it is never mutated while painting).</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public DisplayOptions Options { get; set; } = new();
     public bool ShowFps;
     public string Message = "";
 
@@ -24,6 +33,34 @@ public sealed partial class DisplayControl : Control
 
     protected override void OnResize(EventArgs e) { base.OnResize(e); Invalidate(); }
 
+    /// <summary>Single source of truth for where the (cropped) NES image is drawn, in client coordinates.</summary>
+    public Rectangle GetDisplayRect()
+    {
+        var r = DisplayGeometry.ComputeDestRect(Options, ClientSize.Width, ClientSize.Height);
+        return new Rectangle(r.X, r.Y, r.W, r.H);
+    }
+
+    /// <summary>Maps a client-area point to NES frame coordinates (0..255, 0..239); false when outside the picture.</summary>
+    public bool ClientToNes(Point p, out int nx, out int ny) =>
+        DisplayGeometry.ViewToNes(Options, ClientSize.Width, ClientSize.Height, p.X, p.Y, out nx, out ny);
+
+    void SnapshotFront(bool wantIdx)
+    {
+        lock (_host.FrontLock)
+        {
+            Buffer.BlockCopy(_host.Front, 0, _frame, 0, _frame.Length * 4);
+            _idxValid = wantIdx && _host.FrontIdxValid;
+            if (_idxValid) { Buffer.BlockCopy(_host.FrontIdx, 0, _idx, 0, _idx.Length * 2); _phase = _host.FrontPhase; }
+        }
+    }
+
+    static void Upload(Bitmap bmp, uint[] px, int w, int h)
+    {
+        var bd = bmp.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.WriteOnly, PixelFormat.Format32bppRgb);
+        try { fixed (uint* p = px) Buffer.MemoryCopy(p, (void*)bd.Scan0, (long)w * h * 4, (long)w * h * 4); }
+        finally { bmp.UnlockBits(bd); }
+    }
+
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics;
@@ -35,15 +72,12 @@ public sealed partial class DisplayControl : Control
                 Font, Brushes.Gainsboro, ClientRectangle, f);
             return;
         }
-        var bd = _bmp.LockBits(new Rectangle(0, 0, Ppu.Width, Ppu.Height), ImageLockMode.WriteOnly, PixelFormat.Format32bppRgb);
-        try { lock (_host.FrontLock) Marshal.Copy(_host.Front, 0, bd.Scan0, _host.Front.Length); }
-        finally { _bmp.UnlockBits(bd); }
-
-        var dest = DestRect();
-        if (dest.Width <= 0) return;
-        g.InterpolationMode = InterpolationMode.NearestNeighbor;
-        g.PixelOffsetMode = PixelOffsetMode.Half;
-        g.DrawImage(_bmp, dest, 0, 0, Ppu.Width, Ppu.Height, GraphicsUnit.Pixel);
+        if (ClientSize.Width <= 0 || ClientSize.Height <= 0) return;
+        var o = Options;
+        bool ntsc = o.Filter == FilterMode.Ntsc;
+        _host.Nes.Ppu.CaptureIndices = ntsc; // zero cost for every other filter
+        SnapshotFront(ntsc);
+        DrawFrame(g, o, GetDisplayRect());
 
         if (ShowFps)
         {
@@ -53,9 +87,72 @@ public sealed partial class DisplayControl : Control
         }
     }
 
+    void DrawFrame(Graphics g, DisplayOptions o, Rectangle dest)
+    {
+        g.PixelOffsetMode = PixelOffsetMode.Half;
+        int k = Math.Max(2, dest.Height / Math.Max(1, o.CroppedHeight));
+        if (o.Filter is FilterMode.Scanlines or FilterMode.Crt or FilterMode.Ntsc
+            && _filter.Apply(o, _frame, _idxValid ? _idx : null, _phase, k))
+        {
+            _fbmp = Ensure(_fbmp, _filter.OutW, _filter.OutH);
+            Upload(_fbmp, _filter.Output, _filter.OutW, _filter.OutH);
+            bool exact = dest.Width == _filter.OutW && dest.Height == _filter.OutH;
+            g.InterpolationMode = exact ? InterpolationMode.NearestNeighbor : InterpolationMode.HighQualityBilinear;
+            using var ia = new ImageAttributes();
+            ia.SetWrapMode(WrapMode.TileFlipXY);
+            g.DrawImage(_fbmp, dest, 0, 0, _filter.OutW, _filter.OutH, GraphicsUnit.Pixel, ia);
+            return;
+        }
+        Upload(_bmp, _frame, Ppu.Width, Ppu.Height);
+        if (o.Filter == FilterMode.Smooth)
+        {
+            g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+            using var ia = new ImageAttributes();
+            ia.SetWrapMode(WrapMode.TileFlipXY); // no edge bleed
+            g.DrawImage(_bmp, dest, o.CropLeft, o.CropTop, o.CroppedWidth, o.CroppedHeight, GraphicsUnit.Pixel, ia);
+        }
+        else
+        {
+            g.InterpolationMode = InterpolationMode.NearestNeighbor;
+            g.DrawImage(_bmp, dest, o.CropLeft, o.CropTop, o.CroppedWidth, o.CroppedHeight, GraphicsUnit.Pixel);
+        }
+    }
+
+    static Bitmap Ensure(Bitmap? b, int w, int h)
+    {
+        if (b != null && b.Width == w && b.Height == h) return b;
+        b?.Dispose();
+        return new Bitmap(w, h, PixelFormat.Format32bppRgb);
+    }
+
+    /// <summary>The raw 256x240 frame as ARGB (no cropping, no filter).</summary>
+    public uint[] CaptureRaw()
+    {
+        var px = new uint[Ppu.Width * Ppu.Height];
+        lock (_host.FrontLock) Buffer.BlockCopy(_host.Front, 0, px, 0, px.Length * 4);
+        return px;
+    }
+
+    /// <summary>The frame with the current crop and filter applied (scanline/CRT filters at 3x), for screenshots.</summary>
+    public uint[] CaptureFiltered(out int w, out int h)
+    {
+        var o = Options;
+        SnapshotFront(o.Filter == FilterMode.Ntsc);
+        var f = new FrameFilter();
+        if (o.Filter is FilterMode.Scanlines or FilterMode.Crt or FilterMode.Ntsc && f.Apply(o, _frame, _idxValid ? _idx : null, _phase, 3))
+        {
+            w = f.OutW; h = f.OutH;
+            return f.Output.AsSpan(0, w * h).ToArray();
+        }
+        w = o.CroppedWidth; h = o.CroppedHeight;
+        var px = new uint[w * h];
+        for (int y = 0; y < h; y++) Array.Copy(_frame, (o.CropTop + y) * Ppu.Width + o.CropLeft, px, y * w, w);
+        return px;
+    }
+
     protected override void Dispose(bool disposing)
     {
-        if (disposing) _bmp.Dispose();
+        if (disposing) { _bmp.Dispose(); _fbmp?.Dispose(); }
         base.Dispose(disposing);
     }
 }

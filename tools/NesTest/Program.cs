@@ -42,6 +42,9 @@ return args.Length == 0 ? Usage() : args[0] switch
     "cheattest" => CheatTest.Run(args),
     "spritetest" => SpriteLimitTest.Run(args),
     "patchtest" => PatchTest.Run(args),
+    "filterbench" => FilterTest.Bench(args),
+    "filtershots" => FilterTest.Shots(args),
+    "ntsccal" => FilterTest.Calibrate(),
     _ => Usage(),
 };
 

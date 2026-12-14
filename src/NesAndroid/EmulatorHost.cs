@@ -292,12 +292,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             c = OperatingSystem.IsAndroidVersionAtLeast(26) ? h.Surface!.LockHardwareCanvas() : h.LockCanvas();
             if (c == null) return;
             c.DrawColor(Color.Black);
-            // 4:3 letterbox
-            int dw = sw, dh = sw * 3 / 4;
-            if (dh > sh) { dh = sh; dw = sh * 4 / 3; }
-            int l = (sw - dw) / 2, t = (sh - dh) / 2;
-            _dst.Set(l, t, l + dw, t + dh);
-            c.DrawBitmap(_bitmap, _src, _dst, _paint);
+            DrawGame(c, sw, sh); // aspect / crop / filter: EmulatorHost.Display.cs
         }
         catch { }
         finally
@@ -319,6 +314,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 d[i] = 0xFF000000u | (v & 0x0000FF00u) | ((v & 0xFFu) << 16) | ((v >> 16) & 0xFFu);
             }
         }
+        ConvertDisplayExtras();
     }
 
     // ---------------------------------------------------------------- fast forward / frameskip

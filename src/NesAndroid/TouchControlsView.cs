@@ -30,6 +30,9 @@ public sealed class TouchControlsView : View
     public bool RewindVisible { get; set; } = true;
     /// <summary>Non-null = Zapper mode: a tap on the game image (not on a button) aims there and fires.</summary>
     public Zapper? Gun { get; set; }
+    public delegate bool NesMapper(double x, double y, out int nx, out int ny);
+    /// <summary>Maps view coordinates to NES pixels; set by MainActivity to the host's SurfaceToNes.</summary>
+    public NesMapper? MapToNes { get; set; }
     Action? _clearAim;
 
     public TouchControlsView(Context context, InputState input) : base(context)
@@ -214,6 +217,8 @@ public sealed class TouchControlsView : View
     /// <summary>Maps a view point to NES pixels, mirroring GameLayout (portrait: game on top, max 4:3) and the 4:3 letterbox of EmulatorHost.Present.</summary>
     bool GameToNes(float x, float y, out int nx, out int ny)
     {
+        // Prefer the host's display geometry (aspect, cropping, integer scaling); the game surface sits at the view origin.
+        if (MapToNes != null) return MapToNes(x, y, out nx, out ny);
         nx = ny = -1;
         int w = Width, h = Height;
         if (w <= 0 || h <= 0) return false;

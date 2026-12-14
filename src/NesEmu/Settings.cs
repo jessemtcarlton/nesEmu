@@ -1,4 +1,5 @@
 using System.Text.Json;
+using NesCore.Display;
 
 namespace NesEmu;
 
@@ -6,7 +7,9 @@ public sealed class Settings
 {
     public List<string> RecentFiles { get; set; } = new();
     public int Scale { get; set; } = 3;
-    public bool IntegerScaling { get; set; } = true;
+    public DisplayOptions Display { get; set; } = new();
+    /// <summary>Legacy key, kept so old settings files load; forwards to Display.</summary>
+    public bool IntegerScaling { get => Display.IntegerScaling; set => Display.IntegerScaling = value; }
     public bool ShowFps { get; set; }
     /// <summary>Speed percent; 0 = unlimited.</summary>
     public int Speed { get; set; } = 100;
@@ -32,6 +35,7 @@ public sealed class Settings
 
     static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "NesEmu");
     static string FilePath => Path.Combine(Dir, "settings.json");
+    public static string ScreenshotDir => Path.Combine(Dir, "Screenshots");
     public static string SaveDir => Path.Combine(Dir, "saves");
 
     public static Settings Load()
@@ -39,7 +43,7 @@ public sealed class Settings
         try
         {
             if (File.Exists(FilePath))
-                return JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings();
+                { var st = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings(); st.Display ??= new(); st.Display.Normalize(); return st; }
         }
         catch { }
         return new Settings();

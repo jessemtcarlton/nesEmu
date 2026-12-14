@@ -9,16 +9,6 @@ public sealed partial class DisplayControl
     bool _rightDown;
 
     /// <summary>Where the NES image is drawn inside the control (scaling / letterbox).</summary>
-    public Rectangle DestRect()
-    {
-        int cw = ClientSize.Width, ch = ClientSize.Height;
-        if (cw <= 0 || ch <= 0) return Rectangle.Empty;
-        double s = Math.Min(cw / (double)Ppu.Width, ch / (double)Ppu.Height);
-        if (IntegerScaling) s = Math.Max(1, Math.Floor(s));
-        int w = (int)(Ppu.Width * s), h = (int)(Ppu.Height * s);
-        return new Rectangle((cw - w) / 2, (ch - h) / 2, w, h);
-    }
-
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public bool ZapperActive
     {
@@ -34,10 +24,9 @@ public sealed partial class DisplayControl
     void Aim(Point p)
     {
         var z = _host.Nes.Zapper;
-        var d = DestRect();
-        if (_rightDown || d.Width <= 0 || !d.Contains(p)) { z.AimX = z.AimY = -1; return; }
-        z.AimX = Math.Clamp((p.X - d.X) * Ppu.Width / d.Width, 0, Ppu.Width - 1);
-        z.AimY = Math.Clamp((p.Y - d.Y) * Ppu.Height / d.Height, 0, Ppu.Height - 1);
+        // ClientToNes accounts for aspect, integer scaling and overscan cropping.
+        if (_rightDown || !ClientToNes(p, out int nx, out int ny)) { z.AimX = z.AimY = -1; return; }
+        z.AimX = nx; z.AimY = ny;
     }
 
     protected override void OnMouseMove(MouseEventArgs e) { base.OnMouseMove(e); if (_zapper) Aim(e.Location); }

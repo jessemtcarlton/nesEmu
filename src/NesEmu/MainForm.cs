@@ -3,7 +3,7 @@ using NesEmu.Viewers;
 
 namespace NesEmu;
 
-public sealed class MainForm : Form
+public sealed partial class MainForm : Form
 {
     public readonly EmulatorHost Host;
     readonly Settings _settings;
@@ -37,7 +37,7 @@ public sealed class MainForm : Form
         KeyPreview = true;
         AllowDrop = true;
 
-        _display = new DisplayControl(host) { Dock = DockStyle.Fill, IntegerScaling = settings.IntegerScaling, ShowFps = settings.ShowFps };
+        _display = new DisplayControl(host) { Dock = DockStyle.Fill, Options = settings.Display, ShowFps = settings.ShowFps };
         Controls.Add(_display);
         BuildMenu();
         Controls.Add(_menu);
@@ -103,6 +103,7 @@ public sealed class MainForm : Form
         file.DropDownItems.Add(slotMenu);
         file.DropDownItems.Add(BatteryMenu.Build(this, Host, t => _statusLabel.Text = t));
         file.DropDownItems.Add(new ToolStripSeparator());
+        AddScreenshotMenu(file);
         file.DropDownItems.Add(new ToolStripMenuItem("E&xit", null, (_, _) => Close()));
         file.DropDownOpening += (_, _) => RebuildRecent();
 
@@ -169,11 +170,12 @@ public sealed class MainForm : Form
         }
         view.DropDownItems.Add(scale);
         _integer.Checked = _settings.IntegerScaling;
-        _integer.Click += (_, _) => { _display.IntegerScaling = _integer.Checked; _settings.IntegerScaling = _integer.Checked; _display.Invalidate(); };
+        _integer.Click += (_, _) => UpdateDisplay(o => o.IntegerScaling = _integer.Checked);
         _showFps.Checked = _settings.ShowFps;
         _showFps.Click += (_, _) => { _display.ShowFps = _showFps.Checked; _settings.ShowFps = _showFps.Checked; _display.Invalidate(); };
         view.DropDownItems.Add(_integer);
         view.DropDownItems.Add(_showFps);
+        BuildDisplayMenu(view);
         view.DropDownItems.Add(PaletteUi.BuildMenu(this, _settings));
         var noLimit = new ToolStripMenuItem("Remove &sprite limit (reduce flicker)") { CheckOnClick = true, Checked = _settings.RemoveSpriteLimit };
         Host.RemoveSpriteLimit = _settings.RemoveSpriteLimit;
@@ -282,6 +284,7 @@ public sealed class MainForm : Form
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
+        if (HandleDisplayKey(keyData)) return true;
         if (keyData == Keys.P) { TogglePause(); return true; }
         if (keyData == Keys.Oemtilde || keyData == (Keys.Shift | Keys.Tab)) { ToggleFastForward(); return true; }
         if (keyData >= Keys.D0 && keyData <= Keys.D9) { SelectSlot(keyData - Keys.D0); return true; }
@@ -315,7 +318,7 @@ public sealed class MainForm : Form
         _settings.Scale = s;
         foreach (var (k, it) in _scaleItems) it.Checked = k == s;
         if (WindowState == FormWindowState.Normal)
-            ClientSize = new Size(256 * s, 240 * s + _menu.Height + _statusBar.Height);
+            ClientSize = ScaledClientSize(s);
     }
 
     // ------------------------------------------------------------------ ROMs

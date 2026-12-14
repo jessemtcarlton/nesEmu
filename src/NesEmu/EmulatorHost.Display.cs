@@ -1,0 +1,25 @@
+using NesCore;
+
+namespace NesEmu;
+
+public sealed partial class EmulatorHost
+{
+    /// <summary>9-bit color indices of the last completed frame (valid when <see cref="FrontIdxValid"/>); copy under FrontLock.</summary>
+    public readonly ushort[] FrontIdx = new ushort[Ppu.Width * Ppu.Height];
+    /// <summary>NTSC carrier phase (see Ppu.ColorPhase) that goes with <see cref="FrontIdx"/>.</summary>
+    public int FrontPhase;
+    public bool FrontIdxValid;
+
+    /// <summary>Called under FrontLock right after Front is filled.</summary>
+    void CopyFrontExtras()
+    {
+        var ppu = Nes.Ppu;
+        if (ppu.CaptureIndices)
+        {
+            Buffer.BlockCopy(ppu.IndexBuffer, 0, FrontIdx, 0, FrontIdx.Length * 2);
+            FrontPhase = ppu.ColorPhase;
+            FrontIdxValid = true;
+        }
+        else FrontIdxValid = false;
+    }
+}

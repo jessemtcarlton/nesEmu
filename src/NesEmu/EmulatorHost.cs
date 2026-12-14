@@ -97,7 +97,7 @@ public sealed partial class EmulatorHost : IDisposable
             if (!File.Exists(path)) throw new FileNotFoundException("Slot " + slot + " is empty");
             Nes.LoadState(File.ReadAllBytes(path));
             ResetRewind();
-            lock (FrontLock) Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4);
+            lock (FrontLock) { Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4); CopyFrontExtras(); }
         }
         _audio?.Clear();
     }
@@ -196,7 +196,10 @@ public sealed partial class EmulatorHost : IDisposable
             {
                 _skipRun = 0; lastPresent = tr;
                 lock (FrontLock)
+                {
                     Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4);
+                    CopyFrontExtras();
+                }
             }
             else { _skipRun++; Interlocked.Increment(ref FramesSkipped); }
             if (!frameDone) { FrameReady?.Invoke(); continue; } // stopped mid-frame by the debugger
