@@ -842,9 +842,9 @@
     },
     "test:mmc5test/mmc5test.nes": {
       "mapper": 5,
-      "600": "97c09118:ddc3ded7",
-      "1800": "2988952d:d1a2fb25",
-      "3000": "aff16c07:8b9e975d"
+      "600": "97c09118:9b4aa0bd",
+      "1800": "2988952d:dc5d085d",
+      "3000": "aff16c07:4883b47d"
     },
     "test:mmc5test_v2/mmc5test.nes": {
       "mapper": 5,
@@ -1044,8 +1044,8 @@
     "test:other/PCM.demo.wgraphics.nes": {
       "mapper": 2,
       "600": "ee35ffb3:f9c43e84",
-      "1800": "7610cb79:82552853",
-      "3000": "efc98c34:cf0b5e34"
+      "1800": "d7da4b79:82552853",
+      "3000": "a17ed334:cf0b5e34"
     },
     "test:other/RasterChromaLuma.NES": {
       "mapper": 0,

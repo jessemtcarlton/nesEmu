@@ -18,9 +18,13 @@ public sealed partial class Ppu
     [NonState] public readonly ushort[] IndexBuffer = new ushort[Width * Height];
     /// <summary>Called at scanline 240 dot 0 (the point where Mesen 2 raises its endFrame event), mid-CPU-cycle; used by the differential-test harness. Null = no cost.</summary>
     [NonState] public Action? FrameEndHook;
+    /// <summary>Called at scanline 241 dot 0 (where Mesen 2 polls input: its default InputScanline), mid-CPU-cycle; used by the differential-test harness to change pad state at the same point. Null = no cost.</summary>
+    [NonState] public Action? InputPollHook;
     /// <summary>NTSC subcarrier phase (in master clocks, 0..11) of scanline 0 of the current frame; each scanline adds 8.</summary>
     public int ColorPhase => _odd ? 8 : 0;
     public long FrameCount;
+    /// <summary>The pre-render line's last dot was skipped (odd frame): line 0 then has no dot-0 pattern-address blip.</summary>
+    bool _lastDotSkipped;
     public int Scanline, Dot;
 
     public readonly byte[] Oam = new byte[256];
@@ -156,12 +160,21 @@ public sealed partial class Ppu
                 }
                 RenderDot(sl, dot, false);
             }
+            else if (_rend2)
+            {
+                // dot 0 (idle): the address bus carries the pattern address of the tile named by the dummy nametable
+                // fetches at the end of the previous line (BG low byte, fetched for real at dot 5); not on line 0 when the
+                // pre-render line's last dot was skipped (Mesen 2 ProcessScanlineFirstCycle). An MMC3 sees the A12 blip.
+                if (sl != 0 || !_lastDotSkipped)
+                    _nes.Mapper.PpuAddressChanged((ushort)((_ntByte << 4) | (V >> 12) | ((Ctrl & 0x10) << 8)));
+            }
+            if (sl == 0 && dot == 0) _lastDotSkipped = false;
         }
         else if (sl == _preLine)
         {
             if (dot == 1) Status &= 0x1F;
             if (dot != 0) RenderDot(sl, dot, true);
-            if (dot == 339 && _odd && !_pal && _rend1) Dot = 340;
+            if (dot == 339 && _odd && !_pal && _rend1) { Dot = 340; _lastDotSkipped = true; }
         }
         else if (sl == 241 && dot == 1)
         {
@@ -169,6 +182,7 @@ public sealed partial class Ppu
             _preventVbl = false;
             FrameCount++;
         }
+        else if (sl == 241 && dot == 0) InputPollHook?.Invoke();
         else if (sl == 240 && dot == 0)
         {
             // vblank: the address bus goes back to V (Mesen 2 sets it at scanline 240; an MMC3 then sees no new A12 rise

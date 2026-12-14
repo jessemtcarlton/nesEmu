@@ -10,9 +10,10 @@ public class Mapper004 : BankedMapper
     protected int _sel;
     int _latch, _counter;
     bool _reload, _irqEnabled, _irq;
-    const int A12MinLowDots = 10;
-    long PpuTime => PpuDotTime;
+    /// <summary>M2 (CPU) cycles A12 must have been low for a rise to clock the counter.</summary>
+    const int A12MinLowCycles = 3;
     bool _a12High;
+    /// <summary>CPU cycle (Nes.CycleCount) at which A12 last went low.</summary>
     long _a12LowCycle = -100;
 
     public Mapper004(Nes nes, Cartridge cart) : base(nes, cart) { NewIrqBehavior = cart.SubMapper != 4; Init(); }
@@ -105,7 +106,9 @@ public class Mapper004 : BankedMapper
     }
 
     /// <summary>
-    /// Rising A12 edge clocks the counter only if A12 was low for at least 3 CPU cycles (the MMC3's M2 filter).
+    /// Rising A12 edge clocks the counter only if A12 was low for at least 3 CPU cycles (the MMC3's M2 filter), counted
+    /// in whole M2 cycles as Mesen 2 does: the 8-9 dots from the dot-337 nametable fetch to the next line's first pattern
+    /// fetch span 2 or 3 cycle boundaries depending on the CPU/PPU phase (Wario's Woods' first line after enabling rendering).
     /// Sprite fetch groups interleave $2xxx garbage fetches (A12 low, ~4 dots) with $1xxx pattern fetches, which
     /// stays under the threshold, so only the real once-per-scanline edge counts.
     /// </summary>
@@ -116,13 +119,13 @@ public class Mapper004 : BankedMapper
             if (!_a12High)
             {
                 _a12High = true;
-                if (PpuTime - _a12LowCycle >= A12MinLowDots) ClockCounter();
+                if (Nes.CycleCount - _a12LowCycle >= A12MinLowCycles) ClockCounter();
             }
         }
         else if (_a12High)
         {
             _a12High = false;
-            _a12LowCycle = PpuTime;
+            _a12LowCycle = Nes.CycleCount;
         }
     }
 
