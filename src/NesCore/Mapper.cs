@@ -102,6 +102,19 @@ public abstract class Mapper
         return page * 0x400 + off;
     }
 
+    // ---------------- debugger address mapping ----------------
+    /// <summary>
+    /// Offset into the PRG ROM image that CPU address <paramref name="addr"/> currently reads, or -1 if it is not PRG ROM
+    /// (RAM, registers, PRG RAM, open bus). Default: fixed mapping for boards with at most 32KB PRG; bank-switched boards
+    /// derived from BankedMapper report their current bank. Used by the symbol table, CDL and disassembler.
+    /// </summary>
+    public virtual int CpuToPrgOffset(ushort addr)
+        => addr >= 0x8000 && Cart.Prg.Length > 0 && Cart.Prg.Length <= 0x8000 ? (addr - 0x8000) % Cart.Prg.Length : -1;
+
+    /// <summary>Offset into CHR ROM that PPU address addr ($0000-$1FFF) currently reads, or -1 (CHR RAM / unknown).</summary>
+    public virtual int PpuToChrOffset(ushort addr)
+        => addr < 0x2000 && !Cart.ChrIsRam && Cart.Chr.Length > 0 && Cart.Chr.Length <= 0x2000 ? addr % Cart.Chr.Length : -1;
+
     // ---------------- helpers ----------------
     protected int PrgRamRead(ushort addr) => PrgRam[(addr - 0x6000) % PrgRam.Length];
     protected void PrgRamWrite(ushort addr, byte v) => PrgRam[(addr - 0x6000) % PrgRam.Length] = v;

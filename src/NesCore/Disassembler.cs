@@ -42,26 +42,44 @@ public static class Disassembler
         "mfmfzzzzimimaaaa" +
         "rgigssssididbbbb";
 
+    /// <summary>Instruction length in bytes for an opcode.</summary>
+    public static int Length(byte op) => Modes[op] switch { 'i' or 'A' => 1, 'm' or 'z' or 's' or 't' or 'f' or 'g' or 'r' => 2, _ => 3 };
+
+    /// <summary>True for (zp,X) / (zp),Y instructions (their data access is an indirect read/write).</summary>
+    public static bool IsIndirectData(byte op) => Modes[op] is 'f' or 'g';
+
+    /// <summary>True if the opcode is an unofficial one (nestest '*' prefix).</summary>
+    public static bool IsUnofficial(byte op) => Names[op][0] == '*';
+
     public static string Disassemble(Func<ushort, byte> peek, ushort addr, out int length)
+        => Disassemble(peek, addr, out length, null);
+
+    /// <summary>
+    /// Disassembles one instruction. When <paramref name="sym"/> is given it is asked for a label for every address
+    /// operand (zero page, absolute, indexed, indirect and branch targets); null = print $hex.
+    /// </summary>
+    public static string Disassemble(Func<ushort, byte> peek, ushort addr, out int length, Func<ushort, string?>? sym)
     {
         byte op = peek(addr);
         char mode = Modes[op];
         string name = Names[op];
+        string Z(int v) => sym?.Invoke((ushort)v) ?? $"${v:X2}";
+        string A(int v) => sym?.Invoke((ushort)v) ?? $"${v:X4}";
         switch (mode)
         {
             case 'i': length = 1; return name;
             case 'A': length = 1; return name + " A";
             case 'm': length = 2; return $"{name} #${peek((ushort)(addr + 1)):X2}";
-            case 'z': length = 2; return $"{name} ${peek((ushort)(addr + 1)):X2}";
-            case 's': length = 2; return $"{name} ${peek((ushort)(addr + 1)):X2},X";
-            case 't': length = 2; return $"{name} ${peek((ushort)(addr + 1)):X2},Y";
-            case 'f': length = 2; return $"{name} (${peek((ushort)(addr + 1)):X2},X)";
-            case 'g': length = 2; return $"{name} (${peek((ushort)(addr + 1)):X2}),Y";
+            case 'z': length = 2; return $"{name} {Z(peek((ushort)(addr + 1)))}";
+            case 's': length = 2; return $"{name} {Z(peek((ushort)(addr + 1)))},X";
+            case 't': length = 2; return $"{name} {Z(peek((ushort)(addr + 1)))},Y";
+            case 'f': length = 2; return $"{name} ({Z(peek((ushort)(addr + 1)))},X)";
+            case 'g': length = 2; return $"{name} ({Z(peek((ushort)(addr + 1)))}),Y";
             case 'r':
             {
                 length = 2;
                 ushort target = (ushort)(addr + 2 + (sbyte)peek((ushort)(addr + 1)));
-                return $"{name} ${target:X4}";
+                return $"{name} {A(target)}";
             }
             default:
             {
@@ -69,10 +87,10 @@ public static class Disassembler
                 int v = peek((ushort)(addr + 1)) | peek((ushort)(addr + 2)) << 8;
                 return mode switch
                 {
-                    'j' => $"{name} (${v:X4})",
-                    'b' => $"{name} ${v:X4},X",
-                    'd' => $"{name} ${v:X4},Y",
-                    _ => $"{name} ${v:X4}",
+                    'j' => $"{name} ({A(v)})",
+                    'b' => $"{name} {A(v)},X",
+                    'd' => $"{name} {A(v)},Y",
+                    _ => $"{name} {A(v)}",
                 };
             }
         }

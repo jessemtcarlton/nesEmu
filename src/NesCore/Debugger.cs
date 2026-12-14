@@ -4,17 +4,31 @@ namespace NesCore;
 
 public enum BreakKind { None, User, Breakpoint, Watch, Step, Cursor, Nmi, Irq, Brk, Scanline, Frame }
 
-public sealed class Breakpoint
+/// <summary>Common state of breakpoints and watchpoints: optional condition, hit counting and logpoint message.</summary>
+public abstract class BreakItem
 {
-    public ushort Address;
     public bool Enabled = true;
+    /// <summary>Condition expression text ("" = always). Set through <see cref="Debugger.SetCondition"/>.</summary>
+    public string Condition { get; internal set; } = "";
+    /// <summary>Logpoint message ("" = a normal breakpoint). Set through <see cref="Debugger.SetLogMessage"/>.</summary>
+    public string LogMessage { get; internal set; } = "";
+    /// <summary>Only stop once <see cref="HitCount"/> has reached this value (0/1 = every hit).</summary>
+    public int BreakAfter;
+    /// <summary>Number of times the condition held (incremented even while still counting down BreakAfter).</summary>
+    public int HitCount;
+    internal DebugExpr? Expr;
+    internal Func<ExprEnv, string>? Msg;
 }
 
-public sealed class Watchpoint
+public sealed class Breakpoint : BreakItem
+{
+    public ushort Address;
+}
+
+public sealed class Watchpoint : BreakItem
 {
     public ushort Start, End;
     public bool Read, Write = true;
-    public bool Enabled = true;
 }
 
 /// <summary>
@@ -65,7 +79,157 @@ public sealed class Debugger
     StreamWriter? _trace;
     public bool Tracing => _trace != null;
 
-    public Debugger(Nes nes) { _nes = nes; }
+    // symbols / code-data logger / log pane
+    public Symbols Symbols { get; }
+    /// <summary>Code/data log for the current cartridge (null until created; recording only while <see cref="CdlLogging"/>).</summary>
+    public Cdl? Cdl { get; private set; }
+    public bool CdlLogging => Cdl is { Logging: true };
+    Cartridge? _cart;
+    readonly ExprEnv _env = new();
+    int _curPc, _curEnd; bool _curInd;
+    readonly List<string> _log = new();
+    /// <summary>Incremented whenever a logpoint line is added or the log is cleared.</summary>
+    public int LogVersion { get; private set; }
+    const int MaxLog = 2000;
+
+    public Debugger(Nes nes)
+    {
+        _nes = nes; _env.Nes = nes;
+        Symbols = new Symbols(nes);
+        CartChanged();
+    }
+
+    /// <summary>Called when the loaded cartridge object changed (new ROM): reloads symbol files and drops the CDL.</summary>
+    void CartChanged()
+    {
+        _cart = _nes.Cart;
+        StopCdl();
+        Cdl = null;
+        Symbols.Clear();
+        if (_cart != null && !string.IsNullOrEmpty(_cart.Path)) Symbols.LoadForRom(_cart.Path);
+        foreach (var b in _bps) Recompile(b);
+        foreach (var w in _watch) Recompile(w);
+    }
+
+    // ------------------------------------------------------------------ conditions / logpoints
+
+    int? Resolve(string name) => Symbols.Resolve(name);
+
+    /// <summary>Sets (or clears with "") the condition expression. Throws <see cref="ExprException"/> on a syntax error.</summary>
+    public void SetCondition(BreakItem item, string text)
+    {
+        text = text.Trim();
+        item.Expr = text.Length == 0 ? null : DebugExpr.Parse(text, Resolve);
+        item.Condition = text;
+    }
+
+    /// <summary>Sets (or clears with "") a logpoint message with {expr} / {expr:X2} placeholders. A logpoint never stops.</summary>
+    public void SetLogMessage(BreakItem item, string text)
+    {
+        item.Msg = text.Length == 0 ? null : DebugExpr.CompileMessage(text, Resolve);
+        item.LogMessage = text;
+    }
+
+    void Recompile(BreakItem b)
+    {
+        try { if (b.Condition.Length > 0) b.Expr = DebugExpr.Parse(b.Condition, Resolve); } catch (ExprException) { b.Expr = null; }
+        try { if (b.LogMessage.Length > 0) b.Msg = DebugExpr.CompileMessage(b.LogMessage, Resolve); } catch (ExprException) { b.Msg = null; }
+    }
+
+    public void ResetHitCounts() { foreach (var b in _bps) b.HitCount = 0; foreach (var w in _watch) w.HitCount = 0; }
+
+    /// <summary>Evaluates condition / hit count / logpoint. True = stop.</summary>
+    bool ShouldBreak(BreakItem b, int address, int value, bool write)
+    {
+        if (b.Expr != null)
+        {
+            _env.Address = address; _env.Value = value; _env.IsWrite = write;
+            try { if (!b.Expr.EvalBool(_env)) return false; } catch { return false; }
+        }
+        b.HitCount++;
+        if (b.BreakAfter > 1 && b.HitCount < b.BreakAfter) return false;
+        if (b.Msg != null)
+        {
+            _env.Address = address; _env.Value = value; _env.IsWrite = write;
+            try { AddLog(b.Msg(_env)); } catch { }
+            return false;
+        }
+        return true;
+    }
+
+    public void AddLog(string line)
+    {
+        lock (_log) { _log.Add(line); if (_log.Count > MaxLog) _log.RemoveRange(0, _log.Count - MaxLog); LogVersion++; }
+    }
+
+    public string[] LogSnapshot() { lock (_log) return _log.ToArray(); }
+    public void ClearLog() { lock (_log) { _log.Clear(); LogVersion++; } }
+
+    // ------------------------------------------------------------------ code / data logger
+
+    /// <summary>Creates the CDL for the current ROM if needed and starts recording.</summary>
+    public Cdl StartCdl()
+    {
+        if (!_nes.IsLoaded) throw new InvalidOperationException("No ROM loaded");
+        Cdl ??= new Cdl(_nes);
+        Cdl.Logging = true;
+        _nes.CdlHook = Cdl;
+        Rebuild();
+        return Cdl;
+    }
+
+    public void StopCdl()
+    {
+        if (Cdl != null) Cdl.Logging = false;
+        _nes.CdlHook = null;
+        Rebuild();
+    }
+
+    /// <summary>Replaces the CDL contents from a file (FCEUX format).</summary>
+    public void LoadCdl(string path)
+    {
+        Cdl ??= new Cdl(_nes);
+        Cdl.Load(path);
+    }
+
+    // ------------------------------------------------------------------ symbol-aware disassembly
+
+    /// <summary>
+    /// Disassembles at addr using labels for operands and (when a CDL exists) shows runs of known data bytes as ".db".
+    /// </summary>
+    public string Disassemble(ushort addr, out int len)
+    {
+        var cdl = Cdl;
+        if (cdl != null && addr >= 0x8000)
+        {
+            var m = _nes.Mapper;
+            int off = m.CpuToPrgOffset(addr);
+            if (off >= 0 && !cdl.IsCode(off) && cdl.IsData(off))
+            {
+                int n = 1;
+                while (n < 8 && addr + n < 0x10000 && off + n < cdl.Prg.Length && m.CpuToPrgOffset((ushort)(addr + n)) == off + n
+                       && !cdl.IsCode(off + n) && cdl.IsData(off + n) && Symbols.Find((ushort)(addr + n)) == null) n++;
+                var sb = new StringBuilder(".db ");
+                for (int i = 0; i < n; i++) { if (i > 0) sb.Append(','); sb.Append('$').Append(_nes.Peek((ushort)(addr + i)).ToString("X2")); }
+                len = n;
+                return sb.ToString();
+            }
+        }
+        return Disassembler.Disassemble(_nes.Peek, addr, out len, Symbols.Count == 0 ? null : a => Symbols.Label(a));
+    }
+
+    /// <summary>Resolves "label", "$hex" or "hex" to a CPU address.</summary>
+    public bool TryParseAddress(string text, out ushort addr)
+    {
+        text = text.Trim(); addr = 0;
+        if (text.Length == 0) return false;
+        string h = text.TrimStart('$');
+        if (int.TryParse(h, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out int v) && v >= 0 && v <= 0xFFFF && (text[0] == '$' || Symbols.Resolve(text) == null))
+        { addr = (ushort)v; return true; }
+        int? r = Symbols.Resolve(text);
+        if (r != null) { addr = (ushort)r.Value; return true; }
+        return false;
+    }
 
     // ------------------------------------------------------------------ configuration
 
@@ -102,20 +266,22 @@ public sealed class Debugger
         Array.Clear(_exec);
         foreach (var b in _bps) if (b.Enabled) _exec[b.Address] = true;
         _watchArr = _watch.Where(w => w.Enabled && (w.Read || w.Write)).ToArray();
-        _nes.DbgWatch = _watchArr.Length > 0;
+        _nes.DbgWatch = _watchArr.Length > 0 || CdlLogging;
     }
 
-    internal void OnDetach() { _nes.DbgWatch = false; StopTrace(); }
+    internal void OnDetach() { _nes.DbgWatch = false; _nes.CdlHook = null; if (Cdl != null) Cdl.Logging = false; StopTrace(); }
 
     // ------------------------------------------------------------------ watchpoints (called from the bus)
 
     internal void OnAccess(ushort addr, byte value, bool write)
     {
+        if (!write && addr >= 0x8000 && CdlLogging && !(addr >= _curPc && addr <= _curEnd)) Cdl!.MarkData(addr, _curInd);
         if (_watchHit) return;
         foreach (var w in _watchArr)
         {
             if (addr < w.Start || addr > w.End) continue;
             if (write ? !w.Write : !w.Read) continue;
+            if (!ShouldBreak(w, addr, value, write)) continue;
             _watchHit = true;
             _watchText = $"Watchpoint: {(write ? "write" : "read")} ${addr:X4} = ${value:X2}";
             return;
@@ -196,6 +362,7 @@ public sealed class Debugger
     {
         if (Broken) return false;
         var nes = _nes; var cpu = nes.Cpu; var ppu = nes.Ppu;
+        if (nes.Cart != _cart) CartChanged();
         long frame = ppu.FrameCount;
         int skip = _skipPc; _skipPc = -1;
         _watchHit = false;
@@ -205,7 +372,11 @@ public sealed class Debugger
             ushort pc = cpu.PC;
             if (pc != skip)
             {
-                if (_exec[pc]) { Stop(BreakKind.Breakpoint, $"Breakpoint at ${pc:X4}"); return false; }
+                if (_exec[pc])
+                {
+                    var bp = FindBreakpoint(pc);
+                    if (bp != null && bp.Enabled && ShouldBreak(bp, pc, 0, false)) { Stop(BreakKind.Breakpoint, $"Breakpoint at ${pc:X4}"); return false; }
+                }
                 if (pc == _runTo) { Stop(BreakKind.Cursor, $"Run to cursor ${pc:X4}"); return false; }
             }
             skip = -1;
@@ -216,7 +387,17 @@ public sealed class Debugger
             if (BreakOnBrk && op == 0x00) { Stop(BreakKind.Brk, $"BRK at ${pc:X4}"); return false; }
 
             if (_trace != null) WriteTrace();
+            bool cdl = CdlLogging;
+            byte cop = 0;
+            if (cdl)
+            {
+                cop = nes.Peek(pc);
+                int clen = Disassembler.Length(cop);
+                _curPc = pc; _curEnd = pc + clen; _curInd = Disassembler.IsIndirectData(cop);
+                Cdl!.MarkCode(pc, clen);
+            }
             cpu.Step();
+            if (cdl && cop == 0x6C) Cdl!.MarkIndirectCode(cpu.PC);
 
             bool stopped = false;
             if (cpu.IntrKind != 0)

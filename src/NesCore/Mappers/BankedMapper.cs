@@ -61,6 +61,9 @@ public abstract class BankedMapper : Mapper
     /// <summary>Hook for registers in $6000-$7FFF (NINA-001).</summary>
     protected virtual void WriteLowReg(ushort addr, byte value) { }
 
+    public override int CpuToPrgOffset(ushort addr) => addr >= 0x8000 ? PrgMap[(addr >> 13) & 3] + (addr & 0x1FFF) : -1;
+    public override int PpuToChrOffset(ushort addr) => addr < 0x2000 && !Cart.ChrIsRam ? ChrMap[(addr >> 10) & 7] + (addr & 0x3FF) : -1;
+
     protected byte ChrRaw(ushort addr) => Cart.Chr[ChrMap[(addr >> 10) & 7] + (addr & 0x3FF)];
     public override byte ChrRead(ushort addr) => ChrRaw(addr);
     public override byte ChrPeek(ushort addr) => ChrRaw(addr);
