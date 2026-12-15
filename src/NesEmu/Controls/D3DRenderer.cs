@@ -27,6 +27,8 @@ public sealed class GpuFrame
     /// <summary>Premultiplied HUD image drawn at (4, 4), or null.</summary>
     public uint[]? Hud;
     public int HudW, HudH;
+    /// <summary>HUD position in view pixels (4, 4 at 96 DPI, scaled with the view's DPI).</summary>
+    public int HudX = 4, HudY = 4;
     public bool HudChanged;
 }
 
@@ -47,6 +49,7 @@ public sealed unsafe class D3DRenderer : IDisposable
     readonly ID3D11Device _dev;
     readonly ID3D11DeviceContext _ctx;
     readonly IDXGISwapChain2 _sc;
+    readonly IDXGISwapChain3? _sc3;
     readonly IntPtr _waitable;
     readonly bool _tearingSupported;
     readonly SwapChainFlags _scFlags;
@@ -58,6 +61,15 @@ public sealed unsafe class D3DRenderer : IDisposable
     readonly ID3D11BlendState _premul;
     readonly ID3D11RasterizerState _rs;
     Tex? _frameTex, _ntscTex, _ovTex, _hudTex;
+    readonly ID3D11PixelShader _hdrPs;
+    ID3D11Texture2D? _sdrTex;            // HDR: the frame is drawn here (8-bit sRGB, as in SDR), then converted to the back buffer
+    ID3D11RenderTargetView? _sdrRtv;
+    ID3D11ShaderResourceView? _sdrSrv;
+    int _sdrW, _sdrH;
+    bool _hdr;                           // the swap chain is FP16 scRGB
+    float _hdrScale = 1;                 // SDR white level / 80 nits
+    int _wantHdr = -1;                   // pending output mode from the UI thread (-1 none, 0 SDR, 1 HDR)
+    float _wantScale = 1;
     int _w, _h, _pendW, _pendH;
     bool _disposed;
     public string AdapterName { get; }
@@ -75,7 +87,7 @@ public sealed unsafe class D3DRenderer : IDisposable
 
     /// <summary>Compiled shader bytecode, shared by every renderer instance (compiled once per process).</summary>
     static Dictionary<int, byte[]>? _psCode;
-    static byte[]? _vsCode;
+    static byte[]? _vsCode, _hdrCode;
     static readonly object CompileLock = new();
     public static double CompileMs { get; private set; }
 
@@ -94,6 +106,7 @@ public sealed unsafe class D3DRenderer : IDisposable
                 if (vs == null) vs = Compile(src, "VSMain", "vs_4_0", p);
                 ps[p] = Compile(src, "PSMain", "ps_4_0", p);
             }
+            _hdrCode = Compile(HdrOutput.Hlsl, "PSMain", "ps_4_0", -1);
             _vsCode = vs; _psCode = ps;
             CompileMs = sw.Elapsed.TotalMilliseconds;
         }
@@ -133,7 +146,10 @@ public sealed unsafe class D3DRenderer : IDisposable
             Scaling = Scaling.Stretch, SwapEffect = SwapEffect.FlipDiscard, AlphaMode = AlphaMode.Ignore, Flags = _scFlags,
         };
         using (var sc1 = factory.CreateSwapChainForHwnd(_dev, hwnd, desc, null, null))
+        {
             _sc = sc1.QueryInterface<IDXGISwapChain2>();
+            _sc3 = sc1.QueryInterfaceOrNull<IDXGISwapChain3>();
+        }
         factory.MakeWindowAssociation(hwnd, WindowAssociationFlags.IgnoreAll); // F11 / Alt+Enter are the app's (borderless fullscreen)
         _sc.MaximumFrameLatency = 1;
         _waitable = _sc.FrameLatencyWaitableObject;
@@ -141,6 +157,7 @@ public sealed unsafe class D3DRenderer : IDisposable
 
         _vs = _dev.CreateVertexShader(_vsCode!);
         foreach (var (id, code) in _psCode!) _ps[id] = _dev.CreatePixelShader(code);
+        _hdrPs = _dev.CreatePixelShader(_hdrCode!);
         _cb = _dev.CreateBuffer(64, BindFlags.ConstantBuffer, ResourceUsage.Dynamic, CpuAccessFlags.Write);
         _linear = _dev.CreateSamplerState(new SamplerDescription(Filter.MinMagMipLinear, TextureAddressMode.Clamp, 0, 1, ComparisonFunction.Never, 0, 0));
         var bd = new BlendDescription();
@@ -177,9 +194,136 @@ public sealed unsafe class D3DRenderer : IDisposable
         _ctx.OMSetRenderTargets((ID3D11RenderTargetView)null!, null);
         _rtv?.Dispose(); _rtv = null;
         _ctx.Flush();
-        _sc.ResizeBuffers(3, (uint)w, (uint)h, Format.B8G8R8A8_UNorm, _scFlags).CheckError();
+        _sc.ResizeBuffers(3, (uint)w, (uint)h, BackFormat, _scFlags).CheckError();
         _w = w; _h = h;
         CreateRtv();
+    }
+
+    // ------------------------------------------------------------------ HDR output
+    Format BackFormat => _hdr ? Format.R16G16B16A16_Float : Format.B8G8R8A8_UNorm;
+
+    /// <summary>The swap chain is FP16 scRGB (the monitor is in HDR mode and HDR output is allowed).</summary>
+    public bool HdrActive => _hdr;
+    /// <summary>SDR white level the HDR pass maps sRGB white to (nits), when <see cref="HdrActive"/>.</summary>
+    public double HdrWhiteNits => _hdrScale * 80.0;
+    /// <summary>Why HDR output is not used although requested (colour space unsupported, error), or null.</summary>
+    public string? HdrError { get; private set; }
+
+    /// <summary>
+    /// Requests the output mode (UI thread): HDR = FP16 scRGB swap chain with sRGB white at <paramref name="whiteNits"/>,
+    /// otherwise the 8-bit sRGB swap chain. Applied before the next draw.
+    /// </summary>
+    public void SetOutput(bool hdr, double whiteNits)
+    {
+        Volatile.Write(ref _wantScale, (float)(Math.Clamp(whiteNits, 1, 10000) / 80.0));
+        Volatile.Write(ref _wantHdr, hdr ? 1 : 0);
+    }
+
+    /// <summary>Applies a pending <see cref="SetOutput"/> now (under <see cref="Lock"/>; no present). For --hdrtest.</summary>
+    public bool ApplyOutputNow()
+    {
+        lock (Lock) { if (_disposed) return false; ApplyOutput(); return HdrError == null; }
+    }
+
+    void ApplyOutput()
+    {
+        int want = Interlocked.Exchange(ref _wantHdr, -1);
+        if (want < 0) return;
+        _hdrScale = Volatile.Read(ref _wantScale);
+        bool hdr = want == 1;
+        HdrError = null;
+        if (hdr && _sc3 == null) { HdrError = "IDXGISwapChain3 unavailable"; hdr = false; }
+        if (hdr == _hdr) return;
+        _ctx.OMSetRenderTargets((ID3D11RenderTargetView)null!, null);
+        _rtv?.Dispose(); _rtv = null;
+        _ctx.Flush();
+        bool old = _hdr;
+        _hdr = hdr;
+        // same swap chain (keeps the frame-latency waitable object and the tearing flag), new back buffer format
+        var r = _sc.ResizeBuffers(3, (uint)_w, (uint)_h, BackFormat, _scFlags);
+        if (r.Failure) { HdrError = "ResizeBuffers " + r; _hdr = old; _sc.ResizeBuffers(3, (uint)_w, (uint)_h, BackFormat, _scFlags).CheckError(); }
+        var cs = _hdr ? ColorSpaceType.RgbFullG10NoneP709 : ColorSpaceType.RgbFullG22NoneP709;
+        if (_sc3 != null)
+        {
+            if (_hdr && (_sc3.CheckColorSpaceSupport(cs) & SwapChainColorSpaceSupportFlags.Present) == 0)
+            {
+                HdrError = "scRGB colour space not supported for presentation";
+                _hdr = false;
+                _sc.ResizeBuffers(3, (uint)_w, (uint)_h, BackFormat, _scFlags).CheckError();
+                cs = ColorSpaceType.RgbFullG22NoneP709;
+            }
+            _sc3.SetColorSpace1(cs);
+        }
+        CreateRtv();
+        if (!_hdr) FreeIntermediate();
+    }
+
+    void FreeIntermediate()
+    {
+        _sdrSrv?.Dispose(); _sdrRtv?.Dispose(); _sdrTex?.Dispose();
+        _sdrSrv = null; _sdrRtv = null; _sdrTex = null; _sdrW = _sdrH = 0;
+    }
+
+    ID3D11RenderTargetView EnsureIntermediate(int w, int h)
+    {
+        if (_sdrRtv != null && _sdrW == w && _sdrH == h) return _sdrRtv;
+        FreeIntermediate();
+        _sdrTex = _dev.CreateTexture2D(new Texture2DDescription(Format.B8G8R8A8_UNorm, (uint)w, (uint)h, 1, 1,
+            BindFlags.RenderTarget | BindFlags.ShaderResource, ResourceUsage.Default, CpuAccessFlags.None));
+        _sdrRtv = _dev.CreateRenderTargetView(_sdrTex);
+        _sdrSrv = _dev.CreateShaderResourceView(_sdrTex);
+        _sdrW = w; _sdrH = h;
+        return _sdrRtv;
+    }
+
+    /// <summary>The HDR pass: src (8-bit sRGB, w x h) -> dst (scRGB), sRGB EOTF times scale.</summary>
+    void ConvertPass(ID3D11ShaderResourceView src, ID3D11RenderTargetView dst, int w, int h, float scale)
+    {
+        _ctx.OMSetRenderTargets(dst, null);
+        _ctx.OMSetBlendState(null);
+        _ctx.IASetPrimitiveTopology(PrimitiveTopology.TriangleStrip);
+        _ctx.IASetInputLayout(null);
+        _ctx.RSSetState(_rs);
+        _ctx.VSSetShader(_vs);
+        Span<float> p = stackalloc float[16];
+        p[0] = scale;
+        SetParams(p);
+        _ctx.PSSetConstantBuffer(0, _cb);
+        _ctx.RSSetViewport(new Viewport(0, 0, w, h, 0, 1));
+        _ctx.PSSetShader(_hdrPs);
+        _ctx.PSSetShaderResource(0, src);
+        _ctx.Draw(4, 0);
+        _ctx.PSSetShaderResource(0, null!); // the intermediate is a render target again next frame
+    }
+
+    /// <summary>
+    /// --hdrtest: runs the HDR pass on one row of 8-bit grey levels (codes 0-255) into an FP16 texture off screen (no swap
+    /// chain, no present) and reads the scRGB values back (red channel).
+    /// </summary>
+    public float[] ConvertTest(double whiteNits)
+    {
+        lock (Lock)
+        {
+            const int W = 256;
+            var src = new uint[W];
+            for (int i = 0; i < W; i++) src[i] = 0xFF000000u | (uint)(i << 16 | i << 8 | i);
+            ID3D11Texture2D st;
+            fixed (uint* sp = src)
+                st = _dev.CreateTexture2D(new Texture2DDescription(Format.B8G8R8A8_UNorm, W, 1, 1, 1, BindFlags.ShaderResource, ResourceUsage.Default, CpuAccessFlags.None),
+                    new SubresourceData((IntPtr)sp, W * 4));
+            using var stDispose = st;
+            using var srv = _dev.CreateShaderResourceView(st);
+            using var rt = _dev.CreateTexture2D(new Texture2DDescription(Format.R16G16B16A16_Float, W, 1, 1, 1, BindFlags.RenderTarget, ResourceUsage.Default, CpuAccessFlags.None));
+            using var rtv = _dev.CreateRenderTargetView(rt);
+            ConvertPass(srv, rtv, W, 1, (float)(whiteNits / 80.0));
+            using var stg = _dev.CreateTexture2D(new Texture2DDescription(Format.R16G16B16A16_Float, W, 1, 1, 1, BindFlags.None, ResourceUsage.Staging, CpuAccessFlags.Read));
+            _ctx.CopyResource(stg, rt);
+            var m = _ctx.Map(stg, 0, MapMode.Read, MapFlags.None);
+            var res = new float[W];
+            try { var h = (Half*)m.DataPointer; for (int i = 0; i < W; i++) res[i] = (float)h[i * 4]; }
+            finally { _ctx.Unmap(stg, 0); }
+            return res;
+        }
     }
 
     /// <summary>Blocks until the swap chain can take another frame (the vblank after the last present). False on timeout.</summary>
@@ -306,7 +450,7 @@ public sealed unsafe class D3DRenderer : IDisposable
             p.Clear();
             p[2] = f.HudW; p[3] = f.HudH; p[4] = f.HudW; p[5] = f.HudH; p[8] = f.HudW; p[9] = f.HudH;
             p[6] = 1f / f.HudW; p[7] = 1f / f.HudH; p[10] = p[6]; p[11] = p[7];
-            DrawPass(ShaderSources.Overlay, t, 4, 4, f.HudW, f.HudH, p, true);
+            DrawPass(ShaderSources.Overlay, t, f.HudX, f.HudY, f.HudW, f.HudH, p, true);
         }
     }
 
@@ -323,7 +467,14 @@ public sealed unsafe class D3DRenderer : IDisposable
             try
             {
                 ApplyResize();
-                DrawScene(_rtv!, _w, _h, f, true);
+                ApplyOutput();
+                if (_hdr)
+                {
+                    // the picture exactly as in SDR (8-bit sRGB, filters, overlay, HUD), then converted to scRGB
+                    DrawScene(EnsureIntermediate(_w, _h), _w, _h, f, true);
+                    ConvertPass(_sdrSrv!, _rtv!, _w, _h, _hdrScale);
+                }
+                else DrawScene(_rtv!, _w, _h, f, true);
                 var flags = syncInterval == 0 && tearing && _tearingSupported ? PresentFlags.AllowTearing : PresentFlags.None;
                 var r = _sc.Present((uint)syncInterval, flags);
                 if (r.Code == Vortice.DXGI.ResultCode.DeviceRemoved.Code || r.Code == Vortice.DXGI.ResultCode.DeviceReset.Code)
@@ -376,8 +527,10 @@ public sealed unsafe class D3DRenderer : IDisposable
             _ctx.ClearState();
             _frameTex?.Dispose(); _ntscTex?.Dispose(); _ovTex?.Dispose(); _hudTex?.Dispose();
             foreach (var p in _ps.Values) p.Dispose();
+            _hdrPs.Dispose(); FreeIntermediate();
             _vs.Dispose(); _cb.Dispose(); _linear.Dispose(); _premul.Dispose(); _rs.Dispose();
             _rtv?.Dispose();
+            _sc3?.Dispose();
             _sc.Dispose();
             for (int i = 0; i < 100 && Volatile.Read(ref _waiters) > 0; i++) Thread.Sleep(2); // a wait has a short timeout
             if (_waitable != IntPtr.Zero) CloseHandle(_waitable);

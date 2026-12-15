@@ -8,6 +8,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <LangVersion>latest</LangVersion>
     <Optimize>true</Optimize>
+    <!-- Per-monitor DPI aware (v2): crisp at any scaling, rescaled when moved between monitors (see DpiUi) -->
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
   <ItemGroup><ProjectReference Include="..\NesCore\NesCore.csproj" /></ItemGroup>
   <ItemGroup>

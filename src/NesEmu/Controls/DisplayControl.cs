@@ -33,6 +33,24 @@ public sealed unsafe partial class DisplayControl : Control
 
     protected override void OnResize(EventArgs e) { base.OnResize(e); Invalidate(); }
 
+    // Text on the game view (FPS counter, "No ROM loaded"): 11 pt at the view's own DPI, as a pixel-sized font so it is the
+    // same size on screen (GDI) and in the Direct3D HUD bitmap (whose Graphics would otherwise assume 96 DPI).
+    Font? _viewFont;
+    int _viewFontDpi;
+    Font ViewFont()
+    {
+        int dpi = DeviceDpi;
+        if (_viewFont == null || _viewFontDpi != dpi) { _viewFont?.Dispose(); _viewFont = new Font("Segoe UI", 11f * dpi / 72f, GraphicsUnit.Pixel); _viewFontDpi = dpi; }
+        return _viewFont;
+    }
+
+    protected override void OnDpiChangedAfterParent(EventArgs e)
+    {
+        base.OnDpiChangedAfterParent(e);
+        _hudText = ""; // re-render the Direct3D FPS bitmap at the new size
+        Invalidate();
+    }
+
     /// <summary>Single source of truth for where the (cropped) NES image is drawn, in client coordinates.</summary>
     public Rectangle GetDisplayRect()
     {
@@ -69,7 +87,7 @@ public sealed unsafe partial class DisplayControl : Control
         {
             using var f = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
             g.DrawString(Message.Length > 0 ? Message : "No ROM loaded.\nUse File > Open ROM... or drag a .nes file here.",
-                Font, Brushes.Gainsboro, ClientRectangle, f);
+                ViewFont(), Brushes.Gainsboro, ClientRectangle, f);
             return;
         }
         if (ClientSize.Width <= 0 || ClientSize.Height <= 0) return;
@@ -84,8 +102,9 @@ public sealed unsafe partial class DisplayControl : Control
         if (ShowFps)
         {
             string t = $"{_host.Fps:0.0} fps" + (_host.Paused ? " (paused)" : _host.IsFastForwarding ? " (FF)" : "");
-            g.DrawString(t, Font, Brushes.Black, 5, 5);
-            g.DrawString(t, Font, Brushes.Yellow, 4, 4);
+            int p = this.Px(4), sh = Math.Max(1, this.Px(1));
+            g.DrawString(t, ViewFont(), Brushes.Black, p + sh, p + sh);
+            g.DrawString(t, ViewFont(), Brushes.Yellow, p, p);
         }
         _host.Stats?.Present(System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency);
     }
@@ -167,7 +186,7 @@ public sealed unsafe partial class DisplayControl : Control
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) { _bmp.Dispose(); _fbmp?.Dispose(); }
+        if (disposing) { _bmp.Dispose(); _fbmp?.Dispose(); _viewFont?.Dispose(); }
         base.Dispose(disposing);
     }
 }

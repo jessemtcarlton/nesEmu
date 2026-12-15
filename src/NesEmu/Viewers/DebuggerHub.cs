@@ -58,6 +58,7 @@ static class PromptDialog
         var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, Left = 355, Top = ok.Top, Width = 75 };
         f.Controls.AddRange(new Control[] { ok, cancel });
         f.AcceptButton = ok; f.CancelButton = cancel;
+        f.AutoScale96();
         if (boxes.Length > 0) { f.Shown += (_, _) => { boxes[0].Focus(); boxes[0].SelectAll(); }; }
         if (f.ShowDialog(owner) != DialogResult.OK) return null;
         return boxes.Select(b => b.Text).ToArray();

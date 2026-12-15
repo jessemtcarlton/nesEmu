@@ -29,7 +29,7 @@ public sealed class DisplayDialog : Form
         Padding = new Padding(10);
 
         _aspect.Items.AddRange(new object[] { "Square pixels (1:1)", "NTSC pixel aspect (8:7)", "4:3 stretch" });
-        _filter.Items.AddRange(new object[] { "Nearest (sharp)", "Smooth (bilinear)", "Scanlines", "CRT (scanlines + bloom + aperture grille)", "NTSC composite (artifacts / dot crawl)" });
+        _filter.Items.AddRange(new object[] { "Nearest (sharp)", "Smooth (bilinear)", "Scanlines", "CRT (scanlines + bloom + aperture grille)", "NTSC composite (artifacts / dot crawl)", "Sharp bilinear (clean, even pixels)" });
         _aspect.Width = _filter.Width = 280;
 
         var t = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Fill };
@@ -78,6 +78,7 @@ public sealed class DisplayDialog : Form
         _integer.CheckedChanged += (_, _) => Changed();
         foreach (var c in new[] { _top, _bottom, _left, _right }) c.ValueChanged += (_, _) => Changed();
         _scan.ValueChanged += (_, _) => Changed();
+        this.AutoScale96();
     }
 
     void SetCrop(int t, int b, int l, int r)

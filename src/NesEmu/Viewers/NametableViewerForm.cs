@@ -45,11 +45,12 @@ public sealed class NametableViewerForm : ViewerForm
         _viewport.CheckedChanged += (_, _) => _view.Invalidate();
         _view.Overlay = DrawOverlay;
         _view.PixelHover += OnHover;
+        this.AutoScale96();
     }
 
     void DrawOverlay(Graphics g)
     {
-        float w = 1f / _view.Zoom;
+        float w = 1f / _view.PixelScale;
         if (_tileGrid.Checked)
         {
             using var pen = new Pen(Color.FromArgb(70, 255, 255, 255), w);
@@ -64,7 +65,7 @@ public sealed class NametableViewerForm : ViewerForm
         }
         if (_viewport.Checked)
         {
-            using var pen = new Pen(Color.Red, Math.Max(w, 1.5f / _view.Zoom));
+            using var pen = new Pen(Color.Red, Math.Max(w, 1.5f / _view.PixelScale));
             foreach (int ox in new[] { 0, -512 })
                 foreach (int oy in new[] { 0, -480 })
                     g.DrawRectangle(pen, _scrollX + ox, _scrollY + oy, 255, 239);

@@ -10,7 +10,7 @@ public sealed partial class MainForm
         if (_luaForm == null || _luaForm.IsDisposed)
         {
             _luaForm = new LuaForm(Host, _settings) { Owner = this };
-            _luaForm.Location = new Point(Left + 60, Top + 60);
+            _luaForm.Location = new Point(Left + this.Px(60), Top + this.Px(60));
             _luaForm.Show();
         }
         else

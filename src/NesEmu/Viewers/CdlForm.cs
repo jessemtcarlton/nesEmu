@@ -45,6 +45,7 @@ public sealed class CdlForm : ViewerForm
         Controls.Add(bar);
         Controls.Add(_status);
         FormClosed += (_, _) => DebuggerHub.Release(host);
+        this.AutoScale96();
     }
 
     void Toggle()
