@@ -224,6 +224,7 @@ public sealed partial class MainForm : Form
         Host.EmulateOamCorruption = _settings.EmulateOamCorruption;
         oamCorrupt.Click += (_, _) => { Host.EmulateOamCorruption = _settings.EmulateOamCorruption = oamCorrupt.Checked; };
         view.DropDownItems.Add(oamCorrupt);
+        view.DropDownItems.Add(BuildHdPackMenu()); // MainForm.HdPack.cs
 
         var tools = new ToolStripMenuItem("&Tools");
         tools.DropDownItems.Add(new ToolStripMenuItem("&Cheats...", null, (_, _) => { using var f = new CheatsForm(Host); f.ShowDialog(this); }));

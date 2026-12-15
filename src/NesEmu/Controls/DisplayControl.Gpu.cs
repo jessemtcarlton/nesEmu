@@ -42,6 +42,7 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
     readonly GpuFrame _gf = new();
     readonly FrameFilter _gpuFilter = new();
     readonly ushort[] _gpuIdx = new ushort[Ppu.Width * Ppu.Height];
+    uint[] _gpuHd = [];
     OverlayFrame? _gpuOvFrame;
     int _gpuOvKey;
     string _hudText = "";
@@ -242,7 +243,17 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
             Buffer.BlockCopy(_host.Front, 0, f.Frame, 0, f.Frame.Length * 4);
             idxValid = ntsc && _host.FrontIdxValid;
             if (idxValid) { Buffer.BlockCopy(_host.FrontIdx, 0, _gpuIdx, 0, _gpuIdx.Length * 2); phase = _host.FrontPhase; }
+            if (_host.HdValid)
+            {
+                int n = _host.HdW * _host.HdH;
+                if (_gpuHd.Length != n) _gpuHd = new uint[n];
+                Buffer.BlockCopy(_host.HdFront, 0, _gpuHd, 0, n * 4);
+                f.HdW = _host.HdW; f.HdH = _host.HdH; f.HdScale = _host.HdScale;
+            }
+            else f.HdScale = 0;
         }
+        f.Hd = f.HdScale == 0 ? null : _gpuHd;
+        if (f.Hd != null) idxValid = false; // no NTSC decode for an HD picture
         f.Ntsc = null;
         if (idxValid && _gpuFilter.Apply(o, f.Frame, _gpuIdx, phase, 1))
         {
@@ -280,7 +291,8 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
         var g = _gpu;
         if (g == null) return null;
         var d = GetDisplayRect();
-        h = height > 0 ? height : Math.Max(d.Height, o.CroppedHeight * 3);
+        int hdScale; lock (_host.FrontLock) hdScale = _host.HdValid ? _host.HdScale : 0;
+        h = height > 0 ? height : Math.Max(d.Height, o.CroppedHeight * Math.Max(3, hdScale));
         w = (int)Math.Round(h * DisplayGeometry.DisplayAspect(o));
         var opt = o.Clone(); opt.IntegerScaling = false;
         lock (g.Lock) // the emulation thread builds frames under the same lock: _gf / filter state are shared

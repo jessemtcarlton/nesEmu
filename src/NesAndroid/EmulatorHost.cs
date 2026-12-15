@@ -110,7 +110,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         _thread?.Join(2000);
         StopVsync();
         DisconnectNetplay();
-        lock (EmuLock) { StopMovieLocked(); SaveBattery(); }
+        lock (EmuLock) { StopMovieLocked(); SaveBattery(); AttachHdPackLocked(null); }
         ReleaseAudio();
     }
 
@@ -161,13 +161,16 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     {
         Cartridge cart;
         lock (EmuLock) cart = Cartridge.Load(Nes, data, displayName, patch, patchName);
+        cart = PrepareHdPack(cart, data, displayName, patch, out var hdPack); // EmulatorHost.HdPack.cs (may apply the pack's patch)
         DisconnectNetplay();
         lock (EmuLock)
         {
             StopMovieLocked();
             Lua.Stop();
             SaveBattery();
+            AttachHdPackLocked(null);
             Nes.LoadCartridge(cart);
+            AttachHdPackLocked(hdPack);
             ResetRewind();
             RomName = displayName;
             PatchName = patch != null ? patchName ?? "patch" : null;
@@ -177,6 +180,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             FdsAfterLoad(cart);
             _saveFile = SaveFileFor(SaveBase);
             PatchStatus = cart.PatchedWith != null ? "Patched with " + cart.PatchedWith : cart.PatchWarning != null ? "Patch not applied: " + cart.PatchWarning : null;
+            if (HdPackStatus != null) PatchStatus = PatchStatus == null ? HdPackStatus : PatchStatus + "; " + HdPackStatus;
             LoadCheats();
             LoadWatch();
             try
@@ -236,6 +240,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             Nes.LoadState(File.ReadAllBytes(f));
             Movies.CommitLoad(marker);
             ResetRewind();
+            if (_hd != null) _hd.Capture.Valid = false; // the recording is of the frame before the load
             ConvertFrame();
             _redraw = true;
             return true;
@@ -392,6 +397,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             }
         }
         ConvertDisplayExtras();
+        ConvertHd(); // HD pack picture (EmulatorHost.HdPack.cs)
     }
 
     // ---------------------------------------------------------------- fast forward / frameskip

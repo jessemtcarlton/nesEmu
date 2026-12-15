@@ -74,6 +74,7 @@ public sealed unsafe partial class EmulatorHost
         var d = DisplayGeometry.ComputeDestRect(o, sw, sh);
         if (d.W <= 0) return;
         _dst.Set(d.X, d.Y, d.Right, d.Bottom);
+        if (DrawHdCanvas(c, o, _dst)) { DrawLuaOverlay(c, sw, sh, o); return; } // HD pack picture (EmulatorHost.HdPack.cs)
         Bitmap bmp;
         Rect src;
         if (o.Filter == FilterMode.Ntsc && _ntscValid && _ntscBmp != null)

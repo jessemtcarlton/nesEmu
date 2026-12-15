@@ -108,7 +108,7 @@ public partial class MainActivity : Activity
 {
     const int RequestOpen = 1, RequestPatch = 2, RequestBios = 3, RequestLibrary = 70;
     const string Prefs = "nesemu", PrefUri = "last_uri", PrefPatch = "last_patch", PrefFps = "show_fps", PrefRewind = "rewind",
-        PrefFfSpeed = "ff_speed", PrefSpeed = "emu_speed", PrefPitchAudio = "pitch_audio", PrefSkip = "frameskip", PrefRunAhead = "run_ahead", PrefZapper = "zapper", PrefNoSpriteLimit = "no_sprite_limit", PrefOamCorruption = "oam_corruption",
+        PrefFfSpeed = "ff_speed", PrefSpeed = "emu_speed", PrefPitchAudio = "pitch_audio", PrefSkip = "frameskip", PrefRunAhead = "run_ahead", PrefZapper = "zapper", PrefNoSpriteLimit = "no_sprite_limit", PrefOamCorruption = "oam_corruption", PrefHdPacks = "hd_packs",
         PrefPort1 = "port1", PrefPort2 = "port2", PrefExp = "expansion", PrefFourScore = "fourscore", PrefAutoDev = "auto_devices",
         PrefTurbo = "turbo_rate", PrefShowTurbo = "show_turbo", PrefMic = "mic_button", PrefSafeZone = "safe_zone", PrefFourWay = "dpad_4way";
     InputConfig _manualCfg;
@@ -148,6 +148,8 @@ public partial class MainActivity : Activity
 
         _host = new EmulatorHost(_input, FilesDir!.AbsolutePath);
         _host.InitFds();
+        _host.HdPackRoots = new[] { FilesDir!.AbsolutePath, GetExternalFilesDir(null)?.AbsolutePath }.Where(p => p != null).ToArray()!;
+        _host.UseHdPacks = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefHdPacks, true);
         NesAndroid.Debug.DebugHub.Host = _host;
         _host.Nes.Ppu.RemoveSpriteLimit = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefNoSpriteLimit, false);
         _host.Nes.Ppu.EmulateOamCorruption = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefOamCorruption, false);
@@ -460,10 +462,14 @@ public partial class MainActivity : Activity
     {
         try
         {
-            var px = _host.GrabFrame();
-            if (px == null) { Toast.MakeText(this, "No ROM loaded", ToastLength.Short)!.Show(); return; }
-            int sw = NesCore.Ppu.Width, sh = NesCore.Ppu.Height;
-            px = _host.AddLuaOverlay(px, ref sw, ref sh); // Lua overlay (if a script is drawing) burned in at 4x
+            var px = _host.GrabHdFrame(out int sw, out int sh); // HD pack picture at its own resolution
+            if (px == null)
+            {
+                px = _host.GrabFrame();
+                if (px == null) { Toast.MakeText(this, "No ROM loaded", ToastLength.Short)!.Show(); return; }
+                sw = NesCore.Ppu.Width; sh = NesCore.Ppu.Height;
+                px = _host.AddLuaOverlay(px, ref sw, ref sh); // Lua overlay (if a script is drawing) burned in at 4x
+            }
             string where = ScreenshotSaver.Save(this, px, sw, sh, _host.SaveBase ?? "nes");
             Toast.MakeText(this, "Screenshot saved: " + where, ToastLength.Long)!.Show();
         }
@@ -512,6 +518,7 @@ public partial class MainActivity : Activity
     {
         base.OnActivityResult(requestCode, resultCode, data);
         if (HandlePaletteResult(requestCode, resultCode, data)) return;
+        if (HandleHdPackResult(requestCode, resultCode, data)) return;
         if (HandleMovieResult(requestCode, resultCode, data)) return;
         if (HandleLuaResult(requestCode, resultCode, data)) return;
         if (BatteryTransfer.HandleResult(this, _host, requestCode, resultCode, data)) return;

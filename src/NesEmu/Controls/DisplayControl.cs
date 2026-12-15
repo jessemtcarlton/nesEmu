@@ -62,11 +62,23 @@ public sealed unsafe partial class DisplayControl : Control
     public bool ClientToNes(Point p, out int nx, out int ny) =>
         DisplayGeometry.ViewToNes(Options, ClientSize.Width, ClientSize.Height, p.X, p.Y, out nx, out ny, crtWarp: _gpu != null && D3DRenderer.Curved(Options));
 
+    uint[] _hd = [];
+    int _hdW, _hdH, _hdScale;
+    Bitmap? _hdBmp;
+
     void SnapshotFront(bool wantIdx)
     {
         lock (_host.FrontLock)
         {
             Buffer.BlockCopy(_host.Front, 0, _frame, 0, _frame.Length * 4);
+            _hdScale = _host.HdValid ? _host.HdScale : 0;
+            if (_hdScale > 0)
+            {
+                _hdW = _host.HdW; _hdH = _host.HdH;
+                if (_hd.Length != _hdW * _hdH) _hd = new uint[_hdW * _hdH];
+                Buffer.BlockCopy(_host.HdFront, 0, _hd, 0, _hd.Length * 4);
+                wantIdx = false;
+            }
             _idxValid = wantIdx && _host.FrontIdxValid;
             if (_idxValid) { Buffer.BlockCopy(_host.FrontIdx, 0, _idx, 0, _idx.Length * 2); _phase = _host.FrontPhase; }
         }
@@ -106,6 +118,19 @@ public sealed unsafe partial class DisplayControl : Control
     void DrawFrame(Graphics g, DisplayOptions o, Rectangle dest)
     {
         g.PixelOffsetMode = PixelOffsetMode.Half;
+        if (_hdScale > 0)
+        {
+            // HD pack picture: drawn scaled (nearest when the size matches exactly, else bilinear)
+            _hdBmp = Ensure(_hdBmp, _hdW, _hdH);
+            Upload(_hdBmp, _hd, _hdW, _hdH);
+            int hk = _hdScale;
+            bool exact = dest.Width == o.CroppedWidth * hk && dest.Height == o.CroppedHeight * hk;
+            g.InterpolationMode = exact || o.Filter == FilterMode.Nearest && dest.Height % (o.CroppedHeight * hk) == 0 ? InterpolationMode.NearestNeighbor : InterpolationMode.HighQualityBilinear;
+            using var hia = new ImageAttributes();
+            hia.SetWrapMode(WrapMode.TileFlipXY);
+            g.DrawImage(_hdBmp, dest, o.CropLeft * hk, o.CropTop * hk, o.CroppedWidth * hk, o.CroppedHeight * hk, GraphicsUnit.Pixel, hia);
+            return;
+        }
         int k = Math.Max(o.Filter == FilterMode.SharpBilinear ? 1 : 2, dest.Height / Math.Max(1, o.CroppedHeight));
         if (o.Filter is FilterMode.Scanlines or FilterMode.Crt or FilterMode.Ntsc or FilterMode.SharpBilinear
             && _filter.Apply(o, _frame, _idxValid ? _idx : null, _phase, k))
@@ -141,6 +166,16 @@ public sealed unsafe partial class DisplayControl : Control
         return new Bitmap(w, h, PixelFormat.Format32bppRgb);
     }
 
+    /// <summary>The raw HD pack picture (256*scale x 240*scale, no cropping, no filter), or null when no HD frame is shown.</summary>
+    public uint[]? CaptureRawHd(out int w, out int h)
+    {
+        lock (_host.FrontLock)
+        {
+            w = _host.HdW; h = _host.HdH;
+            return _host.HdValid ? _host.HdFront.AsSpan(0, w * h).ToArray() : null;
+        }
+    }
+
     /// <summary>The raw 256x240 frame as ARGB (no cropping, no filter).</summary>
     public uint[] CaptureRaw()
     {
@@ -154,6 +189,15 @@ public sealed unsafe partial class DisplayControl : Control
     {
         var o = Options;
         SnapshotFront(o.Filter == FilterMode.Ntsc);
+        if (_hdScale > 0)
+        {
+            // HD pack picture, cropped (the CPU filters are made for 256x240)
+            int k = _hdScale;
+            w = o.CroppedWidth * k; h = o.CroppedHeight * k;
+            var hp = new uint[w * h];
+            for (int y = 0; y < h; y++) Array.Copy(_hd, (o.CropTop * k + y) * _hdW + o.CropLeft * k, hp, y * w, w);
+            return hp;
+        }
         var f = new FrameFilter();
         if (o.Filter is FilterMode.Scanlines or FilterMode.Crt or FilterMode.Ntsc or FilterMode.SharpBilinear && f.Apply(o, _frame, _idxValid ? _idx : null, _phase, 3))
         {
@@ -180,7 +224,7 @@ public sealed unsafe partial class DisplayControl : Control
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) { _bmp.Dispose(); _fbmp?.Dispose(); _viewFont?.Dispose(); _monoFont?.Dispose(); }
+        if (disposing) { _bmp.Dispose(); _fbmp?.Dispose(); _hdBmp?.Dispose(); _viewFont?.Dispose(); _monoFont?.Dispose(); }
         base.Dispose(disposing);
     }
 }

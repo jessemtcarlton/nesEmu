@@ -251,6 +251,8 @@ public sealed partial class MainForm
                 var px = _display.CaptureFilteredWithOverlay(_settings.LuaScreenshotOverlay, out int w, out int h);
                 PngWriter.Save(path, px, w, h);
             }
+            else if (_display.CaptureRawHd(out int hw, out int hh) is { } hdpx)
+                PngWriter.Save(path, hdpx, hw, hh); // HD pack picture at the pack's resolution
             else
             {
                 var px = _display.CaptureRaw();

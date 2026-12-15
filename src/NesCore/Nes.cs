@@ -30,6 +30,8 @@ public sealed partial class Nes
     /// <summary>RAM-search address list (frozen values re-written each frame; not part of save states).</summary>
     [NonState] public readonly WatchList Watch = new();
     public Mapper Mapper => Cart!.Mapper;
+    /// <summary>HD pack audio replacement registers (null = no pack audio; see HdPacks/HdAudio.cs).</summary>
+    [NonState] public HdPacks.HdAudio? HdAudio;
 
     /// <summary>Total CPU cycles executed since power on.</summary>
     public long CycleCount;
@@ -258,9 +260,10 @@ public sealed partial class Nes
                     return _internalBus = (byte)((Apu.ReadStatus() & 0xDF) | (_internalBus & 0x20));
                 case 0x4016: v = (byte)((OpenBus & 0xE0) | ReadPort(0, false)); if (Vs != null) v = Vs.Read4016(v); break;
                 case 0x4017: v = (byte)((OpenBus & 0xE0) | ReadPort(1, false)); if (Vs != null) v = Vs.Read4017(v); break;
-                default: v = OpenBus; break;
+                default: v = HdAudio != null && HdAudio.Read(addr) is int h and >= 0 ? (byte)h : OpenBus; break;
             }
         }
+        else if (HdAudio != null && HdAudio.Read(addr) is int h and >= 0) v = (byte)h;
         else
         {
             int r = Mapper.CpuRead(addr);
@@ -274,6 +277,7 @@ public sealed partial class Nes
     void WriteBus(ushort addr, byte value)
     {
         OpenBus = _internalBus = value;
+        if (HdAudio != null && HdAudio.Write(addr, value)) return;
         if (addr < 0x2000) Ram[addr & 0x7FF] = value;
         else if (addr < 0x4000) Ppu.WriteRegister(addr, value);
         else if (addr < 0x4020)

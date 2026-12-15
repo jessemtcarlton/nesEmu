@@ -85,7 +85,7 @@ public sealed unsafe partial class EmulatorHost
         }
         catch { }
         _eglContext = null; _eglDisplay = null; _glPrograms.Clear();
-        _texFrame = _texNtsc = _texOverlay = _vao = 0;
+        _texFrame = _texNtsc = _texOverlay = _vao = _texHd = 0;
         _ntscTexW = _ntscTexH = _ovTexW = _ovTexH = 0;
         _glOvFrame = null;
     }
@@ -241,7 +241,8 @@ public sealed unsafe partial class EmulatorHost
             if (d.W > 0 && d.H > 0)
             {
                 bool curved = o.Filter == FilterMode.Crt && o.CrtCurvature;
-                if (o.Filter == FilterMode.Ntsc && _ntscValid && _ntscBuf != null)
+                if (GlDrawHd(o, d, sh)) { } // HD pack picture (EmulatorHost.HdPack.cs)
+                else if (o.Filter == FilterMode.Ntsc && _ntscValid && _ntscBuf != null)
                 {
                     GlUpload(_texNtsc, ref _ntscTexW, ref _ntscTexH, _ntscW, _ntscH, _ntscBuf);
                     ShaderSources.FilterParams(_glParams, o, _ntscW, _ntscH, 0, 0, _ntscW, _ntscH, d.W, d.H, false);

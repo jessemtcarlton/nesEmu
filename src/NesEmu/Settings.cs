@@ -63,6 +63,10 @@ public sealed class Settings
     public bool RewindEnabled { get; set; } = true;
     /// <summary>Draw more than 8 sprites per scanline (reduces flicker; flags/timing unchanged).</summary>
     public bool RemoveSpriteLimit { get; set; }
+    /// <summary>Use Mesen-format HD packs (HdPacks/&lt;rom name&gt;/hires.txt or .zip next to the exe, in the settings folder or next to the ROM).</summary>
+    public bool UseHdPacks { get; set; } = true;
+    /// <summary>HD packs chosen by hand (View > Load HD pack...), by game identity (rom name, or "rom + patch").</summary>
+    public Dictionary<string, string> HdPackPaths { get; set; } = new();
     /// <summary>Emulate OAM corruption from mid-frame rendering toggles (hardware-accurate, but shows as one-frame sprite glitches). Off by default, as in Mesen.</summary>
     public bool EmulateOamCorruption { get; set; }
 
@@ -94,6 +98,8 @@ public sealed class Settings
         ? Path.Combine(AppContext.BaseDirectory, "UserData")
         : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "NesEmu"));
     static string FilePath => Path.Combine(Dir, "settings.json");
+    /// <summary>The settings folder (%AppData%\NesEmu, UserData in portable mode).</summary>
+    public static string DataDir => Dir;
     public static string ScreenshotDir => Path.Combine(Dir, "Screenshots");
     public static string SaveDir => Path.Combine(Dir, "saves");
 
@@ -105,7 +111,7 @@ public sealed class Settings
         try
         {
             if (File.Exists(FilePath))
-                { var st = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings(); st.Display ??= new(); st.Display.Normalize(); st.Library ??= new(); st.RecentFiles ??= new(); st.PatchedGames ??= new(); return st; }
+                { var st = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings(); st.Display ??= new(); st.Display.Normalize(); st.Library ??= new(); st.RecentFiles ??= new(); st.PatchedGames ??= new(); st.HdPackPaths ??= new(); return st; }
         }
         catch { }
         return new Settings();
