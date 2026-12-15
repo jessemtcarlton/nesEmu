@@ -1,6 +1,8 @@
 namespace NesCore;
 
-public enum Region { Ntsc, Pal }
+/// <summary>Video/CPU timing. Dendy = UMC famiclone timing (PAL-like 312-line frame and 26.6 MHz master clock, ÷15 CPU clock,
+/// vblank NMI at line 291, NTSC APU tables).</summary>
+public enum Region { Ntsc, Pal, Dendy }
 
 /// <summary>
 /// The NES motherboard: owns the chips, the CPU address bus, the master clock and DMA.
@@ -74,12 +76,48 @@ public sealed partial class Nes
     public void LoadCartridge(Cartridge cart)
     {
         Cart = cart;
-        Region = cart.Region;
-        // PlayChoice-10 / Vs. System: RGB PPU with a hardware palette, plus Vs. front-panel inputs
-        Ppu.SetRgbPpu(cart.RgbPaletteTable(), cart.Ppu2C05Swap);
+        Region = ConsoleRevisions.EffectiveRegion(CpuRevision, PpuRevision, cart.Region);
+        // PlayChoice-10 / Vs. System: RGB PPU with a hardware palette (Auto PPU revision), plus Vs. front-panel inputs
+        ApplyRevisionTraits();
         Vs = cart.Console == ConsoleType.VsSystem ? new VsSystem(this) : null;
         foreach (var pad in Pads) pad.SwapStartSelect = Vs != null;
         PowerOn();
+    }
+
+    /// <summary>
+    /// Chip revisions of the emulated console (see <see cref="ConsoleRevisions"/>). Part of save states (a state restores the
+    /// revisions it was made with). Change them with <see cref="SetRevisions"/>; Auto/Auto is the long-standing default.
+    /// </summary>
+    public CpuRevision CpuRevision;
+    public PpuRevision PpuRevision;
+
+    /// <summary>
+    /// Selects the chip revisions. With a cartridge loaded the console is power-cycled (a revision can change the video timing),
+    /// unless <paramref name="powerCycle"/> is false (the caller then powers on itself, e.g. before a movie).
+    /// </summary>
+    public void SetRevisions(CpuRevision cpu, PpuRevision ppu, bool powerCycle = true)
+    {
+        CpuRevision = cpu; PpuRevision = ppu;
+        if (Cart == null) return;
+        Region = ConsoleRevisions.EffectiveRegion(cpu, ppu, Cart.Region);
+        ApplyRevisionTraits();
+        if (powerCycle) PowerOn();
+    }
+
+    /// <summary>Pushes the PPU revision's switches (and the RGB palette / register swap) into the PPU, and the APU tables.</summary>
+    void ApplyRevisionTraits()
+    {
+        var t = ConsoleRevisions.Ppu(PpuRevision);
+        Ppu.SetTraits(t);
+        if (t.RgbType == -2) Ppu.SetRgbPpu(Cart!.RgbPaletteTable(), Cart.Ppu2C05Swap);
+        else Ppu.SetRgbPpu(t.RgbType >= 0 ? Palettes.BuildForRgbPpu(t.RgbType) : null, t.SwapCtrlMask == true);
+        Apu.RefreshTables();
+    }
+
+    /// <summary>After a state load: re-derive the non-state parts of the console model when the state's revisions/timing differ.</summary>
+    void AfterStateLoad(Region region, CpuRevision cpu, PpuRevision ppu)
+    {
+        if (region != Region || cpu != CpuRevision || ppu != PpuRevision) ApplyRevisionTraits();
     }
 
     public void PowerOn()
@@ -89,8 +127,13 @@ public sealed partial class Nes
         LagCount = 0; LagFrame = false;
         MasterClock = 0;
         _ppuClock = 0;
-        bool pal = Region == Region.Pal;
-        _ppuDiv = pal ? 5 : 4; _startClk = _endClk = pal ? 8 : 6;
+        // master clocks per CPU cycle: NTSC 12 (6+6), PAL 16 (8+8), Dendy 15 (7+8, as in Mesen 2); PPU dot: 4 / 5 / 5
+        switch (Region)
+        {
+            case Region.Pal: _ppuDiv = 5; _startClk = _endClk = 8; break;
+            case Region.Dendy: _ppuDiv = 5; _startClk = 7; _endClk = 8; break;
+            default: _ppuDiv = 4; _startClk = _endClk = 6; break;
+        }
         OpenBus = _internalBus = 0;
         _needHalt = _needDummyRead = _spriteDmaTransfer = _dmcDmaRunning = _abortDmcDma = _strobePending = false;
         Mapper.Reset(true);

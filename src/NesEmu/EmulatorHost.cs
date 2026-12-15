@@ -158,6 +158,7 @@ public sealed partial class EmulatorHost : IDisposable
             Tas?.Stop(Nes); Tas = null;
             Lua.Stop();
             SaveBattery();
+            ApplyRevisionsForLoad(cart);
             Nes.LoadCartridge(cart);
             ResetRewind();
             RomPath = path;
@@ -257,7 +258,7 @@ public sealed partial class EmulatorHost : IDisposable
                         if (n > 0 && !Paused && _audio != null)
                         {
                             // tempo = actual emulation speed (unthrottled: measured); 1 passes straight through
-                            double tempo = speed == 0 ? _speedAudio.MeasureSpeed(sw.ElapsedTicks, freq, Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps) : speed / 100.0;
+                            double tempo = speed == 0 ? _speedAudio.MeasureSpeed(sw.ElapsedTicks, freq, Nes.Region != NesCore.Region.Ntsc ? PalFps : NtscFps) : speed / 100.0;
                             var o = _speedAudio.Process(_sampleBuf, n, tempo, out int m);
                             if (m > 0) EnqueueAudio(o, m); // dynamic rate control resampling (EmulatorHost.Pacing.cs)
                         }
@@ -279,7 +280,7 @@ public sealed partial class EmulatorHost : IDisposable
                 int fs = FrameSkip;
                 if (fs >= 0) present = _skipRun >= fs;
                 else if (speed == 0) present = tr - lastPresent >= freq / 60;
-                else present = _skipRun >= 9 || tr <= next + (long)(freq / ((Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps) * speed / 100.0));
+                else present = _skipRun >= 9 || tr <= next + (long)(freq / ((Nes.Region != NesCore.Region.Ntsc ? PalFps : NtscFps) * speed / 100.0));
             }
             if (present)
             {
@@ -308,7 +309,7 @@ public sealed partial class EmulatorHost : IDisposable
 
             if (locked && WaitVBlank(sw, freq)) { next = sw.ElapsedTicks; _audio?.Pump(); continue; } // the display paces
             if (speed == 0) { next = sw.ElapsedTicks; continue; }
-            double ft = freq / ((Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps) * speed / 100.0);
+            double ft = freq / ((Nes.Region != NesCore.Region.Ntsc ? PalFps : NtscFps) * speed / 100.0);
             if (speed != 0 && !IsRewinding && _audio is { Available: true } && (speed == 100 || _speedAudio.PitchCorrect))
             {
                 // nudge by queue fill: target ~3 buffers; +-2% max

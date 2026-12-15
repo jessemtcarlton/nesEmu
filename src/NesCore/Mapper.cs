@@ -124,8 +124,8 @@ public abstract class Mapper
     {
         get
         {
-            int lines = Nes.Region == Region.Pal ? 312 : 262;
-            return Nes.Ppu.FrameCount * (lines * 341) + ((Nes.Ppu.Scanline + lines - 241) % lines) * 341 + Nes.Ppu.Dot;
+            int lines = Nes.Region == Region.Ntsc ? 262 : 312;
+            return Nes.Ppu.FrameCount * (lines * 341) + ((Nes.Ppu.Scanline + lines - Nes.Ppu.VblankLine) % lines) * 341 + Nes.Ppu.Dot;
         }
     }
 

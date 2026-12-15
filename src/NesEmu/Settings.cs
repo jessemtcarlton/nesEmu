@@ -65,6 +65,12 @@ public sealed class Settings
     public bool RemoveSpriteLimit { get; set; }
     /// <summary>Emulate OAM corruption from mid-frame rendering toggles (hardware-accurate, but shows as one-frame sprite glitches). Off by default, as in Mesen.</summary>
     public bool EmulateOamCorruption { get; set; }
+    /// <summary>Console model (Emulation &gt; Console): CPU / PPU revision keys (ConsoleRevisions.Key, "auto" = default console),
+    /// use the game's suggested revisions, region override ("auto", "ntsc", "pal", "dendy").</summary>
+    public string CpuRevision { get; set; } = "auto";
+    public string PpuRevision { get; set; } = "auto";
+    public bool UseSuggestedRevisions { get; set; }
+    public string ConsoleRegion { get; set; } = "auto";
 
     /// <summary>Lua scripting: recent script files, auto-reload on change, burn the overlay into screenshots.</summary>
     public List<string> LuaRecent { get; set; } = new();

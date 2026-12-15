@@ -39,7 +39,7 @@ public sealed partial class Cartridge
     /// <summary>CRC32 of PRG ROM + CHR ROM only (the game-database key).</summary>
     [NonState] public uint PrgChrCrc;
 
-    /// <summary>Overrides region auto-detection (e.g. env NES_REGION=pal in the test runner).</summary>
+    /// <summary>Overrides region auto-detection (env NES_REGION=pal|ntsc|dendy in the test runner, the frontends' Region setting).</summary>
     public static Region? ForceRegion;
 
     /// <summary>Name of the patch applied while loading (null = none).</summary>
@@ -76,8 +76,8 @@ public sealed partial class Cartridge
         var c = FdsDisk.LooksLikeDisk(data, fileName) ? FromFds(nes, data, FdsBios.Find(fileName), fileName) : FromBytes(nes, data);
         c.PatchedWith = patched; c.PatchWarning = warn;
         c.Path = fileName;
-        if (ForceRegion != null) c.Region = ForceRegion.Value;
-        if (c.Region == Region.Ntsc && NameSaysPal(System.IO.Path.GetFileNameWithoutExtension(fileName))) c.Region = Region.Pal;
+        if (ForceRegion != null) c.Region = ForceRegion.Value; // a forced region (including NTSC) beats the file-name tag
+        else if (c.Region == Region.Ntsc && NameSaysPal(System.IO.Path.GetFileNameWithoutExtension(fileName))) c.Region = Region.Pal;
         return c;
     }
 
@@ -191,7 +191,7 @@ public sealed partial class Cartridge
 
         // Region: NES 2.0 byte 12 (1 = PAL), iNES byte 9 bit 0, or a few PAL-only homebrew ROMs whose header says nothing.
         // (The "PRG+CHR" CRC32 below identifies ROMs that are cycle-timed for 106.56-cycle PAL scanlines.)
-        if (c.IsNes20) { if ((data[12] & 3) == 1) c.Region = Region.Pal; }
+        if (c.IsNes20) { if ((data[12] & 3) == 1) c.Region = Region.Pal; c.TimingDendy = (data[12] & 3) == 3; }
         else if ((data[9] & 1) != 0 && data[12] == 0 && data[13] == 0 && data[14] == 0 && data[15] == 0) c.Region = Region.Pal;
         c.Crc = Crc32(data.AsSpan(16));
         if (KnownPalCrc.Contains(c.Crc)) c.Region = Region.Pal;

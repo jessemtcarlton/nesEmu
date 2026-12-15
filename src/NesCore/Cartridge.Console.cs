@@ -54,6 +54,12 @@ public sealed partial class Cartridge
         return Palettes.BuildForRgbPpu(Console == ConsoleType.VsSystem ? VsPpuType : 0);
     }
 
+    /// <summary>NES 2.0 CPU/PPU timing byte (12) says Dendy, or the game database lists the game as Dendy-only. The cartridge's
+    /// <see cref="Region"/> stays NTSC (long-standing default); <see cref="ConsoleRevisions.Suggest"/> offers the Dendy chips.</summary>
+    public bool IsDendy => TimingDendy || DbMatch?.System == "Dendy";
+    /// <summary>NES 2.0 header byte 12 = 3 (Dendy timing).</summary>
+    [NonState] public bool TimingDendy;
+
     /// <summary>True for RC2C05 variants (Vs. PPU types 7-11), which swap $2000/$2001.</summary>
     public bool Ppu2C05Swap => Console == ConsoleType.VsSystem && VsPpuType >= 7 && VsPpuType <= 11;
 }

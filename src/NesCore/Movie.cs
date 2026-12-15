@@ -25,6 +25,10 @@ public sealed partial class Movie
     /// <summary>CRC32 of the ROM the movie was made with (0 = unknown, e.g. imported from fm2: not checked).</summary>
     public uint RomCrc;
     public Region Region;
+    /// <summary>Chip revisions the movie was recorded with (Auto = the default console; stored in a "console" extension block only
+    /// when not Auto, so default recordings keep their old layout). Applied before a power-on start.</summary>
+    public CpuRevision CpuRevision;
+    public PpuRevision PpuRevision;
     public InputConfig InputConfig;
     /// <summary>Output of <see cref="Nes.SaveState"/> when recording started mid-game; null = starts from power on.</summary>
     public byte[]? StartState;
@@ -52,7 +56,7 @@ public sealed partial class Movie
     public int LagFrameCount { get { int n = 0; foreach (var l in Lag) if (l) n++; return n; } }
 
     public int Length => Frames.Count;
-    public double Seconds => Frames.Count / (Region == Region.Pal ? 50.0070 : 60.0988);
+    public double Seconds => Frames.Count / (Region != Region.Ntsc ? 50.0070 : 60.0988);
 
     // ------------------------------------------------------------------ binary format
     public byte[] ToBytes()
@@ -60,7 +64,7 @@ public sealed partial class Movie
         var ms = new MemoryStream();
         using (var w = new BinaryWriter(ms, Encoding.UTF8, true))
         {
-            bool v2 = Lag.Count > 0 || Markers.Count > 0 || Branches.Count > 0;
+            bool v2 = Lag.Count > 0 || Markers.Count > 0 || Branches.Count > 0 || CpuRevision != CpuRevision.Auto || PpuRevision != PpuRevision.Auto;
             w.Write(Encoding.ASCII.GetBytes("NMOV"));
             w.Write((ushort)(v2 ? Version2 : Version));
             w.Write(RomCrc);
@@ -99,6 +103,8 @@ public sealed partial class Movie
             for (int i = 0; i < Lag.Count; i++) if (Lag[i]) b[4 + i / 8] |= (byte)(1 << (i & 7));
             blocks.Add(("lag", b));
         }
+        if (CpuRevision != CpuRevision.Auto || PpuRevision != PpuRevision.Auto)
+            blocks.Add(("console", new[] { (byte)CpuRevision, (byte)PpuRevision }));
         if (Markers.Count > 0)
         {
             var m = new MemoryStream();
@@ -149,6 +155,9 @@ public sealed partial class Movie
                     for (int k = 0; k < cnt; k++) Lag.Add((data[4 + k / 8] >> (k & 7) & 1) != 0);
                     break;
                 }
+                case "console":
+                    if (len >= 2) { CpuRevision = (CpuRevision)data[0]; PpuRevision = (PpuRevision)data[1]; }
+                    break;
                 case "markers":
                 {
                     int cnt = br.ReadInt32();
@@ -385,7 +394,8 @@ public sealed class MovieSession
     {
         if (!nes.IsLoaded) throw new InvalidOperationException("No ROM loaded");
         Stop(nes);
-        var m = new Movie { RomCrc = nes.Cart!.Crc, Region = nes.Region, InputConfig = nes.InputConfig, Author = author, Description = description };
+        var m = new Movie { RomCrc = nes.Cart!.Crc, Region = nes.Region, CpuRevision = nes.CpuRevision, PpuRevision = nes.PpuRevision,
+            InputConfig = nes.InputConfig, Author = author, Description = description };
         if (fromPowerOn) nes.PowerOn(); else m.StartState = nes.SaveState();
         Begin(nes, m, MovieMode.Recording);
         return m;
@@ -403,7 +413,12 @@ public sealed class MovieSession
         try
         {
             if (m.StartState != null) nes.LoadState(m.StartState);
-            else { if (m.Region != nes.Region) nes.Region = m.Region; nes.PowerOn(); }
+            else
+            {
+                if (m.CpuRevision != nes.CpuRevision || m.PpuRevision != nes.PpuRevision) nes.SetRevisions(m.CpuRevision, m.PpuRevision, false);
+                if (m.Region != nes.Region) nes.Region = m.Region;
+                nes.PowerOn();
+            }
         }
         catch { nes.InputConfig = cfg; throw; }
         ReadOnly = readOnly;

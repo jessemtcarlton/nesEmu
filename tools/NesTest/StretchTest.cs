@@ -153,7 +153,7 @@ static class StretchTest
         Directory.CreateDirectory(dir);
         var nes = new Nes();
         nes.LoadCartridge(Cartridge.Load(nes, rom));
-        double fps = nes.Region == Region.Pal ? 50.0070 : 60.0988;
+        double fps = nes.Region != Region.Ntsc ? 50.0070 : 60.0988;
         int frames = (int)(20 * fps);
         // per-frame chunks, like the hosts: remember them so every speed gets identical input
         var chunks = new List<float[]>();

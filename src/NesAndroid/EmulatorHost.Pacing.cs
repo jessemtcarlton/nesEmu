@@ -72,7 +72,7 @@ public sealed partial class EmulatorHost
         _vsyncThread = null;
     }
 
-    double GameFps => Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps;
+    double GameFps => Nes.Region != NesCore.Region.Ntsc ? PalFps : NtscFps;
 
     /// <summary>Highest refresh rate the display supports (e.g. 120 on a Pixel 7 Pro), set by the activity.</summary>
     public volatile float MaxRefreshHz = 60;

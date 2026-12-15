@@ -343,6 +343,23 @@ public partial class MainActivity
         Dropdown("Palette", palNames, () => Palettes.ActiveId, SelectPalette);
         Row(PanelButton("Load .pal file…", Leave(PickPalFile)), PanelButton("NTSC adjust…", Leave(ShowNtscDialog)));
 
+        // ---- Console revision (chips of the emulated console; a change power-cycles the game)
+        Section("Console revision");
+        Caption(() => _host.ConsoleSummary());
+        var cpuRevs = ConsoleRevisions.AllCpu;
+        var ppuRevs = ConsoleRevisions.AllPpu;
+        Dropdown("CPU", cpuRevs.Select(ConsoleRevisions.Name).ToArray(), () => Array.IndexOf(cpuRevs, _host.CpuRevisionSetting),
+            i => { _host.CpuRevisionSetting = cpuRevs[i]; SaveConsolePrefs(); }, () => !_host.NetplayActive);
+        Dropdown("PPU", ppuRevs.Select(ConsoleRevisions.Name).ToArray(), () => Array.IndexOf(ppuRevs, _host.PpuRevisionSetting),
+            i => { _host.PpuRevisionSetting = ppuRevs[i]; SaveConsolePrefs(); }, () => !_host.NetplayActive);
+        Caption(() => (_host.CpuRevisionSetting == CpuRevision.Auto ? "" : "CPU: " + ConsoleRevisions.Describe(_host.CpuRevisionSetting) + "\n")
+            + "PPU: " + ConsoleRevisions.Describe(_host.PpuRevisionSetting));
+        NesCore.Region?[] regions = { null, NesCore.Region.Ntsc, NesCore.Region.Pal, NesCore.Region.Dendy };
+        Choice("Region (with Auto revisions)", new[] { "Auto", "NTSC", "PAL", "Dendy" }, () => Array.IndexOf(regions, _host.RegionSetting),
+            i => { _host.RegionSetting = regions[i]; SaveConsolePrefs(); }, () => !_host.NetplayActive);
+        Toggle("Use the game's suggested revisions (Vs. System, Dendy)", () => _host.UseSuggestedRevisions,
+            on => { _host.UseSuggestedRevisions = on; SaveConsolePrefs(); }, () => !_host.NetplayActive);
+
         // ---- Speed & audio
         Section("Speed & audio");
         int[] speeds = { 25, 50, 75, 100, 125, 150, 200, 300 };

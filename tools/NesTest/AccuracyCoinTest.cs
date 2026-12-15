@@ -81,6 +81,7 @@ static class AccuracyCoinTest
         for (int attempt = 0; attempt < 40; attempt++)
         {
             nes = new Nes();
+            RevEnv.Apply(nes);
             nes.LoadCartridge(Cartridge.Load(nes, rom));
             nes.Ppu.EmulateOamCorruption = OamCorruption;
             tests ??= ParseMenu(nes);

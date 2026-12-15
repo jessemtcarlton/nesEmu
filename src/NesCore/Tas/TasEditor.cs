@@ -472,7 +472,7 @@ public sealed class TasEditor
     public MovieBranch SaveBranch(Nes nes, string name)
     {
         if (Seeking || _stale) SeekTo(nes, Seeking ? _seekTarget : Frame);
-        var input = new Movie { RomCrc = Movie.RomCrc, Region = Movie.Region, InputConfig = Movie.InputConfig };
+        var input = new Movie { RomCrc = Movie.RomCrc, Region = Movie.Region, CpuRevision = Movie.CpuRevision, PpuRevision = Movie.PpuRevision, InputConfig = Movie.InputConfig };
         input.Frames.AddRange(Movie.Frames);
         foreach (var (k, v) in Movie.Markers) input.Markers[k] = v;
         var b = new MovieBranch { Name = name, Frame = Frame, Input = input, State = nes.SaveState(), Time = DateTimeOffset.UtcNow };
