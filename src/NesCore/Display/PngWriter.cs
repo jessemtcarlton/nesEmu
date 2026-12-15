@@ -28,6 +28,33 @@ public static class PngWriter
         Chunk(s, "IEND", []);
     }
 
+    /// <summary>32-bit RGBA PNG (keeps the alpha channel of 0xAARRGGBB pixels).</summary>
+    public static void WriteRgba(Stream s, ReadOnlySpan<uint> argb, int w, int h)
+    {
+        var raw = new byte[h * (w * 4 + 1)];
+        int o = 0;
+        for (int y = 0; y < h; y++)
+        {
+            raw[o++] = 1; // "Sub" filter: smooth images compress far better
+            uint prev = 0;
+            for (int x = 0; x < w; x++)
+            {
+                uint c = argb[y * w + x];
+                raw[o++] = (byte)((c >> 16) - (prev >> 16)); raw[o++] = (byte)((c >> 8) - (prev >> 8));
+                raw[o++] = (byte)(c - prev); raw[o++] = (byte)((c >> 24) - (prev >> 24));
+                prev = c;
+            }
+        }
+        using var ms = new MemoryStream();
+        using (var z = new ZLibStream(ms, CompressionLevel.Optimal, true)) z.Write(raw);
+        s.Write([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+        var ihdr = new byte[13];
+        Be(ihdr, 0, (uint)w); Be(ihdr, 4, (uint)h); ihdr[8] = 8; ihdr[9] = 6;
+        Chunk(s, "IHDR", ihdr);
+        Chunk(s, "IDAT", ms.ToArray());
+        Chunk(s, "IEND", []);
+    }
+
     public static void Save(string path, ReadOnlySpan<uint> argb, int w, int h)
     {
         using var fs = File.Create(path);

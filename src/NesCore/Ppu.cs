@@ -237,7 +237,7 @@ public sealed partial class Ppu
         }
         else if (sl == _preLine)
         {
-            if (dot == 1) Status &= 0x1F;
+            if (dot == 1) { Status &= 0x1F; if (HdCapture != null) HdFrameStart(); }
             if (dot != 0) RenderDot(sl, dot, true);
             if (dot == 339 && _odd && _skipOdd && _rend1) { Dot = 340; _lastDotSkipped = true; }
         }
@@ -253,6 +253,7 @@ public sealed partial class Ppu
             // vblank: the address bus goes back to V (Mesen 2 sets it at scanline 240; an MMC3 then sees no new A12 rise
             // when a later $2006 write points V at $3F00 with A12 already high, Kid Klown)
             _nes.Mapper.PpuAddressChanged((ushort)(V & 0x3FFF));
+            if (HdCapture != null) HdFrameEnd();
             FrameEndHook?.Invoke();
         }
         else if (_oamRefresh && sl >= _refreshLine && dot != 0 && _rend1) OamRefreshDot(sl, dot);
@@ -341,6 +342,7 @@ public sealed partial class Ppu
         {
             if (dot == 257)
             {
+                if (HdCapture != null && !pre) HdStampSprites(sl);
                 // the garbage NT fetch of dot 257 has its address latched before the horizontal copy (AccuracyCoin "$2007 Stress Test")
                 _vBefore257 = V;
                 if (_rend2) V = (ushort)((V & ~0x041F) | (T & 0x041F));
@@ -508,6 +510,7 @@ public sealed partial class Ppu
         _atLatch = _atBits;
         _atLo = (_atLo & 0xFF00) | ((_atBits & 1) != 0 ? 0xFF : 0);
         _atHi = (_atHi & 0xFF00) | ((_atBits & 2) != 0 ? 0xFF : 0);
+        if (HdCapture != null) HdBgReload();
     }
 
     void IncX()
@@ -601,6 +604,7 @@ public sealed partial class Ppu
         int ci = _emph | (raw & _greyMask);
         FrameBuffer[sl * Width + x] = _colors[ci];
         if (CaptureIndices) IndexBuffer[sl * Width + x] = (ushort)ci;
+        if (HdCapture != null) HdRecordPixel(sl, x);
     }
 
     // =====================================================================================
@@ -747,6 +751,7 @@ public sealed partial class Ppu
             byte lo = m.ChrPeek((ushort)addr), hi = m.ChrPeek((ushort)(addr + 8));
             if ((attr & 0x40) != 0) { lo = ReverseBits[lo]; hi = ReverseBits[hi]; }
             _exLo[n] = lo; _exHi[n] = hi; _exAttr[n] = (byte)attr; _exX[n] = Oam[k * 4 + 3];
+            if (HdCapture != null) HdExtraSprite(n, addr, attr, Oam[k * 4 + 3], sl + 1);
             n++;
         }
         return n;
@@ -826,6 +831,7 @@ public sealed partial class Ppu
                     _sprHi[slot] = (_sprAttr[slot] & 0x40) != 0 ? ReverseBits[hi] : hi;
                 }
                 else _sprHi[slot] = 0;
+                if (HdCapture != null && _fetchInRange) HdSpriteFetched(slot, _sprAddr, _sprAttr[slot], _fetchX, pre ? 0 : Scanline + 1);
                 if ((_sprLo[slot] | _sprHi[slot]) != 0) _sprLive |= (byte)(1 << slot); else _sprLive &= (byte)~(1 << slot);
                 break;
             }

@@ -668,15 +668,20 @@ public sealed partial class Apu
     /// <summary>Copies up to dest.Length pending samples into dest; returns count copied.</summary>
     public int ReadSamples(float[] dest)
     {
+        int n;
         lock (_lock)
         {
-            int n = Math.Min(dest.Length, _ringCount);
+            n = Math.Min(dest.Length, _ringCount);
             for (int i = 0; i < n; i++) dest[i] = _ring[(_ringHead + i) & (RingSize - 1)];
             _ringHead = (_ringHead + n) & (RingSize - 1);
             _ringCount -= n;
-            return n;
         }
+        if (HdMix != null && n > 0) HdMix.MixInto(dest, n, SampleRate);
+        return n;
     }
+
+    /// <summary>HD pack replacement audio added to the output as it is read (null = none).</summary>
+    [NonState] public HdPacks.HdAudio? HdMix;
 
     public void ClearAudioBuffer() { lock (_lock) { _ringHead = _ringCount = 0; } }
 

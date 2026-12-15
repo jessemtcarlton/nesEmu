@@ -17,6 +17,9 @@ public sealed class GpuFrame
     public DisplayOptions Options = new();
     /// <summary>256x240 0x00RRGGBB.</summary>
     public uint[] Frame = new uint[Ppu.Width * Ppu.Height];
+    /// <summary>HD pack picture (0xFFRRGGBB, HdW x HdH = 256*HdScale x 240*HdScale) replacing <see cref="Frame"/>, or null.</summary>
+    public uint[]? Hd;
+    public int HdW, HdH, HdScale;
     /// <summary>NTSC filter output (0xFFRRGGBB, NtscW x NtscH) when Options.Filter is Ntsc and it was available.</summary>
     public uint[]? Ntsc;
     public int NtscW, NtscH;
@@ -60,7 +63,7 @@ public sealed unsafe class D3DRenderer : IDisposable
     readonly ID3D11SamplerState _linear;
     readonly ID3D11BlendState _premul;
     readonly ID3D11RasterizerState _rs;
-    Tex? _frameTex, _ntscTex, _ovTex, _hudTex;
+    Tex? _frameTex, _ntscTex, _ovTex, _hudTex, _hdTex;
     readonly ID3D11PixelShader _hdrPs;
     ID3D11Texture2D? _sdrTex;            // HDR: the frame is drawn here (8-bit sRGB, as in SDR), then converted to the back buffer
     ID3D11RenderTargetView? _sdrRtv;
@@ -411,7 +414,17 @@ public sealed unsafe class D3DRenderer : IDisposable
         if (d.W > 0 && d.H > 0)
         {
             bool curved = Curved(o);
-            if (o.Filter == FilterMode.Ntsc && f.Ntsc != null)
+            if (f.Hd != null && f.HdScale > 0)
+            {
+                // HD pack: the composed picture; filters made for 240 lines (scanlines, CRT, NTSC) become sharp bilinear
+                var t = EnsureTex(ref _hdTex, f.HdW, f.HdH);
+                Upload(t, f.Hd, f.HdW, f.HdH, false);
+                int k = f.HdScale;
+                int prog = o.Filter is FilterMode.Nearest or FilterMode.Smooth or FilterMode.SharpBilinear ? (int)o.Filter : (int)FilterMode.SharpBilinear;
+                ShaderSources.FilterParams(p, o, t.W, t.H, o.CropLeft * k, o.CropTop * k, o.CroppedWidth * k, o.CroppedHeight * k, d.W, d.H, false);
+                DrawPass(prog, t, d.X, d.Y, d.W, d.H, p, false);
+            }
+            else if (o.Filter == FilterMode.Ntsc && f.Ntsc != null)
             {
                 var t = EnsureTex(ref _ntscTex, f.NtscW, f.NtscH);
                 Upload(t, f.Ntsc, f.NtscW, f.NtscH, false);
@@ -525,7 +538,7 @@ public sealed unsafe class D3DRenderer : IDisposable
             if (_disposed) return;
             _disposed = true;
             _ctx.ClearState();
-            _frameTex?.Dispose(); _ntscTex?.Dispose(); _ovTex?.Dispose(); _hudTex?.Dispose();
+            _frameTex?.Dispose(); _ntscTex?.Dispose(); _ovTex?.Dispose(); _hudTex?.Dispose(); _hdTex?.Dispose();
             foreach (var p in _ps.Values) p.Dispose();
             _hdrPs.Dispose(); FreeIntermediate();
             _vs.Dispose(); _cb.Dispose(); _linear.Dispose(); _premul.Dispose(); _rs.Dispose();

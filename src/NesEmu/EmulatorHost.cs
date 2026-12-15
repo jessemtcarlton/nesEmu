@@ -143,7 +143,7 @@ public sealed partial class EmulatorHost : IDisposable
             Nes.LoadState(File.ReadAllBytes(path));
             Movies.CommitLoad(marker);
             ResetRewind();
-            lock (FrontLock) { Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4); CopyFrontExtras(); }
+            lock (FrontLock) { Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4); CopyFrontExtras(); HdValid = false; }
         }
         ClearAudio();
     }
@@ -156,6 +156,7 @@ public sealed partial class EmulatorHost : IDisposable
         lock (EmuLock)
             cart = patchPath == null ? Cartridge.Load(Nes, path)
                 : Cartridge.Load(Nes, File.ReadAllBytes(path), path, File.ReadAllBytes(patchPath), Path.GetFileName(patchPath));
+        cart = PrepareHdPack(cart, path, patchPath, out var hdPack); // EmulatorHost.HdPack.cs (may apply the pack's patch)
         DisconnectNetplay();
         lock (EmuLock)
         {
@@ -164,11 +165,14 @@ public sealed partial class EmulatorHost : IDisposable
             Lua.Stop();
             SaveBattery();
             ApplyRevisionsForLoad(cart);
+            AttachHdPackLocked(null);
             Nes.LoadCartridge(cart);
+            AttachHdPackLocked(hdPack);
             ResetRewind();
             RomPath = path;
             PatchPath = patchPath;
             PatchStatus = cart.PatchedWith != null ? "Patched with " + cart.PatchedWith : cart.PatchWarning != null ? "Patch not applied: " + cart.PatchWarning : null;
+            if (HdPackStatus != null) PatchStatus = PatchStatus == null ? HdPackStatus : PatchStatus + "; " + HdPackStatus;
             LoadCheats();
             LoadWatch();
             FdsAfterLoad(cart);
@@ -290,6 +294,7 @@ public sealed partial class EmulatorHost : IDisposable
             if (present)
             {
                 _skipRun = 0; lastPresent = tr;
+                if (!frameDone || !ComposeHd()) lock (FrontLock) HdValid = false; // HD pack picture (EmulatorHost.HdPack.cs)
                 lock (FrontLock)
                 {
                     Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4);
@@ -339,7 +344,7 @@ public sealed partial class EmulatorHost : IDisposable
         _quit = true;
         _thread?.Join(1000);
         DisconnectNetplay();
-        lock (EmuLock) { StopMovieLocked(); SaveBattery(); }
+        lock (EmuLock) { StopMovieLocked(); SaveBattery(); AttachHdPackLocked(null); }
         _audio?.Dispose();
         timeEndPeriod(1);
     }

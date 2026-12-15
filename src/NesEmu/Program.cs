@@ -11,7 +11,7 @@ static class Program
         Application.ThreadException += (_, e) => ShowFatal(e.Exception);
         if (args.Length > 0 && args[0] == "--hdrtest") return HdrTest();
 
-        string? selfTest = null, outDir = null, rom = null, display = null, npHost = null, npJoin = null, lua = null;
+        string? selfTest = null, outDir = null, rom = null, display = null, npHost = null, npJoin = null, lua = null, hdPack = null;
         int npFrames = 600;
         double pacingSecs = 0;
         string? renderer = null, sync = null, hdr = null;
@@ -20,6 +20,7 @@ static class Program
             if (args[i] == "--selftest" && i + 1 < args.Length) selfTest = args[++i];
             else if (args[i] == "--display" && i + 1 < args.Length) display = args[++i];
             else if (args[i] == "--lua" && i + 1 < args.Length) lua = args[++i];
+            else if (args[i] == "--hdpack" && i + 1 < args.Length) hdPack = args[++i];
             else if (args[i] == "--out" && i + 1 < args.Length) outDir = args[++i];
             else if (args[i] == "--netplay-host" && i + 1 < args.Length) npHost = args[++i];
             else if (args[i] == "--netplay-join" && i + 1 < args.Length) npJoin = args[++i];
@@ -46,7 +47,7 @@ static class Program
 
         if ((npHost != null || npJoin != null) && rom != null) return NetplaySmoke(form, host, rom, npHost, npJoin, npFrames, outDir ?? ".");
         if (pacingSecs > 0 && rom != null) return PacingTest(form, host, rom, pacingSecs);
-        if (selfTest != null) return SelfTest(form, host, selfTest, outDir ?? ".", lua);
+        if (selfTest != null) return SelfTest(form, host, selfTest, outDir ?? ".", lua, hdPack);
 
         if (rom != null) form.Shown += (_, _) => form.BeginInvoke(() => { form.OpenRom(rom); if (lua != null) host.RunLuaScript(lua); });
         else if (settings.Library.ShowOnStartup && settings.Library.EffectiveFolder is string libDir && Directory.Exists(libDir))
@@ -474,7 +475,40 @@ static class Program
         finally { _selftestErrors = null; }
     }
 
-    static int SelfTest(MainForm form, EmulatorHost host, string rom, string outDir, string? lua = null)
+    /// <summary>
+    /// --selftest &lt;rom&gt; --hdpack &lt;pack folder or zip&gt;: attaches the pack to the selftest ROM (e.g. testroms/spritecans-2011/spritecans.nes
+    /// with tools/NesTest/fixtures/HdPacks/spritecans), checks that composed HD frames reach the view, saves the raw HD
+    /// screenshot and the GPU capture (hdpack-raw.png / hdpack-gpu.png), and that turning packs off restores the normal picture.
+    /// </summary>
+    static int HdPackSelfTest(MainForm form, EmulatorHost host, string pack, string outDir)
+    {
+        form.AppSettings.HdPackPaths[host.RomName] = Path.GetFullPath(pack);
+        host.SetHdPacks(true);
+        Console.WriteLine("selftest: hd pack: " + (host.HdPackStatus ?? "(no status)"));
+        var hd = host.HdPack;
+        if (hd == null) { Console.Error.WriteLine("selftest: HD pack not attached"); return 15; }
+        long f0 = Interlocked.Read(ref host.FramesRun);
+        var t0 = System.Diagnostics.Stopwatch.StartNew();
+        while (Interlocked.Read(ref host.FramesRun) < f0 + 60 && t0.Elapsed.TotalSeconds < 20) Pump(20);
+        bool valid; int w, h;
+        lock (host.FrontLock) { valid = host.HdValid; w = host.HdW; h = host.HdH; }
+        Console.WriteLine($"selftest: hd pack frames: valid={valid} {w}x{h}, compose {hd.LastRenderMs:0.00} ms, {(Interlocked.Read(ref host.FramesRun) - f0) / t0.Elapsed.TotalSeconds:0.0} fps");
+        if (!valid || w != 256 * hd.Scale || h != 240 * hd.Scale) { Console.Error.WriteLine("selftest: no HD frame"); return 16; }
+        if (form.GameView.CaptureRawHd(out int rw, out int rh) is { } raw) NesCore.Display.PngWriter.Save(Path.Combine(outDir, "hdpack-raw.png"), raw, rw, rh);
+        if (form.GameView.CaptureGpu(form.GameView.Options, false, out int gw, out int gh) is { } gpx)
+        {
+            NesCore.Display.PngWriter.Save(Path.Combine(outDir, "hdpack-gpu.png"), gpx, gw, gh);
+            Console.WriteLine($"selftest: hd pack GPU capture {gw}x{gh}");
+        }
+        host.SetHdPacks(false);
+        Pump(300);
+        lock (host.FrontLock) valid = host.HdValid;
+        if (valid || host.HdPack != null || host.Nes.Ppu.HdCapture != null) { Console.Error.WriteLine("selftest: HD pack did not detach"); return 17; }
+        Console.WriteLine("selftest: hd pack ok (detached: normal picture, recording off)");
+        return 0;
+    }
+
+    static int SelfTest(MainForm form, EmulatorHost host, string rom, string outDir, string? lua = null, string? hdPack = null)
     {
         Directory.CreateDirectory(outDir);
         new Thread(() => { Thread.Sleep(90000); Console.Error.WriteLine("selftest: hard timeout"); Environment.Exit(3); }) { IsBackground = true }.Start();
@@ -487,6 +521,7 @@ static class Program
         if (lua != null) host.RunLuaScript(lua);
         { long f0 = Interlocked.Read(ref host.FramesRun); var t0 = System.Diagnostics.Stopwatch.StartNew(); while (Interlocked.Read(ref host.FramesRun) < f0 + 30 && t0.Elapsed.TotalSeconds < 10) Pump(20); }
         if (GpuShots(form, host, outDir) is int gpuFail and > 0) return gpuFail;
+        if (hdPack != null && HdPackSelfTest(form, host, hdPack, outDir) is int hdFail and > 0) return hdFail;
         form.ShowMemory(); form.ShowPatterns(); form.ShowNametables(); form.ShowStatus(); form.ShowAudio(); form.ShowDebugger(); form.ShowCdl(); var ramForm = form.ShowRamSearch();
         lock (host.EmuLock) host.Nes.Debugger!.StartCdl();
         ramForm.DemoFirst();

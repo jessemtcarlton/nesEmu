@@ -324,6 +324,9 @@ public partial class MainActivity
         Toggle("Show FPS", () => _showFps, SetShowFps);
         Toggle("Remove sprite limit (less flicker)", () => _host.RemoveSpriteLimit, SetRemoveSpriteLimit);
         Toggle("Emulate OAM corruption (accurate sprite glitches)", () => _host.EmulateOamCorruption, SetOamCorruption);
+        Toggle("Use HD pack", () => _host.UseHdPacks, SetHdPacks);
+        Row(PanelButton("Load HD pack (zip)…", Leave(PickHdPack), () => _host.IsLoaded));
+        Caption(() => _host.HdPack is { } hd ? $"HD pack active: {hd.Scale}x, {hd.Pack.Tiles.Count} tiles, {hd.LastRenderMs:0.0} ms/frame" : _host.HdPackStatus ?? "");
         var palNames = Palettes.Names.Take(Palettes.HasCustom ? Palettes.Custom + 1 : Palettes.Custom).ToArray();
         Dropdown("Palette", palNames, () => Palettes.ActiveId, SelectPalette);
         Row(PanelButton("Load .pal file…", Leave(PickPalFile)), PanelButton("NTSC adjust…", Leave(ShowNtscDialog)));
