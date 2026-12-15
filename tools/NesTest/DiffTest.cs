@@ -84,6 +84,7 @@ static class DiffTest
         var cart = Cartridge.Load(nes, rom);
         if (region != null) cart.Region = region.Value;
         if (mesenAlign) nes.PpuOffset = MesenPpuOffset(cart.Region);
+        nes.Ppu.PowerOnSecondaryOam = 0; // Mesen's RamPowerOnState = AllZeros also clears secondary OAM (drawn on line 0 since MesenCE 2.2)
         nes.LoadCartridge(cart);
         var r = new OurRun { Ram = new uint[frames + 1], Scr = new uint[frames + 1], Mapper = cart.MapperNumber, SubMapper = cart.SubMapper, Region = cart.Region };
         nes.Ppu.CaptureIndices = true;

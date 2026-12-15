@@ -62,7 +62,7 @@ public sealed partial class Ppu
     /// </summary>
     bool _rend1, _rend2;
     int _ignoreVramRead;
-    /// <summary>A $2007 access increments V one dot later (Mesen 2 `_needVideoRamIncrement`; blargg full_palette shows the old address for a pixel).</summary>
+    /// <summary>V is incremented at the end of the dot in which the delayed $2007 read/write fires (see <see cref="RdDelay"/>, <see cref="WrDelay"/>; blargg full_palette shows the written colour for a pixel before the increment).</summary>
     bool _incPending;
     /// <summary>Raw palette-RAM value of each pixel drawn on the current line (for the retroactive $2001 grayscale/emphasis update).</summary>
     readonly byte[] _lineRaw = new byte[Width];
@@ -114,6 +114,15 @@ public sealed partial class Ppu
 
     public Ppu(Nes nes) { _nes = nes; Array.Fill(_sec, (byte)0xFF); }
 
+    /// <summary>
+    /// Secondary OAM contents at power-on. The real value is undefined (whatever the cells settle to); stale OAM2 is fetched
+    /// on the pre-render line and drawn on line 0 ("Sprites On Scanline 0"), so it is visible when a game enables rendering
+    /// before any line 239 has been evaluated. Default $FF = OAM2 as if cleared: no stale sprite on the first frames.
+    /// The Mesen diff harness sets 0 to match Mesen's all-zero power-on RAM (`RamPowerOnState = AllZeros`, MesenCE draws
+    /// line-0 sprites since 2.2: commit 1000562e).
+    /// </summary>
+    [NonState] public byte PowerOnSecondaryOam = 0xFF;
+
     public void Reset(bool hard)
     {
         _pal = _nes.Region == Region.Pal; _preLine = _pal ? 311 : 261;
@@ -123,7 +132,7 @@ public sealed partial class Ppu
         _readBuffer = 0;
         _odd = false;
         _preventVbl = false;
-        _vDelay = 0; _incPending = false; _rend1 = _rend2 = false;
+        _vDelay = 0; _incPending = false; _rend1 = _rend2 = false; _wrDelay = 0;
         _warmup = EmulateWarmup ? 29658 * 3 : 0;
         _sprLive = 0; _sprCounting = 0; _lineSprite0 = false;
         _evalCount = 0; _evalSprite0 = false;
@@ -138,7 +147,7 @@ public sealed partial class Ppu
             PowerUpPalette.CopyTo(PaletteRam, 0);
             Array.Clear(Oam);
             Array.Clear(FrameBuffer);
-            Array.Fill(_sec, (byte)0xFF); _oamCorruptRow = 0; _oamCorruptArmed = false; // OAM2 as if cleared: no stale sprite for the pre-render fetch
+            Array.Fill(_sec, PowerOnSecondaryOam); _oamCorruptRow = 0; _oamCorruptArmed = false;
         }
     }
 
@@ -167,6 +176,7 @@ public sealed partial class Ppu
         }
         int sl = Scanline, dot = Dot;
         if (_rdDelay != 0 && --_rdDelay == 0) DataReadFires(sl, dot);
+        if (_wrDelay != 0 && --_wrDelay == 0) DataWriteFires();
 
         if (sl < 240)
         {
@@ -352,14 +362,14 @@ public sealed partial class Ppu
     /// <summary>Data of the last rendering read (what the shared AD0-7 lines carry after it, as the hardware sees it).</summary>
     byte _busData;
     /// <summary>
-    /// PPU DATA read state machine during rendering (AccuracyCoin "$2007 Stress Test" / "ALE + Read"): the read that refills
+    /// PPU DATA read state machine (AccuracyCoin "$2007 Stress Test" / "ALE + Read"): the read that refills
     /// the read buffer happens a few dots after the CPU's $2007 read (ALE, idle, Read: one dot each, the Read
     /// <see cref="RdDelay"/> dots after the register access here). The rendering fetches own the bus then: every fetch is an
     /// address (ALE) dot followed by a read dot (odd / even dots on hardware; a fetch here happens on its ALE dot).
     ///  * Read on a rendering read dot: the buffer gets whatever the rendering read returns.
     ///  * Read on a rendering ALE dot: the octal latch is fed back from the AD bus, which still holds the data of the last
     ///    read, so the buffer and the rendering read that follows both use (fetch address high byte | last data).
-    /// Outside rendering the buffer is filled at the register access, as before.
+    /// Outside rendering the read at that dot simply fills the buffer from V (palette reads: from the nametable underneath).
     /// </summary>
     int _rdDelay, _rdState;
     /// <summary>Dots from the $2007 register access (mid CPU cycle here) to the state machine's Read: the CPU cycle ends ~2 dots
@@ -369,7 +379,14 @@ public sealed partial class Ppu
 
     void DataReadFires(int sl, int dot)
     {
-        if (!RenderingActive) { _readBuffer = _nes.Mapper.PpuRead((ushort)(V & 0x3FFF)); _rdState = RdDone; return; }
+        if (!RenderingActive)
+        {
+            int a = V & 0x3FFF;
+            _readBuffer = _nes.Mapper.PpuRead((ushort)(a >= 0x3F00 ? a & 0x2FFF : a));
+            if (a < 0x2000) _nes.CdlHook?.MarkChr((ushort)a, Cdl.ChrRead);
+            _rdState = RdDone;
+            return;
+        }
         _rdState = (dot & 1) != 0 ? RdCollide : RdRead;
     }
 
@@ -855,31 +872,56 @@ public sealed partial class Ppu
                 int refresh;
                 if (a >= 0x3F00)
                 {
+                    // palette data comes straight back; the PPU bus read underneath ($2Fxx) still refills the buffer
                     r = (byte)((PaletteRam[PaletteIndex((ushort)a)] & _greyMask) | (DecayedLatch() & 0xC0));
-                    _readBuffer = _nes.Mapper.PpuRead((ushort)(a & 0x2FFF));
                     refresh = 0x3F;
                 }
                 else
                 {
                     r = _readBuffer;
-                    if (RenderingActive)
-                    {
-                        // filled from the rendering bus a few dots later, V incremented after that
-                        _rdDelay = RdDelay;
-                        SetLatch(r, 0xFF);
-                        return r;
-                    }
-                    _readBuffer = _nes.Mapper.PpuRead((ushort)a);
-                    if (a < 0x2000) _nes.CdlHook?.MarkChr((ushort)a, Cdl.ChrRead);
                     refresh = 0xFF;
                 }
+                // the buffer is refilled by the PPU DATA state machine a few dots later, V incremented after that
+                _rdDelay = RdDelay;
                 SetLatch(r, refresh);
-                _incPending = true;
                 return r;
             }
             default:
                 return DecayedLatch();
         }
+    }
+
+    /// <summary>
+    /// PPU DATA write state machine: a $2007 write is only performed on the PPU bus after the CPU write cycle has ended
+    /// (2C02 die analysis in AccuracyCoin.asm, "$2007 write" timeline from Visual 2C02: ALE at t2, /WR at t3.1-t4.0 after the
+    /// PPU cycle in which M2 falls; lidnariq's Visual 2C02 breakdown, forums.nesdev.org/viewtopic.php?t=13640: 1.875 px /WR2007,
+    /// 1.125 px idle, 1 px ALE, 0.5 px idle, then /WR). That is half a dot before the read pulse of a $2007 read, whose timing
+    /// (<see cref="RdDelay"/>) AccuracyCoin pins down, so the write lands at the same dot as the read: <see cref="WrDelay"/>
+    /// dots after the register access here, and V is incremented at the end of that dot. With rendering off and V in palette
+    /// space this is visible: the new colour (and the next address' colour) appear 5 pixels later than an immediate write
+    /// would show them (MesenCE 2.2 `_ppuMemoryDataWriteStateMachine`, commit eb334d9f).
+    /// </summary>
+    int _wrDelay;
+    byte _wrValue;
+    const int WrDelay = RdDelay;
+
+    void DataWriteFires()
+    {
+        _wrDelay = 0;
+        if (RenderingActive)
+        {
+            // During rendering the write lands on whatever address the fetch logic has on the bus (never palette RAM),
+            // and the multiplexed AD0-7 lines still carry that address' low byte, which is what gets written
+            // (Mesen 2 / Visual NES model; Commando uploads its palette late, at scanline 40 of a rendered frame).
+            _nes.Mapper.PpuWrite((ushort)(_busAddr & 0x3FFF), (byte)_busAddr);
+        }
+        else
+        {
+            int a = V & 0x3FFF;
+            if (a >= 0x3F00) PaletteRam[PaletteIndex((ushort)a)] = (byte)(_wrValue & 0x3F);
+            else _nes.Mapper.PpuWrite((ushort)a, _wrValue);
+        }
+        _incPending = true;
     }
 
     void IncrementV()
@@ -953,22 +995,12 @@ public sealed partial class Ppu
                 W = !W;
                 break;
             case 7:
-            {
-                if (RenderingActive)
-                {
-                    // During rendering the write lands on whatever address the fetch logic has on the bus (never palette RAM),
-                    // and the multiplexed AD0-7 lines still carry that address' low byte, which is what gets written
-                    // (Mesen 2 / Visual NES model; Commando uploads its palette late, at scanline 40 of a rendered frame).
-                    _nes.Mapper.PpuWrite((ushort)(_busAddr & 0x3FFF), (byte)_busAddr);
-                    _incPending = true;
-                    break;
-                }
-                int a = V & 0x3FFF;
-                if (a >= 0x3F00) PaletteRam[PaletteIndex((ushort)a)] = (byte)(value & 0x3F);
-                else _nes.Mapper.PpuWrite((ushort)a, value);
-                _incPending = true;
+                // the write reaches the PPU bus a few dots later (see WrDelay); an RMW's second write while the first is still
+                // pending: land the first one now (the hardware outcome of back-to-back $2007 writes is unverified)
+                if (_wrDelay != 0) DataWriteFires();
+                _wrValue = value;
+                _wrDelay = WrDelay;
                 break;
-            }
         }
     }
 
