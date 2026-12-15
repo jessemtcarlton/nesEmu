@@ -57,10 +57,6 @@ static class TestSuite
         ["6-MMC3_alt.nes"] = "MMC3 rev A IRQ behaviour (we emulate the common rev B)",
         ["5.MMC3_rev_A.nes"] = "MMC3 rev A IRQ behaviour (we emulate the common rev B)",
         ["6-MMC6.nes"] = "MMC6 IRQ behaviour; the ROM's iNES header selects a plain MMC3",
-        // AccuracyCoin tests that need a per-dot model of the sprite/BG shifters, OAM2 address counter and PPU address bus
-        ["AC: $2007 Stress Test"] = "read buffer filled from the in-flight rendering fetch (PPU address bus model)",
-        ["AC: BG Serial In"] = "BG shifters shifting in 1s while reloads are skipped by $2001 toggles",
-        ["AC: ALE + Read"] = "$2007 read disturbing the PPU address latch mid-fetch",
     };
 
     public static int Run(string[] a, Func<string, int, (bool ok, string text)> runBlargg)
