@@ -12,6 +12,7 @@ using NesCore;
 //   NesTest audiotest                                               (poke expansion-audio chips, check frequencies)
 //   NesTest accuracycoin <AccuracyCoin.nes> [--quiet] [--only <name>] [--shot out.png]   (all AccuracyCoin tests)
 //   NesTest testsuite [--root <dir with testroms/>] [--serial]     (every machine-checkable test ROM, CI summary)
+//   NesTest scoreboard [--root <dir with testroms/>] [--mesen <Mesen.exe>] [--out md]   (docs/accuracy/scoreboard.md, see Scoreboard.cs)
 
 Limits.Init();
 
@@ -78,6 +79,8 @@ return args.Length == 0 ? Usage() : args[0] switch
     "accuracycoin" => AccuracyCoinTest.Run(args),
     "libtest" => LibraryTest.Run(args),
     "testsuite" => TestSuite.Run(args, (rom, frames) => RunBlargg(rom, frames, null)),
+    "scoreboard" => Scoreboard.Run(args, (rom, frames) => RunBlargg(rom, frames, null)),
+    "mesenshot" => Scoreboard.MesenShot(args),
     _ => Usage(),
 };
 

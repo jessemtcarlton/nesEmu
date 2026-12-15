@@ -1,0 +1,360 @@
+# version MesenCE 2.2.1
+# rom	result (NesTest scoreboard --mesen; same verdict rules as for our core)
+240pee/240pee-bnrom.nes	same picture @600
+240pee/240pee.nes	same picture @600
+allpads/allpads.nes	same picture @600
+apu_mixer/dmc.nes	same picture @600
+apu_mixer/noise.nes	same picture @600
+apu_mixer/square.nes	same picture @600
+apu_mixer/triangle.nes	same picture @600
+apu_reset/4015_cleared.nes	pass
+apu_reset/4017_timing.nes	pass
+apu_reset/4017_written.nes	pass
+apu_reset/irq_flag_cleared.nes	pass
+apu_reset/len_ctrs_enabled.nes	pass
+apu_reset/works_immediately.nes	pass
+apu_test/apu_test.nes	pass
+apu_test/rom_singles/1-len_ctr.nes	pass
+apu_test/rom_singles/2-len_table.nes	pass
+apu_test/rom_singles/3-irq_flag.nes	pass
+apu_test/rom_singles/4-jitter.nes	pass
+apu_test/rom_singles/5-len_timing.nes	pass
+apu_test/rom_singles/6-irq_flag_timing.nes	pass
+apu_test/rom_singles/7-dmc_basics.nes	pass
+apu_test/rom_singles/8-dmc_rates.nes	pass
+blargg_apu_2005.07.30/01.len_ctr.nes	pass
+blargg_apu_2005.07.30/02.len_table.nes	pass
+blargg_apu_2005.07.30/03.irq_flag.nes	pass
+blargg_apu_2005.07.30/04.clock_jitter.nes	pass
+blargg_apu_2005.07.30/05.len_timing_mode0.nes	pass
+blargg_apu_2005.07.30/06.len_timing_mode1.nes	pass
+blargg_apu_2005.07.30/07.irq_flag_timing.nes	pass
+blargg_apu_2005.07.30/08.irq_timing.nes	pass
+blargg_apu_2005.07.30/09.reset_timing.nes	pass
+blargg_apu_2005.07.30/10.len_halt_timing.nes	pass
+blargg_apu_2005.07.30/11.len_reload_timing.nes	pass
+blargg_apu_older/dmc_pitch.nes	same picture @600
+blargg_apu_older/lin_ctr.nes	same picture @600
+blargg_apu_older/noise_pitch.nes	same picture @600
+blargg_apu_older/square_pitch.nes	same picture @600
+blargg_apu_older/square_timer_div2.nes	same picture @600
+blargg_apu_older/sweep_cutoff.nes	same picture @600
+blargg_apu_older/sweep_sub.nes	same picture @600
+blargg_apu_older/test_apu_env.nes	same picture @600
+blargg_apu_older/triangle_pitch.nes	same picture @600
+blargg_litewall/blargg_litewall-10c.nes	same picture @600
+blargg_litewall/blargg_litewall-9.nes	same picture @600
+blargg_litewall/litewall2.nes	same picture @600
+blargg_litewall/litewall3.nes	same picture @600
+blargg_litewall/litewall5.nes	same picture @600
+blargg_nes_cpu_test5/cpu.nes	pass
+blargg_nes_cpu_test5/official.nes	pass
+blargg_ppu_tests_2005.09.15b/palette_ram.nes	pass
+blargg_ppu_tests_2005.09.15b/power_up_palette.nes	pass
+blargg_ppu_tests_2005.09.15b/sprite_ram.nes	pass
+blargg_ppu_tests_2005.09.15b/vbl_clear_time.nes	pass
+blargg_ppu_tests_2005.09.15b/vram_access.nes	pass
+branch_timing_tests/1.Branch_Basics.nes	pass
+branch_timing_tests/2.Backward_Branch.nes	pass
+branch_timing_tests/3.Forward_Branch.nes	pass
+cpu_dummy_reads/cpu_dummy_reads.nes	pass
+cpu_dummy_writes/cpu_dummy_writes_oam.nes	pass
+cpu_dummy_writes/cpu_dummy_writes_ppumem.nes	pass
+cpu_exec_space/test_cpu_exec_space_apu.nes	pass
+cpu_exec_space/test_cpu_exec_space_ppuio.nes	pass
+cpu_flag_concurrency/test_cpu_flag_concurrency.nes	pass
+cpu_interrupts_v2/cpu_interrupts.nes	pass
+cpu_interrupts_v2/rom_singles/1-cli_latency.nes	pass
+cpu_interrupts_v2/rom_singles/2-nmi_and_brk.nes	pass
+cpu_interrupts_v2/rom_singles/3-nmi_and_irq.nes	pass
+cpu_interrupts_v2/rom_singles/4-irq_and_dma.nes	pass
+cpu_interrupts_v2/rom_singles/5-branch_delays_irq.nes	pass
+cpu_reset/ram_after_reset.nes	pass
+cpu_reset/registers.nes	pass
+cpu_timing_test6/cpu_timing_test.nes	pass
+dmc_dma_during_read4/dma_2007_read.nes	pass
+dmc_dma_during_read4/dma_2007_write.nes	pass
+dmc_dma_during_read4/dma_4016_read.nes	pass
+dmc_dma_during_read4/double_2007_read.nes	pass
+dmc_dma_during_read4/read_write_2007.nes	pass
+dmc_tests/buffer_retained.nes	same picture @600
+dmc_tests/latency.nes	same picture @600
+dmc_tests/status.nes	same picture @600
+dmc_tests/status_irq.nes	same picture @600
+dpcmletterbox/dpcmletterbox.nes	same picture @600
+exram/mmc5exram.nes	same picture @600
+fdsirqtests/fdsirqtests.fds	n/a (FDS BIOS)
+fdsirqtests/fdsirqtestsV7_patched.fds	n/a (FDS BIOS)
+full_palette/flowing_palette.nes	same picture @600
+full_palette/full_palette.nes	same picture @600
+full_palette/full_palette_smooth.nes	same picture @600
+heemin_famicom_tests/n163_rammirroringtest/n163_rammirroringtest.nes	pass
+heemin_famicom_tests/saxtest/saxtest.nes	pass
+holy_mapperel/M0_P32K_C8K_V.nes	pass
+holy_mapperel/M0_P32K_CR32K_V.nes	pass
+holy_mapperel/M0_P32K_CR8K_V.nes	pass
+holy_mapperel/M10_P128K_C64K_S8K.nes	pass
+holy_mapperel/M10_P128K_C64K_W8K.nes	pass
+holy_mapperel/M118_P128K_C64K.nes	pass
+holy_mapperel/M11_P64K_C64K_V.nes	pass
+holy_mapperel/M11_P64K_CR32K_V.nes	pass
+holy_mapperel/M180_P128K_CR8K_H.nes	pass
+holy_mapperel/M180_P128K_H.nes	pass
+holy_mapperel/M1_P128K.nes	pass
+holy_mapperel/M1_P128K_C128K.nes	pass
+holy_mapperel/M1_P128K_C128K_S8K.nes	pass
+holy_mapperel/M1_P128K_C128K_W8K.nes	pass
+holy_mapperel/M1_P128K_C32K.nes	pass
+holy_mapperel/M1_P128K_C32K_S8K.nes	pass
+holy_mapperel/M1_P128K_C32K_W8K.nes	pass
+holy_mapperel/M1_P128K_CR8K.nes	pass
+holy_mapperel/M1_P512K_CR8K_S32K.nes	pass
+holy_mapperel/M1_P512K_CR8K_S8K.nes	pass
+holy_mapperel/M1_P512K_S32K.nes	pass
+holy_mapperel/M1_P512K_S8K.nes	pass
+holy_mapperel/M28_P512K.nes	pass
+holy_mapperel/M28_P512K_CR32K.nes	pass
+holy_mapperel/M2_P128K_CR8K_V.nes	pass
+holy_mapperel/M2_P128K_V.nes	pass
+holy_mapperel/M34_P128K_CR8K_H.nes	pass
+holy_mapperel/M34_P128K_H.nes	pass
+holy_mapperel/M3_P32K_C32K_H.nes	pass
+holy_mapperel/M4_P128K.nes	pass
+holy_mapperel/M4_P128K_CR32K.nes	pass
+holy_mapperel/M4_P128K_CR8K.nes	pass
+holy_mapperel/M4_P256K_C256K.nes	pass
+holy_mapperel/M66_P64K_C16K_V.nes	pass
+holy_mapperel/M69_P128K_C64K_S8K.nes	pass
+holy_mapperel/M69_P128K_C64K_W8K.nes	pass
+holy_mapperel/M78.3_P128K_C64K.nes	pass
+holy_mapperel/M7_P128K.nes	pass
+holy_mapperel/M7_P128K_CR8K.nes	pass
+holy_mapperel/M9_P128K_C64K.nes	pass
+instr_misc/instr_misc.nes	pass
+instr_misc/rom_singles/01-abs_x_wrap.nes	pass
+instr_misc/rom_singles/02-branch_wrap.nes	pass
+instr_misc/rom_singles/03-dummy_reads.nes	pass
+instr_misc/rom_singles/04-dummy_reads_apu.nes	pass
+instr_test-v3/all_instrs.nes	pass
+instr_test-v3/official_only.nes	pass
+instr_test-v3/rom_singles/01-implied.nes	pass
+instr_test-v3/rom_singles/02-immediate.nes	pass
+instr_test-v3/rom_singles/03-zero_page.nes	pass
+instr_test-v3/rom_singles/04-zp_xy.nes	pass
+instr_test-v3/rom_singles/05-absolute.nes	pass
+instr_test-v3/rom_singles/06-abs_xy.nes	pass
+instr_test-v3/rom_singles/07-ind_x.nes	pass
+instr_test-v3/rom_singles/08-ind_y.nes	pass
+instr_test-v3/rom_singles/09-branches.nes	pass
+instr_test-v3/rom_singles/10-stack.nes	pass
+instr_test-v3/rom_singles/11-jmp_jsr.nes	pass
+instr_test-v3/rom_singles/12-rts.nes	pass
+instr_test-v3/rom_singles/13-rti.nes	pass
+instr_test-v3/rom_singles/14-brk.nes	pass
+instr_test-v3/rom_singles/15-special.nes	pass
+instr_test-v5/all_instrs.nes	pass
+instr_test-v5/official_only.nes	pass
+instr_test-v5/rom_singles/01-basics.nes	pass
+instr_test-v5/rom_singles/02-implied.nes	pass
+instr_test-v5/rom_singles/03-immediate.nes	pass
+instr_test-v5/rom_singles/04-zero_page.nes	pass
+instr_test-v5/rom_singles/05-zp_xy.nes	pass
+instr_test-v5/rom_singles/06-absolute.nes	pass
+instr_test-v5/rom_singles/07-abs_xy.nes	pass
+instr_test-v5/rom_singles/08-ind_x.nes	pass
+instr_test-v5/rom_singles/09-ind_y.nes	pass
+instr_test-v5/rom_singles/10-branches.nes	pass
+instr_test-v5/rom_singles/11-stack.nes	pass
+instr_test-v5/rom_singles/12-jmp_jsr.nes	pass
+instr_test-v5/rom_singles/13-rts.nes	pass
+instr_test-v5/rom_singles/14-rti.nes	pass
+instr_test-v5/rom_singles/15-brk.nes	pass
+instr_test-v5/rom_singles/16-special.nes	pass
+instr_timing/instr_timing.nes	pass
+instr_timing/rom_singles/1-instr_timing.nes	pass
+instr_timing/rom_singles/2-branch_timing.nes	pass
+m22chrbankingtest/0-127.nes	same picture @600
+MMC1_A12/mmc1_a12.nes	same picture @600
+mmc3_irq_tests/1.Clocking.nes	pass
+mmc3_irq_tests/2.Details.nes	pass
+mmc3_irq_tests/3.A12_clocking.nes	pass
+mmc3_irq_tests/4.Scanline_timing.nes	pass
+mmc3_irq_tests/5.MMC3_rev_A.nes	fail
+mmc3_irq_tests/6.MMC3_rev_B.nes	pass
+mmc3_test/1-clocking.nes	pass
+mmc3_test/2-details.nes	pass
+mmc3_test/3-A12_clocking.nes	pass
+mmc3_test/4-scanline_timing.nes	pass
+mmc3_test/5-MMC3.nes	pass
+mmc3_test/6-MMC6.nes	fail
+mmc3_test_2/rom_singles/1-clocking.nes	pass
+mmc3_test_2/rom_singles/2-details.nes	pass
+mmc3_test_2/rom_singles/3-A12_clocking.nes	pass
+mmc3_test_2/rom_singles/4-scanline_timing.nes	pass
+mmc3_test_2/rom_singles/5-MMC3.nes	pass
+mmc3_test_2/rom_singles/6-MMC3_alt.nes	fail
+mmc5/split_left.nes	112 px differ @600
+mmc5/split_left_scroll16.nes	112 px differ @600
+mmc5/split_right.nes	same picture @600
+mmc5test/mmc5test.nes	7 px differ @600
+mmc5test_v2/mmc5test.nes	same picture @600
+nes15-1.0.0/nes15-NTSC.nes	same picture @600
+nes15-1.0.0/nes15-PAL.nes	same picture @600
+nes_instr_test/rom_singles/01-implied.nes	pass
+nes_instr_test/rom_singles/02-immediate.nes	pass
+nes_instr_test/rom_singles/03-zero_page.nes	pass
+nes_instr_test/rom_singles/04-zp_xy.nes	pass
+nes_instr_test/rom_singles/05-absolute.nes	pass
+nes_instr_test/rom_singles/06-abs_xy.nes	pass
+nes_instr_test/rom_singles/07-ind_x.nes	pass
+nes_instr_test/rom_singles/08-ind_y.nes	pass
+nes_instr_test/rom_singles/09-branches.nes	pass
+nes_instr_test/rom_singles/10-stack.nes	pass
+nes_instr_test/rom_singles/11-special.nes	pass
+nmi_sync/demo_ntsc.nes	same picture @600
+nmi_sync/demo_pal.nes	33 px differ @600 (region: ours Pal, Mesen Ntsc)
+nrom368/fail368.nes	same picture @600
+nrom368/test1.nes	same picture @600
+ny2011/ny2011.nes	same picture @600
+oam_read/oam_read.nes	pass
+oam_stress/oam_stress.nes	pass
+other/2003-test.nes	same picture @600
+other/8bitpeoples_-_deadline_console_invitro.nes	same picture @600
+other/apocalypse.nes	same picture @600
+other/BladeBuster.nes	same picture @600
+other/blargg_litewall-2.nes	same picture @600
+other/blargg_litewall-9.nes	same picture @600
+other/BLOCKS.NES	same picture @600
+other/CMC80s.NES	same picture @600
+other/demo jitter.nes	same picture @600
+other/demo.nes	same picture @600
+other/DROPOFF7.NES	same picture @600
+other/Duelito.nes	261 px differ @600
+other/fceuxd.nes	same picture @600
+other/firefly.nes	same picture @600
+other/FLAME.NES	same picture @600
+other/GENIE.NES	same picture @600
+other/GREYS.NES	same picture @600
+other/high-hopes.nes	same picture @600
+other/LINUSMUS.NES	n/a (not loadable)
+other/logo (E).nes	973 px differ @600 (region: ours Pal, Mesen Ntsc)
+other/manhole.nes	same picture @600
+other/max-300.nes	same picture @600
+other/midscanline.nes	same picture @600
+other/minipack.nes	same picture @600
+other/MOTION.NES	same picture @600
+other/nescafe.nes	same picture @600
+other/nestopia.nes	same picture @600
+other/new-game.nes	same picture @600
+other/nintendulator.nes	same picture @600
+other/oam3.nes	43291 px differ @600
+other/oc.nes	same picture @600
+other/PCM.demo.wgraphics.nes	same picture @600
+other/physics.0.1.nes	same picture @600
+other/pulsar.nes	same picture @600
+other/quantum_disco_brothers_by_wAMMA.nes	same picture @600
+other/RasterChromaLuma.NES	same picture @600
+other/RasterDemo.NES	same picture @600
+other/RasterTest1.NES	53 px differ @600
+other/RasterTest2.NES	50 px differ @600
+other/RasterTest3.NES	same picture @600
+other/RasterTest3a.NES	same picture @600
+other/RasterTest3b.NES	same picture @600
+other/RasterTest3c.NES	same picture @600
+other/RasterTest3d.NES	same picture @600
+other/RasterTest3e.NES	same picture @600
+other/rastesam4.nes	62 px differ @600
+other/read2004.nes	same picture @600
+other/Retrocoders - Years behind.NES	same picture @600
+other/S0.NES	same picture @600
+other/Sayoonara!.NES	2 px differ @600
+other/SimpleParallaxDemo.nes	same picture @600
+other/snow.nes	same picture @600
+other/SPRITE.NES	same picture @600
+other/Streemerz_bundle.nes	same picture @600
+other/TANESPOT.NES	same picture @600
+other/TEST.NES	same picture @600
+other/test001.nes	same picture @600
+other/test28.nes	2717 px differ @600
+other/window2_ntsc.nes	same picture @600
+other/window2_pal.nes	16816 px differ @600 (region: ours Pal, Mesen Ntsc)
+other/window_old_ntsc.nes	same picture @600
+other/window_old_pal.nes	7821 px differ @600 (region: ours Pal, Mesen Ntsc)
+PaddleTest3/PaddleTest.nes	same picture @600
+ppu_open_bus/ppu_open_bus.nes	pass
+ppu_read_buffer/test_ppu_read_buffer.nes	pass
+ppu_sprite_hit/ppu_sprite_hit.nes	pass
+ppu_sprite_hit/rom_singles/01-basics.nes	pass
+ppu_sprite_hit/rom_singles/02-alignment.nes	pass
+ppu_sprite_hit/rom_singles/03-corners.nes	pass
+ppu_sprite_hit/rom_singles/04-flip.nes	pass
+ppu_sprite_hit/rom_singles/05-left_clip.nes	pass
+ppu_sprite_hit/rom_singles/06-right_edge.nes	pass
+ppu_sprite_hit/rom_singles/07-screen_bottom.nes	pass
+ppu_sprite_hit/rom_singles/08-double_height.nes	pass
+ppu_sprite_hit/rom_singles/09-timing.nes	pass
+ppu_sprite_hit/rom_singles/10-timing_order.nes	pass
+ppu_sprite_overflow/ppu_sprite_overflow.nes	pass
+ppu_sprite_overflow/rom_singles/01-basics.nes	pass
+ppu_sprite_overflow/rom_singles/02-details.nes	pass
+ppu_sprite_overflow/rom_singles/03-timing.nes	pass
+ppu_sprite_overflow/rom_singles/04-obscure.nes	pass
+ppu_sprite_overflow/rom_singles/05-emulator.nes	pass
+ppu_vbl_nmi/ppu_vbl_nmi.nes	pass
+ppu_vbl_nmi/rom_singles/01-vbl_basics.nes	pass
+ppu_vbl_nmi/rom_singles/02-vbl_set_time.nes	pass
+ppu_vbl_nmi/rom_singles/03-vbl_clear_time.nes	pass
+ppu_vbl_nmi/rom_singles/04-nmi_control.nes	pass
+ppu_vbl_nmi/rom_singles/05-nmi_timing.nes	pass
+ppu_vbl_nmi/rom_singles/06-suppression.nes	pass
+ppu_vbl_nmi/rom_singles/07-nmi_on_timing.nes	pass
+ppu_vbl_nmi/rom_singles/08-nmi_off_timing.nes	pass
+ppu_vbl_nmi/rom_singles/09-even_odd_frames.nes	pass
+ppu_vbl_nmi/rom_singles/10-even_odd_timing.nes	pass
+read_joy3/count_errors.nes	same picture @600
+read_joy3/count_errors_fast.nes	same picture @600
+read_joy3/test_buttons.nes	same picture @600
+read_joy3/thorough_test.nes	pass
+scanline-a1/scanline.nes	same picture @600
+scanline-a1/scanline.unif	same picture @600
+scanline/scanline.nes	same picture @600
+scanline/scanline.unif	same picture @600
+scrolltest/scroll.nes	3 px differ @600
+soundtest/SNDTEST.NES	same picture @600
+sprdma_and_dmc_dma/sprdma_and_dmc_dma.nes	pass
+sprdma_and_dmc_dma/sprdma_and_dmc_dma_512.nes	pass
+spritecans-2011/spritecans.nes	same picture @600
+sprite_hit_tests_2005.10.05/01.basics.nes	pass
+sprite_hit_tests_2005.10.05/02.alignment.nes	pass
+sprite_hit_tests_2005.10.05/03.corners.nes	pass
+sprite_hit_tests_2005.10.05/04.flip.nes	pass
+sprite_hit_tests_2005.10.05/05.left_clip.nes	pass
+sprite_hit_tests_2005.10.05/06.right_edge.nes	pass
+sprite_hit_tests_2005.10.05/07.screen_bottom.nes	pass
+sprite_hit_tests_2005.10.05/08.double_height.nes	pass
+sprite_hit_tests_2005.10.05/09.timing_basics.nes	pass
+sprite_hit_tests_2005.10.05/10.timing_order.nes	pass
+sprite_hit_tests_2005.10.05/11.edge_timing.nes	pass
+sprite_overflow_tests/1.Basics.nes	pass
+sprite_overflow_tests/2.Details.nes	pass
+sprite_overflow_tests/3.Timing.nes	pass
+sprite_overflow_tests/4.Obscure.nes	pass
+sprite_overflow_tests/5.Emulator.nes	pass
+stars_se/starsse.nes	same picture @600
+stomper/smwstomp.nes	same picture @600
+stress/NEStress.NES	same picture @600
+time_nes_latency/Audio_Latency.nes	same picture @600
+time_nes_latency/Time_Latency.nes	same picture @600
+tutor/tutor.nes	same picture @600
+tvpassfail/tv.nes	same picture @600
+vaus-test/vaus-test.nes	same picture @600
+vbl_nmi_timing/1.frame_basics.nes	pass
+vbl_nmi_timing/2.vbl_timing.nes	pass
+vbl_nmi_timing/3.even_odd_frames.nes	pass
+vbl_nmi_timing/4.vbl_clear_timing.nes	pass
+vbl_nmi_timing/5.nmi_suppression.nes	pass
+vbl_nmi_timing/6.nmi_disable.nes	pass
+vbl_nmi_timing/7.nmi_timing.nes	pass
+volume_tests/volumes.nes	same picture @600
+window5/colorwin_ntsc.nes	same picture @600
+window5/colorwin_pal.nes	18186 px differ @600 (region: ours Pal, Mesen Ntsc)

@@ -5,4 +5,5 @@ artifacts/
 artifacts/*.zip
 bin/
 obj/
-testroms/
+testroms/*
+!testroms/SOURCES.md

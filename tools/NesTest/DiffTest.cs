@@ -303,7 +303,7 @@ end, emu.eventType.endFrame)
 
     // ------------------------------------------------------------------ the diff command
 
-    sealed record Row(string Rom, string Status, string Mapper, string MesenMapper, string Region, string OurRegion,
+    internal sealed record Row(string Rom, string Status, string Mapper, string MesenMapper, string Region, string OurRegion,
         int FirstRam, int FirstScr, int RamBytes, int Pixels, int Frames, double Secs, string Detail, int OtherFirst = -1)
     {
         public int First => FirstRam < 0 ? FirstScr : FirstScr < 0 ? FirstRam : Math.Min(FirstRam, FirstScr);
@@ -395,7 +395,7 @@ end, emu.eventType.endFrame)
         Console.WriteLine("diverged by region: " + string.Join(", ", div.GroupBy(r => r.Region).Select(g => $"{g.Key} {g.Count()}")));
     }
 
-    static Row DiffOne(string rom, int id, string mesen, string work, byte[] input, int frames, int timeout, string outDir, bool trace)
+    internal static Row DiffOne(string rom, int id, string mesen, string work, byte[] input, int frames, int timeout, string outDir, bool trace)
     {
         var sw = Stopwatch.StartNew();
         string name = Path.GetFileName(rom);

@@ -24,7 +24,12 @@ Hold Backspace to rewind (Emulation > Rewind toggles it; 30 s of history).
 **Debugger** (Debug > Debugger, Ctrl+D): disassembly with breakpoint margin, editable registers/flags, stack, breakpoint and read/write watchpoint list, break on NMI/IRQ/BRK, nestest-format trace log. Keys in the debugger window: F6 continue, F10 step over, F11 step into, Shift+F11 step out, F4 run to cursor, F9 toggle breakpoint; toolbar also steps one scanline or frame. Breaks stop mid-frame on an instruction boundary and resume exactly; with no debugger attached the cost is one null check per frame. Rewind is suspended while the debugger is attached.
 
 ## Tests
-`testroms/` is the public [nes-test-roms](https://github.com/christopherpow/nes-test-roms) collection (gitignored).
+`testroms/` is the public [nes-test-roms](https://github.com/christopherpow/nes-test-roms) collection plus a few newer suites
+(gitignored; sources and licences in [testroms/SOURCES.md](testroms/SOURCES.md), `scripts/fetch-extra-testroms.sh` downloads the additions).
+Per-ROM results against MesenCE and the TASVideos accuracy table: [docs/accuracy/scoreboard.md](docs/accuracy/scoreboard.md).
+
+    dotnet run --project tools/NesTest -c Release -- testsuite      # every machine-checkable test ROM (CI summary, known failures listed)
+    dotnet run --project tools/NesTest -c Release -- scoreboard [--mesen <Mesen.exe>]   # regenerates docs/accuracy/scoreboard.md
 
     dotnet run --project tools/NesTest -c Release -- nestest testroms/other/nestest.nes testroms/other/nestest.log
     dotnet run --project tools/NesTest -c Release -- mappertest     # fake-cartridge bank/mirroring checks for every added mapper
