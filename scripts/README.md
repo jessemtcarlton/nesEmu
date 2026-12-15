@@ -4,10 +4,16 @@ Scripts draw overlays on top of the game (text, boxes, lines, graphs), read and 
 fetches, inject controller input and save/load in-memory states. The API follows FCEUX / BizHawk / Mesen naming so existing
 scripts are easy to adapt. Engine: [MoonSharp](https://www.moonsharp.org/) (pure managed Lua 5.2, runs on desktop and Android).
 
-* Desktop: **Tools > Lua Script Window... (Ctrl+L)**: load a `.lua` (or drop it on the window), Run / Stop / Restart, recent list,
-  console, **auto-reload when the file changes** (save in your editor and the overlay updates; handy while making a video).
+* Desktop: **Tools > Lua Script Window... (Ctrl+L)**: a script **editor** (line numbers, Lua syntax highlighting, two-space tabs,
+  auto-indent) above the console. New / Open... (Ctrl+O, opens and runs) / Save (Ctrl+S) / Save As... (Ctrl+Shift+S), **Save & Run (F5)**
+  (an untitled script runs straight from the editor), Stop (Shift+F5), Restart (reload from disk), recent list, drop a file on the window.
+  When the script fails, the console shows the error and the editor **selects the error line** and marks it red in the gutter.
+  Unsaved changes are asked about before New / Open / closing. **Auto-reload**: when another editor saves the running script's file the
+  script restarts (and the editor reloads it unless it has unsaved changes); saving from the built-in editor restarts it exactly once.
   Command line: `NesEmu.exe <rom> --lua <script.lua>`.
-* Android: **Menu > Game > Lua script...**: Load (document picker), Restart, Stop; the dialog shows the console.
+* Android: **Menu > Game > Lua script...**: Load (document picker), Restart, Stop, **Edit script** (full-screen monospace editor for the
+  loaded script: Save, Save & run, Stop, Close; a script error selects its line) and **New script** (runs unsaved; Save asks where to save).
+  The dialog shows the console.
 * Headless: `NesTest luashot <rom> <script.lua> <frames> out.png [--scale 4] [--press <hex>@<from>-<to>]` renders frame + overlay to a PNG;
   `NesTest luatest` runs the scripting test suite.
 
@@ -15,7 +21,10 @@ Scripts shipped here: `smb_hud.lua` (Super Mario Bros.: position/speed/timer, th
 `ram_watch.lua` (configurable labelled RAM list with change highlighting), `input_display.lua` (controller),
 `sprite_boxes.lua` (every OAM sprite boxed and numbered, 8-per-scanline overload markers),
 `bizhawk_style_smb.lua` (a BizHawk-style script: `mainmemory`, `event.onframeend`, `gui.drawText/drawBox`, `joypad.get()["P1 A"]`),
-`fceux_style_smb.lua` (a classic FCEUX-style script: `FCEU.frameadvance`, `AND`/`SHIFT`, `gui.register`, `gui.drawbox`, lag counter).
+`fceux_style_smb.lua` (a classic FCEUX-style script: `FCEU.frameadvance`, `AND`/`SHIFT`, `gui.register`, `gui.drawbox`, lag counter),
+`mesen_style_overlay.lua` (a Mesen / MesenCE script, unchanged: `emu.read(addr, emu.memType.nesMemory)`, `emu.drawString`,
+`emu.addEventCallback(fn, emu.eventType.endFrame)`; its RAM addresses are from a user's own game, edit them for yours),
+`canvas_ram_watch.lua` (a RAM watch list and speed graph drawn in a **canvas window** instead of over the game).
 
 ## Execution model
 
@@ -78,11 +87,64 @@ Hooks: `registerwrite(a, [len,] fn)`, `registerread(a, [len,] fn)` call `fn(addr
 | `gui.opacity(0..1)` | multiplies the alpha of everything drawn afterwards |
 | `gui.space("nes"\|"screen")` | `"screen"`: coordinates are output (window) pixels, negative = from the right/bottom edge, text `size` = screen pixels per font pixel (default 2), not clipped to the picture |
 | `gui.persist(bool)`, `gui.clear()`, `gui.measure(str, [size])`, `gui.getpixel(x, y)`, `gui.parsecolor(c)`, `gui.screenwidth()/screenheight()` | |
+| `gui.canvas(w, h, [title])` / `gui.createcanvas(w, h, [x], [y])` | a separate drawing surface (see **Canvases** below) |
 
 Colors: `"red"` (names: black white red green lime blue yellow cyan magenta orange gray pink purple brown teal gold skyblue clear), `"#RGB"`, `"#RRGGBB"`,
 `"#RRGGBBAA"`, a number `0xAARRGGBB` (numbers up to 0xFFFFFF are treated as opaque RGB), or a table `{r, g, b, a}` (0-255).
 
 `print(...)` writes to the script console. `bit` is an alias of `bit32`; `unpack` = `table.unpack`.
+
+## Canvases
+
+`local c = gui.canvas(width, height, [title])` (or BizHawk's `gui.createcanvas(width, height, [x], [y])`, x/y = window position) creates a
+drawing surface **outside the game picture** (up to 2048x2048, 8 per script). Desktop: each canvas is its own resizable tool window
+(scaled nearest-neighbour, whole multiples when they fit; closing the window hides it until the script restarts). Android: the first canvas
+is shown as a panel below the game (portrait) or beside it (landscape, when the side bars are wide enough; otherwise a small panel over the
+picture's top left). Canvases close when the script stops. `NesTest luashot` also saves `<out>-canvas<n>.png`.
+
+Drawing is **retained** (like BizHawk): it stays until the canvas is cleared. Commands are rasterized at canvas resolution by the same
+renderer as the overlay, at the end of each frame or on `Refresh()`; the window only scales the finished picture. Coordinates are canvas
+pixels. Methods work as `c:Method(...)` or `c.Method(...)`:
+
+| BizHawk names | |
+|---|---|
+| `Clear(color)`, `Refresh()`, `SetTitle(title)`, `SetLocation(x, y)`, `GetMouseX()`, `GetMouseY()` | mouse position in canvas pixels (-1 outside) |
+| `DrawText(x, y, msg, [fore], [back], [size], [family], [style], [halign], [valign])` / `DrawString` | as `gui.drawText` |
+| `DrawRectangle(x, y, w, h, [line], [fill])`, `DrawBox(x1, y1, x2, y2, [line], [fill])`, `DrawLine(x1, y1, x2, y2, [color])`, `DrawPixel(x, y, [color])` | |
+| `DrawEllipse(x, y, w, h, [line], [fill])`, `DrawPolygon(points, [x], [y], [line])`, `DrawArc(x, y, w, h, start, sweep, [line])`, `DrawPie` (outline), `DrawAxis` | |
+| `DrawImage`, `DrawImageRegion`, `DrawIcon` | ignored with a note (no file access); `SetDefault*Color`, `ClearImageCache` accepted |
+
+Our names (same arguments and colours as the `gui.*` functions): `c:clear([color])` (default black), `c:text`, `c:textbox`, `c:hud`, `c:hudbox`,
+`c:box` / `c:rect`, `c:drawrect`, `c:line`, `c:pixel`, `c:circle`, `c:graph`, `c:measure`, `c:refresh()`, `c:settitle(t)`, `c:getmouse()` ->
+`{x, y, left, right, middle, inside}`, `c:close()`; fields `c.width`, `c.height`.
+
+```lua
+local c = gui.canvas(200, 100, "Speed")
+while true do
+  c:clear("#101418")
+  c:text(4, 4, "X speed " .. memory.readbytesigned(0x57))
+  c:graph("vx", memory.readbytesigned(0x57), 4, 16, 192, 80, -48, 48, "yellow")
+  emu.frameadvance()
+end
+```
+
+## Mesen / MesenCE compatibility
+
+Scripts written for Mesen 2 / MesenCE (and most Mesen 0.9.x scripts) run unchanged. Mesen's functions live on the same `emu` table as
+the FCEUX / BizHawk ones; Mesen uses camelCase names, so nothing collides (`emu.reset()` exists in both and does the same).
+**Colours** are Mesen's: `0xAARRGGBB` with **inverted alpha** (`0x00` opaque, `0xFF` transparent), so `0xFFFFFF` is opaque white and
+`0x80000000` is ~50% black (strings / tables use our colour formats). Drawing uses NES pixels and is shown with the frame it was drawn in
+(an `endFrame` callback's drawing appears on that frame, like `gui.text` in `registerafter`).
+
+| | supported |
+|---|---|
+| memory | `emu.read(addr, memType, [signed])`, `emu.readWord`, `emu.readDword` (`read16/read32`), `emu.write(addr, value, memType)`, `writeWord`, `writeDword`, `emu.getMemorySize(memType)`. `emu.memType`: Mesen 0.9 names `cpu`, `ppu`, `palette`, `oam`, `secondaryOam`, `prgRom`, `chrRom`, `chrRam`, `workRam`, `saveRam`, `cpuDebug`, `ppuDebug` and Mesen 2 names `nesMemory`, `nesPpuMemory`, `nesPaletteRam`, `nesSpriteRam`, `nesSecondarySpriteRam`, `nesPrgRom`, `nesChrRom`, `nesChrRam`, `nesWorkRam`, `nesSaveRam`, `nesInternalRam`, `nesNametableRam` (+ `internalRam`, `nametableRam`, `spriteRam`, `paletteRam`). An unknown name raises an error. Reads never have side effects (the "debug" variants are the same); `workRam` and `saveRam` are both the cartridge PRG RAM; `ppu` writes go to CHR RAM / nametables / palette without bus side effects; `prgRom` / `chrRom` are writable as in Mesen's debugger |
+| events | `emu.addEventCallback(fn, type)` -> reference, `emu.removeEventCallback(ref, type)`. `emu.eventType`: `startFrame`, `endFrame`, `inputPolled` (before the frame, after `startFrame`: `emu.setInput` here affects this frame), `nmi` / `irq` (when the CPU fetches the vector; IRQ also fires for BRK), `reset` (reset button / power cycle / `emu.reset`), `stateLoaded` / `stateSaved` (slots from the menu or hotkeys, and script loads), `scriptEnded`. `codeBreak` and `spriteZeroHit` raise "not supported" |
+| memory callbacks | `emu.addMemoryCallback(fn, type, start, [end], [cpuType], [memType])` -> reference, `emu.removeMemoryCallback(ref, ...)`; `emu.callbackType` `read` / `write` / `exec` (Mesen 0.9 `emu.memCallbackType` `cpuRead` / `cpuWrite` / `cpuExec`); `fn(address, value)` after the access (exec: before the instruction, value = opcode). memType `nesInternalRam` / `nesWorkRam` (addresses relative to $6000) / CPU memory. A number returned from a **write** callback replaces the value in RAM / PRG RAM; read callbacks cannot change the value. PPU callbacks are not supported |
+| drawing | `emu.drawString(x, y, text, [textColor], [backColor], [maxWidth], [frameCount], [delay])` (Mesen 2 argument order; maxWidth wraps), `emu.drawRectangle(x, y, w, h, [color], [fill], [frameCount], [delay])`, `emu.drawLine(x, y, x2, y2, [color], ...)`, `emu.drawPixel(x, y, color, ...)`, `emu.clearScreen()`, `emu.measureString(text, [maxWidth])` -> `{width, height}`, `emu.getScreenSize()`, `emu.getPixel(x, y)` (0xRRGGBB), `emu.getScreenBuffer()` (256x240 table), `emu.setScreenBuffer(buffer)` (drawn over the picture), `emu.selectDrawSurface` (accepted; one surface) |
+| state / input | `emu.getState()` (`cpu.{a,x,y,sp,pc,status,ps,cycleCount}`, `ppu.{frameCount,scanline,cycle,control,mask,status,...}`, `frameCount`, `masterClock`; nested tables and Mesen 2 flat keys like `state["cpu.pc"]`), `emu.setState(t)` (CPU registers), `emu.getInput(port)` (0-based) -> `{a, b, select, start, up, down, left, right}`, `emu.setInput(input, port)` (Mesen 2) / `emu.setInput(port, input)` (0.9): `true` / `false` force a button, `nil` leaves it |
+| misc | `emu.log(...)`, `emu.displayMessage(category, text)` (console), `emu.getLogWindowLog()`, `emu.getRomInfo()` (`name, path, fileName, prgChrCrc32Hash, format, isChrRam, mapperId, hasBattery, consoleType`), `emu.reset()`, `emu.breakExecution()` (needs the debugger window open), `emu.takeScreenshot()` (PNG data as a string), `emu.saveSavestate()` -> string / `emu.loadSavestate(s)`, `emu.saveSavestateAsync(slot)` / `loadSavestateAsync(slot)` / `getSavestateData(slot)` / `clearSavestateData(slot)` (in-memory slots of the script), `emu.cpuType.nes`, `emu.drawSurface` |
+| not supported (raise "emu.X is not supported in NesEmu") | `emu.stop`, `resume`, `execute`, `step`, `rewind`, `isKeyPressed`, `getMouseState` (canvases have `GetMouseX/Y`), `getLabelAddress`, `convertAddress`, `getAddressInfo`, `getPrgRomOffset`, `getAccessCounters`, `resetAccessCounters`, `getCdlData`, `addCheat`, `clearCheats`, `getScriptDataFolder` (no file access), `setPpuState` |
 
 ## Differences from FCEUX / BizHawk / Mesen
 
@@ -92,7 +154,7 @@ Colors: `"red"` (names: black white red green lime blue yellow cyan magenta oran
 * `gui.text(x, y, s, fg, bg)`: `bg` is an outline colour (FCEUX's behaviour is similar); use `gui.textbox` for a background box.
 * Write/read hook callbacks get FCEUX's `(addr, size, value)` (`memory.register*`) or BizHawk's `(addr, value, flags)` (`event.onmemory*`); they cannot replace the value.
 * `memory.readbyterange` returns a table (FCEUX returns a string).
-* `joypad.set` is per-frame. `input.get()` / `input.getmouse()` exist but report no mouse or keyboard (always 0 / false); no `emu.registerreset`.
+* `joypad.set` is per-frame. `input.get()` / `input.getmouse()` exist but report no mouse or keyboard (always 0 / false); no `emu.registerreset` (Mesen's `reset` event exists).
 * `savestate.create/save/load` are in-memory; `savestate.saveslot(n)` / `loadslot(n)` use the emulator's real slots 0-9 (desktop and Android).
 * All callbacks run synchronously on the emulation thread; `emu.frameadvance()` is only valid in the main body, not in callbacks.
 * Drawing made in `registerbefore`, hooks and `registerafter` callbacks belongs to the frame being emulated and is shown with it.
@@ -105,7 +167,7 @@ Common scripts written for BizHawk or FCEUX run unchanged through aliases and sm
 |---|---|
 | `mainmemory` (BizHawk, the 2 KB "RAM" domain) | `read_u8 read_s8 read_u16_le/_be read_s16_le/_be read_u24_le/_be read_s24_* read_u32_le/_be read_s32_*`, matching `write_*`, `readbyte`, `writebyte`, `readbyterange(a, n)` (**zero-based** table, as in BizHawk), `writebyterange(t)`, `getname()`, `getcurrentmemorydomainsize()` |
 | `memory` (BizHawk names) | the same `read_*` / `write_*` on the current domain (default `"System Bus"`), optional last argument = domain name; `usememorydomain(name)`, `getcurrentmemorydomain()`, `getcurrentmemorydomainsize()`, `getmemorydomainsize(name)`, `getmemorydomainlist()`, `read_bytes_as_array`. Domains: `RAM`, `System Bus`, `WRAM` (also `Battery RAM` / `PRG RAM`; $6000-$7FFF), `PPU Bus`, `CIRAM (nametables)`, `PALRAM`, `OAM` (read/write) and `PRG ROM` (read-only). FCEUX names (`readbyte`, `readword`, `readbyterange` 1-based...) always use the CPU bus |
-| `event` | `onframestart`, `onframeend`, `oninputpoll` (= frame start), `onexit`, `onsavestate`/`onloadstate` (script-initiated saves/loads), `onmemorywrite/onmemoryread/onmemoryexecute(fn, [addr], [name], [domain])` (nil address = every address; callbacks get `(addr, value, flags)`), `onmemoryexecuteany`, `unregisterbyid(id)`, `unregisterbyname(name)`; every `on*` returns an id |
+| `event` | `onframestart`, `onframeend`, `oninputpoll` (= frame start), `onexit`, `onsavestate`/`onloadstate` (script and menu / hotkey slot saves / loads), `onmemorywrite/onmemoryread/onmemoryexecute(fn, [addr], [name], [domain])` (nil address = every address; callbacks get `(addr, value, flags)`), `onmemoryexecuteany`, `unregisterbyid(id)`, `unregisterbyname(name)`; every `on*` returns an id |
 | `emu` | `frameadvance`, `yield` (= frameadvance), `framecount`, `lagcount`, `islagged`/`lagged`, `setislagged`/`setlagflag` (a frame without a $4016/$4017 read is a lag frame), `getsystemid()` = "NES", `getdisplaytype`, `totalexecutedcycles`, `softreset`, `poweron`; `limitframerate`, `minimizeframeskip`, `setrenderplanes`, `frameskip` are accepted and ignored. `FCEU` is an alias of `emu` |
 | `client` | `pause`, `unpause`, `togglepause`, `ispaused`, `screenwidth`/`bufferwidth` (256), `screenheight`/`bufferheight` (240), `speedmode(percent)`, `getversion`, `reboot_core`; a few window/padding setters are accepted and ignored |
 | `console` | `log(...)` / `writeline(...)` (tables printed as `"key": value` lines), `write`, `clear` |

@@ -227,6 +227,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             var mf = StateFile(slot) + ".mv";
             if (marker != null) File.WriteAllBytes(mf, marker); else if (File.Exists(mf)) File.Delete(mf);
             StateThumbnail.Write(StateFile(slot), Nes.Ppu.FrameBuffer); // slot picker thumbnail (same sidecar as the desktop app)
+            Lua.NotifyStateSaved(slot);
         }
     }
 
@@ -257,12 +258,13 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             if (_hd != null) _hd.Capture.Valid = false; // the recording is of the frame before the load
             Achievements?.OnStateLoaded(); // softcore: hit counts restart on the loaded timeline
             ConvertFrame();
+            Lua.NotifyStateLoaded(slot);
             _redraw = true;
             return true;
         }
     }
 
-    public void Reset() { lock (EmuLock) if (Nes.IsLoaded && ResetAllowed(false)) { Nes.Reset(); Achievements?.Reset(); } }
+    public void Reset() { lock (EmuLock) if (Nes.IsLoaded && ResetAllowed(false)) { Nes.Reset(); Achievements?.Reset(); Lua.NotifyReset(); } }
 
     /// <summary>Debug: runs exactly one frame (call while paused) and refreshes the game surface.</summary>
     public void StepFrame()

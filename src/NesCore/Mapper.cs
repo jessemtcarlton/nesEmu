@@ -80,6 +80,15 @@ public abstract class Mapper
         else WriteNametable(addr, value);
     }
 
+    /// <summary>Debugger / script write to PPU memory ($0000-$3EFF: CHR RAM through the current banks, nametables) without the
+    /// address-bus side effects of <see cref="PpuWrite"/> (no A12 IRQ clocking). Writes to CHR ROM are ignored as on the bus.</summary>
+    public void PpuPoke(ushort addr, byte value)
+    {
+        addr &= 0x3FFF;
+        if (addr < 0x2000) ChrWrite(addr, value);
+        else WriteNametable(addr, value);
+    }
+
     /// <summary>Side-effect-free PPU read for viewers ($0000-$3EFF).</summary>
     public virtual byte PpuPeek(ushort addr)
     {

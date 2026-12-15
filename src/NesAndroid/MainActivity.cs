@@ -24,6 +24,25 @@ public sealed class GameLayout : FrameLayout
     public View? MenuOverlay;
     /// <summary>NSF player screen (full size, above the game picture and touch controls, below the menu button).</summary>
     public View? PlayerView;
+    /// <summary>Lua canvas panel (MainActivity.Lua.cs), under the touch controls; Gone when the script has no canvas.</summary>
+    public View? CanvasPanel;
+
+    /// <summary>Where the canvas panel goes: portrait below the picture (upper part of the controls area); landscape in the left
+    /// pillar beside the picture when it is wide enough, else a small panel at the picture's top left.</summary>
+    Android.Graphics.Rect CanvasRect(int w, int h)
+    {
+        var g = GameArea(w, h);
+        float d = Resources!.DisplayMetrics!.Density;
+        int pad = (int)(6 * d);
+        if (h > w)
+        {
+            int top = g.Bottom + pad;
+            return new Android.Graphics.Rect(pad, top, w - pad, top + Math.Max(0, (h - top) * 2 / 5));
+        }
+        int pic = Math.Min(g.Width(), g.Height() * 4 / 3), side = (g.Width() - pic) / 2;
+        if (side >= 96 * d) return new Android.Graphics.Rect(g.Left + pad, g.Top + h / 5, g.Left + side - pad, g.Top + h * 3 / 5);
+        return new Android.Graphics.Rect(g.Left + pad, h / 5, g.Left + w * 3 / 10, h / 5 + h * 7 / 20);
+    }
 
     public GameLayout(Context c) : base(c) { }
 
@@ -89,6 +108,7 @@ public sealed class GameLayout : FrameLayout
         if (TasBar != null) { int tw = TasBar.MeasuredWidth; TasBar.Layout(g.CenterX() - tw / 2, bt, g.CenterX() - tw / 2 + tw, bt + TasBar.MeasuredHeight); }
         PlayerView?.Layout(left, top, w - right, h);
         MenuOverlay?.Layout(0, 0, w, h);
+        if (CanvasPanel is { Visibility: not ViewStates.Gone } cp) { var cr = CanvasRect(w, h); cp.Layout(cr.Left, cr.Top, cr.Right, cr.Bottom); }
     }
 
     protected override void OnMeasure(int widthMeasureSpec, int heightMeasureSpec)
@@ -101,6 +121,11 @@ public sealed class GameLayout : FrameLayout
         FpsText.Measure(wrap, wrap);
         InfoText.Measure(wrap, wrap);
         TasBar?.Measure(wrap, wrap);
+        if (CanvasPanel is { Visibility: not ViewStates.Gone } cp)
+        {
+            var cr = CanvasRect(w, h);
+            cp.Measure(MeasureSpec.MakeMeasureSpec(Math.Max(0, cr.Width()), MeasureSpecMode.Exactly), MeasureSpec.MakeMeasureSpec(Math.Max(0, cr.Height()), MeasureSpecMode.Exactly));
+        }
         MenuOverlay?.Measure(MeasureSpec.MakeMeasureSpec(w, MeasureSpecMode.Exactly), MeasureSpec.MakeMeasureSpec(h, MeasureSpecMode.Exactly));
         if (PlayerView != null)
         {
@@ -227,6 +252,7 @@ public partial class MainActivity : Activity
         CreateTasBar(root); // MainActivity.Tas.cs
         InitNsf(root);
         CreateMenuPanel(root);
+        CreateLuaCanvasPanel(root, 1); // MainActivity.Lua.cs: right above the game surface, under the touch controls
         SetContentView(root);
 
         _host.Start();

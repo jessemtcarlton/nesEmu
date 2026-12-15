@@ -90,6 +90,7 @@ public sealed partial class MainForm : Form
         Load += (_, _) => InitRenderer();
         _titleTimer.Tick += (_, _) => UpdateTitle();
         _titleTimer.Start();
+        InitLuaCanvases(); // MainForm.Lua.cs
         FormClosing += (_, _) =>
         {
             _settings.NsfRepeat = (int)Host.NsfRepeatMode;

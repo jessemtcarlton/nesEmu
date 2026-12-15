@@ -88,7 +88,7 @@ public sealed partial class LuaHost : IBusHooks
     readonly List<string> _console = new();
     public int ConsoleVersion { get; private set; }
 
-    public LuaHost(Nes nes, LuaEnvironment env) { _nes = nes; _env = env; }
+    public LuaHost(Nes nes, LuaEnvironment env) { _nes = nes; _env = env; _target = _draw; }
 
     public string[] ConsoleSnapshot() { lock (_console) return _console.ToArray(); }
     public void ClearConsole() { lock (_console) { _console.Clear(); ConsoleVersion++; } }
@@ -114,6 +114,7 @@ public sealed partial class LuaHost : IBusHooks
         ScriptName = name;
         _draw.Clear();
         _used = 0; _frameIndex = 0;
+        _target = _draw;
         try
         {
             _script = new Script(CoreModules.Preset_SoftSandbox);
@@ -131,6 +132,7 @@ public sealed partial class LuaHost : IBusHooks
         StateChanged?.Invoke();
         RunMain();
         Publish();
+        FlushCanvases();
         return Running || LastError == null;
     }
 
@@ -148,7 +150,7 @@ public sealed partial class LuaHost : IBusHooks
         _before.Clear(); _after.Clear(); _exit.Clear();
         _wr = _rd = Array.Empty<Hook>(); _ex = Array.Empty<Hook>();
         Array.Clear(_rw); Array.Clear(_execMask); _execCount = 0;
-        _graphs.Clear(); _states.Clear(); ResetCompat();
+        _graphs.Clear(); _states.Clear(); ResetCompat(); ResetMesen(); CloseCanvases();
         _padMask = _padBits = 0;
         UpdateHooks();
         bool wasRunning = Running;
@@ -181,6 +183,7 @@ public sealed partial class LuaHost : IBusHooks
         if (!_persist) _draw.Clear();
         CompatBeforeFrame();
         foreach (var f in _before.ToArray()) { if (_script == null) break; CallFn(f); }
+        foreach (var f in _inputPolled.ToArray()) { if (_script == null) break; CallFn(f, false, D(0)); } // Mesen inputPolled: emu.setInput applies to this frame
         if (_padMask != 0)
         {
             for (int i = 0; i < 4; i++)
@@ -203,12 +206,15 @@ public sealed partial class LuaHost : IBusHooks
         RunGuiFn();
         if (_script != null) RunMain();
         Publish();
+        FlushCanvases();
     }
 
     void Publish()
     {
         if (_script == null && !_failing) { Overlay = OverlayFrame.Empty; return; }
+        int timed = AddTimedDraws(); // Mesen draws with a frame count / delay (LuaHost.Mesen.cs)
         Overlay = _draw.Count == 0 ? OverlayFrame.Empty : _draw.Snapshot(_nes.Ppu.FrameCount);
+        _draw.RemoveLast(timed);
         if (_draw.Overflowed) { Print("Warning: too many draw calls in one frame (limit " + OverlayBuilder.MaxCommands + ")"); }
     }
 
@@ -250,20 +256,24 @@ public sealed partial class LuaHost : IBusHooks
     }
 
     /// <summary>Calls a Lua function (event callback) in its own coroutine; returns false on error (script is stopped).</summary>
-    bool CallFn(DynValue fn, bool noFail = false, params DynValue[] args)
+    bool CallFn(DynValue fn, bool noFail = false, params DynValue[] args) => CallFnCore(fn, noFail, args) != null;
+
+    /// <summary>Calls a Lua function and returns its first result (Nil when it returned nothing), or null on error (script is stopped).</summary>
+    DynValue? CallFnValue(DynValue fn, params DynValue[] args) => CallFnCore(fn, false, args);
+
+    DynValue? CallFnCore(DynValue fn, bool noFail, DynValue[] args)
     {
-        if (_script == null) return false;
-        
+        if (_script == null) return null;
         try
         {
             var co = _script.CreateCoroutine(fn);
             co.Coroutine.AutoYieldCounter = AutoYieldInstructions;
             var r = Drive(co.Coroutine, args);
             if (IsFrameYield(r)) throw new ScriptRuntimeException("emu.frameadvance() can only be called from the script's main body");
-            return true;
+            if (r.Type == DataType.Tuple) r = r.Tuple.Length > 0 ? r.Tuple[0] : DynValue.Nil;
+            return r ?? DynValue.Nil;
         }
-        catch (InterpreterException ex) { if (!noFail) Fail(ex); else Print("Lua error: " + (ex.DecoratedMessage ?? ex.Message)); return false; }
-        catch (Exception ex) { if (!noFail) Fail(ex); return false; }
-        finally { }
+        catch (InterpreterException ex) { if (!noFail) Fail(ex); else Print("Lua error: " + (ex.DecoratedMessage ?? ex.Message)); return null; }
+        catch (Exception ex) { if (!noFail) Fail(ex); return null; }
     }
 }

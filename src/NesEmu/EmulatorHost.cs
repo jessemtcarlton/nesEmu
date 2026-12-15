@@ -124,6 +124,7 @@ public sealed partial class EmulatorHost : IDisposable
             var marker = Movies.Marker(); // movie position, so loading this state during the movie can rerecord
             if (marker != null) File.WriteAllBytes(path + ".mv", marker); else if (File.Exists(path + ".mv")) File.Delete(path + ".mv");
             StateThumbnail.Write(path, Nes.Ppu.FrameBuffer); // slot picker thumbnail (same sidecar format as the Android app)
+            Lua.NotifyStateSaved(slot); // script callbacks (Mesen stateSaved, BizHawk onsavestate, FCEUX registersave)
         }
     }
 
@@ -146,6 +147,7 @@ public sealed partial class EmulatorHost : IDisposable
             ResetRewind();
             Achievements?.OnStateLoaded(); // softcore: hit counts restart on the loaded timeline
             lock (FrontLock) { Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4); CopyFrontExtras(); HdValid = false; }
+            Lua.NotifyStateLoaded(slot); // script callbacks (Mesen stateLoaded, BizHawk onloadstate, FCEUX registerload)
         }
         ClearAudio();
     }
@@ -198,8 +200,8 @@ public sealed partial class EmulatorHost : IDisposable
     }
 
     public void SetInputConfig(InputConfig cfg) { lock (EmuLock) Nes.InputConfig = cfg; }
-    public void Reset() { lock (EmuLock) if (Nes.IsLoaded && ResetAllowed(false)) { Nes.Reset(); Achievements?.Reset(); } }
-    public void PowerCycle() { lock (EmuLock) if (Nes.IsLoaded && ResetAllowed(true)) { Nes.PowerOn(); Achievements?.Reset(); } }
+    public void Reset() { lock (EmuLock) if (Nes.IsLoaded && ResetAllowed(false)) { Nes.Reset(); Achievements?.Reset(); Lua.NotifyReset(); } }
+    public void PowerCycle() { lock (EmuLock) if (Nes.IsLoaded && ResetAllowed(true)) { Nes.PowerOn(); Achievements?.Reset(); Lua.NotifyReset(); } }
     /// <summary>Debugger / memory-editor write (refused in RetroAchievements hardcore mode).</summary>
     public void Poke(ushort addr, byte value) { if (HardcoreBlocks("Memory editing")) return; lock (EmuLock) if (Nes.IsLoaded) Nes.Poke(addr, value); }
     public void StepFrame() { if (HardcoreBlocks("Frame advance")) return; Interlocked.Exchange(ref _stepReq, 1); }
