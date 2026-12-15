@@ -78,7 +78,8 @@ public sealed partial class Ppu
     /// mid-line (before the next NT fetch) reads from — the hardware value of this stale garbage tile is unverified.
     /// </summary>
     int _tileAddr, _ntAddr;
-    int _bgLo, _bgHi, _atLo, _atHi;
+    int _bgLo, _bgHi, _atLo, _atHi, _atLatch;
+    bool _bgLoadPending;
 
     // sprite evaluation
     readonly byte[] _sec = new byte[32];
@@ -93,6 +94,7 @@ public sealed partial class Ppu
     bool _lineSprite0;
     readonly byte[] _sprLo = new byte[8], _sprHi = new byte[8], _sprAttr = new byte[8], _sprX = new byte[8];
     int _sprAddr, _sprSlot, _sprCur;
+    ushort _vBefore257;
     /// <summary>User option: draw every in-range sprite (up to 64 per line) instead of the hardware's 8. Flags/timing still use the real 8.</summary>
     [NonState] public bool RemoveSpriteLimit;
     [NonState] readonly byte[] _exLo = new byte[56], _exHi = new byte[56], _exAttr = new byte[56], _exX = new byte[56];
@@ -155,6 +157,7 @@ public sealed partial class Ppu
             if (++Scanline > _preLine) { Scanline = 0; _odd = !_odd; }
         }
         int sl = Scanline, dot = Dot;
+        if (_rdDelay != 0 && --_rdDelay == 0) DataReadFires(sl, dot);
 
         if (sl < 240)
         {
@@ -198,6 +201,8 @@ public sealed partial class Ppu
             _nes.Mapper.PpuAddressChanged((ushort)(V & 0x3FFF));
             FrameEndHook?.Invoke();
         }
+
+        if (_rdState != 0) DataReadEnd();
 
         // end of the dot (Mesen 2 UpdateState order): rendering-enable pipeline, delayed $2006 V update, delayed $2007 increment.
         // Common case (nothing changing, nothing pending) is two compares.
@@ -261,9 +266,9 @@ public sealed partial class Ppu
                     Oam[dot - 1] = Oam[(OamAddr & 0xF8) + dot - 1];
                 }
                 BgFetch(dot);
-                // the background shifters are not clocked while rendering is off (AccuracyCoin "Stale BG Shift Registers")
-                _bgLo <<= 1; _bgHi <<= 1; _atLo <<= 1; _atHi <<= 1;
+                ShiftBg();
             }
+            if (_bgLoadPending && (dot & 7) == 0) ReloadShifters();
             if ((dot & 7) == 0 && _rend2)
             {
                 IncX();
@@ -274,6 +279,8 @@ public sealed partial class Ppu
         {
             if (dot == 257)
             {
+                // the garbage NT fetch of dot 257 has its address latched before the horizontal copy (AccuracyCoin "$2007 Stress Test")
+                _vBefore257 = V;
                 if (_rend2) V = (ushort)((V & ~0x041F) | (T & 0x041F));
                 _sprSlot = 0; _sprCur = -1;
                 if (!rend)
@@ -307,14 +314,14 @@ public sealed partial class Ppu
             if (rend)
             {
                 BgFetch(dot);
-                _bgLo <<= 1; _bgHi <<= 1; _atLo <<= 1; _atHi <<= 1;
+                ShiftBg();
             }
+            if (_bgLoadPending && (dot & 7) == 0) ReloadShifters();
             if ((dot & 7) == 0 && _rend2) IncX();
         }
         else
         {
             if (!rend) return;
-            if (dot == 337) ReloadShifters();
             if (dot == 337 || dot == 339)
                 _tileAddr = _ntByte = Fetch((ushort)(0x2000 | (V & 0xFFF)));
         }
@@ -325,7 +332,54 @@ public sealed partial class Ppu
 
     /// <summary>A rendering fetch: puts <paramref name="addr"/> on the PPU bus and reads it.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    byte Fetch(ushort addr) { _busAddr = addr; return _nes.Mapper.PpuRead(addr); }
+    byte Fetch(ushort addr)
+    {
+        if (_rdState == RdCollide) addr = CollideFetch(addr);
+        _busAddr = addr;
+        return _busData = _nes.Mapper.PpuRead(addr);
+    }
+
+    /// <summary>Data of the last rendering read (what the shared AD0-7 lines carry after it, as the hardware sees it).</summary>
+    byte _busData;
+    /// <summary>
+    /// PPU DATA read state machine during rendering (AccuracyCoin "$2007 Stress Test" / "ALE + Read"): the read that refills
+    /// the read buffer happens a few dots after the CPU's $2007 read (ALE, idle, Read: one dot each, the Read
+    /// <see cref="RdDelay"/> dots after the register access here). The rendering fetches own the bus then: every fetch is an
+    /// address (ALE) dot followed by a read dot (odd / even dots on hardware; a fetch here happens on its ALE dot).
+    ///  * Read on a rendering read dot: the buffer gets whatever the rendering read returns.
+    ///  * Read on a rendering ALE dot: the octal latch is fed back from the AD bus, which still holds the data of the last
+    ///    read, so the buffer and the rendering read that follows both use (fetch address high byte | last data).
+    /// Outside rendering the buffer is filled at the register access, as before.
+    /// </summary>
+    int _rdDelay, _rdState;
+    /// <summary>Dots from the $2007 register access (mid CPU cycle here) to the state machine's Read: the CPU cycle ends ~2 dots
+    /// later and the Read follows 4 PPU cycles after that. 6 puts AccuracyCoin "ALE + Read" on its primary alignment.</summary>
+    const int RdDelay = 6;
+    const int RdCollide = 1, RdRead = 2, RdDone = 3;
+
+    void DataReadFires(int sl, int dot)
+    {
+        if (!RenderingActive) { _readBuffer = _nes.Mapper.PpuRead((ushort)(V & 0x3FFF)); _rdState = RdDone; return; }
+        _rdState = (dot & 1) != 0 ? RdCollide : RdRead;
+    }
+
+    ushort CollideFetch(ushort addr)
+    {
+        _rdState = RdDone;
+        addr = (ushort)((addr & 0x3F00) | _busData);
+        _readBuffer = _nes.Mapper.PpuPeek(addr);
+        return addr;
+    }
+
+    void DataReadEnd()
+    {
+        // read dot: the rendering read of this dot (the fetch made on the previous dot here)
+        if (_rdState == RdRead) _readBuffer = _busData;
+        else if (_rdState == RdCollide) _readBuffer = _nes.Mapper.PpuPeek((ushort)((_busAddr & 0x3F00) | _busData)); // ALE dot without a fetch (dot 0)
+        _rdState = 0;
+        // V is incremented after the read (a rendering fetch on the read's own dots still sees the old V)
+        IncrementV();
+    }
 
     /// <summary>One background fetch step (reads happen on the first dot of each 2-dot access).</summary>
     void BgFetch(int dot)
@@ -333,7 +387,6 @@ public sealed partial class Ppu
         switch (dot & 7)
         {
             case 1:
-                if (dot != 1 && dot != 321) ReloadShifters();
                 _ntAddr = V;
                 _ntByte = Fetch((ushort)(0x2000 | (V & 0xFFF)));
                 _tileAddr = ((Ctrl & 0x10) << 8) + (_ntByte << 4) + ((V >> 12) & 7);
@@ -345,7 +398,7 @@ public sealed partial class Ppu
                     // uses the new high byte with the low byte still held in the address latch (AccuracyCoin "Hybrid Addresses")
                     // (side-effect-free: the mapper already saw this access as the ALE-dot read above)
                     _busAddr = (ushort)(0x2000 | (V & 0xF00) | (_ntAddr & 0xFF));
-                    _ntByte = _nes.Mapper.PpuPeek(_busAddr);
+                    _ntByte = _busData = _nes.Mapper.PpuPeek(_busAddr);
                     _tileAddr = ((Ctrl & 0x10) << 8) + (_ntByte << 4) + ((V >> 12) & 7);
                 }
                 _ntAddr = -1; // only the read dot right after an NT address dot can be hybrid
@@ -363,15 +416,33 @@ public sealed partial class Ppu
                 break;
             case 7:
                 _tileHi = Fetch((ushort)(_tileAddr + 8));
+                _bgLoadPending = true;
                 _nes.CdlHook?.MarkChr((ushort)(_tileAddr + 8), Cdl.ChrRendered);
                 break;
         }
     }
 
+    /// <summary>
+    /// Clocks the background shifters (only on rendered dots: they are frozen while rendering is off, AccuracyCoin "Stale BG
+    /// Shift Registers"). The high pattern plane shifts in a constant 1, the low plane a 0, and the attribute shifters the
+    /// attribute latch (NESdev wiki "PPU rendering"; AccuracyCoin "BG Serial In"). The tile fetched in this 8-dot group is
+    /// loaded after the shift on its last dot (8, 16, ... 256, 328, 336), triggered by the high pattern read (dot 7 here, the
+    /// read dot 8 on hardware): a group whose pattern read happened with rendering off loads nothing, so after a short
+    /// forced blank the shifters can shift more than 8 times between loads; a read just before rendering turns off still
+    /// loads on the next dot without a shift (as in TriCNES).
+    /// </summary>
+    void ShiftBg()
+    {
+        _bgLo <<= 1; _bgHi = (_bgHi << 1) | 1;
+        _atLo = (_atLo << 1) | (_atLatch & 1); _atHi = (_atHi << 1) | (_atLatch >> 1);
+    }
+
     void ReloadShifters()
     {
+        _bgLoadPending = false;
         _bgLo = (_bgLo & 0xFF00) | _tileLo;
         _bgHi = (_bgHi & 0xFF00) | _tileHi;
+        _atLatch = _atBits;
         _atLo = (_atLo & 0xFF00) | ((_atBits & 1) != 0 ? 0xFF : 0);
         _atHi = (_atHi & 0xFF00) | ((_atBits & 2) != 0 ? 0xFF : 0);
     }
@@ -616,11 +687,14 @@ public sealed partial class Ppu
         int slot = phase == 4 ? (_sprCur = _sprSlot++) : _sprCur;
         switch (phase)
         {
-            case 0: Fetch((ushort)(0x2000 | (V & 0xFFF))); break;
+            case 0: Fetch((ushort)(0x2000 | ((i == 0 ? _vBefore257 : V) & 0xFFF))); break;
             case 2:
             {
                 int v = V;
                 Fetch((ushort)(0x23C0 | (v & 0xC00) | ((v >> 4) & 0x38) | ((v >> 2) & 7)));
+                // the hardware's second garbage fetch here is another nametable read (AccuracyCoin "$2007 Stress Test"); the
+                // mapper keeps seeing the attribute address as in Mesen 2 (MMC5 counts on it), the bus data is the NT byte
+                if (_rdState == 0) _busData = _nes.Mapper.PpuPeek((ushort)(0x2000 | (v & 0xFFF)));
                 break;
             }
             case 4:
@@ -736,6 +810,13 @@ public sealed partial class Ppu
                 else
                 {
                     r = _readBuffer;
+                    if (RenderingActive)
+                    {
+                        // filled from the rendering bus a few dots later, V incremented after that
+                        _rdDelay = RdDelay;
+                        SetLatch(r, 0xFF);
+                        return r;
+                    }
                     _readBuffer = _nes.Mapper.PpuRead((ushort)a);
                     if (a < 0x2000) _nes.CdlHook?.MarkChr((ushort)a, Cdl.ChrRead);
                     refresh = 0xFF;

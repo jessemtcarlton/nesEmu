@@ -1010,9 +1010,9 @@
     },
     "test:other/Duelito.nes": {
       "mapper": 0,
-      "600": "8716ffdf:64c4296c",
-      "1800": "a056d85e:212aa3a5",
-      "3000": "9e2c955e:49f01f64"
+      "600": "8716ffdf:84547058",
+      "1800": "a056d85e:21260951",
+      "3000": "9e2c955e:ac857590"
     },
     "test:other/FLAME.NES": {
       "mapper": 0,
@@ -1061,15 +1061,15 @@
     },
     "test:other/RasterTest1.NES": {
       "mapper": 0,
-      "600": "0a6ab934:f6c4552c",
-      "1800": "947cf29c:2fd99e86",
-      "3000": "34b165a4:dff1985e"
+      "600": "0a6ab934:d425d84c",
+      "1800": "947cf29c:07698594",
+      "3000": "34b165a4:bb1a391e"
     },
     "test:other/RasterTest2.NES": {
       "mapper": 0,
-      "600": "4f006cc5:3636c4b8",
-      "1800": "4f006cc5:3636c4b8",
-      "3000": "4f006cc5:3636c4b8"
+      "600": "4f006cc5:5011cfc0",
+      "1800": "4f006cc5:5011cfc0",
+      "3000": "4f006cc5:5011cfc0"
     },
     "test:other/RasterTest3.NES": {
       "mapper": 0,
@@ -1110,8 +1110,8 @@
     "test:other/Retrocoders - Years behind.NES": {
       "mapper": 1,
       "600": "a23285b2:dd7b9f7f",
-      "1800": "a94051d8:ac007cdd",
-      "3000": "ce3501b7:b9d051dc"
+      "1800": "a94051d8:f1b8ecbe",
+      "3000": "ce3501b7:0307e87f"
     },
     "test:other/S0.NES": {
       "mapper": 0,
@@ -1127,9 +1127,9 @@
     },
     "test:other/Sayoonara!.NES": {
       "mapper": 0,
-      "600": "69b29e0d:d1df67b9",
-      "1800": "2bb60759:b283c7e3",
-      "3000": "d72617fa:1b683860"
+      "600": "69b29e0d:40cc24b3",
+      "1800": "2bb60759:c93bf9bf",
+      "3000": "d72617fa:d9074c90"
     },
     "test:other/SimpleParallaxDemo.nes": {
       "mapper": 0,
@@ -1295,9 +1295,9 @@
     },
     "test:other/rastesam4.nes": {
       "mapper": 4,
-      "600": "75657b51:e5ba8342",
-      "1800": "4dc340a9:d3f01353",
-      "3000": "a46a1bb0:600c4045"
+      "600": "75657b51:742979ae",
+      "1800": "4dc340a9:31571ea8",
+      "3000": "a46a1bb0:bb539c55"
     },
     "test:other/read2004.nes": {
       "mapper": 0,
@@ -1523,9 +1523,9 @@
     },
     "test:scrolltest/scroll.nes": {
       "mapper": 1,
-      "600": "22b12b60:1dd64c7a",
+      "600": "22b12b60:9ff75ea1",
       "1800": "ab850138:04b15c46",
-      "3000": "0c5a68d4:fc51380a"
+      "3000": "0c5a68d4:481eaf70"
     },
     "test:soundtest/SNDTEST.NES": {
       "mapper": 0,
@@ -1739,9 +1739,9 @@
     },
     "test:window5/colorwin_pal.nes": {
       "mapper": 0,
-      "600": "86db7ed3:8e3b123b",
-      "1800": "36db7ed3:8e3b123b",
-      "3000": "66db7ed3:8e3b123b"
+      "600": "86db7ed3:e07ab6cc",
+      "1800": "36db7ed3:e07ab6cc",
+      "3000": "66db7ed3:e07ab6cc"
     }
   }
 }
