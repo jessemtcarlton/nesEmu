@@ -1,0 +1,543 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using NesCore.Achievements.Rcheevos;
+using static NesCore.Achievements.Rcheevos.rc;
+
+namespace NesCore.Achievements;
+
+public enum RaNotificationKind { Info, Error, GameLoaded, Unlocked, Mastered, Progress, LeaderboardStarted, LeaderboardFailed, LeaderboardSubmitted }
+
+/// <summary>Something the frontend should show briefly (OSD popup / toast).</summary>
+public sealed record RaNotification(RaNotificationKind Kind, string Title, string Text, string? BadgeUrl = null);
+
+public sealed class RaAchievementView
+{
+    public required RaAchievementInfo Info { get; init; }
+    public bool UnlockedSoftcore { get; init; }
+    public bool UnlockedHardcore { get; init; }
+    /// <summary>Unlocked in the mode being played (hardcore needs a hardcore unlock).</summary>
+    public bool Unlocked { get; init; }
+    /// <summary>The definition could not be parsed or reads outside NES memory.</summary>
+    public bool Unsupported { get; init; }
+    /// <summary>"3/10" or "30%" for measured achievements in progress, else "".</summary>
+    public string Progress { get; init; } = "";
+}
+
+public sealed class RaLeaderboardView
+{
+    public required RaLeaderboardInfo Info { get; init; }
+    /// <summary>Formatted current value while an attempt is running, else null.</summary>
+    public string? Tracker { get; init; }
+    public bool Unsupported { get; init; }
+}
+
+/// <summary>
+/// RetroAchievements for one emulator instance: login, loading the set for the running ROM, evaluating it once per
+/// emulated frame (<see cref="DoFrame"/>, real frames only - never run-ahead or rewind replays) and reporting unlocks,
+/// leaderboard entries and rich presence, with an offline queue. Frontends gate their features on <see cref="HardcoreActive"/>.
+/// Thread model: <see cref="DoFrame"/>, <see cref="Reset"/> and <see cref="OnStateLoaded"/> come from the emulation thread;
+/// the rest from any thread. Network work runs on the thread pool.
+/// </summary>
+public sealed class AchievementSession : IDisposable
+{
+    readonly RaApi _api;
+    readonly RaSubmitQueue _queue;
+    readonly object _lock = new();
+    readonly ConcurrentQueue<RaNotification> _notes = new();
+    readonly CancellationTokenSource _cts = new();
+    readonly SemaphoreSlim _queueSignal = new(0);
+    readonly Stopwatch _clock = Stopwatch.StartNew();
+    readonly rc_read_memory_func_t _read = (address, buffer, n, ud) => RaNesMemory.Read((Nes)ud, address, buffer, n);
+    readonly rc_runtime_event_handler_t _onEvent;
+    readonly List<rc_runtime_event_t> _events = new();
+
+    // login
+    public string? User { get; private set; }
+    public string? Token { get; private set; }
+    public int Score { get; private set; }
+    public int SoftcoreScore { get; private set; }
+    public bool IsLoggedIn => Token != null;
+
+    bool _hardcoreEnabled;
+    // game
+    int _generation;
+    bool _loading;
+    string _hash = "";
+    RaGameData? _game;
+    RaSessionInfo _unlocks = new();
+    rc_runtime_t? _runtime;
+    bool _runtimeHardcore;
+    readonly HashSet<uint> _unsupported = new();
+    readonly Dictionary<uint, int> _trackers = new();
+    string _richPresence = "";
+    double _nextPing, _nextRichPresence;
+    Task _queueTask;
+
+    /// <summary>Raised (from any thread) when the achievement list, login or game changes.</summary>
+    public event Action? Changed;
+    /// <summary>Raised when hardcore was switched on during a game: the frontend must hard-reset the console.</summary>
+    public event Action? ResetRequired;
+
+    public AchievementSession(RaApi api, string? queuePath)
+    {
+        _api = api;
+        _queue = new RaSubmitQueue(queuePath);
+        _onEvent = (in rc_runtime_event_t e) => _events.Add(e);
+        _queueTask = Task.Run(QueueLoop);
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _queueSignal.Release();
+        try { _queueTask.Wait(1000); } catch { }
+        _api.Dispose();
+    }
+
+    public bool TryDequeueNotification(out RaNotification note) => _notes.TryDequeue(out note!);
+    void Notify(RaNotificationKind kind, string title, string text, string? badge = null) => _notes.Enqueue(new(kind, title, text, badge));
+    void RaiseChanged() { try { Changed?.Invoke(); } catch { } }
+
+    // ------------------------------------------------------------------ hardcore
+
+    /// <summary>The user's hardcore setting.</summary>
+    public bool HardcoreEnabled
+    {
+        get => _hardcoreEnabled;
+        set
+        {
+            bool needReset;
+            lock (_lock)
+            {
+                if (_hardcoreEnabled == value) return;
+                _hardcoreEnabled = value;
+                needReset = value && _game != null && _game.GameId != 0;
+                if (_runtime != null) RebuildRuntimeLocked();
+            }
+            if (value && needReset) ResetRequired?.Invoke();
+            RaiseChanged();
+        }
+    }
+
+    /// <summary>True while hardcore rules apply: hardcore on, logged in and a game with achievements is loaded (or
+    /// loading). Frontends then refuse state loads, rewind, cheats, slow motion, frame advance, movie/TAS playback,
+    /// Lua memory writes and memory editing.</summary>
+    public bool HardcoreActive
+    {
+        get { lock (_lock) return _hardcoreEnabled && Token != null && (_loading || (_game != null && _game.GameId != 0)); }
+    }
+
+    /// <summary>Hardcore-blocked features call this to tell the user why nothing happened.</summary>
+    public void NotifyBlocked(string feature) => Notify(RaNotificationKind.Info, "Hardcore mode", feature + " is disabled in hardcore mode");
+
+    // ------------------------------------------------------------------ login
+
+    public async Task<RaLoginResult> LoginAsync(string user, string password)
+    {
+        var r = await _api.LoginWithPasswordAsync(user, password, _cts.Token).ConfigureAwait(false);
+        SetLogin(r);
+        return r;
+    }
+
+    public async Task<RaLoginResult> LoginWithTokenAsync(string user, string token)
+    {
+        var r = await _api.LoginWithTokenAsync(user, token, _cts.Token).ConfigureAwait(false);
+        SetLogin(r);
+        return r;
+    }
+
+    void SetLogin(RaLoginResult r)
+    {
+        lock (_lock) { User = r.User; Token = r.Token; Score = r.Score; SoftcoreScore = r.SoftcoreScore; }
+        Notify(RaNotificationKind.Info, "RetroAchievements", $"Logged in as {r.User} ({r.Score} points)");
+        _queueSignal.Release();
+        RaiseChanged();
+    }
+
+    public void Logout()
+    {
+        lock (_lock)
+        {
+            User = Token = null;
+            Score = SoftcoreScore = 0;
+            UnloadLocked();
+        }
+        RaiseChanged();
+    }
+
+    // ------------------------------------------------------------------ game
+
+    public string GameTitle { get { lock (_lock) return _game?.Title ?? ""; } }
+    public uint GameId { get { lock (_lock) return _game?.GameId ?? 0; } }
+    public string RomHash { get { lock (_lock) return _hash; } }
+    public string RichPresence { get { lock (_lock) return _richPresence; } }
+    public int PendingSubmissions => _queue.Count;
+
+    /// <summary>Starts loading the achievement set for a ROM image (the file as loaded, header included). Returns at once.</summary>
+    public Task LoadGameAsync(byte[] romFile)
+    {
+        string hash = rc_hash_nes(romFile);
+        int gen;
+        string? user, token;
+        bool hardcore;
+        lock (_lock)
+        {
+            UnloadLocked();
+            gen = ++_generation;
+            _hash = hash;
+            user = User; token = Token; hardcore = _hardcoreEnabled;
+            _loading = token != null;
+        }
+        RaiseChanged();
+        if (user == null || token == null) return Task.CompletedTask;
+        return Task.Run(() => LoadGameCoreAsync(gen, user, token, hash, hardcore));
+    }
+
+    async Task LoadGameCoreAsync(int gen, string user, string token, string hash, bool hardcore)
+    {
+        try
+        {
+            var game = await _api.GetGameDataAsync(user, token, hash, _cts.Token).ConfigureAwait(false);
+            if (game.GameId == 0)
+            {
+                lock (_lock) { if (gen != _generation) return; _loading = false; _game = game; }
+                Notify(RaNotificationKind.Info, "RetroAchievements", "This ROM has no achievements (unrecognised hash " + hash + ")");
+                RaiseChanged();
+                return;
+            }
+            var session = await _api.StartSessionAsync(user, token, game.GameId, hardcore, hash, _cts.Token).ConfigureAwait(false);
+            string title;
+            int total, have, points;
+            bool hc;
+            lock (_lock)
+            {
+                if (gen != _generation) return;
+                _loading = false;
+                _game = game;
+                _unlocks = session;
+                RebuildRuntimeLocked();
+                _nextPing = _clock.Elapsed.TotalSeconds + 30;
+                hc = _runtimeHardcore;
+                var core = game.Achievements.Where(a => a.Flags == 3).ToList();
+                total = core.Count;
+                have = core.Count(a => IsUnlockedLocked(a.Id));
+                points = core.Sum(a => a.Points);
+                title = game.Title;
+            }
+            Notify(RaNotificationKind.GameLoaded, title,
+                $"{have} of {total} achievements unlocked ({points} points) - {(hc ? "HARDCORE mode" : "softcore mode")}",
+                game.ImageIconUrl.Length > 0 ? game.ImageIconUrl : null);
+        }
+        catch (RaApiException e)
+        {
+            lock (_lock) { if (gen != _generation) return; _loading = false; }
+            Notify(RaNotificationKind.Error, "RetroAchievements", "Could not load achievements: " + e.Message);
+            if (e.Code is "invalid_credentials" or "expired_token" or "access_denied") Logout();
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception e)
+        {
+            lock (_lock) { if (gen != _generation) return; _loading = false; }
+            Notify(RaNotificationKind.Error, "RetroAchievements", "Could not load achievements: " + e.Message);
+        }
+        RaiseChanged();
+    }
+
+    public void UnloadGame()
+    {
+        lock (_lock) UnloadLocked();
+        RaiseChanged();
+    }
+
+    void UnloadLocked()
+    {
+        _generation++;
+        _loading = false;
+        _game = null;
+        _runtime = null;
+        _unlocks = new RaSessionInfo();
+        _unsupported.Clear();
+        _trackers.Clear();
+        _richPresence = "";
+        _hash = "";
+    }
+
+    bool IsUnlockedLocked(uint id) => _runtimeHardcore || _hardcoreEnabled
+        ? _unlocks.HardcoreUnlocks.Contains(id)
+        : _unlocks.Unlocks.Contains(id) || _unlocks.HardcoreUnlocks.Contains(id);
+
+    /// <summary>(Re)creates the runtime for the current mode: locked core achievements, leaderboards (hardcore only, as
+    /// rc_client does) and rich presence.</summary>
+    void RebuildRuntimeLocked()
+    {
+        _runtime = null;
+        _trackers.Clear();
+        if (_game == null || _game.GameId == 0) return;
+        var rt = new rc_runtime_t();
+        _runtimeHardcore = _hardcoreEnabled;
+        foreach (var a in _game.Achievements)
+        {
+            if (a.Flags != 3 || IsUnlockedLocked(a.Id)) continue;
+            if (rc_runtime_activate_achievement(rt, a.Id, a.MemAddr) != RC_OK) _unsupported.Add(a.Id);
+        }
+        if (_runtimeHardcore)
+        {
+            foreach (var l in _game.Leaderboards)
+                if (rc_runtime_activate_lboard(rt, l.Id, l.Mem) != RC_OK) _unsupported.Add(l.Id | 0x8000_0000);
+        }
+        if (_game.RichPresencePatch.Length > 0)
+            rc_runtime_activate_richpresence(rt, _game.RichPresencePatch);
+
+        // anything reading past $FFFF can never work on the NES (rc_client_validate_addresses)
+        rc_runtime_validate_addresses(rt, (in rc_runtime_event_t e) =>
+        {
+            if (e.type == RC_RUNTIME_EVENT_ACHIEVEMENT_DISABLED) _unsupported.Add(e.id);
+            else if (e.type == RC_RUNTIME_EVENT_LBOARD_DISABLED) _unsupported.Add(e.id | 0x8000_0000);
+        }, a => a < RaNesMemory.Size);
+        _runtime = rt;
+    }
+
+    // ------------------------------------------------------------------ per frame (emulation thread)
+
+    /// <summary>Evaluates the achievement set against the frame just emulated. Call once per real frame only.</summary>
+    public void DoFrame(Nes nes)
+    {
+        string? pingRp = null;
+        uint pingGame = 0;
+        bool pingHardcore = false;
+        string pingHash = "";
+        lock (_lock)
+        {
+            var rt = _runtime;
+            if (rt == null) return;
+            _events.Clear();
+            rc_runtime_do_frame(rt, _onEvent, _read, nes);
+            foreach (var e in _events) HandleEventLocked(rt, e);
+
+            double now = _clock.Elapsed.TotalSeconds;
+            if (now >= _nextRichPresence)
+            {
+                _nextRichPresence = now + 1;
+                _richPresence = rc_runtime_get_richpresence(rt, _read, nes);
+            }
+            if (now >= _nextPing && _game != null)
+            {
+                _nextPing = now + 120;
+                pingRp = _richPresence; pingGame = _game.GameId; pingHardcore = _runtimeHardcore; pingHash = _hash;
+            }
+        }
+        if (pingRp != null && User is { } u && Token is { } t)
+            _ = Task.Run(async () =>
+            {
+                try { await _api.PingAsync(u, t, pingGame, pingRp, pingHardcore, pingHash, _cts.Token).ConfigureAwait(false); }
+                catch { /* the next ping will do */ }
+            });
+    }
+
+    void HandleEventLocked(rc_runtime_t rt, rc_runtime_event_t e)
+    {
+        var game = _game!;
+        switch (e.type)
+        {
+            case RC_RUNTIME_EVENT_ACHIEVEMENT_TRIGGERED:
+            {
+                var a = game.Achievements.Find(x => x.Id == e.id);
+                rc_runtime_deactivate_achievement(rt, e.id);
+                if (a == null || IsUnlockedLocked(a.Id)) break;
+                _unlocks.Unlocks.Add(a.Id);
+                if (_runtimeHardcore) _unlocks.HardcoreUnlocks.Add(a.Id);
+                if (User != null)
+                {
+                    _queue.Add(new RaPendingSubmit
+                    {
+                        Kind = "award", User = User, Id = a.Id, Hardcore = _runtimeHardcore, Hash = _hash, WhenUtc = DateTime.UtcNow, Title = a.Title,
+                    });
+                    _queueSignal.Release();
+                }
+                Notify(RaNotificationKind.Unlocked, "Achievement unlocked: " + a.Title, $"{a.Description} ({a.Points} points)", a.BadgeUrl);
+                var core = game.Achievements.Where(x => x.Flags == 3).ToList();
+                if (core.Count > 0 && core.All(x => IsUnlockedLocked(x.Id)))
+                    Notify(RaNotificationKind.Mastered, (_runtimeHardcore ? "Mastered " : "Completed ") + game.Title,
+                        $"All {core.Count} achievements ({core.Sum(x => x.Points)} points)", game.ImageIconUrl.Length > 0 ? game.ImageIconUrl : null);
+                ThreadPool.QueueUserWorkItem(_ => RaiseChanged());
+                break;
+            }
+            case RC_RUNTIME_EVENT_ACHIEVEMENT_PROGRESS_UPDATED:
+            {
+                var a = game.Achievements.Find(x => x.Id == e.id);
+                if (a != null)
+                    Notify(RaNotificationKind.Progress, a.Title, rc_runtime_format_achievement_measured(rt, e.id), a.BadgeUrl);
+                break;
+            }
+            case RC_RUNTIME_EVENT_ACHIEVEMENT_DISABLED:
+                _unsupported.Add(e.id);
+                break;
+            case RC_RUNTIME_EVENT_LBOARD_DISABLED:
+                _unsupported.Add(e.id | 0x8000_0000);
+                _trackers.Remove(e.id);
+                break;
+            case RC_RUNTIME_EVENT_LBOARD_STARTED:
+            {
+                var l = game.Leaderboards.Find(x => x.Id == e.id);
+                _trackers[e.id] = e.value;
+                if (l != null && !l.Hidden) Notify(RaNotificationKind.LeaderboardStarted, "Leaderboard attempt started", l.Title + (l.Description.Length > 0 ? " - " + l.Description : ""));
+                break;
+            }
+            case RC_RUNTIME_EVENT_LBOARD_UPDATED:
+                _trackers[e.id] = e.value;
+                break;
+            case RC_RUNTIME_EVENT_LBOARD_CANCELED:
+            {
+                _trackers.Remove(e.id);
+                var l = game.Leaderboards.Find(x => x.Id == e.id);
+                if (l != null && !l.Hidden) Notify(RaNotificationKind.LeaderboardFailed, "Leaderboard attempt failed", l.Title);
+                break;
+            }
+            case RC_RUNTIME_EVENT_LBOARD_TRIGGERED:
+            {
+                _trackers.Remove(e.id);
+                var l = game.Leaderboards.Find(x => x.Id == e.id);
+                if (l == null || !_runtimeHardcore) break;
+                if (User != null)
+                {
+                    _queue.Add(new RaPendingSubmit
+                    {
+                        Kind = "lboard", User = User, Id = l.Id, Hardcore = true, Score = e.value, Hash = _hash, WhenUtc = DateTime.UtcNow, Title = l.Title,
+                    });
+                    _queueSignal.Release();
+                }
+                if (!l.Hidden)
+                    Notify(RaNotificationKind.LeaderboardSubmitted, "Leaderboard: " + l.Title, "Submitted " + FormatLeaderboardValue(l, e.value));
+                break;
+            }
+        }
+    }
+
+    public static string FormatLeaderboardValue(RaLeaderboardInfo l, int value) => rc_format_value(value, rc_parse_format(l.Format));
+
+    /// <summary>Console reset (power/reset): restart every hit count, as rc_client_reset does.</summary>
+    public void Reset()
+    {
+        lock (_lock)
+        {
+            if (_runtime != null) rc_runtime_reset(_runtime);
+            _trackers.Clear();
+        }
+    }
+
+    /// <summary>A save state was loaded or the game rewound (softcore only; hardcore forbids both). Hit counts and
+    /// deltas from the abandoned timeline are meaningless, so start over; already-unlocked achievements stay unlocked.</summary>
+    public void OnStateLoaded() => Reset();
+
+    // ------------------------------------------------------------------ UI snapshots
+
+    public List<RaAchievementView> GetAchievements()
+    {
+        lock (_lock)
+        {
+            var list = new List<RaAchievementView>();
+            if (_game == null) return list;
+            foreach (var a in _game.Achievements)
+            {
+                if (a.Flags != 3) continue;
+                list.Add(new RaAchievementView
+                {
+                    Info = a,
+                    UnlockedSoftcore = _unlocks.Unlocks.Contains(a.Id) || _unlocks.HardcoreUnlocks.Contains(a.Id),
+                    UnlockedHardcore = _unlocks.HardcoreUnlocks.Contains(a.Id),
+                    Unlocked = IsUnlockedLocked(a.Id),
+                    Unsupported = _unsupported.Contains(a.Id),
+                    Progress = _runtime != null ? rc_runtime_format_achievement_measured(_runtime, a.Id) : "",
+                });
+            }
+            return list;
+        }
+    }
+
+    public List<RaLeaderboardView> GetLeaderboards()
+    {
+        lock (_lock)
+        {
+            var list = new List<RaLeaderboardView>();
+            if (_game == null) return list;
+            foreach (var l in _game.Leaderboards)
+            {
+                if (l.Hidden) continue;
+                list.Add(new RaLeaderboardView
+                {
+                    Info = l,
+                    Tracker = _trackers.TryGetValue(l.Id, out int v) ? FormatLeaderboardValue(l, v) : null,
+                    Unsupported = _unsupported.Contains(l.Id | 0x8000_0000),
+                });
+            }
+            return list;
+        }
+    }
+
+    /// <summary>Running leaderboard attempts, formatted, for an on-screen tracker.</summary>
+    public List<string> GetActiveTrackers()
+    {
+        lock (_lock)
+        {
+            var list = new List<string>();
+            if (_game == null) return list;
+            foreach (var (id, v) in _trackers)
+                if (_game.Leaderboards.Find(x => x.Id == id) is { Hidden: false } l)
+                    list.Add(FormatLeaderboardValue(l, v));
+            return list;
+        }
+    }
+
+    // ------------------------------------------------------------------ submission queue
+
+    async Task QueueLoop()
+    {
+        double wait = 120, failBackoff = 0.5;
+        while (!_cts.IsCancellationRequested)
+        {
+            try { await _queueSignal.WaitAsync(TimeSpan.FromSeconds(wait), _cts.Token).ConfigureAwait(false); }
+            catch (OperationCanceledException) { return; }
+
+            string? user, token;
+            lock (_lock) { user = User; token = Token; }
+            if (user == null || token == null) { wait = 120; continue; }
+
+            bool retryLater = false;
+            foreach (var item in _queue.Snapshot())
+            {
+                if (_cts.IsCancellationRequested) return;
+                if (!string.Equals(item.User, user, StringComparison.OrdinalIgnoreCase)) continue;
+                // the first attempt goes out as a live unlock; retries (and entries from an earlier run) say how long ago it happened
+                uint late = item.Attempts > 0 ? (uint)Math.Max(1, (DateTime.UtcNow - item.WhenUtc).TotalSeconds) : 0;
+                item.Attempts++;
+                try
+                {
+                    if (item.Kind == "lboard")
+                        await _api.SubmitLeaderboardAsync(user, token, item.Id, item.Score, item.Hash, late, _cts.Token).ConfigureAwait(false);
+                    else
+                    {
+                        var r = await _api.AwardAchievementAsync(user, token, item.Id, item.Hardcore, item.Hash, late, _cts.Token).ConfigureAwait(false);
+                        if (!r.AlreadyUnlocked && r.Score > 0) lock (_lock) { Score = r.Score; SoftcoreScore = r.SoftcoreScore; }
+                    }
+                    _queue.Remove(item);
+                    if (late > 0) Notify(RaNotificationKind.Info, "RetroAchievements", $"Submitted offline {(item.Kind == "lboard" ? "leaderboard entry" : "unlock")}: {item.Title}");
+                }
+                catch (RaApiException e) when (e.Retryable)
+                {
+                    retryLater = true;
+                    break;
+                }
+                catch (RaApiException e)
+                {
+                    _queue.Remove(item);
+                    Notify(RaNotificationKind.Error, "RetroAchievements", $"Server rejected {item.Title}: {e.Message}");
+                    if (e.Code is "invalid_credentials" or "expired_token" or "access_denied") { Logout(); break; }
+                }
+                catch (OperationCanceledException) { return; }
+            }
+            // retry with exponential backoff (1 s doubling to 120 s); otherwise sleep until something is queued
+            if (retryLater) wait = failBackoff = Math.Min(120, failBackoff * 2);
+            else { failBackoff = 0.5; wait = 120; }
+        }
+    }
+}
