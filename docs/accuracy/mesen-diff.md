@@ -268,6 +268,25 @@ Not investigated further: the 12 games whose cycle drift starts before the trace
 (backdrop color index of frame 2), Commando and Digger (whole-screen color differences on a single early frame), and VS Duck Hunt
 (different `$4016` VS bits, DIP switch defaults).
 
+### Accepted: remaining MMC3 RAM divergences (after the sprite-unit / AccuracyCoin 147 PPU)
+
+All ten MMC3 games that still diverged within 3000 frames are hardware-justified differences, none is an MMC3 IRQ bug:
+
+* **`$4010` written on the DMC timer-reload cycle** takes the new rate at once (AccuracyCoin "DMC Reload Timing", answer key recorded
+  on consoles; Mesen 2.1.1 reloads with the old rate). It shifts the DMC timer phase, so a later sample's DMA lands
+  elsewhere and the stall moves (often across a `$4016` read loop or an IRQ entry: stack bytes differ). Days of Thunder (hit in frame
+  1231, rate 253->285), Galaxy 5000 (336, DMC idle, shows at 483), Gremlins 2 (2681), Kirby's Adventure PAL (394), Lone Ranger (2621),
+  Sword Master (1391), TMNT Tournament Fighters (1614), TMNT II (1379), Tiny Toon Cartoon Workshop (726). With the rule disabled all
+  nine are identical to Mesen for 3000 frames (and AccuracyCoin drops to 146).
+* **TMNT II, frame 9 (6 pixels of line 0, screen only):** a stale OAM2 sprite (Y=0, tile/attr/X=$FF, left from the frames that ran with
+  rendering on) drawn on line 0 when rendering is enabled in vblank, as on a composite 2C02 (AccuracyCoin "Sprites On Scanline 0").
+  Mesen never draws sprites on line 0.
+* **Mickey's Safari in Letterland (MC-ACC 4.3), frame 986:** the IRQ handler turns rendering off, uploads the palette and re-enables it at
+  line 191 dot ~300, inside sprite slot 5. We fetch that slot's high pattern plane on dots 303-304 (A12 rise, then the slot-6 garbage NT
+  fetch makes a falling edge at 305); Mesen loads both planes of a slot at its dot 4 (its own comment calls this an approximation), so
+  it skips the slot and sees one A12 falling edge fewer. The MC-ACC divide-by-8 prescaler is then one edge ahead and the IRQ fires one
+  slot (8 dots, one instruction) earlier on line 206.
+
 ## Regression baselines (`NesTest baseline`)
 
 A baseline is a JSON file with, per ROM, `ramhash:screenhash` at fixed frames (default 600, 1800, 3000) under `DiffTest.DefaultInput`
