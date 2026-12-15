@@ -394,8 +394,10 @@ static class LuaTest
     /// <summary>Finds the repo's scripts folder (walks up from the test binary).</summary>
     static string? ScriptsDir()
     {
-        for (var d = new DirectoryInfo(AppContext.BaseDirectory); d != null; d = d.Parent)
-            if (File.Exists(Path.Combine(d.FullName, "scripts", "README.md"))) return Path.Combine(d.FullName, "scripts");
+        // beside / above the test binary, else above the working folder (a NesTest built to another output folder)
+        foreach (var start in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
+            for (var d = new DirectoryInfo(start); d != null; d = d.Parent)
+                if (File.Exists(Path.Combine(d.FullName, "scripts", "README.md"))) return Path.Combine(d.FullName, "scripts");
         return null;
     }
 
