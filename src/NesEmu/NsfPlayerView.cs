@@ -81,10 +81,13 @@ sealed class NsfPlayerView : UserControl
         right.Controls.Add(_channels, 0, 1);
         right.Controls.Add(_scope, 0, 2);
 
-        var split = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Vertical, FixedPanel = FixedPanel.Panel2, SplitterWidth = 6 };
+        // Sized before Panel2MinSize: a new SplitContainer is 150 px wide, and a minimum wider than that throws
+        // ("SplitterDistance must be between ..."); docking resizes it to the view afterwards.
+        var split = new SplitContainer { Size = new Size(900, 500), Dock = DockStyle.Fill, Orientation = Orientation.Vertical, FixedPanel = FixedPanel.Panel2, SplitterWidth = 6 };
         split.Panel1.Controls.Add(_tracks);
         split.Panel2.Controls.Add(right);
         split.Panel2MinSize = 220;
+        split.SplitterDistance = split.Width - split.SplitterWidth - 280; // channel panel ~280 px; FixedPanel keeps it as the view resizes
         Load += (_, _) => { try { split.SplitterDistance = Math.Max(200, split.Width - LogicalToDeviceUnits(280)); } catch (InvalidOperationException) { } };
 
         var transport = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 8, RowCount = 1, AutoSize = true, Padding = new Padding(6, 4, 6, 6) };
@@ -107,6 +110,7 @@ sealed class NsfPlayerView : UserControl
         _repeat.Margin = new Padding(3, 5, 3, 3);
 
         var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3 };
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); // the view's width, not the widest row's (the transport row would push it past the window)
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
