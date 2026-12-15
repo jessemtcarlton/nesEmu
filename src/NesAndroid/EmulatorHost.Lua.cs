@@ -36,6 +36,7 @@ public sealed unsafe partial class EmulatorHost
         public override void StateLoaded()
         {
             _h.ResetRewind();
+            _h.Achievements?.OnStateLoaded();
             _h.Nes.Apu.ReadSamples(_h._sampleBuf); // drop stale audio
             _h._redraw = true;
         }

@@ -46,6 +46,7 @@ public sealed partial class EmulatorHost
             Tas?.Stop(Nes);
             Tas = null;
             ResetRewind();
+            Achievements?.OnStateLoaded(); // the editor moved through its greenzone: start achievement state afresh
         }
     }
 

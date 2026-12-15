@@ -36,6 +36,7 @@ public sealed partial class EmulatorHost
         public override void StateLoaded()
         {
             _h.ResetRewind();
+            _h.Achievements?.OnStateLoaded();
             lock (_h.FrontLock) { Buffer.BlockCopy(_h.Nes.Ppu.FrameBuffer, 0, _h.Front, 0, _h.Front.Length * 4); _h.CopyFrontExtras(); }
             _h.ClearAudio();
         }
