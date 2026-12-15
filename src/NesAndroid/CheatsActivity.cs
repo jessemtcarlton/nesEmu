@@ -82,13 +82,16 @@ public class CheatsActivity : Activity
         import.Click += (_, _) => PickFile();
         var paste = UiUtil.Btn(this, "Paste list");
         paste.Click += (_, _) => PasteDialog();
+        var browse = UiUtil.Btn(this, "Cheat database");
+        browse.Click += (_, _) => BrowseDatabase();
+        tools.AddView(browse, new LinearLayout.LayoutParams(0, -2, 1f) { RightMargin = p4 });
         tools.AddView(import, new LinearLayout.LayoutParams(0, -2, 1f) { RightMargin = p4 });
         tools.AddView(paste, new LinearLayout.LayoutParams(0, -2, 1f));
         _tools = tools;
         root.AddView(tools, new LinearLayout.LayoutParams(-1, -2) { TopMargin = p4 });
 
         SetContentView(frame);
-        if (_host == null || !_host.IsLoaded) { _status.Text = "Load a ROM first."; add.Enabled = false; import.Enabled = false; paste.Enabled = false; }
+        if (_host == null || !_host.IsLoaded) { _status.Text = "Load a ROM first."; add.Enabled = false; import.Enabled = false; paste.Enabled = false; browse.Enabled = false; }
         Refill();
     }
 
@@ -200,5 +203,79 @@ public class CheatsActivity : Activity
             .SetPositiveButton("Import", (_, _) => AddImported(CheatImport.Parse(et.Text ?? ""), "Pasted list"))!
             .SetNegativeButton("Cancel", (_, _) => { })!
             .Show();
+    }
+
+    // ------------------------------------------------------------------ built-in cheat database (libretro-database, CC-BY-SA 4.0)
+
+    List<CheatDatabase.MatchResult>? _matches;
+
+    void BrowseDatabase()
+    {
+        if (_host == null) return;
+        _matches ??= CheatDatabase.Match(_host.RomName, _host.GameTitle, _host.Nes.Cart?.Path);
+        if (_matches.Count > 0) ShowGameCheats(_matches[0].Game);
+        else PickGame();
+    }
+
+    /// <summary>Checkbox list of one database game's cheats; "Add" appends the checked ones (disabled).</summary>
+    void ShowGameCheats(CheatDbGame game)
+    {
+        var cheats = CheatDatabase.Cheats(game);
+        var labels = cheats.Select(c => (c.Description.Length > 0 ? c.Description : "(no description)") + "  [" + c.Code + "]").ToArray();
+        var chosen = new bool[cheats.Count];
+        new AlertDialog.Builder(this)!
+            .SetTitle(game.Name + " (" + cheats.Count + ")")!
+            .SetMultiChoiceItems(labels, chosen, (_, e) => chosen[e.Which] = e.IsChecked)!
+            .SetPositiveButton("Add checked", (_, _) =>
+            {
+                var r = new CheatImportResult();
+                for (int i = 0; i < cheats.Count; i++) if (chosen[i]) r.Cheats.Add(cheats[i]);
+                AddImported(r, "Cheat database");
+            })!
+            .SetNeutralButton("Other game...", (_, _) => PickGame())!
+            .SetNegativeButton("Cancel", (_, _) => { })!
+            .Show();
+    }
+
+    /// <summary>Search box + game list (best name matches first when the box is empty).</summary>
+    void PickGame()
+    {
+        float d = Resources!.DisplayMetrics!.Density;
+        var box = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical };
+        box.SetPadding((int)(12 * d), (int)(8 * d), (int)(12 * d), 0);
+        var search = new EditText(this) { Hint = "Search all games" };
+        search.SetSingleLine(true);
+        var list = new ListView(this);
+        box.AddView(search, new LinearLayout.LayoutParams(-1, -2));
+        box.AddView(list, new LinearLayout.LayoutParams(-1, (int)(360 * d)));
+        var games = new List<CheatDbGame>();
+        var adapter = new ArrayAdapter<string>(this, Android.Resource.Layout.SimpleListItem1, new List<string>());
+        list.Adapter = adapter;
+        void Fill()
+        {
+            string q = (search.Text ?? "").Trim();
+            games.Clear();
+            if (q.Length == 0 && _matches is { Count: > 0 }) games.AddRange(_matches.Take(30).Select(m => m.Game));
+            else games.AddRange(CheatDatabase.Search(q, 300));
+            adapter.Clear();
+            adapter.AddAll(games.Select(g => g.Name).ToList());
+            adapter.NotifyDataSetChanged();
+        }
+        Fill();
+        search.TextChanged += (_, _) => Fill();
+        var dlg = new AlertDialog.Builder(this)!
+            .SetTitle("Cheat database")!
+            .SetMessage("Cheats from libretro-database (CC-BY-SA 4.0)")!
+            .SetView(box)!
+            .SetNegativeButton("Cancel", (_, _) => { })!
+            .Create()!;
+        list.ItemClick += (_, e) =>
+        {
+            if (e.Position < 0 || e.Position >= games.Count) return;
+            var g = games[e.Position];
+            dlg.Dismiss();
+            ShowGameCheats(g);
+        };
+        dlg.Show();
     }
 }

@@ -42,13 +42,15 @@ public sealed class CheatsForm : Form
         import.Click += (_, _) => ImportFile();
         var paste = new Button { Text = "Paste list...", AutoSize = true };
         paste.Click += (_, _) => PasteList();
+        var browse = new Button { Text = "Browse cheat database...", AutoSize = true };
+        browse.Click += (_, _) => BrowseDatabase();
         _code.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; AddCheat(); } };
         _desc.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; AddCheat(); } };
 
         var row = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(6) };
         row.Controls.AddRange(new Control[] { new Label { Text = "Code:", AutoSize = true, Margin = new Padding(0, 6, 0, 0) }, _code, _desc, add, remove, close });
         var row2 = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(6, 0, 6, 0) };
-        row2.Controls.AddRange(new Control[] { import, paste });
+        row2.Controls.AddRange(new Control[] { browse, import, paste });
         _row2 = row2;
         var errRow = new Panel { Dock = DockStyle.Bottom, Height = 22, Padding = new Padding(8, 2, 0, 0) };
         errRow.Controls.Add(_error);
@@ -62,7 +64,7 @@ public sealed class CheatsForm : Form
         _list.KeyDown += (_, e) => { if (e.KeyCode == Keys.Delete) RemoveSelected(); };
         Refill();
 
-        if (!host.IsLoaded) { _code.Enabled = _desc.Enabled = add.Enabled = remove.Enabled = import.Enabled = paste.Enabled = false; _error.Text = "Load a ROM first."; }
+        if (!host.IsLoaded) { _code.Enabled = _desc.Enabled = add.Enabled = remove.Enabled = import.Enabled = paste.Enabled = browse.Enabled = false; _error.Text = "Load a ROM first."; }
         this.AutoScale96();
     }
 
@@ -112,6 +114,21 @@ public sealed class CheatsForm : Form
         catch (Exception ex) { _error.Text = "Cannot read file: " + ex.Message; return; }
         AddImported(CheatImport.Parse(text), Path.GetFileName(dlg.FileName));
     }
+
+    /// <summary>Names the database matcher gets for the loaded ROM: file name (or patched-game name) and the ROM inside a zip.</summary>
+    string?[] RomNames() => new[] { _host.RomName, _host.RomPath != null ? Path.GetFileName(_host.RomPath) : null, _host.Nes.Cart?.Path };
+
+    void BrowseDatabase()
+    {
+        using var f = new CheatDbForm(RomNames());
+        if (f.ShowDialog(this) != DialogResult.OK || f.Chosen.Count == 0) return;
+        var r = new CheatImportResult();
+        r.Cheats.AddRange(f.Chosen);
+        AddImported(r, "Cheat database");
+    }
+
+    /// <summary>Selftest: the database browser for the loaded ROM (shown modeless by the caller).</summary>
+    public CheatDbForm CreateDatabaseForm() => new(RomNames());
 
     void PasteList()
     {
