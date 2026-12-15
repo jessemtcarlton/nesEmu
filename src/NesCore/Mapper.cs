@@ -46,6 +46,10 @@ public abstract class Mapper
     /// Updated by the chip in <see cref="CpuCycle"/>; read by the APU once per CPU cycle before filtering/downsampling.
     /// </summary>
     public virtual float ExpansionAudio => 0f;
+    /// <summary>Read of $4018-$401F (normally unmapped: the CPU test registers). Return -1 for open bus. Used by the NSF2 IRQ timer.</summary>
+    public virtual int ReadIo(ushort addr, bool peek) => -1;
+    /// <summary>Write to $4018-$401F (ignored by the APU). Used by the NSF2 IRQ timer.</summary>
+    public virtual void WriteIo(ushort addr, byte value) { }
     /// <summary>Cartridge IRQ line (true = asserted).</summary>
     public virtual bool Irq => false;
 
@@ -138,6 +142,7 @@ public abstract class Mapper
     // ---------------- factory ----------------
     public static Mapper Create(Nes nes, Cartridge cart) => cart.MapperNumber switch
     {
+        _ when cart.Nsf != null => new Nsf.NsfMapper(nes, cart),
         0 => new Mappers.Mapper000(nes, cart),
         20 when cart.FdsSides != null => new Mappers.FdsMapper(nes, cart),
         _ => MapperRegistry.Create(nes, cart)

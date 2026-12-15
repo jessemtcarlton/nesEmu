@@ -133,7 +133,18 @@ public sealed class Vrc7Audio
         Tick();
     }
 
-    byte[] Patch(int ch) => _inst[ch] == 0 ? _custom : Patches[_inst[ch]];
+    byte[] Patch(int ch) => _inst[ch] == 0 ? _custom : (_patchSet ?? Patches)[_inst[ch]];
+
+    /// <summary>Replacement instrument ROM (NSFe "VRC7" chunk): 16 patches of 8 bytes (patch 0 ignored; extra rhythm bytes ignored). Null = built-in VRC7 set.</summary>
+    [NonState] byte[][]? _patchSet;
+    public void SetPatchSet(byte[]? data)
+    {
+        if (data == null || data.Length < 128) { _patchSet = null; return; }
+        var t = new byte[16][];
+        t[0] = new byte[8];
+        for (int i = 1; i < 16; i++) t[i] = data.AsSpan(i * 8, 8).ToArray();
+        _patchSet = t;
+    }
 
     int EgInc(int rate)
     {
