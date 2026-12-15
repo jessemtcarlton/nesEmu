@@ -256,6 +256,14 @@ Remaining known PPU-side differences, all Mesen simplifications: after rendering
 the stale nametable latch; Mesen uses its `_tile.TileAddr`, which after dots 337/339 holds the raw tile index without the pattern table
 base and fine Y (Crystalis, Athena, Barker Bill: one 8-pixel tile on the enable line).
 
+**Accepted: `$4010` written on the DMC timer-reload cycle.** We give the timer the new period (AccuracyCoin "DMC Reload Timing",
+hardware answer key: a write on the same cycle as the reload takes the new rate, one cycle later the old one); Mesen reloads with the
+old period. The DMC timer phase then differs by the period difference, later DMA stalls land on other instructions and an NMI/IRQ is
+eventually taken at a different point (stack bytes differ). Blades of Steel (2.2, `STA $4010` before `$81AF`, frame 2755, 106->84
+cycles; RAM diff at 2759), Fire Hawk (71.1, before `$C4D3`, frames 362-401, 106->84; RAM diff at 402, first trace difference a 4-cycle
+DMA stall ~22 cycles earlier than Mesen's) and Journey to Silius (1, before `$875E`, frames 924/1004/1374/2707 while a sample plays;
+RAM diff at 1454). With the rule disabled all three are identical to Mesen for 3000 frames, so nothing else differs.
+
 Not investigated further: the 12 games whose cycle drift starts before the trace window (rerun them with `--trace-frames 10`), Top Gun
 (backdrop color index of frame 2), Commando and Digger (whole-screen color differences on a single early frame), and VS Duck Hunt
 (different `$4016` VS bits, DIP switch defaults).
