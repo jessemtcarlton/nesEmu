@@ -96,6 +96,20 @@ public sealed unsafe partial class DisplayControl
         return sb.ToString();
     }
 
+    /// <summary>--selftest: the HUD as the Direct3D path renders it (over black), or null when there is nothing to show.</summary>
+    public Bitmap? RenderHudForTest()
+    {
+        var f = new GpuFrame();
+        string keep = _hudText;
+        UpdateGpuHud(f);
+        _hudText = keep;
+        if (f.Hud == null) return null;
+        var bmp = new Bitmap(f.HudW, f.HudH, PixelFormat.Format32bppArgb);
+        for (int y = 0; y < f.HudH; y++)
+            for (int x = 0; x < f.HudW; x++) bmp.SetPixel(x, y, Color.FromArgb(255, Color.FromArgb((int)f.Hud[y * f.HudW + x])));
+        return bmp;
+    }
+
     /// <summary>Direct3D path: (re)renders the HUD bitmap when its content changed.</summary>
     void UpdateGpuHud(GpuFrame f)
     {

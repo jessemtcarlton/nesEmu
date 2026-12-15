@@ -26,7 +26,7 @@ public sealed class TasEditorForm : ViewerForm
     readonly ContextMenuStrip _ctx = new();
     ToolStripMenuItem? _undoItem, _redoItem, _pauseAtEnd, _autoRestore;
     string? _path;
-    int _markerVersion = -1, _lastLength = -1;
+    int _markerVersion = -1, _lastLength = -1, _lastCursor = -1;
     readonly Func<bool>? _closeTas;
 
     public TasEditor? Editor => Host.Tas;
@@ -44,6 +44,7 @@ public sealed class TasEditorForm : ViewerForm
         var file = new ToolStripMenuItem("&File");
         file.DropDownItems.Add(new ToolStripMenuItem("&New project (from power on)", null, (_, _) => NewProject(false)));
         file.DropDownItems.Add(new ToolStripMenuItem("New project from the current &state", null, (_, _) => NewProject(true)));
+        file.DropDownItems.Add(new ToolStripMenuItem("New project from the last &movie (Movie menu)", null, (_, _) => { if (ConfirmDiscard()) FromLastMovie(); }));
         file.DropDownItems.Add(new ToolStripMenuItem("&Open movie (.nesmov / .fm2 / .bk2)...", null, (_, _) => OpenProject()) { ShortcutKeys = Keys.Control | Keys.O });
         file.DropDownItems.Add(new ToolStripMenuItem("&Save", null, (_, _) => Save(false)) { ShortcutKeys = Keys.Control | Keys.S });
         file.DropDownItems.Add(new ToolStripMenuItem("Save &as...", null, (_, _) => Save(true)));
@@ -213,7 +214,7 @@ public sealed class TasEditorForm : ViewerForm
     {
         if (Host.Tas == null && Host.IsLoaded)
         {
-            try { NewProjectFrom(BlankMovie(), null); } catch (Exception ex) { _status.Text = ex.Message; }
+            try { if (!FromLastMovie()) NewProjectFrom(BlankMovie(), null); } catch (Exception ex) { _status.Text = ex.Message; }
         }
         _roll.Editor = Host.Tas;
         SyncOptions();
@@ -242,6 +243,20 @@ public sealed class TasEditorForm : ViewerForm
             if (!nes.IsLoaded) throw new InvalidOperationException("Load a ROM first");
             return new Movie { RomCrc = nes.Cart!.Crc, Region = nes.Region, InputConfig = nes.InputConfig };
         }
+    }
+
+    /// <summary>Opens a copy of the movie session's (current or last) movie, if there is one for this ROM.</summary>
+    bool FromLastMovie()
+    {
+        Movie? copy; string? path;
+        lock (Host.EmuLock)
+        {
+            var m = Host.Movies.Movie;
+            if (m == null || (m.RomCrc != 0 && m.RomCrc != Host.Nes.Cart?.Crc)) { _status.Text = "No movie for this game in the movie session"; return false; }
+            copy = Movie.FromBytes(m.ToBytes()); path = Host.MoviePath;
+        }
+        try { NewProjectFrom(copy, path); _status.Text = $"Opened the movie session's movie ({copy.Length} frames)"; return true; }
+        catch (Exception ex) { _status.Text = ex.Message; return false; }
     }
 
     void NewProject(bool fromState)
@@ -543,7 +558,8 @@ public sealed class TasEditorForm : ViewerForm
             if (sel >= 0 && sel < _branches.Items.Count) _branches.SelectedIndex = sel;
         }
         if (len != _lastLength) { _lastLength = len; _roll.UpdateScroll(); }
-        if (_roll.FollowCursor && !Host.Paused) _roll.EnsureVisible(frame);
+        if (_roll.FollowCursor && (frame != _lastCursor || !Host.Paused)) _roll.EnsureVisible(frame);
+        _lastCursor = frame;
         _record.Checked = rec;
         _play.Text = Host.Paused ? "Play" : "Pause";
         _status.Text = (seeking ? "Seeking to " : "Frame ") + frame + " / " + len + $"   lag {lag}   rerecords {rr}" + (rec ? "   RECORDING" : "");

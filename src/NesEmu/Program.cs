@@ -454,6 +454,12 @@ static class Program
             Pump(150);
             shot(ed, "tas-editor");
             shot(form, "main-tas-osd");
+            using (var hud = view.RenderHudForTest())
+            {
+                Console.WriteLine($"selftest: TAS OSD bitmap {hud?.Width}x{hud?.Height}");
+                if (hud == null) { Console.Error.WriteLine("selftest: TAS OSD empty"); return 14; }
+                hud.Save(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(Environment.GetCommandLineArgs().SkipWhile(a => a != "--out").Skip(1).FirstOrDefault() ?? "."))!, Path.GetFileName(Environment.GetCommandLineArgs().SkipWhile(a => a != "--out").Skip(1).FirstOrDefault() ?? "."), "tas-osd.png"), ImageFormat.Png);
+            }
             int fail = 0;
             if (host.Tas.Frame != 130) { Console.Error.WriteLine("selftest: TAS seek failed"); fail++; }
             lock (host.EmuLock) host.Tas.Dirty = false; // no save prompt
