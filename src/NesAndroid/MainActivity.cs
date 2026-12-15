@@ -20,6 +20,8 @@ public sealed class GameLayout : FrameLayout
     public View InfoText = null!;
     /// <summary>The menu panel overlay (full size, on top of everything; it places its own panel).</summary>
     public View? MenuOverlay;
+    /// <summary>NSF player screen (full size, above the game picture and touch controls, below the menu button).</summary>
+    public View? PlayerView;
 
     public GameLayout(Context c) : base(c) { }
 
@@ -82,6 +84,7 @@ public sealed class GameLayout : FrameLayout
         int ow = OpenButton.MeasuredWidth, oh = OpenButton.MeasuredHeight;
         int cx = g.CenterX(), cy = g.CenterY();
         OpenButton.Layout(cx - ow / 2, cy - oh / 2, cx - ow / 2 + ow, cy - oh / 2 + oh);
+        PlayerView?.Layout(left, top, w - right, h);
         MenuOverlay?.Layout(0, 0, w, h);
     }
 
@@ -95,6 +98,11 @@ public sealed class GameLayout : FrameLayout
         FpsText.Measure(wrap, wrap);
         InfoText.Measure(wrap, wrap);
         MenuOverlay?.Measure(MeasureSpec.MakeMeasureSpec(w, MeasureSpecMode.Exactly), MeasureSpec.MakeMeasureSpec(h, MeasureSpecMode.Exactly));
+        if (PlayerView != null)
+        {
+            var (top, left, right) = Insets(w, h);
+            PlayerView.Measure(MeasureSpec.MakeMeasureSpec(w - left - right, MeasureSpecMode.Exactly), MeasureSpec.MakeMeasureSpec(h - top, MeasureSpecMode.Exactly));
+        }
     }
 }
 
@@ -208,6 +216,7 @@ public partial class MainActivity : Activity
         root.AddView(_fpsText);
         root.AddView(menu);
         root.AddView(_openButton);
+        InitNsf(root);
         CreateMenuPanel(root);
         SetContentView(root);
 
@@ -215,6 +224,7 @@ public partial class MainActivity : Activity
         InitMovieNetplay();
         MigrateOldPatches();
         LoadLastRom();
+        UpdateNsfView();
         if (!_host.IsLoaded) StartActivityForResult(new Intent(this, typeof(LibraryActivity)), RequestLibrary);
     }
 
@@ -264,6 +274,7 @@ public partial class MainActivity : Activity
         RefreshGameTitle(); // a patched game may have been renamed in the library
         GamepadInput.Monitoring = false;
         ApplyTouchMode(); // may have been changed on the controller setup screen
+        NsfLeaveBackground();
         _host.LifecyclePaused = false;
         UpdateOpenButton();
         ScheduleFps();
@@ -271,7 +282,7 @@ public partial class MainActivity : Activity
 
     protected override void OnPause()
     {
-        _host.LifecyclePaused = true;
+        if (!NsfEnterBackground()) _host.LifecyclePaused = true; // NSF music keeps playing in the background (NsfPlaybackService)
         _host.SaveBatteryLocked();
         _input.Touch = 0; GamepadInput.ReleaseAll();
         base.OnPause();
@@ -284,6 +295,7 @@ public partial class MainActivity : Activity
             try { ((Android.Hardware.Display.DisplayManager)GetSystemService(DisplayService)!).UnregisterDisplayListener(_displayListener); } catch { }
         if (NesAndroid.Debug.DebugHub.Host == _host) NesAndroid.Debug.DebugHub.Host = null;
         GamepadInput.HotkeyPressed = null; GamepadInput.PadUsed = null;
+        NsfLeaveBackground();
         _host.Stop();
         base.OnDestroy();
     }
@@ -515,6 +527,7 @@ public partial class MainActivity : Activity
         if (HandleMovieResult(requestCode, resultCode, data)) return;
         if (HandleLuaResult(requestCode, resultCode, data)) return;
         if (BatteryTransfer.HandleResult(this, _host, requestCode, resultCode, data)) return;
+        if (HandleNsfResult(requestCode, resultCode, data)) return;
         if (requestCode == RequestLibrary && resultCode == Result.Ok && data != null)
         {
             if (data.GetBooleanExtra(LibraryActivity.ExtraPick, false)) { OpenRomPicker(); return; }
@@ -648,6 +661,7 @@ public partial class MainActivity : Activity
             if (_host.PatchStatus != null) Toast.MakeText(this, _host.PatchStatus, ToastLength.Short)!.Show();
             AutoSelectDevices();
             UpdateOpenButton();
+            UpdateNsfView();
             return true;
         }
         catch (Exception ex)

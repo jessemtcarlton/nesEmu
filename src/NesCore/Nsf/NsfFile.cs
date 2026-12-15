@@ -106,7 +106,17 @@ public sealed class NsfFile
         return e == ".nsf" || e == ".nsfe";
     }
 
+    /// <summary>The file image this was parsed from (for offline rendering / WAV export).</summary>
+    public byte[] Raw = Array.Empty<byte>();
+
     public static NsfFile Parse(byte[] d)
+    {
+        var f = ParseCore(d);
+        f.Raw = d;
+        return f;
+    }
+
+    static NsfFile ParseCore(byte[] d)
     {
         if (d.Length >= 4 && d[0] == 'N' && d[1] == 'S' && d[2] == 'F' && d[3] == 'E') return ParseNsfe(d);
         if (d.Length < 0x80 || !IsNsf(d)) throw new InvalidDataException("Not an NSF file");

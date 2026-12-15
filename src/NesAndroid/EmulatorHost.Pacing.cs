@@ -113,7 +113,7 @@ public sealed partial class EmulatorHost
         StartVsync();
         RequestFrameRate(netplay ? 100 : speed, ff && !netplay, now);
         bool eligible = VsyncLock && _vsyncThread != null && speed == 100 && !ff && !netplay && !IsRewinding && FrameSkip <= 0
-                        && now >= _vsyncBadUntil && _surfW > 0;
+                        && now >= _vsyncBadUntil && _surfW > 0 && Nsf == null;
         _pacer.Vsync.Nominal = DisplayRefreshHz;
         _pacer.Update(eligible, GameFps);
         if (_pacer.Locked && !_wasLocked) _lastFrameVsync = Interlocked.Read(ref _vsyncCount);

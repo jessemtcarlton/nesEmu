@@ -15,6 +15,8 @@ public sealed class Settings
     /// <summary>Legacy key, kept so old settings files load; forwards to Display.</summary>
     public bool IntegerScaling { get => Display.IntegerScaling; set => Display.IntegerScaling = value; }
     public bool ShowFps { get; set; }
+    /// <summary>NSF player repeat mode (NesCore.Nsf.NsfRepeat: 0 = play the list once, 1 = repeat list, 2 = repeat track).</summary>
+    public int NsfRepeat { get; set; }
     // TAS on-screen display (View > On-screen display)
     public bool OsdFrameCounter { get; set; }
     public bool OsdLagCounter { get; set; }

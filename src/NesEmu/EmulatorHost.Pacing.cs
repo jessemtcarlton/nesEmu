@@ -90,7 +90,7 @@ public sealed partial class EmulatorHost
         var p = Presenter;
         UpdateAutoVrr(p, now);
         bool eligible = p is { Active: true, CanWaitVBlank: true } && EffectiveSync == SyncMode.Auto && speed == 100 && !ff && !netplay && !step
-                        && !IsRewinding && FrameSkip <= 0 && now >= _vsyncBadUntil;
+                        && !IsRewinding && FrameSkip <= 0 && now >= _vsyncBadUntil && Nsf == null;
         if (p != null && p.RefreshHz > 0) _pacer.Vsync.Nominal = p.RefreshHz;
         _pacer.Update(eligible, GameFps);
         if (_pacer.Locked && !_wasLocked)
