@@ -5,8 +5,8 @@ namespace NesCore.Library;
 public enum BoxArtKind { Boxart, Title }
 
 /// <summary>
-/// Optional cover / title-screen pictures from the libretro-thumbnails service (thumbnails.libretro.com), the set RetroArch uses:
-/// "&lt;base&gt;/Nintendo - Nintendo Entertainment System/Named_Boxarts/&lt;No-Intro name&gt;.png" (Named_Titles for title screens),
+/// Optional cover / title-screen pictures from libretro-thumbnails (see <see cref="BaseUrl"/>), the set RetroArch uses:
+/// "&lt;base&gt;/Named_Boxarts/&lt;No-Intro name&gt;.png" (Named_Titles for title screens),
 /// with the characters <c>&amp;*/:`&lt;&gt;?\|"</c> of the name replaced by '_'. Off unless the user turns it on in either app.
 /// Only game names are ever sent (the URL path); no identifiers, no cookies, a generic user agent.
 /// The library files are mostly GoodNES-named ("Legend of Zelda, The (U) (PRG1) [!]"): <see cref="Candidates"/> turns a library
@@ -14,8 +14,12 @@ public enum BoxArtKind { Boxart, Title }
 /// </summary>
 public static class BoxArt
 {
-    /// <summary>Service root (overridable for a mirror; tests never fetch, they inject the fetcher).</summary>
-    public static string BaseUrl = "https://thumbnails.libretro.com/";
+    /// <summary>
+    /// Root of the NES set: the libretro-thumbnails GitHub repository served raw. (thumbnails.libretro.com answered 404 for every
+    /// NES picture when checked on 2026-12-15, including "Super Mario Bros. (World)"; the same files are in the repository.)
+    /// Overridable for a mirror; tests never fetch, they inject the fetcher.
+    /// </summary>
+    public static string BaseUrl = "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_Entertainment_System/master/";
     public const string SystemName = "Nintendo - Nintendo Entertainment System";
     /// <summary>Most names tried per game (each miss is one small request).</summary>
     public const int MaxCandidates = 4;
@@ -31,7 +35,7 @@ public static class BoxArt
     }
 
     public static Uri Url(string name, BoxArtKind kind) =>
-        new(BaseUrl.TrimEnd('/') + "/" + Uri.EscapeDataString(SystemName) + "/" + Folder(kind) + "/" + Uri.EscapeDataString(Sanitize(name)) + ".png");
+        new(BaseUrl.TrimEnd('/') + "/" + Folder(kind) + "/" + Uri.EscapeDataString(Sanitize(name)) + ".png");
 
     static readonly string[] NoIntroRegions = { "USA", "Europe", "Japan", "World", "Asia", "Korea", "Germany", "France", "Spain", "Italy", "Sweden", "Australia", "Brazil", "Canada", "China", "Netherlands" };
 

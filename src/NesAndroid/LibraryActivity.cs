@@ -722,7 +722,7 @@ public class LibraryActivity : Activity
             vh.Art.SetTag(Resource_TagKey, null);
             a.UnwantArt(vh.Art);
             if (e.Art != null) a.LoadThumb(vh.Art, e.Art);
-            else if (a._boxArtOn) a.LoadBoxArt(vh.Art, e); // optional download (thumbnails.libretro.com)
+            else if (a._boxArtOn) a.LoadBoxArt(vh.Art, e); // optional download (libretro-thumbnails on GitHub)
             return view;
         }
     }

@@ -36,7 +36,7 @@ public partial class MainActivity
         if (!on) { p.Edit()!.PutBoolean(PrefBoxArt, false)!.Apply(); after?.Invoke(); return; }
         new AlertDialog.Builder(a)!
             .SetTitle("Box art")!
-            .SetMessage("Show cover pictures from the libretro-thumbnails service (thumbnails.libretro.com) in the library?\n\n" +
+            .SetMessage("Show cover pictures from the libretro-thumbnails collection (on GitHub) in the library?\n\n" +
                         "Only game names are sent (to find their pictures). Pictures are cached on this device.")!
             .SetPositiveButton("Turn on", (_, _) => { p.Edit()!.PutBoolean(PrefBoxArt, true)!.Apply(); after?.Invoke(); })!
             .SetNegativeButton("Cancel", (_, _) => after?.Invoke())!

@@ -203,7 +203,7 @@ static class FrontendTest
         Eq("translation: none", BoxArt.Candidates("Akira (J) [T+Eng].nes", category: "_Translations").Count, 0);
         Check("max candidates", BoxArt.Candidates("Tetris.nes").Count <= BoxArt.MaxCandidates);
         var u = BoxArt.Url("Legend of Zelda, The (USA)", BoxArtKind.Boxart).AbsoluteUri;
-        Eq("url", u, "https://thumbnails.libretro.com/Nintendo%20-%20Nintendo%20Entertainment%20System/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20%28USA%29.png");
+        Eq("url", u, "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_Entertainment_System/master/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20%28USA%29.png");
         Check("title url folder", BoxArt.Url("X", BoxArtKind.Title).AbsoluteUri.Contains("/Named_Titles/"));
     }
 
@@ -217,8 +217,8 @@ static class FrontendTest
             if (offline) throw new HttpRequestException("offline");
             string name = Uri.UnescapeDataString(u.AbsolutePath[(u.AbsolutePath.LastIndexOf('/') + 1)..]);
             asked.Add(name);
-            Check("only the system folder + game name in the url", u.Host == "thumbnails.libretro.com" && u.Query.Length == 0 &&
-                  Uri.UnescapeDataString(u.AbsolutePath).StartsWith("/Nintendo - Nintendo Entertainment System/Named_"), u.ToString());
+            Check("only the system folder + game name in the url", u.Host == "raw.githubusercontent.com" && u.Query.Length == 0 &&
+                  Uri.UnescapeDataString(u.AbsolutePath).StartsWith("/libretro-thumbnails/Nintendo_-_Nintendo_Entertainment_System/master/Named_"), u.ToString());
             return Task.FromResult<byte[]?>(name == "Gradius (USA).png" ? png : null);
         }
         var cache = new BoxArtCache(Path.Combine(tmp, "boxart"), Fetch);
