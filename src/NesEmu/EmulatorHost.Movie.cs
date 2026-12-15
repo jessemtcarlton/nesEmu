@@ -91,30 +91,24 @@ public sealed partial class EmulatorHost
     /// <summary>Pause/resume that is mirrored to the netplay peer.</summary>
     public void SetPausedSynced(bool paused) { Paused = paused; Netplay?.SendPause(paused); }
 
-    public async Task StartNetplayHostAsync(int port, int delay, string playerName, Action<string> status, CancellationToken ct)
+    /// <summary>Hosts a rollback netplay game on UDP <paramref name="port"/>: waits for <paramref name="players"/>-1 players, then starts.
+    /// <paramref name="delay"/> -1 = auto from ping, 0-8 frames; <paramref name="rollback"/> 0 = delay-based lockstep, else the rollback window.</summary>
+    public async Task StartNetplayHostAsync(int port, int delay, int rollback, int players, string playerName, Action<string> status, CancellationToken ct)
     {
         if (!Nes.IsLoaded) throw new NetplayException("Load a ROM first");
         if (Netplay != null) throw new NetplayException("Already in a netplay session");
         StopMovie(); CloseTas();
         _netHold = true;
+        UdpTransport? t = null;
         try
         {
-            using var listener = new NetplayListener(port);
-            while (true)
-            {
-                status($"Waiting for player 2 on port {listener.Port}... (game is on hold)");
-                var stream = await listener.AcceptAsync(ct);
-                status("Player connected, synchronizing...");
-                try
-                {
-                    var ses = await Task.Run(() => NetplaySession.AcceptClient(stream, Nes, EmuLock,
-                        new NetplayOptions { Delay = delay, RomName = RomName, PlayerName = playerName }), ct);
-                    AttachNetplay(ses);
-                    return;
-                }
-                catch (NetplayException ex) { try { stream.Dispose(); } catch { } status(ex.Message + " - waiting for another player..."); }
-            }
+            t = new UdpTransport(port);
+            var opt = new NetplayOptions { Delay = delay, MaxRollback = rollback, Players = players, RomName = RomName, PlayerName = playerName };
+            var tr = t;
+            var ses = await Task.Run(() => NetplaySession.Host(tr, Nes, EmuLock, opt, s => status(s + (s.StartsWith("Waiting") ? $" (UDP port {tr.Port})" : "")), ct), ct);
+            AttachNetplay(ses);
         }
+        catch { t?.Dispose(); throw; }
         finally { _netHold = false; }
     }
 
@@ -124,19 +118,18 @@ public sealed partial class EmulatorHost
         if (Netplay != null) throw new NetplayException("Already in a netplay session");
         StopMovie(); CloseTas();
         _netHold = true;
+        UdpTransport? t = null;
         try
         {
-            var (h, p) = NetplayListener.ParseAddress(address);
+            var (h, p) = NetplayAddress.Parse(address);
             status($"Connecting to {h}:{p}...");
-            var stream = await NetplayListener.ConnectAsync(h, p);
-            status("Connected, synchronizing...");
-            try
-            {
-                var ses = await Task.Run(() => NetplaySession.Join(stream, Nes, EmuLock, new NetplayOptions { PlayerName = playerName }), ct);
-                AttachNetplay(ses);
-            }
-            catch { try { stream.Dispose(); } catch { } throw; }
+            var ep = await Task.Run(() => NetplayAddress.Resolve(h, p), ct);
+            t = new UdpTransport(0, ep.AddressFamily);
+            var tr = t;
+            var ses = await Task.Run(() => NetplaySession.Join(tr, ep, Nes, EmuLock, new NetplayOptions { PlayerName = playerName }, status, ct), ct);
+            AttachNetplay(ses);
         }
+        catch { t?.Dispose(); throw; }
         finally { _netHold = false; }
     }
 
@@ -154,7 +147,7 @@ public sealed partial class EmulatorHost
             lock (FrontLock) { Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4); CopyFrontExtras(); }
         }
         ClearAudio();
-        Notice?.Invoke($"Netplay started ({ses.Role}, vs {ses.PeerName}, input delay {ses.Delay} frames)");
+        Notice?.Invoke($"Netplay started: player {ses.PlayerIndex + 1} of {ses.PlayerCount}, vs {ses.PeerName}, input delay {ses.Delay} frames, " + (ses.MaxRollback > 0 ? $"rollback up to {ses.MaxRollback} frames" : "lockstep (no rollback)"));
     }
 
     void EndNetplay(NetplaySession ses, string reason)

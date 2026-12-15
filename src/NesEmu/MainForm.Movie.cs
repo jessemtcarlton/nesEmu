@@ -7,8 +7,10 @@ public sealed partial class MainForm
 {
     readonly ToolStripStatusLabel _infoLabel = new() { Text = "", ForeColor = Color.DarkRed };
     readonly ToolStripMenuItem _movieReadOnly = new("&Read-only") { CheckOnClick = true, Checked = true };
-    ToolStripMenuItem? _movieStop, _movieExport, _npDisconnect, _npHost, _npJoin;
+    ToolStripMenuItem? _movieStop, _movieExport, _npDisconnect, _npHost, _npJoin, _npStats;
     string _lastNetplayAddress = "";
+    int _lastNetplayDelay = 0, _lastNetplayMode = 0, _lastNetplayPlayers = 0; // combo indices: auto / rollback / 2 players
+    Form? _npStatsForm;
 
     void InitMovieNetplayUi()
     {
@@ -108,7 +110,7 @@ public sealed partial class MainForm
         string t = "";
         var np = Host.Netplay;
         if (np != null)
-            t = $"Netplay {(np.Role == NetplayRole.Host ? "P1 (host)" : "P2")} vs {np.PeerName} | ping {np.RttMs:0} ms | delay {np.Delay} | frame {np.Frame}";
+            t = $"Netplay P{np.PlayerIndex + 1}{(np.Role == NetplayRole.Host ? " (host)" : "")} vs {np.PeerName} | {np.StatsText}";
         else if (Host.Movies.Active)
         {
             var ms = Host.Movies;
@@ -125,7 +127,8 @@ public sealed partial class MainForm
         _npHost = new ToolStripMenuItem("&Host game...", null, (_, _) => ShowNetplayDialog(true));
         _npJoin = new ToolStripMenuItem("&Join game...", null, (_, _) => ShowNetplayDialog(false));
         _npDisconnect = new ToolStripMenuItem("&Disconnect", null, (_, _) => Host.DisconnectNetplay());
-        m.DropDownItems.AddRange(new ToolStripItem[] { _npHost, _npJoin, _npDisconnect });
+        _npStats = new ToolStripMenuItem("&Statistics...", null, (_, _) => ShowNetplayStats());
+        m.DropDownItems.AddRange(new ToolStripItem[] { _npHost, _npJoin, _npDisconnect, new ToolStripSeparator(), _npStats });
         m.DropDownOpening += (_, _) =>
         {
             bool on = Host.NetplayActive;
@@ -141,25 +144,40 @@ public sealed partial class MainForm
         var f = new Form
         {
             Text = host ? "Host netplay game" : "Join netplay game", FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false,
-            StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(420, 230), ShowInTaskbar = false,
+            StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(440, host ? 300 : 210), ShowInTaskbar = false,
         };
-        var info = new Label { Left = 12, Top = 10, Width = 396, Height = 54 };
-        var addr = new TextBox { Left = 120, Top = 70, Width = 200, Text = _lastNetplayAddress, Visible = !host };
-        var addrLbl = new Label { Left = 12, Top = 73, Width = 100, Text = "Host address:", Visible = !host };
-        var port = new NumericUpDown { Left = 120, Top = 100, Width = 80, Minimum = 1, Maximum = 65535, Value = NetplaySession.DefaultPort, Visible = host };
-        var portLbl = new Label { Left = 12, Top = 103, Width = 100, Text = "Port:", Visible = host };
-        var delay = new ComboBox { Left = 120, Top = 130, Width = 120, DropDownStyle = ComboBoxStyle.DropDownList, Visible = host };
-        delay.Items.Add("Auto (from ping)"); for (int i = 1; i <= 8; i++) delay.Items.Add(i + " frame" + (i > 1 ? "s" : "")); delay.SelectedIndex = 0;
-        var delayLbl = new Label { Left = 12, Top = 133, Width = 100, Text = "Input delay:", Visible = host };
-        var status = new Label { Left = 12, Top = 162, Width = 396, Height = 32, ForeColor = Color.DarkBlue };
-        var go = new Button { Left = 232, Top = 195, Width = 85, Text = host ? "Start" : "Connect" };
-        var cancel = new Button { Left = 323, Top = 195, Width = 85, Text = "Cancel" };
-        f.Controls.AddRange(new Control[] { info, addr, addrLbl, port, portLbl, delay, delayLbl, status, go, cancel });
+        int y = 10;
+        var info = new Label { Left = 12, Top = y, Width = 416, Height = 66 };
+        y += 72;
+        var addrLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "Host address:", Visible = !host };
+        var addr = new TextBox { Left = 130, Top = y, Width = 200, Text = _lastNetplayAddress, Visible = !host };
+        var portLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "UDP port:", Visible = host };
+        var port = new NumericUpDown { Left = 130, Top = y, Width = 80, Minimum = 1, Maximum = 65535, Value = NetplaySession.DefaultPort, Visible = host };
+        y += 30;
+        var playersLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "Players:", Visible = host };
+        var players = new ComboBox { Left = 130, Top = y, Width = 200, DropDownStyle = ComboBoxStyle.DropDownList, Visible = host };
+        players.Items.AddRange(new object[] { "2 players", "3 players (needs Four Score)", "4 players (needs Four Score)" });
+        players.SelectedIndex = Math.Clamp(_lastNetplayPlayers, 0, 2);
+        y += 30;
+        var modeLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "Netcode:", Visible = host };
+        var mode = new ComboBox { Left = 130, Top = y, Width = 290, DropDownStyle = ComboBoxStyle.DropDownList, Visible = host };
+        mode.Items.AddRange(new object[] { $"Rollback (up to {NetplaySession.DefaultMaxRollback} frames, recommended)", "Rollback, deep (up to 15 frames, slow PCs stutter)", "Delay-based lockstep (no rollback)" });
+        mode.SelectedIndex = Math.Clamp(_lastNetplayMode, 0, 2);
+        y += 30;
+        var delayLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "Input delay:", Visible = host };
+        var delay = new ComboBox { Left = 130, Top = y, Width = 200, DropDownStyle = ComboBoxStyle.DropDownList, Visible = host };
+        delay.Items.Add("Auto (from ping)"); for (int i = 0; i <= NetplaySession.MaxDelay; i++) delay.Items.Add(i + " frame" + (i != 1 ? "s" : ""));
+        delay.SelectedIndex = Math.Clamp(_lastNetplayDelay, 0, delay.Items.Count - 1);
+        y = host ? y + 34 : 112;
+        var status = new Label { Left = 12, Top = y, Width = 416, Height = 46, ForeColor = Color.DarkBlue };
+        var go = new Button { Left = 252, Top = y + 52, Width = 85, Text = host ? "Start" : "Connect" };
+        var cancel = new Button { Left = 343, Top = y + 52, Width = 85, Text = "Cancel" };
+        f.Controls.AddRange(new Control[] { info, addr, addrLbl, port, portLbl, players, playersLbl, mode, modeLbl, delay, delayLbl, status, go, cancel });
         f.AcceptButton = go; f.CancelButton = cancel;
         f.AutoScale96();
         info.Text = host
-            ? "Your IP addresses (LAN): " + (NetplayListener.LocalAddresses() is { Count: > 0 } l ? string.Join(", ", l) : "unknown") + "\nFor internet play forward the TCP port on your router and give your public IP to player 2. Player 2 needs the same ROM file."
-            : "Enter the host's IP address (optionally host:port). You must have loaded the same ROM file as the host. Your controller 1 becomes player 2.";
+            ? "Your IP addresses (LAN): " + (NetplayAddress.LocalAddresses() is { Count: > 0 } l ? string.Join(", ", l) : "unknown") + "\nFor internet play forward the UDP port on your router and give your public IP to the other players. Everybody needs the same ROM file. You are player 1."
+            : "Enter the host's IP address (optionally host:port). You must have loaded the same ROM file as the host. Your controller 1 becomes the player number the host gives you (2-4).";
         CancellationTokenSource? cts = null;
         bool busy = false;
         cancel.Click += (_, _) => { cts?.Cancel(); };
@@ -167,12 +185,17 @@ public sealed partial class MainForm
         go.Click += async (_, _) =>
         {
             if (busy) return;
-            busy = true; go.Enabled = false; addr.Enabled = port.Enabled = delay.Enabled = false;
+            busy = true; go.Enabled = false; addr.Enabled = port.Enabled = delay.Enabled = mode.Enabled = players.Enabled = false;
             cts = new CancellationTokenSource();
             void Say(string s) { if (!f.IsDisposed) f.BeginInvoke(() => status.Text = s); }
             try
             {
-                if (host) await Host.StartNetplayHostAsync((int)port.Value, delay.SelectedIndex, "Host", Say, cts.Token);
+                if (host)
+                {
+                    _lastNetplayDelay = delay.SelectedIndex; _lastNetplayMode = mode.SelectedIndex; _lastNetplayPlayers = players.SelectedIndex;
+                    int window = mode.SelectedIndex switch { 0 => NetplaySession.DefaultMaxRollback, 1 => NetplaySession.MaxRollbackLimit, _ => 0 };
+                    await Host.StartNetplayHostAsync((int)port.Value, delay.SelectedIndex - 1, window, players.SelectedIndex + 2, "Host", Say, cts.Token);
+                }
                 else { _lastNetplayAddress = addr.Text; await Host.StartNetplayJoinAsync(addr.Text, "Guest", Say, cts.Token); }
                 busy = false;
                 f.DialogResult = DialogResult.OK;
@@ -181,7 +204,7 @@ public sealed partial class MainForm
             catch (OperationCanceledException) { busy = false; if (!f.IsDisposed) f.Close(); }
             catch (Exception ex)
             {
-                busy = false; go.Enabled = true; addr.Enabled = port.Enabled = delay.Enabled = true;
+                busy = false; go.Enabled = true; addr.Enabled = port.Enabled = delay.Enabled = mode.Enabled = players.Enabled = true;
                 status.Text = ex.Message;
             }
         };
@@ -189,9 +212,50 @@ public sealed partial class MainForm
         f.Dispose();
     }
 
+    /// <summary>Live netplay statistics (non-modal): ping, input delay, rollback depth and cost, time sync, desync state.</summary>
+    void ShowNetplayStats()
+    {
+        if (_npStatsForm is { IsDisposed: false }) { _npStatsForm.Activate(); return; }
+        var f = new Form
+        {
+            Text = "Netplay statistics", FormBorderStyle = FormBorderStyle.FixedToolWindow, StartPosition = FormStartPosition.CenterParent,
+            ClientSize = new Size(360, 250), ShowInTaskbar = false, Owner = this,
+        };
+        var lbl = new Label { Dock = DockStyle.Fill, Font = new Font(FontFamily.GenericMonospace, 9f), Padding = new Padding(8) };
+        f.Controls.Add(lbl);
+        f.AutoScale96();
+        var timer = new System.Windows.Forms.Timer { Interval = 250 };
+        void Update()
+        {
+            var np = Host.Netplay;
+            lbl.Text = np == null ? "Not connected." : string.Join("\n", new[]
+            {
+                $"Player          {np.PlayerIndex + 1} of {np.PlayerCount}{(np.Role == NetplayRole.Host ? " (host)" : "")}",
+                $"Playing with    {np.PeerName}",
+                $"Ping            {np.RttMs:0} ms",
+                $"Input delay     {np.Delay} frame{(np.Delay != 1 ? "s" : "")}",
+                $"Netcode         " + (np.MaxRollback > 0 ? $"rollback, window {np.MaxRollback} frames" : "delay-based lockstep"),
+                $"Rollback now    {np.RecentRollbackFrames:0.00} frames/frame (last {np.LastRollbackFrames})",
+                $"Rollbacks       {np.Rollbacks} ({np.ResimulatedFrames} frames re-run, deepest {np.MaxRollbackFramesSeen})",
+                $"Rollback cost   {np.AvgRollbackMs:0.0} ms avg, {np.MaxRollbackMs:0.0} ms worst",
+                $"Frame advantage {np.FrameAdvantage:+0.0;-0.0}" + (np.FrameTimeScale > 1.001 ? $" (slowing {(np.FrameTimeScale - 1) * 100:0.0}%)" : ""),
+                $"Stalls          {np.StallCount}",
+                $"Frame           {np.Frame} (confirmed {np.ConfirmedFrame})",
+                $"Packets         {np.PacketsSent} sent, {np.PacketsReceived} received",
+                np.DesyncFrame >= 0 ? $"DESYNC at frame {np.DesyncFrame}!" : $"In sync ({np.HashesCompared} checks)",
+            });
+        }
+        timer.Tick += (_, _) => Update();
+        f.FormClosed += (_, _) => { timer.Dispose(); _npStatsForm = null; };
+        Update();
+        timer.Start();
+        _npStatsForm = f;
+        f.Show(this);
+    }
+
     /// <summary>Command-line hooks (--netplay-host / --netplay-join): connect without UI interaction.</summary>
     public Task StartNetplayFromCommandLine(bool host, string arg, Action<string> status) =>
-        host ? Host.StartNetplayHostAsync(int.Parse(arg), 0, "Host", status, CancellationToken.None)
+        host ? Host.StartNetplayHostAsync(int.Parse(arg), -1, NetplaySession.DefaultMaxRollback, 2, "Host", status, CancellationToken.None)
              : Host.StartNetplayJoinAsync(arg, "Guest", status, CancellationToken.None);
 
     public void SaveScreenshotTo(string path)

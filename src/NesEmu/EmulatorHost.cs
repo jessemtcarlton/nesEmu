@@ -220,7 +220,7 @@ public sealed partial class EmulatorHost : IDisposable
             PortInput netInput = default;
             if (np != null)
             {
-                // lockstep: wait (outside the emulation lock) for the peer's input for this frame
+                // netplay: predicts / rolls back as needed (takes the emulation lock itself); stalls when too far ahead of the others
                 _input.Apply(Sampler, Nes.InputConfig, MouseButton);
                 var st = np.BeginFrame(Sampler.Sample(), out netInput);
                 if (st == NetStep.Closed) { DisconnectNetplay(); continue; }
@@ -309,6 +309,7 @@ public sealed partial class EmulatorHost : IDisposable
             if (locked && WaitVBlank(sw, freq)) { next = sw.ElapsedTicks; _audio?.Pump(); continue; } // the display paces
             if (speed == 0) { next = sw.ElapsedTicks; continue; }
             double ft = freq / ((Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps) * speed / 100.0);
+            if (np != null) ft *= np.FrameTimeScale; // rollback netplay time sync: the side that runs ahead slows down slightly
             if (speed != 0 && !IsRewinding && _audio is { Available: true } && (speed == 100 || _speedAudio.PitchCorrect))
             {
                 // nudge by queue fill: target ~3 buffers; +-2% max

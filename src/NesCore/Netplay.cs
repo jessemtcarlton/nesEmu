@@ -1,6 +1,4 @@
 using System.Diagnostics;
-using System.Net;
-using System.Net.Sockets;
 using System.Text;
 
 namespace NesCore;
@@ -9,346 +7,963 @@ public sealed class NetplayException : Exception { public NetplayException(strin
 
 public sealed class NetplayOptions
 {
-    /// <summary>Host only: input delay in frames (1-8); 0 = automatic from the measured round-trip time.</summary>
-    public int Delay;
+    /// <summary>Host only: input delay in frames 0-8; -1 = automatic from the measured round-trip time.</summary>
+    public int Delay = -1;
+    /// <summary>Host only: how many frames may be predicted ahead of the confirmed inputs and rolled back (0-15).
+    /// 0 = classic delay-based lockstep (a frame runs only once every player's input for it is here).</summary>
+    public int MaxRollback = NetplaySession.DefaultMaxRollback;
+    /// <summary>Host only: players in the session, 2-4 (the host waits for all of them).</summary>
+    public int Players = 2;
     public string RomName = "";
     public string PlayerName = "Player";
+    /// <summary>Client: give up when the host does not answer for this long.</summary>
+    public double ConnectTimeoutSeconds = 10;
+    /// <summary>A running session ends when a peer has been silent this long.</summary>
+    public double PeerTimeoutSeconds = 10;
+    // ---- testing hooks: a virtual clock (ms) and no background thread (the caller drives Service()).
+    public Func<double>? ClockMs;
+    public bool ManualService;
 }
 
 public enum NetplayRole { Host, Client }
-/// <summary>Result of <see cref="NetplaySession.BeginFrame"/>: Run = run the frame with the returned input; Stall = remote input not here yet (retry, skip audio); Closed = connection ended.</summary>
+/// <summary>Result of <see cref="NetplaySession.BeginFrame"/>: Run = run the frame with the returned input; Stall = cannot advance yet
+/// (too far ahead of the other players' confirmed inputs; retry, skip audio); Closed = the session ended.</summary>
 public enum NetStep { Run, Stall, Closed }
 
 /// <summary>
-/// Two-player deterministic lockstep netplay over any reliable stream (TCP in practice).
+/// GGPO-style rollback netplay for 2-4 players over UDP (star topology: the host relays inputs, so only the host needs a reachable port).
 ///
-/// Wire format: every message is [u8 type][u16 payload length][payload]. Handshake: client Hello(version, ROM CRC, name) -> host runs
-/// a few Ping/Pong rounds to measure RTT, then Welcome(ok, delay, sprite-limit flag, OAM-corruption flag, InputConfig, ROM name, full save state) or a rejection;
-/// client loads the state and answers Ready; host loads its own state too and both start at frame 0. In game each side sends
-/// Input(frame+delay, its local PortInput) every frame and a frame runs only once the peer's input for it has arrived. The host's
-/// pad is player 1, the client's pad (its sampler's Pad1) is player 2. Every 60 frames both sides exchange a state hash (desync detection).
+/// <b>Rollback.</b> Every player's input for frame f is sampled at frame f-<see cref="Delay"/> and sent at once. A frame runs as soon as it
+/// is at most <see cref="MaxRollback"/> frames past the last frame for which every player's input is known (<see cref="ConfirmedFrame"/>);
+/// missing remote inputs are predicted by repeating that player's last known input. The raw state before every unconfirmed frame is kept
+/// in a ring. When a remote input arrives that differs from what was predicted for frame f, the next <see cref="BeginFrame"/> loads the
+/// state before f and re-simulates f..now with the corrected inputs (<see cref="Nes.RunSilently"/>: like run-ahead's speculative frames
+/// the re-simulated frames are never heard and script hooks do not see them; one new frame's audio per host frame keeps the sound
+/// continuous) and the newly run frame is the one presented. MaxRollback 0 is plain delay-based lockstep (no snapshots, no rollback).
+///
+/// <b>Time sync.</b> Every packet carries the sender's frame; each side estimates the others' current frame (+ half the ping) and a side
+/// that runs ahead slows down slightly through <see cref="FrameTimeScale"/> (the host loop stretches its frame time with it).
+///
+/// <b>Wire.</b> Datagram = header (magic, <see cref="ProtocolVersion"/>, kind, send time, echoed peer time + hold time for the ping),
+/// a reliable ordered message channel (fragments with sequence numbers, cumulative acks, retransmission; carries the handshake,
+/// the save state, pause, chat and desync hashes) and the game section (sender frame, per-player input acks, and for every player stream
+/// all inputs the receiver has not acknowledged yet, run-length coded: packet loss and reordering cost nothing as long as one later
+/// packet arrives). Handshake: client Hello(version, ROM CRC, name) -> host waits for all players, measures the ping, picks the delay,
+/// sends Welcome(player index, delay, rollback window, sprite-limit / OAM-corruption flags, InputConfig, names, full save state) ->
+/// client loads it and answers Ready -> host loads its own copy of the state and sends Start; frame 0 begins on every side.
+/// Player 1 is the host's pad (with every other device of the host's sampler); player k+1 is client k's Pad1 (and its turbo bits).
+/// Every <see cref="HashInterval"/> confirmed frames each client and the host exchange a state hash (desync detection).
 /// </summary>
 public sealed class NetplaySession : IDisposable
 {
-    public const int ProtocolVersion = 2;
+    public const int ProtocolVersion = 3;
     public const int DefaultPort = 7845;
     public const int HashInterval = 60;
-    const byte MHello = 1, MWelcome = 2, MReady = 3, MInput = 4, MPause = 5, MHash = 6, MPing = 7, MPong = 8, MChat = 9, MBye = 10;
+    public const int DefaultMaxRollback = 8, MaxRollbackLimit = 15, MaxDelay = 8, MaxPlayers = 4;
+    const int Ring = 1024, RingMask = Ring - 1, SnapRing = 32;
+    const int FragSize = 1000, Window = 64, MaxDatagram = 1300;
+    const double KeepaliveMs = 15;
+    const ushort Magic = 0x4E52; // "RN"
+    const byte PData = 0, PReject = 1, PBye = 2;
+    const byte MHello = 1, MWelcome = 2, MReady = 3, MStart = 4, MPause = 5, MHash = 6, MChat = 7;
 
+    enum Phase { Lobby, Transfer, Hello, WaitStart, Running, Closed }
+
+    // ------------------------------------------------------------------ public state
     public NetplayRole Role { get; }
+    /// <summary>Input delay in frames (decided by the host).</summary>
     public int Delay { get; private set; }
+    /// <summary>Rollback window in frames (0 = delay-based lockstep).</summary>
+    public int MaxRollback { get; private set; }
+    /// <summary>This side's player index (0 = host = player 1).</summary>
+    public int PlayerIndex { get; private set; }
+    public int PlayerCount { get; private set; } = 2;
+    /// <summary>The other players' names ("A, B" with more than one).</summary>
     public string PeerName { get; private set; } = "";
-    /// <summary>Frames completed since the start.</summary>
-    public long Frame { get; private set; }
+    /// <summary>Frames completed since the start (the next frame to run).</summary>
+    public long Frame => _frame;
+    /// <summary>Last frame for which every player's input is known (-1 = none).</summary>
+    public long ConfirmedFrame { get { lock (_lk) return MinKnown(); } }
+    /// <summary>Ping to the host (client) or the worst ping among the clients (host), smoothed.</summary>
     public double RttMs { get; private set; }
-    public bool Closed { get; private set; }
+    public bool Closed => _phase == Phase.Closed;
+    public bool IsRunning => _phase == Phase.Running;
     public string? CloseReason { get; private set; }
     /// <summary>Frame number of the first detected desync, or -1.</summary>
     public long DesyncFrame { get; private set; } = -1;
     public bool PeerPaused { get; private set; }
+    /// <summary>Host frame time multiplier (1 = normal, up to 1.08): above 1 this side is ahead of the others and slows down to let them catch up.</summary>
+    public double FrameTimeScale { get; private set; } = 1;
+    /// <summary>Smoothed frame advantage over the furthest-behind peer (positive = this side runs ahead).</summary>
+    public double FrameAdvantage { get; private set; }
+
+    // ---- statistics (UI / tests)
+    public long Rollbacks { get; private set; }
+    public long ResimulatedFrames { get; private set; }
+    public int LastRollbackFrames { get; private set; }
+    public int MaxRollbackFramesSeen { get; private set; }
+    /// <summary>Smoothed rollback depth per host frame (frames re-simulated / frame).</summary>
+    public double RecentRollbackFrames { get; private set; }
+    /// <summary>Time spent loading + re-simulating in the last rollback, smoothed and worst (ms).</summary>
+    public double AvgRollbackMs { get; private set; }
+    public double MaxRollbackMs { get; private set; }
+    public long StallCount { get; private set; }
+    public long HashesCompared { get; private set; }
+    public long PacketsSent { get; private set; }
+    public long PacketsReceived { get; private set; }
 
     public event Action<string>? Disconnected;
     public event Action<long>? Desync;
     public event Action<bool>? PauseChanged;
     public event Action<string>? ChatReceived;
 
-    readonly Stream _s;
-    readonly object _wlock = new();
-    readonly object _qlock = new();
-    readonly Queue<PortInput> _remote = new();
-    readonly Queue<PortInput> _localQ = new();
-    readonly Dictionary<long, uint> _myHashes = new(), _peerHashes = new();
-    readonly List<(Cheat c, bool en)> _cheatBackup = new();
-    readonly MemoryStream _hashBuf = new();
-    readonly object _emuLock;
-    readonly Nes _nes;
-    PortInput _curLocal;
-    long _sentFor = -1;
-    long _stallStart;
-    Thread? _rx, _pinger;
-    volatile bool _quit;
-    public double StallTimeoutSeconds = 20;
+    /// <summary>One line for status bars: ping, delay, rollback.</summary>
+    public string StatsText =>
+        $"ping {RttMs:0} ms | delay {Delay} | " + (MaxRollback == 0 ? "lockstep" : $"rollback {RecentRollbackFrames:0.0} (max {MaxRollbackFramesSeen}/{MaxRollback}) {AvgRollbackMs:0.0} ms") +
+        (FrameTimeScale > 1.001 ? $" | slowing {(FrameTimeScale - 1) * 100:0.0}%" : "");
 
-    NetplaySession(Stream s, Nes nes, object emuLock, NetplayRole role) { _s = s; _nes = nes; _emuLock = emuLock; Role = role; }
+    // ------------------------------------------------------------------ internals
+    sealed class Frag { public uint Seq; public bool End; public byte[] Data = null!; public double SentAt = -1e9; }
 
-    // ------------------------------------------------------------------ framing
-    void Send(byte type, ReadOnlySpan<byte> payload)
+    sealed class Peer
     {
-        if (payload.Length > 65535) throw new ArgumentException("payload too large");
-        lock (_wlock)
+        public readonly object Ep;
+        public Peer(object ep) { Ep = ep; }
+        public int Player = -1;
+        public string Name = "";
+        public bool Hello, Ready;
+        // reliable channel
+        public uint NextSeq, RecvNext;
+        public readonly List<Frag> Out = new();
+        public readonly Dictionary<uint, Frag> Early = new();
+        public readonly MemoryStream Assembly = new();
+        // timing
+        public double LastRecv, LastSend = -1e9;
+        public uint EchoStamp; public double EchoAt; public bool HaveEcho;
+        public double Rtt = -1; public int RttSamples;
+        // game
+        public readonly int[] Knows = { -1, -1, -1, -1 };
+        public long RemoteFrame = -1; public double RemoteFrameAt;
+    }
+
+    readonly INetplayTransport _t;
+    readonly Nes _nes;
+    readonly object _emuLock;
+    readonly object _lk = new();
+    readonly NetplayOptions _opt;
+    readonly Func<double> _clock;
+    readonly double _frameMs;
+    readonly Dictionary<object, Peer> _peers = new();
+    readonly List<Peer> _order = new(); // join order
+    readonly List<(Cheat c, bool en)> _cheatBackup = new();
+    readonly List<Action> _events = new();
+    readonly byte[] _pkt = new byte[2048];
+    volatile Phase _phase;
+    readonly double _created;
+    Action<string>? _status;
+    byte[]? _startState;
+    Thread? _service;
+    volatile bool _quit;
+    bool _cheatsOff;
+
+    // input logs / rollback bookkeeping (all under _lk)
+    readonly PortInput[][] _log = new PortInput[MaxPlayers][];
+    readonly PortInput[][] _used = new PortInput[MaxPlayers][];
+    readonly int[] _known = new int[MaxPlayers];
+    bool _logsReady;
+    long _frame;
+    int _usedThrough = -1, _sampledFor = -1;
+    int _firstWrong = int.MaxValue;
+    readonly MemoryStream[] _snap = new MemoryStream[SnapRing];
+    readonly int[] _snapFrame = new int[SnapRing];
+    readonly Dictionary<long, uint> _pendingHash = new(), _myHashes = new();
+    readonly Dictionary<(int, long), uint> _peerHashes = new();
+    bool _localPaused;
+
+    NetplaySession(INetplayTransport t, Nes nes, object emuLock, NetplayRole role, NetplayOptions opt)
+    {
+        _t = t; _nes = nes; _emuLock = emuLock; Role = role; _opt = opt;
+        if (opt.ClockMs != null) _clock = opt.ClockMs;
+        else { var sw = Stopwatch.StartNew(); _clock = () => sw.Elapsed.TotalMilliseconds; }
+        lock (emuLock) _frameMs = 1000.0 / (nes.Region == Region.Pal ? 50.007 : 60.0988);
+        _created = _clock();
+        for (int p = 0; p < MaxPlayers; p++) { _log[p] = new PortInput[Ring]; _used[p] = new PortInput[Ring]; }
+        Array.Fill(_snapFrame, -1);
+    }
+
+    double Now => _clock();
+
+    // ------------------------------------------------------------------ creation / handshake
+    /// <summary>Host side, non-blocking: listens on <paramref name="t"/>; drive it with <see cref="Service"/> (or use <see cref="Host"/>).</summary>
+    public static NetplaySession CreateHost(INetplayTransport t, Nes nes, object emuLock, NetplayOptions opt, Action<string>? status = null)
+    {
+        lock (emuLock) if (!nes.IsLoaded) throw new NetplayException("Load a ROM first");
+        var s = new NetplaySession(t, nes, emuLock, NetplayRole.Host, opt) { _status = status, PlayerIndex = 0 };
+        s.PlayerCount = Math.Clamp(opt.Players, 2, MaxPlayers);
+        s.MaxRollback = Math.Clamp(opt.MaxRollback, 0, MaxRollbackLimit);
+        s._phase = Phase.Lobby;
+        s.Say($"Waiting for {s.PlayerCount - 1} player{(s.PlayerCount > 2 ? "s" : "")}... (game is on hold)");
+        return s;
+    }
+
+    /// <summary>Client side, non-blocking: the same ROM must already be loaded. Drive it with <see cref="Service"/> (or use <see cref="Join"/>).</summary>
+    public static NetplaySession CreateJoin(INetplayTransport t, object hostEndpoint, Nes nes, object emuLock, NetplayOptions opt, Action<string>? status = null)
+    {
+        uint crc;
+        lock (emuLock) { if (!nes.IsLoaded) throw new NetplayException("Load the same ROM as the host first"); crc = nes.Cart!.Crc; }
+        var s = new NetplaySession(t, nes, emuLock, NetplayRole.Client, opt) { _status = status };
+        var host = new Peer(hostEndpoint) { Player = 0, LastRecv = s.Now };
+        s._peers[hostEndpoint] = host; s._order.Add(host);
+        s._phase = Phase.Hello;
+        lock (s._lk)
+            s.SendReliable(host, Pack(w => { w.Write(MHello); w.Write((ushort)ProtocolVersion); w.Write(crc); w.Write(opt.PlayerName); }));
+        s.Say("Connecting...");
+        return s;
+    }
+
+    /// <summary>Host side, blocking (run on a worker thread): returns once every player is in and frame 0 can start.</summary>
+    public static NetplaySession Host(INetplayTransport t, Nes nes, object emuLock, NetplayOptions opt, Action<string>? status, CancellationToken ct)
+        => CreateHost(t, nes, emuLock, opt, status).WaitStarted(ct);
+
+    /// <summary>Client side, blocking (run on a worker thread).</summary>
+    public static NetplaySession Join(INetplayTransport t, object hostEndpoint, Nes nes, object emuLock, NetplayOptions opt, Action<string>? status, CancellationToken ct)
+        => CreateJoin(t, hostEndpoint, nes, emuLock, opt, status).WaitStarted(ct);
+
+    NetplaySession WaitStarted(CancellationToken ct)
+    {
+        try
         {
-            var buf = new byte[3 + payload.Length];
-            buf[0] = type; buf[1] = (byte)payload.Length; buf[2] = (byte)(payload.Length >> 8);
-            payload.CopyTo(buf.AsSpan(3));
-            _s.Write(buf, 0, buf.Length);
-            _s.Flush();
+            while (_phase != Phase.Running)
+            {
+                if (ct.IsCancellationRequested) { Dispose(); ct.ThrowIfCancellationRequested(); }
+                if (_phase == Phase.Closed) { FlushEvents(); throw new NetplayException(CloseReason ?? "Connection failed"); }
+                _t.WaitReceive(5);
+                Service();
+            }
+        }
+        catch (Exception e) when (e is not NetplayException and not OperationCanceledException)
+        {
+            Dispose();
+            throw new NetplayException("Connection failed: " + e.Message);
+        }
+        if (!_opt.ManualService)
+        {
+            _service = new Thread(ServiceLoop) { IsBackground = true, Name = "NetplayService" };
+            _service.Start();
+        }
+        return this;
+    }
+
+    void ServiceLoop()
+    {
+        while (!_quit)
+        {
+            try { _t.WaitReceive(4); Service(); }
+            catch (Exception e) { lock (_lk) Close("Network error: " + e.Message, false); FlushEvents(); }
         }
     }
 
-    static (byte type, byte[] data) Recv(Stream s)
-    {
-        Span<byte> h = stackalloc byte[3];
-        s.ReadExactly(h);
-        var d = new byte[h[1] | h[2] << 8];
-        s.ReadExactly(d);
-        return (h[0], d);
-    }
+    void Say(string s) { var st = _status; if (st != null) _events.Add(() => st(s)); }
 
-    static void SendRaw(Stream s, byte type, byte[] payload)
-    {
-        // used during handshake: payloads may be larger than 64 KB (save state), so use a 32-bit length for MWelcome only
-        var buf = new byte[5 + payload.Length];
-        buf[0] = type; BitConverter.TryWriteBytes(buf.AsSpan(1), payload.Length); payload.CopyTo(buf, 5);
-        s.Write(buf, 0, buf.Length); s.Flush();
-    }
-
-    static (byte type, byte[] data) RecvRaw(Stream s)
-    {
-        Span<byte> h = stackalloc byte[5];
-        s.ReadExactly(h);
-        int len = BitConverter.ToInt32(h[1..]);
-        if (len < 0 || len > 64 * 1024 * 1024) throw new InvalidDataException("bad message");
-        var d = new byte[len];
-        s.ReadExactly(d);
-        return (h[0], d);
-    }
-
-    // The handshake uses the 32-bit-length framing (SendRaw/RecvRaw); the game phase uses the compact 16-bit framing.
-
-    // ------------------------------------------------------------------ handshake
     static byte[] Pack(Action<BinaryWriter> f) { var ms = new MemoryStream(); using (var w = new BinaryWriter(ms, Encoding.UTF8, true)) f(w); return ms.ToArray(); }
 
-    /// <summary>Host side. Blocks until the client is ready (run on a worker thread). Throws NetplayException on rejection / failure.</summary>
-    public static NetplaySession AcceptClient(Stream s, Nes nes, object emuLock, NetplayOptions opt)
+    static int AutoDelay(double rttMs, int maxRollback, double frameMs)
     {
-        try
-        {
-            var (t, d) = RecvRaw(s);
-            if (t != MHello) throw new NetplayException("Peer is not a netplay client");
-            var r = new BinaryReader(new MemoryStream(d), Encoding.UTF8);
-            int ver = r.ReadUInt16(); uint crc = r.ReadUInt32(); string name = r.ReadString();
-            uint myCrc; lock (emuLock) myCrc = nes.Cart!.Crc;
-            string? err = ver != ProtocolVersion ? $"Protocol version mismatch (host {ProtocolVersion}, you {ver})"
-                : crc != myCrc ? $"ROM mismatch: the host is playing \"{opt.RomName}\" (CRC {myCrc:X8}); your ROM has CRC {crc:X8}. Load the same ROM file." : null;
-            if (err != null)
-            {
-                SendRaw(s, MWelcome, Pack(w => { w.Write(false); w.Write(err); }));
-                throw new NetplayException("Rejected client: " + err);
-            }
-            // RTT measurement
-            var rtts = new List<double>();
-            for (int i = 0; i < 6; i++)
-            {
-                long t0 = Stopwatch.GetTimestamp();
-                SendRaw(s, MPing, Array.Empty<byte>());
-                var (pt, _) = RecvRaw(s);
-                if (pt != MPong) throw new NetplayException("Handshake failed (expected pong)");
-                rtts.Add((Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency);
-            }
-            rtts.Sort();
-            double rtt = rtts[rtts.Count / 2];
-            int delay = opt.Delay > 0 ? Math.Clamp(opt.Delay, 1, 8) : Math.Clamp((int)Math.Ceiling(rtt / 2 / 16.7) + 1, 1, 8);
-
-            var ses = new NetplaySession(s, nes, emuLock, NetplayRole.Host) { Delay = delay, PeerName = name, RttMs = rtt };
-            byte[] state; InputConfig cfg; bool sprite, oam;
-            lock (emuLock)
-            {
-                ses.DisableCheats();
-                state = nes.SaveState(); cfg = nes.InputConfig; sprite = nes.Ppu.RemoveSpriteLimit; oam = nes.Ppu.EmulateOamCorruption;
-            }
-            SendRaw(s, MWelcome, Pack(w =>
-            {
-                w.Write(true); w.Write((byte)delay); w.Write(sprite); w.Write(oam);
-                w.Write((byte)cfg.Port1); w.Write((byte)cfg.Port2); w.Write((byte)cfg.Expansion); w.Write(cfg.FourScore);
-                w.Write(opt.PlayerName); w.Write(opt.RomName); w.Write(state.Length); w.Write(state);
-            }));
-            var (rt, _) = RecvRaw(s);
-            if (rt != MReady) throw new NetplayException("Client failed to load the state");
-            lock (emuLock) nes.LoadState(state);
-            ses.Start();
-            return ses;
-        }
-        catch (Exception e) when (e is not NetplayException)
-        {
-            throw new NetplayException("Connection failed: " + e.Message);
-        }
+        double oneWay = Math.Max(0, rttMs) / 2 / frameMs; // frames
+        if (maxRollback == 0) return Math.Clamp((int)Math.Ceiling(oneWay) + 1, 1, MaxDelay); // lockstep: hide the whole latency
+        // rollback: hide about half of the latency with delay and roll back the rest, but never leave more than ~3 frames to roll back:
+        // re-simulating costs a whole emulated frame per frame (~2-3 ms on this core), so 3-4 frames of rollback plus the new frame
+        // still fit in one 16.6 ms frame while 8 do not (see rollbacktest's cost report)
+        int d = (int)Math.Ceiling(oneWay * 0.5);
+        d = Math.Max(d, (int)Math.Ceiling(oneWay) - Math.Min(3, maxRollback - 2));
+        return Math.Clamp(d, 1, MaxDelay);
     }
 
-    /// <summary>Client side: the same ROM must already be loaded. Blocks until the game can start.</summary>
-    public static NetplaySession Join(Stream s, Nes nes, object emuLock, NetplayOptions opt)
+    void InitLogs()
     {
-        try
-        {
-            uint crc; lock (emuLock) crc = nes.Cart!.Crc;
-            SendRaw(s, MHello, Pack(w => { w.Write((ushort)ProtocolVersion); w.Write(crc); w.Write(opt.PlayerName); }));
-            while (true)
-            {
-                var (t, d) = RecvRaw(s);
-                if (t == MPing) { SendRaw(s, MPong, Array.Empty<byte>()); continue; }
-                if (t != MWelcome) throw new NetplayException("Unexpected message from host");
-                var r = new BinaryReader(new MemoryStream(d), Encoding.UTF8);
-                if (!r.ReadBoolean()) throw new NetplayException(r.ReadString());
-                int delay = r.ReadByte(); bool sprite = r.ReadBoolean(), oam = r.ReadBoolean();
-                var cfg = new InputConfig { Port1 = (PortDevice)r.ReadByte(), Port2 = (PortDevice)r.ReadByte(), Expansion = (ExpansionDevice)r.ReadByte(), FourScore = r.ReadBoolean() };
-                string host = r.ReadString(); r.ReadString();
-                var state = r.ReadBytes(r.ReadInt32());
-                var ses = new NetplaySession(s, nes, emuLock, NetplayRole.Client) { Delay = delay, PeerName = host };
-                lock (emuLock)
-                {
-                    ses.DisableCheats();
-                    nes.InputConfig = cfg; nes.Ppu.RemoveSpriteLimit = sprite; nes.Ppu.EmulateOamCorruption = oam;
-                    nes.LoadState(state);
-                }
-                SendRaw(s, MReady, Array.Empty<byte>());
-                ses.Start();
-                return ses;
-            }
-        }
-        catch (Exception e) when (e is not NetplayException)
-        {
-            throw new NetplayException("Connection failed: " + e.Message);
-        }
+        for (int p = 0; p < MaxPlayers; p++) { Array.Clear(_log[p]); Array.Clear(_used[p]); _known[p] = Delay - 1; }
+        _logsReady = true;
     }
 
     void DisableCheats()
     {
+        if (_cheatsOff) return;
+        _cheatsOff = true;
         foreach (var c in _nes.Cheats.Items) { _cheatBackup.Add((c, c.Enabled)); c.Enabled = false; }
         _nes.Cheats.Suspended = true; // also stops RAM-search freezes
         _nes.Cheats.Changed();
     }
 
-    void Start()
+    // host: all players in -> state transfer; all ready -> start
+    void HandshakeStep(double now)
     {
-        for (int i = 0; i < Delay; i++) { _remote.Enqueue(default); _localQ.Enqueue(default); }
-        _rx = new Thread(RxLoop) { IsBackground = true, Name = "NetplayRx" };
-        _rx.Start();
-        _pinger = new Thread(PingLoop) { IsBackground = true, Name = "NetplayPing" };
-        _pinger.Start();
+        if (Role != NetplayRole.Host) return;
+        if (_phase == Phase.Lobby)
+        {
+            var joined = _order.Where(p => p.Hello).ToList();
+            if (joined.Count < PlayerCount - 1) return;
+            if (joined.Any(p => p.RttSamples < 4)) return; // let the keepalives measure the ping first
+            double rtt = joined.Max(p => p.Rtt);
+            Delay = _opt.Delay >= 0 ? Math.Clamp(_opt.Delay, 0, MaxDelay) : AutoDelay(rtt, MaxRollback, _frameMs);
+            RttMs = rtt;
+            for (int i = 0; i < joined.Count; i++) joined[i].Player = i + 1;
+            // anybody else (connected but no Hello yet) is turned away
+            foreach (var p in _order.Where(p => !p.Hello).ToList()) { SendReject(p.Ep, "The game has already started"); DropPeer(p); }
+            byte[] state; InputConfig cfg; bool sprite, oam;
+            lock (_emuLock)
+            {
+                DisableCheats();
+                state = _nes.SaveState(); cfg = _nes.InputConfig; sprite = _nes.Ppu.RemoveSpriteLimit; oam = _nes.Ppu.EmulateOamCorruption;
+            }
+            _startState = state;
+            var names = new[] { _opt.PlayerName }.Concat(joined.Select(p => p.Name)).ToArray();
+            PeerName = string.Join(", ", joined.Select(p => p.Name));
+            foreach (var p in joined)
+                SendReliable(p, Pack(w =>
+                {
+                    w.Write(MWelcome); w.Write((byte)p.Player); w.Write((byte)PlayerCount); w.Write((byte)Delay); w.Write((byte)MaxRollback);
+                    w.Write(sprite); w.Write(oam);
+                    w.Write((byte)cfg.Port1); w.Write((byte)cfg.Port2); w.Write((byte)cfg.Expansion); w.Write(cfg.FourScore);
+                    w.Write(_opt.RomName); foreach (var n in names) w.Write(n);
+                    w.Write(state.Length); w.Write(state);
+                }));
+            InitLogs();
+            _phase = Phase.Transfer;
+            Say("Sending the game state...");
+        }
+        else if (_phase == Phase.Transfer)
+        {
+            if (!_order.All(p => p.Ready)) return;
+            lock (_emuLock) _nes.LoadState(_startState!); // every side starts from the same deserialized state
+            _startState = null;
+            foreach (var p in _order) SendReliable(p, new[] { MStart });
+            _phase = Phase.Running;
+            foreach (var p in _order) SendPacket(p, now);
+        }
     }
 
-    // ------------------------------------------------------------------ in-game receive
-    void RxLoop()
+    void OnMessage(Peer peer, byte[] msg)
     {
-        try
+        var r = new BinaryReader(new MemoryStream(msg), Encoding.UTF8);
+        byte type = r.ReadByte();
+        switch (type)
         {
-            while (!_quit)
+            case MHello when Role == NetplayRole.Host && _phase == Phase.Lobby && !peer.Hello:
             {
-                var (t, d) = Recv(_s);
-                switch (t)
+                int ver = r.ReadUInt16(); uint crc = r.ReadUInt32(); string name = r.ReadString();
+                uint myCrc; lock (_emuLock) myCrc = _nes.Cart!.Crc;
+                string? err = ver != ProtocolVersion ? $"Protocol version mismatch (host {ProtocolVersion}, you {ver})"
+                    : crc != myCrc ? $"ROM mismatch: the host is playing \"{_opt.RomName}\" (CRC {myCrc:X8}); your ROM has CRC {crc:X8}. Load the same ROM file." : null;
+                if (err == null && _order.Count(p => p.Hello) >= PlayerCount - 1) err = "The game is full";
+                if (err != null)
                 {
-                    case MInput:
-                        lock (_qlock) { _remote.Enqueue(PortInput.ReadFrom(d.AsSpan(8))); Monitor.PulseAll(_qlock); }
-                        break;
-                    case MPause:
-                        PeerPaused = d[0] != 0; PauseChanged?.Invoke(PeerPaused);
-                        break;
-                    case MHash:
-                    {
-                        long f = BitConverter.ToInt64(d); uint h = BitConverter.ToUInt32(d, 8);
-                        lock (_qlock)
-                        {
-                            if (_myHashes.TryGetValue(f, out var mine)) { _myHashes.Remove(f); CheckHash(f, mine, h); }
-                            else _peerHashes[f] = h;
-                        }
-                        break;
-                    }
-                    case MPing: Send(MPong, d); break;
-                    case MPong:
-                        if (d.Length == 8) RttMs = (Stopwatch.GetTimestamp() - BitConverter.ToInt64(d)) * 1000.0 / Stopwatch.Frequency;
-                        break;
-                    case MChat: ChatReceived?.Invoke(Encoding.UTF8.GetString(d)); break;
-                    case MBye: Close("Peer disconnected"); return;
+                    SendReject(peer.Ep, err);
+                    DropPeer(peer);
+                    Say("Rejected a player: " + err + " - waiting for players...");
+                    return;
+                }
+                peer.Hello = true; peer.Name = name.Length > 40 ? name[..40] : name;
+                int have = _order.Count(p => p.Hello);
+                Say($"{peer.Name} joined ({have + 1}/{PlayerCount} players)" + (have < PlayerCount - 1 ? ", waiting for more..." : ", synchronizing..."));
+                break;
+            }
+            case MWelcome when Role == NetplayRole.Client && _phase == Phase.Hello:
+            {
+                PlayerIndex = r.ReadByte(); PlayerCount = r.ReadByte(); Delay = r.ReadByte(); MaxRollback = r.ReadByte();
+                bool sprite = r.ReadBoolean(), oam = r.ReadBoolean();
+                var cfg = new InputConfig { Port1 = (PortDevice)r.ReadByte(), Port2 = (PortDevice)r.ReadByte(), Expansion = (ExpansionDevice)r.ReadByte(), FourScore = r.ReadBoolean() };
+                r.ReadString(); // ROM name
+                var names = new string[PlayerCount];
+                for (int i = 0; i < PlayerCount; i++) names[i] = r.ReadString();
+                PeerName = string.Join(", ", names.Where((_, i) => i != PlayerIndex));
+                var state = r.ReadBytes(r.ReadInt32());
+                lock (_emuLock)
+                {
+                    DisableCheats();
+                    _nes.InputConfig = cfg; _nes.Ppu.RemoveSpriteLimit = sprite; _nes.Ppu.EmulateOamCorruption = oam;
+                    _nes.LoadState(state);
+                }
+                InitLogs();
+                SendReliable(peer, new[] { MReady });
+                _phase = Phase.WaitStart;
+                Say("Synchronized, waiting for the other players...");
+                break;
+            }
+            case MReady when Role == NetplayRole.Host: peer.Ready = true; break;
+            case MStart when Role == NetplayRole.Client && _phase == Phase.WaitStart:
+                _phase = Phase.Running;
+                break;
+            case MPause:
+            {
+                int who = r.ReadByte(); bool paused = r.ReadBoolean();
+                if (Role == NetplayRole.Host) foreach (var p in _order) if (p != peer) SendReliable(p, msg); // relay
+                PeerPaused = paused;
+                _events.Add(() => PauseChanged?.Invoke(paused));
+                break;
+            }
+            case MChat:
+            {
+                r.ReadByte(); string text = r.ReadString();
+                if (Role == NetplayRole.Host) foreach (var p in _order) if (p != peer) SendReliable(p, msg);
+                _events.Add(() => ChatReceived?.Invoke(text));
+                break;
+            }
+            case MHash:
+            {
+                long label = r.ReadInt64(); uint h = r.ReadUInt32();
+                if (_myHashes.TryGetValue(label, out var mine)) CheckHash(label, mine, h);
+                else _peerHashes[(peer.Player, label)] = h;
+                break;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ datagrams
+    void SendReliable(Peer p, byte[] msg)
+    {
+        int off = 0;
+        do
+        {
+            int n = Math.Min(FragSize, msg.Length - off);
+            p.Out.Add(new Frag { Seq = p.NextSeq++, End = off + n == msg.Length, Data = msg.AsSpan(off, n).ToArray() });
+            off += n;
+        } while (off < msg.Length);
+    }
+
+    void SendReject(object ep, string reason)
+    {
+        var b = Encoding.UTF8.GetBytes(reason.Length > 300 ? reason[..300] : reason);
+        var d = new byte[4 + b.Length];
+        BitConverter.TryWriteBytes(d, Magic); d[2] = ProtocolVersion; d[3] = PReject; b.CopyTo(d, 4);
+        for (int i = 0; i < 3; i++) _t.Send(ep, d);
+    }
+
+    void SendBye(object ep)
+    {
+        var d = new byte[4];
+        BitConverter.TryWriteBytes(d, Magic); d[2] = ProtocolVersion; d[3] = PBye;
+        for (int i = 0; i < 3; i++) _t.Send(ep, d);
+    }
+
+    void DropPeer(Peer p) { _peers.Remove(p.Ep); _order.Remove(p); }
+
+    double Rto(Peer p) => p.Rtt < 0 ? 250 : Math.Clamp(p.Rtt * 1.5 + 30, 40, 1000);
+
+    bool HasDueFrags(Peer p, double now)
+    {
+        double rto = Rto(p);
+        for (int i = 0; i < p.Out.Count && i < Window; i++) if (now - p.Out[i].SentAt >= rto) return true;
+        return false;
+    }
+
+    /// <summary>Builds and sends one datagram to <paramref name="p"/>: header, acks, due reliable fragments, game section.</summary>
+    void SendPacket(Peer p, double now)
+    {
+        var b = _pkt;
+        int o = 0;
+        void U8(int v) => b[o++] = (byte)v;
+        void U16(int v) { BitConverter.TryWriteBytes(b.AsSpan(o), (ushort)v); o += 2; }
+        void U32(uint v) { BitConverter.TryWriteBytes(b.AsSpan(o), v); o += 4; }
+        void I32(int v) { BitConverter.TryWriteBytes(b.AsSpan(o), v); o += 4; }
+        U16(Magic); U8(ProtocolVersion); U8(PData);
+        U32((uint)(long)now);
+        U32(p.HaveEcho ? p.EchoStamp : 0); U16((int)Math.Clamp(now - p.EchoAt, 0, 65535)); U8(p.HaveEcho ? 1 : 0);
+        U32(p.RecvNext);
+        // reliable fragments that are due (first transmission or retransmission), within the window
+        int nPos = o++; int nFrag = 0;
+        double rto = Rto(p);
+        for (int i = 0; i < p.Out.Count && i < Window; i++)
+        {
+            var f = p.Out[i];
+            if (now - f.SentAt < rto) continue;
+            if (o + 7 + f.Data.Length > MaxDatagram && nFrag > 0) break;
+            U32(f.Seq); U8(f.End ? 1 : 0); U16(f.Data.Length);
+            f.Data.CopyTo(b, o); o += f.Data.Length;
+            f.SentAt = now; nFrag++;
+            if (nFrag == 255) break;
+        }
+        b[nPos] = (byte)nFrag;
+        // game section
+        if (_logsReady)
+        {
+            U8(1);
+            I32((int)_frame);
+            // acks: the streams I receive from this peer
+            int aPos = o++; int nAck = 0;
+            for (int pl = 0; pl < PlayerCount; pl++)
+            {
+                if (pl == PlayerIndex) continue;
+                if (Role == NetplayRole.Host && pl != p.Player) continue;
+                U8(pl); I32(_known[pl]); nAck++;
+            }
+            b[aPos] = (byte)nAck;
+            // streams: what this peer has not acknowledged yet
+            int sPos = o++; int nStr = 0;
+            for (int pl = 0; pl < PlayerCount; pl++)
+            {
+                if (pl == p.Player) continue;
+                if (Role == NetplayRole.Client && pl != PlayerIndex) continue;
+                int from = Math.Max(p.Knows[pl] + 1, Math.Max(0, _known[pl] - Ring + 64));
+                if (from > _known[pl]) continue;
+                if (o + 8 + 13 > MaxDatagram) break;
+                U8(pl); I32(from);
+                int rPos = o++; int nRun = 0;
+                int f = from;
+                while (f <= _known[pl] && nRun < 255 && o + 13 <= MaxDatagram)
+                {
+                    var inp = _log[pl][f & RingMask];
+                    int run = 1;
+                    while (f + run <= _known[pl] && run < 255 && _log[pl][(f + run) & RingMask].Equals(inp)) run++;
+                    U8(run); inp.WriteTo(b.AsSpan(o)); o += PortInput.Size;
+                    f += run; nRun++;
+                }
+                b[rPos] = (byte)nRun; nStr++;
+            }
+            b[sPos] = (byte)nStr;
+        }
+        else U8(0);
+        _t.Send(p.Ep, b.AsSpan(0, o));
+        p.LastSend = now;
+        PacketsSent++;
+    }
+
+    void Receive(object from, byte[] d, double now)
+    {
+        if (d.Length < 4 || BitConverter.ToUInt16(d, 0) != Magic) return;
+        _peers.TryGetValue(from, out var peer);
+        if (d[2] != ProtocolVersion)
+        {
+            if (Role == NetplayRole.Host) SendReject(from, $"Protocol version mismatch (host {ProtocolVersion}, you {d[2]}): use the same emulator version");
+            else if (peer != null) Close($"Protocol version mismatch (host {d[2]}, you {ProtocolVersion}): use the same emulator version", false);
+            return;
+        }
+        if (d[3] == PReject)
+        {
+            if (Role == NetplayRole.Client && peer != null) Close(Encoding.UTF8.GetString(d, 4, d.Length - 4), false);
+            return;
+        }
+        if (d[3] == PBye)
+        {
+            if (peer == null) return;
+            if (Role == NetplayRole.Host && _phase == Phase.Lobby) { DropPeer(peer); Say((peer.Name.Length > 0 ? peer.Name : "A player") + " left - waiting for players..."); return; }
+            Close(Role == NetplayRole.Host ? $"{(peer.Name.Length > 0 ? peer.Name : "A player")} disconnected" : "The host ended the game", false);
+            return;
+        }
+        if (d[3] != PData) return;
+        if (peer == null)
+        {
+            if (Role != NetplayRole.Host) return; // clients only talk to the host
+            if (_phase != Phase.Lobby) { SendReject(from, "The game has already started"); return; }
+            if (_order.Count >= 8) return;
+            peer = new Peer(from) { LastRecv = now };
+            _peers[from] = peer; _order.Add(peer);
+        }
+        PacketsReceived++;
+        try { ParseData(peer, d, now); }
+        catch (Exception e) when (e is IndexOutOfRangeException or ArgumentException or EndOfStreamException) { } // malformed: ignore
+    }
+
+    void ParseData(Peer peer, byte[] d, double now)
+    {
+        int o = 4;
+        uint stamp = BitConverter.ToUInt32(d, o); o += 4;
+        uint echo = BitConverter.ToUInt32(d, o); o += 4;
+        int hold = BitConverter.ToUInt16(d, o); o += 2;
+        bool hasEcho = d[o++] != 0;
+        uint ack = BitConverter.ToUInt32(d, o); o += 4;
+        peer.LastRecv = now;
+        peer.EchoStamp = stamp; peer.EchoAt = now; peer.HaveEcho = true;
+        if (hasEcho)
+        {
+            double rtt = (uint)(long)now - echo - hold;
+            if (rtt >= 0 && rtt < 30000)
+            {
+                peer.Rtt = peer.Rtt < 0 ? rtt : peer.Rtt * 0.875 + rtt * 0.125;
+                peer.RttSamples++;
+                RttMs = _order.Where(x => x.Rtt >= 0).Select(x => x.Rtt).DefaultIfEmpty(0).Max();
+            }
+        }
+        // acked fragments
+        while (peer.Out.Count > 0 && (int)(peer.Out[0].Seq - ack) < 0) peer.Out.RemoveAt(0);
+        int nFrag = d[o++];
+        for (int i = 0; i < nFrag; i++)
+        {
+            uint seq = BitConverter.ToUInt32(d, o); o += 4;
+            bool end = d[o++] != 0;
+            int len = BitConverter.ToUInt16(d, o); o += 2;
+            if (o + len > d.Length) return;
+            int diff = (int)(seq - peer.RecvNext);
+            if (diff == 0)
+            {
+                Deliver(peer, end, d.AsSpan(o, len));
+                if (_phase == Phase.Closed || !_peers.ContainsKey(peer.Ep)) return;
+                while (peer.Early.Remove(peer.RecvNext, out var f))
+                {
+                    Deliver(peer, f.End, f.Data);
+                    if (_phase == Phase.Closed || !_peers.ContainsKey(peer.Ep)) return;
+                }
+            }
+            else if (diff > 0 && diff < 4096 && !peer.Early.ContainsKey(seq))
+                peer.Early[seq] = new Frag { Seq = seq, End = end, Data = d.AsSpan(o, len).ToArray() };
+            o += len;
+        }
+        if (o >= d.Length || d[o++] == 0 || !_logsReady) return;
+        // game section
+        long rf = BitConverter.ToInt32(d, o); o += 4;
+        if (rf >= peer.RemoteFrame) { peer.RemoteFrame = rf; peer.RemoteFrameAt = now; }
+        int nAck = d[o++];
+        for (int i = 0; i < nAck; i++)
+        {
+            int pl = d[o++]; int f = BitConverter.ToInt32(d, o); o += 4;
+            if (pl < MaxPlayers && f > peer.Knows[pl]) peer.Knows[pl] = f;
+        }
+        int nStr = d[o++];
+        bool gotNew = false;
+        for (int i = 0; i < nStr; i++)
+        {
+            int pl = d[o++]; int f = BitConverter.ToInt32(d, o); o += 4;
+            int nRun = d[o++];
+            bool accept = pl < PlayerCount && pl != PlayerIndex && (Role == NetplayRole.Client || pl == peer.Player);
+            for (int k = 0; k < nRun; k++)
+            {
+                int run = d[o++];
+                var inp = PortInput.ReadFrom(d.AsSpan(o, PortInput.Size)); o += PortInput.Size;
+                for (int j = 0; j < run; j++, f++)
+                {
+                    if (!accept || f <= _known[pl]) continue;
+                    if (f != _known[pl] + 1) { accept = false; continue; } // gap: a later packet will fill it
+                    if (f - _frame >= Ring - 64) { accept = false; continue; } // absurdly far ahead
+                    AddConfirmed(pl, f, inp);
+                    gotNew = true;
                 }
             }
         }
-        catch (Exception e) { Close(_quit ? "Disconnected" : "Connection lost: " + e.Message); }
+        if (gotNew && Role == NetplayRole.Host && PlayerCount > 2) _relay = true;
     }
 
-    void PingLoop()
+    bool _relay;
+
+    void Deliver(Peer peer, bool end, ReadOnlySpan<byte> data)
     {
-        try
+        peer.RecvNext++;
+        peer.Assembly.Write(data);
+        if (!end) return;
+        var msg = peer.Assembly.ToArray();
+        peer.Assembly.SetLength(0);
+        if (msg.Length > 0) OnMessage(peer, msg);
+    }
+
+    /// <summary>
+    /// Processes received datagrams, advances the handshake, sends keepalives / retransmissions and checks timeouts.
+    /// Real sessions run it on a background thread; with <see cref="NetplayOptions.ManualService"/> the caller does.
+    /// </summary>
+    public void Service()
+    {
+        lock (_lk)
         {
-            while (!_quit)
+            if (_phase == Phase.Closed) { goto done; }
+            double now = Now;
+            bool any = false;
+            while (_phase != Phase.Closed && _t.TryReceive(out var from, out var data)) { Receive(from, data, now); any = true; }
+            if (_phase == Phase.Closed) goto done;
+            HandshakeStep(now);
+            if (_phase == Phase.Closed) goto done;
+            FinalizeHashes();
+            foreach (var p in _order.ToList())
             {
-                Send(MPing, BitConverter.GetBytes(Stopwatch.GetTimestamp()));
-                for (int i = 0; i < 10 && !_quit; i++) Thread.Sleep(100);
+                bool relay = _relay;
+                if (relay || now - p.LastSend >= KeepaliveMs || HasDueFrags(p, now))
+                {
+                    SendPacket(p, now);
+                    for (int i = 0; i < 16 && HasDueFrags(p, now); i++) SendPacket(p, now); // bulk (state transfer)
+                }
+                double silent = (now - p.LastRecv) / 1000;
+                if (Role == NetplayRole.Client && _phase == Phase.Hello && p.RttSamples == 0 && silent > _opt.ConnectTimeoutSeconds)
+                { Close("No answer from the host - check the address and that the host's UDP port is forwarded", false); break; }
+                if (silent > _opt.PeerTimeoutSeconds)
+                {
+                    if (Role == NetplayRole.Host && _phase == Phase.Lobby) { DropPeer(p); Say("A player timed out - waiting for players..."); continue; }
+                    Close(Role == NetplayRole.Host ? $"{(p.Name.Length > 0 ? p.Name : "A player")} is not responding" : "The host is not responding", false);
+                    break;
+                }
             }
+            _relay = false;
+            if (any) Monitor.PulseAll(_lk);
+        done:;
         }
-        catch { }
+        FlushEvents();
     }
 
-    void CheckHash(long frame, uint mine, uint theirs)
+    void FlushEvents()
     {
-        if (mine == theirs || DesyncFrame >= 0) return;
-        DesyncFrame = frame;
-        Desync?.Invoke(frame);
+        List<Action>? ev = null;
+        lock (_lk) { if (_events.Count > 0) { ev = new List<Action>(_events); _events.Clear(); } }
+        if (ev != null) foreach (var a in ev) { try { a(); } catch { } }
     }
+
+    // ------------------------------------------------------------------ inputs
+    int MinKnown()
+    {
+        int m = int.MaxValue;
+        for (int p = 0; p < PlayerCount; p++) m = Math.Min(m, _known[p]);
+        return m;
+    }
+
+    void AddConfirmed(int p, int f, in PortInput inp)
+    {
+        _log[p][f & RingMask] = inp;
+        _known[p] = f;
+        if (f <= _usedThrough && !_used[p][f & RingMask].Equals(inp)) _firstWrong = Math.Min(_firstWrong, f);
+    }
+
+    PortInput InputAt(int p, int f) => f <= _known[p] ? _log[p][f & RingMask] : _known[p] >= 0 ? _log[p][_known[p] & RingMask] : default;
+
+    /// <summary>Merged input for frame f with the current knowledge (predictions for missing inputs); records what was used.</summary>
+    PortInput UseInputs(int f)
+    {
+        Span<PortInput> pp = stackalloc PortInput[MaxPlayers];
+        for (int p = 0; p < PlayerCount; p++) { pp[p] = InputAt(p, f); _used[p][f & RingMask] = pp[p]; }
+        if (f > _usedThrough) _usedThrough = f;
+        return MergeAll(pp[..PlayerCount]);
+    }
+
+    /// <summary>What a player contributes: the host everything its sampler produced; a client only its Pad1 and its turbo bits.</summary>
+    static PortInput Normalize(int player, in PortInput live) => player == 0 ? live : new PortInput { Pad1 = live.Pad1, Turbo = (byte)(live.Turbo & 3) };
+
+    /// <summary>All sides compute this from identical inputs: player 1 = the host's input (every device), player k+1 = client k's Pad1 and turbo.</summary>
+    public static PortInput MergeAll(ReadOnlySpan<PortInput> perPlayer)
+    {
+        var m = perPlayer[0];
+        for (int k = 1; k < perPlayer.Length && k < MaxPlayers; k++)
+        {
+            m[k] = perPlayer[k].Pad1;
+            m.Turbo = (byte)((m.Turbo & ~(3 << (2 * k))) | ((perPlayer[k].Turbo & 3) << (2 * k)));
+        }
+        return m;
+    }
+
+    /// <summary>Two-player merge (host = player 1, client's Pad1 = player 2).</summary>
+    public static PortInput Merge(in PortInput host, in PortInput client) => MergeAll(new[] { host, Normalize(1, client) });
 
     // ------------------------------------------------------------------ emulation-thread API
     /// <summary>
-    /// Call from the emulation thread OUTSIDE the emulation lock. <paramref name="live"/> is this frame's sampled local input (it takes effect
-    /// <see cref="Delay"/> frames later). Waits up to <paramref name="waitMs"/> for the peer's input. On Run, <paramref name="merged"/> is what to pass to ApplyInput.
+    /// Call from the emulation thread OUTSIDE the emulation lock (it takes the lock itself to roll back). <paramref name="live"/> is this
+    /// frame's sampled local input (it takes effect <see cref="Delay"/> frames later). If a misprediction was detected the state is rolled
+    /// back and re-simulated up to the present first. Waits up to <paramref name="waitMs"/> when the rollback window is full.
+    /// On Run, <paramref name="merged"/> is what to pass to ApplyInput before running the frame; then call <see cref="EndFrame"/>.
     /// </summary>
     public NetStep BeginFrame(in PortInput live, out PortInput merged, int waitMs = 30)
     {
         merged = default;
-        if (Closed) return NetStep.Closed;
-        if (_sentFor != Frame)
+        Service();
+        int resimFrom = -1;
+        PortInput[]? plan = null;
+        bool[]? planSnap = null;
+        bool snapNew;
+        int F;
+        lock (_lk)
         {
-            _localQ.Enqueue(live);
-            var m = new byte[8 + PortInput.Size];
-            BitConverter.TryWriteBytes(m, Frame + Delay);
-            live.WriteTo(m.AsSpan(8));
-            try { Send(MInput, m); } catch (Exception e) { Close("Connection lost: " + e.Message); return NetStep.Closed; }
-            _curLocal = _localQ.Dequeue();
-            _sentFor = Frame;
-            _stallStart = 0;
-        }
-        PortInput rem;
-        lock (_qlock)
-        {
-            if (_remote.Count == 0 && !Closed) Monitor.Wait(_qlock, waitMs);
-            if (_remote.Count == 0)
+            if (_phase == Phase.Closed) return NetStep.Closed;
+            if (_phase != Phase.Running) return NetStep.Stall;
+            F = (int)_frame;
+            if (_sampledFor != F)
             {
-                if (Closed) return NetStep.Closed;
-                long now = Stopwatch.GetTimestamp();
-                if (_stallStart == 0) _stallStart = now;
-                else if ((now - _stallStart) / (double)Stopwatch.Frequency > StallTimeoutSeconds) { Close("Peer not responding"); return NetStep.Closed; }
+                _sampledFor = F;
+                int at = F + Delay;
+                _log[PlayerIndex][at & RingMask] = Normalize(PlayerIndex, live);
+                _known[PlayerIndex] = at;
+                double now0 = Now;
+                foreach (var p in _order) SendPacket(p, now0); // send at once: latency matters
+            }
+            if (!CanRun(F) && waitMs > 0)
+            {
+                Monitor.Wait(_lk, waitMs);
+                if (_phase == Phase.Closed) return NetStep.Closed;
+            }
+            if (!CanRun(F))
+            {
+                StallCount++;
                 return NetStep.Stall;
             }
-            rem = _remote.Dequeue();
+            int conf = MinKnown();
+            if (_firstWrong < F)
+            {
+                resimFrom = _firstWrong;
+                int n = F - resimFrom;
+                plan = new PortInput[n]; planSnap = new bool[n];
+                for (int i = 0; i < n; i++) { int f = resimFrom + i; plan[i] = UseInputs(f); planSnap[i] = i > 0 && f > conf; }
+                foreach (var k in _pendingHash.Keys.Where(k => k > resimFrom).ToList()) _pendingHash.Remove(k); // recomputed below
+                Rollbacks++; ResimulatedFrames += n; LastRollbackFrames = n;
+                if (n > MaxRollbackFramesSeen) MaxRollbackFramesSeen = n;
+            }
+            _firstWrong = int.MaxValue;
+            RecentRollbackFrames = RecentRollbackFrames * 0.97 + (plan?.Length ?? 0) * 0.03;
+            merged = UseInputs(F);
+            snapNew = MaxRollback > 0 && F > conf;
+            UpdateTimeSync(F);
         }
-        _stallStart = 0;
-        merged = Role == NetplayRole.Host ? Merge(_curLocal, rem) : Merge(rem, _curLocal);
+        lock (_emuLock)
+        {
+            if (plan != null)
+            {
+                long t0 = Stopwatch.GetTimestamp();
+                int slot = resimFrom % SnapRing;
+                if (_snapFrame[slot] != resimFrom) { lock (_lk) Close("Internal error: no snapshot for rollback to frame " + resimFrom, false); FlushEvents(); return NetStep.Closed; }
+                var hashes = new List<(long, uint)>();
+                var snapRef = _snap[slot];
+                _nes.LoadStateRaw(new ReadOnlyMemory<byte>(snapRef.GetBuffer(), 0, (int)snapRef.Length), keepAudio: true);
+                _nes.RunSilently(() =>
+                {
+                    for (int i = 0; i < plan.Length; i++)
+                    {
+                        int f = resimFrom + i;
+                        if (planSnap![i]) Snapshot(f);
+                        _nes.ApplyInput(plan[i]);
+                        _nes.RunFrame();
+                        if ((f + 1) % HashInterval == 0) hashes.Add((f + 1, StateHash(_nes)));
+                    }
+                });
+                double ms = (Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency;
+                lock (_lk)
+                {
+                    foreach (var (l, h) in hashes) _pendingHash[l] = h;
+                    AvgRollbackMs = AvgRollbackMs == 0 ? ms : AvgRollbackMs * 0.9 + ms * 0.1;
+                    if (ms > MaxRollbackMs) MaxRollbackMs = ms;
+                }
+            }
+            if (snapNew) Snapshot(F);
+        }
+        FlushEvents();
         return NetStep.Run;
     }
 
-    /// <summary>Call under the emulation lock right after RunFrame.</summary>
+    bool CanRun(int F) => F - MinKnown() <= MaxRollback;
+
+    void Snapshot(int f)
+    {
+        int slot = f % SnapRing;
+        _nes.SaveStateRaw(_snap[slot] ??= new MemoryStream());
+        _snapFrame[slot] = f;
+    }
+
+    void UpdateTimeSync(int F)
+    {
+        double now = Now, worst = double.NegativeInfinity;
+        foreach (var p in _order)
+        {
+            if (p.RemoteFrame < 0) continue;
+            double est = p.RemoteFrame + (now - p.RemoteFrameAt + Math.Max(0, p.Rtt) / 2) / _frameMs;
+            worst = Math.Max(worst, F - est);
+        }
+        if (double.IsNegativeInfinity(worst)) return;
+        FrameAdvantage = FrameAdvantage * 0.95 + worst * 0.05;
+        FrameTimeScale = 1 + Math.Clamp((FrameAdvantage - 0.75) * 0.03, 0, 0.08);
+    }
+
+    /// <summary>Call under the emulation lock right after running the frame <see cref="BeginFrame"/> returned Run for.</summary>
     public void EndFrame()
     {
-        Frame++;
-        if (Frame % HashInterval != 0) return;
-        uint h = StateHash(_nes);
-        long f = Frame;
-        try { Send(MHash, Pack(w => { w.Write(f); w.Write(h); })); } catch { return; }
-        lock (_qlock)
+        uint h = 0;
+        bool hash = (_frame + 1) % HashInterval == 0;
+        if (hash) h = StateHash(_nes);
+        lock (_lk)
         {
-            if (_peerHashes.TryGetValue(f, out var theirs)) { _peerHashes.Remove(f); CheckHash(f, h, theirs); }
-            else _myHashes[f] = h;
+            _frame++;
+            if (hash) _pendingHash[_frame] = h;
+            FinalizeHashes();
+        }
+        FlushEvents();
+    }
+
+    /// <summary>
+    /// Processes the network and applies a pending rollback without advancing (the state ends at <see cref="Frame"/> with the best
+    /// known inputs). Takes the emulation lock. Used by tests to settle both sides at the end.
+    /// </summary>
+    public void Settle()
+    {
+        Service();
+        int resimFrom; PortInput[] plan; int conf;
+        lock (_lk)
+        {
+            int F = (int)_frame;
+            if (_phase != Phase.Running || _firstWrong >= F) return;
+            resimFrom = _firstWrong; conf = MinKnown();
+            plan = new PortInput[F - resimFrom];
+            for (int i = 0; i < plan.Length; i++) plan[i] = UseInputs(resimFrom + i);
+            foreach (var k in _pendingHash.Keys.Where(k => k > resimFrom).ToList()) _pendingHash.Remove(k);
+            _firstWrong = int.MaxValue;
+            Rollbacks++; ResimulatedFrames += plan.Length;
+        }
+        lock (_emuLock)
+        {
+            var s = _snap[resimFrom % SnapRing];
+            _nes.LoadStateRaw(new ReadOnlyMemory<byte>(s.GetBuffer(), 0, (int)s.Length), keepAudio: true);
+            var hashes = new List<(long, uint)>();
+            _nes.RunSilently(() =>
+            {
+                for (int i = 0; i < plan.Length; i++)
+                {
+                    int f = resimFrom + i;
+                    if (i > 0 && f > conf) Snapshot(f);
+                    _nes.ApplyInput(plan[i]); _nes.RunFrame();
+                    if ((f + 1) % HashInterval == 0) hashes.Add((f + 1, StateHash(_nes)));
+                }
+            });
+            lock (_lk) { foreach (var (l, h) in hashes) _pendingHash[l] = h; FinalizeHashes(); }
+        }
+        FlushEvents();
+    }
+
+    // ------------------------------------------------------------------ desync detection
+    void FinalizeHashes()
+    {
+        if (_pendingHash.Count == 0 || _phase != Phase.Running) return;
+        int conf = MinKnown();
+        foreach (var label in _pendingHash.Keys.Order().ToList())
+        {
+            if (label - 1 > conf || label - 1 >= _firstWrong || label > _frame) break;
+            uint h = _pendingHash[label];
+            _pendingHash.Remove(label);
+            _myHashes[label] = h;
+            var msg = Pack(w => { w.Write(MHash); w.Write(label); w.Write(h); });
+            foreach (var p in _order)
+            {
+                SendReliable(p, msg);
+                if (_peerHashes.Remove((p.Player, label), out var theirs)) CheckHash(label, h, theirs);
+            }
+            foreach (var k in _myHashes.Keys.Where(k => k < label - 20 * HashInterval).ToList()) _myHashes.Remove(k);
+            foreach (var k in _peerHashes.Keys.Where(k => k.Item2 < label - 20 * HashInterval).ToList()) _peerHashes.Remove(k);
         }
     }
 
-    /// <summary>Both sides compute this from identical inputs: host pad = player 1, client's Pad1 = player 2; every other device comes from the host.</summary>
-    public static PortInput Merge(in PortInput host, in PortInput client)
+    void CheckHash(long frame, uint mine, uint theirs)
     {
-        var p = host;
-        p.Pad2 = client.Pad1;
-        p.Turbo = (byte)((host.Turbo & 0xF3) | ((client.Turbo & 3) << 2));
-        return p;
+        HashesCompared++;
+        if (mine == theirs || DesyncFrame >= 0) return;
+        DesyncFrame = frame;
+        _events.Add(() => Desync?.Invoke(frame));
     }
 
-    public void SendPause(bool paused) { try { Send(MPause, new[] { (byte)(paused ? 1 : 0) }); } catch { } }
-    public void SendChat(string text) { try { Send(MChat, Encoding.UTF8.GetBytes(text.Length > 500 ? text[..500] : text)); } catch { } }
+    public void SendPause(bool paused)
+    {
+        lock (_lk)
+        {
+            if (_phase != Phase.Running || paused == _localPaused) return;
+            _localPaused = paused;
+            var m = new[] { MPause, (byte)PlayerIndex, (byte)(paused ? 1 : 0) };
+            foreach (var p in _order) SendReliable(p, m);
+        }
+    }
+
+    public void SendChat(string text)
+    {
+        lock (_lk)
+        {
+            if (_phase != Phase.Running) return;
+            var m = Pack(w => { w.Write(MChat); w.Write((byte)PlayerIndex); w.Write(text.Length > 500 ? text[..500] : text); });
+            foreach (var p in _order) SendReliable(p, m);
+        }
+    }
 
     /// <summary>Hash of the emulation-relevant state (excludes audio output filters, which depend on the host's sample rate).</summary>
     public static uint StateHash(Nes nes)
@@ -369,86 +984,29 @@ public sealed class NetplaySession : IDisposable
     }
 
     // ------------------------------------------------------------------ shutdown
-    void Close(string reason)
+    /// <summary>Under _lk.</summary>
+    void Close(string reason, bool sayBye)
     {
-        bool first;
-        lock (_qlock) { first = !Closed; Closed = true; CloseReason ??= reason; Monitor.PulseAll(_qlock); }
-        if (!first) return;
+        if (_phase == Phase.Closed) return;
+        _phase = Phase.Closed;
+        CloseReason ??= reason;
         _quit = true;
-        try { _s.Dispose(); } catch { }
-        Disconnected?.Invoke(reason);
+        if (sayBye) foreach (var p in _order) SendBye(p.Ep);
+        Monitor.PulseAll(_lk);
+        try { _t.Dispose(); } catch { }
+        _events.Add(() => Disconnected?.Invoke(reason));
     }
 
     public void Dispose()
     {
-        if (!Closed) { try { Send(MBye, Array.Empty<byte>()); } catch { } }
-        Close("Disconnected");
+        lock (_lk) Close("Disconnected", true);
+        FlushEvents();
+        if (_service != null && _service != Thread.CurrentThread) _service.Join(500);
         lock (_emuLock)
         {
             foreach (var (c, en) in _cheatBackup) c.Enabled = en;
             _cheatBackup.Clear();
-            _nes.Cheats.Suspended = false;
-            _nes.Cheats.Changed();
+            if (_cheatsOff) { _nes.Cheats.Suspended = false; _nes.Cheats.Changed(); _cheatsOff = false; }
         }
     }
-}
-
-/// <summary>TCP helpers (Nagle off, keep-alive on).</summary>
-public sealed class NetplayListener : IDisposable
-{
-    readonly TcpListener _l;
-    public int Port { get; }
-    public NetplayListener(int port) { _l = new TcpListener(IPAddress.Any, port); _l.Start(1); Port = ((IPEndPoint)_l.LocalEndpoint).Port; }
-
-    public async Task<Stream> AcceptAsync(CancellationToken ct)
-    {
-        var c = await _l.AcceptTcpClientAsync(ct).ConfigureAwait(false);
-        return Tune(c);
-    }
-
-    public static Stream Tune(TcpClient c)
-    {
-        c.NoDelay = true;
-        c.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.KeepAlive, true);
-        return c.GetStream();
-    }
-
-    public static async Task<Stream> ConnectAsync(string host, int port, int timeoutMs = 8000)
-    {
-        var c = new TcpClient();
-        using var cts = new CancellationTokenSource(timeoutMs);
-        try { await c.ConnectAsync(host, port, cts.Token).ConfigureAwait(false); }
-        catch (OperationCanceledException) { c.Dispose(); throw new NetplayException("Connection timed out"); }
-        catch (Exception e) { c.Dispose(); throw new NetplayException("Could not connect: " + e.Message); }
-        return Tune(c);
-    }
-
-    /// <summary>Parses "host", "host:port" or "[v6]:port".</summary>
-    public static (string host, int port) ParseAddress(string text)
-    {
-        text = text.Trim();
-        int i = text.LastIndexOf(':');
-        if (i > 0 && text.IndexOf(':') == i && int.TryParse(text[(i + 1)..], out int p)) return (text[..i], p);
-        if (text.StartsWith('[') && text.Contains("]:") && int.TryParse(text[(text.LastIndexOf(':') + 1)..], out p)) return (text[1..text.IndexOf(']')], p);
-        return (text, NetplaySession.DefaultPort);
-    }
-
-    /// <summary>This machine's IPv4 addresses (LAN), for the host dialog.</summary>
-    public static List<string> LocalAddresses()
-    {
-        var res = new List<string>();
-        try
-        {
-            foreach (var ni in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
-            {
-                if (ni.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up || ni.NetworkInterfaceType == System.Net.NetworkInformation.NetworkInterfaceType.Loopback) continue;
-                foreach (var ua in ni.GetIPProperties().UnicastAddresses)
-                    if (ua.Address.AddressFamily == AddressFamily.InterNetwork) res.Add(ua.Address.ToString());
-            }
-        }
-        catch { }
-        return res;
-    }
-
-    public void Dispose() { try { _l.Stop(); } catch { } }
 }

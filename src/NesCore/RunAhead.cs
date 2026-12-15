@@ -51,4 +51,20 @@ public sealed partial class Nes
         }
         return true;
     }
+
+    /// <summary>
+    /// Runs <paramref name="body"/> (rollback netplay re-simulating frames that were already shown) exactly like run-ahead
+    /// speculation: its audio is dropped at the source, script hooks are detached and <see cref="Speculating"/> is set.
+    /// Unlike run-ahead the state is NOT restored afterwards: the re-simulated timeline is the real one.
+    /// </summary>
+    public void RunSilently(Action body)
+    {
+        var hooks = _hooks;
+        bool spec = _speculating, discard = Apu.DiscardOutput;
+        _speculating = true;
+        Apu.DiscardOutput = true;
+        Hooks = null;
+        try { body(); }
+        finally { Apu.DiscardOutput = discard; _speculating = spec; Hooks = hooks; }
+    }
 }
