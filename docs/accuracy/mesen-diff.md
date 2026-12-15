@@ -104,9 +104,8 @@ June 2026; same `--testrunner`, same portable `settings.json`). Against it the f
    84 of the 222 games differed only on row 0 of a boot frame for this reason (10-Yard Fight frame 4: x=2,3,5,6 colour `03`). Power-on
    OAM2 contents are undefined on hardware, so this is an allowed difference: the core keeps `$FF` by default and the harness sets the new
    `Ppu.PowerOnSecondaryOam = 0`, like it normalizes the power-on alignment.
-   We also draw the stale sprites from x = 0 on odd frames (composite 2C02, AccuracyCoin "Sprites On Scanline 0"; MesenCE's commit
-   says it does not emulate that part and is detected as an RGB PPU), so a row-0 difference on later frames is expected and
-   hardware-justified.
+   On odd frames with rendering on, the skipped pre-render dot also changes line 0's sprites; this was modelled wrongly until
+   December 2026 (all 8 pixels at x = 0, see "Line-0 sprites on skipped-dot frames" below).
 
 **Classification of the 222 lost games** (from the first diverging frame of the MesenCE run, then re-run with both fixes):
 
@@ -124,8 +123,8 @@ The 47 that still diverge are MesenCE behaviour we consider wrong or unverified:
   The single-pixel differences where rendering is re-enabled mid-line (Bubble Bobble, Superman, Solomon's Key, Bonk's Adventure,
   Legendary Wings, Mutant Virus, Alpha Mission: one pixel, ours a stale BG shifter colour, MesenCE the backdrop) are the BG shifter
   serial input / stale shifter behaviour those tests check.
-* **Row 0 on later frames** (11: Gun Smoke, Lemmings, Overlord, Ironsword, Slalom, Puzznic, ...): we draw the pre-render line's stale
-  sprites from x = 0 on odd frames (composite 2C02); MesenCE does not.
+* **Row 0 on later frames** (Gun Smoke, Lemmings, Overlord, Ironsword, Slalom, Puzznic, ...): our bug, fixed in December 2026
+  (next section).
 * **Sprite rows on later frames** (Beauty and the Beast, Captain Skyhawk, Karate Kid, Pinball, California Games, Felix the Cat,
   Snake's Revenge, Rolling Thunder, ...: whole sprite rows present in one emulator only, all identical with Mesen 2.1.1): MesenCE
   rewrote sprite fetch and the sprite shifters (`1000562e`, `e33b929d`) and OAM2ADDR handling (`49eb0b33`); not traced game by game.
@@ -139,12 +138,76 @@ identical against 2.1.1 now differ because of the MesenCE behaviour described ab
 MesenCE's default power-on CPU/PPU alignment is unchanged from 2.1.1 (`NesConsole` / `NesCpu` start-up code untouched since the fork;
 CPU traces still line up to the cycle and dot with `MesenPpuOffset`), so the harness alignment needed no change.
 
+### The 136 remaining games (December 2026)
+
+**Full library after the line-0 sprite fix below** (642 compared, 3000 frames, same input, 4 jobs): **519 identical** against MesenCE
+2.2.1 (was 506): 13 gained, none lost; 123 diverge (99 screen only, 23 RAM, 1 both). Every one of the 123 is classified below.
+
+Each group was confirmed by temporarily reproducing the MesenCE 2.2.1 behaviour in our core (environment-variable toggles, not
+committed) and re-running the diff on the group: a game counts as explained when it becomes identical for 3000 frames. Register writes
+around the first differing pixel were compared with the new `diff --regs` option (PPU, `$4014` and mapper writes with the PPU
+position, both emulators), and the OAM and palette contents of the diverging frame with the new OAM/palette dump compare.
+
+**Fixed: line-0 sprites on skipped-dot frames (our bug).** On an odd frame with rendering on, the pre-render line's dot 340 is skipped,
+and with it the step that switches the sprite units from drawing to counting. We drew all 8 pixels of every sprite left in OAM2 at
+x = 0-7 of line 0. On hardware the unit outputs and shifts only its *first* pixel at x = 0, then starts counting from X one dot late,
+so the other 7 pixels land where they normally are (Fiskbit, forums.nesdev.org/viewtopic.php?t=26291: "the first pixel should
+alternate between X=0 and the correct location. The other 7 pixels of each sprite are drawn as normal"; MesenCE 2.2.1 does the same
+through `_dotSkipped`). `Ppu._sprSkipStart` / `SkippedDotSpriteStart` now does this; AccuracyCoin stays 147/147 ("Sprites On
+Scanline 0" only checks the x = 0 pixel). 13 games became identical: Dragon Power, Lemmings, Overlord, Super Glove Ball, Gun.Smoke,
+Puzznic, Hottaaman no Chitei Tanken, Super Spy Hunter, Remote Control, Ironsword, Slalom, Chip 'n Dale 2, To The Earth.
+
+**MesenCE 2.2.1 behaviour that hardware tests show to be wrong:**
+
+| MesenCE 2.2.1 behaviour | evidence that it is wrong | games identical when we copy it |
+|---|---|---:|
+| background shifters reloaded at dot 8k+1 and the attribute taken from a previous/current tile pair, shifters not fed 1s/0s | AccuracyCoin "BG Serial In" and "Stale BG/Sprite Shift Regs" (MesenCE fails, we pass); MesenCE's own post-2.2.1 commit `d76660c4` ("Fixed BG/Sprite shifter edge cases") moves the reload to the last dot of the 8-dot group, as we do | 41 |
+| no hybrid nametable address when `$2006`/`$2007` changes V between the NT fetch's ALE dot and its read dot | AccuracyCoin "Hybrid Addresses" (MesenCE fails, we pass) | 15 |
+| sprite output/shift gated by the later of its two `$2001` rendering flags (one dot later than ours) | AccuracyCoin "Stale Sprite Shift Regs" (MesenCE fails, we pass) | 4 |
+
+The 41 (BG shifters): Dick Tracy, Solomon's Key, 3-D WorldRunner, Spelunker, Mechanized Attack, Sqoon, Star Force, Action 52,
+Mission Cobra, F-15 City War, The Mutant Virus, G.I. Joe, Super Pitfall, Alpha Mission, Guerrilla War, Super Spike V'Ball + NWC,
+Home Alone, Superman, Indiana Jones and the Temple of Doom, JJ, Quattro Adventure, Joust, Ring King, Bonk's Adventure, Terminator 2,
+Road Runner, Bubble Bobble, Terra Cresta, RoadBlasters, Legendary Wings, Tiger-Heli, Legends of the Diamond, Linus Spacehead,
+Cheetah Men II, Low G Man, Chubby Cherub, Silent Assault, City Connection, M.U.S.C.L.E., Sky Shark, Wolverine. They all enable
+rendering (`$2001`) mid-line or toggle it during the visible frame, 1 to ~60 dots before the first differing pixel.
+The 15 (hybrid addresses): Total Recall, Isolated Warrior, Rad Racer II, Twin Eagle, Rampart, Knight Rider, Fantasy Zone, Star Force
+2010 (SF2010), TwinBee 3, Mission: Impossible, The Guardian Legend, Werewolf, North & South, Heavy Barrel, Yo! Noid (Demon Sword and
+Stunt Kids move to a later frame). The 4 (sprite enable): Challenge of the Dragon, Star Soldier, Day Dreamin' Davey, Eliminator Boat
+Duel. With the BG, hybrid and OAM-corruption toggles together 5 more match (Mega Man 3, Double Dragon II, Trojan, Seicross,
+Snake's Revenge).
+
+**Allowed / undecidable differences:**
+
+* **OAM row corruption after rendering is turned off mid-frame** (Karate Kid, California Games, Felix the Cat, Pikachu Y2K, Captain
+  Skyhawk, Fantastic Adventures of Dizzy: identical when we seed the corrupted row 3 dots after the `$2001` write instead of 2 and,
+  like MesenCE's default config, do not corrupt when rendering comes back on a visible line). AccuracyCoin's "OAM Corruption" test
+  says the delay depends on the CPU/PPU clock alignment (2 dots for alignments 0/3, 3 for 1/2), so neither emulator is wrong; we
+  follow AccuracyCoin's synopsis that the corruption happens on the first dot rendering is back, on a visible line too.
+* **Top Gun** (whole screen from frame 2, RAM identical for 3000 frames): its iNES header sets the VS System flag (byte 7 = `$01`);
+  MesenCE runs it on a VS RGB PPU palette, we use the NES palette. A header/dump artifact.
+* **RAM**, unchanged verdicts: `$4010` written on the DMC reload cycle (Blades of Steel, Fire Hawk, Journey to Silius, Days of
+  Thunder, Galaxy 5000, Gremlins 2, Kirby's Adventure PAL, Lone Ranger, Sword Master, TMNT Tournament Fighters, TMNT II, Tiny Toon
+  Cartoon Workshop: AccuracyCoin "DMC Reload Timing", MesenCE fails); Mickey's Safari (per-dot sprite pattern fetch, above); Final
+  Fantasy II and Magic Darts (open-bus decay time, above); J.Y. Company 90/209/211 and 91 (Donkey Kong Country 4, Mortal Kombat 3,
+  Super Contra 3, Super Mario World, Tekken 2, Street Fighter III: MesenCE clocks the IRQ prescaler while the counter is disabled and
+  counts mapper 91 like MMC3's filtered counter; we follow the nesdev wiki, see commit `7ee6dfe`).
+
+**Not explained yet** (the first difference is still there with all MesenCE behaviours above reproduced): sprite rows present in one
+emulator only, with OAM contents that differ from a mid-frame `$2001`/`$4014` sequence (Rolling Thunder, Caveman Games, Elevator
+Action, Paperboy, Pinball, Beetlejuice, Beauty and the Beast, Big Nose Freaks Out, Ultimate Stuntman, Silent Service, T&C Surf
+Design, Magmax: rendering toggled near an OAM DMA, MesenCE's OAM2ADDR and corruption rules differ from ours in more than the seed
+delay); single-pixel or short-run differences after mid-frame scroll/`$2007` writes (1943, Legend of Kage, 58-in-1, Commando, Rad
+Gravity, Star Trek: 25th Anniversary, Ninja Gaiden II, Operation Wolf, Karnov, Ultimate Air Combat, Wacky Races); Alien Syndrome
+(mapper 158, rows 227-239 after a `$2000` write at the status bar split); RAM: Mendel Palace (frame 16), Fist of the North Star
+(1355), Wario's Woods (11), Toki (1403). None of these is backed by a failing test on our side.
+
 ## Usage
 
     # from the folder that contains testroms/ (only needed for test ROMs)
     dotnet tools/NesTest/bin/Release/net11.0/NesTest.dll diff <dir|rom|@list.txt>... --mesen <path>\Mesen.exe
         [--frames 3000] [--out diffout] [--jobs N] [--timeout 600] [--trace | --trace-frames K] [--ram-only]
-        [--align mesen|native] [--from 2] [--press <hex>@<a>-<b> ...] [--keep] [--work dir] [--force-config]
+        [--align mesen|native] [--from 2] [--press <hex>@<a>-<b> ...] [--keep] [--work dir] [--force-config] [--regs] [--at-oam]
 
 * Directories are scanned for `.nes/.zip/.unf/.fds` (top level only); `@list.txt` = one path per line. FDS images are skipped.
 * One Mesen process per ROM, `--jobs` in parallel (default: cores - 2). A 3000-frame Mesen run takes 15-40 s under full load.
@@ -157,6 +220,11 @@ CPU traces still line up to the cycle and dot with `MesenPpuOffset`), so the har
   memory callback + `emu.getState()`, ours with disassembly) from endFrame *F-K* to *F*; the report shows the first instruction where the
   timing (cycle/dot) or the registers disagree, with context. That usually names the culprit directly (an `LDA $4016` returning a
   different bit, an IRQ taken one instruction earlier, an `STA $4015` stalling a different number of cycles...).
+* `--regs`: instead of the instruction trace, log the register writes of the traced frames in both emulators (`$2000-$3FFF`, `$4014`,
+  `$4020-$5FFF`, `$8000+`) as `W addr=val SL:y DOT:x` (Mesen via a write memory callback). Ours are reported one dot later than Mesen's
+  (end of the CPU cycle vs its middle), consistently. The diverging frame's report also lists differing OAM bytes and palette entries
+  ("OAM differs", "palette differs"), and the header gives the first frame whose OAM differs (per-frame OAM hash); `--at-oam` dumps
+  and traces at that frame instead of the first screen/RAM difference. `NESDIFF_TRACE_DIR=<dir>` keeps both full traces.
 * `--ram-only` ignores screen hashes (useful when a harmless pixel difference hides the first RAM divergence).
 * Statuses: `identical`, `diverged`, `skip-ours` (we cannot load it: unsupported mapper, bad file), `skip-mesen` (Mesen's loader failed or
   no frame was produced), `skip-mesen-timeout`, `skip-dendy`, `skip-fds`, `skip-patched`, `error`.
