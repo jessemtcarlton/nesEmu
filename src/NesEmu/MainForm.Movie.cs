@@ -18,6 +18,7 @@ public sealed partial class MainForm
             // forget the host's device/sprite settings, go back to our own
             SetInputConfig(_manualConfig, false);
             Host.RemoveSpriteLimit = _settings.RemoveSpriteLimit;
+            Host.EmulateOamCorruption = _settings.EmulateOamCorruption;
             UpdatePauseText();
         });
     }

@@ -49,6 +49,8 @@ public sealed class Settings
     public bool RewindEnabled { get; set; } = true;
     /// <summary>Draw more than 8 sprites per scanline (reduces flicker; flags/timing unchanged).</summary>
     public bool RemoveSpriteLimit { get; set; }
+    /// <summary>Emulate OAM corruption from mid-frame rendering toggles (hardware-accurate, but shows as one-frame sprite glitches). Off by default, as in Mesen.</summary>
+    public bool EmulateOamCorruption { get; set; }
 
     /// <summary>Lua scripting: recent script files, auto-reload on change, burn the overlay into screenshots.</summary>
     public List<string> LuaRecent { get; set; } = new();

@@ -28,6 +28,7 @@ public partial class MainActivity
         {
             SetInputConfig(_manualCfg, false);
             _host.RemoveSpriteLimit = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefNoSpriteLimit, false);
+            _host.EmulateOamCorruption = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefOamCorruption, false);
         });
         _infoText.PostDelayed(_infoTick, 250);
     }

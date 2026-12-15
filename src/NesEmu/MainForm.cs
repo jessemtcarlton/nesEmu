@@ -1,4 +1,4 @@
-﻿using NesCore;
+using NesCore;
 using NesEmu.Controls;
 using NesEmu.Viewers;
 
@@ -212,6 +212,10 @@ public sealed partial class MainForm : Form
         Host.RemoveSpriteLimit = _settings.RemoveSpriteLimit;
         noLimit.Click += (_, _) => { Host.RemoveSpriteLimit = _settings.RemoveSpriteLimit = noLimit.Checked; };
         view.DropDownItems.Add(noLimit);
+        var oamCorrupt = new ToolStripMenuItem("Emulate &OAM corruption (hardware-accurate sprite glitches)") { CheckOnClick = true, Checked = _settings.EmulateOamCorruption };
+        Host.EmulateOamCorruption = _settings.EmulateOamCorruption;
+        oamCorrupt.Click += (_, _) => { Host.EmulateOamCorruption = _settings.EmulateOamCorruption = oamCorrupt.Checked; };
+        view.DropDownItems.Add(oamCorrupt);
 
         var tools = new ToolStripMenuItem("&Tools");
         tools.DropDownItems.Add(new ToolStripMenuItem("&Cheats...", null, (_, _) => { using var f = new CheatsForm(Host); f.ShowDialog(this); }));

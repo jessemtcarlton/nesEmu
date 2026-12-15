@@ -108,7 +108,7 @@ public partial class MainActivity : Activity
 {
     const int RequestOpen = 1, RequestPatch = 2, RequestBios = 3, RequestLibrary = 70;
     const string Prefs = "nesemu", PrefUri = "last_uri", PrefPatch = "last_patch", PrefFps = "show_fps", PrefRewind = "rewind",
-        PrefFfSpeed = "ff_speed", PrefSpeed = "emu_speed", PrefPitchAudio = "pitch_audio", PrefSkip = "frameskip", PrefRunAhead = "run_ahead", PrefZapper = "zapper", PrefNoSpriteLimit = "no_sprite_limit",
+        PrefFfSpeed = "ff_speed", PrefSpeed = "emu_speed", PrefPitchAudio = "pitch_audio", PrefSkip = "frameskip", PrefRunAhead = "run_ahead", PrefZapper = "zapper", PrefNoSpriteLimit = "no_sprite_limit", PrefOamCorruption = "oam_corruption",
         PrefPort1 = "port1", PrefPort2 = "port2", PrefExp = "expansion", PrefFourScore = "fourscore", PrefAutoDev = "auto_devices",
         PrefTurbo = "turbo_rate", PrefShowTurbo = "show_turbo", PrefMic = "mic_button", PrefSafeZone = "safe_zone", PrefFourWay = "dpad_4way";
     InputConfig _manualCfg;
@@ -150,6 +150,7 @@ public partial class MainActivity : Activity
         _host.InitFds();
         NesAndroid.Debug.DebugHub.Host = _host;
         _host.Nes.Ppu.RemoveSpriteLimit = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefNoSpriteLimit, false);
+        _host.Nes.Ppu.EmulateOamCorruption = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefOamCorruption, false);
         _host.ApplyDisplay(DisplayPrefs.Load(this));
         _host.Error += msg => RunOnUiThread(() => Toast.MakeText(this, msg, ToastLength.Long)!.Show());
 
@@ -342,6 +343,7 @@ public partial class MainActivity : Activity
     void SetRunAhead(int frames) { _host.RunAhead = Math.Clamp(frames, 0, 4); Store.Edit()!.PutInt(PrefRunAhead, _host.RunAhead)!.Apply(); }
     void SetPitchAudio(bool on) { _host.PitchCorrectAudio = on; Store.Edit()!.PutBoolean(PrefPitchAudio, on)!.Apply(); }
     void SetRemoveSpriteLimit(bool on) { _host.RemoveSpriteLimit = on; Store.Edit()!.PutBoolean(PrefNoSpriteLimit, on)!.Apply(); }
+    void SetOamCorruption(bool on) { _host.EmulateOamCorruption = on; Store.Edit()!.PutBoolean(PrefOamCorruption, on)!.Apply(); }
 
     void SetRewind(bool on)
     {

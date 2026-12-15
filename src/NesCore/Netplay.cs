@@ -23,14 +23,14 @@ public enum NetStep { Run, Stall, Closed }
 /// Two-player deterministic lockstep netplay over any reliable stream (TCP in practice).
 ///
 /// Wire format: every message is [u8 type][u16 payload length][payload]. Handshake: client Hello(version, ROM CRC, name) -> host runs
-/// a few Ping/Pong rounds to measure RTT, then Welcome(ok, delay, sprite-limit flag, InputConfig, ROM name, full save state) or a rejection;
+/// a few Ping/Pong rounds to measure RTT, then Welcome(ok, delay, sprite-limit flag, OAM-corruption flag, InputConfig, ROM name, full save state) or a rejection;
 /// client loads the state and answers Ready; host loads its own state too and both start at frame 0. In game each side sends
 /// Input(frame+delay, its local PortInput) every frame and a frame runs only once the peer's input for it has arrived. The host's
 /// pad is player 1, the client's pad (its sampler's Pad1) is player 2. Every 60 frames both sides exchange a state hash (desync detection).
 /// </summary>
 public sealed class NetplaySession : IDisposable
 {
-    public const int ProtocolVersion = 1;
+    public const int ProtocolVersion = 2;
     public const int DefaultPort = 7845;
     public const int HashInterval = 60;
     const byte MHello = 1, MWelcome = 2, MReady = 3, MInput = 4, MPause = 5, MHash = 6, MPing = 7, MPong = 8, MChat = 9, MBye = 10;
@@ -150,15 +150,15 @@ public sealed class NetplaySession : IDisposable
             int delay = opt.Delay > 0 ? Math.Clamp(opt.Delay, 1, 8) : Math.Clamp((int)Math.Ceiling(rtt / 2 / 16.7) + 1, 1, 8);
 
             var ses = new NetplaySession(s, nes, emuLock, NetplayRole.Host) { Delay = delay, PeerName = name, RttMs = rtt };
-            byte[] state; InputConfig cfg; bool sprite;
+            byte[] state; InputConfig cfg; bool sprite, oam;
             lock (emuLock)
             {
                 ses.DisableCheats();
-                state = nes.SaveState(); cfg = nes.InputConfig; sprite = nes.Ppu.RemoveSpriteLimit;
+                state = nes.SaveState(); cfg = nes.InputConfig; sprite = nes.Ppu.RemoveSpriteLimit; oam = nes.Ppu.EmulateOamCorruption;
             }
             SendRaw(s, MWelcome, Pack(w =>
             {
-                w.Write(true); w.Write((byte)delay); w.Write(sprite);
+                w.Write(true); w.Write((byte)delay); w.Write(sprite); w.Write(oam);
                 w.Write((byte)cfg.Port1); w.Write((byte)cfg.Port2); w.Write((byte)cfg.Expansion); w.Write(cfg.FourScore);
                 w.Write(opt.PlayerName); w.Write(opt.RomName); w.Write(state.Length); w.Write(state);
             }));
@@ -188,7 +188,7 @@ public sealed class NetplaySession : IDisposable
                 if (t != MWelcome) throw new NetplayException("Unexpected message from host");
                 var r = new BinaryReader(new MemoryStream(d), Encoding.UTF8);
                 if (!r.ReadBoolean()) throw new NetplayException(r.ReadString());
-                int delay = r.ReadByte(); bool sprite = r.ReadBoolean();
+                int delay = r.ReadByte(); bool sprite = r.ReadBoolean(), oam = r.ReadBoolean();
                 var cfg = new InputConfig { Port1 = (PortDevice)r.ReadByte(), Port2 = (PortDevice)r.ReadByte(), Expansion = (ExpansionDevice)r.ReadByte(), FourScore = r.ReadBoolean() };
                 string host = r.ReadString(); r.ReadString();
                 var state = r.ReadBytes(r.ReadInt32());
@@ -196,7 +196,7 @@ public sealed class NetplaySession : IDisposable
                 lock (emuLock)
                 {
                     ses.DisableCheats();
-                    nes.InputConfig = cfg; nes.Ppu.RemoveSpriteLimit = sprite;
+                    nes.InputConfig = cfg; nes.Ppu.RemoveSpriteLimit = sprite; nes.Ppu.EmulateOamCorruption = oam;
                     nes.LoadState(state);
                 }
                 SendRaw(s, MReady, Array.Empty<byte>());

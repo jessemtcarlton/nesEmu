@@ -48,4 +48,11 @@ public sealed unsafe partial class EmulatorHost
         get => Nes.Ppu.RemoveSpriteLimit;
         set { lock (EmuLock) Nes.Ppu.RemoveSpriteLimit = value; }
     }
+
+    /// <summary>Emulate the OAM row corruption real consoles show when a game turns rendering off mid-frame (one-frame sprite glitches).</summary>
+    public bool EmulateOamCorruption
+    {
+        get => Nes.Ppu.EmulateOamCorruption;
+        set { lock (EmuLock) Nes.Ppu.EmulateOamCorruption = value; }
+    }
 }
