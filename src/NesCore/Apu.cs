@@ -648,8 +648,10 @@ public sealed partial class Apu
         _lpY += dt / (rc + dt) * (y2 - _lpY);
 
         float o = (float)(_lpY * 1.8); // full-scale mix is ~1.0 peak-to-peak after DC removal
+        bool clipped = o > 1f || o < -1f;
         if (o > 1f) o = 1f; else if (o < -1f) o = -1f;
         if (DiscardOutput) return; // run-ahead speculative frame: its audio is never heard
+        if (clipped) System.Threading.Interlocked.Increment(ref _clips);
         float mag = o < 0 ? -o : o;
         if (mag > _peak) _peak = mag;
         o *= OutputGain;
@@ -690,6 +692,9 @@ public sealed partial class Apu
     [NonState] float _peak;
     /// <summary>Largest |sample| (before <see cref="OutputGain"/>) produced since the last call; resets it. Used for silence detection.</summary>
     public float TakePeak() { float p = _peak; _peak = 0; return p; }
+    [NonState] int _clips;
+    /// <summary>Output samples that went past full scale (and were clamped) since the last call; resets the count. NSF player clip light.</summary>
+    public int TakeClips() => System.Threading.Interlocked.Exchange(ref _clips, 0);
 
     public void ClearAudioBuffer() { lock (_lock) { _ringHead = _ringCount = 0; } }
 

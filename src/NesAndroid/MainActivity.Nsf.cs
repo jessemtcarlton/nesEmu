@@ -15,13 +15,14 @@ public partial class MainActivity
     const string PrefNsfRepeat = "nsf_repeat";
     NsfPlayerScreen _nsfScreen = null!;
     bool _nsfBackground, _askedNotify;
-    (byte[] data, int song, int apuMute, int chipMute, string label)? _pendingExport;
+    (byte[] data, int song, int apuMute, int chipMute, string label, double from, double to)? _pendingExport;
 
     void InitNsf(GameLayout root)
     {
         _host.NsfRepeatMode = (NsfRepeat)Math.Clamp(Store.GetInt(PrefNsfRepeat, 0), 0, 2);
         _nsfScreen = new NsfPlayerScreen(this, _host) { Visibility = ViewStates.Gone };
-        _nsfScreen.ExportRequested = StartNsfExport;
+        _nsfScreen.ExportRequested = () => StartNsfExport();
+        _nsfScreen.ExportClipRequested = (a, b) => StartNsfExport(a, b);
         _nsfScreen.RepeatChanged = r => Store.Edit()!.PutInt(PrefNsfRepeat, (int)r)!.Apply();
         root.PlayerView = _nsfScreen;
         root.AddView(_nsfScreen, root.IndexOfChild(_controls) + 1);
@@ -76,7 +77,8 @@ public partial class MainActivity
         try { StopService(new Intent(this, typeof(NsfPlaybackService))); } catch { }
     }
 
-    void StartNsfExport()
+    /// <summary>Exports the current track, or with <paramref name="fromMs"/> / <paramref name="toMs"/> just that clip (A-B).</summary>
+    void StartNsfExport(double fromMs = -1, double toMs = -1)
     {
         var p = _host.Nsf;
         if (p == null) return;
@@ -84,8 +86,9 @@ public partial class MainActivity
         string label = p.File.TrackLabel(song);
         int apu, chips;
         lock (_host.EmuLock) { apu = _host.Nes.Apu.MuteMask & 0x1F; chips = p.Mapper.ChipMuteMask; }
-        _pendingExport = (p.File.Raw, song, apu, chips, label);
-        string name = $"{(p.File.Title.Length > 0 ? p.File.Title : "nsf")} - {p.Index + 1:00} {label}.wav";
+        _pendingExport = (p.File.Raw, song, apu, chips, label, fromMs, toMs);
+        string range = toMs > fromMs && fromMs >= 0 ? $" ({NsfPlayer.FormatTime(fromMs).Replace(':', '.')}-{NsfPlayer.FormatTime(toMs).Replace(':', '.')})" : "";
+        string name = $"{(p.File.Title.Length > 0 ? p.File.Title : "nsf")} - {p.Index + 1:00} {label}{range}.wav";
         foreach (char c in System.IO.Path.GetInvalidFileNameChars()) name = name.Replace(c, '_');
         var intent = new Intent(Intent.ActionCreateDocument);
         intent.AddCategory(Intent.CategoryOpenable);
@@ -109,7 +112,7 @@ public partial class MainActivity
             try
             {
                 const int rate = 44100;
-                var samples = NsfPlayer.Render(job.data, job.song, rate, muteMask: job.apuMute, chipMute: job.chipMute);
+                var samples = NsfPlayer.Render(job.data, job.song, rate, muteMask: job.apuMute, chipMute: job.chipMute, fromMs: job.from, toMs: job.to);
                 using (var s = resolver.OpenOutputStream(uri) ?? throw new IOException("Cannot write the file"))
                     NsfPlayer.WriteWav(s, samples, rate);
                 msg = "Exported " + NsfPlayer.FormatTime(samples.Length * 1000.0 / rate) + " of \"" + job.label + "\"";

@@ -35,6 +35,172 @@ static class NsfTest
         return d;
     }
 
+    // ================================================================== scrubbing, A-B loop, clips
+    /// <summary>A tune whose pitch and RAM change on every play call, so positions are distinguishable (default length 2:30 + fade).</summary>
+    static byte[] SeekTune()
+    {
+        var init = Pokes((0x4000, 0xBF)).Append((byte)0x60);
+        byte[] play =
+        {
+            0xE6, 0x20, 0xA5, 0x20, 0x8D, 0x02, 0x40,             // INC $20; LDA $20; STA $4002
+            0xA5, 0x20, 0x4A, 0x4A, 0x4A, 0x4A, 0x4A, 0x29, 0x01, // LDA $20; LSR x5; AND #1
+            0x09, 0x08, 0x8D, 0x03, 0x40,                         // ORA #8; STA $4003
+            0xE6, 0x10, 0xD0, 0x02, 0xE6, 0x11, 0x60,             // play counter; RTS
+        };
+        return NsfFile.BuildNsf(Program((0x8000, init), (0x8100, play)), 0x8000, 0x8000, 0x8100, 1, 1, "Seek Test", "NesTest", "2026 public domain");
+    }
+
+    /// <summary>Plays from power-on until <paramref name="ms"/> of track time, then returns the next <paramref name="spanMs"/> of output and the RAM.</summary>
+    static (float[] Audio, byte[] Ram) Listen(Nes nes, NsfPlayer p, double spanMs)
+    {
+        var outp = new List<float>();
+        var buf = new float[8192];
+        nes.Apu.ClearAudioBuffer();
+        var ram = (byte[])nes.Ram.Clone();
+        double end = p.ElapsedMs + spanMs;
+        while (p.ElapsedMs < end) { nes.RunFrame(); p.Update(); int n; while ((n = nes.Apu.ReadSamples(buf)) > 0) outp.AddRange(buf.Take(n)); }
+        return (outp.ToArray(), ram);
+    }
+
+    static (Nes, NsfPlayer) NewPlayer(byte[] nsf, bool scan)
+    {
+        var (nes, _) = Load(nsf);
+        return (nes, new NsfPlayer(nes, scan));
+    }
+
+    static void PlayTo(Nes nes, NsfPlayer p, double ms) { while (p.ElapsedMs < ms) { nes.RunFrame(); p.Update(); } nes.Apu.ClearAudioBuffer(); }
+
+    static void SeekTests()
+    {
+        var tune = SeekTune();
+        // reference: straight play to 5.3 s
+        var (rn, rp) = NewPlayer(tune, false);
+        PlayTo(rn, rp, 5300);
+        var refAt = Listen(rn, rp, 500);
+        PlayTo(rn, rp, 9000);
+
+        // scan
+        var (sn, sp) = NewPlayer(tune, true);
+        var scan = sp.Scan!;
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        while (!scan.Done && sw.Elapsed.TotalSeconds < 60) Thread.Sleep(20);
+        var peaks = new List<float>(); var clips = new List<int>();
+        int buckets = scan.CopyOutline(peaks, clips);
+        Check("scan: finished", scan.Done && scan.Error == null, $"({sw.ElapsedMilliseconds} ms for {scan.ScannedMs / 1000:0.0} s of track; {scan.ScannedMs / Math.Max(1, sw.ElapsedMilliseconds):0}x real time; error {scan.Error ?? "none"})");
+        Check("scan: track end = length + fade", Math.Abs(scan.EndMs - sp.TotalMs(sp.Song)) < 40, $"(end {scan.EndMs:0} ms, total {sp.TotalMs(sp.Song)} ms)");
+        Check("scan: outline covers the track", Math.Abs(buckets - scan.EndMs / NsfTrackScan.BucketMs) <= 2 && peaks.Take(buckets - 100).Count(v => v < 0.01f) < buckets / 20,
+            $"({buckets} buckets, peak {peaks.Min():0.000}..{peaks.Max():0.000})");
+        Check("scan: snapshots usable", scan.TryGetSnapshot(long.MaxValue, out long lastSnap, out _) && lastSnap > 0);
+
+        // forward seek through a snapshot matches straight play (audio and RAM)
+        sw.Restart();
+        sp.Seek(5300);
+        long seekMs = sw.ElapsedMilliseconds;
+        var got = Listen(sn, sp, 500);
+        Check("seek forward (snapshot): same audio as playing there", got.Audio.SequenceEqual(refAt.Audio) && got.Ram.SequenceEqual(refAt.Ram),
+            $"({got.Audio.Length} vs {refAt.Audio.Length} samples, seek {seekMs} ms)");
+        // backward seek
+        PlayTo(sn, sp, 7000);
+        sp.Seek(5300);
+        got = Listen(sn, sp, 500);
+        Check("seek backward (snapshot): same audio", got.Audio.SequenceEqual(refAt.Audio) && got.Ram.SequenceEqual(refAt.Ram));
+        Check("seek: position", sp.ElapsedMs >= 5800 && sp.ElapsedMs < 5835, $"({sp.ElapsedMs:0} ms)");
+        // past the end clamps; before 0 clamps
+        sp.Seek(1e9);
+        Check("seek past the end clamps inside the track", sp.ElapsedMs < sp.TotalMs(sp.Song) + 20 && !sp.TrackFinished, $"({sp.ElapsedMs:0} ms)");
+        sp.Seek(-50);
+        Check("seek before 0 = track start", sp.ElapsedMs < 20, $"({sp.ElapsedMs:0} ms)");
+
+        // seeking to a whole second uses that second's snapshot (no long catch-up), and lands on the same frame as playing there
+        {
+            var (wn, wp) = NewPlayer(tune, false);
+            PlayTo(wn, wp, 3000);
+            var refSec = Listen(wn, wp, 300);
+            PlayTo(sn, sp, 6000);
+            sw.Restart();
+            sp.Seek(3000);
+            Check("seek to a snapshot time uses that snapshot", sp.ElapsedMs >= 3000 && sp.ElapsedMs < 3000 + 17, $"({sp.ElapsedMs:0.0} ms after the seek, {sw.ElapsedMilliseconds} ms)");
+            got = Listen(sn, sp, 300);
+            Check("seek to a snapshot time: same audio", got.Audio.SequenceEqual(refSec.Audio) && got.Ram.SequenceEqual(refSec.Ram));
+        }
+
+        // without a scan: forward by emulation, backward by restart
+        var (un, up) = NewPlayer(tune, false);
+        up.Seek(5300);
+        got = Listen(un, up, 500);
+        Check("seek forward (no scan): same audio", got.Audio.SequenceEqual(refAt.Audio) && got.Ram.SequenceEqual(refAt.Ram));
+        PlayTo(un, up, 7000);
+        up.Seek(5300);
+        got = Listen(un, up, 500);
+        Check("seek backward (no scan, restart): same audio", got.Audio.SequenceEqual(refAt.Audio) && got.Ram.SequenceEqual(refAt.Ram));
+
+        // mutes survive a snapshot seek
+        sn.Apu.MuteMask = 1; sp.Mapper.ChipMuteMask = 0;
+        sp.Seek(3000);
+        Check("seek keeps channel mutes", sn.Apu.MuteMask == 1);
+        sn.Apu.MuteMask = 0;
+
+        // A-B loop: stays inside, no fade, and loops gaplessly
+        sp.Seek(0);
+        sp.SetLoopA(1000); sp.SetLoopB(2000);
+        Check("A-B loop set", sp.Looping && sp.LoopA == 1000 && sp.LoopB == 2000);
+        sp.Seek(1000);
+        double lo = double.MaxValue, hi = 0; int samples = 0, wraps = 0; double prev = sp.ElapsedMs;
+        var buf = new float[8192];
+        for (int f = 0; f < 60 * 4; f++)
+        {
+            sn.RunFrame(); sp.Update();
+            int n; while ((n = sn.Apu.ReadSamples(buf)) > 0) samples += n;
+            double t = sp.ElapsedMs;
+            if (t < prev) wraps++;
+            prev = t; lo = Math.Min(lo, t); hi = Math.Max(hi, t);
+        }
+        Check("A-B loop: stays in [A, B + 1 frame]", lo >= 1000 - 1 && hi <= 2000 + 17 && wraps >= 3, $"({lo:0}..{hi:0} ms, {wraps} wraps)");
+        Check("A-B loop: no gap (one frame of audio per frame)", Math.Abs(samples - 4 * 44100) < 44100 * 0.03, $"({samples} samples in 4 s)");
+        Check("A-B loop: full volume", sn.Apu.OutputGain == 1f);
+        sp.SetLoopA(2500);
+        Check("setting A after B drops B", sp.LoopA == 2500 && sp.LoopB == null && !sp.Looping);
+        sp.ClearLoop();
+        sp.Start(0);
+        Check("track change clears the loop", sp.LoopA == null && sp.LoopB == null);
+
+        // clip export = that slice of the full render (apart from the 5 ms edge ramps)
+        var full = NsfPlayer.Render(tune, 0, 44100, maxMs: 4000);
+        var clipA = NsfPlayer.Render(tune, 0, 44100, fromMs: 1000, toMs: 1500);
+        int a0 = 44100, len = 22050, ramp = 44100 / 200;
+        bool same = clipA.Length == len;
+        for (int i = ramp; same && i < len - ramp; i++) same = clipA[i] == full[a0 + i];
+        Check("clip export: the A-B slice of the track", same, $"({clipA.Length} samples, expected {len})");
+        Check("clip export: ramps at the edges", clipA.Length > 2 && clipA[0] == 0f && Math.Abs(clipA[^1]) < 1e-6);
+
+        // clip light: a loud low square through the 2A03 + VRC6 clips; the basic tune does not
+        var loudInit = Pokes((0x4000, 0xBF), (0x4002, 0xFF), (0x4003, 0x0F), (0x4004, 0xBF), (0x4006, 0xFF), (0x4007, 0x0F),
+            (0x4008, 0xFF), (0x400A, 0xFF), (0x400B, 0x0F), (0x400C, 0x3F), (0x400E, 0x0F), (0x400F, 0x08),
+            (0x9000, 0x7F), (0x9001, 0xFF), (0x9002, 0x8F), (0xA000, 0x7F), (0xA001, 0xFF), (0xA002, 0x8F),
+            (0xB000, 0x3F), (0xB001, 0xFF), (0xB002, 0x8F)).Append((byte)0x60);
+        // play: swing the DMC output level between 0 and 127 every call (a full-scale step through the high-pass filters)
+        byte[] loudPlay =
+        {
+            0xA5, 0x21, 0x49, 0x7F, 0x85, 0x21, 0x8D, 0x11, 0x40, // LDA $21; EOR #$7F; STA $21; STA $4011
+            0x29, 0x0F, 0x09, 0x70, 0x8D, 0x00, 0x90, 0x8D, 0x00, 0xA0, // AND #$0F; ORA #$70; STA $9000; STA $A000 (VRC6 volumes 0 / 15)
+            0xA5, 0x21, 0x29, 0x3F, 0x8D, 0x00, 0xB0, 0x60,       // LDA $21; AND #$3F; STA $B000 (saw rate 0 / 63); RTS
+        };
+        var loud = NsfFile.BuildNsf(Program((0x8000, loudInit), (0x8100, loudPlay)), 0x8000, 0x8000, 0x8100, chips: NsfChips.Vrc6);
+        var (ln, lp) = NewPlayer(loud, false);
+        PlayTo(ln, lp, 1000);
+        var loudOut = NsfPlayer.Render(loud, 0, 44100, maxMs: 1000);
+        Check("clip light: a clipping tune counts clipped samples", lp.ClipCount > 0 && lp.LastClipMs > 0, $"({lp.ClipCount} clipped samples, peak {loudOut.Max(Math.Abs):0.000})");
+        var (qn, qp) = NewPlayer(tune, false);
+        PlayTo(qn, qp, 1000);
+        Check("clip light: a normal tune does not clip", qp.ClipCount == 0, $"({qp.ClipCount})");
+        var (cn, cp) = NewPlayer(loud, true);
+        sw.Restart();
+        while (!cp.Scan!.Done && sw.Elapsed.TotalSeconds < 60) Thread.Sleep(20);
+        cp.Scan.CopyOutline(peaks, clips);
+        Check("scan: clip marks in the outline", cp.Scan.TotalClips > 0 && clips.Take(10).Count(c => c > 0) >= 5, $"({cp.Scan.TotalClips} clipped samples)");
+        cp.StopScan();
+    }
+
     static readonly byte[] PlayCounter = { 0xE6, 0x10, 0xD0, 0x02, 0xE6, 0x11, 0x60 }; // INC $10; BNE +2; INC $11; RTS
 
     /// <summary>Basic fixture: init stores A/X/Y to $00-$02, the old $6000 to $03, marks $6000, returns early (silent) for
@@ -405,6 +571,7 @@ static class NsfTest
         }
         else Console.WriteLine("SKIP  testroms/ not found (blargg NSF builds, real tunes)");
 
+        SeekTests();
         Console.WriteLine(_fail == 0 ? "nsftest: all passed" : $"nsftest: {_fail} FAILED");
         return _fail == 0 ? 0 : 1;
     }

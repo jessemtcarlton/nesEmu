@@ -16,7 +16,9 @@ public sealed unsafe partial class EmulatorHost
 
     void NsfAfterLoad(Cartridge cart)
     {
-        Nsf = cart.IsNsf ? new NsfPlayer(Nes) { Repeat = NsfRepeatMode } : null;
+        Nsf?.StopScan();
+        // scanTracks: each track is scanned in the background (seek snapshots, the scrub bar's outline and clip marks)
+        Nsf = cart.IsNsf ? new NsfPlayer(Nes, scanTracks: true) { Repeat = NsfRepeatMode } : null;
         if (Nsf != null) Nsf.TrackChanged += () => NsfStateChanged?.Invoke();
     }
 
@@ -39,6 +41,11 @@ public sealed unsafe partial class EmulatorHost
             Nes.Apu.ReadSamples(_sampleBuf); // drop stale audio
         }
     }
+
+    /// <summary>Scrubbing: moves the current track to <paramref name="ms"/>.</summary>
+    public void NsfSeek(double ms) => NsfDo(p => p.Seek(ms));
+    /// <summary>Loop points (no audio flush).</summary>
+    public void NsfDoQuiet(Action<NsfPlayer> a) { lock (EmuLock) if (Nsf != null) a(Nsf); }
 
     public void NsfPlay(int index) { NsfDo(p => p.Start(index)); UserPaused = false; NsfStateChanged?.Invoke(); }
     public void NsfNext() { NsfDo(p => p.Next()); UserPaused = false; }

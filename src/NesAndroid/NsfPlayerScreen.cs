@@ -9,7 +9,9 @@ namespace NesAndroid;
 /// <summary>
 /// Player screen shown over the (unused) game picture while an NSF / NSFe is loaded: title / artist / copyright, the
 /// track list (playlist order, labels, lengths; tap to play), position, transport buttons (previous, play/pause, next),
-/// repeat mode, channel switches (2A03 channels + the file's expansion chips) and WAV export of the current track.
+/// repeat mode, channel switches (2A03 channels + the file's expansion chips), WAV export of the current track, a scrub
+/// bar (drag to seek; level outline and clip marks from the background scan; A-B region), A-B loop + clip export and a
+/// clip light.
 /// Refreshes itself 5x per second while visible.
 /// </summary>
 public sealed class NsfPlayerScreen : LinearLayout
@@ -19,7 +21,13 @@ public sealed class NsfPlayerScreen : LinearLayout
 
     readonly EmulatorHost _host;
     readonly TextView _title, _artist, _copyright, _info, _time;
-    readonly ProgressBar _progress;
+    readonly ScrubBar _bar;
+    readonly TextView _clipLight;
+    readonly Button _ab, _exportClip;
+    int _lastClipCount;
+    long _clipLitUntil;
+    readonly List<float> _outPeaks = new();
+    readonly List<int> _outClips = new();
     readonly ListView _list;
     readonly Button _prev, _play, _next, _repeat, _export;
     readonly LinearLayout _channels;
@@ -31,6 +39,8 @@ public sealed class NsfPlayerScreen : LinearLayout
 
     /// <summary>Asks the activity to pick a file and export the current track.</summary>
     public Action? ExportRequested;
+    /// <summary>Asks the activity to export the A-B clip (from, to in ms).</summary>
+    public Action<double, double>? ExportClipRequested;
     /// <summary>The repeat mode was changed (persist it).</summary>
     public Action<NsfRepeat>? RepeatChanged;
 
@@ -68,8 +78,15 @@ public sealed class NsfPlayerScreen : LinearLayout
         _time.SetTextColor(Color.White);
         _time.Typeface = Typeface.Monospace;
         posRow.AddView(_time, new LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent) { RightMargin = P(10), Gravity = GravityFlags.CenterVertical });
-        _progress = new ProgressBar(c, null, Android.Resource.Attribute.ProgressBarStyleHorizontal) { Max = 1000 };
-        posRow.AddView(_progress, new LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f) { Gravity = GravityFlags.CenterVertical });
+        _bar = new ScrubBar(c);
+        _bar.Scrub += (ms, final) => { _host.NsfSeek(ms); Refresh(); };
+        posRow.AddView(_bar, new LayoutParams(0, P(44), 1f) { Gravity = GravityFlags.CenterVertical });
+        _clipLight = new TextView(c) { Text = "CLIP", TextSize = 11, Gravity = GravityFlags.Center };
+        _clipLight.SetTypeface(Typeface.Default, TypefaceStyle.Bold);
+        _clipLight.SetTextColor(Color.Rgb(0x90, 0x90, 0x90));
+        _clipLight.SetBackgroundColor(Color.Rgb(0x30, 0x34, 0x3C));
+        _clipLight.SetPadding(P(6), P(3), P(6), P(3));
+        posRow.AddView(_clipLight, new LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent) { LeftMargin = P(8), Gravity = GravityFlags.CenterVertical });
         AddView(posRow, new LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent) { TopMargin = P(6) });
 
         var transport = new LinearLayout(c) { Orientation = Orientation.Horizontal };
@@ -98,7 +115,22 @@ public sealed class NsfPlayerScreen : LinearLayout
         };
         _export = new Button(c) { Text = "Export WAV…" }; _export.SetAllCaps(false);
         _export.Click += (_, _) => ExportRequested?.Invoke();
+        _ab = new Button(c) { Text = "A–B" }; _ab.SetAllCaps(false);
+        _ab.Click += (_, _) =>
+        {
+            _host.NsfDoQuiet(p =>
+            {
+                if (p.Looping) p.ClearLoop();
+                else if (p.LoopA == null) p.SetLoopA(p.ElapsedMs);
+                else p.SetLoopB(p.ElapsedMs);
+            });
+            Refresh();
+        };
+        _exportClip = new Button(c) { Text = "Export clip…", Enabled = false }; _exportClip.SetAllCaps(false);
+        _exportClip.Click += (_, _) => { if (_host.Nsf is { Looping: true } lp) ExportClipRequested?.Invoke(lp.LoopA!.Value, lp.LoopB!.Value); };
         extra.AddView(_repeat, new LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f));
+        extra.AddView(_ab, new LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 0.8f));
+        extra.AddView(_exportClip, new LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f));
         extra.AddView(_export, new LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f));
         AddView(extra, new LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent));
 
@@ -192,9 +224,21 @@ public sealed class NsfPlayerScreen : LinearLayout
             _list.SmoothScrollToPosition(idx);
         }
         double el = p.ElapsedMs, total = p.TotalMs(p.Song);
+        var scan = p.Scan;
+        if (scan is { Done: true, EndMs: > 0 }) total = Math.Max(total, scan.EndMs);
         bool loopOne = p.Repeat == NsfRepeat.One;
-        _time.Text = NsfPlayer.FormatTime(el) + (loopOne ? " / ∞" : " / " + NsfPlayer.FormatTime(total));
-        _progress.Progress = loopOne || total <= 0 ? 0 : (int)Math.Clamp(el / total * 1000, 0, 1000);
+        _time.Text = NsfPlayer.FormatTime(_bar.Dragging ? _bar.DragMs : el) + (loopOne ? " / ∞" : " / " + NsfPlayer.FormatTime(total));
+        int buckets = scan?.CopyOutline(_outPeaks, _outClips) ?? 0;
+        if (scan == null) { _outPeaks.Clear(); _outClips.Clear(); }
+        _bar.Set(total, el, p.LoopA, p.LoopB, _outPeaks, _outClips, buckets);
+        _ab.Text = p.Looping ? "Clear A–B" : p.LoopA != null ? "Set B" : "A–B";
+        _exportClip.Enabled = p.Looping;
+        long now = Java.Lang.JavaSystem.CurrentTimeMillis();
+        if (p.ClipCount < _lastClipCount) _lastClipCount = 0;
+        if (p.ClipCount > _lastClipCount) { _lastClipCount = p.ClipCount; _clipLitUntil = now + 1500; }
+        bool lit = now < _clipLitUntil;
+        _clipLight.SetBackgroundColor(lit ? Color.Rgb(0xE0, 0x30, 0x30) : Color.Rgb(0x30, 0x34, 0x3C));
+        _clipLight.SetTextColor(lit ? Color.White : Color.Rgb(0x90, 0x90, 0x90));
         string play = _host.NsfPlaying ? "⏸" : "▶";
         if (_play.Text != play) _play.Text = play;
         _syncing = true;
@@ -205,5 +249,94 @@ public sealed class NsfPlayerScreen : LinearLayout
             if (b.Checked != on) b.Checked = on;
         }
         _syncing = false;
+    }
+
+    /// <summary>Scrub bar: level outline (played part brighter), red clip marks, the A-B region, the play head; drag to seek.</summary>
+    sealed class ScrubBar : View
+    {
+        double _total = 1, _pos;
+        double? _a, _b;
+        float[] _peaks = Array.Empty<float>();
+        int[] _clips = Array.Empty<int>();
+        int _count;
+        long _lastSeek;
+        readonly Paint _paint = new() { AntiAlias = false };
+        public bool Dragging { get; private set; }
+        public double DragMs { get; private set; }
+        public event Action<double, bool>? Scrub;
+
+        public ScrubBar(Context c) : base(c) { }
+
+        public void Set(double total, double pos, double? a, double? b, List<float> peaks, List<int> clips, int count)
+        {
+            _total = Math.Max(1, total); _pos = pos; _a = a; _b = b;
+            if (count != _count) { _count = count; _peaks = peaks.ToArray(); _clips = clips.ToArray(); }
+            Invalidate();
+        }
+
+        double MsAt(float x) => Math.Clamp(x / Math.Max(1, Width), 0, 1) * _total;
+        float XAt(double ms) => (float)(Math.Clamp(ms / _total, 0, 1) * Width);
+
+        public override bool OnTouchEvent(MotionEvent? e)
+        {
+            if (e == null) return false;
+            switch (e.ActionMasked)
+            {
+                case MotionEventActions.Down:
+                    Parent?.RequestDisallowInterceptTouchEvent(true);
+                    Dragging = true; DragMs = MsAt(e.GetX()); Seek(false); return true;
+                case MotionEventActions.Move:
+                    if (!Dragging) return false;
+                    DragMs = MsAt(e.GetX()); Seek(false); return true;
+                case MotionEventActions.Up:
+                    if (!Dragging) return false;
+                    Dragging = false; DragMs = MsAt(e.GetX()); Seek(true); return true;
+                case MotionEventActions.Cancel:
+                    Dragging = false; Invalidate(); return true;
+            }
+            return base.OnTouchEvent(e);
+        }
+
+        void Seek(bool final)
+        {
+            long now = Java.Lang.JavaSystem.CurrentTimeMillis();
+            Invalidate();
+            if (!final && now - _lastSeek < 120) return; // live scrubbing, throttled
+            _lastSeek = now;
+            Scrub?.Invoke(DragMs, final);
+        }
+
+        protected override void OnDraw(Canvas canvas)
+        {
+            base.OnDraw(canvas);
+            int w = Width, h = Height;
+            float mid = h / 2f, half = h / 2f - 2;
+            _paint.Color = Color.Rgb(0x1C, 0x20, 0x28);
+            canvas.DrawRect(0, 0, w, h, _paint);
+            if (_a is double a)
+            {
+                float xa = XAt(a), xb = _b is double b && b > a ? XAt(b) : xa;
+                _paint.Color = Color.Rgb(0x30, 0x40, 0x80);
+                if (xb > xa) canvas.DrawRect(xa, 0, xb, h, _paint);
+                _paint.Color = Color.Rgb(0x70, 0x90, 0xFF);
+                canvas.DrawRect(xa - 1.5f, 0, xa + 1.5f, h, _paint);
+                if (xb > xa) canvas.DrawRect(xb - 1.5f, 0, xb + 1.5f, h, _paint);
+            }
+            float xPos = XAt(Dragging ? DragMs : _pos);
+            double bucketsPerPx = _total / NsfTrackScan.BucketMs / Math.Max(1, w);
+            for (int x = 0; x < w; x++)
+            {
+                int b0 = (int)(x * bucketsPerPx), b1 = Math.Max(b0 + 1, (int)((x + 1) * bucketsPerPx));
+                if (b0 >= _count) { _paint.Color = Color.Rgb(0x38, 0x40, 0x4C); canvas.DrawRect(x, mid - 0.5f, x + 1, mid + 0.5f, _paint); continue; }
+                float pk = 0; bool clip = false;
+                for (int i = b0; i < b1 && i < _count; i++) { pk = Math.Max(pk, _peaks[i]); clip |= _clips[i] > 0; }
+                float hh = Math.Max(1, Math.Min(1f, pk) * half);
+                _paint.Color = x < xPos ? Color.Rgb(0x60, 0xC0, 0xF0) : Color.Rgb(0x50, 0x70, 0x88);
+                canvas.DrawRect(x, mid - hh, x + 1, mid + hh, _paint);
+                if (clip) { _paint.Color = Color.Rgb(0xFF, 0x40, 0x40); canvas.DrawRect(x, 0, x + 1, 5, _paint); }
+            }
+            _paint.Color = Color.White;
+            canvas.DrawRect(xPos - 1.5f, 0, xPos + 1.5f, h, _paint);
+        }
     }
 }

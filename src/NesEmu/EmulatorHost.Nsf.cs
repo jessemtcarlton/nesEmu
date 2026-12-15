@@ -13,7 +13,9 @@ public sealed partial class EmulatorHost
 
     void NsfAfterLoad(Cartridge cart)
     {
-        Nsf = cart.IsNsf ? new NsfPlayer(Nes) { Repeat = NsfRepeatMode } : null;
+        Nsf?.StopScan();
+        // scanTracks: each track is scanned in the background (seek snapshots, the scrub bar's outline and clip marks)
+        Nsf = cart.IsNsf ? new NsfPlayer(Nes, scanTracks: true) { Repeat = NsfRepeatMode } : null;
     }
 
     /// <summary>Runs an action on the NSF player under the emulation lock (no-op without an NSF), then flushes queued audio.</summary>
@@ -26,6 +28,12 @@ public sealed partial class EmulatorHost
         }
         ClearAudio();
     }
+
+    /// <summary>Runs an action on the NSF player under the emulation lock without flushing the audio (loop points).</summary>
+    public void NsfDoQuiet(Action<NsfPlayer> a) { lock (EmuLock) if (Nsf != null) a(Nsf); }
+
+    /// <summary>Scrubbing: moves the current track to <paramref name="ms"/> (see <see cref="NsfPlayer.Seek"/>).</summary>
+    public void NsfSeek(double ms) => NsfDo(p => p.Seek(ms));
 
     public void NsfPlay(int index) { NsfDo(p => p.Start(index)); Paused = false; }
     public void NsfNext() => NsfDo(p => p.Next());

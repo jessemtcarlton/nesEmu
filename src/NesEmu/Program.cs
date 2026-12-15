@@ -558,6 +558,27 @@ static class Program
             view.RefreshNow();
             Check(host.Nsf?.Song == 1 && host.Nsf.ElapsedMs > 50, $"next track plays (song {host.Nsf?.Song}, {host.Nsf?.ElapsedMs:0} ms)");
             Console.WriteLine($"selftest: NSF player: {host.Nsf?.File.Title}, track {host.Nsf?.Index + 1}/{host.Nsf?.Order.Length}, {host.Nsf?.ElapsedMs:0} ms played, {host.Fps:0.0} fps");
+            // scrubbing + A-B loop on track 1 (3 s + 8 s fade: its background scan finishes quickly)
+            host.NsfPlay(0);
+            var scan = host.Nsf?.Scan;
+            t0.Restart();
+            while (scan is { Done: false } && t0.Elapsed.TotalSeconds < 20) Pump(50);
+            Check(scan is { Done: true, Error: null, EndMs: > 0 }, $"track scan finished ({scan?.EndMs:0} ms, error {scan?.Error ?? "none"})");
+            host.NsfSeek(2000);
+            Pump(60);
+            double at = host.Nsf?.ElapsedMs ?? -1;
+            Check(at >= 2000 && at < 2400, $"seek to 0:02 ({at:0} ms)");
+            host.NsfDoQuiet(p => { p.SetLoopA(1000); p.SetLoopB(2500); });
+            double lo = double.MaxValue, hi = 0;
+            t0.Restart();
+            while (t0.Elapsed.TotalSeconds < 2.5)
+            {
+                Pump(30);
+                double e; lock (host.EmuLock) e = host.Nsf?.ElapsedMs ?? 0; // under the lock: not mid-seek
+                lo = Math.Min(lo, e); hi = Math.Max(hi, e);
+            }
+            Check(lo >= 990 && hi <= 2550, $"A-B loop keeps the position in 1.0-2.5 s ({lo:0}..{hi:0} ms)");
+            Console.WriteLine($"selftest: NSF scrub: scan {scan?.ScannedMs:0} ms of track, seek ok, A-B loop {lo:0}..{hi:0} ms");
             host.Paused = true;
             Pump(150);
             view.RefreshNow();
