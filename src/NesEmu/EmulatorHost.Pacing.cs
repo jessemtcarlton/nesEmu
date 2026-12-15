@@ -13,6 +13,10 @@ public interface IFramePresenter
     bool CanWaitVBlank { get; }
     /// <summary>OS refresh rate of the monitor showing the view (0 = unknown).</summary>
     double RefreshHz { get; }
+    /// <summary>Variable-refresh range the monitor advertises in its EDID (HDMI 2.1 VRR / FreeSync), (0, 0) if none.</summary>
+    (double Min, double Max) VrrRange { get; }
+    /// <summary>The swap chain can present immediately (DXGI allow-tearing): needed for VRR in a window.</summary>
+    bool TearingSupported { get; }
     /// <summary>Emulation thread: draws the current Front buffer (+ overlays) and presents it; syncInterval 0 = newest frame wins at the next vblank.</summary>
     void Present(int syncInterval, bool tearing);
     /// <summary>Emulation thread: blocks until the swap chain takes the next frame (the vblank after the last present). False on timeout.</summary>
@@ -34,6 +38,16 @@ public sealed partial class EmulatorHost
     /// <summary>Auto: lock to the display's vblank when its refresh matches (DRC); Timer: always timer pacing; Vrr: timer pacing,
     /// frames presented immediately (tearing allowed) so a G-Sync / FreeSync display refreshes at the game's rate.</summary>
     public volatile SyncMode Sync;
+
+    /// <summary>The sync mode in effect: Auto becomes Vrr on a variable-refresh display (see <see cref="UpdateAutoVrr"/>).</summary>
+    public SyncMode EffectiveSync => Sync == SyncMode.Auto && AutoVrr ? SyncMode.Vrr : Sync;
+    /// <summary>Auto sync is pacing for a variable-refresh display (detected from the EDID, or from the display's refresh
+    /// changing under a vsync lock, which a VRR display does e.g. while the mouse moves).</summary>
+    public bool AutoVrr => _vrrEdid || _vrrSeen;
+    /// <summary>Why <see cref="AutoVrr"/> is on (for the menu / status bar), or null.</summary>
+    public string? AutoVrrReason { get; private set; }
+    volatile bool _vrrEdid, _vrrSeen;
+    long _vrrCheckAt; int _vrrOdd; double _dwmHzAtLock;
     /// <summary>Pacing instrumentation (null = off).</summary>
     public volatile PacingStats? Stats;
 
@@ -74,7 +88,8 @@ public sealed partial class EmulatorHost
     {
         _trStart = Stopwatch.GetTimestamp();
         var p = Presenter;
-        bool eligible = p is { Active: true, CanWaitVBlank: true } && Sync == SyncMode.Auto && speed == 100 && !ff && !netplay && !step
+        UpdateAutoVrr(p, now);
+        bool eligible = p is { Active: true, CanWaitVBlank: true } && EffectiveSync == SyncMode.Auto && speed == 100 && !ff && !netplay && !step
                         && !IsRewinding && FrameSkip <= 0 && now >= _vsyncBadUntil;
         if (p != null && p.RefreshHz > 0) _pacer.Vsync.Nominal = p.RefreshHz;
         _pacer.Update(eligible, GameFps);
@@ -98,6 +113,46 @@ public sealed partial class EmulatorHost
     static void DrainVBlankSignals(IFramePresenter p)
     {
         for (int i = 0; i < 100_000 && p.WaitForVBlank(0); i++) { }
+    }
+
+    /// <summary>
+    /// Auto sync on a variable-refresh display: locking to its "vblank" does not work there - the refresh follows what is
+    /// presented (Windows raises it while the mouse cursor moves), so the locked loop misses frames (57-58 fps, audio
+    /// dips) whenever it changes. Such displays get VRR pacing instead (timer-paced, presented at once; the display
+    /// follows the game's 60.1 Hz). Detected (1) from the EDID's VRR range, if it covers the game's rate and the swap
+    /// chain can present immediately, or (2) at run time: while vsync-locked, DWM's refresh drifts more than 5% away from
+    /// the rate it had when the lock started on two checks 0.5 s apart. (2) sticks for the session.
+    /// </summary>
+    void UpdateAutoVrr(IFramePresenter? p, long now)
+    {
+        if (p is not { Active: true }) return;
+        var (min, max) = p.VrrRange;
+        bool edid = p.TearingSupported && max > 0 && min <= GameFps + 0.5 && GameFps <= max;
+        if (edid != _vrrEdid)
+        {
+            _vrrEdid = edid;
+            if (edid) { AutoVrrReason = $"variable-refresh display ({min:0}-{max:0} Hz)"; if (Sync == SyncMode.Auto) Notice?.Invoke("Sync: " + AutoVrrReason + " - using VRR pacing"); }
+            else if (!_vrrSeen) AutoVrrReason = null;
+        }
+        if (_vrrEdid || _vrrSeen || Sync != SyncMode.Auto || !p.TearingSupported) return;
+        if (!_pacer.Locked) { _dwmHzAtLock = 0; _vrrOdd = 0; return; }
+        if (now < _vrrCheckAt) return;
+        _vrrCheckAt = now + Stopwatch.Frequency / 2;
+        if (!DisplayTiming.DwmVBlank(out _, out _, out double hz) || hz <= 0) return;
+        if (_dwmHzAtLock == 0)
+        {
+            // only trust DWM's clock if it matches this window's monitor when the lock starts (multi-monitor: it may not)
+            _dwmHzAtLock = Math.Abs(hz - p.RefreshHz) < p.RefreshHz * 0.01 ? hz : -1;
+            return;
+        }
+        if (_dwmHzAtLock < 0) return;
+        _vrrOdd = Math.Abs(hz - _dwmHzAtLock) > _dwmHzAtLock * 0.05 ? _vrrOdd + 1 : 0;
+        if (_vrrOdd >= 2)
+        {
+            _vrrSeen = true;
+            AutoVrrReason = $"display refresh changes on its own ({_dwmHzAtLock:0} -> {hz:0} Hz): variable refresh";
+            Notice?.Invoke("Sync: " + AutoVrrReason + " - using VRR pacing");
+        }
     }
 
     void IdlePacing()
@@ -127,9 +182,10 @@ public sealed partial class EmulatorHost
     {
         var p = Presenter;
         if (p is not { Active: true }) return;
-        if (!lockedFrame && faster && Sync != SyncMode.Vrr && !p.WaitForVBlank(0)) return;
+        var sync = EffectiveSync;
+        if (!lockedFrame && faster && sync != SyncMode.Vrr && !p.WaitForVBlank(0)) return;
         long t0 = Stopwatch.GetTimestamp();
-        p.Present(lockedFrame ? _pacer.Interval : 0, Sync == SyncMode.Vrr);
+        p.Present(lockedFrame ? _pacer.Interval : 0, sync == SyncMode.Vrr);
         _trPresent = Stopwatch.GetTimestamp(); // absolute QPC: comparable with DWM vblank times
         _trPresentUs = (int)Math.Min(1 << 20, (_trPresent - t0) * 1000000 / Stopwatch.Frequency);
         Stats?.Present(_trPresent / (double)Stopwatch.Frequency);

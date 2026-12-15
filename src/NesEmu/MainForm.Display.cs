@@ -54,7 +54,7 @@ public sealed partial class MainForm
         rend.DropDownItems.Add(_rendD3d);
         rend.DropDownItems.Add(_rendGdi);
         rend.DropDownItems.Add(new ToolStripSeparator());
-        foreach (var (m, name) in new[] { (EmulatorHost.SyncMode.Auto, "Sync: lock to display refresh (vsync + audio rate control)"),
+        foreach (var (m, name) in new[] { (EmulatorHost.SyncMode.Auto, SyncAutoText),
                                           (EmulatorHost.SyncMode.Timer, "Sync: timer (no vsync lock)"),
                                           (EmulatorHost.SyncMode.Vrr, "Sync: variable refresh (G-Sync / FreeSync)") })
         {
@@ -63,9 +63,12 @@ public sealed partial class MainForm
             _syncItems[m] = it;
             rend.DropDownItems.Add(it);
         }
+        rend.DropDownOpening += (_, _) => RefreshDisplayChecks(); // the Auto item shows what auto-detection chose
         view.DropDownItems.Add(rend);
         RefreshDisplayChecks();
     }
+
+    const string SyncAutoText = "Sync: automatic - lock to display refresh (vsync + audio rate control; VRR pacing on variable-refresh displays)";
 
     void AddScreenshotMenu(ToolStripMenuItem file)
     {
@@ -91,6 +94,8 @@ public sealed partial class MainForm
         _rendD3d.Checked = _display.GpuActive;
         _rendGdi.Checked = !_display.GpuActive;
         foreach (var (m, it) in _syncItems) { it.Checked = m == Host.Sync; it.Enabled = _display.GpuActive; }
+        if (_syncItems.TryGetValue(EmulatorHost.SyncMode.Auto, out var auto))
+            auto.Text = Host.AutoVrr && Host.AutoVrrReason is { } why ? $"Sync: automatic - {why}, VRR pacing" : SyncAutoText;
     }
 
     /// <summary>Applies a change to a copy of the display options, then stores, persists on exit and redraws.</summary>

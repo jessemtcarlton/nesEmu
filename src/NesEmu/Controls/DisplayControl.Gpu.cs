@@ -38,6 +38,7 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
     volatile bool _gpuDirty = true, _surfaceShown, _minimized;
     volatile int _viewW, _viewH;
     double _refreshHz;
+    (double Min, double Max) _vrrRange;
     readonly GpuFrame _gf = new();
     readonly FrameFilter _gpuFilter = new();
     readonly ushort[] _gpuIdx = new ushort[Ppu.Width * Ppu.Height];
@@ -97,7 +98,7 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
     /// <summary>Refresh rate of the monitor the view is on (call after moves / display changes).</summary>
     public void UpdateRefresh()
     {
-        if (IsHandleCreated) _refreshHz = DisplayTiming.RefreshRate(Handle);
+        if (IsHandleCreated) { _refreshHz = DisplayTiming.RefreshRate(Handle); _vrrRange = DisplayTiming.VrrRange(Handle); }
         var f = FindForm();
         _minimized = f != null && f.WindowState == FormWindowState.Minimized;
     }
@@ -128,6 +129,8 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
     bool IFramePresenter.Active => _gpu != null && _surfaceShown;
     bool IFramePresenter.CanWaitVBlank => _gpu != null && _surfaceShown && !_minimized && _viewW > 0 && _viewH > 0;
     double IFramePresenter.RefreshHz => _refreshHz;
+    (double Min, double Max) IFramePresenter.VrrRange => _vrrRange;
+    bool IFramePresenter.TearingSupported => _gpu?.TearingSupported ?? false;
     bool IFramePresenter.WaitForVBlank(int timeoutMs) => _gpu?.WaitForVBlank(timeoutMs) ?? false;
 
     void IFramePresenter.PresentIfDirty()

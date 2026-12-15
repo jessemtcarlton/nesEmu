@@ -139,10 +139,13 @@ static class Program
         new Thread(() => { Thread.Sleep((int)(secs * 1000) + 60000); Console.Error.WriteLine("pacing: hard timeout"); Environment.Exit(3); }) { IsBackground = true }.Start();
         form.Show();
         Pump(300);
+        // test-only: NES_PACING_RUNAHEAD=n, NES_PACING_REWIND=0|1 reproduce a user's run-ahead / rewind settings
+        if (int.TryParse(Environment.GetEnvironmentVariable("NES_PACING_RUNAHEAD"), out int ra)) host.RunAhead = ra;
+        if (Environment.GetEnvironmentVariable("NES_PACING_REWIND") is { Length: > 0 } rw) host.RewindEnabled = rw != "0";
         try { host.LoadRom(rom); } catch (Exception ex) { Console.Error.WriteLine("pacing: load failed: " + ex.Message); return 1; }
         host.SpeedPercent = 100;
         var view = form.GameView;
-        Pump(4000); // settle: refresh measurement, audio queue, DRC
+        Pump(int.TryParse(Environment.GetEnvironmentVariable("NES_PACING_SETTLE"), out int settle) ? settle : 4000); // settle: refresh measurement, audio queue, DRC
         var gpu = view.Gpu;
         Vortice.DXGI.FrameStatistics fs0 = default, fs1 = default;
         bool dxgi = gpu != null && gpu.GetStats(out fs0);
@@ -182,7 +185,7 @@ static class Program
         int expected = Math.Max(1, host.PacingInterval);
         var res = stats.Analyze(hz, expected, phase);
         Console.WriteLine("pacing: displays: " + DisplayTiming.Describe());
-        Console.WriteLine($"pacing: renderer {view.RendererName}, sync {host.Sync}, locked {100.0 * lockedSamples / Math.Max(1, samples):0}% of the time (N={host.PacingInterval}), refresh {hz:0.0000} Hz (measured {host.MeasuredRefreshHz:0.0000}, DWM {dwmHz:0.0000})");
+        Console.WriteLine($"pacing: renderer {view.RendererName}, sync {host.Sync} (effective {host.EffectiveSync}{(host.AutoVrrReason is { } vr ? ": " + vr : "")}), locked {100.0 * lockedSamples / Math.Max(1, samples):0}% of the time (N={host.PacingInterval}), refresh {hz:0.0000} Hz (measured {host.MeasuredRefreshHz:0.0000}, DWM {dwmHz:0.0000})");
         Console.WriteLine("pacing: " + res);
         if (dxgi)
         {
