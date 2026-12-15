@@ -14,6 +14,7 @@ using NesCore;
 //   NesTest nsftest [--root <dir with testroms/>]                  (NSF/NSFe/NSF2 player: fixtures + blargg NSF builds)
 //   NesTest testsuite [--root <dir with testroms/>] [--serial]     (every machine-checkable test ROM, CI summary)
 //   NesTest ratest [--verbose]                                     (RetroAchievements runtime port vs rcheevos test vectors, hash, client)
+//   NesTest scoreboard [--root <dir with testroms/>] [--mesen <Mesen.exe>] [--out md]   (docs/accuracy/scoreboard.md, see Scoreboard.cs)
 
 Limits.Init();
 
@@ -92,6 +93,8 @@ return args.Length == 0 ? Usage() : args[0] switch
     "nsftest" => NsfTest.Run(args),
     "nsfprobe" => NsfTest.Probe(args),
     "testsuite" => TestSuite.Run(args, (rom, frames) => RunBlargg(rom, frames, null)),
+    "scoreboard" => Scoreboard.Run(args, (rom, frames) => RunBlargg(rom, frames, null)),
+    "mesenshot" => Scoreboard.MesenShot(args),
     _ => Usage(),
 };
 

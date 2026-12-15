@@ -11,7 +11,8 @@ using NesCore;
 // Missing ROM directories are reported as SKIP (testroms/ is not part of the repository).
 static class TestSuite
 {
-    record Group(string Name, string[] Paths, bool Pal = false);
+    /// <param name="Screen">Scoreboard suite whose on-screen rule decides the result (instead of RunBlargg).</param>
+    record Group(string Name, string[] Paths, bool Pal = false, string? Screen = null);
 
     static readonly Group[] Groups =
     {
@@ -49,9 +50,18 @@ static class TestSuite
         new("nes_instr_test", new[] { "nes_instr_test/rom_singles" }),
         new("read_joy3", new[] { "read_joy3/thorough_test.nes" }),
         new("pal_apu_tests (PAL)", new[] { "pal_apu_tests" }, Pal: true),
+        // ---- other test ROMs (testroms/SOURCES.md)
+        new("ppu_sprite_hit", new[] { "ppu_sprite_hit/rom_singles" }),
+        new("ppu_sprite_overflow", new[] { "ppu_sprite_overflow/rom_singles" }),
+        new("cpu_flag_concurrency", new[] { "cpu_flag_concurrency/test_cpu_flag_concurrency.nes" }),
+        new("holy_mapperel", new[] { "holy_mapperel" }, Screen: "holy_mapperel"),
+        new("saxtest", new[] { "heemin_famicom_tests/saxtest/saxtest.nes" }, Screen: "saxtest"),
+        new("n163_rammirroringtest", new[] { "heemin_famicom_tests/n163_rammirroringtest/n163_rammirroringtest.nes" }, Screen: "n163_rammirroringtest"),
     };
 
     /// <summary>ROM file name (or AccuracyCoin test name) -> why it is expected to fail.</summary>
+    public static IReadOnlyDictionary<string, string> KnownFailures => Known;
+
     static readonly Dictionary<string, string> Known = new(StringComparer.OrdinalIgnoreCase)
     {
         ["6-MMC3_alt.nes"] = "MMC3 rev A IRQ behaviour (we emulate the common rev B)",
@@ -102,7 +112,11 @@ static class TestSuite
             Cartridge.ForceRegion = g.Pal ? Region.Pal : null; // static: PAL groups run with the same setting for all ROMs
             void One(int i)
             {
-                try { var (ok, text) = runBlargg(roms[i], 60 * 60); res[i] = (roms[i], ok, text); }
+                try
+                {
+                    if (g.Screen != null) { var r = Scoreboard.RunScreen(Scoreboard.Suites.First(x => x.Name == g.Screen), roms[i]); res[i] = (roms[i], r.Pass, r.Detail); }
+                    else { var (ok, text) = runBlargg(roms[i], 60 * 60); res[i] = (roms[i], ok, text); }
+                }
                 catch (Exception e) { res[i] = (roms[i], false, e.GetType().Name + ": " + e.Message); }
             }
             if (serial) for (int i = 0; i < roms.Count; i++) One(i);
@@ -145,7 +159,7 @@ static class TestSuite
     }
 
     /// <summary>nestest.nes in automation mode ($C000) compared line by line with nestest.log (PC, registers, CPU cycle).</summary>
-    static bool NesTestLog(string romPath, string logPath, out string why)
+    public static bool NesTestLog(string romPath, string logPath, out string why)
     {
         var nes = new Nes();
         nes.LoadCartridge(Cartridge.Load(nes, romPath));
