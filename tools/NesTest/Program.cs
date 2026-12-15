@@ -12,6 +12,7 @@ using NesCore;
 //   NesTest audiotest                                               (poke expansion-audio chips, check frequencies)
 //   NesTest accuracycoin <AccuracyCoin.nes> [--quiet] [--only <name>] [--shot out.png]   (all AccuracyCoin tests)
 //   NesTest testsuite [--root <dir with testroms/>] [--serial]     (every machine-checkable test ROM, CI summary)
+//   NesTest ratest [--verbose]                                     (RetroAchievements runtime port vs rcheevos test vectors, hash, client)
 
 Limits.Init();
 
@@ -83,6 +84,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "hdpacktest" => HdPackTest.Run(args),
     "accuracycoin" => AccuracyCoinTest.Run(args),
     "revisiontest" => RevisionTest.Run(args, (rom, frames) => RunBlargg(rom, frames, null)),
+    "ratest" => global::NesTest.RaTest.Run(args),
     "libtest" => LibraryTest.Run(args),
     "frontendtest" => FrontendTest.Run(args),
     "testsuite" => TestSuite.Run(args, (rom, frames) => RunBlargg(rom, frames, null)),

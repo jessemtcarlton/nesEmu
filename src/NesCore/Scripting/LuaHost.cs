@@ -15,6 +15,9 @@ public class LuaEnvironment
     public virtual void StateLoaded() { }
     /// <summary>Returns null when loading a save state from a script is allowed, otherwise the reason.</summary>
     public virtual string? StateLoadBlocked() => null;
+    /// <summary>Returns null when scripts may write memory / set input (memory.write*, joypad.set), otherwise the reason
+    /// (RetroAchievements hardcore mode).</summary>
+    public virtual string? WriteBlocked() => null;
     /// <summary>Currently loaded ROM's file name without extension (emu.romname()).</summary>
     public virtual string RomName => "";
     /// <summary>The active movie / TAS editor project (movie.* functions), or null.</summary>

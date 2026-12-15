@@ -43,6 +43,7 @@ public sealed unsafe partial class EmulatorHost
     public void StartMoviePlayback(Movie movie, bool readOnly, Action<byte[]>? sinkForRerecord)
     {
         if (Netplay != null) throw new InvalidOperationException("Not available during netplay");
+        if (Hardcore) throw new InvalidOperationException("Movie playback is disabled in RetroAchievements hardcore mode");
         InitMovies();
         lock (EmuLock)
         {

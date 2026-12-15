@@ -137,12 +137,14 @@ public sealed partial class EmulatorHost : IDisposable
             if (!File.Exists(path)) throw new FileNotFoundException("Slot " + slot + " is empty");
             if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
             if (Tas != null) throw new InvalidOperationException("Save states cannot be loaded in the TAS editor (use its branches)");
+            if (HardcoreBlocks("Loading save states")) throw new InvalidOperationException("Loading save states is disabled in RetroAchievements hardcore mode");
             var marker = ReadMarker(path);
             var why = Movies.ValidateLoad(marker);
             if (why != null) throw new InvalidOperationException(why);
             Nes.LoadState(File.ReadAllBytes(path));
             Movies.CommitLoad(marker);
             ResetRewind();
+            Achievements?.OnStateLoaded(); // softcore: hit counts restart on the loaded timeline
             lock (FrontLock) { Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4); CopyFrontExtras(); HdValid = false; }
         }
         ClearAudio();
@@ -191,13 +193,15 @@ public sealed partial class EmulatorHost : IDisposable
             Interlocked.Exchange(ref FramesRun, 0);
         }
         ClearAudio();
+        AchievementsRomLoaded();
     }
 
     public void SetInputConfig(InputConfig cfg) { lock (EmuLock) Nes.InputConfig = cfg; }
-    public void Reset() { lock (EmuLock) if (Nes.IsLoaded && ResetAllowed(false)) Nes.Reset(); }
-    public void PowerCycle() { lock (EmuLock) if (Nes.IsLoaded && ResetAllowed(true)) Nes.PowerOn(); }
-    public void Poke(ushort addr, byte value) { lock (EmuLock) if (Nes.IsLoaded) Nes.Poke(addr, value); }
-    public void StepFrame() => Interlocked.Exchange(ref _stepReq, 1);
+    public void Reset() { lock (EmuLock) if (Nes.IsLoaded && ResetAllowed(false)) { Nes.Reset(); Achievements?.Reset(); } }
+    public void PowerCycle() { lock (EmuLock) if (Nes.IsLoaded && ResetAllowed(true)) { Nes.PowerOn(); Achievements?.Reset(); } }
+    /// <summary>Debugger / memory-editor write (refused in RetroAchievements hardcore mode).</summary>
+    public void Poke(ushort addr, byte value) { if (HardcoreBlocks("Memory editing")) return; lock (EmuLock) if (Nes.IsLoaded) Nes.Poke(addr, value); }
+    public void StepFrame() { if (HardcoreBlocks("Frame advance")) return; Interlocked.Exchange(ref _stepReq, 1); }
 
     void Loop()
     {
@@ -225,6 +229,9 @@ public sealed partial class EmulatorHost : IDisposable
             bool ff = np == null && (_input.FastForwardHeld || FastForwardLocked);
             IsFastForwarding = ff;
             int speed = np != null ? 100 : ff ? FastForwardPercent : SpeedPercent;
+            bool hardcore = Hardcore;
+            if (hardcore && speed is > 0 and < 100) speed = 100; // RetroAchievements hardcore: no slow motion (fast-forward is allowed)
+            Nes.Cheats.Blocked = hardcore;
             ChoosePacing(speed, ff, np != null, step, sw.ElapsedTicks); // vsync-locked or timer pacing for this frame (EmulatorHost.Pacing.cs)
             bool frameDone = true;
             PortInput netInput = default;
@@ -258,6 +265,8 @@ public sealed partial class EmulatorHost : IDisposable
                         {
                             if (tas != null) tas.AfterFrame(Nes); else if (np == null) Movies.AfterFrame(Nes); // lag log, greenzone
                             Lua.AfterFrame();
+                            // RetroAchievements: real frames only (run-ahead's speculative frames were rolled back above)
+                            AchievementsFrame(tas != null || Movies.Mode == MovieMode.Playing);
                         }
                         if (np != null) np.EndFrame();
                         else if (frameDone && !Movies.Active && tas == null) RewindCapture();

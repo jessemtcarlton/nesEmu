@@ -19,14 +19,14 @@ public sealed partial class EmulatorHost
 
     void RewindCapture()
     {
-        if (!RewindEnabled) { _rewind = null; return; }
+        if (!RewindEnabled || Hardcore) { _rewind = null; return; }
         (_rewind ??= new RewindBuffer()).Capture(Nes);
     }
 
     /// <summary>If rewind is held, steps back one frame and returns true (caller must skip normal emulation).</summary>
     bool RewindTick()
     {
-        bool want = RewindEnabled && _rewind != null && !Paused && _input.RewindHeld;
+        bool want = RewindEnabled && _rewind != null && !Paused && _input.RewindHeld && !Hardcore;
         if (want)
         {
             _rewind!.StepBack(Nes);   // false = at oldest snapshot: just keep showing it
@@ -34,7 +34,7 @@ public sealed partial class EmulatorHost
             IsRewinding = _wasRewinding = true;
             return true;
         }
-        if (_wasRewinding) { _wasRewinding = IsRewinding = false; ClearAudio(); }
+        if (_wasRewinding) { _wasRewinding = IsRewinding = false; ClearAudio(); Achievements?.OnStateLoaded(); }
         return false;
     }
 }

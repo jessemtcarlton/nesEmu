@@ -93,6 +93,12 @@ public sealed class Settings
     /// <summary>Save sync folder (File > Battery Save > Sync folder): battery saves and save states are mirrored both ways with this
     /// folder (e.g. inside Google Drive / OneDrive / Syncthing), newest wins; the Android app can share the same folder. Null = off.</summary>
     public string? SyncFolder { get; set; }
+    /// <summary>RetroAchievements: account name and API token from the last login (the password is never stored), hardcore
+    /// mode, and the unlock sound.</summary>
+    public string RaUser { get; set; } = "";
+    public string RaToken { get; set; } = "";
+    public bool RaHardcore { get; set; }
+    public bool RaSound { get; set; } = true;
 
     /// <summary>Game library window (folder, favourites, play history, layout), see LibraryForm.</summary>
     public LibrarySettings Library { get; set; } = new();
@@ -115,6 +121,8 @@ public sealed class Settings
     /// <summary>Save sync bookkeeping (NesCore.Sync.SyncManifest) and downloaded box art (NesCore.Library.BoxArtCache).</summary>
     public static string SyncManifestPath => Path.Combine(Dir, "sync-manifest.tsv");
     public static string BoxArtDir => Path.Combine(Dir, "boxart");
+    /// <summary>RetroAchievements: offline unlock queue and badge image cache.</summary>
+    public static string AchievementsDir => Path.Combine(Dir, "achievements");
 
     /// <summary>Indented; '+' and quotes in binding texts ("Pad Back+RB") written as they are, not \u escapes.</summary>
     public static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };

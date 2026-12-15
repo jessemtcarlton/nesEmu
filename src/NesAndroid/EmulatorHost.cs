@@ -200,6 +200,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             new Span<uint>(_pix, W * H).Clear();
             _redraw = true;
         }
+        AchievementsRomLoaded(cart.Image);
     }
 
     string StateFile(int slot) => System.IO.Path.Combine(_saveDir, (SaveBase ?? "rom") + ".ss" + slot);
@@ -245,6 +246,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             var f = StateFile(slot);
             if (!File.Exists(f)) return false;
             if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
+            if (Hardcore) throw new InvalidOperationException("Loading save states is disabled in RetroAchievements hardcore mode");
             var marker = ReadMarker(f);
             var why = Movies.ValidateLoad(marker);
             if (why != null) throw new InvalidOperationException(why);
@@ -252,17 +254,19 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             Movies.CommitLoad(marker);
             ResetRewind();
             if (_hd != null) _hd.Capture.Valid = false; // the recording is of the frame before the load
+            Achievements?.OnStateLoaded(); // softcore: hit counts restart on the loaded timeline
             ConvertFrame();
             _redraw = true;
             return true;
         }
     }
 
-    public void Reset() { lock (EmuLock) if (Nes.IsLoaded && ResetAllowed(false)) Nes.Reset(); }
+    public void Reset() { lock (EmuLock) if (Nes.IsLoaded && ResetAllowed(false)) { Nes.Reset(); Achievements?.Reset(); } }
 
     /// <summary>Debug: runs exactly one frame (call while paused) and refreshes the game surface.</summary>
     public void StepFrame()
     {
+        if (HardcoreBlocks("Frame advance")) return;
         lock (EmuLock)
         {
             if (!Nes.IsLoaded) return;
@@ -495,6 +499,9 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             var np = Netplay;
             bool ff = np == null && _input.FastForwardHeld, present;
             int speed = np != null ? 100 : ff ? FastForwardPercent : SpeedPercent; // 0 = unlimited
+            bool hardcore = Hardcore;
+            if (hardcore && speed is > 0 and < 100) speed = 100; // RetroAchievements hardcore: no slow motion (fast-forward is fine)
+            Nes.Cheats.Blocked = hardcore;
             ChoosePacing(speed, ff, np != null, Stopwatch.GetTimestamp()); // vsync-locked or timer pacing (EmulatorHost.Pacing.cs)
             bool frameDone = true;
             PortInput netIn = default;
@@ -516,7 +523,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                     {
                         if (np != null) Nes.ApplyInput(netIn); else ApplyHostInput();
                         frameDone = RunHostFrame(np != null, speed); // real frame + run-ahead (EmulatorHost.RunAhead.cs)
-                        if (frameDone) { if (np == null) Movies.AfterFrame(Nes); Lua.AfterFrame(); FramesRun++; } // movie lag log (TAS), as on desktop
+                        if (frameDone) { if (np == null) Movies.AfterFrame(Nes); Lua.AfterFrame(); FramesRun++; AchievementsFrame(); } // movie lag log (TAS), as on desktop
                         if (np != null) np.EndFrame();
                         else if (frameDone && !Movies.Active) RewindCapture();
                         FdsTick();

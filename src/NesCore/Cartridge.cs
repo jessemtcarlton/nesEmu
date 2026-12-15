@@ -46,6 +46,8 @@ public sealed partial class Cartridge
     [NonState] public string? PatchedWith;
     /// <summary>Set when an automatically found patch could not be applied (the ROM was loaded unpatched).</summary>
     [NonState] public string? PatchWarning;
+    /// <summary>The ROM image as loaded (unzipped, patched, header included) - what RetroAchievements hashes. Set by Load.</summary>
+    [NonState] public byte[]? Image;
 
     public static Cartridge Load(Nes nes, string path)
         => Load(nes, File.ReadAllBytes(path), path);
@@ -75,6 +77,7 @@ public sealed partial class Cartridge
         }
         var c = FdsDisk.LooksLikeDisk(data, fileName) ? FromFds(nes, data, FdsBios.Find(fileName), fileName) : FromBytes(nes, data);
         c.PatchedWith = patched; c.PatchWarning = warn;
+        c.Image = data;
         c.Path = fileName;
         if (ForceRegion != null) c.Region = ForceRegion.Value; // a forced region (including NTSC) beats the file-name tag
         else if (c.Region == Region.Ntsc && NameSaysPal(System.IO.Path.GetFileNameWithoutExtension(fileName))) c.Region = Region.Pal;

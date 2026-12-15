@@ -56,6 +56,7 @@ public sealed partial class MainForm : Form
         Controls.Add(_display);
         BuildMenu();
         InitTas();
+        InitAchievements();
         Controls.Add(_menu);
         InitStatusBar();
         MainMenuStrip = _menu;
@@ -232,17 +233,19 @@ public sealed partial class MainForm : Form
         view.DropDownItems.Add(BuildHdPackMenu()); // MainForm.HdPack.cs
 
         var tools = new ToolStripMenuItem("&Tools");
-        tools.DropDownItems.Add(new ToolStripMenuItem("&Cheats...", null, (_, _) => { using var f = new CheatsForm(Host); f.ShowDialog(this); }));
-        tools.DropDownItems.Add(new ToolStripMenuItem("&RAM Search...", null, (_, _) => ShowRamSearch()) { ShortcutKeys = Keys.Control | Keys.F });
-        tools.DropDownItems.Add(new ToolStripMenuItem("&Lua Script Window...", null, (_, _) => ShowLua()) { ShortcutKeys = Keys.Control | Keys.L });
-        _tasItem = new ToolStripMenuItem("&TAS Editor...", null, (_, _) => ShowTasEditor());
+        tools.DropDownItems.Add(BuildAchievementsMenu());
+        tools.DropDownItems.Add(new ToolStripSeparator());
+        tools.DropDownItems.Add(new ToolStripMenuItem("&Cheats...", null, (_, _) => { if (HardcoreBlocked("Cheats")) return; using var f = new CheatsForm(Host); f.ShowDialog(this); }));
+        tools.DropDownItems.Add(new ToolStripMenuItem("&RAM Search...", null, (_, _) => { if (!HardcoreBlocked("RAM search")) ShowRamSearch(); }) { ShortcutKeys = Keys.Control | Keys.F });
+        tools.DropDownItems.Add(new ToolStripMenuItem("&Lua Script Window...", null, (_, _) => { if (!HardcoreBlocked("Lua scripting")) ShowLua(); }) { ShortcutKeys = Keys.Control | Keys.L });
+        _tasItem = new ToolStripMenuItem("&TAS Editor...", null, (_, _) => { if (!HardcoreBlocked("The TAS editor")) ShowTasEditor(); });
         tools.DropDownItems.Add(_tasItem);
 
         var dbg = new ToolStripMenuItem("&Debug");
-        dbg.DropDownItems.Add(new ToolStripMenuItem("&Debugger...", null, (_, _) => ShowDebugger()) { ShortcutKeys = Keys.Control | Keys.D });
-        dbg.DropDownItems.Add(new ToolStripMenuItem("&Code/Data Logger...", null, (_, _) => ShowCdl()));
+        dbg.DropDownItems.Add(new ToolStripMenuItem("&Debugger...", null, (_, _) => { if (!HardcoreBlocked("The debugger")) ShowDebugger(); }) { ShortcutKeys = Keys.Control | Keys.D });
+        dbg.DropDownItems.Add(new ToolStripMenuItem("&Code/Data Logger...", null, (_, _) => { if (!HardcoreBlocked("The code/data logger")) ShowCdl(); }));
         dbg.DropDownItems.Add(new ToolStripSeparator());
-        dbg.DropDownItems.Add(new ToolStripMenuItem("&Memory Viewer", null, (_, _) => ShowMemory()));
+        dbg.DropDownItems.Add(new ToolStripMenuItem("&Memory Viewer", null, (_, _) => { if (!HardcoreBlocked("The memory viewer")) ShowMemory(); }));
         dbg.DropDownItems.Add(new ToolStripMenuItem("&Pattern Tables && Sprites", null, (_, _) => ShowPatterns()));
         dbg.DropDownItems.Add(new ToolStripMenuItem("&Nametable (Background) Viewer", null, (_, _) => ShowNametables()));
         dbg.DropDownItems.Add(new ToolStripMenuItem("CPU / PPU &Status", null, (_, _) => ShowStatus()));
@@ -365,6 +368,7 @@ public sealed partial class MainForm : Form
 
     void SetSpeed(int pct)
     {
+        if (pct is > 0 and < 100 && HardcoreBlocked("Slow motion")) return;
         if (pct is > 0 and < 100) _slowMoPct = pct;
         Host.SpeedPercent = _settings.Speed = pct;
         UpdateSpeedChecks();
@@ -556,6 +560,7 @@ public sealed partial class MainForm : Form
         {
             t += " - " + (_gameName.Length > 0 ? _gameName : Host.RomName);
             if (Host.Paused) t += " [paused]"; else t += $" [{Host.Fps:0.0} fps]";
+            if (Host.Hardcore) t += " [RetroAchievements hardcore]";
             if (Host.IsRewinding) t += " [rewinding]";
         }
         if (Text != t) Text = t;

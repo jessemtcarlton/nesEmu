@@ -160,6 +160,7 @@ public partial class MainActivity : Activity
         LoadConsolePrefs();
         _host.ApplyDisplay(DisplayPrefs.Load(this));
         _host.Error += msg => RunOnUiThread(() => Toast.MakeText(this, msg, ToastLength.Long)!.Show());
+        InitAchievements();
 
         float d = Resources!.DisplayMetrics!.Density;
         var root = new GameLayout(this);
@@ -296,6 +297,7 @@ public partial class MainActivity : Activity
         if (NesAndroid.Debug.DebugHub.Host == _host) NesAndroid.Debug.DebugHub.Host = null;
         GamepadInput.HotkeyPressed = null; GamepadInput.PadUsed = null;
         _host.Stop();
+        _host.Achievements?.Dispose();
         base.OnDestroy();
     }
 

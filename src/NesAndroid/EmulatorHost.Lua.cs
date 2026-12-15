@@ -19,7 +19,9 @@ public sealed unsafe partial class EmulatorHost
         public override bool Paused { get => _h.UserPaused; set => _h.UserPaused = value; }
         public override int SpeedPercent { get => _h.SpeedPercent; set => _h.SpeedPercent = value; }
         public override string RomName => _h.RomName ?? "";
-        public override string? StateLoadBlocked() => _h.Movies.Active ? "not available while a movie is recording or playing" : null;
+        public override string? StateLoadBlocked() => _h.Hardcore ? "disabled in RetroAchievements hardcore mode"
+            : _h.Movies.Active ? "not available while a movie is recording or playing" : null;
+        public override string? WriteBlocked() => _h.Hardcore ? "disabled in RetroAchievements hardcore mode" : null;
         public override string? SaveSlot(int slot)
         {
             if (slot < 0 || slot > 9) return "slots are 0-9";
@@ -34,6 +36,7 @@ public sealed unsafe partial class EmulatorHost
         public override void StateLoaded()
         {
             _h.ResetRewind();
+            _h.Achievements?.OnStateLoaded();
             _h.Nes.Apu.ReadSamples(_h._sampleBuf); // drop stale audio
             _h._redraw = true;
         }

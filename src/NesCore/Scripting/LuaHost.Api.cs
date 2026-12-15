@@ -140,6 +140,7 @@ public sealed partial class LuaHost
     void RequireWritable(string fn)
     {
         if (_env.NetplayActive) throw new ScriptRuntimeException(fn + " is disabled during netplay");
+        if (_env.WriteBlocked() is { } why) throw new ScriptRuntimeException(fn + " is " + why);
     }
 
     // ------------------------------------------------------------------ colors
@@ -489,6 +490,7 @@ public sealed partial class LuaHost
         Fn(j, "set", a =>
         {
             if (_env.NetplayActive) throw new ScriptRuntimeException("joypad.set is disabled during netplay");
+            if (_env.WriteBlocked() is { } why) throw new ScriptRuntimeException("joypad.set is " + why);
             int port = Math.Clamp(Int(a, 0, "set"), 1, 4);
             var tb = a[1].Type == DataType.Table ? a[1].Table : throw BadArg(1, "set", "table", a[1]);
             foreach (var pair in tb.Pairs)

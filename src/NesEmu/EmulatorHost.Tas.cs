@@ -17,6 +17,7 @@ public sealed partial class EmulatorHost
     public void OpenTas(TasEditor ed, long greenzoneBudget)
     {
         if (Netplay != null) throw new InvalidOperationException("Not available during netplay");
+        if (HardcoreBlocks("The TAS editor")) throw new InvalidOperationException("The TAS editor is disabled in RetroAchievements hardcore mode");
         lock (EmuLock)
         {
             if (!Nes.IsLoaded) throw new InvalidOperationException("No ROM loaded");
@@ -42,6 +43,7 @@ public sealed partial class EmulatorHost
             Tas?.Stop(Nes);
             Tas = null;
             ResetRewind();
+            Achievements?.OnStateLoaded(); // the editor moved through its greenzone: start achievement state afresh
         }
     }
 
@@ -111,8 +113,10 @@ public sealed partial class EmulatorHost
                 return "";
             }
             if (Movies.Active) return "Frame rewind is not available during a movie (use the TAS Editor)";
+            if (Hardcore) return "Frame rewind is disabled in RetroAchievements hardcore mode";
             if (Netplay != null) return "Not available during netplay";
             if (!RewindEnabled || _rewind == null || !_rewind.StepBack(Nes)) return RewindEnabled ? "No older frame in the rewind buffer" : "Rewind is turned off (Emulation > Rewind)";
+            Achievements?.OnStateLoaded();
             lock (FrontLock) { Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4); CopyFrontExtras(); }
         }
         ClearAudio();
