@@ -55,6 +55,16 @@ public sealed partial class EmulatorHost
         return ok;
     }
 
+    /// <summary>Runs script text that has no file (the editor's untitled buffer); <paramref name="dir"/> is the folder for require, if any.</summary>
+    public bool RunLuaCode(string code, string name, string? dir)
+    {
+        _luaDir = dir;
+        bool ok;
+        lock (EmuLock) ok = Lua.Start(code, name);
+        FrameReady?.Invoke();
+        return ok;
+    }
+
     public void StopLuaScript()
     {
         lock (EmuLock) Lua.Stop();

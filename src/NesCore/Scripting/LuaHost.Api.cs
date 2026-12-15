@@ -5,8 +5,21 @@ namespace NesCore.Scripting;
 
 public sealed partial class LuaHost
 {
-    /// <summary>A bus hook. FCEUX-style callbacks get (addr, size, value); BizHawk event.onmemory* callbacks get (addr, value, flags).</summary>
-    sealed class Hook { public ushort Lo, Hi; public DynValue Fn = DynValue.Nil; public bool Biz; }
+    /// <summary>Calling convention of a bus hook's Lua callback.</summary>
+    enum HookStyle : byte
+    {
+        /// <summary>FCEUX memory.register*: (addr, size, value); exec: (addr).</summary>
+        Fceux,
+        /// <summary>BizHawk event.onmemory*: (addr, value, flags).</summary>
+        Biz,
+        /// <summary>Mesen emu.addMemoryCallback: (addr, value); a number returned from a write callback replaces the value (RAM / PRG RAM).</summary>
+        Mesen,
+        /// <summary>Mesen nmi / irq event: no arguments (vector fetch hook).</summary>
+        Event,
+    }
+
+    /// <summary>A bus hook (see <see cref="HookStyle"/> for the callback arguments).</summary>
+    sealed class Hook { public ushort Lo, Hi; public DynValue Fn = DynValue.Nil; public HookStyle Style; public int Offset; }
     sealed class Graph { public float[] Data = Array.Empty<float>(); public int Count; public long LastFrame = -1; }
 
     readonly List<DynValue> _before = new(), _after = new(), _exit = new();
@@ -22,6 +35,8 @@ public sealed partial class LuaHost
     bool _persist;
     float _opacity = 1f;
     OverlaySpace _space = OverlaySpace.Nes;
+    /// <summary>Where gui.* drawing goes: the frame's overlay, or a canvas while one of its methods runs (LuaHost.Canvas.cs).</summary>
+    OverlayBuilder _target = null!;
 
     // ------------------------------------------------------------------ IBusHooks
 
@@ -40,8 +55,26 @@ public sealed partial class LuaHost
             foreach (var h in list)
             {
                 if (addr < h.Lo || addr > h.Hi) continue;
-                bool ok = h.Biz ? CallFn(h.Fn, false, DynValue.NewNumber(addr), DynValue.NewNumber(value), DynValue.NewNumber(0))
-                                : CallFn(h.Fn, false, DynValue.NewNumber(addr), DynValue.NewNumber(1), DynValue.NewNumber(value));
+                bool ok;
+                switch (h.Style)
+                {
+                    case HookStyle.Biz: ok = CallFn(h.Fn, false, D(addr - h.Offset), D(value), D(0)); break;
+                    case HookStyle.Event: ok = CallFn(h.Fn, false, D(0)); break;
+                    case HookStyle.Mesen:
+                    {
+                        var r = CallFnValue(h.Fn, D(addr - h.Offset), D(value));
+                        ok = r != null;
+                        // Mesen: a write callback may return a new value; it is applied where a peek/poke reaches the
+                        // memory (internal RAM, PRG RAM). Read callbacks cannot change the value the CPU already received.
+                        if (ok && write && r!.Type == DataType.Number && (addr < 0x2000 || addr is >= 0x6000 and < 0x8000) && !_env.NetplayActive)
+                        {
+                            byte nv = (byte)(long)r.Number;
+                            if (nv != value) Wr(addr, nv);
+                        }
+                        break;
+                    }
+                    default: ok = CallFn(h.Fn, false, D(addr), D(1), D(value)); break;
+                }
                 if (!ok) break;
             }
         }
@@ -57,7 +90,8 @@ public sealed partial class LuaHost
             foreach (var h in _ex)
             {
                 if (pc < h.Lo || pc > h.Hi) continue;
-                if (!CallFn(h.Fn, false, DynValue.NewNumber(pc))) break;
+                bool ok = h.Style == HookStyle.Mesen ? CallFn(h.Fn, false, D(pc - h.Offset), D(Rd(pc))) : CallFn(h.Fn, false, D(pc));
+                if (!ok) break;
             }
         }
         finally { _inBus = false; }
@@ -256,6 +290,8 @@ public sealed partial class LuaHost
         RegisterSavestate(g);
         RegisterGui(g);
         RegisterCompat(g);
+        RegisterMesen(g);   // LuaHost.Mesen.cs
+        RegisterCanvas(g);  // LuaHost.Canvas.cs
     }
 
     void RegisterEmu(Table g)
@@ -543,7 +579,7 @@ public sealed partial class LuaHost
 
     void Add(OverlayKind kind, float x1, float y1, float x2, float y2, uint color, uint outline = 0, float size = 1, string? text = null, uint back = 0, HudAnchor anchor = HudAnchor.None)
     {
-        _draw.Add(new OverlayCmd
+        _target.Add(new OverlayCmd
         {
             Kind = kind, Space = anchor != HudAnchor.None ? OverlaySpace.Hud : _space, Anchor = anchor,
             X1 = x1, Y1 = y1, X2 = x2, Y2 = y2, Color = color, Outline = outline, Size = size, Text = text, Back = back,

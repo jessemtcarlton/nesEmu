@@ -248,7 +248,9 @@ public sealed partial class LuaHost
         Fn(ss, "saveslot", a =>
         {
             int slot = Int(a, 0, "saveslot");
-            var err = _env.SaveSlot(slot);
+            string? err;
+            _hostStateOp = true;
+            try { err = _env.SaveSlot(slot); } finally { _hostStateOp = false; }
             if (err != null) throw new ScriptRuntimeException("savestate.saveslot: " + err);
             foreach (var f in _onSave.ToArray()) CallFn(f, false, D(slot));
             return DynValue.Nil;
@@ -258,7 +260,9 @@ public sealed partial class LuaHost
             RequireWritable("savestate.loadslot");
             if (_inBus) throw new ScriptRuntimeException("savestate.loadslot cannot be used from memory/exec hooks");
             int slot = Int(a, 0, "loadslot");
-            var err = _env.LoadSlot(slot);
+            string? err;
+            _hostStateOp = true;
+            try { err = _env.LoadSlot(slot); } finally { _hostStateOp = false; }
             if (err != null) throw new ScriptRuntimeException("savestate.loadslot: " + err);
             foreach (var f in _onLoad.ToArray()) CallFn(f, false, D(slot));
             return B(true);
@@ -579,7 +583,7 @@ public sealed partial class LuaHost
             if (d?.Name == "WRAM") { lo += 0x6000; hi = Math.Min(hi + 0x6000, 0x7FFF); }
             else if (d != null && d.Name != "System Bus" && d.Name != "RAM") throw new ScriptRuntimeException($"{fnName}: only the System Bus / RAM / WRAM domains can be hooked");
         }
-        var h = new Hook { Lo = (ushort)lo, Hi = (ushort)hi, Fn = fn, Biz = true };
+        var h = new Hook { Lo = (ushort)lo, Hi = (ushort)hi, Fn = fn, Style = HookStyle.Biz };
         if (bit == 0) { _ex = _ex.Append(h).ToArray(); RebuildExec(); }
         else if (bit == 1) { _rd = _rd.Append(h).ToArray(); RebuildRw(1); }
         else { _wr = _wr.Append(h).ToArray(); RebuildRw(2); }

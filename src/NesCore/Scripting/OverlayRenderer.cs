@@ -11,6 +11,12 @@ public static class OverlayRenderer
     public static void Render(OverlayFrame frame, in OverlayView v, uint[] buf)
     {
         Array.Clear(buf, 0, v.ViewW * v.ViewH);
+        RenderOnto(frame, v, buf);
+    }
+
+    /// <summary>Draws the frame over the existing contents of <paramref name="buf"/> (premultiplied ARGB; e.g. a Lua canvas).</summary>
+    public static void RenderOnto(OverlayFrame frame, in OverlayView v, uint[] buf)
+    {
         if (frame.Cmds.Length == 0) return;
         var r = new Raster(buf, v.ViewW, v.ViewH);
         float sx = v.ScaleX, sy = v.ScaleY;
@@ -77,6 +83,13 @@ public static class OverlayRenderer
                 case OverlayKind.Text:
                     DrawText(r, c, v, unit, cursor);
                     break;
+                case OverlayKind.Image:
+                {
+                    if (c.Pixels == null || c.ImageW <= 0 || c.ImageH <= 0 || c.Pixels.Length < c.ImageW * c.ImageH) break;
+                    float x1 = MapX(c, c.X1, v), y1 = MapY(c, c.Y1, v), x2 = MapX(c, c.X1 + c.X2, v), y2 = MapY(c, c.Y1 + c.Y2, v);
+                    r.Image(Snap(x1), Snap(y1), Snap(x2), Snap(y2), c.Pixels, c.ImageW, c.ImageH);
+                    break;
+                }
             }
         }
     }
@@ -234,6 +247,26 @@ public static class OverlayRenderer
                 int row = y * _w;
                 if (a == 255) { uint o = 0xFF000000 | (c & 0xFFFFFF); for (int x = x1; x < x2; x++) _b[row + x] = o; }
                 else for (int x = x1; x < x2; x++) Blend(row + x, c, a);
+            }
+        }
+
+        /// <summary>Nearest-neighbour scaled image (straight ARGB) into the rectangle [x1,x2) x [y1,y2).</summary>
+        public void Image(int x1, int y1, int x2, int y2, uint[] px, int iw, int ih)
+        {
+            if (x2 <= x1 || y2 <= y1) return;
+            int w = x2 - x1, h = y2 - y1;
+            int cx1 = Math.Max(x1, _cx1), cy1 = Math.Max(y1, _cy1), cx2 = Math.Min(x2, _cx2), cy2 = Math.Min(y2, _cy2);
+            for (int y = cy1; y < cy2; y++)
+            {
+                int sy = (int)((long)(y - y1) * ih / h), row = y * _w, srow = sy * iw;
+                for (int x = cx1; x < cx2; x++)
+                {
+                    uint c = px[srow + (int)((long)(x - x1) * iw / w)];
+                    int a = (int)(c >> 24);
+                    if (a == 0) continue;
+                    if (a == 255) _b[row + x] = c;
+                    else Blend(row + x, c, a);
+                }
             }
         }
 

@@ -7,7 +7,7 @@ using NesCore.Scripting;
 /// Lua scripting tests: `luatest [rom]` (default: SMB from the user's library) and
 /// `luashot &lt;rom&gt; &lt;script.lua&gt; &lt;frames&gt; out.png [--scale N] [--press ...]` (frame + overlay to PNG; input options as in `shot`).
 /// </summary>
-static class LuaTest
+static partial class LuaTest
 {
     const string DefaultRom = @"X:\Emulators\Console\NES\Roms\Super Mario Bros. 1.zip";
     static int _fail, _pass;
@@ -386,6 +386,9 @@ static class LuaTest
         }
 
         CompatTests(New);
+        MesenTests(New);
+        CanvasTests(New);
+        EditorTests(New);
 
         Console.WriteLine($"\nlua tests: {_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;
@@ -630,6 +633,18 @@ static class LuaTest
         OverlayRenderer.CompositeOnto(img, ov, w * h);
         PngWriter.Save(a[4], img, w, h);
         Console.WriteLine($"saved {a[4]} ({w}x{h}) after {frames} frames; {lua.Overlay.Cmds.Length} overlay commands" + (lua.LastError != null ? "; script error: " + lua.LastError : ""));
+        // canvases (gui.createcanvas / gui.canvas): <out>-canvas<id>.png, scaled like the frame
+        foreach (var c in lua.Canvases)
+        {
+            var src = c.Snapshot();
+            int cw = c.Width * scale, ch = c.Height * scale;
+            var big = new uint[cw * ch];
+            for (int y = 0; y < ch; y++)
+                for (int x = 0; x < cw; x++) big[y * cw + x] = src[(y / scale) * c.Width + x / scale];
+            string cp = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(a[4]))!, Path.GetFileNameWithoutExtension(a[4]) + "-canvas" + c.Id + ".png");
+            PngWriter.Save(cp, big, cw, ch);
+            Console.WriteLine($"saved {cp} ({c.Width}x{c.Height} canvas \"{c.Title}\")");
+        }
         return lua.LastError == null ? 0 : 1;
     }
 }

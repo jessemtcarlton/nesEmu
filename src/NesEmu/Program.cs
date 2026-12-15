@@ -593,6 +593,64 @@ static class Program
         finally { _selftestErrors = null; }
     }
 
+    /// <summary>
+    /// Selftest: Tools > Lua Script Window with the editor and a canvas script (scripts/canvas_ram_watch.lua, or a generated one when
+    /// the scripts folder is not found): lua-editor.png (editor + console), lua-canvas.png (the canvas window); then a script with a
+    /// runtime error: lua-editor-error.png (error line marked in the gutter and selected). Stopping the script closes the canvas.
+    /// </summary>
+    static int LuaEditorTest(MainForm form, EmulatorHost host, string outDir)
+    {
+        _selftestErrors = new();
+        int fail = 0;
+        void Check(bool ok, string what) { if (!ok) { fail++; Console.Error.WriteLine("selftest: lua editor: FAIL " + what); } }
+        void RunFrames(int n)
+        {
+            host.Paused = false;
+            long f0 = Interlocked.Read(ref host.FramesRun);
+            var t = System.Diagnostics.Stopwatch.StartNew();
+            while (Interlocked.Read(ref host.FramesRun) < f0 + n && t.Elapsed.TotalSeconds < 10) Pump(20);
+            host.Paused = true;
+            Pump(250); // canvas timer + Lua window tick
+        }
+        void Save(Bitmap b, string name) { using (b) b.Save(Path.Combine(outDir, name + ".png"), ImageFormat.Png); }
+        try
+        {
+            string? script = null;
+            foreach (var start in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
+                for (var d = new DirectoryInfo(start); d != null && script == null; d = d.Parent)
+                    if (File.Exists(Path.Combine(d.FullName, "scripts", "canvas_ram_watch.lua"))) script = Path.Combine(d.FullName, "scripts", "canvas_ram_watch.lua");
+            if (script == null)
+            {
+                script = Path.Combine(outDir, "selftest-canvas.lua");
+                File.WriteAllText(script, "local c = gui.canvas(160, 90, 'selftest canvas')\nwhile true do\n  c:Clear(0xFF102030)\n  c:DrawText(4, 4, 'frame ' .. emu.framecount(), 'white')\n  c:graph('ram', memory.readbyte(0x09), 4, 20, 150, 60)\n  emu.frameadvance()\nend\n");
+            }
+            var lf = form.ShowLua();
+            Pump(150);
+            lf.OpenScript(script, run: true);
+            RunFrames(90);
+            Check(host.Lua.Running, "canvas script running: " + (host.Lua.LastError ?? ""));
+            var cf = form.CanvasForms.FirstOrDefault();
+            Check(cf != null && cf.Visible, "canvas window opened");
+            Console.WriteLine($"selftest: lua editor: {Path.GetFileName(script)}, {lf.Editor.Code.Split('\n').Length} lines, canvas {(cf != null ? cf.Canvas.Width + "x" + cf.Canvas.Height + " \"" + cf.Canvas.Title + "\" v" + cf.Canvas.Version : "none")}");
+            Save(lf.CaptureWindow(), "lua-editor");
+            if (cf != null) Save(cf.CaptureWindow(), "lua-canvas");
+
+            string bad = Path.Combine(outDir, "selftest-error.lua");
+            File.WriteAllText(bad, "-- selftest: a runtime error on line 6\nlocal t = nil\nlocal n = 0\nwhile n < 3 do n = n + 1; emu.frameadvance() end\ngui.text(8, 8, 'about to fail')\nprint(t.field)\n");
+            lf.OpenScript(bad, run: true);
+            RunFrames(10);
+            Check(!host.Lua.Running && host.Lua.Failed, "error script stopped with an error");
+            Check(lf.Editor.ErrorLine == 6, "error line marked in the editor: " + lf.Editor.ErrorLine + " (" + host.Lua.LastError + ")");
+            Check(!form.CanvasForms.Any(f => f.Visible), "canvas window closed when the script stopped");
+            Save(lf.CaptureWindow(), "lua-editor-error");
+            lf.Close();
+            Check(_selftestErrors.Count == 0, "no errors");
+            Console.WriteLine("selftest: lua editor " + (fail == 0 ? "ok" : fail + " failures"));
+            return fail == 0 ? 0 : 31;
+        }
+        finally { _selftestErrors = null; }
+    }
+
     static int SelfTest(MainForm form, EmulatorHost host, string rom, string outDir, string? lua = null, string? hdPack = null)
     {
         Directory.CreateDirectory(outDir);
@@ -675,6 +733,7 @@ static class Program
         if (PatchedGameTest(form, host, rom, Shot) is int patchFail and > 0) return patchFail;
         if (ControllersTest(form, host, Shot) is int ctlFail and > 0) return ctlFail;
         if (NsfPlayerTest(form, host, rom, outDir, Shot) is int nsfFail and > 0) return nsfFail;
+        if (LuaEditorTest(form, host, outDir) is int luaFail and > 0) return luaFail;
         Console.WriteLine($"selftest ok: frames={host.FramesRun} out={outDir}");
         form.Close();
         return 0;

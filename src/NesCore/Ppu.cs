@@ -120,6 +120,8 @@ public sealed partial class Ppu
 
     // sprite evaluation
     readonly byte[] _sec = new byte[32];
+    /// <summary>Secondary OAM (32 bytes; scripts / viewers).</summary>
+    public byte[] SecondaryOam => _sec;
     int _secAddr, _sprAddrH, _sprAddrL, _overflowBug;
     bool _spriteInRange, _oamCopyDone, _sprite0Added;
     byte _oamCopyBuffer;

@@ -1,6 +1,6 @@
 namespace NesCore.Scripting;
 
-public enum OverlayKind : byte { Rect, Line, Pixel, Circle, Text }
+public enum OverlayKind : byte { Rect, Line, Pixel, Circle, Text, Image }
 
 /// <summary>Coordinate space of an overlay command: NES pixels (follow crop/scale), view pixels (negative = from the right/bottom edge), or an anchor inside the picture.</summary>
 public enum OverlaySpace : byte { Nes, Screen, Hud }
@@ -25,6 +25,10 @@ public struct OverlayCmd
     /// <summary>Line/outline thickness, or text size multiplier (1 = one font pixel per NES pixel).</summary>
     public float Size;
     public string? Text;
+    /// <summary>Image: straight 0xAARRGGBB pixels, <see cref="ImageW"/> x <see cref="ImageH"/>, drawn with its top-left corner at X1,Y1 and
+    /// scaled to X2 x Y2 units (nearest neighbour). The array must not change after the command was added.</summary>
+    public uint[]? Pixels;
+    public int ImageW, ImageH;
 }
 
 /// <summary>An immutable snapshot of everything a script wants drawn over one emulated frame.</summary>
@@ -70,4 +74,6 @@ public sealed class OverlayBuilder
         _cmds.Add(c);
     }
     public OverlayFrame Snapshot(long frame) => new(_cmds.ToArray(), frame);
+    /// <summary>Removes the last <paramref name="n"/> commands.</summary>
+    public void RemoveLast(int n) { if (n > 0) _cmds.RemoveRange(Math.Max(0, _cmds.Count - n), Math.Min(n, _cmds.Count)); }
 }
