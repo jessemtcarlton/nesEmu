@@ -46,7 +46,7 @@ sealed class SimTransport : INetplayTransport
 }
 
 /// <summary>
-/// rollbacktest [rom] [--cost-rom rom]...: rollback netplay on a deterministic simulated network (virtual time, every peer paced at
+/// rollbacktest [rom] [--cost-rom rom]... [--cost-only]: rollback netplay on a deterministic simulated network (virtual time, every peer paced at
 /// 60 fps with slightly different clocks) - every side must end bit-identical to a single instance fed the true inputs, with rollbacks
 /// actually happening, no desync and confirmed-frame hashes exchanged; plus a forced desync, determinism and the rollback cost.
 /// </summary>
@@ -181,7 +181,6 @@ static class RollbackTest
         for (int i = 1; i < a.Length - 1; i++) if (a[i] == "--cost-rom") costRoms.Add(a[i + 1]);
 
         if (a.Contains("--cost-only")) { foreach (var cr in costRoms) Cost(cr, new[] { 1, 2, 4, 6, 7, 8, 10, 15 }); return 0; }
-        if (a.Contains("--only4")) { Scenario("4 players, 30ms+20ms, 5% loss", rom, 4, 600, 1, 8, 30, 20, 0.05, 9); return 0; }
         Scenario("LAN 2ms", rom, 2, 600, -1, 8, 2, 1, 0, 1);
         Scenario("delay 0, 30ms+10ms jitter", rom, 2, 600, 0, 8, 30, 10, 0, 2);
         Scenario("50ms+20ms jitter, 5% loss", rom, 2, 900, 1, 8, 50, 20, 0.05, 3);
