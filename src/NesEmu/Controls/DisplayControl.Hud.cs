@@ -33,6 +33,16 @@ public sealed unsafe partial class DisplayControl
         var lines = new List<HudLine>(8);
         if (ShowFps)
             lines.Add(new($"{_host.Fps:0.0} fps" + (_host.Paused ? " (paused)" : _host.IsFastForwarding ? " (FF)" : gpu && _host.PacingLocked ? " (vsync)" : ""), HudYellow, false));
+        // RetroAchievements popups (unlocks, progress, leaderboard attempts) and running leaderboard trackers
+        foreach (var (text, kind) in _host.AchievementOsdLines())
+            lines.Add(new(text, kind switch
+            {
+                NesCore.Achievements.RaNotificationKind.Unlocked or NesCore.Achievements.RaNotificationKind.Mastered => HudYellow,
+                NesCore.Achievements.RaNotificationKind.Error or NesCore.Achievements.RaNotificationKind.LeaderboardFailed => HudRed,
+                NesCore.Achievements.RaNotificationKind.LeaderboardStarted or NesCore.Achievements.RaNotificationKind.LeaderboardSubmitted => HudCyan,
+                NesCore.Achievements.RaNotificationKind.Progress => HudGreen,
+                _ => HudWhite,
+            }, false));
         var osd = Osd;
         if (osd == OsdItems.None || !_host.IsLoaded) return lines;
         var o = _host.GetOsd();

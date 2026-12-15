@@ -623,6 +623,7 @@ public sealed partial class LuaHost
     void JoypadSet(CallbackArguments a)
     {
         if (_env.NetplayActive) throw new ScriptRuntimeException("joypad.set is disabled during netplay");
+        if (_env.WriteBlocked() is { } why) throw new ScriptRuntimeException("joypad.set is " + why);
         Table tb; int port;
         if (a[0].Type == DataType.Table) { tb = a[0].Table; port = a[1].IsNil() ? 1 : Math.Clamp(Int(a, 1, "set"), 1, 4); }
         else { port = Math.Clamp(Int(a, 0, "set"), 1, 4); tb = a[1].Type == DataType.Table ? a[1].Table : throw BadArg(1, "set", "table", a[1]); }

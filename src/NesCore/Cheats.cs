@@ -62,6 +62,8 @@ public sealed class CheatSet
     internal WatchList? Watch;
     /// <summary>When true nothing is applied (netplay: cheats and freezes would desync). ROM cheats are switched off via Enabled instead.</summary>
     public bool Suspended;
+    /// <summary>RetroAchievements hardcore mode: no cheat of any kind (ROM codes, RAM freezes, RAM-search freezes) applies.</summary>
+    public volatile bool Blocked;
 
     /// <summary>Rebuilds the lookup table / freeze list from <see cref="Items"/> (call after any edit).</summary>
     public void Changed()
@@ -83,8 +85,8 @@ public sealed class CheatSet
         _table = table;
     }
 
-    internal bool HasRomTable => _table != null;
-    internal bool HasFreeze => !Suspended && (_freeze.Length != 0 || (Watch?.HasFrozen ?? false));
+    internal bool HasRomTable => _table != null && !Blocked;
+    internal bool HasFreeze => !Suspended && !Blocked && (_freeze.Length != 0 || (Watch?.HasFrozen ?? false));
 
     /// <summary>Called by Nes for reads at $8000+ when a table exists. <paramref name="r"/> is the mapper's value (-1 = open bus).</summary>
     internal int ApplyRead(ushort addr, int r)

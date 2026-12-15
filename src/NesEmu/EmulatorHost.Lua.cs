@@ -17,7 +17,9 @@ public sealed partial class EmulatorHost
         public override bool Paused { get => _h.Paused; set => _h.Paused = value; }
         public override int SpeedPercent { get => _h.SpeedPercent; set => _h.SpeedPercent = value; }
         public override string RomName => _h.RomName;
-        public override string? StateLoadBlocked() => _h.Movies.Active || _h.Tas != null ? "not available while a movie is recording or playing (or in the TAS editor)" : null;
+        public override string? StateLoadBlocked() => _h.Hardcore ? "disabled in RetroAchievements hardcore mode"
+            : _h.Movies.Active || _h.Tas != null ? "not available while a movie is recording or playing (or in the TAS editor)" : null;
+        public override string? WriteBlocked() => _h.Hardcore ? "disabled in RetroAchievements hardcore mode" : null;
         public override LuaMovieInfo? Movie => _h.LuaMovie();
         public override string? SaveSlot(int slot)
         {

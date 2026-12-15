@@ -42,6 +42,7 @@ public sealed partial class EmulatorHost
     public void StartMoviePlayback(Movie movie, string? path, bool readOnly)
     {
         if (Netplay != null) throw new InvalidOperationException("Not available during netplay");
+        if (HardcoreBlocks("Movie playback")) throw new InvalidOperationException("Movie playback is disabled in RetroAchievements hardcore mode");
         lock (EmuLock)
         {
             if (!Nes.IsLoaded) throw new InvalidOperationException("No ROM loaded");

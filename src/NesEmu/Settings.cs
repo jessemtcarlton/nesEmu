@@ -80,6 +80,13 @@ public sealed class Settings
     public double NtscContrast { get; set; } = 1;
     public double NtscGamma { get; set; } = 1;
 
+    /// <summary>RetroAchievements: account name and API token from the last login (the password is never stored), hardcore
+    /// mode, and the unlock sound.</summary>
+    public string RaUser { get; set; } = "";
+    public string RaToken { get; set; } = "";
+    public bool RaHardcore { get; set; }
+    public bool RaSound { get; set; } = true;
+
     /// <summary>Game library window (folder, favourites, play history, layout), see LibraryForm.</summary>
     public LibrarySettings Library { get; set; } = new();
     /// <summary>Test runs (--selftest): never write settings.json.</summary>
@@ -96,6 +103,8 @@ public sealed class Settings
     static string FilePath => Path.Combine(Dir, "settings.json");
     public static string ScreenshotDir => Path.Combine(Dir, "Screenshots");
     public static string SaveDir => Path.Combine(Dir, "saves");
+    /// <summary>RetroAchievements: offline unlock queue and badge image cache.</summary>
+    public static string AchievementsDir => Path.Combine(Dir, "achievements");
 
     /// <summary>Indented; '+' and quotes in binding texts ("Pad Back+RB") written as they are, not \u escapes.</summary>
     public static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };

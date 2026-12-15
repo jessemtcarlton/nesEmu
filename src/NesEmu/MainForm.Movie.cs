@@ -49,7 +49,7 @@ public sealed partial class MainForm
         var exportBk2 = new ToolStripMenuItem("Export last movie as &BizHawk .bk2...", null, (_, _) => ExportBk2());
         m.DropDownItems.Add(exportBk2);
         m.DropDownItems.Add(new ToolStripSeparator());
-        m.DropDownItems.Add(new ToolStripMenuItem("&TAS Editor...", null, (_, _) => ShowTasEditor()));
+        m.DropDownItems.Add(new ToolStripMenuItem("&TAS Editor...", null, (_, _) => { if (!HardcoreBlocked("The TAS editor")) ShowTasEditor(); }));
         m.DropDownOpening += (_, _) =>
         {
             _movieStop.Enabled = Host.Movies.Active;
