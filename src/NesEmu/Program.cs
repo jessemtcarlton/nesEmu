@@ -425,6 +425,49 @@ static class Program
         finally { _selftestErrors = null; }
     }
 
+    /// <summary>Selftest: TAS editor (new project, drawn input, marker, branch, greenzone seeks, playback) and the TAS OSD; screenshots both.</summary>
+    static int TasShots(MainForm form, EmulatorHost host, Action<Form, string> shot)
+    {
+        _selftestErrors = new();
+        try
+        {
+            lock (host.EmuLock) if (host.Nes.Debugger != null) host.Nes.DetachDebugger();
+            var view = form.GameView;
+            var osd0 = view.Osd;
+            view.Osd = Controls.OsdItems.FrameCounter | Controls.OsdItems.LagCounter | Controls.OsdItems.InputDisplay | Controls.OsdItems.Rerecords | Controls.OsdItems.MovieMode;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var ed = form.ShowTasEditor();
+            Pump(200);
+            if (host.Tas == null) { Console.Error.WriteLine("selftest: TAS editor did not open a project"); return 12; }
+            Console.WriteLine($"selftest: TAS editor open ({sw.Elapsed.TotalMilliseconds:0} ms): {ed.Demo()}");
+            host.Paused = false;
+            var t0 = System.Diagnostics.Stopwatch.StartNew();
+            while (host.Tas!.Frame < 240 && t0.Elapsed.TotalSeconds < 10) Pump(20);
+            host.Paused = true;
+            Pump(100);
+            Console.WriteLine($"selftest: TAS playback reached frame {host.Tas.Frame} (end of log {host.Tas.Length}), OSD: {host.GetOsd()}");
+            host.TasSeek(130);
+            t0.Restart();
+            while ((host.Tas.Seeking || host.Tas.Frame != 130) && t0.Elapsed.TotalSeconds < 10) Pump(20);
+            Console.WriteLine($"selftest: TAS seek back to 130: frame {host.Tas.Frame} in {t0.Elapsed.TotalMilliseconds:0} ms");
+            ed.SafeRefresh();
+            Pump(150);
+            shot(ed, "tas-editor");
+            shot(form, "main-tas-osd");
+            int fail = 0;
+            if (host.Tas.Frame != 130) { Console.Error.WriteLine("selftest: TAS seek failed"); fail++; }
+            lock (host.EmuLock) host.Tas.Dirty = false; // no save prompt
+            ed.Close();
+            Pump(100);
+            if (host.Tas != null) { Console.Error.WriteLine("selftest: TAS editor close did not end the session"); fail++; }
+            view.Osd = osd0;
+            if (_selftestErrors.Count > 0) fail++;
+            Console.WriteLine("selftest: TAS editor " + (fail == 0 ? "ok" : fail + " failures"));
+            return fail == 0 ? 0 : 13;
+        }
+        finally { _selftestErrors = null; }
+    }
+
     static int SelfTest(MainForm form, EmulatorHost host, string rom, string outDir, string? lua = null)
     {
         Directory.CreateDirectory(outDir);
@@ -498,6 +541,7 @@ static class Program
             Shot(dlg, name);
             dlg.Close(); dlg.Dispose();
         }
+        if (TasShots(form, host, Shot) is int tasFail and > 0) return tasFail;
         if (LibraryShots(form, host, rom, outDir, Shot) is int libFail and > 0) return libFail;
         if (PatchedGameTest(form, host, rom, Shot) is int patchFail and > 0) return patchFail;
         if (ControllersTest(form, host, Shot) is int ctlFail and > 0) return ctlFail;

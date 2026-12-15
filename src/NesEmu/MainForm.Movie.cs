@@ -36,7 +36,9 @@ public sealed partial class MainForm
         var m = new ToolStripMenuItem("&Movie");
         m.DropDownItems.Add(new ToolStripMenuItem("Record from &power on...", null, (_, _) => RecordMovie(true)));
         m.DropDownItems.Add(new ToolStripMenuItem("Record from &now...", null, (_, _) => RecordMovie(false)));
-        m.DropDownItems.Add(new ToolStripMenuItem("&Play (.nesmov / FCEUX .fm2)...", null, (_, _) => PlayMovie()));
+        m.DropDownItems.Add(new ToolStripMenuItem("&Play (.nesmov / FCEUX .fm2 / BizHawk .bk2)...", null, (_, _) => PlayMovie()));
+        _moviePlayStart = new ToolStripMenuItem("Play from s&tart", null, (_, _) => RunTasHotkey(Hotkey.PlayMovieFromStart));
+        m.DropDownItems.Add(_moviePlayStart);
         _movieStop = new ToolStripMenuItem("&Stop", null, (_, _) => { Host.StopMovie(); _display.Invalidate(); });
         m.DropDownItems.Add(_movieStop);
         m.DropDownItems.Add(new ToolStripSeparator());
@@ -44,10 +46,16 @@ public sealed partial class MainForm
         m.DropDownItems.Add(_movieReadOnly);
         _movieExport = new ToolStripMenuItem("&Export last movie as FCEUX .fm2...", null, (_, _) => ExportFm2());
         m.DropDownItems.Add(_movieExport);
+        var exportBk2 = new ToolStripMenuItem("Export last movie as &BizHawk .bk2...", null, (_, _) => ExportBk2());
+        m.DropDownItems.Add(exportBk2);
+        m.DropDownItems.Add(new ToolStripSeparator());
+        m.DropDownItems.Add(new ToolStripMenuItem("&TAS Editor...", null, (_, _) => ShowTasEditor()));
         m.DropDownOpening += (_, _) =>
         {
             _movieStop.Enabled = Host.Movies.Active;
             _movieExport.Enabled = Host.Movies.Movie != null && !Host.Movies.Active;
+            exportBk2.Enabled = Host.Tas != null || (Host.Movies.Movie != null && !Host.Movies.Active);
+            _moviePlayStart.Enabled = Host.Tas != null || Host.Movies.Movie != null;
             _movieReadOnly.Checked = Host.Movies.ReadOnly;
         };
         return m;
@@ -65,7 +73,7 @@ public sealed partial class MainForm
     void PlayMovie()
     {
         if (NetBlocked() || !Host.IsLoaded) return;
-        using var dlg = new OpenFileDialog { Filter = "Movies (*.nesmov;*.fm2)|*.nesmov;*.fm2|All files (*.*)|*.*", Title = "Play movie" };
+        using var dlg = new OpenFileDialog { Filter = "Movies (*.nesmov;*.fm2;*.bk2)|*.nesmov;*.fm2;*.bk2|All files (*.*)|*.*", Title = "Play movie" };
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
         PlayMovieFile(dlg.FileName);
     }
@@ -75,9 +83,10 @@ public sealed partial class MainForm
         try
         {
             var warnings = new List<string>();
-            bool fm2 = path.EndsWith(".fm2", StringComparison.OrdinalIgnoreCase);
-            var movie = fm2 ? Movie.FromFm2(File.ReadAllText(path), warnings) : Movie.Load(path);
-            Host.StartMoviePlayback(movie, fm2 ? null : path, _movieReadOnly.Checked);
+            bool native = path.EndsWith(Movie.Extension, StringComparison.OrdinalIgnoreCase);
+            var movie = NesEmu.Viewers.TasEditorForm.LoadMovieFile(path, warnings);
+            if (_tas != null && !_tas.IsDisposed) _tas.Close(); // the movie session and the TAS editor do not run together
+            Host.StartMoviePlayback(movie, native ? path : null, _movieReadOnly.Checked);
             _statusLabel.Text = $"Playing {Path.GetFileName(path)}: {movie.Length} frames" + (warnings.Count > 0 ? " - " + string.Join("; ", warnings) : "");
         }
         catch (Exception ex) { MessageBox.Show(this, ex.Message, "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Error); }

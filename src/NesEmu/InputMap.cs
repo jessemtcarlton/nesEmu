@@ -15,6 +15,9 @@ public enum Hotkey
     SaveState, LoadState, NextSlot, PreviousSlot,
     Slot0, Slot1, Slot2, Slot3, Slot4, Slot5, Slot6, Slot7, Slot8, Slot9,
     Screenshot, ScreenshotFiltered, Fullscreen, SwitchDiskSide, VsCoin1, VsCoin2, VsService, Microphone, CycleTurboRate,
+    // TAS tools
+    FrameRewind, ToggleReadOnly, PlayMovieFromStart, TasEditor,
+    ToggleFrameCounter, ToggleLagCounter, ToggleInputDisplay, ToggleRerecordCount, ToggleMovieMode,
 }
 
 /// <summary>
@@ -269,6 +272,9 @@ public sealed class InputMap
         Hotkey.Screenshot => "Screenshot", Hotkey.ScreenshotFiltered => "Screenshot (filtered)", Hotkey.Fullscreen => "Fullscreen",
         Hotkey.SwitchDiskSide => "FDS: switch disk side", Hotkey.VsCoin1 => "Vs. System: coin 1 (hold)", Hotkey.VsCoin2 => "Vs. System: coin 2 (hold)",
         Hotkey.VsService => "Vs. System: service (hold)", Hotkey.Microphone => "Famicom microphone (hold)", Hotkey.CycleTurboRate => "Cycle turbo rate",
+        Hotkey.FrameRewind => "Frame rewind (step back one frame)", Hotkey.ToggleReadOnly => "Movie: toggle read-only", Hotkey.PlayMovieFromStart => "Movie: play from start",
+        Hotkey.TasEditor => "TAS Editor", Hotkey.ToggleFrameCounter => "OSD: frame counter", Hotkey.ToggleLagCounter => "OSD: lag counter",
+        Hotkey.ToggleInputDisplay => "OSD: input display", Hotkey.ToggleRerecordCount => "OSD: rerecord count", Hotkey.ToggleMovieMode => "OSD: movie mode",
         _ => h.ToString(),
     };
 
@@ -318,6 +324,10 @@ public sealed class InputMap
         H(Hotkey.Screenshot, K(0x7B)); H(Hotkey.ScreenshotFiltered, K(0x7B, Bind.ModShift));
         H(Hotkey.Fullscreen, K(0x7A), K(Vk.Return, Bind.ModAlt)); H(Hotkey.SwitchDiskSide, K(0x78));
         H(Hotkey.VsCoin1, K(0x71)); H(Hotkey.VsCoin2, K(0x72)); H(Hotkey.VsService, K(0x73)); H(Hotkey.Microphone, K('M'));
+        H(Hotkey.FrameRewind, K(0x75, Bind.ModShift)); H(Hotkey.ToggleReadOnly, K('R', Bind.ModCtrl | Bind.ModShift));
+        H(Hotkey.PlayMovieFromStart, K('P', Bind.ModCtrl | Bind.ModShift)); H(Hotkey.TasEditor, K('T', Bind.ModCtrl | Bind.ModShift));
+        H(Hotkey.ToggleFrameCounter, K(0xBE)); H(Hotkey.ToggleInputDisplay, K(0xBC)); H(Hotkey.ToggleLagCounter, K(0xBE, Bind.ModShift));
+        H(Hotkey.ToggleRerecordCount, K(0xBC, Bind.ModShift)); H(Hotkey.ToggleMovieMode, K(0xBF));
     }
 
     /// <summary>Player defaults: player 1 = keyboard profile 1; every player takes "any unassigned controller", which hands

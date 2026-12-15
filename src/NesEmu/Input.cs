@@ -48,6 +48,8 @@ public sealed class Input
 
     public bool FastForwardHeld => _res.Held(Hotkey.FastForward, Keys(AppActive()), _anyPads, false);
     public bool RewindHeld => _res.Held(Hotkey.Rewind, Keys(AppActive()), _anyPads, false);
+    /// <summary>UI thread: a hotkey's key / controller combination is down right now (frame advance / rewind hold-to-repeat).</summary>
+    public bool HotkeyHeld(Hotkey h) => _res.Held(h, Keys(AppActive()), _hotPrev | _anyPads, false);
 
     /// <summary>Vs. System front panel: coin 1/2 (held), service.</summary>
     public void ApplyVs(VsSystem? vs)

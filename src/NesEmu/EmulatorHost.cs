@@ -131,6 +131,7 @@ public sealed partial class EmulatorHost : IDisposable
             if (!Nes.IsLoaded || path == null) throw new InvalidOperationException("No ROM loaded");
             if (!File.Exists(path)) throw new FileNotFoundException("Slot " + slot + " is empty");
             if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
+            if (Tas != null) throw new InvalidOperationException("Save states cannot be loaded in the TAS editor (use its branches)");
             var marker = ReadMarker(path);
             var why = Movies.ValidateLoad(marker);
             if (why != null) throw new InvalidOperationException(why);
@@ -154,6 +155,7 @@ public sealed partial class EmulatorHost : IDisposable
         lock (EmuLock)
         {
             StopMovieLocked();
+            Tas?.Stop(Nes); Tas = null;
             Lua.Stop();
             SaveBattery();
             Nes.LoadCartridge(cart);
@@ -197,7 +199,9 @@ public sealed partial class EmulatorHost : IDisposable
         long lastNotify = 0, lastPresent = 0;
         while (!_quit)
         {
+            if (TasSeekTick()) { _audio?.Pump(); next = sw.ElapsedTicks; continue; } // TAS editor seek: emulation only (EmulatorHost.Tas.cs)
             bool step = Interlocked.Exchange(ref _stepReq, 0) != 0;
+            if (Tas is { } tasEnd && tasEnd.WillStop) { if (!Paused) { Paused = true; Notice?.Invoke("TAS editor: end of the input log (turn recording on to extend it)"); } step = false; }
             if (!Nes.IsLoaded || _netHold || ((Paused || Nes.Debugger is { Broken: true }) && !step))
             {
                 _audio?.Pump();
@@ -229,15 +233,24 @@ public sealed partial class EmulatorHost : IDisposable
                 lock (EmuLock)
                 {
                     // Rewind is suspended while the debugger is attached (its re-render would hit breakpoints) and during movies / netplay.
-                    if (Nes.Debugger != null || np != null || Movies.Active || !RewindTick())
+                    var tas = np == null ? Tas : null;
+                    if (Nes.Debugger != null || np != null || Movies.Active || tas != null || !RewindTick())
                     {
                         if (np != null && Netplay != np) continue; // disconnected meanwhile: drop this frame
-                        var luaIn = Lua.BeforeFrame(Sampler.Sample()); // script callbacks + joypad.set (ignored while a movie plays)
-                        Nes.ApplyInput(np != null ? netInput : Movies.Process(luaIn));
+                        var luaIn = Lua.BeforeFrame(ApplyAuto(Sampler.Sample())); // autofire/autohold, script callbacks + joypad.set (ignored while a movie plays)
+                        PortInput applied;
+                        if (np != null) applied = netInput;
+                        else if (tas != null) { if (!tas.NextInput(Nes, luaIn, out applied)) continue; } // TAS editor: input log (+ recording)
+                        else applied = Movies.Process(luaIn);
+                        Nes.ApplyInput(applied);
                         frameDone = RunHostFrame(np != null, speed); // real frame + run-ahead (EmulatorHost.RunAhead.cs)
-                        if (frameDone) Lua.AfterFrame();
+                        if (frameDone)
+                        {
+                            if (tas != null) tas.AfterFrame(Nes); else if (np == null) Movies.AfterFrame(Nes); // lag log, greenzone
+                            Lua.AfterFrame();
+                        }
                         if (np != null) np.EndFrame();
-                        else if (frameDone && !Movies.Active) RewindCapture();
+                        else if (frameDone && !Movies.Active && tas == null) RewindCapture();
                         if (frameDone) FdsTick();
                         int n = Nes.Apu.ReadSamples(_sampleBuf);
                         if (_audioResetReq) { _audioResetReq = false; _speedAudio.Reset(); _drcResampler.Reset(); }

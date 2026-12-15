@@ -108,7 +108,6 @@ public sealed partial class MainForm
             case Hotkey.ToggleFastForward: ToggleFastForward(); break;
             case Hotkey.ToggleSlowMotion: ToggleSlowMo(); break;
             case Hotkey.Pause: TogglePause(); break;
-            case Hotkey.FrameAdvance: if (Host.Paused) Host.StepFrame(); break;
             case Hotkey.Reset: Host.Reset(); _statusLabel.Text = "Reset"; break;
             case Hotkey.PowerCycle: Host.PowerCycle(); _statusLabel.Text = "Power cycle"; break;
             case Hotkey.SaveState: DoSaveState(); break;
@@ -127,6 +126,7 @@ public sealed partial class MainForm
                     _statusLabel.Text = "Turbo: " + _settings.TurboRate + " presses / second";
                     break;
                 }
+            default: RunTasHotkey(h); break; // frame advance / rewind, movie, OSD, TAS editor (MainForm.Tas.cs)
             // held hotkeys (fast forward, rewind, Vs. coins / service, microphone) are read by the emulation thread
         }
     }
@@ -167,6 +167,7 @@ public sealed partial class MainForm
         _rewindItem.Text = "Re&wind" + (rw.Length > 0 ? " (hold " + rw + ")" : " (hotkey not bound)");
         _micItem.Text = mic.Length > 0 ? "Microphone: hold " + mic + " (Famicom player 2 mic)" : "Microphone: not bound (Input > Controllers > Hotkeys)";
         _turboMenu.Text = "Turbo rate (player 1: turbo A = " + m.ButtonText(0, NesButton.TurboA) + "; turbo B = " + m.ButtonText(0, NesButton.TurboB) + ")";
+        RefreshTasTexts();
         UpdateSlotUi();
     }
 }

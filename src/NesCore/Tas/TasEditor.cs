@@ -45,6 +45,8 @@ public sealed class TasEditor
     public int SeekTarget => _seekTarget;
     public bool IsLag(int frame) => frame < ValidEnd && Movie.IsLag(frame);
     public bool IsEmulated(int frame) => frame < ValidEnd;
+    /// <summary>The next frame would not run (end of the log, not recording, pause at end): the host pauses.</summary>
+    public bool WillStop => !Seeking && Frame >= Movie.Frames.Count && !Recording && PauseAtEnd && _pendingFlags == 0;
 
     // ------------------------------------------------------------------ lifecycle
     /// <summary>Starts the movie on the console (power on or embedded state) and captures greenzone frame 0. Seeks to <paramref name="frame"/>

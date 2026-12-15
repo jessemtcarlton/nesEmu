@@ -30,6 +30,7 @@ public sealed partial class EmulatorHost
         {
             if (!Nes.IsLoaded) throw new InvalidOperationException("No ROM loaded");
             StopMovieLocked();
+            Tas?.Stop(Nes); Tas = null;
             Movies.StartRecording(Nes, fromPowerOn, author);
             MoviePath = path;
             ResetRewind();
@@ -45,6 +46,7 @@ public sealed partial class EmulatorHost
         {
             if (!Nes.IsLoaded) throw new InvalidOperationException("No ROM loaded");
             StopMovieLocked();
+            Tas?.Stop(Nes); Tas = null;
             Movies.StartPlayback(Nes, movie, readOnly);
             MoviePath = path;
             ResetRewind();
@@ -73,6 +75,7 @@ public sealed partial class EmulatorHost
     bool ResetAllowed(bool power)
     {
         if (Netplay != null) { Notice?.Invoke("Reset is not available during netplay"); return false; }
+        if (Tas is { } t) { t.QueueReset(power); Notice?.Invoke((power ? "Power cycle" : "Reset") + " goes into the next frame's input (TAS editor)"); return false; }
         if (Movies.Mode == MovieMode.Playing) { Notice?.Invoke("Reset is not available during movie playback"); return false; }
         return !Movies.QueueReset(power);
     }
@@ -92,7 +95,7 @@ public sealed partial class EmulatorHost
     {
         if (!Nes.IsLoaded) throw new NetplayException("Load a ROM first");
         if (Netplay != null) throw new NetplayException("Already in a netplay session");
-        StopMovie();
+        StopMovie(); CloseTas();
         _netHold = true;
         try
         {
@@ -119,7 +122,7 @@ public sealed partial class EmulatorHost
     {
         if (!Nes.IsLoaded) throw new NetplayException("Load the same ROM as the host first");
         if (Netplay != null) throw new NetplayException("Already in a netplay session");
-        StopMovie();
+        StopMovie(); CloseTas();
         _netHold = true;
         try
         {

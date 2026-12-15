@@ -99,13 +99,7 @@ public sealed unsafe partial class DisplayControl : Control
         DrawFrame(g, o, GetDisplayRect());
         DrawLuaOverlay(g, o);
 
-        if (ShowFps)
-        {
-            string t = $"{_host.Fps:0.0} fps" + (_host.Paused ? " (paused)" : _host.IsFastForwarding ? " (FF)" : "");
-            int p = this.Px(4), sh = Math.Max(1, this.Px(1));
-            g.DrawString(t, ViewFont(), Brushes.Black, p + sh, p + sh);
-            g.DrawString(t, ViewFont(), Brushes.Yellow, p, p);
-        }
+        DrawHud(g); // FPS counter + TAS OSD (DisplayControl.Hud.cs)
         _host.Stats?.Present(System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency);
     }
 
@@ -186,7 +180,7 @@ public sealed unsafe partial class DisplayControl : Control
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) { _bmp.Dispose(); _fbmp?.Dispose(); _viewFont?.Dispose(); }
+        if (disposing) { _bmp.Dispose(); _fbmp?.Dispose(); _viewFont?.Dispose(); _monoFont?.Dispose(); }
         base.Dispose(disposing);
     }
 }

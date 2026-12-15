@@ -15,6 +15,15 @@ public sealed class Settings
     /// <summary>Legacy key, kept so old settings files load; forwards to Display.</summary>
     public bool IntegerScaling { get => Display.IntegerScaling; set => Display.IntegerScaling = value; }
     public bool ShowFps { get; set; }
+    // TAS on-screen display (View > On-screen display)
+    public bool OsdFrameCounter { get; set; }
+    public bool OsdLagCounter { get; set; }
+    public bool OsdInputDisplay { get; set; }
+    public bool OsdRerecords { get; set; }
+    public bool OsdMovieMode { get; set; } = true;
+    /// <summary>TAS editor: greenzone memory budget in MB; autosave interval in minutes (0 = off).</summary>
+    public int TasGreenzoneMb { get; set; } = 512;
+    public int TasAutosaveMinutes { get; set; } = 2;
     /// <summary>Game view renderer: "D3D11" (GPU shaders, vsync-locked pacing; falls back to GDI if unavailable) or "GDI".</summary>
     public string Renderer { get; set; } = "D3D11";
     /// <summary>HDR monitors (Direct3D): 0 = automatic (FP16 scRGB output that looks exactly like SDR, so Windows Auto HDR is

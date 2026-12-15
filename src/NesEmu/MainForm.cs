@@ -55,6 +55,7 @@ public sealed partial class MainForm : Form
         _display = new DisplayControl(host) { Dock = DockStyle.Fill, Options = settings.Display, ShowFps = settings.ShowFps };
         Controls.Add(_display);
         BuildMenu();
+        InitTas();
         Controls.Add(_menu);
         InitStatusBar();
         MainMenuStrip = _menu;
@@ -141,8 +142,10 @@ public sealed partial class MainForm : Form
         _powerItem.Click += (_, _) => Host.PowerCycle();
         emu.DropDownItems.Add(_resetItem);
         emu.DropDownItems.Add(_powerItem);
-        _frameAdvance.Click += (_, _) => { if (Host.Paused) Host.StepFrame(); };
+        _frameAdvance.Click += (_, _) => FrameAdvancePressed(true);
         emu.DropDownItems.Add(_frameAdvance);
+        _frameRewindItem = new ToolStripMenuItem("Frame re&wind (step back one frame)", null, (_, _) => FrameRewindPressed(true));
+        emu.DropDownItems.Add(_frameRewindItem);
         emu.DropDownItems.Add(new ToolStripSeparator());
         var speed = new ToolStripMenuItem("&Speed");
         foreach (var (pct, name) in new[] { (25, "25% (slow motion)"), (50, "50% (slow motion)"), (75, "75% (slow motion)"), (100, "100%"), (200, "200%"), (0, "Unlimited") })
@@ -192,7 +195,7 @@ public sealed partial class MainForm : Form
         emu.DropDownItems.Add(_rewindItem);
         var vsDip = PaletteUi.BuildVsItem(this, () => Host.Nes.Vs);
         emu.DropDownItems.Add(vsDip);
-        emu.DropDownOpening += (_, _) => { vsDip.Enabled = Host.Nes.Vs != null; _frameAdvance.Enabled = Host.Paused; UpdatePauseText(); };
+        emu.DropDownOpening += (_, _) => { vsDip.Enabled = Host.Nes.Vs != null; UpdatePauseText(); };
 
         var view = new ToolStripMenuItem("&View");
         var scale = new ToolStripMenuItem("&Scale");
@@ -210,6 +213,7 @@ public sealed partial class MainForm : Form
         _showFps.Click += (_, _) => { _display.ShowFps = _showFps.Checked; _settings.ShowFps = _showFps.Checked; _display.Invalidate(); };
         view.DropDownItems.Add(_integer);
         view.DropDownItems.Add(_showFps);
+        view.DropDownItems.Add(BuildOsdMenu());
         BuildDisplayMenu(view);
         view.DropDownItems.Add(PaletteUi.BuildMenu(this, _settings));
         var noLimit = new ToolStripMenuItem("Remove &sprite limit (reduce flicker)") { CheckOnClick = true, Checked = _settings.RemoveSpriteLimit };
@@ -225,6 +229,8 @@ public sealed partial class MainForm : Form
         tools.DropDownItems.Add(new ToolStripMenuItem("&Cheats...", null, (_, _) => { using var f = new CheatsForm(Host); f.ShowDialog(this); }));
         tools.DropDownItems.Add(new ToolStripMenuItem("&RAM Search...", null, (_, _) => ShowRamSearch()) { ShortcutKeys = Keys.Control | Keys.F });
         tools.DropDownItems.Add(new ToolStripMenuItem("&Lua Script Window...", null, (_, _) => ShowLua()) { ShortcutKeys = Keys.Control | Keys.L });
+        _tasItem = new ToolStripMenuItem("&TAS Editor...", null, (_, _) => ShowTasEditor());
+        tools.DropDownItems.Add(_tasItem);
 
         var dbg = new ToolStripMenuItem("&Debug");
         dbg.DropDownItems.Add(new ToolStripMenuItem("&Debugger...", null, (_, _) => ShowDebugger()) { ShortcutKeys = Keys.Control | Keys.D });
@@ -276,6 +282,7 @@ public sealed partial class MainForm : Form
             turbo.DropDownItems.Add(it);
         }
         input.DropDownItems.Add(turbo);
+        input.DropDownItems.Add(BuildAutoMenu());
         input.DropDownItems.Add(_micItem);
         SetTurbo(_settings.TurboRate);
         if (_settings.ZapperPort != 0 && _settings.Port1 == 0 && _settings.Port2 == 0)
