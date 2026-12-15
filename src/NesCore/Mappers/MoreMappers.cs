@@ -60,7 +60,9 @@ public sealed class Mapper193 : BankedMapper
     }
 }
 
-/// <summary>Mapper 91 (J.Y. Company / Hummer, Street Fighter III): 2KB CHR regs at $6000-$6003, 8KB PRG at $7000/$7001, A12-clocked IRQ (64 unfiltered rises).</summary>
+/// <summary>Mapper 91 (J.Y. Company / Hummer, Street Fighter III): 2KB CHR regs at $6000-$6003, 8KB PRG at $7000/$7001, A12-clocked IRQ
+/// (64 unfiltered rises after $7007, NESdev wiki "INES Mapper 091": the 8th sprite-fetch rise of the 8th line; Mesen 2 / MesenCE use an
+/// MMC3 filtered counter reloaded with 7 and fire on the 1st rise of that line, ~56 dots earlier).</summary>
 public sealed class Mapper091 : BankedMapper
 {
     int _outerPrg, _outerChr;

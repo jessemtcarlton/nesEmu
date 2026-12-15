@@ -63,7 +63,7 @@ public sealed class MapperJy : BankedMapper
 
     public override void CpuWrite(ushort addr, byte value)
     {
-        if (addr >= 0x8000) { WriteReg(addr, value); if (CountsWrites) ClockIrq(); return; }
+        if (addr >= 0x8000) { WriteReg(addr, value); return; }
         if (addr >= 0x6000)
         {
             if ((_d000 & 0x80) == 0) PrgRam[(addr - 0x6000) % PrgRam.Length] = value;
@@ -78,10 +78,7 @@ public sealed class MapperJy : BankedMapper
                 case 0x5803: _accum = 0; _test = value; break;
             }
         }
-        if (CountsWrites) ClockIrq();
     }
-
-    bool CountsWrites => (_irqMode & 3) == 3;
 
     protected override void WriteReg(ushort addr, byte v)
     {
@@ -95,9 +92,10 @@ public sealed class MapperJy : BankedMapper
             case 0xC000:
                 switch (addr & 7)
                 {
-                    case 0: if ((v & 1) != 0) _irqEnabled = true; else { _irqEnabled = false; _irq = false; } break;
+                    // disabling acknowledges, inhibits counting and resets the prescaler (NESdev wiki "J.Y. Company ASIC")
+                    case 0: if ((v & 1) != 0) _irqEnabled = true; else DisableIrq(); break;
                     case 1: _irqMode = v; break;
-                    case 2: _irqEnabled = false; _irq = false; break;
+                    case 2: DisableIrq(); break;
                     case 3: _irqEnabled = true; break;
                     case 4: _irqPrescaler = (v ^ _irqXor) & 0xFF; break;
                     case 5: _irqCounter = (v ^ _irqXor) & 0xFF; break;
@@ -251,17 +249,35 @@ public sealed class MapperJy : BankedMapper
     }
 
     // ---------------- IRQ ----------------
-    public override void CpuCycle() { if ((_irqMode & 3) == 0) ClockIrq(); }
+    // Clock sources ($C001 bits 0-1): 0 = every M2 cycle, 1 = PPU A12 rise (unfiltered), 2 = PPU reads (/RD strobes:
+    // rendering fetches and $2007 reads, not mere address changes), 3 = CPU write cycles (any address).
+    void DisableIrq() { _irqEnabled = false; _irq = false; _irqPrescaler = 0; }
+
+    public override void CpuCycle()
+    {
+        int src = _irqMode & 3;
+        if (src == 0 || (src == 3 && Nes.CycleIsWrite)) ClockIrq();
+    }
+
+    public override byte PpuRead(ushort addr)
+    {
+        if ((_irqMode & 3) == 2) ClockIrq();
+        return base.PpuRead(addr);
+    }
 
     public override void PpuAddressChanged(ushort addr)
     {
-        int src = _irqMode & 3;
         bool high = (addr & 0x1000) != 0;
-        if (src == 1 && high && !_a12) ClockIrq();
-        else if (src == 2) ClockIrq();
+        if ((_irqMode & 3) == 1 && high && !_a12) ClockIrq();
         _a12 = high;
     }
 
+    /// <summary>
+    /// One tick of the selected source (NESdev wiki "J.Y. Company ASIC"): nothing counts while the IRQ is disabled; the masked
+    /// prescaler steps in the $C001 direction and clocks the counter when it wraps (to 0 counting up, to the mask counting down);
+    /// the counter's own wrap ($00 up, $FF down) raises the IRQ. Mesen 2 / MesenCE differ: they keep counting while disabled and
+    /// clock the counter one tick early counting down (prescaler 1 -> 0), so their raster IRQs land one A12 rise (8 dots) earlier.
+    /// </summary>
     void ClockIrq()
     {
         if (!_irqEnabled) return;

@@ -195,8 +195,12 @@ public sealed partial class Nes
         if (DbgWatch) OnBusWatch(addr, value, true);
     }
 
+    /// <summary>The current CPU cycle is a write (valid in <see cref="Mapper.CpuCycle"/>; J.Y. Company "CPU write" IRQ source).</summary>
+    [NonState] public bool CycleIsWrite;
+
     void StartCycle(bool forRead)
     {
+        CycleIsWrite = !forRead;
         MasterClock += forRead ? _startClk - 1 : _startClk + 1;
         CycleCount++;
         RunPpu();
