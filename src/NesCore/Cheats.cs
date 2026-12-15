@@ -15,12 +15,32 @@ public sealed class Cheat
     public int Value;
     /// <summary>Compare byte (ROM cheats only); -1 = unconditional.</summary>
     public int Compare = -1;
+    /// <summary>Multi-code cheat ("CODE1+CODE2+..."): the decoded parts, applied together. Null for a single code
+    /// (then Kind/Address/Value/Compare describe it; for a multi-code cheat they mirror the first part).</summary>
+    public Cheat[]? Parts;
+
+    /// <summary>The single codes this cheat applies (itself, or its parts).</summary>
+    public IEnumerable<Cheat> Codes => Parts ?? (IEnumerable<Cheat>)new[] { this };
 
     /// <summary>Human readable decode, e.g. "ROM $91D9 = $AD" or "ROM $91D9: if $A5 then $AD".</summary>
     public string Describe()
-        => Kind == CheatKind.Ram ? $"RAM ${Address:X4} = ${Value:X2} (every frame)"
+        => Parts != null ? string.Join("; ", Parts.Select(p => p.Describe()))
+         : Kind == CheatKind.Ram ? $"RAM ${Address:X4} = ${Value:X2} (every frame)"
          : Compare >= 0 ? $"ROM ${Address:X4}: if ${Compare:X2} then ${Value:X2}"
          : $"ROM ${Address:X4} = ${Value:X2}";
+
+    /// <summary>Combines several single codes into one cheat (one code = that code itself).</summary>
+    public static Cheat Combine(IReadOnlyList<Cheat> parts)
+    {
+        if (parts.Count == 0) throw new ArgumentException("no codes", nameof(parts));
+        if (parts.Count == 1) return parts[0];
+        var flat = parts.SelectMany(p => p.Codes).ToArray();
+        var f = flat[0];
+        return new Cheat
+        {
+            Code = string.Join("+", flat.Select(p => p.Code)), Kind = f.Kind, Address = f.Address, Value = f.Value, Compare = f.Compare, Parts = flat,
+        };
+    }
 }
 
 /// <summary>
@@ -51,10 +71,13 @@ public sealed class CheatSet
         foreach (var c in Items.ToArray())
         {
             if (!c.Enabled) continue;
-            if (c.Kind == CheatKind.Ram) { freeze.Add(c); continue; }
-            table ??= new int[0x8000];
-            // bits 0-7 value, 8-15 compare, bit 16 has-compare, bit 17 present
-            table[c.Address - 0x8000] = c.Value | (c.Compare >= 0 ? (c.Compare << 8) | (1 << 16) : 0) | (1 << 17);
+            foreach (var p in c.Codes)
+            {
+                if (p.Kind == CheatKind.Ram) { freeze.Add(p); continue; }
+                table ??= new int[0x8000];
+                // bits 0-7 value, 8-15 compare, bit 16 has-compare, bit 17 present
+                table[p.Address - 0x8000] = p.Value | (p.Compare >= 0 ? (p.Compare << 8) | (1 << 16) : 0) | (1 << 17);
+            }
         }
         _freeze = freeze.ToArray();
         _table = table;
@@ -90,6 +113,19 @@ public sealed class CheatSet
         return c;
     }
 
+    /// <summary>Appends cheats whose code is not in the list yet (call <see cref="Changed"/> afterwards). Returns how many were added.</summary>
+    public int AddNew(IEnumerable<Cheat> cheats)
+    {
+        int n = 0;
+        foreach (var c in cheats)
+        {
+            if (Items.Any(x => string.Equals(x.Code, c.Code, StringComparison.OrdinalIgnoreCase))) continue;
+            Items.Add(c);
+            n++;
+        }
+        return n;
+    }
+
     // ------------------------------------------------------------------ persistence
     /// <summary>One cheat per line: "+ CODE description" (enabled) or "- CODE description" (disabled). '#' lines are comments.</summary>
     public string ToText()
@@ -121,11 +157,30 @@ public sealed class CheatSet
     // ------------------------------------------------------------------ parsing
     const string GgAlphabet = "APZLGITYEOXUKSVN";
 
-    /// <summary>Parses a Game Genie (6/8 letters), raw "AAAA:VV" / "AAAA?CC:VV" or RAM "AAAA=VV" code.</summary>
+    /// <summary>Parses a Game Genie (6/8 letters), raw "AAAA:VV" / "AAAA?CC:VV" or RAM "AAAA=VV" code, or several of them
+    /// joined with '+' (a multi-code cheat, all parts applied together).</summary>
     public static bool TryParse(string input, out Cheat? cheat, out string error)
     {
         cheat = null; error = "";
         string s = (input ?? "").Trim().ToUpperInvariant();
+        if (s.Length == 0) { error = "Empty code"; return false; }
+        if (s.Contains('+'))
+        {
+            var parts = new List<Cheat>();
+            foreach (var part in s.Split('+'))
+            {
+                if (!TryParseSingle(part.Trim(), out var pc, out error)) { error = $"'{part.Trim()}': {error}"; return false; }
+                parts.Add(pc!);
+            }
+            cheat = Cheat.Combine(parts);
+            return true;
+        }
+        return TryParseSingle(s, out cheat, out error);
+    }
+
+    static bool TryParseSingle(string s, out Cheat? cheat, out string error)
+    {
+        cheat = null; error = "";
         if (s.Length == 0) { error = "Empty code"; return false; }
 
         if (s.IndexOfAny(new[] { ':', '=', '?' }) >= 0) return TryParseRaw(s, out cheat, out error);

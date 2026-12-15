@@ -1,4 +1,5 @@
 using Android.App;
+using Android.Content;
 using Android.Content.PM;
 using Android.Graphics;
 using Android.OS;
@@ -22,6 +23,8 @@ public class CheatsActivity : Activity
     LinearLayout _list = null!;
     EditText _code = null!, _desc = null!;
     TextView _status = null!;
+    LinearLayout _tools = null!;
+    const int RequestImport = 7101;
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
@@ -74,8 +77,18 @@ public class CheatsActivity : Activity
         bottom.AddView(done, new LinearLayout.LayoutParams(0, -2, 1f));
         root.AddView(bottom, new LinearLayout.LayoutParams(-1, -2) { TopMargin = p4 });
 
+        var tools = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
+        var import = UiUtil.Btn(this, "Import .cht");
+        import.Click += (_, _) => PickFile();
+        var paste = UiUtil.Btn(this, "Paste list");
+        paste.Click += (_, _) => PasteDialog();
+        tools.AddView(import, new LinearLayout.LayoutParams(0, -2, 1f) { RightMargin = p4 });
+        tools.AddView(paste, new LinearLayout.LayoutParams(0, -2, 1f));
+        _tools = tools;
+        root.AddView(tools, new LinearLayout.LayoutParams(-1, -2) { TopMargin = p4 });
+
         SetContentView(frame);
-        if (_host == null || !_host.IsLoaded) { _status.Text = "Load a ROM first."; add.Enabled = false; }
+        if (_host == null || !_host.IsLoaded) { _status.Text = "Load a ROM first."; add.Enabled = false; import.Enabled = false; paste.Enabled = false; }
         Refill();
     }
 
@@ -120,12 +133,72 @@ public class CheatsActivity : Activity
     void AddCheat()
     {
         if (_host == null) return;
-        if (!CheatSet.TryParse(_code.Text ?? "", out var c, out var err)) { _status.Text = err; return; }
+        if (!CheatImport.TryParseCode(_code.Text ?? "", out var c, out var err)) { _status.Text = err; return; }
         _status.Text = "";
         c!.Description = (_desc.Text ?? "").Trim();
         lock (_host.EmuLock) _host.Nes.Cheats.Items.Add(c);
         _host.CheatsChanged();
         _code.Text = ""; _desc.Text = "";
         Refill();
+    }
+
+    /// <summary>Adds imported cheats (not enabled unless the file says so; duplicates skipped) and shows a summary.</summary>
+    void AddImported(CheatImportResult r, string source)
+    {
+        if (_host == null) return;
+        int added;
+        lock (_host.EmuLock) added = _host.Nes.Cheats.AddNew(r.Cheats);
+        _host.CheatsChanged();
+        Refill();
+        int dup = r.Cheats.Count - added;
+        _status.Text = $"{source}: {added} imported" + (dup > 0 ? $", {dup} already listed" : "") + $", {r.Skipped} skipped.";
+    }
+
+    void PickFile()
+    {
+        var intent = new Intent(Intent.ActionOpenDocument);
+        intent.AddCategory(Intent.CategoryOpenable);
+        intent.SetType("*/*");
+        try { StartActivityForResult(intent, RequestImport); }
+        catch (Exception ex) { _status.Text = "Cannot open file picker: " + ex.Message; }
+    }
+
+    protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
+    {
+        base.OnActivityResult(requestCode, resultCode, data);
+        if (requestCode != RequestImport || resultCode != Result.Ok || data?.Data == null) return;
+        try
+        {
+            using var s = ContentResolver!.OpenInputStream(data.Data) ?? throw new IOException("Cannot open file");
+            using var r = new StreamReader(s);
+            string text = r.ReadToEnd();
+            AddImported(CheatImport.Parse(text), data.Data.LastPathSegment ?? "File");
+        }
+        catch (Exception ex) { _status.Text = "Import failed: " + ex.Message; }
+    }
+
+    void PasteDialog()
+    {
+        var et = new EditText(this) { Hint = "Paste codes: one per line, description before or after (Game Genie, AAAA:VV, AAAA=VV, PAR 00AAAAVV)" };
+        et.SetMinLines(6);
+        et.Gravity = GravityFlags.Top | GravityFlags.Start;
+        et.InputType = InputTypes.ClassText | InputTypes.TextFlagMultiLine | InputTypes.TextFlagNoSuggestions;
+        try
+        {
+            var cm = GetSystemService(ClipboardService) as Android.Content.ClipboardManager;
+            var clip = cm?.PrimaryClip;
+            if (clip != null && clip.ItemCount > 0)
+            {
+                string t = clip.GetItemAt(0)?.CoerceToText(this) ?? "";
+                if (CheatImport.Parse(t).Cheats.Count > 0) et.Text = t; // prefill only when the clipboard holds codes
+            }
+        }
+        catch { }
+        new AlertDialog.Builder(this)!
+            .SetTitle("Paste cheat list")!
+            .SetView(et)!
+            .SetPositiveButton("Import", (_, _) => AddImported(CheatImport.Parse(et.Text ?? ""), "Pasted list"))!
+            .SetNegativeButton("Cancel", (_, _) => { })!
+            .Show();
     }
 }
