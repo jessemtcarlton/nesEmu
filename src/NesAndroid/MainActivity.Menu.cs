@@ -275,8 +275,9 @@ public partial class MainActivity
         var pause = PanelButton("Pause", TogglePause, () => _host.IsLoaded);
         _panelRefresh.Add(() => pause.Text = _host.UserPaused ? "Resume" : "Pause");
         Row(PanelButton("Reset", () => _host.Reset(), () => _host.IsLoaded), pause, PanelButton("Screenshot", TakeScreenshot, () => _host.IsLoaded));
-        Row(PanelButton("Cheats…", Leave(OpenCheats), () => _host.IsLoaded), PanelButton("RAM search…", Leave(OpenRamSearch), () => _host.IsLoaded),
-            PanelButton("Lua script…", Leave(ShowLuaDialog)));
+        Row(PanelButton("Cheats…", () => { if (!HardcoreBlocked("Cheats")) Leave(OpenCheats)(); }, () => _host.IsLoaded),
+            PanelButton("RAM search…", () => { if (!HardcoreBlocked("RAM search")) Leave(OpenRamSearch)(); }, () => _host.IsLoaded),
+            PanelButton("Lua script…", () => { if (!HardcoreBlocked("Lua scripting")) Leave(ShowLuaDialog)(); }));
         BuildPatchRows();
         if (_host.IsFds)
         {
@@ -296,6 +297,15 @@ public partial class MainActivity
         Row(PanelButton("Export all saves (.zip)…", Leave(() => BatteryTransfer.Start(this, _host, BatteryTransfer.ReqExportAll))),
             PanelButton("Import all saves (.zip)…", Leave(() => BatteryTransfer.Start(this, _host, BatteryTransfer.ReqImportAll))));
 
+        // ---- RetroAchievements
+        Section("RetroAchievements");
+        Caption(RaStatus);
+        var raLogin = PanelButton("Log in…", RaLoginOrOut);
+        _panelRefresh.Add(() => raLogin.Text = _host.Achievements?.IsLoggedIn == true ? "Log out" : "Log in…");
+        Row(raLogin, PanelButton("Achievements…", Leave(OpenAchievements)));
+        Toggle("Hardcore mode", () => _host.Achievements?.HardcoreEnabled == true, SetRaHardcore);
+        Caption(() => "Hardcore: no save-state loading, rewind, cheats, slow motion, frame advance, movie playback, Lua writes or debug tools. Turning it on restarts the game.");
+
         // ---- Save / load state
         Section("Save / load state");
         Caption(() => !_host.IsLoaded ? "Load a game first." : _host.NetplayActive ? "Save states are not available during netplay." : "");
@@ -311,7 +321,7 @@ public partial class MainActivity
             });
             bool CanUse() => _host.IsLoaded && !_host.NetplayActive;
             var row = Row(info, PanelButton("Save", () => DoState(s, save: true), CanUse),
-                PanelButton("Load", () => DoState(s, save: false), () => CanUse() && _host.StateTime(s) != null));
+                PanelButton("Load", () => DoState(s, save: false), () => CanUse() && _host.StateTime(s) != null && !_host.Hardcore));
             ((LinearLayout.LayoutParams)info.LayoutParameters!).Weight = 1.3f;
             row.SetGravity(GravityFlags.CenterVertical);
         }
@@ -346,7 +356,8 @@ public partial class MainActivity
         // ---- Speed & audio
         Section("Speed & audio");
         int[] speeds = { 25, 50, 75, 100, 125, 150, 200, 300 };
-        Choice("Game speed", Array.ConvertAll(speeds, v => v + "%"), () => Array.IndexOf(speeds, _host.SpeedPercent), i => SetGameSpeed(speeds[i]), perRow: 4);
+        Choice("Game speed", Array.ConvertAll(speeds, v => v + "%"), () => Array.IndexOf(speeds, _host.SpeedPercent),
+            i => { if (speeds[i] < 100 && HardcoreBlocked("Slow motion")) return; SetGameSpeed(speeds[i]); }, perRow: 4);
         int[] ffs = { 200, 300, 400, 0 };
         Choice("Fast-forward speed (hold)", new[] { "2x", "3x", "4x", "Max" }, () => Array.IndexOf(ffs, _host.FastForwardPercent), i => SetFastForward(ffs[i]));
         Choice("Frameskip", new[] { "Auto", "0", "1", "2", "3" }, () => _host.FrameSkip + 1, i => SetFrameSkip(i - 1));
@@ -362,7 +373,7 @@ public partial class MainActivity
             PanelButton("Record from now…", Leave(() => PickMovieSave(false)), CanMovie));
         var stop = PanelButton("Stop", () => _host.StopMovie(), () => _host.Movies.Active);
         _panelRefresh.Add(() => stop.Text = _host.Movies.Active ? "Stop (" + _host.Movies.Describe() + ")" : "Stop");
-        Row(PanelButton("Play (.nesmov / .fm2)…", Leave(PickMovieOpen), CanMovie), stop);
+        Row(PanelButton("Play (.nesmov / .fm2)…", Leave(PickMovieOpen), () => CanMovie() && !_host.Hardcore), stop);
         Toggle("Read-only playback", () => _movieReadOnly, SetMovieReadOnly);
         Row(PanelButton("Export last movie as .fm2…", Leave(PickFm2Save), () => _host.Movies.Movie != null && !_host.Movies.Active));
         var net = PanelButton("Netplay…", Leave(OpenNetplay));
@@ -371,7 +382,7 @@ public partial class MainActivity
 
         // ---- Debug
         Section("Debug");
-        Row(PanelButton("Debugger / viewers…", Leave(OpenDebug)));
+        Row(PanelButton("Debugger / viewers…", () => { if (!HardcoreBlocked("The debugger")) Leave(OpenDebug)(); }));
 
         RefreshPanel();
     }

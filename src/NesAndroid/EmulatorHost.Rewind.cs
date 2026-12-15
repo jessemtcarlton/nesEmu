@@ -16,21 +16,21 @@ public sealed unsafe partial class EmulatorHost
 
     void RewindCapture()
     {
-        if (!RewindEnabled) { _rewind = null; return; }
+        if (!RewindEnabled || Hardcore) { _rewind = null; return; }
         (_rewind ??= new RewindBuffer(30, 1, 32L * 1024 * 1024)).Capture(Nes);
     }
 
     /// <summary>If the rewind button is held, steps back one frame and returns true (caller skips normal emulation).</summary>
     bool RewindTick()
     {
-        if (RewindEnabled && _rewind != null && _input.RewindHeld)
+        if (RewindEnabled && _rewind != null && _input.RewindHeld && !Hardcore)
         {
             _rewind.StepBack(Nes);   // false = at oldest snapshot: keep showing it
             Nes.Apu.ClearAudioBuffer();
             IsRewinding = _wasRewinding = true;
             return true;
         }
-        if (_wasRewinding) _wasRewinding = IsRewinding = false;
+        if (_wasRewinding) { _wasRewinding = IsRewinding = false; Achievements?.OnStateLoaded(); }
         return false;
     }
 }
