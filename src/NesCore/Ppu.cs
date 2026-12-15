@@ -46,8 +46,38 @@ public sealed partial class Ppu
     byte _latch;
     readonly long[] _latchRefresh = new long[8];
     bool _odd;
-    int _preLine = 261; // pre-render scanline: 261 (NTSC) / 311 (PAL)
+    int _preLine = 261; // pre-render scanline: 261 (NTSC) / 311 (PAL, Dendy)
     bool _pal;
+    /// <summary>Scanline whose dot 1 sets the vblank flag: 241, or 291 on Dendy (UA6538: "vblank interrupt 50 scanlines later than 2C07").</summary>
+    int _vblLine = 241;
+    /// <summary>The pre-render line's last dot is skipped on odd frames with rendering on (NTSC composite PPUs only).</summary>
+    bool _skipOdd = true;
+    /// <summary>PAL/Dendy PPUs swap the red and green emphasis bits.</summary>
+    bool _emphSwap;
+
+    // ---- chip-revision switches (ConsoleRevisions.Ppu; set by Nes before power-on, part of save states) ----
+    /// <summary>$2004 reads return OAM (2C02G and later, 2C07). False: the register is write-only and reads PPU open bus.</summary>
+    bool _oamReadable = true;
+    /// <summary>$3F00-$3FFF reads return palette RAM at once (2C02G and later, 2C07). False: they go through the read buffer like other VRAM.</summary>
+    bool _paletteReadable = true;
+    /// <summary>OAMADDR >= 8 when rendering starts copies 8 bytes over OAM 0-7 (2C02E and later; not 2C03/2C04/2C05/2C07).</summary>
+    bool _oamAddrBug = true;
+    bool _skipOddDotChip = true;
+    /// <summary>2C07: sprite evaluation runs (OAM refresh) from 24 lines after NMI up to the pre-render line, even in vblank.</summary>
+    bool _oamRefresh;
+    int _refreshLine = 265;
+    /// <summary>2C05: PPUSTATUS bits under the mask return a chip identifier instead of open bus.</summary>
+    byte _statusIdMask, _statusId;
+
+    /// <summary>Sets the chip-revision switches; takes full effect at the next reset/power-on.</summary>
+    public void SetTraits(PpuTraits t)
+    {
+        _oamReadable = t.OamReadable; _paletteReadable = t.PaletteReadable; _oamAddrBug = t.OamAddrBug;
+        _skipOddDotChip = t.SkipOddDot; _oamRefresh = t.OamRefresh; _statusIdMask = t.StatusIdMask; _statusId = t.StatusId;
+    }
+
+    /// <summary>Scanline on which vblank starts (241; 291 on Dendy).</summary>
+    public int VblankLine => _vblLine;
     bool _preventVbl;
     int _warmup;
     /// <summary>
@@ -125,7 +155,12 @@ public sealed partial class Ppu
 
     public void Reset(bool hard)
     {
-        _pal = _nes.Region == Region.Pal; _preLine = _pal ? 311 : 261;
+        var region = _nes.Region;
+        _pal = region == Region.Pal; _preLine = region == Region.Ntsc ? 261 : 311;
+        _vblLine = region == Region.Dendy ? 291 : 241;
+        _refreshLine = _vblLine + 24;
+        _skipOdd = region == Region.Ntsc && _skipOddDotChip;
+        _emphSwap = region != Region.Ntsc;
         Scanline = 0; Dot = 0;
         Ctrl = 0; Mask = 0; W = false;
         _greyMask = 0x3F; _emph = 0;
@@ -204,15 +239,15 @@ public sealed partial class Ppu
         {
             if (dot == 1) Status &= 0x1F;
             if (dot != 0) RenderDot(sl, dot, true);
-            if (dot == 339 && _odd && !_pal && _rend1) { Dot = 340; _lastDotSkipped = true; }
+            if (dot == 339 && _odd && _skipOdd && _rend1) { Dot = 340; _lastDotSkipped = true; }
         }
-        else if (sl == 241 && dot == 1)
+        else if (sl == _vblLine && dot == 1)
         {
             if (!_preventVbl) Status |= 0x80;
             _preventVbl = false;
             FrameCount++;
         }
-        else if (sl == 241 && dot == 0) InputPollHook?.Invoke();
+        else if (sl == _vblLine && dot == 0) InputPollHook?.Invoke();
         else if (sl == 240 && dot == 0)
         {
             // vblank: the address bus goes back to V (Mesen 2 sets it at scanline 240; an MMC3 then sees no new A12 rise
@@ -220,6 +255,7 @@ public sealed partial class Ppu
             _nes.Mapper.PpuAddressChanged((ushort)(V & 0x3FFF));
             FrameEndHook?.Invoke();
         }
+        else if (_oamRefresh && sl >= _refreshLine && dot != 0 && _rend1) OamRefreshDot(sl, dot);
 
         if (_rdState != 0) DataReadEnd();
 
@@ -282,7 +318,7 @@ public sealed partial class Ppu
                     }
                     else EvaluateSprites(sl, dot);
                 }
-                else if (dot <= 8 && OamAddr >= 8)
+                else if (dot <= 8 && OamAddr >= 8 && _oamAddrBug)
                 {
                     // OAMADDR bug (NESdev wiki "PPU registers", OAMADDR): if OAMADDR >= 8 when rendering starts, the 8 bytes at
                     // OAMADDR & $F8 are copied over OAM 0-7, one per dot (Codemasters intros DMA into the pre-render line)
@@ -806,7 +842,7 @@ public sealed partial class Ppu
     void SpriteIdleDot(int dot)
     {
         if (dot == 339) _secAddr = 0;
-        if (dot == 337 && !(Scanline == _preLine && _odd && !_pal)) _sprCounting = 0xFF;
+        if (dot == 337 && !(Scanline == _preLine && _odd && _skipOdd)) _sprCounting = 0xFF;
     }
 
     // =====================================================================================
@@ -826,6 +862,22 @@ public sealed partial class Ppu
     }
 
     bool RenderingActive => _rend1 && (Scanline < 240 || Scanline == _preLine);
+    /// <summary>The sprite logic owns OAM ($2004 reads the OAM buffer, writes only bump OAMADDR): rendering, or the 2C07's vblank OAM refresh.</summary>
+    bool OamBusy => _rend1 && (Scanline < 240 || Scanline == _preLine || _oamRefresh && Scanline >= _refreshLine);
+
+    /// <summary>
+    /// 2C07 OAM refresh (NESdev wiki "PPU OAM": the 2C07 "forcibly refreshes OAM during scanlines 265 through 310", 24 lines after
+    /// NMI, "incrementing the OAM address once every 2 pixels (except at pixel 0)", only while rendering is enabled). Each refresh
+    /// step reads the byte at OAMADDR into the OAM buffer and the next one increments OAMADDR. The sprite logic owns OAM meanwhile,
+    /// so $2004 behaves as during rendering (writes ignored with the +4 OAMADDR glitch, reads return the buffer): OAM DMA has to
+    /// happen early in the PAL vblank.
+    /// </summary>
+    void OamRefreshDot(int sl, int dot)
+    {
+        if (sl >= _preLine) return;
+        if ((dot & 1) != 0) _oamCopyBuffer = Oam[OamAddr];
+        else OamAddr++;
+    }
 
     public byte ReadRegister(ushort addr)
     {
@@ -840,19 +892,21 @@ public sealed partial class Ppu
                 // (AccuracyCoin "$2002 flag timing").
                 if (Dot == 0 && Scanline == _preLine) r &= 0x9F;
                 SetLatch(r, 0xE0);
+                if (_statusIdMask != 0) r = (byte)((r & ~_statusIdMask) | _statusId); // 2C05 identifier
                 Status &= 0x7F;
                 W = false;
-                if (Scanline == 241 && Dot == 0) _preventVbl = true;
+                if (Scanline == _vblLine && Dot == 0) _preventVbl = true;
                 return r;
             }
             case 4:
             {
+                if (!_oamReadable) return DecayedLatch(); // 2C02E and earlier, RGB PPUs: write-only register (PPU open bus)
                 byte r;
-                if (RenderingActive)
+                if (OamBusy)
                 {
                     // OAM buffer: updated by the clear / evaluation / fetch dots; from 321 to dot 0 of the next line it reads
                     // secondary OAM at the OAM2 address (normally 0 after the fetches overflow it)
-                    if (Dot > 320 || Dot == 0) _oamCopyBuffer = _sec[_secAddr & 0x1F];
+                    if ((Dot > 320 || Dot == 0) && RenderingActive) _oamCopyBuffer = _sec[_secAddr & 0x1F];
                     r = _oamCopyBuffer;
                 }
                 else
@@ -870,7 +924,7 @@ public sealed partial class Ppu
                 int a = V & 0x3FFF;
                 byte r;
                 int refresh;
-                if (a >= 0x3F00)
+                if (a >= 0x3F00 && _paletteReadable)
                 {
                     // palette data comes straight back; the PPU bus read underneath ($2Fxx) still refills the buffer
                     r = (byte)((PaletteRam[PaletteIndex((ushort)a)] & _greyMask) | (DecayedLatch() & 0xC0));
@@ -950,7 +1004,7 @@ public sealed partial class Ppu
                 if ((Mask & 0x18) != 0 && (value & 0x18) == 0 && (Scanline < 240 || Scanline == _preLine) && EmulateOamCorruption) SeedOamCorruption();
                 Mask = value;
                 int grey = (value & 1) != 0 ? 0x30 : 0x3F;
-                int emph = _pal ? (((value & 0x80) | ((value & 0x20) << 1) | ((value & 0x40) >> 1)) << 1) : (value & 0xE0) << 1;
+                int emph = _emphSwap ? (((value & 0x80) | ((value & 0x20) << 1) | ((value & 0x40) >> 1)) << 1) : (value & 0xE0) << 1;
                 if (grey != _greyMask || emph != _emph)
                 {
                     _greyMask = grey; _emph = emph;
@@ -963,7 +1017,7 @@ public sealed partial class Ppu
             case 4:
                 // during rendering the write is ignored and OAMADDR is bumped to the next sprite: +4, low 2 bits cleared
                 // (2C02G; AccuracyCoin "Address $2004 behavior" A)
-                if (RenderingActive) OamAddr = (byte)((OamAddr + 4) & 0xFC);
+                if (OamBusy) OamAddr = (byte)((OamAddr + 4) & 0xFC);
                 else
                 {
                     if ((OamAddr & 3) == 2) value &= 0xE3;

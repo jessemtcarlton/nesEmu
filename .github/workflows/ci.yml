@@ -44,3 +44,6 @@ jobs:
 
       - name: Test ROM regression baseline (RAM + screen hashes at frames 600/1800/3000)
         run: dotnet tools/NesTest/bin/Release/net11.0/NesTest.dll baseline check tools/NesTest/baselines/testroms.json --testroms nes-test-roms
+
+      - name: Console revisions (per-chip behaviours, generated ROM + blargg oam_read / palette_ram)
+        run: dotnet tools/NesTest/bin/Release/net11.0/NesTest.dll revisiontest --root nes-test-roms

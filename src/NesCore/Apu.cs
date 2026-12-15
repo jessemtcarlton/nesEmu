@@ -11,7 +11,9 @@ namespace NesCore;
 /// </summary>
 public sealed partial class Apu
 {
-    const double CpuClock = 1789773.0, CpuClockPal = 1662607.0;
+    const double CpuClock = 1789773.0, CpuClockPal = 1662607.0, CpuClockDendy = 1773448.0;
+    /// <summary>CPU clock of a timing standard (Dendy: 26.601712 MHz / 15).</summary>
+    internal static double ClockOf(Region r) => r == Region.Pal ? CpuClockPal : r == Region.Dendy ? CpuClockDendy : CpuClock;
 
     static readonly byte[] LengthTable =
     {
@@ -28,6 +30,8 @@ public sealed partial class Apu
     };
 
     static readonly ushort[] NoisePeriods = { 4, 8, 16, 32, 64, 96, 128, 160, 202, 254, 380, 508, 762, 1016, 2034, 4068 };
+    /// <summary>Letterless RP2A03: "the lowest period (rate $F) lasts 2046 M2 cycles instead of 4068" (NESdev wiki "APU Noise").</summary>
+    static readonly ushort[] NoisePeriodsOld = { 4, 8, 16, 32, 64, 96, 128, 160, 202, 254, 380, 508, 762, 1016, 2034, 2046 };
     static readonly ushort[] NoisePeriodsPal = { 4, 8, 14, 30, 60, 88, 118, 148, 188, 236, 354, 472, 708, 944, 1890, 3778 };
     static readonly ushort[] DmcRatesPal = { 398, 354, 316, 298, 276, 236, 210, 198, 176, 148, 132, 118, 98, 78, 66, 50 };
     static readonly ushort[] DmcRatesNtsc = { 428, 380, 340, 320, 286, 254, 226, 214, 190, 160, 142, 128, 106, 84, 72, 54 };
@@ -257,6 +261,8 @@ public sealed partial class Apu
         public int Period = NoisePeriods[0] - 1, Timer;
         public ushort Shift = 1;
         public bool Mode;
+        /// <summary>Letterless RP2A03: no mode flag ("the shift register always used bits 0 and 1 for feedback").</summary>
+        public bool NoMode;
         public byte Out;
 
         public void Reset()
@@ -276,7 +282,7 @@ public sealed partial class Apu
                     break;
                 case 2:
                     Period = Periods[v & 0xF] - 1;
-                    Mode = (v & 0x80) != 0;
+                    Mode = (v & 0x80) != 0 && !NoMode;
                     break;
                 case 3:
                     Len.Load(v >> 3);
@@ -337,13 +343,25 @@ public sealed partial class Apu
 
     public Apu(Nes nes) { _nes = nes; Reset(true); }
 
-    public void Reset(bool hard)
+    /// <summary>Letterless RP2A03 (CPU revision): see <see cref="NoisePeriodsOld"/>, <see cref="Noise.NoMode"/>; reset does not restart the frame counter.</summary>
+    bool _oldApu;
+
+    /// <summary>Re-derives the region / CPU-revision tables (not part of save states). Dendy (UA6527P) uses the NTSC tables.</summary>
+    internal void RefreshTables()
     {
-        bool pal = _nes.Region == Region.Pal;
-        _noise.Periods = pal ? NoisePeriodsPal : NoisePeriods;
+        var region = _nes.Region;
+        bool pal = region == Region.Pal;
+        _oldApu = _nes.CpuRevision == CpuRevision.Rp2A03 && !pal;
+        _noise.NoMode = _oldApu;
+        _noise.Periods = pal ? NoisePeriodsPal : _oldApu ? NoisePeriodsOld : NoisePeriods;
         _dmcRates = pal ? DmcRatesPal : DmcRatesNtsc;
         _stepCycles = pal ? StepCyclesPal : StepCycles;
-        _ratio = (pal ? CpuClockPal : CpuClock) / SampleRate;
+        _ratio = ClockOf(region) / SampleRate;
+    }
+
+    public void Reset(bool hard)
+    {
+        RefreshTables();
         _exp = _nes.Cart != null && _nes.Mapper.HasExpansionAudio ? _nes.Mapper : null;
         _p1.Reset(); _p2.Reset(); _noise.Reset();
         if (hard) _tri.Reset(); // soft reset leaves the triangle's counters untouched
@@ -359,6 +377,8 @@ public sealed partial class Apu
         _dmcBytesLeft = 0; _dmcBits = 8;
 
         _frameIrq = false; _frameIrqSetCycle = -1; _frameIrqClearPending = false;
+        // letterless RP2A03: "the frame counter is not restarted on reset" (NESdev wiki "CPU variants")
+        if (!hard && _oldApu) { _acc = 0; _accN = 0; _phase = 0; return; }
         _fcStep = 0; _fcCycle = 0; _fcBlock = 0;
         // behaves as if the last written $4017 value was rewritten
         _fcNewValue = _fcMode != 0 ? 0x80 : 0;
@@ -617,7 +637,7 @@ public sealed partial class Apu
         _accN0 = _accN;
         _acc = 0; _accN = 0;
         double rate = SampleRate;
-        _ratio = (_nes.Region == Region.Pal ? CpuClockPal : CpuClock) / rate;
+        _ratio = ClockOf(_nes.Region) / rate;
         double dt = 1.0 / rate;
 
         // first-order filters: HP 90 Hz, HP 440 Hz, LP 14 kHz

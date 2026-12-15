@@ -241,7 +241,7 @@ public sealed class TasEditorForm : ViewerForm
         {
             var nes = Host.Nes;
             if (!nes.IsLoaded) throw new InvalidOperationException("Load a ROM first");
-            return new Movie { RomCrc = nes.Cart!.Crc, Region = nes.Region, InputConfig = nes.InputConfig };
+            return new Movie { RomCrc = nes.Cart!.Crc, Region = nes.Region, CpuRevision = nes.CpuRevision, PpuRevision = nes.PpuRevision, InputConfig = nes.InputConfig };
         }
     }
 

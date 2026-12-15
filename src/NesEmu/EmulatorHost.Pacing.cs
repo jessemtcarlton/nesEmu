@@ -81,7 +81,7 @@ public sealed partial class EmulatorHost
         try { uint idx = 0; AvSetMmThreadCharacteristics("Games", ref idx); } catch { }
     }
 
-    double GameFps => Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps;
+    double GameFps => Nes.Region != NesCore.Region.Ntsc ? PalFps : NtscFps;
 
     /// <summary>Top of each loop iteration: lock to vblank or not for the coming frame.</summary>
     void ChoosePacing(int speed, bool ff, bool netplay, bool step, long now)

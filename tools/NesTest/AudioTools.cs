@@ -44,7 +44,7 @@ static class AudioTools
         var nes = new Nes();
         nes.LoadCartridge(Cartridge.Load(nes, a[1]));
         double secs = double.Parse(a[2], System.Globalization.CultureInfo.InvariantCulture);
-        double fps = nes.Region == Region.Pal ? 50.0070 : 60.0988;
+        double fps = nes.Region != Region.Ntsc ? 50.0070 : 60.0988;
         int frames = (int)Math.Ceiling(secs * fps);
         var presses = new List<(byte b, int from, int to)>();
         for (int i = 4; i < a.Length; i++)

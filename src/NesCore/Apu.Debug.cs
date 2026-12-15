@@ -22,6 +22,11 @@ public sealed partial class Apu
     [NonState] bool _slowMix;
     [NonState] readonly ApuChannelInfo[] _info = new ApuChannelInfo[6];
 
+    /// <summary>Noise channel mode flag as last written (always false on a letterless RP2A03; tests/viewers).</summary>
+    public bool NoiseShortMode => _noise.Mode;
+    /// <summary>CPU cycles since the frame counter's sequence (re)started (tests).</summary>
+    public int FrameCounterCycle => _fcCycle;
+
     /// <summary>Attach to record per-channel levels (debug viewers). Null = no cost.</summary>
     public AudioTap? Tap { get => _tap; set { _tap = value; _slowMix = _tap != null || _muteMask != 0; } }
 
@@ -49,7 +54,7 @@ public sealed partial class Apu
         if (_exp != null && (m & 32) == 0) _acc += ex;
     }
 
-    double Clock => _nes.Region == Region.Pal ? CpuClockPal : CpuClock;
+    double Clock => ClockOf(_nes.Region);
 
     static readonly string[] NoteNames = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
 

@@ -167,7 +167,9 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             StopMovieLocked();
             Lua.Stop();
             SaveBattery();
+            ApplyRevisionsForLoad(cart);
             Nes.LoadCartridge(cart);
+            _lastRom = (data, displayName, patch, patchName);
             ResetRewind();
             RomName = displayName;
             PatchName = patch != null ? patchName ?? "patch" : null;
@@ -453,7 +455,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         bool p;
         if (ff) p = now - _lastPresent >= (long)(freq * 0.9 / Math.Max(30f, DisplayRefreshHz)) && (fs < 0 || _skipRun >= fs); // present is display-rate bound: cap at the refresh rate
         else if (fs >= 0) p = _skipRun >= fs;
-        else p = _skipRun >= 3 || now <= next + (long)(freq / (Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps)); // behind by >1 frame: skip
+        else p = _skipRun >= 3 || now <= next + (long)(freq / (Nes.Region != NesCore.Region.Ntsc ? PalFps : NtscFps)); // behind by >1 frame: skip
         if (p) { _skipRun = 0; _lastPresent = now; } else { _skipRun++; FramesSkipped++; }
         return p;
     }
@@ -533,7 +535,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 if (_wasRewindAudio) { _speedAudio!.Reset(); _wasRewindAudio = false; }
                 if (n > 0)
                 {
-                    double tempo = speed == 0 ? _speedAudio!.MeasureSpeed(sw.ElapsedTicks, freq, Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps) : speed / 100.0;
+                    double tempo = speed == 0 ? _speedAudio!.MeasureSpeed(sw.ElapsedTicks, freq, Nes.Region != NesCore.Region.Ntsc ? PalFps : NtscFps) : speed / 100.0;
                     var o = _speedAudio!.Process(_sampleBuf, n, tempo, out int m);
                     o = ResampleForRate(o, m, out m); // dynamic rate control (EmulatorHost.Pacing.cs)
                     AudioWrite(o, m);
@@ -552,7 +554,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
 
             // ---- pacing: vsync-locked frames wait for their vblank (EmulatorHost.Pacing.cs); otherwise the timer below
             if (_pacer.Locked && WaitVsync()) { next = sw.ElapsedTicks; continue; }
-            double ft = freq / (Nes.Region == NesCore.Region.Pal ? PalFps : NtscFps);
+            double ft = freq / (Nes.Region != NesCore.Region.Ntsc ? PalFps : NtscFps);
             if (speed <= 0) { next = sw.ElapsedTicks; continue; } // unlimited: no pacing
             ft /= speed / 100.0;
             if (_track != null && !IsRewinding && audible)

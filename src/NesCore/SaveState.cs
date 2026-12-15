@@ -258,8 +258,10 @@ public sealed partial class Nes
             if (got != len) throw new InvalidDataException("Save state is truncated or corrupt");
         }
         int sampleRate = Apu.SampleRate; // host audio setting, not emulation state
+        var (reg, cpuRev, ppuRev) = (Region, CpuRevision, PpuRevision);
         new StateSerializer(new BinaryReader(new MemoryStream(body)), StateExcludedArrays()).Run(this);
         Apu.SampleRate = sampleRate;
+        AfterStateLoad(reg, cpuRev, ppuRev);
         Apu.ClearAudioBuffer();
     }
 
@@ -281,8 +283,10 @@ public sealed partial class Nes
             ? new MemoryStream(arr.Array!, arr.Offset, arr.Count, false) : new MemoryStream(data.ToArray());
         using var br = new BinaryReader(seg);
         int sampleRate = Apu.SampleRate;
+        var (reg, cpuRev, ppuRev) = (Region, CpuRevision, PpuRevision);
         new StateSerializer(br, StateExcludedArrays().Cast<Array>().Append(Ppu.FrameBuffer)).Run(this);
         Apu.SampleRate = sampleRate;
+        AfterStateLoad(reg, cpuRev, ppuRev);
         if (!keepAudio) Apu.ClearAudioBuffer();
     }
 }

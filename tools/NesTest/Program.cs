@@ -19,7 +19,12 @@ switch (Environment.GetEnvironmentVariable("NES_REGION")?.ToLowerInvariant())
 {
     case "pal": Cartridge.ForceRegion = Region.Pal; break;
     case "ntsc": Cartridge.ForceRegion = Region.Ntsc; break;
+    case "dendy": Cartridge.ForceRegion = Region.Dendy; break;
 }
+
+// chip revisions for blargg / shot / accuracycoin runs: NES_CPU=2a03|2a03g|2a07|ua6527p..., NES_PPU=2c02e|2c03b|2c05-02|2c07|ua6538...
+RevEnv.Cpu = ConsoleRevisions.ParseCpu(Environment.GetEnvironmentVariable("NES_CPU"));
+RevEnv.Ppu = ConsoleRevisions.ParsePpu(Environment.GetEnvironmentVariable("NES_PPU"));
 
 if (Environment.GetEnvironmentVariable("NES_GAMEDB") == "0") GameDb.Enabled = false; // header-only loading (A/B against the game DB)
 
@@ -76,6 +81,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "shaders" => ShaderDump.Run(args),
     "runaheadtest" => RunAheadTest.Run(args),
     "accuracycoin" => AccuracyCoinTest.Run(args),
+    "revisiontest" => RevisionTest.Run(args, (rom, frames) => RunBlargg(rom, frames, null)),
     "libtest" => LibraryTest.Run(args),
     "frontendtest" => FrontendTest.Run(args),
     "testsuite" => TestSuite.Run(args, (rom, frames) => RunBlargg(rom, frames, null)),
@@ -149,6 +155,7 @@ static int Blargg(string[] a)
 static (bool, string) RunBlargg(string rom, int maxFrames, string? shots)
 {
     var nes = new Nes(); nes.Ppu.RemoveSpriteLimit = Environment.GetEnvironmentVariable("NES_NOSPRITELIMIT") == "1";
+    RevEnv.Apply(nes);
     nes.LoadCartridge(Cartridge.Load(nes, rom));
     bool started = false;
     int resetAt = -1; bool stale = false;
@@ -209,6 +216,7 @@ static string ReadText(Nes nes)
 static int Shot(string[] a)
 {
     var nes = new Nes(); nes.Ppu.RemoveSpriteLimit = Environment.GetEnvironmentVariable("NES_NOSPRITELIMIT") == "1";
+    RevEnv.Apply(nes);
     nes.LoadCartridge(Cartridge.Load(nes, a[1]));
     int frames = int.Parse(a[2]);
     // optional input scripting, see InputOpts.cs (--press/--press2.., --turbo, --zapper, --paddle, --powerpad, --mic, --dev, --auto)
