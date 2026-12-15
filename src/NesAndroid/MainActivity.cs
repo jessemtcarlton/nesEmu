@@ -18,6 +18,8 @@ public sealed class GameLayout : FrameLayout
     public View OpenButton = null!;
     public View FpsText = null!;
     public View InfoText = null!;
+    /// <summary>Optional pause / frame-advance bar (MainActivity.Tas.cs), top centre.</summary>
+    public View? TasBar;
     /// <summary>The menu panel overlay (full size, on top of everything; it places its own panel).</summary>
     public View? MenuOverlay;
 
@@ -82,6 +84,7 @@ public sealed class GameLayout : FrameLayout
         int ow = OpenButton.MeasuredWidth, oh = OpenButton.MeasuredHeight;
         int cx = g.CenterX(), cy = g.CenterY();
         OpenButton.Layout(cx - ow / 2, cy - oh / 2, cx - ow / 2 + ow, cy - oh / 2 + oh);
+        if (TasBar != null) { int tw = TasBar.MeasuredWidth; TasBar.Layout(g.CenterX() - tw / 2, bt, g.CenterX() - tw / 2 + tw, bt + TasBar.MeasuredHeight); }
         MenuOverlay?.Layout(0, 0, w, h);
     }
 
@@ -94,6 +97,7 @@ public sealed class GameLayout : FrameLayout
         OpenButton.Measure(wrap, wrap);
         FpsText.Measure(wrap, wrap);
         InfoText.Measure(wrap, wrap);
+        TasBar?.Measure(wrap, wrap);
         MenuOverlay?.Measure(MeasureSpec.MakeMeasureSpec(w, MeasureSpecMode.Exactly), MeasureSpec.MakeMeasureSpec(h, MeasureSpecMode.Exactly));
     }
 }
@@ -200,18 +204,20 @@ public partial class MainActivity : Activity
         _infoText.Typeface = Typeface.Monospace;
         _infoText.SetShadowLayer(3, 1, 1, Color.Black);
         root.InfoText = _infoText;
-        root.AddView(_infoText);
         root.Game = _surface; root.Controls = _controls; root.MenuButton = menu; root.OpenButton = _openButton; root.FpsText = _fpsText;
         GameLayout.InsetsChanged = () => _controls.Relayout();
         root.AddView(_surface);
         root.AddView(_controls);
         root.AddView(_fpsText);
+        root.AddView(_infoText); // after the SurfaceView: a view drawn before it is erased by its punch-through (the overlay was invisible)
         root.AddView(menu);
         root.AddView(_openButton);
+        CreateTasBar(root); // MainActivity.Tas.cs
         CreateMenuPanel(root);
         SetContentView(root);
 
         _host.Start();
+        LoadTasPrefs();
         InitMovieNetplay();
         MigrateOldPatches();
         LoadLastRom();
@@ -253,6 +259,7 @@ public partial class MainActivity : Activity
         _host.UseGl = DisplayPrefs.LoadGl(this);
         _host.VsyncLock = DisplayPrefs.LoadVsync(this);
         UpdateRefresh();
+        ApplyPreferredDisplayMode();
         if (_displayListener == null)
             try
             {
@@ -273,6 +280,7 @@ public partial class MainActivity : Activity
     {
         _host.LifecyclePaused = true;
         _host.SaveBatteryLocked();
+        SyncInBackground(null); // save sync folder (MainActivity.Sync.cs)
         _input.Touch = 0; GamepadInput.ReleaseAll();
         base.OnPause();
     }
@@ -323,7 +331,7 @@ public partial class MainActivity : Activity
     void OpenRamSearch() => StartActivity(new Intent(this, typeof(NesAndroid.Debug.DebugActivity)).PutExtra("tab", NesAndroid.Debug.DebugActivity.RamSearchTab));
     void OpenDebug() => StartActivity(new Intent(this, typeof(NesAndroid.Debug.DebugActivity)));
     void OpenNetplay() => StartActivity(new Intent(this, typeof(NetplayActivity)));
-    void TogglePause() => _host.SetPausedSynced(!_host.UserPaused);
+    void TogglePause() { _host.SetPausedSynced(!_host.UserPaused); UpdateTasBar(); }
 
     /// <summary>Game speed while fast-forward is not held: 100 normal, 25-75 slow motion, 125-300 faster.</summary>
     /// <summary>Camera cutout / rounded-corner safe zone on or off: re-places the picture, buttons and touch controls.</summary>
@@ -474,7 +482,7 @@ public partial class MainActivity : Activity
     {
         try
         {
-            if (save) { _host.SaveState(slot); Toast.MakeText(this, "Saved state " + slot, ToastLength.Short)!.Show(); }
+            if (save) { _host.SaveState(slot); Toast.MakeText(this, "Saved state " + slot, ToastLength.Short)!.Show(); SyncInBackground(_host.SaveBase); }
             else if (_host.LoadState(slot)) Toast.MakeText(this, "Loaded state " + slot, ToastLength.Short)!.Show();
             else Toast.MakeText(this, "State slot " + slot + " is empty", ToastLength.Short)!.Show();
         }
@@ -515,6 +523,7 @@ public partial class MainActivity : Activity
         if (HandleMovieResult(requestCode, resultCode, data)) return;
         if (HandleLuaResult(requestCode, resultCode, data)) return;
         if (BatteryTransfer.HandleResult(this, _host, requestCode, resultCode, data)) return;
+        if (HandleSyncResult(requestCode, resultCode, data)) return;
         if (requestCode == RequestLibrary && resultCode == Result.Ok && data != null)
         {
             if (data.GetBooleanExtra(LibraryActivity.ExtraPick, false)) { OpenRomPicker(); return; }
@@ -619,6 +628,7 @@ public partial class MainActivity : Activity
                     return false;
                 }
             }
+            SyncBeforeLoad(EmulatorHost.SaveBaseFor(name, patch != null ? patchName ?? "patch" : null)); // newest saves of this game (MainActivity.Sync.cs)
             try { _host.LoadRom(bytes, name, patch, patchName); }
             catch (NesCore.FdsBiosMissingException)
             {
@@ -648,6 +658,8 @@ public partial class MainActivity : Activity
             if (_host.PatchStatus != null) Toast.MakeText(this, _host.PatchStatus, ToastLength.Short)!.Show();
             AutoSelectDevices();
             UpdateOpenButton();
+            ApplyPreferredDisplayMode(); // 50 / 60 Hz to suit the game's region (MainActivity.Tas.cs)
+            SyncInBackground(null); // the previous game's battery save was flushed by the load
             return true;
         }
         catch (Exception ex)
@@ -690,7 +702,7 @@ public partial class MainActivity : Activity
             case HotkeyAction.LoadState: if (_host.IsLoaded && !_host.NetplayActive) DoState(_stateSlot, save: false); break;
             case HotkeyAction.NextSlot:
             case HotkeyAction.PrevSlot:
-                _stateSlot = (_stateSlot - 1 + (h == HotkeyAction.NextSlot ? 1 : StateSlots - 1)) % StateSlots + 1;
+                _stateSlot = (_stateSlot + (h == HotkeyAction.NextSlot ? 1 : StateSlots - 1)) % StateSlots;
                 var t = _host.StateTime(_stateSlot);
                 Toast.MakeText(this, "State slot " + _stateSlot + (t == null ? " (empty)" : " (" + t.Value.ToString("g") + ")"), ToastLength.Short)!.Show();
                 break;
@@ -700,8 +712,8 @@ public partial class MainActivity : Activity
         }
     }
 
-    /// <summary>State slots shown in the menu (and cycled by the slot hotkeys).</summary>
-    const int StateSlots = 3;
+    /// <summary>State slots 0-9 (as on desktop, so a shared sync folder lines up), shown in the menu's slot picker and cycled by the slot hotkeys.</summary>
+    const int StateSlots = 10;
 
     public override bool DispatchKeyEvent(KeyEvent? e)
     {

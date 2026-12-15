@@ -191,6 +191,54 @@ public sealed class LibraryForm : Form
         var startup = new ToolStripMenuItem("Show library when NesEmu starts without a game") { CheckOnClick = true, Checked = L.ShowOnStartup };
         startup.Click += (_, _) => { L.ShowOnStartup = startup.Checked; _settings.Save(); };
         _folderBtn.DropDownItems.Add(startup);
+        var art = new ToolStripMenuItem("Download &box art (thumbnails.libretro.com)") { Checked = L.BoxArt };
+        art.Click += (_, _) => SetBoxArt(!L.BoxArt);
+        _folderBtn.DropDownItems.Add(art);
+    }
+
+    // ------------------------------------------------------------------ box art (optional download, NesCore.Library.BoxArt)
+    static NesCore.Library.BoxArtCache? _boxArt;
+    static NesCore.Library.BoxArtCache BoxArtCache => _boxArt ??= new NesCore.Library.BoxArtCache(Settings.BoxArtDir);
+
+    void SetBoxArt(bool on)
+    {
+        if (on && MessageBox.Show(this, "Show cover pictures from the libretro-thumbnails service (thumbnails.libretro.com) in the preview?\n\n" +
+                "Only the name of the selected game is sent (to find its picture); pictures are cached in NesEmu's settings folder.",
+                "NesEmu - box art", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
+        L.BoxArt = on;
+        _settings.Save();
+        BuildFolderMenu();
+        _previewFor = null;
+        UpdatePreview();
+    }
+
+    /// <summary>Box art names to look up for an entry (the base ROM's for a patched game).</summary>
+    static List<string> BoxArtNames(RomEntry e)
+    {
+        var b = e.Patched != null ? e.Base : e;
+        return b == null ? new() : NesCore.Library.BoxArt.Candidates(b.FileName, b.Title, b.Region, b.Category);
+    }
+
+    /// <summary>Preview fallback: cached box art at once, else downloads it and shows it if the entry is still selected.</summary>
+    void ShowBoxArt(RomEntry e)
+    {
+        var names = BoxArtNames(e);
+        if (names.Count == 0) return;
+        var cache = BoxArtCache;
+        if (cache.CachedPath(names) is { } hit) { SetPreviewImage(hit); return; }
+        if (cache.KnownMissing(names)) return;
+        string? want = e.File;
+        _ = Task.Run(async () =>
+        {
+            var p = await cache.GetAsync(names);
+            if (p != null && !IsDisposed) try { BeginInvoke(() => { if (_previewFor == want && _preview.Image == null) { SetPreviewImage(p); } }); } catch { }
+        });
+    }
+
+    void SetPreviewImage(string path)
+    {
+        try { using var fs = File.OpenRead(path); using var tmp = Image.FromStream(fs); _preview.Image?.Dispose(); _preview.Image = new Bitmap(tmp); } catch { }
+        _preview.Invalidate();
     }
 
     void ChooseFolder()
@@ -604,6 +652,7 @@ public sealed class LibraryForm : Form
         {
             try { using var fs = File.OpenRead(img); using var tmp = Image.FromStream(fs); _preview.Image = new Bitmap(tmp); } catch { }
         }
+        else if (L.BoxArt) ShowBoxArt(e);
         _preview.Invalidate();
         long played = State.LastPlayed(e);
         var lines = new List<string> { e.Title };

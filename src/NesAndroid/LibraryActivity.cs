@@ -88,8 +88,11 @@ public class LibraryActivity : Activity
         add.Click += (_, _) => AddFolder();
         var close = UiUtil.Btn(this, "Close");
         close.Click += (_, _) => Finish();
+        _artBtn = UiUtil.Btn(this, "Box art");
+        _artBtn.Click += (_, _) => MainActivity.SetBoxArt(this, !BoxArtPref, OnBoxArtChanged);
         bar.AddView(open, new LinearLayout.LayoutParams(-2, -2) { RightMargin = p8 });
         bar.AddView(add, new LinearLayout.LayoutParams(-2, -2) { RightMargin = p8 });
+        bar.AddView(_artBtn, new LinearLayout.LayoutParams(-2, -2) { RightMargin = p8 });
         bar.AddView(close);
         root.AddView(bar);
 
@@ -142,6 +145,7 @@ public class LibraryActivity : Activity
     protected override void OnResume()
     {
         base.OnResume();
+        OnBoxArtChanged();
         Reload();
     }
 
@@ -156,6 +160,7 @@ public class LibraryActivity : Activity
     {
         _destroyed = true;
         _cts?.Cancel();
+        _artCts.Cancel();
         base.OnDestroy();
     }
 
@@ -568,6 +573,66 @@ public class LibraryActivity : Activity
 
     const int Resource_TagKey = unchecked((int)0x7f0b0001);
 
+    // ------------------------------------------------------------ box art (optional, off by default; NesCore.Library.BoxArt)
+    Button _artBtn = null!;
+    bool _boxArtOn;
+    BoxArtCache? _boxCache;
+    readonly CancellationTokenSource _artCts = new();
+    readonly SemaphoreSlim _artGate = new(2);
+    readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> _wantedArt = new(); // keys of rows on screen
+    readonly Dictionary<ImageView, string> _artOfView = new();
+
+    bool BoxArtPref => GetSharedPreferences("nesemu", FileCreationMode.Private)!.GetBoolean(MainActivity.PrefBoxArt, false);
+
+    void OnBoxArtChanged()
+    {
+        bool on = BoxArtPref;
+        _artBtn.Text = on ? "Box art: on" : "Box art: off";
+        if (on == _boxArtOn) return;
+        _boxArtOn = on;
+        _adapter?.NotifyDataSetChanged();
+    }
+
+    BoxArtCache BoxCache => _boxCache ??= new BoxArtCache(System.IO.Path.Combine(CacheDir!.AbsolutePath, "boxart"));
+
+    void UnwantArt(ImageView iv)
+    {
+        if (_artOfView.Remove(iv, out var old)) _wantedArt.TryRemove(old, out _);
+    }
+
+    /// <summary>Cached cover at once; else (once per game) downloads it in the background - only while the row is on screen.</summary>
+    void LoadBoxArt(ImageView iv, LibEntry e)
+    {
+        var names = BoxArt.Candidates(e.Rom?.FileName ?? e.Name, e.Rom?.Title, e.Rom?.Region, e.Rom?.Category);
+        if (names.Count == 0) return;
+        var cache = BoxCache;
+        if (cache.CachedPath(names) is { } hit) { LoadThumb(iv, Android.Net.Uri.FromFile(new Java.IO.File(hit))!.ToString()!); return; }
+        if (cache.KnownMissing(names)) return;
+        string key = "boxart:" + names[0];
+        iv.SetTag(Resource_TagKey, key);
+        _artOfView[iv] = key;
+        _wantedArt[key] = 0;
+        var ct = _artCts.Token;
+        Task.Run(async () =>
+        {
+            string? path = null;
+            await _artGate.WaitAsync(ct);
+            try
+            {
+                if (!_wantedArt.ContainsKey(key)) return; // scrolled away meanwhile
+                path = await cache.GetAsync(names, BoxArtKind.Boxart, ct);
+            }
+            catch { }
+            finally { _artGate.Release(); }
+            if (path == null) return;
+            RunOnUiThread(() =>
+            {
+                if (_destroyed || iv.GetTag(Resource_TagKey)?.ToString() != key) return;
+                LoadThumb(iv, Android.Net.Uri.FromFile(new Java.IO.File(path))!.ToString()!);
+            });
+        }, ct);
+    }
+
     sealed class Holder : Java.Lang.Object
     {
         public ImageView Art = null!;
@@ -655,7 +720,9 @@ public class LibraryActivity : Activity
             vh.Sub.Text = string.Join(" · ", parts);
             vh.Art.SetImageBitmap(null);
             vh.Art.SetTag(Resource_TagKey, null);
+            a.UnwantArt(vh.Art);
             if (e.Art != null) a.LoadThumb(vh.Art, e.Art);
+            else if (a._boxArtOn) a.LoadBoxArt(vh.Art, e); // optional download (thumbnails.libretro.com)
             return view;
         }
     }

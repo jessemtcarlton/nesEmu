@@ -434,7 +434,7 @@ static class Program
             lock (host.EmuLock) if (host.Nes.Debugger != null) host.Nes.DetachDebugger();
             var view = form.GameView;
             var osd0 = view.Osd;
-            view.Osd = Controls.OsdItems.FrameCounter | Controls.OsdItems.LagCounter | Controls.OsdItems.InputDisplay | Controls.OsdItems.Rerecords | Controls.OsdItems.MovieMode;
+            view.Osd = NesCore.OsdItems.FrameCounter | NesCore.OsdItems.LagCounter | NesCore.OsdItems.InputDisplay | NesCore.OsdItems.Rerecords | NesCore.OsdItems.MovieMode;
             var sw = System.Diagnostics.Stopwatch.StartNew();
             var ed = form.ShowTasEditor();
             Pump(200);

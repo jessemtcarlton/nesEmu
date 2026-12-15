@@ -4,9 +4,6 @@ using NesCore.Tas;
 
 namespace NesEmu;
 
-/// <summary>What the on-screen display shows (read without the emulation lock: values may be one frame apart).</summary>
-public readonly record struct OsdInfo(int Frame, int Total, int LagCount, bool LagFrame, uint Rerecords, string Mode, uint Pads, int PadCount, bool HasMovie);
-
 // TAS tools on the emulation side: the TAS editor session (greenzone seeks run on the emulation thread), autofire / autohold,
 // frame rewind, movie shortcuts and the OSD snapshot.
 public sealed partial class EmulatorHost
@@ -161,11 +158,7 @@ public sealed partial class EmulatorHost
         int padCount = Nes.InputConfig.PlayerCount;
         if (t != null)
             return new OsdInfo(t.Frame, t.Length, Nes.LagCount, Nes.LagFrame, t.Movie.Rerecords, t.Recording ? "TAS REC" : "TAS", pads, padCount, true);
-        var ms = Movies;
-        var m = ms.Movie;
-        if (ms.Active && m != null)
-            return new OsdInfo(ms.Frame, m.Length, Nes.LagCount, Nes.LagFrame, m.Rerecords, ms.ModeText, pads, padCount, true);
-        return new OsdInfo((int)Nes.Ppu.FrameCount, -1, Nes.LagCount, Nes.LagFrame, 0, "", pads, padCount, false);
+        return OsdInfo.From(Nes, Movies);
     }
 
     LuaMovieInfo? LuaMovie()

@@ -13,6 +13,7 @@ public partial class MainActivity
     const int RequestMovieRecord = 90, RequestMoviePlay = 91, RequestMovieExport = 92;
     bool _movieFromPower, _movieReadOnly = true;
     TextView _infoText = null!;
+    string _infoKey = "";
     readonly Action _infoTick;
 
     void SetMovieReadOnly(bool on)
@@ -45,9 +46,11 @@ public partial class MainActivity
             var li = _host.Movies.LastInput;
             t = _host.Movies.Describe() + "\n" + MovieSession.Buttons(li.Pad1) + (_host.Nes.InputConfig.PlayerCount > 1 ? "  " + MovieSession.Buttons(li.Pad2) : "");
         }
-        if (_infoText.Text != t) _infoText.Text = t;
-        _infoText.Visibility = t.Length == 0 ? ViewStates.Invisible : ViewStates.Visible;
-        _infoText.PostDelayed(_infoTick, 250);
+        var full = InfoWithOsd(t, out var key); // + TAS on-screen display (MainActivity.Tas.cs)
+        if (key != _infoKey) { _infoKey = key; _infoText.TextFormatted = full; }
+        _infoText.Visibility = key.Length == 0 ? ViewStates.Invisible : ViewStates.Visible;
+        UpdateTasBar(); // pause state may change from elsewhere (movie end, hotkey, netplay peer)
+        _infoText.PostDelayed(_infoTick, InfoIntervalMs);
     }
 
     // ------------------------------------------------------------ files

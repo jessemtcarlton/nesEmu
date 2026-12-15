@@ -80,6 +80,10 @@ public sealed class Settings
     public double NtscContrast { get; set; } = 1;
     public double NtscGamma { get; set; } = 1;
 
+    /// <summary>Save sync folder (File > Battery Save > Sync folder): battery saves and save states are mirrored both ways with this
+    /// folder (e.g. inside Google Drive / OneDrive / Syncthing), newest wins; the Android app can share the same folder. Null = off.</summary>
+    public string? SyncFolder { get; set; }
+
     /// <summary>Game library window (folder, favourites, play history, layout), see LibraryForm.</summary>
     public LibrarySettings Library { get; set; } = new();
     /// <summary>Test runs (--selftest): never write settings.json.</summary>
@@ -96,6 +100,9 @@ public sealed class Settings
     static string FilePath => Path.Combine(Dir, "settings.json");
     public static string ScreenshotDir => Path.Combine(Dir, "Screenshots");
     public static string SaveDir => Path.Combine(Dir, "saves");
+    /// <summary>Save sync bookkeeping (NesCore.Sync.SyncManifest) and downloaded box art (NesCore.Library.BoxArtCache).</summary>
+    public static string SyncManifestPath => Path.Combine(Dir, "sync-manifest.tsv");
+    public static string BoxArtDir => Path.Combine(Dir, "boxart");
 
     /// <summary>Indented; '+' and quotes in binding texts ("Pad Back+RB") written as they are, not \u escapes.</summary>
     public static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };

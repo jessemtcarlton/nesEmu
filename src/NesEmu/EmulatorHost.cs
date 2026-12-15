@@ -97,7 +97,7 @@ public sealed partial class EmulatorHost : IDisposable
             var cart = Nes.Cart;
             if (cart == null || !cart.HasBattery || RomPath == null) return;
             Directory.CreateDirectory(Settings.SaveDir);
-            File.WriteAllBytes(SavePathFor(RomName), cart.Mapper.SaveRam);
+            NesCore.Sync.SaveSync.WriteAtomic(SavePathFor(RomName), cart.Mapper.SaveRam); // atomic: the save sync may read it from another thread
             _lastSaved = (byte[])cart.Mapper.SaveRam.Clone();
         }
         catch { }
@@ -105,6 +105,10 @@ public sealed partial class EmulatorHost : IDisposable
 
     string? StatePath(int slot) => RomPath == null ? null : Path.Combine(Settings.SaveDir, RomName + ".ss" + slot);
     public bool HasState(int slot) { var p = StatePath(slot); return p != null && File.Exists(p); }
+    /// <summary>When a slot was saved (local time), or null if it is empty.</summary>
+    public DateTime? StateTime(int slot) { var p = StatePath(slot); try { return p != null && File.Exists(p) ? File.GetLastWriteTime(p) : null; } catch { return null; } }
+    /// <summary>The slot's thumbnail PNG (NesCore.StateThumbnail), or null if there is none.</summary>
+    public string? StateThumbnailPath(int slot) { var p = StatePath(slot); return p != null && File.Exists(StateThumbnail.PathFor(p)) ? StateThumbnail.PathFor(p) : null; }
 
     /// <summary>Writes a save state to slot 0-9 (between frames, under EmuLock).</summary>
     public void SaveState(int slot)
@@ -116,9 +120,10 @@ public sealed partial class EmulatorHost : IDisposable
             if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
             var data = Nes.SaveState();
             Directory.CreateDirectory(Settings.SaveDir);
-            File.WriteAllBytes(path, data);
+            NesCore.Sync.SaveSync.WriteAtomic(path, data);
             var marker = Movies.Marker(); // movie position, so loading this state during the movie can rerecord
             if (marker != null) File.WriteAllBytes(path + ".mv", marker); else if (File.Exists(path + ".mv")) File.Delete(path + ".mv");
+            StateThumbnail.Write(path, Nes.Ppu.FrameBuffer); // slot picker thumbnail (same sidecar format as the Android app)
         }
     }
 

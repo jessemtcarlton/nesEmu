@@ -18,6 +18,8 @@ public sealed class LibrarySettings
     public int Region { get; set; }
     public int Mapper { get; set; } = -1;
     public int[]? Bounds { get; set; }
+    /// <summary>Download cover pictures from thumbnails.libretro.com for the preview (off by default; only game names are sent).</summary>
+    public bool BoxArt { get; set; }
     public bool Maximized { get; set; }
     /// <summary>Favourite keys and play history (key -> unix ms), see NesCore.Library.LibraryState.</summary>
     public HashSet<string> Favourites { get; set; } = new();

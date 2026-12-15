@@ -1,11 +1,8 @@
 using System.Drawing.Imaging;
 using System.Text;
+using NesCore;
 
 namespace NesEmu.Controls;
-
-/// <summary>On-screen display items (View > On-screen display; TAS hotkeys).</summary>
-[Flags]
-public enum OsdItems { None = 0, FrameCounter = 1, LagCounter = 2, InputDisplay = 4, Rerecords = 8, MovieMode = 16 }
 
 // The HUD in the top-left corner: FPS counter plus the TAS OSD (frame / lag counters, rerecords, movie mode, input display).
 // Same lines on both paths: drawn directly by GDI, or rendered into the premultiplied HUD bitmap the Direct3D renderer blends.
@@ -21,13 +18,6 @@ public sealed unsafe partial class DisplayControl
 
     static readonly Color HudYellow = Color.Yellow, HudWhite = Color.White, HudRed = Color.FromArgb(255, 80, 80), HudGreen = Color.FromArgb(110, 255, 110), HudCyan = Color.FromArgb(120, 220, 255);
 
-    // bk2 order (BizHawk input display): Up Down Left Right Start Select B A
-    static readonly (byte Bit, char Ch)[] PadChars =
-    {
-        (NesCore.Controller.Up, 'U'), (NesCore.Controller.Down, 'D'), (NesCore.Controller.Left, 'L'), (NesCore.Controller.Right, 'R'),
-        (NesCore.Controller.Start, 'S'), (NesCore.Controller.Select, 's'), (NesCore.Controller.B, 'B'), (NesCore.Controller.A, 'A'),
-    };
-
     List<HudLine> HudLines(bool gpu)
     {
         var lines = new List<HudLine>(8);
@@ -35,23 +25,8 @@ public sealed unsafe partial class DisplayControl
             lines.Add(new($"{_host.Fps:0.0} fps" + (_host.Paused ? " (paused)" : _host.IsFastForwarding ? " (FF)" : gpu && _host.PacingLocked ? " (vsync)" : ""), HudYellow, false));
         var osd = Osd;
         if (osd == OsdItems.None || !_host.IsLoaded) return lines;
-        var o = _host.GetOsd();
-        if ((osd & OsdItems.MovieMode) != 0 && o.Mode.Length > 0)
-            lines.Add(new(o.Mode, o.Mode.Contains("REC") ? HudRed : o.Mode.StartsWith("TAS") ? HudCyan : HudGreen, false));
-        if ((osd & OsdItems.FrameCounter) != 0) lines.Add(new(o.Total >= 0 ? $"{o.Frame}/{o.Total}" : o.Frame.ToString(), HudWhite, true));
-        if ((osd & OsdItems.LagCounter) != 0) lines.Add(new("Lag " + o.LagCount, o.LagFrame ? HudRed : HudWhite, true));
-        if ((osd & OsdItems.Rerecords) != 0 && o.HasMovie) lines.Add(new("Rerecords " + o.Rerecords, HudWhite, true));
-        if ((osd & OsdItems.InputDisplay) != 0)
-        {
-            var sb = new StringBuilder(12);
-            for (int p = 0; p < o.PadCount; p++)
-            {
-                sb.Clear().Append('P').Append(p + 1).Append(' ');
-                byte b = (byte)(o.Pads >> (p * 8));
-                foreach (var (bit, ch) in PadChars) sb.Append((b & bit) != 0 ? ch : '.');
-                lines.Add(new(sb.ToString(), HudWhite, true));
-            }
-        }
+        foreach (var l in NesCore.Osd.Lines(osd, _host.GetOsd())) // the shared OSD text (NesCore/Osd.cs, also used by Android)
+            lines.Add(new(l.Text, l.Color switch { OsdColor.Red => HudRed, OsdColor.Green => HudGreen, OsdColor.Cyan => HudCyan, _ => HudWhite }, l.Mono));
         return lines;
     }
 

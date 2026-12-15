@@ -147,7 +147,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             var cart = Nes.Cart;
             if (cart == null || !cart.HasBattery || _saveFile == null) return;
             Directory.CreateDirectory(_saveDir);
-            File.WriteAllBytes(_saveFile, cart.Mapper.SaveRam);
+            NesCore.Sync.SaveSync.WriteAtomic(_saveFile, cart.Mapper.SaveRam); // atomic: the save sync may read it from another thread
             _lastSaved = (byte[])cart.Mapper.SaveRam.Clone();
         }
         catch { }
@@ -214,11 +214,20 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
             var data = Nes.SaveState();
             Directory.CreateDirectory(_saveDir);
-            File.WriteAllBytes(StateFile(slot), data);
+            NesCore.Sync.SaveSync.WriteAtomic(StateFile(slot), data);
             var marker = Movies.Marker(); // movie position, so loading this state during the movie can rerecord
             var mf = StateFile(slot) + ".mv";
             if (marker != null) File.WriteAllBytes(mf, marker); else if (File.Exists(mf)) File.Delete(mf);
+            StateThumbnail.Write(StateFile(slot), Nes.Ppu.FrameBuffer); // slot picker thumbnail (same sidecar as the desktop app)
         }
+    }
+
+    /// <summary>The thumbnail PNG of a state slot of the loaded game (NesCore.StateThumbnail), or null.</summary>
+    public string? StateThumbnailPath(int slot)
+    {
+        if (RomName == null) return null;
+        var p = StateThumbnail.PathFor(StateFile(slot));
+        return File.Exists(p) ? p : null;
     }
 
     /// <summary>Loads a state; returns false if the slot is empty. Throws InvalidDataException if it does not match the ROM.</summary>
@@ -499,7 +508,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                     {
                         if (np != null) Nes.ApplyInput(netIn); else ApplyHostInput();
                         frameDone = RunHostFrame(np != null, speed); // real frame + run-ahead (EmulatorHost.RunAhead.cs)
-                        if (frameDone) { Lua.AfterFrame(); FramesRun++; }
+                        if (frameDone) { if (np == null) Movies.AfterFrame(Nes); Lua.AfterFrame(); FramesRun++; } // movie lag log (TAS), as on desktop
                         if (np != null) np.EndFrame();
                         else if (frameDone && !Movies.Active) RewindCapture();
                         FdsTick();

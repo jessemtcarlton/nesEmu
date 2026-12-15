@@ -88,6 +88,7 @@ public sealed partial class MainForm : Form
         {
             _settings.Save();
             _titleTimer.Stop();
+            SyncOnExit();
         };
         Deactivate += (_, _) => { };
     }
@@ -127,8 +128,11 @@ public sealed partial class MainForm : Form
             _slotItems[i] = it;
             slotMenu.DropDownItems.Add(it);
         }
+        slotMenu.DropDownOpening += (_, _) => RefreshSlotThumbnails(); // MainForm.Sync.cs
         file.DropDownItems.Add(slotMenu);
-        file.DropDownItems.Add(BatteryMenu.Build(this, Host, t => _statusLabel.Text = t));
+        var battery = BatteryMenu.Build(this, Host, t => _statusLabel.Text = t);
+        AddSyncMenu(battery); // sync folder items (MainForm.Sync.cs)
+        file.DropDownItems.Add(battery);
         file.DropDownItems.Add(BuildMovieMenu());
         file.DropDownItems.Add(new ToolStripSeparator());
         AddScreenshotMenu(file);
@@ -335,7 +339,7 @@ public sealed partial class MainForm : Form
     void DoSaveState()
     {
         if (!Host.IsLoaded) return;
-        try { Host.SaveState(_slot); _statusLabel.Text = "Saved state to slot " + _slot; }
+        try { Host.SaveState(_slot); _statusLabel.Text = "Saved state to slot " + _slot; SyncInBackground(Host.RomName); }
         catch (Exception ex) { _statusLabel.Text = "Save state failed: " + ex.Message; }
     }
 
@@ -472,6 +476,7 @@ public sealed partial class MainForm : Form
 
     public bool OpenRom(string path, string? patchPath = null)
     {
+        SyncGameBeforeLoad(EmulatorHost.RomNameFor(path, patchPath)); // newest battery save / states from the sync folder (MainForm.Sync.cs)
         try
         {
             try { Host.LoadRom(path, patchPath); }
@@ -500,6 +505,7 @@ public sealed partial class MainForm : Form
             MessageBox.Show(this, $"Could not load \"{Path.GetFileName(path)}\"{(patchPath != null ? " with the patch \"" + Path.GetFileName(patchPath) + "\"" : "")}:\n\n{ex.Message}", "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return false;
         }
+        SyncInBackground(null); // the previous game's battery save was flushed by the load
         _settings.AddRecent(path, patchPath);
         if (patchPath != null) _settings.RememberPatched(path, patchPath, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
         else LibraryForm.RecordPlayed(_settings, path);

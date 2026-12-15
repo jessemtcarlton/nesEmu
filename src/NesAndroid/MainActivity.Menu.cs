@@ -299,22 +299,7 @@ public partial class MainActivity
         // ---- Save / load state
         Section("Save / load state");
         Caption(() => !_host.IsLoaded ? "Load a game first." : _host.NetplayActive ? "Save states are not available during netplay." : "");
-        for (int slot = 1; slot <= StateSlots; slot++)
-        {
-            int s = slot;
-            var info = UiUtil.Mono(this, 12);
-            _panelRefresh.Add(() =>
-            {
-                var t = _host.StateTime(s);
-                info.Text = "Slot " + s + (s == _stateSlot ? " ◂" : "") + "\n" + (t == null ? "empty" : t.Value.ToString("g"));
-                info.SetTextColor(t == null ? UiUtil.Dim : UiUtil.Fg);
-            });
-            bool CanUse() => _host.IsLoaded && !_host.NetplayActive;
-            var row = Row(info, PanelButton("Save", () => DoState(s, save: true), CanUse),
-                PanelButton("Load", () => DoState(s, save: false), () => CanUse() && _host.StateTime(s) != null));
-            ((LinearLayout.LayoutParams)info.LayoutParameters!).Weight = 1.3f;
-            row.SetGravity(GravityFlags.CenterVertical);
-        }
+        BuildStateSlots(); // slot picker with thumbnails (MainActivity.States.cs)
 
         // ---- Input
         Section("Input");
@@ -368,6 +353,10 @@ public partial class MainActivity
         var net = PanelButton("Netplay…", Leave(OpenNetplay));
         _panelRefresh.Add(() => net.Text = _host.NetplayActive ? "Netplay… (connected)" : "Netplay…");
         Row(net);
+
+        // ---- TAS tools, save sync & box art (MainActivity.Tas.cs, MainActivity.Sync.cs)
+        BuildTasRows();
+        BuildSyncRows();
 
         // ---- Debug
         Section("Debug");

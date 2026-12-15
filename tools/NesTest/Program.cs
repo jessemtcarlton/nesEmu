@@ -77,6 +77,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "runaheadtest" => RunAheadTest.Run(args),
     "accuracycoin" => AccuracyCoinTest.Run(args),
     "libtest" => LibraryTest.Run(args),
+    "frontendtest" => FrontendTest.Run(args),
     "testsuite" => TestSuite.Run(args, (rom, frames) => RunBlargg(rom, frames, null)),
     _ => Usage(),
 };
