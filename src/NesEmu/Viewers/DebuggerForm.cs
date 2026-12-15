@@ -119,6 +119,7 @@ public sealed class DebuggerForm : ViewerForm
         // breakpoint list + add controls
         var bpPanel = new Panel { Dock = DockStyle.Fill };
         _list.Columns.Add("Type", 70); _list.Columns.Add("Address", 120); _list.Columns.Add("Mode", 40); _list.Columns.Add("Condition / log", 150); _list.Columns.Add("Hits", 50);
+        DpiUi.ScaleColumns(_list);
         _list.ItemChecked += (_, e) => { if (_updating) return; ApplyListChecks(); };
         var addBar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 76, Padding = new Padding(2) };
         addBar.Controls.Add(_addAddr);
@@ -161,6 +162,7 @@ public sealed class DebuggerForm : ViewerForm
         Controls.Add(_status);
 
         FormClosed += (_, _) => DebuggerHub.Release(host);
+        this.AutoScale96();
     }
 
     // ------------------------------------------------------------------ commands
@@ -450,11 +452,11 @@ public sealed class DebuggerForm : ViewerForm
     {
         readonly Nes _nes;
         readonly Debugger _dbg;
-        readonly Font _font = new("Consolas", 10.5f);
+        Font _font => Font;
         // row = instruction (len >= 1) or a label header (isLabel) shown above the instruction at addr
         readonly List<(ushort addr, int len, bool isLabel)> _lines = new();
         int _lineH = 17;
-        const int MarginW = 22;
+        int MarginW => LogicalToDeviceUnits(22);
 
         public ushort TopAddr;
         public ushort Pc;
@@ -468,7 +470,15 @@ public sealed class DebuggerForm : ViewerForm
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true);
             BackColor = Color.White;
             TabStop = true;
+            Font = new Font("Consolas", 10.5f);
             _lineH = _font.Height + 2;
+        }
+
+        protected override void OnFontChanged(EventArgs e)
+        {
+            base.OnFontChanged(e);
+            _lineH = Font.Height + 2; _cw = 0; // WinForms rescales the font when the DPI changes
+            Invalidate();
         }
 
         int _cw;

@@ -60,9 +60,13 @@ public sealed partial class MainForm : Form
         MainMenuStrip = _menu;
         _menu.Dock = DockStyle.Top;
         _display.BringToFront();
+        this.AutoScale96();
 
         ApplyScale(settings.Scale);
-        MinimumSize = new Size(300, 300);
+        MinimumSize = this.Px(new Size(300, 300));
+        // Scale "Nx" is N physical pixels per NES pixel (sharp at any DPI). After a move to a monitor with another DPI, Windows
+        // rescales the window: fit it to the scale again (the menu and status bar height change with the DPI).
+        DpiChanged += (_, _) => BeginInvokeSafe(() => { MinimumSize = this.Px(new Size(300, 300)); if (!_fullscreen) ApplyScale(_settings.Scale); });
         host.SpeedPercent = settings.Speed;
         UpdateSpeedChecks();
 
@@ -551,7 +555,7 @@ public sealed partial class MainForm : Form
         if (field == null || field.IsDisposed)
         {
             var f = make();
-            f.Location = new Point(Left + offset.X, Top + offset.Y);
+            f.Location = new Point(Left + this.Px(offset.X), Top + this.Px(offset.Y));
             var captured = f;
             f.FormClosed += (_, _) => { };
             field = f;

@@ -192,7 +192,7 @@ public sealed partial class MainForm
     void FullscreenMouse(object? sender, MouseEventArgs e)
     {
         if (!_fullscreen) return;
-        bool want = e.Y <= 1 || (_menu.Visible && e.Y < _menu.Height + 6);
+        bool want = e.Y <= 1 || (_menu.Visible && e.Y < _menu.Height + _display.Px(6));
         if (want != _menu.Visible) { _menu.Visible = want; _display.BringToFront(); }
     }
 

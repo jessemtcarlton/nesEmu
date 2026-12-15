@@ -74,6 +74,7 @@ public sealed class LibraryForm : Form
             _list.Columns.Add(h, 50, i is 0 or 5 ? HorizontalAlignment.Center : HorizontalAlignment.Left);
         _list.HandleCreated += (_, _) => SizeColumns();
         _list.Resize += (_, _) => SizeColumns();
+        _list.DpiChangedAfterParent += (_, _) => SizeColumns();
         _list.RetrieveVirtualItem += (_, e) => e.Item = MakeItem(e.ItemIndex);
         _list.ColumnClick += (_, e) => SortBy(e.Column);
         _list.ItemActivate += (_, _) => OpenSelected();
@@ -92,8 +93,8 @@ public sealed class LibraryForm : Form
         Controls.Add(_list);
 
         // preview (right)
-        _preview.Height = (int)(225 * DeviceDpi / 96f);
-        var side = new Panel { Dock = DockStyle.Right, Width = (int)(300 * DeviceDpi / 96f), Padding = new Padding(1, 0, 0, 0), BackColor = SystemColors.ControlLight };
+        _preview.Height = 225;
+        var side = new Panel { Dock = DockStyle.Right, Width = 300, Padding = new Padding(1, 0, 0, 0), BackColor = SystemColors.ControlLight };
         var sideInner = new Panel { Dock = DockStyle.Fill, BackColor = SystemColors.Window };
         sideInner.Controls.Add(_details);
         sideInner.Controls.Add(_preview);
@@ -128,14 +129,15 @@ public sealed class LibraryForm : Form
         _search.TextChanged += (_, _) => Refilter();
         _search.KeyDown += OnSearchKeyDown;
 
-        RestoreBounds_();
+        this.AutoScale96(); // sizes above are 96-DPI values
+        Load += (_, _) => RestoreBounds_(); // the window exists: its monitor's DPI is known
         Shown += (_, _) => { _search.Focus(); LoadFolder(false); };
         FormClosing += (_, _) =>
         {
             _loadCts?.Cancel();
             L.Maximized = WindowState == FormWindowState.Maximized;
             var b = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
-            L.Bounds = new[] { b.X, b.Y, b.Width, b.Height };
+            L.Bounds = new[] { b.X, b.Y, b.Width, b.Height, DeviceDpi };
             _settings.Save();
         };
         FormClosed += (_, _) => { _preview.Image?.Dispose(); _preview.Image = null; };
@@ -161,15 +163,17 @@ public sealed class LibraryForm : Form
 
     void RestoreBounds_()
     {
-        var r = L.Bounds is { Length: 4 } b ? new Rectangle(b[0], b[1], b[2], b[3]) : Rectangle.Empty;
-        if (r.Width >= MinimumSize.Width && r.Height >= MinimumSize.Height && Screen.AllScreens.Any(s => s.WorkingArea.IntersectsWith(r)))
-            Bounds = r;
+        // Bounds: x, y, width, height in physical pixels, then the DPI they were saved at (older settings: no DPI)
+        var r = L.Bounds is { Length: >= 4 } b ? new Rectangle(b[0], b[1], b[2], b[3]) : Rectangle.Empty;
+        int savedDpi = L.Bounds is { Length: >= 5 } b5 ? b5[4] : 0;
+        if (r.Width >= 200 && r.Height >= 150 && Screen.AllScreens.Any(s => s.WorkingArea.IntersectsWith(r)))
+            DpiUi.PlaceAt(this, r, savedDpi);
         else
         {
             var wa = Screen.FromControl(_main).WorkingArea;
-            float k = DeviceDpi / 96f;
-            var size = new Size(Math.Min((int)(1240 * k), wa.Width - 40), Math.Min((int)(720 * k), wa.Height - 40));
             var c = _main.Visible ? new Point(_main.Left + _main.Width / 2, _main.Top + _main.Height / 2) : new Point(wa.Left + wa.Width / 2, wa.Top + wa.Height / 2);
+            Location = c; // onto the main window's monitor first, so DeviceDpi is that monitor's
+            var size = new Size(Math.Min(this.Px(1240), wa.Width - 40), Math.Min(this.Px(720), wa.Height - 40));
             Bounds = new Rectangle(Math.Clamp(c.X - size.Width / 2, wa.Left, wa.Right - size.Width), Math.Clamp(c.Y - size.Height / 2, wa.Top, wa.Bottom - size.Height), size.Width, size.Height);
         }
         if (L.Maximized) WindowState = FormWindowState.Maximized;

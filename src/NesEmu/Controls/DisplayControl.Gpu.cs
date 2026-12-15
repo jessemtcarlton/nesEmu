@@ -199,17 +199,22 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
 
     void RenderHud(GpuFrame f, string text)
     {
-        using var font = new Font("Segoe UI", 11f);
-        var sz = TextRenderer.MeasureText(text, font);
-        int w = sz.Width + 4, h = sz.Height + 2;
+        // pixel-sized font at the view's DPI (a bitmap's Graphics measures points at 96 DPI)
+        int dpi = DeviceDpi;
+        using var font = new Font("Segoe UI", 11f * dpi / 72f, GraphicsUnit.Pixel);
+        int sh = Math.Max(1, dpi / 96);
+        SizeF sz;
+        using (var mb = new Bitmap(1, 1)) using (var mg = Graphics.FromImage(mb)) sz = mg.MeasureString(text, font);
+        int w = (int)Math.Ceiling(sz.Width) + sh + 2, h = (int)Math.Ceiling(sz.Height) + sh + 1;
         using var bmp = new Bitmap(w, h, PixelFormat.Format32bppPArgb);
         using (var g = Graphics.FromImage(bmp))
         {
             g.Clear(Color.Transparent);
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-            g.DrawString(text, font, Brushes.Black, 1, 1);
+            g.DrawString(text, font, Brushes.Black, sh, sh);
             g.DrawString(text, font, Brushes.Yellow, 0, 0);
         }
+        f.HudX = f.HudY = 4 * dpi / 96;
         var px = new uint[w * h];
         var bd = bmp.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.ReadOnly, PixelFormat.Format32bppPArgb);
         try { fixed (uint* p = px) Buffer.MemoryCopy((void*)bd.Scan0, p, (long)w * h * 4, (long)w * h * 4); }

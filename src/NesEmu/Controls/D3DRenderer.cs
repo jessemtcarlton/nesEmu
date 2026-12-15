@@ -27,6 +27,8 @@ public sealed class GpuFrame
     /// <summary>Premultiplied HUD image drawn at (4, 4), or null.</summary>
     public uint[]? Hud;
     public int HudW, HudH;
+    /// <summary>HUD position in view pixels (4, 4 at 96 DPI, scaled with the view's DPI).</summary>
+    public int HudX = 4, HudY = 4;
     public bool HudChanged;
 }
 
@@ -306,7 +308,7 @@ public sealed unsafe class D3DRenderer : IDisposable
             p.Clear();
             p[2] = f.HudW; p[3] = f.HudH; p[4] = f.HudW; p[5] = f.HudH; p[8] = f.HudW; p[9] = f.HudH;
             p[6] = 1f / f.HudW; p[7] = 1f / f.HudH; p[10] = p[6]; p[11] = p[7];
-            DrawPass(ShaderSources.Overlay, t, 4, 4, f.HudW, f.HudH, p, true);
+            DrawPass(ShaderSources.Overlay, t, f.HudX, f.HudY, f.HudW, f.HudH, p, true);
         }
     }
 

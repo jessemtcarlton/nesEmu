@@ -408,6 +408,15 @@ static class Program
         foreach (var v in form.OpenViewers)
             Shot(v, v.GetType().Name.Replace("ViewerForm", "").Replace("Form", "").ToLowerInvariant());
         foreach (var v in form.OpenViewers.ToList()) v.Close();
+        // dialogs (layout at the current DPI); shown modeless, nothing applied
+        foreach (var (dlg, name) in new (Form, string)[] { (new DisplayDialog(form.GameView.Options, _ => { }), "display-dialog"), (new CheatsForm(host), "cheats") })
+        {
+            dlg.StartPosition = FormStartPosition.Manual;
+            dlg.Show(form);
+            Pump(150);
+            Shot(dlg, name);
+            dlg.Close(); dlg.Dispose();
+        }
         if (LibraryShots(form, host, rom, outDir, Shot) is int libFail and > 0) return libFail;
         if (PatchedGameTest(form, host, rom, Shot) is int patchFail and > 0) return patchFail;
         if (ControllersTest(form, host, Shot) is int ctlFail and > 0) return ctlFail;

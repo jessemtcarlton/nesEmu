@@ -77,6 +77,7 @@ public sealed class RamSearchForm : ViewerForm
         row2.Controls.Add(_signed); row2.Controls.Add(_bcd); row2.Controls.Add(_hex); row2.Controls.Add(_prg); row2.Controls.Add(_info);
 
         _results.Columns.Add("Address", 95); _results.Columns.Add("Value", 110); _results.Columns.Add("Previous", 110); _results.Columns.Add("First scan", 120);
+        DpiUi.ScaleColumns(_results);
 
         // address list
         _grid.Columns.Add(new DataGridViewCheckBoxColumn { HeaderText = "Freeze", Width = 50, Name = "freeze" });
@@ -87,6 +88,7 @@ public sealed class RamSearchForm : ViewerForm
         _grid.Columns.Add(typeCol);
         _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Value (editable)", Width = 140, Name = "value" });
         _grid.Columns["addr"]!.ReadOnly = true;
+        DpiUi.ScaleColumns(_grid);
         _grid.DefaultCellStyle.Font = new Font("Consolas", 9.5f);
 
         var addRow = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(4, 2, 0, 0) };
@@ -150,6 +152,7 @@ public sealed class RamSearchForm : ViewerForm
 
         UpdateEnabled();
         Load += (_, _) => { SyncRom(); };
+        this.AutoScale96();
     }
 
     static Label Lbl(string t) => new() { Text = t, AutoSize = true, Margin = new Padding(8, 6, 3, 0) };

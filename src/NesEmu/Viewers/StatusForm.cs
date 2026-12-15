@@ -15,6 +15,7 @@ public sealed class StatusForm : ViewerForm
     {
         ClientSize = new Size(520, 780);
         Controls.Add(_text);
+        this.AutoScale96();
     }
 
     static string Flags(byte p)

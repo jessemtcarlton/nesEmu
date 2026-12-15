@@ -147,6 +147,7 @@ public sealed partial class MainForm
         var cancel = new Button { Left = 323, Top = 195, Width = 85, Text = "Cancel" };
         f.Controls.AddRange(new Control[] { info, addr, addrLbl, port, portLbl, delay, delayLbl, status, go, cancel });
         f.AcceptButton = go; f.CancelButton = cancel;
+        f.AutoScale96();
         info.Text = host
             ? "Your IP addresses (LAN): " + (NetplayListener.LocalAddresses() is { Count: > 0 } l ? string.Join(", ", l) : "unknown") + "\nFor internet play forward the TCP port on your router and give your public IP to player 2. Player 2 needs the same ROM file."
             : "Enter the host's IP address (optionally host:port). You must have loaded the same ROM file as the host. Your controller 1 becomes player 2.";

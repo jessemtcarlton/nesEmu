@@ -68,6 +68,7 @@ public sealed class MemoryViewerForm : ViewerForm
             if (r.Write == null) return;
             try { lock (Host.EmuLock) r.Write(off, v); } catch { }
         };
+        this.AutoScale96();
     }
 
     void UpdateStatus()

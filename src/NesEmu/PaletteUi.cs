@@ -80,6 +80,7 @@ static class PaletteUi
             var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, Location = new Point(330, 50) };
             dlg.Controls.Add(ok); dlg.Controls.Add(cancel);
             dlg.AcceptButton = ok; dlg.CancelButton = cancel;
+            dlg.AutoScale96();
             if (dlg.ShowDialog(owner) != DialogResult.OK) return;
             byte d = 0;
             for (int i = 0; i < 8; i++) if (boxes[i].Checked) d |= (byte)(1 << i);
@@ -130,6 +131,7 @@ sealed class NtscAdjustForm : Form
         AcceptButton = ok; CancelButton = cancel;
         ok.Click += (_, _) => { _s.NtscHue = Cur.Hue; _s.NtscSaturation = Cur.Saturation; _s.NtscBrightness = Cur.Brightness; _s.NtscContrast = Cur.Contrast; _s.NtscGamma = Cur.Gamma; };
         Changed();
+        this.AutoScale96();
     }
 
     static int Clamp(TrackBar t, double v) => (int)Math.Clamp(Math.Round(v), t.Minimum, t.Maximum);

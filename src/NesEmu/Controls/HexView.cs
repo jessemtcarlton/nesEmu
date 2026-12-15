@@ -12,7 +12,6 @@ public sealed class HexView : Control
     int _selected = -1;
     int _digits;
     int _charW, _rowH;
-    readonly Font _font = new("Consolas", 10f);
     public int BaseAddress;
     public bool ReadOnly;
 
@@ -25,13 +24,8 @@ public sealed class HexView : Control
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.Opaque | ControlStyles.Selectable, true);
         TabStop = true;
         BackColor = Color.White;
-        Font = _font;
-        using (var g = CreateGraphics())
-        {
-            var sz = TextRenderer.MeasureText(g, "0000000000", _font, new Size(1000, 100), TextFormatFlags.NoPadding);
-            _charW = Math.Max(1, sz.Width / 10);
-            _rowH = sz.Height + 2;
-        }
+        Font = new Font("Consolas", 10f);
+        Measure();
         Controls.Add(_vs);
         _vs.Scroll += (_, _) => Invalidate();
         _vs.ValueChanged += (_, _) => Invalidate();
@@ -128,8 +122,8 @@ public sealed class HexView : Control
         g.FillRectangle(hdrBrush, 0, 0, vw, _rowH);
         var flags = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix;
         for (int c = 0; c < Cols; c++)
-            TextRenderer.DrawText(g, c.ToString("X2"), _font, new Point(HexX + c * 3 * _charW, 1), Color.DimGray, flags);
-        TextRenderer.DrawText(g, "Addr", _font, new Point(0, 1), Color.DimGray, flags);
+            TextRenderer.DrawText(g, c.ToString("X2"), Font, new Point(HexX + c * 3 * _charW, 1), Color.DimGray, flags);
+        TextRenderer.DrawText(g, "Addr", Font, new Point(0, 1), Color.DimGray, flags);
 
         int rows = VisibleRows + 1;
         for (int r = 0; r < rows; r++)
@@ -139,7 +133,7 @@ public sealed class HexView : Control
             if (off >= _size) break;
             int y = _rowH + r * _rowH;
             string addr = (BaseAddress + off).ToString(AddrDigits == 6 ? "X6" : "X4");
-            TextRenderer.DrawText(g, addr, _font, new Point(0, y), Color.Navy, flags);
+            TextRenderer.DrawText(g, addr, Font, new Point(0, y), Color.Navy, flags);
             int n = Math.Min(Cols, _size - off);
             // backgrounds first (change fade, selection), then text in runs of equal color: one DrawText per run
             // instead of two per byte keeps a full repaint cheap enough for every frame
@@ -165,7 +159,7 @@ public sealed class HexView : Control
                         c++;
                     }
                     int x = pass == 0 ? HexX + start * 3 * _charW : AsciiX + start * _charW;
-                    TextRenderer.DrawText(g, _sb.ToString(), _font, new Point(x, y), col, flags);
+                    TextRenderer.DrawText(g, _sb.ToString(), Font, new Point(x, y), col, flags);
                 }
             }
         }
@@ -253,9 +247,18 @@ public sealed class HexView : Control
         Invalidate();
     }
 
-    protected override void Dispose(bool disposing)
+    /// <summary>Cell metrics from the font (WinForms rescales the font when the window moves to a monitor with another DPI).</summary>
+    void Measure()
     {
-        if (disposing) _font.Dispose();
-        base.Dispose(disposing);
+        var sz = TextRenderer.MeasureText("0000000000", Font, new Size(1000, 100), TextFormatFlags.NoPadding);
+        _charW = Math.Max(1, sz.Width / 10);
+        _rowH = sz.Height + 2;
+    }
+
+    protected override void OnFontChanged(EventArgs e)
+    {
+        base.OnFontChanged(e);
+        Measure();
+        if (IsHandleCreated) { OnResize(EventArgs.Empty); Invalidate(); }
     }
 }

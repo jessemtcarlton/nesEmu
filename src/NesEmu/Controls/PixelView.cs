@@ -29,14 +29,36 @@ public class PixelView : Control
         ImgW = w; ImgH = h;
         Pixels = new int[w * h];
         _bmp = new Bitmap(w, h, PixelFormat.Format32bppRgb);
-        Size = new Size(w * scale, h * scale);
+        FitSize();
     }
 
+    /// <summary>Zoom at 96 DPI (100%); the image is drawn at <see cref="PixelScale"/> device pixels per image pixel.</summary>
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public int Zoom
     {
         get => _scale;
-        set { _scale = value; Size = new Size(ImgW * _scale, ImgH * _scale); Invalidate(); }
+        set { _scale = value; FitSize(); Invalidate(); }
+    }
+
+    /// <summary>Device pixels per image pixel: the zoom scaled to the monitor's DPI, rounded down to a whole number (sharp
+    /// pixels, never larger than the DPI-scaled layout around it).</summary>
+    [System.ComponentModel.Browsable(false), System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public int PixelScale => Math.Max(1, _scale * DeviceDpi / 96);
+
+    void FitSize() => Size = new Size(ImgW * PixelScale, ImgH * PixelScale);
+
+    // the form's DPI scaling must not stretch the control: its size follows the whole-number pixel scale
+    protected override void ScaleControl(SizeF factor, BoundsSpecified specified)
+    {
+        base.ScaleControl(factor, specified);
+        FitSize();
+    }
+
+    protected override void OnDpiChangedAfterParent(EventArgs e)
+    {
+        base.OnDpiChangedAfterParent(e);
+        FitSize();
+        Invalidate();
     }
 
     public void SetImageSize(int w, int h)
@@ -46,7 +68,7 @@ public class PixelView : Control
         Pixels = new int[w * h];
         _bmp.Dispose();
         _bmp = new Bitmap(w, h, PixelFormat.Format32bppRgb);
-        Size = new Size(w * _scale, h * _scale);
+        FitSize();
     }
 
     /// <summary>Uploads Pixels to the bitmap and repaints.</summary>
@@ -63,11 +85,12 @@ public class PixelView : Control
         var g = e.Graphics;
         g.InterpolationMode = InterpolationMode.NearestNeighbor;
         g.PixelOffsetMode = PixelOffsetMode.Half;
-        g.DrawImage(_bmp, new Rectangle(0, 0, ImgW * _scale, ImgH * _scale), 0, 0, ImgW, ImgH, GraphicsUnit.Pixel);
+        int k = PixelScale;
+        g.DrawImage(_bmp, new Rectangle(0, 0, ImgW * k, ImgH * k), 0, 0, ImgW, ImgH, GraphicsUnit.Pixel);
         if (Overlay != null)
         {
             g.PixelOffsetMode = PixelOffsetMode.None;
-            g.ScaleTransform(_scale, _scale);
+            g.ScaleTransform(k, k);
             Overlay(g);
             g.ResetTransform();
         }
@@ -76,7 +99,7 @@ public class PixelView : Control
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
-        int x = e.X / _scale, y = e.Y / _scale;
+        int x = e.X / PixelScale, y = e.Y / PixelScale;
         if (x >= 0 && y >= 0 && x < ImgW && y < ImgH) PixelHover?.Invoke(x, y);
     }
 
@@ -89,7 +112,7 @@ public class PixelView : Control
     protected override void OnMouseDown(MouseEventArgs e)
     {
         base.OnMouseDown(e);
-        int x = e.X / _scale, y = e.Y / _scale;
+        int x = e.X / PixelScale, y = e.Y / PixelScale;
         if (x >= 0 && y >= 0 && x < ImgW && y < ImgH) PixelClick?.Invoke(x, y, e.Button);
     }
 

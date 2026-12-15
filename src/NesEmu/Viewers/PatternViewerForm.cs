@@ -56,6 +56,7 @@ public sealed class PatternViewerForm : ViewerForm
         Add(new Label { Text = "Sprite table", AutoSize = true }, 250, 344);
         foreach (var (name, w) in new[] { ("#", 32), ("X", 36), ("Y", 36), ("Tile", 42), ("Pal", 34), ("Pri", 42), ("H", 28), ("V", 28) })
             _list.Columns.Add(name, w);
+        DpiUi.ScaleColumns(_list);
         Add(_list, 250, 366);
         Add(new Label { Text = "Sprite layer (256x240)", AutoSize = true }, 560, 344);
         Add(_layer, 560, 366);
@@ -98,6 +99,7 @@ public sealed class PatternViewerForm : ViewerForm
 
         _grid.Overlay = g => DrawHighlight(g, true);
         _layer.Overlay = g => DrawHighlight(g, false);
+        this.AutoScale96();
     }
 
     void Add(Control c, int x, int y) { c.Location = new Point(x, y); Controls.Add(c); }
@@ -274,7 +276,8 @@ public sealed class PatternViewerForm : ViewerForm
         }
         public void Update(byte[] pal, int[] sys, int sel) { _pal = (byte[])pal.Clone(); _sys = sys; _sel = sel; Invalidate(); }
 
-        int Hit(Point p) { int c = p.X / 26, r = p.Y / 26; return c < 16 && r < 2 ? r * 16 + c : -1; }
+        int Cell => LogicalToDeviceUnits(26);
+        int Hit(Point p) { int k = Cell, c = p.X / k, r = p.Y / k; return c < 16 && r < 2 ? r * 16 + c : -1; }
         protected override void OnMouseDown(MouseEventArgs e) { int i = Hit(e.Location); if (i >= 0) PaletteClicked?.Invoke(i / 4); }
         protected override void OnMouseMove(MouseEventArgs e) { SwatchHover?.Invoke(Hit(e.Location)); }
         protected override void OnMouseLeave(EventArgs e) { SwatchHover?.Invoke(-1); }
@@ -283,18 +286,19 @@ public sealed class PatternViewerForm : ViewerForm
         {
             var g = e.Graphics;
             g.Clear(BackColor);
+            int k = Cell, sw = k - 2;
             for (int i = 0; i < 32; i++)
             {
-                int x = (i & 15) * 26, y = (i >> 4) * 26;
+                int x = (i & 15) * k, y = (i >> 4) * k;
                 int v = _pal[i];
                 int rgb = _sys[v & 0x3F];
-                using (var b = new SolidBrush(Color.FromArgb(rgb | unchecked((int)0xFF000000)))) g.FillRectangle(b, x + 1, y + 1, 24, 24);
+                using (var b = new SolidBrush(Color.FromArgb(rgb | unchecked((int)0xFF000000)))) g.FillRectangle(b, x + 1, y + 1, sw, sw);
                 int lum = ((rgb >> 16 & 255) * 3 + (rgb >> 8 & 255) * 6 + (rgb & 255)) / 10;
-                TextRenderer.DrawText(g, v.ToString("X2"), Font, new Point(x + 4, y + 7), lum > 110 ? Color.Black : Color.White,
+                TextRenderer.DrawText(g, v.ToString("X2"), Font, new Point(x + LogicalToDeviceUnits(4), y + LogicalToDeviceUnits(7)), lum > 110 ? Color.Black : Color.White,
                     TextFormatFlags.NoPadding);
             }
-            using var pen = new Pen(Color.Red, 2);
-            g.DrawRectangle(pen, (_sel & 3) * 4 * 26 + 1, (_sel >> 2) * 26 + 1, 4 * 26 - 2, 24);
+            using var pen = new Pen(Color.Red, LogicalToDeviceUnits(2));
+            g.DrawRectangle(pen, (_sel & 3) * 4 * k + 1, (_sel >> 2) * k + 1, 4 * k - 2, sw);
         }
     }
 }

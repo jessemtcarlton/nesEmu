@@ -75,6 +75,7 @@ public sealed class LuaForm : Form
         _timer.Start();
         FormClosed += (_, _) => _timer.Stop();
         Tick();
+        this.AutoScale96();
     }
 
     void Browse()
