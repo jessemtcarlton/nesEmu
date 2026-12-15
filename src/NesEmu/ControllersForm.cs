@@ -190,6 +190,7 @@ public sealed class ControllersForm : Form
         if (devs.Length == 0) _devList.Items.Add(new ListViewItem(new[] { "(no controllers connected)", "", "" }));
         _devList.EndUpdate();
         _devVersion = Dev.Version;
+        RefreshConflicts(); // which players have a controller decides hotkey clashes
     }
 
     void SwapPlayers(int a, int b)
@@ -359,9 +360,11 @@ public sealed class ControllersForm : Form
         RefreshConflicts();
     }
 
+    bool[] PadPlayers() => InputConflicts.PadPlayers(_map, Dev.Connected.Select(d => d.Info).ToList());
+
     void RefreshConflicts()
     {
-        var c = InputConflicts.All(_map);
+        var c = InputConflicts.All(_map, padPlayers: PadPlayers());
         _conflicts.Text = c.Count == 0 ? "" : $"{c.Count} conflict{(c.Count > 1 ? "s" : "")}: " + string.Join("; ", c.Take(4)) + (c.Count > 4 ? "; ..." : "");
     }
 
@@ -436,7 +439,7 @@ public sealed class ControllersForm : Form
         {
             table[t.Row, t.Slot] = cap.Bind;
             if (table[t.Row, 1 - t.Slot] == cap.Bind) table[t.Row, 1 - t.Slot] = default;
-            var uses = InputConflicts.UsesOf(_map, t, cap.Bind);
+            var uses = InputConflicts.UsesOf(_map, t, cap.Bind, PadPlayers());
             _status.Text = t.Describe() + " = " + cap.Bind.Display + (uses.Count > 0 ? "   (also used by: " + string.Join(", ", uses) + ")" : "");
             _status.ForeColor = uses.Count > 0 ? Color.DarkOrange : SystemColors.ControlText;
         }

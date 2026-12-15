@@ -763,7 +763,7 @@ public static class InputConflicts
     /// Whether two bindings collide: the same key (game keys are read without modifiers, so a game key collides with the
     /// hotkey on the same key without modifiers), or the same controller element for two things one controller reaches.
     /// </summary>
-    static bool Collide(InputMap m, BindTarget ta, Bind a, BindTarget tb, Bind b)
+    static bool Collide(InputMap m, BindTarget ta, Bind a, BindTarget tb, Bind b, bool[]? padPlayers)
     {
         if (ta.Table == tb.Table && ta.Row == tb.Row) return false; // two slots of one action: redundant, not a conflict
         if (a.IsKey && b.IsKey)
@@ -781,20 +781,42 @@ public static class InputConflicts
             if (ta.IsHotkey && tb.IsHotkey) return a == b;
             // hotkey vs game button: a single element shared; combos (Back+RB) deliberately overlap game buttons
             var (h, g) = ta.IsHotkey ? (a, b) : (b, a);
-            return !h.IsCombo && h.Code == g.Code;
+            var gt = ta.IsHotkey ? tb : ta;
+            return !h.IsCombo && h.Code == g.Code && PlayerHasPad(m, gt.Table - BindTarget.Pad1, padPlayers);
         }
         return false;
     }
 
     static bool ProfileInUse(InputMap m, int table) => m.Player.Any(p => p.Keyboard == table + 1);
 
+    /// <summary>
+    /// Whether a player's controller buttons can clash with a controller hotkey (hotkeys are read from every controller).
+    /// A player set to "no controller" never can. With <paramref name="padPlayers"/> (players that have a controller right
+    /// now) only player 1 and players with a connected controller count, so one-controller setups are not warned about
+    /// players 2-4's unused default mappings; null = every player with a controller setting (tests, no device info).
+    /// </summary>
+    static bool PlayerHasPad(InputMap m, int p, bool[]? padPlayers)
+    {
+        if (m.Player[p].Controller.Length == 0) return false;
+        return padPlayers == null || p == 0 || padPlayers[p];
+    }
+
+    /// <summary>Players that have a connected controller under <paramref name="m"/> (for <see cref="UsesOf"/> / <see cref="All(InputMap, bool, bool[])"/>).</summary>
+    public static bool[] PadPlayers(InputMap m, IReadOnlyList<PadInfo> pads)
+    {
+        var a = PadAssigner.Assign(pads, m);
+        var res = new bool[InputMap.Players];
+        for (int p = 0; p < InputMap.Players; p++) res[p] = a[p].Length > 0;
+        return res;
+    }
+
     /// <summary>Every other place that collides with binding <paramref name="b"/> placed at <paramref name="at"/> (capture warning).</summary>
-    public static List<string> UsesOf(InputMap m, BindTarget at, Bind b)
+    public static List<string> UsesOf(InputMap m, BindTarget at, Bind b, bool[]? padPlayers = null)
     {
         var res = new List<string>();
         if (b.IsNone) return res;
         foreach (var (t, o) in All(m))
-            if (t != at && Collide(m, at, b, t, o)) res.Add(t.Describe());
+            if (t != at && Collide(m, at, b, t, o, padPlayers)) res.Add(t.Describe());
         if (b.IsKey)
             foreach (var (k, what) in Reserved)
                 if (k.Code == b.Code && (k.Mod == b.Mod || (!at.IsHotkey && k.Mod == 0))) res.Add($"{k.Display} ({what})");
@@ -802,14 +824,14 @@ public static class InputConflicts
     }
 
     /// <summary>All conflicts in the map, one line each.</summary>
-    public static List<string> All(InputMap m, bool includeReserved = true)
+    public static List<string> All(InputMap m, bool includeReserved = true, bool[]? padPlayers = null)
     {
         var list = All(m).ToList();
         var res = new List<string>();
         for (int i = 0; i < list.Count; i++)
         {
             for (int j = i + 1; j < list.Count; j++)
-                if (Collide(m, list[i].T, list[i].B, list[j].T, list[j].B))
+                if (Collide(m, list[i].T, list[i].B, list[j].T, list[j].B, padPlayers))
                     res.Add($"{list[i].B.Display}: {list[i].T.Describe()} and {list[j].T.Describe()}");
             if (includeReserved && list[i].B.IsKey)
                 foreach (var (k, what) in Reserved)

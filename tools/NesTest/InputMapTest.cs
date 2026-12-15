@@ -293,6 +293,17 @@ static class InputMapTest
         Check(InputConflicts.UsesOf(m, pt, Bind.Pad(PadElem.A)).SequenceEqual(new[] { "Player 1 controller: A" }), "same controller element twice for one player collides");
         Check(InputConflicts.UsesOf(m, ht, Bind.Pad(PadElem.Start)).Count == 4, "a single controller hotkey on Start collides with every player's Start");
         Check(InputConflicts.UsesOf(m, ht, Bind.Pad(PadElem.Back, PadElem.RB)).Count == 0, "a combo hotkey does not collide with game buttons");
+        {
+            var mp = InputMap.Defaults();
+            mp.Player[0].Pad[(int)NesButton.B, 1] = Bind.Pad(PadElem.LB);
+            for (int p = 1; p < 4; p++) mp.Player[p].Pad[(int)NesButton.TurboB, 0] = Bind.Pad(PadElem.LB);
+            var one = new[] { true, false, false, false };
+            Check(InputConflicts.UsesOf(mp, ht, Bind.Pad(PadElem.LB), one).SequenceEqual(new[] { "Player 1 controller: B" }), "LB hotkey with one controller: only player 1 is reported");
+            Check(InputConflicts.UsesOf(mp, ht, Bind.Pad(PadElem.LB), new[] { false, true, false, false }).Count == 2, "LB hotkey: a connected player 2 is reported too");
+            mp.Player[0].Controller = "";
+            Check(InputConflicts.UsesOf(mp, ht, Bind.Pad(PadElem.LB), one).Count == 0, "player set to no controller is never reported");
+            Check(InputConflicts.All(mp, padPlayers: one).Count == 0, "no clash list for unused players 2-4");
+        }
         Check(InputConflicts.UsesOf(m, new BindTarget(BindTarget.Keyboard2, 0, 0), Bind.Key('X')).Count == 0, "keyboard 2 unused: no collision with keyboard 1");
     }
 
