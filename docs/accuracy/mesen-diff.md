@@ -131,6 +131,11 @@ The 47 that still diverge are MesenCE behaviour we consider wrong or unverified:
   rewrote sprite fetch and the sprite shifters (`1000562e`, `e33b929d`) and OAM2ADDR handling (`49eb0b33`); not traced game by game.
 * **RAM:** Wario's Woods (frame 11) and Toki (frame 1403), MMC3 IRQ timing (stack bytes), not traced yet.
 
+**Full library after the fixes** (642 compared, 3000 frames, same input): **506 identical** against MesenCE 2.2.1 (before: 330;
+Mesen 2.1.1 with the old core: 550). 176 games became identical, none was lost; 136 diverge (113 screen only, 22 RAM, 1 both).
+89 of the 92 games that already diverged against Mesen 2.1.1 still do (reasons further down; 3 now match); 47 of the 550 that were
+identical against 2.1.1 now differ because of the MesenCE behaviour described above.
+
 MesenCE's default power-on CPU/PPU alignment is unchanged from 2.1.1 (`NesConsole` / `NesCpu` start-up code untouched since the fork;
 CPU traces still line up to the cycle and dot with `MesenPpuOffset`), so the harness alignment needed no change.
 
