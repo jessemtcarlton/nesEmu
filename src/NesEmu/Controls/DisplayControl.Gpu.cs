@@ -70,8 +70,12 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
         s.Resize += (_, _) => SurfaceResized();
         s.Exposed += () => _gpuDirty = true;
         _gpu = r;
+        _hdrApplied = null;
         SurfaceResized();
         UpdateRefresh();
+        _hdrTimer ??= new System.Windows.Forms.Timer { Interval = 1000 };
+        _hdrTimer.Tick -= HdrTick; _hdrTimer.Tick += HdrTick;
+        _hdrTimer.Start();
         SyncSurface();
         _host.Presenter = this;
         return true;
@@ -79,6 +83,7 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
 
     void ShutdownGpu()
     {
+        _hdrTimer?.Stop();
         _host.Presenter = null;
         var g = _gpu;
         _gpu = null;
@@ -101,6 +106,77 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
         if (IsHandleCreated) { _refreshHz = DisplayTiming.RefreshRate(Handle); _vrrRange = DisplayTiming.VrrRange(Handle); }
         var f = FindForm();
         _minimized = f != null && f.WindowState == FormWindowState.Minimized;
+        UpdateHdr();
+    }
+
+    // ------------------------------------------------------------------ HDR output (see HdrOutput)
+    Vortice.DXGI.IDXGIFactory1? _dxgi;
+    System.Windows.Forms.Timer? _hdrTimer;
+    (bool Hdr, double White)? _hdrApplied;
+    HdrOutput.OutputInfo? _output;
+    double _windowsWhite;
+    int _hdrMode, _hdrNits;
+
+    /// <summary>Settings.HdrOutput (0 automatic, 1 always SDR) and Settings.HdrWhiteNits (0 = Windows' SDR brightness).</summary>
+    public void SetHdrOptions(int mode, int nits)
+    {
+        _hdrMode = mode; _hdrNits = nits;
+        UpdateHdr();
+    }
+
+    /// <summary>Raised (UI thread) when the output mode or white level changed.</summary>
+    public event Action? HdrChanged;
+
+    /// <summary>The DXGI output (monitor) showing the view, as last detected.</summary>
+    public HdrOutput.OutputInfo? Output => _output;
+    /// <summary>Windows' SDR content brightness for the view's monitor (nits), 0 if unknown.</summary>
+    public double WindowsSdrWhiteNits => _windowsWhite;
+    /// <summary>The swap chain is FP16 scRGB.</summary>
+    public bool HdrActive => _gpu?.HdrActive == true;
+
+    /// <summary>One line for the menu: what the view outputs and why.</summary>
+    public string HdrStatus
+    {
+        get
+        {
+            if (_gpu == null) return "HDR: needs the Direct3D 11 renderer";
+            if (_output is not { } o) return "Display: unknown (SDR output)";
+            if (!o.Hdr) return "Display: SDR - standard 8-bit output";
+            if (_hdrMode == HdrOutput.ForceSdr) return "Display: HDR - SDR output forced (Windows Auto HDR may apply)";
+            if (_gpu.HdrError is { } err) return "Display: HDR - scRGB unavailable (" + err + "), SDR output";
+            double w = _hdrApplied?.White ?? 0;
+            return $"Display: HDR - scRGB output, white {w:0} nits" + (_hdrNits > 0 ? "" : " (Windows SDR content brightness)");
+        }
+    }
+
+    /// <summary>Re-detects the monitor's HDR state and SDR white level and tells the renderer (UI thread; cheap, no present).</summary>
+    public void UpdateHdr()
+    {
+        var g = _gpu;
+        if (g == null || !IsHandleCreated) return;
+        try
+        {
+            if (_dxgi == null || !_dxgi.IsCurrent) { _dxgi?.Dispose(); _dxgi = Vortice.DXGI.DXGI.CreateDXGIFactory1<Vortice.DXGI.IDXGIFactory1>(); }
+            _output = HdrOutput.Find(_dxgi, Handle);
+        }
+        catch { _output = null; }
+        _windowsWhite = DisplayTiming.SdrWhiteNits(Handle);
+        bool hdr = _output?.Hdr == true && _hdrMode != HdrOutput.ForceSdr;
+        double white = _hdrNits > 0 ? Math.Clamp(_hdrNits, HdrOutput.MinNits, HdrOutput.MaxNits) : _windowsWhite > 0 ? _windowsWhite : 80;
+        var want = (hdr, hdr ? white : 0);
+        if (_hdrApplied == want) return;
+        _hdrApplied = want;
+        g.SetOutput(hdr, white);
+        _gpuDirty = true;
+        HdrChanged?.Invoke();
+    }
+
+    /// <summary>Once a second: a display change (the DXGI factory went stale) or a new SDR brightness setting.</summary>
+    void HdrTick(object? sender, EventArgs e)
+    {
+        if (_gpu == null || !IsHandleCreated) return;
+        bool stale = _dxgi == null || !_dxgi.IsCurrent;
+        if (stale || (_output?.Hdr == true && _hdrNits == 0 && Math.Abs(DisplayTiming.SdrWhiteNits(Handle) - _windowsWhite) > 0.01)) UpdateHdr();
     }
 
     /// <summary>The swap chain window covers the view while a game is loaded; otherwise GDI shows the message.</summary>
@@ -122,6 +198,8 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
     protected override void OnHandleDestroyed(EventArgs e)
     {
         ShutdownGpu();
+        _hdrTimer?.Dispose(); _hdrTimer = null;
+        _dxgi?.Dispose(); _dxgi = null;
         base.OnHandleDestroyed(e);
     }
 

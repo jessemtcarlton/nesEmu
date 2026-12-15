@@ -91,6 +91,26 @@ static unsafe class DisplayTiming
         catch { return false; }
     }
 
+    // DISPLAYCONFIG_SDR_WHITE_LEVEL: header (type 11 = DISPLAYCONFIG_DEVICE_INFO_GET_SDR_WHITE_LEVEL) + SDRWhiteLevel
+    [StructLayout(LayoutKind.Sequential)]
+    struct SdrWhiteLevelInfo { public uint Type, Size; public Luid Adapter; public uint Id; public uint SdrWhiteLevel; }
+    [DllImport("user32.dll")] static extern int DisplayConfigGetDeviceInfo(ref SdrWhiteLevelInfo req);
+
+    /// <summary>
+    /// Windows' SDR content brightness for the monitor showing hwnd, in nits (Settings > Display > HDR > "SDR content
+    /// brightness": the white level SDR apps are shown at in HDR mode), or 0 if unknown. SDRWhiteLevel 1000 = 80 nits.
+    /// </summary>
+    public static double SdrWhiteNits(IntPtr hwnd)
+    {
+        try
+        {
+            if (!FindPath(hwnd, out var p, out _)) return 0;
+            var req = new SdrWhiteLevelInfo { Type = 11, Size = (uint)Marshal.SizeOf<SdrWhiteLevelInfo>(), Adapter = p.TgtAdapter, Id = p.TgtId };
+            return DisplayConfigGetDeviceInfo(ref req) == 0 && req.SdrWhiteLevel > 0 ? req.SdrWhiteLevel / 1000.0 * 80.0 : 0;
+        }
+        catch { return 0; }
+    }
+
     /// <summary>
     /// Variable-refresh range (Hz) the monitor showing hwnd advertises in its EDID, or (0, 0) if none. Only VRR-specific
     /// entries count: the HDMI Forum VSDB (HDMI 2.1 VRR) and AMD's FreeSync VSDB. The generic "display range limits"

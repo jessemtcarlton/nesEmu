@@ -9,11 +9,12 @@ static class Program
     {
         ApplicationConfiguration.Initialize();
         Application.ThreadException += (_, e) => ShowFatal(e.Exception);
+        if (args.Length > 0 && args[0] == "--hdrtest") return HdrTest();
 
         string? selfTest = null, outDir = null, rom = null, display = null, npHost = null, npJoin = null, lua = null;
         int npFrames = 600;
         double pacingSecs = 0;
-        string? renderer = null, sync = null;
+        string? renderer = null, sync = null, hdr = null;
         for (int i = 0; i < args.Length; i++)
         {
             if (args[i] == "--selftest" && i + 1 < args.Length) selfTest = args[++i];
@@ -26,6 +27,7 @@ static class Program
             else if (args[i] == "--pacing" && i + 1 < args.Length) pacingSecs = double.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (args[i] == "--renderer" && i + 1 < args.Length) renderer = args[++i];
             else if (args[i] == "--sync" && i + 1 < args.Length) sync = args[++i];
+            else if (args[i] == "--hdr" && i + 1 < args.Length) hdr = args[++i];
             else if (!args[i].StartsWith("--")) rom ??= args[i];
         }
 
@@ -34,6 +36,7 @@ static class Program
         var settings = selfTest != null || pacingSecs > 0 ? new Settings() : Settings.Load();
         settings.NoSave = selfTest != null || pacingSecs > 0;   // test runs must not overwrite the user's settings.json
         if (renderer != null) settings.Renderer = renderer.Equals("gdi", StringComparison.OrdinalIgnoreCase) ? "GDI" : "D3D11";
+        if (hdr != null) settings.HdrOutput = hdr.Equals("sdr", StringComparison.OrdinalIgnoreCase) ? Controls.HdrOutput.ForceSdr : Controls.HdrOutput.Auto;
         if (sync != null) settings.SyncMode = sync.ToLowerInvariant() switch { "timer" => 1, "vrr" => 2, _ => 0 };
         EmulatorHost.InitFds();
         using var host = new EmulatorHost();
@@ -51,6 +54,82 @@ static class Program
         if (Environment.GetEnvironmentVariable("NES_OPEN_VIEWERS") is "1" or "2") form.Shown += (_, _) => { form.ShowMemory(); form.ShowPatterns(); if (Environment.GetEnvironmentVariable("NES_OPEN_VIEWERS") == "2") return; form.ShowNametables(); form.ShowStatus(); form.ShowAudio(); form.ShowDebugger(); form.ShowCdl(); form.ShowRamSearch(); };
         Application.Run(form);
         return 0;
+    }
+
+    /// <summary>
+    /// NesEmu.exe --hdrtest: HDR output checks that never present a frame. Lists the DXGI outputs (IDXGIOutput6.GetDesc1),
+    /// the output and Windows SDR white level for a test window, compares the GPU HDR pass (8-bit sRGB -> scRGB, run off
+    /// screen into an FP16 texture) with the CPU reference at several white levels, switches a swap chain to FP16 scRGB and
+    /// back (ResizeBuffers + SetColorSpace1, no Present), and checks that captures are identical in both modes and exactly
+    /// the source frame (8-bit sRGB, unconverted).
+    /// </summary>
+    static int HdrTest()
+    {
+        int fail = 0;
+        void Check(bool ok, string what) { Console.WriteLine((ok ? "hdrtest: ok   " : "hdrtest: FAIL ") + what); if (!ok) fail++; }
+        try { Controls.D3DRenderer.CompileShaders(); Check(true, $"shaders compiled (filters + HDR pass) in {Controls.D3DRenderer.CompileMs:0} ms"); }
+        catch (Exception ex) { Check(false, "shader compile: " + ex.Message); return 1; }
+        using (var fac = Vortice.DXGI.DXGI.CreateDXGIFactory1<Vortice.DXGI.IDXGIFactory1>())
+            foreach (var o in Controls.HdrOutput.All(fac)) Console.WriteLine("hdrtest: output " + o);
+
+        // CPU reference spot values (piecewise sRGB EOTF; scRGB 1.0 = 80 nits)
+        Check(Controls.HdrOutput.SrgbToScRgb(255, 80) == 1.0, "sRGB 255 at 80 nits = scRGB 1.0");
+        Check(Math.Abs(Controls.HdrOutput.SrgbToScRgb(255, 240) - 3.0) < 1e-12, "sRGB 255 at 240 nits = scRGB 3.0");
+        Check(Math.Abs(Controls.HdrOutput.SrgbToScRgb(128, 80) - 0.2158605) < 1e-6, $"sRGB 128 at 80 nits = {Controls.HdrOutput.SrgbToScRgb(128, 80):0.0000000} (0.2158605)");
+        Check(Math.Abs(Controls.HdrOutput.SrgbToScRgb(10, 80) - 10 / 255.0 / 12.92) < 1e-12, "sRGB 10 is on the linear segment (c / 12.92)");
+        Check(Controls.HdrOutput.SrgbToScRgb(0, 480) == 0, "sRGB 0 = scRGB 0 (black stays black)");
+
+        using var win = new Form { ClientSize = new Size(320, 240), ShowInTaskbar = false, StartPosition = FormStartPosition.Manual, Location = new Point(100, 100) };
+        win.CreateControl(); // a window handle for the swap chain; never shown, nothing presented
+        var r = Controls.D3DRenderer.TryCreate(win.Handle, 320, 240, out var err);
+        if (r == null) { Check(false, "Direct3D 11 renderer: " + err); return 1; }
+        using (r)
+        {
+            Controls.HdrOutput.OutputInfo? info;
+            using (var fac = Vortice.DXGI.DXGI.CreateDXGIFactory1<Vortice.DXGI.IDXGIFactory1>()) info = Controls.HdrOutput.Find(fac, win.Handle);
+            double winWhite = DisplayTiming.SdrWhiteNits(win.Handle);
+            Console.WriteLine($"hdrtest: test window's output: {(info?.ToString() ?? "not found")}; Windows SDR white level {winWhite:0.#} nits");
+
+            foreach (double nits in new[] { 80.0, 200.0, winWhite > 0 ? winWhite : 240.0, 480.0 })
+            {
+                var gpu = r.ConvertTest(nits);
+                double maxRel = 0; int worst = 0;
+                for (int c = 0; c < 256; c++)
+                {
+                    double want = Controls.HdrOutput.SrgbToScRgb(c, nits);
+                    double rel = Math.Abs(gpu[c] - want) / Math.Max(want, 1e-3);
+                    if (rel > maxRel) { maxRel = rel; worst = c; }
+                }
+                // FP16 has an 11-bit significand: relative error up to ~0.05% from rounding alone
+                Check(maxRel < 2e-3, $"GPU HDR pass at {nits:0} nits matches the CPU reference: max rel. error {maxRel:0.00000} (code {worst}); " +
+                    $"0->{gpu[0]:0.####} 1->{gpu[1]:0.#####} 128->{gpu[128]:0.####} 255->{gpu[255]:0.####}");
+            }
+
+            // fixed synthetic frame: captures (RenderToArgb) must be the 8-bit sRGB picture in both output modes
+            var f = new Controls.GpuFrame();
+            f.Options = new NesCore.Display.DisplayOptions { Aspect = NesCore.Display.AspectMode.Square, IntegerScaling = false, Filter = NesCore.Display.FilterMode.Nearest };
+            for (int y = 0; y < NesCore.Ppu.Height; y++)
+                for (int x = 0; x < NesCore.Ppu.Width; x++) f.Frame[y * NesCore.Ppu.Width + x] = (uint)((x << 16) | (y << 8) | ((x ^ y) & 255));
+            uint[] Shot(NesCore.Display.FilterMode m) { f.Options.Filter = m; return r.RenderToArgb(f, 512, 480); }
+            var filters = new[] { NesCore.Display.FilterMode.Nearest, NesCore.Display.FilterMode.SharpBilinear, NesCore.Display.FilterMode.Smooth, NesCore.Display.FilterMode.Scanlines, NesCore.Display.FilterMode.Crt };
+            var sdrShots = filters.Select(Shot).ToArray();
+            bool exact = true;
+            for (int y = 0; y < 480 && exact; y++)
+                for (int x = 0; x < 512; x++) if (sdrShots[0][y * 512 + x] != (0xFF000000u | f.Frame[(y / 2) * 256 + x / 2])) { exact = false; break; }
+            Check(exact, "SDR capture (nearest, 2x) is exactly the source frame");
+
+            r.SetOutput(true, winWhite > 0 ? winWhite : 240);
+            bool applied = r.ApplyOutputNow();
+            Check(applied && r.HdrActive, $"swap chain switched to FP16 scRGB (R16G16B16A16_FLOAT + RGB_FULL_G10_NONE_P709){(r.HdrError != null ? ": " + r.HdrError : "")}");
+            var hdrShots = filters.Select(Shot).ToArray();
+            for (int i = 0; i < filters.Length; i++)
+                Check(hdrShots[i].AsSpan().SequenceEqual(sdrShots[i]), $"capture with filter {filters[i]} identical in HDR and SDR mode");
+            r.SetOutput(false, 80);
+            Check(r.ApplyOutputNow() && !r.HdrActive, "swap chain switched back to B8G8R8A8 (RGB_FULL_G22_NONE_P709)");
+            Check(r.WaitForVBlank(0), "frame-latency waitable still signalled after the format changes (nothing presented yet)");
+        }
+        Console.WriteLine(fail == 0 ? "hdrtest: all ok" : $"hdrtest: {fail} failure(s)");
+        return fail == 0 ? 0 : 1;
     }
 
     /// <summary>Set during --selftest: errors are recorded and printed instead of shown in a message box.</summary>
@@ -110,6 +189,7 @@ static class Program
         var view = form.GameView;
         if (!view.GpuActive) { Console.WriteLine("selftest: Direct3D 11 renderer not active (" + view.RendererName + "), GPU shots skipped"); return 0; }
         Console.WriteLine("selftest: renderer " + view.RendererName);
+        Console.WriteLine($"selftest: {view.HdrStatus}; swap chain {(view.HdrActive ? "FP16 scRGB" : "8-bit sRGB")}; {view.Output?.ToString() ?? "output unknown"}");
         var keep = view.Options;
         var ntsc = keep.Clone(); ntsc.Filter = NesCore.Display.FilterMode.Ntsc;
         view.Options = ntsc; // the presenter captures palette indices while NTSC is selected
@@ -185,6 +265,7 @@ static class Program
         int expected = Math.Max(1, host.PacingInterval);
         var res = stats.Analyze(hz, expected, phase);
         Console.WriteLine("pacing: displays: " + DisplayTiming.Describe());
+        Console.WriteLine($"pacing: {view.HdrStatus}; swap chain {(view.HdrActive ? "FP16 scRGB" : "8-bit sRGB")}");
         Console.WriteLine($"pacing: renderer {view.RendererName}, sync {host.Sync} (effective {host.EffectiveSync}{(host.AutoVrrReason is { } vr ? ": " + vr : "")}), locked {100.0 * lockedSamples / Math.Max(1, samples):0}% of the time (N={host.PacingInterval}), refresh {hz:0.0000} Hz (measured {host.MeasuredRefreshHz:0.0000}, DWM {dwmHz:0.0000})");
         Console.WriteLine("pacing: " + res);
         if (dxgi)

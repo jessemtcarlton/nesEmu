@@ -1,4 +1,5 @@
 using NesCore.Display;
+using NesEmu.Controls;
 
 namespace NesEmu;
 
@@ -11,6 +12,11 @@ public sealed partial class MainForm
     readonly ToolStripMenuItem _curvatureItem = new("CRT: curved screen (Direct3D)");
     readonly ToolStripMenuItem _rendD3d = new("&Direct3D 11 (GPU shaders, vsync)"), _rendGdi = new("&GDI (CPU)");
     readonly Dictionary<EmulatorHost.SyncMode, ToolStripMenuItem> _syncItems = new();
+    readonly ToolStripMenuItem _hdrStatus = new("") { Enabled = false };
+    readonly ToolStripMenuItem _hdrAuto = new("HDR displays: &scRGB output that looks exactly like SDR (no Windows Auto HDR)");
+    readonly ToolStripMenuItem _hdrSdr = new("HDR displays: always 8-bit SDR output (Windows Auto HDR may apply)");
+    readonly ToolStripMenuItem _hdrBrightness = new("HDR &brightness");
+    readonly Dictionary<int, ToolStripMenuItem> _hdrNitsItems = new();
     readonly ToolStripMenuItem _fullscreenItem = new("&Fullscreen");
     readonly ToolStripMenuItem _shotItem = new("Sc&reenshot"), _shotFItem = new("Screenshot (&filtered)");
     bool _fullscreen;
@@ -63,7 +69,21 @@ public sealed partial class MainForm
             _syncItems[m] = it;
             rend.DropDownItems.Add(it);
         }
-        rend.DropDownOpening += (_, _) => RefreshDisplayChecks(); // the Auto item shows what auto-detection chose
+        rend.DropDownItems.Add(new ToolStripSeparator());
+        rend.DropDownItems.Add(_hdrStatus);
+        _hdrAuto.Click += (_, _) => SetHdr(HdrOutput.Auto, _settings.HdrWhiteNits);
+        _hdrSdr.Click += (_, _) => SetHdr(HdrOutput.ForceSdr, _settings.HdrWhiteNits);
+        rend.DropDownItems.Add(_hdrAuto);
+        rend.DropDownItems.Add(_hdrSdr);
+        foreach (int n in new[] { 0, 80, 120, 160, 200, 240, 280, 320, 400, 480 })
+        {
+            int nits = n;
+            var it = new ToolStripMenuItem(n == 0 ? "Match Windows SDR content brightness" : n + " nits", null, (_, _) => SetHdr(_settings.HdrOutput, nits));
+            _hdrNitsItems[n] = it;
+            _hdrBrightness.DropDownItems.Add(it);
+        }
+        rend.DropDownItems.Add(_hdrBrightness);
+        rend.DropDownOpening += (_, _) => { _display.UpdateHdr(); RefreshDisplayChecks(); }; // the Auto item shows what auto-detection chose
         view.DropDownItems.Add(rend);
         RefreshDisplayChecks();
     }
@@ -94,6 +114,14 @@ public sealed partial class MainForm
         _rendD3d.Checked = _display.GpuActive;
         _rendGdi.Checked = !_display.GpuActive;
         foreach (var (m, it) in _syncItems) { it.Checked = m == Host.Sync; it.Enabled = _display.GpuActive; }
+        _hdrStatus.Text = _display.HdrStatus;
+        _hdrAuto.Checked = _settings.HdrOutput != HdrOutput.ForceSdr;
+        _hdrSdr.Checked = _settings.HdrOutput == HdrOutput.ForceSdr;
+        _hdrAuto.Enabled = _hdrSdr.Enabled = _display.GpuActive;
+        _hdrBrightness.Enabled = _display.GpuActive && _settings.HdrOutput != HdrOutput.ForceSdr;
+        foreach (var (n, it) in _hdrNitsItems) it.Checked = n == _settings.HdrWhiteNits;
+        if (_hdrNitsItems.TryGetValue(0, out var match))
+            match.Text = "Match Windows SDR content brightness" + (_display.WindowsSdrWhiteNits > 0 ? $" ({_display.WindowsSdrWhiteNits:0} nits)" : "");
         if (_syncItems.TryGetValue(EmulatorHost.SyncMode.Auto, out var auto))
             auto.Text = Host.AutoVrr && Host.AutoVrrReason is { } why ? $"Sync: automatic - {why}, VRR pacing" : SyncAutoText;
     }
@@ -141,6 +169,8 @@ public sealed partial class MainForm
     {
         Host.Sync = (EmulatorHost.SyncMode)Math.Clamp(_settings.SyncMode, 0, 2);
         _display.RendererFallback += why => { _statusLabel.Text = why + " - switched to GDI"; RefreshDisplayChecks(); };
+        _display.HdrChanged += RefreshDisplayChecks;
+        _display.SetHdrOptions(_settings.HdrOutput, _settings.HdrWhiteNits);
         SetRenderer(!string.Equals(_settings.Renderer, "GDI", StringComparison.OrdinalIgnoreCase), false);
         LocationChanged += (_, _) => _display.UpdateRefresh();
         Resize += (_, _) => _display.UpdateRefresh();
@@ -149,6 +179,17 @@ public sealed partial class MainForm
     }
 
     void OnDisplaySettingsChanged(object? sender, EventArgs e) => BeginInvokeSafe(_display.UpdateRefresh);
+
+    /// <summary>View > Renderer HDR items: output mode (automatic scRGB / always SDR) and white level (0 = Windows' setting).</summary>
+    void SetHdr(int mode, int nits)
+    {
+        _settings.HdrOutput = mode is HdrOutput.Auto or HdrOutput.ForceSdr ? mode : HdrOutput.Auto;
+        _settings.HdrWhiteNits = nits == 0 ? 0 : Math.Clamp(nits, HdrOutput.MinNits, HdrOutput.MaxNits);
+        _display.SetHdrOptions(_settings.HdrOutput, _settings.HdrWhiteNits);
+        _settings.Save();
+        RefreshDisplayChecks();
+        _statusLabel.Text = _display.HdrStatus;
+    }
 
     void SetRenderer(bool d3d, bool save)
     {

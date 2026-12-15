@@ -29,7 +29,7 @@ public sealed class DisplayDialog : Form
         Padding = new Padding(10);
 
         _aspect.Items.AddRange(new object[] { "Square pixels (1:1)", "NTSC pixel aspect (8:7)", "4:3 stretch" });
-        _filter.Items.AddRange(new object[] { "Nearest (sharp)", "Smooth (bilinear)", "Scanlines", "CRT (scanlines + bloom + aperture grille)", "NTSC composite (artifacts / dot crawl)" });
+        _filter.Items.AddRange(new object[] { "Nearest (sharp)", "Smooth (bilinear)", "Scanlines", "CRT (scanlines + bloom + aperture grille)", "NTSC composite (artifacts / dot crawl)", "Sharp bilinear (clean, even pixels)" });
         _aspect.Width = _filter.Width = 280;
 
         var t = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Fill };
