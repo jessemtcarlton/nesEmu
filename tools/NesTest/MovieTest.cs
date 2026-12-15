@@ -147,6 +147,8 @@ static class MovieTest
         for (int i = 0; i < 42; i++) Step(n2, ps, default);
         Check(ps.Frame == 42, "fm2 movie plays on the emulator");
 
+        _fail += TasTest.Run(rom);
+
         Console.WriteLine(_fail == 0 ? "movietest: all passed" : $"movietest: {_fail} FAILED");
         return _fail == 0 ? 0 : 1;
     }

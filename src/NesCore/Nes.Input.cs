@@ -45,6 +45,7 @@ public sealed partial class Nes
 
     byte ReadPort(int line, bool peek)
     {
+        if (!peek) _portPolled = true;
         byte v;
         if (_inputConfig.FourScore) v = FourScore.Read(line, peek);
         else
@@ -84,8 +85,7 @@ public sealed partial class Nes
     {
         LastInput = p;
         if (p.Has(PortInput.FlagPower)) PowerOn(); else if (p.Has(PortInput.FlagReset)) Reset();
-        int period = p.TurboPeriod == 0 ? 4 : p.TurboPeriod;
-        bool turboOn = (int)(Ppu.FrameCount % period) < (period + 1) / 2;
+        bool turboOn = p.TurboOn(Ppu.FrameCount);
         for (int i = 0; i < 4; i++)
         {
             byte b = p[i];

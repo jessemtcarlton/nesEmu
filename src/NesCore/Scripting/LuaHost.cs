@@ -17,6 +17,8 @@ public class LuaEnvironment
     public virtual string? StateLoadBlocked() => null;
     /// <summary>Currently loaded ROM's file name without extension (emu.romname()).</summary>
     public virtual string RomName => "";
+    /// <summary>The active movie / TAS editor project (movie.* functions), or null.</summary>
+    public virtual LuaMovieInfo? Movie => null;
 }
 
 /// <summary>
@@ -91,6 +93,7 @@ public sealed partial class LuaHost : IBusHooks
             _script.Options.DebugPrint = s => Print(s);
             _script.Options.CheckThreadAccess = false;
             RegisterApi();
+            RegisterTas(_script.Globals); // LuaHost.Tas.cs
             var fn = _script.LoadString(code, null, name);
             _main = _script.CreateCoroutine(fn);
             _main.Coroutine.AutoYieldCounter = AutoYieldInstructions;

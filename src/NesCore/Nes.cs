@@ -86,6 +86,7 @@ public sealed partial class Nes
     {
         Array.Clear(Ram);
         CycleCount = 0;
+        LagCount = 0; LagFrame = false;
         MasterClock = 0;
         _ppuClock = 0;
         bool pal = Region == Region.Pal;
@@ -143,6 +144,14 @@ public sealed partial class Nes
     public bool RunFrame()
     {
         if (Cart == null) return true;
+        LagBeginFrame();
+        bool done = RunFrameCore();
+        if (done) LagEndFrame();
+        return done;
+    }
+
+    bool RunFrameCore()
+    {
         if (Cheats.HasFreeze) Cheats.ApplyFreeze(this);
         if (_dbg != null) return _dbg.RunFrame();
         long frame = Ppu.FrameCount;

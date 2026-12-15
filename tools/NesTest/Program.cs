@@ -296,6 +296,7 @@ static int StateTest(string[] a)
             var h1 = new uint[m];
             for (int f = 0; f < m; f++) { RunPadFrame(nes); h1[f] = FbHash(nes); }
             long cyc1 = nes.CycleCount;
+            int lag1 = nes.LagCount;
             var end1 = nes.SaveState();
 
             nes.LoadState(state);
@@ -304,7 +305,7 @@ static int StateTest(string[] a)
             var end2 = nes.SaveState();
             int bad = -1;
             for (int f = 0; f < m; f++) if (h1[f] != h2[f]) { bad = f; break; }
-            bool same = bad < 0 && cyc1 == nes.CycleCount && end1.AsSpan().SequenceEqual(end2);
+            bool same = bad < 0 && cyc1 == nes.CycleCount && lag1 == nes.LagCount && end1.AsSpan().SequenceEqual(end2);
 
             // fresh instance of the same ROM must also accept the state
             var nes2 = new Nes();
@@ -312,7 +313,7 @@ static int StateTest(string[] a)
             nes2.LoadState(state);
             for (int f = 0; f < m; f++) { RunPadFrame(nes2); if (FbHash(nes2) != h1[f]) { bad = f; same = false; break; } }
 
-            Console.WriteLine($"{(same ? "PASS" : "FAIL")}  {rom}  (state {state.Length} bytes{(same ? "" : $", first mismatch at frame {bad}")})");
+            Console.WriteLine($"{(same ? "PASS" : "FAIL")}  {rom}  (state {state.Length} bytes, {lag1} lag frames{(same ? "" : $", first mismatch at frame {bad}")})");
             if (!same) fails++;
         }
         catch (Exception e) { fails++; Console.WriteLine($"FAIL  {rom}  {e.GetType().Name}: {e.Message}"); }

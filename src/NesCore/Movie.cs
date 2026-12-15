@@ -9,11 +9,16 @@ namespace NesCore;
 /// u32 rerecords, author + description (length-prefixed UTF-8), [u32 length + save state blob], u8 compression (0 raw, 1 Brotli),
 /// u32 raw size, payload. The payload is the PortInput stream stored column-wise (all byte 0 of every frame, then byte 1, ...) so
 /// it compresses very well. Deterministic: feed the frames to <see cref="Nes.ApplyInput"/> before each RunFrame.
+/// Version 2 (written only when there is something to put there, so plain recordings stay version 1 files): the payload is
+/// "u8 compression, u32 raw size, u32 stored size, payload" followed by u16 n extension blocks "string tag, u32 length, data"
+/// (unknown tags are skipped): "lag" (u32 frames + bit per frame), "markers" (u32 n, then i32 frame + string note),
+/// "branches" (u32 n, then string name, i32 frame, i64 time, u32 length + nested movie, u32 length + save state).
+/// Version 1 files load unchanged.
 /// </summary>
-public sealed class Movie
+public sealed partial class Movie
 {
     public const string Extension = ".nesmov";
-    const int Version = 1;
+    const int Version = 1, Version2 = 2;
 
     /// <summary>Stable identity; save states made during the movie refer to it (see <see cref="MovieSession"/>).</summary>
     public Guid Id = Guid.NewGuid();
@@ -26,6 +31,25 @@ public sealed class Movie
     public uint Rerecords;
     public string Author = "", Description = "";
     public readonly List<PortInput> Frames = new();
+    /// <summary>Lag flag per frame (true = the game did not read the controllers in that frame); may be shorter than
+    /// <see cref="Frames"/> (unknown beyond its end).</summary>
+    public readonly List<bool> Lag = new();
+    /// <summary>TAS editor markers: frame -> note.</summary>
+    public readonly SortedDictionary<int, string> Markers = new();
+    /// <summary>TAS editor branches (alternative input logs with the state at their frame).</summary>
+    public readonly List<MovieBranch> Branches = new();
+
+    /// <summary>Records the lag flag of a frame (extends <see cref="Lag"/> as needed).</summary>
+    public void SetLag(int frame, bool lag)
+    {
+        if (frame < 0) return;
+        while (Lag.Count <= frame) Lag.Add(false);
+        Lag[frame] = lag;
+    }
+    public bool IsLag(int frame) => frame >= 0 && frame < Lag.Count && Lag[frame];
+    /// <summary>Drops the lag information from <paramref name="frame"/> on.</summary>
+    public void TrimLag(int frame) { if (frame < Lag.Count) Lag.RemoveRange(Math.Max(0, frame), Lag.Count - Math.Max(0, frame)); }
+    public int LagFrameCount { get { int n = 0; foreach (var l in Lag) if (l) n++; return n; } }
 
     public int Length => Frames.Count;
     public double Seconds => Frames.Count / (Region == Region.Pal ? 50.0070 : 60.0988);
@@ -36,8 +60,9 @@ public sealed class Movie
         var ms = new MemoryStream();
         using (var w = new BinaryWriter(ms, Encoding.UTF8, true))
         {
+            bool v2 = Lag.Count > 0 || Markers.Count > 0 || Branches.Count > 0;
             w.Write(Encoding.ASCII.GetBytes("NMOV"));
-            w.Write((ushort)Version);
+            w.Write((ushort)(v2 ? Version2 : Version));
             w.Write(RomCrc);
             w.Write((byte)Region);
             w.Write((byte)(StartState == null ? 0 : 1));
@@ -57,9 +82,93 @@ public sealed class Movie
             }
             var comp = new MemoryStream();
             using (var z = new BrotliStream(comp, CompressionLevel.Optimal, true)) z.Write(raw, 0, raw.Length);
-            w.Write((byte)1); w.Write(raw.Length); w.Write(comp.ToArray());
+            w.Write((byte)1); w.Write(raw.Length);
+            if (v2) { w.Write((int)comp.Length); w.Write(comp.ToArray()); WriteExtensions(w); }
+            else w.Write(comp.ToArray());
         }
         return ms.ToArray();
+    }
+
+    void WriteExtensions(BinaryWriter w)
+    {
+        var blocks = new List<(string, byte[])>();
+        if (Lag.Count > 0)
+        {
+            var b = new byte[4 + (Lag.Count + 7) / 8];
+            BitConverter.TryWriteBytes(b, Lag.Count);
+            for (int i = 0; i < Lag.Count; i++) if (Lag[i]) b[4 + i / 8] |= (byte)(1 << (i & 7));
+            blocks.Add(("lag", b));
+        }
+        if (Markers.Count > 0)
+        {
+            var m = new MemoryStream();
+            using (var mw = new BinaryWriter(m, Encoding.UTF8, true))
+            {
+                mw.Write(Markers.Count);
+                foreach (var (f, note) in Markers) { mw.Write(f); mw.Write(note ?? ""); }
+            }
+            blocks.Add(("markers", m.ToArray()));
+        }
+        if (Branches.Count > 0)
+        {
+            var m = new MemoryStream();
+            using (var mw = new BinaryWriter(m, Encoding.UTF8, true))
+            {
+                mw.Write(Branches.Count);
+                foreach (var br in Branches)
+                {
+                    mw.Write(br.Name ?? ""); mw.Write(br.Frame); mw.Write(br.Time.ToUnixTimeMilliseconds());
+                    var inner = br.Input.ToBytes();
+                    mw.Write(inner.Length); mw.Write(inner);
+                    mw.Write(br.State?.Length ?? 0); if (br.State != null) mw.Write(br.State);
+                }
+            }
+            blocks.Add(("branches", m.ToArray()));
+        }
+        w.Write((ushort)blocks.Count);
+        foreach (var (tag, data) in blocks) { w.Write(tag); w.Write(data.Length); w.Write(data); }
+    }
+
+    void ReadExtensions(BinaryReader r)
+    {
+        int n = r.ReadUInt16();
+        for (int i = 0; i < n; i++)
+        {
+            string tag = r.ReadString();
+            int len = r.ReadInt32();
+            var data = r.ReadBytes(len);
+            if (data.Length != len) throw new EndOfStreamException();
+            using var br = new BinaryReader(new MemoryStream(data), Encoding.UTF8);
+            switch (tag)
+            {
+                case "lag":
+                {
+                    int cnt = br.ReadInt32();
+                    if (cnt < 0 || (cnt + 7) / 8 > len - 4) throw new InvalidDataException("Bad lag block");
+                    Lag.Clear(); Lag.Capacity = cnt;
+                    for (int k = 0; k < cnt; k++) Lag.Add((data[4 + k / 8] >> (k & 7) & 1) != 0);
+                    break;
+                }
+                case "markers":
+                {
+                    int cnt = br.ReadInt32();
+                    for (int k = 0; k < cnt; k++) { int f = br.ReadInt32(); Markers[f] = br.ReadString(); }
+                    break;
+                }
+                case "branches":
+                {
+                    int cnt = br.ReadInt32();
+                    for (int k = 0; k < cnt; k++)
+                    {
+                        var b = new MovieBranch { Name = br.ReadString(), Frame = br.ReadInt32(), Time = DateTimeOffset.FromUnixTimeMilliseconds(br.ReadInt64()) };
+                        int il = br.ReadInt32(); b.Input = FromBytes(br.ReadBytes(il));
+                        int sl = br.ReadInt32(); b.State = sl > 0 ? br.ReadBytes(sl) : null;
+                        Branches.Add(b);
+                    }
+                    break;
+                }
+            }
+        }
     }
 
     public static Movie FromBytes(byte[] data)
@@ -69,7 +178,7 @@ public sealed class Movie
             using var r = new BinaryReader(new MemoryStream(data), Encoding.UTF8);
             if (Encoding.ASCII.GetString(r.ReadBytes(4)) != "NMOV") throw new InvalidDataException("Not a movie file");
             int ver = r.ReadUInt16();
-            if (ver != Version) throw new InvalidDataException("Unsupported movie version " + ver);
+            if (ver != Version && ver != Version2) throw new InvalidDataException("Unsupported movie version " + ver);
             var m = new Movie { RomCrc = r.ReadUInt32(), Region = (Region)r.ReadByte() };
             byte start = r.ReadByte();
             m.Id = new Guid(r.ReadBytes(16));
@@ -82,7 +191,9 @@ public sealed class Movie
             byte comp = r.ReadByte(); int rawLen = r.ReadInt32();
             if (rawLen != n * PortInput.Size) throw new InvalidDataException("Bad payload size");
             byte[] raw;
-            var rest = new MemoryStream(data, (int)r.BaseStream.Position, data.Length - (int)r.BaseStream.Position);
+            int storedLen = ver >= Version2 ? r.ReadInt32() : data.Length - (int)r.BaseStream.Position;
+            if (storedLen < 0 || storedLen > data.Length - (int)r.BaseStream.Position) throw new EndOfStreamException();
+            var rest = new MemoryStream(data, (int)r.BaseStream.Position, storedLen);
             if (comp == 1)
             {
                 raw = new byte[rawLen];
@@ -97,6 +208,11 @@ public sealed class Movie
                 for (int b = 0; b < PortInput.Size; b++) tmp[b] = raw[b * n + f];
                 m.Frames.Add(PortInput.ReadFrom(tmp));
             }
+            if (ver >= Version2)
+            {
+                r.BaseStream.Position += storedLen;
+                m.ReadExtensions(r);
+            }
             return m;
         }
         catch (EndOfStreamException) { throw new InvalidDataException("Movie file is truncated"); }
@@ -109,6 +225,46 @@ public sealed class Movie
     // fm2 button order in a pad field: R L D U T(start) S(select) B A
     const string Fm2Buttons = "RLDUTSBA";
     static readonly byte[] Fm2Bits = { Controller.Right, Controller.Left, Controller.Down, Controller.Up, Controller.Start, Controller.Select, Controller.B, Controller.A };
+
+    /// <summary>One fm2 input row ("|cmd|RLDUTSBA|RLDUTSBA||" with 2 pads, 4 pad fields with Four Score), no newline.</summary>
+    public static string Fm2Row(in PortInput f, int pads)
+    {
+        var sb = new StringBuilder(32);
+        int cmd = (f.Has(PortInput.FlagReset) ? 1 : 0) | (f.Has(PortInput.FlagPower) ? 2 : 0);
+        sb.Append('|').Append(cmd).Append('|');
+        for (int i = 0; i < pads; i++)
+        {
+            for (int k = 0; k < 8; k++) sb.Append((f[i] & Fm2Bits[k]) != 0 ? Fm2Buttons[k] : '.');
+            sb.Append('|');
+        }
+        if (pads == 2) sb.Append('|');
+        return sb.ToString();
+    }
+
+    /// <summary>Parses an fm2 input row (see <see cref="Fm2Row"/>); false for a non-input line. Unknown command bits are reported in <paramref name="otherCmd"/>.</summary>
+    public static bool TryParseFm2Row(string line, int pads, out PortInput p, out bool otherCmd)
+    {
+        p = default; otherCmd = false;
+        line = line.Trim();
+        if (line.Length == 0 || line[0] != '|') return false;
+        var parts = line.Split('|');
+        if (parts.Length < 4) return false;
+        if (int.TryParse(parts[1].Trim(), out int cmd))
+        {
+            if ((cmd & 1) != 0) p.Flags |= PortInput.FlagReset;
+            if ((cmd & 2) != 0) p.Flags |= PortInput.FlagPower;
+            otherCmd = (cmd & ~3) != 0;
+        }
+        for (int i = 0; i < pads && 2 + i < parts.Length; i++)
+        {
+            var s = parts[2 + i];
+            if (s.Length < 8) continue;
+            byte b = 0;
+            for (int k = 0; k < 8; k++) if (s[k] != '.' && s[k] != ' ') b |= Fm2Bits[k];
+            p[i] = b;
+        }
+        return true;
+    }
 
     /// <summary>
     /// Imports an FCEUX movie (standard controllers on ports 0/1, Four Score supported). Soft reset / power commands become
@@ -141,24 +297,8 @@ public sealed class Movie
                 }
                 continue;
             }
-            var parts = line.Split('|');
-            if (parts.Length < 4) continue;
-            var p = new PortInput();
-            if (int.TryParse(parts[1].Trim(), out int cmd))
-            {
-                if ((cmd & 1) != 0) p.Flags |= PortInput.FlagReset;
-                if ((cmd & 2) != 0) p.Flags |= PortInput.FlagPower;
-                if ((cmd & ~3) != 0) ignored.Add("FDS/VS commands");
-            }
-            int pads = fourScore ? 4 : 2;
-            for (int i = 0; i < pads && 2 + i < parts.Length; i++)
-            {
-                var s = parts[2 + i];
-                if (s.Length < 8) continue;
-                byte b = 0;
-                for (int k = 0; k < 8; k++) if (s[k] != '.' && s[k] != ' ') b |= Fm2Bits[k];
-                p[i] = b;
-            }
+            if (!TryParseFm2Row(line, fourScore ? 4 : 2, out var p, out bool other)) continue;
+            if (other) ignored.Add("FDS/VS commands");
             m.Frames.Add(p);
             any = true;
         }
@@ -180,21 +320,21 @@ public sealed class Movie
         sb.Append("fourscore ").Append(InputConfig.FourScore ? 1 : 0).Append('\n');
         sb.Append("port0 1\nport1 1\nport2 0\n");
         if (Author.Length > 0) sb.Append("comment author ").Append(Author.Replace('\n', ' ')).Append('\n');
-        foreach (var f in Frames)
-        {
-            int cmd = (f.Has(PortInput.FlagReset) ? 1 : 0) | (f.Has(PortInput.FlagPower) ? 2 : 0);
-            sb.Append('|').Append(cmd).Append('|');
-            int pads = InputConfig.FourScore ? 4 : 2;
-            for (int i = 0; i < pads; i++)
-            {
-                for (int k = 0; k < 8; k++) sb.Append((f[i] & Fm2Bits[k]) != 0 ? Fm2Buttons[k] : '.');
-                sb.Append('|');
-            }
-            if (pads == 2) sb.Append('|');
-            sb.Append("|\n");
-        }
+        int pads = InputConfig.FourScore ? 4 : 2;
+        foreach (var f in Frames) sb.Append(Fm2Row(f, pads)).Append("|\n");
         return sb.ToString();
     }
+}
+
+/// <summary>A TAS editor branch: an alternative input log (with its markers) and the emulation state at <see cref="Frame"/>.</summary>
+public sealed class MovieBranch
+{
+    public string Name = "";
+    public int Frame;
+    public DateTimeOffset Time = DateTimeOffset.UtcNow;
+    public Movie Input = new();
+    /// <summary><see cref="Nes.SaveState"/> at <see cref="Frame"/> (null = replay from the movie start).</summary>
+    public byte[]? State;
 }
 
 public enum MovieMode { Idle, Recording, Playing }
@@ -323,6 +463,16 @@ public sealed class MovieSession
         }
     }
 
+    /// <summary>Call after the frame that followed <see cref="Process"/> ran: stores its lag flag in the movie.</summary>
+    public void AfterFrame(Nes nes)
+    {
+        if (Movie == null || Frame <= 0 || Mode == MovieMode.Idle) return;
+        Movie.SetLag(Frame - 1, nes.LagFrame); // derived data: also filled in during read-only playback
+    }
+
+    /// <summary>"REC", "PLAY RO", "PLAY RW" or "" (OSD).</summary>
+    public string ModeText => Mode == MovieMode.Recording ? "REC" : Mode == MovieMode.Playing ? (ReadOnly ? "PLAY RO" : "PLAY RW") : "";
+
     // ------------------------------------------------------------------ save states
     /// <summary>20 bytes (movie id + frame position) to store next to a save state made while a movie is active; null otherwise.</summary>
     public byte[]? Marker()
@@ -353,6 +503,8 @@ public sealed class MovieSession
         _pendingReset = 0;
         if (Mode == MovieMode.Playing && ReadOnly) { Frame = f; return; }
         Movie!.Frames.RemoveRange(f, Movie.Frames.Count - f);
+        Movie.TrimLag(f);
+        foreach (var k in Movie.Markers.Keys.Where(k => k >= f).ToList()) Movie.Markers.Remove(k);
         Movie.Rerecords++;
         Frame = f;
         Mode = MovieMode.Recording;

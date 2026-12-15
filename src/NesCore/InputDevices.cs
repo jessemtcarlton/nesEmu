@@ -97,8 +97,30 @@ public struct PortInput : IEquatable<PortInput>
         ZapperX = d[6], ZapperY = d[7], Paddle = d[8], PowerPad = (ushort)(d[9] | d[10] << 8), Flags = d[11],
     };
 
+    /// <summary>True when held turbo buttons are "pressed" on the frame with this PPU frame count (same rule as <see cref="Nes.ApplyInput"/>).</summary>
+    public readonly bool TurboOn(long frameCount)
+    {
+        int period = TurboPeriod == 0 ? 4 : TurboPeriod;
+        return (int)(frameCount % period) < (period + 1) / 2;
+    }
+
+    /// <summary>Expands held turbo buttons into plain A/B presses for the frame with this PPU frame count and clears the turbo
+    /// fields (TAS editor recording: every press becomes visible and editable). Emulates identically.</summary>
+    public void BakeTurbo(long frameCount)
+    {
+        if (Turbo != 0 && TurboOn(frameCount))
+            for (int i = 0; i < 4; i++)
+            {
+                int t = Turbo >> (i * 2);
+                if ((t & TurboA) != 0) this[i] |= Controller.A;
+                if ((t & TurboB) != 0) this[i] |= Controller.B;
+            }
+        Turbo = 0; TurboPeriod = 0;
+    }
+
     public readonly byte[] ToBytes() { var b = new byte[Size]; WriteTo(b); return b; }
-    public readonly bool Equals(PortInput o) => ToBytes().AsSpan().SequenceEqual(o.ToBytes());
+    public readonly bool Equals(PortInput o) => Pad1 == o.Pad1 && Pad2 == o.Pad2 && Pad3 == o.Pad3 && Pad4 == o.Pad4 && Turbo == o.Turbo
+        && TurboPeriod == o.TurboPeriod && ZapperX == o.ZapperX && ZapperY == o.ZapperY && Paddle == o.Paddle && PowerPad == o.PowerPad && Flags == o.Flags;
     public override readonly bool Equals(object? o) => o is PortInput p && Equals(p);
     public override readonly int GetHashCode() => HashCode.Combine(Pad1, Pad2, Pad3, Pad4, Turbo, Paddle, PowerPad);
 }
