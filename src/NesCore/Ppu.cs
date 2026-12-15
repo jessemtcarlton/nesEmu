@@ -25,6 +25,13 @@ public sealed partial class Ppu
     public long FrameCount;
     /// <summary>The pre-render line's last dot was skipped (odd frame): line 0 then has no dot-0 pattern-address blip.</summary>
     bool _lastDotSkipped;
+    /// <summary>
+    /// The pre-render line's dot 340 was skipped with the sprite units not yet counting: on line 0 they output and shift their
+    /// first pixel at x = 0, then start counting from X one dot late, so the other 7 pixels land where they normally do
+    /// (Fiskbit, forums.nesdev.org/viewtopic.php?t=26291: "the first pixel should alternate between X=0 and the correct
+    /// location. The other 7 pixels of each sprite are drawn as normal"; AccuracyCoin "Sprites On Scanline 0").
+    /// </summary>
+    bool _sprSkipStart;
     public int Scanline, Dot;
 
     public readonly byte[] Oam = new byte[256];
@@ -239,7 +246,7 @@ public sealed partial class Ppu
         {
             if (dot == 1) { Status &= 0x1F; if (HdCapture != null) HdFrameStart(); }
             if (dot != 0) RenderDot(sl, dot, true);
-            if (dot == 339 && _odd && _skipOdd && _rend1) { Dot = 340; _lastDotSkipped = true; }
+            if (dot == 339 && _odd && _skipOdd && _rend1) { Dot = 340; _lastDotSkipped = true; _sprSkipStart = true; }
         }
         else if (sl == _vblLine && dot == 1)
         {
@@ -599,6 +606,7 @@ public sealed partial class Ppu
             else if (bgPix != 0) idx = (bgPal << 2) | bgPix;
             else idx = 0;
         }
+        if (_sprSkipStart) SkippedDotSpriteStart(sl, x);
         byte raw = PaletteRam[idx];
         System.Runtime.CompilerServices.Unsafe.Add(ref System.Runtime.InteropServices.MemoryMarshal.GetArrayDataReference(_lineRaw), x) = raw; // x < 256
         int ci = _emph | (raw & _greyMask);
@@ -610,6 +618,20 @@ public sealed partial class Ppu
     // =====================================================================================
     //  Sprites
     // =====================================================================================
+    void SkippedDotSpriteStart(int sl, int x)
+    {
+        if (sl != 0 || x != 0) { _sprSkipStart = false; return; }
+        _sprSkipStart = false;
+        if (!_rend1) return; // rendering off at line 0's first dot: the units stay in drawing mode (output once rendering is back)
+        // the first pixel was output (and shifted) at x = 0 by the loop above; now the units count from X, one dot late
+        for (int i = 0; i < 8; i++)
+        {
+            if ((_sprCounting & (1 << i)) != 0) continue;
+            if (_sprX[i] == 255) _sprLive &= (byte)~(1 << i); // pixel 1 would be at x = 256
+            else _sprX[i]++;
+        }
+        _sprCounting = 0xFF;
+    }
     void EvaluateSprites(int sl, int dot)
     {
         if (dot == 65)
@@ -841,8 +863,9 @@ public sealed partial class Ppu
     /// <summary>
     /// Dots 337-340 with rendering on. Dot 337 switches the sprite X counters to counting (AccuracyCoin calls it dot 339; this
     /// is where its "Stale Sprite Shift Regs" / "Stale BG Shift Registers" $2001 toggles land in our $2001 pipeline). On odd
-    /// frames this step is missed on the pre-render line (the skipped dot), so line 0's sprites start in drawing mode and the
-    /// pre-render line's stale sprites are drawn from x = 0 on alternate frames ("Sprites On Scanline 0", composite 2C02).
+    /// frames this step is missed on the pre-render line (the skipped dot), so line 0's sprites start in drawing mode: each
+    /// outputs its first pixel at x = 0 and then counts from X one dot late (<see cref="_sprSkipStart"/>; "Sprites On
+    /// Scanline 0", composite 2C02).
     /// Dot 339 resets the OAM2 address and its overflow flag.
     /// </summary>
     void SpriteIdleDot(int dot)

@@ -69,11 +69,28 @@ static class DiffTest
 
     public sealed class OurRun
     {
-        public uint[] Ram = Array.Empty<uint>(), Scr = Array.Empty<uint>();
-        public byte[]? DumpRam; public ushort[]? DumpScr;
-        public List<string>? Trace;
+        public uint[] Ram = Array.Empty<uint>(), Scr = Array.Empty<uint>(), Oam = Array.Empty<uint>();
+        public byte[]? DumpRam, DumpOam, DumpPal; public ushort[]? DumpScr;
+        public List<string>? Trace, Regs;
         public int Mapper, SubMapper; public Region Region; public bool Jammed;
     }
+
+    /// <summary>--regs: logs CPU writes to the PPU registers, $4014 and the mapper ($4020-$5FFF, $8000-$FFFF) with the PPU position.</summary>
+    sealed class RegHook : IBusHooks
+    {
+        readonly Nes _nes; public bool On; public readonly List<string> Lines = new();
+        public RegHook(Nes nes) { _nes = nes; }
+        public bool WantsAccess => true;
+        public bool[]? ExecMask => null;
+        public void OnAccess(ushort addr, byte value, bool write)
+        {
+            if (!On || !write || !IsReg(addr)) return;
+            int sl = _nes.Ppu.Scanline; if (sl >= 261) sl = -1;
+            Lines.Add($"W {addr:X4}={value:X2} SL:{sl} DOT:{_nes.Ppu.Dot}");
+        }
+        public void OnExec(ushort pc) { }
+    }
+    public static bool IsReg(int a) => a is >= 0x2000 and < 0x4000 || a == 0x4014 || a is >= 0x4020 and < 0x6000 || a >= 0x8000;
 
     /// <summary>Runs <paramref name="frames"/> endFrame events (scanline 240 dot 0) and hashes RAM + screen indices at each one.
     /// Input for the frame after endFrame #k is input[k], applied at scanline 241 dot 0 (Mesen's inputPolled event, InputScanline 241).</summary>
@@ -86,10 +103,12 @@ static class DiffTest
         if (mesenAlign) nes.PpuOffset = MesenPpuOffset(cart.Region);
         nes.Ppu.PowerOnSecondaryOam = 0; // Mesen's RamPowerOnState = AllZeros also clears secondary OAM (drawn on line 0 since MesenCE 2.2)
         nes.LoadCartridge(cart);
-        var r = new OurRun { Ram = new uint[frames + 1], Scr = new uint[frames + 1], Mapper = cart.MapperNumber, SubMapper = cart.SubMapper, Region = cart.Region };
+        var r = new OurRun { Ram = new uint[frames + 1], Scr = new uint[frames + 1], Oam = new uint[frames + 1], Mapper = cart.MapperNumber, SubMapper = cart.SubMapper, Region = cart.Region };
         nes.Ppu.CaptureIndices = true;
         int n = 0;
         bool tracing = false;
+        RegHook? rh = null;
+        if (trace && RegLog) { rh = new RegHook(nes); nes.Hooks = rh; r.Regs = rh.Lines; rh.On = dumpFrame - TraceFrames <= 0; }
         if (trace) r.Trace = new List<string>();
         nes.Ppu.FrameEndHook = () =>
         {
@@ -98,8 +117,10 @@ static class DiffTest
             if (only != null && !only.Contains(n)) return;
             r.Ram[n] = HashRam(nes.Ram);
             r.Scr[n] = HashScreen(nes.Ppu.IndexBuffer);
-            if (n == dumpFrame) { r.DumpRam = (byte[])nes.Ram.Clone(); r.DumpScr = (ushort[])nes.Ppu.IndexBuffer.Clone(); }
+            r.Oam[n] = HashRam(nes.Ppu.Oam);
+            if (n == dumpFrame) { r.DumpRam = (byte[])nes.Ram.Clone(); r.DumpScr = (ushort[])nes.Ppu.IndexBuffer.Clone(); r.DumpOam = (byte[])nes.Ppu.Oam.Clone(); r.DumpPal = (byte[])nes.Ppu.PaletteRam.Clone(); }
             tracing = trace && n >= dumpFrame - TraceFrames && n < dumpFrame;
+            if (rh != null) rh.On = tracing;
         };
         // Mesen applies the pad state for the frame after endFrame #k at scanline 241 dot 0; doing it between instructions
         // instead (after the NMI entry) let a $4016 strobe in the first ~10 dots of vblank latch a different state.
@@ -171,6 +192,7 @@ static class DiffTest
         var inp = Convert.ToHexString(input);
         return $$"""
 local OUT, FRAMES, INPUT, DUMP, DUMPOUT, TRACE = {{LuaStr(outFile)}}, {{frames}}, "{{inp}}", {{dumpFrame}}, {{(dumpFile == null ? "nil" : LuaStr(dumpFile))}}, {{(trace ? "true" : "false")}}
+local REGS = {{(RegLog ? "true" : "false")}}
 local f = io.open(OUT, "w")
 local n = 0
 local rt = emu.memType.nesInternalRam
@@ -181,6 +203,10 @@ emu.addEventCallback(function()
   emu.setInput({a = (m & 1) ~= 0, b = (m & 2) ~= 0, select = (m & 4) ~= 0, start = (m & 8) ~= 0,
     up = (m & 16) ~= 0, down = (m & 32) ~= 0, left = (m & 64) ~= 0, right = (m & 128) ~= 0}, 0)
 end, emu.eventType.inputPolled)
+local function regcb(addr, value)
+  local s = emu.getState()
+  df:write(string.format("W %04X=%02X SL:%d DOT:%d\n", addr, value, s["ppu.scanline"], s["ppu.cycle"]))
+end
 local function tracecb(addr, value)
   local s = emu.getState()
   df:write(string.format("T %04X A:%02X X:%02X Y:%02X P:%02X SP:%02X CYC:%d SL:%d DOT:%d\n", s["cpu.pc"], s["cpu.a"], s["cpu.x"], s["cpu.y"], s["cpu.ps"] & 0xCF, s["cpu.sp"], s["cpu.cycleCount"], s["ppu.scanline"], s["ppu.cycle"]))
@@ -193,10 +219,18 @@ emu.addEventCallback(function()
   local buf = emu.getScreenBuffer()
   local s = 2166136261
   for i = 1, #buf do s = ((s ~ (buf[i] & 0x1FF)) * 16777619) & 0xFFFFFFFF end
-  f:write(string.format("%d %08x %08x\n", n, h, s))
+  local o = 2166136261
+  for a = 0, 255, 4 do o = ((o ~ (emu.read(a, emu.memType.nesSpriteRam) | (emu.read(a + 1, emu.memType.nesSpriteRam) << 8) | (emu.read(a + 2, emu.memType.nesSpriteRam) << 16) | (emu.read(a + 3, emu.memType.nesSpriteRam) << 24))) * 16777619) & 0xFFFFFFFF end
+  f:write(string.format("%d %08x %08x %08x\n", n, h, s, o))
   if DUMPOUT ~= nil and TRACE and n == DUMP - {{TraceFrames}} then
     df = io.open(DUMPOUT, "w")
-    cbref = emu.addMemoryCallback(tracecb, emu.callbackType.exec, 0, 0xFFFF)
+    if not REGS then cbref = emu.addMemoryCallback(tracecb, emu.callbackType.exec, 0, 0xFFFF) end
+    if REGS then
+      emu.addMemoryCallback(regcb, emu.callbackType.write, 0x2000, 0x3FFF)
+      emu.addMemoryCallback(regcb, emu.callbackType.write, 0x4014, 0x4014)
+      emu.addMemoryCallback(regcb, emu.callbackType.write, 0x4020, 0x5FFF)
+      emu.addMemoryCallback(regcb, emu.callbackType.write, 0x8000, 0xFFFF)
+    end
   end
   if DUMPOUT ~= nil and n == DUMP then
     if cbref ~= nil then emu.removeMemoryCallback(cbref, emu.callbackType.exec, 0, 0xFFFF) end
@@ -204,6 +238,12 @@ emu.addEventCallback(function()
     local t = {}
     for a = 0, 2047 do t[#t + 1] = string.format("%02X", emu.read(a, rt)) end
     df:write("RAM " .. table.concat(t) .. "\n")
+    t = {}
+    for a = 0, 255 do t[#t + 1] = string.format("%02X", emu.read(a, emu.memType.nesSpriteRam)) end
+    df:write("OAM " .. table.concat(t) .. "\n")
+    t = {}
+    for a = 0, 31 do t[#t + 1] = string.format("%02X", emu.read(a, emu.memType.nesPaletteRam)) end
+    df:write("PAL " .. table.concat(t) .. "\n")
     t = {}
     for i = 1, #buf do t[#t + 1] = string.format("%03X", buf[i] & 0x1FF) end
     df:write("SCR " .. table.concat(t) .. "\n")
@@ -216,9 +256,9 @@ end, emu.eventType.endFrame)
 
     public sealed class MesenRun
     {
-        public uint[] Ram = Array.Empty<uint>(), Scr = Array.Empty<uint>();
+        public uint[] Ram = Array.Empty<uint>(), Scr = Array.Empty<uint>(), Oam = Array.Empty<uint>();
         public int Frames; public string Region = "?"; public string Mapper = "?"; public int Exit; public string Log = "";
-        public byte[]? DumpRam; public ushort[]? DumpScr; public List<string>? Trace;
+        public byte[]? DumpRam, DumpOam, DumpPal; public ushort[]? DumpScr; public List<string>? Trace;
     }
 
     /// <summary>Picks the ROM entry the same way Cartridge.ExtractZip does (first .nes/.fds/.unf/.unif, else the largest file).</summary>
@@ -267,7 +307,7 @@ end, emu.eventType.endFrame)
             if (i >= 0 && (l.StartsWith("[iNes]") || l.StartsWith("[DB]") || l.StartsWith("[NES2"))) r.Mapper = string.Join('.', l[(i + 7)..].Replace("Sub:", "").Split(' ', StringSplitOptions.RemoveEmptyEntries));
             else if (l.StartsWith("[UNIF]") && l.Contains("Board")) r.Mapper = "unif:" + l[(l.IndexOf(':') + 1)..].Trim();
         }
-        r.Ram = new uint[frames + 1]; r.Scr = new uint[frames + 1];
+        r.Ram = new uint[frames + 1]; r.Scr = new uint[frames + 1]; r.Oam = new uint[frames + 1];
         if (File.Exists(outFile))
             foreach (var l in File.ReadLines(outFile))
             {
@@ -275,14 +315,18 @@ end, emu.eventType.endFrame)
                 var q = l.Split(' ');
                 if (q.Length < 3 || !int.TryParse(q[0], out int k) || k > frames) continue;
                 r.Ram[k] = Convert.ToUInt32(q[1], 16); r.Scr[k] = Convert.ToUInt32(q[2], 16); r.Frames = Math.Max(r.Frames, k);
+                if (q.Length > 3) r.Oam[k] = Convert.ToUInt32(q[3], 16);
             }
         if (dumpFile != null && File.Exists(dumpFile))
         {
             foreach (var l in File.ReadLines(dumpFile))
             {
                 if (l.StartsWith("RAM ")) r.DumpRam = Convert.FromHexString(l[4..]);
+                else if (l.StartsWith("OAM ")) r.DumpOam = Convert.FromHexString(l[4..]);
+                else if (l.StartsWith("PAL ")) r.DumpPal = Convert.FromHexString(l[4..]);
                 else if (l.StartsWith("SCR ")) { var s = l[4..]; r.DumpScr = new ushort[s.Length / 3]; for (int i = 0; i < r.DumpScr.Length; i++) r.DumpScr[i] = Convert.ToUInt16(s.Substring(i * 3, 3), 16); }
                 else if (l.StartsWith("T ")) (r.Trace ??= new()).Add(l[2..]);
+                else if (l.StartsWith("W ")) (r.Trace ??= new()).Add(l);
             }
         }
         TryDelete(sav);
@@ -291,6 +335,8 @@ end, emu.eventType.endFrame)
     }
 
     static bool KeepFiles;
+    /// <summary>--regs: instead of the CPU trace, log register writes (PPU, $4014, mapper) with the PPU position in the traced frames.</summary>
+    static bool RegLog, AtOam;
     /// <summary>--trace covers this many frames before the first diverging endFrame (--trace-frames N).</summary>
     static int TraceFrames = 1;
     /// <summary>--ram-only: ignore screen hashes (find and dump the first CPU RAM divergence).</summary>
@@ -329,6 +375,8 @@ end, emu.eventType.endFrame)
                 case "--trace": trace = true; break;
                 case "--trace-frames": trace = true; TraceFrames = int.Parse(a[++i]); break;
                 case "--keep": KeepFiles = true; break;
+                case "--regs": trace = true; RegLog = true; break;
+                case "--at-oam": AtOam = true; break;
                 case "--ram-only": RamOnly = true; break;
                 case "--from": CompareFrom = int.Parse(a[++i]); break;
                 case "--align": AlignMesen = a[++i] != "native"; break;
@@ -418,7 +466,10 @@ end, emu.eventType.endFrame)
         if (me.Region == "Dendy") return Skip("skip-dendy");
         Region reg = me.Region == "Pal" ? Region.Pal : Region.Ntsc;
         int n = Math.Min(frames, me.Frames);
-        var (fr, fs) = FirstDiff(RunOurs(rom, reg, input, frames, mesenAlign: AlignMesen), me, n);
+        var ours1 = RunOurs(rom, reg, input, frames, mesenAlign: AlignMesen);
+        var (fr, fs) = FirstDiff(ours1, me, n);
+        int fo = -1;
+        for (int k = CompareFrom; k <= n; k++) if (ours1.Oam[k] != me.Oam[k]) { fo = k; break; }
         var (or, os) = FirstDiff(RunOurs(rom, reg, input, frames, mesenAlign: !AlignMesen), me, n);
         int other = or < 0 ? os : os < 0 ? or : Math.Min(or, os);
         string detail = me.Frames < frames ? $"mesen stopped at frame {me.Frames}" : "";
@@ -428,13 +479,14 @@ end, emu.eventType.endFrame)
 
         // pass 2: dump RAM + screen at the first diverging frame from both
         int F = fr < 0 ? fs : fs < 0 ? fr : Math.Min(fr, fs);
+        if (AtOam && fo > 0) F = fo; // --at-oam: dump/trace the frame where OAM first differs instead
         File.WriteAllBytes(romFile = Path.Combine(work, $"p{Environment.ProcessId}r{id}b{ext}"), data);
         var md = RunMesen(mesen, romFile, work, $"p{Environment.ProcessId}r{id}b", input, F, timeout, F, trace);
         TryDelete(romFile);
         var od = RunOurs(rom, reg, input, F, F, trace, AlignMesen);
         int ramBytes = 0, pixels = 0;
         string stem = Sanitize(Path.GetFileNameWithoutExtension(rom));
-        var rep = new StringBuilder($"{name}: mapper {m} (Mesen {me.Mapper}), region {me.Region}, first RAM diff frame {fr}, first screen diff frame {fs}\n");
+        var rep = new StringBuilder($"{name}: mapper {m} (Mesen {me.Mapper}), region {me.Region}, first RAM diff frame {fr}, first screen diff frame {fs}, first OAM diff frame {fo}\n");
         if (md.DumpRam != null && od.DumpRam != null)
         {
             rep.Append($"RAM at frame {F} (addr: ours mesen):\n");
@@ -442,6 +494,13 @@ end, emu.eventType.endFrame)
                 if (md.DumpRam[i] != od.DumpRam[i]) { if (ramBytes++ < 64) rep.Append($"  ${i:X4}: {od.DumpRam[i]:X2} {md.DumpRam[i]:X2}\n"); }
             rep.Append($"  {ramBytes} bytes differ\n");
         }
+        foreach (var (nm, o, mm) in new[] { ("OAM", od.DumpOam, md.DumpOam), ("palette", od.DumpPal, md.DumpPal) })
+            if (o != null && mm != null && o.Length == mm.Length && Enumerable.Range(0, o.Length).Any(i => o[i] != mm[i] && !(nm == "palette" && (i & 0x13) == 0x10)))
+            {
+                rep.Append($"{nm} differs (addr: ours mesen):");
+                for (int i = 0, k = 0; i < o.Length && k < 32; i++) if (o[i] != mm[i] && !(nm == "palette" && (i & 0x13) == 0x10)) { k++; rep.Append($" {i:X2}:{o[i]:X2}/{mm[i]:X2}"); }
+                rep.Append('\n');
+            }
         if (md.DumpScr != null && od.DumpScr != null && md.DumpScr.Length == od.DumpScr.Length)
         {
             int minY = 999, maxY = -1;
@@ -451,6 +510,7 @@ end, emu.eventType.endFrame)
                 if (od.DumpScr[i] != md.DumpScr[i]) { k++; rep.Append($"  ({i % 256,3},{i / 256,3}) ours {od.DumpScr[i]:X3} mesen {md.DumpScr[i]:X3}\n"); }
             SideBySide(od.DumpScr, md.DumpScr, Path.Combine(outDir, stem + ".png"));
         }
+        if (RegLog && od.Regs != null && md.Trace != null) od.Trace = od.Regs;
         if (od.Trace != null && md.Trace != null)
         {
             rep.Append(CompareTraces(od.Trace, md.Trace));
