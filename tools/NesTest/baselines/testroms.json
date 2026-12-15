@@ -999,7 +999,7 @@
     "test:other/CMC80s.NES": {
       "mapper": 3,
       "600": "9ed9fba9:805054f5",
-      "1800": "87d42933:619047dd",
+      "1800": "87d42933:47f2ec17",
       "3000": "3b912bfb:d191d475"
     },
     "test:other/DROPOFF7.NES": {
@@ -1109,9 +1109,9 @@
     },
     "test:other/Retrocoders - Years behind.NES": {
       "mapper": 1,
-      "600": "a23285b2:dd7b9f7f",
-      "1800": "a94051d8:ac007cdd",
-      "3000": "ce3501b7:b9d051dc"
+      "600": "a23285b2:d1e289df",
+      "1800": "a94051d8:56bc851d",
+      "3000": "ce3501b7:10b4f8b6"
     },
     "test:other/S0.NES": {
       "mapper": 0,
@@ -1211,7 +1211,7 @@
     },
     "test:other/manhole.nes": {
       "mapper": 0,
-      "600": "3b052dae:d21b95b0",
+      "600": "3b052dae:a7affca2",
       "1800": "8c70ce57:05eb3ef9",
       "3000": "8c70ce57:05eb3ef9"
     },
@@ -1295,9 +1295,9 @@
     },
     "test:other/rastesam4.nes": {
       "mapper": 4,
-      "600": "75657b51:e5ba8342",
-      "1800": "4dc340a9:d3f01353",
-      "3000": "a46a1bb0:600c4045"
+      "600": "ffb3026b:2a01164c",
+      "1800": "d5223fc2:68a217f1",
+      "3000": "026dac3a:271e2221"
     },
     "test:other/read2004.nes": {
       "mapper": 0,

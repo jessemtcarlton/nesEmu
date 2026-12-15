@@ -165,8 +165,8 @@
     "lib:Adventures of Rad Gravity, The.zip": {
       "mapper": 1,
       "600": "917d55e7:0fed14bd",
-      "1800": "661a7baf:3d4ffdcf",
-      "3000": "83b1bd84:26a6e735"
+      "1800": "661a7baf:19a7ee57",
+      "3000": "83b1bd84:9258bcfd"
     },
     "lib:Adventures of Rocky and Bullwinkle and Friends, The.zip": {
       "mapper": 4,
@@ -381,7 +381,7 @@
     "lib:Beauty and the Beast.zip": {
       "mapper": 4,
       "600": "1bcf8add:a042cdc5",
-      "1800": "253f6d5e:8770ec1d",
+      "1800": "253f6d5e:33d7f135",
       "3000": "a0c0fa59:e79fe22d"
     },
     "lib:Bee 52.zip": {
@@ -411,8 +411,8 @@
     "lib:Big Nose Freaks Out.zip": {
       "mapper": 71,
       "600": "509c2bed:3205baab",
-      "1800": "5e8a2c7c:0326c6b8",
-      "3000": "c2226436:0161969a"
+      "1800": "5e8a2c7c:18f320c1",
+      "3000": "c2226436:d7200aaa"
     },
     "lib:Big Nose the Caveman.zip": {
       "mapper": 71,
@@ -1275,8 +1275,8 @@
     "lib:Stunt Kids.zip": {
       "mapper": 71,
       "600": "f786e4d2:48a05c04",
-      "1800": "6ed7fd6b:89320414",
-      "3000": "f16d57e8:a3a50c5d"
+      "1800": "6ed7fd6b:b15ed4f4",
+      "3000": "f16d57e8:e7a9d5bd"
     },
     "lib:Sunday Funday.zip": {
       "mapper": 11,

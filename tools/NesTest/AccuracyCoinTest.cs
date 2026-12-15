@@ -42,7 +42,7 @@ static class AccuracyCoinTest
             else if (a[i] == "--frames") maxFrames = int.Parse(a[++i]);
             else if (a[i] == "--quiet") quiet = true;
             else if (a[i] == "--only") Only = a[++i]; // run only tests whose name contains this text (debugging)
-            else if (a[i] == "--oamcorruption") OamCorruption = true; // enable Ppu.EmulateOamCorruption (off by default)
+            else if (a[i] == "--nooamcorruption") OamCorruption = false; // disable Ppu.EmulateOamCorruption (on by default)
         }
         var results = RunAll(rom, maxFrames, shot, out string err);
         if (Only != null) results = results?.Where(r => r.Name.Contains(Only, StringComparison.OrdinalIgnoreCase)).ToList();
@@ -66,7 +66,7 @@ static class AccuracyCoinTest
     /// so one bad test cannot hide the results of the rest. Crashed tests get Value = 0 and Crashed = true.
     /// </summary>
     static string? Only;
-    static bool OamCorruption;
+    static bool OamCorruption = true;
 
     public static List<Result>? RunAll(string rom, int maxFrames, string? shot, out string err)
     {

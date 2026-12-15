@@ -89,10 +89,19 @@ public sealed partial class Ppu
     bool _evalSprite0;
 
     // sprite rendering (for the current line)
-    int _lineSprites;
     bool _lineSprite0;
+    /// <summary>
+    /// The 8 sprite output units: pattern shift registers (bit 7 = next pixel, pre-flipped), attribute, and X down-counter.
+    /// A unit is either counting (bit set in _sprCounting: it starts drawing when its counter reaches 0) or drawing (shifting
+    /// one pixel per dot while rendering is on). Dot 337 switches all units to counting; the counters run on every pixel dot,
+    /// rendering on or off, so a counting unit starts drawing at x = its counter value (as loaded). _sprLive = units whose
+    /// shifters still hold a non-transparent pixel.
+    /// </summary>
     readonly byte[] _sprLo = new byte[8], _sprHi = new byte[8], _sprAttr = new byte[8], _sprX = new byte[8];
-    int _sprAddr, _sprSlot, _sprCur;
+    byte _sprCounting, _sprLive;
+    int _sprAddr;
+    byte _fetchY, _fetchTile, _fetchAttr, _fetchX;
+    bool _fetchInRange;
     /// <summary>User option: draw every in-range sprite (up to 64 per line) instead of the hardware's 8. Flags/timing still use the real 8.</summary>
     [NonState] public bool RemoveSpriteLimit;
     [NonState] readonly byte[] _exLo = new byte[56], _exHi = new byte[56], _exAttr = new byte[56], _exX = new byte[56];
@@ -101,7 +110,7 @@ public sealed partial class Ppu
     // mask derived
     int _greyMask = 0x3F, _emph;
 
-    public Ppu(Nes nes) { _nes = nes; }
+    public Ppu(Nes nes) { _nes = nes; Array.Fill(_sec, (byte)0xFF); }
 
     public void Reset(bool hard)
     {
@@ -114,7 +123,7 @@ public sealed partial class Ppu
         _preventVbl = false;
         _vDelay = 0; _incPending = false; _rend1 = _rend2 = false;
         _warmup = EmulateWarmup ? 29658 * 3 : 0;
-        _lineSprites = 0; _lineSprite0 = false;
+        _sprLive = 0; _sprCounting = 0; _lineSprite0 = false;
         _evalCount = 0; _evalSprite0 = false;
         Status = 0;
         if (hard)
@@ -127,7 +136,7 @@ public sealed partial class Ppu
             PowerUpPalette.CopyTo(PaletteRam, 0);
             Array.Clear(Oam);
             Array.Clear(FrameBuffer);
-            Array.Clear(_sec); _oamCorruptRow = 0;
+            Array.Fill(_sec, (byte)0xFF); _oamCorruptRow = 0; _oamCorruptArmed = false; // OAM2 as if cleared: no stale sprite for the pre-render fetch
         }
     }
 
@@ -221,6 +230,7 @@ public sealed partial class Ppu
         }
         else _rend2 = _rend1;
         _rend1 = (Mask & 0x18) != 0;
+        if (!_rend1 && _oamCorruptRow != 0) _oamCorruptArmed = true; // the copy happens once rendering is back on, not before
         _ntAddr = -1; // no hybrid NT read across a rendering on/off edge
     }
 
@@ -238,7 +248,7 @@ public sealed partial class Ppu
     void RenderDot(int sl, int dot, bool pre)
     {
         bool rend = _rend1;
-        if (_oamCorruptRow != 0 && rend) CorruptOam();
+        if (_oamCorruptArmed && rend) CorruptOam(dot > 256 || !pre && dot <= 64); // dots that access OAM2, not OAM
 
         if (dot <= 256)
         {
@@ -249,8 +259,11 @@ public sealed partial class Ppu
                 {
                     if (dot <= 64)
                     {
-                        if (dot == 1) _oamCopyBuffer = 0xFF;
-                        if ((dot & 1) == 0) _sec[(dot >> 1) - 1] = 0xFF;
+                        // secondary OAM clear: $2004 reads $FF; every other dot writes $FF at the OAM2 address and advances it
+                        // (not once it has overflowed, see FetchSprite). Dot 64 resets the address for the evaluation.
+                        _oamCopyBuffer = 0xFF;
+                        if ((dot & 1) == 0 && _secAddr < 0x20) _sec[_secAddr++] = 0xFF;
+                        if (dot == 64) _secAddr = 0;
                     }
                     else EvaluateSprites(sl, dot);
                 }
@@ -263,6 +276,7 @@ public sealed partial class Ppu
                 BgFetch(dot);
                 // the background shifters are not clocked while rendering is off (AccuracyCoin "Stale BG Shift Registers")
                 _bgLo <<= 1; _bgHi <<= 1; _atLo <<= 1; _atHi <<= 1;
+                if (dot == 256 && _rend2) _secAddr = 0; // OAM2 address + overflow reset for the fetches (only if rendering was already on at 255: "Frozen OAM2 Increment")
             }
             if ((dot & 7) == 0 && _rend2)
             {
@@ -275,25 +289,18 @@ public sealed partial class Ppu
             if (dot == 257)
             {
                 if (_rend2) V = (ushort)((V & ~0x041F) | (T & 0x041F));
-                _sprSlot = 0; _sprCur = -1;
-                if (!rend)
-                {
-                    // Rendering off at the start of the sprite fetches: no slot is loaded yet. If rendering comes back on before
-                    // 320, the slots fetched from then on still load the stale secondary-OAM sprites (count from the last
-                    // evaluation) and are drawn on the next line; the unfetched slots stay transparent (Mesen 2 LoadSprite).
-                    _lineSprites = pre ? 0 : _evalCount; _lineSprite0 = !pre && _evalSprite0; _exCount = 0;
-                    Array.Clear(_sprLo); Array.Clear(_sprHi);
-                }
+                // The sprite X counters have run through the line's 256 pixel dots (they count even during forced blanking):
+                // every counting slot has reached zero and is now in "drawing" mode. A slot whose fetch is skipped (rendering
+                // off) keeps its stale shifters/counter/mode (AccuracyCoin "Stale Sprite Shift Regs").
+                for (int i = 0; i < 8; i++) if ((_sprCounting & (1 << i)) != 0) _sprX[i] = 0;
+                _sprCounting = 0;
+                _lineSprite0 = _evalSprite0;
+                _exCount = 0;
             }
             if (!rend) return;
             if (dot == 257)
             {
-                if (pre) { _lineSprites = 0; _lineSprite0 = false; _exCount = 0; }
-                else
-                {
-                    _lineSprites = _evalCount; _lineSprite0 = _evalSprite0;
-                    _exCount = RemoveSpriteLimit && _evalCount == 8 ? BuildExtraSprites(sl) : 0;
-                }
+                if (!pre && RemoveSpriteLimit && _evalCount == 8) _exCount = BuildExtraSprites(sl);
             }
             else if (pre && dot >= 280 && dot <= 304)
             {
@@ -317,6 +324,7 @@ public sealed partial class Ppu
             if (dot == 337) ReloadShifters();
             if (dot == 337 || dot == 339)
                 _tileAddr = _ntByte = Fetch((ushort)(0x2000 | (V & 0xFFF)));
+            SpriteIdleDot(dot);
         }
     }
 
@@ -421,21 +429,27 @@ public sealed partial class Ppu
                 if (bgPix != 0) bgPal = (((_atHi >> sh) & 1) << 1) | ((_atLo >> sh) & 1);
             }
             int sprPix = 0, sprAttr = 0;
-            if (_lineSprites != 0 && (mask & 0x10) != 0 && (x >= 8 || (mask & 4) != 0))
+            if (_sprLive != 0)
             {
-                for (int i = 0; i < _lineSprites; i++)
+                bool show = (mask & 0x10) != 0 && (x >= 8 || (mask & 4) != 0), shift = _rend1;
+                for (int i = 0, live = _sprLive; live != 0; i++, live >>= 1)
                 {
-                    int off = x - _sprX[i];
-                    if ((uint)off < 8)
+                    if ((live & 1) == 0 || ((_sprCounting >> i) & 1) != 0 && x < _sprX[i]) continue;
+                    int lo = _sprLo[i], hi = _sprHi[i];
+                    if (sprPix == 0 && show)
                     {
-                        int b = 7 - off;
-                        int p = (((_sprHi[i] >> b) & 1) << 1) | ((_sprLo[i] >> b) & 1);
+                        int p = ((hi >> 6) & 2) | (lo >> 7);
                         if (p != 0)
                         {
                             sprPix = p; sprAttr = _sprAttr[i];
                             if (i == 0 && _lineSprite0 && bgPix != 0 && x != 255) Status |= 0x40;
-                            break;
                         }
+                    }
+                    if (shift)
+                    {
+                        lo = (byte)(lo << 1); hi = (byte)(hi << 1);
+                        _sprLo[i] = (byte)lo; _sprHi[i] = (byte)hi;
+                        if ((lo | hi) == 0) _sprLive &= (byte)~(1 << i);
                     }
                 }
             }
@@ -470,7 +484,7 @@ public sealed partial class Ppu
     {
         if (dot == 65)
         {
-            _sprite0Added = false; _spriteInRange = false; _secAddr = 0; _overflowBug = 0; _oamCopyDone = false;
+            _sprite0Added = false; _spriteInRange = false; _overflowBug = 0; _oamCopyDone = false;
             _sprAddrH = (OamAddr >> 2) & 0x3F; _sprAddrL = OamAddr & 3;
         }
 
@@ -484,7 +498,7 @@ public sealed partial class Ppu
         if (_oamCopyDone)
         {
             _sprAddrH = (_sprAddrH + 1) & 0x3F;
-            if (_secAddr >= 0x20) _oamCopyBuffer = _sec[_secAddr & 0x1F];
+            _oamCopyBuffer = _sec[_secAddr & 0x1F];
         }
         else
         {
@@ -552,15 +566,21 @@ public sealed partial class Ppu
     /// <summary>
     /// OAM row corruption (AccuracyCoin "OAM Corruption", NESdev wiki "PPU OAM"): disabling rendering mid-line latches the
     /// secondary-OAM address (~2 dots after the $2001 write) as a row number; the next dot rendered on a visible or
-    /// pre-render line copies OAM row 0 (8 bytes) over that row. Row 0 is harmless, so 0 doubles as "nothing pending".
+    /// pre-render line after rendering is re-enabled copies OAM row 0 (8 bytes) over that row (see EmulateOamCorruption).
+    /// Row 0 is harmless, so 0 doubles as "nothing pending".
     /// </summary>
     int _oamCorruptRow;
+    bool _oamCorruptArmed;
     /// <summary>
-    /// Emulate the OAM row corruption above. Off by default (as in Mesen): it passes AccuracyCoin "OAM Corruption", but
-    /// blargg's hardware-verified sprite_overflow_tests/5.Emulator (#3) disables rendering at line 126 dot ~13 and expects
-    /// no corruption, so the exact conditions (PPU revision / CPU-PPU alignment) are not settled yet.
+    /// Emulate the OAM row corruption above (Mesen 2 has it as an off-by-default option). The copy lands on primary OAM only
+    /// if the first rendered dot after the re-enable accesses primary OAM; re-enabling during a visible line's secondary-OAM
+    /// clear (dots 1-64) corrupts the OAM2 row instead (NESdev Errata: "turning rendering on during a dot when sprite
+    /// rendering would access OAM2 ... corrupting the OAM2ADDR row"). That reconciles the two hardware results: AccuracyCoin
+    /// "OAM Corruption" re-enables in vblank (first rendered dot = pre-render dot 1: primary OAM row corrupted), while blargg
+    /// sprite_overflow_tests/5.Emulator #3 disables at line 126 dot ~14 and re-enables at line 138 dot ~35 and sees no
+    /// primary-OAM damage.
     /// </summary>
-    [NonState] public bool EmulateOamCorruption;
+    [NonState] public bool EmulateOamCorruption = true;
 
     void SeedOamCorruption()
     {
@@ -572,11 +592,11 @@ public sealed partial class Ppu
         _oamCorruptRow = row;
     }
 
-    void CorruptOam()
+    void CorruptOam(bool oam2Only)
     {
-        Array.Copy(Oam, 0, Oam, _oamCorruptRow * 8, 8);
+        if (!oam2Only) Array.Copy(Oam, 0, Oam, _oamCorruptRow * 8, 8);
         _sec[_oamCorruptRow] = _sec[0];
-        _oamCorruptRow = 0;
+        _oamCorruptRow = 0; _oamCorruptArmed = false;
     }
 
     /// <summary>
@@ -606,14 +626,30 @@ public sealed partial class Ppu
         return n;
     }
 
-    /// <summary>Sprite fetch phase, i = dot - 257 (0..63).</summary>
+    /// <summary>
+    /// Sprite fetch dot, i = dot - 257 (0..63), rendering on. Each 8-dot window loads slot i / 8 from secondary OAM through the
+    /// OAM2 address: Y, tile and attribute bytes advance it, the X byte is read on dots 3-7 and the address advances again on
+    /// dot 7 (AccuracyCoin "$2004 Stress Test"). When it passes the end of OAM2 it sets the overflow flag, which freezes it at
+    /// 0 until the next reset (dots 64, 256, 339 with rendering on): a fetch with the flag still set (rendering re-enabled
+    /// after dot 256 with a full OAM2) loads OAM2[0] into every byte of every slot ("Frozen OAM2 Increment"), and dots
+    /// skipped with rendering off leave it misaligned ("Misaligned OAM2 Address").
+    /// The slot is loaded with the sprite's pattern only if its Y byte is in range of the line (re-compared at fetch time, with
+    /// the current sprite height; the pre-render line compares as line 261 &amp; 255 = 5, which is how stale OAM2 sprites
+    /// appear on line 0, "Sprites On Scanline 0"); otherwise it is transparent ("Suddenly Resize Sprite").
+    /// </summary>
     void FetchSprite(int i, bool pre)
     {
-        int phase = i & 7;
-        if ((phase & 1) != 0) return;
-        // the slot is the number of loads so far on this line (Mesen 2 _spriteIndex): after rendering is re-enabled in the middle
-        // of the sprite fetches, the first slot loaded is secondary-OAM sprite 0, not the slot of the current 8-dot window
-        int slot = phase == 4 ? (_sprCur = _sprSlot++) : _sprCur;
+        int phase = i & 7, slot = i >> 3;
+        byte b = _sec[_secAddr & 0x1F];
+        _oamCopyBuffer = b;
+        switch (phase)
+        {
+            case 0: _fetchY = b; break;
+            case 1: _fetchTile = b; break;
+            case 2: _fetchAttr = b; break;
+            default: _fetchX = b; break;
+        }
+        if ((phase < 3 || phase == 7) && _secAddr < 0x20) _secAddr++;
         switch (phase)
         {
             case 0: Fetch((ushort)(0x2000 | (V & 0xFFF))); break;
@@ -626,27 +662,27 @@ public sealed partial class Ppu
             case 4:
             {
                 bool tall = (Ctrl & 0x20) != 0;
-                if (!pre && slot >= 0 && slot < _evalCount)
+                int attr = _fetchAttr, row = ((pre ? _preLine : Scanline) & 0xFF) - _fetchY;
+                _fetchInRange = (uint)row < (tall ? 16u : 8u);
+                if (_fetchInRange)
                 {
-                    int s = slot * 4;
-                    int y = _sec[s], tile = _sec[s + 1], attr = _sec[s + 2];
-                    int row = Scanline - y;
+                    int tile = _fetchTile;
                     if ((attr & 0x80) != 0) row = (tall ? 15 : 7) - row;
                     if (tall) _sprAddr = ((tile & 1) << 12) + ((tile & 0xFE) << 4) + ((row & 8) << 1) + (row & 7);
                     else _sprAddr = ((Ctrl & 8) << 9) + (tile << 4) + row;
-                    _sprAttr[slot] = (byte)attr;
-                    _sprX[slot] = _sec[s + 3];
                     byte lo = Fetch((ushort)_sprAddr);
                     _nes.CdlHook?.MarkChr((ushort)_sprAddr, Cdl.ChrRendered);
                     _sprLo[slot] = (attr & 0x40) != 0 ? ReverseBits[lo] : lo;
                 }
                 else
                 {
-                    // empty slot: dummy fetch of tile $FF (MMC3 counts these A12 rises)
+                    // out of range (the $FF filler of an empty slot): dummy fetch of tile $FF (MMC3 counts these A12 rises), transparent
                     _sprAddr = tall ? 0x1FE0 : ((Ctrl & 8) << 9) + 0xFF0;
                     Fetch((ushort)_sprAddr);
-                    _sprLo[slot] = 0; _sprHi[slot] = 0; _sprAttr[slot] = 0; _sprX[slot] = 0xFF;
+                    _sprLo[slot] = 0;
                 }
+                _sprAttr[slot] = (byte)attr;
+                _sprX[slot] = _fetchX;
                 // Mesen 2 fetches both sprite planes here (LoadSpriteTileInfo), leaving the high-plane address on the bus
                 // for a $2007 write during the next two dots (Commando's late palette upload)
                 _busAddr = (ushort)(_sprAddr + 8);
@@ -655,12 +691,29 @@ public sealed partial class Ppu
             case 6:
             {
                 byte hi = Fetch((ushort)(_sprAddr + 8));
-                if (!pre && slot >= 0 && slot < _evalCount) _nes.CdlHook?.MarkChr((ushort)(_sprAddr + 8), Cdl.ChrRendered);
-                if (!pre && slot >= 0 && slot < _evalCount)
+                if (_fetchInRange)
+                {
+                    _nes.CdlHook?.MarkChr((ushort)(_sprAddr + 8), Cdl.ChrRendered);
                     _sprHi[slot] = (_sprAttr[slot] & 0x40) != 0 ? ReverseBits[hi] : hi;
+                }
+                else _sprHi[slot] = 0;
+                if ((_sprLo[slot] | _sprHi[slot]) != 0) _sprLive |= (byte)(1 << slot); else _sprLive &= (byte)~(1 << slot);
                 break;
             }
         }
+    }
+
+    /// <summary>
+    /// Dots 337-340 with rendering on. Dot 337 switches the sprite X counters to counting (AccuracyCoin calls it dot 339; this
+    /// is where its "Stale Sprite Shift Regs" / "Stale BG Shift Registers" $2001 toggles land in our $2001 pipeline). On odd
+    /// frames this step is missed on the pre-render line (the skipped dot), so line 0's sprites start in drawing mode and the
+    /// pre-render line's stale sprites are drawn from x = 0 on alternate frames ("Sprites On Scanline 0", composite 2C02).
+    /// Dot 339 resets the OAM2 address and its overflow flag.
+    /// </summary>
+    void SpriteIdleDot(int dot)
+    {
+        if (dot == 339) _secAddr = 0;
+        if (dot == 337 && !(Scanline == _preLine && _odd && !_pal)) _sprCounting = 0xFF;
     }
 
     // =====================================================================================
@@ -704,12 +757,9 @@ public sealed partial class Ppu
                 byte r;
                 if (RenderingActive)
                 {
-                    if (Dot >= 257 && Dot <= 320)
-                    {
-                        int step = (Dot - 257) % 8;
-                        if (step > 3) step = 3;
-                        _oamCopyBuffer = _sec[((Dot - 257) / 8 * 4 + step) & 0x1F];
-                    }
+                    // OAM buffer: updated by the clear / evaluation / fetch dots; from 321 to dot 0 of the next line it reads
+                    // secondary OAM at the OAM2 address (normally 0 after the fetches overflow it)
+                    if (Dot > 320 || Dot == 0) _oamCopyBuffer = _sec[_secAddr & 0x1F];
                     r = _oamCopyBuffer;
                 }
                 else

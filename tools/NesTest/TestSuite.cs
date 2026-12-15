@@ -58,17 +58,9 @@ static class TestSuite
         ["5.MMC3_rev_A.nes"] = "MMC3 rev A IRQ behaviour (we emulate the common rev B)",
         ["6-MMC6.nes"] = "MMC6 IRQ behaviour; the ROM's iNES header selects a plain MMC3",
         // AccuracyCoin tests that need a per-dot model of the sprite/BG shifters, OAM2 address counter and PPU address bus
-        ["AC: Suddenly Resize Sprite"] = "sprite size change after evaluation: needs latched sprite shifter model",
-        ["AC: OAM Corruption"] = "Ppu.EmulateOamCorruption is off by default (conflicts with blargg sprite_overflow 5.Emulator #3)",
-        ["AC: $2004 Stress Test"] = "per-dot OAM buffer contents during evaluation with OAMADDR overflow",
         ["AC: $2007 Stress Test"] = "read buffer filled from the in-flight rendering fetch (PPU address bus model)",
-        ["AC: Stale BG Shift Registers"] = "BG/sprite shifters must keep stale data through F-blank",
         ["AC: BG Serial In"] = "BG shifters shifting in 1s while reloads are skipped by $2001 toggles",
         ["AC: ALE + Read"] = "$2007 read disturbing the PPU address latch mid-fetch",
-        ["AC: Sprites On Scanline 0"] = "pre-render sprite fetch from stale OAM2 (kept off: Ninja Gaiden 3 shakes, as in Mesen)",
-        ["AC: Stale Sprite Shift Regs"] = "sprite X counters / shifters clocking during F-blank",
-        ["AC: Frozen OAM2 Increment"] = "OAM2 address overflow flag during sprite fetch",
-        ["AC: Misaligned OAM2 Address"] = "OAM2 address not advancing while rendering is briefly disabled",
     };
 
     public static int Run(string[] a, Func<string, int, (bool ok, string text)> runBlargg)
