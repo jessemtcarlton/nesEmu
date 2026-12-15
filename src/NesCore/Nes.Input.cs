@@ -43,8 +43,12 @@ public sealed partial class Nes
         };
     }
 
+    /// <summary>Controller port reads ($4016/$4017, not peeks) since power-on: a frame without any is a "lag frame" (Lua emu.lagged).</summary>
+    [NonState] public long PortReads;
+
     byte ReadPort(int line, bool peek)
     {
+        if (!peek) PortReads++;
         byte v;
         if (_inputConfig.FourScore) v = FourScore.Read(line, peek);
         else

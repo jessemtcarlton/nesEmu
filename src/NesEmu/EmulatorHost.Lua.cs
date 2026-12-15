@@ -6,6 +6,8 @@ public sealed partial class EmulatorHost
 {
     /// <summary>Lua scripting (see scripts/README.md). Start/Stop under <see cref="EmuLock"/>; its Overlay is thread-safe to read.</summary>
     public readonly LuaHost Lua;
+    /// <summary>Folder of the running script: require / dofile load modules from here only.</summary>
+    string? _luaDir;
 
     sealed class LuaEnv : LuaEnvironment
     {
@@ -16,6 +18,18 @@ public sealed partial class EmulatorHost
         public override int SpeedPercent { get => _h.SpeedPercent; set => _h.SpeedPercent = value; }
         public override string RomName => _h.RomName;
         public override string? StateLoadBlocked() => _h.Movies.Active ? "not available while a movie is recording or playing" : null;
+        public override string? SaveSlot(int slot)
+        {
+            if (slot < 0 || slot > 9) return "slots are 0-9";
+            try { _h.SaveState(slot); return null; } catch (Exception ex) { return ex.Message; }
+        }
+        public override string? LoadSlot(int slot)
+        {
+            if (slot < 0 || slot > 9) return "slots are 0-9";
+            if (StateLoadBlocked() is { } why) return why;
+            try { _h.LoadState(slot); return null; } catch (Exception ex) { return ex.Message; }
+        }
+        public override string? ReadModule(string name) => ReadModuleFrom(_h._luaDir, name);
         public override void StateLoaded()
         {
             _h.ResetRewind();
@@ -30,6 +44,7 @@ public sealed partial class EmulatorHost
         string code;
         try { code = File.ReadAllText(path); }
         catch (Exception ex) { Lua.Print("Cannot read script: " + ex.Message); return false; }
+        _luaDir = Path.GetDirectoryName(Path.GetFullPath(path));
         bool ok;
         lock (EmuLock) ok = Lua.Start(code, Path.GetFileName(path));
         FrameReady?.Invoke(); // repaint even when paused

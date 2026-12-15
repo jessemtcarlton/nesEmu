@@ -5,7 +5,8 @@ namespace NesCore.Scripting;
 
 public sealed partial class LuaHost
 {
-    sealed class Hook { public ushort Lo, Hi; public DynValue Fn = DynValue.Nil; }
+    /// <summary>A bus hook. FCEUX-style callbacks get (addr, size, value); BizHawk event.onmemory* callbacks get (addr, value, flags).</summary>
+    sealed class Hook { public ushort Lo, Hi; public DynValue Fn = DynValue.Nil; public bool Biz; }
     sealed class Graph { public float[] Data = Array.Empty<float>(); public int Count; public long LastFrame = -1; }
 
     readonly List<DynValue> _before = new(), _after = new(), _exit = new();
@@ -39,7 +40,9 @@ public sealed partial class LuaHost
             foreach (var h in list)
             {
                 if (addr < h.Lo || addr > h.Hi) continue;
-                if (!CallFn(h.Fn, false, DynValue.NewNumber(addr), DynValue.NewNumber(value))) break;
+                bool ok = h.Biz ? CallFn(h.Fn, false, DynValue.NewNumber(addr), DynValue.NewNumber(value), DynValue.NewNumber(0))
+                                : CallFn(h.Fn, false, DynValue.NewNumber(addr), DynValue.NewNumber(1), DynValue.NewNumber(value));
+                if (!ok) break;
             }
         }
         finally { _inBus = false; }
@@ -80,6 +83,12 @@ public sealed partial class LuaHost
             var l = list.ToList(); l.Add(new Hook { Lo = (ushort)lo, Hi = (ushort)hi, Fn = fn }); list = l.ToArray();
         }
         if (bit == 0) return;
+        RebuildRw(bit);
+    }
+
+    /// <summary>Recomputes the read (bit 1) or write (bit 2) address mask from the hook list.</summary>
+    void RebuildRw(int bit)
+    {
         for (int a = 0; a < 0x10000; a++) _rw[a] &= (byte)~bit;
         foreach (var h in bit == 1 ? _rd : _wr) for (int a = h.Lo; a <= h.Hi; a++) _rw[a] |= (byte)bit;
         UpdateHooks();
@@ -90,6 +99,11 @@ public sealed partial class LuaHost
         lo = Math.Clamp(lo, 0, 0xFFFF); hi = Math.Clamp(hi, lo, 0xFFFF);
         if (fn.IsNil()) _ex = _ex.Where(h => !(h.Lo == lo && h.Hi == hi)).ToArray();
         else { var l = _ex.ToList(); l.Add(new Hook { Lo = (ushort)lo, Hi = (ushort)hi, Fn = fn }); _ex = l.ToArray(); }
+        RebuildExec();
+    }
+
+    void RebuildExec()
+    {
         Array.Clear(_execMask);
         _execCount = 0;
         foreach (var h in _ex) for (int a = h.Lo; a <= h.Hi; a++) { if (!_execMask[a]) _execCount++; _execMask[a] = true; }
@@ -136,6 +150,8 @@ public sealed partial class LuaHost
         ["blue"] = 0xFF0000FF, ["yellow"] = 0xFFFFFF00, ["cyan"] = 0xFF00FFFF, ["magenta"] = 0xFFFF00FF, ["orange"] = 0xFFFFA500,
         ["gray"] = 0xFF808080, ["grey"] = 0xFF808080, ["darkgray"] = 0xFF404040, ["lightgray"] = 0xFFC0C0C0, ["pink"] = 0xFFFFC0CB,
         ["purple"] = 0xFF800080, ["brown"] = 0xFF8B4513, ["teal"] = 0xFF008080, ["gold"] = 0xFFFFD700, ["skyblue"] = 0xFF87CEEB,
+        ["chartreuse"] = 0xFF7FFF00, ["navy"] = 0xFF000080, ["maroon"] = 0xFF800000, ["olive"] = 0xFF808000, ["silver"] = 0xFFC0C0C0,
+        ["darkred"] = 0xFF8B0000, ["darkgreen"] = 0xFF006400, ["darkblue"] = 0xFF00008B, ["violet"] = 0xFFEE82EE, ["indigo"] = 0xFF4B0082,
         ["clear"] = 0, ["transparent"] = 0, ["none"] = 0,
     };
 
@@ -156,6 +172,7 @@ public sealed partial class LuaHost
             case DataType.String:
             {
                 string s = v.String.Trim();
+                if (s.Length == 0) return true; // "" = transparent (FCEUX scripts pass it for "no outline")
                 if (s.StartsWith('#') || s.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
                 {
                     string h = s.StartsWith('#') ? s[1..] : s[2..];
@@ -165,7 +182,19 @@ public sealed partial class LuaHost
                     {
                         c = ((rgba & 0xFF) << 24) | (rgba >> 8); return true; // #RRGGBBAA
                     }
+                    if (h.Length is >= 1 and <= 7 && s.StartsWith('#') && uint.TryParse(h, NumberStyles.HexNumber, null, out uint part))
+                    {   // FCEUX: digits fill RRGGBBAA from the left; alpha is FF when two or more digits are missing
+                        int missing = 8 - h.Length;
+                        uint fv = part << (missing * 4);
+                        if (missing >= 2) fv |= 0xFF;
+                        c = ((fv & 0xFF) << 24) | (fv >> 8); return true;
+                    }
                     return false;
+                }
+                // FCEUX "P00".."P3F": an entry of the NES palette (current palette, no emphasis)
+                if (s.Length == 3 && (s[0] == 'P' || s[0] == 'p') && int.TryParse(s.AsSpan(1), NumberStyles.HexNumber, null, out int pi) && pi < 64)
+                {
+                    c = 0xFF000000 | (Palettes.ActiveTable[pi] & 0xFFFFFF); return true;
                 }
                 return Named.TryGetValue(s, out c);
             }
@@ -225,6 +254,7 @@ public sealed partial class LuaHost
         RegisterJoypad(g);
         RegisterSavestate(g);
         RegisterGui(g);
+        RegisterCompat(g);
     }
 
     void RegisterEmu(Table g)
@@ -486,7 +516,9 @@ public sealed partial class LuaHost
         Fn(t, "save", a =>
         {
             if (!_nes.IsLoaded) throw new ScriptRuntimeException("no ROM loaded");
-            _states[Int(a, 0, "save")] = _nes.SaveState();
+            int id = Int(a, 0, "save");
+            _states[id] = _nes.SaveState();
+            foreach (var f in _onSave.ToArray()) CallFn(f, false, D(id));
             return DynValue.Nil;
         });
         Fn(t, "load", a =>
@@ -495,9 +527,11 @@ public sealed partial class LuaHost
             if (_inBus) throw new ScriptRuntimeException("savestate.load cannot be used from memory/exec hooks");
             var why = _env.StateLoadBlocked();
             if (why != null) throw new ScriptRuntimeException("savestate.load: " + why);
-            if (!_states.TryGetValue(Int(a, 0, "load"), out var data)) throw new ScriptRuntimeException("savestate.load: that state was never saved");
+            int id = Int(a, 0, "load");
+            if (!_states.TryGetValue(id, out var data)) throw new ScriptRuntimeException("savestate.load: that state was never saved");
             _nes.LoadState(data);
             _env.StateLoaded();
+            foreach (var f in _onLoad.ToArray()) CallFn(f, false, D(id));
             return DynValue.Nil;
         });
         Fn(t, "has", a => B(_states.ContainsKey(Int(a, 0, "has"))));

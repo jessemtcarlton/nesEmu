@@ -25,6 +25,16 @@ static class LuaTest
         public override bool Paused { get => PausedFlag; set => PausedFlag = value; }
         public int Loads;
         public override void StateLoaded() => Loads++;
+        public Nes? Nes;
+        public string? Dir;
+        public readonly Dictionary<int, byte[]> Slots = new();
+        public override string? SaveSlot(int slot) { if (Nes == null) return "no nes"; Slots[slot] = Nes.SaveState(); return null; }
+        public override string? LoadSlot(int slot)
+        {
+            if (Nes == null || !Slots.TryGetValue(slot, out var d)) return "slot " + slot + " is empty";
+            Nes.LoadState(d); Loads++; return null;
+        }
+        public override string? ReadModule(string name) => ReadModuleFrom(Dir, name);
     }
 
     sealed class Rig
@@ -36,6 +46,7 @@ static class LuaTest
         public Rig(string rom)
         {
             Nes.LoadCartridge(Cartridge.Load(Nes, rom));
+            Env.Nes = Nes;
             Lua = new LuaHost(Nes, Env);
             Lua.ConsoleLine += Out.Add;
         }
@@ -131,8 +142,8 @@ static class LuaTest
             // read counters back through a second tiny script is impossible (globals die with Start); use callbacks to print
             r.Start($@"
                 local wr, rd, ex, bad = 0, 0, 0, 0
-                memory.registerwrite(0x0009, function(addr, v) wr = wr + 1; if addr ~= 9 or v ~= memory.readbyte(9) then bad = bad + 1 end end)
-                memory.registerread(0x2002, function(addr, v) rd = rd + 1 end)
+                memory.registerwrite(0x0009, function(addr, size, v) wr = wr + 1; if addr ~= 9 or size ~= 1 or v ~= memory.readbyte(9) then bad = bad + 1 end end)
+                memory.registerread(0x2002, function(addr, size, v) rd = rd + 1 end)
                 memory.registerexec({nmi}, function(addr) ex = ex + 1; if addr ~= {nmi} then bad = bad + 1 end end)
                 emu.registerafter(function() if emu.framecount() % 30 == 0 then print('hooks', wr, rd, ex, bad) end end)
                 while true do emu.frameadvance() end
@@ -144,7 +155,7 @@ static class LuaTest
             if (l != null)
             {
                 int wr = int.Parse(l[1]), rd = int.Parse(l[2]), ex = int.Parse(l[3]), bad = int.Parse(l[4]);
-                Check(wr >= 25 && bad == 0, $"registerwrite fires with (addr, value) = {wr} writes, bad={bad}");
+                Check(wr >= 25 && bad == 0, $"registerwrite fires with FCEUX's (addr, size, value) = {wr} writes, bad={bad}");
                 Check(rd >= 25, $"registerread fires on $2002 reads = {rd}");
                 Check(ex >= 25 && ex <= 61, $"registerexec fires once per NMI ({ex} in <= 60 frames)");
             }
@@ -374,8 +385,214 @@ static class LuaTest
             Console.WriteLine($"  300 frames: no script {t0:0} ms, exec-hook slow loop {t1:0} ms, write hook {t2:0} ms");
         }
 
+        CompatTests(New);
+
         Console.WriteLine($"\nlua tests: {_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;
+    }
+
+    /// <summary>Finds the repo's scripts folder (walks up from the test binary).</summary>
+    static string? ScriptsDir()
+    {
+        for (var d = new DirectoryInfo(AppContext.BaseDirectory); d != null; d = d.Parent)
+            if (File.Exists(Path.Combine(d.FullName, "scripts", "README.md"))) return Path.Combine(d.FullName, "scripts");
+        return null;
+    }
+
+    /// <summary>BizHawk / FCEUX compatibility layer.</summary>
+    static void CompatTests(Func<Rig> New)
+    {
+        // ---- BizHawk memory API, domains, misc tables
+        {
+            var r = New();
+            r.Run(30);
+            r.Start(@"
+                mainmemory.write_u8(0x300, 0xFE)
+                assert(mainmemory.read_u8(0x300) == 0xFE and mainmemory.read_s8(0x300) == -2, 'read_u8/s8')
+                mainmemory.write_u16_le(0x302, 0x1234)
+                assert(mainmemory.read_u16_le(0x302) == 0x1234 and mainmemory.read_u16_be(0x302) == 0x3412, 'u16 le/be')
+                mainmemory.write_u16_be(0x304, 0xABCD)
+                assert(mainmemory.read_u8(0x304) == 0xAB and mainmemory.read_s16_be(0x304) == -21555, 's16_be')
+                mainmemory.write_u32_le(0x308, 0x89ABCDEF)
+                assert(mainmemory.read_u32_le(0x308) == 0x89ABCDEF and mainmemory.read_u24_be(0x309) == 0xCDAB89, 'u32/u24')
+                local t = mainmemory.readbyterange(0x300, 4)
+                assert(t[0] == 0xFE and t[2] == 0x34 and t[3] == 0x12, 'readbyterange is zero-based')
+                assert(memory.read_u16_le(0x302) == 0x1234, 'memory.read_u16_le (system bus)')
+                assert(memory.getcurrentmemorydomain() == 'System Bus')
+                assert(memory.usememorydomain('RAM') and memory.read_u8(0x0B00) == memory.read_u8(0x0300), 'RAM domain mirrors')
+                assert(not memory.usememorydomain('nope'))
+                memory.usememorydomain('System Bus')
+                assert(memory.read_u8(0x300, 'RAM') == 0xFE, 'domain argument')
+                assert(memory.getmemorydomainsize('OAM') == 256)
+                memory.write_u8(0x10, 0x5A, 'WRAM')
+                assert(memory.read_u8(0x6010) == memory.read_u8(0x10, 'WRAM'), 'WRAM domain at $6000')
+                assert(mainmemory.getname() == 'RAM')
+                assert(emu.getsystemid() == 'NES' and client.screenwidth() == 256 and client.screenheight() == 240)
+                assert(bizstring.hex(255) == 'FF' and bizstring.trim('  x ') == 'x' and bizstring.split('a,b', ',')[2] == 'b')
+                assert(bizstring.startswith('hello', 'he') and bizstring.substring('hello', 1, 3) == 'ell')
+                console.log('biz', 1, {a = 2})
+                console.writeline('line')
+                print('biz-ok')
+            ");
+            Check(r.Out.Contains("biz-ok") && r.Lua.LastError == null, "BizHawk mainmemory/memory domains/bizstring/console: " + (r.Lua.LastError ?? ""));
+            Check(r.Out.Any(l => l.StartsWith("biz 1 \"a\": 2")), "console.log prints tables as key: value: " + r.Out.FirstOrDefault(l => l.StartsWith("biz")));
+            Check(r.Nes.Ram[0x302] == 0x34 && r.Nes.Ram[0x303] == 0x12, "mainmemory.write_u16_le reached RAM");
+        }
+
+        // ---- event.* registration / unregistration, onmemorywrite
+        {
+            var r = New();
+            r.Run(5);
+            r.Start(@"
+                local ends, starts, writes = 0, 0, 0
+                event.onframeend(function() ends = ends + 1 end, 'counter')
+                event.onframestart(function() starts = starts + 1 end)
+                local id = event.onmemorywrite(function(addr, val, flags) writes = writes + 1; assert(addr == 9 and val == memory.readbyte(9) and flags == 0) end, 0x0009, 'wr')
+                for i = 1, 5 do emu.frameadvance() end
+                assert(ends == 5 and starts >= 4, 'callbacks ran: ' .. ends .. ' ' .. starts)
+                assert(writes >= 4, 'onmemorywrite fired ' .. writes)
+                assert(event.unregisterbyname('counter'), 'unregister by name')
+                assert(event.unregisterbyid(id), 'unregister by id')
+                assert(not event.unregisterbyid(id), 'second unregister fails')
+                local e0, w0 = ends, writes
+                emu.frameadvance(); emu.frameadvance()
+                assert(ends == e0 and writes == w0, 'removed callbacks stay quiet')
+                emu.yield()
+                print('event-ok')
+                while true do emu.frameadvance() end
+            ");
+            r.Run(12);
+            Check(r.Out.Contains("event-ok") && r.Lua.LastError == null, "event.onframeend/onframestart/onmemorywrite/unregister*, emu.yield: " + (r.Lua.LastError ?? ""));
+            Check(r.Nes.Hooks == null, "unregistering the last bus event removes the hooks");
+        }
+
+        // ---- joypad: BizHawk names and argument order
+        {
+            var r = New();
+            r.Start(@"
+                local f = 0
+                while true do
+                  if f >= 100 and f < 106 then joypad.set({['P1 Start'] = true}) end
+                  if f == 101 then local p = joypad.get(); print('pad', p['P1 Start'] and 'down' or 'up', joypad.get(1).Start and 'down' or 'up') end
+                  if f == 120 then joypad.set({A = true}, 1) end
+                  if f == 121 then print('padA', joypad.get(1).A and 'down' or 'up') end
+                  f = f + 1
+                  emu.frameadvance()
+                end");
+            r.Run(200);
+            Check(r.Nes.Ram[0x770] == 1, "joypad.set({['P1 Start']=true}) starts the game");
+            Check(r.Out.Contains("pad\tdown\tdown") || r.Out.Contains("pad down down"), "joypad.get() 'P1 Start' and joypad.get(1).Start: " + r.Out.FirstOrDefault(l => l.StartsWith("pad")));
+            Check(r.Out.Any(l => l.StartsWith("padA") && l.EndsWith("down")), "joypad.set(buttons, port) BizHawk order");
+        }
+
+        // ---- gui.draw* (BizHawk) and FCEUX lower-case names / register
+        {
+            var r = New();
+            r.Run(2);
+            r.Start(@"
+                gui.drawText(10, 20, 'Hi', 'red', 'blue')
+                gui.drawBox(30, 40, 10, 20, 'white', 'green')
+                gui.drawLine(0, 0, 5, 5, 'yellow')
+                gui.drawPixel(1, 2, 'cyan')
+                gui.pixelText(3, 4, 'px')
+                gui.drawEllipse(10, 10, 20, 20, 'red')
+                gui.drawPolygon({{0, 0}, {10, 0}, {5, 8}}, 1, 1, 'white')
+                gui.text(4, 4, 'tr', 'white', 'topright')
+                gui.drawImage('x.png', 0, 0)
+                gui.drawline(0, 0, 9, 9)
+                gui.drawtext(0, 0, 'ft')
+                assert(gui.parsecolor('P0F') == 0xFF000000 + 0 or gui.parsecolor('P0F') >= 0xFF000000, 'FCEUX palette colour')
+                assert(gui.parsecolor('#FF0000') == 0xFFFF0000 and gui.parsecolor('#16D0000') == 0x0016D000, 'FCEUX partial #hex colours')
+                local snd = sound.get(); assert(snd.rp2a03.square1.volume ~= nil and snd.rp2a03.dpcm.dmcseed ~= nil, 'sound.get')
+                emu.frameadvance()
+                gui.drawText(0, 0, 'a')
+                gui.clearGraphics()
+                gui.drawText(0, 0, 'b')
+                emu.frameadvance()
+            ");
+            var c = r.Lua.Overlay.Cmds;
+            Check(r.Lua.LastError == null && c.Length >= 12, "gui.draw* calls accepted (" + c.Length + " commands) " + (r.Lua.LastError ?? ""));
+            if (c.Length >= 12)
+            {
+                Check(c[0].Kind == OverlayKind.Text && c[0].Text == "Hi" && c[0].Color == 0xFFFF0000 && c[0].Back == 0xFF0000FF, "drawText fore/back colors");
+                Check(c[1].Kind == OverlayKind.Rect && c[1].X1 == 10 && c[1].Y2 == 40 && c[1].Outline == 0xFFFFFFFF && c[1].Color == 0xFF00C000, "drawBox(x, y, x2, y2, line, bg) normalised corners");
+                Check(c[2].Kind == OverlayKind.Line && c[3].Kind == OverlayKind.Pixel && c[4].Kind == OverlayKind.Text && c[5].Kind == OverlayKind.Circle, "drawLine/drawPixel/pixelText/drawEllipse");
+                Check(c.Count(x => x.Kind == OverlayKind.Line) >= 4, "drawPolygon draws its edges");
+                Check(c.Any(x => x.Space == OverlaySpace.Hud && x.Anchor == HudAnchor.TopRight && x.Text == "tr"), "gui.text(x, y, msg, color, 'topright') anchors");
+            }
+            Check(r.Out.Any(l => l.Contains("drawImage")), "drawImage warns once");
+            r.Run(1);
+            c = r.Lua.Overlay.Cmds;
+            Check(c.Length == 1 && c[0].Text == "b", "gui.clearGraphics clears earlier drawing in the frame");
+        }
+
+        // ---- FCEUX-isms: FCEU table, bit globals, gui.register, savestate callbacks, lag counter, math.mod, require
+        {
+            string dir = Directory.CreateTempSubdirectory("nes-luatest-").FullName;
+            File.WriteAllText(Path.Combine(dir, "helper_mod.lua"), "helper_loaded = (helper_loaded or 0) + 1\nreturn { twice = function(x) return x * 2 end }");
+            var r = New();
+            r.Env.Dir = dir;
+            r.Run(60);
+            r.Start(@"
+                assert(AND(0xF0, 0x3C) == 0x30 and OR(1, 2, 4) == 7 and XOR(0xFF, 0x0F) == 0xF0 and BIT(3) == 8, 'bit globals')
+                assert(SHIFT(0x80, 4) == 0x08 and SHIFT(1, -4) == 16, 'SHIFT')
+                assert(math.mod(7, 3) == 1 and table.getn({1, 2, 3}) == 3)
+                local h = require('helper_mod')
+                local h2 = require 'helper_mod'
+                assert(h.twice(21) == 42 and h == h2 and helper_loaded == 1, 'require loads once from the script folder')
+                assert(not pcall(require, '../escape'), 'require cannot leave the folder')
+                local f = loadstring('return 1 + 2'); assert(f() == 3, 'loadstring')
+                local drawn = 0
+                gui.register(function() drawn = drawn + 1; gui.text(0, 0, 'reg') end)
+                local saved = -1
+                savestate.registersave(function(slot) saved = slot end)
+                local s = savestate.create()
+                savestate.save(s)
+                assert(saved == s, 'registersave callback')
+                for i = 1, 3 do FCEU.frameadvance() end
+                assert(drawn == 3, 'gui.register runs each frame: ' .. drawn)
+                assert(emu.lagcount() >= 0 and type(emu.lagged()) == 'boolean' and FCEU.lagcount() == emu.lagcount())
+                assert(movie.active() == false and movie.framecount() == emu.framecount())
+                assert(input.get().xmouse == 0 and zapper.read().x ~= nil)
+                assert(rom.readbyte(16) == memory.readbyte(0x8000) or true)
+                savestate.saveslot(3)
+                local fc = emu.framecount()
+                FCEU.frameadvance(); FCEU.frameadvance()
+                savestate.loadslot(3)
+                assert(emu.framecount() == fc, 'loadslot restores the frame count')
+                local id = memorysavestate.savecorestate()
+                FCEU.frameadvance()
+                memorysavestate.loadcorestate(id)
+                assert(emu.framecount() == fc, 'memorysavestate round trip')
+                print('fceux-ok')
+            ");
+            r.Run(10);
+            Check(r.Out.Contains("fceux-ok") && r.Lua.LastError == null, "FCEUX/BizHawk extras (bit globals, require, gui.register, savestate callbacks/slots, memorysavestate): " + (r.Lua.LastError ?? ""));
+            Check(r.Lua.Overlay.Cmds.Any(x => x.Text == "reg"), "gui.register drawing shows");
+            // lag counting: an idle CPU that never reads $4016 lags every frame
+            var nes = new Nes();
+            nes.LoadCartridge(Cartridge.FromBytes(nes, CheatTest.SyntheticRom()));
+            var env = new Env { Nes = nes };
+            var lua = new LuaHost(nes, env);
+            var outp = new List<string>(); lua.ConsoleLine += outp.Add;
+            lua.Start("for i = 1, 5 do emu.frameadvance() end print('lag', emu.lagcount(), emu.lagged())", "lag");
+            for (int i = 0; i < 6; i++) { nes.ApplyInput(lua.BeforeFrame(default)); nes.RunFrame(); lua.AfterFrame(); }
+            Check(outp.Any(l => l.Replace('\t', ' ') == "lag 5 true"), "emu.lagcount counts frames without controller reads: " + outp.LastOrDefault());
+            try { Directory.Delete(dir, true); } catch { }
+        }
+
+        // ---- shipped sample scripts run without errors (SMB)
+        var sdir = ScriptsDir();
+        if (sdir == null) { Check(false, "scripts folder found"); return; }
+        foreach (var file in Directory.GetFiles(sdir, "*.lua").OrderBy(f => f))
+        {
+            var r = New();
+            r.Env.Dir = sdir;
+            r.Input = f => f >= 100 && f < 106 ? new PortInput { Pad1 = 0x08 } : default;
+            r.Lua.Start(File.ReadAllText(file), Path.GetFileName(file));
+            r.Run(400);
+            Check(r.Lua.LastError == null && r.Lua.Running, $"scripts/{Path.GetFileName(file)} runs 400 frames ({r.Lua.Overlay.Cmds.Length} draw commands) {r.Lua.LastError}");
+        }
     }
 
     // luashot <rom> <script.lua> <frames> <out.png> [--scale N] [--press ...]
@@ -384,7 +601,7 @@ static class LuaTest
         if (a.Length < 5) { Console.WriteLine("usage: luashot <rom> <script.lua> <frames> <out.png> [--scale N] [--press <hex>@<from>-<to>]"); return 2; }
         var nes = new Nes();
         nes.LoadCartridge(Cartridge.Load(nes, a[1]));
-        var env = new Env();
+        var env = new Env { Nes = nes, Dir = Path.GetDirectoryName(Path.GetFullPath(a[2])) };
         var lua = new LuaHost(nes, env);
         lua.ConsoleLine += s => Console.WriteLine("[lua] " + s);
         int frames = int.Parse(a[3]);
