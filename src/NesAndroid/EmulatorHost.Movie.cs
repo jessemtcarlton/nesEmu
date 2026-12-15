@@ -87,7 +87,8 @@ public sealed unsafe partial class EmulatorHost
     // ------------------------------------------------------------------ netplay
     public void SetPausedSynced(bool paused) { UserPaused = paused; Netplay?.SendPause(paused); }
 
-    public Task StartNetplayHostAsync(int port, int delay, string playerName, Action<string> status, CancellationToken ct) => NetplayStarter.HostAsync(this, port, delay, playerName, status, ct);
+    /// <summary><paramref name="delay"/> -1 = auto; <paramref name="rollback"/> 0 = delay-based lockstep, else the rollback window; 2-4 <paramref name="players"/>.</summary>
+    public Task StartNetplayHostAsync(int port, int delay, int rollback, int players, string playerName, Action<string> status, CancellationToken ct) => NetplayStarter.HostAsync(this, port, delay, rollback, players, playerName, status, ct);
     public Task StartNetplayJoinAsync(string address, string playerName, Action<string> status, CancellationToken ct) => NetplayStarter.JoinAsync(this, address, playerName, status, ct);
     internal bool NetHold { set => _netHold = value; }
     internal void BeforeNetplay() { InitMovies(); StopMovie(); }
@@ -105,7 +106,7 @@ public sealed unsafe partial class EmulatorHost
             ConvertFrame();
             _redraw = true;
         }
-        Notice?.Invoke($"Netplay started ({ses.Role}, vs {ses.PeerName}, delay {ses.Delay} frames)");
+        Notice?.Invoke($"Netplay started: P{ses.PlayerIndex + 1} of {ses.PlayerCount} vs {ses.PeerName}, delay {ses.Delay}, " + (ses.MaxRollback > 0 ? $"rollback {ses.MaxRollback}" : "lockstep"));
     }
 
     void EndNetplay(NetplaySession ses, string reason)
@@ -126,30 +127,22 @@ public sealed unsafe partial class EmulatorHost
 /// <summary>Async netplay setup (kept out of the unsafe EmulatorHost class, where await is not allowed).</summary>
 static class NetplayStarter
 {
-    public static async Task HostAsync(EmulatorHost h, int port, int delay, string playerName, Action<string> status, CancellationToken ct)
+    public static async Task HostAsync(EmulatorHost h, int port, int delay, int rollback, int players, string playerName, Action<string> status, CancellationToken ct)
     {
         if (!h.Nes.IsLoaded) throw new NetplayException("Load a ROM first");
         if (h.Netplay != null) throw new NetplayException("Already in a netplay session");
         h.BeforeNetplay();
         h.NetHold = true;
+        UdpTransport? t = null;
         try
         {
-            using var listener = new NetplayListener(port);
-            while (true)
-            {
-                status($"Waiting for player 2 on port {listener.Port}...");
-                var stream = await listener.AcceptAsync(ct);
-                status("Player connected, synchronizing...");
-                try
-                {
-                    var ses = await Task.Run(() => NetplaySession.AcceptClient(stream, h.Nes, h.EmuLock,
-                        new NetplayOptions { Delay = delay, RomName = h.RomName ?? "", PlayerName = playerName }), ct);
-                    h.AttachNetplay(ses);
-                    return;
-                }
-                catch (NetplayException ex) { try { stream.Dispose(); } catch { } status(ex.Message + " - waiting for another player..."); }
-            }
+            t = new UdpTransport(port);
+            var tr = t;
+            var opt = new NetplayOptions { Delay = delay, MaxRollback = rollback, Players = players, RomName = h.RomName ?? "", PlayerName = playerName };
+            var ses = await Task.Run(() => NetplaySession.Host(tr, h.Nes, h.EmuLock, opt, s => status(s + (s.StartsWith("Waiting") ? $" (UDP port {tr.Port})" : "")), ct), ct);
+            h.AttachNetplay(ses);
         }
+        catch { t?.Dispose(); throw; }
         finally { h.NetHold = false; }
     }
 
@@ -159,19 +152,18 @@ static class NetplayStarter
         if (h.Netplay != null) throw new NetplayException("Already in a netplay session");
         h.BeforeNetplay();
         h.NetHold = true;
+        UdpTransport? t = null;
         try
         {
-            var (host, p) = NetplayListener.ParseAddress(address);
+            var (host, p) = NetplayAddress.Parse(address);
             status($"Connecting to {host}:{p}...");
-            var stream = await NetplayListener.ConnectAsync(host, p);
-            status("Connected, synchronizing...");
-            try
-            {
-                var ses = await Task.Run(() => NetplaySession.Join(stream, h.Nes, h.EmuLock, new NetplayOptions { PlayerName = playerName }), ct);
-                h.AttachNetplay(ses);
-            }
-            catch { try { stream.Dispose(); } catch { } throw; }
+            var ep = await Task.Run(() => NetplayAddress.Resolve(host, p), ct);
+            t = new UdpTransport(0, ep.AddressFamily);
+            var tr = t;
+            var ses = await Task.Run(() => NetplaySession.Join(tr, ep, h.Nes, h.EmuLock, new NetplayOptions { PlayerName = playerName }, status, ct), ct);
+            h.AttachNetplay(ses);
         }
+        catch { t?.Dispose(); throw; }
         finally { h.NetHold = false; }
     }
 }

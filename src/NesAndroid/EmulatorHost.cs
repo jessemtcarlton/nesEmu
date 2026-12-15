@@ -508,7 +508,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             PortInput netIn = default;
             if (np != null)
             {
-                // lockstep: wait (outside the emulation lock) for the peer's input for this frame
+                // netplay: predicts / rolls back as needed (takes the emulation lock itself); stalls when too far ahead of the others
                 var st = np.BeginFrame(FillSampler(), out netIn);
                 if (st == NetStep.Closed) { DisconnectNetplay(); continue; }
                 if (st == NetStep.Stall) { next = sw.ElapsedTicks; continue; }
@@ -571,6 +571,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             double ft = freq / (Nes.Region != NesCore.Region.Ntsc ? PalFps : NtscFps);
             if (speed <= 0) { next = sw.ElapsedTicks; continue; } // unlimited: no pacing
             ft /= speed / 100.0;
+            if (np != null) ft *= np.FrameTimeScale; // rollback netplay time sync: the side that runs ahead slows down slightly
             if (_track != null && !IsRewinding && audible)
             {
                 // nudge by audio queue fill: +-2% max

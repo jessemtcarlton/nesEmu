@@ -40,7 +40,7 @@ public partial class MainActivity
         string t = "";
         var np = _host.Netplay;
         if (np != null)
-            t = $"Netplay P{(np.Role == NetplayRole.Host ? 1 : 2)} | ping {np.RttMs:0} ms | delay {np.Delay} | frame {np.Frame}";
+            t = $"Netplay P{np.PlayerIndex + 1}/{np.PlayerCount} | {np.StatsText}" + (np.DesyncFrame >= 0 ? " | DESYNC" : "");
         else if (_host.Movies.Active)
         {
             var li = _host.Movies.LastInput;
