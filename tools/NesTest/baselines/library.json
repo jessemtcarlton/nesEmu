@@ -310,7 +310,7 @@
       "mapper": 1,
       "600": "152a9523:5d3b1988",
       "1800": "4b878002:b60d3078",
-      "3000": "cff5d217:62a03392"
+      "3000": "cff5d217:537fe18c"
     },
     "lib:Bard's Tale, The - Tales of the Unknown.zip": {
       "mapper": 1,
@@ -832,7 +832,7 @@
       "mapper": 71,
       "600": "cea1b0e9:5e66f63e",
       "1800": "aef40c4e:9dc52193",
-      "3000": "9f0748f0:a595c29f"
+      "3000": "9f0748f0:b746cd09"
     },
     "lib:Final Fantasy II.zip": {
       "mapper": 2,
@@ -1076,9 +1076,9 @@
     },
     "lib:Micro Machines.zip": {
       "mapper": 71,
-      "600": "4e452e52:637b367e",
-      "1800": "1feb781e:42f6419c",
-      "3000": "43460414:42f6419c"
+      "600": "4e452e52:8117a8fe",
+      "1800": "1feb781e:6092b41c",
+      "3000": "43460414:6092b41c"
     },
     "lib:Millipede.zip": {
       "mapper": 0,
@@ -1167,7 +1167,7 @@
     "lib:Popeye.zip": {
       "mapper": 0,
       "600": "f6a1968f:fcf35906",
-      "1800": "cccedd15:02ae27e8",
+      "1800": "cccedd15:720ef639",
       "3000": "59b1a5b2:d277f951"
     },
     "lib:Punch-Out!!.zip": {
@@ -1180,7 +1180,7 @@
       "mapper": 232,
       "600": "b1e20537:fb4c478b",
       "1800": "4aae21f8:3ffc173c",
-      "3000": "18c06ef2:c4bd6ebf"
+      "3000": "18c06ef2:cac7b425"
     },
     "lib:Quattro Arcade.zip": {
       "mapper": 232,

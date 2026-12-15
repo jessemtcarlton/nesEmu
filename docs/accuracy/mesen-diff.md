@@ -7,8 +7,10 @@ The regression baselines (`NesTest baseline`) and the CI workflow are described 
 
 ## Mesen setup
 
-* **Version:** Mesen 2.1.1 (official Windows release `Mesen_2.1.1_Windows.zip`, a single self-contained `Mesen.exe`; it runs on the
-  installed .NET 8 desktop runtime, nothing is installed system-wide). Unpack it into its own folder, outside the repository.
+* **Version:** MesenCE 2.2.1 since December 2026 (see "MesenCE 2.2.1 as the reference" below); the results section further down
+  is the earlier run against Mesen 2.1.1 (official Windows release `Mesen_2.1.1_Windows.zip`, a single self-contained `Mesen.exe`; it
+  runs on the installed .NET 8 desktop runtime, nothing is installed system-wide). Unpack either into its own folder, outside the
+  repository; both use the same test runner and settings.
 * **Portable config:** `NesTest diff` writes `settings.json` next to `Mesen.exe` on first use. A `settings.json` there switches Mesen to
   portable mode, so the harness never reads or changes a Mesen install elsewhere. If a `settings.json` exists that is not the harness
   config, the tool refuses to overwrite it unless you pass `--force-config`. The settings are:
@@ -16,7 +18,8 @@ The regression baselines (`NesTest baseline`) and the CI workflow are described 
     (emphasis<<6 | palette value) through this table, so `emu.getScreenBuffer()` returns the raw **color index** and nothing about
     palettes, NTSC filtering or emphasis tinting gets in the way. Our side compares `Ppu.IndexBuffer`, which holds the same 9-bit value.
   * `NtscOverscan`/`PalOverscan` all 0 (full 256x240 picture), `EnableHdPacks` off, audio off.
-  * `RamPowerOnState = AllZeros` (Mesen's default; our `Nes.PowerOn` also clears RAM). `RandomizeCpuPpuAlignment = false` and
+  * `RamPowerOnState = AllZeros` (Mesen's default; our `Nes.PowerOn` also clears RAM). Mesen applies it to secondary OAM too, so the
+    harness sets our `Ppu.PowerOnSecondaryOam = 0` (default `$FF`). `RandomizeCpuPpuAlignment = false` and
     `RandomizeMapperPowerOnState = false` (both Mesen defaults), so Mesen uses its fixed default CPU/PPU alignment (see below).
   * `AutoConfigureInput = false`, standard controllers in ports 1 and 2, nothing in the expansion port, no key bindings
     (no host keyboard input can leak in).
@@ -69,6 +72,67 @@ Other legitimate differences seen in this run:
   genuinely different board (table below).
 * **Things Mesen does not emulate by default:** PPU warm-up (`RestrictPpuAccessOnFirstFrame` off; our `Ppu.EmulateWarmup` is off by
   default too), OAM decay, OAM row corruption.
+
+## MesenCE 2.2.1 as the reference (December 2026)
+
+The reference was switched from Mesen 2.1.1 to **MesenCE 2.2.1**, the community fork (github.com/nesdev-org/MesenCE, tag `2.2.1`,
+June 2026; same `--testrunner`, same portable `settings.json`). Against it the full library at first gave only **330** identical games
+(Mesen 2.1.1: 550); 222 games went from identical to diverged (214 screen only, 8 RAM). Two MesenCE changes explain almost all of them:
+
+1. **Delayed `$2007` accesses (PPU DATA state machine).** 100thCoin's commits `4adc78cc` ("Various accuracy improvements", read buffer
+   refilled later), `eb334d9f` ("Added a State Machine for PPUDATA Writes": `_ppuMemoryDataWriteStateMachine = 5`, the write and the
+   read are performed 5 PPU cycles after the register access) and `baa31e5e` (V is incremented one dot after that) in
+   `Core/NES/NesPpu.cpp` (`WriteRam`/`ReadRam`/`UpdateState`). Mesen 2.1.1 and we performed a `$2007` write at once. The difference is
+   visible whenever a game writes the palette with rendering off and V in `$3Fxx` (the PPU then outputs palette[V]): every "palette
+   streak" pixel run is 5 pixels further right in MesenCE (Adventures of Lolo frame 4, Galaga frame 3, Super Mario Bros. 3 frame 11...);
+   a few MMC3 games also see the V increment's A12 edge 5 dots later.
+   **Hardware evidence: MesenCE is right.** The 2C02 die (Visual 2C02) has a small state machine (SR latch + 5 D latches) that starts
+   when the CPU's `$2007` access ends (M2 falls): ALE for one PPU cycle at t2, then `/WR` at t3.1-t4.0 for a write, `/RD` at t4.0-t4.1
+   for a read (timelines in `AccuracyCoin.asm`, "$2007 Stress Test" comments; lidnariq gives the same sequence from Visual 2C02 in
+   forums.nesdev.org/viewtopic.php?t=13640: 1 7/8 px `/WR2007`, 1 1/8 px idle, 1 px ALE, 1/2 px idle, 1 px `/WR`). The read timing is
+   what AccuracyCoin's "$2007 Stress Test" measures, and our `RdDelay` (6 dots from the register access to the read, V incremented at
+   the end of that dot) already matched MesenCE's 5-counter exactly. The write pulse is half a dot earlier than the read pulse, so it
+   lands on the same dot. **Fix:** `$2007` writes now go through the same delay (`Ppu.WrDelay = RdDelay`, `DataWriteFires`), and reads
+   use the state machine with rendering off too (they used it only while rendering). Whether rendering is on, and the address, are
+   taken when the access fires. Back-to-back writes (RMW on `$2007`, 3 dots apart) are unverified on hardware (AccuracyCoin's
+   "RMW $2007 Extra Write" test is disabled, "more research required"); we land the pending write early so both writes still happen,
+   MesenCE keeps only the second.
+2. **Sprites on line 0 from stale secondary OAM.** Fiskbit's `1000562e` ("Implement accurate sprite shifters & allow sprites on
+   scanline 0") makes MesenCE fetch and draw the sprites left in OAM2 on the pre-render line, as we already did (AccuracyCoin "Sprites On
+   Scanline 0"). Mesen initializes OAM2 from `RamPowerOnState` (all zeros in the harness config: sprite Y=0 tile 0 is in range of the
+   pre-render line, 261 & 255 - 0 = 5, so 8 copies of tile 0 row 5 appear at x=0 on line 0); our power-on OAM2 is `$FF` (no sprite).
+   84 of the 222 games differed only on row 0 of a boot frame for this reason (10-Yard Fight frame 4: x=2,3,5,6 colour `03`). Power-on
+   OAM2 contents are undefined on hardware, so this is an allowed difference: the core keeps `$FF` by default and the harness sets the new
+   `Ppu.PowerOnSecondaryOam = 0`, like it normalizes the power-on alignment.
+   We also draw the stale sprites from x = 0 on odd frames (composite 2C02, AccuracyCoin "Sprites On Scanline 0"; MesenCE's commit
+   says it does not emulate that part and is detected as an RGB PPU), so a row-0 difference on later frames is expected and
+   hardware-justified.
+
+**Classification of the 222 lost games** (from the first diverging frame of the MesenCE run, then re-run with both fixes):
+
+| cause (first difference) | games | identical after the fixes |
+|---|---:|---:|
+| palette streaks / `$2007` timing (screen, rows other than 0) | 130 | 98 |
+| row 0 only: stale OAM2 sprites on line 0 | 84 | 73 |
+| RAM (MMC3 / RAMBO-1 IRQ: stack bytes; the V increment's A12 edge moved) | 8 | 4 (Hudson's Adventure Island III, Jackie Chan, Jetsons, Super Donkey Kong 2) |
+| **total** | **222** | **175** |
+
+The 47 that still diverge are MesenCE behaviour we consider wrong or unverified:
+
+* **MesenCE 2.2.1 fails 6 AccuracyCoin tests we pass** (run headless with `--testrunner`, results read from `$0400-$04FF`):
+  "BG Serial In", "Stale Sprite Shift Regs", "Frozen OAM2 Increment", "ALE + Read", "Hybrid Addresses" and "DMC Reload Timing".
+  The single-pixel differences where rendering is re-enabled mid-line (Bubble Bobble, Superman, Solomon's Key, Bonk's Adventure,
+  Legendary Wings, Mutant Virus, Alpha Mission: one pixel, ours a stale BG shifter colour, MesenCE the backdrop) are the BG shifter
+  serial input / stale shifter behaviour those tests check.
+* **Row 0 on later frames** (11: Gun Smoke, Lemmings, Overlord, Ironsword, Slalom, Puzznic, ...): we draw the pre-render line's stale
+  sprites from x = 0 on odd frames (composite 2C02); MesenCE does not.
+* **Sprite rows on later frames** (Beauty and the Beast, Captain Skyhawk, Karate Kid, Pinball, California Games, Felix the Cat,
+  Snake's Revenge, Rolling Thunder, ...: whole sprite rows present in one emulator only, all identical with Mesen 2.1.1): MesenCE
+  rewrote sprite fetch and the sprite shifters (`1000562e`, `e33b929d`) and OAM2ADDR handling (`49eb0b33`); not traced game by game.
+* **RAM:** Wario's Woods (frame 11) and Toki (frame 1403), MMC3 IRQ timing (stack bytes), not traced yet.
+
+MesenCE's default power-on CPU/PPU alignment is unchanged from 2.1.1 (`NesConsole` / `NesCpu` start-up code untouched since the fork;
+CPU traces still line up to the cycle and dot with `MesenPpuOffset`), so the harness alignment needed no change.
 
 ## Usage
 
