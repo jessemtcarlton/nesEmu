@@ -172,12 +172,12 @@ public sealed partial class EmulatorHost
     {
         var t = Tas;
         if (t != null)
-            return new LuaMovieInfo { Mode = t.Recording ? "record" : "playback", Frame = t.Frame, Length = t.Length, Rerecords = t.Movie.Rerecords, ReadOnly = !t.Recording, Name = MoviePath ?? "" };
+            return new LuaMovieInfo { Mode = t.Recording ? "record" : "playback", Frame = t.Frame, Length = t.Length, Rerecords = t.Movie.Rerecords, ReadOnly = !t.Recording, FromSavestate = t.Movie.StartState != null, Name = MoviePath ?? "" };
         if (!Movies.Active || Movies.Movie == null) return null;
         return new LuaMovieInfo
         {
             Mode = Movies.Mode == MovieMode.Recording ? "record" : "playback", Frame = Movies.Frame, Length = Movies.Length,
-            Rerecords = Movies.Movie.Rerecords, ReadOnly = Movies.ReadOnly, Name = MoviePath ?? "",
+            Rerecords = Movies.Movie.Rerecords, ReadOnly = Movies.ReadOnly, FromSavestate = Movies.Movie.StartState != null, Name = MoviePath ?? "",
         };
     }
 }

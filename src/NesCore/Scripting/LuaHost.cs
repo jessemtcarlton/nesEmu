@@ -19,6 +19,30 @@ public class LuaEnvironment
     public virtual string RomName => "";
     /// <summary>The active movie / TAS editor project (movie.* functions), or null.</summary>
     public virtual LuaMovieInfo? Movie => null;
+    /// <summary>Saves the numbered save-state slot (savestate.saveslot, BizHawk). Returns null on success, else the reason.</summary>
+    public virtual string? SaveSlot(int slot) => "save-state slots are not available here";
+    /// <summary>Loads the numbered save-state slot (savestate.loadslot). Returns null on success, else the reason.</summary>
+    public virtual string? LoadSlot(int slot) => "save-state slots are not available here";
+    /// <summary>Source of a module for require / dofile (e.g. "x_functions" -> x_functions.lua next to the script), or null.</summary>
+    public virtual string? ReadModule(string name) => null;
+
+    /// <summary>Helper for frontends: reads <paramref name="name"/> (or name + ".lua") from <paramref name="dir"/>, refusing paths outside it.</summary>
+    public static string? ReadModuleFrom(string? dir, string name)
+    {
+        if (string.IsNullOrEmpty(dir) || string.IsNullOrWhiteSpace(name)) return null;
+        try
+        {
+            string root = Path.GetFullPath(dir);
+            foreach (var cand in new[] { name, name.Replace('.', Path.DirectorySeparatorChar) + ".lua", name + ".lua" })
+            {
+                string full = Path.GetFullPath(Path.Combine(root, cand));
+                if (!full.StartsWith(root.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) continue;
+                if (File.Exists(full)) return File.ReadAllText(full);
+            }
+        }
+        catch { }
+        return null;
+    }
 }
 
 /// <summary>
@@ -121,7 +145,7 @@ public sealed partial class LuaHost : IBusHooks
         _before.Clear(); _after.Clear(); _exit.Clear();
         _wr = _rd = Array.Empty<Hook>(); _ex = Array.Empty<Hook>();
         Array.Clear(_rw); Array.Clear(_execMask); _execCount = 0;
-        _graphs.Clear(); _states.Clear();
+        _graphs.Clear(); _states.Clear(); ResetCompat();
         _padMask = _padBits = 0;
         UpdateHooks();
         bool wasRunning = Running;
@@ -152,6 +176,7 @@ public sealed partial class LuaHost : IBusHooks
         if (_script == null) return input;
         _used = 0; _frameIndex++;
         if (!_persist) _draw.Clear();
+        CompatBeforeFrame();
         foreach (var f in _before.ToArray()) { if (_script == null) break; CallFn(f); }
         if (_padMask != 0)
         {
@@ -170,7 +195,9 @@ public sealed partial class LuaHost : IBusHooks
     public void AfterFrame()
     {
         if (_script == null) return;
+        CompatAfterFrame();
         foreach (var f in _after.ToArray()) { if (_script == null) break; CallFn(f); }
+        RunGuiFn();
         if (_script != null) RunMain();
         Publish();
     }

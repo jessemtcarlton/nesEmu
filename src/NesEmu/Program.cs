@@ -533,7 +533,10 @@ static class Program
             Shot(v, v.GetType().Name.Replace("ViewerForm", "").Replace("Form", "").ToLowerInvariant());
         foreach (var v in form.OpenViewers.ToList()) v.Close();
         // dialogs (layout at the current DPI); shown modeless, nothing applied
-        foreach (var (dlg, name) in new (Form, string)[] { (new DisplayDialog(form.GameView.Options, _ => { }), "display-dialog"), (new CheatsForm(host), "cheats") })
+        CheatDbForm cheatDb;
+        using (var cf = new CheatsForm(host)) cheatDb = cf.CreateDatabaseForm();
+        Console.WriteLine("selftest: cheat database match: " + cheatDb.MatchSummary);
+        foreach (var (dlg, name) in new (Form, string)[] { (new DisplayDialog(form.GameView.Options, _ => { }), "display-dialog"), (new CheatsForm(host), "cheats"), (cheatDb, "cheat-database") })
         {
             dlg.StartPosition = FormStartPosition.Manual;
             dlg.Show(form);

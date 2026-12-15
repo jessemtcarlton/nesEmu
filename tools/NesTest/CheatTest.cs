@@ -102,6 +102,19 @@ static class CheatTest
         var sd2 = new CheatSet(); sd2.LoadText(sd.ToText());
         Check(sd2.Items.Count == 1 && sd2.Items[0].Description == "my description here" && !sd2.Items[0].Enabled, "description/enabled round trip");
 
+        // multi-code cheats ('+'-joined): all parts apply, one enable flag, text round trip
+        var multi = nes.Cheats.Add("0020=11+0021=22+" + CheatSet.EncodeGameGenie(0x8400, 0x77), "multi");
+        Check(multi.Parts?.Length == 3, "multi-code cheat has 3 parts");
+        nes.RunFrame();
+        Check(nes.Ram[0x20] == 0x11 && nes.Ram[0x21] == 0x22 && nes.CpuRead(0x8400) == 0x77, "multi-code parts all apply");
+        multi.Enabled = false; nes.Cheats.Changed();
+        Check(nes.CpuRead(0x8400) == rom[16 + 0x400], "disabling a multi-code cheat disables every part");
+        var ms = new CheatSet(); ms.LoadText(nes.Cheats.ToText());
+        Check(ms.Items.Any(c => c.Parts?.Length == 3 && c.Description == "multi" && !c.Enabled), "multi-code text round trip");
+        Check(!CheatSet.TryParse("0020=11+ZZZZ", out _, out _), "multi-code with a bad part is rejected");
+
+        ImportTests();
+
         // state independence: cheats must not alter save-state bytes
         var s1 = nes.SaveState();
         nes.Cheats.Items.Clear(); nes.Cheats.Changed();
@@ -110,6 +123,89 @@ static class CheatTest
 
         Console.WriteLine(_fail == 0 ? "cheattest: all checks passed" : $"cheattest: {_fail} FAILURES");
         return _fail == 0 ? 0 : 1;
+    }
+
+    static void ImportTests()
+    {
+        // ---- RetroArch .cht
+        string cht = @"cheats = 6
+
+cheat0_desc = ""Infinite Time""
+cheat0_code = ""05EE:09+05EF:09+05F0:09""
+cheat0_enable = false
+
+cheat1_desc = ""Invincible""
+cheat1_code = ""SXIOPO""
+cheat1_enable = true
+
+cheat2_desc = ""ROM patch""
+cheat2_code = ""C123?05:EA""
+cheat2_enable = false
+
+cheat3_desc = ""Broken""
+cheat3_code = ""*ZZZZZZ""
+cheat3_enable = false
+
+cheat4_address = ""816""
+cheat4_big_endian = ""false""
+cheat4_cheat_type = ""1""
+cheat4_code = """"
+cheat4_desc = ""Infinite lives""
+cheat4_enable = ""false""
+cheat4_handler = ""1""
+cheat4_memory_search_size = ""4""
+cheat4_repeat_count = ""1""
+cheat4_value = ""772""
+
+cheat5_desc = ""Bits""
+cheat5_address = ""16""
+cheat5_memory_search_size = ""0""
+cheat5_value = ""1""
+";
+        Check(CheatImport.IsRetroArch(cht), "RetroArch format detected");
+        var r = CheatImport.Parse(cht);
+        Check(r.Cheats.Count == 4 && r.Skipped == 2, $"RetroArch import: {r.Summary} ({string.Join("; ", r.Notes)})");
+        if (r.Cheats.Count == 4)
+        {
+            var t = r.Cheats[0];
+            Check(t.Description == "Infinite Time" && t.Parts?.Length == 3 && t.Parts.All(p => p.Kind == CheatKind.Ram) && t.Parts[2].Address == 0x5F0 && !t.Enabled,
+                "'+'-joined RAM codes -> one multi-code RAM cheat: " + t.Code);
+            Check(r.Cheats[1].Code == "SXIOPO" && r.Cheats[1].Enabled, "Game Genie entry keeps enable flag");
+            Check(r.Cheats[2].Kind == CheatKind.Rom && r.Cheats[2].Compare == 5 && r.Cheats[2].Address == 0xC123, "AAAA?CC:VV ROM code");
+            var l = r.Cheats[3];
+            Check(l.Parts?.Length == 2 && l.Parts[0].Address == 0x330 && l.Parts[0].Value == 0x04 && l.Parts[1].Address == 0x331 && l.Parts[1].Value == 0x03,
+                "RetroArch handler-1 16-bit RAM cheat (816 = $0330, 772 = $0304 little endian): " + l.Code);
+        }
+
+        // ---- pasted lists (GameHacking.org style)
+        string list = @"Infinite lives  SZKZGZVG
+Start on world 8 - AAAAAA
+0035:09 Max power
+00075509
+Keep powerups
+SXIOPO
+SXIOPO
+GOSSIP
+
+never mind this text
+8123:ZZ
+Kisses everyone
+";
+        var p = CheatImport.ParseList(list);
+        Check(p.Cheats.Count == 5, $"list import count: {p.Summary}: " + string.Join(" | ", p.Cheats.Select(c => c.Code + "=" + c.Description)));
+        if (p.Cheats.Count == 5)
+        {
+            Check(p.Cheats[0].Code == "SZKZGZVG" && p.Cheats[0].Description == "Infinite lives", "description before code");
+            Check(p.Cheats[1].Code == "AAAAAA" && p.Cheats[1].Description == "Start on world 8", "description with dash separator");
+            Check(p.Cheats[2].Kind == CheatKind.Ram && p.Cheats[2].Address == 0x35 && p.Cheats[2].Value == 9 && p.Cheats[2].Description == "Max power", "PAR-style AAAA:VV below $8000 -> RAM, description after");
+            Check(p.Cheats[3].Kind == CheatKind.Ram && p.Cheats[3].Address == 0x755 && p.Cheats[3].Value == 9, "PAR 00AAAAVV -> RAM $0755=09");
+            Check(p.Cheats[4].Parts?.Length == 3 && p.Cheats[4].Description == "Keep powerups", "description line + following code lines -> one multi-code cheat");
+            Check(p.Cheats.All(c => !c.Enabled), "pasted cheats are not enabled");
+        }
+        Check(p.Skipped == 3, "skipped lines counted (" + p.Skipped + "): " + string.Join("; ", p.Notes));
+        Check(CheatImport.TryParseCode("00350009", out var par, out _) && par!.Address == 0x35 && par.Value == 9, "PAR AAAA00VV form (0035 00 09)");
+        Check(CheatImport.TryParseCode("sxi-opo", out var dash, out _) && dash!.Code == "SXIOPO", "Game Genie with dash");
+        Check(!CheatImport.TryParseCode("2002:01", out _, out _), "PPU register code rejected");
     }
 
     static void Decode(string code, int addr, int val, int cmp)

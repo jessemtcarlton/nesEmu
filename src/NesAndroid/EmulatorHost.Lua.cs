@@ -20,6 +20,17 @@ public sealed unsafe partial class EmulatorHost
         public override int SpeedPercent { get => _h.SpeedPercent; set => _h.SpeedPercent = value; }
         public override string RomName => _h.RomName ?? "";
         public override string? StateLoadBlocked() => _h.Movies.Active ? "not available while a movie is recording or playing" : null;
+        public override string? SaveSlot(int slot)
+        {
+            if (slot < 0 || slot > 9) return "slots are 0-9";
+            try { _h.SaveState(slot); return null; } catch (Exception ex) { return ex.Message; }
+        }
+        public override string? LoadSlot(int slot)
+        {
+            if (slot < 0 || slot > 9) return "slots are 0-9";
+            if (StateLoadBlocked() is { } why) return why;
+            try { return _h.LoadState(slot) ? null : "slot " + slot + " is empty"; } catch (Exception ex) { return ex.Message; }
+        }
         public override void StateLoaded()
         {
             _h.ResetRewind();

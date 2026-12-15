@@ -13,7 +13,9 @@ scripts are easy to adapt. Engine: [MoonSharp](https://www.moonsharp.org/) (pure
 
 Scripts shipped here: `smb_hud.lua` (Super Mario Bros.: position/speed/timer, the game's own enemy hitboxes, graphs),
 `ram_watch.lua` (configurable labelled RAM list with change highlighting), `input_display.lua` (controller),
-`sprite_boxes.lua` (every OAM sprite boxed and numbered, 8-per-scanline overload markers).
+`sprite_boxes.lua` (every OAM sprite boxed and numbered, 8-per-scanline overload markers),
+`bizhawk_style_smb.lua` (a BizHawk-style script: `mainmemory`, `event.onframeend`, `gui.drawText/drawBox`, `joypad.get()["P1 A"]`),
+`fceux_style_smb.lua` (a classic FCEUX-style script: `FCEU.frameadvance`, `AND`/`SHIFT`, `gui.register`, `gui.drawbox`, lag counter).
 
 ## Execution model
 
@@ -48,7 +50,7 @@ Addresses are CPU addresses (`memory.*` uses side-effect-free peeks) unless note
 
 **memory**: `readbyte(a)`, `readbytesigned(a)`, `readword(a)` (little endian), `readwordsigned`, `readwordbe`, `readdword`, `readbyterange(a, len)` (table, 1-based),
 `writebyte(a, v)`, `writeword(a, v)`, `writebyterange(a, table)`; BizHawk aliases `read_u8 read_s8 read_u16_le write_u8 ...`; `getregister(name)`/`setregister`.
-Hooks: `registerwrite(a, [len,] fn)`, `registerread(a, [len,] fn)` call `fn(addr, value)` right after the access;
+Hooks: `registerwrite(a, [len,] fn)`, `registerread(a, [len,] fn)` call `fn(addr, size, value)` (FCEUX order; size is always 1) right after the access;
 `registerexec(a, [len,] fn)` calls `fn(addr)` before the instruction at `addr` executes. Pass `nil` instead of `fn` to remove the hooks for that range.
 (`memory.writebyte` pokes RAM / PRG RAM like the debugger; it does not trigger write hooks and cannot change ROM.)
 
@@ -88,9 +90,40 @@ Colors: `"red"` (names: black white red green lime blue yellow cyan magenta oran
 * Text is the embedded 5x7 pixel font (not a vector font), rendered by the shared core rasterizer, so desktop, Android and `luashot` match exactly.
   Rects, text and pixels snap to the output pixel grid; lines and circles are anti-aliased. Text is not drawn with FCEUX's exact 8x8 glyph metrics (advance 6, line height 8 font pixels).
 * `gui.text(x, y, s, fg, bg)`: `bg` is an outline colour (FCEUX's behaviour is similar); use `gui.textbox` for a background box.
-* Write/read hook callbacks get `(addr, value)` (value written/read) rather than FCEUX's `(addr, size, value)`; they cannot replace the value.
+* Write/read hook callbacks get FCEUX's `(addr, size, value)` (`memory.register*`) or BizHawk's `(addr, value, flags)` (`event.onmemory*`); they cannot replace the value.
 * `memory.readbyterange` returns a table (FCEUX returns a string).
-* `joypad.set` is per-frame; there is no `input.get`/mouse API, no `rom.*`, `movie.*`, `sound.*`, `emu.softreset`, memory domains or `emu.registerreset`.
-* `savestate.*` is in-memory only (no slot files, no `savestate.object` from disk).
+* `joypad.set` is per-frame. `input.get()` / `input.getmouse()` exist but report no mouse or keyboard (always 0 / false); no `emu.registerreset`.
+* `savestate.create/save/load` are in-memory; `savestate.saveslot(n)` / `loadslot(n)` use the emulator's real slots 0-9 (desktop and Android).
 * All callbacks run synchronously on the emulation thread; `emu.frameadvance()` is only valid in the main body, not in callbacks.
 * Drawing made in `registerbefore`, hooks and `registerafter` callbacks belongs to the frame being emulated and is shown with it.
+
+## BizHawk and FCEUX compatibility
+
+Common scripts written for BizHawk or FCEUX run unchanged through aliases and small shims:
+
+| table | supported |
+|---|---|
+| `mainmemory` (BizHawk, the 2 KB "RAM" domain) | `read_u8 read_s8 read_u16_le/_be read_s16_le/_be read_u24_le/_be read_s24_* read_u32_le/_be read_s32_*`, matching `write_*`, `readbyte`, `writebyte`, `readbyterange(a, n)` (**zero-based** table, as in BizHawk), `writebyterange(t)`, `getname()`, `getcurrentmemorydomainsize()` |
+| `memory` (BizHawk names) | the same `read_*` / `write_*` on the current domain (default `"System Bus"`), optional last argument = domain name; `usememorydomain(name)`, `getcurrentmemorydomain()`, `getcurrentmemorydomainsize()`, `getmemorydomainsize(name)`, `getmemorydomainlist()`, `read_bytes_as_array`. Domains: `RAM`, `System Bus`, `WRAM` (also `Battery RAM` / `PRG RAM`; $6000-$7FFF), `PPU Bus`, `CIRAM (nametables)`, `PALRAM`, `OAM` (read/write) and `PRG ROM` (read-only). FCEUX names (`readbyte`, `readword`, `readbyterange` 1-based...) always use the CPU bus |
+| `event` | `onframestart`, `onframeend`, `oninputpoll` (= frame start), `onexit`, `onsavestate`/`onloadstate` (script-initiated saves/loads), `onmemorywrite/onmemoryread/onmemoryexecute(fn, [addr], [name], [domain])` (nil address = every address; callbacks get `(addr, value, flags)`), `onmemoryexecuteany`, `unregisterbyid(id)`, `unregisterbyname(name)`; every `on*` returns an id |
+| `emu` | `frameadvance`, `yield` (= frameadvance), `framecount`, `lagcount`, `islagged`/`lagged`, `setislagged`/`setlagflag` (a frame without a $4016/$4017 read is a lag frame), `getsystemid()` = "NES", `getdisplaytype`, `totalexecutedcycles`, `softreset`, `poweron`; `limitframerate`, `minimizeframeskip`, `setrenderplanes`, `frameskip` are accepted and ignored. `FCEU` is an alias of `emu` |
+| `client` | `pause`, `unpause`, `togglepause`, `ispaused`, `screenwidth`/`bufferwidth` (256), `screenheight`/`bufferheight` (240), `speedmode(percent)`, `getversion`, `reboot_core`; a few window/padding setters are accepted and ignored |
+| `console` | `log(...)` / `writeline(...)` (tables printed as `"key": value` lines), `write`, `clear` |
+| `joypad` | `get()` -> `{["P1 A"]=..., ["P1 Up"]=..., ["P2 Start"]=...}`; `get(port)` / `read(port)` -> `A B Select Start Up Down Left Right` (plus FCEUX lower-case keys); `set(buttons, [port])` (BizHawk order, keys may be `"P1 A"`) or `set(port, buttons)` (FCEUX order); `getdown`, `getup` |
+| `gui` (BizHawk) | `drawText`/`drawString(x, y, msg, [fore], [back], [size], [family], [style], [halign], [valign])`, `pixelText`, `drawBox(x1, y1, x2, y2, [line], [bg])`, `drawRectangle(x, y, w, h, [line], [bg])`, `drawLine`, `drawPixel`, `drawEllipse` (drawn as a circle of the mean radius), `drawPolygon(points, [dx], [dy], [line])` (outline), `drawAxis`, `clearGraphics`, `addmessage`, `use_surface("client"\|"emucore")`, `text(x, y, msg, [color], [anchor])` (anchor = `topleft` ... -> anchored HUD text). `drawImage` / `drawImageRegion` are ignored (scripts cannot read image files; a note is printed once) |
+| `gui` (FCEUX) | `drawbox`, `drawline`, `drawpixel`, `drawtext`, `transparency(0-4)`, `register(fn)` (drawing function called after every frame), `popup` (prints), colours `"P00"`-`"P3F"` (NES palette) and FCEUX's partial `"#RRGGB"`-style hex rule, `""` = transparent |
+| `savestate` | `saveslot(n)`, `loadslot(n)` (real slots 0-9), `registersave(fn)`, `registerload(fn)`; `memorysavestate.savecorestate()` -> id, `loadcorestate(id)`, `removestate(id)`, `clearstatesfromram()` |
+| `bizstring` | `hex binary octal trim toupper tolower replace substring remove contains startswith endswith pad_start pad_end split` |
+| FCEUX globals / Lua 5.1 | `AND OR XOR BIT SHIFT`, `math.mod`, `table.getn`, `table.maxn`, lenient `table.remove` (out-of-range = nil), `loadstring`/`load` (from strings), `require` / `dofile` of `.lua` files **in the script's own folder** (desktop and `luashot`; e.g. FCEUX's `x_functions.lua`) |
+| stubs | `movie.*` (no movie: `active()` false, `mode()` nil, `framecount()` = emulator frame), `input.get()` (no mouse), `zapper.read()` (aim / trigger), `sound.get()` (FCEUX layout: `rp2a03.square1/square2/triangle/noise/dpcm` with volume, frequency, midikey, duty, regs, dmc fields), `rom.readbyte(offset)` (file offset incl. the 16-byte header), `rom.gethash()` |
+
+Not supported: `forms.*` and other BizHawk window/UI tables (`client.*` beyond the list above, `tastudio`, `userdata`, `comm`, `nds`...),
+FCEUX's `iup` / `auxlib` GUI toolkit and `gd` images, `io.*` / `os.execute` (sandbox), `taseditor`, real `movie.*` control.
+
+Tested with FCEUX's bundled example scripts (from github.com/TASEmulators/fceux `output/luaScripts`, not included here):
+SMB-Snow, SMB-Lives&HPDisplay, SMB-Jetpack (needs `x_functions.lua` next to it), SMB-AreaScrambler, SMB-Mouse, SMB3-RainbowRiding,
+SMB2U, MegamanII-LaserEyes, Excitingbike (+ speedometer), Gradius-BulletHell, BoulderDash_AmoebaAI, BugsBunnyBirthdayBlowout,
+PunchOutStats / Training / Challenge, TeenageMutantNinjaTurtles, NightmareElmStreet-4Player, tetris, ButtonCount, CustomLagIndicator_RvT,
+ShowPalette, Sprites, SpritesSimple, SoundDisplay, SoundDisplay2, scrolling-pitch-display, AVI-HeadsUpDisplay, Subtitler, ZapperDisplay,
+Rewinder and Multitrack run. Scripts that need `iup`/`auxlib` (SMB-HitBoxes, MemoryWatch, Registerfind, Luabot, the GUI examples) or `io.open`
+(SMB-CompetitionRecorder, Multitrack2) do not.

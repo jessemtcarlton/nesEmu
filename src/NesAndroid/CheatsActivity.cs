@@ -1,4 +1,5 @@
 using Android.App;
+using Android.Content;
 using Android.Content.PM;
 using Android.Graphics;
 using Android.OS;
@@ -22,6 +23,8 @@ public class CheatsActivity : Activity
     LinearLayout _list = null!;
     EditText _code = null!, _desc = null!;
     TextView _status = null!;
+    LinearLayout _tools = null!;
+    const int RequestImport = 7101;
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
@@ -74,8 +77,21 @@ public class CheatsActivity : Activity
         bottom.AddView(done, new LinearLayout.LayoutParams(0, -2, 1f));
         root.AddView(bottom, new LinearLayout.LayoutParams(-1, -2) { TopMargin = p4 });
 
+        var tools = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
+        var import = UiUtil.Btn(this, "Import .cht");
+        import.Click += (_, _) => PickFile();
+        var paste = UiUtil.Btn(this, "Paste list");
+        paste.Click += (_, _) => PasteDialog();
+        var browse = UiUtil.Btn(this, "Cheat database");
+        browse.Click += (_, _) => BrowseDatabase();
+        tools.AddView(browse, new LinearLayout.LayoutParams(0, -2, 1f) { RightMargin = p4 });
+        tools.AddView(import, new LinearLayout.LayoutParams(0, -2, 1f) { RightMargin = p4 });
+        tools.AddView(paste, new LinearLayout.LayoutParams(0, -2, 1f));
+        _tools = tools;
+        root.AddView(tools, new LinearLayout.LayoutParams(-1, -2) { TopMargin = p4 });
+
         SetContentView(frame);
-        if (_host == null || !_host.IsLoaded) { _status.Text = "Load a ROM first."; add.Enabled = false; }
+        if (_host == null || !_host.IsLoaded) { _status.Text = "Load a ROM first."; add.Enabled = false; import.Enabled = false; paste.Enabled = false; browse.Enabled = false; }
         Refill();
     }
 
@@ -120,12 +136,146 @@ public class CheatsActivity : Activity
     void AddCheat()
     {
         if (_host == null) return;
-        if (!CheatSet.TryParse(_code.Text ?? "", out var c, out var err)) { _status.Text = err; return; }
+        if (!CheatImport.TryParseCode(_code.Text ?? "", out var c, out var err)) { _status.Text = err; return; }
         _status.Text = "";
         c!.Description = (_desc.Text ?? "").Trim();
         lock (_host.EmuLock) _host.Nes.Cheats.Items.Add(c);
         _host.CheatsChanged();
         _code.Text = ""; _desc.Text = "";
         Refill();
+    }
+
+    /// <summary>Adds imported cheats (not enabled unless the file says so; duplicates skipped) and shows a summary.</summary>
+    void AddImported(CheatImportResult r, string source)
+    {
+        if (_host == null) return;
+        int added;
+        lock (_host.EmuLock) added = _host.Nes.Cheats.AddNew(r.Cheats);
+        _host.CheatsChanged();
+        Refill();
+        int dup = r.Cheats.Count - added;
+        _status.Text = $"{source}: {added} imported" + (dup > 0 ? $", {dup} already listed" : "") + $", {r.Skipped} skipped.";
+    }
+
+    void PickFile()
+    {
+        var intent = new Intent(Intent.ActionOpenDocument);
+        intent.AddCategory(Intent.CategoryOpenable);
+        intent.SetType("*/*");
+        try { StartActivityForResult(intent, RequestImport); }
+        catch (Exception ex) { _status.Text = "Cannot open file picker: " + ex.Message; }
+    }
+
+    protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
+    {
+        base.OnActivityResult(requestCode, resultCode, data);
+        if (requestCode != RequestImport || resultCode != Result.Ok || data?.Data == null) return;
+        try
+        {
+            using var s = ContentResolver!.OpenInputStream(data.Data) ?? throw new IOException("Cannot open file");
+            using var r = new StreamReader(s);
+            string text = r.ReadToEnd();
+            AddImported(CheatImport.Parse(text), data.Data.LastPathSegment ?? "File");
+        }
+        catch (Exception ex) { _status.Text = "Import failed: " + ex.Message; }
+    }
+
+    void PasteDialog()
+    {
+        var et = new EditText(this) { Hint = "Paste codes: one per line, description before or after (Game Genie, AAAA:VV, AAAA=VV, PAR 00AAAAVV)" };
+        et.SetMinLines(6);
+        et.Gravity = GravityFlags.Top | GravityFlags.Start;
+        et.InputType = InputTypes.ClassText | InputTypes.TextFlagMultiLine | InputTypes.TextFlagNoSuggestions;
+        try
+        {
+            var cm = GetSystemService(ClipboardService) as Android.Content.ClipboardManager;
+            var clip = cm?.PrimaryClip;
+            if (clip != null && clip.ItemCount > 0)
+            {
+                string t = clip.GetItemAt(0)?.CoerceToText(this) ?? "";
+                if (CheatImport.Parse(t).Cheats.Count > 0) et.Text = t; // prefill only when the clipboard holds codes
+            }
+        }
+        catch { }
+        new AlertDialog.Builder(this)!
+            .SetTitle("Paste cheat list")!
+            .SetView(et)!
+            .SetPositiveButton("Import", (_, _) => AddImported(CheatImport.Parse(et.Text ?? ""), "Pasted list"))!
+            .SetNegativeButton("Cancel", (_, _) => { })!
+            .Show();
+    }
+
+    // ------------------------------------------------------------------ built-in cheat database (libretro-database, CC-BY-SA 4.0)
+
+    List<CheatDatabase.MatchResult>? _matches;
+
+    void BrowseDatabase()
+    {
+        if (_host == null) return;
+        _matches ??= CheatDatabase.Match(_host.RomName, _host.GameTitle, _host.Nes.Cart?.Path);
+        if (_matches.Count > 0) ShowGameCheats(_matches[0].Game);
+        else PickGame();
+    }
+
+    /// <summary>Checkbox list of one database game's cheats; "Add" appends the checked ones (disabled).</summary>
+    void ShowGameCheats(CheatDbGame game)
+    {
+        var cheats = CheatDatabase.Cheats(game);
+        var labels = cheats.Select(c => (c.Description.Length > 0 ? c.Description : "(no description)") + "  [" + c.Code + "]").ToArray();
+        var chosen = new bool[cheats.Count];
+        new AlertDialog.Builder(this)!
+            .SetTitle(game.Name + " (" + cheats.Count + ")")!
+            .SetMultiChoiceItems(labels, chosen, (_, e) => chosen[e.Which] = e.IsChecked)!
+            .SetPositiveButton("Add checked", (_, _) =>
+            {
+                var r = new CheatImportResult();
+                for (int i = 0; i < cheats.Count; i++) if (chosen[i]) r.Cheats.Add(cheats[i]);
+                AddImported(r, "Cheat database");
+            })!
+            .SetNeutralButton("Other game...", (_, _) => PickGame())!
+            .SetNegativeButton("Cancel", (_, _) => { })!
+            .Show();
+    }
+
+    /// <summary>Search box + game list (best name matches first when the box is empty).</summary>
+    void PickGame()
+    {
+        float d = Resources!.DisplayMetrics!.Density;
+        var box = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical };
+        box.SetPadding((int)(12 * d), (int)(8 * d), (int)(12 * d), 0);
+        var search = new EditText(this) { Hint = "Search all games" };
+        search.SetSingleLine(true);
+        var list = new ListView(this);
+        box.AddView(search, new LinearLayout.LayoutParams(-1, -2));
+        box.AddView(list, new LinearLayout.LayoutParams(-1, (int)(360 * d)));
+        var games = new List<CheatDbGame>();
+        var adapter = new ArrayAdapter<string>(this, Android.Resource.Layout.SimpleListItem1, new List<string>());
+        list.Adapter = adapter;
+        void Fill()
+        {
+            string q = (search.Text ?? "").Trim();
+            games.Clear();
+            if (q.Length == 0 && _matches is { Count: > 0 }) games.AddRange(_matches.Take(30).Select(m => m.Game));
+            else games.AddRange(CheatDatabase.Search(q, 300));
+            adapter.Clear();
+            adapter.AddAll(games.Select(g => g.Name).ToList());
+            adapter.NotifyDataSetChanged();
+        }
+        Fill();
+        search.TextChanged += (_, _) => Fill();
+        var dlg = new AlertDialog.Builder(this)!
+            .SetTitle("Cheat database")!
+            .SetMessage("Cheats from libretro-database (CC-BY-SA 4.0)")!
+            .SetView(box)!
+            .SetNegativeButton("Cancel", (_, _) => { })!
+            .Create()!;
+        list.ItemClick += (_, e) =>
+        {
+            if (e.Position < 0 || e.Position >= games.Count) return;
+            var g = games[e.Position];
+            dlg.Dismiss();
+            ShowGameCheats(g);
+        };
+        dlg.Show();
     }
 }

@@ -1,0 +1,17 @@
+NES cheat database (nes-cheats.txt.gz)
+======================================
+
+Contains data from libretro-database.
+
+Source:   https://github.com/libretro/libretro-database
+          folder cht/Nintendo - Nintendo Entertainment System
+          commit 78e7c2022fae3416dd02092ebe3c8b317f389998 (2026-12-13), downloaded 2026-12-15
+Licence:  Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+          https://creativecommons.org/licenses/by-sa/4.0/
+Authors:  the libretro-database contributors (see the repository history)
+
+Changes made: the .cht files were concatenated into one gzip-compressed text file, each file preceded by a line
+"#@file <original file name>", line endings normalised to LF. The "(Rumbles)" files (rumble triggers, not cheats)
+were left out. The cheat text itself is unchanged. This bundle is distributed under the same licence (CC BY-SA 4.0).
+
+To regenerate: NesTest chtdbgen "<libretro-database>/cht/Nintendo - Nintendo Entertainment System" nes-cheats.txt.gz "<source note>"

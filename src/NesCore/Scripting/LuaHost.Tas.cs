@@ -2,7 +2,7 @@ using MoonSharp.Interpreter;
 
 namespace NesCore.Scripting;
 
-/// <summary>What a script sees of the active movie (FCEUX / BizHawk movie.* functions). Null members = no movie.</summary>
+/// <summary>What a script sees of the active movie (FCEUX / BizHawk movie.* functions).</summary>
 public sealed class LuaMovieInfo
 {
     /// <summary>"record", "playback" or "" (no movie).</summary>
@@ -10,10 +10,12 @@ public sealed class LuaMovieInfo
     public int Frame, Length;
     public uint Rerecords;
     public bool ReadOnly;
+    public bool FromSavestate;
     public string Name = "";
 }
 
-// TAS functions: emu.lagged(), emu.lagcount(), emu.setlagflag()-free read side, movie.* basics. Kept apart from LuaHost.Api.cs.
+// TAS functions: the lag counter of the core (Nes.LagFrame / Nes.LagCount, part of save states, the same values as the OSD) and
+// movie.* with FCEUX and BizHawk names. Registered after LuaHost.Api.cs / LuaHost.Compat.cs, so these are the only definitions.
 public sealed partial class LuaHost
 {
     void RegisterTas(Table g)
@@ -21,22 +23,33 @@ public sealed partial class LuaHost
         var emu = g.Get("emu").Table ?? NewTable();
         g["emu"] = emu;
         Fn(emu, "lagged", a => B(_nes.LagFrame));
-        Fn(emu, "islagged", a => B(_nes.LagFrame));
+        emu["islagged"] = emu["lagged"];
         Fn(emu, "lagcount", a => D(_nes.LagCount));
+        Fn(emu, "setlagflag", a => { _nes.LagFrame = a[0].CastToBool(); return DynValue.Nil; });
+        emu["setislagged"] = emu["setlagflag"];
+        if (g.Get("FCEU").Type == DataType.Table && !ReferenceEquals(g.Get("FCEU").Table, emu))
+            foreach (var n in new[] { "lagged", "islagged", "lagcount", "setlagflag", "setislagged" }) g.Get("FCEU").Table[n] = emu[n];
 
-        var t = g.Get("movie").Table ?? NewTable();
+        var t = NewTable();
         g["movie"] = t;
         LuaMovieInfo M() => _env.Movie ?? new LuaMovieInfo();
-        Fn(t, "active", a => B(M().Mode.Length > 0));
-        Fn(t, "isloaded", a => B(M().Mode.Length > 0));
-        Fn(t, "mode", a => M().Mode.Length > 0 ? DynValue.NewString(M().Mode) : DynValue.Nil);
-        Fn(t, "framecount", a => D(M().Mode.Length > 0 ? M().Frame : _nes.Ppu.FrameCount));
+        bool Active() => M().Mode.Length > 0;
+        Fn(t, "active", a => B(Active()));
+        t["isloaded"] = t["active"];
+        Fn(t, "ispoweron", a => B(Active() && !M().FromSavestate));
+        Fn(t, "isfromsavestate", a => B(Active() && M().FromSavestate));
+        Fn(t, "mode", a => Active() ? DynValue.NewString(M().Mode) : DynValue.Nil);
+        Fn(t, "framecount", a => D(Active() ? M().Frame : _nes.Ppu.FrameCount));
         Fn(t, "length", a => D(M().Length));
+        t["getlength"] = t["length"];
         Fn(t, "rerecordcount", a => D(M().Rerecords));
-        Fn(t, "getrerecordcount", a => D(M().Rerecords));
+        t["getrerecordcount"] = t["rerecordcount"];
+        Fn(t, "rerecordcounting", a => DynValue.Nil);
         Fn(t, "readonly", a => B(M().ReadOnly));
-        Fn(t, "getreadonly", a => B(M().ReadOnly));
+        t["getreadonly"] = t["readonly"];
         Fn(t, "name", a => DynValue.NewString(M().Name));
-        Fn(t, "filename", a => DynValue.NewString(M().Name));
+        t["getname"] = t["name"]; t["filename"] = t["name"];
+        Fn(t, "stop", a => DynValue.Nil); // stopping from a script is not supported (the host owns the movie)
+        t["close"] = t["stop"];
     }
 }

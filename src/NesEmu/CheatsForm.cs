@@ -11,6 +11,7 @@ public sealed class CheatsForm : Form
     readonly TextBox _desc = new() { Width = 200, PlaceholderText = "Description (optional)" };
     readonly Label _error = new() { AutoSize = true, ForeColor = Color.Firebrick, Text = "" };
     bool _loading;
+    readonly FlowLayoutPanel _row2;
 
     public CheatsForm(EmulatorHost host)
     {
@@ -37,23 +38,33 @@ public sealed class CheatsForm : Form
         var remove = new Button { Text = "Remove", AutoSize = true };
         remove.Click += (_, _) => RemoveSelected();
         var close = new Button { Text = "Close", AutoSize = true, DialogResult = DialogResult.OK };
+        var import = new Button { Text = "Import .cht...", AutoSize = true };
+        import.Click += (_, _) => ImportFile();
+        var paste = new Button { Text = "Paste list...", AutoSize = true };
+        paste.Click += (_, _) => PasteList();
+        var browse = new Button { Text = "Browse cheat database...", AutoSize = true };
+        browse.Click += (_, _) => BrowseDatabase();
         _code.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; AddCheat(); } };
         _desc.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; AddCheat(); } };
 
         var row = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(6) };
         row.Controls.AddRange(new Control[] { new Label { Text = "Code:", AutoSize = true, Margin = new Padding(0, 6, 0, 0) }, _code, _desc, add, remove, close });
+        var row2 = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(6, 0, 6, 0) };
+        row2.Controls.AddRange(new Control[] { browse, import, paste });
+        _row2 = row2;
         var errRow = new Panel { Dock = DockStyle.Bottom, Height = 22, Padding = new Padding(8, 2, 0, 0) };
         errRow.Controls.Add(_error);
 
         Controls.Add(_list);
         Controls.Add(errRow);
+        Controls.Add(row2);
         Controls.Add(row);
         AcceptButton = null;
         CancelButton = close;
         _list.KeyDown += (_, e) => { if (e.KeyCode == Keys.Delete) RemoveSelected(); };
         Refill();
 
-        if (!host.IsLoaded) { _code.Enabled = _desc.Enabled = add.Enabled = remove.Enabled = false; _error.Text = "Load a ROM first."; }
+        if (!host.IsLoaded) { _code.Enabled = _desc.Enabled = add.Enabled = remove.Enabled = import.Enabled = paste.Enabled = browse.Enabled = false; _error.Text = "Load a ROM first."; }
         this.AutoScale96();
     }
 
@@ -73,13 +84,57 @@ public sealed class CheatsForm : Form
 
     void AddCheat()
     {
-        if (!CheatSet.TryParse(_code.Text, out var c, out var err)) { _error.Text = err; return; }
+        if (!CheatImport.TryParseCode(_code.Text, out var c, out var err)) { _error.Text = err; return; }
         _error.Text = "";
         c!.Description = _desc.Text.Trim();
         lock (_host.EmuLock) _host.Nes.Cheats.Items.Add(c);
         _host.CheatsChanged();
         Refill();
         _code.Clear(); _desc.Clear(); _code.Focus();
+    }
+
+    /// <summary>Adds imported cheats (disabled unless the source enabled them; duplicates skipped) and shows a summary.</summary>
+    void AddImported(CheatImportResult r, string source)
+    {
+        int added;
+        lock (_host.EmuLock) added = _host.Nes.Cheats.AddNew(r.Cheats);
+        _host.CheatsChanged();
+        Refill();
+        int dup = r.Cheats.Count - added;
+        _error.ForeColor = r.Cheats.Count == 0 ? Color.Firebrick : SystemColors.ControlText;
+        _error.Text = $"{source}: {added} cheat(s) imported" + (dup > 0 ? $", {dup} already in the list" : "") + $", {r.Skipped} skipped.";
+    }
+
+    void ImportFile()
+    {
+        using var dlg = new OpenFileDialog { Filter = "Cheat files (*.cht;*.txt)|*.cht;*.txt|All files (*.*)|*.*", Title = "Import cheats (RetroArch .cht or a code list)" };
+        if (dlg.ShowDialog(this) != DialogResult.OK) return;
+        string text;
+        try { text = File.ReadAllText(dlg.FileName); }
+        catch (Exception ex) { _error.Text = "Cannot read file: " + ex.Message; return; }
+        AddImported(CheatImport.Parse(text), Path.GetFileName(dlg.FileName));
+    }
+
+    /// <summary>Names the database matcher gets for the loaded ROM: file name (or patched-game name) and the ROM inside a zip.</summary>
+    string?[] RomNames() => new[] { _host.RomName, _host.RomPath != null ? Path.GetFileName(_host.RomPath) : null, _host.Nes.Cart?.Path };
+
+    void BrowseDatabase()
+    {
+        using var f = new CheatDbForm(RomNames());
+        if (f.ShowDialog(this) != DialogResult.OK || f.Chosen.Count == 0) return;
+        var r = new CheatImportResult();
+        r.Cheats.AddRange(f.Chosen);
+        AddImported(r, "Cheat database");
+    }
+
+    /// <summary>Selftest: the database browser for the loaded ROM (shown modeless by the caller).</summary>
+    public CheatDbForm CreateDatabaseForm() => new(RomNames());
+
+    void PasteList()
+    {
+        using var f = new CheatPasteForm();
+        if (f.ShowDialog(this) != DialogResult.OK || f.Result == null) return;
+        AddImported(f.Result, "Pasted list");
     }
 
     void RemoveSelected()
@@ -89,4 +144,39 @@ public sealed class CheatsForm : Form
         _host.CheatsChanged();
         Refill();
     }
+}
+
+/// <summary>Paste box for cheat lists (GameHacking.org copies, one code per line, RetroArch .cht text) with a live preview count.</summary>
+public sealed class CheatPasteForm : Form
+{
+    readonly TextBox _text = new() { Multiline = true, ScrollBars = ScrollBars.Both, AcceptsReturn = true, AcceptsTab = true, WordWrap = false, Dock = DockStyle.Fill, Font = new Font(FontFamily.GenericMonospace, 9f) };
+    readonly Label _info = new() { AutoSize = true, Margin = new Padding(0, 6, 12, 0), Text = "Paste codes: one per line, description before or after (Game Genie, AAAA:VV, AAAA=VV, PAR 00AAAAVV)." };
+    public CheatImportResult? Result { get; private set; }
+
+    public CheatPasteForm()
+    {
+        Text = "Paste cheat list";
+        StartPosition = FormStartPosition.CenterParent;
+        ClientSize = new Size(620, 400);
+        MinimumSize = new Size(420, 240);
+        ShowInTaskbar = false;
+        var ok = new Button { Text = "Import", AutoSize = true, DialogResult = DialogResult.OK };
+        var cancel = new Button { Text = "Cancel", AutoSize = true, DialogResult = DialogResult.Cancel };
+        ok.Click += (_, _) => Result = CheatImport.Parse(_text.Text);
+        _text.TextChanged += (_, _) =>
+        {
+            var r = CheatImport.Parse(_text.Text);
+            _info.Text = _text.TextLength == 0 ? "" : r.Summary + (r.Notes.Count > 0 ? " (first: " + r.Notes[0] + ")" : "");
+        };
+        var row = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(6), FlowDirection = FlowDirection.RightToLeft };
+        row.Controls.AddRange(new Control[] { cancel, ok, _info });
+        Controls.Add(_text);
+        Controls.Add(row);
+        AcceptButton = null;
+        CancelButton = cancel;
+        this.AutoScale96();
+    }
+
+    /// <summary>Selftest: prefill the box.</summary>
+    public void SetText(string s) => _text.Text = s;
 }
