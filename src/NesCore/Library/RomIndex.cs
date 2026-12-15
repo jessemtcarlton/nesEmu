@@ -116,7 +116,7 @@ public sealed class LibraryState
 public sealed class RomIndex
 {
     public const string IndexFileName = "index.csv";
-    public static readonly string[] RomExtensions = { ".nes", ".unf", ".unif", ".fds", ".zip" };
+    public static readonly string[] RomExtensions = { ".nes", ".unf", ".unif", ".fds", ".zip", ".nsf", ".nsfe" };
     /// <summary>Known categories in display order (others found in a folder are appended).</summary>
     public static readonly string[] KnownCategories = { "Games", "_Translations", "_Homebrew", "_Asia Unlicensed", "_Arcade", "_Prototypes" };
 

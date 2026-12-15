@@ -650,6 +650,9 @@ public sealed partial class Apu
         float o = (float)(_lpY * 1.8); // full-scale mix is ~1.0 peak-to-peak after DC removal
         if (o > 1f) o = 1f; else if (o < -1f) o = -1f;
         if (DiscardOutput) return; // run-ahead speculative frame: its audio is never heard
+        float mag = o < 0 ? -o : o;
+        if (mag > _peak) _peak = mag;
+        o *= OutputGain;
         _tap?.Commit(_accN0, o);
         lock (_lock)
         {
@@ -682,6 +685,11 @@ public sealed partial class Apu
 
     /// <summary>HD pack replacement audio added to the output as it is read (null = none).</summary>
     [NonState] public HdPacks.HdAudio? HdMix;
+    /// <summary>Gain applied to the output samples after filtering (NSF player fade-out). Not part of save states.</summary>
+    [NonState] public float OutputGain = 1f;
+    [NonState] float _peak;
+    /// <summary>Largest |sample| (before <see cref="OutputGain"/>) produced since the last call; resets it. Used for silence detection.</summary>
+    public float TakePeak() { float p = _peak; _peak = 0; return p; }
 
     public void ClearAudioBuffer() { lock (_lock) { _ringHead = _ringCount = 0; } }
 

@@ -31,6 +31,9 @@ public sealed partial class Cartridge
     /// <summary>Famicom Disk System: the disk sides in compact (.fds) form; null for normal cartridges. Prg holds the BIOS.</summary>
     [NonState] public byte[][]? FdsSides;
     public bool IsFds => FdsSides != null;
+    /// <summary>NSF / NSFe music file loaded as a pseudo-cartridge (mapper <see cref="Nsf.NsfMapper"/>); null for games.</summary>
+    [NonState] public global::NesCore.Nsf.NsfFile? Nsf;
+    public bool IsNsf => Nsf != null;
     public Mapper Mapper { get; internal set; } = null!;
     /// <summary>Game-database row matching the PRG+CHR CRC32 (null = not in the database or database disabled).</summary>
     [NonState] public GameDbEntry? DbMatch;
@@ -75,7 +78,7 @@ public sealed partial class Cartridge
             try { data = RomPatcher.Apply(data, patch); patched = patchName ?? "patch"; }
             catch (InvalidDataException ex) when (auto) { warn = (patchName ?? "patch") + ": " + ex.Message; }
         }
-        var c = FdsDisk.LooksLikeDisk(data, fileName) ? FromFds(nes, data, FdsBios.Find(fileName), fileName) : FromBytes(nes, data);
+        var c = global::NesCore.Nsf.NsfFile.IsNsf(data) ? FromNsf(nes, data) : FdsDisk.LooksLikeDisk(data, fileName) ? FromFds(nes, data, FdsBios.Find(fileName), fileName) : FromBytes(nes, data);
         c.PatchedWith = patched; c.PatchWarning = warn;
         c.Image = data;
         c.Path = fileName;
@@ -94,6 +97,7 @@ public sealed partial class Cartridge
             if (e.Length > 0 && RomPatcher.IsPatchName(e.Name)) patch ??= e;
             else if (e.Length > 0 && best == null && (e.Name.EndsWith(".nes", StringComparison.OrdinalIgnoreCase)
                 || e.Name.EndsWith(".fds", StringComparison.OrdinalIgnoreCase)
+                || e.Name.EndsWith(".nsf", StringComparison.OrdinalIgnoreCase) || e.Name.EndsWith(".nsfe", StringComparison.OrdinalIgnoreCase)
                 || e.Name.EndsWith(".unf", StringComparison.OrdinalIgnoreCase) || e.Name.EndsWith(".unif", StringComparison.OrdinalIgnoreCase) || e.Name.EndsWith(".qd", StringComparison.OrdinalIgnoreCase))) best = e;
         }
         if (best == null)
@@ -123,6 +127,20 @@ public sealed partial class Cartridge
             Mirroring = MirrorMode.Vertical, FdsSides = sides, Path = path ?? "", Region = Region.Ntsc,
         };
         c.Crc = Crc32(FdsDisk.Join(sides, false));
+        c.Mapper = Mapper.Create(nes, c);
+        return c;
+    }
+
+    /// <summary>Builds the NSF pseudo-cartridge from an .nsf / .nsfe image (PAL timing for PAL-only tunes or a PAL "regn" preference).</summary>
+    public static Cartridge FromNsf(Nes nes, byte[] data, string? path = null)
+    {
+        var nsf = global::NesCore.Nsf.NsfFile.Parse(data);
+        var c = new Cartridge
+        {
+            Prg = nsf.BuildImage().Image, Chr = new byte[0x2000], ChrIsRam = true, MapperNumber = 0, PrgRamSize = 0x2000,
+            Mirroring = MirrorMode.Vertical, Path = path ?? "", Region = nsf.PrefersPal ? Region.Pal : Region.Ntsc, Nsf = nsf,
+        };
+        c.Crc = Crc32(data);
         c.Mapper = Mapper.Create(nes, c);
         return c;
     }

@@ -38,6 +38,8 @@ public sealed partial class MainForm : Form
     NametableViewerForm? _nt;
     StatusForm? _status;
     AudioViewerForm? _audio;
+    /// <summary>Player view shown instead of the game picture while an NSF is loaded (see <see cref="UpdateNsfView"/>).</summary>
+    readonly NsfPlayerView _nsfView;
     DebuggerForm? _debugger;
     CdlForm? _cdl;
     RamSearchForm? _ramSearch;
@@ -54,6 +56,9 @@ public sealed partial class MainForm : Form
 
         _display = new DisplayControl(host) { Dock = DockStyle.Fill, Options = settings.Display, ShowFps = settings.ShowFps };
         Controls.Add(_display);
+        host.NsfRepeatMode = (NesCore.Nsf.NsfRepeat)Math.Clamp(settings.NsfRepeat, 0, 2);
+        _nsfView = new NsfPlayerView(host, TogglePause, () => ShowAudio(), t => _statusLabel.Text = t) { Dock = DockStyle.Fill, Visible = false };
+        Controls.Add(_nsfView);
         BuildMenu();
         InitTas();
         InitAchievements();
@@ -87,6 +92,7 @@ public sealed partial class MainForm : Form
         _titleTimer.Start();
         FormClosing += (_, _) =>
         {
+            _settings.NsfRepeat = (int)Host.NsfRepeatMode;
             _settings.Save();
             _titleTimer.Stop();
             SyncOnExit();
@@ -476,7 +482,7 @@ public sealed partial class MainForm : Form
     // ------------------------------------------------------------------ ROMs
     void OpenDialog()
     {
-        using var dlg = new OpenFileDialog { Filter = "NES / Famicom Disk System (*.nes;*.unf;*.unif;*.fds;*.qd;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.zip|All files (*.*)|*.*", Title = "Open ROM" };
+        using var dlg = new OpenFileDialog { Filter = "NES / FDS / NSF music (*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.zip|NSF music (*.nsf;*.nsfe)|*.nsf;*.nsfe|All files (*.*)|*.*", Title = "Open ROM" };
         if (dlg.ShowDialog(this) == DialogResult.OK) OpenRom(dlg.FileName);
     }
 
@@ -518,11 +524,40 @@ public sealed partial class MainForm : Form
         _settings.Save();
         RefreshGameName();
         AutoSelectDevices();
+        UpdateNsfView();
         UpdatePauseText();
         UpdateTitle();
         _display.Invalidate();
         return true;
     }
+
+    /// <summary>Switches between the game picture and the NSF player view after a load.</summary>
+    void UpdateNsfView()
+    {
+        var p = Host.Nsf;
+        bool nsf = p != null;
+        if (nsf)
+        {
+            _nsfView.Bind(p!);
+            _nsfView.Visible = true;
+            _nsfView.BringToFront();
+            _display.Visible = false;
+            // the player needs more room than a 1x/2x game window
+            var min = this.Px(new Size(720, 520));
+            if (WindowState == FormWindowState.Normal && !_fullscreen && (ClientSize.Width < min.Width || ClientSize.Height < min.Height))
+                ClientSize = new Size(Math.Max(ClientSize.Width, min.Width), Math.Max(ClientSize.Height, min.Height));
+        }
+        else if (_nsfView.Visible)
+        {
+            _nsfView.Visible = false;
+            _display.Visible = true;
+            _display.BringToFront();
+            if (WindowState == FormWindowState.Normal && !_fullscreen) ApplyScale(_settings.Scale);
+        }
+    }
+
+    /// <summary>The NSF player view (selftest).</summary>
+    internal NsfPlayerView NsfView => _nsfView;
 
     /// <summary>Asks the user for the FDS BIOS (disksys.rom, or a .nes containing it) and copies it into the settings dir.</summary>
     bool LocateBios(bool explain)

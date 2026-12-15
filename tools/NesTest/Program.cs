@@ -11,6 +11,7 @@ using NesCore;
 //   NesTest wav <rom> <seconds> <out.wav> [--press <hex>@<from>-<to>]...   (render audio to a 16-bit mono WAV)
 //   NesTest audiotest                                               (poke expansion-audio chips, check frequencies)
 //   NesTest accuracycoin <AccuracyCoin.nes> [--quiet] [--only <name>] [--shot out.png]   (all AccuracyCoin tests)
+//   NesTest nsftest [--root <dir with testroms/>]                  (NSF/NSFe/NSF2 player: fixtures + blargg NSF builds)
 //   NesTest testsuite [--root <dir with testroms/>] [--serial]     (every machine-checkable test ROM, CI summary)
 //   NesTest ratest [--verbose]                                     (RetroAchievements runtime port vs rcheevos test vectors, hash, client)
 
@@ -87,6 +88,8 @@ return args.Length == 0 ? Usage() : args[0] switch
     "ratest" => global::NesTest.RaTest.Run(args),
     "libtest" => LibraryTest.Run(args),
     "frontendtest" => FrontendTest.Run(args),
+    "nsftest" => NsfTest.Run(args),
+    "nsfprobe" => NsfTest.Probe(args),
     "testsuite" => TestSuite.Run(args, (rom, frames) => RunBlargg(rom, frames, null)),
     _ => Usage(),
 };

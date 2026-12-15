@@ -287,7 +287,9 @@ public sealed partial class Nes
     /// <summary>Interrupt request line (active high here): APU frame/DMC IRQ or cartridge IRQ.</summary>
     public bool IrqLine => Apu.Irq || Mapper.Irq;
     /// <summary>NMI line from the PPU (CPU edge-detects it).</summary>
-    public bool NmiLine => Ppu.NmiLine;
+    public bool NmiLine => Ppu.NmiLine || ExtNmi;
+    /// <summary>Extra NMI source driven by the cartridge side (the NSF player's play interrupt for NSF2 non-returning init).</summary>
+    [NonState] public bool ExtNmi;
 
     byte ReadBus(ushort addr)
     {
@@ -303,7 +305,12 @@ public sealed partial class Nes
                     return _internalBus = (byte)((Apu.ReadStatus() & 0xDF) | (_internalBus & 0x20));
                 case 0x4016: v = (byte)((OpenBus & 0xE0) | ReadPort(0, false)); if (Vs != null) v = Vs.Read4016(v); break;
                 case 0x4017: v = (byte)((OpenBus & 0xE0) | ReadPort(1, false)); if (Vs != null) v = Vs.Read4017(v); break;
-                default: v = HdAudio != null && HdAudio.Read(addr) is int h and >= 0 ? (byte)h : OpenBus; break;
+                default:
+                {
+                    int io = addr >= 0x4018 ? Mapper.ReadIo(addr, false) : -1;
+                    v = io < 0 ? OpenBus : (byte)io;
+                    break;
+                }
             }
         }
         else if (HdAudio != null && HdAudio.Read(addr) is int h and >= 0) v = (byte)h;
@@ -336,6 +343,7 @@ public sealed partial class Nes
                 _out4016 = value; _strobePending = true; // reaches the ports at the start of the next put cycle (StartCycle)
                 Mapper.Write4016(value);
             }
+            else if (addr >= 0x4018) Mapper.WriteIo(addr, value);
             else
             {
                 Apu.WriteRegister(addr, value); // $4000-$4013, $4015, $4017 (others ignored by APU)
@@ -355,7 +363,8 @@ public sealed partial class Nes
             if (addr == 0x4015) return Apu.PeekStatus();
             if (addr == 0x4016) return (byte)((OpenBus & 0xE0) | ReadPort(0, true));
             if (addr == 0x4017) return (byte)((OpenBus & 0xE0) | ReadPort(1, true));
-            return OpenBus;
+            int io = addr >= 0x4018 ? Mapper.ReadIo(addr, true) : -1;
+            return io < 0 ? OpenBus : (byte)io;
         }
         int r = Mapper.CpuPeek(addr);
         return r < 0 ? OpenBus : (byte)r;

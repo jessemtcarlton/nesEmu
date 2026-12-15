@@ -173,6 +173,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             Nes.LoadCartridge(cart);
             AttachHdPackLocked(hdPack);
             _lastRom = (data, displayName, patch, patchName);
+            NsfAfterLoad(cart);
             ResetRewind();
             RomName = displayName;
             PatchName = patch != null ? patchName ?? "patch" : null;
@@ -518,17 +519,17 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 {
                     if (np != null && Netplay != np) continue; // disconnected meanwhile
                     // Rewind is suspended while a debugger is attached (its re-render would hit breakpoints) and during movies / netplay.
-                    if (Nes.Debugger == null && np == null && !Movies.Active && RewindTick()) { n = 0; present = true; _wasRewindAudio = true; }
+                    if (Nes.Debugger == null && np == null && !Movies.Active && Nsf == null && RewindTick()) { n = 0; present = true; _wasRewindAudio = true; }
                     else
                     {
                         if (np != null) Nes.ApplyInput(netIn); else ApplyHostInput();
                         frameDone = RunHostFrame(np != null, speed); // real frame + run-ahead (EmulatorHost.RunAhead.cs)
-                        if (frameDone) { if (np == null) Movies.AfterFrame(Nes); Lua.AfterFrame(); FramesRun++; AchievementsFrame(); } // movie lag log (TAS), as on desktop
+                        if (frameDone) { if (np == null) Movies.AfterFrame(Nes); Lua.AfterFrame(); FramesRun++; AchievementsFrame(); NsfTick(); } // movie lag log (TAS), as on desktop
                         if (np != null) np.EndFrame();
-                        else if (frameDone && !Movies.Active) RewindCapture();
+                        else if (frameDone && !Movies.Active && Nsf == null) RewindCapture();
                         FdsTick();
                         n = Nes.Apu.ReadSamples(_sampleBuf);
-                        present = !frameDone || (_pacer.Locked ? ShowLocked() : ShouldPresent(sw.ElapsedTicks, next, freq, ff || speed == 0 || speed > 100)); // above 100%: show at most one frame per refresh (the display cannot take more; waiting on it would cap the speed)
+                        present = Nsf == null && (!frameDone || (_pacer.Locked ? ShowLocked() : ShouldPresent(sw.ElapsedTicks, next, freq, ff || speed == 0 || speed > 100))); // NSF: the player screen covers the picture. Above 100%: show at most one frame per refresh (the display cannot take more; waiting on it would cap the speed)
                     }
                     if (present) ConvertFrame(); // frameskip: skipped frames cost neither the conversion nor the Present
                 }

@@ -170,6 +170,7 @@ public sealed partial class EmulatorHost : IDisposable
             AttachHdPackLocked(null);
             Nes.LoadCartridge(cart);
             AttachHdPackLocked(hdPack);
+            NsfAfterLoad(cart);
             ResetRewind();
             RomPath = path;
             PatchPath = patchPath;
@@ -251,7 +252,7 @@ public sealed partial class EmulatorHost : IDisposable
                 {
                     // Rewind is suspended while the debugger is attached (its re-render would hit breakpoints) and during movies / netplay.
                     var tas = np == null ? Tas : null;
-                    if (Nes.Debugger != null || np != null || Movies.Active || tas != null || !RewindTick())
+                    if (Nes.Debugger != null || np != null || Movies.Active || tas != null || Nsf != null || !RewindTick())
                     {
                         if (np != null && Netplay != np) continue; // disconnected meanwhile: drop this frame
                         var luaIn = Lua.BeforeFrame(ApplyAuto(Sampler.Sample())); // autofire/autohold, script callbacks + joypad.set (ignored while a movie plays)
@@ -267,9 +268,10 @@ public sealed partial class EmulatorHost : IDisposable
                             Lua.AfterFrame();
                             // RetroAchievements: real frames only (run-ahead's speculative frames were rolled back above)
                             AchievementsFrame(tas != null || Movies.Mode == MovieMode.Playing);
+                            if (Nsf != null) { Nsf.Update(); if (Nsf.Stopped) Paused = true; } // NSF player: fade, end of track, auto-advance
                         }
                         if (np != null) np.EndFrame();
-                        else if (frameDone && !Movies.Active && tas == null) RewindCapture();
+                        else if (frameDone && !Movies.Active && tas == null && Nsf == null) RewindCapture();
                         if (frameDone) FdsTick();
                         int n = Nes.Apu.ReadSamples(_sampleBuf);
                         if (_audioResetReq) { _audioResetReq = false; _speedAudio.Reset(); _drcResampler.Reset(); }
@@ -312,7 +314,7 @@ public sealed partial class EmulatorHost : IDisposable
             }
             else { _skipRun++; Interlocked.Increment(ref FramesSkipped); }
             // ---- presentation + pacing (EmulatorHost.Pacing.cs) ----
-            if (present) PresentToDisplay(locked, sw, speed == 0 || speed > 100);
+            if (present && Nsf == null) PresentToDisplay(locked, sw, speed == 0 || speed > 100); // the NSF player view shows no game picture
             Stats?.Frame(Stopwatch.GetTimestamp() / (double)freq);
             if (!frameDone) { FrameReady?.Invoke(); continue; } // stopped mid-frame by the debugger
             Interlocked.Increment(ref FramesRun);

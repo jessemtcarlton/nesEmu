@@ -508,6 +508,70 @@ static class Program
         return 0;
     }
 
+    /// <summary>
+    /// Selftest: NSF player view. Writes a small generated NSFe (2A03 + VRC6, three labelled tracks) to the output folder, opens
+    /// it like File > Open, plays, skips a track, screenshots the player view, then reopens the selftest ROM and checks
+    /// that the game picture is back.
+    /// </summary>
+    static int NsfPlayerTest(MainForm form, EmulatorHost host, string rom, string outDir, Action<Form, string> shot)
+    {
+        _selftestErrors = new();
+        int fail = 0;
+        void Check(bool ok, string what) { if (!ok) { fail++; Console.Error.WriteLine("selftest: NSF player: FAIL " + what); } }
+        try
+        {
+            // init: pulse 1 + VRC6 pulse/saw with a song-dependent pitch; play: no-op
+            byte[] init =
+            {
+                0x0A, 0x0A, 0x0A, 0x69, 0x40, 0x85, 0x00,       // ASL x3; ADC #$40; STA $00
+                0xA9, 0xBF, 0x8D, 0x00, 0x40, 0xA5, 0x00, 0x8D, 0x02, 0x40, 0xA9, 0x08, 0x8D, 0x03, 0x40, // pulse 1
+                0xA9, 0x2F, 0x8D, 0x00, 0x90, 0xA5, 0x00, 0x8D, 0x01, 0x90, 0xA9, 0x81, 0x8D, 0x02, 0x90, // VRC6 pulse 1
+                0xA9, 0x18, 0x8D, 0x00, 0xB0, 0xA9, 0x80, 0x8D, 0x01, 0xB0, 0xA9, 0x82, 0x8D, 0x02, 0xB0, // VRC6 saw
+                0x60,
+            };
+            var data = new byte[0x200];
+            init.CopyTo(data, 0);
+            data[0x100] = 0x60;
+            var ms = new MemoryStream();
+            ms.Write("NSFE"u8);
+            ms.Write(NesCore.Nsf.NsfFile.Chunk("INFO", new byte[] { 0x00, 0x80, 0x00, 0x80, 0x00, 0x81, 0x00, (byte)NesCore.Nsf.NsfChips.Vrc6, 3, 0 }));
+            ms.Write(NesCore.Nsf.NsfFile.Chunk("DATA", data));
+            ms.Write(NesCore.Nsf.NsfFile.Chunk("auth", "Selftest Tune\0NesEmu\02026 public domain\0selftest\0"u8));
+            ms.Write(NesCore.Nsf.NsfFile.Chunk("tlbl", "Low\0Middle\0High\0"u8));
+            ms.Write(NesCore.Nsf.NsfFile.Chunk("time", BitConverter.GetBytes(3000).Concat(BitConverter.GetBytes(-1)).ToArray()));
+            ms.Write(NesCore.Nsf.NsfFile.Chunk("NEND", ReadOnlySpan<byte>.Empty));
+            string path = Path.Combine(outDir, "selftest.nsfe");
+            File.WriteAllBytes(path, ms.ToArray());
+
+            host.SpeedPercent = 100;
+            Check(form.OpenRom(path), "open the NSFe");
+            host.Paused = false;
+            long f0 = Interlocked.Read(ref host.FramesRun);
+            var t0 = System.Diagnostics.Stopwatch.StartNew();
+            while (Interlocked.Read(ref host.FramesRun) < f0 + 60 && t0.Elapsed.TotalSeconds < 10) Pump(20);
+            var view = form.NsfView;
+            view.RefreshNow();
+            Check(host.Nsf != null && view.Visible && !form.GameView.Visible, "player view replaces the game picture");
+            Check(view.TitleText == "Selftest Tune" && view.TrackCount == 3, $"header/track list (title \"{view.TitleText}\", {view.TrackCount} tracks)");
+            host.NsfNext();
+            Pump(300);
+            view.RefreshNow();
+            Check(host.Nsf?.Song == 1 && host.Nsf.ElapsedMs > 50, $"next track plays (song {host.Nsf?.Song}, {host.Nsf?.ElapsedMs:0} ms)");
+            Console.WriteLine($"selftest: NSF player: {host.Nsf?.File.Title}, track {host.Nsf?.Index + 1}/{host.Nsf?.Order.Length}, {host.Nsf?.ElapsedMs:0} ms played, {host.Fps:0.0} fps");
+            host.Paused = true;
+            Pump(150);
+            view.RefreshNow();
+            shot(form, "nsf-player");
+            Check(form.OpenRom(rom), "reopen the game");
+            Pump(100);
+            Check(host.Nsf == null && !view.Visible && form.GameView.Visible, "game picture back after loading a game");
+            Check(_selftestErrors.Count == 0, "no errors");
+            Console.WriteLine("selftest: NSF player " + (fail == 0 ? "ok" : fail + " failures"));
+            return fail == 0 ? 0 : 30;
+        }
+        finally { _selftestErrors = null; }
+    }
+
     static int SelfTest(MainForm form, EmulatorHost host, string rom, string outDir, string? lua = null, string? hdPack = null)
     {
         Directory.CreateDirectory(outDir);
@@ -589,6 +653,7 @@ static class Program
         if (LibraryShots(form, host, rom, outDir, Shot) is int libFail and > 0) return libFail;
         if (PatchedGameTest(form, host, rom, Shot) is int patchFail and > 0) return patchFail;
         if (ControllersTest(form, host, Shot) is int ctlFail and > 0) return ctlFail;
+        if (NsfPlayerTest(form, host, rom, outDir, Shot) is int nsfFail and > 0) return nsfFail;
         Console.WriteLine($"selftest ok: frames={host.FramesRun} out={outDir}");
         form.Close();
         return 0;
