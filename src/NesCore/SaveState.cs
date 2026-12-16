@@ -14,11 +14,13 @@ public sealed class NonStateAttribute : Attribute { }
 /// deterministic order (base first, then by name). Objects are visited once (back-references are written as tags),
 /// so loading restores values IN PLACE into the already-constructed object graph.
 /// Skipped: static fields, [NonState] fields, strings, delegates, plain System.Object (locks), System.Threading types,
-/// the cartridge ROM arrays. Unsupported field types (List, Dictionary, ...) throw so they get noticed in tests.
+/// the cartridge ROM arrays. Two flavours: raw (rewind, run-ahead, rollback: no type information, same running build only) and
+/// named (save-state files: objects carry a type number and back-references an object number, so that another build can read
+/// them with the layout table stored next to them, see StateFormat.cs). Unsupported field types (List, Dictionary, ...) throw so they get noticed in tests.
 /// </summary>
 internal sealed class StateSerializer
 {
-    const byte TagNull = 0, TagNew = 1, TagSeen = 2, TagExcluded = 3;
+    internal const byte TagNull = 0, TagNew = 1, TagSeen = 2, TagExcluded = 3;
     static readonly Assembly Core = typeof(StateSerializer).Assembly;
     static readonly ConcurrentDictionary<Type, FieldInfo[]> FieldCache = new();
 
@@ -27,17 +29,62 @@ internal sealed class StateSerializer
     readonly HashSet<object> _seen = new(ReferenceEqualityComparer.Instance);
     readonly HashSet<object> _excluded = new(ReferenceEqualityComparer.Instance);
     uint _sig = 2166136261;
+    // named flavour only
+    readonly Dictionary<object, int>? _ids;
+    readonly Dictionary<Type, int> _typeIds = new();
+    readonly List<Type> _types = new();
 
     bool Writing => _w != null;
     /// <summary>Hash of the visited type/field layout (detects states from a different build).</summary>
     public uint Signature => _sig;
 
-    public StateSerializer(BinaryWriter w, IEnumerable<Array> excludedArrays) { _w = w; foreach (var a in excludedArrays) _excluded.Add(a); }
+    public StateSerializer(BinaryWriter w, IEnumerable<Array> excludedArrays, bool named = false)
+    {
+        _w = w;
+        if (named) _ids = new(ReferenceEqualityComparer.Instance);
+        foreach (var a in excludedArrays) _excluded.Add(a);
+    }
     public StateSerializer(BinaryReader r, IEnumerable<Array> excludedArrays) { _r = r; foreach (var a in excludedArrays) _excluded.Add(a); }
 
     void Mix(string s) { foreach (char c in s) _sig = (_sig ^ c) * 16777619; _sig = (_sig ^ 0xFF) * 16777619; }
 
-    public void Run(object root) { _seen.Add(root); ProcessFields(root); }
+    public void Run(object root)
+    {
+        _seen.Add(root);
+        if (_ids != null) { _ids.Add(root, 0); TypeId(root.GetType()); }
+        ProcessFields(root);
+    }
+
+    /// <summary>Named flavour: the layouts of the types met, in type-number order.</summary>
+    public IEnumerable<StateLayout> Layouts => _types.Select(StateLayout.Of);
+
+    int TypeId(Type t)
+    {
+        if (_typeIds.TryGetValue(t, out int id)) return id;
+        _typeIds[t] = id = _types.Count;
+        _types.Add(t);
+        foreach (var f in FieldsOf(t)) // structs are stored inline, without a number: list them too
+        {
+            var e = f.FieldType;
+            while (e.IsArray) e = e.GetElementType()!;
+            if (e.IsValueType && !e.IsPrimitive && !e.IsEnum) TypeId(e);
+        }
+        return id;
+    }
+
+    void WriteNew(object o)
+    {
+        _w!.Write(TagNew);
+        if (_ids == null) return;
+        _ids.Add(o, _ids.Count);
+        if (o is not Array) _w.Write((ushort)TypeId(o.GetType()));
+    }
+
+    void WriteSeen(object o)
+    {
+        _w!.Write(TagSeen);
+        if (_ids != null) _w.Write(_ids[o]);
+    }
 
     static bool Skipped(FieldInfo f)
     {
@@ -48,7 +95,7 @@ internal sealed class StateSerializer
         return false;
     }
 
-    static FieldInfo[] FieldsOf(Type type) => FieldCache.GetOrAdd(type, static t =>
+    internal static FieldInfo[] FieldsOf(Type type) => FieldCache.GetOrAdd(type, static t =>
     {
         var list = new List<FieldInfo>();
         var chain = new Stack<Type>();
@@ -97,8 +144,8 @@ internal sealed class StateSerializer
         {
             if (cur == null) { _w!.Write(TagNull); return cur; }
             CheckSupported(cur.GetType(), ctx);
-            if (!_seen.Add(cur)) { _w!.Write(TagSeen); return cur; }
-            _w!.Write(TagNew);
+            if (!_seen.Add(cur)) { WriteSeen(cur); return cur; }
+            WriteNew(cur);
             ProcessFields(cur);
             return cur;
         }
@@ -129,9 +176,9 @@ internal sealed class StateSerializer
         {
             if (cur == null) { _w!.Write(TagNull); return cur; }
             if (_excluded.Contains(cur)) { _w!.Write(TagExcluded); return cur; }
-            if (!_seen.Add(cur)) { _w!.Write(TagSeen); return cur; }
-            _w!.Write(TagNew);
-            _w.Write(cur.Length);
+            if (!_seen.Add(cur)) { WriteSeen(cur); return cur; }
+            WriteNew(cur);
+            _w!.Write(cur.Length);
             if (et.IsPrimitive)
             {
                 var bytes = new byte[Buffer.ByteLength(cur)];
@@ -202,7 +249,7 @@ internal sealed class StateSerializer
 public sealed partial class Nes
 {
     const uint StateMagic = 0x53534E45; // "ENSS"
-    const int StateVersion = 1;
+    const int StateVersion = 2; // 2: the body starts with the layout table (StateFormat.cs); version 1 states still load
 
     IEnumerable<byte[]> StateExcludedArrays()
     {
@@ -214,13 +261,18 @@ public sealed partial class Nes
     public byte[] SaveState()
     {
         if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
-        var body = new MemoryStream();
+        var data = new MemoryStream(); var body = new MemoryStream();
         uint sig;
+        using (var dw = new BinaryWriter(data, System.Text.Encoding.UTF8, true))
         using (var bw = new BinaryWriter(body, System.Text.Encoding.UTF8, true))
         {
-            var ser = new StateSerializer(bw, StateExcludedArrays());
+            var ser = new StateSerializer(dw, StateExcludedArrays(), named: true);
             ser.Run(this);
             sig = ser.Signature;
+            var layouts = ser.Layouts.ToArray();
+            bw.Write((ushort)layouts.Length);
+            foreach (var l in layouts) l.Write(bw);
+            bw.Write(data.GetBuffer(), 0, (int)data.Length);
         }
         var outMs = new MemoryStream();
         using (var hw = new BinaryWriter(outMs, System.Text.Encoding.UTF8, true))
@@ -231,7 +283,10 @@ public sealed partial class Nes
         return outMs.ToArray();
     }
 
-    /// <summary>Restores a state produced by <see cref="SaveState"/> for the same ROM. Throws InvalidDataException if it does not match.</summary>
+    /// <summary>
+    /// Restores a state produced by <see cref="SaveState"/> for the same ROM, by this or an earlier build (StateFormat.cs).
+    /// Throws InvalidDataException if it does not fit; the running game is then unchanged.
+    /// </summary>
     public void LoadState(byte[] data)
     {
         if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
@@ -240,26 +295,35 @@ public sealed partial class Nes
         var hr = new BinaryReader(new MemoryStream(data, 0, HeaderSize));
         if (hr.ReadUInt32() != StateMagic) throw new InvalidDataException("Not a save state (bad magic)");
         int ver = hr.ReadInt32();
-        if (ver != StateVersion) throw new InvalidDataException($"Unsupported save state version {ver}");
+        if (ver > StateVersion) throw new InvalidDataException("This save state was made by a newer version of the emulator");
+        if (ver < 1) throw new InvalidDataException($"Unsupported save state version {ver}");
         uint crc = hr.ReadUInt32(), sig = hr.ReadUInt32();
         int len = hr.ReadInt32();
         if (crc != Cart.Crc) throw new InvalidDataException("This save state belongs to a different ROM");
-
-        // layout check: dry-run the walk to learn the current field layout hash
-        var dry = new StateSerializer(new BinaryWriter(Stream.Null), StateExcludedArrays());
-        dry.Run(this);
-        if (dry.Signature != sig) throw new InvalidDataException("This save state was made by an incompatible emulator build");
+        if (len is < 0 or > 64 << 20) throw new InvalidDataException("Save state is truncated or corrupt");
 
         var body = new byte[len];
         using (var z = new BrotliStream(new MemoryStream(data, HeaderSize, data.Length - HeaderSize), CompressionMode.Decompress))
         {
             int got = 0, n;
-            while (got < len && (n = z.Read(body, got, len - got)) > 0) got += n;
+            try { while (got < len && (n = z.Read(body, got, len - got)) > 0) got += n; }
+            catch (InvalidOperationException) { got = -1; } // invalid Brotli data
             if (got != len) throw new InvalidDataException("Save state is truncated or corrupt");
         }
+        var doc = ver == 1 ? StateDocument.ReadV1(body, sig, this) : StateDocument.Read(body); // the whole file is checked before anything changes
+
+        var undo = new MemoryStream();
+        SaveStateRaw(undo);
+        var undoPicture = (uint[])Ppu.FrameBuffer.Clone();
         int sampleRate = Apu.SampleRate; // host audio setting, not emulation state
         var (reg, cpuRev, ppuRev) = (Region, CpuRevision, PpuRevision);
-        new StateSerializer(new BinaryReader(new MemoryStream(body)), StateExcludedArrays()).Run(this);
+        try { doc.Apply(this); }
+        catch
+        {
+            LoadStateRaw(undo.ToArray(), keepAudio: true);
+            undoPicture.CopyTo(Ppu.FrameBuffer, 0);
+            throw;
+        }
         Apu.SampleRate = sampleRate;
         AfterStateLoad(reg, cpuRev, ppuRev);
         Apu.ClearAudioBuffer();

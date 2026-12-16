@@ -39,6 +39,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "fbhash" => FbHashCmd(args),
     "frames" => Bench(args),
     "statetest" => StateTest(args),
+    "statecompat" => StateCompatTest.Run(args),
     "ziptest" => ZipTest(args),
     "jamtrace" => CompatTest.JamTrace(args),
     "dump" => Dump(args),

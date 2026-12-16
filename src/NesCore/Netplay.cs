@@ -56,7 +56,7 @@ public enum NetStep { Run, Stall, Closed }
 /// </summary>
 public sealed class NetplaySession : IDisposable
 {
-    public const int ProtocolVersion = 3;
+    public const int ProtocolVersion = 4; // 4: save state format 2 at session start
     public const int DefaultPort = 7845;
     public const int HashInterval = 60;
     public const int DefaultMaxRollback = 8, MaxRollbackLimit = 15, MaxDelay = 8, MaxPlayers = 4;

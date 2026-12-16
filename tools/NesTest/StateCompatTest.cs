@@ -1,0 +1,224 @@
+using System.IO.Compression;
+using System.Text;
+using NesCore;
+
+// statecompat                  : the save-state format across builds, on a small generated ROM: states written by earlier
+//                                builds (fixtures/States, made with the cores of those commits), changed layouts, damaged files.
+// statecompat --makerom <file> : writes that ROM (to make fixtures with another build).
+// statecompat --check <dir> <rom>... : states made by earlier builds from real ROMs: <dir>/<build>/rom<n>.ss at frame 600, with
+//                                the RAM (.ram) and picture (.fb) that build had 60 frames later.
+static class StateCompatTest
+{
+    static int _fail, _pass;
+    static void Check(string name, bool ok, string info = "")
+    {
+        if (ok) _pass++; else _fail++;
+        Console.WriteLine($"{(ok ? "PASS" : "FAIL")}  {name} {info}");
+    }
+
+    /// <summary>NROM: every NMI counts frames in $10/$11, scrolls by the count, fills a page of RAM from it and plays a tone.</summary>
+    public static byte[] MakeRom()
+    {
+        var rom = new byte[16 + 0x4000 + 0x2000];
+        new byte[] { 0x4E, 0x45, 0x53, 0x1A, 1, 1, 1, 0 }.CopyTo(rom, 0);
+        byte[] reset =
+        [
+            0x78, 0xD8, 0xA2, 0xFF, 0x9A,                   // SEI, CLD, LDX #$FF, TXS
+            0x2C, 0x02, 0x20, 0x10, 0xFB, 0x2C, 0x02, 0x20, 0x10, 0xFB, // two vblanks
+            0xA9, 0x3F, 0x8D, 0x06, 0x20, 0xA9, 0x00, 0x8D, 0x06, 0x20, // palette address
+            0xA2, 0x00, 0x8A, 0x8D, 0x07, 0x20, 0xE8, 0xE0, 0x20, 0xD0, 0xF7, // 32 colours 0..31
+            0xA9, 0x20, 0x8D, 0x06, 0x20, 0xA9, 0x00, 0x8D, 0x06, 0x20, // name table
+            0xA2, 0x00, 0x8A, 0x8D, 0x07, 0x20, 0x8D, 0x07, 0x20, 0x8D, 0x07, 0x20, 0x8D, 0x07, 0x20, 0xE8, 0xD0, 0xF0,
+            0xA9, 0x0F, 0x8D, 0x15, 0x40, 0xA9, 0xBF, 0x8D, 0x00, 0x40, 0xA9, 0x08, 0x8D, 0x03, 0x40, // pulse 1 on
+            0xA9, 0x1E, 0x8D, 0x01, 0x20, 0xA9, 0x80, 0x8D, 0x00, 0x20, // rendering + NMI on
+        ];
+        reset.CopyTo(rom, 16);
+        int p = 16 + reset.Length;
+        ushort loop = (ushort)(0xC000 + reset.Length);
+        new byte[] { 0x4C, (byte)loop, (byte)(loop >> 8) }.CopyTo(rom, p);
+        byte[] nmi =
+        [
+            0xE6, 0x10, 0xD0, 0x02, 0xE6, 0x11,             // INC $10 / $11
+            0xA5, 0x10, 0x8D, 0x05, 0x20, 0x8D, 0x05, 0x20, // scroll
+            0x8D, 0x02, 0x40,                               // tone
+            0xA6, 0x10, 0x9D, 0x00, 0x03, 0x9D, 0x00, 0x02, // LDX $10, STA $0300,X, STA $0200,X
+            0xA9, 0x00, 0x8D, 0x03, 0x20, 0xA9, 0x02, 0x8D, 0x14, 0x40, // sprites
+            0x40,
+        ];
+        nmi.CopyTo(rom, 16 + 0x100);
+        new byte[] { 0x00, 0xC1, 0x00, 0xC0, 0x00, 0xC0 }.CopyTo(rom, 16 + 0x3FFA);
+        for (int i = 0; i < 0x2000; i++) rom[16 + 0x4000 + i] = (byte)(i * 37 ^ i >> 4);
+        return rom;
+    }
+
+    static Nes New(int frames = 0)
+    {
+        var nes = new Nes();
+        nes.LoadCartridge(Cartridge.Load(nes, MakeRom(), "statecompat.nes"));
+        for (int i = 0; i < frames; i++) nes.RunFrame();
+        return nes;
+    }
+
+    static int Count(Nes n) => n.Ram[0x10] | n.Ram[0x11] << 8;
+    static bool SamePicture(Nes a, Nes b) => a.Ppu.FrameBuffer.AsSpan().SequenceEqual(b.Ppu.FrameBuffer);
+    static string? Error(Action a) { try { a(); return null; } catch (InvalidDataException e) { return e.Message; } }
+
+    /// <summary>Unpacks a version 2 state, changes its body and packs it again.</summary>
+    static byte[] Edit(byte[] state, Func<byte[], byte[]> change)
+    {
+        var z = new MemoryStream();
+        using (var b = new BrotliStream(new MemoryStream(state, 20, state.Length - 20), CompressionMode.Decompress)) b.CopyTo(z);
+        var body = change(z.ToArray());
+        var o = new MemoryStream();
+        o.Write(state, 0, 16); o.Write(BitConverter.GetBytes(body.Length));
+        using (var b = new BrotliStream(o, CompressionLevel.Fastest, true)) b.Write(body);
+        return o.ToArray();
+    }
+
+    /// <summary>Replaces a string in the layout table (same length, so nothing moves).</summary>
+    static byte[] Rename(byte[] body, string from, string to)
+    {
+        byte[] f = [(byte)from.Length, .. Encoding.UTF8.GetBytes(from)], t = [(byte)to.Length, .. Encoding.UTF8.GetBytes(to)];
+        if (f.Length != t.Length) throw new ArgumentException("length");
+        int at = body.AsSpan().IndexOf(f);
+        if (at < 0) throw new InvalidOperationException("layout table has no " + from);
+        body = (byte[])body.Clone(); t.CopyTo(body, at);
+        return body;
+    }
+
+    public static int Run(string[] a)
+    {
+        if (a.Length > 2 && a[1] == "--makerom") { File.WriteAllBytes(a[2], MakeRom()); return 0; }
+        if (a.Length > 3 && a[1] == "--check") return CheckReal(a[2], a[3..]);
+        _fail = _pass = 0;
+
+        // round trip
+        var n = New(600);
+        var st = n.SaveState();
+        var m = New(5);
+        m.LoadState(st);
+        Check("same build: save again gives the same state", m.SaveState().AsSpan().SequenceEqual(st), $"({st.Length} bytes)");
+        for (int i = 0; i < 60; i++) { n.RunFrame(); m.RunFrame(); }
+        Check("same build: runs on identically", SamePicture(n, m) && n.Ram.AsSpan().SequenceEqual(m.Ram) && n.CycleCount == m.CycleCount);
+
+        // states of earlier builds: same counter as the state, and once running, the same picture as here
+        string dir = FixtureDir();
+        var files = Directory.GetFiles(dir, "*.ss");
+        Check("fixtures found", files.Length > 0, dir);
+        foreach (var f in files)
+        {
+            var x = New(37);
+            string? err = Error(() => x.LoadState(File.ReadAllBytes(f)));
+            if (err != null) { Check("state of build " + Path.GetFileNameWithoutExtension(f), false, err); continue; }
+            int c = Count(x);
+            for (int i = 0; i < 60; i++) x.RunFrame();
+            var y = New(0);
+            while (Count(y) != Count(x)) y.RunFrame();
+            Check("state of build " + Path.GetFileNameWithoutExtension(f), c > 500 && Count(x) == c + 60 && SamePicture(x, y) && x.Ram.AsSpan(0, 0x100).SequenceEqual(y.Ram.AsSpan(0, 0x100)),
+                $"(frame counter {c} -> {Count(x)})");
+        }
+
+        // another layout: a field this build does not know, and one the state does not have
+        st = New(600).SaveState();
+        var pw = New(0);
+        var renamed = Edit(st, b => Rename(b, "PpuOffset", "Unknown_1"));
+        m = New(5); m.PpuOffset = 3; int cyc = (int)m.CycleCount;
+        m.LoadState(renamed);
+        Check("unknown field skipped, the rest loads", Count(m) == Count(New(600)) && m.CycleCount != cyc);
+        var gone = Edit(st, b => Rename(b, "_spriteDmaPage", "_spriteDmaPagX"));
+        m = New(300);
+        Check("missing field: loads", Error(() => m.LoadState(gone)) == null);
+        for (int i = 0; i < 30; i++) m.RunFrame();
+        var want = New(630);
+        Check("missing field: runs on", Count(m) == Count(want) && SamePicture(m, want));
+        // number types: $0010 read as a double array would not fit, so use a same-size change (int -> uint)
+        int lag = New(600).LagCount;
+        m = New(5);
+        m.LoadState(Edit(st, b => ChangeKind(b, "LagCount", "p9", "p10")));
+        Check("changed number type is converted", m.LagCount == lag, $"({m.LagCount})");
+
+        // refused states leave the game alone
+        m = New(50);
+        var before = m.SaveState();
+        void Refuse(string what, byte[] bad, string msg)
+        {
+            string? e = Error(() => m.LoadState(bad));
+            Check("refused, game unchanged: " + what, e != null && e.Contains(msg) && m.SaveState().AsSpan().SequenceEqual(before), $"({e ?? "loaded"})");
+        }
+        Refuse("truncated", st[..(st.Length / 2)], "truncated or corrupt");
+        Refuse("shortened body", Edit(st, b => b[..^100]), "truncated or corrupt");
+        Refuse("extra data", Edit(st, b => [.. b, 1, 2, 3]), "truncated or corrupt");
+        Refuse("class no longer fits", Edit(st, b => Rename(b, "NesCore.Apu", "NesCore.Xyz")), "does not fit");
+        var newer = (byte[])st.Clone(); newer[4] = 3;
+        Refuse("newer version", newer, "newer version");
+        var other = (byte[])st.Clone(); other[8] ^= 1;
+        Refuse("another ROM", other, "different ROM");
+        var old = File.ReadAllBytes(files[0]); old[12] ^= 1;
+        Refuse("unknown version 1 build", old, "incompatible");
+        var rnd = new Random(1); int odd = 0, loaded = 0;
+        for (int i = 0; i < 300; i++)
+        {
+            var bad = Edit(st, b => { b = (byte[])b.Clone(); for (int k = 0; k < 4; k++) b[rnd.Next(i < 150 ? 20000 : b.Length) % b.Length] ^= (byte)(1 << rnd.Next(8)); return b; });
+            try { m.LoadState(bad); loaded++; m.LoadState(before); }
+            catch (InvalidDataException) { if (!m.SaveState().AsSpan().SequenceEqual(before)) odd++; }
+            catch (Exception e) { odd++; if (odd < 4) Console.WriteLine("      " + e.GetType().Name + ": " + e.Message); }
+        }
+        Check("300 damaged states: refused cleanly or loaded", odd == 0, $"({loaded} loaded, {300 - loaded - odd} refused, {odd} wrong)");
+
+        Console.WriteLine($"statecompat: {_pass} passed, {_fail} failed");
+        return _fail == 0 ? 0 : 1;
+    }
+
+    /// <summary>Changes the type of one field in the layout table (and the length of the string, so the table is rebuilt around it).</summary>
+    static byte[] ChangeKind(byte[] body, string field, string from, string to)
+    {
+        byte[] f = [(byte)field.Length, .. Encoding.UTF8.GetBytes(field), (byte)from.Length, .. Encoding.UTF8.GetBytes(from)];
+        byte[] t = [(byte)field.Length, .. Encoding.UTF8.GetBytes(field), (byte)to.Length, .. Encoding.UTF8.GetBytes(to)];
+        int at = body.AsSpan().IndexOf(f);
+        if (at < 0) throw new InvalidOperationException("layout table has no " + field + " " + from);
+        return [.. body[..at], .. t, .. body[(at + f.Length)..]];
+    }
+
+    static string FixtureDir()
+    {
+        foreach (var start in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
+            for (var d = new DirectoryInfo(start); d != null; d = d.Parent)
+            {
+                var p = Path.Combine(d.FullName, "tools", "NesTest", "fixtures", "States");
+                if (Directory.Exists(p)) return p;
+            }
+        throw new DirectoryNotFoundException("tools/NesTest/fixtures/States");
+    }
+
+    static int CheckReal(string dir, string[] roms)
+    {
+        int bad = 0, total = 0, sameRam = 0, samePic = 0;
+        foreach (var build in Directory.GetDirectories(dir).OrderBy(Directory.GetLastWriteTimeUtc))
+        {
+            var line = new StringBuilder();
+            for (int i = 0; i < roms.Length; i++)
+            {
+                string f = Path.Combine(build, $"rom{i}.ss");
+                if (!File.Exists(f)) { line.Append("  -"); continue; }
+                total++;
+                var nes = new Nes();
+                nes.LoadCartridge(Cartridge.Load(nes, roms[i]));
+                for (int k = 0; k < 20; k++) nes.RunFrame();
+                try { nes.LoadState(File.ReadAllBytes(f)); }
+                catch (Exception e) { bad++; line.Append($"  rom{i}: {e.Message}"); continue; }
+                for (int k = 600; k < 660; k++) { nes.Pads[0].Buttons = (byte)(k % 97 < 5 ? 0x08 : 0); nes.RunFrame(); }
+                var ram = File.ReadAllBytes(Path.ChangeExtension(f, ".ram")); var fb = File.ReadAllBytes(Path.ChangeExtension(f, ".fb"));
+                int dr = 0, dp = 0;
+                for (int k = 0; k < ram.Length; k++) if (ram[k] != nes.Ram[k]) dr++;
+                var px = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(fb);
+                for (int k = 0; k < px.Length; k++) if (px[k] != nes.Ppu.FrameBuffer[k]) dp++;
+                if (dr == 0) sameRam++;
+                if (dp == 0) samePic++;
+                line.Append(dr == 0 && dp == 0 ? "  =" : $"  [{dr} ram, {dp} px]");
+            }
+            Console.WriteLine($"{Path.GetFileName(build)}{line}");
+        }
+        Console.WriteLine($"statecompat: {total} states, {bad} refused; 60 frames later {sameRam} with the old build's RAM, {samePic} with its picture");
+        return bad == 0 ? 0 : 1;
+    }
+}
