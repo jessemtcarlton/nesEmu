@@ -106,7 +106,7 @@ public sealed partial class EmulatorHost
             t = new UdpTransport(port);
             var opt = new NetplayOptions { Delay = delay, MaxRollback = rollback, Players = players, RomName = RomName, PlayerName = playerName };
             var tr = t;
-            var ses = await Task.Run(() => NetplaySession.Host(tr, Nes, EmuLock, opt, s => status(s + (s.StartsWith("Waiting") ? $" (UDP port {tr.Port})" : "")), ct), ct);
+            var ses = await Task.Run(() => NetplaySession.Host(tr, Nes, EmuLock, opt, s => status(s + (s.StartsWith("Waiting", StringComparison.Ordinal) ? $" (UDP port {tr.Port})" : "")), ct), ct);
             AttachNetplay(ses);
         }
         catch { t?.Dispose(); throw; }

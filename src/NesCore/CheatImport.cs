@@ -60,7 +60,7 @@ public static class CheatImport
         }
         // Game Genie with dashes / spaces between letter groups
         string gg = s.Replace("-", "").Replace(" ", "");
-        if ((gg.Length == 6 || gg.Length == 8) && gg.All(ch => GgLetters.IndexOf(ch) >= 0))
+        if ((gg.Length == 6 || gg.Length == 8) && gg.All(GgLetters.Contains))
             return CheatSet.TryParse(gg, out cheat, out error);
         // AAAA:VV below $8000 = RAM write
         int colon = s.IndexOf(':');
@@ -70,7 +70,7 @@ public static class CheatImport
         // Pro Action Replay: 8 hex digits, 00AAAAVV (or AAAA00VV) RAM write
         if (s.Length == 8 && s.All(Uri.IsHexDigit))
         {
-            int x = int.Parse(s, NumberStyles.HexNumber);
+            int x = int.Parse(s, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
             int a1 = (x >> 8) & 0xFFFF, v1 = x & 0xFF;              // 00AAAAVV
             int a2 = (x >> 16) & 0xFFFF, v2 = x & 0xFF;             // AAAA00VV
             bool ok1 = (x >> 24) == 0, ok2 = ((x >> 8) & 0xFF) == 0;
@@ -100,7 +100,7 @@ public static class CheatImport
             string key = line[..eq].Trim().ToLowerInvariant();
             string val = line[(eq + 1)..].Trim();
             if (val.Length >= 2 && val[0] == '"' && val[^1] == '"') val = val[1..^1];
-            if (!key.StartsWith("cheat") || key == "cheats") continue;
+            if (!key.StartsWith("cheat", StringComparison.Ordinal) || key == "cheats") continue;
             int us = key.IndexOf('_');
             if (us < 0 || !int.TryParse(key.AsSpan(5, us - 5), out int idx)) continue;
             if (!entries.TryGetValue(idx, out var e)) entries[idx] = e = new Dictionary<string, string>();
@@ -112,7 +112,7 @@ public static class CheatImport
             bool enabled = e.GetValueOrDefault("enable", "false").Trim().Equals("true", StringComparison.OrdinalIgnoreCase);
             string code = e.GetValueOrDefault("code", "").Trim();
             string label = desc.Length > 0 ? desc : "cheat" + idx;
-            Cheat? c = null;
+            Cheat? c;
             if (code.Length > 0)
             {
                 if (!TryParseCode(code, out c, out var err)) { res.Skip($"{label}: {err}"); continue; }
@@ -197,7 +197,7 @@ public static class CheatImport
         {
             var line = raw.Trim();
             if (line.Length == 0) { EndPending(); continue; }
-            if (line.StartsWith('#') || line.StartsWith("//")) continue;
+            if (line.StartsWith('#') || line.StartsWith("//", StringComparison.Ordinal)) continue;
             if (line[0] == '+' || line[0] == '-') // our own "+ CODE description" format
             {
                 var rest = line[1..].TrimStart();

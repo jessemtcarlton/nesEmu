@@ -65,7 +65,7 @@ public readonly record struct RamFormat(int Size, bool Signed = false, bool BigE
     public string Format(long v, bool hex)
     {
         if (v == Invalid) return "?";
-        if (hex && !Bcd) return (v & ((1L << (8 * Size)) - 1)).ToString("X" + 2 * Size);
+        if (hex && !Bcd) return (v & ((1L << (8 * Size)) - 1)).ToString("X" + 2 * Size, CultureInfo.InvariantCulture);
         return v.ToString(CultureInfo.InvariantCulture);
     }
 
@@ -397,9 +397,11 @@ public sealed class WatchList
     }
 
     /// <summary>Replaces the list from <see cref="ToJson"/> output; malformed input leaves an empty list.</summary>
-    public void LoadJson(string json)
+    /// <returns>False when the text is not a watch list (the list is then empty).</returns>
+    public bool LoadJson(string json)
     {
         Items.Clear();
+        bool ok = true;
         try
         {
             using var doc = JsonDocument.Parse(json);
@@ -417,7 +419,8 @@ public sealed class WatchList
                 });
             }
         }
-        catch { Items.Clear(); }
+        catch (Exception e) when (e is JsonException or InvalidOperationException or KeyNotFoundException or FormatException) { Items.Clear(); ok = false; }
         Changed();
+        return ok;
     }
 }

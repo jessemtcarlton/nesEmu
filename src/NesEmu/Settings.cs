@@ -131,14 +131,28 @@ public sealed class Settings
     /// <summary>Indented; '+' and quotes in binding texts ("Pad Back+RB") written as they are, not \u escapes.</summary>
     public static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
-    public static Settings Load()
+    /// <summary>Set when settings.json could not be read: the defaults are used and the bad file was kept as settings.json.bad (for a message).</summary>
+    public static string? LoadError { get; private set; }
+
+    public static Settings Load() => Load(FilePath);
+
+    /// <summary>Reads a settings file; a missing file gives the defaults. A file that cannot be parsed is renamed to *.bad (so the next
+    /// Save does not silently overwrite the user's settings with the defaults) and <see cref="LoadError"/> says why.</summary>
+    public static Settings Load(string path)
     {
+        LoadError = null;
         try
         {
-            if (File.Exists(FilePath))
-                { var st = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings(); st.Display ??= new(); st.Display.Normalize(); st.Library ??= new(); st.RecentFiles ??= new(); st.PatchedGames ??= new(); st.HdPackPaths ??= new(); return st; }
+            if (File.Exists(path))
+                { var st = JsonSerializer.Deserialize<Settings>(File.ReadAllText(path)) ?? new Settings(); st.Display ??= new(); st.Display.Normalize(); st.Library ??= new(); st.RecentFiles ??= new(); st.PatchedGames ??= new(); st.HdPackPaths ??= new(); return st; }
         }
-        catch { }
+        catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
+        {
+            LoadError = $"{Path.GetFileName(path)} could not be read ({e.Message}); default settings are used";
+            try { File.Copy(path, path + ".bad", true); LoadError += $" and the file was kept as {Path.GetFileName(path)}.bad"; }
+            catch (IOException) { } // could not keep a copy: the message still tells the user
+            catch (UnauthorizedAccessException) { }
+        }
         return new Settings();
     }
 
@@ -148,9 +162,10 @@ public sealed class Settings
         try
         {
             Directory.CreateDirectory(Dir);
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(this, JsonOptions));
+            // write-then-rename: a crash or full disk mid-write must not leave a truncated settings.json behind
+            NesCore.Sync.SaveSync.WriteAtomic(FilePath, System.Text.Encoding.UTF8.GetBytes(JsonSerializer.Serialize(this, JsonOptions)));
         }
-        catch { }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // read-only folder etc.: settings just are not kept
     }
 
     public void AddRecent(string path, string? patch = null)

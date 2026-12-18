@@ -24,6 +24,7 @@ public sealed class HdRenderer
 
     readonly bool[] _frameCond;
     readonly Dictionary<(HdTileKey, uint), int> _cache = new();
+    const int MaxCacheEntries = 1 << 18;
     readonly HashSet<HdTileKey> _keysWithConds = new();
     readonly List<HdBackground>[] _bgLayers = [new(), new(), new(), new()];
     HdFrameInfo _c = null!;
@@ -51,7 +52,8 @@ public sealed class HdRenderer
         EvalFrameConditions();
         PickBackgrounds();
         bool noCache = (Pack.Options & HdPackOptions.DisableCache) != 0;
-        if (noCache) _cache.Clear();
+        // the cache is a pure memo: CHR-RAM games key tiles by their pixels, so without a cap it grows for the whole session
+        if (noCache || _cache.Count > MaxCacheEntries) _cache.Clear();
         for (int i = 0; i < c.TileCount; i++) c.Tiles[i].Resolved = Resolve(ref c.Tiles[i]);
         if (Threads <= 1) for (int y = 0; y < 240; y++) ComposeLine(y);
         else Parallel.For(0, 240, new ParallelOptions { MaxDegreeOfParallelism = Threads }, ComposeLine);

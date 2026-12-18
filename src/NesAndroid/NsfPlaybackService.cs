@@ -1,4 +1,3 @@
-using Android.App;
 using Android.Content;
 using Android.Content.PM;
 using Android.Graphics.Drawables;
@@ -110,7 +109,7 @@ public sealed class NsfPlaybackService : Service
         b.AddAction(Act(Android.Resource.Drawable.IcMediaPrevious, "Previous", ActionPrev, 1));
         b.AddAction(playing ? Act(Android.Resource.Drawable.IcMediaPause, "Pause", ActionToggle, 2) : Act(Android.Resource.Drawable.IcMediaPlay, "Play", ActionToggle, 2));
         b.AddAction(Act(Android.Resource.Drawable.IcMediaNext, "Next", ActionNext, 3));
-        b.SetStyle(new Notification.MediaStyle().SetMediaSession(_session!.SessionToken).SetShowActionsInCompactView(0, 1, 2));
+        b.SetStyle(new Notification.MediaStyle().SetMediaSession(_session!.SessionToken)!.SetShowActionsInCompactView(0, 1, 2));
         var n = b.Build()!;
         try
         {

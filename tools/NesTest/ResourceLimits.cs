@@ -29,7 +29,7 @@ static class Limits
             var info = new JOBOBJECT_EXTENDED_LIMIT_INFORMATION();
             info.Basic.LimitFlags = JOB_OBJECT_LIMIT_PRIORITY_CLASS | JOB_OBJECT_LIMIT_JOB_MEMORY | JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
             info.Basic.PriorityClass = BELOW_NORMAL_PRIORITY_CLASS;
-            info.JobMemoryLimit = (UIntPtr)(ulong)(MemoryMb << 20);
+            info.JobMemoryLimit = checked((UIntPtr)(ulong)(MemoryMb << 20));
             int size = Marshal.SizeOf<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>();
             IntPtr p = Marshal.AllocHGlobal(size);
             try

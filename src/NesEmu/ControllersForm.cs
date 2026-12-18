@@ -1,4 +1,5 @@
 using NesCore;
+using System.Globalization;
 
 namespace NesEmu;
 
@@ -137,7 +138,7 @@ public sealed class ControllersForm : Form
             _now[p] = new Label { Left = 594, Top = y + 3, Width = 178, Height = 18, AutoEllipsis = true };
             players.Controls.AddRange(new Control[] { _kb[p], _pad[p], _detect[p], _now[p] });
         }
-        for (int p = 1; p <= 4; p++) { _swapA.Items.Add(p.ToString()); _swapB.Items.Add(p.ToString()); }
+        for (int p = 1; p <= 4; p++) { _swapA.Items.Add(p.ToString(CultureInfo.InvariantCulture)); _swapB.Items.Add(p.ToString(CultureInfo.InvariantCulture)); }
         _swapA.SelectedIndex = 0; _swapB.SelectedIndex = 1;
         var swap = new Button { Text = "Swap", Left = 258, Top = 151, Width = 70, Height = 25 };
         swap.Click += (_, _) => SwapPlayers(_swapA.SelectedIndex, _swapB.SelectedIndex);

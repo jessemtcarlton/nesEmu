@@ -1,5 +1,4 @@
 using Android.Content;
-using Android.Widget;
 
 namespace NesAndroid;
 

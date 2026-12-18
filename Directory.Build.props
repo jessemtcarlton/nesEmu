@@ -1,0 +1,11 @@
+<Project>
+  <!-- Static analysis for every project (NesCore, NesEmu, NesAndroid, NesTest). The rule set is "all" minus the rules
+       .editorconfig turns off, each with its reason; see docs/STYLE.md. The build is expected to have zero warnings. -->
+  <PropertyGroup>
+    <AnalysisLevel>latest-all</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- IDE0005 (unnecessary using) only runs in the build when XML documentation is generated;
+         missing-comment warnings (CS1591) are turned off in .editorconfig -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+</Project>

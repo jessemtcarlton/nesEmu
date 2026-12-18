@@ -50,7 +50,7 @@ static class NsfTest
         return NsfFile.BuildNsf(Program((0x8000, init), (0x8100, play)), 0x8000, 0x8000, 0x8100, 1, 1, "Seek Test", "NesTest", "2026 public domain");
     }
 
-    /// <summary>Plays from power-on until <paramref name="ms"/> of track time, then returns the next <paramref name="spanMs"/> of output and the RAM.</summary>
+    /// <summary>Plays from power-on until the current position of track time, then returns the next <paramref name="spanMs"/> of output and the RAM.</summary>
     static (float[] Audio, byte[] Ram) Listen(Nes nes, NsfPlayer p, double spanMs)
     {
         var outp = new List<float>();
@@ -221,7 +221,7 @@ static class NsfTest
         return Program((0x8000, init), (0x8100, PlayCounter));
     }
 
-    static byte[] BasicNsf(int region = 0, int ntscSpeed = 16639, int palSpeed = 19997, int songs = 3, byte nsf2 = 0, byte[]? meta = null)
+    internal static byte[] BasicNsf(int region = 0, int ntscSpeed = 16639, int palSpeed = 19997, int songs = 3, byte nsf2 = 0, byte[]? meta = null)
         => NsfFile.BuildNsf(BasicCode(), 0x8000, 0x8000, 0x8100, songs, 1, "Basic Test", "NesTest", "2026 public domain",
             ntscSpeed: ntscSpeed, palSpeed: palSpeed, region: (byte)region, nsf2Flags: nsf2, metadata: meta);
 

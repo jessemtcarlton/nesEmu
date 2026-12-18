@@ -1,11 +1,8 @@
-using Android.App;
 using Android.Content;
 using Android.Content.PM;
 using Android.Graphics;
-using Android.OS;
 using Android.Text;
 using Android.Views;
-using Android.Widget;
 using NesAndroid.Debug;
 using NesCore;
 
@@ -23,7 +20,6 @@ public class CheatsActivity : Activity
     LinearLayout _list = null!;
     EditText _code = null!, _desc = null!;
     TextView _status = null!;
-    LinearLayout _tools = null!;
     const int RequestImport = 7101;
 
     protected override void OnCreate(Bundle? savedInstanceState)
@@ -87,7 +83,6 @@ public class CheatsActivity : Activity
         tools.AddView(browse, new LinearLayout.LayoutParams(0, -2, 1f) { RightMargin = p4 });
         tools.AddView(import, new LinearLayout.LayoutParams(0, -2, 1f) { RightMargin = p4 });
         tools.AddView(paste, new LinearLayout.LayoutParams(0, -2, 1f));
-        _tools = tools;
         root.AddView(tools, new LinearLayout.LayoutParams(-1, -2) { TopMargin = p4 });
 
         SetContentView(frame);

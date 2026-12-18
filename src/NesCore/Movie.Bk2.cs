@@ -22,9 +22,7 @@ public sealed partial class Movie
         string? Text(string name)
         {
             var e = zip.Entries.FirstOrDefault(x => string.Equals(x.FullName, name, StringComparison.OrdinalIgnoreCase));
-            if (e == null) return null;
-            using var r = new StreamReader(e.Open(), Encoding.UTF8);
-            return r.ReadToEnd();
+            return e == null ? null : ZipLimits.ReadText(e);
         }
         var input = Text("Input Log.txt") ?? throw new InvalidDataException("Not a BizHawk movie (no \"Input Log.txt\" in the zip)");
         var header = Text("Header.txt") ?? "";

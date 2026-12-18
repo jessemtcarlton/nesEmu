@@ -1,8 +1,7 @@
 using Android.Graphics;
 using Android.Graphics.Drawables;
-using Android.Views;
-using Android.Widget;
 using NesAndroid.Debug;
+using System.Globalization;
 
 namespace NesAndroid;
 
@@ -39,7 +38,7 @@ public partial class MainActivity
             _panelRefresh.Add(() =>
             {
                 var t = _host.IsLoaded ? _host.StateTime(s) : null;
-                label.Text = "Slot " + s + "\n" + (t == null ? "empty" : t.Value.ToString("MM-dd HH:mm"));
+                label.Text = "Slot " + s + "\n" + (t == null ? "empty" : t.Value.ToString("MM-dd HH:mm", CultureInfo.CurrentCulture));
                 label.SetTextColor(t == null ? UiUtil.Dim : UiUtil.Fg);
                 img.SetImageBitmap(t == null ? null : Thumb(s, t.Value));
                 card.Background = SlotBg(s == _stateSlot);

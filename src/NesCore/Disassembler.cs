@@ -1,5 +1,3 @@
-using System.Text;
-
 namespace NesCore;
 
 /// <summary>6502 disassembler (nestest-style: unofficial opcodes are prefixed with '*').</summary>
@@ -24,7 +22,7 @@ public static class Disassembler
         "BEQ SBC *KIL *ISC *NOP SBC INC *ISC SED SBC *NOP *ISC *NOP SBC INC *ISC").Split(' ');
 
     // i=implied A=accumulator m=imm z=zp s=zp,X t=zp,Y a=abs j=(abs) b=abs,X d=abs,Y f=(zp,X) g=(zp),Y r=rel
-    static readonly string Modes =
+    const string Modes =
         "ififzzzzimAmaaaa" +
         "rgigssssididbbbb" +
         "afifzzzzimAmaaaa" +

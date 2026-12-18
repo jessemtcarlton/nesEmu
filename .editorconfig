@@ -1,0 +1,214 @@
+# Code style and analyzer settings for the whole repository. See docs/STYLE.md for the conventions behind them.
+# Directory.Build.props turns on every .NET analyzer (AnalysisLevel latest-all) and enforces the IDE rules below in the build;
+# rules that do not fit an emulator are turned off here, each with its reason. The build must stay at zero warnings.
+root = true
+
+[*]
+charset = utf-8
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{csproj,props,targets,xml,slnx}]
+indent_style = space
+indent_size = 2
+
+[*.cs]
+indent_style = space
+indent_size = 4
+
+#### Language conventions (enforced) ####
+csharp_style_namespace_declarations = file_scoped:warning
+dotnet_diagnostic.IDE0161.severity = warning
+# no 'private' / 'internal' where it is the default
+dotnet_style_require_accessibility_modifiers = omit_if_default:warning
+dotnet_diagnostic.IDE0040.severity = warning
+dotnet_diagnostic.IDE0036.severity = warning    # modifier order
+csharp_preferred_modifier_order = public,private,protected,internal,file,static,extern,new,virtual,abstract,sealed,override,readonly,unsafe,required,volatile,async:warning
+
+#### Dead code and mistakes (enforced) ####
+dotnet_diagnostic.IDE0005.severity = warning    # unnecessary using
+dotnet_diagnostic.IDE0035.severity = warning    # unreachable code
+dotnet_diagnostic.IDE0043.severity = warning    # invalid format string
+dotnet_diagnostic.IDE0051.severity = warning    # unused private member
+dotnet_diagnostic.IDE0052.severity = warning    # private member assigned but never read
+dotnet_diagnostic.IDE0059.severity = warning    # value assigned but never used
+dotnet_diagnostic.IDE0060.severity = warning    # unused parameter
+dotnet_diagnostic.IDE0076.severity = warning    # invalid global SuppressMessage
+dotnet_diagnostic.IDE0077.severity = warning    # wrong SuppressMessage format
+dotnet_code_quality_unused_parameters = non_public
+
+#### Naming (enforced) ####
+# types, methods, properties, events, public/internal fields, constants, static readonly tables: PascalCase
+# other private fields: _camelCase (mutable statics too); locals and parameters: camelCase (not enforced)
+dotnet_naming_symbols.types_and_members.applicable_kinds = class,struct,interface,enum,delegate,method,property,event
+dotnet_naming_symbols.types_and_members.applicable_accessibilities = *
+dotnet_naming_style.pascal.capitalization = pascal_case
+dotnet_naming_rule.types_and_members_pascal.symbols = types_and_members
+dotnet_naming_rule.types_and_members_pascal.style = pascal
+dotnet_naming_rule.types_and_members_pascal.severity = warning
+
+dotnet_naming_symbols.constants.applicable_kinds = field
+dotnet_naming_symbols.constants.applicable_accessibilities = *
+dotnet_naming_symbols.constants.required_modifiers = const
+dotnet_naming_rule.constants_pascal.symbols = constants
+dotnet_naming_rule.constants_pascal.style = pascal
+dotnet_naming_rule.constants_pascal.severity = warning
+
+# private static readonly: tables are PascalCase, lock objects and lazily built caches _camelCase; both are accepted
+dotnet_naming_symbols.private_static_readonly.applicable_kinds = field
+dotnet_naming_symbols.private_static_readonly.applicable_accessibilities = private
+dotnet_naming_symbols.private_static_readonly.required_modifiers = static,readonly
+dotnet_naming_rule.private_static_readonly_any.symbols = private_static_readonly
+dotnet_naming_rule.private_static_readonly_any.style = pascal
+dotnet_naming_rule.private_static_readonly_any.severity = none
+
+dotnet_naming_symbols.static_readonly.applicable_kinds = field
+dotnet_naming_symbols.static_readonly.applicable_accessibilities = public,internal,protected,protected_internal,private_protected
+dotnet_naming_symbols.static_readonly.required_modifiers = static,readonly
+dotnet_naming_rule.static_readonly_pascal.symbols = static_readonly
+dotnet_naming_rule.static_readonly_pascal.style = pascal
+dotnet_naming_rule.static_readonly_pascal.severity = warning
+
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+dotnet_naming_style.underscore_camel.capitalization = camel_case
+dotnet_naming_style.underscore_camel.required_prefix = _
+dotnet_naming_rule.private_fields_underscore.symbols = private_fields
+dotnet_naming_rule.private_fields_underscore.style = underscore_camel
+dotnet_naming_rule.private_fields_underscore.severity = warning
+
+dotnet_diagnostic.IDE1006.severity = warning
+
+#### Analyzer rules turned off, with the reason ####
+# Missing XML comments: comments are written where they explain something, not on every member.
+dotnet_diagnostic.CS1591.severity = none
+# Documenting some parameters of a method but not all is fine; malformed comments (CS1570) and wrong names (CS1572/CS1734) stay on.
+dotnet_diagnostic.CS1573.severity = none
+# Chip, mapper and host state is plain fields read on every bus cycle; properties add nothing and fields are what the
+# save-state walker serializes.
+dotnet_diagnostic.CA1051.severity = none
+# Arrays as fields/properties/parameters are the emulator's memory (RAM, CHR, frame buffers); copying them is not an option.
+dotnet_diagnostic.CA1819.severity = none
+dotnet_diagnostic.CA1814.severity = none
+# Nullable reference types already check arguments; a null check on every public method is redundant.
+dotnet_diagnostic.CA1062.severity = none
+# The UI is English only; there are no resource files to localize into.
+dotnet_diagnostic.CA1303.severity = none
+# Catch-all handlers exist at the boundaries (user files, network, UI events) on purpose. Empty catches are reviewed by
+# hand instead: docs/STYLE.md requires a comment saying why the exception may be ignored.
+dotnet_diagnostic.CA1031.severity = none
+# Flags Contains/Replace/Equals whose default is already ordinal; CA1309/CA1310 below catch the culture-sensitive ones.
+dotnet_diagnostic.CA1307.severity = none
+# Lower-case normalisation is used for file names / keys, never for security decisions.
+dotnet_diagnostic.CA1308.severity = none
+# A library-design rule set (public API shape for third-party consumers); these assemblies have no external consumers.
+dotnet_diagnostic.CA1002.severity = none    # List<T> in public API
+dotnet_diagnostic.CA1003.severity = none    # EventHandler<T> for events (Action events are fine here)
+dotnet_diagnostic.CA1028.severity = none    # enum storage type (byte-sized enums mirror hardware/file fields)
+dotnet_diagnostic.CA1030.severity = none    # use events instead of Raise methods
+dotnet_diagnostic.CA1032.severity = none    # standard exception constructors
+dotnet_diagnostic.CA1034.severity = none    # nested public types
+dotnet_diagnostic.CA1054.severity = none    # URI parameters as System.Uri
+dotnet_diagnostic.CA1055.severity = none
+dotnet_diagnostic.CA1056.severity = none
+dotnet_diagnostic.CA1515.severity = none    # make public types internal (would break NesTest's access to the core)
+dotnet_diagnostic.CA1711.severity = none    # type name suffixes (e.g. ...Collection, ...Ex mirror hardware names)
+dotnet_diagnostic.CA1716.severity = none    # identifiers that are keywords in other .NET languages
+dotnet_diagnostic.CA1720.severity = none    # identifiers containing type names (e.g. "Byte", "Int")
+dotnet_diagnostic.CA1724.severity = none    # type names clashing with namespaces
+dotnet_diagnostic.CA1725.severity = none    # parameter names matching base declaration
+dotnet_diagnostic.CA2227.severity = none    # settable collection properties (settings DTOs for System.Text.Json)
+dotnet_diagnostic.CA1815.severity = none    # Equals on value types that are never compared
+dotnet_diagnostic.CA1008.severity = none    # enums need a zero value
+dotnet_diagnostic.CA1027.severity = none    # [Flags] on enums
+dotnet_diagnostic.CA1063.severity = none    # full Dispose(bool) pattern on sealed types
+dotnet_diagnostic.CA1040.severity = none    # empty interfaces
+dotnet_diagnostic.CA1005.severity = none    # generic parameter count
+dotnet_diagnostic.CA1000.severity = none    # static members on generic types
+# Underscores in identifiers: the rcheevos port (Achievements/Rcheevos) keeps the C names so it can be compared with upstream.
+dotnet_diagnostic.CA1707.severity = none
+# ConfigureAwait: there is no library code here whose callers could deadlock; the hosts need the UI context.
+dotnet_diagnostic.CA2007.severity = none
+# Mutable statics are process-wide settings/caches (test overrides, game DB); documented where declared.
+dotnet_diagnostic.CA2211.severity = none
+# Constant arrays as arguments only occur off the hot path (start-up tables, tests).
+dotnet_diagnostic.CA1861.severity = none
+# Micro-optimisation suggestions for code off the hot path (SearchValues, concrete return types for devirtualisation).
+dotnet_diagnostic.CA1870.severity = none
+dotnet_diagnostic.CA1859.severity = none
+# Strings are fine as URLs for HttpClient.
+dotnet_diagnostic.CA2234.severity = none
+# Data-flow "always true/false" analysis gives false positives on double-checked locking and fields set by other threads.
+dotnet_diagnostic.CA1508.severity = none
+# 'static' suggestions on members that use no instance data: churn without benefit (and instance call sites stay stable).
+dotnet_diagnostic.CA1822.severity = none
+# Explicit initialisation to default values documents power-on state next to the field.
+dotnet_diagnostic.CA1805.severity = none
+# Weak hashes are used for content identification (ROM CRC/MD5/SHA-1 as in game databases, RetroAchievements hashes), never security.
+dotnet_diagnostic.CA5350.severity = none
+dotnet_diagnostic.CA5351.severity = none
+# DefaultDllImportSearchPaths: the P/Invokes target system DLLs (kernel32, user32, winmm, xinput) loaded from System32.
+dotnet_diagnostic.CA5392.severity = none
+# System.Random drives noise, dithering, test inputs and fuzzing (seeded on purpose), never secrets.
+dotnet_diagnostic.CA5394.severity = none
+# Sealed internal types/members suggestions and similar micro-design rules.
+dotnet_diagnostic.CA1852.severity = none
+dotnet_diagnostic.CA1812.severity = none    # "never instantiated": types created by reflection/JSON
+# Event handler signature rules (Action-style events are used throughout).
+dotnet_diagnostic.CA1009.severity = none
+dotnet_diagnostic.CA1045.severity = none    # ref parameters (hot-path structs)
+dotnet_diagnostic.CA1021.severity = none    # out parameters
+dotnet_diagnostic.CA1024.severity = none    # methods that could be properties
+dotnet_diagnostic.CA1043.severity = none    # indexer key type
+dotnet_diagnostic.CA1044.severity = none    # write-only properties
+dotnet_diagnostic.CA1065.severity = none    # exceptions in unexpected places
+dotnet_diagnostic.CA1069.severity = none    # duplicate enum values (hardware aliases)
+
+# Rules that stay ON (examples): CA2000/CA2213 (IDisposable), CA1305 (IFormatProvider), CA1309/CA1310 (culture-sensitive
+# string comparison), CA2100/CA3xxx/CA5xxx security rules, CA1806 (ignored results), CA2201/CA2208 (exception usage),
+# nullable warnings (CS86xx), IL2xxx/IL3xxx trimming/AOT warnings in NesCore.
+
+[tools/NesTest/**.cs]
+# Test harness. Its numbers and names go to the console and to baseline files written and read on the same machine, and
+# every command keeps the uniform Run(string[] args) signature; the product code is held to these rules.
+dotnet_diagnostic.CA1305.severity = suggestion
+dotnet_diagnostic.CA1310.severity = suggestion
+dotnet_diagnostic.CA2000.severity = suggestion
+dotnet_diagnostic.CA2213.severity = suggestion
+dotnet_diagnostic.IDE0060.severity = suggestion
+
+[{src/NesCore/Achievements/Rcheevos/**.cs,tools/NesTest/RaTest/**.cs}]
+# a port of the rcheevos C library (and its tests): keeps the C names and statement structure so it can be compared with
+# upstream line by line, including its dead stores and case-only name differences
+dotnet_diagnostic.IDE1006.severity = none
+dotnet_diagnostic.IDE0059.severity = none
+dotnet_diagnostic.CA1708.severity = none
+
+[src/NesEmu/**.cs]
+# WinForms: child controls, menu items and tool strip items are owned (and disposed) by the collection they are added to,
+# and forms opened with Show() dispose themselves on close; the analyzers cannot see either. Everything else that is
+# disposable in the desktop app (bitmaps, fonts, timers, tooltips, GDI/DXGI objects) is checked by hand, see docs/STYLE.md.
+dotnet_diagnostic.CA2213.severity = suggestion
+dotnet_diagnostic.CA2000.severity = suggestion
+
+[src/NesAndroid/**.cs]
+# Android views, paints, bitmaps and other Java peers are IDisposable; views belong to the view hierarchy and the rest live
+# as long as their activity, released by the Java and .NET GCs together. Bitmaps and other large native buffers are
+# checked by hand (docs/STYLE.md: IDisposable).
+dotnet_diagnostic.CA2000.severity = suggestion
+dotnet_diagnostic.CA2213.severity = suggestion
+dotnet_diagnostic.CA1001.severity = suggestion
+
+# TEMPORARY: files that other work is changing right now (pacing, D3D presentation, audio output, Lua). Their analyzer
+# findings are listed in docs/ARCHITECTURE.md ("Open findings in files under concurrent change"); fix them and delete this
+# section once that work is merged.
+[{src/NesEmu/EmulatorHost.cs,src/NesEmu/EmulatorHost.Pacing.cs,src/NesEmu/Controls/DisplayControl*.cs,src/NesEmu/Controls/D3DRenderer.cs,src/NesEmu/WasapiOutput.cs,src/NesEmu/AudioOutput.cs,src/NesEmu/Controls/LuaEditor.cs,src/NesEmu/LuaForm.cs,src/NesEmu/EmulatorHost.Lua.cs,src/NesEmu/MainForm.Lua.cs,src/NesCore/Scripting/**.cs,src/NesCore/Pacing/**.cs,src/NesCore/GameDb.cs,src/NesAndroid/MainActivity.Lua.cs,src/NesAndroid/EmulatorHost.Lua.cs}]
+dotnet_diagnostic.CA1305.severity = suggestion
+dotnet_diagnostic.CA1310.severity = suggestion
+dotnet_diagnostic.CA1806.severity = suggestion
+dotnet_diagnostic.CA1845.severity = suggestion
+dotnet_diagnostic.CA2000.severity = suggestion
+dotnet_diagnostic.IDE0005.severity = suggestion
+dotnet_diagnostic.IDE0059.severity = suggestion
+dotnet_diagnostic.IDE0060.severity = suggestion
+dotnet_diagnostic.IDE1006.severity = suggestion

@@ -1,9 +1,6 @@
 using Android.Content;
 using Android.Content.PM;
-using Android.Graphics;
-using Android.OS;
 using Android.Views;
-using Android.Widget;
 using NesAndroid.Debug;
 using NesCore.Display;
 

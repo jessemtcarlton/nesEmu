@@ -1,7 +1,6 @@
 using Android.Content;
 using Android.Content.PM;
 using Android.Views;
-using Android.Widget;
 using NesCore.Nsf;
 
 namespace NesAndroid;

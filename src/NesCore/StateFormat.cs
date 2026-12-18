@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.IO.Compression;
 using System.Reflection;
+using System.Globalization;
 
 namespace NesCore;
 
@@ -26,10 +27,10 @@ public sealed class FormerNameAttribute(string name) : Attribute { public string
 // name for that. `NesTest statecompat` loads states of earlier builds.
 
 /// <summary>One serialized field. <see cref="Kind"/>: "p" + TypeCode (primitives, enums), "a" + element kind, "s" + struct name, "c" + class name.</summary>
-internal sealed record StateField(string Declaring, string Name, string Kind);
+sealed record StateField(string Declaring, string Name, string Kind);
 
 /// <summary>The serialized fields of a class / struct, in stream order.</summary>
-internal sealed class StateLayout(string name, StateField[] fields)
+sealed class StateLayout(string name, StateField[] fields)
 {
     public readonly string Name = name;
     public readonly StateField[] Fields = fields;
@@ -51,6 +52,8 @@ internal sealed class StateLayout(string name, StateField[] fields)
     public bool SameAs(StateLayout o) => Name == o.Name && Fields.AsSpan().SequenceEqual(o.Fields);
 
     /// <summary>Index of the field that holds this build's field <paramref name="f"/>, or -1.</summary>
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Save states walk NesCore's own types by reflection; the Android app roots the whole NesCore assembly (TrimmerRootAssembly) and is not AOT-compiled, so every field, type and array type exists at run time")]
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "Save states walk NesCore's own types by reflection; the Android app roots the whole NesCore assembly (TrimmerRootAssembly) and is not AOT-compiled, so every field, type and array type exists at run time")]
     public int Find(FieldInfo f)
     {
         string decl = f.DeclaringType!.FullName!;
@@ -102,11 +105,11 @@ internal sealed class StateLayout(string name, StateField[] fields)
         void Flush() { if (type != null) all.Add(new StateLayout(type, fields.ToArray())); type = null; fields.Clear(); }
         while (r.ReadLine() is { } line)
         {
-            if (line.StartsWith("T ")) { Flush(); type = line[2..]; }
-            else if (line.StartsWith("B "))
+            if (line.StartsWith("T ", StringComparison.Ordinal)) { Flush(); type = line[2..]; }
+            else if (line.StartsWith("B ", StringComparison.Ordinal))
             {
                 Flush();
-                builds.Add(line.Split(' ')[2].Split(',').Select(n => all[int.Parse(n)]).ToDictionary(l => l.Name));
+                builds.Add(line.Split(' ')[2].Split(',').Select(n => all[int.Parse(n, CultureInfo.InvariantCulture)]).ToDictionary(l => l.Name));
             }
             else { var p = line.Split('|'); fields.Add(new StateField(p[0], p[1], p[2])); }
         }
@@ -115,7 +118,7 @@ internal sealed class StateLayout(string name, StateField[] fields)
 }
 
 /// <summary>A save state's body parsed with the layout it was written with; see the notes at the top of this file.</summary>
-internal sealed class StateDocument
+sealed class StateDocument
 {
     sealed class Obj(StateLayout layout, object?[] values) { public readonly StateLayout Layout = layout; public readonly object?[] Values = values; public bool Applied; }
     sealed class Arr(string elem, int length) { public readonly string Elem = elem; public readonly int Length = length; public byte[]? Raw; public object?[]? Items; public bool Applied; }
@@ -201,7 +204,7 @@ internal sealed class StateDocument
     {
         switch (kind[0])
         {
-            case 'p': return ReadPrim((TypeCode)int.Parse(kind.AsSpan(1)));
+            case 'p': return ReadPrim((TypeCode)int.Parse(kind.AsSpan(1), NumberStyles.Integer, CultureInfo.InvariantCulture));
             case 's': return ReadFields(_layouts[kind[1..]], null);
             case 'c' or 'a': break;
             default: throw Corrupt();
@@ -225,7 +228,7 @@ internal sealed class StateDocument
         // enum arrays have the same bytes as arrays of their number type
         if (elem[0] == 'p')
         {
-            int bytes = checked(len * SizeOf((TypeCode)int.Parse(elem.AsSpan(1))));
+            int bytes = checked(len * SizeOf((TypeCode)int.Parse(elem.AsSpan(1), NumberStyles.Integer, CultureInfo.InvariantCulture)));
             a.Raw = _r.ReadBytes(bytes);
             if (a.Raw.Length != bytes) throw Corrupt();
         }
@@ -287,8 +290,11 @@ internal sealed class StateDocument
         ApplyFields(_root, nes);
     }
 
-    static readonly Lazy<Dictionary<string, Type>> Renamed = new(() =>
-        typeof(StateDocument).Assembly.GetTypes().SelectMany(t => t.GetCustomAttributes<FormerNameAttribute>(false).Select(a => (a.Name, t))).ToDictionary(x => x.Name, x => x.t));
+    static readonly Lazy<Dictionary<string, Type>> Renamed = new(RenamedTypes);
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Save states walk NesCore's own types by reflection; the Android app roots the whole NesCore assembly (TrimmerRootAssembly) and is not AOT-compiled, so every field, type and array type exists at run time")]
+    static Dictionary<string, Type> RenamedTypes() =>
+        typeof(StateDocument).Assembly.GetTypes().SelectMany(t => t.GetCustomAttributes<FormerNameAttribute>(false).Select(a => (a.Name, t))).ToDictionary(x => x.Name, x => x.t);
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Save states walk NesCore's own types by reflection; the Android app roots the whole NesCore assembly (TrimmerRootAssembly) and is not AOT-compiled, so every field, type and array type exists at run time")]
     static Type? FindType(string name) => typeof(StateDocument).Assembly.GetType(name) ?? Renamed.Value.GetValueOrDefault(name);
 
     void ApplyFields(Obj src, object target)
@@ -305,6 +311,9 @@ internal sealed class StateDocument
             if (i < 0) continue;
             var cur = f.GetValue(target);
             var nv = Convert(src.Layout.Fields[i].Kind, src.Values[i], f.FieldType, cur);
+            // readonly arrays and parts are made by the constructor and never null: a state that says otherwise is damaged
+            // (or hostile) and would only fail later, in the middle of a frame
+            if (nv == null && cur != null && f.IsInitOnly) throw new InvalidDataException($"Save state is corrupt ({type.Name}.{f.Name} is missing)");
             if (!ReferenceEquals(nv, cur) || f.FieldType.IsValueType) f.SetValue(target, nv); // a struct is changed in its box
         }
     }
@@ -332,15 +341,15 @@ internal sealed class StateDocument
         var to = Type.GetTypeCode(t);
         if (v is bool b) v = b ? 1 : 0;
         if (v is char c) v = (int)c;
-        if (to == TypeCode.Boolean) return System.Convert.ToDouble(v) != 0;
+        if (to == TypeCode.Boolean) return System.Convert.ToDouble(v, CultureInfo.InvariantCulture) != 0;
         if (v is float or double)
         {
-            double d = System.Convert.ToDouble(v);
+            double d = System.Convert.ToDouble(v, CultureInfo.InvariantCulture);
             if (to == TypeCode.Single) return (float)d;
             if (to == TypeCode.Double) return d;
             v = (long)d;
         }
-        long n = v is ulong u ? unchecked((long)u) : System.Convert.ToInt64(v);
+        long n = v is ulong u ? unchecked((long)u) : System.Convert.ToInt64(v, CultureInfo.InvariantCulture);
         unchecked
         {
             return to switch
@@ -353,6 +362,7 @@ internal sealed class StateDocument
         }
     }
 
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("AOT", "IL3050", Justification = "Save states walk NesCore's own types by reflection; the Android app roots the whole NesCore assembly (TrimmerRootAssembly) and is not AOT-compiled, so every field, type and array type exists at run time")]
     Array? ApplyArray(Arr a, Type t, Array? cur)
     {
         if (a.Applied) return cur;
@@ -363,7 +373,7 @@ internal sealed class StateDocument
         int n = Math.Min(cur.Length, a.Length);
         if (a.Raw != null)
         {
-            var st = (TypeCode)int.Parse(a.Elem.AsSpan(1));
+            var st = (TypeCode)int.Parse(a.Elem.AsSpan(1), NumberStyles.Integer, CultureInfo.InvariantCulture);
             if (et.IsPrimitive && Type.GetTypeCode(et) == st) { Buffer.BlockCopy(a.Raw, 0, cur, 0, n * SizeOf(st)); return cur; }
             if (!et.IsPrimitive && !et.IsEnum) return cur;
             using var r = new BinaryReader(new MemoryStream(a.Raw, false));

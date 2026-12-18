@@ -1,13 +1,11 @@
-using Android.App;
 using Android.Content;
 using Android.Content.PM;
 using Android.Graphics;
-using Android.OS;
 using Android.Views;
 using Android.Views.InputMethods;
-using Android.Widget;
 using NesAndroid.Debug;
 using NesCore.Library;
+using System.Globalization;
 
 namespace NesAndroid;
 
@@ -248,7 +246,7 @@ public class LibraryActivity : Activity
             foreach (var g in f.Games) counts[g.Rom!.Category] = counts.GetValueOrDefault(g.Rom.Category) + 1;
         var cats = RomIndex.KnownCategories.Where(counts.ContainsKey).Concat(counts.Keys.Except(RomIndex.KnownCategories).OrderBy(c => c)).ToList();
         if (_category.Length > 0 && !cats.Contains(_category)) _category = "";
-        _catRow.AddView(Chip("All " + counts.Values.Sum(), _category == "", () => { _category = ""; BuildChips(); Rebuild(); }));
+        _catRow.AddView(Chip("All " + counts.Values.Sum(), _category.Length == 0, () => { _category = ""; BuildChips(); Rebuild(); }));
         foreach (var c in cats)
         {
             string cat = c;
@@ -565,6 +563,9 @@ public class LibraryActivity : Activity
             RunOnUiThread(() =>
             {
                 if (_destroyed) return;
+                // bounded: up to ~256 KB a thumbnail and a library can have thousands. Only references are dropped (no Recycle):
+                // a cleared bitmap may still be on screen and is collected once its ImageView lets go
+                if (_thumbs.Count >= MaxThumbs) _thumbs.Clear();
                 _thumbs[artUri] = bmp;
                 if (bmp != null && (iv.GetTag(Resource_TagKey)?.ToString() == artUri)) iv.SetImageBitmap(bmp);
             });
@@ -572,6 +573,7 @@ public class LibraryActivity : Activity
     }
 
     const int Resource_TagKey = unchecked((int)0x7f0b0001);
+    const int MaxThumbs = 256;
 
     // ------------------------------------------------------------ box art (optional, off by default; NesCore.Library.BoxArt)
     Button _artBtn = null!;
@@ -715,7 +717,7 @@ public class LibraryActivity : Activity
             }
             long played = e.Patch != null ? e.LastPlayed : e.LastPlayed > 0 ? e.LastPlayed : e.Key != null ? a._playedByKey.GetValueOrDefault(e.Key) : 0;
             if (e.Problem != null) parts.Insert(0, e.Problem);
-            if (played > 0) parts.Add("Played " + DateTimeOffset.FromUnixTimeMilliseconds(played).LocalDateTime.ToString("yyyy-MM-dd HH:mm"));
+            if (played > 0) parts.Add("Played " + DateTimeOffset.FromUnixTimeMilliseconds(played).LocalDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.CurrentCulture));
             else if (e.Rom == null && e.Folder != null) parts.Add(e.Folder);
             vh.Sub.Text = string.Join(" · ", parts);
             vh.Art.SetImageBitmap(null);

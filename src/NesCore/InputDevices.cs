@@ -19,6 +19,8 @@ public struct InputConfig : IEquatable<InputConfig>
     public readonly bool Equals(InputConfig o) => Port1 == o.Port1 && Port2 == o.Port2 && Expansion == o.Expansion && FourScore == o.FourScore;
     public override readonly bool Equals(object? o) => o is InputConfig c && Equals(c);
     public override readonly int GetHashCode() => HashCode.Combine(Port1, Port2, Expansion, FourScore);
+    public static bool operator ==(InputConfig a, InputConfig b) => a.Equals(b);
+    public static bool operator !=(InputConfig a, InputConfig b) => !a.Equals(b);
     public override readonly string ToString() => FourScore ? $"FourScore exp={Expansion}" : $"P1={Port1} P2={Port2} exp={Expansion}";
 
     /// <summary>Number of standard pads that can be driven (2 or 4).</summary>
@@ -123,6 +125,8 @@ public struct PortInput : IEquatable<PortInput>
         && TurboPeriod == o.TurboPeriod && ZapperX == o.ZapperX && ZapperY == o.ZapperY && Paddle == o.Paddle && PowerPad == o.PowerPad && Flags == o.Flags;
     public override readonly bool Equals(object? o) => o is PortInput p && Equals(p);
     public override readonly int GetHashCode() => HashCode.Combine(Pad1, Pad2, Pad3, Pad4, Turbo, Paddle, PowerPad);
+    public static bool operator ==(PortInput a, PortInput b) => a.Equals(b);
+    public static bool operator !=(PortInput a, PortInput b) => !a.Equals(b);
 }
 
 /// <summary>Anything that sits on the $4016/$4017 serial lines.</summary>

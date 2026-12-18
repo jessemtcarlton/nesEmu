@@ -229,7 +229,7 @@ public sealed class HdAudio : IDisposable
             return got;
         }
         protected override void Seek(long sample) => _r.SamplePosition = Math.Clamp(sample, 0, Math.Max(0, _r.TotalSamples - 1));
-        public override void Dispose() => _r.Dispose();
+        public override void Dispose() { _r.Dispose(); base.Dispose(); }
     }
 
     /// <summary>PCM WAV (8/16-bit integer or 32-bit float), any channel count.</summary>

@@ -9,7 +9,7 @@ public abstract class HdPackSource : IDisposable
     public string Location { get; protected init; } = "";
     /// <summary>Bytes of a file relative to the pack root ('/' or '\' separators), or null if it does not exist.</summary>
     public abstract byte[]? Read(string relPath);
-    public virtual void Dispose() { }
+    public virtual void Dispose() => GC.SuppressFinalize(this);
 
     /// <summary>Opens a folder (containing hires.txt) or a zip; null if neither holds a hires.txt.</summary>
     public static HdPackSource? Open(string path)
@@ -42,6 +42,8 @@ public abstract class HdPackSource : IDisposable
 
     sealed class ZipSource : HdPackSource
     {
+        /// <summary>Largest file read from a pack zip (images and music; a 4x pack's biggest PNGs are a few MB).</summary>
+        const int MaxEntryBytes = 256 << 20;
         readonly ZipArchive _zip;
         readonly string _root;
         readonly Dictionary<string, ZipArchiveEntry> _entries = new(StringComparer.OrdinalIgnoreCase);
@@ -54,13 +56,17 @@ public abstract class HdPackSource : IDisposable
         public static ZipSource? TryOpen(string path)
         {
             var zip = ZipFile.OpenRead(path);
-            ZipArchiveEntry? best = null;
-            foreach (var e in zip.Entries)
-                if (e.Name.Equals("hires.txt", StringComparison.OrdinalIgnoreCase)
-                    && (best == null || e.FullName.Count(c => c == '/') < best.FullName.Count(c => c == '/'))) best = e;
-            if (best == null) { zip.Dispose(); return null; }
-            string full = best.FullName.Replace('\\', '/');
-            return new ZipSource(path, zip, full[..^best.Name.Length]);
+            try
+            {
+                ZipArchiveEntry? best = null;
+                foreach (var e in zip.Entries)
+                    if (e.Name.Equals("hires.txt", StringComparison.OrdinalIgnoreCase)
+                        && (best == null || e.FullName.Count(c => c == '/') < best.FullName.Count(c => c == '/'))) best = e;
+                if (best == null) { zip.Dispose(); return null; }
+                string full = best.FullName.Replace('\\', '/');
+                return new ZipSource(path, zip, full[..^best.Name.Length]);
+            }
+            catch { zip.Dispose(); throw; } // a corrupt central directory: do not leave the file open
         }
 
         public override byte[]? Read(string relPath)
@@ -68,13 +74,11 @@ public abstract class HdPackSource : IDisposable
             if (!_entries.TryGetValue(_root + relPath.Replace('\\', '/'), out var e)) return null;
             lock (_zip)
             {
-                using var s = e.Open();
-                var ms = new MemoryStream((int)Math.Max(0, e.Length));
-                s.CopyTo(ms);
-                return ms.ToArray();
+                // the sizes in a zip header are claims, not facts: refuse absurd entries instead of allocating them
+                return ZipLimits.ReadAll(e, MaxEntryBytes);
             }
         }
 
-        public override void Dispose() => _zip.Dispose();
+        public override void Dispose() { _zip.Dispose(); base.Dispose(); }
     }
 }

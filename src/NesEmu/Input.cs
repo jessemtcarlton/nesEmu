@@ -40,7 +40,7 @@ public sealed class Input
     {
         var h = GetForegroundWindow();
         if (h == IntPtr.Zero) return false;
-        GetWindowThreadProcessId(h, out uint pid);
+        _ = GetWindowThreadProcessId(h, out uint pid); // returns the thread id; pid is 0 on failure, which never matches
         return pid == (uint)Environment.ProcessId;
     }
 

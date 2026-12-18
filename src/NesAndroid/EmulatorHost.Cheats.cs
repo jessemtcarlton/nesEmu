@@ -10,13 +10,9 @@ public sealed unsafe partial class EmulatorHost
     /// <summary>Loads the per-ROM cheat list. Called from LoadRom under EmuLock.</summary>
     void LoadCheats()
     {
-        try
-        {
-            var p = CheatFile;
-            if (p != null && File.Exists(p)) Nes.Cheats.LoadText(File.ReadAllText(p));
-            else { Nes.Cheats.Items.Clear(); Nes.Cheats.Changed(); }
-        }
-        catch { Nes.Cheats.Items.Clear(); Nes.Cheats.Changed(); }
+        var msg = NesCore.Sync.GameListFile.Load(CheatFile, t => { Nes.Cheats.LoadText(t); return true; },
+            () => { Nes.Cheats.Items.Clear(); Nes.Cheats.Changed(); }, "cheat list");
+        if (msg != null) Notice?.Invoke(msg);
     }
 
     /// <summary>Applies the cheat list as edited by the UI (rebuilds lookup tables, saves the .cht file).</summary>
@@ -25,15 +21,8 @@ public sealed unsafe partial class EmulatorHost
         lock (EmuLock)
         {
             Nes.Cheats.Changed();
-            try
-            {
-                var p = CheatFile;
-                if (p == null) return;
-                if (Nes.Cheats.Items.Count == 0) { if (File.Exists(p)) File.Delete(p); return; }
-                Directory.CreateDirectory(_saveDir);
-                File.WriteAllText(p, Nes.Cheats.ToText());
-            }
-            catch { }
+            var msg = NesCore.Sync.GameListFile.Save(CheatFile, _saveDir, Nes.Cheats.Items.Count == 0, Nes.Cheats.ToText, "cheat list");
+            if (msg != null) Notice?.Invoke(msg);
         }
     }
 

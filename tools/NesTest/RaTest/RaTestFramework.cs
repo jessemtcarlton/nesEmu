@@ -3,7 +3,6 @@
 // (the C framework returns from every helper on failure, with the same effect).
 #nullable disable
 #pragma warning disable CS8981
-using NesCore.Achievements.Rcheevos;
 
 namespace NesTest;
 

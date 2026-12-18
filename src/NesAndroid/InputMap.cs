@@ -368,11 +368,11 @@ public sealed class InputSettings
     /// <summary>Writes everything (the first save turns migrated v1 data into v2).</summary>
     public void SaveAll(IInputStore s)
     {
-        s.PutString("input_v", Version.ToString());
+        s.PutString("input_v", Version.ToString(System.Globalization.CultureInfo.InvariantCulture));
         for (int p = 0; p < Players; p++) { s.PutString("pad" + p, Pad[p].Serialize()); s.PutString("kb" + p, Kb[p].Serialize()); }
         s.PutString("hot", Hot.Serialize());
         s.PutString("deadzone", DeadZone.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        s.PutString("touch_mode", TouchMode.ToString());
+        s.PutString("touch_mode", TouchMode.ToString(System.Globalization.CultureInfo.InvariantCulture));
         SaveSlots(s);
     }
 
@@ -507,7 +507,7 @@ public static class InputNames
         return "?";
     }
 
-    static string Pretty(string n) => n.StartsWith("KEYCODE_") ? n[8..] : n;
+    static string Pretty(string n) => n.StartsWith("KEYCODE_", StringComparison.Ordinal) ? n[8..] : n;
 
     public static string Binding(Binding b, bool keyboard) => string.Join(" + ", b.Parts.Select(p => Ref(p, keyboard)));
 }

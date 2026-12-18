@@ -1,5 +1,4 @@
 using NesCore;
-using NesEmu.Controls;
 using NesEmu.Viewers;
 
 namespace NesEmu;
@@ -211,11 +210,10 @@ public sealed partial class MainForm
         var cart = host.Nes.Cart;
         if (cart != null && cart.Prg.Length > 0)
         {
-            using var h = System.Security.Cryptography.SHA1.Create();
             var all = new byte[cart.Prg.Length + (cart.ChrIsRam ? 0 : cart.Chr.Length)];
             Buffer.BlockCopy(cart.Prg, 0, all, 0, cart.Prg.Length);
             if (!cart.ChrIsRam) Buffer.BlockCopy(cart.Chr, 0, all, cart.Prg.Length, cart.Chr.Length);
-            sha1 = Convert.ToHexString(h.ComputeHash(all));
+            sha1 = Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(all));
         }
         return m.ToBk2(host.RomName, sha1);
     }

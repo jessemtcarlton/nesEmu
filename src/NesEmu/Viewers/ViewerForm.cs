@@ -1,4 +1,5 @@
 using NesCore;
+using System.Globalization;
 
 namespace NesEmu.Viewers;
 
@@ -75,7 +76,7 @@ public abstract class ViewerForm : Form
         long t0 = Trace ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
         try { RefreshView(); }
         catch (Exception) { /* racy reads of live emulator state may fail transiently */ }
-        if (Trace) { Update(); Console.Error.WriteLine("T " + GetType().Name + " " + System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalMilliseconds.ToString("0.00") + " " + Environment.TickCount64); }
+        if (Trace) { Update(); Console.Error.WriteLine("T " + GetType().Name + " " + System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalMilliseconds.ToString("0.00", CultureInfo.InvariantCulture) + " " + Environment.TickCount64); }
     }
 
     protected abstract void RefreshView();

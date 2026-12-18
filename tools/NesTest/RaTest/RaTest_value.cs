@@ -5,7 +5,6 @@
 using NesCore.Achievements.Rcheevos;
 using static NesCore.Achievements.Rcheevos.rc;
 using static NesTest.RaTestFramework;
-using static NesTest.RaTestCompat;
 
 namespace NesTest;
 
@@ -350,7 +349,7 @@ static partial class RaTest_value
   init_typed_value(ref value, type, u32, f32);
   init_typed_value(ref amount, amount_type, amount_u32, amount_f32);
 
-  rc_typed_value_add(ref value, ref amount);
+  rc_typed_value_add(ref value, in amount);
 
   if (result_f32 != 0.0) {
     _assert_typed_value(ref value, RC_VALUE_TYPE_FLOAT, result_u32, result_f32);
@@ -406,7 +405,7 @@ static partial class RaTest_value
   init_typed_value(ref value, type, u32, f32);
   init_typed_value(ref amount, amount_type, amount_u32, amount_f32);
 
-  rc_typed_value_multiply(ref value, ref amount);
+  rc_typed_value_multiply(ref value, in amount);
 
   _assert_typed_value(ref value, result_type, result_u32, result_f32);
     }
@@ -448,7 +447,7 @@ static partial class RaTest_value
   init_typed_value(ref value, type, u32, f32);
   init_typed_value(ref amount, amount_type, amount_u32, amount_f32);
 
-  rc_typed_value_divide(ref value, ref amount);
+  rc_typed_value_divide(ref value, in amount);
 
   _assert_typed_value(ref value, result_type, result_u32, result_f32);
     }
@@ -494,7 +493,7 @@ static partial class RaTest_value
   init_typed_value(ref value, type, u32, f32);
   init_typed_value(ref amount, amount_type, amount_u32, amount_f32);
 
-  rc_typed_value_modulus(ref value, ref amount);
+  rc_typed_value_modulus(ref value, in amount);
 
   _assert_typed_value(ref value, result_type, result_u32, result_f32);
     }

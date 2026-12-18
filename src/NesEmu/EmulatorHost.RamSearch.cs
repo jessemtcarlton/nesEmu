@@ -10,13 +10,8 @@ public sealed partial class EmulatorHost
     /// <summary>Loads the per-ROM address list. Called from LoadRom under EmuLock.</summary>
     void LoadWatch()
     {
-        try
-        {
-            var p = WatchPath;
-            if (p != null && File.Exists(p)) Nes.Watch.LoadJson(File.ReadAllText(p));
-            else { Nes.Watch.Items.Clear(); Nes.Watch.Changed(); }
-        }
-        catch { Nes.Watch.Items.Clear(); Nes.Watch.Changed(); }
+        var msg = NesCore.Sync.GameListFile.Load(WatchPath, Nes.Watch.LoadJson, () => { Nes.Watch.Items.Clear(); Nes.Watch.Changed(); }, "RAM watch list");
+        if (msg != null) Notice?.Invoke(msg);
     }
 
     /// <summary>Call after the address list was edited: refreshes the freeze table and writes the file.</summary>
@@ -25,15 +20,8 @@ public sealed partial class EmulatorHost
         lock (EmuLock)
         {
             Nes.Watch.Changed();
-            try
-            {
-                var p = WatchPath;
-                if (p == null) return;
-                if (Nes.Watch.Items.Count == 0) { if (File.Exists(p)) File.Delete(p); return; }
-                Directory.CreateDirectory(Settings.SaveDir);
-                File.WriteAllText(p, Nes.Watch.ToJson());
-            }
-            catch { }
+            var msg = NesCore.Sync.GameListFile.Save(WatchPath, Settings.SaveDir, Nes.Watch.Items.Count == 0, Nes.Watch.ToJson, "RAM watch list");
+            if (msg != null) Notice?.Invoke(msg);
         }
     }
 }

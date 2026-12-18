@@ -1,4 +1,5 @@
 using NesCore.Achievements;
+using System.Globalization;
 
 namespace NesEmu;
 
@@ -210,6 +211,7 @@ sealed class AchievementsForm : Form
     readonly Label _header = new() { Dock = DockStyle.Top, AutoSize = false, Height = 40, Padding = new Padding(6), TextAlign = ContentAlignment.MiddleLeft };
     readonly HttpClient _http = new();
     readonly HashSet<string> _loading = new();
+    readonly List<Bitmap> _badges = new(); // the ImageList keeps (and never disposes) the images added to it
     readonly System.Windows.Forms.Timer _timer = new() { Interval = 1000 };
 
     public AchievementsForm(AchievementSession session, string userAgent)
@@ -233,7 +235,13 @@ sealed class AchievementsForm : Form
         RefreshLists();
         _timer.Tick += (_, _) => RefreshProgress();
         _timer.Start();
-        FormClosed += (_, _) => { _timer.Stop(); _http.Dispose(); };
+        FormClosed += (_, _) =>
+        {
+            _timer.Stop(); _timer.Dispose(); _http.Dispose();
+            _ach.SmallImageList = null; _icons.Dispose();
+            foreach (var b in _badges) b.Dispose();
+            _badges.Clear();
+        };
     }
 
     public void RefreshLists()
@@ -252,7 +260,7 @@ sealed class AchievementsForm : Form
             string url = a.Unlocked ? a.Info.BadgeUrl : a.Info.BadgeLockedUrl;
             var it = new ListViewItem(a.Info.Title) { ImageKey = url, Tag = a };
             it.SubItems.Add(a.Info.Description);
-            it.SubItems.Add(a.Info.Points.ToString());
+            it.SubItems.Add(a.Info.Points.ToString(CultureInfo.InvariantCulture));
             it.SubItems.Add(Status(a));
             if (!a.Unlocked) it.ForeColor = SystemColors.GrayText;
             _ach.Items.Add(it);
@@ -315,7 +323,9 @@ sealed class AchievementsForm : Form
             if (IsDisposed) return;
             using var ms = new MemoryStream(data);
             using var img = Image.FromStream(ms);
-            _icons.Images.Add(url, new Bitmap(img)); // a copy: GDI+ images need their stream for their whole life
+            var copy = new Bitmap(img); // a copy: GDI+ images need their stream for their whole life
+            _badges.Add(copy);
+            _icons.Images.Add(url, copy);
             _ach.Invalidate();
         }
         catch { /* offline: no badge */ }

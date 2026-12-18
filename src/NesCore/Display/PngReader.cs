@@ -22,11 +22,12 @@ public static class PngReader
             int len = (int)BinaryPrimitives.ReadUInt32BigEndian(data.AsSpan(pos));
             string type = System.Text.Encoding.ASCII.GetString(data, pos + 4, 4);
             pos += 8;
-            if (len < 0 || pos + len > data.Length) throw new InvalidDataException("truncated PNG chunk " + type);
+            if (len < 0 || (long)pos + len + 4 > data.Length) throw new InvalidDataException("truncated PNG chunk " + type);
             var body = data.AsSpan(pos, len);
             switch (type)
             {
                 case "IHDR":
+                    if (len < 13) throw new InvalidDataException("bad PNG header");
                     w = (int)BinaryPrimitives.ReadUInt32BigEndian(body); h = (int)BinaryPrimitives.ReadUInt32BigEndian(body[4..]);
                     depth = body[8]; ctype = body[9]; interlace = body[12];
                     break;
@@ -39,16 +40,30 @@ public static class PngReader
         }
         if (w <= 0 || h <= 0 || (long)w * h > 64L * 1024 * 1024) throw new InvalidDataException("bad PNG size");
         int channels = ctype switch { 0 => 1, 2 => 3, 3 => 1, 4 => 2, 6 => 4, _ => throw new InvalidDataException("bad PNG colour type") };
+        if (depth is not (1 or 2 or 4 or 8 or 16) || (ctype != 0 && ctype != 3 && depth < 8) || (ctype == 3 && depth == 16)) throw new InvalidDataException("bad PNG bit depth");
+        if (interlace > 1) throw new InvalidDataException("bad PNG interlace method");
         if (ctype == 3 && plte == null) throw new InvalidDataException("PNG palette missing");
         int bpp = Math.Max(1, channels * depth / 8);   // filter unit in bytes
         idat.Position = 0;
         byte[] raw;
-        using (var z = new ZLibStream(idat, CompressionMode.Decompress))
-        using (var ms = new MemoryStream())
+        try
         {
-            z.CopyTo(ms);
-            raw = ms.ToArray();
+            using (var z = new ZLibStream(idat, CompressionMode.Decompress))
+            using (var ms = new MemoryStream())
+            {
+                // a few KB of IDAT can inflate to gigabytes: stop at what the image needs (Adam7 adds at most 7 filter bytes per row)
+                long need = (long)h * (((long)w * channels * depth + 7) / 8 + 1) + 7L * h + 64;
+                var chunk = new byte[81920];
+                int n;
+                while ((n = z.Read(chunk, 0, chunk.Length)) > 0)
+                {
+                    if (ms.Length + n > need) throw new InvalidDataException("PNG image data is larger than the image");
+                    ms.Write(chunk, 0, n);
+                }
+                raw = ms.ToArray();
+            }
         }
+        catch (IOException e) { throw new InvalidDataException("PNG image data is damaged: " + e.Message, e); } // zlib reports some errors as ZLibException
         var px = new uint[w * h];
         int rp = 0;
         if (interlace == 0) DecodePass(raw, ref rp, px, w, 0, 0, 1, 1, w, h, depth, ctype, channels, bpp, plte, trns);
@@ -81,7 +96,7 @@ public static class PngReader
             rp += stride;
             Unfilter(filter, cur, prev, bpp);
             int yy = y0 + y * dy;
-            for (int x = 0; x < pw; x++) px[yy * imgW + x0 + x * dx] = Pixel(cur, x, depth, ctype, channels, plte, trns);
+            for (int x = 0; x < pw; x++) px[yy * imgW + x0 + x * dx] = Pixel(cur, x, depth, ctype, plte, trns);
             (prev, cur) = (cur, prev);
         }
     }
@@ -122,7 +137,7 @@ public static class PngReader
         8 => (byte)v, 16 => (byte)(v >> 8), 4 => (byte)(v * 17), 2 => (byte)(v * 85), _ => (byte)(v * 255),
     };
 
-    static uint Pixel(byte[] row, int x, int depth, int ctype, int ch, byte[]? plte, byte[]? trns)
+    static uint Pixel(byte[] row, int x, int depth, int ctype, byte[]? plte, byte[]? trns)
     {
         switch (ctype)
         {

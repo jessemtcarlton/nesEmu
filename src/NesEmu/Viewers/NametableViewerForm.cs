@@ -1,5 +1,6 @@
 using NesCore;
 using NesEmu.Controls;
+using System.Globalization;
 
 namespace NesEmu.Viewers;
 
@@ -129,6 +130,6 @@ public sealed class NametableViewerForm : ViewerForm
             // Attribute-table area rows 30..: not displayed
         }
         _view.Flush();
-        _mirror.Text = "Mirroring: " + Nes.Mapper.Mirroring + "   BG pattern table: $" + _bgBase.ToString("X4");
+        _mirror.Text = "Mirroring: " + Nes.Mapper.Mirroring + "   BG pattern table: $" + _bgBase.ToString("X4", CultureInfo.InvariantCulture);
     }
 }

@@ -1,4 +1,5 @@
 using NesCore;
+using System.Globalization;
 
 namespace NesEmu;
 
@@ -255,7 +256,7 @@ public sealed partial class MainForm
 
     /// <summary>Command-line hooks (--netplay-host / --netplay-join): connect without UI interaction.</summary>
     public Task StartNetplayFromCommandLine(bool host, string arg, Action<string> status) =>
-        host ? Host.StartNetplayHostAsync(int.Parse(arg), -1, NetplaySession.DefaultMaxRollback, 2, "Host", status, CancellationToken.None)
+        host ? Host.StartNetplayHostAsync(int.Parse(arg, CultureInfo.InvariantCulture), -1, NetplaySession.DefaultMaxRollback, 2, "Host", status, CancellationToken.None)
              : Host.StartNetplayJoinAsync(arg, "Guest", status, CancellationToken.None);
 
     public void SaveScreenshotTo(string path)

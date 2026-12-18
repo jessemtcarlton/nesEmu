@@ -1,7 +1,5 @@
-using Android.App;
 using Android.Content;
-using Android.Widget;
-using NesCore.Sync;
+using System.Globalization;
 
 namespace NesAndroid;
 
@@ -88,7 +86,7 @@ public partial class MainActivity
         {
             var rep = AndroidSync.Run(this, _host.SaveDir, game);
             if (rep == null) return;
-            _syncStatus = "Last sync " + DateTime.Now.ToString("t") + ": " + rep.Summary;
+            _syncStatus = "Last sync " + DateTime.Now.ToString("t", CultureInfo.CurrentCulture) + ": " + rep.Summary;
             if ((rep.Conflicts.Count > 0 || rep.Errors.Count > 0) && !_destroyed)
                 RunOnUiThread(() => Toast.MakeText(this, "Save sync: " + rep.Summary, ToastLength.Long)!.Show());
             string? running = _host.IsLoaded && _host.HasBattery ? _host.SaveBase : null;
@@ -110,7 +108,7 @@ public partial class MainActivity
             {
                 _syncBusy = false;
                 if (_destroyed || rep == null) return;
-                _syncStatus = "Last sync " + DateTime.Now.ToString("t") + ": " + rep.Summary;
+                _syncStatus = "Last sync " + DateTime.Now.ToString("t", CultureInfo.CurrentCulture) + ": " + rep.Summary;
                 Toast.MakeText(this, "Save sync: " + rep.Summary, ToastLength.Long)!.Show();
                 RefreshPanel();
                 if (running != null && running == _host.SaveBase && rep.Pulled.Contains(running + ".sav", StringComparer.OrdinalIgnoreCase))

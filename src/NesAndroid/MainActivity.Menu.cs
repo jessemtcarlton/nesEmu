@@ -4,7 +4,6 @@ using Android.Graphics;
 using Android.Graphics.Drawables;
 using Android.Text;
 using Android.Views;
-using Android.Widget;
 using NesAndroid.Debug;
 using NesCore;
 

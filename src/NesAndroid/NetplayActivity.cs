@@ -3,9 +3,9 @@ using Android.Content.PM;
 using Android.OS;
 using Android.Text;
 using Android.Views;
-using Android.Widget;
 using NesAndroid.Debug;
 using NesCore;
+using System.Globalization;
 
 namespace NesAndroid;
 
@@ -72,7 +72,7 @@ public class NetplayActivity : Activity
         _addr.SetSingleLine(true);
         root.AddView(_addr);
 
-        _port = new EditText(this) { Hint = "Port", Text = prefs.GetInt(PrefPort, NetplaySession.DefaultPort).ToString() };
+        _port = new EditText(this) { Hint = "Port", Text = prefs.GetInt(PrefPort, NetplaySession.DefaultPort).ToString(CultureInfo.InvariantCulture) };
         _port.SetTextColor(UiUtil.Fg); _port.SetHintTextColor(UiUtil.Dim);
         _port.InputType = InputTypes.ClassNumber;
         root.AddView(_port);
@@ -128,7 +128,7 @@ public class NetplayActivity : Activity
         _modeBtn.Text = "Netcode: " + _mode switch { 0 => $"rollback (up to {NetplaySession.DefaultMaxRollback} frames)", 1 => $"deep rollback (up to {NetplaySession.MaxRollbackLimit} frames, fast devices)", _ => "delay-based lockstep" };
         _playersBtn.Text = "Players: " + _players + (_players > 2 ? " (game must support Four Score)" : "");
         _info.Text = _host
-            ? "This device (LAN): " + (NetplayAddress.LocalAddresses() is { Count: > 0 } l ? string.Join(", ", l.Select(a => a + ":" + (_port.Text.Length > 0 ? _port.Text : NetplaySession.DefaultPort.ToString()))) : "no network") +
+            ? "This device (LAN): " + (NetplayAddress.LocalAddresses() is { Count: > 0 } l ? string.Join(", ", l.Select(a => a + ":" + (_port.Text is { Length: > 0 } pt ? pt : NetplaySession.DefaultPort.ToString(CultureInfo.InvariantCulture)))) : "no network") +
               "\nFor internet play forward the UDP port on your router. The other players must load the same ROM file. You are player 1."
             : "Load the same ROM file as the host first. Your controller becomes the player number the host assigns (2-4).";
         _go.Text = _busy ? "Cancel" : _host ? "Host game" : "Join game";
@@ -146,7 +146,7 @@ public class NetplayActivity : Activity
         var h = DebugHub.Host;
         if (h == null) return;
         if (_busy) { _cts?.Cancel(); return; }
-        int.TryParse(_port.Text, out int port);
+        _ = int.TryParse(_port.Text, out int port); // 0 when empty or bad: default port below
         if (port <= 0 || port > 65535) port = NetplaySession.DefaultPort;
         GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutString(PrefAddr, _addr.Text ?? "")!.PutInt(PrefPort, port)!.PutInt(PrefDelay, _delay)!.PutInt(PrefMode, _mode)!.PutInt(PrefPlayers, _players)!.PutBoolean(PrefHostMode, _host)!.Apply();
         _busy = true; _cts = new CancellationTokenSource();
@@ -170,5 +170,7 @@ public class NetplayActivity : Activity
         });
     }
 
+#pragma warning disable CA1422 // obsolete on 33+, still called there while the app has no OnBackInvokedCallback (minSdk 24)
     public override void OnBackPressed() { _cts?.Cancel(); base.OnBackPressed(); }
+#pragma warning restore CA1422
 }

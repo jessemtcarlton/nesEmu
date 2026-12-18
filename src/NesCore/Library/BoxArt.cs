@@ -30,7 +30,7 @@ public static class BoxArt
     public static string Sanitize(string name)
     {
         var c = name.ToCharArray();
-        for (int i = 0; i < c.Length; i++) if ("&*/:`<>?\\|\"".IndexOf(c[i]) >= 0) c[i] = '_';
+        for (int i = 0; i < c.Length; i++) if ("&*/:`<>?\\|\"".Contains(c[i])) c[i] = '_';
         return new string(c);
     }
 
@@ -94,6 +94,7 @@ public static class BoxArt
 /// ".none" marker so it is not asked for again for <see cref="RetryMissingAfter"/>. Network failures leave no marker (retried
 /// next time). The fetcher is injectable (tests mock it; the default is a plain HttpClient GET).
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "the SemaphoreSlim is only awaited (no wait handle is ever created), and the cache lives as long as the library screen")]
 public sealed class BoxArtCache
 {
     public readonly string Dir;
@@ -147,12 +148,12 @@ public sealed class BoxArtCache
                 if (data == null || !IsImage(data)) continue;
                 Directory.CreateDirectory(Dir);
                 string path = Path.Combine(Dir, key + ".png");
-                File.WriteAllBytes(path + ".tmp", data);
+                await File.WriteAllBytesAsync(path + ".tmp", data, ct).ConfigureAwait(false);
                 File.Move(path + ".tmp", path, true);
                 return path;
             }
             Directory.CreateDirectory(Dir);
-            File.WriteAllText(Path.Combine(Dir, key + ".none"), string.Join("\n", candidates));
+            await File.WriteAllTextAsync(Path.Combine(Dir, key + ".none"), string.Join("\n", candidates), ct).ConfigureAwait(false);
             return null;
         }
         finally { _parallel.Release(); }

@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace NesEmu.Controls;
 
 /// <summary>Virtualized hex-editor panel: address | 16 bytes | ASCII, with change highlighting.</summary>
@@ -122,7 +124,7 @@ public sealed class HexView : Control
         g.FillRectangle(hdrBrush, 0, 0, vw, _rowH);
         var flags = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix;
         for (int c = 0; c < Cols; c++)
-            TextRenderer.DrawText(g, c.ToString("X2"), Font, new Point(HexX + c * 3 * _charW, 1), Color.DimGray, flags);
+            TextRenderer.DrawText(g, c.ToString("X2", CultureInfo.InvariantCulture), Font, new Point(HexX + c * 3 * _charW, 1), Color.DimGray, flags);
         TextRenderer.DrawText(g, "Addr", Font, new Point(0, 1), Color.DimGray, flags);
 
         int rows = VisibleRows + 1;
@@ -132,7 +134,7 @@ public sealed class HexView : Control
             int off = rowIdx * Cols;
             if (off >= _size) break;
             int y = _rowH + r * _rowH;
-            string addr = (BaseAddress + off).ToString(AddrDigits == 6 ? "X6" : "X4");
+            string addr = (BaseAddress + off).ToString(AddrDigits == 6 ? "X6" : "X4", CultureInfo.InvariantCulture);
             TextRenderer.DrawText(g, addr, Font, new Point(0, y), Color.Navy, flags);
             int n = Math.Min(Cols, _size - off);
             // backgrounds first (change fade, selection), then text in runs of equal color: one DrawText per run
@@ -209,7 +211,7 @@ public sealed class HexView : Control
         base.OnKeyDown(e);
         if (_size == 0) return;
         int s = _selected < 0 ? 0 : _selected;
-        int n = s;
+        int n;
         switch (e.KeyCode)
         {
             case Keys.Left: n = s - 1; break;

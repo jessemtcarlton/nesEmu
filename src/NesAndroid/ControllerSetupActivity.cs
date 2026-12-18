@@ -5,7 +5,6 @@ using Android.OS;
 using Android.Text;
 using Android.Text.Style;
 using Android.Views;
-using Android.Widget;
 using NesAndroid.Debug;
 
 namespace NesAndroid;

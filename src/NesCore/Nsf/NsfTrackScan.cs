@@ -13,6 +13,7 @@ namespace NesCore.Nsf;
 /// The NSF driver is deterministic from power-on, so a snapshot taken here is the live console's state at that track time.
 /// Thread-safe: the scan runs on a pool thread; readers take <see cref="_lock"/> through the accessors.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "the CancellationTokenSource has no timer or wait handle to release; the scan thread may still read it after the owner lets go")]
 public sealed class NsfTrackScan
 {
     public const int SnapshotMs = 1000, BucketMs = 100;

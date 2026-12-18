@@ -1,5 +1,5 @@
-using System;
 using System.Text;
+using System.Globalization;
 
 namespace NesCore;
 
@@ -113,8 +113,8 @@ public sealed partial class Apu
         {
             sb.Append(c.Name.PadRight(10)).Append(c.Active ? " ON  " : " off ");
             sb.Append(c.Hz > 0 ? $"{c.Hz,8:F1} Hz {c.Note,-9}" : new string(' ', 20));
-            sb.Append($" vol {c.Volume,3}");
-            if (c.Length >= 0) sb.Append($" len {c.Length,3}");
+            sb.Append(CultureInfo.InvariantCulture, $" vol {c.Volume,3}");
+            if (c.Length >= 0) sb.Append(CultureInfo.InvariantCulture, $" len {c.Length,3}");
             sb.Append("  ").Append(c.Detail).Append('\n');
         }
         sb.Append(FrameCounterText());

@@ -285,7 +285,7 @@ public sealed class MapperJy : BankedMapper
         if (dir == 0 || dir == 3) return;
         int mask = (_irqMode & 4) != 0 ? 7 : 0xFF;
         int pre = _irqPrescaler & mask;
-        bool clock = false;
+        bool clock;
         if (dir == 1) { pre = (pre + 1) & mask; clock = pre == 0; }
         else { pre = (pre - 1) & mask; clock = pre == mask; }
         _irqPrescaler = (_irqPrescaler & ~mask) | pre;

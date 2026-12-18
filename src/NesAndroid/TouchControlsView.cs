@@ -2,6 +2,7 @@ using Android.Content;
 using Android.Graphics;
 using Android.Views;
 using NesCore;
+using System.Globalization;
 
 namespace NesAndroid;
 
@@ -188,7 +189,7 @@ public sealed class TouchControlsView : View
             c.DrawRoundRect(_rect, 14, 14, _fill);
             _stroke.Color = Color.Argb(140, 255, 255, 255);
             c.DrawRoundRect(_rect, 14, 14, _stroke);
-            c.DrawText((i + 1).ToString(), l + (cw - 6) / 2, t + (ch - 6) / 2 + _text.TextSize * 0.35f, _text);
+            c.DrawText((i + 1).ToString(CultureInfo.InvariantCulture), l + (cw - 6) / 2, t + (ch - 6) / 2 + _text.TextSize * 0.35f, _text);
         }
         _text.TextSize = oldSize;
     }

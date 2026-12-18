@@ -261,7 +261,7 @@ static class InputMapTest
             Check(loaded.InputMap != null && Same(InputMap.FromSettings(loaded.InputMap), m), "Settings.Save / Load keeps the bindings");
             File.WriteAllText(Path.Combine(dir, "settings.json"), "{\"InputMap\":{\"StickThreshold\":99999,\"Players\":[{\"Keyboard\":7,\"Controller\":null}]}}");
             var clamped = InputMap.FromSettings(Settings.Load().InputMap);
-            Check(clamped.StickThreshold == 32000 && clamped.Player[0].Keyboard == 2 && clamped.Player[0].Controller == "", "out of range values clamped");
+            Check(clamped.StickThreshold == 32000 && clamped.Player[0].Keyboard == 2 && clamped.Player[0].Controller.Length == 0, "out of range values clamped");
         }
         finally { Settings.TestDir = oldDir; try { Directory.Delete(dir, true); } catch { } }
     }

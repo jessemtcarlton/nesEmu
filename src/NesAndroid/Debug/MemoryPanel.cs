@@ -2,8 +2,8 @@ using System.Text;
 using Android.Content;
 using Android.Graphics;
 using Android.Views;
-using Android.Widget;
 using NesCore;
+using System.Globalization;
 
 namespace NesAndroid.Debug;
 
@@ -136,10 +136,10 @@ public sealed class MemoryPanel : DebugPanel
             }
             int off = position * Bpr, b = Bases[Region];
             var sb = _sb; sb.Clear();
-            sb.Append((b + off).ToString("X4")).Append(": ");
+            sb.Append((b + off).ToString("X4", CultureInfo.InvariantCulture)).Append(": ");
             var data = _p._cur;
             int n = Math.Min(Bpr, Size - off);
-            for (int i = 0; i < n; i++) sb.Append(data[off + i].ToString("X2")).Append(' ');
+            for (int i = 0; i < n; i++) sb.Append(data[off + i].ToString("X2", CultureInfo.InvariantCulture)).Append(' ');
             sb.Append(' ');
             for (int i = 0; i < n; i++) { byte v = data[off + i]; sb.Append(v >= 32 && v < 127 ? (char)v : '.'); }
             tv.Text = sb.ToString();

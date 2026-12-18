@@ -62,7 +62,7 @@ static class RevisionTest
             if (n.Ppu.Scanline == sl && n.Ppu.Dot >= dot) return;
             n.Cpu.Step();
         }
-        throw new Exception($"RunTo({sl},{dot}) did not get there");
+        throw new InvalidOperationException($"RunTo({sl},{dot}) did not get there");
     }
 
     /// <summary>First frame done, then to the start of the next vblank + a few lines (rendering off, registers free).</summary>
@@ -100,7 +100,7 @@ static class RevisionTest
             var t = ConsoleRevisions.Ppu(rev);
             Console.WriteLine($"-- PPU {ConsoleRevisions.Name(rev)}: {ConsoleRevisions.Describe(rev)}");
             bool swap = t.SwapCtrlMask == true;
-            ushort ctrl = (ushort)(swap ? 0x2001 : 0x2000), mask = (ushort)(swap ? 0x2000 : 0x2001);
+            ushort mask = (ushort)(swap ? 0x2000 : 0x2001);
 
             // $2000/$2001 swap
             var n = Make(CpuRevision.Auto, rev);
@@ -228,7 +228,7 @@ static class RevisionTest
             Check($"{ConsoleRevisions.Name(cpu)} + {ConsoleRevisions.Name(ppu)}: {reg}, {cyclesPerFrame} CPU cycles/frame", n.Region == reg && Math.Abs(cpf - cyclesPerFrame) < 0.6, $"{n.Region} {cpf:F2}");
             // NMI on the vblank line
             W(n, 0x2000, 0x80);
-            ushort pc0 = n.Cpu.PC; int nmiLine = -1;
+            int nmiLine = -1;
             for (int i = 0; i < 40000 && nmiLine < 0; i++) { n.Cpu.Step(); if (n.Cpu.PC == 0xC010) nmiLine = n.Ppu.Scanline; }
             int vbl = reg == Region.Dendy ? 291 : 241;
             Check($"  NMI taken on line {vbl}", nmiLine == vbl, $"line {nmiLine}");
@@ -277,7 +277,6 @@ static class RevisionTest
         var ds = d.SaveState();
         var e = Make(CpuRevision.Auto, PpuRevision.Auto);
         e.LoadState(ds);
-        long c0 = e.CycleCount;
         e.RunFrame(); e.RunFrame();
         long c1 = e.CycleCount; e.RunFrame();
         Check("Dendy state runs Dendy frames", e.Region == Region.Dendy && Math.Abs(e.CycleCount - c1 - 35464) <= 3, $"{e.CycleCount - c1}");

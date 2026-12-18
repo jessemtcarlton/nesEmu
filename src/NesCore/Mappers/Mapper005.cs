@@ -277,7 +277,7 @@ public sealed class Mapper005 : Mapper
             int bank = (_exByte & 0x3F) | (_chrUpper << 6);
             c = Cart.Chr[(int)((uint)bank % (uint)Math.Max(1, Cart.Chr.Length / 0x1000)) * 0x1000 + (addr & 0xFFF)];
         }
-        else c = Cart.Chr[SelectMap(true)[(addr >> 10) & 7] + (addr & 0x3FF)];
+        else c = Cart.Chr[SelectMap()[(addr >> 10) & 7] + (addr & 0x3FF)];
         return c;
     }
 
@@ -297,7 +297,7 @@ public sealed class Mapper005 : Mapper
         return true;
     }
 
-    int[] SelectMap(bool counting)
+    int[] SelectMap()
     {
         if (!LargeSprites) return _chrA;
         if (_inFrame) return InSpritePhase() ? _chrA : _chrB;
@@ -319,11 +319,11 @@ public sealed class Mapper005 : Mapper
         }
     }
 
-    public override byte ChrRead(ushort addr) => Cart.Chr[SelectMap(false)[(addr >> 10) & 7] + (addr & 0x3FF)];
+    public override byte ChrRead(ushort addr) => Cart.Chr[SelectMap()[(addr >> 10) & 7] + (addr & 0x3FF)];
     public override byte ChrPeek(ushort addr) => ChrRead(addr);
     public override void ChrWrite(ushort addr, byte value)
     {
-        if (Cart.ChrIsRam) Cart.Chr[SelectMap(false)[(addr >> 10) & 7] + (addr & 0x3FF)] = value;
+        if (Cart.ChrIsRam) Cart.Chr[SelectMap()[(addr >> 10) & 7] + (addr & 0x3FF)] = value;
     }
 
     protected override byte ReadNametable(ushort addr)

@@ -17,7 +17,7 @@ public static class RomPatcher
         throw new InvalidDataException("Unknown patch format (expected IPS, UPS or BPS)");
     }
 
-    /// <summary>Looks for game.ips/.ups/.bps next to <paramref name="romPath"/> (also tried with the base name of each given path). Returns the patch path or null.</summary>
+    /// <summary>Looks for game.ips/.ups/.bps next to each of <paramref name="romPaths"/> (rooted paths only). Returns the patch path or null.</summary>
     public static string? FindSibling(params string[] romPaths)
     {
         foreach (var rp in romPaths)
@@ -162,6 +162,7 @@ public static class RomPatcher
         CheckPatchCrc(p);
         int end = p.Length - 12, pos = 4;
         ulong srcSize = Varint(p, ref pos, end), dstSize = Varint(p, ref pos, end), metaSize = Varint(p, ref pos, end);
+        if (metaSize > (ulong)(end - pos)) throw new InvalidDataException("BPS patch is truncated");
         pos += (int)metaSize;
         uint srcCrc = ReadU32(p, p.Length - 12), dstCrc = ReadU32(p, p.Length - 8);
         if ((ulong)rom.Length != srcSize || Crc32(rom) != srcCrc) throw new InvalidDataException("This patch is not for this ROM (BPS source CRC/size mismatch)");
@@ -173,8 +174,8 @@ public static class RomPatcher
         {
             ulong data = Varint(p, ref pos, end);
             int cmd = (int)(data & 3);
+            if ((data >> 2) >= (ulong)(o.Length - op)) throw new InvalidDataException("BPS patch writes past the output size");
             int len = (int)(data >> 2) + 1;
-            if (op + len > o.Length) throw new InvalidDataException("BPS patch writes past the output size");
             switch (cmd)
             {
                 case 0: // SourceRead

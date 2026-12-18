@@ -280,9 +280,9 @@ public sealed class Symbols
         if (path == null) return;
         var sb = new StringBuilder();
         foreach (var s in _prg.Values.Where(x => x.IsUser).OrderBy(x => x.PrgOffset))
-            sb.Append("P:").Append(s.PrgOffset.ToString("X")).Append(':').Append(s.Name).Append(':').AppendLine(s.Comment.Replace("\n", "\\n"));
+            sb.Append("P:").Append(s.PrgOffset.ToString("X", CultureInfo.InvariantCulture)).Append(':').Append(s.Name).Append(':').AppendLine(s.Comment.Replace("\n", "\\n"));
         foreach (var s in _ram.Values.Where(x => x.IsUser).OrderBy(x => x.Address))
-            sb.Append("R:").Append(s.Address.ToString("X4")).Append(':').Append(s.Name).Append(':').AppendLine(s.Comment.Replace("\n", "\\n"));
+            sb.Append("R:").Append(s.Address.ToString("X4", CultureInfo.InvariantCulture)).Append(':').Append(s.Name).Append(':').AppendLine(s.Comment.Replace("\n", "\\n"));
         if (sb.Length == 0) { if (File.Exists(path)) File.Delete(path); return; }
         File.WriteAllText(path, sb.ToString());
     }

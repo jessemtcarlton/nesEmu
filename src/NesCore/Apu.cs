@@ -1,5 +1,3 @@
-using System;
-
 namespace NesCore;
 
 /// <summary>
@@ -327,7 +325,6 @@ public sealed partial class Apu
     bool _fcInhibit, _frameIrq;
     /// <summary>A $4015 read happened: the frame IRQ flag is cleared at the start of the next APU "get" cycle (AccuracyCoin "Frame Counter IRQ" 6/7).</summary>
     bool _frameIrqClearPending;
-    long _frameIrqSetCycle = -1;
 
     // audio out
     const int RingSize = 16384;
@@ -376,7 +373,7 @@ public sealed partial class Apu
         _dmcPeriod = _dmcRates[0] - 1; _dmcTimer = _dmcPeriod - 1; _dmcStartDelay = 0; _dmcDisableDelay = 0;
         _dmcBytesLeft = 0; _dmcBits = 8;
 
-        _frameIrq = false; _frameIrqSetCycle = -1; _frameIrqClearPending = false;
+        _frameIrq = false; _frameIrqClearPending = false;
         // letterless RP2A03: "the frame counter is not restarted on reset" (NESdev wiki "CPU variants")
         if (!hard && _oldApu) { _acc = 0; _accN = 0; _phase = 0; return; }
         _fcStep = 0; _fcCycle = 0; _fcBlock = 0;
@@ -398,6 +395,9 @@ public sealed partial class Apu
         _acc = 0; _accN = 0; _phase = 0;
     }
 
+    /// <summary>Save-state check (see Nes.StateIsConsistent): the frame counter indexes its step tables every cycle.</summary>
+    internal bool StateIsConsistent() => (uint)_fcMode < (uint)_stepCycles.Length && (uint)_fcStep < 6;
+
     // ---------------------------------------------------------------- per-cycle
     public void Step()
     {
@@ -416,7 +416,6 @@ public sealed partial class Apu
                 // inhibited by $4017 bit 6 (visible in $4015 only, the IRQ line stays high); the third sets it to
                 // !inhibit, so an inhibited flag is gone again one cycle later (AccuracyCoin "Frame Counter IRQ" I-M).
                 _frameIrq = _fcStep < 5 || !_fcInhibit;
-                _frameIrqSetCycle = _nes.CycleCount;
             }
             int type = StepTypes[_fcMode][_fcStep];
             if (type != 0 && _fcBlock == 0)

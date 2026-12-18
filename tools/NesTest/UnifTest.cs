@@ -17,7 +17,7 @@ static class UnifTest
     }
     static byte[] Str(string s) => Encoding.ASCII.GetBytes(s + "\0");
 
-    static byte[] Build(string board, int mirr, bool battery, int tv, bool reorder, int prgBanks = 4, int chrBanks = 2)
+    internal static byte[] Build(string board, int mirr, bool battery, int tv, bool reorder, int prgBanks = 4, int chrBanks = 2)
     {
         var ms = new MemoryStream();
         ms.Write(Encoding.ASCII.GetBytes("UNIF")); ms.Write(BitConverter.GetBytes(7u)); ms.Write(new byte[24]);

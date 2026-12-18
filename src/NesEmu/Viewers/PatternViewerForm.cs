@@ -1,5 +1,6 @@
 using NesCore;
 using NesEmu.Controls;
+using System.Globalization;
 
 namespace NesEmu.Viewers;
 
@@ -92,7 +93,7 @@ public sealed class PatternViewerForm : ViewerForm
             byte y = _oamShown[i * 4], t = _oamShown[i * 4 + 1], a = _oamShown[i * 4 + 2], x = _oamShown[i * 4 + 3];
             e.Item = new ListViewItem(new[]
             {
-                i.ToString("D2"), $"{x:X2}", $"{y:X2}", $"{t:X2}", (a & 3).ToString(),
+                i.ToString("D2", CultureInfo.InvariantCulture), $"{x:X2}", $"{y:X2}", $"{t:X2}", (a & 3).ToString(CultureInfo.InvariantCulture),
                 (a & 0x20) != 0 ? "back" : "front", (a & 0x40) != 0 ? "H" : "", (a & 0x80) != 0 ? "V" : "",
             });
         };
@@ -294,7 +295,7 @@ public sealed class PatternViewerForm : ViewerForm
                 int rgb = _sys[v & 0x3F];
                 using (var b = new SolidBrush(Color.FromArgb(rgb | unchecked((int)0xFF000000)))) g.FillRectangle(b, x + 1, y + 1, sw, sw);
                 int lum = ((rgb >> 16 & 255) * 3 + (rgb >> 8 & 255) * 6 + (rgb & 255)) / 10;
-                TextRenderer.DrawText(g, v.ToString("X2"), Font, new Point(x + LogicalToDeviceUnits(4), y + LogicalToDeviceUnits(7)), lum > 110 ? Color.Black : Color.White,
+                TextRenderer.DrawText(g, v.ToString("X2", CultureInfo.InvariantCulture), Font, new Point(x + LogicalToDeviceUnits(4), y + LogicalToDeviceUnits(7)), lum > 110 ? Color.Black : Color.White,
                     TextFormatFlags.NoPadding);
             }
             using var pen = new Pen(Color.Red, LogicalToDeviceUnits(2));
