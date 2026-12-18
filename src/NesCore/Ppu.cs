@@ -135,6 +135,15 @@ public sealed partial class Ppu
     /// that is treated as sprite 0 for hits is among them.</summary>
     int _evalCount;
     bool _evalSprite0;
+    const byte EvalSearch = 0, EvalDone = 1;
+    /// <summary>Evaluation phase of the current line (<see cref="EvalSearch"/> / <see cref="EvalDone"/>).</summary>
+    byte _evalState;
+    /// <summary>Bytes of the current sprite still to copy (or, once secondary OAM is full, to step over after an overflow hit).</summary>
+    int _evalBytesLeft;
+    /// <summary>Sprites copied to secondary OAM so far on this line.</summary>
+    int _evalFound;
+    /// <summary>The first sprite examined on the line (dot 66) was in range: it is sprite 0 for hit purposes.</summary>
+    bool _evalZeroHit;
 
     // sprite rendering (for the current line)
     bool _lineSprite0;
@@ -650,12 +659,105 @@ public sealed partial class Ppu
         _sprCounting = 0xFF;
     }
     /// <summary>
-    /// Sprite evaluation, one call per dot 65-256 of a visible line while rendering is enabled (clean-room stub, see
+    /// Sprite evaluation, one call per dot 65-256 of a visible line while rendering is enabled (see
     /// docs/cleanroom/SPEC.md). Reads primary OAM through <see cref="OamAddr"/>, fills secondary OAM through _secAddr,
     /// keeps _oamCopyBuffer as the $2004 read value, sets the sprite overflow flag (Status bit 5), and at dot 256 publishes
     /// _evalCount / _evalSprite0.
     /// </summary>
-    void EvaluateSprites(int sl, int dot) => throw new NotImplementedException("cleanroom: EvaluateSprites");
+    /// <remarks>
+    /// NESdev "PPU sprite evaluation", blargg sprite_overflow_tests, AccuracyCoin (misaligned OAM, arbitrary sprite zero, $2004).
+    /// Odd dots read primary OAM at OAMADDR into the latch; even dots act on the latched byte. OAMADDR is treated as one 8-bit
+    /// counter (sprite n = bits 7-2, byte m = bits 1-0), stepped as the hardware's n/m increments would step it, so a
+    /// misaligned start address behaves as on the console. A carry out of bit 7 (n wrapping to 0) ends the evaluation.
+    /// </remarks>
+    void EvaluateSprites(int sl, int dot)
+    {
+        if ((dot & 1) != 0)
+        {
+            if (dot == 65)
+            {
+                _evalState = EvalSearch;
+                _evalBytesLeft = 0;
+                _evalFound = 0;
+                _evalZeroHit = false;
+            }
+            _oamCopyBuffer = Oam[OamAddr];
+            return;
+        }
+
+        byte b = _oamCopyBuffer;
+        bool inRange = (uint)(sl - b) < ((Ctrl & 0x20) != 0 ? 16u : 8u);
+        int addr = OamAddr, next;
+        if (dot == 66) _evalZeroHit = inRange; // whichever sprite is examined first acts as sprite 0 (AccuracyCoin "Arbitrary Sprite Zero")
+
+        if (_evalState == EvalDone)
+        {
+            // writes are off: the copy of OAM[n][0] keeps failing, n keeps counting, the latch reads secondary OAM
+            OamAddr = (byte)(addr + 4);
+            _oamCopyBuffer = _sec[_secAddr & 0x1F];
+        }
+        else if (_secAddr < 0x20)
+        {
+            _sec[_secAddr] = b;
+            if (_evalBytesLeft > 0)
+            {
+                // copying bytes 1-3; the X byte also goes through the range comparator, and an out-of-range result realigns
+                _secAddr++;
+                next = addr + 1;
+                if (--_evalBytesLeft == 0 && !inRange) next = (next & 0x100) | (next & 0xFC);
+                StepEvalAddr(next);
+            }
+            else if (inRange)
+            {
+                _secAddr++;
+                _evalFound++;
+                _evalBytesLeft = 3;
+                StepEvalAddr(addr + 1);
+            }
+            else StepEvalAddr((addr + 4) & 0x1FC);
+        }
+        else
+        {
+            // secondary OAM full: overflow search; the write turns into a read of secondary OAM
+            _oamCopyBuffer = _sec[_secAddr & 0x1F];
+            if (_evalBytesLeft > 0)
+            {
+                next = addr + 1;
+                if (--_evalBytesLeft == 0) { StepEvalAddr(next & 0x1FC); if (_evalState != EvalDone) EndEvaluation(); }
+                else StepEvalAddr(next);
+            }
+            else if (inRange)
+            {
+                Status |= 0x20;
+                _evalBytesLeft = 3;
+                StepEvalAddr(addr + 1);
+            }
+            else
+            {
+                // the hardware bug: n and m both increment, m without carrying into n
+                StepEvalAddr(((addr & 0xFC) + 4) | ((addr + 1) & 3));
+            }
+        }
+
+        if (dot == 256)
+        {
+            _evalCount = _evalFound > 8 ? 8 : _evalFound;
+            _evalSprite0 = _evalZeroHit;
+        }
+    }
+
+    /// <summary>Stores the stepped OAMADDR; a carry out of the 8-bit counter (n wrapped) ends the evaluation.</summary>
+    void StepEvalAddr(int next)
+    {
+        OamAddr = (byte)next;
+        if (next > 0xFF) EndEvaluation();
+    }
+
+    void EndEvaluation()
+    {
+        _evalState = EvalDone;
+        _evalBytesLeft = 0;
+    }
 
     /// <summary>
     /// OAM row corruption (AccuracyCoin "OAM Corruption", NESdev wiki "PPU OAM"): disabling rendering mid-line latches the

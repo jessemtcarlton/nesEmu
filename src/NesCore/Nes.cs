@@ -113,19 +113,59 @@ public sealed partial class Nes
         Apu.RefreshTables();
     }
 
-    // ---- CPU cycle / master clock split (clean-room stubs, see docs/cleanroom/SPEC.md) ----
+    // ---- CPU cycle / master clock split ----
+    //
+    // A CPU cycle lasts 12 (NTSC), 16 (PAL) or 15 (Dendy) master clocks. The bus access sits inside the cycle (M2 is high
+    // for the later part of it, NESdev "CPU pinout"), so the PPU is caught up to the access point before the access and to
+    // the end of the cycle after it. Reads and writes are placed at different points (docs/cleanroom/SPEC.md section 1).
+
+    /// <summary>Master clocks from the start of a read cycle to its bus access, and from the access to the end of the cycle.</summary>
+    [NonState] int _readHead = 5, _readTail = 7;
+    /// <summary>Same split for write cycles.</summary>
+    [NonState] int _writeHead = 7, _writeTail = 5;
+
+    static int PpuDivFor(Region r) => r == Region.Ntsc ? 4 : 5;
 
     /// <summary>Sets the per-region clock dividers (<see cref="_ppuDiv"/> and the CPU cycle split) for <see cref="Region"/>.</summary>
-    void InitClocks() => throw new NotImplementedException("cleanroom: InitClocks");
+    void InitClocks()
+    {
+        _ppuDiv = PpuDivFor(Region);
+        DeriveCycleSplit();
+    }
+
+    /// <summary>The read/write split depends only on <see cref="Region"/>; it is re-derived after every state load.</summary>
+    void DeriveCycleSplit()
+    {
+        switch (Region)
+        {
+            case Region.Pal: _readHead = 7; _readTail = 9; _writeHead = 9; _writeTail = 7; break;
+            case Region.Dendy: _readHead = 6; _readTail = 9; _writeHead = 8; _writeTail = 7; break;
+            default: _readHead = 5; _readTail = 7; _writeHead = 7; _writeTail = 5; break;
+        }
+    }
 
     /// <summary>True when the clock divider state matches <see cref="Region"/> (save-state validation).</summary>
-    bool ClocksAreConsistent() => throw new NotImplementedException("cleanroom: ClocksAreConsistent");
+    bool ClocksAreConsistent() => _ppuDiv == PpuDivFor(Region);
 
     /// <summary>First part of a CPU cycle, before the bus access.</summary>
-    void StartCycle(bool forRead) => throw new NotImplementedException("cleanroom: StartCycle");
+    void StartCycle(bool forRead)
+    {
+        CycleIsWrite = !forRead;
+        MasterClock += forRead ? _readHead : _writeHead;
+        CycleCount++;
+        RunPpu();
+        UpdateStrobePin();
+        Mapper.CpuCycle();
+        Apu.Step();
+    }
 
     /// <summary>Second part of a CPU cycle, after the bus access.</summary>
-    void EndCycle(bool forRead) => throw new NotImplementedException("cleanroom: EndCycle");
+    void EndCycle(bool forRead)
+    {
+        MasterClock += forRead ? _readTail : _writeTail;
+        RunPpu();
+        Cpu.PollInterrupts();
+    }
 
     /// <summary>Checked after a save state is applied (states come from files and netplay hosts): clock dividers and the PPU
     /// position must be ones this console can be in. A state with, say, the PPU clock far ahead of the master clock made
@@ -142,6 +182,7 @@ public sealed partial class Nes
     void AfterStateLoad(Region region, CpuRevision cpu, PpuRevision ppu)
     {
         if (region != Region || cpu != CpuRevision || ppu != PpuRevision) ApplyRevisionTraits();
+        DeriveCycleSplit();
     }
 
     public void PowerOn()
@@ -393,31 +434,4 @@ public sealed partial class Nes
         if (addr < 0x2000) Ram[addr & 0x7FF] = value;
         else if (addr >= 0x6000 && addr < 0x8000) Mapper.CpuWrite(addr, value);
     }
-
-    // =====================================================================================
-    //  DMA (OAM $4014 and DMC sample fetch): clean-room stubs, see docs/cleanroom/SPEC.md.
-    // =====================================================================================
-
-    /// <summary>Clears all DMA state (power on and reset button).</summary>
-    void ResetDma() => throw new NotImplementedException("cleanroom: ResetDma");
-
-    /// <summary>$4014 write (called from the write cycle itself): schedules an OAM DMA from page <paramref name="page"/>.</summary>
-    void StartOamDma(byte page) => throw new NotImplementedException("cleanroom: StartOamDma");
-
-    /// <summary>Called by the APU when the DMC needs a sample byte (buffer empty, bytes remaining).</summary>
-    public void StartDmcDma() => throw new NotImplementedException("cleanroom: StartDmcDma");
-
-    /// <summary>Called by the APU when a requested DMC fetch is cancelled ($4015 disable or implicit abort landing).</summary>
-    public void StopDmcDma() => throw new NotImplementedException("cleanroom: StopDmcDma");
-
-    /// <summary>CycleCount of the last cycle in which a DMA held the CPU halted; the halted read then runs as cycle
-    /// DmaEndCycle + 1 (read by the CPU's SHA/SHX/SHY/SHS emulation). -1 = none yet.</summary>
-    internal long DmaEndCycle = -1;
-
-    /// <summary>
-    /// Called before every CPU read cycle (<paramref name="opcodeFetch"/>: the read is an opcode fetch, or the first read of an
-    /// interrupt sequence on PAL). Runs any pending DMA, halting the CPU on this read, then returns; the caller then performs
-    /// the read itself as a normal cycle. Must return immediately (cheaply) when no DMA is pending.
-    /// </summary>
-    internal void ProcessPendingDma(ushort readAddress, bool opcodeFetch) => throw new NotImplementedException("cleanroom: ProcessPendingDma");
 }

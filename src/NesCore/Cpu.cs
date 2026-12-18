@@ -4,8 +4,8 @@ namespace NesCore;
 
 /// <summary>
 /// Ricoh 2A03 CPU core (NMOS 6502, binary-only ADC/SBC). Cycle accurate: every bus cycle goes through
-/// Nes.CpuRead/CpuWrite. Interrupt detection (PollInterrupts, called by the bus at the end of each cycle) and dispatch are
-/// clean-room stubs, see docs/cleanroom/SPEC.md.
+/// Nes.CpuRead/CpuWrite. Interrupt detection (PollInterrupts, called by the bus at the end of each cycle) and dispatch
+/// follow docs/cleanroom/SPEC.md section 6.
 /// </summary>
 public sealed class Cpu
 {
@@ -65,25 +65,86 @@ public sealed class Cpu
         P |= FI;
     }
 
-    // ---------------------------------------------------------------- interrupts (clean-room stubs)
+    // ---------------------------------------------------------------- interrupts
+    //
+    // NESdev "CPU interrupts": the NMI input is edge-detected every cycle and the detection latches until the NMI is serviced;
+    // the IRQ input is a level, masked by I, that only counts for the cycle it is seen in. An instruction acts on what was
+    // detected at the end of its second-to-last cycle. So each cycle end shifts "this cycle's view" into "previous cycle's
+    // view", and the end of an instruction looks at the previous one.
+
+    /// <summary>NMI input level at the end of the last cycle (for the edge detector).</summary>
+    bool _nmiLineSeen;
+    /// <summary>An NMI edge was detected and the NMI has not been serviced yet.</summary>
+    bool _nmiLatched;
+    /// <summary><see cref="_nmiLatched"/> and the unmasked IRQ level as of the end of the previous cycle.</summary>
+    bool _nmiAtPrevCycle, _irqAtPrevCycle;
+    /// <summary>Unmasked IRQ level as of the end of the current (last completed) cycle.</summary>
+    bool _irqAtCycle;
+    /// <summary>IRQ seen at a taken branch's first poll point (before cycle 2).</summary>
+    bool _irqAtBranchPoll;
+    /// <summary>How the current instruction decides on an IRQ: 0 = normal (second-to-last cycle), 1 = taken branch
+    /// (first poll only), 2 = taken page-crossing branch (first poll or the one before cycle 4).</summary>
+    byte _branchIrqRule;
 
     /// <summary>Clears the interrupt detection state (power on and reset).</summary>
-    void ResetInterrupts() => throw new NotImplementedException("cleanroom: ResetInterrupts");
+    void ResetInterrupts()
+    {
+        _nmiLineSeen = _nmiLatched = _nmiAtPrevCycle = false;
+        _irqAtPrevCycle = _irqAtCycle = _irqAtBranchPoll = false;
+        _branchIrqRule = 0;
+    }
 
     /// <summary>Called by the bus at the end of every CPU cycle (after the PPU/APU/mapper have been clocked for it): samples
     /// <see cref="Nes.NmiLine"/> and <see cref="Nes.IrqLine"/>.</summary>
-    public void PollInterrupts() => throw new NotImplementedException("cleanroom: PollInterrupts");
+    public void PollInterrupts()
+    {
+        // Cycles in which the DMA unit holds the CPU halted are not CPU cycles: the NMI edge detector keeps running, but the
+        // instruction's "second-to-last cycle" view stays that of the last cycle the CPU itself ran. An IRQ raised by a DMC
+        // fetch that halts an instruction's last read is taken one instruction later (AccuracyCoin "Interrupt Flag Latency" A;
+        // the dpcmletterbox baseline).
+        bool halted = _nes.CpuHalted;
+        if (!halted) _nmiAtPrevCycle = _nmiLatched;
+        bool nmi = _nes.NmiLine;
+        if (nmi && !_nmiLineSeen) _nmiLatched = true;
+        _nmiLineSeen = nmi;
+        if (halted) return;
+        _irqAtPrevCycle = _irqAtCycle;
+        _irqAtCycle = (P & FI) == 0 && _nes.IrqLine;
+    }
 
     /// <summary>At the end of an instruction (not BRK): true when an NMI or IRQ must be serviced now.</summary>
-    bool InterruptPending() => throw new NotImplementedException("cleanroom: InterruptPending");
+    bool InterruptPending()
+    {
+        bool irq = _branchIrqRule switch
+        {
+            0 => _irqAtPrevCycle,
+            1 => _irqAtBranchPoll,
+            _ => _irqAtBranchPoll | _irqAtPrevCycle,
+        };
+        _branchIrqRule = 0;
+        return _nmiAtPrevCycle | irq;
+    }
 
     /// <summary>Called by BRK and the interrupt sequence at their vector-selection point (after the PCL push, before the status
     /// push; NESdev "CPU interrupts": the vector is chosen after cycle 4): returns the
     /// vector address to fetch ($FFFA for NMI, $FFFE otherwise) and acknowledges a taken NMI.</summary>
-    ushort SelectVector() => throw new NotImplementedException("cleanroom: SelectVector");
+    ushort SelectVector()
+    {
+        if (!_nmiLatched) return 0xFFFE;
+        // NMI hijack: an NMI detected by now takes the vector of a BRK or IRQ sequence (cpu_interrupts_v2 2/3)
+        _nmiLatched = false;
+        return 0xFFFA;
+    }
 
     /// <summary>Called by a taken branch before its extra cycle(s); <paramref name="pageCross"/>: the branch crosses a page.</summary>
-    void OnBranchTaken(bool pageCross) => throw new NotImplementedException("cleanroom: OnBranchTaken");
+    void OnBranchTaken(bool pageCross)
+    {
+        // IRQ only (docs/cleanroom/SPEC.md section 6): the branch polls before cycle 2 but not before cycle 3, and a
+        // page-crossing branch polls again before cycle 4 (cpu_interrupts_v2 5-branch_delays_irq; AccuracyCoin "Interrupt
+        // Flag Latency" A: an IRQ raised by a DMC DMA that halts cycle 3 is not seen either).
+        _irqAtBranchPoll = _irqAtPrevCycle;
+        _branchIrqRule = pageCross ? (byte)2 : (byte)1;
+    }
 
     // ---------------------------------------------------------------- helpers
 

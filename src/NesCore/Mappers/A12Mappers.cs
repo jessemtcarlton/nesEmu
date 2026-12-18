@@ -77,8 +77,8 @@ public sealed class MapperTc0190 : A12IrqMapper
 }
 
 /// <summary>
-/// Tengen RAMBO-1 (mapper 64): banking here; the IRQ counter (A12 and CPU-cycle modes, $C000-$E001) is a clean-room stub,
-/// see docs/cleanroom/SPEC.md.
+/// Tengen RAMBO-1 (mapper 64): banking, and the IRQ counter (A12 and CPU-cycle modes, $C000-$E001; docs/cleanroom/SPEC.md
+/// section 7).
 /// </summary>
 public class Mapper064 : A12IrqMapper
 {
@@ -95,8 +95,18 @@ public class Mapper064 : A12IrqMapper
         Update();
     }
     public override string Name => "Tengen RAMBO-1";
-    protected override bool A12ClocksCounter => throw new NotImplementedException("cleanroom: Mapper064.A12ClocksCounter");
-    protected override int A12MinLowDots => throw new NotImplementedException("cleanroom: Mapper064.A12MinLowDots");
+    /// <summary>The counter is clocked by CPU cycles ($C001 bit 0 = 1) instead of PPU A12 rises.</summary>
+    bool _cycleMode;
+    /// <summary>A $C001 write selected A12 mode while in cycle mode: the prescaler still delivers its next clock first.</summary>
+    bool _leavingCycleMode;
+    /// <summary>CPU cycles since the last prescaler clock (cycle mode clocks the counter every 4 CPU cycles).</summary>
+    int _prescaler;
+    /// <summary>CPU cycles until a counter-reached-zero event raises the IRQ output (0 = none pending).</summary>
+    int _irqDelay;
+
+    protected override bool A12ClocksCounter => !_cycleMode;
+    // RAMBO-1 needs A12 low for longer than the MMC3 before a rise counts (docs/cleanroom/SPEC.md section 7)
+    protected override int A12MinLowDots => 30;
 
     protected override void WriteReg(ushort addr, byte value)
     {
@@ -110,13 +120,54 @@ public class Mapper064 : A12IrqMapper
     }
 
     /// <summary>IRQ register write; <paramref name="reg"/> is $C000, $C001, $E000 or $E001.</summary>
-    void WriteIrqReg(ushort reg, byte value) => throw new NotImplementedException("cleanroom: Mapper064.WriteIrqReg");
+    /// <remarks>NESdev "RAMBO-1": $C000 reload value, $C001 clock source + reload request, $E000 disable/acknowledge, $E001 enable.</remarks>
+    void WriteIrqReg(ushort reg, byte value)
+    {
+        switch (reg)
+        {
+            case 0xC000: IrqLatch = value; break;
+            case 0xC001:
+                IrqCounter = 0;
+                IrqReload = true;
+                if ((value & 1) != 0)
+                {
+                    _cycleMode = true;
+                    _leavingCycleMode = false;
+                    _prescaler = 0;
+                }
+                else if (_cycleMode) _leavingCycleMode = true; // the switch only lands after the prescaler's next clock
+                break;
+            case 0xE000: IrqEnabled = false; IrqPending = false; _irqDelay = 0; break;
+            case 0xE001: IrqEnabled = true; break;
+        }
+    }
 
     /// <summary>Once per CPU cycle (Nes.StartCycle, before the APU).</summary>
-    public override void CpuCycle() => throw new NotImplementedException("cleanroom: Mapper064.CpuCycle");
+    public override void CpuCycle()
+    {
+        // the IRQ output trails the counter: one M2 cycle in cycle mode, two M2 falls after an A12 clock
+        if (_irqDelay != 0 && --_irqDelay == 0) IrqPending = true;
+        if (!_cycleMode || ++_prescaler < 4) return;
+        _prescaler = 0;
+        ClockCounter(1);
+        if (_leavingCycleMode) { _cycleMode = false; _leavingCycleMode = false; }
+    }
 
     /// <summary>A filtered A12 rise (only while <see cref="A12ClocksCounter"/>).</summary>
-    protected override void ClockIrq() => throw new NotImplementedException("cleanroom: Mapper064.ClockIrq");
+    protected override void ClockIrq() => ClockCounter(2);
+
+    void ClockCounter(int irqDelay)
+    {
+        if (IrqReload)
+        {
+            // a requested reload loads latch + 1 for latch values above 1 (Klax; NESdev: "still unknown how the extra kick works")
+            IrqCounter = IrqLatch <= 1 ? IrqLatch : IrqLatch + 1;
+            IrqReload = false;
+        }
+        else if (IrqCounter == 0) IrqCounter = IrqLatch;
+        else IrqCounter--;
+        if (IrqCounter == 0 && IrqEnabled && _irqDelay == 0) _irqDelay = irqDelay;
+    }
 
     void Update()
     {

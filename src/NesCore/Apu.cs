@@ -1,8 +1,8 @@
 namespace NesCore;
 
 /// <summary>
-/// 2A03 APU. The frame counter, the length counters' write/clock interaction and the DMC implicit abort are clean-room
-/// stubs (docs/cleanroom/SPEC.md).
+/// 2A03 APU. The frame counter, the length counters' write/clock interaction and the DMC implicit abort follow
+/// docs/cleanroom/SPEC.md (sections 4 and 5).
 ///  * Step() is called once per CPU cycle (at cycle start).
 ///  * DMC sample fetch: _nes.StartDmcDma() when a byte is needed; the bus later calls SetDmcReadBuffer()
 ///    after reading DmcReadAddress. _nes.StopDmcDma() when DMC is disabled via $4015.
@@ -54,19 +54,51 @@ public sealed partial class Apu
     /// <summary>
     /// Length counter of one channel. <see cref="Counter"/> (read by $4015 and the channel outputs), <see cref="Enabled"/>
     /// ($4015 bit) and <see cref="Halt"/> (the halt flag as the length clock and the envelope loop see it) are the shared
-    /// surface; Load / SetHalt / EndOfCycle are clean-room stubs (docs/cleanroom/SPEC.md, "Length counter").
+    /// surface; Load / SetHalt take effect in EndOfCycle of the next cycle (docs/cleanroom/SPEC.md, "Length counter").
     /// </summary>
     struct LengthCounter
     {
         public byte Counter;
         public bool Halt, Enabled;
+        /// <summary>A register write of the previous cycle that the counter has not taken yet (see <see cref="EndOfCycle"/>).</summary>
+        bool _reloadWritten, _haltWritten;
+        byte _reloadIndex;
+        bool _haltValue;
+        /// <summary>Counter value when the reload was written, to tell whether a length clock has hit it since.</summary>
+        byte _counterAtReload;
 
         /// <summary>Length-load register write ($4003/$4007/$400B/$400F bits 3-7 = <paramref name="index"/>).</summary>
-        public void Load(int index) => throw new NotImplementedException("cleanroom: LengthCounter.Load");
+        public void Load(int index)
+        {
+            _reloadWritten = true;
+            _reloadIndex = (byte)(index & 0x1F);
+            _counterAtReload = Counter;
+        }
+
         /// <summary>Halt-flag register write ($4000/$4004/$400C bit 5, $4008 bit 7).</summary>
-        public void SetHalt(bool halt) => throw new NotImplementedException("cleanroom: LengthCounter.SetHalt");
+        public void SetHalt(bool halt)
+        {
+            _haltWritten = true;
+            _haltValue = halt;
+        }
+
         /// <summary>Called once per CPU cycle by Apu.Step after the frame counter has run for the cycle.</summary>
-        public void EndOfCycle() => throw new NotImplementedException("cleanroom: LengthCounter.EndOfCycle");
+        /// <remarks>
+        /// A write lands after the length clock of the APU cycle it falls in (blargg 10.len_halt_timing, 11.len_reload_timing):
+        /// the new halt flag does not affect that clock, and a reload is lost when that clock has just decremented a non-zero
+        /// counter (from zero it is not decremented, and the reload then works).
+        /// </remarks>
+        public void EndOfCycle()
+        {
+            if (!(_reloadWritten | _haltWritten)) return;
+            if (_haltWritten) { Halt = _haltValue; _haltWritten = false; }
+            if (_reloadWritten)
+            {
+                _reloadWritten = false;
+                bool clockedMeanwhile = Counter != _counterAtReload;
+                if (Enabled && !clockedMeanwhile) Counter = LengthTable[_reloadIndex];
+            }
+        }
         public void Clock() { if (Counter > 0 && !Halt) Counter--; }
         public void SetEnabled(bool e) { Enabled = e; if (!e) Counter = 0; }
     }
@@ -299,28 +331,114 @@ public sealed partial class Apu
     ushort _dmcSampleAddr = 0xC000, _dmcCurAddr = 0xC000, _dmcSampleLen = 1, _dmcBytesLeft;
     byte _dmcShift, _dmcReadBuf, _dmcBits = 8, _dmcLevel;
 
-    // ---------------------------------------------------------------- frame counter (clean-room stubs, docs/cleanroom/SPEC.md)
+    // ---------------------------------------------------------------- frame counter
+    //
+    // NESdev "APU Frame Counter", blargg's APU tests, AccuracyCoin "Frame Counter IRQ". The sequencer is a count of CPU cycles
+    // since it was last restarted (_seqCycle); the steps fire at fixed counts (tables below). A $4017 write restarts it 3 or 4
+    // cycles later depending on the APU cycle half it lands in. The IRQ flag is raised on the last three cycles of the
+    // 4-step sequence and acknowledged by $4015 reads at the next APU get cycle.
+
+    /// <summary>Step positions in CPU cycles after a restart: quarter, quarter+half, quarter, then the last four
+    /// (4-step: flag, flag+quarter+half, flag+wrap; 5-step: nothing, quarter+half, wrap).</summary>
+    sealed record SequencerTiming(int Q1, int H1, int Q2, int Flag, int H2, int Wrap4, int H2Five, int Wrap5);
+    static readonly SequencerTiming TimingNtsc = new(7457, 14913, 22371, 29828, 29829, 29830, 37281, 37282);
+    static readonly SequencerTiming TimingPal = new(8313, 16627, 24939, 33252, 33253, 33254, 41565, 41566);
+    [NonState] SequencerTiming _seqTiming = TimingNtsc;
+
+    /// <summary>CPU cycles since the sequence last restarted.</summary>
+    int _seqCycle;
+    bool _fiveStep, _irqInhibit, _frameIrq;
+    /// <summary>Cycles until a $4017 write restarts the sequence (0 = none pending).</summary>
+    int _seqRestartIn;
+    /// <summary>A $4015 read saw the flag set: it is cleared at the start of the next get (odd) cycle.</summary>
+    bool _frameIrqAck;
+    /// <summary>CycleCount of the last quarter-frame clock (two frame clocks never land on consecutive cycles).</summary>
+    long _lastFrameClock = long.MinValue;
 
     /// <summary>Power on (<paramref name="hard"/>) / reset button: frame counter and frame IRQ flag state.</summary>
-    void ResetFrameCounter(bool hard) => throw new NotImplementedException("cleanroom: ResetFrameCounter");
+    void ResetFrameCounter(bool hard)
+    {
+        _frameIrq = false;
+        _frameIrqAck = false;
+        if (hard) { _fiveStep = false; _irqInhibit = false; }
+        else if (_oldApu) return; // letterless RP2A03: reset does not restart the sequence (NESdev "CPU variants")
+        // as if $4017 had been written (again) before the reset sequence: the sequence restarted one cycle before the CPU's
+        // first reset cycle, so the first instruction sees 8 (blargg 09.reset_timing, apu_reset 4017_timing)
+        _seqCycle = 1;
+        _seqRestartIn = 0;
+        _lastFrameClock = long.MinValue;
+    }
+
     /// <summary>Once per CPU cycle, first thing in <see cref="Step"/>; calls <see cref="QuarterFrame"/> / <see cref="HalfFrame"/>.</summary>
-    void StepFrameCounter() => throw new NotImplementedException("cleanroom: StepFrameCounter");
+    void StepFrameCounter()
+    {
+        long now = _nes.CycleCount;
+        if (_frameIrqAck && (now & 1) != 0) { _frameIrqAck = false; _frameIrq = false; }
+
+        if (_seqRestartIn != 0 && --_seqRestartIn == 0)
+        {
+            _seqCycle = 0;
+            if (_fiveStep) FrameClock(now, true);
+            return;
+        }
+
+        int c = ++_seqCycle;
+        var t = _seqTiming;
+        if (c < t.Q1) return;
+        if (c == t.Q1 || c == t.Q2) FrameClock(now, false);
+        else if (c == t.H1) FrameClock(now, true);
+        else if (!_fiveStep)
+        {
+            if (c == t.Flag) _frameIrq = true;
+            else if (c == t.H2) { _frameIrq = true; FrameClock(now, true); }
+            else if (c >= t.Wrap4)
+            {
+                // the third flag cycle follows the inhibit bit (AccuracyCoin "Frame Counter IRQ" I-L)
+                _frameIrq = !_irqInhibit;
+                _seqCycle = 0;
+            }
+        }
+        else if (c == t.H2Five) FrameClock(now, true);
+        else if (c >= t.Wrap5) _seqCycle = 0;
+    }
+
+    void FrameClock(long now, bool half)
+    {
+        if (_lastFrameClock == now - 1) return;
+        _lastFrameClock = now;
+        QuarterFrame();
+        if (half) HalfFrame();
+    }
+
     /// <summary>$4017 write (during the write cycle).</summary>
-    void WriteFrameCounter(byte value) => throw new NotImplementedException("cleanroom: WriteFrameCounter");
+    void WriteFrameCounter(byte value)
+    {
+        _fiveStep = (value & 0x80) != 0;
+        _irqInhibit = (value & 0x40) != 0;
+        if (_irqInhibit) { _frameIrq = false; _frameIrqAck = false; }
+        // the restart happens on an APU cycle boundary: 3 cycles after a write on a put (even) cycle, 4 after a get
+        _seqRestartIn = (_nes.CycleCount & 1) != 0 ? 4 : 3;
+    }
+
     /// <summary>A $4015 read (not a peek) happened in the current cycle: frame IRQ flag acknowledge.</summary>
-    void OnStatusRead() => throw new NotImplementedException("cleanroom: OnStatusRead");
+    void OnStatusRead()
+    {
+        if (_frameIrq) _frameIrqAck = true;
+    }
+
     /// <summary>Frame IRQ flag as $4015 bit 6 shows it.</summary>
-    public bool FrameIrqFlag => throw new NotImplementedException("cleanroom: FrameIrqFlag");
+    public bool FrameIrqFlag => _frameIrq;
     /// <summary>Whether the frame counter currently drives the CPU's IRQ line.</summary>
-    bool FrameIrqAsserted => throw new NotImplementedException("cleanroom: FrameIrqAsserted");
+    bool FrameIrqAsserted => _frameIrq && !_irqInhibit;
     /// <summary>Debugger: true in 5-step mode.</summary>
-    public bool FrameCounterFiveStep => throw new NotImplementedException("cleanroom: FrameCounterFiveStep");
+    public bool FrameCounterFiveStep => _fiveStep;
     /// <summary>Debugger: $4017 bit 6 (IRQ inhibit).</summary>
-    public bool FrameIrqInhibit => throw new NotImplementedException("cleanroom: FrameIrqInhibit");
+    public bool FrameIrqInhibit => _irqInhibit;
     /// <summary>CPU cycles since the frame counter's sequence (re)started (tests, debugger).</summary>
-    public int FrameCounterCycle => throw new NotImplementedException("cleanroom: FrameCounterCycle");
+    public int FrameCounterCycle => _seqCycle;
     /// <summary>Save-state check (see Nes.StateIsConsistent): the frame counter state must be one this APU can be in.</summary>
-    internal bool StateIsConsistent() => throw new NotImplementedException("cleanroom: Apu.StateIsConsistent");
+    internal bool StateIsConsistent() =>
+        _seqCycle >= 0 && _seqCycle <= Math.Max(TimingPal.Wrap5, TimingNtsc.Wrap5) && _seqRestartIn is >= 0 and <= 4;
 
     // audio out
     const int RingSize = 16384;
@@ -348,6 +466,7 @@ public sealed partial class Apu
         _noise.NoMode = _oldApu;
         _noise.Periods = pal ? NoisePeriodsPal : _oldApu ? NoisePeriodsOld : NoisePeriods;
         _dmcRates = pal ? DmcRatesPal : DmcRatesNtsc;
+        _seqTiming = pal ? TimingPal : TimingNtsc;
         _ratio = ClockOf(region) / SampleRate;
     }
 
@@ -481,10 +600,25 @@ public sealed partial class Apu
 
     /// <summary>
     /// Called at the end of every completed DMC sample fetch (SetDmcReadBuffer), after the byte was stored and the address /
-    /// bytes-remaining counters updated: emulates the "implicit stop" DMA abort of a 1-byte non-looping sample (clean-room
-    /// stub, docs/cleanroom/SPEC.md).
+    /// bytes-remaining counters updated: emulates the "implicit stop" DMA abort of a 1-byte non-looping sample (see
+    /// docs/cleanroom/SPEC.md section 5).
     /// </summary>
-    void CheckImplicitDmcAbort() => throw new NotImplementedException("cleanroom: CheckImplicitDmcAbort");
+    /// <remarks>
+    /// NESdev "DMA" (DMC DMA bugs): starting a non-looping 1-byte sample with an empty buffer can stop playback in the APU
+    /// cycle before a reload DMA would be scheduled, which costs the CPU one aborted (halt-only) DMA cycle, like a $4015
+    /// disable. It happens when the fetched byte is needed by the output unit at once (last bit of its byte, timer about to
+    /// expire): the byte goes straight to the shift register, the sample restarts, the buffer empties again at the expiry and
+    /// requests a reload, and the stop lands 3 cycles after the fetch through the explicit-disable path, cancelling it
+    /// (AccuracyCoin "Implicit DMA Abort"). We model the early RP2A03G, without the later chips' extra "unexpected" reload.
+    /// </remarks>
+    void CheckImplicitDmcAbort()
+    {
+        if (_dmcSampleLen != 1 || _dmcLoop || _dmcBytesLeft != 0) return;
+        if (_dmcBits != 1 || _dmcTimer > 1) return;
+        _dmcShift = _dmcReadBuf;
+        DmcInitSample();
+        if (_dmcDisableDelay == 0) _dmcDisableDelay = 3;
+    }
 
     // ---------------------------------------------------------------- registers
     /// <summary>$4000-$4013, $4015, $4017. Ignore other addresses.</summary>
