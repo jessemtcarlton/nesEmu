@@ -1,0 +1,20 @@
+gamedb.csv.gz - NES game database
+==================================
+
+The data in gamedb.csv.gz is derived from MAME's software lists for the Nintendo Entertainment System / Famicom:
+
+  hash/nes.xml         Nintendo Entertainment System cartridges
+  hash/nes_ade.xml     Aladdin Deck Enhancer cartridges
+  hash/nes_datach.xml  Datach Joint ROM System mini-cartridges
+
+  Source:  https://github.com/mamedev/mame/tree/master/hash
+  Commit:  acc0aff72e78447cbdf8127002b0ba54e7608148 (mamedev/mame master, 2026-12-18)
+  License: CC0-1.0 (stated in each file's header: "license:CC0-1.0")
+           https://creativecommons.org/publicdomain/zero/1.0/
+
+Changes: the lists were converted by `NesTest dbgen mame` (tools/NesTest/DbGen.cs). For each <software> part the key is the
+CRC32 of the PRG ROM followed by the CHR ROM, combined from MAME's per-chip CRC32s; MAME's slot / pcb / pin features are
+translated to iNES / NES 2.0 mapper and submapper numbers by our own table; RAM sizes come from the wram / bwram / vram data
+areas (marked unknown for "baddump" ROMs without one), battery from bwram, the battery features and serial EEPROMs, mirroring
+and the MMC1/MMC3 chip revision from the features of those names, and the region from the software description. Slots without
+a mapper in our table, and ROMs listed on two boards with different mappers, are left out.
