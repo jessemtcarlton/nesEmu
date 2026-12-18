@@ -84,8 +84,8 @@ public sealed unsafe partial class EmulatorHost
         }
         catch { }
         _eglContext = null; _eglDisplay = null; _glPrograms.Clear();
-        _texFrame = _texNtsc = _texOverlay = _vao = _texHd = 0;
-        _ntscTexW = _ntscTexH = _ovTexW = _ovTexH = 0;
+        _texFrame = _texNtsc = _texOverlay = _vao = _texHd = _texTv = 0;
+        _ntscTexW = _ntscTexH = _ovTexW = _ovTexH = _tvTexW = _tvTexH = 0;
         _glOvFrame = null;
     }
 
@@ -257,6 +257,8 @@ public sealed unsafe partial class EmulatorHost
                     ShaderSources.FilterParams(_glParams, o, W, H, o.CropLeft, o.CropTop, o.CroppedWidth, o.CroppedHeight, d.W, d.H, curved);
                     GlDraw(prog, _texFrame, d.X, d.Y, d.W, d.H, sh);
                 }
+                GlDrawTvFrame(o, sw, sh); // TV set around the CRT picture (EmulatorHost.TvFrame.cs)
+                GlAlertOverTvFrame(o, sh); // slowdown indicator on the TV glass (EmulatorHost.Slowdown.cs)
                 GlDrawLuaOverlay(o, sw, sh, d, curved);
             }
             if (!EGL14.EglSwapBuffers(_eglDisplay, _glSurface))
@@ -275,7 +277,7 @@ public sealed unsafe partial class EmulatorHost
     {
         var frame = Lua.Overlay;
         if (frame.IsEmpty) return;
-        int key = HashCode.Combine(o.Aspect, o.IntegerScaling, o.CropLeft, o.CropTop, o.CropRight, o.CropBottom);
+        int key = HashCode.Combine(o.Aspect, o.IntegerScaling, o.CropLeft, o.CropTop, o.CropRight, o.CropBottom, o.ActiveTvFrame);
         if (!ReferenceEquals(frame, _glOvFrame) || sw != _luaW || sh != _luaH || key != _glOvKey || _luaBuf == null)
         {
             if (_luaBuf == null || _luaW != sw || _luaH != sh)

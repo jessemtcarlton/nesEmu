@@ -33,6 +33,13 @@ public sealed class GpuFrame
     /// <summary>HUD position in view pixels (4, 4 at 96 DPI, scaled with the view's DPI).</summary>
     public int HudX = 4, HudY = 4;
     public bool HudChanged;
+    /// <summary>TV frame (premultiplied, TvFrameW x TvFrameH = the view size) blended over the picture, or null (NesCore TvFrame).</summary>
+    public uint[]? TvFrame;
+    public int TvFrameW, TvFrameH;
+    /// <summary>Identifies the TV frame's pixels: the texture is uploaded again only when this changes.</summary>
+    public int TvFrameVersion;
+    /// <summary>The slowdown indicator drawn over the TV frame (view pixels), or W = 0 (without a frame it is painted into the picture).</summary>
+    public IntRect Alert;
 }
 
 /// <summary>
@@ -63,7 +70,8 @@ public sealed unsafe class D3DRenderer : IDisposable
     readonly ID3D11SamplerState _linear;
     readonly ID3D11BlendState _premul;
     readonly ID3D11RasterizerState _rs;
-    Tex? _frameTex, _ntscTex, _ovTex, _hudTex, _hdTex;
+    Tex? _frameTex, _ntscTex, _ovTex, _hudTex, _hdTex, _tvTex, _alertTex;
+    int _tvVersion;
     readonly ID3D11PixelShader _hdrPs;
     ID3D11Texture2D? _sdrTex;            // HDR: the frame is drawn here (8-bit sRGB, as in SDR), then converted to the back buffer
     ID3D11RenderTargetView? _sdrRtv;
@@ -443,6 +451,23 @@ public sealed unsafe class D3DRenderer : IDisposable
                 ShaderSources.FilterParams(p, o, t.W, t.H, o.CropLeft, o.CropTop, o.CroppedWidth, o.CroppedHeight, d.W, d.H, curved);
                 DrawPass(prog, t, d.X, d.Y, d.W, d.H, p, false);
             }
+            if (f.TvFrame != null && f.TvFrameW == viewW && f.TvFrameH == viewH)
+            {
+                // the TV set and its glass, over the picture; uploaded only when the frame image changed (style, size, layout)
+                bool fresh = _tvTex == null || _tvTex.W != viewW || _tvTex.H != viewH;
+                var t = EnsureTex(ref _tvTex, viewW, viewH);
+                if (fresh || f.TvFrameVersion != _tvVersion) { Upload(t, f.TvFrame, viewW, viewH, false); _tvVersion = f.TvFrameVersion; }
+                ScreenParams(p, viewW, viewH);
+                DrawPass(ShaderSources.Overlay, t, 0, 0, viewW, viewH, p, true);
+            }
+            if (f.Alert.W > 0)
+            {
+                bool fresh = _alertTex == null;
+                var t = EnsureTex(ref _alertTex, 1, 1);
+                if (fresh) Upload(t, [0xFFFF2020u], 1, 1, false);
+                ScreenParams(p, 1, 1);
+                DrawPass(ShaderSources.Overlay, t, f.Alert.X, f.Alert.Y, f.Alert.W, f.Alert.H, p, true);
+            }
             if (withOverlays && f.Overlay != null && f.OverlayW == viewW && f.OverlayH == viewH)
             {
                 bool fresh = _ovTex == null || _ovTex.W != viewW || _ovTex.H != viewH;
@@ -468,6 +493,14 @@ public sealed unsafe class D3DRenderer : IDisposable
             p[6] = 1f / f.HudW; p[7] = 1f / f.HudH; p[10] = p[6]; p[11] = p[7];
             DrawPass(ShaderSources.Overlay, t, f.HudX, f.HudY, f.HudW, f.HudH, p, true);
         }
+    }
+
+    /// <summary>Overlay-pass parameters for an image drawn 1:1 over a w x h viewport (no curvature).</summary>
+    static void ScreenParams(Span<float> p, int w, int h)
+    {
+        p.Clear();
+        p[2] = w; p[3] = h; p[4] = w; p[5] = h; p[6] = 1f / w; p[7] = 1f / h;
+        p[8] = w; p[9] = h; p[10] = 1f / w; p[11] = 1f / h;
     }
 
     /// <summary>
@@ -541,7 +574,7 @@ public sealed unsafe class D3DRenderer : IDisposable
             if (_disposed) return;
             _disposed = true;
             _ctx.ClearState();
-            _frameTex?.Dispose(); _ntscTex?.Dispose(); _ovTex?.Dispose(); _hudTex?.Dispose(); _hdTex?.Dispose();
+            _frameTex?.Dispose(); _ntscTex?.Dispose(); _ovTex?.Dispose(); _hudTex?.Dispose(); _hdTex?.Dispose(); _tvTex?.Dispose(); _alertTex?.Dispose();
             foreach (var p in _ps.Values) p.Dispose();
             _hdrPs.Dispose(); FreeIntermediate();
             _vs.Dispose(); _cb.Dispose(); _linear.Dispose(); _premul.Dispose(); _rs.Dispose();

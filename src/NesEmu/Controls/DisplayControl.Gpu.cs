@@ -42,6 +42,7 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
     readonly FrameFilter _gpuFilter = new();
     readonly ushort[] _gpuIdx = new ushort[Ppu.Width * Ppu.Height];
     uint[] _gpuHd = [];
+    readonly TvFrameCache _gpuTv = new(); // used under the renderer's lock only (BuildGpuFrame)
     OverlayFrame? _gpuOvFrame;
     int _gpuOvKey;
     string _hudText = "";
@@ -259,8 +260,17 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
             f.Ntsc = _gpuFilter.Output; f.NtscW = _gpuFilter.OutW; f.NtscH = _gpuFilter.OutH;
         }
 
-        // slowdown indicator (on screen only, never in captures)
-        if (live && _host.AlertActive)
+        // TV frame around the picture (CRT filter): regenerated only when the style, view size or layout changed
+        if (viewW > 0 && viewH > 0 && _gpuTv.Update(o, viewW, viewH))
+        {
+            f.TvFrame = _gpuTv.Pixels; f.TvFrameW = viewW; f.TvFrameH = viewH; f.TvFrameVersion = _gpuTv.Version;
+        }
+        else f.TvFrame = null;
+
+        // slowdown indicator (on screen only, never in captures); with a TV frame it is drawn over the glass, inside the screen
+        f.Alert = default;
+        if (live && _host.AlertActive && f.TvFrame != null) f.Alert = _gpuTv.Layout.AlertRect(AlertSize, o.CroppedHeight);
+        else if (live && _host.AlertActive)
         {
             if (f.Hd != null) MarkAlert(f.Hd, f.HdW, f.HdH, o);
             else if (f.Ntsc != null) MarkAlert(f.Ntsc, f.NtscW, f.NtscH, o);
@@ -272,7 +282,7 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
         if (lua.IsEmpty || viewW <= 0 || viewH <= 0) { f.Overlay = null; _gpuOvFrame = null; }
         else
         {
-            int key = HashCode.Combine(o.Aspect, o.IntegerScaling, o.CropLeft, o.CropTop, o.CropRight, o.CropBottom);
+            int key = HashCode.Combine(o.Aspect, o.IntegerScaling, o.CropLeft, o.CropTop, o.CropRight, o.CropBottom, o.ActiveTvFrame);
             if (!ReferenceEquals(lua, _gpuOvFrame) || f.OverlayW != viewW || f.OverlayH != viewH || key != _gpuOvKey || f.Overlay == null)
             {
                 if (f.Overlay == null || f.Overlay.Length != viewW * viewH) f.Overlay = new uint[viewW * viewH];
@@ -301,7 +311,7 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
         int hdScale; lock (_host.FrontLock) hdScale = _host.HdValid ? _host.HdScale : 0;
         h = height > 0 ? height : Math.Max(d.Height, o.CroppedHeight * Math.Max(3, hdScale));
         w = (int)Math.Round(h * DisplayGeometry.DisplayAspect(o));
-        var opt = o.Clone(); opt.IntegerScaling = false;
+        var opt = o.Clone(); opt.IntegerScaling = false; opt.TvFrame = TvFrameStyle.None; // the picture only, never the TV set
         lock (g.Lock) // the emulation thread builds frames under the same lock: _gf / filter state are shared
         {
             var f = BuildGpuFrame(opt, overlay ? w : 0, overlay ? h : 0);
@@ -316,6 +326,22 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
             {
                 f.Hud = hud; f.Overlay = ov; f.OverlayW = ow; f.OverlayH = oh; f.OverlayChanged = true; _gpuOvFrame = null;
             }
+        }
+    }
+
+    /// <summary>
+    /// The whole view as the GPU draws it at w x h with these options (picture, TV frame, Lua overlay; no HUD), for the
+    /// selftest. Null when the GPU path is off.
+    /// </summary>
+    public uint[]? CaptureGpuView(DisplayOptions o, int w, int h)
+    {
+        var g = _gpu;
+        if (g == null) return null;
+        lock (g.Lock)
+        {
+            var f = BuildGpuFrame(o, w, h);
+            try { return g.RenderToArgb(f, w, h); }
+            finally { f.OverlayChanged = true; _gpuOvFrame = null; }
         }
     }
 }

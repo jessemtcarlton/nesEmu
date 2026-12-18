@@ -75,9 +75,31 @@ public sealed partial class EmulatorHost
         if (!AlertLit || _dst.Width() <= 0) return;
         _alertShown = true;
         _alertPaint ??= new Paint { Color = new Color(unchecked((int)SlowdownMark.Argb)) };
+        if (TvAlertRect(o) is { } a) { c.DrawRect(a.X, a.Y, a.X + a.W, a.Y + a.H, _alertPaint); return; } // over the TV glass
         var r = SlowdownMark.Rect(_dst.Width(), _dst.Height(), o, o.CropLeft, o.CropTop,
             _dst.Width() / (double)o.CroppedWidth, _dst.Height() / (double)o.CroppedHeight);
         c.DrawRect(_dst.Left + r.X, _dst.Top + r.Y, _dst.Left + r.Right, _dst.Top + r.Bottom, _alertPaint);
+    }
+
+    /// <summary>With a TV frame the mark goes on the glass, inset from the picture's corner (the bezel's rounding covers the corner itself).</summary>
+    IntRect? TvAlertRect(DisplayOptions o)
+    {
+        if (o.ActiveTvFrame == TvFrameStyle.None || !_tv.Layout.Valid) return null;
+        var a = _tv.Layout.AlertRect(SlowdownMark.Size, o.CroppedHeight);
+        return a.W > 0 && a.H > 0 ? a : null;
+    }
+
+    /// <summary>GL: the mark as a scissored clear after the TV frame was drawn (no texture, no shader).</summary>
+    void GlAlertOverTvFrame(DisplayOptions o, int sh)
+    {
+        if (!AlertLit || TvAlertRect(o) is not { } a) return;
+        _alertShown = true;
+        const uint v = SlowdownMark.Argb;
+        GLES20.GlEnable(GLES20.GlScissorTest);
+        GLES20.GlScissor(a.X, sh - a.Y - a.H, a.W, a.H);
+        GLES20.GlClearColor(((v >> 16) & 0xFF) / 255f, ((v >> 8) & 0xFF) / 255f, (v & 0xFF) / 255f, 1f);
+        GLES20.GlClear(GLES20.GlColorBufferBit);
+        GLES20.GlDisable(GLES20.GlScissorTest);
     }
 
     /// <summary>
@@ -89,6 +111,7 @@ public sealed partial class EmulatorHost
     {
         _alertShown = false;
         if (!AlertLit) return;
+        if (o.ActiveTvFrame != TvFrameStyle.None) return; // drawn over the frame instead (GlAlertOverTvFrame): the corner is under the bezel
         var r = SlowdownMark.Rect(w, h, o, originX, originY, scale, scaleY);
         if (r.W <= 0 || r.H <= 0) return;
         _alertShown = true;
