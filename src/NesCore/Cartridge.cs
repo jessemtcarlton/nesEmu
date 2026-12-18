@@ -104,13 +104,7 @@ public sealed partial class Cartridge
             foreach (var e in za.Entries)
                 if (e.Length > 0 && !RomPatcher.IsPatchName(e.Name) && (best == null || e.Length > best.Length)) best = e;
         if (best == null) throw new InvalidDataException("Zip archive contains no files");
-        byte[] Read(System.IO.Compression.ZipArchiveEntry e)
-        {
-            using var s = e.Open();
-            var ms = new MemoryStream((int)e.Length);
-            s.CopyTo(ms);
-            return ms.ToArray();
-        }
+        static byte[] Read(System.IO.Compression.ZipArchiveEntry e) => ZipLimits.ReadAll(e, ZipLimits.MaxRomBytes);
         string dir = System.IO.Path.GetDirectoryName(zipName) ?? "";
         return (Read(best), System.IO.Path.Combine(dir, best.Name), patch == null ? null : Read(patch), patch?.Name);
     }
@@ -162,8 +156,9 @@ public sealed partial class Cartridge
         if (c.IsNes20)
         {
             int prgMsb = data[9] & 0x0F, chrMsb = data[9] >> 4;
-            prgSize = prgMsb == 0x0F ? ExpSize(data[4]) : ((prgMsb << 8) | data[4]) * 0x4000;
-            chrSize = chrMsb == 0x0F ? ExpSize(data[5]) : ((chrMsb << 8) | data[5]) * 0x2000;
+            // exponent sizes can claim up to 2^63 bytes; Nes20SizesPlausible already checked they fit in the file
+            prgSize = (int)(prgMsb == 0x0F ? ExpSize(data[4]) : ((prgMsb << 8) | data[4]) * 0x4000);
+            chrSize = (int)(chrMsb == 0x0F ? ExpSize(data[5]) : ((chrMsb << 8) | data[5]) * 0x2000);
             c.MapperNumber = (f6 >> 4) | (f7 & 0xF0) | ((data[8] & 0x0F) << 8);
             c.SubMapper = data[8] >> 4;
             int prgRamShift = data[10] & 0x0F, prgNvShift = data[10] >> 4;
@@ -186,6 +181,7 @@ public sealed partial class Cartridge
         c.Mirroring = (f6 & 0x08) != 0 ? MirrorMode.FourScreen : (f6 & 0x01) != 0 ? MirrorMode.Vertical : MirrorMode.Horizontal;
 
         int offset = 16 + ((f6 & 0x04) != 0 ? 512 : 0);
+        if (offset > data.Length) throw new InvalidDataException("The ROM file is truncated (it ends inside the trainer)");
         prgSize = Math.Min(prgSize, Math.Max(0, data.Length - offset));
         c.Prg = new byte[prgSize];
         Array.Copy(data, offset, c.Prg, 0, prgSize);
@@ -284,7 +280,7 @@ public sealed partial class Cartridge
         int prgMsb = data[9] & 0x0F, chrMsb = data[9] >> 4;
         long prg = prgMsb == 0x0F ? ExpSize(data[4]) : ((long)((prgMsb << 8) | data[4])) * 0x4000;
         long chr = chrMsb == 0x0F ? ExpSize(data[5]) : ((long)((chrMsb << 8) | data[5])) * 0x2000;
-        return 16 + prg + chr <= data.Length + 0x4000;
+        return prg >= 0 && chr >= 0 && 16 + prg + chr <= data.Length + 0x4000;
     }
 
     /// <summary>PRG+CHR CRC32 -> real mapper for dumps whose header names the wrong board.</summary>
@@ -299,7 +295,7 @@ public sealed partial class Cartridge
     static bool NameSaysPal(string n)
     {
         n = n.ToLowerInvariant();
-        return n.Contains("(e)") || n.Contains("(europe)") || n.Contains("(pal)") || n.EndsWith("_pal") || n.Contains("[pal]");
+        return n.Contains("(e)") || n.Contains("(europe)") || n.Contains("(pal)") || n.EndsWith("_pal", StringComparison.Ordinal) || n.Contains("[pal]");
     }
 
     static uint Crc32(ReadOnlySpan<byte> data)
@@ -335,5 +331,6 @@ public sealed partial class Cartridge
         public readonly uint Value => ~_crc;
     }
 
-    static int ExpSize(byte b) => (1 << (b >> 2)) * ((b & 3) * 2 + 1);
+    /// <summary>NES 2.0 exponent-multiplier size: 2^E x (2M+1) bytes, E up to 63, so computed in long (-1 = does not fit).</summary>
+    static long ExpSize(byte b) => b >> 2 >= 40 ? -1 : (1L << (b >> 2)) * ((b & 3) * 2 + 1);
 }

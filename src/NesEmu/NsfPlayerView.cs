@@ -1,5 +1,6 @@
 using NesCore;
 using NesCore.Nsf;
+using System.Globalization;
 
 namespace NesEmu;
 
@@ -55,6 +56,8 @@ sealed class NsfPlayerView : UserControl
     readonly FlowLayoutPanel _channels = new() { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true };
     readonly Scope _scope = new() { Dock = DockStyle.Fill };
     readonly System.Windows.Forms.Timer _timer = new() { Interval = 33 };
+    readonly ToolTip _tip = new();
+    Font? _boldTrack;
     readonly AudioTap _tap = new();
     readonly float[] _raw = new float[AudioTap.Size];
 
@@ -171,7 +174,7 @@ sealed class NsfPlayerView : UserControl
             if (Visible) _timer.Start();
             else { _timer.Stop(); if (_host.Nes.Apu.Tap == _tap) _host.Nes.Apu.Tap = null; }
         };
-        Disposed += (_, _) => { _timer.Dispose(); _exportCts?.Cancel(); };
+        Disposed += (_, _) => { _timer.Dispose(); _tip.Dispose(); _boldTrack?.Dispose(); _exportCts?.Cancel(); };
     }
 
     void FitColumns()
@@ -193,9 +196,8 @@ sealed class NsfPlayerView : UserControl
         _info.Text = $"{(f.IsNsfe ? "NSFe" : f.Version >= 2 ? "NSF2" : "NSF")} · {f.SongCount} song{(f.SongCount == 1 ? "" : "s")} · "
             + $"{(_host.Nes.Region == NesCore.Region.Pal ? "PAL" : "NTSC")}{(f.Dual ? " (dual)" : "")} · play {1_000_000.0 / f.SpeedFor(_host.Nes.Region):0.##} Hz"
             + (chips.Count > 0 ? " · " + string.Join(" + ", chips) : " · 2A03 only");
-        var tip = new ToolTip();
-        tip.SetToolTip(_info, f.Text.Length > 0 ? f.Text : "");
-        tip.SetToolTip(_title, f.Text.Length > 0 ? f.Text : "");
+        _tip.SetToolTip(_info, f.Text.Length > 0 ? f.Text : ""); // one ToolTip for the view: a new one per file leaked a native window each time
+        _tip.SetToolTip(_title, f.Text.Length > 0 ? f.Text : "");
 
         _tracks.BeginUpdate();
         _tracks.Items.Clear();
@@ -207,7 +209,7 @@ sealed class NsfPlayerView : UserControl
             if (!string.IsNullOrWhiteSpace(author)) label += " — " + author;
             if (f.SoundEffects?.Contains(song) == true) label += " (SFX)";
             string len = p.HasKnownLength(song) ? NsfPlayer.FormatTime(p.LengthMs(song)) : "";
-            _tracks.Items.Add(new ListViewItem(new[] { (i + 1).ToString(), label, len }) { ToolTipText = $"Song {song + 1}" });
+            _tracks.Items.Add(new ListViewItem(new[] { (i + 1).ToString(CultureInfo.InvariantCulture), label, len }) { ToolTipText = $"Song {song + 1}" });
         }
         _tracks.EndUpdate();
         _tracks.ShowItemToolTips = true;
@@ -291,7 +293,7 @@ sealed class NsfPlayerView : UserControl
             if (_shownIndex >= 0 && _shownIndex < _tracks.Items.Count) _tracks.Items[_shownIndex].Font = _tracks.Font;
             _shownIndex = idx;
             var it = _tracks.Items[idx];
-            it.Font = new Font(_tracks.Font, FontStyle.Bold);
+            it.Font = _boldTrack ??= new Font(_tracks.Font, FontStyle.Bold); // one font, not a new GDI font per track change
             it.Selected = true; it.Focused = true;
             it.EnsureVisible();
         }
@@ -302,7 +304,7 @@ sealed class NsfPlayerView : UserControl
         _time.Text = NsfPlayer.FormatTime(_timeline.Dragging ? _timeline.DragMs : el) + (loopOne ? " / ∞" : " / " + NsfPlayer.FormatTime(total));
         int buckets = scan?.CopyOutline(_outPeaks, _outClips) ?? 0;
         if (scan == null) { _outPeaks.Clear(); _outClips.Clear(); }
-        _timeline.Update(total, el, scan?.ScannedMs ?? 0, p.LoopA, p.LoopB, _outPeaks, _outClips, buckets);
+        _timeline.Update(total, el, p.LoopA, p.LoopB, _outPeaks, _outClips, buckets);
         _ab.Text = p.Looping ? "Clear A–B" : p.LoopA != null ? "Set B" : "A–B";
         _exportClip.Enabled = p.Looping && _exportCts == null;
 
@@ -391,7 +393,7 @@ sealed class NsfPlayerView : UserControl
             _exportCts = null;
             _export.Text = "Export WAV…";
             _status(t.IsFaulted ? "Export failed: " + t.Exception!.GetBaseException().Message : t.Result);
-        }));
+        }), TaskScheduler.Default);
     }
 
     void BeginInvokeSafe(Action a)
@@ -436,7 +438,7 @@ sealed class NsfPlayerView : UserControl
     /// </summary>
     internal sealed class Timeline : Control
     {
-        double _total = 1, _pos, _scanned;
+        double _total = 1, _pos;
         double? _a, _b;
         float[] _peaks = Array.Empty<float>();
         int[] _clips = Array.Empty<int>();
@@ -470,9 +472,9 @@ sealed class NsfPlayerView : UserControl
             ContextMenuStrip = menu;
         }
 
-        public void Update(double total, double pos, double scanned, double? a, double? b, List<float> peaks, List<int> clips, int count)
+        public void Update(double total, double pos, double? a, double? b, List<float> peaks, List<int> clips, int count)
         {
-            _total = Math.Max(1, total); _pos = pos; _scanned = scanned; _a = a; _b = b;
+            _total = Math.Max(1, total); _pos = pos; _a = a; _b = b;
             if (count != _count || _peaks.Length < count)
             {
                 _count = count;
@@ -544,7 +546,7 @@ sealed class NsfPlayerView : UserControl
             }
             // outline: max peak per pixel column; played part brighter
             double bucketsPerPx = _total / NsfTrackScan.BucketMs / r.Width;
-            int xPos = XAt(Dragging ? DragMs : _pos), xScan = XAt(_scanned);
+            int xPos = XAt(Dragging ? DragMs : _pos);
             using var played = new Pen(Color.FromArgb(0x60, 0xC0, 0xF0));
             using var ahead = new Pen(Color.FromArgb(0x50, 0x70, 0x88));
             using var clipPen = new Pen(Color.FromArgb(0xFF, 0x40, 0x40));

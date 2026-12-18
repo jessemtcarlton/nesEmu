@@ -90,8 +90,11 @@ public sealed class AchievementSession : IDisposable
     {
         _cts.Cancel();
         _queueSignal.Release();
-        try { _queueTask.Wait(1000); } catch { }
+        try { _queueTask.Wait(1000); }
+        catch (AggregateException) { } // the queue loop ended with an error or was cancelled: nothing more to do
         _api.Dispose();
+        // a request still in flight may touch these after a timed-out wait; only release them when the loop is really over
+        if (_queueTask.IsCompleted) { _queueSignal.Dispose(); _cts.Dispose(); }
     }
 
     public bool TryDequeueNotification(out RaNotification note) => _notes.TryDequeue(out note!);

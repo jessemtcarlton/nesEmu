@@ -1,4 +1,5 @@
 using System.Text;
+using System.Globalization;
 
 namespace NesCore;
 
@@ -43,7 +44,7 @@ public sealed class Watchpoint : BreakItem
 /// RunFrame resumes from there. All members must be used under the host's emulation lock (or from the emulation
 /// thread), except <see cref="RequestBreak"/> and <see cref="Broken"/>.
 /// </summary>
-public sealed class Debugger
+public sealed class Debugger : IDisposable
 {
     enum Mode { Run, StepInto, StepOver, StepOut, Scanline, Frame }
 
@@ -210,7 +211,7 @@ public sealed class Debugger
                 while (n < 8 && addr + n < 0x10000 && off + n < cdl.Prg.Length && m.CpuToPrgOffset((ushort)(addr + n)) == off + n
                        && !cdl.IsCode(off + n) && cdl.IsData(off + n) && Symbols.Find((ushort)(addr + n)) == null) n++;
                 var sb = new StringBuilder(".db ");
-                for (int i = 0; i < n; i++) { if (i > 0) sb.Append(','); sb.Append('$').Append(_nes.Peek((ushort)(addr + i)).ToString("X2")); }
+                for (int i = 0; i < n; i++) { if (i > 0) sb.Append(','); sb.Append('$').Append(_nes.Peek((ushort)(addr + i)).ToString("X2", CultureInfo.InvariantCulture)); }
                 len = n;
                 return sb.ToString();
             }
@@ -339,16 +340,19 @@ public sealed class Debugger
 
     public void StopTrace() { var t = _trace; _trace = null; t?.Dispose(); }
 
+    /// <summary>Closes the trace log (detaching from the console does too).</summary>
+    public void Dispose() => StopTrace();
+
     void WriteTrace()
     {
         var nes = _nes; var c = nes.Cpu;
         string dis = Disassembler.Disassemble(nes.Peek, c.PC, out int len);
         var sb = new StringBuilder(96);
-        sb.Append(c.PC.ToString("X4")).Append("  ");
+        sb.Append(c.PC.ToString("X4", CultureInfo.InvariantCulture)).Append("  ");
         var bytes = new StringBuilder();
-        for (int i = 0; i < len; i++) { if (i > 0) bytes.Append(' '); bytes.Append(nes.Peek((ushort)(c.PC + i)).ToString("X2")); }
+        for (int i = 0; i < len; i++) { if (i > 0) bytes.Append(' '); bytes.Append(nes.Peek((ushort)(c.PC + i)).ToString("X2", CultureInfo.InvariantCulture)); }
         sb.Append(bytes.ToString().PadRight(8)).Append(dis.StartsWith('*') ? " " : "  ").Append(dis.PadRight(dis.StartsWith('*') ? 31 : 32));
-        sb.Append($"A:{c.A:X2} X:{c.X:X2} Y:{c.Y:X2} P:{c.P:X2} SP:{c.SP:X2} PPU:{nes.Ppu.Scanline,3},{nes.Ppu.Dot,3} CYC:{nes.CycleCount}");
+        sb.Append(CultureInfo.InvariantCulture, $"A:{c.A:X2} X:{c.X:X2} Y:{c.Y:X2} P:{c.P:X2} SP:{c.SP:X2} PPU:{nes.Ppu.Scanline,3},{nes.Ppu.Dot,3} CYC:{nes.CycleCount}");
         _trace!.WriteLine(sb.ToString());
     }
 

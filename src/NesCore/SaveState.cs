@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.IO.Compression;
 using System.Reflection;
+using System.Globalization;
 
 namespace NesCore;
 
@@ -18,7 +19,7 @@ public sealed class NonStateAttribute : Attribute { }
 /// named (save-state files: objects carry a type number and back-references an object number, so that another build can read
 /// them with the layout table stored next to them, see StateFormat.cs). Unsupported field types (List, Dictionary, ...) throw so they get noticed in tests.
 /// </summary>
-internal sealed class StateSerializer
+sealed class StateSerializer
 {
     internal const byte TagNull = 0, TagNew = 1, TagSeen = 2, TagExcluded = 3;
     static readonly Assembly Core = typeof(StateSerializer).Assembly;
@@ -91,10 +92,11 @@ internal sealed class StateSerializer
         if (f.IsStatic || f.IsLiteral || f.IsDefined(typeof(NonStateAttribute), false)) return true;
         var t = f.FieldType;
         if (t == typeof(string) || t == typeof(object) || typeof(Delegate).IsAssignableFrom(t)) return true;
-        if (t.Namespace != null && t.Namespace.StartsWith("System.Threading")) return true;
+        if (t.Namespace != null && t.Namespace.StartsWith("System.Threading", StringComparison.Ordinal)) return true;
         return false;
     }
 
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "Save states walk NesCore's own types by reflection; the Android app roots the whole NesCore assembly (TrimmerRootAssembly) and is not AOT-compiled, so every field, type and array type exists at run time")]
     internal static FieldInfo[] FieldsOf(Type type) => FieldCache.GetOrAdd(type, static t =>
     {
         var list = new List<FieldInfo>();
@@ -125,7 +127,7 @@ internal sealed class StateSerializer
         if (t.IsEnum)
         {
             var u = Enum.GetUnderlyingType(t);
-            return Enum.ToObject(t, Prim(u, cur != null ? Convert.ChangeType(cur, u) : null));
+            return Enum.ToObject(t, Prim(u, cur != null ? Convert.ChangeType(cur, u, CultureInfo.InvariantCulture) : null));
         }
         if (t.IsPrimitive) return Prim(t, cur);
         if (t.IsValueType)
@@ -168,6 +170,7 @@ internal sealed class StateSerializer
             throw new NotSupportedException($"Save state: unsupported type {rt} in {ctx?.DeclaringType}.{ctx?.Name}; mark the field [NonState] or use arrays/NesCore classes");
     }
 
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("AOT", "IL3050", Justification = "Save states walk NesCore's own types by reflection; the Android app roots the whole NesCore assembly (TrimmerRootAssembly) and is not AOT-compiled, so every field, type and array type exists at run time")]
     object? ProcessArray(Type at, Array? cur, FieldInfo? ctx)
     {
         var et = at.GetElementType()!;
@@ -292,7 +295,7 @@ public sealed partial class Nes
         if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
         const int HeaderSize = 20;
         if (data.Length < HeaderSize) throw new InvalidDataException("Not a save state (too short)");
-        var hr = new BinaryReader(new MemoryStream(data, 0, HeaderSize));
+        using var hr = new BinaryReader(new MemoryStream(data, 0, HeaderSize));
         if (hr.ReadUInt32() != StateMagic) throw new InvalidDataException("Not a save state (bad magic)");
         int ver = hr.ReadInt32();
         if (ver > StateVersion) throw new InvalidDataException("This save state was made by a newer version of the emulator");
@@ -317,7 +320,11 @@ public sealed partial class Nes
         var undoPicture = (uint[])Ppu.FrameBuffer.Clone();
         int sampleRate = Apu.SampleRate; // host audio setting, not emulation state
         var (reg, cpuRev, ppuRev) = (Region, CpuRevision, PpuRevision);
-        try { doc.Apply(this); }
+        try
+        {
+            doc.Apply(this);
+            if (!StateIsConsistent()) throw new InvalidDataException("Save state is corrupt (impossible clock or PPU position)");
+        }
         catch
         {
             LoadStateRaw(undo.ToArray(), keepAudio: true);

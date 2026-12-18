@@ -142,8 +142,8 @@ public sealed partial class Movie
         {
             string tag = r.ReadString();
             int len = r.ReadInt32();
+            if (len < 0 || len > r.BaseStream.Length - r.BaseStream.Position) throw new EndOfStreamException();
             var data = r.ReadBytes(len);
-            if (data.Length != len) throw new EndOfStreamException();
             using var br = new BinaryReader(new MemoryStream(data), Encoding.UTF8);
             switch (tag)
             {
@@ -190,13 +190,20 @@ public sealed partial class Movie
             if (ver != Version && ver != Version2) throw new InvalidDataException("Unsupported movie version " + ver);
             var m = new Movie { RomCrc = r.ReadUInt32(), Region = (Region)r.ReadByte() };
             byte start = r.ReadByte();
-            m.Id = new Guid(r.ReadBytes(16));
+            var id = r.ReadBytes(16);
+            if (id.Length != 16) throw new EndOfStreamException();
+            m.Id = new Guid(id);
             m.InputConfig = new InputConfig { Port1 = (PortDevice)r.ReadByte(), Port2 = (PortDevice)r.ReadByte(), Expansion = (ExpansionDevice)r.ReadByte(), FourScore = r.ReadBoolean() };
             int n = r.ReadInt32();
             m.Rerecords = r.ReadUInt32();
             m.Author = r.ReadString(); m.Description = r.ReadString();
             if (n < 0 || n > 100_000_000) throw new InvalidDataException("Bad frame count");
-            if (start == 1) { int sl = r.ReadInt32(); m.StartState = r.ReadBytes(sl); if (m.StartState.Length != sl) throw new EndOfStreamException(); }
+            if (start == 1)
+            {
+                int sl = r.ReadInt32();
+                if (sl < 0 || sl > data.Length - r.BaseStream.Position) throw new EndOfStreamException(); // a negative length threw ArgumentOutOfRange
+                m.StartState = r.ReadBytes(sl);
+            }
             byte comp = r.ReadByte(); int rawLen = r.ReadInt32();
             if (rawLen != n * PortInput.Size) throw new InvalidDataException("Bad payload size");
             byte[] raw;
@@ -205,11 +212,15 @@ public sealed partial class Movie
             var rest = new MemoryStream(data, (int)r.BaseStream.Position, storedLen);
             if (comp == 1)
             {
-                raw = new byte[rawLen];
+                // grows with the data actually decompressed: the frame count in the header alone could ask for 1.2 GB
                 using var z = new BrotliStream(rest, CompressionMode.Decompress);
-                z.ReadExactly(raw);
+                raw = ReadUpTo(z, rawLen);
             }
-            else { raw = new byte[rawLen]; rest.ReadExactly(raw); }
+            else
+            {
+                if (rawLen > storedLen) throw new EndOfStreamException();
+                raw = new byte[rawLen]; rest.ReadExactly(raw);
+            }
             Span<byte> tmp = stackalloc byte[PortInput.Size];
             m.Frames.Capacity = n;
             for (int f = 0; f < n; f++)
@@ -225,6 +236,19 @@ public sealed partial class Movie
             return m;
         }
         catch (EndOfStreamException) { throw new InvalidDataException("Movie file is truncated"); }
+    }
+
+    static byte[] ReadUpTo(Stream s, int len)
+    {
+        var ms = new MemoryStream(Math.Min(len, 1 << 20));
+        var buf = new byte[81920];
+        while (ms.Length < len)
+        {
+            int k = s.Read(buf, 0, (int)Math.Min(buf.Length, len - ms.Length));
+            if (k == 0) throw new EndOfStreamException();
+            ms.Write(buf, 0, k);
+        }
+        return ms.Length == ms.Capacity ? ms.GetBuffer() : ms.ToArray();
     }
 
     public static Movie Load(string path) => FromBytes(File.ReadAllBytes(path));

@@ -68,7 +68,6 @@ public sealed partial class Nes
         Cpu = new Cpu(this);
         Zapper = new Zapper(this);
         FourScore = new FourScore(Pads);
-        FourScore = new FourScore(Pads);
         Ppu = new Ppu(this);
         Apu = new Apu(this);
     }
@@ -117,6 +116,24 @@ public sealed partial class Nes
     }
 
     /// <summary>After a state load: re-derive the non-state parts of the console model when the state's revisions/timing differ.</summary>
+    static (int PpuDiv, int StartClk, int EndClk) ClocksFor(Region r) => r switch
+    {
+        Region.Pal => (5, 8, 8),
+        Region.Dendy => (5, 7, 8),
+        _ => (4, 6, 6),
+    };
+
+    /// <summary>Checked after a save state is applied (states come from files and netplay hosts): clock dividers and the PPU
+    /// position must be ones this console can be in. A state with, say, the PPU clock far ahead of the master clock made
+    /// RunFrame loop forever.</summary>
+    internal bool StateIsConsistent()
+    {
+        if (!Enum.IsDefined(Region)) return false;
+        long lead = _ppuClock - MasterClock;
+        return (_ppuDiv, _startClk, _endClk) == ClocksFor(Region) && (uint)PpuOffset <= 16 && lead is >= -64 and <= 64
+            && Ppu.StateIsConsistent(Region) && Apu.StateIsConsistent();
+    }
+
     void AfterStateLoad(Region region, CpuRevision cpu, PpuRevision ppu)
     {
         if (region != Region || cpu != CpuRevision || ppu != PpuRevision) ApplyRevisionTraits();
@@ -130,12 +147,7 @@ public sealed partial class Nes
         MasterClock = 0;
         _ppuClock = 0;
         // master clocks per CPU cycle: NTSC 12 (6+6), PAL 16 (8+8), Dendy 15 (7+8, as in Mesen 2); PPU dot: 4 / 5 / 5
-        switch (Region)
-        {
-            case Region.Pal: _ppuDiv = 5; _startClk = _endClk = 8; break;
-            case Region.Dendy: _ppuDiv = 5; _startClk = 7; _endClk = 8; break;
-            default: _ppuDiv = 4; _startClk = _endClk = 6; break;
-        }
+        (_ppuDiv, _startClk, _endClk) = ClocksFor(Region);
         OpenBus = _internalBus = 0;
         _needHalt = _needDummyRead = _spriteDmaTransfer = _dmcDmaRunning = _abortDmcDma = _strobePending = false;
         Mapper.Reset(true);

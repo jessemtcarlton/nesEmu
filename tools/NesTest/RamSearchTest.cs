@@ -207,8 +207,21 @@ static class RamSearchTest
             var x = w.Items[i]; var y = w2.Items[i];
             Check(x.Address == y.Address && x.Format == y.Format && x.Hex == y.Hex && x.Description == y.Description && x.Frozen == y.Frozen && x.FrozenValue == y.FrozenValue, "json entry " + i);
         }
-        w2.LoadJson("not json");
-        Check(w2.Items.Count == 0, "bad json yields empty list");
+        bool readable = w2.LoadJson("not json");
+        Check(w2.Items.Count == 0 && !readable, "bad json yields empty list (reported as unreadable)");
+        // a damaged per-game list file is kept as .bad before the list is cleared (the next edit rewrites the file)
+        string tmp = Path.Combine(Path.GetTempPath(), $"nestest-watch-{Environment.ProcessId}.ramwatch.json");
+        try
+        {
+            File.WriteAllText(tmp, "{ damaged");
+            var w3 = new WatchList();
+            string? msg = NesCore.Sync.GameListFile.Load(tmp, w3.LoadJson, w3.Items.Clear, "RAM watch list");
+            Check(msg != null && File.Exists(tmp + ".bad") && File.ReadAllText(tmp + ".bad") == "{ damaged", "damaged list file kept as .bad: " + msg);
+            File.WriteAllText(tmp, json);
+            Check(NesCore.Sync.GameListFile.Load(tmp, w3.LoadJson, w3.Items.Clear, "RAM watch list") == null && w3.Items.Count == w.Items.Count, "good list file loads without a message");
+            Check(NesCore.Sync.GameListFile.Save(tmp, Path.GetTempPath(), true, () => "", "RAM watch list") == null && !File.Exists(tmp), "empty list deletes the file");
+        }
+        finally { File.Delete(tmp); File.Delete(tmp + ".bad"); }
 
         // save states are independent of the watch list
         var s1 = nes.SaveState();

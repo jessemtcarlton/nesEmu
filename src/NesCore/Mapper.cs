@@ -149,7 +149,35 @@ public abstract class Mapper
     public byte[] SaveRam => PrgRam;
 
     // ---------------- factory ----------------
-    public static Mapper Create(Nes nes, Cartridge cart) => cart.MapperNumber switch
+    public static Mapper Create(Nes nes, Cartridge cart)
+    {
+        if (cart.Nsf == null && cart.FdsSides == null) PadImages(cart);
+        return CreateFor(nes, cart);
+    }
+
+    /// <summary>
+    /// Truncated or odd-sized dumps (a cut-off file, NES 2.0 exponent sizes, UNIF chunks): mappers switch PRG in 8 KB and CHR in
+    /// 1 KB units, and the simple boards read a whole 8 KB of CHR, so the images are rounded up here, repeating the data as
+    /// unconnected address lines would. Before, such a ROM read past the end of its arrays and stopped with an exception.
+    /// Runs after the CRC and database lookups, so they still see the file's own data; normal dumps are left untouched.
+    /// </summary>
+    static void PadImages(Cartridge cart)
+    {
+        if (cart.Prg.Length == 0) throw new InvalidDataException("The ROM has no PRG data (the file is truncated)");
+        cart.Prg = Mirrored(cart.Prg, 0x2000, 0x2000);
+        if (!cart.ChrIsRam && cart.Chr.Length > 0) cart.Chr = Mirrored(cart.Chr, 0x400, 0x2000);
+    }
+
+    static byte[] Mirrored(byte[] data, int unit, int min)
+    {
+        int len = Math.Max(min, (data.Length + unit - 1) / unit * unit);
+        if (len == data.Length) return data;
+        var r = new byte[len];
+        for (int o = 0; o < len; o += data.Length) Array.Copy(data, 0, r, o, Math.Min(data.Length, len - o));
+        return r;
+    }
+
+    static Mapper CreateFor(Nes nes, Cartridge cart) => cart.MapperNumber switch
     {
         _ when cart.Nsf != null => new Nsf.NsfMapper(nes, cart),
         0 => new Mappers.Mapper000(nes, cart),

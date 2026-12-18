@@ -62,6 +62,8 @@ public sealed class NetplaySession : IDisposable
     public const int DefaultMaxRollback = 8, MaxRollbackLimit = 15, MaxDelay = 8, MaxPlayers = 4;
     const int Ring = 1024, RingMask = Ring - 1, SnapRing = 32;
     const int FragSize = 1000, Window = 64, MaxDatagram = 1300;
+    /// <summary>Largest reliable message (the start state is the big one: tens of KB). Anything above is an attack or a bug.</summary>
+    const int MaxMessageBytes = 16 << 20;
     const double KeepaliveMs = 15;
     const ushort Magic = 0x4E52; // "RN"
     const byte PData = 0, PReject = 1, PBye = 2;
@@ -125,6 +127,7 @@ public sealed class NetplaySession : IDisposable
     // ------------------------------------------------------------------ internals
     sealed class Frag { public uint Seq; public bool End; public byte[] Data = null!; public double SentAt = -1e9; }
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "owns only a MemoryStream, which holds no OS resource")]
     sealed class Peer
     {
         public readonly object Ep;
@@ -344,7 +347,7 @@ public sealed class NetplaySession : IDisposable
 
     void OnMessage(Peer peer, byte[] msg)
     {
-        var r = new BinaryReader(new MemoryStream(msg), Encoding.UTF8);
+        using var r = new BinaryReader(new MemoryStream(msg), Encoding.UTF8);
         byte type = r.ReadByte();
         switch (type)
         {
@@ -369,9 +372,17 @@ public sealed class NetplaySession : IDisposable
             }
             case MWelcome when Role == NetplayRole.Client && _phase == Phase.Hello:
             {
-                PlayerIndex = r.ReadByte(); PlayerCount = r.ReadByte(); Delay = r.ReadByte(); MaxRollback = r.ReadByte();
+                int index = r.ReadByte(), count = r.ReadByte(), delay = r.ReadByte(), rollback = r.ReadByte();
                 bool sprite = r.ReadBoolean(), oam = r.ReadBoolean();
                 var cfg = new InputConfig { Port1 = (PortDevice)r.ReadByte(), Port2 = (PortDevice)r.ReadByte(), Expansion = (ExpansionDevice)r.ReadByte(), FourScore = r.ReadBoolean() };
+                // the host is a remote party: everything below indexes arrays or sizes the rollback, so check it
+                if (count is < 2 or > MaxPlayers || index < 1 || index >= count || delay > MaxDelay || rollback > MaxRollbackLimit
+                    || !Enum.IsDefined(cfg.Port1) || !Enum.IsDefined(cfg.Port2) || !Enum.IsDefined(cfg.Expansion))
+                {
+                    Close("The host sent an invalid game setup", false);
+                    return;
+                }
+                PlayerIndex = index; PlayerCount = count; Delay = delay; MaxRollback = rollback;
                 r.ReadString(); // ROM name
                 var names = new string[PlayerCount];
                 for (int i = 0; i < PlayerCount; i++) names[i] = r.ReadString();
@@ -411,6 +422,7 @@ public sealed class NetplaySession : IDisposable
             case MHash:
             {
                 long label = r.ReadInt64(); uint h = r.ReadUInt32();
+                if (label > _frame + Ring || label < _frame - 20L * HashInterval) break; // not a frame of this session's recent past: ignore (bounds _peerHashes)
                 if (_myHashes.TryGetValue(label, out var mine)) CheckHash(label, mine, h);
                 else _peerHashes[(peer.Player, label)] = h;
                 break;
@@ -646,6 +658,13 @@ public sealed class NetplaySession : IDisposable
     void Deliver(Peer peer, bool end, ReadOnlySpan<byte> data)
     {
         peer.RecvNext++;
+        if (peer.Assembly.Length + data.Length > MaxMessageBytes)
+        {
+            peer.Assembly.SetLength(0);
+            if (Role == NetplayRole.Host && _phase == Phase.Lobby) { SendReject(peer.Ep, "Message too large"); DropPeer(peer); }
+            else Close("A player sent an oversized message", false);
+            return;
+        }
         peer.Assembly.Write(data);
         if (!end) return;
         var msg = peer.Assembly.ToArray();

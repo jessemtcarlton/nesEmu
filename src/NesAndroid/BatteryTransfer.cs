@@ -1,7 +1,5 @@
 using System.IO.Compression;
-using Android.App;
 using Android.Content;
-using Android.Widget;
 
 namespace NesAndroid;
 
@@ -126,10 +124,7 @@ public static class BatteryTransfer
                 var name = System.IO.Path.GetFileName(e.FullName);
                 if (!name.EndsWith(".sav", StringComparison.OrdinalIgnoreCase) || e.Length > MaxEntry) continue;
                 if (name.IndexOfAny(System.IO.Path.GetInvalidFileNameChars()) >= 0) continue;
-                using var es = e.Open();
-                using var buf = new MemoryStream();
-                es.CopyTo(buf);
-                entries.Add((name, buf.ToArray()));
+                entries.Add((name, NesCore.ZipLimits.ReadAll(e, MaxEntry))); // the header's size is only a claim
             }
         if (entries.Count == 0) { Toast.MakeText(a, "No .sav files in that zip", ToastLength.Long)!.Show(); return; }
         Confirm(a, "Import saves", "Import " + entries.Count + " save file(s)? Existing saves with the same names will be overwritten.", () =>

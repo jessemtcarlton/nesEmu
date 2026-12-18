@@ -1,8 +1,6 @@
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 using Android.Graphics;
 using Android.Media;
-using Android.OS;
 using Android.Runtime;
 using Android.Views;
 using Java.Nio;
@@ -58,7 +56,6 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     ByteBuffer? _pixBuf;
     uint* _pix;
     readonly Paint _paint = new() { FilterBitmap = false, Dither = false };
-    readonly Rect _src = new(0, 0, W, H);
     readonly Rect _dst = new();
 
     // --- audio ---
@@ -266,15 +263,19 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
 
     public void Reset() { lock (EmuLock) if (Nes.IsLoaded && ResetAllowed(false)) { Nes.Reset(); Achievements?.Reset(); Lua.NotifyReset(); } }
 
-    /// <summary>Debug: runs exactly one frame (call while paused) and refreshes the game surface.</summary>
+    /// <summary>Debug: runs exactly one frame (call while paused) and refreshes the game surface. Same per-frame bookkeeping as
+    /// the loop (movie lag log, Lua frame end, achievements, FDS timing), so a stepped frame is an ordinary frame; not in netplay
+    /// (a frame the others do not run would desync).</summary>
     public void StepFrame()
     {
         if (HardcoreBlocks("Frame advance")) return;
         lock (EmuLock)
         {
-            if (!Nes.IsLoaded) return;
+            if (!Nes.IsLoaded || Netplay != null) return;
             ApplyHostInput();
             Nes.RunFrame();
+            Movies.AfterFrame(Nes); Lua.AfterFrame(); FramesRun++; AchievementsFrame(); NsfTick();
+            FdsTick();
             Nes.Apu.ReadSamples(_sampleBuf); // discard audio
             ConvertFrame();
             _redraw = true;
@@ -376,7 +377,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     }
 
     // ---------------------------------------------------------------- video
-    void Present(bool force)
+    void Present()
     {
         ISurfaceHolder? h;
         int sw, sh;
@@ -491,7 +492,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             if (!running)
             {
                 if (wasRunning) { AudioPause(); wasRunning = false; _speedAudio?.ResetMeasure(); }
-                if (_redraw && !LifecyclePaused) { _redraw = false; Present(true); }
+                if (_redraw && !LifecyclePaused) { _redraw = false; Present(); }
                 Thread.Sleep(16);
                 next = sw.ElapsedTicks; fpsStart = next; fpsCount = 0;
                 continue;
@@ -561,7 +562,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             _wasFf = ff;
             BatteryTick();
             _redraw = false;
-            if (present) Present(false);
+            if (present) Present();
             if (!frameDone) { _redraw = true; next = sw.ElapsedTicks; continue; } // stopped mid-frame by the debugger
 
             fpsCount++;

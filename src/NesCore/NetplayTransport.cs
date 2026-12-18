@@ -56,15 +56,18 @@ public sealed class UdpTransport : INetplayTransport
             {
                 EndPoint ep = any;
                 int n = _s.ReceiveFrom(buf, ref ep);
-                if (n <= 0) continue;
+                if (n <= 0 || _q.Count >= MaxQueued) continue; // a flood (the port is open to the internet) is dropped, not buffered
                 _q.Enqueue((ep, buf.AsSpan(0, n).ToArray()));
                 _avail.Set();
             }
             catch (SocketException) when (!_closed) { } // ICMP errors etc.: keep listening
-            catch { break; }
+            catch (Exception e) when (e is SocketException or ObjectDisposedException) { break; } // closed
         }
-        _avail.Set();
+        try { _avail.Set(); } catch (ObjectDisposedException) { }
     }
+
+    /// <summary>Datagrams waiting for the session (it drains them every few ms; normal traffic is a handful per frame).</summary>
+    const int MaxQueued = 4096;
 
     public void Send(object to, ReadOnlySpan<byte> datagram)
     {
@@ -82,7 +85,8 @@ public sealed class UdpTransport : INetplayTransport
     {
         if (!_q.IsEmpty) return true;
         if (_closed) { Thread.Sleep(Math.Min(ms, 5)); return false; }
-        _avail.WaitOne(ms);
+        try { _avail.WaitOne(ms); }
+        catch (ObjectDisposedException) { return false; } // closed by another thread while waiting
         return !_q.IsEmpty;
     }
 
@@ -90,8 +94,9 @@ public sealed class UdpTransport : INetplayTransport
     {
         if (_closed) return;
         _closed = true;
-        try { _s.Dispose(); } catch { }
-        _avail.Set();
+        _s.Dispose(); // also ends the receive thread (ReceiveFrom throws)
+        _avail.Set();  // wake a waiter, then release the handle (a late waiter sees ObjectDisposedException, handled above)
+        _avail.Dispose();
     }
 }
 

@@ -54,7 +54,6 @@ public sealed partial class Ppu
     readonly long[] _latchRefresh = new long[8];
     bool _odd;
     int _preLine = 261; // pre-render scanline: 261 (NTSC) / 311 (PAL, Dendy)
-    bool _pal;
     /// <summary>Scanline whose dot 1 sets the vblank flag: 241, or 291 on Dendy (UA6538: "vblank interrupt 50 scanlines later than 2C07").</summary>
     int _vblLine = 241;
     /// <summary>The pre-render line's last dot is skipped on odd frames with rendering on (NTSC composite PPUs only).</summary>
@@ -162,10 +161,15 @@ public sealed partial class Ppu
     /// </summary>
     [NonState] public byte PowerOnSecondaryOam = 0xFF;
 
+    /// <summary>Save-state check: line numbers belong to the region and the position is on the raster (see Nes.StateIsConsistent).</summary>
+    internal bool StateIsConsistent(Region region) =>
+        _preLine == (region == Region.Ntsc ? 261 : 311) && _vblLine == (region == Region.Dendy ? 291 : 241) && _refreshLine == _vblLine + 24
+        && (uint)Scanline <= (uint)_preLine && (uint)Dot <= 340;
+
     public void Reset(bool hard)
     {
         var region = _nes.Region;
-        _pal = region == Region.Pal; _preLine = region == Region.Ntsc ? 261 : 311;
+        _preLine = region == Region.Ntsc ? 261 : 311;
         _vblLine = region == Region.Dendy ? 291 : 241;
         _refreshLine = _vblLine + 24;
         _skipOdd = region == Region.Ntsc && _skipOddDotChip;
@@ -202,7 +206,7 @@ public sealed partial class Ppu
         0x09, 0x01, 0x34, 0x03, 0x00, 0x04, 0x00, 0x14, 0x08, 0x3A, 0x00, 0x02, 0x00, 0x20, 0x2C, 0x08,
     };
 
-    /// <summary>NMI output (level): vblank flag && NMI enable. CPU edge-detects.</summary>
+    /// <summary>NMI output (level): vblank flag AND NMI enable. CPU edge-detects.</summary>
     public bool NmiLine => (Status & Ctrl & 0x80) != 0;
 
     // =====================================================================================
@@ -219,7 +223,7 @@ public sealed partial class Ppu
             if (++Scanline > _preLine) { Scanline = 0; _odd = !_odd; }
         }
         int sl = Scanline, dot = Dot;
-        if (_rdDelay != 0 && --_rdDelay == 0) DataReadFires(sl, dot);
+        if (_rdDelay != 0 && --_rdDelay == 0) DataReadFires(dot);
         if (_wrDelay != 0 && --_wrDelay == 0) DataWriteFires();
 
         if (sl < 240)
@@ -424,7 +428,7 @@ public sealed partial class Ppu
     const int RdDelay = 6;
     const int RdCollide = 1, RdRead = 2, RdDone = 3;
 
-    void DataReadFires(int sl, int dot)
+    void DataReadFires(int dot)
     {
         if (!RenderingActive)
         {
@@ -610,7 +614,7 @@ public sealed partial class Ppu
         }
         if (_sprSkipStart) SkippedDotSpriteStart(sl, x);
         byte raw = PaletteRam[idx];
-        System.Runtime.CompilerServices.Unsafe.Add(ref System.Runtime.InteropServices.MemoryMarshal.GetArrayDataReference(_lineRaw), x) = raw; // x < 256
+        _lineRaw[x] = raw; // bounds-checked on purpose: Dot and the array come from save states, which may be hostile
         int ci = _emph | (raw & _greyMask);
         FrameBuffer[sl * Width + x] = _colors[ci];
         if (CaptureIndices) IndexBuffer[sl * Width + x] = (ushort)ci;

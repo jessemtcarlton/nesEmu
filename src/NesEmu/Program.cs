@@ -1,4 +1,5 @@
 using System.Drawing.Imaging;
+using System.Globalization;
 
 namespace NesEmu;
 
@@ -24,12 +25,12 @@ static class Program
             else if (args[i] == "--out" && i + 1 < args.Length) outDir = args[++i];
             else if (args[i] == "--netplay-host" && i + 1 < args.Length) npHost = args[++i];
             else if (args[i] == "--netplay-join" && i + 1 < args.Length) npJoin = args[++i];
-            else if (args[i] == "--np-frames" && i + 1 < args.Length) npFrames = int.Parse(args[++i]);
+            else if (args[i] == "--np-frames" && i + 1 < args.Length) npFrames = int.Parse(args[++i], CultureInfo.InvariantCulture);
             else if (args[i] == "--pacing" && i + 1 < args.Length) pacingSecs = double.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (args[i] == "--renderer" && i + 1 < args.Length) renderer = args[++i];
             else if (args[i] == "--sync" && i + 1 < args.Length) sync = args[++i];
             else if (args[i] == "--hdr" && i + 1 < args.Length) hdr = args[++i];
-            else if (!args[i].StartsWith("--")) rom ??= args[i];
+            else if (!args[i].StartsWith("--", StringComparison.Ordinal)) rom ??= args[i];
         }
 
         if (selfTest != null || pacingSecs > 0)   // test runs: battery saves, RAM watches, screenshots go to a throwaway folder
@@ -49,6 +50,8 @@ static class Program
         if (pacingSecs > 0 && rom != null) return PacingTest(form, host, rom, pacingSecs);
         if (selfTest != null) return SelfTest(form, host, selfTest, outDir ?? ".", lua, hdPack);
 
+        if (Settings.LoadError is string settingsError)
+            form.Shown += (_, _) => MessageBox.Show(form, settingsError, "NesEmu settings", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         if (rom != null) form.Shown += (_, _) => form.BeginInvoke(() => { form.OpenRom(rom); if (lua != null) host.RunLuaScript(lua); });
         else if (settings.Library.ShowOnStartup && settings.Library.EffectiveFolder is string libDir && Directory.Exists(libDir))
             form.Shown += (_, _) => form.BeginInvoke(() => form.ShowLibrary());
@@ -183,7 +186,7 @@ static class Program
     /// GPU part of the selftest: compiles every HLSL program (shared filter shaders) and renders each filter to a texture,
     /// read back to gpu-(filter).png: the picture exactly as the Direct3D path draws it. Returns 0 or a failure code.
     /// </summary>
-    static int GpuShots(MainForm form, EmulatorHost host, string outDir)
+    static int GpuShots(MainForm form, string outDir)
     {
         try { Controls.D3DRenderer.CompileShaders(); Console.WriteLine($"selftest: HLSL: {NesCore.Display.ShaderSources.AllPrograms.Length} programs compiled in {Controls.D3DRenderer.CompileMs:0} ms"); }
         catch (Exception ex) { Console.Error.WriteLine("selftest: shader compile failed: " + ex.Message); return 6; }
@@ -282,7 +285,7 @@ static class Program
     }
 
     /// <summary>Selftest part 2: opens the library window (configured / default folder), screenshots it, types a search, screenshots again.</summary>
-    static int LibraryShots(MainForm form, EmulatorHost host, string rom, string outDir, Action<Form, string> shot)
+    static int LibraryShots(MainForm form, EmulatorHost host, string rom, Action<Form, string> shot)
     {
         if (form.AppSettings.Library.EffectiveFolder is not string dir || !Directory.Exists(dir)) { Console.WriteLine("selftest: no library folder, library shots skipped"); return 0; }
         // the selftest ROM counts as played and favourite (settings are not saved in test runs)
@@ -663,7 +666,7 @@ static class Program
 
         if (lua != null) host.RunLuaScript(lua);
         { long f0 = Interlocked.Read(ref host.FramesRun); var t0 = System.Diagnostics.Stopwatch.StartNew(); while (Interlocked.Read(ref host.FramesRun) < f0 + 30 && t0.Elapsed.TotalSeconds < 10) Pump(20); }
-        if (GpuShots(form, host, outDir) is int gpuFail and > 0) return gpuFail;
+        if (GpuShots(form, outDir) is int gpuFail and > 0) return gpuFail;
         if (hdPack != null && HdPackSelfTest(form, host, hdPack, outDir) is int hdFail and > 0) return hdFail;
         form.ShowMemory(); form.ShowPatterns(); form.ShowNametables(); form.ShowStatus(); form.ShowAudio(); form.ShowDebugger(); form.ShowCdl(); var ramForm = form.ShowRamSearch();
         lock (host.EmuLock) host.Nes.Debugger!.StartCdl();
@@ -729,7 +732,7 @@ static class Program
             dlg.Close(); dlg.Dispose();
         }
         if (TasShots(form, host, Shot) is int tasFail and > 0) return tasFail;
-        if (LibraryShots(form, host, rom, outDir, Shot) is int libFail and > 0) return libFail;
+        if (LibraryShots(form, host, rom, Shot) is int libFail and > 0) return libFail;
         if (PatchedGameTest(form, host, rom, Shot) is int patchFail and > 0) return patchFail;
         if (ControllersTest(form, host, Shot) is int ctlFail and > 0) return ctlFail;
         if (NsfPlayerTest(form, host, rom, outDir, Shot) is int nsfFail and > 0) return nsfFail;

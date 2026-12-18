@@ -21,7 +21,7 @@ public sealed class PadDevice
     internal HidValue[] Values = Array.Empty<HidValue>();
 }
 
-internal struct HidValue { public ushort Usage; public int Axis; public bool Invert, Trigger, Hat; public int Min, Max, Bits; }
+struct HidValue { public ushort Usage; public int Axis; public bool Invert, Trigger, Hat; public int Min, Max, Bits; }
 
 /// <summary>
 /// Controller enumeration and reading. XInput (Xbox-compatible pads, ids "xinput:0".."xinput:3" = the XInput slot / player light)
@@ -89,6 +89,9 @@ public sealed class InputDevices
     {
         try { _window?.DestroyHandle(); } catch { }
         _window = null;
+        lock (_lock)
+            foreach (var d in _hid)
+                if (d.Preparsed != IntPtr.Zero) { Marshal.FreeHGlobal(d.Preparsed); d.Preparsed = IntPtr.Zero; d.Connected = false; }
     }
 
     void Publish(PadDevice d, bool connected)
@@ -150,11 +153,17 @@ public sealed class InputDevices
             var v = new XInputVibration { Left = 40000, Right = 40000 };
             if (XInputSetState((uint)d.XSlot, ref v) != 0) return false;
             int slot = d.XSlot;
-            var t = new System.Threading.Timer(_ => { try { var z = new XInputVibration(); XInputSetState((uint)slot, ref z); } catch { } });
+            System.Threading.Timer? t = null;
+            t = new System.Threading.Timer(_ =>
+            {
+                try { var z = new XInputVibration(); _ = XInputSetState((uint)slot, ref z); }
+                catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { } // a timer callback must never throw
+                // each timer removes itself once the rumble is off (disposing one early would leave the pad rumbling)
+                lock (_timers) { _timers.Remove(t!); }
+                t!.Dispose();
+            });
+            lock (_timers) _timers.Add(t); // rooted until it fires
             t.Change(400, Timeout.Infinite);
-            GC.KeepAlive(t);
-            _timers.Add(t);
-            if (_timers.Count > 8) { _timers[0].Dispose(); _timers.RemoveAt(0); }
             return true;
         }
         catch { return false; }
@@ -187,7 +196,7 @@ public sealed class InputDevices
     [DllImport("hid.dll")] static extern uint HidP_MaxUsageListLength(int reportType, ushort usagePage, IntPtr preparsed);
     [DllImport("hid.dll")] static extern unsafe int HidP_GetUsages(int reportType, ushort usagePage, ushort linkCollection, ushort* usages, ref uint length, IntPtr preparsed, byte* report, uint reportLength);
     [DllImport("hid.dll")] static extern unsafe int HidP_GetUsageValue(int reportType, ushort usagePage, ushort linkCollection, ushort usage, out uint value, IntPtr preparsed, byte* report, uint reportLength);
-    [DllImport("hid.dll", CharSet = CharSet.Unicode)] static extern bool HidD_GetProductString(IntPtr device, char[] buffer, uint length);
+    [DllImport("hid.dll", CharSet = CharSet.Unicode)] [return: MarshalAs(UnmanagedType.U1)] static extern bool HidD_GetProductString(IntPtr device, char[] buffer, uint length);
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern IntPtr CreateFileW(string name, uint access, uint share, IntPtr sec, uint disposition, uint flags, IntPtr template);
     [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
 
@@ -213,8 +222,7 @@ public sealed class InputDevices
     void Enumerate()
     {
         uint n = 0, sz = (uint)Marshal.SizeOf<RawInputDeviceList>();
-        GetRawInputDeviceList(null, ref n, sz);
-        if (n == 0) return;
+        if (GetRawInputDeviceList(null, ref n, sz) == uint.MaxValue || n == 0) return;
         var list = new RawInputDeviceList[n];
         if (GetRawInputDeviceList(list, ref n, sz) == uint.MaxValue) return;
         foreach (var d in list) if (d.Type == RIM_TYPEHID) Add(d.Device);
@@ -223,8 +231,7 @@ public sealed class InputDevices
     static string? DeviceName(IntPtr h)
     {
         uint size = 0;
-        GetRawInputDeviceInfoW(h, RIDI_DEVICENAME, IntPtr.Zero, ref size);
-        if (size == 0 || size > 4096) return null;
+        if (GetRawInputDeviceInfoW(h, RIDI_DEVICENAME, IntPtr.Zero, ref size) == uint.MaxValue || size == 0 || size > 4096) return null;
         IntPtr buf = Marshal.AllocHGlobal((int)size * 2);
         try { return GetRawInputDeviceInfoW(h, RIDI_DEVICENAME, buf, ref size) == uint.MaxValue ? null : Marshal.PtrToStringUni(buf); }
         finally { Marshal.FreeHGlobal(buf); }
@@ -259,8 +266,7 @@ public sealed class InputDevices
         if (path == null || path.Contains("IG_", StringComparison.OrdinalIgnoreCase)) return; // XInput pad: read through XInput
         // report descriptor (preparsed data)
         size = 0;
-        GetRawInputDeviceInfoW(h, RIDI_PREPARSEDDATA, IntPtr.Zero, ref size);
-        if (size == 0) return;
+        if (GetRawInputDeviceInfoW(h, RIDI_PREPARSEDDATA, IntPtr.Zero, ref size) == uint.MaxValue || size == 0) return;
         IntPtr pre = Marshal.AllocHGlobal((int)size);
         if (GetRawInputDeviceInfoW(h, RIDI_PREPARSEDDATA, pre, ref size) == uint.MaxValue || HidP_GetCaps(pre, out var caps) != HIDP_STATUS_SUCCESS)
         {
@@ -336,8 +342,7 @@ public sealed class InputDevices
     {
         int header = 8 + 2 * IntPtr.Size;
         uint size = 0;
-        GetRawInputData(hRaw, RID_INPUT, IntPtr.Zero, ref size, (uint)header);
-        if (size == 0 || size > 1 << 16) return;
+        if (GetRawInputData(hRaw, RID_INPUT, IntPtr.Zero, ref size, (uint)header) == uint.MaxValue || size == 0 || size > 1 << 16) return;
         if (_buf.Length < size) _buf = new byte[size];
         fixed (byte* p = _buf)
         {
