@@ -212,6 +212,23 @@ static class Program
             Console.WriteLine($"selftest: gpu-{f,-14} {w}x{h} mean {sum / (3.0 * px.Length):0.0} ({sw.Elapsed.TotalMilliseconds:0.0} ms)");
             if (sum == 0) { Console.Error.WriteLine("selftest: GPU filter " + f + " drew nothing"); return 8; }
         }
+        // TV frame (CRT filter): the whole 1280x720 view; where the frame is opaque the GPU must show exactly the CPU-made frame
+        var tvo = keep.Clone();
+        tvo.Filter = NesCore.Display.FilterMode.Crt; tvo.TvFrame = NesCore.Display.TvFrameStyle.BlackTv; tvo.Aspect = NesCore.Display.AspectMode.Ntsc87; tvo.IntegerScaling = false;
+        var tsw = System.Diagnostics.Stopwatch.StartNew();
+        var tpx = view.CaptureGpuView(tvo, 1280, 720);
+        if (tpx == null) { Console.Error.WriteLine("selftest: GPU TV frame capture failed"); return 7; }
+        var cpuTv = new NesCore.Display.TvFrameCache();
+        cpuTv.Update(tvo, 1280, 720);
+        int same = 0, opaque = 0;
+        for (int i = 0; i < tpx.Length; i += 7)
+            if (cpuTv.Pixels[i] >> 24 == 255) { opaque++; if ((cpuTv.Pixels[i] & 0xFFFFFFu) == (tpx[i] & 0xFFFFFFu)) same++; }
+        var pic = cpuTv.Layout.Picture;
+        uint mid = tpx[(pic.Y + pic.H / 2) * 1280 + pic.X + pic.W / 2];
+        NesCore.Display.PngWriter.Save(Path.Combine(outDir, "gpu-tvframe.png"), tpx, 1280, 720);
+        Console.WriteLine($"selftest: gpu-tvframe      1280x720 frame px matching the CPU image {same}/{opaque} ({tsw.Elapsed.TotalMilliseconds:0.0} ms)");
+        if (opaque == 0 || same < opaque * 99 / 100) { Console.Error.WriteLine("selftest: GPU TV frame differs from the CPU image"); return 9; }
+        if ((mid & 0xFFFFFFu) == 0) Console.WriteLine("selftest: note: the picture centre is black under the TV frame (blank game frame?)");
         view.Options = keep;
         return 0;
     }

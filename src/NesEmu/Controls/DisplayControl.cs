@@ -110,11 +110,13 @@ public sealed unsafe partial class DisplayControl : Control
         SnapshotFront(ntsc);
         var dest = GetDisplayRect();
         DrawFrame(g, o, dest);
+        bool tv = DrawTvFrame(g, o);
         if (_host.AlertActive) // slowdown indicator, as the GPU path draws it (DisplayControl.Hud.cs)
         {
             float px = dest.Height / (float)Math.Max(1, o.CroppedHeight);
             using var red = new SolidBrush(Color.FromArgb(255, 32, 32));
-            g.FillRectangle(red, dest.X, dest.Y, AlertSize * px, AlertSize * px);
+            if (tv) { var a = _gdiTv.Layout.AlertRect(AlertSize, o.CroppedHeight); g.FillRectangle(red, a.X, a.Y, a.W, a.H); }
+            else g.FillRectangle(red, dest.X, dest.Y, AlertSize * px, AlertSize * px);
         }
         DrawLuaOverlay(g, o);
 
@@ -164,6 +166,43 @@ public sealed unsafe partial class DisplayControl : Control
             g.InterpolationMode = InterpolationMode.NearestNeighbor;
             g.DrawImage(_bmp, dest, o.CropLeft, o.CropTop, o.CroppedWidth, o.CroppedHeight, GraphicsUnit.Pixel);
         }
+    }
+
+    readonly TvFrameCache _gdiTv = new();
+    Bitmap? _tvBmp;
+    int _tvBmpVersion;
+
+    /// <summary>
+    /// GDI path of the TV frame (CRT filter): the cached frame image as a premultiplied bitmap (copied only when it changes).
+    /// The opaque parts are copied without blending; only the screen opening is alpha-blended over the picture.
+    /// </summary>
+    bool DrawTvFrame(Graphics g, DisplayOptions o)
+    {
+        int w = ClientSize.Width, h = ClientSize.Height;
+        if (!_gdiTv.Update(o, w, h)) return false;
+        if (_tvBmp == null || _tvBmp.Width != w || _tvBmp.Height != h) { _tvBmp?.Dispose(); _tvBmp = new Bitmap(w, h, PixelFormat.Format32bppPArgb); _tvBmpVersion = 0; }
+        if (_tvBmpVersion != _gdiTv.Version)
+        {
+            var bd = _tvBmp.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.WriteOnly, PixelFormat.Format32bppPArgb);
+            try
+            {
+                fixed (uint* p = _gdiTv.Pixels)
+                    for (int y = 0; y < h; y++) Buffer.MemoryCopy(p + (long)y * w, (byte*)bd.Scan0 + (long)y * bd.Stride, w * 4L, w * 4L);
+            }
+            finally { _tvBmp.UnlockBits(bd); }
+            _tvBmpVersion = _gdiTv.Version;
+        }
+        var op = _gdiTv.Layout.Opening;
+        var glass = Rectangle.Intersect(new Rectangle(op.X - 1, op.Y - 1, op.W + 2, op.H + 2), new Rectangle(0, 0, w, h));
+        g.InterpolationMode = InterpolationMode.NearestNeighbor;
+        g.PixelOffsetMode = PixelOffsetMode.None;
+        g.CompositingMode = CompositingMode.SourceCopy;
+        foreach (var r in new[] { new Rectangle(0, 0, w, glass.Y), new Rectangle(0, glass.Bottom, w, h - glass.Bottom),
+                                  new Rectangle(0, glass.Y, glass.X, glass.Height), new Rectangle(glass.Right, glass.Y, w - glass.Right, glass.Height) })
+            if (r.Width > 0 && r.Height > 0) g.DrawImage(_tvBmp, r, r, GraphicsUnit.Pixel);
+        g.CompositingMode = CompositingMode.SourceOver;
+        g.DrawImage(_tvBmp, glass, glass, GraphicsUnit.Pixel);
+        return true;
     }
 
     static Bitmap Ensure(Bitmap? b, int w, int h)
@@ -231,7 +270,7 @@ public sealed unsafe partial class DisplayControl : Control
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) { _bmp.Dispose(); _fbmp?.Dispose(); _hdBmp?.Dispose(); _viewFont?.Dispose(); _monoFont?.Dispose(); _ovBmp?.Dispose(); _ovBmp = null; }
+        if (disposing) { _bmp.Dispose(); _fbmp?.Dispose(); _hdBmp?.Dispose(); _viewFont?.Dispose(); _monoFont?.Dispose(); _ovBmp?.Dispose(); _ovBmp = null; _tvBmp?.Dispose(); _tvBmp = null; }
         base.Dispose(disposing);
     }
 }
