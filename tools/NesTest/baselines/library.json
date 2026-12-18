@@ -1496,9 +1496,9 @@
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/C/Chou Hen/Galactic Crusader (Sachen) [!].nes": {
       "mapper": 79,
-      "600": "033b6268:186c1f75",
-      "1800": "d66752ac:9b373e93",
-      "3000": "0e0d2f39:e40660d9"
+      "600": "033b6268:1c4aacaf",
+      "1800": "d66752ac:8bf4927d",
+      "3000": "0e0d2f39:81b40902"
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/C/Commando/Senjou no Ookami (J) [!].nes": {
       "mapper": 94,
@@ -1683,8 +1683,8 @@
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/15-in-1 (DK2) (GA23C8003 PCB) [p1][!].nes": {
       "mapper": 45,
       "600": "a335f3d9:88d2ca66",
-      "1800": "b3b09a40:ac360be2",
-      "3000": "dd76b7e5:ca7032bc"
+      "1800": "58169a40:ac360be2",
+      "3000": "c75ab7e5:6bee00ac"
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/150-in-1 (Mapper 202) [p1][!].nes": {
       "mapper": 202,
@@ -1717,10 +1717,10 @@
       "3000": "758da06e:f68ca43f"
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/295-in-1 [p1][!].nes": {
-      "mapper": 242,
-      "600": "234f92df:48ef4dc5",
-      "1800": "fa04c46b:48ef4dc5",
-      "3000": "b14adf31:48ef4dc5"
+      "mapper": 227,
+      "600": "fcd8ec9e:f579638b",
+      "1800": "1ec825f8:a9e743f8",
+      "3000": "8821e938:64a476b0"
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Multicarts Collection/35-in-1 Happy [p1][!].nes": {
       "mapper": 203,
