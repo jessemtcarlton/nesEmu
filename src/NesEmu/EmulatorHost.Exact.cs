@@ -81,14 +81,14 @@ public sealed partial class EmulatorHost
 
     // ------------------------------------------------------------------ precise waiting
     [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
-    static extern IntPtr CreateWaitableTimerExW(IntPtr attrs, string? name, uint flags, uint access);
+    static extern Microsoft.Win32.SafeHandles.SafeWaitHandle CreateWaitableTimerExW(IntPtr attrs, string? name, uint flags, uint access);
     [DllImport("kernel32.dll", SetLastError = true)]
-    static extern bool SetWaitableTimerEx(IntPtr timer, ref long dueTime, int period, IntPtr completion, IntPtr arg, IntPtr wakeContext, uint tolerableDelay);
-    [DllImport("kernel32.dll")] static extern uint WaitForSingleObject(IntPtr h, uint ms);
-    [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+    static extern bool SetWaitableTimerEx(Microsoft.Win32.SafeHandles.SafeWaitHandle timer, ref long dueTime, int period, IntPtr completion, IntPtr arg, IntPtr wakeContext, uint tolerableDelay);
+    [DllImport("kernel32.dll")] static extern uint WaitForSingleObject(Microsoft.Win32.SafeHandles.SafeWaitHandle h, uint ms);
     const uint CREATE_WAITABLE_TIMER_HIGH_RESOLUTION = 2, TIMER_ALL_ACCESS = 0x1F0003;
-    IntPtr _timer = IntPtr.Zero;
+    Microsoft.Win32.SafeHandles.SafeWaitHandle? _timer; // high-resolution waitable timer (null = not available)
     bool _timerTried;
+    const uint WaitFailed = 0xFFFFFFFF;
 
     /// <summary>
     /// Sleeps until <paramref name="target"/> (Stopwatch ticks): a high-resolution waitable timer (Windows 10 1803+, ~0.5 ms
@@ -99,7 +99,8 @@ public sealed partial class EmulatorHost
         if (!_timerTried)
         {
             _timerTried = true;
-            try { _timer = CreateWaitableTimerExW(IntPtr.Zero, null, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS); } catch { _timer = IntPtr.Zero; }
+            try { _timer = CreateWaitableTimerExW(IntPtr.Zero, null, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS); } catch (EntryPointNotFoundException) { _timer = null; }
+            if (_timer is { IsInvalid: true }) { _timer.Dispose(); _timer = null; }
         }
         long spin = freq * 6 / 10000; // 0.6 ms
         while (true)
@@ -109,10 +110,10 @@ public sealed partial class EmulatorHost
             if (rem > spin)
             {
                 long sleepTicks = rem - spin;
-                if (_timer != IntPtr.Zero)
+                if (_timer != null)
                 {
                     long due = -(sleepTicks * 10_000_000 / freq); // relative, 100 ns units
-                    if (due < 0 && SetWaitableTimerEx(_timer, ref due, 0, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, 0)) { WaitForSingleObject(_timer, 1000); continue; }
+                    if (due < 0 && SetWaitableTimerEx(_timer, ref due, 0, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, 0)) { if (WaitForSingleObject(_timer, 1000) != WaitFailed) continue; _timer.Dispose(); _timer = null; } // a failed wait: fall back to Sleep
                 }
                 Thread.Sleep(rem > freq / 500 ? 1 : 0);
             }
@@ -172,6 +173,6 @@ public sealed partial class EmulatorHost
         _presentQuit = true;
         _presentEvt.Set();
         _presentThread?.Join(500);
-        if (_timer != IntPtr.Zero) { CloseHandle(_timer); _timer = IntPtr.Zero; }
+        _timer?.Dispose(); _timer = null;
     }
 }

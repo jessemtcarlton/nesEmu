@@ -90,9 +90,6 @@ public sealed partial class LuaHost
         throw new ScriptRuntimeException($"bad argument #{i + 1} to '{fn}' (color expected)");
     }
 
-    static ScriptRuntimeException NotSupported(string name, string? why = null) =>
-        new("emu." + name + " is not supported in NesEmu" + (why != null ? " (" + why + ")" : ""));
-
     /// <summary>A lookup table (emu.memType ...) whose unknown keys raise a clear error instead of returning nil.</summary>
     Table StrictEnum(string tableName, IEnumerable<(string, int)> values, string hint)
     {
