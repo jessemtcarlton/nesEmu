@@ -13,6 +13,7 @@ public sealed class TouchControlsView : View
     readonly Paint _fill = new(PaintFlags.AntiAlias);
     readonly Paint _stroke = new(PaintFlags.AntiAlias);
     readonly Paint _text = new(PaintFlags.AntiAlias);
+    readonly Paint _glow = new(PaintFlags.AntiAlias);
     readonly RectF _rect = new();
 
     float _dx, _dy, _dr;                 // d-pad center / radius
@@ -26,6 +27,7 @@ public sealed class TouchControlsView : View
     float _gl, _gt, _gr, _gb;            // Power Pad grid rectangle (4 columns x 3 rows)
     int _mask;
     readonly Android.Graphics.Path _path = new();
+    readonly Android.Graphics.Path _shape = new();
     // fast-forward / rewind: hold, or slide the finger up off the button to lock it on (TouchLatch.cs)
     readonly TouchLatch _ffLatch = new(), _rwLatch = new();
 
@@ -75,9 +77,39 @@ public sealed class TouchControlsView : View
         _input = input;
         _input.LocksReleased = PostInvalidate; // a lock released by the emulator (pause, load, netplay): redraw the button
         _stroke.SetStyle(Paint.Style.Stroke);
+        _stroke.StrokeJoin = Paint.Join.Round;
+        _glow.SetStyle(Paint.Style.Stroke);
+        _glow.StrokeJoin = Paint.Join.Round;
+        _glow.Color = Glow;
         _text.TextAlign = Paint.Align.Center;
-        _text.Color = Color.Argb(200, 255, 255, 255);
-        _text.FakeBoldText = true;
+        _text.Color = LabelColor;
+        _text.SetTypeface(UiUtil.Pixel(context));
+    }
+
+    // Night Drive pad: hairline Ink outlines over a faint fill; what is held lights up cyan with a glow (a wide translucent
+    // stroke, no blur filter, so drawing costs the same as before). Shapes only: the hit areas are the circles in HitTest.
+    static readonly Color Fill = Color.Argb(34, 255, 255, 255), FillDown = Color.Argb(90, 0x2E, 0xE6, 0xFF);
+    static readonly Color Outline = Color.Argb(150, 0xF3, 0xF1, 0xFF), OutlineDown = Color.Argb(255, 0x2E, 0xE6, 0xFF);
+    static readonly Color Glow = Color.Argb(70, 0x2E, 0xE6, 0xFF), LabelColor = Color.Argb(210, 0xF3, 0xF1, 0xFF), ChevronColor = Color.Argb(170, 0xF3, 0xF1, 0xFF);
+
+    /// <summary>Fills and outlines the current _shape; held = cyan with a glow.</summary>
+    void Shade(Canvas c, bool down)
+    {
+        _fill.Color = down ? FillDown : Fill;
+        c.DrawPath(_shape, _fill);
+        if (down) c.DrawPath(_shape, _glow);
+        _stroke.Color = down ? OutlineDown : Outline;
+        c.DrawPath(_shape, _stroke);
+    }
+
+    /// <summary>A slanted parallelogram centred on (x, y): A / B, turbo and the microphone button.</summary>
+    void Slanted(float x, float y, float hw, float hh)
+    {
+        float s = hh * 2 * NesCore.Branding.Theme.Slant;
+        _shape.Reset();
+        _shape.MoveTo(x - hw + s * 0.5f, y - hh); _shape.LineTo(x + hw + s * 0.5f, y - hh);
+        _shape.LineTo(x + hw - s * 0.5f, y + hh); _shape.LineTo(x - hw - s * 0.5f, y + hh);
+        _shape.Close();
     }
 
     /// <summary>Re-places the controls for the current size (the game area moved: safe zone toggled / insets changed).</summary>
@@ -135,25 +167,26 @@ public sealed class TouchControlsView : View
         _mx = w * 0.5f; _my = _rr * 1.6f;
         if (h > w) { float top = GameLayout.GameHeight(w, h), ah = h - top; _gl = w * 0.19f; _gr = w * 0.81f; _gt = top + ah * 0.04f; _gb = top + ah * 0.74f; }
         else { _gl = w * 0.3f; _gr = w * 0.7f; _gt = h * 0.12f; _gb = h * 0.88f; }
-        _text.TextSize = _br * 0.7f;
+        _text.TextSize = _br * 0.6f;
         _stroke.StrokeWidth = Math.Max(2f, m * 0.004f);
+        _glow.StrokeWidth = _stroke.StrokeWidth * 5;
     }
 
     protected override void OnDraw(Canvas canvas)
     {
         if (Hidden || Off) return;
         if (PowerPadMode) { DrawPowerPad(canvas); DrawCommon(canvas); return; }
-        // D-pad: plus shape
+        // D-pad: one cross outline with cut tips, chevrons in each arm; a held direction lights its arm cyan
         float t = _dr * 0.36f;
-        DrawShape(canvas, _dx - _dr, _dy - t, _dx + _dr, _dy + t, t * 0.5f, _mask & (Controller.Left | Controller.Right), Controller.Left | Controller.Right);
-        DrawShape(canvas, _dx - t, _dy - _dr, _dx + t, _dy + _dr, t * 0.5f, _mask & (Controller.Up | Controller.Down), Controller.Up | Controller.Down);
-        // highlight active direction
-        _fill.Color = Color.Argb(110, 255, 255, 255);
+        DrawCross(canvas, t);
+        _fill.Color = FillDown;
         float q = _dr * 0.6f;
         if ((_mask & Controller.Left) != 0) Rect(canvas, _dx - _dr, _dy - t, _dx - _dr + q, _dy + t);
         if ((_mask & Controller.Right) != 0) Rect(canvas, _dx + _dr - q, _dy - t, _dx + _dr, _dy + t);
         if ((_mask & Controller.Up) != 0) Rect(canvas, _dx - t, _dy - _dr, _dx + t, _dy - _dr + q);
         if ((_mask & Controller.Down) != 0) Rect(canvas, _dx - t, _dy + _dr - q, _dx + t, _dy + _dr);
+        Chevron(canvas, -1, 0, Controller.Left); Chevron(canvas, 1, 0, Controller.Right);
+        Chevron(canvas, 0, -1, Controller.Up); Chevron(canvas, 0, 1, Controller.Down);
 
         Round(canvas, _ax, _ay, _br, (_mask & Controller.A) != 0, "A");
         Round(canvas, _bx, _by, _br, (_mask & Controller.B) != 0, "B");
@@ -190,10 +223,8 @@ public sealed class TouchControlsView : View
             float l = _gl + col * cw + 3, t = _gt + row * ch + 3;
             _rect.Set(l, t, l + cw - 6, t + ch - 6);
             bool down = ((_mask >> (PadShift + i)) & 1) != 0;
-            _fill.Color = Color.Argb(down ? 170 : 60, 255, 255, 255);
-            c.DrawRoundRect(_rect, 14, 14, _fill);
-            _stroke.Color = Color.Argb(140, 255, 255, 255);
-            c.DrawRoundRect(_rect, 14, 14, _stroke);
+            CutDrawable.Shape(_shape, _rect.Left, _rect.Top, _rect.Right, _rect.Bottom, Math.Min(cw, ch) * 0.14f, 0);
+            Shade(c, down);
             c.DrawText((i + 1).ToString(CultureInfo.InvariantCulture), l + (cw - 6) / 2, t + (ch - 6) / 2 + _text.TextSize * 0.35f, _text);
         }
         _text.TextSize = oldSize;
@@ -202,14 +233,13 @@ public sealed class TouchControlsView : View
     void DrawRewind(Canvas c)
     {
         bool locked = _input.RewindLock, down = locked || (_mask & RewindBit) != 0;
-        _fill.Color = Color.Argb(down ? 150 : 70, 255, 255, 255);
-        c.DrawCircle(_rx, _ry, _rr, _fill);
-        _stroke.Color = locked ? LockColor : Color.Argb(140, 255, 255, 255);
-        c.DrawCircle(_rx, _ry, _rr, _stroke);
+        _shape.Reset();
+        _shape.AddCircle(_rx, _ry, _rr, Android.Graphics.Path.Direction.Cw!);
+        Shade(c, down);
         if (locked) DrawLock(c, _rx, _ry);
         // two left-pointing triangles (rewind glyph)
         float s = _rr * 0.38f;
-        _fill.Color = Color.Argb(down ? 255 : 200, 255, 255, 255);
+        _fill.Color = down ? OutlineDown : LabelColor;
         for (int i = 0; i < 2; i++)
         {
             float cx = _rx + (i - 0.5f) * s * 1.6f;
@@ -225,14 +255,13 @@ public sealed class TouchControlsView : View
     void DrawFastForward(Canvas c)
     {
         bool locked = _input.FastForwardLock, down = locked || (_mask & FastForwardBit) != 0;
-        _fill.Color = Color.Argb(down ? 150 : 70, 255, 255, 255);
-        c.DrawCircle(_fx, _fy, _rr, _fill);
-        _stroke.Color = locked ? LockColor : Color.Argb(140, 255, 255, 255);
-        c.DrawCircle(_fx, _fy, _rr, _stroke);
+        _shape.Reset();
+        _shape.AddCircle(_fx, _fy, _rr, Android.Graphics.Path.Direction.Cw!);
+        Shade(c, down);
         if (locked) DrawLock(c, _fx, _fy);
         // two right-pointing triangles (fast-forward glyph)
         float s = _rr * 0.38f;
-        _fill.Color = Color.Argb(down ? 255 : 200, 255, 255, 255);
+        _fill.Color = down ? OutlineDown : LabelColor;
         for (int i = 0; i < 2; i++)
         {
             float cx = _fx + (i - 0.5f) * s * 1.6f;
@@ -245,15 +274,15 @@ public sealed class TouchControlsView : View
         }
     }
 
-    static readonly Color LockColor = Color.Argb(255, 255, 190, 40);
+    static readonly Color LockColor = Color.Argb(255, 0x2E, 0xE6, 0xFF); // cyan: amber stays the warning colour
 
-    /// <summary>The "locked on" badge: an amber disc with a padlock at the button's top right.</summary>
+    /// <summary>The "locked on" badge: a cyan disc with a padlock at the button's top right.</summary>
     void DrawLock(Canvas c, float x, float y)
     {
         float s = _rr * 0.42f, cx = x + _rr * 0.75f, cy = y - _rr * 0.75f;
         _fill.Color = LockColor;
         c.DrawCircle(cx, cy, s, _fill);
-        var ink = Color.Argb(255, 50, 35, 0);
+        var ink = Color.Argb(255, 0x0A, 0x0A, 0x14);
         float bw = s * 0.9f, bh = s * 0.7f, top = cy - bh * 0.15f;
         _fill.Color = ink;
         _rect.Set(cx - bw / 2, top, cx + bw / 2, top + bh);
@@ -270,35 +299,54 @@ public sealed class TouchControlsView : View
 
     void Rect(Canvas c, float l, float t, float r, float b) { _rect.Set(l, t, r, b); c.DrawRoundRect(_rect, 6, 6, _fill); }
 
-    void DrawShape(Canvas c, float l, float t, float r, float b, float rad, int _, int __)
+    /// <summary>The d-pad's cross: arms of half-width t, each tip with its corners cut.</summary>
+    void DrawCross(Canvas c, float t)
     {
-        _rect.Set(l, t, r, b);
-        _fill.Color = Color.Argb(70, 255, 255, 255);
-        c.DrawRoundRect(_rect, rad, rad, _fill);
-        _stroke.Color = Color.Argb(140, 255, 255, 255);
-        c.DrawRoundRect(_rect, rad, rad, _stroke);
+        float r = _dr, k = t * 0.45f, x = _dx, y = _dy;
+        _shape.Reset();
+        _shape.MoveTo(x - t + k, y - r); _shape.LineTo(x + t - k, y - r); _shape.LineTo(x + t, y - r + k); _shape.LineTo(x + t, y - t);
+        _shape.LineTo(x + r - k, y - t); _shape.LineTo(x + r, y - t + k); _shape.LineTo(x + r, y + t - k); _shape.LineTo(x + r - k, y + t);
+        _shape.LineTo(x + t, y + t); _shape.LineTo(x + t, y + r - k); _shape.LineTo(x + t - k, y + r); _shape.LineTo(x - t + k, y + r);
+        _shape.LineTo(x - t, y + r - k); _shape.LineTo(x - t, y + t); _shape.LineTo(x - r + k, y + t); _shape.LineTo(x - r, y + t - k);
+        _shape.LineTo(x - r, y - t + k); _shape.LineTo(x - r + k, y - t); _shape.LineTo(x - t, y - t); _shape.LineTo(x - t, y - r + k);
+        _shape.Close();
+        Shade(c, false);
     }
 
+    /// <summary>A chevron pointing outwards in one arm of the d-pad (cyan while that direction is held).</summary>
+    void Chevron(Canvas c, int ux, int uy, int bit)
+    {
+        float s = _dr * 0.16f, d = _dr * 0.68f, cx = _dx + ux * d, cy = _dy + uy * d;
+        _path.Reset();
+        _path.MoveTo(cx + ux * s, cy + uy * s);
+        _path.LineTo(cx - ux * s * 0.6f + uy * s, cy - uy * s * 0.6f + ux * s);
+        _path.LineTo(cx - ux * s * 0.6f - uy * s, cy - uy * s * 0.6f - ux * s);
+        _path.Close();
+        _fill.Color = (_mask & bit) != 0 ? OutlineDown : ChevronColor;
+        c.DrawPath(_path, _fill);
+    }
+
+    /// <summary>A round button's place, drawn as a slanted parallelogram (A, B, turbo, microphone).</summary>
     void Round(Canvas c, float x, float y, float r, bool down, string label)
     {
-        _fill.Color = Color.Argb(down ? 150 : 70, 255, 255, 255);
-        c.DrawCircle(x, y, r, _fill);
-        _stroke.Color = Color.Argb(140, 255, 255, 255);
-        c.DrawCircle(x, y, r, _stroke);
+        Slanted(x, y, r * 0.8f, r * 0.8f);
+        Shade(c, down);
+        _text.Color = down ? OutlineDown : LabelColor;
         c.DrawText(label, x, y + _text.TextSize * 0.35f, _text);
+        _text.Color = LabelColor;
     }
 
+    /// <summary>Select / Start: slanted pills with Silkscreen labels.</summary>
     void Pill(Canvas c, float x, float y, bool down, string label)
     {
-        _rect.Set(x - _pw, y - _ph, x + _pw, y + _ph);
-        _fill.Color = Color.Argb(down ? 150 : 70, 255, 255, 255);
-        c.DrawRoundRect(_rect, _ph, _ph, _fill);
-        _stroke.Color = Color.Argb(140, 255, 255, 255);
-        c.DrawRoundRect(_rect, _ph, _ph, _stroke);
+        Slanted(x, y, _pw, _ph);
+        Shade(c, down);
         float old = _text.TextSize;
-        _text.TextSize = _ph * 0.8f;
+        _text.TextSize = _ph * 0.7f;
+        _text.Color = down ? OutlineDown : LabelColor;
         c.DrawText(label, x, y + _text.TextSize * 0.35f, _text);
         _text.TextSize = old;
+        _text.Color = LabelColor;
     }
 
     /// <summary>4-way: only one direction at a time (90-degree wedges). 8-way (default): diagonals too.</summary>
