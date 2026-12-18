@@ -1,8 +1,6 @@
-using Android.App;
 using Android.Content;
 using Android.OS;
 using Android.Text;
-using Android.Widget;
 using Android.Graphics;
 using Android.Views;
 using NesCore.Scripting;
