@@ -3,7 +3,6 @@ using Android.Content.PM;
 using Android.Graphics;
 using Android.Views;
 using Android.Views.InputMethods;
-using NesAndroid.Debug;
 using NesCore.Library;
 using System.Globalization;
 
@@ -16,7 +15,7 @@ namespace NesAndroid;
 /// Tap = play (returns the uri to MainActivity), long-press = favourite / remove / apply patch. Optional box art: image with the same base name next to the ROM.
 /// Patched games (ROM + patch, PatchStore) are listed right after their base ROM with its art and metadata, and in favourites / recent.
 /// </summary>
-[Activity(Label = "Library", Theme = "@android:style/Theme.Material.NoActionBar",
+[Activity(Label = "Library", Theme = "@style/BeamRacer",
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize |
                            ConfigChanges.ScreenLayout | ConfigChanges.KeyboardHidden | ConfigChanges.Keyboard |
                            ConfigChanges.Navigation | ConfigChanges.UiMode | ConfigChanges.Density,
@@ -74,15 +73,19 @@ public class LibraryActivity : Activity
         root.SetPadding(p8, p8, p8, p8);
         frame.AddView(root, new FrameLayout.LayoutParams(-1, -1));
 
-        var title = UiUtil.Mono(this, 16);
-        title.Text = "Library";
-        root.AddView(title);
+        // the wordmark: BEAM in Ink, RACER in the beam gradient, a streak under it
+        root.AddView(Wordmark(), new LinearLayout.LayoutParams(-2, -2) { TopMargin = p8 });
+        root.AddView(new View(this) { Background = new BeamLine { Height = 3 * d } }, new LinearLayout.LayoutParams((int)(170 * d), (int)(4 * d)) { BottomMargin = p8 / 2 });
+        var lib = UiUtil.Header(this, "Library", 12);
+        lib.SetPadding(0, p8, 0, 0);
+        root.AddView(lib);
 
         var bar = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
         bar.SetPadding(0, p8, 0, p8);
         var open = UiUtil.Btn(this, "Open file…");
         open.Click += (_, _) => { var i = new Intent(); i.PutExtra(ExtraPick, true); SetResult(Result.Ok, i); Finish(); };
-        var add = UiUtil.Btn(this, "Add folder…");
+        var add = UiUtil.Btn(this, "+ Add folder…");
+        UiUtil.Select(this, add, true); // the main way in: cyan
         add.Click += (_, _) => AddFolder();
         var close = UiUtil.Btn(this, "Close");
         close.Click += (_, _) => Finish();
@@ -94,12 +97,12 @@ public class LibraryActivity : Activity
         bar.AddView(close);
         root.AddView(bar);
 
-        _search = new EditText(this) { Hint = "Search", Typeface = Typeface.Monospace, TextSize = 14 };
+        _search = new EditText(this) { Hint = "Search the shelf", Typeface = UiUtil.Body(this), TextSize = 15 };
         _search.SetSingleLine(true);
         _search.SetTextColor(UiUtil.Fg);
         _search.SetHintTextColor(UiUtil.Dim);
-        _search.SetBackgroundColor(UiUtil.Panel);
-        _search.SetPadding(p8 + p8 / 2, p8, p8, p8);
+        _search.Background = UiUtil.Chip(this, UiUtil.Panel);
+        _search.SetPadding(p8 * 2, p8 + p8 / 2, p8, p8 + p8 / 2);
         _search.ImeOptions = ImeAction.Search;
         _search.TextChanged += (_, _) => Rebuild();
         _search.EditorAction += (_, e) =>
@@ -124,9 +127,9 @@ public class LibraryActivity : Activity
         _chips.Visibility = ViewStates.Gone;
         root.AddView(chips);
 
-        _empty = UiUtil.Mono(this, 13);
+        _empty = UiUtil.Label(this, 14);
         _empty.SetTextColor(UiUtil.Dim);
-        _empty.Text = "No games yet.\nUse \"Open file…\" or \"Add folder…\" to find your ROMs.\n\nCopy your Definitive folder to the phone and add it here: its index.csv gives titles, categories (Games, Translations, Homebrew, …) and regions.";
+        _empty.Text = "Empty garage.\nAdd a folder of your own game backups (\"Add folder…\") and they line up here, or open a single file with \"Open file…\".\n\nCopy your Definitive folder to the phone and add it here: its index.csv gives titles, categories (Games, Translations, Homebrew, …) and regions.";
         _empty.SetPadding(0, p8 * 2, 0, 0);
         root.AddView(_empty);
 
@@ -220,15 +223,41 @@ public class LibraryActivity : Activity
         }
     }
 
+    /// <summary>BEAMRACER in Chakra Petch Bold Italic: BEAM in Ink, RACER in the beam gradient (decoration only).</summary>
+    TextView Wordmark()
+    {
+        var w = new TextView(this) { Typeface = UiUtil.Display(this), TextSize = 30 };
+        var s = new Android.Text.SpannableString("BEAMRACER");
+        s.SetSpan(new Android.Text.Style.ForegroundColorSpan(UiUtil.Fg), 0, 4, Android.Text.SpanTypes.ExclusiveExclusive);
+        s.SetSpan(new BeamSpan(), 4, 9, Android.Text.SpanTypes.ExclusiveExclusive);
+        w.TextFormatted = s;
+        w.LetterSpacing = 0.02f;
+        return w;
+    }
+
+    /// <summary>Fills "RACER" of the wordmark with the beam gradient (magenta to amber), measured from the text itself.</summary>
+    sealed class BeamSpan : Android.Text.Style.CharacterStyle, Android.Text.Style.IUpdateAppearance
+    {
+        public override void UpdateDrawState(Android.Text.TextPaint? tp)
+        {
+            if (tp == null) return;
+            float x0 = tp.MeasureText("BEAM"), x1 = x0 + tp.MeasureText("RACER");
+            int[] cols = { unchecked((int)NesCore.Branding.Theme.Magenta), unchecked((int)NesCore.Branding.Theme.Orange), unchecked((int)NesCore.Branding.Theme.Amber) };
+            tp.SetShader(new LinearGradient(x0, 0, x1, 0, cols, new[] { 0f, 0.55f, 1f }, Shader.TileMode.Clamp!));
+        }
+    }
+
     // ------------------------------------------------------------ chips (category / region)
     TextView Chip(string text, bool on, Action click)
     {
         float d = Resources!.DisplayMetrics!.Density;
-        var t = UiUtil.Mono(this, 12);
-        t.Text = text;
-        t.SetPadding((int)(12 * d), (int)(6 * d), (int)(12 * d), (int)(6 * d));
-        t.SetBackgroundColor(on ? UiUtil.Accent : UiUtil.Panel);
-        t.SetTextColor(on ? Color.White : UiUtil.Fg);
+        var t = UiUtil.Label(this, 13);
+        t.Typeface = UiUtil.Semi(this);
+        t.Text = text.ToUpperInvariant();
+        t.LetterSpacing = 0.04f;
+        t.SetPadding((int)(14 * d), (int)(8 * d), (int)(14 * d), (int)(8 * d));
+        UiUtil.Select(this, t, on);
+        t.Focusable = true;
         t.Clickable = true;
         t.Click += (_, _) => click();
         t.LayoutParameters = new LinearLayout.LayoutParams(-2, -2) { RightMargin = (int)(6 * d) };
@@ -663,11 +692,13 @@ public class LibraryActivity : Activity
                 var h = convertView as TextView;
                 if (h == null)
                 {
-                    h = UiUtil.Mono(a, 12);
+                    h = UiUtil.Label(a, 12);
+                    h.Typeface = UiUtil.Semi(a);
+                    h.LetterSpacing = 0.08f;
                     h.SetTextColor(UiUtil.Accent);
-                    h.SetPadding(p8, p8 * 2, p8, p8 / 2);
+                    h.SetPadding(p8 / 2, p8 * 3, p8, p8);
                 }
-                h.Text = r.Header;
+                h.Text = r.Header.ToUpperInvariant();
                 return h;
             }
             var e = r.Entry!;
@@ -675,16 +706,18 @@ public class LibraryActivity : Activity
             View view;
             if (convertView == null || vh == null)
             {
+                // a cut card: art, then the title in Chakra Petch SemiBold and the details in mono
                 var row = new LinearLayout(a) { Orientation = Android.Widget.Orientation.Horizontal };
                 row.SetGravity(GravityFlags.CenterVertical);
-                row.SetBackgroundColor(UiUtil.Panel);
-                row.SetPadding(p8, p8 / 2, p8, p8 / 2);
+                row.Background = UiUtil.Card(a);
+                row.SetPadding(p8, p8 - p8 / 4, p8, p8 - p8 / 4);
                 var iv = new ImageView(a);
                 iv.SetScaleType(ImageView.ScaleType.CenterCrop);
-                iv.SetBackgroundColor(Color.Rgb(0x18, 0x1B, 0x24));
-                row.AddView(iv, new LinearLayout.LayoutParams((int)(52 * d), (int)(52 * d)) { RightMargin = p8 });
+                iv.SetBackgroundColor(UiUtil.Bg);
+                row.AddView(iv, new LinearLayout.LayoutParams((int)(52 * d), (int)(52 * d)) { RightMargin = p8 + p8 / 2 });
                 var col = new LinearLayout(a) { Orientation = Android.Widget.Orientation.Vertical };
-                var name = UiUtil.Mono(a, 14);
+                var name = UiUtil.Label(a, 15);
+                name.Typeface = UiUtil.Semi(a);
                 name.SetSingleLine(true);
                 name.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
                 col.AddView(name);
@@ -696,7 +729,7 @@ public class LibraryActivity : Activity
                 row.AddView(col, new LinearLayout.LayoutParams(0, -2, 1f));
                 // spacing between rows
                 var wrap = new FrameLayout(a);
-                wrap.SetPadding(0, 0, 0, (int)(3 * d));
+                wrap.SetPadding(0, 0, 0, (int)(5 * d));
                 wrap.AddView(row);
                 wrap.LayoutParameters = new AbsListView.LayoutParams(-1, -2);
                 vh = new Holder { Art = iv, Name = name, Sub = sub };
