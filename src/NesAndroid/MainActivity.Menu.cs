@@ -394,7 +394,26 @@ public partial class MainActivity
         Section("Debug");
         Row(PanelButton("Debugger / viewers…", () => { if (!HardcoreBlocked("The debugger")) Leave(OpenDebug)(); }));
 
+        // ---- About
+        Section("About");
+        Row(PanelButton("Licences…", ShowLicences));
+
         RefreshPanel();
+    }
+
+    /// <summary>About > Licences: BeamRacer's MIT licence and the third-party notices, in a scrolling dialog.</summary>
+    void ShowLicences()
+    {
+        var text = new TextView(this) { Text = NesCore.Licences.Text, TextSize = 11 };
+        text.SetTypeface(Android.Graphics.Typeface.Monospace, Android.Graphics.TypefaceStyle.Normal);
+        text.SetTextIsSelectable(true);
+        int pad = (int)(16 * _md);
+        text.SetPadding(pad, pad, pad, pad);
+        var scroll = new ScrollView(this);
+        var hscroll = new HorizontalScrollView(this);
+        hscroll.AddView(text);
+        scroll.AddView(hscroll);
+        new AlertDialog.Builder(this)!.SetTitle("Licences")!.SetView(scroll)!.SetPositiveButton("OK", (_, _) => { })!.Show();
     }
 
     // ------------------------------------------------------------ control builders

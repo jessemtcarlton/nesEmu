@@ -131,6 +131,17 @@ Controls: on-screen D-pad (with diagonals), A, B, Select, Start (multi-touch); g
 Gamepads (USB or Bluetooth): the first pad used is player 1, the second player 2 (keyboard and touch always drive player 1). L1 = hold to rewind, Mode/Menu button = open the menu (D-pad + A navigate it). Menu > Controllers… shows the P1/P2 devices, swaps them, and remaps every action per player (saved in SharedPreferences `nesemu_pad`; unbound keys keep their defaults).
 Menu > Debug opens a debug screen with tabs: CPU/PPU (registers, flags, PPU registers and scroll, mapper, disassembly at PC), Memory (hex view of CPU/PPU/OAM/palette with go-to), Patterns (both tables, tap a palette), Nametables (all four with the scroll viewport), Sprites (64 OAM entries plus palette RAM); Pause/Run and Step frame buttons. The game keeps running behind it unless paused.
 
+## Licence
+
+BeamRacer is under the [MIT License](LICENSE). It includes components under their own licences, listed with their
+notices in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) and shown in the apps (desktop: Help > Licences;
+Android: Menu > About > Licences). The cheat database stays under CC BY-SA 4.0.
+
+Earlier commits in this repository's history contained code modelled on Mesen 2 (GPL-3.0) and had no licence file.
+That code was removed and re-implemented clean-room (`docs/cleanroom/`: a specification written from public
+documentation, implemented by someone who never saw the original), and the MIT License applies from the commit that
+adds `LICENSE` onward. Older commits are not covered by it.
+
 ## Credits / third-party data
 
 - Game database (`src/NesCore/Resources/gamedb.csv.gz`, PRG+CHR CRC32 -> mapper/submapper, RAM, battery, mirroring, MMC3 revision, region for

@@ -326,7 +326,9 @@ public sealed partial class MainForm : Form
         var disk = new ToolStripMenuItem("&Disk");
         BuildDiskMenu(disk);
         disk.DropDownOpening += (_, _) => BuildDiskMenu(disk);
-        _menu.Items.AddRange(new ToolStripItem[] { file, emu, disk, view, input, tools, BuildNetplayMenu(), dbg });
+        var help = new ToolStripMenuItem("&Help");
+        help.DropDownItems.Add(new ToolStripMenuItem("&Licences...", null, (_, _) => { using var f = new LicencesForm(); f.ShowDialog(this); }));
+        _menu.Items.AddRange(new ToolStripItem[] { file, emu, disk, view, input, tools, BuildNetplayMenu(), dbg, help });
         RefreshInputTexts();
     }
 
