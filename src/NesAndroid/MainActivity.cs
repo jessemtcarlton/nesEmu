@@ -2,10 +2,8 @@ using NesCore;
 using Android.Content;
 using Android.Content.PM;
 using Android.Graphics;
-using Android.Provider;
 using Android.Views;
-using Android.Widget;
-using Android.Util;
+using System.Globalization;
 
 namespace NesAndroid;
 
@@ -165,7 +163,6 @@ public partial class MainActivity : Activity
 
     // pad/keyboard bookkeeping (UI thread only)
     bool _menuOpen;
-    View _menuButton = null!;
 
     public MainActivity() { _fpsTick = UpdateFps; _infoTick = UpdateInfo; }
 
@@ -221,7 +218,6 @@ public partial class MainActivity : Activity
         menu.SetBackgroundColor(Color.Argb(90, 0, 0, 0));
         menu.Click += (_, _) => ToggleMenu();
         menu.Focusable = false; // touch opener; pads use their "Open menu" button
-        _menuButton = menu;
         GamepadInput.Init(this, _input);
         GamepadInput.HotkeyPressed = OnHotkey;
         GamepadInput.PadUsed = GamepadUsed;
@@ -268,7 +264,9 @@ public partial class MainActivity : Activity
     {
         if (OperatingSystem.IsAndroidVersionAtLeast(30))
         {
+#pragma warning disable CA1422 // obsolete on 35+, where edge-to-edge is enforced and the call does nothing; still needed on 30-34
             Window!.SetDecorFitsSystemWindows(false);
+#pragma warning restore CA1422
             var c = Window.InsetsController;
             if (c != null)
             {
@@ -565,7 +563,7 @@ public partial class MainActivity : Activity
     void UpdateFps()
     {
         if (!_showFps || _destroyed) return;
-        _fpsText.Text = _host.Fps.ToString("0.0") + " fps" + (_host.PacingLocked ? $" vsync {_host.MeasuredRefreshHz:0.00} Hz, audio x{_host.AudioRatio:0.0000}" : "") + (_host.GlActive ? " GL" : "");
+        _fpsText.Text = _host.Fps.ToString("0.0", CultureInfo.InvariantCulture) + " fps" + (_host.PacingLocked ? $" vsync {_host.MeasuredRefreshHz:0.00} Hz, audio x{_host.AudioRatio:0.0000}" : "") + (_host.GlActive ? " GL" : "");
         _fpsText.PostDelayed(_fpsTick, 500);
     }
 
@@ -773,7 +771,7 @@ public partial class MainActivity : Activity
             case HotkeyAction.PrevSlot:
                 _stateSlot = (_stateSlot + (h == HotkeyAction.NextSlot ? 1 : StateSlots - 1)) % StateSlots;
                 var t = _host.StateTime(_stateSlot);
-                Toast.MakeText(this, "State slot " + _stateSlot + (t == null ? " (empty)" : " (" + t.Value.ToString("g") + ")"), ToastLength.Short)!.Show();
+                Toast.MakeText(this, "State slot " + _stateSlot + (t == null ? " (empty)" : " (" + t.Value.ToString("g", CultureInfo.CurrentCulture) + ")"), ToastLength.Short)!.Show();
                 break;
             case HotkeyAction.Screenshot: TakeScreenshot(); break;
             case HotkeyAction.Reset: if (_host.IsLoaded) { _host.Reset(); Toast.MakeText(this, "Reset", ToastLength.Short)!.Show(); } break;

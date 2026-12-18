@@ -8,17 +8,17 @@ namespace NesEmu.Viewers;
 /// </summary>
 static class DebuggerHub
 {
-    static Debugger? s_dbg;
-    static int s_refs;
+    static Debugger? _dbg;
+    static int _refs;
 
     public static Debugger Acquire(EmulatorHost host)
     {
         lock (host.EmuLock)
         {
-            s_dbg ??= new Debugger(host.Nes);
-            if (host.Nes.Debugger != s_dbg) host.Nes.AttachDebugger(s_dbg);
-            s_refs++;
-            return s_dbg;
+            _dbg ??= new Debugger(host.Nes);
+            if (host.Nes.Debugger != _dbg) host.Nes.AttachDebugger(_dbg);
+            _refs++;
+            return _dbg;
         }
     }
 
@@ -26,11 +26,11 @@ static class DebuggerHub
     {
         lock (host.EmuLock)
         {
-            if (s_refs > 0) s_refs--;
-            if (s_refs > 0 || s_dbg == null) return;
-            if (s_dbg.Broken) s_dbg.Continue();
-            s_dbg.StopTrace();
-            if (host.Nes.Debugger == s_dbg) host.Nes.DetachDebugger();
+            if (_refs > 0) _refs--;
+            if (_refs > 0 || _dbg == null) return;
+            if (_dbg.Broken) _dbg.Continue();
+            _dbg.StopTrace();
+            if (host.Nes.Debugger == _dbg) host.Nes.DetachDebugger();
         }
     }
 }

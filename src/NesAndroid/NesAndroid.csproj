@@ -14,6 +14,9 @@
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
     <RuntimeIdentifiers>android-arm64;android-x64;android-arm</RuntimeIdentifiers>
     <TrimMode>full</TrimMode>
+    <!-- IL2104 "MoonSharp.Interpreter produced trim warnings": that assembly is rooted whole below (TrimmerRootAssembly),
+         so nothing it reaches by reflection is trimmed away -->
+    <NoWarn>$(NoWarn);IL2104</NoWarn>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <AndroidPackageFormat>apk</AndroidPackageFormat>

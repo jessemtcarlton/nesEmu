@@ -135,7 +135,7 @@ static class RollbackTest
         return new(good, rb, rf, depth, cmp, stalls, sig);
     }
 
-    /// <summary>Cost of one rollback of <paramref name="depth"/> frames on this core: load the snapshot, re-run (and re-snapshot) depth frames silently.</summary>
+    /// <summary>Cost of one rollback of each of <paramref name="depths"/> frames on this core: load the snapshot, re-run (and re-snapshot) depth frames silently.</summary>
     static void Cost(string rom, int[] depths)
     {
         var nes = NetKit.Fresh(rom);

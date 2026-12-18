@@ -4,6 +4,7 @@ using Android.Runtime;
 using Android.Views;
 using Java.Nio;
 using NesCore;
+using System.Globalization;
 
 namespace NesAndroid.Debug;
 
@@ -80,7 +81,7 @@ public static unsafe class Gfx
         }
     }
 
-    public static string Hex2(int v) => v.ToString("X2");
+    public static string Hex2(int v) => v.ToString("X2", CultureInfo.InvariantCulture);
 }
 
 public static class UiUtil

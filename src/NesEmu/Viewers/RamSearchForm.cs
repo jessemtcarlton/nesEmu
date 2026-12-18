@@ -1,4 +1,5 @@
 using NesCore;
+using System.Globalization;
 
 namespace NesEmu.Viewers;
 
@@ -295,7 +296,7 @@ public sealed class RamSearchForm : ViewerForm
         var s = _search;
         if (s == null || e.ItemIndex >= s.Count) { e.Item = new ListViewItem("?"); return; }
         int k = e.ItemIndex;
-        var it = new ListViewItem("$" + s.Address(k).ToString("X4"));
+        var it = new ListViewItem("$" + s.Address(k).ToString("X4", CultureInfo.InvariantCulture));
         it.SubItems.Add(Fmt(s.ValueIn(k, _snap)));
         it.SubItems.Add(Fmt(s.Previous(k)));
         it.SubItems.Add(Fmt(s.First(k)));
@@ -377,7 +378,7 @@ public sealed class RamSearchForm : ViewerForm
             _grid.Rows.Clear();
             foreach (var e in items.ToArray())
             {
-                int i = _grid.Rows.Add(e.Frozen, e.Description, "$" + e.Address.ToString("X4"), e.Format.ToString(), "");
+                int i = _grid.Rows.Add(e.Frozen, e.Description, "$" + e.Address.ToString("X4", CultureInfo.InvariantCulture), e.Format.ToString(), "");
                 _grid.Rows[i].Tag = e;
             }
         }
@@ -465,6 +466,6 @@ public sealed class RamSearchForm : ViewerForm
             _snap = snap;
             RedrawChangedRows();
         }
-        if (_status.Text.Length == 0 && _search == null) _status.Text = Host.IsLoaded ? "Pick a value type and scan type, then press First Scan. Change the value in the game and press Next Scan." : "Load a ROM first.";
+        if (string.IsNullOrEmpty(_status.Text) && _search == null) _status.Text = Host.IsLoaded ? "Pick a value type and scan type, then press First Scan. Change the value in the game and press Next Scan." : "Load a ROM first.";
     }
 }

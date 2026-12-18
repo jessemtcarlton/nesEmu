@@ -41,11 +41,11 @@ static class AccuracyCoinTest
             if (a[i] == "--shot") shot = a[++i];
             else if (a[i] == "--frames") maxFrames = int.Parse(a[++i]);
             else if (a[i] == "--quiet") quiet = true;
-            else if (a[i] == "--only") Only = a[++i]; // run only tests whose name contains this text (debugging)
-            else if (a[i] == "--nooamcorruption") OamCorruption = false; // disable Ppu.EmulateOamCorruption (on by default)
+            else if (a[i] == "--only") _only = a[++i]; // run only tests whose name contains this text (debugging)
+            else if (a[i] == "--nooamcorruption") _oamCorruption = false; // disable Ppu.EmulateOamCorruption (on by default)
         }
         var results = RunAll(rom, maxFrames, shot, out string err);
-        if (Only != null) results = results?.Where(r => r.Name.Contains(Only, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (_only != null) results = results?.Where(r => r.Name.Contains(_only, StringComparison.OrdinalIgnoreCase)).ToList();
         if (results == null) { Console.WriteLine("FAIL  " + err); return 1; }
         string page = "";
         foreach (var r in results)
@@ -65,8 +65,8 @@ static class AccuracyCoinTest
     /// already has a result, plus the crashing one, marked as skipped ($FF, the ROM's own B-button skip marker),
     /// so one bad test cannot hide the results of the rest. Crashed tests get Value = 0 and Crashed = true.
     /// </summary>
-    static string? Only;
-    static bool OamCorruption = true;
+    static string? _only;
+    static bool _oamCorruption = true;
 
     public static List<Result>? RunAll(string rom, int maxFrames, string? shot, out string err)
     {
@@ -83,14 +83,14 @@ static class AccuracyCoinTest
             nes = new Nes();
             RevEnv.Apply(nes);
             nes.LoadCartridge(Cartridge.Load(nes, rom));
-            nes.Ppu.EmulateOamCorruption = OamCorruption;
+            nes.Ppu.EmulateOamCorruption = _oamCorruption;
             tests ??= ParseMenu(nes);
             var scored = tests.Where(t => t.addr >> 8 != 3).ToList();
             // Wait for the main menu, mark already-known tests as skipped, then press Start on the page index.
             int f = 0;
             for (; f < 120; f++) nes.RunFrame();
             foreach (var t in scored)
-                if (known.ContainsKey(t.addr) || crashed.Contains(t.addr) || (Only != null && !t.name.Contains(Only, StringComparison.OrdinalIgnoreCase)))
+                if (known.ContainsKey(t.addr) || crashed.Contains(t.addr) || (_only != null && !t.name.Contains(_only, StringComparison.OrdinalIgnoreCase)))
                     nes.Poke(t.addr, 0xFF);
             // Progress = a change in the result page. Tests may clear zero page (where the "running" flag lives) and
             // a crash may reset the ROM (which clears page 4), so results are collected every frame as they appear.
@@ -117,7 +117,7 @@ static class AccuracyCoinTest
                 // crash/hang: keep what finished, mark the first test without a result (tests run in menu order) as crashed
                 foreach (var kv in got) known.TryAdd(kv.Key, kv.Value);
                 var victim = scored.FirstOrDefault(t => !known.ContainsKey(t.addr) && !crashed.Contains(t.addr)
-                    && (Only == null || t.name.Contains(Only, StringComparison.OrdinalIgnoreCase)));
+                    && (_only == null || t.name.Contains(_only, StringComparison.OrdinalIgnoreCase)));
                 if (victim.name == null) { done = true; break; }
                 crashed.Add(victim.addr);
                 if (dbg) Console.WriteLine($"crash/hang in {victim.name}");

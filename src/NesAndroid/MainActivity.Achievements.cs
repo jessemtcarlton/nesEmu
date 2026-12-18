@@ -1,9 +1,8 @@
-using Android.App;
 using Android.Content;
 using Android.OS;
 using Android.Text;
-using Android.Widget;
 using NesCore.Achievements;
+using System.Globalization;
 
 namespace NesAndroid;
 
@@ -21,7 +20,7 @@ public partial class MainActivity
         try
         {
             var pi = c.PackageManager!.GetPackageInfo(c.PackageName!, 0)!;
-            ver = (OperatingSystem.IsAndroidVersionAtLeast(28) ? pi.LongVersionCode : pi.VersionCode).ToString();
+            ver = (OperatingSystem.IsAndroidVersionAtLeast(28) ? pi.LongVersionCode : pi.VersionCode).ToString(CultureInfo.InvariantCulture);
         }
         catch { }
         return RaApi.BuildUserAgent("NesEmuAndroid", ver, "Android " + Build.VERSION.Release);

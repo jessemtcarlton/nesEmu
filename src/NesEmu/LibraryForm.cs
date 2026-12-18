@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
-using System.Text.Json.Serialization;
 using NesCore.Library;
+using System.Globalization;
 
 namespace NesEmu;
 
@@ -88,7 +88,7 @@ public sealed class LibraryForm : Form
         };
         _list.ContextMenuStrip = _menu;
         _list.ShowItemToolTips = true;
-        _list.HandleCreated += (_, _) => { try { SetWindowTheme(_list.Handle, "Explorer", null); } catch { } };
+        _list.HandleCreated += (_, _) => { try { _ = SetWindowTheme(_list.Handle, "Explorer", null); } catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { /* cosmetic only */ } };
         _menu.Opening += (_, e) => { if (!BuildContextMenu()) e.Cancel = true; };
         Controls.Add(_list);
 
@@ -283,7 +283,7 @@ public sealed class LibraryForm : Form
                 BuildMapperChoices();
                 Refilter();
             });
-        });
+        }, TaskScheduler.Default);
     }
 
     sealed record MapperItem(int Mapper, string Text) { public override string ToString() => Text; }
@@ -450,10 +450,10 @@ public sealed class LibraryForm : Form
         var days = (DateTime.Today - t.Date).TotalDays;
         return days switch
         {
-            0 => "Today " + t.ToString("HH:mm"),
-            1 => "Yesterday " + t.ToString("HH:mm"),
-            < 7 => t.ToString("dddd"),
-            _ => t.ToString("yyyy-MM-dd"),
+            0 => "Today " + t.ToString("HH:mm", CultureInfo.CurrentCulture),
+            1 => "Yesterday " + t.ToString("HH:mm", CultureInfo.CurrentCulture),
+            < 7 => t.ToString("dddd", CultureInfo.CurrentCulture),
+            _ => t.ToString("yyyy-MM-dd", CultureInfo.CurrentCulture),
         };
     }
 
@@ -669,7 +669,7 @@ public sealed class LibraryForm : Form
         if (e.Crc32NoHeader is uint crc) lines.Add($"CRC32 {crc:X8} (without header)");
         if (e.Size > 0) lines.Add($"{e.Size / 1024.0:0.#} KB");
         if (e.Note.Length > 0) lines.Add("Note: " + e.Note);
-        lines.Add(played > 0 ? "Last played " + DateTimeOffset.FromUnixTimeMilliseconds(played).LocalDateTime.ToString("yyyy-MM-dd HH:mm") : "Never played");
+        lines.Add(played > 0 ? "Last played " + DateTimeOffset.FromUnixTimeMilliseconds(played).LocalDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.CurrentCulture) : "Never played");
         if (State.IsFavourite(e)) lines.Add("★ Favourite");
         lines.Add("");
         lines.Add(e.Patched is { } p2 ? p2.Patch : e.File);

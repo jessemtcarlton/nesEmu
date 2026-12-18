@@ -1,5 +1,4 @@
 using System.Drawing.Imaging;
-using System.Runtime.InteropServices;
 using NesCore;
 
 namespace NesEmu.Viewers;
@@ -32,7 +31,7 @@ public sealed class CdlForm : ViewerForm
         _toggle.Click += (_, _) => Toggle();
         reset.Click += (_, _) => { lock (Host.EmuLock) _dbg.Cdl?.Reset(); _statTick = 0; SafeRefresh(); };
         save.Click += (_, _) => Save();
-        load.Click += (_, _) => Load();
+        load.Click += (_, _) => LoadFile();
 
         var help = new Label
         {
@@ -70,7 +69,7 @@ public sealed class CdlForm : ViewerForm
         catch (Exception ex) { MessageBox.Show(this, ex.Message, "Save CDL", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
     }
 
-    void Load()
+    void LoadFile()
     {
         using var dlg = new OpenFileDialog { Filter = "FCEUX code/data log (*.cdl)|*.cdl|All files|*.*", FileName = DefaultName };
         if (dlg.ShowDialog(this) != DialogResult.OK) return;

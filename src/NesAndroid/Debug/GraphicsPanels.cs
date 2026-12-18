@@ -1,8 +1,8 @@
 using Android.Content;
 using Android.Graphics;
 using Android.Views;
-using Android.Widget;
 using NesCore;
+using System.Globalization;
 
 namespace NesAndroid.Debug;
 
@@ -115,7 +115,7 @@ public sealed unsafe class NametablePanel : DebugPanel
 {
     sealed class NView : View
     {
-        readonly NametablePanel P;
+        readonly NametablePanel _owner;
         readonly Paint _paint = new() { FilterBitmap = false, Dither = false };
         readonly Paint _line = new(PaintFlags.AntiAlias);
         readonly Paint _text = new(PaintFlags.AntiAlias) { Color = Color.White };
@@ -123,7 +123,7 @@ public sealed unsafe class NametablePanel : DebugPanel
         readonly float _d;
         public NView(Context c, NametablePanel p) : base(c)
         {
-            P = p; _d = c.Resources!.DisplayMetrics!.Density;
+            _owner = p; _d = c.Resources!.DisplayMetrics!.Density;
             _line.SetStyle(Paint.Style.Stroke!);
             _line.Color = Color.Red;
             _line.StrokeWidth = 2 * _d;
@@ -138,14 +138,14 @@ public sealed unsafe class NametablePanel : DebugPanel
             if (s <= 0) return;
             float ox = (Width - 512 * s) / 2, oy = lab;
             _dst.Set(ox, oy, ox + 512 * s, oy + 480 * s);
-            canvas.DrawBitmap(P._bmp.Bitmap, null, _dst, _paint);
-            canvas.DrawText(P._label, ox, 13 * _d, _text);
+            canvas.DrawBitmap(_owner._bmp.Bitmap, null, _dst, _paint);
+            canvas.DrawText(_owner._label, ox, 13 * _d, _text);
             canvas.Save();
             canvas.ClipRect(_dst);
             foreach (int sx in new[] { 0, -512 })
                 foreach (int sy in new[] { 0, -480 })
-                    canvas.DrawRect(ox + (P._scrollX + sx) * s, oy + (P._scrollY + sy) * s,
-                                    ox + (P._scrollX + sx + 256) * s, oy + (P._scrollY + sy + 240) * s, _line);
+                    canvas.DrawRect(ox + (_owner._scrollX + sx) * s, oy + (_owner._scrollY + sy) * s,
+                                    ox + (_owner._scrollX + sx + 256) * s, oy + (_owner._scrollY + sy + 240) * s, _line);
             canvas.Restore();
         }
     }
@@ -169,7 +169,7 @@ public sealed unsafe class NametablePanel : DebugPanel
         Array.Copy(ppu.PaletteRam, _pal, 32);
         _scrollX = ppu.FrameScrollX;
         _scrollY = ppu.FrameScrollY;
-        _label = "Mirroring: " + nes.Mapper.Mirroring + "  BG table $" + _bgBase.ToString("X4") + "  scroll " + _scrollX + "," + _scrollY;
+        _label = "Mirroring: " + nes.Mapper.Mirroring + "  BG table $" + _bgBase.ToString("X4", CultureInfo.InvariantCulture) + "  scroll " + _scrollX + "," + _scrollY;
     }
 
     public override void Render()
@@ -210,7 +210,7 @@ public sealed unsafe class SpritesPanel : DebugPanel
 {
     sealed class SView : View
     {
-        readonly SpritesPanel P;
+        readonly SpritesPanel _owner;
         readonly Paint _paint = new() { FilterBitmap = false, Dither = false };
         readonly Paint _fill = new(PaintFlags.AntiAlias);
         readonly Paint _text = new(PaintFlags.AntiAlias);
@@ -223,7 +223,7 @@ public sealed unsafe class SpritesPanel : DebugPanel
         float StripH => 70 * _d;
         public SView(Context c, SpritesPanel p) : base(c)
         {
-            P = p; _d = c.Resources!.DisplayMetrics!.Density;
+            _owner = p; _d = c.Resources!.DisplayMetrics!.Density;
             _text.TextSize = 10 * _d;
             _text.SetTypeface(Typeface.Monospace);
         }
@@ -242,22 +242,22 @@ public sealed unsafe class SpritesPanel : DebugPanel
         protected override void OnDraw(Canvas canvas)
         {
             canvas.DrawColor(UiUtil.Bg);
-            if (!P.Loaded) return;
+            if (!_owner.Loaded) return;
             // palette RAM strip: two rows of 16
             float sw = Width / 16f, sh = 24 * _d;
             for (int i = 0; i < 32; i++)
             {
-                uint v = Gfx.PalColor(P._pal, i);
+                uint v = Gfx.PalColor(_owner._pal, i);
                 _fill.Color = Color.Argb(255, (int)(v & 0xFF), (int)((v >> 8) & 0xFF), (int)((v >> 16) & 0xFF));
                 float x = (i & 15) * sw, y = (i >> 4) * (sh + 2 * _d);
                 canvas.DrawRect(x + 1, y + 1, x + sw - 1, y + sh, _fill);
                 int lum = (int)((v & 0xFF) * 3 + ((v >> 8) & 0xFF) * 6 + ((v >> 16) & 0xFF)) / 10;
                 _text.Color = lum > 110 ? Color.Black : Color.White;
-                canvas.DrawText(P._pal[i].ToString("X2"), x + 3 * _d, y + sh - 8 * _d, _text);
+                canvas.DrawText(_owner._pal[i].ToString("X2", CultureInfo.InvariantCulture), x + 3 * _d, y + sh - 8 * _d, _text);
             }
             int cols = Cols;
             float cw = CellW, ch = CellH, scale = Scale;
-            int h = P._tall ? 16 : 8;
+            int h = _owner._tall ? 16 : 8;
             for (int i = 0; i < 64; i++)
             {
                 float x = (i % cols) * cw + 4 * _d, y = StripH + (i / cols) * ch;
@@ -265,14 +265,14 @@ public sealed unsafe class SpritesPanel : DebugPanel
                 _dst.Set(x, y, x + 8 * scale, y + h * scale);
                 _fill.Color = Color.Rgb(0x14, 0x16, 0x1E);
                 canvas.DrawRect(_dst, _fill);
-                canvas.DrawBitmap(P._atlas.Bitmap, _src, _dst, _paint);
+                canvas.DrawBitmap(_owner._atlas.Bitmap, _src, _dst, _paint);
                 _text.Color = UiUtil.Fg;
                 float tx = x + 8 * scale + 6 * _d;
                 int o = i * 4;
-                byte yy = P._oam[o], t = P._oam[o + 1], a = P._oam[o + 2], xx = P._oam[o + 3];
-                canvas.DrawText("#" + i.ToString("D2") + " T:" + t.ToString("X2"), tx, y + 11 * _d, _text);
-                canvas.DrawText("X:" + xx.ToString("D3") + " Y:" + yy.ToString("D3"), tx, y + 23 * _d, _text);
-                canvas.DrawText("A:" + a.ToString("X2") + " p" + (a & 3) + ((a & 0x20) != 0 ? " bk" : "") , tx, y + 35 * _d, _text);
+                byte yy = _owner._oam[o], t = _owner._oam[o + 1], a = _owner._oam[o + 2], xx = _owner._oam[o + 3];
+                canvas.DrawText("#" + i.ToString("D2", CultureInfo.InvariantCulture) + " T:" + t.ToString("X2", CultureInfo.InvariantCulture), tx, y + 11 * _d, _text);
+                canvas.DrawText("X:" + xx.ToString("D3", CultureInfo.InvariantCulture) + " Y:" + yy.ToString("D3", CultureInfo.InvariantCulture), tx, y + 23 * _d, _text);
+                canvas.DrawText("A:" + a.ToString("X2", CultureInfo.InvariantCulture) + " p" + (a & 3) + ((a & 0x20) != 0 ? " bk" : "") , tx, y + 35 * _d, _text);
                 if ((a & 0xC0) != 0) canvas.DrawText(((a & 0x40) != 0 ? "H" : "") + ((a & 0x80) != 0 ? "V" : ""), tx, y + 47 * _d, _text);
             }
         }

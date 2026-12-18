@@ -11,7 +11,6 @@ public sealed class CheatsForm : Form
     readonly TextBox _desc = new() { Width = 200, PlaceholderText = "Description (optional)" };
     readonly Label _error = new() { AutoSize = true, ForeColor = Color.Firebrick, Text = "" };
     bool _loading;
-    readonly FlowLayoutPanel _row2;
 
     public CheatsForm(EmulatorHost host)
     {
@@ -51,7 +50,6 @@ public sealed class CheatsForm : Form
         row.Controls.AddRange(new Control[] { new Label { Text = "Code:", AutoSize = true, Margin = new Padding(0, 6, 0, 0) }, _code, _desc, add, remove, close });
         var row2 = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(6, 0, 6, 0) };
         row2.Controls.AddRange(new Control[] { browse, import, paste });
-        _row2 = row2;
         var errRow = new Panel { Dock = DockStyle.Bottom, Height = 22, Padding = new Padding(8, 2, 0, 0) };
         errRow.Controls.Add(_error);
 

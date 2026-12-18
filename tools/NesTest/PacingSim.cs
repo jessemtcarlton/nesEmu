@@ -20,7 +20,7 @@ static class PacingSim
         new("waveOut 44.1k (fallback)", 44100, 4096, 7168, 256),
         new("AudioTrack 48k (Android)", 48000, 1184, 9600, 192),  // sr/60 + 2 bursts, head position in 4 ms steps
     };
-    static double Rate = 44100;
+    static double _rate = 44100;
     static int _fail;
 
     static void Check(string name, bool ok, string detail)
@@ -34,7 +34,7 @@ static class PacingSim
         public double Written, Drift, Underrun, Overflow;
         public readonly double Target, Cap;
         public Device(double target, double cap, double drift) { Target = target; Cap = cap; Drift = drift; Written = target; }
-        public double Played(double t) => t * Rate * (1 + Drift);
+        public double Played(double t) => t * _rate * (1 + Drift);
         /// <summary>Queue at time t; accounts underruns (device ran dry: silence inserted) and overflow (excess dropped).</summary>
         public double Queue(double t)
         {
@@ -59,7 +59,7 @@ static class PacingSim
     static Outcome Simulate(double refresh, double fps, double minutes, bool useLock, double drift, int seed, AudioCfg cfg)
     {
         var rng = new Random(seed);
-        Rate = cfg.Rate;
+        _rate = cfg.Rate;
         double target = cfg.Target, cap = cfg.Cap, quantum = cfg.Quantum;
         var dev = new Device(target, cap, drift);
         var pacer = new FramePacer();
@@ -77,9 +77,9 @@ static class PacingSim
         void Frame(double t)
         {
             stats.Frame(t);
-            acc += Rate / fps;
+            acc += _rate / fps;
             int n = (int)acc; acc -= n;
-            for (int i = 0; i < n; i++) { buf[i] = (float)(0.5 * Math.Sin(phase)); phase += 2 * Math.PI * 1000 / Rate; }
+            for (int i = 0; i < n; i++) { buf[i] = (float)(0.5 * Math.Sin(phase)); phase += 2 * Math.PI * 1000 / _rate; }
             double q = dev.Queue(t);
             double ratio = pacer.AudioRatio(dev.Measured(t, quantum), target, fps);
             var o = rs.Process(buf, n, ratio, out int m);
@@ -164,7 +164,7 @@ static class PacingSim
             Check(name + ": ratio within +-0.5%", after.RatioMin >= 0.995 - 1e-12 && after.RatioMax <= 1.005 + 1e-12, $"{after.RatioMin:0.00000}..{after.RatioMax:0.00000}");
             Check(name + ": queue bounded, no underrun", after.Underrun == 0 && after.Overflow == 0 && (!after.Locked || (after.QMin > 0.25 * cfg.Target && after.QMax < 1.75 * cfg.Target)),
                 $"{after.QMin:0}..{after.QMax:0} (target {cfg.Target})");
-            Check(name + ": continuous audio", after.MaxStep < 1.05 * Math.PI * 1000 / Rate, $"max step {after.MaxStep:0.0000} (1 kHz sine: {Math.PI * 1000 / Rate:0.0000})");
+            Check(name + ": continuous audio", after.MaxStep < 1.05 * Math.PI * 1000 / _rate, $"max step {after.MaxStep:0.0000} (1 kHz sine: {Math.PI * 1000 / _rate:0.0000})");
         }
     }
 }

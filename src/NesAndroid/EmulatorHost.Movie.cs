@@ -139,7 +139,7 @@ static class NetplayStarter
             t = new UdpTransport(port);
             var tr = t;
             var opt = new NetplayOptions { Delay = delay, MaxRollback = rollback, Players = players, RomName = h.RomName ?? "", PlayerName = playerName };
-            var ses = await Task.Run(() => NetplaySession.Host(tr, h.Nes, h.EmuLock, opt, s => status(s + (s.StartsWith("Waiting") ? $" (UDP port {tr.Port})" : "")), ct), ct);
+            var ses = await Task.Run(() => NetplaySession.Host(tr, h.Nes, h.EmuLock, opt, s => status(s + (s.StartsWith("Waiting", StringComparison.Ordinal) ? $" (UDP port {tr.Port})" : "")), ct), ct);
             h.AttachNetplay(ses);
         }
         catch { t?.Dispose(); throw; }

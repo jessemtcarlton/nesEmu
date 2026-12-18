@@ -2,8 +2,8 @@ using System.Text;
 using Android.Content;
 using Android.Graphics;
 using Android.Views;
-using Android.Widget;
 using NesCore;
+using System.Globalization;
 
 namespace NesAndroid.Debug;
 
@@ -13,22 +13,22 @@ namespace NesAndroid.Debug;
 /// </summary>
 public static class DebugSession
 {
-    static Debugger? s_dbg;
+    static Debugger? _shared;
 
     public static Debugger Acquire(EmulatorHost host)
     {
         lock (host.EmuLock)
         {
-            s_dbg ??= new Debugger(host.Nes);
-            if (host.Nes.Debugger != s_dbg) host.Nes.AttachDebugger(s_dbg);
-            return s_dbg;
+            _shared ??= new Debugger(host.Nes);
+            if (host.Nes.Debugger != _shared) host.Nes.AttachDebugger(_shared);
+            return _shared;
         }
     }
 
     /// <summary>Resumes a debugger stop (used by the screen-wide Run button).</summary>
     public static void ContinueIfBroken(EmulatorHost host)
     {
-        lock (host.EmuLock) if (s_dbg is { Broken: true } d) d.Continue();
+        lock (host.EmuLock) if (_shared is { Broken: true } d) d.Continue();
     }
 
     /// <summary>Called when the debug screen goes to the background.</summary>
@@ -36,7 +36,7 @@ public static class DebugSession
     {
         lock (host.EmuLock)
         {
-            var d = s_dbg;
+            var d = _shared;
             if (d == null || host.Nes.Debugger != d) return;
             if (d.Broken) d.Continue();
             bool armed = d.Breakpoints.Any(b => b.Enabled) || d.Watchpoints.Any(w => w.Enabled) || d.BreakOnNmi || d.BreakOnIrq || d.BreakOnBrk;
@@ -69,7 +69,6 @@ public sealed class DebuggerPanel : DebugPanel
     int _lastStop = -1;
     ushort _top;           // first disassembly address shown
     bool _follow = true;   // re-anchor on PC (false after the user scrolled)
-    ushort _pc;
     readonly StringBuilder _sb = new();
     const int MaxRows = 64;
 
@@ -198,12 +197,11 @@ public sealed class DebuggerPanel : DebugPanel
         var dbg = Dbg;
         var c = nes.Cpu; var p = nes.Ppu;
         _broken = dbg.Broken;
-        _pc = c.PC;
         var sb = _sb; sb.Clear();
         sb.Append(_broken ? "STOPPED: " + dbg.ReasonText : _host.UserPaused ? "Paused (emulation)" : "Running").Append('\n');
-        sb.Append("PC ").Append(c.PC.ToString("X4")).Append("  A ").Append(c.A.ToString("X2")).Append("  X ").Append(c.X.ToString("X2")).Append("  Y ").Append(c.Y.ToString("X2"))
-          .Append("  SP ").Append(c.SP.ToString("X2")).Append('\n');
-        sb.Append("P ").Append(c.P.ToString("X2")).Append(" [");
+        sb.Append("PC ").Append(c.PC.ToString("X4", CultureInfo.InvariantCulture)).Append("  A ").Append(c.A.ToString("X2", CultureInfo.InvariantCulture)).Append("  X ").Append(c.X.ToString("X2", CultureInfo.InvariantCulture)).Append("  Y ").Append(c.Y.ToString("X2", CultureInfo.InvariantCulture))
+          .Append("  SP ").Append(c.SP.ToString("X2", CultureInfo.InvariantCulture)).Append('\n');
+        sb.Append("P ").Append(c.P.ToString("X2", CultureInfo.InvariantCulture)).Append(" [");
         Flags(sb, c.P);
         sb.Append("]  scan ").Append(p.Scanline).Append(" dot ").Append(p.Dot).Append(" fr ").Append(p.FrameCount);
         var lbl = dbg.Symbols.Label(c.PC);
@@ -227,8 +225,8 @@ public sealed class DebuggerPanel : DebugPanel
             if (len < 1) len = 1;
             var row = new Row { Addr = addr, IsPc = addr == c.PC };
             var bytes = new StringBuilder();
-            for (int k = 0; k < 3; k++) bytes.Append(k < len ? nes.Peek((ushort)(addr + k)).ToString("X2") + " " : "   ");
-            row.Text = addr.ToString("X4") + "  " + bytes + " " + text + (sym != null && sym.Comment.Length > 0 ? "  ; " + sym.Comment : "");
+            for (int k = 0; k < 3; k++) bytes.Append(k < len ? nes.Peek((ushort)(addr + k)).ToString("X2", CultureInfo.InvariantCulture) + " " : "   ");
+            row.Text = addr.ToString("X4", CultureInfo.InvariantCulture) + "  " + bytes + " " + text + (sym != null && sym.Comment.Length > 0 ? "  ; " + sym.Comment : "");
             foreach (var b in bps)
                 if (b.Address == addr) { row.HasBp = true; row.BpOff = !b.Enabled; row.BpCond = b.Condition.Length > 0 || b.BreakAfter > 1; }
             _rows.Add(row);

@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using Android.Graphics;
 using Android.Runtime;
 using Java.Nio;

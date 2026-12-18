@@ -1,5 +1,6 @@
 using NesCore;
 using NesCore.Sync;
+using System.Globalization;
 
 namespace NesEmu;
 
@@ -122,7 +123,7 @@ public sealed partial class MainForm
         {
             var it = _slotItems[i];
             var t = Host.IsLoaded ? Host.StateTime(i) : null;
-            it.Text = $"Slot {i}" + (t == null ? (Host.IsLoaded ? "   (empty)" : "") : "   " + t.Value.ToString("g"));
+            it.Text = $"Slot {i}" + (t == null ? (Host.IsLoaded ? "   (empty)" : "") : "   " + t.Value.ToString("g", CultureInfo.CurrentCulture));
             if (_slotImages.Remove(i, out var old)) { it.Image = null; old.Dispose(); }
             if (Host.StateThumbnailPath(i) is { } p)
                 try

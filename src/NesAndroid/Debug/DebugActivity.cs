@@ -1,8 +1,6 @@
 using Android.Content.PM;
-using Android.Graphics;
 using Android.OS;
 using Android.Views;
-using Android.Widget;
 
 namespace NesAndroid.Debug;
 

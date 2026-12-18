@@ -1,8 +1,5 @@
-using Android.App;
 using Android.Content.PM;
 using Android.Graphics;
-using Android.OS;
-using Android.Widget;
 using NesAndroid.Debug;
 using NesCore.Achievements;
 

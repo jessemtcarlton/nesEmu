@@ -1,4 +1,5 @@
 using System.Text;
+using System.Globalization;
 
 namespace NesCore;
 
@@ -43,8 +44,8 @@ public static class Osd
         var lines = new List<OsdLine>(8);
         if (items == OsdItems.None) return lines;
         if ((items & OsdItems.MovieMode) != 0 && o.Mode.Length > 0)
-            lines.Add(new(o.Mode, o.Mode.Contains("REC") ? OsdColor.Red : o.Mode.StartsWith("TAS") ? OsdColor.Cyan : OsdColor.Green, false));
-        if ((items & OsdItems.FrameCounter) != 0) lines.Add(new(o.Total >= 0 ? $"{o.Frame}/{o.Total}" : o.Frame.ToString(), OsdColor.White, true));
+            lines.Add(new(o.Mode, o.Mode.Contains("REC") ? OsdColor.Red : o.Mode.StartsWith("TAS", StringComparison.Ordinal) ? OsdColor.Cyan : OsdColor.Green, false));
+        if ((items & OsdItems.FrameCounter) != 0) lines.Add(new(o.Total >= 0 ? $"{o.Frame}/{o.Total}" : o.Frame.ToString(CultureInfo.InvariantCulture), OsdColor.White, true));
         if ((items & OsdItems.LagCounter) != 0) lines.Add(new("Lag " + o.LagCount, o.LagFrame ? OsdColor.Red : OsdColor.White, true));
         if ((items & OsdItems.Rerecords) != 0 && o.HasMovie) lines.Add(new("Rerecords " + o.Rerecords, OsdColor.White, true));
         if ((items & OsdItems.InputDisplay) != 0)

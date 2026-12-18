@@ -10,7 +10,7 @@ namespace NesCore.HdPacks;
 public readonly record struct HdTileKey(ulong Lo, ulong Hi, bool IsData)
 {
     public static HdTileKey Index(int index) => new((ulong)index, 0, false);
-    public override string ToString() => IsData ? Lo.ToString("X16") + Hi.ToString("X16") : ((int)Lo).ToString("X");
+    public override string ToString() => IsData ? Lo.ToString("X16", CultureInfo.InvariantCulture) + Hi.ToString("X16", CultureInfo.InvariantCulture) : ((int)Lo).ToString("X", CultureInfo.InvariantCulture);
 }
 
 public sealed class HdImage

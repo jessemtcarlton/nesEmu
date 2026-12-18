@@ -1,6 +1,5 @@
 using Android.Opengl;
 using Android.Views;
-using NesCore;
 using NesCore.Display;
 using NesCore.Scripting;
 

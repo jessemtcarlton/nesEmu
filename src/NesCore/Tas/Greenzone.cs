@@ -9,6 +9,7 @@ namespace NesCore.Tas;
 /// cursor stay every-frame, like the rewind buffer's budget. Frame 0 is always kept.
 /// Not thread-safe: use under the host's emulation lock.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "owns only a MemoryStream, which holds no OS resource")]
 public sealed class Greenzone
 {
     public long MemoryBudget = 512L * 1024 * 1024;

@@ -1,4 +1,5 @@
 using NesCore;
+using System.Globalization;
 
 namespace NesEmu;
 
@@ -364,7 +365,7 @@ public sealed class InputMap
         var d = new Dictionary<string, List<string>>();
         foreach (var v in Enum.GetValues<T>())
         {
-            int r = Convert.ToInt32(v);
+            int r = Convert.ToInt32(v, CultureInfo.InvariantCulture);
             var l = new List<string>();
             for (int s = 0; s < Slots; s++) if (!t[r, s].IsNone) l.Add(t[r, s].ToString());
             d[v.ToString()] = l;
@@ -379,7 +380,7 @@ public sealed class InputMap
         foreach (var (name, list) in d)
         {
             if (!Enum.TryParse<T>(name, true, out var v)) continue;
-            int r = Convert.ToInt32(v);
+            int r = Convert.ToInt32(v, CultureInfo.InvariantCulture);
             if (r < 0 || r >= t.GetLength(0)) continue;
             t[r, 0] = t[r, 1] = default;
             int s = 0;
@@ -537,11 +538,11 @@ public static class PadAssigner
         if (id.StartsWith("xinput:", StringComparison.OrdinalIgnoreCase)) return "xinput";
         int v = id.IndexOf("vid_", StringComparison.OrdinalIgnoreCase), p = id.IndexOf("pid_", StringComparison.OrdinalIgnoreCase);
         if (v >= 0 && p >= 0 && v + 8 <= id.Length && p + 8 <= id.Length)
-            return ("hid:" + id.Substring(v + 4, 4) + ":" + id.Substring(p + 4, 4)).ToLowerInvariant();
+            return string.Concat("hid:", id.AsSpan(v + 4, 4), ":", id.AsSpan(p + 4, 4)).ToLowerInvariant();
         // Bluetooth HID paths spell it "VID&0002054c_PID&09cc" (4-digit vendor-id source, then the vendor id)
         v = id.IndexOf("vid&", StringComparison.OrdinalIgnoreCase); p = id.IndexOf("pid&", StringComparison.OrdinalIgnoreCase);
         if (v >= 0 && p >= 0 && v + 12 <= id.Length && p + 8 <= id.Length)
-            return ("hid:" + id.Substring(v + 8, 4) + ":" + id.Substring(p + 4, 4)).ToLowerInvariant();
+            return string.Concat("hid:", id.AsSpan(v + 8, 4), ":", id.AsSpan(p + 4, 4)).ToLowerInvariant();
         return "";
     }
 }

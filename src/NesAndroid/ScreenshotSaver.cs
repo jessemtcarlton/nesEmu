@@ -1,6 +1,5 @@
 using Android.Content;
 using Android.Graphics;
-using Android.OS;
 using Android.Provider;
 
 namespace NesAndroid;

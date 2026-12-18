@@ -347,8 +347,8 @@ public static class CheatDatabase
             foreach (var p in parts) key.Regions |= RegionWords[p];
             return;
         }
-        if (low.StartsWith("rev") || low.StartsWith("prg") || (low.StartsWith('v') && low.Length > 1 && char.IsDigit(low[1]))) { key.Revision = low.Replace(" ", ""); return; }
-        if (UnofficialTags.Any(u => low.StartsWith(u))) key.Unofficial = true;
+        if (low.StartsWith("rev", StringComparison.Ordinal) || low.StartsWith("prg", StringComparison.Ordinal) || (low.StartsWith('v') && low.Length > 1 && char.IsDigit(low[1]))) { key.Revision = low.Replace(" ", ""); return; }
+        if (UnofficialTags.Any(u => low.StartsWith(u, StringComparison.Ordinal))) key.Unofficial = true;
     }
 
     static string[] Tokens(string s)

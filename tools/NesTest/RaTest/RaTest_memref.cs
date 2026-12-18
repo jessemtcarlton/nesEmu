@@ -141,7 +141,7 @@ static partial class RaTest_memref
   typed_value.value.u32 = value;
   rc_transform_memref_value(ref typed_value, size);
 
-  if (typed_value.value.f32 == typed_value.value.f32) {
+  if (!float.IsNaN(typed_value.value.f32)) { // C: f32 == f32 (false only for NaN)
 
     ASSERT_FAIL("result of transform is not NaN");
   }
@@ -362,35 +362,35 @@ static partial class RaTest_memref
   delta1.type = RC_OPERAND_DELTA;
   ASSERT_NUM_EQUALS(get_memref_count(parse), 2);
 
-  child1 = rc_alloc_modified_memref(parse, RC_MEMSIZE_8_BITS, ref parent1, RC_OPERATOR_INDIRECT_READ, ref offset0);
+  child1 = rc_alloc_modified_memref(parse, RC_MEMSIZE_8_BITS, in parent1, RC_OPERATOR_INDIRECT_READ, in offset0);
   ASSERT_NUM_EQUALS(get_memref_count(parse), 3);
 
 
-  child2 = rc_alloc_modified_memref(parse, RC_MEMSIZE_16_BITS, ref parent1, RC_OPERATOR_INDIRECT_READ, ref offset0);
+  child2 = rc_alloc_modified_memref(parse, RC_MEMSIZE_16_BITS, in parent1, RC_OPERATOR_INDIRECT_READ, in offset0);
   ASSERT_NUM_EQUALS(get_memref_count(parse), 4);
 
 
-  child3 = rc_alloc_modified_memref(parse, RC_MEMSIZE_8_BITS, ref parent2, RC_OPERATOR_INDIRECT_READ, ref offset0);
+  child3 = rc_alloc_modified_memref(parse, RC_MEMSIZE_8_BITS, in parent2, RC_OPERATOR_INDIRECT_READ, in offset0);
   ASSERT_NUM_EQUALS(get_memref_count(parse), 5);
 
 
-  child4 = rc_alloc_modified_memref(parse, RC_MEMSIZE_8_BITS, ref delta1, RC_OPERATOR_INDIRECT_READ, ref offset0);
+  child4 = rc_alloc_modified_memref(parse, RC_MEMSIZE_8_BITS, in delta1, RC_OPERATOR_INDIRECT_READ, in offset0);
   ASSERT_NUM_EQUALS(get_memref_count(parse), 6);
 
 
-  child4 = rc_alloc_modified_memref(parse, RC_MEMSIZE_8_BITS, ref parent1, RC_OPERATOR_INDIRECT_READ, ref offset4);
+  child4 = rc_alloc_modified_memref(parse, RC_MEMSIZE_8_BITS, in parent1, RC_OPERATOR_INDIRECT_READ, in offset4);
   ASSERT_NUM_EQUALS(get_memref_count(parse), 7);
 
 
-  ASSERT_PTR_EQUALS(rc_alloc_modified_memref(parse, RC_MEMSIZE_8_BITS, ref parent1, RC_OPERATOR_INDIRECT_READ, ref offset0), child1);
+  ASSERT_PTR_EQUALS(rc_alloc_modified_memref(parse, RC_MEMSIZE_8_BITS, in parent1, RC_OPERATOR_INDIRECT_READ, in offset0), child1);
   ASSERT_NUM_EQUALS(get_memref_count(parse), 7);
 
 
-  ASSERT_PTR_EQUALS(rc_alloc_modified_memref(parse, RC_MEMSIZE_8_BITS, ref parent2, RC_OPERATOR_INDIRECT_READ, ref offset0), child3);
+  ASSERT_PTR_EQUALS(rc_alloc_modified_memref(parse, RC_MEMSIZE_8_BITS, in parent2, RC_OPERATOR_INDIRECT_READ, in offset0), child3);
   ASSERT_NUM_EQUALS(get_memref_count(parse), 7);
 
 
-  ASSERT_PTR_EQUALS(rc_alloc_modified_memref(parse, RC_MEMSIZE_8_BITS, ref parent1, RC_OPERATOR_INDIRECT_READ, ref offset4), child4);
+  ASSERT_PTR_EQUALS(rc_alloc_modified_memref(parse, RC_MEMSIZE_8_BITS, in parent1, RC_OPERATOR_INDIRECT_READ, in offset4), child4);
   ASSERT_NUM_EQUALS(get_memref_count(parse), 7);
 
 
@@ -398,10 +398,10 @@ static partial class RaTest_memref
   intermediate2.type = RC_OPERAND_ADDRESS;
   intermediate2.size = RC_MEMSIZE_32_BITS;
   intermediate2.memref_access_type = RC_OPERAND_ADDRESS;
-  child4 = rc_alloc_modified_memref(parse, RC_MEMSIZE_8_BITS, ref intermediate2, RC_OPERATOR_INDIRECT_READ, ref offset0);
+  child4 = rc_alloc_modified_memref(parse, RC_MEMSIZE_8_BITS, in intermediate2, RC_OPERATOR_INDIRECT_READ, in offset0);
   ASSERT_NUM_EQUALS(get_memref_count(parse), 8);
 
-  ASSERT_PTR_EQUALS(rc_alloc_modified_memref(parse, RC_MEMSIZE_8_BITS, ref intermediate2, RC_OPERATOR_INDIRECT_READ, ref offset0), child4);
+  ASSERT_PTR_EQUALS(rc_alloc_modified_memref(parse, RC_MEMSIZE_8_BITS, in intermediate2, RC_OPERATOR_INDIRECT_READ, in offset0), child4);
   ASSERT_NUM_EQUALS(get_memref_count(parse), 8);
     }
 

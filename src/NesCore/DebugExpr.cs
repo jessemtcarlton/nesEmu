@@ -111,7 +111,7 @@ public abstract class DebugExpr
             SkipWs();
             if (string.CompareOrdinal(_s, Pos, tok, 0, tok.Length) != 0) return false;
             int n = Pos + tok.Length;
-            if (n < _s.Length && notFollowedBy.IndexOf(_s[n]) >= 0) return false;
+            if (n < _s.Length && notFollowedBy.Contains(_s[n])) return false;
             Pos = n; return true;
         }
 

@@ -106,7 +106,7 @@ static partial class LuaTest
             ");
             long f0 = r.Nes.Ppu.FrameCount;
             r.Run(10);
-            var frames = r.Out.Where(l => l.StartsWith("f")).Select(l => long.Parse(l.Split('\t', ' ').Last())).ToArray();
+            var frames = r.Out.Where(l => l.StartsWith('f')).Select(l => long.Parse(l.Split('\t', ' ').Last())).ToArray();
             Check(frames.Length == 6 && frames.Zip(frames.Skip(1), (x, y) => y - x).All(d => d == 1) && frames[0] == f0, "main body resumes once per frame (" + string.Join(",", frames) + ")");
             Check(r.Out.Contains("done") && r.Lua.LastError == null, "body completes cleanly");
         }
@@ -194,7 +194,7 @@ static partial class LuaTest
             r = New(); r.Run(10);
             r.Start("local n = 0 memory.registerwrite(0x0009, function() n = n + 1 end) emu.registerafter(function() print('n', n) end) while true do emu.frameadvance() end");
             r.Env.Net = true; r.Run(10);
-            Check(r.Out.Count > 0 && r.Out.Last().EndsWith("0"), "bus hooks silent during netplay");
+            Check(r.Out.Count > 0 && r.Out.Last().EndsWith('0'), "bus hooks silent during netplay");
         }
 
         // ---- savestate round trip

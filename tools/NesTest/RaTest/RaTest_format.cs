@@ -2,10 +2,8 @@
 // helper macros and a few non-translatable helpers are hand-written in RaTest.Helpers.cs.
 #nullable disable
 #pragma warning disable CS0219, CS0168, CS8981, CS0162
-using NesCore.Achievements.Rcheevos;
 using static NesCore.Achievements.Rcheevos.rc;
 using static NesTest.RaTestFramework;
-using static NesTest.RaTestCompat;
 
 namespace NesTest;
 

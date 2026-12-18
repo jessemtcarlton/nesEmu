@@ -59,7 +59,7 @@ static class Scoreboard
         new("saxtest", "CPU", "heemin_famicom_tests/saxtest", Kind.Screen, "HeeminTV/Famicom-Tests")
         {
             Charset = HeeminChar,
-            Check = (_, s) => s.Contains("FAILED") ? false : Regex.Matches(s, @"- ?OK\b").Count >= 4 ? true : null,
+            Check = (_, s) => s.Contains("FAILED") ? false : Regex.Count(s, @"- ?OK\b") >= 4 ? true : null,
             Notes = "All addressing modes of the unofficial SAX opcode; each of the 4 lines shows '- OK' or '- FAILED'.",
         },
         new("AccuracyCoin", "CPU/PPU/APU", "accuracycoin/AccuracyCoin.nes", Kind.AccuracyCoin, "100thCoin/AccuracyCoin", "Every test on the cartridge (one row per test is in the AccuracyCoin section)."),
@@ -438,7 +438,7 @@ end, emu.eventType.endFrame)
                     {
                         bool loads = true;
                         try { var probe = new Nes(); Cartridge.Load(probe, r); } catch { loads = false; }
-                        if (Path.GetExtension(r).ToLowerInvariant() == ".fds") v = "n/a (FDS BIOS)";
+                        if (Path.GetExtension(r).Equals(".fds", StringComparison.OrdinalIgnoreCase)) v = "n/a (FDS BIOS)";
                         else if (!loads) v = "n/a (not loadable)";
                         else
                         {

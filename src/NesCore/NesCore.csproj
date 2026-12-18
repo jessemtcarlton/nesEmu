@@ -6,6 +6,10 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <LangVersion>latest</LangVersion>
     <Optimize>true</Optimize>
+    <!-- The Android app is trimmed: report reflection the trimmer can't follow (NesAndroid roots this assembly whole,
+         see TrimmerRootAssembly there, so the save-state reflection is safe; it is suppressed with that reason) -->
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
   </PropertyGroup>
   <ItemGroup>
     <!-- GPU filter shaders shared by the desktop (HLSL) and Android (GLSL ES) renderers, see Display/ShaderSources.cs -->

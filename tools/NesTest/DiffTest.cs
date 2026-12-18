@@ -108,7 +108,7 @@ static class DiffTest
         int n = 0;
         bool tracing = false;
         RegHook? rh = null;
-        if (trace && RegLog) { rh = new RegHook(nes); nes.Hooks = rh; r.Regs = rh.Lines; rh.On = dumpFrame - TraceFrames <= 0; }
+        if (trace && _regLog) { rh = new RegHook(nes); nes.Hooks = rh; r.Regs = rh.Lines; rh.On = dumpFrame - _traceFrames <= 0; }
         if (trace) r.Trace = new List<string>();
         nes.Ppu.FrameEndHook = () =>
         {
@@ -119,7 +119,7 @@ static class DiffTest
             r.Scr[n] = HashScreen(nes.Ppu.IndexBuffer);
             r.Oam[n] = HashRam(nes.Ppu.Oam);
             if (n == dumpFrame) { r.DumpRam = (byte[])nes.Ram.Clone(); r.DumpScr = (ushort[])nes.Ppu.IndexBuffer.Clone(); r.DumpOam = (byte[])nes.Ppu.Oam.Clone(); r.DumpPal = (byte[])nes.Ppu.PaletteRam.Clone(); }
-            tracing = trace && n >= dumpFrame - TraceFrames && n < dumpFrame;
+            tracing = trace && n >= dumpFrame - _traceFrames && n < dumpFrame;
             if (rh != null) rh.On = tracing;
         };
         // Mesen applies the pad state for the frame after endFrame #k at scanline 241 dot 0; doing it between instructions
@@ -192,7 +192,7 @@ static class DiffTest
         var inp = Convert.ToHexString(input);
         return $$"""
 local OUT, FRAMES, INPUT, DUMP, DUMPOUT, TRACE = {{LuaStr(outFile)}}, {{frames}}, "{{inp}}", {{dumpFrame}}, {{(dumpFile == null ? "nil" : LuaStr(dumpFile))}}, {{(trace ? "true" : "false")}}
-local REGS = {{(RegLog ? "true" : "false")}}
+local REGS = {{(_regLog ? "true" : "false")}}
 local f = io.open(OUT, "w")
 local n = 0
 local rt = emu.memType.nesInternalRam
@@ -222,7 +222,7 @@ emu.addEventCallback(function()
   local o = 2166136261
   for a = 0, 255, 4 do o = ((o ~ (emu.read(a, emu.memType.nesSpriteRam) | (emu.read(a + 1, emu.memType.nesSpriteRam) << 8) | (emu.read(a + 2, emu.memType.nesSpriteRam) << 16) | (emu.read(a + 3, emu.memType.nesSpriteRam) << 24))) * 16777619) & 0xFFFFFFFF end
   f:write(string.format("%d %08x %08x %08x\n", n, h, s, o))
-  if DUMPOUT ~= nil and TRACE and n == DUMP - {{TraceFrames}} then
+  if DUMPOUT ~= nil and TRACE and n == DUMP - {{_traceFrames}} then
     df = io.open(DUMPOUT, "w")
     if not REGS then cbref = emu.addMemoryCallback(tracecb, emu.callbackType.exec, 0, 0xFFFF) end
     if REGS then
@@ -330,21 +330,21 @@ end, emu.eventType.endFrame)
             }
         }
         TryDelete(sav);
-        if (!KeepFiles) { TryDelete(outFile); TryDelete(lua); if (dumpFile != null) TryDelete(dumpFile); }
+        if (!_keepFiles) { TryDelete(outFile); TryDelete(lua); if (dumpFile != null) TryDelete(dumpFile); }
         return r;
     }
 
-    static bool KeepFiles;
+    static bool _keepFiles;
     /// <summary>--regs: instead of the CPU trace, log register writes (PPU, $4014, mapper) with the PPU position in the traced frames.</summary>
-    static bool RegLog, AtOam;
+    static bool _regLog, _atOam;
     /// <summary>--trace covers this many frames before the first diverging endFrame (--trace-frames N).</summary>
-    static int TraceFrames = 1;
+    static int _traceFrames = 1;
     /// <summary>--ram-only: ignore screen hashes (find and dump the first CPU RAM divergence).</summary>
-    static bool RamOnly;
+    static bool _ramOnly;
     /// <summary>First endFrame compared (default 2: on frame 1 our first ~25 pixels of scanline 0 are never written, a power-on artifact).</summary>
-    static int CompareFrom = 2;
+    static int _compareFrom = 2;
     /// <summary>Primary comparison uses Mesen's power-on CPU/PPU phase (--align mesen, default) or ours (--align native).</summary>
-    static bool AlignMesen = true;
+    static bool _alignMesen = true;
     static void TryDelete(string f) { try { File.Delete(f); } catch { } }
 
     // ------------------------------------------------------------------ the diff command
@@ -373,13 +373,13 @@ end, emu.eventType.endFrame)
                 case "--jobs": jobs = int.Parse(a[++i]); break;
                 case "--timeout": timeout = int.Parse(a[++i]); break;
                 case "--trace": trace = true; break;
-                case "--trace-frames": trace = true; TraceFrames = int.Parse(a[++i]); break;
-                case "--keep": KeepFiles = true; break;
-                case "--regs": trace = true; RegLog = true; break;
-                case "--at-oam": AtOam = true; break;
-                case "--ram-only": RamOnly = true; break;
-                case "--from": CompareFrom = int.Parse(a[++i]); break;
-                case "--align": AlignMesen = a[++i] != "native"; break;
+                case "--trace-frames": trace = true; _traceFrames = int.Parse(a[++i]); break;
+                case "--keep": _keepFiles = true; break;
+                case "--regs": trace = true; _regLog = true; break;
+                case "--at-oam": _atOam = true; break;
+                case "--ram-only": _ramOnly = true; break;
+                case "--from": _compareFrom = int.Parse(a[++i]); break;
+                case "--align": _alignMesen = a[++i] != "native"; break;
                 case "--force-config": force = true; break;
                 case "--press": i++; break;
                 default:
@@ -419,7 +419,7 @@ end, emu.eventType.endFrame)
         try { Directory.Delete(work, true); } catch { }
 
         var list = rows.OrderBy(r => r.Rom, StringComparer.OrdinalIgnoreCase).ToList();
-        var sb = new StringBuilder($"rom,status,mapper,mesen_mapper,region,our_region,first_diff,kind,first_ram,first_screen,ram_bytes,pixels,frames,secs,{(AlignMesen ? "native" : "mesen")}_align_first_diff,detail\n");
+        var sb = new StringBuilder($"rom,status,mapper,mesen_mapper,region,our_region,first_diff,kind,first_ram,first_screen,ram_bytes,pixels,frames,secs,{(_alignMesen ? "native" : "mesen")}_align_first_diff,detail\n");
         foreach (var r in list)
             sb.Append($"\"{Path.GetFileName(r.Rom)}\",{r.Status},{r.Mapper},{r.MesenMapper},{r.Region},{r.OurRegion},{r.First},{r.Kind},{r.FirstRam},{r.FirstScr},{r.RamBytes},{r.Pixels},{r.Frames},{r.Secs:F1},{r.OtherFirst},\"{r.Detail.Replace('"', '\'')}\"\n");
         File.WriteAllText(Path.Combine(outDir, "diff.csv"), sb.ToString());
@@ -466,11 +466,11 @@ end, emu.eventType.endFrame)
         if (me.Region == "Dendy") return Skip("skip-dendy");
         Region reg = me.Region == "Pal" ? Region.Pal : Region.Ntsc;
         int n = Math.Min(frames, me.Frames);
-        var ours1 = RunOurs(rom, reg, input, frames, mesenAlign: AlignMesen);
+        var ours1 = RunOurs(rom, reg, input, frames, mesenAlign: _alignMesen);
         var (fr, fs) = FirstDiff(ours1, me, n);
         int fo = -1;
-        for (int k = CompareFrom; k <= n; k++) if (ours1.Oam[k] != me.Oam[k]) { fo = k; break; }
-        var (or, os) = FirstDiff(RunOurs(rom, reg, input, frames, mesenAlign: !AlignMesen), me, n);
+        for (int k = _compareFrom; k <= n; k++) if (ours1.Oam[k] != me.Oam[k]) { fo = k; break; }
+        var (or, os) = FirstDiff(RunOurs(rom, reg, input, frames, mesenAlign: !_alignMesen), me, n);
         int other = or < 0 ? os : os < 0 ? or : Math.Min(or, os);
         string detail = me.Frames < frames ? $"mesen stopped at frame {me.Frames}" : "";
         if (ourRegion != reg) detail += $" region: ours {ourRegion} / Mesen {me.Region}";
@@ -479,11 +479,11 @@ end, emu.eventType.endFrame)
 
         // pass 2: dump RAM + screen at the first diverging frame from both
         int F = fr < 0 ? fs : fs < 0 ? fr : Math.Min(fr, fs);
-        if (AtOam && fo > 0) F = fo; // --at-oam: dump/trace the frame where OAM first differs instead
+        if (_atOam && fo > 0) F = fo; // --at-oam: dump/trace the frame where OAM first differs instead
         File.WriteAllBytes(romFile = Path.Combine(work, $"p{Environment.ProcessId}r{id}b{ext}"), data);
         var md = RunMesen(mesen, romFile, work, $"p{Environment.ProcessId}r{id}b", input, F, timeout, F, trace);
         TryDelete(romFile);
-        var od = RunOurs(rom, reg, input, F, F, trace, AlignMesen);
+        var od = RunOurs(rom, reg, input, F, F, trace, _alignMesen);
         int ramBytes = 0, pixels = 0;
         string stem = Sanitize(Path.GetFileNameWithoutExtension(rom));
         var rep = new StringBuilder($"{name}: mapper {m} (Mesen {me.Mapper}), region {me.Region}, first RAM diff frame {fr}, first screen diff frame {fs}, first OAM diff frame {fo}\n");
@@ -510,7 +510,7 @@ end, emu.eventType.endFrame)
                 if (od.DumpScr[i] != md.DumpScr[i]) { k++; rep.Append($"  ({i % 256,3},{i / 256,3}) ours {od.DumpScr[i]:X3} mesen {md.DumpScr[i]:X3}\n"); }
             SideBySide(od.DumpScr, md.DumpScr, Path.Combine(outDir, stem + ".png"));
         }
-        if (RegLog && od.Regs != null && md.Trace != null) od.Trace = od.Regs;
+        if (_regLog && od.Regs != null && md.Trace != null) od.Trace = od.Regs;
         if (od.Trace != null && md.Trace != null)
         {
             rep.Append(CompareTraces(od.Trace, md.Trace));
@@ -532,10 +532,10 @@ end, emu.eventType.endFrame)
     static (int ram, int scr) FirstDiff(OurRun ours, MesenRun me, int n)
     {
         int fr = -1, fs = -1;
-        for (int k = CompareFrom; k <= n && (fr < 0 || fs < 0); k++)
+        for (int k = _compareFrom; k <= n && (fr < 0 || fs < 0); k++)
         {
             if (fr < 0 && ours.Ram[k] != me.Ram[k]) fr = k;
-            if (fs < 0 && !RamOnly && ours.Scr[k] != me.Scr[k]) fs = k;
+            if (fs < 0 && !_ramOnly && ours.Scr[k] != me.Scr[k]) fs = k;
         }
         return (fr, fs);
     }
@@ -547,7 +547,7 @@ end, emu.eventType.endFrame)
         // registers + CPU cycle + PPU position (our line also carries the disassembly after two spaces)
         // (Mesen numbers the pre-render line -1, we use 261/311: compare it as -1)
         static string Full(string l) { int i = l.IndexOf("  "); l = i < 0 ? l : l[..i]; return l.Replace("SL:261 ", "SL:-1 ").Replace("SL:311 ", "SL:-1 "); }
-        var sb = new StringBuilder($"trace of the {TraceFrames} frame(s) before the diverging endFrame: ours {ours.Count} instructions, Mesen {mesen.Count}\n");
+        var sb = new StringBuilder($"trace of the {_traceFrames} frame(s) before the diverging endFrame: ours {ours.Count} instructions, Mesen {mesen.Count}\n");
         int n = Math.Min(ours.Count, mesen.Count), k = 0, kc = 0;
         while (k < n && Regs(ours[k]) == Regs(mesen[k])) k++;
         while (kc < n && Full(ours[kc]) == Full(mesen[kc])) kc++;

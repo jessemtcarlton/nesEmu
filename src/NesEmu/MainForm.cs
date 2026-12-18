@@ -1,6 +1,7 @@
 using NesCore;
 using NesEmu.Controls;
 using NesEmu.Viewers;
+using System.Globalization;
 
 namespace NesEmu;
 
@@ -182,7 +183,7 @@ public sealed partial class MainForm : Form
         foreach (var fs in new[] { -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 })
         {
             int f = fs;
-            var it = new ToolStripMenuItem(fs < 0 ? "Auto" : fs.ToString(), null, (_, _) => { Host.FrameSkip = _settings.FrameSkip = f; UpdateSpeedChecks(); });
+            var it = new ToolStripMenuItem(fs < 0 ? "Auto" : fs.ToString(CultureInfo.InvariantCulture), null, (_, _) => { Host.FrameSkip = _settings.FrameSkip = f; UpdateSpeedChecks(); });
             _skipItems[fs] = it;
             skip.DropDownItems.Add(it);
         }

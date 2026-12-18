@@ -1,5 +1,6 @@
 using NesCore;
 using NesCore.Tas;
+using System.Globalization;
 
 namespace NesEmu.Viewers;
 
@@ -142,7 +143,7 @@ public sealed class TasEditorForm : ViewerForm
         _ctx.Opening += (_, _) => UpdateUndoItems();
         _roll.ContextMenuStrip = _ctx;
         _roll.RowClicked += row => Host.TasSeek(row);
-        _roll.SelectionChanged += () => { int s = _roll.SelEnd; _seekBox.Text = s.ToString(); };
+        _roll.SelectionChanged += () => { int s = _roll.SelEnd; _seekBox.Text = s.ToString(CultureInfo.InvariantCulture); };
 
         Controls.Add(_roll);
         Controls.Add(tabs);

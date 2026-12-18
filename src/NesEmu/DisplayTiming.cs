@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Globalization;
 
 namespace NesEmu;
 
@@ -180,9 +181,9 @@ static unsafe class DisplayTiming
         {
             var p = paths[i];
             var req = new SourceName { Type = 1, Size = (uint)Marshal.SizeOf<SourceName>(), Adapter = p.SrcAdapter, Id = p.SrcId };
-            DisplayConfigGetDeviceInfo(ref req);
+            _ = DisplayConfigGetDeviceInfo(ref req); // on failure the name stays empty, which the line below shows
             string mode = p.TgtModeIdx < nm ? $"mode[{p.TgtModeIdx}] type {modes[p.TgtModeIdx].InfoType} vsync {modes[p.TgtModeIdx].VSync.Num}/{modes[p.TgtModeIdx].VSync.Den}" : "no mode";
-            sb.Append($"{req.GdiName}: path refresh {p.Refresh.Num}/{p.Refresh.Den}, {mode}; ");
+            sb.Append(CultureInfo.InvariantCulture, $"{req.GdiName}: path refresh {p.Refresh.Num}/{p.Refresh.Den}, {mode}; ");
         }
         return sb.ToString();
     }

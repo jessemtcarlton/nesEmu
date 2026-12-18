@@ -5,7 +5,6 @@
 using NesCore.Achievements.Rcheevos;
 using static NesCore.Achievements.Rcheevos.rc;
 using static NesTest.RaTestFramework;
-using static NesTest.RaTestCompat;
 
 namespace NesTest;
 

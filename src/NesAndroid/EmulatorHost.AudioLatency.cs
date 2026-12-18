@@ -22,8 +22,8 @@ public sealed partial class EmulatorHost
         try
         {
             var am = Android.App.Application.Context.GetSystemService(Android.Content.Context.AudioService) as AudioManager;
-            int.TryParse(am?.GetProperty(AudioManager.PropertyOutputSampleRate), out rate);
-            int.TryParse(am?.GetProperty(AudioManager.PropertyOutputFramesPerBuffer), out burst);
+            _ = int.TryParse(am?.GetProperty(AudioManager.PropertyOutputSampleRate), out rate); // 0 when missing: default below
+            _ = int.TryParse(am?.GetProperty(AudioManager.PropertyOutputFramesPerBuffer), out burst);
         }
         catch { }
         return (rate is >= 22050 and <= 96000 ? rate : 48000, burst is >= 16 and <= 4096 ? burst : 256);

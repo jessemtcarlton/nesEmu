@@ -1,4 +1,5 @@
 using NesCore;
+using System.Globalization;
 
 namespace NesEmu;
 
@@ -57,7 +58,7 @@ static class PaletteUi
         }));
         menu.DropDownOpening += (_, _) =>
         {
-            if (Palettes.HasCustom && s.PaletteFile != "") { custom.Text = "Custom: " + Path.GetFileName(s.PaletteFile); custom.Enabled = true; }
+            if (Palettes.HasCustom && !string.IsNullOrEmpty(s.PaletteFile)) { custom.Text = "Custom: " + Path.GetFileName(s.PaletteFile); custom.Enabled = true; }
             Sync();
         };
         return menu;
@@ -73,7 +74,7 @@ static class PaletteUi
             var boxes = new CheckBox[8];
             for (int i = 0; i < 8; i++)
             {
-                boxes[i] = new CheckBox { Text = (i + 1).ToString(), Checked = (v.Dip & (1 << i)) != 0, Location = new Point(12 + i * 50, 15), Width = 46 };
+                boxes[i] = new CheckBox { Text = (i + 1).ToString(CultureInfo.InvariantCulture), Checked = (v.Dip & (1 << i)) != 0, Location = new Point(12 + i * 50, 15), Width = 46 };
                 dlg.Controls.Add(boxes[i]);
             }
             var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Location = new Point(250, 50) };

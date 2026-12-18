@@ -5,6 +5,7 @@ namespace NesCore;
 /// frames. Capture costs ~0.05 ms (desktop); a snapshot is ~15 KB for a typical cart, so 30 s at every frame is ~27 MB.
 /// Not thread-safe: call from the emulation thread (or under the host's emulation lock).
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "owns only a MemoryStream, which holds no OS resource")]
 public sealed class RewindBuffer
 {
     /// <summary>Capture every Nth frame (1 = every frame, gives real-time reverse playback).</summary>

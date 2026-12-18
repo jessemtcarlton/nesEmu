@@ -126,7 +126,7 @@ static class CompatTest
             int m = -1;
             var msg = ex.Message;
             var parts = msg.Split(' ');
-            if (parts.Length > 1) int.TryParse(parts[1], out m);
+            if (parts.Length > 1) _ = int.TryParse(parts[1], out m); // no number: 0, as before
             return new Result(rom, m, "unsupported", msg, 0, 0, false, sw.Elapsed.TotalSeconds);
         }
         catch (Exception ex) { return new Result(rom, -1, "loadfail", ex.GetType().Name + ": " + ex.Message, 0, 0, false, sw.Elapsed.TotalSeconds); }

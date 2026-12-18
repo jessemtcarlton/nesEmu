@@ -629,17 +629,17 @@ static partial class RaTest_operand
   rc_operand_set_const(ref two_b, 2);
   rc_operand_set_float_const(ref one_float, 1.0);
 
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one, ref one), 1);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one, ref one_b), 1);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one, ref two), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one, ref two_b), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one, ref one_float), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one, in one), 1);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one, in one_b), 1);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one, in two), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one, in two_b), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one, in one_float), 0);
 
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref two, ref two), 1);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref two, ref two_b), 1);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref two, ref one), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref two, ref one_b), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref two, ref one_float), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in two, in two), 1);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in two, in two_b), 1);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in two, in one), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in two, in one_b), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in two, in one_float), 0);
     }
 
     public static void test_operands_are_equal_float_const()
@@ -658,19 +658,19 @@ static partial class RaTest_operand
   rc_operand_set_float_const(ref one_neg, -1.0);
   rc_operand_set_const(ref one_num, 1);
 
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one, ref one), 1);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one, ref one_b), 1);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one, ref two), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one, ref two_b), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one, ref one_neg), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one, ref one_num), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one, in one), 1);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one, in one_b), 1);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one, in two), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one, in two_b), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one, in one_neg), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one, in one_num), 0);
 
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref two, ref two), 1);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref two, ref two_b), 1);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref two, ref one), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref two, ref one_b), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref two, ref one_neg), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref two, ref one_num), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in two, in two), 1);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in two, in two_b), 1);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in two, in one), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in two, in one_b), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in two, in one_neg), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in two, in one_num), 0);
     }
 
     public static void test_operands_are_equal_memref()
@@ -699,19 +699,19 @@ static partial class RaTest_operand
   rc_parse_operand(ref one_large, ref memaddr, parse);
   rc_operand_set_const(ref one_const, 1);
 
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one, ref one), 1);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one, ref one_b), 1);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one, ref two), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one, ref two_b), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one, ref one_large), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one, ref one_const), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one, in one), 1);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one, in one_b), 1);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one, in two), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one, in two_b), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one, in one_large), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one, in one_const), 0);
 
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref two, ref two), 1);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref two, ref two_b), 1);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref two, ref one), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref two, ref one_b), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref two, ref one_large), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref two, ref one_const), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in two, in two), 1);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in two, in two_b), 1);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in two, in one), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in two, in one_b), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in two, in one_large), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in two, in one_const), 0);
     }
 
     public static void test_operands_are_equal_recall()
@@ -766,38 +766,38 @@ static partial class RaTest_operand
   memaddr = "{recall}";
   rc_parse_operand(ref two_memref, ref memaddr, parse);
 
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one_const, ref one_const), 1);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one_const, ref one_const_b), 1);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one_const, ref two_const), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one_const, ref one_float), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one_const, ref one_memref), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one_const, ref two_memref), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one_const, ref none), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one_const, in one_const), 1);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one_const, in one_const_b), 1);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one_const, in two_const), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one_const, in one_float), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one_const, in one_memref), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one_const, in two_memref), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one_const, in none), 0);
 
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one_float, ref one_const), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one_float, ref one_const_b), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one_float, ref two_const), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one_float, ref one_float), 1);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one_float, ref one_memref), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one_float, ref two_memref), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one_float, ref none), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one_float, in one_const), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one_float, in one_const_b), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one_float, in two_const), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one_float, in one_float), 1);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one_float, in one_memref), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one_float, in two_memref), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one_float, in none), 0);
 
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one_memref, ref one_const), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one_memref, ref one_const_b), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one_memref, ref two_const), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one_memref, ref one_float), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one_memref, ref one_memref), 1);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one_memref, ref two_memref), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref one_memref, ref none), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one_memref, in one_const), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one_memref, in one_const_b), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one_memref, in two_const), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one_memref, in one_float), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one_memref, in one_memref), 1);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one_memref, in two_memref), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in one_memref, in none), 0);
 
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref none, ref one_const), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref none, ref one_const_b), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref none, ref two_const), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref none, ref one_float), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref none, ref one_memref), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref none, ref two_memref), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref none, ref none_b), 0);
-  ASSERT_NUM_EQUALS(rc_operands_are_equal(ref none, ref none), 1);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in none, in one_const), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in none, in one_const_b), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in none, in two_const), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in none, in one_float), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in none, in one_memref), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in none, in two_memref), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in none, in none_b), 0);
+  ASSERT_NUM_EQUALS(rc_operands_are_equal(in none, in none), 1);
     }
 
     public static void test_operand()

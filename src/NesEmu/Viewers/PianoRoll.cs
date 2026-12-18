@@ -1,5 +1,6 @@
 using NesCore;
 using NesCore.Tas;
+using System.Globalization;
 
 namespace NesEmu.Viewers;
 
@@ -27,7 +28,7 @@ public sealed class PianoRoll : Control
     /// <summary>The user clicked a row in the frame column (seek request).</summary>
     public event Action<int>? RowClicked;
 
-    static readonly string Letters = "UDLRSsBA";
+    const string Letters = "UDLRSsBA";
     static readonly byte[] Bits = { Controller.Up, Controller.Down, Controller.Left, Controller.Right, Controller.Start, Controller.Select, Controller.B, Controller.A };
     static readonly Color CGreen = Color.FromArgb(214, 245, 214), CGreenAlt = Color.FromArgb(200, 238, 200), CLag = Color.FromArgb(255, 205, 205), CLagAlt = Color.FromArgb(250, 190, 190),
         CWhite = Color.White, CWhiteAlt = Color.FromArgb(244, 244, 244), CCursor = Color.FromArgb(150, 200, 255), CSel = Color.FromArgb(70, 120, 210),
@@ -141,7 +142,7 @@ public sealed class PianoRoll : Control
                 bool marker = m.Markers.TryGetValue(f, out var note);
                 if (sel) using (var b = new SolidBrush(CSel)) g.FillRectangle(b, 0, y, _frameW, _rowH);
                 else if (marker) using (var b = new SolidBrush(CMarker)) g.FillRectangle(b, 0, y, _frameW, _rowH);
-                DrawCell(g, f.ToString(), 0, y, _frameW - this.Px(4), _rowH, f == cursor ? _bold! : _font!, sel ? Color.White : f < len ? Color.Black : Color.Gray, right: true);
+                DrawCell(g, f.ToString(CultureInfo.InvariantCulture), 0, y, _frameW - this.Px(4), _rowH, f == cursor ? _bold! : _font!, sel ? Color.White : f < len ? Color.Black : Color.Gray, right: true);
                 if (f < len)
                 {
                     var p = m.Frames[f];

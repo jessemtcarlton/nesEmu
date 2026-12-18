@@ -121,11 +121,11 @@ public static class Unif
         board = board.Trim().TrimEnd('\0').ToUpperInvariant();
         var cands = new List<string> { board };
         foreach (var p in new[] { "NES-", "HVC-", "UNL-", "BTL-", "BMC-", "UNIF-" })
-            if (board.StartsWith(p)) { cands.Add(board[p.Length..]); break; }
+            if (board.StartsWith(p, StringComparison.Ordinal)) { cands.Add(board[p.Length..]); break; }
         // "HVC-" boards listed for NES-: also try the other prefix removed twice (e.g. "BMC-HVC-...")
         foreach (var c in cands.ToArray())
             foreach (var p in Prefixes)
-                if (c.StartsWith(p)) cands.Add(c[p.Length..]);
+                if (c.StartsWith(p, StringComparison.Ordinal)) cands.Add(c[p.Length..]);
         foreach (var c in cands)
             if (Boards.TryGetValue(Norm(c), out var v)) { (mapper, sub, ram) = v; return true; }
         mapper = sub = ram = 0;
@@ -150,7 +150,7 @@ public static class Unif
             else if (id == "MIRR" && n >= 1) mirr = span[0];
             else if (id == "BATR" && n >= 1) battery = span[0] != 0;
             else if (id == "TVCI" && n >= 1) tv = span[0];
-            else if ((id.StartsWith("PRG") || id.StartsWith("CHR")) && Uri.IsHexDigit(id[3]))
+            else if ((id.StartsWith("PRG", StringComparison.Ordinal) || id.StartsWith("CHR", StringComparison.Ordinal)) && Uri.IsHexDigit(id[3]))
                 (id[0] == 'P' ? prg : chr)[Convert.ToInt32(id[3].ToString(), 16)] = span.ToArray();
             // CTRL, NAME, READ, DINF, WRTR, PCK*, CCK*, VROR: not needed
             pos += n;
