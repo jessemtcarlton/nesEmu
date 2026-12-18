@@ -426,8 +426,27 @@ public sealed class TouchControlsView : View
         return true;
     }
 
+    /// <summary>Scripts' mouse (LuaPointer): the first pointer over the game picture; a touch or the primary mouse button = left.</summary>
+    void TrackLuaPointer(MotionEvent e, bool hover)
+    {
+        var action = e.ActionMasked;
+        if (GameToNes(e.GetX(0), e.GetY(0), out int nx, out int ny)) { LuaPointer.X = nx; LuaPointer.Y = ny; }
+        else if (hover || action == MotionEventActions.Down) { LuaPointer.X = LuaPointer.Y = -1; }
+        bool up = action is MotionEventActions.Up or MotionEventActions.Cancel || action == MotionEventActions.HoverExit;
+        if (IsMouse(e))
+        {
+            var b = e.ButtonState;
+            LuaPointer.Left = !up && (b & MotionEventButtonState.Primary) != 0;
+            LuaPointer.Right = !up && (b & MotionEventButtonState.Secondary) != 0;
+            LuaPointer.Middle = !up && (b & MotionEventButtonState.Tertiary) != 0;
+            if (action == MotionEventActions.HoverExit) LuaPointer.X = LuaPointer.Y = -1;
+        }
+        else if (!hover) LuaPointer.Left = !up && LuaPointer.X >= 0;
+    }
+
     public override bool OnHoverEvent(MotionEvent? e)
     {
+        if (e != null) TrackLuaPointer(e, true);
         if (e != null && !Blocked && IsMouse(e) && MouseDevice(e)) return true;
         return base.OnHoverEvent(e);
     }
@@ -435,6 +454,7 @@ public sealed class TouchControlsView : View
     public override bool OnTouchEvent(MotionEvent? e)
     {
         if (e == null) return false;
+        TrackLuaPointer(e, false);
         if (Blocked) { ReleaseTouches(); return true; } // menu panel open: fingers already down here stay inert
         if (IsMouse(e))
         {

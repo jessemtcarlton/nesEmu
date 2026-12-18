@@ -169,11 +169,13 @@ public sealed partial class Nes
     internal void SetDbgWatch(bool on) { _dbgWatch = on; DbgWatch = on || (_hooks?.WantsAccess ?? false); }
     /// <summary>Call after the hook set changed (hooks added/removed).</summary>
     public void HooksChanged() { DbgWatch = _dbgWatch || (_hooks?.WantsAccess ?? false); }
-    void OnBusWatch(ushort addr, byte v, bool write)
+    byte OnBusWatch(ushort addr, byte v, bool write)
     {
         if (_dbgWatch) _dbg!.OnAccess(addr, v, write);
-        _hooks?.OnAccess(addr, v, write);
+        return _hooks != null ? _hooks.OnAccess(addr, v, write) : v;
     }
+    /// <summary>Called when an attached debugger stops (scripts' codeBreak event). The handler may resume the debugger.</summary>
+    [NonState] public Action? DebugBreakHook;
     /// <summary>Code/Data logger hook; non-null only while the debugger is logging (PPU pattern fetches report to it).</summary>
     [NonState] internal Cdl? CdlHook;
     /// <summary>Attached debugger or null. Not part of save states.</summary>
@@ -226,7 +228,7 @@ public sealed partial class Nes
         StartCycle(true);
         byte v = ReadBus(addr);
         EndCycle(true);
-        if (DbgWatch) OnBusWatch(addr, v, false);
+        if (DbgWatch) v = OnBusWatch(addr, v, false);
         return v;
     }
 
@@ -237,7 +239,7 @@ public sealed partial class Nes
         StartCycle(true);
         byte v = ReadBus(addr);
         EndCycle(true);
-        if (DbgWatch) OnBusWatch(addr, v, false);
+        if (DbgWatch) v = OnBusWatch(addr, v, false);
         return v;
     }
 
@@ -368,6 +370,21 @@ public sealed partial class Nes
         }
         int r = Mapper.CpuPeek(addr);
         return r < 0 ? OpenBus : (byte)r;
+    }
+
+    /// <summary>Script read WITH the bus side effects of a real read (PPU/APU/controller registers, mapper latches) but without
+    /// clocking anything (Mesen's emu.read on "cpu" / nesMemory). Cheats and HD audio are not applied.</summary>
+    public byte DebugReadWithSideEffects(ushort addr)
+    {
+        if (Cart == null) return 0;
+        return ReadBus(addr);
+    }
+
+    /// <summary>Script write WITH bus side effects (PPU/APU registers, mapper registers), without clocking anything.</summary>
+    public void DebugWriteWithSideEffects(ushort addr, byte value)
+    {
+        if (Cart == null) return;
+        WriteBus(addr, value);
     }
 
     /// <summary>Debugger write without bus side effects where possible (RAM / cartridge only).</summary>

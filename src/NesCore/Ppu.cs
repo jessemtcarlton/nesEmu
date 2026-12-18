@@ -20,6 +20,11 @@ public sealed partial class Ppu
     [NonState] public Action? FrameEndHook;
     /// <summary>Called at scanline 241 dot 0 (where Mesen 2 polls input: its default InputScanline), mid-CPU-cycle; used by the differential-test harness to change pad state at the same point. Null = no cost.</summary>
     [NonState] public Action? InputPollHook;
+    /// <summary>Called when the sprite 0 hit flag gets set (scripts' spriteZeroHit event), mid-CPU-cycle. Null = no cost.</summary>
+    [NonState] public Action? Sprite0Hook;
+    /// <summary>Called for VRAM accesses made through $2007 (address, value, write) when the read/write lands on the PPU bus
+    /// (scripts' PPU memory callbacks), mid-CPU-cycle. Null = no cost (checked only on $2007 accesses).</summary>
+    [NonState] public Action<ushort, byte, bool>? VramHook;
     /// <summary>NTSC subcarrier phase (in master clocks, 0..11) of scanline 0 of the current frame; each scanline adds 8.</summary>
     public int ColorPhase => _odd ? 8 : 0;
     public long FrameCount;
@@ -431,6 +436,7 @@ public sealed partial class Ppu
             int a = V & 0x3FFF;
             _readBuffer = _nes.Mapper.PpuRead((ushort)(a >= 0x3F00 ? a & 0x2FFF : a));
             if (a < 0x2000) _nes.CdlHook?.MarkChr((ushort)a, Cdl.ChrRead);
+            VramHook?.Invoke((ushort)a, _readBuffer, false);
             _rdState = RdDone;
             return;
         }
@@ -450,6 +456,7 @@ public sealed partial class Ppu
         // read dot: the rendering read of this dot (the fetch made on the previous dot here)
         if (_rdState == RdRead) _readBuffer = _busData;
         else if (_rdState == RdCollide) _readBuffer = _nes.Mapper.PpuPeek((ushort)((_busAddr & 0x3F00) | _busData)); // ALE dot without a fetch (dot 0)
+        if (_rdState is RdRead or RdCollide) VramHook?.Invoke((ushort)(_busAddr & 0x3FFF), _readBuffer, false);
         _rdState = 0;
         // V is incremented after the read (a rendering fetch on the read's own dots still sees the old V)
         IncrementV();
@@ -580,7 +587,7 @@ public sealed partial class Ppu
                         if (p != 0)
                         {
                             sprPix = p; sprAttr = _sprAttr[i];
-                            if (i == 0 && _lineSprite0 && bgPix != 0 && x != 255) Status |= 0x40;
+                            if (i == 0 && _lineSprite0 && bgPix != 0 && x != 255 && (Status & 0x40) == 0) { Status |= 0x40; Sprite0Hook?.Invoke(); }
                         }
                     }
                     if (shift)
@@ -999,12 +1006,14 @@ public sealed partial class Ppu
             // and the multiplexed AD0-7 lines still carry that address' low byte, which is what gets written
             // (Mesen 2 / Visual NES model; Commando uploads its palette late, at scanline 40 of a rendered frame).
             _nes.Mapper.PpuWrite((ushort)(_busAddr & 0x3FFF), (byte)_busAddr);
+            VramHook?.Invoke((ushort)(_busAddr & 0x3FFF), (byte)_busAddr, true);
         }
         else
         {
             int a = V & 0x3FFF;
             if (a >= 0x3F00) PaletteRam[PaletteIndex((ushort)a)] = (byte)(_wrValue & 0x3F);
             else _nes.Mapper.PpuWrite((ushort)a, _wrValue);
+            VramHook?.Invoke((ushort)a, _wrValue, true);
         }
         _incPending = true;
     }
@@ -1017,6 +1026,14 @@ public sealed partial class Ppu
             V = (ushort)((V + ((Ctrl & 4) != 0 ? 32 : 1)) & 0x7FFF);
             _nes.Mapper.PpuAddressChanged((ushort)(V & 0x3FFF));
         }
+    }
+
+    /// <summary>Sets PPUMASK directly (scripts' setPpuState): no OAM-corruption side effect, colour emphasis / greyscale follow.</summary>
+    public void SetMaskRaw(byte value)
+    {
+        Mask = value;
+        _greyMask = (value & 1) != 0 ? 0x30 : 0x3F;
+        _emph = _emphSwap ? (((value & 0x80) | ((value & 0x20) << 1) | ((value & 0x40) >> 1)) << 1) : (value & 0xE0) << 1;
     }
 
     public void WriteRegister(ushort addr, byte value)

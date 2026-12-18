@@ -40,6 +40,34 @@ public sealed partial class EmulatorHost
             lock (_h.FrontLock) { Buffer.BlockCopy(_h.Nes.Ppu.FrameBuffer, 0, _h.Front, 0, _h.Front.Length * 4); _h.CopyFrontExtras(); }
             _h.ClearAudio();
         }
+        // ---- Mesen extras (debugger, rewind, keyboard / mouse, data folder)
+        public override NesCore.Debugger AcquireDebugger(NesCore.Nes nes) => Viewers.DebuggerHub.Acquire(_h); // shared with the debugger window
+        public override void ReleaseDebugger(NesCore.Nes nes, bool attachedByScript) => Viewers.DebuggerHub.Release(_h);
+        public override void ScriptBreak() => _h.LuaBreak?.Invoke();
+        public override void StopEmulation(int exitCode)
+        {
+            _h.Paused = true;
+            _h.Notice?.Invoke("Lua script stopped the emulation (emu.stop, exit code " + exitCode + ")");
+        }
+        public override string? Rewind(int seconds) => _h.LuaRewind(seconds);
+        public override bool IsKeyDown(int vk) => Input.AppActive() && Win32Keys.Instance.Down(vk);
+        public override LuaMouse Mouse
+        {
+            get { long m = Interlocked.Read(ref _h._luaMouse); return new((short)m, (short)(m >> 16), (m & (1L << 32)) != 0, (m & (1L << 33)) != 0, (m & (1L << 34)) != 0); }
+        }
+        public override string? DataFolder => Settings.DataDir;
+    }
+
+    /// <summary>A script stopped the emulation in the debugger (emu.breakExecution / step / execute): raised on the emulation thread.</summary>
+    public event Action? LuaBreak;
+    /// <summary>Mouse over the game picture for scripts: x (16 bits) | y (16 bits) | buttons (bit 32 left, 33 right, 34 middle); x = y = -1 outside.</summary>
+    long _luaMouse = 0xFFFF_FFFF;
+
+    /// <summary>The display reports the pointer (UI thread): position in NES pixels (-1 when outside the picture) and buttons.</summary>
+    public void SetLuaMouse(int x, int y, bool left, bool right, bool middle)
+    {
+        long m = (ushort)(short)x | ((long)(ushort)(short)y << 16) | (left ? 1L << 32 : 0) | (right ? 1L << 33 : 0) | (middle ? 1L << 34 : 0);
+        Interlocked.Exchange(ref _luaMouse, m);
     }
 
     /// <summary>Loads and runs a Lua script file (restarting it if already running). Returns false when it failed to start (see console).</summary>

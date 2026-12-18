@@ -4,6 +4,9 @@ namespace NesCore;
 
 public enum BreakKind { None, User, Breakpoint, Watch, Step, Cursor, Nmi, Irq, Brk, Scanline, Frame }
 
+/// <summary>What <see cref="Debugger.StepCount"/> counts (Mesen 2's StepType / Mesen 0.9's executeCountType).</summary>
+public enum StepUnit { Instructions, CpuCycles, PpuDots, Scanlines, Frames, SpecificScanline, RunToNmi, RunToIrq }
+
 /// <summary>Common state of breakpoints and watchpoints: optional condition, hit counting and logpoint message.</summary>
 public abstract class BreakItem
 {
@@ -45,7 +48,7 @@ public sealed class Watchpoint : BreakItem
 /// </summary>
 public sealed class Debugger
 {
-    enum Mode { Run, StepInto, StepOver, StepOut, Scanline, Frame }
+    enum Mode { Run, StepInto, StepOver, StepOut, Scanline, Frame, Count }
 
     readonly Nes _nes;
     readonly bool[] _exec = new bool[0x10000];
@@ -72,6 +75,8 @@ public sealed class Debugger
     int _overPc = -1, _overSp; // step over: stop when PC/SP return here
     int _outSp;                // step out: stop after RTS/RTI leaves SP above this
     int _startScanline;
+    StepUnit _countUnit;       // Mode.Count
+    long _countLeft, _countTarget;
     bool _watchHit;
     string _watchText = "";
 
@@ -296,11 +301,16 @@ public sealed class Debugger
     /// <summary>Stops immediately (between instructions); call under the emulation lock.</summary>
     public void BreakNow(string text = "Paused") { Stop(BreakKind.User, text); }
 
-    void Stop(BreakKind kind, string text)
+    /// <summary>Stops; then runs <see cref="Nes.DebugBreakHook"/> (scripts' codeBreak event), which may resume right away.
+    /// Returns true when emulation really stopped (false = the hook resumed it: the caller keeps running).</summary>
+    bool Stop(BreakKind kind, string text)
     {
         Reason = kind; ReasonText = text; _mode = Mode.Run; _runTo = -1;
         StopCount++;
         Broken = true;
+        _nes.DebugBreakHook?.Invoke();
+        if (!Broken) _skipPc = -1; // resumed by the hook: the running loop simply goes on
+        return Broken;
     }
 
     void Resume(Mode mode)
@@ -332,6 +342,58 @@ public sealed class Debugger
     public void StepScanline() { _runTo = -1; _startScanline = _nes.Ppu.Scanline; Resume(Mode.Scanline); }
 
     public void StepFrame() { _runTo = -1; Resume(Mode.Frame); }
+
+    /// <summary>
+    /// Runs and stops after <paramref name="count"/> units (Mesen's emu.step / emu.execute): instructions, CPU cycles, PPU dots,
+    /// scanlines, frames, until scanline <paramref name="count"/> starts, or until the next NMI / IRQ. Stops land on instruction
+    /// boundaries (the first boundary at or after the target for cycles / dots).
+    /// </summary>
+    public void StepCount(StepUnit unit, long count)
+    {
+        _runTo = -1;
+        count = Math.Max(1, count);
+        _countUnit = unit; _countLeft = count;
+        int lines = LinesPerFrame;
+        _countTarget = unit switch
+        {
+            StepUnit.CpuCycles => _nes.CycleCount + count,
+            StepUnit.PpuDots => _nes.MasterClock + count * (_nes.Region == Region.Ntsc ? 4 : 5),
+            StepUnit.Frames => _nes.Ppu.FrameCount + count,
+            StepUnit.Scanlines => LineNumber() + count,
+            // the next time scanline `count` starts (1..lines lines from now)
+            StepUnit.SpecificScanline => LineNumber() + 1 + (((int)(count % lines) - _nes.Ppu.Scanline - 1) % lines + lines) % lines,
+            _ => 0,
+        };
+        Resume(Mode.Count);
+    }
+
+    int LinesPerFrame => _nes.Region == Region.Ntsc ? 262 : 312;
+
+    /// <summary>Monotonic scanline counter (frames x lines + lines since vblank start), so a long DMA cannot skip a target.</summary>
+    long LineNumber()
+    {
+        var p = _nes.Ppu; int lines = LinesPerFrame;
+        return p.FrameCount * (long)lines + ((p.Scanline + lines - p.VblankLine) % lines + lines) % lines;
+    }
+
+    /// <summary>Mode.Count: true when the target is reached after an instruction (<paramref name="intr"/> = interrupt kind it ran).</summary>
+    bool CountDone(byte intr)
+    {
+        var ppu = _nes.Ppu;
+        switch (_countUnit)
+        {
+            case StepUnit.Instructions: return --_countLeft <= 0;
+            case StepUnit.CpuCycles: return _nes.CycleCount >= _countTarget;
+            case StepUnit.PpuDots: return _nes.MasterClock >= _countTarget;
+            case StepUnit.Frames: return ppu.FrameCount >= _countTarget;
+            case StepUnit.Scanlines:
+            case StepUnit.SpecificScanline:
+                return LineNumber() >= _countTarget;
+            case StepUnit.RunToNmi: return intr == 1;
+            case StepUnit.RunToIrq: return intr == 2;
+        }
+        return true;
+    }
 
     // ------------------------------------------------------------------ trace logger
 
@@ -368,7 +430,7 @@ public sealed class Debugger
         _watchHit = false;
         while (true)
         {
-            if (_breakReq) { _breakReq = false; Stop(BreakKind.User, "Paused"); return false; }
+            if (_breakReq) { _breakReq = false; if (Stop(BreakKind.User, "Paused")) return false; }
             ushort pc = cpu.PC;
             if (pc != skip)
             {
@@ -376,16 +438,16 @@ public sealed class Debugger
                 if (_exec[pc])
                 {
                     var bp = FindBreakpoint(pc);
-                    if (bp != null && bp.Enabled && ShouldBreak(bp, pc, 0, false)) { Stop(BreakKind.Breakpoint, $"Breakpoint at ${pc:X4}"); return false; }
+                    if (bp != null && bp.Enabled && ShouldBreak(bp, pc, 0, false) && Stop(BreakKind.Breakpoint, $"Breakpoint at ${pc:X4}")) return false;
                 }
-                if (pc == _runTo) { Stop(BreakKind.Cursor, $"Run to cursor ${pc:X4}"); return false; }
+                if (pc == _runTo && Stop(BreakKind.Cursor, $"Run to cursor ${pc:X4}")) return false;
             }
             skip = -1;
 
             byte op = 0;
             bool needOp = BreakOnBrk || _mode == Mode.StepOut;
             if (needOp) op = nes.Peek(pc);
-            if (BreakOnBrk && op == 0x00) { Stop(BreakKind.Brk, $"BRK at ${pc:X4}"); return false; }
+            if (BreakOnBrk && op == 0x00 && Stop(BreakKind.Brk, $"BRK at ${pc:X4}")) return false;
 
             if (_trace != null) WriteTrace();
             bool cdl = CdlLogging;
@@ -401,26 +463,30 @@ public sealed class Debugger
             if (cdl && cop == 0x6C) Cdl!.MarkIndirectCode(cpu.PC);
 
             bool stopped = false;
-            if (cpu.IntrKind != 0)
+            byte intr = cpu.IntrKind;
+            if (intr != 0)
             {
-                byte k = cpu.IntrKind; cpu.IntrKind = 0;
-                if (k == 1 && BreakOnNmi) { Stop(BreakKind.Nmi, $"NMI -> ${cpu.PC:X4}"); stopped = true; }
-                else if (k == 2 && BreakOnIrq) { Stop(BreakKind.Irq, $"IRQ -> ${cpu.PC:X4}"); stopped = true; }
+                cpu.IntrKind = 0;
+                if (intr == 1 && BreakOnNmi) stopped = Stop(BreakKind.Nmi, $"NMI -> ${cpu.PC:X4}");
+                else if (intr == 2 && BreakOnIrq) stopped = Stop(BreakKind.Irq, $"IRQ -> ${cpu.PC:X4}");
             }
-            if (!stopped && _watchHit) { _watchHit = false; Stop(BreakKind.Watch, _watchText); stopped = true; }
+            if (!stopped && _watchHit) { _watchHit = false; stopped = Stop(BreakKind.Watch, _watchText); }
             if (!stopped)
             {
                 switch (_mode)
                 {
-                    case Mode.StepInto: Stop(BreakKind.Step, "Step"); stopped = true; break;
+                    case Mode.StepInto: stopped = Stop(BreakKind.Step, "Step"); break;
                     case Mode.StepOver:
-                        if (_overPc < 0 || (cpu.PC == _overPc && cpu.SP == _overSp)) { Stop(BreakKind.Step, "Step over"); stopped = true; }
+                        if (_overPc < 0 || (cpu.PC == _overPc && cpu.SP == _overSp)) stopped = Stop(BreakKind.Step, "Step over");
                         break;
                     case Mode.StepOut:
-                        if ((op == 0x60 || op == 0x40) && cpu.SP > _outSp) { Stop(BreakKind.Step, "Step out"); stopped = true; }
+                        if ((op == 0x60 || op == 0x40) && cpu.SP > _outSp) stopped = Stop(BreakKind.Step, "Step out");
                         break;
                     case Mode.Scanline:
-                        if (ppu.Scanline != _startScanline) { Stop(BreakKind.Scanline, $"Scanline {ppu.Scanline}"); stopped = true; }
+                        if (ppu.Scanline != _startScanline) stopped = Stop(BreakKind.Scanline, $"Scanline {ppu.Scanline}");
+                        break;
+                    case Mode.Count:
+                        if (CountDone(intr)) stopped = Stop(BreakKind.Step, $"Step ({_countUnit})");
                         break;
                 }
             }
@@ -429,7 +495,7 @@ public sealed class Debugger
             if (stopped) return done;
             if (done)
             {
-                if (_mode == Mode.Frame) { Stop(BreakKind.Frame, $"Frame {ppu.FrameCount}"); }
+                if (_mode == Mode.Frame) Stop(BreakKind.Frame, $"Frame {ppu.FrameCount}");
                 return true;
             }
         }

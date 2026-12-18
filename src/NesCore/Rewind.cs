@@ -96,4 +96,15 @@ public sealed class RewindBuffer
         _frameCounter = 0;
         return true;
     }
+
+    /// <summary>Goes back about <paramref name="seconds"/> seconds at once (Mesen's emu.rewind): drops the newer snapshots and
+    /// restores the one that far back (or the oldest), rendering it like <see cref="StepBack"/>. False when there is no history.</summary>
+    public bool RewindSeconds(Nes nes, double seconds)
+    {
+        if (_count < 2) return false;
+        int snaps = Math.Max(1, (int)Math.Round(seconds * (nes.Region == Region.Ntsc ? 60.0988 : 50.007) / Interval));
+        int drop = Math.Min(snaps - 1, _count - 2);
+        _count -= drop;
+        return StepBack(nes);
+    }
 }

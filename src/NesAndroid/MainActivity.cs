@@ -184,6 +184,7 @@ public partial class MainActivity : Activity
         ApplySavedPalette();
 
         _host = new EmulatorHost(_input, FilesDir!.AbsolutePath);
+        InitLuaHostEvents(); // MainActivity.Lua.cs
         _host.InitFds();
         _host.HdPackRoots = new[] { FilesDir!.AbsolutePath, GetExternalFilesDir(null)?.AbsolutePath }.Where(p => p != null).ToArray()!;
         _host.UseHdPacks = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefHdPacks, true);
@@ -786,6 +787,7 @@ public partial class MainActivity : Activity
 
     public override bool DispatchKeyEvent(KeyEvent? e)
     {
+        if (e != null && e.Action != KeyEventActions.Multiple) _host.NoteKey((int)e.KeyCode, e.Action == KeyEventActions.Down); // emu.isKeyPressed
         // While the menu panel is open it gets D-pad/A/B navigation (MenuPanelKey); no game input.
         if (e != null && _menuOpen) return MenuPanelKey(e) || base.DispatchKeyEvent(e);
         if (e != null && _swallowUp.Count > 0 && e.Action == KeyEventActions.Up && _swallowUp.Remove(e.KeyCode)) return true;

@@ -35,6 +35,20 @@ static partial class LuaTest
             Nes.LoadState(d); Loads++; return null;
         }
         public override string? ReadModule(string name) => ReadModuleFrom(Dir, name);
+        // Mesen extras
+        public string? WriteBlock;
+        public override string? WriteBlocked() => WriteBlock;
+        public readonly HashSet<int> KeysDown = new();
+        public override bool IsKeyDown(int vk) => KeysDown.Contains(vk);
+        public LuaMouse MouseVal = new(-1, -1, false, false, false);
+        public override LuaMouse Mouse => MouseVal;
+        public string? Data;
+        public override string? DataFolder => Data;
+        public RewindBuffer? Rw;
+        public override string? Rewind(int seconds) => Rw == null ? "rewind is off" : Rw.RewindSeconds(Nes!, seconds) ? null : "no history";
+        public int ScriptBreaks, StopCode = -1;
+        public override void ScriptBreak() => ScriptBreaks++;
+        public override void StopEmulation(int exitCode) { StopCode = exitCode; PausedFlag = true; }
     }
 
     sealed class Rig
@@ -64,6 +78,22 @@ static partial class LuaTest
             }
         }
         public bool Start(string code) => Lua.Start(code, "test");
+        /// <summary>Like a frontend: a frame the debugger stopped is not finished (no AfterFrame); returns completed frames.</summary>
+        public int RunDbg(int n)
+        {
+            int done = 0;
+            for (int i = 0; i < n; i++)
+            {
+                if (Nes.Debugger is { Broken: true }) break;
+                var inp = Lua.BeforeFrame(Input(Frame));
+                Nes.ApplyInput(inp);
+                if (!Nes.RunFrame()) continue;
+                Lua.AfterFrame();
+                Env.Rw?.Capture(Nes);
+                Frame++; done++;
+            }
+            return done;
+        }
         public string All => string.Join("\n", Out);
     }
 
@@ -387,6 +417,7 @@ static partial class LuaTest
 
         CompatTests(New);
         MesenTests(New);
+        MesenExtraTests(New);
         CanvasTests(New);
         EditorTests(New);
 

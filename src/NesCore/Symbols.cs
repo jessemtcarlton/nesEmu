@@ -63,7 +63,10 @@ public sealed class Symbols
     public string? Comment(ushort addr) { var s = Find(addr); return s != null && s.Comment.Length > 0 ? s.Comment : null; }
 
     /// <summary>Label name -> CPU address (null if unknown). Case-sensitive first, then case-insensitive.</summary>
-    public int? Resolve(string name)
+    public int? Resolve(string name) => FindByName(name)?.Address;
+
+    /// <summary>Label by name (case-sensitive first, then case-insensitive), or null.</summary>
+    public Symbol? FindByName(string name)
     {
         var map = _byName;
         if (map == null)
@@ -72,8 +75,8 @@ public sealed class Symbols
             foreach (var s in All) map.TryAdd(s.Name, s);
             _byName = map;
         }
-        if (map.TryGetValue(name, out var sym)) return sym.Address;
-        foreach (var kv in map) if (string.Equals(kv.Key, name, StringComparison.OrdinalIgnoreCase)) return kv.Value.Address;
+        if (map.TryGetValue(name, out var sym)) return sym;
+        foreach (var kv in map) if (string.Equals(kv.Key, name, StringComparison.OrdinalIgnoreCase)) return kv.Value;
         return null;
     }
 
