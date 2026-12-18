@@ -76,6 +76,9 @@ public class DisplayActivity : Activity
         curve.Click += (_, _) => { _o.CrtCurvature = !_o.CrtCurvature; Changed(); };
         _refresh.Add(() => curve.Text = "CRT: curved screen (OpenGL): " + (_o.CrtCurvature ? "ON" : "off"));
         list.AddView(curve, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _p4 });
+        AddHeader(list, "TV frame (shown with the CRT filter)");
+        AddChoice(list, new[] { "None", "70s wood", "80s silver" }, () => (int)_o.TvFrame, i => SetTvFrame((TvFrameStyle)i));
+        AddChoice(list, new[] { "90s black", "Arcade" }, () => (int)_o.TvFrame - 3, i => SetTvFrame((TvFrameStyle)(i + 3)));
         var merge = UiUtil.Btn(this, "");
         merge.Click += (_, _) => { _o.NtscMergeFields = !_o.NtscMergeFields; Changed(); };
         _refresh.Add(() => merge.Text = "NTSC: blend alternate fields (CRT look): " + (_o.NtscMergeFields ? "ON" : "off"));
@@ -171,6 +174,13 @@ public class DisplayActivity : Activity
         row.AddView(minus, new LinearLayout.LayoutParams(-2, -2) { RightMargin = _p4 });
         row.AddView(plus);
         l.AddView(row, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _p4 });
+    }
+
+    /// <summary>Frames belong to the CRT filter: picking one turns it on.</summary>
+    void SetTvFrame(TvFrameStyle s)
+    {
+        _o.TvFrame = s;
+        if (s != TvFrameStyle.None) _o.Filter = FilterMode.Crt;
     }
 
     void Changed()

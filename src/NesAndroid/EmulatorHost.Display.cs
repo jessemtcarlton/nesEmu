@@ -73,7 +73,7 @@ public sealed unsafe partial class EmulatorHost
         var d = DisplayGeometry.ComputeDestRect(o, sw, sh);
         if (d.W <= 0) return;
         _dst.Set(d.X, d.Y, d.Right, d.Bottom);
-        if (DrawHdCanvas(c, o, _dst)) { DrawLuaOverlay(c, sw, sh, o); return; } // HD pack picture (EmulatorHost.HdPack.cs)
+        if (DrawHdCanvas(c, o, _dst)) { DrawTvFrame(c, sw, sh, o); DrawAlertCanvas(c, o); DrawLuaOverlay(c, sw, sh, o); return; } // HD pack picture (EmulatorHost.HdPack.cs)
         Bitmap bmp;
         Rect src;
         if (o.Filter == FilterMode.Ntsc && _ntscValid && _ntscBmp != null)
@@ -108,6 +108,8 @@ public sealed unsafe partial class EmulatorHost
             _ovPaint.SetXfermode(new PorterDuffXfermode(PorterDuff.Mode.Multiply!));
             c.DrawBitmap(_overlay, d.X, d.Y, _ovPaint);
         }
+        DrawTvFrame(c, sw, sh, o); // TV set around the CRT picture (EmulatorHost.TvFrame.cs)
+        DrawAlertCanvas(c, o); // slowdown indicator (EmulatorHost.Slowdown.cs), above the TV glass
         DrawLuaOverlay(c, sw, sh, o);
     }
 

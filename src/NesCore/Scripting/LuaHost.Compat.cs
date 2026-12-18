@@ -187,7 +187,7 @@ public sealed partial class LuaHost
         Fn(client, "screenwidth", a => D(Ppu.Width));
         Fn(client, "screenheight", a => D(Ppu.Height));
         client["bufferwidth"] = client["screenwidth"]; client["bufferheight"] = client["screenheight"];
-        Fn(client, "getversion", a => DynValue.NewString("NesEmu"));
+        Fn(client, "getversion", a => DynValue.NewString("BeamRacer"));
         Fn(client, "speedmode", a => { _env.SpeedPercent = Math.Clamp(Int(a, 0, "speedmode"), 0, 1000); return DynValue.Nil; });
         Fn(client, "getwindowsize", a => D(1));
         foreach (var noop in new[] { "frameskip", "SetGameExtraPadding", "SetClientExtraPadding", "clearautohold", "displaymessages", "setwindowsize", "enablerewind" })

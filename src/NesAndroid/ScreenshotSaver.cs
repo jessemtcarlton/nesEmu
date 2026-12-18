@@ -4,7 +4,7 @@ using Android.Provider;
 
 namespace NesAndroid;
 
-/// <summary>Saves a 256x240 PNG screenshot to Pictures/NesEmu (MediaStore, API 29+) or the app's external pictures dir.</summary>
+/// <summary>Saves a 256x240 PNG screenshot to Pictures/BeamRacer (MediaStore, API 29+) or the app's external pictures dir.</summary>
 public static class ScreenshotSaver
 {
     /// <summary>Returns a human-readable location, or throws.</summary>
@@ -18,11 +18,11 @@ public static class ScreenshotSaver
             var values = new ContentValues();
             values.Put(MediaStore.IMediaColumns.DisplayName, name);
             values.Put(MediaStore.IMediaColumns.MimeType, "image/png");
-            values.Put(MediaStore.IMediaColumns.RelativePath, Android.OS.Environment.DirectoryPictures + "/NesEmu");
+            values.Put(MediaStore.IMediaColumns.RelativePath, Android.OS.Environment.DirectoryPictures + "/BeamRacer");
             var uri = ctx.ContentResolver!.Insert(MediaStore.Images.Media.ExternalContentUri!, values) ?? throw new Java.IO.IOException("MediaStore insert failed");
             using (var os = ctx.ContentResolver.OpenOutputStream(uri) ?? throw new Java.IO.IOException("Cannot open output"))
                 bmp.Compress(Bitmap.CompressFormat.Png!, 100, os);
-            return "Pictures/NesEmu/" + name;
+            return "Pictures/BeamRacer/" + name;
         }
         var dir = ctx.GetExternalFilesDir(Android.OS.Environment.DirectoryPictures)?.AbsolutePath ?? ctx.FilesDir!.AbsolutePath;
         Directory.CreateDirectory(dir);

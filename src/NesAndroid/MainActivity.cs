@@ -133,7 +133,7 @@ public sealed class GameLayout : FrameLayout
     }
 }
 
-[Activity(Label = "NES Emu", MainLauncher = true, Exported = true,
+[Activity(Label = "@string/app_name", MainLauncher = true, Exported = true,
     Theme = "@android:style/Theme.Material.NoActionBar.Fullscreen",
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize |
                            ConfigChanges.ScreenLayout | ConfigChanges.KeyboardHidden | ConfigChanges.Keyboard |
@@ -145,7 +145,8 @@ public partial class MainActivity : Activity
     const string Prefs = "nesemu", PrefUri = "last_uri", PrefPatch = "last_patch", PrefFps = "show_fps", PrefRewind = "rewind",
         PrefFfSpeed = "ff_speed", PrefSpeed = "emu_speed", PrefPitchAudio = "pitch_audio", PrefSkip = "frameskip", PrefRunAhead = "run_ahead", PrefZapper = "zapper", PrefNoSpriteLimit = "no_sprite_limit", PrefOamCorruption = "oam_corruption", PrefCpuRev = "cpu_revision", PrefPpuRev = "ppu_revision", PrefSuggestedRev = "suggested_revisions", PrefRegion = "console_region", PrefHdPacks = "hd_packs",
         PrefPort1 = "port1", PrefPort2 = "port2", PrefExp = "expansion", PrefFourScore = "fourscore", PrefAutoDev = "auto_devices",
-        PrefTurbo = "turbo_rate", PrefShowTurbo = "show_turbo", PrefMic = "mic_button", PrefSafeZone = "safe_zone", PrefFourWay = "dpad_4way";
+        PrefTurbo = "turbo_rate", PrefShowTurbo = "show_turbo", PrefMic = "mic_button", PrefSafeZone = "safe_zone", PrefFourWay = "dpad_4way",
+        PrefSlowdownMark = "slowdown_mark";
     InputConfig _manualCfg;
     bool _autoDev = true, _showTurbo, _micBtn;
     int _turboRate = 15;
@@ -209,6 +210,7 @@ public partial class MainActivity : Activity
             _host.RunAhead = Math.Clamp(p.GetInt(PrefRunAhead, 0), 0, 4);
             _host.SpeedPercent = p.GetInt(PrefSpeed, 100);
             _host.PitchCorrectAudio = p.GetBoolean(PrefPitchAudio, true);
+            _host.Slowdown.Enabled = p.GetBoolean(PrefSlowdownMark, true);
             LoadInputPrefs(p);
         }
 
@@ -420,6 +422,8 @@ public partial class MainActivity : Activity
         Store.Edit()!.PutBoolean(PrefRewind, on)!.Apply();
         _controls.Invalidate();
     }
+
+    void SetSlowdownMark(bool on) { _host.Slowdown.Enabled = on; Store.Edit()!.PutBoolean(PrefSlowdownMark, on)!.Apply(); }
 
     void SetShowFps(bool on)
     {

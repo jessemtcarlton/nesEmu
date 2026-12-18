@@ -320,7 +320,7 @@ public sealed class TasEditorForm : ViewerForm
         string? path = _path;
         if (saveAs || path == null)
         {
-            using var dlg = new SaveFileDialog { Filter = "NesEmu movie (*.nesmov)|*.nesmov", Title = "Save TAS project", FileName = (Host.RomName.Length > 0 ? Host.RomName : "movie") + ".nesmov" };
+            using var dlg = new SaveFileDialog { Filter = "BeamRacer movie (*.nesmov)|*.nesmov", Title = "Save TAS project", FileName = (Host.RomName.Length > 0 ? Host.RomName : "movie") + ".nesmov" };
             if (dlg.ShowDialog(this) != DialogResult.OK) return false;
             path = dlg.FileName;
         }

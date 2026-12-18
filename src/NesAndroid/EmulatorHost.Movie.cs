@@ -101,6 +101,7 @@ public sealed unsafe partial class EmulatorHost
         lock (EmuLock)
         {
             ResetRewind();
+            _input.ReleaseLocks(); // no fast-forward / rewind in netplay
             UserPaused = false;
             Netplay = ses;
             ConvertFrame();

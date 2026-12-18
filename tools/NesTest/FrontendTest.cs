@@ -6,7 +6,9 @@ using NesCore.Sync;
 /// "frontendtest": the shared frontend pieces used by both apps - save-state thumbnails (NesCore.StateThumbnail), the save sync
 /// engine (NesCore.Sync.SaveSync: two simulated devices and a shared folder in temp directories, push / pull / conflicts /
 /// sidecars / per-game runs), box-art naming and the download cache (NesCore.Library.BoxArt / BoxArtCache, with a mocked
-/// fetcher: no network), and the OSD text (NesCore.Osd).
+/// fetcher: no network), the OSD text (NesCore.Osd), the desktop data folder choice (NesEmu.Settings.PickInstalledDir), the
+/// Android hold-or-lock fast-forward / rewind buttons (NesAndroid.TouchLatch) and the slowdown indicator (NesCore.Pacing.SlowdownMonitor,
+/// NesCore.Display.SlowdownMark).
 /// </summary>
 static class FrontendTest
 {
@@ -28,10 +30,143 @@ static class FrontendTest
             BoxArtNames();
             BoxArtCacheTest(tmp).GetAwaiter().GetResult();
             OsdText();
+            DataFolder(tmp);
+            TouchLatchTest();
+            SlowdownTest();
         }
         finally { try { Directory.Delete(tmp, true); } catch { } }
         Console.WriteLine($"frontendtest: {_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;
+    }
+
+    // ------------------------------------------------------------------ Android fast-forward / rewind: hold, slide up to lock
+    static void TouchLatchTest()
+    {
+        var l = new NesAndroid.TouchLatch();
+        // hold as before: on while the finger is down, off when it lifts
+        l.Down(1, 0.2f, 0.1f);
+        Check("latch: press holds", l.Active && !l.Locked);
+        Eq("latch: wobble on the button", l.Move(1, -0.5f, 0.6f), NesAndroid.TouchLatch.Change.None);
+        l.Up(1);
+        Check("latch: lift releases", !l.Active);
+        // a finger that lands off the button does nothing, even if it later slides up through it
+        l.Down(2, 3f, 0f);
+        Eq("latch: down off the button", l.Owner, -1);
+        Eq("latch: other finger cannot lock", l.Move(2, 0f, -2f), NesAndroid.TouchLatch.Change.None);
+        Check("latch: other finger inactive", !l.Active);
+        // sliding off sideways or down releases (as before), never locks
+        l.Down(3, 0f, 0f);
+        l.Move(3, 2f, 0f);
+        Check("latch: slide sideways off releases", !l.Active && !l.Locked);
+        l.Up(3);
+        l.Down(4, 0f, 0f);
+        l.Move(4, 0f, 3f);
+        Check("latch: slide down off releases", !l.Active && !l.Locked);
+        l.Up(4);
+        // slide up: still held on the way (off the circle), locks past LockDistance, stays on after the lift
+        l.Down(5, 0f, 0f);
+        Eq("latch: part way up", l.Move(5, 0.3f, -1.3f), NesAndroid.TouchLatch.Change.None);
+        Check("latch: held part way up", l.Active && !l.Locked);
+        Eq("latch: slide up locks", l.Move(5, 0.4f, -1.6f), NesAndroid.TouchLatch.Change.Locked);
+        Eq("latch: further up, no second lock", l.Move(5, 0.4f, -3f), NesAndroid.TouchLatch.Change.None);
+        l.Up(5);
+        Check("latch: locked after lift", l.Active && l.Locked);
+        // unlock by a tap on the locked button
+        l.Down(6, 0f, 0.3f);
+        Check("latch: press on locked is a hold", l.Active && !l.Locked);
+        l.Up(6);
+        Check("latch: tap unlocks", !l.Active);
+        // lock, then press again and slide back down off it: off at once
+        l.Down(7, 0f, 0f); l.Move(7, 0f, -2f); l.Up(7);
+        l.Down(8, 0.1f, 0.1f);
+        l.Move(8, 0f, 2.5f);
+        Check("latch: slide back down unlocks", !l.Active && !l.Locked);
+        l.Up(8);
+        // press on locked, slide up again: stays locked
+        l.Down(9, 0f, 0f); l.Move(9, 0f, -2f); l.Up(9);
+        l.Down(10, 0f, 0f);
+        Eq("latch: re-lock", l.Move(10, 0f, -2f), NesAndroid.TouchLatch.Change.Locked);
+        l.Up(10);
+        Check("latch: re-locked", l.Locked);
+        // the locking finger changes its mind before lifting: back down off the button unlocks
+        l.Release();
+        l.Down(11, 0f, 0f); l.Move(11, 0f, -2f);
+        Eq("latch: same finger slides back", l.Move(11, 0f, 2f), NesAndroid.TouchLatch.Change.Unlocked);
+        l.Up(11);
+        Check("latch: same finger slide back off", !l.Active);
+        // the upward cone is 45 degrees: a mostly sideways slide never locks
+        l.Down(12, 0f, 0f);
+        l.Move(12, 2.5f, -1.6f);
+        Check("latch: diagonal outside the cone releases", !l.Active);
+        l.Up(12);
+        // multi-touch: other fingers moving (D-pad / A / B) never touch it; a second finger landing on it is ignored while held
+        l.Down(13, 0f, 0f);
+        l.Down(14, 0.1f, 0f);
+        Eq("latch: first finger owns it", l.Owner, 13);
+        Eq("latch: other finger's moves ignored", l.Move(20, 0f, -5f), NesAndroid.TouchLatch.Change.None);
+        l.Up(14);
+        Check("latch: other finger lift ignored", l.Active);
+        l.Up(13);
+        // cancel keeps a lock, release (menu) drops it
+        l.Down(15, 0f, 0f); l.Move(15, 0f, -2f);
+        l.Cancel();
+        Check("latch: cancel keeps lock", l.Locked && l.Owner == -1);
+        l.Release();
+        Check("latch: release drops lock", !l.Active);
+    }
+
+    // ------------------------------------------------------------------ slowdown indicator
+    static void SlowdownTest()
+    {
+        const long f = 1000; // ticks per second
+        var m = new NesCore.Pacing.SlowdownMonitor(f);
+        Check("slow: dark at start", !m.AlertActive(0));
+        m.OnTime();
+        Check("slow: on time stays dark", !m.AlertActive(1) && m.SlowEvents == 0);
+        m.Late(100); m.Late(116); m.Late(133);
+        Eq("slow: a run of late frames counts once", m.SlowEvents, 1L);
+        Check("slow: lit after late", m.AlertActive(500));
+        Check("slow: dark 500 ms after the last slip", !m.AlertActive(633));
+        m.OnTime(); m.Late(700);
+        Eq("slow: a new run counts again", m.SlowEvents, 2L);
+        m.Dropped(250.7, 2000);
+        Eq("slow: drops", m.DropEvents, 1L);
+        Eq("slow: dropped ms", m.DroppedMs, 250L);
+        m.Late(2010);
+        Eq("slow: a drop ends a run", m.SlowEvents, 3L);
+        m.AudioGap(0, 5000);
+        Check("slow: no gap, no flash", !m.AlertActive(5000));
+        m.AudioGap(2, 5000);
+        Eq("slow: audio gaps", m.AudioGaps, 2L);
+        Check("slow: gap lights it", m.AlertActive(5001));
+        m.Enabled = false;
+        Check("slow: switched off", !m.AlertActive(5001));
+        Eq("slow: summary", m.Summary, "slowed 3x, dropped 1x (250 ms), audio gaps 2");
+
+        // the mark: 3x3 at the visible top left, scaled with the buffer, clipped
+        var o = new NesCore.Display.DisplayOptions();
+        Eq("mark: plain frame", NesCore.Display.SlowdownMark.Rect(256, 240, o, 0, 0, 1, 1), new NesCore.Display.IntRect(0, 0, 3, 3));
+        o.CropLeft = 8; o.CropTop = 8;
+        Eq("mark: cropped frame", NesCore.Display.SlowdownMark.Rect(256, 240, o, 0, 0, 1, 1), new NesCore.Display.IntRect(8, 8, 3, 3));
+        Eq("mark: cropped picture (NTSC output)", NesCore.Display.SlowdownMark.Rect(600, 224, o, 8, 8, 600 / 240.0, 1), new NesCore.Display.IntRect(0, 0, 8, 3));
+        Eq("mark: HD 4x", NesCore.Display.SlowdownMark.Rect(1024, 960, o, 0, 0, 4, 4), new NesCore.Display.IntRect(32, 32, 12, 12));
+        var buf = new uint[256 * 240];
+        NesCore.Display.SlowdownMark.Paint(buf, 256, 240, o);
+        Check("mark: painted", buf[8 * 256 + 8] == NesCore.Display.SlowdownMark.Argb && buf[10 * 256 + 10] == NesCore.Display.SlowdownMark.Argb
+            && buf[11 * 256 + 8] == 0 && buf[8 * 256 + 11] == 0 && buf[7 * 256 + 7] == 0);
+    }
+
+    // ------------------------------------------------------------------ desktop data folder (rename NesEmu -> BeamRacer)
+    static void DataFolder(string tmp)
+    {
+        string appData = Path.Combine(tmp, "appdata"), current = Path.Combine(appData, "BeamRacer"), legacy = Path.Combine(appData, "NesEmu");
+        Directory.CreateDirectory(appData);
+        Eq("data dir: new install", NesEmu.Settings.PickInstalledDir(appData), current);
+        Directory.CreateDirectory(legacy);
+        Eq("data dir: old install keeps NesEmu", NesEmu.Settings.PickInstalledDir(appData), legacy);
+        Directory.CreateDirectory(current);
+        Eq("data dir: BeamRacer wins when both exist", NesEmu.Settings.PickInstalledDir(appData), current);
+        Check("data dir: nothing moved", Directory.Exists(legacy));
     }
 
     // ------------------------------------------------------------------ thumbnails

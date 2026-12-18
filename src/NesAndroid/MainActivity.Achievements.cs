@@ -23,7 +23,7 @@ public partial class MainActivity
             ver = (OperatingSystem.IsAndroidVersionAtLeast(28) ? pi.LongVersionCode : pi.VersionCode).ToString(CultureInfo.InvariantCulture);
         }
         catch { }
-        return RaApi.BuildUserAgent("NesEmuAndroid", ver, "Android " + Build.VERSION.Release);
+        return RaApi.BuildUserAgent("BeamRacerAndroid", ver, "Android " + Build.VERSION.Release);
     }
 
     void InitAchievements()

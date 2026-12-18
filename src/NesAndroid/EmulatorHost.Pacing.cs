@@ -62,7 +62,7 @@ public sealed partial class EmulatorHost
             var cb = _vsyncCb;
             new Handler(_vsyncThread.Looper!).Post(() => Choreographer.Instance!.PostFrameCallback(cb));
         }
-        catch (Exception ex) { Android.Util.Log.Warn("NesEmu", "Choreographer unavailable: " + ex.Message); _vsyncThread = null; }
+        catch (Exception ex) { Android.Util.Log.Warn("BeamRacer", "Choreographer unavailable: " + ex.Message); _vsyncThread = null; }
     }
 
     void StopVsync()
@@ -104,7 +104,7 @@ public sealed partial class EmulatorHost
                 surf.SetFrameRate(want, (int)SurfaceFrameRateCompatibility.FixedSource);
             _requestedHz = want; _requestedAt = now;
         }
-        catch (Exception ex) { Android.Util.Log.Warn("NesEmu", "setFrameRate: " + ex.Message); _requestedHz = want; }
+        catch (Exception ex) { Android.Util.Log.Warn("BeamRacer", "setFrameRate: " + ex.Message); _requestedHz = want; }
     }
 
     /// <summary>Top of each running loop iteration: lock to vblank or not for the coming frame.</summary>
@@ -116,7 +116,7 @@ public sealed partial class EmulatorHost
                         && now >= _vsyncBadUntil && _surfW > 0 && Nsf == null;
         _pacer.Vsync.Nominal = DisplayRefreshHz;
         _pacer.Update(eligible, GameFps);
-        if (_pacer.Locked && !_wasLocked) _lastFrameVsync = Interlocked.Read(ref _vsyncCount);
+        if (_pacer.Locked && !_wasLocked) _lastFrameVsync = _prevFrameVsync = Interlocked.Read(ref _vsyncCount);
         _wasLocked = _pacer.Locked;
     }
 
@@ -135,9 +135,10 @@ public sealed partial class EmulatorHost
 
     /// <summary>
     /// Vsync-locked: waits until N vblanks have passed since the previous frame's. Returns false when Choreographer is not
-    /// delivering (activity paused, display off): timer pacing is then used for a second.
+    /// delivering (activity paused, display off): timer pacing is then used for a second. <paramref name="watch"/>: count missed
+    /// vblanks for the slowdown indicator (EmulatorHost.Slowdown.cs).
     /// </summary>
-    bool WaitVsync()
+    bool WaitVsync(bool watch)
     {
         long target = _lastFrameVsync + _pacer.Interval;
         var sw = Stopwatch.StartNew();
@@ -154,6 +155,7 @@ public sealed partial class EmulatorHost
         _badWaits = 0;
         long c = Interlocked.Read(ref _vsyncCount);
         _lastFrameVsync = c - target > 2 ? c : target; // far behind (a long frame): resynchronise instead of racing to catch up
+        TrackVsyncLateness(c, c - target, watch); // EmulatorHost.Slowdown.cs
         return true;
     }
 }

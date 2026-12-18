@@ -5,6 +5,8 @@ namespace NesCore.Display;
 public enum AspectMode { Square = 0, Ntsc87 = 1, Stretch43 = 2 }
 /// <summary>Picture filter. SharpBilinear (integer prescale + bilinear) is drawn by the GPU renderers; CPU paths approximate it.</summary>
 public enum FilterMode { Nearest = 0, Smooth = 1, Scanlines = 2, Crt = 3, Ntsc = 4, SharpBilinear = 5 }
+/// <summary>Retro TV set drawn around the picture when the CRT filter is on (see <see cref="TvFrame"/>).</summary>
+public enum TvFrameStyle { None = 0, WoodConsole = 1, SilverPortable = 2, BlackTv = 3, Arcade = 4 }
 
 /// <summary>User-facing display settings (shared by desktop and Android). Treat instances as immutable once handed to a renderer: Clone, edit, replace.</summary>
 public sealed class DisplayOptions
@@ -18,6 +20,8 @@ public sealed class DisplayOptions
     public bool NtscMergeFields { get; set; } = true;
     /// <summary>CRT filter: barrel curvature of the tube (GPU renderers only; pointer aiming follows it, see <see cref="DisplayGeometry.ViewToNes"/>).</summary>
     public bool CrtCurvature { get; set; } = true;
+    /// <summary>CRT filter: the TV set drawn around the picture (<see cref="TvFrameStyle.None"/> = picture only). Ignored by every other filter.</summary>
+    public TvFrameStyle TvFrame { get; set; } = TvFrameStyle.None;
     public int CropTop { get; set; }
     public int CropBottom { get; set; }
     public int CropLeft { get; set; }
@@ -32,6 +36,7 @@ public sealed class DisplayOptions
     {
         Aspect = Enum.IsDefined(Aspect) ? Aspect : AspectMode.Square;
         Filter = Enum.IsDefined(Filter) ? Filter : FilterMode.Nearest;
+        TvFrame = Enum.IsDefined(TvFrame) ? TvFrame : TvFrameStyle.None;
         ScanlineStrength = Math.Clamp(ScanlineStrength, 0, 100);
         CropTop = Math.Clamp(CropTop, 0, MaxCrop); CropBottom = Math.Clamp(CropBottom, 0, MaxCrop);
         CropLeft = Math.Clamp(CropLeft, 0, MaxCrop); CropRight = Math.Clamp(CropRight, 0, MaxCrop);
@@ -41,9 +46,12 @@ public sealed class DisplayOptions
     public int CroppedWidth => Ppu.Width - CropLeft - CropRight;
     public int CroppedHeight => Ppu.Height - CropTop - CropBottom;
 
+    /// <summary>The TV frame actually drawn: <see cref="TvFrame"/> while the CRT filter is selected, otherwise none.</summary>
+    public TvFrameStyle ActiveTvFrame => Filter == FilterMode.Crt ? TvFrame : TvFrameStyle.None;
+
     /// <summary>Compact "key=value;..." form (Android SharedPreferences).</summary>
     public string Serialize() => string.Create(CultureInfo.InvariantCulture,
-        $"a={(int)Aspect};i={(IntegerScaling ? 1 : 0)};f={(int)Filter};s={ScanlineStrength};t={CropTop};b={CropBottom};l={CropLeft};r={CropRight};m={(NtscMergeFields ? 1 : 0)};c={(CrtCurvature ? 1 : 0)}");
+        $"a={(int)Aspect};i={(IntegerScaling ? 1 : 0)};f={(int)Filter};s={ScanlineStrength};t={CropTop};b={CropBottom};l={CropLeft};r={CropRight};m={(NtscMergeFields ? 1 : 0)};c={(CrtCurvature ? 1 : 0)};v={(int)TvFrame}");
 
     public static DisplayOptions Parse(string? s, DisplayOptions defaults)
     {
@@ -65,6 +73,7 @@ public sealed class DisplayOptions
                 case "r": o.CropRight = v; break;
                 case "m": o.NtscMergeFields = v != 0; break;
                 case "c": o.CrtCurvature = v != 0; break;
+                case "v": o.TvFrame = (TvFrameStyle)v; break;
             }
         }
         return o.Normalize();
@@ -91,8 +100,18 @@ public static class DisplayGeometry
     /// <summary>Width / height of the displayed (cropped) picture.</summary>
     public static double DisplayAspect(DisplayOptions o) => o.CroppedWidth * PixelAspect(o) / o.CroppedHeight;
 
-    /// <summary>Destination rectangle of the cropped picture inside a viewW x viewH view (centred, black bars around).</summary>
+    /// <summary>
+    /// Destination rectangle of the cropped picture inside a viewW x viewH view (centred, black bars around). With a TV frame
+    /// (<see cref="DisplayOptions.ActiveTvFrame"/>) the picture sits in the frame's screen opening (<see cref="TvFrame.Layout"/>).
+    /// </summary>
     public static IntRect ComputeDestRect(DisplayOptions o, int viewW, int viewH)
+    {
+        if (o.ActiveTvFrame != TvFrameStyle.None && TvFrame.Layout(o.ActiveTvFrame, o, viewW, viewH) is { Valid: true } tv) return tv.Picture;
+        return FitRect(o, viewW, viewH);
+    }
+
+    /// <summary>The picture fitted into a viewW x viewH box (aspect, integer scaling), centred, ignoring any TV frame.</summary>
+    public static IntRect FitRect(DisplayOptions o, int viewW, int viewH)
     {
         if (viewW <= 0 || viewH <= 0) return default;
         int h = o.CroppedHeight;

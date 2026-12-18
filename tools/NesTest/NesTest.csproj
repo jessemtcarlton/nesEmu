@@ -17,5 +17,6 @@
   <!-- the Android app's controller mapping model (plain C#, no Android types), for androidinputtest -->
   <ItemGroup>
     <Compile Include="..\..\src\NesAndroid\InputMap.cs" Link="NesAndroid\InputMap.cs" />
+    <Compile Include="..\..\src\NesAndroid\TouchLatch.cs" Link="NesAndroid\TouchLatch.cs" />
   </ItemGroup>
 </Project>

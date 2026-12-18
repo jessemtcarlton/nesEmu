@@ -213,7 +213,8 @@ public sealed partial class Cartridge
         c.Crc = Crc32(data.AsSpan(16));
         if (KnownPalCrc.Contains(c.Crc)) c.Region = Region.Pal;
         if (!c.IsNes20 && NoPrgRamCrc.Contains(c.Crc)) c.HasPrgRam = false;
-        if (MapperFixCrc.TryGetValue(c.Crc, out int fixedMapper)) c.MapperNumber = fixedMapper;
+        if (MapperFixCrc.TryGetValue(c.Crc, out var fix)) (c.MapperNumber, c.SubMapper) = fix;
+        if (MirroringFixCrc.TryGetValue(c.Crc, out var mir)) c.Mirroring = mir;
         if (!c.IsNes20 && c.MapperNumber == 4 && ChipFixCrc.TryGetValue(c.Crc, out int chipSub)) c.SubMapper = chipSub;
         c.ApplyGameDb(nes);
 
@@ -223,7 +224,7 @@ public sealed partial class Cartridge
 
     /// <summary>
     /// Looks up the PRG+CHR CRC32 in <see cref="GameDb"/>. A valid NES 2.0 header is trusted (the match is only recorded); for iNES 1.0
-    /// headers the database supplies mapper, submapper, mirroring, battery, PRG-RAM presence/size, CHR-RAM size and region.
+    /// headers the database supplies mapper, submapper, mirroring, battery, PRG-RAM presence/size (when known), CHR-RAM size and region.
     /// A mapper we do not implement, or a PRG size that does not match the file, leaves the header alone.
     /// </summary>
     void ApplyGameDb(Nes nes)
@@ -245,10 +246,16 @@ public sealed partial class Cartridge
         // Mesen powers MMC3 up vertical whatever the DB says, and Shadowgate (TKROM, header V, DB H) depends on it.
         if (!RegisterMirroring.Contains(e.Mapper) || e.Mirroring == '4')
             Mirroring = e.Mirroring switch { 'h' => MirrorMode.Horizontal, 'v' => MirrorMode.Vertical, '4' => MirrorMode.FourScreen, _ => Mirroring };
+        // 'c': the board has no four-screen RAM and the mapper sets mirroring; old dumps of mapper 78.1 / 154 carts (Uchuusen - Cosmo
+        // Carrier, Devil Man) set the four-screen header bit to tell them apart, which would give the PPU four nametables.
+        if (e.Mirroring == 'c' && Mirroring == MirrorMode.FourScreen) Mirroring = MirrorMode.Horizontal;
         HasBattery |= e.Battery;
-        HasPrgRam = e.HasPrgRam;
-        int ram = (e.PrgRamKb + e.PrgNvRamKb) * 1024;
-        if (ram > PrgRamSize) PrgRamSize = ram;
+        if (e.PrgRamKnown)
+        {
+            HasPrgRam = e.HasPrgRam;
+            int ram = (e.PrgRamKb + e.PrgNvRamKb) * 1024;
+            if (ram > PrgRamSize) PrgRamSize = ram;
+        }
         if (ChrIsRam && e.ChrRamKb > 0 && e.ChrRamKb * 1024 != Chr.Length) Chr = new byte[e.ChrRamKb * 1024];
         if (e.Region is { } r && r != Region && ForceRegion == null) Region = r;
     }
@@ -267,7 +274,7 @@ public sealed partial class Cartridge
 
     /// <summary>
     /// PRG+CHR CRC32 of iNES 1.0 dumps whose board has no PRG-RAM and whose code reads stray pointers into $6000-$7FFF,
-    /// so it must see open bus there (real carts; Mesen 2's game DB agrees): Castlevania, Ghosts'n Goblins, Rambo (UNROM),
+    /// so it must see open bus there (real carts): Castlevania, Ghosts'n Goblins, Rambo (UNROM),
     /// Ninja Gaiden (SLROM), Ninja Gaiden II, Whomp'Em, Super Spy Hunter (TLROM), Super Donkey Kong 2 (pirate MMC3).
     /// </summary>
     static readonly HashSet<uint> NoPrgRamCrc = new()
@@ -284,31 +291,85 @@ public sealed partial class Cartridge
         return prg >= 0 && chr >= 0 && 16 + prg + chr <= data.Length + 0x4000;
     }
 
-    /// <summary>PRG+CHR CRC32 -> real mapper for dumps whose header names the wrong board.</summary>
-    static readonly Dictionary<uint, int> MapperFixCrc = new()
+    /// <summary>
+    /// CRC32 (file after the header) -&gt; real mapper and submapper for iNES 1.0 dumps whose header names the wrong board and that the
+    /// game database (MAME's software list) does not cover: re-releases (Virtual Console), Vs. System sets, translations, multicarts.
+    /// </summary>
+    static readonly Dictionary<uint, (int Mapper, int Sub)> MapperFixCrc = new()
     {
-        [0x5CAA3E61u] = 144, // Death Race (header says 11; the board is mapper 144)
-        [0x6C4A9735u] = 7,   // WWF WrestleMania (E) (header says 1; it is AxROM like the US release)
+        [0x5CAA3E61u] = (144, 0), // Death Race (header says 11; the board is mapper 144)
+        [0x6C4A9735u] = (7, 0),   // WWF WrestleMania (E) (header says 1; it is AxROM like the US release)
+        // StarTropics on the Virtual Console and a music-fix patch of the US cart: header says plain MMC3 (4); the game is MMC6 (HKROM),
+        // whose 1 KB RAM protection it relies on
+        [0xE7B34C02u] = (4, 1),   // Startropics (U) (VC)
+        [0xF6A64735u] = (4, 1),   // Startropics (E) (VC)
+        [0xFCEDB11Au] = (4, 1),   // Startropics (U) musicfix
+        [0x33751782u] = (4, 1),   // Startropics II - Zoda's Revenge (JE) (VC)
+        [0x7F7AB2E2u] = (25, 1),  // Gradius II (J) (VC): header says 9 (MMC2); the cart is VRC4b (A1/A0), mapper 25.1
+        [0x6C039D11u] = (68, 1),  // Nantettatte!! Baseball + Ko-Game Set '91 Kaimakuban (J): header says 0; Sunsoft-4 with the
+        [0xA5275B36u] = (68, 1),  //   Ko-Game sub-cartridge ROM appended (mapper 68.1), also OB All Star Hen
+        [0xFFBEF374u] = (2, 0),   // Vs. Castlevania: header says 99 (Vs. CHR switch); the board is UNROM-style PRG banking with CHR-RAM
+        [0x52C501D0u] = (206, 0), // Vs. TKO Boxing: header says 151 (Vs. VRC1); the board is a Namco 108 (mapper 206)
+        [0x866F145Cu] = (206, 0), //   Vs. TKO Boxing [a1]
+        [0x12012CD9u] = (206, 0), // Vs. Super Xevious: header says 2; the board is a Namco 108 (mapper 206)
+        [0x0ACFC590u] = (235, 0), // 260-in-1 (4 MB multicart): header says 7; the board is mapper 235
+        [0x97267E45u] = (210, 2), // Wagyan Land 2 (J) English translations: header says 19 (N163); the cart is Namco 340 (210.2)
+        [0x7431D203u] = (210, 2),
+        [0x1696354Cu] = (210, 2), // Dream Master (J) English translation: header says 19; the cart is Namco 340 (210.2)
+        [0x71C8243Bu] = (210, 1), // Heisei Tensai Bakabon (J) English translation: header says 19; the cart is Namco 175 (210.1)
+        [0x22BD0F66u] = (140, 0), // Bio Senshi Dan (J) English translation 1.5 [hM66]: header says 66, but the patched game only runs on
+        [0x561EF54Au] = (140, 0), //   the original Jaleco JF-11 board (mapper 140); also the [o1] overdump
+        [0xA24C6E22u] = (23, 2),  // Parodius da! (J) English translation: header 23 without submapper; the cart is VRC4e (A2/A3), 23.2
+        [0x2E27E0AFu] = (227, 0), // Bio Hazard (No-Bug) (Unl): header says 4; runs only as mapper 227 (blank screen as MMC3)
+        [0x07B7EDA9u] = (227, 0), // Xiao Ao Jiang Wu (Ch) (Wxn): header says 4; runs only as mapper 227 (blank screen as MMC3)
+        [0x3CBCFC54u] = (5, 0),   // Demo Boy 2 (Unl): header says 0; the demo drives MMC5 registers (garbage as NROM)
+        [0x6175B9A0u] = (235, 0), // 150-in-1 [p1]: header says 43; the menu runs as mapper 235
+        [0x9BBF3E5Du] = (15, 0),  // 168-in-1 [p1]: header says 169 (not implemented); the menu runs as mapper 15
+        [0x6C71FEAEu] = (45, 0),  // Kunio 8-in-1 [p1]: header says 44; the games run as mapper 45
+        [0x1A71FD06u] = (1, 0),   // Kujaku Ou (J) English translation 1.1: header says 129 (not implemented); the cart is MMC1
+        [0x58152B42u] = (79, 0),  // Pipe 5 (Sachen): header says 142; runs as NINA-03/06 (mapper 79)
+        [0x0751D47Du] = (4, 0),   // Panda Adventure (AbabSoft): header says 44; runs as plain MMC3
+        [0x8F6CC85Au] = (4, 0),   // 4-in-1 (KT-220B) [p1]: header says 176; runs as plain MMC3
+        [0x8442B86Cu] = (87, 0),  // Urusei Yatsura - Lum no Wedding Bell (J) [a1]: header says 101 (not implemented); runs as mapper 87
+        // Waixing dumps whose header names the scrambled boards (245 / 249, not implemented) but whose data is already plain MMC3
+        [0x0E3B1D39u] = (4, 0),   // Duo Bao Xiao Ying Hao - Guang Ming yu An Hei Chuan Shuo (Ch) [a1]
+        [0x352B93D6u] = (4, 0),   // Shui Hu Zhuan (Ch) [a1]
+        [0x663F3912u] = (4, 0),   // Di Guo Shi Dai (Age of Empires) (ES-1070) (Ch)
+        [0x2C3AD058u] = (4, 0),   // Shen Mi Jin San Jiao (Hyrule Fantasy) (ES-1018) (Ch)
+    };
+
+    /// <summary>CRC32 (file after the header) -&gt; fixed mirroring for iNES 1.0 dumps whose header has the wrong H/V bit.</summary>
+    static readonly Dictionary<uint, MirrorMode> MirroringFixCrc = new()
+    {
+        [0xB382AEA4u] = MirrorMode.Vertical, // Bomberman II (J) [hM02] (UNROM hack): header says horizontal; the playfield needs vertical
+        [0x637134E8u] = MirrorMode.Vertical, // Fighting Hero (Unl) (mapper 193): header says horizontal; backgrounds need vertical
     };
 
     /// <summary>
     /// CRC32 (file after the header) -&gt; NES 2.0 mapper 4 submapper, for test ROMs written for one MMC3 chip whose iNES 1.0 header
     /// cannot say which (the same ROM fails on the other chips, as on hardware). puNES identifies blargg's MMC3 tests the same way, by
-    /// hash in its database; the NES 2.0 database does not list them.
+    /// hash in its database; the game database (MAME's list) does not list them. Also one pirate game that needs the old IRQ counter.
     /// </summary>
     static readonly Dictionary<uint, int> ChipFixCrc = new()
     {
         [0x633AFE6Fu] = 4, // blargg mmc3_test_2/rom_singles/6-MMC3_alt.nes: MMC3A (old IRQ behaviour)
         [0xF312D1DEu] = 4, // blargg mmc3_irq_tests/5.MMC3_rev_A.nes: MMC3A
         [0xA512BDF6u] = 1, // blargg mmc3_test/6-MMC6.nes: MMC6 (StarTropics board)
+        [0x97B6CB19u] = 4, // Aladdin (SuperGame) (Mapper 4) (pirate MMC3 clone): needs the old IRQ counter (grey screen with the new one)
     };
 
-    static readonly HashSet<uint> KnownPalCrc = new() { 0xD84AD16CU /* high-hopes.nes (PAL demo) */ };
+    static readonly HashSet<uint> KnownPalCrc = new()
+    {
+        0xD84AD16CU, // high-hopes.nes (PAL demo)
+        0x573DFDFAU, // Retrocoders - Years Behind (PAL music demo; testroms/other)
+    };
 
     static bool NameSaysPal(string n)
     {
         n = n.ToLowerInvariant();
-        return n.Contains("(e)") || n.Contains("(europe)") || n.Contains("(pal)") || n.EndsWith("_pal", StringComparison.Ordinal) || n.Contains("[pal]");
+        // GoodNES country codes of 50 Hz markets: (E) Europe, (G) Germany, (F) France, (S) Spain, (I) Italy, (Sw) Sweden, (A) Australia
+        return n.Contains("(e)") || n.Contains("(g)") || n.Contains("(f)") || n.Contains("(s)") || n.Contains("(i)") || n.Contains("(sw)")
+            || n.Contains("(a)") || n.Contains("(europe)") || n.Contains("(pal)") || n.EndsWith("_pal", StringComparison.Ordinal) || n.Contains("[pal]");
     }
 
     static uint Crc32(ReadOnlySpan<byte> data)

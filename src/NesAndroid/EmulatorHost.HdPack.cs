@@ -156,6 +156,7 @@ public sealed unsafe partial class EmulatorHost
         }
         GlUpload(_texHd, ref _hdTexW, ref _hdTexH, _hdW, _hdH, _hdBuf);
         int k = _hdScale;
+        GlMarkAlert(o, _hdW, _hdH, 0, 0, k, k); // slowdown indicator (EmulatorHost.Slowdown.cs)
         int prog = o.Filter is FilterMode.Nearest or FilterMode.Smooth or FilterMode.SharpBilinear ? (int)o.Filter : (int)FilterMode.SharpBilinear;
         ShaderSources.FilterParams(_glParams, o, _hdW, _hdH, o.CropLeft * k, o.CropTop * k, o.CroppedWidth * k, o.CroppedHeight * k, d.W, d.H, false);
         GlDraw(prog, _texHd, d.X, d.Y, d.W, d.H, sh);

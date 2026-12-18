@@ -1,4 +1,4 @@
--- mesen_style_overlay.lua : a script written for Mesen / MesenCE, running unchanged in NesEmu.
+-- mesen_style_overlay.lua : a script written for Mesen / MesenCE, running unchanged in BeamRacer.
 --
 -- NOTE: the RAM addresses below ($0112 HP, $0111 max hearts, $077B invulnerability timer, $0330-$0335 enemy HP) are the
 -- addresses from a user's script for *their* game. They mean nothing in other games (in Super Mario Bros. they are just

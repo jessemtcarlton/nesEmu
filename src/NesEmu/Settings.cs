@@ -110,15 +110,25 @@ public sealed class Settings
     [System.Text.Json.Serialization.JsonIgnore] public bool NoSave { get; set; }
 
     /// <summary>Portable mode: a "portable.txt" next to the exe keeps settings, saves and screenshots in a UserData folder
-    /// beside it (the portable zip ships with that file); otherwise %AppData%\NesEmu.</summary>
+    /// beside it (the portable zip ships with that file); otherwise %AppData%\BeamRacer (see <see cref="InstalledDir"/>).</summary>
     public static bool Portable { get; } = File.Exists(Path.Combine(AppContext.BaseDirectory, "portable.txt"));
     /// <summary>Test runs (--selftest, --pacing) redirect all user data here so they never touch the real saves.</summary>
     public static string? TestDir { get; set; }
     static string Dir => TestDir ?? (Portable
         ? Path.Combine(AppContext.BaseDirectory, "UserData")
-        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "NesEmu"));
+        : InstalledDir);
+    /// <summary>%AppData%\BeamRacer; an install from before the rename keeps its %AppData%\NesEmu folder (used in place,
+    /// never moved) as long as there is no BeamRacer folder.</summary>
+    static string InstalledDir => _installedDir ??= PickInstalledDir(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData));
+    static string? _installedDir;
+    /// <summary>The data folder under <paramref name="appData"/>: "BeamRacer", or the legacy "NesEmu" when only that one exists.</summary>
+    public static string PickInstalledDir(string appData)
+    {
+        string current = Path.Combine(appData, "BeamRacer"), legacy = Path.Combine(appData, "NesEmu");
+        return !Directory.Exists(current) && Directory.Exists(legacy) ? legacy : current;
+    }
     static string FilePath => Path.Combine(Dir, "settings.json");
-    /// <summary>The settings folder (%AppData%\NesEmu, UserData in portable mode).</summary>
+    /// <summary>The settings folder (%AppData%\BeamRacer or a legacy %AppData%\NesEmu, UserData in portable mode).</summary>
     public static string DataDir => Dir;
     public static string ScreenshotDir => Path.Combine(Dir, "Screenshots");
     public static string SaveDir => Path.Combine(Dir, "saves");

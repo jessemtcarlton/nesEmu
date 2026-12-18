@@ -13,7 +13,7 @@ public class Mapper004 : BankedMapper
 
     /// <summary>
     /// Old (MMC3A/NEC) IRQ behaviour for this cartridge: NES 2.0 submapper 4, or a game-database match whose chip column says MMC3A
-    /// (as Mesen 2 does: the NES 2.0 database records the chip of dumped Famicom/NES carts even where it leaves the submapper at 0).
+    /// (MAME's software list records the mmc3_type of dumped carts; the database also sets submapper 4 for them).
     /// </summary>
     public static bool UsesOldIrq(Cartridge cart)
         => cart.SubMapper == 4 || (cart.DbMatch?.Chip.StartsWith("MMC3A", StringComparison.OrdinalIgnoreCase) ?? false);

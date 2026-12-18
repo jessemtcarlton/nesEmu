@@ -96,7 +96,7 @@ public sealed partial class MainForm
     bool ConfirmRestart(string what)
     {
         if (!Host.IsLoaded || Interlocked.Read(ref Host.FramesRun) < 60 * 60) return true;
-        return Ask(what + " restarts the game. Unsaved progress is lost (battery saves are kept).\n\nContinue?", "NesEmu", true);
+        return Ask(what + " restarts the game. Unsaved progress is lost (battery saves are kept).\n\nContinue?", "BeamRacer", true);
     }
 
     /// <summary>Restarts the running ROM with <paramref name="patch"/> (a remembered patched game). If the patch does not fit,
@@ -104,7 +104,7 @@ public sealed partial class MainForm
     public bool ApplyPatch(string patch, bool confirm = true)
     {
         if (!Host.IsLoaded || Host.RomPath == null) { OpenWithPatchDialog(patch); return Host.PatchPath != null; }
-        if (!File.Exists(patch)) { Warn("Patch file not found:\n" + patch, "NesEmu"); return false; }
+        if (!File.Exists(patch)) { Warn("Patch file not found:\n" + patch, "BeamRacer"); return false; }
         if (confirm && !ConfirmRestart("Applying a patch")) return false;
         string rom = Host.RomPath;
         // a battery game: remember the current save, so the patched game can start from it (translations usually keep the save format)
@@ -114,10 +114,10 @@ public sealed partial class MainForm
         if (!OpenRom(rom, patch)) return false;
         if (oldSave != null && !hadPatchedSave && Host.HasBattery
             && Ask($"Copy the current save to the patched game \"{_gameName}\"?\n\nThe patched game keeps its own save file; translations usually " +
-                   "work with the original's save, ROM hacks often do not. The unpatched game's save is not changed.", "NesEmu - battery save"))
+                   "work with the original's save, ROM hacks often do not. The unpatched game's save is not changed.", "BeamRacer - battery save"))
         {
             try { Host.ImportBattery(oldSave); _statusLabel.Text = "Copied the save to " + _gameName; }
-            catch (Exception ex) { MessageBox.Show(this, "The save was not copied: " + ex.Message, "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            catch (Exception ex) { MessageBox.Show(this, "The save was not copied: " + ex.Message, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
         return true;
     }

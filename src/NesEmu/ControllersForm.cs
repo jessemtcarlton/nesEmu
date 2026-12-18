@@ -33,7 +33,7 @@ public sealed class ControllersForm : Form
     readonly Label[] _now = new Label[4];
     readonly ComboBox _swapA = Combo(100, 152, 50), _swapB = Combo(200, 152, 50);
     readonly ListView _devList = new() { Left = 10, Top = 20, Width = 758, Height = 150, View = View.Details, FullRowSelect = true, HideSelection = false, HeaderStyle = ColumnHeaderStyle.Nonclickable };
-    readonly CheckBox _background = new() { Left = 200, Top = 177, Width = 560, Text = "Controllers keep working while NesEmu is in the background (keyboard and mouse never do)" };
+    readonly CheckBox _background = new() { Left = 200, Top = 177, Width = 560, Text = "Controllers keep working while BeamRacer is in the background (keyboard and mouse never do)" };
     int _devVersion = -1;
 
     // buttons tab

@@ -8,7 +8,7 @@ writing code are in [STYLE.md](STYLE.md).
 | Project | What it is | Size |
 |---|---|---|
 | `src/NesCore` | The console and everything that isn't about a platform: chips, mappers, cartridges and file formats, save states, movies, netplay, rewind/run-ahead, debugger, cheats, HD packs, NSF player, Lua, RetroAchievements, library index, save sync, pacing maths. No UI and no OS calls (except file I/O). | ~33k lines |
-| `src/NesEmu` | Windows front end: WinForms, Direct3D 11 presentation, WASAPI/waveOut audio, Raw Input/XInput, every dialog and viewer. | ~21k lines |
+| `src/NesEmu` | Windows front end (builds `BeamRacer.exe`; the product is BeamRacer, the C# projects keep their NesEmu / NesCore / NesAndroid names): WinForms, Direct3D 11 presentation, WASAPI/waveOut audio, Raw Input/XInput, every dialog and viewer. | ~21k lines |
 | `src/NesAndroid` | Android front end: activities, GLES presentation, AudioTrack, gamepads and touch, SAF storage. | ~12k lines |
 | `tools/NesTest` | Headless test runner: one command per feature, test-ROM suites, baselines, fuzzer, tools (scoreboard, diff against Mesen). Links a few plain-C# front-end files (`Settings.cs`, `InputMap.cs`) to test them. | ~28k lines |
 

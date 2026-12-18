@@ -331,6 +331,8 @@ public partial class MainActivity
         Row(PanelButton("Display… (aspect, filter, renderer)", Leave(OpenDisplaySettings)));
         Toggle("Keep clear of camera cutout & rounded corners", () => GameLayout.SafeZone, SetSafeZone);
         Toggle("Show FPS", () => _showFps, SetShowFps);
+        Toggle("Flash a red mark when the emulation slows down or drops time", () => _host.Slowdown.Enabled, SetSlowdownMark);
+        Caption(() => "So far: " + _host.Slowdown.Summary);
         Toggle("Remove sprite limit (less flicker)", () => _host.RemoveSpriteLimit, SetRemoveSpriteLimit);
         Toggle("Emulate OAM corruption (accurate sprite glitches)", () => _host.EmulateOamCorruption, SetOamCorruption);
         Toggle("Use HD pack", () => _host.UseHdPacks, SetHdPacks);

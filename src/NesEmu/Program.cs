@@ -36,7 +36,7 @@ static class Program
         }
 
         if (selfTest != null || pacingSecs > 0)   // test runs: battery saves, RAM watches, screenshots go to a throwaway folder
-            Settings.TestDir = Path.Combine(Path.GetTempPath(), "NesEmu-test-" + Environment.ProcessId);
+            Settings.TestDir = Path.Combine(Path.GetTempPath(), "BeamRacer-test-" + Environment.ProcessId);
         var settings = selfTest != null || pacingSecs > 0 ? new Settings() : Settings.Load();
         settings.NoSave = selfTest != null || pacingSecs > 0;   // test runs must not overwrite the user's settings.json
         if (renderer != null) settings.Renderer = renderer.Equals("gdi", StringComparison.OrdinalIgnoreCase) ? "GDI" : "D3D11";
@@ -53,7 +53,7 @@ static class Program
         if (selfTest != null) return SelfTest(form, host, selfTest, outDir ?? ".", lua, hdPack);
 
         if (Settings.LoadError is string settingsError)
-            form.Shown += (_, _) => MessageBox.Show(form, settingsError, "NesEmu settings", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            form.Shown += (_, _) => MessageBox.Show(form, settingsError, "BeamRacer settings", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         if (rom != null) form.Shown += (_, _) => form.BeginInvoke(() => { form.OpenRom(rom); if (lua != null) host.RunLuaScript(lua); });
         else if (settings.Library.ShowOnStartup && settings.Library.EffectiveFolder is string libDir && Directory.Exists(libDir))
             form.Shown += (_, _) => form.BeginInvoke(() => form.ShowLibrary());
@@ -63,7 +63,7 @@ static class Program
     }
 
     /// <summary>
-    /// NesEmu.exe --hdrtest: HDR output checks that never present a frame. Lists the DXGI outputs (IDXGIOutput6.GetDesc1),
+    /// BeamRacer.exe --hdrtest: HDR output checks that never present a frame. Lists the DXGI outputs (IDXGIOutput6.GetDesc1),
     /// the output and Windows SDR white level for a test window, compares the GPU HDR pass (8-bit sRGB -> scRGB, run off
     /// screen into an FP16 texture) with the CPU reference at several white levels, switches a swap chain to FP16 scRGB and
     /// back (ResizeBuffers + SetColorSpace1, no Present), and checks that captures are identical in both modes and exactly
@@ -144,7 +144,7 @@ static class Program
     static void ShowFatal(Exception ex)
     {
         if (_selftestErrors != null) { _selftestErrors.Add(ex); Console.Error.WriteLine("selftest: unexpected error: " + ex); return; }
-        MessageBox.Show("Unexpected error:\n\n" + ex.Message, "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        MessageBox.Show("Unexpected error:\n\n" + ex.Message, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 
     static void Pump(int ms)
@@ -153,7 +153,7 @@ static class Program
         while (Environment.TickCount64 < end) { Application.DoEvents(); Thread.Sleep(5); }
     }
 
-    // Hidden smoke test: NesEmu.exe <rom> --netplay-host <port> | --netplay-join <host:port> [--np-frames N] [--out dir]
+    // Hidden smoke test: BeamRacer.exe <rom> --netplay-host <port> | --netplay-join <host:port> [--np-frames N] [--out dir]
     static int NetplaySmoke(MainForm form, EmulatorHost host, string rom, string? hostPort, string? join, int frames, string outDir)
     {
         Directory.CreateDirectory(outDir);
@@ -212,12 +212,29 @@ static class Program
             Console.WriteLine($"selftest: gpu-{f,-14} {w}x{h} mean {sum / (3.0 * px.Length):0.0} ({sw.Elapsed.TotalMilliseconds:0.0} ms)");
             if (sum == 0) { Console.Error.WriteLine("selftest: GPU filter " + f + " drew nothing"); return 8; }
         }
+        // TV frame (CRT filter): the whole 1280x720 view; where the frame is opaque the GPU must show exactly the CPU-made frame
+        var tvo = keep.Clone();
+        tvo.Filter = NesCore.Display.FilterMode.Crt; tvo.TvFrame = NesCore.Display.TvFrameStyle.BlackTv; tvo.Aspect = NesCore.Display.AspectMode.Ntsc87; tvo.IntegerScaling = false;
+        var tsw = System.Diagnostics.Stopwatch.StartNew();
+        var tpx = view.CaptureGpuView(tvo, 1280, 720);
+        if (tpx == null) { Console.Error.WriteLine("selftest: GPU TV frame capture failed"); return 7; }
+        var cpuTv = new NesCore.Display.TvFrameCache();
+        cpuTv.Update(tvo, 1280, 720);
+        int same = 0, opaque = 0;
+        for (int i = 0; i < tpx.Length; i += 7)
+            if (cpuTv.Pixels[i] >> 24 == 255) { opaque++; if ((cpuTv.Pixels[i] & 0xFFFFFFu) == (tpx[i] & 0xFFFFFFu)) same++; }
+        var pic = cpuTv.Layout.Picture;
+        uint mid = tpx[(pic.Y + pic.H / 2) * 1280 + pic.X + pic.W / 2];
+        NesCore.Display.PngWriter.Save(Path.Combine(outDir, "gpu-tvframe.png"), tpx, 1280, 720);
+        Console.WriteLine($"selftest: gpu-tvframe      1280x720 frame px matching the CPU image {same}/{opaque} ({tsw.Elapsed.TotalMilliseconds:0.0} ms)");
+        if (opaque == 0 || same < opaque * 99 / 100) { Console.Error.WriteLine("selftest: GPU TV frame differs from the CPU image"); return 9; }
+        if ((mid & 0xFFFFFFu) == 0) Console.WriteLine("selftest: note: the picture centre is black under the TV frame (blank game frame?)");
         view.Options = keep;
         return 0;
     }
 
     /// <summary>
-    /// NesEmu.exe (rom) --pacing (seconds) [--renderer d3d|gdi] [--sync auto|timer|vrr|display]: runs the game at 1x and reports frame
+    /// BeamRacer.exe (rom) --pacing (seconds) [--renderer d3d|gdi] [--sync auto|timer|vrr|display]: runs the game at 1x and reports frame
     /// pacing (present intervals vs the display's vblanks; DXGI frame statistics on Direct3D), the audio rate control and the
     /// emulation speed (frames run vs the console's frame rate). NES_PACING_STALL=ms: every 2 s the UI thread holds the renderer
     /// for that long (what a window drag / system menu does to the display) - the emulation should not notice.

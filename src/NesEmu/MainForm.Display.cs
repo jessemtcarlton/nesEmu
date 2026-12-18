@@ -8,6 +8,7 @@ public sealed partial class MainForm
 {
     readonly Dictionary<AspectMode, ToolStripMenuItem> _aspectItems = new();
     readonly Dictionary<FilterMode, ToolStripMenuItem> _filterItems = new();
+    readonly Dictionary<TvFrameStyle, ToolStripMenuItem> _tvFrameItems = new();
     readonly ToolStripMenuItem _ntscMergeItem = new("NTSC: blend alternate fields (as seen on a CRT)");
     readonly ToolStripMenuItem _curvatureItem = new("CRT: curved screen (Direct3D)");
     readonly ToolStripMenuItem _rendD3d = new("&Direct3D 11 (GPU shaders, vsync)"), _rendGdi = new("&GDI (CPU)");
@@ -49,8 +50,18 @@ public sealed partial class MainForm
         filter.DropDownItems.Add(_ntscMergeItem);
         _curvatureItem.Click += (_, _) => UpdateDisplay(o => o.CrtCurvature = !o.CrtCurvature);
         filter.DropDownItems.Add(_curvatureItem);
+        // TV frames belong to the CRT filter: picking one turns the CRT filter on
+        var tvFrame = new ToolStripMenuItem("&TV frame (CRT filter)");
+        foreach (var style in Enum.GetValues<TvFrameStyle>())
+        {
+            var st = style;
+            var it = new ToolStripMenuItem(TvFrame.Name(st), null, (_, _) => UpdateDisplay(o => { o.TvFrame = st; if (st != TvFrameStyle.None) o.Filter = FilterMode.Crt; }));
+            _tvFrameItems[st] = it;
+            tvFrame.DropDownItems.Add(it);
+        }
         view.DropDownItems.Add(aspect);
         view.DropDownItems.Add(filter);
+        view.DropDownItems.Add(tvFrame);
         view.DropDownItems.Add(new ToolStripMenuItem("&Display settings (overscan, scanlines)...", null, (_, _) => ShowDisplayDialog()));
         _fullscreenItem.Click += (_, _) => ToggleFullscreen();
         view.DropDownItems.Add(_fullscreenItem);
@@ -113,6 +124,7 @@ public sealed partial class MainForm
         var o = _display.Options;
         foreach (var (m, it) in _aspectItems) it.Checked = m == o.Aspect;
         foreach (var (m, it) in _filterItems) it.Checked = m == o.Filter;
+        foreach (var (m, it) in _tvFrameItems) it.Checked = m == o.TvFrame;
         _integer.Checked = o.IntegerScaling;
         _ntscMergeItem.Checked = o.NtscMergeFields;
         _curvatureItem.Checked = o.CrtCurvature;
@@ -155,8 +167,9 @@ public sealed partial class MainForm
     Size ScaledClientSize(int s)
     {
         var o = _display.Options;
-        int w = (int)Math.Round(o.CroppedWidth * DisplayGeometry.PixelAspect(o) * s);
-        return new Size(w, o.CroppedHeight * s + _menu.Height + _statusBar.Height);
+        int w = (int)Math.Round(o.CroppedWidth * DisplayGeometry.PixelAspect(o) * s), h = o.CroppedHeight * s;
+        (w, h) = TvFrame.ViewSizeFor(o.ActiveTvFrame, w, h); // room for the TV set around the picture
+        return new Size(w, h + _menu.Height + _statusBar.Height);
     }
 
     void ShowDisplayDialog()
