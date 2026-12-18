@@ -16,9 +16,9 @@ public sealed partial class Ppu
     /// <summary>When set, every pixel also records its 9-bit color index (emphasis&lt;&lt;6 | palette entry) in IndexBuffer (for the NTSC filter). Zero cost when off.</summary>
     [NonState] public bool CaptureIndices;
     [NonState] public readonly ushort[] IndexBuffer = new ushort[Width * Height];
-    /// <summary>Called at scanline 240 dot 0 (the point where Mesen 2 raises its endFrame event), mid-CPU-cycle; used by the differential-test harness. Null = no cost.</summary>
+    /// <summary>Called at scanline 240 dot 0 (the end-of-frame point the reference emulator of the diff harness uses), mid-CPU-cycle; used by the differential-test harness. Null = no cost.</summary>
     [NonState] public Action? FrameEndHook;
-    /// <summary>Called at scanline 241 dot 0 (where Mesen 2 polls input: its default InputScanline), mid-CPU-cycle; used by the differential-test harness to change pad state at the same point. Null = no cost.</summary>
+    /// <summary>Called at scanline 241 dot 0 (where the diff harness's reference emulator polls input by default), mid-CPU-cycle; used by the differential-test harness to change pad state at the same point. Null = no cost.</summary>
     [NonState] public Action? InputPollHook;
     /// <summary>Called when the sprite 0 hit flag gets set (scripts' spriteZeroHit event), mid-CPU-cycle. Null = no cost.</summary>
     [NonState] public Action? Sprite0Hook;
@@ -98,8 +98,8 @@ public sealed partial class Ppu
     public bool EmulateWarmup;
     /// <summary>
     /// Rendering enable as seen by the fetch/evaluation logic (_rend1) and by the scroll counters (_rend2): a $2001 write takes
-    /// effect for fetches one dot after the next dot and for the V increments/copies one dot later still (Mesen 2
-    /// `_renderingEnabled`/`_prevRenderingEnabled`). The pixel output's background/sprite enable bits act at once.
+    /// effect for fetches one dot after the next dot and for the V increments/copies one dot later still (a two-stage
+    /// enable pipeline). The pixel output's background/sprite enable bits act at once.
     /// </summary>
     bool _rend1, _rend2;
     int _ignoreVramRead;
@@ -126,9 +126,13 @@ public sealed partial class Ppu
     readonly byte[] _sec = new byte[32];
     /// <summary>Secondary OAM (32 bytes; scripts / viewers).</summary>
     public byte[] SecondaryOam => _sec;
-    int _secAddr, _sprAddrH, _sprAddrL, _overflowBug;
-    bool _spriteInRange, _oamCopyDone, _sprite0Added;
+    /// <summary>Secondary OAM address (0-$20; $20 = full/overflowed). Shared by the OAM2 clear (dots 1-64), evaluation, the
+    /// sprite fetches and OAM corruption.</summary>
+    int _secAddr;
+    /// <summary>The OAM read latch ("OAM buffer"): what a $2004 read returns while rendering (see ReadRegister).</summary>
     byte _oamCopyBuffer;
+    /// <summary>Result of the line's evaluation, published at dot 256: number of sprites found (0-8) and whether the sprite
+    /// that is treated as sprite 0 for hits is among them.</summary>
     int _evalCount;
     bool _evalSprite0;
 
@@ -245,7 +249,7 @@ public sealed partial class Ppu
             else
             {
                 // idle dot 0: the address bus carries the pattern address of the tile named by the dummy nametable fetches at
-                // the end of the previous line (Mesen 2 ProcessScanlineFirstCycle). $2007 writes during rendering see it;
+                // the end of the previous line (same as other cycle-accurate emulators). $2007 writes during rendering see it;
                 // an MMC3 sees the A12 blip (not on line 0 when the pre-render line's last dot was skipped).
                 ushort pa = (ushort)(((Ctrl & 0x10) << 8) | (_ntByte << 4) | (V >> 12));
                 if (_rend1) _busAddr = pa;
@@ -278,7 +282,7 @@ public sealed partial class Ppu
 
         if (_rdState != 0) DataReadEnd();
 
-        // end of the dot (Mesen 2 UpdateState order): rendering-enable pipeline, delayed $2006 V update, delayed $2007 increment.
+        // end of the dot: rendering-enable pipeline, delayed $2006 V update, delayed $2007 increment.
         // Common case (nothing changing, nothing pending) is two compares.
         bool r1 = _rend1;
         if (_rend2 != r1 || r1 != ((Mask & 0x18) != 0)) UpdateRenderEnable(sl);
@@ -290,12 +294,12 @@ public sealed partial class Ppu
     {
         if (_rend2 && !_rend1 && (sl < 240 || sl == _preLine))
         {
-            // rendering just turned off mid-frame: the PPU drives V onto the address bus again (Mesen 2 SetBusAddress in
-            // UpdateState), which an MMC3 sees as an A12 rise when fine Y is odd (Mega Man 5)
+            // rendering just turned off mid-frame: the PPU drives V onto the address bus again (as other
+            // cycle-accurate emulators model it), which an MMC3 sees as an A12 rise when fine Y is odd (Mega Man 5)
             _rend2 = false;
             _nes.Mapper.PpuAddressChanged((ushort)(V & 0x3FFF));
-            // disabling rendering during sprite evaluation (dots 65-256) bumps OAMADDR by one (Mesen 2 UpdateState, which applies
-            // it on the pre-render line too; Lemmings turns rendering off at pre-render dot ~190 and DMAs at OAMADDR 1 next)
+            // disabling rendering during sprite evaluation (dots 65-256) bumps OAMADDR by one (NESdev wiki "PPU sprite
+            // evaluation" notes OAMADDR corruption here; applied on the pre-render line too: Lemmings turns rendering off at pre-render dot ~190 and DMAs at OAMADDR 1 next)
             if (Dot >= 65 && Dot <= 256) OamAddr++;
         }
         else _rend2 = _rend1;
@@ -645,88 +649,13 @@ public sealed partial class Ppu
         }
         _sprCounting = 0xFF;
     }
-    void EvaluateSprites(int sl, int dot)
-    {
-        if (dot == 65)
-        {
-            _sprite0Added = false; _spriteInRange = false; _overflowBug = 0; _oamCopyDone = false;
-            _sprAddrH = (OamAddr >> 2) & 0x3F; _sprAddrL = OamAddr & 3;
-        }
-
-        if ((dot & 1) != 0)
-        {
-            _oamCopyBuffer = Oam[OamAddr];
-            return;
-        }
-
-        int height = (Ctrl & 0x20) != 0 ? 16 : 8;
-        if (_oamCopyDone)
-        {
-            _sprAddrH = (_sprAddrH + 1) & 0x3F;
-            _oamCopyBuffer = _sec[_secAddr & 0x1F];
-        }
-        else
-        {
-            bool inRange = sl >= _oamCopyBuffer && sl < _oamCopyBuffer + height;
-            if (!_spriteInRange && inRange) _spriteInRange = true;
-            if (_secAddr < 0x20)
-            {
-                // OAMADDR behaves as one 8-bit counter here (AccuracyCoin "Misaligned OAM behavior" / "Arbitrary Sprite Zero"):
-                //  Y byte in range: +1 (copy the sprite); not in range: +4 then & $FC (realigns a misaligned OAMADDR).
-                //  bytes 2-3: +1. X byte: the same range comparator runs on it; in range: +1 (stays misaligned),
-                //  not in range: +1 then & $FC (which can step back to an earlier address).
-                // The sprite found by the first comparison (dot 66) is "sprite 0" for hits, whatever its OAM index.
-                int addr = (_sprAddrH << 2) | _sprAddrL;
-                _sec[_secAddr] = _oamCopyBuffer;
-                if ((_secAddr & 3) == 0)
-                {
-                    if (_spriteInRange)
-                    {
-                        if (dot == 66) _sprite0Added = true;
-                        _secAddr++; addr++;
-                    }
-                    else addr = (addr + 4) & 0x1FC;
-                }
-                else
-                {
-                    _secAddr++;
-                    if ((_secAddr & 3) == 0) { _spriteInRange = false; addr = inRange ? addr + 1 : (addr + 1) & 0x1FC; }
-                    else addr++;
-                }
-                if (addr > 0xFF) _oamCopyDone = true; // wrapped past the end of OAM
-                _sprAddrH = (addr >> 2) & 0x3F; _sprAddrL = addr & 3;
-            }
-            else
-            {
-                _oamCopyBuffer = _sec[_secAddr & 0x1F];
-                if (_spriteInRange)
-                {
-                    Status |= 0x20;
-                    _sprAddrL++;
-                    if (_sprAddrL == 4) { _sprAddrH = (_sprAddrH + 1) & 0x3F; _sprAddrL = 0; }
-                    if (_overflowBug == 0) _overflowBug = 3;
-                    else
-                    {
-                        _overflowBug--;
-                        if (_overflowBug == 0) { _oamCopyDone = true; _sprAddrL = 0; }
-                    }
-                }
-                else
-                {
-                    _sprAddrH = (_sprAddrH + 1) & 0x3F;
-                    _sprAddrL = (_sprAddrL + 1) & 3;
-                    if (_sprAddrH == 0) _oamCopyDone = true;
-                }
-            }
-        }
-        OamAddr = (byte)((_sprAddrL & 3) | (_sprAddrH << 2));
-
-        if (dot == 256)
-        {
-            _evalSprite0 = _sprite0Added;
-            _evalCount = Math.Min((_secAddr + 3) >> 2, 8); // a sprite cut short by the end of OAM still counts
-        }
-    }
+    /// <summary>
+    /// Sprite evaluation, one call per dot 65-256 of a visible line while rendering is enabled (clean-room stub, see
+    /// docs/cleanroom/SPEC.md). Reads primary OAM through <see cref="OamAddr"/>, fills secondary OAM through _secAddr,
+    /// keeps _oamCopyBuffer as the $2004 read value, sets the sprite overflow flag (Status bit 5), and at dot 256 publishes
+    /// _evalCount / _evalSprite0.
+    /// </summary>
+    void EvaluateSprites(int sl, int dot) => throw new NotImplementedException("cleanroom: EvaluateSprites");
 
     /// <summary>
     /// OAM row corruption (AccuracyCoin "OAM Corruption", NESdev wiki "PPU OAM"): disabling rendering mid-line latches the
@@ -852,7 +781,7 @@ public sealed partial class Ppu
                 }
                 _sprAttr[slot] = (byte)attr;
                 _sprX[slot] = _fetchX;
-                // Mesen 2 fetches both sprite planes here (LoadSpriteTileInfo), leaving the high-plane address on the bus
+                // both sprite planes are fetched here (as other cycle-accurate emulators do), leaving the high-plane address on the bus
                 // for a $2007 write during the next two dots (Commando's late palette upload)
                 _busAddr = (ushort)(_sprAddr + 8);
                 break;
@@ -995,7 +924,7 @@ public sealed partial class Ppu
     /// (<see cref="RdDelay"/>) AccuracyCoin pins down, so the write lands at the same dot as the read: <see cref="WrDelay"/>
     /// dots after the register access here, and V is incremented at the end of that dot. With rendering off and V in palette
     /// space this is visible: the new colour (and the next address' colour) appear 5 pixels later than an immediate write
-    /// would show them (MesenCE 2.2 `_ppuMemoryDataWriteStateMachine`, commit eb334d9f).
+    /// would show them (MesenCE 2.2 models the same delayed write).
     /// </summary>
     int _wrDelay;
     byte _wrValue;
@@ -1113,7 +1042,7 @@ public sealed partial class Ppu
     /// <summary>
     /// Grayscale and emphasis act on the PPU's video output, which trails the pixel pipeline modelled here (pixel x at dot x+1)
     /// by two dots: a $2001 write after dot c already changes the pixels drawn at dots c-1 and c (x = c-2, c-1).
-    /// Same as Mesen 2 (`UpdateGrayscaleAndIntensifyBits`: pixels up to dot-3 keep the old bits).
+    /// Other cycle-accurate emulators use the same two-dot lag.
     /// </summary>
     void RecolorLastPixels()
     {

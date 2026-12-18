@@ -4,7 +4,8 @@ namespace NesCore;
 
 /// <summary>
 /// Ricoh 2A03 CPU core (NMOS 6502, binary-only ADC/SBC). Cycle accurate: every bus cycle goes through
-/// Nes.CpuRead/CpuWrite. Interrupt handling follows Mesen (PollInterrupts is called at the end of each cycle).
+/// Nes.CpuRead/CpuWrite. Interrupt detection (PollInterrupts, called by the bus at the end of each cycle) and dispatch are
+/// clean-room stubs, see docs/cleanroom/SPEC.md.
 /// </summary>
 public sealed class Cpu
 {
@@ -15,8 +16,6 @@ public sealed class Cpu
     /// <summary>Debugger aid: set to 1 (NMI) / 2 (IRQ) when an interrupt sequence ran; cleared by the debugger.</summary>
     [NonState] public byte IntrKind;
 
-    // interrupt state (Mesen style)
-    bool _prevNmiLine, _needNmi, _prevNeedNmi, _runIrq, _prevRunIrq;
     // helpers for unstable store opcodes
     byte _baseHi;
     bool _crossed;
@@ -54,8 +53,7 @@ public sealed class Cpu
     public void Reset(bool hard)
     {
         Jammed = false;
-        _needNmi = _prevNeedNmi = _runIrq = _prevRunIrq = false;
-        _prevNmiLine = false;
+        ResetInterrupts();
         if (hard) { A = X = Y = 0; SP = 0; P = 0x24; }
         else P |= FI;
         Rd(PC);
@@ -67,15 +65,25 @@ public sealed class Cpu
         P |= FI;
     }
 
-    public void PollInterrupts()
-    {
-        _prevNeedNmi = _needNmi;
-        bool nmi = _nes.NmiLine;
-        if (!_prevNmiLine && nmi) _needNmi = true;
-        _prevNmiLine = nmi;
-        _prevRunIrq = _runIrq;
-        _runIrq = _nes.IrqLine && (P & FI) == 0;
-    }
+    // ---------------------------------------------------------------- interrupts (clean-room stubs)
+
+    /// <summary>Clears the interrupt detection state (power on and reset).</summary>
+    void ResetInterrupts() => throw new NotImplementedException("cleanroom: ResetInterrupts");
+
+    /// <summary>Called by the bus at the end of every CPU cycle (after the PPU/APU/mapper have been clocked for it): samples
+    /// <see cref="Nes.NmiLine"/> and <see cref="Nes.IrqLine"/>.</summary>
+    public void PollInterrupts() => throw new NotImplementedException("cleanroom: PollInterrupts");
+
+    /// <summary>At the end of an instruction (not BRK): true when an NMI or IRQ must be serviced now.</summary>
+    bool InterruptPending() => throw new NotImplementedException("cleanroom: InterruptPending");
+
+    /// <summary>Called by BRK and the interrupt sequence at their vector-selection point (after the PCL push, before the status
+    /// push; NESdev "CPU interrupts": the vector is chosen after cycle 4): returns the
+    /// vector address to fetch ($FFFA for NMI, $FFFE otherwise) and acknowledges a taken NMI.</summary>
+    ushort SelectVector() => throw new NotImplementedException("cleanroom: SelectVector");
+
+    /// <summary>Called by a taken branch before its extra cycle(s); <paramref name="pageCross"/>: the branch crosses a page.</summary>
+    void OnBranchTaken(bool pageCross) => throw new NotImplementedException("cleanroom: OnBranchTaken");
 
     // ---------------------------------------------------------------- helpers
 
@@ -113,11 +121,11 @@ public sealed class Cpu
     void Branch(bool cond, ushort off)
     {
         if (!cond) return;
-        // a taken, non-page-crossing branch does not poll interrupts on its last cycle
-        if (_runIrq && !_prevRunIrq) _runIrq = false;
-        Rd(PC);
         ushort np = (ushort)(PC + (sbyte)off);
-        if ((np & 0xFF00) != (PC & 0xFF00)) Rd((ushort)((PC & 0xFF00) | (np & 0xFF)));
+        bool cross = (np & 0xFF00) != (PC & 0xFF00);
+        OnBranchTaken(cross);
+        Rd(PC);
+        if (cross) Rd((ushort)((PC & 0xFF00) | (np & 0xFF)));
         PC = np;
     }
 
@@ -190,8 +198,8 @@ public sealed class Cpu
         Rd(PC);
         Push((byte)(PC >> 8));
         Push((byte)PC);
-        ushort vec;
-        if (_needNmi) { _needNmi = false; vec = 0xFFFA; IntrKind = 1; } else { vec = 0xFFFE; IntrKind = 2; }
+        ushort vec = SelectVector();
+        IntrKind = vec == 0xFFFA ? (byte)1 : (byte)2;
         Push((byte)((P & ~FB) | FU));
         P |= FI;
         int lo = Rd(vec);
@@ -393,8 +401,7 @@ public sealed class Cpu
                 Rd(PC++);
                 Push((byte)(PC >> 8));
                 Push((byte)PC);
-                ushort vec;
-                if (_needNmi) { _needNmi = false; vec = 0xFFFA; } else vec = 0xFFFE;
+                ushort vec = SelectVector();
                 Push((byte)(P | FB | FU));
                 P |= FI;
                 int lo = Rd(vec);
@@ -415,6 +422,6 @@ public sealed class Cpu
                 Jammed = true; break;
         }
 
-        if (_prevRunIrq || _prevNeedNmi) Interrupt();
+        if (InterruptPending()) Interrupt();
     }
 }

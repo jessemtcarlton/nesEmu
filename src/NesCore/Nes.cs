@@ -10,8 +10,8 @@ public enum Region { Ntsc, Pal, Dendy }
 /// TIMING MODEL (NTSC): master clock = 21.477272 MHz. CPU cycle = 12 master clocks, PPU dot = 4 master clocks.
 /// Every call to CpuRead/CpuWrite is exactly ONE CPU cycle. The CPU must perform every bus access a real
 /// 6502 performs (including dummy reads/writes) and nothing else; time only advances through those calls.
-/// A cycle is split around the bus access (as in Mesen): for a read, the PPU is advanced 5 master clocks before
-/// the access and 7 after; for a write 7 before and 5 after. The APU and mapper are clocked once per cycle
+/// Each CPU cycle is bracketed by StartCycle / EndCycle, which advance the master clock (and catch the PPU up to it) around
+/// the bus access; see docs/cleanroom/SPEC.md for their contract. The APU and mapper are clocked once per cycle
 /// (at cycle start). At the end of every cycle the CPU samples its interrupt lines (Cpu.PollInterrupts).
 /// </summary>
 public sealed partial class Nes
@@ -42,7 +42,8 @@ public sealed partial class Nes
     long _ppuClock;
     /// <summary>Video/CPU timing standard. NTSC: CPU = 12 master clocks, PPU dot = 4. PAL: CPU = 16, PPU dot = 5 (3.2 dots per CPU cycle).</summary>
     public Region Region = Region.Ntsc;
-    int _ppuDiv = 4, _startClk = 6, _endClk = 6;
+    /// <summary>Master clocks per PPU dot (NTSC 4, PAL/Dendy 5). Set by <see cref="InitClocks"/>; read by <see cref="RunPpu"/>.</summary>
+    int _ppuDiv = 4;
     /// <summary>PPU/CPU phase alignment in master clocks (subtracted from the PPU target).</summary>
     public int PpuOffset = 1;
 
@@ -55,9 +56,6 @@ public sealed partial class Nes
     /// </summary>
     byte _internalBus;
 
-    // ---- DMA state (Mesen-style unified OAM/DMC DMA unit) ----
-    bool _needHalt, _needDummyRead, _spriteDmaTransfer, _dmcDmaRunning, _abortDmcDma;
-    byte _spriteDmaPage;
     /// <summary>Last $4016 write, applied to the controller ports at the end of the next APU get cycle.</summary>
     byte _out4016;
     bool _strobePending;
@@ -115,13 +113,19 @@ public sealed partial class Nes
         Apu.RefreshTables();
     }
 
-    /// <summary>After a state load: re-derive the non-state parts of the console model when the state's revisions/timing differ.</summary>
-    static (int PpuDiv, int StartClk, int EndClk) ClocksFor(Region r) => r switch
-    {
-        Region.Pal => (5, 8, 8),
-        Region.Dendy => (5, 7, 8),
-        _ => (4, 6, 6),
-    };
+    // ---- CPU cycle / master clock split (clean-room stubs, see docs/cleanroom/SPEC.md) ----
+
+    /// <summary>Sets the per-region clock dividers (<see cref="_ppuDiv"/> and the CPU cycle split) for <see cref="Region"/>.</summary>
+    void InitClocks() => throw new NotImplementedException("cleanroom: InitClocks");
+
+    /// <summary>True when the clock divider state matches <see cref="Region"/> (save-state validation).</summary>
+    bool ClocksAreConsistent() => throw new NotImplementedException("cleanroom: ClocksAreConsistent");
+
+    /// <summary>First part of a CPU cycle, before the bus access.</summary>
+    void StartCycle(bool forRead) => throw new NotImplementedException("cleanroom: StartCycle");
+
+    /// <summary>Second part of a CPU cycle, after the bus access.</summary>
+    void EndCycle(bool forRead) => throw new NotImplementedException("cleanroom: EndCycle");
 
     /// <summary>Checked after a save state is applied (states come from files and netplay hosts): clock dividers and the PPU
     /// position must be ones this console can be in. A state with, say, the PPU clock far ahead of the master clock made
@@ -130,10 +134,11 @@ public sealed partial class Nes
     {
         if (!Enum.IsDefined(Region)) return false;
         long lead = _ppuClock - MasterClock;
-        return (_ppuDiv, _startClk, _endClk) == ClocksFor(Region) && (uint)PpuOffset <= 16 && lead is >= -64 and <= 64
+        return ClocksAreConsistent() && (uint)PpuOffset <= 16 && lead is >= -64 and <= 64
             && Ppu.StateIsConsistent(Region) && Apu.StateIsConsistent();
     }
 
+    /// <summary>After a state load: re-derive the non-state parts of the console model when the state's revisions/timing differ.</summary>
     void AfterStateLoad(Region region, CpuRevision cpu, PpuRevision ppu)
     {
         if (region != Region || cpu != CpuRevision || ppu != PpuRevision) ApplyRevisionTraits();
@@ -146,10 +151,10 @@ public sealed partial class Nes
         LagCount = 0; LagFrame = false;
         MasterClock = 0;
         _ppuClock = 0;
-        // master clocks per CPU cycle: NTSC 12 (6+6), PAL 16 (8+8), Dendy 15 (7+8, as in Mesen 2); PPU dot: 4 / 5 / 5
-        (_ppuDiv, _startClk, _endClk) = ClocksFor(Region);
+        InitClocks();
         OpenBus = _internalBus = 0;
-        _needHalt = _needDummyRead = _spriteDmaTransfer = _dmcDmaRunning = _abortDmcDma = _strobePending = false;
+        _strobePending = false;
+        ResetDma();
         Mapper.Reset(true);
         Ppu.Reset(true);
         Apu.Reset(true);
@@ -159,7 +164,7 @@ public sealed partial class Nes
     /// <summary>Soft reset (reset button).</summary>
     public void Reset()
     {
-        _needHalt = _needDummyRead = _spriteDmaTransfer = _dmcDmaRunning = _abortDmcDma = false;
+        ResetDma();
         Mapper.Reset(false);
         Ppu.Reset(false);
         Apu.Reset(false);
@@ -236,7 +241,7 @@ public sealed partial class Nes
 
     public byte CpuRead(ushort addr)
     {
-        if (_needHalt) ProcessPendingDma(addr, false);
+        ProcessPendingDma(addr, false);
         StartCycle(true);
         byte v = ReadBus(addr);
         EndCycle(true);
@@ -247,7 +252,7 @@ public sealed partial class Nes
     /// <summary>Opcode fetch (first cycle of an instruction): the only read on which a PAL 2A07 starts a DMA.</summary>
     public byte CpuReadOpcode(ushort addr)
     {
-        if (_needHalt) ProcessPendingDma(addr, true);
+        ProcessPendingDma(addr, true);
         StartCycle(true);
         byte v = ReadBus(addr);
         EndCycle(true);
@@ -266,26 +271,14 @@ public sealed partial class Nes
     /// <summary>The current CPU cycle is a write (valid in <see cref="Mapper.CpuCycle"/>; J.Y. Company "CPU write" IRQ source).</summary>
     [NonState] public bool CycleIsWrite;
 
-    void StartCycle(bool forRead)
+    /// <summary>
+    /// The 2A03's OUT0 pin (controller strobe) only follows the $4016 register at the start of an APU "put" cycle (even
+    /// <see cref="CycleCount"/>), after the PPU has caught up to it. A 1-cycle $4016 pulse (DEC $4016) that is overwritten
+    /// before then never reaches the controllers (AccuracyCoin "Controller Strobing" 3/4). Called from StartCycle.
+    /// </summary>
+    void UpdateStrobePin()
     {
-        CycleIsWrite = !forRead;
-        MasterClock += forRead ? _startClk - 1 : _startClk + 1;
-        CycleCount++;
-        RunPpu();
-        // The 2A03's OUT0 pin (controller strobe) only follows the $4016 register at the start of an APU "put" cycle
-        // (even CycleCount, as in ProcessPendingDma / Apu.Step), after the PPU has caught up to it (Mesen 2 ProcessWrites
-        // in ProcessCpuClock). A 1-cycle $4016 pulse (DEC $4016) that is overwritten before then never reaches the
-        // controllers (AccuracyCoin "Controller Strobing" 3/4).
         if (_strobePending && (CycleCount & 1) == 0) { _strobePending = false; StrobePorts(_out4016); }
-        Mapper.CpuCycle();
-        Apu.Step();
-    }
-
-    void EndCycle(bool forRead)
-    {
-        MasterClock += forRead ? _endClk + 1 : _endClk - 1;
-        RunPpu();
-        Cpu.PollInterrupts();
     }
 
     void RunPpu()
@@ -346,12 +339,7 @@ public sealed partial class Nes
         else if (addr < 0x4000) Ppu.WriteRegister(addr, value);
         else if (addr < 0x4020)
         {
-            if (addr == 0x4014)
-            {
-                _spriteDmaPage = value;
-                _spriteDmaTransfer = true;
-                _needHalt = true;
-            }
+            if (addr == 0x4014) StartOamDma(value);
             else if (addr == 0x4016)
             {
                 _out4016 = value; _strobePending = true; // reaches the ports at the start of the next put cycle (StartCycle)
@@ -407,195 +395,29 @@ public sealed partial class Nes
     }
 
     // =====================================================================================
-    //  DMA (OAM $4014 and DMC sample fetch). Halts the CPU on its next read cycle.
+    //  DMA (OAM $4014 and DMC sample fetch): clean-room stubs, see docs/cleanroom/SPEC.md.
     // =====================================================================================
 
-    /// <summary>Called by the APU when the DMC sample buffer is empty and bytes remain.</summary>
-    public void StartDmcDma()
-    {
-        _dmcDmaRunning = true;
-        _needDummyRead = true;
-        _needHalt = true;
-    }
+    /// <summary>Clears all DMA state (power on and reset button).</summary>
+    void ResetDma() => throw new NotImplementedException("cleanroom: ResetDma");
 
-    /// <summary>Called by the APU when DMC is disabled via $4015 while a DMA may be pending.</summary>
-    public void StopDmcDma()
-    {
-        if (_dmcDmaRunning)
-        {
-            if (_needHalt)
-            {
-                _dmcDmaRunning = false;
-                _needDummyRead = false;
-                _needHalt = false;
-            }
-            else
-            {
-                _abortDmcDma = true;
-            }
-        }
-    }
+    /// <summary>$4014 write (called from the write cycle itself): schedules an OAM DMA from page <paramref name="page"/>.</summary>
+    void StartOamDma(byte page) => throw new NotImplementedException("cleanroom: StartOamDma");
 
-    /// <summary>
-    /// A DMA unit read (DMC sample byte or OAM DMA source byte). AccuracyCoin "APU Register Activation", "DMC DMA Bus
-    /// Conflicts", "Internal Data Bus" (behaviour as modelled by Mesen):
-    ///  * normally the external bus is read; nothing drives it at $4000-$401F, so those read as open bus;
-    ///  * with the CPU halted on a $4000-$401F read, register $4000 | (addr &amp; $1F) is also selected:
-    ///    $4015: the OAM DMA copies the status byte (bit 5 open bus, which also becomes the bus value); for the DMC
-    ///    the status read only clears the frame IRQ and the sample byte comes from the external bus;
-    ///    $4016/$4017 clock the controller, whose bits 0-4 replace the external byte's (bits 5-7 stay open bus);
-    ///    reading the same port register twice in a row does not clock it again (NES behaviour).
-    /// </summary>
-    byte DmaRead(ushort addr, bool internalRegs, ref ushort prevRead, bool dmc)
-    {
-        if (!internalRegs)
-        {
-            prevRead = addr;
-            if ((addr & 0xFFE0) == 0x4000) return OpenBus;
-            return ReadBus(addr);
-        }
-        ushort reg = (ushort)(0x4000 | (addr & 0x1F));
-        byte v;
-        switch (reg)
-        {
-            case 0x4015:
-            {
-                byte st = (byte)((Apu.ReadStatus() & 0xDF) | (OpenBus & 0x20));
-                v = dmc ? ReadBus(addr) : (OpenBus = st);
-                break;
-            }
-            case 0x4016:
-            case 0x4017:
-            {
-                if (prevRead == reg) { v = OpenBus; break; }
-                byte port = ReadPort(reg - 0x4016, false);
-                byte ext = addr == reg ? OpenBus : ReadBus(addr);
-                v = (byte)((ext & 0xE0) | (port & 0x1F));
-                OpenBus = v;
-                break;
-            }
-            default:
-                v = (addr & 0xFFE0) == 0x4000 ? OpenBus : ReadBus(addr);
-                break;
-        }
-        prevRead = reg;
-        return v;
-    }
+    /// <summary>Called by the APU when the DMC needs a sample byte (buffer empty, bytes remaining).</summary>
+    public void StartDmcDma() => throw new NotImplementedException("cleanroom: StartDmcDma");
 
-    void DmaCycleStart()
-    {
-        if (_abortDmcDma)
-        {
-            _dmcDmaRunning = false;
-            _abortDmcDma = false;
-            _needDummyRead = false;
-            _needHalt = false;
-        }
-        else if (_needHalt) _needHalt = false;
-        else if (_needDummyRead) _needDummyRead = false;
-        StartCycle(true);
-    }
+    /// <summary>Called by the APU when a requested DMC fetch is cancelled ($4015 disable or implicit abort landing).</summary>
+    public void StopDmcDma() => throw new NotImplementedException("cleanroom: StopDmcDma");
 
-    /// <summary>CycleCount when the last DMA finished halting the CPU; the halted read then runs as cycle DmaEndCycle + 1.</summary>
+    /// <summary>CycleCount of the last cycle in which a DMA held the CPU halted; the halted read then runs as cycle
+    /// DmaEndCycle + 1 (read by the CPU's SHA/SHX/SHY/SHS emulation). -1 = none yet.</summary>
     internal long DmaEndCycle = -1;
 
     /// <summary>
-    /// On PAL (2A07) a pending DMA only halts the CPU when it fetches an opcode (or starts an interrupt sequence),
-    /// so the halt/dummy reads never hit $4016/$4017 or $2007 in the middle of an instruction (no DMC bit deletions
-    /// on PAL). Same model as Mesen 2.
+    /// Called before every CPU read cycle (<paramref name="opcodeFetch"/>: the read is an opcode fetch, or the first read of an
+    /// interrupt sequence on PAL). Runs any pending DMA, halting the CPU on this read, then returns; the caller then performs
+    /// the read itself as a normal cycle. Must return immediately (cheaply) when no DMA is pending.
     /// </summary>
-    internal void ProcessPendingDma(ushort readAddress, bool opcodeFetch)
-    {
-        if (!_needHalt) return;
-        if (Region == Region.Pal && !opcodeFetch) return;
-        ProcessPendingDmaCore(readAddress);
-        DmaEndCycle = CycleCount;
-    }
-
-    void ProcessPendingDmaCore(ushort readAddress)
-    {
-        // If the CPU is halted while its address bus is in $4000-$401F, the 2A03's internal APU/IO registers stay
-        // selected (decoded from the low 5 address bits) during every DMA read: see DmaRead.
-        bool internalRegs = (readAddress & 0xFFE0) == 0x4000;
-        ushort prevRead = readAddress;
-        // A DMC fetch that will hit the same port register the CPU is reading keeps /OE active the whole time,
-        // so the halt-cycle read does not clock the controller separately.
-        bool skipHaltRead = internalRegs && _dmcDmaRunning && (readAddress == 0x4016 || readAddress == 0x4017)
-            && ((Apu.DmcReadAddress ^ readAddress) & 0x1F) == 0;
-
-        bool portRead = readAddress == 0x4016 || readAddress == 0x4017;
-
-        // Halt cycle: the CPU's pending read is performed (and ignored). When the DMC DMA was aborted and the CPU
-        // is about to read $4016/$4017, the controllers see that read only once (NES/AV Famicom; Mesen 2 does the same).
-        _needHalt = false;
-        StartCycle(true);
-        if (!skipHaltRead && !(_abortDmcDma && portRead)) ReadBus(readAddress);
-        EndCycle(true);
-        if (_abortDmcDma)
-        {
-            _dmcDmaRunning = false;
-            _abortDmcDma = false;
-            if (!_spriteDmaTransfer)
-            {
-                // DMC DMA cancelled and no OAM DMA about to start: stop processing DMA entirely
-                _needDummyRead = false;
-                return;
-            }
-        }
-
-        ushort spriteDmaCounter = 0;
-        byte spriteReadAddr = 0;
-        byte readValue = 0;
-        bool skipDummyReads = portRead;
-
-        while (_dmcDmaRunning || _spriteDmaTransfer)
-        {
-            bool getCycle = (CycleCount & 1) == 0;
-            if (getCycle)
-            {
-                if (_dmcDmaRunning && !_needHalt && !_needDummyRead)
-                {
-                    DmaCycleStart();
-                    byte ib = _internalBus; // the DMC fetch only drives the external bus
-                    readValue = DmaRead(Apu.DmcReadAddress, internalRegs, ref prevRead, true);
-                    _internalBus = ib;
-                    EndCycle(true);
-                    _dmcDmaRunning = false;
-                    _abortDmcDma = false;
-                    Apu.SetDmcReadBuffer(readValue);
-                }
-                else if (_spriteDmaTransfer)
-                {
-                    DmaCycleStart();
-                    readValue = DmaRead((ushort)(_spriteDmaPage * 0x100 + spriteReadAddr), internalRegs, ref prevRead, false);
-                    EndCycle(true);
-                    spriteReadAddr++;
-                    spriteDmaCounter++;
-                }
-                else
-                {
-                    DmaCycleStart();
-                    if (!skipDummyReads) ReadBus(readAddress);
-                    EndCycle(true);
-                }
-            }
-            else
-            {
-                if (_spriteDmaTransfer && (spriteDmaCounter & 1) != 0)
-                {
-                    DmaCycleStart();
-                    WriteBus(0x2004, readValue);
-                    EndCycle(true);
-                    spriteDmaCounter++;
-                    if (spriteDmaCounter == 0x200) _spriteDmaTransfer = false;
-                }
-                else
-                {
-                    DmaCycleStart();
-                    if (!skipDummyReads) ReadBus(readAddress);
-                    EndCycle(true);
-                }
-            }
-        }
-    }
+    internal void ProcessPendingDma(ushort readAddress, bool opcodeFetch) => throw new NotImplementedException("cleanroom: ProcessPendingDma");
 }

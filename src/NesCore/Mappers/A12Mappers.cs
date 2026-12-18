@@ -77,29 +77,26 @@ public sealed class MapperTc0190 : A12IrqMapper
 }
 
 /// <summary>
-/// Tengen RAMBO-1 (mapper 64), including the CPU-cycle IRQ mode (clock every 4 CPU cycles).
-/// The /IRQ output lags the counter reaching zero: by 2 CPU cycles after an A12 clock, 1 after a CPU-mode clock
-/// (as in Mesen 2; Klax and Skull &amp; Crossbones depend on it). Switching from CPU to A12 mode lets one more
-/// prescaler clock through ("more than four CPU cycles before the switch takes place", FHorse).
+/// Tengen RAMBO-1 (mapper 64): banking here; the IRQ counter (A12 and CPU-cycle modes, $C000-$E001) is a clean-room stub,
+/// see docs/cleanroom/SPEC.md.
 /// </summary>
 public class Mapper064 : A12IrqMapper
 {
     readonly int[] _r = new int[16];
-    int _cmd, _prescaler, _irqDelay;
-    bool _cycleMode, _forceClock;
+    int _cmd;
     /// <summary>Raw CHR bank number of each 1KB PPU slot (mapper 158 takes CIRAM A10 from bit 7).</summary>
     protected readonly int[] ChrReg = new int[8];
 
     public Mapper064(Nes nes, Cartridge cart) : base(nes, cart)
     {
-        // power-on registers are all zero (Mesen 2 Rambo1::InitMapper; Alien Syndrome (158) never writes R2-R5 before its
-        // status bar is shown, so they must read as bank 0 there)
+        // power-on registers are all zero (Alien Syndrome (158) never writes R2-R5 before its status bar is shown, so they
+        // must read as bank 0 there)
         PrgRamEnabled = false;
         Update();
     }
     public override string Name => "Tengen RAMBO-1";
-    protected override bool A12ClocksCounter => !_cycleMode;
-    protected override int A12MinLowDots => 30;
+    protected override bool A12ClocksCounter => throw new NotImplementedException("cleanroom: Mapper064.A12ClocksCounter");
+    protected override int A12MinLowDots => throw new NotImplementedException("cleanroom: Mapper064.A12MinLowDots");
 
     protected override void WriteReg(ushort addr, byte value)
     {
@@ -108,34 +105,18 @@ public class Mapper064 : A12IrqMapper
             case 0x8000: _cmd = value; Update(); break;
             case 0x8001: _r[_cmd & 0xF] = value; Update(); break;
             case 0xA000: MirrorHv((value & 1) != 0); break;
-            case 0xC000: IrqLatch = value; break;
-            case 0xC001:
-                if (_cycleMode && (value & 1) == 0) _forceClock = true;
-                _cycleMode = (value & 1) != 0;
-                if (_cycleMode) _prescaler = 0;
-                IrqReload = true;
-                break;
-            case 0xE000: IrqEnabled = false; IrqPending = false; break;
-            case 0xE001: IrqEnabled = true; break;
+            default: WriteIrqReg((ushort)(addr & 0xE001), value); break; // $C000, $C001, $E000, $E001
         }
     }
 
-    public override void CpuCycle()
-    {
-        if (_irqDelay > 0 && --_irqDelay == 0) IrqPending = true;
-        if (!_cycleMode && !_forceClock) return;
-        if (++_prescaler >= 4) { _prescaler = 0; _forceClock = false; Clock(1); }
-    }
+    /// <summary>IRQ register write; <paramref name="reg"/> is $C000, $C001, $E000 or $E001.</summary>
+    void WriteIrqReg(ushort reg, byte value) => throw new NotImplementedException("cleanroom: Mapper064.WriteIrqReg");
 
-    protected override void ClockIrq() => Clock(2);
+    /// <summary>Once per CPU cycle (Nes.StartCycle, before the APU).</summary>
+    public override void CpuCycle() => throw new NotImplementedException("cleanroom: Mapper064.CpuCycle");
 
-    void Clock(int irqDelay)
-    {
-        if (IrqReload) { IrqCounter = IrqLatch <= 1 ? IrqLatch : IrqLatch + 1; IrqReload = false; }
-        else if (IrqCounter == 0) IrqCounter = IrqLatch;
-        else IrqCounter--;
-        if (IrqCounter == 0 && IrqEnabled) _irqDelay = irqDelay;
-    }
+    /// <summary>A filtered A12 rise (only while <see cref="A12ClocksCounter"/>).</summary>
+    protected override void ClockIrq() => throw new NotImplementedException("cleanroom: Mapper064.ClockIrq");
 
     void Update()
     {

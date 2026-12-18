@@ -24,8 +24,6 @@ public sealed partial class Apu
 
     /// <summary>Noise channel mode flag as last written (always false on a letterless RP2A03; tests/viewers).</summary>
     public bool NoiseShortMode => _noise.Mode;
-    /// <summary>CPU cycles since the frame counter's sequence (re)started (tests).</summary>
-    public int FrameCounterCycle => _fcCycle;
 
     /// <summary>Attach to record per-channel levels (debug viewers). Null = no cost.</summary>
     public AudioTap? Tap { get => _tap; set { _tap = value; _slowMix = _tap != null || _muteMask != 0; } }
@@ -103,7 +101,7 @@ public sealed partial class Apu
 
     /// <summary>One-line frame counter / enable summary.</summary>
     public string FrameCounterText() =>
-        $"frame counter {(_fcMode == 0 ? "4-step" : "5-step")}{(_fcInhibit ? " irq-inhibit" : "")}  $4015 {Status():X2}";
+        $"frame counter {(FrameCounterFiveStep ? "5-step" : "4-step")}{(FrameIrqInhibit ? " irq-inhibit" : "")}  $4015 {Status():X2}";
 
     /// <summary>Multi-line text of all channel state (shared by the viewers).</summary>
     public string DescribeText()
