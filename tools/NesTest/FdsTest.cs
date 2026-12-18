@@ -6,7 +6,7 @@ using NesCore.Mappers;
 /// <summary>
 /// Famicom Disk System tests.
 ///   fdstest                                   synthetic tests (parser/converter, mini-BIOS disk read+write, timer IRQ, audio pitch)
-///   fdstest scan <dir|file.fds>... [--bios <bios.rom|.nes>] [--frames N] [--out sheet.png] [--cols N] [--press hex@from-to]... [--side n@frame]...
+///   fdstest scan &lt;dir|file.fds&gt;... [--bios &lt;bios.rom|.nes&gt;] [--frames N] [--out sheet.png] [--cols N] [--press hex@from-to]... [--side n@frame]...
 ///                                             boots disks with a real BIOS and writes a contact sheet (half-size screenshots)
 /// </summary>
 static class FdsTest
@@ -84,7 +84,7 @@ static class FdsTest
         return b;
     }
     /// <summary>Compact side: info, file count, then the files {size}.</summary>
-    static byte[] MakeSide(int side, params int[] sizes)
+    internal static byte[] MakeSide(int side, params int[] sizes)
     {
         var s = new byte[FdsDisk.SideSize];
         int p = 0;
@@ -171,7 +171,7 @@ static class FdsTest
         return nes;
     }
 
-    static byte[] IdleBios() => new Asm().L("r").Sei().L("l").Jmp("l").Build("r");
+    internal static byte[] IdleBios() => new Asm().L("r").Sei().L("l").Jmp("l").Build("r");
 
     /// <summary>Reads block 1..4 through the BIOS-less register interface by polling.</summary>
     static Asm ReadHeader(Asm a)
@@ -458,7 +458,7 @@ static class FdsTest
                 var nes = new Nes();
                 nes.LoadCartridge(Cartridge.Load(nes, files[n]));
                 var fm = (FdsMapper)nes.Mapper;
-                int bytesRead = 0; long distinct = 0;
+                long distinct = 0;
                 for (int f = 0; f < frames; f++)
                 {
                     byte b = 0;
@@ -467,12 +467,13 @@ static class FdsTest
                     foreach (var s in sides) if (s.frame == f) { if (s.side < 0) fm.Eject(); else fm.SwitchSide(s.side); }
                     nes.RunFrame();
                 }
+                var fdsSides = nes.Cart!.FdsSides!;
                 if (text) { var hx = new StringBuilder(); for (int x = 0; x < 32; x++) hx.Append(nes.Mapper.PpuRead((ushort)(0x2000 + 3 * 32 + x)).ToString("X2") + " "); Console.WriteLine("    row3: " + hx); }
                 if (text) for (int y = 0; y < 30; y++) { var sb = new StringBuilder(); for (int x = 0; x < 32; x++) { int t = nes.Mapper.PpuRead((ushort)(0x2000 + y * 32 + x)); sb.Append(t >= 0x20 && t < 0x7F ? (char)t : (char)32); } if (sb.ToString().Trim().Length > 0) Console.WriteLine("    | " + sb.ToString().TrimEnd()); }
-                if (exportDir != null && fm.DiskModified) { Directory.CreateDirectory(exportDir); var img = fm.ExportImage(); File.WriteAllBytes(Path.Combine(exportDir, name), img); int rs1 = FdsDisk.RawSizeFor(nes.Cart!.FdsSides!); var orig = FdsDisk.Join(nes.Cart.FdsSides.Select(sd => FdsDisk.FromRaw(FdsDisk.ToRaw(sd, rs1, null), 0, rs1)).ToArray(), true); int diff = 0; for (int q = 0; q < img.Length; q++) if (img[q] != orig[q]) diff++; Console.WriteLine($"    exported {name}: {diff} bytes differ from the original"); var hist = new int[(img.Length + 4095) / 4096]; for (int q = 0; q < img.Length; q++) if (img[q] != orig[q]) hist[q / 4096]++; Console.WriteLine("    per-4K diffs: " + string.Join(" ", hist)); }
+                if (exportDir != null && fm.DiskModified) { Directory.CreateDirectory(exportDir); var img = fm.ExportImage(); File.WriteAllBytes(Path.Combine(exportDir, name), img); int rs1 = FdsDisk.RawSizeFor(fdsSides); var orig = FdsDisk.Join(fdsSides.Select(sd => FdsDisk.FromRaw(FdsDisk.ToRaw(sd, rs1, null), 0, rs1)).ToArray(), true); int diff = 0; for (int q = 0; q < img.Length; q++) if (img[q] != orig[q]) diff++; Console.WriteLine($"    exported {name}: {diff} bytes differ from the original"); var hist = new int[(img.Length + 4095) / 4096]; for (int q = 0; q < img.Length; q++) if (img[q] != orig[q]) hist[q / 4096]++; Console.WriteLine("    per-4K diffs: " + string.Join(" ", hist)); }
                 var fb = nes.Ppu.FrameBuffer;
                 distinct = fb.Distinct().Count();
-                int rtLost = 0; { int rs0 = FdsDisk.RawSizeFor(nes.Cart!.FdsSides!); foreach (var sd in nes.Cart.FdsSides) { var rr = FdsDisk.ToRaw(sd, rs0, null); var bk = FdsDisk.FromRaw(rr, 0, rs0); for (int q = 0; q < sd.Length; q++) if (sd[q] != bk[q]) rtLost++; } }
+                int rtLost = 0; { int rs0 = FdsDisk.RawSizeFor(fdsSides); foreach (var sd in fdsSides) { var rr = FdsDisk.ToRaw(sd, rs0, null); var bk = FdsDisk.FromRaw(rr, 0, rs0); for (int q = 0; q < sd.Length; q++) if (sd[q] != bk[q]) rtLost++; } }
                 Console.WriteLine($"{n,3} {name,-60} PC={nes.Cpu.PC:X4} colors={distinct,3} side={fm.CurrentSide} modified={fm.DiskModified} roundtripLoss={rtLost}");
                 int ox = (n % cols) * w, oy = (n / cols) * h;
                 for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) sheet[(oy + y) * cols * w + ox + x] = fb[(y * 2) * 256 + x * 2];

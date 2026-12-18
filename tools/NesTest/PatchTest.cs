@@ -16,7 +16,7 @@ static class PatchTest
         catch (InvalidDataException ex) { return contains == null || ex.Message.Contains(contains, StringComparison.OrdinalIgnoreCase); }
     }
 
-    static byte[] MakeRom(int n, int seed)
+    internal static byte[] MakeRom(int n, int seed)
     {
         var r = new byte[n];
         var rng = new Random(seed);
@@ -127,7 +127,7 @@ static class PatchTest
     }
 
     // ------------------------------------------------------------------ UPS
-    static byte[] BuildUps(byte[] inp, byte[] outp)
+    internal static byte[] BuildUps(byte[] inp, byte[] outp)
     {
         var p = new List<byte>("UPS1"u8.ToArray());
         PutVar(p, (ulong)inp.Length); PutVar(p, (ulong)outp.Length);

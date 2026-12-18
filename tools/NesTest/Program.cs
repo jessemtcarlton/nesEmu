@@ -7,6 +7,8 @@ using NesCore;
 //   NesTest blargg <rom-or-dir>... [--frames N] [--shots <dir>]   (blargg $6000 protocol; dirs searched recursively)
 //   NesTest shot <rom> <frames> <out.png> [--hold <buttons>@<frame>]
 //   NesTest frames <rom> <frames>                                   (speed benchmark)
+//   NesTest fuzz [--seed N] [--iters N] [--secs N] [--jobs N] [--only a,b] [--out dir]   (mutation fuzzer for every file/packet parser, see FuzzTest.cs)
+//   NesTest leaktest [dir] [--rounds N] [--max N]                   (load/run/state/movie/rewind every ROM repeatedly; heap and handles must not grow)
 //   NesTest shot <rom> <frames> <out.png> [input options, see InputOpts.cs]; inputtest   (controller devices)
 //   NesTest wav <rom> <seconds> <out.wav> [--press <hex>@<from>-<to>]...   (render audio to a 16-bit mono WAV)
 //   NesTest audiotest                                               (poke expansion-audio chips, check frequencies)
@@ -80,6 +82,8 @@ return args.Length == 0 ? Usage() : args[0] switch
     "movietest" => MovieTest.Run(args),
     "netplaytest" => NetplayTest.Run(args),
     "rollbacktest" => RollbackTest.Run(args),
+    "fuzz" => FuzzTest.Run(args),
+    "leaktest" => LeakTest.Run(args),
     "luatest" => LuaTest.Run(args),
     "luashot" => LuaTest.Shot(args),
     "pacingsim" => PacingSim.Run(args),
