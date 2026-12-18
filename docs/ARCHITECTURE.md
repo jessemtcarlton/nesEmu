@@ -1,0 +1,158 @@
+# Architecture
+
+How the code is organised, what may depend on what, where that's not true yet, and the plan to get there. House rules for
+writing code are in [STYLE.md](STYLE.md).
+
+## Projects
+
+| Project | What it is | Size |
+|---|---|---|
+| `src/NesCore` | The console and everything that isn't about a platform: chips, mappers, cartridges and file formats, save states, movies, netplay, rewind/run-ahead, debugger, cheats, HD packs, NSF player, Lua, RetroAchievements, library index, save sync, pacing maths. No UI and no OS calls (except file I/O). | ~33k lines |
+| `src/NesEmu` | Windows front end: WinForms, Direct3D 11 presentation, WASAPI/waveOut audio, Raw Input/XInput, every dialog and viewer. | ~21k lines |
+| `src/NesAndroid` | Android front end: activities, GLES presentation, AudioTrack, gamepads and touch, SAF storage. | ~12k lines |
+| `tools/NesTest` | Headless test runner: one command per feature, test-ROM suites, baselines, fuzzer, tools (scoreboard, diff against Mesen). Links a few plain-C# front-end files (`Settings.cs`, `InputMap.cs`) to test them. | ~28k lines |
+
+Both front ends reference `NesCore` only. `NesTest` references `NesCore` and links individual front-end files that have no
+UI types in them.
+
+## Layers inside NesCore
+
+```
+ ┌──────────────────────────────────────────────────────────────────────────────────────┐
+ │ Services (may use everything below; nothing below uses them)                          │
+ │  Scripting (Lua)   Achievements (+Rcheevos port)   Netplay   Tas   Library   Sync      │
+ │  RunAhead  Rewind  Movie  Debugger/Cdl/Symbols/DebugExpr  RamSearch  Osd  Pacing       │
+ ├──────────────────────────────────────────────────────────────────────────────────────┤
+ │ Media and formats                                                                     │
+ │  Cartridge (iNES/NES2/UNIF/FDS/NSF/zip)  RomPatcher  GameDb  FdsDisk  Nsf/*            │
+ │  SaveState + StateFormat   HdPacks/*   Display/* (palettes, NTSC filter, PNG, shaders) │
+ ├──────────────────────────────────────────────────────────────────────────────────────┤
+ │ Console                                                                               │
+ │  Nes (bus, clock, DMA)  Cpu  Ppu  Apu  Mapper + Mappers/*  Audio/* (expansion chips)  │
+ │  Controller / InputDevices / Zapper / VsSystem   ConsoleRevision                        │
+ └──────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Dependency rules
+
+1. **The console layer depends on nothing above it.** `Nes`, `Cpu`, `Ppu`, `Apu` and mappers know about each other and about
+   expansion audio, nothing else. Extras that must reach into the frame loop (debugger, cheats, Lua, HD capture) do it through
+   a narrow hook the console owns (`IBusHooks`, `Nes.AttachDebugger`, a nullable field checked once per access or frame).
+2. **Formats** may use the console types they build (`Cartridge` makes a `Mapper`), never services.
+3. **Services** use the console and formats, never each other's internals. Two services that need each other talk through the
+   host (`EmulatorHost`) or a small interface.
+4. **Front ends** use NesCore; NesCore never calls back into a front end except through events or an interface the
+   front end implements (`LuaHost` environment, `INetplayTransport`, `AchievementSession` callbacks).
+5. **Code that both front ends need is in NesCore.** A front end's `EmulatorHost.<Feature>.cs` should be glue: threads,
+   locks, UI notifications, platform storage. It shouldn't hold rules.
+6. Everything reachable from `Nes` is save-state data unless it is `[NonState]` (STYLE.md, Save states). A service object
+   hanging off `Nes` therefore has to be `[NonState]`.
+
+### Where the code breaks the rules today
+
+| Coupling | Where | Why it matters |
+|---|---|---|
+| Console → HD packs | `Ppu.Hd.cs` uses `NesCore.HdPacks` (capture of tile/palette per pixel); `Nes.HdAudio` field; `Apu.HdMix` | Ppu↔HdPacks is a cycle; HD audio is a service object living on the console. Works, but the PPU can't be built or tested without HD packs. |
+| Console → services | `Nes.Cheats`, `Nes.Watch` (and `Cheats.Watch = Watch` in the constructor), `Nes.Debugger`, `Cpu.IntrKind`, `CdlHook` | Debugger and cheats are compiled into the bus path. The bus checks are cheap (one null check), but the console types know service types. |
+| Single-slot hooks | `Nes.Hooks` (Lua, TAS editor save and restore it), `Apu.Tap` (audio viewer and NSF player both set it), `Ppu.FrameEndHook` / `InputPollHook` (tests) | Two users of one slot silently take it from each other. The TAS editor and Lua work around this by save/restore. |
+| Lag counting in `Nes.RunFrame` | `Nes.Lag.cs` | A TAS/movie concept in the console; harmless, but it should be documented as console-level "input was polled this frame". |
+| `Apu.DiscardOutput` | set by rewind/run-ahead/rollback | A service flag on a chip. Fine as long as only the host sets it. |
+
+None of these are wrong in behaviour; they make the core harder to reuse and test. They are steps 6-8 of the plan.
+
+## Front ends
+
+Both front ends are built around one `EmulatorHost` (partial class, one file per feature) that owns the `Nes`, the
+emulation thread and the locks (`EmuLock`, `FrontLock`; see STYLE.md, Threads), plus a main window/activity split the same way
+(`MainForm.<Feature>.cs`, `MainActivity.<Feature>.cs`).
+
+| Desktop | Android | Content |
+|---|---|---|
+| `EmulatorHost.cs` (loop, frame, present) | `EmulatorHost.cs` | the frame loop |
+| `EmulatorHost.Movie.cs` | `EmulatorHost.Movie.cs` | movies + netplay glue |
+| `EmulatorHost.Battery/Cheats/Fds/HdPack/Nsf/Rewind/RunAhead/Tas/RamSearch/Achievements/Lua/Console/Display/Pacing.cs` | same names | one feature each |
+
+### Drift between the two hosts
+
+Found by comparing the pairs line by line. **Fixed** means fixed in this change.
+
+| Behaviour | Desktop | Android | Status |
+|---|---|---|---|
+| Frame advance runs the per-frame bookkeeping (movie lag log, `Lua.AfterFrame`, achievements, `FramesRun`, FDS timing) | yes (same loop) | `StepFrame` ran a bare `RunFrame`; also stepped during netplay | **Fixed** (Android now does the same bookkeeping and refuses in netplay) |
+| FDS disk side state | `CurrentSide`, -1 while a swap is pending; "next side" command | `PendingSide`; no "next side"; `FdsTick` also on unfinished (run-ahead) frames | open, step 2 |
+| HD pack load | rejects packs with no tiles and no audio | accepts them | open, step 3 |
+| HD capture after a state load | `HdValid = false` | `_hd.Capture.Valid = false` | same effect, different code; step 3 |
+| Achievements "reset required" | stops TAS editor, not Lua | stops Lua | open, step 5 |
+| Hardcore refusal message | `HardcoreBlocks` → `NotifyBlocked` | skips `NotifyBlocked` | open, step 5 |
+| Save-state slot that is empty | throws (shown as error) | returns false (silent) | open, step 1 |
+| Battery/save file names from ROM names | not sanitised in `RomNameFor`; the same sanitiser is copied 4× elsewhere | sanitised | open, step 1 (changing desktop names would move existing saves: needs a migration) |
+| "A newer battery was downloaded" check | only on "Sync now" | on every sync | open, step 4 |
+| Lua environment | has `ReadModule`, `Movie` | lacks both | open (Lua files are being changed by other work) |
+| Front-buffer copy under `FrontLock` | the same `BlockCopy` + extras pattern written out 7× | once | open, step 9 |
+
+## Refactoring plan
+
+Ordered by value for risk. Every step is behaviour-preserving for the console (the cycle-exact suites must not move) and
+has a stated proof. "Tests" always includes building all three projects with zero warnings.
+
+| # | Step | What moves where | Risk | Proof it changed nothing |
+|---|---|---|---|---|
+| 1 | **GameFiles** | Battery/state/movie/screenshot path rules and the name sanitiser (desktop `RomNameFor`, `LibraryForm` ×2, `MainForm.Display`, `NsfPlayerView`; Android `SaveBaseFor`; `BoxArt.Sanitize`) into `NesCore/Library/GameFiles.cs`. Empty-slot behaviour picked once. | Low for the move; **desktop names change** for ROM names with invalid filename characters, so it needs a one-time rename of old files | New `NesTest gamefilestest`: table of ROM names → expected file names for both hosts, incl. the legacy desktop names; `frontendtest` |
+| 2 | **FdsControl** | Disk side state machine (insert/eject/next side/auto-swap timing) into `NesCore/FdsControl.cs`, both hosts call it once per finished frame | Medium (timing of auto swap) | `fdstest` + a new scripted swap sequence compared frame by frame before/after; `fdstest scan` contact sheet on the FDS library identical |
+| 3 | **HdPackLoader** | Find/validate/load/attach HD pack + "invalidate capture after load" into NesCore | Low | `hdpacktest` (99 checks), plus "empty pack refused" check for both |
+| 4 | **GamePersistence** | Battery, cheats, watch list, FDS disk save/load and the sync freshness check into NesCore with a storage interface (`File` on desktop, SAF on Android) | Medium (user data) | `patchtest`, `cheattest`, `ramsearchtest`, sync tests; round-trip of every file type through both storage adapters in a temp dir |
+| 5 | **FrameStep / AchievementsGlue** | One `HostFrame` routine in NesCore: input → movie → Lua → frame → movie lag → Lua end → achievements → FDS → rewind capture, with the netplay variant. Hardcore checks and "reset required" in one place. | **High**: it is the frame loop. Do it after the pacing work in `EmulatorHost.cs` has merged | `movietest`, `luatest`, `ratest`, `rewindtest`, `runaheadtest` (fps within noise), `rollbacktest`, `netplaytest`; desktop and Android must call the same routine |
+| 6 | **Multi-subscriber hooks** | `Nes.Hooks` and `Apu.Tap` become small lists (or a chain) so Lua, TAS editor, audio viewer and NSF player can't take the slot from each other | Medium (bus hot path: keep the single-subscriber fast path) | `luatest`, TAS tests, `audioviewtest`, `nsftest`; `frames` benchmark unchanged |
+| 7 | **HD capture interface** | `Ppu.Hd.cs` writes into an `IHdCapture` owned by HdPacks; the PPU no longer names HdPacks types. `Nes.HdAudio` → host-owned, fed through `IBusHooks`-like write hook | Medium (per-dot path while HD is on) | `hdpacktest`, `testsuite`, library baseline; HD compose ms/frame unchanged |
+| 8 | **Debugger out of the console** | `Nes.Debugger`/`CdlHook`/`Cpu.IntrKind` behind one `IDebugHooks` field | Medium | `debugtest`, `nestest` |
+| 9 | **FrontBuffer** | The 7 copies of "copy the frame and extras under `FrontLock`" in the desktop host become one `FrontBuffer.Publish()` | Low, but in `EmulatorHost.cs` (pacing work in progress) | `--selftest` screenshots identical (rendered to textures, no screen) |
+| 10 | **Split god methods** | `MainForm.BuildMenu` (~200 lines) into one builder per menu; `HdPack.ParseLine` into one method per tag; desktop `Loop` and Android `Loop` once step 5 has shrunk them; `LuaHost.RegisterCompat` / `RegisterMesen` per API table | Low (pure moves) | `frontendtest`, `hdpacktest`, `luatest` |
+
+Steps 5, 9 and the Lua parts of 10 touch files that are under concurrent change (pacing, presentation, Lua). They wait until
+that work has merged.
+
+What this change already did towards the plan: the zip size limits moved into one place (`NesCore/ZipLimits.cs`, used by
+cartridge loading, `.bk2` movies, HD packs and Android's battery import), Android frame advance now runs the same per-frame steps
+as its loop, and `Settings.Load` gained a path overload so the settings parser is tested and fuzzed headless.
+
+## Open findings in files under concurrent change
+
+These files were not edited in this pass because other work is changing them. `.editorconfig` lowers their analyzer findings
+to suggestions in a section marked TEMPORARY. Fix these and remove that section once the work has merged.
+
+| File | Finding |
+|---|---|
+| `src/NesEmu/EmulatorHost.cs` | `Dispose` joins the emulation thread with a 1 s timeout and then disposes audio: if the loop is still in `AudioOutput.Pump` that's a use after free of the waveOut buffers. `timeBeginPeriod` / `timeEndPeriod` results ignored (CA1806). Frame-copy pattern repeated 7×. |
+| `src/NesEmu/EmulatorHost.Pacing.cs` | unused parameter `sw` (IDE0060). `AvSetMmThreadCharacteristics` is never reverted when the thread leaves. |
+| `src/NesEmu/AudioOutput.cs` | `waveOutPrepareHeader`/`Reset`/`Unprepare`/`Close` results ignored (CA1806); see the Dispose race above. |
+| `src/NesEmu/WasapiOutput.cs` | COM objects and the event handle are not released on every failure path of initialisation; enum names from the SDK (IDE1006). |
+| `src/NesEmu/Controls/D3DRenderer.cs` | `Upload` copies without checking the source length against the texture size; `CloseHandle` of the frame-latency waitable can race with a present in progress; textures from `EnsureTex` flagged by CA2000 (owned by fields, false positive). |
+| `src/NesEmu/Controls/DisplayControl*.cs` | `_ovBmp` (overlay bitmap) is not disposed on every path; unused usings. |
+| `src/NesEmu/Controls/LuaEditor.cs`, `LuaForm.cs`, `src/NesCore/Scripting/*` | culture-sensitive number formatting/parsing (CA1305), unused assignments in `OverlayRenderer` (IDE0059), `t_` name prefix (IDE1006). |
+| `src/NesCore/GameDb.cs` | `GameDbEntry.ToString` / `Format` use the current culture (CA1305): only for display/export. |
+| `src/NesAndroid/EmulatorHost.cs` (not excluded; listed for completeness) | `Stop` joins the emulation thread with a timeout and carries on if it is still running. Bitmaps for screenshots and the state list are not recycled (left to the GC). |
+
+## Design decisions worth revisiting
+
+These were deliberate and work, but each carries a risk.
+
+- **Reflection save states.** No per-class serialisation code to forget, and the layout table makes old states loadable, but
+  any new field is saved by default (forgetting `[NonState]` adds junk to states and to netplay hashes), a changed meaning under
+  the same name goes unnoticed, and states are a big attack surface since they write any field of the graph, including array
+  lengths. With the PPU's unchecked write gone, a hostile state can no longer corrupt memory, but it can still set any register
+  to any value or resize an array, which a later access turns into an exception (shown as an emulation error).
+- **Netplay trusts the host's state.** The client loads whatever state the host sends (`MWelcome`). That's needed for the
+  design (the host is the authority) and the state goes through the same validation as files, but a malicious host can still
+  hang or crash a client's emulated game. The lobby accepts any 8 addresses that send a valid header, so a spoofed flood can fill
+  it until they time out. Malformed packets are dropped by catching `IndexOutOfRange`/`ArgumentException` around the parser,
+  which also hides real parser bugs: an explicit length check per message would be better.
+- **One big lock.** `EmuLock` serialises the UI and the emulation thread. Simple and correct, but a slow UI action
+  (state save with thumbnail, cheat search) delays a frame, and every new feature must remember to take it.
+- **Single-slot hooks** (`Nes.Hooks`, `Apu.Tap`): see the table above.
+- **Desktop/Android duplication**: two hosts with the same feature files drift (table above). Moving rules into NesCore
+  (plan steps 1-5) is the fix.
+- **Rollback cost.** `rollbacktest` reports that a 10-frame rollback takes ~21 ms (over a 16.6 ms frame) on
+  this machine. Re-running 10 frames is most of it; the reflection snapshot per re-run frame is the part that can be cut (a
+  generated fast path for the raw same-build flavour). Profile before changing.
+- **The game library baseline is the only end-to-end check for mappers on real games.** It is a hash of the picture after N
+  frames; a change that only shows later in a game is not caught.
