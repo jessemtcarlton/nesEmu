@@ -24,6 +24,10 @@ sealed class StateSerializer
     internal const byte TagNull = 0, TagNew = 1, TagSeen = 2, TagExcluded = 3;
     static readonly Assembly Core = typeof(StateSerializer).Assembly;
     static readonly ConcurrentDictionary<Type, FieldInfo[]> FieldCache = new();
+    /// <summary>How <see cref="Process"/> handles a field or element type (cached per type: the Type checks are slow next to
+    /// the copying, and run-ahead and rewind walk the whole console every frame).</summary>
+    enum Kind : byte { Enum, Primitive, Struct, Array, Class }
+    static readonly ConcurrentDictionary<Type, Kind[]> FieldKindCache = new();
 
     readonly BinaryWriter? _w;
     readonly BinaryReader? _r;
@@ -108,36 +112,49 @@ sealed class StateSerializer
         return list.ToArray();
     });
 
+    static Kind KindOf(Type t) =>
+        t.IsEnum ? Kind.Enum : t.IsPrimitive ? Kind.Primitive : t.IsValueType ? Kind.Struct : t.IsArray ? Kind.Array : Kind.Class;
+
+    static Kind[] FieldKindsOf(Type type) =>
+        FieldKindCache.GetOrAdd(type, static t => FieldsOf(t).Select(f => KindOf(f.FieldType)).ToArray());
+
     /// <summary>Processes the fields of a class instance or a boxed struct.</summary>
     void ProcessFields(object o)
     {
         var type = o.GetType();
-        Mix(type.FullName ?? type.Name);
-        foreach (var f in FieldsOf(type))
+        bool sign = _ids != null; // only the named flavour reports a layout signature
+        if (sign) Mix(type.FullName ?? type.Name);
+        var fields = FieldsOf(type);
+        var kinds = FieldKindsOf(type);
+        for (int i = 0; i < fields.Length; i++)
         {
-            Mix(f.Name);
+            var f = fields[i];
+            if (sign) Mix(f.Name);
             var cur = f.GetValue(o);
-            var nv = Process(f.FieldType, cur, f);
-            if (!ReferenceEquals(nv, cur) || f.FieldType.IsValueType) f.SetValue(o, nv);
+            var kind = kinds[i];
+            var nv = Process(kind, f.FieldType, cur, f);
+            // writing changes nothing; a read stores values (boxed copies) and replaced arrays back
+            if (!Writing && (!ReferenceEquals(nv, cur) || kind is Kind.Enum or Kind.Primitive or Kind.Struct)) f.SetValue(o, nv);
         }
     }
 
-    object? Process(Type t, object? cur, FieldInfo? ctx)
+    object? Process(Kind kind, Type t, object? cur, FieldInfo? ctx)
     {
-        if (t.IsEnum)
+        switch (kind)
         {
-            var u = Enum.GetUnderlyingType(t);
-            return Enum.ToObject(t, Prim(u, cur != null ? Convert.ChangeType(cur, u, CultureInfo.InvariantCulture) : null));
+            case Kind.Enum:
+            {
+                var u = Enum.GetUnderlyingType(t);
+                return Enum.ToObject(t, Prim(u, cur != null ? Convert.ChangeType(cur, u, CultureInfo.InvariantCulture) : null));
+            }
+            case Kind.Primitive: return Prim(t, cur);
+            case Kind.Struct:
+                if (t.Assembly != Core) throw new NotSupportedException($"Save state: unsupported value type {t} ({ctx?.DeclaringType}.{ctx?.Name}); mark it [NonState]");
+                ProcessFields(cur!);
+                return cur;
+            case Kind.Array: return ProcessArray(t, (Array?)cur, ctx);
+            default: return ProcessClass(cur, ctx);
         }
-        if (t.IsPrimitive) return Prim(t, cur);
-        if (t.IsValueType)
-        {
-            if (t.Assembly != Core) throw new NotSupportedException($"Save state: unsupported value type {t} ({ctx?.DeclaringType}.{ctx?.Name}); mark it [NonState]");
-            ProcessFields(cur!);
-            return cur;
-        }
-        if (t.IsArray) return ProcessArray(t, (Array?)cur, ctx);
-        return ProcessClass(cur, ctx);
     }
 
     object? ProcessClass(object? cur, FieldInfo? ctx)
@@ -182,13 +199,12 @@ sealed class StateSerializer
             if (!_seen.Add(cur)) { WriteSeen(cur); return cur; }
             WriteNew(cur);
             _w!.Write(cur.Length);
-            if (et.IsPrimitive)
+            if (et.IsPrimitive) _w.Write(RawBytes(cur));
+            else
             {
-                var bytes = new byte[Buffer.ByteLength(cur)];
-                Buffer.BlockCopy(cur, 0, bytes, 0, bytes.Length);
-                _w.Write(bytes);
+                var ek = KindOf(et);
+                for (int i = 0; i < cur.Length; i++) Process(ek, et, cur.GetValue(i), ctx);
             }
-            else for (int i = 0; i < cur.Length; i++) Process(et, cur.GetValue(i), ctx);
             return cur;
         }
         byte tag = _r!.ReadByte();
@@ -199,12 +215,20 @@ sealed class StateSerializer
         _seen.Add(cur);
         if (et.IsPrimitive)
         {
-            var bytes = _r.ReadBytes(Buffer.ByteLength(cur));
-            Buffer.BlockCopy(bytes, 0, cur, 0, bytes.Length);
+            var bytes = RawBytes(cur);
+            for (int got = 0, n; got < bytes.Length; got += n) if ((n = _r.Read(bytes[got..])) == 0) break;
         }
-        else for (int i = 0; i < len; i++) cur.SetValue(Process(et, cur.GetValue(i), ctx), i);
+        else
+        {
+            var ek = KindOf(et);
+            for (int i = 0; i < len; i++) cur.SetValue(Process(ek, et, cur.GetValue(i), ctx), i);
+        }
         return cur;
     }
+
+    /// <summary>The bytes of an array of primitives, in place (no copy).</summary>
+    static Span<byte> RawBytes(Array a)
+        => System.Runtime.InteropServices.MemoryMarshal.CreateSpan(ref System.Runtime.InteropServices.MemoryMarshal.GetArrayDataReference(a), Buffer.ByteLength(a));
 
     object Prim(Type t, object? cur)
     {

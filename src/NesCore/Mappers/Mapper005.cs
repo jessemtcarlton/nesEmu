@@ -57,6 +57,7 @@ public sealed class Mapper005 : Mapper
     public override bool HasExpansionAudio => true;
     public override float ExpansionAudio => _audio.Output;
     public override void Reset(bool hard) { if (hard) Init(); }
+    public override void AfterStateLoad() => _audio.AfterStateLoad();
 
     void Init()
     {

@@ -112,6 +112,7 @@ public sealed class NsfMapper : Mapper
     };
 
     public override bool Irq => _irqFlag || (_mmc5?.Irq ?? false);
+    public override void AfterStateLoad() => _mmc5?.AfterStateLoad();
 
     public bool NonReturningInit => Nsf.NonReturningInit;
     bool VectorRam => Nsf.UsesIrq || Nsf.NonReturningInit;

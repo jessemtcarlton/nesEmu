@@ -31,7 +31,10 @@ public sealed partial class Nes
     [NonState] public readonly CheatSet Cheats = new();
     /// <summary>RAM-search address list (frozen values re-written each frame; not part of save states).</summary>
     [NonState] public readonly WatchList Watch = new();
-    public Mapper Mapper => Cart!.Mapper;
+    /// <summary>The cartridge's board (null before a cartridge is loaded).</summary>
+    public Mapper Mapper => _mapper;
+    /// <summary><see cref="Cartridge.Mapper"/> of <see cref="Cart"/>, kept here so the per-cycle paths load it in one step.</summary>
+    [NonState] Mapper _mapper = null!;
     /// <summary>HD pack audio replacement registers (null = no pack audio; see HdPacks/HdAudio.cs).</summary>
     [NonState] public HdPacks.HdAudio? HdAudio;
 
@@ -75,7 +78,8 @@ public sealed partial class Nes
     public void LoadCartridge(Cartridge cart)
     {
         Cart = cart;
-        Region = ConsoleRevisions.EffectiveRegion(CpuRevision, PpuRevision, cart.Region);
+        _mapper = cart.Mapper;
+        Region =ConsoleRevisions.EffectiveRegion(CpuRevision, PpuRevision, cart.Region);
         // PlayChoice-10 / Vs. System: RGB PPU with a hardware palette (Auto PPU revision), plus Vs. front-panel inputs
         ApplyRevisionTraits();
         Vs = cart.Console == ConsoleType.VsSystem ? new VsSystem(this) : null;
@@ -183,6 +187,8 @@ public sealed partial class Nes
     {
         if (region != Region || cpu != CpuRevision || ppu != PpuRevision) ApplyRevisionTraits();
         DeriveCycleSplit();
+        Apu.AfterStateLoad();
+        _mapper.AfterStateLoad();
     }
 
     public void PowerOn()
@@ -322,6 +328,7 @@ public sealed partial class Nes
         if (_strobePending && (CycleCount & 1) == 0) { _strobePending = false; StrobePorts(_out4016); }
     }
 
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     void RunPpu()
     {
         long target = MasterClock - PpuOffset;

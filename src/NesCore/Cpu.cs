@@ -96,6 +96,7 @@ public sealed class Cpu
 
     /// <summary>Called by the bus at the end of every CPU cycle (after the PPU/APU/mapper have been clocked for it): samples
     /// <see cref="Nes.NmiLine"/> and <see cref="Nes.IrqLine"/>.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void PollInterrupts()
     {
         _nmiAtPrevCycle = _nmiLatched;
