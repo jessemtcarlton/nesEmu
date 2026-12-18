@@ -231,7 +231,7 @@ public sealed unsafe partial class DisplayControl : Control
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) { _bmp.Dispose(); _fbmp?.Dispose(); _hdBmp?.Dispose(); _viewFont?.Dispose(); _monoFont?.Dispose(); }
+        if (disposing) { _bmp.Dispose(); _fbmp?.Dispose(); _hdBmp?.Dispose(); _viewFont?.Dispose(); _monoFont?.Dispose(); _ovBmp?.Dispose(); _ovBmp = null; }
         base.Dispose(disposing);
     }
 }

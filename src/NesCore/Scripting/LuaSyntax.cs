@@ -155,8 +155,8 @@ public static partial class LuaSyntax
         if (!m.Success) return false;
         chunk = m.Groups["chunk"].Value.Trim();
         if (chunk.StartsWith("Lua error: ", StringComparison.Ordinal)) chunk = chunk["Lua error: ".Length..];
-        line = int.Parse(m.Groups["line"].Value);
-        column = int.Parse(m.Groups["col"].Value);
+        line = int.Parse(m.Groups["line"].Value, System.Globalization.CultureInfo.InvariantCulture);
+        column = int.Parse(m.Groups["col"].Value, System.Globalization.CultureInfo.InvariantCulture);
         return true;
     }
 }

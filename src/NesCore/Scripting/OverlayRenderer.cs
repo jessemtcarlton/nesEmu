@@ -334,7 +334,7 @@ public static class OverlayRenderer
             bool steepX = Math.Abs(dx) >= Math.Abs(dy);
             if (steepX)
             {
-                if (x2 < x1) { (x1, x2) = (x2, x1); (y1, y2) = (y2, y1); dx = -dx; dy = -dy; }
+                if (x2 < x1) { (x1, x2) = (x2, x1); y1 = y2; dx = -dx; dy = -dy; } // y2 is not needed below
                 int xs = (int)MathF.Floor(x1 - hw) - 1, xe = (int)MathF.Ceiling(x2 + hw) + 1;
                 for (int x = Math.Max(xs, _cx1); x <= Math.Min(xe, _cx2 - 1); x++)
                 {
@@ -346,7 +346,7 @@ public static class OverlayRenderer
             }
             else
             {
-                if (y2 < y1) { (x1, x2) = (x2, x1); (y1, y2) = (y2, y1); dx = -dx; dy = -dy; }
+                if (y2 < y1) { x1 = x2; (y1, y2) = (y2, y1); dx = -dx; dy = -dy; } // x2 is not needed below
                 int ys = (int)MathF.Floor(y1 - hw) - 1, ye = (int)MathF.Ceiling(y2 + hw) + 1;
                 for (int y = Math.Max(ys, _cy1); y <= Math.Min(ye, _cy2 - 1); y++)
                 {

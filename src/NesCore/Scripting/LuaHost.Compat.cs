@@ -206,7 +206,7 @@ public sealed partial class LuaHost
         // ---------------------------------------------------------------- bizstring
         var bs = NewTable();
         g["bizstring"] = bs;
-        Fn(bs, "hex", a => DynValue.NewString(((long)Num(a, 0, "hex")).ToString("X")));
+        Fn(bs, "hex", a => DynValue.NewString(((long)Num(a, 0, "hex")).ToString("X", CultureInfo.InvariantCulture)));
         Fn(bs, "binary", a => DynValue.NewString(Convert.ToString((long)Num(a, 0, "binary"), 2)));
         Fn(bs, "octal", a => DynValue.NewString(Convert.ToString((long)Num(a, 0, "octal"), 8)));
         Fn(bs, "trim", a => DynValue.NewString(Str(a, 0, "trim").Trim()));
@@ -422,7 +422,7 @@ public sealed partial class LuaHost
             return D(prg != null && ad >= 0 && ad < prg.Length ? prg[ad] : 0);
         });
         Fn(rom, "readbytesigned", a => { var prg = _nes.Cart?.Prg; int ad = Int(a, 0, "readbytesigned") - 16; return D(prg != null && ad >= 0 && ad < prg.Length ? (sbyte)prg[ad] : 0); });
-        Fn(rom, "gethash", a => DynValue.NewString((_nes.Cart?.PrgChrCrc ?? 0).ToString("x8")));
+        Fn(rom, "gethash", a => DynValue.NewString((_nes.Cart?.PrgChrCrc ?? 0).ToString("x8", CultureInfo.InvariantCulture)));
     }
 
     // ------------------------------------------------------------------ sound.get (FCEUX layout, from the APU debug snapshot)
@@ -459,7 +459,7 @@ public sealed partial class LuaHost
         rp["noise"] = noise;
         var dpcm = Ch(info[4], 127);
         var am = AddrRx.Match(info[4].Detail ?? ""); var lm = LenRx.Match(info[4].Detail ?? "");
-        dpcm["dmcaddress"] = D(am.Success ? int.Parse(am.Groups[1].Value, NumberStyles.HexNumber) : 0);
+        dpcm["dmcaddress"] = D(am.Success ? int.Parse(am.Groups[1].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture) : 0);
         dpcm["dmcsize"] = D(lm.Success ? int.Parse(lm.Groups[1].Value, CultureInfo.InvariantCulture) : 0);
         dpcm["dmcloop"] = B((info[4].Detail ?? "").Contains("loop"));
         dpcm["dmcseed"] = D(info[4].Volume);

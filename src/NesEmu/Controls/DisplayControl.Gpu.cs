@@ -1,4 +1,3 @@
-using System.Drawing.Imaging;
 using NesCore;
 using NesCore.Display;
 using NesCore.Scripting;

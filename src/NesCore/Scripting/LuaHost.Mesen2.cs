@@ -439,8 +439,8 @@ public sealed partial class LuaHost
             mt["__eq"] = DynValue.NewCallback((c, a) => B(N(a[0]) == N(a[1])));
             mt["__lt"] = DynValue.NewCallback((c, a) => B(N(a[0]) < N(a[1])));
             mt["__le"] = DynValue.NewCallback((c, a) => B(N(a[0]) <= N(a[1])));
-            mt["__concat"] = DynValue.NewCallback((c, a) => DynValue.NewString((a[0].Type == DataType.Table ? N(a[0]).ToString() : a[0].ToPrintString()) + (a[1].Type == DataType.Table ? N(a[1]).ToString() : a[1].ToPrintString())));
-            mt["__tostring"] = DynValue.NewCallback((c, a) => DynValue.NewString(cpuAddr.ToString()));
+            mt["__concat"] = DynValue.NewCallback((c, a) => DynValue.NewString((a[0].Type == DataType.Table ? N(a[0]).ToString(System.Globalization.CultureInfo.InvariantCulture) : a[0].ToPrintString()) + (a[1].Type == DataType.Table ? N(a[1]).ToString(System.Globalization.CultureInfo.InvariantCulture) : a[1].ToPrintString())));
+            mt["__tostring"] = DynValue.NewCallback((c, a) => DynValue.NewString(cpuAddr.ToString(System.Globalization.CultureInfo.InvariantCulture)));
             t.MetaTable = mt;
         }
         return DynValue.NewTable(t);
