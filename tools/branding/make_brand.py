@@ -1,4 +1,4 @@
-"""BeamRacer icon and store art generator (Python 3 + Pillow).
+"""BeamRacer icon and store art generator, "Night Drive" identity (Python 3 + Pillow).
 
     python tools/branding/make_brand.py
 
@@ -6,145 +6,200 @@ Writes, relative to the repository root:
   src/NesEmu/BeamRacer.ico                                 Windows exe / window icon (16-256 px)
   src/NesAndroid/Resources/mipmap-<density>/appicon.png    legacy launcher icon (rounded square)
   src/NesAndroid/Resources/mipmap-<density>/appicon_round.png
-  src/NesAndroid/Resources/mipmap-<density>/appicon_foreground.png  adaptive icon foreground (108 dp)
+  src/NesAndroid/Resources/mipmap-<density>/appicon_foreground.png  adaptive icon foreground (108 dp): the beam
+  src/NesAndroid/Resources/mipmap-<density>/appicon_background.png  adaptive icon background (108 dp): the night scene
   docs/store/icon-512.png                                  Play Store listing icon (full square; Play rounds it)
   docs/store/feature-graphic.png                           Play Store feature graphic (1024x500)
   artifacts/icon_preview.png                               contact sheet of all of the above (build output, not committed)
 
-The picture: a dark CRT screen with the picture drawn so far (dim phosphor lines) above a bright amber beam that is
-drawing the current line, with a short motion trail and one red pixel at its leading edge. Geometry is defined per
-output size and snapped to whole pixels, then rendered 8x supersampled and box-filtered, so small sizes stay crisp.
+The picture: a CRT night sky over a receding magenta scanline floor, the lines drawn so far as faint amber phosphor
+streaks, and the beam itself as a slanted streak (magenta -> orange -> amber -> hot white) ending in the red
+leading pixel, drawn as a parallelogram. At 64 px and below only the sky, horizon and a thicker beam are kept.
+Colours match src/NesCore/Branding/Theme.cs; the wordmark uses the bundled fonts in src/NesCore/Branding/Fonts.
+No console names, logos or game art appear anywhere in the art.
 """
+import io
 import os
 import struct
-import io
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+FONTS = os.path.join(ROOT, "src", "NesCore", "Branding", "Fonts")
 
-NAVY = (0x1E, 0x22, 0x30)        # screen
-NAVY_EDGE = (0x3A, 0x42, 0x5A)   # bezel rim (keeps the tile visible on dark backgrounds)
-BACKDROP = (0x12, 0x15, 0x1E)    # outside the screen (feature graphic)
-AMBER = (0xFF, 0xB0, 0x00)       # phosphor
-AMBER_DEEP = (0xC8, 0x5A, 0x00)  # tail of the trail
-HOT = (0xFF, 0xE8, 0xA0)         # beam head
-RED = (0xE0, 0x20, 0x20)         # leading pixel (the app's slowdown indicator colour)
+# ---- palette (NesCore.Branding.Theme)
+VOID = (0x0A, 0x0A, 0x14)
+RIM = (0x2E, 0x2B, 0x55)
+INK = (0xF3, 0xF1, 0xFF)
+CYAN = (0x2E, 0xE6, 0xFF)
+MAGENTA = (0xFF, 0x2E, 0x97)
+ORANGE = (0xFF, 0x7A, 0x1A)
+AMBER = (0xFF, 0xB8, 0x00)
+HOT = (0xFF, 0xF4, 0xC2)
+RED = (0xFF, 0x2B, 0x2B)    # the leading pixel: the same red the app keeps for its slowdown mark
+PURPLE = (0x24, 0x0E, 0x45)  # sky at the horizon (art only)
+BEAM = [(0.0, MAGENTA), (0.45, ORANGE), (0.8, AMBER), (1.0, HOT)]
 
-SS = 8  # supersampling factor
+
+def font(file, size):
+    return ImageFont.truetype(os.path.join(FONTS, file), size)
 
 
 def lerp(a, b, t):
-    return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(len(a)))
+    return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(3))
 
 
-def snap(v, s):
-    """Unit coordinate -> whole target pixel."""
-    return int(round(v * s))
+def ramp(stops, t):
+    t = max(0.0, min(1.0, t))
+    for (t0, c0), (t1, c1) in zip(stops, stops[1:]):
+        if t <= t1:
+            return lerp(c0, c1, (t - t0) / max(1e-6, t1 - t0))
+    return stops[-1][1]
 
 
-def beam_layer(s, x0, x1, y0, y1, dot_w, detail):
-    """The beam (trail from x0 to the head at x1, rows y0..y1, target pixels) and the red pixel after it, on a
-    transparent s*SS canvas."""
-    w = s * SS
-    layer = Image.new("RGBA", (w, w), (0, 0, 0, 0))
-    px = layer.load()
-    span = max(1, x1 - x0)
-    for X in range(x0 * SS, x1 * SS):
-        t = (X / SS - x0) / span                    # 0 at the tail, 1 at the head
-        a = 0.1 + 0.9 * t ** 1.3                    # motion trail: fades in towards the head
-        col = lerp(AMBER_DEEP, AMBER, min(1.0, t * 1.4)) if t < 0.85 else lerp(AMBER, HOT, (t - 0.85) / 0.15)
-        for Y in range(y0 * SS, y1 * SS):
-            px[X, Y] = col + (int(255 * a),)
-    d = ImageDraw.Draw(layer)
-    dy0 = y0 - (dot_w - (y1 - y0)) // 2
-    d.rectangle([x1 * SS, dy0 * SS, (x1 + dot_w) * SS - 1, (dy0 + dot_w) * SS - 1], fill=RED + (255,))
-    if detail:  # soft phosphor glow around the head
-        glow = Image.new("RGBA", (w, w), (0, 0, 0, 0))
-        gd = ImageDraw.Draw(glow)
-        r = (y1 - y0) * SS * 1.3
-        cx, cy = (x1 - (y1 - y0) * 0.5) * SS, (y0 + y1) / 2 * SS
-        gd.ellipse([cx - r * 2.4, cy - r, cx + r * 0.5, cy + r], fill=AMBER + (120,))
-        glow = glow.filter(ImageFilter.GaussianBlur(r * 0.6))
-        layer = Image.alpha_composite(glow, layer)
-    return layer
+def hgrad(w, h, stops, alpha_fn=None):
+    row = Image.new("RGBA", (w, 1))
+    for x in range(w):
+        t = x / max(1, w - 1)
+        a = 255 if alpha_fn is None else int(255 * alpha_fn(t))
+        row.putpixel((x, 0), ramp(stops, t) + (a,))
+    return row.resize((w, h), Image.NEAREST)
 
 
-def glyph(s, inset, detail=None):
-    """The beam for an s x s icon whose screen spans [inset, 1-inset] (unit coordinates)."""
-    if detail is None:
-        detail = s >= 48
-    w = s * SS
-    out = Image.new("RGBA", (w, w), (0, 0, 0, 0))
-    inner = 1 - 2 * inset
-    left, right = snap(inset + inner * 0.10, s), snap(1 - inset - inner * 0.12, s)
-    bh = max(2, snap(inner * (0.14 if s < 48 else 0.11), s))                          # beam thickness
-    by0 = snap(inset + inner * 0.56, s) - bh // 2
-    head = right - bh
-    out = Image.alpha_composite(out, beam_layer(s, left, head, by0, by0 + bh, bh, detail))
-    return out
+def vgrad(w, h, stops):
+    col = Image.new("RGBA", (1, h))
+    for y in range(h):
+        col.putpixel((0, y), ramp(stops, y / max(1, h - 1)) + (255,))
+    return col.resize((w, h), Image.NEAREST)
 
 
-def scanlines(img, s, x0, x1, alpha):
-    """Faint horizontal scanlines over the screen area x0..x1 (supersampled pixels; large sizes only)."""
-    if s < 128:
-        return img
-    w = s * SS
-    lay = Image.new("RGBA", (w, w), (0, 0, 0, 0))
+def glow(base, shape_fn, radius):
+    lay = Image.new("RGBA", base.size, (0, 0, 0, 0))
+    shape_fn(ImageDraw.Draw(lay))
+    return Image.alpha_composite(base, lay.filter(ImageFilter.GaussianBlur(radius)))
+
+
+def scanlines(img, pitch=3, alpha=30):
+    lay = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(lay)
-    pitch = max(2, s // 48)
-    for y in range(x0 // SS, x1 // SS, pitch):
-        d.rectangle([x0, y * SS, x1, y * SS + SS * pitch // 2 - 1], fill=(0, 0, 0, alpha))
+    for y in range(0, img.size[1], pitch):
+        d.line([(0, y), (img.size[0], y)], fill=(0, 0, 0, alpha))
     return Image.alpha_composite(img, lay)
 
 
-def finish(img, s):
-    return img.resize((s, s), Image.BOX)
+def streak(img, x0, x1, yc, h, slant=0.5, glow_r=None, dot=None):
+    """The signature: a slanted beam streak in the beam gradient, with the red parallelogram at its head."""
+    y0, y1 = int(round(yc - h / 2)), int(round(yc + h / 2))
+    sh = (y1 - y0) * slant
+    span = max(1, int(x1 - x0 + sh))
+    g = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    g.paste(hgrad(span, y1 - y0, BEAM, alpha_fn=lambda t: min(1, t / 0.85) ** 1.6), (int(x0), y0))
+    m = Image.new("L", img.size, 0)
+    ImageDraw.Draw(m).polygon([(x0 + sh, y0), (x1 + sh, y0), (x1, y1), (x0, y1)], fill=255)
+    g.putalpha(ImageChops.multiply(g.getchannel("A"), m))
+    glow_r = h if glow_r is None else glow_r
+    out = img
+    for r, a in ((glow_r * 2.2, 0.96), (glow_r * 0.8, 1.6)):
+        gl = g.filter(ImageFilter.GaussianBlur(r))
+        gl.putalpha(gl.getchannel("A").point(lambda v, a=a: min(255, int(v * a))))
+        out = Image.alpha_composite(out, gl)
+    out = Image.alpha_composite(out, g)
+    dw = dot or h
+    hx = x1 + max(2, h * 0.22)
+    hd = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(hd).polygon([(hx + sh, y0), (hx + dw + sh, y0), (hx + dw, y1), (hx, y1)], fill=RED + (255,))
+    out = Image.alpha_composite(out, hd.filter(ImageFilter.GaussianBlur(h * 0.5)))
+    return Image.alpha_composite(out, hd)
+
+
+def night_scene(W, H, hz_frac, detail, grid_alpha=170):
+    """Sky, horizon glow and (when detail) the receding scanline floor."""
+    img = vgrad(W, H, [(0, (0x08, 0x08, 0x12)), (hz_frac - 0.02, PURPLE), (hz_frac, PURPLE),
+                       (hz_frac + 0.005, (0x0A, 0x06, 0x16)), (1, (0x05, 0x04, 0x0C))])
+    hz = int(H * hz_frac)
+    img = glow(img, lambda d: d.rectangle([0, hz - H * 0.02, W, hz + H * 0.01], fill=MAGENTA + (200,)), H * 0.04)
+    ImageDraw.Draw(img).line([(0, hz), (W, hz)], fill=lerp(MAGENTA, HOT, 0.3) + (255,), width=max(2, H // 256))
+    if detail:
+        floor = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        fd = ImageDraw.Draw(floor)
+        y, step, i = hz, H * 0.012, 0
+        while y < H:
+            y += step
+            step *= 1.38
+            fd.line([(0, y), (W, y)], fill=MAGENTA + (max(30, grid_alpha - i * 12),), width=max(1, H // 300))
+            i += 1
+        vx = W / 2
+        for k in range(-30, 31):
+            fd.line([(vx + k * H * 0.035, hz), (vx + k * H * 0.32, H)], fill=MAGENTA + (110,), width=max(1, H // 400))
+        img = Image.alpha_composite(img, floor)
+    return img
+
+
+def sky_lines(img, S):
+    """The picture drawn so far: three faint slanted phosphor lines above the beam."""
+    sky = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sky)
+    lh = S * 0.018
+    off = (img.size[0] - S) / 2  # centred: S is the visible part of a larger (adaptive) canvas
+    for y0, x0, x1, a in ((0.20, 0.30, 0.78, 45), (0.26, 0.22, 0.84, 70), (0.32, 0.18, 0.86, 100)):
+        yy, sl = S * y0 + (img.size[1] - S) / 2, 0.45 * lh
+        sd.polygon([(off + S * x0 + sl, yy), (off + S * x1 + sl, yy), (off + S * x1, yy + lh), (off + S * x0, yy + lh)],
+                   fill=AMBER + (a,))
+    return Image.alpha_composite(img, sky)
+
+
+def beam(img, S, small, ox=0.0, oy=0.0, scale=1.0):
+    """The beam streak for an icon of side S (unit layout scaled by `scale`, shifted by ox, oy pixels)."""
+    h = int(S * scale * (0.20 if small else 0.13))
+    x0 = ox + S * scale * 0.04
+    x1 = ox + S * scale * (0.66 if small else 0.68)
+    yc = oy + S * scale * (0.44 if small else 0.465)
+    return streak(img, int(x0), int(x1), int(yc), h, slant=0.5, glow_r=h * 0.8, dot=int(h * 0.9))
+
+
+def mask(img, shape):
+    if shape == "square":
+        return img
+    s = img.size[0]
+    m = Image.new("L", (s * 4, s * 4), 0)
+    md = ImageDraw.Draw(m)
+    if shape == "circle":
+        md.ellipse([0, 0, s * 4 - 1, s * 4 - 1], fill=255)
+    else:
+        md.rounded_rectangle([0, 0, s * 4 - 1, s * 4 - 1], radius=int(s * 4 * 0.22), fill=255)
+    img.putalpha(m.resize((s, s), Image.LANCZOS))
+    return img
 
 
 def tile(s, shape="rounded"):
     """Complete icon: 'rounded' (desktop / legacy launcher), 'circle' (round launcher) or 'square' (Play listing)."""
-    w = s * SS
-    img = Image.new("RGBA", (w, w), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    if shape == "square":
-        inset = 0.0
-        d.rectangle([0, 0, w - 1, w - 1], fill=NAVY + (255,))
-        rim = 0
-    else:
-        inset = 0.0 if s <= 16 else (1 / 32 if s < 48 else 0.04)
-        x0 = snap(inset, s) * SS
-        x1 = snap(1 - inset, s) * SS - 1
-        rim = max(1, round(s / 40)) * SS
-        if shape == "circle":
-            d.ellipse([x0, x0, x1, x1], fill=NAVY_EDGE + (255,))
-            d.ellipse([x0 + rim, x0 + rim, x1 - rim, x1 - rim], fill=NAVY + (255,))
-        else:
-            r = int((x1 - x0) * 0.22)
-            d.rounded_rectangle([x0, x0, x1, x1], radius=r, fill=NAVY_EDGE + (255,))
-            d.rounded_rectangle([x0 + rim, x0 + rim, x1 - rim, x1 - rim], radius=max(1, r - rim), fill=NAVY + (255,))
-    img = scanlines(img, s, snap(inset, s) * SS + rim, snap(1 - inset, s) * SS - 1 - rim, 26)
-    g_inset = inset + (0.06 if shape == "circle" else 0.0)
-    img = Image.alpha_composite(img, glyph(s, g_inset))
-    if shape != "square":  # keep the glyph inside the shape
-        mask = Image.new("L", (w, w), 0)
-        md = ImageDraw.Draw(mask)
-        x0 = snap(inset, s) * SS
-        x1 = snap(1 - inset, s) * SS - 1
-        if shape == "circle":
-            md.ellipse([x0, x0, x1, x1], fill=255)
-        else:
-            md.rounded_rectangle([x0, x0, x1, x1], radius=int((x1 - x0) * 0.22), fill=255)
-        img.putalpha(Image.composite(img.getchannel("A"), mask, mask))
-    return finish(img, s)
+    ss = 4 if s <= 128 else 2
+    S = s * ss
+    small = s <= 64
+    img = night_scene(S, S, 0.62, detail=not small)
+    if not small:
+        img = sky_lines(img, S)
+    img = beam(img, S, small)
+    img = scanlines(img, pitch=max(3, S // 170), alpha=34)
+    return mask(img.resize((s, s), Image.LANCZOS), shape)
+
+
+def adaptive_background(s):
+    """108 dp background layer: the night scene, horizon placed so it sits under the beam inside the 66 dp mask."""
+    S = s * 2
+    img = night_scene(S, S, 0.60, detail=True)
+    img = sky_lines(img, int(S * 66 / 108))
+    img = scanlines(img, pitch=max(3, S // 170), alpha=34)
+    return img.resize((s, s), Image.LANCZOS)
 
 
 def adaptive_foreground(s):
-    """Adaptive icon foreground: 108 dp canvas, glyph inside the 66 dp safe circle; the background layer is the
-    navy colour resource, so the launcher's mask shape becomes the screen."""
-    w = s * SS
-    img = Image.new("RGBA", (w, w), (0, 0, 0, 0))
-    img = Image.alpha_composite(img, glyph(s, 0.20, detail=True))
-    return finish(img, s)
+    """108 dp foreground layer: only the beam, laid out on the visible 66 dp and kept inside the safe zone."""
+    S = s * 2
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    inner = S * 66 / 108
+    off = (S - inner) / 2
+    img = beam(img, inner, False, ox=off + inner * 0.04, oy=off + inner * 0.03, scale=0.92)
+    return img.resize((s, s), Image.LANCZOS)
 
 
 def write_ico(path, sizes):
@@ -184,77 +239,96 @@ def write_ico(path, sizes):
         f.write(out)
 
 
-def font(name, size):
-    return ImageFont.truetype(os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts", name), size)
+def text_w(f, s, tracking=0):
+    return f.getlength(s) + tracking * (len(s) - 1) if s else 0
 
 
-def feature_graphic(tagline):
+def draw_text(d, xy, s, f, fill, tracking=0, anchor="ls"):
+    x, y = xy
+    w = text_w(f, s, tracking)
+    if anchor[0] == "m":
+        x -= w / 2
+    for ch in s:
+        d.text((x, y), ch, font=f, fill=fill, anchor="l" + anchor[1])
+        x += f.getlength(ch) + tracking
+    return w
+
+
+def gradient_text(base, xy, s, f, stops, tracking=0):
+    m = Image.new("L", base.size, 0)
+    draw_text(ImageDraw.Draw(m), xy, s, f, 255, tracking)
+    bbox = m.getbbox()
+    if not bbox:
+        return base
+    g = Image.new("RGBA", base.size, (0, 0, 0, 0))
+    g.paste(hgrad(bbox[2] - bbox[0], bbox[3] - bbox[1], stops), (bbox[0], bbox[1]))
+    g.putalpha(ImageChops.multiply(g.getchannel("A"), m))
+    return Image.alpha_composite(base, g)
+
+
+def feature_graphic(tagline, features):
     W, H = 1024, 500
-    S = 2
-    img = Image.new("RGBA", (W * S, H * S), BACKDROP + (255,))
+    img = night_scene(W, H, 0.70, detail=True, grid_alpha=150)
+    sky = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sky)
+    for j in range(16):
+        yy = 34 + j * 9
+        sd.rectangle([0, yy, W, yy + 2], fill=AMBER + (10 + j * 3,))
+    img = Image.alpha_composite(img, sky)
+    # wordmark: BEAM in Ink, RACER in the beam gradient, soft magenta glow behind
+    size, y = 132, 222
+    f = font("ChakraPetch-BoldItalic.ttf", size)
+    tr = int(size * 0.02)
+    wb, wr = text_w(f, "BEAM", tr), text_w(f, "RACER", tr)
+    total = wb + tr + wr
+    x = W / 2 - total / 2
+    img = glow(img, lambda dd: draw_text(dd, (x, y), "BEAMRACER", f, (255, 60, 160, 120), tr), size * 0.18)
+    draw_text(ImageDraw.Draw(img), (x, y), "BEAM", f, INK + (255,), tr)
+    img = gradient_text(img, (x + wb + tr, y), "RACER", f, [(0, MAGENTA), (0.55, ORANGE), (1, AMBER)], tr)
+    img = streak(img, int(x - 140), int(x + total - 30), 262, 16, slant=0.6, glow_r=12, dot=16)
     d = ImageDraw.Draw(img)
-    # screen: the whole graphic is a CRT screen with a rounded inner edge
-    d.rounded_rectangle([18 * S, 18 * S, (W - 18) * S, (H - 18) * S], radius=48 * S, fill=NAVY + (255,))
-    lay = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    ld = ImageDraw.Draw(lay)
-    for y in range(18 * S, (H - 18) * S, 4 * S):
-        ld.rectangle([18 * S, y, (W - 18) * S, y + 2 * S - 1], fill=(0, 0, 0, 38))
-    img = Image.alpha_composite(img, lay)
-    # wordmark and tagline (the picture drawn so far, above the beam)
+    draw_text(d, (W / 2, 318), tagline.upper(), font("Silkscreen-Regular.ttf", 22), INK + (235,), 2, anchor="ms")
+    # feature strip on the floor: cut-corner plate, cyan slanted separators
+    f2, sep = font("ChakraPetch-SemiBold.ttf", 17), 34
+    tot = sum(text_w(f2, s, 2) for s in features) + sep * (len(features) - 1)
+    fx = (W - tot) / 2
+    bar = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    x0, y0, x1, y1, c = fx - 26, 404, fx + tot + 26, 446, 12
+    ImageDraw.Draw(bar).polygon([(x0 + c, y0), (x1, y0), (x1, y1 - c), (x1 - c, y1), (x0, y1), (x0, y0 + c)],
+                                fill=(10, 8, 22, 215), outline=RIM + (255,), width=2)
+    img = Image.alpha_composite(img, bar)
     d = ImageDraw.Draw(img)
-    f1, f2 = font("segoeuib.ttf", 112 * S), font("segoeuisl.ttf", 34 * S)
-    tx, ty = 330 * S, 92 * S
-    d.text((tx, ty), "Beam", font=f1, fill=(0xF2, 0xF2, 0xF4, 255))
-    bw = d.textlength("Beam", font=f1)
-    d.text((tx + bw, ty), "Racer", font=f1, fill=AMBER + (255,))
-    d.text((tx + 6 * S, ty + 150 * S), tagline, font=f2, fill=(0xB8, 0xBE, 0xCC, 255))
-    # the beam drawing the current line, with its red leading pixel
-    y0, bh = 360 * S, 14 * S
-    x0, x1 = 60 * S, 900 * S
-    beam = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    bd = ImageDraw.Draw(beam)
-    for X in range(x0, x1):
-        t = (X - x0) / (x1 - x0)
-        col = lerp(AMBER_DEEP, AMBER, min(1.0, t * 1.4)) if t < 0.9 else lerp(AMBER, HOT, (t - 0.9) / 0.1)
-        bd.line([(X, y0), (X, y0 + bh - 1)], fill=col + (int(255 * t ** 1.6),))
-    glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    gd = ImageDraw.Draw(glow)
-    gd.ellipse([x1 - 160 * S, y0 - 26 * S, x1 + 10 * S, y0 + bh + 26 * S], fill=AMBER + (90,))
-    glow = glow.filter(ImageFilter.GaussianBlur(18 * S))
-    img = Image.alpha_composite(img, glow)
-    img = Image.alpha_composite(img, beam)
-    d = ImageDraw.Draw(img)
-    d.rectangle([x1, y0, x1 + bh - 1, y0 + bh - 1], fill=RED + (255,))
-    # the icon, left of the wordmark
-    icon = tile(200 * S, "rounded")
-    img.alpha_composite(icon, (84 * S, 72 * S))
-    return img.resize((W, H), Image.LANCZOS).convert("RGB")
+    for i, s in enumerate(features):
+        fx += draw_text(d, (fx, 432), s, f2, INK + (255,), 2)
+        if i < len(features) - 1:
+            m = fx + sep / 2
+            d.polygon([(m - 3, 420), (m + 5, 420), (m + 1, 428), (m - 7, 428)], fill=CYAN + (255,))
+        fx += sep
+    return scanlines(img, pitch=3, alpha=22).convert("RGB")
 
 
 def preview(paths):
     """Contact sheet: every icon size on a dark and a light strip, the Android shapes, the store art."""
-    sheet = Image.new("RGB", (1100, 1000), (0x20, 0x20, 0x24))
+    sheet = Image.new("RGB", (1100, 1000), VOID)
     d = ImageDraw.Draw(sheet)
-    f = font("segoeui.ttf", 14)
-    x = 20
-    for bg, y in (((0x20, 0x20, 0x24), 20), ((0xF0, 0xF0, 0xF0), 300)):
+    f = font("ChakraPetch-Regular.ttf", 14)
+    for bg, y in ((VOID, 20), ((0xF0, 0xF0, 0xF0), 300)):
         d.rectangle([0, y - 10, 1100, y + 270], fill=bg)
         x = 20
         for s in (16, 24, 32, 48, 64, 128, 256):
-            sheet.paste(tile(s), (x, y + 256 - s), tile(s))
+            t = tile(s)
+            sheet.paste(t, (x, y + 256 - s), t)
             d.text((x, y + 258), str(s), font=f, fill=(128, 128, 128))
             x += s + 24
-    y = 590
-    x = 20
+    y, x = 590, 20
     for name in ("appicon.png", "appicon_round.png"):
         im = Image.open(paths[name]).convert("RGBA").resize((120, 120), Image.LANCZOS)
         sheet.paste(im, (x, y), im)
         x += im.width + 20
-    # adaptive icon as a launcher would show it (circle and squircle masks)
     fg = Image.open(paths["appicon_foreground.png"]).convert("RGBA")
+    bgl = Image.open(paths["appicon_background.png"]).convert("RGBA")
     for kind in ("circle", "squircle"):
-        bgim = Image.new("RGBA", fg.size, NAVY + (255,))
-        comp = Image.alpha_composite(bgim, fg)
+        comp = Image.alpha_composite(bgl, fg)
         m = Image.new("L", fg.size, 0)
         md = ImageDraw.Draw(m)
         inset = int(fg.width * 21 / 108)  # the visible 66 dp
@@ -270,38 +344,34 @@ def preview(paths):
         z = tile(s_).resize((s_ * 5, s_ * 5), Image.NEAREST)
         sheet.paste(z, (x, y), z)
         x += s_ * 5 + 16
-    fgr = Image.open(paths["feature"]).resize((512, 250), Image.LANCZOS)
-    sheet.paste(fgr, (20, 730))
-    store = Image.open(paths["store"]).resize((250, 250), Image.LANCZOS)
-    sheet.paste(store, (560, 730))
+    sheet.paste(Image.open(paths["feature"]).resize((512, 250), Image.LANCZOS), (20, 730))
+    sheet.paste(Image.open(paths["store"]).resize((250, 250), Image.LANCZOS), (560, 730))
     return sheet
 
 
 def main():
-    tagline = "Races the beam. Every dot on time."
+    tagline = "Race the beam. Every dot on time."  # NesCore.Branding.Theme.Tagline
+    features = ["CYCLE-ACCURATE", "RUN-AHEAD", "REWIND", "ROLLBACK NETPLAY", "CRT + TV FRAMES"]
     paths = {}
     write_ico(os.path.join(ROOT, "src", "NesEmu", "BeamRacer.ico"), [16, 24, 32, 48, 64, 128, 256])
     res = os.path.join(ROOT, "src", "NesAndroid", "Resources")
     for dens, scale in (("mdpi", 1), ("hdpi", 1.5), ("xhdpi", 2), ("xxhdpi", 3), ("xxxhdpi", 4)):
         folder = os.path.join(res, "mipmap-" + dens)
         os.makedirs(folder, exist_ok=True)
-        ic, fg = int(48 * scale), int(108 * scale)
+        ic, fgs = int(48 * scale), int(108 * scale)
         outs = {"appicon.png": tile(ic, "rounded"), "appicon_round.png": tile(ic, "circle"),
-                "appicon_foreground.png": adaptive_foreground(fg)}
+                "appicon_foreground.png": adaptive_foreground(fgs), "appicon_background.png": adaptive_background(fgs)}
         for name, im in outs.items():
             p = os.path.join(folder, name)
             im.save(p, optimize=True)
             if dens == "xxxhdpi":
                 paths[name] = p
-        stale = os.path.join(folder, "appicon_background.png")  # the background layer is now a colour resource
-        if os.path.exists(stale):
-            os.remove(stale)
     store = os.path.join(ROOT, "docs", "store")
     os.makedirs(store, exist_ok=True)
     paths["store"] = os.path.join(store, "icon-512.png")
     tile(512, "square").convert("RGB").save(paths["store"], optimize=True)
     paths["feature"] = os.path.join(store, "feature-graphic.png")
-    feature_graphic(tagline).save(paths["feature"], optimize=True)
+    feature_graphic(tagline, features).save(paths["feature"], optimize=True)
     art = os.path.join(ROOT, "artifacts")
     os.makedirs(art, exist_ok=True)
     preview(paths).save(os.path.join(art, "icon_preview.png"))

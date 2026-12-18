@@ -8,8 +8,12 @@ Package: `io.github.jessemtcarlton.beamracer` (src/NesAndroid). Graphics in this
 | `icon-512.png` | App icon, 512 x 512, 32-bit PNG, full square (Play applies the rounded mask) |
 | `feature-graphic.png` | Feature graphic, 1024 x 500 |
 
+The art follows the "Night Drive" identity (colours in src/NesCore/Branding/Theme.cs, fonts in
+src/NesCore/Branding/Fonts): a slanted beam racing over a neon scanline floor, ending in the red leading pixel. Neither the
+art nor the copy below uses a console maker's trademarks, logos or artwork, and nothing implies an affiliation.
+
 Phone / tablet screenshots are still to be taken on a device (at least 2; use a homebrew or public-domain game such as a
-test ROM, not a commercial title, and no Nintendo logos or artwork).
+test ROM, not a commercial title, and no console maker's logos or artwork).
 
 The character limits below are Play Console's; the counts were checked when this file was written.
 
@@ -21,26 +25,28 @@ The character limits below are Play Console's; the counts were checked when this
 
 ## Short description (max 80)
 
-    Cycle-accurate 8-bit console emulator: rewind, netplay, achievements and more.
+    Race the beam: cycle-accurate 8-bit emulator with rewind, netplay and more.
 
-(78 characters.)
+(75 characters.)
 
 ## Full description (max 4000)
 
 ```
-BeamRacer is a cycle-accurate emulator of the 8-bit NES / Famicom home console, built chip by chip so games run exactly as they do on the original hardware: every CPU cycle, every PPU dot and every audio sample on time. The name comes from "racing the beam": the console draws its picture while the TV's electron beam sweeps the screen, and BeamRacer keeps that timing dot for dot.
+Race the beam. Every dot on time.
+
+BeamRacer is a cycle-accurate emulator of the classic 8-bit home console, built chip by chip so games run exactly as they do on the original hardware: every CPU cycle, every picture dot and every audio sample on time. The name comes from "racing the beam": the console draws its picture while the TV's electron beam sweeps the screen, and BeamRacer keeps pace with it, dot for dot, lap after lap.
 
 NO GAMES ARE INCLUDED. BeamRacer does not contain, download or link to any games. Play your own legally obtained game backups (.nes, .fds, .nsf or zip files), homebrew or public-domain software.
 
 ACCURACY
 • Cycle-accurate CPU, picture and sound chips; passes all 147 tests of the AccuracyCoin accuracy suite
 • Exact console speed: the game's real 60.1 Hz (NTSC) or 50 Hz (PAL) rate, matched to your display's refresh where the device allows it
-• Famicom Disk System (your own BIOS file), expansion audio chips and over 90 cartridge mapper types
+• Disk system games (with your own BIOS file), expansion audio chips and over 90 cartridge mapper types
 
 PLAY YOUR WAY
 • Touch controls with diagonals and multi-touch, or USB / Bluetooth gamepads and keyboards, remappable per player
 • Run-ahead to remove the input lag built into many games
-• Rewind: hold a button to go back in time
+• Rewind: hold ◀◀ to run the tape back
 • Save states with thumbnails (10 slots per game), battery saves
 • Save sync: mirror your saves and states with a folder you choose (for example a cloud-synced folder) and continue on the Windows version
 • Rollback netplay for 2-4 players over the internet or your local network, compatible with the Windows version
@@ -54,15 +60,15 @@ EXTRAS
 • TAS tools: movie recording and playback, frame advance, lag counter, input display, re-record counter
 • Debugger: CPU and PPU state, memory, pattern tables, nametables and sprites
 • Optional box art for your game library
-• Palettes, scanline and display options
+• Palettes, scanlines, CRT and TV frames, in a dark "Night Drive" look
 
 PRIVACY
 No ads, no analytics, no tracking. BeamRacer only uses the network for features you turn on: RetroAchievements sign-in, box art downloads and netplay connections.
 
-NES and Famicom are trademarks of Nintendo; BeamRacer is not affiliated with or endorsed by Nintendo.
+BeamRacer is an independent project. It is not affiliated with, endorsed by or sponsored by any console maker.
 ```
 
-(2484 characters.)
+(2572 characters.)
 
 ## Category and tags
 
