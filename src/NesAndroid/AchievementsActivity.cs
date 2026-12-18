@@ -78,9 +78,7 @@ public class AchievementsActivity : Activity
         var lbs = s.GetLeaderboards();
         if (lbs.Count > 0)
         {
-            var h = UiUtil.Mono(this, 13);
-            h.Text = "Leaderboards" + (s.HardcoreEnabled ? "" : " (hardcore only)");
-            h.SetTextColor(UiUtil.Accent);
+            var h = UiUtil.Header(this, "Leaderboards" + (s.HardcoreEnabled ? "" : " (hardcore only)"));
             h.SetPadding(0, (int)(16 * _d), 0, (int)(4 * _d));
             _list.AddView(h);
             foreach (var l in lbs) AddRow(null, l.Info.Title, l.Info.Description, l.Unsupported ? "unsupported" : l.Tracker ?? "", true);

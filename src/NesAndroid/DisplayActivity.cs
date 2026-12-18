@@ -134,10 +134,8 @@ public class DisplayActivity : Activity
 
     void AddHeader(LinearLayout l, string text)
     {
-        var t = UiUtil.Mono(this, 13);
-        t.Text = text;
-        t.SetTextColor(UiUtil.Accent);
-        t.SetPadding(0, _p8 * 2, 0, _p4);
+        var t = UiUtil.Header(this, text);
+        t.SetPadding(0, _p8 * 3, 0, _p8);
         l.AddView(t);
     }
 
