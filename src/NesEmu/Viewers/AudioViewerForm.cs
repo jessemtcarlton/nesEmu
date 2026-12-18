@@ -81,6 +81,7 @@ public sealed class AudioViewerForm : ViewerForm
 
         Host.Nes.Apu.Tap = _tap;
         FormClosed += (_, _) => { lock (Host.EmuLock) { Host.Nes.Apu.Tap = null; Host.Nes.Apu.MuteMask = 0; } };
+        Theme.Apply(this, keepFont: true);
         this.AutoScale96();
     }
 

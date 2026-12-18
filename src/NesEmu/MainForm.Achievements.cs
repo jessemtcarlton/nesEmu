@@ -179,6 +179,7 @@ sealed class RaLoginForm : Form
         t.Controls.Add(buttons, 0, 4); t.SetColumnSpan(buttons, 2);
         Controls.Add(t);
         AcceptButton = _ok; CancelButton = cancel;
+        Theme.Apply(this);
         this.AutoScale96();
         _ok.Click += async (_, _) =>
         {
@@ -231,6 +232,7 @@ sealed class AchievementsForm : Form
         tabs.TabPages.Add(t1); tabs.TabPages.Add(t2);
         Controls.Add(tabs);
         Controls.Add(_header);
+        Theme.Apply(this);
         this.AutoScale96();
         RefreshLists();
         _timer.Tick += (_, _) => RefreshProgress();
@@ -262,7 +264,7 @@ sealed class AchievementsForm : Form
             it.SubItems.Add(a.Info.Description);
             it.SubItems.Add(a.Info.Points.ToString(CultureInfo.InvariantCulture));
             it.SubItems.Add(Status(a));
-            if (!a.Unlocked) it.ForeColor = SystemColors.GrayText;
+            if (!a.Unlocked) it.ForeColor = Theme.Dim;
             _ach.Items.Add(it);
             LoadBadge(url);
         }

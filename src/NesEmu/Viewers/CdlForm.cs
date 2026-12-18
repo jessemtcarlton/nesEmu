@@ -13,7 +13,7 @@ public sealed class CdlForm : ViewerForm
     readonly Debugger _dbg;
     readonly Button _toggle = new() { Text = "Start logging", AutoSize = true };
     readonly Label _stats = new() { Dock = DockStyle.Top, Height = 80, Font = new Font("Consolas", 9f), Padding = new Padding(6, 6, 0, 0) };
-    readonly Label _status = new() { Dock = DockStyle.Bottom, Height = 22, Padding = new Padding(6, 3, 0, 0), BackColor = Color.FromArgb(235, 235, 235) };
+    readonly Label _status = new() { Dock = DockStyle.Bottom, Height = 22, Padding = new Padding(6, 3, 0, 0), BackColor = Theme.Night };
     readonly PictureBox _map = new() { Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.Black };
     int _statTick;
     string _statText = "";
@@ -44,6 +44,7 @@ public sealed class CdlForm : ViewerForm
         Controls.Add(bar);
         Controls.Add(_status);
         FormClosed += (_, _) => DebuggerHub.Release(host);
+        Theme.Apply(this, keepFont: true);
         this.AutoScale96();
     }
 

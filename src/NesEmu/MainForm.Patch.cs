@@ -10,7 +10,7 @@ public sealed partial class MainForm
     const string RomFilter = "NES / Famicom Disk System (*.nes;*.unf;*.unif;*.fds;*.qd;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.zip|All files (*.*)|*.*";
 
     readonly ToolStripMenuItem _patchMenu = new("&Patch");
-    readonly ToolStripStatusLabel _patchLabel = new() { Visible = false, ForeColor = Color.DarkGreen };
+    readonly ToolStripStatusLabel _patchLabel = new() { Visible = false, ForeColor = Theme.Green };
     string _gameName = "";
 
     /// <summary>Selftest: answers Yes/No questions (null = ask the user).</summary>

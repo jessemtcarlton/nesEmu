@@ -46,7 +46,7 @@ public sealed class RamSearchForm : ViewerForm
     readonly DataGridView _grid = new()
     {
         Dock = DockStyle.Fill, AllowUserToAddRows = false, AllowUserToDeleteRows = false, RowHeadersVisible = false,
-        SelectionMode = DataGridViewSelectionMode.FullRowSelect, BackgroundColor = SystemColors.Window, AutoGenerateColumns = false,
+        SelectionMode = DataGridViewSelectionMode.FullRowSelect, BackgroundColor = Theme.Void, AutoGenerateColumns = false,
         EditMode = DataGridViewEditMode.EditOnKeystrokeOrF2,
     };
     readonly TextBox _addAddr = new() { Width = 60, PlaceholderText = "addr $" };
@@ -153,6 +153,7 @@ public sealed class RamSearchForm : ViewerForm
 
         UpdateEnabled();
         Load += (_, _) => { SyncRom(); };
+        Theme.Apply(this, keepFont: true);
         this.AutoScale96();
     }
 
@@ -301,7 +302,7 @@ public sealed class RamSearchForm : ViewerForm
         it.SubItems.Add(Fmt(s.Previous(k)));
         it.SubItems.Add(Fmt(s.First(k)));
         int idx = IndexOf(s, k);
-        if (idx >= 0 && idx < _flash.Length && _flash[idx] > 0) it.ForeColor = Color.Red;
+        if (idx >= 0 && idx < _flash.Length && _flash[idx] > 0) it.ForeColor = Theme.Amber;
         e.Item = it;
     }
 
@@ -404,7 +405,7 @@ public sealed class RamSearchForm : ViewerForm
             if (_grid.IsCurrentCellInEditMode && cell == c) continue;
             string t = e.Format.Format(v, e.Hex);
             if ((string?)c.Value != t) { _updatingGrid = true; c.Value = t; _updatingGrid = false; }
-            var back = e.Frozen ? Color.FromArgb(220, 235, 255) : SystemColors.Window;
+            var back = e.Frozen ? Theme.Lit : Theme.Void;
             if (_grid.Rows[i].DefaultCellStyle.BackColor != back) _grid.Rows[i].DefaultCellStyle.BackColor = back; // setting it repaints the row
         }
     }

@@ -16,6 +16,7 @@ public sealed class StatusForm : ViewerForm
     {
         ClientSize = new Size(520, 780);
         Controls.Add(_text);
+        Theme.Apply(this, keepFont: true);
         this.AutoScale96();
     }
 

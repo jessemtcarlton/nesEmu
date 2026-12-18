@@ -6,7 +6,7 @@ namespace NesEmu;
 // Movie (input recording) and Netplay menus, dialogs and status text.
 public sealed partial class MainForm
 {
-    readonly ToolStripStatusLabel _infoLabel = new() { Text = "", ForeColor = Color.DarkRed };
+    readonly ToolStripStatusLabel _infoLabel = new() { Text = "", ForeColor = Theme.Amber };
     readonly ToolStripMenuItem _movieReadOnly = new("&Read-only") { CheckOnClick = true, Checked = true };
     ToolStripMenuItem? _movieStop, _movieExport, _npDisconnect, _npHost, _npJoin, _npStats;
     string _lastNetplayAddress = "";
@@ -170,11 +170,12 @@ public sealed partial class MainForm
         delay.Items.Add("Auto (from ping)"); for (int i = 0; i <= NetplaySession.MaxDelay; i++) delay.Items.Add(i + " frame" + (i != 1 ? "s" : ""));
         delay.SelectedIndex = Math.Clamp(_lastNetplayDelay, 0, delay.Items.Count - 1);
         y = host ? y + 34 : 112;
-        var status = new Label { Left = 12, Top = y, Width = 416, Height = 46, ForeColor = Color.DarkBlue };
+        var status = new Label { Left = 12, Top = y, Width = 416, Height = 46, ForeColor = Theme.Cyan };
         var go = new Button { Left = 252, Top = y + 52, Width = 85, Text = host ? "Start" : "Connect" };
         var cancel = new Button { Left = 343, Top = y + 52, Width = 85, Text = "Cancel" };
         f.Controls.AddRange(new Control[] { info, addr, addrLbl, port, portLbl, players, playersLbl, mode, modeLbl, delay, delayLbl, status, go, cancel });
         f.AcceptButton = go; f.CancelButton = cancel;
+        Theme.Apply(f);
         f.AutoScale96();
         info.Text = host
             ? "Your IP addresses (LAN): " + (NetplayAddress.LocalAddresses() is { Count: > 0 } l ? string.Join(", ", l) : "unknown") + "\nFor internet play forward the UDP port on your router and give your public IP to the other players. Everybody needs the same ROM file. You are player 1."
@@ -224,6 +225,7 @@ public sealed partial class MainForm
         };
         var lbl = new Label { Dock = DockStyle.Fill, Font = new Font(FontFamily.GenericMonospace, 9f), Padding = new Padding(8) };
         f.Controls.Add(lbl);
+        Theme.Apply(f);
         f.AutoScale96();
         var timer = new System.Windows.Forms.Timer { Interval = 250 };
         void Update()

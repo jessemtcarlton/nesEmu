@@ -25,8 +25,8 @@ sealed class NsfPlayerView : UserControl
     readonly Action<string> _status;
     readonly Label _title = new() { AutoSize = true, Font = new Font("Segoe UI", 16f, FontStyle.Bold), Margin = new Padding(0, 0, 0, 2) };
     readonly Label _artist = new() { AutoSize = true, Font = new Font("Segoe UI", 11f) };
-    readonly Label _copyright = new() { AutoSize = true, Font = new Font("Segoe UI", 9f), ForeColor = SystemColors.GrayText };
-    readonly Label _info = new() { AutoSize = true, Font = new Font("Segoe UI", 8.5f), ForeColor = SystemColors.GrayText };
+    readonly Label _copyright = new() { AutoSize = true, Font = Theme.Font(FontRole.Body, 9f), ForeColor = Theme.Dim };
+    readonly Label _info = new() { AutoSize = true, Font = Theme.Font(FontRole.Mono, 8f), ForeColor = Theme.Dim };
     readonly ListView _tracks = new()
     {
         View = View.Details, FullRowSelect = true, HideSelection = false, MultiSelect = false, Dock = DockStyle.Fill,
@@ -78,8 +78,9 @@ sealed class NsfPlayerView : UserControl
     public NsfPlayerView(EmulatorHost host, Action togglePause, Action showAudioViewer, Action<string> status)
     {
         _host = host; _togglePause = togglePause; _showAudioViewer = showAudioViewer; _status = status;
-        Font = new Font("Segoe UI", 9f);
-        BackColor = SystemColors.Window;
+        Font = Theme.UiFont;
+        BackColor = Theme.Night;
+        ForeColor = Theme.Ink;
 
         var head = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Padding = new Padding(10, 8, 10, 4) };
         head.Controls.AddRange(new Control[] { _title, _artist, _copyright, _info });
@@ -528,7 +529,7 @@ sealed class NsfPlayerView : UserControl
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
-            g.Clear(Parent?.BackColor ?? SystemColors.Window);
+            g.Clear(Parent?.BackColor ?? Theme.Night);
             var r = Bar;
             using (var bg = new SolidBrush(Color.FromArgb(0x1C, 0x20, 0x28))) g.FillRectangle(bg, r);
             int mid = r.Top + r.Height / 2, half = r.Height / 2 - 1;

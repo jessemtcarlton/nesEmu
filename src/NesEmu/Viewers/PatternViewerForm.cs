@@ -100,6 +100,7 @@ public sealed class PatternViewerForm : ViewerForm
 
         _grid.Overlay = g => DrawHighlight(g, true);
         _layer.Overlay = g => DrawHighlight(g, false);
+        Theme.Apply(this, keepFont: true);
         this.AutoScale96();
     }
 

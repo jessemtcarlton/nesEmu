@@ -9,6 +9,7 @@ static class Program
     static int Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
+        ToolStripManager.Renderer = Theme.Renderer; // every menu, context menu, tool bar and status bar (Night Drive theme)
         // no blocking full garbage collections while a game runs (background GC only): a long pause would cost frames
         System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency;
         Application.ThreadException += (_, e) => ShowFatal(e.Exception);
@@ -751,6 +752,19 @@ static class Program
             bmp.Save(Path.Combine(outDir, name + ".png"), ImageFormat.Png);
         }
         Shot(form, "main");
+        // a drop-down menu as drawn by the theme's renderer (opened, captured, closed again)
+        foreach (var (index, name) in new[] { (1, "menu-emulation"), (2, "menu-view") })
+        {
+            var dd = form.OpenMenuForShot(index);
+            Pump(150);
+            using (var bmp = new Bitmap(dd.Width, dd.Height, PixelFormat.Format32bppArgb))
+            {
+                dd.DrawToBitmap(bmp, new Rectangle(0, 0, dd.Width, dd.Height));
+                bmp.Save(Path.Combine(outDir, name + ".png"), ImageFormat.Png);
+            }
+            dd.Close();
+            Pump(50);
+        }
         foreach (var v in form.OpenViewers)
             Shot(v, v.GetType().Name.Replace("ViewerForm", "").Replace("Form", "").ToLowerInvariant());
         foreach (var v in form.OpenViewers.ToList()) v.Close();

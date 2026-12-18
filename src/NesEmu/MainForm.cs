@@ -77,6 +77,7 @@ public sealed partial class MainForm : Form
         MainMenuStrip = _menu;
         _menu.Dock = DockStyle.Top;
         _display.BringToFront();
+        Theme.Apply(this);
         this.AutoScale96();
 
         ApplyScale(settings.Scale);
@@ -109,6 +110,15 @@ public sealed partial class MainForm : Form
             SyncOnExit();
         };
         Deactivate += (_, _) => { };
+    }
+
+    /// <summary>Selftest: opens the drop-down of the menu bar's item at <paramref name="index"/> (skipping hidden items)
+    /// so its rendering can be captured.</summary>
+    internal ToolStripDropDown OpenMenuForShot(int index)
+    {
+        var item = (ToolStripMenuItem)_menu.Items.Cast<ToolStripItem>().Where(i => i.Available).ElementAt(index);
+        item.ShowDropDown();
+        return item.DropDown;
     }
 
     void BeginInvokeSafe(Action a)
@@ -343,6 +353,10 @@ public sealed partial class MainForm : Form
     {
         _statusBar.Items.AddRange(new ToolStripItem[] { _statusLabel, _infoLabel, _patchLabel, _slotLabel });
         _statusBar.SizingGrip = false;
+        // a HUD: mono fields with room for the renderer's slanted separator before each one
+        foreach (ToolStripItem it in _statusBar.Items) it.Padding = new Padding(10, 0, 2, 0);
+        _statusLabel.ForeColor = Theme.Ink;
+        _slotLabel.ForeColor = Theme.Dim;
         Controls.Add(_statusBar);
         UpdateSlotUi();
     }

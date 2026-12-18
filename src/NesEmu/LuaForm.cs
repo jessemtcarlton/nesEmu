@@ -20,11 +20,11 @@ public sealed class LuaForm : Form
     readonly TextBox _console = new()
     {
         Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Fill, Font = new Font("Consolas", 9.5f),
-        BackColor = Color.FromArgb(24, 24, 28), ForeColor = Color.Gainsboro, WordWrap = true,
+        BackColor = Theme.Void, ForeColor = Theme.Ink, WordWrap = true,
     };
     readonly SplitContainer _split = new() { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterWidth = 5 };
     readonly ToolStripLabel _status = new() { Alignment = ToolStripItemAlignment.Right };
-    readonly ToolStripLabel _caret = new() { Alignment = ToolStripItemAlignment.Right, ForeColor = SystemColors.GrayText };
+    readonly ToolStripLabel _caret = new() { Alignment = ToolStripItemAlignment.Right, ForeColor = Theme.Dim };
     readonly ToolStripButton _auto = new("Auto-reload") { CheckOnClick = true, ToolTipText = "Restart the script when its file changes on disk (an external editor saved it)" };
     readonly ToolStripButton _shot = new("Overlay in screenshots") { CheckOnClick = true, ToolTipText = "Burn the script's drawing into screenshots" };
     readonly System.Windows.Forms.Timer _timer = new() { Interval = 150 };
@@ -97,6 +97,7 @@ public sealed class LuaForm : Form
         _timer.Tick += (_, _) => Tick();
         _timer.Start();
         FormClosed += (_, _) => _timer.Stop();
+        Theme.Apply(this);
         this.AutoScale96();
         Load += (_, _) => { _split.SplitterDistance = Math.Max(80, (int)(_split.Height * 0.68)); };
 
@@ -351,7 +352,7 @@ public sealed class LuaForm : Form
     {
         var l = _host.Lua;
         _status.Text = l.Running ? "Running" + (l.ScriptName != null ? ": " + l.ScriptName : "") : l.Failed ? "Stopped (error)" : "Stopped";
-        _status.ForeColor = l.Running ? Color.ForestGreen : l.Failed ? Color.Firebrick : SystemColors.GrayText;
+        _status.ForeColor = l.Running ? Theme.Green : l.Failed ? Theme.Amber : Theme.Dim;
     }
 
     /// <summary>Selftest screenshot: the window with the editor's text (DrawToBitmap leaves RichEdit text out).</summary>

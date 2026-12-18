@@ -24,7 +24,7 @@ public sealed class LibraryForm : Form
         View = View.Details, VirtualMode = true, FullRowSelect = true, MultiSelect = false, HideSelection = false, Dock = DockStyle.Fill,
         BorderStyle = BorderStyle.None, HeaderStyle = ColumnHeaderStyle.Clickable, Font = new Font("Segoe UI", 9.75f),
     };
-    readonly PictureBox _preview = new() { Dock = DockStyle.Top, Height = 225, SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.FromArgb(20, 20, 24) };
+    readonly PictureBox _preview = new() { Dock = DockStyle.Top, Height = 225, SizeMode = PictureBoxSizeMode.Zoom, BackColor = Theme.Void };
     readonly Label _details = new() { Dock = DockStyle.Fill, Padding = new Padding(8, 8, 8, 8), Font = new Font("Segoe UI", 9f), AutoEllipsis = true };
     readonly ToolStripStatusLabel _status = new() { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
     readonly ToolStripDropDownButton _folderBtn = new() { ShowDropDownArrow = true };
@@ -94,15 +94,15 @@ public sealed class LibraryForm : Form
 
         // preview (right)
         _preview.Height = 225;
-        var side = new Panel { Dock = DockStyle.Right, Width = 300, Padding = new Padding(1, 0, 0, 0), BackColor = SystemColors.ControlLight };
-        var sideInner = new Panel { Dock = DockStyle.Fill, BackColor = SystemColors.Window };
+        var side = new Panel { Dock = DockStyle.Right, Width = 300, Padding = new Padding(1, 0, 0, 0), BackColor = Theme.Rim };
+        var sideInner = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Night };
         sideInner.Controls.Add(_details);
         sideInner.Controls.Add(_preview);
         side.Controls.Add(sideInner);
         _preview.Paint += (_, e) =>
         {
             if (_preview.Image != null) return;
-            TextRenderer.DrawText(e.Graphics, _previewFor == null ? "" : "No screenshot", Font, _preview.ClientRectangle, Color.Gray,
+            TextRenderer.DrawText(e.Graphics, _previewFor == null ? "" : "No screenshot", Font, _preview.ClientRectangle, Theme.Dim,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
         };
         Controls.Add(side);
@@ -129,6 +129,7 @@ public sealed class LibraryForm : Form
         _search.TextChanged += (_, _) => Refilter();
         _search.KeyDown += OnSearchKeyDown;
 
+        Theme.Apply(this);
         this.AutoScale96(); // sizes above are 96-DPI values
         Load += (_, _) => RestoreBounds_(); // the window exists: its monitor's DPI is known
         Shown += (_, _) => { _search.Focus(); LoadFolder(false); };
@@ -430,7 +431,7 @@ public sealed class LibraryForm : Form
         if (e.Patched is { } pg)
         {
             bool missing = _missing.Contains(e);
-            if (missing) item.ForeColor = SystemColors.GrayText;
+            if (missing) item.ForeColor = Theme.Dim;
             item.ToolTipText = (missing ? MissingText(pg) + "\n\n" : "") + "ROM: " + pg.Rom + "\nPatch: " + pg.Patch;
         }
         return item;

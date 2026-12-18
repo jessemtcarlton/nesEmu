@@ -78,6 +78,7 @@ public sealed class DisplayDialog : Form
         _integer.CheckedChanged += (_, _) => Changed();
         foreach (var c in new[] { _top, _bottom, _left, _right }) c.ValueChanged += (_, _) => Changed();
         _scan.ValueChanged += (_, _) => Changed();
+        Theme.Apply(this);
         this.AutoScale96();
     }
 

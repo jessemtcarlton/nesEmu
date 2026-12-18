@@ -9,7 +9,7 @@ public sealed class CheatsForm : Form
     readonly ListView _list = new() { View = View.Details, CheckBoxes = true, FullRowSelect = true, MultiSelect = false, Dock = DockStyle.Fill, HideSelection = false };
     readonly TextBox _code = new() { Width = 150, PlaceholderText = "SXIOPO / 8123:AD / 0075=09" };
     readonly TextBox _desc = new() { Width = 200, PlaceholderText = "Description (optional)" };
-    readonly Label _error = new() { AutoSize = true, ForeColor = Color.Firebrick, Text = "" };
+    readonly Label _error = new() { AutoSize = true, ForeColor = Theme.Amber, Text = "" };
     bool _loading;
 
     public CheatsForm(EmulatorHost host)
@@ -63,6 +63,7 @@ public sealed class CheatsForm : Form
         Refill();
 
         if (!host.IsLoaded) { _code.Enabled = _desc.Enabled = add.Enabled = remove.Enabled = import.Enabled = paste.Enabled = browse.Enabled = false; _error.Text = "Load a ROM first."; }
+        Theme.Apply(this);
         this.AutoScale96();
     }
 
@@ -99,7 +100,7 @@ public sealed class CheatsForm : Form
         _host.CheatsChanged();
         Refill();
         int dup = r.Cheats.Count - added;
-        _error.ForeColor = r.Cheats.Count == 0 ? Color.Firebrick : SystemColors.ControlText;
+        _error.ForeColor = r.Cheats.Count == 0 ? Theme.Amber : Theme.Ink;
         _error.Text = $"{source}: {added} cheat(s) imported" + (dup > 0 ? $", {dup} already in the list" : "") + $", {r.Skipped} skipped.";
     }
 
@@ -172,6 +173,7 @@ public sealed class CheatPasteForm : Form
         Controls.Add(row);
         AcceptButton = null;
         CancelButton = cancel;
+        Theme.Apply(this);
         this.AutoScale96();
     }
 

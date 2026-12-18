@@ -21,7 +21,7 @@ public sealed class ControllersForm : Form
     readonly TabControl _tabs = new() { Left = 8, Top = 8, Width = 804, Height = 516 };
     readonly System.Windows.Forms.Timer _timer = new() { Interval = 16 };
     readonly Label _status = new() { Left = 8, Top = 528, Width = 620, Height = 20, AutoEllipsis = true };
-    readonly Label _conflicts = new() { Left = 8, Top = 548, Width = 620, Height = 46, ForeColor = Color.DarkRed, AutoEllipsis = true };
+    readonly Label _conflicts = new() { Left = 8, Top = 548, Width = 620, Height = 46, ForeColor = Theme.Amber, AutoEllipsis = true };
     bool _loading;
 
     // players tab
@@ -85,6 +85,7 @@ public sealed class ControllersForm : Form
         Controls.AddRange(new Control[] { _tabs, _status, _conflicts, ok, cancel });
         AcceptButton = ok; CancelButton = cancel;
 
+        Theme.Apply(this);
         // laid out in pixels for Segoe UI 9 pt at 96 dpi; scaled to the actual font / dpi like designer-made forms
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
@@ -143,7 +144,7 @@ public sealed class ControllersForm : Form
         var swap = new Button { Text = "Swap", Left = 258, Top = 151, Width = 70, Height = 25 };
         swap.Click += (_, _) => SwapPlayers(_swapA.SelectedIndex, _swapB.SelectedIndex);
         players.Controls.AddRange(new Control[] { new Label { Text = "Swap player", Left = 10, Top = 155, Width = 88 }, _swapA, new Label { Text = "with", Left = 160, Top = 155, Width = 36 }, _swapB, swap,
-            new Label { Text = "(devices and controller bindings change places)", Left = 336, Top = 155, Width = 400, ForeColor = SystemColors.GrayText } });
+            new Label { Text = "(devices and controller bindings change places)", Left = 336, Top = 155, Width = 400, ForeColor = Theme.Dim } });
 
         var devs = new GroupBox { Text = "Devices: press a button and watch its row light up", Left = 8, Top = 274, Width = 780, Height = 210 };
         _devList.Columns.Add("Device", 330);
@@ -255,7 +256,7 @@ public sealed class ControllersForm : Form
         page.Controls.AddRange(new Control[] { _resetKb, _resetPad, new Label { Text = "Stick deadzone:", Left = 566, Top = 385, Width = 100 }, _threshold, new Label { Text = "%", Left = 730, Top = 385, Width = 20 } });
         page.Controls.Add(new Label
         {
-            Left = 10, Top = 418, Width = 770, Height = 64, ForeColor = SystemColors.GrayText,
+            Left = 10, Top = 418, Width = 770, Height = 64, ForeColor = Theme.Dim,
             Text = "Click a binding, then press the key, controller button, trigger or stick direction. For a mouse button, click it on the binding itself. " +
                    "Esc cancels, Delete clears. Keyboard columns edit the player's keyboard profile (two players can share the keyboard with profiles 1 and 2); " +
                    "controller columns apply to whichever controller drives the player. Controller buttons use Xbox names and positions (A = bottom, B = right, X = left, Y = top).",
@@ -319,7 +320,7 @@ public sealed class ControllersForm : Form
         reset.Click += (_, _) => { InputMap.DefaultHotkeys(_map.Hotkeys); _status.Text = "Hotkeys reset to the defaults."; Changed(); };
         page.Controls.AddRange(new Control[] { panel, reset, new Label
         {
-            Left = 216, Top = 446, Width = 570, Height = 40, ForeColor = SystemColors.GrayText,
+            Left = 216, Top = 446, Width = 570, Height = 40, ForeColor = Theme.Dim,
             Text = "Keys may use Ctrl / Alt / Shift. Controller hotkeys may be a combination: hold the first button, press the second (e.g. Back + RB). " +
                    "Held hotkeys act while held; the others fire on press.",
         } });
@@ -390,9 +391,9 @@ public sealed class ControllersForm : Form
         _capTarget = t;
         _capButton = b;
         b.Text = mode switch { CaptureTracker.Mode.Keyboard => "Press a key...", CaptureTracker.Mode.Pad => "Press a button / stick...", _ => "Press a key or button..." };
-        b.BackColor = Color.LightYellow;
+        b.BackColor = Theme.Waiting;
         _tabs.Focus(); // keep Space / Enter from clicking the button again
-        _status.ForeColor = SystemColors.ControlText;
+        _status.ForeColor = Theme.Ink;
         _status.Text = "Waiting for input for " + t.Describe() + " - Esc cancels, Delete clears.";
     }
 
@@ -404,15 +405,15 @@ public sealed class ControllersForm : Form
         _detectPlayer = p;
         _capButton = _detect[p];
         _detect[p].Text = "Waiting...";
-        _detect[p].BackColor = Color.LightYellow;
+        _detect[p].BackColor = Theme.Waiting;
         _tabs.Focus();
-        _status.ForeColor = SystemColors.ControlText;
+        _status.ForeColor = Theme.Ink;
         _status.Text = $"Press a button on the controller (or a key on the keyboard) for player {p + 1} - Esc cancels.";
     }
 
     void EndCapture()
     {
-        if (_capButton != null) { _capButton.BackColor = SystemColors.Control; _capButton.UseVisualStyleBackColor = true; }
+        if (_capButton != null) { _capButton.BackColor = Theme.Raised; }
         if (_detectPlayer >= 0) _detect[_detectPlayer].Text = "Press a button...";
         _cap = null; _capButton = null; _detectPlayer = -1;
         RefreshBindings();
@@ -442,7 +443,7 @@ public sealed class ControllersForm : Form
             if (table[t.Row, 1 - t.Slot] == cap.Bind) table[t.Row, 1 - t.Slot] = default;
             var uses = InputConflicts.UsesOf(_map, t, cap.Bind, PadPlayers());
             _status.Text = t.Describe() + " = " + cap.Bind.Display + (uses.Count > 0 ? "   (also used by: " + string.Join(", ", uses) + ")" : "");
-            _status.ForeColor = uses.Count > 0 ? Color.DarkOrange : SystemColors.ControlText;
+            _status.ForeColor = uses.Count > 0 ? Theme.Amber : Theme.Ink;
         }
         else _status.Text = "Cancelled.";
         EndCapture();
@@ -467,7 +468,7 @@ public sealed class ControllersForm : Form
             pl.Keyboard = In(1) && !In(0) ? 2 : 1;
             _status.Text = $"Player {p + 1} now uses keyboard profile {pl.Keyboard}.";
         }
-        _status.ForeColor = SystemColors.ControlText;
+        _status.ForeColor = Theme.Ink;
         Changed();
     }
 
@@ -519,7 +520,7 @@ public sealed class ControllersForm : Form
             }
             Set(it, 1, drives);
             Set(it, 2, pressed);
-            var bg = pressed.Length > 0 ? Color.PaleGreen : SystemColors.Window;
+            var bg = pressed.Length > 0 ? Theme.Lit : Theme.Void;
             if (it.BackColor != bg) it.BackColor = bg;
         }
         for (int p = 0; p < 4; p++)
@@ -533,7 +534,7 @@ public sealed class ControllersForm : Form
                 parts.Add((pl.ControllerName.Length > 0 ? pl.ControllerName : "controller") + " (disconnected)");
             string text = parts.Count == 0 ? "nothing" : string.Join(" + ", parts);
             if (_now[p].Text != text) { _now[p].Text = text; }
-            var bg = lit ? Color.PaleGreen : SystemColors.Control;
+            var bg = lit ? Theme.Lit : Theme.Night;
             if (_now[p].BackColor != bg) _now[p].BackColor = bg;
         }
     }
@@ -560,7 +561,7 @@ public sealed class ControllersForm : Form
         for (int b = 0; b < InputMap.Buttons; b++)
         {
             bool on = (v & bits[b]) != 0;
-            var bg = on ? Color.LimeGreen : SystemColors.Control;
+            var bg = on ? Theme.Lit : Theme.Raised;
             if (_lights[b].BackColor != bg) { _lights[b].BackColor = bg; _lights[b].Text = on ? "ON" : ""; }
         }
     }

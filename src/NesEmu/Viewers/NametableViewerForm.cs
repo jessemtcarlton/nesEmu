@@ -46,6 +46,7 @@ public sealed class NametableViewerForm : ViewerForm
         _viewport.CheckedChanged += (_, _) => _view.Invalidate();
         _view.Overlay = DrawOverlay;
         _view.PixelHover += OnHover;
+        Theme.Apply(this, keepFont: true);
         this.AutoScale96();
     }
 

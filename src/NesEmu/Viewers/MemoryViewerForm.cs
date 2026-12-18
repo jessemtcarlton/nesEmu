@@ -68,6 +68,7 @@ public sealed class MemoryViewerForm : ViewerForm
             if (r.Write == null) return;
             try { lock (Host.EmuLock) r.Write(off, v); } catch { }
         };
+        Theme.Apply(this, keepFont: true);
         this.AutoScale96();
     }
 

@@ -54,7 +54,7 @@ public sealed class CheatDbForm : Form
         bottom.Controls.Add(buttons);
         var credit = new Label
         {
-            Dock = DockStyle.Bottom, Height = 18, Padding = new Padding(8, 0, 0, 0), ForeColor = SystemColors.GrayText,
+            Dock = DockStyle.Bottom, Height = 18, Padding = new Padding(8, 0, 0, 0), ForeColor = Theme.Dim,
             Text = "Cheats from libretro-database (CC-BY-SA 4.0). Nothing is enabled until you tick it in the Cheats window.",
         };
 
@@ -69,6 +69,7 @@ public sealed class CheatDbForm : Form
         _games.SelectedIndexChanged += (_, _) => FillCheats();
         _cheats.ItemChecked += (_, _) => { if (!_filling) UpdateStatus(); };
         FillGames();
+        Theme.Apply(this);
         this.AutoScale96();
     }
 

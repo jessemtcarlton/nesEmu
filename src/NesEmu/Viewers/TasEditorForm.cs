@@ -152,6 +152,7 @@ public sealed class TasEditorForm : ViewerForm
         Controls.Add(menu);
         MainMenuStrip = menu;
         ClientSize = new Size(Math.Max(640, _roll.PreferredGridWidth + 230), 640);
+        Theme.Apply(this, keepFont: true);
         this.AutoScale96();
 
         host.TasSeekDone += OnSeekDone;
@@ -523,6 +524,7 @@ public sealed class TasEditorForm : ViewerForm
         var cancel = new Button { Text = "Cancel", Left = 295, Top = 76, Width = 75, DialogResult = DialogResult.Cancel };
         f.Controls.AddRange(new Control[] { l, tb, ok, cancel });
         f.AcceptButton = ok; f.CancelButton = cancel;
+        Theme.Apply(f);
         f.AutoScale96();
         return f.ShowDialog(this) == DialogResult.OK ? tb.Text : null;
     }

@@ -13,14 +13,14 @@ public sealed class DebuggerForm : ViewerForm
 {
     readonly Debugger _dbg;
     readonly DisasmView _view;
-    readonly Label _status = new() { Dock = DockStyle.Bottom, Height = 22, Font = new Font("Consolas", 10f), Padding = new Padding(4, 3, 0, 0), BackColor = Color.FromArgb(235, 235, 235) };
+    readonly Label _status = new() { Dock = DockStyle.Bottom, Height = 22, Font = new Font("Consolas", 10f), Padding = new Padding(4, 3, 0, 0), BackColor = Theme.Night };
     readonly TextBox _pc = Reg(), _a = Reg(), _x = Reg(), _y = Reg(), _sp = Reg();
     readonly CheckBox[] _flags = new CheckBox[8];
     readonly Label _ppu = new() { AutoSize = true, Font = new Font("Consolas", 10f) };
-    readonly TextBox _stack = new() { Multiline = true, ReadOnly = true, Font = new Font("Consolas", 10f), BackColor = Color.White, Height = 100, Dock = DockStyle.Top, ScrollBars = ScrollBars.Vertical, BorderStyle = BorderStyle.FixedSingle };
+    readonly TextBox _stack = new() { Multiline = true, ReadOnly = true, Font = new Font("Consolas", 10f), Height = 100, Dock = DockStyle.Top, ScrollBars = ScrollBars.Vertical, BorderStyle = BorderStyle.FixedSingle };
     readonly ListView _list = new() { View = View.Details, CheckBoxes = true, FullRowSelect = true, HideSelection = false, Dock = DockStyle.Fill, Font = new Font("Consolas", 9.5f) };
     readonly TextBox _goto = new() { Width = 110, Font = new Font("Consolas", 10f), Text = "" };
-    readonly TextBox _logBox = new() { Multiline = true, ReadOnly = true, Font = new Font("Consolas", 9f), BackColor = Color.White, Dock = DockStyle.Fill, ScrollBars = ScrollBars.Vertical, BorderStyle = BorderStyle.FixedSingle };
+    readonly TextBox _logBox = new() { Multiline = true, ReadOnly = true, Font = new Font("Consolas", 9f), Dock = DockStyle.Fill, ScrollBars = ScrollBars.Vertical, BorderStyle = BorderStyle.FixedSingle };
     int _logVersion = -1;
     readonly TextBox _addAddr = new() { Width = 90, Font = new Font("Consolas", 10f), PlaceholderText = "addr[-addr]" };
     readonly CheckBox _wr = new() { Text = "R", AutoSize = true }, _ww = new() { Text = "W", AutoSize = true, Checked = true };
@@ -162,6 +162,7 @@ public sealed class DebuggerForm : ViewerForm
         Controls.Add(_status);
 
         FormClosed += (_, _) => DebuggerHub.Release(host);
+        Theme.Apply(this, keepFont: true);
         this.AutoScale96();
     }
 
@@ -467,7 +468,7 @@ public sealed class DebuggerForm : ViewerForm
         {
             _nes = nes; _dbg = dbg;
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true);
-            BackColor = Color.White;
+            BackColor = Theme.Void;
             TabStop = true;
             Font = new Font("Consolas", 10.5f);
             _lineH = Font.Height + 2;
@@ -552,18 +553,24 @@ public sealed class DebuggerForm : ViewerForm
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
-            g.Clear(Color.White);
-            using var margin = new SolidBrush(Color.FromArgb(240, 240, 240));
+            // the theme's dense "lab" variant: Void page, cyan addresses, the current line tinted amber when stopped
+            g.Clear(Theme.Void);
+            using var margin = new SolidBrush(Theme.Night);
             g.FillRectangle(margin, 0, 0, MarginW, Height);
             _lines.Clear();
-            if (!_nes.IsLoaded) { g.DrawString("No ROM loaded", Font, Brushes.Gray, MarginW + 6, 4); return; }
+            if (!_nes.IsLoaded) { { using var dim = new SolidBrush(Theme.Dim); g.DrawString("No ROM loaded", Font, dim, MarginW + 6, 4); } return; }
             int rows = Height / _lineH + 1;
             ushort addr = TopAddr;
             var bps = _dbg.Breakpoints.ToArray();
             var syms = _dbg.Symbols;
             int cw = CharW(g); int x0 = MarginW + 8;
-            using var labelBrush = new SolidBrush(Color.FromArgb(0, 110, 60));
-            using var dataBrush = new SolidBrush(Color.SteelBlue);
+            using var labelBrush = new SolidBrush(Theme.Green);
+            using var dataBrush = new SolidBrush(Theme.Dim);
+            using var inkBrush = new SolidBrush(Theme.Ink);
+            using var dimBrush = new SolidBrush(Theme.Dim);
+            using var addrBrush = new SolidBrush(Theme.Cyan);
+            using var curBrush = new SolidBrush(Stopped ? Theme.Waiting : Theme.Raised);
+            using var selBrush = new SolidBrush(Theme.Hover);
             for (int r = 0; r < rows; r++)
             {
                 int y = r * _lineH;
@@ -581,21 +588,21 @@ public sealed class DebuggerForm : ViewerForm
                 _lines.Add((addr, len, false));
                 bool cur = addr == Pc;
                 bool sel = addr == Selected;
-                if (cur) g.FillRectangle(Stopped ? Brushes.Gold : Brushes.LightGray, MarginW, y, Width, _lineH);
-                else if (sel) g.FillRectangle(Brushes.AliceBlue, MarginW, y, Width, _lineH);
+                if (cur) g.FillRectangle(curBrush, MarginW, y, Width, _lineH);
+                else if (sel) g.FillRectangle(selBrush, MarginW, y, Width, _lineH);
                 Breakpoint? bp = null;
                 foreach (var b in bps) if (b.Address == addr) bp = b;
                 if (bp != null)
                 {
-                    using var br = new SolidBrush(!bp.Enabled ? Color.Silver : bp.LogMessage.Length > 0 ? Color.DarkOrange : bp.Condition.Length > 0 || bp.BreakAfter > 1 ? Color.MediumVioletRed : Color.Firebrick);
+                    using var br = new SolidBrush(!bp.Enabled ? Theme.Rim : bp.LogMessage.Length > 0 ? Theme.Amber : bp.Condition.Length > 0 || bp.BreakAfter > 1 ? Theme.Magenta : Theme.Orange);
                     g.FillEllipse(br, 4, y + 2, _lineH - 4, _lineH - 4);
                 }
-                if (cur) g.DrawString(">", Font, Brushes.Black, MarginW - 4, y);
+                if (cur) g.DrawString(">", Font, inkBrush, MarginW - 4, y);
                 var sb = new StringBuilder();
                 for (int i = 0; i < 3; i++) sb.Append(i < len ? _nes.Peek((ushort)(addr + i)).ToString("X2", CultureInfo.InvariantCulture) + " " : "   ");
-                g.DrawString(addr.ToString("X4", CultureInfo.InvariantCulture), Font, Brushes.DarkBlue, x0, y, StringFormat.GenericTypographic);
-                g.DrawString(sb.ToString(), Font, Brushes.Gray, x0 + 6 * cw, y, StringFormat.GenericTypographic);
-                var brush = d.StartsWith(".db", StringComparison.Ordinal) ? dataBrush : d.StartsWith((char)42) ? Brushes.DimGray : Brushes.Black;
+                g.DrawString(addr.ToString("X4", CultureInfo.InvariantCulture), Font, addrBrush, x0, y, StringFormat.GenericTypographic);
+                g.DrawString(sb.ToString(), Font, dimBrush, x0 + 6 * cw, y, StringFormat.GenericTypographic);
+                var brush = d.StartsWith(".db", StringComparison.Ordinal) ? dataBrush : d.StartsWith((char)42) ? dimBrush : inkBrush;
                 g.DrawString(d, Font, brush, x0 + 16 * cw, y, StringFormat.GenericTypographic);
                 string? cmt = sym?.Comment;
                 if (!string.IsNullOrEmpty(cmt))

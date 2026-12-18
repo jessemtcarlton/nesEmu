@@ -22,6 +22,8 @@
     <ApplicationIcon>BeamRacer.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup><EmbeddedResource Include="BeamRacer.ico" LogicalName="BeamRacer.ico" /></ItemGroup>
+  <!-- the theme's fonts (SIL OFL 1.1, see THIRD-PARTY-NOTICES.txt), shared with the Android app; loaded by Theme.Font -->
+  <ItemGroup><EmbeddedResource Include="..\NesCore\Branding\Fonts\*.ttf" LogicalName="BeamRacer.Fonts.%(Filename)%(Extension)" /></ItemGroup>
   <ItemGroup><ProjectReference Include="..\NesCore\NesCore.csproj" /></ItemGroup>
   <ItemGroup>
     <PackageReference Include="Vortice.D3DCompiler" Version="3.8.3" />

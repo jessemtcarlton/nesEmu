@@ -1,0 +1,369 @@
+using System.Drawing.Drawing2D;
+using System.Drawing.Text;
+using System.Runtime.InteropServices;
+using Brand = NesCore.Branding.Theme;
+
+namespace NesEmu;
+
+/// <summary>Which bundled font a piece of text uses (NesCore.Branding.Theme.Font*).</summary>
+enum FontRole
+{
+    /// <summary>Body text and labels (Chakra Petch Medium).</summary>
+    Body,
+    /// <summary>Buttons and emphasised labels (Chakra Petch SemiBold).</summary>
+    Semi,
+    /// <summary>Titles (Chakra Petch Bold).</summary>
+    Title,
+    /// <summary>The wordmark (Chakra Petch Bold Italic).</summary>
+    Display,
+    /// <summary>Pixel captions, caps only (Silkscreen).</summary>
+    Pixel,
+    /// <summary>Numbers, shortcuts and data (JetBrains Mono).</summary>
+    Mono,
+}
+
+/// <summary>
+/// The desktop side of the "Night Drive" theme (NesCore.Branding.Theme): its colours as System.Drawing colours, the
+/// bundled fonts, the dark window title bar and <see cref="Apply"/>, which themes a form and every standard control in
+/// it (and those added later). Custom-drawn controls (the game picture, hex view, piano roll, editors) keep their own
+/// drawing; only their standard children are themed.
+/// </summary>
+static partial class Theme
+{
+    public static readonly Color Void = C(Brand.Void), Night = C(Brand.Night), Raised = C(Brand.Raised), Rim = C(Brand.Rim);
+    public static readonly Color Ink = C(Brand.Ink), Dim = C(Brand.Dim), Cyan = C(Brand.Cyan), Magenta = C(Brand.Magenta);
+    public static readonly Color Orange = C(Brand.Orange), Amber = C(Brand.Amber), Hot = C(Brand.Hot), Red = C(Brand.Red), Green = C(Brand.Green);
+    /// <summary>A button waiting for input (amber tint on Raised; text stays Ink).</summary>
+    public static readonly Color Waiting = C(Brand.Mix(Brand.Raised, Brand.Amber, 0.35f));
+    /// <summary>A live "on" light or row (green tint on Raised; text stays Ink).</summary>
+    public static readonly Color Lit = C(Brand.Mix(Brand.Raised, Brand.Green, 0.4f));
+    /// <summary>Hover / pressed fill of buttons and menu items.</summary>
+    public static readonly Color Hover = C(Brand.Mix(Brand.Raised, Brand.Rim, 0.6f));
+
+    /// <summary>A Theme colour (0xAARRGGBB) as a System.Drawing colour.</summary>
+    public static Color C(uint argb) => Color.FromArgb(unchecked((int)argb));
+
+    // ------------------------------------------------------------------ fonts
+    static PrivateFontCollection? _collection;
+    static readonly Dictionary<(FontRole, float, FontStyle), Font> _fonts = new();
+    static readonly List<IntPtr> _gdiFonts = new();
+
+    /// <summary>
+    /// Loads the embedded fonts once: into a PrivateFontCollection for GDI+ (Graphics.DrawString) and with
+    /// AddFontMemResourceEx for GDI (TextRenderer, which most WinForms controls use), so both renderers find them by name.
+    /// </summary>
+    static PrivateFontCollection Collection()
+    {
+        if (_collection != null) return _collection;
+        var pfc = new PrivateFontCollection();
+        foreach (var file in Brand.FontFiles)
+        {
+            using var s = typeof(Theme).Assembly.GetManifestResourceStream("BeamRacer.Fonts." + file);
+            if (s == null) continue;
+            var data = new byte[s.Length];
+            s.ReadExactly(data);
+            // the collection reads the font from this memory for as long as it lives (the whole run): never freed
+            IntPtr mem = Marshal.AllocCoTaskMem(data.Length);
+            Marshal.Copy(data, 0, mem, data.Length);
+            pfc.AddMemoryFont(mem, data.Length);
+            uint count = 0;
+            IntPtr h = AddFontMemResourceEx(mem, (uint)data.Length, IntPtr.Zero, ref count);
+            if (h != IntPtr.Zero) _gdiFonts.Add(h);
+        }
+        return _collection = pfc;
+    }
+
+    static (string family, FontStyle style) Face(FontRole role) => role switch
+    {
+        FontRole.Semi => ("Chakra Petch SemiBold", FontStyle.Regular),
+        FontRole.Title => ("Chakra Petch", FontStyle.Bold),
+        FontRole.Display => ("Chakra Petch", FontStyle.Bold | FontStyle.Italic),
+        FontRole.Pixel => ("Silkscreen", FontStyle.Regular),
+        FontRole.Mono => ("JetBrains Mono", FontStyle.Regular),
+        _ => ("Chakra Petch Medium", FontStyle.Regular),
+    };
+
+    /// <summary>A bundled font at a size in points, made once and kept (callers must not dispose it). Falls back to
+    /// Segoe UI / Consolas when a font is missing.</summary>
+    public static Font Font(FontRole role, float points, FontStyle extra = FontStyle.Regular)
+    {
+        if (_fonts.TryGetValue((role, points, extra), out var f)) return f;
+        var (name, style) = Face(role);
+        style |= extra;
+        var family = Collection().Families.FirstOrDefault(x => x.Name == name);
+        if (family != null && family.IsStyleAvailable(style)) f = new Font(family, points, style, GraphicsUnit.Point);
+        else if (family != null && family.IsStyleAvailable(FontStyle.Regular)) f = new Font(family, points, extra, GraphicsUnit.Point);
+        else f = new Font(role == FontRole.Mono ? "Consolas" : "Segoe UI", points, style, GraphicsUnit.Point);
+        _fonts[(role, points, extra)] = f;
+        return f;
+    }
+
+    /// <summary>The standard UI font (Chakra Petch Medium).</summary>
+    public static Font UiFont => Font(FontRole.Body, 8.5f); // Chakra Petch is wider than Segoe UI: 8.5 pt fits the same layouts
+
+    // ------------------------------------------------------------------ windows and controls
+    /// <summary>
+    /// Themes a form: dark title bar, Night background, Ink text, and every standard control inside it, now and when
+    /// added later. <paramref name="keepFont"/>: leave the form's font alone (dense tool windows such as the debugger).
+    /// </summary>
+    public static void Apply(Form f, bool keepFont = false)
+    {
+        f.BackColor = Night;
+        f.ForeColor = Ink;
+        if (!keepFont) f.Font = UiFont;
+        if (f.IsHandleCreated) DarkTitleBar(f.Handle);
+        f.HandleCreated += (_, _) => DarkTitleBar(f.Handle);
+        Walk(f);
+    }
+
+    /// <summary>Themes one control and its children (and children added later).</summary>
+    public static void Walk(Control root)
+    {
+        Style(root);
+        foreach (Control c in root.Controls) Walk(c);
+        root.ControlAdded -= OnControlAdded;
+        root.ControlAdded += OnControlAdded;
+    }
+
+    static void OnControlAdded(object? sender, ControlEventArgs e) { if (e.Control != null) Walk(e.Control); }
+
+    /// <summary>Text colours the forms set for meaning, mapped to the theme: red-ish = warning amber, green = success.</summary>
+    public static Color MapText(Color c)
+    {
+        if (c == SystemColors.ControlText || c == SystemColors.WindowText || c == Color.Black) return Ink;
+        if (c == SystemColors.GrayText || c == Color.Gray || c == Color.DimGray) return Dim;
+        if (c == Color.DarkRed || c == Color.Firebrick || c == Color.Red || c == Color.DarkOrange) return Amber;
+        if (c == Color.DarkGreen || c == Color.ForestGreen || c == Color.Green) return Green;
+        if (c == Color.DarkBlue || c == Color.Blue) return Cyan;
+        return c;
+    }
+
+    static void Style(Control c)
+    {
+        // only the standard controls: custom-drawn ones (game picture, hex view, piano roll, editors) draw themselves
+        if (c is Form || c.GetType().Namespace != "System.Windows.Forms") return;
+        switch (c)
+        {
+            case MenuStrip or StatusStrip or ToolStrip:
+                var ts = (ToolStrip)c; // drawn by the ToolStripManager renderer (Program.Main)
+                if (ts.RenderMode == ToolStripRenderMode.System) ts.RenderMode = ToolStripRenderMode.ManagerRenderMode;
+                ts.BackColor = c is StatusStrip ? Void : Night;
+                ts.Font = c is MenuStrip ? Font(FontRole.Body, 9f) : UiFont; // tool strips don't take the form's font
+                ts.ForeColor = Ink;
+                break;
+            case Button b:
+                b.FlatStyle = FlatStyle.Flat;
+                b.FlatAppearance.BorderColor = Rim;
+                b.FlatAppearance.MouseOverBackColor = Hover;
+                b.FlatAppearance.MouseDownBackColor = Rim;
+                b.BackColor = Raised;
+                b.ForeColor = Ink;
+                b.UseVisualStyleBackColor = false;
+                break;
+            case TextBoxBase or ListBox or NumericUpDown or DomainUpDown:
+                c.BackColor = Raised;
+                c.ForeColor = Ink;
+                if (c is TextBox tb) tb.BorderStyle = BorderStyle.FixedSingle;
+                DarkControlTheme(c, "DarkMode_Explorer"); // dark scroll bars
+                break;
+            case ComboBox cb:
+                cb.BackColor = Raised;
+                cb.ForeColor = Ink;
+                DarkControlTheme(c, "DarkMode_CFD"); // dark edit box and drop-down button
+                break;
+            case ListView lv:
+                lv.BackColor = Void;
+                lv.ForeColor = Ink;
+                lv.BorderStyle = BorderStyle.None;
+                DarkControlTheme(c, "DarkMode_Explorer", "DarkMode_ItemsView");
+                if (!lv.OwnerDraw && lv.View == View.Details)
+                {
+                    // only the column headers are drawn here (Dim caps on Night); rows keep the list's own drawing
+                    lv.OwnerDraw = true;
+                    lv.DrawItem += (_, e) => e.DrawDefault = true;
+                    lv.DrawSubItem += (_, e) => e.DrawDefault = true;
+                    lv.DrawColumnHeader += DrawHeader;
+                }
+                break;
+            case TreeView tv:
+                tv.BackColor = Void;
+                tv.ForeColor = Ink;
+                tv.LineColor = Rim;
+                DarkControlTheme(c, "DarkMode_Explorer");
+                break;
+            case DataGridView g:
+                g.BackgroundColor = Void;
+                g.GridColor = Rim;
+                g.BorderStyle = BorderStyle.None;
+                g.EnableHeadersVisualStyles = false;
+                g.DefaultCellStyle.BackColor = Void;
+                g.DefaultCellStyle.ForeColor = Ink;
+                g.DefaultCellStyle.SelectionBackColor = Raised;
+                g.DefaultCellStyle.SelectionForeColor = Cyan;
+                g.ColumnHeadersDefaultCellStyle.BackColor = Night;
+                g.ColumnHeadersDefaultCellStyle.ForeColor = Dim;
+                g.ColumnHeadersDefaultCellStyle.SelectionBackColor = Night;
+                g.RowHeadersDefaultCellStyle.BackColor = Night;
+                g.RowHeadersDefaultCellStyle.ForeColor = Dim;
+                DarkControlTheme(c, "DarkMode_Explorer");
+                break;
+            case ButtonBase { } bb when bb is CheckBox { Appearance: Appearance.Button } or RadioButton { Appearance: Appearance.Button }:
+                // a toggle button: themed like a button, cyan-tinted while on
+                bb.FlatStyle = FlatStyle.Flat;
+                bb.FlatAppearance.BorderColor = Rim;
+                bb.FlatAppearance.CheckedBackColor = C(Brand.Mix(Brand.Raised, Brand.Cyan, 0.35f));
+                bb.FlatAppearance.MouseOverBackColor = Hover;
+                bb.BackColor = Raised;
+                bb.ForeColor = Ink;
+                break;
+            case CheckBox or RadioButton:
+                c.ForeColor = MapText(c.ForeColor);
+                c.BackColor = Color.Transparent;
+                break;
+            case GroupBox gb:
+                gb.ForeColor = Dim;
+                break;
+            case LinkLabel ll:
+                ll.LinkColor = Cyan;
+                ll.ActiveLinkColor = Hot;
+                ll.VisitedLinkColor = Cyan;
+                break;
+            case Label l:
+                l.ForeColor = MapText(l.ForeColor);
+                if (l.BackColor != Color.Transparent && l.BackColor != SystemColors.Control && l.BackColor.A == 255) break; // a colour swatch or preview
+                l.BackColor = Color.Transparent;
+                break;
+            case TabPage or Panel or SplitContainer or SplitterPanel or TableLayoutPanel or FlowLayoutPanel or TrackBar or PictureBox:
+                if (c.BackColor == SystemColors.Control || c.BackColor == SystemColors.Window || c.BackColor == Color.White
+                    || c.BackColor == Color.Transparent || c is TabPage or TrackBar)
+                    c.BackColor = c is PictureBox ? c.BackColor : Night;
+                c.ForeColor = Ink;
+                break;
+            case TabControl tc when tc.DrawMode == TabDrawMode.Normal:
+                // tabs drawn as the theme's section tabs: Dim names, the open one in Ink on Raised with a cyan underline
+                tc.DrawMode = TabDrawMode.OwnerDrawFixed;
+                tc.DrawItem += DrawTab;
+                break;
+            case PropertyGrid pg:
+                pg.ViewBackColor = Void;
+                pg.ViewForeColor = Ink;
+                pg.LineColor = Night;
+                pg.HelpBackColor = Night;
+                pg.HelpForeColor = Ink;
+                pg.CategoryForeColor = Cyan;
+                break;
+        }
+        if (c.ContextMenuStrip is { } menu) menu.Font = UiFont;
+    }
+
+    static void DrawTab(object? sender, DrawItemEventArgs e)
+    {
+        if (sender is not TabControl tc || e.Index < 0 || e.Index >= tc.TabCount) return;
+        bool on = e.Index == tc.SelectedIndex;
+        var r = e.Bounds;
+        using (var b = new SolidBrush(on ? Raised : Night)) e.Graphics.FillRectangle(b, r);
+        if (on)
+        {
+            using var cyan = new SolidBrush(Cyan);
+            int h = Math.Max(2, tc.LogicalToDeviceUnits(2));
+            e.Graphics.FillRectangle(cyan, r.Left, r.Bottom - h, r.Width, h);
+        }
+        TextRenderer.DrawText(e.Graphics, tc.TabPages[e.Index].Text, e.Font ?? UiFont, r, on ? Ink : Dim,
+            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+    }
+
+    static void DrawHeader(object? sender, DrawListViewColumnHeaderEventArgs e)
+    {
+        using (var b = new SolidBrush(Night)) e.Graphics.FillRectangle(b, e.Bounds);
+        using (var p = new Pen(Rim)) e.Graphics.DrawLine(p, e.Bounds.Right - 1, e.Bounds.Top + 3, e.Bounds.Right - 1, e.Bounds.Bottom - 4);
+        var flags = TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | (e.Header?.TextAlign switch
+        {
+            HorizontalAlignment.Right => TextFormatFlags.Right,
+            HorizontalAlignment.Center => TextFormatFlags.HorizontalCenter,
+            _ => TextFormatFlags.Left,
+        });
+        var r = Rectangle.Inflate(e.Bounds, -4, 0);
+        TextRenderer.DrawText(e.Graphics, e.Header?.Text ?? "", e.Font ?? UiFont, r, Dim, flags);
+    }
+
+    /// <summary>The shared menu / tool / status bar renderer.</summary>
+    public static readonly BeamToolStripRenderer Renderer = new();
+
+    /// <summary>Dark title bar through DWM (immersive dark mode, Windows 10 20H1+; caption colour, Windows 11). A no-op
+    /// where unsupported.</summary>
+    public static void DarkTitleBar(IntPtr hwnd)
+    {
+        int on = 1;
+        _ = DwmSetWindowAttribute(hwnd, 20, ref on, sizeof(int)); // DWMWA_USE_IMMERSIVE_DARK_MODE
+        int caption = Night.R | (Night.G << 8) | (Night.B << 16);    // COLORREF 0x00BBGGRR
+        _ = DwmSetWindowAttribute(hwnd, 35, ref caption, sizeof(int)); // DWMWA_CAPTION_COLOR
+        int text = Ink.R | (Ink.G << 8) | (Ink.B << 16);
+        _ = DwmSetWindowAttribute(hwnd, 36, ref text, sizeof(int));    // DWMWA_TEXT_COLOR
+    }
+
+    /// <summary>
+    /// Windows' own dark variants of the common controls (the themes File Explorer uses: dark scroll bars, list headers,
+    /// combo boxes), applied when the control's window exists. Undocumented theme names; where they are missing the
+    /// control keeps its normal look with the colours set above.
+    /// </summary>
+    static void DarkControlTheme(Control c, string theme, string? headerTheme = null)
+    {
+        void Set()
+        {
+            _ = SetWindowTheme(c.Handle, theme, null);
+            if (headerTheme != null)
+            {
+                IntPtr header = SendMessage(c.Handle, 0x101F, IntPtr.Zero, IntPtr.Zero); // LVM_GETHEADER
+                if (header != IntPtr.Zero) _ = SetWindowTheme(header, headerTheme, null);
+            }
+        }
+        if (c.IsHandleCreated) Set();
+        c.HandleCreated += (_, _) => Set();
+    }
+
+    [LibraryImport("uxtheme.dll", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial int SetWindowTheme(IntPtr hwnd, string? subAppName, string? subIdList);
+
+    [LibraryImport("user32.dll", EntryPoint = "SendMessageW")]
+    private static partial IntPtr SendMessage(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam);
+
+    [LibraryImport("dwmapi.dll")]
+    private static partial int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
+
+    [LibraryImport("gdi32.dll")]
+    private static partial IntPtr AddFontMemResourceEx(IntPtr font, uint size, IntPtr reserved, ref uint fonts);
+
+    // ------------------------------------------------------------------ shapes
+    /// <summary>The theme's racing-number shape: a rectangle with the top-left and bottom-right corners cut at 45°.</summary>
+    public static GraphicsPath CutRect(RectangleF r, float cut)
+    {
+        cut = Math.Min(cut, Math.Min(r.Width, r.Height) / 2);
+        var p = new GraphicsPath();
+        p.AddPolygon(new[]
+        {
+            new PointF(r.Left + cut, r.Top), new PointF(r.Right, r.Top), new PointF(r.Right, r.Bottom - cut),
+            new PointF(r.Right - cut, r.Bottom), new PointF(r.Left, r.Bottom), new PointF(r.Left, r.Top + cut),
+        });
+        return p;
+    }
+
+    /// <summary>A parallelogram leaning right (toggle thumbs, check marks, separators): the top edge is shifted by slant x height.</summary>
+    public static PointF[] Slanted(RectangleF r, float slant)
+    {
+        float s = r.Height * slant;
+        return new[] { new PointF(r.Left + s, r.Top), new PointF(r.Right, r.Top), new PointF(r.Right - s, r.Bottom), new PointF(r.Left, r.Bottom) };
+    }
+
+    /// <summary>The beam gradient brush across a rectangle (magenta to orange to amber to hot), left to right.</summary>
+    public static LinearGradientBrush BeamBrush(RectangleF r)
+    {
+        var b = new LinearGradientBrush(new RectangleF(r.X - 1, r.Y, r.Width + 2, Math.Max(1, r.Height)), Magenta, Hot, LinearGradientMode.Horizontal);
+        var stops = Brand.Beam;
+        b.InterpolationColors = new ColorBlend(stops.Length)
+        {
+            Colors = stops.Select(s => C(s.Color)).ToArray(),
+            Positions = stops.Select(s => s.At).ToArray(),
+        };
+        return b;
+    }
+}

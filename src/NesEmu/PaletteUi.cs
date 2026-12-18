@@ -81,6 +81,7 @@ static class PaletteUi
             var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, Location = new Point(330, 50) };
             dlg.Controls.Add(ok); dlg.Controls.Add(cancel);
             dlg.AcceptButton = ok; dlg.CancelButton = cancel;
+            Theme.Apply(dlg);
             dlg.AutoScale96();
             if (dlg.ShowDialog(owner) != DialogResult.OK) return;
             byte d = 0;
@@ -132,6 +133,7 @@ sealed class NtscAdjustForm : Form
         AcceptButton = ok; CancelButton = cancel;
         ok.Click += (_, _) => { _s.NtscHue = Cur.Hue; _s.NtscSaturation = Cur.Saturation; _s.NtscBrightness = Cur.Brightness; _s.NtscContrast = Cur.Contrast; _s.NtscGamma = Cur.Gamma; };
         Changed();
+        Theme.Apply(this);
         this.AutoScale96();
     }
 
