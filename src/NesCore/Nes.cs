@@ -334,6 +334,8 @@ public sealed partial class Nes
 
     /// <summary>Interrupt request line (active high here): APU frame/DMC IRQ or cartridge IRQ.</summary>
     public bool IrqLine => Apu.Irq || Mapper.Irq;
+    /// <summary>IRQ line without the DMC channel (see <see cref="DmcIrqJustRaised"/>).</summary>
+    internal bool IrqLineWithoutDmc => Apu.FrameIrqLine || Mapper.Irq;
     /// <summary>NMI line from the PPU (CPU edge-detects it).</summary>
     public bool NmiLine => Ppu.NmiLine || ExtNmi;
     /// <summary>Extra NMI source driven by the cartridge side (the NSF player's play interrupt for NSF2 non-returning init).</summary>

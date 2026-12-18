@@ -20,8 +20,9 @@ namespace NesCore;
 public sealed partial class Nes
 {
     const byte OamRequest = 1, DmcRequest = 2;
-    /// <summary>True while the DMA unit holds the CPU halted (its cycles are not CPU cycles for interrupt polling).</summary>
-    [NonState] internal bool CpuHalted;
+    /// <summary>The DMC fetch of the current cycle has just raised the DMC IRQ: the flag lands after the CPU samples its IRQ
+    /// input in that cycle, so the CPU first sees it at the end of the next cycle (see Cpu.PollInterrupts).</summary>
+    [NonState] internal bool DmcIrqJustRaised;
 
     /// <summary>Pending DMA requests (bit 0 OAM, bit 1 DMC). Zero is the hot-path test in <see cref="ProcessPendingDma"/>.</summary>
     byte _dmaRequests;
@@ -40,7 +41,7 @@ public sealed partial class Nes
     void ResetDma()
     {
         _dmaRequests = 0;
-        CpuHalted = false;
+        DmcIrqJustRaised = false;
         _oamDmaPage = 0;
         _dmcDmaWait = 0;
         _dmcDmaRequestCycle = -1;
@@ -98,7 +99,6 @@ public sealed partial class Nes
         int oamIndex = 0;
         bool halt = true;
 
-        CpuHalted = true;
         while (_dmaRequests != 0)
         {
             bool dmcBefore = (_dmaRequests & DmcRequest) != 0;
@@ -114,7 +114,9 @@ public sealed partial class Nes
                 byte v = DmaRead(a, cpuOnApu, ref lastJoy, isDmc: true);
                 _internalBus = internalBus;
                 _dmaRequests &= unchecked((byte)~DmcRequest);
+                bool dmcIrqBefore = Apu.DmcIrqFlag;
                 Apu.SetDmcReadBuffer(v);
+                DmcIrqJustRaised = !dmcIrqBefore && Apu.DmcIrqFlag;
             }
             else if (!halt && (req & OamRequest) != 0 && get && !oamLatched)
             {
@@ -146,10 +148,10 @@ public sealed partial class Nes
             }
 
             EndCycle(true);
+            DmcIrqJustRaised = false;
             halt = false;
             if (_dmcDmaWait > 0 && _dmcDmaRequestCycle != CycleCount && (_dmaRequests & DmcRequest) != 0) _dmcDmaWait--;
         }
-        CpuHalted = false;
         DmaEndCycle = CycleCount;
     }
 

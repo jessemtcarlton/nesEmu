@@ -98,18 +98,15 @@ public sealed class Cpu
     /// <see cref="Nes.NmiLine"/> and <see cref="Nes.IrqLine"/>.</summary>
     public void PollInterrupts()
     {
-        // Cycles in which the DMA unit holds the CPU halted are not CPU cycles: the NMI edge detector keeps running, but the
-        // instruction's "second-to-last cycle" view stays that of the last cycle the CPU itself ran. An IRQ raised by a DMC
-        // fetch that halts an instruction's last read is taken one instruction later (AccuracyCoin "Interrupt Flag Latency" A;
-        // the dpcmletterbox baseline).
-        bool halted = _nes.CpuHalted;
-        if (!halted) _nmiAtPrevCycle = _nmiLatched;
+        _nmiAtPrevCycle = _nmiLatched;
         bool nmi = _nes.NmiLine;
         if (nmi && !_nmiLineSeen) _nmiLatched = true;
         _nmiLineSeen = nmi;
-        if (halted) return;
         _irqAtPrevCycle = _irqAtCycle;
-        _irqAtCycle = (P & FI) == 0 && _nes.IrqLine;
+        // A DMC IRQ raised by this very cycle's DMC fetch is set after the CPU sampled its IRQ input, so it counts from the
+        // next cycle on: an IRQ from a fetch that halts an instruction's last read is taken one instruction later (the
+        // dpcmletterbox baseline). IRQs raised by others during DMA cycles are seen as usual (Batman Returns baseline).
+        _irqAtCycle = (P & FI) == 0 && (_nes.DmcIrqJustRaised ? _nes.IrqLineWithoutDmc : _nes.IrqLine);
     }
 
     /// <summary>At the end of an instruction (not BRK): true when an NMI or IRQ must be serviced now.</summary>

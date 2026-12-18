@@ -430,6 +430,8 @@ public sealed partial class Apu
     public bool FrameIrqFlag => _frameIrq;
     /// <summary>Whether the frame counter currently drives the CPU's IRQ line.</summary>
     bool FrameIrqAsserted => _frameIrq && !_irqInhibit;
+    /// <summary>The frame counter's part of <see cref="Irq"/>.</summary>
+    internal bool FrameIrqLine => FrameIrqAsserted;
     /// <summary>Debugger: true in 5-step mode.</summary>
     public bool FrameCounterFiveStep => _fiveStep;
     /// <summary>Debugger: $4017 bit 6 (IRQ inhibit).</summary>

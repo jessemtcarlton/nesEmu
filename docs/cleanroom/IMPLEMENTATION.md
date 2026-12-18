@@ -26,10 +26,11 @@ puts its byte on the external bus only. On PAL the unit waits for an opcode fetc
 
 **Interrupts (`Cpu.cs`).** At the end of every cycle the CPU shifts its view of the inputs: the NMI edge detector's latch and
 the unmasked IRQ level are kept for the current and the previous cycle, and an instruction acts on the previous cycle's view
-(its second-to-last cycle). Cycles in which the DMA unit holds the CPU halted are not CPU cycles for this. The NMI edge
-detector keeps running during them, but the views are not shifted, so an IRQ raised by a DMC fetch that halts an
-instruction's last read is taken after the next instruction. This is what AccuracyCoin's commentary to "Interrupt Flag
-Latency" A describes, and the stored `dpcmletterbox` hash needs it (it was the only baseline difference before this rule).
+(its second-to-last cycle). DMA cycles are polled like any other cycle, with one exception: a DMC IRQ raised by the DMC
+fetch of a cycle is set after the CPU sampled its IRQ input in that cycle, so it is first seen at the end of the next one.
+An IRQ from a fetch that halts an instruction's last read is therefore taken one instruction later. Two stored hashes pin
+this down together: `dpcmletterbox` (test ROMs) needs the late DMC IRQ, and Batman Returns (library, MMC3)
+needs DMA cycles to count as IRQ polls. Treating all halted cycles as non-CPU cycles matched the first and broke the second.
 The vector is chosen from the NMI latch itself at the hijack point, which also acknowledges the NMI.
 A taken branch records its first IRQ poll and switches the end-of-instruction decision to "that poll only" or, if the branch
 crosses a page, "that poll or the one before the last cycle".
