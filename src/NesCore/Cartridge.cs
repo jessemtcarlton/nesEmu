@@ -218,6 +218,7 @@ public sealed partial class Cartridge
         if (KnownPalCrc.Contains(c.Crc)) c.Region = Region.Pal;
         if (!c.IsNes20 && NoPrgRamCrc.Contains(c.Crc)) c.HasPrgRam = false;
         if (MapperFixCrc.TryGetValue(c.Crc, out int fixedMapper)) c.MapperNumber = fixedMapper;
+        if (!c.IsNes20 && c.MapperNumber == 4 && ChipFixCrc.TryGetValue(c.Crc, out int chipSub)) c.SubMapper = chipSub;
         c.ApplyGameDb(nes);
 
         c.Mapper = Mapper.Create(nes, c);
@@ -292,6 +293,18 @@ public sealed partial class Cartridge
     {
         [0x5CAA3E61u] = 144, // Death Race (header says 11; the board is mapper 144)
         [0x6C4A9735u] = 7,   // WWF WrestleMania (E) (header says 1; it is AxROM like the US release)
+    };
+
+    /// <summary>
+    /// CRC32 (file after the header) -&gt; NES 2.0 mapper 4 submapper, for test ROMs written for one MMC3 chip whose iNES 1.0 header
+    /// cannot say which (the same ROM fails on the other chips, as on hardware). puNES identifies blargg's MMC3 tests the same way, by
+    /// hash in its database; the NES 2.0 database does not list them.
+    /// </summary>
+    static readonly Dictionary<uint, int> ChipFixCrc = new()
+    {
+        [0x633AFE6Fu] = 4, // blargg mmc3_test_2/rom_singles/6-MMC3_alt.nes: MMC3A (old IRQ behaviour)
+        [0xF312D1DEu] = 4, // blargg mmc3_irq_tests/5.MMC3_rev_A.nes: MMC3A
+        [0xA512BDF6u] = 1, // blargg mmc3_test/6-MMC6.nes: MMC6 (StarTropics board)
     };
 
     static readonly HashSet<uint> KnownPalCrc = new() { 0xD84AD16CU /* high-hopes.nes (PAL demo) */ };

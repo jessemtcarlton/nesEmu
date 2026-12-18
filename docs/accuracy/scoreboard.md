@@ -70,9 +70,9 @@ Columns:
 | volume_tests | APU | 1 |  |  |  | 1 | 1/1 same picture | christopherpow/nes-test-roms (tepples) |
 | dpcmletterbox | APU | 1 |  |  |  | 1 | 1/1 same picture | christopherpow/nes-test-roms (tepples) |
 | soundtest | APU | 1 |  |  |  | 1 | 1/1 same picture | christopherpow/nes-test-roms |
-| mmc3_test_2 | Mapper | 6 | 5 | 0 | 1 |  | 5/6 | christopherpow/nes-test-roms (blargg) |
-| mmc3_test | Mapper | 6 | 5 | 0 | 1 |  | 5/6 | christopherpow/nes-test-roms (blargg) |
-| mmc3_irq_tests | Mapper | 6 | 5 | 0 | 1 |  | 5/6 | christopherpow/nes-test-roms (blargg) |
+| mmc3_test_2 | Mapper | 6 | 6 | 0 |  |  | 5/6 | christopherpow/nes-test-roms (blargg) |
+| mmc3_test | Mapper | 6 | 6 | 0 |  |  | 5/6 | christopherpow/nes-test-roms (blargg) |
+| mmc3_irq_tests | Mapper | 6 | 6 | 0 |  |  | 5/6 | christopherpow/nes-test-roms (blargg) |
 | holy_mapperel | Mapper | 40 | 40 | 0 |  |  | 40/40 | pinobatch/holy-mapperel v0.02 (tepples) |
 | n163_rammirroringtest | Mapper | 1 | 1 | 0 |  |  | 1/1 | HeeminTV/Famicom-Tests |
 | test28 | Mapper | 1 |  |  |  | 1 | 0/1 same picture | christopherpow/nes-test-roms (tepples, 2012) |
@@ -94,15 +94,13 @@ Columns:
 | 240pee | Misc | 2 |  |  |  | 2 | 2/2 same picture | christopherpow/nes-test-roms (tepples) |
 | demos | Demo | 61 |  |  |  | 61 | 51/61 same picture | christopherpow/nes-test-roms |
 | demos (more) | Demo | 7 |  |  |  | 7 | 7/7 same picture | christopherpow/nes-test-roms |
-| **total** | | | **383** | **0** | 3 | 130 | 225/228 | |
+| **total** | | | **386** | **0** | 0 | 130 | 225/228 | |
 
 AccuracyCoin counts its individual tests (one ROM).
 
 ## Failures
 
-* `mmc3_test_2/rom_singles/6-MMC3_alt.nes` (known): MMC3 rev A IRQ behaviour (we emulate the common rev B). Output: status=02 / IRQ shouldn't be set when reloading to 0 due to counter naturally reaching 0 previously / 6-MMC3_alt
-* `mmc3_test/6-MMC6.nes` (known): MMC6 IRQ behaviour; the ROM's iNES header selects a plain MMC3. Output: status=03 / IRQ shouldn't occur when reloading after counter normally reaches 0 / 6-MMC6
-* `mmc3_irq_tests/5.MMC3_rev_A.nes` (known): MMC3 rev A IRQ behaviour (we emulate the common rev B). Output: MMC3 IRQ COUNTER REVISION A / FAILED #3
+None.
 
 ## CPU
 
@@ -827,7 +825,7 @@ Source: christopherpow/nes-test-roms (blargg). Detection: blargg $6000 protocol 
 | `mmc3_test_2/rom_singles/3-A12_clocking.nes` | pass | pass |  |  |  |  |  |  |  |  |
 | `mmc3_test_2/rom_singles/4-scanline_timing.nes` | pass | pass |  |  |  |  |  |  |  |  |
 | `mmc3_test_2/rom_singles/5-MMC3.nes` | pass | pass |  |  |  |  |  |  |  |  |
-| `mmc3_test_2/rom_singles/6-MMC3_alt.nes` | known fail | fail |  |  |  |  |  |  |  |  |
+| `mmc3_test_2/rom_singles/6-MMC3_alt.nes` | pass | fail |  |  |  |  |  |  |  |  |
 
 ### mmc3_test
 
@@ -840,7 +838,7 @@ Source: christopherpow/nes-test-roms (blargg). Detection: blargg $6000 protocol 
 | `mmc3_test/3-A12_clocking.nes` | pass | pass | Pass | Pass | Pass | Pass | Pass (0.9.70) | Fail (#4) (r2085) | Pass | ? |
 | `mmc3_test/4-scanline_timing.nes` | pass | pass | Pass | Pass | Pass | Pass | Pass (0.9.70) | Fail (#9) (r2085) | Pass | ? |
 | `mmc3_test/5-MMC3.nes` | pass | pass | Pass | Pass | Pass | Pass | Fail (0.9.70) | Fail (#2) (r2085) | Fail (#2) | ? |
-| `mmc3_test/6-MMC6.nes` | known fail | fail | Pass | Pass | Pass | Pass | Pass (0.9.75b) | Fail (#2) (r2085) | Fail (#2) | ? |
+| `mmc3_test/6-MMC6.nes` | pass | fail | Pass | Pass | Pass | Pass | Pass (0.9.75b) | Fail (#2) (r2085) | Fail (#2) | ? |
 
 ### mmc3_irq_tests
 
@@ -852,7 +850,7 @@ Source: christopherpow/nes-test-roms (blargg). Detection: blargg $6000 protocol 
 | `mmc3_irq_tests/2.Details.nes` | pass | pass | Pass | Pass | Pass | Pass | Pass (0.9.70) | Fail (#2) (r2085) | Pass | Pass |
 | `mmc3_irq_tests/3.A12_clocking.nes` | pass | pass | Pass | Pass | Pass | Pass | Pass (0.9.70) | Fail (#4) (r2085) | Pass | Pass |
 | `mmc3_irq_tests/4.Scanline_timing.nes` | pass | pass | Pass | Pass | Pass | Pass | Pass (0.9.70) | Pass | Fail | Pass |
-| `mmc3_irq_tests/5.MMC3_rev_A.nes` | known fail | fail | Pass | Pass | Pass | Pass | Pass (0.9.75b) | Fail (#2) (r2085) | Fail | Pass |
+| `mmc3_irq_tests/5.MMC3_rev_A.nes` | pass | fail | Pass | Pass | Pass | Pass | Pass (0.9.75b) | Fail (#2) (r2085) | Fail | Pass |
 | `mmc3_irq_tests/6.MMC3_rev_B.nes` | pass | pass | Pass | Pass | Pass | Pass | Fail (0.9.70) | Fail (#2) (r2085) | Fail | Pass |
 
 ### holy_mapperel

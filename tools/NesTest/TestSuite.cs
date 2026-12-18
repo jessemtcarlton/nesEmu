@@ -64,9 +64,6 @@ static class TestSuite
 
     static readonly Dictionary<string, string> Known = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["6-MMC3_alt.nes"] = "MMC3 rev A IRQ behaviour (we emulate the common rev B)",
-        ["5.MMC3_rev_A.nes"] = "MMC3 rev A IRQ behaviour (we emulate the common rev B)",
-        ["6-MMC6.nes"] = "MMC6 IRQ behaviour; the ROM's iNES header selects a plain MMC3",
     };
 
     public static int Run(string[] a, Func<string, int, (bool ok, string text)> runBlargg)

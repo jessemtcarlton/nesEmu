@@ -56,8 +56,12 @@ Console revisions (`src/NesCore/ConsoleRevision.cs`; desktop Emulation > Console
 - "Use the game's suggested revisions" (off by default) picks the RGB PPU named by a Vs. System NES 2.0 header (the 2C05 games check the `$2002` ID), RP2C03B for PlayChoice-10, and the Dendy chips for NES 2.0 timing 3 / database "Dendy" games.
 `NesTest revisiontest [--accuracycoin testroms/accuracycoin/AccuracyCoin.nes]` checks every revision's distinguishing behaviours on a generated NROM program plus blargg `oam_read` / `palette_ram` under readable and unreadable PPUs; env `NES_CPU=<key>` / `NES_PPU=<key>` (e.g. `2a03`, `2c02e`, `2c05-02`, `2c07`, `ua6538`) run `blargg`, `shot` and `accuracycoin` on another console.
 
-Status: nestest matches all 8991 lines (incl. cycle counts); 124/126 of the suite pass (the two failures, `6-MMC3_alt`
-and `5.MMC3_rev_A`, test the old MMC3A IRQ revision; NES 2.0 submapper 4 selects that mode).
+Status: nestest matches all 8991 lines (incl. cycle counts); `testsuite` passes all 375 machine-checkable results with no known
+failures (scoreboard: 386 pass, 0 fail, 0 known, 130 manual - [docs/accuracy/scoreboard.md](docs/accuracy/scoreboard.md)).
+MMC3 IRQ revision: the "new" Sharp MMC3B/C behaviour by default (latch 0 = an IRQ every scanline); the "old" MMC3A/NEC one (only a
+1->0 transition fires) for NES 2.0 submapper 4, game-database entries whose chip is MMC3A (as in Mesen 2: 8 Eyes, Mappy-Land,
+Super Mario Bros. 2 and other early carts) and the MMC6 (StarTropics; blargg's `6-MMC6`). blargg's revision-specific tests
+(`6-MMC3_alt`, `5.MMC3_rev_A`: MMC3A; `6-MMC6`: MMC6) have plain iNES headers and are recognised by CRC, as puNES does.
 
 Expansion audio: no test ROMs for these chips are in the suite, so `audiotest` verifies pitch against the datasheet formulas
 (VRC6 pulse/saw incl. $9003 frequency shift, MMC5 pulse + length counter, N163 with 1 and 4 channels, 5B tone, VRC7 sine at two
