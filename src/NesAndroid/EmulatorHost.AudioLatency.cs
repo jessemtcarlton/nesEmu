@@ -44,6 +44,7 @@ public sealed partial class EmulatorHost
             if (++_tuneCount < 15) return;
             _tuneCount = 0;
             int u = t.UnderrunCount;
+            Slowdown.AudioGap(u - _underrunBase, now); // an audible gap lights the slowdown indicator too (EmulatorHost.Slowdown.cs)
             if (u > _underrunBase && _targetSamples < _maxTarget)
             {
                 _targetSamples = Math.Min(_maxTarget, _targetSamples + Math.Max(_burst, Nes.Apu.SampleRate / 250));

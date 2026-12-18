@@ -244,6 +244,7 @@ public sealed unsafe partial class EmulatorHost
                 else if (o.Filter == FilterMode.Ntsc && _ntscValid && _ntscBuf != null)
                 {
                     GlUpload(_texNtsc, ref _ntscTexW, ref _ntscTexH, _ntscW, _ntscH, _ntscBuf);
+                    GlMarkAlert(o, _ntscW, _ntscH, o.CropLeft, o.CropTop, _ntscW / (double)o.CroppedWidth, _ntscH / (double)o.CroppedHeight); // EmulatorHost.Slowdown.cs
                     ShaderSources.FilterParams(_glParams, o, _ntscW, _ntscH, 0, 0, _ntscW, _ntscH, d.W, d.H, false);
                     GlDraw((int)FilterMode.Ntsc, _texNtsc, d.X, d.Y, d.W, d.H, sh);
                 }
@@ -251,6 +252,7 @@ public sealed unsafe partial class EmulatorHost
                 {
                     int fw = W, fh = H;
                     GlUpload(_texFrame, ref fw, ref fh, W, H, _pixBuf!);
+                    GlMarkAlert(o, W, H, 0, 0, 1, 1); // slowdown indicator (EmulatorHost.Slowdown.cs)
                     int prog = o.Filter == FilterMode.Ntsc ? (int)FilterMode.SharpBilinear : (int)o.Filter;
                     ShaderSources.FilterParams(_glParams, o, W, H, o.CropLeft, o.CropTop, o.CroppedWidth, o.CroppedHeight, d.W, d.H, curved);
                     GlDraw(prog, _texFrame, d.X, d.Y, d.W, d.H, sh);

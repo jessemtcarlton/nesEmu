@@ -26,6 +26,8 @@ public sealed class TouchControlsView : View
     float _gl, _gt, _gr, _gb;            // Power Pad grid rectangle (4 columns x 3 rows)
     int _mask;
     readonly Android.Graphics.Path _path = new();
+    // fast-forward / rewind: hold, or slide the finger up off the button to lock it on (TouchLatch.cs)
+    readonly TouchLatch _ffLatch = new(), _rwLatch = new();
 
     /// <summary>When true the overlay is not drawn (a gamepad is in use). Touch brings it back.</summary>
     public bool Hidden { get; set; }
@@ -40,6 +42,8 @@ public sealed class TouchControlsView : View
     /// <summary>Lets go of every touch-held button (as if all fingers were lifted).</summary>
     public void ReleaseTouches()
     {
+        _ffLatch.Release(); _rwLatch.Release();
+        if (_input.FastForwardLock || _input.RewindLock) { _input.ReleaseLocks(); Invalidate(); }
         if (_mask == 0 && _input.Touch == 0) return;
         _mask = 0;
         _input.Touch = 0; _input.Rewind = false; _input.FastForward = false; _input.TurboTouch = 0; _input.Mic = false; _input.PowerPad = 0;
@@ -69,6 +73,7 @@ public sealed class TouchControlsView : View
     public TouchControlsView(Context context, InputState input) : base(context)
     {
         _input = input;
+        _input.LocksReleased = PostInvalidate; // a lock released by the emulator (pause, load, netplay): redraw the button
         _stroke.SetStyle(Paint.Style.Stroke);
         _text.TextAlign = Paint.Align.Center;
         _text.Color = Color.Argb(200, 255, 255, 255);
@@ -196,11 +201,12 @@ public sealed class TouchControlsView : View
 
     void DrawRewind(Canvas c)
     {
-        bool down = (_mask & RewindBit) != 0;
+        bool locked = _input.RewindLock, down = locked || (_mask & RewindBit) != 0;
         _fill.Color = Color.Argb(down ? 150 : 70, 255, 255, 255);
         c.DrawCircle(_rx, _ry, _rr, _fill);
-        _stroke.Color = Color.Argb(140, 255, 255, 255);
+        _stroke.Color = locked ? LockColor : Color.Argb(140, 255, 255, 255);
         c.DrawCircle(_rx, _ry, _rr, _stroke);
+        if (locked) DrawLock(c, _rx, _ry);
         // two left-pointing triangles (rewind glyph)
         float s = _rr * 0.38f;
         _fill.Color = Color.Argb(down ? 255 : 200, 255, 255, 255);
@@ -218,11 +224,12 @@ public sealed class TouchControlsView : View
 
     void DrawFastForward(Canvas c)
     {
-        bool down = (_mask & FastForwardBit) != 0;
+        bool locked = _input.FastForwardLock, down = locked || (_mask & FastForwardBit) != 0;
         _fill.Color = Color.Argb(down ? 150 : 70, 255, 255, 255);
         c.DrawCircle(_fx, _fy, _rr, _fill);
-        _stroke.Color = Color.Argb(140, 255, 255, 255);
+        _stroke.Color = locked ? LockColor : Color.Argb(140, 255, 255, 255);
         c.DrawCircle(_fx, _fy, _rr, _stroke);
+        if (locked) DrawLock(c, _fx, _fy);
         // two right-pointing triangles (fast-forward glyph)
         float s = _rr * 0.38f;
         _fill.Color = Color.Argb(down ? 255 : 200, 255, 255, 255);
@@ -236,6 +243,29 @@ public sealed class TouchControlsView : View
             _path.Close();
             c.DrawPath(_path, _fill);
         }
+    }
+
+    static readonly Color LockColor = Color.Argb(255, 255, 190, 40);
+
+    /// <summary>The "locked on" badge: an amber disc with a padlock at the button's top right.</summary>
+    void DrawLock(Canvas c, float x, float y)
+    {
+        float s = _rr * 0.42f, cx = x + _rr * 0.75f, cy = y - _rr * 0.75f;
+        _fill.Color = LockColor;
+        c.DrawCircle(cx, cy, s, _fill);
+        var ink = Color.Argb(255, 50, 35, 0);
+        float bw = s * 0.9f, bh = s * 0.7f, top = cy - bh * 0.15f;
+        _fill.Color = ink;
+        _rect.Set(cx - bw / 2, top, cx + bw / 2, top + bh);
+        c.DrawRoundRect(_rect, s * 0.1f, s * 0.1f, _fill);
+        float sr = bw * 0.3f, oldW = _stroke.StrokeWidth;
+        _stroke.StrokeWidth = s * 0.16f;
+        _stroke.Color = ink;
+        _rect.Set(cx - sr, top - sr * 1.6f, cx + sr, top + sr * 0.4f);
+        c.DrawArc(_rect, 180, 180, false, _stroke);
+        c.DrawLine(cx - sr, top - sr * 0.6f, cx - sr, top, _stroke);
+        c.DrawLine(cx + sr, top - sr * 0.6f, cx + sr, top, _stroke);
+        _stroke.StrokeWidth = oldW;
     }
 
     void Rect(Canvas c, float l, float t, float r, float b) { _rect.Set(l, t, r, b); c.DrawRoundRect(_rect, 6, 6, _fill); }
@@ -372,9 +402,9 @@ public sealed class TouchControlsView : View
         {
             if (i == skip) continue;
             float px = e.GetX(i), py = e.GetY(i);
-            if (HitTest(px, py) != 0) continue;
-            if (!GameToNes(px, py, out int nx, out _)) continue;
             int id = e.GetPointerId(i);
+            if (HitTest(px, py) != 0 || id == _ffLatch.Owner || id == _rwLatch.Owner) continue; // a finger sliding up off fast-forward / rewind
+            if (!GameToNes(px, py, out int nx, out _)) continue;
             if ((action == MotionEventActions.Down || action == MotionEventActions.PointerDown) && i == e.ActionIndex)
             { _pdId = id; _pdX = px; _pdT = e.EventTime; _pdMoved = false; }
             if (id == _pdId && Math.Abs(px - _pdX) > slop) _pdMoved = true;
@@ -452,6 +482,50 @@ public sealed class TouchControlsView : View
         return base.OnHoverEvent(e);
     }
 
+    /// <summary>
+    /// Fast-forward / rewind hold-or-lock (TouchLatch): only the finger that went down on the button can lock it, so the
+    /// D-pad / A / B fingers are never involved. A lock released elsewhere (pause, menu, load, netplay) wins over the overlay's
+    /// copy; locking one releases the other's lock. Returns true when a lock changed.
+    /// </summary>
+    bool TrackLatches(MotionEvent e, MotionEventActions action)
+    {
+        if (!_input.FastForwardLock) _ffLatch.Locked = false;
+        if (!_input.RewindLock) _rwLatch.Locked = false;
+        if (!RewindVisible) _rwLatch.Release();
+        bool ffWas = _ffLatch.Locked, rwWas = _rwLatch.Locked;
+        if (Off) { _ffLatch.Release(); _rwLatch.Release(); } // on-screen buttons switched off
+        else if (action == MotionEventActions.Cancel) { _ffLatch.Cancel(); _rwLatch.Cancel(); }
+        else
+        {
+            int ai = e.ActionIndex;
+            if (action is MotionEventActions.Down or MotionEventActions.PointerDown)
+            {
+                int id = e.GetPointerId(ai);
+                float x = e.GetX(ai), y = e.GetY(ai);
+                _ffLatch.Down(id, (x - _fx) / _rr, (y - _fy) / _rr);
+                if (RewindVisible) _rwLatch.Down(id, (x - _rx) / _rr, (y - _ry) / _rr);
+            }
+            for (int i = 0; i < e.PointerCount; i++)
+            {
+                int id = e.GetPointerId(i);
+                float x = e.GetX(i), y = e.GetY(i);
+                if (_ffLatch.Move(id, (x - _fx) / _rr, (y - _fy) / _rr) == TouchLatch.Change.Locked) _rwLatch.Locked = false;
+                if (_rwLatch.Move(id, (x - _rx) / _rr, (y - _ry) / _rr) == TouchLatch.Change.Locked) _ffLatch.Locked = false;
+            }
+            if (action is MotionEventActions.Up or MotionEventActions.PointerUp)
+            {
+                int id = e.GetPointerId(ai);
+                _ffLatch.Up(id); _rwLatch.Up(id);
+            }
+        }
+        _input.FastForwardLock = _ffLatch.Locked;
+        _input.RewindLock = _rwLatch.Locked;
+        bool ffNow = _ffLatch.Locked, rwNow = _rwLatch.Locked;
+        if ((ffNow && !ffWas) || (rwNow && !rwWas)) PerformHapticFeedback(FeedbackConstants.LongPress); // locked: a firmer tick
+        else if ((ffWas && !ffNow) || (rwWas && !rwNow)) PerformHapticFeedback(FeedbackConstants.VirtualKey);
+        return ffNow != ffWas || rwNow != rwWas;
+    }
+
     public override bool OnTouchEvent(MotionEvent? e)
     {
         if (e == null) return false;
@@ -471,6 +545,7 @@ public sealed class TouchControlsView : View
         if (action == MotionEventActions.Down && Hidden) { Hidden = false; Touched?.Invoke(); Invalidate(); }
         int skip = -1;
         if (action == MotionEventActions.PointerUp || action == MotionEventActions.Up) skip = e.ActionIndex;
+        bool lockChanged = TrackLatches(e, action);
         int mask = 0;
         if (action != MotionEventActions.Cancel)
         {
@@ -485,7 +560,10 @@ public sealed class TouchControlsView : View
                 mask |= hm;
             }
         }
+        if (_ffLatch.Owner >= 0) mask |= FastForwardBit; // the pressing finger holds it on its way up to the lock, off the circle
+        if (_rwLatch.Owner >= 0) mask |= RewindBit;
         if (PaddleMode && action != MotionEventActions.Cancel) PaddleTouch(e, action, skip);
+        if (lockChanged) Invalidate();
         if (mask != _mask)
         {
             if ((mask & ~_mask) != 0) PerformHapticFeedback(FeedbackConstants.VirtualKey);

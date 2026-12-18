@@ -172,6 +172,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             _lastRom = (data, displayName, patch, patchName);
             NsfAfterLoad(cart);
             ResetRewind();
+            _input.ReleaseLocks();
             RomName = displayName;
             PatchName = patch != null ? patchName ?? "patch" : null;
             SaveBase = SaveBaseFor(displayName, PatchName);
@@ -252,6 +253,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             Nes.LoadState(File.ReadAllBytes(f));
             Movies.CommitLoad(marker);
             ResetRewind();
+            _input.ReleaseLocks();
             if (_hd != null) _hd.Capture.Valid = false; // the recording is of the frame before the load
             Achievements?.OnStateLoaded(); // softcore: hit counts restart on the loaded timeline
             ConvertFrame();
@@ -491,7 +493,9 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             bool running = Nes.IsLoaded && !_netHold && !UserPaused && !LifecyclePaused && !(MenuPaused && Netplay == null) && Nes.Debugger is not { Broken: true };
             if (!running)
             {
-                if (wasRunning) { AudioPause(); wasRunning = false; _speedAudio?.ResetMeasure(); }
+                if (wasRunning) { AudioPause(); wasRunning = false; _speedAudio?.ResetMeasure(); _input.ReleaseLocks(); } // a pause releases locked fast-forward / rewind
+                _slowArmed = false;
+                if (_alertShown && !AlertLit) _redraw = true; // paused on a frame with the slowdown mark: take it off once it expires
                 if (_redraw && !LifecyclePaused) { _redraw = false; Present(); }
                 Thread.Sleep(16);
                 next = sw.ElapsedTicks; fpsStart = next; fpsCount = 0;
@@ -501,9 +505,10 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
 
             int n;
             var np = Netplay;
+            bool hardcore = Hardcore;
+            ReleaseUnavailableLocks(np != null, hardcore); // EmulatorHost.Slowdown.cs
             bool ff = np == null && _input.FastForwardHeld, present;
             int speed = np != null ? 100 : ff ? FastForwardPercent : SpeedPercent; // 0 = unlimited
-            bool hardcore = Hardcore;
             if (hardcore && speed is > 0 and < 100) speed = 100; // RetroAchievements hardcore: no slow motion (fast-forward is fine)
             Nes.Cheats.Blocked = hardcore;
             ChoosePacing(speed, ff, np != null, Stopwatch.GetTimestamp()); // vsync-locked or timer pacing (EmulatorHost.Pacing.cs)
@@ -570,7 +575,13 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             if (t - fpsStart >= freq) { Fps = fpsCount * (float)freq / (t - fpsStart); fpsCount = 0; fpsStart = t; }
 
             // ---- pacing: vsync-locked frames wait for their vblank (EmulatorHost.Pacing.cs); otherwise the timer below
-            if (_pacer.Locked && WaitVsync()) { next = sw.ElapsedTicks; continue; }
+            // the slowdown indicator watches frames paced to real time (or slower), from the second one on (EmulatorHost.Slowdown.cs)
+            bool watch = WatchSlowdown(ff, speed);
+            if (_pacer.Locked)
+            {
+                if (WaitVsync(watch)) { next = sw.ElapsedTicks; continue; }
+                watch = _slowArmed = false; // Choreographer stopped delivering: the wait is not a slowdown
+            }
             double ft = freq / (Nes.Region != NesCore.Region.Ntsc ? PalFps : NtscFps);
             if (speed <= 0) { next = sw.ElapsedTicks; continue; } // unlimited: no pacing
             ft /= speed / 100.0;
@@ -583,7 +594,13 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             }
             next += (long)ft;
             long now = sw.ElapsedTicks;
-            if (now > next + freq / 10) { next = now; continue; }
+            if (now > next + freq / 10)
+            {
+                if (watch) Slowdown.Dropped((now - next) * 1000.0 / freq, Stopwatch.GetTimestamp()); // too far behind: restart the schedule
+                next = now;
+                continue;
+            }
+            if (watch) { if (now - next > (long)ft) Slowdown.Late(Stopwatch.GetTimestamp()); else Slowdown.OnTime(); } // more than a frame behind: caught up back to back
             while (!_quit)
             {
                 long rem = next - sw.ElapsedTicks;

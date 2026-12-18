@@ -29,8 +29,29 @@ public sealed class InputState
     /// <summary>Arkanoid: finger position 0-255 (consumed by the emulation thread, -1 = none) and tap button.</summary>
     public int PaddleTouch = -1;
     public volatile bool PaddleButtonTouch;
+    /// <summary>On-screen fast-forward / rewind button locked on by sliding the finger up off it (TouchControlsView, TouchLatch).
+    /// Cleared by <see cref="ReleaseLocks"/>: pause, menu, game / state load, netplay.</summary>
+    public volatile bool FastForwardLock, RewindLock;
+    /// <summary>Called (on the thread that released) when a lock was cleared outside the overlay, so it redraws the button.</summary>
+    public Action? LocksReleased;
     public int Turbo => TurboTouch | TurboPad;
-    public bool FastForwardHeld => FastForward || PadFastForward || FastForwardLatched;
-    public bool RewindHeld => Rewind || PadRewind;
+    public bool FastForwardHeld => FastForward || PadFastForward || FastForwardLatched || FastForwardLock;
+    public bool RewindHeld => Rewind || PadRewind || RewindLock;
+
+    /// <summary>Releases locked on-screen fast-forward / rewind (any thread).</summary>
+    public void ReleaseLocks()
+    {
+        if (!FastForwardLock && !RewindLock) return;
+        FastForwardLock = RewindLock = false;
+        LocksReleased?.Invoke();
+    }
+
+    /// <summary>Releases a locked on-screen rewind button only (rewind not available right now).</summary>
+    public void ReleaseRewindLock()
+    {
+        if (!RewindLock) return;
+        RewindLock = false;
+        LocksReleased?.Invoke();
+    }
     public byte Combined => (byte)(Touch | Keys | Axes);
 }
