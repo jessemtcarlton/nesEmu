@@ -568,7 +568,7 @@ public partial class MainActivity : Activity
     void UpdateFps()
     {
         if (!_showFps || _destroyed) return;
-        _fpsText.Text = _host.Fps.ToString("0.0", CultureInfo.InvariantCulture) + " fps" + (_host.PacingLocked ? $" vsync {_host.MeasuredRefreshHz:0.00} Hz, audio x{_host.AudioRatio:0.0000}" : "") + (_host.GlActive ? " GL" : "");
+        _fpsText.Text = _host.Fps.ToString("0.0", CultureInfo.InvariantCulture) + " fps" + (_host.PacingLocked ? $" vsync {_host.MeasuredRefreshHz:0.00} Hz, audio x{_host.AudioRatio:0.0000}" : "") + (_host.GlActive ? " GL" : "") + "\n" + _host.FrameTimingText; // frame timing (EmulatorHost.FrameTiming.cs)
         _fpsText.PostDelayed(_fpsTick, 500);
     }
 

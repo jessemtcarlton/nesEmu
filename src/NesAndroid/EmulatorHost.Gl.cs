@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Android.Opengl;
 using Android.Views;
 using NesCore.Display;
@@ -26,6 +27,11 @@ public sealed unsafe partial class EmulatorHost
     bool _glFailed;
     readonly Dictionary<int, GlProgram> _glPrograms = new();
     int _texFrame, _texNtsc, _texOverlay, _vao;
+    /// <summary>The frame as an sRGB texture for the CRT filter (the GPU converts to linear light on fetch, which the shader
+    /// otherwise does with three pow() per texel, 31 texels per pixel); 0 when the device can't compile that variant.</summary>
+    int _texFrameSrgb;
+    /// <summary>Program id of the CRT filter reading <see cref="_texFrameSrgb"/>.</summary>
+    const int CrtSrgbProgram = 100;
     int _ntscTexW, _ntscTexH, _ovTexW, _ovTexH;
     OverlayFrame? _glOvFrame;
     int _glOvKey;
@@ -84,7 +90,7 @@ public sealed unsafe partial class EmulatorHost
         }
         catch { }
         _eglContext = null; _eglDisplay = null; _glPrograms.Clear();
-        _texFrame = _texNtsc = _texOverlay = _vao = _texHd = _texTv = 0;
+        _texFrame = _texNtsc = _texOverlay = _vao = _texHd = _texTv = _texFrameSrgb = 0;
         _ntscTexW = _ntscTexH = _ovTexW = _ovTexH = _tvTexW = _tvTexH = 0;
         _glOvFrame = null;
     }
@@ -143,30 +149,47 @@ public sealed unsafe partial class EmulatorHost
         return s;
     }
 
+    /// <summary>Compiles <paramref name="fragment"/> and links it with <paramref name="vs"/>; 0 (and why) when that fails.</summary>
+    static int LinkProgram(int vs, string fragment, out string? error)
+    {
+        error = null;
+        int fs = CompileShader(GLES20.GlFragmentShader, fragment, out var flog);
+        if (fs == 0) { error = "fragment shader: " + flog; return 0; }
+        int prog = GLES20.GlCreateProgram();
+        GLES20.GlAttachShader(prog, vs);
+        GLES20.GlAttachShader(prog, fs);
+        GLES20.GlLinkProgram(prog);
+        GLES20.GlDeleteShader(fs);
+        var ok = new int[1];
+        GLES20.GlGetProgramiv(prog, GLES20.GlLinkStatus, ok, 0);
+        if (ok[0] != 0) return prog;
+        error = "link: " + GLES20.GlGetProgramInfoLog(prog);
+        GLES20.GlDeleteProgram(prog);
+        return 0;
+    }
+
+    static int LinkProgram(int vs, string fragment) => LinkProgram(vs, fragment, out _);
+
+    static GlProgram ProgramInfo(int prog) => new()
+    {
+        Id = prog,
+        SrcRect = GLES20.GlGetUniformLocation(prog, "uSrcRect"), TexSize = GLES20.GlGetUniformLocation(prog, "uTexSize"),
+        OutSize = GLES20.GlGetUniformLocation(prog, "uOutSize"), Params = GLES20.GlGetUniformLocation(prog, "uParams"),
+        Src = GLES20.GlGetUniformLocation(prog, "uSrc"),
+    };
+
     bool GlInitResources()
     {
         int vs = CompileShader(GLES20.GlVertexShader, ShaderSources.GlslVertex, out var vlog);
         if (vs == 0) { GlFail("vertex shader: " + vlog); return false; }
         foreach (int p in ShaderSources.AllPrograms)
         {
-            int fs = CompileShader(GLES20.GlFragmentShader, ShaderSources.GlslFragment(p), out var flog);
-            if (fs == 0) { GlFail($"fragment shader {p}: {flog}"); return false; }
-            int prog = GLES20.GlCreateProgram();
-            GLES20.GlAttachShader(prog, vs);
-            GLES20.GlAttachShader(prog, fs);
-            GLES20.GlLinkProgram(prog);
-            var ok = new int[1];
-            GLES20.GlGetProgramiv(prog, GLES20.GlLinkStatus, ok, 0);
-            if (ok[0] == 0) { GlFail($"link {p}: " + GLES20.GlGetProgramInfoLog(prog)); return false; }
-            GLES20.GlDeleteShader(fs);
-            _glPrograms[p] = new GlProgram
-            {
-                Id = prog,
-                SrcRect = GLES20.GlGetUniformLocation(prog, "uSrcRect"), TexSize = GLES20.GlGetUniformLocation(prog, "uTexSize"),
-                OutSize = GLES20.GlGetUniformLocation(prog, "uOutSize"), Params = GLES20.GlGetUniformLocation(prog, "uParams"),
-                Src = GLES20.GlGetUniformLocation(prog, "uSrc"),
-            };
+            int prog = LinkProgram(vs, ShaderSources.GlslFragment(p), out var err);
+            if (prog == 0) { GlFail($"program {p}: {err}"); return false; }
+            _glPrograms[p] = ProgramInfo(prog);
         }
+        int srgbProg = LinkProgram(vs, ShaderSources.GlslFragment((int)FilterMode.Crt, srgbTexture: true));
+        if (srgbProg != 0) _glPrograms[CrtSrgbProgram] = ProgramInfo(srgbProg);
         GLES20.GlDeleteShader(vs);
         var ids = new int[3];
         GLES20.GlGenTextures(3, ids, 0);
@@ -181,6 +204,20 @@ public sealed unsafe partial class EmulatorHost
         }
         GLES20.GlBindTexture(GLES20.GlTexture2d, _texFrame);
         GLES20.GlTexImage2D(GLES20.GlTexture2d, 0, GLES20.GlRgba, W, H, 0, GLES20.GlRgba, GLES20.GlUnsignedByte, null);
+        if (srgbProg != 0)
+        {
+            var sid = new int[1];
+            GLES20.GlGenTextures(1, sid, 0);
+            _texFrameSrgb = sid[0];
+            GLES20.GlBindTexture(GLES20.GlTexture2d, _texFrameSrgb);
+            GLES20.GlTexParameteri(GLES20.GlTexture2d, GLES20.GlTextureMinFilter, GLES20.GlNearest);
+            GLES20.GlTexParameteri(GLES20.GlTexture2d, GLES20.GlTextureMagFilter, GLES20.GlNearest);
+            GLES20.GlTexParameteri(GLES20.GlTexture2d, GLES20.GlTextureWrapS, GLES20.GlClampToEdge);
+            GLES20.GlTexParameteri(GLES20.GlTexture2d, GLES20.GlTextureWrapT, GLES20.GlClampToEdge);
+            GLES20.GlTexImage2D(GLES20.GlTexture2d, 0, GLES30.GlSrgb8Alpha8, W, H, 0, GLES20.GlRgba, GLES20.GlUnsignedByte, null);
+            if (GLES20.GlGetError() != GLES20.GlNoError) { _glPrograms.Remove(CrtSrgbProgram); _texFrameSrgb = 0; }
+        }
+        Android.Util.Log.Info("BeamRacer", "CRT sRGB texture path: " + (_texFrameSrgb != 0 ? "on" : "off (the CRT shader converts to linear itself)"));
         var vao = new int[1];
         GLES30.GlGenVertexArrays(1, vao, 0);
         _vao = vao[0];
@@ -251,17 +288,22 @@ public sealed unsafe partial class EmulatorHost
                 else
                 {
                     int fw = W, fh = H;
-                    GlUpload(_texFrame, ref fw, ref fh, W, H, _pixBuf!);
+                    bool srgb = o.Filter == FilterMode.Crt && _texFrameSrgb != 0; // CRT: the GPU decodes sRGB for the shader
+                    int tex = srgb ? _texFrameSrgb : _texFrame;
+                    GlUpload(tex, ref fw, ref fh, W, H, _pixBuf!);
                     GlMarkAlert(o, W, H, 0, 0, 1, 1); // slowdown indicator (EmulatorHost.Slowdown.cs)
-                    int prog = o.Filter == FilterMode.Ntsc ? (int)FilterMode.SharpBilinear : (int)o.Filter;
+                    int prog = srgb ? CrtSrgbProgram : o.Filter == FilterMode.Ntsc ? (int)FilterMode.SharpBilinear : (int)o.Filter;
                     ShaderSources.FilterParams(_glParams, o, W, H, o.CropLeft, o.CropTop, o.CroppedWidth, o.CroppedHeight, d.W, d.H, curved);
-                    GlDraw(prog, _texFrame, d.X, d.Y, d.W, d.H, sh);
+                    GlDraw(prog, tex, d.X, d.Y, d.W, d.H, sh);
                 }
                 GlDrawTvFrame(o, sw, sh); // TV set around the CRT picture (EmulatorHost.TvFrame.cs)
                 GlAlertOverTvFrame(o, sh); // slowdown indicator on the TV glass (EmulatorHost.Slowdown.cs)
                 GlDrawLuaOverlay(o, sw, sh, d, curved);
             }
-            if (!EGL14.EglSwapBuffers(_eglDisplay, _glSurface))
+            _swapStart = Stopwatch.GetTimestamp();
+            bool swapped = EGL14.EglSwapBuffers(_eglDisplay, _glSurface);
+            _swapEnd = Stopwatch.GetTimestamp();
+            if (!swapped)
             {
                 int err = EGL14.EglGetError();
                 // the surface went away under us (EGL_BAD_SURFACE / BAD_NATIVE_WINDOW): drop it; the next surface gets a new one

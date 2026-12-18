@@ -62,14 +62,20 @@ public sealed unsafe partial class EmulatorHost
             GlUpload(_texTv, ref _tvTexW, ref _tvTexH, sw, sh, _tvBuf!);
             _tvGlVersion = _tv.Version;
         }
+        // only the parts that aren't fully transparent (most of the picture inside the opening is left alone), the opaque
+        // TV body without blending: a full-screen blended pass was a large part of a phone GPU's frame
         var u = _glParams;
-        Array.Clear(u);
-        u[2] = sw; u[3] = sh;
-        u[4] = sw; u[5] = sh; u[6] = 1f / sw; u[7] = 1f / sh;
-        u[8] = sw; u[9] = sh; u[10] = 1f / sw; u[11] = 1f / sh;
-        GLES20.GlEnable(GLES20.GlBlend);
         GLES20.GlBlendFunc(GLES20.GlOne, GLES20.GlOneMinusSrcAlpha);
-        GlDraw(NesCore.Display.ShaderSources.Overlay, _texTv, 0, 0, sw, sh, sh);
+        foreach (var r in _tv.Regions)
+        {
+            Array.Clear(u);
+            u[2] = sw; u[3] = sh;
+            u[4] = sw; u[5] = sh; u[6] = 1f / sw; u[7] = 1f / sh;
+            u[8] = r.Rect.W; u[9] = r.Rect.H; u[10] = 1f / r.Rect.W; u[11] = 1f / r.Rect.H;
+            u[14] = r.Rect.X; u[15] = r.Rect.Y; // where this part starts in the frame image
+            if (r.Opaque) GLES20.GlDisable(GLES20.GlBlend); else GLES20.GlEnable(GLES20.GlBlend);
+            GlDraw(NesCore.Display.ShaderSources.Overlay, _texTv, r.Rect.X, r.Rect.Y, r.Rect.W, r.Rect.H, sh);
+        }
         GLES20.GlDisable(GLES20.GlBlend);
     }
 

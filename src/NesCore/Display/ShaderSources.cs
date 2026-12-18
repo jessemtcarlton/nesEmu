@@ -29,9 +29,10 @@ public static class ShaderSources
         $"#define FILTER {program}\n{HlslPrelude.Value}\n#line 1 \"filters.fxh\"\n{Body.Value}\n" +
         "float4 PSMain(VsOut i) : SV_Target { return FilterMain(i.uv); }\n";
 
-    /// <summary>GLSL ES 3.00 fragment shader for the given program.</summary>
-    public static string GlslFragment(int program) =>
-        $"#version 300 es\n#define FILTER {program}\n{GlslPrelude.Value}\n{Body.Value}\nvoid main() {{ fragColor = FilterMain(vUv); }}\n";
+    /// <summary>GLSL ES 3.00 fragment shader for the given program. <paramref name="srgbTexture"/>: the source is an sRGB
+    /// texture the GPU decodes to linear light on fetch, so the CRT filter skips its own conversion (CRT only).</summary>
+    public static string GlslFragment(int program, bool srgbTexture = false) =>
+        $"#version 300 es\n#define FILTER {program}\n{(srgbTexture ? "#define SRGB_TEXTURE 1\n" : "")}{GlslPrelude.Value}\n{Body.Value}\nvoid main() {{ fragColor = FilterMain(vUv); }}\n";
 
     /// <summary>GLSL ES 3.00 vertex shader: a full-viewport quad from gl_VertexID (4-vertex triangle strip, no buffers).</summary>
     public const string GlslVertex =

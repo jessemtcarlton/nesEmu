@@ -90,81 +90,73 @@ float3 ToLinear(float3 c) { return float3(ToLinear1(c.r), ToLinear1(c.g), ToLine
 float ToSrgb1(float c) { return c < 0.0031308 ? c * 12.92 : 1.055 * pow(c, 0.41666) - 0.055; }
 float3 ToSrgb(float3 c) { return float3(ToSrgb1(c.r), ToSrgb1(c.g), ToSrgb1(c.b)); }
 
-// nearest texel at pos (0..1 over the picture) offset by whole texels
+// nearest texel at pos (0..1 over the picture) offset by whole texels, in linear light. With SRGB_TEXTURE the texture
+// is an sRGB one, which the GPU decodes to linear on fetch (exactly, and for free), so no pow() is needed here.
+#ifdef SRGB_TEXTURE
+float3 CrtFetch(float2 pos, float2 off) { return FetchCropped(pos * uSrcRect.zw + off).rgb; }
+#else
 float3 CrtFetch(float2 pos, float2 off) { return ToLinear(FetchCropped(pos * uSrcRect.zw + off).rgb); }
+#endif
 // distance to the nearest texel centre, in texels
 float2 CrtDist(float2 pos) { float2 p = pos * uSrcRect.zw; return -((p - floor(p)) - float2(0.5, 0.5)); }
 // exp2(scale * |pos|^2) (Lottes' 'shape' = 2)
 float Gaus(float pos, float scale) { return exp2(scale * pos * pos); }
 
-float3 Horz3(float2 pos, float off)
+// One source row around pos: the texels at -3..+3 (a..g) in linear light. The beam (Tri) and the bloom read the same
+// rows, so each texel is fetched and converted once, and each gaussian weight is computed once per pixel (the result is
+// the same as Lottes' separate Horz3 / Horz5 / Horz7 passes, which fetched and weighted them again for every call).
+struct CrtRow { float3 a; float3 b; float3 c; float3 d; float3 e; float3 f; float3 g; };
+
+CrtRow CrtRow7(float2 pos, float off)
 {
-    float3 b = CrtFetch(pos, float2(-1.0, off));
-    float3 c = CrtFetch(pos, float2(0.0, off));
-    float3 d = CrtFetch(pos, float2(1.0, off));
-    float dst = CrtDist(pos).x;
-    float wb = Gaus(dst - 1.0, HARD_PIX);
-    float wc = Gaus(dst + 0.0, HARD_PIX);
-    float wd = Gaus(dst + 1.0, HARD_PIX);
-    return (b * wb + c * wc + d * wd) / (wb + wc + wd);
+    CrtRow r;
+    r.a = CrtFetch(pos, float2(-3.0, off)); r.b = CrtFetch(pos, float2(-2.0, off)); r.c = CrtFetch(pos, float2(-1.0, off));
+    r.d = CrtFetch(pos, float2(0.0, off));
+    r.e = CrtFetch(pos, float2(1.0, off)); r.f = CrtFetch(pos, float2(2.0, off)); r.g = CrtFetch(pos, float2(3.0, off));
+    return r;
 }
 
-float3 Horz5(float2 pos, float off)
+CrtRow CrtRow5(float2 pos, float off)
 {
-    float3 a = CrtFetch(pos, float2(-2.0, off));
-    float3 b = CrtFetch(pos, float2(-1.0, off));
-    float3 c = CrtFetch(pos, float2(0.0, off));
-    float3 d = CrtFetch(pos, float2(1.0, off));
-    float3 e = CrtFetch(pos, float2(2.0, off));
-    float dst = CrtDist(pos).x;
-    float wa = Gaus(dst - 2.0, HARD_PIX);
-    float wb = Gaus(dst - 1.0, HARD_PIX);
-    float wc = Gaus(dst + 0.0, HARD_PIX);
-    float wd = Gaus(dst + 1.0, HARD_PIX);
-    float we = Gaus(dst + 2.0, HARD_PIX);
-    return (a * wa + b * wb + c * wc + d * wd + e * we) / (wa + wb + wc + wd + we);
+    CrtRow r;
+    r.a = float3(0.0, 0.0, 0.0); r.g = float3(0.0, 0.0, 0.0);
+    r.b = CrtFetch(pos, float2(-2.0, off)); r.c = CrtFetch(pos, float2(-1.0, off)); r.d = CrtFetch(pos, float2(0.0, off));
+    r.e = CrtFetch(pos, float2(1.0, off)); r.f = CrtFetch(pos, float2(2.0, off));
+    return r;
 }
 
-float3 Horz7(float2 pos, float off)
+// gaussian weights of the texels at -3..+3 for the pixel's distance dst to the nearest texel centre
+struct CrtWeights { float a; float b; float c; float d; float e; float f; float g; };
+
+CrtWeights CrtWeigh(float dst, float hard)
 {
-    float3 a = CrtFetch(pos, float2(-3.0, off));
-    float3 b = CrtFetch(pos, float2(-2.0, off));
-    float3 c = CrtFetch(pos, float2(-1.0, off));
-    float3 d = CrtFetch(pos, float2(0.0, off));
-    float3 e = CrtFetch(pos, float2(1.0, off));
-    float3 f = CrtFetch(pos, float2(2.0, off));
-    float3 g = CrtFetch(pos, float2(3.0, off));
-    float dst = CrtDist(pos).x;
-    float wa = Gaus(dst - 3.0, HARD_BLOOM_PIX);
-    float wb = Gaus(dst - 2.0, HARD_BLOOM_PIX);
-    float wc = Gaus(dst - 1.0, HARD_BLOOM_PIX);
-    float wd = Gaus(dst + 0.0, HARD_BLOOM_PIX);
-    float we = Gaus(dst + 1.0, HARD_BLOOM_PIX);
-    float wf = Gaus(dst + 2.0, HARD_BLOOM_PIX);
-    float wg = Gaus(dst + 3.0, HARD_BLOOM_PIX);
-    return (a * wa + b * wb + c * wc + d * wd + e * we + f * wf + g * wg) / (wa + wb + wc + wd + we + wf + wg);
+    CrtWeights w;
+    w.a = Gaus(dst - 3.0, hard); w.b = Gaus(dst - 2.0, hard); w.c = Gaus(dst - 1.0, hard); w.d = Gaus(dst + 0.0, hard);
+    w.e = Gaus(dst + 1.0, hard); w.f = Gaus(dst + 2.0, hard); w.g = Gaus(dst + 3.0, hard);
+    return w;
+}
+
+float3 Horz3(CrtRow r, CrtWeights w) { return (r.c * w.c + r.d * w.d + r.e * w.e) / (w.c + w.d + w.e); }
+float3 Horz5(CrtRow r, CrtWeights w) { return (r.b * w.b + r.c * w.c + r.d * w.d + r.e * w.e + r.f * w.f) / (w.b + w.c + w.d + w.e + w.f); }
+float3 Horz7(CrtRow r, CrtWeights w)
+{
+    return (r.a * w.a + r.b * w.b + r.c * w.c + r.d * w.d + r.e * w.e + r.f * w.f + r.g * w.g) / (w.a + w.b + w.c + w.d + w.e + w.f + w.g);
 }
 
 float HardScan() { return -2.0 - 10.0 * uParams.x; } // strength 40% -> -6; Lottes' default -8 is ~60%
 float Scan(float2 pos, float off) { return Gaus(CrtDist(pos).y + off, HardScan()); }
 float BloomScan(float2 pos, float off) { return Gaus(CrtDist(pos).y + off, HARD_BLOOM_SCAN); }
 
-float3 Tri(float2 pos)
+// the beam (3 rows, Lottes' Tri) plus the bloom (5 rows) * BLOOM_AMOUNT, from 31 fetches
+float3 TriBloom(float2 pos)
 {
-    float3 a = Horz3(pos, -1.0);
-    float3 b = Horz5(pos, 0.0);
-    float3 c = Horz3(pos, 1.0);
-    return a * Scan(pos, -1.0) + b * Scan(pos, 0.0) + c * Scan(pos, 1.0);
-}
-
-float3 Bloom(float2 pos)
-{
-    float3 a = Horz5(pos, -2.0);
-    float3 b = Horz7(pos, -1.0);
-    float3 c = Horz7(pos, 0.0);
-    float3 d = Horz7(pos, 1.0);
-    float3 e = Horz5(pos, 2.0);
-    return a * BloomScan(pos, -2.0) + b * BloomScan(pos, -1.0) + c * BloomScan(pos, 0.0) + d * BloomScan(pos, 1.0) + e * BloomScan(pos, 2.0);
+    float dst = CrtDist(pos).x;
+    CrtWeights wp = CrtWeigh(dst, HARD_PIX), wb = CrtWeigh(dst, HARD_BLOOM_PIX);
+    CrtRow m2 = CrtRow5(pos, -2.0), m1 = CrtRow7(pos, -1.0), z = CrtRow7(pos, 0.0), p1 = CrtRow7(pos, 1.0), p2 = CrtRow5(pos, 2.0);
+    float3 tri = Horz3(m1, wp) * Scan(pos, -1.0) + Horz5(z, wp) * Scan(pos, 0.0) + Horz3(p1, wp) * Scan(pos, 1.0);
+    float3 bloom = Horz5(m2, wp) * BloomScan(pos, -2.0) + Horz7(m1, wb) * BloomScan(pos, -1.0) + Horz7(z, wb) * BloomScan(pos, 0.0)
+                 + Horz7(p1, wb) * BloomScan(pos, 1.0) + Horz5(p2, wp) * BloomScan(pos, 2.0);
+    return tri + bloom * BLOOM_AMOUNT;
 }
 
 // barrel distortion: screen position (0..1) -> picture position (0..1); outside 0..1 = beyond the tube edge
@@ -188,7 +180,7 @@ float3 Crt(float2 uv)
 {
     float2 pos = Warp(uv, uParams.y);
     if (pos.x < 0.0 || pos.y < 0.0 || pos.x > 1.0 || pos.y > 1.0) return float3(0.0, 0.0, 0.0);
-    float3 c = Tri(pos) + Bloom(pos) * BLOOM_AMOUNT;
+    float3 c = TriBloom(pos);
     float k = uOutSize.y / uSrcRect.w;
     float3 mask = lerp(float3(1.0, 1.0, 1.0), Mask(uv * uOutSize.xy), saturate(k - 2.0));
     return ToSrgb(saturate(c * mask));
@@ -200,7 +192,7 @@ float3 Crt(float2 uv)
 // like the picture so drawings stay on the things they mark.
 float4 OverlayPixel(float2 uv)
 {
-    float2 px = uv * uOutSize.xy;
+    float2 px = uv * uOutSize.xy + uParams.zw; // zw: where this draw starts in the overlay (one part of it), else 0
     if (uParams.y > 0.0)
     {
         float2 d = (px - uSrcRect.xy) / uSrcRect.zw;
@@ -211,7 +203,7 @@ float4 OverlayPixel(float2 uv)
             px = uSrcRect.xy + d * uSrcRect.zw;
         }
     }
-    float2 c = clamp(floor(px), float2(0.0, 0.0), uOutSize.xy - float2(1.0, 1.0));
+    float2 c = clamp(floor(px), float2(0.0, 0.0), uOutSize.xy + uParams.zw - float2(1.0, 1.0));
     return FETCH(int2(c));
 }
 

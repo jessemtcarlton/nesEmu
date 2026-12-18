@@ -20,6 +20,9 @@ static class ShaderDump
             File.WriteAllText(Path.Combine(dir, $"filter-{p}.hlsl"), ShaderSources.Hlsl(p));
             files.Add(f);
         }
+        string srgb = Path.Combine(dir, "filter-crt-srgb.frag"); // the Android CRT variant reading an sRGB texture
+        File.WriteAllText(srgb, ShaderSources.GlslFragment((int)FilterMode.Crt, srgbTexture: true));
+        files.Add(srgb);
         if (a.Length < 3) { Console.WriteLine($"shaders: wrote {files.Count} GLSL ES files to {dir}"); return 0; }
         int fail = 0;
         foreach (var f in files)

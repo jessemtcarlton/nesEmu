@@ -514,6 +514,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             ChoosePacing(speed, ff, np != null, Stopwatch.GetTimestamp()); // vsync-locked or timer pacing (EmulatorHost.Pacing.cs)
             bool frameDone = true;
             PortInput netIn = default;
+            long tEmu = Stopwatch.GetTimestamp(); // frame timing readout (EmulatorHost.FrameTiming.cs)
             if (np != null)
             {
                 // netplay: predicts / rolls back as needed (takes the emulation lock itself); stalls when too far ahead of the others
@@ -567,7 +568,10 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             _wasFf = ff;
             BatteryTick();
             _redraw = false;
+            long tPresent = Stopwatch.GetTimestamp();
+            _swapStart = _swapEnd = 0;
             if (present) Present();
+            Timing.Add(tPresent - tEmu, present, tPresent, _swapStart, _swapEnd, Stopwatch.GetTimestamp());
             if (!frameDone) { _redraw = true; next = sw.ElapsedTicks; continue; } // stopped mid-frame by the debugger
 
             fpsCount++;

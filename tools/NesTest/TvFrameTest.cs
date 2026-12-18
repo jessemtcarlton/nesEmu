@@ -76,6 +76,7 @@ static class TvFrameTest
                 Check(ms < 2000, $"{w}x{h}: generation under 2 s");
                 Check(cache.Update(opt, w, h) && cache.Version == v, $"{w}x{h}: unchanged view reuses the image");
                 CheckAlpha(cache, w, h);
+                CheckRegions(cache, w, h);
                 if (outDir != null && game != null)
                 {
                     var px = Composite(cache, opt, game);
@@ -121,6 +122,31 @@ static class TvFrameTest
         if (!(ok && border && aspect && integer && same && aim))
             Console.WriteLine($"    {tag}: opening {op} picture {p} aspect {got:0.000} want {want:0.000} border {tl}/{tt}/{tr}/{tb}");
         Check(ok && border && aspect && integer && same && aim, $"{tag}: layout (inside, aspect {got:0.000}, tube border, scaling, aiming)");
+    }
+
+    /// <summary>The draw regions cover every pixel that isn't fully transparent, once; the opaque ones are fully opaque.</summary>
+    static void CheckRegions(TvFrameCache c, int w, int h)
+    {
+        var px = c.Pixels;
+        var cover = new byte[w * h];
+        bool opaqueOk = true;
+        long opaqueArea = 0;
+        foreach (var r in c.Regions)
+            for (int y = r.Rect.Y; y < r.Rect.Y + r.Rect.H; y++)
+                for (int x = r.Rect.X; x < r.Rect.X + r.Rect.W; x++)
+                {
+                    cover[y * w + x]++;
+                    if (r.Opaque) { opaqueArea++; if (px[y * w + x] >> 24 != 255) opaqueOk = false; }
+                }
+        long drawn = 0, missed = 0, twice = 0;
+        for (int i = 0; i < w * h; i++)
+        {
+            if (cover[i] > 1) twice++;
+            if (cover[i] > 0) drawn++;
+            else if (px[i] >> 24 != 0) missed++;
+        }
+        Check(missed == 0 && twice == 0 && opaqueOk,
+            $"{w}x{h}: {c.Regions.Count} draw regions cover every visible pixel once ({100.0 * drawn / (w * h):0}% drawn, {100.0 * opaqueArea / (w * h):0}% without blending)");
     }
 
     static void CheckAlpha(TvFrameCache c, int w, int h)
