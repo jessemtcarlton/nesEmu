@@ -125,7 +125,7 @@ static class StateCompatTest
         m = New(5); m.PpuOffset = 3; int cyc = (int)m.CycleCount;
         m.LoadState(renamed);
         Check("unknown field skipped, the rest loads", Count(m) == Count(New(600)) && m.CycleCount != cyc);
-        var gone = Edit(st, b => Rename(b, "_spriteDmaPage", "_spriteDmaPagX"));
+        var gone = Edit(st, b => Rename(b, "_oamDmaPage", "_oamDmaPagX"));
         m = New(300);
         Check("missing field: loads", Error(() => m.LoadState(gone)) == null);
         for (int i = 0; i < 30; i++) m.RunFrame();
