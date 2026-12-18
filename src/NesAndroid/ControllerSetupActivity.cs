@@ -5,7 +5,6 @@ using Android.OS;
 using Android.Text;
 using Android.Text.Style;
 using Android.Views;
-using NesAndroid.Debug;
 
 namespace NesAndroid;
 
@@ -15,7 +14,7 @@ namespace NesAndroid;
 /// D-pad / stick moves, pad A activates, Done (or Back) leaves; pad B and the other pad buttons only light up the live view here.
 /// The model is InputMap.cs; GamepadInput feeds it.
 /// </summary>
-[Activity(Label = "Controllers", Theme = "@android:style/Theme.Material.NoActionBar",
+[Activity(Label = "Controllers", Theme = "@style/BeamRacer",
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize |
                            ConfigChanges.ScreenLayout | ConfigChanges.KeyboardHidden | ConfigChanges.Keyboard |
                            ConfigChanges.Navigation | ConfigChanges.UiMode | ConfigChanges.Density,
@@ -69,7 +68,7 @@ public class ControllerSetupActivity : Activity
         frame.SetFitsSystemWindows(true);
         frame.AddView(root, new FrameLayout.LayoutParams(-1, -1));
 
-        var title = UiUtil.Mono(this, 16);
+        var title = UiUtil.TitleText(this, "", 22);
         title.Text = "Controllers";
         root.AddView(title);
 
@@ -134,23 +133,7 @@ public class ControllerSetupActivity : Activity
     }
 
     // ------------------------------------------------------------ building blocks
-    Drawable ChipBg(Color fill)
-    {
-        GradientDrawable Make(Color c, bool focus)
-        {
-            var g = new GradientDrawable();
-            g.SetColor(c.ToArgb());
-            g.SetCornerRadius(6 * _d);
-            if (focus) g.SetStroke((int)(2.5f * _d), Color.White);
-            return g;
-        }
-        var lighter = Color.Rgb(Math.Min(255, fill.R + 28), Math.Min(255, fill.G + 28), Math.Min(255, fill.B + 28));
-        var s = new StateListDrawable();
-        s.AddState(new[] { Android.Resource.Attribute.StateFocused }, Make(fill, true));
-        s.AddState(new[] { Android.Resource.Attribute.StatePressed }, Make(lighter, false));
-        s.AddState(Array.Empty<int>(), Make(fill, false));
-        return s;
-    }
+    Drawable ChipBg(Color fill) => UiUtil.Chip(this, fill);
 
     Button Chip(string text, Color fill, Action click, string? tag, bool enabled = true)
     {
@@ -451,7 +434,7 @@ public class ControllerSetupActivity : Activity
         string? note = hot ? S.HotkeyConflict(a, Players) : S.ActionConflict(t, a, kb);
         if (note != null)
         {
-            var c = Text("  ⚠ " + note, 11, Color.Rgb(0xFF, 0xB0, 0x60));
+            var c = Text("  ⚠ " + note, 11, UiUtil.Warn);
             _content.AddView(c);
         }
     }

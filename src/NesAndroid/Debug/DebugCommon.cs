@@ -1,4 +1,3 @@
-using Android.Content;
 using Android.Graphics;
 using Android.Runtime;
 using Android.Views;
@@ -82,32 +81,4 @@ public static unsafe class Gfx
     }
 
     public static string Hex2(int v) => v.ToString("X2", CultureInfo.InvariantCulture);
-}
-
-public static class UiUtil
-{
-    public static readonly Color Bg = Color.Rgb(0x20, 0x24, 0x30);
-    public static readonly Color Panel = Color.Rgb(0x2A, 0x2F, 0x3E);
-    public static readonly Color Fg = Color.Rgb(0xE0, 0xE4, 0xF0);
-    public static readonly Color Dim = Color.Rgb(0x90, 0x98, 0xB0);
-    public static readonly Color Accent = Color.Rgb(0x5C, 0x9D, 0xFF);
-
-    public static TextView Mono(Context c, float sp = 12)
-    {
-        var t = new TextView(c) { Typeface = Typeface.Monospace, TextSize = sp };
-        t.SetTextColor(Fg);
-        return t;
-    }
-
-    public static Button Btn(Context c, string text)
-    {
-        var b = new Button(c) { Text = text };
-        b.SetAllCaps(false);
-        b.SetTextColor(Fg);
-        b.SetBackgroundColor(Panel);
-        b.SetMinWidth(0); b.SetMinimumWidth(0); b.SetMinHeight(0); b.SetMinimumHeight(0);
-        float d = c.Resources!.DisplayMetrics!.Density;
-        b.SetPadding((int)(10 * d), (int)(6 * d), (int)(10 * d), (int)(6 * d));
-        return b;
-    }
 }

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The "Night Drive" theme (colours from src/NesCore/Branding/Theme.cs): dark surfaces, cyan for what can be touched.
+     Fonts are set in code (UiUtil), since font resources in themes need API 26 and the app supports 24. -->
+<resources>
+    <color name="nd_void">#0A0A14</color>
+    <color name="nd_night">#121124</color>
+    <color name="nd_raised">#1C1A36</color>
+    <color name="nd_ink">#F3F1FF</color>
+    <color name="nd_dim">#8F8BB8</color>
+    <color name="nd_cyan">#2EE6FF</color>
+
+    <style name="BeamRacer" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">@color/nd_cyan</item>
+        <item name="android:colorPrimary">@color/nd_night</item>
+        <item name="android:colorPrimaryDark">@color/nd_void</item>
+        <item name="android:colorBackground">@color/nd_void</item>
+        <item name="android:windowBackground">@color/nd_void</item>
+        <item name="android:statusBarColor">@color/nd_void</item>
+        <item name="android:navigationBarColor">@color/nd_void</item>
+        <item name="android:textColorPrimary">@color/nd_ink</item>
+        <item name="android:textColorSecondary">@color/nd_dim</item>
+        <item name="android:colorControlNormal">@color/nd_dim</item>
+        <item name="android:colorControlActivated">@color/nd_cyan</item>
+        <item name="android:alertDialogTheme">@style/BeamRacer.Dialog</item>
+    </style>
+
+    <!-- the game screen: same colours, full screen -->
+    <style name="BeamRacer.Fullscreen" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:colorAccent">@color/nd_cyan</item>
+        <item name="android:colorPrimary">@color/nd_night</item>
+        <item name="android:colorPrimaryDark">@color/nd_void</item>
+        <item name="android:colorBackground">@color/nd_void</item>
+        <item name="android:textColorPrimary">@color/nd_ink</item>
+        <item name="android:textColorSecondary">@color/nd_dim</item>
+        <item name="android:colorControlNormal">@color/nd_dim</item>
+        <item name="android:colorControlActivated">@color/nd_cyan</item>
+        <item name="android:alertDialogTheme">@style/BeamRacer.Dialog</item>
+    </style>
+
+    <!-- dialogs: Night surface, cyan buttons and controls -->
+    <style name="BeamRacer.Dialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">@color/nd_cyan</item>
+        <item name="android:colorBackground">@color/nd_night</item>
+        <item name="android:textColorPrimary">@color/nd_ink</item>
+        <item name="android:textColorSecondary">@color/nd_dim</item>
+        <item name="android:colorControlNormal">@color/nd_dim</item>
+        <item name="android:colorControlActivated">@color/nd_cyan</item>
+    </style>
+</resources>

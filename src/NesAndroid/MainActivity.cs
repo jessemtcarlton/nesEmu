@@ -134,7 +134,7 @@ public sealed class GameLayout : FrameLayout
 }
 
 [Activity(Label = "@string/app_name", MainLauncher = true, Exported = true,
-    Theme = "@android:style/Theme.Material.NoActionBar.Fullscreen",
+    Theme = "@style/BeamRacer.Fullscreen",
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize |
                            ConfigChanges.ScreenLayout | ConfigChanges.KeyboardHidden | ConfigChanges.Keyboard |
                            ConfigChanges.Navigation | ConfigChanges.UiMode | ConfigChanges.Density | ConfigChanges.LayoutDirection,
@@ -229,15 +229,15 @@ public partial class MainActivity : Activity
         _openButton = new Button(this) { Text = "Open ROM" };
         _openButton.Click += (_, _) => OpenRomPicker();
 
-        _fpsText = new TextView(this);
-        _fpsText.SetTextColor(Color.Yellow);
+        _fpsText = new TextView(this) { Typeface = UiUtil.MonoFace(this) };
+        _fpsText.SetTextColor(UiUtil.Good);
         _fpsText.SetShadowLayer(3, 1, 1, Color.Black);
         _fpsText.Visibility = _showFps ? ViewStates.Visible : ViewStates.Invisible;
 
         _infoText = new TextView(this);
-        _infoText.SetTextColor(Color.Rgb(255, 160, 160));
+        _infoText.SetTextColor(UiUtil.Warn);
         _infoText.TextSize = 12;
-        _infoText.Typeface = Typeface.Monospace;
+        _infoText.Typeface = UiUtil.MonoFace(this);
         _infoText.SetShadowLayer(3, 1, 1, Color.Black);
         root.InfoText = _infoText;
         root.Game = _surface; root.Controls = _controls; root.MenuButton = menu; root.OpenButton = _openButton; root.FpsText = _fpsText;

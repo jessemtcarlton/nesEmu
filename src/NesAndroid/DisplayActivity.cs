@@ -1,7 +1,6 @@
 using Android.Content;
 using Android.Content.PM;
 using Android.Views;
-using NesAndroid.Debug;
 using NesCore.Display;
 
 namespace NesAndroid;
@@ -29,7 +28,7 @@ public static class DisplayPrefs
 }
 
 /// <summary>Aspect ratio, integer scaling, overscan crop, filter and scanline strength. Every change is saved immediately; MainActivity reloads on resume.</summary>
-[Activity(Label = "Display", Theme = "@android:style/Theme.Material.NoActionBar",
+[Activity(Label = "Display", Theme = "@style/BeamRacer",
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize |
                            ConfigChanges.ScreenLayout | ConfigChanges.KeyboardHidden | ConfigChanges.Keyboard |
                            ConfigChanges.Navigation | ConfigChanges.UiMode | ConfigChanges.Density,
@@ -53,7 +52,7 @@ public class DisplayActivity : Activity
         frame.SetFitsSystemWindows(true);
         frame.AddView(root, new FrameLayout.LayoutParams(-1, -1));
 
-        var title = UiUtil.Mono(this, 16);
+        var title = UiUtil.TitleText(this, "", 22);
         title.Text = "Display";
         root.AddView(title);
 
@@ -156,7 +155,7 @@ public class DisplayActivity : Activity
         _refresh.Add(() =>
         {
             int cur = get();
-            for (int i = 0; i < btns.Length; i++) btns[i].SetBackgroundColor(i == cur ? UiUtil.Accent : UiUtil.Panel);
+            for (int i = 0; i < btns.Length; i++) UiUtil.Select(this, btns[i], i == cur);
         });
         l.AddView(row, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _p4 });
     }

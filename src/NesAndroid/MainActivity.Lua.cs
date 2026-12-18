@@ -20,11 +20,11 @@ public partial class MainActivity
     void ShowLuaDialog()
     {
         float d = Resources!.DisplayMetrics!.Density;
-        _luaConsole = new TextView(this) { Typeface = Typeface.Monospace, TextSize = 11f };
+        _luaConsole = new TextView(this) { Typeface = UiUtil.MonoFace(this), TextSize = 11f };
         _luaConsole.SetPadding(24, 16, 24, 16);
         _luaConsole.SetTextColor(Android.Graphics.Color.Gainsboro);
         var scroll = new ScrollView(this);
-        scroll.SetBackgroundColor(Android.Graphics.Color.Rgb(24, 24, 28));
+        scroll.SetBackgroundColor(UiUtil.Bg);
         scroll.AddView(_luaConsole);
         var row = new LinearLayout(this) { Orientation = Orientation.Horizontal };
         row.SetPadding((int)(12 * d), (int)(4 * d), (int)(12 * d), 0);
@@ -172,7 +172,7 @@ public partial class MainActivity
         float d = Resources!.DisplayMetrics!.Density;
         _luaEdUri = uri; _luaEdName = name; _luaEdShownError = _host.Lua.LastError;
         var root = new LinearLayout(this) { Orientation = Orientation.Vertical };
-        root.SetBackgroundColor(Android.Graphics.Color.Rgb(30, 30, 34));
+        root.SetBackgroundColor(UiUtil.Surface);
         var bar = new LinearLayout(this) { Orientation = Orientation.Horizontal };
         bar.SetPadding((int)(4 * d), (int)(4 * d), (int)(4 * d), 0);
         Button Btn(string text, Action a) { var b = new Button(this) { Text = text }; b.SetAllCaps(false); b.Click += (_, _) => a(); bar.AddView(b); return b; }
@@ -185,18 +185,18 @@ public partial class MainActivity
         root.AddView(barScroll);
 
         _luaEdStatus = new TextView(this) { TextSize = 12f };
-        _luaEdStatus.SetTextColor(Android.Graphics.Color.Rgb(180, 180, 190));
+        _luaEdStatus.SetTextColor(UiUtil.Dim);
         _luaEdStatus.SetPadding((int)(8 * d), (int)(2 * d), (int)(8 * d), (int)(2 * d));
         root.AddView(_luaEdStatus);
 
         _luaText = new EditText(this)
         {
-            Typeface = Typeface.Monospace, TextSize = 13f, Gravity = GravityFlags.Top | GravityFlags.Start,
+            Typeface = UiUtil.MonoFace(this), TextSize = 13f, Gravity = GravityFlags.Top | GravityFlags.Start,
             InputType = InputTypes.ClassText | InputTypes.TextFlagMultiLine | InputTypes.TextFlagNoSuggestions,
         };
         _luaText.SetHorizontallyScrolling(true);
-        _luaText.SetTextColor(Android.Graphics.Color.Rgb(220, 220, 220));
-        _luaText.SetBackgroundColor(Android.Graphics.Color.Rgb(24, 24, 28));
+        _luaText.SetTextColor(UiUtil.Fg);
+        _luaText.SetBackgroundColor(UiUtil.Bg);
         _luaText.SetPadding((int)(8 * d), (int)(6 * d), (int)(8 * d), (int)(6 * d));
         _luaEdLoading = true;
         _luaText.Text = code.Replace("\r\n", "\n");
@@ -226,7 +226,7 @@ public partial class MainActivity
         var l = _host.Lua;
         string run = l.Running ? "running" : l.Failed ? "error: " + l.LastError : "stopped";
         _luaEdStatus.Text = _luaEdName + (_luaEdDirty ? " *" : "") + "  —  " + run;
-        _luaEdStatus.SetTextColor(l.Failed ? Android.Graphics.Color.Rgb(255, 130, 130) : Android.Graphics.Color.Rgb(180, 180, 190));
+        _luaEdStatus.SetTextColor(l.Failed ? UiUtil.Warn : UiUtil.Dim);
     }
 
     void SaveLuaEditor(bool run)

@@ -9,7 +9,7 @@ using NesCore;
 namespace NesAndroid;
 
 /// <summary>Cheat list for the current ROM: checkbox per code, add via text field, long-press to delete.</summary>
-[Activity(Label = "Cheats", Theme = "@android:style/Theme.Material.NoActionBar",
+[Activity(Label = "Cheats", Theme = "@style/BeamRacer",
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize |
                            ConfigChanges.ScreenLayout | ConfigChanges.KeyboardHidden | ConfigChanges.Keyboard |
                            ConfigChanges.Navigation | ConfigChanges.UiMode | ConfigChanges.Density,
@@ -35,7 +35,7 @@ public class CheatsActivity : Activity
         frame.SetFitsSystemWindows(true);
         frame.AddView(root, new FrameLayout.LayoutParams(-1, -1));
 
-        var title = UiUtil.Mono(this, 16);
+        var title = UiUtil.TitleText(this, "", 22);
         title.Text = "Cheats" + (_host is { IsLoaded: true } ? " - " + (_host.GameTitle ?? _host.RomName) : "");
         root.AddView(title);
         var help = UiUtil.Mono(this, 11);
@@ -50,7 +50,7 @@ public class CheatsActivity : Activity
         root.AddView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
 
         _status = UiUtil.Mono(this, 12);
-        _status.SetTextColor(Color.Rgb(0xFF, 0x70, 0x70));
+        _status.SetTextColor(UiUtil.Warn);
         _status.SetPadding(0, p4, 0, p4);
         root.AddView(_status);
 

@@ -1,6 +1,5 @@
 using Android.Graphics;
 using Android.Graphics.Drawables;
-using NesAndroid.Debug;
 using System.Globalization;
 
 namespace NesAndroid;
@@ -26,7 +25,7 @@ public partial class MainActivity
             card.SetPadding(_mp4, _mp4, _mp4, _mp4);
             var img = new ImageView(this);
             img.SetScaleType(ImageView.ScaleType.FitCenter);
-            img.SetBackgroundColor(Color.Rgb(0x18, 0x1B, 0x24));
+            img.SetBackgroundColor(UiUtil.Bg);
             card.AddView(img, new LinearLayout.LayoutParams(tw, th));
             var label = UiUtil.Mono(this, 11);
             label.SetSingleLine(false);
@@ -58,13 +57,13 @@ public partial class MainActivity
         Row(save, load);
     }
 
+    /// <summary>A slot tile: a cut card, outlined in cyan when it is the selected slot.</summary>
     Drawable SlotBg(bool selected)
     {
-        var g = new GradientDrawable();
-        g.SetColor(UiUtil.Panel.ToArgb());
-        g.SetCornerRadius(6 * _md);
-        if (selected) g.SetStroke((int)(2.5f * _md), UiUtil.Accent);
-        return g;
+        var s = new StateListDrawable();
+        s.AddState(new[] { Android.Resource.Attribute.StateFocused }, new CutDrawable(NesCore.Branding.Theme.Raised, NesCore.Branding.Theme.Cyan, 2.5f * _md, 10 * _md));
+        s.AddState(Array.Empty<int>(), new CutDrawable(NesCore.Branding.Theme.Raised, selected ? NesCore.Branding.Theme.Cyan : NesCore.Branding.Theme.Rim, (selected ? 2f : 1f) * _md, 10 * _md));
+        return s;
     }
 
     /// <summary>Decoded thumbnail of a slot, cached until the slot is saved again.</summary>

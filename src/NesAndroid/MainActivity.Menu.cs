@@ -1,11 +1,10 @@
 using Android.Content;
-using Android.Content.Res;
 using Android.Graphics;
 using Android.Graphics.Drawables;
 using Android.Text;
 using Android.Views;
-using NesAndroid.Debug;
 using NesCore;
+using Brand = NesCore.Branding.Theme;
 
 namespace NesAndroid;
 
@@ -22,7 +21,7 @@ public sealed class MenuOverlay : ViewGroup
     public MenuOverlay(Context c, View panel) : base(c)
     {
         Scrim = new View(c) { Focusable = false, Clickable = true };
-        Scrim.SetBackgroundColor(Color.Argb(80, 0, 0, 0));
+        Scrim.SetBackgroundColor(Color.Argb(110, 0x0A, 0x0A, 0x14));
         Panel = panel;
         AddView(Scrim);
         AddView(panel);
@@ -52,12 +51,16 @@ public sealed class MenuOverlay : ViewGroup
         Panel.Measure(MeasureSpec.MakeMeasureSpec(r.Width(), MeasureSpecMode.Exactly), MeasureSpec.MakeMeasureSpec(r.Height(), MeasureSpecMode.Exactly));
     }
 
+    int _rimFor = -1;
+
     protected override void OnLayout(bool changed, int l, int t, int r, int b)
     {
         int w = r - l, h = b - t;
         Scrim.Layout(0, 0, w, h);
         var p = PanelRect(w, h);
         Panel.Layout(p.Left, p.Top, p.Right, p.Bottom);
+        int portrait = IsPortrait(w, h) ? 1 : 0;
+        if (portrait != _rimFor) { _rimFor = portrait; Panel.Background = new PanelRim(portrait == 1, Resources!.DisplayMetrics!.Density); }
     }
 }
 
@@ -79,9 +82,17 @@ sealed class DropAdapter : ArrayAdapter<string>
         {
             t.Text = _items[position] + "  ▾";
             t.SetTextColor(UiUtil.Fg);
+            t.Typeface = UiUtil.Body(Context);
             t.SetSingleLine(true);
             t.Ellipsize = TextUtils.TruncateAt.End;
         }
+        return v;
+    }
+
+    public override View? GetDropDownView(int position, View? convertView, ViewGroup? parent)
+    {
+        var v = base.GetDropDownView(position, convertView, parent);
+        if (v is TextView t) { t.SetTextColor(UiUtil.Fg); t.Typeface = UiUtil.Body(Context); }
         return v;
     }
 }
@@ -107,7 +118,9 @@ public partial class MainActivity
     MenuOverlay _overlay = null!;
     LinearLayout _panelList = null!, _panelNav = null!;
     ScrollView _panelScroll = null!;
-    TextView _panelSub = null!;
+    TextView _panelSub = null!, _panelTitle = null!;
+    readonly List<(View header, TextView tab)> _sections = new();
+    Android.Animation.ValueAnimator? _wipe;
     readonly List<Action> _panelRefresh = new();
     readonly HashSet<Keycode> _swallowUp = new();
     BackCallback? _backCb;
@@ -121,39 +134,51 @@ public partial class MainActivity
         _mp4 = (int)(4 * _md); _mp8 = (int)(8 * _md);
         _pauseInMenu = Store.GetBoolean(PrefMenuPause, true);
 
+        // "Pit stop": a Night panel with a beam rim on the edge facing the game (PanelRim, set by MenuOverlay)
         var panel = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical, Clickable = true };
-        panel.SetBackgroundColor(UiUtil.Bg);
-        panel.SetPadding(_mp8, _mp8, _mp8, 0);
+        panel.SetPadding(_mp8 * 2, _mp8, _mp8 + _mp4, 0);
         panel.Elevation = 12 * _md;
 
-        // header: title + status, close button
+        // header: PIT STOP + a short beam, the game's title, a mono status line; the close button
         var header = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
         header.SetGravity(GravityFlags.CenterVertical);
         var titles = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical };
-        var title = UiUtil.Mono(this, 16);
-        title.Text = "Menu";
+        var pit = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
+        pit.SetGravity(GravityFlags.CenterVertical);
+        pit.AddView(UiUtil.Header(this, Brand.MenuTitle, 11));
+        var beam = new View(this) { Background = new BeamLine { Height = 3 * _md } };
+        pit.AddView(beam, new LinearLayout.LayoutParams((int)(56 * _md), (int)(6 * _md)) { LeftMargin = _mp8 });
+        titles.AddView(pit);
+        _panelTitle = UiUtil.TitleText(this, "", 19);
+        _panelTitle.SetSingleLine(true);
+        _panelTitle.Ellipsize = TextUtils.TruncateAt.End;
         _panelSub = UiUtil.Mono(this, 11);
         _panelSub.SetTextColor(UiUtil.Dim);
         _panelSub.SetSingleLine(true);
         _panelSub.Ellipsize = TextUtils.TruncateAt.End;
-        titles.AddView(title);
+        titles.AddView(_panelTitle);
         titles.AddView(_panelSub);
         header.AddView(titles, new LinearLayout.LayoutParams(0, -2, 1f));
-        var close = PanelButton("  ✕  ", CloseMenu);
+        var close = PanelButton("✕", CloseMenu);
         close.TextSize = 18;
+        close.SetPadding(_mp8 * 2, _mp4, _mp8 * 2, _mp4);
         header.AddView(close, new LinearLayout.LayoutParams(-2, -2));
         panel.AddView(header, new LinearLayout.LayoutParams(-1, -2));
 
-        // section jump row
+        // section tabs (jump to a section; the one in view gets the beam underline)
         _panelNav = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
         var navScroll = new HorizontalScrollView(this) { HorizontalScrollBarEnabled = false };
         navScroll.AddView(_panelNav);
-        panel.AddView(navScroll, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp8 });
+        panel.AddView(navScroll, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp4 });
+        var hair = new View(this);
+        hair.SetBackgroundColor(UiUtil.Rim);
+        panel.AddView(hair, new LinearLayout.LayoutParams(-1, Math.Max(1, (int)_md)));
 
         _panelList = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical };
         _panelList.SetPadding(0, 0, 0, _mp8 * 3);
         _panelScroll = new ScrollView(this) { FillViewport = true };
         _panelScroll.AddView(_panelList);
+        _panelScroll.ScrollChange += (_, _) => MarkSection();
         panel.AddView(_panelScroll, new LinearLayout.LayoutParams(-1, 0, 1f) { TopMargin = _mp4 });
 
         _overlay = new MenuOverlay(this, panel) { Visibility = ViewStates.Gone };
@@ -181,11 +206,9 @@ public partial class MainActivity
         p.Post(() =>
         {
             if (!_menuOpen) return;
-            bool portrait = MenuOverlay.IsPortrait(_overlay.Width, _overlay.Height);
-            p.TranslationX = portrait ? 0 : p.Width;
-            p.TranslationY = portrait ? p.Height : 0;
+            p.TranslationX = p.TranslationY = 0;
             p.Alpha = 1;
-            p.Animate()!.TranslationX(0).TranslationY(0).SetDuration(180).Start();
+            Wipe(p, opening: true, 180, null);
         });
         if (OperatingSystem.IsAndroidVersionAtLeast(33))
         {
@@ -207,10 +230,26 @@ public partial class MainActivity
             OnBackInvokedDispatcher.UnregisterOnBackInvokedCallback(_backCb);
         CurrentFocus?.ClearFocus();
         var p = _overlay.Panel;
-        bool portrait = MenuOverlay.IsPortrait(_overlay.Width, _overlay.Height);
         p.Animate()!.Cancel();
-        p.Animate()!.TranslationX(portrait ? 0 : p.Width).TranslationY(portrait ? p.Height : 0).SetDuration(150)
-            .WithEndAction(new Java.Lang.Runnable(() => { if (!_menuOpen) _overlay.Visibility = ViewStates.Gone; }))!.Start();
+        Wipe(p, opening: false, 120, () => { if (!_menuOpen) _overlay.Visibility = ViewStates.Gone; });
+    }
+
+    /// <summary>
+    /// The scanline wipe: the panel is revealed top to bottom (or hidden bottom to top) by animating its clip bounds, the
+    /// way the beam draws a picture. The game is paused or keeps running untouched underneath; only the panel redraws.
+    /// </summary>
+    void Wipe(View p, bool opening, int ms, Action? done)
+    {
+        _wipe?.Cancel();
+        int w = p.Width, h = p.Height;
+        if (w <= 0 || h <= 0) { p.ClipBounds = null; done?.Invoke(); return; }
+        var a = Android.Animation.ValueAnimator.OfInt(opening ? 0 : h, opening ? h : 0)!;
+        a.SetDuration(ms);
+        a.SetInterpolator(new Android.Views.Animations.DecelerateInterpolator());
+        a.Update += (_, e) => p.ClipBounds = new Rect(0, 0, w, (int)e.Animation.AnimatedValue!);
+        a.AnimationEnd += (_, _) => { if (_wipe != a) return; _wipe = null; p.ClipBounds = opening ? null : new Rect(0, 0, w, 0); done?.Invoke(); };
+        _wipe = a;
+        a.Start();
     }
 
     /// <summary>Holds emulation while the panel is open if the user wants that. The host ignores it during netplay.</summary>
@@ -253,9 +292,11 @@ public partial class MainActivity
     {
         if (!_menuOpen) return;
         foreach (var r in _panelRefresh) r();
-        string status = !_host.IsLoaded ? "" : _host.NetplayActive ? " · netplay (running)" : _host.UserPaused ? " · paused"
-            : _host.MenuPaused ? " · paused while the menu is open" : " · running";
-        _panelSub.Text = (!_host.IsLoaded ? "No game loaded" : _host.GameTitle ?? _host.RomName ?? "") + status;
+        string status = !_host.IsLoaded ? "Open a game from the library" : _host.NetplayActive ? "Netplay (running)" : _host.UserPaused ? "Paused"
+            : _host.MenuPaused ? "Paused while the menu is open" : "Running";
+        _panelTitle.Text = !_host.IsLoaded ? "No game loaded" : _host.GameTitle ?? _host.RomName ?? "";
+        _panelSub.Text = status.ToUpperInvariant();
+        MarkSection();
     }
 
     void BuildPanel()
@@ -263,6 +304,7 @@ public partial class MainActivity
         _panelList.RemoveAllViews();
         _panelNav.RemoveAllViews();
         _panelRefresh.Clear();
+        _sections.Clear();
         bool loaded = _host.IsLoaded;
 
         Toggle("Pause while menu is open", () => _pauseInMenu, SetPauseInMenu, () => !_host.NetplayActive);
@@ -271,8 +313,8 @@ public partial class MainActivity
         // ---- Game
         Section("Game");
         Row(PanelButton("Open ROM…", Leave(OpenRomPicker)), PanelButton("Library…", Leave(OpenLibrary)));
-        var pause = PanelButton("Pause", TogglePause, () => _host.IsLoaded);
-        _panelRefresh.Add(() => pause.Text = _host.UserPaused ? "Resume" : "Pause");
+        var pause = PanelButton("Pause", TogglePause, () => _host.IsLoaded, primary: true);
+        _panelRefresh.Add(() => pause.Text = _host.UserPaused ? "Resume ▶" : "Pause");
         Row(PanelButton("Reset", () => _host.Reset(), () => _host.IsLoaded), pause, PanelButton("Screenshot", TakeScreenshot, () => _host.IsLoaded));
         Row(PanelButton("Cheats…", () => { if (!HardcoreBlocked("Cheats")) Leave(OpenCheats)(); }, () => _host.IsLoaded),
             PanelButton("RAM search…", () => { if (!HardcoreBlocked("RAM search")) Leave(OpenRamSearch)(); }, () => _host.IsLoaded),
@@ -399,13 +441,15 @@ public partial class MainActivity
         Row(PanelButton("Licences…", ShowLicences));
 
         RefreshPanel();
+        _panelList.Post(MarkSection);
     }
 
     /// <summary>About > Licences: BeamRacer's MIT licence and the third-party notices, in a scrolling dialog.</summary>
     void ShowLicences()
     {
         var text = new TextView(this) { Text = NesCore.Licences.Text, TextSize = 11 };
-        text.SetTypeface(Android.Graphics.Typeface.Monospace, Android.Graphics.TypefaceStyle.Normal);
+        text.SetTypeface(UiUtil.MonoFace(this), TypefaceStyle.Normal);
+        text.SetTextColor(UiUtil.Fg);
         text.SetTextIsSelectable(true);
         int pad = (int)(16 * _md);
         text.SetPadding(pad, pad, pad, pad);
@@ -413,26 +457,26 @@ public partial class MainActivity
         var hscroll = new HorizontalScrollView(this);
         hscroll.AddView(text);
         scroll.AddView(hscroll);
-        new AlertDialog.Builder(this)!.SetTitle("Licences")!.SetView(scroll)!.SetPositiveButton("OK", (_, _) => { })!.Show();
+        UiUtil.StyleDialog(this, new AlertDialog.Builder(this)!.SetTitle("Licences")!.SetView(scroll)!.SetPositiveButton("OK", (_, _) => { })!.Show()!);
     }
 
     // ------------------------------------------------------------ control builders
-    Drawable ChipBg(Color fill, bool transparent = false)
+    Drawable ChipBg(Color fill, bool transparent = false) => UiUtil.Chip(this, fill, transparent);
+
+    /// <summary>The section tab in view gets the beam underline and Ink text; the others are Dim.</summary>
+    void MarkSection()
     {
-        GradientDrawable Make(Color c, bool focus)
+        if (_sections.Count == 0 || _sections[^1].header.Top == 0) return; // not laid out yet: BuildPanel posts another pass
+        int y = _panelScroll.ScrollY + _mp8 * 3, cur = 0;
+        for (int i = 0; i < _sections.Count; i++) if (_sections[i].header.Top <= y) cur = i;
+        if (!_panelScroll.CanScrollVertically(1) && _panelScroll.ScrollY > 0) cur = _sections.Count - 1; // at the end: the last one
+        for (int i = 0; i < _sections.Count; i++)
         {
-            var g = new GradientDrawable();
-            g.SetColor(transparent && !focus ? Color.Transparent.ToArgb() : c.ToArgb());
-            g.SetCornerRadius(6 * _md);
-            if (focus) g.SetStroke((int)(2.5f * _md), Color.White);
-            return g;
+            var tab = _sections[i].tab;
+            if (tab.Selected == (i == cur)) continue;
+            tab.Selected = i == cur;
+            tab.SetTextColor(i == cur ? UiUtil.Fg : UiUtil.Dim);
         }
-        var lighter = Color.Rgb(Math.Min(255, fill.R + 28), Math.Min(255, fill.G + 28), Math.Min(255, fill.B + 28));
-        var s = new StateListDrawable();
-        s.AddState(new[] { Android.Resource.Attribute.StateFocused }, Make(transparent ? UiUtil.Panel : fill, true));
-        s.AddState(new[] { Android.Resource.Attribute.StatePressed }, Make(transparent ? UiUtil.Panel : lighter, false));
-        s.AddState(Array.Empty<int>(), Make(fill, false));
-        return s;
     }
 
     void BindEnabled(View v, Func<bool>? enabled)
@@ -441,10 +485,9 @@ public partial class MainActivity
         _panelRefresh.Add(() => { bool e = enabled(); v.Enabled = e; v.Alpha = e ? 1f : 0.4f; });
     }
 
-    Button PanelButton(string text, Action onClick, Func<bool>? enabled = null)
+    Button PanelButton(string text, Action onClick, Func<bool>? enabled = null, bool primary = false)
     {
-        var b = UiUtil.Btn(this, text);
-        b.Background = ChipBg(UiUtil.Panel);
+        var b = primary ? UiUtil.PrimaryBtn(this, text) : UiUtil.Btn(this, text);
         b.Focusable = true;
         b.SetPadding(_mp8, _mp8, _mp8, _mp8);
         b.Click += (_, _) => { onClick(); RefreshPanel(); };
@@ -463,29 +506,36 @@ public partial class MainActivity
 
     void Section(string name)
     {
-        var h = UiUtil.Mono(this, 13);
-        h.Text = name;
-        h.SetTextColor(UiUtil.Accent);
-        h.SetPadding(0, _mp8 * 2, 0, _mp4);
+        var h = UiUtil.Header(this, name, 12);
+        h.SetPadding(0, _mp8 * 3, 0, _mp4);
         _panelList.AddView(h);
-        var nav = UiUtil.Btn(this, name);
-        nav.Background = ChipBg(UiUtil.Panel);
-        nav.Focusable = true;
+        // the tab: caps, Dim; the section in view gets the beam underline (state "selected") and Ink
+        var nav = new TextView(this) { Text = name.ToUpperInvariant(), Typeface = UiUtil.Semi(this), TextSize = 13, Focusable = true, Clickable = true, LetterSpacing = 0.06f };
+        nav.SetTextColor(UiUtil.Dim);
+        nav.SetPadding(_mp8 + _mp4, _mp8 + _mp4, _mp8 + _mp4, _mp8 + _mp4);
+        var bg = new StateListDrawable();
+        bg.AddState(new[] { Android.Resource.Attribute.StateFocused }, new CutDrawable(0, Brand.Cyan, 2f * _md, Brand.Cut * _md));
+        bg.AddState(new[] { Android.Resource.Attribute.StateSelected }, new BeamLine { Height = 3 * _md });
+        bg.AddState(new[] { Android.Resource.Attribute.StatePressed }, new CutDrawable(Brand.Raised, 0, 0, Brand.Cut * _md));
+        nav.Background = bg;
         nav.Click += (_, _) => _panelScroll.SmoothScrollTo(0, h.Top);
-        _panelNav.AddView(nav, new LinearLayout.LayoutParams(-2, -2) { RightMargin = _mp4 });
+        _panelNav.AddView(nav, new LinearLayout.LayoutParams(-2, -2));
+        _sections.Add((h, nav));
     }
 
     void Label(string text)
     {
-        var t = UiUtil.Mono(this, 12);
+        var t = UiUtil.Label(this, 13);
+        t.Typeface = UiUtil.Semi(this);
         t.Text = text;
-        t.SetPadding(0, _mp8, 0, 0);
+        t.SetTextColor(UiUtil.Dim);
+        t.SetPadding(0, _mp8 + _mp4, 0, 0);
         _panelList.AddView(t);
     }
 
     void Caption(Func<string> text)
     {
-        var t = UiUtil.Mono(this, 11);
+        var t = UiUtil.Label(this, 12);
         t.SetTextColor(UiUtil.Dim);
         t.SetPadding(0, _mp4, 0, 0);
         _panelRefresh.Add(() => { var s = text(); t.Text = s; t.Visibility = s.Length == 0 ? ViewStates.Gone : ViewStates.Visible; });
@@ -509,7 +559,7 @@ public partial class MainActivity
             int idx = i;
             var b = UiUtil.Btn(this, names[i]);
             b.Focusable = true;
-            b.SetPadding(_mp4, _mp8, _mp4, _mp8);
+            b.SetPadding(_mp4 / 2, _mp8, _mp4 / 2, _mp8);
             b.Click += (_, _) => { set(idx); RefreshPanel(); };
             BindEnabled(b, enabled);
             row!.AddView(b, new LinearLayout.LayoutParams(0, -1, 1f) { RightMargin = (i % perRow) < perRow - 1 ? _mp4 : 0 });
@@ -523,10 +573,7 @@ public partial class MainActivity
             shown = cur;
             for (int i = 0; i < btns.Length; i++)
             {
-                bool on = i == cur;
-                btns[i].Background = ChipBg(on ? UiUtil.Accent : UiUtil.Panel);
-                btns[i].SetTextColor(on ? UiUtil.Bg : UiUtil.Fg);
-                btns[i].SetTypeface(null, on ? TypefaceStyle.Bold : TypefaceStyle.Normal);
+                UiUtil.Select(this, btns[i], i == cur);
             }
         });
     }
@@ -534,12 +581,10 @@ public partial class MainActivity
     void Toggle(string text, Func<bool> get, Action<bool> set, Func<bool>? enabled = null)
     {
         var sw = new Switch(this) { Text = text, TextSize = 14, Focusable = true };
-        sw.SetTextColor(UiUtil.Fg);
+        UiUtil.StyleSwitch(this, sw); // cut track, slanted thumb, cyan when on
         sw.Background = ChipBg(UiUtil.Bg, transparent: true);
         sw.SetPadding(_mp8, _mp8, _mp8, _mp8);
-        int[][] states = { new[] { Android.Resource.Attribute.StateChecked }, Array.Empty<int>() };
-        sw.ThumbTintList = new ColorStateList(states, new[] { UiUtil.Accent.ToArgb(), Color.Rgb(0xB0, 0xB4, 0xC0).ToArgb() });
-        sw.TrackTintList = new ColorStateList(states, new[] { Color.Argb(0x90, 0x5C, 0x9D, 0xFF).ToArgb(), Color.Argb(0x70, 0x90, 0x98, 0xB0).ToArgb() });
+        sw.SwitchPadding = _mp8 * 2;
         sw.Click += (_, _) => { set(sw.Checked); RefreshPanel(); };
         _panelRefresh.Add(() => { bool v = get(); if (sw.Checked != v) sw.Checked = v; });
         BindEnabled(sw, enabled);
@@ -550,10 +595,11 @@ public partial class MainActivity
     {
         var row = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
         row.SetGravity(GravityFlags.CenterVertical);
-        var l = UiUtil.Mono(this, 13);
+        var l = UiUtil.Label(this, 14);
         l.Text = label;
         var sp = new Spinner(this, SpinnerMode.Dropdown) { Adapter = new DropAdapter(this, names), Focusable = true };
         sp.Background = ChipBg(UiUtil.Panel);
+        sp.SetPopupBackgroundDrawable(UiUtil.Card(this));
         sp.SetPadding(_mp8, _mp4, _mp8, _mp4);
         sp.ItemSelected += (_, e) => { if (e.Position != get()) { set(e.Position); RefreshPanel(); } };
         _panelRefresh.Add(() => { int v = get(); if (v >= 0 && v < names.Length && sp.SelectedItemPosition != v) sp.SetSelection(v, false); });
@@ -567,7 +613,7 @@ public partial class MainActivity
     {
         var row = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
         row.SetGravity(GravityFlags.CenterVertical);
-        var l = UiUtil.Mono(this, 13);
+        var l = UiUtil.Label(this, 14);
         l.Text = label;
         var v = UiUtil.Mono(this, 14);
         v.Gravity = GravityFlags.Center;

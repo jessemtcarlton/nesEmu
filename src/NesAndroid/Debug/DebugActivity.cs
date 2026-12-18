@@ -5,7 +5,7 @@ using Android.Views;
 namespace NesAndroid.Debug;
 
 /// <summary>Debug screen: CPU/PPU, memory, pattern tables, nametables, sprites. Shares the host via <see cref="DebugHub"/>.</summary>
-[Activity(Label = "Debug", Theme = "@android:style/Theme.Material.NoActionBar",
+[Activity(Label = "Debug", Theme = "@style/BeamRacer",
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize |
                            ConfigChanges.ScreenLayout | ConfigChanges.KeyboardHidden | ConfigChanges.UiMode | ConfigChanges.Density,
     ScreenOrientation = ScreenOrientation.Unspecified)]
@@ -105,7 +105,7 @@ public class DebugActivity : Activity
         _content.RemoveAllViews();
         _content.AddView(_panels[i].View, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent));
         for (int k = 0; k < _tabButtons.Length; k++)
-            _tabButtons[k].SetBackgroundColor(k == i ? UiUtil.Accent : UiUtil.Panel);
+            UiUtil.Select(this, _tabButtons[k], k == i);
         RefreshNow();
     }
 

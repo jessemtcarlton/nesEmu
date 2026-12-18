@@ -7,7 +7,7 @@ namespace NesAndroid;
 
 /// <summary>RetroAchievements list for the current game: badge, title, description, points, unlock state / progress, and
 /// the leaderboards. Badges are cached in FilesDir/achievements/badges.</summary>
-[Activity(Label = "Achievements", Theme = "@android:style/Theme.Material.NoActionBar",
+[Activity(Label = "Achievements", Theme = "@style/BeamRacer",
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize |
                            ConfigChanges.ScreenLayout | ConfigChanges.KeyboardHidden | ConfigChanges.Keyboard |
                            ConfigChanges.Navigation | ConfigChanges.UiMode | ConfigChanges.Density,
@@ -34,7 +34,7 @@ public class AchievementsActivity : Activity
         frame.SetBackgroundColor(UiUtil.Bg);
         frame.SetFitsSystemWindows(true);
         frame.AddView(root, new FrameLayout.LayoutParams(-1, -1));
-        var title = UiUtil.Mono(this, 16);
+        var title = UiUtil.TitleText(this, "", 22);
         title.Text = "RetroAchievements";
         root.AddView(title);
         _header = UiUtil.Mono(this, 12);
