@@ -1,5 +1,5 @@
 -- fceux_style_smb.lua : a classic FCEUX-style script (FCEU.*, memory.readbyte, gui.drawbox / gui.text, AND / SHIFT
--- globals, gui.register, savestate callbacks) running on NesEmu. Super Mario Bros.: timer, world, Mario's
+-- globals, gui.register, savestate callbacks) running on BeamRacer. Super Mario Bros.: timer, world, Mario's
 -- power-up state and a lag-frame counter, drawn from a gui.register function the way many FCEUX scripts do.
 --
 -- RAM (Data Crystal): $07F8-$07FA timer digits, $075F world, $075C level, $0756 power-up, $0770 OperMode, $001D float state.

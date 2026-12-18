@@ -95,7 +95,7 @@ static partial class LuaTest
                 emu.write(0x2001, 0x55, emu.memType.ppu)
                 assert(emu.read(0x2001, emu.memType.ppu) == 0x55, 'ppu nametable write')
                 local ok, err = pcall(function() return emu.memType.snesMemory end)
-                assert(not ok and tostring(err):find('not supported in NesEmu'), 'unknown memType: ' .. tostring(err))
+                assert(not ok and tostring(err):find('not supported in BeamRacer'), 'unknown memType: ' .. tostring(err))
                 print('memtype-ok')
             ");
             Check(r.Out.Contains("memtype-ok") && r.Lua.LastError == null, "Mesen: emu.read/write/readWord/writeWord across memory types (old and new names) " + (r.Lua.LastError ?? ""));

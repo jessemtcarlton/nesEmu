@@ -188,7 +188,7 @@ public sealed class LibraryForm : Form
         _folderBtn.DropDownItems.Add(new ToolStripMenuItem("&Reload", null, (_, _) => LoadFolder(true)) { ShortcutKeyDisplayString = "F5" });
         _folderBtn.DropDownItems.Add(new ToolStripMenuItem("&Open in Explorer", null, (_, _) => { if (L.EffectiveFolder is string d && Directory.Exists(d)) StartExplorer("\"" + d + "\""); }));
         _folderBtn.DropDownItems.Add(new ToolStripSeparator());
-        var startup = new ToolStripMenuItem("Show library when NesEmu starts without a game") { CheckOnClick = true, Checked = L.ShowOnStartup };
+        var startup = new ToolStripMenuItem("Show library when BeamRacer starts without a game") { CheckOnClick = true, Checked = L.ShowOnStartup };
         startup.Click += (_, _) => { L.ShowOnStartup = startup.Checked; _settings.Save(); };
         _folderBtn.DropDownItems.Add(startup);
         var art = new ToolStripMenuItem("Download &box art (libretro-thumbnails on GitHub)") { Checked = L.BoxArt };
@@ -203,8 +203,8 @@ public sealed class LibraryForm : Form
     void SetBoxArt(bool on)
     {
         if (on && MessageBox.Show(this, "Show cover pictures from the libretro-thumbnails collection (on GitHub) in the preview?\n\n" +
-                "Only the name of the selected game is sent (to find its picture); pictures are cached in NesEmu's settings folder.",
-                "NesEmu - box art", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
+                "Only the name of the selected game is sent (to find its picture); pictures are cached in BeamRacer's settings folder.",
+                "BeamRacer - box art", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
         L.BoxArt = on;
         _settings.Save();
         BuildFolderMenu();
@@ -713,7 +713,7 @@ public sealed class LibraryForm : Form
     }
 
     // ------------------------------------------------------------------ selftest
-    /// <summary>Test hook (NesEmu --selftest): sets the search text as if typed.</summary>
+    /// <summary>Test hook (BeamRacer --selftest): sets the search text as if typed.</summary>
     /// <summary>Selftest: selects the first row and posts Enter or a double-click to the list itself (real window messages,
     /// nothing goes to other applications).</summary>
     internal void TestActivateFirst(bool doubleClick)

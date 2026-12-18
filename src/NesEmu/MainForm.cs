@@ -45,11 +45,20 @@ public sealed partial class MainForm : Form
     CdlForm? _cdl;
     RamSearchForm? _ramSearch;
 
+    /// <summary>The BeamRacer icon (embedded BeamRacer.ico with all its sizes; the exe icon is the same file), or null
+    /// when the resource is missing.</summary>
+    static Icon? LoadAppIcon()
+    {
+        using var s = typeof(MainForm).Assembly.GetManifestResourceStream("BeamRacer.ico");
+        return s == null ? null : new Icon(s);
+    }
+
     public MainForm(EmulatorHost host, Settings settings)
     {
         Host = host;
         _settings = settings;
-        Text = "NesEmu";
+        Text = "BeamRacer";
+        if (LoadAppIcon() is { } icon) Icon = icon;
         PaletteUi.ApplySettings(settings);
         KeyPreview = true;
         InitInput();
@@ -80,7 +89,7 @@ public sealed partial class MainForm : Form
 
         host.FrameReady += OnFrameReady;
         InitMovieNetplayUi();
-        host.Error += msg => BeginInvokeSafe(() => { UpdatePauseText(); MessageBox.Show(this, msg, "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Error); });
+        host.Error += msg => BeginInvokeSafe(() => { UpdatePauseText(); MessageBox.Show(this, msg, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Error); });
 
         DragEnter += (_, e) => { if (e.Data?.GetDataPresent(DataFormats.FileDrop) == true) e.Effect = DragDropEffects.Copy; };
         DragDrop += (_, e) =>
@@ -505,18 +514,18 @@ public sealed partial class MainForm : Form
         {
             Warn($"The patch \"{Path.GetFileName(patchPath)}\" could not be applied to \"{Path.GetFileName(path)}\":\n\n{ex.Message}\n\n" +
                 "Patches are made for one exact ROM version (region, revision, with or without the 16-byte header); check the patch's readme." +
-                (Host.IsLoaded ? "\n\nThe current game keeps running unchanged." : ""), "NesEmu - patch does not fit");
+                (Host.IsLoaded ? "\n\nThe current game keeps running unchanged." : ""), "BeamRacer - patch does not fit");
             return false;
         }
         catch (NotSupportedException ex)
         {
-            MessageBox.Show(this, "This ROM uses an unsupported mapper.\n\n" + ex.Message, "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, "This ROM uses an unsupported mapper.\n\n" + ex.Message, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return false;
         }
         catch (Exception ex)
         {
             if (ex is FileNotFoundException or DirectoryNotFoundException) { _settings.RemoveRecent(path, patchPath); _settings.Save(); }
-            MessageBox.Show(this, $"Could not load \"{Path.GetFileName(path)}\"{(patchPath != null ? " with the patch \"" + Path.GetFileName(patchPath) + "\"" : "")}:\n\n{ex.Message}", "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(this, $"Could not load \"{Path.GetFileName(path)}\"{(patchPath != null ? " with the patch \"" + Path.GetFileName(patchPath) + "\"" : "")}:\n\n{ex.Message}", "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return false;
         }
         SyncInBackground(null); // the previous game's battery save was flushed by the load
@@ -566,13 +575,13 @@ public sealed partial class MainForm : Form
     {
         if (explain && MessageBox.Show(this,
                 "Famicom Disk System games need the FDS BIOS (disksys.rom, 8 KB), which is not included.\n\n" +
-                "Place disksys.rom next to NesEmu.exe, next to the game, or select it now. It will be copied to:\n" + EmulatorHost.BiosPath +
-                "\n\nSelect the BIOS file now?", "NesEmu - FDS BIOS required", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                "Place disksys.rom next to BeamRacer.exe, next to the game, or select it now. It will be copied to:\n" + EmulatorHost.BiosPath +
+                "\n\nSelect the BIOS file now?", "BeamRacer - FDS BIOS required", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
             return false;
         using var dlg = new OpenFileDialog { Title = "Locate FDS BIOS (disksys.rom)", Filter = "FDS BIOS (*.rom;*.bin;*.nes)|*.rom;*.bin;*.nes|All files (*.*)|*.*" };
         if (dlg.ShowDialog(this) != DialogResult.OK) return false;
         try { EmulatorHost.InstallBios(dlg.FileName); return true; }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Error); return false; }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Error); return false; }
     }
 
     void BuildDiskMenu(ToolStripMenuItem disk)
@@ -592,7 +601,7 @@ public sealed partial class MainForm : Form
 
     void UpdateTitle()
     {
-        string t = "NesEmu";
+        string t = "BeamRacer";
         if (Host.IsLoaded)
         {
             t += " - " + (_gameName.Length > 0 ? _gameName : Host.RomName);

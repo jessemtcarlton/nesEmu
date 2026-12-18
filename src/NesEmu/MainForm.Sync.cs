@@ -41,7 +41,7 @@ public sealed partial class MainForm
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
         if (string.Equals(Path.GetFullPath(dlg.SelectedPath).TrimEnd('\\'), Path.GetFullPath(Settings.SaveDir).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
         {
-            MessageBox.Show(this, "That is NesEmu's own save folder; choose a different (synced) folder.", "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, "That is BeamRacer's own save folder; choose a different (synced) folder.", "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         _settings.SyncFolder = dlg.SelectedPath;
@@ -102,7 +102,7 @@ public sealed partial class MainForm
         {
             var r = MessageBox.Show(this, "A newer battery save of \"" + Host.RomName + "\" was downloaded from the sync folder.\n\n" +
                                           "Yes: use it now (resets the game).\nNo: keep playing; your current progress will replace it at the next sync.",
-                                    "NesEmu - save sync", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                                    "BeamRacer - save sync", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             try
             {
                 if (r == DialogResult.Yes && Host.BatteryFile is { } f) { Host.ImportBattery(File.ReadAllBytes(f)); _statusLabel.Text = "Using the downloaded battery save"; }

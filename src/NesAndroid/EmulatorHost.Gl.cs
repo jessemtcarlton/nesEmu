@@ -93,7 +93,7 @@ public sealed unsafe partial class EmulatorHost
     {
         GlError = why;
         _glFailed = true;
-        Android.Util.Log.Warn("NesEmu", "OpenGL ES renderer off: " + why);
+        Android.Util.Log.Warn("BeamRacer", "OpenGL ES renderer off: " + why);
         GlShutdown();
     }
 

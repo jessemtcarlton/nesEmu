@@ -176,7 +176,7 @@ public sealed class BoxArtCache
     static HttpClient CreateClient()
     {
         var c = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
-        c.DefaultRequestHeaders.UserAgent.ParseAdd("NesEmu-BoxArt/1.0"); // generic: nothing about the user or the device
+        c.DefaultRequestHeaders.UserAgent.ParseAdd("BeamRacer-BoxArt/1.0"); // generic: nothing about the user or the device
         return c;
     }
 }

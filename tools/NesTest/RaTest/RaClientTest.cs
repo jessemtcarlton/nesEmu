@@ -154,7 +154,7 @@ static class RaNesMemoryTest
 
 static class RaClientTest
 {
-    const string UA = "NesEmu/1.0 (Windows 11) rcheevos/12.5.0";
+    const string UA = "BeamRacer/1.0 (Windows 11) rcheevos/12.5.0";
 
     static string GameJson(uint gameId, string rp = "Display:\\nLives @Number(0xH0013)") => $$"""
         {"Success":true,"GameId":{{gameId}},"Title":"Test Game","ConsoleId":7,"ImageIconUrl":"","RichPresenceGameId":{{gameId}},
@@ -213,7 +213,7 @@ static class RaClientTest
 
         TEST("user_agent", () =>
         {
-            ASSERT_STR_EQUALS(RaApi.BuildUserAgent("NesEmu", "1.0", "Windows 11"), UA);
+            ASSERT_STR_EQUALS(RaApi.BuildUserAgent("BeamRacer", "1.0", "Windows 11"), UA);
         });
 
         TEST("login", () =>

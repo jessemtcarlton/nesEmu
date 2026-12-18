@@ -67,10 +67,10 @@ public sealed partial class MainForm
     void RecordMovie(bool fromPowerOn)
     {
         if (NetBlocked() || !Host.IsLoaded) return;
-        using var dlg = new SaveFileDialog { Filter = "NesEmu movie (*.nesmov)|*.nesmov", Title = fromPowerOn ? "Record movie from power on" : "Record movie from the current state", FileName = Host.RomName + ".nesmov" };
+        using var dlg = new SaveFileDialog { Filter = "BeamRacer movie (*.nesmov)|*.nesmov", Title = fromPowerOn ? "Record movie from power on" : "Record movie from the current state", FileName = Host.RomName + ".nesmov" };
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
         try { Host.StartMovieRecording(dlg.FileName, fromPowerOn); _statusLabel.Text = "Recording movie (Movie > Stop to finish)"; }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
 
     void PlayMovie()
@@ -92,7 +92,7 @@ public sealed partial class MainForm
             Host.StartMoviePlayback(movie, native ? path : null, _movieReadOnly.Checked);
             _statusLabel.Text = $"Playing {Path.GetFileName(path)}: {movie.Length} frames" + (warnings.Count > 0 ? " - " + string.Join("; ", warnings) : "");
         }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
 
     void ExportFm2()
@@ -102,7 +102,7 @@ public sealed partial class MainForm
         using var dlg = new SaveFileDialog { Filter = "FCEUX movie (*.fm2)|*.fm2", Title = "Export movie", FileName = Host.RomName + ".fm2" };
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
         try { File.WriteAllText(dlg.FileName, mv.ToFm2()); _statusLabel.Text = "Exported " + Path.GetFileName(dlg.FileName); }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
 
     // ------------------------------------------------------------------ status text
@@ -141,7 +141,7 @@ public sealed partial class MainForm
 
     void ShowNetplayDialog(bool host)
     {
-        if (!Host.IsLoaded) { MessageBox.Show(this, "Load a ROM first" + (host ? "." : " (the same ROM file as the host)."), "NesEmu"); return; }
+        if (!Host.IsLoaded) { MessageBox.Show(this, "Load a ROM first" + (host ? "." : " (the same ROM file as the host)."), "BeamRacer"); return; }
         var f = new Form
         {
             Text = host ? "Host netplay game" : "Join netplay game", FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false,

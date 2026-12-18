@@ -203,7 +203,7 @@ public sealed class InputDevices
     sealed class MsgWindow : NativeWindow
     {
         readonly InputDevices _owner;
-        public MsgWindow(InputDevices owner) { _owner = owner; CreateHandle(new CreateParams { Caption = "NesEmu input", Parent = new IntPtr(-3) /* HWND_MESSAGE */ }); }
+        public MsgWindow(InputDevices owner) { _owner = owner; CreateHandle(new CreateParams { Caption = "BeamRacer input", Parent = new IntPtr(-3) /* HWND_MESSAGE */ }); }
         protected override void WndProc(ref Message m)
         {
             try

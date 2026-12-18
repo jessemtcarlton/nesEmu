@@ -231,6 +231,6 @@ public sealed partial class MainForm
             File.WriteAllBytes(dlg.FileName, data);
             _statusLabel.Text = "Exported " + Path.GetFileName(dlg.FileName);
         }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, "NesEmu", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
 }

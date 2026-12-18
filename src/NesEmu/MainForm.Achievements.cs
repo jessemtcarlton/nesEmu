@@ -16,7 +16,7 @@ public sealed partial class MainForm
     {
         var v = typeof(MainForm).Assembly.GetName().Version ?? new Version(1, 0);
         string os = $"Windows {Environment.OSVersion.Version.Major}.{Environment.OSVersion.Version.Minor}.{Environment.OSVersion.Version.Build}";
-        return RaApi.BuildUserAgent("NesEmu", $"{v.Major}.{v.Minor}.{Math.Max(0, v.Build)}", os);
+        return RaApi.BuildUserAgent("BeamRacer", $"{v.Major}.{v.Minor}.{Math.Max(0, v.Build)}", os);
     }
 
     ToolStripMenuItem BuildAchievementsMenu()

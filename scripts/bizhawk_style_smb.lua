@@ -1,5 +1,5 @@
 -- bizhawk_style_smb.lua : a BizHawk-style script (mainmemory / event / gui.draw* / console / joypad "P1 ..." names)
--- running unchanged on NesEmu's compatibility layer. Super Mario Bros.: lives, coins, Mario's position and speed,
+-- running unchanged on BeamRacer's compatibility layer. Super Mario Bros.: lives, coins, Mario's position and speed,
 -- the enemy slots as boxes, and a frame-end counter registered through event.onframeend.
 --
 -- RAM (Data Crystal): $075A lives, $075E coins, $006D/$0086 Mario page/x, $00CE y, $0057 x speed,

@@ -60,6 +60,6 @@ public sealed partial class EmulatorHost
         int cap = 0;
         try { cap = _track?.BufferSizeInFrames ?? 0; } catch { }
         AudioInfo = $"{sr} Hz, burst {_burst}, target {_targetSamples} frames = {_targetSamples * 1000.0 / sr:F1} ms (avg queue ~{(_targetSamples - sr / 120) * 1000.0 / sr:F1} ms), track buffer {cap}";
-        Android.Util.Log.Info("NesEmu", "audio " + why + ": " + AudioInfo);
+        Android.Util.Log.Info("BeamRacer", "audio " + why + ": " + AudioInfo);
     }
 }

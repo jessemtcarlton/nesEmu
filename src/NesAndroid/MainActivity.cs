@@ -133,7 +133,7 @@ public sealed class GameLayout : FrameLayout
     }
 }
 
-[Activity(Label = "NES Emu", MainLauncher = true, Exported = true,
+[Activity(Label = "@string/app_name", MainLauncher = true, Exported = true,
     Theme = "@android:style/Theme.Material.NoActionBar.Fullscreen",
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize |
                            ConfigChanges.ScreenLayout | ConfigChanges.KeyboardHidden | ConfigChanges.Keyboard |

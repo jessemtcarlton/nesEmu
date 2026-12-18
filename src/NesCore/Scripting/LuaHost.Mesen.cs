@@ -7,7 +7,7 @@ namespace NesCore.Scripting;
 // memory type (emu.memType, old and new names), event callbacks (emu.eventType), memory callbacks (emu.callbackType /
 // emu.memCallbackType), drawing with Mesen's colour format (ARGB with inverted alpha: 0x00 = opaque, 0xFF = transparent), state,
 // input, save states and misc helpers. Mesen's names are camelCase, so they never collide with the FCEUX / BizHawk names; emu.reset
-// exists in both and does the same thing. Unsupported Mesen functions raise "... is not supported in NesEmu".
+// exists in both and does the same thing. Unsupported Mesen functions raise "... is not supported in BeamRacer".
 public sealed partial class LuaHost
 {
     sealed class TimedDraw { public OverlayCmd Cmd; public long From, To; }
@@ -99,7 +99,7 @@ public sealed partial class LuaHost
         mt["__index"] = DynValue.NewCallback((ctx, a) =>
         {
             string key = a[1].ToPrintString();
-            throw new ScriptRuntimeException($"emu.{tableName}.{key} is not supported in NesEmu ({hint})");
+            throw new ScriptRuntimeException($"emu.{tableName}.{key} is not supported in BeamRacer ({hint})");
         });
         t.MetaTable = mt;
         return t;
@@ -226,7 +226,7 @@ public sealed partial class LuaHost
         var cbTypes = new[] { ("read", 0), ("write", 1), ("exec", 2), ("cpuRead", 0), ("cpuWrite", 1), ("cpuExec", 2), ("ppuRead", 3), ("ppuWrite", 4) };
         emu["callbackType"] = StrictEnum("callbackType", cbTypes, "read, write, exec (+ Mesen 0.9 cpuRead, cpuWrite, cpuExec, ppuRead, ppuWrite)");
         emu["memCallbackType"] = StrictEnum("memCallbackType", cbTypes, "cpuRead, cpuWrite, cpuExec");
-        emu["cpuType"] = StrictEnum("cpuType", new[] { ("nes", 0), ("cpu", 0) }, "NesEmu only has the NES CPU");
+        emu["cpuType"] = StrictEnum("cpuType", new[] { ("nes", 0), ("cpu", 0) }, "BeamRacer only has the NES CPU");
         emu["drawSurface"] = StrictEnum("drawSurface", new[] { ("consoleScreen", 0), ("scriptHud", 1) }, "consoleScreen, scriptHud");
 
         // ---- memory
@@ -573,7 +573,7 @@ public sealed partial class LuaHost
                 case MWorkRam: case MSaveRam:
                     if (hi > 0x1FFF) throw new ScriptRuntimeException($"emu.{fn}: work RAM callbacks cover the $6000-$7FFF window ($0000-$1FFF)");
                     offset = 0x6000; break;
-                default: throw new ScriptRuntimeException($"emu.{fn} is not supported in NesEmu for this memory type (CPU memory, internal RAM and work RAM only)");
+                default: throw new ScriptRuntimeException($"emu.{fn} is not supported in BeamRacer for this memory type (CPU memory, internal RAM and work RAM only)");
             }
         }
         lo = Math.Clamp(lo + offset, 0, 0xFFFF); hi = Math.Clamp(hi + offset, lo, 0xFFFF);

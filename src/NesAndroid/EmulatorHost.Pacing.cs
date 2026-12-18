@@ -62,7 +62,7 @@ public sealed partial class EmulatorHost
             var cb = _vsyncCb;
             new Handler(_vsyncThread.Looper!).Post(() => Choreographer.Instance!.PostFrameCallback(cb));
         }
-        catch (Exception ex) { Android.Util.Log.Warn("NesEmu", "Choreographer unavailable: " + ex.Message); _vsyncThread = null; }
+        catch (Exception ex) { Android.Util.Log.Warn("BeamRacer", "Choreographer unavailable: " + ex.Message); _vsyncThread = null; }
     }
 
     void StopVsync()
@@ -104,7 +104,7 @@ public sealed partial class EmulatorHost
                 surf.SetFrameRate(want, (int)SurfaceFrameRateCompatibility.FixedSource);
             _requestedHz = want; _requestedAt = now;
         }
-        catch (Exception ex) { Android.Util.Log.Warn("NesEmu", "setFrameRate: " + ex.Message); _requestedHz = want; }
+        catch (Exception ex) { Android.Util.Log.Warn("BeamRacer", "setFrameRate: " + ex.Message); _requestedHz = want; }
     }
 
     /// <summary>Top of each running loop iteration: lock to vblank or not for the coming frame.</summary>

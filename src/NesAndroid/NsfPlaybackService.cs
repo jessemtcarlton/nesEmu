@@ -17,8 +17,8 @@ namespace NesAndroid;
 [Service(Exported = false, ForegroundServiceType = ForegroundService.TypeMediaPlayback)]
 public sealed class NsfPlaybackService : Service
 {
-    public const string ActionPrev = "com.example.nesemu.nsf.PREV", ActionToggle = "com.example.nesemu.nsf.TOGGLE",
-        ActionNext = "com.example.nesemu.nsf.NEXT", ActionStop = "com.example.nesemu.nsf.STOP";
+    public const string ActionPrev = "io.github.jessemtcarlton.beamracer.nsf.PREV", ActionToggle = "io.github.jessemtcarlton.beamracer.nsf.TOGGLE",
+        ActionNext = "io.github.jessemtcarlton.beamracer.nsf.NEXT", ActionStop = "io.github.jessemtcarlton.beamracer.nsf.STOP";
     const string Channel = "nsf_playback";
     const int NotificationId = 0x4E53;
 
@@ -40,7 +40,7 @@ public sealed class NsfPlaybackService : Service
             ch.SetShowBadge(false);
             ((NotificationManager)GetSystemService(NotificationService)!).CreateNotificationChannel(ch);
         }
-        _session = new MediaSession(this, "NesEmuNsf");
+        _session = new MediaSession(this, "BeamRacerNsf");
         _session.SetCallback(new SessionCallback(this));
         _session.Active = true;
         if (Host is { } h) { _subscribed = h; h.NsfStateChanged += OnStateChanged; }

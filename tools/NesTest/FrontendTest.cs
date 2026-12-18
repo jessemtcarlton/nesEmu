@@ -6,7 +6,7 @@ using NesCore.Sync;
 /// "frontendtest": the shared frontend pieces used by both apps - save-state thumbnails (NesCore.StateThumbnail), the save sync
 /// engine (NesCore.Sync.SaveSync: two simulated devices and a shared folder in temp directories, push / pull / conflicts /
 /// sidecars / per-game runs), box-art naming and the download cache (NesCore.Library.BoxArt / BoxArtCache, with a mocked
-/// fetcher: no network), and the OSD text (NesCore.Osd).
+/// fetcher: no network), the OSD text (NesCore.Osd) and the desktop data folder choice (NesEmu.Settings.PickInstalledDir).
 /// </summary>
 static class FrontendTest
 {
@@ -28,10 +28,24 @@ static class FrontendTest
             BoxArtNames();
             BoxArtCacheTest(tmp).GetAwaiter().GetResult();
             OsdText();
+            DataFolder(tmp);
         }
         finally { try { Directory.Delete(tmp, true); } catch { } }
         Console.WriteLine($"frontendtest: {_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;
+    }
+
+    // ------------------------------------------------------------------ desktop data folder (rename NesEmu -> BeamRacer)
+    static void DataFolder(string tmp)
+    {
+        string appData = Path.Combine(tmp, "appdata"), current = Path.Combine(appData, "BeamRacer"), legacy = Path.Combine(appData, "NesEmu");
+        Directory.CreateDirectory(appData);
+        Eq("data dir: new install", NesEmu.Settings.PickInstalledDir(appData), current);
+        Directory.CreateDirectory(legacy);
+        Eq("data dir: old install keeps NesEmu", NesEmu.Settings.PickInstalledDir(appData), legacy);
+        Directory.CreateDirectory(current);
+        Eq("data dir: BeamRacer wins when both exist", NesEmu.Settings.PickInstalledDir(appData), current);
+        Check("data dir: nothing moved", Directory.Exists(legacy));
     }
 
     // ------------------------------------------------------------------ thumbnails

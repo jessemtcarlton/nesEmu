@@ -8,8 +8,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>NesAndroid</RootNamespace>
     <AssemblyName>NesAndroid</AssemblyName>
-    <ApplicationId>com.example.nesemu</ApplicationId>
-    <ApplicationTitle>NES Emu</ApplicationTitle>
+    <ApplicationId>io.github.jessemtcarlton.beamracer</ApplicationId>
+    <ApplicationTitle>BeamRacer</ApplicationTitle>
     <ApplicationVersion>1</ApplicationVersion>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
     <RuntimeIdentifiers>android-arm64;android-x64;android-arm</RuntimeIdentifiers>

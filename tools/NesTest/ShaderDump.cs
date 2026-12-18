@@ -3,7 +3,7 @@ using NesCore.Display;
 /// <summary>
 /// shaders &lt;outDir&gt; [glslangValidator]: writes the shared filter shaders as the Android renderer compiles them
 /// (GLSL ES 3.00: filter-N.frag + quad.vert) and, given a glslangValidator path, validates each one.
-/// (The HLSL flavour is compiled by NesEmu --selftest.)
+/// (The HLSL flavour is compiled by BeamRacer.exe --selftest.)
 /// </summary>
 static class ShaderDump
 {
