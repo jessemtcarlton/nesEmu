@@ -15,7 +15,7 @@ sealed class LicencesForm : Form
         var box = new TextBox
         {
             Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both, WordWrap = false,
-            Font = new Font(FontFamily.GenericMonospace, 9f),
+            Font = Theme.Font(FontRole.Mono, 9f),
             Text = Licences.Text.Replace("\r\n", "\n").Replace("\n", "\r\n"),
         };
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Dock = DockStyle.Bottom, Height = 32 };
@@ -24,5 +24,6 @@ sealed class LicencesForm : Form
         AcceptButton = ok;
         CancelButton = ok;
         Shown += (_, _) => { box.SelectionStart = 0; box.SelectionLength = 0; };
+        Theme.Apply(this, keepFont: true);
     }
 }

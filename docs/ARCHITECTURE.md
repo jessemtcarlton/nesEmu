@@ -15,6 +15,19 @@ writing code are in [STYLE.md](STYLE.md).
 Both front ends reference `NesCore` only. `NesTest` references `NesCore` and links individual front-end files that have no
 UI types in them.
 
+### Look and feel ("Night Drive")
+
+One theme source serves both apps: `src/NesCore/Branding/Theme.cs` holds the palette (Void, Night, Raised, Rim, Ink, Dim,
+Cyan for anything interactive, the Magenta-Orange-Amber-Hot beam gradient for decoration, Amber for warnings, Green for
+success), the shape constants (cut corners, slant) and the font file names; the fonts and their OFL licences are in
+`src/NesCore/Branding/Fonts`. **Red is reserved for the slowdown mark** and is not used for anything else.
+
+| Platform | Where the theme is applied |
+|---|---|
+| Desktop | `src/NesEmu/Theme.cs` maps the palette to WinForms (fonts embedded and loaded with `PrivateFontCollection`, dark title bar, a per-control-type `Theme.Apply(form)` walk called before `AutoScale96`); `BeamToolStripRenderer.cs` draws every menu, drop-down and the status bar (set once as `ToolStripManager.Renderer`). Hex views and the piano roll stay light on purpose. |
+| Android | `src/NesAndroid/UiUtil.cs` (colours, fonts from assets, cut-corner `CutDrawable`, chips, the gradient primary button, switches, dialogs, `BeamLine`, `PanelRim`); `Resources/values/styles.xml` gives every activity the dark `BeamRacer` theme; the slide-out "Pit stop" menu is `MainActivity.Menu.cs`, the gamepad `TouchControlsView.cs`. |
+| Art | `tools/branding/make_brand.py` copies the same hex values and draws the icons, launcher layers and store art. |
+
 ## Layers inside NesCore
 
 ```
