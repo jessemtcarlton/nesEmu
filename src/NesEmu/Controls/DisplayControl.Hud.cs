@@ -18,6 +18,19 @@ public sealed unsafe partial class DisplayControl
 
     static readonly Color HudYellow = Color.Yellow, HudWhite = Color.White, HudRed = Color.FromArgb(255, 80, 80), HudGreen = Color.FromArgb(110, 255, 110), HudCyan = Color.FromArgb(120, 220, 255);
 
+    /// <summary>Size of the slowdown indicator in game pixels (a red square at the visible picture's top left).</summary>
+    const int AlertSize = 3;
+
+    /// <summary>Paints the slowdown indicator into a picture buffer of w x h covering the whole 256x240 frame (any scale).</summary>
+    static void MarkAlert(uint[] buf, int w, int h, NesCore.Display.DisplayOptions o)
+    {
+        double sx = w / (double)Ppu.Width, sy = h / (double)Ppu.Height;
+        int x0 = (int)(o.CropLeft * sx), y0 = (int)(o.CropTop * sy);
+        int x1 = Math.Min(w, x0 + (int)Math.Ceiling(AlertSize * sx)), y1 = Math.Min(h, y0 + (int)Math.Ceiling(AlertSize * sy));
+        for (int y = y0; y < y1; y++)
+            for (int x = x0; x < x1; x++) buf[y * w + x] = 0xFFFF2020;
+    }
+
     List<HudLine> HudLines(bool gpu)
     {
         var lines = new List<HudLine>(8);

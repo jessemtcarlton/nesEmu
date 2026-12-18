@@ -146,6 +146,19 @@ sealed class WasapiOutput : IDisposable
     }
 
     public void Clear() { lock (_lock) _head = _count = 0; }
+    /// <summary>Drops the oldest samples so that at most <paramref name="samples"/> are waiting (ring + device buffer).</summary>
+    public void TrimTo(int samples)
+    {
+        lock (_lock)
+        {
+            int excess = _count + DevicePadding(Stopwatch.GetTimestamp()) - samples;
+            if (excess <= 0) return;
+            excess = Math.Min(excess, _count);
+            _head = (_head + excess) & (_ring.Length - 1);
+            _count -= excess;
+            _dropped += excess;
+        }
+    }
 
     bool Open(int rate)
     {

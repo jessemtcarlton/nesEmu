@@ -224,13 +224,13 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
         var g = _gpu;
         if (g == null) return;
         bool ok;
-        lock (g.Lock) ok = g.Render(BuildGpuFrame(Options, _viewW, _viewH), syncInterval, tearing); // _gf is shared with captures
+        lock (g.Lock) ok = g.Render(BuildGpuFrame(Options, _viewW, _viewH, live: true), syncInterval, tearing); // _gf is shared with captures
         if (!ok && g.Failure is { } why)
             BeginInvoke(() => { if (_gpu != g) return; ShutdownGpu(); Invalidate(); RendererFallback?.Invoke(why); });
     }
 
     /// <summary>Gathers the frame, the NTSC decode, the Lua overlay and the FPS HUD for one draw (emulation thread, or UI thread for captures).</summary>
-    GpuFrame BuildGpuFrame(DisplayOptions o, int viewW, int viewH)
+    GpuFrame BuildGpuFrame(DisplayOptions o, int viewW, int viewH, bool live = false)
     {
         var f = _gf;
         f.Options = o;
@@ -258,6 +258,14 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
         if (idxValid && _gpuFilter.Apply(o, f.Frame, _gpuIdx, phase, 1))
         {
             f.Ntsc = _gpuFilter.Output; f.NtscW = _gpuFilter.OutW; f.NtscH = _gpuFilter.OutH;
+        }
+
+        // slowdown indicator (on screen only, never in captures)
+        if (live && _host.AlertActive)
+        {
+            if (f.Hd != null) MarkAlert(f.Hd, f.HdW, f.HdH, o);
+            else if (f.Ntsc != null) MarkAlert(f.Ntsc, f.NtscW, f.NtscH, o);
+            else MarkAlert(f.Frame, Ppu.Width, Ppu.Height, o);
         }
 
         // Lua overlay at view resolution (re-rasterized only when the script drew something new or the view changed)

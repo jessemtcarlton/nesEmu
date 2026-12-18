@@ -108,7 +108,14 @@ public sealed unsafe partial class DisplayControl : Control
         bool ntsc = o.Filter == FilterMode.Ntsc;
         _host.Nes.Ppu.CaptureIndices = ntsc; // zero cost for every other filter
         SnapshotFront(ntsc);
-        DrawFrame(g, o, GetDisplayRect());
+        var dest = GetDisplayRect();
+        DrawFrame(g, o, dest);
+        if (_host.AlertActive) // slowdown indicator, as the GPU path draws it (DisplayControl.Hud.cs)
+        {
+            float px = dest.Height / (float)Math.Max(1, o.CroppedHeight);
+            using var red = new SolidBrush(Color.FromArgb(255, 32, 32));
+            g.FillRectangle(red, dest.X, dest.Y, AlertSize * px, AlertSize * px);
+        }
         DrawLuaOverlay(g, o);
 
         DrawHud(g); // FPS counter + TAS OSD (DisplayControl.Hud.cs)

@@ -31,7 +31,14 @@ public interface IFramePresenter
 /// </summary>
 public sealed partial class EmulatorHost
 {
-    public enum SyncMode { Auto = 0, Timer = 1, Vrr = 2 }
+    /// <summary>
+    /// Auto: exact console speed (60.0988 / 50.007 fps on a precise timer, never waiting on the display; VRR presentation on a
+    /// variable-refresh display). Timer: the same without VRR. Vrr: always present immediately (G-Sync / FreeSync).
+    /// Display: lock to the display's refresh when it is close to the game's rate - every frame shown for the same time
+    /// (smoothest scrolling on a fixed 60 Hz display), but the game then runs at the display's rate (59.94 Hz: 0.27% slow)
+    /// and waits on the display, so anything that holds up the display (window moves, menus) holds up the game.
+    /// </summary>
+    public enum SyncMode { Auto = 0, Timer = 1, Vrr = 2, Display = 3 }
 
     /// <summary>GPU view (null = GDI). Set from the UI thread.</summary>
     public volatile IFramePresenter? Presenter;
@@ -40,7 +47,10 @@ public sealed partial class EmulatorHost
     public volatile SyncMode Sync;
 
     /// <summary>The sync mode in effect: Auto becomes Vrr on a variable-refresh display (see <see cref="UpdateAutoVrr"/>).</summary>
-    public SyncMode EffectiveSync => Sync == SyncMode.Auto && AutoVrr ? SyncMode.Vrr : Sync;
+    public SyncMode EffectiveSync => Sync is SyncMode.Auto or SyncMode.Display && AutoVrr ? SyncMode.Vrr : Sync;
+
+    /// <summary>This frame is paced by the exact-speed schedule (EmulatorHost.Exact.cs): 100%, not vsync-locked, no netplay.</summary>
+    bool ExactSpeed(int speed, bool ff, bool netplay) => speed == 100 && !ff && !netplay && !IsRewinding && !_pacer.Locked;
     /// <summary>Auto sync is pacing for a variable-refresh display (detected from the EDID, or from the display's refresh
     /// changing under a vsync lock, which a VRR display does e.g. while the mouse moves).</summary>
     public bool AutoVrr => _vrrEdid || _vrrSeen;
@@ -89,7 +99,7 @@ public sealed partial class EmulatorHost
         _trStart = Stopwatch.GetTimestamp();
         var p = Presenter;
         UpdateAutoVrr(p, now);
-        bool eligible = p is { Active: true, CanWaitVBlank: true } && EffectiveSync == SyncMode.Auto && speed == 100 && !ff && !netplay && !step
+        bool eligible = p is { Active: true, CanWaitVBlank: true } && EffectiveSync == SyncMode.Display && speed == 100 && !ff && !netplay && !step
                         && !IsRewinding && FrameSkip <= 0 && now >= _vsyncBadUntil && Nsf == null;
         if (p != null && p.RefreshHz > 0) _pacer.Vsync.Nominal = p.RefreshHz;
         _pacer.Update(eligible, GameFps);
@@ -99,7 +109,9 @@ public sealed partial class EmulatorHost
             _lastVblank = 0;
         }
         _wasLocked = _pacer.Locked;
+        _exactAudio = ExactSpeed(speed, ff, netplay) && !step;
     }
+    bool _exactAudio;
 
     /// <summary>
     /// The swap chain's frame-latency waitable object is a semaphore that is released once per retired present. Unlocked
@@ -131,10 +143,10 @@ public sealed partial class EmulatorHost
         if (edid != _vrrEdid)
         {
             _vrrEdid = edid;
-            if (edid) { AutoVrrReason = $"variable-refresh display ({min:0}-{max:0} Hz)"; if (Sync == SyncMode.Auto) Notice?.Invoke("Sync: " + AutoVrrReason + " - using VRR pacing"); }
+            if (edid) { AutoVrrReason = $"variable-refresh display ({min:0}-{max:0} Hz)"; if (Sync is SyncMode.Auto or SyncMode.Display) Notice?.Invoke("Sync: " + AutoVrrReason + " - using VRR pacing"); }
             else if (!_vrrSeen) AutoVrrReason = null;
         }
-        if (_vrrEdid || _vrrSeen || Sync != SyncMode.Auto || !p.TearingSupported) return;
+        if (_vrrEdid || _vrrSeen || Sync != SyncMode.Display || !p.TearingSupported) return; // run-time detection needs the vsync lock
         if (!_pacer.Locked) { _dwmHzAtLock = 0; _vrrOdd = 0; return; }
         if (now < _vrrCheckAt) return;
         _vrrCheckAt = now + Stopwatch.Frequency / 2;
@@ -168,7 +180,9 @@ public sealed partial class EmulatorHost
     void EnqueueAudio(float[] buf, int n)
     {
         var a = _audio!;
-        double ratio = _pacer.AudioRatio(a.PreciseQueued, AudioOutput.TargetSamples, GameFps);
+        // vsync-locked: the ratio absorbs the display/game rate difference; exact speed: only the audio device's clock drift
+        double ratio = _exactAudio ? _pacer.Drc.Update(1.0, a.PreciseQueued, AudioOutput.TargetSamples)
+                                   : _pacer.AudioRatio(a.PreciseQueued, AudioOutput.TargetSamples, GameFps);
         var o = _drcResampler.Process(buf, n, ratio, out int m);
         if (m > 0) a.Enqueue(o, m);
     }

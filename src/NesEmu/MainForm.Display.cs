@@ -61,7 +61,8 @@ public sealed partial class MainForm
         rend.DropDownItems.Add(_rendGdi);
         rend.DropDownItems.Add(new ToolStripSeparator());
         foreach (var (m, name) in new[] { (EmulatorHost.SyncMode.Auto, SyncAutoText),
-                                          (EmulatorHost.SyncMode.Timer, "Sync: timer (no vsync lock)"),
+                                          (EmulatorHost.SyncMode.Display, "Sync: lock to display refresh (smoothest on a 60 Hz display; speed follows the display, can hitch with window moves)"),
+                                          (EmulatorHost.SyncMode.Timer, "Sync: timer (exact speed, no VRR)"),
                                           (EmulatorHost.SyncMode.Vrr, "Sync: variable refresh (G-Sync / FreeSync)") })
         {
             var mode = m;
@@ -69,6 +70,9 @@ public sealed partial class MainForm
             _syncItems[m] = it;
             rend.DropDownItems.Add(it);
         }
+        _slowdownItem.Checked = _settings.ShowSlowdownIndicator;
+        _slowdownItem.Click += (_, _) => { Host.ShowSlowdownIndicator = _settings.ShowSlowdownIndicator = _slowdownItem.Checked; };
+        rend.DropDownItems.Add(_slowdownItem);
         rend.DropDownItems.Add(new ToolStripSeparator());
         rend.DropDownItems.Add(_hdrStatus);
         _hdrAuto.Click += (_, _) => SetHdr(HdrOutput.Auto, _settings.HdrWhiteNits);
@@ -88,7 +92,8 @@ public sealed partial class MainForm
         RefreshDisplayChecks();
     }
 
-    const string SyncAutoText = "Sync: automatic - lock to display refresh (vsync + audio rate control; VRR pacing on variable-refresh displays)";
+    const string SyncAutoText = "Sync: automatic - exact console speed (VRR pacing on variable-refresh displays)";
+    readonly ToolStripMenuItem _slowdownItem = new("Flash a red mark when the emulation slows down or drops time") { CheckOnClick = true };
 
     void AddScreenshotMenu(ToolStripMenuItem file)
     {
@@ -122,6 +127,7 @@ public sealed partial class MainForm
         foreach (var (n, it) in _hdrNitsItems) it.Checked = n == _settings.HdrWhiteNits;
         if (_hdrNitsItems.TryGetValue(0, out var match))
             match.Text = "Match Windows SDR content brightness" + (_display.WindowsSdrWhiteNits > 0 ? $" ({_display.WindowsSdrWhiteNits:0} nits)" : "");
+        _slowdownItem.ToolTipText = "So far: " + Host.SlowdownSummary;
         if (_syncItems.TryGetValue(EmulatorHost.SyncMode.Auto, out var auto))
             auto.Text = Host.AutoVrr && Host.AutoVrrReason is { } why ? $"Sync: automatic - {why}, VRR pacing" : SyncAutoText;
     }
@@ -167,7 +173,8 @@ public sealed partial class MainForm
     /// <summary>Starts the configured renderer once the window exists; Direct3D 11 falls back to GDI with a status message.</summary>
     void InitRenderer()
     {
-        Host.Sync = (EmulatorHost.SyncMode)Math.Clamp(_settings.SyncMode, 0, 2);
+        Host.Sync = (EmulatorHost.SyncMode)Math.Clamp(_settings.SyncMode, 0, 3);
+        Host.ShowSlowdownIndicator = _settings.ShowSlowdownIndicator;
         _display.RendererFallback += why => { _statusLabel.Text = why + " - switched to GDI"; RefreshDisplayChecks(); };
         _display.HdrChanged += RefreshDisplayChecks;
         _display.SetHdrOptions(_settings.HdrOutput, _settings.HdrWhiteNits);

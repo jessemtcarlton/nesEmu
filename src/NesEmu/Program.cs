@@ -8,6 +8,8 @@ static class Program
     static int Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
+        // no blocking full garbage collections while a game runs (background GC only): a long pause would cost frames
+        System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency;
         Application.ThreadException += (_, e) => ShowFatal(e.Exception);
         if (args.Length > 0 && args[0] == "--hdrtest") return HdrTest();
 
@@ -38,7 +40,7 @@ static class Program
         settings.NoSave = selfTest != null || pacingSecs > 0;   // test runs must not overwrite the user's settings.json
         if (renderer != null) settings.Renderer = renderer.Equals("gdi", StringComparison.OrdinalIgnoreCase) ? "GDI" : "D3D11";
         if (hdr != null) settings.HdrOutput = hdr.Equals("sdr", StringComparison.OrdinalIgnoreCase) ? Controls.HdrOutput.ForceSdr : Controls.HdrOutput.Auto;
-        if (sync != null) settings.SyncMode = sync.ToLowerInvariant() switch { "timer" => 1, "vrr" => 2, _ => 0 };
+        if (sync != null) settings.SyncMode = sync.ToLowerInvariant() switch { "timer" => 1, "vrr" => 2, "display" => 3, _ => 0 };
         EmulatorHost.InitFds();
         using var host = new EmulatorHost();
         var form = new MainForm(host, settings);
@@ -212,8 +214,10 @@ static class Program
     }
 
     /// <summary>
-    /// NesEmu.exe (rom) --pacing (seconds) [--renderer d3d|gdi] [--sync auto|timer|vrr]: runs the game at 1x and reports frame
-    /// pacing (present intervals vs the display's vblanks; DXGI frame statistics on Direct3D) and the audio rate control.
+    /// NesEmu.exe (rom) --pacing (seconds) [--renderer d3d|gdi] [--sync auto|timer|vrr|display]: runs the game at 1x and reports frame
+    /// pacing (present intervals vs the display's vblanks; DXGI frame statistics on Direct3D), the audio rate control and the
+    /// emulation speed (frames run vs the console's frame rate). NES_PACING_STALL=ms: every 2 s the UI thread holds the renderer
+    /// for that long (what a window drag / system menu does to the display) - the emulation should not notice.
     /// </summary>
     static int PacingTest(MainForm form, EmulatorHost host, string rom, double secs)
     {
@@ -235,6 +239,10 @@ static class Program
         int gc0 = GC.CollectionCount(0), gc1 = GC.CollectionCount(1), gc2 = GC.CollectionCount(2); long lc0 = Monitor.LockContentionCount;
         double rMin = 9, rMax = 0; int qMin = int.MaxValue, qMax = 0; int lockedSamples = 0, samples = 0;
         host.Stats = stats;
+        int stallMs = int.TryParse(Environment.GetEnvironmentVariable("NES_PACING_STALL"), out int sm) ? sm : 0;
+        long slow0 = host.SlowEvents, drop0 = host.DropEvents, frames0 = Interlocked.Read(ref host.FramesRun);
+        var speedClock = System.Diagnostics.Stopwatch.StartNew();
+        int stalls = 0;
         var trace = Environment.GetEnvironmentVariable("NES_PACING_TRACE") is { Length: > 0 } tp ? new List<(long, long, long, int)>(1 << 16) : null;
         host.Trace = trace;
         var sw = System.Diagnostics.Stopwatch.StartNew();
@@ -244,7 +252,14 @@ static class Program
             double r = host.AudioRatio; int q = host.AudioQueued;
             rMin = Math.Min(rMin, r); rMax = Math.Max(rMax, r); qMin = Math.Min(qMin, q); qMax = Math.Max(qMax, q);
             samples++; if (host.PacingLocked) lockedSamples++;
+            if (stallMs > 0 && gpu != null && sw.Elapsed.TotalSeconds > (stalls + 1) * 2.0)
+            {
+                stalls++;
+                lock (gpu.Lock) Thread.Sleep(stallMs); // the display is held up (presents block)
+            }
         }
+        double emuSecs = speedClock.Elapsed.TotalSeconds;
+        long emuFrames = Interlocked.Read(ref host.FramesRun) - frames0;
         host.Stats = null;
         host.Trace = null;
         if (trace != null)
@@ -277,6 +292,9 @@ static class Program
         }
         Console.WriteLine("pacing: audio: " + host.AudioInfo);
         Console.WriteLine($"pacing: audio ratio {rMin:0.00000}..{rMax:0.00000}, queue {qMin}..{qMax} samples, starved buffers {starved}; GCs gen0/1/2 {GC.CollectionCount(0) - gc0}/{GC.CollectionCount(1) - gc1}/{GC.CollectionCount(2) - gc2}, lock contentions {Monitor.LockContentionCount - lc0}");
+        double fps = host.Nes.Region != NesCore.Region.Ntsc ? EmulatorHost.PalFps : EmulatorHost.NtscFps;
+        Console.WriteLine($"pacing: emulation speed {emuFrames / emuSecs / fps * 100:0.000}% ({emuFrames} frames in {emuSecs:0.000} s, console rate {fps} fps); " +
+                          $"slowed {host.SlowEvents - slow0}x, dropped {host.DropEvents - drop0}x; {stalls} display stalls of {stallMs} ms; last present {host.LastPresentMicroseconds} us");
         form.Close();
         return 0;
     }

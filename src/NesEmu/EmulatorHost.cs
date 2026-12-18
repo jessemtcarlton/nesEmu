@@ -316,7 +316,12 @@ public sealed partial class EmulatorHost : IDisposable
             }
             else { _skipRun++; Interlocked.Increment(ref FramesSkipped); }
             // ---- presentation + pacing (EmulatorHost.Pacing.cs) ----
-            if (present && Nsf == null) PresentToDisplay(locked, sw, speed == 0 || speed > 100); // the NSF player view shows no game picture
+            if (present && Nsf == null) // the NSF player view shows no game picture
+            {
+                // vsync-locked: present here and wait for the vblank below; otherwise the present thread shows it (EmulatorHost.Exact.cs)
+                if (locked) PresentToDisplay(true, sw);
+                else PresentAsync(speed == 0 || speed > 100);
+            }
             Stats?.Frame(Stopwatch.GetTimestamp() / (double)freq);
             if (!frameDone) { FrameReady?.Invoke(); continue; } // stopped mid-frame by the debugger
             Interlocked.Increment(ref FramesRun);
@@ -330,10 +335,19 @@ public sealed partial class EmulatorHost : IDisposable
             fpsCount++;
             if (t - fpsStart >= freq) { Fps = fpsCount * (double)freq / (t - fpsStart); fpsCount = 0; fpsStart = t; }
 
+            CheckAudioGaps();
             if (locked && WaitVBlank(sw, freq)) { next = sw.ElapsedTicks; _audio?.Pump(); continue; } // the display paces
             if (speed == 0) { next = sw.ElapsedTicks; continue; }
             double ft = freq / ((Nes.Region != NesCore.Region.Ntsc ? PalFps : NtscFps) * speed / 100.0);
             if (np != null) ft *= np.FrameTimeScale; // rollback netplay time sync: the side that runs ahead slows down slightly
+            if (ExactSpeed(speed, ff, np != null))
+            {
+                // 100%: an absolute schedule, exactly the console's frame rate; the audio follows by resampling (EmulatorHost.Exact.cs)
+                next = ExactNext(next, ft, sw, freq);
+                _audio?.Pump();
+                continue;
+            }
+            _catchingUp = false;
             if (speed != 0 && !IsRewinding && _audio is { Available: true } && (speed == 100 || _speedAudio.PitchCorrect))
             {
                 // nudge by queue fill: target ~3 buffers; +-2% max
@@ -357,6 +371,7 @@ public sealed partial class EmulatorHost : IDisposable
     {
         _quit = true;
         _thread?.Join(1000);
+        StopPresentThread();
         DisconnectNetplay();
         lock (EmuLock) { StopMovieLocked(); SaveBattery(); AttachHdPackLocked(null); }
         _audio?.Dispose();

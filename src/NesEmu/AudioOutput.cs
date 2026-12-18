@@ -39,6 +39,8 @@ public sealed class AudioOutput : IDisposable
     public void Enqueue(float[] samples, int n) { if (_wasapi != null) _wasapi.Enqueue(samples, n); else _wave!.Enqueue(samples, n); }
     public void Pump() => _wave?.Pump();
     public void Clear() { _wasapi?.Clear(); _wave?.Clear(); }
+    /// <summary>Drops the oldest queued samples above <paramref name="samples"/> (after catching up: back to the normal latency).</summary>
+    public void TrimTo(int samples) { _wasapi?.TrimTo(samples); _wave?.TrimTo(samples); }
     public void Dispose() { _wasapi?.Dispose(); _wave?.Dispose(); }
 }
 
@@ -155,6 +157,7 @@ sealed class WaveOutOutput : IDisposable
     }
 
     public void Clear() { _head = _count = 0; }
+    public void TrimTo(int samples) { if (_count > samples) { _head = (_head + _count - samples) % _ring.Length; _count = samples; } }
 
     public void Dispose()
     {

@@ -33,8 +33,10 @@ public sealed class Settings
     public int HdrOutput { get; set; }
     /// <summary>White level of the game in HDR mode, nits (80-480); 0 = match Windows' SDR content brightness.</summary>
     public int HdrWhiteNits { get; set; }
-    /// <summary>EmulatorHost.SyncMode: 0 = auto (lock to the display + dynamic rate control), 1 = timer, 2 = VRR (G-Sync / FreeSync).</summary>
+    /// <summary>EmulatorHost.SyncMode: 0 = auto (exact console speed; VRR on variable-refresh displays), 1 = timer, 2 = VRR (G-Sync / FreeSync), 3 = lock to the display refresh (vsync + audio rate control).</summary>
     public int SyncMode { get; set; }
+    /// <summary>Flash a red mark at the picture's top left when the emulation was slowed or time was dropped (EmulatorHost.Exact.cs).</summary>
+    public bool ShowSlowdownIndicator { get; set; } = true;
     /// <summary>Speed percent; 0 = unlimited.</summary>
     public int Speed { get; set; } = 100;
     /// <summary>Fast-forward speed percent (0 = unlimited).</summary>
