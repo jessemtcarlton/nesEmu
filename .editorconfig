@@ -199,10 +199,8 @@ dotnet_diagnostic.CA2000.severity = suggestion
 dotnet_diagnostic.CA2213.severity = suggestion
 dotnet_diagnostic.CA1001.severity = suggestion
 
-# TEMPORARY: files that other work is changing right now (pacing, D3D presentation, audio output, Lua). Their analyzer
-# findings are listed in docs/ARCHITECTURE.md ("Open findings in files under concurrent change"); fix them and delete this
-# section once that work is merged.
-[{src/NesEmu/EmulatorHost.cs,src/NesEmu/EmulatorHost.Pacing.cs,src/NesEmu/Controls/DisplayControl*.cs,src/NesEmu/Controls/D3DRenderer.cs,src/NesEmu/WasapiOutput.cs,src/NesEmu/AudioOutput.cs,src/NesEmu/Controls/LuaEditor.cs,src/NesEmu/LuaForm.cs,src/NesEmu/EmulatorHost.Lua.cs,src/NesEmu/MainForm.Lua.cs,src/NesCore/Scripting/**.cs,src/NesCore/Pacing/**.cs,src/NesCore/GameDb.cs,src/NesAndroid/MainActivity.Lua.cs,src/NesAndroid/EmulatorHost.Lua.cs}]
+# TEMPORARY: GameDb.cs is being replaced (MAME-based database); fix its findings and delete this section afterwards.
+[src/NesCore/GameDb.cs]
 dotnet_diagnostic.CA1305.severity = suggestion
 dotnet_diagnostic.CA1310.severity = suggestion
 dotnet_diagnostic.CA1806.severity = suggestion

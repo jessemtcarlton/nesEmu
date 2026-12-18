@@ -1,4 +1,3 @@
-using NesCore;
 
 namespace NesEmu.Controls;
 

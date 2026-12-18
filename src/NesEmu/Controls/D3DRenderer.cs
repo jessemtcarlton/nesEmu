@@ -74,7 +74,7 @@ public sealed unsafe class D3DRenderer : IDisposable
     int _wantHdr = -1;                   // pending output mode from the UI thread (-1 none, 0 SDR, 1 HDR)
     float _wantScale = 1;
     int _w, _h, _pendW, _pendH;
-    bool _disposed;
+    volatile bool _disposed;
     public string AdapterName { get; }
     public bool TearingSupported => _tearingSupported;
     /// <summary>Set when the device was lost or a draw failed; the owner falls back to GDI.</summary>
@@ -361,6 +361,9 @@ public sealed unsafe class D3DRenderer : IDisposable
 
     void Upload(Tex t, uint[] px, int w, int h, bool forceAlpha)
     {
+        // the copy below is unchecked: never read past the source or write past the texture
+        if (w <= 0 || h <= 0 || w > t.W || h > t.H || (long)w * h > px.Length)
+            throw new ArgumentException($"frame {w}x{h} ({px.Length} px) does not fit texture {t.W}x{t.H}");
         var m = _ctx.Map(t.T, 0, MapMode.WriteDiscard, MapFlags.None);
         try
         {
@@ -546,7 +549,9 @@ public sealed unsafe class D3DRenderer : IDisposable
             _sc3?.Dispose();
             _sc.Dispose();
             for (int i = 0; i < 100 && Volatile.Read(ref _waiters) > 0; i++) Thread.Sleep(2); // a wait has a short timeout
-            if (_waitable != IntPtr.Zero) CloseHandle(_waitable);
+            // A thread still inside WaitForVBlank keeps the handle: closing it then could close a reused handle value.
+            // Leaving it open (it belongs to the swap chain, freed with the process) is the safe side.
+            if (_waitable != IntPtr.Zero && Volatile.Read(ref _waiters) == 0) CloseHandle(_waitable);
             _ctx.Dispose(); _dev.Dispose();
         }
     }

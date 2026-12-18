@@ -81,14 +81,25 @@ public sealed partial class EmulatorHost
 
     [System.Runtime.InteropServices.DllImport("avrt.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
     static extern IntPtr AvSetMmThreadCharacteristics(string task, ref uint index);
+    [System.Runtime.InteropServices.DllImport("avrt.dll")]
+    static extern bool AvRevertMmThreadCharacteristics(IntPtr handle);
 
     /// <summary>
     /// Registers the emulation thread with the Multimedia Class Scheduler ("Games" task), as games and audio engines do: it
     /// then preempts ordinary threads, so a busy machine (builds, browsers) no longer delays a frame past its vblank.
     /// </summary>
-    static void JoinMmcss()
+    static IntPtr JoinMmcss()
     {
-        try { uint idx = 0; AvSetMmThreadCharacteristics("Games", ref idx); } catch { }
+        try { uint idx = 0; return AvSetMmThreadCharacteristics("Games", ref idx); } catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { }
+        return IntPtr.Zero;
+    }
+
+    /// <summary>Runs <paramref name="body"/> registered with MMCSS and leaves the class again when it returns (thread start helper).</summary>
+    static void RunInMmcss(Action body)
+    {
+        IntPtr mm = JoinMmcss();
+        try { body(); }
+        finally { if (mm != IntPtr.Zero) AvRevertMmThreadCharacteristics(mm); }
     }
 
     double GameFps => Nes.Region != NesCore.Region.Ntsc ? PalFps : NtscFps;
@@ -192,7 +203,7 @@ public sealed partial class EmulatorHost
     /// take it right now (its frame-latency signal is set) and skipped otherwise. A Present on a full queue blocks until the
     /// vblank, which tied unlimited speed to the refresh rate (60-120 fps instead of ~475); and consuming one signal per
     /// present keeps the signal count balanced, so none are banked for the next vsync lock (see DrainVBlankSignals).</param>
-    void PresentToDisplay(bool lockedFrame, Stopwatch sw, bool faster = false)
+    void PresentToDisplay(bool lockedFrame, bool faster = false)
     {
         var p = Presenter;
         if (p is not { Active: true }) return;

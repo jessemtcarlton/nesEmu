@@ -72,6 +72,7 @@ sealed class WaveOutOutput : IDisposable
     readonly IntPtr[] _hdr = new IntPtr[BufCount];
     readonly IntPtr[] _data = new IntPtr[BufCount];
     readonly bool[] _inFlight = new bool[BufCount];
+    int _prepared; // headers 0.._prepared-1 are prepared with the driver
     readonly short[] _ring = new short[BufSamples * 8];
     int _head, _count;
     readonly short[] _tmp = new short[BufSamples];
@@ -111,8 +112,9 @@ sealed class WaveOutOutput : IDisposable
                 _hdr[i] = Marshal.AllocHGlobal(HdrSize);
                 var h = new WaveHdr { Data = _data[i], BufferLength = BufSamples * 2 };
                 Marshal.StructureToPtr(h, _hdr[i], false);
-                waveOutPrepareHeader(_wave, _hdr[i], HdrSize);
+                if (waveOutPrepareHeader(_wave, _hdr[i], HdrSize) != 0) { _prepared = i; Dispose(); return; }
             }
+            _prepared = BufCount;
         }
         catch { _wave = IntPtr.Zero; }
     }
@@ -163,12 +165,14 @@ sealed class WaveOutOutput : IDisposable
     {
         if (_wave == IntPtr.Zero) return;
         var w = _wave; _wave = IntPtr.Zero;
-        waveOutReset(w);
+        _ = waveOutReset(w); // returns every queued buffer as done
         for (int i = 0; i < BufCount; i++)
         {
-            waveOutUnprepareHeader(w, _hdr[i], HdrSize);
-            Marshal.FreeHGlobal(_hdr[i]); Marshal.FreeHGlobal(_data[i]);
+            // A header the driver still owns (unprepare fails) is leaked rather than freed under it.
+            bool free = i >= _prepared || waveOutUnprepareHeader(w, _hdr[i], HdrSize) == 0;
+            if (free) { if (_hdr[i] != IntPtr.Zero) Marshal.FreeHGlobal(_hdr[i]); if (_data[i] != IntPtr.Zero) Marshal.FreeHGlobal(_data[i]); }
+            _hdr[i] = _data[i] = IntPtr.Zero;
         }
-        waveOutClose(w);
+        _ = waveOutClose(w);
     }
 }

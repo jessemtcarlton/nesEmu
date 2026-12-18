@@ -133,7 +133,7 @@ public sealed partial class EmulatorHost
         if (Presenter is not { Active: true }) return;
         if (_presentThread == null)
         {
-            _presentThread = new Thread(PresentLoop) { IsBackground = true, Name = "Present", Priority = ThreadPriority.AboveNormal };
+            _presentThread = new Thread(() => RunInMmcss(PresentLoop)) { IsBackground = true, Name = "Present", Priority = ThreadPriority.AboveNormal };
             _presentThread.Start();
         }
         _presentReq = faster ? 2 : 1;
@@ -142,7 +142,6 @@ public sealed partial class EmulatorHost
 
     void PresentLoop()
     {
-        JoinMmcss();
         while (!_presentQuit)
         {
             _presentEvt.WaitOne(100);

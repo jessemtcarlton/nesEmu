@@ -115,22 +115,17 @@ What this change already did towards the plan: the zip size limits moved into on
 cartridge loading, `.bk2` movies, HD packs and Android's battery import), Android frame advance now runs the same per-frame steps
 as its loop, and `Settings.Load` gained a path overload so the settings parser is tested and fuzzed headless.
 
-## Open findings in files under concurrent change
+## Open findings
 
-These files were not edited in this pass because other work is changing them. `.editorconfig` lowers their analyzer findings
-to suggestions in a section marked TEMPORARY. Fix these and remove that section once the work has merged.
+The findings in the pacing, audio, D3D and Lua files that the analyzer pass left alone have been fixed (shutdown waits for the
+emulation loop before audio is released, waveOut/WASAPI results are checked and COM objects released on every path, MMCSS is
+left when a thread ends, `D3DRenderer.Upload` checks sizes, the frame-latency handle is not closed under a waiter). Still open:
 
 | File | Finding |
 |---|---|
-| `src/NesEmu/EmulatorHost.cs` | `Dispose` joins the emulation thread with a 1 s timeout and then disposes audio: if the loop is still in `AudioOutput.Pump` that's a use after free of the waveOut buffers. `timeBeginPeriod` / `timeEndPeriod` results ignored (CA1806). Frame-copy pattern repeated 7×. |
-| `src/NesEmu/EmulatorHost.Pacing.cs` | unused parameter `sw` (IDE0060). `AvSetMmThreadCharacteristics` is never reverted when the thread leaves. |
-| `src/NesEmu/AudioOutput.cs` | `waveOutPrepareHeader`/`Reset`/`Unprepare`/`Close` results ignored (CA1806); see the Dispose race above. |
-| `src/NesEmu/WasapiOutput.cs` | COM objects and the event handle are not released on every failure path of initialisation; enum names from the SDK (IDE1006). |
-| `src/NesEmu/Controls/D3DRenderer.cs` | `Upload` copies without checking the source length against the texture size; `CloseHandle` of the frame-latency waitable can race with a present in progress; textures from `EnsureTex` flagged by CA2000 (owned by fields, false positive). |
-| `src/NesEmu/Controls/DisplayControl*.cs` | `_ovBmp` (overlay bitmap) is not disposed on every path; unused usings. |
-| `src/NesEmu/Controls/LuaEditor.cs`, `LuaForm.cs`, `src/NesCore/Scripting/*` | culture-sensitive number formatting/parsing (CA1305), unused assignments in `OverlayRenderer` (IDE0059), `t_` name prefix (IDE1006). |
-| `src/NesCore/GameDb.cs` | `GameDbEntry.ToString` / `Format` use the current culture (CA1305): only for display/export. |
-| `src/NesAndroid/EmulatorHost.cs` (not excluded; listed for completeness) | `Stop` joins the emulation thread with a timeout and carries on if it is still running. Bitmaps for screenshots and the state list are not recycled (left to the GC). |
+| `src/NesEmu/EmulatorHost.cs` | Frame-copy pattern repeated 7× (plan step 9). |
+| `src/NesCore/GameDb.cs` | Being replaced by the MAME-based database; `.editorconfig` lowers its findings until then (TEMPORARY section). |
+| `src/NesAndroid/EmulatorHost.cs` | `Stop` joins the emulation thread with a timeout and carries on if it is still running. Bitmaps for screenshots and the state list are not recycled (left to the GC). |
 
 ## Design decisions worth revisiting
 

@@ -132,7 +132,7 @@ public sealed class LuaEditor : UserControl
 
     const int WM_SETREDRAW = 0x000B, EM_GETEVENTMASK = 0x043B, EM_SETEVENTMASK = 0x0445, EM_GETSCROLLPOS = 0x04DD, EM_SETSCROLLPOS = 0x04DE,
               EM_GETOLEINTERFACE = 0x043C, EM_FORMATRANGE = 0x0439;
-    const int tomSuspend = -9999995, tomResume = -9999994;
+    const int TomSuspend = -9999995, TomResume = -9999994;
 
     [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
     [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, ref Point l);
@@ -190,7 +190,7 @@ public sealed class LuaEditor : UserControl
         int selStart = _box.SelectionStart, selLen = _box.SelectionLength;
         try
         {
-            tom?.Undo(tomSuspend, out _);
+            tom?.Undo(TomSuspend, out _);
             _box.Select(start, end - start);
             _box.SelectionColor = Fore;
             foreach (var t in _tokens)
@@ -203,7 +203,7 @@ public sealed class LuaEditor : UserControl
         {
             _box.Select(selStart, selLen);
             SetScroll(scroll);
-            try { tom?.Undo(tomResume, out _); } catch { }
+            try { tom?.Undo(TomResume, out _); } catch { }
             SendMessage(_box.Handle, WM_SETREDRAW, (IntPtr)1, IntPtr.Zero);
             SendMessage(_box.Handle, EM_SETEVENTMASK, IntPtr.Zero, mask);
             _coloring = false;
@@ -295,7 +295,7 @@ public sealed class LuaEditor : UserControl
                     string text = Text;
                     int k = ls;
                     while (k < text.Length && k < SelectionStart && (text[k] == ' ' || text[k] == '\t')) k++;
-                    SelectedText = "\n" + text.Substring(ls, k - ls);
+                    SelectedText = string.Concat("\n", text.AsSpan(ls, k - ls));
                     return true;
                 }
             }
@@ -320,7 +320,7 @@ public sealed class LuaEditor : UserControl
         {
             var box = _ed._box;
             int lines = box.GetLineFromCharIndex(box.TextLength) + 1;
-            int digits = Math.Max(3, lines.ToString().Length);
+            int digits = Math.Max(3, lines.ToString(System.Globalization.CultureInfo.InvariantCulture).Length);
             int w = TextRenderer.MeasureText(new string('9', digits), box.Font).Width + 10;
             if (Math.Abs(w - Width) > 2) Width = w;
         }
@@ -357,7 +357,7 @@ public sealed class LuaEditor : UserControl
                 var rc = new Rectangle(0, y, Width - 6, lh);
                 bool err = line + 1 == _ed._errorLine;
                 if (err) using (var b = new SolidBrush(Color.FromArgb(150, 40, 40))) g.FillRectangle(b, 0, y, Width, lh);
-                TextRenderer.DrawText(g, (line + 1).ToString(), box.Font, rc, err ? Color.White : line == caret ? Color.FromArgb(200, 200, 200) : ForeColor,
+                TextRenderer.DrawText(g, (line + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), box.Font, rc, err ? Color.White : line == caret ? Color.FromArgb(200, 200, 200) : ForeColor,
                     TextFormatFlags.Right | TextFormatFlags.NoPadding | TextFormatFlags.Top);
             }
         }

@@ -61,6 +61,7 @@ public sealed partial class EmulatorHost : IDisposable
     /// <summary>Flushes the device queue and (on the emulation thread) the time stretcher.</summary>
     void ClearAudio() { _audio?.Clear(); _audioResetReq = true; }
     Thread? _thread;
+    bool _timerPeriod; // timeBeginPeriod(1) succeeded and must be matched
     volatile bool _quit;
     int _stepReq, _skipRun;
     readonly float[] _sampleBuf = new float[8192];
@@ -72,7 +73,7 @@ public sealed partial class EmulatorHost : IDisposable
     public void Start()
     {
         JitWarmup.Start();
-        timeBeginPeriod(1);
+        _timerPeriod = timeBeginPeriod(1) == 0; // 1 ms Sleep granularity for the non-exact pacing paths
         try { _audio = new AudioOutput(Nes.Apu.SampleRate); } catch { _audio = null; }
         if (_audio != null && _audio.SampleRate != Nes.Apu.SampleRate)
         {
@@ -82,7 +83,7 @@ public sealed partial class EmulatorHost : IDisposable
         }
         Debug.WriteLine("Audio: " + (_audio?.Info ?? "none"));
         InitMovies();
-        _thread = new Thread(Loop) { IsBackground = true, Name = "Emulation", Priority = ThreadPriority.AboveNormal };
+        _thread = new Thread(() => RunInMmcss(Loop)) { IsBackground = true, Name = "Emulation", Priority = ThreadPriority.AboveNormal };
         _thread.Start();
     }
 
@@ -208,7 +209,6 @@ public sealed partial class EmulatorHost : IDisposable
 
     void Loop()
     {
-        JoinMmcss();
         var sw = Stopwatch.StartNew();
         long freq = Stopwatch.Frequency;
         long next = sw.ElapsedTicks, fpsStart = next;
@@ -319,7 +319,7 @@ public sealed partial class EmulatorHost : IDisposable
             if (present && Nsf == null) // the NSF player view shows no game picture
             {
                 // vsync-locked: present here and wait for the vblank below; otherwise the present thread shows it (EmulatorHost.Exact.cs)
-                if (locked) PresentToDisplay(true, sw);
+                if (locked) PresentToDisplay(true);
                 else PresentAsync(speed == 0 || speed > 100);
             }
             Stats?.Frame(Stopwatch.GetTimestamp() / (double)freq);
@@ -370,11 +370,14 @@ public sealed partial class EmulatorHost : IDisposable
     public void Dispose()
     {
         _quit = true;
-        _thread?.Join(1000);
+        // The loop finishes its frame and leaves; a frame stuck in a script or a debugger stop can take longer. Audio is only
+        // released once the loop has stopped using it: if it is still running (process exit is near), the buffers are left
+        // to the OS rather than freed under the loop's feet.
+        bool stopped = _thread == null || _thread.Join(5000);
         StopPresentThread();
         DisconnectNetplay();
         lock (EmuLock) { StopMovieLocked(); SaveBattery(); AttachHdPackLocked(null); }
-        _audio?.Dispose();
-        timeEndPeriod(1);
+        if (stopped) _audio?.Dispose();
+        if (_timerPeriod) { _timerPeriod = false; _ = timeEndPeriod(1); }
     }
 }

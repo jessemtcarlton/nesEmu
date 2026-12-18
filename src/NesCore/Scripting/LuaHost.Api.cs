@@ -546,10 +546,10 @@ public sealed partial class LuaHost
             }
             return DynValue.Nil;
         });
-        t_alias(j, "write", "set");
+        Alias(j, "write", "set");
     }
 
-    static void t_alias(Table t, string alias, string of) => t[alias] = t[of];
+    static void Alias(Table t, string alias, string of) => t[alias] = t[of];
 
     void RegisterSavestate(Table g)
     {

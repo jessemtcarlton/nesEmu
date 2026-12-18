@@ -54,7 +54,7 @@ sealed class WasapiOutput : IDisposable
         [PreserveSig] int ReleaseBuffer(uint frames, uint flags);
     }
 
-    const int eRender = 0, eConsole = 0, CLSCTX_ALL = 0x17, SHARED = 0;
+    const int ERender = 0, EConsole = 0, CLSCTX_ALL = 0x17, SHARED = 0;
     const uint EVENTCALLBACK = 0x00040000, AUTOCONVERTPCM = 0x80000000, SRC_DEFAULT_QUALITY = 0x08000000;
     const long BufferDuration = 500_000; // 50 ms endpoint buffer (capacity only; the fill level is what the host paces to)
     static readonly Guid IidAudioClient = new("1CB9AD4C-DBFA-4c32-B178-C2F568A703B2");
@@ -164,13 +164,15 @@ sealed class WasapiOutput : IDisposable
     {
         Close();
         IntPtr mix = IntPtr.Zero, fmt = IntPtr.Zero;
+        // COM objects of this attempt: whatever is not handed over to _client / _render is released in finally
+        IMMDeviceEnumerator? en = null; IMMDevice? dev = null; IAudioClient? client = null; object? ro = null;
         try
         {
-            var en = (IMMDeviceEnumerator)new MMDeviceEnumeratorCo();
-            if (en.GetDefaultAudioEndpoint(eRender, eConsole, out var dev) != 0 || dev == null) return false;
+            en = (IMMDeviceEnumerator)new MMDeviceEnumeratorCo();
+            if (en.GetDefaultAudioEndpoint(ERender, EConsole, out dev) != 0 || dev == null) return false;
             var iid = IidAudioClient;
             if (dev.Activate(ref iid, CLSCTX_ALL, IntPtr.Zero, out var o) != 0) return false;
-            var client = (IAudioClient)o;
+            client = (IAudioClient)o;
             if (client.GetMixFormat(out mix) != 0) return false;
             int mixCh = Marshal.ReadInt16(mix, 2);
             int mixRate = Marshal.ReadInt32(mix, 4);
@@ -199,7 +201,7 @@ sealed class WasapiOutput : IDisposable
             client.GetDevicePeriod(out long defPeriod, out _);
             client.GetStreamLatency(out long lat);
             var riid = IidRenderClient;
-            if (client.GetService(ref riid, out var ro) != 0) return false;
+            if (client.GetService(ref riid, out ro) != 0) return false;
             _render = (IAudioRenderClient)ro;
             _client = client;
             _channels = ch;
@@ -214,7 +216,16 @@ sealed class WasapiOutput : IDisposable
         {
             if (mix != IntPtr.Zero) Marshal.FreeCoTaskMem(mix);
             if (fmt != IntPtr.Zero) Marshal.FreeHGlobal(fmt);
+            if (ro != null && !ReferenceEquals(ro, _render)) ReleaseCom(ro);
+            if (client != null && !ReferenceEquals(client, _client)) ReleaseCom(client);
+            if (dev != null) ReleaseCom(dev);
+            if (en != null) ReleaseCom(en);
         }
+    }
+
+    static void ReleaseCom(object o)
+    {
+        try { Marshal.ReleaseComObject(o); } catch (ArgumentException) { } catch (InvalidComObjectException) { }
     }
 
     void Close()
@@ -299,6 +310,7 @@ sealed class WasapiOutput : IDisposable
     {
         _quit = true;
         _event.Set();
-        if (_thread.IsAlive) _thread.Join(1000);
+        // the audio thread releases the COM objects itself when it leaves; the event is freed only once it has gone
+        if (!_thread.IsAlive || _thread.Join(2000)) _event.Dispose();
     }
 }
