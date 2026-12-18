@@ -131,15 +131,15 @@ static partial class LuaTest
                 emu.loadSavestate(st)
                 emu.reset()
                 assert(n.reset == 1 and n.loaded == 1, 'reset / stateLoaded fired: ' .. n.reset .. ' ' .. n.loaded)
-                local ok, err = pcall(emu.addEventCallback, function() end, emu.eventType.codeBreak)
-                assert(not ok and tostring(err):find('not supported'), 'codeBreak is reported as unsupported')
+                local cb = emu.addEventCallback(function() end, emu.eventType.codeBreak)
+                assert(type(cb) == 'number' and emu.removeEventCallback(cb, emu.eventType.codeBreak), 'codeBreak callbacks can be added / removed')
                 print('events-ok')
                 while true do emu.frameadvance() end
             ");
             r.Run(16);
             var ev = r.Out.FirstOrDefault(l => l.StartsWith("ev"))?.Split('\t', ' ');
             Check(ev != null && ev[1] == "10" && ev[2] == "10" && int.Parse(ev[3]) >= 9 && ev[4] == "10", "Mesen: startFrame/endFrame/nmi/inputPolled fire per frame: " + string.Join(" ", ev ?? new[] { "?" }));
-            Check(r.Out.Contains("events-ok") && r.Lua.LastError == null, "Mesen: removeEventCallback, reset, stateLoaded, codeBreak error " + (r.Lua.LastError ?? ""));
+            Check(r.Out.Contains("events-ok") && r.Lua.LastError == null, "Mesen: removeEventCallback, reset, stateLoaded, codeBreak registration " + (r.Lua.LastError ?? ""));
             r.Lua.NotifyStateSaved(2);
             r.Lua.NotifyReset();
             r.Lua.Stop();
@@ -165,15 +165,15 @@ static partial class LuaTest
                 local w0 = wr
                 emu.frameadvance()
                 assert(wr == w0, 'removed write callback is quiet')
-                local ok, err = pcall(emu.addMemoryCallback, function() end, emu.memCallbackType.ppuWrite, 0x2000)
-                assert(not ok and tostring(err):find('not supported'), 'ppu callbacks unsupported')
+                local pref = emu.addMemoryCallback(function() end, emu.memCallbackType.ppuWrite, 0x2000)
+                assert(type(pref) == 'number' and emu.removeMemoryCallback(pref), 'ppu callbacks can be added / removed')
                 print('mcb-ok')
             ");
             r.Run(32);
             var l = r.Out.FirstOrDefault(x => x.StartsWith("mcb\t") || x.StartsWith("mcb "))?.Split('\t', ' ');
             Check(l != null && int.Parse(l[1]) >= 25 && int.Parse(l[2]) >= 25 && int.Parse(l[3]) is >= 25 and <= 31 && l[4] == "0",
                 "Mesen: addMemoryCallback write/read/exec fire with (address, value): " + string.Join(" ", l ?? new[] { "?" }));
-            Check(r.Out.Contains("mcb-ok") && r.Lua.LastError == null, "Mesen: removeMemoryCallback, PPU callback error " + (r.Lua.LastError ?? ""));
+            Check(r.Out.Contains("mcb-ok") && r.Lua.LastError == null, "Mesen: removeMemoryCallback, PPU callback registration " + (r.Lua.LastError ?? ""));
             // value replacement: CPU write of $0710 through the bus
             var s = SyntheticRig();
             s.Start("emu.addMemoryCallback(function(addr, value) return value + 1 end, emu.callbackType.write, 0x0710)");
@@ -194,8 +194,8 @@ static partial class LuaTest
                 emu.drawString(100, 100, 'three frames', 0xFFFFFF, 0xFF000000, 0, 3)
                 emu.drawString(100, 110, 'later', 0xFFFFFF, 0xFF000000, 0, 1, 2)
                 local sz = emu.getScreenSize(); assert(sz.width == 256 and sz.height == 240)
-                local m = emu.measureString('abc'); assert(m.width == 17 and m.height == 7, m.width .. 'x' .. m.height)
-                local m2 = emu.measureString('aaaa bbbb', 30); assert(m2.height > 7, 'measureString wraps')
+                local m = emu.measureString('abc'); assert(m.width == 15 and m.height == 9, 'Mesen metrics: ' .. m.width .. 'x' .. m.height)
+                local m2 = emu.measureString('aaaa bbbb', 30); assert(m2.height == 18 and m2.width == 26, 'measureString wraps (Mesen keeps the space on the first line): ' .. m2.width .. 'x' .. m2.height)
                 local st = emu.getState()
                 assert(st.cpu.pc == st['cpu.pc'] and st.cpu.pc == debugger.getregister('pc') and st.ppu.frameCount == emu.framecount() and st['ppu.scanline'] ~= nil)
                 emu.setState({ ['cpu.a'] = 0x5A })
@@ -203,7 +203,7 @@ static partial class LuaTest
                 local png = emu.takeScreenshot(); assert(png:sub(2, 4) == 'PNG' and #png > 100, 'takeScreenshot is a PNG string')
                 local buf = emu.getScreenBuffer(); assert(#buf == 256 * 240 and buf[1] == emu.getPixel(0, 0), 'getScreenBuffer / getPixel')
                 local ri = emu.getRomInfo(); assert(ri.name ~= nil and ri.format == 'iNes', 'getRomInfo')
-                local ok, err = pcall(emu.isKeyPressed, 'A'); assert(not ok and tostring(err):find('not supported in NesEmu'), 'unsupported: ' .. tostring(err))
+                assert(emu.isKeyPressed('A') == false, 'no key down')
                 assert(type(emu.getInput(0).a) == 'boolean')
                 emu.log('logged', 1)
                 emu.displayMessage('Info', 'hello')

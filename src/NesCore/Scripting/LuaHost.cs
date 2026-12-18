@@ -29,6 +29,34 @@ public class LuaEnvironment
     /// <summary>Source of a module for require / dofile (e.g. "x_functions" -> x_functions.lua next to the script), or null.</summary>
     public virtual string? ReadModule(string name) => null;
 
+    // ---- Mesen API extras (LuaHost.Mesen2.cs). Defaults suit a headless host (tests).
+
+    /// <summary>The debugger scripts use (emu.breakExecution / step / execute / resume, codeBreak, getCdlData): the frontend's shared one,
+    /// attached if needed, so a debugger window sees the same state. Called under the emulation lock.</summary>
+    public virtual Debugger AcquireDebugger(Nes nes)
+    {
+        if (nes.Debugger == null) nes.AttachDebugger(new Debugger(nes));
+        return nes.Debugger!;
+    }
+    /// <summary>The script stopped and no longer needs the debugger it acquired; <paramref name="attachedByScript"/>: no debugger was
+    /// attached before the script asked for one.</summary>
+    public virtual void ReleaseDebugger(Nes nes, bool attachedByScript)
+    {
+        if (attachedByScript && nes.Debugger is { } d) { if (d.Broken) d.Continue(); nes.DetachDebugger(); }
+    }
+    /// <summary>A script made the debugger stop (emu.breakExecution / step / execute): show the debugger so the user can resume.</summary>
+    public virtual void ScriptBreak() { }
+    /// <summary>emu.stop(exitCode): the script asks to stop the emulation (Mesen stops the game; frontends pause it).</summary>
+    public virtual void StopEmulation(int exitCode) { Paused = true; }
+    /// <summary>emu.rewind(seconds): returns null on success, otherwise the reason.</summary>
+    public virtual string? Rewind(int seconds) => "rewind is not available here";
+    /// <summary>Is the key down (Windows virtual-key code; see <see cref="MesenKeys"/>)? Only while the emulator has the focus.</summary>
+    public virtual bool IsKeyDown(int vk) => false;
+    /// <summary>Mouse over the game picture: X/Y in NES pixels (-1 when outside), buttons.</summary>
+    public virtual LuaMouse Mouse => new(-1, -1, false, false, false);
+    /// <summary>The app's data folder (emu.getScriptDataFolder() creates LuaScriptData/&lt;script&gt; in it), or null.</summary>
+    public virtual string? DataFolder => null;
+
     /// <summary>Helper for frontends: reads <paramref name="name"/> (or name + ".lua") from <paramref name="dir"/>, refusing paths outside it.</summary>
     public static string? ReadModuleFrom(string? dir, string name)
     {
@@ -47,6 +75,9 @@ public class LuaEnvironment
         return null;
     }
 }
+
+/// <summary>Mouse state for scripts (emu.getMouseState, input.get): position in NES pixels (-1 = not over the picture) and buttons.</summary>
+public readonly record struct LuaMouse(int X, int Y, bool Left, bool Right, bool Middle);
 
 /// <summary>
 /// Lua scripting host (MoonSharp, Lua 5.2 dialect, FCEUX/BizHawk-flavoured API; see scripts/README in the repo).
@@ -111,6 +142,7 @@ public sealed partial class LuaHost : IBusHooks
     {
         Stop(false);
         LastError = null;
+        ExitCode = null;
         ScriptName = name;
         _draw.Clear();
         _used = 0; _frameIndex = 0;
@@ -123,6 +155,7 @@ public sealed partial class LuaHost : IBusHooks
             RegisterApi();
             RegisterTas(_script.Globals); // LuaHost.Tas.cs
             var fn = _script.LoadString(code, null, name);
+            PrepareMesen2(code);          // LuaHost.Mesen2.cs
             _main = _script.CreateCoroutine(fn);
             _main.Coroutine.AutoYieldCounter = AutoYieldInstructions;
         }
@@ -163,6 +196,7 @@ public sealed partial class LuaHost : IBusHooks
 
     void Fail(Exception ex)
     {
+        if (StopIfRequested()) return; // emu.stop: not an error
         string msg = ex is InterpreterException ie ? (ie.DecoratedMessage ?? ie.Message) : ex.GetType().Name + ": " + ex.Message;
         Print("Lua error: " + msg);
         LastError = msg;
@@ -205,6 +239,7 @@ public sealed partial class LuaHost : IBusHooks
         foreach (var f in _after.ToArray()) { if (_script == null) break; CallFn(f); }
         RunGuiFn();
         if (_script != null) RunMain();
+        ApplyPendingRewind();
         Publish();
         FlushCanvases();
     }
@@ -232,6 +267,7 @@ public sealed partial class LuaHost : IBusHooks
         {
             var r = Drive(co, null);
             if (co.State == CoroutineState.Dead) { /* body finished: callbacks keep working */ }
+            StopIfRequested(); // emu.stop caught by a pcall
         }
         catch (InterpreterException ex) { Fail(ex); }
         catch (Exception ex) { Fail(ex); }
@@ -271,9 +307,10 @@ public sealed partial class LuaHost : IBusHooks
             var r = Drive(co.Coroutine, args);
             if (IsFrameYield(r)) throw new ScriptRuntimeException("emu.frameadvance() can only be called from the script's main body");
             if (r.Type == DataType.Tuple) r = r.Tuple.Length > 0 ? r.Tuple[0] : DynValue.Nil;
+            if (!noFail && StopIfRequested()) return null; // emu.stop caught by a pcall
             return r ?? DynValue.Nil;
         }
-        catch (InterpreterException ex) { if (!noFail) Fail(ex); else Print("Lua error: " + (ex.DecoratedMessage ?? ex.Message)); return null; }
+        catch (InterpreterException ex) { if (!noFail) Fail(ex); else if (!_stopRequested) Print("Lua error: " + (ex.DecoratedMessage ?? ex.Message)); return null; }
         catch (Exception ex) { if (!noFail) Fail(ex); return null; }
     }
 }

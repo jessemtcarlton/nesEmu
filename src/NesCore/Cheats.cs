@@ -10,6 +10,8 @@ public sealed class Cheat
     public string Code = "";
     public string Description = "";
     public bool Enabled = true;
+    /// <summary>Added by a Lua script (emu.addCheat): applied and listed, but never written to the cheat file.</summary>
+    public bool Transient;
     public CheatKind Kind;
     public int Address;
     public int Value;
@@ -134,7 +136,7 @@ public sealed class CheatSet
     {
         var sb = new StringBuilder();
         foreach (var c in Items)
-            sb.Append(c.Enabled ? "+ " : "- ").Append(c.Code).Append(' ').Append(c.Description.Replace('\r', ' ').Replace('\n', ' ')).Append('\n');
+            if (!c.Transient) sb.Append(c.Enabled ? "+ " : "- ").Append(c.Code).Append(' ').Append(c.Description.Replace('\r', ' ').Replace('\n', ' ')).Append('\n');
         return sb.ToString();
     }
 
@@ -240,6 +242,26 @@ public sealed class CheatSet
             if (!Uri.IsHexDigit(ch)) return false;
             v = v * 16 + Convert.ToInt32(ch.ToString(), 16);
         }
+        return true;
+    }
+
+    /// <summary>Decodes an 8-hex-digit Pro Action Rocky code (a ROM patch with compare value) to "AAAA?CC:VV" form.</summary>
+    public static bool TryDecodeProActionRocky(string code, out string raw)
+    {
+        raw = "";
+        code = (code ?? "").Trim();
+        if (code.Length != 8 || !uint.TryParse(code, System.Globalization.NumberStyles.HexNumber, null, out uint par)) return false;
+        // bit positions of the decrypted bits: 15 address bits, 8 compare bits, 8 value bits (most significant input bit first)
+        ReadOnlySpan<byte> shifts = [3, 13, 14, 1, 6, 9, 5, 0, 12, 7, 2, 8, 10, 11, 4, 19, 21, 23, 22, 20, 17, 16, 18, 29, 31, 24, 26, 25, 30, 27, 28];
+        uint key = 0x7E5EE93A, xor = 0x5C184B91, result = 0;
+        par >>= 1; // bit 0 is unused
+        for (int i = 30; i >= 0; i--)
+        {
+            if ((((key ^ par) >> 30) & 1) != 0) { result |= 1u << shifts[i]; key ^= xor; }
+            par <<= 1; key <<= 1;
+        }
+        int addr = (int)(result & 0x7FFF) + 0x8000, value = (int)(result >> 24) & 0xFF, cmp = (int)(result >> 16) & 0xFF;
+        raw = $"{addr:X4}?{cmp:X2}:{value:X2}";
         return true;
     }
 

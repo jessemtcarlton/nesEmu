@@ -25,6 +25,9 @@ public struct OverlayCmd
     /// <summary>Line/outline thickness, or text size multiplier (1 = one font pixel per NES pixel).</summary>
     public float Size;
     public string? Text;
+    /// <summary>Text layout: 0 = fixed 5x7 cells (advance 6, line 8), 1 = Mesen's proportional metrics (<see cref="MesenText"/>: emu.drawString;
+    /// the background box hugs each line, from one pixel above the text to one below, as in Mesen).</summary>
+    public byte Font;
     /// <summary>Image: straight 0xAARRGGBB pixels, <see cref="ImageW"/> x <see cref="ImageH"/>, drawn with its top-left corner at X1,Y1 and
     /// scaled to X2 x Y2 units (nearest neighbour). The array must not change after the command was added.</summary>
     public uint[]? Pixels;

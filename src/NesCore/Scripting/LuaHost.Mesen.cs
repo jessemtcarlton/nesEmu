@@ -25,7 +25,8 @@ public sealed partial class LuaHost
     const int EvReset = 0, EvNmi = 1, EvIrq = 2, EvStartFrame = 3, EvEndFrame = 4, EvCodeBreak = 5, EvStateLoaded = 6, EvStateSaved = 7,
               EvInputPolled = 8, EvSpriteZeroHit = 9, EvScriptEnded = 10;
 
-    // memory type -> domain index in _mDomains
+    // memory type -> domain index in _mDomains; "debug" names add DebugFlag (Mesen 2: | 0x100) = reads / writes without side effects
+    const int DebugFlag = 0x100;
     const int MCpu = 0, MPpu = 1, MPalette = 2, MOam = 3, MSecOam = 4, MPrgRom = 5, MChrRom = 6, MChrRam = 7, MWorkRam = 8, MSaveRam = 9,
               MInternalRam = 10, MNametable = 11;
 
@@ -33,11 +34,11 @@ public sealed partial class LuaHost
     {
         // Mesen 0.9.x
         ("cpu", MCpu), ("ppu", MPpu), ("palette", MPalette), ("oam", MOam), ("secondaryOam", MSecOam), ("prgRom", MPrgRom),
-        ("chrRom", MChrRom), ("chrRam", MChrRam), ("workRam", MWorkRam), ("saveRam", MSaveRam), ("cpuDebug", MCpu), ("ppuDebug", MPpu),
+        ("chrRom", MChrRom), ("chrRam", MChrRam), ("workRam", MWorkRam), ("saveRam", MSaveRam), ("cpuDebug", MCpu | DebugFlag), ("ppuDebug", MPpu | DebugFlag),
         // Mesen 2 / MesenCE (NES memory types)
         ("nesMemory", MCpu), ("nesPpuMemory", MPpu), ("nesPaletteRam", MPalette), ("nesSpriteRam", MOam), ("nesSecondarySpriteRam", MSecOam),
         ("nesPrgRom", MPrgRom), ("nesChrRom", MChrRom), ("nesChrRam", MChrRam), ("nesWorkRam", MWorkRam), ("nesSaveRam", MSaveRam),
-        ("nesInternalRam", MInternalRam), ("nesNametableRam", MNametable), ("nesDebug", MCpu), ("nesPpuDebug", MPpu), ("nesMemoryDebug", MCpu),
+        ("nesInternalRam", MInternalRam), ("nesNametableRam", MNametable), ("nesDebug", MCpu | DebugFlag), ("nesPpuDebug", MPpu | DebugFlag), ("nesMemoryDebug", MCpu | DebugFlag),
         // short forms
         ("internalRam", MInternalRam), ("nametableRam", MNametable), ("spriteRam", MOam), ("paletteRam", MPalette), ("secondarySpriteRam", MSecOam),
     };
@@ -46,6 +47,7 @@ public sealed partial class LuaHost
     {
         _timed.Clear(); _inputPolled.Clear(); _onReset.Clear(); _mesenRefs.Clear(); _mesenSlots.Clear();
         _hostStateOp = false;
+        ResetMesen2();
     }
 
     // ------------------------------------------------------------------ host notifications
@@ -139,28 +141,6 @@ public sealed partial class LuaHost
         Kind = k, Space = OverlaySpace.Nes, X1 = x1, Y1 = y1, X2 = x2, Y2 = y2, Color = color, Outline = outline, Back = back, Size = 1, Text = text,
     };
 
-    /// <summary>Wraps text to <paramref name="maxWidth"/> pixels (Mesen 2 drawString / measureString maxWidth), at spaces where possible.</summary>
-    static string Wrap(string s, int maxWidth)
-    {
-        int maxCols = Math.Max(1, (maxWidth + 1) / Font5x7.Advance);
-        if (maxWidth <= 0) return s;
-        var sb = new StringBuilder();
-        foreach (var line in s.Replace("\r", "").Split('\n'))
-        {
-            if (sb.Length > 0) sb.Append('\n');
-            string rest = line;
-            while (rest.Length > maxCols)
-            {
-                int cut = rest.LastIndexOf(' ', maxCols);
-                if (cut <= 0) cut = maxCols;
-                sb.Append(rest, 0, cut).Append('\n');
-                rest = rest[cut..].TrimStart(' ');
-            }
-            sb.Append(rest);
-        }
-        return sb.ToString();
-    }
-
     void BuildMesenDomains()
     {
         var empty = new Domain { Name = "empty", Size = 0 };
@@ -198,26 +178,41 @@ public sealed partial class LuaHost
         _mDomains[MNametable] = Arr("nametableRam", () => _nes.IsLoaded ? _nes.Mapper.Ciram : null, true);
     }
 
-    Domain MDomain(CallbackArguments a, int i, string fn)
+    /// <summary>Memory type argument -> domain. <paramref name="sideEffects"/>: CPU memory accessed like the CPU does (Mesen's "cpu" /
+    /// nesMemory: register reads / writes have their effects); the "debug" types, and a missing memType, peek / poke.</summary>
+    Domain MDomain(CallbackArguments a, int i, string fn, out bool sideEffects)
     {
+        sideEffects = false;
         if (a[i].IsNil()) return _mDomains[MCpu];
         int t = Int(a, i, fn);
-        if ((uint)t >= (uint)_mDomains.Length) throw new ScriptRuntimeException($"emu.{fn}: unknown memory type {t}");
-        return _mDomains[t];
+        int d = t & ~DebugFlag;
+        if ((uint)d >= (uint)_mDomains.Length) throw new ScriptRuntimeException($"emu.{fn}: unknown memory type {t}");
+        sideEffects = d == MCpu && (t & DebugFlag) == 0;
+        return _mDomains[d];
     }
 
-    long MRead(Domain d, int addr, int n)
+    Domain MDomain(CallbackArguments a, int i, string fn) => MDomain(a, i, fn, out _);
+
+    long MRead(Domain d, int addr, int n, bool sideEffects = false)
     {
         long v = 0;
-        for (int k = 0; k < n; k++) v |= (long)d.Read(addr + k) << (k * 8);
+        for (int k = 0; k < n; k++)
+        {
+            byte b = sideEffects && _nes.IsLoaded ? _nes.DebugReadWithSideEffects((ushort)((addr + k) & 0xFFFF)) : d.Read(addr + k);
+            v |= (long)b << (k * 8);
+        }
         return v;
     }
 
-    void MWrite(Domain d, int addr, int n, long v, string fn)
+    void MWrite(Domain d, int addr, int n, long v, string fn, bool sideEffects = false)
     {
         RequireWritable("emu." + fn);
         if (d.Write == null) throw new ScriptRuntimeException($"emu.{fn}: this memory type is read-only");
-        for (int k = 0; k < n; k++) d.Write(addr + k, (byte)(v >> (k * 8)));
+        for (int k = 0; k < n; k++)
+        {
+            if (sideEffects && _nes.IsLoaded) _nes.DebugWriteWithSideEffects((ushort)((addr + k) & 0xFFFF), (byte)(v >> (k * 8)));
+            else d.Write(addr + k, (byte)(v >> (k * 8)));
+        }
     }
 
     // ------------------------------------------------------------------ registration
@@ -230,21 +225,21 @@ public sealed partial class LuaHost
         emu["memType"] = StrictEnum("memType", MemTypeNames, "NES memory types: cpu/nesMemory, ppu/nesPpuMemory, palette, oam/spriteRam, secondaryOam, prgRom, chrRom, chrRam, workRam, saveRam, internalRam, nametableRam");
         emu["eventType"] = StrictEnum("eventType", new[] { ("reset", EvReset), ("nmi", EvNmi), ("irq", EvIrq), ("startFrame", EvStartFrame), ("endFrame", EvEndFrame),
             ("codeBreak", EvCodeBreak), ("stateLoaded", EvStateLoaded), ("stateSaved", EvStateSaved), ("inputPolled", EvInputPolled),
-            ("spriteZeroHit", EvSpriteZeroHit), ("scriptEnded", EvScriptEnded) }, "events: reset nmi irq startFrame endFrame stateLoaded stateSaved inputPolled scriptEnded");
+            ("spriteZeroHit", EvSpriteZeroHit), ("scriptEnded", EvScriptEnded) }, "events: reset nmi irq startFrame endFrame codeBreak stateLoaded stateSaved inputPolled spriteZeroHit scriptEnded");
         var cbTypes = new[] { ("read", 0), ("write", 1), ("exec", 2), ("cpuRead", 0), ("cpuWrite", 1), ("cpuExec", 2), ("ppuRead", 3), ("ppuWrite", 4) };
-        emu["callbackType"] = StrictEnum("callbackType", cbTypes, "read, write, exec");
+        emu["callbackType"] = StrictEnum("callbackType", cbTypes, "read, write, exec (+ Mesen 0.9 cpuRead, cpuWrite, cpuExec, ppuRead, ppuWrite)");
         emu["memCallbackType"] = StrictEnum("memCallbackType", cbTypes, "cpuRead, cpuWrite, cpuExec");
         emu["cpuType"] = StrictEnum("cpuType", new[] { ("nes", 0), ("cpu", 0) }, "NesEmu only has the NES CPU");
         emu["drawSurface"] = StrictEnum("drawSurface", new[] { ("consoleScreen", 0), ("scriptHud", 1) }, "consoleScreen, scriptHud");
 
         // ---- memory
-        Fn(emu, "read", a => { var d = MDomain(a, 1, "read"); long v = MRead(d, Int(a, 0, "read"), 1); return D(a[2].CastToBool() ? (sbyte)v : v); });
-        Fn(emu, "readWord", a => { var d = MDomain(a, 1, "readWord"); long v = MRead(d, Int(a, 0, "readWord"), 2); return D(a[2].CastToBool() ? (short)v : v); });
-        Fn(emu, "readDword", a => { var d = MDomain(a, 1, "readDword"); long v = MRead(d, Int(a, 0, "readDword"), 4); return D(a[2].CastToBool() ? (int)v : v); });
+        Fn(emu, "read", a => { var d = MDomain(a, 1, "read", out bool se); long v = MRead(d, Int(a, 0, "read"), 1, se); return D(a[2].CastToBool() ? (sbyte)v : v); });
+        Fn(emu, "readWord", a => { var d = MDomain(a, 1, "readWord", out bool se); long v = MRead(d, Int(a, 0, "readWord"), 2, se); return D(a[2].CastToBool() ? (short)v : v); });
+        Fn(emu, "readDword", a => { var d = MDomain(a, 1, "readDword", out bool se); long v = MRead(d, Int(a, 0, "readDword"), 4, se); return D(a[2].CastToBool() ? (int)v : v); });
         emu["read16"] = emu["readWord"]; emu["read32"] = emu["readDword"]; emu["readDWord"] = emu["readDword"]; emu["read8"] = emu["read"];
-        Fn(emu, "write", a => { MWrite(MDomain(a, 2, "write"), Int(a, 0, "write"), 1, (long)Num(a, 1, "write"), "write"); return DynValue.Nil; });
-        Fn(emu, "writeWord", a => { MWrite(MDomain(a, 2, "writeWord"), Int(a, 0, "writeWord"), 2, (long)Num(a, 1, "writeWord"), "writeWord"); return DynValue.Nil; });
-        Fn(emu, "writeDword", a => { MWrite(MDomain(a, 2, "writeDword"), Int(a, 0, "writeDword"), 4, (long)Num(a, 1, "writeDword"), "writeDword"); return DynValue.Nil; });
+        Fn(emu, "write", a => { var d = MDomain(a, 2, "write", out bool se); MWrite(d, Int(a, 0, "write"), 1, (long)Num(a, 1, "write"), "write", se); return DynValue.Nil; });
+        Fn(emu, "writeWord", a => { var d = MDomain(a, 2, "writeWord", out bool se); MWrite(d, Int(a, 0, "writeWord"), 2, (long)Num(a, 1, "writeWord"), "writeWord", se); return DynValue.Nil; });
+        Fn(emu, "writeDword", a => { var d = MDomain(a, 2, "writeDword", out bool se); MWrite(d, Int(a, 0, "writeDword"), 4, (long)Num(a, 1, "writeDword"), "writeDword", se); return DynValue.Nil; });
         emu["write16"] = emu["writeWord"]; emu["write32"] = emu["writeDword"]; emu["writeDWord"] = emu["writeDword"]; emu["write8"] = emu["write"];
         Fn(emu, "getMemorySize", a => D(MDomain(a, 0, "getMemorySize").Size));
 
@@ -255,47 +250,88 @@ public sealed partial class LuaHost
         Fn(emu, "removeMemoryCallback", a => RemoveMesenRef(a));
 
         // ---- drawing (NES pixels, same frame as gui.*)
+        // The console surface is in NES pixels. The script HUD surface (Mesen 2: drawn at "scale" x the console resolution, default 2,
+        // over the picture) maps to fractions of NES pixels: k = 1 / scale per HUD pixel, so it lines up with the game exactly as in Mesen.
         const uint White = 0xFFFFFFFF;
         Fn(emu, "drawString", a =>
         {
+            float k = SurfK;
             float x = (float)Num(a, 0, "drawString"), y = (float)Num(a, 1, "drawString");
             string s = Str(a, 2, "drawString");
             uint fg = MesenColor(a[3], White, "drawString", 3), bg = MesenColor(a[4], 0, "drawString", 4);
-            s = Wrap(s, Int(a, 5, "drawString", 0));
-            AddMesenDraw(MCmd(OverlayKind.Text, x, y, 0, 0, fg, 0, bg, s), a, 6, "drawString");
+            s = string.Join("\n", MesenText.Lines(s, Int(a, 5, "drawString", 0)));
+            var cmd = MCmd(OverlayKind.Text, x * k, y * k, 0, 0, fg, 0, bg, s);
+            cmd.Font = 1; cmd.Size = k;
+            AddMesenDraw(cmd, a, 6, "drawString");
             return DynValue.Nil;
         });
         Fn(emu, "drawRectangle", a =>
         {
+            float k = SurfK;
             float x = (float)Num(a, 0, "drawRectangle"), y = (float)Num(a, 1, "drawRectangle"), w = (float)Num(a, 2, "drawRectangle"), h = (float)Num(a, 3, "drawRectangle");
             uint c = MesenColor(a[4], White, "drawRectangle", 4);
             bool fill = a[5].CastToBool();
             if (w <= 0 || h <= 0) return DynValue.Nil;
-            AddMesenDraw(MCmd(OverlayKind.Rect, x, y, x + w - 1, y + h - 1, fill ? c : 0, fill ? 0 : c), a, 6, "drawRectangle");
+            if (k == 1 || fill)
+                AddMesenDraw(MCmd(OverlayKind.Rect, x * k, y * k, (x + w) * k - 1, (y + h) * k - 1, fill ? c : 0, fill ? 0 : c), a, 6, "drawRectangle");
+            else
+            {   // HUD outline: four 1-HUD-pixel edges (an outline is at least one NES pixel wide otherwise)
+                AddMesenDraw(MCmd(OverlayKind.Rect, x * k, y * k, (x + w) * k - 1, (y + 1) * k - 1, c), a, 6, "drawRectangle");
+                if (h > 1) AddMesenDraw(MCmd(OverlayKind.Rect, x * k, (y + h - 1) * k, (x + w) * k - 1, (y + h) * k - 1, c), a, 6, "drawRectangle");
+                if (h > 2)
+                {
+                    AddMesenDraw(MCmd(OverlayKind.Rect, x * k, (y + 1) * k, (x + 1) * k - 1, (y + h - 1) * k - 1, c), a, 6, "drawRectangle");
+                    if (w > 1) AddMesenDraw(MCmd(OverlayKind.Rect, (x + w - 1) * k, (y + 1) * k, (x + w) * k - 1, (y + h - 1) * k - 1, c), a, 6, "drawRectangle");
+                }
+            }
             return DynValue.Nil;
         });
         Fn(emu, "drawLine", a =>
         {
+            float k = SurfK, o = (k - 1) / 2; // the renderer centres lines on NES pixels (+0.5); HUD pixels are k wide
             uint c = MesenColor(a[4], White, "drawLine", 4);
-            AddMesenDraw(MCmd(OverlayKind.Line, (float)Num(a, 0, "drawLine"), (float)Num(a, 1, "drawLine"), (float)Num(a, 2, "drawLine"), (float)Num(a, 3, "drawLine"), c), a, 5, "drawLine");
+            var cmd = MCmd(OverlayKind.Line, (float)Num(a, 0, "drawLine") * k + o, (float)Num(a, 1, "drawLine") * k + o, (float)Num(a, 2, "drawLine") * k + o, (float)Num(a, 3, "drawLine") * k + o, c);
+            cmd.Size = k;
+            AddMesenDraw(cmd, a, 5, "drawLine");
             return DynValue.Nil;
         });
         Fn(emu, "drawPixel", a =>
         {
+            float k = SurfK;
             uint c = MesenColor(a[2], White, "drawPixel", 2);
-            AddMesenDraw(MCmd(OverlayKind.Pixel, (float)Num(a, 0, "drawPixel"), (float)Num(a, 1, "drawPixel"), 0, 0, c), a, 3, "drawPixel");
+            float x = (float)Num(a, 0, "drawPixel"), y = (float)Num(a, 1, "drawPixel");
+            AddMesenDraw(k == 1 ? MCmd(OverlayKind.Pixel, x, y, 0, 0, c) : MCmd(OverlayKind.Rect, x * k, y * k, (x + 1) * k - 1, (y + 1) * k - 1, c), a, 3, "drawPixel");
             return DynValue.Nil;
         });
         Fn(emu, "clearScreen", a => { _draw.Clear(); _timed.Clear(); return DynValue.Nil; });
-        Fn(emu, "selectDrawSurface", a => DynValue.Nil); // one surface: the game picture (the HUD surface draws there too)
-        Fn(emu, "getDrawSurfaceSize", a => ScreenSize());
+        Fn(emu, "selectDrawSurface", a =>
+        {
+            int surface = Int(a, 0, "selectDrawSurface"), scale = Int(a, 1, "selectDrawSurface", -1);
+            if (surface is not (0 or 1)) throw new ScriptRuntimeException("emu.selectDrawSurface: invalid draw surface value");
+            if (scale != -1 && surface == 0 && scale != 1) throw new ScriptRuntimeException("emu.selectDrawSurface: scale for the console screen must be 1");
+            if (scale != -1 && surface == 1 && scale is < 1 or > 4) throw new ScriptRuntimeException("emu.selectDrawSurface: scale for the script HUD must be between 1 and 4");
+            _surface = surface;
+            if (surface == 1 && scale != -1) _hudScale = scale;
+            return DynValue.Nil;
+        });
+        Fn(emu, "getDrawSurfaceSize", a =>
+        {
+            int surface = Int(a, 0, "getDrawSurfaceSize", _surface);
+            if (surface is not (0 or 1)) throw new ScriptRuntimeException("emu.getDrawSurfaceSize: invalid draw surface");
+            int sc = surface == 1 ? _hudScale : 1;
+            var t = NewTable();
+            t["width"] = D(Ppu.Width * sc); t["height"] = D(Ppu.Height * sc);
+            t["visibleWidth"] = D(Ppu.Width * sc); t["visibleHeight"] = D(Ppu.Height * sc);
+            var ov = NewTable(); ov["top"] = D(0); ov["bottom"] = D(0); ov["left"] = D(0); ov["right"] = D(0);
+            t["overscan"] = ov;
+            return DynValue.NewTable(t);
+        });
         Fn(emu, "getScreenSize", a => ScreenSize());
         Fn(emu, "measureString", a =>
         {
-            string s = Wrap(Str(a, 0, "measureString"), Int(a, 1, "measureString", 0));
-            OverlayRenderer.Measure(s, out int cols, out int lines);
+            var (w, h) = MesenText.Measure(Str(a, 0, "measureString"), Int(a, 1, "measureString", 0));
             var t = NewTable();
-            t["width"] = D(cols == 0 ? 0 : cols * Font5x7.Advance - 1); t["height"] = D(lines * Font5x7.LineHeight - 1);
+            t["width"] = D(w); t["height"] = D(h);
             return DynValue.NewTable(t);
         });
         Fn(emu, "getPixel", a =>
@@ -393,12 +429,6 @@ public sealed partial class LuaHost
             foreach (var f in _onReset.ToArray()) { if (_script == null) break; CallFn(f); }
             return DynValue.Nil;
         });
-        Fn(emu, "breakExecution", a =>
-        {
-            var dbg = _nes.Debugger ?? throw NotSupported("breakExecution", "open the debugger window first: breaking needs an attached debugger");
-            dbg.RequestBreak();
-            return DynValue.Nil;
-        });
         Fn(emu, "takeScreenshot", a =>
         {
             var fb = _nes.Ppu.FrameBuffer;
@@ -429,19 +459,7 @@ public sealed partial class LuaHost
         Fn(emu, "getSavestateData", a => _mesenSlots.TryGetValue(Int(a, 0, "getSavestateData"), out var d) ? DynValue.NewString(BytesToLua(d)) : DynValue.NewString(""));
         Fn(emu, "clearSavestateData", a => { _mesenSlots.Remove(Int(a, 0, "clearSavestateData")); return DynValue.Nil; });
 
-        foreach (var (name, why) in new[]
-        {
-            ("stop", "the frontend owns the emulator"), ("resume", "use the debugger window"), ("execute", "use the debugger window"),
-            ("step", "use the debugger window"), ("rewind", "use the rewind hotkey"), ("isKeyPressed", "scripts cannot read the keyboard"),
-            ("getMouseState", "scripts cannot read the mouse over the game; canvases have GetMouseX/GetMouseY"),
-            ("getLabelAddress", null), ("convertAddress", null), ("getAddressInfo", null), ("getPrgRomOffset", null),
-            ("getAccessCounters", null), ("resetAccessCounters", null), ("getCdlData", null), ("addCheat", "use Tools > Cheats"),
-            ("clearCheats", "use Tools > Cheats"), ("getScriptDataFolder", "scripts have no file access"), ("setPpuState", null),
-        })
-        {
-            string n = name; string? w = why;
-            Fn(emu, n, a => throw NotSupported(n, w));
-        }
+        RegisterMesen2(emu); // LuaHost.Mesen2.cs
     }
 
     DynValue ScreenSize()
@@ -498,8 +516,22 @@ public sealed partial class LuaHost
                 _rd = _rd.Append(h).ToArray(); RebuildRw(1);
                 return MesenRef(() => RemoveHook(h));
             }
-            case EvCodeBreak: throw new ScriptRuntimeException("emu.eventType.codeBreak is not supported in NesEmu");
-            case EvSpriteZeroHit: throw new ScriptRuntimeException("emu.eventType.spriteZeroHit is not supported in NesEmu");
+            case EvCodeBreak:
+            {
+                int id = ListRef(_onCodeBreak, fn);
+                UpdateBreakHook();
+                var rm = _mesenRefs[id];
+                _mesenRefs[id] = () => { rm(); UpdateBreakHook(); };
+                return id;
+            }
+            case EvSpriteZeroHit:
+            {
+                int id = ListRef(_onSprite0, fn);
+                UpdateSprite0Hook();
+                var rm = _mesenRefs[id];
+                _mesenRefs[id] = () => { rm(); UpdateSprite0Hook(); };
+                return id;
+            }
         }
         throw new ScriptRuntimeException("emu.addEventCallback: unknown event type " + type);
     }
@@ -530,9 +562,13 @@ public sealed partial class LuaHost
         int lo = Int(a, 2, fn), hi = a[3].IsNil() ? lo : Int(a, 3, fn);
         if (hi < lo) (lo, hi) = (hi, lo);
         int offset = 0;
-        if (!a[5].IsNil())
+        int memType = a[5].IsNil() ? -1 : Int(a, 5, fn) & 0xFF;
+        // PPU memory: Mesen 0.9 ppuRead / ppuWrite, or Mesen 2 read / write on a PPU memory type ($2007 accesses)
+        if (type is 3 or 4 || (type is 0 or 1 && memType is MPpu or MChrRom or MChrRam or MNametable or MPalette))
+            return AddPpuMemory(f, type is 1 or 4, lo, hi, memType < 0 ? MPpu : memType);
+        if (memType >= 0)
         {
-            int mt = Int(a, 5, fn);
+            int mt = memType;
             switch (mt)
             {
                 case MCpu: break;
@@ -550,7 +586,6 @@ public sealed partial class LuaHost
             case 0: _rd = _rd.Append(h).ToArray(); RebuildRw(1); break;
             case 1: _wr = _wr.Append(h).ToArray(); RebuildRw(2); break;
             case 2: _ex = _ex.Append(h).ToArray(); RebuildExec(); break;
-            case 3: case 4: throw new ScriptRuntimeException($"emu.{fn}: PPU memory callbacks are not supported in NesEmu");
             default: throw new ScriptRuntimeException($"emu.{fn}: unknown callback type {type}");
         }
         return MesenRef(() => RemoveHook(h));
@@ -569,6 +604,7 @@ public sealed partial class LuaHost
         ppu["frameCount"] = D(p.FrameCount); ppu["scanline"] = D(p.Scanline); ppu["cycle"] = D(p.Dot);
         ppu["control"] = D(p.Ctrl); ppu["mask"] = D(p.Mask); ppu["status"] = D(p.Status);
         ppu["videoRamAddr"] = D(p.V); ppu["tmpVideoRamAddr"] = D(p.T); ppu["xScroll"] = D(p.FineX); ppu["spriteRamAddr"] = D(p.OamAddr);
+        ppu["writeToggle"] = B(p.W);
         t["cpu"] = cpu; t["ppu"] = ppu;
         t["frameCount"] = D(p.FrameCount);
         t["masterClock"] = D(_nes.MasterClock);
@@ -594,5 +630,11 @@ public sealed partial class LuaHost
         if (Get("cpu", "sp") is double sp) c.SP = (byte)sp;
         if (Get("cpu", "pc") is double pc) c.PC = (ushort)pc;
         if ((Get("cpu", "ps") ?? Get("cpu", "status")) is double ps) c.P = (byte)ps;
+        SetPpuState(k =>
+        {
+            var v = t.Get("ppu." + k);
+            if (v.IsNil() && t.Get("ppu").Type == DataType.Table) v = t.Get("ppu").Table.Get(k);
+            return NumOrBool(v);
+        });
     }
 }

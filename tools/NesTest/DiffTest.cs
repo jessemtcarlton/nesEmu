@@ -82,11 +82,12 @@ static class DiffTest
         public RegHook(Nes nes) { _nes = nes; }
         public bool WantsAccess => true;
         public bool[]? ExecMask => null;
-        public void OnAccess(ushort addr, byte value, bool write)
+        public byte OnAccess(ushort addr, byte value, bool write)
         {
-            if (!On || !write || !IsReg(addr)) return;
+            if (!On || !write || !IsReg(addr)) return value;
             int sl = _nes.Ppu.Scanline; if (sl >= 261) sl = -1;
             Lines.Add($"W {addr:X4}={value:X2} SL:{sl} DOT:{_nes.Ppu.Dot}");
+            return value;
         }
         public void OnExec(ushort pc) { }
     }

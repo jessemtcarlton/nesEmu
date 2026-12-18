@@ -385,9 +385,22 @@ public sealed partial class LuaHost
         // ---------------------------------------------------------------- stubs: input, zapper, sound (movie.*: LuaHost.Tas.cs)
         var input = NewTable();
         g["input"] = input;
-        Fn(input, "get", a => { var t = NewTable(); t["xmouse"] = D(0); t["ymouse"] = D(0); return DynValue.NewTable(t); });
+        Fn(input, "get", a =>
+        {
+            var m = _env.Mouse; var t = NewTable();
+            t["xmouse"] = D(Math.Max(0, m.X)); t["ymouse"] = D(Math.Max(0, m.Y));
+            if (m.Left) t["leftclick"] = B(true);
+            if (m.Right) t["rightclick"] = B(true);
+            if (m.Middle) t["middleclick"] = B(true);
+            return DynValue.NewTable(t);
+        });
         input["read"] = input["get"];
-        Fn(input, "getmouse", a => { var t = NewTable(); t["X"] = D(0); t["Y"] = D(0); t["Left"] = B(false); t["Right"] = B(false); t["Middle"] = B(false); t["Wheel"] = D(0); return DynValue.NewTable(t); });
+        Fn(input, "getmouse", a =>
+        {
+            var m = _env.Mouse; var t = NewTable();
+            t["X"] = D(Math.Max(0, m.X)); t["Y"] = D(Math.Max(0, m.Y)); t["Left"] = B(m.Left); t["Right"] = B(m.Right); t["Middle"] = B(m.Middle); t["Wheel"] = D(0);
+            return DynValue.NewTable(t);
+        });
         Fn(input, "update", a => DynValue.Nil);
         var zapper = NewTable();
         g["zapper"] = zapper;

@@ -114,6 +114,18 @@ public partial class MainActivity
         catch (Exception ex) { Toast.MakeText(this, "Cannot run script: " + ex.Message, ToastLength.Long)!.Show(); }
     }
 
+    /// <summary>Script-driven stops: emu.breakExecution / step / execute open the debug screen (Run there resumes); emu.stop says so.</summary>
+    void InitLuaHostEvents()
+    {
+        _host.LuaBreak += () => RunOnUiThread(() =>
+        {
+            Toast.MakeText(this, "Lua script stopped the emulation in the debugger", ToastLength.Short)!.Show();
+            OpenDebug();
+        });
+        _host.LuaStopped += code => RunOnUiThread(() =>
+            Toast.MakeText(this, "Lua script stopped the emulation (emu.stop, exit code " + code + ")", ToastLength.Long)!.Show());
+    }
+
     bool HandleLuaResult(int requestCode, Result resultCode, Intent? data)
     {
         if (requestCode == RequestLuaSaveAs)

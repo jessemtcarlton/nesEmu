@@ -120,3 +120,83 @@ public static class Font5x7
     /// <summary>The 7 row bitmasks of a character (unknown characters render as '?').</summary>
     public static byte[] Glyph(char c) => c >= 32 && c <= 126 ? Rows[c - 32] : Rows['?' - 32];
 }
+
+/// <summary>
+/// Text layout with Mesen's metrics (emu.drawString / emu.measureString): Mesen draws FCEUX's proportional 8-pixel font with
+/// a per-character advance (2-7 pixels, including the 1-pixel gap), 9-pixel lines and 4-cell tab stops. The glyphs here are
+/// our own <see cref="Font5x7"/> shapes, drawn left-aligned in each cell, so lines, wrapping and background boxes land on the
+/// same pixels as in Mesen while the letter shapes differ slightly.
+/// </summary>
+public static class MesenText
+{
+    public const int LineHeight = 9, SpaceWidth = 6;
+
+    // advance per character 0x20-0x7E (Mesen's / FCEUX's font metrics); [95] = anything else
+    static readonly byte[] Widths =
+    {
+        6,2,5,6,6,6,6,3,4,4,6,6,3,5,3,5,6,6,6,6,6,6,6,6,6,6,3,3,4,5,4,6,6,6,6,6,6,6,6,6,6,4,6,6,6,6,6,7,6,6,6,6,6,6,6,6,6,6,6,3,5,3,4,6,
+        3,5,5,5,5,5,5,5,5,2,4,5,2,6,5,5,5,5,5,5,4,5,5,6,5,5,5,4,3,4,6,5,
+    };
+
+    public static int Advance(char c) => c < 32 ? Widths[0] : c - 32 < 95 ? Widths[c - 32] : Widths[95];
+
+    /// <summary>Horizontal offset of a glyph's first lit column in its 5x7 cell (so narrow characters start at the pen).</summary>
+    public static int GlyphLeft(char c)
+    {
+        var g = Font5x7.Glyph(c);
+        int bits = 0;
+        foreach (var r in g) bits |= r;
+        if (bits == 0) return 0;
+        int l = 0;
+        while (l < 5 && (bits & (0x10 >> l)) == 0) l++;
+        return l;
+    }
+
+    static int TabTo(int x) => x + 4 - ((x / 8) % 4) * 8; // Mesen's tab formula, kept as-is
+
+    /// <summary>Breaks <paramref name="s"/> into lines like Mesen (maxWidth &gt; 0 wraps at the character that would overflow; spaces at the start of a
+    /// wrapped line are dropped).</summary>
+    public static List<string> Lines(string s, int maxWidth)
+    {
+        var lines = new List<string>();
+        var sb = new System.Text.StringBuilder();
+        int x = 0;
+        void NewLine() { lines.Add(sb.ToString()); sb.Clear(); x = 0; }
+        foreach (char c in s.Replace("\r", ""))
+        {
+            if (c == '\n') { NewLine(); continue; }
+            if (c == '\t') { x = TabTo(x); sb.Append(c); continue; }
+            if (c == ' ')
+            {
+                if (x > 0 || maxWidth <= 0)
+                {
+                    if (maxWidth > 0 && x + SpaceWidth > maxWidth) { NewLine(); continue; }
+                    x += SpaceWidth; sb.Append(c);
+                }
+                continue;
+            }
+            int w = Advance(c);
+            if (maxWidth > 0 && x + w > maxWidth && x > 0) NewLine();
+            x += w; sb.Append(c);
+        }
+        lines.Add(sb.ToString());
+        return lines;
+    }
+
+    /// <summary>Pixel width of one line (no wrapping), including the gap after the last character, as Mesen measures.</summary>
+    public static int LineWidth(string line)
+    {
+        int x = 0;
+        foreach (char c in line) x = c == '\t' ? TabTo(x) : c == ' ' ? x + SpaceWidth : x + Advance(c);
+        return x;
+    }
+
+    /// <summary>Mesen's emu.measureString: widest line and 9 pixels per line.</summary>
+    public static (int Width, int Height) Measure(string s, int maxWidth)
+    {
+        var lines = Lines(s, maxWidth);
+        int w = 0;
+        foreach (var l in lines) w = Math.Max(w, LineWidth(l));
+        return (w, lines.Count * LineHeight);
+    }
+}

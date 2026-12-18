@@ -37,4 +37,18 @@ public sealed partial class EmulatorHost
         if (_wasRewinding) { _wasRewinding = IsRewinding = false; ClearAudio(); Achievements?.OnStateLoaded(); }
         return false;
     }
+
+    /// <summary>emu.rewind(seconds) from a script (emulation thread, under EmuLock). Null on success, otherwise the reason.</summary>
+    internal string? LuaRewind(int seconds)
+    {
+        if (Hardcore) return "disabled in RetroAchievements hardcore mode";
+        if (Nes.Debugger != null || Movies.Active || Tas != null || Netplay != null || Nsf != null)
+            return "not available while the debugger is attached, a movie or the TAS editor is active, or during netplay";
+        if (!RewindEnabled || _rewind == null || _rewind.Count < 2) return "no rewind history (turn rewind on in the settings)";
+        _rewind.RewindSeconds(Nes, seconds);
+        Nes.Apu.ClearAudioBuffer();
+        lock (FrontLock) { Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4); CopyFrontExtras(); }
+        Achievements?.OnStateLoaded();
+        return null;
+    }
 }

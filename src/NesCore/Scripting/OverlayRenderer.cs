@@ -130,6 +130,7 @@ public static class OverlayRenderer
     {
         string s = c.Text ?? "";
         if (s.Length == 0) return;
+        if (c.Font == 1 && c.Space == OverlaySpace.Nes) { DrawMesenText(r, c, v, unit); return; }
         float size = Math.Max(0.05f, c.Size <= 0 ? 1 : c.Size);
         float f; // output pixels per font pixel
         float ox, oy;
@@ -179,6 +180,47 @@ public static class OverlayRenderer
                     if (dx != 0 || dy != 0) Glyphs(r, s, ox + dx * o, oy + dy * o, f, c.Outline);
         }
         Glyphs(r, s, ox, oy, f, c.Color);
+    }
+
+    /// <summary>emu.drawString: Mesen's proportional layout (<see cref="MesenText"/>) with our glyph shapes.</summary>
+    static void DrawMesenText(Raster r, in OverlayCmd c, in OverlayView v, float unit)
+    {
+        float f = unit * Math.Max(0.05f, c.Size <= 0 ? 1 : c.Size);
+        float ox = MapX(c, c.X1, v), oy = MapY(c, c.Y1, v);
+        var lines = MesenText.Lines(c.Text!, 0);
+        for (int li = 0; li < lines.Count; li++)
+        {
+            string line = lines[li];
+            float ly = oy + li * MesenText.LineHeight * f;
+            if (A(c.Back) != 0)
+            {
+                int w = MesenText.LineWidth(line);
+                if (w > 0) r.Fill(Snap(ox), Snap(ly - f), Snap(ox + w * f), Snap(ly + 8 * f), c.Back);
+            }
+            int x = 0;
+            foreach (char ch in line)
+            {
+                if (ch == '\t') { x = x + 4 - ((x / 8) % 4) * 8; continue; }
+                if (ch == ' ') { x += MesenText.SpaceWidth; continue; }
+                var g = Font5x7.Glyph(ch);
+                float gx = ox + (x - MesenText.GlyphLeft(ch)) * f;
+                for (int y = 0; y < 7; y++)
+                {
+                    int bits = g[y];
+                    if (bits == 0) continue;
+                    int y1 = Snap(ly + y * f), y2 = Math.Max(y1 + 1, Snap(ly + (y + 1) * f));
+                    for (int px = 0; px < 5;)
+                    {
+                        if ((bits & (0x10 >> px)) == 0) { px++; continue; }
+                        int x0 = px;
+                        while (px < 5 && (bits & (0x10 >> px)) != 0) px++;
+                        int px1 = Snap(gx + x0 * f), px2 = Math.Max(px1 + 1, Snap(gx + px * f));
+                        r.Fill(px1, y1, px2, y2, c.Color);
+                    }
+                }
+                x += MesenText.Advance(ch);
+            }
+        }
     }
 
     static void Glyphs(Raster r, string s, float ox, float oy, float f, uint color)

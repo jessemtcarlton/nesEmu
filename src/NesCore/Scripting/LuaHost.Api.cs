@@ -41,13 +41,14 @@ public sealed partial class LuaHost
     // ------------------------------------------------------------------ IBusHooks
 
     bool IBusHooks.WantsAccess => _bus;
-    bool[]? IBusHooks.ExecMask => _execCount > 0 && Running && !_env.NetplayActive ? _execMask : null;
+    bool[]? IBusHooks.ExecMask => !Running || _env.NetplayActive ? null : _counters != null ? AllExec : _execCount > 0 ? _execMask : null;
 
-    void IBusHooks.OnAccess(ushort addr, byte value, bool write)
+    byte IBusHooks.OnAccess(ushort addr, byte value, bool write)
     {
+        if (_counters != null) CountAccess(addr, write); // emu.getAccessCounters (LuaHost.Mesen2.cs)
         int m = _rw[addr];
-        if (m == 0 || _inBus || !Running || _env.NetplayActive) return;
-        if ((m & (write ? 2 : 1)) == 0) return;
+        if (m == 0 || _inBus || !Running || _env.NetplayActive) return value;
+        if ((m & (write ? 2 : 1)) == 0) return value;
         var list = write ? _wr : _rd;
         _inBus = true;
         try
@@ -64,12 +65,13 @@ public sealed partial class LuaHost
                     {
                         var r = CallFnValue(h.Fn, D(addr - h.Offset), D(value));
                         ok = r != null;
-                        // Mesen: a write callback may return a new value; it is applied where a peek/poke reaches the
-                        // memory (internal RAM, PRG RAM). Read callbacks cannot change the value the CPU already received.
-                        if (ok && write && r!.Type == DataType.Number && (addr < 0x2000 || addr is >= 0x6000 and < 0x8000) && !_env.NetplayActive)
+                        // Mesen 2: a number returned from a callback replaces the value. Reads: the CPU receives it.
+                        // Writes: applied where a poke reaches the memory (internal RAM, PRG RAM).
+                        if (ok && r!.Type == DataType.Number && !_env.NetplayActive)
                         {
                             byte nv = (byte)(long)r.Number;
-                            if (nv != value) Wr(addr, nv);
+                            if (!write) value = nv;
+                            else if (nv != value && (addr < 0x2000 || addr is >= 0x6000 and < 0x8000)) { Wr(addr, nv); value = nv; }
                         }
                         break;
                     }
@@ -79,11 +81,13 @@ public sealed partial class LuaHost
             }
         }
         finally { _inBus = false; }
+        return value;
     }
 
     void IBusHooks.OnExec(ushort pc)
     {
-        if (_inBus || !Running) return;
+        if (_counters != null) CountExec(pc);
+        if (_inBus || !Running || !_execMask[pc]) return;
         _inBus = true;
         try
         {
@@ -99,7 +103,7 @@ public sealed partial class LuaHost
 
     void UpdateHooks()
     {
-        _bus = _wr.Length > 0 || _rd.Length > 0;
+        _bus = _wr.Length > 0 || _rd.Length > 0 || _counters != null;
         bool any = _bus || _execCount > 0;
         if (any) { if (!ReferenceEquals(_nes.Hooks, this)) _nes.Hooks = this; _nes.HooksChanged(); }
         else if (ReferenceEquals(_nes.Hooks, this)) _nes.Hooks = null;
@@ -153,6 +157,8 @@ public sealed partial class LuaHost
     {
         var v = a[i];
         var n = v.CastToNumber();
+        // emu.getLabelAddress / convertAddress tables also work where Mesen 0.9 returned a plain CPU address
+        if (n == null && v.Type == DataType.Table && v.Table.MetaTable?.RawGet("__nesaddr") is { Type: DataType.Number } na) n = na.Number;
         if (n == null) throw BadArg(i, fn, "number", v);
         return n.Value;
     }
