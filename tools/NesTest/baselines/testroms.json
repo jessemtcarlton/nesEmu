@@ -758,9 +758,9 @@
     },
     "test:mmc3_irq_tests/5.MMC3_rev_A.nes": {
       "mapper": 4,
-      "600": "cf1b0bea:ff9a2dbf",
-      "1800": "cf1b0bea:ff9a2dbf",
-      "3000": "cf1b0bea:ff9a2dbf"
+      "600": "b64b41bb:ba464bc6",
+      "1800": "b64b41bb:ba464bc6",
+      "3000": "b64b41bb:ba464bc6"
     },
     "test:mmc3_irq_tests/6.MMC3_rev_B.nes": {
       "mapper": 4,
@@ -800,9 +800,9 @@
     },
     "test:mmc3_test/6-MMC6.nes": {
       "mapper": 4,
-      "600": "4620e48d:a1e2051e",
-      "1800": "4620e48d:a1e2051e",
-      "3000": "4620e48d:a1e2051e"
+      "600": "49b91838:d8f945c9",
+      "1800": "49b91838:d8f945c9",
+      "3000": "49b91838:d8f945c9"
     },
     "test:mmc3_test_2/rom_singles/1-clocking.nes": {
       "mapper": 4,
@@ -836,9 +836,9 @@
     },
     "test:mmc3_test_2/rom_singles/6-MMC3_alt.nes": {
       "mapper": 4,
-      "600": "716c6c95:4cc671ea",
-      "1800": "716c6c95:4cc671ea",
-      "3000": "716c6c95:4cc671ea"
+      "600": "2b6ba236:c446b670",
+      "1800": "2b6ba236:c446b670",
+      "3000": "2b6ba236:c446b670"
     },
     "test:mmc5test/mmc5test.nes": {
       "mapper": 5,

@@ -3,8 +3,20 @@
 /// <summary>MMC3 (TxROM) with A12-filtered scanline IRQ counter.</summary>
 public class Mapper004 : BankedMapper
 {
-    /// <summary>true = Sharp/"new" behavior (IRQ whenever counter is 0 after a clock); false = NEC/"old" (auto-selected for NES 2.0 submapper 4 = MMC3A; test ROM 6-MMC3_alt needs it).</summary>
+    /// <summary>
+    /// IRQ counter revision. true = "new" (Sharp MMC3B/MMC3C, NES 2.0 submapper 0): an IRQ whenever the counter is 0 after a clock, so
+    /// latch $00 gives an IRQ on every scanline. false = "old"/alternate (Sharp MMC3A, all NEC MMC3s, NES 2.0 submapper 4; also the MMC6,
+    /// see <see cref="Mmc6"/>): only a 1-&gt;0 transition fires, by decrement or by a $C001-requested reload; an automatic reload of a
+    /// counter that was already 0 does not, so latch $00 gives a single IRQ. Chosen at load by <see cref="UsesOldIrq"/>.
+    /// </summary>
     public bool NewIrqBehavior = true;
+
+    /// <summary>
+    /// Old (MMC3A/NEC) IRQ behaviour for this cartridge: NES 2.0 submapper 4, or a game-database match whose chip column says MMC3A
+    /// (as Mesen 2 does: the NES 2.0 database records the chip of dumped Famicom/NES carts even where it leaves the submapper at 0).
+    /// </summary>
+    public static bool UsesOldIrq(Cartridge cart)
+        => cart.SubMapper == 4 || (cart.DbMatch?.Chip.StartsWith("MMC3A", StringComparison.OrdinalIgnoreCase) ?? false);
 
     protected readonly int[] _r = new int[8];
     protected int _sel;
@@ -16,7 +28,7 @@ public class Mapper004 : BankedMapper
     /// <summary>CPU cycle (Nes.CycleCount) at which A12 last went low.</summary>
     long _a12LowCycle = -100;
 
-    public Mapper004(Nes nes, Cartridge cart) : base(nes, cart) { NewIrqBehavior = cart.SubMapper != 4; Init(); }
+    public Mapper004(Nes nes, Cartridge cart) : base(nes, cart) { NewIrqBehavior = !UsesOldIrq(cart); Init(); }
     public override string Name => "MMC3 (TxROM)";
     public override bool Irq => _irq;
 

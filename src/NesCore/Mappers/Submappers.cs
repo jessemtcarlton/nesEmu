@@ -5,12 +5,15 @@ namespace NesCore.Mappers;
 /// 512-byte halves with separate read/write enables in $A001 (bit 7/6: $7200-$73FF read/write, bit 5/4: $7000-$71FF read/write).
 /// $8000 bit 5 enables the RAM; while it is clear $A001 is held at 0 (writes ignored). Neither half readable: $7000-$7FFF is open bus;
 /// one half readable: the other reads 0. Writes need the half's read enable too. $6000-$6FFF is open bus.
+/// IRQ counter: the old (MMC3A-like) behaviour, an automatic reload to 0 does not fire (blargg's mmc3_test 6-MMC6, written against a
+/// real MMC6 cart, fails #3 otherwise; the NESdev MMC3 page notes the MMC6 shows NEC behaviour, single IRQ on reload value $00).
+/// The two behaviours differ only while the latch holds 0 (StarTropics 1/2: unchanged RAM+screen hashes in the regression baseline).
 /// </summary>
 public sealed class Mmc6 : Mapper004
 {
     int _protect;
 
-    public Mmc6(Nes nes, Cartridge cart) : base(nes, cart) { PrgRam = new byte[0x400]; }
+    public Mmc6(Nes nes, Cartridge cart) : base(nes, cart) { PrgRam = new byte[0x400]; NewIrqBehavior = false; }
     public override string Name => "MMC6 (HKROM)";
 
     bool RamEnabled => (_sel & 0x20) != 0;
