@@ -384,9 +384,10 @@ public sealed partial class GbApu
                 if (c == 0) TriggerSweep();
                 break;
             case 2:
-                if (!_gb.IsCgbHardware && _on[2] && _waveReadAgo == 0) CorruptWaveRam();
+                if (!_gb.IsCgbHardware && _on[2] && _divider[2] == 2047) CorruptWaveRam(); // the read would come with the next wave clock
                 _divider[2] = _period[2] - WaveTriggerDelay;
                 _wavePos = 0;
+                _waveByteIndex = 0;
                 break;
             case 3:
                 TriggerEnvelope(3);

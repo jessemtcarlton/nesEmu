@@ -75,7 +75,7 @@ public sealed partial class GbPpu
     /// <summary>
     /// Dots an object fetch stalls the pixel output (Pan Docs "OBJ penalty algorithm"): 6 for the object's tile, plus, for the
     /// first object in a given BG or window tile, the wait for the BG fetch of that tile to finish (5 minus the object's pixel
-    /// position in the tile, if positive). An object at X = 0 always costs 11.
+    /// position in the tile, if positive). The first object at X = 0 costs 11 whatever SCX is.
     /// </summary>
     int ObjectPenalty(int x)
     {
@@ -83,8 +83,8 @@ public sealed partial class GbPpu
         int tile = (pos + 256) >> 3;
         bool first = tile != _lastObjTile;
         _lastObjTile = tile;
-        if (x == 0) return 11;
-        return 6 + (first ? Math.Max(0, 5 - (pos & 7)) : 0);
+        if (!first) return 6;
+        return x == 0 ? 11 : 6 + Math.Max(0, 5 - (pos & 7)); // further objects at X = 0 cost 6 (Mooneye intr_2_mode0_timing_sprites)
     }
 
     /// <summary>The tile (in BG or window tile-grid units) the last fetched object started in.</summary>

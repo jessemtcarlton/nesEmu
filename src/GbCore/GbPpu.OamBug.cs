@@ -8,10 +8,11 @@ namespace GbCore;
 public sealed partial class GbPpu
 {
     /// <summary>The PPU is scanning OAM, so an OAM access now corrupts a row.</summary>
-    public bool OamBugRowActive => LcdOn && _line < Height && _dot < 80 && !_firstLine;
+    public bool OamBugRowActive => LcdOn && _line < Height && _dot < 76 && !_firstLine;
 
-    /// <summary>The OAM row (0-19) the scan reads in the current M-cycle.</summary>
-    int OamBugRow => _dot >> 2;
+    /// <summary>The OAM row (1-19) the scan reads in the current M-cycle: the scan is one row ahead of the dot count, so the
+    /// first M-cycle of a line corrupts row 1 and the 19th the last row (blargg oam_bug 4-scanline_timing).</summary>
+    int OamBugRow => (_dot >> 2) + 1;
 
     ushort Word(int row, int w) => (ushort)(Oam[row * 8 + w * 2] | Oam[row * 8 + w * 2 + 1] << 8);
 

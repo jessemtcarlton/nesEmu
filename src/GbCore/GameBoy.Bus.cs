@@ -125,12 +125,12 @@ public sealed partial class GameBoy
             case 0xFF4A: return Ppu.Wy;
             case 0xFF4B: return Ppu.Wx;
             case 0xFF4D: return CgbMode ? (byte)(0x7E | (_doubleSpeed ? 0x80 : 0) | (_speedArmed ? 1 : 0)) : (byte)0xFF;
-            case 0xFF4F: return CgbMode ? (byte)(0xFE | Ppu.Vbk) : (byte)0xFF;
+            case 0xFF4F: return _cgbHardware ? (byte)(0xFE | Ppu.Vbk) : (byte)0xFF; // readable in compatibility mode too (Mooneye boot_hwio-C)
             case 0xFF55: return CgbMode ? ReadHdma5() : (byte)0xFF;
             case 0xFF56: return CgbMode ? (byte)(0x3C | (_rp & 0xC1) | 2) : (byte)0xFF; // bit 1 = 1: no infrared light received
-            case 0xFF68: return CgbMode ? (byte)(Ppu.Bcps | 0x40) : (byte)0xFF;
+            case 0xFF68: return _cgbHardware ? (byte)(Ppu.Bcps | 0x40) : (byte)0xFF;
             case 0xFF69: return CgbMode ? Ppu.ReadBgpd() : (byte)0xFF;
-            case 0xFF6A: return CgbMode ? (byte)(Ppu.Ocps | 0x40) : (byte)0xFF;
+            case 0xFF6A: return _cgbHardware ? (byte)(Ppu.Ocps | 0x40) : (byte)0xFF;
             case 0xFF6B: return CgbMode ? Ppu.ReadObpd() : (byte)0xFF;
             case 0xFF6C: return CgbMode ? (byte)(0xFE | Ppu.Opri) : (byte)0xFF;
             case 0xFF70: return CgbMode ? (byte)(0xF8 | _wramBank) : (byte)0xFF;

@@ -40,7 +40,7 @@ public sealed partial class GameBoy
         }
 
         IF = 0xE1;
-        _joypadSelect = 0; // JOYP reads CF after the boot ROM (Mooneye boot_hwio)
+        _joypadSelect = _cgbHardware ? (byte)0x30 : (byte)0; // JOYP reads CF on DMG, FF on CGB (Mooneye boot_hwio)
         Serial.Sc = 0;
         Timer.Tac = 0xF8;
 
@@ -67,6 +67,8 @@ public sealed partial class GameBoy
             // CGB games: BG palettes faded to white by the boot ROM, OBJ palettes left as they power up
             for (int i = 0; i < 64; i++) Ppu.BgPalette[i] = 0xFF;
             if (_dmgCompat) GbCompatPalettes.Apply(Ppu);
+            // the palette index registers where the boot ROM's palette writes left them (Mooneye boot_hwio-C)
+            Ppu.Bcps = 0x88; Ppu.Ocps = 0x90;
         }
         Ppu.SetPostBootPosition();
     }
