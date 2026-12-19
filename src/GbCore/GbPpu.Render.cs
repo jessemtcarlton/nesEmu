@@ -14,6 +14,22 @@ public sealed partial class GbPpu
 {
     const uint White = 0xFFFFFFFFu;
 
+    /// <summary>The tile (in BG or window tile-grid units) the last fetched object started in.</summary>
+    int _lastObjTile;
+
+    /// <summary>Row within the tile being fetched.</summary>
+    int _fetchRow;
+
+    /// <summary>Dots between a pixel leaving the FIFO and its colour being looked up.</summary>
+    const int LcdDelay = 6;
+    /// <summary>Pixels on their way to the LCD: colour entries, screen x, dots left.</summary>
+    readonly byte[] _lcdBg = new byte[8], _lcdOb = new byte[8], _lcdX = new byte[8], _lcdDue = new byte[8];
+    int _lcdHead, _lcdCount;
+
+    /// <summary>DMG: in the dot a palette register is written, the pixel being coloured sees the old and new value ORed
+    /// (Mealybug m3_bgp_change); -1 = no write this dot.</summary>
+    int _glitchBgp = -1, _glitchObp0 = -1, _glitchObp1 = -1;
+
     /// <summary>The four DMG shades (colour 0 = lightest), ARGB. A host setting, not console state.</summary>
     [NonState] public uint[] DmgShades = (uint[])Greyscale.Clone();
 
@@ -24,7 +40,6 @@ public sealed partial class GbPpu
 
     void StartTransfer()
     {
-        if (_firstLine) { _statMode = 3; }
         _statMode = 3;
         _inTransfer = true;
         _bgCount = 0; _bgHead = 0;
@@ -87,9 +102,6 @@ public sealed partial class GbPpu
         return x == 0 ? 11 : 6 + Math.Max(0, 5 - (pos & 7)); // further objects at X = 0 cost 6 (Mooneye intr_2_mode0_timing_sprites)
     }
 
-    /// <summary>The tile (in BG or window tile-grid units) the last fetched object started in.</summary>
-    int _lastObjTile;
-
     bool WindowWanted() => (Lcdc & 0x20) != 0 && _wyMatched && Wx <= 166 && (_gb.CgbMode || (Lcdc & 1) != 0);
 
     void StartWindow()
@@ -138,8 +150,6 @@ public sealed partial class GbPpu
             default: TryPush(); break;
         }
     }
-
-    int _fetchRow;
 
     void FetchTileNumber()
     {
@@ -236,12 +246,6 @@ public sealed partial class GbPpu
         _x++;
     }
 
-    /// <summary>Dots between a pixel leaving the FIFO and its colour being looked up.</summary>
-    const int LcdDelay = 6;
-    /// <summary>Pixels on their way to the LCD: colour entries, screen x, dots left.</summary>
-    readonly byte[] _lcdBg = new byte[8], _lcdOb = new byte[8], _lcdX = new byte[8], _lcdDue = new byte[8];
-    int _lcdHead, _lcdCount;
-
     /// <summary>One dot of the pixels on their way to the LCD.</summary>
     void LcdDot()
     {
@@ -255,10 +259,6 @@ public sealed partial class GbPpu
         }
         _glitchBgp = _glitchObp0 = _glitchObp1 = -1;
     }
-
-    /// <summary>DMG: in the dot a palette register is written, the pixel being coloured sees the old and new value ORed
-    /// (Mealybug m3_bgp_change); -1 = no write this dot.</summary>
-    int _glitchBgp = -1, _glitchObp0 = -1, _glitchObp1 = -1;
 
     /// <summary>Palette register writes (BGP, OBP0, OBP1).</summary>
     public void WriteBgp(byte v)
