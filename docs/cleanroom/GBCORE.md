@@ -1,0 +1,25 @@
+# GbCore provenance
+
+`src/GbCore` (the Game Boy / Game Boy Color core) was written from public hardware documentation and test-ROM sources only. No
+emulator source code was read (SameBoy, Gambatte, mGBA, BGB, the Mooneye-GB emulator crates, Mesen, binjgb or any other), and
+pages that quote emulator code were skipped.
+
+Documents used:
+
+- **Pan Docs** (gbdev.io/pandocs, the markdown sources): memory map, hardware register list, CPU registers and flags,
+  instruction set, interrupts and interrupt sources, HALT, timer and divider registers with "Timer obscure behaviour", serial
+  transfer, joypad, LCDC, STAT, rendering, pixel FIFO, scrolling, window, tile data and maps, OAM, OAM DMA, VRAM DMA, palettes,
+  CGB registers, OAM corruption bug, audio overview, audio registers, audio details, the cartridge header, MBCs (no MBC, MBC1,
+  MBC2, MBC3, MBC5), power-up sequence, reducing power consumption (STOP).
+- **Game Boy: Complete Technical Reference** (Gekkio, gbctr.pdf): SM83 instruction timing per M-cycle, interrupt dispatch,
+  OAM DMA timing and bus conflicts, MBC behaviour.
+- **The Cycle-Accurate Game Boy Docs** (AntonioND, TCAGBD.pdf): STAT/LY/LYC timing tables per model, timer edge cases, initial
+  divider values, speed switch, LCD on/off.
+- **gb-opcodes** (gbdev.io/gb-opcodes, Opcodes.json): opcode table, lengths and cycle counts.
+- **Test ROM sources and READMEs** (test code, not emulators): Mooneye Test Suite (`.s` sources and their descriptions),
+  blargg's test READMEs, dmg-acid2 / cgb-acid2 and Mealybug Tearoom READMEs. Timing constants that the documents leave open
+  (for example the wave channel's start delay) were set from test results.
+
+Not used: the CGB boot ROM's title-checksum palette table (Pan Docs points to a boot ROM disassembly and to an emulator's boot
+ROM reimplementation; the third suggested source, TCRF, could not be read). DMG games on a CGB therefore all get palette ID 0,
+whose colours were read off dmg-acid2's CGB reference picture (`GbCompatPalettes.cs`).

@@ -19,6 +19,8 @@ using NesCore;
 //   NesTest tvframetest [--out dir] [--rom file] [--frames n]       (TV frames for the CRT filter: layout, alpha, cache, previews)
 //   NesTest pal60test [palRom] [ntscRom] [--seconds N]             ("Run 50 Hz games at 60 Hz": rates, lock, identity, audio)
 //   NesTest slowdowntest [romDir] [--frames N]                    ("Reduce slowdown": identity when off, lag frames, audio, blocking)
+//   NesTest gbtest [--root <dir with testroms/>] [--only <text>] [--verbose]   (Game Boy core: test ROMs in testroms/gb, states, determinism)
+//   NesTest gbframes <rom> [frames] [--model dmg|cgb]; gbshot <rom> <frames> <out.png>   (Game Boy speed, screenshot)
 //   NesTest scoreboard [--root <dir with testroms/>] [--mesen <Mesen.exe>] [--out md]   (docs/accuracy/scoreboard.md, see Scoreboard.cs)
 //   NesTest coretest                                               (system-neutral services on a non-NES test core, CoreTest.cs)
 
@@ -105,6 +107,9 @@ return args.Length == 0 ? Usage() : args[0] switch
     "frontendtest" => FrontendTest.Run(args),
     "nsftest" => NsfTest.Run(args),
     "nsfprobe" => NsfTest.Probe(args),
+    "gbtest" => GbTest.Run(args),
+    "gbframes" => GbTest.Frames(args),
+    "gbshot" => GbTest.Shot(args),
     "testsuite" => TestSuite.Run(args, (rom, frames) => RunBlargg(rom, frames, null)),
     "scoreboard" => Scoreboard.Run(args, (rom, frames) => RunBlargg(rom, frames, null)),
     "mesenshot" => Scoreboard.MesenShot(args),

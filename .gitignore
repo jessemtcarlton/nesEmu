@@ -7,3 +7,6 @@ bin/
 obj/
 testroms/*
 !testroms/SOURCES.md
+!testroms/gb/
+testroms/gb/*
+!testroms/gb/README.md
