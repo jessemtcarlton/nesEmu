@@ -24,6 +24,8 @@ using NesCore;
 //   NesTest gbframes <rom> [frames] [--model dmg|cgb]; gbshot <rom> <frames> <out.png>   (Game Boy speed, screenshot)
 //   NesTest scoreboard [--root <dir with testroms/>] [--mesen <Mesen.exe>] [--out md]   (docs/accuracy/scoreboard.md, see Scoreboard.cs)
 //   NesTest coretest                                               (system-neutral services on a non-NES test core, CoreTest.cs)
+//   NesTest compat <dir|rom|@list>... [--seconds 60] [--jobs N] [--csv f] [--md f] [--shots dir]   (library sweep, NES and Game Boy, CompatTest.cs)
+//   NesTest baseline record|check <file.json> [--set <folder under --roms>] ...   (regression hashes, Baseline.cs; baselines/*.json)
 
 Limits.Init();
 

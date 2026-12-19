@@ -434,6 +434,10 @@ and our native power-on alignment (same hash functions as `diff`). ROMs are name
 
     NesTest baseline check  tools/NesTest/baselines/testroms.json [--testroms dir]   # 290 test ROMs (nes-test-roms), ~2 min on 24 cores
     NesTest baseline check  tools/NesTest/baselines/library.json  [--lib dir]        # 300 games, ~3 min, local only
+    NesTest baseline check  tools/NesTest/baselines/gb-library.json  [--roms dir]    # No-Intro Game Boy set, local only
+    NesTest baseline check  tools/NesTest/baselines/gbc-library.json [--roms dir]    # No-Intro Game Boy Color set, local only
+    NesTest baseline check  tools/NesTest/baselines/nes-set.json     [--roms dir]    # No-Intro NES (headered) set, local only
+    NesTest baseline record <file.json> --set "Nintendo - Game Boy"                  # a new baseline of every game in one set folder
     NesTest baseline record <file.json> [--list roms.txt] [--frames 600,1800,3000]   # (re)record; without --list re-records the same ROMs
     NesTest baseline pick   roms.txt [--count 300]     # choose a mapper-diverse game list from the library
     NesTest baseline testlist roms.txt                  # every .nes under the test ROM root
@@ -445,6 +449,12 @@ the new JSON along with the change (the diff of the JSON shows which ROMs moved)
 * `tools/NesTest/baselines/testroms.txt/.json`: all 290 `.nes` files of
   [christopherpow/nes-test-roms](https://github.com/christopherpow/nes-test-roms) at commit `95d8f621`, which is also the layout of the
   local `testroms/` folder (one ROM, `other/LINUSMUS.NES`, is not an iNES file and is recorded as an expected load error).
+* `tools/NesTest/baselines/gb-library.json`, `gbc-library.json`, `nes-set.json`: every game of the No-Intro folders
+  `Nintendo - Game Boy`, `Nintendo - Game Boy Color` and `Nintendo - Nintendo Entertainment System (Headered)`, named
+  `set:<folder>/<file>.zip` under the ROM-set root (`--roms`, `NES_ROMSETS`, default `X:\Emulators\Roms`). Entries hold the
+  system (`GB`/`GBC` by the model the header asks for, or the NES mapper) and `crc`, the CRC32 of the ROM without an iNES header, so a
+  file replaced by another dump is reported as "ROM file differs" rather than as a behaviour change; no ROM data is stored. Game Boy
+  hashes are of WRAM + HRAM (+ the Color's banks 2-7) and the ARGB picture after frame k, no boot ROM, model Auto.
 * `tools/NesTest/baselines/library.txt/.json`: 300 games chosen by `baseline pick`: at least one game for each of the 100 mappers we
   support that occur in the library (top-level zips first, then GoodNES `[!]` dumps from
   `[NES] - GoodNES V3.23b\AlphaSorted` for mappers the top level lacks), the rest filled round-robin across mappers.

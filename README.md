@@ -55,6 +55,8 @@ Per-ROM results against MesenCE and the TASVideos accuracy table: [docs/accuracy
     dotnet run --project tools/NesTest -c Release -- rewindtest <rom>...   # rewind K frames, replay, compare every frame hash + rewound pictures
     dotnet run --project tools/NesTest -c Release -- baseline check tools/NesTest/baselines/testroms.json   # regression: RAM+screen hashes at frames 600/1800/3000 (also run by CI)
     dotnet run --project tools/NesTest -c Release -- baseline check tools/NesTest/baselines/library.json    # same over ~300 games of the local library (--lib <dir>)
+    dotnet run --project tools/NesTest -c Release -- baseline check tools/NesTest/baselines/gb-library.json --jobs 3    # the No-Intro Game Boy set (also gbc-library.json, nes-set.json; --roms <dir>)
+    dotnet run --project tools/NesTest -c Release -- compat <folder> --jobs 3 --csv out.csv --md out.md   # 60 s of every game (NES, GB, GBC): load errors, crashes, hangs, blank/frozen pictures, audio
     dotnet run --project tools/NesTest -c Release -- diff <dir|roms> --mesen <Mesen.exe> [--frames N]      # differential test against Mesen 2
 
 Differential testing against Mesen 2 and the regression baselines are described in [docs/accuracy/mesen-diff.md](docs/accuracy/mesen-diff.md).

@@ -2,31 +2,42 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using GbCore;
 using NesCore;
+using NesCore.Library;
+using NesCore.Systems;
 
 /// <summary>
-/// Regression baseline: per-ROM hashes of CPU RAM + screen color indices at fixed frames under the diff harness's scripted input.
-///   NesTest baseline record &lt;baseline.json&gt; [--list roms.txt] [--frames 600,1800,3000] [--lib dir] [--testroms dir] [--jobs N]
-///   NesTest baseline check  &lt;baseline.json&gt; [--lib dir] [--testroms dir] [--jobs N] [--only lib|test]
+/// Regression baseline: per-ROM hashes of work RAM + picture at fixed frames under the diff harness's scripted input.
+///   NesTest baseline record &lt;baseline.json&gt; [--list roms.txt | --set &lt;folder under the ROM-set root&gt;] [--frames 600,1800,3000]
+///                           [--lib dir] [--testroms dir] [--roms dir] [--jobs N]
+///   NesTest baseline check  &lt;baseline.json&gt; [--lib dir] [--testroms dir] [--roms dir] [--jobs N] [--only lib|test|set]
 ///   NesTest baseline pick   &lt;roms.txt&gt; [--count 300] [--lib dir]        (choose a mapper-diverse game list from the library)
 ///   NesTest baseline testlist &lt;roms.txt&gt; [--testroms dir]                  (every .nes under the test ROM root)
-/// ROMs are named "lib:&lt;path relative to the library root&gt;" or "test:&lt;path relative to the test ROM root&gt;". Roots default to
-/// $NES_LIB or the local library, and $NES_TESTROMS or ./testroms. ROMs whose file is missing are reported and skipped (CI has no
-/// library). check exits 1 when any present ROM's hashes changed (or it now fails to load / loaded before).
+/// ROMs are named "lib:&lt;path relative to the library root&gt;", "test:&lt;path relative to the test ROM root&gt;" or
+/// "set:&lt;path relative to the ROM-set root&gt;" (the per-system No-Intro folders, e.g. "set:Nintendo - Game Boy/Tetris (World).zip").
+/// Roots default to $NES_LIB or the local library, $NES_TESTROMS or ./testroms, and $NES_ROMSETS or X:\Emulators\Roms. ROMs whose
+/// file is missing are reported and skipped (CI has no library). NES entries keep the mapper; Game Boy entries the system ("GB" or
+/// "GBC", by the model Auto picks) and hash work RAM (+ HRAM, + the Color's other banks) and the ARGB picture. Every entry made
+/// since the set baselines also has "crc" (CRC32 of the ROM image without an iNES header), so a ROM file replaced by another dump
+/// under the same name is reported as such instead of as a behaviour change. check exits 1 when any present ROM's hashes changed
+/// (or it now fails to load / loaded before).
 /// </summary>
 static class Baseline
 {
     const string DefaultLib = @"X:\Emulators\Console\NES\Roms";
+    const string DefaultSets = @"X:\Emulators\Roms";
 
     sealed class Roots
     {
         public string Lib = Environment.GetEnvironmentVariable("NES_LIB") ?? DefaultLib;
         public string Test = Environment.GetEnvironmentVariable("NES_TESTROMS") ?? "testroms";
+        public string Sets = Environment.GetEnvironmentVariable("NES_ROMSETS") ?? DefaultSets;
         public string? Resolve(string id)
         {
             int c = id.IndexOf(':');
             if (c < 0) return null;
-            string root = id[..c] switch { "lib" => Lib, "test" => Test, _ => "" };
+            string root = id[..c] switch { "lib" => Lib, "test" => Test, "set" => Sets, _ => "" };
             return root.Length == 0 ? null : Path.Combine(root, id[(c + 1)..].Replace('/', Path.DirectorySeparatorChar));
         }
     }
@@ -36,7 +47,7 @@ static class Baseline
         if (a.Length < 3) { Console.WriteLine("usage: baseline record|check|pick|testlist <file> [options]"); return 2; }
         string cmd = a[1], file = a[2];
         var roots = new Roots();
-        string? list = null, only = null; int[] frames = { 600, 1800, 3000 }; int jobs = Environment.ProcessorCount, count = 300;
+        string? list = null, only = null, set = null; int[] frames = { 600, 1800, 3000 }; int jobs = Environment.ProcessorCount, count = 300;
         for (int i = 3; i < a.Length; i++)
         {
             switch (a[i])
@@ -45,6 +56,8 @@ static class Baseline
                 case "--frames": frames = a[++i].Split(',').Select(int.Parse).OrderBy(x => x).ToArray(); break;
                 case "--lib": roots.Lib = a[++i]; break;
                 case "--testroms": roots.Test = a[++i]; break;
+                case "--roms": roots.Sets = a[++i]; break;
+                case "--set": set = a[++i]; break;
                 case "--jobs": jobs = int.Parse(a[++i]); break;
                 case "--count": count = int.Parse(a[++i]); break;
                 case "--only": only = a[++i]; break;
@@ -52,7 +65,7 @@ static class Baseline
         }
         return cmd switch
         {
-            "record" => Record(file, list, frames, roots, jobs),
+            "record" => Record(file, list, set, frames, roots, jobs),
             "check" => Check(file, roots, jobs, only),
             "pick" => Pick(file, roots, count, jobs),
             "testlist" => TestList(file, roots),
@@ -60,24 +73,60 @@ static class Baseline
         };
     }
 
-    /// <summary>Hashes at the requested frames ("ramhash:screenhash" per frame) or "error: ..." when the ROM does not load/run.</summary>
-    static (int mapper, Dictionary<int, string> h, string? err) Hash(string path, int[] frames)
+    /// <summary>One ROM's run: the system ("NES" with its mapper, "GB" / "GBC"), the ROM's CRC32, the hashes at the requested frames
+    /// ("ramhash:screenhash" per frame), or "error: ..." when the ROM does not load/run.</summary>
+    sealed record RomRun(string System, int Mapper, uint Crc, Dictionary<int, string> H, string? Err);
+
+    static RomRun Hash(string path, int[] frames)
     {
         try
         {
+            if (RomFiles.IsGameBoy(RomFiles.Detect(path))) return HashGb(path, frames);
             int n = frames.Max();
             var input = new byte[n + 2];
             for (int f = 0; f < input.Length; f++) input[f] = DiffTest.DefaultInput(f);
             var r = DiffTest.RunOurs(path, null, input, n, only: frames.ToHashSet());
-            return (r.Mapper, frames.ToDictionary(f => f, f => $"{r.Ram[f]:x8}:{r.Scr[f]:x8}"), null);
+            return new("NES", r.Mapper, r.Crc, frames.ToDictionary(f => f, f => $"{r.Ram[f]:x8}:{r.Scr[f]:x8}"), null);
         }
-        catch (Exception ex) { return (-1, new(), ex.GetType().Name + ": " + ex.Message); }
+        catch (Exception ex) { return new("", -1, 0, new(), ex.GetType().Name + ": " + ex.Message); }
     }
 
-    static int Record(string file, string? list, int[] frames, Roots roots, int jobs)
+    /// <summary>Game Boy run: model by the header (Auto), no boot ROM, <see cref="DiffTest.DefaultInput"/> on the joypad (same bit
+    /// order as the NES pad); hashes after frame k's <see cref="GameBoy.RunFrame"/> (frames counted from 1 like the NES runs).</summary>
+    static RomRun HashGb(string path, int[] frames)
+    {
+        var file = GbRomFile.Read(File.ReadAllBytes(path), path);
+        var gb = new GameBoy { RequestedModel = GbModel.Auto };
+        gb.Apu.DiscardOutput = true;
+        gb.Load(file.Image, null);
+        var h = new Dictionary<int, string>();
+        int n = frames.Max();
+        for (int f = 1; f <= n; f++)
+        {
+            gb.SetButtons(DiffTest.DefaultInput(f - 1));
+            gb.RunFrame();
+            if (!frames.Contains(f)) continue;
+            uint ram = DiffTest.FnvBasis;
+            foreach (var m in gb.Memory)
+                if (m.Name is "wram" or "wram-banks" or "hram")
+                    for (int i = 0; i < m.Size; i++) ram = (ram ^ m.Peek(i)) * DiffTest.FnvPrime;
+            uint scr = DiffTest.FnvBasis;
+            foreach (var px in gb.FrameBuffer) scr = (scr ^ px) * DiffTest.FnvPrime;
+            h[f] = $"{ram:x8}:{scr:x8}";
+        }
+        return new(gb.RunningSystem == ConsoleSystem.GameBoyColor ? "GBC" : "GB", -1, gb.RomCrc, h, null);
+    }
+
+    static int Record(string file, string? list, string? set, int[] frames, Roots roots, int jobs)
     {
         List<string> ids;
         if (list != null) ids = File.ReadAllLines(list).Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith('#')).Distinct().ToList();
+        else if (set != null)
+        {
+            string dir = Path.Combine(roots.Sets, set);
+            if (!Directory.Exists(dir)) { Console.WriteLine($"record: {dir} not found"); return 2; }
+            ids = Directory.EnumerateFiles(dir).Where(RomIndex.IsRom).Select(p => "set:" + Path.GetRelativePath(roots.Sets, p).Replace('\\', '/')).ToList();
+        }
         else if (File.Exists(file)) ids = JsonNode.Parse(File.ReadAllText(file))!["roms"]!.AsObject().Select(kv => kv.Key).ToList();
         else { Console.WriteLine("record: --list required for a new baseline"); return 2; }
         var res = new ConcurrentDictionary<string, JsonObject>();
@@ -87,17 +136,22 @@ static class Baseline
         {
             var p = roots.Resolve(id);
             if (p == null || !File.Exists(p)) { Interlocked.Increment(ref missing); Console.WriteLine($"missing {id}"); return; }
-            var (m, h, err) = Hash(p, frames);
+            var r = Hash(p, frames);
             var o = new JsonObject();
-            if (err != null) o["error"] = err;
-            else { o["mapper"] = m; foreach (var (f, v) in h) o[f.ToString()] = v; }
+            if (r.Err != null) o["error"] = r.Err;
+            else
+            {
+                if (r.System == "NES") o["mapper"] = r.Mapper; else o["system"] = r.System;
+                if (id.StartsWith("set:", StringComparison.Ordinal)) o["crc"] = r.Crc.ToString("x8", System.Globalization.CultureInfo.InvariantCulture);
+                foreach (var (f, v) in r.H) o[f.ToString()] = v;
+            }
             res[id] = o;
         });
         var roms = new JsonObject();
         foreach (var id in ids.Where(res.ContainsKey).OrderBy(x => x, StringComparer.Ordinal)) roms[id] = res[id];
         var root = new JsonObject
         {
-            ["comment"] = "NesTest baseline: FNV-1a of CPU RAM and of the 9-bit screen color indices at scanline 240 dot 0 of each listed frame, DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+            ["comment"] = "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
             ["frames"] = new JsonArray(frames.Select(f => (JsonNode)f).ToArray()),
             ["roms"] = roms,
         };
@@ -119,10 +173,14 @@ static class Baseline
             var (id, exp) = e;
             var p = roots.Resolve(id);
             if (p == null || !File.Exists(p)) { Interlocked.Increment(ref missing); return; }
-            var (_, h, err) = Hash(p, frames);
+            var r = Hash(p, frames);
+            var (h, err) = (r.H, r.Err);
             string? diff = null;
             string? expErr = (string?)exp["error"];
-            if (err != null || expErr != null) { if (err != expErr) diff = $"error was '{expErr}' now '{err}'"; }
+            string? expCrc = (string?)exp["crc"];
+            if (expCrc != null && err == null && expCrc != r.Crc.ToString("x8", System.Globalization.CultureInfo.InvariantCulture))
+                diff = $"ROM file differs from the recorded one (crc {expCrc}, now {r.Crc:x8}): re-record this entry";
+            else if (err != null || expErr != null) { if (err != expErr) diff = $"error was '{expErr}' now '{err}'"; }
             else
             {
                 var bad = frames.Where(f => (string?)exp[f.ToString()] != h[f]).ToList();
