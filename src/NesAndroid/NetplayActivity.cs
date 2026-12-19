@@ -126,7 +126,7 @@ public class NetplayActivity : Activity
         var h = DebugHub.Host;
         var np = h?.Netplay;
         bool connected = np != null;
-        _hostBtn.Alpha = _host ? 1f : 0.5f; _joinBtn.Alpha = _host ? 0.5f : 1f;
+        _hostBtn.Alpha = _host ? 1f : 0.8f; _joinBtn.Alpha = _host ? 0.8f : 1f; // the other choice is still tappable: kept readable
         _addr.Visibility = _host ? ViewStates.Gone : ViewStates.Visible;
         _port.Visibility = _host ? ViewStates.Visible : ViewStates.Gone;
         _delayBtn.Visibility = _modeBtn.Visibility = _playersBtn.Visibility = _host ? ViewStates.Visible : ViewStates.Gone;

@@ -739,7 +739,7 @@ public class LibraryActivity : Activity
             else view = convertView;
 
             vh.Name.Text = (a.IsFav(e) ? "★ " : "") + e.Title + (e.Patch != null ? "  Patched: " + e.Patch.PatchFile : e.Rom != null && e.Rom.Tags.Length > 0 ? "  " + e.Rom.Tags : "");
-            view.Alpha = e.Problem != null ? 0.45f : 1f;
+            view.Alpha = e.Problem != null ? NesCore.Branding.Theme.DisabledAlpha : 1f;
             var parts = new List<string>();
             if (e.Rom != null)
             {

@@ -32,6 +32,12 @@ static partial class Theme
 {
     public static readonly Color Void = C(Brand.Void), Night = C(Brand.Night), Raised = C(Brand.Raised), Rim = C(Brand.Rim);
     public static readonly Color Ink = C(Brand.Ink), Dim = C(Brand.Dim), Cyan = C(Brand.Cyan), Magenta = C(Brand.Magenta);
+    /// <summary>Disabled text and inactive marks (readable: 4.5:1 on panels and buttons).</summary>
+    public static readonly Color Muted = C(Brand.Muted);
+    /// <summary>Outline of a control with nothing else marking its edge (3:1).</summary>
+    public static readonly Color Edge = C(Brand.Edge);
+    /// <summary>Selected row in a focused list / in a list without the focus (Ink text on both).</summary>
+    public static readonly Color Selection = C(Brand.Selection), SelectionIdle = C(Brand.SelectionIdle);
     public static readonly Color Orange = C(Brand.Orange), Amber = C(Brand.Amber), Hot = C(Brand.Hot), Red = C(Brand.Red), Green = C(Brand.Green);
     /// <summary>A button waiting for input (amber tint on Raised; text stays Ink).</summary>
     public static readonly Color Waiting = C(Brand.Mix(Brand.Raised, Brand.Amber, 0.35f));
@@ -153,7 +159,7 @@ static partial class Theme
                 break;
             case Button b:
                 b.FlatStyle = FlatStyle.Flat;
-                b.FlatAppearance.BorderColor = Rim;
+                b.FlatAppearance.BorderColor = Edge; // Raised on Night alone is too faint to show where the button is
                 b.FlatAppearance.MouseOverBackColor = Hover;
                 b.FlatAppearance.MouseDownBackColor = Rim;
                 b.BackColor = Raised;
@@ -178,11 +184,14 @@ static partial class Theme
                 DarkControlTheme(c, "DarkMode_Explorer", "DarkMode_ItemsView");
                 if (!lv.OwnerDraw && lv.View == View.Details)
                 {
-                    // only the column headers are drawn here (Dim caps on Night); rows keep the list's own drawing
+                    // column headers (Dim on Night) and rows are drawn here: Windows' dark list theme draws a selected row in
+                    // a list without the focus as grey on grey. Lists with check boxes or icons keep the list's own drawing.
                     lv.OwnerDraw = true;
-                    lv.DrawItem += (_, e) => e.DrawDefault = true;
-                    lv.DrawSubItem += (_, e) => e.DrawDefault = true;
+                    lv.DrawItem += (_, e) => e.DrawDefault = OwnRows(lv) == false;
+                    lv.DrawSubItem += DrawRow;
                     lv.DrawColumnHeader += DrawHeader;
+                    lv.GotFocus += (_, _) => lv.Invalidate(); // the selection's colour follows the focus
+                    lv.LostFocus += (_, _) => lv.Invalidate();
                 }
                 break;
             case TreeView tv:
@@ -270,6 +279,44 @@ static partial class Theme
         }
         TextRenderer.DrawText(e.Graphics, tc.TabPages[e.Index].Text, e.Font ?? UiFont, r, on ? Ink : Dim,
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+    }
+
+    /// <summary>Rows are drawn by <see cref="DrawRow"/> (no check boxes or icons, which the list draws better itself).</summary>
+    static bool OwnRows(ListView lv) => !lv.CheckBoxes && lv.SmallImageList == null && lv.StateImageList == null;
+
+    /// <summary>
+    /// One cell of a themed list. A selected row is Ink on <see cref="Selection"/> with a cyan mark at its start while the
+    /// list has the focus, and Ink on <see cref="SelectionIdle"/> with a <see cref="Dim"/> mark when it doesn't; other rows
+    /// keep their own colours (mapped to the theme). Every pair meets WCAG AA (NesCore.Branding.Theme.ContrastPairs).
+    /// </summary>
+    static void DrawRow(object? sender, DrawListViewSubItemEventArgs e)
+    {
+        if (sender is not ListView lv || e.Item == null || !OwnRows(lv)) { e.DrawDefault = true; return; }
+        var g = e.Graphics;
+        bool sel = e.Item.Selected;
+        var sub = e.SubItem;
+        Color back = sel ? (lv.Focused ? Selection : SelectionIdle)
+            : sub != null && !e.Item.UseItemStyleForSubItems ? sub.BackColor : e.Item.BackColor;
+        if (back.IsEmpty || back == SystemColors.Window) back = lv.BackColor;
+        using (var b = new SolidBrush(back)) g.FillRectangle(b, e.Bounds);
+        if (sel && e.ColumnIndex == 0)
+        {
+            using var mark = new SolidBrush(lv.Focused ? Cyan : Dim);
+            g.FillRectangle(mark, e.Bounds.Left, e.Bounds.Top, Math.Max(2, lv.LogicalToDeviceUnits(3)), e.Bounds.Height);
+        }
+        Color fore = sel ? Ink : MapText(sub != null && !e.Item.UseItemStyleForSubItems ? sub.ForeColor : e.Item.ForeColor);
+        if (fore.IsEmpty || fore == SystemColors.WindowText) fore = Ink;
+        var align = e.ColumnIndex < lv.Columns.Count ? lv.Columns[e.ColumnIndex].TextAlign : HorizontalAlignment.Left;
+        var flags = TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | align switch
+        {
+            HorizontalAlignment.Right => TextFormatFlags.Right,
+            HorizontalAlignment.Center => TextFormatFlags.HorizontalCenter,
+            _ => TextFormatFlags.Left,
+        };
+        int pad = lv.LogicalToDeviceUnits(e.ColumnIndex == 0 ? 6 : 4);
+        var r = new Rectangle(e.Bounds.Left + pad, e.Bounds.Top, Math.Max(0, e.Bounds.Width - pad - lv.LogicalToDeviceUnits(2)), e.Bounds.Height);
+        var font = (sub != null && !e.Item.UseItemStyleForSubItems ? sub.Font : e.Item.Font) ?? lv.Font;
+        TextRenderer.DrawText(g, sub?.Text ?? e.Item.Text, font, r, fore, flags);
     }
 
     static void DrawHeader(object? sender, DrawListViewColumnHeaderEventArgs e)

@@ -494,7 +494,7 @@ public partial class MainActivity
     void BindEnabled(View v, Func<bool>? enabled)
     {
         if (enabled == null) return;
-        _panelRefresh.Add(() => { bool e = enabled(); v.Enabled = e; v.Alpha = e ? 1f : 0.4f; });
+        _panelRefresh.Add(() => { bool e = enabled(); v.Enabled = e; v.Alpha = e ? 1f : NesCore.Branding.Theme.DisabledAlpha; });
     }
 
     Button PanelButton(string text, Action onClick, Func<bool>? enabled = null, bool primary = false)

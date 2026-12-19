@@ -20,11 +20,23 @@ static class FrontendTest
     }
     static void Eq<T>(string what, T got, T exp) => Check(what, EqualityComparer<T>.Default.Equals(got, exp), $"expected {exp}, got {got}");
 
+    /// <summary>Every text / surface pair of the theme meets WCAG 2.2 AA (NesCore.Branding.Theme.ContrastPairs).</summary>
+    static void Contrast()
+    {
+        foreach (var (what, fg, bg, min) in NesCore.Branding.Theme.ContrastPairs)
+        {
+            double r = NesCore.Branding.Theme.Contrast(fg, bg);
+            Check($"contrast: {what} {r:0.00}:1 (at least {min}:1)", r >= min);
+        }
+        Check("contrast: black on white is 21:1", Math.Abs(NesCore.Branding.Theme.Contrast(0xFF000000, 0xFFFFFFFF) - 21) < 0.01);
+    }
+
     public static int Run(string[] args)
     {
         string tmp = Path.Combine(Path.GetTempPath(), "nesfrontend_" + Environment.ProcessId);
         try
         {
+            Contrast();
             Thumbnails(tmp);
             Sync(tmp);
             BoxArtNames();

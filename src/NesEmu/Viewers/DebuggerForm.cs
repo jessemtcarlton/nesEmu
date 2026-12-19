@@ -594,7 +594,7 @@ public sealed class DebuggerForm : ViewerForm
                 foreach (var b in bps) if (b.Address == addr) bp = b;
                 if (bp != null)
                 {
-                    using var br = new SolidBrush(!bp.Enabled ? Theme.Rim : bp.LogMessage.Length > 0 ? Theme.Amber : bp.Condition.Length > 0 || bp.BreakAfter > 1 ? Theme.Magenta : Theme.Orange);
+                    using var br = new SolidBrush(!bp.Enabled ? Theme.Muted : bp.LogMessage.Length > 0 ? Theme.Amber : bp.Condition.Length > 0 || bp.BreakAfter > 1 ? Theme.Magenta : Theme.Orange);
                     g.FillEllipse(br, 4, y + 2, _lineH - 4, _lineH - 4);
                 }
                 if (cur) g.DrawString(">", Font, inkBrush, MarginW - 4, y);

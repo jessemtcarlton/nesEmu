@@ -15,12 +15,17 @@ public static class Theme
     public const uint Night = 0xFF121124;
     /// <summary>Raised surfaces: buttons, chips, inputs.</summary>
     public const uint Raised = 0xFF1C1A36;
-    /// <summary>Hairlines and borders.</summary>
+    /// <summary>Hairlines and dividers: decoration only, never text or the only outline of a control (too faint for either).</summary>
     public const uint Rim = 0xFF2E2B55;
+    /// <summary>The outline of a control that has nothing else marking its edge (text boxes, buttons, list markers): at least
+    /// 3:1 against the surfaces (WCAG 1.4.11).</summary>
+    public const uint Edge = 0xFF6C68AC;
     /// <summary>Primary text.</summary>
     public const uint Ink = 0xFFF3F1FF;
-    /// <summary>Secondary text.</summary>
-    public const uint Dim = 0xFF8F8BB8;
+    /// <summary>Secondary text: at least 4.5:1 on every surface and on the hover fill (WCAG 1.4.3).</summary>
+    public const uint Dim = 0xFFA7A3D0;
+    /// <summary>Disabled text, shortcuts of disabled items, inactive marks: quieter than Dim, still 4.5:1 on Night and Raised.</summary>
+    public const uint Muted = 0xFF8582B0;
     /// <summary>The interactive accent: focus, toggles, selection.</summary>
     public const uint Cyan = 0xFF2EE6FF;
     /// <summary>Beam tail and horizon glow (decoration only, never a state).</summary>
@@ -35,6 +40,54 @@ public static class Theme
     public const uint Red = 0xFFFF2B2B;
     /// <summary>Success and achievements.</summary>
     public const uint Green = 0xFF3DFFA2;
+
+    /// <summary>A selected row or item while its list has the focus (Ink text on it).</summary>
+    public static uint Selection => Mix(Raised, Cyan, 0.3f);
+    /// <summary>A selected row while its list does not have the focus (Ink text; a Dim mark at its start shows it).</summary>
+    public static uint SelectionIdle => Mix(Raised, Rim, 0.6f);
+    /// <summary>Opacity of a disabled control drawn as a faded copy (Android): Ink text stays above 4.5:1 on Raised.</summary>
+    public const float DisabledAlpha = 0.62f;
+
+    /// <summary>
+    /// The text / surface pairs the apps draw, with the WCAG 2.2 AA minimum each must meet: 4.5:1 for text, 3:1 for large
+    /// text and for the edges and marks that identify controls. frontendtest checks every one, so a palette change that
+    /// breaks readability fails the build's tests.
+    /// </summary>
+    public static IReadOnlyList<(string What, uint Fg, uint Bg, double Min)> ContrastPairs =>
+    [
+        ("text on the background", Ink, Void, 4.5), ("text on panels", Ink, Night, 4.5), ("text on buttons", Ink, Raised, 4.5),
+        ("text on hover", Ink, Mix(Raised, Rim, 0.6f), 4.5), ("text on a selected row", Ink, Selection, 4.5),
+        ("text on an idle selected row", Ink, SelectionIdle, 4.5), ("text on a waiting button", Ink, Mix(Raised, Amber, 0.35f), 4.5),
+        ("text on a lit row", Ink, Mix(Raised, Green, 0.4f), 4.5), ("text on a toggled button", Ink, Mix(Raised, Cyan, 0.35f), 4.5),
+        ("secondary text on the background", Dim, Void, 4.5), ("secondary text on panels", Dim, Night, 4.5),
+        ("secondary text on buttons", Dim, Raised, 4.5), ("secondary text on hover", Dim, Mix(Raised, Rim, 0.6f), 4.5),
+        ("disabled text on panels", Muted, Night, 4.5), ("disabled text on buttons", Muted, Raised, 4.5),
+        ("disabled text on the background", Muted, Void, 4.5),
+        ("cyan text on panels", Cyan, Night, 4.5), ("cyan text on hover", Cyan, Mix(Raised, Rim, 0.6f), 4.5),
+        ("cyan text on a selected row", Cyan, Selection, 3.0),
+        ("warning text on panels", Amber, Night, 4.5), ("success text on panels", Green, Night, 4.5),
+        ("error text on panels", Red, Night, 4.5), ("error text on buttons", Red, Raised, 4.5),
+        ("magenta text on panels", Magenta, Night, 4.5), ("orange text on panels", Orange, Night, 4.5),
+        ("control edge on panels", Edge, Night, 3.0), ("control edge on the background", Edge, Void, 3.0),
+        ("control edge on buttons", Edge, Raised, 3.0),
+        ("focus mark on a selected row", Cyan, Selection, 3.0), ("idle selection mark", Dim, SelectionIdle, 3.0),
+        ("faded (disabled) text on buttons", Mix(Raised, Ink, DisabledAlpha), Raised, 4.5),
+        ("faded (disabled) text on panels", Mix(Night, Ink, DisabledAlpha), Night, 4.5),
+    ];
+
+    /// <summary>WCAG relative luminance of a colour (alpha ignored).</summary>
+    public static double Luminance(uint argb)
+    {
+        static double Lin(uint c) { double v = c / 255.0; return v <= 0.04045 ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4); }
+        return 0.2126 * Lin((argb >> 16) & 0xFF) + 0.7152 * Lin((argb >> 8) & 0xFF) + 0.0722 * Lin(argb & 0xFF);
+    }
+
+    /// <summary>WCAG contrast ratio of two colours, 1 to 21.</summary>
+    public static double Contrast(uint a, uint b)
+    {
+        double la = Luminance(a), lb = Luminance(b);
+        return (Math.Max(la, lb) + 0.05) / (Math.Min(la, lb) + 0.05);
+    }
 
     /// <summary>The beam gradient as (position 0..1, colour) stops, tail to head.</summary>
     public static readonly (float At, uint Color)[] Beam = { (0f, Magenta), (0.45f, Orange), (0.8f, Amber), (1f, Hot) };

@@ -145,7 +145,7 @@ public class ControllerSetupActivity : Activity
         if (tag != null) b.Tag = new Java.Lang.String(tag);
         b.Click += (_, _) => { if (tag != null) _focusTag = tag; click(); };
         b.Enabled = enabled;
-        b.Alpha = enabled ? 1f : 0.4f;
+        b.Alpha = enabled ? 1f : NesCore.Branding.Theme.DisabledAlpha;
         return b;
     }
 
@@ -360,7 +360,7 @@ public class ControllerSetupActivity : Activity
         {
             int pl = p;
             pv[p] = Chip("P" + (p + 1), p == _player ? UiUtil.Accent : UiUtil.Panel, () => { StopMode(); _player = pl; Rebuild(); }, "pl" + p);
-            if (p >= Players) pv[p].Alpha = p == _player ? 0.8f : 0.5f;
+            if (p >= Players) pv[p].Alpha = p == _player ? 0.85f : NesCore.Branding.Theme.DisabledAlpha;
         }
         Row(pv);
         Row(Chip("Controller", !_kbProfile ? UiUtil.Accent : UiUtil.Panel, () => { StopMode(); _kbProfile = false; Rebuild(); }, "prof0"),

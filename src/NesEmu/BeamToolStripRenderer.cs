@@ -148,9 +148,9 @@ sealed class BeamToolStripRenderer : ToolStripProfessionalRenderer
         if (shortcut)
         {
             e.TextFont = Theme.Font(FontRole.Mono, Math.Max(7f, (e.TextFont?.SizeInPoints ?? 9f) - 1.25f));
-            e.TextColor = !item.Enabled ? Theme.Rim : item.Selected ? Theme.Cyan : Theme.Dim;
+            e.TextColor = !item.Enabled ? Theme.Muted : item.Selected ? Theme.Cyan : Theme.Dim;
         }
-        else if (!item.Enabled) e.TextColor = Theme.Rim;
+        else if (!item.Enabled) e.TextColor = Theme.Muted; // readable (4.5:1), quieter than enabled text
         else if (item.Owner is StatusStrip) e.TextColor = Theme.MapText(item.ForeColor);
         else e.TextColor = item.ForeColor == SystemColors.GrayText ? Theme.Dim : Theme.Ink;
         base.OnRenderItemText(e);
@@ -166,14 +166,14 @@ sealed class BeamToolStripRenderer : ToolStripProfessionalRenderer
         g.SmoothingMode = SmoothingMode.AntiAlias;
         float w = r.Width * 0.62f, h = r.Height * 0.62f;
         var box = new RectangleF(r.Left + (r.Width - w) / 2, r.Top + (r.Height - h) / 2, w, h);
-        using var cyan = new SolidBrush(e.Item.Enabled ? Theme.Cyan : Theme.Rim);
+        using var cyan = new SolidBrush(e.Item.Enabled ? Theme.Cyan : Theme.Muted);
         g.FillPolygon(cyan, Theme.Slanted(box, 0.35f));
         g.SmoothingMode = old;
     }
 
     protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e)
     {
-        e.ArrowColor = e.Item is { Enabled: false } ? Theme.Rim : e.Item is { Selected: true } ? Theme.Cyan : Theme.Dim;
+        e.ArrowColor = e.Item is { Enabled: false } ? Theme.Muted : e.Item is { Selected: true } ? Theme.Cyan : Theme.Dim;
         base.OnRenderArrow(e);
     }
 
@@ -198,7 +198,7 @@ sealed class BeamToolStripRenderer : ToolStripProfessionalRenderer
         g.SmoothingMode = SmoothingMode.AntiAlias;
         float h = e.Item.Height * 0.5f, w = Math.Max(2f, h * 0.18f);
         var box = new RectangleF(1, (e.Item.Height - h) / 2, w + h * 0.3f, h);
-        using var rim = new SolidBrush(Theme.Rim);
+        using var rim = new SolidBrush(Theme.Muted);
         g.FillPolygon(rim, Theme.Slanted(box, 0.3f));
         g.SmoothingMode = old;
     }
