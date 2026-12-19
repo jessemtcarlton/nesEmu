@@ -27,7 +27,7 @@ static partial class SnesTest
             if (Directory.Exists(d))
             {
                 var (p, t) = SnesCpuTest.Run65816(d, max, only, verbose, Limits.MaxThreads);
-                Console.WriteLine($"65816 single-step: {p}/{t}");
+                Console.WriteLine($"65816 single-step: {p}/{t} ({SnesCpuTest.KnownDivergent} of them the documented emulation-mode (dp,X) page wrap)");
                 failed += t - p;
             }
             else Console.WriteLine($"missing {d}: run scripts/fetch-snes-testroms.sh");
@@ -43,6 +43,8 @@ static partial class SnesTest
             }
             else Console.WriteLine($"missing {d}: run scripts/fetch-snes-testroms.sh");
         }
+        if (part is null or "roms") failed += RunRoms(snes, only, verbose);
+        if (part is null or "state") failed += RunStateChecks(snes);
         Console.WriteLine($"snestest: {failed} failed, {sw.Elapsed.TotalSeconds:F0} s");
         return failed == 0 ? 0 : 1;
     }

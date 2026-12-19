@@ -113,6 +113,8 @@ return args.Length == 0 ? Usage() : args[0] switch
     "gbframes" => GbTest.Frames(args),
     "gbshot" => GbTest.Shot(args),
     "snestest" => SnesTest.Run(args),
+    "snesrun" => SnesTest.Boot(args),
+    "snessweep" => SnesTest.Sweep(args),
     "testsuite" => TestSuite.Run(args, (rom, frames) => RunBlargg(rom, frames, null)),
     "scoreboard" => Scoreboard.Run(args, (rom, frames) => RunBlargg(rom, frames, null)),
     "mesenshot" => Scoreboard.MesenShot(args),
