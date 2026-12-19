@@ -207,6 +207,8 @@ public sealed partial class MainForm : Form
         speed.DropDownItems.Add(pitch);
         _slowItem.Click += (_, _) => ToggleSlowMo();
         speed.DropDownItems.Add(_slowItem);
+        speed.DropDownItems.Add(new ToolStripSeparator());
+        speed.DropDownItems.Add(BuildReduceSlowdownMenu());
         Host.FastForwardPercent = _settings.FastForwardSpeed;
         Host.FrameSkip = _settings.FrameSkip;
         emu.DropDownItems.Add(speed);

@@ -153,6 +153,7 @@ public sealed partial class Nes
         CycleIsWrite = !forRead;
         MasterClock += forRead ? _readHead : _writeHead;
         CycleCount++;
+        if (_holdCycles != 0) { HeldCycle(); return; } // "Reduce slowdown" extra time: CPU only (Nes.Slowdown.cs)
         RunPpu();
         UpdateStrobePin();
         Mapper.CpuCycle();
@@ -175,7 +176,7 @@ public sealed partial class Nes
         if (!Enum.IsDefined(Region)) return false;
         long lead = _ppuClock - MasterClock;
         return ClocksAreConsistent() && (uint)PpuOffset <= 16 && lead is >= -64 and <= 64
-            && Ppu.StateIsConsistent(Region) && Apu.StateIsConsistent();
+            && Ppu.StateIsConsistent(Region) && Apu.StateIsConsistent() && ExtraTimeStateIsConsistent();
     }
 
     /// <summary>After a state load: re-derive the non-state parts of the console model when the state's revisions/timing differ.</summary>
@@ -190,6 +191,7 @@ public sealed partial class Nes
         Array.Clear(Ram);
         CycleCount = 0;
         LagCount = 0; LagFrame = false;
+        ResetExtraTime();
         MasterClock = 0;
         _ppuClock = 0;
         InitClocks();
@@ -261,6 +263,7 @@ public sealed partial class Nes
         if (_dbg != null) return _dbg.RunFrame();
         long frame = Ppu.FrameCount;
         var exec = _hooks?.ExecMask;
+        if (ReduceSlowdown != SlowdownReduction.Off) RunToExtraTime(frame, exec); // Nes.Slowdown.cs
         if (exec != null)
         {
             while (Ppu.FrameCount == frame)

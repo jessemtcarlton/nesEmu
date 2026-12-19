@@ -216,6 +216,7 @@ public sealed partial class EmulatorHost : IDisposable
         long lastNotify = 0, lastPresent = 0;
         while (!_quit)
         {
+            BlockExtraTime(); // "Reduce slowdown" rules, before TAS seeks too (EmulatorHost.ReduceSlowdown.cs)
             if (TasSeekTick()) { _audio?.Pump(); next = sw.ElapsedTicks; continue; } // TAS editor seek: emulation only (EmulatorHost.Tas.cs)
             bool step = Interlocked.Exchange(ref _stepReq, 0) != 0;
             if (Tas is { } tasEnd && tasEnd.WillStop) { if (!Paused) { Paused = true; Notice?.Invoke("TAS editor: end of the input log (turn recording on to extend it)"); } step = false; }

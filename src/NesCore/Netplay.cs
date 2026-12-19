@@ -186,6 +186,7 @@ public sealed class NetplaySession : IDisposable
     NetplaySession(INetplayTransport t, Nes nes, object emuLock, NetplayRole role, NetplayOptions opt)
     {
         _t = t; _nes = nes; _emuLock = emuLock; Role = role; _opt = opt;
+        lock (emuLock) nes.ReduceSlowdownBlocked = true; // every peer must run the same timeline (Nes.Slowdown.cs)
         if (opt.ClockMs != null) _clock = opt.ClockMs;
         else { var sw = Stopwatch.StartNew(); _clock = () => sw.Elapsed.TotalMilliseconds; }
         lock (emuLock) _frameMs = 1000.0 / (nes.Region != Region.Ntsc ? 50.007 : 60.0988);
@@ -774,6 +775,7 @@ public sealed class NetplaySession : IDisposable
     public NetStep BeginFrame(in PortInput live, out PortInput merged, int waitMs = 30)
     {
         merged = default;
+        _nes.ReduceSlowdownBlocked = true; // also covers rollback re-simulation below (Nes.Slowdown.cs)
         Service();
         int resimFrom = -1;
         PortInput[]? plan = null;

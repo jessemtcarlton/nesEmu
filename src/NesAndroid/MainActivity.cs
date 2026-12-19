@@ -146,7 +146,7 @@ public partial class MainActivity : Activity
         PrefFfSpeed = "ff_speed", PrefSpeed = "emu_speed", PrefPitchAudio = "pitch_audio", PrefSkip = "frameskip", PrefRunAhead = "run_ahead", PrefZapper = "zapper", PrefNoSpriteLimit = "no_sprite_limit", PrefOamCorruption = "oam_corruption", PrefCpuRev = "cpu_revision", PrefPpuRev = "ppu_revision", PrefSuggestedRev = "suggested_revisions", PrefRegion = "console_region", PrefHdPacks = "hd_packs",
         PrefPort1 = "port1", PrefPort2 = "port2", PrefExp = "expansion", PrefFourScore = "fourscore", PrefAutoDev = "auto_devices",
         PrefTurbo = "turbo_rate", PrefShowTurbo = "show_turbo", PrefMic = "mic_button", PrefSafeZone = "safe_zone", PrefFourWay = "dpad_4way",
-        PrefSlowdownMark = "slowdown_mark";
+        PrefSlowdownMark = "slowdown_mark", PrefReduceSlowdown = "reduce_slowdown";
     InputConfig _manualCfg;
     bool _autoDev = true, _showTurbo, _micBtn;
     int _turboRate = 15;
@@ -208,6 +208,7 @@ public partial class MainActivity : Activity
             _host.FastForwardPercent = p.GetInt(PrefFfSpeed, 300);
             _host.FrameSkip = p.GetInt(PrefSkip, -1);
             _host.RunAhead = Math.Clamp(p.GetInt(PrefRunAhead, 0), 0, 4);
+            _host.ReduceSlowdown = (SlowdownReduction)Math.Clamp(p.GetInt(PrefReduceSlowdown, 0), 0, (int)SlowdownReduction.Fixed100);
             _host.SpeedPercent = p.GetInt(PrefSpeed, 100);
             _host.PitchCorrectAudio = p.GetBoolean(PrefPitchAudio, true);
             _host.Slowdown.Enabled = p.GetBoolean(PrefSlowdownMark, true);
@@ -393,6 +394,11 @@ public partial class MainActivity : Activity
     /// <summary>-1 = auto, else frames skipped per shown frame.</summary>
     void SetFrameSkip(int skip) { _host.FrameSkip = skip; Store.Edit()!.PutInt(PrefSkip, skip)!.Apply(); }
     void SetRunAhead(int frames) { _host.RunAhead = Math.Clamp(frames, 0, 4); Store.Edit()!.PutInt(PrefRunAhead, _host.RunAhead)!.Apply(); }
+    void SetReduceSlowdown(int mode)
+    {
+        _host.ReduceSlowdown = (SlowdownReduction)Math.Clamp(mode, 0, (int)SlowdownReduction.Fixed100);
+        Store.Edit()!.PutInt(PrefReduceSlowdown, (int)_host.ReduceSlowdown)!.Apply();
+    }
     void SetPitchAudio(bool on) { _host.PitchCorrectAudio = on; Store.Edit()!.PutBoolean(PrefPitchAudio, on)!.Apply(); }
     void SetRemoveSpriteLimit(bool on) { _host.RemoveSpriteLimit = on; Store.Edit()!.PutBoolean(PrefNoSpriteLimit, on)!.Apply(); }
     void LoadConsolePrefs()
@@ -436,6 +442,9 @@ public partial class MainActivity : Activity
     string RunAheadHint => _host.RunAhead == 0
         ? "Run-ahead hides input lag by emulating extra frames ahead."
         : "Run-ahead " + _host.RunAhead + ": " + (_host.RunAhead + 1) + "x emulation CPU per frame (more battery; lower it if the game slows down).";
+
+    static string ReduceSlowdownHint => "Gives games extra processing time so they slow down less than on a real NES. Adaptive adds it only while "
+        + "a game is slowing down; the fixed amounts add it to every frame (more battery). Off for netplay, movies and hardcore achievements.";
 
     static string DevName(PortDevice d) => d switch
     {
