@@ -242,6 +242,23 @@ static class AudioTools
                 Console.WriteLine($"      VRC7 built-in patch {inst,2}: {Stats(Tail(s))} f~{EstimateFreq(s, 44100, 4410, s.Length - 1):F1} Hz");
             }
         }
+        // ---- output filter: a $4011 DAC step through the NES output path (NESdev wiki "APU Mixer": one first-order high-pass
+        // at 90 Hz, low-pass at 14 kHz) decays exponentially with tau = 1/(2 pi 90 Hz) = 1.77 ms and never undershoots;
+        // a second high-pass stage (the old 440 Hz one) would decay ~6x faster and swing below zero.
+        {
+            var nes = MakeChipNes(0);
+            nes.Apu.WriteRegister(0x4011, 0);
+            RenderAudio(nes, 20);
+            nes.Apu.WriteRegister(0x4011, 0x7F);
+            var s = RenderAudio(nes, 6);
+            int pk = 0; for (int i = 1; i < s.Length; i++) if (s[i] > s[pk]) pk = i;
+            int e = pk; while (e < s.Length - 1 && s[e] > s[pk] / Math.E) e++;
+            double tauMs = (e - pk) * 1000.0 / nes.Apu.SampleRate, min = s.Skip(pk).Min() / s[pk];
+            bool ok = s[pk] > 0.1 && Math.Abs(tauMs - 1.77) < 0.25 && min > -0.02;
+            if (!ok) fail++;
+            Console.WriteLine($"{(ok ? "PASS" : "FAIL")}  {"output filter: $4011 step decay",-38} expected tau 1.77 ms, no undershoot  measured tau {tauMs:F2} ms, peak {s[pk]:F3}, min {min:P1} of peak");
+        }
+
         Console.WriteLine(fail == 0 ? "audiotest: all passed" : $"audiotest: {fail} FAILED");
         return fail == 0 ? 0 : 1;
     }
