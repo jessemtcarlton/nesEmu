@@ -230,7 +230,7 @@ public partial class MainActivity : Activity
         _openButton = new Button(this) { Text = "Open ROM" };
         _openButton.Click += (_, _) => OpenRomPicker();
 
-        _fpsText = new TextView(this) { Typeface = UiUtil.MonoFace(this) };
+        _fpsText = new TextView(this) { Typeface = UiUtil.MonoFace(this), TextSize = 11 }; // small: the timing lines under it fit a phone held upright
         _fpsText.SetTextColor(UiUtil.Good);
         _fpsText.SetShadowLayer(3, 1, 1, Color.Black);
         _fpsText.Visibility = _showFps ? ViewStates.Visible : ViewStates.Invisible;

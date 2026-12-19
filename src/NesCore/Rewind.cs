@@ -69,7 +69,9 @@ public sealed class RewindBuffer
         {
             int size = len + len / 8;
             _bytes += size - (slot?.Length ?? 0);
-            slot = _slots[idx] = new byte[size];
+            // on the pinned heap: the snapshots live for the whole history, and as ordinary arrays (one per frame for the first
+            // 30 s) each would be copied from the young generation to the old by the collector; its pauses showed on phones
+            slot = _slots[idx] = GC.AllocateUninitializedArray<byte>(size, pinned: true);
         }
         Buffer.BlockCopy(_tmp.GetBuffer(), 0, slot, 0, len);
         _lens[idx] = len;

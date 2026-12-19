@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.IO.Compression;
 using System.Reflection;
 using System.Globalization;
+using System.Linq.Expressions;
 
 namespace NesCore;
 
@@ -28,11 +29,19 @@ sealed class StateSerializer
     /// the copying, and run-ahead and rewind walk the whole console every frame).</summary>
     enum Kind : byte { Enum, Primitive, Struct, Array, Class }
     static readonly ConcurrentDictionary<Type, Kind[]> FieldKindCache = new();
+    /// <summary>Compiled readers and writers for the number and enum fields of classes (null where there is none), so that a
+    /// snapshot neither boxes each value through FieldInfo.GetValue / SetValue nor allocates: run-ahead, rewind and rollback take
+    /// one or more every frame, and the garbage they made cost collection pauses on phones. They write the same bytes as
+    /// <see cref="Prim"/>. Not used where code cannot be compiled at run time (the interpreted fallback would be slower).</summary>
+    static readonly ConcurrentDictionary<Type, FieldCodec?[]> CodecCache = new();
+    static readonly bool CanCompile = System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeCompiled;
+    /// <summary>The visited / excluded sets, kept per thread between runs (cleared, not reallocated).</summary>
+    [ThreadStatic] static HashSet<object>? _seenPool, _excludedPool;
 
     readonly BinaryWriter? _w;
     readonly BinaryReader? _r;
-    readonly HashSet<object> _seen = new(ReferenceEqualityComparer.Instance);
-    readonly HashSet<object> _excluded = new(ReferenceEqualityComparer.Instance);
+    readonly HashSet<object> _seen;
+    readonly HashSet<object> _excluded;
     uint _sig = 2166136261;
     // named flavour only
     readonly Dictionary<object, int>? _ids;
@@ -43,21 +52,36 @@ sealed class StateSerializer
     /// <summary>Hash of the visited type/field layout (detects states from a different build).</summary>
     public uint Signature => _sig;
 
-    public StateSerializer(BinaryWriter w, IEnumerable<Array> excludedArrays, bool named = false)
+    public StateSerializer(BinaryWriter w, IEnumerable<Array> excludedArrays, bool named = false) : this(excludedArrays)
     {
         _w = w;
         if (named) _ids = new(ReferenceEqualityComparer.Instance);
+    }
+    public StateSerializer(BinaryReader r, IEnumerable<Array> excludedArrays) : this(excludedArrays) { _r = r; }
+
+    StateSerializer(IEnumerable<Array> excludedArrays)
+    {
+        _seen = _seenPool ?? new(ReferenceEqualityComparer.Instance); _seenPool = null; // a nested serializer on this thread gets its own
+        _excluded = _excludedPool ?? new(ReferenceEqualityComparer.Instance); _excludedPool = null;
         foreach (var a in excludedArrays) _excluded.Add(a);
     }
-    public StateSerializer(BinaryReader r, IEnumerable<Array> excludedArrays) { _r = r; foreach (var a in excludedArrays) _excluded.Add(a); }
 
     void Mix(string s) { foreach (char c in s) _sig = (_sig ^ c) * 16777619; _sig = (_sig ^ 0xFF) * 16777619; }
 
+    /// <summary>Walks the graph from <paramref name="root"/>. Once per serializer.</summary>
     public void Run(object root)
     {
-        _seen.Add(root);
-        if (_ids != null) { _ids.Add(root, 0); TypeId(root.GetType()); }
-        ProcessFields(root);
+        try
+        {
+            _seen.Add(root);
+            if (_ids != null) { _ids.Add(root, 0); TypeId(root.GetType()); }
+            ProcessFields(root);
+        }
+        finally
+        {
+            _seen.Clear(); _excluded.Clear(); // hand the sets back for the next run (they hold no references now)
+            _seenPool = _seen; _excludedPool = _excluded;
+        }
     }
 
     /// <summary>Named flavour: the layouts of the types met, in type-number order.</summary>
@@ -118,6 +142,76 @@ sealed class StateSerializer
     static Kind[] FieldKindsOf(Type type) =>
         FieldKindCache.GetOrAdd(type, static t => FieldsOf(t).Select(f => KindOf(f.FieldType)).ToArray());
 
+    /// <summary><see cref="Struct"/>: the field is a struct, written inline (the named flavour, which signs each struct's layout,
+    /// takes the reflection path for it instead).</summary>
+    sealed class FieldCodec(Action<object, BinaryWriter> write, Action<object, BinaryReader> read, bool isStruct)
+    {
+        public readonly Action<object, BinaryWriter> Write = write;
+        public readonly Action<object, BinaryReader> Read = read;
+        public readonly bool Struct = isStruct;
+    }
+
+    static FieldCodec?[]? CodecsOf(Type type) => !CanCompile || type.IsValueType ? null : CodecCache.GetOrAdd(type, static t =>
+    {
+        var fields = FieldsOf(t);
+        var kinds = FieldKindsOf(t);
+        var codecs = new FieldCodec?[fields.Length];
+        for (int i = 0; i < fields.Length; i++)
+            if (kinds[i] is Kind.Primitive or Kind.Enum or Kind.Struct && !fields[i].IsInitOnly) codecs[i] = Compile(fields[i], kinds[i]);
+        return codecs;
+    });
+
+    /// <summary>
+    /// Compiled ((T)o).f: a number or enum written as / read from its primitive exactly as <see cref="Prim"/> does (enums as their
+    /// underlying type, char as UInt16); a NesCore struct of only such fields as those fields in order, as
+    /// <see cref="ProcessFields"/> would. Null: not compiled (the reflection path handles it, or throws for what it does not support).
+    /// </summary>
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("AOT", "IL3050", Justification = "Only used when RuntimeFeature.IsDynamicCodeCompiled is true")]
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Save states walk NesCore's own types by reflection; the Android app roots the whole NesCore assembly (TrimmerRootAssembly)")]
+    static FieldCodec? Compile(FieldInfo f, Kind kind)
+    {
+        var o = Expression.Parameter(typeof(object), "o");
+        var w = Expression.Parameter(typeof(BinaryWriter), "w");
+        var r = Expression.Parameter(typeof(BinaryReader), "r");
+        var field = Expression.Field(Expression.Convert(o, f.DeclaringType!), f);
+        var writes = new List<Expression>(); var reads = new List<Expression>();
+        if (kind == Kind.Struct)
+        {
+            var st = f.FieldType;
+            if (st.Assembly != Core) return null;
+            var inner = FieldsOf(st); var innerKinds = FieldKindsOf(st);
+            if (inner.Length == 0) return null;
+            for (int i = 0; i < inner.Length; i++)
+                if (innerKinds[i] is not (Kind.Primitive or Kind.Enum) || inner[i].IsInitOnly || !Leaf(Expression.Field(field, inner[i]), w, r, writes, reads)) return null;
+        }
+        else if (!Leaf(field, w, r, writes, reads)) return null;
+        var write = Expression.Lambda<Action<object, BinaryWriter>>(Expression.Block(writes), o, w).Compile();
+        var load = Expression.Lambda<Action<object, BinaryReader>>(Expression.Block(reads), o, r).Compile();
+        return new FieldCodec(write, load, kind == Kind.Struct);
+    }
+
+    /// <summary>The write and the read of one number or enum <paramref name="member"/>; false for a type <see cref="Prim"/> does not support.</summary>
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "BinaryWriter / BinaryReader methods of the primitive types are part of the framework's public surface")]
+    static bool Leaf(MemberExpression member, ParameterExpression w, ParameterExpression r, List<Expression> writes, List<Expression> reads)
+    {
+        var ft = member.Type;
+        var prim = ft.IsEnum ? Enum.GetUnderlyingType(ft) : ft;
+        var wire = prim == typeof(char) ? typeof(ushort) : prim;
+        string? read = Type.GetTypeCode(wire) switch
+        {
+            TypeCode.Boolean => "ReadBoolean", TypeCode.Byte => "ReadByte", TypeCode.SByte => "ReadSByte",
+            TypeCode.Int16 => "ReadInt16", TypeCode.UInt16 => "ReadUInt16", TypeCode.Int32 => "ReadInt32", TypeCode.UInt32 => "ReadUInt32",
+            TypeCode.Int64 => "ReadInt64", TypeCode.UInt64 => "ReadUInt64", TypeCode.Single => "ReadSingle", TypeCode.Double => "ReadDouble",
+            _ => null,
+        };
+        var writeMethod = typeof(BinaryWriter).GetMethod(nameof(BinaryWriter.Write), [wire]);
+        var readMethod = read == null ? null : typeof(BinaryReader).GetMethod(read, Type.EmptyTypes);
+        if (writeMethod == null || readMethod == null) return false;
+        writes.Add(Expression.Call(w, writeMethod, Expression.Convert(member, wire)));
+        reads.Add(Expression.Assign(member, Expression.Convert(Expression.Call(r, readMethod), ft)));
+        return true;
+    }
+
     /// <summary>Processes the fields of a class instance or a boxed struct.</summary>
     void ProcessFields(object o)
     {
@@ -126,10 +220,16 @@ sealed class StateSerializer
         if (sign) Mix(type.FullName ?? type.Name);
         var fields = FieldsOf(type);
         var kinds = FieldKindsOf(type);
+        var codecs = CodecsOf(type);
         for (int i = 0; i < fields.Length; i++)
         {
             var f = fields[i];
             if (sign) Mix(f.Name);
+            if (codecs?[i] is { } codec && !(sign && codec.Struct))
+            {
+                if (Writing) codec.Write(o, _w!); else codec.Read(o, _r!);
+                continue;
+            }
             var cur = f.GetValue(o);
             var kind = kinds[i];
             var nv = Process(kind, f.FieldType, cur, f);
