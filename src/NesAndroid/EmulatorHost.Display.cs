@@ -23,12 +23,13 @@ public sealed unsafe partial class EmulatorHost
     volatile bool _ntscValid;
 
     Bitmap? _overlay;
-    int _ovW, _ovH, _ovStrength, _ovCropH;
-    bool _ovCrt;
+    int _ovW, _ovH, _ovStrength, _ovLines;
+    bool _ovCrt, _ovVertical;
     CrtMask _ovMask;
     float _ovMaskAmount;
     Paint? _ovPaint;
     readonly Rect _cropSrc = new();
+    readonly RectF _turnDst = new();
 
     public void ApplyDisplay(DisplayOptions o)
     {
@@ -58,7 +59,8 @@ public sealed unsafe partial class EmulatorHost
     {
         var o = Display;
         if (o.Filter != FilterMode.Ntsc || !Nes.Ppu.CaptureIndices) { _ntscValid = false; return; }
-        _filter.Apply(o, Nes.Ppu.FrameBuffer, Nes.Ppu.IndexBuffer, Nes.Ppu.ColorPhase, 1, swapRb: true);
+        // not turned: the GL shader and the Canvas turn the picture as they draw it
+        _filter.Apply(o, Nes.Ppu.FrameBuffer, Nes.Ppu.IndexBuffer, Nes.Ppu.ColorPhase, 1, swapRb: true, turn: false);
         int w = _filter.OutW, h = _filter.OutH;
         if (_ntscBmp == null || _ntscW != w || _ntscH != h)
         {
@@ -96,23 +98,24 @@ public sealed unsafe partial class EmulatorHost
             src.Set(o.CropLeft, o.CropTop, o.SourceWidth - o.CropRight, o.SourceHeight - o.CropBottom);
         }
         _paint.FilterBitmap = o.Filter is FilterMode.Smooth or FilterMode.Crt or FilterMode.Ntsc or FilterMode.SharpBilinear; // (sharp bilinear: plain bilinear on Canvas)
-        c.DrawBitmap(bmp, src, _dst, _paint);
+        DrawTurned(c, bmp, src, _dst, o.QuarterTurns, _paint);
 
         if (o.Filter is FilterMode.Scanlines && o.ScanlineStrength > 0 || o.Filter == FilterMode.Crt && (o.ScanlineStrength > 0 || DisplayGeometry.CrtMaskAmount(o) > 0))
         {
             bool crt = o.Filter == FilterMode.Crt;
-            int ch = o.CroppedHeight;
+            int lines = DisplayGeometry.ScanLines(o); // one per console line across the tube (turned with the picture)
+            bool vertical = o.VerticalScan;
             var mask = DisplayGeometry.CrtMaskOf(o); // chosen, or the TV frame's era (aperture grille without one)
             float maskAmount = DisplayGeometry.CrtMaskAmount(o);
-            if (_overlay == null || _ovW != d.W || _ovH != d.H || _ovStrength != o.ScanlineStrength || _ovCrt != crt || _ovCropH != ch || _ovMask != mask || _ovMaskAmount != maskAmount)
+            if (_overlay == null || _ovW != d.W || _ovH != d.H || _ovStrength != o.ScanlineStrength || _ovCrt != crt || _ovLines != lines || _ovVertical != vertical || _ovMask != mask || _ovMaskAmount != maskAmount)
             {
-                var px = FrameFilter.BuildOverlay(d.W, d.H, ch, o.ScanlineStrength, crt, mask, maskAmount);
+                var px = FrameFilter.BuildOverlay(d.W, d.H, lines, o.ScanlineStrength, crt, mask, maskAmount, vertical);
                 var ints = new int[px.Length];
                 System.Buffer.BlockCopy(px, 0, ints, 0, px.Length * 4);
                 var old = _overlay;
                 _overlay = Bitmap.CreateBitmap(ints, d.W, d.H, Bitmap.Config.Argb8888!)!;
                 old?.Recycle();
-                _ovW = d.W; _ovH = d.H; _ovStrength = o.ScanlineStrength; _ovCrt = crt; _ovCropH = ch; _ovMask = mask; _ovMaskAmount = maskAmount;
+                _ovW = d.W; _ovH = d.H; _ovStrength = o.ScanlineStrength; _ovCrt = crt; _ovLines = lines; _ovVertical = vertical; _ovMask = mask; _ovMaskAmount = maskAmount;
             }
             _ovPaint ??= new Paint { FilterBitmap = false };
             _ovPaint.SetXfermode(new PorterDuffXfermode(PorterDuff.Mode.Multiply!));
@@ -121,6 +124,23 @@ public sealed unsafe partial class EmulatorHost
         DrawTvFrame(c, sw, sh, o); // TV set around the CRT picture (EmulatorHost.TvFrame.cs)
         DrawAlertCanvas(c, o); // slowdown indicator (EmulatorHost.Slowdown.cs), above the TV glass
         DrawLuaOverlay(c, sw, sh, o);
+    }
+
+    /// <summary>
+    /// Draws <paramref name="src"/> of <paramref name="bmp"/> into <paramref name="dst"/> turned <paramref name="quarterTurns"/>
+    /// quarters clockwise (the turned picture fills dst; <see cref="DisplayOptions.Rotation"/>).
+    /// </summary>
+    void DrawTurned(Canvas c, Bitmap bmp, Rect src, Rect dst, int quarterTurns, Paint p)
+    {
+        if ((quarterTurns & 3) == 0) { c.DrawBitmap(bmp, src, dst, p); return; }
+        bool side = (quarterTurns & 1) != 0;
+        float hw = (side ? dst.Height() : dst.Width()) / 2f, hh = (side ? dst.Width() : dst.Height()) / 2f;
+        c.Save();
+        c.Translate(dst.ExactCenterX(), dst.ExactCenterY());
+        c.Rotate(90f * (quarterTurns & 3)); // clockwise on screen (y points down)
+        _turnDst.Set(-hw, -hh, hw, hh);
+        c.DrawBitmap(bmp, src, _turnDst, p);
+        c.Restore();
     }
 
     /// <summary>The raw console picture as 0xAARRGGBB ints (for screenshots: 256x240 for the NES, 160x144 for the Game Boy),

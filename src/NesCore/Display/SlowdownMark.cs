@@ -14,12 +14,17 @@ public static class SlowdownMark
     /// <summary>
     /// Where the mark goes in a picture buffer of <paramref name="w"/> x <paramref name="h"/> whose pixel (0, 0) is the game pixel
     /// (<paramref name="originX"/>, <paramref name="originY"/>) with <paramref name="sx"/> x <paramref name="sy"/> buffer pixels per
-    /// game pixel: at the first visible (uncropped) game pixel, clipped to the buffer.
+    /// game pixel: at the visible (uncropped) game pixel that shows at the screen's top left, clipped to the buffer. That is the
+    /// picture's first pixel, or for a turned picture (<see cref="DisplayOptions.Rotation"/>) the corner the turn brings there.
     /// </summary>
     public static IntRect Rect(int w, int h, DisplayOptions o, int originX, int originY, double sx, double sy)
     {
         ArgumentNullException.ThrowIfNull(o);
-        int x0 = Math.Clamp((int)((o.CropLeft - originX) * sx), 0, w), y0 = Math.Clamp((int)((o.CropTop - originY) * sy), 0, h);
+        int q = o.QuarterTurns;
+        // the corner of the console's picture that a turn brings to the screen's top left: right for 180 and 270 degrees, bottom for 90 and 180
+        bool right = q is 2 or 3, bottom = q is 1 or 2;
+        int gx = right ? o.CropLeft + o.CroppedWidth - Size : o.CropLeft, gy = bottom ? o.CropTop + o.CroppedHeight - Size : o.CropTop;
+        int x0 = Math.Clamp((int)((gx - originX) * sx), 0, w), y0 = Math.Clamp((int)((gy - originY) * sy), 0, h);
         int x1 = Math.Min(w, x0 + (int)Math.Ceiling(Size * sx)), y1 = Math.Min(h, y0 + (int)Math.Ceiling(Size * sy));
         return new IntRect(x0, y0, x1 - x0, y1 - y0);
     }

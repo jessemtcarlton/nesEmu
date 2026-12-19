@@ -76,16 +76,16 @@ public sealed partial class EmulatorHost
         _alertShown = true;
         _alertPaint ??= new Paint { Color = new Color(unchecked((int)SlowdownMark.Argb)) };
         if (TvAlertRect(o) is { } a) { c.DrawRect(a.X, a.Y, a.X + a.W, a.Y + a.H, _alertPaint); return; } // over the TV glass
-        var r = SlowdownMark.Rect(_dst.Width(), _dst.Height(), o, o.CropLeft, o.CropTop,
-            _dst.Width() / (double)o.CroppedWidth, _dst.Height() / (double)o.CroppedHeight);
-        c.DrawRect(_dst.Left + r.X, _dst.Top + r.Y, _dst.Left + r.Right, _dst.Top + r.Bottom, _alertPaint);
+        // at the drawn picture's top left (the Canvas draws a turned picture turned, so screen and picture corners differ)
+        float s = (float)Math.Ceiling(SlowdownMark.Size * _dst.Height() / (double)Math.Max(1, DisplayGeometry.ScreenRows(o)));
+        c.DrawRect(_dst.Left, _dst.Top, _dst.Left + s, _dst.Top + s, _alertPaint);
     }
 
     /// <summary>With a TV frame the mark goes on the glass, inset from the picture's corner (the bezel's rounding covers the corner itself).</summary>
     IntRect? TvAlertRect(DisplayOptions o)
     {
         if (o.ActiveTvFrame == TvFrameStyle.None || !_tv.Layout.Valid) return null;
-        var a = _tv.Layout.AlertRect(SlowdownMark.Size, o.CroppedHeight);
+        var a = _tv.Layout.AlertRect(SlowdownMark.Size, DisplayGeometry.ScreenRows(o));
         return a.W > 0 && a.H > 0 ? a : null;
     }
 

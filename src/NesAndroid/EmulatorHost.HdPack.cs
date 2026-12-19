@@ -133,8 +133,9 @@ public sealed unsafe partial class EmulatorHost
         _hdBmp.CopyPixelsFromBuffer(_hdBuf);
         int k = _hdScale;
         _hdSrc.Set(o.CropLeft * k, o.CropTop * k, (Ppu.Width - o.CropRight) * k, (Ppu.Height - o.CropBottom) * k);
-        _paint.FilterBitmap = o.Filter != FilterMode.Nearest || dst.Height() % (o.CroppedHeight * k) != 0;
-        c.DrawBitmap(_hdBmp, _hdSrc, dst, _paint);
+        var (tw, th) = DisplayGeometry.ScaledSize(o, k); // the crop's size turned, at one screen pixel per HD pixel
+        _paint.FilterBitmap = o.Filter != FilterMode.Nearest || dst.Height() % Math.Max(1, th) != 0 || dst.Width() % Math.Max(1, tw) != 0;
+        DrawTurned(c, _hdBmp, _hdSrc, dst, o.QuarterTurns, _paint);
         return true;
     }
 

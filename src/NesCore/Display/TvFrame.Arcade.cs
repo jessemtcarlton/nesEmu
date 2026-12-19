@@ -118,7 +118,8 @@ public static partial class TvFrame
         var c = new Cab(f);
         float u = f.U, sa = c.Sa, ca = c.Ca;
         // ---- the cabinet, in opening heights
-        float hw = f.Ow / 2 / u, wi = hw + 0.1f, th = 0.07f; // inner half width, panel thickness
+        // inner half width (as wide as for a 4:3 monitor when the monitor is turned on its side), panel thickness
+        float hw = MathF.Max(f.Ow, f.Bw - 0.2f * u) / 2 / u, wi = hw + 0.1f, th = 0.07f;
         float vTop = 0.6f, vBot = -0.59f;                       // the bezel around the screen, on the monitor's face
         float hB1 = vTop * ca, bB1 = vTop * sa, hB0 = vBot * ca, bB0 = vBot * sa;
         float bM = -0.36f, hM0 = hB1 + 0.09f, hM1 = hM0 + 0.22f, hHead = hM1 + 0.06f; // marquee face (b = bM), header above

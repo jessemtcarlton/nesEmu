@@ -256,7 +256,7 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
         f.Hd = f.HdScale == 0 ? null : _gpuHd;
         if (f.Hd != null) idxValid = false; // no NTSC decode for an HD picture
         f.Ntsc = null;
-        if (idxValid && _gpuFilter.Apply(o, f.Frame, _gpuIdx, phase, 1))
+        if (idxValid && _gpuFilter.Apply(o, f.Frame, _gpuIdx, phase, 1, turn: false)) // the shader turns it
         {
             f.Ntsc = _gpuFilter.Output; f.NtscW = _gpuFilter.OutW; f.NtscH = _gpuFilter.OutH;
         }
@@ -272,7 +272,7 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
 
         // slowdown indicator (on screen only, never in captures); with a TV frame it is drawn over the glass, inside the screen
         f.Alert = default;
-        if (live && _host.AlertActive && f.TvFrame != null) f.Alert = _gpuTv.Layout.AlertRect(AlertSize, o.CroppedHeight);
+        if (live && _host.AlertActive && f.TvFrame != null) f.Alert = _gpuTv.Layout.AlertRect(AlertSize, DisplayGeometry.ScreenRows(o));
         else if (live && _host.AlertActive)
         {
             if (f.Hd != null) MarkAlert(f.Hd, f.HdW, f.HdH, o);
@@ -285,7 +285,7 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
         if (lua.IsEmpty || viewW <= 0 || viewH <= 0) { f.Overlay = null; _gpuOvFrame = null; }
         else
         {
-            int key = HashCode.Combine(o.Aspect, o.IntegerScaling, o.CropLeft, o.CropTop, o.CropRight, o.CropBottom, o.ActiveTvFrame);
+            int key = HashCode.Combine(o.Aspect, o.IntegerScaling, o.CropLeft, o.CropTop, o.CropRight, o.CropBottom, o.ActiveTvFrame, o.Rotation);
             if (!ReferenceEquals(lua, _gpuOvFrame) || f.OverlayW != viewW || f.OverlayH != viewH || key != _gpuOvKey || f.Overlay == null)
             {
                 if (f.Overlay == null || f.Overlay.Length != viewW * viewH) f.Overlay = new uint[viewW * viewH];
@@ -312,7 +312,7 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
         if (g == null) return null;
         var d = GetDisplayRect();
         int hdScale; lock (_host.FrontLock) hdScale = _host.HdValid ? _host.HdScale : 0;
-        h = height > 0 ? height : Math.Max(d.Height, o.CroppedHeight * Math.Max(3, hdScale));
+        h = height > 0 ? height : Math.Max(d.Height, DisplayGeometry.ScreenRows(o) * Math.Max(3, hdScale));
         w = (int)Math.Round(h * DisplayGeometry.DisplayAspect(o));
         var opt = o.Clone(); opt.IntegerScaling = false; opt.TvFrame = TvFrameStyle.None; // the picture only, never the TV set
         lock (g.Lock) // the emulation thread builds frames under the same lock: _gf / filter state are shared

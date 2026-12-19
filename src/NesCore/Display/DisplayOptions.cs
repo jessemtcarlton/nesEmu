@@ -14,6 +14,17 @@ public enum TvFrameStyle { None = 0, WoodConsole = 1, SilverPortable = 2, BlackT
 public enum CrtMask { ApertureGrille = 0, SlotMask = 1, ShadowMask = 2 }
 /// <summary>The CRT filter's mask setting: Auto follows the TV frame's era (<see cref="DisplayGeometry.CrtMaskOf"/>), the others force one.</summary>
 public enum CrtMaskChoice { Auto = 0, ApertureGrille = 1, SlotMask = 2, ShadowMask = 3, None = 4 }
+/// <summary>
+/// Turn of the picture on the screen, clockwise. Arcade games made for a monitor mounted on its side ("tate") draw their
+/// picture lying down: turning it a quarter shows it upright. The values are quarter turns.
+/// </summary>
+public enum PictureRotation { None = 0, Cw90 = 1, Cw180 = 2, Cw270 = 3 }
+/// <summary>
+/// How the emulated CRT is mounted (Scanlines and CRT filters): Horizontal is a TV or monitor standing normally, its scanlines
+/// running across the screen; Vertical is a monitor on its side, as in a vertical arcade cabinet, its scanlines, phosphor mask
+/// and curvature turned a quarter, so the beam sweeps up and down the screen.
+/// </summary>
+public enum TubeOrientation { Horizontal = 0, Vertical = 1 }
 /// <summary>The four shades of a monochrome Game Boy picture (the Color's colours come from the game).</summary>
 public enum GameBoyPalette { Greyscale = 0, ClassicGreen = 1 }
 
@@ -40,6 +51,13 @@ public sealed class DisplayOptions
     /// <summary>TV frame: the glass over the picture (reflections, the inner shadow along the rim). Off = the picture's pixels
     /// untouched inside the opening; the rim around it stays.</summary>
     public bool TvGlass { get; set; } = true;
+    /// <summary>Turn of the picture, clockwise (before scaling: aspect, integer scaling, TV frame, pointer aiming and screenshots
+    /// follow it). A quarter turn shows a game made for a vertical arcade monitor upright.</summary>
+    public PictureRotation Rotation { get; set; } = PictureRotation.None;
+    /// <summary>The emulated tube's mounting (Scanlines and CRT filters): Vertical turns the scanlines, the phosphor mask and the
+    /// curvature a quarter. With <see cref="Rotation"/> a quarter turn too, a tate game looks as on a vertical arcade monitor:
+    /// one scanline per emulated line, running along the picture's long side.</summary>
+    public TubeOrientation Tube { get; set; } = TubeOrientation.Horizontal;
     /// <summary>Shades of monochrome Game Boy games (on the original Game Boy model; Color games and the Color's compatibility
     /// mode have their own colours).</summary>
     public GameBoyPalette GameBoyPalette { get; set; } = GameBoyPalette.Greyscale;
@@ -88,6 +106,8 @@ public sealed class DisplayOptions
         TvFrame = Enum.IsDefined(TvFrame) ? TvFrame : TvFrameStyle.None;
         CrtMaskType = Enum.IsDefined(CrtMaskType) ? CrtMaskType : CrtMaskChoice.Auto;
         GameBoyPalette = Enum.IsDefined(GameBoyPalette) ? GameBoyPalette : GameBoyPalette.Greyscale;
+        Rotation = Enum.IsDefined(Rotation) ? Rotation : PictureRotation.None;
+        Tube = Enum.IsDefined(Tube) ? Tube : TubeOrientation.Horizontal;
         ScanlineStrength = Math.Clamp(ScanlineStrength, 0, 100);
         CrtBloom = Math.Clamp(CrtBloom, 0, 100);
         CrtMaskStrength = Math.Clamp(CrtMaskStrength, 0, 100);
@@ -99,12 +119,23 @@ public sealed class DisplayOptions
     public int CroppedWidth => SourceWidth - CropLeft - CropRight;
     public int CroppedHeight => SourceHeight - CropTop - CropBottom;
 
+    /// <summary>Quarter turns of the picture, clockwise (0..3).</summary>
+    public int QuarterTurns => (int)Rotation & 3;
+    /// <summary>The picture is turned a quarter (90 or 270 degrees): its width on screen is the console's height.</summary>
+    public bool Sideways => (QuarterTurns & 1) != 0;
+    /// <summary>Width of the turned (cropped) picture in console pixels.</summary>
+    public int TurnedWidth => Sideways ? CroppedHeight : CroppedWidth;
+    /// <summary>Height of the turned (cropped) picture in console pixels.</summary>
+    public int TurnedHeight => Sideways ? CroppedWidth : CroppedHeight;
+    /// <summary>The scanlines run down the screen: a vertical tube under a filter that draws scanlines (Scanlines, CRT).</summary>
+    public bool VerticalScan => Tube == TubeOrientation.Vertical && Filter is FilterMode.Scanlines or FilterMode.Crt;
+
     /// <summary>The TV frame drawn: <see cref="TvFrame"/>, whatever the filter (renderers ask this one).</summary>
     public TvFrameStyle ActiveTvFrame => TvFrame;
 
     /// <summary>Compact "key=value;..." form (Android SharedPreferences).</summary>
     public string Serialize() => string.Create(CultureInfo.InvariantCulture,
-        $"a={(int)Aspect};i={(IntegerScaling ? 1 : 0)};f={(int)Filter};s={ScanlineStrength};t={CropTop};b={CropBottom};l={CropLeft};r={CropRight};m={(NtscMergeFields ? 1 : 0)};c={(CrtCurvature ? 1 : 0)};v={(int)TvFrame};g={(TvGlass ? 1 : 0)};cb={CrtBloom};cm={CrtMaskStrength};ct={(int)CrtMaskType};gp={(int)GameBoyPalette}");
+        $"a={(int)Aspect};i={(IntegerScaling ? 1 : 0)};f={(int)Filter};s={ScanlineStrength};t={CropTop};b={CropBottom};l={CropLeft};r={CropRight};m={(NtscMergeFields ? 1 : 0)};c={(CrtCurvature ? 1 : 0)};v={(int)TvFrame};g={(TvGlass ? 1 : 0)};cb={CrtBloom};cm={CrtMaskStrength};ct={(int)CrtMaskType};gp={(int)GameBoyPalette};ro={(int)Rotation};tu={(int)Tube}");
 
     public static DisplayOptions Parse(string? s, DisplayOptions defaults)
     {
@@ -132,6 +163,8 @@ public sealed class DisplayOptions
                 case "cm": o.CrtMaskStrength = v; break;
                 case "ct": o.CrtMaskType = (CrtMaskChoice)v; break;
                 case "gp": o.GameBoyPalette = (GameBoyPalette)v; break;
+                case "ro": o.Rotation = (PictureRotation)v; break;
+                case "tu": o.Tube = (TubeOrientation)v; break;
             }
         }
         return o.Normalize();
@@ -155,8 +188,12 @@ public static class DisplayGeometry
         _ => 1.0,
     };
 
-    /// <summary>Width / height of the displayed (cropped) picture.</summary>
-    public static double DisplayAspect(DisplayOptions o) => o.CroppedWidth * PixelAspect(o) / o.CroppedHeight;
+    /// <summary>Width / height of the displayed (cropped, turned) picture.</summary>
+    public static double DisplayAspect(DisplayOptions o)
+    {
+        double a = o.CroppedWidth * PixelAspect(o) / o.CroppedHeight;
+        return o.Sideways ? 1 / a : a;
+    }
 
     /// <summary>
     /// Destination rectangle of the cropped picture inside a viewW x viewH view (centred, black bars around). With a TV frame
@@ -168,23 +205,64 @@ public static class DisplayGeometry
         return FitRect(o, viewW, viewH);
     }
 
-    /// <summary>The picture fitted into a viewW x viewH box (aspect, integer scaling), centred, ignoring any TV frame.</summary>
+    /// <summary>
+    /// The picture fitted into a viewW x viewH box (aspect, integer scaling, rotation), centred, ignoring any TV frame. Integer
+    /// scaling keeps a whole number of screen pixels per console line, across the screen for a picture turned a quarter.
+    /// </summary>
     public static IntRect FitRect(DisplayOptions o, int viewW, int viewH)
     {
         if (viewW <= 0 || viewH <= 0) return default;
-        int h = o.CroppedHeight;
-        double lw = o.CroppedWidth * PixelAspect(o);
-        double fit = Math.Min(viewW / lw, viewH / (double)h);
+        double lw = o.CroppedWidth * PixelAspect(o), lh = o.CroppedHeight;
+        if (o.Sideways) (lw, lh) = (lh, lw);
+        double fit = Math.Min(viewW / lw, viewH / lh);
         double s = fit;
         if (o.IntegerScaling && fit >= 1) s = Math.Floor(fit);
-        int w = Math.Min(viewW, (int)Math.Round(lw * s)), hh = Math.Min(viewH, (int)Math.Round(h * s));
+        int w = Math.Min(viewW, (int)Math.Round(lw * s)), hh = Math.Min(viewH, (int)Math.Round(lh * s));
         return new IntRect((viewW - w) / 2, (viewH - hh) / 2, w, hh);
     }
+
+    /// <summary>The picture's size at <paramref name="scale"/> screen pixels per console line (window sizing), turned.</summary>
+    public static (int W, int H) ScaledSize(DisplayOptions o, int scale)
+    {
+        int w = (int)Math.Round(o.CroppedWidth * PixelAspect(o) * scale), h = o.CroppedHeight * scale;
+        return o.Sideways ? (h, w) : (w, h);
+    }
+
+    /// <summary>Console pixels down the screen: the picture's height turned (its cropped width for a quarter turn). A drawn
+    /// picture <c>H</c> pixels high shows <c>H / ScreenRows</c> screen pixels per console pixel vertically.</summary>
+    public static int ScreenRows(DisplayOptions o) => o.Sideways ? o.CroppedWidth : o.CroppedHeight;
+
+    /// <summary>
+    /// Scanlines across the tube (Scanlines and CRT filters): the turned picture's console pixels across the tube's scan
+    /// direction. One per emulated line when the picture stands in the tube as the console made it (no turn on a normal tube,
+    /// a quarter turn on a tube on its side); else one per console pixel column, as on a monitor showing a turned picture.
+    /// </summary>
+    public static int ScanLines(DisplayOptions o) => o.VerticalScan ? o.TurnedWidth : o.TurnedHeight;
+
+    /// <summary>The size of the picture's console lines on a drawn picture <paramref name="dest"/>: screen pixels per console
+    /// line, measured across the lines (the integer factor the CPU filters render at).</summary>
+    public static double LineScale(DisplayOptions o, IntRect dest) => (o.Sideways ? dest.W : dest.H) / (double)Math.Max(1, o.CroppedHeight);
+
+    /// <summary>
+    /// A position on the turned picture (0..1 each way, as drawn) to the same point of the console's (cropped) picture, 0..1:
+    /// undoes <paramref name="quarterTurns"/> clockwise quarter turns.
+    /// </summary>
+    public static (double U, double V) Unturn(int quarterTurns, double u, double v) => (quarterTurns & 3) switch
+    {
+        1 => (v, 1 - u),
+        2 => (1 - u, 1 - v),
+        3 => (1 - v, u),
+        _ => (u, v),
+    };
+
+    /// <summary>The inverse of <see cref="Unturn"/>: a point of the console's picture (0..1) to where the turned picture shows it.</summary>
+    public static (double U, double V) Turn(int quarterTurns, double u, double v) => Unturn(4 - (quarterTurns & 3), u, v);
 
     /// <summary>
     /// Maps a view position to NES frame coordinates (0..255, 0..239, cropping included). Returns false if outside the picture.
     /// <paramref name="crtWarp"/>: the picture is drawn by a GPU renderer with the curved CRT filter; the position goes through
-    /// the same barrel warp as the shader (filters.fxh Warp), so a light gun hits what is drawn under the pointer.
+    /// the same barrel warp as the shader (filters.fxh Warp, turned with a vertical tube), so a light gun hits what is drawn
+    /// under the pointer. A turned picture (<see cref="DisplayOptions.Rotation"/>) is turned back.
     /// </summary>
     public static bool ViewToNes(DisplayOptions o, int viewW, int viewH, double vx, double vy, out int nx, out int ny, bool crtWarp = false)
     {
@@ -194,19 +272,25 @@ public static class DisplayGeometry
         double u = (vx - r.X) / r.W, v = (vy - r.Y) / r.H;
         if (crtWarp)
         {
-            (u, v) = CrtWarp(u, v, CrtWarpAmount);
+            (u, v) = CrtWarp(u, v, CrtWarpAmount, o.VerticalScan);
             if (u < 0 || v < 0 || u >= 1 || v >= 1) return false;
         }
-        nx = o.CropLeft + Math.Min(o.CroppedWidth - 1, (int)(u * o.CroppedWidth));
-        ny = o.CropTop + Math.Min(o.CroppedHeight - 1, (int)(v * o.CroppedHeight));
+        (u, v) = Unturn(o.QuarterTurns, u, v);
+        nx = o.CropLeft + Math.Clamp((int)(u * o.CroppedWidth), 0, o.CroppedWidth - 1);
+        ny = o.CropTop + Math.Clamp((int)(v * o.CroppedHeight), 0, o.CroppedHeight - 1);
         return true;
     }
 
-    /// <summary>The CRT shader's barrel warp (screen 0..1 -> picture 0..1), kept identical to Warp() in Shaders/filters.fxh.</summary>
-    public static (double U, double V) CrtWarp(double u, double v, double amount)
+    /// <summary>
+    /// The CRT shader's barrel warp (screen 0..1 -> picture 0..1), kept identical to Warp() in Shaders/filters.fxh. The tube's
+    /// own axes bend differently (more along its scanlines' neighbours); <paramref name="verticalTube"/>: the tube is on its
+    /// side, so the two strengths trade places on the screen.
+    /// </summary>
+    public static (double U, double V) CrtWarp(double u, double v, double amount, bool verticalTube = false)
     {
+        double kx = verticalTube ? WarpY : WarpX, ky = verticalTube ? WarpX : WarpY;
         double x = u * 2 - 1, y = v * 2 - 1;
-        double wx = x * (1 + y * y * WarpX * amount), wy = y * (1 + x * x * WarpY * amount);
+        double wx = x * (1 + y * y * kx * amount), wy = y * (1 + x * x * ky * amount);
         return (wx * 0.5 + 0.5, wy * 0.5 + 0.5);
     }
 
