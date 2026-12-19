@@ -18,7 +18,9 @@ namespace NesAndroid;
     ScreenOrientation = ScreenOrientation.Unspecified)]
 public class NetplayActivity : Activity
 {
-    const string Prefs = "nesemu", PrefAddr = "netplay_addr", PrefPort = "netplay_port", PrefDelay = "netplay_delay2", PrefHostMode = "netplay_host", PrefMode = "netplay_mode", PrefPlayers = "netplay_players";
+    const string Prefs = "nesemu", PrefAddr = "netplay_addr", PrefPort = "netplay_port", PrefDelay = "netplay_delay2", PrefHostMode = "netplay_host", PrefMode = "netplay_mode", PrefPlayers = "netplay_players", PrefSpeed = "netplay_speed";
+    static readonly int[] Speeds = { 50, 75, 100, 125, 150, 200, 250, 300 };
+    int _speed = 100; // session speed percent (host)
     bool _host = true, _busy;
     int _delay = -1; // -1 = auto, else 0-8 frames
     int _mode; // 0 = rollback (default window), 1 = deep rollback, 2 = delay-based lockstep
@@ -27,7 +29,7 @@ public class NetplayActivity : Activity
     bool _destroyed;
     EditText _addr = null!, _port = null!;
     TextView _status = null!, _info = null!;
-    Button _hostBtn = null!, _joinBtn = null!, _delayBtn = null!, _modeBtn = null!, _playersBtn = null!, _go = null!, _disc = null!;
+    Button _hostBtn = null!, _joinBtn = null!, _delayBtn = null!, _modeBtn = null!, _playersBtn = null!, _speedBtn = null!, _go = null!, _disc = null!;
     CancellationTokenSource? _cts;
 
     protected override void OnCreate(Bundle? savedInstanceState)
@@ -38,6 +40,7 @@ public class NetplayActivity : Activity
         _delay = Math.Clamp(prefs.GetInt(PrefDelay, -1), -1, NetplaySession.MaxDelay);
         _mode = Math.Clamp(prefs.GetInt(PrefMode, 0), 0, 2);
         _players = Math.Clamp(prefs.GetInt(PrefPlayers, 2), 2, NetplaySession.MaxPlayers);
+        _speed = Array.IndexOf(Speeds, prefs.GetInt(PrefSpeed, 100)) >= 0 ? prefs.GetInt(PrefSpeed, 100) : 100;
         float d = Resources!.DisplayMetrics!.Density;
         int p4 = (int)(4 * d), p8 = (int)(8 * d);
         var root = new LinearLayout(this) { Orientation = Orientation.Vertical };
@@ -86,6 +89,9 @@ public class NetplayActivity : Activity
         _playersBtn = UiUtil.Btn(this, "");
         _playersBtn.Click += (_, _) => { _players = _players >= NetplaySession.MaxPlayers ? 2 : _players + 1; Refresh(); };
         root.AddView(_playersBtn, new LinearLayout.LayoutParams(-1, -2) { TopMargin = p4 });
+        _speedBtn = UiUtil.Btn(this, "");
+        _speedBtn.Click += (_, _) => NextSpeed();
+        root.AddView(_speedBtn, new LinearLayout.LayoutParams(-1, -2) { TopMargin = p4 });
 
         _status = UiUtil.Mono(this, 13);
         _status.SetPadding(0, p8, 0, p8);
@@ -127,6 +133,10 @@ public class NetplayActivity : Activity
         _delayBtn.Text = "Input delay: " + (_delay < 0 ? "auto (from ping)" : _delay + " frame" + (_delay != 1 ? "s" : ""));
         _modeBtn.Text = "Netcode: " + _mode switch { 0 => $"rollback (up to {NetplaySession.DefaultMaxRollback} frames)", 1 => $"deep rollback (up to {NetplaySession.MaxRollbackLimit} frames, fast devices)", _ => "delay-based lockstep" };
         _playersBtn.Text = "Players: " + _players + (_players > 2 ? " (game must support Four Score)" : "");
+        // session speed: chosen before hosting, and changed live by the host while connected; a guest sees the host's
+        _speedBtn.Visibility = _host || connected ? ViewStates.Visible : ViewStates.Gone;
+        _speedBtn.Enabled = !connected || np!.Role == NetplayRole.Host;
+        _speedBtn.Text = "Speed: " + (connected ? np!.SpeedPercent : _speed) + "%" + (connected && np!.Role != NetplayRole.Host ? " (set by the host)" : " (every player)");
         _info.Text = _host
             ? "This device (LAN): " + (NetplayAddress.LocalAddresses() is { Count: > 0 } l ? string.Join(", ", l.Select(a => a + ":" + (_port.Text is { Length: > 0 } pt ? pt : NetplaySession.DefaultPort.ToString(CultureInfo.InvariantCulture)))) : "no network") +
               "\nFor internet play forward the UDP port on your router. The other players must load the same ROM file. You are player 1."
@@ -135,10 +145,28 @@ public class NetplayActivity : Activity
         _go.Enabled = !connected && (_busy || (h?.IsLoaded ?? false));
         _disc.Visibility = connected ? ViewStates.Visible : ViewStates.Gone;
         if (connected) _status.Text = $"Connected: player {np!.PlayerIndex + 1} of {np.PlayerCount} vs {np.PeerName}\n" +
-            $"ping {np.RttMs:0} ms, input delay {np.Delay}\n" +
+            $"ping {np.RttMs:0} ms, input delay {np.Delay}, speed {np.SpeedPercent}%{(np.Pal60 && h!.Nes.Region != NesCore.Region.Ntsc ? " (PAL at 60 Hz)" : "")}\n" +
             (np.MaxRollback > 0 ? $"rollback {np.RecentRollbackFrames:0.0} frames now, deepest {np.MaxRollbackFramesSeen}/{np.MaxRollback}, {np.AvgRollbackMs:0.0} ms avg\n" : "delay-based lockstep\n") +
             $"advantage {np.FrameAdvantage:+0.0;-0.0}, stalls {np.StallCount}, " + (np.DesyncFrame >= 0 ? $"DESYNC at frame {np.DesyncFrame}" : $"in sync ({np.HashesCompared} checks)");
         else if (h == null || !h.IsLoaded) _status.Text = "Load a ROM first.";
+    }
+
+    /// <summary>The speed button: the next session speed (below 100% skipped in RetroAchievements hardcore); live while hosting.</summary>
+    void NextSpeed()
+    {
+        var h = DebugHub.Host;
+        var np = h?.Netplay;
+        bool hardcore = (h?.Hardcore ?? false) || (np?.AnyHardcore ?? false);
+        int cur = np?.SpeedPercent ?? _speed, i = Array.IndexOf(Speeds, cur);
+        do i = (i + 1) % Speeds.Length; while (hardcore && Speeds[i] < 100);
+        if (np != null)
+        {
+            if (h!.SetSessionSpeed(Speeds[i], np.Pal60) is { } err) _status.Text = err;
+            else _status.Text = $"Session speed {Speeds[i]}% for every player in a moment";
+            return;
+        }
+        _speed = Speeds[i];
+        Refresh();
     }
 
     void Go()
@@ -148,11 +176,11 @@ public class NetplayActivity : Activity
         if (_busy) { _cts?.Cancel(); return; }
         _ = int.TryParse(_port.Text, out int port); // 0 when empty or bad: default port below
         if (port <= 0 || port > 65535) port = NetplaySession.DefaultPort;
-        GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutString(PrefAddr, _addr.Text ?? "")!.PutInt(PrefPort, port)!.PutInt(PrefDelay, _delay)!.PutInt(PrefMode, _mode)!.PutInt(PrefPlayers, _players)!.PutBoolean(PrefHostMode, _host)!.Apply();
+        GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutString(PrefAddr, _addr.Text ?? "")!.PutInt(PrefPort, port)!.PutInt(PrefDelay, _delay)!.PutInt(PrefMode, _mode)!.PutInt(PrefPlayers, _players)!.PutInt(PrefSpeed, _speed)!.PutBoolean(PrefHostMode, _host)!.Apply();
         _busy = true; _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         string addr = _addr.Text ?? "";
-        bool host = _host; int delay = _delay, players = _players;
+        bool host = _host; int delay = _delay, players = _players, speed = _speed;
         int window = _mode switch { 0 => NetplaySession.DefaultMaxRollback, 1 => NetplaySession.MaxRollbackLimit, _ => 0 };
         Refresh();
         void Say(string s) => RunOnUiThread(() => _status.Text = s);
@@ -161,7 +189,7 @@ public class NetplayActivity : Activity
         {
             try
             {
-                if (host) await h.StartNetplayHostAsync(port, delay, window, players, "Android", Say, ct);
+                if (host) await h.StartNetplayHostAsync(port, delay, window, players, "Android", Say, ct, speed);
                 else await h.StartNetplayJoinAsync(addr, "Android", Say, ct);
                 RunOnUiThread(() => { _busy = false; Finish(); });
             }

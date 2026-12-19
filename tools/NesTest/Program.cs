@@ -17,6 +17,7 @@ using NesCore;
 //   NesTest testsuite [--root <dir with testroms/>] [--serial]     (every machine-checkable test ROM, CI summary)
 //   NesTest ratest [--verbose]                                     (RetroAchievements runtime port vs rcheevos test vectors, hash, client)
 //   NesTest tvframetest [--out dir] [--rom file] [--frames n]       (TV frames for the CRT filter: layout, alpha, cache, previews)
+//   NesTest pal60test [palRom] [ntscRom] [--seconds N]             ("Run 50 Hz games at 60 Hz": rates, lock, identity, audio)
 //   NesTest slowdowntest [romDir] [--frames N]                    ("Reduce slowdown": identity when off, lag frames, audio, blocking)
 //   NesTest scoreboard [--root <dir with testroms/>] [--mesen <Mesen.exe>] [--out md]   (docs/accuracy/scoreboard.md, see Scoreboard.cs)
 
@@ -90,6 +91,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "luatest" => LuaTest.Run(args),
     "luashot" => LuaTest.Shot(args),
     "pacingsim" => PacingSim.Run(args),
+    "pal60test" => Pal60Test.Run(args),
     "shaders" => ShaderDump.Run(args),
     "runaheadtest" => RunAheadTest.Run(args),
     "slowdowntest" => SlowdownTest.Run(args),

@@ -215,6 +215,7 @@ public sealed partial class MainForm : Form
         Host.PitchCorrectAudio = _settings.PitchCorrectAudio;
         pitch.Click += (_, _) => Host.PitchCorrectAudio = _settings.PitchCorrectAudio = pitch.Checked;
         speed.DropDownItems.Add(pitch);
+        speed.DropDownItems.Add(BuildPal60Item(speed)); // MainForm.Pal60.cs
         _slowItem.Click += (_, _) => ToggleSlowMo();
         speed.DropDownItems.Add(_slowItem);
         speed.DropDownItems.Add(new ToolStripSeparator());
@@ -623,7 +624,7 @@ public sealed partial class MainForm : Form
         if (Host.IsLoaded)
         {
             t += " - " + (_gameName.Length > 0 ? _gameName : Host.RomName);
-            if (Host.Paused) t += " [paused]"; else t += $" [{Host.Fps:0.0} fps]";
+            if (Host.Paused) t += " [paused]"; else t += $" [{Host.Fps:0.0} fps{(Host.RateText is { Length: > 0 } rt ? ", " + rt : "")}]";
             if (Host.Hardcore) t += " [RetroAchievements hardcore]";
             if (Host.IsRewinding) t += " [rewinding]";
         }

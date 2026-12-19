@@ -102,7 +102,22 @@ public sealed partial class EmulatorHost
         finally { if (mm != IntPtr.Zero) AvRevertMmThreadCharacteristics(mm); }
     }
 
-    double GameFps => Nes.Region != NesCore.Region.Ntsc ? PalFps : NtscFps;
+    /// <summary>"Run 50 Hz games at 60 Hz" (off by default): a PAL / Dendy console is paced at the NTSC rate (NesCore.Pacing.HostRate).</summary>
+    public volatile bool Pal60;
+    /// <summary>The PAL-at-60-Hz choice in effect: the session's in netplay (the host's), else <see cref="Pal60"/>.</summary>
+    bool Pal60Option => HostRate.Pal60Option(Pal60, Netplay);
+    /// <summary>The option changes the running game's pacing now (a 50 Hz console, not the NSF player; in netplay the host's choice).</summary>
+    public bool Pal60Active => Nes.IsLoaded && HostRate.Pal60Applies(Pal60Option, Nes.Region, Nsf != null);
+    /// <summary>The paced rate for the FPS / status lines: "netplay 150%" (the session speed), "PAL at 60 Hz", or empty.</summary>
+    public string RateText => Netplay is { } np ? np.SpeedText : Pal60Active ? "PAL at 60 Hz" : "";
+    /// <summary>The console's own frame rate (emulated time).</summary>
+    double ConsoleFps => HostRate.ConsoleFps(Nes.Region);
+    /// <summary>Frames per second at 100% speed in real time: the console's rate, or the NTSC rate for a 50 Hz game paced at 60 Hz.</summary>
+    double GameFps => HostRate.PacedFps(Pal60Option, Nes.Region, Nsf != null);
+    /// <summary>Paced frame rate at 100% (pacing test / status).</summary>
+    public double PacedFps => GameFps;
+    /// <summary>Time-stretch tempo of the APU's samples at a speed percent (speed / 100, x1.2018 for a 50 Hz game paced at 60 Hz).</summary>
+    double AudioTempo(int speed) => HostRate.AudioTempo(speed, Pal60Option, Nes.Region, Nsf != null);
 
     /// <summary>Top of each loop iteration: lock to vblank or not for the coming frame.</summary>
     void ChoosePacing(int speed, bool ff, bool netplay, bool step, long now)
@@ -110,10 +125,13 @@ public sealed partial class EmulatorHost
         _trStart = Stopwatch.GetTimestamp();
         var p = Presenter;
         UpdateAutoVrr(p, now);
-        bool eligible = p is { Active: true, CanWaitVBlank: true } && EffectiveSync == SyncMode.Display && speed == 100 && !ff && !netplay && !step
+        // netplay: the session speed (e.g. 200% on a 120 Hz display) may lock too, when it is a whole-number fit
+        bool eligible = p is { Active: true, CanWaitVBlank: true } && EffectiveSync == SyncMode.Display && (speed == 100 || netplay) && !ff && !step
                         && !IsRewinding && FrameSkip <= 0 && now >= _vsyncBadUntil && Nsf == null;
         if (p != null && p.RefreshHz > 0) _pacer.Vsync.Nominal = p.RefreshHz;
-        _pacer.Update(eligible, GameFps);
+        _lockFps = GameFps * (netplay ? speed / 100.0 : 1);
+        _pacer.Update(eligible, _lockFps);
+        _holdVblank = _pacer.Locked && netplay && NetTimeSyncHold(Netplay);
         if (_pacer.Locked && !_wasLocked)
         {
             DrainVBlankSignals(p!); // start the lock with an empty frame queue (see DrainVBlankSignals)
@@ -123,6 +141,18 @@ public sealed partial class EmulatorHost
         _exactAudio = ExactSpeed(speed, ff, netplay) && !step;
     }
     bool _exactAudio;
+    double _lockFps = NtscFps;
+    bool _holdVblank;
+    int _sinceHold;
+
+    /// <summary>Netplay while vsync-locked: the frame time cannot stretch (FrameTimeScale), so a side that runs ahead shows one frame for
+    /// one extra vblank instead, at most every 30 frames, until the others catch up.</summary>
+    bool NetTimeSyncHold(NesCore.NetplaySession? np)
+    {
+        if (np == null || ++_sinceHold < 30 || np.FrameTimeScale <= 1.001) return false;
+        _sinceHold = 0;
+        return true;
+    }
 
     /// <summary>
     /// The swap chain's frame-latency waitable object is a semaphore that is released once per retired present. Unlocked
@@ -193,7 +223,7 @@ public sealed partial class EmulatorHost
         var a = _audio!;
         // vsync-locked: the ratio absorbs the display/game rate difference; exact speed: only the audio device's clock drift
         double ratio = _exactAudio ? _pacer.Drc.Update(1.0, a.PreciseQueued, AudioOutput.TargetSamples)
-                                   : _pacer.AudioRatio(a.PreciseQueued, AudioOutput.TargetSamples, GameFps);
+                                   : _pacer.AudioRatio(a.PreciseQueued, AudioOutput.TargetSamples, _lockFps);
         var o = _drcResampler.Process(buf, n, ratio, out int m);
         if (m > 0) a.Enqueue(o, m);
     }
@@ -210,7 +240,7 @@ public sealed partial class EmulatorHost
         var sync = EffectiveSync;
         if (!lockedFrame && faster && sync != SyncMode.Vrr && !p.WaitForVBlank(0)) return;
         long t0 = Stopwatch.GetTimestamp();
-        p.Present(lockedFrame ? _pacer.Interval : 0, sync == SyncMode.Vrr);
+        p.Present(lockedFrame ? _pacer.Interval + (_holdVblank ? 1 : 0) : 0, sync == SyncMode.Vrr);
         _trPresent = Stopwatch.GetTimestamp(); // absolute QPC: comparable with DWM vblank times
         _trPresentUs = (int)Math.Min(1 << 20, (_trPresent - t0) * 1000000 / Stopwatch.Frequency);
         Stats?.Present(_trPresent / (double)Stopwatch.Frequency);

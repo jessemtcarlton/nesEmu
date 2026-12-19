@@ -11,6 +11,7 @@ public sealed partial class MainForm
     ToolStripMenuItem? _movieStop, _movieExport, _npDisconnect, _npHost, _npJoin, _npStats;
     string _lastNetplayAddress = "";
     int _lastNetplayDelay = 0, _lastNetplayMode = 0, _lastNetplayPlayers = 0; // combo indices: auto / rollback / 2 players
+    string _lastNetplaySpeed = "100%";
     Form? _npStatsForm;
 
     void InitMovieNetplayUi()
@@ -129,7 +130,8 @@ public sealed partial class MainForm
         _npJoin = new ToolStripMenuItem("&Join game...", null, (_, _) => ShowNetplayDialog(false));
         _npDisconnect = new ToolStripMenuItem("&Disconnect", null, (_, _) => Host.DisconnectNetplay());
         _npStats = new ToolStripMenuItem("&Statistics...", null, (_, _) => ShowNetplayStats());
-        m.DropDownItems.AddRange(new ToolStripItem[] { _npHost, _npJoin, _npDisconnect, new ToolStripSeparator(), _npStats });
+        var speed = BuildSessionSpeedMenu(); // MainForm.Pal60.cs
+        m.DropDownItems.AddRange(new ToolStripItem[] { _npHost, _npJoin, _npDisconnect, new ToolStripSeparator(), speed, _npStats });
         m.DropDownOpening += (_, _) =>
         {
             bool on = Host.NetplayActive;
@@ -145,7 +147,7 @@ public sealed partial class MainForm
         var f = new Form
         {
             Text = host ? "Host netplay game" : "Join netplay game", FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false,
-            StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(440, host ? 300 : 210), ShowInTaskbar = false,
+            StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(440, host ? 330 : 210), ShowInTaskbar = false,
         };
         int y = 10;
         var info = new Label { Left = 12, Top = y, Width = 416, Height = 66 };
@@ -169,11 +171,16 @@ public sealed partial class MainForm
         var delay = new ComboBox { Left = 130, Top = y, Width = 200, DropDownStyle = ComboBoxStyle.DropDownList, Visible = host };
         delay.Items.Add("Auto (from ping)"); for (int i = 0; i <= NetplaySession.MaxDelay; i++) delay.Items.Add(i + " frame" + (i != 1 ? "s" : ""));
         delay.SelectedIndex = Math.Clamp(_lastNetplayDelay, 0, delay.Items.Count - 1);
+        y += 30;
+        // session speed: every player runs at this speed (pitch kept); the host can change it later (Netplay > Session speed)
+        var speedLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "Speed:", Visible = host };
+        var speed = new ComboBox { Left = 130, Top = y, Width = 200, DropDownStyle = ComboBoxStyle.DropDown, Visible = host, Text = _lastNetplaySpeed };
+        foreach (int s in NetplaySession.SpeedPresets) speed.Items.Add(s + "%");
         y = host ? y + 34 : 112;
         var status = new Label { Left = 12, Top = y, Width = 416, Height = 46, ForeColor = Theme.Cyan };
         var go = new Button { Left = 252, Top = y + 52, Width = 85, Text = host ? "Start" : "Connect" };
         var cancel = new Button { Left = 343, Top = y + 52, Width = 85, Text = "Cancel" };
-        f.Controls.AddRange(new Control[] { info, addr, addrLbl, port, portLbl, players, playersLbl, mode, modeLbl, delay, delayLbl, status, go, cancel });
+        f.Controls.AddRange(new Control[] { info, addr, addrLbl, port, portLbl, players, playersLbl, mode, modeLbl, delay, delayLbl, speed, speedLbl, status, go, cancel });
         f.AcceptButton = go; f.CancelButton = cancel;
         Theme.Apply(f);
         f.AutoScale96();
@@ -187,16 +194,23 @@ public sealed partial class MainForm
         go.Click += async (_, _) =>
         {
             if (busy) return;
-            busy = true; go.Enabled = false; addr.Enabled = port.Enabled = delay.Enabled = mode.Enabled = players.Enabled = false;
+            int pct = 100;
+            if (host && (!int.TryParse(speed.Text.Trim().TrimEnd('%'), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out pct)
+                         || NetplaySession.SpeedError(pct, Host.Hardcore) is not null))
+            {
+                status.Text = NetplaySession.SpeedError(pct, Host.Hardcore) ?? $"Speed: a percentage, {NetplaySession.MinSpeed}-{NetplaySession.MaxSpeed}";
+                return;
+            }
+            busy = true; go.Enabled = false; addr.Enabled = port.Enabled = delay.Enabled = mode.Enabled = players.Enabled = speed.Enabled = false;
             cts = new CancellationTokenSource();
             void Say(string s) { if (!f.IsDisposed) f.BeginInvoke(() => status.Text = s); }
             try
             {
                 if (host)
                 {
-                    _lastNetplayDelay = delay.SelectedIndex; _lastNetplayMode = mode.SelectedIndex; _lastNetplayPlayers = players.SelectedIndex;
+                    _lastNetplayDelay = delay.SelectedIndex; _lastNetplayMode = mode.SelectedIndex; _lastNetplayPlayers = players.SelectedIndex; _lastNetplaySpeed = pct + "%";
                     int window = mode.SelectedIndex switch { 0 => NetplaySession.DefaultMaxRollback, 1 => NetplaySession.MaxRollbackLimit, _ => 0 };
-                    await Host.StartNetplayHostAsync((int)port.Value, delay.SelectedIndex - 1, window, players.SelectedIndex + 2, "Host", Say, cts.Token);
+                    await Host.StartNetplayHostAsync((int)port.Value, delay.SelectedIndex - 1, window, players.SelectedIndex + 2, "Host", Say, cts.Token, pct);
                 }
                 else { _lastNetplayAddress = addr.Text; await Host.StartNetplayJoinAsync(addr.Text, "Guest", Say, cts.Token); }
                 busy = false;
@@ -206,7 +220,7 @@ public sealed partial class MainForm
             catch (OperationCanceledException) { busy = false; if (!f.IsDisposed) f.Close(); }
             catch (Exception ex)
             {
-                busy = false; go.Enabled = true; addr.Enabled = port.Enabled = delay.Enabled = mode.Enabled = players.Enabled = true;
+                busy = false; go.Enabled = true; addr.Enabled = port.Enabled = delay.Enabled = mode.Enabled = players.Enabled = speed.Enabled = true;
                 status.Text = ex.Message;
             }
         };
@@ -238,6 +252,7 @@ public sealed partial class MainForm
                 $"Ping            {np.RttMs:0} ms",
                 $"Input delay     {np.Delay} frame{(np.Delay != 1 ? "s" : "")}",
                 $"Netcode         " + (np.MaxRollback > 0 ? $"rollback, window {np.MaxRollback} frames" : "delay-based lockstep"),
+                $"Session speed   {np.SpeedPercent}%{(np.Pal60 && Host.Nes.Region != NesCore.Region.Ntsc ? ", PAL at 60 Hz" : "")} ({np.SessionFps:0.00} fps)" + (np.PendingSpeed is { } ps ? $", {ps.Speed}% from frame {ps.Frame}" : ""),
                 $"Rollback now    {np.RecentRollbackFrames:0.00} frames/frame (last {np.LastRollbackFrames})",
                 $"Rollbacks       {np.Rollbacks} ({np.ResimulatedFrames} frames re-run, deepest {np.MaxRollbackFramesSeen})",
                 $"Rollback cost   {np.AvgRollbackMs:0.0} ms avg, {np.MaxRollbackMs:0.0} ms worst",

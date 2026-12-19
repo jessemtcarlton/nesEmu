@@ -43,6 +43,8 @@ public sealed class Settings
     public int FastForwardSpeed { get; set; }
     /// <summary>Keep the original pitch (time-stretched audio) at fast-forward / slow motion; off = muted.</summary>
     public bool PitchCorrectAudio { get; set; } = true;
+    /// <summary>"Run 50 Hz games at 60 Hz": PAL / Dendy consoles paced at the NTSC rate (NesCore.Pacing.HostRate). Off by default.</summary>
+    public bool Pal60 { get; set; }
     /// <summary>Frameskip 0-9, -1 = auto.</summary>
     public int FrameSkip { get; set; }
     /// <summary>Run-ahead frames 0-4 (input-lag reduction). Default 1: nearly every NES game polls input at least one frame

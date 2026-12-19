@@ -55,6 +55,9 @@ public sealed class TimeStretch
     /// <summary>Approximate latency in samples (input needed before output appears).</summary>
     public int Latency => _w + _seek * 2;
 
+    /// <summary>Input needed after <see cref="Reset"/> before the first output appears (a frame plus the search margin).</summary>
+    public int StartupInput => _w + _seek;
+
     /// <summary>Frame hop (also the length of the fade tail) in samples.</summary>
     public int HopSize => _h;
 

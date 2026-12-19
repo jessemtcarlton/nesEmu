@@ -76,6 +76,13 @@ None of these are wrong in behaviour; they make the core harder to reuse and tes
 
 ## Front ends
 
+Frame pacing is shared maths in `NesCore.Pacing`, called by both hosts' `EmulatorHost.Pacing.cs`: `HostRate` decides the frame
+rate the host paces at (the console's rate, or 60.0988 fps for a 50 Hz console with "Run 50 Hz games at 60 Hz") and the audio
+time-stretch tempo that goes with it; `FramePacer` decides whether that rate locks to the display's vblank and steers the
+audio resampling ratio (dynamic rate control); `SlowdownMonitor` counts the slips. In netplay the session decides the rate
+instead of the local settings: `NetplaySession.SpeedPercent` and `Pal60` (the host's, switched on the same frame on every peer),
+and `HostRate.Pal60Option` picks the session's choice. The console never sees the host's rate.
+
 Both front ends are built around one `EmulatorHost` (partial class, one file per feature) that owns the `Nes`, the
 emulation thread and the locks (`EmuLock`, `FrontLock`; see STYLE.md, Threads), plus a main window/activity split the same way
 (`MainForm.<Feature>.cs`, `MainActivity.<Feature>.cs`).

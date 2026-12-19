@@ -16,6 +16,16 @@ public sealed class NetplayOptions
     public int Players = 2;
     public string RomName = "";
     public string PlayerName = "Player";
+    /// <summary>Host only: session speed percent, <see cref="NetplaySession.MinSpeed"/>-<see cref="NetplaySession.MaxSpeed"/>
+    /// (every peer paces at the game's rate times this).</summary>
+    public int SpeedPercent = 100;
+    /// <summary>Host only: "Run 50 Hz games at 60 Hz" for the session (NesCore.Pacing.HostRate), the host's own setting.</summary>
+    public bool Pal60;
+    /// <summary>This side is in RetroAchievements hardcore mode: session speeds below 100% are refused (no slow motion in hardcore).</summary>
+    public bool Hardcore;
+    /// <summary>Testing hook: the protocol version this side sends (default <see cref="NetplaySession.ProtocolVersion"/>), to
+    /// check that an old build is turned away cleanly.</summary>
+    public int? WireVersion;
     /// <summary>Client: give up when the host does not answer for this long.</summary>
     public double ConnectTimeoutSeconds = 10;
     /// <summary>A running session ends when a peer has been silent this long.</summary>
@@ -53,10 +63,19 @@ public enum NetStep { Run, Stall, Closed }
 /// client loads it and answers Ready -> host loads its own copy of the state and sends Start; frame 0 begins on every side.
 /// Player 1 is the host's pad (with every other device of the host's sampler); player k+1 is client k's Pad1 (and its turbo bits).
 /// Every <see cref="HashInterval"/> confirmed frames each client and the host exchange a state hash (desync detection).
+///
+/// <b>Session speed.</b> Every peer paces at the game's rate (with the host's "Run 50 Hz games at 60 Hz" choice,
+/// <see cref="Pal60"/>) times <see cref="SpeedPercent"/>, both sent in Welcome. The host can change them while running
+/// (<see cref="RequestSpeed"/>): a Speed message names a frame a little ahead of everyone, and each peer switches when it reaches
+/// that frame. Speed is pacing only (the emulated frames are the same at any speed), so rollback and the desync hashes are not
+/// affected; the time sync measures frames in the session's frame time. Peers in RetroAchievements hardcore refuse speeds below 100%.
 /// </summary>
 public sealed class NetplaySession : IDisposable
 {
-    public const int ProtocolVersion = 5; // 4: save state format 2 at session start; 5: clean-room DMA/interrupt/frame counter state layout
+    public const int ProtocolVersion = 6; // 4: save state format 2 at session start; 5: clean-room DMA/interrupt/frame counter state layout; 6: session speed
+    /// <summary>Session speed range (percent) and the presets the front ends offer.</summary>
+    public const int MinSpeed = 50, MaxSpeed = 300;
+    public static readonly int[] SpeedPresets = { 75, 100, 125, 150, 200 };
     public const int DefaultPort = 7845;
     public const int HashInterval = 60;
     public const int DefaultMaxRollback = 8, MaxRollbackLimit = 15, MaxDelay = 8, MaxPlayers = 4;
@@ -67,7 +86,7 @@ public sealed class NetplaySession : IDisposable
     const double KeepaliveMs = 15;
     const ushort Magic = 0x4E52; // "RN"
     const byte PData = 0, PReject = 1, PBye = 2;
-    const byte MHello = 1, MWelcome = 2, MReady = 3, MStart = 4, MPause = 5, MHash = 6, MChat = 7;
+    const byte MHello = 1, MWelcome = 2, MReady = 3, MStart = 4, MPause = 5, MHash = 6, MChat = 7, MSpeed = 8;
 
     enum Phase { Lobby, Transfer, Hello, WaitStart, Running, Closed }
 
@@ -98,6 +117,19 @@ public sealed class NetplaySession : IDisposable
     public double FrameTimeScale { get; private set; } = 1;
     /// <summary>Smoothed frame advantage over the furthest-behind peer (positive = this side runs ahead).</summary>
     public double FrameAdvantage { get; private set; }
+    /// <summary>Session speed percent in effect (the same on every peer from the same frame on).</summary>
+    public int SpeedPercent { get; private set; } = 100;
+    /// <summary>The host's "Run 50 Hz games at 60 Hz" choice for the session (NesCore.Pacing.HostRate.Pal60Option).</summary>
+    public bool Pal60 { get; private set; }
+    /// <summary>Frame from which the current speed applies (0 = from the start).</summary>
+    public long SpeedFrom { get; private set; }
+    /// <summary>A speed change announced for a later frame (frame, speed, PAL at 60 Hz), or null.</summary>
+    public (long Frame, int Speed, bool Pal60)? PendingSpeed { get { lock (_lk) return _pendingSpeed; } }
+    (long Frame, int Speed, bool Pal60)? _pendingSpeed;
+    /// <summary>Some player is in RetroAchievements hardcore mode (host: from the Hello messages and its own option).</summary>
+    public bool AnyHardcore { get; private set; }
+    /// <summary>Paced frame rate of the session at 100% (the game's, or 60.0988 for a 50 Hz game with <see cref="Pal60"/>), times the speed.</summary>
+    public double SessionFps => Pacing.HostRate.PacedFps(Pal60, _region, false) * SpeedPercent / 100.0;
 
     // ---- statistics (UI / tests)
     public long Rollbacks { get; private set; }
@@ -118,11 +150,16 @@ public sealed class NetplaySession : IDisposable
     public event Action<long>? Desync;
     public event Action<bool>? PauseChanged;
     public event Action<string>? ChatReceived;
+    /// <summary>The session speed changed (speed percent, PAL at 60 Hz); raised on the thread that ran the frame it applies from.</summary>
+    public event Action<int, bool>? SpeedChanged;
 
     /// <summary>One line for status bars: ping, delay, rollback.</summary>
     public string StatsText =>
         $"ping {RttMs:0} ms | delay {Delay} | " + (MaxRollback == 0 ? "lockstep" : $"rollback {RecentRollbackFrames:0.0} (max {MaxRollbackFramesSeen}/{MaxRollback}) {AvgRollbackMs:0.0} ms") +
-        (FrameTimeScale > 1.001 ? $" | slowing {(FrameTimeScale - 1) * 100:0.0}%" : "");
+        (FrameTimeScale > 1.001 ? $" | slowing {(FrameTimeScale - 1) * 100:0.0}%" : "") + (SpeedText is { Length: > 0 } sp ? " | " + sp : "");
+
+    /// <summary>The session's rate for status lines ("netplay 150%", "netplay 100%, PAL at 60 Hz"), empty at plain 100%.</summary>
+    public string SpeedText => SpeedPercent == 100 && !Pal60 ? "" : $"netplay {SpeedPercent}%" + (Pal60 && _region != Region.Ntsc ? ", PAL at 60 Hz" : "");
 
     // ------------------------------------------------------------------ internals
     sealed class Frag { public uint Seq; public bool End; public byte[] Data = null!; public double SentAt = -1e9; }
@@ -134,7 +171,7 @@ public sealed class NetplaySession : IDisposable
         public Peer(object ep) { Ep = ep; }
         public int Player = -1;
         public string Name = "";
-        public bool Hello, Ready;
+        public bool Hello, Ready, Hardcore;
         // reliable channel
         public uint NextSeq, RecvNext;
         public readonly List<Frag> Out = new();
@@ -155,7 +192,10 @@ public sealed class NetplaySession : IDisposable
     readonly object _lk = new();
     readonly NetplayOptions _opt;
     readonly Func<double> _clock;
-    readonly double _frameMs;
+    readonly Region _region;
+    readonly int _wire;
+    /// <summary>Real-time length of a frame at the session rate (time sync, auto delay).</summary>
+    double FrameMs => 1000.0 / SessionFps;
     readonly Dictionary<object, Peer> _peers = new();
     readonly List<Peer> _order = new(); // join order
     readonly List<(Cheat c, bool en)> _cheatBackup = new();
@@ -189,7 +229,8 @@ public sealed class NetplaySession : IDisposable
         lock (emuLock) nes.ReduceSlowdownBlocked = true; // every peer must run the same timeline (Nes.Slowdown.cs)
         if (opt.ClockMs != null) _clock = opt.ClockMs;
         else { var sw = Stopwatch.StartNew(); _clock = () => sw.Elapsed.TotalMilliseconds; }
-        lock (emuLock) _frameMs = 1000.0 / (nes.Region != Region.Ntsc ? 50.007 : 60.0988);
+        lock (emuLock) _region = nes.Region;
+        _wire = opt.WireVersion ?? ProtocolVersion;
         _created = _clock();
         for (int p = 0; p < MaxPlayers; p++) { _log[p] = new PortInput[Ring]; _used[p] = new PortInput[Ring]; }
         Array.Fill(_snapFrame, -1);
@@ -202,7 +243,10 @@ public sealed class NetplaySession : IDisposable
     public static NetplaySession CreateHost(INetplayTransport t, Nes nes, object emuLock, NetplayOptions opt, Action<string>? status = null)
     {
         lock (emuLock) if (!nes.IsLoaded) throw new NetplayException("Load a ROM first");
+        string? bad = SpeedError(opt.SpeedPercent, opt.Hardcore);
+        if (bad != null) throw new NetplayException(bad);
         var s = new NetplaySession(t, nes, emuLock, NetplayRole.Host, opt) { _status = status, PlayerIndex = 0 };
+        s.SpeedPercent = opt.SpeedPercent; s.Pal60 = opt.Pal60; s.AnyHardcore = opt.Hardcore;
         s.PlayerCount = Math.Clamp(opt.Players, 2, MaxPlayers);
         s.MaxRollback = Math.Clamp(opt.MaxRollback, 0, MaxRollbackLimit);
         s._phase = Phase.Lobby;
@@ -220,7 +264,8 @@ public sealed class NetplaySession : IDisposable
         s._peers[hostEndpoint] = host; s._order.Add(host);
         s._phase = Phase.Hello;
         lock (s._lk)
-            s.SendReliable(host, Pack(w => { w.Write(MHello); w.Write((ushort)ProtocolVersion); w.Write(crc); w.Write(opt.PlayerName); }));
+            s.SendReliable(host, Pack(w => { w.Write(MHello); w.Write((ushort)s._wire); w.Write(crc); w.Write(opt.PlayerName); w.Write(opt.Hardcore); }));
+        s.AnyHardcore = opt.Hardcore;
         s.Say("Connecting...");
         return s;
     }
@@ -308,9 +353,10 @@ public sealed class NetplaySession : IDisposable
             if (joined.Count < PlayerCount - 1) return;
             if (joined.Any(p => p.RttSamples < 4)) return; // let the keepalives measure the ping first
             double rtt = joined.Max(p => p.Rtt);
-            Delay = _opt.Delay >= 0 ? Math.Clamp(_opt.Delay, 0, MaxDelay) : AutoDelay(rtt, MaxRollback, _frameMs);
+            Delay = _opt.Delay >= 0 ? Math.Clamp(_opt.Delay, 0, MaxDelay) : AutoDelay(rtt, MaxRollback, FrameMs);
             RttMs = rtt;
             for (int i = 0; i < joined.Count; i++) joined[i].Player = i + 1;
+            AnyHardcore = _opt.Hardcore || joined.Any(p => p.Hardcore); // the players who actually start (not ones who left the lobby)
             // anybody else (connected but no Hello yet) is turned away
             foreach (var p in _order.Where(p => !p.Hello).ToList()) { SendReject(p.Ep, "The game has already started"); DropPeer(p); }
             byte[] state; InputConfig cfg; bool sprite, oam;
@@ -327,6 +373,7 @@ public sealed class NetplaySession : IDisposable
                 {
                     w.Write(MWelcome); w.Write((byte)p.Player); w.Write((byte)PlayerCount); w.Write((byte)Delay); w.Write((byte)MaxRollback);
                     w.Write(sprite); w.Write(oam);
+                    w.Write((ushort)SpeedPercent); w.Write(Pal60); w.Write(AnyHardcore);
                     w.Write((byte)cfg.Port1); w.Write((byte)cfg.Port2); w.Write((byte)cfg.Expansion); w.Write(cfg.FourScore);
                     w.Write(_opt.RomName); foreach (var n in names) w.Write(n);
                     w.Write(state.Length); w.Write(state);
@@ -355,9 +402,11 @@ public sealed class NetplaySession : IDisposable
             case MHello when Role == NetplayRole.Host && _phase == Phase.Lobby && !peer.Hello:
             {
                 int ver = r.ReadUInt16(); uint crc = r.ReadUInt32(); string name = r.ReadString();
+                bool hardcore = ver == ProtocolVersion && r.ReadBoolean();
                 uint myCrc; lock (_emuLock) myCrc = _nes.Cart!.Crc;
-                string? err = ver != ProtocolVersion ? $"Protocol version mismatch (host {ProtocolVersion}, you {ver})"
-                    : crc != myCrc ? $"ROM mismatch: the host is playing \"{_opt.RomName}\" (CRC {myCrc:X8}); your ROM has CRC {crc:X8}. Load the same ROM file." : null;
+                string? err = ver != ProtocolVersion ? $"Protocol version mismatch (host {ProtocolVersion}, you {ver}): use the same emulator version"
+                    : crc != myCrc ? $"ROM mismatch: the host is playing \"{_opt.RomName}\" (CRC {myCrc:X8}); your ROM has CRC {crc:X8}. Load the same ROM file."
+                    : hardcore && SpeedPercent < 100 ? $"The session runs at {SpeedPercent}%: speeds below 100% are not allowed in RetroAchievements hardcore mode" : null;
                 if (err == null && _order.Count(p => p.Hello) >= PlayerCount - 1) err = "The game is full";
                 if (err != null)
                 {
@@ -366,7 +415,7 @@ public sealed class NetplaySession : IDisposable
                     Say("Rejected a player: " + err + " - waiting for players...");
                     return;
                 }
-                peer.Hello = true; peer.Name = name.Length > 40 ? name[..40] : name;
+                peer.Hello = true; peer.Hardcore = hardcore; peer.Name = name.Length > 40 ? name[..40] : name;
                 int have = _order.Count(p => p.Hello);
                 Say($"{peer.Name} joined ({have + 1}/{PlayerCount} players)" + (have < PlayerCount - 1 ? ", waiting for more..." : ", synchronizing..."));
                 break;
@@ -375,15 +424,18 @@ public sealed class NetplaySession : IDisposable
             {
                 int index = r.ReadByte(), count = r.ReadByte(), delay = r.ReadByte(), rollback = r.ReadByte();
                 bool sprite = r.ReadBoolean(), oam = r.ReadBoolean();
+                int speed = r.ReadUInt16(); bool pal60 = r.ReadBoolean(), anyHardcore = r.ReadBoolean();
                 var cfg = new InputConfig { Port1 = (PortDevice)r.ReadByte(), Port2 = (PortDevice)r.ReadByte(), Expansion = (ExpansionDevice)r.ReadByte(), FourScore = r.ReadBoolean() };
                 // the host is a remote party: everything below indexes arrays or sizes the rollback, so check it
                 if (count is < 2 or > MaxPlayers || index < 1 || index >= count || delay > MaxDelay || rollback > MaxRollbackLimit
-                    || !Enum.IsDefined(cfg.Port1) || !Enum.IsDefined(cfg.Port2) || !Enum.IsDefined(cfg.Expansion))
+                    || !Enum.IsDefined(cfg.Port1) || !Enum.IsDefined(cfg.Port2) || !Enum.IsDefined(cfg.Expansion) || speed is < MinSpeed or > MaxSpeed)
                 {
                     Close("The host sent an invalid game setup", false);
                     return;
                 }
+                if (_opt.Hardcore && speed < 100) { Close($"The host's session runs at {speed}%: speeds below 100% are not allowed in RetroAchievements hardcore mode", true); return; }
                 PlayerIndex = index; PlayerCount = count; Delay = delay; MaxRollback = rollback;
+                SpeedPercent = speed; Pal60 = pal60; AnyHardcore = anyHardcore || _opt.Hardcore;
                 r.ReadString(); // ROM name
                 var names = new string[PlayerCount];
                 for (int i = 0; i < PlayerCount; i++) names[i] = r.ReadString();
@@ -420,6 +472,14 @@ public sealed class NetplaySession : IDisposable
                 _events.Add(() => ChatReceived?.Invoke(text));
                 break;
             }
+            case MSpeed when Role == NetplayRole.Client:
+            {
+                long at = r.ReadInt64(); int speed = r.ReadUInt16(); bool pal60 = r.ReadBoolean();
+                if (speed is < MinSpeed or > MaxSpeed) break;
+                _pendingSpeed = (Math.Max(at, _frame), speed, pal60); // arrived late (cannot happen with the host's lead): switch now, pacing only
+                ApplyPendingSpeed();
+                break;
+            }
             case MHash:
             {
                 long label = r.ReadInt64(); uint h = r.ReadUInt32();
@@ -447,14 +507,14 @@ public sealed class NetplaySession : IDisposable
     {
         var b = Encoding.UTF8.GetBytes(reason.Length > 300 ? reason[..300] : reason);
         var d = new byte[4 + b.Length];
-        BitConverter.TryWriteBytes(d, Magic); d[2] = ProtocolVersion; d[3] = PReject; b.CopyTo(d, 4);
+        BitConverter.TryWriteBytes(d, Magic); d[2] = (byte)_wire; d[3] = PReject; b.CopyTo(d, 4);
         for (int i = 0; i < 3; i++) _t.Send(ep, d);
     }
 
     void SendBye(object ep)
     {
         var d = new byte[4];
-        BitConverter.TryWriteBytes(d, Magic); d[2] = ProtocolVersion; d[3] = PBye;
+        BitConverter.TryWriteBytes(d, Magic); d[2] = (byte)_wire; d[3] = PBye;
         for (int i = 0; i < 3; i++) _t.Send(ep, d);
     }
 
@@ -478,7 +538,7 @@ public sealed class NetplaySession : IDisposable
         void U16(int v) { BitConverter.TryWriteBytes(b.AsSpan(o), (ushort)v); o += 2; }
         void U32(uint v) { BitConverter.TryWriteBytes(b.AsSpan(o), v); o += 4; }
         void I32(int v) { BitConverter.TryWriteBytes(b.AsSpan(o), v); o += 4; }
-        U16(Magic); U8(ProtocolVersion); U8(PData);
+        U16(Magic); U8(_wire); U8(PData);
         U32((uint)(long)now);
         U32(p.HaveEcho ? p.EchoStamp : 0); U16((int)Math.Clamp(now - p.EchoAt, 0, 65535)); U8(p.HaveEcho ? 1 : 0);
         U32(p.RecvNext);
@@ -544,10 +604,10 @@ public sealed class NetplaySession : IDisposable
     {
         if (d.Length < 4 || BitConverter.ToUInt16(d, 0) != Magic) return;
         _peers.TryGetValue(from, out var peer);
-        if (d[2] != ProtocolVersion)
+        if (d[2] != _wire)
         {
-            if (Role == NetplayRole.Host) SendReject(from, $"Protocol version mismatch (host {ProtocolVersion}, you {d[2]}): use the same emulator version");
-            else if (peer != null) Close($"Protocol version mismatch (host {d[2]}, you {ProtocolVersion}): use the same emulator version", false);
+            if (Role == NetplayRole.Host) SendReject(from, $"Protocol version mismatch (host {_wire}, you {d[2]}): use the same emulator version");
+            else if (peer != null) Close($"Protocol version mismatch (host {d[2]}, you {_wire}): use the same emulator version", false);
             return;
         }
         if (d[3] == PReject)
@@ -873,7 +933,7 @@ public sealed class NetplaySession : IDisposable
         foreach (var p in _order)
         {
             if (p.RemoteFrame < 0) continue;
-            double est = p.RemoteFrame + (now - p.RemoteFrameAt + Math.Max(0, p.Rtt) / 2) / _frameMs;
+            double est = p.RemoteFrame + (now - p.RemoteFrameAt + Math.Max(0, p.Rtt) / 2) / FrameMs;
             worst = Math.Max(worst, F - est);
         }
         if (double.IsNegativeInfinity(worst)) return;
@@ -892,8 +952,42 @@ public sealed class NetplaySession : IDisposable
             _frame++;
             if (hash) _pendingHash[_frame] = h;
             FinalizeHashes();
+            ApplyPendingSpeed();
         }
         FlushEvents();
+    }
+
+    // ------------------------------------------------------------------ session speed
+    /// <summary>Why a session speed cannot be used (out of range, or below 100% with a player in hardcore), or null.</summary>
+    public static string? SpeedError(int percent, bool hardcore) =>
+        percent is < MinSpeed or > MaxSpeed ? $"Session speed must be {MinSpeed}-{MaxSpeed}%"
+        : hardcore && percent < 100 ? "Speeds below 100% are not allowed in RetroAchievements hardcore mode" : null;
+
+    /// <summary>Host: changes the session speed (and the PAL-at-60-Hz choice) for everyone, from a frame a little ahead of every
+    /// peer (input delay + rollback window + the ping + half a second). Returns why it was refused, or null.</summary>
+    public string? RequestSpeed(int percent, bool pal60)
+    {
+        lock (_lk)
+        {
+            if (Role != NetplayRole.Host) return "Only the host can change the session speed";
+            if (_phase != Phase.Running) return "The session has not started";
+            if (SpeedError(percent, AnyHardcore) is { } e) return AnyHardcore && percent < 100 ? "A player is in RetroAchievements hardcore mode: " + char.ToLowerInvariant(e[0]) + e[1..] : e;
+            long ahead = _order.Count == 0 ? 0 : (long)Math.Ceiling(_order.Max(p => p.RemoteFrame + (Now - p.RemoteFrameAt) / FrameMs) - _frame);
+            long at = _frame + Math.Max(0, ahead) + Delay + MaxRollback + (long)Math.Ceiling(Math.Max(0, RttMs) / FrameMs) + 30;
+            _pendingSpeed = (at, percent, pal60);
+            var m = Pack(w => { w.Write(MSpeed); w.Write(at); w.Write((ushort)percent); w.Write(pal60); });
+            foreach (var p in _order) SendReliable(p, m);
+            return null;
+        }
+    }
+
+    /// <summary>Under _lk: switches to the announced speed once this side reaches its frame.</summary>
+    void ApplyPendingSpeed()
+    {
+        if (_pendingSpeed is not { } ps || _frame < ps.Frame) return;
+        _pendingSpeed = null;
+        SpeedPercent = ps.Speed; Pal60 = ps.Pal60; SpeedFrom = _frame;
+        _events.Add(() => SpeedChanged?.Invoke(ps.Speed, ps.Pal60));
     }
 
     /// <summary>

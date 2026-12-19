@@ -116,7 +116,7 @@ static class NetKit
 /// <summary>netplaytest [rom]: real UDP sockets on loopback (threads, real time).</summary>
 static class NetplayTest
 {
-    static (NetplaySession[] s, Nes[] n, object[] l, byte[] start)? Connect(string name, string rom, int players, int delay, int rollback, double lat = 0, double jit = 0, double loss = 0)
+    static (NetplaySession[] s, Nes[] n, object[] l, byte[] start)? Connect(string name, string rom, int players, int delay, int rollback, double lat = 0, double jit = 0, double loss = 0, int speed = 100)
     {
         var nes = new Nes[players]; var locks = new object[players]; var ses = new NetplaySession[players];
         for (int i = 0; i < players; i++) { nes[i] = NetKit.Fresh(rom); locks[i] = new object(); }
@@ -127,7 +127,7 @@ static class NetplayTest
         var errs = new Exception?[players];
         var tasks = new List<Task>
         {
-            Task.Run(() => { try { ses[0] = NetplaySession.Host(Wrap(hu, 1), nes[0], locks[0], new NetplayOptions { Delay = delay, MaxRollback = rollback, Players = players, RomName = "rom", PlayerName = "H" }, null, CancellationToken.None); } catch (Exception e) { errs[0] = e; } }),
+            Task.Run(() => { try { ses[0] = NetplaySession.Host(Wrap(hu, 1), nes[0], locks[0], new NetplayOptions { Delay = delay, MaxRollback = rollback, Players = players, RomName = "rom", PlayerName = "H", SpeedPercent = speed }, null, CancellationToken.None); } catch (Exception e) { errs[0] = e; } }),
         };
         for (int i = 1; i < players; i++)
         {
@@ -166,7 +166,7 @@ static class NetplayTest
             sample++;
             lock (lk) { nes.ApplyInput(merged); nes.RunFrame(); ses.EndFrame(); }
             h[f++] = NetKit.FbHash(nes);
-            next += 1000 / 60.0988 * ses.FrameTimeScale;
+            next += 1000 / ses.SessionFps * ses.FrameTimeScale; // the session rate (game fps x session speed)
             if (sw.Elapsed.TotalMilliseconds > next + 100) next = sw.Elapsed.TotalMilliseconds;
         }
         // settle: wait until every input of frames < n is here and any last rollback is applied
@@ -176,9 +176,9 @@ static class NetplayTest
         return h;
     }
 
-    static bool Scenario(string name, string rom, int players, int n, int delay, int rollback, double lat = 0, double jit = 0, double loss = 0, bool paced = false, int hold = 3)
+    static bool Scenario(string name, string rom, int players, int n, int delay, int rollback, double lat = 0, double jit = 0, double loss = 0, bool paced = false, int hold = 3, int speed = 100)
     {
-        var c = Connect(name, rom, players, delay, rollback, lat, jit, loss);
+        var c = Connect(name, rom, players, delay, rollback, lat, jit, loss, speed);
         if (c == null) return false;
         var (ses, nes, locks, start) = c.Value;
         bool desync = false;
@@ -195,10 +195,13 @@ static class NetplayTest
         bool framesOk = rollback > 0 || hs.All(h => h.SequenceEqual(fb)); // lockstep: every presented frame equals the reference
         bool errOk = errs.All(e => e == null);
         long rb = ses.Sum(s => s.Rollbacks), rf = ses.Sum(s => s.ResimulatedFrames), cmp = ses.Sum(s => s.HashesCompared);
-        bool ok = statesOk && framesOk && errOk && !desync && cmp > 0;
+        bool speedOk = ses.All(s => s.SpeedPercent == speed);
+        double wantFps = 60.0988 * speed / 100; // paced runs must follow the session rate (within the time sync's few %)
+        bool rateOk = !paced || Math.Abs(n / secs / wantFps - 1) < 0.08;
+        bool ok = statesOk && framesOk && errOk && !desync && cmp > 0 && speedOk && rateOk;
         NetKit.Check(ok, $"{name}: {players}P {n} frames, delay {D}, window {ses[0].MaxRollback}, rtt {ses[0].RttMs:F1}ms, {n / secs:F0} fps, " +
             $"rollbacks {rb} ({rf} frames, max {ses.Max(s => s.MaxRollbackFramesSeen)}, worst {ses.Max(s => s.MaxRollbackMs):F1} ms), stalls {ses.Sum(s => s.StallCount)}, hashes compared {cmp}; " +
-            $"states==reference {statesOk}, frames {framesOk}, desync {desync} {string.Join(" ", errs.Where(e => e != null))}");
+            $"states==reference {statesOk}, frames {framesOk}, desync {desync}" + (speed != 100 ? $", session speed {string.Join("/", ses.Select(s => s.SpeedPercent))}% (want {wantFps:F1} fps)" : "") + $" {string.Join(" ", errs.Where(e => e != null))}");
         // disconnect: the host leaves, every client notices
         ses[0].Dispose();
         bool allClosed = true;
@@ -226,6 +229,9 @@ static class NetplayTest
         Scenario("lockstep 40ms+jitter 20ms, 5% loss", rom, 2, 300, 4, 0, 40, 20, 0.05);
         Scenario("3 players rollback", rom, 3, 400, 1, 8);
         Scenario("4 players rollback, 20ms+jitter, 3% loss", rom, 4, 400, 1, 8, 20, 10, 0.03);
+        Scenario("session speed 150%, paced, 20ms+jitter, 3% loss", rom, 2, 450, 1, 8, 20, 10, 0.03, paced: true, speed: 150);
+        Scenario("3 players at 150%, paced", rom, 3, 450, 1, 8, paced: true, speed: 150);
+        SpeedRules(rom);
 
         if (!rom.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) // the mismatch test patches raw .nes bytes
         {
@@ -252,5 +258,44 @@ static class NetplayTest
         }
         Console.WriteLine(NetKit.Fail == 0 ? "netplaytest: all passed" : $"netplaytest: {NetKit.Fail} FAILED");
         return NetKit.Fail == 0 ? 0 : 1;
+    }
+
+    /// <summary>Real UDP: a guest of the previous protocol (5, before session speed) is turned away with a clear message; a guest in
+    /// RetroAchievements hardcore cannot join a session below 100%; a hardcore host cannot open one.</summary>
+    static void SpeedRules(string rom)
+    {
+        string? Join(NetplayOptions hostOpt, NetplayOptions guestOpt)
+        {
+            var hn = NetKit.Fresh(rom); var cn = NetKit.Fresh(rom);
+            var hu = new UdpTransport(0, AddressFamily.InterNetwork, true);
+            var host = NetplaySession.CreateHost(hu, hn, new object(), hostOpt);
+            var cts = new CancellationTokenSource(15000);
+            var ht = Task.Run(() => { while (!cts.IsCancellationRequested && !host.Closed) { hu.WaitReceive(5); host.Service(); } });
+            string? msg = null;
+            try
+            {
+                var g = NetplaySession.Join(new UdpTransport(0, AddressFamily.InterNetwork, true), new IPEndPoint(IPAddress.Loopback, hu.Port), cn, new object(), guestOpt, null, cts.Token);
+                for (int i = 0; i < 200 && !host.IsRunning; i++) Thread.Sleep(5);
+                if (!host.IsRunning) msg = "host did not start";
+                g.Dispose();
+            }
+            catch (Exception e) { msg = e.Message; }
+            cts.Cancel(); ht.Wait(); host.Dispose();
+            return msg;
+        }
+        var old = Join(new NetplayOptions { RomName = "HostGame" }, new NetplayOptions { WireVersion = 5 });
+        NetKit.Check(old != null && old.Contains("Protocol version mismatch") && old.Contains("you 5", StringComparison.Ordinal), $"guest with protocol 5 rejected: {old}");
+        var hc = Join(new NetplayOptions { RomName = "HostGame", SpeedPercent = 75 }, new NetplayOptions { Hardcore = true });
+        NetKit.Check(hc != null && hc.Contains("hardcore") && hc.Contains("75%"), $"hardcore guest refused a 75% session: {hc}");
+        var ok = Join(new NetplayOptions { RomName = "HostGame", SpeedPercent = 125 }, new NetplayOptions { Hardcore = true });
+        NetKit.Check(ok == null, $"hardcore guest joins a 125% session ({ok ?? "started"})");
+        string? hostErr = null;
+        try { NetplaySession.CreateHost(new UdpTransport(0, AddressFamily.InterNetwork, true), NetKit.Fresh(rom), new object(), new NetplayOptions { SpeedPercent = 50, Hardcore = true }).Dispose(); }
+        catch (NetplayException e) { hostErr = e.Message; }
+        NetKit.Check(hostErr != null && hostErr.Contains("hardcore"), $"hardcore host cannot open a 50% session: {hostErr}");
+        string? range = null;
+        try { NetplaySession.CreateHost(new UdpTransport(0, AddressFamily.InterNetwork, true), NetKit.Fresh(rom), new object(), new NetplayOptions { SpeedPercent = 400 }).Dispose(); }
+        catch (NetplayException e) { range = e.Message; }
+        NetKit.Check(range != null, $"session speed 400% refused: {range}");
     }
 }

@@ -24,6 +24,10 @@ public sealed unsafe partial class EmulatorHost
 
     public bool NetplayActive => Netplay != null;
 
+    /// <summary>Host in netplay: changes the session speed and / or the PAL-at-60-Hz choice for every player, from a frame a little
+    /// ahead (NetplaySession.RequestSpeed). Returns why it was refused, or null.</summary>
+    public string? SetSessionSpeed(int percent, bool pal60) => Netplay is { } np ? np.RequestSpeed(percent, pal60) : "Not in a netplay session";
+
     // ------------------------------------------------------------------ movies
     public void StartMovieRecording(bool fromPowerOn, Action<byte[]> sink)
     {
@@ -88,7 +92,8 @@ public sealed unsafe partial class EmulatorHost
     public void SetPausedSynced(bool paused) { UserPaused = paused; Netplay?.SendPause(paused); }
 
     /// <summary><paramref name="delay"/> -1 = auto; <paramref name="rollback"/> 0 = delay-based lockstep, else the rollback window; 2-4 <paramref name="players"/>.</summary>
-    public Task StartNetplayHostAsync(int port, int delay, int rollback, int players, string playerName, Action<string> status, CancellationToken ct) => NetplayStarter.HostAsync(this, port, delay, rollback, players, playerName, status, ct);
+    /// <summary>Hosts a session; <paramref name="speed"/> is the session speed percent (50-300), with this side's PAL-at-60-Hz choice.</summary>
+    public Task StartNetplayHostAsync(int port, int delay, int rollback, int players, string playerName, Action<string> status, CancellationToken ct, int speed = 100) => NetplayStarter.HostAsync(this, port, delay, rollback, players, playerName, status, speed, ct);
     public Task StartNetplayJoinAsync(string address, string playerName, Action<string> status, CancellationToken ct) => NetplayStarter.JoinAsync(this, address, playerName, status, ct);
     internal bool NetHold { set => _netHold = value; }
     internal void BeforeNetplay() { InitMovies(); StopMovie(); }
@@ -107,7 +112,8 @@ public sealed unsafe partial class EmulatorHost
             ConvertFrame();
             _redraw = true;
         }
-        Notice?.Invoke($"Netplay started: P{ses.PlayerIndex + 1} of {ses.PlayerCount} vs {ses.PeerName}, delay {ses.Delay}, " + (ses.MaxRollback > 0 ? $"rollback {ses.MaxRollback}" : "lockstep"));
+        Notice?.Invoke($"Netplay started: P{ses.PlayerIndex + 1} of {ses.PlayerCount} vs {ses.PeerName}, delay {ses.Delay}, " + (ses.MaxRollback > 0 ? $"rollback {ses.MaxRollback}" : "lockstep") + (ses.SpeedText is { Length: > 0 } sp ? ", " + sp : ""));
+        ses.SpeedChanged += (_, _) => Notice?.Invoke("Netplay: session speed " + ses.SpeedPercent + "%" + (ses.Pal60 && Nes.Region != NesCore.Region.Ntsc ? ", PAL at 60 Hz" : ""));
     }
 
     void EndNetplay(NetplaySession ses, string reason)
@@ -128,7 +134,7 @@ public sealed unsafe partial class EmulatorHost
 /// <summary>Async netplay setup (kept out of the unsafe EmulatorHost class, where await is not allowed).</summary>
 static class NetplayStarter
 {
-    public static async Task HostAsync(EmulatorHost h, int port, int delay, int rollback, int players, string playerName, Action<string> status, CancellationToken ct)
+    public static async Task HostAsync(EmulatorHost h, int port, int delay, int rollback, int players, string playerName, Action<string> status, int speed, CancellationToken ct)
     {
         if (!h.Nes.IsLoaded) throw new NetplayException("Load a ROM first");
         if (h.Netplay != null) throw new NetplayException("Already in a netplay session");
@@ -139,7 +145,7 @@ static class NetplayStarter
         {
             t = new UdpTransport(port);
             var tr = t;
-            var opt = new NetplayOptions { Delay = delay, MaxRollback = rollback, Players = players, RomName = h.RomName ?? "", PlayerName = playerName };
+            var opt = new NetplayOptions { Delay = delay, MaxRollback = rollback, Players = players, RomName = h.RomName ?? "", PlayerName = playerName, SpeedPercent = speed, Pal60 = h.Pal60, Hardcore = h.Hardcore };
             var ses = await Task.Run(() => NetplaySession.Host(tr, h.Nes, h.EmuLock, opt, s => status(s + (s.StartsWith("Waiting", StringComparison.Ordinal) ? $" (UDP port {tr.Port})" : "")), ct), ct);
             h.AttachNetplay(ses);
         }
@@ -161,7 +167,7 @@ static class NetplayStarter
             var ep = await Task.Run(() => NetplayAddress.Resolve(host, p), ct);
             t = new UdpTransport(0, ep.AddressFamily);
             var tr = t;
-            var ses = await Task.Run(() => NetplaySession.Join(tr, ep, h.Nes, h.EmuLock, new NetplayOptions { PlayerName = playerName }, status, ct), ct);
+            var ses = await Task.Run(() => NetplaySession.Join(tr, ep, h.Nes, h.EmuLock, new NetplayOptions { PlayerName = playerName, Hardcore = h.Hardcore }, status, ct), ct);
             h.AttachNetplay(ses);
         }
         catch { t?.Dispose(); throw; }
