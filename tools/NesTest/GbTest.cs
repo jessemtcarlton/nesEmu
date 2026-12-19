@@ -1,0 +1,333 @@
+using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Text;
+using GbCore;
+using NesCore.Display;
+
+// gbtest [--root <dir containing testroms/>] [--only <substring>] [--verbose]
+//   Game Boy core: public test ROMs from testroms/gb (scripts/fetch-gb-testroms.sh), headless, pass/fail per ROM:
+//   blargg (serial text / $A000 signature), Mooneye (LD B,B with Fibonacci registers), dmg-acid2 / cgb-acid2 and Mealybug
+//   (picture against the reference PNG), then save-state round trip and determinism. Exit code 1 if anything fails.
+// gbframes <rom> [frames] [--model dmg|cgb]   speed: frames per second, headless, one core
+// gbshot <rom> <frames> <out.png> [--model dmg|cgb]
+static class GbTest
+{
+    sealed record Result(string Suite, string Name, bool? Pass, string Detail);
+
+    public static int Run(string[] a)
+    {
+        string root = "testroms";
+        string? only = null;
+        bool verbose = false;
+        for (int i = 1; i < a.Length; i++)
+        {
+            if (a[i] == "--root") root = Path.Combine(a[++i], "testroms");
+            else if (a[i] == "--only") only = a[++i];
+            else if (a[i] == "--verbose") verbose = true;
+        }
+        string gb = Path.Combine(root, "gb");
+        if (!Directory.Exists(gb)) { Console.WriteLine($"missing {gb}: run scripts/fetch-gb-testroms.sh"); return 1; }
+
+        var jobs = new List<(string Suite, string Path, Func<string, Result> Run)>();
+        void Add(string suite, IEnumerable<string> files, Func<string, Result> run)
+        {
+            foreach (var f in files.Order(StringComparer.Ordinal))
+                if (only == null || f.Contains(only, StringComparison.OrdinalIgnoreCase)) jobs.Add((suite, f, run));
+        }
+        string B(string p) => Path.Combine(gb, "blargg", p);
+        Add("blargg cpu_instrs", Files(B("cpu_instrs"), "individual"), f => Blargg("blargg cpu_instrs", f, GbModel.Dmg, 60 * 60));
+        Add("blargg instr_timing", Files(B("instr_timing"), null), f => Blargg("blargg instr_timing", f, GbModel.Dmg, 60 * 30));
+        Add("blargg mem_timing", Files(B("mem_timing"), "individual"), f => Blargg("blargg mem_timing", f, GbModel.Dmg, 60 * 30));
+        Add("blargg mem_timing-2", Files(B("mem_timing-2"), "rom_singles"), f => Blargg("blargg mem_timing-2", f, GbModel.Dmg, 60 * 30));
+        Add("blargg halt_bug", Files(B("halt_bug"), null), f => Blargg("blargg halt_bug", f, GbModel.Dmg, 60 * 30));
+        Add("blargg dmg_sound", Files(B("dmg_sound"), "rom_singles"), f => Blargg("blargg dmg_sound", f, GbModel.Dmg, 60 * 60));
+        Add("blargg cgb_sound", Files(B("cgb_sound"), "rom_singles"), f => Blargg("blargg cgb_sound", f, GbModel.Cgb, 60 * 60));
+        Add("blargg oam_bug", Files(B("oam_bug"), "rom_singles"), f => Blargg("blargg oam_bug", f, GbModel.Dmg, 60 * 60));
+        string mo = Path.Combine(gb, "mooneye");
+        Add("mooneye acceptance", Directory.EnumerateFiles(Path.Combine(mo, "acceptance"), "*.gb", SearchOption.AllDirectories), f => Mooneye("mooneye acceptance", f));
+        Add("mooneye emulator-only", Directory.EnumerateFiles(Path.Combine(mo, "emulator-only"), "*.gb", SearchOption.AllDirectories), f => Mooneye("mooneye emulator-only", f));
+        Add("mooneye misc", Directory.EnumerateFiles(Path.Combine(mo, "misc"), "*.gb", SearchOption.AllDirectories), f => Mooneye("mooneye misc", f));
+        string acid = Path.Combine(gb, "acid2");
+        Add("acid2", [Path.Combine(acid, "dmg-acid2.gb")], f => Acid("acid2", f, GbModel.Dmg, Path.Combine(acid, "dmg-acid2-reference-dmg.png")));
+        Add("acid2", [Path.Combine(acid, "dmg-acid2.gb") + "|cgb"], f => Acid("acid2", f[..^4], GbModel.Cgb, Path.Combine(acid, "dmg-acid2-reference-cgb.png")));
+        Add("acid2", [Path.Combine(acid, "cgb-acid2.gbc")], f => Acid("acid2", f, GbModel.Cgb, Path.Combine(acid, "cgb-acid2-reference.png")));
+        string mb = Path.Combine(gb, "mealybug");
+        if (Directory.Exists(mb))
+        {
+            Add("mealybug DMG", Directory.EnumerateFiles(Path.Combine(mb, "roms"), "*.gb"), f => Mealybug("mealybug DMG", f, GbModel.Dmg, Path.Combine(mb, "expected", "DMG-blob")));
+            Add("mealybug CGB", Directory.EnumerateFiles(Path.Combine(mb, "roms"), "*.gb"), f => Mealybug("mealybug CGB", f, GbModel.Cgb, Path.Combine(mb, "expected", "CPU CGB C")));
+        }
+
+        var results = new Result[jobs.Count];
+        var sw = Stopwatch.StartNew();
+        Limits.ForEach(Enumerable.Range(0, jobs.Count), Limits.MaxThreads, i =>
+        {
+            Result r;
+            try { r = jobs[i].Run(jobs[i].Path); }
+            catch (Exception e) { r = new Result(jobs[i].Suite, Path.GetFileName(jobs[i].Path), false, "exception: " + e.GetType().Name + ": " + e.Message); }
+            results[i] = r;
+        });
+
+        // save-state round trip and determinism on a few busy ROMs
+        var extra = new List<Result>();
+        foreach (var f in new[] { Path.Combine(acid, "cgb-acid2.gbc"), Path.Combine(B("cpu_instrs"), "cpu_instrs", "cpu_instrs.gb"), Path.Combine(B("dmg_sound"), "dmg_sound", "dmg_sound.gb") })
+            if (File.Exists(f) && (only == null || "state".Contains(only, StringComparison.OrdinalIgnoreCase))) { extra.Add(StateRoundTrip(f)); extra.Add(Determinism(f)); }
+
+        int failed = 0;
+        foreach (var g in results.Concat(extra).GroupBy(r => r.Suite))
+        {
+            int pass = g.Count(r => r.Pass == true), skip = g.Count(r => r.Pass == null), total = g.Count() - skip;
+            failed += total - pass;
+            Console.WriteLine($"{g.Key}: {pass}/{total}" + (skip > 0 ? $" ({skip} skipped: model not emulated)" : ""));
+            foreach (var r in g)
+                if (r.Pass == false || verbose) Console.WriteLine($"   {(r.Pass == true ? "pass" : r.Pass == null ? "skip" : "FAIL")} {r.Name}  {r.Detail}");
+        }
+        Console.WriteLine($"gbtest: {results.Length + extra.Count} checks, {failed} failed, {sw.Elapsed.TotalSeconds:F0} s");
+        return failed == 0 ? 0 : 1;
+    }
+
+    static IEnumerable<string> Files(string dir, string? sub)
+    {
+        if (!Directory.Exists(dir)) return [];
+        var all = Directory.EnumerateFiles(dir, "*.gb", SearchOption.AllDirectories).ToList();
+        if (sub == null) return all;
+        return all.Where(f => f.Replace('\\', '/').Contains("/" + sub + "/", StringComparison.Ordinal));
+    }
+
+    static GameBoy Boot(string rom, GbModel model)
+    {
+        var gb = new GameBoy { RequestedModel = model };
+        gb.Apu.DiscardOutput = true;
+        gb.Load(File.ReadAllBytes(rom), null);
+        return gb;
+    }
+
+    // ---------------------------------------------------------------- blargg
+
+    static Result Blargg(string suite, string rom, GbModel model, int maxFrames)
+    {
+        var gb = Boot(rom, model);
+        var text = new StringBuilder();
+        gb.Serial.ByteSent = b => text.Append((char)b);
+        string name = Path.GetFileNameWithoutExtension(rom);
+        for (int f = 0; f < maxFrames; f++)
+        {
+            gb.RunFrame();
+            if ((f & 15) != 0) continue;
+            string s = text.ToString();
+            if (s.Contains("Passed", StringComparison.Ordinal)) return new(suite, name, true, "");
+            if (s.Contains("Failed", StringComparison.Ordinal)) return new(suite, name, false, Squash(s));
+            // the $A000 protocol: signature DE B0 61 at A001, status at A000 (0x80 while running)
+            if (gb.RegionSize(GbMemoryRegion.CartRam) >= 0x100 && gb.Peek(GbMemoryRegion.CartRam, 1) == 0xDE && gb.Peek(GbMemoryRegion.CartRam, 2) == 0xB0
+                && gb.Peek(GbMemoryRegion.CartRam, 3) == 0x61)
+            {
+                byte st = gb.Peek(GbMemoryRegion.CartRam, 0);
+                if (st != 0x80)
+                {
+                    var t = new StringBuilder();
+                    for (int i = 4; i < gb.RegionSize(GbMemoryRegion.CartRam) && gb.Peek(GbMemoryRegion.CartRam, i) != 0; i++) t.Append((char)gb.Peek(GbMemoryRegion.CartRam, i));
+                    return new(suite, name, st == 0, Squash(t.ToString()));
+                }
+            }
+        }
+        return new(suite, name, false, "timeout: " + Squash(text.ToString()));
+    }
+
+    static string Squash(string s)
+    {
+        s = string.Join(' ', s.Split(['\n', '\r'], StringSplitOptions.RemoveEmptyEntries));
+        return s.Length > 160 ? s[^160..] : s;
+    }
+
+    // ---------------------------------------------------------------- Mooneye
+
+    /// <summary>The model a Mooneye test is for, from its file name suffix (dmgABC, GS, cgb, C, ...); null = not emulated here.</summary>
+    static GbModel? MooneyeModel(string name)
+    {
+        int dash = name.LastIndexOf('-');
+        if (dash < 0) return GbModel.Dmg;
+        string s = name[(dash + 1)..];
+        if (s.StartsWith("dmgABC", StringComparison.Ordinal)) return GbModel.Dmg;
+        if (s.StartsWith("cgb", StringComparison.Ordinal) && s != "cgb0") return GbModel.Cgb;
+        if (s is "dmg0" or "mgb" or "sgb" or "sgb2" or "cgb0") return null;
+        if (s.All(char.IsUpper))
+        {
+            if (s.Contains('G', StringComparison.Ordinal)) return GbModel.Dmg;
+            if (s.Contains('C', StringComparison.Ordinal)) return GbModel.Cgb;
+            return null;
+        }
+        return GbModel.Dmg;
+    }
+
+    static Result Mooneye(string suite, string rom)
+    {
+        string name = Path.GetRelativePath(Path.GetDirectoryName(Path.GetDirectoryName(rom)!)!, rom).Replace('\\', '/');
+        name = name[..^3];
+        var model = MooneyeModel(Path.GetFileNameWithoutExtension(rom));
+        if (model == null) return new(suite, name, null, "");
+        var gb = Boot(rom, model.Value);
+        var c = gb.Cpu;
+        long limit = 4194304L / 4 * 20; // 20 s of M-cycles
+        while (gb.CycleCount < limit)
+        {
+            if (!c.Halted && !c.Stopped && gb.PeekBus(c.PC) == 0x40)
+            {
+                bool pass = c.B == 3 && c.C == 5 && c.D == 8 && c.E == 13 && c.H == 21 && c.L == 34;
+                return new(suite, name, pass, pass ? "" : $"B={c.B:X2} C={c.C:X2} D={c.D:X2} E={c.E:X2} H={c.H:X2} L={c.L:X2}");
+            }
+            if (c.Locked) return new(suite, name, false, $"CPU locked at {c.PC:X4}");
+            c.Step();
+        }
+        return new(suite, name, false, "timeout");
+    }
+
+    // ---------------------------------------------------------------- pictures
+
+    static Result Acid(string suite, string rom, GbModel model, string reference)
+    {
+        var gb = Boot(rom, model);
+        for (int f = 0; f < 120; f++) gb.RunFrame();
+        string name = Path.GetFileName(rom) + (model == GbModel.Cgb ? " (CGB)" : " (DMG)");
+        return Compare(suite, name, gb, reference);
+    }
+
+    static Result Mealybug(string suite, string rom, GbModel model, string expectedDir)
+    {
+        string name = Path.GetFileNameWithoutExtension(rom);
+        string reference = Path.Combine(expectedDir, name + ".png");
+        if (!File.Exists(reference)) return new(suite, name, null, "");
+        var gb = Boot(rom, model);
+        var c = gb.Cpu;
+        long limit = 4194304L / 4 * 10;
+        while (gb.CycleCount < limit)
+        {
+            if (!c.Halted && gb.PeekBus(c.PC) == 0x40)
+            {
+                // the test hit its breakpoint: the picture is the next complete frame
+                gb.RunFrame();
+                gb.RunFrame();
+                return Compare(suite, name, gb, reference);
+            }
+            c.Step();
+        }
+        return new(suite, name, false, "timeout");
+    }
+
+    static Result Compare(string suite, string name, GameBoy gb, string reference)
+    {
+        var want = PngReader.Decode(File.ReadAllBytes(reference), out int w, out int h);
+        if (w != GameBoy.ScreenWidth || h != GameBoy.ScreenHeight) return new(suite, name, false, $"reference is {w}x{h}");
+        var got = gb.FrameBuffer;
+        int diff = 0;
+        for (int i = 0; i < want.Length; i++) if ((want[i] | 0xFF000000) != got[i]) diff++;
+        if (diff != 0 && Environment.GetEnvironmentVariable("GB_SHOTS") is { } dir)
+        {
+            Directory.CreateDirectory(dir);
+            PngWriter.Save(Path.Combine(dir, suite.Replace(' ', '_') + "_" + name.Replace(' ', '_') + ".png"), got, w, h);
+        }
+        return new(suite, name, diff == 0, diff == 0 ? "" : $"{diff} pixels differ");
+    }
+
+    // ---------------------------------------------------------------- state
+
+    static string Hash(GameBoy gb, byte[] audio) =>
+        Convert.ToHexString(SHA256.HashData(MemoryMarshalBytes(gb.FrameBuffer).Concat(gb.SaveStateRaw()).Concat(audio).ToArray()))[..16];
+
+    static byte[] MemoryMarshalBytes(uint[] a)
+    {
+        var b = new byte[a.Length * 4];
+        Buffer.BlockCopy(a, 0, b, 0, b.Length);
+        return b;
+    }
+
+    static (string hash, byte[] audio) RunHash(GameBoy gb, int frames)
+    {
+        var buf = new float[8192];
+        using var ms = new MemoryStream();
+        for (int f = 0; f < frames; f++)
+        {
+            gb.RunFrame();
+            int n = gb.ReadSamples(buf);
+            for (int i = 0; i < n; i++) ms.Write(BitConverter.GetBytes(buf[i]));
+        }
+        var audio = ms.ToArray();
+        return (Hash(gb, audio), audio);
+    }
+
+    static Result StateRoundTrip(string rom)
+    {
+        var gb = new GameBoy();
+        gb.Load(File.ReadAllBytes(rom), null);
+        RunHash(gb, 300);
+        byte[] file = gb.SaveState();
+        gb.ClearAudioBuffer();
+        var a = RunHash(gb, 300).hash;
+        gb.LoadState(file);
+        gb.ClearAudioBuffer();
+        var b = RunHash(gb, 300).hash;
+        // a fresh console loading the file must continue identically too
+        var gb2 = new GameBoy();
+        gb2.Load(File.ReadAllBytes(rom), null);
+        gb2.LoadState(file);
+        var c = RunHash(gb2, 300).hash;
+        bool ok = a == b && b == c;
+        bool rejects;
+        try { gb.LoadState(file[..^5]); rejects = false; } catch (InvalidDataException) { rejects = true; }
+        return new("state round trip", Path.GetFileName(rom), ok && rejects, ok ? (rejects ? "" : "truncated file accepted") : $"{a} {b} {c}");
+    }
+
+    static Result Determinism(string rom)
+    {
+        string Once()
+        {
+            var gb = new GameBoy();
+            gb.Load(File.ReadAllBytes(rom), null);
+            return RunHash(gb, 600).hash;
+        }
+        string x = Once(), y = Once();
+        return new("determinism", Path.GetFileName(rom), x == y, x == y ? x : $"{x} vs {y}");
+    }
+
+    // ---------------------------------------------------------------- tools
+
+    static GbModel ParseModel(string[] a)
+    {
+        int i = Array.IndexOf(a, "--model");
+        return i < 0 || i + 1 >= a.Length ? GbModel.Auto : a[i + 1].ToLowerInvariant() switch { "dmg" => GbModel.Dmg, "cgb" => GbModel.Cgb, _ => GbModel.Auto };
+    }
+
+    public static int Frames(string[] a)
+    {
+        if (a.Length < 2) { Console.WriteLine("gbframes <rom> [frames] [--model dmg|cgb]"); return 1; }
+        int frames = a.Length > 2 && int.TryParse(a[2], out int n) ? n : 3600;
+        var gb = new GameBoy { RequestedModel = ParseModel(a) };
+        gb.Load(File.ReadAllBytes(a[1]), null);
+        var buf = new float[8192];
+        var sw = Stopwatch.StartNew();
+        for (int f = 0; f < frames; f++)
+        {
+            gb.SetButtons((byte)((f / 30 % 4) == 0 ? 0x08 : (f / 30 % 4) == 2 ? 0x01 : 0)); // tap Start and A to get past title screens
+            gb.RunFrame();
+            gb.ReadSamples(buf);
+        }
+        double s = sw.Elapsed.TotalSeconds;
+        Console.WriteLine($"{Path.GetFileName(a[1])}: {(gb.IsCgbHardware ? "CGB" : "DMG")} {frames} frames in {s:F2} s = {frames / s:F0} fps ({frames / s / GameBoy.FrameRate:F1}x)");
+        return 0;
+    }
+
+    public static int Shot(string[] a)
+    {
+        if (a.Length < 4) { Console.WriteLine("gbshot <rom> <frames> <out.png> [--model dmg|cgb]"); return 1; }
+        var gb = new GameBoy { RequestedModel = ParseModel(a) };
+        gb.Apu.DiscardOutput = true;
+        gb.Load(File.ReadAllBytes(a[1]), null);
+        int frames = int.Parse(a[2], System.Globalization.CultureInfo.InvariantCulture);
+        for (int f = 0; f < frames; f++)
+        {
+            gb.SetButtons((byte)((f / 30 % 4) == 0 ? 0x08 : (f / 30 % 4) == 2 ? 0x01 : 0));
+            gb.RunFrame();
+        }
+        PngWriter.Save(a[3], gb.FrameBuffer, GameBoy.ScreenWidth, GameBoy.ScreenHeight);
+        return 0;
+    }
+}

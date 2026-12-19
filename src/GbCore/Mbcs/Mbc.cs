@@ -1,0 +1,100 @@
+using NesCore;
+
+namespace GbCore.Mbcs;
+
+/// <summary>
+/// A cartridge: ROM, optional RAM, and the memory bank controller that maps them into 0x0000-0x7FFF and 0xA000-0xBFFF
+/// (Pan Docs "MBCs"). ROM reads go through two precomputed bank offsets so the common path has no virtual call; writes to the
+/// ROM area and RAM accesses are virtual (one call per access, as with the NES mappers).
+/// </summary>
+public abstract class Mbc
+{
+    /// <summary>The ROM, padded to a power of two of at least 32 KiB (not part of save states: excluded by <see cref="GameBoy"/>).</summary>
+    public readonly byte[] Rom;
+    /// <summary>Cartridge RAM (battery-backed when <see cref="HasBattery"/>), never null (empty when there is none).</summary>
+    public byte[] Ram;
+    [NonState] public readonly bool HasBattery;
+    /// <summary>ROM offset of the bank seen at 0x0000-0x3FFF and at 0x4000-0x7FFF.</summary>
+    protected int Bank0Offset, BankXOffset;
+    /// <summary>RAM offset of the bank seen at 0xA000-0xBFFF (only meaningful while <see cref="RamEnabled"/>).</summary>
+    protected int RamOffset;
+    protected bool RamEnabled;
+    /// <summary>Number of 16 KiB ROM banks minus one (a mask: the bank count is a power of two).</summary>
+    protected readonly int RomBankMask;
+
+    protected Mbc(byte[] rom, int ramSize, bool battery)
+    {
+        Rom = rom;
+        Ram = new byte[ramSize];
+        HasBattery = battery;
+        RomBankMask = rom.Length / 0x4000 - 1;
+        BankXOffset = 0x4000;
+    }
+
+    /// <summary>Builds the mapper for a parsed header. The ROM array is padded here (mirrored, like a smaller chip on a larger bus).</summary>
+    public static Mbc Create(byte[] rom, GbCartridgeHeader header)
+    {
+        var padded = Pad(rom);
+        return header.Mapper switch
+        {
+            GbMapperKind.Mbc1 => new Mbc1(padded, header.RamSize, header.HasBattery, Mbc1.IsMulticart(padded)),
+            GbMapperKind.Mbc2 => new Mbc2(padded, header.HasBattery),
+            GbMapperKind.Mbc3 => new Mbc3(padded, header.RamSize, header.HasBattery, header.HasRtc),
+            GbMapperKind.Mbc5 => new Mbc5(padded, header.RamSize, header.HasBattery, header.HasRumble),
+            _ => new RomOnly(padded, header.RamSize, header.HasBattery),
+        };
+    }
+
+    /// <summary>The ROM grown to a power of two of at least 32 KiB by repeating it (a 48 KiB file maps like 64 KiB with a mirror).</summary>
+    static byte[] Pad(byte[] rom)
+    {
+        if (rom.Length > 8 << 20) throw new InvalidDataException("Game Boy ROM is larger than 8 MiB");
+        int size = 0x8000;
+        while (size < rom.Length) size <<= 1;
+        if (size == rom.Length) return rom;
+        var p = new byte[size];
+        for (int i = 0; i < size; i += rom.Length) Array.Copy(rom, 0, p, i, Math.Min(rom.Length, size - i));
+        return p;
+    }
+
+    /// <summary>A read of 0x0000-0x7FFF.</summary>
+    public byte ReadRom(ushort addr) => addr < 0x4000 ? Rom[Bank0Offset + addr] : Rom[BankXOffset + (addr - 0x4000)];
+
+    /// <summary>A write to 0x0000-0x7FFF (the MBC's registers).</summary>
+    public abstract void WriteRom(ushort addr, byte value);
+
+    /// <summary>A read of 0xA000-0xBFFF. Disabled or missing RAM reads as 0xFF (pulled-up external bus, GBCTR 3.1).</summary>
+    public virtual byte ReadRam(ushort addr)
+    {
+        if (!RamEnabled || Ram.Length == 0) return 0xFF;
+        return Ram[(RamOffset + (addr - 0xA000)) & (Ram.Length - 1)];
+    }
+
+    /// <summary>A write to 0xA000-0xBFFF.</summary>
+    public virtual void WriteRam(ushort addr, byte value)
+    {
+        if (!RamEnabled || Ram.Length == 0) return;
+        Ram[(RamOffset + (addr - 0xA000)) & (Ram.Length - 1)] = value;
+    }
+
+    /// <summary>Called once per second of emulated time (RTC carts).</summary>
+    public virtual void ClockSecond() { }
+
+    /// <summary>Whether the cartridge's motor is on (MBC5 rumble carts).</summary>
+    public virtual bool Rumble => false;
+
+    /// <summary>Banking state is consistent with the ROM and RAM sizes (save-state check: no offset may index outside them).</summary>
+    public virtual bool StateIsConsistent() =>
+        Bank0Offset >= 0 && Bank0Offset + 0x4000 <= Rom.Length && BankXOffset >= 0 && BankXOffset + 0x4000 <= Rom.Length && RamOffset >= 0
+        && (Ram.Length == 0 || (Ram.Length & (Ram.Length - 1)) == 0 || this is Mbc2);
+
+    /// <summary>The bytes a battery save holds (RAM, plus the clock for MBC3+TIMER).</summary>
+    public virtual byte[] SaveBattery() => (byte[])Ram.Clone();
+
+    /// <summary>Loads a battery save made by <see cref="SaveBattery"/> (or another emulator's .sav of the same layout).
+    /// Shorter files fill what they cover; extra bytes are ignored unless the mapper knows them.</summary>
+    public virtual void LoadBattery(ReadOnlySpan<byte> data)
+    {
+        data[..Math.Min(data.Length, Ram.Length)].CopyTo(Ram);
+    }
+}

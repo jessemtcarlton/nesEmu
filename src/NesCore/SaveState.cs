@@ -10,6 +10,11 @@ namespace NesCore;
 [AttributeUsage(AttributeTargets.Field)]
 public sealed class NonStateAttribute : Attribute { }
 
+/// <summary>Marks another emulation core's assembly (GbCore) whose classes and structs the save-state walker may serialize
+/// like NesCore's own (see <see cref="StateSnapshot"/>).</summary>
+[AttributeUsage(AttributeTargets.Assembly)]
+public sealed class StateAssemblyAttribute : Attribute { }
+
 /// <summary>
 /// Reflection-based save-state serializer. Walks every instance field (public/private, all base classes) of
 /// objects whose type lives in the NesCore assembly, starting from a root (the Nes). Fields are visited in a
@@ -24,6 +29,9 @@ sealed class StateSerializer
 {
     internal const byte TagNull = 0, TagNew = 1, TagSeen = 2, TagExcluded = 3;
     static readonly Assembly Core = typeof(StateSerializer).Assembly;
+    static readonly ConcurrentDictionary<Assembly, bool> StateAssemblies = new();
+    /// <summary>NesCore, or an assembly marked with <see cref="StateAssemblyAttribute"/>.</summary>
+    static bool IsStateAssembly(Assembly a) => a == Core || StateAssemblies.GetOrAdd(a, static x => x.IsDefined(typeof(StateAssemblyAttribute), false));
     static readonly ConcurrentDictionary<Type, FieldInfo[]> FieldCache = new();
     /// <summary>How <see cref="Process"/> handles a field or element type (cached per type: the Type checks are slow next to
     /// the copying, and run-ahead and rewind walk the whole console every frame).</summary>
@@ -178,7 +186,7 @@ sealed class StateSerializer
         if (kind == Kind.Struct)
         {
             var st = f.FieldType;
-            if (st.Assembly != Core) return null;
+            if (!IsStateAssembly(st.Assembly)) return null;
             var inner = FieldsOf(st); var innerKinds = FieldKindsOf(st);
             if (inner.Length == 0) return null;
             for (int i = 0; i < inner.Length; i++)
@@ -249,7 +257,7 @@ sealed class StateSerializer
             }
             case Kind.Primitive: return Prim(t, cur);
             case Kind.Struct:
-                if (t.Assembly != Core) throw new NotSupportedException($"Save state: unsupported value type {t} ({ctx?.DeclaringType}.{ctx?.Name}); mark it [NonState]");
+                if (!IsStateAssembly(t.Assembly)) throw new NotSupportedException($"Save state: unsupported value type {t} ({ctx?.DeclaringType}.{ctx?.Name}); mark it [NonState]");
                 ProcessFields(cur!);
                 return cur;
             case Kind.Array: return ProcessArray(t, (Array?)cur, ctx);
@@ -283,7 +291,7 @@ sealed class StateSerializer
 
     static void CheckSupported(Type rt, FieldInfo? ctx)
     {
-        if (rt.Assembly != Core || typeof(Delegate).IsAssignableFrom(rt))
+        if (!IsStateAssembly(rt.Assembly) || typeof(Delegate).IsAssignableFrom(rt))
             throw new NotSupportedException($"Save state: unsupported type {rt} in {ctx?.DeclaringType}.{ctx?.Name}; mark the field [NonState] or use arrays/NesCore classes");
     }
 

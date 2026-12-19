@@ -1,0 +1,263 @@
+using NesCore;
+
+namespace GbCore;
+
+/// <summary>
+/// Pixel transfer (mode 3), one dot at a time (Pan Docs "Pixel FIFO", "Mode 3 length"). Each dot the pixel output runs first,
+/// then the background fetcher. The fetcher takes 2 dots for the tile number, 2 for each tile data byte, then pushes 8 pixels
+/// as soon as the FIFO is empty. The line starts with a 6-dot fetch whose result is not used, so the first pixel leaves 12
+/// dots after the start (172 dots for a plain line). An object whose X is reached stalls the output until the fetcher has
+/// finished its current tile, plus 6 dots for the object's own fetch, which gives Pan Docs' "OBJ penalty algorithm"; the
+/// window restarts the fetcher (6 dots).
+/// </summary>
+public sealed partial class GbPpu
+{
+    const uint White = 0xFFFFFFFFu;
+
+    /// <summary>The four DMG shades (colour 0 = lightest), ARGB. A host setting, not console state.</summary>
+    [NonState] public uint[] DmgShades = (uint[])Greyscale.Clone();
+
+    /// <summary>Neutral grey levels for DMG output (the default).</summary>
+    public static readonly uint[] Greyscale = [0xFFFFFFFF, 0xFFAAAAAA, 0xFF555555, 0xFF000000];
+    /// <summary>The green of the original DMG screen.</summary>
+    public static readonly uint[] ClassicGreen = [0xFF9BBC0F, 0xFF8BAC0F, 0xFF306230, 0xFF0F380F];
+
+    void StartTransfer()
+    {
+        if (_firstLine) { _statMode = 3; }
+        _statMode = 3;
+        _inTransfer = true;
+        _bgCount = 0; _bgHead = 0;
+        Array.Clear(_objFifo); _objHead = 0;
+        _fetchStep = 0; _warmup = 6; _fetchTileX = 0;
+        _discard = Scx & 7;
+        _cx = 8 - _discard;
+        _x = 0; _stall = 0; _objDone = 0; _inWindow = false;
+    }
+
+    void TransferDot()
+    {
+        if (_stall > 0)
+        {
+            if (--_stall > 0) { FetcherStep(); return; }
+            FetchObject(_stallObj);
+        }
+        if (_bgCount > 0)
+        {
+            if (!_inWindow && WindowWanted() && _cx >= Wx + 1)
+            {
+                StartWindow();
+                FetcherStep();
+                return;
+            }
+            if ((Lcdc & 2) != 0 || _gb.IsCgbHardware)
+            {
+                int slot = NextObject();
+                if (slot >= 0)
+                {
+                    int s = _warmup > 0 ? 0 : _fetchStep;
+                    _stall = (s <= 5 ? 5 - s : 0) + 6;
+                    _stallObj = slot;
+                    _objDone |= 1 << slot;
+                    FetcherStep();
+                    return;
+                }
+            }
+            PopPixel();
+            if (_x == Width)
+            {
+                EndTransfer();
+                return;
+            }
+        }
+        FetcherStep();
+    }
+
+    bool WindowWanted() => (Lcdc & 0x20) != 0 && _wyMatched && Wx <= 166 && (_gb.CgbMode || (Lcdc & 1) != 0);
+
+    void StartWindow()
+    {
+        _inWindow = true;
+        _bgCount = 0;
+        _fetchStep = 0;
+        _fetchTileX = 0;
+        _winRow = _winLine++;
+        // WX 0-6: the window starts left of the screen and its first pixels are dropped like the fine scroll
+        if (_cx > Wx + 1) _discard += _cx - (Wx + 1);
+    }
+
+    /// <summary>The selected object to fetch now: the lowest X at or left of the FIFO head, ties by OAM order (-1 = none).</summary>
+    int NextObject()
+    {
+        int best = -1, bestX = 256;
+        for (int i = 0; i < _objCount; i++)
+        {
+            if ((_objDone & 1 << i) != 0) continue;
+            int x = _objX[i];
+            if (x <= _cx && x < bestX) { best = i; bestX = x; }
+        }
+        return best;
+    }
+
+    void EndTransfer()
+    {
+        _inTransfer = false;
+        _statMode = 0;
+        _gb.HBlankStarted();
+    }
+
+    // ---------------------------------------------------------------- background fetcher
+
+    void FetcherStep()
+    {
+        if (_warmup > 0) { _warmup--; return; }
+        switch (_fetchStep)
+        {
+            case 1: FetchTileNumber(); _fetchStep++; break;
+            case 3: _fetchLo = Vram[TileDataAddress()]; _fetchStep++; break;
+            case 5: _fetchHi = Vram[TileDataAddress() + 1]; _fetchStep++; TryPush(); break;
+            case < 6: _fetchStep++; break;
+            default: TryPush(); break;
+        }
+    }
+
+    int _fetchRow;
+
+    void FetchTileNumber()
+    {
+        int map, tx, ty;
+        if (_inWindow)
+        {
+            map = (Lcdc & 0x40) != 0 ? 0x1C00 : 0x1800;
+            tx = _fetchTileX & 31;
+            ty = _winRow & 0xFF;
+        }
+        else
+        {
+            map = (Lcdc & 0x08) != 0 ? 0x1C00 : 0x1800;
+            tx = ((Scx >> 3) + _fetchTileX) & 31;
+            ty = (_line + Scy) & 0xFF;
+        }
+        int at = map + (ty >> 3) * 32 + tx;
+        _fetchTile = Vram[at];
+        _fetchAttr = _gb.CgbMode ? Vram[0x2000 + at] : (byte)0;
+        _fetchRow = ty & 7;
+    }
+
+    int TileDataAddress()
+    {
+        int row = (_fetchAttr & 0x40) != 0 ? 7 - _fetchRow : _fetchRow;
+        int tile = (Lcdc & 0x10) != 0 ? _fetchTile * 16 : 0x1000 + (sbyte)_fetchTile * 16;
+        return ((_fetchAttr & 0x08) != 0 ? 0x2000 : 0) + tile + row * 2;
+    }
+
+    void TryPush()
+    {
+        if (_bgCount != 0) return;
+        byte lo = _fetchLo, hi = _fetchHi, attr = _fetchAttr;
+        int extra = (attr & 7) << 2 | (attr & 0x80);
+        bool flip = (attr & 0x20) != 0;
+        for (int i = 0; i < 8; i++)
+        {
+            int b = flip ? i : 7 - i;
+            int color = (hi >> b & 1) << 1 | (lo >> b & 1);
+            _bgFifo[(_bgHead + i) & 7] = (byte)(color | extra);
+        }
+        _bgCount = 8;
+        _fetchStep = 0;
+        _fetchTileX++;
+    }
+
+    // ---------------------------------------------------------------- objects
+
+    void FetchObject(int slot)
+    {
+        int i = _objIndex[slot];
+        int y = _objY[slot], x = _objX[slot];
+        int tile = Oam[i * 4 + 2], attr = Oam[i * 4 + 3];
+        bool tall = (Lcdc & 4) != 0;
+        int h = tall ? 16 : 8;
+        int row = (_line + 16 - y) & (h - 1);
+        if ((attr & 0x40) != 0) row = h - 1 - row;
+        if (tall) tile &= 0xFE;
+        int addr = tile * 16 + row * 2 + (_gb.CgbMode && (attr & 0x08) != 0 ? 0x2000 : 0);
+        byte lo = Vram[addr], hi = Vram[addr + 1];
+        bool flip = (attr & 0x20) != 0;
+        int pal = _gb.CgbMode ? attr & 7 : attr >> 4 & 1;
+        byte entry = (byte)(pal << 2 | (attr & 0x80));
+        bool byIndex = _gb.CgbMode && (Opri & 1) == 0;
+        for (int j = _cx - x; j < 8; j++)
+        {
+            int b = flip ? j : 7 - j;
+            int color = (hi >> b & 1) << 1 | (lo >> b & 1);
+            if (color == 0) continue;
+            int k = (_objHead + j - (_cx - x)) & 7;
+            if ((_objFifo[k] & 3) != 0 && !(byIndex && i < _objFifoIndex[k])) continue;
+            _objFifo[k] = (byte)(color | entry);
+            _objFifoIndex[k] = (byte)i;
+        }
+    }
+
+    // ---------------------------------------------------------------- output
+
+    void PopPixel()
+    {
+        byte bg = _bgFifo[_bgHead];
+        _bgHead = (_bgHead + 1) & 7;
+        _bgCount--;
+        byte ob = _objFifo[_objHead];
+        _objFifo[_objHead] = 0;
+        _objHead = (_objHead + 1) & 7;
+        _cx++;
+        if (_discard > 0) { _discard--; return; }
+        _back[_line * Width + _x] = Mix(bg, ob);
+        _x++;
+    }
+
+    uint Mix(byte bg, byte ob)
+    {
+        int bgColor = bg & 3, obColor = ob & 3;
+        bool objOn = obColor != 0 && (Lcdc & 2) != 0;
+        if (_gb.CgbMode)
+        {
+            bool bgWins = (Lcdc & 1) != 0 && bgColor != 0 && ((bg & 0x80) != 0 || (ob & 0x80) != 0);
+            return objOn && !bgWins ? Color(ObjPalette, ob >> 2 & 7, obColor) : Color(BgPalette, bg >> 2 & 7, bgColor);
+        }
+        if ((Lcdc & 1) == 0) bgColor = 0; // DMG: BG and window blank, drawn as BGP colour 0 (TCAGBD 8.2)
+        if (objOn && !((ob & 0x80) != 0 && bgColor != 0))
+        {
+            int pal = ob >> 2 & 1;
+            int shade = ((pal != 0 ? Obp1 : Obp0) >> (obColor * 2)) & 3;
+            return _gb.IsCgbHardware ? Color(ObjPalette, pal, shade) : DmgShades[shade];
+        }
+        int bgShade = (Bgp >> (bgColor * 2)) & 3;
+        return _gb.IsCgbHardware ? Color(BgPalette, 0, bgShade) : DmgShades[bgShade];
+    }
+
+    /// <summary>RGB555 colour <paramref name="index"/> of palette <paramref name="pal"/> as ARGB (5 bits widened to 8 by
+    /// repeating the top bits).</summary>
+    static uint Color(byte[] ram, int pal, int index)
+    {
+        int o = pal * 8 + index * 2;
+        int c = ram[o] | ram[o + 1] << 8;
+        int r = c & 31, g = c >> 5 & 31, b = c >> 10 & 31;
+        return 0xFF000000u | (uint)(r << 3 | r >> 2) << 16 | (uint)(g << 3 | g >> 2) << 8 | (uint)(b << 3 | b >> 2);
+    }
+
+    uint Blank => _gb.IsCgbHardware ? White : DmgShades[0];
+
+    /// <summary>VBlank: the finished picture becomes visible (a blank one for the first frame after the LCD was switched on).</summary>
+    void FinishFrame()
+    {
+        if (_blankFrame) { Array.Fill(FrameBuffer, Blank); _blankFrame = false; }
+        else Array.Copy(_back, FrameBuffer, _back.Length);
+        FrameReady = true;
+    }
+
+    /// <summary>Fills the visible picture with the blank colour (LCD off).</summary>
+    void ShowBlank()
+    {
+        Array.Fill(_back, Blank);
+        Array.Copy(_back, FrameBuffer, _back.Length);
+    }
+}
