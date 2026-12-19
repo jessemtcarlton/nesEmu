@@ -346,16 +346,28 @@ public sealed class Mapper065 : BankedMapper
     }
 }
 
-/// <summary>Sunsoft-4 (mapper 68), including CHR-ROM nametables.</summary>
+/// <summary>Sunsoft-4 (mapper 68), including CHR-ROM nametables. Submapper 1 is the Sunsoft Dual Cartridge System (Nantettatte!!
+/// Baseball, NESdev "INES Mapper 068"): the dump holds the 128 KiB game and then the option cartridge's ROM. $F000 bit 3 = 1 maps a
+/// game bank at $8000, 0 an option ROM bank; $C000 stays on the game's last bank. The option cartridge's licensing timer: writes
+/// to $6000-$7FFF while WRAM is disabled restart it, and 107520 M2 cycles later the option ROM reads as open bus (the game checks
+/// that it does).</summary>
 public sealed class Mapper068 : BankedMapper
 {
     readonly int[] _ntReg = new int[2];
     bool _chrNt;
     int _mir;
 
+    // 16 KiB banks of the game and of the option ROM (0: none)
+    readonly int _game, _option;
+    bool _external;
+    int _licence;
+    const int LicenceCycles = 107520;
+
     public Mapper068(Nes nes, Cartridge cart) : base(nes, cart)
     {
-        SetPrg16(0, 0); SetPrg16(2, Prg8Count / 2 - 1);
+        _game = Prg8Count / 2;
+        if (cart.SubMapper == 1 && _game > 8) { _option = _game - 8; _game = 8; }
+        SetPrg16(0, 0); SetPrg16(2, _game - 1);
         PrgRamEnabled = false;
     }
     public override string Name => "Sunsoft-4";
@@ -374,9 +386,27 @@ public sealed class Mapper068 : BankedMapper
                 _mir = value & 3; _chrNt = (value & 0x10) != 0;
                 if (!FourScreen) Mirroring = Mir.FromBits(value);
                 break;
-            case 0xF000: SetPrg16(0, value & 0xF); PrgRamEnabled = (value & 0x10) != 0; break;
+            case 0xF000:
+                _external = _option > 0 && (value & 8) == 0;
+                SetPrg16(0, _option > 0 ? _external ? _game + (value & 7) % _option : value & 7 : value & 0xF);
+                PrgRamEnabled = (value & 0x10) != 0;
+                break;
         }
     }
+
+    protected override void WriteLowReg(ushort addr, byte value)
+    {
+        if (_option > 0 && !PrgRamEnabled) _licence = LicenceCycles;
+    }
+
+    public override void CpuCycle()
+    {
+        if (_licence > 0) _licence--;
+    }
+
+    public override int CpuRead(ushort addr)
+        => _external && _licence == 0 && addr is >= 0x8000 and < 0xC000 ? -1 : base.CpuRead(addr);
+    public override int CpuPeek(ushort addr) => CpuRead(addr);
 
     int NtSel(int table) => _mir switch { 0 => table & 1, 1 => table >> 1, 2 => 0, _ => 1 };
 

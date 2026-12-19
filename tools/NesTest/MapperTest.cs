@@ -709,6 +709,24 @@ static class MapperTest
             r.M.ChrWrite(0x1000, 0x77); Eq("77 chr ram", r.M.PpuPeek(0x1000), (byte)0x77);
             r.Mir("77 four-screen", F);
         });
+        Case("68.1 Sunsoft dual cartridge", 68, 18, 64, r =>
+        {
+            r.Prg("68.1 power on: the game's last bank fixed at $C000", 0, 1, 14, 15);
+            r.W(0xF000, 0x0B); r.Prg("68.1 game bank", 6, 7, 14, 15);
+            r.W(0xF000, 0x00); r.W(0x6000, 0); r.Prg("68.1 option ROM", 16, 17, 14, 15);
+            r.W(0xF000, 0x03); r.Prg("68.1 option ROM mirrored", 16, 17, 14, 15);
+            for (int i = 0; i < 107519; i++) r.M.CpuCycle();
+            Eq("68.1 option ROM before the licence runs out", r.PrgAt(0), 16);
+            r.M.CpuCycle();
+            Eq("68.1 option ROM open bus after", r.M.CpuRead(0x8000), -1);
+            Eq("68.1 game's fixed bank still readable", r.PrgAt(2), 14);
+            r.W(0x6000, 0); Eq("68.1 a write to $6000 restarts the licence", r.PrgAt(0), 16);
+        }, sub: 1);
+        Case("68 plain", 68, 16, 64, r =>
+        {
+            r.Prg("68 power on", 0, 1, 14, 15);
+            r.W(0xF000, 0x05); r.Prg("68 bank", 10, 11, 14, 15);
+        });
         Case("96 Oeka Kids", 96, 16, 8, r =>
         {
             for (int p = 0; p < 8; p++) r.C.Chr[p * 0x1000] = (byte)p;
