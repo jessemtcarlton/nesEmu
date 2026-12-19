@@ -7,7 +7,8 @@ using System.Globalization;
 
 namespace NesAndroid;
 
-/// <summary>Portrait: game on top (4:3), controls below. Landscape: game fills the screen, controls overlay the sides.</summary>
+/// <summary>Portrait: game on top (4:3, taller for a portrait picture), controls below. Landscape: game fills the screen,
+/// controls overlay the sides.</summary>
 public sealed class GameLayout : FrameLayout
 {
     public View Game = null!;
@@ -54,11 +55,19 @@ public sealed class GameLayout : FrameLayout
     public static (int top, int left, int right) Insets(int w, int h) =>
         !SafeZone ? (0, 0, 0) : h > w ? (Math.Max(_cutTop, _cornerTop), 0, 0) : (0, _cutLeft, _cutRight);
 
-    /// <summary>The game picture area for a w x h layout (portrait: max 4:3 at the top; landscape: full height).</summary>
+    /// <summary>Width / height of the picture shown (<see cref="NesCore.Display.DisplayGeometry.DisplayAspect"/>, set by
+    /// MainActivity): a portrait picture, such as a vertical arcade game turned upright, gets a taller game area in portrait.</summary>
+    public static double PictureAspect = 4.0 / 3;
+
+    /// <summary>The game picture area for a w x h layout (portrait: 4:3 at the top, up to 3/5 of the height for a portrait
+    /// picture so it shows large with room left for the controls; landscape: full height).</summary>
     public static Android.Graphics.Rect GameArea(int w, int h)
     {
         var (top, left, right) = Insets(w, h);
-        return h > w ? new Android.Graphics.Rect(0, top, w, top + Math.Min(h - top, w * 3 / 4)) : new Android.Graphics.Rect(left, 0, w - right, h);
+        if (h <= w) return new Android.Graphics.Rect(left, 0, w - right, h);
+        int ph = w * 3 / 4;
+        if (PictureAspect is > 0 and < 1) ph = Math.Max(ph, Math.Min((int)(w / PictureAspect), (h - top) * 3 / 5));
+        return new Android.Graphics.Rect(0, top, w, top + Math.Min(h - top, ph));
     }
 
     /// <summary>Bottom edge of the game picture area (portrait: where the touch controls / menu sheet start).</summary>
@@ -300,6 +309,7 @@ public partial class MainActivity : Activity
     {
         base.OnResume();
         _host.ApplyDisplay(DisplayPrefs.Load(this)); // may have been changed in DisplayActivity
+        UpdatePictureArea();
         _host.UseGl = DisplayPrefs.LoadGl(this);
         _host.VsyncLock = DisplayPrefs.LoadVsync(this);
         UpdateRefresh();
@@ -381,6 +391,17 @@ public partial class MainActivity : Activity
     void TogglePause() { _host.SetPausedSynced(!_host.UserPaused); UpdateTasBar(); }
 
     /// <summary>Game speed while fast-forward is not held: 100 normal, 25-75 slow motion, 125-300 faster.</summary>
+    /// <summary>A turned picture changes the portrait game area's height (<see cref="GameLayout.PictureAspect"/>): re-places
+    /// the picture and the touch controls when it changed.</summary>
+    void UpdatePictureArea()
+    {
+        double aspect = NesCore.Display.DisplayGeometry.DisplayAspect(_host.Display);
+        if (aspect == GameLayout.PictureAspect) return;
+        GameLayout.PictureAspect = aspect;
+        _surface.Parent?.RequestLayout();
+        _controls.Relayout();
+    }
+
     /// <summary>Camera cutout / rounded-corner safe zone on or off: re-places the picture, buttons and touch controls.</summary>
     void SetSafeZone(bool on)
     {
@@ -555,6 +576,14 @@ public partial class MainActivity : Activity
                 px = _host.GrabFrame(out sw, out sh); // the console's picture: 256x240 (NES), 160x144 (Game Boy)
                 if (px == null) { Toast.MakeText(this, "No ROM loaded", ToastLength.Short)!.Show(); return; }
                 if (_host.NesActive) px = _host.AddLuaOverlay(px, ref sw, ref sh); // Lua overlay (if a script is drawing) burned in at 4x
+            }
+            int q = _host.Display.QuarterTurns;
+            if (q != 0) // as the screen shows it: a tate game upright
+            {
+                var u = new uint[px.Length];
+                System.Buffer.BlockCopy(px, 0, u, 0, px.Length * 4);
+                u = NesCore.Display.FrameFilter.Turned(u, sw, sh, q, out sw, out sh);
+                System.Buffer.BlockCopy(u, 0, px, 0, px.Length * 4);
             }
             string where = ScreenshotSaver.Save(this, px, sw, sh, _host.SaveBase ?? "nes");
             Toast.MakeText(this, "Screenshot saved: " + where, ToastLength.Long)!.Show();

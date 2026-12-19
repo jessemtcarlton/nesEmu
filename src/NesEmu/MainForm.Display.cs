@@ -9,6 +9,8 @@ public sealed partial class MainForm
     readonly Dictionary<AspectMode, ToolStripMenuItem> _aspectItems = new();
     readonly Dictionary<FilterMode, ToolStripMenuItem> _filterItems = new();
     readonly Dictionary<TvFrameStyle, ToolStripMenuItem> _tvFrameItems = new();
+    readonly Dictionary<PictureRotation, ToolStripMenuItem> _rotationItems = new();
+    readonly ToolStripMenuItem _verticalTubeItem = new("Monitor on its &side (scanlines and phosphor mask run down the screen)");
     readonly ToolStripMenuItem _ntscMergeItem = new("NTSC: blend alternate fields (as seen on a CRT)");
     readonly ToolStripMenuItem _curvatureItem = new("CRT: curved screen (Direct3D)");
     readonly ToolStripMenuItem _tvGlassItem = new("&Glass over the picture (off = pure pixels)");
@@ -63,8 +65,24 @@ public sealed partial class MainForm
         tvFrame.DropDownItems.Add(new ToolStripSeparator());
         _tvGlassItem.Click += (_, _) => UpdateDisplay(o => o.TvGlass = !o.TvGlass);
         tvFrame.DropDownItems.Add(_tvGlassItem);
+        // a game made for a vertical arcade monitor (tate) is turned upright; the emulated tube can stand on its side too
+        var rotation = new ToolStripMenuItem("&Rotation");
+        foreach (var (r, name) in new[] { (PictureRotation.None, "&None"), (PictureRotation.Cw90, "&90\u00b0 clockwise (vertical arcade games)"),
+                                          (PictureRotation.Cw180, "&180\u00b0 (upside down)"), (PictureRotation.Cw270, "&270\u00b0 clockwise (90\u00b0 anticlockwise)") })
+        {
+            var turn = r;
+            var it = new ToolStripMenuItem(name, null, (_, _) => UpdateDisplay(o => o.Rotation = turn));
+            _rotationItems[r] = it;
+            rotation.DropDownItems.Add(it);
+        }
+        rotation.DropDownItems.Add(new ToolStripSeparator());
+        _verticalTubeItem.ToolTipText = "Scanlines and CRT filters: the emulated CRT is mounted on its side, as in a vertical arcade cabinet.\n" +
+                                        "With the picture turned 90\u00b0 too, a vertical game gets one scanline per line it draws, as on the real monitor.";
+        _verticalTubeItem.Click += (_, _) => UpdateDisplay(o => o.Tube = o.Tube == TubeOrientation.Vertical ? TubeOrientation.Horizontal : TubeOrientation.Vertical);
+        rotation.DropDownItems.Add(_verticalTubeItem);
         view.DropDownItems.Add(aspect);
         view.DropDownItems.Add(filter);
+        view.DropDownItems.Add(rotation);
         view.DropDownItems.Add(tvFrame);
         view.DropDownItems.Add(new ToolStripMenuItem("&Display settings (overscan, scanlines, Game Boy colours)...", null, (_, _) => ShowDisplayDialog()));
         _fullscreenItem.Click += (_, _) => ToggleFullscreen();
@@ -129,6 +147,8 @@ public sealed partial class MainForm
         foreach (var (m, it) in _aspectItems) it.Checked = m == o.Aspect;
         foreach (var (m, it) in _filterItems) it.Checked = m == o.Filter;
         foreach (var (m, it) in _tvFrameItems) it.Checked = m == o.TvFrame;
+        foreach (var (r, it) in _rotationItems) it.Checked = r == o.Rotation;
+        _verticalTubeItem.Checked = o.Tube == TubeOrientation.Vertical;
         _integer.Checked = o.IntegerScaling;
         _ntscMergeItem.Checked = o.NtscMergeFields;
         _curvatureItem.Checked = o.CrtCurvature;
@@ -173,7 +193,7 @@ public sealed partial class MainForm
     Size ScaledClientSize(int s)
     {
         var o = _display.DrawnOptions; // the running console's picture size (the Game Boy's is smaller)
-        int w = (int)Math.Round(o.CroppedWidth * DisplayGeometry.PixelAspect(o) * s), h = o.CroppedHeight * s;
+        var (w, h) = DisplayGeometry.ScaledSize(o, s); // turned with the picture
         (w, h) = TvFrame.ViewSizeFor(o.ActiveTvFrame, w, h); // room for the TV set around the picture
         w = Math.Max(w, MenuWidth()); // a small picture (Game Boy) must not push menus into the overflow
         return new Size(w, h + _menu.Height + _statusBar.Height);
@@ -287,11 +307,15 @@ public sealed partial class MainForm
                 PngWriter.Save(path, px, w, h);
             }
             else if (_display.CaptureRawHd(out int hw, out int hh) is { } hdpx)
+            {
+                hdpx = FrameFilter.Turned(hdpx, hw, hh, _display.Options.QuarterTurns, out hw, out hh); // as the screen shows it
                 PngWriter.Save(path, hdpx, hw, hh); // HD pack picture at the pack's resolution
+            }
             else
             {
                 var px = _display.CaptureRaw(out int w, out int h);
                 if (_settings.LuaScreenshotOverlay && Host.NesActive) px = _display.ApplyOverlay(px, ref w, ref h, false);
+                px = FrameFilter.Turned(px, w, h, _display.Options.QuarterTurns, out w, out h); // a tate game upright, as on screen
                 PngWriter.Save(path, px, w, h);
             }
             _statusLabel.Text = "Screenshot saved: " + path;

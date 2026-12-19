@@ -92,6 +92,7 @@ public sealed unsafe partial class DisplayControl : Control
         DisplayGeometry.ViewToNes(View, ClientSize.Width, ClientSize.Height, p.X, p.Y, out nx, out ny, crtWarp: _gpu != null && D3DRenderer.Curved(View));
 
     uint[] _hd = [];
+    uint[] _hdTurned = []; // the HD picture's crop turned (GDI path, a turned picture)
     int _hdW, _hdH, _hdScale;
     Bitmap? _hdBmp;
 
@@ -142,9 +143,9 @@ public sealed unsafe partial class DisplayControl : Control
         bool tv = DrawTvFrame(g, o);
         if (_host.AlertActive) // slowdown indicator, as the GPU path draws it (DisplayControl.Hud.cs)
         {
-            float px = dest.Height / (float)Math.Max(1, o.CroppedHeight);
+            float px = dest.Height / (float)Math.Max(1, DisplayGeometry.ScreenRows(o));
             using var red = new SolidBrush(Color.FromArgb(255, 32, 32));
-            if (tv) { var a = _gdiTv.Layout.AlertRect(AlertSize, o.CroppedHeight); g.FillRectangle(red, a.X, a.Y, a.W, a.H); }
+            if (tv) { var a = _gdiTv.Layout.AlertRect(AlertSize, DisplayGeometry.ScreenRows(o)); g.FillRectangle(red, a.X, a.Y, a.W, a.H); }
             else g.FillRectangle(red, dest.X, dest.Y, AlertSize * px, AlertSize * px);
         }
         DrawLuaOverlay(g, o);
@@ -158,25 +159,34 @@ public sealed unsafe partial class DisplayControl : Control
         g.PixelOffsetMode = PixelOffsetMode.Half;
         if (_hdScale > 0)
         {
-            // HD pack picture: drawn scaled (nearest when the size matches exactly, else bilinear)
-            _hdBmp = Ensure(_hdBmp, _hdW, _hdH);
-            Upload(_hdBmp, _hd, _hdW, _hdH);
+            // HD pack picture: drawn scaled (nearest when the size matches exactly, else bilinear), the crop turned on the CPU
             int hk = _hdScale;
-            bool exact = dest.Width == o.CroppedWidth * hk && dest.Height == o.CroppedHeight * hk;
-            g.InterpolationMode = exact || o.Filter == FilterMode.Nearest && dest.Height % (o.CroppedHeight * hk) == 0 ? InterpolationMode.NearestNeighbor : InterpolationMode.HighQualityBilinear;
+            var (hx, hy, hw, hh) = (o.CropLeft * hk, o.CropTop * hk, o.CroppedWidth * hk, o.CroppedHeight * hk);
+            uint[] hpx = _hd; int bw = _hdW, bh = _hdH;
+            if (o.QuarterTurns != 0)
+            {
+                if (_hdTurned.Length < hw * hh) _hdTurned = new uint[hw * hh];
+                (bw, bh) = FrameFilter.Turn(_hd, _hdW, hx, hy, hw, hh, o.QuarterTurns, _hdTurned);
+                hpx = _hdTurned; (hx, hy, hw, hh) = (0, 0, bw, bh);
+            }
+            _hdBmp = Ensure(_hdBmp, bw, bh);
+            Upload(_hdBmp, hpx, bw, bh);
+            bool exact = dest.Width == hw && dest.Height == hh;
+            g.InterpolationMode = exact || o.Filter == FilterMode.Nearest && dest.Height % hh == 0 && dest.Width % hw == 0 ? InterpolationMode.NearestNeighbor : InterpolationMode.HighQualityBilinear;
             using var hia = new ImageAttributes();
             hia.SetWrapMode(WrapMode.TileFlipXY);
-            g.DrawImage(_hdBmp, dest, o.CropLeft * hk, o.CropTop * hk, o.CroppedWidth * hk, o.CroppedHeight * hk, GraphicsUnit.Pixel, hia);
+            g.DrawImage(_hdBmp, dest, hx, hy, hw, hh, GraphicsUnit.Pixel, hia);
             return;
         }
-        int k = Math.Max(o.Filter == FilterMode.SharpBilinear ? 1 : 2, dest.Height / Math.Max(1, o.CroppedHeight));
-        if (o.Filter is FilterMode.Scanlines or FilterMode.Crt or FilterMode.Ntsc or FilterMode.SharpBilinear
+        int k = Math.Max(o.Filter == FilterMode.SharpBilinear ? 1 : 2, (int)DisplayGeometry.LineScale(o, new IntRect(dest.X, dest.Y, dest.Width, dest.Height)));
+        if ((o.Filter is FilterMode.Scanlines or FilterMode.Crt or FilterMode.Ntsc or FilterMode.SharpBilinear || o.QuarterTurns != 0)
             && _filter.Apply(o, _frame, _idxValid ? _idx : null, _phase, k))
         {
             _fbmp = Ensure(_fbmp, _filter.OutW, _filter.OutH);
             Upload(_fbmp, _filter.Output, _filter.OutW, _filter.OutH);
             bool exact = dest.Width == _filter.OutW && dest.Height == _filter.OutH;
-            g.InterpolationMode = exact ? InterpolationMode.NearestNeighbor : InterpolationMode.HighQualityBilinear;
+            // a turned picture under nearest / smooth comes here at 1x: scaled as that filter scales
+            g.InterpolationMode = exact || o.Filter == FilterMode.Nearest ? InterpolationMode.NearestNeighbor : InterpolationMode.HighQualityBilinear;
             using var ia = new ImageAttributes();
             ia.SetWrapMode(WrapMode.TileFlipXY);
             g.DrawImage(_fbmp, dest, 0, 0, _filter.OutW, _filter.OutH, GraphicsUnit.Pixel, ia);
@@ -269,22 +279,21 @@ public sealed unsafe partial class DisplayControl : Control
         SnapshotFront(o.Filter == FilterMode.Ntsc);
         if (_hdScale > 0)
         {
-            // HD pack picture, cropped (the CPU filters are made for 256x240)
+            // HD pack picture, cropped and turned (the CPU filters are made for 256x240)
             int k = _hdScale;
-            w = o.CroppedWidth * k; h = o.CroppedHeight * k;
-            var hp = new uint[w * h];
-            for (int y = 0; y < h; y++) Array.Copy(_hd, (o.CropTop * k + y) * _hdW + o.CropLeft * k, hp, y * w, w);
+            var hp = new uint[o.CroppedWidth * k * o.CroppedHeight * k];
+            (w, h) = FrameFilter.Turn(_hd, _hdW, o.CropLeft * k, o.CropTop * k, o.CroppedWidth * k, o.CroppedHeight * k, o.QuarterTurns, hp);
             return hp;
         }
         var f = new FrameFilter();
-        if (o.Filter is FilterMode.Scanlines or FilterMode.Crt or FilterMode.Ntsc or FilterMode.SharpBilinear && f.Apply(o, _frame, _idxValid ? _idx : null, _phase, 3))
+        if ((o.Filter is FilterMode.Scanlines or FilterMode.Crt or FilterMode.Ntsc or FilterMode.SharpBilinear || o.QuarterTurns != 0)
+            && f.Apply(o, _frame, _idxValid ? _idx : null, _phase, 3))
         {
             w = f.OutW; h = f.OutH;
             return f.Output.AsSpan(0, w * h).ToArray();
         }
-        w = o.CroppedWidth; h = o.CroppedHeight;
-        var px = new uint[w * h];
-        for (int y = 0; y < h; y++) Array.Copy(_frame, (o.CropTop + y) * Ppu.Width + o.CropLeft, px, y * w, w);
+        var px = new uint[o.CroppedWidth * o.CroppedHeight];
+        (w, h) = FrameFilter.Turn(_frame, Ppu.Width, o.CropLeft, o.CropTop, o.CroppedWidth, o.CroppedHeight, o.QuarterTurns, px);
         return px;
     }
 

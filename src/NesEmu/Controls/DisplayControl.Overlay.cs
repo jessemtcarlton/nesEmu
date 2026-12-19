@@ -21,7 +21,7 @@ public sealed unsafe partial class DisplayControl
         if (frame.IsEmpty) return;
         int w = ClientSize.Width, h = ClientSize.Height;
         if (w <= 0 || h <= 0) return;
-        int key = HashCode.Combine(o.Aspect, o.IntegerScaling, o.CropLeft, o.CropTop, o.CropRight, o.CropBottom);
+        int key = HashCode.Combine(o.Aspect, o.IntegerScaling, o.CropLeft, o.CropTop, o.CropRight, o.CropBottom, o.Rotation);
         if (!ReferenceEquals(frame, _ovFrame) || w != _ovW || h != _ovH || key != _ovKey || _ovBmp == null)
         {
             if (_ovBuf.Length != w * h) _ovBuf = new uint[w * h];

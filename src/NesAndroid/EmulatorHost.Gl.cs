@@ -35,12 +35,12 @@ public sealed unsafe partial class EmulatorHost
     int _ntscTexW, _ntscTexH, _ovTexW, _ovTexH;
     OverlayFrame? _glOvFrame;
     int _glOvKey;
-    readonly float[] _glParams = new float[16];
+    readonly float[] _glParams = new float[ShaderSources.ParamCount];
     // set by SurfaceDestroyed (UI thread): the emulation thread must let go of the surface before the callback returns
     volatile bool _glReleaseReq;
     readonly ManualResetEventSlim _glReleased = new(true);
 
-    sealed class GlProgram { public int Id, SrcRect, TexSize, OutSize, Params, Src; }
+    sealed class GlProgram { public int Id, SrcRect, TexSize, OutSize, Params, Orient, Src; }
 
     /// <summary>UI thread, from SurfaceDestroyed: makes the emulation thread drop the EGL surface (waits up to 1 s).</summary>
     void GlSurfaceGone()
@@ -176,6 +176,7 @@ public sealed unsafe partial class EmulatorHost
         Id = prog,
         SrcRect = GLES20.GlGetUniformLocation(prog, "uSrcRect"), TexSize = GLES20.GlGetUniformLocation(prog, "uTexSize"),
         OutSize = GLES20.GlGetUniformLocation(prog, "uOutSize"), Params = GLES20.GlGetUniformLocation(prog, "uParams"),
+        Orient = GLES20.GlGetUniformLocation(prog, "uOrient"),
         Src = GLES20.GlGetUniformLocation(prog, "uSrc"),
     };
 
@@ -247,6 +248,7 @@ public sealed unsafe partial class EmulatorHost
         GLES20.GlUniform4f(p.TexSize, u[4], u[5], u[6], u[7]);
         GLES20.GlUniform4f(p.OutSize, u[8], u[9], u[10], u[11]);
         GLES20.GlUniform4f(p.Params, u[12], u[13], u[14], u[15]);
+        GLES20.GlUniform4f(p.Orient, u[16], u[17], u[18], u[19]); // (-1 when a program does not use it: ignored)
         GLES20.GlActiveTexture(GLES20.GlTexture0);
         GLES20.GlBindTexture(GLES20.GlTexture2d, tex);
         GLES20.GlUniform1i(p.Src, 0);
@@ -320,7 +322,7 @@ public sealed unsafe partial class EmulatorHost
     {
         var frame = Lua.Overlay;
         if (frame.IsEmpty) return;
-        int key = HashCode.Combine(o.Aspect, o.IntegerScaling, o.CropLeft, o.CropTop, o.CropRight, o.CropBottom, o.ActiveTvFrame);
+        int key = HashCode.Combine(o.Aspect, o.IntegerScaling, o.CropLeft, o.CropTop, o.CropRight, o.CropBottom, o.ActiveTvFrame, o.Rotation);
         if (!ReferenceEquals(frame, _glOvFrame) || sw != _luaW || sh != _luaH || key != _glOvKey || _luaBuf == null)
         {
             if (_luaBuf == null || _luaW != sw || _luaH != sh)
@@ -346,6 +348,7 @@ public sealed unsafe partial class EmulatorHost
         u[4] = sw; u[5] = sh; u[6] = 1f / sw; u[7] = 1f / sh;
         u[8] = sw; u[9] = sh; u[10] = 1f / sw; u[11] = 1f / sh;
         u[13] = curved ? 1 : 0;
+        ShaderSources.OverlayOrient(u, o);
         GLES20.GlEnable(GLES20.GlBlend);
         GLES20.GlBlendFunc(GLES20.GlOne, GLES20.GlOneMinusSrcAlpha);
         GlDraw(ShaderSources.Overlay, _texOverlay, 0, 0, sw, sh, sh);

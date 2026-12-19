@@ -5,6 +5,7 @@ cbuffer Params : register(b0)
     float4 uTexSize;
     float4 uOutSize;
     float4 uParams;
+    float4 uOrient;
 };
 Texture2D<float4> tSrc : register(t0);
 SamplerState sLinear : register(s0);

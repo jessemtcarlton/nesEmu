@@ -250,7 +250,12 @@ static partial class Program
             Console.WriteLine($"selftest: {name} frame px matching the CPU image {sm}/{op}");
             if (op == 0 || sm < op * 99 / 100) { Console.Error.WriteLine("selftest: GPU TV frame differs from the CPU image"); return 9; }
         }
-        // the CRT filter's layers, each tunable: every mask type large enough to see, and the 0 % settings switch a layer off
+        // the CRT filter's layers, each tunable: every mask type large enough to see, and the 0 % settings switch a layer off.
+        // The game is paused meanwhile: the comparisons below need the same picture in every capture (a blinking cursor or a
+        // demo would differ between them)
+        bool wasPaused = form.Host.Paused;
+        form.Host.Paused = true;
+        Pump(100);
         var crtShots = new Dictionary<string, uint[]>();
         foreach (var (name, edit) in new (string, Action<NesCore.Display.DisplayOptions>)[]
                  {
@@ -272,8 +277,119 @@ static partial class Program
         bool masksDiffer = !crtShots["grille"].AsSpan().SequenceEqual(crtShots["slot"]) && !crtShots["slot"].AsSpan().SequenceEqual(crtShots["dot"]);
         bool bloom = Mean(crtShots["bloom100"]) > Mean(crtShots["bloom0"]);
         Console.WriteLine($"selftest: CRT layers: mask None = strength 0 {maskOff}, the three masks differ {masksDiffer}, bloom 0/100 mean {Mean(crtShots["bloom0"]):0.0}/{Mean(crtShots["bloom100"]):0.0}");
-        if (!maskOff || !masksDiffer || !bloom) { Console.Error.WriteLine("selftest: CRT layer settings have no effect"); return 10; }
+        if (!maskOff || !masksDiffer || !bloom) { form.Host.Paused = wasPaused; Console.Error.WriteLine("selftest: CRT layer settings have no effect"); return 10; }
+        int rot = RotationShots(view, keep, outDir);
+        form.Host.Paused = wasPaused;
         view.Options = keep;
+        return rot;
+    }
+
+    /// <summary>
+    /// Selftest: the picture's rotation and the tube's mounting on the GPU. On a fixed synthetic frame (the GPU and the CPU see
+    /// the same picture): nearest turned 90 is the CPU's turned picture exactly; scanlines turned 90 on a tube on its side match
+    /// the CPU filter; the CRT shader turned 90 on a tube on its side is the standing picture on a standing tube with the whole
+    /// screen turned. Then the game's picture turned, with and without a TV frame, saved for a look.
+    /// </summary>
+    static int RotationShots(Controls.DisplayControl view, NesCore.Display.DisplayOptions keep, string outDir)
+    {
+        if (view.Gpu is not { } r) return 0;
+        var f = new Controls.GpuFrame();
+        for (int y = 0; y < NesCore.Ppu.Height; y++)
+            for (int x = 0; x < NesCore.Ppu.Width; x++) f.Frame[y * NesCore.Ppu.Width + x] = (uint)(((x * 5) & 255) << 16 | ((y * 3) & 255) << 8 | ((x ^ y) & 255));
+        static NesCore.Display.DisplayOptions Opt(NesCore.Display.FilterMode m, NesCore.Display.PictureRotation turn, NesCore.Display.TubeOrientation tube) =>
+            new() { Aspect = NesCore.Display.AspectMode.Square, IntegerScaling = false, Filter = m, Rotation = turn, Tube = tube, ScanlineStrength = 50 };
+        uint[] Gpu(NesCore.Display.DisplayOptions o, int w, int h) { f.Options = o; return r.RenderToArgb(f, w, h); }
+        static (int Same, int All) Near(uint[] a, uint[] b, int tol)
+        {
+            int same = 0;
+            for (int i = 0; i < a.Length; i++)
+            {
+                uint p = a[i], q = b[i];
+                if (Math.Abs((int)(p & 255) - (int)(q & 255)) <= tol && Math.Abs((int)(p >> 8 & 255) - (int)(q >> 8 & 255)) <= tol
+                    && Math.Abs((int)(p >> 16 & 255) - (int)(q >> 16 & 255)) <= tol) same++;
+            }
+            return (same, a.Length);
+        }
+        uint[] Cpu(NesCore.Display.DisplayOptions o, int k, out int w, out int h)
+        {
+            var ff = new NesCore.Display.FrameFilter();
+            var src = f.Frame.Select(c => c | 0xFF000000u).ToArray();
+            if (!ff.Apply(o, src, null, 0, k)) { w = h = 0; return []; }
+            w = ff.OutW; h = ff.OutH;
+            return ff.Output.AsSpan(0, w * h).ToArray();
+        }
+        int fails = 0;
+        void Report(string name, bool ok, string detail)
+        {
+            Console.WriteLine($"selftest: {name} {detail}{(ok ? "" : " - FAIL")}");
+            if (!ok) fails++;
+        }
+        var V = NesCore.Display.TubeOrientation.Vertical; var H = NesCore.Display.TubeOrientation.Horizontal;
+        var R90 = NesCore.Display.PictureRotation.Cw90; var R0 = NesCore.Display.PictureRotation.None;
+
+        // nearest turned 90 at exactly 2x: the CPU's turned picture, pixel for pixel
+        var n90 = Gpu(Opt(NesCore.Display.FilterMode.Nearest, R90, H), 480, 512);
+        var cn = Cpu(Opt(NesCore.Display.FilterMode.Nearest, R90, H), 1, out int cw, out int ch);
+        bool exact = cw == 240 && ch == 256;
+        for (int y = 0; y < 512 && exact; y++)
+            for (int x = 0; x < 480; x++) if ((n90[y * 480 + x] & 0xFFFFFFu) != (cn[(y / 2) * 240 + x / 2] & 0xFFFFFFu)) { exact = false; break; }
+        NesCore.Display.PngWriter.Save(Path.Combine(outDir, "gpu-rot90-nearest.png"), n90, 480, 512);
+        Report("gpu-rot90-nearest", exact, "480x512: turned 90, 2x, identical to the CPU's turned picture");
+
+        // scanlines at 3x: turned 90 on a tube on its side (the scanlines are columns) and on a standing tube, GPU vs CPU
+        foreach (var tube in new[] { V, H })
+        {
+            var o = Opt(NesCore.Display.FilterMode.Scanlines, R90, tube);
+            var g = Gpu(o, 720, 768);
+            var c = Cpu(o, 3, out int w, out int h);
+            var (same, all) = w == 720 && h == 768 ? Near(g, c, 2) : (0, 1);
+            string name = $"gpu-rot90-scanlines-{(tube == V ? "sidetube" : "standingtube")}";
+            NesCore.Display.PngWriter.Save(Path.Combine(outDir, name + ".png"), g, 720, 768);
+            Report(name, same >= all * 99 / 100, $"720x768 vs the CPU filter: {same}/{all} px within 2");
+        }
+
+        // the CRT shader: turned 90 on a tube on its side = the standing game on a standing tube, the whole screen turned
+        foreach (var mask in new[] { NesCore.Display.CrtMaskChoice.ApertureGrille, NesCore.Display.CrtMaskChoice.SlotMask, NesCore.Display.CrtMaskChoice.ShadowMask })
+            foreach (bool curved in new[] { false, true })
+            {
+                var side = Opt(NesCore.Display.FilterMode.Crt, R90, V); side.CrtMaskType = mask; side.CrtCurvature = curved;
+                var stand = Opt(NesCore.Display.FilterMode.Crt, R0, H); stand.CrtMaskType = mask; stand.CrtCurvature = curved;
+                var g = Gpu(side, 720, 768);
+                var gs = NesCore.Display.FrameFilter.Turned(Gpu(stand, 768, 720), 768, 720, 1, out _, out _);
+                var (same, all) = Near(g, gs, 2);
+                string name = $"gpu-rot90-sidetube-crt-{mask.ToString().ToLowerInvariant()}{(curved ? "-curved" : "")}";
+                if (curved || mask == NesCore.Display.CrtMaskChoice.ApertureGrille) NesCore.Display.PngWriter.Save(Path.Combine(outDir, name + ".png"), g, 720, 768);
+                Report(name, same >= all * 99 / 100, $"720x768 = the standing CRT turned: {same}/{all} px within 2");
+            }
+
+        // the game's own picture (for a look): turned 90 on a tube on its side, plain and in the arcade cabinet
+        foreach (var (name, tv, filter) in new[] { ("gpu-rot90-sidetube-crt-game", NesCore.Display.TvFrameStyle.None, NesCore.Display.FilterMode.Crt),
+                                                    ("gpu-rot90-sidetube-scanlines-game", NesCore.Display.TvFrameStyle.None, NesCore.Display.FilterMode.Scanlines),
+                                                    ("gpu-tvframe-arcade-rot90-sidetube", NesCore.Display.TvFrameStyle.Arcade, NesCore.Display.FilterMode.Crt),
+                                                    ("gpu-tvframe-blacktv-rot90-sidetube", NesCore.Display.TvFrameStyle.BlackTv, NesCore.Display.FilterMode.Crt) })
+        {
+            var o = keep.Clone(); o.Filter = filter; o.Aspect = NesCore.Display.AspectMode.Ntsc87; o.IntegerScaling = false; o.TvFrame = tv;
+            o.Rotation = R90; o.Tube = V;
+            if (tv == NesCore.Display.TvFrameStyle.None)
+            {
+                var px = view.CaptureGpu(o, true, out int w, out int h, 1024);
+                if (px == null) { Console.Error.WriteLine("selftest: GPU capture failed"); return 7; }
+                NesCore.Display.PngWriter.Save(Path.Combine(outDir, name + ".png"), px, w, h);
+                Report(name, w < h, $"{w}x{h} (portrait)");
+                continue;
+            }
+            var spx = view.CaptureGpuView(o, 1280, 720);
+            if (spx == null) { Console.Error.WriteLine("selftest: GPU TV frame capture failed"); return 7; }
+            var cpu = new NesCore.Display.TvFrameCache();
+            cpu.Update(o, 1280, 720);
+            int sm = 0, op = 0;
+            for (int i = 0; i < spx.Length; i += 7)
+                if (cpu.Pixels[i] >> 24 == 255) { op++; if ((cpu.Pixels[i] & 0xFFFFFFu) == (spx[i] & 0xFFFFFFu)) sm++; }
+            NesCore.Display.PngWriter.Save(Path.Combine(outDir, name + ".png"), spx, 1280, 720);
+            var pic = cpu.Layout.Picture;
+            Report(name, op > 0 && sm >= op * 99 / 100 && pic.H > pic.W, $"frame px matching the CPU image {sm}/{op}, picture {pic.W}x{pic.H}");
+        }
+        if (fails > 0) { Console.Error.WriteLine($"selftest: {fails} rotation check(s) failed"); return 11; }
         return 0;
     }
 

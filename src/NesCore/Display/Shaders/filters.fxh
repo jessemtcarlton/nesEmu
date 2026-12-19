@@ -9,24 +9,48 @@
 //   uOutSize  destination rectangle size in pixels (w, h, 1/w, 1/h)
 //   uParams   x = scanline strength 0..1, y = CRT curvature 0..1; CRT: z = phosphor mask type (whole part, CrtMask) plus
 //             its strength 0..1 (fraction, scaled by 0.999), w = bloom 0..1 (0.5 = the original amount)
+//   uOrient   x = quarter turns (clockwise) of the picture inside the tube, y = 1 when the tube is on its side (the screen is
+//             the tube turned a quarter clockwise: vertical scanlines)
 //   FETCH(int2 texel) unfiltered texel, TEX_LINEAR(float2 uv) bilinear sample (normalized coordinates)
 // FILTER selects the program: 0 nearest, 1 smooth (bilinear), 2 scanlines, 3 CRT, 4 NTSC (the CPU-decoded composite image,
 // scaled with sharp bilinear), 5 sharp bilinear, 9 overlay (premultiplied RGBA at output resolution).
 
-// position inside the cropped picture in source pixels (0..w, 0..h) for a uv over the destination rectangle
-float2 SrcPos(float2 uv) { return uv * uSrcRect.zw; }
+// Orientation. Every filter works in the tube's own frame: its rows are the scanlines, its phosphor mask and curvature
+// belong to it. A tube on its side is the screen turned a quarter clockwise. The picture in the tube is the cropped source
+// turned by uOrient.x quarters; together the screen shows it turned as the user chose (DisplayOptions.Rotation). Below,
+// "picture" positions are in that turned picture (PicSize() texels), "tube" positions in the tube (TubeOut() pixels).
 
-// texel at a (cropped) source position, clamped to the picture
-float4 FetchCropped(float2 p)
+// a uv over the destination rectangle (the screen) -> the same point in the tube, 0..1
+float2 TubeUv(float2 uv) { return uOrient.y > 0.5 ? float2(uv.y, 1.0 - uv.x) : uv; }
+// a point in the tube (0..1) -> the screen
+float2 ScreenUv(float2 t) { return uOrient.y > 0.5 ? float2(1.0 - t.y, t.x) : t; }
+// the destination size in the tube's frame
+float2 TubeOut() { return uOrient.y > 0.5 ? uOutSize.yx : uOutSize.xy; }
+// size of the picture in the tube (the crop, w and h swapped for a quarter turn)
+float2 PicSize() { return (uOrient.x > 0.5 && uOrient.x < 1.5) || uOrient.x > 2.5 ? uSrcRect.wz : uSrcRect.zw; }
+// a position in the turned picture -> the same point of the cropped source (texels): undoes the quarter turns
+float2 Unturn(float2 p)
 {
-    float2 c = clamp(floor(p), float2(0.0, 0.0), uSrcRect.zw - float2(1.0, 1.0));
-    return FETCH(int2(c + uSrcRect.xy));
+    if (uOrient.x < 0.5) return p;
+    if (uOrient.x < 1.5) return float2(p.y, uSrcRect.w - p.x);
+    if (uOrient.x < 2.5) return uSrcRect.zw - p;
+    return float2(uSrcRect.z - p.y, p.x);
 }
 
-// bilinear sample at a cropped source position; clamped to texel centres so nothing bleeds in from outside the crop
+// position inside the picture in texels (0..w, 0..h) for a uv over the tube
+float2 SrcPos(float2 t) { return t * PicSize(); }
+
+// texel at a picture position, clamped to the picture (the crop)
+float4 FetchCropped(float2 p)
+{
+    float2 c = clamp(floor(p), float2(0.0, 0.0), PicSize() - float2(1.0, 1.0));
+    return FETCH(int2(floor(Unturn(c + float2(0.5, 0.5))) + uSrcRect.xy));
+}
+
+// bilinear sample at a picture position; clamped to texel centres so nothing bleeds in from outside the crop
 float3 Bilinear(float2 p)
 {
-    float2 q = clamp(p, float2(0.5, 0.5), uSrcRect.zw - float2(0.5, 0.5)) + uSrcRect.xy;
+    float2 q = Unturn(clamp(p, float2(0.5, 0.5), PicSize() - float2(0.5, 0.5))) + uSrcRect.xy;
     return TEX_LINEAR(q * uTexSize.zw).rgb;
 }
 
@@ -42,19 +66,21 @@ float2 SharpCoord(float2 p, float2 prescale)
     return fl + (cd - clamp(cd, -range, range)) * prescale + float2(0.5, 0.5);
 }
 
-float2 Prescale() { return max(floor(uOutSize.xy / uSrcRect.zw), float2(1.0, 1.0)); }
+// whole output pixels per texel; the small bias keeps an exact ratio such as 720 / 240 from flooring to 2 (the GPU divides
+// by multiplying with an approximate reciprocal)
+float2 Prescale() { return max(floor(TubeOut() / PicSize() + float2(0.001, 0.001)), float2(1.0, 1.0)); }
 
-float3 SharpBilinear(float2 uv) { return Bilinear(SharpCoord(SrcPos(uv), Prescale())); }
+float3 SharpBilinear(float2 t) { return Bilinear(SharpCoord(SrcPos(t), Prescale())); }
 
 // Scanlines: each source line is drawn sharp-bilinear horizontally and darkened towards its edges (the same profile as
 // the CPU filter: the darkest output row reaches 1 - strength). Below 2.5 output rows per line a symmetric profile
 // would darken every row alike, so the last row of each line takes the darkening instead.
-float3 Scanlines(float2 uv)
+float3 Scanlines(float2 t)
 {
-    float2 p = SrcPos(uv);
+    float2 p = SrcPos(t);
     float2 sc = SharpCoord(p, Prescale());
     float3 c = Bilinear(float2(sc.x, floor(p.y) + 0.5));
-    float k = uOutSize.y / uSrcRect.w;
+    float k = TubeOut().y / PicSize().y;
     float f = frac(p.y);
     float w;
     if (k < 2.5)
@@ -94,12 +120,12 @@ float3 ToSrgb(float3 c) { return float3(ToSrgb1(c.r), ToSrgb1(c.g), ToSrgb1(c.b)
 // nearest texel at pos (0..1 over the picture) offset by whole texels, in linear light. With SRGB_TEXTURE the texture
 // is an sRGB one, which the GPU decodes to linear on fetch (exactly, and for free), so no pow() is needed here.
 #ifdef SRGB_TEXTURE
-float3 CrtFetch(float2 pos, float2 off) { return FetchCropped(pos * uSrcRect.zw + off).rgb; }
+float3 CrtFetch(float2 pos, float2 off) { return FetchCropped(pos * PicSize() + off).rgb; }
 #else
-float3 CrtFetch(float2 pos, float2 off) { return ToLinear(FetchCropped(pos * uSrcRect.zw + off).rgb); }
+float3 CrtFetch(float2 pos, float2 off) { return ToLinear(FetchCropped(pos * PicSize() + off).rgb); }
 #endif
 // distance to the nearest texel centre, in texels
-float2 CrtDist(float2 pos) { float2 p = pos * uSrcRect.zw; return -((p - floor(p)) - float2(0.5, 0.5)); }
+float2 CrtDist(float2 pos) { float2 p = pos * PicSize(); return -((p - floor(p)) - float2(0.5, 0.5)); }
 // exp2(scale * |pos|^2) (Lottes' 'shape' = 2)
 float Gaus(float pos, float scale) { return exp2(scale * pos * pos); }
 
@@ -163,13 +189,16 @@ float3 TriBloom(float2 pos)
     return tri + bloom * (BLOOM_AMOUNT * uParams.w);
 }
 
-// barrel distortion: screen position (0..1) -> picture position (0..1); outside 0..1 = beyond the tube edge
+// barrel distortion in the tube's frame: tube position (0..1) -> picture position (0..1); outside 0..1 = beyond the tube edge
 float2 Warp(float2 pos, float amount)
 {
     pos = pos * 2.0 - float2(1.0, 1.0);
     pos *= float2(1.0 + (pos.y * pos.y) * WARP_X * amount, 1.0 + (pos.x * pos.x) * WARP_Y * amount);
     return pos * 0.5 + float2(0.5, 0.5);
 }
+
+// the same warp for a screen position (0..1): bent as the tube is mounted (DisplayGeometry.CrtWarp)
+float2 WarpScreen(float2 uv, float amount) { return ScreenUv(Warp(TubeUv(uv), amount)); }
 
 // Phosphor masks, one output pixel per phosphor (uParams.z, NesCore CrtMask):
 //   0 aperture grille (Trinitron): unbroken vertical R/G/B stripes;
@@ -196,20 +225,20 @@ float3 Mask(float2 px)
     return m;
 }
 
-float3 Crt(float2 uv)
+float3 Crt(float2 t)
 {
-    float2 pos = Warp(uv, uParams.y);
+    float2 pos = Warp(t, uParams.y);
     if (pos.x < 0.0 || pos.y < 0.0 || pos.x > 1.0 || pos.y > 1.0) return float3(0.0, 0.0, 0.0);
     float3 c = TriBloom(pos);
-    float k = uOutSize.y / uSrcRect.w;
-    float3 mask = lerp(float3(1.0, 1.0, 1.0), Mask(uv * uOutSize.xy), saturate(k - 2.0) * frac(uParams.z) / 0.999);
+    float k = TubeOut().y / PicSize().y;
+    float3 mask = lerp(float3(1.0, 1.0, 1.0), Mask(t * TubeOut()), saturate(k - 2.0) * frac(uParams.z) / 0.999);
     return ToSrgb(saturate(c * mask));
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Overlay pass (Lua drawing, FPS counter): premultiplied colours at output resolution, one texel per pixel. uSrcRect is
 // the picture rectangle in the view and uOutSize the view size; with CRT curvature the part over the picture is warped
-// like the picture so drawings stay on the things they mark.
+// like the picture so drawings stay on the things they mark (uOrient.y: the tube is on its side; uOrient.x is 0 here).
 float4 OverlayPixel(float2 uv)
 {
     float2 px = uv * uOutSize.xy + uParams.zw; // zw: where this draw starts in the overlay (one part of it), else 0
@@ -218,7 +247,7 @@ float4 OverlayPixel(float2 uv)
         float2 d = (px - uSrcRect.xy) / uSrcRect.zw;
         if (d.x >= 0.0 && d.y >= 0.0 && d.x <= 1.0 && d.y <= 1.0)
         {
-            d = Warp(d, uParams.y);
+            d = WarpScreen(d, uParams.y);
             if (d.x < 0.0 || d.y < 0.0 || d.x > 1.0 || d.y > 1.0) return float4(0.0, 0.0, 0.0, 0.0);
             px = uSrcRect.xy + d * uSrcRect.zw;
         }
@@ -227,19 +256,20 @@ float4 OverlayPixel(float2 uv)
     return FETCH(int2(c));
 }
 
+// uv: over the destination rectangle (the screen); every filter takes the same point in the tube
 float4 FilterMain(float2 uv)
 {
 #if FILTER == 9
     return OverlayPixel(uv);
 #elif FILTER == 0
-    return float4(FetchCropped(SrcPos(uv)).rgb, 1.0);
+    return float4(FetchCropped(SrcPos(TubeUv(uv))).rgb, 1.0);
 #elif FILTER == 1
-    return float4(Bilinear(SrcPos(uv)), 1.0);
+    return float4(Bilinear(SrcPos(TubeUv(uv))), 1.0);
 #elif FILTER == 2
-    return float4(Scanlines(uv), 1.0);
+    return float4(Scanlines(TubeUv(uv)), 1.0);
 #elif FILTER == 3
-    return float4(Crt(uv), 1.0);
+    return float4(Crt(TubeUv(uv)), 1.0);
 #else
-    return float4(SharpBilinear(uv), 1.0);
+    return float4(SharpBilinear(TubeUv(uv)), 1.0);
 #endif
 }

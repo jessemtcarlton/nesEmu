@@ -25,7 +25,9 @@ public static partial class TvFrame
             Bx = l.BodyX; By = l.BodyY; Bw = l.BodyW; Bh = l.BodyH;
             Px = l.Picture.X; Py = l.Picture.Y; Pw = l.Picture.W; Ph = l.Picture.H;
             R = radius * U; Tb = (Ow - Pw + Oh - Ph) / 4;
-            _wx = (float)DisplayGeometry.WarpX * l.Warp; _wy = (float)DisplayGeometry.WarpY * l.Warp;
+            // a tube on its side bends the other way round (DisplayGeometry.CrtWarp)
+            _wx = (float)(l.VerticalTube ? DisplayGeometry.WarpY : DisplayGeometry.WarpX) * l.Warp;
+            _wy = (float)(l.VerticalTube ? DisplayGeometry.WarpX : DisplayGeometry.WarpY) * l.Warp;
             Glass = l.Glass;
         }
 

@@ -27,7 +27,7 @@ public static class DisplayPrefs
         c.GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutString(Key, o.Serialize())!.Apply();
 }
 
-/// <summary>Aspect ratio, integer scaling, overscan crop, filter, scanline strength and the monochrome Game Boy colours. Every
+/// <summary>Aspect ratio, integer scaling, rotation and the CRT's mounting, overscan crop, filter, scanline strength and the monochrome Game Boy colours. Every
 /// change is saved immediately; MainActivity reloads on resume.</summary>
 [Activity(Label = "Display", Theme = "@style/BeamRacer",
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize |
@@ -68,6 +68,15 @@ public class DisplayActivity : Activity
         integer.Click += (_, _) => { _o.IntegerScaling = !_o.IntegerScaling; Changed(); };
         _refresh.Add(() => integer.Text = "Integer scaling: " + (_o.IntegerScaling ? "ON" : "off"));
         list.AddView(integer, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _p4 });
+
+        AddHeader(list, "Rotation (90\u00b0: vertical arcade games upright)");
+        AddChoice(list, new[] { "None", "90\u00b0", "180\u00b0", "270\u00b0" }, () => (int)_o.Rotation, i => _o.Rotation = (PictureRotation)i);
+        AddHeader(list, "CRT mounting (Scanlines and CRT filters)");
+        AddChoice(list, new[] { "Standing", "On its side" }, () => (int)_o.Tube, i => _o.Tube = (TubeOrientation)i);
+        var tubeNote = UiUtil.Mono(this, 11);
+        tubeNote.SetTextColor(UiUtil.Dim);
+        tubeNote.Text = "On its side, the scanlines and the phosphor mask run down the screen, as on the monitor of a vertical arcade cabinet. With the picture turned 90\u00b0 too, a vertical game gets one scanline per line it draws.";
+        list.AddView(tubeNote);
 
         AddHeader(list, "Filter");
         AddChoice(list, new[] { "Nearest", "Smooth", "Scanlines" }, () => (int)_o.Filter, i => _o.Filter = (FilterMode)i);

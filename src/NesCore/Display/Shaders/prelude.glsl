@@ -5,6 +5,7 @@ uniform vec4 uSrcRect;
 uniform vec4 uTexSize;
 uniform vec4 uOutSize;
 uniform vec4 uParams;
+uniform vec4 uOrient;
 uniform highp sampler2D uSrc;
 in vec2 vUv;
 out vec4 fragColor;

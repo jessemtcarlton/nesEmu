@@ -69,6 +69,12 @@ static class TvFrameTest
                     var o = new DisplayOptions { Filter = FilterMode.Crt, TvFrame = style, Aspect = aspect, IntegerScaling = integer, CropTop = 8, CropBottom = 8 };
                     foreach (var (w, h) in Sizes) CheckLayout(o, w, h);
                 }
+            // a vertical arcade game turned upright (on a tube on its side): portrait opening, same checks
+            foreach (var turn in new[] { PictureRotation.Cw90, PictureRotation.Cw270 })
+            {
+                var o = new DisplayOptions { Filter = FilterMode.Crt, TvFrame = style, Aspect = AspectMode.Ntsc87, IntegerScaling = true, Rotation = turn, Tube = TubeOrientation.Vertical };
+                foreach (var (w, h) in Sizes) CheckLayout(o, w, h);
+            }
             // window sizing: a view made for "Nx" shows the picture at exactly N times with integer scaling on
             bool exact = true;
             foreach (var aspect in new[] { AspectMode.Ntsc87, AspectMode.Square })
@@ -119,6 +125,17 @@ static class TvFrameTest
             // the picture without a frame, for comparison
             var none = new DisplayOptions { Filter = FilterMode.Crt, Aspect = AspectMode.Ntsc87, IntegerScaling = false, CropTop = 8, CropBottom = 8 };
             PngWriter.Save(Path.Combine(outDir, "tv-none-1280x720.png"), Composite(null, none, game, 1280, 720), 1280, 720);
+            // a game turned upright (as a vertical arcade game is shown) on a tube on its side, and on a standing tube
+            foreach (var (style, tube, w, h) in new[] { (TvFrameStyle.Arcade, TubeOrientation.Vertical, 1280, 720), (TvFrameStyle.Arcade, TubeOrientation.Vertical, 1080, 2400),
+                                                         (TvFrameStyle.BlackTv, TubeOrientation.Vertical, 1280, 720), (TvFrameStyle.None, TubeOrientation.Vertical, 1280, 720),
+                                                         (TvFrameStyle.None, TubeOrientation.Horizontal, 1280, 720) })
+            {
+                var ro = new DisplayOptions { Filter = FilterMode.Crt, TvFrame = style, Aspect = AspectMode.Ntsc87, IntegerScaling = false, Rotation = PictureRotation.Cw90, Tube = tube };
+                TvFrameCache? rc = null;
+                if (style != TvFrameStyle.None) { rc = new TvFrameCache(); rc.Update(ro, w, h); }
+                string name = $"tv-{style.ToString().ToLowerInvariant()}-rot90-{(tube == TubeOrientation.Vertical ? "sidetube" : "standingtube")}-{w}x{h}.png";
+                PngWriter.Save(Path.Combine(outDir, name), Composite(rc, ro, game, w, h), w, h);
+            }
             Console.WriteLine("previews: " + Path.GetFullPath(outDir));
         }
         Console.WriteLine(_fail == 0 ? "tvframetest: all ok" : $"tvframetest: {_fail} failure(s)");
@@ -138,8 +155,10 @@ static class TvFrameTest
         foreach (var aspect in new[] { AspectMode.Ntsc87, AspectMode.Stretch43, AspectMode.Square })
             foreach (bool integer in new[] { false, true })
                 foreach (var (crop, (w, h)) in new[] { 0, 8 }.SelectMany(c => sizes.Select(z => (c, z))))
+                foreach (var turn in new[] { PictureRotation.None, PictureRotation.Cw90 })
                 {
-                    var o = new DisplayOptions { Filter = FilterMode.Crt, TvFrame = style, Aspect = aspect, IntegerScaling = integer, CropTop = crop, CropBottom = crop };
+                    var o = new DisplayOptions { Filter = FilterMode.Crt, TvFrame = style, Aspect = aspect, IntegerScaling = integer, CropTop = crop, CropBottom = crop,
+                                                 Rotation = turn, Tube = turn == PictureRotation.None ? TubeOrientation.Horizontal : TubeOrientation.Vertical };
                     var l = TvFrame.Layout(style, o, w, h);
                     if (!l.Valid) continue;
                     layouts++;
@@ -152,7 +171,7 @@ static class TvFrameTest
                         else if (q.Parent == "view") { if (q.X0 < -0.5f || q.Y0 < -0.5f || q.X1 > w + 0.5f || q.Y1 > h + 0.5f) err = $"{q.Name} leaves the view"; }
                         else if (!byName.TryGetValue(q.Parent, out var par)) err = $"{q.Name}: no part \"{q.Parent}\"";
                         else if (q.X0 < par.X0 - 0.5f || q.Y0 < par.Y0 - 0.5f || q.X1 > par.X1 + 0.5f || q.Y1 > par.Y1 + 0.5f) err = $"{q.Name} sticks out of {q.Parent}";
-                        if (err != null) { problems++; if (seen.Add(err)) Console.WriteLine($"    {w}x{h} {aspect}{(integer ? " integer" : "")} crop {crop}: {err}"); }
+                        if (err != null) { problems++; if (seen.Add(err)) Console.WriteLine($"    {w}x{h} {aspect}{(integer ? " integer" : "")} crop {crop} {turn}: {err}"); }
                     }
                     for (int i = 0; i < parts.Count; i++)
                         for (int j = i + 1; j < parts.Count; j++)
@@ -164,7 +183,7 @@ static class TvFrameTest
                             {
                                 problems++;
                                 string err = $"{a.Name} overlaps {b.Name}";
-                                if (seen.Add(err)) Console.WriteLine($"    {w}x{h} {aspect}{(integer ? " integer" : "")} crop {crop}: {err} ({ox:0.#} x {oy:0.#} px)");
+                                if (seen.Add(err)) Console.WriteLine($"    {w}x{h} {aspect}{(integer ? " integer" : "")} crop {crop} {turn}: {err} ({ox:0.#} x {oy:0.#} px)");
                             }
                         }
                 }
@@ -251,7 +270,7 @@ static class TvFrameTest
     static void CheckLayout(DisplayOptions o, int w, int h)
     {
         var l = TvFrame.Layout(o.TvFrame, o, w, h);
-        string tag = $"{w}x{h} {o.Aspect}{(o.IntegerScaling ? " integer" : "")}";
+        string tag = $"{w}x{h} {o.Aspect}{(o.IntegerScaling ? " integer" : "")}{(o.Rotation != PictureRotation.None ? " " + o.Rotation : "")}";
         var op = l.Opening; var p = l.Picture;
         bool ok = l.Valid && op.X >= 0 && op.Y >= 0 && op.Right <= w && op.Bottom <= h
             && p.X >= op.X && p.Y >= op.Y && p.Right <= op.Right && p.Bottom <= op.Bottom
@@ -261,7 +280,8 @@ static class TvFrameTest
         int tl = p.X - op.X, tt = p.Y - op.Y, tr = op.Right - p.Right, tb = op.Bottom - p.Bottom;
         bool border = Math.Abs(tl - tt) <= 1 && Math.Abs(tr - tb) <= 1 && Math.Abs(tl - tr) <= 1 && tl > 0;
         bool aspect = Math.Abs(got / want - 1) < (o.IntegerScaling ? 0.01 : 0.012);
-        bool integer = !o.IntegerScaling || p.H % o.CroppedHeight == 0 || p.H < o.CroppedHeight;
+        int across = o.Sideways ? p.W : p.H; // screen pixels across the console lines
+        bool integer = !o.IntegerScaling || across % o.CroppedHeight == 0 || across < o.CroppedHeight;
         bool same = DisplayGeometry.ComputeDestRect(o, w, h) == p;
         bool aim = DisplayGeometry.ViewToNes(o, w, h, p.X + p.W / 2.0, p.Y + p.H / 2.0, out int nx, out int ny) && Math.Abs(nx - 128) <= 1 && Math.Abs(ny - 120) <= 1
             && !DisplayGeometry.ViewToNes(o, w, h, op.X - 2, op.Y - 2, out _, out _);
@@ -356,12 +376,13 @@ static class TvFrameTest
         Array.Fill(dst, 0xFF000000u);
         var d = DisplayGeometry.ComputeDestRect(o, w, h);
         var ff = new FrameFilter();
-        ff.Apply(o, game, null, 0, d.H / o.CroppedHeight + 1);
+        ff.Apply(o, game, null, 0, (int)DisplayGeometry.LineScale(o, d) + 1); // turned as the options say
+        bool vertical = o.VerticalScan;
         int sw = ff.OutW, sh = ff.OutH; var src = ff.Output;
         for (int y = 0; y < d.H; y++)
             for (int x = 0; x < d.W; x++)
             {
-                var (u, v) = DisplayGeometry.CrtWarp((x + 0.5) / d.W, (y + 0.5) / d.H, 1.0);
+                var (u, v) = DisplayGeometry.CrtWarp((x + 0.5) / d.W, (y + 0.5) / d.H, 1.0, vertical);
                 if (u < 0 || v < 0 || u >= 1 || v >= 1) continue;
                 double fx = u * sw - 0.5, fy = v * sh - 0.5;
                 int x0 = Math.Clamp((int)Math.Floor(fx), 0, sw - 1), y0 = Math.Clamp((int)Math.Floor(fy), 0, sh - 1);

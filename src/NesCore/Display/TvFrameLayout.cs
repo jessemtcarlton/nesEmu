@@ -13,12 +13,17 @@ public readonly record struct TvFrameLayout(bool Valid, IntRect Picture, IntRect
     /// </summary>
     public float Warp { get; init; }
 
+    /// <summary>The curved tube is on its side (<see cref="DisplayOptions.VerticalScan"/>): its curve is turned a quarter, as
+    /// <see cref="DisplayGeometry.CrtWarp"/> turns it. Only set with a <see cref="Warp"/>.</summary>
+    public bool VerticalTube { get; init; }
+
     /// <summary>The glass layer over the picture (<see cref="DisplayOptions.TvGlass"/>): off leaves the picture's pixels alone.</summary>
     public bool Glass { get; init; }
 
     /// <summary>
     /// The slowdown indicator's square inside the screen: inset from the picture's corner so the curved CRT picture and the
-    /// rounded glass do not hide it. <paramref name="size"/> is in game pixels, <paramref name="croppedH"/> the picture's source height.
+    /// rounded glass do not hide it. <paramref name="size"/> is in game pixels, <paramref name="croppedH"/> the console pixels down the picture
+    /// (<see cref="DisplayGeometry.ScreenRows"/>).
     /// </summary>
     public IntRect AlertRect(int size, int croppedH)
     {

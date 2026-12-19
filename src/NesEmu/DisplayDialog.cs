@@ -2,7 +2,7 @@ using NesCore.Display;
 
 namespace NesEmu;
 
-/// <summary>View > Display settings: aspect, filter, integer scaling, TV frame and its glass, overscan crop, CRT layers and the
+/// <summary>View > Display settings: aspect, filter, integer scaling, rotation and the tube's mounting, TV frame and its glass, overscan crop, CRT layers and the
 /// monochrome Game Boy colours. Applies live; Cancel reverts.</summary>
 public sealed class DisplayDialog : Form
 {
@@ -13,6 +13,8 @@ public sealed class DisplayDialog : Form
     readonly ComboBox _gbPalette = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     readonly CheckBox _integer = new() { Text = "Integer scaling (largest whole multiple, black bars)", AutoSize = true };
     readonly ComboBox _tvFrame = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    readonly ComboBox _rotation = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    readonly ComboBox _tube = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     readonly CheckBox _glass = new() { Text = "Glass over the picture (reflections; off = pure pixels)", AutoSize = true };
     readonly NumericUpDown _top = Crop(), _bottom = Crop(), _left = Crop(), _right = Crop();
     readonly TrackBar _scan = new() { Minimum = 0, Maximum = 100, TickFrequency = 10, Width = 220 };
@@ -40,7 +42,9 @@ public sealed class DisplayDialog : Form
         _aspect.Items.AddRange(new object[] { "Square pixels (1:1)", "NTSC pixel aspect (8:7)", "4:3 stretch" });
         _filter.Items.AddRange(new object[] { "Nearest (sharp)", "Smooth (bilinear)", "Scanlines", "CRT (scanlines + bloom + phosphor mask)", "NTSC composite (artifacts / dot crawl)", "Sharp bilinear (clean, even pixels)" });
         foreach (var s in Enum.GetValues<TvFrameStyle>()) _tvFrame.Items.Add(TvFrame.Name(s));
-        _aspect.Width = _filter.Width = _tvFrame.Width = _gbPalette.Width = 280;
+        _rotation.Items.AddRange(new object[] { "None", "90\u00b0 clockwise (vertical arcade games)", "180\u00b0 (upside down)", "270\u00b0 clockwise (90\u00b0 anticlockwise)" });
+        _tube.Items.AddRange(new object[] { "Standing (scanlines across the screen)", "On its side (scanlines down the screen)" });
+        _aspect.Width = _filter.Width = _tvFrame.Width = _gbPalette.Width = _rotation.Width = _tube.Width = 280;
         _gbPalette.Items.AddRange(new object[] { "Greyscale", "Classic green (the original screen)" });
 
         var t = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Fill };
@@ -48,6 +52,8 @@ public sealed class DisplayDialog : Form
         Row("Aspect ratio", _aspect);
         Row("Filter", _filter);
         t.Controls.Add(new Label()); t.Controls.Add(_integer);
+        Row("Rotation", _rotation);
+        Row("CRT mounting", _tube);
         Row("TV frame", _tvFrame);
         t.Controls.Add(new Label()); t.Controls.Add(_glass);
         var crop = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
@@ -92,6 +98,8 @@ public sealed class DisplayDialog : Form
         _filter.SelectedIndex = (int)_o.Filter;
         _integer.Checked = _o.IntegerScaling;
         _tvFrame.SelectedIndex = (int)_o.TvFrame;
+        _rotation.SelectedIndex = (int)_o.Rotation;
+        _tube.SelectedIndex = (int)_o.Tube;
         _glass.Checked = _o.TvGlass;
         _top.Value = _o.CropTop; _bottom.Value = _o.CropBottom; _left.Value = _o.CropLeft; _right.Value = _o.CropRight;
         _scan.Value = _o.ScanlineStrength;
@@ -106,6 +114,8 @@ public sealed class DisplayDialog : Form
         _filter.SelectedIndexChanged += (_, _) => Changed();
         _integer.CheckedChanged += (_, _) => Changed();
         _tvFrame.SelectedIndexChanged += (_, _) => Changed();
+        _rotation.SelectedIndexChanged += (_, _) => Changed();
+        _tube.SelectedIndexChanged += (_, _) => Changed();
         _glass.CheckedChanged += (_, _) => Changed();
         foreach (var c in new[] { _top, _bottom, _left, _right }) c.ValueChanged += (_, _) => Changed();
         _scan.ValueChanged += (_, _) => Changed();
@@ -139,6 +149,8 @@ public sealed class DisplayDialog : Form
         _o.Filter = (FilterMode)Math.Max(0, _filter.SelectedIndex);
         _o.IntegerScaling = _integer.Checked;
         _o.TvFrame = (TvFrameStyle)Math.Max(0, _tvFrame.SelectedIndex);
+        _o.Rotation = (PictureRotation)Math.Max(0, _rotation.SelectedIndex);
+        _o.Tube = (TubeOrientation)Math.Max(0, _tube.SelectedIndex);
         _o.TvGlass = _glass.Checked;
         _o.CropTop = (int)_top.Value; _o.CropBottom = (int)_bottom.Value; _o.CropLeft = (int)_left.Value; _o.CropRight = (int)_right.Value;
         _o.ScanlineStrength = _scan.Value;

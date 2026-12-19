@@ -169,7 +169,7 @@ public sealed unsafe class D3DRenderer : IDisposable
         _vs = _dev.CreateVertexShader(_vsCode!);
         foreach (var (id, code) in _psCode!) _ps[id] = _dev.CreatePixelShader(code);
         _hdrPs = _dev.CreatePixelShader(_hdrCode!);
-        _cb = _dev.CreateBuffer(64, BindFlags.ConstantBuffer, ResourceUsage.Dynamic, CpuAccessFlags.Write);
+        _cb = _dev.CreateBuffer(ShaderSources.ParamCount * 4, BindFlags.ConstantBuffer, ResourceUsage.Dynamic, CpuAccessFlags.Write);
         _linear = _dev.CreateSamplerState(new SamplerDescription(Filter.MinMagMipLinear, TextureAddressMode.Clamp, 0, 1, ComparisonFunction.Never, 0, 0));
         var bd = new BlendDescription();
         bd.RenderTarget[0] = new RenderTargetBlendDescription
@@ -296,7 +296,7 @@ public sealed unsafe class D3DRenderer : IDisposable
         _ctx.IASetInputLayout(null);
         _ctx.RSSetState(_rs);
         _ctx.VSSetShader(_vs);
-        Span<float> p = stackalloc float[16];
+        Span<float> p = stackalloc float[ShaderSources.ParamCount];
         p[0] = scale;
         SetParams(p);
         _ctx.PSSetConstantBuffer(0, _cb);
@@ -391,7 +391,8 @@ public sealed unsafe class D3DRenderer : IDisposable
     void SetParams(ReadOnlySpan<float> p)
     {
         var m = _ctx.Map(_cb, 0, MapMode.WriteDiscard, MapFlags.None);
-        fixed (float* s = p) Buffer.MemoryCopy(s, (void*)m.DataPointer, 64, 64);
+        if (p.Length < ShaderSources.ParamCount) throw new ArgumentException("parameter block too short");
+        fixed (float* s = p) Buffer.MemoryCopy(s, (void*)m.DataPointer, ShaderSources.ParamCount * 4, ShaderSources.ParamCount * 4);
         _ctx.Unmap(_cb, 0);
     }
 
@@ -420,7 +421,7 @@ public sealed unsafe class D3DRenderer : IDisposable
         _ctx.VSSetShader(_vs);
         _ctx.PSSetSampler(0, _linear);
         _ctx.PSSetConstantBuffer(0, _cb);
-        Span<float> p = stackalloc float[16];
+        Span<float> p = stackalloc float[ShaderSources.ParamCount];
         var d = DisplayGeometry.ComputeDestRect(o, viewW, viewH);
         if (d.W > 0 && d.H > 0)
         {
@@ -479,6 +480,7 @@ public sealed unsafe class D3DRenderer : IDisposable
                 p[4] = viewW; p[5] = viewH; p[6] = 1f / viewW; p[7] = 1f / viewH;
                 p[8] = viewW; p[9] = viewH; p[10] = 1f / viewW; p[11] = 1f / viewH;
                 p[13] = curved ? 1 : 0;
+                ShaderSources.OverlayOrient(p, o);
                 DrawPass(ShaderSources.Overlay, t, 0, 0, viewW, viewH, p, true);
             }
         }

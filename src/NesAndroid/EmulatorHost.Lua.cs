@@ -139,7 +139,7 @@ public sealed unsafe partial class EmulatorHost
     {
         var frame = Lua.Overlay;
         if (frame.IsEmpty || sw <= 0 || sh <= 0) return;
-        int key = HashCode.Combine(o.Aspect, o.IntegerScaling, o.CropLeft, o.CropTop, o.CropRight, o.CropBottom, o.ActiveTvFrame);
+        int key = HashCode.Combine(o.Aspect, o.IntegerScaling, o.CropLeft, o.CropTop, o.CropRight, o.CropBottom, o.ActiveTvFrame, o.Rotation);
         if (!ReferenceEquals(frame, _luaFrame) || sw != _luaW || sh != _luaH || key != _luaKey || _luaBmp == null)
         {
             if (_luaBmp == null || _luaW != sw || _luaH != sh)

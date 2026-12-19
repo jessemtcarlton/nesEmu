@@ -19,17 +19,22 @@ public static partial class TvFrame
     /// Proportions of one style. Tube: the dark glass border between picture and opening edge, as a fraction of the picture
     /// height. Margins: the body around the opening, in opening heights. Pad: free room around the body, as a fraction of
     /// the view's shorter side (0 = the frame fills the view, as the arcade cabinet does). Radius: the opening's corner
-    /// radius in opening heights (the tube's shape: rounder on the older sets, squarer on the 90s flat-square tube).
+    /// radius in opening heights (the tube's shape: rounder on the older sets, squarer on the 90s flat-square tube). MinOpening:
+    /// a portrait opening's body is at least as wide as an opening this many opening heights wide (the arcade cabinet keeps its width, and room
+    /// for its controls, when a vertical game's monitor is turned on its side: the bezel fills the sides).
     /// </summary>
-    readonly record struct Geom(float Tube, float Left, float Right, float Top, float Bottom, float Pad, float Radius);
+    readonly record struct Geom(float Tube, float Left, float Right, float Top, float Bottom, float Pad, float Radius, float MinOpening = 0);
 
     static Geom GeomOf(TvFrameStyle s) => s switch
     {
         TvFrameStyle.WoodConsole => new(0.035f, 0.15f, 0.62f, 0.13f, 0.27f, 0.035f, 0.06f),
         TvFrameStyle.SilverPortable => new(0.035f, 0.10f, 0.42f, 0.20f, 0.12f, 0.04f, 0.06f),
         TvFrameStyle.BlackTv => new(0.035f, 0.075f, 0.075f, 0.075f, 0.20f, 0.04f, 0.035f),
-        _ => new(0.03f, 0.10f, 0.10f, 0.48f, 0.50f, 0f, 0.06f),
+        _ => new(0.03f, 0.10f, 0.10f, 0.48f, 0.50f, 0f, 0.06f, 1.39f), // 4:3 plus the tube border
     };
+
+    /// <summary>Width of the body's middle part: the opening, or for a portrait opening the narrowest the style allows.</summary>
+    static double Middle(in Geom g, double ow, double oh) => ow >= oh ? ow : Math.Max(ow, g.MinOpening * oh);
 
     /// <summary>
     /// Where the picture, the opening and the body go for a style in a viewW x viewH view. The picture keeps the options'
@@ -42,7 +47,7 @@ public static partial class TvFrame
         var g = GeomOf(s);
         double a = DisplayGeometry.DisplayAspect(o), t = g.Tube;
         // per unit of picture height: opening (a + 2t) x (1 + 2t), body around it
-        double kw = a + 2 * t + (g.Left + g.Right) * (1 + 2 * t), kh = (1 + 2 * t) * (1 + g.Top + g.Bottom);
+        double kw = Middle(g, a + 2 * t, 1 + 2 * t) + (g.Left + g.Right) * (1 + 2 * t), kh = (1 + 2 * t) * (1 + g.Top + g.Bottom);
         double pad = g.Pad * Math.Min(viewW, viewH);
         // (a pixel to spare: the rounding of the tube border must not push a frame that fills the view past its edge)
         double p = Math.Min((viewW - 2 * pad - 1) / kw, (viewH - 2 * pad - 1) / kh);
@@ -51,12 +56,16 @@ public static partial class TvFrame
         if (fit.W <= 0 || fit.H <= 0) return default;
         int tube = (int)Math.Round(fit.H * t);
         int ow = fit.W + 2 * tube, oh = fit.H + 2 * tube;
-        double bw = ow + (g.Left + g.Right) * oh, bh = oh * (1 + g.Top + g.Bottom);
+        double mid = Middle(g, ow, oh), bw = mid + (g.Left + g.Right) * oh, bh = oh * (1 + g.Top + g.Bottom);
         double bx = (viewW - bw) / 2, by = (viewH - bh) / 2;
-        int ox = (int)Math.Round(bx + g.Left * oh), oy = (int)Math.Round(by + g.Top * oh);
+        int ox = (int)Math.Round(bx + g.Left * oh + (mid - ow) / 2), oy = (int)Math.Round(by + g.Top * oh);
         return new TvFrameLayout(true, new IntRect(ox + tube, oy + tube, fit.W, fit.H), new IntRect(ox, oy, ow, oh),
             (float)bx, (float)by, (float)bw, (float)bh, oh)
-        { Warp = DisplayGeometry.Curved(o) ? DisplayGeometry.CrtWarpAmount : 0, Glass = o.TvGlass };
+        {
+            Warp = DisplayGeometry.Curved(o) ? DisplayGeometry.CrtWarpAmount : 0,
+            VerticalTube = DisplayGeometry.Curved(o) && o.VerticalScan,
+            Glass = o.TvGlass,
+        };
     }
 
     /// <summary>
@@ -69,7 +78,7 @@ public static partial class TvFrame
         var g = GeomOf(s);
         int tube = (int)Math.Round(picH * g.Tube);
         double ow = picW + 2 * tube, oh = picH + 2 * tube;
-        double bw = ow + (g.Left + g.Right) * oh, bh = oh * (1 + g.Top + g.Bottom);
+        double bw = Middle(g, ow, oh) + (g.Left + g.Right) * oh, bh = oh * (1 + g.Top + g.Bottom);
         // the padding is a fraction of the shorter view side
         double vw, vh;
         if (bw >= bh) { vh = bh / (1 - 2 * g.Pad); vw = bw + 2 * g.Pad * vh; }
