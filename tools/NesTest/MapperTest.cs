@@ -803,6 +803,15 @@ static class MapperTest
             Eq("24C02 random read", bus.Receive(false), 0x11);
             bus.Stop();
         }, sub: 5, battery: true);
+        Case("157 Datach", 157, 16, 8, r =>
+        {
+            r.W(0x8001, 5); r.Chr("157 CHR RAM is not banked", 0, 1, 2, 3, 4, 5, 6, 7);
+            r.W(0x8008, 3); r.Prg("157 PRG", 6, 7, 14, 15);
+            var bus = new I2c(r);
+            bus.Start();
+            Eq("157 main unit 24C02 answers", bus.Send(0xA0), true);
+            bus.Stop();
+        }, chrRam: true);
         Case("16.4 FCG has no EEPROM", 16, 16, 128, r =>
         {
             var bus = new I2c(r);

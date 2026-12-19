@@ -191,7 +191,8 @@ public sealed class Mapper019 : BankedMapper
 /// <summary>Bandai FCG / LZ93D50 (mapper 16, 159; NESdev "Bandai FCG board"). The LZ93D50 boards with a battery save to a
 /// serial EEPROM on an I2C bus: an X24C01 (128 bytes, mapper 159) or a 24C02 (256 bytes, mapper 16). The CPU drives SCL and SDA
 /// with $800D bits 5 and 6 and reads the EEPROM's SDA as bit 4 of $6000-$7FFF; the contents are kept in the first bytes of
-/// <see cref="Mapper.SaveRam"/>, so they are saved like battery RAM.</summary>
+/// <see cref="Mapper.SaveRam"/>, so they are saved like battery RAM. Mapper 157 is the Datach Joint ROM System: unbanked CHR RAM
+/// and the main unit's 24C02; its barcode reader and Battle Rush's second EEPROM are not emulated.</summary>
 public sealed class Mapper016 : BankedMapper
 {
     int _latch, _counter;
@@ -200,6 +201,7 @@ public sealed class Mapper016 : BankedMapper
     // the EEPROM: 0 none, 128 (X24C01: the first byte after a start is the word address and R/W) or 256 (24C02: a device byte
     // 1010xxx R/W comes first, a write's next byte is the word address)
     readonly int _eeprom;
+    readonly bool _datach;
     bool _scl = true, _sda = true, _out = true;
     int _phase, _bit, _shift, _address;
     const int Idle = 0, Device = 1, Word = 2, Write = 3, Read = 4, Ignore = 5;
@@ -210,7 +212,8 @@ public sealed class Mapper016 : BankedMapper
         PrgRamEnabled = false;
         SetPrg16(0, 0); SetPrg16(2, Prg8Count / 2 - 1);
         for (int i = 0; i < 8; i++) SetChr1(i, i);
-        _eeprom = cart.MapperNumber == 159 ? 128 : cart.HasBattery && cart.SubMapper != 4 ? 256 : 0;
+        _datach = cart.MapperNumber == 157;
+        _eeprom = cart.MapperNumber == 159 ? 128 : _datach || (cart.HasBattery && cart.SubMapper != 4) ? 256 : 0;
     }
     public override string Name => "Bandai FCG";
     public override bool Irq => _pending;
@@ -232,7 +235,7 @@ public sealed class Mapper016 : BankedMapper
     {
         switch (addr & 0xF)
         {
-            case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: SetChr1(addr & 7, value); break;
+            case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: if (!_datach) SetChr1(addr & 7, value); break;
             case 8: SetPrg16(0, value & 0xF); break;
             case 9: if (!FourScreen) Mirroring = Mir.FromBits(value); break;
             case 0xA: _enabled = (value & 1) != 0; _pending = false; _counter = _latch; break;

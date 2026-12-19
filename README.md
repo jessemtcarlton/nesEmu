@@ -19,7 +19,7 @@ Built "from the chips up": each chip is its own class, wired together by a maste
 | 2A03 CPU | `src/NesCore/Cpu.cs` | All 256 opcodes, every dummy read/write, Mesen-style interrupt polling, NMI hijack |
 | 2C02 PPU | `src/NesCore/Ppu.cs` | Dot-accurate fetch pipeline, sprite evaluation incl. overflow bug, VBL races, open-bus decay |
 | 2A03 APU | `src/NesCore/Apu.cs` | Pulse/triangle/noise/DMC, exact frame counter, non-linear mixer, filtered 44.1 kHz output |
-| Mappers | `src/NesCore/Mappers/` | 0-5,7,9-11,15,16,19,21-26,28,33,34,41,46,48,58,61,64-66,68-73,75-80,82,85-89,92-97,113,118,119,140,152,154,155,159,180,184,185,189,191,192,194,200-207,210,212,213,225-233,235,240,242,243,246,250 (MMC5 incl. vertical split mode) |
+| Mappers | `src/NesCore/Mappers/` | 0-5,7,9-11,15,16,19,21-26,28,33,34,41,46,48,58,61,64-66,68-73,75-80,82,85-89,92-97,113,118,119,140,152,154,155,157,159,180,184,185,189,191,192,194,200-207,210,212,213,225-233,235,240,242,243,246,250 (MMC5 incl. vertical split mode) |
 | Expansion audio | `src/NesCore/Audio/` | VRC6 (24/26), MMC5 (5), Namco 163 (19), Sunsoft 5B (69), VRC7 FM (85); mixed into the APU output via `Mapper.ExpansionAudio`; levels documented in each class |
 | Frontend | `src/NesEmu/` | WinForms (`BeamRacer.exe`), waveOut audio, keyboard + XInput |
 
