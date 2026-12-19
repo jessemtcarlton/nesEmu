@@ -411,6 +411,8 @@ public partial class MainActivity
         Choice("Frameskip", new[] { "Auto", "0", "1", "2", "3" }, () => _host.FrameSkip + 1, i => SetFrameSkip(i - 1));
         Choice("Run-ahead (frames)", new[] { "Off", "1", "2", "3", "4" }, () => _host.RunAhead, SetRunAhead);
         Caption(() => RunAheadHint);
+        Choice("Reduce slowdown", new[] { "Off", "Adaptive", "+25%", "+50%", "+100%" }, () => (int)_host.ReduceSlowdown, SetReduceSlowdown, perRow: 5);
+        Caption(() => ReduceSlowdownHint);
         Toggle("Pitch-corrected audio at non-1x speed", () => _host.PitchCorrectAudio, SetPitchAudio);
         Toggle("Rewind enabled", () => _host.RewindEnabled, SetRewind);
 

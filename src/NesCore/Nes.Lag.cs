@@ -24,5 +24,6 @@ public sealed partial class Nes
         _frameOpen = false;
         LagFrame = !_portPolled;
         if (LagFrame) LagCount++;
+        AdaptExtraTime(); // "Reduce slowdown" (Nes.Slowdown.cs)
     }
 }

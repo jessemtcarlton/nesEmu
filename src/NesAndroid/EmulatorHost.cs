@@ -275,6 +275,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         {
             if (!Nes.IsLoaded || Netplay != null) return;
             ApplyHostInput();
+            BlockExtraTime();
             Nes.RunFrame();
             Movies.AfterFrame(Nes); Lua.AfterFrame(); FramesRun++; AchievementsFrame(); NsfTick();
             FdsTick();

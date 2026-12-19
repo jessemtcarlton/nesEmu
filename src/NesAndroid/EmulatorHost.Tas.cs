@@ -24,6 +24,7 @@ public sealed unsafe partial class EmulatorHost
         {
             if (!Nes.IsLoaded || Nes.Debugger is { Broken: true }) return false;
             ApplyHostInput();             // Lua joypad / movie input, like a normal frame
+            BlockExtraTime();
             bool done = Nes.RunFrame();   // no run-ahead: the frame shown is the real one
             if (done) { Movies.AfterFrame(Nes); Lua.AfterFrame(); FramesRun++; AchievementsFrame(); }
             Nes.Apu.ReadSamples(_sampleBuf); // a single frame of sound would only click

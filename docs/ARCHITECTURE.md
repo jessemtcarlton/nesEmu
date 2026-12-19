@@ -70,6 +70,7 @@ success), the shape constants (cut corners, slant) and the font file names; the 
 | Single-slot hooks | `Nes.Hooks` (Lua, TAS editor save and restore it), `Apu.Tap` (audio viewer and NSF player both set it), `Ppu.FrameEndHook` / `InputPollHook` (tests) | Two users of one slot silently take it from each other. The TAS editor and Lua work around this by save/restore. |
 | Lag counting in `Nes.RunFrame` | `Nes.Lag.cs` | A TAS/movie concept in the console; harmless, but it should be documented as console-level "input was polled this frame". |
 | `Apu.DiscardOutput` | set by rewind/run-ahead/rollback | A service flag on a chip. Fine as long as only the host sets it. |
+| `Nes.ReduceSlowdownBlocked` | set by `MovieSession`, `NetplaySession` and the hosts (`EmulatorHost.ReduceSlowdown.cs`) | "Reduce slowdown" (`Nes.Slowdown.cs`) must be off whenever a timeline has to match another; three writers of one flag, the host's per-frame rule is the one that lifts it. |
 
 None of these are wrong in behaviour; they make the core harder to reuse and test. They are steps 6-8 of the plan.
 

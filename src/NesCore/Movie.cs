@@ -453,6 +453,7 @@ public sealed class MovieSession
     {
         _savedCfg = restore ?? nes.InputConfig;
         Movie = m; Mode = mode; Frame = 0; _pendingReset = 0;
+        nes.ReduceSlowdownBlocked = true; // input replay must be exact; the host lifts it after the movie (Nes.Slowdown.cs)
     }
 
     public void Stop(Nes nes)
