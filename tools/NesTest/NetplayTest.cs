@@ -208,7 +208,7 @@ static class NetplayTest
         for (int i = 1; i < players; i++)
         {
             var st = NetStep.Run;
-            for (int k = 0; k < 200 && st != NetStep.Closed; k++) st = ses[i].BeginFrame(default, out _, 20);
+            for (int k = 0; k < 200 && st != NetStep.Closed; k++) st = ses[i].BeginFrame(default(PortInput), out PortInput _, 20);
             allClosed &= st == NetStep.Closed && ses[i].CloseReason != null;
             if (i == 1) NetKit.Check(st == NetStep.Closed, $"{name}: peer disconnect detected ({ses[i].CloseReason})");
             ses[i].Dispose();

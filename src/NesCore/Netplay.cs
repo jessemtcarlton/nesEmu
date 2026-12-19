@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text;
+using NesCore.Systems;
 
 namespace NesCore;
 
@@ -36,18 +37,18 @@ public sealed class NetplayOptions
 }
 
 public enum NetplayRole { Host, Client }
-/// <summary>Result of <see cref="NetplaySession.BeginFrame"/>: Run = run the frame with the returned input; Stall = cannot advance yet
+/// <summary>Result of <see cref="NetplaySession.BeginFrame(in Systems.InputFrame, out Systems.InputFrame, int)"/>: Run = run the frame with the returned input; Stall = cannot advance yet
 /// (too far ahead of the other players' confirmed inputs; retry, skip audio); Closed = the session ended.</summary>
 public enum NetStep { Run, Stall, Closed }
 
 /// <summary>
-/// GGPO-style rollback netplay for 2-4 players over UDP (star topology: the host relays inputs, so only the host needs a reachable port).
+/// GGPO-style rollback netplay for 2-4 players over UDP, for any <see cref="IConsoleCore"/> (star topology: the host relays inputs, so only the host needs a reachable port).
 ///
 /// <b>Rollback.</b> Every player's input for frame f is sampled at frame f-<see cref="Delay"/> and sent at once. A frame runs as soon as it
 /// is at most <see cref="MaxRollback"/> frames past the last frame for which every player's input is known (<see cref="ConfirmedFrame"/>);
 /// missing remote inputs are predicted by repeating that player's last known input. The raw state before every unconfirmed frame is kept
-/// in a ring. When a remote input arrives that differs from what was predicted for frame f, the next <see cref="BeginFrame"/> loads the
-/// state before f and re-simulates f..now with the corrected inputs (<see cref="Nes.RunSilently"/>: like run-ahead's speculative frames
+/// in a ring. When a remote input arrives that differs from what was predicted for frame f, the next <see cref="BeginFrame(in InputFrame, out InputFrame, int)"/> loads the
+/// state before f and re-simulates f..now with the corrected inputs (<see cref="RunAhead.RunSilently"/>: like run-ahead's speculative frames
 /// the re-simulated frames are never heard and script hooks do not see them; one new frame's audio per host frame keeps the sound
 /// continuous) and the newly run frame is the one presented. MaxRollback 0 is plain delay-based lockstep (no snapshots, no rollback).
 ///
@@ -61,7 +62,9 @@ public enum NetStep { Run, Stall, Closed }
 /// packet arrives). Handshake: client Hello(version, ROM CRC, name) -> host waits for all players, measures the ping, picks the delay,
 /// sends Welcome(player index, delay, rollback window, sprite-limit / OAM-corruption flags, InputConfig, names, full save state) ->
 /// client loads it and answers Ready -> host loads its own copy of the state and sends Start; frame 0 begins on every side.
-/// Player 1 is the host's pad (with every other device of the host's sampler); player k+1 is client k's Pad1 (and its turbo bits).
+/// Inputs travel as <see cref="InputFrame"/>s; the core's <see cref="InputLayout"/> says how players combine (NES: player 1 is the
+/// host's pad with every other device of the host's sampler, player k+1 is client k's Pad1 and its turbo bits). The NES-only parts
+/// of Welcome (sprite-limit / OAM flags, InputConfig) are sent as defaults for other systems, and cheats are NES-only.
 /// Every <see cref="HashInterval"/> confirmed frames each client and the host exchange a state hash (desync detection).
 ///
 /// <b>Session speed.</b> Every peer paces at the game's rate (with the host's "Run 50 Hz games at 60 Hz" choice,
@@ -129,7 +132,7 @@ public sealed class NetplaySession : IDisposable
     /// <summary>Some player is in RetroAchievements hardcore mode (host: from the Hello messages and its own option).</summary>
     public bool AnyHardcore { get; private set; }
     /// <summary>Paced frame rate of the session at 100% (the game's, or 60.0988 for a 50 Hz game with <see cref="Pal60"/>), times the speed.</summary>
-    public double SessionFps => Pacing.HostRate.PacedFps(Pal60, _region, false) * SpeedPercent / 100.0;
+    public double SessionFps => Pacing.HostRate.PacedFps(Pal60, _fps, false) * SpeedPercent / 100.0;
 
     // ---- statistics (UI / tests)
     public long Rollbacks { get; private set; }
@@ -159,7 +162,7 @@ public sealed class NetplaySession : IDisposable
         (FrameTimeScale > 1.001 ? $" | slowing {(FrameTimeScale - 1) * 100:0.0}%" : "") + (SpeedText is { Length: > 0 } sp ? " | " + sp : "");
 
     /// <summary>The session's rate for status lines ("netplay 150%", "netplay 100%, PAL at 60 Hz"), empty at plain 100%.</summary>
-    public string SpeedText => SpeedPercent == 100 && !Pal60 ? "" : $"netplay {SpeedPercent}%" + (Pal60 && _region != Region.Ntsc ? ", PAL at 60 Hz" : "");
+    public string SpeedText => SpeedPercent == 100 && !Pal60 ? "" : $"netplay {SpeedPercent}%" + (Pacing.HostRate.Pal60Applies(Pal60, _fps, false) ? ", PAL at 60 Hz" : "");
 
     // ------------------------------------------------------------------ internals
     sealed class Frag { public uint Seq; public bool End; public byte[] Data = null!; public double SentAt = -1e9; }
@@ -187,12 +190,14 @@ public sealed class NetplaySession : IDisposable
     }
 
     readonly INetplayTransport _t;
-    readonly Nes _nes;
+    readonly IConsoleCore _core;
+    readonly InputLayout _layout;
     readonly object _emuLock;
     readonly object _lk = new();
     readonly NetplayOptions _opt;
     readonly Func<double> _clock;
-    readonly Region _region;
+    /// <summary>The console's own frame rate (<see cref="IConsoleCore.FrameRate"/>) when the session was made.</summary>
+    readonly double _fps;
     readonly int _wire;
     /// <summary>Real-time length of a frame at the session rate (time sync, auto delay).</summary>
     double FrameMs => 1000.0 / SessionFps;
@@ -210,8 +215,8 @@ public sealed class NetplaySession : IDisposable
     bool _cheatsOff;
 
     // input logs / rollback bookkeeping (all under _lk)
-    readonly PortInput[][] _log = new PortInput[MaxPlayers][];
-    readonly PortInput[][] _used = new PortInput[MaxPlayers][];
+    readonly InputFrame[][] _log = new InputFrame[MaxPlayers][];
+    readonly InputFrame[][] _used = new InputFrame[MaxPlayers][];
     readonly int[] _known = new int[MaxPlayers];
     bool _logsReady;
     long _frame;
@@ -223,29 +228,33 @@ public sealed class NetplaySession : IDisposable
     readonly Dictionary<(int, long), uint> _peerHashes = new();
     bool _localPaused;
 
-    NetplaySession(INetplayTransport t, Nes nes, object emuLock, NetplayRole role, NetplayOptions opt)
+    NetplaySession(INetplayTransport t, IConsoleCore core, object emuLock, NetplayRole role, NetplayOptions opt)
     {
-        _t = t; _nes = nes; _emuLock = emuLock; Role = role; _opt = opt;
-        lock (emuLock) nes.ReduceSlowdownBlocked = true; // every peer must run the same timeline (Nes.Slowdown.cs)
+        _t = t; _core = core; _emuLock = emuLock; Role = role; _opt = opt;
+        lock (emuLock) BlockSlowdownReduction(); // every peer must run the same timeline (Nes.Slowdown.cs)
         if (opt.ClockMs != null) _clock = opt.ClockMs;
         else { var sw = Stopwatch.StartNew(); _clock = () => sw.Elapsed.TotalMilliseconds; }
-        lock (emuLock) _region = nes.Region;
+        lock (emuLock) { _fps = core.FrameRate; _layout = core.Input; }
         _wire = opt.WireVersion ?? ProtocolVersion;
         _created = _clock();
-        for (int p = 0; p < MaxPlayers; p++) { _log[p] = new PortInput[Ring]; _used[p] = new PortInput[Ring]; }
+        for (int p = 0; p < MaxPlayers; p++) { _log[p] = new InputFrame[Ring]; _used[p] = new InputFrame[Ring]; }
         Array.Fill(_snapFrame, -1);
     }
 
     double Now => _clock();
 
+    /// <summary>NES "Reduce slowdown" changes the timeline, so it is off for the whole session (other systems have no such option).</summary>
+    void BlockSlowdownReduction() { if (_core is Nes nes) nes.ReduceSlowdownBlocked = true; }
+
     // ------------------------------------------------------------------ creation / handshake
     /// <summary>Host side, non-blocking: listens on <paramref name="t"/>; drive it with <see cref="Service"/> (or use <see cref="Host"/>).</summary>
-    public static NetplaySession CreateHost(INetplayTransport t, Nes nes, object emuLock, NetplayOptions opt, Action<string>? status = null)
+    public static NetplaySession CreateHost(INetplayTransport t, IConsoleCore core, object emuLock, NetplayOptions opt, Action<string>? status = null)
     {
-        lock (emuLock) if (!nes.IsLoaded) throw new NetplayException("Load a ROM first");
+        ArgumentNullException.ThrowIfNull(core);
+        lock (emuLock) if (!core.IsLoaded) throw new NetplayException("Load a ROM first");
         string? bad = SpeedError(opt.SpeedPercent, opt.Hardcore);
         if (bad != null) throw new NetplayException(bad);
-        var s = new NetplaySession(t, nes, emuLock, NetplayRole.Host, opt) { _status = status, PlayerIndex = 0 };
+        var s = new NetplaySession(t, core, emuLock, NetplayRole.Host, opt) { _status = status, PlayerIndex = 0 };
         s.SpeedPercent = opt.SpeedPercent; s.Pal60 = opt.Pal60; s.AnyHardcore = opt.Hardcore;
         s.PlayerCount = Math.Clamp(opt.Players, 2, MaxPlayers);
         s.MaxRollback = Math.Clamp(opt.MaxRollback, 0, MaxRollbackLimit);
@@ -255,11 +264,12 @@ public sealed class NetplaySession : IDisposable
     }
 
     /// <summary>Client side, non-blocking: the same ROM must already be loaded. Drive it with <see cref="Service"/> (or use <see cref="Join"/>).</summary>
-    public static NetplaySession CreateJoin(INetplayTransport t, object hostEndpoint, Nes nes, object emuLock, NetplayOptions opt, Action<string>? status = null)
+    public static NetplaySession CreateJoin(INetplayTransport t, object hostEndpoint, IConsoleCore core, object emuLock, NetplayOptions opt, Action<string>? status = null)
     {
+        ArgumentNullException.ThrowIfNull(core);
         uint crc;
-        lock (emuLock) { if (!nes.IsLoaded) throw new NetplayException("Load the same ROM as the host first"); crc = nes.Cart!.Crc; }
-        var s = new NetplaySession(t, nes, emuLock, NetplayRole.Client, opt) { _status = status };
+        lock (emuLock) { if (!core.IsLoaded) throw new NetplayException("Load the same ROM as the host first"); crc = core.ContentCrc; }
+        var s = new NetplaySession(t, core, emuLock, NetplayRole.Client, opt) { _status = status };
         var host = new Peer(hostEndpoint) { Player = 0, LastRecv = s.Now };
         s._peers[hostEndpoint] = host; s._order.Add(host);
         s._phase = Phase.Hello;
@@ -271,12 +281,12 @@ public sealed class NetplaySession : IDisposable
     }
 
     /// <summary>Host side, blocking (run on a worker thread): returns once every player is in and frame 0 can start.</summary>
-    public static NetplaySession Host(INetplayTransport t, Nes nes, object emuLock, NetplayOptions opt, Action<string>? status, CancellationToken ct)
-        => CreateHost(t, nes, emuLock, opt, status).WaitStarted(ct);
+    public static NetplaySession Host(INetplayTransport t, IConsoleCore core, object emuLock, NetplayOptions opt, Action<string>? status, CancellationToken ct)
+        => CreateHost(t, core, emuLock, opt, status).WaitStarted(ct);
 
     /// <summary>Client side, blocking (run on a worker thread).</summary>
-    public static NetplaySession Join(INetplayTransport t, object hostEndpoint, Nes nes, object emuLock, NetplayOptions opt, Action<string>? status, CancellationToken ct)
-        => CreateJoin(t, hostEndpoint, nes, emuLock, opt, status).WaitStarted(ct);
+    public static NetplaySession Join(INetplayTransport t, object hostEndpoint, IConsoleCore core, object emuLock, NetplayOptions opt, Action<string>? status, CancellationToken ct)
+        => CreateJoin(t, hostEndpoint, core, emuLock, opt, status).WaitStarted(ct);
 
     NetplaySession WaitStarted(CancellationToken ct)
     {
@@ -338,9 +348,10 @@ public sealed class NetplaySession : IDisposable
     {
         if (_cheatsOff) return;
         _cheatsOff = true;
-        foreach (var c in _nes.Cheats.Items) { _cheatBackup.Add((c, c.Enabled)); c.Enabled = false; }
-        _nes.Cheats.Suspended = true; // also stops RAM-search freezes
-        _nes.Cheats.Changed();
+        if (_core is not Nes nes) return; // cheats are NES-only
+        foreach (var c in nes.Cheats.Items) { _cheatBackup.Add((c, c.Enabled)); c.Enabled = false; }
+        nes.Cheats.Suspended = true; // also stops RAM-search freezes
+        nes.Cheats.Changed();
     }
 
     // host: all players in -> state transfer; all ready -> start
@@ -359,11 +370,12 @@ public sealed class NetplaySession : IDisposable
             AnyHardcore = _opt.Hardcore || joined.Any(p => p.Hardcore); // the players who actually start (not ones who left the lobby)
             // anybody else (connected but no Hello yet) is turned away
             foreach (var p in _order.Where(p => !p.Hello).ToList()) { SendReject(p.Ep, "The game has already started"); DropPeer(p); }
-            byte[] state; InputConfig cfg; bool sprite, oam;
+            byte[] state; InputConfig cfg = default; bool sprite = false, oam = false;
             lock (_emuLock)
             {
                 DisableCheats();
-                state = _nes.SaveState(); cfg = _nes.InputConfig; sprite = _nes.Ppu.RemoveSpriteLimit; oam = _nes.Ppu.EmulateOamCorruption;
+                state = _core.SaveState();
+                if (_core is Nes nes) { cfg = nes.InputConfig; sprite = nes.Ppu.RemoveSpriteLimit; oam = nes.Ppu.EmulateOamCorruption; }
             }
             _startState = state;
             var names = new[] { _opt.PlayerName }.Concat(joined.Select(p => p.Name)).ToArray();
@@ -385,7 +397,7 @@ public sealed class NetplaySession : IDisposable
         else if (_phase == Phase.Transfer)
         {
             if (!_order.All(p => p.Ready)) return;
-            lock (_emuLock) _nes.LoadState(_startState!); // every side starts from the same deserialized state
+            lock (_emuLock) _core.LoadState(_startState!); // every side starts from the same deserialized state
             _startState = null;
             foreach (var p in _order) SendReliable(p, new[] { MStart });
             _phase = Phase.Running;
@@ -403,7 +415,7 @@ public sealed class NetplaySession : IDisposable
             {
                 int ver = r.ReadUInt16(); uint crc = r.ReadUInt32(); string name = r.ReadString();
                 bool hardcore = ver == ProtocolVersion && r.ReadBoolean();
-                uint myCrc; lock (_emuLock) myCrc = _nes.Cart!.Crc;
+                uint myCrc; lock (_emuLock) myCrc = _core.ContentCrc;
                 string? err = ver != ProtocolVersion ? $"Protocol version mismatch (host {ProtocolVersion}, you {ver}): use the same emulator version"
                     : crc != myCrc ? $"ROM mismatch: the host is playing \"{_opt.RomName}\" (CRC {myCrc:X8}); your ROM has CRC {crc:X8}. Load the same ROM file."
                     : hardcore && SpeedPercent < 100 ? $"The session runs at {SpeedPercent}%: speeds below 100% are not allowed in RetroAchievements hardcore mode" : null;
@@ -444,8 +456,8 @@ public sealed class NetplaySession : IDisposable
                 lock (_emuLock)
                 {
                     DisableCheats();
-                    _nes.InputConfig = cfg; _nes.Ppu.RemoveSpriteLimit = sprite; _nes.Ppu.EmulateOamCorruption = oam;
-                    _nes.LoadState(state);
+                    if (_core is Nes nes) { nes.InputConfig = cfg; nes.Ppu.RemoveSpriteLimit = sprite; nes.Ppu.EmulateOamCorruption = oam; }
+                    _core.LoadState(state);
                 }
                 InitLogs();
                 SendReliable(peer, new[] { MReady });
@@ -587,7 +599,7 @@ public sealed class NetplaySession : IDisposable
                     var inp = _log[pl][f & RingMask];
                     int run = 1;
                     while (f + run <= _known[pl] && run < 255 && _log[pl][(f + run) & RingMask].Equals(inp)) run++;
-                    U8(run); inp.WriteTo(b.AsSpan(o)); o += PortInput.Size;
+                    U8(run); inp.WriteTo(b.AsSpan(o)); o += InputFrame.Size;
                     f += run; nRun++;
                 }
                 b[rPos] = (byte)nRun; nStr++;
@@ -700,7 +712,7 @@ public sealed class NetplaySession : IDisposable
             for (int k = 0; k < nRun; k++)
             {
                 int run = d[o++];
-                var inp = PortInput.ReadFrom(d.AsSpan(o, PortInput.Size)); o += PortInput.Size;
+                var inp = InputFrame.ReadFrom(d.AsSpan(o, InputFrame.Size)); o += InputFrame.Size;
                 for (int j = 0; j < run; j++, f++)
                 {
                     if (!accept || f <= _known[pl]) continue;
@@ -789,41 +801,30 @@ public sealed class NetplaySession : IDisposable
         return m;
     }
 
-    void AddConfirmed(int p, int f, in PortInput inp)
+    void AddConfirmed(int p, int f, in InputFrame inp)
     {
         _log[p][f & RingMask] = inp;
         _known[p] = f;
         if (f <= _usedThrough && !_used[p][f & RingMask].Equals(inp)) _firstWrong = Math.Min(_firstWrong, f);
     }
 
-    PortInput InputAt(int p, int f) => f <= _known[p] ? _log[p][f & RingMask] : _known[p] >= 0 ? _log[p][_known[p] & RingMask] : default;
+    InputFrame InputAt(int p, int f) => f <= _known[p] ? _log[p][f & RingMask] : _known[p] >= 0 ? _log[p][_known[p] & RingMask] : default;
 
     /// <summary>Merged input for frame f with the current knowledge (predictions for missing inputs); records what was used.</summary>
-    PortInput UseInputs(int f)
+    InputFrame UseInputs(int f)
     {
-        Span<PortInput> pp = stackalloc PortInput[MaxPlayers];
+        Span<InputFrame> pp = stackalloc InputFrame[MaxPlayers];
         for (int p = 0; p < PlayerCount; p++) { pp[p] = InputAt(p, f); _used[p][f & RingMask] = pp[p]; }
         if (f > _usedThrough) _usedThrough = f;
-        return MergeAll(pp[..PlayerCount]);
+        return _layout.Merge(pp[..PlayerCount]);
     }
 
-    /// <summary>What a player contributes: the host everything its sampler produced; a client only its Pad1 and its turbo bits.</summary>
-    static PortInput Normalize(int player, in PortInput live) => player == 0 ? live : new PortInput { Pad1 = live.Pad1, Turbo = (byte)(live.Turbo & 3) };
 
-    /// <summary>All sides compute this from identical inputs: player 1 = the host's input (every device), player k+1 = client k's Pad1 and turbo.</summary>
-    public static PortInput MergeAll(ReadOnlySpan<PortInput> perPlayer)
-    {
-        var m = perPlayer[0];
-        for (int k = 1; k < perPlayer.Length && k < MaxPlayers; k++)
-        {
-            m[k] = perPlayer[k].Pad1;
-            m.Turbo = (byte)((m.Turbo & ~(3 << (2 * k))) | ((perPlayer[k].Turbo & 3) << (2 * k)));
-        }
-        return m;
-    }
+    /// <summary>NES: all sides compute this from identical inputs (<see cref="NesInputLayout.Merge(ReadOnlySpan{PortInput})"/>).</summary>
+    public static PortInput MergeAll(ReadOnlySpan<PortInput> perPlayer) => NesInputLayout.Merge(perPlayer);
 
     /// <summary>Two-player merge (host = player 1, client's Pad1 = player 2).</summary>
-    public static PortInput Merge(in PortInput host, in PortInput client) => MergeAll(new[] { host, Normalize(1, client) });
+    public static PortInput Merge(in PortInput host, in PortInput client) => MergeAll(new[] { host, NesInputLayout.ForPlayer(1, client) });
 
     // ------------------------------------------------------------------ emulation-thread API
     /// <summary>
@@ -832,13 +833,13 @@ public sealed class NetplaySession : IDisposable
     /// back and re-simulated up to the present first. Waits up to <paramref name="waitMs"/> when the rollback window is full.
     /// On Run, <paramref name="merged"/> is what to pass to ApplyInput before running the frame; then call <see cref="EndFrame"/>.
     /// </summary>
-    public NetStep BeginFrame(in PortInput live, out PortInput merged, int waitMs = 30)
+    public NetStep BeginFrame(in InputFrame live, out InputFrame merged, int waitMs = 30)
     {
         merged = default;
-        _nes.ReduceSlowdownBlocked = true; // also covers rollback re-simulation below (Nes.Slowdown.cs)
+        BlockSlowdownReduction(); // also covers rollback re-simulation below (Nes.Slowdown.cs)
         Service();
         int resimFrom = -1;
-        PortInput[]? plan = null;
+        InputFrame[]? plan = null;
         bool[]? planSnap = null;
         bool snapNew;
         int F;
@@ -851,7 +852,7 @@ public sealed class NetplaySession : IDisposable
             {
                 _sampledFor = F;
                 int at = F + Delay;
-                _log[PlayerIndex][at & RingMask] = Normalize(PlayerIndex, live);
+                _log[PlayerIndex][at & RingMask] = _layout.ForPlayer(PlayerIndex, live);
                 _known[PlayerIndex] = at;
                 double now0 = Now;
                 foreach (var p in _order) SendPacket(p, now0); // send at once: latency matters
@@ -871,7 +872,7 @@ public sealed class NetplaySession : IDisposable
             {
                 resimFrom = _firstWrong;
                 int n = F - resimFrom;
-                plan = new PortInput[n]; planSnap = new bool[n];
+                plan = new InputFrame[n]; planSnap = new bool[n];
                 for (int i = 0; i < n; i++) { int f = resimFrom + i; plan[i] = UseInputs(f); planSnap[i] = i > 0 && f > conf; }
                 foreach (var k in _pendingHash.Keys.Where(k => k > resimFrom).ToList()) _pendingHash.Remove(k); // recomputed below
                 Rollbacks++; ResimulatedFrames += n; LastRollbackFrames = n;
@@ -892,16 +893,16 @@ public sealed class NetplaySession : IDisposable
                 if (_snapFrame[slot] != resimFrom) { lock (_lk) Close("Internal error: no snapshot for rollback to frame " + resimFrom, false); FlushEvents(); return NetStep.Closed; }
                 var hashes = new List<(long, uint)>();
                 var snapRef = _snap[slot];
-                _nes.LoadStateRaw(new ReadOnlyMemory<byte>(snapRef.GetBuffer(), 0, (int)snapRef.Length), keepAudio: true);
-                _nes.RunSilently(() =>
+                _core.LoadStateRaw(new ReadOnlyMemory<byte>(snapRef.GetBuffer(), 0, (int)snapRef.Length), keepAudio: true);
+                RunAhead.RunSilently(_core, () =>
                 {
                     for (int i = 0; i < plan.Length; i++)
                     {
                         int f = resimFrom + i;
                         if (planSnap![i]) Snapshot(f);
-                        _nes.ApplyInput(plan[i]);
-                        _nes.RunFrame();
-                        if ((f + 1) % HashInterval == 0) hashes.Add((f + 1, StateHash(_nes)));
+                        _core.ApplyInput(plan[i]);
+                        _core.RunFrame();
+                        if ((f + 1) % HashInterval == 0) hashes.Add((f + 1, _core.StateHash()));
                     }
                 });
                 double ms = (Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency;
@@ -918,12 +919,20 @@ public sealed class NetplaySession : IDisposable
         return NetStep.Run;
     }
 
+    /// <summary>NES hosts: <see cref="BeginFrame(in InputFrame, out InputFrame, int)"/> with the NES's input type.</summary>
+    public NetStep BeginFrame(in PortInput live, out PortInput merged, int waitMs = 30)
+    {
+        var step = BeginFrame(live.ToFrame(), out InputFrame m, waitMs);
+        merged = PortInput.FromFrame(m);
+        return step;
+    }
+
     bool CanRun(int F) => F - MinKnown() <= MaxRollback;
 
     void Snapshot(int f)
     {
         int slot = f % SnapRing;
-        _nes.SaveStateRaw(_snap[slot] ??= new MemoryStream());
+        _core.SaveStateRaw(_snap[slot] ??= new MemoryStream());
         _snapFrame[slot] = f;
     }
 
@@ -941,12 +950,12 @@ public sealed class NetplaySession : IDisposable
         FrameTimeScale = 1 + Math.Clamp((FrameAdvantage - 0.75) * 0.03, 0, 0.08);
     }
 
-    /// <summary>Call under the emulation lock right after running the frame <see cref="BeginFrame"/> returned Run for.</summary>
+    /// <summary>Call under the emulation lock right after running the frame <see cref="BeginFrame(in InputFrame, out InputFrame, int)"/> returned Run for.</summary>
     public void EndFrame()
     {
         uint h = 0;
         bool hash = (_frame + 1) % HashInterval == 0;
-        if (hash) h = StateHash(_nes);
+        if (hash) h = _core.StateHash();
         lock (_lk)
         {
             _frame++;
@@ -997,13 +1006,13 @@ public sealed class NetplaySession : IDisposable
     public void Settle()
     {
         Service();
-        int resimFrom; PortInput[] plan; int conf;
+        int resimFrom; InputFrame[] plan; int conf;
         lock (_lk)
         {
             int F = (int)_frame;
             if (_phase != Phase.Running || _firstWrong >= F) return;
             resimFrom = _firstWrong; conf = MinKnown();
-            plan = new PortInput[F - resimFrom];
+            plan = new InputFrame[F - resimFrom];
             for (int i = 0; i < plan.Length; i++) plan[i] = UseInputs(resimFrom + i);
             foreach (var k in _pendingHash.Keys.Where(k => k > resimFrom).ToList()) _pendingHash.Remove(k);
             _firstWrong = int.MaxValue;
@@ -1012,16 +1021,16 @@ public sealed class NetplaySession : IDisposable
         lock (_emuLock)
         {
             var s = _snap[resimFrom % SnapRing];
-            _nes.LoadStateRaw(new ReadOnlyMemory<byte>(s.GetBuffer(), 0, (int)s.Length), keepAudio: true);
+            _core.LoadStateRaw(new ReadOnlyMemory<byte>(s.GetBuffer(), 0, (int)s.Length), keepAudio: true);
             var hashes = new List<(long, uint)>();
-            _nes.RunSilently(() =>
+            RunAhead.RunSilently(_core, () =>
             {
                 for (int i = 0; i < plan.Length; i++)
                 {
                     int f = resimFrom + i;
                     if (i > 0 && f > conf) Snapshot(f);
-                    _nes.ApplyInput(plan[i]); _nes.RunFrame();
-                    if ((f + 1) % HashInterval == 0) hashes.Add((f + 1, StateHash(_nes)));
+                    _core.ApplyInput(plan[i]); _core.RunFrame();
+                    if ((f + 1) % HashInterval == 0) hashes.Add((f + 1, _core.StateHash()));
                 }
             });
             lock (_lk) { foreach (var (l, h) in hashes) _pendingHash[l] = h; FinalizeHashes(); }
@@ -1080,22 +1089,11 @@ public sealed class NetplaySession : IDisposable
         }
     }
 
-    /// <summary>Hash of the emulation-relevant state (excludes audio output filters, which depend on the host's sample rate).</summary>
+    /// <summary>Hash of the emulation-relevant state (<see cref="Nes.StateHash"/>).</summary>
     public static uint StateHash(Nes nes)
     {
-        uint h = 2166136261;
-        void B(byte b) { h = (h ^ b) * 16777619; }
-        void L(long v) { for (int i = 0; i < 8; i++) B((byte)(v >> (i * 8))); }
-        L(nes.Cpu.PC); B(nes.Cpu.A); B(nes.Cpu.X); B(nes.Cpu.Y); B(nes.Cpu.SP); B(nes.Cpu.P);
-        L(nes.CycleCount); L(nes.MasterClock);
-        var ppu = nes.Ppu;
-        L(ppu.FrameCount); L(ppu.Scanline); L(ppu.Dot); B(ppu.Ctrl); B(ppu.Mask); B(ppu.Status); L(ppu.V); L(ppu.T); B(ppu.FineX); B(ppu.OamAddr);
-        foreach (var b in nes.Ram) B(b);
-        foreach (var b in ppu.Oam) B(b);
-        foreach (var b in ppu.PaletteRam) B(b);
-        for (int a = 0; a < 0x4000; a++) B(ppu.PeekVram((ushort)a));
-        foreach (var b in nes.Mapper.SaveRam) B(b);
-        return h;
+        ArgumentNullException.ThrowIfNull(nes);
+        return nes.StateHash();
     }
 
     // ------------------------------------------------------------------ shutdown
@@ -1121,7 +1119,8 @@ public sealed class NetplaySession : IDisposable
         {
             foreach (var (c, en) in _cheatBackup) c.Enabled = en;
             _cheatBackup.Clear();
-            if (_cheatsOff) { _nes.Cheats.Suspended = false; _nes.Cheats.Changed(); _cheatsOff = false; }
+            if (_cheatsOff && _core is Nes nes) { nes.Cheats.Suspended = false; nes.Cheats.Changed(); }
+            _cheatsOff = false;
         }
     }
 }
