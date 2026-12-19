@@ -31,7 +31,7 @@ public sealed partial class MainForm
     /// <summary>Recomputes the shown game name (window title, status bar) after a load or a rename in the library.</summary>
     internal void RefreshGameName()
     {
-        _gameName = Host.RomPath == null ? "" : _settings.DisplayName(Host.RomPath, Host.PatchPath);
+        _gameName = Host.RomPath == null ? Host.EphemeralName ?? "" : _settings.DisplayName(Host.RomPath, Host.PatchPath);
         _patchLabel.Visible = Host.PatchPath != null;
         _patchLabel.Text = Host.PatchPath == null ? "" : "Patch: " + Path.GetFileName(Host.PatchPath);
         _patchLabel.ToolTipText = Host.PatchPath ?? "";

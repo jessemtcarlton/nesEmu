@@ -100,7 +100,12 @@ netplay, battery saves, achievements, RAM search, pacing) go through `_core`. NE
 `NesActive`; the windows hide NES-only menus while another core runs (desktop `MainForm.GameBoy.cs`, Android
 `MainActivity.Menu.cs`). The picture buffer stays 256x240 (stride 256): a smaller picture sits in its top-left corner and
 `DisplayOptions.ForSource(w, h)` gives the renderers the options for it (no overscan crop, square pixels, no NTSC filter).
-Netplay sends the system in Hello (protocol 7) and the host refuses a peer on another system or model.
+Netplay sends the system in Hello (protocol 7) and the host refuses a peer on another system or model. Protocol 8 adds the game
+itself (`Netplay.Content.cs`, `NetplayContent/`): the joiner sends Join, the host answers with its game announcement (content
+hash without headers or containers, names, patch, whether it offers the file), and the joiner's app finds, rebuilds or receives
+the game through an `INetplayGameProvider` (desktop `MainForm.NetplayGame.cs`, Android `NetplayJoinProvider.cs`) before it
+sends Hello. A game held only in memory is an "ephemeral" game in both hosts (`EmulatorHost.NetplayGame.cs`): no ROM path or
+save base, so nothing keyed on those is written.
 
 `NesTest coretest` runs rewind, run-ahead, rollback netplay, movies, RAM search, achievement memory and pacing on `TestCore`, a
 small deterministic console that is not a NES, through the interface only, and the same checks on the real Game Boy core

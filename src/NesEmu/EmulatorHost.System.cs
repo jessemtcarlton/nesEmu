@@ -98,7 +98,13 @@ public sealed partial class EmulatorHost
             patchPath == null ? null : Path.GetFileName(patchPath));
         var header = GbCartridgeHeader.Parse(file.Image);
         var model = GbModelSetting;
-        var boot = GbBootRomFor(model, header.SupportsCgb);
+        InstallGameBoy(file, model, GbBootRomFor(model, header.SupportsCgb), path, patchPath, null);
+    }
+
+    /// <summary>Starts a Game Boy game (the second half of <see cref="LoadGameBoy"/>); <paramref name="path"/> null with
+    /// <paramref name="ephemeralName"/>: a game from a netplay host for the session only (EmulatorHost.NetplayGame.cs).</summary>
+    void InstallGameBoy(GbRomFile file, GbModel model, byte[]? boot, string? path, string? patchPath, string? ephemeralName)
+    {
         DisconnectNetplay();
         lock (EmuLock)
         {
@@ -115,6 +121,7 @@ public sealed partial class EmulatorHost
             ResetRewind();
             RomPath = path;
             PatchPath = patchPath;
+            EphemeralName = ephemeralName;
             PatchStatus = file.PatchedWith != null ? "Patched with " + file.PatchedWith : file.PatchWarning != null ? "Patch not applied: " + file.PatchWarning : null;
             LoadWatch(); // RAM search address list of this game
             LoadGbBattery();
@@ -123,7 +130,8 @@ public sealed partial class EmulatorHost
             Interlocked.Exchange(ref FramesRun, 0);
         }
         ClearAudio();
-        AchievementsRomLoaded();
+        if (ephemeralName == null) AchievementsRomLoaded();
+        else Achievements?.UnloadGame();
     }
 
     /// <summary>A Game Boy game replaces a NES game (EmuLock): the NES-only sessions end and the NES is left empty.</summary>
@@ -149,7 +157,7 @@ public sealed partial class EmulatorHost
         try
         {
             var p = SavePathFor(RomName);
-            if (Gb.HasBattery && File.Exists(p))
+            if (Gb.HasBattery && RomPath != null && File.Exists(p))
             {
                 Gb.LoadBatteryRam(File.ReadAllBytes(p));
                 long saved = Gb.BatterySavedUnixTime, now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();

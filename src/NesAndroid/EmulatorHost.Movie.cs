@@ -94,7 +94,9 @@ public sealed unsafe partial class EmulatorHost
     /// <summary><paramref name="delay"/> -1 = auto; <paramref name="rollback"/> 0 = delay-based lockstep, else the rollback window; 2-4 <paramref name="players"/>.</summary>
     /// <summary>Hosts a session; <paramref name="speed"/> is the session speed percent (50-300), with this side's PAL-at-60-Hz choice.</summary>
     public Task StartNetplayHostAsync(int port, int delay, int rollback, int players, string playerName, Action<string> status, CancellationToken ct, int speed = 100) => NetplayStarter.HostAsync(this, port, delay, rollback, players, playerName, status, speed, ct);
-    public Task StartNetplayJoinAsync(string address, string playerName, Action<string> status, CancellationToken ct) => NetplayStarter.JoinAsync(this, address, playerName, status, ct);
+    /// <summary>Joins a session; with <paramref name="provider"/> the host's game is found in the library (or received) and loaded.</summary>
+    public Task StartNetplayJoinAsync(string address, string playerName, Action<string> status, CancellationToken ct, NesCore.NetplayContent.INetplayGameProvider? provider = null) =>
+        NetplayStarter.JoinAsync(this, address, playerName, status, provider, ct);
     internal bool NetHold { set => _netHold = value; }
     internal void BeforeNetplay() { InitMovies(); StopMovie(); }
 
@@ -120,6 +122,7 @@ public sealed unsafe partial class EmulatorHost
     {
         lock (EmuLock) { if (Netplay != ses) return; Netplay = null; }
         try { ses.Dispose(); } catch { }
+        CloseEphemeralGame(); // a game from the host lives for the session only (EmulatorHost.NetplayGame.cs)
         Notice?.Invoke("Netplay ended: " + reason);
         NetplayEnded?.Invoke();
     }
@@ -145,7 +148,7 @@ static class NetplayStarter
         {
             t = new UdpTransport(port);
             var tr = t;
-            var opt = new NetplayOptions { Delay = delay, MaxRollback = rollback, Players = players, RomName = h.RomName ?? "", PlayerName = playerName, SpeedPercent = speed, Pal60 = h.Pal60, Hardcore = h.Hardcore };
+            var opt = new NetplayOptions { Delay = delay, MaxRollback = rollback, Players = players, RomName = h.EphemeralName ?? h.RomName ?? "", PlayerName = playerName, SpeedPercent = speed, Pal60 = h.Pal60, Hardcore = h.Hardcore, Game = h.CreateHostGame() };
             var ses = await Task.Run(() => NetplaySession.Host(tr, h.Core, h.EmuLock, opt, s => status(s + (s.StartsWith("Waiting", StringComparison.Ordinal) ? $" (UDP port {tr.Port})" : "")), ct), ct);
             h.AttachNetplay(ses);
         }
@@ -153,9 +156,9 @@ static class NetplayStarter
         finally { h.NetHold = false; }
     }
 
-    public static async Task JoinAsync(EmulatorHost h, string address, string playerName, Action<string> status, CancellationToken ct)
+    public static async Task JoinAsync(EmulatorHost h, string address, string playerName, Action<string> status, NesCore.NetplayContent.INetplayGameProvider? provider, CancellationToken ct)
     {
-        if (!h.IsLoaded) throw new NetplayException("Load the same ROM as the host first");
+        if (provider == null && !h.IsLoaded) throw new NetplayException("Load the same ROM as the host first");
         if (h.Netplay != null) throw new NetplayException("Already in a netplay session");
         h.BeforeNetplay();
         h.NetHold = true;
@@ -167,10 +170,10 @@ static class NetplayStarter
             var ep = await Task.Run(() => NetplayAddress.Resolve(host, p), ct);
             t = new UdpTransport(0, ep.AddressFamily);
             var tr = t;
-            var ses = await Task.Run(() => NetplaySession.Join(tr, ep, h.Core, h.EmuLock, new NetplayOptions { PlayerName = playerName, Hardcore = h.Hardcore }, status, ct), ct);
+            var ses = await Task.Run(() => NetplaySession.Join(tr, ep, h.Core, h.EmuLock, new NetplayOptions { PlayerName = playerName, Hardcore = h.Hardcore, Provider = provider }, status, ct), ct);
             h.AttachNetplay(ses);
         }
-        catch { t?.Dispose(); throw; }
+        catch { t?.Dispose(); h.CloseEphemeralGame(); throw; }
         finally { h.NetHold = false; }
     }
 }

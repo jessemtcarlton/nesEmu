@@ -89,6 +89,10 @@ NES, Famicom, Game Boy and Game Boy Color are trademarks of Nintendo. BeamRacer 
 - User interaction: the Android app's netplay exchanges only controller input and game state between the players of a
   session (peer to peer, no server); there is no chat, profile or content sharing on Android. No sharing of location, no
   purchases.
+- **Build the store APK/AAB with `-p:NetplayRomReceive=false`.** That compiles out the netplay code that accepts a game file
+  from a desktop host (README, Android). The store build still finds the host's game in the user's own library and may
+  receive the host's ROM patch (a small IPS / UPS / BPS file, applied to the user's own copy and kept only if the user
+  chooses); it never receives games.
 - No ads, no in-app purchases.
 - Target audience: not designed for children (choose 18+ or 13+ age groups) to stay out of the Families policy, which
   is aimed at child-directed content.
@@ -106,7 +110,7 @@ Network endpoints (all HTTPS except netplay):
 | RetroAchievements | `https://retroachievements.org/dorequest.php` (src/NesCore/Achievements/RaApi.cs) | Only after the user signs in (Menu > Achievements); off by default | Username and password at sign-in (the password is not stored; the returned token is, in the app's private storage), then the token, a hash of the loaded game, achievement unlocks, leaderboard scores and rich-presence status. User agent `BeamRacerAndroid/<version> (Android <version>) rcheevos/...` |
 | RetroAchievements badges | `https://media.retroachievements.org/Badge/...png` and the game icon URL the API returns | While signed in, to show badges | Nothing beyond the HTTP request (cached on the device) |
 | Box art | `https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_Entertainment_System/master/Named_Boxarts/<game name>.png` (src/NesCore/Library/BoxArt.cs) | Only when "Box art" is switched on in the library (off by default; the app asks first) | The guessed game name in the URL; generic user agent `BeamRacer-BoxArt/1.0` |
-| Netplay | UDP directly between the players' devices (default port 7845; src/NesCore/NetplayTransport.cs); a host name typed by the user is resolved through the system DNS | Only while the user hosts or joins a session | Controller input, the game state at start, pause messages and sync hashes (the desktop app also has text chat), to the other players only. Each side sees the other's IP address |
+| Netplay | UDP directly between the players' devices (default port 7845; src/NesCore/NetplayTransport.cs); a host name typed by the user is resolved through the system DNS | Only while the user hosts or joins a session | Controller input, the game state at start, pause messages and sync hashes (the desktop app also has text chat), the game's name, file name and content hashes, and the host's ROM patch file if it plays a patched game, to the other players only. Each side sees the other's IP address |
 | Save sync | None by the app: it copies files to a folder the user picks through the Android file picker; if that folder belongs to a cloud provider, the provider's app uploads it | Only if a sync folder is chosen | - |
 | Android Auto Backup | Google's backup service (system feature, `allowBackup`) | If the user has device backup on | Saves, states and settings, as for any app with backup enabled; this is not collection by the developer |
 

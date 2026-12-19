@@ -1,0 +1,91 @@
+using GbCore;
+using NesCore;
+using NesCore.NetplayContent;
+using NesCore.Systems;
+
+namespace NesEmu;
+
+// Netplay's game (protocol 8, NesCore/Netplay.Content.cs): what this side announces when it hosts, and how a joiner loads the
+// host's game from memory. A game received from the host, or patched with a patch the user did not keep, is "ephemeral": RomPath
+// stays null, so no battery save, disk save, save state, cheat or RAM watch file, recent-files or library entry, thumbnail or
+// achievement lookup is made for it (they all key on RomPath), its battery RAM lives in memory only, and it is closed when the
+// session ends.
+public sealed partial class EmulatorHost
+{
+    /// <summary>Name shown for an ephemeral game (one from a netplay host, see above), or null.</summary>
+    public string? EphemeralName { get; private set; }
+    /// <summary>True while an ephemeral game runs.</summary>
+    public bool EphemeralGame => EphemeralName != null;
+
+    /// <summary>Host: the game to announce, from the file the running game was opened from (re-read so that a patch next to it or
+    /// inside its zip is found as the loader found it). <paramref name="offerRom"/>: the user confirmed for this session that they may
+    /// share the file (never for a game that itself came from a netplay host).</summary>
+    public NetplayHostGame CreateHostGame(bool offerRom, NoIntroDat? dat)
+    {
+        byte[] image; uint crc; ConsoleSystem system;
+        string? path = RomPath, patch = PatchPath;
+        lock (EmuLock)
+        {
+            image = GameImage ?? throw new NetplayException("Load a ROM first");
+            crc = _core.ContentCrc; system = _core.System;
+        }
+        byte[]? file = null, patchBytes = null;
+        try
+        {
+            if (path != null) file = File.ReadAllBytes(path);
+            if (patch != null) patchBytes = File.ReadAllBytes(patch);
+        }
+        catch (IOException) { file = null; patchBytes = null; } // moved or locked since it was opened: the running image is announced as it is
+        catch (UnauthorizedAccessException) { file = null; patchBytes = null; }
+        string name = path ?? (EphemeralName is { } e ? NetplayGameOffer.SafeFileName(e) + ".nes" : "game.nes");
+        return NetplayHostGame.Create(system, crc, image, file, name, patchBytes, patch == null ? null : Path.GetFileName(patch), dat, offerRom && !EphemeralGame);
+    }
+
+    /// <summary>Joiner: loads the host's game from memory (called by the netplay session's worker, before the session starts). A
+    /// game matched in the library keeps that file's identity (and a kept patch's), so its saves are its own; an ephemeral one gets
+    /// none. Returns the core that runs it. Throws like <see cref="LoadRom"/>.</summary>
+    public IConsoleCore LoadNetplayGame(NetplayGameLoad load, string? keptPatchPath)
+    {
+        ArgumentNullException.ThrowIfNull(load);
+        var o = load.Offer;
+        bool again = load.Base == null && !load.Received; // the game running now, again (on the host's model)
+        string? path = load.Ephemeral ? null : again ? RomPath : load.Base!.Candidate.Key;
+        string? patchPath = load.Ephemeral ? null : again ? PatchPath : keptPatchPath;
+        string? eph = load.Ephemeral
+            ? (o.Title.Length > 0 ? o.Title : Path.GetFileNameWithoutExtension(o.FileName)) + (load.Received ? " (from the netplay host)" : " (patched for this session)")
+            : again ? EphemeralName : null;
+        if (RomFiles.IsGameBoy(o.System))
+        {
+            var file = new GbRomFile { Image = load.Image, Name = o.FileName };
+            // the host's hardware (Color or not), no boot ROM: the start state comes from the host anyway
+            InstallGameBoy(file, o.System == ConsoleSystem.GameBoyColor ? GbModel.Cgb : GbModel.Dmg, null, path, patchPath, eph);
+            return Gb;
+        }
+        Cartridge cart;
+        // a bare file name: no patch is looked for next to it, and file-name rules (the PAL tag) read the host's name
+        lock (EmuLock) cart = Cartridge.Load(Nes, load.Image, o.FileName);
+        InstallCartridge(cart, null, path, patchPath, eph);
+        return Nes;
+    }
+
+    /// <summary>Closes an ephemeral game (the session it came with ended, or never started). Nothing of it is kept.</summary>
+    public void CloseEphemeralGame()
+    {
+        lock (EmuLock)
+        {
+            if (EphemeralName == null) return;
+            StopMovieLocked();
+            Tas?.Stop(Nes); Tas = null;
+            Lua.Stop();
+            if (GbActive) LeaveGameBoy(); // the NES was emptied when the Game Boy game came in
+            else { AttachHdPackLocked(null); Nes.Eject(); }
+            EphemeralName = null; PatchStatus = null;
+            ResetRewind();
+            lock (FrontLock) Array.Clear(Front);
+            Interlocked.Exchange(ref FramesRun, 0);
+        }
+        ClearAudio();
+        Achievements?.UnloadGame();
+        Notice?.Invoke("Netplay: the game from the session was closed (it was kept in memory for the session only)");
+    }
+}

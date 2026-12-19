@@ -18,6 +18,12 @@
          so nothing it reaches by reflection is trimmed away -->
     <NoWarn>$(NoWarn);IL2104</NoWarn>
   </PropertyGroup>
+  <!-- Netplay: accept a game file the host offers (kept in memory for the session only, NetplayJoinProvider.cs). On by default;
+       a store build turns it off with -p:NetplayRomReceive=false, which compiles the receiving code out (README "Building"). -->
+  <PropertyGroup>
+    <NetplayRomReceive Condition="'$(NetplayRomReceive)' == ''">true</NetplayRomReceive>
+    <DefineConstants Condition="'$(NetplayRomReceive)' == 'true'">$(DefineConstants);NETPLAY_ROM_RECEIVE</DefineConstants>
+  </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <AndroidPackageFormat>apk</AndroidPackageFormat>
   </PropertyGroup>

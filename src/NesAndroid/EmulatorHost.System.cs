@@ -69,11 +69,11 @@ public sealed unsafe partial class EmulatorHost
 
     /// <summary>Opens a Game Boy / Color game (LoadRom picks this for .gb / .gbc files and zips holding one). Throws on failure;
     /// the running game is untouched then.</summary>
-    void LoadGameBoy(byte[] data, string displayName, byte[]? patch, string? patchName)
+    void LoadGameBoy(byte[] data, string displayName, byte[]? patch, string? patchName, string? ephemeralName, GbModel? gbModel, string? identityName)
     {
         var file = GbRomFile.Read(data, displayName, patch, patchName);
         var header = GbCartridgeHeader.Parse(file.Image);
-        var model = GbModelSetting;
+        var model = gbModel ?? GbModelSetting;
         var boot = GbBootRomFor(model, header.SupportsCgb);
         DisconnectNetplay();
         lock (EmuLock)
@@ -88,15 +88,16 @@ public sealed unsafe partial class EmulatorHost
             _core = Gb;
             ApplyDisplay(UserDisplay);
             _gbImage = file.Image;
-            _lastRom = (data, displayName, patch, patchName);
+            _lastRom = ephemeralName == null ? (data, displayName, patch, patchName) : null;
             ResetRewind();
             _input.ReleaseLocks();
-            RomName = displayName;
+            RomName = identityName ?? displayName;
             PatchName = patch != null ? patchName ?? "patch" : null;
-            SaveBase = SaveBaseFor(displayName, PatchName);
+            SaveBase = ephemeralName == null ? SaveBaseFor(RomName, PatchName) : null;
+            EphemeralName = ephemeralName;
             GameTitle = null;
             FramesRun = 0;
-            _saveFile = SaveFileFor(SaveBase);
+            _saveFile = SaveBase == null ? null : SaveFileFor(SaveBase);
             PatchStatus = file.PatchedWith != null ? "Patched with " + file.PatchedWith : file.PatchWarning != null ? "Patch not applied: " + file.PatchWarning : null;
             LoadWatch();
             LoadGbBattery();
@@ -105,7 +106,7 @@ public sealed unsafe partial class EmulatorHost
             new Span<uint>(_pix, W * H).Clear();
             _redraw = true;
         }
-        AchievementsRomLoaded(file.Image);
+        AchievementsRomLoaded(ephemeralName == null ? file.Image : null);
     }
 
     /// <summary>A Game Boy game replaces a NES game (EmuLock): the NES-only sessions end and the NES is left empty.</summary>
