@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Text;
+using NesCore.Systems;
 
 namespace NesCore;
 
@@ -12,8 +13,11 @@ namespace NesCore;
 /// Version 2 (written only when there is something to put there, so plain recordings stay version 1 files): the payload is
 /// "u8 compression, u32 raw size, u32 stored size, payload" followed by u16 n extension blocks "string tag, u32 length, data"
 /// (unknown tags are skipped): "lag" (u32 frames + bit per frame), "markers" (u32 n, then i32 frame + string note),
-/// "branches" (u32 n, then string name, i32 frame, i64 time, u32 length + nested movie, u32 length + save state).
-/// Version 1 files load unchanged.
+/// "branches" (u32 n, then string name, i32 frame, i64 time, u32 length + nested movie, u32 length + save state),
+/// "system" (u8 <see cref="ConsoleSystem"/>; only for systems other than the NES).
+/// Version 1 files load unchanged. A movie of another system stores that system's <see cref="InputFrame"/> bytes in the same
+/// 12-byte records (<see cref="Frames"/> holds them as <see cref="PortInput"/> values, converted losslessly with
+/// <see cref="PortInput.FromFrame"/>); the NES-only header fields (region, input devices, revisions) are left at their defaults.
 /// </summary>
 public sealed partial class Movie
 {
@@ -24,6 +28,8 @@ public sealed partial class Movie
     public Guid Id = Guid.NewGuid();
     /// <summary>CRC32 of the ROM the movie was made with (0 = unknown, e.g. imported from fm2: not checked).</summary>
     public uint RomCrc;
+    /// <summary>The system the movie was recorded on (NES unless the file has a "system" block).</summary>
+    public ConsoleSystem System;
     public Region Region;
     /// <summary>Chip revisions the movie was recorded with (Auto = the default console; stored in a "console" extension block only
     /// when not Auto, so default recordings keep their old layout). Applied before a power-on start.</summary>
@@ -56,7 +62,7 @@ public sealed partial class Movie
     public int LagFrameCount { get { int n = 0; foreach (var l in Lag) if (l) n++; return n; } }
 
     public int Length => Frames.Count;
-    public double Seconds => Frames.Count / (Region != Region.Ntsc ? 50.0070 : 60.0988);
+    public double Seconds => Frames.Count / (System != ConsoleSystem.Nes ? ConsoleSystems.NominalFrameRate(System) : Region != Region.Ntsc ? 50.0070 : 60.0988);
 
     // ------------------------------------------------------------------ binary format
     public byte[] ToBytes()
@@ -64,7 +70,8 @@ public sealed partial class Movie
         var ms = new MemoryStream();
         using (var w = new BinaryWriter(ms, Encoding.UTF8, true))
         {
-            bool v2 = Lag.Count > 0 || Markers.Count > 0 || Branches.Count > 0 || CpuRevision != CpuRevision.Auto || PpuRevision != PpuRevision.Auto;
+            bool v2 = Lag.Count > 0 || Markers.Count > 0 || Branches.Count > 0 || CpuRevision != CpuRevision.Auto || PpuRevision != PpuRevision.Auto
+                || System != ConsoleSystem.Nes;
             w.Write(Encoding.ASCII.GetBytes("NMOV"));
             w.Write((ushort)(v2 ? Version2 : Version));
             w.Write(RomCrc);
@@ -105,6 +112,7 @@ public sealed partial class Movie
         }
         if (CpuRevision != CpuRevision.Auto || PpuRevision != PpuRevision.Auto)
             blocks.Add(("console", new[] { (byte)CpuRevision, (byte)PpuRevision }));
+        if (System != ConsoleSystem.Nes) blocks.Add(("system", new[] { (byte)System }));
         if (Markers.Count > 0)
         {
             var m = new MemoryStream();
@@ -157,6 +165,9 @@ public sealed partial class Movie
                 }
                 case "console":
                     if (len >= 2) { CpuRevision = (CpuRevision)data[0]; PpuRevision = (PpuRevision)data[1]; }
+                    break;
+                case "system":
+                    if (len >= 1) System = (ConsoleSystem)data[0];
                     break;
                 case "markers":
                 {
@@ -373,8 +384,10 @@ public sealed class MovieBranch
 public enum MovieMode { Idle, Recording, Playing }
 
 /// <summary>
-/// Sits between the host's input sampler and <see cref="Nes.ApplyInput"/>: <c>nes.ApplyInput(session.Process(sampler.Sample()))</c>.
-/// Not thread-safe by itself: call every member under the host's emulation lock (Process runs on the emulation thread).
+/// Sits between the host's input sampler and the core's ApplyInput: <c>nes.ApplyInput(session.Process(sampler.Sample()))</c>.
+/// Works for any <see cref="IConsoleCore"/> (frames as <see cref="InputFrame"/>; the NES's <see cref="PortInput"/> overloads
+/// convert losslessly). Not thread-safe by itself: call every member under the host's emulation lock (Process runs on the
+/// emulation thread).
 /// </summary>
 public sealed class MovieSession
 {
@@ -388,11 +401,14 @@ public sealed class MovieSession
     public bool Active => Mode != MovieMode.Idle;
     /// <summary>Raised when playback reaches the end of a read-only movie (the host usually pauses).</summary>
     public event Action<string>? Finished;
-    /// <summary>The input handed to the core by the last <see cref="Process"/> call (for an input display).</summary>
-    public PortInput LastInput { get; private set; }
+    /// <summary>The input handed to the core by the last <see cref="Process(in InputFrame)"/> call (for an input display).</summary>
+    public InputFrame LastFrame { get; private set; }
+    /// <summary><see cref="LastFrame"/> as NES input.</summary>
+    public PortInput LastInput => PortInput.FromFrame(LastFrame);
 
     InputConfig _savedCfg;
-    int _pendingReset; // 0 none, else PortInput flags
+    InputLayout _layout = NesInputLayout.Instance;
+    byte _pendingReset; // 0 none, else the layout's reset / power flags
 
     public int Length => Movie?.Length ?? 0;
 
@@ -414,52 +430,63 @@ public sealed class MovieSession
     }
 
     /// <summary>Starts recording. From power on: the console is power-cycled first. From now: the current state is embedded.</summary>
-    public Movie StartRecording(Nes nes, bool fromPowerOn, string author = "", string description = "")
+    public Movie StartRecording(IConsoleCore core, bool fromPowerOn, string author = "", string description = "")
     {
-        if (!nes.IsLoaded) throw new InvalidOperationException("No ROM loaded");
-        Stop(nes);
-        var m = new Movie { RomCrc = nes.Cart!.Crc, Region = nes.Region, CpuRevision = nes.CpuRevision, PpuRevision = nes.PpuRevision,
-            InputConfig = nes.InputConfig, Author = author, Description = description };
-        if (fromPowerOn) nes.PowerOn(); else m.StartState = nes.SaveState();
-        Begin(nes, m, MovieMode.Recording);
+        ArgumentNullException.ThrowIfNull(core);
+        if (!core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
+        Stop(core);
+        var m = new Movie { RomCrc = core.ContentCrc, System = core.System, Author = author, Description = description };
+        if (core is Nes nes) { m.Region = nes.Region; m.CpuRevision = nes.CpuRevision; m.PpuRevision = nes.PpuRevision; m.InputConfig = nes.InputConfig; }
+        if (fromPowerOn) core.PowerOn(); else m.StartState = core.SaveState();
+        Begin(core, m, MovieMode.Recording);
         return m;
     }
 
     /// <summary>Loads the movie's start (power on or embedded state) and starts playing it.</summary>
-    public void StartPlayback(Nes nes, Movie m, bool readOnly = true)
+    public void StartPlayback(IConsoleCore core, Movie m, bool readOnly = true)
     {
-        if (!nes.IsLoaded) throw new InvalidOperationException("No ROM loaded");
-        if (m.RomCrc != 0 && m.RomCrc != nes.Cart!.Crc)
-            throw new InvalidDataException($"This movie was recorded with a different ROM (movie CRC {m.RomCrc:X8}, loaded ROM {nes.Cart.Crc:X8})");
-        Stop(nes);
-        var cfg = nes.InputConfig;
-        nes.InputConfig = m.InputConfig;
+        ArgumentNullException.ThrowIfNull(core);
+        ArgumentNullException.ThrowIfNull(m);
+        if (!core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
+        if (m.System != core.System)
+            throw new InvalidDataException($"This movie was recorded on the {ConsoleSystems.Name(m.System)}, not the {core.SystemName()}");
+        if (m.RomCrc != 0 && m.RomCrc != core.ContentCrc)
+            throw new InvalidDataException($"This movie was recorded with a different ROM (movie CRC {m.RomCrc:X8}, loaded ROM {core.ContentCrc:X8})");
+        Stop(core);
+        var nes = core as Nes;
+        InputConfig? cfg = nes?.InputConfig;
+        if (nes != null) nes.InputConfig = m.InputConfig;
         try
         {
-            if (m.StartState != null) nes.LoadState(m.StartState);
+            if (m.StartState != null) core.LoadState(m.StartState);
             else
             {
-                if (m.CpuRevision != nes.CpuRevision || m.PpuRevision != nes.PpuRevision) nes.SetRevisions(m.CpuRevision, m.PpuRevision, false);
-                if (m.Region != nes.Region) nes.Region = m.Region;
-                nes.PowerOn();
+                if (nes != null)
+                {
+                    if (m.CpuRevision != nes.CpuRevision || m.PpuRevision != nes.PpuRevision) nes.SetRevisions(m.CpuRevision, m.PpuRevision, false);
+                    if (m.Region != nes.Region) nes.Region = m.Region;
+                }
+                core.PowerOn();
             }
         }
-        catch { nes.InputConfig = cfg; throw; }
+        catch { if (nes != null) nes.InputConfig = cfg!.Value; throw; }
         ReadOnly = readOnly;
-        Begin(nes, m, MovieMode.Playing, cfg);
+        Begin(core, m, MovieMode.Playing, cfg);
     }
 
-    void Begin(Nes nes, Movie m, MovieMode mode, InputConfig? restore = null)
+    void Begin(IConsoleCore core, Movie m, MovieMode mode, InputConfig? restore = null)
     {
-        _savedCfg = restore ?? nes.InputConfig;
+        var nes = core as Nes;
+        _savedCfg = restore ?? nes?.InputConfig ?? default;
+        _layout = core.Input;
         Movie = m; Mode = mode; Frame = 0; _pendingReset = 0;
-        nes.ReduceSlowdownBlocked = true; // input replay must be exact; the host lifts it after the movie (Nes.Slowdown.cs)
+        if (nes != null) nes.ReduceSlowdownBlocked = true; // input replay must be exact; the host lifts it after the movie (Nes.Slowdown.cs)
     }
 
-    public void Stop(Nes nes)
+    public void Stop(IConsoleCore core)
     {
         if (Mode == MovieMode.Idle) return;
-        nes.InputConfig = _savedCfg;
+        if (core is Nes nes) nes.InputConfig = _savedCfg;
         Mode = MovieMode.Idle;
     }
 
@@ -473,41 +500,45 @@ public sealed class MovieSession
     public bool QueueReset(bool power)
     {
         if (Mode != MovieMode.Recording) return false;
-        _pendingReset |= power ? PortInput.FlagPower : PortInput.FlagReset;
+        _pendingReset |= power ? _layout.PowerFlag : _layout.ResetFlag;
         return true;
     }
 
     /// <summary>Returns the input to apply for the next frame.</summary>
-    public PortInput Process(in PortInput live)
+    public InputFrame Process(in InputFrame live)
     {
         switch (Mode)
         {
             case MovieMode.Recording:
             {
                 var p = live;
-                p.Flags |= (byte)_pendingReset; _pendingReset = 0;
-                Movie!.Frames.Add(p); Frame++;
-                return LastInput = p;
+                p[_layout.FlagsOffset] |= _pendingReset; _pendingReset = 0;
+                Movie!.Frames.Add(PortInput.FromFrame(p)); Frame++;
+                return LastFrame = p;
             }
             case MovieMode.Playing:
             {
                 var m = Movie!;
-                if (Frame < m.Frames.Count) return LastInput = m.Frames[Frame++];
+                if (Frame < m.Frames.Count) return LastFrame = m.Frames[Frame++].ToFrame();
                 if (!ReadOnly) { Mode = MovieMode.Recording; return Process(live); } // keep going: append
                 Mode = MovieMode.Idle;
                 Finished?.Invoke("Movie finished (" + m.Frames.Count + " frames)");
-                return LastInput = live;
+                return LastFrame = live;
             }
             default:
-                return LastInput = live;
+                return LastFrame = live;
         }
     }
 
-    /// <summary>Call after the frame that followed <see cref="Process"/> ran: stores its lag flag in the movie.</summary>
-    public void AfterFrame(Nes nes)
+    /// <summary>NES hosts: <see cref="Process(in InputFrame)"/> with the NES's input type.</summary>
+    public PortInput Process(in PortInput live) => PortInput.FromFrame(Process(live.ToFrame()));
+
+    /// <summary>Call after the frame that followed <see cref="Process(in InputFrame)"/> ran: stores its lag flag in the movie.</summary>
+    public void AfterFrame(IConsoleCore core)
     {
+        ArgumentNullException.ThrowIfNull(core);
         if (Movie == null || Frame <= 0 || Mode == MovieMode.Idle) return;
-        Movie.SetLag(Frame - 1, nes.LagFrame); // derived data: also filled in during read-only playback
+        Movie.SetLag(Frame - 1, core.LagFrame); // derived data: also filled in during read-only playback
     }
 
     /// <summary>"REC", "PLAY RO", "PLAY RW" or "" (OSD).</summary>
