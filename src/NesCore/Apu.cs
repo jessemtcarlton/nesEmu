@@ -20,13 +20,9 @@ public sealed partial class Apu
         12, 16, 24, 18, 48, 20, 96, 22, 192, 24, 72, 26, 16, 28, 32, 30
     };
 
-    static readonly byte[][] Duties =
-    {
-        new byte[] { 0, 1, 0, 0, 0, 0, 0, 0 },
-        new byte[] { 0, 1, 1, 0, 0, 0, 0, 0 },
-        new byte[] { 0, 1, 1, 1, 1, 0, 0, 0 },
-        new byte[] { 1, 0, 0, 1, 1, 1, 1, 1 },
-    };
+    /// <summary>Pulse duty sequences, one byte per duty setting: bit n = output at sequencer step n
+    /// (01000000, 01100000, 01111000, 10011111).</summary>
+    static ReadOnlySpan<byte> DutyBits => [0x02, 0x06, 0x1E, 0xF9];
 
     static readonly ushort[] NoisePeriods = { 4, 8, 16, 32, 64, 96, 128, 160, 202, 254, 380, 508, 762, 1016, 2034, 4068 };
     /// <summary>Letterless RP2A03: "the lowest period (rate $F) lasts 2046 M2 cycles instead of 4068" (NESdev wiki "APU Noise").</summary>
@@ -132,11 +128,16 @@ public sealed partial class Apu
         public byte SweepPeriod, SweepShift, SweepDivider;
         public int Target;
         public byte Out;
+        /// <summary><see cref="Out"/> may be out of date: something it depends on changed since <see cref="Tick"/> last
+        /// computed it (set by the sequencer step here and by the APU for register writes and frame clocks). Not state: the
+        /// APU sets it again after a state load.</summary>
+        [NonState] public bool OutStale = true;
 
         public Pulse(bool isOne) { _isOne = isOne; }
 
         public void Reset()
         {
+            OutStale = true;
             Len = default; Env = default;
             Duty = DutyPos = 0; RealPeriod = 0; Timer = 0; TimerPeriod = 1;
             SweepEnabled = SweepNegate = SweepReload = false;
@@ -196,15 +197,22 @@ public sealed partial class Apu
             else SweepDivider--;
         }
 
-        public void Tick()
+        /// <summary>One CPU cycle; returns true when <see cref="Out"/> changed.</summary>
+        public bool Tick()
         {
             if (Timer == 0)
             {
                 Timer = TimerPeriod;
                 DutyPos = (byte)((DutyPos - 1) & 7);
+                OutStale = true;
             }
             else Timer--;
-            Out = (Len.Counter == 0 || Muted || Duties[Duty][DutyPos] == 0) ? (byte)0 : Env.Output;
+            if (!OutStale) return false;
+            OutStale = false;
+            byte o = Len.Counter != 0 && ((DutyBits[Duty] >> DutyPos) & 1) != 0 && !Muted ? Env.Output : (byte)0;
+            if (o == Out) return false;
+            Out = o;
+            return true;
         }
     }
 
@@ -247,19 +255,16 @@ public sealed partial class Apu
             if (!Control) LinearReloadFlag = false;
         }
 
-        public void Tick()
+        /// <summary>One CPU cycle; returns true when <see cref="Out"/> may have changed.</summary>
+        public bool Tick()
         {
-            if (Timer == 0)
-            {
-                Timer = Period;
-                if (Len.Counter > 0 && Linear > 0)
-                {
-                    SeqPos = (byte)((SeqPos + 1) & 31);
-                    // ultrasonic: hold mid-level instead of aliasing
-                    Out = Period < 2 ? (byte)7 : TriSeq[SeqPos];
-                }
-            }
-            else Timer--;
+            if (Timer != 0) { Timer--; return false; }
+            Timer = Period;
+            if (Len.Counter == 0 || Linear == 0) return false;
+            SeqPos = (byte)((SeqPos + 1) & 31);
+            // ultrasonic: hold mid-level instead of aliasing
+            Out = Period < 2 ? (byte)7 : TriSeq[SeqPos];
+            return true;
         }
     }
 
@@ -274,9 +279,12 @@ public sealed partial class Apu
         /// <summary>Letterless RP2A03: no mode flag ("the shift register always used bits 0 and 1 for feedback").</summary>
         public bool NoMode;
         public byte Out;
+        /// <summary>As <see cref="Pulse.OutStale"/>.</summary>
+        [NonState] public bool OutStale = true;
 
         public void Reset()
         {
+            OutStale = true;
             Len = default; Env = default;
             Period = Periods[0] - 1; Timer = 0; Shift = 1; Mode = false; Out = 0;
         }
@@ -301,16 +309,23 @@ public sealed partial class Apu
             }
         }
 
-        public void Tick()
+        /// <summary>One CPU cycle; returns true when <see cref="Out"/> changed.</summary>
+        public bool Tick()
         {
             if (Timer == 0)
             {
                 Timer = Period;
                 int fb = (Shift & 1) ^ ((Shift >> (Mode ? 6 : 1)) & 1);
                 Shift = (ushort)((Shift >> 1) | (fb << 14));
+                OutStale = true;
             }
             else Timer--;
-            Out = (Len.Counter == 0 || (Shift & 1) != 0) ? (byte)0 : Env.Output;
+            if (!OutStale) return false;
+            OutStale = false;
+            byte o = (Len.Counter == 0 || (Shift & 1) != 0) ? (byte)0 : Env.Output;
+            if (o == Out) return false;
+            Out = o;
+            return true;
         }
     }
 
@@ -322,6 +337,14 @@ public sealed partial class Apu
     readonly Pulse _p1 = new(true), _p2 = new(false);
     readonly Triangle _tri = new();
     readonly Noise _noise = new();
+    /// <summary>A channel register was written since the last <see cref="Step"/>: a length counter may have a load or halt
+    /// write to take (<see cref="LengthCounter.EndOfCycle"/>). Lets Step skip the four counters on the other cycles. Not
+    /// state: set again after a state load (<see cref="AfterStateLoad"/>), where it only costs one idle check.</summary>
+    [NonState] bool _lengthWritePending = true;
+    /// <summary>The 2A03 mixer output for the current channel outputs (<see cref="_mix"/>), recomputed only when
+    /// <see cref="_mixStale"/>: a channel output or the DMC level may have changed. Not state (set stale after a state load).</summary>
+    [NonState] float _mix;
+    [NonState] bool _mixStale = true;
 
     // DMC
     bool _dmcIrqEnable, _dmcLoop, _dmcIrq, _dmcSilence = true, _dmcBufferEmpty = true, _dmcPending;
@@ -365,6 +388,7 @@ public sealed partial class Apu
         // as if $4017 had been written (again) before the reset sequence: the sequence restarted one cycle before the CPU's
         // first reset cycle, so the first instruction sees 8 (blargg 09.reset_timing, apu_reset 4017_timing)
         _seqCycle = 1;
+        _seqNextStep = 0;
         _seqRestartIn = 0;
         _lastFrameClock = long.MinValue;
     }
@@ -372,34 +396,60 @@ public sealed partial class Apu
     /// <summary>Once per CPU cycle, first thing in <see cref="Step"/>; calls <see cref="QuarterFrame"/> / <see cref="HalfFrame"/>.</summary>
     void StepFrameCounter()
     {
-        long now = _nes.CycleCount;
-        if (_frameIrqAck && (now & 1) != 0) { _frameIrqAck = false; _frameIrq = false; }
+        if (_frameIrqAck && (_nes.CycleCount & 1) != 0) { _frameIrqAck = false; _frameIrq = false; }
 
         if (_seqRestartIn != 0 && --_seqRestartIn == 0)
         {
             _seqCycle = 0;
-            if (_fiveStep) FrameClock(now, true);
+            _seqNextStep = 0;
+            if (_fiveStep) FrameClock(_nes.CycleCount, true);
             return;
         }
 
         int c = ++_seqCycle;
+        if (c >= _seqNextStep) SequencerStep(c);
+    }
+
+    /// <summary>Sequencer count at or after which <see cref="SequencerStep"/> may have something to do: the next step position.
+    /// Not state: 0 (always step, which recomputes it) after anything that moves the sequence or changes its mode or timing,
+    /// and after a state load (<see cref="AfterStateLoad"/>).</summary>
+    [NonState] int _seqNextStep;
+
+    /// <summary>The sequencer at count <paramref name="c"/> (see <see cref="StepFrameCounter"/>).</summary>
+    void SequencerStep(int c)
+    {
         var t = _seqTiming;
-        if (c < t.Q1) return;
-        if (c == t.Q1 || c == t.Q2) FrameClock(now, false);
-        else if (c == t.H1) FrameClock(now, true);
-        else if (!_fiveStep)
+        if (c >= t.Q1)
         {
-            if (c == t.Flag) _frameIrq = true;
-            else if (c == t.H2) { _frameIrq = true; FrameClock(now, true); }
-            else if (c >= t.Wrap4)
+            long now = _nes.CycleCount;
+            if (c == t.Q1 || c == t.Q2) FrameClock(now, false);
+            else if (c == t.H1) FrameClock(now, true);
+            else if (!_fiveStep)
             {
-                // the third flag cycle follows the inhibit bit (AccuracyCoin "Frame Counter IRQ" I-L)
-                _frameIrq = !_irqInhibit;
-                _seqCycle = 0;
+                if (c == t.Flag) _frameIrq = true;
+                else if (c == t.H2) { _frameIrq = true; FrameClock(now, true); }
+                else if (c >= t.Wrap4)
+                {
+                    // the third flag cycle follows the inhibit bit (AccuracyCoin "Frame Counter IRQ" I-L)
+                    _frameIrq = !_irqInhibit;
+                    _seqCycle = 0;
+                }
             }
+            else if (c == t.H2Five) FrameClock(now, true);
+            else if (c >= t.Wrap5) _seqCycle = 0;
         }
-        else if (c == t.H2Five) FrameClock(now, true);
-        else if (c >= t.Wrap5) _seqCycle = 0;
+        _seqNextStep = NextStepAfter(_seqCycle, t);
+    }
+
+    /// <summary>The first step position of the current mode after count <paramref name="c"/> (the wrap position once past it).</summary>
+    int NextStepAfter(int c, SequencerTiming t)
+    {
+        if (c < t.Q1) return t.Q1;
+        if (c < t.H1) return t.H1;
+        if (c < t.Q2) return t.Q2;
+        if (_fiveStep) return c < t.H2Five ? t.H2Five : t.Wrap5;
+        if (c < t.Flag) return t.Flag;
+        return c < t.H2 ? t.H2 : t.Wrap4;
     }
 
     void FrameClock(long now, bool half)
@@ -408,12 +458,14 @@ public sealed partial class Apu
         _lastFrameClock = now;
         QuarterFrame();
         if (half) HalfFrame();
+        OutputsStale();
     }
 
     /// <summary>$4017 write (during the write cycle).</summary>
     void WriteFrameCounter(byte value)
     {
         _fiveStep = (value & 0x80) != 0;
+        _seqNextStep = 0;
         _irqInhibit = (value & 0x40) != 0;
         if (_irqInhibit) { _frameIrq = false; _frameIrqAck = false; }
         // the restart happens on an APU cycle boundary: 3 cycles after a write on a put (even) cycle, 4 after a get
@@ -469,7 +521,17 @@ public sealed partial class Apu
         _noise.Periods = pal ? NoisePeriodsPal : _oldApu ? NoisePeriodsOld : NoisePeriods;
         _dmcRates = pal ? DmcRatesPal : DmcRatesNtsc;
         _seqTiming = pal ? TimingPal : TimingNtsc;
+        _seqNextStep = 0;
         _ratio = ClockOf(region) / SampleRate;
+    }
+
+    /// <summary>After a state load: the per-cycle shortcuts (not state) go back to their safe values.</summary>
+    internal void AfterStateLoad()
+    {
+        _lengthWritePending = true;
+        OutputsStale();
+        _mixStale = true;
+        _seqNextStep = 0;
     }
 
     public void Reset(bool hard)
@@ -493,29 +555,44 @@ public sealed partial class Apu
         ResetFrameCounter(hard);
         if (hard) lock (_lock) { _ringHead = _ringCount = 0; }
         _acc = 0; _accN = 0; _phase = 0;
+        _mixStale = true;
     }
 
     // ---------------------------------------------------------------- per-cycle
     public void Step()
     {
         StepFrameCounter();
-        _p1.Len.EndOfCycle(); _p2.Len.EndOfCycle(); _tri.Len.EndOfCycle(); _noise.Len.EndOfCycle();
+        if (_lengthWritePending)
+        {
+            _lengthWritePending = false;
+            _p1.Len.EndOfCycle(); _p2.Len.EndOfCycle(); _tri.Len.EndOfCycle(); _noise.Len.EndOfCycle();
+            OutputsStale();
+        }
 
         // ---- channels
-        _p1.Tick(); _p2.Tick(); _tri.Tick(); _noise.Tick();
+        if (_p1.Tick() | _p2.Tick() | _tri.Tick() | _noise.Tick()) _mixStale = true;
         StepDmc();
 
         // ---- mix + downsample
-        if (_slowMix) MixTapped();
+        if (_slowMix) { MixTapped(); _mixStale = true; }
         else
         {
-            _acc += PulseTable[_p1.Out + _p2.Out] + TndTable[3 * _tri.Out + 2 * _noise.Out + _dmcLevel];
+            if (_mixStale)
+            {
+                _mixStale = false;
+                _mix = PulseTable[_p1.Out + _p2.Out] + TndTable[3 * _tri.Out + 2 * _noise.Out + _dmcLevel];
+            }
+            _acc += _mix;
             if (_exp != null) _acc += _exp.ExpansionAudio;
         }
         _accN++;
         _phase += 1.0;
         if (_phase >= _ratio) EmitSample();
     }
+
+    /// <summary>The pulse and noise outputs are recomputed at their next tick (see <see cref="Pulse.OutStale"/>): called whenever
+    /// a length counter, envelope, sweep or register they depend on may have changed.</summary>
+    void OutputsStale() => _p1.OutStale = _p2.OutStale = _noise.OutStale = true;
 
     /// <summary>Quarter-frame clock: envelopes and the triangle's linear counter.</summary>
     void QuarterFrame()
@@ -544,6 +621,7 @@ public sealed partial class Apu
         if (_dmcTimer == 0)
         {
             _dmcTimer = _dmcPeriod;
+            _mixStale = true; // the output unit may step the level
             _dmcReloadCycle = _nes.CycleCount;
             if (!_dmcSilence)
             {
@@ -626,6 +704,9 @@ public sealed partial class Apu
     /// <summary>$4000-$4013, $4015, $4017. Ignore other addresses.</summary>
     public void WriteRegister(ushort addr, byte value)
     {
+        if (addr < 0x4010) _lengthWritePending = true;
+        OutputsStale();
+        _mixStale = true; // $4011 sets the DMC level
         if (addr < 0x4004) { if (addr >= 0x4000) _p1.Write(addr & 3, value); }
         else if (addr < 0x4008) _p2.Write(addr & 3, value);
         else if (addr < 0x400C) _tri.Write(addr & 3, value);
@@ -706,14 +787,12 @@ public sealed partial class Apu
         _acc = 0; _accN = 0;
         double rate = SampleRate;
         _ratio = ClockOf(_nes.Region) / rate;
-        double dt = 1.0 / rate;
+        if (SampleRate != _filterRate) SetFilterRate();
 
         // first-order filters: HP 90 Hz, HP 440 Hz, LP 14 kHz
-        double a1 = HpAlpha(90.0, dt), a2 = HpAlpha(440.0, dt);
-        double y1 = a1 * (_hp1Y + x - _hp1X); _hp1X = x; _hp1Y = y1;
-        double y2 = a2 * (_hp2Y + y1 - _hp2X); _hp2X = y1; _hp2Y = y2;
-        double rc = 1.0 / (2 * Math.PI * 14000.0);
-        _lpY += dt / (rc + dt) * (y2 - _lpY);
+        double y1 = _hp1Alpha * (_hp1Y + x - _hp1X); _hp1X = x; _hp1Y = y1;
+        double y2 = _hp2Alpha * (_hp2Y + y1 - _hp2X); _hp2X = y1; _hp2Y = y2;
+        _lpY += _lpAlpha * (y2 - _lpY);
 
         float o = (float)(_lpY * 1.8); // full-scale mix is ~1.0 peak-to-peak after DC removal
         bool clipped = o > 1f || o < -1f;
@@ -730,6 +809,19 @@ public sealed partial class Apu
             _ring[(_ringHead + _ringCount) & (RingSize - 1)] = o;
             _ringCount++;
         }
+    }
+
+    /// <summary>Output filter coefficients for <see cref="_filterRate"/> (a cache of <see cref="SetFilterRate"/>, not state).</summary>
+    [NonState] int _filterRate;
+    [NonState] double _hp1Alpha, _hp2Alpha, _lpAlpha;
+
+    void SetFilterRate()
+    {
+        _filterRate = SampleRate;
+        double dt = 1.0 / SampleRate;
+        _hp1Alpha = HpAlpha(90.0, dt); _hp2Alpha = HpAlpha(440.0, dt);
+        double rc = 1.0 / (2 * Math.PI * 14000.0);
+        _lpAlpha = dt / (rc + dt);
     }
 
     static double HpAlpha(double fc, double dt)

@@ -27,6 +27,13 @@ public sealed class Mmc5Audio
 
     public bool Irq => _pcmIrqEnable && _pcmIrqFlag;
     public float Output;
+    /// <summary>Something <see cref="Output"/> depends on may have changed since <see cref="Clock"/> last computed it (a register
+    /// write, a PCM read, a frame clock, a sequencer step of a sounding pulse). Not state: set again after a state load
+    /// (<see cref="AfterStateLoad"/>).</summary>
+    [NonState] bool _outputStale = true;
+
+    /// <summary>After a state load: recompute the output on the next clock.</summary>
+    public void AfterStateLoad() => _outputStale = true;
 
     public void Reset()
     {
@@ -34,10 +41,12 @@ public sealed class Mmc5Audio
         Array.Clear(_len); Array.Clear(_envDiv); Array.Clear(_envCount);
         Array.Clear(_halt); Array.Clear(_const); Array.Clear(_enabled); Array.Clear(_envStart); Array.Clear(_pOut);
         _odd = false; _frameAcc = 0; _pcm = 0; _pcmRead = _pcmIrqEnable = _pcmIrqFlag = false; Output = 0;
+        _outputStale = true;
     }
 
     public void Write(ushort addr, byte v)
     {
+        _outputStale = true;
         if (addr == 0x5010) { _pcmRead = (v & 1) != 0; _pcmIrqEnable = (v & 0x80) != 0; return; }
         if (addr == 0x5011) { if (!_pcmRead) _pcm = v; return; }
         if (addr == 0x5015)
@@ -76,7 +85,7 @@ public sealed class Mmc5Audio
     public void CpuReadPcm(byte value)
     {
         if (!_pcmRead) return;
-        if (value == 0) _pcmIrqFlag = true; else _pcm = value;
+        if (value == 0) _pcmIrqFlag = true; else { _pcm = value; _outputStale = true; }
     }
 
     public void Clock()
@@ -92,10 +101,16 @@ public sealed class Mmc5Audio
         {
             for (int c = 0; c < 2; c++)
             {
-                if (_timer[c] == 0) { _timer[c] = _period[c]; _step[c] = (_step[c] + 1) & 7; }
+                if (_timer[c] == 0)
+                {
+                    _timer[c] = _period[c]; _step[c] = (_step[c] + 1) & 7;
+                    if (_len[c] > 0) _outputStale = true; // a silenced channel outputs 0 at every step
+                }
                 else _timer[c]--;
             }
         }
+        if (!_outputStale) return;
+        _outputStale = false;
         for (int c = 0; c < 2; c++)
             _pOut[c] = (_len[c] > 0 && ((Duties[_duty[c]] >> _step[c]) & 1) != 0) ? (_const[c] ? _vol[c] : _envCount[c]) : 0;
         Output = 0.00752f * (_pOut[0] + _pOut[1]) + 0.002f * _pcm;
@@ -103,6 +118,7 @@ public sealed class Mmc5Audio
 
     void ClockFrame()
     {
+        _outputStale = true;
         for (int c = 0; c < 2; c++)
         {
             if (_envStart[c]) { _envStart[c] = false; _envCount[c] = 15; _envDiv[c] = _vol[c]; }

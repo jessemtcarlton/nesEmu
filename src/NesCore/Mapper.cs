@@ -28,6 +28,10 @@ public abstract class Mapper
 
     public virtual void Reset(bool hard) { }
 
+    /// <summary>Called after a save state was loaded into the console: rebuild what the board keeps outside the state
+    /// ([NonState] shortcuts derived from saved fields).</summary>
+    public virtual void AfterStateLoad() { }
+
     /// <summary>CPU write to $4016 (controller strobe port); used by Vs. System boards (mapper 99) for bank switching.</summary>
     public virtual void Write4016(byte value) { }
 

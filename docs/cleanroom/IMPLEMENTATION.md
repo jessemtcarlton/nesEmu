@@ -50,6 +50,10 @@ the reset sequence (the letterless RP2A03 keeps it running). Length-counter regi
 cycle's `EndOfCycle`, after that cycle's frame step. A reload is dropped when the counter changed since the write, meaning a
 length clock just decremented it. The implicit DMC abort detects a completed fetch for a 1-byte, non-looping sample whose byte
 is needed at once. It reloads the shift register and the sample, then arms the existing explicit-disable path 3 cycles later.
+Two `[NonState]` shortcuts keep the per-cycle cost down without changing any result: the sequencer remembers the next count at
+which a step can happen (`_seqNextStep`, reset to 0, meaning "check now", whenever the count, mode or timing changes), and the
+four `EndOfCycle` calls run only in the cycle after a channel register write (`_lengthWritePending`). Both are set to their safe
+values after every state load (`Apu.AfterStateLoad`).
 
 **RAMBO-1 IRQ (`A12Mappers.cs`).** The counter has a clock source flag, a 4-cycle prescaler, a "leaving cycle mode" flag (the
 prescaler delivers one last clock before A12 mode takes over) and an IRQ delay countdown run from `CpuCycle` (1 cycle after a
