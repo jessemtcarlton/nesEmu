@@ -40,6 +40,7 @@ static partial class CoreTest
         Pacing();
         NesAdapter();
         GameBoyCore();
+        SuperNesCore();
         Console.WriteLine(_fail == 0 ? "coretest: all passed" : $"coretest: {_fail} FAILED");
         return _fail == 0 ? 0 : 1;
     }

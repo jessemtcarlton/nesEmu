@@ -68,6 +68,10 @@ public sealed partial class SnesPpu
         Vmain = 0x80; VmAddr = 0; M7Sel = 0;
         W12Sel = W34Sel = WObjSel = Wh0 = Wh1 = Wh2 = Wh3 = WbgLog = WobjLog = Tm = Ts = Tmw = Tsw = CgWSel = CgAdSub = 0;
         FixedR = FixedG = FixedB = 0;
+        _oamLatch = 0; _scrollPrev = _m7Prev = 0; _vramBuffer = 0; _cgHigh = false; _cgLatch = 0; CgAddr = 0;
+        M7A = M7B = M7C = M7D = M7X = M7Y = M7Hofs = M7Vofs = 0;
+        TimeOver = RangeOver = false; LatchedH = LatchedV = 0; _hLatchHigh = _vLatchHigh = _counterLatched = false;
+        _ppu1OpenBus = _ppu2OpenBus = 0;
     }
 
     /// <summary>Start of vertical blank: the OAM address is reloaded from OAMADD (unless in forced blank).</summary>

@@ -54,7 +54,8 @@ public sealed class SnesDsp
         {
             _env[v] = 0; _envMode[v] = Release; _konDelay[v] = 0; _out[v] = 0; _counter[v] = 0;
         }
-        _noise = 0x4000; _konPending = 0; _echoOffset = 0; _echoLength = 0; _firIndex = 0;
+        _noise = 0x4000; _konPending = 0; _konPhase = false; _sampleCounter = 0; OutL = OutR = 0;
+        Array.Clear(_addr); Array.Clear(_header); _echoOffset = 0; _echoLength = 0; _firIndex = 0;
         Array.Clear(_firL); Array.Clear(_firR); Array.Clear(_buf);
     }
 

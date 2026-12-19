@@ -173,7 +173,7 @@ public sealed partial class Snes : IConsoleCore
         void A(byte[] a) { foreach (byte b in a) B(b); }
         var c = Cpu;
         W(c.A); W(c.X); W(c.Y); W(c.S); W(c.D); W(c.PC); B(c.DBR); B(c.PBR); B(c.P); B(c.E ? (byte)1 : (byte)0);
-        W(_clock); W(_h); W(_v); B(_nmitimen);
+        W(_clock); W(_h); W(_v); B(_nmitimen); W(_pad[0]); W(_pad[1]); W(_joy[0]); W(_joy[1]);
         var s = Apu.Smp;
         B(s.A); B(s.X); B(s.Y); B(s.SP); B(s.Psw); W(s.PC); W(Apu.Cycles);
         A(_wram); A(_sram); A(Ppu.Vram); A(Ppu.Oam); A(Ppu.Cgram); A(Apu.Ram); A(Apu.Dsp.Regs);

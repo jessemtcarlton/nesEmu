@@ -47,7 +47,7 @@ public sealed partial class Snes : ICpuBus
 
     // CPU I/O
     byte _mdr;
-    byte _nmitimen, _wrmpya = 0xFF, _wrmpyb = 0xFF, _wrdivb = 0xFF, _memsel, _mdmaen, _hdmaen;
+    byte _nmitimen, _wrmpya = 0xFF, _wrmpyb = 0xFF, _wrdivb = 0xFF, _memsel, _hdmaen;
     internal byte Wrio = 0xFF;
     ushort _wrdiv = 0xFFFF, _htime = 0x1FF, _vtime = 0x1FF, _rddiv, _rdmpy;
     bool _nmiFlag, _irqFlag;
@@ -106,6 +106,9 @@ public sealed partial class Snes : ICpuBus
         Array.Fill(_wram, (byte)0x55);
         Array.Clear(Ppu.Vram); Array.Clear(Ppu.Oam); Array.Clear(Ppu.Cgram);
         Array.Clear(Apu.Ram);
+        // the 65C816 forces S into page 1 at reset and leaves the low byte as it was; at power on it is taken as $FF (some games
+        // never set S, and a low value would put their stack into the direct page they clear)
+        Cpu.S = 0x01FF;
         Reset();
     }
 
@@ -114,9 +117,10 @@ public sealed partial class Snes : ICpuBus
     {
         _clock = 0; _h = 0; _v = 0; Field = false; _lineLength = 1364; _evStage = 0; _nextEvent = 24;
         _mdr = 0; _nmitimen = 0; Wrio = 0xFF; _wrmpya = _wrmpyb = _wrdivb = 0xFF; _wrdiv = 0xFFFF;
-        _htime = _vtime = 0x1FF; _memsel = 0; _mdmaen = 0; _hdmaen = 0; _rddiv = _rdmpy = 0;
+        _htime = _vtime = 0x1FF; _memsel = 0; _hdmaen = 0; _rddiv = _rdmpy = 0;
         _nmiFlag = _irqFlag = false; InVblank = false; _wramAddr = 0;
-        _joyLatch = false; Array.Clear(_joy); Array.Clear(_shift);
+        _joyLatch = false; Array.Clear(_joy); Array.Clear(_shift); _autoJoyStart = _autoJoyEnd = 0; _frameDone = false;
+        _mdmaPending = 0;
         Array.Clear(_dma); Array.Fill(_dma, (byte)0xFF);
         Array.Clear(_hdmaDo); Array.Clear(_hdmaDone);
         Ppu.Reset();
@@ -133,11 +137,15 @@ public sealed partial class Snes : ICpuBus
         _joyPolled = false;
         while (!_frameDone)
         {
+            StepHook?.Invoke();
             Cpu.Step();
             if (_mdmaPending != 0) RunGpDma();
         }
         CatchUpApu();
     }
+
+    /// <summary>Diagnostics: called before every CPU instruction when set.</summary>
+    [NonState] public Action? StepHook;
 
     /// <summary>The last frame never read a joypad (lag frame).</summary>
     public bool LagFrame => !_joyPolled;
@@ -365,12 +373,16 @@ public sealed partial class Snes : ICpuBus
         Cart!.Write(addr, v);
     }
 
+    /// <summary>Diagnostics: called for every access to the sound ports (register, value, write) when set.</summary>
+    [NonState] public Action<int, byte, bool>? ApuPortLog;
+
     /// <summary>B bus ($21xx) read.</summary>
     byte ReadB(int reg)
     {
         if (reg is >= 0x40 and < 0x80)
         {
             CatchUpApu();
+            ApuPortLog?.Invoke(reg, Apu.PortOut[reg & 3], false);
             return Apu.PortOut[reg & 3];
         }
         if (reg == 0x80)
@@ -389,6 +401,7 @@ public sealed partial class Snes : ICpuBus
         else if (reg is >= 0x40 and < 0x80)
         {
             CatchUpApu();
+            ApuPortLog?.Invoke(reg, v, true);
             Apu.PortIn[reg & 3] = v;
         }
         else switch (reg)
@@ -407,14 +420,14 @@ public sealed partial class Snes : ICpuBus
             case 0x4016:
             {
                 _joyPolled = true;
-                byte v = (byte)((_mdr & 0xFC) | (_shift[0] & 1));
+                byte v = (byte)((_mdr & 0xFC) | (int)(_shift[0] & 1));
                 if (!_joyLatch) _shift[0] = _shift[0] >> 1 | 0x80000000;
                 return v;
             }
             case 0x4017:
             {
                 _joyPolled = true;
-                byte v = (byte)((_mdr & 0xE0) | 0x1C | (_shift[1] & 1));
+                byte v = (byte)((_mdr & 0xE0) | 0x1C | (int)(_shift[1] & 1));
                 if (!_joyLatch) _shift[1] = _shift[1] >> 1 | 0x80000000;
                 return v;
             }

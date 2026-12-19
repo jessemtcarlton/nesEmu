@@ -182,26 +182,74 @@ static partial class SnesTest
         int frames = 600;
         bool start = false;
         string? png = null;
+        int portLog = 0, trace = 0;
+        uint stopAt = uint.MaxValue, countPc = uint.MaxValue;
+        long hits = 0;
         for (int i = 2; i < a.Length; i++)
         {
             if (a[i] == "--frames") frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--start") start = true;
             else if (a[i] == "--png") png = a[++i];
+            else if (a[i] == "--count-pc") countPc = Convert.ToUInt32(a[++i], 16);
+            else if (a[i] == "--stop-at") stopAt = Convert.ToUInt32(a[++i], 16);
+            else if (a[i] == "--trace") trace = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
+            else if (a[i] == "--ports") portLog = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
         }
         var s = new Snes();
         s.Apu.DiscardOutput = true;
+        Console.WriteLine(SnesCartridge.DescribeHeaders(LoadRomFile(a[1])));
         try { s.Load(LoadRomFile(a[1])); }
         catch (Exception e) when (e is InvalidDataException or NotSupportedException) { Console.WriteLine($"not loaded: {e.Message}"); return 1; }
         var c = s.Cart!;
+        var ring = new string[Math.Max(trace, 1)];
+        long steps = 0;
+        if (trace > 0 || countPc != uint.MaxValue)
+            s.StepHook = () =>
+            {
+                var cpu = s.Cpu;
+                uint at = (uint)cpu.PBR << 16 | cpu.PC;
+                if (at == countPc) hits++;
+                if (at == stopAt)
+                {
+                    stopAt = uint.MaxValue;
+                    Console.WriteLine($"  -- reached {at:X6}, the instructions before it:");
+                    for (long k = Math.Max(0, steps - ring.Length); k < steps; k++) Console.WriteLine("  " + ring[k % ring.Length]);
+                }
+                ring[steps++ % ring.Length] = $"{at:X6} {s.PeekBus((int)at):X2} {s.PeekBus((int)at + 1):X2} {s.PeekBus((int)at + 2):X2} {s.PeekBus((int)at + 3):X2}  A={cpu.A:X4} X={cpu.X:X4} Y={cpu.Y:X4} S={cpu.S:X4} D={cpu.D:X4} DB={cpu.DBR:X2} P={cpu.P:X2}{(cpu.E ? " E" : "")}";
+            };
+        if (portLog > 0)
+        {
+            string last = "";
+            int repeat = 0;
+            s.ApuPortLog = (r, v, w) =>
+            {
+                if (portLog <= 0) return;
+                string line = $"{(w ? "W" : "R")} 21{r:X2} {v:X2} @ {s.Cpu.PBR:X2}:{s.Cpu.PC:X4} SPC {s.Apu.Smp.PC:X4}";
+                if (line == last) { repeat++; return; }
+                if (repeat > 0) Console.WriteLine($"    (x{repeat})");
+                repeat = 0; last = line; portLog--;
+                Console.WriteLine("    " + line);
+            };
+        }
         Console.WriteLine($"{c.Title} | {c.Mapping} header {c.HeaderOffset:X} | {c.Rom.Length / 1024} KiB ROM, {c.Sram.Length / 1024} KiB RAM{(c.HasBattery ? " battery" : "")} | {(c.FastRom ? "FastROM" : "SlowROM")} | {s.RegionName} {s.FrameRate:F4} Hz");
         var sw = Stopwatch.StartNew();
         for (int f = 1; f <= frames; f++)
         {
             if (start) s.SetButtons(0, (ushort)(f % 120 is >= 100 and < 106 ? 0x0008 : f % 120 is >= 60 and < 66 ? 0x0100 : 0));
             s.RunFrame();
-            if (f % 60 == 0) Console.WriteLine($"  frame {f}: {s.FrameWidth}x{s.FrameHeight} hash {FrameHash(s):X8} colours {DistinctColors(s, 256)} PC {s.Cpu.PBR:X2}:{s.Cpu.PC:X4} SPC {s.Apu.Smp.PC:X4}");
+            if (f % 60 == 0) Console.WriteLine($"  frame {f}: hits {hits} {s.FrameWidth}x{s.FrameHeight} hash {FrameHash(s):X8} colours {DistinctColors(s, 256)} PC {s.Cpu.PBR:X2}:{s.Cpu.PC:X4} SPC {s.Apu.Smp.PC:X4}");
         }
         Console.WriteLine($"{frames} frames in {sw.Elapsed.TotalSeconds:F2} s = {frames / sw.Elapsed.TotalSeconds:F0} fps headless");
+        if (trace > 0)
+            for (long k = Math.Max(0, steps - ring.Length); k < steps; k++) Console.WriteLine("  " + ring[k % ring.Length]);
+        uint pc = (uint)s.Cpu.PBR << 16 | s.Cpu.PC;
+        Console.Write($"A={s.Cpu.A:X4} X={s.Cpu.X:X4} Y={s.Cpu.Y:X4} S={s.Cpu.S:X4} D={s.Cpu.D:X4} DBR={s.Cpu.DBR:X2} P={s.Cpu.P:X2} E={s.Cpu.E} bytes at PC-16:");
+        for (int i = -16; i < 16; i++) Console.Write($" {s.PeekBus((int)(pc + i)):X2}");
+        Console.WriteLine();
+        Console.Write("direct page:");
+        for (int i = 0; i < 0x100; i++) Console.Write($"{(i % 32 == 0 ? "\n  " : " ")}{s.PeekBus(s.Cpu.D + i):X2}");
+        Console.WriteLine();
+        Console.WriteLine($"APU ports out {s.Apu.PortOut[0]:X2} {s.Apu.PortOut[1]:X2} {s.Apu.PortOut[2]:X2} {s.Apu.PortOut[3]:X2} in {s.Apu.PortIn[0]:X2} {s.Apu.PortIn[1]:X2} {s.Apu.PortIn[2]:X2} {s.Apu.PortIn[3]:X2}");
         if (png != null) PaletteTest.WritePng(s.FrameBuffer, s.FrameWidth, s.FrameHeight, png);
         return 0;
     }

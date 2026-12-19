@@ -114,6 +114,20 @@ public sealed class SnesCartridge
         return cart;
     }
 
+    /// <summary>Diagnostics: the score of each header location of a ROM image (copier header removed first).</summary>
+    public static string DescribeHeaders(byte[] file)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        byte[] rom = (file.Length & 0x3FF) == 0x200 ? file.AsSpan(0x200).ToArray() : file;
+        var sb = new StringBuilder();
+        foreach (var (off, map) in new[] { (0x7FC0, SnesMapping.LoRom), (0xFFC0, SnesMapping.HiRom), (0x40FFC0, SnesMapping.ExHiRom) })
+        {
+            if (off + 0x40 > rom.Length) continue;
+            sb.Append(System.Globalization.CultureInfo.InvariantCulture, $"{map} {Score(rom, off, map)} \"{TitleAt(rom, off)}\" mode {rom[off + 0x15]:X2} chip {rom[off + 0x16]:X2}; ");
+        }
+        return sb.ToString();
+    }
+
     /// <summary>The chip the header asks for (chipset byte at FFD6, sub-type at FFBF, map mode at FFD5).</summary>
     public static SnesChip DetectChip(byte[] rom, int h)
     {

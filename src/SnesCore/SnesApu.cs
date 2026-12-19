@@ -38,7 +38,7 @@ public sealed class SnesApu : ISpcBus
     /// <summary>Ports written by the SPC700, read by the main CPU.</summary>
     public readonly byte[] PortOut = new byte[4];
 
-    byte _control = 0xB0, _dspAddr, _test = 0x0A;
+    byte _control = 0xB0, _dspAddr;
     readonly byte[] _timerTarget = new byte[3];
     readonly byte[] _timerStage = new byte[3];
     readonly byte[] _timerOut = new byte[3];
@@ -69,10 +69,12 @@ public sealed class SnesApu : ISpcBus
     /// <summary>Power on: RAM keeps its (undefined) content, registers to their reset values, the boot program runs.</summary>
     public void Reset()
     {
-        _control = 0xB0; _dspAddr = 0; _test = 0x0A;
+        _control = 0xB0; _dspAddr = 0;
         Array.Clear(PortIn); Array.Clear(PortOut);
         Array.Clear(_timerTarget); Array.Clear(_timerStage); Array.Clear(_timerOut);
         _dspDiv = 0;
+        Cycles = 0;
+        _resample = 0; _accL = _accR = 0; _accN = 0;
         Dsp.Reset();
         Smp.Reset();
     }
@@ -145,7 +147,7 @@ public sealed class SnesApu : ISpcBus
         {
             switch (a)
             {
-                case 0xF0: _test = v; break;
+                case 0xF0: break; // TEST: the speed and RAM settings are left at their normal values
                 case 0xF1:
                     for (int t = 0; t < 3; t++)
                         if ((v >> t & 1) != 0 && (_control >> t & 1) == 0) { _timerStage[t] = 0; _timerOut[t] = 0; }

@@ -25,7 +25,6 @@ public sealed partial class SnesPpu
     [NonState] readonly int[] _range = new int[32];
     [NonState] readonly byte[] _rowPix = new byte[8];
     [NonState] readonly byte[] _chan = new byte[16 * 32];
-    [NonState] readonly ushort[] _mainColor = new ushort[512], _subColor = new ushort[512];
 
     static readonly byte[] ObjW = [8, 8, 8, 16, 16, 32, 16, 16, 16, 32, 64, 32, 64, 64, 32, 32];
     static readonly byte[] ObjH = [8, 8, 8, 16, 16, 32, 32, 32, 16, 32, 64, 32, 64, 64, 64, 32];
