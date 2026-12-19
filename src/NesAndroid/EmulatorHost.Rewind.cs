@@ -17,7 +17,7 @@ public sealed unsafe partial class EmulatorHost
     void RewindCapture()
     {
         if (!RewindEnabled || Hardcore) { _rewind = null; return; }
-        (_rewind ??= new RewindBuffer(30, 1, 32L * 1024 * 1024)).Capture(Nes);
+        (_rewind ??= new RewindBuffer(30, 1, 32L * 1024 * 1024)).Capture(_core);
     }
 
     /// <summary>If the rewind button is held, steps back one frame and returns true (caller skips normal emulation).</summary>
@@ -27,7 +27,7 @@ public sealed unsafe partial class EmulatorHost
         {
             // false = at oldest snapshot: keep showing it (silent). Otherwise the APU holds the re-rendered frame's sound, which
             // the loop plays reversed: the rewind sound (EmulatorHost.cs)
-            if (!_rewind.StepBack(Nes, keepAudio: true)) Nes.Apu.ClearAudioBuffer();
+            if (!_rewind.StepBack(_core, keepAudio: true)) _core.ClearAudio();
             IsRewinding = _wasRewinding = true;
             return true;
         }

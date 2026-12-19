@@ -14,6 +14,8 @@ public enum TvFrameStyle { None = 0, WoodConsole = 1, SilverPortable = 2, BlackT
 public enum CrtMask { ApertureGrille = 0, SlotMask = 1, ShadowMask = 2 }
 /// <summary>The CRT filter's mask setting: Auto follows the TV frame's era (<see cref="DisplayGeometry.CrtMaskOf"/>), the others force one.</summary>
 public enum CrtMaskChoice { Auto = 0, ApertureGrille = 1, SlotMask = 2, ShadowMask = 3, None = 4 }
+/// <summary>The four shades of a monochrome Game Boy picture (the Color's colours come from the game).</summary>
+public enum GameBoyPalette { Greyscale = 0, ClassicGreen = 1 }
 
 /// <summary>User-facing display settings (shared by desktop and Android). Treat instances as immutable once handed to a renderer: Clone, edit, replace.</summary>
 public sealed class DisplayOptions
@@ -38,12 +40,43 @@ public sealed class DisplayOptions
     /// <summary>TV frame: the glass over the picture (reflections, the inner shadow along the rim). Off = the picture's pixels
     /// untouched inside the opening; the rim around it stays.</summary>
     public bool TvGlass { get; set; } = true;
+    /// <summary>Shades of monochrome Game Boy games (on the original Game Boy model; Color games and the Color's compatibility
+    /// mode have their own colours).</summary>
+    public GameBoyPalette GameBoyPalette { get; set; } = GameBoyPalette.Greyscale;
     public int CropTop { get; set; }
     public int CropBottom { get; set; }
     public int CropLeft { get; set; }
     public int CropRight { get; set; }
 
     public const int MaxCrop = 16;
+
+    /// <summary>
+    /// Size of the console's picture (not a setting: the host's <see cref="ForSource"/> sets it). Every frame buffer the renderers
+    /// get is 256x240 with rows of 256 pixels; a smaller console picture (the Game Boy's 160x144) sits in its top-left corner, so
+    /// the crop rectangle (<see cref="CropLeft"/>, <see cref="CroppedWidth"/>...) is what tells a renderer which part to show.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore] public int SourceWidth { get; set; } = Ppu.Width;
+    [System.Text.Json.Serialization.JsonIgnore] public int SourceHeight { get; set; } = Ppu.Height;
+    /// <summary>The picture is the NES's 256x240 (NES-only parts apply: crop, 8:7 pixels, NTSC composite filter).</summary>
+    public bool NesSource => SourceWidth == Ppu.Width && SourceHeight == Ppu.Height;
+
+    /// <summary>
+    /// These options for a console picture of <paramref name="width"/> x <paramref name="height"/> (top-left of the 256x240 frame).
+    /// The NES size returns this instance. Another size gets a copy without crop, with square pixels instead of the NES's 8:7 or
+    /// its 4:3 TV stretch (a Game Boy's LCD is 10:9), and the nearest filter instead of the NES composite one (it decodes NES
+    /// palette indices).
+    /// </summary>
+    public DisplayOptions ForSource(int width, int height)
+    {
+        if (width == Ppu.Width && height == Ppu.Height && NesSource) return this;
+        var o = Clone();
+        o.SourceWidth = Math.Clamp(width, 1, Ppu.Width); o.SourceHeight = Math.Clamp(height, 1, Ppu.Height);
+        if (o.NesSource) return o;
+        o.CropTop = o.CropBottom = o.CropLeft = o.CropRight = 0;
+        o.Aspect = AspectMode.Square;
+        if (o.Filter == FilterMode.Ntsc) o.Filter = FilterMode.Nearest;
+        return o;
+    }
 
     public DisplayOptions Clone() => (DisplayOptions)MemberwiseClone();
 
@@ -54,6 +87,7 @@ public sealed class DisplayOptions
         Filter = Enum.IsDefined(Filter) ? Filter : FilterMode.Nearest;
         TvFrame = Enum.IsDefined(TvFrame) ? TvFrame : TvFrameStyle.None;
         CrtMaskType = Enum.IsDefined(CrtMaskType) ? CrtMaskType : CrtMaskChoice.Auto;
+        GameBoyPalette = Enum.IsDefined(GameBoyPalette) ? GameBoyPalette : GameBoyPalette.Greyscale;
         ScanlineStrength = Math.Clamp(ScanlineStrength, 0, 100);
         CrtBloom = Math.Clamp(CrtBloom, 0, 100);
         CrtMaskStrength = Math.Clamp(CrtMaskStrength, 0, 100);
@@ -62,15 +96,15 @@ public sealed class DisplayOptions
         return this;
     }
 
-    public int CroppedWidth => Ppu.Width - CropLeft - CropRight;
-    public int CroppedHeight => Ppu.Height - CropTop - CropBottom;
+    public int CroppedWidth => SourceWidth - CropLeft - CropRight;
+    public int CroppedHeight => SourceHeight - CropTop - CropBottom;
 
     /// <summary>The TV frame drawn: <see cref="TvFrame"/>, whatever the filter (renderers ask this one).</summary>
     public TvFrameStyle ActiveTvFrame => TvFrame;
 
     /// <summary>Compact "key=value;..." form (Android SharedPreferences).</summary>
     public string Serialize() => string.Create(CultureInfo.InvariantCulture,
-        $"a={(int)Aspect};i={(IntegerScaling ? 1 : 0)};f={(int)Filter};s={ScanlineStrength};t={CropTop};b={CropBottom};l={CropLeft};r={CropRight};m={(NtscMergeFields ? 1 : 0)};c={(CrtCurvature ? 1 : 0)};v={(int)TvFrame};g={(TvGlass ? 1 : 0)};cb={CrtBloom};cm={CrtMaskStrength};ct={(int)CrtMaskType}");
+        $"a={(int)Aspect};i={(IntegerScaling ? 1 : 0)};f={(int)Filter};s={ScanlineStrength};t={CropTop};b={CropBottom};l={CropLeft};r={CropRight};m={(NtscMergeFields ? 1 : 0)};c={(CrtCurvature ? 1 : 0)};v={(int)TvFrame};g={(TvGlass ? 1 : 0)};cb={CrtBloom};cm={CrtMaskStrength};ct={(int)CrtMaskType};gp={(int)GameBoyPalette}");
 
     public static DisplayOptions Parse(string? s, DisplayOptions defaults)
     {
@@ -97,6 +131,7 @@ public sealed class DisplayOptions
                 case "cb": o.CrtBloom = v; break;
                 case "cm": o.CrtMaskStrength = v; break;
                 case "ct": o.CrtMaskType = (CrtMaskChoice)v; break;
+                case "gp": o.GameBoyPalette = (GameBoyPalette)v; break;
             }
         }
         return o.Normalize();
@@ -112,11 +147,11 @@ public readonly record struct IntRect(int X, int Y, int W, int H)
 /// <summary>Where the NES image goes inside a view. This is the single source of truth for drawing AND for mapping pointer coordinates back to NES pixels.</summary>
 public static class DisplayGeometry
 {
-    /// <summary>Width of one NES pixel relative to its height.</summary>
+    /// <summary>Width of one console pixel relative to its height.</summary>
     public static double PixelAspect(DisplayOptions o) => o.Aspect switch
     {
         AspectMode.Ntsc87 => 8.0 / 7.0,
-        AspectMode.Stretch43 => 4.0 / 3.0 * Ppu.Height / Ppu.Width, // 1.25: the full 256x240 frame fills 4:3
+        AspectMode.Stretch43 => 4.0 / 3.0 * o.SourceHeight / o.SourceWidth, // NES 1.25: the full 256x240 frame fills 4:3
         _ => 1.0,
     };
 

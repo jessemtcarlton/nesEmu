@@ -54,7 +54,7 @@ public partial class MainActivity
                     RunOnUiThread(() => { Store.Edit()!.Remove(PrefRaToken)!.Apply(); Toast.MakeText(this, "RetroAchievements: please log in again (" + ex.Message + ")", ToastLength.Long)!.Show(); });
                 }
                 catch { /* offline: unlocks wait in the queue */ }
-                if (session.IsLoggedIn && _host.Nes.Cart?.Image is { } img && session.GameId == 0) _ = session.LoadGameAsync(img);
+                if (session.IsLoggedIn && _host.GameImage is { } img && session.GameId == 0) _ = session.LoadGameAsync(img, _host.RunningSystem);
             });
     }
 
@@ -112,7 +112,7 @@ public partial class MainActivity
                 Store.Edit()!.PutString(PrefRaUser, s.User)!.PutString(PrefRaToken, s.Token)!.Apply();
                 pass.Text = "";
                 dlg.Dismiss();
-                if (_host.Nes.Cart?.Image is { } img) _ = s.LoadGameAsync(img);
+                if (_host.GameImage is { } img) _ = s.LoadGameAsync(img, _host.RunningSystem);
                 RefreshPanel();
             }
             catch (Exception ex) { note.Text = "Login failed: " + ex.Message; ok.Enabled = true; }

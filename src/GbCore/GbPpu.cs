@@ -115,6 +115,13 @@ public sealed partial class GbPpu
         _line = _dot = 0; _ly = 0; _cmpLy = 0; _statMode = 0; _statLine = false; _lycEqual = false;
         _firstLine = false; _blankFrame = false; _inTransfer = false;
         _winLine = 0; _wyMatched = false; _objCount = 0;
+        // the rest of the line machinery, so a power cycle starts exactly like a fresh console
+        _objDone = 0; _bgCount = _bgHead = _objHead = 0; _fetchStep = _warmup = _fetchTileX = 0;
+        _fetchTile = _fetchAttr = _fetchLo = _fetchHi = 0; _discard = _cx = _x = _stall = 0; _stallObj = -1;
+        _inWindow = false; _winRow = 0; _lastObjTile = 0; _fetchRow = 0;
+        _lcdHead = _lcdCount = 0; _glitchBgp = _glitchObp0 = _glitchObp1 = -1;
+        Array.Clear(_objIndex); Array.Clear(_objX); Array.Clear(_objY); Array.Clear(_bgFifo); Array.Clear(_objFifo); Array.Clear(_objFifoIndex);
+        Array.Clear(_lcdBg); Array.Clear(_lcdOb); Array.Clear(_lcdX); Array.Clear(_lcdDue);
         Array.Fill(_back, White);
         Array.Fill(FrameBuffer, White);
     }

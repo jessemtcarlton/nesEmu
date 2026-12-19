@@ -350,6 +350,48 @@ public sealed class WatchList
         for (int k = 0; k < b.Length; k++) nes.Poke((ushort)((e.Address + k) & 0xFFFF), b[k]);
     }
 
+    /// <summary>Current value of an entry on any core: the NES as above, other cores through their CPU address space
+    /// (<see cref="Systems.MemoryKind.Bus"/>, side-effect free).</summary>
+    public static long Read(Systems.IConsoleCore core, WatchEntry e)
+    {
+        ArgumentNullException.ThrowIfNull(core);
+        ArgumentNullException.ThrowIfNull(e);
+        if (core is Nes nes) return Read(nes, e);
+        var bus = Systems.ConsoleCoreExtensions.FindMemory(core, Systems.MemoryKind.Bus);
+        var b = new byte[e.Format.Size];
+        for (int k = 0; k < b.Length; k++) b[k] = bus?.Peek((e.Address + k) & 0xFFFF) ?? 0;
+        return e.Format.Decode(b, 0);
+    }
+
+    /// <summary>Writes a value on any core (RAM only, no side effects: the CPU address space's poke).</summary>
+    public static void Poke(Systems.IConsoleCore core, WatchEntry e, long value)
+    {
+        ArgumentNullException.ThrowIfNull(core);
+        ArgumentNullException.ThrowIfNull(e);
+        if (core is Nes nes) { Poke(nes, e, value); return; }
+        var bus = Systems.ConsoleCoreExtensions.FindMemory(core, Systems.MemoryKind.Bus);
+        var b = e.Format.Encode(value);
+        for (int k = 0; k < b.Length; k++) bus?.Poke((e.Address + k) & 0xFFFF, b[k]);
+    }
+
+    /// <summary>Freezes / unfreezes on any core (see <see cref="SetFrozen(Nes, WatchEntry, bool, long?)"/>).</summary>
+    public void SetFrozen(Systems.IConsoleCore core, WatchEntry e, bool frozen, long? value = null)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        if (frozen) e.FrozenValue = value ?? Read(core, e);
+        if (e.FrozenValue == RamFormat.Invalid) e.FrozenValue = 0;
+        e.Frozen = frozen;
+        Changed();
+    }
+
+    /// <summary>Re-writes every frozen value on a core that is not the NES (the host calls it before each frame; the NES does it
+    /// itself in <see cref="Nes.RunFrame"/>). Not while <paramref name="suspended"/> (netplay).</summary>
+    public void ApplyTo(Systems.IConsoleCore core, bool suspended)
+    {
+        if (suspended || core is Nes) return;
+        foreach (var e in _frozen) Poke(core, e, e.FrozenValue);
+    }
+
     /// <summary>Re-writes every frozen value (called at frame start).</summary>
     internal void Apply(Nes nes)
     {

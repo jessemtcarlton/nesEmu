@@ -17,6 +17,8 @@ public sealed class LibrarySettings
     public bool Descending { get; set; }
     public int Region { get; set; }
     public int Mapper { get; set; } = -1;
+    /// <summary>System filter: a NesCore.Systems.ConsoleSystem value, -1 = all systems.</summary>
+    public int System { get; set; } = -1;
     public int[]? Bounds { get; set; }
     /// <summary>Download cover pictures from libretro-thumbnails (GitHub) for the preview (off by default; only game names are sent).</summary>
     public bool BoxArt { get; set; }

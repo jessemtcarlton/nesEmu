@@ -16,10 +16,10 @@ public sealed partial class EmulatorHost
             // hardcore switched on mid-game: start the game over (and drop the rewind history / movie state with it)
             lock (EmuLock)
             {
-                if (!Nes.IsLoaded) return;
+                if (!_core.IsLoaded) return;
                 StopMovieLocked();
                 Tas?.Stop(Nes); Tas = null;
-                Nes.PowerOn();
+                _core.PowerOn();
                 ResetRewind();
                 session.Reset();
             }
@@ -46,17 +46,17 @@ public sealed partial class EmulatorHost
         if (a == null) return;
         // movie playback / the TAS editor replay recorded input: nothing they do may unlock anything
         if (tasOrPlayback) return;
-        a.DoFrame(Nes);
+        a.DoFrame(_core);
     }
 
     /// <summary>A ROM was loaded: hash it and fetch its achievement set (network work runs in the background).</summary>
     void AchievementsRomLoaded()
     {
         var a = Achievements;
-        var img = Nes.Cart?.Image;
+        var img = GbActive ? _gbImage : Nes.Cart?.Image;
         if (a == null) return;
         if (img == null) { a.UnloadGame(); return; }
-        _ = a.LoadGameAsync(img);
+        _ = a.LoadGameAsync(img, _core.System);
     }
 
     // ------------------------------------------------------------------ on-screen popups

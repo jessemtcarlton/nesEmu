@@ -66,7 +66,7 @@ public sealed partial class MainForm
         view.DropDownItems.Add(aspect);
         view.DropDownItems.Add(filter);
         view.DropDownItems.Add(tvFrame);
-        view.DropDownItems.Add(new ToolStripMenuItem("&Display settings (overscan, scanlines)...", null, (_, _) => ShowDisplayDialog()));
+        view.DropDownItems.Add(new ToolStripMenuItem("&Display settings (overscan, scanlines, Game Boy colours)...", null, (_, _) => ShowDisplayDialog()));
         _fullscreenItem.Click += (_, _) => ToggleFullscreen();
         view.DropDownItems.Add(_fullscreenItem);
         var rend = new ToolStripMenuItem("&Renderer");
@@ -161,6 +161,7 @@ public sealed partial class MainForm
     {
         _display.Options = o;
         _settings.Display = o;
+        Host.SetGbPalette(o.GameBoyPalette == GameBoyPalette.ClassicGreen);
         RefreshDisplayChecks();
         if (!_fullscreen) ApplyScale(_settings.Scale);
         _display.Invalidate();
@@ -171,10 +172,19 @@ public sealed partial class MainForm
 
     Size ScaledClientSize(int s)
     {
-        var o = _display.Options;
+        var o = _display.DrawnOptions; // the running console's picture size (the Game Boy's is smaller)
         int w = (int)Math.Round(o.CroppedWidth * DisplayGeometry.PixelAspect(o) * s), h = o.CroppedHeight * s;
         (w, h) = TvFrame.ViewSizeFor(o.ActiveTvFrame, w, h); // room for the TV set around the picture
+        w = Math.Max(w, MenuWidth()); // a small picture (Game Boy) must not push menus into the overflow
         return new Size(w, h + _menu.Height + _statusBar.Height);
+    }
+
+    /// <summary>Width the visible top-level menus need side by side.</summary>
+    int MenuWidth()
+    {
+        int w = _menu.Padding.Horizontal;
+        foreach (ToolStripItem it in _menu.Items) if (it.Available) w += it.GetPreferredSize(Size.Empty).Width + it.Margin.Horizontal;
+        return w;
     }
 
     void ShowDisplayDialog()
@@ -280,9 +290,8 @@ public sealed partial class MainForm
                 PngWriter.Save(path, hdpx, hw, hh); // HD pack picture at the pack's resolution
             else
             {
-                var px = _display.CaptureRaw();
-                int w = NesCore.Ppu.Width, h = NesCore.Ppu.Height;
-                if (_settings.LuaScreenshotOverlay) px = _display.ApplyOverlay(px, ref w, ref h, false);
+                var px = _display.CaptureRaw(out int w, out int h);
+                if (_settings.LuaScreenshotOverlay && Host.NesActive) px = _display.ApplyOverlay(px, ref w, ref h, false);
                 PngWriter.Save(path, px, w, h);
             }
             _statusLabel.Text = "Screenshot saved: " + path;

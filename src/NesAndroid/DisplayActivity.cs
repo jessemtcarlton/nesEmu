@@ -27,7 +27,8 @@ public static class DisplayPrefs
         c.GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutString(Key, o.Serialize())!.Apply();
 }
 
-/// <summary>Aspect ratio, integer scaling, overscan crop, filter and scanline strength. Every change is saved immediately; MainActivity reloads on resume.</summary>
+/// <summary>Aspect ratio, integer scaling, overscan crop, filter, scanline strength and the monochrome Game Boy colours. Every
+/// change is saved immediately; MainActivity reloads on resume.</summary>
 [Activity(Label = "Display", Theme = "@style/BeamRacer",
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize |
                            ConfigChanges.ScreenLayout | ConfigChanges.KeyboardHidden | ConfigChanges.Keyboard |
@@ -103,6 +104,9 @@ public class DisplayActivity : Activity
         AddHeader(list, "CRT phosphor mask (Auto: the TV frame's era)");
         AddChoice(list, new[] { "Auto", "Aperture grille", "Slot" }, () => (int)_o.CrtMaskType, i => _o.CrtMaskType = (CrtMaskChoice)i);
         AddChoice(list, new[] { "Dot (shadow mask)", "None" }, () => (int)_o.CrtMaskType - 3, i => _o.CrtMaskType = (CrtMaskChoice)(i + 3));
+
+        AddHeader(list, "Game Boy colours");
+        AddChoice(list, new[] { "Greyscale", "Classic green" }, () => (int)_o.GameBoyPalette, i => _o.GameBoyPalette = (GameBoyPalette)i);
 
         AddHeader(list, "Renderer and timing");
         var gl = UiUtil.Btn(this, "");

@@ -19,6 +19,13 @@ public sealed class GbTimer
 
     public GbTimer(GameBoy gb) { _gb = gb; }
 
+    /// <summary>Power on: counter and registers cleared, TAC's unused bits set, nothing pending.</summary>
+    public void Reset()
+    {
+        Counter = 0; Tima = 0; Tma = 0; Tac = 0xF8;
+        _overflow = _reloading = false;
+    }
+
     /// <summary>Counter bit selected by TAC bits 1-0: 4096, 262144, 65536, 16384 Hz at normal speed.</summary>
     static int SelectedBit(byte tac) => (tac & 3) switch { 0 => 9, 1 => 3, 2 => 5, _ => 7 };
 

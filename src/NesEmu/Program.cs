@@ -3,7 +3,7 @@ using System.Globalization;
 
 namespace NesEmu;
 
-static class Program
+static partial class Program
 {
     [STAThread]
     static int Main(string[] args)
@@ -15,7 +15,7 @@ static class Program
         Application.ThreadException += (_, e) => ShowFatal(e.Exception);
         if (args.Length > 0 && args[0] == "--hdrtest") return HdrTest();
 
-        string? selfTest = null, outDir = null, rom = null, display = null, npHost = null, npJoin = null, lua = null, hdPack = null;
+        string? selfTest = null, outDir = null, rom = null, display = null, npHost = null, npJoin = null, lua = null, hdPack = null, gbRom = null;
         int npFrames = 600;
         double pacingSecs = 0;
         string? renderer = null, sync = null, hdr = null;
@@ -25,6 +25,7 @@ static class Program
             else if (args[i] == "--display" && i + 1 < args.Length) display = args[++i];
             else if (args[i] == "--lua" && i + 1 < args.Length) lua = args[++i];
             else if (args[i] == "--hdpack" && i + 1 < args.Length) hdPack = args[++i];
+            else if (args[i] == "--gbrom" && i + 1 < args.Length) gbRom = args[++i];
             else if (args[i] == "--out" && i + 1 < args.Length) outDir = args[++i];
             else if (args[i] == "--netplay-host" && i + 1 < args.Length) npHost = args[++i];
             else if (args[i] == "--netplay-join" && i + 1 < args.Length) npJoin = args[++i];
@@ -51,7 +52,7 @@ static class Program
 
         if ((npHost != null || npJoin != null) && rom != null) return NetplaySmoke(form, host, rom, npHost, npJoin, npFrames, outDir ?? ".");
         if (pacingSecs > 0 && rom != null) return PacingTest(form, host, rom, pacingSecs);
-        if (selfTest != null) return SelfTest(form, host, selfTest, outDir ?? ".", lua, hdPack);
+        if (selfTest != null) return SelfTest(form, host, selfTest, outDir ?? ".", lua, hdPack, gbRom);
 
         if (Settings.LoadError is string settingsError)
             form.Shown += (_, _) => MessageBox.Show(form, settingsError, "BeamRacer settings", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -733,10 +734,10 @@ static class Program
         finally { _selftestErrors = null; }
     }
 
-    static int SelfTest(MainForm form, EmulatorHost host, string rom, string outDir, string? lua = null, string? hdPack = null)
+    static int SelfTest(MainForm form, EmulatorHost host, string rom, string outDir, string? lua = null, string? hdPack = null, string? gbRom = null)
     {
         Directory.CreateDirectory(outDir);
-        new Thread(() => { Thread.Sleep(90000); Console.Error.WriteLine("selftest: hard timeout"); Environment.Exit(3); }) { IsBackground = true }.Start();
+        new Thread(() => { Thread.Sleep(120000); Console.Error.WriteLine("selftest: hard timeout"); Environment.Exit(3); }) { IsBackground = true }.Start();
         form.Show();
         host.SpeedPercent = 0;
         Pump(100);
@@ -829,6 +830,7 @@ static class Program
         if (ControllersTest(form, host, Shot) is int ctlFail and > 0) return ctlFail;
         if (NsfPlayerTest(form, host, rom, outDir, Shot) is int nsfFail and > 0) return nsfFail;
         if (LuaEditorTest(form, host, outDir) is int luaFail and > 0) return luaFail;
+        if (GameBoySelfTest(form, host, outDir, gbRom, Shot) is int gbFail and > 0) return gbFail; // Program.GameBoy.cs
         Console.WriteLine($"selftest ok: frames={host.FramesRun} out={outDir}");
         form.Close();
         return 0;

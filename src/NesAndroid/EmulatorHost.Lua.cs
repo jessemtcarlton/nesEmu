@@ -37,7 +37,7 @@ public sealed unsafe partial class EmulatorHost
         {
             _h.ResetRewind();
             _h.Achievements?.OnStateLoaded();
-            _h.Nes.Apu.ReadSamples(_h._sampleBuf); // drop stale audio
+            _h._core.ReadSamples(_h._sampleBuf); // drop stale audio
             _h._redraw = true;
         }
         // ---- Mesen extras (debugger, rewind, keyboard / mouse, data folder)

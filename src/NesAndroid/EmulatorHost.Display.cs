@@ -9,8 +9,11 @@ namespace NesAndroid;
 /// <summary>Display options (aspect, integer scale, crop, filters) for the Android renderer.</summary>
 public sealed unsafe partial class EmulatorHost
 {
-    /// <summary>Current options. Replace the instance (never mutate) via <see cref="ApplyDisplay"/>.</summary>
+    /// <summary>The options as drawn: <see cref="UserDisplay"/> for the running console's picture (the Game Boy's 160x144 has no
+    /// crop, square pixels and no NTSC filter; see <see cref="DisplayOptions.ForSource"/>). Replaced whole, never mutated.</summary>
     public volatile DisplayOptions Display = DisplayPrefs.Default;
+    /// <summary>The user's options (Display settings). Set via <see cref="ApplyDisplay"/>.</summary>
+    public DisplayOptions UserDisplay { get; private set; } = DisplayPrefs.Default;
 
     readonly FrameFilter _filter = new();
     Bitmap? _ntscBmp;
@@ -29,9 +32,12 @@ public sealed unsafe partial class EmulatorHost
 
     public void ApplyDisplay(DisplayOptions o)
     {
-        Display = o;
+        UserDisplay = o;
+        var (w, h) = FrameSource;
+        Display = o = o.ForSource(w, h);
         // The composite filter needs palette indices; every other filter leaves the PPU on its zero-cost path.
-        Nes.Ppu.CaptureIndices = o.Filter == FilterMode.Ntsc;
+        Nes.Ppu.CaptureIndices = NesActive && o.Filter == FilterMode.Ntsc;
+        Gb.DmgPalette = UserDisplay.GameBoyPalette == GameBoyPalette.ClassicGreen ? GbCore.GbPpu.ClassicGreen : GbCore.GbPpu.Greyscale;
         _ntscValid = false;
         _redraw = true;
     }
@@ -87,7 +93,7 @@ public sealed unsafe partial class EmulatorHost
         else
         {
             bmp = _bitmap!; src = _cropSrc;
-            src.Set(o.CropLeft, o.CropTop, Ppu.Width - o.CropRight, Ppu.Height - o.CropBottom);
+            src.Set(o.CropLeft, o.CropTop, o.SourceWidth - o.CropRight, o.SourceHeight - o.CropBottom);
         }
         _paint.FilterBitmap = o.Filter is FilterMode.Smooth or FilterMode.Crt or FilterMode.Ntsc or FilterMode.SharpBilinear; // (sharp bilinear: plain bilinear on Canvas)
         c.DrawBitmap(bmp, src, _dst, _paint);
@@ -117,18 +123,21 @@ public sealed unsafe partial class EmulatorHost
         DrawLuaOverlay(c, sw, sh, o);
     }
 
-    /// <summary>Raw 256x240 frame as 0xAARRGGBB ints (for screenshots), or null when nothing is loaded.</summary>
-    public int[]? GrabFrame()
+    /// <summary>The raw console picture as 0xAARRGGBB ints (for screenshots: 256x240 for the NES, 160x144 for the Game Boy),
+    /// or null when nothing is loaded.</summary>
+    public int[]? GrabFrame(out int w, out int h)
     {
         lock (EmuLock)
         {
-            if (!Nes.IsLoaded) return null;
-            var px = new int[W * H];
-            for (int i = 0; i < px.Length; i++)
-            {
-                uint v = _pix[i]; // 0xAABBGGRR
-                px[i] = (int)(0xFF000000u | (v & 0xFF00u) | ((v & 0xFFu) << 16) | ((v >> 16) & 0xFFu));
-            }
+            (w, h) = FrameSource;
+            if (!_core.IsLoaded) return null;
+            var px = new int[w * h];
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    uint v = _pix[y * W + x]; // 0xAABBGGRR
+                    px[y * w + x] = (int)(0xFF000000u | (v & 0xFF00u) | ((v & 0xFFu) << 16) | ((v >> 16) & 0xFFu));
+                }
             return px;
         }
     }

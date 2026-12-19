@@ -10,7 +10,7 @@ using NesCore.Audio;
 namespace NesAndroid;
 
 /// <summary>
-/// Owns the Nes instance and the emulation thread. The emulation thread also does all drawing
+/// Owns the consoles (the NES and the Game Boy, see EmulatorHost.System.cs) and the emulation thread. The emulation thread also does all drawing
 /// (SurfaceHolder.LockCanvas / UnlockCanvasAndPost) and audio writes, so the UI thread never touches them.
 /// </summary>
 public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHolderCallback
@@ -40,7 +40,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     public string? GameTitle { get; set; }
     /// <summary>Frames emulated since the last ROM load (the "restart after a minute of play" question).</summary>
     public long FramesRun;
-    public bool IsLoaded => Nes.IsLoaded;
+    public bool IsLoaded => _core.IsLoaded;
     public event Action<string>? Error;
 
     Thread? _thread;
@@ -80,6 +80,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         _tv.Ready += () => _redraw = true; // a TV frame finished in the background: show it, also while paused (EmulatorHost.TvFrame.cs)
         _input = input;
         _saveDir = saveDir;
+        _core = Nes;
         Lua = new NesCore.Scripting.LuaHost(Nes, new LuaEnv(this));
     }
 
@@ -96,6 +97,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         // Emulate straight at the device's native output rate: no resampling in the mixer, which is what keeps an
         // AudioTrack on the FAST (low-latency) path.
         (Nes.Apu.SampleRate, _burst) = NativeAudioConfig();
+        Gb.SampleRate = Nes.Apu.SampleRate;
         _speedAudio = new SpeedAudio(Nes.Apu.SampleRate) { PitchCorrect = _pitchCorrect };
         InitMovies();
         _thread = new Thread(Loop) { IsBackground = true, Name = "Emulation" };
@@ -141,6 +143,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     {
         try
         {
+            if (GbActive) { SaveGbBattery(); return; }
             SaveDisk();
             var cart = Nes.Cart;
             if (cart == null || !cart.HasBattery || _saveFile == null) return;
@@ -157,6 +160,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     /// Throws on failure, including a patch that does not fit the ROM (InvalidDataException); the running game is untouched then.</summary>
     public void LoadRom(byte[] data, string displayName, byte[]? patch = null, string? patchName = null)
     {
+        if (NesCore.Systems.RomFiles.IsGameBoy(NesCore.Systems.RomFiles.Detect(data, displayName))) { LoadGameBoy(data, displayName, patch, patchName); return; }
         Cartridge cart;
         lock (EmuLock) cart = Cartridge.Load(Nes, data, displayName, patch, patchName);
         cart = PrepareHdPack(cart, data, displayName, patch, out var hdPack); // EmulatorHost.HdPack.cs (may apply the pack's patch)
@@ -166,6 +170,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             StopMovieLocked();
             Lua.Stop();
             SaveBattery();
+            if (GbActive) LeaveGameBoy();
             ApplyRevisionsForLoad(cart);
             AttachHdPackLocked(null);
             Nes.LoadCartridge(cart);
@@ -217,15 +222,15 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     {
         lock (EmuLock)
         {
-            if (!Nes.IsLoaded) throw new InvalidOperationException("No ROM loaded");
+            if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
             if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
-            var data = Nes.SaveState();
+            var data = _core.SaveState();
             Directory.CreateDirectory(_saveDir);
             NesCore.Sync.SaveSync.WriteAtomic(StateFile(slot), data);
             var marker = Movies.Marker(); // movie position, so loading this state during the movie can rerecord
             var mf = StateFile(slot) + ".mv";
             if (marker != null) File.WriteAllBytes(mf, marker); else if (File.Exists(mf)) File.Delete(mf);
-            StateThumbnail.Write(StateFile(slot), Nes.Ppu.FrameBuffer); // slot picker thumbnail (same sidecar as the desktop app)
+            StateThumbnail.Write(StateFile(slot), _core.FrameBuffer, _core.FrameWidth, _core.FrameHeight); // slot picker thumbnail (same sidecar as the desktop app)
             Lua.NotifyStateSaved(slot);
         }
     }
@@ -243,7 +248,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     {
         lock (EmuLock)
         {
-            if (!Nes.IsLoaded) throw new InvalidOperationException("No ROM loaded");
+            if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
             var f = StateFile(slot);
             if (!File.Exists(f)) return false;
             if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
@@ -251,7 +256,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             var marker = ReadMarker(f);
             var why = Movies.ValidateLoad(marker);
             if (why != null) throw new InvalidOperationException(why);
-            Nes.LoadState(File.ReadAllBytes(f));
+            _core.LoadState(File.ReadAllBytes(f));
             Movies.CommitLoad(marker);
             ResetRewind();
             _input.ReleaseLocks();
@@ -264,7 +269,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         }
     }
 
-    public void Reset() { lock (EmuLock) if (Nes.IsLoaded && ResetAllowed(false)) { Nes.Reset(); Achievements?.Reset(); Lua.NotifyReset(); } }
+    public void Reset() { lock (EmuLock) if (_core.IsLoaded && ResetAllowed(false)) { _core.Reset(); Achievements?.Reset(); Lua.NotifyReset(); } }
 
     /// <summary>Debug: runs exactly one frame (call while paused) and refreshes the game surface. Same per-frame bookkeeping as
     /// the loop (movie lag log, Lua frame end, achievements, FDS timing), so a stepped frame is an ordinary frame; not in netplay
@@ -274,13 +279,13 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         if (HardcoreBlocks("Frame advance")) return;
         lock (EmuLock)
         {
-            if (!Nes.IsLoaded || Netplay != null) return;
+            if (!_core.IsLoaded || Netplay != null) return;
             ApplyHostInput();
             BlockExtraTime();
-            Nes.RunFrame();
-            Movies.AfterFrame(Nes); Lua.AfterFrame(); FramesRun++; AchievementsFrame(); NsfTick();
+            _core.RunFrame();
+            Movies.AfterFrame(_core); Lua.AfterFrame(); FramesRun++; AchievementsFrame(); NsfTick();
             FdsTick();
-            Nes.Apu.ReadSamples(_sampleBuf); // discard audio
+            _core.ReadSamples(_sampleBuf); // discard audio
             ConvertFrame();
             _redraw = true;
         }
@@ -408,6 +413,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
 
     void ConvertFrame()
     {
+        if (!NesActive) { ConvertGbFrame(); _ntscValid = false; _hdValid = false; return; } // EmulatorHost.System.cs
         // Ppu.FrameBuffer is 0xAARRGGBB; Android ARGB_8888 memory order is R,G,B,A = 0xAABBGGRR as a little-endian uint.
         var src = Nes.Ppu.FrameBuffer;
         fixed (uint* s = src)
@@ -440,7 +446,12 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     public void SetInputConfig(InputConfig cfg) { lock (EmuLock) Nes.InputConfig = cfg; }
 
     /// <summary>Builds this frame's <see cref="PortInput"/> from touch / gamepad state and applies it (call on the emulation thread, inside EmuLock).</summary>
-    void ApplyHostInput() => Nes.ApplyInput(Movies.Process(Lua.BeforeFrame(FillSampler())));
+    void ApplyHostInput()
+    {
+        if (NesActive) { Nes.ApplyInput(Movies.Process(Lua.BeforeFrame(FillSampler()))); return; }
+        Nes.Watch.ApplyTo(_core, Netplay != null || Hardcore); // RAM search freezes (the NES applies its own)
+        ApplyCoreInput(Movies.Process(ForCore(FillSampler())));
+    }
 
     PortInput FillSampler()
     {
@@ -492,7 +503,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         {
             GlServiceRelease();
             // a debugger stop (breakpoint / step) idles the loop exactly like a pause; the debug screen resumes it
-            bool running = Nes.IsLoaded && !_netHold && !UserPaused && !LifecyclePaused && !(MenuPaused && Netplay == null) && Nes.Debugger is not { Broken: true };
+            bool running = _core.IsLoaded && !_netHold && !UserPaused && !LifecyclePaused && !(MenuPaused && Netplay == null) && NesDebugger is not { Broken: true };
             if (!running)
             {
                 if (wasRunning) { AudioPause(); wasRunning = false; _speedAudio?.ResetMeasure(); _input.ReleaseLocks(); } // a pause releases locked fast-forward / rewind
@@ -520,7 +531,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             if (np != null)
             {
                 // netplay: predicts / rolls back as needed (takes the emulation lock itself); stalls when too far ahead of the others
-                var st = np.BeginFrame(FillSampler(), out netIn);
+                var st = np.BeginFrame(ForCore(FillSampler()), out netIn);
                 if (st == NetStep.Closed) { DisconnectNetplay(); continue; }
                 if (st == NetStep.Stall) { next = sw.ElapsedTicks; continue; }
             }
@@ -530,23 +541,23 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 {
                     if (np != null && Netplay != np) continue; // disconnected meanwhile
                     // Rewind is suspended while a debugger is attached (its re-render would hit breakpoints) and during movies / netplay.
-                    if (Nes.Debugger == null && np == null && !Movies.Active && Nsf == null && RewindTick())
+                    if (NesDebugger == null && np == null && !Movies.Active && Nsf == null && RewindTick())
                     {
                         // the rewind sound: this frame's samples reversed (EmulatorHost.Rewind.cs)
-                        n = Nes.Apu.ReadSamples(_sampleBuf);
+                        n = _core.ReadSamples(_sampleBuf);
                         if (!_wasRewindAudio) _speedAudio!.Reset(); // the forward stream ends here
                         Array.Reverse(_sampleBuf, 0, n);
                         present = true; _wasRewindAudio = true;
                     }
                     else
                     {
-                        if (np != null) Nes.ApplyInput(netIn); else ApplyHostInput();
+                        if (np != null) ApplyCoreInput(netIn); else ApplyHostInput();
                         frameDone = RunHostFrame(np != null, speed); // real frame + run-ahead (EmulatorHost.RunAhead.cs)
-                        if (frameDone) { if (np == null) Movies.AfterFrame(Nes); Lua.AfterFrame(); FramesRun++; AchievementsFrame(); NsfTick(); } // movie lag log (TAS), as on desktop
+                        if (frameDone) { if (np == null) Movies.AfterFrame(_core); Lua.AfterFrame(); FramesRun++; AchievementsFrame(); NsfTick(); } // movie lag log (TAS), as on desktop
                         if (np != null) np.EndFrame();
                         else if (frameDone && !Movies.Active && Nsf == null) RewindCapture();
                         FdsTick();
-                        n = Nes.Apu.ReadSamples(_sampleBuf);
+                        n = _core.ReadSamples(_sampleBuf);
                         present = Nsf == null && (!frameDone || (_pacer.Locked ? ShowLocked() : ShouldPresent(sw.ElapsedTicks, next, freq, ff || speed == 0 || speed > 100))); // NSF: the player screen covers the picture. Above 100%: show at most one frame per refresh (the display cannot take more; waiting on it would cap the speed)
                     }
                     if (present) ConvertFrame(); // frameskip: skipped frames cost neither the conversion nor the Present

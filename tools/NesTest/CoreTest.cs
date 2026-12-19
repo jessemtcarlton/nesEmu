@@ -8,7 +8,7 @@ using NesCore.Systems;
 /// playback with a reset in the input, RAM search, achievement memory, pacing from the core's frame rate. Also checks the
 /// NES's own adapter (input frame round trip, layout, memory spaces). Exit code 1 on any failure.
 /// </summary>
-static class CoreTest
+static partial class CoreTest
 {
     static int _fail;
     static void Check(bool ok, string what) { Console.WriteLine((ok ? "PASS  " : "FAIL  ") + what); if (!ok) _fail++; }
@@ -39,6 +39,7 @@ static class CoreTest
         Memory();
         Pacing();
         NesAdapter();
+        GameBoyCore();
         Console.WriteLine(_fail == 0 ? "coretest: all passed" : $"coretest: {_fail} FAILED");
         return _fail == 0 ? 0 : 1;
     }

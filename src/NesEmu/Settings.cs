@@ -84,6 +84,12 @@ public sealed class Settings
     public string PpuRevision { get; set; } = "auto";
     public bool UseSuggestedRevisions { get; set; }
     public string ConsoleRegion { get; set; } = "auto";
+    /// <summary>Game Boy model (Emulation &gt; Game Boy): "auto" (the Color for games that support it), "dmg" or "cgb".</summary>
+    public string GameBoyModel { get; set; } = "auto";
+    /// <summary>Optional boot ROM images (the Nintendo logo intro) for the Game Boy and the Game Boy Color; empty = start the
+    /// game directly, as after the boot ROM.</summary>
+    public string GameBoyBootRom { get; set; } = "";
+    public string GameBoyColorBootRom { get; set; } = "";
 
     /// <summary>Lua scripting: recent script files, auto-reload on change, burn the overlay into screenshots.</summary>
     public List<string> LuaRecent { get; set; } = new();

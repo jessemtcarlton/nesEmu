@@ -56,5 +56,12 @@ public sealed class Mbc1 : Mbc
         RamOffset = _mode && Ram.Length > 0x2000 ? _bank2 * 0x2000 : 0;
     }
 
+    public override void PowerOn()
+    {
+        base.PowerOn();
+        _bank1 = 1; _bank2 = 0; _mode = false;
+        Update();
+    }
+
     public override bool StateIsConsistent() => _bank1 is >= 1 and <= 0x1F && _bank2 <= 3 && base.StateIsConsistent();
 }

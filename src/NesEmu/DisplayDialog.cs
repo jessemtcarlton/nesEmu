@@ -2,13 +2,15 @@ using NesCore.Display;
 
 namespace NesEmu;
 
-/// <summary>View > Display settings: aspect, filter, integer scaling, TV frame and its glass, overscan crop and scanline strength. Applies live; Cancel reverts.</summary>
+/// <summary>View > Display settings: aspect, filter, integer scaling, TV frame and its glass, overscan crop, CRT layers and the
+/// monochrome Game Boy colours. Applies live; Cancel reverts.</summary>
 public sealed class DisplayDialog : Form
 {
     readonly DisplayOptions _o;
     readonly Action<DisplayOptions> _apply;
     readonly ComboBox _aspect = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     readonly ComboBox _filter = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    readonly ComboBox _gbPalette = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     readonly CheckBox _integer = new() { Text = "Integer scaling (largest whole multiple, black bars)", AutoSize = true };
     readonly ComboBox _tvFrame = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     readonly CheckBox _glass = new() { Text = "Glass over the picture (reflections; off = pure pixels)", AutoSize = true };
@@ -38,7 +40,8 @@ public sealed class DisplayDialog : Form
         _aspect.Items.AddRange(new object[] { "Square pixels (1:1)", "NTSC pixel aspect (8:7)", "4:3 stretch" });
         _filter.Items.AddRange(new object[] { "Nearest (sharp)", "Smooth (bilinear)", "Scanlines", "CRT (scanlines + bloom + phosphor mask)", "NTSC composite (artifacts / dot crawl)", "Sharp bilinear (clean, even pixels)" });
         foreach (var s in Enum.GetValues<TvFrameStyle>()) _tvFrame.Items.Add(TvFrame.Name(s));
-        _aspect.Width = _filter.Width = _tvFrame.Width = 280;
+        _aspect.Width = _filter.Width = _tvFrame.Width = _gbPalette.Width = 280;
+        _gbPalette.Items.AddRange(new object[] { "Greyscale", "Classic green (the original screen)" });
 
         var t = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Fill };
         void Row(string label, Control c) { t.Controls.Add(new Label { Text = label, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 6, 12, 3) }); t.Controls.Add(c); }
@@ -75,6 +78,7 @@ public sealed class DisplayDialog : Form
         _maskType.Items.AddRange(new object[] { "Auto (the TV frame's era)", "Aperture grille", "Slot mask", "Dot (shadow mask)", "None" });
         _maskType.Width = 280;
         Row("CRT phosphor mask", _maskType);
+        Row("Game Boy colours", _gbPalette);
 
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, AutoSize = true };
         var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, AutoSize = true };
@@ -94,6 +98,7 @@ public sealed class DisplayDialog : Form
         _bloom.Value = _o.CrtBloom;
         _mask.Value = _o.CrtMaskStrength;
         _maskType.SelectedIndex = (int)_o.CrtMaskType;
+        _gbPalette.SelectedIndex = (int)_o.GameBoyPalette;
         _loading = false;
         UpdateLabel();
 
@@ -107,6 +112,7 @@ public sealed class DisplayDialog : Form
         _bloom.ValueChanged += (_, _) => Changed();
         _mask.ValueChanged += (_, _) => Changed();
         _maskType.SelectedIndexChanged += (_, _) => Changed();
+        _gbPalette.SelectedIndexChanged += (_, _) => Changed();
         Theme.Apply(this);
         this.AutoScale96();
     }
@@ -139,6 +145,7 @@ public sealed class DisplayDialog : Form
         _o.CrtBloom = _bloom.Value;
         _o.CrtMaskStrength = _mask.Value;
         _o.CrtMaskType = (CrtMaskChoice)Math.Max(0, _maskType.SelectedIndex);
+        _o.GameBoyPalette = (GameBoyPalette)Math.Max(0, _gbPalette.SelectedIndex);
         UpdateLabel();
         _apply(_o.Clone().Normalize());
     }

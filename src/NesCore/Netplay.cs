@@ -59,7 +59,7 @@ public enum NetStep { Run, Stall, Closed }
 /// a reliable ordered message channel (fragments with sequence numbers, cumulative acks, retransmission; carries the handshake,
 /// the save state, pause, chat and desync hashes) and the game section (sender frame, per-player input acks, and for every player stream
 /// all inputs the receiver has not acknowledged yet, run-length coded: packet loss and reordering cost nothing as long as one later
-/// packet arrives). Handshake: client Hello(version, ROM CRC, name) -> host waits for all players, measures the ping, picks the delay,
+/// packet arrives). Handshake: client Hello(version, ROM CRC, name, hardcore, system) -> host waits for all players, measures the ping, picks the delay,
 /// sends Welcome(player index, delay, rollback window, sprite-limit / OAM-corruption flags, InputConfig, names, full save state) ->
 /// client loads it and answers Ready -> host loads its own copy of the state and sends Start; frame 0 begins on every side.
 /// Inputs travel as <see cref="InputFrame"/>s; the core's <see cref="InputLayout"/> says how players combine (NES: player 1 is the
@@ -75,7 +75,7 @@ public enum NetStep { Run, Stall, Closed }
 /// </summary>
 public sealed class NetplaySession : IDisposable
 {
-    public const int ProtocolVersion = 6; // 4: save state format 2 at session start; 5: clean-room DMA/interrupt/frame counter state layout; 6: session speed
+    public const int ProtocolVersion = 7; // 4: save state format 2 at session start; 5: clean-room DMA/interrupt/frame counter state layout; 6: session speed; 7: system in Hello
     /// <summary>Session speed range (percent) and the presets the front ends offer.</summary>
     public const int MinSpeed = 50, MaxSpeed = 300;
     public static readonly int[] SpeedPresets = { 75, 100, 125, 150, 200 };
@@ -267,14 +267,14 @@ public sealed class NetplaySession : IDisposable
     public static NetplaySession CreateJoin(INetplayTransport t, object hostEndpoint, IConsoleCore core, object emuLock, NetplayOptions opt, Action<string>? status = null)
     {
         ArgumentNullException.ThrowIfNull(core);
-        uint crc;
-        lock (emuLock) { if (!core.IsLoaded) throw new NetplayException("Load the same ROM as the host first"); crc = core.ContentCrc; }
+        uint crc; ConsoleSystem system;
+        lock (emuLock) { if (!core.IsLoaded) throw new NetplayException("Load the same ROM as the host first"); crc = core.ContentCrc; system = core.System; }
         var s = new NetplaySession(t, core, emuLock, NetplayRole.Client, opt) { _status = status };
         var host = new Peer(hostEndpoint) { Player = 0, LastRecv = s.Now };
         s._peers[hostEndpoint] = host; s._order.Add(host);
         s._phase = Phase.Hello;
         lock (s._lk)
-            s.SendReliable(host, Pack(w => { w.Write(MHello); w.Write((ushort)s._wire); w.Write(crc); w.Write(opt.PlayerName); w.Write(opt.Hardcore); }));
+            s.SendReliable(host, Pack(w => { w.Write(MHello); w.Write((ushort)s._wire); w.Write(crc); w.Write(opt.PlayerName); w.Write(opt.Hardcore); w.Write((byte)system); }));
         s.AnyHardcore = opt.Hardcore;
         s.Say("Connecting...");
         return s;
@@ -415,8 +415,12 @@ public sealed class NetplaySession : IDisposable
             {
                 int ver = r.ReadUInt16(); uint crc = r.ReadUInt32(); string name = r.ReadString();
                 bool hardcore = ver == ProtocolVersion && r.ReadBoolean();
-                uint myCrc; lock (_emuLock) myCrc = _core.ContentCrc;
+                var system = ver == ProtocolVersion ? (ConsoleSystem)r.ReadByte() : ConsoleSystem.Nes;
+                uint myCrc; ConsoleSystem mySystem;
+                lock (_emuLock) { myCrc = _core.ContentCrc; mySystem = _core.System; }
                 string? err = ver != ProtocolVersion ? $"Protocol version mismatch (host {ProtocolVersion}, you {ver}): use the same emulator version"
+                    : system != mySystem ? $"System mismatch: the host runs \"{_opt.RomName}\" on the {ConsoleSystems.Name(mySystem)}, you on the {ConsoleSystems.Name(system)}."
+                        + (RomFiles.IsGameBoy(system) && RomFiles.IsGameBoy(mySystem) ? " Choose the same model in Emulation settings and load the game again." : " Load the same game.")
                     : crc != myCrc ? $"ROM mismatch: the host is playing \"{_opt.RomName}\" (CRC {myCrc:X8}); your ROM has CRC {crc:X8}. Load the same ROM file."
                     : hardcore && SpeedPercent < 100 ? $"The session runs at {SpeedPercent}%: speeds below 100% are not allowed in RetroAchievements hardcore mode" : null;
                 if (err == null && _order.Count(p => p.Hello) >= PlayerCount - 1) err = "The game is full";

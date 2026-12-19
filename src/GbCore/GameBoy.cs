@@ -124,11 +124,12 @@ public sealed partial class GameBoy
     void PowerOn()
     {
         if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
+        Cart.PowerOn();
         Cpu.Reset();
         Ppu.Reset();
         Apu.Reset();
-        Timer.Counter = 0; Timer.Tima = 0; Timer.Tma = 0; Timer.Tac = 0xF8;
-        Serial.Sb = 0; Serial.Sc = 0;
+        Timer.Reset();
+        Serial.Reset();
         Array.Clear(_wram); Array.Clear(_hram);
         IF = 0xE0; IE = 0;
         _wramBank = 1; _speedArmed = false; _doubleSpeed = false; _key0 = 0; _dmgCompat = false;
@@ -146,12 +147,14 @@ public sealed partial class GameBoy
     {
         if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
         Ppu.FrameReady = false;
+        _joypadPolled = false;
         while (true)
         {
             Cpu.Step();
             if (Ppu.FrameReady) { _dotsSinceFrame = 0; break; }
             if (_dotsSinceFrame >= DotsPerFrame) { _dotsSinceFrame -= DotsPerFrame; break; }
         }
+        _lagFrame = !_joypadPolled;
         FrameCount++;
     }
 
@@ -181,6 +184,7 @@ public sealed partial class GameBoy
     internal byte CpuRead(ushort addr)
     {
         Tick();
+        if (addr == 0xFF00) _joypadPolled = true;
         return Read(addr);
     }
 

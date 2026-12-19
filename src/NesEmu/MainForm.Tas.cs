@@ -189,7 +189,7 @@ public sealed partial class MainForm
                 if (NetBlocked()) return true;
                 try { _statusLabel.Text = Host.PlayMovieFromStart(); } catch (Exception ex) { _statusLabel.Text = ex.Message; }
                 UpdatePauseText(); _display.Redraw(); return true;
-            case Hotkey.TasEditor: if (!HardcoreBlocked("The TAS editor")) ShowTasEditor(); return true;
+            case Hotkey.TasEditor: if (!Host.NesActive) _statusLabel.Text = "The TAS editor is for NES games"; else if (!HardcoreBlocked("The TAS editor")) ShowTasEditor(); return true;
             case Hotkey.ToggleFrameCounter: ToggleOsd(OsdItems.FrameCounter); return true;
             case Hotkey.ToggleLagCounter: ToggleOsd(OsdItems.LagCounter); return true;
             case Hotkey.ToggleInputDisplay: ToggleOsd(OsdItems.InputDisplay); return true;

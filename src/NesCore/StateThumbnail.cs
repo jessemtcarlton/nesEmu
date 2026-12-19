@@ -53,6 +53,24 @@ public static class StateThumbnail
         catch { }
     }
 
+    /// <summary>Thumbnail of a console picture of <paramref name="width"/> x <paramref name="height"/> (rows of that width): the NES's
+    /// 256x240 halved as above, a smaller picture (the Game Boy's 160x144) kept at its own size. Never throws.</summary>
+    public static void Write(string statePath, ReadOnlySpan<uint> frame, int width, int height)
+    {
+        if (width == Ppu.Width && height == Ppu.Height) { Write(statePath, frame); return; }
+        try
+        {
+            if (width <= 0 || height <= 0 || frame.Length < width * height) { File.Delete(PathFor(statePath)); return; }
+            var px = new uint[width * height];
+            for (int i = 0; i < px.Length; i++) px[i] = 0xFF000000u | frame[i];
+            var ms = new MemoryStream();
+            PngWriter.Write(ms, px, width, height);
+            File.WriteAllBytes(PathFor(statePath), ms.ToArray());
+        }
+        catch (IOException) { } // decoration only, as above
+        catch (UnauthorizedAccessException) { }
+    }
+
     /// <summary>Width and height from a PNG header, or null if the bytes are not a PNG (tests, sanity checks).</summary>
     public static (int w, int h)? PngSize(ReadOnlySpan<byte> png)
     {

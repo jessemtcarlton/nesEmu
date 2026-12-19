@@ -35,6 +35,10 @@ public sealed class RomEntry
     public string Note = "";
     /// <summary>The index's "game" column (GoodNES game folder), empty for scanned entries.</summary>
     public string Game = "";
+    /// <summary>The console the file is for (by its extension; a zip by the file inside when headers are read, else NES).</summary>
+    public Systems.ConsoleSystem System = Systems.ConsoleSystem.Nes;
+    /// <summary>"NES", "Game Boy", "Game Boy Color".</summary>
+    public string SystemLabel => Systems.ConsoleSystems.Name(System);
 
     /// <summary>Stable key for favourites / play history: "crc:XXXXXXXX" (CRC32 without the iNES header) when known, else <see cref="PathKey"/>.</summary>
     public string Key = "";
@@ -64,6 +68,8 @@ public sealed class LibraryQuery
     public RegionGroup Regions;
     /// <summary>Mapper to show; null = any.</summary>
     public int? Mapper;
+    /// <summary>Console to show; null = any.</summary>
+    public Systems.ConsoleSystem? System;
     public bool FavouritesOnly, PlayedOnly;
     public LibrarySort Sort;
     public bool Descending;
@@ -116,7 +122,7 @@ public sealed class LibraryState
 public sealed class RomIndex
 {
     public const string IndexFileName = "index.csv";
-    public static readonly string[] RomExtensions = { ".nes", ".unf", ".unif", ".fds", ".zip", ".nsf", ".nsfe" };
+    public static readonly string[] RomExtensions = { ".nes", ".unf", ".unif", ".fds", ".zip", ".nsf", ".nsfe", ".gb", ".gbc" };
     /// <summary>Known categories in display order (others found in a folder are appended).</summary>
     public static readonly string[] KnownCategories = { "Games", "_Translations", "_Homebrew", "_Asia Unlicensed", "_Arcade", "_Prototypes" };
 
@@ -190,6 +196,7 @@ public sealed class RomIndex
                 Crc32 = ParseHex(Get(row, cCrc)),
                 Crc32NoHeader = ParseHex(Get(row, cCrcNh)),
                 Size = long.TryParse(Get(row, cSize), NumberStyles.Integer, CultureInfo.InvariantCulture, out var sz) ? sz : 0,
+                System = Systems.RomFiles.SystemOfName(file) ?? Systems.ConsoleSystem.Nes,
             };
             if (fileSystemRoot) e.FullPath = Path.Combine(root, file.Replace('/', Path.DirectorySeparatorChar));
             Finish(e, root);
@@ -215,7 +222,8 @@ public sealed class RomIndex
             e.Region = RegionFromFileName(Path.GetFileName(path));
             e.Verified = Path.GetFileName(path).Contains("[!]", StringComparison.Ordinal);
             try { e.Size = new FileInfo(path).Length; } catch { }
-            if (readHeaders) e.Mapper = ReadMapper(path);
+            e.System = readHeaders ? Systems.RomFiles.Detect(path) : Systems.RomFiles.SystemOfName(path) ?? Systems.ConsoleSystem.Nes;
+            if (readHeaders && e.System == Systems.ConsoleSystem.Nes) e.Mapper = ReadMapper(path);
             Finish(e, folder);
             idx.Entries.Add(e);
         }
@@ -478,6 +486,7 @@ public sealed class RomIndex
             if (q.Category != null && !string.Equals(e.Category, q.Category, StringComparison.OrdinalIgnoreCase)) continue;
             if (q.Regions != RegionGroup.None && (e.Regions & q.Regions) == 0) continue;
             if (q.Mapper is int m && e.Mapper != m) continue;
+            if (q.System is { } sys && e.System != sys) continue;
             if (q.FavouritesOnly && (state == null || !state.IsFavourite(e))) continue;
             if (q.PlayedOnly && (state == null || state.LastPlayed(e) == 0)) continue;
             if (words.Length > 0 && !Matches(e, words)) continue;

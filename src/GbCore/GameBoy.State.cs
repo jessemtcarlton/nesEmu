@@ -24,7 +24,7 @@ public sealed partial class GameBoy
         return _stateBody.ToArray();
     }
 
-    /// <summary>Restores a state from <see cref="SaveStateRaw"/>. On a bad state the console is put back as it was and
+    /// <summary>Restores a state from <see cref="SaveStateRaw()"/>. On a bad state the console is put back as it was and
     /// <see cref="InvalidDataException"/> is thrown.</summary>
     public void LoadStateRaw(ReadOnlySpan<byte> data)
     {

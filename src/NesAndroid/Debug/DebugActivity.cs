@@ -84,6 +84,13 @@ public class DebugActivity : Activity
         _handler = new Handler(Looper.MainLooper!);
         _tick = new Java.Lang.Runnable(Tick);
         _vsync = new VsyncCallback(OnVsync);
+        if (!_host.NesActive)
+        {
+            // a Game Boy game: only the RAM search applies (the other tabs show the NES's chips)
+            for (int k = 0; k < _tabButtons.Length; k++) if (k != RamSearchTab) _tabButtons[k].Visibility = ViewStates.Gone;
+            SelectTab(RamSearchTab);
+            return;
+        }
         SelectTab(savedInstanceState?.GetInt("tab", Intent?.GetIntExtra("tab", 0) ?? 0) ?? Intent?.GetIntExtra("tab", 0) ?? 0);
     }
 
@@ -95,7 +102,7 @@ public class DebugActivity : Activity
 
     void DetachPanel()
     {
-        if (_host != null && _panels != null && _host.IsLoaded) lock (_host.EmuLock) _panels[_tab].Detach(_host.Nes);
+        if (_host != null && _panels != null && _host.IsLoaded && (_host.NesActive || _tab == RamSearchTab)) lock (_host.EmuLock) _panels[_tab].Detach(_host.Nes);
     }
 
     void SelectTab(int i)
@@ -145,7 +152,7 @@ public class DebugActivity : Activity
     void OnVsync()
     {
         if (!_active || _host == null) return;
-        long f = _host.Nes.Ppu.FrameCount;
+        long f = _host.FrameCounter;
         if (f != _lastFrame) { _lastFrame = f; RefreshNow(); }
         Choreographer.Instance!.PostFrameCallback(_vsync);
     }
@@ -187,7 +194,7 @@ public class DebugActivity : Activity
         var panel = _panels[_tab];
         try
         {
-            bool loaded = _host.IsLoaded;
+            bool loaded = _host.IsLoaded && (_host.NesActive || panel is RamSearchPanel); // NES panels: not for a Game Boy game
             panel.Loaded = loaded;
             if (loaded)
                 lock (_host.EmuLock) panel.Capture(_host.Nes); // between frames: the emulation thread holds EmuLock while running a frame

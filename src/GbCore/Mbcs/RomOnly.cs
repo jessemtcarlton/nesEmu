@@ -6,5 +6,12 @@ public sealed class RomOnly : Mbc
 {
     public RomOnly(byte[] rom, int ramSize, bool battery) : base(rom, ramSize, battery) { RamEnabled = true; }
 
+    /// <summary>No registers: the RAM stays mapped.</summary>
+    public override void PowerOn()
+    {
+        base.PowerOn();
+        RamEnabled = true;
+    }
+
     public override void WriteRom(ushort addr, byte value) { }
 }

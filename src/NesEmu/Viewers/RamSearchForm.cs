@@ -56,7 +56,8 @@ public sealed class RamSearchForm : ViewerForm
     byte[] _snap = Array.Empty<byte>();
     int[] _flash = Array.Empty<int>();   // per search-space index: refresh ticks left to highlight a live change
     bool _builtKinds, _kindsFirst = true;
-    Cartridge? _cart;
+    /// <summary>The game the search and the list were made for (a NES cartridge or a Game Boy cartridge).</summary>
+    object? _cart;
     bool _updatingGrid;
 
 
@@ -143,7 +144,7 @@ public sealed class RamSearchForm : ViewerForm
             foreach (var e in SelectedEntries())
                 lock (Host.EmuLock)
                 {
-                    var d = Nes.Debugger;
+                    var d = Host.NesActive ? Nes.Debugger : null;
                     if (d == null) { _status.Text = "Open the debugger first (Debug > Debugger) to use watchpoints."; return; }
                     d.AddWatchpoint((ushort)e.Address, (ushort)(e.Address + e.Format.Size - 1), false, true);
                     _status.Text = $"Watchpoint added for writes to ${e.Address:X4}; emulation pauses in the debugger when it is written.";
@@ -167,7 +168,7 @@ public sealed class RamSearchForm : ViewerForm
         DoNext();
         if (_search == null) return;
         for (int k = 0; k < Math.Min(4, _search.Count); k++) AddEntry(_search.Address(k), _search.Format);
-        lock (Host.EmuLock) if (Nes.Watch.Items.Count > 0) { Nes.Watch.SetFrozen(Nes, Nes.Watch.Items[0], true); Nes.Watch.Items[0].Description = "demo (frozen)"; }
+        lock (Host.EmuLock) if (Nes.Watch.Items.Count > 0) { Nes.Watch.SetFrozen(Host.Core, Nes.Watch.Items[0], true); Nes.Watch.Items[0].Description = "demo (frozen)"; }
         Host.WatchChanged();
         SyncGrid(true);
     }
@@ -236,12 +237,12 @@ public sealed class RamSearchForm : ViewerForm
         if (!ParseValues(fmt, c, out long v1, out long v2)) return;
         lock (Host.EmuLock)
         {
-            _search = RamSearch.ForNes(Nes, _prg.Checked && Nes.Cart != null);
+            _search = Host.NesActive ? RamSearch.ForNes(Nes, _prg.Checked && Nes.Cart != null) : RamSearch.ForCore(Host.Core); // Game Boy: work, high and cartridge RAM
             _search.FirstScan(fmt, c, v1, v2);
             _snap = _search.Capture();
         }
         _flash = new int[_snap.Length];
-        _cart = Nes.Cart;
+        _cart = Game;
         AfterScan();
     }
 
@@ -356,15 +357,20 @@ public sealed class RamSearchForm : ViewerForm
         int n = 0;
         var sel = SelectedEntries().ToList();
         if (sel.Count == 0) { _status.Text = "Select address-list rows first."; return; }
+        if (!Host.NesActive) { _status.Text = "Cheat codes are for NES games only."; return; }
         lock (Host.EmuLock) foreach (var e in sel) n += Nes.Watch.ExportCheats(Nes, e);
         Host.CheatsChanged();
         _status.Text = n == 0 ? "Nothing exported (only RAM/PRG-RAM addresses can become cheats)." : $"Added {n} RAM cheat code(s) to Tools > Cheats.";
     }
 
+    /// <summary>The running game's cartridge, whichever console runs it.</summary>
+    object? Game => Host.NesActive ? Nes.Cart : Host.Gb.Cart;
+
     void SyncRom()
     {
-        if (_cart != Nes.Cart && _cart != null) { _search?.Reset(); _search = null; _results.VirtualListSize = 0; _info.Text = ""; UpdateEnabled(); }
-        _cart = Nes.Cart;
+        if (_cart != Game && _cart != null) { _search?.Reset(); _search = null; _results.VirtualListSize = 0; _info.Text = ""; UpdateEnabled(); }
+        _prg.Enabled = Host.NesActive; // the Game Boy's search always covers its cartridge RAM
+        _cart = Game;
         SyncGrid(true);
     }
 
@@ -392,7 +398,7 @@ public sealed class RamSearchForm : ViewerForm
     {
         _gridValues.Clear();
         for (int i = 0; i < _grid.Rows.Count; i++)
-            if (_grid.Rows[i].Tag is WatchEntry e) _gridValues[e] = WatchList.Read(Nes, e);
+            if (_grid.Rows[i].Tag is WatchEntry e) _gridValues[e] = WatchList.Read(Host.Core, e);
     }
 
     void RefreshGridValues()
@@ -419,17 +425,17 @@ public sealed class RamSearchForm : ViewerForm
         {
             switch (col)
             {
-                case "freeze": Nes.Watch.SetFrozen(Nes, e, cellVal is true); break;
+                case "freeze": Nes.Watch.SetFrozen(Host.Core, e, cellVal is true); break;
                 case "desc": e.Description = (cellVal as string) ?? ""; break;
                 case "type":
                     foreach (var s in Sizes)
                         foreach (var f in FormatsFor(s.Size, s.BE))
-                            if (f.ToString() == cellVal as string) { e.Format = f; if (e.Frozen) Nes.Watch.SetFrozen(Nes, e, true); }
+                            if (f.ToString() == cellVal as string) { e.Format = f; if (e.Frozen) Nes.Watch.SetFrozen(Host.Core, e, true); }
                     break;
                 case "value":
                     if (e.Format.TryParse((cellVal as string) ?? "", e.Hex, out long v))
                     {
-                        WatchList.Poke(Nes, e, v);
+                        WatchList.Poke(Host.Core, e, v);
                         if (e.Frozen) e.FrozenValue = v;
                     }
                     else _status.Text = $"Invalid value for {e.Format} ({e.Format.Range.min}..{e.Format.Range.max}).";
@@ -443,7 +449,7 @@ public sealed class RamSearchForm : ViewerForm
     // ------------------------------------------------------------------ live refresh
     protected override void RefreshView()
     {
-        if (Nes.Cart != _cart) SyncRom();
+        if (Game != _cart) SyncRom();
         byte[]? snap = null;
         // read under the emulation lock, touch the UI outside it (refreshes run once per emulated frame)
         lock (Host.EmuLock)

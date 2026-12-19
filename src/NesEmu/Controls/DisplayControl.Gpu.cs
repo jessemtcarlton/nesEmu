@@ -225,7 +225,7 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
         var g = _gpu;
         if (g == null) return;
         bool ok;
-        lock (g.Lock) ok = g.Render(BuildGpuFrame(Options, _viewW, _viewH, live: true), syncInterval, tearing); // _gf is shared with captures
+        lock (g.Lock) ok = g.Render(BuildGpuFrame(View, _viewW, _viewH, live: true), syncInterval, tearing); // _gf is shared with captures
         if (!ok && g.Failure is { } why)
             BeginInvoke(() => { if (_gpu != g) return; ShutdownGpu(); Invalidate(); RendererFallback?.Invoke(why); });
     }
@@ -236,7 +236,7 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
         var f = _gf;
         f.Options = o;
         bool ntsc = o.Filter == FilterMode.Ntsc;
-        _host.Nes.Ppu.CaptureIndices = ntsc;
+        if (_host.NesActive) _host.Nes.Ppu.CaptureIndices = ntsc;
         int phase = 0;
         bool idxValid;
         lock (_host.FrontLock)

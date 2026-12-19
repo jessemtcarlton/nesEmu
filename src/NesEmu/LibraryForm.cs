@@ -1,12 +1,13 @@
 using System.Runtime.InteropServices;
 using NesCore.Library;
+using NesCore.Systems;
 using System.Globalization;
 
 namespace NesEmu;
 
 /// <summary>
 /// Game library browser (File > Library..., Ctrl+Shift+O): the configured folder's index.csv (or a scan of it), with instant search,
-/// category / region / mapper filters, favourites and play history, and a screenshot preview. Keyboard: type to search, Up/Down
+/// system / category / region / mapper filters, favourites and play history, and a screenshot preview. Keyboard: type to search, Up/Down
 /// move the selection while typing, Enter plays, Ctrl+D favourite, Ctrl+1..9 views, Esc clears the search / closes.
 /// </summary>
 public sealed class LibraryForm : Form
@@ -16,6 +17,7 @@ public sealed class LibraryForm : Form
     LibrarySettings L => _settings.Library;
 
     readonly TextBox _search = new() { PlaceholderText = "Search titles  (Ctrl+F)", Width = 340, Font = new Font("Segoe UI", 11f), Margin = new Padding(0, 0, 10, 0) };
+    readonly ComboBox _system = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 130, Margin = new Padding(0, 4, 8, 0) };
     readonly ComboBox _region = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 120, Margin = new Padding(0, 4, 8, 0) };
     readonly ComboBox _mapper = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 170, Margin = new Padding(0, 4, 8, 0) };
     readonly ToolStrip _views = new() { GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(6, 2, 6, 2), RenderMode = ToolStripRenderMode.System, Dock = DockStyle.Top, LayoutStyle = ToolStripLayoutStyle.Flow, AutoSize = true };
@@ -38,8 +40,13 @@ public sealed class LibraryForm : Form
         [11] = "Color Dreams", [16] = "Bandai FCG", [19] = "Namco 163", [21] = "VRC4", [22] = "VRC2", [23] = "VRC2/4", [24] = "VRC6", [25] = "VRC4",
         [26] = "VRC6", [34] = "BNROM", [66] = "GxROM", [69] = "FME-7", [71] = "Camerica", [85] = "VRC7", [206] = "Namco 108",
     };
-    static readonly string[] Headers = { "★", "Title", "Version / tags", "Category", "Region", "✓", "Mapper", "Last played" };
-    static readonly LibrarySort?[] HeaderSort = { null, LibrarySort.Title, LibrarySort.Title, null, LibrarySort.Region, null, LibrarySort.Mapper, LibrarySort.LastPlayed };
+    static readonly string[] Headers = { "★", "Title", "Version / tags", "System", "Category", "Region", "✓", "Mapper", "Last played" };
+    static readonly LibrarySort?[] HeaderSort = { null, LibrarySort.Title, LibrarySort.Title, null, null, LibrarySort.Region, null, LibrarySort.Mapper, LibrarySort.LastPlayed };
+    /// <summary>The system filter's choices: all, then each console (ConsoleSystem values).</summary>
+    static readonly (int Value, string Label)[] SystemChoices =
+    {
+        (-1, "All systems"), ((int)ConsoleSystem.Nes, "NES"), ((int)ConsoleSystem.GameBoy, "Game Boy"), ((int)ConsoleSystem.GameBoyColor, "Game Boy Color"),
+    };
 
     RomIndex? _index;
     List<RomEntry> _rows = new();
@@ -71,7 +78,7 @@ public sealed class LibraryForm : Form
 
         // list (fill)
         foreach (var (h, i) in Headers.Select((h, i) => (h, i)))
-            _list.Columns.Add(h, 50, i is 0 or 5 ? HorizontalAlignment.Center : HorizontalAlignment.Left);
+            _list.Columns.Add(h, 50, i is 0 or 6 ? HorizontalAlignment.Center : HorizontalAlignment.Left);
         _list.HandleCreated += (_, _) => SizeColumns();
         _list.Resize += (_, _) => SizeColumns();
         _list.DpiChangedAfterParent += (_, _) => SizeColumns();
@@ -111,6 +118,7 @@ public sealed class LibraryForm : Form
         Controls.Add(_views);
         var bar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(8, 7, 8, 4), WrapContents = false };
         bar.Controls.Add(_search);
+        bar.Controls.Add(_system);
         bar.Controls.Add(_region);
         bar.Controls.Add(_mapper);
         Controls.Add(bar);
@@ -122,6 +130,9 @@ public sealed class LibraryForm : Form
         Controls.Add(strip);
         BuildFolderMenu();
 
+        foreach (var (_, label) in SystemChoices) _system.Items.Add(label);
+        _system.SelectedIndex = Math.Max(0, Array.FindIndex(SystemChoices, c => c.Value == L.System));
+        _system.SelectedIndexChanged += (_, _) => { if (!_syncing) { L.System = SystemChoices[Math.Max(0, _system.SelectedIndex)].Value; Refilter(); } };
         foreach (var r in RegionChoices) _region.Items.Add(RomIndex.RegionLabel(r));
         _region.SelectedIndex = Math.Max(0, Array.IndexOf(RegionChoices, (RegionGroup)L.Region));
         _region.SelectedIndexChanged += (_, _) => { if (!_syncing) { L.Region = (int)RegionChoices[Math.Max(0, _region.SelectedIndex)]; Refilter(); } };
@@ -147,7 +158,7 @@ public sealed class LibraryForm : Form
     }
 
     // fixed columns scale with the DPI; the title column takes the rest
-    static readonly int[] ColWidths = { 26, 0, 170, 110, 70, 28, 112, 118 };
+    static readonly int[] ColWidths = { 26, 0, 170, 100, 110, 70, 28, 112, 118 };
     void SizeColumns()
     {
         if (!_list.IsHandleCreated) return;
@@ -364,6 +375,7 @@ public sealed class LibraryForm : Form
                 PlayedOnly = L.View == "*recent",
                 Regions = (RegionGroup)L.Region,
                 Mapper = L.Mapper >= 0 ? L.Mapper : null,
+                System = L.System >= 0 ? (ConsoleSystem)L.System : null,
                 Sort = L.View == "*recent" ? LibrarySort.LastPlayed : (LibrarySort)L.Sort,
                 Descending = L.View != "*recent" && L.Descending,
             };
@@ -386,7 +398,7 @@ public sealed class LibraryForm : Form
     {
         if (_index == null) return;
         string src = _index.FromIndex ? "index.csv" : "folder scan";
-        string filt = (L.Region != 0 ? " · " + RomIndex.RegionLabel((RegionGroup)L.Region) : "") + (L.Mapper >= 0 ? " · mapper " + L.Mapper : "");
+        string filt = (L.System >= 0 ? " · " + ConsoleSystems.Name((ConsoleSystem)L.System) : "") + (L.Region != 0 ? " · " + RomIndex.RegionLabel((RegionGroup)L.Region) : "") + (L.Mapper >= 0 ? " · mapper " + L.Mapper : "");
         _status.Text = $"{_rows.Count} shown{filt}   ·   {_index.Entries.Count} in library ({src}, loaded in {_index.LoadMs:0} ms)" +
                        (_patched.Count > 0 ? $" + {_patched.Count} patched" : "") + $"   ·   {State.Favourites.Count + _settings.PatchedGames.Count(g => g.Favourite)} favourites";
     }
@@ -395,7 +407,7 @@ public sealed class LibraryForm : Form
     {
         var sort = L.View == "*recent" ? LibrarySort.LastPlayed : (LibrarySort)L.Sort;
         bool desc = L.View != "*recent" && L.Descending;
-        int[] cols = sort switch { LibrarySort.Region => new[] { 4 }, LibrarySort.Mapper => new[] { 6 }, LibrarySort.LastPlayed => new[] { 7 }, _ => new[] { 1 } };
+        int[] cols = sort switch { LibrarySort.Region => new[] { 5 }, LibrarySort.Mapper => new[] { 7 }, LibrarySort.LastPlayed => new[] { 8 }, _ => new[] { 1 } };
         for (int i = 0; i < Headers.Length; i++)
         {
             string t = Headers[i] + (cols.Contains(i) ? (desc ? "  ▼" : "  ▲") : "");
@@ -422,6 +434,7 @@ public sealed class LibraryForm : Form
             State.IsFavourite(e) ? "★" : "",
             e.Title,
             e.Tags,
+            e.SystemLabel,
             e.CategoryLabel,
             e.Region,
             e.Verified ? "✓" : "",
@@ -665,7 +678,7 @@ public sealed class LibraryForm : Form
         }
         else if (e.Tags.Length > 0) lines.Add(e.Tags);
         lines.Add("");
-        lines.Add($"{e.CategoryLabel}   ·   {(e.Region.Length > 0 ? e.Region : "no region")}   ·   {(e.Verified ? "verified good dump [!]" : "not verified")}");
+        lines.Add($"{e.SystemLabel}   ·   {e.CategoryLabel}   ·   {(e.Region.Length > 0 ? e.Region : "no region")}   ·   {(e.Verified ? "verified good dump [!]" : "not verified")}");
         if (e.Mapper >= 0) lines.Add("Mapper " + e.Mapper + (MapperNames.TryGetValue(e.Mapper, out var mn) ? " (" + mn + ")" : ""));
         if (e.Crc32NoHeader is uint crc) lines.Add($"CRC32 {crc:X8} (without header)");
         if (e.Size > 0) lines.Add($"{e.Size / 1024.0:0.#} KB");
