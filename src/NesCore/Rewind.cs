@@ -86,9 +86,11 @@ public sealed class RewindBuffer
     /// <summary>
     /// Steps back one snapshot: drops the newest snapshot, restores the one before it and renders it (runs one frame,
     /// then restores again so the emulation state equals the buffer top). Returns false if there is nothing older to go
-    /// back to. The audio buffer is cleared. Afterwards the PPU frame buffer holds a picture to show.
+    /// back to. Afterwards the frame buffer holds a picture to show. The audio buffer is cleared, or with
+    /// <paramref name="keepAudio"/> holds the sound of the re-rendered frame: played reversed, one frame per step, that is the
+    /// game's sound running backwards (the hosts' rewind sound).
     /// </summary>
-    public bool StepBack(IConsoleCore nes)
+    public bool StepBack(IConsoleCore nes, bool keepAudio = false)
     {
         ArgumentNullException.ThrowIfNull(nes);
         if (_count < 2) return false;
@@ -101,7 +103,7 @@ public sealed class RewindBuffer
         // picture matches what was shown when it was first played.
         for (int p = 0; p < _ports; p++) nes.SetPortButtons(p, _pads[padsAt + p]);
         nes.RunFrame();
-        nes.LoadStateRaw(mem);
+        nes.LoadStateRaw(mem, keepAudio);
         _frameCounter = 0;
         return true;
     }

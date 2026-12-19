@@ -25,8 +25,9 @@ public sealed unsafe partial class EmulatorHost
     {
         if (RewindEnabled && _rewind != null && _input.RewindHeld && !Hardcore)
         {
-            _rewind.StepBack(Nes);   // false = at oldest snapshot: keep showing it
-            Nes.Apu.ClearAudioBuffer();
+            // false = at oldest snapshot: keep showing it (silent). Otherwise the APU holds the re-rendered frame's sound, which
+            // the loop plays reversed: the rewind sound (EmulatorHost.cs)
+            if (!_rewind.StepBack(Nes, keepAudio: true)) Nes.Apu.ClearAudioBuffer();
             IsRewinding = _wasRewinding = true;
             return true;
         }

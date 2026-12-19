@@ -29,13 +29,27 @@ public sealed partial class EmulatorHost
         bool want = RewindEnabled && _rewind != null && !Paused && _input.RewindHeld && !Hardcore;
         if (want)
         {
-            _rewind!.StepBack(Nes);   // false = at oldest snapshot: just keep showing it
-            Nes.Apu.ClearAudioBuffer();
+            bool stepped = _rewind!.StepBack(Nes, keepAudio: true);   // false = at oldest snapshot: just keep showing it
+            RewindSound(stepped);
             IsRewinding = _wasRewinding = true;
             return true;
         }
         if (_wasRewinding) { _wasRewinding = IsRewinding = false; ClearAudio(); Achievements?.OnStateLoaded(); }
         return false;
+    }
+
+    /// <summary>
+    /// The rewind sound: the re-rendered frame's samples, reversed. One frame per step at the normal frame rate, so holding
+    /// rewind plays the game's sound backwards at its own speed; silent at the oldest snapshot or while paused.
+    /// </summary>
+    void RewindSound(bool stepped)
+    {
+        int n = Nes.Apu.ReadSamples(_sampleBuf);
+        if (!_wasRewinding) _speedAudio.Reset(); // the forward stream ends here: no stretcher tail carried into the reversed one
+        if (!stepped || n <= 0 || Paused || _audio == null) return;
+        Array.Reverse(_sampleBuf, 0, n);
+        var o = _speedAudio.Process(_sampleBuf, n, 1.0, out int m);
+        if (m > 0) EnqueueAudio(o, m);
     }
 
     /// <summary>emu.rewind(seconds) from a script (emulation thread, under EmuLock). Null on success, otherwise the reason.</summary>

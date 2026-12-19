@@ -530,7 +530,14 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 {
                     if (np != null && Netplay != np) continue; // disconnected meanwhile
                     // Rewind is suspended while a debugger is attached (its re-render would hit breakpoints) and during movies / netplay.
-                    if (Nes.Debugger == null && np == null && !Movies.Active && Nsf == null && RewindTick()) { n = 0; present = true; _wasRewindAudio = true; }
+                    if (Nes.Debugger == null && np == null && !Movies.Active && Nsf == null && RewindTick())
+                    {
+                        // the rewind sound: this frame's samples reversed (EmulatorHost.Rewind.cs)
+                        n = Nes.Apu.ReadSamples(_sampleBuf);
+                        if (!_wasRewindAudio) _speedAudio!.Reset(); // the forward stream ends here
+                        Array.Reverse(_sampleBuf, 0, n);
+                        present = true; _wasRewindAudio = true;
+                    }
                     else
                     {
                         if (np != null) Nes.ApplyInput(netIn); else ApplyHostInput();
@@ -557,7 +564,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             if (audible)
             {
                 if (_audioMuted) PrimeAudio();
-                if (_wasRewindAudio) { _speedAudio!.Reset(); _wasRewindAudio = false; }
+                if (_wasRewindAudio && !IsRewinding) { _speedAudio!.Reset(); _wasRewindAudio = false; } // back to forward play
                 if (n > 0)
                 {
                     // a 50 Hz game paced at 60 Hz: tempo x1.2018, stretched even without pitch correction (EmulatorHost.Pacing.cs)
