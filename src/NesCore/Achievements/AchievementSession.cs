@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using NesCore.Achievements.Rcheevos;
+using NesCore.Systems;
 using static NesCore.Achievements.Rcheevos.rc;
 
 namespace NesCore.Achievements;
@@ -47,7 +48,7 @@ public sealed class AchievementSession : IDisposable
     readonly CancellationTokenSource _cts = new();
     readonly SemaphoreSlim _queueSignal = new(0);
     readonly Stopwatch _clock = Stopwatch.StartNew();
-    readonly rc_read_memory_func_t _read = (address, buffer, n, ud) => RaNesMemory.Read((Nes)ud, address, buffer, n);
+    readonly rc_read_memory_func_t _read = (address, buffer, n, ud) => ReadMemory((MemorySpace)ud, address, buffer, n);
     readonly rc_runtime_event_handler_t _onEvent;
     readonly List<rc_runtime_event_t> _events = new();
 
@@ -302,9 +303,22 @@ public sealed class AchievementSession : IDisposable
 
     // ------------------------------------------------------------------ per frame (emulation thread)
 
-    /// <summary>Evaluates the achievement set against the frame just emulated. Call once per real frame only.</summary>
-    public void DoFrame(Nes nes)
+    /// <summary>rc_read_memory_func_t over a core's achievement memory map: reads up to <paramref name="numBytes"/> bytes; returns
+    /// how many were in range.</summary>
+    static uint ReadMemory(MemorySpace space, uint address, Span<byte> buffer, uint numBytes)
     {
+        if (address >= (uint)space.Size) return 0;
+        if (numBytes > (uint)space.Size - address) numBytes = (uint)space.Size - address;
+        for (uint i = 0; i < numBytes; i++) buffer[(int)i] = space.Peek((int)(address + i));
+        return numBytes;
+    }
+
+    /// <summary>Evaluates the achievement set against the frame just emulated, reading the core's
+    /// <see cref="MemoryKind.Achievements"/> memory map. Call once per real frame only.</summary>
+    public void DoFrame(IConsoleCore core)
+    {
+        ArgumentNullException.ThrowIfNull(core);
+        if (core.FindMemory(MemoryKind.Achievements) is not { } memory) return; // a core without a RetroAchievements memory map
         string? pingRp = null;
         uint pingGame = 0;
         bool pingHardcore = false;
@@ -314,14 +328,14 @@ public sealed class AchievementSession : IDisposable
             var rt = _runtime;
             if (rt == null) return;
             _events.Clear();
-            rc_runtime_do_frame(rt, _onEvent, _read, nes);
+            rc_runtime_do_frame(rt, _onEvent, _read, memory);
             foreach (var e in _events) HandleEventLocked(rt, e);
 
             double now = _clock.Elapsed.TotalSeconds;
             if (now >= _nextRichPresence)
             {
                 _nextRichPresence = now + 1;
-                _richPresence = rc_runtime_get_richpresence(rt, _read, nes);
+                _richPresence = rc_runtime_get_richpresence(rt, _read, memory);
             }
             if (now >= _nextPing && _game != null)
             {

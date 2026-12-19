@@ -341,7 +341,7 @@ static class SlowdownTest
         Check(!n2.ReduceSlowdownBlocked, "no movie, netplay or hardcore: not blocked");
         movies.StartPlayback(n2, movie);
         Check(n2.ReduceSlowdownBlocked, "movie playback start blocks it");
-        for (int f = 0; f < Frames; f++) { n2.ApplyInput(movies.Process(default)); n2.RunFrame(); movies.AfterFrame(n2); }
+        for (int f = 0; f < Frames; f++) { n2.ApplyInput(movies.Process(default(PortInput))); n2.RunFrame(); movies.AfterFrame(n2); }
         var ms = new MemoryStream();
         n2.SaveStateRaw(ms);
         Check(n2.ExtraCyclesGiven == 0 && HashBytes(ms.GetBuffer().AsSpan(0, (int)ms.Length)) == plain.State[Frames - 1],

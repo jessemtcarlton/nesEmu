@@ -20,6 +20,7 @@ using NesCore;
 //   NesTest pal60test [palRom] [ntscRom] [--seconds N]             ("Run 50 Hz games at 60 Hz": rates, lock, identity, audio)
 //   NesTest slowdowntest [romDir] [--frames N]                    ("Reduce slowdown": identity when off, lag frames, audio, blocking)
 //   NesTest scoreboard [--root <dir with testroms/>] [--mesen <Mesen.exe>] [--out md]   (docs/accuracy/scoreboard.md, see Scoreboard.cs)
+//   NesTest coretest                                               (system-neutral services on a non-NES test core, CoreTest.cs)
 
 Limits.Init();
 
@@ -94,6 +95,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "pal60test" => Pal60Test.Run(args),
     "shaders" => ShaderDump.Run(args),
     "runaheadtest" => RunAheadTest.Run(args),
+    "coretest" => CoreTest.Run(args),
     "slowdowntest" => SlowdownTest.Run(args),
     "hdpacktest" => HdPackTest.Run(args),
     "accuracycoin" => AccuracyCoinTest.Run(args),

@@ -121,6 +121,22 @@ public struct PortInput : IEquatable<PortInput>
     }
 
     public readonly byte[] ToBytes() { var b = new byte[Size]; WriteTo(b); return b; }
+
+    /// <summary>The system-neutral frame these bytes make (<see cref="NesInputLayout"/>); lossless both ways.</summary>
+    public readonly Systems.InputFrame ToFrame()
+    {
+        Span<byte> b = stackalloc byte[Size];
+        WriteTo(b);
+        return Systems.InputFrame.ReadFrom(b);
+    }
+
+    /// <summary>The NES input a system-neutral frame holds (see <see cref="ToFrame"/>).</summary>
+    public static PortInput FromFrame(in Systems.InputFrame frame)
+    {
+        Span<byte> b = stackalloc byte[Size];
+        frame.WriteTo(b);
+        return ReadFrom(b);
+    }
     public readonly bool Equals(PortInput o) => Pad1 == o.Pad1 && Pad2 == o.Pad2 && Pad3 == o.Pad3 && Pad4 == o.Pad4 && Turbo == o.Turbo
         && TurboPeriod == o.TurboPeriod && ZapperX == o.ZapperX && ZapperY == o.ZapperY && Paddle == o.Paddle && PowerPad == o.PowerPad && Flags == o.Flags;
     public override readonly bool Equals(object? o) => o is PortInput p && Equals(p);

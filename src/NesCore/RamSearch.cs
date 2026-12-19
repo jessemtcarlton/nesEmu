@@ -147,6 +147,24 @@ public sealed class RamSearch
         }, regs.ToArray());
     }
 
+    /// <summary>Search over every <see cref="Systems.MemorySpace.Searchable"/> space of any core (work RAM and cartridge RAM), each
+    /// shown at its <see cref="Systems.MemorySpace.BaseAddress"/>. The NES's spaces are the same as <see cref="ForNes"/> with PRG-RAM.</summary>
+    public static RamSearch ForCore(Systems.IConsoleCore core)
+    {
+        ArgumentNullException.ThrowIfNull(core);
+        var spaces = core.Memory.Where(m => m.Searchable && m.Size > 0).ToArray();
+        if (spaces.Length == 0) throw new InvalidOperationException("This system has no memory to search");
+        var regs = new (int Start, int Length, int CpuBase)[spaces.Length];
+        int total = 0;
+        for (int i = 0; i < spaces.Length; i++) { regs[i] = (total, spaces[i].Size, spaces[i].BaseAddress); total += spaces[i].Size; }
+        return new RamSearch(() =>
+        {
+            var b = new byte[total];
+            for (int i = 0; i < spaces.Length; i++) spaces[i].PeekBlock(0, b.AsSpan(regs[i].Start, regs[i].Length));
+            return b;
+        }, regs);
+    }
+
     /// <summary>Snapshot of the whole search space right now (call under the emulation lock).</summary>
     public byte[] Capture() => _capture();
 

@@ -78,16 +78,16 @@ public sealed partial class EmulatorHost
     /// <summary>The PAL-at-60-Hz choice in effect: the session's in netplay (the host's), else <see cref="Pal60"/>.</summary>
     bool Pal60Option => HostRate.Pal60Option(Pal60, Netplay);
     /// <summary>The option changes the running game's pacing now (a 50 Hz console, not the NSF player; in netplay the host's choice).</summary>
-    public bool Pal60Active => Nes.IsLoaded && HostRate.Pal60Applies(Pal60Option, Nes.Region, Nsf != null);
+    public bool Pal60Active => Nes.IsLoaded && HostRate.Pal60Applies(Pal60Option, Nes.FrameRate, Nsf != null);
     /// <summary>The paced rate for the FPS / status lines: "netplay 150%" (the session speed), "PAL at 60 Hz", or empty.</summary>
     public string RateText => Netplay is { } np ? np.SpeedText : Pal60Active ? "PAL at 60 Hz" : "";
     /// <summary>The console's own frame rate (emulated time).</summary>
-    double ConsoleFps => HostRate.ConsoleFps(Nes.Region);
+    double ConsoleFps => Nes.FrameRate;
     /// <summary>Frames per second at 100% speed in real time: the console's rate, or the NTSC rate for a 50 Hz game paced at 60 Hz.
     /// The vsync lock, the frame rate requested from the display and the audio rate control all use it.</summary>
-    double GameFps => HostRate.PacedFps(Pal60Option, Nes.Region, Nsf != null);
+    double GameFps => HostRate.PacedFps(Pal60Option, Nes.FrameRate, Nsf != null);
     /// <summary>Time-stretch tempo of the APU's samples at a speed percent (speed / 100, x1.2018 for a 50 Hz game paced at 60 Hz).</summary>
-    double AudioTempo(int speed) => HostRate.AudioTempo(speed, Pal60Option, Nes.Region, Nsf != null);
+    double AudioTempo(int speed) => HostRate.AudioTempo(speed, Pal60Option, Nes.FrameRate, Nsf != null);
 
     /// <summary>Highest refresh rate the display supports (e.g. 120 on a Pixel 7 Pro), set by the activity.</summary>
     public volatile float MaxRefreshHz = 60;

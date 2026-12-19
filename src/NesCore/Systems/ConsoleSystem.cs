@@ -1,0 +1,21 @@
+namespace NesCore.Systems;
+
+/// <summary>
+/// The consoles BeamRacer emulates or plans to. The numbers are stored in files (movies) and must not change; 0 is the NES so
+/// that files written before there was a system id read as NES.
+/// </summary>
+public enum ConsoleSystem : byte
+{
+    Nes = 0,
+    GameBoy = 1,
+    /// <summary>A Game Boy Color running in colour mode (a monochrome game on the Color keeps <see cref="GameBoy"/> if the
+    /// core runs it in DMG mode).</summary>
+    GameBoyColor = 2,
+    SuperNes = 3,
+    GameBoyAdvance = 4,
+    VirtualBoy = 5,
+    PokemonMini = 6,
+    GameAndWatch = 7,
+    /// <summary>Headless test cores (NesTest coretest). Never seen by a user.</summary>
+    Test = 255,
+}
