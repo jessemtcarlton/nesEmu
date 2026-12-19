@@ -37,18 +37,20 @@ static class AudioTools
         return $"peak={peak:F3} rms={Math.Sqrt(sq / n):F3} mean={sum / n:F4}";
     }
 
-    /// <summary>wav &lt;rom&gt; &lt;seconds&gt; &lt;out.wav&gt; [--press &lt;buttonsHex&gt;@&lt;from&gt;-&lt;to&gt;]...</summary>
+    /// <summary>wav &lt;rom&gt; &lt;seconds&gt; &lt;out.wav&gt; [--rate &lt;hz&gt;] [--press &lt;buttonsHex&gt;@&lt;from&gt;-&lt;to&gt;]...</summary>
     public static int Wav(string[] a)
     {
-        if (a.Length < 4) { Console.WriteLine("usage: wav <rom> <seconds> <out.wav> [--press <buttonsHex>@<from>-<to>]..."); return 2; }
+        if (a.Length < 4) { Console.WriteLine("usage: wav <rom> <seconds> <out.wav> [--rate <hz>] [--press <buttonsHex>@<from>-<to>]..."); return 2; }
         var nes = new Nes();
+        for (int i = 4; i < a.Length; i++) if (a[i] == "--rate") nes.Apu.SampleRate = int.Parse(a[i + 1]);
         nes.LoadCartridge(Cartridge.Load(nes, a[1]));
         double secs = double.Parse(a[2], System.Globalization.CultureInfo.InvariantCulture);
         double fps = nes.Region != Region.Ntsc ? 50.0070 : 60.0988;
         int frames = (int)Math.Ceiling(secs * fps);
         var presses = new List<(byte b, int from, int to)>();
         for (int i = 4; i < a.Length; i++)
-            if (a[i] == "--press")
+            if (a[i] == "--rate") i++;
+            else if (a[i] == "--press")
             {
                 var parts = a[++i].Split('@'); var r = parts[1].Split('-');
                 presses.Add((Convert.ToByte(parts[0], 16), int.Parse(r[0]), int.Parse(r[1])));
@@ -61,6 +63,22 @@ static class AudioTools
         });
         WriteWav(a[3], samples, nes.Apu.SampleRate);
         Console.WriteLine($"wrote {a[3]}: samples={samples.Length} {Stats(samples)} mapper={nes.Mapper.Name} expansionAudio={nes.Mapper.HasExpansionAudio}");
+        return 0;
+    }
+
+    /// <summary>nsfwav &lt;file.nsf&gt; &lt;track (1-based)&gt; &lt;seconds&gt; &lt;out.wav&gt; [--rate &lt;hz&gt;]: renders one NSF track
+    /// headlessly through <see cref="NesCore.Nsf.NsfPlayer.Render"/> (stops early at the track's end or silence).</summary>
+    public static int NsfWav(string[] a)
+    {
+        if (a.Length < 5) { Console.WriteLine("usage: nsfwav <file.nsf> <track (1-based)> <seconds> <out.wav> [--rate <hz>]"); return 2; }
+        int rate = 48000;
+        for (int i = 5; i < a.Length; i++) if (a[i] == "--rate") rate = int.Parse(a[++i]);
+        double secs = double.Parse(a[3], System.Globalization.CultureInfo.InvariantCulture);
+        var samples = NesCore.Nsf.NsfPlayer.Render(File.ReadAllBytes(a[1]), int.Parse(a[2]) - 1, rate, (int)Math.Ceiling(secs * 1000));
+        int max = (int)Math.Min(samples.Length, Math.Round(secs * rate));
+        if (max < samples.Length) samples = samples[..max];
+        WriteWav(a[4], samples, rate);
+        Console.WriteLine($"wrote {a[4]}: samples={samples.Length} ({samples.Length / (double)rate:F2} s) {Stats(samples)}");
         return 0;
     }
 
