@@ -114,7 +114,7 @@ static class NetKit
 }
 
 /// <summary>netplaytest [rom]: real UDP sockets on loopback (threads, real time).</summary>
-static class NetplayTest
+static partial class NetplayTest
 {
     static (NetplaySession[] s, Nes[] n, object[] l, byte[] start)? Connect(string name, string rom, int players, int delay, int rollback, double lat = 0, double jit = 0, double loss = 0, int speed = 100)
     {
@@ -255,6 +255,7 @@ static class NetplayTest
             try { IPEndPoint? ep = null; var r = raw.Receive(ref ep); if (r.Length > 4 && r[3] == 1) reply = System.Text.Encoding.UTF8.GetString(r, 4, r.Length - 4); } catch { }
             NetKit.Check(reply.Contains("Protocol version mismatch"), "protocol version mismatch rejected: " + reply);
             cts.Cancel(); ht.Wait(); host.Dispose();
+            ContentTests(rom); // NetplayTest.Content.cs: protocol 8 game announcement, auto-match, patch and game transfers
         }
         Console.WriteLine(NetKit.Fail == 0 ? "netplaytest: all passed" : $"netplaytest: {NetKit.Fail} FAILED");
         return NetKit.Fail == 0 ? 0 : 1;
