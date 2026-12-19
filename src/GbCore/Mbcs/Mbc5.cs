@@ -17,6 +17,12 @@ public sealed class Mbc5 : Mbc
 
     public override bool Rumble => _motor;
 
+    public override void PowerOn()
+    {
+        base.PowerOn();
+        _romBank = 1; _ramBank = 0; _motor = false;
+    }
+
     public override void WriteRom(ushort addr, byte value)
     {
         switch (addr >> 12)

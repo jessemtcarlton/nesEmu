@@ -25,6 +25,12 @@ public sealed class Mbc3 : Mbc
 
     public bool HasRtc => _hasRtc;
 
+    public override void PowerOn()
+    {
+        base.PowerOn();
+        _romBank = 1; _select = 0; _latchArmed = false;
+    }
+
     public override void WriteRom(ushort addr, byte value)
     {
         switch (addr >> 13)

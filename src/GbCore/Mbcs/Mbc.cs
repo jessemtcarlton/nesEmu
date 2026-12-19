@@ -70,11 +70,31 @@ public abstract class Mbc
         return Ram[(RamOffset + (addr - 0xA000)) & (Ram.Length - 1)];
     }
 
+    /// <summary>The RAM byte currently mapped at 0xA000-0xBFFF, enabled or not (debuggers, achievements); 0xFF with no RAM.</summary>
+    public byte PeekRam(ushort addr) => Ram.Length == 0 ? (byte)0xFF : Ram[(RamOffset + (addr - 0xA000)) & (Ram.Length - 1)];
+
+    /// <summary>Changes the RAM byte currently mapped at 0xA000-0xBFFF without going through the MBC.</summary>
+    public void PokeRam(ushort addr, byte value)
+    {
+        if (Ram.Length != 0) Ram[(RamOffset + (addr - 0xA000)) & (Ram.Length - 1)] = value;
+    }
+
     /// <summary>A write to 0xA000-0xBFFF.</summary>
     public virtual void WriteRam(ushort addr, byte value)
     {
         if (!RamEnabled || Ram.Length == 0) return;
         Ram[(RamOffset + (addr - 0xA000)) & (Ram.Length - 1)] = value;
+    }
+
+    /// <summary>Power cycle: the MBC registers as at power on (bank 1 at 0x4000, RAM disabled), RAM without a battery cleared
+    /// (so a power cycle is deterministic for movies), battery RAM and the clock kept. A new cartridge is already in this state.</summary>
+    public virtual void PowerOn()
+    {
+        if (!HasBattery) Array.Clear(Ram);
+        RamEnabled = false;
+        Bank0Offset = 0;
+        BankXOffset = (1 & RomBankMask) * 0x4000;
+        RamOffset = 0;
     }
 
     /// <summary>Called once per second of emulated time (RTC carts).</summary>

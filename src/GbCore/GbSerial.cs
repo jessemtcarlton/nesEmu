@@ -18,6 +18,9 @@ public sealed class GbSerial
 
     public GbSerial(GameBoy gb) { _gb = gb; }
 
+    /// <summary>Power on: no transfer in progress.</summary>
+    public void Reset() { Sb = 0; Sc = 0; _bits = 0; }
+
     bool Active => (Sc & 0x81) == 0x81;
     bool Fast => _gb.CgbMode && (Sc & 2) != 0;
 

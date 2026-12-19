@@ -20,6 +20,12 @@ public sealed class Mbc2 : Mbc
         }
     }
 
+    public override void PowerOn()
+    {
+        base.PowerOn();
+        _bank = 1;
+    }
+
     /// <summary>Only the low 4 bits exist; the upper ones read as 1 (undriven bits on the external bus).</summary>
     public override byte ReadRam(ushort addr) => RamEnabled ? (byte)(Ram[addr & 0x1FF] | 0xF0) : (byte)0xFF;
 

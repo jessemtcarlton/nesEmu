@@ -79,6 +79,7 @@ public sealed partial class GbApu
         Array.Clear(WaveRam);
         _hpL = _hpR = 0;
         _accL = _accR = 0; _accDots = 0; _sampleClock = 0;
+        _waveReadAgo = 1000;
     }
 
     /// <summary>NR52 bit 7 cleared: all registers but wave RAM (and the DMG's length timers) are cleared.</summary>
