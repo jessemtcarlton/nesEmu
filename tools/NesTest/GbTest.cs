@@ -292,7 +292,13 @@ static class GbTest
         bool ok = a == b && b == c;
         bool rejects;
         try { gb.LoadState(file[..^5]); rejects = false; } catch (InvalidDataException) { rejects = true; }
-        return new("state round trip", Path.GetFileName(rom), ok && rejects, ok ? (rejects ? "" : "truncated file accepted") : $"{a} {b} {c}");
+        // damaged compressed data (not just a cut-off file) must be refused the same way, not throw from the decompressor
+        var bad = (byte[])file.Clone();
+        for (int i = 24; i < bad.Length; i += 7) bad[i] ^= 0x5A;
+        bool rejectsBad;
+        try { gb.LoadState(bad); rejectsBad = false; } catch (InvalidDataException) { rejectsBad = true; }
+        rejects &= rejectsBad;
+        return new("state round trip", Path.GetFileName(rom), ok && rejects, ok ? (rejects ? "" : rejectsBad ? "truncated file accepted" : "damaged file not refused") : $"{a} {b} {c}");
     }
 
     static Result Determinism(string rom)

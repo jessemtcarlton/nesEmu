@@ -86,7 +86,8 @@ public sealed partial class GameBoy
                 if (outMs.Length > ZipLimitsMaxState) throw new InvalidDataException("Save state too large");
             }
         }
-        catch (IOException e) { throw new InvalidDataException("Damaged save state", e); }
+        // Brotli reports damaged data as InvalidOperationException, a cut-off stream as IOException: both are a damaged file
+        catch (Exception e) when (e is IOException or InvalidOperationException) { throw new InvalidDataException("Damaged save state", e); }
         LoadStateRaw(outMs.ToArray());
     }
 
