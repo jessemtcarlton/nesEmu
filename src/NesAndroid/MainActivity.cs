@@ -401,7 +401,11 @@ public partial class MainActivity : Activity
         Store.Edit()!.PutInt(PrefReduceSlowdown, (int)_host.ReduceSlowdown)!.Apply();
     }
     void SetPitchAudio(bool on) { _host.PitchCorrectAudio = on; Store.Edit()!.PutBoolean(PrefPitchAudio, on)!.Apply(); }
-    void SetPal60(bool on) { _host.Pal60 = on; Store.Edit()!.PutBoolean(PrefPal60, on)!.Apply(); }
+    void SetPal60(bool on)
+    {
+        _host.Pal60 = on; Store.Edit()!.PutBoolean(PrefPal60, on)!.Apply();
+        if (_host.Netplay is { Role: NetplayRole.Host } np && _host.SetSessionSpeed(np.SpeedPercent, on) is { } err) Toast.MakeText(this, err, ToastLength.Long)!.Show(); // the session follows the host
+    }
     void SetRemoveSpriteLimit(bool on) { _host.RemoveSpriteLimit = on; Store.Edit()!.PutBoolean(PrefNoSpriteLimit, on)!.Apply(); }
     void LoadConsolePrefs()
     {
@@ -579,7 +583,7 @@ public partial class MainActivity : Activity
     void UpdateFps()
     {
         if (!_showFps || _destroyed) return;
-        _fpsText.Text = _host.Fps.ToString("0.0", CultureInfo.InvariantCulture) + " fps" + (_host.Pal60Active ? " PAL at 60 Hz" : "") + (_host.PacingLocked ? $" vsync {_host.MeasuredRefreshHz:0.00} Hz, audio x{_host.AudioRatio:0.0000}" : "") + (_host.GlActive ? " GL" : "") + "\n" + _host.FrameTimingText; // frame timing (EmulatorHost.FrameTiming.cs)
+        _fpsText.Text = _host.Fps.ToString("0.0", CultureInfo.InvariantCulture) + " fps" + (_host.RateText is { Length: > 0 } rt ? " " + rt : "") + (_host.PacingLocked ? $" vsync {_host.MeasuredRefreshHz:0.00} Hz, audio x{_host.AudioRatio:0.0000}" : "") + (_host.GlActive ? " GL" : "") + "\n" + _host.FrameTimingText; // frame timing (EmulatorHost.FrameTiming.cs)
         _fpsText.PostDelayed(_fpsTick, 500);
     }
 

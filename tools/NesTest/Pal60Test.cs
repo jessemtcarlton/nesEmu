@@ -4,8 +4,8 @@ using NesCore.Pacing;
 
 /// <summary>
 /// pal60test [palRom] [ntscRom] [--seconds N]: "Run 50 Hz games at 60 Hz" (NesCore/Pacing/HostRate.cs).
-///  (1) rate decision: paced frame rate and audio tempo for NTSC / PAL / Dendy with the option off and on, in netplay and in
-///      the NSF player, and with speed / fast-forward on top (100% = the 60 Hz rate);
+///  (1) rate decision: paced frame rate and audio tempo for NTSC / PAL / Dendy with the option off and on, in the NSF player,
+///      with speed / fast-forward on top (100% = the 60 Hz rate), and in netplay, where the host's choice is the session's;
 ///  (2) the console really runs at the rate HostRate assumes: emulated frames per emulated second, measured from the APU's
 ///      sample count for a PAL ROM, the same ROM forced to Dendy and an NTSC ROM;
 ///  (3) a 60 Hz (and 59.94 Hz) display locks to a 50 Hz game with the option on (one frame per vblank), a 50 Hz display does not;
@@ -42,6 +42,7 @@ static class Pal60Test
         Decisions();
         ConsoleRates(pal, ntsc);
         Locking();
+        Netplay(pal);
         Identity(pal);
         Audio(pal, seconds);
 
@@ -55,19 +56,19 @@ static class Pal60Test
         Console.WriteLine("pal60test: rate decision (paced fps at 100%, audio tempo)");
         foreach (var region in new[] { Region.Ntsc, Region.Pal, Region.Dendy })
             foreach (bool on in new[] { false, true })
-                foreach (var (np, nsf, what) in new[] { (false, false, "game"), (true, false, "netplay"), (false, true, "NSF player") })
+                foreach (var (nsf, what) in new[] { (false, "game"), (true, "NSF player") })
                 {
-                    double fps = HostRate.PacedFps(on, region, np, nsf), tempo = HostRate.AudioTempo(100, on, region, np, nsf);
-                    bool applies = on && region != Region.Ntsc && !np && !nsf;
+                    double fps = HostRate.PacedFps(on, region, nsf), tempo = HostRate.AudioTempo(100, on, region, nsf);
+                    bool applies = on && region != Region.Ntsc && !nsf;
                     double wantFps = applies || region == Region.Ntsc ? 60.0988 : 50.0070, wantTempo = applies ? 60.0988 / 50.0070 : 1;
-                    Check(HostRate.Pal60Applies(on, region, np, nsf) == applies && fps == wantFps && Math.Abs(tempo - wantTempo) < 1e-12,
+                    Check(HostRate.Pal60Applies(on, region, nsf) == applies && fps == wantFps && Math.Abs(tempo - wantTempo) < 1e-12,
                         $"{region,-5} option {(on ? "on " : "off")} {what,-10}: {fps:0.0000} fps, tempo {tempo:0.00000}{(applies ? " (PAL at 60 Hz)" : "")}");
                 }
         Check(Math.Abs(HostRate.Pal60Tempo - 1.20180) < 1e-4, $"PAL at 60 Hz is {(HostRate.Pal60Tempo - 1) * 100:0.00}% faster");
         foreach (int speed in new[] { 50, 200, 400 })
         {
-            double t = HostRate.AudioTempo(speed, true, Region.Pal, false, false);
-            double fps = HostRate.PacedFps(true, Region.Pal, false, false) * speed / 100;
+            double t = HostRate.AudioTempo(speed, true, Region.Pal, false);
+            double fps = HostRate.PacedFps(true, Region.Pal, false) * speed / 100;
             Check(Math.Abs(t - speed / 100.0 * HostRate.Pal60Tempo) < 1e-12 && Math.Abs(fps - 0.600988 * speed) < 1e-9,
                 $"PAL at 60 Hz, speed {speed}%: {fps:0.00} fps, tempo {t:0.0000}");
         }
@@ -106,11 +107,31 @@ static class Pal60Test
         Console.WriteLine("pal60test: vsync lock (vblanks per frame, 0 = timer pacing)");
         foreach (var (hz, on, want) in new[] { (60.0, false, 0), (60.0, true, 1), (59.94, true, 1), (120.0, true, 2), (50.0, false, 1), (50.0, true, 0) })
         {
-            double fps = HostRate.PacedFps(on, Region.Pal, false, false);
+            double fps = HostRate.PacedFps(on, Region.Pal, false);
             int n = FramePacer.LockInterval(hz, fps);
             Check(n == want, $"{hz} Hz display, PAL game, option {(on ? "on " : "off")}: N={n}");
         }
-        Check(FramePacer.LockInterval(60, HostRate.PacedFps(true, Region.Pal, true, false)) == 0, "netplay, option on locally, 60 Hz display: timer pacing at the console's 50.007 fps");
+        Check(HostRate.Pal60Option(true, null) && !HostRate.Pal60Option(false, null), "outside netplay the local setting counts");
+    }
+
+    /// <summary>Netplay: the host's PAL-at-60-Hz choice (and speed) is the session's, on every peer whatever its own setting.</summary>
+    static void Netplay(string pal)
+    {
+        if (!File.Exists(pal)) { Console.WriteLine("SKIP  netplay: " + pal + " not found"); return; }
+        foreach (var (hostOn, guestOn, speed) in new[] { (true, false, 100), (false, true, 100), (true, true, 150) })
+        {
+            var net = new SimNet(1, 5, 1, 0);
+            Func<double> clock = () => net.Now;
+            var hn = Load(pal); var gn = Load(pal);
+            var host = NetplaySession.CreateHost(new SimTransport(net, 0), hn, new object(), new NetplayOptions { Pal60 = hostOn, SpeedPercent = speed, ClockMs = clock, ManualService = true });
+            var guest = NetplaySession.CreateJoin(new SimTransport(net, 1), 0, gn, new object(), new NetplayOptions { Pal60 = guestOn, ClockMs = clock, ManualService = true });
+            for (int t = 0; t < 20000 && !(host.IsRunning && guest.IsRunning); t++) { net.Now += 1; host.Service(); guest.Service(); }
+            double want = (hostOn ? 60.0988 : 50.0070) * speed / 100;
+            bool ok = host.IsRunning && guest.IsRunning && HostRate.Pal60Option(guestOn, guest) == hostOn && HostRate.Pal60Option(hostOn, host) == hostOn
+                      && Math.Abs(host.SessionFps - want) < 1e-9 && Math.Abs(guest.SessionFps - want) < 1e-9;
+            Check(ok, $"netplay PAL game, host option {(hostOn ? "on" : "off")}, guest option {(guestOn ? "on" : "off")}, {speed}%: both pace at {guest.SessionFps:0.000} fps ({guest.SpeedText})");
+            host.Dispose(); guest.Dispose();
+        }
     }
 
     // ------------------------------------------------------------------ (4) emulation unchanged
@@ -142,7 +163,7 @@ static class Pal60Test
         if (!File.Exists(pal)) { Console.WriteLine("SKIP  emulation identity: " + pal + " not found"); return; }
         var plain = Timeline(pal, 1500, null);
         var sa = new SpeedAudio(48000) { PitchCorrect = false };
-        var paced = Timeline(pal, 1500, (b, c) => sa.Process(b, c, HostRate.AudioTempo(100, true, Region.Pal, false, false), out _, true));
+        var paced = Timeline(pal, 1500, (b, c) => sa.Process(b, c, HostRate.AudioTempo(100, true, Region.Pal, false), out _, true));
         int diff = plain.Zip(paced).Count(p => p.First != p.Second);
         Check(diff == 0, $"{Path.GetFileName(pal)}: 1500 frames identical with and without PAL at 60 Hz audio / pacing ({diff} differ)");
     }
@@ -177,8 +198,8 @@ static class Pal60Test
     {
         const int Rate = 48000;
         const double Target = 1184;
-        double consoleFps = HostRate.PalFps, fps = HostRate.PacedFps(on, Region.Pal, false, false);
-        double tempo = HostRate.AudioTempo(100, on, Region.Pal, false, false);
+        double consoleFps = HostRate.PalFps, fps = HostRate.PacedFps(on, Region.Pal, false);
+        double tempo = HostRate.AudioTempo(100, on, Region.Pal, false);
         Nes? nes = null;
         if (src == "game") { nes = Load(pal); nes.Apu.SampleRate = Rate; }
         var sa = new SpeedAudio(Rate) { PitchCorrect = false }; // the forced stretch: normal play is never muted

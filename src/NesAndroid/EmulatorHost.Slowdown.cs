@@ -48,14 +48,14 @@ public sealed partial class EmulatorHost
 
     /// <summary>Vsync-locked, after each frame's wait: <paramref name="count"/> = vblank counter now, <paramref name="lateVblanks"/> =
     /// vblanks past the one this frame was due for (more than two: the pacer resynchronised).</summary>
-    void TrackVsyncLateness(long count, long lateVblanks, bool watch)
+    void TrackVsyncLateness(long count, long lateVblanks, bool watch, int held = 0)
     {
         long gap = count - _prevFrameVsync;
         _prevFrameVsync = count;
         if (!watch) return;
         long now = Stopwatch.GetTimestamp();
         if (lateVblanks > 2) Slowdown.Dropped(lateVblanks * 1000.0 / Math.Max(30.0, DisplayRefreshHz), now);
-        else if (gap > _pacer.Interval) Slowdown.Late(now);
+        else if (gap > _pacer.Interval + held) Slowdown.Late(now); // held: a netplay time-sync hold, not a slowdown
         else Slowdown.OnTime();
     }
 

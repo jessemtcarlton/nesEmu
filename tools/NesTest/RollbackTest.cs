@@ -55,7 +55,7 @@ static class RollbackTest
     sealed record Result(bool Ok, long Rollbacks, long Frames, int MaxDepth, long Hashes, long Stalls, string Sig);
 
     static Result Scenario(string name, string rom, int players, int n, int delay, int window, double lat, double jit, double loss, int seed,
-        int hold = 8, bool forceDesync = false, double hostSkewMs = 0)
+        int hold = 8, bool forceDesync = false, double hostSkewMs = 0, int speed = 100, int changeAt = -1, int newSpeed = 0, bool clientHardcore = false)
     {
         var net = new SimNet(seed, lat, jit, loss);
         var nes = new Nes[players]; var locks = new object[players]; var ses = new NetplaySession[players];
@@ -63,16 +63,20 @@ static class RollbackTest
         for (int i = 0; i < 77; i++) nes[0].RunFrame();
         Func<double> clock = () => net.Now;
         ses[0] = NetplaySession.CreateHost(new SimTransport(net, 0), nes[0], locks[0],
-            new NetplayOptions { Delay = delay, MaxRollback = window, Players = players, PlayerName = "H", ClockMs = clock, ManualService = true });
+            new NetplayOptions { Delay = delay, MaxRollback = window, Players = players, PlayerName = "H", ClockMs = clock, ManualService = true, SpeedPercent = speed });
         for (int i = 1; i < players; i++)
-            ses[i] = NetplaySession.CreateJoin(new SimTransport(net, i), 0, nes[i], locks[i], new NetplayOptions { PlayerName = "C" + i, ClockMs = clock, ManualService = true });
+            ses[i] = NetplaySession.CreateJoin(new SimTransport(net, i), 0, nes[i], locks[i], new NetplayOptions { PlayerName = "C" + i, ClockMs = clock, ManualService = true, Hardcore = clientHardcore && i == 1 });
         for (int t = 0; t < 20000 && !ses.All(s => s.IsRunning || s.Closed); t++) { net.Now += 1; foreach (var s in ses) s.Service(); }
         if (!ses.All(s => s.IsRunning)) { NetKit.Check(false, name + ": handshake failed: " + string.Join("; ", ses.Select(s => s.CloseReason))); return new(false, 0, 0, 0, 0, 0, ""); }
         byte[] start = nes[0].SaveState();
         long desyncAt = -1;
         foreach (var s in ses) s.Desync += f => { if (desyncAt < 0) desyncAt = f; };
 
-        double frameMs = 1000 / 60.0988;
+        double frameMs = 1000 / ses[0].SessionFps; // the session rate (60.0988 x session speed)
+        double t0 = net.Now;
+        long announced = -1;
+        var switchedAt = new long[players]; Array.Fill(switchedAt, -1);
+        for (int i = 0; i < players; i++) { int k = i; ses[i].SpeedChanged += (_, _) => switchedAt[k] = ses[k].Frame; }
         var next = new double[players]; var frames = new int[players]; var sample = new int[players];
         var drift = new double[players];
         for (int i = 0; i < players; i++) { next[i] = net.Now + (i == 0 ? hostSkewMs : 0); drift[i] = 1 + (i == 0 ? 0.004 : -0.003 * i); } // host clock slower, clients faster
@@ -88,18 +92,37 @@ static class RollbackTest
             var st = ses[i].BeginFrame(NetKit.Script(sample[i], ses[i].PlayerIndex, hold), out var merged, 0);
             if (st == NetStep.Closed) { NetKit.Check(false, $"{name}: peer {i} closed: {ses[i].CloseReason}"); return new(false, 0, 0, 0, 0, 0, ""); }
             if (st == NetStep.Stall) { next[i] += 1; continue; }
+            if (i == 0 && frames[0] == changeAt)
+            {
+                var err = ses[0].RequestSpeed(newSpeed, false);
+                if (clientHardcore) { NetKit.Check(err != null && err.Contains("hardcore"), $"{name}: host request for {newSpeed}% refused: {err}"); changeAt = -1; }
+                else { NetKit.Check(err == null, $"{name}: speed change request accepted ({err ?? "ok"})"); announced = ses[0].PendingSpeed?.Frame ?? -1; }
+            }
             sample[i]++;
             nes[i].ApplyInput(merged); nes[i].RunFrame(); ses[i].EndFrame();
             if (forceDesync && i == 1 && frames[i] >= 200) nes[i].Poke(0x07F0, 0x5A); // the client's RAM drifts away
             int ns = nes[i].Apu.ReadSamples(buf);
             if (frames[i] > 5) maxSamples = Math.Max(maxSamples, ns);
             frames[i]++;
-            next[i] += frameMs * drift[i] * ses[i].FrameTimeScale;
+            next[i] += 1000 / ses[i].SessionFps * drift[i] * ses[i].FrameTimeScale; // each peer at its session rate, switched on the agreed frame
         }
+        double tRun = net.Now; // end of the paced run (the settling below advances the clock too)
         // settle: deliver the last inputs, apply the last rollbacks
         for (int t = 0; t < 5000 && ses.Any(s => s.ConfirmedFrame < n - 1); t++) { net.Now += 1; foreach (var s in ses) s.Settle(); }
         for (int t = 0; t < 1000; t++) { net.Now += 1; foreach (var s in ses) s.Settle(); }
         double secs = sw.Elapsed.TotalSeconds;
+        double simSecs = (tRun - t0) / 1000;
+        if (speed != 100 && changeAt < 0)
+        {
+            // the simulated time for n frames follows the session rate (clocks differ by up to 0.4%, time sync and stalls add a little)
+            double fps = n / simSecs, want = 60.0988 * speed / 100;
+            NetKit.Check(Math.Abs(fps / want - 1) < 0.03 && ses.All(s => s.SpeedPercent == speed), $"{name}: every peer at {speed}%: {fps:F1} fps simulated (want {want:F1})");
+        }
+        if (changeAt >= 0)
+        {
+            bool sameFrame = announced > changeAt && switchedAt.All(f => f == announced) && ses.All(s => s.SpeedPercent == newSpeed && s.SpeedFrom == announced);
+            NetKit.Check(sameFrame, $"{name}: {speed}% -> {newSpeed}% announced at frame {changeAt} for frame {announced}, applied at {string.Join("/", switchedAt)}");
+        }
 
         if (forceDesync)
         {
@@ -192,6 +215,12 @@ static class RollbackTest
         Scenario("4 players, 30ms+20ms, 5% loss", rom, 4, 600, 1, 8, 30, 20, 0.05, 9);
         Scenario("window 15, 150ms+40ms", rom, 2, 600, 2, 15, 150, 40, 0.02, 10);
         Scenario("forced desync", rom, 2, 500, 1, 8, 30, 10, 0, 11, forceDesync: true);
+        Scenario("session speed 150%, 40ms+10ms, 3% loss", rom, 2, 900, 1, 8, 40, 10, 0.03, 13, speed: 150);
+        Scenario("3 players at 150%, 30ms+10ms", rom, 3, 900, 1, 8, 30, 10, 0.02, 14, speed: 150);
+        Scenario("4 players at 200%, 20ms+10ms", rom, 4, 600, 1, 8, 20, 10, 0.02, 15, speed: 200);
+        Scenario("speed change 100% -> 150% mid-session, 3 players, 50ms+20ms, 5% loss", rom, 3, 900, 1, 8, 50, 20, 0.05, 16, changeAt: 300, newSpeed: 150);
+        Scenario("speed change 150% -> 75% mid-session", rom, 2, 900, 1, 8, 30, 10, 0.02, 17, speed: 150, changeAt: 250, newSpeed: 75);
+        Scenario("hardcore guest: host's change to 75% refused", rom, 2, 500, 1, 8, 20, 5, 0, 18, changeAt: 200, newSpeed: 75, clientHardcore: true);
         var r1 = Scenario("determinism run A", rom, 2, 400, 1, 8, 45, 25, 0.05, 12);
         var r2 = Scenario("determinism run B", rom, 2, 400, 1, 8, 45, 25, 0.05, 12);
         NetKit.Check(r1.Sig == r2.Sig && r1.Sig.Length > 0, $"same seed -> same rollbacks/stalls/state ({r1.Sig} vs {r2.Sig})");

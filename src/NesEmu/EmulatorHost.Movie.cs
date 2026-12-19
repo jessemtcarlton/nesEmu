@@ -89,12 +89,17 @@ public sealed partial class EmulatorHost
     // ------------------------------------------------------------------ netplay
     public bool NetplayActive => Netplay != null;
 
+    /// <summary>Host in netplay: changes the session speed and / or the PAL-at-60-Hz choice for every player, from a frame a little
+    /// ahead (NetplaySession.RequestSpeed). Returns why it was refused, or null.</summary>
+    public string? SetSessionSpeed(int percent, bool pal60) => Netplay is { } np ? np.RequestSpeed(percent, pal60) : "Not in a netplay session";
+
     /// <summary>Pause/resume that is mirrored to the netplay peer.</summary>
     public void SetPausedSynced(bool paused) { Paused = paused; Netplay?.SendPause(paused); }
 
     /// <summary>Hosts a rollback netplay game on UDP <paramref name="port"/>: waits for <paramref name="players"/>-1 players, then starts.
-    /// <paramref name="delay"/> -1 = auto from ping, 0-8 frames; <paramref name="rollback"/> 0 = delay-based lockstep, else the rollback window.</summary>
-    public async Task StartNetplayHostAsync(int port, int delay, int rollback, int players, string playerName, Action<string> status, CancellationToken ct)
+    /// <paramref name="delay"/> -1 = auto from ping, 0-8 frames; <paramref name="rollback"/> 0 = delay-based lockstep, else the rollback window;
+    /// <paramref name="speed"/>: the session speed percent (50-300), with this side's "Run 50 Hz games at 60 Hz" choice.</summary>
+    public async Task StartNetplayHostAsync(int port, int delay, int rollback, int players, string playerName, Action<string> status, CancellationToken ct, int speed = 100)
     {
         if (!Nes.IsLoaded) throw new NetplayException("Load a ROM first");
         if (Netplay != null) throw new NetplayException("Already in a netplay session");
@@ -104,7 +109,7 @@ public sealed partial class EmulatorHost
         try
         {
             t = new UdpTransport(port);
-            var opt = new NetplayOptions { Delay = delay, MaxRollback = rollback, Players = players, RomName = RomName, PlayerName = playerName };
+            var opt = new NetplayOptions { Delay = delay, MaxRollback = rollback, Players = players, RomName = RomName, PlayerName = playerName, SpeedPercent = speed, Pal60 = Pal60, Hardcore = Hardcore };
             var tr = t;
             var ses = await Task.Run(() => NetplaySession.Host(tr, Nes, EmuLock, opt, s => status(s + (s.StartsWith("Waiting", StringComparison.Ordinal) ? $" (UDP port {tr.Port})" : "")), ct), ct);
             AttachNetplay(ses);
@@ -127,7 +132,7 @@ public sealed partial class EmulatorHost
             var ep = await Task.Run(() => NetplayAddress.Resolve(h, p), ct);
             t = new UdpTransport(0, ep.AddressFamily);
             var tr = t;
-            var ses = await Task.Run(() => NetplaySession.Join(tr, ep, Nes, EmuLock, new NetplayOptions { PlayerName = playerName }, status, ct), ct);
+            var ses = await Task.Run(() => NetplaySession.Join(tr, ep, Nes, EmuLock, new NetplayOptions { PlayerName = playerName, Hardcore = Hardcore }, status, ct), ct);
             AttachNetplay(ses);
         }
         catch { t?.Dispose(); throw; }
@@ -148,7 +153,8 @@ public sealed partial class EmulatorHost
             lock (FrontLock) { Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4); CopyFrontExtras(); }
         }
         ClearAudio();
-        Notice?.Invoke($"Netplay started: player {ses.PlayerIndex + 1} of {ses.PlayerCount}, vs {ses.PeerName}, input delay {ses.Delay} frames, " + (ses.MaxRollback > 0 ? $"rollback up to {ses.MaxRollback} frames" : "lockstep (no rollback)"));
+        Notice?.Invoke($"Netplay started: player {ses.PlayerIndex + 1} of {ses.PlayerCount}, vs {ses.PeerName}, input delay {ses.Delay} frames, " + (ses.MaxRollback > 0 ? $"rollback up to {ses.MaxRollback} frames" : "lockstep (no rollback)") + (ses.SpeedText is { Length: > 0 } sp ? ", " + sp : ""));
+        ses.SpeedChanged += (_, _) => Notice?.Invoke("Netplay: session speed " + ses.SpeedPercent + "%" + (ses.Pal60 && Nes.Region != NesCore.Region.Ntsc ? ", PAL at 60 Hz" : ""));
     }
 
     void EndNetplay(NetplaySession ses, string reason)

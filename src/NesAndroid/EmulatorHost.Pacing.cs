@@ -10,7 +10,8 @@ namespace NesAndroid;
 /// Vsync-locked frame pacing with dynamic audio rate control (see NesCore.Pacing.FramePacer). Vblanks come from Choreographer
 /// callbacks on a dedicated looper thread; when the display refresh is a whole multiple of the game's rate the emulation
 /// thread runs one frame per N vblanks and the audio is resampled by a ratio within +-0.5% to absorb the difference.
-/// Otherwise (90 Hz, fast-forward, slow motion, rewind, netplay, frameskip) the timer pacing of the main loop is used.
+/// Otherwise (90 Hz, fast-forward, slow motion, rewind, frameskip) the timer pacing of the main loop is used. Netplay locks at
+/// the session speed when that fits (200% on a 120 Hz screen); a side that runs ahead then holds a frame for one extra vblank.
 /// </summary>
 public sealed partial class EmulatorHost
 {
@@ -74,15 +75,19 @@ public sealed partial class EmulatorHost
 
     /// <summary>"Run 50 Hz games at 60 Hz" (off by default): a PAL / Dendy console is paced at the NTSC rate (NesCore.Pacing.HostRate).</summary>
     public volatile bool Pal60;
-    /// <summary>The option changes the running game's pacing now (a 50 Hz console, not netplay or the NSF player).</summary>
-    public bool Pal60Active => Nes.IsLoaded && HostRate.Pal60Applies(Pal60, Nes.Region, Netplay != null, Nsf != null);
+    /// <summary>The PAL-at-60-Hz choice in effect: the session's in netplay (the host's), else <see cref="Pal60"/>.</summary>
+    bool Pal60Option => HostRate.Pal60Option(Pal60, Netplay);
+    /// <summary>The option changes the running game's pacing now (a 50 Hz console, not the NSF player; in netplay the host's choice).</summary>
+    public bool Pal60Active => Nes.IsLoaded && HostRate.Pal60Applies(Pal60Option, Nes.Region, Nsf != null);
+    /// <summary>The paced rate for the FPS / status lines: "netplay 150%" (the session speed), "PAL at 60 Hz", or empty.</summary>
+    public string RateText => Netplay is { } np ? np.SpeedText : Pal60Active ? "PAL at 60 Hz" : "";
     /// <summary>The console's own frame rate (emulated time).</summary>
     double ConsoleFps => HostRate.ConsoleFps(Nes.Region);
     /// <summary>Frames per second at 100% speed in real time: the console's rate, or the NTSC rate for a 50 Hz game paced at 60 Hz.
     /// The vsync lock, the frame rate requested from the display and the audio rate control all use it.</summary>
-    double GameFps => HostRate.PacedFps(Pal60, Nes.Region, Netplay != null, Nsf != null);
+    double GameFps => HostRate.PacedFps(Pal60Option, Nes.Region, Nsf != null);
     /// <summary>Time-stretch tempo of the APU's samples at a speed percent (speed / 100, x1.2018 for a 50 Hz game paced at 60 Hz).</summary>
-    double AudioTempo(int speed) => HostRate.AudioTempo(speed, Pal60, Nes.Region, Netplay != null, Nsf != null);
+    double AudioTempo(int speed) => HostRate.AudioTempo(speed, Pal60Option, Nes.Region, Nsf != null);
 
     /// <summary>Highest refresh rate the display supports (e.g. 120 on a Pixel 7 Pro), set by the activity.</summary>
     public volatile float MaxRefreshHz = 60;
@@ -121,13 +126,28 @@ public sealed partial class EmulatorHost
     void ChoosePacing(int speed, bool ff, bool netplay, long now)
     {
         StartVsync();
-        RequestFrameRate(netplay ? 100 : speed, ff && !netplay, now);
-        bool eligible = VsyncLock && _vsyncThread != null && speed == 100 && !ff && !netplay && !IsRewinding && FrameSkip <= 0
+        RequestFrameRate(speed, ff && !netplay, now); // netplay: the session speed
+        bool eligible = VsyncLock && _vsyncThread != null && (speed == 100 || netplay) && !ff && !IsRewinding && FrameSkip <= 0
                         && now >= _vsyncBadUntil && _surfW > 0 && Nsf == null;
         _pacer.Vsync.Nominal = DisplayRefreshHz;
-        _pacer.Update(eligible, GameFps);
+        _lockFps = GameFps * (netplay ? speed / 100.0 : 1);
+        _pacer.Update(eligible, _lockFps);
+        _holdVblank = _pacer.Locked && netplay && NetTimeSyncHold(Netplay);
         if (_pacer.Locked && !_wasLocked) _lastFrameVsync = _prevFrameVsync = Interlocked.Read(ref _vsyncCount);
         _wasLocked = _pacer.Locked;
+    }
+
+    double _lockFps = NtscFps;
+    bool _holdVblank;
+    int _sinceHold;
+
+    /// <summary>Netplay while vsync-locked: the frame time cannot stretch (FrameTimeScale), so a side that runs ahead waits one extra
+    /// vblank instead, at most every 30 frames, until the others catch up.</summary>
+    bool NetTimeSyncHold(NesCore.NetplaySession? np)
+    {
+        if (np == null || ++_sinceHold < 30 || np.FrameTimeScale <= 1.001) return false;
+        _sinceHold = 0;
+        return true;
     }
 
     /// <summary>
@@ -136,7 +156,7 @@ public sealed partial class EmulatorHost
     /// </summary>
     float[] ResampleForRate(float[] buf, int n, out int m)
     {
-        double ratio = _pacer.AudioRatio(AudioQueued(), _targetSamples, GameFps);
+        double ratio = _pacer.AudioRatio(AudioQueued(), _targetSamples, _lockFps);
         return _drcResampler.Process(buf, n, ratio, out m);
     }
 
@@ -150,7 +170,7 @@ public sealed partial class EmulatorHost
     /// </summary>
     bool WaitVsync(bool watch)
     {
-        long target = _lastFrameVsync + _pacer.Interval;
+        long target = _lastFrameVsync + _pacer.Interval + (_holdVblank ? 1 : 0);
         var sw = Stopwatch.StartNew();
         while (Interlocked.Read(ref _vsyncCount) < target)
         {
@@ -165,7 +185,7 @@ public sealed partial class EmulatorHost
         _badWaits = 0;
         long c = Interlocked.Read(ref _vsyncCount);
         _lastFrameVsync = c - target > 2 ? c : target; // far behind (a long frame): resynchronise instead of racing to catch up
-        TrackVsyncLateness(c, c - target, watch); // EmulatorHost.Slowdown.cs
+        TrackVsyncLateness(c, c - target, watch, _holdVblank ? 1 : 0); // EmulatorHost.Slowdown.cs
         return true;
     }
 }

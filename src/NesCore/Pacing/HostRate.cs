@@ -12,8 +12,9 @@ namespace NesCore.Pacing;
 /// but keeps its pitch, and the stretched audio arrives at the device rate of a game paced at <see cref="PacedFps"/>.
 ///
 /// Speed settings and fast-forward apply on top: 100% is the 60 Hz rate (50% = 30 fps, fast-forward 2x = 120 fps).
-/// Netplay always runs the console's rate (both sides must step identically in real time), and the NSF player plays a PAL
-/// tune at its own rate.
+/// In netplay every peer must pace at the same rate: the session's choice (the host's, <see cref="NetplaySession.Pal60"/> and
+/// <see cref="NetplaySession.SpeedPercent"/>) replaces the local option and speed (<see cref="Pal60Option"/>). The NSF player
+/// plays a PAL tune at its own rate.
 /// </summary>
 public static class HostRate
 {
@@ -25,16 +26,20 @@ public static class HostRate
     /// <summary>The console's own frame rate for a region (Dendy runs PAL's 312-line frame at 50 Hz too).</summary>
     public static double ConsoleFps(Region region) => region == Region.Ntsc ? NtscFps : PalFps;
 
-    /// <summary>"Run 50 Hz games at 60 Hz" changes this game's pacing: the option is on, the console runs at 50 Hz, and the
-    /// game is not in netplay or the NSF player.</summary>
-    public static bool Pal60Applies(bool option, Region region, bool netplay, bool nsf) => option && region != Region.Ntsc && !netplay && !nsf;
+    /// <summary>The "Run 50 Hz games at 60 Hz" choice in effect: the session's in netplay (the host's, the same on every peer),
+    /// otherwise the local setting.</summary>
+    public static bool Pal60Option(bool local, NetplaySession? netplay) => netplay != null ? netplay.Pal60 : local;
+
+    /// <summary>"Run 50 Hz games at 60 Hz" changes this game's pacing: the option (see <see cref="Pal60Option"/>) is on, the
+    /// console runs at 50 Hz, and the game is not in the NSF player.</summary>
+    public static bool Pal60Applies(bool option, Region region, bool nsf) => option && region != Region.Ntsc && !nsf;
 
     /// <summary>Frames per second at 100% speed: what the timer schedule, the vsync lock and the audio rate control use.</summary>
-    public static double PacedFps(bool option, Region region, bool netplay, bool nsf) =>
-        Pal60Applies(option, region, netplay, nsf) ? NtscFps : ConsoleFps(region);
+    public static double PacedFps(bool option, Region region, bool nsf) =>
+        Pal60Applies(option, region, nsf) ? NtscFps : ConsoleFps(region);
 
     /// <summary>Time-stretch tempo for the APU's samples at a speed percent (100 = normal; not for unlimited speed, which is
     /// measured): speed / 100, times <see cref="Pal60Tempo"/> when the option applies.</summary>
-    public static double AudioTempo(int speedPercent, bool option, Region region, bool netplay, bool nsf) =>
-        speedPercent / 100.0 * (Pal60Applies(option, region, netplay, nsf) ? Pal60Tempo : 1.0);
+    public static double AudioTempo(int speedPercent, bool option, Region region, bool nsf) =>
+        speedPercent / 100.0 * (Pal60Applies(option, region, nsf) ? Pal60Tempo : 1.0);
 }

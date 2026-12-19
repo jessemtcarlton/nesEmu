@@ -73,7 +73,7 @@ public sealed class StatusForm : ViewerForm
             }
             sb.AppendLine();
             sb.AppendLine("== Emulator ==");
-            sb.AppendLine(CultureInfo.InvariantCulture, $"{Host.Fps:0.0} fps   {(Host.Paused ? "paused" : "running")}   speed {(Host.SpeedPercent == 0 ? "unlimited" : Host.SpeedPercent + "%")}{(Host.Pal60Active ? "   PAL at 60 Hz" : "")}");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"{Host.Fps:0.0} fps   {(Host.Paused ? "paused" : "running")}   speed {(Host.SpeedPercent == 0 ? "unlimited" : Host.SpeedPercent + "%")}{(Host.RateText is { Length: > 0 } rt ? "   " + rt : "")}");
         }
         string s = sb.ToString().Replace("\r\n", "\n").Replace("\n", "\r\n");
         if (_text.Text != s) _text.Text = s;

@@ -232,9 +232,9 @@ public sealed partial class EmulatorHost : IDisposable
             var np = Netplay;
             bool ff = np == null && (_input.FastForwardHeld || FastForwardLocked);
             IsFastForwarding = ff;
-            int speed = np != null ? 100 : ff ? FastForwardPercent : SpeedPercent;
+            int speed = np != null ? np.SpeedPercent : ff ? FastForwardPercent : SpeedPercent; // netplay: the session speed, the same on every peer
             bool hardcore = Hardcore;
-            if (hardcore && speed is > 0 and < 100) speed = 100; // RetroAchievements hardcore: no slow motion (fast-forward is allowed)
+            if (hardcore && np == null && speed is > 0 and < 100) speed = 100; // RetroAchievements hardcore: no slow motion (fast-forward is allowed; netplay refuses < 100%)
             Nes.Cheats.Blocked = hardcore;
             ChoosePacing(speed, ff, np != null, step, sw.ElapsedTicks); // vsync-locked or timer pacing for this frame (EmulatorHost.Pacing.cs)
             bool frameDone = true;
@@ -283,7 +283,7 @@ public sealed partial class EmulatorHost : IDisposable
                             // tempo = actual emulation speed (unthrottled: measured); 1 passes straight through
                             // (a 50 Hz game paced at 60 Hz: times 1.2018, stretched even with pitch correction off; EmulatorHost.Pacing.cs)
                             double tempo = speed == 0 ? _speedAudio.MeasureSpeed(sw.ElapsedTicks, freq, ConsoleFps) : AudioTempo(speed);
-                            var o = _speedAudio.Process(_sampleBuf, n, tempo, out int m, speed == 100 && Pal60Active);
+                            var o = _speedAudio.Process(_sampleBuf, n, tempo, out int m, np != null || (speed == 100 && Pal60Active)); // netplay speed: always pitch-kept
                             if (m > 0) EnqueueAudio(o, m); // dynamic rate control resampling (EmulatorHost.Pacing.cs)
                         }
                     }
@@ -350,7 +350,7 @@ public sealed partial class EmulatorHost : IDisposable
                 continue;
             }
             _catchingUp = false;
-            if (speed != 0 && !IsRewinding && _audio is { Available: true } && (speed == 100 || _speedAudio.PitchCorrect))
+            if (speed != 0 && !IsRewinding && _audio is { Available: true } && (speed == 100 || np != null || _speedAudio.PitchCorrect))
             {
                 // nudge by queue fill: target ~3 buffers; +-2% max
                 double err = (_audio.QueuedSamples - AudioOutput.TargetSamples) / (double)AudioOutput.TargetSamples;

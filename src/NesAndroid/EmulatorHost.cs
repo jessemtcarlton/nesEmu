@@ -509,8 +509,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             bool hardcore = Hardcore;
             ReleaseUnavailableLocks(np != null, hardcore); // EmulatorHost.Slowdown.cs
             bool ff = np == null && _input.FastForwardHeld, present;
-            int speed = np != null ? 100 : ff ? FastForwardPercent : SpeedPercent; // 0 = unlimited
-            if (hardcore && speed is > 0 and < 100) speed = 100; // RetroAchievements hardcore: no slow motion (fast-forward is fine)
+            int speed = np != null ? np.SpeedPercent : ff ? FastForwardPercent : SpeedPercent; // 0 = unlimited; netplay: the session speed, the same on every peer
+            if (hardcore && np == null && speed is > 0 and < 100) speed = 100; // RetroAchievements hardcore: no slow motion (fast-forward is fine; netplay refuses < 100%)
             Nes.Cheats.Blocked = hardcore;
             ChoosePacing(speed, ff, np != null, Stopwatch.GetTimestamp()); // vsync-locked or timer pacing (EmulatorHost.Pacing.cs)
             bool frameDone = true;
@@ -552,7 +552,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             }
             // Audio: samples go through the time stretcher at the actual emulation speed (pitch preserved). Without
             // pitch correction non-1x speeds are muted (the track runs dry) and a silent cushion is re-primed on return.
-            bool audible = speed == 100 || _pitchCorrect;
+            bool audible = speed == 100 || _pitchCorrect || np != null; // netplay at its session speed: always pitch-kept
             if (audible)
             {
                 if (_audioMuted) PrimeAudio();
@@ -561,7 +561,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 {
                     // a 50 Hz game paced at 60 Hz: tempo x1.2018, stretched even without pitch correction (EmulatorHost.Pacing.cs)
                     double tempo = speed == 0 ? _speedAudio!.MeasureSpeed(sw.ElapsedTicks, freq, ConsoleFps) : AudioTempo(speed);
-                    var o = _speedAudio!.Process(_sampleBuf, n, tempo, out int m, speed == 100 && Pal60Active);
+                    var o = _speedAudio!.Process(_sampleBuf, n, tempo, out int m, np != null || (speed == 100 && Pal60Active));
                     o = ResampleForRate(o, m, out m); // dynamic rate control (EmulatorHost.Pacing.cs)
                     AudioWrite(o, m);
                 }

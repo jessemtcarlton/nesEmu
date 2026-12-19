@@ -28,7 +28,7 @@ public sealed unsafe partial class DisplayControl
     {
         var lines = new List<HudLine>(8);
         if (ShowFps)
-            lines.Add(new($"{_host.Fps:0.0} fps" + (_host.Pal60Active ? " PAL at 60 Hz" : "") + (_host.Paused ? " (paused)" : _host.IsFastForwarding ? " (FF)" : gpu && _host.PacingLocked ? " (vsync)" : ""), HudYellow, false));
+            lines.Add(new($"{_host.Fps:0.0} fps" + (_host.RateText is { Length: > 0 } rt ? " " + rt : "") + (_host.Paused ? " (paused)" : _host.IsFastForwarding ? " (FF)" : gpu && _host.PacingLocked ? " (vsync)" : ""), HudYellow, false));
         // RetroAchievements popups (unlocks, progress, leaderboard attempts) and running leaderboard trackers
         foreach (var (text, kind) in _host.AchievementOsdLines())
             lines.Add(new(text, kind switch

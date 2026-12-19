@@ -405,17 +405,24 @@ public partial class MainActivity
         Section("Speed & audio");
         int[] speeds = { 25, 50, 75, 100, 125, 150, 200, 300 };
         Choice("Game speed", Array.ConvertAll(speeds, v => v + "%"), () => Array.IndexOf(speeds, _host.SpeedPercent),
-            i => { if (speeds[i] < 100 && HardcoreBlocked("Slow motion")) return; SetGameSpeed(speeds[i]); }, perRow: 4);
+            i => { if (speeds[i] < 100 && HardcoreBlocked("Slow motion")) return; SetGameSpeed(speeds[i]); }, () => !_host.NetplayActive, perRow: 4);
         int[] ffs = { 200, 300, 400, 0 };
-        Choice("Fast-forward speed (hold)", new[] { "2x", "3x", "4x", "Max" }, () => Array.IndexOf(ffs, _host.FastForwardPercent), i => SetFastForward(ffs[i]));
+        Choice("Fast-forward speed (hold)", new[] { "2x", "3x", "4x", "Max" }, () => Array.IndexOf(ffs, _host.FastForwardPercent), i => SetFastForward(ffs[i]), () => !_host.NetplayActive);
+        // netplay: one speed for every player, chosen by the host (NetplaySession.RequestSpeed: the same frame everywhere)
+        int[] sessionSpeeds = { 50, 75, 100, 125, 150, 200, 250, 300 };
+        Choice("Netplay session speed (host)", Array.ConvertAll(sessionSpeeds, v => v + "%"), () => Array.IndexOf(sessionSpeeds, _host.Netplay?.SpeedPercent ?? -1),
+            i => { if (_host.Netplay is { } np && _host.SetSessionSpeed(sessionSpeeds[i], np.Pal60) is { } err) Toast.MakeText(this, err, ToastLength.Long)!.Show(); },
+            () => _host.Netplay is { Role: NetplayRole.Host }, perRow: 4);
+        Caption(() => _host.Netplay is { } snp ? "Every player runs at " + snp.SpeedPercent + "%" + (snp.Role == NetplayRole.Host ? "." : ", set by the host.") : "");
         Choice("Frameskip", new[] { "Auto", "0", "1", "2", "3" }, () => _host.FrameSkip + 1, i => SetFrameSkip(i - 1));
         Choice("Run-ahead (frames)", new[] { "Off", "1", "2", "3", "4" }, () => _host.RunAhead, SetRunAhead);
         Caption(() => RunAheadHint);
         Choice("Reduce slowdown", new[] { "Off", "Adaptive", "+25%", "+50%", "+100%" }, () => (int)_host.ReduceSlowdown, SetReduceSlowdown, perRow: 5);
         Caption(() => ReduceSlowdownHint);
         Toggle("Pitch-corrected audio at non-1x speed", () => _host.PitchCorrectAudio, SetPitchAudio);
-        Toggle("Run 50 Hz games at 60 Hz", () => _host.Pal60, SetPal60, () => !_host.NetplayActive); // NesCore/Pacing/HostRate.cs
-        Caption(() => _host.NetplayActive ? "Not available in netplay: both sides run the console's own rate."
+        Toggle("Run 50 Hz games at 60 Hz", () => _host.Netplay is { Role: NetplayRole.Client } g ? g.Pal60 : _host.Pal60, SetPal60,
+            () => _host.Netplay is not { Role: NetplayRole.Client }); // NesCore/Pacing/HostRate.cs
+        Caption(() => _host.Netplay is { Role: NetplayRole.Client } ? "In netplay the host's choice counts."
             : "PAL and Dendy games run 20% faster, as smooth as NTSC; the music keeps its pitch.");
         Toggle("Rewind enabled", () => _host.RewindEnabled, SetRewind);
 
