@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Super NES core. Written clean-room from public hardware documentation (docs/cleanroom/SNESCORE.md).
+       Uses NesCore only for system-neutral helpers (save-state walker, NonState, the IConsoleCore contract); nothing NES-specific. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Optimize>true</Optimize>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <RootNamespace>SnesCore</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NesCore\NesCore.csproj" />
+  </ItemGroup>
+</Project>

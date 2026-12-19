@@ -7,7 +7,7 @@
     <LangVersion>latest</LangVersion>
     <Optimize>true</Optimize>
   </PropertyGroup>
-  <ItemGroup><ProjectReference Include="..\..\src\NesCore\NesCore.csproj" /><ProjectReference Include="..\..\src\GbCore\GbCore.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="..\..\src\NesCore\NesCore.csproj" /><ProjectReference Include="..\..\src\GbCore\GbCore.csproj" /><ProjectReference Include="..\..\src\SnesCore\SnesCore.csproj" /></ItemGroup>
   <!-- the desktop app's settings model (no WinForms dependency), for patchtest's settings.json round trips -->
   <ItemGroup>
     <Compile Include="..\..\src\NesEmu\Settings.cs" Link="NesEmu\Settings.cs" />

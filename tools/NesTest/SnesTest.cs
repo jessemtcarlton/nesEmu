@@ -1,0 +1,49 @@
+using System.Diagnostics;
+
+// snestest [--root <dir containing testroms/>] [--only <text>] [--part cpu|spc|roms|state] [--max N] [--verbose]
+//   Super NES core: SingleStepTests for the 65C816 and SPC700, then test ROMs, save states and determinism.
+static partial class SnesTest
+{
+    public static int Run(string[] a)
+    {
+        string root = "testroms";
+        string? only = null, part = null;
+        bool verbose = false;
+        int max = int.MaxValue;
+        for (int i = 1; i < a.Length; i++)
+        {
+            if (a[i] == "--root") root = Path.Combine(a[++i], "testroms");
+            else if (a[i] == "--only") only = a[++i];
+            else if (a[i] == "--part") part = a[++i];
+            else if (a[i] == "--max") max = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
+            else if (a[i] == "--verbose") verbose = true;
+        }
+        string snes = Path.Combine(root, "snes");
+        int failed = 0;
+        var sw = Stopwatch.StartNew();
+        if (part is null or "cpu")
+        {
+            string d = Path.Combine(snes, "singlestep", "65816");
+            if (Directory.Exists(d))
+            {
+                var (p, t) = SnesCpuTest.Run65816(d, max, only, verbose, Limits.MaxThreads);
+                Console.WriteLine($"65816 single-step: {p}/{t}");
+                failed += t - p;
+            }
+            else Console.WriteLine($"missing {d}: run scripts/fetch-snes-testroms.sh");
+        }
+        if (part is null or "spc")
+        {
+            string d = Path.Combine(snes, "singlestep", "spc700");
+            if (Directory.Exists(d))
+            {
+                var (p, t) = SnesCpuTest.RunSpc700(d, max, only, verbose, Limits.MaxThreads);
+                Console.WriteLine($"SPC700 single-step: {p}/{t}");
+                failed += t - p;
+            }
+            else Console.WriteLine($"missing {d}: run scripts/fetch-snes-testroms.sh");
+        }
+        Console.WriteLine($"snestest: {failed} failed, {sw.Elapsed.TotalSeconds:F0} s");
+        return failed == 0 ? 0 : 1;
+    }
+}

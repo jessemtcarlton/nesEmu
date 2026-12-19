@@ -1,0 +1,297 @@
+using System.Text;
+
+namespace SnesCore;
+
+/// <summary>How the cartridge's ROM is wired into the 24-bit address space.</summary>
+public enum SnesMapping : byte { LoRom, HiRom, ExHiRom }
+
+/// <summary>Enhancement chips found in cartridges. Only <see cref="None"/> is emulated in this stage; the rest are reported.</summary>
+public enum SnesChip : byte
+{
+    None, Dsp, SuperFx, Obc1, Sa1, Sdd1, Srtc, Spc7110, St010, St018, Cx4, SuperGameBoy, Satellaview, SufamiTurbo, Other,
+}
+
+/// <summary>Thrown by <see cref="SnesCartridge.Parse"/> for a game that needs an enhancement chip this core does not emulate.</summary>
+public sealed class SnesUnsupportedChipException(SnesChip chip, string message) : NotSupportedException(message)
+{
+    public SnesChip Chip { get; } = chip;
+}
+
+/// <summary>
+/// A Super NES cartridge: the ROM (copier header removed), the internal header found by scoring the LoROM, HiROM and ExHiROM
+/// header locations, the battery RAM, and the memory map built from them (fullsnes "Cartridge ROM Header", "LoROM / HiROM
+/// Mapping"). The map is a table of 4 KiB pages over the whole 24-bit space.
+/// </summary>
+public sealed class SnesCartridge
+{
+    /// <summary>Page kinds of the cartridge map.</summary>
+    public const byte PageNone = 0, PageRom = 1, PageSram = 2;
+
+    public byte[] Rom { get; }
+    /// <summary>Cartridge RAM (battery backed when <see cref="HasBattery"/>); empty when the board has none.</summary>
+    public byte[] Sram { get; }
+    public SnesMapping Mapping { get; }
+    public string Title { get; }
+    /// <summary>The header's speed bit: the game may switch the WS2 area to 3.58 MHz access with MEMSEL.</summary>
+    public bool FastRom { get; }
+    public bool HasBattery { get; }
+    /// <summary>The header's country code says a 50 Hz console.</summary>
+    public bool Pal { get; }
+    public byte Country { get; }
+    public SnesChip Chip { get; }
+    /// <summary>Offset of the internal header in the ROM (0x7FC0, 0xFFC0 or 0x40FFC0).</summary>
+    public int HeaderOffset { get; }
+
+    /// <summary>Per 4 KiB page of the 24-bit space: kind and the byte offset of the page's start in ROM or SRAM.</summary>
+    readonly byte[] _pageKind = new byte[4096];
+    readonly int[] _pageBase = new int[4096];
+    readonly int _romMask, _sramMask;
+
+    SnesCartridge(byte[] rom, SnesMapping mapping, int headerOffset, int sramSize, bool battery)
+    {
+        Rom = rom; Mapping = mapping; HeaderOffset = headerOffset;
+        Sram = new byte[sramSize];
+        HasBattery = battery && sramSize > 0;
+        Title = TitleAt(rom, headerOffset);
+        byte mode = rom[headerOffset + 0x15];
+        FastRom = (mode & 0x10) != 0;
+        Country = rom[headerOffset + 0x19];
+        Pal = Country is >= 0x02 and <= 0x0C or 0x11;
+        Chip = SnesChip.None;
+        _romMask = (int)(NextPow2((uint)rom.Length) - 1);
+        _sramMask = sramSize == 0 ? 0 : (int)(NextPow2((uint)sramSize) - 1);
+        BuildMap();
+    }
+
+    static uint NextPow2(uint v)
+    {
+        uint p = 1;
+        while (p < v) p <<= 1;
+        return p;
+    }
+
+    static string TitleAt(byte[] rom, int h)
+    {
+        var sb = new StringBuilder(21);
+        for (int i = 0; i < 21; i++)
+        {
+            byte c = rom[h + i];
+            sb.Append(c is >= 0x20 and < 0x7F ? (char)c : ' ');
+        }
+        return sb.ToString().TrimEnd();
+    }
+
+    /// <summary>Loads a ROM image (.sfc/.smc, with or without a 512-byte copier header). Throws <see cref="InvalidDataException"/>
+    /// for something that is not a Super NES ROM and <see cref="SnesUnsupportedChipException"/> (a NotSupportedException) for a game that needs an
+    /// enhancement chip.</summary>
+    public static SnesCartridge Parse(byte[] file)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        byte[] rom = file;
+        if ((file.Length & 0x3FF) == 0x200) rom = file.AsSpan(0x200).ToArray(); // SWC/UFO/etc. copier header
+        if (rom.Length < 0x8000) throw new InvalidDataException("Too small for a Super NES ROM");
+        if (rom.Length > 0x1000000) throw new InvalidDataException("Too large for a Super NES ROM");
+
+        int best = -1, bestScore = int.MinValue;
+        SnesMapping bestMap = SnesMapping.LoRom;
+        foreach (var (off, map) in new[] { (0x7FC0, SnesMapping.LoRom), (0xFFC0, SnesMapping.HiRom), (0x40FFC0, SnesMapping.ExHiRom) })
+        {
+            if (off + 0x40 > rom.Length) continue;
+            int s = Score(rom, off, map);
+            if (s > bestScore) { bestScore = s; best = off; bestMap = map; }
+        }
+        if (best < 0) throw new InvalidDataException("No Super NES header found");
+
+        byte chipset = rom[best + 0x16];
+        int ramKb = rom[best + 0x18] is var r && r is > 0 and <= 8 ? 1 << r : 0;
+        bool hasCoprocessor = (chipset & 0x0F) >= 3;
+        bool battery = (chipset & 0x0F) is 0x02 or 0x05 or 0x06 or 0x09 or 0x0A;
+        int sram = (chipset & 0x0F) is 0x01 or 0x02 || hasCoprocessor ? ramKb * 1024 : 0;
+        var cart = new SnesCartridge(rom, bestMap, best, sram, battery);
+        var chip = DetectChip(rom, best);
+        if (chip != SnesChip.None)
+            throw new SnesUnsupportedChipException(chip, $"\"{cart.Title}\" needs the {ChipName(chip)}, which this Super NES core does not emulate yet");
+        return cart;
+    }
+
+    /// <summary>The chip the header asks for (chipset byte at FFD6, sub-type at FFBF, map mode at FFD5).</summary>
+    public static SnesChip DetectChip(byte[] rom, int h)
+    {
+        byte mode = rom[h + 0x15], chipset = rom[h + 0x16];
+        if ((mode & 0x0F) == 0x03) return SnesChip.Sa1;
+        if ((mode & 0x0F) == 0x02 && (chipset & 0xF0) == 0x40) return SnesChip.Sdd1;
+        if ((mode & 0x0F) == 0x0A) return SnesChip.Spc7110;
+        if ((chipset & 0x0F) < 3) return SnesChip.None;
+        return (chipset >> 4) switch
+        {
+            0x0 => SnesChip.Dsp,
+            0x1 => SnesChip.SuperFx,
+            0x2 => SnesChip.Obc1,
+            0x3 => SnesChip.Sa1,
+            0x4 => SnesChip.Sdd1,
+            0x5 => SnesChip.Srtc,
+            0xE => chipset == 0xE3 ? SnesChip.SuperGameBoy : SnesChip.Satellaview,
+            0xF => rom[h - 1] switch // FFBF: custom chip sub-type
+            {
+                0x00 => SnesChip.Spc7110,
+                0x01 => SnesChip.St010,
+                0x02 => SnesChip.St018,
+                0x10 => SnesChip.Cx4,
+                _ => SnesChip.Other,
+            },
+            _ => SnesChip.Other,
+        };
+    }
+
+    /// <summary>The name shown in the unsupported-chip message.</summary>
+    public static string ChipName(SnesChip c) => c switch
+    {
+        SnesChip.Dsp => "DSP-1/2/3/4 math coprocessor",
+        SnesChip.SuperFx => "Super FX (GSU) coprocessor",
+        SnesChip.Obc1 => "OBC1 sprite controller",
+        SnesChip.Sa1 => "SA-1 coprocessor",
+        SnesChip.Sdd1 => "S-DD1 decompression chip",
+        SnesChip.Srtc => "S-RTC clock chip",
+        SnesChip.Spc7110 => "SPC7110 decompression chip",
+        SnesChip.St010 => "ST010/ST011 coprocessor",
+        SnesChip.St018 => "ST018 coprocessor",
+        SnesChip.Cx4 => "Cx4 coprocessor",
+        SnesChip.SuperGameBoy => "Super Game Boy hardware",
+        SnesChip.Satellaview => "Satellaview hardware",
+        SnesChip.SufamiTurbo => "Sufami Turbo adapter",
+        _ => "an unknown enhancement chip",
+    };
+
+    /// <summary>How likely the 64 bytes at <paramref name="h"/> are the internal header for <paramref name="map"/>: the
+    /// checksum and its complement, the map-mode byte, a plausible reset vector and first instruction, a printable title.</summary>
+    static int Score(byte[] rom, int h, SnesMapping map)
+    {
+        int s = 0;
+        int sum = rom[h + 0x1E] | rom[h + 0x1F] << 8, comp = rom[h + 0x1C] | rom[h + 0x1D] << 8;
+        if ((sum ^ comp) == 0xFFFF) s += 4;
+        byte mode = rom[h + 0x15];
+        int m = mode & 0x2F; // speed bit off
+        if (map == SnesMapping.LoRom && m is 0x20 or 0x22 or 0x23) s += 3;
+        if (map == SnesMapping.HiRom && m is 0x21 or 0x2A) s += 3;
+        if (map == SnesMapping.ExHiRom && m is 0x25 or 0x2A) s += 4;
+        if (rom[h + 0x17] is >= 0x07 and <= 0x0D) s += 1;
+        if (rom[h + 0x18] <= 0x08) s += 1;
+        if (rom[h + 0x19] <= 0x14) s += 1;
+        int reset = rom[h + 0x3C] | rom[h + 0x3D] << 8;
+        if (reset < 0x8000) s -= 4;
+        else
+        {
+            // the reset vector's first instruction, as it sits in this mapping
+            int bankBase = h & ~0xFFFF;
+            int at = map == SnesMapping.LoRom ? (h & ~0x7FFF) + (reset - 0x8000) : bankBase + reset;
+            if (at >= 0 && at < rom.Length)
+            {
+                byte op = rom[at];
+                if (op is 0x78 or 0x18 or 0x38 or 0x9C or 0x4C or 0x5C or 0xC2 or 0xE2 or 0xA9 or 0xA2 or 0xA0 or 0x20 or 0x22) s += 3;
+                if (op is 0x00 or 0xFF or 0xDB or 0x02 or 0x42) s -= 4;
+            }
+        }
+        int printable = 0;
+        for (int i = 0; i < 21; i++) if (rom[h + i] is >= 0x20 and < 0x7F) printable++;
+        s += printable >= 18 ? 2 : printable < 8 ? -2 : 0;
+        return s;
+    }
+
+    // ---------------------------------------------------------------- the map
+
+    void SetPages(int bankFrom, int bankTo, int addrFrom, int addrTo, byte kind, Func<int, int, int> offset)
+    {
+        for (int bank = bankFrom; bank <= bankTo; bank++)
+            for (int a = addrFrom; a < addrTo; a += 0x1000)
+            {
+                int page = bank << 4 | a >> 12;
+                _pageKind[page] = kind;
+                _pageBase[page] = offset(bank, a);
+            }
+    }
+
+    void BuildMap()
+    {
+        switch (Mapping)
+        {
+            case SnesMapping.LoRom:
+                SetPages(0x00, 0x7D, 0x8000, 0x10000, PageRom, (b, a) => (b & 0x7F) * 0x8000 + (a - 0x8000));
+                SetPages(0x80, 0xFF, 0x8000, 0x10000, PageRom, (b, a) => (b & 0x7F) * 0x8000 + (a - 0x8000));
+                SetPages(0x40, 0x7D, 0x0000, 0x8000, PageRom, (b, a) => (b & 0x7F) * 0x8000 + a);
+                SetPages(0xC0, 0xFF, 0x0000, 0x8000, PageRom, (b, a) => (b & 0x7F) * 0x8000 + a);
+                if (Sram.Length > 0)
+                {
+                    // banks 70-7D / F0-FF, lower 32 KiB (a ROM over 2 MiB keeps the upper halves)
+                    SetPages(0x70, 0x7D, 0x0000, 0x8000, PageSram, (b, a) => ((b & 0x0F) * 0x8000) + a);
+                    SetPages(0xF0, 0xFF, 0x0000, 0x8000, PageSram, (b, a) => ((b & 0x0F) * 0x8000) + a);
+                    if (Rom.Length <= 0x200000)
+                    {
+                        SetPages(0x70, 0x7D, 0x8000, 0x10000, PageSram, (b, a) => ((b & 0x0F) * 0x8000) + (a - 0x8000));
+                        SetPages(0xF0, 0xFF, 0x8000, 0x10000, PageSram, (b, a) => ((b & 0x0F) * 0x8000) + (a - 0x8000));
+                    }
+                }
+                break;
+            case SnesMapping.HiRom:
+                SetPages(0x40, 0x7D, 0x0000, 0x10000, PageRom, (b, a) => (b & 0x3F) * 0x10000 + a);
+                SetPages(0xC0, 0xFF, 0x0000, 0x10000, PageRom, (b, a) => (b & 0x3F) * 0x10000 + a);
+                SetPages(0x00, 0x3F, 0x8000, 0x10000, PageRom, (b, a) => (b & 0x3F) * 0x10000 + a);
+                SetPages(0x80, 0xBF, 0x8000, 0x10000, PageRom, (b, a) => (b & 0x3F) * 0x10000 + a);
+                if (Sram.Length > 0)
+                {
+                    SetPages(0x20, 0x3F, 0x6000, 0x8000, PageSram, (b, a) => ((b & 0x1F) * 0x2000) + (a - 0x6000));
+                    SetPages(0xA0, 0xBF, 0x6000, 0x8000, PageSram, (b, a) => ((b & 0x1F) * 0x2000) + (a - 0x6000));
+                }
+                break;
+            default: // ExHiROM: banks C0-FF hold the first 4 MiB, 40-7D the rest
+                SetPages(0xC0, 0xFF, 0x0000, 0x10000, PageRom, (b, a) => (b & 0x3F) * 0x10000 + a);
+                SetPages(0x80, 0xBF, 0x8000, 0x10000, PageRom, (b, a) => (b & 0x3F) * 0x10000 + a);
+                SetPages(0x40, 0x7D, 0x0000, 0x10000, PageRom, (b, a) => 0x400000 + (b & 0x3F) * 0x10000 + a);
+                SetPages(0x00, 0x3F, 0x8000, 0x10000, PageRom, (b, a) => 0x400000 + (b & 0x3F) * 0x10000 + a);
+                if (Sram.Length > 0)
+                {
+                    SetPages(0x20, 0x3F, 0x6000, 0x8000, PageSram, (b, a) => ((b & 0x1F) * 0x2000) + (a - 0x6000));
+                    SetPages(0x80, 0xBF, 0x6000, 0x8000, PageSram, (b, a) => ((b & 0x1F) * 0x2000) + (a - 0x6000));
+                }
+                break;
+        }
+    }
+
+    /// <summary>A ROM offset folded into the image: sizes that are not a power of two mirror their last part (a 10 Mbit
+    /// image is 8 Mbit + 2 Mbit, the 2 Mbit repeated; fullsnes "ROM Size / Checksum Notes").</summary>
+    int RomOffset(int off)
+    {
+        off &= _romMask;
+        if (off < Rom.Length) return off;
+        int b = 0, size = Rom.Length, span = _romMask + 1;
+        while (true)
+        {
+            int p = span >> 1;
+            if (off < p) return b + off;
+            off -= p; b += p; size -= p; span = p;
+            while (span >> 1 >= size) span >>= 1;
+            off &= span - 1;
+            if (off < size) return b + off;
+        }
+    }
+
+    /// <summary>The page kind at a 24-bit address (for the bus's speed and open-bus decisions).</summary>
+    public byte KindAt(uint address) => _pageKind[address >> 12];
+
+    /// <summary>Reads cartridge space; <paramref name="openBus"/> is returned where nothing answers.</summary>
+    public byte Read(uint address, byte openBus)
+    {
+        int page = (int)(address >> 12);
+        switch (_pageKind[page])
+        {
+            case PageRom: return Rom[RomOffset(_pageBase[page] + (int)(address & 0xFFF))];
+            case PageSram: return Sram[(_pageBase[page] + (int)(address & 0xFFF)) & _sramMask];
+            default: return openBus;
+        }
+    }
+
+    public void Write(uint address, byte value)
+    {
+        int page = (int)(address >> 12);
+        if (_pageKind[page] == PageSram) Sram[(_pageBase[page] + (int)(address & 0xFFF)) & _sramMask] = value;
+    }
+}
