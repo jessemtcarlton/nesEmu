@@ -37,18 +37,20 @@ static class AudioTools
         return $"peak={peak:F3} rms={Math.Sqrt(sq / n):F3} mean={sum / n:F4}";
     }
 
-    /// <summary>wav &lt;rom&gt; &lt;seconds&gt; &lt;out.wav&gt; [--press &lt;buttonsHex&gt;@&lt;from&gt;-&lt;to&gt;]...</summary>
+    /// <summary>wav &lt;rom&gt; &lt;seconds&gt; &lt;out.wav&gt; [--rate &lt;hz&gt;] [--press &lt;buttonsHex&gt;@&lt;from&gt;-&lt;to&gt;]...</summary>
     public static int Wav(string[] a)
     {
-        if (a.Length < 4) { Console.WriteLine("usage: wav <rom> <seconds> <out.wav> [--press <buttonsHex>@<from>-<to>]..."); return 2; }
+        if (a.Length < 4) { Console.WriteLine("usage: wav <rom> <seconds> <out.wav> [--rate <hz>] [--press <buttonsHex>@<from>-<to>]..."); return 2; }
         var nes = new Nes();
+        for (int i = 4; i < a.Length; i++) if (a[i] == "--rate") nes.Apu.SampleRate = int.Parse(a[i + 1]);
         nes.LoadCartridge(Cartridge.Load(nes, a[1]));
         double secs = double.Parse(a[2], System.Globalization.CultureInfo.InvariantCulture);
         double fps = nes.Region != Region.Ntsc ? 50.0070 : 60.0988;
         int frames = (int)Math.Ceiling(secs * fps);
         var presses = new List<(byte b, int from, int to)>();
         for (int i = 4; i < a.Length; i++)
-            if (a[i] == "--press")
+            if (a[i] == "--rate") i++;
+            else if (a[i] == "--press")
             {
                 var parts = a[++i].Split('@'); var r = parts[1].Split('-');
                 presses.Add((Convert.ToByte(parts[0], 16), int.Parse(r[0]), int.Parse(r[1])));
@@ -61,6 +63,22 @@ static class AudioTools
         });
         WriteWav(a[3], samples, nes.Apu.SampleRate);
         Console.WriteLine($"wrote {a[3]}: samples={samples.Length} {Stats(samples)} mapper={nes.Mapper.Name} expansionAudio={nes.Mapper.HasExpansionAudio}");
+        return 0;
+    }
+
+    /// <summary>nsfwav &lt;file.nsf&gt; &lt;track (1-based)&gt; &lt;seconds&gt; &lt;out.wav&gt; [--rate &lt;hz&gt;]: renders one NSF track
+    /// headlessly through <see cref="NesCore.Nsf.NsfPlayer.Render"/> (stops early at the track's end or silence).</summary>
+    public static int NsfWav(string[] a)
+    {
+        if (a.Length < 5) { Console.WriteLine("usage: nsfwav <file.nsf> <track (1-based)> <seconds> <out.wav> [--rate <hz>]"); return 2; }
+        int rate = 48000;
+        for (int i = 5; i < a.Length; i++) if (a[i] == "--rate") rate = int.Parse(a[++i]);
+        double secs = double.Parse(a[3], System.Globalization.CultureInfo.InvariantCulture);
+        var samples = NesCore.Nsf.NsfPlayer.Render(File.ReadAllBytes(a[1]), int.Parse(a[2]) - 1, rate, (int)Math.Ceiling(secs * 1000));
+        int max = (int)Math.Min(samples.Length, Math.Round(secs * rate));
+        if (max < samples.Length) samples = samples[..max];
+        WriteWav(a[4], samples, rate);
+        Console.WriteLine($"wrote {a[4]}: samples={samples.Length} ({samples.Length / (double)rate:F2} s) {Stats(samples)}");
         return 0;
     }
 
@@ -224,6 +242,23 @@ static class AudioTools
                 Console.WriteLine($"      VRC7 built-in patch {inst,2}: {Stats(Tail(s))} f~{EstimateFreq(s, 44100, 4410, s.Length - 1):F1} Hz");
             }
         }
+        // ---- output filter: a $4011 DAC step through the NES output path (NESdev wiki "APU Mixer": one first-order high-pass
+        // at 90 Hz, low-pass at 14 kHz) decays exponentially with tau = 1/(2 pi 90 Hz) = 1.77 ms and never undershoots;
+        // a second high-pass stage (the old 440 Hz one) would decay ~6x faster and swing below zero.
+        {
+            var nes = MakeChipNes(0);
+            nes.Apu.WriteRegister(0x4011, 0);
+            RenderAudio(nes, 20);
+            nes.Apu.WriteRegister(0x4011, 0x7F);
+            var s = RenderAudio(nes, 6);
+            int pk = 0; for (int i = 1; i < s.Length; i++) if (s[i] > s[pk]) pk = i;
+            int e = pk; while (e < s.Length - 1 && s[e] > s[pk] / Math.E) e++;
+            double tauMs = (e - pk) * 1000.0 / nes.Apu.SampleRate, min = s.Skip(pk).Min() / s[pk];
+            bool ok = s[pk] > 0.1 && Math.Abs(tauMs - 1.77) < 0.25 && min > -0.02;
+            if (!ok) fail++;
+            Console.WriteLine($"{(ok ? "PASS" : "FAIL")}  {"output filter: $4011 step decay",-38} expected tau 1.77 ms, no undershoot  measured tau {tauMs:F2} ms, peak {s[pk]:F3}, min {min:P1} of peak");
+        }
+
         Console.WriteLine(fail == 0 ? "audiotest: all passed" : $"audiotest: {fail} FAILED");
         return fail == 0 ? 0 : 1;
     }

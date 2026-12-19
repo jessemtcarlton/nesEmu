@@ -504,7 +504,7 @@ public sealed partial class Apu
     [NonState] int _accN0;
     /// <summary>Run-ahead: while set, generated samples are dropped (not queued, not tapped). See <see cref="Nes.RunFrameAhead"/>.</summary>
     [NonState] internal bool DiscardOutput;
-    double _hp1Y, _hp1X, _hp2Y, _hp2X, _lpY;
+    double _hp1Y, _hp1X, _lpY;
 
     public Apu(Nes nes) { _nes = nes; Reset(true); }
 
@@ -789,10 +789,10 @@ public sealed partial class Apu
         _ratio = ClockOf(_nes.Region) / rate;
         if (SampleRate != _filterRate) SetFilterRate();
 
-        // first-order filters: HP 90 Hz, HP 440 Hz, LP 14 kHz
+        // NES output path (NESdev wiki "APU Mixer"): first-order high-pass at 90 Hz and first-order low-pass at 14 kHz.
+        // There is no 440 Hz high-pass: the wiki dropped it in 2026 as wrong (blargg's measurements had suggested one).
         double y1 = _hp1Alpha * (_hp1Y + x - _hp1X); _hp1X = x; _hp1Y = y1;
-        double y2 = _hp2Alpha * (_hp2Y + y1 - _hp2X); _hp2X = y1; _hp2Y = y2;
-        _lpY += _lpAlpha * (y2 - _lpY);
+        _lpY += _lpAlpha * (y1 - _lpY);
 
         float o = (float)(_lpY * 1.8); // full-scale mix is ~1.0 peak-to-peak after DC removal
         bool clipped = o > 1f || o < -1f;
@@ -813,13 +813,13 @@ public sealed partial class Apu
 
     /// <summary>Output filter coefficients for <see cref="_filterRate"/> (a cache of <see cref="SetFilterRate"/>, not state).</summary>
     [NonState] int _filterRate;
-    [NonState] double _hp1Alpha, _hp2Alpha, _lpAlpha;
+    [NonState] double _hp1Alpha, _lpAlpha;
 
     void SetFilterRate()
     {
         _filterRate = SampleRate;
         double dt = 1.0 / SampleRate;
-        _hp1Alpha = HpAlpha(90.0, dt); _hp2Alpha = HpAlpha(440.0, dt);
+        _hp1Alpha = HpAlpha(90.0, dt);
         double rc = 1.0 / (2 * Math.PI * 14000.0);
         _lpAlpha = dt / (rc + dt);
     }

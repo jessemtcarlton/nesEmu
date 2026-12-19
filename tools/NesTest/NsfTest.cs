@@ -509,7 +509,7 @@ static class NsfTest
             var a = NsfPlayer.Render(nsf, 0, 44100, maxMs: 2000);
             var b = NsfPlayer.Render(nsf, 0, 44100, maxMs: 2000);
             Check("render deterministic", a.AsSpan().SequenceEqual(b) && Math.Abs(a.Length - 88200) < 1200, $"({a.Length} samples, hash {Fnv(a):X8})");
-            const uint Pinned = 0xB6811537; // update deliberately when the APU mix changes
+            const uint Pinned = 0xE35B727F; // update deliberately when the APU mix changes
             Check("render hash pinned", Pinned == 0 || Fnv(a) == Pinned, $"({Fnv(a):X8})");
             var muted = NsfPlayer.Render(nsf, 0, 44100, maxMs: 1000, muteMask: 1);
             Check("APU channel mute silences pulse 1", Peak(a) > 0.1 && Peak(muted) < 0.01, $"(peak {Peak(a):F3} / {Peak(muted):F4})");

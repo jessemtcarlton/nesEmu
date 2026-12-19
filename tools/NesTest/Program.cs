@@ -11,6 +11,7 @@ using NesCore;
 //   NesTest leaktest [dir] [--rounds N] [--max N]                   (load/run/state/movie/rewind every ROM repeatedly; heap and handles must not grow)
 //   NesTest shot <rom> <frames> <out.png> [input options, see InputOpts.cs]; inputtest   (controller devices)
 //   NesTest wav <rom> <seconds> <out.wav> [--press <hex>@<from>-<to>]...   (render audio to a 16-bit mono WAV)
+//   NesTest nsfwav <file.nsf> <track> <seconds> <out.wav> [--rate <hz>]   (render one NSF track (1-based) to a WAV)
 //   NesTest audiotest                                               (poke expansion-audio chips, check frequencies)
 //   NesTest accuracycoin <AccuracyCoin.nes> [--quiet] [--only <name>] [--shot out.png]   (all AccuracyCoin tests)
 //   NesTest nsftest [--root <dir with testroms/>]                  (NSF/NSFe/NSF2 player: fixtures + blargg NSF builds)
@@ -54,6 +55,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "probe" => Probe(args),
     "trace" => Trace(args),
     "wav" => AudioTools.Wav(args),
+    "nsfwav" => AudioTools.NsfWav(args),
     "audiotest" => AudioTools.AudioTest(),
     "stretchtest" => StretchTest.Run(args),
     "audioviewtest" => AudioViewTest.Run(),
