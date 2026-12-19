@@ -108,7 +108,7 @@ public sealed class SnesCartridge
         bool battery = (chipset & 0x0F) is 0x02 or 0x05 or 0x06 or 0x09 or 0x0A;
         int sram = (chipset & 0x0F) is 0x01 or 0x02 || hasCoprocessor ? ramKb * 1024 : 0;
         var cart = new SnesCartridge(rom, bestMap, best, sram, battery);
-        var chip = DetectChip(rom, best);
+        var chip = cart.Title.StartsWith("ADD-ON BASE CASSETE", StringComparison.Ordinal) ? SnesChip.SufamiTurbo : DetectChip(rom, best);
         if (chip != SnesChip.None)
             throw new SnesUnsupportedChipException(chip, $"\"{cart.Title}\" needs the {ChipName(chip)}, which this Super NES core does not emulate yet");
         return cart;
