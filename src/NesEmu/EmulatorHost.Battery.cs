@@ -9,9 +9,9 @@ public sealed partial class EmulatorHost
     byte[]? _lastSaved;      // snapshot of SaveRam as last written/loaded (EmuLock)
     long _batteryCheck;
 
-    public bool HasBattery => Nes.Cart is { HasBattery: true };
+    public bool HasBattery => GbActive ? Gb.HasBattery : Nes.Cart is { HasBattery: true };
     /// <summary>Size in bytes of the current cartridge's battery RAM (0 if none).</summary>
-    public int BatterySize => Nes.Cart is { HasBattery: true } c ? c.Mapper.SaveRam.Length : 0;
+    public int BatterySize => GbActive ? (Gb.HasBattery ? Gb.Cart!.Ram.Length : 0) : Nes.Cart is { HasBattery: true } c ? c.Mapper.SaveRam.Length : 0;
     public string? BatteryFile => RomPath == null ? null : SavePathFor(RomName);
 
     void SnapshotBattery()
@@ -28,6 +28,7 @@ public sealed partial class EmulatorHost
         _batteryCheck = now;
         lock (EmuLock)
         {
+            if (GbActive) { if (GbBatteryChanged()) SaveBattery(); return; }
             var cart = Nes.Cart;
             if (cart == null || !cart.HasBattery || RomPath == null) return;
             if (_lastSaved != null && cart.Mapper.SaveRam.AsSpan().SequenceEqual(_lastSaved)) return;
@@ -42,7 +43,7 @@ public sealed partial class EmulatorHost
         {
             if (!HasBattery) return null;
             SaveBattery();
-            return (byte[])Nes.Cart!.Mapper.SaveRam.Clone();
+            return GbActive ? Gb.GetBatteryRam() : (byte[])Nes.Cart!.Mapper.SaveRam.Clone();
         }
     }
 
@@ -52,6 +53,19 @@ public sealed partial class EmulatorHost
         lock (EmuLock)
         {
             if (!HasBattery) throw new InvalidOperationException("The current game has no battery save.");
+            if (GbActive)
+            {
+                // RAM, optionally followed by the 44/48-byte clock block of MBC3 cartridges
+                int need = Gb.Cart!.Ram.Length;
+                if (data.Length != need && data.Length != need + 44 && data.Length != need + 48)
+                    throw new InvalidDataException($"Size mismatch: file is {data.Length} bytes, this game needs {need} (plus 48 with a clock).");
+                Gb.LoadBatteryRam(data);
+                SaveBattery();
+                Gb.Reset();
+                ResetRewind();
+                ClearAudio();
+                return;
+            }
             var ram = Nes.Cart!.Mapper.SaveRam;
             if (data.Length != ram.Length) throw new InvalidDataException($"Size mismatch: file is {data.Length} bytes, this game needs {ram.Length}.");
             Array.Copy(data, ram, ram.Length);

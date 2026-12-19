@@ -85,7 +85,7 @@ public sealed partial class EmulatorHost
 
     PortInput ApplyAuto(PortInput p)
     {
-        bool on = ((Nes.Ppu.FrameCount + AutoFireOffset) & 1) == 0;
+        bool on = ((FrameCounter + AutoFireOffset) & 1) == 0;
         for (int i = 0; i < 4; i++)
         {
             int h = Volatile.Read(ref AutoHold[i]), f = Volatile.Read(ref AutoFire[i]);
@@ -103,7 +103,7 @@ public sealed partial class EmulatorHost
     {
         lock (EmuLock)
         {
-            if (!Nes.IsLoaded) return "";
+            if (!_core.IsLoaded) return "";
             Paused = true;
             var t = Tas;
             if (t != null)
@@ -115,9 +115,9 @@ public sealed partial class EmulatorHost
             if (Movies.Active) return "Frame rewind is not available during a movie (use the TAS Editor)";
             if (Hardcore) return "Frame rewind is disabled in RetroAchievements hardcore mode";
             if (Netplay != null) return "Not available during netplay";
-            if (!RewindEnabled || _rewind == null || !_rewind.StepBack(Nes)) return RewindEnabled ? "No older frame in the rewind buffer" : "Rewind is turned off (Emulation > Rewind)";
+            if (!RewindEnabled || _rewind == null || !_rewind.StepBack(_core)) return RewindEnabled ? "No older frame in the rewind buffer" : "Rewind is turned off (Emulation > Rewind)";
             Achievements?.OnStateLoaded();
-            lock (FrontLock) { Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4); CopyFrontExtras(); }
+            lock (FrontLock) CopyCoreFrame();
         }
         ClearAudio();
         FrameReady?.Invoke();
@@ -157,6 +157,7 @@ public sealed partial class EmulatorHost
     public OsdInfo GetOsd()
     {
         var t = Tas;
+        if (!NesActive) return OsdInfo.From(_core, Movies, FrameCounter);
         uint pads = 0;
         for (int i = 0; i < 4; i++) pads |= (uint)Nes.Pads[i].Buttons << (i * 8);
         int padCount = Nes.InputConfig.PlayerCount;

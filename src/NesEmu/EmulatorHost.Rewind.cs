@@ -20,7 +20,7 @@ public sealed partial class EmulatorHost
     void RewindCapture()
     {
         if (!RewindEnabled || Hardcore) { _rewind = null; return; }
-        (_rewind ??= new RewindBuffer()).Capture(Nes);
+        (_rewind ??= new RewindBuffer()).Capture(_core);
     }
 
     /// <summary>If rewind is held, steps back one frame and returns true (caller must skip normal emulation).</summary>
@@ -29,8 +29,8 @@ public sealed partial class EmulatorHost
         bool want = RewindEnabled && _rewind != null && !Paused && _input.RewindHeld && !Hardcore;
         if (want)
         {
-            _rewind!.StepBack(Nes);   // false = at oldest snapshot: just keep showing it
-            Nes.Apu.ClearAudioBuffer();
+            _rewind!.StepBack(_core);   // false = at oldest snapshot: just keep showing it
+            _core.ClearAudio();
             IsRewinding = _wasRewinding = true;
             return true;
         }
@@ -42,12 +42,12 @@ public sealed partial class EmulatorHost
     internal string? LuaRewind(int seconds)
     {
         if (Hardcore) return "disabled in RetroAchievements hardcore mode";
-        if (Nes.Debugger != null || Movies.Active || Tas != null || Netplay != null || Nsf != null)
+        if (NesDebugger != null || Movies.Active || Tas != null || Netplay != null || Nsf != null)
             return "not available while the debugger is attached, a movie or the TAS editor is active, or during netplay";
         if (!RewindEnabled || _rewind == null || _rewind.Count < 2) return "no rewind history (turn rewind on in the settings)";
-        _rewind.RewindSeconds(Nes, seconds);
-        Nes.Apu.ClearAudioBuffer();
-        lock (FrontLock) { Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4); CopyFrontExtras(); }
+        _rewind.RewindSeconds(_core, seconds);
+        _core.ClearAudio();
+        lock (FrontLock) CopyCoreFrame();
         Achievements?.OnStateLoaded();
         return null;
     }

@@ -37,7 +37,7 @@ public sealed partial class EmulatorHost
         {
             _h.ResetRewind();
             _h.Achievements?.OnStateLoaded();
-            lock (_h.FrontLock) { Buffer.BlockCopy(_h.Nes.Ppu.FrameBuffer, 0, _h.Front, 0, _h.Front.Length * 4); _h.CopyFrontExtras(); }
+            lock (_h.FrontLock) _h.CopyCoreFrame();
             _h.ClearAudio();
         }
         // ---- Mesen extras (debugger, rewind, keyboard / mouse, data folder)

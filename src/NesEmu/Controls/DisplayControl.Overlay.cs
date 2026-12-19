@@ -43,7 +43,7 @@ public sealed unsafe partial class DisplayControl
     {
         var frame = _host.Lua.Overlay;
         if (frame.IsEmpty) return px;
-        var o = Options;
+        var o = View;
         int k = cropped ? 1 : 4;
         if (k > 1)
         {

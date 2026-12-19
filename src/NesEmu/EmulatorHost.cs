@@ -2,10 +2,12 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using NesCore;
 using NesCore.Audio;
+using NesCore.Systems;
 
 namespace NesEmu;
 
-/// <summary>Owns the Nes instance, the emulation thread, frame pacing, audio and input.</summary>
+/// <summary>Owns the consoles (the NES and the Game Boy; <see cref="Core"/> is the running one), the emulation thread, frame
+/// pacing, audio and input.</summary>
 public sealed partial class EmulatorHost : IDisposable
 {
     [DllImport("winmm.dll")] static extern uint timeBeginPeriod(uint ms);
@@ -66,9 +68,9 @@ public sealed partial class EmulatorHost : IDisposable
     int _stepReq, _skipRun;
     readonly float[] _sampleBuf = new float[8192];
 
-    public EmulatorHost() { _speedAudio = new SpeedAudio(Nes.Apu.SampleRate); Lua = new NesCore.Scripting.LuaHost(Nes, new LuaEnv(this)); }
+    public EmulatorHost() { _core = Nes; _speedAudio = new SpeedAudio(Nes.Apu.SampleRate); Lua = new NesCore.Scripting.LuaHost(Nes, new LuaEnv(this)); }
 
-    public bool IsLoaded => Nes.IsLoaded;
+    public bool IsLoaded => _core.IsLoaded;
 
     public void Start()
     {
@@ -79,6 +81,7 @@ public sealed partial class EmulatorHost : IDisposable
         {
             // WASAPI runs at the device mix rate: emulate at that rate so nothing resamples
             Nes.Apu.SampleRate = _audio.SampleRate;
+            Gb.SampleRate = _audio.SampleRate;
             _speedAudio = new SpeedAudio(_audio.SampleRate) { PitchCorrect = _speedAudio.PitchCorrect };
         }
         Debug.WriteLine("Audio: " + (_audio?.Info ?? "none"));
@@ -94,6 +97,7 @@ public sealed partial class EmulatorHost : IDisposable
     {
         try
         {
+            if (GbActive) { SaveGbBattery(); return; }
             SaveDisk();
             var cart = Nes.Cart;
             if (cart == null || !cart.HasBattery || RomPath == null) return;
@@ -117,14 +121,14 @@ public sealed partial class EmulatorHost : IDisposable
         lock (EmuLock)
         {
             var path = StatePath(slot);
-            if (!Nes.IsLoaded || path == null) throw new InvalidOperationException("No ROM loaded");
+            if (!_core.IsLoaded || path == null) throw new InvalidOperationException("No ROM loaded");
             if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
-            var data = Nes.SaveState();
+            var data = _core.SaveState();
             Directory.CreateDirectory(Settings.SaveDir);
             NesCore.Sync.SaveSync.WriteAtomic(path, data);
             var marker = Movies.Marker(); // movie position, so loading this state during the movie can rerecord
             if (marker != null) File.WriteAllBytes(path + ".mv", marker); else if (File.Exists(path + ".mv")) File.Delete(path + ".mv");
-            StateThumbnail.Write(path, Nes.Ppu.FrameBuffer); // slot picker thumbnail (same sidecar format as the Android app)
+            StateThumbnail.Write(path, _core.FrameBuffer, _core.FrameWidth, _core.FrameHeight); // slot picker thumbnail (same sidecar format as the Android app)
             Lua.NotifyStateSaved(slot); // script callbacks (Mesen stateSaved, BizHawk onsavestate, FCEUX registersave)
         }
     }
@@ -135,7 +139,7 @@ public sealed partial class EmulatorHost : IDisposable
         lock (EmuLock)
         {
             var path = StatePath(slot);
-            if (!Nes.IsLoaded || path == null) throw new InvalidOperationException("No ROM loaded");
+            if (!_core.IsLoaded || path == null) throw new InvalidOperationException("No ROM loaded");
             if (!File.Exists(path)) throw new FileNotFoundException("Slot " + slot + " is empty");
             if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
             if (Tas != null) throw new InvalidOperationException("Save states cannot be loaded in the TAS editor (use its branches)");
@@ -143,11 +147,11 @@ public sealed partial class EmulatorHost : IDisposable
             var marker = ReadMarker(path);
             var why = Movies.ValidateLoad(marker);
             if (why != null) throw new InvalidOperationException(why);
-            Nes.LoadState(File.ReadAllBytes(path));
+            _core.LoadState(File.ReadAllBytes(path));
             Movies.CommitLoad(marker);
             ResetRewind();
             Achievements?.OnStateLoaded(); // softcore: hit counts restart on the loaded timeline
-            lock (FrontLock) { Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4); CopyFrontExtras(); HdValid = false; }
+            lock (FrontLock) { CopyCoreFrame(); HdValid = false; }
             Lua.NotifyStateLoaded(slot); // script callbacks (Mesen stateLoaded, BizHawk onloadstate, FCEUX registerload)
         }
         ClearAudio();
@@ -157,6 +161,7 @@ public sealed partial class EmulatorHost : IDisposable
     /// Throws on failure, including a patch that does not fit the ROM; the running game is untouched in that case.</summary>
     public void LoadRom(string path, string? patchPath = null)
     {
+        if (RomFiles.IsGameBoy(RomFiles.Detect(path))) { LoadGameBoy(path, patchPath); return; } // EmulatorHost.System.cs
         Cartridge cart;
         lock (EmuLock)
             cart = patchPath == null ? Cartridge.Load(Nes, path)
@@ -169,6 +174,7 @@ public sealed partial class EmulatorHost : IDisposable
             Tas?.Stop(Nes); Tas = null;
             Lua.Stop();
             SaveBattery();
+            if (GbActive) LeaveGameBoy();
             ApplyRevisionsForLoad(cart);
             AttachHdPackLocked(null);
             Nes.LoadCartridge(cart);
@@ -201,10 +207,10 @@ public sealed partial class EmulatorHost : IDisposable
     }
 
     public void SetInputConfig(InputConfig cfg) { lock (EmuLock) Nes.InputConfig = cfg; }
-    public void Reset() { lock (EmuLock) if (Nes.IsLoaded && ResetAllowed(false)) { Nes.Reset(); Achievements?.Reset(); Lua.NotifyReset(); } }
-    public void PowerCycle() { lock (EmuLock) if (Nes.IsLoaded && ResetAllowed(true)) { Nes.PowerOn(); Achievements?.Reset(); Lua.NotifyReset(); } }
+    public void Reset() { lock (EmuLock) if (_core.IsLoaded && ResetAllowed(false)) { _core.Reset(); Achievements?.Reset(); Lua.NotifyReset(); } }
+    public void PowerCycle() { lock (EmuLock) if (_core.IsLoaded && ResetAllowed(true)) { _core.PowerOn(); Achievements?.Reset(); Lua.NotifyReset(); } }
     /// <summary>Debugger / memory-editor write (refused in RetroAchievements hardcore mode).</summary>
-    public void Poke(ushort addr, byte value) { if (HardcoreBlocks("Memory editing")) return; lock (EmuLock) if (Nes.IsLoaded) Nes.Poke(addr, value); }
+    public void Poke(ushort addr, byte value) { if (HardcoreBlocks("Memory editing")) return; lock (EmuLock) if (_core.IsLoaded) _core.FindMemory(MemoryKind.Bus)?.Poke(addr, value); }
     public void StepFrame() { if (HardcoreBlocks("Frame advance")) return; Interlocked.Exchange(ref _stepReq, 1); }
 
     void Loop()
@@ -220,7 +226,7 @@ public sealed partial class EmulatorHost : IDisposable
             if (TasSeekTick()) { _audio?.Pump(); next = sw.ElapsedTicks; continue; } // TAS editor seek: emulation only (EmulatorHost.Tas.cs)
             bool step = Interlocked.Exchange(ref _stepReq, 0) != 0;
             if (Tas is { } tasEnd && tasEnd.WillStop) { if (!Paused) { Paused = true; Notice?.Invoke("TAS editor: end of the input log (turn recording on to extend it)"); } step = false; }
-            if (!Nes.IsLoaded || _netHold || ((Paused || Nes.Debugger is { Broken: true }) && !step))
+            if (!_core.IsLoaded || _netHold || ((Paused || NesDebugger is { Broken: true }) && !step))
             {
                 _audio?.Pump();
                 _speedAudio.ResetMeasure();
@@ -243,7 +249,7 @@ public sealed partial class EmulatorHost : IDisposable
             {
                 // netplay: predicts / rolls back as needed (takes the emulation lock itself); stalls when too far ahead of the others
                 _input.Apply(Sampler, Nes.InputConfig, MouseButton);
-                var st = np.BeginFrame(Sampler.Sample(), out netInput);
+                var st = np.BeginFrame(ForCore(Sampler.Sample()), out netInput);
                 if (st == NetStep.Closed) { DisconnectNetplay(); continue; }
                 if (st == NetStep.Stall) { _audio?.Pump(); next = sw.ElapsedTicks; continue; }
             }
@@ -255,19 +261,20 @@ public sealed partial class EmulatorHost : IDisposable
                 {
                     // Rewind is suspended while the debugger is attached (its re-render would hit breakpoints) and during movies / netplay.
                     var tas = np == null ? Tas : null;
-                    if (Nes.Debugger != null || np != null || Movies.Active || tas != null || Nsf != null || !RewindTick())
+                    if (NesDebugger != null || np != null || Movies.Active || tas != null || Nsf != null || !RewindTick())
                     {
                         if (np != null && Netplay != np) continue; // disconnected meanwhile: drop this frame
-                        var luaIn = Lua.BeforeFrame(ApplyAuto(Sampler.Sample())); // autofire/autohold, script callbacks + joypad.set (ignored while a movie plays)
+                        var luaIn = Lua.BeforeFrame(ForCore(ApplyAuto(Sampler.Sample()))); // autofire/autohold, script callbacks + joypad.set (ignored while a movie plays)
                         PortInput applied;
                         if (np != null) applied = netInput;
                         else if (tas != null) { if (!tas.NextInput(Nes, luaIn, out applied)) continue; } // TAS editor: input log (+ recording)
                         else applied = Movies.Process(luaIn);
-                        Nes.ApplyInput(applied);
+                        if (!NesActive) Nes.Watch.ApplyTo(_core, np != null || hardcore); // RAM search freezes (the NES applies its own)
+                        ApplyCoreInput(applied);
                         frameDone = RunHostFrame(np != null, speed); // real frame + run-ahead (EmulatorHost.RunAhead.cs)
                         if (frameDone)
                         {
-                            if (tas != null) tas.AfterFrame(Nes); else if (np == null) Movies.AfterFrame(Nes); // lag log, greenzone
+                            if (tas != null) tas.AfterFrame(Nes); else if (np == null) Movies.AfterFrame(_core); // lag log, greenzone
                             Lua.AfterFrame();
                             // RetroAchievements: real frames only (run-ahead's speculative frames were rolled back above)
                             AchievementsFrame(tas != null || Movies.Mode == MovieMode.Playing);
@@ -276,7 +283,7 @@ public sealed partial class EmulatorHost : IDisposable
                         if (np != null) np.EndFrame();
                         else if (frameDone && !Movies.Active && tas == null && Nsf == null) RewindCapture();
                         if (frameDone) FdsTick();
-                        int n = Nes.Apu.ReadSamples(_sampleBuf);
+                        int n = _core.ReadSamples(_sampleBuf);
                         if (_audioResetReq) { _audioResetReq = false; _speedAudio.Reset(); _drcResampler.Reset(); }
                         if (n > 0 && !Paused && _audio != null)
                         {
@@ -310,11 +317,7 @@ public sealed partial class EmulatorHost : IDisposable
             {
                 _skipRun = 0; lastPresent = tr;
                 if (!frameDone || !ComposeHd()) lock (FrontLock) HdValid = false; // HD pack picture (EmulatorHost.HdPack.cs)
-                lock (FrontLock)
-                {
-                    Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4);
-                    CopyFrontExtras();
-                }
+                lock (FrontLock) CopyCoreFrame();
             }
             else { _skipRun++; Interlocked.Increment(ref FramesSkipped); }
             // ---- presentation + pacing (EmulatorHost.Pacing.cs) ----

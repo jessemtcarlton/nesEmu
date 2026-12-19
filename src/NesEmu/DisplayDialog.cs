@@ -2,13 +2,15 @@ using NesCore.Display;
 
 namespace NesEmu;
 
-/// <summary>View > Display settings: aspect, filter, integer scaling, overscan crop and scanline strength. Applies live; Cancel reverts.</summary>
+/// <summary>View > Display settings: aspect, filter, integer scaling, overscan crop, scanline strength and the monochrome Game Boy
+/// colours. Applies live; Cancel reverts.</summary>
 public sealed class DisplayDialog : Form
 {
     readonly DisplayOptions _o;
     readonly Action<DisplayOptions> _apply;
     readonly ComboBox _aspect = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     readonly ComboBox _filter = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    readonly ComboBox _gbPalette = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     readonly CheckBox _integer = new() { Text = "Integer scaling (largest whole multiple, black bars)", AutoSize = true };
     readonly NumericUpDown _top = Crop(), _bottom = Crop(), _left = Crop(), _right = Crop();
     readonly TrackBar _scan = new() { Minimum = 0, Maximum = 100, TickFrequency = 10, Width = 220 };
@@ -30,7 +32,8 @@ public sealed class DisplayDialog : Form
 
         _aspect.Items.AddRange(new object[] { "Square pixels (1:1)", "NTSC pixel aspect (8:7)", "4:3 stretch" });
         _filter.Items.AddRange(new object[] { "Nearest (sharp)", "Smooth (bilinear)", "Scanlines", "CRT (scanlines + bloom + aperture grille)", "NTSC composite (artifacts / dot crawl)", "Sharp bilinear (clean, even pixels)" });
-        _aspect.Width = _filter.Width = 280;
+        _gbPalette.Items.AddRange(new object[] { "Greyscale", "Classic green (the original screen)" });
+        _aspect.Width = _filter.Width = _gbPalette.Width = 280;
 
         var t = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Fill };
         void Row(string label, Control c) { t.Controls.Add(new Label { Text = label, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 6, 12, 3) }); t.Controls.Add(c); }
@@ -56,6 +59,7 @@ public sealed class DisplayDialog : Form
         var scan = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
         scan.Controls.Add(_scan); scan.Controls.Add(_scanLabel);
         Row("Scanline darkness", scan);
+        Row("Game Boy colours", _gbPalette);
 
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, AutoSize = true };
         var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, AutoSize = true };
@@ -70,6 +74,7 @@ public sealed class DisplayDialog : Form
         _integer.Checked = _o.IntegerScaling;
         _top.Value = _o.CropTop; _bottom.Value = _o.CropBottom; _left.Value = _o.CropLeft; _right.Value = _o.CropRight;
         _scan.Value = _o.ScanlineStrength;
+        _gbPalette.SelectedIndex = (int)_o.GameBoyPalette;
         _loading = false;
         UpdateLabel();
 
@@ -78,6 +83,7 @@ public sealed class DisplayDialog : Form
         _integer.CheckedChanged += (_, _) => Changed();
         foreach (var c in new[] { _top, _bottom, _left, _right }) c.ValueChanged += (_, _) => Changed();
         _scan.ValueChanged += (_, _) => Changed();
+        _gbPalette.SelectedIndexChanged += (_, _) => Changed();
         Theme.Apply(this);
         this.AutoScale96();
     }
@@ -100,6 +106,7 @@ public sealed class DisplayDialog : Form
         _o.IntegerScaling = _integer.Checked;
         _o.CropTop = (int)_top.Value; _o.CropBottom = (int)_bottom.Value; _o.CropLeft = (int)_left.Value; _o.CropRight = (int)_right.Value;
         _o.ScanlineStrength = _scan.Value;
+        _o.GameBoyPalette = (GameBoyPalette)Math.Max(0, _gbPalette.SelectedIndex);
         UpdateLabel();
         _apply(_o.Clone().Normalize());
     }

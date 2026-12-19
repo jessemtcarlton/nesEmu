@@ -20,6 +20,27 @@ public sealed unsafe partial class DisplayControl : Control
     /// <summary>Current display settings. Replace the instance to change them (it is never mutated while painting).</summary>
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public DisplayOptions Options { get; set; } = new();
+
+    /// <summary>The options as drawn: <see cref="Options"/> for the running console's picture (the Game Boy's 160x144 has no crop,
+    /// square pixels and no NTSC filter; see <see cref="DisplayOptions.ForSource"/>). Read from the UI and the emulation thread:
+    /// the cache is one immutable record swapped whole.</summary>
+    DisplayOptions View
+    {
+        get
+        {
+            var o = Options;
+            var (w, h) = _host.FrameSource;
+            var c = _view;
+            if (c != null && ReferenceEquals(c.User, o) && c.W == w && c.H == h) return c.Drawn;
+            var drawn = o.ForSource(w, h);
+            _view = new ViewCache(o, w, h, drawn);
+            return drawn;
+        }
+    }
+    /// <summary>The options as drawn for the running console (window sizing).</summary>
+    public DisplayOptions DrawnOptions => View;
+    sealed record ViewCache(DisplayOptions User, int W, int H, DisplayOptions Drawn);
+    volatile ViewCache? _view;
     public bool ShowFps;
     public string Message = "";
 
@@ -62,13 +83,13 @@ public sealed unsafe partial class DisplayControl : Control
     /// <summary>Single source of truth for where the (cropped) NES image is drawn, in client coordinates.</summary>
     public Rectangle GetDisplayRect()
     {
-        var r = DisplayGeometry.ComputeDestRect(Options, ClientSize.Width, ClientSize.Height);
+        var r = DisplayGeometry.ComputeDestRect(View, ClientSize.Width, ClientSize.Height);
         return new Rectangle(r.X, r.Y, r.W, r.H);
     }
 
     /// <summary>Maps a client-area point to NES frame coordinates (0..255, 0..239); false when outside the picture.</summary>
     public bool ClientToNes(Point p, out int nx, out int ny) =>
-        DisplayGeometry.ViewToNes(Options, ClientSize.Width, ClientSize.Height, p.X, p.Y, out nx, out ny, crtWarp: _gpu != null && D3DRenderer.Curved(Options));
+        DisplayGeometry.ViewToNes(View, ClientSize.Width, ClientSize.Height, p.X, p.Y, out nx, out ny, crtWarp: _gpu != null && D3DRenderer.Curved(View));
 
     uint[] _hd = [];
     int _hdW, _hdH, _hdScale;
@@ -106,15 +127,15 @@ public sealed unsafe partial class DisplayControl : Control
         if (!_host.IsLoaded)
         {
             using var f = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-            g.DrawString(Message.Length > 0 ? Message : "No ROM loaded.\nUse File > Open ROM... or drag a .nes file here.",
+            g.DrawString(Message.Length > 0 ? Message : "No ROM loaded.\nUse File > Open ROM... or drag a game file (.nes, .gb, .gbc, .zip) here.",
                 ViewFont(), Brushes.Gainsboro, ClientRectangle, f);
             return;
         }
         if (ClientSize.Width <= 0 || ClientSize.Height <= 0) return;
         if (_gpu != null) { SyncSurface(); if (_surfaceShown) return; } // the Direct3D child window shows the game
-        var o = Options;
+        var o = View;
         bool ntsc = o.Filter == FilterMode.Ntsc;
-        _host.Nes.Ppu.CaptureIndices = ntsc; // zero cost for every other filter
+        if (_host.NesActive) _host.Nes.Ppu.CaptureIndices = ntsc; // zero cost for every other filter
         SnapshotFront(ntsc);
         var dest = GetDisplayRect();
         DrawFrame(g, o, dest);
@@ -231,18 +252,20 @@ public sealed unsafe partial class DisplayControl : Control
         }
     }
 
-    /// <summary>The raw 256x240 frame as ARGB (no cropping, no filter).</summary>
-    public uint[] CaptureRaw()
+    /// <summary>The raw console picture as ARGB (no cropping, no filter): 256x240 for the NES, 160x144 for the Game Boy.</summary>
+    public uint[] CaptureRaw(out int w, out int h)
     {
-        var px = new uint[Ppu.Width * Ppu.Height];
-        lock (_host.FrontLock) Buffer.BlockCopy(_host.Front, 0, px, 0, px.Length * 4);
+        (w, h) = _host.FrameSource;
+        var px = new uint[w * h];
+        lock (_host.FrontLock)
+            for (int y = 0; y < h; y++) Buffer.BlockCopy(_host.Front, y * Ppu.Width * 4, px, y * w * 4, w * 4);
         return px;
     }
 
     /// <summary>The frame with the current crop and filter applied (scanline/CRT filters at 3x), for screenshots.</summary>
     public uint[] CaptureFiltered(out int w, out int h)
     {
-        var o = Options;
+        var o = View;
         SnapshotFront(o.Filter == FilterMode.Ntsc);
         if (_hdScale > 0)
         {
@@ -271,7 +294,7 @@ public sealed unsafe partial class DisplayControl : Control
     /// </summary>
     public uint[] CaptureFilteredWithOverlay(bool overlay, out int w, out int h)
     {
-        try { if (CaptureGpu(Options, overlay, out w, out h) is { } gpx) return gpx; }
+        try { if (CaptureGpu(View, overlay, out w, out h) is { } gpx) return gpx; }
         catch { }
         var px = CaptureFiltered(out w, out h);
         return overlay ? ApplyOverlay(px, ref w, ref h, true) : px;

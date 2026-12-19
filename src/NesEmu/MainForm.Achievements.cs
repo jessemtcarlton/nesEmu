@@ -72,7 +72,7 @@ public sealed partial class MainForm
                 }
                 catch (Exception ex) { BeginInvokeSafe(() => _statusLabel.Text = "RetroAchievements: offline (" + ex.Message + ")"); }
                 // a ROM opened before the login finished: fetch its set now
-                if (session.IsLoggedIn && Host.Nes.Cart?.Image is { } img && session.GameId == 0) _ = session.LoadGameAsync(img);
+                if (session.IsLoggedIn && Host.GameImage is { } img && session.GameId == 0) _ = session.LoadGameAsync(img, Host.RunningSystem);
             });
         }
     }
@@ -102,7 +102,7 @@ public sealed partial class MainForm
             _settings.RaUser = s.User ?? "";
             _settings.RaToken = s.Token ?? "";
             _settings.Save();
-            if (Host.Nes.Cart?.Image is { } img) _ = s.LoadGameAsync(img);
+            if (Host.GameImage is { } img) _ = s.LoadGameAsync(img, Host.RunningSystem);
         }
         RaUpdateMenu();
     }
