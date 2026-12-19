@@ -33,7 +33,7 @@ public sealed class TvFrameCache
     /// <summary>Side of the square tiles <see cref="Regions"/> is built from, in pixels.</summary>
     public const int RegionTile = 32;
 
-    static List<TvFrameRegion> FindRegions(uint[] px, int w, int h)
+    internal static List<TvFrameRegion> FindRegions(uint[] px, int w, int h)
     {
         var done = new List<TvFrameRegion>();
         var open = new List<TvFrameRegion>(); // rectangles that reach the bottom of the previous band

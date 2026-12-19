@@ -29,6 +29,14 @@ public sealed unsafe partial class DisplayControl : Control
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.Opaque, true);
         BackColor = Color.Black;
         Font = new Font("Segoe UI", 11f);
+        // a TV frame finished in the background: repaint, so a paused game shows it too
+        _gdiTv.Ready += TvFrameReady;
+        _gpuTv.Ready += TvFrameReady;
+    }
+
+    void TvFrameReady()
+    {
+        if (IsHandleCreated && !IsDisposed) try { BeginInvoke(Redraw); } catch (InvalidOperationException) { } // closing
     }
 
     protected override void OnResize(EventArgs e) { base.OnResize(e); Invalidate(); }
@@ -168,7 +176,8 @@ public sealed unsafe partial class DisplayControl : Control
         }
     }
 
-    readonly TvFrameCache _gdiTv = new();
+    /// <summary>TV frame images for the GDI path, generated in the background (DisplayControl.Gpu.cs has the GPU path's).</summary>
+    readonly TvFrameBaker _gdiTv = new();
     Bitmap? _tvBmp;
     int _tvBmpVersion;
 
@@ -178,21 +187,21 @@ public sealed unsafe partial class DisplayControl : Control
     /// </summary>
     bool DrawTvFrame(Graphics g, DisplayOptions o)
     {
-        int w = ClientSize.Width, h = ClientSize.Height;
-        if (!_gdiTv.Update(o, w, h)) return false;
+        if (_gdiTv.Get(o, ClientSize.Width, ClientSize.Height) is not { } img) return false; // none, or still being generated
+        int w = img.Width, h = img.Height;
         if (_tvBmp == null || _tvBmp.Width != w || _tvBmp.Height != h) { _tvBmp?.Dispose(); _tvBmp = new Bitmap(w, h, PixelFormat.Format32bppPArgb); _tvBmpVersion = 0; }
-        if (_tvBmpVersion != _gdiTv.Version)
+        if (_tvBmpVersion != img.Version)
         {
             var bd = _tvBmp.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.WriteOnly, PixelFormat.Format32bppPArgb);
             try
             {
-                fixed (uint* p = _gdiTv.Pixels)
+                fixed (uint* p = img.Pixels)
                     for (int y = 0; y < h; y++) Buffer.MemoryCopy(p + (long)y * w, (byte*)bd.Scan0 + (long)y * bd.Stride, w * 4L, w * 4L);
             }
             finally { _tvBmp.UnlockBits(bd); }
-            _tvBmpVersion = _gdiTv.Version;
+            _tvBmpVersion = img.Version;
         }
-        var op = _gdiTv.Layout.Opening;
+        var op = img.Layout.Opening;
         var glass = Rectangle.Intersect(new Rectangle(op.X - 1, op.Y - 1, op.W + 2, op.H + 2), new Rectangle(0, 0, w, h));
         g.InterpolationMode = InterpolationMode.NearestNeighbor;
         g.PixelOffsetMode = PixelOffsetMode.None;

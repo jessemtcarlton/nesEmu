@@ -90,8 +90,9 @@ public sealed unsafe partial class EmulatorHost
         }
         catch { }
         _eglContext = null; _eglDisplay = null; _glPrograms.Clear();
-        _texFrame = _texNtsc = _texOverlay = _vao = _texHd = _texTv = _texFrameSrgb = 0;
-        _ntscTexW = _ntscTexH = _ovTexW = _ovTexH = _tvTexW = _tvTexH = 0;
+        _texFrame = _texNtsc = _texOverlay = _vao = _texHd = _texFrameSrgb = 0;
+        GlTvForget();
+        _ntscTexW = _ntscTexH = _ovTexW = _ovTexH = 0;
         _glOvFrame = null;
     }
 

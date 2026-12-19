@@ -90,6 +90,8 @@ static class TvFrameTest
             Check(c2.Version != v1, "resize regenerates the image");
             var o2 = opt.Clone(); o2.Filter = FilterMode.Nearest;
             Check(!c2.Update(o2, 1300, 720), "switching away from CRT hides the frame");
+            CheckBaker(opt);
+            CheckParts(style);
         }
         if (outDir != null && game != null)
         {
@@ -100,6 +102,103 @@ static class TvFrameTest
         }
         Console.WriteLine(_fail == 0 ? "tvframetest: all ok" : $"tvframetest: {_fail} failure(s)");
         return _fail == 0 ? 0 : 1;
+    }
+
+    /// <summary>
+    /// Logical layout of a style's parts at many view sizes and picture settings (wide, tall, tiny, phones both ways): every
+    /// part (a knob with its tick ring, a plate, a grille, a button, the screen surround) stays inside the part it sits on,
+    /// and parts on the same parent don't overlap. Geometry only, nothing painted.
+    /// </summary>
+    static void CheckParts(TvFrameStyle style)
+    {
+        (int W, int H)[] sizes = [.. Sizes, (640, 480), (3440, 1440), (2400, 1080), (1080, 1920), (720, 1600), (1600, 600), (900, 1200), (420, 320), (5120, 1440)];
+        int layouts = 0, problems = 0;
+        var seen = new HashSet<string>();
+        foreach (var aspect in new[] { AspectMode.Ntsc87, AspectMode.Stretch43, AspectMode.Square })
+            foreach (bool integer in new[] { false, true })
+                foreach (var (crop, (w, h)) in new[] { 0, 8 }.SelectMany(c => sizes.Select(z => (c, z))))
+                {
+                    var o = new DisplayOptions { Filter = FilterMode.Crt, TvFrame = style, Aspect = aspect, IntegerScaling = integer, CropTop = crop, CropBottom = crop };
+                    var l = TvFrame.Layout(style, o, w, h);
+                    if (!l.Valid) continue;
+                    layouts++;
+                    var parts = TvFrame.PartsOf(style, l, w, h);
+                    var byName = parts.ToDictionary(q => q.Name);
+                    foreach (var q in parts)
+                    {
+                        string? err = null;
+                        if (q.X1 <= q.X0 || q.Y1 <= q.Y0) err = $"{q.Name} is empty";
+                        else if (q.Parent == "view") { if (q.X0 < -0.5f || q.Y0 < -0.5f || q.X1 > w + 0.5f || q.Y1 > h + 0.5f) err = $"{q.Name} leaves the view"; }
+                        else if (!byName.TryGetValue(q.Parent, out var par)) err = $"{q.Name}: no part \"{q.Parent}\"";
+                        else if (q.X0 < par.X0 - 0.5f || q.Y0 < par.Y0 - 0.5f || q.X1 > par.X1 + 0.5f || q.Y1 > par.Y1 + 0.5f) err = $"{q.Name} sticks out of {q.Parent}";
+                        if (err != null) { problems++; if (seen.Add(err)) Console.WriteLine($"    {w}x{h} {aspect}{(integer ? " integer" : "")} crop {crop}: {err}"); }
+                    }
+                    for (int i = 0; i < parts.Count; i++)
+                        for (int j = i + 1; j < parts.Count; j++)
+                        {
+                            var (a, b) = (parts[i], parts[j]);
+                            if (a.Parent != b.Parent) continue;
+                            float ox = Math.Min(a.X1, b.X1) - Math.Max(a.X0, b.X0), oy = Math.Min(a.Y1, b.Y1) - Math.Max(a.Y0, b.Y0);
+                            if (ox > 0.5f && oy > 0.5f)
+                            {
+                                problems++;
+                                string err = $"{a.Name} overlaps {b.Name}";
+                                if (seen.Add(err)) Console.WriteLine($"    {w}x{h} {aspect}{(integer ? " integer" : "")} crop {crop}: {err} ({ox:0.#} x {oy:0.#} px)");
+                            }
+                        }
+                }
+        Check(layouts > 100 && problems == 0, $"parts: inside their parents and clear of each other in {layouts} layouts ({problems} problems)");
+    }
+
+    /// <summary>Waits (bounded) for the baker to publish the image for this view; null on timeout.</summary>
+    static TvFrameImage? Await(TvFrameBaker b, DisplayOptions o, int w, int h)
+    {
+        var sw = Stopwatch.StartNew();
+        while (sw.ElapsedMilliseconds < 10000)
+        {
+            if (b.Get(o, w, h) is { } img) return img;
+            Thread.Sleep(5);
+        }
+        return null;
+    }
+
+    /// <summary>The background generator (rotation / resize without stopping the drawing thread): never blocks, gives the same
+    /// pixels as the cache, keeps portrait and landscape, makes only the latest of a burst of sizes, and swaps to R,G,B,A.</summary>
+    static void CheckBaker(DisplayOptions opt)
+    {
+        string tag = $"baker {opt.TvFrame}";
+        var b = new TvFrameBaker();
+        var sw = Stopwatch.StartNew();
+        var first = b.Get(opt, 1080, 2400);
+        double getMs = sw.Elapsed.TotalMilliseconds;
+        Check(first == null && getMs < 20, $"{tag}: Get returns at once while generating ({getMs:0.0} ms)");
+        var port = Await(b, opt, 1080, 2400);
+        var cache = new TvFrameCache(); cache.Update(opt, 1080, 2400);
+        bool same = port != null && port.Pixels.AsSpan().SequenceEqual(cache.Pixels.AsSpan(0, 1080 * 2400))
+                    && port.Regions.SequenceEqual(cache.Regions) && port.Layout == cache.Layout;
+        Check(same, $"{tag}: background image identical to the cache's (pixels, regions, layout; {port?.RenderMs:0} ms)");
+        var land = Await(b, opt, 2400, 1080);
+        Check(land != null && land.Version != port?.Version, $"{tag}: landscape generated");
+        Check(ReferenceEquals(b.Get(opt, 1080, 2400), port) && ReferenceEquals(b.Get(opt, 2400, 1080), land),
+              $"{tag}: both orientations kept (rotating back is immediate)");
+        // a resize drag: many sizes asked in a row, only ones still wanted get made, and the last one arrives
+        var drag = new TvFrameBaker();
+        for (int w = 1000; w < 1400; w += 8) drag.Get(opt, w, 720);
+        var last = Await(drag, opt, 1392, 720);
+        Check(last != null && last.Width == 1392, $"{tag}: the last size of a resize drag is generated");
+        // R,G,B,A order with a prepare step that drops the pixels
+        int prepared = 0;
+        var rgba = new TvFrameBaker(rgbaOrder: true, prepare: img =>
+        {
+            uint v = cache.Pixels[1080 * 1200 + 5], want = (v & 0xFF00FF00u) | ((v & 0xFFu) << 16) | ((v >> 16) & 0xFFu);
+            if (img.Pixels[1080 * 1200 + 5] == want) Interlocked.Increment(ref prepared);
+            img.HostData = "ok";
+        }, keepPixels: false);
+        var r = Await(rgba, opt, 1080, 2400);
+        Check(r != null && prepared == 1 && r.Pixels.Length == 0 && (string?)r.HostData == "ok" && r.Regions.SequenceEqual(cache.Regions),
+              $"{tag}: R,G,B,A order, prepare step runs before publishing, pixels dropped after it");
+        var none = opt.Clone(); none.Filter = FilterMode.Nearest;
+        Check(b.Get(none, 1080, 2400) == null && !b.Layout.Valid, $"{tag}: no frame without the CRT filter");
     }
 
     static void CheckLayout(DisplayOptions o, int w, int h)

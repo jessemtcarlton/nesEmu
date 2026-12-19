@@ -77,6 +77,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
 
     public EmulatorHost(InputState input, string saveDir)
     {
+        _tv.Ready += () => _redraw = true; // a TV frame finished in the background: show it, also while paused (EmulatorHost.TvFrame.cs)
         _input = input;
         _saveDir = saveDir;
         Lua = new NesCore.Scripting.LuaHost(Nes, new LuaEnv(this));

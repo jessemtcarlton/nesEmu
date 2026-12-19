@@ -27,10 +27,20 @@ readonly record struct Rgba(float R, float G, float B, float A)
 /// and colours are per-pixel shaders, blended source-over into a premultiplied ARGB buffer, rows in parallel. Coverage comes
 /// from the distance (one-pixel antialiasing at any size); a tiny ordered dither on store keeps dark gradients free of bands.
 /// </summary>
-sealed class TvPainter(uint[] px, int w, int h)
+sealed class TvPainter(uint[]? px, int w, int h)
 {
     public readonly int W = w, H = h;
-    readonly uint[] _px = px;
+    readonly uint[] _px = px ?? [];
+
+    /// <summary>No pixel buffer: nothing is painted, only the parts are recorded (<see cref="TvFrame.PartsOf"/>; layout checks).</summary>
+    public bool Dry => px == null;
+
+    /// <summary>The named boxes of a frame's parts, recorded while painting (<see cref="Part"/>), for the layout checks.</summary>
+    public List<TvPart>? Parts;
+
+    /// <summary>Records a part's box (everything it paints, tick marks included) and the part it must stay inside.</summary>
+    public void Part(string name, string parent, float x0, float y0, float x1, float y1) =>
+        Parts?.Add(new TvPart(name, parent, x0, y0, x1, y1));
     static readonly ParallelOptions Par = new() { MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount / 2, 1, 4) };
 
     /// <summary>Colour (straight alpha, coverage included) at a pixel centre.</summary>
@@ -42,6 +52,7 @@ sealed class TvPainter(uint[] px, int w, int h)
     /// <summary>Blends the shader's colour over every pixel of the box (x0, y0)-(x1, y1).</summary>
     public void Fill(float x0, float y0, float x1, float y1, Shader shade)
     {
+        if (Dry) return;
         int ix0 = Math.Max(0, (int)MathF.Floor(x0)), iy0 = Math.Max(0, (int)MathF.Floor(y0));
         int ix1 = Math.Min(W, (int)MathF.Ceiling(x1)), iy1 = Math.Min(H, (int)MathF.Ceiling(y1));
         if (ix0 >= ix1 || iy0 >= iy1) return;
@@ -65,6 +76,7 @@ sealed class TvPainter(uint[] px, int w, int h)
     /// <summary>Erases (to transparent) the inside of a shape in the box: dst *= 1 - coverage.</summary>
     public void Erase(float x0, float y0, float x1, float y1, Func<float, float, float> sdf)
     {
+        if (Dry) return;
         int ix0 = Math.Max(0, (int)MathF.Floor(x0)), iy0 = Math.Max(0, (int)MathF.Floor(y0));
         int ix1 = Math.Min(W, (int)MathF.Ceiling(x1)), iy1 = Math.Min(H, (int)MathF.Ceiling(y1));
         if (ix0 >= ix1 || iy0 >= iy1) return;
@@ -185,3 +197,7 @@ sealed class TvPainter(uint[] px, int w, int h)
         return sum / norm;
     }
 }
+
+/// <summary>One part of a TV frame: its box in view pixels and the part it sits on ("view" for the outermost). Parts with
+/// the same parent must not overlap, and each must stay inside its parent (TvFrame.PartsOf, checked by tvframetest).</summary>
+public readonly record struct TvPart(string Name, string Parent, float X0, float Y0, float X1, float Y1);

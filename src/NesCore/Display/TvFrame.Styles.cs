@@ -89,8 +89,10 @@ public static partial class TvFrame
     }
 
     /// <summary>A round knob: knurled rim, domed cap, pointer, optional tick marks around it.</summary>
-    static void Knob(TvPainter p, float cx, float cy, float r, Rgba rim, Rgba cap, Rgba pointer, float angle, int ridges, int ticks, Rgba tickColor)
+    static void Knob(TvPainter p, string name, string parent, float cx, float cy, float r, Rgba rim, Rgba cap, Rgba pointer, float angle, int ridges, int ticks, Rgba tickColor)
     {
+        float ext = ticks > 0 ? r * 1.3f : r;
+        p.Part(name, parent, cx - ext, cy - ext, cx + ext, cy + ext);
         if (ticks > 0)
         {
             float r0 = r * 1.14f, r1 = r * 1.3f;
@@ -146,30 +148,108 @@ public static partial class TvFrame
         });
     }
 
-    /// <summary>Brushed metal: fine horizontal streaks, lit from above. Returns a brightness factor around 1.</summary>
+    /// <summary>
+    /// Brushed metal, brushed along x: streaks at three scales (the finest about a pixel across), and now and then a long faint
+    /// scratch. Returns a brightness factor around 1; the broad highlight across the brushing is <see cref="AnisoBand"/>.
+    /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     static float Brushed(float x, float y, float u, int seed)
     {
-        float n = Noise(x / (u * 0.35f), y / (u * 0.0022f), seed);
-        float n2 = Noise(x / (u * 1.7f), y / (u * 0.011f), seed + 5);
-        return 1 + 0.10f * (n - 0.5f) + 0.07f * (n2 - 0.5f);
+        float n1 = Noise(x / (u * 0.3f), y / 0.9f, seed);
+        float n2 = Noise(x / (u * 0.9f), y / (u * 0.004f), seed + 5);
+        float n3 = Noise(x / (u * 2.5f), y / (u * 0.02f), seed + 9);
+        float b = 1 + 0.07f * (n1 - 0.5f) + 0.06f * (n2 - 0.5f) + 0.05f * (n3 - 0.5f);
+        // scratches: at most one per cell, nearly along the brushing, a little brighter where they catch the light
+        float cw = u * 0.3f, ch = u * 0.025f;
+        int cx = (int)MathF.Floor(x / cw), cy = (int)MathF.Floor(y / ch);
+        float best = float.MaxValue, lit = 0;
+        for (int dx = -1; dx <= 0; dx++)
+            for (int dy = -1; dy <= 1; dy++)
+            {
+                int ix = cx + dx, iy = cy + dy;
+                if (Rand(ix, iy, seed + 21) < 0.8f) continue;
+                float sx = (ix + Rand(ix, iy, seed + 22)) * cw, sy = (iy + Rand(ix, iy, seed + 23)) * ch;
+                float len = cw * (0.4f + 0.6f * Rand(ix, iy, seed + 24)), ang = (Rand(ix, iy, seed + 25) - 0.5f) * 0.08f;
+                float d = Segment(x, y, sx, sy, sx + len * MathF.Cos(ang), sy + len * MathF.Sin(ang), 0.35f);
+                if (d < best) { best = d; lit = 0.5f + Rand(ix, iy, seed + 26); }
+            }
+        return b + 0.06f * lit * (1 - Smooth(0, 1f, best));
     }
 
-    /// <summary>Wood grain (horizontal boards): bands of early / late wood, wavy figure, fine pores.</summary>
+    /// <summary>The highlight brushed metal shows across its brushing: a soft vertical band of light at <paramref name="cx"/>.</summary>
+    static float AnisoBand(float x, float cx, float width)
+    {
+        float t = (x - cx) / width;
+        return MathF.Exp(-t * t);
+    }
+
+    /// <summary>
+    /// Walnut veneer, plain-sawn. The cut runs along a log at a distance from its pith that drifts slowly along the grain, so
+    /// the growth rings show as nested arches ("cathedrals") where a ring's radius meets the cut. The veneer is laid in leaves
+    /// across the grain, book-matched in pairs (the second of each pair is the first one mirrored, as cut from the same log),
+    /// with a fine seam between leaves. Late wood is darker and ends sharply where the next spring's light wood begins; pores
+    /// show as short dark streaks along the grain; the colour drifts between leaves and along them.
+    /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     static Rgba Wood(float x, float y, float u, int seed)
     {
+        const float Leaf = 0.5f, Ring = 0.022f;
         float X = x / u, Y = y / u;
-        float warp = Fbm(X * 1.1f, Y * 4.5f, 3, seed);
-        float g = Y * 19f + warp * 7f + 0.8f * MathF.Sin(X * 1.7f + Y * 2f);
+        float lf = Y / Leaf;
+        int leaf = (int)MathF.Floor(lf), pair = leaf >> 1;
+        float ly = (lf - leaf) * Leaf;
+        float z = (leaf & 1) == 0 ? Leaf - ly : ly;              // distance from the pair's centre seam (the mirror line)
+        float zc = z - Leaf * (0.25f + 0.5f * Rand(pair, 0, seed)); // the arches' centre line, somewhere in the leaf
+        float d = 0.12f + 0.25f * Rand(pair, 1, seed) + 0.06f * X + 0.3f * (Fbm(X * 0.22f, pair * 3.7f, 2, seed + 1) - 0.5f);
+        float r = MathF.Sqrt(d * d + zc * zc * 1.6f);
+        float g = r / Ring + 0.9f * (Fbm(X * 0.6f, r * 7f, 2, seed + 2) - 0.5f);
         float ring = g - MathF.Floor(g);
-        float band = Smooth(0f, 0.35f, ring) * (1 - Smooth(0.55f, 1f, ring));
-        float fiber = Noise(X * 1.4f, Y * 210f, seed + 3);
-        float patch = Noise(X * 0.7f, Y * 0.9f, seed + 9);
-        var dark = new Rgba(0.25f, 0.13f, 0.06f, 1);
-        var light = new Rgba(0.47f, 0.27f, 0.13f, 1);
-        var c = Rgba.Lerp(dark, light, 0.25f + 0.6f * band * (0.75f + 0.5f * patch));
-        return c.Mul(0.93f + 0.14f * fiber);
+        float late = Smooth(0.55f, 0.9f, ring) * (1 - Smooth(0.96f, 1f, ring)); // late wood, then a sharp change to light early wood
+        var early = new Rgba(0.46f, 0.28f, 0.15f, 1);
+        var lateC = new Rgba(0.21f, 0.11f, 0.055f, 1);
+        var c = Rgba.Lerp(early, lateC, 0.15f + 0.75f * late);
+        // colour drift: some leaves and stretches warmer and paler, others deeper
+        float drift = Noise(X * 0.35f, Y * 0.5f + pair * 1.3f, seed + 3);
+        c = Rgba.Lerp(c, new Rgba(c.R * 1.12f, c.G * 1.02f, c.B * 0.86f, 1), drift).Mul(0.88f + 0.22f * Rand(leaf, 2, seed));
+        // pores: short dark streaks along the grain, about a pixel wide
+        float pore = Noise(x / (u * 0.025f), y / 1.3f, seed + 4);
+        c = c.Mul(1 - 0.22f * Smooth(0.74f, 0.88f, pore));
+        // fine fibre and the seam between leaves
+        c = c.Mul(0.95f + 0.1f * Noise(X * 1.5f, y / 1.1f, seed + 5));
+        float seam = MathF.Min(ly, Leaf - ly) * u;
+        return c.Mul(1 - 0.3f * (1 - Smooth(0, 1.2f, seam)));
+    }
+
+    /// <summary>
+    /// Moulded plastic's fine stipple (the texture of a TV's injection-moulded case): small bumps lit from the top left.
+    /// Returns a brightness offset of a few percent.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    static float Stipple(float x, float y, float u, int seed)
+    {
+        float s = Math.Max(1.6f, u * 0.005f);
+        float c = Fbm(x / s, y / s, 2, seed), gx = Fbm((x + 1) / s, y / s, 2, seed) - c, gy = Fbm(x / s, (y + 1) / s, 2, seed) - c;
+        return -(gx * LightX + gy * LightY) * s * 0.12f;
+    }
+
+    /// <summary>
+    /// Speaker cloth: a 2/2 twill (each thread passes over two and under two, the pattern stepping one thread per row, which
+    /// gives the diagonal ribs), threads round across their width, each warp and weft thread a slightly different shade, with
+    /// slubs along them. Returns a brightness factor for the cloth's colour.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    static float Twill(float x, float y, float u, int seed)
+    {
+        float pitch = Math.Max(2.4f, u * 0.0065f);
+        float fx = x / pitch, fy = y / pitch;
+        int i = (int)MathF.Floor(fx), j = (int)MathF.Floor(fy);
+        float tx = fx - i, ty = fy - j;
+        bool warpUp = ((i + j) & 3) < 2;
+        float across = warpUp ? tx : ty;
+        float round = MathF.Sin(across * MathF.PI);
+        float tone = warpUp ? 0.95f + 0.16f * Rand(i, 0, seed) : 0.78f + 0.16f * Rand(0, j, seed + 1);
+        float slub = warpUp ? Noise(fy * 0.12f, i * 0.7f, seed + 2) : Noise(fx * 0.12f, j * 0.7f, seed + 3);
+        return tone * (0.5f + 0.5f * round) * (0.88f + 0.24f * slub);
     }
 
     /// <summary>A small round indicator lamp with a soft glow.</summary>
@@ -218,6 +298,7 @@ public static partial class TvFrame
         float u = f.U, rb = u * 0.07f;
         Func<float, float, float> body = (x, y) => Box(x, y, f.Bx, f.By, f.Bw, f.Bh, rb);
         PaintRoom(p, f, body, Rgba.Hex(0x1a1b21), Rgba.Hex(0x08080b));
+        p.Part("body", "view", f.Bx, f.By, f.Bx + f.Bw, f.By + f.Bh);
         p.Fill(f.Bx - 1, f.By - 1, f.Bx + f.Bw + 1, f.By + f.Bh + 1, (x, y) =>
         {
             float d = body(x, y);
@@ -227,11 +308,12 @@ public static partial class TvFrame
             var c = Rgba.Lerp(Rgba.Hex(0x2b2c32), Rgba.Hex(0x0b0b0e), Smooth(0, 0.9f, v)).Mul(1 - 0.32f * s * s);
             float gloss = 0.13f * MathF.Exp(-((y - f.By - u * 0.028f) / (u * 0.018f)) * ((y - f.By - u * 0.028f) / (u * 0.018f)));
             float sheen = 0.045f * Smooth(0.55f, 0f, uu * 0.6f + v);
-            c = c.Add(gloss + sheen + 0.28f * Bevel(body, x, y, d, u * 0.02f) + (Rand((int)x, (int)y, 3) - 0.5f) * 0.01f);
+            c = c.Add(gloss + sheen + 0.28f * Bevel(body, x, y, d, u * 0.02f) + Stipple(x, y, u, 3));
             return c.WithA(cov);
         });
         // recessed surround of the tube
         float e = u * 0.032f;
+        p.Part("screen", "body", f.Ox - e, f.Oy - e, f.Ox + f.Ow + e, f.Oy + f.Oh + e);
         Func<float, float, float> recess = (x, y) => f.Around(x, y, e, u * 0.085f);
         p.Fill(f.Ox - e - 2, f.Oy - e - 2, f.Ox + f.Ow + e + 2, f.Oy + f.Oh + e + 2, (x, y) =>
         {
@@ -253,10 +335,17 @@ public static partial class TvFrame
             return new Rgba(0, 0, 0, 0.8f * a * fade).Over(new Rgba(1, 1, 1, 0.07f * hl * fade));
         });
         float barTop = gy + u * 0.01f, barBot = f.By + f.Bh - u * 0.03f, cy = (barTop + barBot) / 2;
-        float gw = u * 0.27f, gh = Math.Min(u * 0.075f, (barBot - barTop) * 0.7f);
-        foreach (float gx in new[] { f.Bx + u * 0.08f, f.Bx + f.Bw - u * 0.08f - gw })
+        // the controls are one cluster centred under the screen: button strip, power lamp, power button
+        float sw = u * 0.3f, sh = u * 0.04f, lampR = u * 0.0085f, pr = u * 0.02f, cgap = u * 0.035f;
+        float clusterW = sw + cgap + 2 * lampR + cgap * 0.8f + 2 * pr;
+        float cl = f.Bcx - clusterW / 2;
+        float cx = cl + sw / 2, lx = cl + sw + cgap + lampR, pbx = lx + lampR + cgap * 0.8f + pr;
+        // the grilles fill what is left on either side, up to their natural width
+        float gw = Math.Min(u * 0.27f, (f.Bw - clusterW) / 2 - u * 0.08f - u * 0.06f), gh = Math.Min(u * 0.075f, (barBot - barTop) * 0.7f);
+        foreach (float gx in gw < u * 0.08f ? [] : new[] { f.Bx + u * 0.08f, f.Bx + f.Bw - u * 0.08f - gw })
         {
             float fx = gx, fy = cy - gh / 2 - u * 0.012f, fw = gw, fh = gh + u * 0.024f;
+            p.Part(gx < f.Bcx ? "left grille" : "right grille", "body", fx - u * 0.012f, fy, fx + fw + u * 0.012f, fy + fh);
             Func<float, float, float> field = (x, y) => Box(x, y, fx - u * 0.012f, fy, fw + u * 0.024f, fh, u * 0.02f);
             p.Fill(fx - u * 0.02f, fy - 2, fx + fw + u * 0.02f, fy + fh + 2, (x, y) =>
             {
@@ -266,8 +355,8 @@ public static partial class TvFrame
             });
             Perforation(p, gx, cy - gh / 2, gw, gh, u * 0.016f, u * 0.0055f);
         }
-        float cx = f.Bcx, sw = u * 0.3f, sh = u * 0.04f;
         Func<float, float, float> strip = (x, y) => Box(x, y, cx - sw / 2, cy - sh / 2, sw, sh, sh / 2);
+        p.Part("button strip", "body", cx - sw / 2, cy - sh / 2, cx + sw / 2, cy + sh / 2);
         p.Fill(cx - sw / 2 - 2, cy - sh / 2 - 2, cx + sw / 2 + 2, cy + sh / 2 + 2, (x, y) =>
         {
             float d = strip(x, y);
@@ -287,10 +376,9 @@ public static partial class TvFrame
             }
             return c.WithA(cov);
         });
-        float lx = cx + u * 0.205f;
-        Lamp(p, lx, cy, u * 0.0085f, new Rgba(0.25f, 0.95f, 0.35f, 1));
-        float pbx = cx + u * 0.255f, pr = u * 0.02f;
-        Knob(p, pbx, cy, pr, Rgba.Hex(0x1d1e22), Rgba.Hex(0x26272c), Rgba.Clear, 0, 0, 0, Rgba.Clear);
+        Lamp(p, lx, cy, lampR, new Rgba(0.25f, 0.95f, 0.35f, 1));
+        p.Part("power lamp", "body", lx - lampR, cy - lampR, lx + lampR, cy + lampR);
+        Knob(p, "power button", "body", pbx, cy, pr, Rgba.Hex(0x1d1e22), Rgba.Hex(0x26272c), Rgba.Clear, 0, 0, 0, Rgba.Clear);
     }
 
     /// <summary>A grid of small round holes (speaker perforation) in a rounded box.</summary>
@@ -326,6 +414,8 @@ public static partial class TvFrame
         Func<float, float, float> posts = (x, y) => MathF.Min(Box(x, y, hx0 - pw0 * 0.2f, hy + ht * 0.3f, pw0, top - hy, u * 0.012f),
             Box(x, y, hx1 - pw0 * 0.8f, hy + ht * 0.3f, pw0, top - hy, u * 0.012f));
         PaintRoom(p, f, (x, y) => MathF.Min(body(x, y), MathF.Min(bar(x, y), posts(x, y))), Rgba.Hex(0x1b1c22), Rgba.Hex(0x09090c));
+        p.Part("handle", "view", hx0 - pw0 * 0.2f, hy, hx1 + pw0 * 0.2f, top);
+        p.Part("body", "view", f.Bx, top, f.Bx + f.Bw, top + bh);
         p.Fill(hx0 - pw0, hy - 2, hx1 + pw0, top + u * 0.03f, (x, y) =>
         {
             float d = posts(x, y);
@@ -352,7 +442,7 @@ public static partial class TvFrame
             float cov = Cov(d);
             if (cov <= 0) return Rgba.Clear;
             float v = (y - top) / bh;
-            float b = 0.72f * Brushed(x, y, u, 11) * (1.1f - 0.22f * v);
+            float b = 0.72f * Brushed(x, y, u, 11) * (1.1f - 0.22f * v) + 0.09f * AnisoBand(x, f.Bx + f.Bw * 0.3f, u * 0.3f);
             b += 0.07f * MathF.Exp(-((v - 0.28f) / 0.09f) * ((v - 0.28f) / 0.09f));
             var c = new Rgba(b * 0.97f, b * 0.99f, b * 1.03f, 1).Add(0.3f * Bevel(body, x, y, d, u * 0.022f));
             // the seam between front panel and case
@@ -362,6 +452,7 @@ public static partial class TvFrame
         });
         // black screen panel around the tube
         float e = u * 0.055f;
+        p.Part("screen panel", "body", f.Ox - e, f.Oy - e, f.Ox + f.Ow + e, f.Oy + f.Oh + e);
         Func<float, float, float> panel = (x, y) => f.Around(x, y, e, u * 0.07f);
         p.Fill(f.Ox - e - 2, f.Oy - e - 2, f.Ox + f.Ow + e + 2, f.Oy + f.Oh + e + 2, (x, y) =>
         {
@@ -369,7 +460,7 @@ public static partial class TvFrame
             float cov = Cov(d);
             if (cov <= 0) return Rgba.Clear;
             float v = (y - f.Oy + e) / (f.Oh + 2 * e);
-            var c = Rgba.Lerp(Rgba.Hex(0x26272c), Rgba.Hex(0x121316), v).Add(0.18f * Bevel(panel, x, y, d, -u * 0.012f) + (Rand((int)x, (int)y, 5) - 0.5f) * 0.012f);
+            var c = Rgba.Lerp(Rgba.Hex(0x26272c), Rgba.Hex(0x121316), v).Add(0.18f * Bevel(panel, x, y, d, -u * 0.012f) + Stipple(x, y, u, 5));
             return c.WithA(cov);
         });
 
@@ -378,6 +469,7 @@ public static partial class TvFrame
         // tuning scale window with an amber needle
         float sy0 = f.Oy + u * 0.01f, sh = u * 0.08f;
         Func<float, float, float> scale = (x, y) => Box(x, y, cx0, sy0, cw, sh, u * 0.012f);
+        p.Part("tuning scale", "body", cx0, sy0, cx1, sy0 + sh);
         p.Fill(cx0 - 2, sy0 - 2, cx1 + 2, sy0 + sh + 2, (x, y) =>
         {
             float d = scale(x, y);
@@ -399,13 +491,19 @@ public static partial class TvFrame
             return c.WithA(cov);
         });
         float k1 = Math.Min(u * 0.095f, cw * 0.36f), k2 = k1 * 0.72f;
-        Knob(p, ccx, sy0 + sh + u * 0.05f + k1 * 1.2f, k1, Rgba.Hex(0x1b1c20), Rgba.Hex(0xc9ccd2), Rgba.Hex(0x1a1a1e), -1.1f, 36, 13, Rgba.Hex(0x2a2b30, 0.85f));
-        float k2y = sy0 + sh + u * 0.1f + k1 * 2.4f + k2 * 1.25f;
-        Knob(p, ccx, k2y, k2, Rgba.Hex(0x1b1c20), Rgba.Hex(0xc9ccd2), Rgba.Hex(0x1a1a1e), -2.4f, 28, 10, Rgba.Hex(0x2a2b30, 0.85f));
-        Lamp(p, cx1 - u * 0.02f, k2y + k2 * 1.45f, u * 0.008f, new Rgba(1f, 0.2f, 0.15f, 1));
-        float spTop = k2y + k2 * 1.45f + u * 0.04f, spBot = f.Oy + f.Oh + e - u * 0.005f;
+        Knob(p, "tuning knob", "body", ccx, sy0 + sh + u * 0.05f + k1 * 1.3f, k1, Rgba.Hex(0x1b1c20), Rgba.Hex(0xc9ccd2), Rgba.Hex(0x1a1a1e), -1.1f, 36, 13, Rgba.Hex(0x2a2b30, 0.85f));
+        float k2y = sy0 + sh + u * 0.1f + k1 * 2.6f + k2 * 1.3f;
+        Knob(p, "volume knob", "body", ccx, k2y, k2, Rgba.Hex(0x1b1c20), Rgba.Hex(0xc9ccd2), Rgba.Hex(0x1a1a1e), -2.4f, 28, 10, Rgba.Hex(0x2a2b30, 0.85f));
+        // the power lamp below the volume knob's tick ring, at the column's right edge
+        float lr = u * 0.008f, ly = k2y + k2 * 1.3f + u * 0.02f + lr, lx = cx1 - lr;
+        Lamp(p, lx, ly, lr, new Rgba(1f, 0.2f, 0.15f, 1));
+        p.Part("power lamp", "body", lx - lr, ly - lr, lx + lr, ly + lr);
+        float spTop = ly + lr + u * 0.03f, spBot = f.Oy + f.Oh + e - u * 0.005f;
         if (spBot - spTop > u * 0.08f)
+        {
             Slots(p, cx0, spTop, cw, spBot - spTop, Math.Max(2, (int)((spBot - spTop) / (u * 0.036f))), u * 0.016f);
+            p.Part("speaker", "body", cx0, spTop, cx1, spBot);
+        }
     }
 
     // ================================================================== 70s wood console
@@ -430,6 +528,7 @@ public static partial class TvFrame
             return best;
         };
         PaintRoom(p, f, (x, y) => MathF.Min(MathF.Min(cab(x, y), lid(x, y)), legs(x, y)), Rgba.Hex(0x1d1a18), Rgba.Hex(0x0a0908));
+        p.Part("cabinet", "view", f.Bx - lidO, f.By, f.Bx + f.Bw + lidO, f.By + f.Bh);
         p.Fill(f.Bx, cabBot - u * 0.02f, f.Bx + f.Bw, f.By + f.Bh + 2, (x, y) =>
         {
             float d = legs(x, y);
@@ -463,10 +562,12 @@ public static partial class TvFrame
             new Rgba(0, 0, 0, 0.45f * (1 - Smooth(0, u * 0.035f, y - f.By - lidH))));
         // chrome accent strip near the base
         float sy = cabBot - u * 0.065f;
+        p.Part("chrome strip", "cabinet", f.Bx + u * 0.04f, sy, f.Bx + f.Bw - u * 0.04f, sy + u * 0.014f);
         Chrome(p, (x, y) => Box(x, y, f.Bx + u * 0.04f, sy, f.Bw - u * 0.08f, u * 0.014f, u * 0.007f), f.Bx, sy, f.Bx + f.Bw, sy + u * 0.014f, u);
 
         // the tube: black mask, then a chrome ring
         float mask = u * 0.045f, ring = u * 0.022f;
+        p.Part("screen", "cabinet", f.Ox - mask - ring, f.Oy - mask - ring, f.Ox + f.Ow + mask + ring, f.Oy + f.Oh + mask + ring);
         Func<float, float, float> outer = (x, y) => f.Around(x, y, mask + ring, u * 0.1f);
         Shadow(p, f.Ox - mask - ring, f.Oy - mask - ring, f.Ox + f.Ow + mask + ring, f.Oy + f.Oh + mask + ring, outer, u * 0.01f, u * 0.025f, 0.6f);
         Chrome(p, outer, f.Ox - mask - ring, f.Oy - mask - ring, f.Ox + f.Ow + mask + ring, f.Oy + f.Oh + mask + ring, u);
@@ -479,29 +580,44 @@ public static partial class TvFrame
             return Rgba.Hex(0x0d0b0a).Add(0.12f * Bevel(inner, x, y, d, -u * 0.02f)).WithA(cov);
         });
 
-        // right side: a brushed brass control plate above a fabric grille with wooden slats
+        // right side: a brushed brass control plate above the speaker. On the plate, as on the sets of the time, the two
+        // tuning knobs are stacked: the VHF channel selector above (detented, its channel positions marked around it), the UHF
+        // fine tuning below it, and the push buttons (power, picture, sound) in a row under them.
         float px0 = f.Ox + f.Ow + mask + ring + u * 0.07f, px1 = f.Bx + f.Bw - u * 0.065f, pw = px1 - px0;
-        float py0 = f.Oy - mask - ring, ph = u * 0.42f;
+        float py0 = f.Oy - mask - ring, colH = f.Oh + 2 * (mask + ring);
+        float inset = u * 0.04f, gap = u * 0.035f, bh = u * 0.032f;
+        // knob sizes: the VHF ring (1.3 r) fits the plate's width; the whole column leaves at least a quarter for the speaker
+        float kr = Math.Min(u * 0.1f, (pw - 2 * inset) / 2.6f);
+        float k2 = kr * 0.68f;
+        float need = 2 * inset + 2.6f * kr + gap + 2.6f * k2 + gap + bh;
+        float avail = colH * 0.74f;
+        if (need > avail) { float k = (avail - 2 * inset - 2 * gap - bh) / (2.6f * kr + 2.6f * k2); kr *= k; k2 *= k; need = avail; }
+        float ph = need;
         Func<float, float, float> plate = (x, y) => Box(x, y, px0, py0, pw, ph, u * 0.018f);
+        p.Part("control plate", "cabinet", px0, py0, px1, py0 + ph);
         Shadow(p, px0, py0, px1, py0 + ph, plate, u * 0.008f, u * 0.02f, 0.6f);
+        float bandX = px0 + pw * 0.35f;
         p.Fill(px0 - 2, py0 - 2, px1 + 2, py0 + ph + 2, (x, y) =>
         {
             float d = plate(x, y);
             float cov = Cov(d);
             if (cov <= 0) return Rgba.Clear;
             float v = (y - py0) / ph;
-            float b = Brushed(x, y, u, 31) * (1.12f - 0.3f * v);
+            float b = Brushed(x, y, u, 31) * (1.1f - 0.25f * v) + 0.12f * AnisoBand(x, bandX, pw * 0.22f);
             var c = new Rgba(0.78f * b, 0.66f * b, 0.42f * b, 1).Add(0.25f * Bevel(plate, x, y, d, u * 0.012f));
             return c.WithA(cov);
         });
-        float kr = Math.Min(u * 0.1f, pw * 0.2f);
-        Knob(p, px0 + pw * 0.33f, py0 + ph * 0.42f, kr, Rgba.Hex(0x2a1d14), Rgba.Hex(0xd8d2c4), Rgba.Hex(0x3a2a1c), -0.6f, 40, 13, Rgba.Hex(0x3a2a16, 0.9f));
-        Knob(p, px0 + pw * 0.75f, py0 + ph * 0.42f, kr * 0.66f, Rgba.Hex(0x2a1d14), Rgba.Hex(0xd8d2c4), Rgba.Hex(0x3a2a1c), 0.9f, 30, 0, Rgba.Clear);
-        // three ivory push buttons
+        float kcx = (px0 + px1) / 2;
+        float vhfY = py0 + inset + 1.3f * kr, uhfY = vhfY + 1.3f * kr + gap + 1.3f * k2;
+        Knob(p, "VHF knob", "control plate", kcx, vhfY, kr, Rgba.Hex(0x2a1d14), Rgba.Hex(0xd8d2c4), Rgba.Hex(0x3a2a1c), -0.6f, 40, 12, Rgba.Hex(0x3a2a16, 0.9f));
+        Knob(p, "UHF knob", "control plate", kcx, uhfY, k2, Rgba.Hex(0x2a1d14), Rgba.Hex(0xd8d2c4), Rgba.Hex(0x3a2a1c), 0.9f, 30, 7, Rgba.Hex(0x3a2a16, 0.75f));
+        // three ivory push buttons, evenly spaced across the plate
+        float by = uhfY + 1.3f * k2 + gap, bw = (pw - 2 * inset) * 0.26f, bstep = (pw - 2 * inset - bw) / 2;
         for (int i = 0; i < 3; i++)
         {
-            float bw = pw * 0.17f, bh = u * 0.032f, bx = px0 + pw * (0.2f + i * 0.22f), by = py0 + ph * 0.8f - bh / 2;
+            float bx = px0 + inset + i * bstep;
             Func<float, float, float> btn = (x, y) => Box(x, y, bx, by, bw, bh, u * 0.006f);
+            p.Part($"button {i + 1}", "control plate", bx, by, bx + bw, by + bh);
             Shadow(p, bx, by, bx + bw, by + bh, btn, u * 0.006f, u * 0.01f, 0.5f);
             p.Fill(bx - 2, by - 2, bx + bw + 2, by + bh + 2, (x, y) =>
             {
@@ -510,18 +626,16 @@ public static partial class TvFrame
                 return cov <= 0 ? Rgba.Clear : Rgba.Hex(0xe6dcc6).Mul(1.02f - 0.15f * ((y - by) / bh)).Add(0.2f * Bevel(btn, x, y, d, u * 0.006f)).WithA(cov);
             });
         }
-        float gy0 = py0 + ph + u * 0.04f, gy1 = f.Oy + f.Oh + mask + ring;
+        float gy0 = py0 + ph + u * 0.04f, gy1 = py0 + colH;
+        if (gy1 - gy0 < u * 0.12f) return; // no room for a speaker
         Func<float, float, float> grille = (x, y) => Box(x, y, px0, gy0, pw, gy1 - gy0, u * 0.012f);
+        p.Part("speaker", "cabinet", px0, gy0, px1, gy1);
         p.Fill(px0 - 2, gy0 - 2, px1 + 2, gy1 + 2, (x, y) =>
         {
             float d = grille(x, y);
             float cov = Cov(d);
             if (cov <= 0) return Rgba.Clear;
-            float pitch = u * 0.0065f;
-            float wx = MathF.Sin(x / pitch * MathF.PI), wy = MathF.Sin(y / pitch * MathF.PI);
-            float weave = 0.5f + 0.5f * wx * wy;
-            float slub = Noise(x / (u * 0.05f), y / (u * 0.004f), 61);
-            var c = new Rgba(0.36f, 0.28f, 0.18f, 1).Mul(0.75f + 0.3f * weave + 0.12f * (slub - 0.5f)).Add(0.25f * Bevel(grille, x, y, d, -u * 0.03f));
+            var c = new Rgba(0.36f, 0.28f, 0.18f, 1).Mul(Twill(x, y, u, 61)).Add(0.25f * Bevel(grille, x, y, d, -u * 0.03f));
             return c.WithA(cov);
         });
         int slats = 5;
@@ -529,6 +643,7 @@ public static partial class TvFrame
         {
             float sw = pw * 0.07f, sx = px0 + pw * (i + 0.5f) / slats - sw / 2;
             Func<float, float, float> slat = (x, y) => Box(x, y, sx, gy0, sw, gy1 - gy0, sw * 0.3f);
+            p.Part($"slat {i + 1}", "speaker", sx, gy0, sx + sw, gy1);
             Shadow(p, sx, gy0, sx + sw, gy1, (x, y) => slat(x - u * 0.008f, y), u * 0.004f, u * 0.015f, 0.65f);
             p.Fill(sx - 2, gy0 - 2, sx + sw + 2, gy1 + 2, (x, y) =>
             {
@@ -602,6 +717,7 @@ public static partial class TvFrame
         }
         // monitor bezel
         Func<float, float, float> bezel = (x, y) => f.Around(x, y, bezelE, u * 0.1f);
+        p.Part("bezel", "view", f.Ox - bezelE, f.Oy - bezelE, f.Ox + f.Ow + bezelE, f.Oy + f.Oh + bezelE);
         Shadow(p, f.Ox - bezelE, f.Oy - bezelE, f.Ox + f.Ow + bezelE, f.Oy + f.Oh + bezelE, bezel, u * 0.01f, u * 0.04f, 0.7f);
         p.Fill(f.Ox - bezelE - 2, f.Oy - bezelE - 2, f.Ox + f.Ow + bezelE + 2, f.Oy + f.Oh + bezelE + 2, (x, y) =>
         {
@@ -610,7 +726,7 @@ public static partial class TvFrame
             float pin = Cov(MathF.Abs(d + u * 0.006f) - u * 0.0022f);
             if (cov <= 0) return Rgba.Clear;
             float v = (y - f.Oy) / f.Oh;
-            var c = Rgba.Lerp(Rgba.Hex(0x18181c), Rgba.Hex(0x0e0e11), v).Add(0.15f * Bevel(bezel, x, y, d, -u * 0.035f) + (Rand((int)x, (int)y, 9) - 0.5f) * 0.01f);
+            var c = Rgba.Lerp(Rgba.Hex(0x18181c), Rgba.Hex(0x0e0e11), v).Add(0.15f * Bevel(bezel, x, y, d, -u * 0.035f) + Stipple(x, y, u, 9));
             c = c.Over(Rgba.Hex(0xff7a1a, 0.85f * pin));
             return c.WithA(cov);
         });
@@ -618,6 +734,7 @@ public static partial class TvFrame
         float mx0 = f.Ox - u * 0.02f, mx1 = f.Ox + f.Ow + u * 0.02f, my0 = f.Oy - u * 0.215f, my1 = f.Oy - u * 0.075f;
         float mw = mx1 - mx0, mh = my1 - my0, trim = u * 0.01f;
         Func<float, float, float> mframe = (x, y) => Box(x, y, mx0 - trim, my0 - trim, mw + 2 * trim, mh + 2 * trim, u * 0.014f);
+        p.Part("marquee", "view", mx0 - trim, my0 - trim, mx1 + trim, my1 + trim);
         // light spill onto the cabinet
         p.Fill(mx0 - u * 0.15f, my0 - u * 0.15f, mx1 + u * 0.15f, my1 + u * 0.15f, (x, y) =>
         {

@@ -42,7 +42,8 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
     readonly FrameFilter _gpuFilter = new();
     readonly ushort[] _gpuIdx = new ushort[Ppu.Width * Ppu.Height];
     uint[] _gpuHd = [];
-    readonly TvFrameCache _gpuTv = new(); // used under the renderer's lock only (BuildGpuFrame)
+    /// <summary>TV frame images, generated in the background (a resize never waits for one; captures do, briefly).</summary>
+    readonly TvFrameBaker _gpuTv = new();
     OverlayFrame? _gpuOvFrame;
     int _gpuOvKey;
     string _hudText = "";
@@ -260,10 +261,12 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
             f.Ntsc = _gpuFilter.Output; f.NtscW = _gpuFilter.OutW; f.NtscH = _gpuFilter.OutH;
         }
 
-        // TV frame around the picture (CRT filter): regenerated only when the style, view size or layout changed
-        if (viewW > 0 && viewH > 0 && _gpuTv.Update(o, viewW, viewH))
+        // TV frame around the picture (CRT filter), generated in the background when the style, view size or layout changes:
+        // the view shows the picture without it until it is ready (a capture waits for it)
+        var tvImg = viewW <= 0 || viewH <= 0 ? null : live ? _gpuTv.Get(o, viewW, viewH) : _gpuTv.GetOrWait(o, viewW, viewH, 10000);
+        if (tvImg != null)
         {
-            f.TvFrame = _gpuTv.Pixels; f.TvFrameW = viewW; f.TvFrameH = viewH; f.TvFrameVersion = _gpuTv.Version;
+            f.TvFrame = tvImg.Pixels; f.TvFrameW = tvImg.Width; f.TvFrameH = tvImg.Height; f.TvFrameVersion = tvImg.Version;
         }
         else f.TvFrame = null;
 

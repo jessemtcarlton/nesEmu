@@ -84,7 +84,22 @@ public static partial class TvFrame
         if ((long)w * h > dst.Length || w <= 0 || h <= 0) throw new ArgumentException($"buffer too small for {w}x{h}");
         Array.Clear(dst, 0, w * h);
         if (!l.Valid) return;
-        var p = new TvPainter(dst, w, h);
+        Paint(s, l, new TvPainter(dst, w, h));
+    }
+
+    /// <summary>
+    /// The frame's parts (body, screen surround, knobs with their tick rings, plates, grilles, buttons...) with the part each
+    /// sits on, without painting anything: for the layout checks (parts stay inside their parent and clear of each other).
+    /// </summary>
+    public static IReadOnlyList<TvPart> PartsOf(TvFrameStyle s, in TvFrameLayout l, int w, int h)
+    {
+        var p = new TvPainter(null, w, h) { Parts = [] };
+        if (l.Valid) Paint(s, l, p);
+        return p.Parts;
+    }
+
+    static void Paint(TvFrameStyle s, in TvFrameLayout l, TvPainter p)
+    {
         var f = new Frame(l);
         switch (s)
         {
