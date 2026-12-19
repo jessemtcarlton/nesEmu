@@ -7,7 +7,7 @@ writing code are in [STYLE.md](STYLE.md).
 
 | Project | What it is | Size |
 |---|---|---|
-| `src/NesCore` | The console and everything that isn't about a platform: chips, mappers, cartridges and file formats, save states, movies, netplay, rewind/run-ahead, debugger, cheats, HD packs, NSF player, Lua, RetroAchievements, library index, save sync, pacing maths. No UI and no OS calls (except file I/O). | ~33k lines |
+| `src/NesCore` | The consoles and everything that isn't about a platform: the system-neutral core interface (`Systems/`), the NES: chips, mappers, cartridges and file formats, save states, movies, netplay, rewind/run-ahead, debugger, cheats, HD packs, NSF player, Lua, RetroAchievements, library index, save sync, pacing maths. No UI and no OS calls (except file I/O). | ~33k lines |
 | `src/NesEmu` | Windows front end (builds `BeamRacer.exe`; the product is BeamRacer, the C# projects keep their NesEmu / NesCore / NesAndroid names): WinForms, Direct3D 11 presentation, WASAPI/waveOut audio, Raw Input/XInput, every dialog and viewer. | ~21k lines |
 | `src/NesAndroid` | Android front end: activities, GLES presentation, AudioTrack, gamepads and touch, SAF storage. | ~12k lines |
 | `tools/NesTest` | Headless test runner: one command per feature, test-ROM suites, baselines, fuzzer, tools (scoreboard, diff against Mesen). Links a few plain-C# front-end files (`Settings.cs`, `InputMap.cs`) to test them. | ~28k lines |
@@ -32,9 +32,17 @@ success), the shape constants (cut corners, slant) and the font file names; the 
 
 ```
  ┌──────────────────────────────────────────────────────────────────────────────────────┐
- │ Services (may use everything below; nothing below uses them)                          │
- │  Scripting (Lua)   Achievements (+Rcheevos port)   Netplay   Tas   Library   Sync      │
- │  RunAhead  Rewind  Movie  Debugger/Cdl/Symbols/DebugExpr  RamSearch  Osd  Pacing       │
+ │ System-neutral services (use IConsoleCore only)                                       │
+ │  Rewind  RunAhead  Netplay (rollback)  MovieSession  Pacing (HostRate)               │
+ │  RamSearch.ForCore  Achievements (memory map)                                         │
+ ├──────────────────────────────────────────────────────────────────────────────────────┤
+ │ NES-only services (take a Nes, or check `core is Nes`)                                │
+ │  Scripting (Lua)  Tas  Debugger/Cdl/Symbols/DebugExpr  Cheats/WatchList  HdPacks  Nsf │
+ │  Movie file NES fields, fm2/bk2   Library   Sync   Osd                                │
+ ├──────────────────────────────────────────────────────────────────────────────────────┤
+ │ Systems (the contract between services and consoles)                                  │
+ │  IConsoleCore  InputFrame + InputLayout/InputPort  MemorySpace/MemoryKind             │
+ │  ConsoleSystem/ConsoleSystems  RunAhead (generic speculation)                         │
  ├──────────────────────────────────────────────────────────────────────────────────────┤
  │ Media and formats                                                                     │
  │  Cartridge (iNES/NES2/UNIF/FDS/NSF/zip)  RomPatcher  GameDb  FdsDisk  Nsf/*            │
@@ -46,13 +54,52 @@ success), the shape constants (cut corners, slant) and the font file names; the 
  └──────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
+### Consoles and the core interface
+
+Every emulated system implements `NesCore.Systems.IConsoleCore` (the NES: `Nes` itself, in `Nes.Core.cs`; Game Boy, Super NES,
+GBA and the small handhelds will do the same). The interface is what the system-neutral services need and nothing more:
+
+| Group | Members | Notes |
+|---|---|---|
+| Identity | `System`, `IsLoaded`, `ContentCrc` | `ContentCrc` is what movies, full states and netplay compare |
+| Timing | `FrameRate`, `RegionName` | Hosts pace at `FrameRate` through `HostRate` (NES 60.0988 / 50.007; GB 59.7275) |
+| Video | `FrameWidth`, `FrameHeight`, `FrameBuffer` | 0xAARRGGBB, size may change per frame (SNES hi-res) |
+| Audio | `SampleRate`, `AudioChannels`, `ReadSamples`, `ClearAudio` | float samples; hosts take mono today |
+| Input | `Input` (layout), `ApplyInput(InputFrame)`, `Get/SetPortButtons`, `LagFrame` | see below |
+| Running | `RunFrame`, `Reset`, `PowerOn` | |
+| Speculation | `CanRunAhead`, `Speculating`, `BeginSpeculation`, `EndSpeculation` | audio dropped and hooks detached while speculating; nests |
+| States | `SaveState`/`LoadState` (portable file), `SaveStateRaw`/`LoadStateRaw` (fast, same build), `StateHash` | each core picks its format; the NES keeps `StateSerializer` |
+| Battery | `BatteryRam` | live array or null |
+| Memory | `Memory` (list of `MemorySpace`) | named spaces with peek/poke/read/write, `MemoryKind`, searchable flag, base address |
+
+**Input.** One frame of input is an `InputFrame`: 12 raw bytes whose meaning the core's `InputLayout` gives: the ports, each a
+button bitmask of 1-4 bytes at an offset with a name per bit (so mapping screens can be generated), plus the byte and bits that
+ask for a reset / power cycle before the frame. Movies, netplay and rollback store and send frames without looking inside;
+netplay asks the layout how players combine (`ForPlayer`, `Merge`). The NES's frame is exactly `PortInput`'s 12-byte
+serialisation (`PortInput.ToFrame` / `FromFrame`, `NesInputLayout`), so NES movie files and netplay datagrams did not change.
+12 bytes hold every planned system (Super NES: 5 ports x 2 bytes + flags).
+
+**What is generic and what is NES-only.** Generic: `RewindBuffer`, `Systems.RunAhead` (and `Nes.RunFrameAhead` / `RunSilently`
+on top of it), `NetplaySession` (NES extras in Welcome - sprite limit, OAM corruption, `InputConfig` - and cheat suspension only
+when `core is Nes`), `MovieSession` (the NES header fields only for a `Nes`; `Movie.System` is stored in a "system" block for
+other systems), `HostRate` frame-rate overloads, `RamSearch.ForCore`, `AchievementSession.DoFrame` (reads the core's
+`MemoryKind.Achievements` space). NES-only by nature: mappers and cartridge formats, FDS, Zapper/Arkanoid/Power Pad, Vs. System,
+NSF player, HD packs, PPU/APU viewers, debugger/disassembler/CDL, Game Genie and RAM cheats with `WatchList` freezes, the TAS
+editor and greenzone, fm2/bk2 import, "Reduce slowdown", chip revisions. NES-only for now (could be generic later): Lua (the
+Mesen-compatible API is NES-shaped; `MemorySpace` is what a generic `memory.read` would use), the RetroAchievements game hash
+(`rc_hash_nes`), the front ends (they hold a `Nes`; a system picker is a later step).
+
+`NesTest coretest` runs rewind, run-ahead, rollback netplay, movies, RAM search, achievement memory and pacing on `TestCore`, a
+small deterministic console that is not a NES, through the interface only.
+
 ### Dependency rules
 
 1. **The console layer depends on nothing above it.** `Nes`, `Cpu`, `Ppu`, `Apu` and mappers know about each other and about
    expansion audio, nothing else. Extras that must reach into the frame loop (debugger, cheats, Lua, HD capture) do it through
    a narrow hook the console owns (`IBusHooks`, `Nes.AttachDebugger`, a nullable field checked once per access or frame).
 2. **Formats** may use the console types they build (`Cartridge` makes a `Mapper`), never services.
-3. **Services** use the console and formats, never each other's internals. Two services that need each other talk through the
+3. **Services** use the console and formats, never each other's internals. A service that isn't about one system uses
+   `IConsoleCore` only; NES-specific parts of it sit behind `core is Nes`. Two services that need each other talk through the
    host (`EmulatorHost`) or a small interface.
 4. **Front ends** use NesCore; NesCore never calls back into a front end except through events or an interface the
    front end implements (`LuaHost` environment, `INetplayTransport`, `AchievementSession` callbacks).
