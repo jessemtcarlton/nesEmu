@@ -56,8 +56,8 @@ success), the shape constants (cut corners, slant) and the font file names; the 
 
 ### Consoles and the core interface
 
-Every emulated system implements `NesCore.Systems.IConsoleCore` (the NES: `Nes` itself, in `Nes.Core.cs`; Game Boy, Super NES,
-GBA and the small handhelds will do the same). The interface is what the system-neutral services need and nothing more:
+Every emulated system implements `NesCore.Systems.IConsoleCore` (the NES: `Nes` itself, in `Nes.Core.cs`; the Game Boy /
+Game Boy Color: `GbCore.GameBoy`, in `src/GbCore/GameBoy.Core.cs`; Super NES, GBA and the small handhelds will do the same). The interface is what the system-neutral services need and nothing more:
 
 | Group | Members | Notes |
 |---|---|---|
@@ -84,13 +84,26 @@ on top of it), `NetplaySession` (NES extras in Welcome - sprite limit, OAM corru
 when `core is Nes`), `MovieSession` (the NES header fields only for a `Nes`; `Movie.System` is stored in a "system" block for
 other systems), `HostRate` frame-rate overloads, `RamSearch.ForCore`, `AchievementSession.DoFrame` (reads the core's
 `MemoryKind.Achievements` space). NES-only by nature: mappers and cartridge formats, FDS, Zapper/Arkanoid/Power Pad, Vs. System,
-NSF player, HD packs, PPU/APU viewers, debugger/disassembler/CDL, Game Genie and RAM cheats with `WatchList` freezes, the TAS
-editor and greenzone, fm2/bk2 import, "Reduce slowdown", chip revisions. NES-only for now (could be generic later): Lua (the
-Mesen-compatible API is NES-shaped; `MemorySpace` is what a generic `memory.read` would use), the RetroAchievements game hash
-(`rc_hash_nes`), the front ends (they hold a `Nes`; a system picker is a later step).
+NSF player, HD packs, PPU/APU viewers, debugger/disassembler/CDL, Game Genie and RAM cheats, the TAS editor and greenzone,
+fm2/bk2 import, "Reduce slowdown", chip revisions. `WatchList` freezes are generic: the NES re-writes them in `RunFrame`, the
+hosts call `WatchList.ApplyTo(core)` before each frame of any other core. NES-only for now (could be generic later): Lua (the
+Mesen-compatible API is NES-shaped; `MemorySpace` is what a generic `memory.read` would use). The RetroAchievements game hash
+and console id come from the system (`AchievementSession.GameHash` / `ConsoleId`: `rc_hash_nes` rules for the NES, the MD5 of
+the whole file for the Game Boy and Color).
+
+**Which core runs.** `NesCore.Systems.RomFiles` says which system a file is for (extension, or the entry inside a zip) and
+extracts zip entries for every core's loader. Each front end's `EmulatorHost` keeps one `Nes` and one `GameBoy` for its whole
+life and a `_core` field (`IConsoleCore`) naming the running one (`EmulatorHost.System.cs`): `LoadRom` picks the core,
+`Nes.Eject()` empties the NES when a Game Boy game takes over, and the shared features (states, rewind, run-ahead, movies,
+netplay, battery saves, achievements, RAM search, pacing) go through `_core`. NES-only code keeps using `Nes` and checks
+`NesActive`; the windows hide NES-only menus while another core runs (desktop `MainForm.GameBoy.cs`, Android
+`MainActivity.Menu.cs`). The picture buffer stays 256x240 (stride 256): a smaller picture sits in its top-left corner and
+`DisplayOptions.ForSource(w, h)` gives the renderers the options for it (no overscan crop, square pixels, no NTSC filter).
+Netplay sends the system in Hello (protocol 7) and the host refuses a peer on another system or model.
 
 `NesTest coretest` runs rewind, run-ahead, rollback netplay, movies, RAM search, achievement memory and pacing on `TestCore`, a
-small deterministic console that is not a NES, through the interface only.
+small deterministic console that is not a NES, through the interface only, and the same checks on the real Game Boy core
+(`CoreTest.Gb.cs`: Game Boy and Game Boy Color, plus a netplay handshake between the two models that must be refused).
 
 ### Dependency rules
 
@@ -130,8 +143,8 @@ audio resampling ratio (dynamic rate control); `SlowdownMonitor` counts the slip
 instead of the local settings: `NetplaySession.SpeedPercent` and `Pal60` (the host's, switched on the same frame on every peer),
 and `HostRate.Pal60Option` picks the session's choice. The console never sees the host's rate.
 
-Both front ends are built around one `EmulatorHost` (partial class, one file per feature) that owns the `Nes`, the
-emulation thread and the locks (`EmuLock`, `FrontLock`; see STYLE.md, Threads), plus a main window/activity split the same way
+Both front ends are built around one `EmulatorHost` (partial class, one file per feature) that owns the consoles (`Nes`,
+`Gb`, and `Core`, the running one), the emulation thread and the locks (`EmuLock`, `FrontLock`; see STYLE.md, Threads), plus a main window/activity split the same way
 (`MainForm.<Feature>.cs`, `MainActivity.<Feature>.cs`).
 
 | Desktop | Android | Content |
