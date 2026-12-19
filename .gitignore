@@ -10,3 +10,6 @@ testroms/*
 !testroms/gb/
 testroms/gb/*
 !testroms/gb/README.md
+!testroms/snes/
+testroms/snes/*
+!testroms/snes/README.md

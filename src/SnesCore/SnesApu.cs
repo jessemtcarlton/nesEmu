@@ -1,0 +1,217 @@
+using NesCore;
+
+namespace SnesCore;
+
+/// <summary>
+/// The sound module: SPC700 with 64 KiB of audio RAM, the boot ROM, three timers, the four communication ports and the S-DSP,
+/// with the host-rate stereo output. Every SPC700 bus cycle is one 1.024 MHz clock; the DSP makes a sample every 32 of them.
+/// Register behaviour from fullsnes ("SNES APU ..." chapters).
+/// <para>The boot ROM: the console's 64-byte IPL ROM is Nintendo's code and is not included. <see cref="BootRom"/> is an
+/// original 64-byte SPC700 program, written for this core, that implements the same documented upload protocol at the same
+/// addresses and ports (fullsnes "Uploader": $BBAA ready signature, $CC kick, block transfers acknowledged through port 0,
+/// a zero command to jump to the entry point with A = X = Y = 0, SP = $EF) and starts at $FFC0, where games jump to restart
+/// it. Code that enters the original ROM at another address than $FFC0 is not supported.</para>
+/// </summary>
+public sealed class SnesApu : ISpcBus
+{
+    /// <summary>The boot program (see the class notes), mapped at $FFC0-$FFFF while CONTROL bit 7 is set.</summary>
+    static readonly byte[] BootRom =
+    [
+        0xE8, 0x00, 0xCD, 0xEF, 0xBD, 0xD4, 0x00, 0x1D, 0xD0, 0xFB, // clear $01-$EF, SP = $EF
+        0xE8, 0xAA, 0x8D, 0xBB, 0xDA, 0xF4,                         // ports 0/1 = $AA/$BB
+        0xE8, 0xCC, 0x2E, 0xF4, 0xFD,                               // wait for the $CC kick
+        0xBA, 0xF6, 0xDA, 0x00,                                     // cmd: address from ports 2/3 to $00/$01
+        0xFA, 0xF4, 0xF4,                                           // acknowledge the kick
+        0xF8, 0xF5, 0xD0, 0x05,                                     // port 1 = 0: jump; otherwise transfer
+        0x7D, 0xFD, 0x1F, 0x00, 0x00,                               // A = Y = X = 0, jump to [$0000]
+        0x8D, 0x00, 0x7E, 0xF4, 0xD0, 0xFC,                         // wait for index 0
+        0xE4, 0xF5, 0xCB, 0xF4, 0xD7, 0x00, 0xFC, 0xD0, 0x02, 0xAB, 0x01, // store a byte, acknowledge
+        0x7E, 0xF4, 0xF0, 0xF1, 0x10, 0xFA, 0x2F, 0xD7,             // next byte, or a new command
+        0xC0, 0xFF,                                                 // reset vector
+    ];
+
+    public readonly byte[] Ram = new byte[0x10000];
+    public readonly Spc700 Smp;
+    public readonly SnesDsp Dsp;
+    /// <summary>Ports written by the main CPU ($2140-$2143), read by the SPC700 at $F4-$F7.</summary>
+    public readonly byte[] PortIn = new byte[4];
+    /// <summary>Ports written by the SPC700, read by the main CPU.</summary>
+    public readonly byte[] PortOut = new byte[4];
+
+    byte _control = 0xB0, _dspAddr;
+    readonly byte[] _timerTarget = new byte[3];
+    readonly byte[] _timerStage = new byte[3];
+    readonly byte[] _timerOut = new byte[3];
+    /// <summary>SPC700 cycles run since power on.</summary>
+    public long Cycles;
+    int _dspDiv;
+
+    // ---------------------------------------------------------------- host output
+    const int RingFrames = 16384;
+    [NonState] readonly float[] _ring = new float[RingFrames * 2];
+    [NonState] int _ringHead, _ringCount;
+    [NonState] readonly object _lock = new();
+    /// <summary>32 kHz samples × host rate, accumulated toward the next host sample.</summary>
+    long _resample;
+    double _accL, _accR;
+    int _accN;
+    /// <summary>Host output rate (a host setting).</summary>
+    [NonState] public int SampleRate = 48000;
+    /// <summary>Drop all output (speculative frames, headless tests).</summary>
+    [NonState] public bool DiscardOutput;
+
+    public SnesApu()
+    {
+        Smp = new Spc700(this);
+        Dsp = new SnesDsp(Ram);
+    }
+
+    /// <summary>Power on: RAM keeps its (undefined) content, registers to their reset values, the boot program runs.</summary>
+    public void Reset()
+    {
+        _control = 0xB0; _dspAddr = 0;
+        Array.Clear(PortIn); Array.Clear(PortOut);
+        Array.Clear(_timerTarget); Array.Clear(_timerStage); Array.Clear(_timerOut);
+        _dspDiv = 0;
+        Cycles = 0;
+        _resample = 0; _accL = _accR = 0; _accN = 0;
+        Dsp.Reset();
+        Smp.Reset();
+    }
+
+    /// <summary>Runs the SPC700 until <see cref="Cycles"/> reaches <paramref name="target"/>.</summary>
+    public void RunTo(long target)
+    {
+        while (Cycles < target) Smp.Step();
+    }
+
+    void Tick()
+    {
+        Cycles++;
+        if ((Cycles & 15) == 0)
+        {
+            if ((_control & 4) != 0) TimerTick(2);
+            if ((Cycles & 127) == 0)
+            {
+                if ((_control & 1) != 0) TimerTick(0);
+                if ((_control & 2) != 0) TimerTick(1);
+            }
+        }
+        if (++_dspDiv == 32)
+        {
+            _dspDiv = 0;
+            Dsp.Sample();
+            Output(Dsp.OutL, Dsp.OutR);
+        }
+    }
+
+    void TimerTick(int t)
+    {
+        if (++_timerStage[t] == _timerTarget[t]) // target 0 counts 256
+        {
+            _timerStage[t] = 0;
+            _timerOut[t] = (byte)((_timerOut[t] + 1) & 0xF);
+        }
+    }
+
+    public void Idle() => Tick();
+
+    public byte Read(ushort a)
+    {
+        Tick();
+        if (a is >= 0xF0 and <= 0xFF)
+        {
+            switch (a)
+            {
+                case 0xF2: return _dspAddr;
+                case 0xF3: return Dsp.Read(_dspAddr);
+                case >= 0xF4 and <= 0xF7: return PortIn[a - 0xF4];
+                case 0xF8: case 0xF9: return Ram[a];
+                case >= 0xFD:
+                {
+                    byte v = _timerOut[a - 0xFD];
+                    _timerOut[a - 0xFD] = 0;
+                    return v;
+                }
+                default: return 0;
+            }
+        }
+        if (a >= 0xFFC0 && (_control & 0x80) != 0) return BootRom[a - 0xFFC0];
+        return Ram[a];
+    }
+
+    public void Write(ushort a, byte v)
+    {
+        Tick();
+        if (a is >= 0xF0 and <= 0xFF)
+        {
+            switch (a)
+            {
+                case 0xF0: break; // TEST: the speed and RAM settings are left at their normal values
+                case 0xF1:
+                    for (int t = 0; t < 3; t++)
+                        if ((v >> t & 1) != 0 && (_control >> t & 1) == 0) { _timerStage[t] = 0; _timerOut[t] = 0; }
+                    if ((v & 0x10) != 0) { PortIn[0] = 0; PortIn[1] = 0; }
+                    if ((v & 0x20) != 0) { PortIn[2] = 0; PortIn[3] = 0; }
+                    _control = v;
+                    break;
+                case 0xF2: _dspAddr = v; break;
+                case 0xF3: Dsp.Write(_dspAddr, v); break;
+                case >= 0xF4 and <= 0xF7: PortOut[a - 0xF4] = v; break;
+                case >= 0xFA and <= 0xFC: _timerTarget[a - 0xFA] = v; break;
+            }
+        }
+        Ram[a] = v;
+    }
+
+    // ---------------------------------------------------------------- output
+
+    void Output(int l, int r)
+    {
+        if (DiscardOutput) return;
+        _accL += l; _accR += r; _accN++;
+        _resample += SampleRate;
+        if (_resample < 32000) return;
+        _resample -= 32000;
+        float fl = (float)(_accL / _accN / 32768.0), fr = (float)(_accR / _accN / 32768.0);
+        _accL = _accR = 0; _accN = 0;
+        lock (_lock)
+        {
+            int tail = (_ringHead + _ringCount) % RingFrames;
+            _ring[tail * 2] = fl;
+            _ring[tail * 2 + 1] = fr;
+            if (_ringCount < RingFrames) _ringCount++;
+            else _ringHead = (_ringHead + 1) % RingFrames;
+        }
+    }
+
+    /// <summary>Copies pending stereo samples, interleaved left, right, into <paramref name="dest"/>; returns the number of
+    /// floats written (an even number).</summary>
+    public int ReadSamples(float[] dest)
+    {
+        ArgumentNullException.ThrowIfNull(dest);
+        lock (_lock)
+        {
+            int n = Math.Min(dest.Length / 2, _ringCount);
+            for (int i = 0; i < n; i++)
+            {
+                int k = (_ringHead + i) % RingFrames;
+                dest[i * 2] = _ring[k * 2];
+                dest[i * 2 + 1] = _ring[k * 2 + 1];
+            }
+            _ringHead = (_ringHead + n) % RingFrames;
+            _ringCount -= n;
+            return n * 2;
+        }
+    }
+
+    /// <summary>Pending stereo sample pairs.</summary>
+    public int SamplesAvailable { get { lock (_lock) return _ringCount; } }
+
+    public void ClearAudio()
+    {
+        lock (_lock) { _ringHead = _ringCount = 0; }
+    }
+
+    internal bool StateIsConsistent() => _dspDiv is >= 0 and < 32 && Dsp.StateIsConsistent();
+}

@@ -1,0 +1,239 @@
+using System.Buffers.Binary;
+using NesCore;
+using NesCore.Systems;
+
+namespace SnesCore;
+
+/// <summary>
+/// The Super NES input frame: two pads of 12 buttons, two bytes each (port 1 at bytes 0-1, port 2 at bytes 2-3), bit 0..11 =
+/// B, Y, Select, Start, Up, Down, Left, Right, A, X, L, R (the order the pad shifts them out), and the reset / power flags at
+/// byte 11 with the NES's bit values. Multitap ports are a later stage.
+/// </summary>
+public sealed class SnesInputLayout : InputLayout
+{
+    static readonly string[] Buttons = ["B", "Y", "Select", "Start", "Up", "Down", "Left", "Right", "A", "X", "L", "R"];
+
+    /// <summary>The one instance.</summary>
+    public static readonly SnesInputLayout Instance = new();
+
+    SnesInputLayout() : base([new InputPort("Pad 1", Buttons, 0, 2), new InputPort("Pad 2", Buttons, 2, 2)], 11,
+        PortInput.FlagReset, PortInput.FlagPower) { }
+}
+
+/// <summary>The Super NES as an <see cref="IConsoleCore"/>: rewind, run-ahead, netplay, movies, RAM search and achievements.
+/// Picture: <see cref="FrameWidth"/> is 256 or 512 (hi-res) and <see cref="FrameHeight"/> 224, 239, 448 or 478 (overscan,
+/// interlace); hosts show it at a 4:3 picture (a 256-pixel line has an 8:7 pixel aspect ratio; a 512-pixel line 4:7). Audio:
+/// stereo, interleaved.</summary>
+public sealed partial class Snes : IConsoleCore
+{
+    [NonState] int _specDepth;
+    [NonState] bool _specDiscard;
+    [NonState] MemorySpace[]? _memory;
+    [NonState] SnesCartridge? _memoryFor;
+    [NonState] MemoryStream? _stateBody;
+
+    ConsoleSystem IConsoleCore.System => ConsoleSystem.SuperNes;
+    public bool IsLoaded => Cart != null;
+    /// <summary>CRC32 of the loaded file.</summary>
+    public uint ContentCrc => _romCrc;
+    public double FrameRate => Pal ? PalFrameRate : NtscFrameRate;
+    public string RegionName => Pal ? "PAL" : "NTSC";
+    int IConsoleCore.FrameWidth => FrameWidth;
+    int IConsoleCore.FrameHeight => FrameHeight;
+    uint[] IConsoleCore.FrameBuffer => FrameBuffer;
+
+    public int SampleRate { get => Apu.SampleRate; set => Apu.SampleRate = value; }
+    public int AudioChannels => 2;
+    /// <summary>Interleaved left/right floats; returns the number of floats written.</summary>
+    public int ReadSamples(float[] dest) => Apu.ReadSamples(dest);
+    public void ClearAudio() => Apu.ClearAudio();
+
+    public InputLayout Input => SnesInputLayout.Instance;
+
+    public void ApplyInput(in InputFrame frame)
+    {
+        byte flags = frame[11];
+        if ((flags & PortInput.FlagPower) != 0) PowerOn();
+        else if ((flags & PortInput.FlagReset) != 0) Reset();
+        SetButtons(0, (ushort)(frame[0] | frame[1] << 8));
+        SetButtons(1, (ushort)(frame[2] | frame[3] << 8));
+    }
+
+    public uint GetPortButtons(int port) => GetButtons(port);
+    public void SetPortButtons(int port, uint buttons) => SetButtons(port, (ushort)buttons);
+
+    bool IConsoleCore.RunFrame()
+    {
+        RunFrame();
+        return true;
+    }
+
+    public bool CanRunAhead => Cart != null;
+    public bool Speculating => _specDepth > 0;
+
+    public void BeginSpeculation()
+    {
+        if (_specDepth++ > 0) return;
+        _specDiscard = Apu.DiscardOutput;
+        Apu.DiscardOutput = true;
+    }
+
+    public void EndSpeculation()
+    {
+        if (_specDepth == 0 || --_specDepth > 0) return;
+        Apu.DiscardOutput = _specDiscard;
+    }
+
+    // ---------------------------------------------------------------- save states
+
+    Array[] Excluded => Cart == null ? [] : [Cart.Rom];
+
+    public void SaveStateRaw(MemoryStream body)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
+        StateSnapshot.Save(this, body, Excluded);
+    }
+
+    public void LoadStateRaw(ReadOnlyMemory<byte> data, bool keepAudio = false)
+    {
+        if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
+        StateSnapshot.Load(this, data, Excluded);
+        if (!keepAudio) Apu.ClearAudio();
+    }
+
+    const uint StateMagic = 0x53534E53; // "SNSS"
+    const int StateVersion = 1;
+    const int MaxState = 8 << 20;
+
+    /// <summary>A save-state file: header (magic, version, ROM CRC, layout signature) then the Brotli-compressed raw state.</summary>
+    public byte[] SaveState()
+    {
+        if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
+        _stateBody ??= new MemoryStream();
+        StateSnapshot.Save(this, _stateBody, Excluded);
+        using var ms = new MemoryStream();
+        Span<byte> head = stackalloc byte[16];
+        BinaryPrimitives.WriteUInt32LittleEndian(head, StateMagic);
+        BinaryPrimitives.WriteInt32LittleEndian(head[4..], StateVersion);
+        BinaryPrimitives.WriteUInt32LittleEndian(head[8..], _romCrc);
+        BinaryPrimitives.WriteUInt32LittleEndian(head[12..], StateSnapshot.LayoutSignature(this, Excluded));
+        ms.Write(head);
+        using (var br = new System.IO.Compression.BrotliStream(ms, System.IO.Compression.CompressionLevel.Fastest, true))
+            br.Write(_stateBody.GetBuffer(), 0, (int)_stateBody.Length);
+        return ms.ToArray();
+    }
+
+    /// <summary>Loads a file from <see cref="SaveState"/>; throws <see cref="InvalidDataException"/> for another game, another
+    /// build's layout or a damaged file (the console is then unchanged).</summary>
+    public void LoadState(byte[] data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
+        if (data.Length < 16 || BinaryPrimitives.ReadUInt32LittleEndian(data) != StateMagic) throw new InvalidDataException("Not a Super NES save state");
+        if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4)) != StateVersion) throw new InvalidDataException("Unsupported save state version");
+        if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(8)) != _romCrc) throw new InvalidDataException("Save state is for another game");
+        if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12)) != StateSnapshot.LayoutSignature(this, Excluded))
+            throw new InvalidDataException("Save state is from another build");
+        using var raw = new MemoryStream();
+        try
+        {
+            using var br = new System.IO.Compression.BrotliStream(new MemoryStream(data, 16, data.Length - 16), System.IO.Compression.CompressionMode.Decompress);
+            var buf = new byte[81920];
+            int n;
+            while ((n = br.Read(buf)) > 0)
+            {
+                raw.Write(buf, 0, n);
+                if (raw.Length > MaxState) throw new InvalidDataException("Save state too large");
+            }
+        }
+        catch (Exception e) when (e is IOException or InvalidOperationException) { throw new InvalidDataException("Damaged save state", e); }
+        var undo = new MemoryStream();
+        StateSnapshot.Save(this, undo, Excluded);
+        try
+        {
+            StateSnapshot.Load(this, raw.ToArray(), Excluded);
+            if (!StateIsConsistent()) throw new InvalidDataException("Save state values out of range");
+        }
+        catch (Exception e) when (e is InvalidDataException or EndOfStreamException or IndexOutOfRangeException or ArgumentException)
+        {
+            StateSnapshot.Load(this, undo.ToArray(), Excluded);
+            throw e as InvalidDataException ?? new InvalidDataException("Bad save state", e);
+        }
+        Apu.ClearAudio();
+    }
+
+    /// <summary>FNV-1a over the emulated state: both CPUs, the clocks, every RAM and the PPU registers that shape the picture
+    /// (not the host-rate audio resampler).</summary>
+    public uint StateHash()
+    {
+        uint h = 2166136261;
+        void B(byte b) { h = (h ^ b) * 16777619; }
+        void W(long v) { for (int i = 0; i < 8; i++) B((byte)(v >> (i * 8))); }
+        void A(byte[] a) { foreach (byte b in a) B(b); }
+        var c = Cpu;
+        W(c.A); W(c.X); W(c.Y); W(c.S); W(c.D); W(c.PC); B(c.DBR); B(c.PBR); B(c.P); B(c.E ? (byte)1 : (byte)0);
+        W(_clock); W(_h); W(_v); B(_nmitimen); W(_pad[0]); W(_pad[1]); W(_joy[0]); W(_joy[1]);
+        var s = Apu.Smp;
+        B(s.A); B(s.X); B(s.Y); B(s.SP); B(s.Psw); W(s.PC); W(Apu.Cycles);
+        A(_wram); A(_sram); A(Ppu.Vram); A(Ppu.Oam); A(Ppu.Cgram); A(Apu.Ram); A(Apu.Dsp.Regs);
+        B(Ppu.Inidisp); B(Ppu.Bgmode); B(Ppu.Tm); B(Ppu.Ts);
+        return h;
+    }
+
+    /// <summary>Battery-backed cartridge RAM (live), or null when the game has none.</summary>
+    public byte[]? BatteryRam => Cart is { HasBattery: true } ? _sram : null;
+
+    /// <summary>Super NES address spaces: "bus" (the CPU's 24-bit space, peeked without side effects for RAM and ROM),
+    /// "wram" (128 KiB at $7E0000, searchable), "sram" (cartridge RAM, searchable), "vram", "cgram", "oam", "aram" (the
+    /// sound module's 64 KiB) and "achievements" (the RetroAchievements Super NES map: work RAM at 0, cartridge RAM at $20000).</summary>
+    public IReadOnlyList<MemorySpace> Memory
+    {
+        get
+        {
+            if (_memory != null && _memoryFor == Cart) return _memory;
+            var list = new List<MemorySpace>
+            {
+                new("bus", MemoryKind.Bus, 0x1000000, PeekBus, PokeBus),
+                MemorySpace.OfArray("wram", MemoryKind.WorkRam, _wram, 0x7E0000, searchable: true),
+            };
+            if (_sram.Length > 0) list.Add(MemorySpace.OfArray("sram", MemoryKind.SaveRam, _sram, 0, searchable: true));
+            list.Add(MemorySpace.OfArray("vram", MemoryKind.VideoRam, Ppu.Vram));
+            list.Add(MemorySpace.OfArray("cgram", MemoryKind.Palette, Ppu.Cgram));
+            list.Add(MemorySpace.OfArray("oam", MemoryKind.Oam, Ppu.Oam));
+            list.Add(MemorySpace.OfArray("aram", MemoryKind.Other, Apu.Ram));
+            list.Add(new MemorySpace("achievements", MemoryKind.Achievements, 0x20000 + _sram.Length,
+                a => a < 0x20000 ? _wram[a] : _sram[a - 0x20000], (a, v) => { if (a < 0x20000) _wram[a] = v; else _sram[a - 0x20000] = v; }));
+            _memoryFor = Cart;
+            return _memory = list.ToArray();
+        }
+    }
+
+    /// <summary>The CPU address space without timing or register side effects (I/O reads as open bus).</summary>
+    public byte PeekBus(int address)
+    {
+        if (Cart == null) return 0;
+        uint addr = (uint)address & 0xFFFFFF;
+        uint bank = addr >> 16;
+        int a = (int)(addr & 0xFFFF);
+        if ((bank & 0x40) == 0)
+        {
+            if (a < 0x2000) return _wram[a];
+            if (a < 0x6000) return _mdr;
+        }
+        else if ((bank & 0xFE) == 0x7E) return _wram[(int)(addr & 0x1FFFF)];
+        return Cart.Read(addr, _mdr);
+    }
+
+    /// <summary>Changes RAM at a CPU address (work RAM and cartridge RAM only).</summary>
+    public void PokeBus(int address, byte value)
+    {
+        if (Cart == null) return;
+        uint addr = (uint)address & 0xFFFFFF;
+        uint bank = addr >> 16;
+        int a = (int)(addr & 0xFFFF);
+        if ((bank & 0x40) == 0 && a < 0x2000) _wram[a] = value;
+        else if ((bank & 0xFE) == 0x7E) _wram[(int)(addr & 0x1FFFF)] = value;
+        else if (Cart.KindAt(addr) == SnesCartridge.PageSram) Cart.Write(addr, value);
+    }
+}
