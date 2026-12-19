@@ -192,7 +192,8 @@ public sealed class Mapper019 : BankedMapper
 /// serial EEPROM on an I2C bus: an X24C01 (128 bytes, mapper 159) or a 24C02 (256 bytes, mapper 16). The CPU drives SCL and SDA
 /// with $800D bits 5 and 6 and reads the EEPROM's SDA as bit 4 of $6000-$7FFF; the contents are kept in the first bytes of
 /// <see cref="Mapper.SaveRam"/>, so they are saved like battery RAM. Mapper 157 is the Datach Joint ROM System: unbanked CHR RAM
-/// and the main unit's 24C02; its barcode reader and Battle Rush's second EEPROM are not emulated.</summary>
+/// and the main unit's 24C02; its barcode reader and Battle Rush's second EEPROM are not emulated. Mapper 153 (Famicom Jump II):
+/// 8 KiB battery WRAM enabled by $800D bit 5, unbanked CHR RAM, and $8000-$8003 bit 0 selecting the 256 KiB half of the PRG ROM.</summary>
 public sealed class Mapper016 : BankedMapper
 {
     int _latch, _counter;
@@ -201,7 +202,8 @@ public sealed class Mapper016 : BankedMapper
     // the EEPROM: 0 none, 128 (X24C01: the first byte after a start is the word address and R/W) or 256 (24C02: a device byte
     // 1010xxx R/W comes first, a write's next byte is the word address)
     readonly int _eeprom;
-    readonly bool _datach;
+    readonly bool _datach, _sram;
+    int _inner, _outer;
     bool _scl = true, _sda = true, _out = true;
     int _phase, _bit, _shift, _address;
     const int Idle = 0, Device = 1, Word = 2, Write = 3, Read = 4, Ignore = 5;
@@ -213,6 +215,10 @@ public sealed class Mapper016 : BankedMapper
         SetPrg16(0, 0); SetPrg16(2, Prg8Count / 2 - 1);
         for (int i = 0; i < 8; i++) SetChr1(i, i);
         _datach = cart.MapperNumber == 157;
+        _sram = cart.MapperNumber == 153;
+        // NESdev: Famicom Jump II freezes on a black screen when its WRAM is all zeros, as a new emulated save would be; real
+        // SRAM that never held a save is not, so it starts at 0xFF (a loaded save replaces it)
+        if (_sram) { UpdatePrg(); Array.Fill(PrgRam, (byte)0xFF); }
         _eeprom = cart.MapperNumber == 159 ? 128 : _datach || (cart.HasBattery && cart.SubMapper != 4) ? 256 : 0;
     }
     public override string Name => "Bandai FCG";
@@ -226,22 +232,40 @@ public sealed class Mapper016 : BankedMapper
     }
 
     public override int CpuRead(ushort addr)
-        => addr >= 0x6000 && addr < 0x8000 ? _eeprom == 0 ? 0x10 : (Nes.OpenBus & 0xEF) | (_out ? 0x10 : 0) : base.CpuRead(addr);
+        => _sram ? base.CpuRead(addr) : addr >= 0x6000 && addr < 0x8000 ? _eeprom == 0 ? 0x10 : (Nes.OpenBus & 0xEF) | (_out ? 0x10 : 0) : base.CpuRead(addr);
     public override int CpuPeek(ushort addr) => CpuRead(addr);
 
-    protected override void WriteLowReg(ushort addr, byte value) => WriteReg(addr, value);
+    protected override void WriteLowReg(ushort addr, byte value)
+    {
+        if (!_sram) WriteReg(addr, value);
+    }
+
+    void UpdatePrg()
+    {
+        SetPrg16(0, _outer << 4 | _inner);
+        SetPrg16(2, _outer << 4 | 15);
+    }
 
     protected override void WriteReg(ushort addr, byte value)
     {
         switch (addr & 0xF)
         {
-            case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: if (!_datach) SetChr1(addr & 7, value); break;
-            case 8: SetPrg16(0, value & 0xF); break;
+            case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7:
+                if (_sram) { if ((addr & 4) == 0) { _outer = value & 1; UpdatePrg(); } }
+                else if (!_datach) SetChr1(addr & 7, value);
+                break;
+            case 8:
+                if (_sram) { _inner = value & 0xF; UpdatePrg(); }
+                else SetPrg16(0, value & 0xF);
+                break;
             case 9: if (!FourScreen) Mirroring = Mir.FromBits(value); break;
             case 0xA: _enabled = (value & 1) != 0; _pending = false; _counter = _latch; break;
             case 0xB: _latch = (_latch & 0xFF00) | value; break;
             case 0xC: _latch = (_latch & 0x00FF) | (value << 8); break;
-            case 0xD: if (_eeprom != 0) Bus((value & 0x20) != 0, (value & 0x40) != 0); break;
+            case 0xD:
+                if (_sram) PrgRamEnabled = (value & 0x20) != 0;
+                else if (_eeprom != 0) Bus((value & 0x20) != 0, (value & 0x40) != 0);
+                break;
         }
     }
 

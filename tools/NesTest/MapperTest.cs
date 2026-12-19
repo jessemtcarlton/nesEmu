@@ -812,6 +812,19 @@ static class MapperTest
             Eq("157 main unit 24C02 answers", bus.Send(0xA0), true);
             bus.Stop();
         }, chrRam: true);
+        Case("153 Famicom Jump II", 153, 64, 8, r =>
+        {
+            r.Prg("153 power on", 0, 1, 30, 31);
+            r.W(0x8008, 2); r.Prg("153 inner bank", 4, 5, 30, 31);
+            for (int a = 0x8000; a <= 0x8003; a++) r.W(a, 1);
+            r.Prg("153 second 256 KiB", 36, 37, 62, 63);
+            Eq("153 new WRAM is 0xFF", r.M.SaveRam.All(x => x == 0xFF), true);
+            r.C.HasPrgRam = true; // the rig header declares no PRG RAM
+            r.W(0x6000, 0x42); Eq("153 WRAM disabled", r.M.CpuRead(0x6000), -1);
+            r.W(0x800D, 0x20); r.W(0x6000, 0x42); Eq("153 WRAM enabled", r.M.CpuRead(0x6000), 0x42);
+            r.W(0x800D, 0x00); Eq("153 WRAM disabled again", r.M.CpuRead(0x6000), -1);
+            r.W(0x8001, 5); r.Chr("153 CHR RAM is not banked", 0, 1, 2, 3, 4, 5, 6, 7);
+        }, chrRam: true, battery: true);
         Case("16.4 FCG has no EEPROM", 16, 16, 128, r =>
         {
             var bus = new I2c(r);
