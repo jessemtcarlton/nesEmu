@@ -41,6 +41,7 @@ public abstract class Mbc
             GbMapperKind.Mbc2 => new Mbc2(padded, header.HasBattery),
             GbMapperKind.Mbc3 => new Mbc3(padded, header.RamSize, header.HasBattery, header.HasRtc),
             GbMapperKind.Mbc5 => new Mbc5(padded, header.RamSize, header.HasBattery, header.HasRumble),
+            GbMapperKind.HuC1 => new HuC1(padded, header.RamSize, header.HasBattery),
             _ => new RomOnly(padded, header.RamSize, header.HasBattery),
         };
     }
