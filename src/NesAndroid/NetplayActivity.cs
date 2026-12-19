@@ -139,16 +139,17 @@ public class NetplayActivity : Activity
         _speedBtn.Text = "Speed: " + (connected ? np!.SpeedPercent : _speed) + "%" + (connected && np!.Role != NetplayRole.Host ? " (set by the host)" : " (every player)");
         _info.Text = _host
             ? "This device (LAN): " + (NetplayAddress.LocalAddresses() is { Count: > 0 } l ? string.Join(", ", l.Select(a => a + ":" + (_port.Text is { Length: > 0 } pt ? pt : NetplaySession.DefaultPort.ToString(CultureInfo.InvariantCulture)))) : "no network") +
-              "\nFor internet play forward the UDP port on your router. The other players must load the same ROM file. You are player 1."
-            : "Load the same ROM file as the host first. Your controller becomes the player number the host assigns (2-4).";
+              "\nFor internet play forward the UDP port on your router. Players who have the game (any dump of it) get it loaded for them, with your patch if you play one. You are player 1."
+            : "The host's game is looked for in your recent games and library folders (any dump of it: header or zip do not matter) and loaded; a patch the host plays with is sent to you. Your controller becomes the player number the host assigns (2-4).";
         _go.Text = _busy ? "Cancel" : _host ? "Host game" : "Join game";
-        _go.Enabled = !connected && (_busy || (h?.IsLoaded ?? false));
+        _go.Enabled = !connected && (_busy || !_host || (h?.IsLoaded ?? false)); // a joiner gets the host's game loaded
         _disc.Visibility = connected ? ViewStates.Visible : ViewStates.Gone;
         if (connected) _status.Text = $"Connected: player {np!.PlayerIndex + 1} of {np.PlayerCount} vs {np.PeerName}\n" +
             $"ping {np.RttMs:0} ms, input delay {np.Delay}, speed {np.SpeedPercent}%{(np.Pal60 && h!.Nes.Region != NesCore.Region.Ntsc ? " (PAL at 60 Hz)" : "")}\n" +
             (np.MaxRollback > 0 ? $"rollback {np.RecentRollbackFrames:0.0} frames now, deepest {np.MaxRollbackFramesSeen}/{np.MaxRollback}, {np.AvgRollbackMs:0.0} ms avg\n" : "delay-based lockstep\n") +
             $"advantage {np.FrameAdvantage:+0.0;-0.0}, stalls {np.StallCount}, " + (np.DesyncFrame >= 0 ? $"DESYNC at frame {np.DesyncFrame}" : $"in sync ({np.HashesCompared} checks)");
-        else if (h == null || !h.IsLoaded) _status.Text = "Load a ROM first.";
+        else if (_host && (h == null || !h.IsLoaded)) _status.Text = "Load a ROM first.";
+        else if (!_busy && _status.Text == "Load a ROM first.") _status.Text = "";
     }
 
     /// <summary>The speed button: the next session speed (below 100% skipped in RetroAchievements hardcore); live while hosting.</summary>
@@ -190,7 +191,7 @@ public class NetplayActivity : Activity
             try
             {
                 if (host) await h.StartNetplayHostAsync(port, delay, window, players, "Android", Say, ct, speed);
-                else await h.StartNetplayJoinAsync(addr, "Android", Say, ct);
+                else await h.StartNetplayJoinAsync(addr, "Android", Say, ct, new NetplayJoinProvider(this, h));
                 RunOnUiThread(() => { _busy = false; Finish(); });
             }
             catch (System.OperationCanceledException) { RunOnUiThread(() => { _busy = false; Say("Cancelled"); Refresh(); }); }

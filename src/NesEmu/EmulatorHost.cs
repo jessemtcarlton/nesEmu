@@ -167,6 +167,13 @@ public sealed partial class EmulatorHost : IDisposable
             cart = patchPath == null ? Cartridge.Load(Nes, path)
                 : Cartridge.Load(Nes, File.ReadAllBytes(path), path, File.ReadAllBytes(patchPath), Path.GetFileName(patchPath));
         cart = PrepareHdPack(cart, path, patchPath, out var hdPack); // EmulatorHost.HdPack.cs (may apply the pack's patch)
+        InstallCartridge(cart, hdPack, path, patchPath, null);
+    }
+
+    /// <summary>Puts a loaded cartridge in (the second half of <see cref="LoadRom"/>). <paramref name="path"/> null with
+    /// <paramref name="ephemeralName"/>: a game from a netplay host that lives for the session only (no file is read or written for it).</summary>
+    void InstallCartridge(Cartridge cart, NesCore.HdPacks.HdPack? hdPack, string? path, string? patchPath, string? ephemeralName)
+    {
         DisconnectNetplay();
         lock (EmuLock)
         {
@@ -183,6 +190,7 @@ public sealed partial class EmulatorHost : IDisposable
             ResetRewind();
             RomPath = path;
             PatchPath = patchPath;
+            EphemeralName = ephemeralName; // EmulatorHost.NetplayGame.cs
             PatchStatus = cart.PatchedWith != null ? "Patched with " + cart.PatchedWith : cart.PatchWarning != null ? "Patch not applied: " + cart.PatchWarning : null;
             if (HdPackStatus != null) PatchStatus = PatchStatus == null ? HdPackStatus : PatchStatus + "; " + HdPackStatus;
             LoadCheats();
@@ -190,7 +198,7 @@ public sealed partial class EmulatorHost : IDisposable
             FdsAfterLoad(cart);
             try
             {
-                if (cart.HasBattery && File.Exists(SavePathFor(RomName)))
+                if (cart.HasBattery && path != null && File.Exists(SavePathFor(RomName)))
                 {
                     var data = File.ReadAllBytes(SavePathFor(RomName));
                     Array.Copy(data, cart.Mapper.SaveRam, Math.Min(data.Length, cart.Mapper.SaveRam.Length));
@@ -203,7 +211,8 @@ public sealed partial class EmulatorHost : IDisposable
             Interlocked.Exchange(ref FramesRun, 0);
         }
         ClearAudio();
-        AchievementsRomLoaded();
+        if (ephemeralName == null) AchievementsRomLoaded(); // a game received over netplay is not looked up anywhere
+        else Achievements?.UnloadGame();
     }
 
     public void SetInputConfig(InputConfig cfg) { lock (EmuLock) Nes.InputConfig = cfg; }

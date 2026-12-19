@@ -157,13 +157,20 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     public void SaveBatteryLocked() { lock (EmuLock) SaveBattery(); }
 
     /// <summary>Loads a ROM image, optionally with an explicit IPS / UPS / BPS patch (a separate game identity, see <see cref="SaveBase"/>).
-    /// Throws on failure, including a patch that does not fit the ROM (InvalidDataException); the running game is untouched then.</summary>
-    public void LoadRom(byte[] data, string displayName, byte[]? patch = null, string? patchName = null)
+    /// Throws on failure, including a patch that does not fit the ROM (InvalidDataException); the running game is untouched then.
+    /// <paramref name="ephemeralName"/>: a game from a netplay host for the session only (EmulatorHost.NetplayGame.cs): no save
+    /// identity, so nothing is read or written for it; <paramref name="gbModel"/>: the Game Boy model to use instead of the setting;
+    /// <paramref name="identityName"/>: the name the game's saves go by when it differs from <paramref name="displayName"/> (a netplay
+    /// load reads the host's file name, for identical file-name rules, but keeps the joiner's own file's saves). A netplay load
+    /// (either of the two set) uses no HD pack: the host's image must stay exactly as it is.</summary>
+    public void LoadRom(byte[] data, string displayName, byte[]? patch = null, string? patchName = null, string? ephemeralName = null, GbCore.GbModel? gbModel = null, string? identityName = null)
     {
-        if (NesCore.Systems.RomFiles.IsGameBoy(NesCore.Systems.RomFiles.Detect(data, displayName))) { LoadGameBoy(data, displayName, patch, patchName); return; }
+        if (NesCore.Systems.RomFiles.IsGameBoy(NesCore.Systems.RomFiles.Detect(data, displayName))) { LoadGameBoy(data, displayName, patch, patchName, ephemeralName, gbModel, identityName); return; }
         Cartridge cart;
         lock (EmuLock) cart = Cartridge.Load(Nes, data, displayName, patch, patchName);
-        cart = PrepareHdPack(cart, data, displayName, patch, out var hdPack); // EmulatorHost.HdPack.cs (may apply the pack's patch)
+        NesCore.HdPacks.HdPack? hdPack = null;
+        if (ephemeralName == null && identityName == null)
+            cart = PrepareHdPack(cart, data, displayName, patch, out hdPack); // EmulatorHost.HdPack.cs (may apply the pack's patch)
         DisconnectNetplay();
         lock (EmuLock)
         {
@@ -175,24 +182,25 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             AttachHdPackLocked(null);
             Nes.LoadCartridge(cart);
             AttachHdPackLocked(hdPack);
-            _lastRom = (data, displayName, patch, patchName);
+            _lastRom = ephemeralName == null ? (data, displayName, patch, patchName) : null; // a game from the host is not kept for a reload
             NsfAfterLoad(cart);
             ResetRewind();
             _input.ReleaseLocks();
-            RomName = displayName;
+            RomName = identityName ?? displayName;
             PatchName = patch != null ? patchName ?? "patch" : null;
-            SaveBase = SaveBaseFor(displayName, PatchName);
+            SaveBase = ephemeralName == null ? SaveBaseFor(RomName, PatchName) : null;
+            EphemeralName = ephemeralName;
             GameTitle = null;
             FramesRun = 0;
             FdsAfterLoad(cart);
-            _saveFile = SaveFileFor(SaveBase);
+            _saveFile = SaveBase == null ? null : SaveFileFor(SaveBase);
             PatchStatus = cart.PatchedWith != null ? "Patched with " + cart.PatchedWith : cart.PatchWarning != null ? "Patch not applied: " + cart.PatchWarning : null;
             if (HdPackStatus != null) PatchStatus = PatchStatus == null ? HdPackStatus : PatchStatus + "; " + HdPackStatus;
             LoadCheats();
             LoadWatch();
             try
             {
-                if (cart.HasBattery && File.Exists(_saveFile))
+                if (cart.HasBattery && _saveFile != null && File.Exists(_saveFile))
                 {
                     var sav = File.ReadAllBytes(_saveFile);
                     Array.Copy(sav, cart.Mapper.SaveRam, Math.Min(sav.Length, cart.Mapper.SaveRam.Length));
@@ -205,7 +213,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             new Span<uint>(_pix, W * H).Clear();
             _redraw = true;
         }
-        AchievementsRomLoaded(cart.Image);
+        AchievementsRomLoaded(ephemeralName == null ? cart.Image : null); // a game from a netplay host is not looked up anywhere
     }
 
     string StateFile(int slot) => System.IO.Path.Combine(_saveDir, (SaveBase ?? "rom") + ".ss" + slot);
@@ -224,6 +232,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         {
             if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
             if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
+            if (SaveBase == null) throw new InvalidOperationException("This game is kept in memory only: it has no save states");
             var data = _core.SaveState();
             Directory.CreateDirectory(_saveDir);
             NesCore.Sync.SaveSync.WriteAtomic(StateFile(slot), data);

@@ -29,6 +29,7 @@ public partial class MainActivity
             _host.RemoveSpriteLimit = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefNoSpriteLimit, false);
             _host.EmulateOamCorruption = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefOamCorruption, false);
         });
+        _host.NetplayGameChanged += () => RunOnUiThread(AfterNetplayGameChanged); // MainActivity.NetplayGame.cs
         _infoText.PostDelayed(_infoTick, 250);
     }
 

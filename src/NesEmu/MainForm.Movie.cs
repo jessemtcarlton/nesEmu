@@ -23,7 +23,7 @@ public sealed partial class MainForm
             SetInputConfig(_manualConfig, false);
             Host.RemoveSpriteLimit = _settings.RemoveSpriteLimit;
             Host.EmulateOamCorruption = _settings.EmulateOamCorruption;
-            UpdatePauseText();
+            AfterNetplayGameChanged(); // a game from the host was closed (MainForm.NetplayGame.cs)
         });
     }
 
@@ -131,11 +131,13 @@ public sealed partial class MainForm
         _npDisconnect = new ToolStripMenuItem("&Disconnect", null, (_, _) => Host.DisconnectNetplay());
         _npStats = new ToolStripMenuItem("&Statistics...", null, (_, _) => ShowNetplayStats());
         var speed = BuildSessionSpeedMenu(); // MainForm.Pal60.cs
-        m.DropDownItems.AddRange(new ToolStripItem[] { _npHost, _npJoin, _npDisconnect, new ToolStripSeparator(), speed, _npStats });
+        m.DropDownItems.AddRange(new ToolStripItem[] { _npHost, _npJoin, _npDisconnect, new ToolStripSeparator(), speed, _npStats, new ToolStripSeparator() });
+        m.DropDownItems.AddRange(BuildNetplayGameItems()); // MainForm.NetplayGame.cs
         m.DropDownOpening += (_, _) =>
         {
             bool on = Host.NetplayActive;
-            _npHost.Enabled = _npJoin.Enabled = !on && Host.IsLoaded;
+            _npHost.Enabled = !on && Host.IsLoaded;
+            _npJoin.Enabled = !on; // the host's game is found in the library (or sent by the host)
             _npDisconnect.Enabled = on;
         };
         return m;
@@ -143,11 +145,12 @@ public sealed partial class MainForm
 
     void ShowNetplayDialog(bool host)
     {
-        if (!Host.IsLoaded) { MessageBox.Show(this, "Load a ROM first" + (host ? "." : " (the same ROM file as the host)."), "BeamRacer"); return; }
+        if (host && !Host.IsLoaded) { MessageBox.Show(this, "Load a ROM first.", "BeamRacer"); return; }
+        bool canSend = host && _settings.NetplayRomSending && !Host.EphemeralGame;
         var f = new Form
         {
             Text = host ? "Host netplay game" : "Join netplay game", FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false,
-            StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(440, host ? 330 : 210), ShowInTaskbar = false,
+            StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(440, host ? (canSend ? 380 : 330) : 250), ShowInTaskbar = false,
         };
         int y = 10;
         var info = new Label { Left = 12, Top = y, Width = 416, Height = 66 };
@@ -176,17 +179,21 @@ public sealed partial class MainForm
         var speedLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "Speed:", Visible = host };
         var speed = new ComboBox { Left = 130, Top = y, Width = 200, DropDownStyle = ComboBoxStyle.DropDown, Visible = host, Text = _lastNetplaySpeed };
         foreach (int s in NetplaySession.SpeedPresets) speed.Items.Add(s + "%");
-        y = host ? y + 34 : 112;
-        var status = new Label { Left = 12, Top = y, Width = 416, Height = 46, ForeColor = Theme.Cyan };
+        // sending the game: off by default, confirmed per session (MainForm.NetplayGame.cs; Netplay > Allow sending games hides it)
+        var share = new CheckBox { Left = 12, Top = y + 30, Width = 416, Height = 44, Visible = canSend, Checked = false,
+            Text = "Send the game to players who don't have it. I have the right to share this file (e.g. homebrew or my own work)." };
+        y = host ? y + (canSend ? 84 : 34) : 112;
+        var status = new Label { Left = 12, Top = y, Width = 416, Height = host ? 46 : 86, ForeColor = Theme.Cyan }; // a joiner's messages name the game it needs
+        if (!host) y += 40;
         var go = new Button { Left = 252, Top = y + 52, Width = 85, Text = host ? "Start" : "Connect" };
         var cancel = new Button { Left = 343, Top = y + 52, Width = 85, Text = "Cancel" };
-        f.Controls.AddRange(new Control[] { info, addr, addrLbl, port, portLbl, players, playersLbl, mode, modeLbl, delay, delayLbl, speed, speedLbl, status, go, cancel });
+        f.Controls.AddRange(new Control[] { info, addr, addrLbl, port, portLbl, players, playersLbl, mode, modeLbl, delay, delayLbl, speed, speedLbl, share, status, go, cancel });
         f.AcceptButton = go; f.CancelButton = cancel;
         Theme.Apply(f);
         f.AutoScale96();
         info.Text = host
             ? "Your IP addresses (LAN): " + (NetplayAddress.LocalAddresses() is { Count: > 0 } l ? string.Join(", ", l) : "unknown") + "\nFor internet play forward the UDP port on your router and give your public IP to the other players. Everybody needs the same ROM file. You are player 1."
-            : "Enter the host's IP address (optionally host:port). You must have loaded the same ROM file as the host. Your controller 1 becomes the player number the host gives you (2-4).";
+            : "Enter the host's IP address (optionally host:port). The host's game is looked for in your library and recent files (any dump of it: header or zip do not matter) and loaded; a patch the host plays with is sent to you. Your controller 1 becomes the player number the host gives you (2-4).";
         CancellationTokenSource? cts = null;
         bool busy = false;
         cancel.Click += (_, _) => { cts?.Cancel(); };
@@ -201,7 +208,7 @@ public sealed partial class MainForm
                 status.Text = NetplaySession.SpeedError(pct, Host.Hardcore) ?? $"Speed: a percentage, {NetplaySession.MinSpeed}-{NetplaySession.MaxSpeed}";
                 return;
             }
-            busy = true; go.Enabled = false; addr.Enabled = port.Enabled = delay.Enabled = mode.Enabled = players.Enabled = speed.Enabled = false;
+            busy = true; go.Enabled = false; addr.Enabled = port.Enabled = delay.Enabled = mode.Enabled = players.Enabled = speed.Enabled = share.Enabled = false;
             cts = new CancellationTokenSource();
             void Say(string s) { if (!f.IsDisposed) f.BeginInvoke(() => status.Text = s); }
             try
@@ -210,17 +217,24 @@ public sealed partial class MainForm
                 {
                     _lastNetplayDelay = delay.SelectedIndex; _lastNetplayMode = mode.SelectedIndex; _lastNetplayPlayers = players.SelectedIndex; _lastNetplaySpeed = pct + "%";
                     int window = mode.SelectedIndex switch { 0 => NetplaySession.DefaultMaxRollback, 1 => NetplaySession.MaxRollbackLimit, _ => 0 };
-                    await Host.StartNetplayHostAsync((int)port.Value, delay.SelectedIndex - 1, window, players.SelectedIndex + 2, "Host", Say, cts.Token, pct);
+                    var game = Host.CreateHostGame(canSend && share.Checked, Dat);
+                    Say("Announcing " + game.Offer.Describe() + (game.Offer.Patch != null ? " with the patch \"" + game.Offer.Patch.Name + "\"" : "") + (game.Offer.RomOffered ? ", game offered" : ""));
+                    await Host.StartNetplayHostAsync((int)port.Value, delay.SelectedIndex - 1, window, players.SelectedIndex + 2, "Host", Say, cts.Token, pct, game);
                 }
-                else { _lastNetplayAddress = addr.Text; await Host.StartNetplayJoinAsync(addr.Text, "Guest", Say, cts.Token); }
+                else
+                {
+                    _lastNetplayAddress = addr.Text;
+                    await Host.StartNetplayJoinAsync(addr.Text, "Guest", Say, cts.Token, new JoinProvider(this, () => f));
+                }
                 busy = false;
                 f.DialogResult = DialogResult.OK;
                 f.Close();
             }
-            catch (OperationCanceledException) { busy = false; if (!f.IsDisposed) f.Close(); }
+            catch (OperationCanceledException) { busy = false; AfterNetplayGameChanged(); if (!f.IsDisposed) f.Close(); }
             catch (Exception ex)
             {
-                busy = false; go.Enabled = true; addr.Enabled = port.Enabled = delay.Enabled = mode.Enabled = players.Enabled = speed.Enabled = true;
+                AfterNetplayGameChanged(); // a game loaded for the session may have been closed again
+                busy = false; go.Enabled = true; addr.Enabled = port.Enabled = delay.Enabled = mode.Enabled = players.Enabled = speed.Enabled = share.Enabled = true;
                 status.Text = ex.Message;
             }
         };

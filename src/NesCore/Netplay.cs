@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text;
+using NesCore.NetplayContent;
 using NesCore.Systems;
 
 namespace NesCore;
@@ -31,6 +32,16 @@ public sealed class NetplayOptions
     public double ConnectTimeoutSeconds = 10;
     /// <summary>A running session ends when a peer has been silent this long.</summary>
     public double PeerTimeoutSeconds = 10;
+    /// <summary>Host: the game it announces (<see cref="NetplayHostGame.Create"/>: content hash, names, patch, the file itself when
+    /// the user allowed sending it). Null = built from a NES core's cartridge image (no patch, nothing to send).</summary>
+    public NetplayHostGame? Game;
+    /// <summary>Client: finds the host's game in the library, fetches the patch or the game and loads it. Null = the game loaded now
+    /// is used as it is (it must already be the host's).</summary>
+    public INetplayGameProvider? Provider;
+    /// <summary>A patch or game transfer gives up after this long without progress.</summary>
+    public double TransferTimeoutSeconds = 30;
+    /// <summary>Testing hook (host): rewrites every outgoing transfer chunk message, to play a malicious or broken host.</summary>
+    public Func<byte[], byte[]>? TestMutateChunk;
     // ---- testing hooks: a virtual clock (ms) and no background thread (the caller drives Service()).
     public Func<double>? ClockMs;
     public bool ManualService;
@@ -73,9 +84,9 @@ public enum NetStep { Run, Stall, Closed }
 /// that frame. Speed is pacing only (the emulated frames are the same at any speed), so rollback and the desync hashes are not
 /// affected; the time sync measures frames in the session's frame time. Peers in RetroAchievements hardcore refuse speeds below 100%.
 /// </summary>
-public sealed class NetplaySession : IDisposable
+public sealed partial class NetplaySession : IDisposable
 {
-    public const int ProtocolVersion = 7; // 4: save state format 2 at session start; 5: clean-room DMA/interrupt/frame counter state layout; 6: session speed; 7: system in Hello
+    public const int ProtocolVersion = 8; // 4: save state format 2 at session start; 5: clean-room DMA/interrupt/frame counter state layout; 6: session speed; 7: system in Hello; 8: game announcement, auto-match, patch and game transfer
     /// <summary>Session speed range (percent) and the presets the front ends offer.</summary>
     public const int MinSpeed = 50, MaxSpeed = 300;
     public static readonly int[] SpeedPresets = { 75, 100, 125, 150, 200 };
@@ -89,7 +100,7 @@ public sealed class NetplaySession : IDisposable
     const double KeepaliveMs = 15;
     const ushort Magic = 0x4E52; // "RN"
     const byte PData = 0, PReject = 1, PBye = 2;
-    const byte MHello = 1, MWelcome = 2, MReady = 3, MStart = 4, MPause = 5, MHash = 6, MChat = 7, MSpeed = 8;
+    const byte MHello = 1, MWelcome = 2, MReady = 3, MStart = 4, MPause = 5, MHash = 6, MChat = 7, MSpeed = 8, MJoin = 9, MGame = 10, MRequest = 11, MChunk = 12;
 
     enum Phase { Lobby, Transfer, Hello, WaitStart, Running, Closed }
 
@@ -175,6 +186,10 @@ public sealed class NetplaySession : IDisposable
         public int Player = -1;
         public string Name = "";
         public bool Hello, Ready, Hardcore;
+        /// <summary>Host: the peer sent Join and got the game announcement; it may ask for the patch or the game (CanReceiveRom).</summary>
+        public bool Joined, CanReceiveRom;
+        /// <summary>Host: a transfer to this peer in progress (Content.cs).</summary>
+        public Outgoing? Send;
         // reliable channel
         public uint NextSeq, RecvNext;
         public readonly List<Frag> Out = new();
@@ -190,14 +205,15 @@ public sealed class NetplaySession : IDisposable
     }
 
     readonly INetplayTransport _t;
-    readonly IConsoleCore _core;
-    readonly InputLayout _layout;
+    /// <summary>The console. A client may switch it once, before Hello, when it loads the host's game (Content.cs); written under _lk.</summary>
+    IConsoleCore _core;
+    InputLayout _layout;
     readonly object _emuLock;
     readonly object _lk = new();
     readonly NetplayOptions _opt;
     readonly Func<double> _clock;
     /// <summary>The console's own frame rate (<see cref="IConsoleCore.FrameRate"/>) when the session was made.</summary>
-    readonly double _fps;
+    double _fps;
     readonly int _wire;
     /// <summary>Real-time length of a frame at the session rate (time sync, auto delay).</summary>
     double FrameMs => 1000.0 / SessionFps;
@@ -258,23 +274,27 @@ public sealed class NetplaySession : IDisposable
         s.SpeedPercent = opt.SpeedPercent; s.Pal60 = opt.Pal60; s.AnyHardcore = opt.Hardcore;
         s.PlayerCount = Math.Clamp(opt.Players, 2, MaxPlayers);
         s.MaxRollback = Math.Clamp(opt.MaxRollback, 0, MaxRollbackLimit);
+        s._game = HostGame(core, emuLock, opt);
         s._phase = Phase.Lobby;
         s.Say($"Waiting for {s.PlayerCount - 1} player{(s.PlayerCount > 2 ? "s" : "")}... (game is on hold)");
         return s;
     }
 
-    /// <summary>Client side, non-blocking: the same ROM must already be loaded. Drive it with <see cref="Service"/> (or use <see cref="Join"/>).</summary>
+    /// <summary>Client side, non-blocking. With <see cref="NetplayOptions.Provider"/> the host's game is found and loaded when the host
+    /// announces it (<paramref name="core"/> is only the starting point); without one the host's game must already be loaded.
+    /// Drive it with <see cref="Service"/> (or use <see cref="Join"/>).</summary>
     public static NetplaySession CreateJoin(INetplayTransport t, object hostEndpoint, IConsoleCore core, object emuLock, NetplayOptions opt, Action<string>? status = null)
     {
         ArgumentNullException.ThrowIfNull(core);
-        uint crc; ConsoleSystem system;
-        lock (emuLock) { if (!core.IsLoaded) throw new NetplayException("Load the same ROM as the host first"); crc = core.ContentCrc; system = core.System; }
+        ArgumentNullException.ThrowIfNull(opt);
+        lock (emuLock) if (opt.Provider == null && !core.IsLoaded) throw new NetplayException("Load the same ROM as the host first");
         var s = new NetplaySession(t, core, emuLock, NetplayRole.Client, opt) { _status = status };
         var host = new Peer(hostEndpoint) { Player = 0, LastRecv = s.Now };
         s._peers[hostEndpoint] = host; s._order.Add(host);
         s._phase = Phase.Hello;
+        byte caps = (byte)(opt.Provider is { CanReceiveRom: true } ? 1 : 0);
         lock (s._lk)
-            s.SendReliable(host, Pack(w => { w.Write(MHello); w.Write((ushort)s._wire); w.Write(crc); w.Write(opt.PlayerName); w.Write(opt.Hardcore); w.Write((byte)system); }));
+            s.SendReliable(host, Pack(w => { w.Write(MJoin); w.Write((ushort)s._wire); w.Write(opt.PlayerName); w.Write(opt.Hardcore); w.Write(caps); }));
         s.AnyHardcore = opt.Hardcore;
         s.Say("Connecting...");
         return s;
@@ -411,31 +431,11 @@ public sealed class NetplaySession : IDisposable
         byte type = r.ReadByte();
         switch (type)
         {
-            case MHello when Role == NetplayRole.Host && _phase == Phase.Lobby && !peer.Hello:
-            {
-                int ver = r.ReadUInt16(); uint crc = r.ReadUInt32(); string name = r.ReadString();
-                bool hardcore = ver == ProtocolVersion && r.ReadBoolean();
-                var system = ver == ProtocolVersion ? (ConsoleSystem)r.ReadByte() : ConsoleSystem.Nes;
-                uint myCrc; ConsoleSystem mySystem;
-                lock (_emuLock) { myCrc = _core.ContentCrc; mySystem = _core.System; }
-                string? err = ver != ProtocolVersion ? $"Protocol version mismatch (host {ProtocolVersion}, you {ver}): use the same emulator version"
-                    : system != mySystem ? $"System mismatch: the host runs \"{_opt.RomName}\" on the {ConsoleSystems.Name(mySystem)}, you on the {ConsoleSystems.Name(system)}."
-                        + (RomFiles.IsGameBoy(system) && RomFiles.IsGameBoy(mySystem) ? " Choose the same model in Emulation settings and load the game again." : " Load the same game.")
-                    : crc != myCrc ? $"ROM mismatch: the host is playing \"{_opt.RomName}\" (CRC {myCrc:X8}); your ROM has CRC {crc:X8}. Load the same ROM file."
-                    : hardcore && SpeedPercent < 100 ? $"The session runs at {SpeedPercent}%: speeds below 100% are not allowed in RetroAchievements hardcore mode" : null;
-                if (err == null && _order.Count(p => p.Hello) >= PlayerCount - 1) err = "The game is full";
-                if (err != null)
-                {
-                    SendReject(peer.Ep, err);
-                    DropPeer(peer);
-                    Say("Rejected a player: " + err + " - waiting for players...");
-                    return;
-                }
-                peer.Hello = true; peer.Hardcore = hardcore; peer.Name = name.Length > 40 ? name[..40] : name;
-                int have = _order.Count(p => p.Hello);
-                Say($"{peer.Name} joined ({have + 1}/{PlayerCount} players)" + (have < PlayerCount - 1 ? ", waiting for more..." : ", synchronizing..."));
-                break;
-            }
+            case MJoin when Role == NetplayRole.Host && _phase == Phase.Lobby && !peer.Joined: OnJoin(peer, r); break;
+            case MHello when Role == NetplayRole.Host && _phase == Phase.Lobby && peer.Joined && !peer.Hello: OnHello(peer, r); break;
+            case MGame when Role == NetplayRole.Client && _phase == Phase.Hello: OnGame(r); break;
+            case MRequest when Role == NetplayRole.Host && _phase == Phase.Lobby && peer.Joined: OnRequest(peer, r); break;
+            case MChunk when Role == NetplayRole.Client && _phase == Phase.Hello: OnChunk(r); break;
             case MWelcome when Role == NetplayRole.Client && _phase == Phase.Hello:
             {
                 int index = r.ReadByte(), count = r.ReadByte(), delay = r.ReadByte(), rollback = r.ReadByte();
@@ -628,7 +628,10 @@ public sealed class NetplaySession : IDisposable
         }
         if (d[3] == PReject)
         {
-            if (Role == NetplayRole.Client && peer != null) Close(Encoding.UTF8.GetString(d, 4, d.Length - 4), false);
+            if (peer == null) return;
+            string why = Encoding.UTF8.GetString(d, 4, Math.Min(d.Length - 4, 600));
+            if (Role == NetplayRole.Client) Close(why, false);
+            else if (_phase == Phase.Lobby) { DropPeer(peer); Say((peer.Name.Length > 0 ? peer.Name : "A player") + " left: " + why + " - waiting for players..."); } // a joiner without the game, or one who declined it
             return;
         }
         if (d[3] == PBye)
@@ -763,6 +766,8 @@ public sealed class NetplaySession : IDisposable
             while (_phase != Phase.Closed && _t.TryReceive(out var from, out var data)) { Receive(from, data, now); any = true; }
             if (_phase == Phase.Closed) goto done;
             HandshakeStep(now);
+            if (_phase == Phase.Closed) goto done;
+            TransferStep(now); // Content.cs: patch / game chunks out (host), stall timeout (client)
             if (_phase == Phase.Closed) goto done;
             FinalizeHashes();
             foreach (var p in _order.ToList())
@@ -1107,6 +1112,7 @@ public sealed class NetplaySession : IDisposable
         if (_phase == Phase.Closed) return;
         _phase = Phase.Closed;
         CloseReason ??= reason;
+        CancelContent(); // Content.cs: a search, question or transfer in progress ends with the session
         _quit = true;
         if (sayBye) foreach (var p in _order) SendBye(p.Ep);
         Monitor.PulseAll(_lk);
@@ -1117,6 +1123,7 @@ public sealed class NetplaySession : IDisposable
     public void Dispose()
     {
         lock (_lk) Close("Disconnected", true);
+        StopResolving(); // Content.cs
         FlushEvents();
         if (_service != null && _service != Thread.CurrentThread) _service.Join(500);
         lock (_emuLock)

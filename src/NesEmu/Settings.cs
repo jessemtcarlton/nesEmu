@@ -115,6 +115,12 @@ public sealed class Settings
     public bool RaHardcore { get; set; }
     public bool RaSound { get; set; } = true;
 
+    /// <summary>Netplay host: offer the "send the game to players who don't have it" choice in the Host dialog (each session still
+    /// asks the host to confirm they may share the file; off by default there). False hides the choice: the game is never sent.</summary>
+    public bool NetplayRomSending { get; set; } = true;
+    /// <summary>Folder with No-Intro DAT files (read only): netplay names games with them (title, region, revision). Empty = file names.</summary>
+    public string NetplayDatFolder { get; set; } = "";
+
     /// <summary>Game library window (folder, favourites, play history, layout), see LibraryForm.</summary>
     public LibrarySettings Library { get; set; } = new();
     /// <summary>Test runs (--selftest): never write settings.json.</summary>
@@ -146,6 +152,8 @@ public sealed class Settings
     /// <summary>Save sync bookkeeping (NesCore.Sync.SyncManifest) and downloaded box art (NesCore.Library.BoxArtCache).</summary>
     public static string SyncManifestPath => Path.Combine(Dir, "sync-manifest.tsv");
     public static string BoxArtDir => Path.Combine(Dir, "boxart");
+    /// <summary>Netplay patches the user chose to keep (received from a host; never written next to their ROMs).</summary>
+    public static string NetplayPatchDir => Path.Combine(Dir, "netplay-patches");
     /// <summary>RetroAchievements: offline unlock queue and badge image cache.</summary>
     public static string AchievementsDir => Path.Combine(Dir, "achievements");
 

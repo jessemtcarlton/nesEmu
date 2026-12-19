@@ -98,8 +98,10 @@ public sealed partial class EmulatorHost
 
     /// <summary>Hosts a rollback netplay game on UDP <paramref name="port"/>: waits for <paramref name="players"/>-1 players, then starts.
     /// <paramref name="delay"/> -1 = auto from ping, 0-8 frames; <paramref name="rollback"/> 0 = delay-based lockstep, else the rollback window;
-    /// <paramref name="speed"/>: the session speed percent (50-300), with this side's "Run 50 Hz games at 60 Hz" choice.</summary>
-    public async Task StartNetplayHostAsync(int port, int delay, int rollback, int players, string playerName, Action<string> status, CancellationToken ct, int speed = 100)
+    /// <paramref name="speed"/>: the session speed percent (50-300), with this side's "Run 50 Hz games at 60 Hz" choice;
+    /// <paramref name="game"/>: the game announced to joiners (<see cref="CreateHostGame"/>; null = from the cartridge image).</summary>
+    public async Task StartNetplayHostAsync(int port, int delay, int rollback, int players, string playerName, Action<string> status, CancellationToken ct, int speed = 100,
+        NesCore.NetplayContent.NetplayHostGame? game = null)
     {
         if (!_core.IsLoaded) throw new NetplayException("Load a ROM first");
         if (Netplay != null) throw new NetplayException("Already in a netplay session");
@@ -109,7 +111,7 @@ public sealed partial class EmulatorHost
         try
         {
             t = new UdpTransport(port);
-            var opt = new NetplayOptions { Delay = delay, MaxRollback = rollback, Players = players, RomName = RomName, PlayerName = playerName, SpeedPercent = speed, Pal60 = Pal60, Hardcore = Hardcore };
+            var opt = new NetplayOptions { Delay = delay, MaxRollback = rollback, Players = players, RomName = RomPath != null ? RomName : EphemeralName ?? "", PlayerName = playerName, SpeedPercent = speed, Pal60 = Pal60, Hardcore = Hardcore, Game = game };
             var tr = t;
             var ses = await Task.Run(() => NetplaySession.Host(tr, _core, EmuLock, opt, s => status(s + (s.StartsWith("Waiting", StringComparison.Ordinal) ? $" (UDP port {tr.Port})" : "")), ct), ct);
             AttachNetplay(ses);
@@ -118,9 +120,12 @@ public sealed partial class EmulatorHost
         finally { _netHold = false; }
     }
 
-    public async Task StartNetplayJoinAsync(string address, string playerName, Action<string> status, CancellationToken ct)
+    /// <summary>Joins a game. With <paramref name="provider"/> the host's game is found in the library (or received) and loaded
+    /// (NesCore/Netplay.Content.cs); without one the host's game must already be loaded. A game loaded for a session that then
+    /// does not start is closed again when it was ephemeral.</summary>
+    public async Task StartNetplayJoinAsync(string address, string playerName, Action<string> status, CancellationToken ct, NesCore.NetplayContent.INetplayGameProvider? provider = null)
     {
-        if (!_core.IsLoaded) throw new NetplayException("Load the same ROM as the host first");
+        if (provider == null && !_core.IsLoaded) throw new NetplayException("Load the same ROM as the host first");
         if (Netplay != null) throw new NetplayException("Already in a netplay session");
         StopMovie(); CloseTas();
         _netHold = true;
@@ -132,10 +137,10 @@ public sealed partial class EmulatorHost
             var ep = await Task.Run(() => NetplayAddress.Resolve(h, p), ct);
             t = new UdpTransport(0, ep.AddressFamily);
             var tr = t;
-            var ses = await Task.Run(() => NetplaySession.Join(tr, ep, _core, EmuLock, new NetplayOptions { PlayerName = playerName, Hardcore = Hardcore }, status, ct), ct);
+            var ses = await Task.Run(() => NetplaySession.Join(tr, ep, _core, EmuLock, new NetplayOptions { PlayerName = playerName, Hardcore = Hardcore, Provider = provider }, status, ct), ct);
             AttachNetplay(ses);
         }
-        catch { t?.Dispose(); throw; }
+        catch { t?.Dispose(); CloseEphemeralGame(); throw; }
         finally { _netHold = false; }
     }
 
@@ -161,6 +166,7 @@ public sealed partial class EmulatorHost
     {
         lock (EmuLock) { if (Netplay != ses) return; Netplay = null; }
         try { ses.Dispose(); } catch { }
+        CloseEphemeralGame(); // a game from the host lives for the session only (EmulatorHost.NetplayGame.cs)
         Notice?.Invoke("Netplay ended: " + reason);
         NetplayEnded?.Invoke();
     }
