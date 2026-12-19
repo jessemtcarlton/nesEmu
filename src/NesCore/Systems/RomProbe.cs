@@ -1,0 +1,187 @@
+using System.Buffers.Binary;
+using System.IO.Compression;
+
+namespace NesCore.Systems;
+
+/// <summary>
+/// What the first bytes of a game file say, for the library scan: the system and, for an iNES image, the mapper. A zip is read
+/// from the start as a stream (local file headers, PKWARE APPNOTE 4.3.7), so it works on streams that cannot seek (Android
+/// content uris) and costs a few hundred bytes per file instead of the central directory at the end. The entry's name decides
+/// first; its first 0x150 bytes refine it (a Game Boy header's CGB flag 0x0143 says Color or not, Pan Docs "The Cartridge
+/// Header") or decide when the name says nothing (iNES / FDS / NSF / UNIF magic, the Game Boy logo at 0x0104).
+/// </summary>
+public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
+{
+    /// <summary>Bytes of an entry looked at: the Game Boy header ends at 0x014F.</summary>
+    const int HeadBytes = 0x150;
+    /// <summary>Compressed bytes read to inflate <see cref="HeadBytes"/> (a stored or deflated header is far smaller).</summary>
+    const int MaxCompressedHead = 8 << 10;
+    /// <summary>Entries looked at before giving up, and the largest entry skipped to reach the next one.</summary>
+    const int MaxEntries = 16, MaxSkip = 1 << 20;
+
+    /// <summary>Not a game file (a zip of archives, e.g. a whole ROM set zipped up).</summary>
+    public static readonly RomProbe NotAGame = new(null, -1);
+
+    /// <summary>Probes a file on disk. Never throws for a damaged or unreadable file: the name decides then (NES for an unreadable zip,
+    /// whose loader reports the problem when the game is opened).</summary>
+    public static RomProbe OfFile(string path)
+    {
+        try
+        {
+            using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 4096);
+            return OfStream(fs, path);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return new(RomFiles.SystemOfName(path) ?? ConsoleSystem.Nes, -1);
+        }
+    }
+
+    /// <summary>Probes an open stream positioned at the start of the file; <paramref name="fileName"/> gives the extension. Reads
+    /// only from the start (no seeking). Never throws for bad content.</summary>
+    public static RomProbe OfStream(Stream s, string fileName)
+    {
+        ArgumentNullException.ThrowIfNull(s);
+        try
+        {
+            var head = new byte[HeadBytes];
+            int n = s.ReadAtLeast(head, 4, false);
+            if (n >= 4 && RomFiles.IsZip(head))
+            {
+                int more = s.ReadAtLeast(head.AsSpan(n), head.Length - n, false);
+                using var zip = new PrefixStream(head, n + more, s); // disposing it leaves the caller's stream open
+                return OfZip(zip);
+            }
+            n += s.ReadAtLeast(head.AsSpan(n), head.Length - n, false);
+            var p = Classify(fileName, head.AsSpan(0, n));
+            return p.System == null ? new(ConsoleSystem.Nes, -1) : p; // unknown content: the NES loader reads headerless images
+        }
+        catch (Exception e) when (e is IOException or InvalidDataException or NotSupportedException)
+        {
+            return new(RomFiles.SystemOfName(fileName) ?? ConsoleSystem.Nes, -1);
+        }
+    }
+
+    /// <summary>The system of a file called <paramref name="name"/> starting with <paramref name="head"/>; null system when neither
+    /// says anything.</summary>
+    static RomProbe Classify(string name, ReadOnlySpan<byte> head)
+    {
+        var byName = RomFiles.SystemOfName(name);
+        if (head.Length >= 16 && head[0] == 'N' && head[1] == 'E' && head[2] == 'S' && head[3] == 0x1A)
+        {
+            int m = (head[6] >> 4) | (head[7] & 0xF0);
+            if ((head[7] & 0x0C) == 0x08) m |= (head[8] & 0x0F) << 8; // NES 2.0 mapper bits 8-11
+            return new(ConsoleSystem.Nes, m);
+        }
+        if (head.Length >= 0x144 && head[0x104] == 0xCE && head[0x105] == 0xED && head[0x106] == 0x66 && head[0x107] == 0x66)
+            return new((head[0x143] & 0x80) != 0 ? ConsoleSystem.GameBoyColor : ConsoleSystem.GameBoy, -1);
+        if (byName != null) return new(byName, -1);
+        if (StartsWith(head, "FDS\x1A"u8) || StartsWith(head, "\x01*NINTENDO-HVC*"u8) || StartsWith(head, "NESM\x1A"u8)
+            || StartsWith(head, "NSFE"u8) || StartsWith(head, "UNIF"u8))
+            return new(ConsoleSystem.Nes, -1);
+        return new(null, -1);
+    }
+
+    static bool StartsWith(ReadOnlySpan<byte> s, ReadOnlySpan<byte> magic) => s.Length >= magic.Length && s[..magic.Length].SequenceEqual(magic);
+
+    static bool IsArchiveName(string name) =>
+        name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".7z", StringComparison.OrdinalIgnoreCase)
+        || name.EndsWith(".rar", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Walks the zip's local headers: the first entry that is a game decides. A zip whose entries are archives is not a
+    /// game; one with nothing recognisable is NES (the NES loader reads headerless images by content).</summary>
+    static RomProbe OfZip(Stream s)
+    {
+        Span<byte> lh = stackalloc byte[30];
+        bool archives = false;
+        for (int k = 0; k < MaxEntries; k++)
+        {
+            if (s.ReadAtLeast(lh, 30, false) < 30 || BinaryPrimitives.ReadUInt32LittleEndian(lh) != 0x04034B50) break;
+            int flags = BinaryPrimitives.ReadUInt16LittleEndian(lh[6..]);
+            int method = BinaryPrimitives.ReadUInt16LittleEndian(lh[8..]);
+            long csize = BinaryPrimitives.ReadUInt32LittleEndian(lh[18..]);
+            int nameLen = BinaryPrimitives.ReadUInt16LittleEndian(lh[26..]), extraLen = BinaryPrimitives.ReadUInt16LittleEndian(lh[28..]);
+            var nameBytes = new byte[nameLen];
+            if (s.ReadAtLeast(nameBytes, nameLen, false) < nameLen) break;
+            if (!Skip(s, extraLen)) break;
+            string name = global::System.Text.Encoding.UTF8.GetString(nameBytes);
+            bool sizeKnown = (flags & 8) == 0;
+            bool encrypted = (flags & 1) != 0;
+            bool isDir = name.EndsWith('/') || name.EndsWith('\\');
+            if (!isDir && IsArchiveName(name)) archives = true;
+            if (!isDir && !encrypted && !RomPatcher.IsPatchName(name) && !IsArchiveName(name) && (method is 0 or 8))
+            {
+                long take = sizeKnown ? Math.Min(csize, MaxCompressedHead) : MaxCompressedHead;
+                byte[] head;
+                if (sizeKnown)
+                {
+                    var comp = new byte[take];
+                    int got = s.ReadAtLeast(comp, (int)take, false);
+                    head = Inflate(new MemoryStream(comp, 0, got), method);
+                    csize -= got;
+                }
+                else head = Inflate(s, method); // the entry's end is unknown: this is the last entry looked at
+                var p = Classify(name, head);
+                if (p.System != null) return p;
+                if (!sizeKnown) break;
+            }
+            else if (!sizeKnown) break;
+            if (csize > MaxSkip || !Skip(s, csize)) break;
+        }
+        return archives ? NotAGame : new(ConsoleSystem.Nes, -1);
+    }
+
+    static byte[] Inflate(Stream comp, int method)
+    {
+        var head = new byte[HeadBytes];
+        int n;
+        if (method == 0) n = comp.ReadAtLeast(head, head.Length, false);
+        else
+        {
+            using var d = new DeflateStream(comp, CompressionMode.Decompress, leaveOpen: true);
+            n = d.ReadAtLeast(head, head.Length, false);
+        }
+        return n == head.Length ? head : head[..n];
+    }
+
+    static bool Skip(Stream s, long count)
+    {
+        if (count <= 0) return true;
+        if (s.CanSeek) { s.Seek(count, SeekOrigin.Current); return true; }
+        var buf = new byte[(int)Math.Min(count, 81920)];
+        while (count > 0)
+        {
+            int r = s.Read(buf, 0, (int)Math.Min(count, buf.Length));
+            if (r <= 0) return false;
+            count -= r;
+        }
+        return true;
+    }
+
+    /// <summary>The bytes already read to look for a zip signature, followed by the rest of the stream (read only, forward only).</summary>
+    sealed class PrefixStream(byte[] prefix, int length, Stream rest) : Stream
+    {
+        int _pos;
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+        public override int Read(Span<byte> buffer)
+        {
+            if (_pos < length)
+            {
+                int n = Math.Min(buffer.Length, length - _pos);
+                prefix.AsSpan(_pos, n).CopyTo(buffer);
+                _pos += n;
+                return n;
+            }
+            return rest.Read(buffer);
+        }
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+}

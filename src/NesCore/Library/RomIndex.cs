@@ -216,14 +216,15 @@ public sealed class RomIndex
         {
             if (ct.IsCancellationRequested) break;
             if (!IsRom(path)) continue;
-            string rel = Path.GetRelativePath(folder, path).Replace('\\', '/');
-            int slash = rel.IndexOf('/');
-            var e = new RomEntry { File = rel, FullPath = path, Category = slash > 0 ? rel[..slash] : "Games" };
-            e.Region = RegionFromFileName(Path.GetFileName(path));
-            e.Verified = Path.GetFileName(path).Contains("[!]", StringComparison.Ordinal);
-            try { e.Size = new FileInfo(path).Length; } catch { }
-            e.System = readHeaders ? Systems.RomFiles.Detect(path) : Systems.RomFiles.SystemOfName(path) ?? Systems.ConsoleSystem.Nes;
-            if (readHeaders && e.System == Systems.ConsoleSystem.Nes) e.Mapper = ReadMapper(path);
+            Systems.RomProbe? probe = null;
+            if (readHeaders)
+            {
+                probe = Systems.RomProbe.OfFile(path);
+                if (probe.Value.System == null) continue; // a zip of zips (a whole set packed up) is not a game
+            }
+            var e = ScannedEntry(Path.GetRelativePath(folder, path).Replace('\\', '/'), probe);
+            e.FullPath = path;
+            try { e.Size = new FileInfo(path).Length; } catch (IOException) { } // vanished or locked: the size stays unknown
             Finish(e, folder);
             idx.Entries.Add(e);
         }
@@ -232,6 +233,33 @@ public sealed class RomIndex
     }
 
     public static bool IsRom(string name) => RomExtensions.Contains(Path.GetExtension(name).ToLowerInvariant());
+
+    /// <summary>
+    /// The entry of a scanned file at <paramref name="relPath"/> ('/' separated, relative to the scanned folder): category from the
+    /// top-level folder, region and "[!]" from the name (GoodNES and No-Intro tags), system and mapper from <paramref name="probe"/>
+    /// (else from the name; a zip counts as NES until probed). No file access, so the Android scan (SAF documents) builds its
+    /// entries with it too; call <see cref="Complete"/> afterwards.
+    /// </summary>
+    public static RomEntry ScannedEntry(string relPath, Systems.RomProbe? probe)
+    {
+        ArgumentNullException.ThrowIfNull(relPath);
+        int slash = relPath.IndexOf('/');
+        string name = relPath[(relPath.LastIndexOf('/') + 1)..];
+        var e = new RomEntry { File = relPath, Category = slash > 0 ? relPath[..slash] : "Games" };
+        e.Region = RegionFromFileName(name);
+        e.Verified = name.Contains("[!]", StringComparison.Ordinal);
+        e.System = probe?.System ?? Systems.RomFiles.SystemOfName(name) ?? Systems.ConsoleSystem.Nes;
+        if (probe is { } p && p.System == Systems.ConsoleSystem.Nes) e.Mapper = p.Mapper;
+        return e;
+    }
+
+    /// <summary>Fills the derived fields of an entry made by <see cref="ScannedEntry"/> (title, sort key, regions, keys, search text);
+    /// <paramref name="root"/> is the folder path or uri the entry's <see cref="RomEntry.File"/> is relative to.</summary>
+    public static void Complete(RomEntry e, string root)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        Finish(e, root);
+    }
 
     static void Finish(RomEntry e, string root)
     {
@@ -332,16 +360,38 @@ public sealed class RomIndex
     }
 
     static readonly HashSet<string> EuropeCodes = new(StringComparer.OrdinalIgnoreCase) { "E", "PAL", "A", "F", "G", "S", "Sw", "I", "NL", "UK", "Gr", "FN", "Fn", "D", "Nl", "No", "Dk" };
+    /// <summary>No-Intro region names ("(USA, Europe)", "(Japan)", "(Germany)"): the European countries and Australia count as
+    /// Europe, as the GoodNES codes do.</summary>
+    static readonly HashSet<string> NoIntroEurope = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Europe", "Australia", "Germany", "France", "Spain", "Italy", "Sweden", "Netherlands", "Scandinavia", "UK", "United Kingdom",
+        "Denmark", "Norway", "Finland", "Portugal", "Greece", "Austria", "Switzerland", "Belgium", "Ireland", "Poland", "New Zealand",
+    };
+    static readonly HashSet<string> NoIntroOther = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Asia", "Korea", "China", "Taiwan", "Hong Kong", "Brazil", "Canada", "Russia", "Latin America", "Mexico", "Argentina", "India", "Unknown",
+    };
+    static bool IsNoIntroRegion(string s) => s.Equals("USA", StringComparison.OrdinalIgnoreCase) || s.Equals("Japan", StringComparison.OrdinalIgnoreCase)
+        || s.Equals("World", StringComparison.OrdinalIgnoreCase) || NoIntroEurope.Contains(s) || NoIntroOther.Contains(s);
     static readonly HashSet<string> RegionishCodes = new(StringComparer.OrdinalIgnoreCase)
     {
         "U", "E", "J", "W", "JU", "UE", "JE", "JUE", "PD", "Unl", "Ch", "PAL", "A", "F", "G", "S", "Sw", "I", "NL", "UK", "K", "R", "B", "HK", "C",
         "Tw", "Gr", "FN", "VS", "HES", "AVE", "Chi", "ChS", "Unk",
     };
 
-    /// <summary>Maps GoodNES region codes ("U", "JU", "R,PD", "PD,PAL", ...) to filter groups; unknown / empty -> Other.</summary>
+    /// <summary>Maps GoodNES region codes ("U", "JU", "R,PD", "PD,PAL", ...) and No-Intro region names ("USA,Europe", "Japan",
+    /// "Germany") to filter groups; unknown / empty -> Other.</summary>
     public static RegionGroup ParseRegion(string region)
     {
+        ArgumentNullException.ThrowIfNull(region);
         var g = RegionGroup.None;
+        foreach (var part in region.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (part.Equals("USA", StringComparison.OrdinalIgnoreCase)) g |= RegionGroup.Usa;
+            else if (part.Equals("Japan", StringComparison.OrdinalIgnoreCase)) g |= RegionGroup.Japan;
+            else if (part.Equals("World", StringComparison.OrdinalIgnoreCase)) g |= RegionGroup.World;
+            else if (NoIntroEurope.Contains(part) && part.Length > 3) g |= RegionGroup.Europe;
+        }
         foreach (var raw in region.Split(new[] { ',', ' ', '+' }, StringSplitOptions.RemoveEmptyEntries))
         {
             string c = raw.Trim();
@@ -355,7 +405,8 @@ public sealed class RomIndex
         return g == RegionGroup.None ? RegionGroup.Other : g;
     }
 
-    /// <summary>Region code(s) from GoodNES tags in a file name: "Foo (JU) [!].nes" -> "JU", "Bar (R) (PD).nes" -> "R,PD"; "" if none.</summary>
+    /// <summary>Region code(s) from GoodNES tags or No-Intro region names in a file name: "Foo (JU) [!].nes" -> "JU", "Bar (R) (PD).nes"
+    /// -> "R,PD", "Baz (USA, Europe) (Rev 1).zip" -> "USA,Europe"; "" if none.</summary>
     public static string RegionFromFileName(string fileName)
     {
         string s = Path.GetFileNameWithoutExtension(fileName);
@@ -366,7 +417,7 @@ public sealed class RomIndex
             int j = s.IndexOf(')', i + 1);
             if (j < 0) break;
             var parts = s[(i + 1)..j].Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length > 0 && parts.All(RegionishCodes.Contains)) found.AddRange(parts);
+            if (parts.Length > 0 && (parts.All(RegionishCodes.Contains) || parts.All(IsNoIntroRegion))) found.AddRange(parts);
             i = j + 1;
         }
         return string.Join(",", found.Distinct());

@@ -1,10 +1,15 @@
 using System.Diagnostics;
+using System.IO.Compression;
 using NesCore.Library;
+using NesCore.Systems;
 
 /// <summary>
 /// "libtest [folder]": NesCore.Library.RomIndex - CSV parsing (quoting), titles / sort keys / regions, search, filters, sort,
 /// favourites keyed by CRC, and the fallback folder scan (temp folder with dummy files). With the real Definitive set present
-/// (default X:\Emulators\Console\NES\Roms\Definitive) also checks its per-category counts and a few lookups.
+/// (default X:\Emulators\Console\NES\Roms\Definitive) also checks its per-category counts and a few lookups. Zipped games of
+/// every system are probed from synthetic zips (stored, deflated, with a data descriptor, read as a stream that cannot seek, a zip
+/// of zips). "libtest [folder] --sets &lt;root&gt;" also scans the No-Intro folders under root (default X:\Emulators\Roms, when
+/// present): Game Boy, Game Boy Color and the headered NES set, checking each file's system, regions, duplicates, time and memory.
 /// </summary>
 static class LibraryTest
 {
@@ -18,12 +23,17 @@ static class LibraryTest
 
     public static int Run(string[] args)
     {
-        string real = args.Length > 1 ? args[1] : @"X:\Emulators\Console\NES\Roms\Definitive";
+        int si = Array.IndexOf(args, "--sets");
+        string sets = si > 0 && si + 1 < args.Length ? args[si + 1] : @"X:\Emulators\Roms";
+        string real = args.Length > 1 && si != 1 ? args[1] : @"X:\Emulators\Console\NES\Roms\Definitive";
         Unit();
         Synthetic();
         FallbackScan();
+        ZipProbe();
         if (File.Exists(Path.Combine(real, RomIndex.IndexFileName))) Real(real);
         else Console.WriteLine($"libtest: {real}\\index.csv not found, real-set checks skipped");
+        if (Directory.Exists(sets)) RealSets(sets);
+        else Console.WriteLine($"libtest: {sets} not found, ROM-set scan checks skipped");
         Console.WriteLine($"libtest: {_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;
     }
@@ -49,6 +59,18 @@ static class LibraryTest
         Eq("region from name", RomIndex.RegionFromFileName("Super Mario Bros. (JU) (PRG0) [!].nes"), "JU");
         Eq("region from name 2", RomIndex.RegionFromFileName("Zounds by Roni (2009-02-27) (R) (PD).nes"), "R,PD");
         Eq("region from name none", RomIndex.RegionFromFileName("Tetris.nes"), "");
+        // No-Intro names: region names in one parenthesis, languages and revisions are not regions
+        Eq("no-intro region", RomIndex.RegionFromFileName("Tetris (World) (Rev 1).gb"), "World");
+        Eq("no-intro two regions", RomIndex.RegionFromFileName("Pokemon - Gold Version (USA, Europe) (SGB Enhanced) (GB Compatible).gbc"), "USA,Europe");
+        Eq("no-intro languages skipped", RomIndex.RegionFromFileName("Asterix (Europe) (En,Fr,De,Es,It).gb"), "Europe");
+        Eq("no-intro country", RomIndex.RegionFromFileName("Mario (Germany).nes"), "Germany");
+        Eq("no-intro groups", RomIndex.ParseRegion("USA,Europe"), RegionGroup.Usa | RegionGroup.Europe);
+        Eq("no-intro japan usa", RomIndex.ParseRegion("Japan,USA"), RegionGroup.Japan | RegionGroup.Usa);
+        Eq("no-intro country is europe", RomIndex.ParseRegion("Germany"), RegionGroup.Europe);
+        Eq("no-intro australia is europe", RomIndex.ParseRegion("Australia"), RegionGroup.Europe);
+        Eq("no-intro korea is other", RomIndex.ParseRegion("Korea"), RegionGroup.Other);
+        Eq("no-intro hong kong", RomIndex.RegionFromFileName("Foo (Hong Kong).nes"), "Hong Kong");
+        Eq("no-intro split", RomIndex.SplitTitle("Tetris (World) (Rev 1).zip"), ("Tetris", "(World) (Rev 1)"));
         var rows = RomIndex.ReadCsv(new StringReader("a,b,c\r\n\"x, y\",\"he said \"\"hi\"\"\",\"multi\nline\"\r\n1,,3\n"));
         Eq("csv rows", rows.Count, 3);
         Eq("csv quoted comma", rows[1][0], "x, y");
@@ -145,6 +167,160 @@ static class LibraryTest
             Eq("scan history via path key", st.LastPlayed(smb), 5L);
         }
         finally { try { Directory.Delete(dir, true); } catch { } }
+    }
+
+    /// <summary>A fake Game Boy image: the logo's first bytes at 0x0104 and the CGB flag at 0x0143 (all the probe reads).</summary>
+    static byte[] FakeGb(byte cgbFlag)
+    {
+        var b = new byte[0x8000];
+        b[0x104] = 0xCE; b[0x105] = 0xED; b[0x106] = 0x66; b[0x107] = 0x66; b[0x143] = cgbFlag;
+        return b;
+    }
+
+    static byte[] FakeNes(int mapper)
+    {
+        var b = new byte[16 + 16384 + 8192]; "NES\x1A"u8.CopyTo(b); b[4] = 1; b[5] = 1; b[6] = (byte)(mapper << 4); b[7] = (byte)(mapper & 0xF0);
+        return b;
+    }
+
+    /// <summary>A zip of (name, data) entries; <paramref name="descriptor"/> writes it through a stream that cannot seek, so every
+    /// entry gets a data descriptor (sizes after the data, zero in the local header).</summary>
+    static byte[] Zip(bool deflate, bool descriptor, params (string name, byte[] data)[] entries)
+    {
+        var ms = new MemoryStream();
+        Stream target = descriptor ? new ForwardOnly(ms) : ms;
+        using (var za = new ZipArchive(target, ZipArchiveMode.Create, leaveOpen: true))
+            foreach (var (name, data) in entries)
+            {
+                var e = za.CreateEntry(name, deflate ? CompressionLevel.Optimal : CompressionLevel.NoCompression);
+                using var s = e.Open();
+                s.Write(data);
+            }
+        return ms.ToArray();
+    }
+
+    /// <summary>A stream that cannot seek (Android content streams; a zip written through it uses data descriptors).</summary>
+    sealed class ForwardOnly(Stream inner) : Stream
+    {
+        long _pos;
+        public override bool CanRead => inner.CanRead;
+        public override bool CanSeek => false;
+        public override bool CanWrite => inner.CanWrite;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => _pos; set => throw new NotSupportedException(); }
+        public override void Flush() => inner.Flush();
+        public override int Read(byte[] buffer, int offset, int count) { int n = inner.Read(buffer, offset, count); _pos += n; return n; }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) { inner.Write(buffer, offset, count); _pos += count; }
+    }
+
+    static void ZipProbe()
+    {
+        RomProbe P(byte[] file, string name) => RomProbe.OfStream(new ForwardOnly(new MemoryStream(file)), name);
+        foreach (bool deflate in new[] { false, true })
+            foreach (bool desc in new[] { false, true })
+            {
+                string k = $"{(deflate ? "deflate" : "stored")}{(desc ? "+descriptor" : "")}";
+                Eq("zip gb " + k, P(Zip(deflate, desc, ("Tetris (World) (Rev 1).gb", FakeGb(0))), "Tetris (World) (Rev 1).zip"), new RomProbe(ConsoleSystem.GameBoy, -1));
+                Eq("zip gbc " + k, P(Zip(deflate, desc, ("Wario Land 3 (World) (En,Ja).gbc", FakeGb(0xC0))), "w.zip"), new RomProbe(ConsoleSystem.GameBoyColor, -1));
+                Eq("zip nes mapper " + k, P(Zip(deflate, desc, ("Kirby (USA).nes", FakeNes(4))), "k.zip"), new RomProbe(ConsoleSystem.Nes, 4));
+                Eq("zip of zips " + k, P(Zip(deflate, desc, ("Inner (USA).zip", Zip(true, false, ("Inner (USA).gb", FakeGb(0))))), "set.zip"), RomProbe.NotAGame);
+            }
+        // the header decides between Game Boy and Color whatever the extension says; a name the probe does not know is read by content
+        Eq("zip .gb with CGB flag", P(Zip(true, false, ("Dual (USA).gb", FakeGb(0x80))), "d.zip").System, ConsoleSystem.GameBoyColor);
+        Eq("zip .gbc DMG-only", P(Zip(true, false, ("Mono (Japan).gbc", FakeGb(0))), "m.zip").System, ConsoleSystem.GameBoy);
+        Eq("zip unknown name by content", P(Zip(true, false, ("game.bin", FakeGb(0))), "g.zip").System, ConsoleSystem.GameBoy);
+        Eq("zip readme first", P(Zip(true, false, ("readme.txt", new byte[300]), ("Game (Europe).gbc", FakeGb(0x80))), "r.zip").System, ConsoleSystem.GameBoyColor);
+        Eq("zip patch skipped", P(Zip(true, false, ("fix.ips", "PATCH"u8.ToArray()), ("Game (USA).nes", FakeNes(2))), "p.zip"), new RomProbe(ConsoleSystem.Nes, 2));
+        Eq("zip nothing known is NES", P(Zip(true, false, ("data.bin", new byte[400])), "x.zip"), new RomProbe(ConsoleSystem.Nes, -1));
+        Eq("zip empty", P(Zip(true, false), "e.zip"), new RomProbe(ConsoleSystem.Nes, -1));
+        Eq("zip truncated", P(Zip(true, false, ("Tetris (World).gb", FakeGb(0)))[..40], "t.zip").System, ConsoleSystem.Nes);
+        Eq("zip garbage after signature", P([(byte)'P', (byte)'K', 3, 4, 0xFF, 0xFF], "g.zip").System, ConsoleSystem.Nes);
+        Eq("loose gb", P(FakeGb(0), "Tetris.gb").System, ConsoleSystem.GameBoy);
+        Eq("loose gb with CGB flag", P(FakeGb(0x80), "Dual.gb").System, ConsoleSystem.GameBoyColor);
+        Eq("loose nes mapper", P(FakeNes(66), "Smb Duck Hunt.nes"), new RomProbe(ConsoleSystem.Nes, 66));
+        Eq("loose short", P(new byte[3], "x.gbc").System, ConsoleSystem.GameBoyColor);
+
+        // the folder scan: zipped Game Boy games are Game Boy / Color, regions and titles from No-Intro names, a zip of zips left out
+        string dir = Path.Combine(Path.GetTempPath(), "nes-libtest-zip-" + Environment.ProcessId);
+        try
+        {
+            if (Directory.Exists(dir)) Directory.Delete(dir, true);
+            Directory.CreateDirectory(Path.Combine(dir, "Nintendo - Game Boy Color"));
+            File.WriteAllBytes(Path.Combine(dir, "Tetris (World) (Rev 1).zip"), Zip(true, false, ("Tetris (World) (Rev 1).gb", FakeGb(0))));
+            File.WriteAllBytes(Path.Combine(dir, "Nintendo - Game Boy Color", "Pokemon - Gold Version (USA, Europe) (SGB Enhanced) (GB Compatible).zip"),
+                Zip(true, false, ("Pokemon - Gold Version (USA, Europe) (SGB Enhanced) (GB Compatible).gbc", FakeGb(0x80))));
+            File.WriteAllBytes(Path.Combine(dir, "Super Mario Bros. 3 (USA) (Rev 1).zip"), Zip(true, false, ("Super Mario Bros. 3 (USA) (Rev 1).nes", FakeNes(4))));
+            File.WriteAllBytes(Path.Combine(dir, "Nintendo - Game Boy.zip"), Zip(true, false, ("Tetris (World).zip", Zip(true, false, ("Tetris (World).gb", FakeGb(0))))));
+            var idx = RomIndex.Load(dir);
+            Eq("zscan count (zip of zips left out)", idx.Entries.Count, 3);
+            var t = idx.Entries.Single(e => e.Title == "Tetris");
+            Eq("zscan gb system", t.System, ConsoleSystem.GameBoy);
+            Eq("zscan gb tags", t.Tags, "(World) (Rev 1)");
+            Eq("zscan gb region", t.Regions, RegionGroup.World);
+            var g = idx.Entries.Single(e => e.Title == "Pokemon - Gold Version");
+            Eq("zscan gbc system", g.System, ConsoleSystem.GameBoyColor);
+            Eq("zscan gbc region", g.Region, "USA,Europe");
+            Eq("zscan gbc category", g.Category, "Nintendo - Game Boy Color");
+            var m = idx.Entries.Single(e => e.Title == "Super Mario Bros. 3");
+            Eq("zscan nes mapper from zip", m.Mapper, 4);
+            Eq("zscan nes system", m.System, ConsoleSystem.Nes);
+            Eq("zscan query system", idx.Query(new LibraryQuery { Category = null, System = ConsoleSystem.GameBoyColor }).Single().Title, "Pokemon - Gold Version");
+            Eq("zscan query region", idx.Query(new LibraryQuery { Category = null, Regions = RegionGroup.Usa }).Count, 2);
+            // the same entry built without file access (the Android scan's path)
+            var a = RomIndex.ScannedEntry("Nintendo - Game Boy Color/" + Path.GetFileName(g.File), RomProbe.OfFile(g.FullPath!));
+            RomIndex.Complete(a, "content://tree");
+            Eq("android entry title", a.Title, g.Title);
+            Eq("android entry system", a.System, ConsoleSystem.GameBoyColor);
+            Eq("android entry category", a.Category, g.Category);
+            Eq("android entry without probe is NES", RomIndex.ScannedEntry("x.zip", null).System, ConsoleSystem.Nes);
+        }
+        finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
+    }
+
+    /// <summary>Scans the No-Intro GB, GBC and headered NES folders: every file's system as the folder says, titles and regions
+    /// parsed, no duplicate entries, and the scan's time and allocations.</summary>
+    static void RealSets(string root)
+    {
+        foreach (var (folder, sys) in new[] { ("Nintendo - Game Boy", ConsoleSystem.GameBoy), ("Nintendo - Game Boy Color", ConsoleSystem.GameBoyColor),
+                                              ("Nintendo - Nintendo Entertainment System (Headered)", ConsoleSystem.Nes) })
+        {
+            string dir = Path.Combine(root, folder);
+            if (!Directory.Exists(dir)) { Console.WriteLine($"libtest: {dir} not found, skipped"); continue; }
+            long alloc0 = GC.GetTotalAllocatedBytes(true);
+            var sw = Stopwatch.StartNew();
+            var idx = RomIndex.Scan(dir);
+            double ms = sw.Elapsed.TotalMilliseconds;
+            long alloc = GC.GetTotalAllocatedBytes(true) - alloc0;
+            int files = Directory.EnumerateFiles(dir).Count(RomIndex.IsRom);
+            sw.Restart();
+            var names = RomIndex.Scan(dir, readHeaders: false);
+            double namesMs = sw.Elapsed.TotalMilliseconds;
+            sw.Restart();
+            foreach (var e in names.Entries) RomProbe.OfFile(e.FullPath!);
+            Console.WriteLine($"libtest: {folder}: names only {namesMs:0} ms, probing every file {sw.Elapsed.TotalMilliseconds:0} ms (the first read of the files: slow when they are not in the disk cache)");
+            var bySys = idx.Entries.GroupBy(e => e.System).ToDictionary(g => g.Key, g => g.Count());
+            Console.WriteLine($"libtest: {folder}: {idx.Entries.Count} entries of {files} files in {ms:0} ms, {alloc >> 20} MB allocated; " +
+                              string.Join(", ", bySys.Select(kv => $"{ConsoleSystems.Name(kv.Key)} {kv.Value}")) +
+                              $"; regions USA {idx.Entries.Count(e => (e.Regions & RegionGroup.Usa) != 0)}, Europe {idx.Entries.Count(e => (e.Regions & RegionGroup.Europe) != 0)}, " +
+                              $"Japan {idx.Entries.Count(e => (e.Regions & RegionGroup.Japan) != 0)}, World {idx.Entries.Count(e => (e.Regions & RegionGroup.World) != 0)}, Other {idx.Entries.Count(e => e.Regions == RegionGroup.Other)}");
+            Eq(folder + ": every file listed", idx.Entries.Count, files);
+            var wrong = idx.Entries.Where(e => sys == ConsoleSystem.Nes ? e.System != ConsoleSystem.Nes : !RomFiles.IsGameBoy(e.System)).Select(e => e.FileName).ToList();
+            Check(folder + ": system", wrong.Count == 0, string.Join(" | ", wrong.Take(10)));
+            if (sys != ConsoleSystem.Nes)
+            {
+                // the GB folder may hold a few Color-capable games and the GBC folder a few DMG-only ones (header flags): list them
+                var other = idx.Entries.Where(e => e.System != sys).Select(e => e.Title).ToList();
+                if (other.Count > 0) Console.WriteLine($"libtest:   {other.Count} by header {(sys == ConsoleSystem.GameBoy ? "Color" : "DMG-only")}: {string.Join(" | ", other.Take(12))}{(other.Count > 12 ? " ..." : "")}");
+            }
+            else Check(folder + ": mapper read from the zip", idx.Entries.Count(e => e.Mapper >= 0) >= idx.Entries.Count * 99 / 100, $"{idx.Entries.Count(e => e.Mapper < 0)} without a mapper");
+            Eq(folder + ": no duplicate files", idx.Entries.Select(e => e.File).Distinct(StringComparer.OrdinalIgnoreCase).Count(), idx.Entries.Count);
+            Eq(folder + ": no duplicate keys", idx.Entries.Select(e => e.Key).Distinct().Count(), idx.Entries.Count);
+            var noRegion = idx.Entries.Where(e => e.Region.Length == 0).Select(e => e.FileName).ToList();
+            Check(folder + ": region parsed", noRegion.Count <= idx.Entries.Count / 100, $"{noRegion.Count} without: {string.Join(" | ", noRegion.Take(8))}");
+            Check(folder + ": titles", idx.Entries.All(e => e.Title.Length > 0 && !e.Title.EndsWith(')')), "");
+        }
     }
 
     static void Real(string folder)

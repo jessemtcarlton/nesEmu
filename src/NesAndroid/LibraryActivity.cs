@@ -37,6 +37,7 @@ public class LibraryActivity : Activity
 
     readonly List<Row> _rows = new();
     readonly Dictionary<string, string?> _artByUri = new();           // rom uri -> art uri, from scans
+    readonly Dictionary<string, RomEntry> _romByUri = new();          // rom uri -> library entry, from scans of folders without index.csv
     readonly Dictionary<string, List<LibEntry>?> _scans = new();      // folder uri -> games (null = inaccessible), folders without index
     readonly Dictionary<string, IndexedFolder> _indexed = new();      // folder uri -> index + resolved games
     readonly Dictionary<string, LibEntry> _byKey = new();             // CRC key -> indexed game (titles / art for recents and favourites)
@@ -227,7 +228,7 @@ public class LibraryActivity : Activity
                     {
                         _indexed.Remove(u);
                         _scans[u] = games;
-                        if (games != null) foreach (var g in games) _artByUri[g.Uri] = g.Art;
+                        if (games != null) foreach (var g in games) { _artByUri[g.Uri] = g.Art; if (g.Rom != null) _romByUri[g.Uri] = g.Rom; }
                     }
                     Rebuild();
                 });
@@ -276,7 +277,8 @@ public class LibraryActivity : Activity
         return t;
     }
 
-    /// <summary>The console a library entry is for: its index entry's, else by its file name (zips count as NES until opened).</summary>
+    /// <summary>The console a library entry is for: its library entry's (indexed and scanned folders read it from the file, zips
+    /// included), else by its file name (a recent zip opened from outside the folders counts as NES).</summary>
     static ConsoleSystem SystemOf(LibEntry e) => e.Rom?.System ?? RomFiles.SystemOfName(e.Name) ?? ConsoleSystem.Nes;
 
     /// <summary>The system chips: only when the library has games of more than one system (or a filter is set).</summary>
@@ -357,6 +359,7 @@ public class LibraryActivity : Activity
         if (r.Key != null && _byKey.TryGetValue(r.Key, out var g))
             return new LibEntry { Uri = r.Uri, Name = r.Name, LastPlayed = r.LastPlayed, Key = r.Key, Rom = g.Rom, Art = g.Art, Folder = g.Folder };
         if (r.Art == null && _artByUri.TryGetValue(r.Uri, out var a)) r.Art = a;
+        if (r.Rom == null && _romByUri.TryGetValue(r.Uri, out var rom)) r.Rom = rom; // its system, title and region from the scan
         return r;
     }
 
