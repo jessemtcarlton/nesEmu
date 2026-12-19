@@ -287,6 +287,17 @@ static class GbTest
         var gb = new GameBoy();
         try { gb.Load(rom, null); Check("huc1 loads", gb.Cart is GbCore.Mbcs.HuC1); }
         catch (InvalidDataException e) { Check("huc1 loads", false, e.Message); }
+
+        // a new cartridge's RAM is 0xFF (an all-zero RAM passes save checksums: Famista 3 crashed), and so is RAM without a
+        // battery after a power cycle; battery RAM keeps what was written
+        foreach (var (type, battery) in new[] { ((byte)0x03, true), ((byte)0x02, false), ((byte)0x1B, true), ((byte)0x13, true), ((byte)0x06, true) })
+        {
+            var r = BankedRom(8, type, 0x02);
+            var m = GbCore.Mbcs.Mbc.Create(r, GbCartridgeHeader.Parse(r));
+            Check($"type {type:X2}: new RAM is 0xFF", m.Ram.All(b => b == 0xFF), $"first byte {m.Ram[0]:X2}");
+            m.WriteRom(0x0000, 0x0A); m.WriteRam(0xA000, 0x12); m.PowerOn();
+            Eq($"type {type:X2}: RAM after a power cycle", m.PeekRam(0xA000), battery ? (type == 0x06 ? 0x02 : 0x12) : 0xFF);
+        }
         return res;
     }
 
