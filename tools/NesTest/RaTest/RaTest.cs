@@ -145,5 +145,18 @@ static class RaHashTest
             var hdr = new byte[] { (byte)'N', (byte)'E', (byte)'S', 0x1A, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
             ASSERT_STR_EQUALS(rc.rc_hash_nes(hdr), Convert.ToHexStringLower(System.Security.Cryptography.MD5.HashData(hdr)));
         });
+        // Game Boy / Color: the whole file is hashed as is (no header to skip), console ids 4 and 6, the Color's map adds banks 2-7
+        TEST("game_boy_full_file", () =>
+        {
+            var gb = new byte[128 * 1024];
+            fill_image(gb);
+            string md5 = Convert.ToHexStringLower(System.Security.Cryptography.MD5.HashData(gb));
+            ASSERT_STR_EQUALS(NesCore.Achievements.AchievementSession.GameHash(gb, NesCore.Systems.ConsoleSystem.GameBoy), md5);
+            ASSERT_STR_EQUALS(NesCore.Achievements.AchievementSession.GameHash(gb, NesCore.Systems.ConsoleSystem.GameBoyColor), md5);
+            ASSERT_NUM_EQUALS(NesCore.Achievements.AchievementSession.ConsoleId(NesCore.Systems.ConsoleSystem.GameBoy), 4);
+            ASSERT_NUM_EQUALS(NesCore.Achievements.AchievementSession.ConsoleId(NesCore.Systems.ConsoleSystem.GameBoyColor), 6);
+            ASSERT_NUM_EQUALS(NesCore.Achievements.AchievementSession.MemoryMapSize(NesCore.Systems.ConsoleSystem.GameBoy), 0x10000);
+            ASSERT_NUM_EQUALS(NesCore.Achievements.AchievementSession.MemoryMapSize(NesCore.Systems.ConsoleSystem.GameBoyColor), 0x16000);
+        });
     }
 }
