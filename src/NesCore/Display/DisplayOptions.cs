@@ -46,8 +46,9 @@ public sealed class DisplayOptions
 
     /// <summary>
     /// These options for a console picture of <paramref name="width"/> x <paramref name="height"/> (top-left of the 256x240 frame).
-    /// The NES size returns this instance. Another size gets a copy without crop, with square pixels instead of the NES's 8:7, and
-    /// the nearest filter instead of the NES composite one (it decodes NES palette indices).
+    /// The NES size returns this instance. Another size gets a copy without crop, with square pixels instead of the NES's 8:7 or
+    /// its 4:3 TV stretch (a Game Boy's LCD is 10:9), and the nearest filter instead of the NES composite one (it decodes NES
+    /// palette indices).
     /// </summary>
     public DisplayOptions ForSource(int width, int height)
     {
@@ -56,7 +57,7 @@ public sealed class DisplayOptions
         o.SourceWidth = Math.Clamp(width, 1, Ppu.Width); o.SourceHeight = Math.Clamp(height, 1, Ppu.Height);
         if (o.NesSource) return o;
         o.CropTop = o.CropBottom = o.CropLeft = o.CropRight = 0;
-        if (o.Aspect == AspectMode.Ntsc87) o.Aspect = AspectMode.Square;
+        o.Aspect = AspectMode.Square;
         if (o.Filter == FilterMode.Ntsc) o.Filter = FilterMode.Nearest;
         return o;
     }
