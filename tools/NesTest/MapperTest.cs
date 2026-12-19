@@ -16,13 +16,13 @@ static class MapperTest
         public readonly Cartridge C;
         public Mapper M => C.Mapper;
 
-        public Rig(int mapper, int prg8, int chr1, int sub = 0, MirrorMode mir = MirrorMode.Vertical, bool chrRam = false)
+        public Rig(int mapper, int prg8, int chr1, int sub = 0, MirrorMode mir = MirrorMode.Vertical, bool chrRam = false, bool battery = false)
         {
             var d = new byte[16 + prg8 * 0x2000 + (chrRam ? 0 : chr1 * 0x400)];
             d[0] = (byte)'N'; d[1] = (byte)'E'; d[2] = (byte)'S'; d[3] = 0x1A;
             d[4] = (byte)(prg8 / 2);
             d[5] = (byte)(chrRam ? 0 : chr1 / 8);
-            d[6] = (byte)(((mapper & 0xF) << 4) | (mir == MirrorMode.FourScreen ? 8 : mir == MirrorMode.Vertical ? 1 : 0));
+            d[6] = (byte)(((mapper & 0xF) << 4) | (mir == MirrorMode.FourScreen ? 8 : mir == MirrorMode.Vertical ? 1 : 0) | (battery ? 2 : 0));
             d[7] = (byte)((mapper & 0xF0) | 0x08);
             d[8] = (byte)((sub << 4) | (mapper >> 8));
             for (int i = 0; i < prg8; i++) { d[16 + i * 0x2000] = (byte)i; d[16 + i * 0x2000 + 1] = (byte)(i >> 8); }
@@ -58,11 +58,12 @@ static class MapperTest
         Console.WriteLine($"FAIL  [{_case}] {what}: expected {exp}, got {got}");
     }
 
-    static void Case(string name, int mapper, int prg8, int chr1, Action<Rig> body, int sub = 0, MirrorMode mir = MirrorMode.Vertical, bool chrRam = false)
+    static void Case(string name, int mapper, int prg8, int chr1, Action<Rig> body, int sub = 0, MirrorMode mir = MirrorMode.Vertical, bool chrRam = false,
+        bool battery = false)
     {
         _case = name;
         int failBefore = _fail;
-        try { body(new Rig(mapper, prg8, chr1, sub, mir, chrRam)); }
+        try { body(new Rig(mapper, prg8, chr1, sub, mir, chrRam, battery)); }
         catch (Exception e) { _fail++; Console.WriteLine($"FAIL  [{name}] exception {e.GetType().Name}: {e.Message}\n{e.StackTrace}"); }
         if (_fail == failBefore) Console.WriteLine($"ok    {name}");
     }
@@ -77,6 +78,7 @@ static class MapperTest
         DiscreteBoards();
         Multicarts();
         Misc();
+        BandaiEeprom();
         NewBoards();
         Smoke();
         Console.WriteLine($"\nmappertest: {_pass} checks passed, {_fail} failed");
@@ -719,6 +721,76 @@ static class MapperTest
             r.W(0x8000, 0x02);
             Eq("96 outer 0", r.M.PpuPeek(0x0000), (byte)1);
         }, chrRam: true);
+    }
+
+    /// <summary>An I2C master on the Bandai LZ93D50's $800D (bit 5 SCL, bit 6 SDA, bit 7 read) and $6000 bit 4 (the EEPROM's SDA),
+    /// as the 24Cxx data sheets describe the bus: start, bytes MSB first with an acknowledge clock each, stop.</summary>
+    sealed class I2c(Rig r)
+    {
+        void Lines(bool scl, bool sda, bool read = false) => r.W(0x800D, (scl ? 0x20 : 0) | (sda ? 0x40 : 0) | (read ? 0x80 : 0));
+        bool Sda => (r.M.CpuRead(0x6000) & 0x10) != 0;
+        public void Start() { Lines(false, true); Lines(true, true); Lines(true, false); Lines(false, false); }
+        public void Stop() { Lines(false, false); Lines(true, false); Lines(true, true); }
+        /// <summary>Sends a byte; true when the EEPROM acknowledged it.</summary>
+        public bool Send(int b)
+        {
+            for (int i = 7; i >= 0; i--) { bool bit = (b >> i & 1) != 0; Lines(false, bit); Lines(true, bit); Lines(false, bit); }
+            Lines(false, true, true); Lines(true, true, true); bool ack = !Sda; Lines(false, true, true);
+            return ack;
+        }
+        public int Receive(bool ack)
+        {
+            int b = 0;
+            for (int i = 0; i < 8; i++) { Lines(false, true, true); Lines(true, true, true); b = b << 1 | (Sda ? 1 : 0); Lines(false, true, true); }
+            Lines(false, !ack); Lines(true, !ack); Lines(false, !ack);
+            return b;
+        }
+    }
+
+    static void BandaiEeprom()
+    {
+        Case("159 X24C01", 159, 16, 128, r =>
+        {
+            var bus = new I2c(r);
+            Eq("159 idle line high", r.M.CpuRead(0x6000) & 0x10, 0x10);
+            bus.Start();
+            Eq("159 address+write acked", bus.Send(0x10 << 1), true);
+            Eq("159 data 1 acked", bus.Send(0x5A), true);
+            Eq("159 data 2 acked", bus.Send(0xC3), true);
+            bus.Stop();
+            Eq("159 bytes kept in save RAM", (r.M.SaveRam[0x10], r.M.SaveRam[0x11]), ((byte)0x5A, (byte)0xC3));
+            bus.Start();
+            Eq("159 address+read acked", bus.Send(0x10 << 1 | 1), true);
+            Eq("159 read 1", bus.Receive(true), 0x5A);
+            Eq("159 read 2 (sequential)", bus.Receive(false), 0xC3);
+            bus.Stop();
+            Eq("159 released after stop", r.M.CpuRead(0x6000) & 0x10, 0x10);
+        });
+        Case("16.5 24C02", 16, 16, 128, r =>
+        {
+            var bus = new I2c(r);
+            bus.Start();
+            Eq("24C02 other device not acked", bus.Send(0x50), false);
+            bus.Stop();
+            bus.Start();
+            Eq("24C02 device+write acked", bus.Send(0xA0), true);
+            Eq("24C02 word address acked", bus.Send(0x87), true);
+            Eq("24C02 data acked", bus.Send(0x11), true);
+            Eq("24C02 data in the same page acked", bus.Send(0x22), true);
+            bus.Stop();
+            Eq("24C02 page write wraps", (r.M.SaveRam[0x87], r.M.SaveRam[0x80]), ((byte)0x11, (byte)0x22));
+            bus.Start(); bus.Send(0xA0); bus.Send(0x87);
+            bus.Start();                                      // repeated start: a random read
+            Eq("24C02 device+read acked", bus.Send(0xA1), true);
+            Eq("24C02 random read", bus.Receive(false), 0x11);
+            bus.Stop();
+        }, sub: 5, battery: true);
+        Case("16.4 FCG has no EEPROM", 16, 16, 128, r =>
+        {
+            var bus = new I2c(r);
+            bus.Start();
+            Eq("FCG device not acked", bus.Send(0xA0), false);
+        }, sub: 4, battery: true);
     }
 
     /// <summary>Every supported mapper: construct, hammer registers and bus reads with pseudo-random data, expect no exceptions.</summary>

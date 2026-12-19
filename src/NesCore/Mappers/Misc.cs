@@ -188,17 +188,29 @@ public sealed class Mapper019 : BankedMapper
     }
 }
 
-/// <summary>Bandai FCG / LZ93D50 (mapper 16, 159). EEPROM is stubbed (reads return "ready").</summary>
+/// <summary>Bandai FCG / LZ93D50 (mapper 16, 159; NESdev "Bandai FCG board"). The LZ93D50 boards with a battery save to a
+/// serial EEPROM on an I2C bus: an X24C01 (128 bytes, mapper 159) or a 24C02 (256 bytes, mapper 16). The CPU drives SCL and SDA
+/// with $800D bits 5 and 6 and reads the EEPROM's SDA as bit 4 of $6000-$7FFF; the contents are kept in the first bytes of
+/// <see cref="Mapper.SaveRam"/>, so they are saved like battery RAM.</summary>
 public sealed class Mapper016 : BankedMapper
 {
     int _latch, _counter;
     bool _enabled, _pending;
+
+    // the EEPROM: 0 none, 128 (X24C01: the first byte after a start is the word address and R/W) or 256 (24C02: a device byte
+    // 1010xxx R/W comes first, a write's next byte is the word address)
+    readonly int _eeprom;
+    bool _scl = true, _sda = true, _out = true;
+    int _phase, _bit, _shift, _address;
+    const int Idle = 0, Device = 1, Word = 2, Write = 3, Read = 4, Ignore = 5;
+    bool _ackClock, _sendingAck;
 
     public Mapper016(Nes nes, Cartridge cart) : base(nes, cart)
     {
         PrgRamEnabled = false;
         SetPrg16(0, 0); SetPrg16(2, Prg8Count / 2 - 1);
         for (int i = 0; i < 8; i++) SetChr1(i, i);
+        _eeprom = cart.MapperNumber == 159 ? 128 : cart.HasBattery && cart.SubMapper != 4 ? 256 : 0;
     }
     public override string Name => "Bandai FCG";
     public override bool Irq => _pending;
@@ -210,7 +222,8 @@ public sealed class Mapper016 : BankedMapper
         _counter = (_counter - 1) & 0xFFFF;
     }
 
-    public override int CpuRead(ushort addr) => addr >= 0x6000 && addr < 0x8000 ? 0x10 : base.CpuRead(addr);
+    public override int CpuRead(ushort addr)
+        => addr >= 0x6000 && addr < 0x8000 ? _eeprom == 0 ? 0x10 : (Nes.OpenBus & 0xEF) | (_out ? 0x10 : 0) : base.CpuRead(addr);
     public override int CpuPeek(ushort addr) => CpuRead(addr);
 
     protected override void WriteLowReg(ushort addr, byte value) => WriteReg(addr, value);
@@ -225,7 +238,75 @@ public sealed class Mapper016 : BankedMapper
             case 0xA: _enabled = (value & 1) != 0; _pending = false; _counter = _latch; break;
             case 0xB: _latch = (_latch & 0xFF00) | value; break;
             case 0xC: _latch = (_latch & 0x00FF) | (value << 8); break;
+            case 0xD: if (_eeprom != 0) Bus((value & 0x20) != 0, (value & 0x40) != 0); break;
         }
+    }
+
+    /// <summary>One change of the I2C lines. SDA falling while SCL is high is a start, rising while SCL is high a stop; data
+    /// moves MSB first, sampled while SCL rises and changed while it is low; the receiver pulls SDA low in the ninth clock to
+    /// acknowledge (the I2C protocol of the 24Cxx data sheets).</summary>
+    void Bus(bool scl, bool sda)
+    {
+        if (_scl && scl && _sda && !sda) { _phase = _eeprom == 128 ? Word : Device; _bit = 0; _shift = 0; _out = true; _ackClock = false; }
+        else if (_scl && scl && !_sda && sda) { _phase = Idle; _out = true; }
+        else if (!_scl && scl) Rise(sda);
+        else if (_scl && !scl) Fall();
+        _scl = scl; _sda = sda;
+    }
+
+    void Rise(bool sda)
+    {
+        if (_phase is Idle or Ignore) return;
+        if (_ackClock)
+        {
+            // in a read the master acknowledges each byte; without it the EEPROM stops sending
+            if (!_sendingAck && _phase == Read && sda) _phase = Ignore;
+            return;
+        }
+        if (_phase != Read && _bit < 8) { _shift = (_shift << 1) | (sda ? 1 : 0); _bit++; }
+    }
+
+    void Fall()
+    {
+        if (_phase is Idle or Ignore) { _out = true; return; }
+        var mem = PrgRam;
+        if (_ackClock)
+        {
+            // the ninth clock is over: release SDA, start the next byte
+            _ackClock = false; _out = true; _bit = 0; _shift = 0;
+            if (_phase == Read) { _shift = mem[_address]; _out = (_shift & 0x80) != 0; _bit = 1; }
+            return;
+        }
+        if (_phase == Read)
+        {
+            if (_bit < 8) { _out = (_shift & (0x80 >> _bit)) != 0; _bit++; }
+            else { _out = true; _ackClock = true; _sendingAck = false; _address = (_address + 1) % _eeprom; }
+            return;
+        }
+        if (_bit < 8) return;
+        // a whole byte received: act on it and acknowledge
+        int b = _shift & 0xFF;
+        bool ack = true;
+        switch (_phase)
+        {
+            case Device:
+                if ((b & 0xF0) != 0xA0) { ack = false; _phase = Ignore; }
+                else _phase = (b & 1) != 0 ? Read : Word;
+                break;
+            case Word when _eeprom == 128:
+                _address = (b >> 1) & 0x7F; _phase = (b & 1) != 0 ? Read : Write;
+                break;
+            case Word:
+                _address = b; _phase = Write;
+                break;
+            case Write:
+                mem[_address] = (byte)b;
+                int page = _eeprom == 128 ? 4 : 8; // a write wraps inside its page
+                _address = (_address & ~(page - 1)) | ((_address + 1) & (page - 1));
+                break;
+        }
+        if (ack) { _out = false; _ackClock = true; _sendingAck = true; }
+        else _out = true;
     }
 }
 
