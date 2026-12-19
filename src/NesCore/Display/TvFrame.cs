@@ -28,7 +28,7 @@ public static partial class TvFrame
         TvFrameStyle.WoodConsole => new(0.035f, 0.15f, 0.62f, 0.13f, 0.27f, 0.035f, 0.06f),
         TvFrameStyle.SilverPortable => new(0.035f, 0.10f, 0.42f, 0.20f, 0.12f, 0.04f, 0.06f),
         TvFrameStyle.BlackTv => new(0.035f, 0.075f, 0.075f, 0.075f, 0.20f, 0.04f, 0.035f),
-        _ => new(0.03f, 0.10f, 0.10f, 0.24f, 0.10f, 0f, 0.06f),
+        _ => new(0.03f, 0.10f, 0.10f, 0.48f, 0.50f, 0f, 0.06f),
     };
 
     /// <summary>
