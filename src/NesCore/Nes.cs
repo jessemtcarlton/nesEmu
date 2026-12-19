@@ -75,6 +75,16 @@ public sealed partial class Nes
 
     public bool IsLoaded => Cart != null;
 
+    /// <summary>Takes the cartridge out, leaving the console as before its first load (<see cref="IsLoaded"/> false): a host does
+    /// this when another system's core takes over, so nothing NES-only keeps running on the old game.</summary>
+    public void Eject()
+    {
+        Cart = null;
+        _mapper = null!;
+        Vs = null;
+        HdAudio = null;
+    }
+
     public void LoadCartridge(Cartridge cart)
     {
         Cart = cart;

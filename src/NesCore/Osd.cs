@@ -21,6 +21,22 @@ public readonly record struct OsdInfo(int Frame, int Total, int LagCount, bool L
             return new OsdInfo(movies.Frame, m.Length, nes.LagCount, nes.LagFrame, m.Rerecords, movies.ModeText, pads, padCount, true);
         return new OsdInfo((int)nes.Ppu.FrameCount, -1, nes.LagCount, nes.LagFrame, 0, "", pads, padCount, false);
     }
+
+    /// <summary>Snapshot for any core (the NES's own when it is one): its ports' buttons, the movie's frame and lag counts.
+    /// <paramref name="frameCount"/>: the core's frames since power on, shown when no movie runs.</summary>
+    public static OsdInfo From(Systems.IConsoleCore core, MovieSession movies, long frameCount)
+    {
+        ArgumentNullException.ThrowIfNull(core);
+        ArgumentNullException.ThrowIfNull(movies);
+        if (core is Nes nes) return From(nes, movies);
+        int n = Math.Min(4, core.Input.Ports.Count);
+        uint pads = 0;
+        for (int i = 0; i < n; i++) pads |= (core.GetPortButtons(i) & 0xFF) << (i * 8);
+        var m = movies.Movie;
+        if (movies.Active && m != null)
+            return new OsdInfo(movies.Frame, m.Length, m.LagFrameCount, core.LagFrame, m.Rerecords, movies.ModeText, pads, n, true);
+        return new OsdInfo((int)frameCount, -1, 0, core.LagFrame, 0, "", pads, n, false);
+    }
 }
 
 public enum OsdColor { White, Red, Green, Cyan }

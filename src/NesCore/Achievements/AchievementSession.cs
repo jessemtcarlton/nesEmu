@@ -63,6 +63,8 @@ public sealed class AchievementSession : IDisposable
     // game
     int _generation;
     bool _loading;
+    /// <summary>The system of the game being loaded or played (guarded by _lock).</summary>
+    ConsoleSystem _system;
     string _hash = "";
     RaGameData? _game;
     RaSessionInfo _unlocks = new();
@@ -177,10 +179,35 @@ public sealed class AchievementSession : IDisposable
     public string RichPresence { get { lock (_lock) return _richPresence; } }
     public int PendingSubmissions => _queue.Count;
 
-    /// <summary>Starts loading the achievement set for a ROM image (the file as loaded, header included). Returns at once.</summary>
-    public Task LoadGameAsync(byte[] romFile)
+    /// <summary>RetroAchievements console ids (rcheevos' RC_CONSOLE_* numbers) of the systems BeamRacer runs.</summary>
+    public static uint ConsoleId(ConsoleSystem system) => system switch
     {
-        string hash = rc_hash_nes(romFile);
+        ConsoleSystem.GameBoy => 4,
+        ConsoleSystem.GameBoyColor => 6,
+        _ => RC_CONSOLE_NINTENDO,
+    };
+
+    /// <summary>The game hash RetroAchievements identifies a ROM by: NES and FDS images without their 16-byte header
+    /// (rc_hash_nes); Game Boy and Game Boy Color the MD5 of the whole ROM file (rcheevos hashes those consoles' files whole).</summary>
+    public static string GameHash(byte[] romFile, ConsoleSystem system) =>
+        system is ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor ? rc_hash_buffer(romFile) : rc_hash_nes(romFile);
+
+    /// <summary>Size of the RetroAchievements memory map of a system (the core's <see cref="MemoryKind.Achievements"/> space).</summary>
+    public static uint MemoryMapSize(ConsoleSystem system) => system switch
+    {
+        ConsoleSystem.GameBoy => 0x10000,
+        ConsoleSystem.GameBoyColor => 0x16000,
+        _ => RaNesMemory.Size,
+    };
+
+    /// <summary>Starts loading the achievement set for a NES ROM image (the file as loaded, header included). Returns at once.</summary>
+    public Task LoadGameAsync(byte[] romFile) => LoadGameAsync(romFile, ConsoleSystem.Nes);
+
+    /// <summary>Starts loading the achievement set for a ROM image of <paramref name="system"/> (the file as loaded, unzipped and
+    /// patched). Returns at once.</summary>
+    public Task LoadGameAsync(byte[] romFile, ConsoleSystem system)
+    {
+        string hash = GameHash(romFile, system);
         int gen;
         string? user, token;
         bool hardcore;
@@ -189,6 +216,7 @@ public sealed class AchievementSession : IDisposable
             UnloadLocked();
             gen = ++_generation;
             _hash = hash;
+            _system = system;
             user = User; token = Token; hardcore = _hardcoreEnabled;
             _loading = token != null;
         }
@@ -292,12 +320,14 @@ public sealed class AchievementSession : IDisposable
         if (_game.RichPresencePatch.Length > 0)
             rc_runtime_activate_richpresence(rt, _game.RichPresencePatch);
 
-        // anything reading past $FFFF can never work on the NES (rc_client_validate_addresses)
+        // anything reading past the console's map can never work (rc_client_validate_addresses): $FFFF on the NES and Game Boy,
+        // $15FFF on the Game Boy Color (work RAM banks 2-7 above $FFFF)
+        uint size = MemoryMapSize(_system);
         rc_runtime_validate_addresses(rt, (in rc_runtime_event_t e) =>
         {
             if (e.type == RC_RUNTIME_EVENT_ACHIEVEMENT_DISABLED) _unsupported.Add(e.id);
             else if (e.type == RC_RUNTIME_EVENT_LBOARD_DISABLED) _unsupported.Add(e.id | 0x8000_0000);
-        }, a => a < RaNesMemory.Size);
+        }, a => a < size);
         _runtime = rt;
     }
 
