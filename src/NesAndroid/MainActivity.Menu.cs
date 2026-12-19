@@ -306,6 +306,7 @@ public partial class MainActivity
         _panelRefresh.Clear();
         _sections.Clear();
         bool loaded = _host.IsLoaded;
+        bool nes = !loaded || _host.NesActive; // NES-only settings and tools are left out while a Game Boy game runs
 
         Toggle("Pause while menu is open", () => _pauseInMenu, SetPauseInMenu, () => !_host.NetplayActive);
         Caption(() => _host.NetplayActive ? "Netplay: the game keeps running while the menu is open (pausing one side would stall the other player)." : "");
@@ -316,9 +317,11 @@ public partial class MainActivity
         var pause = PanelButton("Pause", TogglePause, () => _host.IsLoaded, primary: true);
         _panelRefresh.Add(() => pause.Text = _host.UserPaused ? "Resume ▶" : "Pause");
         Row(PanelButton("Reset", () => _host.Reset(), () => _host.IsLoaded), pause, PanelButton("Screenshot", TakeScreenshot, () => _host.IsLoaded));
-        Row(PanelButton("Cheats…", () => { if (!HardcoreBlocked("Cheats")) Leave(OpenCheats)(); }, () => _host.IsLoaded),
-            PanelButton("RAM search…", () => { if (!HardcoreBlocked("RAM search")) Leave(OpenRamSearch)(); }, () => _host.IsLoaded),
-            PanelButton("Lua script…", () => { if (!HardcoreBlocked("Lua scripting")) Leave(ShowLuaDialog)(); }));
+        var ramSearch = PanelButton("RAM search…", () => { if (!HardcoreBlocked("RAM search")) Leave(OpenRamSearch)(); }, () => _host.IsLoaded);
+        if (nes)
+            Row(PanelButton("Cheats…", () => { if (!HardcoreBlocked("Cheats")) Leave(OpenCheats)(); }, () => _host.IsLoaded),
+                ramSearch, PanelButton("Lua script…", () => { if (!HardcoreBlocked("Lua scripting")) Leave(ShowLuaDialog)(); }));
+        else Row(ramSearch);
         BuildPatchRows();
         if (_host.IsFds)
         {
@@ -329,7 +332,7 @@ public partial class MainActivity
         }
         var bios = PanelButton("Set FDS BIOS…", Leave(OpenBiosPicker));
         _panelRefresh.Add(() => bios.Text = _host.HasBios ? "Set FDS BIOS… (set)" : "Set FDS BIOS…");
-        Row(bios);
+        if (nes) Row(bios);
         if (_host.Nes.Vs != null)
             Row(PanelButton("Insert coin (Vs.)", InsertVsCoin), PanelButton("Vs. DIP switches…", Leave(ShowDipDialog)));
         Label("Battery saves");
@@ -357,16 +360,19 @@ public partial class MainActivity
         Caption(GamepadInput.Summary);
         Row(PanelButton("Controllers / remap…", Leave(OpenControllerSetup)));
         var devNames = Enumerable.Range(0, 5).Select(i => DevName((PortDevice)i)).ToArray();
-        Dropdown("Port 1", devNames, () => (int)_host.Nes.InputConfig.Port1, i => SetPortDevice(1, (PortDevice)i), () => !_host.Nes.InputConfig.FourScore);
-        Dropdown("Port 2", devNames, () => (int)_host.Nes.InputConfig.Port2, i => SetPortDevice(2, (PortDevice)i), () => !_host.Nes.InputConfig.FourScore);
-        Caption(() => _host.Nes.InputConfig.FourScore ? "Four Score is plugged into both ports (4 controllers)." : "");
-        Choice("Expansion port", new[] { "None", "Famicom 4-player", "Arkanoid (FC)" }, () => (int)_host.Nes.InputConfig.Expansion, i => SetExpansion((ExpansionDevice)i));
-        Toggle("Four Score (4 players)", () => _host.Nes.InputConfig.FourScore, SetFourScore);
-        Toggle("Auto-select devices from ROM", () => _autoDev, SetAutoDevices);
+        if (nes)
+        {
+            Dropdown("Port 1", devNames, () => (int)_host.Nes.InputConfig.Port1, i => SetPortDevice(1, (PortDevice)i), () => !_host.Nes.InputConfig.FourScore);
+            Dropdown("Port 2", devNames, () => (int)_host.Nes.InputConfig.Port2, i => SetPortDevice(2, (PortDevice)i), () => !_host.Nes.InputConfig.FourScore);
+            Caption(() => _host.Nes.InputConfig.FourScore ? "Four Score is plugged into both ports (4 controllers)." : "");
+            Choice("Expansion port", new[] { "None", "Famicom 4-player", "Arkanoid (FC)" }, () => (int)_host.Nes.InputConfig.Expansion, i => SetExpansion((ExpansionDevice)i));
+            Toggle("Four Score (4 players)", () => _host.Nes.InputConfig.FourScore, SetFourScore);
+            Toggle("Auto-select devices from ROM", () => _autoDev, SetAutoDevices);
+        }
         Stepper("Turbo rate", () => _turboRate + " / s", () => StepTurboRate(-1), () => StepTurboRate(1));
         Choice("Touch d-pad", new[] { "8-way (diagonals)", "4-way" }, () => _controls.FourWay ? 1 : 0, i => SetFourWay(i == 1));
         Toggle("Show turbo buttons", () => _showTurbo, SetShowTurbo);
-        Toggle("Microphone button", () => _micBtn, SetMicButton);
+        if (nes) Toggle("Microphone button", () => _micBtn, SetMicButton);
 
         // ---- Display & palette
         Section("Display & palette");
@@ -375,31 +381,40 @@ public partial class MainActivity
         Toggle("Show FPS", () => _showFps, SetShowFps);
         Toggle("Flash a red mark when the emulation slows down or drops time", () => _host.Slowdown.Enabled, SetSlowdownMark);
         Caption(() => "So far: " + _host.Slowdown.Summary);
-        Toggle("Remove sprite limit (less flicker)", () => _host.RemoveSpriteLimit, SetRemoveSpriteLimit);
-        Toggle("Emulate OAM corruption (accurate sprite glitches)", () => _host.EmulateOamCorruption, SetOamCorruption);
-        Toggle("Use HD pack", () => _host.UseHdPacks, SetHdPacks);
-        Row(PanelButton("Load HD pack (zip)…", Leave(PickHdPack), () => _host.IsLoaded));
-        Caption(() => _host.HdPack is { } hd ? $"HD pack active: {hd.Scale}x, {hd.Pack.Tiles.Count} tiles, {hd.LastRenderMs:0.0} ms/frame" : _host.HdPackStatus ?? "");
-        var palNames = Palettes.Names.Take(Palettes.HasCustom ? Palettes.Custom + 1 : Palettes.Custom).ToArray();
-        Dropdown("Palette", palNames, () => Palettes.ActiveId, SelectPalette);
-        Row(PanelButton("Load .pal file…", Leave(PickPalFile)), PanelButton("NTSC adjust…", Leave(ShowNtscDialog)));
+        if (nes)
+        {
+            Toggle("Remove sprite limit (less flicker)", () => _host.RemoveSpriteLimit, SetRemoveSpriteLimit);
+            Toggle("Emulate OAM corruption (accurate sprite glitches)", () => _host.EmulateOamCorruption, SetOamCorruption);
+            Toggle("Use HD pack", () => _host.UseHdPacks, SetHdPacks);
+            Row(PanelButton("Load HD pack (zip)…", Leave(PickHdPack), () => _host.IsLoaded));
+            Caption(() => _host.HdPack is { } hd ? $"HD pack active: {hd.Scale}x, {hd.Pack.Tiles.Count} tiles, {hd.LastRenderMs:0.0} ms/frame" : _host.HdPackStatus ?? "");
+            var palNames = Palettes.Names.Take(Palettes.HasCustom ? Palettes.Custom + 1 : Palettes.Custom).ToArray();
+            Dropdown("Palette", palNames, () => Palettes.ActiveId, SelectPalette);
+            Row(PanelButton("Load .pal file…", Leave(PickPalFile)), PanelButton("NTSC adjust…", Leave(ShowNtscDialog)));
+        }
+
+        // ---- Game Boy model and boot ROMs (MainActivity.GameBoy.cs)
+        BuildGameBoyRows();
 
         // ---- Console revision (chips of the emulated console; a change power-cycles the game)
-        Section("Console revision");
-        Caption(() => _host.ConsoleSummary());
-        var cpuRevs = ConsoleRevisions.AllCpu;
-        var ppuRevs = ConsoleRevisions.AllPpu;
-        Dropdown("CPU", cpuRevs.Select(ConsoleRevisions.Name).ToArray(), () => Array.IndexOf(cpuRevs, _host.CpuRevisionSetting),
-            i => { _host.CpuRevisionSetting = cpuRevs[i]; SaveConsolePrefs(); }, () => !_host.NetplayActive);
-        Dropdown("PPU", ppuRevs.Select(ConsoleRevisions.Name).ToArray(), () => Array.IndexOf(ppuRevs, _host.PpuRevisionSetting),
-            i => { _host.PpuRevisionSetting = ppuRevs[i]; SaveConsolePrefs(); }, () => !_host.NetplayActive);
-        Caption(() => (_host.CpuRevisionSetting == CpuRevision.Auto ? "" : "CPU: " + ConsoleRevisions.Describe(_host.CpuRevisionSetting) + "\n")
-            + "PPU: " + ConsoleRevisions.Describe(_host.PpuRevisionSetting));
-        NesCore.Region?[] regions = { null, NesCore.Region.Ntsc, NesCore.Region.Pal, NesCore.Region.Dendy };
-        Choice("Region (with Auto revisions)", new[] { "Auto", "NTSC", "PAL", "Dendy" }, () => Array.IndexOf(regions, _host.RegionSetting),
-            i => { _host.RegionSetting = regions[i]; SaveConsolePrefs(); }, () => !_host.NetplayActive);
-        Toggle("Use the game's suggested revisions (Vs. System, Dendy)", () => _host.UseSuggestedRevisions,
-            on => { _host.UseSuggestedRevisions = on; SaveConsolePrefs(); }, () => !_host.NetplayActive);
+        if (nes)
+        {
+            Section("Console revision");
+            Caption(() => _host.ConsoleSummary());
+            var cpuRevs = ConsoleRevisions.AllCpu;
+            var ppuRevs = ConsoleRevisions.AllPpu;
+            Dropdown("CPU", cpuRevs.Select(ConsoleRevisions.Name).ToArray(), () => Array.IndexOf(cpuRevs, _host.CpuRevisionSetting),
+                i => { _host.CpuRevisionSetting = cpuRevs[i]; SaveConsolePrefs(); }, () => !_host.NetplayActive);
+            Dropdown("PPU", ppuRevs.Select(ConsoleRevisions.Name).ToArray(), () => Array.IndexOf(ppuRevs, _host.PpuRevisionSetting),
+                i => { _host.PpuRevisionSetting = ppuRevs[i]; SaveConsolePrefs(); }, () => !_host.NetplayActive);
+            Caption(() => (_host.CpuRevisionSetting == CpuRevision.Auto ? "" : "CPU: " + ConsoleRevisions.Describe(_host.CpuRevisionSetting) + "\n")
+                + "PPU: " + ConsoleRevisions.Describe(_host.PpuRevisionSetting));
+            NesCore.Region?[] regions = { null, NesCore.Region.Ntsc, NesCore.Region.Pal, NesCore.Region.Dendy };
+            Choice("Region (with Auto revisions)", new[] { "Auto", "NTSC", "PAL", "Dendy" }, () => Array.IndexOf(regions, _host.RegionSetting),
+                i => { _host.RegionSetting = regions[i]; SaveConsolePrefs(); }, () => !_host.NetplayActive);
+            Toggle("Use the game's suggested revisions (Vs. System, Dendy)", () => _host.UseSuggestedRevisions,
+                on => { _host.UseSuggestedRevisions = on; SaveConsolePrefs(); }, () => !_host.NetplayActive);
+        }
 
         // ---- Speed & audio
         Section("Speed & audio");
@@ -417,8 +432,11 @@ public partial class MainActivity
         Choice("Frameskip", new[] { "Auto", "0", "1", "2", "3" }, () => _host.FrameSkip + 1, i => SetFrameSkip(i - 1));
         Choice("Run-ahead (frames)", new[] { "Off", "1", "2", "3", "4" }, () => _host.RunAhead, SetRunAhead);
         Caption(() => RunAheadHint);
-        Choice("Reduce slowdown", new[] { "Off", "Adaptive", "+25%", "+50%", "+100%" }, () => (int)_host.ReduceSlowdown, SetReduceSlowdown, perRow: 5);
-        Caption(() => ReduceSlowdownHint);
+        if (nes)
+        {
+            Choice("Reduce slowdown", new[] { "Off", "Adaptive", "+25%", "+50%", "+100%" }, () => (int)_host.ReduceSlowdown, SetReduceSlowdown, perRow: 5);
+            Caption(() => ReduceSlowdownHint);
+        }
         Toggle("Pitch-corrected audio at non-1x speed", () => _host.PitchCorrectAudio, SetPitchAudio);
         Toggle("Run 50 Hz games at 60 Hz", () => _host.Netplay is { Role: NetplayRole.Client } g ? g.Pal60 : _host.Pal60, SetPal60,
             () => _host.Netplay is not { Role: NetplayRole.Client }); // NesCore/Pacing/HostRate.cs
@@ -435,7 +453,7 @@ public partial class MainActivity
         _panelRefresh.Add(() => stop.Text = _host.Movies.Active ? "Stop (" + _host.Movies.Describe() + ")" : "Stop");
         Row(PanelButton("Play (.nesmov / .fm2)…", Leave(PickMovieOpen), () => CanMovie() && !_host.Hardcore), stop);
         Toggle("Read-only playback", () => _movieReadOnly, SetMovieReadOnly);
-        Row(PanelButton("Export last movie as .fm2…", Leave(PickFm2Save), () => _host.Movies.Movie != null && !_host.Movies.Active));
+        if (nes) Row(PanelButton("Export last movie as .fm2…", Leave(PickFm2Save), () => _host.Movies.Movie != null && !_host.Movies.Active));
         var net = PanelButton("Netplay…", Leave(OpenNetplay));
         _panelRefresh.Add(() => net.Text = _host.NetplayActive ? "Netplay… (connected)" : "Netplay…");
         Row(net);
@@ -445,8 +463,11 @@ public partial class MainActivity
         BuildSyncRows();
 
         // ---- Debug
-        Section("Debug");
-        Row(PanelButton("Debugger / viewers…", () => { if (!HardcoreBlocked("The debugger")) Leave(OpenDebug)(); }));
+        if (nes)
+        {
+            Section("Debug");
+            Row(PanelButton("Debugger / viewers…", () => { if (!HardcoreBlocked("The debugger")) Leave(OpenDebug)(); }));
+        }
 
         // ---- About
         Section("About");

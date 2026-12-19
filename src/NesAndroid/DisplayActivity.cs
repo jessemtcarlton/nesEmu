@@ -27,7 +27,8 @@ public static class DisplayPrefs
         c.GetSharedPreferences(Prefs, FileCreationMode.Private)!.Edit()!.PutString(Key, o.Serialize())!.Apply();
 }
 
-/// <summary>Aspect ratio, integer scaling, overscan crop, filter and scanline strength. Every change is saved immediately; MainActivity reloads on resume.</summary>
+/// <summary>Aspect ratio, integer scaling, overscan crop, filter, scanline strength and the monochrome Game Boy colours. Every
+/// change is saved immediately; MainActivity reloads on resume.</summary>
 [Activity(Label = "Display", Theme = "@style/BeamRacer",
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize |
                            ConfigChanges.ScreenLayout | ConfigChanges.KeyboardHidden | ConfigChanges.Keyboard |
@@ -94,6 +95,9 @@ public class DisplayActivity : Activity
         _refresh.Add(() => { scanLabel.Text = "Scanline darkness: " + _o.ScanlineStrength + "%"; if (seek.Progress != _o.ScanlineStrength) seek.Progress = _o.ScanlineStrength; });
         list.AddView(scanLabel);
         list.AddView(seek);
+
+        AddHeader(list, "Game Boy colours");
+        AddChoice(list, new[] { "Greyscale", "Classic green" }, () => (int)_o.GameBoyPalette, i => _o.GameBoyPalette = (GameBoyPalette)i);
 
         AddHeader(list, "Renderer and timing");
         var gl = UiUtil.Btn(this, "");

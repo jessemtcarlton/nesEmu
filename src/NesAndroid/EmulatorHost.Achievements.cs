@@ -17,10 +17,10 @@ public sealed unsafe partial class EmulatorHost
             // hardcore switched on mid-game: start over (and drop the rewind history / movie with it)
             lock (EmuLock)
             {
-                if (!Nes.IsLoaded) return;
+                if (!_core.IsLoaded) return;
                 StopMovieLocked();
                 Lua.Stop();
-                Nes.PowerOn();
+                _core.PowerOn();
                 ResetRewind();
                 session.Reset();
                 _redraw = true;
@@ -45,7 +45,7 @@ public sealed unsafe partial class EmulatorHost
     {
         var a = Achievements;
         if (a == null || Movies.Mode == MovieMode.Playing) return; // replayed input unlocks nothing
-        a.DoFrame(Nes);
+        a.DoFrame(_core);
     }
 
     void AchievementsRomLoaded(byte[]? image)
@@ -53,6 +53,6 @@ public sealed unsafe partial class EmulatorHost
         var a = Achievements;
         if (a == null) return;
         if (image == null) { a.UnloadGame(); return; }
-        _ = a.LoadGameAsync(image);
+        _ = a.LoadGameAsync(image, _core.System);
     }
 }

@@ -22,6 +22,13 @@ public sealed unsafe partial class EmulatorHost
         if (Nsf != null) Nsf.TrackChanged += () => NsfStateChanged?.Invoke();
     }
 
+    /// <summary>A Game Boy game replaces an NSF (EmuLock).</summary>
+    void NsfLeave()
+    {
+        Nsf?.StopScan();
+        Nsf = null;
+    }
+
     /// <summary>After each emulated frame (under EmuLock): fade / end of track / auto-advance; stops at the end of the list.</summary>
     void NsfTick()
     {

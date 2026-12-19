@@ -4,6 +4,7 @@ using Android.Graphics;
 using Android.Views;
 using Android.Views.InputMethods;
 using NesCore.Library;
+using NesCore.Systems;
 using System.Globalization;
 
 namespace NesAndroid;
@@ -50,8 +51,10 @@ public class LibraryActivity : Activity
     ListView _list = null!;
     TextView _empty = null!;
     EditText _search = null!;
-    LinearLayout _catRow = null!, _regionRow = null!;
-    View _chips = null!;
+    LinearLayout _catRow = null!, _regionRow = null!, _systemRow = null!;
+    View _chips = null!, _systems = null!;
+    /// <summary>System filter (null = all), shown when the library holds games of more than one system.</summary>
+    ConsoleSystem? _system;
     RowAdapter _adapter = null!;
     CancellationTokenSource? _cts;
     bool _destroyed;
@@ -64,6 +67,8 @@ public class LibraryActivity : Activity
         var prefs = GetSharedPreferences(PrefsName, FileCreationMode.Private)!;
         _category = prefs.GetString("category", "Games") ?? "Games";
         _region = (RegionGroup)prefs.GetInt("region", 0);
+        int sys = prefs.GetInt("system", -1);
+        _system = sys < 0 ? null : (ConsoleSystem)sys;
         float d = Resources!.DisplayMetrics!.Density;
         int p8 = (int)(8 * d);
         var frame = new FrameLayout(this);
@@ -126,6 +131,13 @@ public class LibraryActivity : Activity
         _chips = chips;
         _chips.Visibility = ViewStates.Gone;
         root.AddView(chips);
+        // system chips (NES / Game Boy / Game Boy Color), for indexed and scanned folders alike
+        _systemRow = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
+        var sysScroll = new HorizontalScrollView(this) { HorizontalScrollBarEnabled = false };
+        sysScroll.AddView(_systemRow);
+        _systems = sysScroll;
+        _systems.Visibility = ViewStates.Gone;
+        root.AddView(sysScroll, new LinearLayout.LayoutParams(-1, -2) { BottomMargin = p8 / 2 });
 
         _empty = UiUtil.Label(this, 14);
         _empty.SetTextColor(UiUtil.Dim);
@@ -153,7 +165,7 @@ public class LibraryActivity : Activity
     protected override void OnPause()
     {
         _cts?.Cancel();
-        GetSharedPreferences(PrefsName, FileCreationMode.Private)!.Edit()!.PutString("category", _category)!.PutInt("region", (int)_region)!.Apply();
+        GetSharedPreferences(PrefsName, FileCreationMode.Private)!.Edit()!.PutString("category", _category)!.PutInt("region", (int)_region)!.PutInt("system", _system is { } s ? (int)s : -1)!.Apply();
         base.OnPause();
     }
 
@@ -264,6 +276,27 @@ public class LibraryActivity : Activity
         return t;
     }
 
+    /// <summary>The console a library entry is for: its index entry's, else by its file name (zips count as NES until opened).</summary>
+    static ConsoleSystem SystemOf(LibEntry e) => e.Rom?.System ?? RomFiles.SystemOfName(e.Name) ?? ConsoleSystem.Nes;
+
+    /// <summary>The system chips: only when the library has games of more than one system (or a filter is set).</summary>
+    void BuildSystemChips()
+    {
+        _systemRow.RemoveAllViews();
+        var counts = new Dictionary<ConsoleSystem, int>();
+        void Count(LibEntry e) { var s = SystemOf(e); counts[s] = counts.GetValueOrDefault(s) + 1; }
+        foreach (var f in _indexed.Values) foreach (var g in f.Games) Count(g);
+        foreach (var sc in _scans.Values) if (sc != null) foreach (var g in sc) Count(g);
+        if (counts.Count < 2 && _system == null) { _systems.Visibility = ViewStates.Gone; return; }
+        _systems.Visibility = ViewStates.Visible;
+        _systemRow.AddView(Chip("All systems", _system == null, () => { _system = null; Rebuild(); }));
+        foreach (var s in new[] { ConsoleSystem.Nes, ConsoleSystem.GameBoy, ConsoleSystem.GameBoyColor })
+        {
+            var sys = s;
+            _systemRow.AddView(Chip(ConsoleSystems.Name(s) + " " + counts.GetValueOrDefault(s), _system == s, () => { _system = sys; Rebuild(); }));
+        }
+    }
+
     void BuildChips()
     {
         _catRow.RemoveAllViews();
@@ -333,7 +366,9 @@ public class LibraryActivity : Activity
         _playedByKey.Clear();
         foreach (var r in _recent) if (r.Key != null && r.LastPlayed > _playedByKey.GetValueOrDefault(r.Key)) _playedByKey[r.Key] = r.LastPlayed;
         var words = RomIndex.SearchWords(_search.Text ?? "");
-        bool Match(LibEntry e) => e.Patch != null ? MatchPatched(e, words) : words.Length == 0 || (e.Rom != null ? RomIndex.Matches(e.Rom, words) : RomIndex.MatchesText(e.Name, words));
+        BuildSystemChips();
+        bool Match(LibEntry e) => (_system == null || SystemOf(e) == _system) &&
+            (e.Patch != null ? MatchPatched(e, words) : words.Length == 0 || (e.Rom != null ? RomIndex.Matches(e.Rom, words) : RomIndex.MatchesText(e.Name, words)));
 
         // patched games: built against the base ROMs found in the folders
         var baseByUri = new Dictionary<string, LibEntry>();
@@ -378,7 +413,7 @@ public class LibraryActivity : Activity
             {
                 var byRom = new Dictionary<RomEntry, LibEntry>(idx.Games.Count);
                 foreach (var g in idx.Games) byRom[g.Rom!] = g;
-                var q = new LibraryQuery { Text = _search.Text ?? "", Category = _category.Length == 0 ? null : _category, Regions = _region };
+                var q = new LibraryQuery { Text = _search.Text ?? "", Category = _category.Length == 0 ? null : _category, Regions = _region, System = _system };
                 var shown = idx.Index.Query(q).Where(byRom.ContainsKey).Select(r => byRom[r]).ToList();
                 string what = (_category.Length == 0 ? "all" : RomIndex.CategoryLabel(_category)) + (_region != RegionGroup.None ? ", " + RomIndex.RegionLabel(_region) : "");
                 _rows.Add(new Row { Header = $"{name} · {what} ({shown.Count} of {idx.Games.Count})" + (idx.Missing > 0 ? $" · {idx.Missing} files from index.csv not found" : "") +
@@ -741,6 +776,7 @@ public class LibraryActivity : Activity
             vh.Name.Text = (a.IsFav(e) ? "★ " : "") + e.Title + (e.Patch != null ? "  Patched: " + e.Patch.PatchFile : e.Rom != null && e.Rom.Tags.Length > 0 ? "  " + e.Rom.Tags : "");
             view.Alpha = e.Problem != null ? 0.45f : 1f;
             var parts = new List<string>();
+            if (SystemOf(e) is var sys && sys != ConsoleSystem.Nes) parts.Add(ConsoleSystems.Name(sys)); // NES rows stay as they were
             if (e.Rom != null)
             {
                 parts.Add(e.Rom.CategoryLabel);

@@ -190,6 +190,7 @@ public partial class MainActivity : Activity
         _host.Nes.Ppu.RemoveSpriteLimit = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefNoSpriteLimit, false);
         _host.Nes.Ppu.EmulateOamCorruption = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefOamCorruption, false);
         LoadConsolePrefs();
+        LoadGameBoyPrefs(); // MainActivity.GameBoy.cs
         _host.ApplyDisplay(DisplayPrefs.Load(this));
         _host.Error += msg => RunOnUiThread(() => Toast.MakeText(this, msg, ToastLength.Long)!.Show());
         InitAchievements();
@@ -551,10 +552,9 @@ public partial class MainActivity : Activity
             var px = _host.GrabHdFrame(out int sw, out int sh); // HD pack picture at its own resolution
             if (px == null)
             {
-                px = _host.GrabFrame();
+                px = _host.GrabFrame(out sw, out sh); // the console's picture: 256x240 (NES), 160x144 (Game Boy)
                 if (px == null) { Toast.MakeText(this, "No ROM loaded", ToastLength.Short)!.Show(); return; }
-                sw = NesCore.Ppu.Width; sh = NesCore.Ppu.Height;
-                px = _host.AddLuaOverlay(px, ref sw, ref sh); // Lua overlay (if a script is drawing) burned in at 4x
+                if (_host.NesActive) px = _host.AddLuaOverlay(px, ref sw, ref sh); // Lua overlay (if a script is drawing) burned in at 4x
             }
             string where = ScreenshotSaver.Save(this, px, sw, sh, _host.SaveBase ?? "nes");
             Toast.MakeText(this, "Screenshot saved: " + where, ToastLength.Long)!.Show();
@@ -605,6 +605,7 @@ public partial class MainActivity : Activity
         base.OnActivityResult(requestCode, resultCode, data);
         if (HandlePaletteResult(requestCode, resultCode, data)) return;
         if (HandleHdPackResult(requestCode, resultCode, data)) return;
+        if (HandleBootRomResult(requestCode, resultCode, data)) return;
         if (HandleMovieResult(requestCode, resultCode, data)) return;
         if (HandleLuaResult(requestCode, resultCode, data)) return;
         if (BatteryTransfer.HandleResult(this, _host, requestCode, resultCode, data)) return;

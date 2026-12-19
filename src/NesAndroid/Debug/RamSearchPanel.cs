@@ -36,7 +36,8 @@ public sealed class RamSearchPanel : DebugPanel
 
     // survives DebugActivity re-creation; reset when the cartridge changes
     static RamSearch? _search;
-    static Cartridge? _searchCart;
+    /// <summary>The cartridge (NES or Game Boy) the search was made for.</summary>
+    static object? _searchCart;
 
     readonly Context _ctx;
     readonly EmulatorHost _host;
@@ -199,8 +200,8 @@ public sealed class RamSearchPanel : DebugPanel
         if (!ParseValues(fmt, c, out long v1, out long v2)) return;
         lock (_host.EmuLock)
         {
-            _search = RamSearch.ForNes(_host.Nes, _prg.Checked);
-            _searchCart = _host.Nes.Cart;
+            _search = _host.NesActive ? RamSearch.ForNes(_host.Nes, _prg.Checked) : RamSearch.ForCore(_host.Core); // Game Boy: work, high and cartridge RAM
+            _searchCart = Game;
             _search.FirstScan(fmt, c, v1, v2);
             _snap = _search.Capture();
         }
@@ -265,7 +266,7 @@ public sealed class RamSearchPanel : DebugPanel
         box.SetPadding((int)(16 * d), (int)(8 * d), (int)(16 * d), 0);
         var val = new EditText(_ctx) { Hint = $"New value ({e.Format})", Typeface = Typeface.Monospace };
         val.SetSingleLine(true);
-        long cur; lock (_host.EmuLock) cur = WatchList.Read(_host.Nes, e);
+        long cur; lock (_host.EmuLock) cur = WatchList.Read(_host.Core, e);
         val.Text = e.Format.Format(cur, e.Hex);
         var desc = new EditText(_ctx) { Hint = "Description" };
         desc.SetSingleLine(true); desc.Text = e.Description;
@@ -274,6 +275,7 @@ public sealed class RamSearchPanel : DebugPanel
         cheat.Click += (_, _) =>
         {
             int n;
+            if (!_host.NesActive) { Toast("Cheat codes are for NES games only"); return; }
             lock (_host.EmuLock) n = _host.Nes.Watch.ExportCheats(_host.Nes, e);
             _host.CheatsChanged();
             Toast(n == 0 ? "Only RAM / PRG-RAM addresses can become cheats" : $"Added {n} RAM cheat code(s) (Game > Cheats)");
@@ -287,7 +289,7 @@ public sealed class RamSearchPanel : DebugPanel
                 e.Description = (desc.Text ?? "").Trim();
                 e.Hex = hex.Checked;
                 if (e.Format.TryParse(val.Text ?? "", e.Hex, out long v))
-                    lock (_host.EmuLock) { WatchList.Poke(_host.Nes, e, v); if (e.Frozen) e.FrozenValue = v; }
+                    lock (_host.EmuLock) { WatchList.Poke(_host.Core, e, v); if (e.Frozen) e.FrozenValue = v; }
                 else Toast("Invalid value");
                 _host.WatchChanged(); _watchSig = "";
             })!
@@ -301,12 +303,15 @@ public sealed class RamSearchPanel : DebugPanel
     }
 
     // ------------------------------------------------------------------ DebugPanel
+    /// <summary>The running game's cartridge, whichever console runs it.</summary>
+    object? Game => _host.NesActive ? _host.Nes.Cart : _host.Gb.Cart;
+
     public override void Capture(Nes nes)
     {
-        if (_search != null && _searchCart != nes.Cart) { _search = null; _searchCart = null; }
+        if (_search != null && _searchCart != Game) { _search = null; _searchCart = null; }
         _snap = _search is { Active: true } ? _search.Capture() : Array.Empty<byte>();
         _watchValues.Clear();
-        foreach (var e in nes.Watch.Items) _watchValues.Add((e, WatchList.Read(nes, e)));
+        foreach (var e in nes.Watch.Items) _watchValues.Add((e, WatchList.Read(_host.Core, e)));
     }
 
     public override void Render()
@@ -385,7 +390,7 @@ public sealed class RamSearchPanel : DebugPanel
             var cb = new CheckBox(ctx) { Checked = e.Frozen, Focusable = false, FocusableInTouchMode = false };
             cb.Click += (_, _) =>
             {
-                lock (_p._host.EmuLock) _p._host.Nes.Watch.SetFrozen(_p._host.Nes, e, cb.Checked);
+                lock (_p._host.EmuLock) _p._host.Nes.Watch.SetFrozen(_p._host.Core, e, cb.Checked);
                 _p._host.WatchChanged();
                 _p._watchSig = "";
             };

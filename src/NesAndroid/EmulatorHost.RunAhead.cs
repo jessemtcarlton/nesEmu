@@ -15,7 +15,7 @@ public sealed partial class EmulatorHost
     bool RunHostFrame(bool netplay, int speed)
     {
         BlockExtraTime(); // EmulatorHost.ReduceSlowdown.cs
-        int ahead = netplay || speed == 0 || speed > 100 || Nes.Debugger != null || Nsf != null ? 0 : Math.Clamp(RunAhead, 0, 4);
-        return Nes.RunFrameAhead(ahead);
+        int ahead = netplay || speed == 0 || speed > 100 || NesDebugger != null || Nsf != null ? 0 : Math.Clamp(RunAhead, 0, 4);
+        return NesActive ? Nes.RunFrameAhead(ahead) : NesCore.Systems.RunAhead.RunFrame(_core, ahead, _aheadState);
     }
 }
