@@ -20,7 +20,7 @@ static class TvFrameTest
         Console.WriteLine((ok ? "  ok   " : "  FAIL ") + what);
     }
 
-    static readonly (int W, int H)[] Sizes = [(1280, 720), (1920, 1080), (2560, 1440), (1080, 2400), (800, 600)];
+    static readonly (int W, int H)[] Sizes = [(1280, 720), (1920, 1080), (2560, 1440), (1080, 2400), (800, 600), (3440, 1440)];
 
     public static int Run(string[] a)
     {
@@ -35,9 +35,27 @@ static class TvFrameTest
         Check(DisplayOptions.Parse(so.Serialize(), new DisplayOptions()).TvFrame == TvFrameStyle.Arcade, "TvFrame survives Serialize/Parse");
         Check(new DisplayOptions().TvFrame == TvFrameStyle.None, "default is no frame");
         Check(new DisplayOptions { TvFrame = (TvFrameStyle)99 }.Normalize().TvFrame == TvFrameStyle.None, "unknown style normalizes to None");
-        Check(new DisplayOptions { Filter = FilterMode.Nearest, TvFrame = TvFrameStyle.BlackTv }.ActiveTvFrame == TvFrameStyle.None, "no frame unless the CRT filter is on");
-        var plain = new DisplayOptions { Filter = FilterMode.Scanlines, TvFrame = TvFrameStyle.BlackTv };
-        Check(DisplayGeometry.ComputeDestRect(plain, 1280, 720) == DisplayGeometry.FitRect(plain, 1280, 720), "other filters: picture placement unchanged");
+        Check(DisplayOptions.Parse(new DisplayOptions { TvGlass = false }.Serialize(), new DisplayOptions()).TvGlass == false && new DisplayOptions().TvGlass
+              && DisplayOptions.Parse("a=1;f=3;v=2", new DisplayOptions()).TvGlass, "glass on by default (also for settings saved before it), off survives Serialize/Parse");
+        foreach (var fm in Enum.GetValues<FilterMode>())
+        {
+            var fo = new DisplayOptions { Filter = fm, TvFrame = TvFrameStyle.BlackTv };
+            var fl = TvFrame.Layout(fo.ActiveTvFrame, fo, 1280, 720);
+            bool curved = fm == FilterMode.Crt;
+            Check(fo.ActiveTvFrame == TvFrameStyle.BlackTv && fl.Valid && DisplayGeometry.ComputeDestRect(fo, 1280, 720) == fl.Picture
+                  && fl.Warp == (curved ? DisplayGeometry.CrtWarpAmount : 0),
+                  $"{fm}: frame shown, picture in its opening, opening {(curved ? "curved like the CRT warp" : "flat like the picture")}");
+        }
+        var flatCrt = new DisplayOptions { Filter = FilterMode.Crt, CrtCurvature = false, TvFrame = TvFrameStyle.Arcade };
+        Check(TvFrame.Layout(flatCrt.TvFrame, flatCrt, 1280, 720).Warp == 0, "CRT without curvature: flat opening");
+        var plain = new DisplayOptions { Filter = FilterMode.Scanlines };
+        Check(DisplayGeometry.ComputeDestRect(plain, 1280, 720) == DisplayGeometry.FitRect(plain, 1280, 720), "no frame: picture placement unchanged");
+        Check(DisplayGeometry.CrtMaskOf(new DisplayOptions { Filter = FilterMode.Crt }) == CrtMask.ApertureGrille
+              && DisplayGeometry.CrtMaskOf(new DisplayOptions { TvFrame = TvFrameStyle.WoodConsole }) == CrtMask.ShadowMask
+              && DisplayGeometry.CrtMaskOf(new DisplayOptions { TvFrame = TvFrameStyle.SilverPortable }) == CrtMask.SlotMask
+              && DisplayGeometry.CrtMaskOf(new DisplayOptions { TvFrame = TvFrameStyle.BlackTv }) == CrtMask.ApertureGrille
+              && DisplayGeometry.CrtMaskOf(new DisplayOptions { TvFrame = TvFrameStyle.Arcade }) == CrtMask.ShadowMask,
+              "phosphor mask: aperture grille without a frame, else the set's (shadow, slot, grille, shadow)");
 
         // warm-up (JIT, thread pool) so the timings below are what a resize costs in a running app
         foreach (var style in styles) new TvFrameCache().Update(new DisplayOptions { Filter = FilterMode.Crt, TvFrame = style }, 640, 480);
@@ -89,7 +107,10 @@ static class TvFrameTest
             c2.Update(opt, 1300, 720);
             Check(c2.Version != v1, "resize regenerates the image");
             var o2 = opt.Clone(); o2.Filter = FilterMode.Nearest;
-            Check(!c2.Update(o2, 1300, 720), "switching away from CRT hides the frame");
+            Check(c2.Update(o2, 1300, 720) && c2.Version != v1, "another filter keeps the frame (flat opening: a new image)");
+            o2.TvFrame = TvFrameStyle.None;
+            Check(!c2.Update(o2, 1300, 720), "style None hides the frame");
+            CheckGlassOff(opt);
             CheckBaker(opt);
             CheckParts(style);
         }
@@ -111,7 +132,7 @@ static class TvFrameTest
     /// </summary>
     static void CheckParts(TvFrameStyle style)
     {
-        (int W, int H)[] sizes = [.. Sizes, (640, 480), (3440, 1440), (2400, 1080), (1080, 1920), (720, 1600), (1600, 600), (900, 1200), (420, 320), (5120, 1440)];
+        (int W, int H)[] sizes = [.. Sizes, (640, 480), (2400, 1080), (1080, 1920), (720, 1600), (1600, 600), (900, 1200), (420, 320), (5120, 1440)];
         int layouts = 0, problems = 0;
         var seen = new HashSet<string>();
         foreach (var aspect in new[] { AspectMode.Ntsc87, AspectMode.Stretch43, AspectMode.Square })
@@ -197,8 +218,34 @@ static class TvFrameTest
         var r = Await(rgba, opt, 1080, 2400);
         Check(r != null && prepared == 1 && r.Pixels.Length == 0 && (string?)r.HostData == "ok" && r.Regions.SequenceEqual(cache.Regions),
               $"{tag}: R,G,B,A order, prepare step runs before publishing, pixels dropped after it");
-        var none = opt.Clone(); none.Filter = FilterMode.Nearest;
-        Check(b.Get(none, 1080, 2400) == null && !b.Layout.Valid, $"{tag}: no frame without the CRT filter");
+        var none = opt.Clone(); none.TvFrame = TvFrameStyle.None;
+        Check(b.Get(none, 1080, 2400) == null && !b.Layout.Valid, $"{tag}: no frame for style None");
+    }
+
+    /// <summary>Glass off: the picture's pixels are untouched (fully transparent over the whole lit picture, corners inset by
+    /// the rounding), the rim and tube border stay, and fewer tiles need blending than with the glass.</summary>
+    static void CheckGlassOff(DisplayOptions opt)
+    {
+        const int w = 1280, h = 720;
+        var on = new TvFrameCache(); on.Update(opt, w, h);
+        var o = opt.Clone(); o.TvGlass = false;
+        var off = new TvFrameCache(); off.Update(o, w, h);
+        var p = off.Layout.Picture;
+        int r = (int)Math.Ceiling(off.Layout.Unit * 0.1);
+        long touched = 0, rim = 0;
+        for (int y = p.Y + 2; y < p.Bottom - 2; y++)
+            for (int x = p.X + 2; x < p.Right - 2; x++)
+            {
+                bool corner = (x < p.X + r || x >= p.Right - r) && (y < p.Y + r || y >= p.Bottom - r);
+                bool edge = x < p.X + r / 3 || x >= p.Right - r / 3 || y < p.Y + r / 3 || y >= p.Bottom - r / 3; // the warp's bend
+                if (!corner && !edge && off.Pixels[y * w + x] >> 24 != 0) touched++;
+            }
+        var op = off.Layout.Opening;
+        for (int x = op.X; x < op.Right; x++) if (off.Pixels[(op.Y + 1) * w + x] >> 24 != 0) rim++;
+        static long Blended(TvFrameCache c) => c.Regions.Where(q => !q.Opaque).Sum(q => (long)q.Rect.W * q.Rect.H);
+        long bOn = Blended(on), bOff = Blended(off);
+        Check(touched == 0 && rim > op.W / 2 && bOff < bOn && off.Version != on.Version,
+              $"glass off: picture untouched ({touched} px), rim kept, blended area {bOff * 100 / Math.Max(1, bOn)}% of the glass's");
     }
 
     static void CheckLayout(DisplayOptions o, int w, int h)

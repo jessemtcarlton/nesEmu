@@ -5,8 +5,15 @@ namespace NesCore.Display;
 public enum AspectMode { Square = 0, Ntsc87 = 1, Stretch43 = 2 }
 /// <summary>Picture filter. SharpBilinear (integer prescale + bilinear) is drawn by the GPU renderers; CPU paths approximate it.</summary>
 public enum FilterMode { Nearest = 0, Smooth = 1, Scanlines = 2, Crt = 3, Ntsc = 4, SharpBilinear = 5 }
-/// <summary>Retro TV set drawn around the picture when the CRT filter is on (see <see cref="TvFrame"/>).</summary>
+/// <summary>Retro TV set drawn around the picture, with any filter (see <see cref="TvFrame"/>).</summary>
 public enum TvFrameStyle { None = 0, WoodConsole = 1, SilverPortable = 2, BlackTv = 3, Arcade = 4 }
+/// <summary>
+/// Phosphor mask of the CRT filter. A TV frame picks the one its set would have had (<see cref="DisplayGeometry.CrtMaskOf"/>);
+/// without a frame it is the aperture grille. The values are the shader's mask parameter.
+/// </summary>
+public enum CrtMask { ApertureGrille = 0, SlotMask = 1, ShadowMask = 2 }
+/// <summary>The CRT filter's mask setting: Auto follows the TV frame's era (<see cref="DisplayGeometry.CrtMaskOf"/>), the others force one.</summary>
+public enum CrtMaskChoice { Auto = 0, ApertureGrille = 1, SlotMask = 2, ShadowMask = 3, None = 4 }
 
 /// <summary>User-facing display settings (shared by desktop and Android). Treat instances as immutable once handed to a renderer: Clone, edit, replace.</summary>
 public sealed class DisplayOptions
@@ -14,14 +21,23 @@ public sealed class DisplayOptions
     public AspectMode Aspect { get; set; } = AspectMode.Square;
     public bool IntegerScaling { get; set; } = true;
     public FilterMode Filter { get; set; } = FilterMode.Nearest;
-    /// <summary>Darkness of the darkest part of a scanline, percent 0..100.</summary>
+    /// <summary>Darkness of the darkest part of a scanline, percent 0..100 (Scanlines and CRT filters; 0 = no scanlines).</summary>
     public int ScanlineStrength { get; set; } = 40;
+    /// <summary>CRT filter: the glow around bright pixels, percent 0..100 (0 = none; the default 50 is the original look).</summary>
+    public int CrtBloom { get; set; } = 50;
+    /// <summary>CRT filter: strength of the phosphor mask, percent 0..100 (0 = none; the default 100 is the original look).</summary>
+    public int CrtMaskStrength { get; set; } = 100;
+    /// <summary>CRT filter: which phosphor mask (Auto = the TV frame's era, the aperture grille without a frame).</summary>
+    public CrtMaskChoice CrtMaskType { get; set; } = CrtMaskChoice.Auto;
     /// <summary>NTSC filter: blend the two alternating carrier phases as a CRT viewer perceives them (off = single raw field, stronger dot crawl).</summary>
     public bool NtscMergeFields { get; set; } = true;
     /// <summary>CRT filter: barrel curvature of the tube (GPU renderers only; pointer aiming follows it, see <see cref="DisplayGeometry.ViewToNes"/>).</summary>
     public bool CrtCurvature { get; set; } = true;
-    /// <summary>CRT filter: the TV set drawn around the picture (<see cref="TvFrameStyle.None"/> = picture only). Ignored by every other filter.</summary>
+    /// <summary>The TV set drawn around the picture (<see cref="TvFrameStyle.None"/> = picture only), with any filter.</summary>
     public TvFrameStyle TvFrame { get; set; } = TvFrameStyle.None;
+    /// <summary>TV frame: the glass over the picture (reflections, the inner shadow along the rim). Off = the picture's pixels
+    /// untouched inside the opening; the rim around it stays.</summary>
+    public bool TvGlass { get; set; } = true;
     public int CropTop { get; set; }
     public int CropBottom { get; set; }
     public int CropLeft { get; set; }
@@ -37,7 +53,10 @@ public sealed class DisplayOptions
         Aspect = Enum.IsDefined(Aspect) ? Aspect : AspectMode.Square;
         Filter = Enum.IsDefined(Filter) ? Filter : FilterMode.Nearest;
         TvFrame = Enum.IsDefined(TvFrame) ? TvFrame : TvFrameStyle.None;
+        CrtMaskType = Enum.IsDefined(CrtMaskType) ? CrtMaskType : CrtMaskChoice.Auto;
         ScanlineStrength = Math.Clamp(ScanlineStrength, 0, 100);
+        CrtBloom = Math.Clamp(CrtBloom, 0, 100);
+        CrtMaskStrength = Math.Clamp(CrtMaskStrength, 0, 100);
         CropTop = Math.Clamp(CropTop, 0, MaxCrop); CropBottom = Math.Clamp(CropBottom, 0, MaxCrop);
         CropLeft = Math.Clamp(CropLeft, 0, MaxCrop); CropRight = Math.Clamp(CropRight, 0, MaxCrop);
         return this;
@@ -46,12 +65,12 @@ public sealed class DisplayOptions
     public int CroppedWidth => Ppu.Width - CropLeft - CropRight;
     public int CroppedHeight => Ppu.Height - CropTop - CropBottom;
 
-    /// <summary>The TV frame actually drawn: <see cref="TvFrame"/> while the CRT filter is selected, otherwise none.</summary>
-    public TvFrameStyle ActiveTvFrame => Filter == FilterMode.Crt ? TvFrame : TvFrameStyle.None;
+    /// <summary>The TV frame drawn: <see cref="TvFrame"/>, whatever the filter (renderers ask this one).</summary>
+    public TvFrameStyle ActiveTvFrame => TvFrame;
 
     /// <summary>Compact "key=value;..." form (Android SharedPreferences).</summary>
     public string Serialize() => string.Create(CultureInfo.InvariantCulture,
-        $"a={(int)Aspect};i={(IntegerScaling ? 1 : 0)};f={(int)Filter};s={ScanlineStrength};t={CropTop};b={CropBottom};l={CropLeft};r={CropRight};m={(NtscMergeFields ? 1 : 0)};c={(CrtCurvature ? 1 : 0)};v={(int)TvFrame}");
+        $"a={(int)Aspect};i={(IntegerScaling ? 1 : 0)};f={(int)Filter};s={ScanlineStrength};t={CropTop};b={CropBottom};l={CropLeft};r={CropRight};m={(NtscMergeFields ? 1 : 0)};c={(CrtCurvature ? 1 : 0)};v={(int)TvFrame};g={(TvGlass ? 1 : 0)};cb={CrtBloom};cm={CrtMaskStrength};ct={(int)CrtMaskType}");
 
     public static DisplayOptions Parse(string? s, DisplayOptions defaults)
     {
@@ -74,6 +93,10 @@ public sealed class DisplayOptions
                 case "m": o.NtscMergeFields = v != 0; break;
                 case "c": o.CrtCurvature = v != 0; break;
                 case "v": o.TvFrame = (TvFrameStyle)v; break;
+                case "g": o.TvGlass = v != 0; break;
+                case "cb": o.CrtBloom = v; break;
+                case "cm": o.CrtMaskStrength = v; break;
+                case "ct": o.CrtMaskType = (CrtMaskChoice)v; break;
             }
         }
         return o.Normalize();
@@ -136,7 +159,7 @@ public static class DisplayGeometry
         double u = (vx - r.X) / r.W, v = (vy - r.Y) / r.H;
         if (crtWarp)
         {
-            (u, v) = CrtWarp(u, v, 1.0);
+            (u, v) = CrtWarp(u, v, CrtWarpAmount);
             if (u < 0 || v < 0 || u >= 1 || v >= 1) return false;
         }
         nx = o.CropLeft + Math.Min(o.CroppedWidth - 1, (int)(u * o.CroppedWidth));
@@ -148,7 +171,38 @@ public static class DisplayGeometry
     public static (double U, double V) CrtWarp(double u, double v, double amount)
     {
         double x = u * 2 - 1, y = v * 2 - 1;
-        double wx = x * (1 + y * y * 0.031 * amount), wy = y * (1 + x * x * 0.041 * amount);
+        double wx = x * (1 + y * y * WarpX * amount), wy = y * (1 + x * x * WarpY * amount);
         return (wx * 0.5 + 0.5, wy * 0.5 + 0.5);
     }
+
+    /// <summary>The warp's strength along x (times y squared) and y (times x squared): WARP_X / WARP_Y in filters.fxh.</summary>
+    public const double WarpX = 0.031, WarpY = 0.041;
+
+    /// <summary>The curvature the renderers draw the curved CRT picture with (the shader's uParams.y). A TV frame's screen
+    /// opening follows the same curve (<see cref="TvFrameLayout.Warp"/>).</summary>
+    public const float CrtWarpAmount = 1f;
+
+    /// <summary>True when the picture is drawn curved: the CRT filter with curvature on (GPU renderers).</summary>
+    public static bool Curved(DisplayOptions o) => o.Filter == FilterMode.Crt && o.CrtCurvature;
+
+    /// <summary>
+    /// The CRT filter's phosphor mask: the one chosen, or for Auto the one of the TV frame's era (70s console: delta-gun shadow
+    /// mask; 80s portable: in-line slot mask; 90s TV: Trinitron-style aperture grille; arcade monitor: shadow mask), the
+    /// aperture grille without a frame.
+    /// </summary>
+    public static CrtMask CrtMaskOf(DisplayOptions o) => o.CrtMaskType switch
+    {
+        CrtMaskChoice.ApertureGrille => CrtMask.ApertureGrille,
+        CrtMaskChoice.SlotMask => CrtMask.SlotMask,
+        CrtMaskChoice.ShadowMask => CrtMask.ShadowMask,
+        _ => o.ActiveTvFrame switch
+        {
+            TvFrameStyle.WoodConsole or TvFrameStyle.Arcade => CrtMask.ShadowMask,
+            TvFrameStyle.SilverPortable => CrtMask.SlotMask,
+            _ => CrtMask.ApertureGrille,
+        },
+    };
+
+    /// <summary>The mask's strength 0..1 (0 for the None choice).</summary>
+    public static float CrtMaskAmount(DisplayOptions o) => o.CrtMaskType == CrtMaskChoice.None ? 0 : o.CrtMaskStrength / 100f;
 }

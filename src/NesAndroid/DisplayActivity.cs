@@ -75,9 +75,13 @@ public class DisplayActivity : Activity
         curve.Click += (_, _) => { _o.CrtCurvature = !_o.CrtCurvature; Changed(); };
         _refresh.Add(() => curve.Text = "CRT: curved screen (OpenGL): " + (_o.CrtCurvature ? "ON" : "off"));
         list.AddView(curve, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _p4 });
-        AddHeader(list, "TV frame (shown with the CRT filter)");
-        AddChoice(list, new[] { "None", "70s wood", "80s silver" }, () => (int)_o.TvFrame, i => SetTvFrame((TvFrameStyle)i));
-        AddChoice(list, new[] { "90s black", "Arcade" }, () => (int)_o.TvFrame - 3, i => SetTvFrame((TvFrameStyle)(i + 3)));
+        AddHeader(list, "TV frame (with any filter)");
+        AddChoice(list, new[] { "None", "70s wood", "80s silver" }, () => (int)_o.TvFrame, i => _o.TvFrame = (TvFrameStyle)i);
+        AddChoice(list, new[] { "90s black", "Arcade" }, () => (int)_o.TvFrame - 3, i => _o.TvFrame = (TvFrameStyle)(i + 3));
+        var glass = UiUtil.Btn(this, "");
+        glass.Click += (_, _) => { _o.TvGlass = !_o.TvGlass; Changed(); };
+        _refresh.Add(() => glass.Text = "TV frame: glass over the picture: " + (_o.TvGlass ? "ON" : "off (pure pixels)"));
+        list.AddView(glass, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _p4 });
         var merge = UiUtil.Btn(this, "");
         merge.Click += (_, _) => { _o.NtscMergeFields = !_o.NtscMergeFields; Changed(); };
         _refresh.Add(() => merge.Text = "NTSC: blend alternate fields (CRT look): " + (_o.NtscMergeFields ? "ON" : "off"));
@@ -94,6 +98,11 @@ public class DisplayActivity : Activity
         _refresh.Add(() => { scanLabel.Text = "Scanline darkness: " + _o.ScanlineStrength + "%"; if (seek.Progress != _o.ScanlineStrength) seek.Progress = _o.ScanlineStrength; });
         list.AddView(scanLabel);
         list.AddView(seek);
+        AddSlider(list, "CRT glow (bloom)", () => _o.CrtBloom, v => _o.CrtBloom = v);
+        AddSlider(list, "CRT phosphor mask strength", () => _o.CrtMaskStrength, v => _o.CrtMaskStrength = v);
+        AddHeader(list, "CRT phosphor mask (Auto: the TV frame's era)");
+        AddChoice(list, new[] { "Auto", "Aperture grille", "Slot" }, () => (int)_o.CrtMaskType, i => _o.CrtMaskType = (CrtMaskChoice)i);
+        AddChoice(list, new[] { "Dot (shadow mask)", "None" }, () => (int)_o.CrtMaskType - 3, i => _o.CrtMaskType = (CrtMaskChoice)(i + 3));
 
         AddHeader(list, "Renderer and timing");
         var gl = UiUtil.Btn(this, "");
@@ -139,6 +148,18 @@ public class DisplayActivity : Activity
         l.AddView(t);
     }
 
+    /// <summary>A 0..100 % slider with its label.</summary>
+    void AddSlider(LinearLayout l, string name, Func<int> get, Action<int> set)
+    {
+        var label = UiUtil.Mono(this, 13);
+        label.SetPadding(0, _p8, 0, 0);
+        var bar = new SeekBar(this) { Max = 100 };
+        bar.ProgressChanged += (_, e) => { if (e.FromUser) { set(e.Progress); Changed(); } };
+        _refresh.Add(() => { label.Text = name + ": " + get() + "%"; if (bar.Progress != get()) bar.Progress = get(); });
+        l.AddView(label);
+        l.AddView(bar);
+    }
+
     void AddChoice(LinearLayout l, string[] names, Func<int> get, Action<int> set)
     {
         var row = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
@@ -171,13 +192,6 @@ public class DisplayActivity : Activity
         row.AddView(minus, new LinearLayout.LayoutParams(-2, -2) { RightMargin = _p4 });
         row.AddView(plus);
         l.AddView(row, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _p4 });
-    }
-
-    /// <summary>Frames belong to the CRT filter: picking one turns it on.</summary>
-    void SetTvFrame(TvFrameStyle s)
-    {
-        _o.TvFrame = s;
-        if (s != TvFrameStyle.None) _o.Filter = FilterMode.Crt;
     }
 
     void Changed()

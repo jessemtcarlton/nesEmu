@@ -230,6 +230,48 @@ static class Program
         Console.WriteLine($"selftest: gpu-tvframe      1280x720 frame px matching the CPU image {same}/{opaque} ({tsw.Elapsed.TotalMilliseconds:0.0} ms)");
         if (opaque == 0 || same < opaque * 99 / 100) { Console.Error.WriteLine("selftest: GPU TV frame differs from the CPU image"); return 9; }
         if ((mid & 0xFFFFFFu) == 0) Console.WriteLine("selftest: note: the picture centre is black under the TV frame (blank game frame?)");
+        // every style (each with its era's phosphor mask), one with another filter and one without the glass: the GPU frame
+        // matches the CPU image where it is opaque; the captures show the mask and the picture's fit in the opening
+        foreach (var (style, filter, glass) in new[] { (NesCore.Display.TvFrameStyle.WoodConsole, NesCore.Display.FilterMode.Crt, true),
+                     (NesCore.Display.TvFrameStyle.SilverPortable, NesCore.Display.FilterMode.Crt, true), (NesCore.Display.TvFrameStyle.Arcade, NesCore.Display.FilterMode.Crt, true),
+                     (NesCore.Display.TvFrameStyle.BlackTv, NesCore.Display.FilterMode.Crt, false), (NesCore.Display.TvFrameStyle.SilverPortable, NesCore.Display.FilterMode.SharpBilinear, true) })
+        {
+            var so = tvo.Clone(); so.TvFrame = style; so.Filter = filter; so.TvGlass = glass;
+            var spx = view.CaptureGpuView(so, 1280, 720);
+            if (spx == null) { Console.Error.WriteLine("selftest: GPU TV frame capture failed"); return 7; }
+            var cpu = new NesCore.Display.TvFrameCache();
+            cpu.Update(so, 1280, 720);
+            int sm = 0, op = 0;
+            for (int i = 0; i < spx.Length; i += 7)
+                if (cpu.Pixels[i] >> 24 == 255) { op++; if ((cpu.Pixels[i] & 0xFFFFFFu) == (spx[i] & 0xFFFFFFu)) sm++; }
+            string name = $"gpu-tvframe-{style.ToString().ToLowerInvariant()}-{filter.ToString().ToLowerInvariant()}{(glass ? "" : "-noglass")}";
+            NesCore.Display.PngWriter.Save(Path.Combine(outDir, name + ".png"), spx, 1280, 720);
+            Console.WriteLine($"selftest: {name} frame px matching the CPU image {sm}/{op}");
+            if (op == 0 || sm < op * 99 / 100) { Console.Error.WriteLine("selftest: GPU TV frame differs from the CPU image"); return 9; }
+        }
+        // the CRT filter's layers, each tunable: every mask type large enough to see, and the 0 % settings switch a layer off
+        var crtShots = new Dictionary<string, uint[]>();
+        foreach (var (name, edit) in new (string, Action<NesCore.Display.DisplayOptions>)[]
+                 {
+                     ("grille", o => o.CrtMaskType = NesCore.Display.CrtMaskChoice.ApertureGrille), ("slot", o => o.CrtMaskType = NesCore.Display.CrtMaskChoice.SlotMask),
+                     ("dot", o => o.CrtMaskType = NesCore.Display.CrtMaskChoice.ShadowMask), ("nomask", o => o.CrtMaskType = NesCore.Display.CrtMaskChoice.None),
+                     ("grille0", o => { o.CrtMaskType = NesCore.Display.CrtMaskChoice.ApertureGrille; o.CrtMaskStrength = 0; }),
+                     ("bloom0", o => o.CrtBloom = 0), ("bloom100", o => o.CrtBloom = 100), ("scan0", o => o.ScanlineStrength = 0),
+                 })
+        {
+            var o = keep.Clone(); o.Filter = NesCore.Display.FilterMode.Crt; o.Aspect = NesCore.Display.AspectMode.Ntsc87; o.CropTop = o.CropBottom = 8; o.TvFrame = NesCore.Display.TvFrameStyle.None;
+            edit(o);
+            var px = view.CaptureGpu(o, true, out int w, out int h, 1344);
+            if (px == null) { Console.Error.WriteLine("selftest: GPU capture failed"); return 7; }
+            crtShots[name] = px;
+            NesCore.Display.PngWriter.Save(Path.Combine(outDir, "gpu-crt-" + name + ".png"), px, w, h);
+        }
+        static double Mean(uint[] px) { long s = 0; foreach (var c in px) s += (c & 0xFF) + ((c >> 8) & 0xFF) + ((c >> 16) & 0xFF); return s / (3.0 * px.Length); }
+        bool maskOff = crtShots["nomask"].AsSpan().SequenceEqual(crtShots["grille0"]);
+        bool masksDiffer = !crtShots["grille"].AsSpan().SequenceEqual(crtShots["slot"]) && !crtShots["slot"].AsSpan().SequenceEqual(crtShots["dot"]);
+        bool bloom = Mean(crtShots["bloom100"]) > Mean(crtShots["bloom0"]);
+        Console.WriteLine($"selftest: CRT layers: mask None = strength 0 {maskOff}, the three masks differ {masksDiffer}, bloom 0/100 mean {Mean(crtShots["bloom0"]):0.0}/{Mean(crtShots["bloom100"]):0.0}");
+        if (!maskOff || !masksDiffer || !bloom) { Console.Error.WriteLine("selftest: CRT layer settings have no effect"); return 10; }
         view.Options = keep;
         return 0;
     }

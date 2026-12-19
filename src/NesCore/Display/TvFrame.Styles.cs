@@ -8,32 +8,47 @@ namespace NesCore.Display;
 // and lays the glass (tube border, inner shadow, reflection) over where the picture will be.
 public static partial class TvFrame
 {
-    /// <summary>A layout in floats, plus the screen opening's shape.</summary>
+    /// <summary>A layout in floats, plus the shapes of the screen opening and of the picture inside it.</summary>
     readonly struct Frame
     {
         public readonly float U, Ox, Oy, Ow, Oh, Bx, By, Bw, Bh, Px, Py, Pw, Ph;
-        const float Bulge = 0.012f;
+        /// <summary>The opening's corner radius and the tube border between picture and opening (pixels).</summary>
+        public readonly float R, Tb;
+        readonly float _wx, _wy;
+        /// <summary>The glass layer is drawn (<see cref="TvFrameLayout.Glass"/>).</summary>
+        public readonly bool Glass;
 
-        public Frame(in TvFrameLayout l)
+        public Frame(in TvFrameLayout l, float radius)
         {
             U = l.Unit;
             Ox = l.Opening.X; Oy = l.Opening.Y; Ow = l.Opening.W; Oh = l.Opening.H;
             Bx = l.BodyX; By = l.BodyY; Bw = l.BodyW; Bh = l.BodyH;
             Px = l.Picture.X; Py = l.Picture.Y; Pw = l.Picture.W; Ph = l.Picture.H;
+            R = radius * U; Tb = (Ow - Pw + Oh - Ph) / 4;
+            _wx = (float)DisplayGeometry.WarpX * l.Warp; _wy = (float)DisplayGeometry.WarpY * l.Warp;
+            Glass = l.Glass;
         }
 
         public float Ocx => Ox + Ow / 2;
         public float Ocy => Oy + Oh / 2;
         public float Bcx => Bx + Bw / 2;
 
-        /// <summary>The screen opening: a rounded rectangle whose sides bow out slightly, like the face of a tube.</summary>
-        public float Open(float x, float y)
+        /// <summary>
+        /// The picture's rectangle grown by <paramref name="grow"/> with corner radius <paramref name="r"/>, bent by the CRT
+        /// filter's barrel warp (the shader's Warp: the same function, so the edge is exactly where the curved picture ends).
+        /// </summary>
+        public float Tube(float x, float y, float grow, float r)
         {
-            float hw = Ow / 2 / (1 + Bulge), hh = Oh / 2 / (1 + Bulge);
-            float u = Math.Min(1, MathF.Abs(x - Ocx) / hw), v = Math.Min(1, MathF.Abs(y - Ocy) / hh);
-            float sx = 1 + Bulge * (1 - v * v), sy = 1 + Bulge * (1 - u * u);
-            return RoundBox(Ocx + (x - Ocx) / sx, Ocy + (y - Ocy) / sy, Ocx, Ocy, hw, hh, U * 0.06f) * Math.Min(sx, sy);
+            float hw = Pw / 2, hh = Ph / 2, nx = (x - Px - hw) / hw, ny = (y - Py - hh) / hh;
+            float wx = nx * (1 + ny * ny * _wx), wy = ny * (1 + nx * nx * _wy);
+            return RoundBox(wx * hw, wy * hh, 0, 0, hw + grow, hh + grow, r);
         }
+
+        /// <summary>The screen opening: the picture's curve grown by the tube border, corners rounded to the set's radius.</summary>
+        public float Open(float x, float y) => Tube(x, y, Tb, R);
+
+        /// <summary>The lit picture: the curved picture with its corners rounded concentric with the opening's.</summary>
+        public float Screen(float x, float y) => Tube(x, y, 0, Math.Max(R - Tb, U * 0.01f));
 
         /// <summary>The opening grown by e (a bezel ring around the glass).</summary>
         public float Around(float x, float y, float e, float r) => Box(x, y, Ox - e, Oy - e, Ow + 2 * e, Oh + 2 * e, r);
@@ -295,7 +310,8 @@ public static partial class TvFrame
     // ================================================================== 90s black TV
     static void PaintBlack(TvPainter p, Frame f)
     {
-        float u = f.U, rb = u * 0.07f;
+        // a 90s set: squarer than the older ones, tight corners on the case and around the flat-square tube
+        float u = f.U, rb = u * 0.03f;
         Func<float, float, float> body = (x, y) => Box(x, y, f.Bx, f.By, f.Bw, f.Bh, rb);
         PaintRoom(p, f, body, Rgba.Hex(0x1a1b21), Rgba.Hex(0x08080b));
         p.Part("body", "view", f.Bx, f.By, f.Bx + f.Bw, f.By + f.Bh);
@@ -314,7 +330,7 @@ public static partial class TvFrame
         // recessed surround of the tube
         float e = u * 0.032f;
         p.Part("screen", "body", f.Ox - e, f.Oy - e, f.Ox + f.Ow + e, f.Oy + f.Oh + e);
-        Func<float, float, float> recess = (x, y) => f.Around(x, y, e, u * 0.085f);
+        Func<float, float, float> recess = (x, y) => f.Around(x, y, e, f.R + e);
         p.Fill(f.Ox - e - 2, f.Oy - e - 2, f.Ox + f.Ow + e + 2, f.Oy + f.Oh + e + 2, (x, y) =>
         {
             float d = recess(x, y);
@@ -346,14 +362,14 @@ public static partial class TvFrame
         {
             float fx = gx, fy = cy - gh / 2 - u * 0.012f, fw = gw, fh = gh + u * 0.024f;
             p.Part(gx < f.Bcx ? "left grille" : "right grille", "body", fx - u * 0.012f, fy, fx + fw + u * 0.012f, fy + fh);
-            Func<float, float, float> field = (x, y) => Box(x, y, fx - u * 0.012f, fy, fw + u * 0.024f, fh, u * 0.02f);
+            Func<float, float, float> field = (x, y) => Box(x, y, fx - u * 0.012f, fy, fw + u * 0.024f, fh, u * 0.01f);
             p.Fill(fx - u * 0.02f, fy - 2, fx + fw + u * 0.02f, fy + fh + 2, (x, y) =>
             {
                 float d = field(x, y);
                 float cov = Cov(d);
-                return cov <= 0 ? Rgba.Clear : new Rgba(0, 0, 0, 0.35f * cov).Over(new Rgba(1, 1, 1, 0.1f * Math.Max(0, Bevel(field, x, y, d, -u * 0.006f)) * cov));
+                return cov <= 0 ? Rgba.Clear : new Rgba(1, 1, 1, 0.025f * cov).Over(new Rgba(1, 1, 1, 0.1f * Math.Max(0, Bevel(field, x, y, d, -u * 0.006f)) * cov));
             });
-            Perforation(p, gx, cy - gh / 2, gw, gh, u * 0.016f, u * 0.0055f);
+            FineGrille(p, gx, cy - gh / 2, gw, gh, u);
         }
         Func<float, float, float> strip = (x, y) => Box(x, y, cx - sw / 2, cy - sh / 2, sw, sh, sh / 2);
         p.Part("button strip", "body", cx - sw / 2, cy - sh / 2, cx + sw / 2, cy + sh / 2);
@@ -381,24 +397,28 @@ public static partial class TvFrame
         Knob(p, "power button", "body", pbx, cy, pr, Rgba.Hex(0x1d1e22), Rgba.Hex(0x26272c), Rgba.Clear, 0, 0, 0, Rgba.Clear);
     }
 
-    /// <summary>A grid of small round holes (speaker perforation) in a rounded box.</summary>
-    static void Perforation(TvPainter p, float x0, float y0, float w, float h, float pitch, float r)
+    /// <summary>
+    /// A speaker grille punched as a fine, regular grid of small round holes. The pitch is a whole number of pixels and every
+    /// hole is centred on a pixel centre, so all holes come out identical (no beating between the grid and the pixels): dark
+    /// inside, deeper towards the top where the lip shades it, the lower lip catching the light.
+    /// </summary>
+    static void FineGrille(TvPainter p, float x0, float y0, float w, float h, float u)
     {
-        int cols = Math.Max(1, (int)(w / pitch)), rows = Math.Max(1, (int)(h / pitch));
-        float sx = x0 + (w - (cols - 1) * pitch) / 2, sy = y0 + (h - (rows - 1) * pitch) / 2;
+        float pitch = MathF.Max(3, MathF.Round(u * 0.0085f)), r = pitch * 0.34f;
+        int cols = Math.Max(1, (int)((w - 2 * r) / pitch) + 1), rows = Math.Max(1, (int)((h - 2 * r) / pitch) + 1);
+        float sx = MathF.Floor(x0 + (w - (cols - 1) * pitch) / 2) + 0.5f, sy = MathF.Floor(y0 + (h - (rows - 1) * pitch) / 2) + 0.5f;
         p.Fill(x0 - 2, y0 - 2, x0 + w + 2, y0 + h + 2, (x, y) =>
         {
-            int i = Math.Clamp((int)MathF.Round((x - sx) / pitch), 0, cols - 1), j = Math.Clamp((int)MathF.Round((y - sy) / pitch), 0, rows - 1);
-            // a hexagonal-looking field: every other row shifted by half a pitch
-            float ox = (j & 1) == 1 ? pitch / 2 : 0;
-            if ((j & 1) == 1 && i == cols - 1) return Rgba.Clear;
-            float hx = sx + i * pitch + ox, hy = sy + j * pitch;
-            float d = Circle(x, y, hx, hy, r);
-            float cov = Cov(d);
-            float lip = Cov(Circle(x, y, hx, hy + r * 0.45f, r)) * (1 - cov);
-            if (cov <= 0 && lip <= 0) return Rgba.Clear;
-            if (cov <= 0) return new Rgba(1, 1, 1, 0.2f * lip);
-            return new Rgba(0.0f, 0.0f, 0.0f, cov);
+            float i = Math.Clamp(MathF.Round((x - sx) / pitch), 0, cols - 1), j = Math.Clamp(MathF.Round((y - sy) / pitch), 0, rows - 1);
+            float hx = sx + i * pitch, hy = sy + j * pitch;
+            float cov = Cov(Circle(x, y, hx, hy, r));
+            // a thin lit rim along the hole's lower edge outside, the lower inner wall catching a little light inside
+            float rim = Cov(Circle(x, y, hx, hy + r * 0.35f, r * 1.08f)) * (1 - cov);
+            if (cov <= 0 && rim <= 0) return Rgba.Clear;
+            var lit = new Rgba(1, 1, 1, 0.14f * rim);
+            if (cov <= 0) return lit;
+            float wall = Smooth(0, r, Circle(x, y, hx, hy - r * 0.55f, r));
+            return lit.Over(new Rgba(0, 0, 0, 1).Add(0.07f * wall).WithA(cov));
         });
     }
 
@@ -833,25 +853,29 @@ public static partial class TvFrame
             return new Rgba(0, 0, 0, dark).Over(new Rgba(1, 1, 1, lit));
         });
         p.Erase(x0, y0, x1, y1, f.Open);
-        float px0 = f.Px, py0 = f.Py, pw = f.Pw, ph = f.Ph;
+        bool glass = f.Glass;
         p.Fill(f.Ox - 1, f.Oy - 1, f.Ox + f.Ow + 1, f.Oy + f.Oh + 1, (x, y) =>
         {
             float d = f.Open(x, y);
             float inside = Cov(d);
             if (inside <= 0) return Rgba.Clear;
-            // the unlit face of the tube around the picture
-            float dp = Box(x, y, px0, py0, pw, ph, u * 0.03f);
-            var c = new Rgba(0.05f, 0.055f, 0.055f, Smooth(-1, 1.5f, dp));
-            // inner shadow along the edge, deeper under the top of the bezel
-            float s = 1 - Smooth(0, u * 0.06f, -d);
-            float topShade = 1 - Smooth(0, u * 0.1f, y - f.Oy);
-            c = c.Over(new Rgba(0, 0, 0, Math.Min(0.85f, 0.6f * s * s + 0.22f * topShade)));
-            // reflections on the glass: a broad sheen from the top left and a thin glint along the upper rim
-            float nx = (x - f.Ox) / f.Ow, ny = (y - f.Oy) / f.Oh;
-            float sheen = 0.07f * Smooth(0.62f, 0.05f, nx * 0.5f + ny);
-            float glint = 0.16f * (1 - Smooth(0, u * 0.012f, MathF.Abs(-d - u * 0.022f))) * Smooth(0.75f, 0.15f, nx * 0.7f + ny * 1.4f);
-            float streak = 0.035f * Smooth(0.03f, 0f, MathF.Abs(nx * 0.8f + ny - 0.38f) - 0.03f) * Smooth(0.9f, 0.3f, ny);
-            c = c.Over(new Rgba(1, 1, 1, sheen + glint + streak));
+            // the unlit face of the tube around the picture: it also hides the picture's edge, antialiased, so the picture
+            // ends on the same curve and rounded corners as the opening (no corner pokes out, no gap along the rim)
+            float dp = f.Screen(x, y);
+            var c = new Rgba(0.05f, 0.055f, 0.055f, Smooth(-1.25f, 0.5f, dp));
+            if (glass)
+            {
+                // inner shadow along the edge, deeper under the top of the bezel
+                float s = 1 - Smooth(0, u * 0.06f, -d);
+                float topShade = 1 - Smooth(0, u * 0.1f, y - f.Oy);
+                c = c.Over(new Rgba(0, 0, 0, Math.Min(0.85f, 0.6f * s * s + 0.22f * topShade)));
+                // reflections on the glass: a broad sheen from the top left and a thin glint along the upper rim
+                float nx = (x - f.Ox) / f.Ow, ny = (y - f.Oy) / f.Oh;
+                float sheen = 0.07f * Smooth(0.62f, 0.05f, nx * 0.5f + ny);
+                float glint = 0.16f * (1 - Smooth(0, u * 0.012f, MathF.Abs(-d - u * 0.022f))) * Smooth(0.75f, 0.15f, nx * 0.7f + ny * 1.4f);
+                float streak = 0.035f * Smooth(0.03f, 0f, MathF.Abs(nx * 0.8f + ny - 0.38f) - 0.03f) * Smooth(0.9f, 0.3f, ny);
+                c = c.Over(new Rgba(1, 1, 1, sheen + glint + streak));
+            }
             return c.WithA(c.A * inside);
         });
     }

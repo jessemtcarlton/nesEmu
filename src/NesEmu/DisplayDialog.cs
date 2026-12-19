@@ -2,7 +2,7 @@ using NesCore.Display;
 
 namespace NesEmu;
 
-/// <summary>View > Display settings: aspect, filter, integer scaling, overscan crop and scanline strength. Applies live; Cancel reverts.</summary>
+/// <summary>View > Display settings: aspect, filter, integer scaling, TV frame and its glass, overscan crop and scanline strength. Applies live; Cancel reverts.</summary>
 public sealed class DisplayDialog : Form
 {
     readonly DisplayOptions _o;
@@ -10,9 +10,16 @@ public sealed class DisplayDialog : Form
     readonly ComboBox _aspect = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     readonly ComboBox _filter = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     readonly CheckBox _integer = new() { Text = "Integer scaling (largest whole multiple, black bars)", AutoSize = true };
+    readonly ComboBox _tvFrame = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    readonly CheckBox _glass = new() { Text = "Glass over the picture (reflections; off = pure pixels)", AutoSize = true };
     readonly NumericUpDown _top = Crop(), _bottom = Crop(), _left = Crop(), _right = Crop();
     readonly TrackBar _scan = new() { Minimum = 0, Maximum = 100, TickFrequency = 10, Width = 220 };
     readonly Label _scanLabel = new() { AutoSize = true };
+    readonly TrackBar _bloom = new() { Minimum = 0, Maximum = 100, TickFrequency = 10, Width = 220 };
+    readonly Label _bloomLabel = new() { AutoSize = true };
+    readonly TrackBar _mask = new() { Minimum = 0, Maximum = 100, TickFrequency = 10, Width = 220 };
+    readonly Label _maskLabel = new() { AutoSize = true };
+    readonly ComboBox _maskType = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     bool _loading = true;
 
     static NumericUpDown Crop() => new() { Minimum = 0, Maximum = DisplayOptions.MaxCrop, Width = 60 };
@@ -29,14 +36,17 @@ public sealed class DisplayDialog : Form
         Padding = new Padding(10);
 
         _aspect.Items.AddRange(new object[] { "Square pixels (1:1)", "NTSC pixel aspect (8:7)", "4:3 stretch" });
-        _filter.Items.AddRange(new object[] { "Nearest (sharp)", "Smooth (bilinear)", "Scanlines", "CRT (scanlines + bloom + aperture grille)", "NTSC composite (artifacts / dot crawl)", "Sharp bilinear (clean, even pixels)" });
-        _aspect.Width = _filter.Width = 280;
+        _filter.Items.AddRange(new object[] { "Nearest (sharp)", "Smooth (bilinear)", "Scanlines", "CRT (scanlines + bloom + phosphor mask)", "NTSC composite (artifacts / dot crawl)", "Sharp bilinear (clean, even pixels)" });
+        foreach (var s in Enum.GetValues<TvFrameStyle>()) _tvFrame.Items.Add(TvFrame.Name(s));
+        _aspect.Width = _filter.Width = _tvFrame.Width = 280;
 
         var t = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Fill };
         void Row(string label, Control c) { t.Controls.Add(new Label { Text = label, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 6, 12, 3) }); t.Controls.Add(c); }
         Row("Aspect ratio", _aspect);
         Row("Filter", _filter);
         t.Controls.Add(new Label()); t.Controls.Add(_integer);
+        Row("TV frame", _tvFrame);
+        t.Controls.Add(new Label()); t.Controls.Add(_glass);
         var crop = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
         foreach (var (n, c) in new[] { ("Top", _top), ("Bottom", _bottom), ("Left", _left), ("Right", _right) })
         {
@@ -56,6 +66,15 @@ public sealed class DisplayDialog : Form
         var scan = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
         scan.Controls.Add(_scan); scan.Controls.Add(_scanLabel);
         Row("Scanline darkness", scan);
+        var bloom = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+        bloom.Controls.Add(_bloom); bloom.Controls.Add(_bloomLabel);
+        Row("CRT glow (bloom)", bloom);
+        var mask = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+        mask.Controls.Add(_mask); mask.Controls.Add(_maskLabel);
+        Row("CRT mask strength", mask);
+        _maskType.Items.AddRange(new object[] { "Auto (the TV frame's era)", "Aperture grille", "Slot mask", "Dot (shadow mask)", "None" });
+        _maskType.Width = 280;
+        Row("CRT phosphor mask", _maskType);
 
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, AutoSize = true };
         var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, AutoSize = true };
@@ -68,16 +87,26 @@ public sealed class DisplayDialog : Form
         _aspect.SelectedIndex = (int)_o.Aspect;
         _filter.SelectedIndex = (int)_o.Filter;
         _integer.Checked = _o.IntegerScaling;
+        _tvFrame.SelectedIndex = (int)_o.TvFrame;
+        _glass.Checked = _o.TvGlass;
         _top.Value = _o.CropTop; _bottom.Value = _o.CropBottom; _left.Value = _o.CropLeft; _right.Value = _o.CropRight;
         _scan.Value = _o.ScanlineStrength;
+        _bloom.Value = _o.CrtBloom;
+        _mask.Value = _o.CrtMaskStrength;
+        _maskType.SelectedIndex = (int)_o.CrtMaskType;
         _loading = false;
         UpdateLabel();
 
         _aspect.SelectedIndexChanged += (_, _) => Changed();
         _filter.SelectedIndexChanged += (_, _) => Changed();
         _integer.CheckedChanged += (_, _) => Changed();
+        _tvFrame.SelectedIndexChanged += (_, _) => Changed();
+        _glass.CheckedChanged += (_, _) => Changed();
         foreach (var c in new[] { _top, _bottom, _left, _right }) c.ValueChanged += (_, _) => Changed();
         _scan.ValueChanged += (_, _) => Changed();
+        _bloom.ValueChanged += (_, _) => Changed();
+        _mask.ValueChanged += (_, _) => Changed();
+        _maskType.SelectedIndexChanged += (_, _) => Changed();
         Theme.Apply(this);
         this.AutoScale96();
     }
@@ -90,7 +119,12 @@ public sealed class DisplayDialog : Form
         Changed();
     }
 
-    void UpdateLabel() => _scanLabel.Text = _scan.Value + "%";
+    void UpdateLabel()
+    {
+        _scanLabel.Text = _scan.Value + "%";
+        _bloomLabel.Text = _bloom.Value + "%";
+        _maskLabel.Text = _mask.Value + "%";
+    }
 
     void Changed()
     {
@@ -98,8 +132,13 @@ public sealed class DisplayDialog : Form
         _o.Aspect = (AspectMode)Math.Max(0, _aspect.SelectedIndex);
         _o.Filter = (FilterMode)Math.Max(0, _filter.SelectedIndex);
         _o.IntegerScaling = _integer.Checked;
+        _o.TvFrame = (TvFrameStyle)Math.Max(0, _tvFrame.SelectedIndex);
+        _o.TvGlass = _glass.Checked;
         _o.CropTop = (int)_top.Value; _o.CropBottom = (int)_bottom.Value; _o.CropLeft = (int)_left.Value; _o.CropRight = (int)_right.Value;
         _o.ScanlineStrength = _scan.Value;
+        _o.CrtBloom = _bloom.Value;
+        _o.CrtMaskStrength = _mask.Value;
+        _o.CrtMaskType = (CrtMaskChoice)Math.Max(0, _maskType.SelectedIndex);
         UpdateLabel();
         _apply(_o.Clone().Normalize());
     }

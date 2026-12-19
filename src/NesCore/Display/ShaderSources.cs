@@ -49,6 +49,9 @@ public static class ShaderSources
         p[0] = srcX; p[1] = srcY; p[2] = srcW; p[3] = srcH;
         p[4] = texW; p[5] = texH; p[6] = 1f / texW; p[7] = 1f / texH;
         p[8] = outW; p[9] = outH; p[10] = 1f / Math.Max(1, outW); p[11] = 1f / Math.Max(1, outH);
-        p[12] = o.ScanlineStrength / 100f; p[13] = curvature ? 1f : 0f; p[14] = 0; p[15] = 0;
+        p[12] = o.ScanlineStrength / 100f; p[13] = curvature ? DisplayGeometry.CrtWarpAmount : 0f;
+        // CRT: z = mask type + strength (whole part the CrtMask, fraction the strength 0..1 scaled by 0.999), w = bloom 0..1
+        p[14] = (float)DisplayGeometry.CrtMaskOf(o) + Math.Clamp(DisplayGeometry.CrtMaskAmount(o), 0, 1) * 0.999f;
+        p[15] = o.CrtBloom / 100f;
     }
 }

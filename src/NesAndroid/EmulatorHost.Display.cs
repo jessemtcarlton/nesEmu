@@ -22,6 +22,8 @@ public sealed unsafe partial class EmulatorHost
     Bitmap? _overlay;
     int _ovW, _ovH, _ovStrength, _ovCropH;
     bool _ovCrt;
+    CrtMask _ovMask;
+    float _ovMaskAmount;
     Paint? _ovPaint;
     readonly Rect _cropSrc = new();
 
@@ -90,19 +92,21 @@ public sealed unsafe partial class EmulatorHost
         _paint.FilterBitmap = o.Filter is FilterMode.Smooth or FilterMode.Crt or FilterMode.Ntsc or FilterMode.SharpBilinear; // (sharp bilinear: plain bilinear on Canvas)
         c.DrawBitmap(bmp, src, _dst, _paint);
 
-        if (o.Filter is FilterMode.Scanlines or FilterMode.Crt && o.ScanlineStrength > 0)
+        if (o.Filter is FilterMode.Scanlines && o.ScanlineStrength > 0 || o.Filter == FilterMode.Crt && (o.ScanlineStrength > 0 || DisplayGeometry.CrtMaskAmount(o) > 0))
         {
             bool crt = o.Filter == FilterMode.Crt;
             int ch = o.CroppedHeight;
-            if (_overlay == null || _ovW != d.W || _ovH != d.H || _ovStrength != o.ScanlineStrength || _ovCrt != crt || _ovCropH != ch)
+            var mask = DisplayGeometry.CrtMaskOf(o); // chosen, or the TV frame's era (aperture grille without one)
+            float maskAmount = DisplayGeometry.CrtMaskAmount(o);
+            if (_overlay == null || _ovW != d.W || _ovH != d.H || _ovStrength != o.ScanlineStrength || _ovCrt != crt || _ovCropH != ch || _ovMask != mask || _ovMaskAmount != maskAmount)
             {
-                var px = FrameFilter.BuildOverlay(d.W, d.H, ch, o.ScanlineStrength, crt);
+                var px = FrameFilter.BuildOverlay(d.W, d.H, ch, o.ScanlineStrength, crt, mask, maskAmount);
                 var ints = new int[px.Length];
                 System.Buffer.BlockCopy(px, 0, ints, 0, px.Length * 4);
                 var old = _overlay;
                 _overlay = Bitmap.CreateBitmap(ints, d.W, d.H, Bitmap.Config.Argb8888!)!;
                 old?.Recycle();
-                _ovW = d.W; _ovH = d.H; _ovStrength = o.ScanlineStrength; _ovCrt = crt; _ovCropH = ch;
+                _ovW = d.W; _ovH = d.H; _ovStrength = o.ScanlineStrength; _ovCrt = crt; _ovCropH = ch; _ovMask = mask; _ovMaskAmount = maskAmount;
             }
             _ovPaint ??= new Paint { FilterBitmap = false };
             _ovPaint.SetXfermode(new PorterDuffXfermode(PorterDuff.Mode.Multiply!));

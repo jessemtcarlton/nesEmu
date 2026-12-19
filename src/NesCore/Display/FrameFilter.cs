@@ -94,8 +94,8 @@ public sealed class FrameFilter
     {
         int cw = o.CroppedWidth, ch = o.CroppedHeight, ow = cw * k;
         float[] wt = ScanlineWeights(k, o.ScanlineStrength);
-        // Aperture grille: per output column, which channel is lit. Others are dimmed; brightness is restored with a gain.
-        const float Dim = 0.72f, Gain = 1.0f / ((1f + 2 * Dim) / 3f);
+        var mask = DisplayGeometry.CrtMaskOf(o);
+        float maskAmount = DisplayGeometry.CrtMaskAmount(o), bloom = 0.12f * o.CrtBloom / 50f; // 50 % = the original glow
         var dst = Output;
         int left = o.CropLeft, top = o.CropTop;
         void Row(int row)
@@ -120,7 +120,7 @@ public sealed class FrameFilter
                     // linear interpolation between neighbouring source pixels (beam spot), then a faint bloom of the neighbours
                     float t = (i + 0.5f) / k - 0.5f;
                     uint o2 = t < 0 ? cp : cn;
-                    float a = Math.Abs(t), bloom = 0.12f;
+                    float a = Math.Abs(t);
                     int p = (x * k + i) * 3;
                     for (int ch2 = 0; ch2 < 3; ch2++)
                     {
@@ -141,8 +141,8 @@ public sealed class FrameFilter
                     float fr = line[x * 3] * wy, fg = line[x * 3 + 1] * wy, fb = line[x * 3 + 2] * wy;
                     if (crt)
                     {
-                        int m = x % 3;
-                        fr *= (m == 0 ? 1f : Dim) * Gain; fg *= (m == 1 ? 1f : Dim) * Gain; fb *= (m == 2 ? 1f : Dim) * Gain;
+                        var (mr, mg, mb) = MaskAt(mask, maskAmount, x, row * k + r);
+                        fr *= mr; fg *= mg; fb *= mb;
                     }
                     uint R = (uint)Math.Min(255, (int)(fr + 0.5f)), G = (uint)Math.Min(255, (int)(fg + 0.5f)), B = (uint)Math.Min(255, (int)(fb + 0.5f));
                     dst[d + x] = swapRb ? 0xFF000000u | (B << 16) | (G << 8) | R : 0xFF000000u | (R << 16) | (G << 8) | B;
@@ -153,16 +153,46 @@ public sealed class FrameFilter
         else for (int row = 0; row < ch; row++) Row(row);
     }
 
+    // Phosphor masks of the CPU CRT filter (the shader's Mask in filters.fxh, gentler): per output pixel, the lit channel at
+    // full strength and the others dimmed, brightness restored with a gain. Slot mask: one dark row in four, staggered by
+    // two rows between neighbouring triads. Shadow mask: two-pixel dots, every other pair of rows shifted by half a triad.
+    const float Dim = 0.72f, Gain = 1.0f / ((1f + 2 * Dim) / 3f);
+    // the slot rows carry the brightness of the dark row too: 3/4 * lit rows + 1/4 * Dim = 1 on average
+    const float SlotGain = (1 - 0.25f * Dim) / (0.75f * (1f + 2 * Dim) / 3f);
+
+    /// <summary>The mask's per-channel factors at output pixel (x, y), at <paramref name="amount"/> (0 = no mask, 1 = full).</summary>
+    static (float R, float G, float B) MaskAt(CrtMask mask, float amount, int x, int y)
+    {
+        var (r, g, b) = MaskAt(mask, x, y);
+        return (1 + (r - 1) * amount, 1 + (g - 1) * amount, 1 + (b - 1) * amount);
+    }
+
+    static (float R, float G, float B) MaskAt(CrtMask mask, int x, int y)
+    {
+        int m;
+        float g = Gain;
+        switch (mask)
+        {
+            case CrtMask.ShadowMask: m = (x + (y >> 1 & 1) * 3) % 6 >> 1; break;
+            case CrtMask.SlotMask:
+                m = x % 3;
+                if ((y + 2 * (x / 3)) % 4 == 3) return (Dim, Dim, Dim);
+                g = SlotGain;
+                break;
+            default: m = x % 3; break;
+        }
+        return ((m == 0 ? 1f : Dim) * g, (m == 1 ? 1f : Dim) * g, (m == 2 ? 1f : Dim) * g);
+    }
+
     /// <summary>
-    /// Builds a multiply overlay (0xFFRRGGBB, destW x destH) that darkens a plainly scaled image into scanlines (and for CRT a
-    /// vertical RGB aperture grille). Used by Android: draw the frame, then draw this bitmap with PorterDuff.Multiply.
+    /// Builds a multiply overlay (0xFFRRGGBB, destW x destH) that darkens a plainly scaled image into scanlines (and for CRT
+    /// the phosphor mask). Used by Android: draw the frame, then draw this bitmap with PorterDuff.Multiply.
     /// </summary>
-    public static uint[] BuildOverlay(int destW, int destH, int croppedH, int strengthPercent, bool crt)
+    public static uint[] BuildOverlay(int destW, int destH, int croppedH, int strengthPercent, bool crt, CrtMask mask = CrtMask.ApertureGrille, float maskAmount = 1)
     {
         var o = new uint[destW * destH];
         float s = strengthPercent / 100f;
         double lineH = destH / (double)croppedH;
-        const float Dim = 0.72f, Gain = 1.0f / ((1f + 2 * Dim) / 3f);
         var rowW = new float[destH];
         for (int y = 0; y < destH; y++)
         {
@@ -178,8 +208,8 @@ public sealed class FrameFilter
                 float r = wy, g = wy, b = wy;
                 if (crt && lineH >= 2.5)
                 {
-                    int m = x % 3;
-                    r *= (m == 0 ? 1f : Dim) * Gain; g *= (m == 1 ? 1f : Dim) * Gain; b *= (m == 2 ? 1f : Dim) * Gain;
+                    var (mr, mg, mb) = MaskAt(mask, maskAmount, x, y);
+                    r *= mr; g *= mg; b *= mb;
                 }
                 uint R = (uint)Math.Clamp((int)(r * 255f + 0.5f), 0, 255), G = (uint)Math.Clamp((int)(g * 255f + 0.5f), 0, 255), B = (uint)Math.Clamp((int)(b * 255f + 0.5f), 0, 255);
                 o[y * destW + x] = 0xFF000000u | (R << 16) | (G << 8) | B;

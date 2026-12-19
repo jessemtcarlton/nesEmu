@@ -18,16 +18,17 @@ public static partial class TvFrame
     /// <summary>
     /// Proportions of one style. Tube: the dark glass border between picture and opening edge, as a fraction of the picture
     /// height. Margins: the body around the opening, in opening heights. Pad: free room around the body, as a fraction of
-    /// the view's shorter side (0 = the frame fills the view, as the arcade bezel does).
+    /// the view's shorter side (0 = the frame fills the view, as the arcade cabinet does). Radius: the opening's corner
+    /// radius in opening heights (the tube's shape: rounder on the older sets, squarer on the 90s flat-square tube).
     /// </summary>
-    readonly record struct Geom(float Tube, float Left, float Right, float Top, float Bottom, float Pad);
+    readonly record struct Geom(float Tube, float Left, float Right, float Top, float Bottom, float Pad, float Radius);
 
     static Geom GeomOf(TvFrameStyle s) => s switch
     {
-        TvFrameStyle.WoodConsole => new(0.035f, 0.15f, 0.62f, 0.13f, 0.27f, 0.035f),
-        TvFrameStyle.SilverPortable => new(0.035f, 0.10f, 0.42f, 0.20f, 0.12f, 0.04f),
-        TvFrameStyle.BlackTv => new(0.035f, 0.075f, 0.075f, 0.075f, 0.20f, 0.04f),
-        _ => new(0.03f, 0.10f, 0.10f, 0.24f, 0.10f, 0f),
+        TvFrameStyle.WoodConsole => new(0.035f, 0.15f, 0.62f, 0.13f, 0.27f, 0.035f, 0.06f),
+        TvFrameStyle.SilverPortable => new(0.035f, 0.10f, 0.42f, 0.20f, 0.12f, 0.04f, 0.06f),
+        TvFrameStyle.BlackTv => new(0.035f, 0.075f, 0.075f, 0.075f, 0.20f, 0.04f, 0.035f),
+        _ => new(0.03f, 0.10f, 0.10f, 0.24f, 0.10f, 0f, 0.06f),
     };
 
     /// <summary>
@@ -43,7 +44,8 @@ public static partial class TvFrame
         // per unit of picture height: opening (a + 2t) x (1 + 2t), body around it
         double kw = a + 2 * t + (g.Left + g.Right) * (1 + 2 * t), kh = (1 + 2 * t) * (1 + g.Top + g.Bottom);
         double pad = g.Pad * Math.Min(viewW, viewH);
-        double p = Math.Min((viewW - 2 * pad) / kw, (viewH - 2 * pad) / kh);
+        // (a pixel to spare: the rounding of the tube border must not push a frame that fills the view past its edge)
+        double p = Math.Min((viewW - 2 * pad - 1) / kw, (viewH - 2 * pad - 1) / kh);
         if (p < 32) return default;
         var fit = DisplayGeometry.FitRect(o, (int)Math.Floor(p * a), (int)Math.Floor(p));
         if (fit.W <= 0 || fit.H <= 0) return default;
@@ -53,7 +55,8 @@ public static partial class TvFrame
         double bx = (viewW - bw) / 2, by = (viewH - bh) / 2;
         int ox = (int)Math.Round(bx + g.Left * oh), oy = (int)Math.Round(by + g.Top * oh);
         return new TvFrameLayout(true, new IntRect(ox + tube, oy + tube, fit.W, fit.H), new IntRect(ox, oy, ow, oh),
-            (float)bx, (float)by, (float)bw, (float)bh, oh);
+            (float)bx, (float)by, (float)bw, (float)bh, oh)
+        { Warp = DisplayGeometry.Curved(o) ? DisplayGeometry.CrtWarpAmount : 0, Glass = o.TvGlass };
     }
 
     /// <summary>
@@ -71,7 +74,7 @@ public static partial class TvFrame
         double vw, vh;
         if (bw >= bh) { vh = bh / (1 - 2 * g.Pad); vw = bw + 2 * g.Pad * vh; }
         else { vw = bw / (1 - 2 * g.Pad); vh = bh + 2 * g.Pad * vw; }
-        return ((int)Math.Ceiling(vw) + 3, (int)Math.Ceiling(vh) + 3);
+        return ((int)Math.Ceiling(vw) + 5, (int)Math.Ceiling(vh) + 5);
     }
 
     /// <summary>
@@ -100,7 +103,7 @@ public static partial class TvFrame
 
     static void Paint(TvFrameStyle s, in TvFrameLayout l, TvPainter p)
     {
-        var f = new Frame(l);
+        var f = new Frame(l, GeomOf(s).Radius);
         switch (s)
         {
             case TvFrameStyle.WoodConsole: PaintWood(p, f); break;
