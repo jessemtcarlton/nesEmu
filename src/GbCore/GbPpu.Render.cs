@@ -32,7 +32,7 @@ public sealed partial class GbPpu
         _fetchStep = 0; _warmup = 6; _fetchTileX = 0;
         _discard = Scx & 7;
         _cx = 8 - _discard;
-        _x = 0; _stall = 0; _objDone = 0; _inWindow = false; _lastObjTile = int.MinValue;
+        _x = 0; _stall = 0; _objDone = 0; _inWindow = false; _lastObjTile = int.MinValue; _lcdHead = _lcdCount = 0;
     }
 
     void TransferDot()
@@ -228,8 +228,55 @@ public sealed partial class GbPpu
         _objHead = (_objHead + 1) & 7;
         _cx++;
         if (_discard > 0) { _discard--; return; }
-        _back[_line * Width + _x] = Mix(bg, ob);
+        // the colour is looked up when the pixel reaches the LCD, a few dots after it leaves the FIFO, so register writes in
+        // mode 3 show that much further left (Mealybug m3_bgp_change)
+        int k = (_lcdHead + _lcdCount) & 7;
+        _lcdBg[k] = bg; _lcdOb[k] = ob; _lcdX[k] = (byte)_x; _lcdDue[k] = (byte)LcdDelay;
+        _lcdCount++;
         _x++;
+    }
+
+    /// <summary>Dots between a pixel leaving the FIFO and its colour being looked up.</summary>
+    const int LcdDelay = 6;
+    /// <summary>Pixels on their way to the LCD: colour entries, screen x, dots left.</summary>
+    readonly byte[] _lcdBg = new byte[8], _lcdOb = new byte[8], _lcdX = new byte[8], _lcdDue = new byte[8];
+    int _lcdHead, _lcdCount;
+
+    /// <summary>One dot of the pixels on their way to the LCD.</summary>
+    void LcdDot()
+    {
+        for (int i = 0; i < _lcdCount; i++) _lcdDue[(_lcdHead + i) & 7]--;
+        while (_lcdCount > 0 && _lcdDue[_lcdHead] == 0)
+        {
+            int k = _lcdHead;
+            _back[_line * Width + _lcdX[k]] = Mix(_lcdBg[k], _lcdOb[k]);
+            _lcdHead = (_lcdHead + 1) & 7;
+            _lcdCount--;
+        }
+        _glitchBgp = _glitchObp0 = _glitchObp1 = -1;
+    }
+
+    /// <summary>DMG: in the dot a palette register is written, the pixel being coloured sees the old and new value ORed
+    /// (Mealybug m3_bgp_change); -1 = no write this dot.</summary>
+    int _glitchBgp = -1, _glitchObp0 = -1, _glitchObp1 = -1;
+
+    /// <summary>Palette register writes (BGP, OBP0, OBP1).</summary>
+    public void WriteBgp(byte v)
+    {
+        if (!_gb.IsCgbHardware && _lcdCount > 0) _glitchBgp = Bgp | v;
+        Bgp = v;
+    }
+
+    public void WriteObp0(byte v)
+    {
+        if (!_gb.IsCgbHardware && _lcdCount > 0) _glitchObp0 = Obp0 | v;
+        Obp0 = v;
+    }
+
+    public void WriteObp1(byte v)
+    {
+        if (!_gb.IsCgbHardware && _lcdCount > 0) _glitchObp1 = Obp1 | v;
+        Obp1 = v;
     }
 
     uint Mix(byte bg, byte ob)
@@ -245,10 +292,11 @@ public sealed partial class GbPpu
         if (objOn && !((ob & 0x80) != 0 && bgColor != 0))
         {
             int pal = ob >> 2 & 1;
-            int shade = ((pal != 0 ? Obp1 : Obp0) >> (obColor * 2)) & 3;
+            int obp = pal != 0 ? (_glitchObp1 >= 0 ? _glitchObp1 : Obp1) : (_glitchObp0 >= 0 ? _glitchObp0 : Obp0);
+            int shade = (obp >> (obColor * 2)) & 3;
             return _gb.IsCgbHardware ? Color(ObjPalette, pal, shade) : DmgShades[shade];
         }
-        int bgShade = (Bgp >> (bgColor * 2)) & 3;
+        int bgShade = ((_glitchBgp >= 0 ? _glitchBgp : Bgp) >> (bgColor * 2)) & 3;
         return _gb.IsCgbHardware ? Color(BgPalette, 0, bgShade) : DmgShades[bgShade];
     }
 

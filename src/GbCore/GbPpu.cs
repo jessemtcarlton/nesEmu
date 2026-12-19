@@ -144,6 +144,7 @@ public sealed partial class GbPpu
                 if (!_firstLine && (d & 1) == 1) ScanObject(d >> 1);
             }
             else if (d == 80) StartTransfer();
+            if (_lcdCount > 0) LcdDot();
             if (_inTransfer) TransferDot();
         }
         else if (_line == Lines - 1) Line153(d);
@@ -348,5 +349,5 @@ public sealed partial class GbPpu
 
     internal bool StateIsConsistent() =>
         _line is >= 0 and < Lines && _dot is >= 0 and < DotsPerLine && _objCount is >= 0 and <= 10 && _bgCount is >= 0 and <= 8
-        && _bgHead is >= 0 and < 8 && _objHead is >= 0 and < 8 && _x is >= 0 and <= Width;
+        && _bgHead is >= 0 and < 8 && _objHead is >= 0 and < 8 && _x is >= 0 and <= Width && _lcdHead is >= 0 and < 8 && _lcdCount is >= 0 and <= 8;
 }

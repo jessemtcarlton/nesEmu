@@ -21,5 +21,5 @@ Documents used:
   (for example the wave channel's start delay) were set from test results.
 
 Not used: the CGB boot ROM's title-checksum palette table (Pan Docs points to a boot ROM disassembly and to an emulator's boot
-ROM reimplementation; the third suggested source, TCRF, could not be read). DMG games on a CGB therefore get one neutral grey
-compatibility palette (`GbCompatPalettes.cs`).
+ROM reimplementation; the third suggested source, TCRF, could not be read). DMG games on a CGB therefore all get palette ID 0,
+whose colours were read off dmg-acid2's CGB reference picture (`GbCompatPalettes.cs`).

@@ -163,9 +163,9 @@ public sealed partial class GameBoy
             case 0xFF43: Ppu.Scx = v; break;
             case 0xFF45: Ppu.WriteLyc(v); break;
             case 0xFF46: StartOamDma(v); break;
-            case 0xFF47: Ppu.Bgp = v; break;
-            case 0xFF48: Ppu.Obp0 = v; break;
-            case 0xFF49: Ppu.Obp1 = v; break;
+            case 0xFF47: Ppu.WriteBgp(v); break;
+            case 0xFF48: Ppu.WriteObp0(v); break;
+            case 0xFF49: Ppu.WriteObp1(v); break;
             case 0xFF4A: Ppu.Wy = v; break;
             case 0xFF4B: Ppu.Wx = v; break;
             case 0xFF4C:
