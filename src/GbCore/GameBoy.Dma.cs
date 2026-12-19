@@ -54,10 +54,15 @@ public sealed partial class GameBoy
             _dmaSource = _dmaPendingSource;
         }
         if (!_dmaActive) return;
+        if (_dmaIndex == 0xA0)
+        {
+            _dmaActive = false; // OAM stays blocked through the cycle of the last copy (Mooneye oam_dma_timing)
+            return;
+        }
         byte b = DmaRead((ushort)(_dmaSource + _dmaIndex));
         _dmaByte = b;
         Ppu.Oam[_dmaIndex] = b;
-        if (++_dmaIndex == 0xA0) _dmaActive = false;
+        _dmaIndex++;
     }
 
     /// <summary>The OAM DMA's read: 0x00-0x7F and 0xA0-0xFF on the external bus (cartridge, or work RAM for 0xC0-0xFF; 0xE0-0xFF

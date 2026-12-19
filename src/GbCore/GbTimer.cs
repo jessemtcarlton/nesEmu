@@ -46,6 +46,10 @@ public sealed class GbTimer
         if (++Tima == 0) _overflow = true;
     }
 
+    /// <summary>The timer interrupt as the CPU's interrupt check sees it at the end of the overflow cycle: IF is set at the start
+    /// of the next cycle, which the check at the instruction boundary already catches (Mooneye rapid_toggle).</summary>
+    public byte PendingInterrupt => _overflow ? GameBoy.IntTimer : (byte)0;
+
     public byte Div => (byte)(Counter >> 8);
 
     /// <summary>A DIV write clears the whole counter; a falling edge it makes clocks TIMA (and the APU and serial clocks).</summary>

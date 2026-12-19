@@ -32,7 +32,7 @@ public sealed partial class GbPpu
         _fetchStep = 0; _warmup = 6; _fetchTileX = 0;
         _discard = Scx & 7;
         _cx = 8 - _discard;
-        _x = 0; _stall = 0; _objDone = 0; _inWindow = false;
+        _x = 0; _stall = 0; _objDone = 0; _inWindow = false; _lastObjTile = int.MinValue;
     }
 
     void TransferDot()
@@ -55,8 +55,7 @@ public sealed partial class GbPpu
                 int slot = NextObject();
                 if (slot >= 0)
                 {
-                    int s = _warmup > 0 ? 0 : _fetchStep;
-                    _stall = (s <= 5 ? 5 - s : 0) + 6;
+                    _stall = ObjectPenalty(_objX[slot]);
                     _stallObj = slot;
                     _objDone |= 1 << slot;
                     FetcherStep();
@@ -73,6 +72,24 @@ public sealed partial class GbPpu
         FetcherStep();
     }
 
+    /// <summary>
+    /// Dots an object fetch stalls the pixel output (Pan Docs "OBJ penalty algorithm"): 6 for the object's tile, plus, for the
+    /// first object in a given BG or window tile, the wait for the BG fetch of that tile to finish (5 minus the object's pixel
+    /// position in the tile, if positive). An object at X = 0 always costs 11.
+    /// </summary>
+    int ObjectPenalty(int x)
+    {
+        int pos = _inWindow ? x - 8 - (Wx - 7) : x - 8 + (Scx & 7); // the object's leftmost pixel in the tile grid
+        int tile = (pos + 256) >> 3;
+        bool first = tile != _lastObjTile;
+        _lastObjTile = tile;
+        if (x == 0) return 11;
+        return 6 + (first ? Math.Max(0, 5 - (pos & 7)) : 0);
+    }
+
+    /// <summary>The tile (in BG or window tile-grid units) the last fetched object started in.</summary>
+    int _lastObjTile;
+
     bool WindowWanted() => (Lcdc & 0x20) != 0 && _wyMatched && Wx <= 166 && (_gb.CgbMode || (Lcdc & 1) != 0);
 
     void StartWindow()
@@ -82,6 +99,7 @@ public sealed partial class GbPpu
         _fetchStep = 0;
         _fetchTileX = 0;
         _winRow = _winLine++;
+        _lastObjTile = int.MinValue;
         // WX 0-6: the window starts left of the screen and its first pixels are dropped like the fine scroll
         if (_cx > Wx + 1) _discard += _cx - (Wx + 1);
     }

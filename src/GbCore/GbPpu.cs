@@ -48,6 +48,9 @@ public sealed partial class GbPpu
     byte _statMode;
     /// <summary>The combined STAT interrupt line (Pan Docs "STAT blocking": only a rising edge requests the interrupt).</summary>
     bool _statLine;
+    /// <summary>The LY=LYC flag (STAT bit 2). It is only updated while the LCD is on: switching the LCD off freezes it, and
+    /// the STAT line with it (Mooneye stat_lyc_onoff).</summary>
+    bool _lycEqual;
     /// <summary>The first line after the LCD is switched on: no OAM scan, STAT reads mode 0 until the transfer (Mooneye lcdon_timing).</summary>
     bool _firstLine;
     /// <summary>The first frame after the LCD is switched on is not shown (Pan Docs "LCDC.7").</summary>
@@ -109,7 +112,7 @@ public sealed partial class GbPpu
         Array.Clear(Vram); Array.Clear(Oam);
         Lcdc = Scy = Scx = Lyc = Bgp = Obp0 = Obp1 = Wy = Wx = StatSelect = Vbk = Bcps = Ocps = Opri = 0;
         for (int i = 0; i < 64; i++) { BgPalette[i] = 0xFF; ObjPalette[i] = 0xFF; }
-        _line = _dot = 0; _ly = 0; _cmpLy = 0; _statMode = 0; _statLine = false;
+        _line = _dot = 0; _ly = 0; _cmpLy = 0; _statMode = 0; _statLine = false; _lycEqual = false;
         _firstLine = false; _blankFrame = false; _inTransfer = false;
         _winLine = 0; _wyMatched = false; _objCount = 0;
         Array.Fill(_back, White);
@@ -205,6 +208,7 @@ public sealed partial class GbPpu
     /// <summary>The STAT interrupt line: the OR of the selected conditions; a rising edge requests the interrupt.</summary>
     void UpdateStatLine()
     {
+        if (LcdOn) _lycEqual = _cmpLy == Lyc;
         bool line = StatCondition(StatSelect);
         if (line && !_statLine) _gb.IF |= GameBoy.IntStat;
         _statLine = line;
@@ -212,17 +216,19 @@ public sealed partial class GbPpu
 
     bool StatCondition(byte select)
     {
+        if ((select & 0x40) != 0 && _lycEqual) return true;
         if (!LcdOn) return false;
-        if ((select & 0x40) != 0 && _cmpLy == Lyc) return true;
         int mode = _statMode;
-        if ((select & 0x08) != 0 && mode == 0 && !_firstLine && _line < Height) return true;
+        // the HBlank interrupt is raised one M-cycle before STAT reads mode 0 (Mooneye intr_2_0_timing)
+        if ((select & 0x08) != 0 && _line < Height && !_firstLine && (mode == 0 || (_inTransfer && _x >= Width - 4))) return true;
         if ((select & 0x10) != 0 && mode == 1) return true;
         if ((select & 0x20) != 0)
         {
             // mode 2 condition: OAM scan, from 4 dots early on DMG timing; also once at the start of line 144 (Mooneye vblank_stat_intr)
             if (_line < Height && _dot < 80 && !_firstLine) return true;
             if (!_gb.CgbMode && _dot >= DotsPerLine - 4 && _line < Height - 1) return true;
-            if (_line == Height && _dot < 4) return true;
+            // ...and once as VBlank starts: on CGB hardware one M-cycle before the VBlank interrupt (Mooneye vblank_stat_intr-C)
+            if (_gb.IsCgbHardware ? _line == Height - 1 && _dot >= DotsPerLine - 4 : _line == Height && _dot < 4) return true;
         }
         return false;
     }
@@ -246,7 +252,7 @@ public sealed partial class GbPpu
 
     public byte ReadStat()
     {
-        int match = LcdOn && _cmpLy == Lyc ? 4 : 0;
+        int match = _lycEqual ? 4 : 0;
         return (byte)(0x80 | StatSelect | match | Mode);
     }
 
@@ -276,7 +282,7 @@ public sealed partial class GbPpu
 
     void TurnOff()
     {
-        _line = 0; _dot = 0; _ly = 0; _statMode = 0; _inTransfer = false; _statLine = false;
+        _line = 0; _dot = 0; _ly = 0; _statMode = 0; _inTransfer = false;
         ShowBlank();
         FrameReady = true;
     }
@@ -304,14 +310,26 @@ public sealed partial class GbPpu
     /// <summary>Dot counter right after the LCD is switched on (the first line runs a little late).</summary>
     const int LcdOnDot = 2;
 
-    /// <summary>OAM can be read and written by the CPU now (Pan Docs "Accessing video memory": not in modes 2 and 3).</summary>
-    public bool OamAccessible => !LcdOn || (_statMode != 2 && _statMode != 3) || (_firstLine && !_inTransfer);
+    /// <summary>In OAM scan on a visible line (not the first line after the LCD is switched on, which has none).</summary>
+    bool Scanning => _line < Height && !_firstLine && _dot < 80;
 
-    /// <summary>VRAM can be accessed by the CPU now (not in mode 3).</summary>
-    public bool VramAccessible => !LcdOn || !_inTransfer;
+    /// <summary>The CPU can read OAM now (Pan Docs "Accessing VRAM and OAM"). Reads are cut off one M-cycle before STAT shows the
+    /// next mode: from dot 452 of the line before a visible line on DMG timing (with LY), and in the last M-cycle of OAM scan
+    /// (Mooneye lcdon_timing).</summary>
+    public bool OamReadable => !LcdOn || !(Scanning || _inTransfer || (!_gb.CgbMode && _dot >= DotsPerLine - 4 && _line < Height - 1));
+
+    /// <summary>The CPU can write OAM now: writes are cut off at the mode change itself, and pass in the last M-cycle of OAM scan
+    /// (Mooneye lcdon_write_timing).</summary>
+    public bool OamWritable => !LcdOn || !((Scanning && _dot < 76) || _inTransfer);
+
+    /// <summary>The CPU can read VRAM now: not in mode 3, nor in the M-cycle before it.</summary>
+    public bool VramReadable => !LcdOn || !(_inTransfer || (Scanning && _dot >= 76));
+
+    /// <summary>The CPU can write VRAM now: not in mode 3.</summary>
+    public bool VramWritable => !LcdOn || !_inTransfer;
 
     /// <summary>CGB palette data can be accessed now (not in mode 3).</summary>
-    public bool PaletteAccessible => VramAccessible;
+    public bool PaletteAccessible => VramWritable;
 
     public byte ReadBgpd() => PaletteAccessible ? BgPalette[Bcps & 0x3F] : (byte)0xFF;
     public byte ReadObpd() => PaletteAccessible ? ObjPalette[Ocps & 0x3F] : (byte)0xFF;

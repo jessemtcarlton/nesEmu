@@ -34,7 +34,9 @@ public sealed class GbSerial
     {
         if (!Active) return;
         int bit = Fast ? 3 : 8;
-        if ((old >> bit & 1) == 0 || (now >> bit & 1) != 0) return;
+        // the serial clock runs one M-cycle ahead of the counter value DIV shows (Mooneye boot_sclk_align against boot_div)
+        int o = old + 4, n = now + 4;
+        if ((o >> bit & 1) == 0 || (n >> bit & 1) != 0) return;
         Shift();
     }
 

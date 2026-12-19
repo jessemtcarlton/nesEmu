@@ -16,7 +16,7 @@ public sealed partial class GameBoy
         if (a < 0xA000)
         {
             if (OamDmaActive && DmaConflict(a)) return _dmaByte;
-            return Ppu.VramAccessible ? Ppu.Vram[VramBankOffset + (a - 0x8000)] : (byte)0xFF;
+            return Ppu.VramReadable ? Ppu.Vram[VramBankOffset + (a - 0x8000)] : (byte)0xFF;
         }
         if (a < 0xC000)
         {
@@ -45,7 +45,7 @@ public sealed partial class GameBoy
         if (a < 0xA000)
         {
             if (OamDmaActive && DmaConflict(a)) return;
-            if (Ppu.VramAccessible) Ppu.Vram[VramBankOffset + (a - 0x8000)] = v;
+            if (Ppu.VramWritable) Ppu.Vram[VramBankOffset + (a - 0x8000)] = v;
             return;
         }
         if (a < 0xC000)
@@ -78,7 +78,7 @@ public sealed partial class GameBoy
     byte ReadOam(ushort a)
     {
         if (OamDmaActive) return 0xFF;
-        if (!Ppu.OamAccessible)
+        if (!Ppu.OamReadable)
         {
             if (!_cgbHardware && Ppu.OamBugRowActive) Ppu.OamBugRead();
             return 0xFF;
@@ -91,7 +91,7 @@ public sealed partial class GameBoy
     void WriteOam(ushort a, byte v)
     {
         if (OamDmaActive) return;
-        if (!Ppu.OamAccessible)
+        if (!Ppu.OamWritable)
         {
             if (!_cgbHardware && Ppu.OamBugRowActive) Ppu.OamBugWrite();
             return;

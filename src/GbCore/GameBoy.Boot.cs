@@ -18,13 +18,13 @@ public sealed partial class GameBoy
             c.A = 0x01;
             c.F = (byte)(0x80 | (h.HeaderChecksum != 0 ? 0x30 : 0));
             c.B = 0x00; c.C = 0x13; c.D = 0x00; c.E = 0xD8; c.H = 0x01; c.L = 0x4D;
-            Timer.Counter = 0xABCC;
+            Timer.Counter = 0xABC8; // TCAGBD gives ABCC; the phase Mooneye boot_div measures needs 1 M-cycle less here
         }
         else if (h.SupportsCgb)
         {
             c.A = 0x11; c.F = 0x80;
             c.B = 0x00; c.C = 0x00; c.D = 0xFF; c.E = 0x56; c.H = 0x00; c.L = 0x0D;
-            Timer.Counter = 0x1EA0;
+            Timer.Counter = 0x1E98; // TCAGBD 1EA0, shifted like the DMG-game value
             _key0 = h.CgbFlag;
         }
         else
@@ -33,13 +33,14 @@ public sealed partial class GameBoy
             c.A = 0x11; c.F = 0x80;
             c.B = b; c.C = 0x00; c.D = 0x00; c.E = 0x08;
             if (b is 0x43 or 0x58) { c.H = 0x99; c.L = 0x1A; } else { c.H = 0x00; c.L = 0x7C; }
-            Timer.Counter = 0x267C;
+            Timer.Counter = 0x2674; // TCAGBD 267C; 2 M-cycles less for the phase Mooneye boot_div-cgbABCDE measures
             _key0 = 0x04;
             _dmgCompat = true;
             Ppu.Opri = 1;
         }
 
         IF = 0xE1;
+        _joypadSelect = 0; // JOYP reads CF after the boot ROM (Mooneye boot_hwio)
         Serial.Sc = 0;
         Timer.Tac = 0xF8;
 
@@ -57,6 +58,7 @@ public sealed partial class GameBoy
         Apu.WriteRegister(0xFF23, 0x3F);
         Apu.WriteRegister(0xFF24, 0x77);
         Apu.WriteRegister(0xFF25, 0xF3);
+        Apu.BootSoundFinished();
 
         Ppu.Bgp = 0xFC;
         Ppu.Obp0 = 0xFF; Ppu.Obp1 = 0xFF;

@@ -11,12 +11,17 @@ public sealed partial class GbApu
     [NonState] int _ringHead, _ringCount;
     [NonState] readonly object _lock = new();
 
-    /// <summary>Running sums of the mixed output over the current host sample period, and the dots in it.</summary>
-    [NonState] double _accL, _accR;
-    [NonState] int _accDots;
+    /// <summary>Running sums of the mixed output over the current host sample period, and the dots in it. Saved with the
+    /// filter state so a loaded state continues with the same samples.</summary>
+    double _accL, _accR;
+    int _accDots;
     /// <summary>Dots × SampleRate since the last host sample (a sample is due every 4194304 of these).</summary>
-    [NonState] long _sampleClock;
-    [NonState] double _hpL, _hpR;
+    long _sampleClock;
+    double _hpL, _hpR;
+    /// <summary>High-pass charge factor per host sample, and the rate and model it was computed for.</summary>
+    [NonState] double _charge;
+    [NonState] int _chargeRate;
+    [NonState] bool _chargeCgb;
     /// <summary>Output scale: 4 channels at ±1 times master volume 8/8 to about ±1.</summary>
     [NonState] public float OutputGain = 0.25f;
     /// <summary>Drop all output (fast-forward, headless tests).</summary>
@@ -50,7 +55,12 @@ public sealed partial class GbApu
         double inL = _accL / _accDots, inR = _accR / _accDots;
         _accL = _accR = 0; _accDots = 0;
         // high-pass per Pan Docs "Obscure Behavior": the capacitor charges toward the input
-        double charge = Math.Pow(_gb.IsCgbHardware ? 0.998943 : 0.999958, (double)BaseClock / SampleRate);
+        if (_chargeRate != SampleRate || _chargeCgb != _gb.IsCgbHardware)
+        {
+            _chargeRate = SampleRate; _chargeCgb = _gb.IsCgbHardware;
+            _charge = Math.Pow(_chargeCgb ? 0.998943 : 0.999958, (double)BaseClock / SampleRate);
+        }
+        double charge = _charge;
         double outL = 0, outR = 0;
         if (anyDac)
         {

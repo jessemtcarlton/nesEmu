@@ -66,7 +66,7 @@ public sealed partial class Sm83
             gb.RunPendingHdma(); // an HBlank DMA block runs between instructions, while the CPU waits
             return;
         }
-        if (Ime && (gb.IE & gb.IF & 0x1F) != 0)
+        if (Ime && (gb.IE & (gb.IF | gb.Timer.PendingInterrupt) & 0x1F) != 0)
         {
             Dispatch();
             return;
@@ -88,7 +88,8 @@ public sealed partial class Sm83
         var gb = _gb;
         Ime = false;
         _imePending = false;
-        if (_haltBug) { _haltBug = false; PC--; } // the bugged fetch did not advance PC; the handler returns to the HALT
+        // after EI; HALT the bugged fetch would not have advanced PC, so the handler returns to the HALT itself
+        if (_haltBug) { _haltBug = false; PC--; }
         gb.CpuIdle();
         gb.CpuIdle(); gb.OamBugIdu(SP);
         SP--;

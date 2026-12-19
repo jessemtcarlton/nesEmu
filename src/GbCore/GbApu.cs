@@ -430,6 +430,15 @@ public sealed partial class GbApu
         }
     }
 
+    /// <summary>The boot ROM's sound has faded out by the time it hands over: channel 1 stays on at volume 0 (Mooneye
+    /// unused_hwio-C reads PCM12 = 0).</summary>
+    internal void BootSoundFinished()
+    {
+        _volume[0] = 0;
+        _envStopped[0] = true;
+        _out[0] = 0;
+    }
+
     /// <summary>PCM12 / PCM34 (CGB): the digital outputs of channels 1 and 2, 3 and 4.</summary>
     internal byte Pcm12 => (byte)(_out[0] | _out[1] << 4);
     internal byte Pcm34 => (byte)(_out[2] | _out[3] << 4);

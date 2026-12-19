@@ -9,7 +9,7 @@ using NesCore.Display;
 //   blargg (serial text / $A000 signature), Mooneye (LD B,B with Fibonacci registers), dmg-acid2 / cgb-acid2 and Mealybug
 //   (picture against the reference PNG), then save-state round trip and determinism. Exit code 1 if anything fails.
 // gbframes <rom> [frames] [--model dmg|cgb]   speed: frames per second, headless, one core
-// gbshot <rom> <frames> <out.png> [--model dmg|cgb]
+// gbshot <rom> <frames> <out.png> [--model dmg|cgb] [--idle]   (taps Start and A unless --idle)
 static class GbTest
 {
     sealed record Result(string Suite, string Name, bool? Pass, string Detail);
@@ -130,7 +130,26 @@ static class GbTest
                 }
             }
         }
-        return new(suite, name, false, "timeout: " + Squash(text.ToString()));
+        // tests that only print on screen (halt_bug): blargg's font maps tiles to ASCII codes
+        string screen = ScreenText(gb);
+        if (screen.Contains("Passed", StringComparison.Ordinal)) return new(suite, name, true, "");
+        return new(suite, name, false, "timeout: " + Squash(text.Length > 0 ? text.ToString() : screen));
+    }
+
+    /// <summary>The BG map at 0x9800 read as ASCII, rows separated by newlines.</summary>
+    static string ScreenText(GameBoy gb)
+    {
+        var sb = new StringBuilder();
+        for (int row = 0; row < 18; row++)
+        {
+            for (int col = 0; col < 20; col++)
+            {
+                byte t = gb.Peek(GbMemoryRegion.Vram, 0x1800 + row * 32 + col);
+                sb.Append(t is >= 0x20 and < 0x7F ? (char)t : ' ');
+            }
+            sb.Append('\n');
+        }
+        return sb.ToString();
     }
 
     static string Squash(string s)
@@ -322,9 +341,10 @@ static class GbTest
         gb.Apu.DiscardOutput = true;
         gb.Load(File.ReadAllBytes(a[1]), null);
         int frames = int.Parse(a[2], System.Globalization.CultureInfo.InvariantCulture);
+        bool idle = a.Contains("--idle");
         for (int f = 0; f < frames; f++)
         {
-            gb.SetButtons((byte)((f / 30 % 4) == 0 ? 0x08 : (f / 30 % 4) == 2 ? 0x01 : 0));
+            if (!idle) gb.SetButtons((byte)((f / 30 % 4) == 0 ? 0x08 : (f / 30 % 4) == 2 ? 0x01 : 0));
             gb.RunFrame();
         }
         PngWriter.Save(a[3], gb.FrameBuffer, GameBoy.ScreenWidth, GameBoy.ScreenHeight);
