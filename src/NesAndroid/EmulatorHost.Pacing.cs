@@ -72,7 +72,17 @@ public sealed partial class EmulatorHost
         _vsyncThread = null;
     }
 
-    double GameFps => Nes.Region != NesCore.Region.Ntsc ? PalFps : NtscFps;
+    /// <summary>"Run 50 Hz games at 60 Hz" (off by default): a PAL / Dendy console is paced at the NTSC rate (NesCore.Pacing.HostRate).</summary>
+    public volatile bool Pal60;
+    /// <summary>The option changes the running game's pacing now (a 50 Hz console, not netplay or the NSF player).</summary>
+    public bool Pal60Active => Nes.IsLoaded && HostRate.Pal60Applies(Pal60, Nes.Region, Netplay != null, Nsf != null);
+    /// <summary>The console's own frame rate (emulated time).</summary>
+    double ConsoleFps => HostRate.ConsoleFps(Nes.Region);
+    /// <summary>Frames per second at 100% speed in real time: the console's rate, or the NTSC rate for a 50 Hz game paced at 60 Hz.
+    /// The vsync lock, the frame rate requested from the display and the audio rate control all use it.</summary>
+    double GameFps => HostRate.PacedFps(Pal60, Nes.Region, Netplay != null, Nsf != null);
+    /// <summary>Time-stretch tempo of the APU's samples at a speed percent (speed / 100, x1.2018 for a 50 Hz game paced at 60 Hz).</summary>
+    double AudioTempo(int speed) => HostRate.AudioTempo(speed, Pal60, Nes.Region, Netplay != null, Nsf != null);
 
     /// <summary>Highest refresh rate the display supports (e.g. 120 on a Pixel 7 Pro), set by the activity.</summary>
     public volatile float MaxRefreshHz = 60;

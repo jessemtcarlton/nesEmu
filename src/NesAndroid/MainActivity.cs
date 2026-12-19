@@ -146,7 +146,7 @@ public partial class MainActivity : Activity
         PrefFfSpeed = "ff_speed", PrefSpeed = "emu_speed", PrefPitchAudio = "pitch_audio", PrefSkip = "frameskip", PrefRunAhead = "run_ahead", PrefZapper = "zapper", PrefNoSpriteLimit = "no_sprite_limit", PrefOamCorruption = "oam_corruption", PrefCpuRev = "cpu_revision", PrefPpuRev = "ppu_revision", PrefSuggestedRev = "suggested_revisions", PrefRegion = "console_region", PrefHdPacks = "hd_packs",
         PrefPort1 = "port1", PrefPort2 = "port2", PrefExp = "expansion", PrefFourScore = "fourscore", PrefAutoDev = "auto_devices",
         PrefTurbo = "turbo_rate", PrefShowTurbo = "show_turbo", PrefMic = "mic_button", PrefSafeZone = "safe_zone", PrefFourWay = "dpad_4way",
-        PrefSlowdownMark = "slowdown_mark", PrefReduceSlowdown = "reduce_slowdown";
+        PrefSlowdownMark = "slowdown_mark", PrefReduceSlowdown = "reduce_slowdown", PrefPal60 = "pal60";
     InputConfig _manualCfg;
     bool _autoDev = true, _showTurbo, _micBtn;
     int _turboRate = 15;
@@ -211,6 +211,7 @@ public partial class MainActivity : Activity
             _host.ReduceSlowdown = (SlowdownReduction)Math.Clamp(p.GetInt(PrefReduceSlowdown, 0), 0, (int)SlowdownReduction.Fixed100);
             _host.SpeedPercent = p.GetInt(PrefSpeed, 100);
             _host.PitchCorrectAudio = p.GetBoolean(PrefPitchAudio, true);
+            _host.Pal60 = p.GetBoolean(PrefPal60, false);
             _host.Slowdown.Enabled = p.GetBoolean(PrefSlowdownMark, true);
             LoadInputPrefs(p);
         }
@@ -400,6 +401,7 @@ public partial class MainActivity : Activity
         Store.Edit()!.PutInt(PrefReduceSlowdown, (int)_host.ReduceSlowdown)!.Apply();
     }
     void SetPitchAudio(bool on) { _host.PitchCorrectAudio = on; Store.Edit()!.PutBoolean(PrefPitchAudio, on)!.Apply(); }
+    void SetPal60(bool on) { _host.Pal60 = on; Store.Edit()!.PutBoolean(PrefPal60, on)!.Apply(); }
     void SetRemoveSpriteLimit(bool on) { _host.RemoveSpriteLimit = on; Store.Edit()!.PutBoolean(PrefNoSpriteLimit, on)!.Apply(); }
     void LoadConsolePrefs()
     {
@@ -577,7 +579,7 @@ public partial class MainActivity : Activity
     void UpdateFps()
     {
         if (!_showFps || _destroyed) return;
-        _fpsText.Text = _host.Fps.ToString("0.0", CultureInfo.InvariantCulture) + " fps" + (_host.PacingLocked ? $" vsync {_host.MeasuredRefreshHz:0.00} Hz, audio x{_host.AudioRatio:0.0000}" : "") + (_host.GlActive ? " GL" : "") + "\n" + _host.FrameTimingText; // frame timing (EmulatorHost.FrameTiming.cs)
+        _fpsText.Text = _host.Fps.ToString("0.0", CultureInfo.InvariantCulture) + " fps" + (_host.Pal60Active ? " PAL at 60 Hz" : "") + (_host.PacingLocked ? $" vsync {_host.MeasuredRefreshHz:0.00} Hz, audio x{_host.AudioRatio:0.0000}" : "") + (_host.GlActive ? " GL" : "") + "\n" + _host.FrameTimingText; // frame timing (EmulatorHost.FrameTiming.cs)
         _fpsText.PostDelayed(_fpsTick, 500);
     }
 

@@ -24,6 +24,7 @@ public sealed class SpeedAudio
     enum Mode { Idle, Direct, Stretch, Mute }
     Mode _mode;
     double _measured = 1;
+    float[]? _silence;
     long _lastTicks;
 
     public SpeedAudio(int sampleRate)
@@ -73,12 +74,14 @@ public sealed class SpeedAudio
     /// <summary>Forget the measured speed (the loop was idle).</summary>
     public void ResetMeasure() { _lastTicks = 0; _measured = 1; }
 
-    /// <summary>Converts n emulator samples at the given speed (1 = normal). Returns the output buffer (valid until the next call) and its length.</summary>
-    public float[] Process(float[] src, int n, double speed, out int count)
+    /// <summary>Converts n emulator samples at the given speed (1 = normal). Returns the output buffer (valid until the next call) and its length.
+    /// <paramref name="stretch"/>: time-stretch a non-1x speed even when <see cref="PitchCorrect"/> is off (a 50 Hz game paced at
+    /// 60 Hz at 100% speed, NesCore.Pacing.HostRate: that is normal play, never muted).</summary>
+    public float[] Process(float[] src, int n, double speed, out int count, bool stretch = false)
     {
         count = 0;
         bool direct = Math.Abs(speed - 1) < Eps;
-        Mode target = direct ? Mode.Direct : PitchCorrect ? Mode.Stretch : Mode.Mute;
+        Mode target = direct ? Mode.Direct : PitchCorrect || stretch ? Mode.Stretch : Mode.Mute;
         int h = _ts.HopSize;
         if (n > _out.Length) Array.Resize(ref _out, n);
 
@@ -122,7 +125,14 @@ public sealed class SpeedAudio
         }
 
         // Stretch
-        if (_mode != Mode.Stretch) { _ts.Reset(); _mode = Mode.Stretch; }
+        if (_mode != Mode.Stretch)
+        {
+            _ts.Reset(); _mode = Mode.Stretch;
+            // normal play through the stretcher (50 Hz game paced at 60 Hz): its first output needs a frame and a search
+            // window of input (~40 ms), more than the device queue holds. Leading silence covers that wait, so the queue does
+            // not run dry when the game starts, a state is loaded or rewinding ends.
+            if (stretch) _ts.Push(_silence ??= new float[_ts.StartupInput]);
+        }
         _ts.Tempo = speed;
         _ts.Push(src, n);
         int avail = _ts.Available;

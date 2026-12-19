@@ -102,7 +102,18 @@ public sealed partial class EmulatorHost
         finally { if (mm != IntPtr.Zero) AvRevertMmThreadCharacteristics(mm); }
     }
 
-    double GameFps => Nes.Region != NesCore.Region.Ntsc ? PalFps : NtscFps;
+    /// <summary>"Run 50 Hz games at 60 Hz" (off by default): a PAL / Dendy console is paced at the NTSC rate (NesCore.Pacing.HostRate).</summary>
+    public volatile bool Pal60;
+    /// <summary>The option changes the running game's pacing now (a 50 Hz console, not netplay or the NSF player).</summary>
+    public bool Pal60Active => Nes.IsLoaded && HostRate.Pal60Applies(Pal60, Nes.Region, Netplay != null, Nsf != null);
+    /// <summary>The console's own frame rate (emulated time).</summary>
+    double ConsoleFps => HostRate.ConsoleFps(Nes.Region);
+    /// <summary>Frames per second at 100% speed in real time: the console's rate, or the NTSC rate for a 50 Hz game paced at 60 Hz.</summary>
+    double GameFps => HostRate.PacedFps(Pal60, Nes.Region, Netplay != null, Nsf != null);
+    /// <summary>Paced frame rate at 100% (pacing test / status).</summary>
+    public double PacedFps => GameFps;
+    /// <summary>Time-stretch tempo of the APU's samples at a speed percent (speed / 100, x1.2018 for a 50 Hz game paced at 60 Hz).</summary>
+    double AudioTempo(int speed) => HostRate.AudioTempo(speed, Pal60, Nes.Region, Netplay != null, Nsf != null);
 
     /// <summary>Top of each loop iteration: lock to vblank or not for the coming frame.</summary>
     void ChoosePacing(int speed, bool ff, bool netplay, bool step, long now)

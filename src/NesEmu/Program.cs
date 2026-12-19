@@ -248,6 +248,7 @@ static class Program
         // test-only: NES_PACING_RUNAHEAD=n, NES_PACING_REWIND=0|1 reproduce a user's run-ahead / rewind settings
         if (int.TryParse(Environment.GetEnvironmentVariable("NES_PACING_RUNAHEAD"), out int ra)) host.RunAhead = ra;
         if (Environment.GetEnvironmentVariable("NES_PACING_REWIND") is { Length: > 0 } rw) host.RewindEnabled = rw != "0";
+        host.Pal60 = Environment.GetEnvironmentVariable("NES_PACING_PAL60") == "1"; // "Run 50 Hz games at 60 Hz"
         try { host.LoadRom(rom); } catch (Exception ex) { Console.Error.WriteLine("pacing: load failed: " + ex.Message); return 1; }
         host.SpeedPercent = 100;
         var view = form.GameView;
@@ -313,8 +314,8 @@ static class Program
         }
         Console.WriteLine("pacing: audio: " + host.AudioInfo);
         Console.WriteLine($"pacing: audio ratio {rMin:0.00000}..{rMax:0.00000}, queue {qMin}..{qMax} samples, starved buffers {starved}; GCs gen0/1/2 {GC.CollectionCount(0) - gc0}/{GC.CollectionCount(1) - gc1}/{GC.CollectionCount(2) - gc2}, lock contentions {Monitor.LockContentionCount - lc0}");
-        double fps = host.Nes.Region != NesCore.Region.Ntsc ? EmulatorHost.PalFps : EmulatorHost.NtscFps;
-        Console.WriteLine($"pacing: emulation speed {emuFrames / emuSecs / fps * 100:0.000}% ({emuFrames} frames in {emuSecs:0.000} s, console rate {fps} fps); " +
+        double fps = host.PacedFps; // the console's rate, or 60.0988 for a 50 Hz game with "Run 50 Hz games at 60 Hz"
+        Console.WriteLine($"pacing: emulation speed {emuFrames / emuSecs / fps * 100:0.000}% ({emuFrames} frames in {emuSecs:0.000} s, paced rate {fps} fps{(host.Pal60Active ? ", PAL at 60 Hz" : "")}); " +
                           $"slowed {host.SlowEvents - slow0}x, dropped {host.DropEvents - drop0}x; {stalls} display stalls of {stallMs} ms; last present {host.LastPresentMicroseconds} us");
         form.Close();
         return 0;

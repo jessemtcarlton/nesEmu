@@ -414,6 +414,9 @@ public partial class MainActivity
         Choice("Reduce slowdown", new[] { "Off", "Adaptive", "+25%", "+50%", "+100%" }, () => (int)_host.ReduceSlowdown, SetReduceSlowdown, perRow: 5);
         Caption(() => ReduceSlowdownHint);
         Toggle("Pitch-corrected audio at non-1x speed", () => _host.PitchCorrectAudio, SetPitchAudio);
+        Toggle("Run 50 Hz games at 60 Hz", () => _host.Pal60, SetPal60, () => !_host.NetplayActive); // NesCore/Pacing/HostRate.cs
+        Caption(() => _host.NetplayActive ? "Not available in netplay: both sides run the console's own rate."
+            : "PAL and Dendy games run 20% faster, as smooth as NTSC; the music keeps its pitch.");
         Toggle("Rewind enabled", () => _host.RewindEnabled, SetRewind);
 
         // ---- Movie & netplay

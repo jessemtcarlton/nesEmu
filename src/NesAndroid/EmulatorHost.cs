@@ -15,7 +15,7 @@ namespace NesAndroid;
 /// </summary>
 public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHolderCallback
 {
-    public const double NtscFps = 60.0988, PalFps = 50.0070;
+    public const double NtscFps = NesCore.Pacing.HostRate.NtscFps, PalFps = NesCore.Pacing.HostRate.PalFps;
     const int W = Ppu.Width, H = Ppu.Height;
 
     public readonly Nes Nes = new();
@@ -472,7 +472,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         bool p;
         if (ff) p = now - _lastPresent >= (long)(freq * 0.9 / Math.Max(30f, DisplayRefreshHz)) && (fs < 0 || _skipRun >= fs); // present is display-rate bound: cap at the refresh rate
         else if (fs >= 0) p = _skipRun >= fs;
-        else p = _skipRun >= 3 || now <= next + (long)(freq / (Nes.Region != NesCore.Region.Ntsc ? PalFps : NtscFps)); // behind by >1 frame: skip
+        else p = _skipRun >= 3 || now <= next + (long)(freq / GameFps); // behind by >1 frame: skip
         if (p) { _skipRun = 0; _lastPresent = now; } else { _skipRun++; FramesSkipped++; }
         return p;
     }
@@ -559,8 +559,9 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 if (_wasRewindAudio) { _speedAudio!.Reset(); _wasRewindAudio = false; }
                 if (n > 0)
                 {
-                    double tempo = speed == 0 ? _speedAudio!.MeasureSpeed(sw.ElapsedTicks, freq, Nes.Region != NesCore.Region.Ntsc ? PalFps : NtscFps) : speed / 100.0;
-                    var o = _speedAudio!.Process(_sampleBuf, n, tempo, out int m);
+                    // a 50 Hz game paced at 60 Hz: tempo x1.2018, stretched even without pitch correction (EmulatorHost.Pacing.cs)
+                    double tempo = speed == 0 ? _speedAudio!.MeasureSpeed(sw.ElapsedTicks, freq, ConsoleFps) : AudioTempo(speed);
+                    var o = _speedAudio!.Process(_sampleBuf, n, tempo, out int m, speed == 100 && Pal60Active);
                     o = ResampleForRate(o, m, out m); // dynamic rate control (EmulatorHost.Pacing.cs)
                     AudioWrite(o, m);
                 }
@@ -587,7 +588,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 if (WaitVsync(watch)) { next = sw.ElapsedTicks; continue; }
                 watch = _slowArmed = false; // Choreographer stopped delivering: the wait is not a slowdown
             }
-            double ft = freq / (Nes.Region != NesCore.Region.Ntsc ? PalFps : NtscFps);
+            double ft = freq / GameFps; // the paced rate: 60.0988 for a 50 Hz game with "Run 50 Hz games at 60 Hz"
             if (speed <= 0) { next = sw.ElapsedTicks; continue; } // unlimited: no pacing
             ft /= speed / 100.0;
             if (np != null) ft *= np.FrameTimeScale; // rollback netplay time sync: the side that runs ahead slows down slightly
