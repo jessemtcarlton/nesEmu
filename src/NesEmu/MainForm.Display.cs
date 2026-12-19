@@ -11,6 +11,7 @@ public sealed partial class MainForm
     readonly Dictionary<TvFrameStyle, ToolStripMenuItem> _tvFrameItems = new();
     readonly ToolStripMenuItem _ntscMergeItem = new("NTSC: blend alternate fields (as seen on a CRT)");
     readonly ToolStripMenuItem _curvatureItem = new("CRT: curved screen (Direct3D)");
+    readonly ToolStripMenuItem _tvGlassItem = new("&Glass over the picture (off = pure pixels)");
     readonly ToolStripMenuItem _rendD3d = new("&Direct3D 11 (GPU shaders, vsync)"), _rendGdi = new("&GDI (CPU)");
     readonly Dictionary<EmulatorHost.SyncMode, ToolStripMenuItem> _syncItems = new();
     readonly ToolStripMenuItem _hdrStatus = new("") { Enabled = false };
@@ -38,7 +39,7 @@ public sealed partial class MainForm
         }
         var filter = new ToolStripMenuItem("&Filter");
         foreach (var (m, name) in new[] { (FilterMode.Nearest, "Nearest (sharp)"), (FilterMode.SharpBilinear, "Sharp bilinear (clean, even pixels)"), (FilterMode.Smooth, "Smooth (bilinear)"), (FilterMode.Scanlines, "Scanlines"),
-                                          (FilterMode.Crt, "CRT (scanlines + bloom + aperture grille)"), (FilterMode.Ntsc, "NTSC composite (artifacts / dot crawl)") })
+                                          (FilterMode.Crt, "CRT (scanlines + bloom + phosphor mask)"), (FilterMode.Ntsc, "NTSC composite (artifacts / dot crawl)") })
         {
             var mode = m;
             var it = new ToolStripMenuItem(name, null, (_, _) => UpdateDisplay(o => o.Filter = mode));
@@ -50,15 +51,18 @@ public sealed partial class MainForm
         filter.DropDownItems.Add(_ntscMergeItem);
         _curvatureItem.Click += (_, _) => UpdateDisplay(o => o.CrtCurvature = !o.CrtCurvature);
         filter.DropDownItems.Add(_curvatureItem);
-        // TV frames belong to the CRT filter: picking one turns the CRT filter on
-        var tvFrame = new ToolStripMenuItem("&TV frame (CRT filter)");
+        // a TV frame goes with any filter; the CRT filter's phosphor mask follows the set's era
+        var tvFrame = new ToolStripMenuItem("&TV frame");
         foreach (var style in Enum.GetValues<TvFrameStyle>())
         {
             var st = style;
-            var it = new ToolStripMenuItem(TvFrame.Name(st), null, (_, _) => UpdateDisplay(o => { o.TvFrame = st; if (st != TvFrameStyle.None) o.Filter = FilterMode.Crt; }));
+            var it = new ToolStripMenuItem(TvFrame.Name(st), null, (_, _) => UpdateDisplay(o => o.TvFrame = st));
             _tvFrameItems[st] = it;
             tvFrame.DropDownItems.Add(it);
         }
+        tvFrame.DropDownItems.Add(new ToolStripSeparator());
+        _tvGlassItem.Click += (_, _) => UpdateDisplay(o => o.TvGlass = !o.TvGlass);
+        tvFrame.DropDownItems.Add(_tvGlassItem);
         view.DropDownItems.Add(aspect);
         view.DropDownItems.Add(filter);
         view.DropDownItems.Add(tvFrame);
@@ -128,6 +132,7 @@ public sealed partial class MainForm
         _integer.Checked = o.IntegerScaling;
         _ntscMergeItem.Checked = o.NtscMergeFields;
         _curvatureItem.Checked = o.CrtCurvature;
+        _tvGlassItem.Checked = o.TvGlass;
         _rendD3d.Checked = _display.GpuActive;
         _rendGdi.Checked = !_display.GpuActive;
         foreach (var (m, it) in _syncItems) { it.Checked = m == Host.Sync; it.Enabled = _display.GpuActive; }

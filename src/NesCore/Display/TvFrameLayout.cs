@@ -7,6 +7,16 @@ namespace NesCore.Display;
 public readonly record struct TvFrameLayout(bool Valid, IntRect Picture, IntRect Opening, float BodyX, float BodyY, float BodyW, float BodyH, float Unit)
 {
     /// <summary>
+    /// Curvature of the picture under the glass (<see cref="DisplayGeometry.CrtWarpAmount"/> for the curved CRT filter, else 0):
+    /// the screen opening and the picture's rounded corners follow the same barrel curve, so the curved picture fills the
+    /// opening without gaps or overflow. Part of the layout, so a change makes a new frame image.
+    /// </summary>
+    public float Warp { get; init; }
+
+    /// <summary>The glass layer over the picture (<see cref="DisplayOptions.TvGlass"/>): off leaves the picture's pixels alone.</summary>
+    public bool Glass { get; init; }
+
+    /// <summary>
     /// The slowdown indicator's square inside the screen: inset from the picture's corner so the curved CRT picture and the
     /// rounded glass do not hide it. <paramref name="size"/> is in game pixels, <paramref name="croppedH"/> the picture's source height.
     /// </summary>

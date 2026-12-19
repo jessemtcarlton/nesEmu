@@ -7,7 +7,8 @@
 //   uSrcRect  picture rectangle in the source texture, texels (x, y, w, h) - the overscan crop
 //   uTexSize  source texture size (w, h, 1/w, 1/h)
 //   uOutSize  destination rectangle size in pixels (w, h, 1/w, 1/h)
-//   uParams   x = scanline strength 0..1, y = CRT curvature 0..1, zw unused
+//   uParams   x = scanline strength 0..1, y = CRT curvature 0..1; CRT: z = phosphor mask type (whole part, CrtMask) plus
+//             its strength 0..1 (fraction, scaled by 0.999), w = bloom 0..1 (0.5 = the original amount)
 //   FETCH(int2 texel) unfiltered texel, TEX_LINEAR(float2 uv) bilinear sample (normalized coordinates)
 // FILTER selects the program: 0 nearest, 1 smooth (bilinear), 2 scanlines, 3 CRT, 4 NTSC (the CPU-decoded composite image,
 // scaled with sharp bilinear), 5 sharp bilinear, 9 overlay (premultiplied RGBA at output resolution).
@@ -79,7 +80,7 @@ float3 Scanlines(float2 uv)
 #define HARD_PIX -3.0
 #define HARD_BLOOM_PIX -1.5
 #define HARD_BLOOM_SCAN -2.0
-#define BLOOM_AMOUNT 0.15
+#define BLOOM_AMOUNT 0.3
 #define MASK_DARK 0.5
 #define MASK_LIGHT 1.5
 #define WARP_X 0.031
@@ -154,9 +155,12 @@ float3 TriBloom(float2 pos)
     CrtWeights wp = CrtWeigh(dst, HARD_PIX), wb = CrtWeigh(dst, HARD_BLOOM_PIX);
     CrtRow m2 = CrtRow5(pos, -2.0), m1 = CrtRow7(pos, -1.0), z = CrtRow7(pos, 0.0), p1 = CrtRow7(pos, 1.0), p2 = CrtRow5(pos, 2.0);
     float3 tri = Horz3(m1, wp) * Scan(pos, -1.0) + Horz5(z, wp) * Scan(pos, 0.0) + Horz3(p1, wp) * Scan(pos, 1.0);
+    // scanline strength 0 fades the beam's rows out into the plain nearest row (no scanlines); from 25 % up it is Lottes'
+    // beam alone, its hardness following the strength
+    tri = lerp(Horz5(z, wp), tri, saturate(uParams.x * 4.0));
     float3 bloom = Horz5(m2, wp) * BloomScan(pos, -2.0) + Horz7(m1, wb) * BloomScan(pos, -1.0) + Horz7(z, wb) * BloomScan(pos, 0.0)
                  + Horz7(p1, wb) * BloomScan(pos, 1.0) + Horz5(p2, wp) * BloomScan(pos, 2.0);
-    return tri + bloom * BLOOM_AMOUNT;
+    return tri + bloom * (BLOOM_AMOUNT * uParams.w);
 }
 
 // barrel distortion: screen position (0..1) -> picture position (0..1); outside 0..1 = beyond the tube edge
@@ -167,12 +171,28 @@ float2 Warp(float2 pos, float amount)
     return pos * 0.5 + float2(0.5, 0.5);
 }
 
-// aperture grille: vertical R/G/B stripes, one output pixel each
+// Phosphor masks, one output pixel per phosphor (uParams.z, NesCore CrtMask):
+//   0 aperture grille (Trinitron): unbroken vertical R/G/B stripes;
+//   1 slot mask (in-line gun sets): the stripes broken into slots, one dark row in four, staggered by two rows between
+//     neighbouring triads, with a gain that keeps the average brightness of the grille;
+//   2 shadow mask (delta-gun sets, arcade monitors): triads of two-pixel dots, every other pair of rows shifted by half a
+//     triad, so the dots sit in the familiar triangular pattern.
 float3 Mask(float2 px)
 {
     float3 m = float3(MASK_DARK, MASK_DARK, MASK_DARK);
-    float x = frac(floor(px.x) * (1.0 / 3.0) + 0.1);
+    float2 p = floor(px);
+    float type = floor(uParams.z);
+    float x;
+    if (type > 1.5) x = frac((p.x + floor(p.y * 0.5) * 3.0) * (1.0 / 6.0) + 0.05);
+    else x = frac(p.x * (1.0 / 3.0) + 0.1);
     if (x < 0.333) m.r = MASK_LIGHT; else if (x < 0.666) m.g = MASK_LIGHT; else m.b = MASK_LIGHT;
+    if (type > 0.5 && type < 1.5)
+    {
+        float cell = floor(p.x * (1.0 / 3.0));
+        float row = frac((p.y + 2.0 * cell) * 0.25);
+        if (row > 0.7) m = float3(MASK_DARK, MASK_DARK, MASK_DARK);
+        m *= 1.11;
+    }
     return m;
 }
 
@@ -182,7 +202,7 @@ float3 Crt(float2 uv)
     if (pos.x < 0.0 || pos.y < 0.0 || pos.x > 1.0 || pos.y > 1.0) return float3(0.0, 0.0, 0.0);
     float3 c = TriBloom(pos);
     float k = uOutSize.y / uSrcRect.w;
-    float3 mask = lerp(float3(1.0, 1.0, 1.0), Mask(uv * uOutSize.xy), saturate(k - 2.0));
+    float3 mask = lerp(float3(1.0, 1.0, 1.0), Mask(uv * uOutSize.xy), saturate(k - 2.0) * frac(uParams.z) / 0.999);
     return ToSrgb(saturate(c * mask));
 }
 
