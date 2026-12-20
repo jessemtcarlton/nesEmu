@@ -97,7 +97,13 @@ public enum NetStep { Run, Stall, Closed }
 /// </summary>
 public sealed partial class NetplaySession : IDisposable
 {
-    public const int ProtocolVersion = 8; // 4: save state format 2 at session start; 5: clean-room DMA/interrupt/frame counter state layout; 6: session speed; 7: system in Hello; 8: game announcement, auto-match, patch and game transfer
+    public const int ProtocolVersion = 9; // 4: save state format 2 at session start; 5: clean-room DMA/interrupt/frame counter state layout; 6: session speed; 7: system in Hello; 8: game announcement, auto-match, patch and game transfer; 9: Super NES and Game Boy Advance games (an older peer cannot run or match them)
+
+    /// <summary>The reject text for peers on different protocol versions: names both and says which side must update (the
+    /// joiner reads it, so "you" is the joiner).</summary>
+    public static string VersionMismatch(int host, int you) =>
+        $"Protocol version mismatch (host {host}, you {you}): " + (you < host ? "please update BeamRacer to the host's version"
+            : "the host has an older BeamRacer: the host must update") + " (both sides need the same version)";
     /// <summary>Session speed range (percent) and the presets the front ends offer.</summary>
     public const int MinSpeed = 50, MaxSpeed = 300;
     public static readonly int[] SpeedPresets = { 75, 100, 125, 150, 200 };
@@ -667,8 +673,8 @@ public sealed partial class NetplaySession : IDisposable
         if (d[2] != _wire)
         {
             // once, and only for a datagram at least the size of a data header: a tiny spoofed datagram gets no larger answer
-            if (Role == NetplayRole.Host && d.Length >= DataHeaderBytes) SendReject(from, $"Protocol version mismatch (host {_wire}, you {d[2]}): use the same emulator version", 1);
-            else if (peer != null) Close($"Protocol version mismatch (host {d[2]}, you {_wire}): use the same emulator version", false);
+            if (Role == NetplayRole.Host && d.Length >= DataHeaderBytes) SendReject(from, VersionMismatch(_wire, d[2]), 1);
+            else if (peer != null) Close(VersionMismatch(d[2], _wire), false);
             return;
         }
         if (d[3] == PReject)

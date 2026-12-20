@@ -109,7 +109,7 @@ public sealed partial class NetplaySession
     {
         int ver = r.ReadUInt16(); string name = NetplayText.Clean(r.ReadString(), NetplayText.MaxName); bool hardcore = r.ReadBoolean(); byte caps = r.ReadByte();
         if (length < JoinMinBytes) { DropPeer(peer); return; } // not a real joiner (no answer: a short datagram gets nothing back)
-        string? err = ver != ProtocolVersion ? $"Protocol version mismatch (host {ProtocolVersion}, you {ver}): use the same emulator version"
+        string? err = ver != ProtocolVersion ? VersionMismatch(ProtocolVersion, ver)
             : hardcore && SpeedPercent < 100 ? $"The session runs at {SpeedPercent}%: speeds below 100% are not allowed in RetroAchievements hardcore mode" : null;
         // the places taken: players who are ready or receiving a file (both on a deadline); others joining just compete for them
         if (err == null && _order.Count(p => p.Hello || p.Send != null) >= PlayerCount - 1) err = "The game is full";

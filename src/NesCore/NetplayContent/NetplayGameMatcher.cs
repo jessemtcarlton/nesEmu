@@ -59,7 +59,12 @@ public static class NetplayGameMatcher
     static bool SystemFits(string name, ConsoleSystem system) => RomFiles.SystemOfName(name) is { } s && (s == system || (RomFiles.IsGameBoy(s) && RomFiles.IsGameBoy(system)));
 
     static bool SizeFits(long size, NetplayGameOffer offer) =>
-        offer.System == ConsoleSystem.Nes ? size == offer.ContentSize || size == offer.ContentSize + 16 || size == offer.ContentSize + 16 + 512 : size == offer.ContentSize;
+        offer.System switch
+        {
+            ConsoleSystem.Nes => size == offer.ContentSize || size == offer.ContentSize + 16 || size == offer.ContentSize + 16 + 512,
+            ConsoleSystem.SuperNes => size == offer.ContentSize || size == offer.ContentSize + 512, // with or without a copier header
+            _ => size == offer.ContentSize,
+        };
 
     static bool Plausible(NetplayCandidate c, NetplayGameOffer offer)
     {

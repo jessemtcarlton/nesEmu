@@ -23,7 +23,7 @@ public sealed class GbInputLayout : InputLayout
 /// <summary>The Game Boy as an <see cref="IConsoleCore"/> (rewind, run-ahead, netplay, movies, pacing, RAM search, achievements).
 /// Members that the core already had with another shape (the <see cref="FrameRate"/> constant, the void <see cref="RunFrame"/>,
 /// the byte-array raw states) are implemented explicitly.</summary>
-public sealed partial class GameBoy : IConsoleCore
+public sealed partial class GameBoy : ICartridgeCore
 {
     /// <summary>The CPU read P1 (0xFF00) during the frame in progress / the last completed frame (lag frames for movies).</summary>
     bool _joypadPolled, _lagFrame;
@@ -39,6 +39,7 @@ public sealed partial class GameBoy : IConsoleCore
     ConsoleSystem IConsoleCore.System => RunningSystem;
     public bool IsLoaded => Cart != null;
     uint IConsoleCore.ContentCrc => _romCrc;
+    long ICartridgeCore.FrameCount => FrameCount;
 
     double IConsoleCore.FrameRate => FrameRate;
     string IConsoleCore.RegionName => "";

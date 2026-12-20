@@ -6,13 +6,15 @@ namespace NesCore.NetplayContent;
 /// <summary>
 /// The "content" of a game file for netplay matching: the bytes that make the game, without what differs between equivalent
 /// dumps. NES: the iNES / NES 2.0 header (16 bytes) and a 512-byte trainer are not content, nor the fwNES header of a disk
-/// image; Game Boy: the whole ROM. Zips are opened before (<see cref="Unpack"/>).
+/// image; Super NES: a 512-byte copier header (a file 512 bytes longer than a multiple of 1 KiB, the rule the core loads by);
+/// Game Boy and Game Boy Advance: the whole ROM. Zips are opened before (<see cref="Unpack"/>).
 /// </summary>
 public static class GameContent
 {
     /// <summary>How many leading bytes of <paramref name="raw"/> are header (and trainer), not content.</summary>
     public static int PrefixLength(ReadOnlySpan<byte> raw, ConsoleSystem system)
     {
+        if (system == ConsoleSystem.SuperNes) return (raw.Length & 0x3FF) == 0x200 ? 0x200 : 0;
         if (system != ConsoleSystem.Nes || raw.Length < 16) return 0;
         if (raw[0] == 'N' && raw[1] == 'E' && raw[2] == 'S' && raw[3] == 0x1A)
         {
@@ -28,7 +30,7 @@ public static class GameContent
     public static byte[] Sha256(ReadOnlySpan<byte> data) => SHA256.HashData(data);
 
     /// <summary>The file extensions of a system's ROMs inside a zip.</summary>
-    public static IReadOnlyList<string> Extensions(ConsoleSystem system) => RomFiles.IsGameBoy(system) ? RomFiles.GameBoyExtensions : RomFiles.NesExtensions;
+    public static IReadOnlyList<string> Extensions(ConsoleSystem system) => RomFiles.Extensions(system);
 
     /// <summary>A game file as the loaders see it: a zip's ROM entry (the zip's own patch entry too), or the bytes themselves.
     /// Throws <see cref="InvalidDataException"/> for a damaged zip.</summary>

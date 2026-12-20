@@ -34,7 +34,7 @@ public static class MovieVideoRender
             core.RunFrame();
             session.AfterFrame(core);
             int n = 0;
-            for (int got; (got = core.ReadSamples(chunk)) > 0;)
+            for (int got; (got = core.ReadMonoSamples(chunk)) > 0;)
             {
                 if (n + got > samples.Length) Array.Resize(ref samples, Math.Max(samples.Length * 2, n + got));
                 Array.Copy(chunk, 0, samples, n, got);

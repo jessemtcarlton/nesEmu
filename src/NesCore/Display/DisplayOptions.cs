@@ -96,6 +96,39 @@ public sealed class DisplayOptions
         return o;
     }
 
+    /// <summary>
+    /// These options for the running console's picture of <paramref name="width"/> x <paramref name="height"/>. The NES and the
+    /// Game Boy as <see cref="ForSource"/>. The Super NES is shown at its low-resolution size (256 x 224 or 239; a hi-res or
+    /// interlaced frame is a 2x picture of it, see <see cref="FrontFrame.CopyHalf"/>) with the user's aspect choice, which means for
+    /// it what it means for the NES (both draw 256-pixel lines with 8:7 pixels for a 4:3 TV), but no crop (its 224 lines are the
+    /// picture already) and no NTSC filter (that decodes NES palette indices). The Game Boy Advance's 3:2 LCD gets no TV frame: a
+    /// handheld picture in a 4:3 television's glass would be letterboxed into a fraction of it (the filters still apply).
+    /// </summary>
+    public DisplayOptions ForSystem(Systems.ConsoleSystem system, int width, int height)
+    {
+        switch (system)
+        {
+            case Systems.ConsoleSystem.SuperNes:
+            {
+                var o = Clone();
+                o.SourceWidth = Ppu.Width;
+                o.SourceHeight = Math.Clamp(height > Ppu.Height ? height / 2 : height, 1, Ppu.Height);
+                o.CropTop = o.CropBottom = o.CropLeft = o.CropRight = 0;
+                if (o.Filter == FilterMode.Ntsc) o.Filter = FilterMode.SharpBilinear;
+                return o;
+            }
+            case Systems.ConsoleSystem.GameBoyAdvance:
+            {
+                var o = ForSource(width, height);
+                if (ReferenceEquals(o, this)) o = Clone();
+                o.TvFrame = TvFrameStyle.None;
+                return o;
+            }
+            default:
+                return ForSource(width, height);
+        }
+    }
+
     public DisplayOptions Clone() => (DisplayOptions)MemberwiseClone();
 
     /// <summary>Clamps every field into its valid range (call after deserializing).</summary>

@@ -38,15 +38,15 @@ public sealed class VideoComposer
     /// <summary>
     /// Fixes the recording's size for a console picture of <paramref name="srcW"/> x <paramref name="srcH"/> (the top-left of a
     /// 256x240 frame) and the display options in effect. <paramref name="align"/>: the output's width and height are multiples
-    /// of it (2 or 16).
+    /// of it (2 or 16). <paramref name="system"/>: how the console's picture is shown (<see cref="DisplayOptions.ForSystem"/>).
     /// </summary>
-    public void Setup(VideoOptions video, DisplayOptions display, int srcW, int srcH, int align)
+    public void Setup(VideoOptions video, DisplayOptions display, int srcW, int srcH, int align, Systems.ConsoleSystem system = Systems.ConsoleSystem.Nes)
     {
         ArgumentNullException.ThrowIfNull(video);
         ArgumentNullException.ThrowIfNull(display);
         align = Math.Clamp(align, 2, 64);
         _displayed = video.Picture == VideoPicture.AsDisplayed;
-        var o = display.ForSource(srcW, srcH).Clone();
+        var o = display.ForSystem(system, srcW, srcH).Clone();
         if (!_displayed) { o.Filter = FilterMode.Nearest; o.TvFrame = TvFrameStyle.None; }
         o.IntegerScaling = true;
         _o = o;

@@ -20,7 +20,7 @@ public sealed class GbaInputLayout : InputLayout
 
 /// <summary>The Game Boy Advance as an <see cref="IConsoleCore"/>: rewind, run-ahead, netplay, movies, RAM search and
 /// achievements. Picture 240x160 (square pixels), 59.7275 frames a second; audio stereo, interleaved.</summary>
-public sealed partial class Gba : IConsoleCore
+public sealed partial class Gba : ICartridgeCore
 {
     [NonState] int _specDepth;
     [NonState] bool _specDiscard;
@@ -188,6 +188,8 @@ public sealed partial class Gba : IConsoleCore
     }
 
     // ---------------------------------------------------------------- battery
+
+    long ICartridgeCore.FrameCount => FrameCount;
 
     /// <summary>The cartridge has backup memory (or may have: games without an ID string are given one on first use).</summary>
     public bool HasBattery => Cart != null && (Save.Kind != GbaSaveKind.None || Save.Detecting);

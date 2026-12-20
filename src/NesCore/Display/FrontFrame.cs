@@ -25,4 +25,58 @@ public static class FrontFrame
         }
         if (height < Ppu.Height) Buffer.BlockCopy(front, (height - 1) * Stride * 4, front, height * Stride * 4, Math.Min(width + 1, Stride) * 4);
     }
+
+    /// <summary>
+    /// A picture up to twice the 256x240 frame (the Super NES's 512-pixel hi-res lines, its 448 / 478 interlaced lines) at the
+    /// front's size: <paramref name="width"/> above 256 averages each pair of pixels, <paramref name="height"/> above 240 each pair
+    /// of lines (two pixels side by side are what a TV blends them into: pseudo hi-res transparency keeps its look). Returns the
+    /// height of the result (rows of 256 pixels in <paramref name="dest"/>, 256x240 long; the edge is repeated as in
+    /// <see cref="Copy"/>).
+    /// </summary>
+    public static int CopyHalf(ReadOnlySpan<uint> picture, int width, int height, Span<uint> dest)
+    {
+        const int Stride = Ppu.Width;
+        bool hx = width > Stride, hy = height > Ppu.Height;
+        int w = hx ? width / 2 : width, h = hy ? height / 2 : height;
+        w = Math.Min(w, Stride); h = Math.Min(h, Ppu.Height);
+        if (w <= 0 || h <= 0 || picture.Length < width * height || dest.Length < Stride * Ppu.Height) return 0;
+        for (int y = 0; y < h; y++)
+        {
+            var r0 = picture.Slice((hy ? 2 * y : y) * width, width);
+            var r1 = hy ? picture.Slice((2 * y + 1) * width, width) : r0;
+            var d = dest.Slice(y * Stride, Stride);
+            for (int x = 0; x < w; x++)
+            {
+                uint v = hx ? Avg(r0[2 * x], r0[2 * x + 1]) : r0[x];
+                if (hy) v = Avg(v, hx ? Avg(r1[2 * x], r1[2 * x + 1]) : r1[x]);
+                d[x] = v;
+            }
+            if (w < Stride) d[w] = d[w - 1];
+        }
+        if (h < Ppu.Height) dest.Slice((h - 1) * Stride, Math.Min(w + 1, Stride)).CopyTo(dest.Slice(h * Stride));
+        return h;
+    }
+
+    /// <summary>
+    /// The same picture at twice the front's resolution for the renderers' HD path (scale 2): <paramref name="dest"/> is 512x480
+    /// with rows of 512; a 256-pixel line is doubled across, a non-interlaced frame's lines are doubled down. The picture fills
+    /// its top-left 512 x 2h; returns 2h.
+    /// </summary>
+    public static int CopyDouble(ReadOnlySpan<uint> picture, int width, int height, Span<uint> dest)
+    {
+        const int Stride = Ppu.Width * 2, Rows = Ppu.Height * 2;
+        bool dx = width <= Ppu.Width, dy = height <= Ppu.Height;
+        int h2 = Math.Min(dy ? height * 2 : height, Rows);
+        if (width <= 0 || height <= 0 || width > Stride || picture.Length < width * height || dest.Length < Stride * Rows) return 0;
+        for (int y = 0; y < h2; y++)
+        {
+            var s = picture.Slice((dy ? y / 2 : y) * width, width);
+            var d = dest.Slice(y * Stride, Stride);
+            if (dx) for (int x = 0; x < width; x++) d[2 * x] = d[2 * x + 1] = s[x];
+            else s.CopyTo(d);
+        }
+        return h2;
+    }
+
+    static uint Avg(uint a, uint b) => ((a & 0xFEFEFEFEu) >> 1) + ((b & 0xFEFEFEFEu) >> 1) + (a & b & 0x01010101u);
 }

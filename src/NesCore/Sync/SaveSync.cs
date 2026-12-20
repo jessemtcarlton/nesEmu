@@ -137,14 +137,16 @@ public static class SaveSync
     static readonly Regex SidecarRx = new(@"^(.*\.ss\d)\.(mv|png)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly string[] SidecarSuffixes = { ".mv", ".png" };
 
-    /// <summary>Battery save, FDS disk save, save state or a state's sidecar (movie marker / thumbnail).</summary>
-    public static bool IsSyncFile(string name) => name.EndsWith(".sav", StringComparison.OrdinalIgnoreCase) || StateRx.IsMatch(name) || SidecarRx.IsMatch(name);
+    /// <summary>Battery save (.sav; .srm for Super NES games), FDS disk save, save state or a state's sidecar (movie marker /
+    /// thumbnail).</summary>
+    public static bool IsSyncFile(string name) => name.EndsWith(".sav", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".srm", StringComparison.OrdinalIgnoreCase)
+        || StateRx.IsMatch(name) || SidecarRx.IsMatch(name);
 
     /// <summary>The game identity (save base name) a sync file belongs to, or null.</summary>
     public static string? GameOf(string name)
     {
         if (name.EndsWith(".fds.sav", StringComparison.OrdinalIgnoreCase)) return name[..^8];
-        if (name.EndsWith(".sav", StringComparison.OrdinalIgnoreCase)) return name[..^4];
+        if (name.EndsWith(".sav", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".srm", StringComparison.OrdinalIgnoreCase)) return name[..^4];
         var sc = SidecarRx.Match(name);
         if (sc.Success) name = sc.Groups[1].Value;
         return StateRx.IsMatch(name) ? name[..^4] : null;

@@ -322,13 +322,14 @@ static partial class NetplayTest
                 $"game sent: cancelled at 10% of {NetplaySession.SizeText(big.Length)}, the host keeps waiting ({err}; {string.Join(" / ", said.TakeLast(1))})");
         }
 
-        // --- a joiner of protocol 7 is refused with a clear message
+        // --- a joiner of the previous protocol is refused with a clear message: it must update
         {
             var hn = Loaded(file, hostPath);
             using var host = new HostRun(hn, HostOpt(hn, file, hostPath));
             var pv = new TestGameProvider();
-            var (s, err, _) = JoinWith(host, pv, new NetplayOptions { WireVersion = 7 });
-            NetKit.Check(s == null && err != null && err.Contains("Protocol version mismatch (host 8, you 7)", StringComparison.Ordinal), $"a protocol 7 joiner is refused: {err}");
+            var (s, err, _) = JoinWith(host, pv, new NetplayOptions { WireVersion = 8 });
+            NetKit.Check(s == null && err != null && err.Contains("Protocol version mismatch (host 9, you 8)", StringComparison.Ordinal)
+                && err.Contains("please update", StringComparison.Ordinal), $"a protocol 8 joiner is refused and told to update: {err}");
         }
     }
 

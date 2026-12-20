@@ -24,7 +24,7 @@ public sealed class SnesInputLayout : InputLayout
 /// Picture: <see cref="FrameWidth"/> is 256 or 512 (hi-res) and <see cref="FrameHeight"/> 224, 239, 448 or 478 (overscan,
 /// interlace); hosts show it at a 4:3 picture (a 256-pixel line has an 8:7 pixel aspect ratio; a 512-pixel line 4:7). Audio:
 /// stereo, interleaved.</summary>
-public sealed partial class Snes : IConsoleCore
+public sealed partial class Snes : ICartridgeCore
 {
     [NonState] int _specDepth;
     [NonState] bool _specDiscard;
@@ -182,7 +182,22 @@ public sealed partial class Snes : IConsoleCore
     }
 
     /// <summary>Battery-backed cartridge RAM (live), or null when the game has none.</summary>
-    public byte[]? BatteryRam => Cart is { HasBattery: true } ? _sram : null;
+    byte[]? IConsoleCore.BatteryRam => Cart is { HasBattery: true } ? _sram : null;
+
+    long ICartridgeCore.FrameCount => FrameCount;
+
+    /// <summary>The cartridge has battery-backed RAM.</summary>
+    public bool HasBattery => Cart is { HasBattery: true };
+
+    /// <summary>A copy of the cartridge RAM for the .srm file, or null when the game has none.</summary>
+    public byte[]? GetBatteryRam() => HasBattery ? (byte[])_sram.Clone() : null;
+
+    /// <summary>Loads a .srm file: as much of it as the cartridge RAM holds (a shorter file fills the start).</summary>
+    public void LoadBatteryRam(ReadOnlySpan<byte> data)
+    {
+        if (!HasBattery) return;
+        data[..Math.Min(data.Length, _sram.Length)].CopyTo(_sram);
+    }
 
     /// <summary>Super NES address spaces: "bus" (the CPU's 24-bit space, peeked without side effects for RAM and ROM),
     /// "wram" (128 KiB at $7E0000, searchable), "sram" (cartridge RAM, searchable), "vram", "cgram", "oam", "aram" (the
