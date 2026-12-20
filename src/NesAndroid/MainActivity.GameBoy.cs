@@ -8,7 +8,7 @@ namespace NesAndroid;
 public partial class MainActivity
 {
     const int RequestBootDmg = 96, RequestBootCgb = 97;
-    const string PrefGbModel = "gb_model";
+    const string PrefGbModel = "gb_model", PrefGbBootIntro = "gb_boot_intro";
 
     string BootRomPath(bool color) => System.IO.Path.Combine(FilesDir!.AbsolutePath, color ? "gb_boot_cgb.bin" : "gb_boot_dmg.bin");
 
@@ -17,6 +17,14 @@ public partial class MainActivity
         _host.GbModelSetting = Store.GetString(PrefGbModel, "auto") switch { "dmg" => GbModel.Dmg, "cgb" => GbModel.Cgb, _ => GbModel.Auto };
         _host.GbBootRomDmg = File.Exists(BootRomPath(false)) ? BootRomPath(false) : null;
         _host.GbBootRomCgb = File.Exists(BootRomPath(true)) ? BootRomPath(true) : null;
+        _host.GbBootIntro = Store.GetBoolean(PrefGbBootIntro, false);
+    }
+
+    void SetGbBootIntro(bool on)
+    {
+        _host.GbBootIntro = on;
+        Store.Edit()!.PutBoolean(PrefGbBootIntro, on)!.Apply();
+        if (_host.GbActive) _host.ApplyConsoleSettings();
     }
 
     void SetGbModel(GbModel m)
@@ -31,16 +39,18 @@ public partial class MainActivity
         Section("Game Boy");
         Choice("Model", new[] { "Auto", "Game Boy", "Game Boy Color" }, () => (int)_host.GbModelSetting, i => SetGbModel((GbModel)i), () => !_host.NetplayActive);
         Caption(() => "Auto: the Game Boy Color for games made for it, the original Game Boy for the rest. A change restarts a running Game Boy game.");
-        var dmg = PanelButton("Game Boy boot ROM…", Leave(() => PickBootRom(false)));
-        var cgb = PanelButton("Game Boy Color boot ROM…", Leave(() => PickBootRom(true)));
+        Choice("Start-up", new[] { "Start the game", "BeamRacer intro" }, () => _host.GbBootIntro ? 1 : 0, i => SetGbBootIntro(i == 1), () => !_host.NetplayActive);
+        Caption(() => "Start the game: games start directly. BeamRacer intro: a short start-up of BeamRacer's own first.");
+        var dmg = PanelButton("Original Game Boy boot ROM…", Leave(() => PickBootRom(false)));
+        var cgb = PanelButton("Original Game Boy Color boot ROM…", Leave(() => PickBootRom(true)));
         _panelRefresh.Add(() =>
         {
-            dmg.Text = "Game Boy boot ROM" + (_host.GbBootRomDmg != null ? " (set)" : "") + "…";
-            cgb.Text = "Game Boy Color boot ROM" + (_host.GbBootRomCgb != null ? " (set)" : "") + "…";
+            dmg.Text = "Original Game Boy boot ROM" + (_host.GbBootRomDmg != null ? " (set)" : "") + "…";
+            cgb.Text = "Original Game Boy Color boot ROM" + (_host.GbBootRomCgb != null ? " (set)" : "") + "…";
         });
         Row(dmg, cgb);
-        Row(PanelButton("Start without a boot ROM", ClearBootRoms, () => _host.GbBootRomDmg != null || _host.GbBootRomCgb != null));
-        Caption(() => "Optional: the console's own start-up (the logo). Off by default; games start directly.");
+        Row(PanelButton("Forget the original boot ROMs", ClearBootRoms, () => _host.GbBootRomDmg != null || _host.GbBootRomCgb != null));
+        Caption(() => "Optional: a console's own boot ROM runs instead of the choice above for its games.");
         BuildSensorRows(); // camera and tilt (MainActivity.GameBoySensors.cs)
     }
 

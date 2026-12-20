@@ -152,9 +152,11 @@ FDS NMI), and another BIOS at the same addresses would crash it. States from bef
 load as they did. Power-on movies store it in a "bios" block (`MovieSession.UseMovieBios`). Netplay: the host's choice wins: its
 start state names its BIOS, the joiner switches to it, or leaves with "Cannot start from the host's game: ... gba_bios.bin ..."
 when it lacks that file (protocol 10, so an older joiner is told to update rather than desyncing). The host's game announcement
-does not carry the BIOS: the start state already does, and the joiner checks it before the first frame. Games
-that need an enhancement chip the core lacks (Super FX, SA-1, DSP-n, ...) or an unsupported GBA cartridge stop with a message
-naming it instead of a black screen.
+does not carry the BIOS: the start state already does, and the joiner checks it before the first frame. Game Boy games start directly,
+through BeamRacer's own boot programs (`GbBootRoms`, an intro setting) or through the user's original boot ROM. The Super NES
+DSP-1 runs as a high-level replacement of its firmware (`SnesDsp1`, a `SnesCoprocessor` the console reaches through the cartridge
+map's chip pages and saves with its state). Games that need an enhancement chip the core lacks (Super FX, SA-1, Cx4, DSP-2/3/4,
+ST01x, ...) or an unsupported GBA cartridge stop with a message naming it instead of a black screen.
 
 Netplay sends the system in Hello (protocol 7; protocol 9 added the Super NES and GBA, and a version mismatch tells the older
 side to update; both sides build a Super NES image as the apps run it, `RomImage.Prepare`) and the host refuses a peer on another system or model. Protocol 8 adds the game

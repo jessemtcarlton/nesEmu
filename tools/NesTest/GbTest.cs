@@ -4,12 +4,13 @@ using System.Text;
 using GbCore;
 using NesCore.Display;
 
-// gbtest [--root <dir containing testroms/>] [--only <substring>] [--verbose]
+// gbtest [--root <dir containing testroms/>] [--only <substring>] [--verbose] [--boot builtin]
+//   (--boot builtin: every ROM starts through BeamRacer's own boot program, GbBootRoms, instead of directly)
 //   Game Boy core: public test ROMs from testroms/gb (scripts/fetch-gb-testroms.sh), headless, pass/fail per ROM:
 //   blargg (serial text / $A000 signature), Mooneye (LD B,B with Fibonacci registers), dmg-acid2 / cgb-acid2 and Mealybug
 //   (picture against the reference PNG), then save-state round trip and determinism. Exit code 1 if anything fails.
 // gbframes <rom> [frames] [--model dmg|cgb]   speed: frames per second, headless, one core
-// gbshot <rom> <frames> <out.png> [--model dmg|cgb] [--idle]   (taps Start and A unless --idle)
+// gbshot <rom> <frames> <out.png> [--model dmg|cgb] [--idle] [--boot builtin]   (taps Start and A unless --idle)
 static class GbTest
 {
     sealed record Result(string Suite, string Name, bool? Pass, string Detail);
@@ -24,6 +25,7 @@ static class GbTest
             if (a[i] == "--root") root = Path.Combine(a[++i], "testroms");
             else if (a[i] == "--only") only = a[++i];
             else if (a[i] == "--verbose") verbose = true;
+            else if (a[i] == "--boot") _builtinBoot = a[++i] == "builtin";
         }
         string gb = Path.Combine(root, "gb");
         if (!Directory.Exists(gb)) { Console.WriteLine($"missing {gb}: run scripts/fetch-gb-testroms.sh"); return 1; }
@@ -97,12 +99,17 @@ static class GbTest
         return all.Where(f => f.Replace('\\', '/').Contains("/" + sub + "/", StringComparison.Ordinal));
     }
 
+    /// <summary>--boot builtin: start the test ROMs through the built-in boot programs.</summary>
+    static bool _builtinBoot;
+
     static GameBoy Boot(string rom, GbModel model)
     {
         var gb = new GameBoy { RequestedModel = model };
         gb.Apu.DiscardOutput = true;
-        gb.Load(File.ReadAllBytes(rom), null);
-        return gb;
+        byte[] image = File.ReadAllBytes(rom);
+        gb.Load(image, _builtinBoot ? GbBootRoms.For(model, GbCartridgeHeader.Parse(image).SupportsCgb) : null);
+        if (_builtinBoot && !GbBootTest.RunBootFrames(gb)) throw new InvalidOperationException("the built-in boot program did not hand over");
+        return gb; // the boot program has finished, so the tests' frame budgets count from the game's start
     }
 
     // ---------------------------------------------------------------- blargg
@@ -399,9 +406,8 @@ static class GbTest
     public static int Shot(string[] a)
     {
         if (a.Length < 4) { Console.WriteLine("gbshot <rom> <frames> <out.png> [--model dmg|cgb]"); return 1; }
-        var gb = new GameBoy { RequestedModel = ParseModel(a) };
-        gb.Apu.DiscardOutput = true;
-        gb.Load(File.ReadAllBytes(a[1]), null);
+        _builtinBoot = a.Contains("builtin");
+        var gb = Boot(a[1], ParseModel(a));
         int frames = int.Parse(a[2], System.Globalization.CultureInfo.InvariantCulture);
         bool idle = a.Contains("--idle");
         for (int f = 0; f < frames; f++)

@@ -96,9 +96,10 @@ same paths as the NES. `NesTest gbtest` runs the Blargg, Mooneye, acid2 and Meal
 rewind, run-ahead, rollback netplay and movies on the Game Boy core.
 
 **Model** (desktop Emulation > Game Boy; Android Menu > Game Boy): Auto (the Game Boy Color for games made for it, the original
-Game Boy for the rest), Game Boy or Game Boy Color; a change restarts a running Game Boy game. **Boot ROMs** are optional and off
-by default (games start in the state the boot ROM leaves): pick a 256-byte Game Boy or 2304-byte Game Boy Color boot ROM there
-to see the start-up logo. None is included.
+Game Boy for the rest), Game Boy or Game Boy Color; a change restarts a running Game Boy game. **Start-up**: by default
+games start directly, in the state the boot ROM leaves; "BeamRacer's own boot intro" runs a short start-up of BeamRacer's own
+(built-in boot programs, `docs/cleanroom/GBBOOT.md`; no Nintendo logo) that leaves the same state. An original 256-byte Game Boy
+or 2304-byte Game Boy Color boot ROM can be picked there instead; none is included.
 
 | Feature | NES | Game Boy / Color |
 |---|---|---|

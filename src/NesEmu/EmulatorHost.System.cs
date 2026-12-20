@@ -38,6 +38,8 @@ public sealed partial class EmulatorHost
     public volatile GbModel GbModelSetting = GbModel.Auto;
     /// <summary>Optional boot ROM files (Emulation settings; null = start the game directly, the default).</summary>
     public volatile string? GbBootRomDmg, GbBootRomCgb;
+    /// <summary>Without an original boot ROM for the model: run BeamRacer's own boot program (true) or start the game directly.</summary>
+    public volatile bool GbBootIntro;
     /// <summary>Super NES video standard for the next Super NES game: null = the cartridge's (Emulation settings).</summary>
     public bool? SnesRegionSetting;
     /// <summary>Sega 8-bit consoles for the next game (Emulation settings): the video standard (null = by the game), the console's
@@ -161,12 +163,13 @@ public sealed partial class EmulatorHost
         _core.ApplyInput(f);
     }
 
-    /// <summary>The boot ROM to run for a Game Boy cartridge (by the model it will run on), or null.</summary>
+    /// <summary>The boot ROM to run for a Game Boy cartridge (by the model it will run on): the user's original if one is set,
+    /// else BeamRacer's own with <see cref="GbBootIntro"/>, else null (start the game directly).</summary>
     byte[]? GbBootRomFor(GbModel model, bool cartSupportsCgb)
     {
         bool cgb = model == GbModel.Cgb || (model == GbModel.Auto && cartSupportsCgb);
         var path = cgb ? GbBootRomCgb : GbBootRomDmg;
-        if (string.IsNullOrEmpty(path) || !File.Exists(path)) return null;
+        if (string.IsNullOrEmpty(path) || !File.Exists(path)) return GbBootIntro ? GbBootRoms.For(model, cartSupportsCgb) : null;
         var data = File.ReadAllBytes(path);
         if (data.Length != (cgb ? 0x900 : 0x100))
             throw new InvalidDataException($"The {(cgb ? "Game Boy Color" : "Game Boy")} boot ROM must be {(cgb ? 2304 : 256)} bytes: {Path.GetFileName(path)}");
