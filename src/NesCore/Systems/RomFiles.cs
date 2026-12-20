@@ -26,6 +26,9 @@ public static class RomFiles
     /// content ("SEGA" at 100h, <see cref="IsMegaDriveContent"/>); it is listed last for zip entries and file dialogs.</summary>
     public static readonly string[] MegaDriveExtensions = { ".md", ".gen", ".smd" };
     static readonly string[] MegaDriveFileExtensions = { ".md", ".gen", ".smd", ".bin" };
+    /// <summary>32X cartridges (a ".bin" is one by its content: <see cref="Is32XContent"/>).</summary>
+    public static readonly string[] Sega32XExtensions = { ".32x" };
+    static readonly string[] Sega32XFileExtensions = { ".32x", ".bin" };
 
     /// <summary>The extensions of a system's ROMs (zip entries, file dialogs, netplay matching).</summary>
     public static IReadOnlyList<string> Extensions(ConsoleSystem system) => system switch
@@ -37,6 +40,7 @@ public static class RomFiles
         ConsoleSystem.MasterSystem => MasterSystemExtensions,
         ConsoleSystem.GameGear => GameGearExtensions,
         ConsoleSystem.MegaDrive => MegaDriveFileExtensions,
+        ConsoleSystem.Sega32X => Sega32XFileExtensions,
         _ => NesExtensions,
     };
 
@@ -55,6 +59,7 @@ public static class RomFiles
         foreach (var e in MasterSystemExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.MasterSystem;
         foreach (var e in GameGearExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.GameGear;
         foreach (var e in MegaDriveExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.MegaDrive;
+        foreach (var e in Sega32XExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Sega32X;
         foreach (var e in NesExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Nes;
         return null;
     }
@@ -82,6 +87,17 @@ public static class RomFiles
         }
         // behind a 512-byte copier header
         return fileSize % 0x4000 == 512 && (Sega(data, 0x300) || Sega(data, 0x301));
+    }
+
+    /// <summary>True for the Mega Drive and the 32X (one core runs both: the 32X is the Mega Drive with its add-on).</summary>
+    public static bool IsMegaDriveFamily(ConsoleSystem s) => s is ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X;
+
+    /// <summary>A Mega Drive image that is a 32X game: "32X" in the header's system name at 100h (Sega's "SEGA 32X") or the 32X
+    /// user header's module name "MARS" at 3C0h (32X Hardware Manual, "Initial Data Load").</summary>
+    public static bool Is32XContent(ReadOnlySpan<byte> data)
+    {
+        if (data.Length >= 0x110 && data.Slice(0x100, 16).IndexOf("32X"u8) >= 0) return true;
+        return data.Length >= 0x3C4 && data.Slice(0x3C0, 4).SequenceEqual("MARS"u8);
     }
 
     /// <summary>The battery save file extension of a system: ".srm" for the Super NES (the name its other emulators use), ".sav"
@@ -114,7 +130,7 @@ public static class RomFiles
         foreach (int h in (ReadOnlySpan<int>)[0x7FF0, 0x3FF0, 0x1FF0])
             if (data.Length >= h + 16 && data.Slice(h, 8).SequenceEqual("TMR SEGA"u8))
                 return (data[h + 15] >> 4) is 5 or 6 or 7 ? ConsoleSystem.GameGear : ConsoleSystem.MasterSystem;
-        if (IsMegaDriveContent(data, fileSize)) return ConsoleSystem.MegaDrive;
+        if (IsMegaDriveContent(data, fileSize)) return Is32XContent(data) ? ConsoleSystem.Sega32X : ConsoleSystem.MegaDrive;
         int skip = (fileSize & 0x3FF) == 0x200 ? 0x200 : 0;
         foreach (int h in (ReadOnlySpan<int>)[0x7FC0, 0xFFC0])
         {
@@ -170,7 +186,8 @@ public static class RomFiles
     /// <summary>A Mega Drive name on a Master System game (Phantasy Star's Japanese re-release: a Mega Drive cartridge that runs
     /// the console in its Master System mode) is a Master System game; any other name stands.</summary>
     static ConsoleSystem Refine(ConsoleSystem byName, ReadOnlySpan<byte> head, long fileSize) =>
-        byName == ConsoleSystem.MegaDrive && !IsMegaDriveContent(head, fileSize) && SystemOfContent(head, fileSize) is { } c && IsSega8(c)
+        byName == ConsoleSystem.MegaDrive && IsMegaDriveContent(head, fileSize) && Is32XContent(head) ? ConsoleSystem.Sega32X
+        : byName == ConsoleSystem.MegaDrive && !IsMegaDriveContent(head, fileSize) && SystemOfContent(head, fileSize) is { } c && IsSega8(c)
             ? c : byName;
 
     /// <summary>Zip: the system of the first entry with a known extension, else what the largest entry's content says (NES if

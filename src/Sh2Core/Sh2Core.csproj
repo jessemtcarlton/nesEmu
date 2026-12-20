@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Hitachi SH-2 (SH7604) CPU with its on-chip peripherals, for the 32X (MdCore). Written clean-room from Hitachi's SH-1/SH-2
+       programming manual and the SH7604 hardware manual (docs/cleanroom/32X.md). Uses NesCore only for the save-state
+       attributes. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Optimize>true</Optimize>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <RootNamespace>Sh2Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NesCore\NesCore.csproj" />
+  </ItemGroup>
+</Project>

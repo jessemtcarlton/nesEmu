@@ -125,7 +125,7 @@ public sealed class InputDisplayShape
         ConsoleSystem.GameBoyAdvance => GameBoyAdvance,
         ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem => MasterSystem,
         ConsoleSystem.GameGear => GameGear,
-        ConsoleSystem.MegaDrive => MegaDrive,
+        ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X => MegaDrive,
         _ => null,
     };
 

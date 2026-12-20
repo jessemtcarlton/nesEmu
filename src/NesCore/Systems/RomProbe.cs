@@ -83,7 +83,7 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
             return new((head[0x143] & 0x80) != 0 ? ConsoleSystem.GameBoyColor : ConsoleSystem.GameBoy, -1);
         if (byName != null) return new(byName, -1);
         // Mega Drive: "SEGA" at 100h (a .bin is one only by this)
-        if (RomFiles.IsMegaDriveContent(head, head.Length)) return new(ConsoleSystem.MegaDrive, -1);
+        if (RomFiles.IsMegaDriveContent(head, head.Length)) return new(RomFiles.Is32XContent(head) ? ConsoleSystem.Sega32X : ConsoleSystem.MegaDrive, -1);
         if (StartsWith(head, "FDS\x1A"u8) || StartsWith(head, "\x01*NINTENDO-HVC*"u8) || StartsWith(head, "NESM\x1A"u8)
             || StartsWith(head, "NSFE"u8) || StartsWith(head, "UNIF"u8))
             return new(ConsoleSystem.Nes, -1);

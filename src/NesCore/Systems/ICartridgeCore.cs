@@ -39,6 +39,7 @@ public static class CartridgeSaves
                     throw new InvalidDataException($"A Game Boy Advance save is 512 bytes, 8, 32, 64 or 128 KB; this file has {length} bytes.");
                 break;
             case ConsoleSystem.MegaDrive:
+            case ConsoleSystem.Sega32X:
                 if (length is < 128 or > 0x20000)
                     throw new InvalidDataException($"A Mega Drive save is 128 bytes to 128 KB; this file has {length} bytes.");
                 break;

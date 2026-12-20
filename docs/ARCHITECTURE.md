@@ -13,7 +13,8 @@ writing code are in [STYLE.md](STYLE.md).
 | `src/Z80Core` | A self-contained Zilog Z80 (`Z80Core.Z80` driven through `IZ80Bus`: memory, ports, interrupt acknowledge), every documented and undocumented opcode, exact T-states. No dependencies; shared by the Sega 8-bit core and the later Mega Drive core. Clean room: `docs/cleanroom/SMSCORE.md`. | ~0.9k lines |
 | `src/SmsCore` | The Sega 8-bit core (`SmsCore.Sms`): SG-1000, Master System / Mark III and Game Gear as three models of one core (VDP, SN76489, YM2413, mappers). References `NesCore` and `Z80Core`. | ~2.3k lines |
 | `src/M68kCore` | A self-contained Motorola 68000 (`M68kCore.M68k` driven through `IM68kBus`: byte / word reads and writes, interrupt acknowledge, the RESET line), every instruction and addressing mode, exceptions with the group 0 frame, the prefetch queue, cycle counts with bus waits. No dependencies besides `NesCore`'s `[NonState]`; for the Mega Drive and, later, the 32X. Clean room: `docs/cleanroom/MDCORE.md`. | ~3k lines |
-| `src/MdCore` | The Mega Drive / Genesis core (`MdCore.Md`): VDP (line renderer, DMA, FIFO slots, HV counter), YM2612, the SN76489 from `SmsCore`, the Z80 subsystem, I/O with 3- / 6-button pads, cartridges (save RAM, serial EEPROM, the SSF2 mapper, .smd de-interleave). References `NesCore`, `M68kCore`, `Z80Core` and `SmsCore`. Its 68000 bus is a plain address decoder in `Md.cs` (cartridge below 400000h, system A00000h-A1FFFFh, VDP C00000h, RAM E00000h+), the place a 32X adapter will hook in. | ~4k lines |
+| `src/MdCore` | The Mega Drive / Genesis core (`MdCore.Md`): VDP (line renderer, DMA, FIFO slots, HV counter), YM2612, the SN76489 from `SmsCore`, the Z80 subsystem, I/O with 3- / 6-button pads, cartridges (save RAM, serial EEPROM, the SSF2 mapper, .smd de-interleave). References `NesCore`, `M68kCore`, `Z80Core`, `SmsCore` and `Sh2Core`. Its 68000 bus is a plain address decoder in `Md.cs` (cartridge below 400000h, system A00000h-A1FFFFh, VDP C00000h, RAM E00000h+). The 32X add-on is part of it (`Mars*.cs`, `Md.Mars.cs`; `ConsoleSystem.Sega32X` when a 32X cartridge is loaded): two SH-2s with their memory maps, the system registers, communication ports, DREQ FIFO, interrupts, the frame buffers and palette composed over the VDP's lines, the PWM mixed into the Mega Drive's stereo, and BeamRacer's own boot ROMs (`MarsBoot/*.s`, assembled by `NesTest marsboot build` into `MarsBios.Data.cs`; the originals selectable as files). Clean room: `docs/cleanroom/MDCORE.md`, `docs/cleanroom/32X.md`. | ~5.5k lines |
+| `src/Sh2Core` | A self-contained Hitachi SH-2 (SH7604: `Sh2Core.Sh2` driven through `ISh2Bus`): the whole instruction set with delay slots and timing, exceptions and interrupts, and the on-chip modules (cache control with the data array as RAM, interrupt controller, division unit, DMA controller with external requests, free-running timer, watchdog, serial port linked to another SH-2). No dependencies besides `NesCore`'s `[NonState]`; for the 32X. Tested by `NesTest sh2test`. Clean room: `docs/cleanroom/32X.md`. | ~1.3k lines |
 | `tools/NesTest` | Headless test runner: one command per feature, test-ROM suites, baselines, fuzzer, tools (scoreboard, diff against Mesen). Links a few plain-C# front-end files (`Settings.cs`, `InputMap.cs`) to test them. | ~28k lines |
 
 Both front ends reference `NesCore` only. `NesTest` references `NesCore` and links individual front-end files that have no
@@ -71,7 +72,7 @@ embedded `Resources/fdsbios.bin`. How it was written, and the original BIOS's qu
 Every emulated system implements `NesCore.Systems.IConsoleCore` (the NES: `Nes` itself, in `Nes.Core.cs`; the Game Boy /
 Game Boy Color: `GbCore.GameBoy`, in `src/GbCore/GameBoy.Core.cs`; the Super NES: `SnesCore.Snes`, in `src/SnesCore/Snes.Core.cs`,
 the Game Boy Advance: `GbaCore.Gba`, in `src/GbaCore/Gba.Core.cs`, and the SG-1000 / Master System / Game Gear: `SmsCore.Sms`,
-in `src/SmsCore/Sms.Core.cs`, and the Mega Drive / Genesis: `MdCore.Md`, in `src/MdCore/Md.Core.cs`; the small handhelds
+in `src/SmsCore/Sms.Core.cs`, and the Mega Drive / Genesis and 32X: `MdCore.Md`, in `src/MdCore/Md.Core.cs`; the small handhelds
 will do the same). The interface is what the system-neutral services need and nothing more:
 
 | Group | Members | Notes |
@@ -164,8 +165,8 @@ DSP-1 runs as a high-level replacement of its firmware (`SnesDsp1`, a `SnesCopro
 map's chip pages and saves with its state). Games that need an enhancement chip the core lacks (Super FX, SA-1, Cx4, DSP-2/3/4,
 ST01x, ...) or an unsupported GBA cartridge stop with a message naming it instead of a black screen.
 
-Netplay sends the system in Hello (protocol 7; protocol 9 added the Super NES and GBA, and a version mismatch tells the older
-side to update; both sides build a Super NES image as the apps run it, `RomImage.Prepare`) and the host refuses a peer on another system or model. Protocol 8 adds the game
+Netplay sends the system in Hello (protocol 7; protocol 9 added the Super NES and GBA, 14 the 32X (13 was left to another
+branch's systems), and a version mismatch tells the older side to update; both sides build a Super NES image as the apps run it, `RomImage.Prepare`) and the host refuses a peer on another system or model. Protocol 8 adds the game
 itself (`Netplay.Content.cs`, `NetplayContent/`): the joiner sends Join, the host answers with its game announcement (content
 hash without headers or containers, names, patch, whether it offers the file), and the joiner's app finds, rebuilds or receives
 the game through an `INetplayGameProvider` (desktop `MainForm.NetplayGame.cs`, Android `NetplayJoinProvider.cs`) before it

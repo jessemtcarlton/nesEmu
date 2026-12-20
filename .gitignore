@@ -22,3 +22,6 @@ testroms/sms/*
 !testroms/md/
 testroms/md/*
 !testroms/md/README.md
+!testroms/sh2/
+testroms/sh2/*
+!testroms/sh2/README.md

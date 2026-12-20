@@ -1,0 +1,324 @@
+using NesCore;
+
+namespace Sh2Core;
+
+/// <summary>
+/// The Hitachi SH-2 (SH7604): the CPU core with its delayed branches, exceptions and interrupt acceptance, and the on-chip
+/// modules a 32X game uses (cache control with the data array usable as RAM, the interrupt controller, the division unit, the
+/// two-channel DMA controller, the free-running timer, the watchdog timer, the serial port, the bus state controller's
+/// registers). Instruction-stepped: <see cref="Run"/> executes whole instructions (a delayed branch together with its slot)
+/// and counts their execution states from the programming manual; devices add their wait states to <see cref="Cycles"/>.
+/// Sources: Hitachi SH-1/SH-2 programming manual, SH7604 hardware manual (docs/cleanroom/32X.md).
+/// </summary>
+/// <remarks>
+/// The cache is not modelled as a cache: memory is always coherent (a program that purges sees what it expects; one that
+/// relies on stale lines would not), cached accesses cost no wait states while the cache is on, the address array keeps what
+/// is written to it and the data array is 4 KB of RAM at C0000000h, which is what programs use it for when the cache is off or
+/// in two-way mode.
+/// </remarks>
+public sealed partial class Sh2
+{
+    const uint FlagT = 1, FlagS = 2, FlagQ = 0x100, FlagM = 0x200;
+    const uint SrMask = 0x3F3;
+
+    [NonState] ISh2Bus _bus;
+
+    /// <summary>General registers R0-R15 (R15 is the stack pointer).</summary>
+    public readonly uint[] R = new uint[16];
+    /// <summary>Address of the next instruction.</summary>
+    public uint PC;
+    /// <summary>Status register: M, Q, I3-I0 (interrupt mask), S, T.</summary>
+    public uint SR;
+    public uint GBR, VBR, MACH, MACL, PR;
+    /// <summary>States (clock cycles) run since power on.</summary>
+    public long Cycles;
+    /// <summary>SLEEP is waiting for an interrupt.</summary>
+    public bool Sleeping;
+    /// <summary>The level on the external IRL lines (0 = none, 1-15), set by the system with <see cref="SetIrl"/>.</summary>
+    public int Irl;
+    /// <summary>The last instruction was one after which the CPU accepts no interrupt (LDC, STC, LDS, STS and their memory
+    /// forms), so the next one runs first.</summary>
+    bool _noInterrupt;
+
+    /// <summary>Raise address errors for misaligned word and long accesses (true on the chip; tests of instruction semantics turn
+    /// it off and see the raw addresses).</summary>
+    [NonState] public bool StrictAlignment = true;
+
+    /// <summary>Send every address to the bus, cache and on-chip areas included (instruction tests over random addresses).</summary>
+    [NonState] public bool FlatAddressSpace;
+
+    /// <summary>Instructions executed since power on (statistics, not state).</summary>
+    [NonState] public long Instructions;
+
+    static readonly AddressFault Fault = new();
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1064", Justification = "never leaves the CPU: thrown and caught inside Run")]
+    sealed class AddressFault : Exception
+    {
+        public AddressFault() : base("SH-2 address error") { }
+    }
+
+    public Sh2(ISh2Bus bus)
+    {
+        ArgumentNullException.ThrowIfNull(bus);
+        _bus = bus;
+        InitOnchip();
+    }
+
+    /// <summary>Connects the CPU to another bus (after a state load the console re-attaches its own).</summary>
+    public void Attach(ISh2Bus bus) => _bus = bus ?? throw new ArgumentNullException(nameof(bus));
+
+    /// <summary>The chip without power: every register cleared, the clock at 0, the on-chip modules at their initial values;
+    /// nothing is fetched (a held CPU; <see cref="Reset"/> starts it). The same from any earlier state, so a power cycle is
+    /// reproducible.</summary>
+    public void PowerOn()
+    {
+        Array.Clear(R);
+        PC = GBR = VBR = MACH = MACL = PR = 0;
+        SR = 0xF0;
+        Cycles = 0;
+        Sleeping = false;
+        Irl = 0;
+        _noInterrupt = false;
+        ResetOnchip();
+    }
+
+    /// <summary>Power-on reset: the on-chip modules to their initial values, VBR 0, interrupt mask 15, PC and R15 from vectors 0
+    /// and 1.</summary>
+    public void Reset()
+    {
+        ResetOnchip();
+        VBR = 0;
+        SR = 0xF0;
+        Sleeping = false;
+        _noInterrupt = false;
+        PC = Rd32(0);
+        R[15] = Rd32(4);
+        Cycles += 4;
+    }
+
+    /// <summary>Sets the level on the IRL lines (the 32X's interrupt sources); taken at the next instruction boundary when above
+    /// the mask.</summary>
+    public void SetIrl(int level)
+    {
+        Irl = level & 15;
+    }
+
+    /// <summary>Runs until <see cref="Cycles"/> reaches <paramref name="until"/> (the last instruction may pass it).</summary>
+    public void Run(long until)
+    {
+        while (Cycles < until)
+        {
+            if (Cycles >= _nextEvent) RunOnchip();
+            if (!_noInterrupt)
+            {
+                int imask = (int)(SR >> 4) & 15;
+                if (Irl > imask || _onchipLevel > imask)
+                {
+                    TakeInterrupt();
+                    continue;
+                }
+            }
+            _noInterrupt = false;
+            if (Sleeping)
+            {
+                long to = Math.Min(until, _nextEvent);
+                if (to > Cycles) Cycles = to;
+                continue;
+            }
+            uint pc = PC;
+            try
+            {
+                ushort op = Fetch(pc);
+                PC = pc + 2;
+                Instructions++;
+                Execute(op);
+            }
+            catch (AddressFault)
+            {
+                // the faulting instruction's address is stacked (the PC of a branch for its slot)
+                PC = pc;
+                Cycles += 8;
+                ExceptionEntry(9, pc);
+            }
+        }
+    }
+
+    /// <summary>Runs one instruction (or takes one exception); returns the states it took. Tests and debuggers.</summary>
+    public int Step()
+    {
+        long before = Cycles;
+        Run(Cycles + 1);
+        return (int)(Cycles - before);
+    }
+
+    // ---------------------------------------------------------------- exceptions and interrupts
+
+    void TakeInterrupt()
+    {
+        int imask = (int)(SR >> 4) & 15;
+        int level, vector;
+        // the external lines win over an on-chip module of the same level
+        if (Irl > imask && Irl >= _onchipLevel) { level = Irl; vector = 64 + (Irl >> 1); }
+        else { level = _onchipLevel; vector = _onchipVector; }
+        // woken from SLEEP: the return address is the instruction after it
+        uint ret = Sleeping ? PC + 2 : PC;
+        Sleeping = false;
+        Cycles += 13;
+        ExceptionEntry(vector, ret);
+        SR = (SR & ~0xF0u) | (uint)level << 4;
+        InterruptTaken?.Invoke(vector);
+    }
+
+    /// <summary>Diagnostics: called with the vector number of every exception (interrupts, TRAPA, illegal instructions, address
+    /// errors) as it is taken.</summary>
+    [NonState] public Action<int>? ExceptionTaken;
+
+    /// <summary>Diagnostics: called with the vector number when an interrupt is taken.</summary>
+    [NonState] public Action<int>? InterruptTaken;
+
+    /// <summary>Stacks SR and <paramref name="returnPc"/> and continues at the vector's address.</summary>
+    void ExceptionEntry(int vector, uint returnPc)
+    {
+        ExceptionTaken?.Invoke(vector);
+        try
+        {
+            R[15] -= 4;
+            Wr32(R[15], SR);
+            R[15] -= 4;
+            Wr32(R[15], returnPc);
+            PC = Rd32(VBR + (uint)vector * 4);
+        }
+        catch (AddressFault)
+        {
+            // a misaligned stack during exception processing: carry on at the vector (the chip's behaviour is not documented)
+            PC = Rd32Raw(VBR + (uint)vector * 4);
+        }
+    }
+
+    uint Rd32Raw(uint a)
+    {
+        bool s = StrictAlignment;
+        StrictAlignment = false;
+        try { return Rd32(a & ~3u); }
+        finally { StrictAlignment = s; }
+    }
+
+    // ---------------------------------------------------------------- memory
+
+    ushort Fetch(uint a)
+    {
+        if ((a & 1) != 0 && StrictAlignment) throw Fault;
+        if (a < 0x40000000 || FlatAddressSpace) return _bus.Fetch16(a);
+        return Rd16(a);
+    }
+
+    internal byte Rd8(uint a)
+    {
+        if (a < 0x40000000 || FlatAddressSpace) return _bus.Read8(a);
+        return (a >> 29) switch
+        {
+            6 => _dataArray[a & 0xFFF],
+            7 => a >= 0xFFFFFE00 ? OnchipRead8(a) : (byte)0,
+            3 => (byte)(AddressArrayRead(a & ~3u) >> (int)((3 - (a & 3)) * 8)),
+            2 => 0,
+            _ => _bus.Read8(a),
+        };
+    }
+
+    internal ushort Rd16(uint a)
+    {
+        if ((a & 1) != 0 && StrictAlignment) throw Fault;
+        if (a < 0x40000000 || FlatAddressSpace) return _bus.Read16(a);
+        switch (a >> 29)
+        {
+            case 6: { int i = (int)(a & 0xFFE); return (ushort)(_dataArray[i] << 8 | _dataArray[i + 1]); }
+            case 7: return a >= 0xFFFFFE00 ? OnchipRead16(a) : (ushort)0;
+            case 3: return (ushort)(AddressArrayRead(a & ~3u) >> ((a & 2) != 0 ? 0 : 16));
+            case 2: return 0;
+            default: return _bus.Read16(a);
+        }
+    }
+
+    internal uint Rd32(uint a)
+    {
+        if ((a & 3) != 0 && StrictAlignment) throw Fault;
+        if (a < 0x40000000 || FlatAddressSpace) return _bus.Read32(a);
+        switch (a >> 29)
+        {
+            case 6: { int i = (int)(a & 0xFFC); return (uint)(_dataArray[i] << 24 | _dataArray[i + 1] << 16 | _dataArray[i + 2] << 8 | _dataArray[i + 3]); }
+            case 7: return a >= 0xFFFFFE00 ? OnchipRead32(a) : 0;
+            case 3: return AddressArrayRead(a);
+            case 2: return 0;
+            default: return _bus.Read32(a);
+        }
+    }
+
+    internal void Wr8(uint a, byte v)
+    {
+        if (a < 0x40000000 || FlatAddressSpace) { _bus.Write8(a, v); return; }
+        switch (a >> 29)
+        {
+            case 6: _dataArray[a & 0xFFF] = v; return;
+            case 7: if (a >= 0xFFFFFE00) OnchipWrite8(a, v); return;
+            case 2: case 3: return;
+            default: _bus.Write8(a, v); return;
+        }
+    }
+
+    internal void Wr16(uint a, ushort v)
+    {
+        if ((a & 1) != 0 && StrictAlignment) throw Fault;
+        if (a < 0x40000000 || FlatAddressSpace) { _bus.Write16(a, v); return; }
+        switch (a >> 29)
+        {
+            case 6: { int i = (int)(a & 0xFFE); _dataArray[i] = (byte)(v >> 8); _dataArray[i + 1] = (byte)v; return; }
+            case 7: if (a >= 0xFFFFFE00) OnchipWrite16(a, v); return;
+            case 2: case 3: return;
+            default: _bus.Write16(a, v); return;
+        }
+    }
+
+    internal void Wr32(uint a, uint v)
+    {
+        if ((a & 3) != 0 && StrictAlignment) throw Fault;
+        if (a < 0x40000000 || FlatAddressSpace) { _bus.Write32(a, v); return; }
+        switch (a >> 29)
+        {
+            case 6:
+                {
+                    int i = (int)(a & 0xFFC);
+                    _dataArray[i] = (byte)(v >> 24); _dataArray[i + 1] = (byte)(v >> 16); _dataArray[i + 2] = (byte)(v >> 8); _dataArray[i + 3] = (byte)v;
+                    return;
+                }
+            case 7: if (a >= 0xFFFFFE00) OnchipWrite32(a, v); return;
+            case 3: AddressArrayWrite(a, v); return;
+            case 2: return; // associative purge: nothing is cached
+            default: _bus.Write32(a, v); return;
+        }
+    }
+
+    // ---------------------------------------------------------------- cache arrays
+
+    /// <summary>The cache's data array: 4 KB, read and written as RAM at C0000000h.</summary>
+    readonly byte[] _dataArray = new byte[0x1000];
+    /// <summary>The address array as written (64 entries x 4 ways; the way is CCR's W1-W0).</summary>
+    readonly uint[] _addressArray = new uint[256];
+
+    uint AddressArrayRead(uint a) => _addressArray[(int)(a >> 4 & 63) | (_ccr >> 6 & 3) << 6];
+    void AddressArrayWrite(uint a, uint v) => _addressArray[(int)(a >> 4 & 63) | (_ccr >> 6 & 3) << 6] = v & 0x1FFFFC04;
+
+    /// <summary>The data array as a span (memory viewers, the achievements map does not use it).</summary>
+    public Span<byte> DataArray => _dataArray;
+
+    /// <summary>Values a loaded state could carry that the CPU indexes with.</summary>
+    public bool IsConsistent() => R.Length == 16 && _dataArray.Length == 0x1000 && _addressArray.Length == 256 && OnchipConsistent();
+
+    /// <summary>Re-derives what is not saved after a state load: the next timer event from the saved timer positions (without
+    /// bringing the timers up to date, which would store them differently from the run that saved the state).</summary>
+    public void AfterStateLoad()
+    {
+        _nextEvent = Math.Min(FrtNext(), WdtNext());
+        UpdateOnchipIrq();
+    }
+}
