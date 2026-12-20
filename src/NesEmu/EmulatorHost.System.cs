@@ -105,6 +105,7 @@ public sealed partial class EmulatorHost
     /// <paramref name="ephemeralName"/>: a game from a netplay host for the session only (EmulatorHost.NetplayGame.cs).</summary>
     void InstallGameBoy(GbRomFile file, GbModel model, byte[]? boot, string? path, string? patchPath, string? ephemeralName)
     {
+        EndVideo("The game changed");
         DisconnectNetplay();
         lock (EmuLock)
         {

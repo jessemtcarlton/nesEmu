@@ -75,6 +75,7 @@ public sealed unsafe partial class EmulatorHost
         var header = GbCartridgeHeader.Parse(file.Image);
         var model = gbModel ?? GbModelSetting;
         var boot = GbBootRomFor(model, header.SupportsCgb);
+        EndVideo("The game changed");
         DisconnectNetplay();
         lock (EmuLock)
         {

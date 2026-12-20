@@ -38,7 +38,7 @@ success), the shape constants (cut corners, slant) and the font file names; the 
  ├──────────────────────────────────────────────────────────────────────────────────────┤
  │ NES-only services (take a Nes, or check `core is Nes`)                                │
  │  Scripting (Lua)  Tas  Debugger/Cdl/Symbols/DebugExpr  Cheats/WatchList  HdPacks  Nsf │
- │  Movie file NES fields, fm2/bk2   Library   Sync   Osd                                │
+ │  Movie file NES fields, fm2/bk2   Library   Sync   Osd   Video (recorder, composer)   │
  ├──────────────────────────────────────────────────────────────────────────────────────┤
  │ Systems (the contract between services and consoles)                                  │
  │  IConsoleCore  InputFrame + InputLayout/InputPort  MemorySpace/MemoryKind             │
@@ -166,6 +166,7 @@ Both front ends are built around one `EmulatorHost` (partial class, one file per
 | `EmulatorHost.cs` (loop, frame, present) | `EmulatorHost.cs` | the frame loop |
 | `EmulatorHost.Movie.cs` | `EmulatorHost.Movie.cs` | movies + netplay glue |
 | `EmulatorHost.Battery/Cheats/Fds/HdPack/Nsf/Rewind/RunAhead/Tas/RamSearch/Achievements/Lua/Console/Display/Pacing.cs` | same names | one feature each |
+| `EmulatorHost.Video.cs` + `Video/MfVideoWriter.cs` (Media Foundation) | `EmulatorHost.Video.cs` + `VideoSink.cs` (MediaCodec) | video recording: the host hands each finished frame and its samples to `NesCore.Video.VideoRecorder`, which composes (`VideoComposer`), times (`VideoTiming`) and feeds an `IVideoSink` on its own thread |
 
 ### Drift between the two hosts
 

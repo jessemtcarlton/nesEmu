@@ -124,6 +124,11 @@ public sealed class Settings
     /// <summary>Folder with No-Intro DAT files (read only): netplay names games with them (title, region, revision). Empty = file names.</summary>
     public string NetplayDatFolder { get; set; } = "";
 
+    /// <summary>Video recording (File > Video options): picture, size, quality, sound (NesCore.Video).</summary>
+    public NesCore.Video.VideoOptions Video { get; set; } = new();
+    /// <summary>Folder of the last recording ("Record video..." starts there); empty = <see cref="DefaultVideoDir"/>.</summary>
+    public string VideoFolder { get; set; } = "";
+
     /// <summary>Game library window (folder, favourites, play history, layout), see LibraryForm.</summary>
     public LibrarySettings Library { get; set; } = new();
     /// <summary>Test runs (--selftest): never write settings.json.</summary>
@@ -151,6 +156,9 @@ public sealed class Settings
     /// <summary>The settings folder (%AppData%\BeamRacer or a legacy %AppData%\NesEmu, UserData in portable mode).</summary>
     public static string DataDir => Dir;
     public static string ScreenshotDir => Path.Combine(Dir, "Screenshots");
+    /// <summary>Where recordings go unless the user picks another folder: Videos\BeamRacer (test runs: their own folder).</summary>
+    public static string DefaultVideoDir => TestDir != null ? Path.Combine(TestDir, "Videos")
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "BeamRacer");
     public static string SaveDir => Path.Combine(Dir, "saves");
     /// <summary>Save sync bookkeeping (NesCore.Sync.SyncManifest) and downloaded box art (NesCore.Library.BoxArtCache).</summary>
     public static string SyncManifestPath => Path.Combine(Dir, "sync-manifest.tsv");
@@ -176,7 +184,7 @@ public sealed class Settings
         try
         {
             if (File.Exists(path))
-                { var st = JsonSerializer.Deserialize<Settings>(File.ReadAllText(path)) ?? new Settings(); st.Display ??= new(); st.Display.Normalize(); st.Library ??= new(); st.RecentFiles ??= new(); st.PatchedGames ??= new(); st.HdPackPaths ??= new(); return st; }
+                { var st = JsonSerializer.Deserialize<Settings>(File.ReadAllText(path)) ?? new Settings(); st.Display ??= new(); st.Display.Normalize(); st.Video ??= new(); st.Video.Normalize(); st.Library ??= new(); st.RecentFiles ??= new(); st.PatchedGames ??= new(); st.HdPackPaths ??= new(); return st; }
         }
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
         {

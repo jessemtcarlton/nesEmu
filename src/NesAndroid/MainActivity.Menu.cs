@@ -467,6 +467,9 @@ public partial class MainActivity
         _panelRefresh.Add(() => net.Text = _host.NetplayActive ? "Netplay… (connected)" : "Netplay…");
         Row(net);
 
+        // ---- Video recording (MainActivity.Video.cs)
+        BuildVideoRows();
+
         // ---- TAS tools, save sync & box art (MainActivity.Tas.cs, MainActivity.Sync.cs)
         BuildTasRows();
         BuildSyncRows();

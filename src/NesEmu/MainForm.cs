@@ -105,6 +105,7 @@ public sealed partial class MainForm : Form
         FormClosing += (_, _) =>
         {
             _settings.NsfRepeat = (int)Host.NsfRepeatMode;
+            if (Host.RecordingVideo) Host.StopVideo(); // completes the file before the window goes
             _settings.Save();
             _titleTimer.Stop();
             SyncOnExit();
@@ -164,6 +165,7 @@ public sealed partial class MainForm : Form
         file.DropDownItems.Add(BuildMovieMenu());
         file.DropDownItems.Add(new ToolStripSeparator());
         AddScreenshotMenu(file);
+        AddVideoMenu(file); // MainForm.Video.cs
         file.DropDownItems.Add(new ToolStripMenuItem("E&xit", null, (_, _) => Close()));
         file.DropDownOpening += (_, _) => { RebuildRecent(); RebuildPatchMenu(); };
 
@@ -355,7 +357,7 @@ public sealed partial class MainForm : Form
 
     void InitStatusBar()
     {
-        _statusBar.Items.AddRange(new ToolStripItem[] { _statusLabel, _infoLabel, _patchLabel, _slotLabel });
+        _statusBar.Items.AddRange(new ToolStripItem[] { _statusLabel, _recLabel, _infoLabel, _patchLabel, _slotLabel });
         _statusBar.SizingGrip = false;
         // a HUD: mono fields with room for the renderer's slanted separator before each one
         foreach (ToolStripItem it in _statusBar.Items) it.Padding = new Padding(10, 0, 2, 0);
@@ -649,6 +651,7 @@ public sealed partial class MainForm : Form
         }
         if (Text != t) Text = t;
         UpdateInfo();
+        UpdateRecLabel(); // MainForm.Video.cs
         if (Host.IsRewinding) _statusLabel.Text = "Rewinding...";
         else if (_statusLabel.Text == "Rewinding...") _statusLabel.Text = "";
     }

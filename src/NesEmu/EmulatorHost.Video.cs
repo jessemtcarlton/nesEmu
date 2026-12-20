@@ -1,0 +1,170 @@
+using GbCore;
+using NesCore;
+using NesCore.Display;
+using NesCore.Systems;
+using NesCore.Video;
+using NesEmu.Video;
+
+namespace NesEmu;
+
+// Video recording (NesCore/Video, written by Media Foundation: Video/MfVideoWriter.cs). The emulation thread hands every
+// finished frame and its samples to the recorder (RecordVideoFrame, from Loop): emulated frames, not wall time, so a recording
+// made at fast-forward plays at normal speed, rewinding and TAS-editor seeks are not recorded, a pause is cut out. The sound
+// is the console's own, before the speed / pitch processing and the output's rate control.
+public sealed partial class EmulatorHost
+{
+    /// <summary>The running recording, or null. Written under EmuLock.</summary>
+    volatile VideoRecorder? _video;
+    /// <summary>Waits the emulation thread accepts for the encoder before dropping a frame (exact pacing comes first).</summary>
+    const int VideoWaitMs = 6;
+
+    /// <summary>File of the running recording, or null.</summary>
+    public string? VideoPath { get; private set; }
+    /// <summary>The running recording (length, dropped frames), or null.</summary>
+    public VideoRecorder? Video => _video;
+    /// <summary>A recording is running.</summary>
+    public bool RecordingVideo => _video != null;
+    /// <summary>A recording of the NTSC filter's picture wants the PPU's palette indices (the display keeps them on).</summary>
+    public bool VideoWantsIndices => _video?.WantsIndices == true;
+    /// <summary>Raised (any thread) when a recording ended without the user stopping it (a failure, a game change, closing): the
+    /// message says why and where the file is.</summary>
+    public event Action<string>? VideoEnded;
+
+    /// <summary>
+    /// Starts recording the running game to <paramref name="path"/> (.mp4). Throws <see cref="NotSupportedException"/> when Windows
+    /// has no H.264 / AAC encoder, <see cref="IOException"/> when the file cannot be written, <see cref="InvalidOperationException"/>
+    /// without a game.
+    /// </summary>
+    public void StartVideo(string path, VideoOptions options, DisplayOptions display)
+    {
+        double fps;
+        int rate, w, h;
+        lock (EmuLock)
+        {
+            if (!_core.IsLoaded) throw new InvalidOperationException("No game loaded");
+            if (_video != null) throw new InvalidOperationException("A recording is already running");
+            if (Nsf != null) throw new InvalidOperationException("The NSF player has no picture to record");
+            fps = VideoTiming.ExactFrameRate(_core);
+            rate = _core.SampleRate;
+            (w, h) = FrameSource;
+        }
+        var rec = new VideoRecorder(new MfVideoWriter(path), options, display, fps, rate, w, h);
+        rec.Start(); // opens the encoders (outside the lock: it takes a moment)
+        lock (EmuLock)
+        {
+            if (!_core.IsLoaded || FrameSource != (w, h) || _video != null) { rec.Stop(); throw new InvalidOperationException("The game changed while the recording started"); }
+            _video = rec;
+            VideoPath = path;
+        }
+    }
+
+    /// <summary>Stops the recording and completes the file. Returns a line for the status bar, or null if none was running.</summary>
+    public string? StopVideo()
+    {
+        VideoRecorder? rec;
+        string? path;
+        lock (EmuLock) { rec = _video; path = VideoPath; _video = null; VideoPath = null; }
+        return rec == null ? null : Finish(rec, path);
+    }
+
+    static string Finish(VideoRecorder rec, string? path)
+    {
+        string? err = rec.Stop();
+        string len = VideoTiming.Clock(rec.Seconds), drop = rec.DroppedFrames > 0 ? $", {rec.DroppedFrames} frames dropped (encoder too slow)" : "";
+        return err != null ? $"Recording failed after {len}: {err}" : $"Recording saved: {path} ({len}{drop})";
+    }
+
+    /// <summary>Ends a recording that must not go on (game change, closing), telling the window.</summary>
+    void EndVideo(string why)
+    {
+        if (StopVideo() is { } msg) VideoEnded?.Invoke(why + ". " + msg);
+    }
+
+    /// <summary>
+    /// Emulation thread, under EmuLock, after a finished frame whose <paramref name="samples"/> samples are in the sample buffer:
+    /// hands them to the recording. A recording that failed is closed on the thread pool and the window told.
+    /// </summary>
+    void RecordVideoFrame(int samples)
+    {
+        var rec = _video;
+        if (rec == null) return;
+        var (w, h) = FrameSource;
+        rec.AddFrame(_core.FrameBuffer, w, h, NesActive && Nes.Ppu.CaptureIndices ? Nes.Ppu.IndexBuffer : null, NesActive ? Nes.Ppu.ColorPhase : 0,
+            _sampleBuf.AsSpan(0, samples), VideoWaitMs);
+        if (rec.Failed)
+        {
+            var path = VideoPath;
+            _video = null; VideoPath = null;
+            ThreadPool.QueueUserWorkItem(_ => VideoEnded?.Invoke(Finish(rec, path)));
+        }
+    }
+
+    // ------------------------------------------------------------------ movie to video
+
+    /// <summary>
+    /// Renders a movie of the running game to <paramref name="path"/> as fast as possible, on a console of its own (the game on
+    /// screen is not touched; it may keep running). Call on a worker thread; <paramref name="progress"/> gets (frame, frames).
+    /// Throws for a movie of another game or system, a game that is not on disk (received over netplay), the NSF player, and
+    /// when cancelled (<see cref="OperationCanceledException"/>; the partial file is deleted).
+    /// </summary>
+    public void RenderMovie(Movie movie, string path, VideoOptions options, DisplayOptions display, Action<int, int>? progress, CancellationToken cancel)
+    {
+        ArgumentNullException.ThrowIfNull(movie);
+        IConsoleCore core = MakeRenderCore(movie);
+        var (w, h) = (core.FrameWidth, core.FrameHeight);
+        var rec = new VideoRecorder(new MfVideoWriter(path), options, display, VideoTiming.ExactFrameRate(core), core.SampleRate, w, h);
+        rec.Start();
+        string? err;
+        try { MovieVideoRender.Run(core, movie, rec, progress, cancel); }
+        catch
+        {
+            rec.Stop();
+            DeletePartial(path); // a partial file is no use
+            throw;
+        }
+        err = rec.Stop();
+        if (err != null) { DeletePartial(path); throw new IOException(err); }
+    }
+
+    static void DeletePartial(string path)
+    {
+        try { File.Delete(path); }
+        catch (IOException) { } // best effort: the file stays, the message says what went wrong
+        catch (UnauthorizedAccessException) { }
+    }
+
+    /// <summary>A new core with the running game loaded (from its file), for <see cref="RenderMovie"/>.</summary>
+    IConsoleCore MakeRenderCore(Movie movie)
+    {
+        string? rom, patch;
+        bool gb;
+        GbModel model;
+        byte[]? image;
+        bool spriteLimit, oam;
+        lock (EmuLock)
+        {
+            if (!_core.IsLoaded) throw new InvalidOperationException("No game loaded");
+            if (Nsf != null) throw new InvalidOperationException("Movies of the NSF player cannot be rendered");
+            rom = RomPath; patch = PatchPath; gb = GbActive; model = Gb.RequestedModel; image = _gbImage;
+            spriteLimit = Nes.Ppu.RemoveSpriteLimit; oam = Nes.Ppu.EmulateOamCorruption;
+        }
+        if (gb != (movie.System is ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor))
+            throw new InvalidDataException($"This movie was recorded on the {ConsoleSystems.Name(movie.System)}: open its game first");
+        if (gb)
+        {
+            if (image == null) throw new InvalidOperationException("No game loaded");
+            var g = new GameBoy { RequestedModel = model, SampleRate = 48000 };
+            g.DmgPalette = Gb.DmgPalette;
+            g.Load(image, GbBootRomFor(model, GbCartridgeHeader.Parse(image).SupportsCgb));
+            return g;
+        }
+        if (rom == null) throw new InvalidOperationException("This game is held in memory only (received over netplay): it cannot be rendered");
+        var nes = new Nes();
+        nes.Apu.SampleRate = 48000;
+        var cart = patch == null ? Cartridge.Load(nes, rom) : Cartridge.Load(nes, File.ReadAllBytes(rom), rom, File.ReadAllBytes(patch), Path.GetFileName(patch));
+        nes.LoadCartridge(cart);
+        nes.Ppu.RemoveSpriteLimit = spriteLimit;
+        nes.Ppu.EmulateOamCorruption = oam;
+        return nes;
+    }
+}
