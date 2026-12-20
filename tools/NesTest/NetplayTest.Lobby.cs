@@ -204,20 +204,26 @@ static partial class NetplayTest
         }
 
         // --- 9: systems the apps don't run are not carried: a joiner refuses such an announcement, a host can't offer one; the
-        // Super NES and GBA (protocol 9) are
+        // Super NES and GBA (protocol 9) and the Virtual Boy (protocol 13) are
         {
-            var hn = Loaded(file, hostPath);
-            using var host = new HostRun(hn, HostOpt(hn, file, hostPath));
-            host.Session.GameOffer!.System = ConsoleSystem.VirtualBoy;
-            var pv = new TestGameProvider();
-            pv.Add("mine.nes", file);
-            var (s, err, _) = JoinWith(host, pv);
-            NetKit.Check(s == null && pv.Loads == 0 && err != null && err.Contains("supports the NES, Game Boy / Game Boy Color, Super NES and Game Boy Advance", StringComparison.Ordinal)
-                         && NetplayGameOffer.MaxRomBytes(ConsoleSystem.VirtualBoy) == 0 && NetplayGameOffer.Unsupported(ConsoleSystem.VirtualBoy),
-                $"a Virtual Boy game is refused by an app's joiner (and never sent) until the apps run it ({err})");
+            // one the apps don't run yet (the list shrinks as cores are wired in: none left = nothing to refuse)
+            var other = Enum.GetValues<ConsoleSystem>().Where(c => c != ConsoleSystem.Test && NetplayGameOffer.Unsupported(c)).Select(c => (ConsoleSystem?)c).FirstOrDefault();
+            if (other is { } unsupported)
+            {
+                var hn = Loaded(file, hostPath);
+                using var host = new HostRun(hn, HostOpt(hn, file, hostPath));
+                host.Session.GameOffer!.System = unsupported;
+                var pv = new TestGameProvider();
+                pv.Add("mine.nes", file);
+                var (s, err, _) = JoinWith(host, pv);
+                NetKit.Check(s == null && pv.Loads == 0 && err != null && err.Contains("cannot play its games in netplay", StringComparison.Ordinal),
+                    $"a {ConsoleSystems.Name(unsupported)} game is refused by an app's joiner (and never sent) until the apps run it ({err})");
+            }
             NetKit.Check(!NetplayGameOffer.Unsupported(ConsoleSystem.SuperNes) && !NetplayGameOffer.Unsupported(ConsoleSystem.GameBoyAdvance)
                          && NetplayGameOffer.MaxRomBytes(ConsoleSystem.SuperNes) == 8 << 20 && NetplayGameOffer.MaxRomBytes(ConsoleSystem.GameBoyAdvance) == 32 << 20,
                 "the Super NES and GBA are carried (8 MB and 32 MB games)");
+            NetKit.Check(!NetplayGameOffer.Unsupported(ConsoleSystem.VirtualBoy) && NetplayGameOffer.MaxRomBytes(ConsoleSystem.VirtualBoy) == 4 << 20,
+                "the Virtual Boy is carried (4 MB games)");
         }
     }
 

@@ -97,7 +97,11 @@ public sealed class DisplayOptions
     /// the frame (<see cref="SystemFrames.For"/>).</summary>
     [System.Text.Json.Serialization.JsonIgnore] public ConsoleSystem System { get; set; } = ConsoleSystem.Nes;
     /// <summary>The picture is the NES's 256x240 (NES-only parts apply: crop, 8:7 pixels, NTSC composite filter).</summary>
-    public bool NesSource => SourceWidth == Ppu.Width && SourceHeight == Ppu.Height;
+    public bool NesSource => SourceWidth == Ppu.Width && SourceHeight == Ppu.Height && SourceStretch == 1;
+    /// <summary>Console pixels per front-buffer pixel across (not a setting: <see cref="ForSystem"/> sets it). 1, except for a
+    /// picture wider than the 256-pixel front buffer (the Virtual Boy's 384 or 768): it is squeezed into it
+    /// (<see cref="FrontFrame.CopyWide"/>) and drawn this much wider again (<see cref="DisplayGeometry.PixelAspect"/>).</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public double SourceStretch { get; set; } = 1;
 
     /// <summary>
     /// These options for a console picture of <paramref name="width"/> x <paramref name="height"/> (top-left of the 256x240 frame),
@@ -120,7 +124,7 @@ public sealed class DisplayOptions
         bool nes = width == Ppu.Width && height == Ppu.Height;
         if (nes && NesSource && System == system && !LcdReplacesFilter(this)) return this;
         var o = Clone();
-        o.SourceWidth = width; o.SourceHeight = height; o.System = system;
+        o.SourceWidth = width; o.SourceHeight = height; o.System = system; o.SourceStretch = 1;
         if (!nes)
         {
             o.CropTop = o.CropBottom = o.CropLeft = o.CropRight = 0;
@@ -148,7 +152,8 @@ public sealed class DisplayOptions
     /// interlaced frame is a 2x picture of it, see <see cref="FrontFrame.CopyHalf"/>) with the user's aspect choice, which means for
     /// it what it means for the NES (both draw 256-pixel lines with 8:7 pixels for a 4:3 TV), but no crop (its 224 lines are the
     /// picture already) and no NTSC filter (that decodes NES palette indices). The Game Boy family, the Advance included, gets the
-    /// handheld frame <see cref="SystemFrames.For"/> picks for it.
+    /// handheld frame <see cref="SystemFrames.For"/> picks for it. The Virtual Boy's 384 / 768-pixel lines are squeezed into the
+    /// 256-pixel front (<see cref="SourceStretch"/>).
     /// </summary>
     public DisplayOptions ForSystem(Systems.ConsoleSystem system, int width, int height)
     {
@@ -162,7 +167,23 @@ public sealed class DisplayOptions
                 o.System = system;
                 o.SourceWidth = Math.Clamp(width, 1, Ppu.Width);
                 o.SourceHeight = Math.Clamp(height, 1, Ppu.Height);
+                o.SourceStretch = 1;
                 o.CropTop = o.CropBottom = o.CropLeft = o.CropRight = 0;
+                if (o.Filter == FilterMode.Ntsc) o.Filter = FilterMode.SharpBilinear;
+                return o;
+            }
+            case Systems.ConsoleSystem.VirtualBoy:
+            {
+                // 384x224 (one eye, square pixels) or 768x224 (both eyes side by side): squeezed into the 256-pixel front buffer
+                // (FrontFrame.CopyWide) and drawn wide again; the host shows the exact pixels from its 3x HD picture. A tabletop
+                // console: the TV frame setting applies (SystemFrames). No crop, no NTSC filter (that decodes NES palette indices).
+                var o = Clone();
+                o.System = system;
+                o.SourceWidth = Math.Clamp(width, 1, Ppu.Width);
+                o.SourceHeight = Math.Clamp(height, 1, Ppu.Height);
+                o.SourceStretch = width > Ppu.Width ? Math.Min(width, FrontFrame.MaxWideWidth) / (double)Ppu.Width : 1;
+                o.CropTop = o.CropBottom = o.CropLeft = o.CropRight = 0;
+                o.Aspect = AspectMode.Square;
                 if (o.Filter == FilterMode.Ntsc) o.Filter = FilterMode.SharpBilinear;
                 return o;
             }
@@ -172,6 +193,7 @@ public sealed class DisplayOptions
                 o.System = system;
                 o.SourceWidth = Ppu.Width;
                 o.SourceHeight = Math.Clamp(height > Ppu.Height ? height / 2 : height, 1, Ppu.Height);
+                o.SourceStretch = 1;
                 o.CropTop = o.CropBottom = o.CropLeft = o.CropRight = 0;
                 if (o.Filter == FilterMode.Ntsc) o.Filter = FilterMode.SharpBilinear;
                 return o;
@@ -272,8 +294,9 @@ public readonly record struct IntRect(int X, int Y, int W, int H)
 /// <summary>Where the NES image goes inside a view. This is the single source of truth for drawing AND for mapping pointer coordinates back to NES pixels.</summary>
 public static class DisplayGeometry
 {
-    /// <summary>Width of one console pixel relative to its height.</summary>
-    public static double PixelAspect(DisplayOptions o) => o.Aspect switch
+    /// <summary>Width of one front-buffer pixel relative to its height (a squeezed wide picture's pixels are
+    /// <see cref="DisplayOptions.SourceStretch"/> times wider).</summary>
+    public static double PixelAspect(DisplayOptions o) => o.SourceStretch * o.Aspect switch
     {
         AspectMode.Ntsc87 => 8.0 / 7.0,
         AspectMode.Stretch43 => 4.0 / 3.0 * o.SourceHeight / o.SourceWidth, // NES 1.25: the full 256x240 frame fills 4:3

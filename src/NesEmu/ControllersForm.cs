@@ -19,10 +19,10 @@ public sealed class ControllersForm : Form
     public InputConfig Config => _config;
     public bool AutoDevices;
 
-    readonly TabControl _tabs = new() { Left = 8, Top = 8, Width = 804, Height = 730 };
+    readonly TabControl _tabs = new() { Left = 8, Top = 8, Width = 804, Height = 782 };
     readonly System.Windows.Forms.Timer _timer = new() { Interval = 16 };
-    readonly Label _status = new() { Left = 8, Top = 742, Width = 620, Height = 20, AutoEllipsis = true };
-    readonly Label _conflicts = new() { Left = 8, Top = 762, Width = 620, Height = 46, ForeColor = Theme.Amber, AutoEllipsis = true };
+    readonly Label _status = new() { Left = 8, Top = 794, Width = 620, Height = 20, AutoEllipsis = true };
+    readonly Label _conflicts = new() { Left = 8, Top = 814, Width = 620, Height = 46, ForeColor = Theme.Amber, AutoEllipsis = true };
     bool _loading;
 
     // players tab
@@ -41,23 +41,24 @@ public sealed class ControllersForm : Form
     // buttons tab
     readonly ComboBox _player = Combo(64, 10, 110);
     readonly Label _kbInfo = new() { Left = 190, Top = 13, Width = 590, Height = 18 };
-    const int ShownRows = 12; // the most actions one console reads (the Super NES)
+    const int ShownRows = 14; // the most actions one console reads (the Virtual Boy)
     readonly ComboBox _console = Combo(304, 10, 190);
     readonly Button[,] _bindBtn = new Button[ShownRows, 4];
     readonly Label[] _lights = new Label[ShownRows];
     readonly Label[] _rowNames = new Label[ShownRows];
     static readonly (ConsoleSystem System, string Name)[] Consoles =
         [(ConsoleSystem.Nes, "NES and Game Boy"), (ConsoleSystem.SuperNes, "Super NES"), (ConsoleSystem.GameBoyAdvance, "Game Boy Advance"),
-         (ConsoleSystem.MasterSystem, "Master System (NES buttons)"), (ConsoleSystem.GameGear, "Game Gear (NES buttons)")];
+         (ConsoleSystem.MasterSystem, "Master System (NES buttons)"), (ConsoleSystem.GameGear, "Game Gear (NES buttons)"),
+         (ConsoleSystem.VirtualBoy, "Virtual Boy")];
     /// <summary>The console whose buttons the Buttons tab shows.</summary>
     ConsoleSystem ShownConsole => Consoles[Math.Max(0, _console.SelectedIndex)].System;
     /// <summary>The action shown in a row of the Buttons tab (-1: the row is not used by the console shown).</summary>
     int RowAction(int row) { var r = InputMap.RowsFor(ShownConsole); return row < r.Count ? (int)r[row] : -1; }
     readonly Label[] _colHead = new Label[4];
-    readonly NumericUpDown _threshold = new() { Left = 670, Top = 586, Width = 56, Minimum = 5, Maximum = 95 };
-    readonly Button _resetKb = new() { Left = 120, Top = 584, Width = 220, Height = 26 }, _resetPad = new() { Left = 350, Top = 584, Width = 200, Height = 26, Text = "Reset controller to defaults" };
+    readonly NumericUpDown _threshold = new() { Left = 670, Top = 638, Width = 56, Minimum = 5, Maximum = 95 };
+    readonly Button _resetKb = new() { Left = 120, Top = 636, Width = 220, Height = 26 }, _resetPad = new() { Left = 350, Top = 636, Width = 200, Height = 26, Text = "Reset controller to defaults" };
     /// <summary>The console's controller with each button's binding (Controls/BindingDiagramControl.cs); click a button to rebind it.</summary>
-    readonly BindingDiagramControl _diagram = new() { Left = 10, Top = 376, Width = BindingDiagramControl.DesignWidth, Height = BindingDiagramControl.DesignHeight };
+    readonly BindingDiagramControl _diagram = new() { Left = 10, Top = 428, Width = BindingDiagramControl.DesignWidth, Height = BindingDiagramControl.DesignHeight };
     int _capDiagram = -1; // the row being rebound from the diagram (a key goes to the keyboard profile, a button to the controller)
 
     // hotkeys tab
@@ -91,14 +92,14 @@ public sealed class ControllersForm : Form
         MaximizeBox = MinimizeBox = false;
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.CenterParent;
-        ClientSize = new Size(820, 814);
+        ClientSize = new Size(820, 866);
         KeyPreview = true;
 
         _tabs.TabPages.Add(BuildPlayersTab());
         _tabs.TabPages.Add(BuildButtonsTab());
         _tabs.TabPages.Add(BuildHotkeysTab());
-        var ok = new Button { Text = "OK", Left = 646, Top = 778, Width = 80, Height = 28, DialogResult = DialogResult.OK };
-        var cancel = new Button { Text = "Cancel", Left = 732, Top = 778, Width = 80, Height = 28, DialogResult = DialogResult.Cancel };
+        var ok = new Button { Text = "OK", Left = 646, Top = 830, Width = 80, Height = 28, DialogResult = DialogResult.OK };
+        var cancel = new Button { Text = "Cancel", Left = 732, Top = 830, Width = 80, Height = 28, DialogResult = DialogResult.Cancel };
         Controls.AddRange(new Control[] { _tabs, _status, _conflicts, ok, cancel });
         AcceptButton = ok; CancelButton = cancel;
 
@@ -279,10 +280,10 @@ public sealed class ControllersForm : Form
         _threshold.ValueChanged += (_, _) => { if (!_loading) { _map.StickThreshold = (int)Math.Round((double)_threshold.Value * 327.67); Changed(); } };
         _diagram.ButtonActivated += StartDiagramCapture;
         page.Controls.Add(_diagram);
-        page.Controls.AddRange(new Control[] { _resetKb, _resetPad, new Label { Text = "Stick deadzone:", Left = 566, Top = 589, Width = 100 }, _threshold, new Label { Text = "%", Left = 730, Top = 589, Width = 20 } });
+        page.Controls.AddRange(new Control[] { _resetKb, _resetPad, new Label { Text = "Stick deadzone:", Left = 566, Top = 641, Width = 100 }, _threshold, new Label { Text = "%", Left = 730, Top = 641, Width = 20 } });
         page.Controls.Add(new Label
         {
-            Left = 10, Top = 618, Width = 770, Height = 84, ForeColor = Theme.Dim,
+            Left = 10, Top = 670, Width = 770, Height = 84, ForeColor = Theme.Dim,
             Text = "Click a binding (or a button on the drawing: the key or controller button you press next goes to the keyboard or controller column), " +
                    "then press the key, controller button, trigger or stick direction. For a mouse button, click it on the binding itself. " +
                    "Esc cancels, Delete clears. Keyboard columns edit the player's keyboard profile (two players can share the keyboard with profiles 1 and 2); " +

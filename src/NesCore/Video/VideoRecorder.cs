@@ -75,7 +75,9 @@ public sealed class VideoRecorder : IDisposable
         _options = options.Clone().Normalize();
         _display = display.Clone();
         _fps = fps;
-        _srcW = Math.Clamp(sourceWidth, 1, Ppu.Width); _srcH = Math.Clamp(sourceHeight, 1, Ppu.Height);
+        // a picture wider than the front (the Virtual Boy's 384 / 768) keeps its width: the composer draws it squeezed and
+        // stretched back (DisplayOptions.ForSystem, FrontFrame.CopyWide)
+        _srcW = Math.Clamp(sourceWidth, 1, FrontFrame.MaxWideWidth); _srcH = Math.Clamp(sourceHeight, 1, Ppu.Height);
         _align = align;
         _inRate = sampleRate;
         _outRate = sampleRate is 44100 or 48000 ? sampleRate : 48000; // what AAC encoders take everywhere
@@ -157,7 +159,8 @@ public sealed class VideoRecorder : IDisposable
 
     /// <summary>
     /// Adds one emulated frame (emulation thread): its picture (<paramref name="width"/> x <paramref name="height"/>, rows of
-    /// <paramref name="width"/>; any size up to 256x240, or up to 512x480 halved), the NES's palette indices when <see cref="WantsIndices"/>, and the
+    /// <paramref name="width"/>; any size up to 256x240, or up to 512x480 halved, a Virtual Boy picture up to 768 wide squeezed; the size the recording
+    /// started with: a Virtual Boy display mode change must end the recording), the NES's palette indices when <see cref="WantsIndices"/>, and the
     /// samples the console made during it (interleaved left/right when <see cref="AudioChannels"/> is 2). Waits up to <paramref name="timeoutMs"/> (-1 = as long as it takes) for a free slot,
     /// then drops the frame. Returns false when the frame was dropped or the recording has failed.
     /// </summary>
@@ -183,7 +186,8 @@ public sealed class VideoRecorder : IDisposable
         long frame = Interlocked.Increment(ref _frames) - 1;
         if (s == null) { Interlocked.Increment(ref _dropped); return false; }
         s.Frame = frame;
-        if (width > Ppu.Width || height > Ppu.Height) FrontFrame.CopyHalf(picture, width, height, s.Pixels);
+        if (System == Systems.ConsoleSystem.VirtualBoy && width > Ppu.Width) FrontFrame.CopyWide(picture, width, height, s.Pixels, default);
+        else if (width > Ppu.Width || height > Ppu.Height) FrontFrame.CopyHalf(picture, width, height, s.Pixels);
         else if (width == Ppu.Width && height == Ppu.Height) Buffer.BlockCopy(picture, 0, s.Pixels, 0, Ppu.Width * Ppu.Height * 4);
         else FrontFrame.Copy(picture, Math.Min(width, Ppu.Width), Math.Min(height, Ppu.Height), s.Pixels);
         s.HasIndices = _indices && indices != null && indices.Length >= s.Indices.Length;

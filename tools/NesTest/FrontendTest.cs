@@ -123,6 +123,36 @@ static partial class FrontendTest
         var dbl = new uint[512 * 480];
         Eq("double copy height", NesCore.Display.FrontFrame.CopyDouble(lo, 256, 224, dbl), 448);
         Check("double copy fills 2x2", dbl[6 * 512 + 14] == 0xFF123456u && dbl[7 * 512 + 15] == 0xFF123456u && dbl[6 * 512 + 16] != 0xFF123456u);
+        // the Virtual Boy: names, battery file, its 384 / 768-wide picture squeezed into the 256-wide front with an exact 3x copy,
+        // drawn back at full width (SourceStretch) in the TV frame with square pixels; its 8 KB game pak RAM import
+        Eq("name: .vb", NesCore.Systems.RomFiles.SystemOfName("Game.vb"), NesCore.Systems.ConsoleSystem.VirtualBoy);
+        Eq("name: .vboy", NesCore.Systems.RomFiles.SystemOfName("game.vboy"), NesCore.Systems.ConsoleSystem.VirtualBoy);
+        Eq("battery file: .sav for the Virtual Boy", NesCore.Systems.RomFiles.BatteryExtension(NesCore.Systems.ConsoleSystem.VirtualBoy), ".sav");
+        var vo = o.ForSystem(NesCore.Systems.ConsoleSystem.VirtualBoy, 384, 224);
+        Check("Virtual Boy drawn 384x224 (256 squeezed, stretch 1.5), square pixels, no crop, in the TV frame", vo.SourceWidth == 256 && vo.SourceHeight == 224
+            && Math.Abs(vo.SourceStretch - 1.5) < 1e-9 && vo.Aspect == NesCore.Display.AspectMode.Square && vo.CropTop == 0 && vo.CropLeft == 0
+            && vo.ActiveTvFrame == NesCore.Display.TvFrameStyle.BlackTv && vo.Filter != NesCore.Display.FilterMode.Ntsc
+            && Math.Abs(NesCore.Display.DisplayGeometry.DisplayAspect(vo) - 384.0 / 224) < 1e-6);
+        var vs = o.ForSystem(NesCore.Systems.ConsoleSystem.VirtualBoy, 768, 224);
+        Check("Virtual Boy side by side drawn 768x224", Math.Abs(vs.SourceStretch - 3) < 1e-9 && Math.Abs(NesCore.Display.DisplayGeometry.DisplayAspect(vs) - 768.0 / 224) < 1e-6);
+        Check("other systems are not stretched", so.SourceStretch == 1 && mo.SourceStretch == 1 && go.SourceStretch == 1 && o.ForSystem(NesCore.Systems.ConsoleSystem.Nes, 256, 240).SourceStretch == 1);
+        foreach (int vw in new[] { 384, 768 })
+        {
+            var wide = new uint[vw * 224];
+            for (int y = 0; y < 224; y++)
+                for (int x = 0; x < vw; x++) wide[y * vw + x] = 0xFF000000u | (uint)(x * 255 / (vw - 1)) << 16 | (uint)y;
+            var front = new uint[256 * 240];
+            var hd = new uint[NesCore.Display.FrontFrame.MaxWideWidth * 240 * NesCore.Display.FrontFrame.WideScale];
+            Eq($"wide copy {vw}: height", NesCore.Display.FrontFrame.CopyWide(wide, vw, 224, front, hd), 224);
+            var back = NesCore.Display.FrontFrame.FromWideHd(hd, vw, 224);
+            Check($"wide copy {vw}: the exact picture comes back from the HD copy", back.AsSpan().SequenceEqual(wide));
+            uint f0 = front[10 * 256 + 128] >> 16 & 0xFF, e0 = wide[10 * vw + vw / 2] >> 16 & 0xFF;
+            Check($"wide copy {vw}: the squeezed front averages its columns", Math.Abs((int)f0 - (int)e0) <= 3 && (front[10 * 256 + 5] & 0xFF) == 10, $"{f0} vs {e0}");
+        }
+        try { NesCore.Systems.CartridgeSaves.CheckImport(new VbCore.Vb(), 8192); Check("Virtual Boy save import: 8 KB accepted", true); }
+        catch (InvalidDataException e) { Check("Virtual Boy save import: 8 KB accepted", false, e.Message); }
+        try { NesCore.Systems.CartridgeSaves.CheckImport(new VbCore.Vb(), 32768); Check("Virtual Boy save import: 32 KB refused", false); }
+        catch (InvalidDataException e) { Check("Virtual Boy save import: 32 KB refused", e.Message.Contains("8 KB", StringComparison.Ordinal), e.Message); }
         string vm = NesCore.NetplaySession.VersionMismatch(NesCore.NetplaySession.ProtocolVersion, NesCore.NetplaySession.ProtocolVersion - 1);
         Check("netplay version message asks for an update", vm.Contains("please update", StringComparison.Ordinal), vm);
     }

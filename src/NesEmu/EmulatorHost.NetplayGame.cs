@@ -77,6 +77,11 @@ public sealed partial class EmulatorHost
             InstallSms(load.Image, o.System, o.FileName, path, patchPath, eph, null); // region and FM unit come with the host's state
             return Sms;
         }
+        if (o.System == ConsoleSystem.VirtualBoy)
+        {
+            InstallVb(load.Image, path, patchPath, eph, null); // the display mode is each player's own (not emulated state)
+            return Vb;
+        }
         Cartridge cart;
         // a bare file name: no patch is looked for next to it, and file-name rules (the PAL tag) read the host's name
         lock (EmuLock) cart = Cartridge.Load(Nes, load.Image, o.FileName);

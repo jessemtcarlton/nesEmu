@@ -29,6 +29,10 @@ public sealed class TouchControlsView : View
     // Super NES face buttons in a diamond (A right, B bottom, X top, Y left; radius _sr) and the L / R shoulder pills
     float _sax, _say, _sbx, _sby, _sxx, _sxy, _syx, _syy, _sr, _lx, _ly, _rsx, _rsy;
     const int XBit = 0x2000, YBit = 0x4000, LBit = 0x8000, RBit = 1 << 28;
+    // the Virtual Boy's right d-pad (centre / radius) and its directions: the NES direction bits moved up by RightShift (bits
+    // 20-23, the Power Pad's, which only the NES uses)
+    float _ex, _ey, _er;
+    const int RightShift = 16;
     int _mask;
     readonly Android.Graphics.Path _path = new();
     readonly Android.Graphics.Path _shape = new();
@@ -75,11 +79,13 @@ public sealed class TouchControlsView : View
     public ConsoleSystem ConsoleLayout
     {
         get => _console;
-        set { if (_console == value) return; _console = value; ReleaseTouches(); Invalidate(); }
+        set { if (_console == value) return; _console = value; ReleaseTouches(); Relayout(); Invalidate(); }
     }
     ConsoleSystem _console = ConsoleSystem.Nes;
     bool Snes => _console == ConsoleSystem.SuperNes;
-    bool Shoulders => _console is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance;
+    /// <summary>The Virtual Boy: a second d-pad on the right with A / B under it, Select / Start under the left one, L / R.</summary>
+    bool Vb => _console == ConsoleSystem.VirtualBoy;
+    bool Shoulders => _console is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.VirtualBoy;
     bool Turbo => ShowTurbo && !Shoulders;
     /// <summary>The Sega 8-bit consoles use the NES buttons under their own names: B = 1, A = 2, Start and Select = Pause (Start on
     /// the Game Gear; SmsCore.SegaInput).</summary>
@@ -197,26 +203,50 @@ public sealed class TouchControlsView : View
         else { _lx = _rx + _rr + _pw * 1.3f; _ly = _ry; _rsx = _fx - _rr - _pw * 1.3f; _rsy = _fy; }
         if (h > w) { float top = GameLayout.GameHeight(w, h), ah = h - top; _gl = w * 0.19f; _gr = w * 0.81f; _gt = top + ah * 0.04f; _gb = top + ah * 0.74f; }
         else { _gl = w * 0.3f; _gr = w * 0.7f; _gt = h * 0.12f; _gb = h * 0.88f; }
+        if (Vb) VbLayout(w, h, bars);
         _text.TextSize = _br * 0.6f;
         _stroke.StrokeWidth = Math.Max(2f, m * 0.004f);
         _glow.StrokeWidth = _stroke.StrokeWidth * 5;
+    }
+
+    /// <summary>The Virtual Boy pad: both d-pads a little smaller, level with each other; A / B under the right one, Select /
+    /// Start under the left one (as on the pad).</summary>
+    void VbLayout(int w, int h, bool bars)
+    {
+        _dr *= 0.8f; _br *= 0.85f;
+        if (h > w)
+        {
+            float top = GameLayout.GameHeight(w, h), ah = h - top;
+            _dx = w * 0.24f; _dy = top + ah * 0.34f;
+            _ax = w * 0.88f; _ay = top + ah * 0.72f; _bx = w * 0.68f; _by = top + ah * 0.80f;
+            _selX = w * 0.14f; _staX = w * 0.36f; _selY = _staY = top + ah * 0.82f;
+            _ex = w - _dx;
+        }
+        else if (bars)
+        {
+            float sw = (w - h * 4f / 3f) / 2f;
+            _dy = h * 0.46f;
+            _ax = w - sw * 0.27f; _ay = h * 0.78f; _bx = w - sw * 0.73f; _by = h * 0.86f;
+            _selX = _staX = sw * 0.5f; _selY = h * 0.78f; _staY = h * 0.9f;
+            _ex = w - _dx;
+        }
+        else
+        {
+            _dx = w * 0.12f; _dy = h * 0.45f;
+            _ax = w * 0.93f; _ay = h * 0.8f; _bx = w * 0.82f; _by = h * 0.87f;
+            _selX = w * 0.08f; _staX = w * 0.2f; _selY = _staY = h - _ph * 2.2f;
+            _ex = w - _dx;
+        }
+        _ey = _dy; _er = _dr;
+        _text.TextSize = _br * 0.6f;
     }
 
     protected override void OnDraw(Canvas canvas)
     {
         if (Hidden || Off) return;
         if (PowerPadMode) { DrawPowerPad(canvas); DrawCommon(canvas); return; }
-        // D-pad: one cross outline with cut tips, chevrons in each arm; a held direction lights its arm cyan
-        float t = _dr * 0.36f;
-        DrawCross(canvas, t);
-        _fill.Color = FillDown;
-        float q = _dr * 0.6f;
-        if ((_mask & Controller.Left) != 0) Rect(canvas, _dx - _dr, _dy - t, _dx - _dr + q, _dy + t);
-        if ((_mask & Controller.Right) != 0) Rect(canvas, _dx + _dr - q, _dy - t, _dx + _dr, _dy + t);
-        if ((_mask & Controller.Up) != 0) Rect(canvas, _dx - t, _dy - _dr, _dx + t, _dy - _dr + q);
-        if ((_mask & Controller.Down) != 0) Rect(canvas, _dx - t, _dy + _dr - q, _dx + t, _dy + _dr);
-        Chevron(canvas, -1, 0, Controller.Left); Chevron(canvas, 1, 0, Controller.Right);
-        Chevron(canvas, 0, -1, Controller.Up); Chevron(canvas, 0, 1, Controller.Down);
+        DrawDpad(canvas, _dx, _dy, _dr, _mask);
+        if (Vb) DrawDpad(canvas, _ex, _ey, _er, _mask >> RightShift);
 
         if (Snes)
         {
@@ -344,10 +374,26 @@ public sealed class TouchControlsView : View
 
     void Rect(Canvas c, float l, float t, float r, float b) { _rect.Set(l, t, r, b); c.DrawRoundRect(_rect, 6, 6, _fill); }
 
-    /// <summary>The d-pad's cross: arms of half-width t, each tip with its corners cut.</summary>
-    void DrawCross(Canvas c, float t)
+    /// <summary>A d-pad centred on (x, y), radius r: one cross outline with cut tips, chevrons in each arm; a held direction
+    /// (<paramref name="mask"/>: NES direction bits) lights its arm cyan.</summary>
+    void DrawDpad(Canvas canvas, float x, float y, float r, int mask)
     {
-        float r = _dr, k = t * 0.45f, x = _dx, y = _dy;
+        float t = r * 0.36f;
+        DrawCross(canvas, t, x, y, r);
+        _fill.Color = FillDown;
+        float q = r * 0.6f;
+        if ((mask & Controller.Left) != 0) Rect(canvas, x - r, y - t, x - r + q, y + t);
+        if ((mask & Controller.Right) != 0) Rect(canvas, x + r - q, y - t, x + r, y + t);
+        if ((mask & Controller.Up) != 0) Rect(canvas, x - t, y - r, x + t, y - r + q);
+        if ((mask & Controller.Down) != 0) Rect(canvas, x - t, y + r - q, x + t, y + r);
+        Chevron(canvas, -1, 0, Controller.Left, x, y, r, mask); Chevron(canvas, 1, 0, Controller.Right, x, y, r, mask);
+        Chevron(canvas, 0, -1, Controller.Up, x, y, r, mask); Chevron(canvas, 0, 1, Controller.Down, x, y, r, mask);
+    }
+
+    /// <summary>The d-pad's cross: arms of half-width t, each tip with its corners cut.</summary>
+    void DrawCross(Canvas c, float t, float x, float y, float r)
+    {
+        float k = t * 0.45f;
         _shape.Reset();
         _shape.MoveTo(x - t + k, y - r); _shape.LineTo(x + t - k, y - r); _shape.LineTo(x + t, y - r + k); _shape.LineTo(x + t, y - t);
         _shape.LineTo(x + r - k, y - t); _shape.LineTo(x + r, y - t + k); _shape.LineTo(x + r, y + t - k); _shape.LineTo(x + r - k, y + t);
@@ -359,15 +405,15 @@ public sealed class TouchControlsView : View
     }
 
     /// <summary>A chevron pointing outwards in one arm of the d-pad (cyan while that direction is held).</summary>
-    void Chevron(Canvas c, int ux, int uy, int bit)
+    void Chevron(Canvas c, int ux, int uy, int bit, float x, float y, float r, int mask)
     {
-        float s = _dr * 0.16f, d = _dr * 0.68f, cx = _dx + ux * d, cy = _dy + uy * d;
+        float s = r * 0.16f, d = r * 0.68f, cx = x + ux * d, cy = y + uy * d;
         _path.Reset();
         _path.MoveTo(cx + ux * s, cy + uy * s);
         _path.LineTo(cx - ux * s * 0.6f + uy * s, cy - uy * s * 0.6f + ux * s);
         _path.LineTo(cx - ux * s * 0.6f - uy * s, cy - uy * s * 0.6f - ux * s);
         _path.Close();
-        _fill.Color = (_mask & bit) != 0 ? OutlineDown : ChevronColor;
+        _fill.Color = (mask & bit) != 0 ? OutlineDown : ChevronColor;
         c.DrawPath(_path, _fill);
     }
 
@@ -436,6 +482,7 @@ public sealed class TouchControlsView : View
             {
                 m |= DpadDirection(ddx, ddy, _dr * 0.2f, FourWay);
             }
+            if (Vb && Sq(x - _ex, y - _ey) <= _er * _er * 2.0f) m |= DpadDirection(x - _ex, y - _ey, _er * 0.2f, FourWay) << RightShift;
             if (Snes)
             {
                 float s2 = _sr * 1.3f; s2 *= s2; // the diamond's circles touch: a finger between two presses both
@@ -543,6 +590,10 @@ public sealed class TouchControlsView : View
             ConsoleSystem.SuperNes => Bit(Controller.B, 1 << 0) | Bit(YBit, 1 << 1) | Bit(Controller.Select, 1 << 2) | Bit(Controller.Start, 1 << 3)
                 | Bit(Controller.Up, 1 << 4) | Bit(Controller.Down, 1 << 5) | Bit(Controller.Left, 1 << 6) | Bit(Controller.Right, 1 << 7)
                 | Bit(Controller.A, 1 << 8) | Bit(XBit, 1 << 9) | Bit(LBit, 1 << 10) | Bit(RBit, 1 << 11),
+            ConsoleSystem.VirtualBoy => Bit(Controller.Up, 1 << 0) | Bit(Controller.Down, 1 << 1) | Bit(Controller.Left, 1 << 2) | Bit(Controller.Right, 1 << 3)
+                | ((mask >> RightShift) & 0xF0) // the right d-pad: Up / Down / Left / Right are 10h-80h on both
+                | Bit(Controller.A, 1 << 8) | Bit(Controller.B, 1 << 9) | Bit(LBit, 1 << 10) | Bit(RBit, 1 << 11)
+                | Bit(Controller.Start, 1 << 12) | Bit(Controller.Select, 1 << 13),
             ConsoleSystem.GameBoyAdvance => Bit(Controller.A, 1 << 0) | Bit(Controller.B, 1 << 1) | Bit(Controller.Select, 1 << 2) | Bit(Controller.Start, 1 << 3)
                 | Bit(Controller.Right, 1 << 4) | Bit(Controller.Left, 1 << 5) | Bit(Controller.Up, 1 << 6) | Bit(Controller.Down, 1 << 7)
                 | Bit(RBit, 1 << 8) | Bit(LBit, 1 << 9),
@@ -698,7 +749,7 @@ public sealed class TouchControlsView : View
             _input.FastForward = (mask & FastForwardBit) != 0;
             _input.TurboTouch = (mask >> 10) & 3;
             _input.Mic = (mask & MicBit) != 0;
-            _input.PowerPad = (mask >> PadShift) & 0xFFF;
+            _input.PowerPad = PowerPadMode ? (mask >> PadShift) & 0xFFF : 0; // the Virtual Boy's right d-pad shares the bits
             Invalidate();
         }
         return true;

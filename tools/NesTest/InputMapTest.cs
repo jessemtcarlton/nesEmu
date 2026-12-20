@@ -66,6 +66,22 @@ static class InputMapTest
         Check(InputResolver.Clean((1 << 4) | (1 << 5) | (1 << 8), snes) == 1 << 8 && InputResolver.Clean((1 << 6) | (1 << 7) | 1, gba) == 1, "opposite directions cancel");
         Check(!InputConflicts.All(InputMap.Defaults(), false).Any(c => c.Contains("Keyboard 1", StringComparison.Ordinal) && c.Contains("Super NES", StringComparison.Ordinal)),
             "keyboard 1's Super NES keys share keys only with buttons no console reads together");
+        // the Virtual Boy: the D-pad is its left d-pad, I / K / J / L (keyboard 1), numpad 8 / 5 / 4 / 6 (keyboard 2) and the right
+        // stick its right d-pad, the Super NES's A / B by position, L / R, Start, Select
+        var vb = NesCore.Systems.ConsoleSystem.VirtualBoy;
+        Check(R(vb, Vk.Up) == 1 << 0 && R(vb, Vk.Down) == 1 << 1 && R(vb, Vk.Left) == 1 << 2 && R(vb, Vk.Right) == 1 << 3, "Virtual Boy left d-pad on the arrows");
+        Check(R(vb, 'I') == 1 << 4 && R(vb, 'K') == 1 << 5 && R(vb, 'J') == 1 << 6 && R(vb, 'L') == 1 << 7, "Virtual Boy right d-pad on I K J L");
+        Check(R(vb, 'X') == 1 << 8 && R(vb, 'Z') == 1 << 9 && R(vb, 'Q') == 1 << 10 && R(vb, 'W') == 1 << 11 && R(vb, Vk.Return) == 1 << 12
+              && R(vb, Vk.RShift) == 1 << 13 && R(vb, 'S') == 0 && R(vb, 'A') == 0, "Virtual Boy A B L R Start Select; no X / Y, no turbo");
+        Check(R(NesCore.Systems.ConsoleSystem.Nes, 'I') == 0 && R(snes, 'L') == 0, "the other consoles read no right d-pad");
+        Check(r.Resolve(0, null, P(PadElem.RStickUp), false, vb) == 1 << 4 && r.Resolve(0, null, P(PadElem.RStickRight), false, vb) == 1 << 7
+              && r.Resolve(0, null, P(PadElem.B), false, vb) == 1 << 8 && r.Resolve(0, null, P(PadElem.A), false, vb) == 1 << 9,
+            "Virtual Boy pad: right stick = right d-pad, A right / B bottom as the Super NES's");
+        Check(InputResolver.Clean(0x30 | 0x100, vb) == 0x100 && InputResolver.Clean(0x3 | 0x40, vb) == 0x40, "Virtual Boy: opposite directions cancel on both d-pads");
+        Check(InputMap.RowsFor(vb).Count == 14 && InputMap.ButtonLabel(NesButton.VbRightLeft, vb) == "Right Left" && InputMap.ButtonLabel(NesButton.Up, vb) == "Left Up",
+            "Virtual Boy rows and labels");
+        Check(!InputConflicts.All(InputMap.Defaults(), false).Any(c => c.Contains("Virtual Boy", StringComparison.Ordinal) || c.Contains("Right d-pad", StringComparison.Ordinal)),
+            "the Virtual Boy defaults clash with nothing");
     }
 
     // ---------------------------------------------------------------- the original Input.cs, as reference

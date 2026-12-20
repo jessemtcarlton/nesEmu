@@ -2,8 +2,8 @@ using GbaCore;
 
 namespace NesEmu;
 
-// Super NES, Game Boy Advance and Sega 8-bit settings in the main window (Emulation > Super NES, Emulation > Game Boy Advance,
-// Emulation > Master System / Game Gear), and the messages for games those cores cannot run.
+// Super NES, Game Boy Advance, Sega 8-bit and Virtual Boy settings in the main window (Emulation > Super NES, Emulation > Game
+// Boy Advance, Emulation > Master System / Game Gear, Emulation > Virtual Boy), and the messages for games those cores cannot run.
 public sealed partial class MainForm
 {
     /// <summary>Emulation &gt; Super NES: the video standard. A change re-inserts a running Super NES game.</summary>
@@ -215,6 +215,52 @@ public sealed partial class MainForm
         ApplySegaSettings();
         _settings.Save();
         if (Host.SmsActive && Host.ApplyConsoleSettings()) UpdateSystemUi();
+    }
+
+    /// <summary>The Virtual Boy display modes: settings key, menu text.</summary>
+    static readonly (VbCore.VbDisplayMode Mode, string Key, string Name)[] VbModes =
+    [
+        (VbCore.VbDisplayMode.Anaglyph, "anaglyph", "&Anaglyph (red / cyan glasses)"),
+        (VbCore.VbDisplayMode.LeftEye, "left", "&Left eye only (red on black)"),
+        (VbCore.VbDisplayMode.SideBySide, "sidebyside", "&Side by side (parallel viewing)"),
+        (VbCore.VbDisplayMode.CrossEye, "crosseye", "&Cross-eye (crossed viewing)"),
+    ];
+
+    /// <summary>The display mode of a settings key ("anaglyph" for anything else).</summary>
+    internal static VbCore.VbDisplayMode ParseVbDisplay(string? key)
+    {
+        foreach (var (mode, k, _) in VbModes) if (k == key) return mode;
+        return VbCore.VbDisplayMode.Anaglyph;
+    }
+
+    /// <summary>Emulation &gt; Virtual Boy: how the two eyes' pictures are shown. Takes effect at once (no restart); the window
+    /// resizes for the two-picture modes' double width.</summary>
+    ToolStripMenuItem BuildVbMenu()
+    {
+        Host.SetVbDisplayMode(ParseVbDisplay(_settings.VbDisplay));
+        var menu = new ToolStripMenuItem("&Virtual Boy");
+        var display = new ToolStripMenuItem("&Display")
+        {
+            ToolTipText = "The Virtual Boy shows each eye its own picture. Anaglyph mixes them for red / cyan glasses; the side-by-side\n"
+                + "modes show both pictures (twice as wide) for parallel or crossed-eye viewing.",
+        };
+        var items = new List<(VbCore.VbDisplayMode Mode, ToolStripMenuItem Item)>();
+        foreach (var (mode, key, name) in VbModes)
+        {
+            var (m, k) = (mode, key);
+            var it = new ToolStripMenuItem(name, null, (_, _) =>
+            {
+                _settings.VbDisplay = k;
+                _settings.Save();
+                Host.SetVbDisplayMode(m);
+                if (Host.VbActive) UpdateSystemUi(); // the picture's width changes with the two-picture modes
+            });
+            items.Add((m, it));
+            display.DropDownItems.Add(it);
+        }
+        menu.DropDownItems.Add(display);
+        menu.DropDownOpening += (_, _) => { foreach (var (m, it) in items) it.Checked = Host.VbDisplayModeSetting == m; };
+        return menu;
     }
 
     /// <summary>Emulation &gt; Game Boy Advance: which BIOS runs the games (the built-in one, or the user's gba_bios.bin).</summary>

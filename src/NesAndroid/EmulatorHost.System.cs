@@ -8,6 +8,7 @@ using NesCore.Display;
 using NesCore.Systems;
 using SmsCore;
 using SnesCore;
+using VbCore;
 
 namespace NesAndroid;
 
@@ -25,6 +26,8 @@ public sealed unsafe partial class EmulatorHost
     public readonly Gba Gba = new();
     /// <summary>The SG-1000 / Master System / Game Gear core.</summary>
     public readonly Sms Sms = new();
+    /// <summary>The Virtual Boy core.</summary>
+    public readonly Vb Vb = new();
     /// <summary>The core of the loaded game (<see cref="Nes"/> until another console's game is opened). Written under EmuLock.</summary>
     volatile IConsoleCore _core = null!;
     /// <summary>Reused run-ahead snapshot for cores other than the NES (which keeps its own).</summary>
@@ -44,6 +47,8 @@ public sealed unsafe partial class EmulatorHost
     /// (null = by the game, true = Japanese, false = export) and the FM sound unit on Japanese Master Systems.</summary>
     public bool? SmsPalSetting, SmsJapanSetting;
     public bool SmsFmSetting = true;
+    /// <summary>How the Virtual Boy's two eyes are shown (settings; <see cref="SetVbDisplayMode"/>).</summary>
+    public VbDisplayMode VbDisplayModeSetting { get; private set; } = VbDisplayMode.Anaglyph;
 
     /// <summary>The running core.</summary>
     public IConsoleCore Core => _core;
@@ -59,6 +64,8 @@ public sealed unsafe partial class EmulatorHost
     public bool GbaActive => ReferenceEquals(_core, Gba);
     /// <summary>An SG-1000, Master System or Game Gear game is running.</summary>
     public bool SmsActive => ReferenceEquals(_core, Sms);
+    /// <summary>A Virtual Boy game is running.</summary>
+    public bool VbActive => ReferenceEquals(_core, Vb);
     /// <summary>The running console.</summary>
     public ConsoleSystem RunningSystem => _core.System;
     /// <summary>The running game's ROM image as loaded (what RetroAchievements hashes), or null.</summary>
@@ -161,6 +168,13 @@ public sealed unsafe partial class EmulatorHost
                 load = () => { Sms.PalOverride = pal; Sms.JapaneseOverride = japan; Sms.FmUnit = fm; Sms.Load(image, model, regionName); };
                 break;
             }
+            case ConsoleSystem.VirtualBoy:
+            {
+                var mode = VbDisplayModeSetting;
+                core = Vb;
+                load = () => { Vb.DisplayMode = mode; Vb.Load(image); };
+                break;
+            }
             case ConsoleSystem.GameBoyAdvance:
             {
                 var bios = GbaBiosFile.ForGame(null); // the app's gba_bios.bin (EmulatorHost.Fds.cs) or the built-in one
@@ -253,6 +267,11 @@ public sealed unsafe partial class EmulatorHost
             else _hdValid = false;
             return;
         }
+        if (w > Ppu.Width)
+        {
+            ConvertWideFrame(src, w, h);
+            return;
+        }
         _hdValid = false;
         // a Master System game can switch between 192, 224 and 240 lines: the display follows the picture's size
         if (SmsActive && (Display.SourceWidth != w || Display.SourceHeight != h)) ApplyDisplay(UserDisplay);
@@ -261,6 +280,56 @@ public sealed unsafe partial class EmulatorHost
             int sy = Math.Min(y, h - 1);
             for (int x = 0; x <= w && x < W; x++) d[y * W + x] = Swap(src[sy * w + Math.Min(x, w - 1)]);
         }
+    }
+
+    /// <summary>The Virtual Boy's 384 / 768-pixel lines (FrontFrame.CopyWide): squeezed into the picture buffer (what the scanline
+    /// and CRT filters draw) and exact at 3x in the HD picture buffer, drawn over the same area.</summary>
+    void ConvertWideFrame(uint[] src, int w, int h)
+    {
+        const int Hw = FrontFrame.MaxWideWidth, Hh = Ppu.Height * FrontFrame.WideScale, N = Hw * Hh;
+        if (_hdTmp.Length != N) _hdTmp = new uint[N];
+        int lh = FrontFrame.CopyWide(src, w, h, _snesLow, _hdTmp);
+        if (lh == 0) return;
+        // the mode changed (one eye or two side by side): the display's stretch follows the picture's width
+        if (Math.Abs(Display.SourceStretch - w / (double)Ppu.Width) > 1e-9 || Display.SourceHeight != h) ApplyDisplay(UserDisplay);
+        uint* d = _pix;
+        for (int y = 0; y <= lh && y < H; y++)
+        {
+            int sy = Math.Min(y, lh - 1);
+            for (int x = 0; x < W; x++) d[y * W + x] = Swap(_snesLow[sy * W + x]);
+        }
+        if (_hdBuf == null || _hdW != Hw || _hdH != Hh)
+        {
+            _hdBuf = ByteBuffer.AllocateDirect(N * 4)!;
+            _hdBuf.Order(ByteOrder.NativeOrder()!);
+            _hdPix = (uint*)JNIEnv.GetDirectBufferAddress(_hdBuf.Handle);
+            var old = _hdBmp;
+            _hdBmp = Bitmap.CreateBitmap(Hw, Hh, Bitmap.Config.Argb8888!)!;
+            old?.Recycle();
+            _hdW = Hw; _hdH = Hh;
+        }
+        _hdScale = FrontFrame.WideScale;
+        uint* hd = _hdPix;
+        for (int i = 0; i < N; i++) hd[i] = Swap(_hdTmp[i]);
+        _hdIsConsole = true;
+        _hdValid = true;
+    }
+
+    /// <summary>How the Virtual Boy's eyes are shown: the running picture is composed again at once; a recording ends when the
+    /// picture's size changes (it cannot change size halfway).</summary>
+    public void SetVbDisplayMode(VbDisplayMode mode)
+    {
+        bool resized;
+        lock (EmuLock)
+        {
+            VbDisplayModeSetting = mode;
+            int before = Vb.FrameWidth;
+            Vb.DisplayMode = mode;
+            resized = Vb.FrameWidth != before;
+            if (Vb.IsLoaded) Vb.Vip.Compose(Vb.FrameBuffer, mode);
+            if (VbActive) { ConvertCoreFrame(); _redraw = true; } // a paused game shows the new mode too
+        }
+        if (resized && VbActive) EndVideo("The Virtual Boy's picture changed size");
     }
 
     /// <summary>0xAARRGGBB to Android's ARGB_8888 memory order (R, G, B, A = 0xAABBGGRR as a little-endian uint), opaque.</summary>

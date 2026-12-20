@@ -9,7 +9,7 @@ namespace NesCore.Display;
 public static class SystemFrames
 {
     /// <summary>
-    /// The frame drawn around <paramref name="system"/>'s picture. Home consoles (NES, Super NES, ...) get the TV frame setting
+    /// The frame drawn around <paramref name="system"/>'s picture. Home consoles (NES, Super NES, the Virtual Boy as a tabletop console, ...) get the TV frame setting
     /// (<see cref="DisplayOptions.TvFrame"/>). Handheld systems get <see cref="DisplayOptions.HandheldFrame"/>: Auto (the
     /// default) is the handheld that matches the system: the grey brick for the Game Boy, the pocket handheld for the Game Boy
     /// Color, the wide handheld for the Game Boy Advance, none for the Game Gear (no frame drawn for it yet); SameAsTv uses the TV frame setting as a home console does. A handheld

@@ -88,7 +88,7 @@ public sealed partial class EmulatorHost : IDisposable
         {
             // WASAPI runs at the device mix rate: emulate at that rate so nothing resamples
             Nes.Apu.SampleRate = _audio.SampleRate;
-            Gb.SampleRate = Snes.SampleRate = Gba.SampleRate = Sms.SampleRate = _audio.SampleRate;
+            Gb.SampleRate = Snes.SampleRate = Gba.SampleRate = Sms.SampleRate = Vb.SampleRate = _audio.SampleRate;
             _speedAudio = new SpeedAudio(_audio.SampleRate) { PitchCorrect = _speedAudio.PitchCorrect };
         }
         Debug.WriteLine("Audio: " + (_audio?.Info ?? "none"));

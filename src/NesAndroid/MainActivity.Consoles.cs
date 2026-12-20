@@ -4,12 +4,14 @@ using GbaCore;
 namespace NesAndroid;
 
 /// <summary>Menu > Super NES (video standard), Game Boy Advance (BIOS: Auto / built-in / the user's gba_bios.bin, imported
-/// with the file picker into the app's files) and Master System / Game Gear (video standard, region, FM unit), and what the
-/// activity changes for the running console (on-screen controls).</summary>
+/// with the file picker into the app's files), Master System / Game Gear (video standard, region, FM unit) and Virtual Boy (how
+/// the two eyes are shown), and what the activity changes for the running console (on-screen controls).</summary>
 public partial class MainActivity
 {
     const int RequestGbaBios = 95;
-    const string PrefSnesRegion = "snes_region", PrefGbaBios = "gba_bios", PrefSmsVideo = "sms_video", PrefSmsRegion = "sms_region", PrefSmsFm = "sms_fm";
+    const string PrefSnesRegion = "snes_region", PrefGbaBios = "gba_bios", PrefSmsVideo = "sms_video", PrefSmsRegion = "sms_region", PrefSmsFm = "sms_fm", PrefVbDisplay = "vb_display";
+    /// <summary>The Virtual Boy display modes (VbCore.VbDisplayMode order) as stored in the preferences.</summary>
+    static readonly string[] VbDisplayKeys = ["anaglyph", "left", "sidebyside", "crosseye"];
 
     void LoadSnesGbaPrefs()
     {
@@ -19,6 +21,7 @@ public partial class MainActivity
         _host.SmsPalSetting = Store.GetString(PrefSmsVideo, "auto") switch { "ntsc" => false, "pal" => true, _ => null };
         _host.SmsJapanSetting = Store.GetString(PrefSmsRegion, "auto") switch { "japan" => true, "export" => false, _ => null };
         _host.SmsFmSetting = Store.GetBoolean(PrefSmsFm, true);
+        _host.SetVbDisplayMode((VbCore.VbDisplayMode)Math.Max(0, Array.IndexOf(VbDisplayKeys, Store.GetString(PrefVbDisplay, "anaglyph"))));
     }
 
     void BuildConsoleRows()
@@ -48,6 +51,15 @@ public partial class MainActivity
             if (_host.SmsActive) _host.ApplyConsoleSettings();
         }, () => !_host.NetplayActive);
         Caption(() => "Auto: PAL for European releases, the region by the game. The FM unit plays FM music in Japanese games that support it. A change restarts a running game.");
+
+        Section("Virtual Boy");
+        Choice("Display", new[] { "Anaglyph", "Left eye", "Side by side", "Cross-eye" }, () => (int)_host.VbDisplayModeSetting, i =>
+        {
+            Store.Edit()!.PutString(PrefVbDisplay, VbDisplayKeys[Math.Clamp(i, 0, VbDisplayKeys.Length - 1)])!.Apply();
+            _host.SetVbDisplayMode((VbCore.VbDisplayMode)Math.Clamp(i, 0, VbDisplayKeys.Length - 1));
+        }, () => true, 2);
+        Caption(() => "Anaglyph: both eyes in one picture for red / cyan glasses. Left eye: one eye in red on black. Side by side and "
+            + "cross-eye: both pictures next to each other (twice as wide) for parallel or crossed viewing. Takes effect at once.");
     }
 
     /// <summary>A Master System / Game Gear choice: 0 = auto, 1 / 2 = the two values.</summary>

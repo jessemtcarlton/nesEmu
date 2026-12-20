@@ -23,6 +23,7 @@ static partial class FrontendTest
         ("gba", ConsoleSystem.GameBoyAdvance, GbaInputLayout.Instance, 240, 160),
         ("sms", ConsoleSystem.MasterSystem, SmsCore.SmsInputLayout.MasterSystem, 256, 192),
         ("gg", ConsoleSystem.GameGear, SmsCore.SmsInputLayout.GameGear, 160, 144),
+        ("vb", ConsoleSystem.VirtualBoy, VbCore.VbInputLayout.Instance, 384, 224),
     ];
 
     /// <summary>The buttons of <paramref name="names"/> the port has (the Sega pads have 1 / 2 and Pause where others have A / B).</summary>
@@ -74,7 +75,8 @@ static partial class FrontendTest
                      (ConsoleSystem.GameBoyAdvance, ["Up", "Down", "Left", "Right", "A", "B", "L", "R", "Select", "Start"]),
                      (ConsoleSystem.MasterSystem, ["Up", "Down", "Left", "Right", "2", "1", "Pause (second key)", "Pause", "Turbo 2", "Turbo 1"]),
                      (ConsoleSystem.GameGear, ["Up", "Down", "Left", "Right", "2", "1", "Start (second key)", "Start", "Turbo 2", "Turbo 1"]),
-                     (ConsoleSystem.VirtualBoy, ["Up", "Down", "A", "B", "Start", "Select", "L", "R"]), // no drawing yet: pills
+                     (ConsoleSystem.VirtualBoy, ["Left Up", "Left Down", "Left Left", "Left Right", "Right Up", "Right Down", "Right Left", "Right Right",
+                         "A", "B", "L", "R", "Select", "Start"]),
                  })
             foreach (var (w, h, k) in new[] { (770f, 200f, 1f), (962f, 250f, 1.25f), (1540f, 400f, 2f), (600f, 200f, 1f) })
             {
@@ -305,6 +307,7 @@ static partial class FrontendTest
                 if (held.Length > 1) held[1] = MaskOf(layout, 1, "Left", "B", "2", "Select");
                 if (system == ConsoleSystem.SuperNes) held[0] |= Mask(layout, 0, "Y", "L");
                 if (system == ConsoleSystem.GameBoyAdvance) held[0] |= Mask(layout, 0, "R");
+                if (system == ConsoleSystem.VirtualBoy) held[0] |= Mask(layout, 0, "Left Up", "Right Right", "L");
                 var st = IdState(layout, ports, 0, held);
                 if (system == ConsoleSystem.Nes)
                 {

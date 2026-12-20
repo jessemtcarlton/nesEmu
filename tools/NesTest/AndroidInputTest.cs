@@ -420,6 +420,27 @@ static class AndroidInputTest
             && s.Pad[0][(int)GameAction.A].Contains(new Binding(InputRef.Key(AKey.ButtonB))));
         Check("Super NES rows and labels", InputSettings.RowsFor(NesCore.Systems.ConsoleSystem.SuperNes).Count == 12
             && InputSettings.ActionLabel((int)GameAction.SnesX, NesCore.Systems.ConsoleSystem.SuperNes) == "X");
+        {
+            var vs = new InputSettings();
+            var vr = new InputRouter(vs);
+            var vd = vr.Device("p1", "d", "pad", DevKind.Pad);
+            int VPress(InputRef x) { vr.Input(vd, x, true); int v = vr.Output.P1; vr.Input(vd, x, false); return v; }
+            int VAxis(int axis, float v) { vr.Axis(vd, axis, v); int o = vr.Output.P1; vr.Axis(vd, axis, 0f); return o; }
+            vr.System = NesCore.Systems.ConsoleSystem.VirtualBoy;
+            Check("Virtual Boy: D-pad = left d-pad, pad B (right) = A, pad A (bottom) = B, L2 = L, Start, Select",
+                VPress(InputRef.Key(AKey.DpadUp)) == 1 << 0 && VPress(InputRef.Key(AKey.DpadRight)) == 1 << 3 && VPress(InputRef.Key(AKey.ButtonB)) == 1 << 8
+                && VPress(InputRef.Key(AKey.ButtonA)) == 1 << 9 && VPress(InputRef.Key(AKey.L2)) == 1 << 10 && VPress(InputRef.Key(AKey.Start)) == 1 << 12
+                && VPress(InputRef.Key(AKey.Select)) == 1 << 13);
+            Check("Virtual Boy: right stick = right d-pad", VAxis(AKey.AxisRz, -0.9f) == 1 << 4 && VAxis(AKey.AxisRz, 0.9f) == 1 << 5
+                && VAxis(AKey.AxisZ, -0.9f) == 1 << 6 && VAxis(AKey.AxisZ, 0.9f) == 1 << 7);
+            var kd = vr.Device("k1", "k", "keyboard", DevKind.Keyboard);
+            int KPress(int key) { vr.Input(kd, InputRef.Key(key), true); int v = vr.Output.P1; vr.Input(kd, InputRef.Key(key), false); return v; }
+            Check("Virtual Boy: keyboard I / K / J / L = right d-pad", KPress(AKey.I) == 1 << 4 && KPress(AKey.K) == 1 << 5 && KPress(AKey.J) == 1 << 6 && KPress(AKey.L) == 1 << 7);
+            Check("Virtual Boy rows and labels", InputSettings.RowsFor(NesCore.Systems.ConsoleSystem.VirtualBoy).Count == 14
+                && InputSettings.ActionLabel((int)GameAction.VbRightUp, NesCore.Systems.ConsoleSystem.VirtualBoy) == "Right Up"
+                && InputSettings.ActionLabel((int)GameAction.SnesA, NesCore.Systems.ConsoleSystem.VirtualBoy) == "A"
+                && vs.Conflicts(1).Count == 0 && vs.Conflicts(2).Count == 0, string.Join("; ", vs.Conflicts(1).Concat(vs.Conflicts(2))));
+        }
         r.System = NesCore.Systems.ConsoleSystem.Nes;
         Check("NES: L2 is turbo A again", Press(InputRef.Key(AKey.L2)) == 0 && s.Conflicts(2).Count == 0, string.Join("; ", s.Conflicts(2)));
         return fail;

@@ -295,7 +295,7 @@ static class LibraryTest
         Eq("hint skip sega", RomIndex.FolderHint("Sega - Mega Drive - Genesis").Skip, true);
         Eq("hint gba", RomIndex.FolderHint("Nintendo - Game Boy Advance"), new RomIndex.FolderInfo(false, ConsoleSystem.GameBoyAdvance));
         Eq("hint snes", RomIndex.FolderHint("Nintendo - Super Nintendo Entertainment System"), new RomIndex.FolderInfo(false, ConsoleSystem.SuperNes));
-        Eq("hint skip virtual boy", RomIndex.FolderHint("Nintendo - Virtual Boy").Skip, true);
+        Eq("hint virtual boy", RomIndex.FolderHint("Nintendo - Virtual Boy"), new RomIndex.FolderInfo(false, ConsoleSystem.VirtualBoy));
         Eq("hint skip atari", RomIndex.FolderHint("Atari - 2600").Skip, true);
         Eq("hint gb", RomIndex.FolderHint("Nintendo - Game Boy"), new RomIndex.FolderInfo(false, ConsoleSystem.GameBoy));
         Eq("hint gbc", RomIndex.FolderHint("Nintendo - Game Boy Color").System, ConsoleSystem.GameBoyColor);

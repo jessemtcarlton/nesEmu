@@ -5,6 +5,7 @@ using NesCore.Display;
 using NesCore.Systems;
 using SmsCore;
 using SnesCore;
+using VbCore;
 
 namespace NesEmu;
 
@@ -22,6 +23,8 @@ public sealed partial class EmulatorHost
     public readonly Gba Gba = new();
     /// <summary>The SG-1000 / Master System / Game Gear core.</summary>
     public readonly Sms Sms = new();
+    /// <summary>The Virtual Boy core.</summary>
+    public readonly Vb Vb = new();
     /// <summary>The core of the loaded game (<see cref="Nes"/> until another console's game is opened). Written under EmuLock.</summary>
     volatile IConsoleCore _core;
     /// <summary>Reused run-ahead snapshot for cores other than the NES (which keeps its own).</summary>
@@ -46,6 +49,8 @@ public sealed partial class EmulatorHost
     public bool SmsFmSetting = true;
     /// <summary>The Light Phaser is plugged into a Master System's port A (aimed with the mouse, as the NES Zapper).</summary>
     public volatile bool SmsPhaserSetting;
+    /// <summary>How the Virtual Boy's two eyes are shown (Emulation &gt; Virtual Boy; <see cref="SetVbDisplayMode"/>).</summary>
+    public VbDisplayMode VbDisplayModeSetting { get; private set; } = VbDisplayMode.Anaglyph;
 
     /// <summary>The running core.</summary>
     public IConsoleCore Core => _core;
@@ -61,6 +66,8 @@ public sealed partial class EmulatorHost
     public bool GbaActive => ReferenceEquals(_core, Gba);
     /// <summary>An SG-1000, Master System or Game Gear game is running.</summary>
     public bool SmsActive => ReferenceEquals(_core, Sms);
+    /// <summary>A Virtual Boy game is running.</summary>
+    public bool VbActive => ReferenceEquals(_core, Vb);
     /// <summary>The running console.</summary>
     public ConsoleSystem RunningSystem => _core.System;
     /// <summary>The running game's ROM image as loaded (what RetroAchievements hashes), or null.</summary>
@@ -123,7 +130,39 @@ public sealed partial class EmulatorHost
             else HdValid = false;
             return;
         }
+        if (w > Ppu.Width)
+        {
+            // the Virtual Boy's 384 / 768-pixel lines: squeezed into Front (the scanline and CRT filters draw that, one scanline
+            // per console line) and exact at 3x in the HD picture, which the renderers draw over the same area
+            const int Hw = FrontFrame.MaxWideWidth, Hh = Ppu.Height * FrontFrame.WideScale;
+            if (HdFront.Length != Hw * Hh) HdFront = new uint[Hw * Hh];
+            var front = System.Runtime.InteropServices.MemoryMarshal.Cast<int, uint>(Front.AsSpan());
+            FrontFrame.CopyWide(c.FrameBuffer, w, h, front, HdFront);
+            HdW = Hw; HdH = Hh; HdScale = FrontFrame.WideScale; HdValid = true; HdIsConsolePicture = true;
+            return;
+        }
+        HdValid = false;
         FrontFrame.Copy(c.FrameBuffer, w, h, Front);
+    }
+
+    /// <summary>Emulation &gt; Virtual Boy: how the two eyes are shown. The running picture is composed again at once (so a paused
+    /// game shows it); a recording ends when the picture's size changes (it cannot change size halfway).</summary>
+    public void SetVbDisplayMode(VbDisplayMode mode)
+    {
+        bool resized;
+        lock (EmuLock)
+        {
+            VbDisplayModeSetting = mode;
+            int before = Vb.FrameWidth;
+            Vb.DisplayMode = mode;
+            resized = Vb.FrameWidth != before;
+            if (Vb.IsLoaded)
+            {
+                Vb.Vip.Compose(Vb.FrameBuffer, mode);
+                if (VbActive) lock (FrontLock) CopyCoreFrame();
+            }
+        }
+        if (resized && VbActive && RecordingVideo) EndVideo("The Virtual Boy's picture changed size");
     }
 
     /// <summary>Host input as the running core takes it. The NES gets every device. The other consoles' samplers fill the pad
@@ -193,6 +232,9 @@ public sealed partial class EmulatorHost
             case ConsoleSystem.GameGear:
                 InstallSms(file.Image, system, Path.GetFileName(path), path, patchPath, null, file.PatchStatus);
                 break;
+            case ConsoleSystem.VirtualBoy:
+                InstallVb(file.Image, path, patchPath, null, file.PatchStatus);
+                break;
             default:
                 var model = GbModelSetting;
                 InstallGameBoy(file.Image, model, GbBootRomFor(model, GbCartridgeHeader.Parse(file.Image).SupportsCgb), path, patchPath, null, file.PatchStatus);
@@ -227,6 +269,13 @@ public sealed partial class EmulatorHost
         bool fm = SmsFmSetting;
         InstallCartCore(Sms, () => { Sms.PalOverride = pal; Sms.JapaneseOverride = japan; Sms.FmUnit = fm; Sms.Load(image, model, regionName); },
             image, path, patchPath, ephemeralName, patchStatus);
+    }
+
+    /// <summary>Starts a Virtual Boy game in the display mode of <see cref="VbDisplayModeSetting"/>.</summary>
+    void InstallVb(byte[] image, string? path, string? patchPath, string? ephemeralName, string? patchStatus)
+    {
+        var mode = VbDisplayModeSetting;
+        InstallCartCore(Vb, () => { Vb.DisplayMode = mode; Vb.Load(image); }, image, path, patchPath, ephemeralName, patchStatus);
     }
 
     /// <summary>Starts a Game Boy Advance game with a BIOS image (null: the built-in one).</summary>

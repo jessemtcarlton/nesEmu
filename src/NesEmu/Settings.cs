@@ -118,6 +118,9 @@ public sealed class Settings
     public bool SmsFm { get; set; } = true;
     /// <summary>The Light Phaser on a Master System's port 1, aimed with the mouse.</summary>
     public bool SmsPhaser { get; set; }
+    /// <summary>How the Virtual Boy's two eyes are shown: "anaglyph" (red / cyan, the default), "left" (the left eye, red on black),
+    /// "sidebyside" (both pictures, parallel viewing) or "crosseye" (both, crossed viewing).</summary>
+    public string VbDisplay { get; set; } = "anaglyph";
     /// <summary>Camera and tilt cartridges (Game Boy Camera, MBC7).</summary>
     public GbSensorSettings GameBoySensors { get; set; } = new();
 

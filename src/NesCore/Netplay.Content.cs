@@ -243,7 +243,7 @@ public sealed partial class NetplaySession
         // the apps (which join with a provider) can't load these games yet; a core-level session (tests) still runs any core
         if (_opt.Provider != null && NetplayGameOffer.Unsupported(offer.System))
         {
-            FailJoinLocked($"The host plays {offer.Describe()} on the {ConsoleSystems.Name(offer.System)}: netplay in this version supports the NES, Game Boy / Game Boy Color, Super NES and Game Boy Advance only.");
+            FailJoinLocked($"The host plays {offer.Describe()} on the {ConsoleSystems.Name(offer.System)}: this version cannot play its games in netplay yet.");
             return;
         }
         var pv = _opt.Provider;

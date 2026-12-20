@@ -41,7 +41,7 @@ public static class LibraryStore
     public const int MaxRecent = 50;
     const string FileName = "library.json"; // historical name used in the backup rules; the content is plain text lines
     static readonly object Gate = new();
-    static readonly string[] RomExt = { ".nes", ".zip", ".fds", ".unf", ".unif", ".nsf", ".nsfe", ".gb", ".gbc", ".sfc", ".smc", ".swc", ".fig", ".st", ".bs", ".gba", ".agb", ".sms", ".mk3", ".gg", ".sg", ".sc" };
+    static readonly string[] RomExt = { ".nes", ".zip", ".fds", ".unf", ".unif", ".nsf", ".nsfe", ".gb", ".gbc", ".sfc", ".smc", ".swc", ".fig", ".st", ".bs", ".gba", ".agb", ".sms", ".mk3", ".gg", ".sg", ".sc", ".vb", ".vboy" };
     static readonly string[] ImgExt = { ".png", ".jpg", ".jpeg" };
 
     public static bool IsRom(string name) => RomExt.Contains(System.IO.Path.GetExtension(name).ToLowerInvariant());
