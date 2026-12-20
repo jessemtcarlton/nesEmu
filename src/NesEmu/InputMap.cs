@@ -19,6 +19,8 @@ public enum Hotkey
     // TAS tools
     FrameRewind, ToggleReadOnly, PlayMovieFromStart, TasEditor,
     ToggleFrameCounter, ToggleLagCounter, ToggleInputDisplay, ToggleRerecordCount, ToggleMovieMode,
+    // video recording (start / stop, to the video folder)
+    RecordVideo,
 }
 
 /// <summary>
@@ -276,6 +278,7 @@ public sealed class InputMap
         Hotkey.FrameRewind => "Frame rewind (step back one frame)", Hotkey.ToggleReadOnly => "Movie: toggle read-only", Hotkey.PlayMovieFromStart => "Movie: play from start",
         Hotkey.TasEditor => "TAS Editor", Hotkey.ToggleFrameCounter => "OSD: frame counter", Hotkey.ToggleLagCounter => "OSD: lag counter",
         Hotkey.ToggleInputDisplay => "OSD: input display", Hotkey.ToggleRerecordCount => "OSD: rerecord count", Hotkey.ToggleMovieMode => "OSD: movie mode",
+        Hotkey.RecordVideo => "Record video (start / stop)",
         _ => h.ToString(),
     };
 
@@ -329,6 +332,7 @@ public sealed class InputMap
         H(Hotkey.PlayMovieFromStart, K('P', Bind.ModCtrl | Bind.ModShift)); H(Hotkey.TasEditor, K('T', Bind.ModCtrl | Bind.ModShift));
         H(Hotkey.ToggleFrameCounter, K(0xBE)); H(Hotkey.ToggleInputDisplay, K(0xBC)); H(Hotkey.ToggleLagCounter, K(0xBE, Bind.ModShift));
         H(Hotkey.ToggleRerecordCount, K(0xBC, Bind.ModShift)); H(Hotkey.ToggleMovieMode, K(0xBF));
+        H(Hotkey.RecordVideo, K(0x7B, Bind.ModCtrl)); // Ctrl+F12, beside the screenshot keys
     }
 
     /// <summary>Player defaults: player 1 = keyboard profile 1; every player takes "any unassigned controller", which hands

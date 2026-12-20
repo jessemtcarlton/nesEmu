@@ -37,7 +37,7 @@ public sealed unsafe partial class EmulatorHost
         var (w, h) = FrameSource;
         Display = o = o.ForSource(w, h);
         // The composite filter needs palette indices; every other filter leaves the PPU on its zero-cost path.
-        Nes.Ppu.CaptureIndices = NesActive && o.Filter == FilterMode.Ntsc;
+        Nes.Ppu.CaptureIndices = NesActive && (o.Filter == FilterMode.Ntsc || VideoWantsIndices); // a recording of the NTSC filter wants them too (EmulatorHost.Video.cs)
         Gb.DmgPalette = UserDisplay.GameBoyPalette == GameBoyPalette.ClassicGreen ? GbCore.GbPpu.ClassicGreen : GbCore.GbPpu.Greyscale;
         _ntscValid = false;
         _redraw = true;

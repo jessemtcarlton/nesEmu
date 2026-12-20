@@ -84,7 +84,7 @@ public sealed class Binding : IEquatable<Binding>
 public enum GameAction { Up, Down, Left, Right, A, B, Select, Start, TurboA, TurboB }
 
 /// <summary>Global hotkeys (from any controller / keyboard).</summary>
-public enum HotkeyAction { Menu, FastForward, FastForwardToggle, Rewind, Pause, SaveState, LoadState, NextSlot, PrevSlot, Screenshot, Reset, VsCoin, Microphone }
+public enum HotkeyAction { Menu, FastForward, FastForwardToggle, Rewind, Pause, SaveState, LoadState, NextSlot, PrevSlot, Screenshot, Reset, VsCoin, Microphone, RecordVideo }
 
 /// <summary>For each action, its bindings (up to <see cref="MaxPerAction"/>).</summary>
 public sealed class BindingTable
@@ -208,11 +208,12 @@ public sealed class InputSettings
 
     public static readonly string[] ActionIds = { "up", "down", "left", "right", "a", "b", "select", "start", "turboa", "turbob" };
     public static readonly string[] ActionNames = { "Up", "Down", "Left", "Right", "A", "B", "Select", "Start", "Turbo A", "Turbo B" };
-    public static readonly string[] HotkeyIds = { "menu", "ff", "fftoggle", "rewind", "pause", "save", "load", "nextslot", "prevslot", "screenshot", "reset", "coin", "mic" };
+    public static readonly string[] HotkeyIds = { "menu", "ff", "fftoggle", "rewind", "pause", "save", "load", "nextslot", "prevslot", "screenshot", "reset", "coin", "mic", "video" };
     public static readonly string[] HotkeyNames =
     {
         "Open menu", "Fast forward (hold)", "Fast forward (toggle)", "Rewind (hold)", "Pause / resume", "Save state", "Load state",
         "Next state slot", "Previous state slot", "Screenshot", "Reset", "Insert coin (Vs.)", "Microphone (hold)",
+        "Record video (start / stop)",
     };
     /// <summary>Hotkeys that act while held (the rest fire once when pressed).</summary>
     public static bool IsHold(HotkeyAction h) => h is HotkeyAction.FastForward or HotkeyAction.Rewind or HotkeyAction.Microphone;

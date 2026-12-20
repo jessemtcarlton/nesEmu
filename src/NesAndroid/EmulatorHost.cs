@@ -108,6 +108,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     {
         _quit = true;
         _thread?.Join(2000);
+        if (StopVideo() is { } msg) VideoEnded?.Invoke(msg); // completes the file
         StopVsync();
         DisconnectNetplay();
         lock (EmuLock) { StopMovieLocked(); SaveBattery(); AttachHdPackLocked(null); }
@@ -171,6 +172,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         NesCore.HdPacks.HdPack? hdPack = null;
         if (ephemeralName == null && identityName == null)
             cart = PrepareHdPack(cart, data, displayName, patch, out hdPack); // EmulatorHost.HdPack.cs (may apply the pack's patch)
+        EndVideo("The game changed"); // a recording is of one game (EmulatorHost.Video.cs)
         DisconnectNetplay();
         lock (EmuLock)
         {
@@ -567,6 +569,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                         else if (frameDone && !Movies.Active && Nsf == null) RewindCapture();
                         FdsTick();
                         n = _core.ReadSamples(_sampleBuf);
+                        if (frameDone) RecordVideoFrame(n); // the console's own samples, before speed / latency processing (EmulatorHost.Video.cs)
                         present = Nsf == null && (!frameDone || (_pacer.Locked ? ShowLocked() : ShouldPresent(sw.ElapsedTicks, next, freq, ff || speed == 0 || speed > 100))); // NSF: the player screen covers the picture. Above 100%: show at most one frame per refresh (the display cannot take more; waiting on it would cap the speed)
                     }
                     if (present) ConvertFrame(); // frameskip: skipped frames cost neither the conversion nor the Present

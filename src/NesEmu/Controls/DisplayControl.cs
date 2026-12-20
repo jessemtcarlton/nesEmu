@@ -136,7 +136,7 @@ public sealed unsafe partial class DisplayControl : Control
         if (_gpu != null) { SyncSurface(); if (_surfaceShown) return; } // the Direct3D child window shows the game
         var o = View;
         bool ntsc = o.Filter == FilterMode.Ntsc;
-        if (_host.NesActive) _host.Nes.Ppu.CaptureIndices = ntsc; // zero cost for every other filter
+        if (_host.NesActive) _host.Nes.Ppu.CaptureIndices = ntsc || _host.VideoWantsIndices; // zero cost for every other filter (a recording of the NTSC picture needs them too)
         SnapshotFront(ntsc);
         var dest = GetDisplayRect();
         DrawFrame(g, o, dest);

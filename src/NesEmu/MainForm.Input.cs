@@ -118,6 +118,7 @@ public sealed partial class MainForm
             case Hotkey.Screenshot: TakeScreenshot(false); break;
             case Hotkey.ScreenshotFiltered: TakeScreenshot(true); break;
             case Hotkey.Fullscreen: ToggleFullscreen(); break;
+            case Hotkey.RecordVideo: ToggleVideoHotkey(); break; // MainForm.Video.cs
             case Hotkey.SwitchDiskSide: if (Host.DiskSides > 0) Host.NextDiskSide(); break;
             case Hotkey.CycleTurboRate:
                 {
@@ -168,6 +169,7 @@ public sealed partial class MainForm
         _micItem.Text = mic.Length > 0 ? "Microphone: hold " + mic + " (Famicom player 2 mic)" : "Microphone: not bound (Input > Controllers > Hotkeys)";
         _turboMenu.Text = "Turbo rate (player 1: turbo A = " + m.ButtonText(0, NesButton.TurboA) + "; turbo B = " + m.ButtonText(0, NesButton.TurboB) + ")";
         RefreshTasTexts();
+        RefreshVideoUi();
         UpdateSlotUi();
     }
 }

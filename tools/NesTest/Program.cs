@@ -25,6 +25,7 @@ using NesCore;
 //   NesTest gbframes <rom> [frames] [--model dmg|cgb]; gbshot <rom> <frames> <out.png>   (Game Boy speed, screenshot)
 //   NesTest scoreboard [--root <dir with testroms/>] [--mesen <Mesen.exe>] [--out md]   (docs/accuracy/scoreboard.md, see Scoreboard.cs)
 //   NesTest coretest                                               (system-neutral services on a non-NES test core, CoreTest.cs)
+//   NesTest videotest [--out dir] [--rom nes] [--gbrom gb] [--frames n]; videotest check <file.mp4> [--seconds s]   (video recording, VideoTest.cs)
 //   NesTest gamerig <profile> <rom> --out <dir> [--frames N] [--shot-every N]   (plays a game with cheats + an input policy: movie, per-level states, shots; GameRig.cs)
 
 Limits.Init();
@@ -103,6 +104,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "shaders" => ShaderDump.Run(args),
     "runaheadtest" => RunAheadTest.Run(args),
     "coretest" => CoreTest.Run(args),
+    "videotest" => VideoTest.Run(args),
     "gamerig" => GameRig.Run(args),
     "slowdowntest" => SlowdownTest.Run(args),
     "hdpacktest" => HdPackTest.Run(args),

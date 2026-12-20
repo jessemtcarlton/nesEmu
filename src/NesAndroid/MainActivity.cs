@@ -17,6 +17,8 @@ public sealed class GameLayout : FrameLayout
     public View OpenButton = null!;
     public View FpsText = null!;
     public View InfoText = null!;
+    /// <summary>The REC indicator (MainActivity.Video.cs), under the menu button.</summary>
+    public View? RecText;
     /// <summary>Optional pause / frame-advance bar (MainActivity.Tas.cs), top centre.</summary>
     public View? TasBar;
     /// <summary>The menu panel overlay (full size, on top of everything; it places its own panel).</summary>
@@ -106,6 +108,7 @@ public sealed class GameLayout : FrameLayout
         int pad = (int)(8 * Resources!.DisplayMetrics!.Density);
         int bt = top + pad;
         MenuButton.Layout(w - right - MenuButton.MeasuredWidth - pad, bt, w - right - pad, bt + MenuButton.MeasuredHeight);
+        if (RecText != null) { int ry = bt + MenuButton.MeasuredHeight + pad; RecText.Layout(w - right - pad - RecText.MeasuredWidth, ry, w - right - pad, ry + RecText.MeasuredHeight); }
         FpsText.Layout(left + pad, bt, left + pad + FpsText.MeasuredWidth, bt + FpsText.MeasuredHeight);
         int iy = bt + FpsText.MeasuredHeight + pad;
         InfoText.Layout(left + pad, iy, left + pad + InfoText.MeasuredWidth, iy + InfoText.MeasuredHeight);
@@ -127,6 +130,7 @@ public sealed class GameLayout : FrameLayout
         OpenButton.Measure(wrap, wrap);
         FpsText.Measure(wrap, wrap);
         InfoText.Measure(wrap, wrap);
+        RecText?.Measure(wrap, wrap);
         TasBar?.Measure(wrap, wrap);
         if (CanvasPanel is { Visibility: not ViewStates.Gone } cp)
         {
@@ -174,7 +178,7 @@ public partial class MainActivity : Activity
     // pad/keyboard bookkeeping (UI thread only)
     bool _menuOpen;
 
-    public MainActivity() { _fpsTick = UpdateFps; _infoTick = UpdateInfo; }
+    public MainActivity() { _fpsTick = UpdateFps; _infoTick = UpdateInfo; _recTick = UpdateRec; }
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
@@ -269,6 +273,7 @@ public partial class MainActivity : Activity
         _host.Start();
         LoadTasPrefs();
         InitMovieNetplay();
+        InitVideo(root); // MainActivity.Video.cs
         MigrateOldPatches();
         LoadLastRom();
         UpdateNsfView();
@@ -338,6 +343,12 @@ public partial class MainActivity : Activity
         SyncInBackground(null); // save sync folder (MainActivity.Sync.cs)
         _input.Touch = 0; GamepadInput.ReleaseAll();
         base.OnPause();
+    }
+
+    protected override void OnStop()
+    {
+        StopVideoForBackground(); // a recording is saved when the app leaves the screen (MainActivity.Video.cs)
+        base.OnStop();
     }
 
     protected override void OnDestroy()
@@ -826,6 +837,7 @@ public partial class MainActivity : Activity
             case HotkeyAction.Screenshot: TakeScreenshot(); break;
             case HotkeyAction.Reset: if (_host.IsLoaded) { _host.Reset(); Toast.MakeText(this, "Reset", ToastLength.Short)!.Show(); } break;
             case HotkeyAction.VsCoin: if (_host.Nes.Vs != null) InsertVsCoin(); break;
+            case HotkeyAction.RecordVideo: ToggleVideo(); break; // MainActivity.Video.cs
         }
     }
 

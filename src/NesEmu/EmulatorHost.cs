@@ -174,6 +174,7 @@ public sealed partial class EmulatorHost : IDisposable
     /// <paramref name="ephemeralName"/>: a game from a netplay host that lives for the session only (no file is read or written for it).</summary>
     void InstallCartridge(Cartridge cart, NesCore.HdPacks.HdPack? hdPack, string? path, string? patchPath, string? ephemeralName)
     {
+        EndVideo("The game changed"); // a recording is of one game (EmulatorHost.Video.cs)
         DisconnectNetplay();
         lock (EmuLock)
         {
@@ -293,6 +294,7 @@ public sealed partial class EmulatorHost : IDisposable
                         else if (frameDone && !Movies.Active && tas == null && Nsf == null) RewindCapture();
                         if (frameDone) FdsTick();
                         int n = _core.ReadSamples(_sampleBuf);
+                        if (frameDone) RecordVideoFrame(n); // the console's own samples, before speed / rate processing (EmulatorHost.Video.cs)
                         if (_audioResetReq) { _audioResetReq = false; _speedAudio.Reset(); _drcResampler.Reset(); }
                         if (n > 0 && !Paused && _audio != null)
                         {
@@ -388,6 +390,7 @@ public sealed partial class EmulatorHost : IDisposable
         // released once the loop has stopped using it: if it is still running (process exit is near), the buffers are left
         // to the OS rather than freed under the loop's feet.
         bool stopped = _thread == null || _thread.Join(5000);
+        StopVideo(); // completes the file (EmulatorHost.Video.cs)
         StopPresentThread();
         DisconnectNetplay();
         lock (EmuLock) { StopMovieLocked(); SaveBattery(); AttachHdPackLocked(null); }

@@ -6,6 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <Optimize>true</Optimize>
+    <!-- the desktop app's Media Foundation writer and reader (linked below) call COM through function pointers -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup><ProjectReference Include="..\..\src\NesCore\NesCore.csproj" /><ProjectReference Include="..\..\src\GbCore\GbCore.csproj" /><ProjectReference Include="..\..\src\SnesCore\SnesCore.csproj" /></ItemGroup>
   <!-- the desktop app's settings model (no WinForms dependency), for patchtest's settings.json round trips -->
@@ -13,6 +15,12 @@
     <Compile Include="..\..\src\NesEmu\Settings.cs" Link="NesEmu\Settings.cs" />
     <Compile Include="..\..\src\NesEmu\LibrarySettings.cs" Link="NesEmu\LibrarySettings.cs" />
     <Compile Include="..\..\src\NesEmu\InputMap.cs" Link="NesEmu\InputMap.cs" />
+  </ItemGroup>
+  <!-- the desktop app's video writer (Windows Media Foundation, no WinForms), for videotest: it records and decodes real files -->
+  <ItemGroup>
+    <Compile Include="..\..\src\NesEmu\Video\MediaFoundation.cs" Link="NesEmu\Video\MediaFoundation.cs" />
+    <Compile Include="..\..\src\NesEmu\Video\MfVideoWriter.cs" Link="NesEmu\Video\MfVideoWriter.cs" />
+    <Compile Include="..\..\src\NesEmu\Video\MfMediaReader.cs" Link="NesEmu\Video\MfMediaReader.cs" />
   </ItemGroup>
   <!-- the Android app's controller mapping model (plain C#, no Android types), for androidinputtest -->
   <ItemGroup>

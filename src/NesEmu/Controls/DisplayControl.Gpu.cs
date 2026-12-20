@@ -236,7 +236,7 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
         var f = _gf;
         f.Options = o;
         bool ntsc = o.Filter == FilterMode.Ntsc;
-        if (_host.NesActive) _host.Nes.Ppu.CaptureIndices = ntsc;
+        if (_host.NesActive) _host.Nes.Ppu.CaptureIndices = ntsc || _host.VideoWantsIndices;
         int phase = 0;
         bool idxValid;
         lock (_host.FrontLock)
