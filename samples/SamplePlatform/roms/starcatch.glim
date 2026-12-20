@@ -1,0 +1,101 @@
+#!glimmer 1
+; Star Catch: the Glimmer sample cartridge. Original work, MIT licence (the BeamRacer licence).
+; Move the tray with Left / Right (hold A to move faster), catch the falling stars. Your best score is kept in battery RAM.
+title "Star Catch"
+
+init:
+  set x 68          ; tray position (left edge)
+  set s 0           ; score
+  rnd p 150         ; star x
+  set q 0           ; star y
+  set v 1           ; star speed
+  peek b 0          ; best score: battery RAM bytes 0 (low) and 1 (high)
+  peek t 1
+  mul t 256
+  add b t
+  set t 0           ; sound timer
+  end
+
+frame:
+  input i
+  ; --- move the tray
+  set m 2
+  and i 16          ; A held: faster
+  jz i slow
+  set m 4
+slow:
+  input i
+  and i 4           ; Left
+  jz i noleft
+  sub x m
+noleft:
+  input i
+  and i 8           ; Right
+  jz i noright
+  add x m
+noright:
+  lt c x 0
+  jz c notlow
+  set x 0
+notlow:
+  lt c 136 x
+  jz c nothigh
+  set x 136
+nothigh:
+  ; --- the star falls
+  add q v
+  lt c q 124
+  jnz c falling
+  ; at the tray's height: caught?
+  set d p
+  sub d x
+  lt c d -4
+  jnz c missed
+  lt c 26 d
+  jnz c missed
+  add s 1
+  tone 0 880 12
+  tone 1 1320 8
+  set t 6
+  set d s
+  mod d 5
+  jnz d newstar
+  add v 1           ; every five stars: faster
+  jmp newstar
+missed:
+  tone 0 110 14
+  tone 1 82 14
+  set t 12
+  lt c b s          ; a new best score goes to battery RAM
+  jz c nobest
+  set b s
+  set d b
+  and d 255
+  poke 0 d
+  set d b
+  div d 256
+  poke 1 d
+nobest:
+  set s 0
+  set v 1
+newstar:
+  rnd p 150
+  set q 0
+falling:
+  ; --- sound off when its time is up
+  jz t quiet
+  sub t 1
+  jnz t drawn
+quiet:
+  tone 0 0 0
+  tone 1 0 0
+drawn:
+  ; --- draw
+  cls 0
+  rect 0 132 160 12 1
+  rect x 126 24 4 13
+  rect p q 6 6 10
+  rect p 0 6 2 3
+  digits 4 4 s 15
+  digits 120 4 b 6
+  end
