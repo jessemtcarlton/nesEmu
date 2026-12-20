@@ -32,6 +32,7 @@ using NesCore;
 //   NesTest z80test [--root <dir with testroms/>] [--only <file>] [--part ss|zex|zexdoc|zexall] [--max N] [--verbose]   (Z80: single-step JSON, ZEXDOC/ZEXALL)
 //   NesTest mos6502test [--root <dir with testroms/>] [--set 6502|synertek65c02|wdc65c02|rockwell65c02] [--only <file>] [--part ss|dormann] [--max N] [--verbose]   (6502 family: SingleStepTests 65x02, Dormann functional / decimal)
 //   NesTest vic6560test [--verbose]                               (VIC-20 video / sound chip 6560 / 6561 alone, Vic6560Test.cs)
+//   NesTest viciitest                                              (Commodore 64 VIC-II: timing, modes, sprites, borders; VicIITest.cs)
 //   NesTest ym2612test   (Mega Drive FM chip alone: pitch, scale, DAC, timers, busy, release, spam, state, speed)
 //   NesTest m68ktest [--root <dir with testroms/>] [--only <file>] [--max N] [--jobs N] [--show N] [--verbose]   (68000: SingleStepTests 680x0 JSON)
 //   NesTest mdtest [--part units|roms|state|audio] [--sets <ROM-set root>] [--shots dir]; mdshot <rom|zip> <frames> <out.png>; mdbench <rom|zip>... [--frames N]   (Mega Drive core)
@@ -150,6 +151,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "mos6502test" => Mos6502Test.Run(args),
     "vic6560test" => Vic6560Test.Run(args),
     "sidtest" => SidTest.Run(args),
+    "viciitest" => VicIITest.Run(args),
     "ym2612test" => Ym2612Test.Run(args),
     "m68ktest" => M68kTest.Run(args),
     "mdtest" => MdTest.Run(args),
