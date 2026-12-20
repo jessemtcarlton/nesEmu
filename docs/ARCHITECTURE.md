@@ -58,7 +58,8 @@ success), the shape constants (cut corners, slant) and the font file names; the 
 
 Every emulated system implements `NesCore.Systems.IConsoleCore` (the NES: `Nes` itself, in `Nes.Core.cs`; the Game Boy /
 Game Boy Color: `GbCore.GameBoy`, in `src/GbCore/GameBoy.Core.cs`; the Super NES: `SnesCore.Snes`, in `src/SnesCore/Snes.Core.cs`,
-not yet offered by the apps; GBA and the small handhelds will do the same). The interface is what the system-neutral services need and nothing more:
+and the Game Boy Advance: `GbaCore.Gba`, in `src/GbaCore/Gba.Core.cs`, both not yet offered by the apps; the small handhelds
+will do the same). The interface is what the system-neutral services need and nothing more:
 
 | Group | Members | Notes |
 |---|---|---|

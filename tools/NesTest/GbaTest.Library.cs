@@ -1,0 +1,136 @@
+using System.IO.Compression;
+using System.Xml;
+using GbaCore;
+
+/// <summary>
+/// gbatest --part library: a smoke test over a folder of zipped GBA ROMs (read only), an even sample, each run for some
+/// seconds of emulated time with Start / A pressed now and then, sorted into boots / blank (one flat colour) / black / crash
+/// (an exception, or the CPU stuck at an exception vector) / unsupported (the core refuses the cartridge). Titles come from a
+/// No-Intro DAT when given. Screenshots of the last frame go to --out.
+/// </summary>
+static partial class GbaTest
+{
+    static int RunLibrary(string dir, string? dat, int sample, int seconds, string? outDir, byte[]? bios)
+    {
+        var names = new Dictionary<uint, string>();
+        if (dat != null && File.Exists(dat))
+        {
+            using var xr = XmlReader.Create(dat, new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore });
+            string? game = null;
+            while (xr.Read())
+            {
+                if (xr.NodeType != XmlNodeType.Element) continue;
+                if (xr.Name == "game") game = xr.GetAttribute("name");
+                else if (xr.Name == "rom" && game != null && uint.TryParse(xr.GetAttribute("crc"), System.Globalization.NumberStyles.HexNumber, null, out uint crc))
+                    names.TryAdd(crc, game);
+            }
+        }
+        var zips = Directory.GetFiles(dir, "*.zip").Order(StringComparer.OrdinalIgnoreCase).ToArray();
+        int step = Math.Max(1, zips.Length / Math.Max(1, sample));
+        var picked = zips.Where((_, i) => i % step == 0).Take(sample).ToArray();
+        if (outDir != null) Directory.CreateDirectory(outDir);
+        var cats = new SortedDictionary<string, List<string>>(StringComparer.Ordinal);
+        int frames = (int)(seconds * Gba.FrameRateHz);
+        var total = System.Diagnostics.Stopwatch.StartNew();
+        long emulated = 0;
+        foreach (var zip in picked)
+        {
+            string title = Path.GetFileNameWithoutExtension(zip), cat, note = "";
+            try
+            {
+                byte[]? rom = null;
+                using (var za = ZipFile.OpenRead(zip))
+                    foreach (var e in za.Entries)
+                        if (e.FullName.EndsWith(".gba", StringComparison.OrdinalIgnoreCase) && e.Length <= GbaCartridge.MaxRomSize)
+                        {
+                            using var s = e.Open(); using var ms = new MemoryStream(); s.CopyTo(ms); rom = ms.ToArray(); break;
+                        }
+                if (rom == null) { Add(cats, "unsupported", title + " (no .gba in the zip)"); continue; }
+                uint crc = NesCore.Cartridge.Crc32Of(rom);
+                if (names.TryGetValue(crc, out var n)) title = n;
+                var g = new Gba { RtcStartTime = 1700000000 };
+                g.Apu.DiscardOutput = true;
+                try { g.Load(rom, bios); }
+                catch (Exception e) when (e is GbaUnsupportedCartException or InvalidDataException)
+                {
+                    Add(cats, "unsupported", $"{title}: {e.Message}");
+                    continue;
+                }
+                if (g.Cart!.Notice != null) note = $" [{g.Cart.Notice}]";
+                bool vectorStuck = false;
+                var distinct = new HashSet<uint>();
+                for (int f = 0; f < frames; f++)
+                {
+                    int t = f % 120;
+                    g.Buttons = (ushort)(t < 6 && f > 90 ? ((f / 120) % 2 == 0 ? 8 : 1) : 0);
+                    g.RunFrame();
+                    if (f % 30 == 0) distinct.Add(FrameHash(g.FrameBuffer));
+                }
+                emulated += frames;
+                uint pc = g.Cpu.NextPc;
+                // a game that crashed into an exception vector without a handler loops near 0x00-0x1C in the BIOS
+                vectorStuck = pc < 0x20 && g.Cpu.Mode is Arm7.ModeUnd or Arm7.ModeAbt;
+                var fb = g.FrameBuffer;
+                bool flat = fb.All(p => p == fb[0]);
+                bool black = fb.All(p => (p & 0xFFFFFF) < 0x101010);
+                cat = vectorStuck ? "crash" : black ? "black" : flat ? "blank" : "boots";
+                if (cat != "boots") note += $" (pc {pc:X8}, {distinct.Count} different pictures)";
+                if (outDir != null) SavePng(Path.Combine(outDir, Safe(title) + ".png"), fb);
+            }
+            catch (Exception e) when (e is IOException or InvalidDataException or IndexOutOfRangeException or InvalidOperationException
+                or ArgumentException or NullReferenceException or OverflowException)
+            {
+                cat = "crash";
+                note = $" ({e.GetType().Name}: {e.Message})";
+            }
+            Add(cats, cat, title + note);
+        }
+        Console.WriteLine($"library: {picked.Length} of {zips.Length} games, {seconds} s each, {total.Elapsed.TotalSeconds:F0} s ({emulated / Math.Max(1, total.Elapsed.TotalSeconds):F0} frames/s)");
+        foreach (var (k, v) in cats)
+        {
+            Console.WriteLine($"  {k}: {v.Count}");
+            if (k != "boots") foreach (var t in v) Console.WriteLine($"     {t}");
+        }
+        return 0;
+    }
+
+    static void Add(SortedDictionary<string, List<string>> c, string k, string v)
+    {
+        if (!c.TryGetValue(k, out var l)) c[k] = l = [];
+        l.Add(v);
+    }
+
+    static string Safe(string s) => string.Concat(s.Select(ch => Path.GetInvalidFileNameChars().Contains(ch) ? '_' : ch));
+
+    /// <summary>A 24-bit PNG of a 240x160 frame.</summary>
+    internal static void SavePng(string path, uint[] px, int w = 240, int h = 160)
+    {
+        using var ms = new MemoryStream();
+        ms.Write([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+        void Chunk(string type, byte[] data)
+        {
+            var len = new byte[4]; System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(len, data.Length); ms.Write(len);
+            var td = new byte[4 + data.Length]; System.Text.Encoding.ASCII.GetBytes(type).CopyTo(td, 0); data.CopyTo(td, 4);
+            ms.Write(td);
+            var crc = new byte[4]; System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(crc, NesCore.Cartridge.Crc32Of(td)); ms.Write(crc);
+        }
+        var ihdr = new byte[13];
+        System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(ihdr, w); System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(ihdr.AsSpan(4), h);
+        ihdr[8] = 8; ihdr[9] = 2;
+        Chunk("IHDR", ihdr);
+        var raw = new byte[h * (w * 3 + 1)];
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                uint p = px[y * w + x]; int o = y * (w * 3 + 1) + 1 + x * 3;
+                raw[o] = (byte)(p >> 16); raw[o + 1] = (byte)(p >> 8); raw[o + 2] = (byte)p;
+            }
+        using (var z = new MemoryStream())
+        {
+            using (var zs = new ZLibStream(z, CompressionLevel.Fastest, true)) zs.Write(raw);
+            Chunk("IDAT", z.ToArray());
+        }
+        Chunk("IEND", []);
+        File.WriteAllBytes(path, ms.ToArray());
+    }
+}

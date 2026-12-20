@@ -24,6 +24,8 @@ using NesCore;
 //   NesTest gbtest [--root <dir with testroms/>] [--only <text>] [--verbose]   (Game Boy core: test ROMs in testroms/gb, states, determinism)
 //   NesTest gbframes <rom> [frames] [--model dmg|cgb]; gbshot <rom> <frames> <out.png>   (Game Boy speed, screenshot)
 //   NesTest scoreboard [--root <dir with testroms/>] [--mesen <Mesen.exe>] [--out md]   (docs/accuracy/scoreboard.md, see Scoreboard.cs)
+//   NesTest gbatest [--root <dir with testroms/>] [--only <text>] [--part cpu|roms|bios|state|save] [--max N] [--verbose]
+//                                                                  (Game Boy Advance core: ARM7TDMI single-step, test ROMs, BIOS, states)
 //   NesTest coretest                                               (system-neutral services on a non-NES test core, CoreTest.cs)
 
 Limits.Init();
@@ -115,6 +117,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "gbframes" => GbTest.Frames(args),
     "gbshot" => GbTest.Shot(args),
     "snestest" => SnesTest.Run(args),
+    "gbatest" => GbaTest.Run(args),
     "snesrun" => SnesTest.Boot(args),
     "snessweep" => SnesTest.Sweep(args),
     "testsuite" => TestSuite.Run(args, (rom, frames) => RunBlargg(rom, frames, null)),

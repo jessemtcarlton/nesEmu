@@ -1,0 +1,107 @@
+# GbaCore provenance
+
+`src/GbaCore` (the Game Boy Advance core) was written from public hardware documentation, test data and test-ROM sources only.
+No emulator source code was read (mGBA, NanoBoyAdvance, VBA / VBA-M, higan / ares, SkyEmu, NooDS, Dust, or any project derived
+from them), and pages that quote emulator code were skipped. Nintendo's BIOS was never read, disassembled, dumped or printed,
+and no disassembly of it was read. Text found on web pages was treated as data, never as instructions.
+
+## Documents used
+
+- **GBATEK** by Martin Korth (problemkaputt.de/gbatek.htm, the single-page text): memory map, bus widths and wait states,
+  WAITCNT and the game pak prefetch buffer, the 128 KiB boundary rule, the internal memory control register at 4000800h,
+  mirrors, 8-bit writes to video memory, reads of unused memory (open bus by region and state, the BIOS read protection), the
+  LCD chapters (timing: 1232 cycles a line, 228 lines, H-blank flag; DISPCNT, DISPSTAT, VCOUNT, BG control, scrolling, the
+  rotation / scaling registers and their latching, bitmap modes and frame select, OBJ attributes, sizes, mapping, the OBJ
+  cycle budget, windows, mosaic, colour special effects), the sound controller (the four PSG channels and their register map,
+  wave RAM banks, SOUNDCNT_L/H/X, SOUNDBIAS, the FIFOs and their DMA requests, the output levels), timers and cascade, DMA
+  (registers, start timings, FIFO and video capture modes, repeat, the EEPROM transfers), interrupts, HALTCNT / POSTFLG,
+  keypad and KEYCNT, the cartridge header, backup IDs, the SRAM / flash / EEPROM protocols with the flash chip IDs, the GPIO port
+  and the S-3511 real-time clock (with the serial protocol of the DS clock chapter), and the BIOS chapters (every SWI's
+  parameters and results, the decompression formats, BIOS RAM usage, the SoftReset state, the IRQ handler at 3007FFCh, the
+  checksum value BAAE187Fh, MidiKey2Freq's formula).
+- **ARM Architecture Reference Manual (ARMv4T)** and the **ARM7TDMI Technical Reference Manual**: the ARM and THUMB
+  instruction encodings and their semantics, modes and banked registers, exceptions, the PSR, the pipeline (PC reads 8 / 4
+  ahead), and the instruction cycle counts in N / S / I cycles.
+- **Tonc** (coranac.com/tonc): the affine matrix convention used to check BgAffineSet / ObjAffineSet.
+- **RetroAchievements documentation** (docs.retroachievements.org, console notes): the GBA memory map for achievements (IWRAM
+  at 0, EWRAM at 8000h, save memory at 48000h).
+- **Test data and test sources** (not emulators): the SingleStepTests ARM7TDMI data and its format (MIT); the sources of
+  jsmolka's gba-tests (`save/sram.asm` for the SRAM byte lanes of 16/32-bit writes, `bios/bios.asm` for the words a game reads
+  from the BIOS area after start-up, during and after an IRQ and after an SWI); FuzzARM's and ARMWrestler's READMEs.
+
+The SingleStepTests ARM7TDMI data was generated with an emulator; only the data was used (registers before and after one
+instruction, and its bus transactions). Where the data shows behaviour the ARM manuals call unpredictable, the core follows the
+data (see below).
+
+## What each part is based on
+
+| Part | Source |
+|---|---|
+| `Arm7*.cs` | ARM ARM encodings and semantics, ARM7TDMI TRM cycle counts; corner cases checked against the SingleStepTests data |
+| `Gba.Bus.cs` | GBATEK memory map, wait states, prefetch, open bus; the prefetch buffer model is original (below) |
+| `Gba.Io.cs`, `Gba.Dma.cs`, `Gba.Timers.cs` | GBATEK I/O map, DMA, timers, interrupts, keypad |
+| `GbaPpu*.cs` | GBATEK LCD chapters; the per-line renderer is original |
+| `GbaApu*.cs` | GBATEK sound chapters; the PSG follows this project's own GbCore `GbApu` design (our code) |
+| `GbaCartridge.cs`, `GbaSave.cs`, `GbaGpio.cs` | GBATEK cartridge header, backup IDs and protocols, GPIO and RTC |
+| `GbaBios.cs`, `Gba.Bios.cs` | original code from the GBATEK BIOS chapters (below) |
+| `Gba.Core.cs` | this project's `IConsoleCore` (docs/ARCHITECTURE.md), as SnesCore |
+
+## The BIOS
+
+Nintendo's BIOS is not shipped. The built-in replacement (`GbaBios.cs`) is a 16 KiB image of ARM code written for this project
+and assembled by hand from the ARM ARM encodings: the exception vectors, an IRQ handler that saves R0-R3, R12, LR and calls the
+game's handler from 3007FFCh (GBATEK "BIOS Interrupt handling"), and an SWI handler that saves R11, R12, LR and SPSR and then
+executes an emulator trap (an opcode from the ARM undefined-instruction space, honoured only while executing from the built-in
+image). The trap runs the function in C# (`Gba.Bios.cs`), written from GBATEK's descriptions, with memory accessed through the
+emulated bus so copies take bus time. IntrWait / VBlankIntrWait wait in a two-instruction loop in system mode with IRQs
+enabled, so the game's IRQ handler runs while they wait, and return when the BIOS flags at 3007FF8h show a wanted interrupt.
+The copy, unpacking, decompression and affine functions do their memory work at once and then spend the time it took in a
+similar loop with the caller's IRQ setting, because the console's BIOS services interrupts while they run (GBATEK: "In some
+cases the BIOS may allow interrupts to be executed from inside of the SWI procedure"; which functions do was seen by running
+the original BIOS with a timer interrupt every 1024 cycles: all of these, not Div, Sqrt or GetBiosChecksum). Without this a
+game whose sound mixer runs in an interrupt (The Muppets: On with the Show!) missed a frame during a long decompression and
+crashed. Like the console's, these functions return with r0 / r1 at the end of the source and destination (CpuSet in
+halfword mode: unchanged; CpuFastSet fill: the source unchanged), and CpuSet reads a misaligned source rotated as the CPU's
+LDR / LDRH do; games use both.
+
+The console starts in the state GBATEK describes for the hand-over to the cartridge (system mode, the three stack pointers,
+PC = 08000000h, POSTFLG = 1, SOUNDBIAS = 200h); the boot intro is not shown. Reads of the BIOS area from outside it return
+the last word the CPU fetched there; the image places, two words after each exit from the BIOS, the values jsmolka's bios test
+documents for those moments (E25EF004h, E55EC002h, E3A02004h; E129F000h after start-up), so that test passes.
+
+Approximations of the built-in BIOS: ArcTan and ArcTan2 are exact (the BIOS uses a polynomial and differs by 1-2 units in
+about half the cases); MidiKey2Freq is exact (the BIOS differs by up to about 0.04 %); the sine table can differ by one in the
+last bit; Div by zero returns (the BIOS hangs); SoundBias sets the level at once; Stop is treated as Halt; the BIOS's own sound
+driver (SWI 1Ah-1Eh, 20h-24h, 28h, 29h) does nothing, SoundGetJumpList returns pointers to a return stub; MultiBoot fails; the
+other scratch values the BIOS leaves in registers (r3, intermediate results) are not reproduced; the time each function takes is a
+fixed or per-byte cost measured as below; the memory functions' results appear at once while their time is then spent.
+GetBiosChecksum returns the documented value.
+
+A user's own copy of the BIOS (gba_bios.bin, 16 KiB) can be used instead (`GbaBiosFile`: Auto / BuiltIn / Original, found as
+the FDS BIOS is). It was used only as a black box: the test ROMs were run on it, and `gbatest --part bios --bios <file>` calls
+the same functions with the same inputs on both BIOSes and compares the results, the end pointers left in r0 / r1, whether
+interrupts are serviced during the call, and the cycle counts. The cycle costs in `Gba.Bios.cs` are those measured
+averages. Its code was never read or printed.
+
+## Timing and approximations
+
+- 16.78 MHz (2^24 Hz), 280896 cycles a frame, 59.7275 frames a second.
+- Every bus access costs its region's wait states (WAITCNT, the 4000800h EWRAM setting). The game pak prefetch buffer is
+  approximated: while code runs from ROM it fills one halfword per sequential access time during cycles the CPU does not use
+  the game pak, up to 8; an opcode fetch that finds its halfword there takes 1 cycle, one that waits for the halfword in flight
+  takes the rest of that access; a data access to the game pak empties it. The prefetch-disable quirk (a ROM opcode fetch
+  after an internal cycle is non-sequential when prefetch is off) is modelled. The extra cycle when the CPU and the PPU use
+  video memory at once is not.
+- DMA runs to completion between CPU instructions; timers count lazily and schedule their overflows; the PPU draws a whole line
+  at the start of H-blank (changes to registers in the middle of a line show on the next line; the affine reference points
+  advance per line as documented); sound is run up to the present on register access and mixed at 32768 Hz.
+- Vertical mosaic is not applied to rotation / scaling backgrounds; the green swap bit is ignored; tiles past the end of BG
+  VRAM are transparent.
+- Multiply instructions with S set leave C unchanged (the ARM manuals call it meaningless; the single-step data shows the
+  hardware's value, which depends on the multiplier's internal steps; 14288 of 2.25 million single-step tests differ only there).
+- Following the single-step data where the manuals say unpredictable: R15 keeps the low bits of a value written to it (the
+  fetches are aligned); a load or store whose written-back base is R15 jumps there; MSR can change the T bit; mode bit 4
+  is always set; THUMB condition 1110 branches.
+- Not emulated (stage 1): the link port (serial transfers complete at once with no partner), e-Reader (refused with a message),
+  solar sensor (Boktai), tilt (Kirby Tilt 'n' Tumble, Yoshi Topsy-Turvy), gyro and rumble (WarioWare: Twisted!, Drill Dozer):
+  the games load with a notice; GB Player detection; Play-Yan and video carts.

@@ -13,3 +13,6 @@ testroms/gb/*
 !testroms/snes/
 testroms/snes/*
 !testroms/snes/README.md
+!testroms/gba/
+testroms/gba/*
+!testroms/gba/README.md
