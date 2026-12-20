@@ -28,6 +28,7 @@ using NesCore;
 //   NesTest gbatest [--root <dir with testroms/>] [--only <text>] [--part cpu|roms|bios|state|save] [--max N] [--verbose]
 //                                                                  (Game Boy Advance core: ARM7TDMI single-step, test ROMs, BIOS, states)
 //   NesTest z80test [--root <dir with testroms/>] [--only <file>] [--part ss|zex|zexdoc|zexall] [--max N] [--verbose]   (Z80: single-step JSON, ZEXDOC/ZEXALL)
+//   NesTest m68ktest [--root <dir with testroms/>] [--only <file>] [--max N] [--jobs N] [--show N] [--verbose]   (68000: SingleStepTests 680x0 JSON)
 //   NesTest smstest [--root <dir with testroms/>] [--part roms|state] [--shots dir]; smsshot <rom|zip> <frames> <out.png> [--model sg|sms|gg]   (Sega 8-bit core)
 //   NesTest coretest                                               (system-neutral services on a non-NES test core, CoreTest.cs)
 //   NesTest playstationtest                                        (DualShock 4 / DualSense reports, button names, motion to tilt)
@@ -133,6 +134,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "snestest" => SnesTest.Run(args),
     "gbatest" => GbaTest.Run(args),
     "z80test" => Z80Test.Run(args),
+    "m68ktest" => M68kTest.Run(args),
     "smstest" => SmsTest.Run(args),
     "smsshot" => SmsTest.Shot(args),
     "consolebench" => ConsoleBench.Run(args),
