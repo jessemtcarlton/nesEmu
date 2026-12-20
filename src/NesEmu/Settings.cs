@@ -98,6 +98,8 @@ public sealed class Settings
     /// <summary>Which BIOS Game Boy Advance games run on (GbaCore.GbaBiosMode): 0 = the user's gba_bios.bin if found, else the
     /// built-in one; 1 = always the built-in one; 2 = the user's only.</summary>
     public int GbaBios { get; set; }
+    /// <summary>Camera and tilt cartridges (Game Boy Camera, MBC7).</summary>
+    public GbSensorSettings GameBoySensors { get; set; } = new();
 
     /// <summary>Lua scripting: recent script files, auto-reload on change, burn the overlay into screenshots.</summary>
     public List<string> LuaRecent { get; set; } = new();

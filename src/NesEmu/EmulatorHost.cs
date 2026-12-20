@@ -392,6 +392,7 @@ public sealed partial class EmulatorHost : IDisposable
         // to the OS rather than freed under the loop's feet.
         bool stopped = _thread == null || _thread.Join(5000);
         StopVideo(); // completes the file (EmulatorHost.Video.cs)
+        Webcam.Dispose();
         StopPresentThread();
         DisconnectNetplay();
         lock (EmuLock) { StopMovieLocked(); SaveBattery(); AttachHdPackLocked(null); }

@@ -23,6 +23,7 @@ using NesCore;
 //   NesTest slowdowntest [romDir] [--frames N]                    ("Reduce slowdown": identity when off, lag frames, audio, blocking)
 //   NesTest gbtest [--root <dir with testroms/>] [--only <text>] [--verbose]   (Game Boy core: test ROMs in testroms/gb, states, determinism)
 //   NesTest gbframes <rom> [frames] [--model dmg|cgb]; gbshot <rom> <frames> <out.png>   (Game Boy speed, screenshot)
+//   NesTest gbsensortest [--verbose]; gbsensorshot <rom|zip> <script> <outdir> [--model dmg|cgb] [--picture png]   (Game Boy Camera / MBC7 tilt, GbSensorTest.cs)
 //   NesTest scoreboard [--root <dir with testroms/>] [--mesen <Mesen.exe>] [--out md]   (docs/accuracy/scoreboard.md, see Scoreboard.cs)
 //   NesTest gbatest [--root <dir with testroms/>] [--only <text>] [--part cpu|roms|bios|state|save] [--max N] [--verbose]
 //                                                                  (Game Boy Advance core: ARM7TDMI single-step, test ROMs, BIOS, states)
@@ -125,6 +126,8 @@ return args.Length == 0 ? Usage() : args[0] switch
     "gbtest" => GbTest.Run(args),
     "gbframes" => GbTest.Frames(args),
     "gbshot" => GbTest.Shot(args),
+    "gbsensortest" => GbSensorTest.Run(args),
+    "gbsensorshot" => GbSensorTest.Shot(args),
     "snestest" => SnesTest.Run(args),
     "gbatest" => GbaTest.Run(args),
     "consolebench" => ConsoleBench.Run(args),

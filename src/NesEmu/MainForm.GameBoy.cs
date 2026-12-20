@@ -58,6 +58,7 @@ public sealed partial class MainForm
         menu.DropDownItems.Add(dmgBoot);
         menu.DropDownItems.Add(cgbBoot);
         menu.DropDownItems.Add(noBoot);
+        menu.DropDownItems.AddRange(BuildSensorItems()); // camera and tilt (MainForm.GameBoySensors.cs)
         menu.DropDownOpening += (_, _) =>
         {
             foreach (var (m, it) in models) it.Checked = m == Host.GbModelSetting;

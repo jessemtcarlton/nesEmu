@@ -42,6 +42,7 @@ static partial class Program
         var settings = selfTest != null || pacingSecs > 0 ? new Settings() : Settings.Load();
         settings.NoSave = selfTest != null || pacingSecs > 0;   // test runs must not overwrite the user's settings.json
         if (selfTest != null || pacingSecs > 0) InputDevices.AllowDeviceOutput = false; // nor rumble, light or reconfigure a real controller
+        if (selfTest != null || pacingSecs > 0) settings.GameBoySensors.CameraSource = "pattern"; // test runs never switch the webcam on
         if (renderer != null) settings.Renderer = renderer.Equals("gdi", StringComparison.OrdinalIgnoreCase) ? "GDI" : "D3D11";
         if (hdr != null) settings.HdrOutput = hdr.Equals("sdr", StringComparison.OrdinalIgnoreCase) ? Controls.HdrOutput.ForceSdr : Controls.HdrOutput.Auto;
         if (sync != null) settings.SyncMode = sync.ToLowerInvariant() switch { "timer" => 1, "vrr" => 2, "display" => 3, _ => 0 };
@@ -986,6 +987,7 @@ static partial class Program
         if (GameBoySelfTest(form, host, outDir, gbRom, Shot) is int gbFail and > 0) return gbFail; // Program.GameBoy.cs
         if (SuperNesSelfTest(form, host, outDir, Shot) is int snesFail and > 0) return snesFail; // Program.Consoles.cs
         if (GbaSelfTest(form, host, outDir, Shot) is int gbaFail and > 0) return gbaFail;
+        if (SensorSelfTest(form, host, outDir) is int sensorFail and > 0) return sensorFail; // Program.GameBoySensors.cs
         Console.WriteLine($"selftest ok: frames={host.FramesRun} out={outDir}");
         form.Close();
         return 0;

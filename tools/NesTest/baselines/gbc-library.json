@@ -875,7 +875,11 @@
       "3000": "27116028:f4029cc4"
     },
     "set:Nintendo - Game Boy Color/Command Master (Japan).zip": {
-      "error": "InvalidDataException: Unsupported Game Boy cartridge type 0x22"
+      "system": "GBC",
+      "crc": "d10b5645",
+      "600": "41cef2af:5bf7aee0",
+      "1800": "34d63c02:cdb2e764",
+      "3000": "1c9290b8:e68050c2"
     },
     "set:Nintendo - Game Boy Color/Commander Keen (USA, Europe).zip": {
       "system": "GBC",
@@ -2733,7 +2737,11 @@
       "3000": "eea3a0a5:837ab710"
     },
     "set:Nintendo - Game Boy Color/Kirby - Tilt 'n' Tumble (USA).zip": {
-      "error": "InvalidDataException: Unsupported Game Boy cartridge type 0x22"
+      "system": "GBC",
+      "crc": "e541acf1",
+      "600": "c6bd5acf:3738a995",
+      "1800": "fe7fc28a:aa753589",
+      "3000": "78307dde:97239613"
     },
     "set:Nintendo - Game Boy Color/Kirikou (Europe) (En,Fr,De,Es,It,Pt).zip": {
       "system": "GBC",

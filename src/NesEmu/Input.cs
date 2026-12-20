@@ -134,6 +134,17 @@ public sealed class Input
         s.PaddleButton = mouseButton || (vaus && (p1 & Controller.A) != 0);
     }
 
+    /// <summary>Emulation thread, after <see cref="Apply"/>: the state of the first connected controller that drives player 1
+    /// (tilt with a stick). False when player 1 has no controller.</summary>
+    public bool Player1Pad(out PadState state)
+    {
+        var devs = _assignDevs;
+        foreach (int i in _assign[0])
+            if (i < devs.Length && devs[i].Connected) { state = devs[i].State; return true; }
+        state = default;
+        return false;
+    }
+
     /// <summary>UI thread: controller hotkeys that were just pressed (bit = <see cref="Hotkey"/>). Polls the controllers itself so
     /// it also works while paused.</summary>
     public ulong PollPadHotkeys()

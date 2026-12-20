@@ -143,6 +143,20 @@ the game through an `INetplayGameProvider` (desktop `MainForm.NetplayGame.cs`, A
 sends Hello. A game held only in memory is an "ephemeral" game in both hosts (`EmulatorHost.NetplayGame.cs`): no ROM path or
 save base, so nothing keyed on those is written.
 
+**Cartridge sensors** (Game Boy Camera, MBC7 tilt; `docs/cleanroom/GBSENSORS.md`). The cores see only two small interfaces in
+`NesCore.Sensors`: `ICameraSource` (a 128x112 8-bit luminance picture on demand, asked for when the game starts a capture) and
+the tilt as part of the input frame. Tilt is input: `GbInputLayout.SetTilt` puts X and Y (1/4096 g, int16) in frame bytes 1-4,
+so movies record it and netplay sends it (the host's frame; no protocol change). Hosts fill it from an `ITiltSource` (desktop
+`TiltInput`: keys, a stick, the mouse while a key is held, and an `Extra` slot for controller motion; Android `AndroidTilt`:
+the gravity sensor through `TiltMath`). The camera is not input-sized, so `CameraFeed` (shared by both hosts) decides what a
+capture sees: in netplay the built-in test pattern on every side (no picture is sent; the camera is never switched on), during
+movie playback the picture recorded in the movie's "pictures" block for that frame (else the pattern), while recording the
+live picture (stored in that block), otherwise the user's choice (camera / picture file / test pattern, falling back with one
+notice). Speculative frames (run-ahead, rollback) never ask a device; the cartridge keeps the scene of the capture in progress
+in its state, so states, rewind and rollback replay the same picture. Device code: desktop `Video/MfCamera.cs` (Media
+Foundation source reader, opened on the first capture, closed on game change and when minimised), Android `AndroidCamera.cs`
+(Camera2, permission asked when a camera game starts). Test and selftest runs force the test pattern.
+
 `NesTest coretest` runs rewind, run-ahead, rollback netplay, movies, RAM search, achievement memory and pacing on `TestCore`, a
 small deterministic console that is not a NES, through the interface only, and the same checks on the real Game Boy core
 (`CoreTest.Gb.cs`: Game Boy and Game Boy Color, plus a netplay handshake between the two models that must be refused).

@@ -81,7 +81,9 @@ public sealed unsafe partial class EmulatorHost
         if (GbActive)
         {
             q.BakeTurbo(Gb.FrameCount);
-            return new PortInput { Pad1 = q.Pad1, Flags = q.Flags };
+            var frame = new PortInput { Pad1 = q.Pad1, Flags = q.Flags }.ToFrame();
+            AddTilt(ref frame); // MBC7: the accelerometer travels in bytes 1-4 (EmulatorHost.Sensors.cs)
+            return PortInput.FromFrame(frame);
         }
         if (SnesActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags };
         return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Flags = q.Flags };
@@ -148,6 +150,8 @@ public sealed unsafe partial class EmulatorHost
             SaveBattery();
             core.SampleRate = Nes.Apu.SampleRate;
             load(); // throws for a ROM it cannot run, before anything else changes
+            ReleaseSensors();
+            if (ReferenceEquals(core, Gb)) AttachSensors(); // camera picture source and tilt (EmulatorHost.Sensors.cs)
             if (NesActive) LeaveNes();
             _core = core;
             ApplyDisplay(UserDisplay);
@@ -186,6 +190,7 @@ public sealed unsafe partial class EmulatorHost
     /// <summary>A NES game replaces another console's game (EmuLock, before the cartridge goes in).</summary>
     void LeaveCartCore()
     {
+        ReleaseSensors();
         _core = Nes;
         _gameImage = null; _lastSaved = null;
         _hdValid = false;

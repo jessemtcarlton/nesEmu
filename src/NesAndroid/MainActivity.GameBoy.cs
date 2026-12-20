@@ -41,6 +41,7 @@ public partial class MainActivity
         Row(dmg, cgb);
         Row(PanelButton("Start without a boot ROM", ClearBootRoms, () => _host.GbBootRomDmg != null || _host.GbBootRomCgb != null));
         Caption(() => "Optional: the console's own start-up (the logo). Off by default; games start directly.");
+        BuildSensorRows(); // camera and tilt (MainActivity.GameBoySensors.cs)
     }
 
     void PickBootRom(bool color)

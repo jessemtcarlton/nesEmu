@@ -20,6 +20,7 @@ public sealed class Mbc3 : Mbc
     public Mbc3(byte[] rom, int ramSize, bool battery, bool rtc) : base(rom, ramSize, battery)
     {
         _hasRtc = rtc;
+        Clocked = rtc;
         BankXOffset = (1 & RomBankMask) * 0x4000;
     }
 
@@ -92,6 +93,8 @@ public sealed class Mbc3 : Mbc
             ClockSecond();
         }
     }
+
+    public override void MCycle(int dots) => AddClocks(dots);
 
     public override void ClockSecond()
     {
