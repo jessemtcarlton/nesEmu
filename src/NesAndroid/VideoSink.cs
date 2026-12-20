@@ -22,7 +22,7 @@ public sealed class VideoSink : IVideoSink
     readonly string _name, _temp;
     MediaCodec? _video, _audio;
     MediaMuxer? _mux;
-    int _videoTrack = -1, _audioTrack = -1, _audioRate;
+    int _videoTrack = -1, _audioTrack = -1, _audioRate, _frameBytes;
     bool _muxing, _videoEnd, _audioEnd, _finished;
     long _lastVideoUs, _lastAudioUs;
     readonly MediaCodec.BufferInfo _info = new();
@@ -49,6 +49,7 @@ public sealed class VideoSink : IVideoSink
     {
         try
         {
+            _frameBytes = format.Width * format.Height * 3 / 2;
             var vf = MediaFormat.CreateVideoFormat(Avc, format.Width, format.Height);
             vf.SetInteger(MediaFormat.KeyColorFormat, Yuv420Flexible);
             vf.SetInteger(MediaFormat.KeyBitRate, format.VideoBitrate);
@@ -96,7 +97,7 @@ public sealed class VideoSink : IVideoSink
             Yuv.ToYuv420(argb, w, h, new Span<byte>(y, yLen), yStride, new Span<byte>(u, uLen), new Span<byte>(v, vLen), uvStride, pixel);
         }
         _lastVideoUs = time / 10;
-        codec.QueueInputBuffer(index, 0, 0, _lastVideoUs, 0); // an Image input: the size is the image's (0 is accepted)
+        codec.QueueInputBuffer(index, 0, _frameBytes, _lastVideoUs, 0); // an Image input: the size of a YUV 4:2:0 picture (0 would be an empty buffer)
         Drain(codec, true, false);
         if (_audio != null) Drain(_audio, false, false);
     }

@@ -71,6 +71,9 @@ public sealed partial class EmulatorHost
     static string Finish(VideoRecorder rec, VideoSink? sink)
     {
         string? err = rec.Stop();
+        var f = rec.Format;
+        Android.Util.Log.Info("BeamRacer", string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"video: {rec.Frames} frames {f.Width}x{f.Height}, {rec.DroppedFrames} dropped; encoder thread per frame: picture {rec.ComposeMs:0.00} ms, encoding {rec.EncodeMs:0.00} ms"));
         string len = VideoTiming.Clock(rec.Seconds), drop = rec.DroppedFrames > 0 ? $", {rec.DroppedFrames} frames dropped" : "";
         return err != null ? $"Recording failed after {len}: {err}" : $"Video saved: {sink?.Location} ({len}{drop})";
     }

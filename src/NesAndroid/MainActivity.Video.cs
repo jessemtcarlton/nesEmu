@@ -22,7 +22,7 @@ public partial class MainActivity
         _recText.SetShadowLayer(3, 1, 1, Color.Black);
         root.RecText = _recText;
         root.AddView(_recText); // after the SurfaceView, like the other overlays
-        _host.VideoEnded += msg => RunOnUiThread(() => { Toast.MakeText(this, msg, ToastLength.Long)!.Show(); UpdateRec(); });
+        _host.VideoEnded += msg => RunOnUiThread(() => { Android.Util.Log.Info("BeamRacer", msg); Toast.MakeText(this, msg, ToastLength.Long)!.Show(); UpdateRec(); });
     }
 
     void SaveVideoOptions() => Store.Edit()!.PutString(PrefVideo, _videoOptions.Serialize())!.Apply();
@@ -67,7 +67,7 @@ public partial class MainActivity
             {
                 _videoBusy = false;
                 if (_destroyed) return;
-                if (msg.Length > 0) Toast.MakeText(this, msg, stop ? ToastLength.Long : ToastLength.Short)!.Show();
+                if (msg.Length > 0) { Android.Util.Log.Info("BeamRacer", msg); Toast.MakeText(this, msg, stop ? ToastLength.Long : ToastLength.Short)!.Show(); }
                 UpdateRec();
                 RefreshPanel();
             });
