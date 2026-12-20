@@ -215,6 +215,7 @@ public sealed class AchievementSession : IDisposable
         ConsoleSystem.Sg1000 => 33,
         ConsoleSystem.MegaDrive => 1,
         ConsoleSystem.Sega32X => 10,
+        _ when Platforms.Find(system)?.Info?.Achievements is { } ra => (uint)ra.ConsoleId,
         _ => RC_CONSOLE_NINTENDO,
     };
 
@@ -231,6 +232,7 @@ public sealed class AchievementSession : IDisposable
             ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor or ConsoleSystem.GameBoyAdvance
                 or ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear or ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X => rc_hash_buffer(romFile),
             ConsoleSystem.SuperNes => rc_hash_buffer(romFile.Length % 8192 == 512 ? romFile.AsSpan(512) : romFile),
+            _ when Platforms.Find(system)?.Info is { } p => rc_hash_buffer(romFile.AsSpan(Math.Min(p.ContentHeaderBytes, romFile.Length))), // a plugin platform: rcheevos' whole-file hash
             _ => rc_hash_nes(romFile),
         };
     }
@@ -246,6 +248,7 @@ public sealed class AchievementSession : IDisposable
         ConsoleSystem.Sg1000 => 0x6000, // RAM at 0, expansion RAM at $400, $2000 and $4000
         ConsoleSystem.MegaDrive => 0x20000, // 68000 RAM at 0 (bytes of each word swapped), save RAM at $10000
         ConsoleSystem.Sega32X => 0x50000, // 68000 RAM at 0, the 32X's SDRAM at $10000 (both with the bytes of each word swapped)
+        _ when Platforms.IsPlugin(system) => uint.MaxValue, // a plugin platform: its core's achievements space decides (reads past it give 0)
         _ => RaNesMemory.Size,
     };
 
@@ -271,6 +274,12 @@ public sealed class AchievementSession : IDisposable
         }
         RaiseChanged();
         if (user == null || token == null) return Task.CompletedTask;
+        if (Platforms.Find(system) is { IsBuiltIn: false, Info.Achievements: null })
+        {
+            lock (_lock) if (gen == _generation) _loading = false; // a plugin platform without RetroAchievements: nothing to look up
+            RaiseChanged();
+            return Task.CompletedTask;
+        }
         return Task.Run(() => LoadGameCoreAsync(gen, user, token, hash, hardcore));
     }
 

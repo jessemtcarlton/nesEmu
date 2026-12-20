@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Glimmer, a sample BeamRacer platform plugin (docs/PLUGINS.md, "Worked example"). Built on its own, never shipped with the
+       app: copy bin\<config>\net11.0\Glimmer.dll into BeamRacer's plugins\Glimmer\ folder. MIT, like BeamRacer. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>Glimmer</AssemblyName>
+    <RootNamespace>Glimmer</RootNamespace>
+    <!-- what the app shows before loading it (the trust prompt reads these from the DLL's metadata) -->
+    <Product>Glimmer sample platform</Product>
+    <Company>BeamRacer contributors</Company>
+    <Version>1.0.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- a plugin for the Android app is compiled into the APK, which is trimmed: keep the plugin trim-safe -->
+    <IsTrimmable>true</IsTrimmable>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The SDK is the only reference. Private=false: the app brings BeamRacer.Sdk.dll, a plugin never ships its own copy. -->
+    <ProjectReference Include="..\..\src\BeamRacer.Sdk\BeamRacer.Sdk.csproj" Private="false" />
+  </ItemGroup>
+</Project>

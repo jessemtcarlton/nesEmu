@@ -81,7 +81,7 @@ public sealed partial class MainForm
     /// <summary>Two-step fallback when no game is loaded: ROM, then the patch (unless already given, e.g. a dropped patch).</summary>
     void OpenWithPatchDialog(string? patch)
     {
-        using var rom = new OpenFileDialog { Filter = RomFilter, Title = patch == null ? "Open ROM with patch (step 1 of 2: ROM)" : "Choose the ROM to apply \"" + Path.GetFileName(patch) + "\" to" };
+        using var rom = new OpenFileDialog { Filter = WithPluginExtensions(RomFilter), Title = patch == null ? "Open ROM with patch (step 1 of 2: ROM)" : "Choose the ROM to apply \"" + Path.GetFileName(patch) + "\" to" };
         if (rom.ShowDialog(this) != DialogResult.OK) return;
         if (patch == null)
         {

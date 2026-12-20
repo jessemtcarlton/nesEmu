@@ -109,9 +109,10 @@ public sealed class Input
             ulong m = 0;
             foreach (int i in _assign[p]) if (i < devs.Length) m |= _masks[i];
             int v = r.Resolve(p, keys, m, powerPad, system);
-            if (system is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive)
+            if (system is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive || Platforms.IsPlugin(system))
             {
-                // the core's own frame bytes (EmulatorHost.ForCore): Super NES and Mega Drive pads 1-2 in bytes 0-1 / 2-3, the
+                // the core's own frame bytes (EmulatorHost.ForCore): Super NES and Mega Drive pads 1-2 in bytes 0-1 / 2-3 (a plugin
+                // platform's players 1-2 as standard-controller masks, EmulatorHost.PluginFrame), the
                 // GBA's pad in bytes 0-1
                 int c = InputResolver.Clean(v, system);
                 if (p == 0) { s.Pad1 = c & 0xFF; s.Pad2 = c >> 8; }

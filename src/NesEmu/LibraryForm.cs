@@ -42,8 +42,9 @@ public sealed class LibraryForm : Form
     };
     static readonly string[] Headers = { "★", "Title", "Version / tags", "System", "Category", "Region", "✓", "Mapper", "Last played" };
     static readonly LibrarySort?[] HeaderSort = { null, LibrarySort.Title, LibrarySort.Title, null, null, LibrarySort.Region, null, LibrarySort.Mapper, LibrarySort.LastPlayed };
-    /// <summary>The system filter's choices: all, then each console (ConsoleSystem values).</summary>
-    static readonly (int Value, string Label)[] SystemChoices =
+    /// <summary>The system filter's choices: all, then each console (ConsoleSystem values), then the plugin platforms (by their
+    /// values this run: L.System of a plugin platform is not kept across a change of plugins, it falls back to "All systems").</summary>
+    static readonly (int Value, string Label)[] BuiltInChoices =
     {
         (-1, "All systems"), ((int)ConsoleSystem.Nes, "NES"), ((int)ConsoleSystem.GameBoy, "Game Boy"), ((int)ConsoleSystem.GameBoyColor, "Game Boy Color"),
         ((int)ConsoleSystem.SuperNes, "Super NES"), ((int)ConsoleSystem.GameBoyAdvance, "Game Boy Advance"),
@@ -51,6 +52,7 @@ public sealed class LibraryForm : Form
         ((int)ConsoleSystem.MegaDrive, "Mega Drive / Genesis"),
         ((int)ConsoleSystem.Sega32X, "32X"),
     };
+    static readonly (int Value, string Label)[] SystemChoices = [.. BuiltInChoices, .. Platforms.Plugins.Select(p => ((int)p.System, p.Name))];
 
     RomIndex? _index;
     List<RomEntry> _rows = new();

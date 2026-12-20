@@ -44,11 +44,25 @@ public sealed class SnesDsp1 : SnesCoprocessor
         _inCount = _inNeeded = _outIndex = _outCount = _next = 0;
     }
 
+    /// <summary>Register numbers from the cartridge map: below this DR, from it on SR.</summary>
+    public const int StatusRegister = 0x1000;
+
+    /// <summary>Diagnostics: called with every access of DR / SR (register, value, write) when set.</summary>
+    [NesCore.NonState] public Action<int, byte, bool>? PortLog;
+
     /// <inheritdoc/>
     public override byte Read(int register, byte openBus)
     {
+        if (PortLog == null) return ReadPort(register);
+        byte v = ReadPort(register);
+        PortLog(register, v, false);
+        return v;
+    }
+
+    byte ReadPort(int register)
+    {
         // SR, the upper byte: RQM (bit 7, always ready), DRS (bit 4, the next byte is the high one), DRC (bit 2, 8-bit mode)
-        if (register != 0) return (byte)(0x80 | (_high ? 0x10 : 0) | (_phase == 0 ? 0x04 : 0));
+        if (register >= StatusRegister) return (byte)(0x80 | (_high ? 0x10 : 0) | (_phase == 0 ? 0x04 : 0));
         if (_phase == 0) return (byte)_dr;
         if (_phase == 1)
         {
@@ -67,7 +81,8 @@ public sealed class SnesDsp1 : SnesCoprocessor
     /// <inheritdoc/>
     public override void Write(int register, byte value)
     {
-        if (register != 0) return;
+        PortLog?.Invoke(register, value, true);
+        if (register >= StatusRegister) return;
         switch (_phase)
         {
             case 0:
@@ -81,10 +96,14 @@ public sealed class SnesDsp1 : SnesCoprocessor
                 if (_inCount == _inNeeded) Execute();
                 break;
             default:
-                // a write while results are pending ends the command (Raster is ended by writing 8000h, manual 5.4.2)
-                if (!_high) { _high = true; break; }
+                // the chip cannot tell a write from a read while it hands out results (fullsnes): the written word takes the
+                // result's place. Raster checks DR after element D and ends on 8000h (manual 5.4.2); Super Mario Kart writes
+                // 8000h four times so that one of them lands on D wherever the chip is.
+                if (!_high) { _dr = (ushort)((_dr & 0xFF00) | value); _high = true; break; }
+                _dr = (ushort)((_dr & 0x00FF) | value << 8);
                 _high = false;
-                Finish();
+                if (_command is 0x0A or 0x1A && _outIndex == 3 && _dr == 0x8000) { Finish(); break; }
+                NextOutput();
                 break;
         }
     }
@@ -297,19 +316,23 @@ public sealed class SnesDsp1 : SnesCoprocessor
 
     /// <summary>The view set by Parameter, worked out from the manual's figures 3-5-7/8. Ground coordinates are the game's own
     /// (X east, Y south as on the BG map, so north is -Y; Z up, the ground is Z = 0). The viewpoint E is Lfe from the base point
-    /// F, at zenith angle Azs (0 = straight above F, 90° = level with it) on the far side from the azimuth Aas (0 = looking east,
-    /// increasing towards north). The line of sight d runs from E through F; the screen is Les in front of E, with r its right
-    /// and u its down direction.</summary>
+    /// F, at zenith angle Azs (0 = straight above F, 90° = level with it) on the far side from the azimuth Aas. The line of sight
+    /// d runs from E through F; the screen is Les in front of E, with r its right and u its down direction. Aas 0 looks up the
+    /// map (-Y) and grows clockwise (90° looks towards +X): the manual's text says "east is 0° and positive toward the north",
+    /// but the games disagree: Super Mario Kart builds its per-angle mode 7 tables at boot from Raster at Aas = 0, 100h, ...
+    /// and drives towards +X with Aas near 90° (its track then lines up with its own kart positions and the sprites from
+    /// Project only with this convention).</summary>
     readonly struct View
     {
         public readonly double Ex, Ey, Ez, Dx, Dy, Dz, Rx, Ry, Ux, Uy, Uz, Les;
 
         public View(SnesDsp1 p)
         {
-            double ca = Cos(p._aas), sa = Sin(p._aas), cz = Cos(p._azs), sz = Sin(p._azs);
-            Dx = sz * ca; Dy = -sz * sa; Dz = -cz;
-            Rx = sa; Ry = ca;
-            Ux = -cz * ca; Uy = cz * sa; Uz = -sz;
+            // the horizontal line of sight is (sin Aas, -cos Aas): 0 looks up the map (-Y), 90° towards +X
+            double sa = Sin(p._aas), ca = Cos(p._aas), cz = Cos(p._azs), sz = Sin(p._azs);
+            Dx = sz * sa; Dy = -sz * ca; Dz = -cz;
+            Rx = ca; Ry = sa;
+            Ux = -cz * sa; Uy = cz * ca; Uz = -sz;
             Ex = p._fx - p._lfe * Dx; Ey = p._fy - p._lfe * Dy; Ez = p._fz - p._lfe * Dz;
             Les = p._les;
         }

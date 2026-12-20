@@ -90,7 +90,14 @@ public sealed partial class Snes : ICpuBus
     {
         var cart = SnesCartridge.Parse(rom);
         Cart = cart;
-        Coprocessor = cart.Chip == SnesChip.Dsp ? new SnesDsp1() : null;
+        Coprocessor = cart.Chip switch
+        {
+            SnesChip.Dsp => new SnesDsp1(),
+            SnesChip.Cx4 => new SnesCx4(cart),
+            SnesChip.Dsp2 => new SnesDsp2(),
+            SnesChip.St010 => new SnesSt010(cart),
+            _ => null,
+        };
         _sram = cart.Sram;
         Pal = RegionOverride ?? cart.Pal;
         _romCrc = Crc32(rom);

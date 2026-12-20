@@ -21,7 +21,7 @@ public static class ConsoleSystems
         ConsoleSystem.MegaDrive => "Mega Drive / Genesis",
         ConsoleSystem.Sega32X => "32X",
         ConsoleSystem.Test => "Test core",
-        _ => "Unknown system",
+        _ => Platforms.Find(s)?.Name ?? "Unknown system",
     };
 
     /// <summary>The console whose controller and input settings a system uses: the 32X's are the Mega Drive's (it is an add-on
@@ -38,6 +38,7 @@ public static class ConsoleSystems
         ConsoleSystem.PokemonMini => 72.0,
         ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear => 3579545.0 / (228 * 262),
         ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X => 53693175.0 / (3420 * 262),
+        _ when Platforms.Find(s)?.Info is { } p => p.NominalFrameRate,
         _ => Pacing.HostRate.NtscFps,
     };
 }

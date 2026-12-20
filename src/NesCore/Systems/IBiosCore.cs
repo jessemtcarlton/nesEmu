@@ -37,7 +37,7 @@ public static class BiosIds
         {
             ConsoleSystem.GameBoyAdvance => "gba_bios.bin",
             ConsoleSystem.Sega32X => "32X_G_BIOS.BIN, 32X_M_BIOS.BIN and 32X_S_BIOS.BIN",
-            _ => "disksys.rom",
+            _ => Platforms.Find(system)?.Info?.Bios is { Count: > 0 } pb ? pb[0].FileName : "disksys.rom",
         };
         return $"the original BIOS ({file}, CRC {id:X8})";
     }
@@ -57,6 +57,8 @@ public static class BiosIds
         {
             ConsoleSystem.GameBoyAdvance => "To use it, set that gba_bios.bin as the BIOS (Game Boy Advance menu) or put it next to the game.",
             ConsoleSystem.Sega32X => "To use it, put those three 32X BIOS files in the BIOS folder (32X menu) or next to the game.",
-            _ => "To use it, set that disksys.rom as the FDS BIOS or put it next to the game.",
+            _ => Platforms.Find(system)?.Info?.Bios is { Count: > 0 } pb
+                ? $"To use it, choose that {pb[0].FileName} in Emulation > Platform settings > {ConsoleSystems.Name(system)}, or put it next to the game."
+                : "To use it, set that disksys.rom as the FDS BIOS or put it next to the game.",
         };
 }

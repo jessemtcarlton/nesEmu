@@ -83,7 +83,8 @@ public sealed unsafe partial class EmulatorHost
         {
             if (NesActive) return (Ppu.Width, Ppu.Height);
             var c = _core;
-            if (c.System != ConsoleSystem.SuperNes && !RomFiles.IsMegaDriveFamily(c.System)) return (c.FrameWidth, c.FrameHeight);
+            if (c.System != ConsoleSystem.SuperNes && !RomFiles.IsMegaDriveFamily(c.System) && !(c is PluginConsoleCore && (c.FrameWidth > Ppu.Width || c.FrameHeight > Ppu.Height)))
+                return (c.FrameWidth, c.FrameHeight);
             int h = c.FrameHeight;
             return (Ppu.Width, h > Ppu.Height ? h / 2 : h);
         }
@@ -107,6 +108,7 @@ public sealed unsafe partial class EmulatorHost
             return PortInput.FromFrame(frame);
         }
         if (SnesActive || MdActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags };
+        if (_core is PluginConsoleCore pc) return PluginFrame(pc.Platform, q); // EmulatorHost.Plugins.cs
         if (SmsActive)
         {
             // the NES pad's B / A / Start are the Sega pad's 1 / 2 / Pause (Start on the Game Gear)
@@ -121,7 +123,7 @@ public sealed unsafe partial class EmulatorHost
     {
         if (NesActive) { Nes.ApplyInput(p); return; }
         // the callers pass frames ForCore has made; the Sega conversion (NES pad bits to the Sega pad's) must not run twice
-        var f = (SmsActive ? p : ForCore(p)).ToFrame();
+        var f = (SmsActive || PluginActive ? p : ForCore(p)).ToFrame();
         InputDisplay.NoteApplied(f); // the NES keeps its own (Nes.LastInput)
         _core.ApplyInput(f);
     }
@@ -193,6 +195,9 @@ public sealed unsafe partial class EmulatorHost
                 load = () => Gba.Load(image, bios);
                 break;
             }
+            case var _ when Platforms.Find(system) is { IsBuiltIn: false } plugin: // a plugin platform built into the APK (EmulatorHost.Plugins.cs)
+                (core, load) = PluginLoad(plugin, image, displayName, identityName);
+                break;
             default:
             {
                 var model = gbModel ?? GbModelSetting;
@@ -266,7 +271,8 @@ public sealed unsafe partial class EmulatorHost
         int w = _core.FrameWidth, h = _core.FrameHeight;
         var src = _core.FrameBuffer;
         uint* d = _pix;
-        if (SnesActive || MdActive)
+        bool bigPlugin = PluginActive && (w > Ppu.Width || h > Ppu.Height); // a plugin's 320 / 512-wide or double-height picture, as the Mega Drive's / Super NES's
+        if (SnesActive || MdActive || bigPlugin)
         {
             int lh = FrontFrame.CopyHalf(src, w, h, _snesLow);
             for (int y = 0; y <= lh && y < H; y++)
@@ -276,12 +282,12 @@ public sealed unsafe partial class EmulatorHost
             }
             if (w > Ppu.Width || h > Ppu.Height) ConvertConsoleHd(src, w, h);
             else _hdValid = false;
-            if (MdActive && (Display.SourceHeight != lh)) ApplyDisplay(UserDisplay); // 224 or 240 lines (PAL's V30)
+            if ((MdActive || bigPlugin) && (Display.SourceHeight != lh)) ApplyDisplay(UserDisplay); // 224 or 240 lines (PAL's V30)
             return;
         }
         _hdValid = false;
         // a Master System game can switch between 192, 224 and 240 lines: the display follows the picture's size
-        if (SmsActive && (Display.SourceWidth != w || Display.SourceHeight != h)) ApplyDisplay(UserDisplay);
+        if ((SmsActive || PluginActive) && (Display.SourceWidth != w || Display.SourceHeight != h)) ApplyDisplay(UserDisplay);
         for (int y = 0; y <= h && y < H; y++)
         {
             int sy = Math.Min(y, h - 1);
@@ -296,7 +302,7 @@ public sealed unsafe partial class EmulatorHost
     /// a Mega Drive 320-wide or double-resolution frame at its own size (320 or 256 x 240 / 480).</summary>
     void ConvertConsoleHd(uint[] src, int w, int h)
     {
-        bool md = MdActive;
+        bool md = MdActive || (PluginActive && w != 2 * Ppu.Width); // a plugin's 512-wide picture as the Super NES's, others as the Mega Drive's
         int Hw = md ? w : Ppu.Width * 2, Hh = md ? FrontFrame.HdRows(h) : Ppu.Height * 2, N = Hw * Hh;
         if (_hdTmp.Length != N) _hdTmp = new uint[N];
         if (md) FrontFrame.CopyWide(src, w, h, _hdTmp);

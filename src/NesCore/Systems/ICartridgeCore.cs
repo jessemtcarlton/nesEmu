@@ -28,6 +28,7 @@ public static class CartridgeSaves
     public static void CheckImport(ICartridgeCore core, int length)
     {
         ArgumentNullException.ThrowIfNull(core);
+        if (core is PluginConsoleCore plugin) { plugin.CheckSaveSize(length); return; } // the plugin platform's own sizes
         int need = core.BatteryRam?.Length ?? 0;
         switch (core.System)
         {

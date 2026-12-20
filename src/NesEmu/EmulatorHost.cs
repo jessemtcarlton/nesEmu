@@ -171,6 +171,7 @@ public sealed partial class EmulatorHost : IDisposable
     public void LoadRom(string path, string? patchPath = null)
     {
         var system = RomFiles.Detect(path);
+        if (Platforms.Find(system) is { IsBuiltIn: false } plugin) { LoadPluginGame(plugin, path, patchPath); return; } // EmulatorHost.Plugins.cs
         if (system != ConsoleSystem.Nes) { LoadCartridgeGame(system, path, patchPath); return; } // EmulatorHost.System.cs
         Cartridge cart;
         lock (EmuLock)
@@ -319,6 +320,11 @@ public sealed partial class EmulatorHost : IDisposable
                     }
                 }
             }
+            catch (PluginFaultException ex)
+            {
+                StopFaultedPlugin(ex.Message); // a plugin platform failed: its game stops, the app carries on (EmulatorHost.Plugins.cs)
+                continue;
+            }
             catch (Exception ex)
             {
                 Paused = true;
@@ -407,6 +413,7 @@ public sealed partial class EmulatorHost : IDisposable
         StopPresentThread();
         DisconnectNetplay();
         lock (EmuLock) { StopMovieLocked(); SaveBattery(); AttachHdPackLocked(null); }
+        if (stopped) DisposePluginCores();
         if (stopped) _audio?.Dispose();
         if (_timerPeriod) { _timerPeriod = false; _ = timeEndPeriod(1); }
     }

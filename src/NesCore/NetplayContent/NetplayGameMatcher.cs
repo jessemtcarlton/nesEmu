@@ -63,6 +63,7 @@ public static class NetplayGameMatcher
         {
             ConsoleSystem.Nes => size == offer.ContentSize || size == offer.ContentSize + 16 || size == offer.ContentSize + 16 + 512,
             ConsoleSystem.SuperNes => size == offer.ContentSize || size == offer.ContentSize + 512, // with or without a copier header
+            _ when Platforms.Find(offer.System)?.Info is { } p => size == offer.ContentSize || size == offer.ContentSize + p.ContentHeaderBytes,
             _ => size == offer.ContentSize,
         };
 

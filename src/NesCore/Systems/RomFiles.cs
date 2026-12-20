@@ -41,6 +41,7 @@ public static class RomFiles
         ConsoleSystem.GameGear => GameGearExtensions,
         ConsoleSystem.MegaDrive => MegaDriveFileExtensions,
         ConsoleSystem.Sega32X => Sega32XFileExtensions,
+        _ when Platforms.Find(system) is { IsBuiltIn: false } p => p.Extensions,
         _ => NesExtensions,
     };
 
@@ -61,6 +62,7 @@ public static class RomFiles
         foreach (var e in MegaDriveExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.MegaDrive;
         foreach (var e in Sega32XExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Sega32X;
         foreach (var e in NesExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Nes;
+        if (Platforms.SystemOfName(fileName) is { } plugin) return plugin; // a plugin platform's own extension (docs/PLUGINS.md)
         return null;
     }
 
@@ -102,7 +104,8 @@ public static class RomFiles
 
     /// <summary>The battery save file extension of a system: ".srm" for the Super NES (the name its other emulators use), ".sav"
     /// for the rest.</summary>
-    public static string BatteryExtension(ConsoleSystem s) => s == ConsoleSystem.SuperNes ? ".srm" : ".sav";
+    public static string BatteryExtension(ConsoleSystem s) =>
+        s == ConsoleSystem.SuperNes ? ".srm" : Platforms.Find(s)?.Info?.Saves.Extension is { Length: > 1 } x ? x : ".sav";
 
     /// <summary>Bytes <see cref="SystemOfContent"/> wants to see (a Super NES header with a copier header in front).</summary>
     public const int ContentProbeBytes = 0x10200;
@@ -163,7 +166,7 @@ public static class RomFiles
             {
                 var head = new byte[(int)Math.Min(fs.Length, ContentProbeBytes)];
                 fs.ReadExactly(head);
-                return SystemOfContent(head, fs.Length) ?? ConsoleSystem.Nes;
+                return SystemOfContent(head, fs.Length) ?? Platforms.Probe(head, path, fs.Length) ?? ConsoleSystem.Nes;
             }
             return DetectZip(fs);
         }
@@ -180,7 +183,7 @@ public static class RomFiles
             catch (InvalidDataException) { return ConsoleSystem.Nes; }
         }
         if (SystemOfName(fileName) is { } s) return Refine(s, data, data.Length);
-        return SystemOfContent(data, data.Length) ?? ConsoleSystem.Nes;
+        return SystemOfContent(data, data.Length) ?? Platforms.Probe(data, fileName, data.Length) ?? ConsoleSystem.Nes;
     }
 
     /// <summary>A Mega Drive name on a Master System game (Phantasy Star's Japanese re-release: a Mega Drive cartridge that runs
@@ -215,7 +218,7 @@ public static class RomFiles
         var head = new byte[(int)Math.Min(largest.Length, ContentProbeBytes)];
         int n = 0;
         for (int r; n < head.Length && (r = es.Read(head, n, head.Length - n)) > 0;) n += r;
-        return SystemOfContent(head.AsSpan(0, n), largest.Length) ?? ConsoleSystem.Nes;
+        return SystemOfContent(head.AsSpan(0, n), largest.Length) ?? Platforms.Probe(head.AsSpan(0, n), largest.Name, largest.Length) ?? ConsoleSystem.Nes;
     }
 
     public static bool IsZip(ReadOnlySpan<byte> data) => data.Length >= 4 && data[0] == 'P' && data[1] == 'K' && data[2] == 3 && data[3] == 4;

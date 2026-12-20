@@ -55,6 +55,11 @@ public sealed partial class EmulatorHost
         string? eph = load.Ephemeral
             ? (o.Title.Length > 0 ? o.Title : Path.GetFileNameWithoutExtension(o.FileName)) + (load.Received ? " (from the netplay host)" : " (patched for this session)")
             : again ? EphemeralName : null;
+        if (Platforms.Find(o.System) is { IsBuiltIn: false } plugin)
+        {
+            InstallPlugin(plugin, load.Image, o.FileName, path, patchPath, eph, null); // settings marked per game and the BIOS must match the host's (docs/PLUGINS.md)
+            return _core;
+        }
         if (RomFiles.IsGameBoy(o.System))
         {
             // the host's hardware (Color or not), no boot ROM: the start state comes from the host anyway
