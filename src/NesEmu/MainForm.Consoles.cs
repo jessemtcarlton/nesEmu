@@ -209,6 +209,64 @@ public sealed partial class MainForm
         return menu;
     }
 
+    /// <summary>Emulation &gt; 32X: which boot ROMs run the games (BeamRacer's own, or the user's three files). The 32X's other
+    /// settings are the Mega Drive's.</summary>
+    ToolStripMenuItem Build32XMenu()
+    {
+        var menu = new ToolStripMenuItem("&32X");
+        var bios = new ToolStripMenuItem("&BIOS");
+        var choices = new List<(MdCore.MarsBiosMode Mode, ToolStripMenuItem Item)>();
+        foreach (var (text, mode) in new[] {
+            ("&Automatic (the original files if found, else built-in)", MdCore.MarsBiosMode.Auto),
+            ("B&uilt-in (BeamRacer's own)", MdCore.MarsBiosMode.BuiltIn),
+            ("&Original files only", MdCore.MarsBiosMode.Original) })
+        {
+            var m = mode;
+            var it = new ToolStripMenuItem(text, null, (_, _) => SetMarsBios(m));
+            choices.Add((m, it));
+            bios.DropDownItems.Add(it);
+        }
+        bios.DropDownItems.Add(new ToolStripSeparator());
+        bios.DropDownItems.Add(new ToolStripMenuItem("&Set the 32X BIOS files...", null, (_, _) => LocateMarsBios(false)));
+        bios.DropDownOpening += (_, _) => { foreach (var (m, it) in choices) it.Checked = m == MdCore.MarsBiosFile.Mode; };
+        menu.DropDownItems.Add(bios);
+        return menu;
+    }
+
+    /// <summary>Chooses the 32X boot ROMs; a running 32X game restarts with them.</summary>
+    void SetMarsBios(MdCore.MarsBiosMode mode)
+    {
+        MdCore.MarsBiosFile.Mode = mode;
+        _settings.MarsBios = (int)mode;
+        _settings.Save();
+        if (Host.RunningSystem == NesCore.Systems.ConsoleSystem.Sega32X && Host.ApplyConsoleSettings()) UpdateSystemUi();
+    }
+
+    /// <summary>Asks for the 32X BIOS files and keeps copies in the settings folder. <paramref name="required"/>: asked because
+    /// "Original files only" found none (says so first). True when all three are there afterwards.</summary>
+    bool LocateMarsBios(bool required)
+    {
+        if (required && MessageBox.Show(this,
+                "The 32X BIOS is set to \"Original files only\", and the three files (32X_G_BIOS.BIN, 32X_M_BIOS.BIN, 32X_S_BIOS.BIN) were not found.\n\n" +
+                "Place them next to BeamRacer.exe, next to the game, or select them now. They will be copied to:\n" + EmulatorHost.DataDir +
+                "\n\nTo use BeamRacer's built-in BIOS instead, choose Emulation > 32X > BIOS > Built-in.\n\nSelect the BIOS files now?",
+                "BeamRacer - 32X BIOS required", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            return false;
+        using var dlg = new OpenFileDialog { Title = "Locate the 32X BIOS files (select all three)", Multiselect = true, Filter = "32X BIOS (*.bin;*.rom)|*.bin;*.rom|All files (*.*)|*.*" };
+        if (dlg.ShowDialog(this) != DialogResult.OK) return false;
+        try
+        {
+            bool all = EmulatorHost.InstallMarsBios(dlg.FileNames);
+            _statusLabel.Text = all ? "32X BIOS set: " + EmulatorHost.DataDir : "32X BIOS: some of the three files are still missing";
+            return all;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            MessageBox.Show(this, ex.Message, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return false;
+        }
+    }
+
     /// <summary>Chooses the GBA BIOS; a running GBA game restarts with it.</summary>
     void SetGbaBios(GbaBiosMode mode)
     {

@@ -268,14 +268,14 @@ public sealed partial class EmulatorHost : IDisposable
             if (np != null)
             {
                 // netplay: predicts / rolls back as needed (takes the emulation lock itself); stalls when too far ahead of the others
-                _input.Apply(Sampler, Nes.InputConfig, MouseButton, _core.System);
+                _input.Apply(Sampler, Nes.InputConfig, MouseButton, ConsoleSystems.InputFamily(_core.System));
                 var st = np.BeginFrame(ForCore(Sampler.Sample()), out netInput);
                 if (st == NetStep.Closed) { DisconnectNetplay(); continue; }
                 if (st == NetStep.Stall) { _audio?.Pump(); next = sw.ElapsedTicks; continue; }
             }
             try
             {
-                _input.Apply(Sampler, Nes.InputConfig, MouseButton, _core.System);
+                _input.Apply(Sampler, Nes.InputConfig, MouseButton, ConsoleSystems.InputFamily(_core.System));
                 _input.ApplyVs(Nes.Vs);
                 lock (EmuLock)
                 {

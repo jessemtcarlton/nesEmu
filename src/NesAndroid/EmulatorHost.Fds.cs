@@ -16,6 +16,20 @@ public sealed unsafe partial class EmulatorHost
     {
         try { if (File.Exists(BiosFile)) FdsBios.Override = FdsBios.Extract(File.ReadAllBytes(BiosFile)); } catch { }
         if (!GbaCore.GbaBiosFile.SearchDirs.Contains(_saveDir)) GbaCore.GbaBiosFile.SearchDirs.Add(_saveDir); // gba_bios.bin, kept like the FDS BIOS
+        if (!MdCore.MarsBiosFile.SearchDirs.Contains(_saveDir)) MdCore.MarsBiosFile.SearchDirs.Add(_saveDir); // the 32X's three files
+    }
+
+    /// <summary>All three 32X BIOS files were imported.</summary>
+    public bool HasMarsBios => MdCore.MarsBios.FileNames.All(n => File.Exists(System.IO.Path.Combine(_saveDir, n)));
+
+    /// <summary>Stores one of the 32X BIOS files picked by the user, named by its size (256 bytes: the 68000's, 2 KB: the master
+    /// SH-2's, 1 KB: the slave's). Throws for any other size.</summary>
+    public void SetMarsBiosPart(byte[] data)
+    {
+        int i = data.Length switch { MdCore.MarsBios.VectorSize => 0, MdCore.MarsBios.MasterSize => 1, MdCore.MarsBios.SlaveSize => 2, _ => -1 };
+        if (i < 0) throw new InvalidDataException("That file is not a 32X BIOS file (256 bytes, 2 KB or 1 KB).");
+        Directory.CreateDirectory(_saveDir);
+        File.WriteAllBytes(System.IO.Path.Combine(_saveDir, MdCore.MarsBios.FileNames[i]), data);
     }
 
     string GbaBiosPath => System.IO.Path.Combine(_saveDir, "gba_bios.bin");

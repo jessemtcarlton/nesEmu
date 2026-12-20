@@ -481,7 +481,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     PortInput FillSampler()
     {
         var s = Sampler;
-        if (_core.System is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive)
+        if (_core.System is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X)
         {
             // the core's own frame bytes (ForCore): Super NES and Mega Drive pads 1-2 in bytes 0-1 / 2-3, the GBA's pad in bytes 0-1
             int p1 = _input.Combined, p2 = SnesActive || MdActive ? _input.Pad2 : 0;

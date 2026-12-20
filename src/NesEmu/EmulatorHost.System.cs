@@ -73,7 +73,7 @@ public sealed partial class EmulatorHost
     public bool GbaActive => ReferenceEquals(_core, Gba);
     /// <summary>An SG-1000, Master System or Game Gear game is running.</summary>
     public bool SmsActive => ReferenceEquals(_core, Sms);
-    /// <summary>A Mega Drive game is running.</summary>
+    /// <summary>A Mega Drive or 32X game is running (the 32X is the Mega Drive core with its add-on).</summary>
     public bool MdActive => ReferenceEquals(_core, Md);
     /// <summary>The running console.</summary>
     public ConsoleSystem RunningSystem => _core.System;
@@ -87,7 +87,7 @@ public sealed partial class EmulatorHost
         {
             if (NesActive) return (Ppu.Width, Ppu.Height);
             var c = _core;
-            if (c.System != ConsoleSystem.SuperNes && c.System != ConsoleSystem.MegaDrive) return (c.FrameWidth, c.FrameHeight);
+            if (c.System != ConsoleSystem.SuperNes && !RomFiles.IsMegaDriveFamily(c.System)) return (c.FrameWidth, c.FrameHeight);
             int h = c.FrameHeight;
             return (Ppu.Width, h > Ppu.Height ? h / 2 : h);
         }
@@ -137,7 +137,7 @@ public sealed partial class EmulatorHost
             else HdValid = false;
             return;
         }
-        if (c.System == ConsoleSystem.MegaDrive)
+        if (RomFiles.IsMegaDriveFamily(c.System))
         {
             // the front holds the picture at 256 wide (filters, thumbnails, recordings); a 320-wide or double-resolution one is
             // shown sharp through the HD path at its own resolution (320 texels across 256 front pixels)
@@ -225,6 +225,7 @@ public sealed partial class EmulatorHost
                 InstallSms(file.Image, system, Path.GetFileName(path), path, patchPath, null, file.PatchStatus);
                 break;
             case ConsoleSystem.MegaDrive:
+            case ConsoleSystem.Sega32X:
                 InstallMd(file.Image, Path.GetFileName(path), path, patchPath, null, file.PatchStatus);
                 break;
             default:
@@ -266,6 +267,7 @@ public sealed partial class EmulatorHost
             Md.RegionOverride = region;
             Md.LowPass = MdLowPassSetting;
             Md.Ym.Ladder = MdLadderSetting;
+            Md.MarsBiosOverride = null; // the 32X's boot ROMs by the BIOS setting (MarsBiosFile.Mode)
             Md.Load(image, regionName);
             Md.SixButton[0] = Md.SixButton[1] = six;
         }, image, path, patchPath, ephemeralName, patchStatus);

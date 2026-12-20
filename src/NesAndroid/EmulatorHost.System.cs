@@ -83,7 +83,7 @@ public sealed unsafe partial class EmulatorHost
         {
             if (NesActive) return (Ppu.Width, Ppu.Height);
             var c = _core;
-            if (c.System != ConsoleSystem.SuperNes && c.System != ConsoleSystem.MegaDrive) return (c.FrameWidth, c.FrameHeight);
+            if (c.System != ConsoleSystem.SuperNes && !RomFiles.IsMegaDriveFamily(c.System)) return (c.FrameWidth, c.FrameHeight);
             int h = c.FrameHeight;
             return (Ppu.Width, h > Ppu.Height ? h / 2 : h);
         }
@@ -169,6 +169,7 @@ public sealed unsafe partial class EmulatorHost
                 break;
             }
             case ConsoleSystem.MegaDrive:
+            case ConsoleSystem.Sega32X:
             {
                 var region = MdRegionSetting;
                 bool six = MdSixButtonSetting;
@@ -179,6 +180,7 @@ public sealed unsafe partial class EmulatorHost
                 load = () =>
                 {
                     Md.RegionOverride = region; Md.LowPass = MdLowPassSetting; Md.Ym.Ladder = MdLadderSetting;
+                    Md.MarsBiosOverride = null; // the 32X's boot ROMs by the BIOS setting (MarsBiosFile.Mode)
                     Md.Load(md, regionName);
                     Md.SixButton[0] = Md.SixButton[1] = six;
                 };

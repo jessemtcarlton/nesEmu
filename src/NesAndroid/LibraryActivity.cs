@@ -309,7 +309,7 @@ public class LibraryActivity : Activity
         _systems.Visibility = ViewStates.Visible;
         _systemRow.AddView(Chip("All systems", _system == null, () => { _system = null; Rebuild(); }));
         foreach (var s in new[] { ConsoleSystem.Nes, ConsoleSystem.GameBoy, ConsoleSystem.GameBoyColor, ConsoleSystem.SuperNes, ConsoleSystem.GameBoyAdvance,
-            ConsoleSystem.Sg1000, ConsoleSystem.MasterSystem, ConsoleSystem.GameGear, ConsoleSystem.MegaDrive })
+            ConsoleSystem.Sg1000, ConsoleSystem.MasterSystem, ConsoleSystem.GameGear, ConsoleSystem.MegaDrive, ConsoleSystem.Sega32X })
         {
             var sys = s;
             _systemRow.AddView(Chip(ConsoleSystems.Name(s) + " " + counts.GetValueOrDefault(s), _system == s, () => { _system = sys; Rebuild(); }));

@@ -116,7 +116,7 @@ public sealed partial class EmulatorHost
         ArgumentNullException.ThrowIfNull(movie);
         IConsoleCore core = MakeRenderCore(movie);
         var (w, h) = (core.FrameWidth, core.FrameHeight);
-        if (core.System is ConsoleSystem.SuperNes or ConsoleSystem.MegaDrive) (w, h) = (Ppu.Width, h > Ppu.Height ? h / 2 : h); // hi-res / 320-wide frames: at 256
+        if (core.System is ConsoleSystem.SuperNes or ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X) (w, h) = (Ppu.Width, h > Ppu.Height ? h / 2 : h); // hi-res / 320-wide frames: at 256
         var rec = new VideoRecorder(new MfVideoWriter(path), options, display, VideoTiming.ExactFrameRate(core), core.SampleRate, w, h)
             { System = core.System, AudioChannels = core.AudioChannels };
         rec.Start();
@@ -181,8 +181,10 @@ public sealed partial class EmulatorHost
                     m.Load(image, SmsCore.SegaInput.ModelOf(running));
                     return m;
                 case ConsoleSystem.MegaDrive:
-                    var md = new MdCore.Md { SampleRate = 48000, RegionOverride = mdRegion };
-                    md.Load(image);
+                case ConsoleSystem.Sega32X:
+                    // a 32X game runs on the running game's boot ROMs (they are not in the state)
+                    var md = new MdCore.Md { SampleRate = 48000, RegionOverride = mdRegion, MarsBiosOverride = Md.Mars?.Bios };
+                    md.Load(image, running == ConsoleSystem.Sega32X ? "game.32x" : null);
                     md.SixButton[0] = md.SixButton[1] = mdSix;
                     return md;
             }
