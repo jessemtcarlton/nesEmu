@@ -149,6 +149,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "z80test" => Z80Test.Run(args),
     "mos6502test" => Mos6502Test.Run(args),
     "vic6560test" => Vic6560Test.Run(args),
+    "sidtest" => SidTest.Run(args),
     "ym2612test" => Ym2612Test.Run(args),
     "m68ktest" => M68kTest.Run(args),
     "mdtest" => MdTest.Run(args),
