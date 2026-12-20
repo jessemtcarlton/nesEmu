@@ -226,9 +226,27 @@ public sealed class InputSettings
         _ => NesRows,
     };
 
-    /// <summary>A button's name on a console's own pad ("A" for <see cref="GameAction.SnesA"/> on the Super NES).</summary>
-    public static string ActionLabel(int a, ConsoleSystem system) =>
-        system == ConsoleSystem.SuperNes && a is >= (int)GameAction.SnesA and <= (int)GameAction.SnesY ? ActionNames[a][^1..] : ActionNames[a];
+    /// <summary>A button's name on a console's own pad ("A" for <see cref="GameAction.SnesA"/> on the Super NES). The Sega 8-bit
+    /// consoles read the NES buttons: B is button 1, A button 2, Start (and Select) the Master System's Pause or the Game Gear's
+    /// Start (SmsCore.SegaInput).</summary>
+    public static string ActionLabel(int a, ConsoleSystem system)
+    {
+        if (system == ConsoleSystem.SuperNes && a is >= (int)GameAction.SnesA and <= (int)GameAction.SnesY) return ActionNames[a][^1..];
+        if (RomFiles.IsSega8(system))
+        {
+            string start = system == ConsoleSystem.GameGear ? "Start" : "Pause";
+            switch (a)
+            {
+                case (int)GameAction.A: return "2";
+                case (int)GameAction.B: return "1";
+                case (int)GameAction.TurboA: return "Turbo 2";
+                case (int)GameAction.TurboB: return "Turbo 1";
+                case (int)GameAction.Start: return start;
+                case (int)GameAction.Select: return start + " (second key)";
+            }
+        }
+        return ActionNames[a];
+    }
 
     /// <summary>Consoles reading a button (bit 0 the NES and Game Boy, 1 the Super NES, 2 the GBA).</summary>
     static int ConsolesOf(int a) => a switch

@@ -81,6 +81,13 @@ public sealed class TouchControlsView : View
     bool Snes => _console == ConsoleSystem.SuperNes;
     bool Shoulders => _console is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance;
     bool Turbo => ShowTurbo && !Shoulders;
+    /// <summary>The Sega 8-bit consoles use the NES buttons under their own names: B = 1, A = 2, Start and Select = Pause (Start on
+    /// the Game Gear; SmsCore.SegaInput).</summary>
+    bool Sega => RomFiles.IsSega8(_console);
+    string LabelA => Sega ? "2" : "A";
+    string LabelB => Sega ? "1" : "B";
+    string LabelStart => Sega ? _console == ConsoleSystem.GameGear ? "START" : "PAUSE" : "START";
+    string LabelSelect => Sega ? LabelStart : "SELECT";
     Action? _clearAim, _releasePaddleButton;
     int _pdId = -1; float _pdX; long _pdT; bool _pdMoved;
     public delegate bool NesMapper(double x, double y, out int nx, out int ny);
@@ -220,20 +227,20 @@ public sealed class TouchControlsView : View
         }
         else
         {
-            Round(canvas, _ax, _ay, _br, (_mask & Controller.A) != 0, "A");
-            Round(canvas, _bx, _by, _br, (_mask & Controller.B) != 0, "B");
+            Round(canvas, _ax, _ay, _br, (_mask & Controller.A) != 0, LabelA);
+            Round(canvas, _bx, _by, _br, (_mask & Controller.B) != 0, LabelB);
         }
         if (Shoulders)
         {
             Pill(canvas, _lx, _ly, (_mask & LBit) != 0, "L");
             Pill(canvas, _rsx, _rsy, (_mask & RBit) != 0, "R");
         }
-        Pill(canvas, _selX, _selY, (_mask & Controller.Select) != 0, "SELECT");
-        Pill(canvas, _staX, _staY, (_mask & Controller.Start) != 0, "START");
+        Pill(canvas, _selX, _selY, (_mask & Controller.Select) != 0, LabelSelect);
+        Pill(canvas, _staX, _staY, (_mask & Controller.Start) != 0, LabelStart);
         if (Turbo)
         {
-            Round(canvas, _tax, _tay, _tr, (_mask & TurboABit) != 0, "tA");
-            Round(canvas, _tbx, _tby, _tr, (_mask & TurboBBit) != 0, "tB");
+            Round(canvas, _tax, _tay, _tr, (_mask & TurboABit) != 0, "t" + LabelA);
+            Round(canvas, _tbx, _tby, _tr, (_mask & TurboBBit) != 0, "t" + LabelB);
         }
         DrawCommon(canvas);
     }

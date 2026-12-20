@@ -28,10 +28,16 @@ public class ControllerSetupActivity : Activity
     int _player;
     bool _kbProfile;
     /// <summary>The console whose buttons the Buttons tab and the live view show (starts at the running one's).</summary>
-    NesCore.Systems.ConsoleSystem _console = GamepadInput.Ready && GamepadInput.Router.System is NesCore.Systems.ConsoleSystem.SuperNes or NesCore.Systems.ConsoleSystem.GameBoyAdvance
-        ? GamepadInput.Router.System : NesCore.Systems.ConsoleSystem.Nes;
+    NesCore.Systems.ConsoleSystem _console = !GamepadInput.Ready ? NesCore.Systems.ConsoleSystem.Nes : GamepadInput.Router.System switch
+    {
+        NesCore.Systems.ConsoleSystem.SuperNes or NesCore.Systems.ConsoleSystem.GameBoyAdvance or NesCore.Systems.ConsoleSystem.GameGear => GamepadInput.Router.System,
+        NesCore.Systems.ConsoleSystem.MasterSystem or NesCore.Systems.ConsoleSystem.Sg1000 => NesCore.Systems.ConsoleSystem.MasterSystem,
+        _ => NesCore.Systems.ConsoleSystem.Nes,
+    };
+    /// <summary>The Master System and Game Gear rows are the NES's (SmsCore.SegaInput) under the Sega pads' names.</summary>
     static readonly (NesCore.Systems.ConsoleSystem System, string Name)[] Consoles =
-        [(NesCore.Systems.ConsoleSystem.Nes, "NES / Game Boy"), (NesCore.Systems.ConsoleSystem.SuperNes, "Super NES"), (NesCore.Systems.ConsoleSystem.GameBoyAdvance, "GBA")];
+        [(NesCore.Systems.ConsoleSystem.Nes, "NES / Game Boy"), (NesCore.Systems.ConsoleSystem.SuperNes, "Super NES"), (NesCore.Systems.ConsoleSystem.GameBoyAdvance, "GBA"),
+         (NesCore.Systems.ConsoleSystem.MasterSystem, "Master System"), (NesCore.Systems.ConsoleSystem.GameGear, "Game Gear")];
     Mode _mode;
     int _detectPlayer, _capAction, _capSlot;
     bool _capHot;
