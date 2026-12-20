@@ -2,7 +2,7 @@
 # Downloads the public Mega Drive / 68000 test data that `NesTest m68ktest` (and the Mega Drive tests) run into
 # <testroms dir>/md (default ./testroms/md). Sources and licences: testroms/md/README.md. Nothing here is committed; the
 # JSON tests are read by the test runner.
-# Needs curl.
+# Needs curl and unzip.
 #   scripts/fetch-md-testroms.sh [testroms dir] [--no-singlestep]
 #   (--no-singlestep skips the 68000 single-step tests, about 0.3 GB, already gzipped upstream)
 set -euo pipefail
@@ -26,7 +26,9 @@ if [ "$skipss" = 0 ]; then
   done < "$tmp/names.txt"
 fi
 
-# Mega Drive test ROMs
-# (placeholder: the Mega Drive core's test ROMs are added here)
+# 240p Test Suite 1.21 for the Mega Drive / Genesis (Artemio Urbina, GPL-2.0; the SourceForge release of the program as built
+# by its author): run by mdtest, coretest and the desktop selftest
+get "https://sourceforge.net/projects/testsuite240p/files/OldFiles/Sega_Genesis-MegaDrive-SegaCD_MegaCD/240pSuite-GenesisMD-1.21.zip/download" "$tmp/240p.zip"
+rm -rf "$T/240p"; mkdir -p "$T/240p"; unzip -qo "$tmp/240p.zip" -d "$T/240p"
 
 echo "done: $T"
