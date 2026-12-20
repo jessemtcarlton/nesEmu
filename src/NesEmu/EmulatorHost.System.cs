@@ -155,7 +155,8 @@ public sealed partial class EmulatorHost
     void ApplyCoreInput(in PortInput p)
     {
         if (NesActive) { Nes.ApplyInput(p); return; }
-        var f = ForCore(p).ToFrame();
+        // the callers pass frames ForCore has made; the Sega conversion (NES pad bits to the Sega pad's) must not run twice
+        var f = (SmsActive ? p : ForCore(p)).ToFrame();
         InputDisplay.NoteApplied(f); // the NES keeps its own (Nes.LastInput)
         _core.ApplyInput(f);
     }

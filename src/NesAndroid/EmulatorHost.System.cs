@@ -108,7 +108,8 @@ public sealed unsafe partial class EmulatorHost
     void ApplyCoreInput(in PortInput p)
     {
         if (NesActive) { Nes.ApplyInput(p); return; }
-        var f = ForCore(p).ToFrame();
+        // the callers pass frames ForCore has made; the Sega conversion (NES pad bits to the Sega pad's) must not run twice
+        var f = (SmsActive ? p : ForCore(p)).ToFrame();
         InputDisplay.NoteApplied(f); // the NES keeps its own (Nes.LastInput)
         _core.ApplyInput(f);
     }
@@ -247,6 +248,8 @@ public sealed unsafe partial class EmulatorHost
             return;
         }
         _hdValid = false;
+        // a Master System game can switch between 192, 224 and 240 lines: the display follows the picture's size
+        if (SmsActive && (Display.SourceWidth != w || Display.SourceHeight != h)) ApplyDisplay(UserDisplay);
         for (int y = 0; y <= h && y < H; y++)
         {
             int sy = Math.Min(y, h - 1);

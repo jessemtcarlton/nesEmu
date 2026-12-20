@@ -126,6 +126,9 @@ public sealed partial class Sms : IZ80Bus
         else Vdp.Cram = new byte[64];
         Array.Fill(_cartRam, (byte)0);
         _cartRamUsed = false;
+        // the picture's size from the start (the hosts size the window and the display for it on load, before a frame is run)
+        Array.Clear(FrameBuffer);
+        (FrameWidth, FrameHeight) = model == SmsModel.GameGear ? (160, 144) : (256, 192);
         PowerOn();
     }
 
