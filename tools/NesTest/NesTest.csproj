@@ -16,6 +16,9 @@
     <Compile Include="..\..\src\NesEmu\LibrarySettings.cs" Link="NesEmu\LibrarySettings.cs" />
     <Compile Include="..\..\src\NesEmu\GbSensorSettings.cs" Link="NesEmu\GbSensorSettings.cs" />
     <Compile Include="..\..\src\NesEmu\InputMap.cs" Link="NesEmu\InputMap.cs" />
+    <!-- the desktop plugin loader and its trust settings (plugintest: discovery, version checks, load contexts) -->
+    <Compile Include="..\..\src\NesEmu\PluginLoader.cs" Link="NesEmu\PluginLoader.cs" />
+    <Compile Include="..\..\src\NesEmu\PluginTrustSettings.cs" Link="NesEmu\PluginTrustSettings.cs" />
     <!-- PlayStation pad reports, button names and the motion to tilt adapter (playstationtest) -->
     <Compile Include="..\..\src\NesEmu\PadLabels.cs" Link="NesEmu\PadLabels.cs" />
     <Compile Include="..\..\src\NesEmu\PlayStationReports.cs" Link="NesEmu\PlayStationReports.cs" />

@@ -303,8 +303,24 @@ public sealed class InputMap
             NesButton.Select => system == ConsoleSystem.GameGear ? "Start (second key)" : "Pause (second key)",
             _ => ButtonName(b),
         },
+        _ when Platforms.Find(system) is { IsBuiltIn: false } p => PluginLabel(p, b) ?? ButtonName(b),
         _ => ButtonName(b),
     };
+
+    /// <summary>A plugin platform's own name for the button a row plays (player 1's port), or null when none has that role.</summary>
+    static string? PluginLabel(PlatformEntry p, NesButton b)
+    {
+        int role = b switch
+        {
+            NesButton.Up => 1, NesButton.Down => 2, NesButton.Left => 3, NesButton.Right => 4,
+            NesButton.A or NesButton.SnesA => 5, NesButton.B or NesButton.SnesB => 6, NesButton.SnesX => 7, NesButton.SnesY => 8,
+            NesButton.L => 9, NesButton.R => 10, NesButton.Select => 11, NesButton.Start => 12, _ => 0,
+        };
+        if (role == 0 || p.Info is not { } info || info.Input.Ports.Count == 0) return null;
+        foreach (var btn in info.Input.Ports[0].Buttons)
+            if ((int)btn.Role == role) return btn.Name;
+        return null;
+    }
 
     static readonly NesButton[] NesRows = [NesButton.Up, NesButton.Down, NesButton.Left, NesButton.Right, NesButton.A, NesButton.B, NesButton.Select, NesButton.Start, NesButton.TurboA, NesButton.TurboB];
     static readonly NesButton[] SnesRows = [NesButton.Up, NesButton.Down, NesButton.Left, NesButton.Right, NesButton.SnesA, NesButton.SnesB, NesButton.SnesX, NesButton.SnesY, NesButton.L, NesButton.R, NesButton.Select, NesButton.Start];
@@ -321,6 +337,7 @@ public sealed class InputMap
         ConsoleSystem.SuperNes => SnesRows,
         ConsoleSystem.GameBoyAdvance => GbaRows,
         ConsoleSystem.MegaDrive => MdRows,
+        _ when Platforms.Find(system) is { IsBuiltIn: false } p => p.FourFaceButtons ? SnesRows : GbaRows, // a plugin platform: by the roles it declared
         _ => NesRows,
     };
 
@@ -695,7 +712,7 @@ public sealed class InputResolver
     public int Resolve(int player, KeyReader? keys, ulong padElems, bool powerPad, ConsoleSystem system = ConsoleSystem.Nes)
     {
         int rows = ResolveRows(player, keys, padElems, powerPad, system), r = 0;
-        var map = system switch { ConsoleSystem.SuperNes => SnesBits, ConsoleSystem.GameBoyAdvance => GbaBits, ConsoleSystem.MegaDrive => MdBits, _ => NesBits };
+        var map = system switch { ConsoleSystem.SuperNes => SnesBits, ConsoleSystem.GameBoyAdvance => GbaBits, ConsoleSystem.MegaDrive => MdBits, _ when Platforms.IsPlugin(system) => PluginBits, _ => NesBits };
         for (int b = 0; b < map.Length; b++) if ((rows >> b & 1) != 0) r |= map[b];
         return r;
     }
@@ -705,6 +722,9 @@ public sealed class InputResolver
     static readonly int[] SnesBits = [1 << 4, 1 << 5, 1 << 6, 1 << 7, 0, 0, 1 << 2, 1 << 3, 0, 0, 1 << 8, 1 << 0, 1 << 9, 1 << 1, 1 << 10, 1 << 11];
     // the Mega Drive pad's bits (MdCore.Md.Button*: Up Down Left Right A B C Start X Y Z Mode)
     static readonly int[] MdBits = [1, 2, 4, 8, 0, 0, 0x800, 0x80, 0, 0, 0x40, 0x20, 0x200, 0x10, 0x100, 0x400];
+    // plugin platforms: the standard controller's bits (bit n = StandardButton n + 1: Up Down Left Right A B X Y L R Select Start),
+    // put on the plugin's own buttons by EmulatorHost.PluginFrame; NES A / B and the diamond's A / B are the same roles
+    static readonly int[] PluginBits = [1, 2, 4, 8, 0x10, 0x20, 0x400, 0x800, 0, 0, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200];
     // the rows each console reads, as masks (bit n = NesButton n): resolving allocates nothing
     static readonly int NesUse = RowMask(ConsoleSystem.Nes), SnesUse = RowMask(ConsoleSystem.SuperNes), GbaUse = RowMask(ConsoleSystem.GameBoyAdvance),
         MdUse = RowMask(ConsoleSystem.MegaDrive);
@@ -720,7 +740,12 @@ public sealed class InputResolver
     public int ResolveRows(int player, KeyReader? keys, ulong padElems, bool powerPad, ConsoleSystem system = ConsoleSystem.Nes)
     {
         int r = 0, nb = _buttons;
-        int use = system switch { ConsoleSystem.SuperNes => SnesUse, ConsoleSystem.GameBoyAdvance => GbaUse, ConsoleSystem.MegaDrive => MdUse, _ => NesUse };
+        int use = system switch
+        {
+            ConsoleSystem.SuperNes => SnesUse, ConsoleSystem.GameBoyAdvance => GbaUse, ConsoleSystem.MegaDrive => MdUse,
+            _ when Platforms.IsPlugin(system) && Platforms.Find(system) is { } p => p.FourFaceButtons ? SnesUse : GbaUse,
+            _ => NesUse,
+        };
         int prof = _kbProfile[player];
         if (keys != null && prof > 0)
         {
@@ -751,6 +776,7 @@ public sealed class InputResolver
         if (system == ConsoleSystem.SuperNes) return CleanPair(CleanPair(b, 1 << 4, 1 << 5), 1 << 6, 1 << 7) & 0xFFF;
         if (system == ConsoleSystem.GameBoyAdvance) return CleanPair(CleanPair(b, 1 << 6, 1 << 7), 1 << 4, 1 << 5) & 0x3FF;
         if (system == ConsoleSystem.MegaDrive) return CleanPair(CleanPair(b, 1, 2), 4, 8) & 0xFFF;
+        if (Platforms.IsPlugin(system)) return CleanPair(CleanPair(b, 1, 2), 4, 8) & 0xFFF; // the standard controller's bits
         return Clean(b);
     }
 

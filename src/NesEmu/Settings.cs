@@ -167,6 +167,10 @@ public sealed class Settings
 
     /// <summary>Game library window (folder, favourites, play history, layout), see LibraryForm.</summary>
     public LibrarySettings Library { get; set; } = new();
+    /// <summary>Plugin DLLs the user allowed, refused or switched off (docs/PLUGINS.md).</summary>
+    public PluginTrustSettings Plugins { get; set; } = new();
+    /// <summary>Plugin platforms' settings (their schemas), by platform id; per-game values too.</summary>
+    public NesCore.Systems.PluginSettings PlatformSettings { get; set; } = new();
     /// <summary>Test runs (--selftest): never write settings.json.</summary>
     [System.Text.Json.Serialization.JsonIgnore] public bool NoSave { get; set; }
 
@@ -175,6 +179,8 @@ public sealed class Settings
     public static bool Portable { get; } = File.Exists(Path.Combine(AppContext.BaseDirectory, "portable.txt"));
     /// <summary>Test runs (--selftest, --pacing) redirect all user data here so they never touch the real saves.</summary>
     public static string? TestDir { get; set; }
+    /// <summary>The folder settings.json lives in (plugins keep their data under it).</summary>
+    public static string DataFolder => Dir;
     static string Dir => TestDir ?? (Portable
         ? Path.Combine(AppContext.BaseDirectory, "UserData")
         : InstalledDir);
@@ -220,7 +226,7 @@ public sealed class Settings
         try
         {
             if (File.Exists(path))
-                { var st = JsonSerializer.Deserialize<Settings>(File.ReadAllText(path)) ?? new Settings(); st.Display ??= new(); st.Display.Normalize(); st.InputDisplay = (st.InputDisplay ?? NesCore.InputDisplayOptions.Default).Normalize(); st.Video ??= new(); st.Video.Normalize(); st.Library ??= new(); st.RecentFiles ??= new(); st.PatchedGames ??= new(); st.HdPackPaths ??= new(); return st; }
+                { var st = JsonSerializer.Deserialize<Settings>(File.ReadAllText(path)) ?? new Settings(); st.Display ??= new(); st.Display.Normalize(); st.InputDisplay = (st.InputDisplay ?? NesCore.InputDisplayOptions.Default).Normalize(); st.Video ??= new(); st.Video.Normalize(); st.Library ??= new(); st.Plugins ??= new(); st.PlatformSettings ??= new(); st.RecentFiles ??= new(); st.PatchedGames ??= new(); st.HdPackPaths ??= new(); return st; }
         }
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
         {
