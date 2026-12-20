@@ -33,6 +33,7 @@ using NesCore;
 //   NesTest pmtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n] [--jobs n]   (Pokémon Mini core)
 //   NesTest gwtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n]   (Game & Watch core)
 //   NesTest smstest [--root <dir with testroms/>] [--part roms|state] [--shots dir]; smsshot <rom|zip> <frames> <out.png> [--model sg|sms|gg]   (Sega 8-bit core)
+//   NesTest familybasictest [--part unit|real] [--cart <rom|zip>] [--tape <wav|zip>] [--seconds n] [--shots dir]   (Family BASIC keyboard and Data Recorder)
 //   NesTest coretest                                               (system-neutral services on a non-NES test core, CoreTest.cs)
 //   NesTest playstationtest                                        (DualShock 4 / DualSense reports, button names, motion to tilt)
 //   NesTest videotest [--out dir] [--rom nes] [--gbrom gb] [--frames n]; videotest check <file.mp4> [--seconds s]   (video recording, VideoTest.cs)
@@ -103,6 +104,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "ntsccal" => FilterTest.Calibrate(),
     "debugtest2" => DebugTest2.Run(args),
     "inputtest" => InputTest.Run(),
+    "familybasictest" => FamilyBasicTest.Run(args),
     "androidinputtest" => AndroidInputTest.Run(),
     "inputmaptest" => InputMapTest.Run(),
     "playstationtest" => PlayStationTest.Run(),

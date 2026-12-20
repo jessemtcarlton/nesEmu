@@ -67,7 +67,7 @@ public sealed class Settings
     /// <summary>NesCore.PortDevice per port (0 = controller, 1 = Zapper, 2 = Arkanoid, 3/4 = Power Pad side A/B).</summary>
     public int Port1 { get; set; }
     public int Port2 { get; set; }
-    /// <summary>NesCore.ExpansionDevice (0 = none, 1 = Famicom 4-player, 2 = Arkanoid Famicom).</summary>
+    /// <summary>NesCore.ExpansionDevice (0 = none, 1 = Famicom 4-player, 2 = Arkanoid Famicom, 3 = Family BASIC keyboard).</summary>
     public int Expansion { get; set; }
     public bool FourScore { get; set; }
     /// <summary>Pick the devices from the ROM header / known-title list when a ROM is loaded.</summary>

@@ -35,6 +35,8 @@ public enum Hotkey
     ToggleInputDisplayMode,
     /// <summary>The Pokémon Mini's shock sensor (hold: one shake per press).</summary>
     PokemonMiniShake,
+    /// <summary>Family BASIC keyboard mode on / off (the only hotkey that works while it is on).</summary>
+    ToggleFamilyKeyboard,
 }
 
 /// <summary>
@@ -371,6 +373,7 @@ public sealed class InputMap
         Hotkey.ToggleInputDisplay => "OSD: input display", Hotkey.ToggleRerecordCount => "OSD: rerecord count", Hotkey.ToggleMovieMode => "OSD: movie mode",
         Hotkey.RecordVideo => "Record video (start / stop)", Hotkey.ToggleInputDisplayMode => "OSD: input display text / diagram",
         Hotkey.PokemonMiniShake => "Pokémon Mini: shake (hold)",
+        Hotkey.ToggleFamilyKeyboard => "Family BASIC keyboard mode on / off",
         _ => h.ToString(),
     };
 
@@ -444,6 +447,7 @@ public sealed class InputMap
         H(Hotkey.RecordVideo, K(0x7B, Bind.ModCtrl)); // Ctrl+F12, beside the screenshot keys
         H(Hotkey.ToggleInputDisplayMode, K(0xBC, Bind.ModCtrl)); // Ctrl+comma, beside the input display's comma
         H(Hotkey.PokemonMiniShake, K('V')); // beside the Pokémon Mini's buttons on Z / X (no other key uses V)
+        H(Hotkey.ToggleFamilyKeyboard, K(0x91)); // Scroll Lock: no Family BASIC key sits there, and nothing else uses it
     }
 
     /// <summary>Player defaults: player 1 = keyboard profile 1; every player takes "any unassigned controller", which hands

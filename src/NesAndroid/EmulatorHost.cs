@@ -481,6 +481,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     PortInput FillSampler()
     {
         var s = Sampler;
+        s.FamilyKeyboard = FamilyKeyboardPlugged; // the key bytes come from the on-screen / physical keyboard (MainActivity.FamilyBasic.cs)
         if (_core.System is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.VirtualBoy)
         {
             // the core's own frame bytes (ForCore): Super NES pads 1-2 in bytes 0-1 / 2-3, the GBA's and the Virtual Boy's pad in

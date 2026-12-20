@@ -307,7 +307,7 @@ public sealed partial class MainForm : Form
             input.DropDownItems.Add(NesOnly(sub));
         }
         var exp = new ToolStripMenuItem("Expansion port (Famicom)");
-        foreach (var (e, name) in new[] { (0, "None"), (1, "Famicom 4-player adapter (players 3/4)"), (2, "Arkanoid paddle (Famicom)") })
+        foreach (var (e, name) in new[] { (0, "None"), (1, "Famicom 4-player adapter (players 3/4)"), (2, "Arkanoid paddle (Famicom)"), (3, "Family BASIC keyboard and Data Recorder") })
         {
             int ev = e;
             var it = new ToolStripMenuItem(name, null, (_, _) => { var c = Host.Nes.InputConfig; c.Expansion = (ExpansionDevice)ev; SetInputConfig(c, true); });
@@ -320,6 +320,8 @@ public sealed partial class MainForm : Form
         _autoDevices.Click += (_, _) => { _settings.AutoDevices = _autoDevices.Checked; _settings.Save(); };
         _autoDevices.Checked = _settings.AutoDevices;
         input.DropDownItems.Add(NesOnly(_autoDevices));
+        input.DropDownItems.AddRange(BuildFamilyBasicItems()); // keyboard mode, Tape (MainForm.FamilyBasic.cs)
+        input.DropDownOpening += (_, _) => RefreshKeyboardModeItem();
         input.DropDownItems.Add(new ToolStripSeparator());
         var turbo = _turboMenu;
         foreach (int hz in new[] { 30, 20, 15, 10 })
@@ -459,6 +461,7 @@ public sealed partial class MainForm : Form
             foreach (var (d, it) in _portItems[p]) it.Checked = !c.FourScore && (int)(p == 0 ? c.Port1 : c.Port2) == d;
         foreach (var (e, it) in _expItems) it.Checked = (int)c.Expansion == e;
         _fourScore.Checked = c.FourScore;
+        if (c.Expansion != ExpansionDevice.FamilyBasicKeyboard && Host.Input.KeyboardMode) SetKeyboardMode(false);
     }
 
     /// <summary>After a ROM load: auto-select devices from the header / known titles, else the user's own configuration.</summary>
@@ -469,6 +472,8 @@ public sealed partial class MainForm : Form
         var c = _settings.AutoDevices ? InputDb.Suggest(cart) : null;
         SetInputConfig(c ?? _manualConfig, false);
         if (c != null) _statusLabel.Text = "Input devices: " + c.Value;
+        if (c?.Expansion == ExpansionDevice.FamilyBasicKeyboard)
+            _statusLabel.Text = "Family BASIC keyboard plugged in: " + _inputMap.HotkeyText(Hotkey.ToggleFamilyKeyboard) + " (Input > Family BASIC keyboard mode) types on it";
     }
 
     void UpdatePauseText() => _pause.Text = Host.Paused ? "Resume" : "Pause";
@@ -482,6 +487,7 @@ public sealed partial class MainForm : Form
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
+        if (msg.Msg is 0x100 or 0x104 && HandleKeyboardModeKey(keyData)) return true; // typing on the Family BASIC keyboard
         if (HandleDisplayKey(keyData)) return true;
         if (msg.Msg is 0x100 or 0x104 && HandleHotkeyKey(keyData)) return true; // WM_KEYDOWN / WM_SYSKEYDOWN
         return base.ProcessCmdKey(ref msg, keyData);

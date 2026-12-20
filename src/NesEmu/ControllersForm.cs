@@ -74,7 +74,7 @@ public sealed class ControllersForm : Form
     InputResolver? _liveRes;
 
     static readonly string[] PortNames = { "Controller", "Zapper (mouse: left = shoot, right = shoot off-screen)", "Arkanoid paddle (mouse X, left click = button)", "Power Pad side A (keys 1-4 / Q-R / A-F)", "Power Pad side B (keys 1-4 / Q-R / A-F)" };
-    static readonly string[] ExpNames = { "None", "Famicom 4-player adapter (players 3/4)", "Arkanoid paddle (Famicom)" };
+    static readonly string[] ExpNames = { "None", "Famicom 4-player adapter (players 3/4)", "Arkanoid paddle (Famicom)", "Family BASIC keyboard and Data Recorder" };
 
     static ComboBox Combo(int x, int y, int w) => new() { Left = x, Top = y, Width = w, DropDownStyle = ComboBoxStyle.DropDownList };
 

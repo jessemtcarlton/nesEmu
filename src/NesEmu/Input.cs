@@ -45,7 +45,13 @@ public sealed class Input
         return pid == (uint)Environment.ProcessId;
     }
 
-    static KeyReader? Keys(bool active) => active ? Win32Keys.Instance : null;
+    /// <summary>Family BASIC keyboard mode (UI thread writes, emulation thread reads): the PC keyboard types on the Family BASIC
+    /// keyboard (<see cref="FamilyKeyboardKeys"/>) and drives no buttons or held hotkeys; controllers keep working.</summary>
+    public volatile bool KeyboardMode;
+    /// <summary>Keyboard mode is on and the running game has the keyboard plugged in (set by <see cref="Apply"/>).</summary>
+    volatile bool _typing;
+
+    KeyReader? Keys(bool active) => active && !_typing ? Win32Keys.Instance : null;
 
     public bool FastForwardHeld => _res.Held(Hotkey.FastForward, Keys(AppActive()), _anyPads, false);
     public bool RewindHeld => _res.Held(Hotkey.Rewind, Keys(AppActive()), _anyPads, false);
@@ -99,6 +105,8 @@ public sealed class Input
     {
         var r = _res;
         bool active = AppActive();
+        bool familyKeyboard = system == ConsoleSystem.Nes && cfg.Expansion == ExpansionDevice.FamilyBasicKeyboard;
+        _typing = familyKeyboard && KeyboardMode;
         var keys = Keys(active);
         bool powerPad = cfg.Port1 is PortDevice.PowerPadA or PortDevice.PowerPadB || cfg.Port2 is PortDevice.PowerPadA or PortDevice.PowerPadB;
         var devs = PollPads(r, active || r.Background);
@@ -129,11 +137,15 @@ public sealed class Input
         // the Pokémon Mini's shock sensor travels as the microphone flag (EmulatorHost.ForCore); the Famicom's microphone otherwise
         s.Mic = r.Held(system == ConsoleSystem.PokemonMini ? Hotkey.PokemonMiniShake : Hotkey.Microphone, keys, _anyPads, powerPad);
         int pad = 0;
-        if (active && powerPad)
+        if (active && powerPad && !_typing)
             for (int i = 0; i < 12; i++) if (Win32Keys.Instance.Down(Vk.PowerPadKeys[i])) pad |= 1 << i;
         s.PowerPad = pad;
         bool vaus = cfg.Port1 == PortDevice.Arkanoid || cfg.Port2 == PortDevice.Arkanoid || cfg.Expansion == ExpansionDevice.ArkanoidFamicom;
         s.PaddleButton = mouseButton || (vaus && (p1 & Controller.A) != 0);
+        s.FamilyKeyboard = familyKeyboard;
+        Span<int> held = stackalloc int[16];
+        int n = _typing && active ? FamilyKeyboardKeys.Held(Win32Keys.Instance, held) : 0;
+        s.SetFamilyKeys(held[..n]);
     }
 
     /// <summary>Emulation thread, after <see cref="Apply"/>: the state of the first connected controller that drives player 1

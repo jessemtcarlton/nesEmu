@@ -98,12 +98,21 @@ only from that description: the text line or controller drawing per player, a pl
 as an `OverlayFrame` cached per input state that both apps draw with the Lua overlay (so it is sharp at any size, on the GPU
 and the CPU path alike, and left out of screenshots and recordings like the HUD). Scripts reach it through `inputdisplay.*` and
 `input.layout()`. The controller setup screens draw the same pictures with each button's binding beside it (`BindingDiagram`).
+The Family BASIC keyboard (`ExpansionDevice.FamilyBasicKeyboard`, `FamilyKeyboard`) carries up to 7 held key codes in
+the frame bytes its setup leaves unused (ZapperX/Y, Paddle, PowerPad, Pad3, Pad4; `FamilyKeyboard.SetKeys` / `ReadKeys`), so
+movies and netplay carry typing unchanged. Its Data Recorder (`Nes.Tape`, `FamilyTape`) is host data like a disk image: the
+decoded WAV levels are `[NonState]`, the position, play state and tape CRC are state (another tape reads silence); netplay
+doesn't send the tape (both apps refuse the deck during netplay). Hosts fill the keys through `InputSampler.SetFamilyKeys`
+(`InputSampler.FamilyKeyboard` set while the keyboard is plugged in): the desktop's keyboard mode (`Hotkey.ToggleFamilyKeyboard`,
+Scroll Lock; `FamilyKeyboardKeys` maps the PC keys and nothing else reads the keyboard meanwhile), Android's on-screen
+`FamilyKeyboardView` plus a hardware keyboard while it is shown. `InputDb` plugs the keyboard in for the Family BASIC
+cartridges (known CRCs or the name) when devices are auto-selected. Sources and choices: docs/cleanroom/FAMILYBASIC.md.
 
 **What is generic and what is NES-only.** Generic: `RewindBuffer`, `Systems.RunAhead` (and `Nes.RunFrameAhead` / `RunSilently`
 on top of it), `NetplaySession` (NES extras in Welcome - sprite limit, OAM corruption, `InputConfig` - and cheat suspension only
 when `core is Nes`), `MovieSession` (the NES header fields only for a `Nes`; `Movie.System` is stored in a "system" block for
 other systems), `HostRate` frame-rate overloads, `RamSearch.ForCore`, `AchievementSession.DoFrame` (reads the core's
-`MemoryKind.Achievements` space). NES-only by nature: mappers and cartridge formats, FDS, Zapper/Arkanoid/Power Pad, Vs. System,
+`MemoryKind.Achievements` space). NES-only by nature: mappers and cartridge formats, FDS, Zapper/Arkanoid/Power Pad, Family BASIC keyboard and tape, Vs. System,
 NSF player, HD packs, PPU/APU viewers, debugger/disassembler/CDL, Game Genie and RAM cheats, the TAS editor and greenzone,
 fm2/bk2 import, "Reduce slowdown", chip revisions. `WatchList` freezes are generic: the NES re-writes them in `RunFrame`, the
 hosts call `WatchList.ApplyTo(core)` before each frame of any other core. NES-only for now (could be generic later): Lua (the
