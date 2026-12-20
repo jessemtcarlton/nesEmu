@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Mega Drive / Genesis core. Written clean-room from public hardware documentation (docs/cleanroom/MDCORE.md). Uses NesCore
+       for system-neutral helpers (save-state walker, NonState, the IConsoleCore contract), Z80Core for the sound CPU and SmsCore
+       for the SN76489. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Optimize>true</Optimize>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <RootNamespace>MdCore</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NesCore\NesCore.csproj" />
+    <ProjectReference Include="..\Z80Core\Z80Core.csproj" />
+    <ProjectReference Include="..\SmsCore\SmsCore.csproj" />
+  </ItemGroup>
+</Project>
