@@ -93,6 +93,25 @@ static partial class FrontendTest
         Check("GBA drawn 240x160, square pixels, in the wide handheld (not the TV frame)", go.SourceWidth == 240 && go.SourceHeight == 160
             && go.ActiveTvFrame == NesCore.Display.TvFrameStyle.HandheldWide && go.Aspect == NesCore.Display.AspectMode.Square);
         Check("Super NES keeps the TV frame", so.ActiveTvFrame == NesCore.Display.TvFrameStyle.BlackTv);
+        // the Sega 8-bit consoles: names, content, battery file, the Master System 8:7 in the TV frame, the Game Gear square, unframed
+        Eq("name: .sms", NesCore.Systems.RomFiles.SystemOfName("game.sms"), NesCore.Systems.ConsoleSystem.MasterSystem);
+        Eq("name: .mk3", NesCore.Systems.RomFiles.SystemOfName("game.mk3"), NesCore.Systems.ConsoleSystem.MasterSystem);
+        Eq("name: .gg", NesCore.Systems.RomFiles.SystemOfName("Game.GG"), NesCore.Systems.ConsoleSystem.GameGear);
+        Eq("name: .sg", NesCore.Systems.RomFiles.SystemOfName("game.sg"), NesCore.Systems.ConsoleSystem.Sg1000);
+        Eq("name: .sc", NesCore.Systems.RomFiles.SystemOfName("game.sc"), NesCore.Systems.ConsoleSystem.Sg1000);
+        Eq("battery file: .sav for the Master System", NesCore.Systems.RomFiles.BatteryExtension(NesCore.Systems.ConsoleSystem.MasterSystem), ".sav");
+        var tmr = new byte[0x8000];
+        "TMR SEGA"u8.CopyTo(tmr.AsSpan(0x7FF0));
+        tmr[0x7FFF] = 0x4C; // region 4: export Master System
+        Eq("content: TMR SEGA header, export region", NesCore.Systems.RomFiles.Detect(tmr, "game.bin"), NesCore.Systems.ConsoleSystem.MasterSystem);
+        tmr[0x7FFF] = 0x6C; // region 6: Game Gear export
+        Eq("content: TMR SEGA header, Game Gear region", NesCore.Systems.RomFiles.Detect(tmr, "game.bin"), NesCore.Systems.ConsoleSystem.GameGear);
+        var mo = o.ForSystem(NesCore.Systems.ConsoleSystem.MasterSystem, 256, 192);
+        Check("Master System drawn 256x192, 8:7 kept, no crop, in the TV frame", mo.SourceWidth == 256 && mo.SourceHeight == 192
+            && mo.Aspect == NesCore.Display.AspectMode.Ntsc87 && mo.CropTop == 0 && mo.ActiveTvFrame == NesCore.Display.TvFrameStyle.BlackTv && mo.Filter != NesCore.Display.FilterMode.Ntsc);
+        var ggo = o.ForSystem(NesCore.Systems.ConsoleSystem.GameGear, 160, 144);
+        Check("Game Gear drawn 160x144, square pixels, no frame (none drawn for it yet)", ggo.SourceWidth == 160 && ggo.SourceHeight == 144
+            && ggo.ActiveTvFrame == NesCore.Display.TvFrameStyle.None && ggo.Aspect == NesCore.Display.AspectMode.Square);
         // a 512x448 frame halves to 256x224 by averaging 2x2 blocks; a 256x224 one doubles to 512x448
         var hi = new uint[512 * 448];
         for (int i = 0; i < hi.Length; i++) hi[i] = (i & 1) == 0 ? 0xFF000000u : 0xFF0000FEu; // alternating black / blue columns

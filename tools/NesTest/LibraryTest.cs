@@ -301,6 +301,9 @@ static class LibraryTest
         Eq("hint gbc", RomIndex.FolderHint("Nintendo - Game Boy Color").System, ConsoleSystem.GameBoyColor);
         Eq("hint nes headered", RomIndex.FolderHint("Nintendo - Nintendo Entertainment System (Headered)").System, ConsoleSystem.Nes);
         Eq("hint fds", RomIndex.FolderHint("Nintendo - Family Computer Disk System (QD)").System, ConsoleSystem.Nes);
+        Eq("hint game gear", RomIndex.FolderHint("Sega - Game Gear"), new RomIndex.FolderInfo(false, ConsoleSystem.GameGear));
+        Eq("hint mark iii", RomIndex.FolderHint("Sega - Master System - Mark III").System, ConsoleSystem.MasterSystem);
+        Eq("hint sg-1000", RomIndex.FolderHint("Sega - SG-1000").System, ConsoleSystem.Sg1000);
         Eq("hint user folder", RomIndex.FolderHint("Nintendo - Hacks"), default(RomIndex.FolderInfo));
         Eq("hint plain folder", RomIndex.FolderHint("My Games"), default(RomIndex.FolderInfo));
 
@@ -309,11 +312,11 @@ static class LibraryTest
         try
         {
             if (Directory.Exists(dir)) Directory.Delete(dir, true);
-            Directory.CreateDirectory(Path.Combine(dir, "Sega - Game Gear"));
+            Directory.CreateDirectory(Path.Combine(dir, "Sega - 32X"));
             Directory.CreateDirectory(Path.Combine(dir, "Nintendo - Game Boy"));
             for (int i = 0; i < 40; i++)
                 File.WriteAllBytes(Path.Combine(dir, "Nintendo - Game Boy", $"Game {i:00} (USA).zip"), Zip(true, false, ($"Game {i:00} (USA).gb", FakeGb(0))));
-            File.WriteAllBytes(Path.Combine(dir, "Sega - Game Gear", "Sonic (World).zip"), Zip(true, false, ("Sonic (World).gg", new byte[0x400])));
+            File.WriteAllBytes(Path.Combine(dir, "Sega - 32X", "Sonic (World).zip"), Zip(true, false, ("Sonic (World).32x", new byte[0x400])));
             File.WriteAllBytes(Path.Combine(dir, "Sonic 2 (World).zip"), Zip(true, false, ("Sonic 2 (World).md", new byte[0x400])));
             File.WriteAllBytes(Path.Combine(dir, "Kirby (USA).zip"), Zip(true, false, ("Kirby (USA).nes", FakeNes(4))));
 
@@ -324,11 +327,12 @@ static class LibraryTest
             var cache = ScanCache.Load(cacheFile, dir);
             var idx = RomIndex.Scan(dir, cache, p => { added.AddRange(p.Added); reports.Add(new RomIndex.ScanProgress { Scanned = p.Scanned, Total = p.Total, Games = p.Games, Opened = p.Opened, Done = p.Done }); },
                 CancellationToken.None);
-            Eq("cache scan count (Game Gear folder skipped, Mega Drive zip not listed)", idx.Entries.Count, 41);
+            Eq("cache scan count (32X folder skipped, Mega Drive zip not listed)", idx.Entries.Count, 41);
             Check("cache scan no NES default", idx.Entries.All(e => !e.Title.StartsWith("Sonic", StringComparison.Ordinal)));
             Eq("cache scan opened every file once", reports[^1].Opened, 42);
             Eq("cache scan total", reports[^1].Total, 42);
-            Check("cache scan progress reported before the end", reports.Count > 2 && reports.Take(reports.Count - 1).Any(r => r.Games > 0));
+            Check("cache scan progress reported before the end", reports.Count > 2 && reports.Take(reports.Count - 1).Any(r => r.Games > 0),
+                string.Join(' ', reports.Select(r => $"{r.Scanned}/{r.Total}:{r.Games}{(r.Done ? "!" : "")}")));
             Eq("cache scan last report done", reports[^1].Done, true);
             Eq("cache scan batches add up", added.Count, 41);
             Eq("cache scan batches distinct", added.Distinct().Count(), 41);

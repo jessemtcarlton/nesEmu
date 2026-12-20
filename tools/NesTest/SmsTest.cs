@@ -38,13 +38,14 @@ static class SmsTest
     {
         if (a.Length < 4) { Console.WriteLine("smsshot <rom|zip> <frames> <out.png> [--model sg|sms|gg] [--idle] [--press f:hex ...]"); return 1; }
         string? model = null;
-        bool idle = false;
+        bool idle = false, pcs = false;
         var presses = new List<(int Frame, byte Buttons)>();
         (int At, int Len)? dump = null;
         for (int i = 4; i < a.Length; i++)
         {
             if (a[i] == "--model") model = a[++i];
             else if (a[i] == "--idle") idle = true;
+            else if (a[i] == "--pcs") pcs = true;
             else if (a[i] == "--dump")
             {
                 var parts = a[++i].Split(':');
@@ -67,9 +68,18 @@ static class SmsTest
             byte b = idle || presses.Count > 0 ? (byte)0 : CompatTest.SmsScriptedInput(f, sms.Model);
             foreach (var (pf, pb) in presses) if (f >= pf && f < pf + 6) b |= pb;
             sms.SetButtons(0, b);
+            if (pcs && f == frames - 1)
+            {
+                var hist = new Dictionary<ushort, int>();
+                sms.StepHook = () => hist[sms.Cpu.PC] = hist.GetValueOrDefault(sms.Cpu.PC) + 1;
+                sms.RunFrame();
+                sms.StepHook = null;
+                Console.WriteLine("last frame PCs: " + string.Join(' ', hist.OrderBy(kv => kv.Key).Select(kv => $"{kv.Key:X4}x{kv.Value}")));
+                continue;
+            }
             sms.RunFrame();
         }
-        Console.WriteLine($"{name}: {sms.ConsoleSystem} {sms.RegionName} mapper {sms.Mapper}, {frames} frames in {sw.Elapsed.TotalSeconds:F2} s ({frames / sw.Elapsed.TotalSeconds:F0} fps), PC={sms.Cpu.PC:X4}");
+        Console.WriteLine($"{name}: {sms.ConsoleSystem} {sms.RegionName} mapper {sms.Mapper}, {frames} frames in {sw.Elapsed.TotalSeconds:F2} s ({frames / sw.Elapsed.TotalSeconds:F0} fps), PC={sms.Cpu.PC:X4} IFF1={sms.Cpu.Iff1} VDP R0={sms.Vdp.Regs[0]:X2} R1={sms.Vdp.Regs[1]:X2} R10={sms.Vdp.Regs[10]:X2}");
         if (dump is (int at, int len))
             Console.WriteLine(string.Join(' ', Enumerable.Range(at, len).Select(x => sms.Peek((ushort)x).ToString("X2", System.Globalization.CultureInfo.InvariantCulture))));
         CompatTest.Png.Save(sms.FrameBuffer, a[3], sms.FrameWidth, sms.FrameHeight);

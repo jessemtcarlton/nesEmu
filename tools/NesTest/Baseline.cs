@@ -81,7 +81,9 @@ static class Baseline
     {
         try
         {
-            if (RomFiles.IsGameBoy(RomFiles.Detect(path))) return HashGb(path, frames);
+            var sys = RomFiles.Detect(path);
+            if (RomFiles.IsGameBoy(sys)) return HashGb(path, frames);
+            if (RomFiles.IsSega8(sys)) return HashSms(path, sys, frames);
             int n = frames.Max();
             var input = new byte[n + 2];
             for (int f = 0; f < input.Length; f++) input[f] = DiffTest.DefaultInput(f);
@@ -115,6 +117,32 @@ static class Baseline
             h[f] = $"{ram:x8}:{scr:x8}";
         }
         return new(gb.RunningSystem == ConsoleSystem.GameBoyColor ? "GBC" : "GB", -1, gb.RomCrc, h, null);
+    }
+
+    /// <summary>SG-1000 / Master System / Game Gear run: the console by the file (as the apps pick it), no BIOS,
+    /// <see cref="DiffTest.DefaultInput"/> through the apps' NES-pad mapping (B = 1, A = 2, Start = Pause / Start); hashes of
+    /// the 8 KB system RAM and the ARGB picture after frame k.</summary>
+    static RomRun HashSms(string path, ConsoleSystem sys, int[] frames)
+    {
+        var (data, name) = SmsTest.ReadRom(path, sys);
+        var sms = new SmsCore.Sms { DiscardOutput = true };
+        sms.Load(data, SmsCore.SegaInput.ModelOf(sys), name);
+        var ram = sms.Memory.First(m => m.Name == "ram");
+        var h = new Dictionary<int, string>();
+        int n = frames.Max();
+        for (int f = 1; f <= n; f++)
+        {
+            sms.SetButtons(0, SmsCore.SegaInput.FromNesPad(DiffTest.DefaultInput(f - 1), true));
+            sms.RunFrame();
+            if (!frames.Contains(f)) continue;
+            uint r = DiffTest.FnvBasis;
+            for (int i = 0; i < ram.Size; i++) r = (r ^ ram.Peek(i)) * DiffTest.FnvPrime;
+            uint scr = DiffTest.FnvBasis;
+            foreach (var px in sms.FrameBuffer) scr = (scr ^ px) * DiffTest.FnvPrime;
+            h[f] = $"{r:x8}:{scr:x8}";
+        }
+        string tag = sms.Model switch { SmsCore.SmsModel.Sg1000 => "SG", SmsCore.SmsModel.GameGear => "GG", _ => "SMS" };
+        return new(tag, -1, sms.ContentCrc, h, null);
     }
 
     static int Record(string file, string? list, string? set, int[] frames, Roots roots, int jobs)
@@ -151,7 +179,7 @@ static class Baseline
         foreach (var id in ids.Where(res.ContainsKey).OrderBy(x => x, StringComparer.Ordinal)) roms[id] = res[id];
         var root = new JsonObject
         {
-            ["comment"] = "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+            ["comment"] = "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
             ["frames"] = new JsonArray(frames.Select(f => (JsonNode)f).ToArray()),
             ["roms"] = roms,
         };

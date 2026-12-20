@@ -1,0 +1,2362 @@
+{
+  "comment": "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+  "frames": [
+    600,
+    1800,
+    3000
+  ],
+  "roms": {
+    "set:Sega - Master System - Mark III/20 em 1 (Brazil).zip": {
+      "system": "SMS",
+      "crc": "f0f35c22",
+      "600": "327f44b6:de7f7b84",
+      "1800": "f49c9625:c695e6f3",
+      "3000": "39788cc9:90d2975a"
+    },
+    "set:Sega - Master System - Mark III/Ace of Aces (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "887d9f6b",
+      "600": "aad1e997:b3bc45ad",
+      "1800": "3067a0ef:a3c004f9",
+      "3000": "2ae4ed6d:a3c004f9"
+    },
+    "set:Sega - Master System - Mark III/Acerte o Alvo (Brazil) (Mega Drive 4).zip": {
+      "system": "SMS",
+      "crc": "b3440203",
+      "600": "c39f2f52:83ab81f8",
+      "1800": "d29c8a01:83ab81f8",
+      "3000": "d29c8a01:83ab81f8"
+    },
+    "set:Sega - Master System - Mark III/Action Fighter (USA, Europe, Brazil) (En) (Rev 1).zip": {
+      "system": "SMS",
+      "crc": "3658f3e0",
+      "600": "893318ff:881f4237",
+      "1800": "4777ad4e:5848eb57",
+      "3000": "05ee612f:e085e5ea"
+    },
+    "set:Sega - Master System - Mark III/Addams Family, The (Europe).zip": {
+      "system": "SMS",
+      "crc": "72420f38",
+      "600": "b113c053:547d5dc5",
+      "1800": "0f20a9c0:188362c4",
+      "3000": "7a8dc6a0:3cf0de2c"
+    },
+    "set:Sega - Master System - Mark III/Aerial Assault (USA).zip": {
+      "system": "SMS",
+      "crc": "15576613",
+      "600": "8c52fa5e:8a42c328",
+      "1800": "f4f3fbb8:c86750b0",
+      "3000": "725d375f:547d5dc5"
+    },
+    "set:Sega - Master System - Mark III/After Burner (World).zip": {
+      "system": "SMS",
+      "crc": "1c951f8e",
+      "600": "ae3c4dbc:c56612e7",
+      "1800": "dbc205b3:1dd13f37",
+      "3000": "09ddc811:9d84ed7d"
+    },
+    "set:Sega - Master System - Mark III/Air Rescue (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "8b43d21d",
+      "600": "2d6142d4:d5605e83",
+      "1800": "9b179176:6b8fe3e5",
+      "3000": "2bcf55ea:e2378ed4"
+    },
+    "set:Sega - Master System - Mark III/Aladdin (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "c8718d40",
+      "600": "cd51ec45:e4fcba35",
+      "1800": "9cc8dd98:18b1edd7",
+      "3000": "7b2b8920:1cd39387"
+    },
+    "set:Sega - Master System - Mark III/Alex Kidd - High-Tech World (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "013c0a94",
+      "600": "4c389918:5dc70d8c",
+      "1800": "809f32de:4c468cad",
+      "3000": "31676c48:4c468cad"
+    },
+    "set:Sega - Master System - Mark III/Alex Kidd - The Lost Stars (World).zip": {
+      "system": "SMS",
+      "crc": "c13896d5",
+      "600": "ceb6d2be:46812cde",
+      "1800": "968b074b:547d5dc5",
+      "3000": "f763e14d:1bc600b7"
+    },
+    "set:Sega - Master System - Mark III/Alex Kidd in Miracle World (USA, Europe, Brazil) (En) (Rev 1).zip": {
+      "system": "SMS",
+      "crc": "aed9aac4",
+      "600": "e43b95d6:ac12f59c",
+      "1800": "839d1cf0:8d8392fa",
+      "3000": "a0548bf9:8d8392fa"
+    },
+    "set:Sega - Master System - Mark III/Alex Kidd in Shinobi World (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "d2417ed7",
+      "600": "2426a6f5:6b23a69f",
+      "1800": "90d27f84:3666f724",
+      "3000": "0068361a:25b34020"
+    },
+    "set:Sega - Master System - Mark III/Alf (USA).zip": {
+      "system": "SMS",
+      "crc": "82038ad4",
+      "600": "3f99d40b:d1c5255d",
+      "1800": "21e8b870:d1c5255d",
+      "3000": "0f5f12df:d1c5255d"
+    },
+    "set:Sega - Master System - Mark III/Alien 3 (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "b618b144",
+      "600": "d1dd1efa:8de4297a",
+      "1800": "dca9abbb:7fd00b9e",
+      "3000": "ed9dd16f:09c28247"
+    },
+    "set:Sega - Master System - Mark III/Alien Storm (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "7f30f793",
+      "600": "c0d54b6c:71a30228",
+      "1800": "27216b4d:dfe6f0ea",
+      "3000": "9c1b9d98:ca53d55d"
+    },
+    "set:Sega - Master System - Mark III/Alien Syndrome (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "5cbfe997",
+      "600": "ce43d163:f66c512a",
+      "1800": "cee560d9:5bc8d67f",
+      "3000": "4532b988:3f48da0c"
+    },
+    "set:Sega - Master System - Mark III/Altered Beast (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "bba2fe98",
+      "600": "cece00e4:a02a086c",
+      "1800": "0b783994:a02a086c",
+      "3000": "0b783994:a02a086c"
+    },
+    "set:Sega - Master System - Mark III/Andre Agassi Tennis (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "f499034d",
+      "600": "ad654adc:b3e341cf",
+      "1800": "93714c0a:eb4bb7bf",
+      "3000": "53dd9513:e2b04a84"
+    },
+    "set:Sega - Master System - Mark III/Arcade Smash Hits (Europe).zip": {
+      "system": "SMS",
+      "crc": "e4163163",
+      "600": "8827a368:6d76ce86",
+      "1800": "b4c91d07:6d76ce86",
+      "3000": "6bc783a1:6d76ce86"
+    },
+    "set:Sega - Master System - Mark III/Argos no Juujiken (Japan).zip": {
+      "system": "SMS",
+      "crc": "bae75805",
+      "600": "adeb9f77:54a127a7",
+      "1800": "3cbfa762:ad868ef8",
+      "3000": "11d08c2b:f9dda807"
+    },
+    "set:Sega - Master System - Mark III/Ariel - The Little Mermaid (Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "f4b3a7bd",
+      "600": "46c2327c:8f03264a",
+      "1800": "9ab3d4d3:6034fc37",
+      "3000": "b0c3aca3:14915adc"
+    },
+    "set:Sega - Master System - Mark III/Assault City (USA, Europe, Brazil) (En) (Light Phaser).zip": {
+      "system": "SMS",
+      "crc": "861b6e79",
+      "600": "ad62a357:e3159712",
+      "1800": "35624965:ea45024f",
+      "3000": "1dfdd2da:61846624"
+    },
+    "set:Sega - Master System - Mark III/Asterix (Europe, Brazil) (En,Fr) (Rev 1).zip": {
+      "system": "SMS",
+      "crc": "8c9d5be8",
+      "600": "631224bb:df680bb0",
+      "1800": "90721ba6:789c7da5",
+      "3000": "0a227375:547d5dc5"
+    },
+    "set:Sega - Master System - Mark III/Asterix and the Great Rescue (Europe, Brazil) (En,Fr,De,Es,It).zip": {
+      "system": "SMS",
+      "crc": "f9b7d26b",
+      "600": "b0667670:785df618",
+      "1800": "2aeabed0:505fee5e",
+      "3000": "1161c298:505fee5e"
+    },
+    "set:Sega - Master System - Mark III/Asterix and the Secret Mission (Europe, Brazil) (En,Fr,De).zip": {
+      "system": "SMS",
+      "crc": "def9b14e",
+      "600": "da232904:3d2712b9",
+      "1800": "8f474e70:27ed3c11",
+      "3000": "0c69d97e:2bf0f3c9"
+    },
+    "set:Sega - Master System - Mark III/Astro Warrior & Pit Pot (Europe).zip": {
+      "system": "SMS",
+      "crc": "69efd483",
+      "600": "41152770:0704161e",
+      "1800": "2a63498f:810afdad",
+      "3000": "80410c87:88814fb0"
+    },
+    "set:Sega - Master System - Mark III/Astro Warrior (Japan, USA, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "299cbb74",
+      "600": "6f4d0ec7:10c25ac6",
+      "1800": "9c5f0ba7:4fa62fab",
+      "3000": "5fc34f63:7764410b"
+    },
+    "set:Sega - Master System - Mark III/Aventuras da TV Colosso, As (Brazil).zip": {
+      "system": "SMS",
+      "crc": "e1714a88",
+      "600": "17fca020:8a85a3f8",
+      "1800": "4f9d9725:76980f9c",
+      "3000": "c4b74baf:35bb4d8a"
+    },
+    "set:Sega - Master System - Mark III/Ayrton Senna's Super Monaco GP II (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "e890331d",
+      "600": "c3e948bf:14ca03bf",
+      "1800": "01dc9d30:4d0d6bde",
+      "3000": "ed0e9682:c850e15b"
+    },
+    "set:Sega - Master System - Mark III/Aztec Adventure (World).zip": {
+      "system": "SMS",
+      "crc": "ff614eb3",
+      "600": "84a4c7c2:09a64b7f",
+      "1800": "f11349c5:6cc8abad",
+      "3000": "512fbb2b:6cc8abad"
+    },
+    "set:Sega - Master System - Mark III/BMX Trial - Alex Kidd (Japan).zip": {
+      "system": "SMS",
+      "crc": "f9dbb533",
+      "600": "36aa40cf:e8c9b3a8",
+      "1800": "3a64ee3b:f0df119d",
+      "3000": "6f228259:e8c9b3a8"
+    },
+    "set:Sega - Master System - Mark III/Back to the Future Part II (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "e5ff50d8",
+      "600": "b3058552:4400fc9e",
+      "1800": "f74af4dd:03f4349a",
+      "3000": "7669efbd:22933b3b"
+    },
+    "set:Sega - Master System - Mark III/Back to the Future Part III (Europe).zip": {
+      "system": "SMS",
+      "crc": "2d48c1d3",
+      "600": "30cfdaca:5f374229",
+      "1800": "bf4216bc:26e4741f",
+      "3000": "105e27d4:0f3457d6"
+    },
+    "set:Sega - Master System - Mark III/Baku Baku (Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "35d84dc2",
+      "600": "4f2aa681:1ba3c796",
+      "1800": "68a2b344:b9372f84",
+      "3000": "20a4f82b:b9372f84"
+    },
+    "set:Sega - Master System - Mark III/Bank Panic (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "655fb1f4",
+      "600": "f960af6b:f0da53fe",
+      "1800": "3e0561d7:66cb8637",
+      "3000": "edab275d:2dd67999"
+    },
+    "set:Sega - Master System - Mark III/Basketball Nightmare (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "0df8597f",
+      "600": "3635fb35:6899fa25",
+      "1800": "0850ba9a:97a5adac",
+      "3000": "48c9bf77:97a5adac"
+    },
+    "set:Sega - Master System - Mark III/Batman Returns (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "b154ec38",
+      "600": "028ab9c3:9ef6a0b9",
+      "1800": "772ac270:a79b53e9",
+      "3000": "ab2a3b84:7bcaa9e8"
+    },
+    "set:Sega - Master System - Mark III/Battle Out Run (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "c19430ce",
+      "600": "88157a74:536f91c1",
+      "1800": "28a6a867:ed21eab9",
+      "3000": "977730f5:41ecf945"
+    },
+    "set:Sega - Master System - Mark III/Battlemaniacs (Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "1cbb7bf1",
+      "600": "0f90fc47:2ac258dc",
+      "1800": "e9085824:2d2e110a",
+      "3000": "3e5d129d:3329d818"
+    },
+    "set:Sega - Master System - Mark III/Black Belt (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "da3a2f57",
+      "600": "4feb090d:1e10b0f1",
+      "1800": "5f0f610e:c52579b7",
+      "3000": "47c4450b:61071b91"
+    },
+    "set:Sega - Master System - Mark III/Blade Eagle 3-D (World).zip": {
+      "system": "SMS",
+      "crc": "8ecd201c",
+      "600": "fb1187e6:88ea014c",
+      "1800": "1d2cd0ff:ec69f590",
+      "3000": "015d7da2:739e04fb"
+    },
+    "set:Sega - Master System - Mark III/Bolas e Cores (Brazil) (Mega Drive 4).zip": {
+      "system": "SMS",
+      "crc": "b2885ba0",
+      "600": "f14b4bc8:2233d470",
+      "1800": "f14b4bc8:2233d470",
+      "3000": "f14b4bc8:2233d470"
+    },
+    "set:Sega - Master System - Mark III/Bolhas (Brazil) (Mega Drive 4).zip": {
+      "system": "SMS",
+      "crc": "8351496a",
+      "600": "1bea14e7:2957bc1b",
+      "1800": "2926100a:2957bc1b",
+      "3000": "2926100a:2957bc1b"
+    },
+    "set:Sega - Master System - Mark III/Bombeiros (Brazil) (Mega Drive 4).zip": {
+      "system": "SMS",
+      "crc": "c8e38178",
+      "600": "cd492b6c:dacf8fea",
+      "1800": "747e6dc4:dacf8fea",
+      "3000": "747e6dc4:dacf8fea"
+    },
+    "set:Sega - Master System - Mark III/Bomber Raid (World).zip": {
+      "system": "SMS",
+      "crc": "3084cf11",
+      "600": "77659135:bd11f3dc",
+      "1800": "d3c0e677:69349f1c",
+      "3000": "8308c231:93df1cc1"
+    },
+    "set:Sega - Master System - Mark III/Bonanza Bros. (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "caea8002",
+      "600": "736819db:58f89a5a",
+      "1800": "c144f081:0b569b69",
+      "3000": "83df4c06:be3b730f"
+    },
+    "set:Sega - Master System - Mark III/Bonkers Wax Up! (Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "b3768a7a",
+      "600": "1c603b41:86c6e362",
+      "1800": "32ce5491:86c6e362",
+      "3000": "17b79361:86c6e362"
+    },
+    "set:Sega - Master System - Mark III/Bram Stoker's Dracula (Europe).zip": {
+      "system": "SMS",
+      "crc": "1b10a951",
+      "600": "9060821d:f1238eba",
+      "1800": "94f1b110:16c3e9b6",
+      "3000": "c2e7f0d3:68a314ae"
+    },
+    "set:Sega - Master System - Mark III/Bubble Bobble (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "e843ba7e",
+      "600": "9ab65615:eae8550d",
+      "1800": "6b744a5d:9fec5574",
+      "3000": "4ca0191b:e512d7d1"
+    },
+    "set:Sega - Master System - Mark III/Buggy Run (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "b0fc4577",
+      "600": "82162576:712b198f",
+      "1800": "1586b22e:1b202317",
+      "3000": "01666a9d:1b202317"
+    },
+    "set:Sega - Master System - Mark III/California Games (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "ac6009a7",
+      "600": "133e9c9d:0ad3d4f5",
+      "1800": "5d117f46:c72e6150",
+      "3000": "a4bd286a:d7262f4b"
+    },
+    "set:Sega - Master System - Mark III/California Games II (Europe).zip": {
+      "system": "SMS",
+      "crc": "c0e25d62",
+      "600": "e400a8e0:42f812ae",
+      "1800": "d6065d90:bf985ccb",
+      "3000": "40fd90f7:bf985ccb"
+    },
+    "set:Sega - Master System - Mark III/Captain Silver (USA).zip": {
+      "system": "SMS",
+      "crc": "b81f6fa5",
+      "600": "51fac087:0f572603",
+      "1800": "95fa3615:3aca41c8",
+      "3000": "347e947f:1da554fa"
+    },
+    "set:Sega - Master System - Mark III/Casino Games (USA, Europe).zip": {
+      "system": "SMS",
+      "crc": "3cff6e80",
+      "600": "651b3930:70aa1fa1",
+      "1800": "6df08ed0:6c855a67",
+      "3000": "b83f9dae:6c855a67"
+    },
+    "set:Sega - Master System - Mark III/Castelo Ra-Tim-Bum (Brazil).zip": {
+      "system": "SMS",
+      "crc": "31ffd7c3",
+      "600": "2f0de52c:7e0af26f",
+      "1800": "e1ec7410:547d5dc5",
+      "3000": "a373d156:db184e5c"
+    },
+    "set:Sega - Master System - Mark III/Castle of Illusion Starring Mickey Mouse (USA, Europe, Brazil) (En) (Rev 1).zip": {
+      "system": "SMS",
+      "crc": "953f42e1",
+      "600": "f113bee4:d3a994fd",
+      "1800": "1a1034f2:dbad5af7",
+      "3000": "68560504:dbad5af7"
+    },
+    "set:Sega - Master System - Mark III/Cava-Cava (Brazil) (Mega Drive 4).zip": {
+      "system": "SMS",
+      "crc": "c386e835",
+      "600": "dda53fd5:ffc5fea9",
+      "1800": "e8064644:ffc5fea9",
+      "3000": "0dbe1c0a:ffc5fea9"
+    },
+    "set:Sega - Master System - Mark III/Champions of Europe (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "23163a12",
+      "600": "72c95c07:b2620ac4",
+      "1800": "e56cb3b2:13097604",
+      "3000": "8fe819ca:be25d3af"
+    },
+    "set:Sega - Master System - Mark III/Championship Hockey (Europe).zip": {
+      "system": "SMS",
+      "crc": "7e5839a0",
+      "600": "0a4d176e:dcc9db39",
+      "1800": "25aa2d3c:a6970279",
+      "3000": "23390086:77aca314"
+    },
+    "set:Sega - Master System - Mark III/Chapolim x Dracula - Um Duelo Assustador (Brazil).zip": {
+      "system": "SMS",
+      "crc": "492c7c6e",
+      "600": "b4bf5100:e025bcc5",
+      "1800": "917b71d1:1b0703ff",
+      "3000": "0d172da2:ca65f036"
+    },
+    "set:Sega - Master System - Mark III/Cheese Cat-astrophe Starring Speedy Gonzales (Europe, Brazil) (En,Fr,De,Es).zip": {
+      "system": "SMS",
+      "crc": "46340c41",
+      "600": "d9717a9a:f891907e",
+      "1800": "2520e22f:601ba56e",
+      "3000": "d9170943:601ba56e"
+    },
+    "set:Sega - Master System - Mark III/Choplifter (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "4a21c15f",
+      "600": "a7c8fd8d:e51a22e6",
+      "1800": "0ede7951:203693b5",
+      "3000": "c8981c01:9a81b4f1"
+    },
+    "set:Sega - Master System - Mark III/Chuck Rock (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "dd0e2927",
+      "600": "915a8251:547d5dc5",
+      "1800": "8da63014:83384d15",
+      "3000": "4982ad44:83384d15"
+    },
+    "set:Sega - Master System - Mark III/Chuck Rock II - Son of Chuck (Europe).zip": {
+      "system": "SMS",
+      "crc": "c30e690a",
+      "600": "00c5be4e:889dccac",
+      "1800": "bc41d1e7:dcbf2ab3",
+      "3000": "5cc7beb5:8762f49c"
+    },
+    "set:Sega - Master System - Mark III/Cloud Master (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "e7f62e6d",
+      "600": "b489f513:d5522007",
+      "1800": "cbd0ec63:a2aeafdf",
+      "3000": "0d56fa75:acc71d4a"
+    },
+    "set:Sega - Master System - Mark III/Columns (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "665fda92",
+      "600": "60cf81b9:275a7b8f",
+      "1800": "4476c825:0f6b455d",
+      "3000": "c01da690:14eebcff"
+    },
+    "set:Sega - Master System - Mark III/Comical Machine Gun Joe (Japan).zip": {
+      "system": "SMS",
+      "crc": "9d549e08",
+      "600": "27b591c8:bb535bea",
+      "1800": "99cac393:c1942449",
+      "3000": "bce69d00:7337a0ac"
+    },
+    "set:Sega - Master System - Mark III/Cool Spot (Europe).zip": {
+      "system": "SMS",
+      "crc": "13ac9023",
+      "600": "85c309a4:80cd8025",
+      "1800": "ab6757b5:aca9a2df",
+      "3000": "25b5e3e2:df6d788c"
+    },
+    "set:Sega - Master System - Mark III/Cosmic Spacehead (Europe) (En,Fr,De,Es).zip": {
+      "system": "SMS",
+      "crc": "29822980",
+      "600": "630af34d:4313c690",
+      "1800": "630af34d:4313c690",
+      "3000": "630af34d:4313c690"
+    },
+    "set:Sega - Master System - Mark III/Creature Capture (Brazil) (Mega Drive 4).zip": {
+      "system": "SMS",
+      "crc": "d260006a",
+      "600": "002b16bc:ee1f290e",
+      "1800": "bb908ad1:52e3e6be",
+      "3000": "a6696107:e4f3dc9e"
+    },
+    "set:Sega - Master System - Mark III/Cyber Shinobi, The (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "1350e4f8",
+      "600": "a0d0728c:a2fd02ea",
+      "1800": "938eb1c6:ea45132d",
+      "3000": "9791caa4:fa6d03e2"
+    },
+    "set:Sega - Master System - Mark III/Cyborg Hunter (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "908e7524",
+      "600": "f72d6683:2d35fecb",
+      "1800": "5f4bf30a:b69a4dfc",
+      "3000": "c5c7e9bf:47aac56b"
+    },
+    "set:Sega - Master System - Mark III/Daffy Duck in Hollywood (Europe, Brazil) (En,Fr,De,Es,It).zip": {
+      "system": "SMS",
+      "crc": "71abef27",
+      "600": "8dadc366:bab447f4",
+      "1800": "a22062da:59f5b4c8",
+      "3000": "6f398a5c:59f5b4c8"
+    },
+    "set:Sega - Master System - Mark III/Danan - The Jungle Fighter (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "ae4a28d7",
+      "600": "8b65da5c:944e10e6",
+      "1800": "5225691d:03904b42",
+      "3000": "ce6d03f8:9f4f675d"
+    },
+    "set:Sega - Master System - Mark III/Dead Angle (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "e2f7193e",
+      "600": "8926b63b:1362d96a",
+      "1800": "6e576305:228c3d7c",
+      "3000": "91da0547:23e28504"
+    },
+    "set:Sega - Master System - Mark III/Deep Duck Trouble Starring Donald Duck (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "42fc3a6e",
+      "600": "7e2f67be:b8144a60",
+      "1800": "1f44c5de:547d5dc5",
+      "3000": "2167a825:547d5dc5"
+    },
+    "set:Sega - Master System - Mark III/Desert Speedtrap Starring Road Runner and Wile E. Coyote (Europe, Brazil) (En,Fr,De,Es,It).zip": {
+      "system": "SMS",
+      "crc": "b137007a",
+      "600": "e5565324:c82396c2",
+      "1800": "ddfd1f3d:abee4727",
+      "3000": "ba99b5e5:cd0c12ea"
+    },
+    "set:Sega - Master System - Mark III/Desert Strike (Europe) (En,Fr,De,Es).zip": {
+      "system": "SMS",
+      "crc": "6c1433f9",
+      "600": "e7a61370:5d0e840e",
+      "1800": "f1a2ccd9:6dcef445",
+      "3000": "b98fd9f9:6dcef445"
+    },
+    "set:Sega - Master System - Mark III/Dick Tracy (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "f6fab48d",
+      "600": "0d0514fe:7273d31f",
+      "1800": "4ea0b8f6:aa1a8dfd",
+      "3000": "f6af0461:33d202a8"
+    },
+    "set:Sega - Master System - Mark III/Domino (Brazil) (Mega Drive 4).zip": {
+      "system": "SMS",
+      "crc": "8b6cd69c",
+      "600": "00b492d2:0ff418d4",
+      "1800": "4a0c3f43:0ff418d4",
+      "3000": "205f65cb:0ff418d4"
+    },
+    "set:Sega - Master System - Mark III/Double Dragon (World).zip": {
+      "system": "SMS",
+      "crc": "a55d89f3",
+      "600": "a635a859:70f9137b",
+      "1800": "ef1e4c35:9231f31f",
+      "3000": "1be7ae69:3d67d7c0"
+    },
+    "set:Sega - Master System - Mark III/Double Hawk (Europe).zip": {
+      "system": "SMS",
+      "crc": "8370f6cd",
+      "600": "06f83242:1b244dee",
+      "1800": "188205ea:e01eb19d",
+      "3000": "37206c74:cb70f303"
+    },
+    "set:Sega - Master System - Mark III/Doze Trabalhos de Jongo, Os (Brazil) (Mega Drive 4).zip": {
+      "system": "SMS",
+      "crc": "ab5d74a8",
+      "600": "5bbda314:15f47e31",
+      "1800": "5ddf8b39:2d67520e",
+      "3000": "e9a5eefe:2d67520e"
+    },
+    "set:Sega - Master System - Mark III/Dr. Robotnik's Mean Bean Machine (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "6c696221",
+      "600": "a0cdcf52:43def50f",
+      "1800": "9f9374d6:a78712c9",
+      "3000": "1bd129ab:b4cb2a1b"
+    },
+    "set:Sega - Master System - Mark III/Dragon - The Bruce Lee Story (Europe).zip": {
+      "system": "SMS",
+      "crc": "c88a5064",
+      "600": "17135b5d:5a010ec8",
+      "1800": "9dc3c633:de62fd78",
+      "3000": "8f692907:547d5dc5"
+    },
+    "set:Sega - Master System - Mark III/Dragon Crystal (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "9549fce4",
+      "600": "550aa818:ce951626",
+      "1800": "fd80e49e:005f5662",
+      "3000": "41d9cefb:b51faf76"
+    },
+    "set:Sega - Master System - Mark III/Dynamite Duke (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "07306947",
+      "600": "e65ca341:c4e44b3c",
+      "1800": "bcd876e1:a2b2548e",
+      "3000": "51960797:9b825854"
+    },
+    "set:Sega - Master System - Mark III/Dynamite Dux (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "0e1cc1e0",
+      "600": "76dae347:5cf18a09",
+      "1800": "2a2013d9:d07b1d31",
+      "3000": "b4586edf:fa3256b8"
+    },
+    "set:Sega - Master System - Mark III/Dynamite Headdy (Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "7db5b0fa",
+      "600": "83789a91:a80ffdb6",
+      "1800": "eb6ee065:547d5dc5",
+      "3000": "4ac7c9c8:d0634a62"
+    },
+    "set:Sega - Master System - Mark III/E-SWAT (USA, Europe, Brazil) (En) (Rev A).zip": {
+      "system": "SMS",
+      "crc": "c10fce39",
+      "600": "de18ef74:d34126cb",
+      "1800": "5992e390:3fadd03d",
+      "3000": "5158ee0b:a11fc95d"
+    },
+    "set:Sega - Master System - Mark III/Earthworm Jim (Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "c4d5efc5",
+      "600": "cee4fa47:410e51dc",
+      "1800": "c6f023b6:a696a73b",
+      "3000": "1d18040a:a696a73b"
+    },
+    "set:Sega - Master System - Mark III/Ecco - The Tides of Time (Brazil).zip": {
+      "system": "SMS",
+      "crc": "7c28703a",
+      "600": "da7fe4c3:f0a17931",
+      "1800": "aeafd609:6f9d12ab",
+      "3000": "ecfa7cf7:fa710c48"
+    },
+    "set:Sega - Master System - Mark III/Ecco The Dolphin (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "6687fab9",
+      "600": "b8d1a6b4:76358af5",
+      "1800": "50aeda9d:88986fdb",
+      "3000": "24731927:c8ad1d87"
+    },
+    "set:Sega - Master System - Mark III/Enduro Racer (Japan).zip": {
+      "system": "SMS",
+      "crc": "5d5c50b3",
+      "600": "6ba8f1ba:2a238754",
+      "1800": "978e0f38:7e355b92",
+      "3000": "b376953f:cfae9540"
+    },
+    "set:Sega - Master System - Mark III/F-16 Fighter (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "eaebf323",
+      "600": "8222b743:ff7194e5",
+      "1800": "0fa2f383:0dc9c6d9",
+      "3000": "5bd19994:03213949"
+    },
+    "set:Sega - Master System - Mark III/F1 (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "ec788661",
+      "600": "080464b2:ce84f1e7",
+      "1800": "62d02ec3:b5e954b4",
+      "3000": "79106f85:d0bd52be"
+    },
+    "set:Sega - Master System - Mark III/FIFA International Soccer (Brazil) (En,Es,Pt).zip": {
+      "system": "SMS",
+      "crc": "9bb3b5f9",
+      "600": "56b42871:4b70f942",
+      "1800": "689bc186:9884a775",
+      "3000": "eee89900:5abec4f7"
+    },
+    "set:Sega - Master System - Mark III/Fabrica de Chocolate (Brazil) (Mega Drive 4).zip": {
+      "system": "SMS",
+      "crc": "88c0207f",
+      "600": "f56a648c:0998b516",
+      "1800": "fa2d2424:0998b516",
+      "3000": "72dfbfd9:0998b516"
+    },
+    "set:Sega - Master System - Mark III/Fantastic Dizzy (Europe) (En,Fr,De,Es,It).zip": {
+      "system": "SMS",
+      "crc": "b9664ae1",
+      "600": "1fbafb30:84a3d0dd",
+      "1800": "e3507d4c:934343ba",
+      "3000": "eb387451:57f5ecf8"
+    },
+    "set:Sega - Master System - Mark III/Fantasy Zone (World) (Rev 1).zip": {
+      "system": "SMS",
+      "crc": "65d7e4e0",
+      "600": "af548901:ec997f63",
+      "1800": "3da5c841:a29d80c6",
+      "3000": "2481668f:b673e605"
+    },
+    "set:Sega - Master System - Mark III/Fantasy Zone - The Maze (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "d29889ad",
+      "600": "b61b8a3b:3fba7e53",
+      "1800": "eb91acae:578a37e3",
+      "3000": "45592e8d:d7b731f0"
+    },
+    "set:Sega - Master System - Mark III/Fantasy Zone II (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "b8b141f9",
+      "600": "dfb3abc6:c713b3b3",
+      "1800": "aa00e9d5:952dd2d5",
+      "3000": "73038212:547d5dc5"
+    },
+    "set:Sega - Master System - Mark III/Ferias Frustradas do Pica Pau (Brazil).zip": {
+      "system": "SMS",
+      "crc": "bf6c2e37",
+      "600": "2e8a1bb7:debf40c8",
+      "1800": "37fbd488:547d5dc5",
+      "3000": "b3ae9b4c:7e59ac4f"
+    },
+    "set:Sega - Master System - Mark III/Fire & Forget II (Europe).zip": {
+      "system": "SMS",
+      "crc": "f6ad7b1d",
+      "600": "72979f66:b414e56d",
+      "1800": "91447f0c:41088149",
+      "3000": "2a1390b8:7a3e3f14"
+    },
+    "set:Sega - Master System - Mark III/Fire & Ice (Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "8b24a640",
+      "600": "65234da3:fe9ee63d",
+      "1800": "948342d0:152fcac7",
+      "3000": "88f0b7c2:349c63ad"
+    },
+    "set:Sega - Master System - Mark III/Flash, The (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "be31d63f",
+      "600": "41a862fd:8ea14612",
+      "1800": "b506a6e9:b81f5931",
+      "3000": "e75efedf:d43658c8"
+    },
+    "set:Sega - Master System - Mark III/Flintstones, The (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "ca5c78a5",
+      "600": "4f72d4f6:2e4b3d54",
+      "1800": "71b578c8:2e4b3d54",
+      "3000": "71055fb8:2e4b3d54"
+    },
+    "set:Sega - Master System - Mark III/Forgotten Worlds (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "38c53916",
+      "600": "f77e9bc8:43ec20b3",
+      "1800": "16c39bf2:9c9733b6",
+      "3000": "1689f77c:01e3cc66"
+    },
+    "set:Sega - Master System - Mark III/G-LOC - Air Battle (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "05cdc24e",
+      "600": "0f3a733b:29f07281",
+      "1800": "4ebec9b4:d5684304",
+      "3000": "b20a264a:d5684304"
+    },
+    "set:Sega - Master System - Mark III/GP Rider (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "ec2da554",
+      "600": "eca7ac44:ddec2999",
+      "1800": "c5d5698a:ddec2999",
+      "3000": "8d5fcb87:db3f794e"
+    },
+    "set:Sega - Master System - Mark III/Gain Ground (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "3ec5e627",
+      "600": "37fcc5e0:590324ef",
+      "1800": "a0350ea8:81a55caa",
+      "3000": "15bd12b1:ec63a1ce"
+    },
+    "set:Sega - Master System - Mark III/Galactic Protector (Japan).zip": {
+      "system": "SMS",
+      "crc": "a6fa42d0",
+      "600": "829499eb:3a78802b",
+      "1800": "369ea1e0:3a78802b",
+      "3000": "2983a00a:3a78802b"
+    },
+    "set:Sega - Master System - Mark III/Galaxy Force (USA).zip": {
+      "system": "SMS",
+      "crc": "6c827520",
+      "600": "3fa59c8a:0bc276ff",
+      "1800": "22e6533d:c4c8c367",
+      "3000": "b7d743f7:38f916a7"
+    },
+    "set:Sega - Master System - Mark III/Game Box Serie Esportes Radicais (Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "1890f407",
+      "600": "403d8c60:36d27430",
+      "1800": "b7b4a438:547d5dc5",
+      "3000": "078f42be:547d5dc5"
+    },
+    "set:Sega - Master System - Mark III/Gangster Town (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "5fc74d2a",
+      "600": "76664d0e:57224fa0",
+      "1800": "f14c3e04:da66881c",
+      "3000": "b74e64ed:547d5dc5"
+    },
+    "set:Sega - Master System - Mark III/Gauntlet (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "d9190956",
+      "600": "2422d08c:d871878f",
+      "1800": "4b4ad04e:b5966d4c",
+      "3000": "49358d58:b5966d4c"
+    },
+    "set:Sega - Master System - Mark III/Geraldinho (Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "956c416b",
+      "600": "c7a3c2be:fa9f2138",
+      "1800": "58c2dd89:f19990c9",
+      "3000": "6fec0879:a80575e1"
+    },
+    "set:Sega - Master System - Mark III/Ghost House (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "f1f8ff2d",
+      "600": "76c33e6f:9251e5c9",
+      "1800": "cb5eb282:97435067",
+      "3000": "8814f63e:376f8e87"
+    },
+    "set:Sega - Master System - Mark III/Ghostbusters (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "1ddc3059",
+      "600": "c0906040:725d7d30",
+      "1800": "c3ff8ff6:b9754418",
+      "3000": "2af1899b:b9754418"
+    },
+    "set:Sega - Master System - Mark III/Ghouls'n Ghosts (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "7a92eba6",
+      "600": "f71c9727:20056fd4",
+      "1800": "cbe23890:b19cf0de",
+      "3000": "d3dc2247:3c7c7f8c"
+    },
+    "set:Sega - Master System - Mark III/Global Defense (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "b746a6f5",
+      "600": "7d996ec1:f31e3cc1",
+      "1800": "87369fb2:b2187429",
+      "3000": "8346a700:6026404f"
+    },
+    "set:Sega - Master System - Mark III/Global Gladiators (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "b67ceb76",
+      "600": "8edd34d6:354a27d2",
+      "1800": "e0bf4ea3:01977523",
+      "3000": "63c12a6e:8e80c4bc"
+    },
+    "set:Sega - Master System - Mark III/Golden Axe (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "c08132fb",
+      "600": "a2dd25e6:e1db18c3",
+      "1800": "fcf0c743:2a6cfad8",
+      "3000": "e059d8a9:aee7beb3"
+    },
+    "set:Sega - Master System - Mark III/Golden Axe Warrior (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "c7ded988",
+      "600": "49b78e7a:b3cad54c",
+      "1800": "3b0945d8:99496055",
+      "3000": "aee72107:99496055"
+    },
+    "set:Sega - Master System - Mark III/Golfamania (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "48651325",
+      "600": "9a0603d2:00030690",
+      "1800": "75a78aee:b7bb5194",
+      "3000": "4dd49ae6:547d5dc5"
+    },
+    "set:Sega - Master System - Mark III/Golvellius - Valley of Doom (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "a51376fe",
+      "600": "c9cf8691:c6fd67ba",
+      "1800": "9713a20b:8b699f73",
+      "3000": "78a1400a:19dc8b52"
+    },
+    "set:Sega - Master System - Mark III/Great Baseball (Japan).zip": {
+      "system": "SMS",
+      "crc": "89e98a7c",
+      "600": "693d3d56:3cdd7153",
+      "1800": "693d3d56:3cdd7153",
+      "3000": "60fdf80f:3cdd7153"
+    },
+    "set:Sega - Master System - Mark III/Great Baseball (USA, Europe).zip": {
+      "system": "SMS",
+      "crc": "10ed6b57",
+      "600": "f78a5d7f:bad2a272",
+      "1800": "a39a54e2:468a1bd2",
+      "3000": "839473d7:3ce8cf26"
+    },
+    "set:Sega - Master System - Mark III/Great Basketball (World).zip": {
+      "system": "SMS",
+      "crc": "2ac001eb",
+      "600": "435a07f5:86821060",
+      "1800": "1e3413be:86dbff66",
+      "3000": "724cd2a2:3246edff"
+    },
+    "set:Sega - Master System - Mark III/Great Football (World).zip": {
+      "system": "SMS",
+      "crc": "2055825f",
+      "600": "9a6e5f44:a9500977",
+      "1800": "e763054a:c1a634ab",
+      "3000": "abe220d2:1520dae0"
+    },
+    "set:Sega - Master System - Mark III/Great Golf (World).zip": {
+      "system": "SMS",
+      "crc": "98e4ae4a",
+      "600": "68da5302:a0b8a088",
+      "1800": "8631b19e:ff14c2a5",
+      "3000": "669fff89:260c475b"
+    },
+    "set:Sega - Master System - Mark III/Great Ice Hockey (Japan, USA) (En).zip": {
+      "system": "SMS",
+      "crc": "946b8c4a",
+      "600": "67ec5a36:411a6b2c",
+      "1800": "0f04559a:90d21fde",
+      "3000": "0f04559a:90d21fde"
+    },
+    "set:Sega - Master System - Mark III/Great Soccer (Europe).zip": {
+      "system": "SMS",
+      "crc": "0ed170c9",
+      "600": "4c3a76ee:260c1e46",
+      "1800": "e2396320:ef20b30f",
+      "3000": "bb878755:6e1936b1"
+    },
+    "set:Sega - Master System - Mark III/Great Volleyball (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "8d43ea95",
+      "600": "9089f2d3:8dde6cf1",
+      "1800": "2d9fd18c:3ae9e508",
+      "3000": "804c94c3:8316b310"
+    },
+    "set:Sega - Master System - Mark III/Hang On & Safari Hunt (USA).zip": {
+      "system": "SMS",
+      "crc": "e167a561",
+      "600": "f41b65f0:ceb3ebd5",
+      "1800": "a5167bc3:43ad89da",
+      "3000": "711cc503:06eede3f"
+    },
+    "set:Sega - Master System - Mark III/Heroes of the Lance (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "cde13ffb",
+      "600": "7fe9cac3:a4934f60",
+      "1800": "79dfe185:9a5bdf88",
+      "3000": "6098f38b:979283f3"
+    },
+    "set:Sega - Master System - Mark III/High School! Kimengumi (Japan).zip": {
+      "system": "SMS",
+      "crc": "9eb1aa4f",
+      "600": "3fa8306a:a82d238b",
+      "1800": "2f00bc4b:abbd8e16",
+      "3000": "3d72782f:abbd8e16"
+    },
+    "set:Sega - Master System - Mark III/Home Alone (Europe).zip": {
+      "system": "SMS",
+      "crc": "c9dbf936",
+      "600": "d2d2095a:d5d09dc5",
+      "1800": "186be564:e827ad81",
+      "3000": "f629a835:84d536ab"
+    },
+    "set:Sega - Master System - Mark III/Hoshi wo Sagashite... (Japan).zip": {
+      "system": "SMS",
+      "crc": "955a009e",
+      "600": "54ef6b44:a7c3feec",
+      "1800": "a2ae0732:547d5dc5",
+      "3000": "2f8473db:547d5dc5"
+    },
+    "set:Sega - Master System - Mark III/Impossible Mission (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "64d6af3b",
+      "600": "e644a5ab:ccf574c8",
+      "1800": "2883b610:eb473b52",
+      "3000": "24ba2a9b:eb473b52"
+    },
+    "set:Sega - Master System - Mark III/Incredible Crash Dummies, The (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "b4584dde",
+      "600": "2841d939:898025ba",
+      "1800": "fc06a1fe:ea18a1ee",
+      "3000": "46a13cd7:1b6eeecb"
+    },
+    "set:Sega - Master System - Mark III/Incredible Hulk, The (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "be9a7071",
+      "600": "1dc3d0e1:547d5dc5",
+      "1800": "6b0e1d61:547d5dc5",
+      "3000": "e73a0e9f:08ce7ba0"
+    },
+    "set:Sega - Master System - Mark III/Indiana Jones and the Last Crusade (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "8aeb574b",
+      "600": "29fd8668:969d714a",
+      "1800": "71337392:d03b7cd2",
+      "3000": "7c8e9774:138f6f4b"
+    },
+    "set:Sega - Master System - Mark III/James 'Buster' Douglas Knockout Boxing (USA).zip": {
+      "system": "SMS",
+      "crc": "6a664405",
+      "600": "e97a8eed:d5d05e69",
+      "1800": "8ce634ec:e7dd6f25",
+      "3000": "41bd5b90:ee137be5"
+    },
+    "set:Sega - Master System - Mark III/James Bond 007 - The Duel (Europe).zip": {
+      "system": "SMS",
+      "crc": "8d23587f",
+      "600": "0725bdbb:c1a48ffd",
+      "1800": "017a13cd:368520a9",
+      "3000": "9a555b6d:29f54a1d"
+    },
+    "set:Sega - Master System - Mark III/James Pond 2 - Codename RoboCod (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "102d5fea",
+      "600": "ec453a8b:8a06f11a",
+      "1800": "54422508:0f92d84c",
+      "3000": "36e4825e:04a6e0a5"
+    },
+    "set:Sega - Master System - Mark III/Joe Montana Football (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "0a9089e5",
+      "600": "823e6635:3582c03b",
+      "1800": "823e6635:3582c03b",
+      "3000": "823e6635:3582c03b"
+    },
+    "set:Sega - Master System - Mark III/Jungle Book, The (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "695a9a15",
+      "600": "9a65ae66:6749d841",
+      "1800": "03467901:13645cc0",
+      "3000": "833eefe6:13645cc0"
+    },
+    "set:Sega - Master System - Mark III/Jurassic Park (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "0667ed9f",
+      "600": "e6e1123a:3b734482",
+      "1800": "c5e5d4d2:1ee32d84",
+      "3000": "40081d34:a869352a"
+    },
+    "set:Sega - Master System - Mark III/KLAX (Europe).zip": {
+      "system": "SMS",
+      "crc": "2b435fd6",
+      "600": "f73832bb:16b88677",
+      "1800": "9f5092cf:f05c943d",
+      "3000": "e5a36685:b5b00bf3"
+    },
+    "set:Sega - Master System - Mark III/Kenseiden (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "516ed32e",
+      "600": "5d12f00f:239909ed",
+      "1800": "56889746:e511c19c",
+      "3000": "c9dca3a6:13370362"
+    },
+    "set:Sega - Master System - Mark III/King's Quest - Quest for the Crown (USA).zip": {
+      "system": "SMS",
+      "crc": "f8d33bc4",
+      "600": "524cf807:308eec77",
+      "1800": "db4a1b35:4d08e0dc",
+      "3000": "db4a1b35:4d08e0dc"
+    },
+    "set:Sega - Master System - Mark III/Krusty's Fun House (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "64a585eb",
+      "600": "3f9ead97:903dadc5",
+      "1800": "b33c8826:903dadc5",
+      "3000": "827fcd0d:903dadc5"
+    },
+    "set:Sega - Master System - Mark III/Kung Fu Kid (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "1e949d1f",
+      "600": "38590d7b:fc42aea4",
+      "1800": "266e9cc3:b5ec2bb3",
+      "3000": "ed532d2e:85ffc723"
+    },
+    "set:Sega - Master System - Mark III/Land of Illusion Starring Mickey Mouse (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "24e97200",
+      "600": "68db302f:44fe7273",
+      "1800": "4f3810ef:ea7bd463",
+      "3000": "c929136b:211c4ce8"
+    },
+    "set:Sega - Master System - Mark III/Laser Ghost (Europe).zip": {
+      "system": "SMS",
+      "crc": "0ca95637",
+      "600": "10a0d326:d2af26f6",
+      "1800": "20e54914:4db83491",
+      "3000": "eb712ad0:bf0633ec"
+    },
+    "set:Sega - Master System - Mark III/Legend of Illusion Starring Mickey Mouse (Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "6350e649",
+      "600": "73b6a180:f9f1c9bb",
+      "1800": "8ece2b14:a1548dda",
+      "3000": "365d673d:547d5dc5"
+    },
+    "set:Sega - Master System - Mark III/Lemmings (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "f369b2d8",
+      "600": "d28b5a3e:ab08ae43",
+      "1800": "0bdffe2d:36c39d88",
+      "3000": "6c9fbb88:471588b8"
+    },
+    "set:Sega - Master System - Mark III/Line of Fire (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "cb09f355",
+      "600": "684eb4f9:1422c143",
+      "1800": "5e522342:3fb37948",
+      "3000": "b2bdd317:e31ab23c"
+    },
+    "set:Sega - Master System - Mark III/Lion King, The (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "c352c7eb",
+      "600": "8eb789e7:a3037362",
+      "1800": "43d3d641:0d4c827f",
+      "3000": "19647315:0d4c827f"
+    },
+    "set:Sega - Master System - Mark III/Lord of the Sword (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "e8511b08",
+      "600": "f87efd4f:b07aeb86",
+      "1800": "bec79fe2:ef61bf4f",
+      "3000": "b91f9b64:c8b29a77"
+    },
+    "set:Sega - Master System - Mark III/Loretta no Shouzou - Sherlock Holmes (Japan).zip": {
+      "system": "SMS",
+      "crc": "323f357f",
+      "600": "89782a82:cdbf6530",
+      "1800": "20d537a8:4f4b6d52",
+      "3000": "d4425742:acfd2702"
+    },
+    "set:Sega - Master System - Mark III/Lucky Dime Caper Starring Donald Duck, The (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "a1710f13",
+      "600": "51aae3da:137ad646",
+      "1800": "06744e9f:f89aeeb7",
+      "3000": "c5b3a28f:5da24957"
+    },
+    "set:Sega - Master System - Mark III/Mahjong Sengoku Jidai (Japan, Hong Kong) (Ja).zip": {
+      "system": "SMS",
+      "crc": "bcfbfc67",
+      "600": "f38a8840:943c0735",
+      "1800": "1c3a432d:7a4a4b10",
+      "3000": "ede6cb0f:a74c3743"
+    },
+    "set:Sega - Master System - Mark III/Marble Madness (Europe).zip": {
+      "system": "SMS",
+      "crc": "bf6f3e5f",
+      "600": "7cafb36b:f67507dd",
+      "1800": "c93797db:d346ee74",
+      "3000": "390ac9f2:f67507dd"
+    },
+    "set:Sega - Master System - Mark III/Marksman Shooting & Trap Shooting (USA, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "e8ea842c",
+      "600": "db422325:f3b34e66",
+      "1800": "db422325:f3b34e66",
+      "3000": "db422325:f3b34e66"
+    },
+    "set:Sega - Master System - Mark III/Master of Darkness (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "96fb4d4b",
+      "600": "575f1174:73d8936a",
+      "1800": "e303c1ad:21f574c2",
+      "3000": "ef337ff2:252a6e2d"
+    },
+    "set:Sega - Master System - Mark III/Masters of Combat (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "93141463",
+      "600": "03bd19b9:253c12c6",
+      "1800": "4d8c2ef6:d186babe",
+      "3000": "647a106b:f31f5858"
+    },
+    "set:Sega - Master System - Mark III/Maze Hunter 3-D (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "31b8040b",
+      "600": "ec0f2c9e:fbcfd759",
+      "1800": "d005d409:27ace03e",
+      "3000": "404c5e26:3833880c"
+    },
+    "set:Sega - Master System - Mark III/Megumi Rescue (Japan).zip": {
+      "system": "SMS",
+      "crc": "29bc7fad",
+      "600": "adcec7a1:f3fa7221",
+      "1800": "96f58f33:2d78b6f6",
+      "3000": "d2e11a63:cb6e0aad"
+    },
+    "set:Sega - Master System - Mark III/Memoria Master (Brazil) (Mega Drive 4).zip": {
+      "system": "SMS",
+      "crc": "e2f0fc48",
+      "600": "486407f4:a9d2513c",
+      "1800": "6e8aa373:a9d2513c",
+      "3000": "ba492534:a9d2513c"
+    },
+    "set:Sega - Master System - Mark III/Mercs (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "d7416b83",
+      "600": "fe394710:fe14425e",
+      "1800": "9c1c20a8:a07fc854",
+      "3000": "085ad5bd:5251966c"
+    },
+    "set:Sega - Master System - Mark III/Michael Jackson's Moonwalker (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "56cc906b",
+      "600": "d9280e09:cc76028f",
+      "1800": "ad176643:4cb1a396",
+      "3000": "ad9e82db:4770dedc"
+    },
+    "set:Sega - Master System - Mark III/Mickey's Ultimate Challenge (Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "2b86bcd7",
+      "600": "6b6d67c2:b44e2b75",
+      "1800": "f39545a6:7f9bb529",
+      "3000": "5a018b31:7f9bb529"
+    },
+    "set:Sega - Master System - Mark III/Micro Machines (Europe).zip": {
+      "system": "SMS",
+      "crc": "a577ce46",
+      "600": "997bef73:13e76d19",
+      "1800": "3748e126:13e76d19",
+      "3000": "80dac062:13e76d19"
+    },
+    "set:Sega - Master System - Mark III/Mina Terrestre (Brazil) (Mega Drive 4).zip": {
+      "system": "SMS",
+      "crc": "52d73c83",
+      "600": "3e5866fd:d7ff5828",
+      "1800": "3cfe6ded:d7ff5828",
+      "3000": "3515e62d:d7ff5828"
+    },
+    "set:Sega - Master System - Mark III/Minerador (Brazil) (Mega Drive 4).zip": {
+      "system": "SMS",
+      "crc": "67f67844",
+      "600": "31f6c310:8854dc33",
+      "1800": "c54ca631:8854dc33",
+      "3000": "081a43d6:8854dc33"
+    },
+    "set:Sega - Master System - Mark III/Miracle Warriors - Seal of The Dark Lord (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "0e333b6e",
+      "600": "0b9fee8b:a65d2545",
+      "1800": "a714f90b:bcc4d305",
+      "3000": "01be79a3:bcc4d305"
+    },
+    "set:Sega - Master System - Mark III/Missile Defense 3-D (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "fbe5cfbb",
+      "600": "a9e71620:47ed6702",
+      "1800": "b79dc118:163bd525",
+      "3000": "20a96a54:47ed6702"
+    },
+    "set:Sega - Master System - Mark III/Monopoly (USA, Europe) (Rev A).zip": {
+      "system": "SMS",
+      "crc": "026d94a4",
+      "600": "93518f07:444be5d0",
+      "1800": "4a5f1b74:444be5d0",
+      "3000": "1a9f3498:444be5d0"
+    },
+    "set:Sega - Master System - Mark III/Montezuma's Revenge - Featuring PANAMA JOE (USA).zip": {
+      "system": "SMS",
+      "crc": "82fda895",
+      "600": "f920486a:4ef03541",
+      "1800": "08a00480:4ef03541",
+      "3000": "3cd90249:4ef03541"
+    },
+    "set:Sega - Master System - Mark III/Mortal Kombat (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "302dc686",
+      "600": "6e880e1b:79965621",
+      "1800": "c8469f11:39b874b6",
+      "3000": "f2e7cc54:44b5d263"
+    },
+    "set:Sega - Master System - Mark III/Mortal Kombat 3 (Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "395ae757",
+      "600": "9673e603:ba77e381",
+      "1800": "23097206:4b0fc362",
+      "3000": "58d0913d:4ab43c95"
+    },
+    "set:Sega - Master System - Mark III/Mortal Kombat II (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "2663bf18",
+      "600": "447fbf3e:c2015bf1",
+      "1800": "206835e8:e644a026",
+      "3000": "37df673b:103f32af"
+    },
+    "set:Sega - Master System - Mark III/Ms. Pac-Man (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "3cd816c6",
+      "600": "3f023479:ea5c1606",
+      "1800": "774dc948:1a2a54f9",
+      "3000": "45643283:cb23c9ff"
+    },
+    "set:Sega - Master System - Mark III/My Hero (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "62f0c23d",
+      "600": "e94e4bf9:145fb535",
+      "1800": "95a1360b:94f1b609",
+      "3000": "dbda2e03:6647d641"
+    },
+    "set:Sega - Master System - Mark III/Nekkyuu Koushien (Japan).zip": {
+      "system": "SMS",
+      "crc": "5b5f9106",
+      "600": "dd10d233:e1507ba4",
+      "1800": "d71c912f:510840f3",
+      "3000": "76d0f7aa:69beaaf6"
+    },
+    "set:Sega - Master System - Mark III/NewZealand Story, The (Europe).zip": {
+      "system": "SMS",
+      "crc": "c660ff34",
+      "600": "b3c79c30:b1234816",
+      "1800": "aff7cb5b:d36175b7",
+      "3000": "d3778f7b:acd64e73"
+    },
+    "set:Sega - Master System - Mark III/Ninja Gaiden (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "1b1d8cc2",
+      "600": "e541655c:a9d1b0e6",
+      "1800": "5464418c:69b19f11",
+      "3000": "b22c3330:8ddd35c8"
+    },
+    "set:Sega - Master System - Mark III/Ninja, The (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "66a15bd9",
+      "600": "50ff36fa:dcd0439f",
+      "1800": "03a7a558:11fda885",
+      "3000": "e3802391:0fd05dc5"
+    },
+    "set:Sega - Master System - Mark III/Olympic Gold (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv).zip": {
+      "system": "SMS",
+      "crc": "6a5a1e39",
+      "600": "10d8c6b7:547d5dc5",
+      "1800": "b1e3f197:85bacd2a",
+      "3000": "2f83b4ad:69fca287"
+    },
+    "set:Sega - Master System - Mark III/Operation Wolf (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "205caae8",
+      "600": "066e16f9:08d8a040",
+      "1800": "e127de35:010d53f3",
+      "3000": "cf9c7efb:08d8a040"
+    },
+    "set:Sega - Master System - Mark III/Ottifants, The (Europe, Brazil) (En,Fr,De,Es,It).zip": {
+      "system": "SMS",
+      "crc": "82ef2a7d",
+      "600": "8ae864ca:0219edb1",
+      "1800": "df98ed3a:ef7d6978",
+      "3000": "94296240:add71e5a"
+    },
+    "set:Sega - Master System - Mark III/OutRun (World).zip": {
+      "system": "SMS",
+      "crc": "5589d8d2",
+      "600": "d9faf4e9:937304e2",
+      "1800": "20d47581:9292814b",
+      "3000": "6aacd43c:9b4341c6"
+    },
+    "set:Sega - Master System - Mark III/OutRun 3-D (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "d6f43dda",
+      "600": "39cd4f7b:b7bd8d8c",
+      "1800": "8a64e5a3:10d9c94b",
+      "3000": "d1154c87:ee212bb0"
+    },
+    "set:Sega - Master System - Mark III/OutRun Europa (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "3932adbc",
+      "600": "ba3a94bf:fd8aee36",
+      "1800": "92c3378c:b043d16b",
+      "3000": "5fe92068:1d13bc9c"
+    },
+    "set:Sega - Master System - Mark III/PGA Tour Golf (Europe).zip": {
+      "system": "SMS",
+      "crc": "95b9ea95",
+      "600": "565e91f5:079ba5e9",
+      "1800": "a4721981:4b095e56",
+      "3000": "9796696d:4b095e56"
+    },
+    "set:Sega - Master System - Mark III/Pac-Mania (Europe).zip": {
+      "system": "SMS",
+      "crc": "be57a9a5",
+      "600": "6ddc0758:547d5dc5",
+      "1800": "2be5b891:547d5dc5",
+      "3000": "22dce4c3:547d5dc5"
+    },
+    "set:Sega - Master System - Mark III/Palhacos (Brazil) (Mega Drive 4).zip": {
+      "system": "SMS",
+      "crc": "ca5424e6",
+      "600": "74b0bc38:8d5d2ab3",
+      "1800": "58bccabf:8d5d2ab3",
+      "3000": "89e2c4a7:8d5d2ab3"
+    },
+    "set:Sega - Master System - Mark III/Paperboy (USA, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "327a0b4c",
+      "600": "666cfbea:c277be97",
+      "1800": "12894434:7e165bac",
+      "3000": "4d28de23:7e165bac"
+    },
+    "set:Sega - Master System - Mark III/Parlour Games (USA, Europe).zip": {
+      "system": "SMS",
+      "crc": "e030e66c",
+      "600": "e5590889:dc4e6e7d",
+      "1800": "3a899a0b:00dcf660",
+      "3000": "29bc5f6e:ba5c96fb"
+    },
+    "set:Sega - Master System - Mark III/Penguin Land (USA, Europe).zip": {
+      "system": "SMS",
+      "crc": "f97e9875",
+      "600": "602dda97:d968ddd6",
+      "1800": "4e2413cc:a53f8fc4",
+      "3000": "be9d6c91:93fa7bab"
+    },
+    "set:Sega - Master System - Mark III/Phantasy Star (USA, Europe) (Rev A).zip": {
+      "system": "SMS",
+      "crc": "00bef1d7",
+      "600": "97878698:60469d3b",
+      "1800": "9d87da74:bea6f1de",
+      "3000": "84561a63:e7848eee"
+    },
+    "set:Sega - Master System - Mark III/Pit-Fighter (Europe).zip": {
+      "system": "SMS",
+      "crc": "b840a446",
+      "600": "36754688:392fc048",
+      "1800": "e49d6f25:d685992b",
+      "3000": "d4858525:d685992b"
+    },
+    "set:Sega - Master System - Mark III/Populous (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "c7a1fdef",
+      "600": "ecf84b8f:13c36e62",
+      "1800": "d257944e:bdcfc370",
+      "3000": "91352220:bdcfc370"
+    },
+    "set:Sega - Master System - Mark III/Poseidon Wars 3-D (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "abd48ad2",
+      "600": "d9e79d61:6f9b425f",
+      "1800": "aede504a:373e445c",
+      "3000": "a8a85315:ddc88dc2"
+    },
+    "set:Sega - Master System - Mark III/Power Strike (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "4077efd9",
+      "600": "ae19955e:f0b65723",
+      "1800": "db9d8195:0f060c4b",
+      "3000": "969b8b42:f9dbb022"
+    },
+    "set:Sega - Master System - Mark III/Power Strike II (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "a109a6fe",
+      "600": "6ea2dcd5:34372185",
+      "1800": "f6c9dd81:7e91f582",
+      "3000": "9d614db3:53dd45b6"
+    },
+    "set:Sega - Master System - Mark III/Predator 2 (Europe).zip": {
+      "system": "SMS",
+      "crc": "0047b615",
+      "600": "40e15dbf:7ef833ef",
+      "1800": "f1423154:7ef833ef",
+      "3000": "8f88013d:7ef833ef"
+    },
+    "set:Sega - Master System - Mark III/Prince of Persia (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "7704287d",
+      "600": "ba33a099:793da05f",
+      "1800": "7a15caf1:4470f093",
+      "3000": "2d594e63:4470f093"
+    },
+    "set:Sega - Master System - Mark III/Pro Wrestling (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "fbde42d3",
+      "600": "887a4d01:be52e9d6",
+      "1800": "af39a2f0:1b0810cc",
+      "3000": "af39a2f0:1b0810cc"
+    },
+    "set:Sega - Master System - Mark III/Pro Yakyuu, The - Pennant Race (Japan).zip": {
+      "system": "SMS",
+      "crc": "da9be8f0",
+      "600": "526fa0b1:9625e92a",
+      "1800": "9cacdcac:06e6d3d1",
+      "3000": "3d4a2406:8525b3df"
+    },
+    "set:Sega - Master System - Mark III/Psychic World (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "5c0b1f0f",
+      "600": "55441b98:301af607",
+      "1800": "8352d7b6:8c3a05a1",
+      "3000": "94a7a8c4:22c057fc"
+    },
+    "set:Sega - Master System - Mark III/Psycho Fox (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "97993479",
+      "600": "b0990e7b:ffd3d38d",
+      "1800": "7202afd3:f3602773",
+      "3000": "08dbb1fe:fcb925c5"
+    },
+    "set:Sega - Master System - Mark III/Putt & Putter (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "357d4f78",
+      "600": "04d0a684:c4051a76",
+      "1800": "4cd6ba5a:0ac4038c",
+      "3000": "3b7d7fb3:7e69ece4"
+    },
+    "set:Sega - Master System - Mark III/Quartet (USA, Europe).zip": {
+      "system": "SMS",
+      "crc": "e0f34fa6",
+      "600": "cf005338:56005f4a",
+      "1800": "af855206:16822c08",
+      "3000": "8903c23a:ef65e8b8"
+    },
+    "set:Sega - Master System - Mark III/Quest for the Shaven Yak Starring Ren Hoek & Stimpy (Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "f42e145c",
+      "600": "72a3d732:781379ff",
+      "1800": "eaaf9237:547d5dc5",
+      "3000": "200e77e2:781379ff"
+    },
+    "set:Sega - Master System - Mark III/R-Type (World).zip": {
+      "system": "SMS",
+      "crc": "bb54b6b0",
+      "600": "6cf945c5:9736c745",
+      "1800": "5114fe8c:68d28990",
+      "3000": "732dace4:33f06f79"
+    },
+    "set:Sega - Master System - Mark III/R.C. Grand Prix (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "54316fea",
+      "600": "3d6ac4ed:05ed72d5",
+      "1800": "ecc55fba:c94e1e1c",
+      "3000": "04b941ae:4e714419"
+    },
+    "set:Sega - Master System - Mark III/Rainbow Islands (Europe).zip": {
+      "system": "SMS",
+      "crc": "c172a22c",
+      "600": "ad81068d:153f47c6",
+      "1800": "3f3350d0:9f3c5794",
+      "3000": "e0180e18:e4bc66e7"
+    },
+    "set:Sega - Master System - Mark III/Rambo - First Blood Part II (USA).zip": {
+      "system": "SMS",
+      "crc": "bbda65f0",
+      "600": "cb762c96:0fd011ab",
+      "1800": "1974ea25:d987a8cf",
+      "3000": "f2e3f097:72b06a44"
+    },
+    "set:Sega - Master System - Mark III/Rambo III (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "da5a7013",
+      "600": "88a48ea9:fe9acdcc",
+      "1800": "dd7be85f:b800baa8",
+      "3000": "c9d3c84e:3dd09624"
+    },
+    "set:Sega - Master System - Mark III/Rampage (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "42fc47ee",
+      "600": "99cada31:3ff0847a",
+      "1800": "3d795def:f8df323b",
+      "3000": "049d9787:13b52530"
+    },
+    "set:Sega - Master System - Mark III/Rampart (Europe).zip": {
+      "system": "SMS",
+      "crc": "426e5c8a",
+      "600": "93b78531:39734c6b",
+      "1800": "963a8ae4:2788ee77",
+      "3000": "d49c5911:209d7936"
+    },
+    "set:Sega - Master System - Mark III/Rastan (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "c547eb1b",
+      "600": "6dc1fdcc:4d98f2a3",
+      "1800": "f0082436:2f96cc3e",
+      "3000": "75047ed7:351bb1ac"
+    },
+    "set:Sega - Master System - Mark III/Reggie Jackson Baseball (USA).zip": {
+      "system": "SMS",
+      "crc": "6d94bb0e",
+      "600": "9cc565cd:512ae0f6",
+      "1800": "9f07ac29:96280a07",
+      "3000": "40db9357:95dfa67c"
+    },
+    "set:Sega - Master System - Mark III/Renegade (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "3be7f641",
+      "600": "60e42e8b:05f2cf8d",
+      "1800": "26030ed1:a0bb4cc8",
+      "3000": "f93cdb47:430a9a3e"
+    },
+    "set:Sega - Master System - Mark III/Rescue Mission (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "79ac8e7f",
+      "600": "f8c6e9f4:547d5dc5",
+      "1800": "23423c51:77641e54",
+      "3000": "a5aa01b7:66c2953b"
+    },
+    "set:Sega - Master System - Mark III/Road Rash (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "b876fc74",
+      "600": "9e19771b:8d437255",
+      "1800": "9d162110:547d5dc5",
+      "3000": "9bf617b8:f5f996c0"
+    },
+    "set:Sega - Master System - Mark III/RoboCop 3 (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "9f951756",
+      "600": "2ac37da5:e4c7db91",
+      "1800": "94420522:e4c7db91",
+      "3000": "ccc0c02b:e4c7db91"
+    },
+    "set:Sega - Master System - Mark III/RoboCop versus The Terminator (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "8212b754",
+      "600": "fae68e3d:773b73c5",
+      "1800": "17827174:8b4c25c5",
+      "3000": "4adba269:8b4c25c5"
+    },
+    "set:Sega - Master System - Mark III/Rocky (World).zip": {
+      "system": "SMS",
+      "crc": "1bcc7be3",
+      "600": "0afbfdee:48d93801",
+      "1800": "9b96641d:2e375a5a",
+      "3000": "25634b24:401207b7"
+    },
+    "set:Sega - Master System - Mark III/Running Battle (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "1fdae719",
+      "600": "a50cdf69:ec01d1fb",
+      "1800": "ebcac65a:97cfb2bf",
+      "3000": "f156e7b3:97cfb2bf"
+    },
+    "set:Sega - Master System - Mark III/Sagaia (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "66388128",
+      "600": "1e3425b0:02196d6c",
+      "1800": "a9707304:24416711",
+      "3000": "3fc45ee4:02196d6c"
+    },
+    "set:Sega - Master System - Mark III/Sapo Xule - O Mestre do Kung Fu (Brazil).zip": {
+      "system": "SMS",
+      "crc": "0e7a5f9f",
+      "600": "38590d7b:7de8906f",
+      "1800": "266e9cc3:c2552a21",
+      "3000": "ed532d2e:80d0dbc9"
+    },
+    "set:Sega - Master System - Mark III/Sapo Xule - S.O.S. Lagoa Poluida (Brazil, Portugal) (Pt).zip": {
+      "system": "SMS",
+      "crc": "7ab2946a",
+      "600": "137e831f:3b683229",
+      "1800": "21474852:aa0ba2c0",
+      "3000": "47912477:0c207085"
+    },
+    "set:Sega - Master System - Mark III/Sapo Xule vs. Os Invasores do Brejo (Brazil).zip": {
+      "system": "SMS",
+      "crc": "9a608327",
+      "600": "c689cb68:3217831d",
+      "1800": "34a55564:7403709c",
+      "3000": "4f382b76:13ad2e17"
+    },
+    "set:Sega - Master System - Mark III/Satellite 7 (Japan).zip": {
+      "system": "SMS",
+      "crc": "16249e19",
+      "600": "30a4b578:c81727be",
+      "1800": "7d8a1a02:0a606c58",
+      "3000": "1fc157b2:388faa4b"
+    },
+    "set:Sega - Master System - Mark III/Schtroumpfs Autour du Monde, Les (Europe) (En,Fr,De,Es).zip": {
+      "system": "SMS",
+      "crc": "97e5bb7d",
+      "600": "da768de7:17a4fbc8",
+      "1800": "7e7166ac:8367291a",
+      "3000": "65c11fbb:2a1c0a20"
+    },
+    "set:Sega - Master System - Mark III/Scramble Spirits (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "9a8b28ec",
+      "600": "acde71dd:341ea262",
+      "1800": "76b630e4:471ea00f",
+      "3000": "cc350ad1:35ce2e99"
+    },
+    "set:Sega - Master System - Mark III/Sega Chess (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "a8061aef",
+      "600": "2cb4417f:4d1b561d",
+      "1800": "f12d9e68:68e4f6f4",
+      "3000": "d89dee5c:68e4f6f4"
+    },
+    "set:Sega - Master System - Mark III/Sega World Tournament Golf (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "296879dd",
+      "600": "2b9c092a:c28bc6dd",
+      "1800": "7925aab6:6476eaa6",
+      "3000": "a6fdfe1f:bfb050e2"
+    },
+    "set:Sega - Master System - Mark III/Senha (Brazil) (Mega Drive 4).zip": {
+      "system": "SMS",
+      "crc": "c92d2101",
+      "600": "4a59a30f:673cc017",
+      "1800": "a6536f19:673cc017",
+      "3000": "0b3be163:673cc017"
+    },
+    "set:Sega - Master System - Mark III/Sensible Soccer (Europe).zip": {
+      "system": "SMS",
+      "crc": "f8176918",
+      "600": "77395394:c1a97b49",
+      "1800": "027df62f:8396a797",
+      "3000": "395beea6:d1415bdb"
+    },
+    "set:Sega - Master System - Mark III/Shadow Dancer - The Secret of Shinobi (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "3793c01a",
+      "600": "a07e28c9:0f50b558",
+      "1800": "dc3cc454:25f49605",
+      "3000": "e730472e:73bc9996"
+    },
+    "set:Sega - Master System - Mark III/Shadow of the Beast (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "1575581d",
+      "600": "794eb2c7:1bc78cc7",
+      "1800": "9d452f3d:6f9df947",
+      "3000": "29a7e76b:a15c7b87"
+    },
+    "set:Sega - Master System - Mark III/Shanghai (USA, Europe).zip": {
+      "system": "SMS",
+      "crc": "aab67ec3",
+      "600": "76c9582a:20aac7ff",
+      "1800": "bfdcd930:ac8aa52a",
+      "3000": "d1eb26a4:fc50db2a"
+    },
+    "set:Sega - Master System - Mark III/Shinobi (USA, Europe, Brazil) (En) (Rev 1).zip": {
+      "system": "SMS",
+      "crc": "0c6fac4e",
+      "600": "5cd0ad0d:533d7ca1",
+      "1800": "8750a7e5:2de2f52a",
+      "3000": "5974f96e:0cc2546e"
+    },
+    "set:Sega - Master System - Mark III/Shooting Gallery (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "4b051022",
+      "600": "2c131691:180536f1",
+      "1800": "8cb5db49:180536f1",
+      "3000": "c614c5fa:180536f1"
+    },
+    "set:Sega - Master System - Mark III/Simpsons, The - Bart vs. The Space Mutants (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "d1cc08ee",
+      "600": "95b44082:32aa8138",
+      "1800": "b193722b:7c014dda",
+      "3000": "d4393b77:48745afc"
+    },
+    "set:Sega - Master System - Mark III/Simpsons, The - Bart vs. The World (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "f6b2370a",
+      "600": "e1fae464:2df85860",
+      "1800": "ede3367f:f70ea6ba",
+      "3000": "daf157a6:57916a5a"
+    },
+    "set:Sega - Master System - Mark III/Sitio do Picapau Amarelo (Brazil).zip": {
+      "system": "SMS",
+      "crc": "abdf3923",
+      "600": "44ea2e19:7e0af26f",
+      "1800": "4e1a923a:547d5dc5",
+      "3000": "f612ae5e:0d86f3a7"
+    },
+    "set:Sega - Master System - Mark III/Slap Shot (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "702c3e98",
+      "600": "9957d988:ac4446ca",
+      "1800": "54b27878:73f67898",
+      "3000": "33767135:f32adbdb"
+    },
+    "set:Sega - Master System - Mark III/Smurfs, The (Europe, Brazil) (En,Fr,De,Es).zip": {
+      "system": "SMS",
+      "crc": "3e63768a",
+      "600": "dad0962d:547d5dc5",
+      "1800": "e66ce58f:04e103dd",
+      "3000": "abec5b44:547d5dc5"
+    },
+    "set:Sega - Master System - Mark III/Solomon no Kagi - Oujo Rihita no Namida (Japan).zip": {
+      "system": "SMS",
+      "crc": "11645549",
+      "600": "94b9d8b9:b2b216c5",
+      "1800": "94b9d8b9:b2b216c5",
+      "3000": "94b9d8b9:b2b216c5"
+    },
+    "set:Sega - Master System - Mark III/Sonic Blast (Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "96b3f29e",
+      "600": "0866b0e5:89dcb9c2",
+      "1800": "bc0e2823:1bfba428",
+      "3000": "3cc2eb2c:6a6e3830"
+    },
+    "set:Sega - Master System - Mark III/Sonic Chaos (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "aedf3bdf",
+      "600": "7814a2be:53dce88b",
+      "1800": "9140a7c5:973837ee",
+      "3000": "c1392e4e:569baf6e"
+    },
+    "set:Sega - Master System - Mark III/Sonic Spinball (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "11c1bc8a",
+      "600": "1c41359e:547d5dc5",
+      "1800": "ff20880d:547d5dc5",
+      "3000": "5c85b5ce:504dd3a5"
+    },
+    "set:Sega - Master System - Mark III/Sonic The Hedgehog (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "b519e833",
+      "600": "f7d1a519:1be4b696",
+      "1800": "ef4f7161:16aedb7a",
+      "3000": "39598f19:547d5dc5"
+    },
+    "set:Sega - Master System - Mark III/Sonic The Hedgehog 2 (Europe, Brazil) (En) (Rev 1).zip": {
+      "system": "SMS",
+      "crc": "d6f2bfca",
+      "600": "c89aeb25:00077fc7",
+      "1800": "f4765ee3:3bfd43bb",
+      "3000": "e10f81ad:196a7ae0"
+    },
+    "set:Sega - Master System - Mark III/Space Gun (Europe).zip": {
+      "system": "SMS",
+      "crc": "a908cff5",
+      "600": "4e871382:dadc3c39",
+      "1800": "a0cf2a96:946d9d40",
+      "3000": "8ac8a46c:115eda9b"
+    },
+    "set:Sega - Master System - Mark III/Space Harrier (Japan, USA) (En).zip": {
+      "system": "SMS",
+      "crc": "beddf80e",
+      "600": "39997ffb:fd156f8f",
+      "1800": "656b2cb7:52948560",
+      "3000": "c39bfda8:50fe66b0"
+    },
+    "set:Sega - Master System - Mark III/Space Harrier 3-D (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "6bd5c2bf",
+      "600": "1c397c25:df140afa",
+      "1800": "5ceb8538:e0f8918a",
+      "3000": "66973d00:5c156253"
+    },
+    "set:Sega - Master System - Mark III/Special Criminal Investigation (Europe).zip": {
+      "system": "SMS",
+      "crc": "fa8e4ca0",
+      "600": "06546f7e:a4625065",
+      "1800": "2ea08ffa:754dd8ea",
+      "3000": "d07e9839:891cfd78"
+    },
+    "set:Sega - Master System - Mark III/Speedball (Europe) (Rev 1).zip": {
+      "system": "SMS",
+      "crc": "5ccc1a65",
+      "600": "b1a89d27:b345aa85",
+      "1800": "db88fdf1:b345aa85",
+      "3000": "428eb6cf:7741118f"
+    },
+    "set:Sega - Master System - Mark III/Speedball 2 (Europe).zip": {
+      "system": "SMS",
+      "crc": "0c7366a0",
+      "600": "5b4d6f3c:ef00af18",
+      "1800": "c220e9a8:23461fba",
+      "3000": "7a793088:23461fba"
+    },
+    "set:Sega - Master System - Mark III/SpellCaster (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "4752cae7",
+      "600": "47d81c68:5b7cc7c5",
+      "1800": "578c3849:38e1716a",
+      "3000": "5e909f59:c8f98375"
+    },
+    "set:Sega - Master System - Mark III/Spider-Man (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "908ff25c",
+      "600": "378395b2:9a2bd3ba",
+      "1800": "8bba3162:b0092540",
+      "3000": "c9e85820:01c06d64"
+    },
+    "set:Sega - Master System - Mark III/Spider-Man - Return of the Sinister Six (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "ebe45388",
+      "600": "50b4d714:1b8af240",
+      "1800": "6642c3c2:1b8af240",
+      "3000": "5f48df3a:1b8af240"
+    },
+    "set:Sega - Master System - Mark III/Sports Pad Football (USA).zip": {
+      "system": "SMS",
+      "crc": "e42e4998",
+      "600": "6743f0ca:49995e77",
+      "1800": "8b2d8857:9dd4d15f",
+      "3000": "2858ddb4:543b3035"
+    },
+    "set:Sega - Master System - Mark III/Spy vs Spy (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "78d7faab",
+      "600": "fed55175:3c34f627",
+      "1800": "724b4c59:e0e05520",
+      "3000": "6f07ae3b:466e8440"
+    },
+    "set:Sega - Master System - Mark III/Star Wars (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "d4b8f66d",
+      "600": "7fb4fede:c64200a1",
+      "1800": "e3d87a16:3e4c461f",
+      "3000": "c5895f9c:7636bcec"
+    },
+    "set:Sega - Master System - Mark III/Street Fighter II' (Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "0f8287ec",
+      "600": "c5543030:065cb5c5",
+      "1800": "c419d49a:de7caab0",
+      "3000": "47f992ab:24acc45f"
+    },
+    "set:Sega - Master System - Mark III/Streets of Rage (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "4ab3790f",
+      "600": "4e0fc9c3:cfb9e113",
+      "1800": "8afdfb2b:056df530",
+      "3000": "27bf7d98:90c9f347"
+    },
+    "set:Sega - Master System - Mark III/Streets of Rage II (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "04e9c089",
+      "600": "4c97c0df:ef647641",
+      "1800": "d6fb1e64:208849ad",
+      "3000": "ebbb0e16:feb96633"
+    },
+    "set:Sega - Master System - Mark III/Strider (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "9802ed31",
+      "600": "f9e4b65c:458059c4",
+      "1800": "8d3063d1:72e5449d",
+      "3000": "30b1813d:e8d2a6ee"
+    },
+    "set:Sega - Master System - Mark III/Strider II (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "b8f0915a",
+      "600": "1b2278db:d49d4d31",
+      "1800": "477ee72f:1782ac69",
+      "3000": "37dc0876:2bdf255c"
+    },
+    "set:Sega - Master System - Mark III/Submarine Attack (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "d8f2f1b9",
+      "600": "c3008d4f:468b4f23",
+      "1800": "5fabb3ee:468b4f23",
+      "3000": "452ec4cd:8c574f23"
+    },
+    "set:Sega - Master System - Mark III/Sudoku (Brazil) (Mega Drive 4).zip": {
+      "system": "SMS",
+      "crc": "814c08d1",
+      "600": "808b9672:f436f3b8",
+      "1800": "3ec065d4:da377b50",
+      "3000": "af5866a1:0625dfba"
+    },
+    "set:Sega - Master System - Mark III/Sukeban Deka II - Shoujo Tekkamen Densetsu (Japan).zip": {
+      "system": "SMS",
+      "crc": "b13df647",
+      "600": "cfa7a1b8:b38ccbb9",
+      "1800": "d3bbb048:a8d052e1",
+      "3000": "bee8f0ae:547d5dc5"
+    },
+    "set:Sega - Master System - Mark III/Summer Games (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "8da5c93f",
+      "600": "3c45c0cd:a5a5e858",
+      "1800": "5d2d6b4b:76e0864f",
+      "3000": "c3cd04d6:76e0864f"
+    },
+    "set:Sega - Master System - Mark III/Super Kick Off (Europe, Brazil) (En,Fr,De,Es,It,Nl,Pt,Sv).zip": {
+      "system": "SMS",
+      "crc": "406aa0c2",
+      "600": "0fc37b24:7c066ed7",
+      "1800": "dbe0d9dc:da3317bb",
+      "3000": "9f35d756:183b88fc"
+    },
+    "set:Sega - Master System - Mark III/Super Monaco GP (USA).zip": {
+      "system": "SMS",
+      "crc": "3ef12baa",
+      "600": "154f7f15:23441d27",
+      "1800": "8af8b63f:fac52742",
+      "3000": "101d4349:91d73b37"
+    },
+    "set:Sega - Master System - Mark III/Super Off Road (Europe).zip": {
+      "system": "SMS",
+      "crc": "54f68c2a",
+      "600": "0714f90b:cb6fb2a9",
+      "1800": "a15d538f:2453e6ba",
+      "3000": "eeaa8ca9:ceb6db88"
+    },
+    "set:Sega - Master System - Mark III/Super Racing (Japan).zip": {
+      "system": "SMS",
+      "crc": "7e0ef8cb",
+      "600": "b828d4f3:70a7ae6f",
+      "1800": "4e8aa43e:234846d4",
+      "3000": "141ca8ba:38ffe0a6"
+    },
+    "set:Sega - Master System - Mark III/Super Smash T.V. (Europe).zip": {
+      "system": "SMS",
+      "crc": "e0b1aff8",
+      "600": "bb285881:7e5381ea",
+      "1800": "e2a3e476:7e5381ea",
+      "3000": "c0609f15:7e5381ea"
+    },
+    "set:Sega - Master System - Mark III/Super Space Invaders (Europe).zip": {
+      "system": "SMS",
+      "crc": "1d6244ee",
+      "600": "b433e925:18ce5109",
+      "1800": "7785b8aa:5dcac8c5",
+      "3000": "e814e0ef:547d5dc5"
+    },
+    "set:Sega - Master System - Mark III/Super Tennis (USA, Europe).zip": {
+      "system": "SMS",
+      "crc": "914514e3",
+      "600": "400febd8:ca09f7e1",
+      "1800": "91ecdd69:6998912b",
+      "3000": "1b240ca9:18d307e4"
+    },
+    "set:Sega - Master System - Mark III/Superman - The Man of Steel (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "6f9ac98f",
+      "600": "d737a2f2:8133b207",
+      "1800": "c929518e:f776592c",
+      "3000": "25a5afd6:49a899be"
+    },
+    "set:Sega - Master System - Mark III/T2 - The Arcade Game (Europe).zip": {
+      "system": "SMS",
+      "crc": "93ca8152",
+      "600": "b5a31b12:fc9e12e4",
+      "1800": "424d6892:547d5dc5",
+      "3000": "7563b284:64182409"
+    },
+    "set:Sega - Master System - Mark III/Taito Chase H.Q. (Europe).zip": {
+      "system": "SMS",
+      "crc": "85cfc9c9",
+      "600": "acfa61f2:70b53f26",
+      "1800": "c1c69df7:e998fb07",
+      "3000": "5312c9c7:807b2907"
+    },
+    "set:Sega - Master System - Mark III/Tangram (Brazil) (Mega Drive 4).zip": {
+      "system": "SMS",
+      "crc": "d72eaea6",
+      "600": "acd7be72:bb7e0701",
+      "1800": "1daca8bc:71e20b41",
+      "3000": "3677cfca:71e20b41"
+    },
+    "set:Sega - Master System - Mark III/Taz in Escape from Mars (Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "11ce074c",
+      "600": "622067f5:0a21c544",
+      "1800": "691af704:547d5dc5",
+      "3000": "38d2b2a4:5cb1fae7"
+    },
+    "set:Sega - Master System - Mark III/Taz-Mania (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "7cc3e837",
+      "600": "f708df21:98226ca2",
+      "1800": "3b1b71aa:7f9d02ab",
+      "3000": "882176b2:4839f084"
+    },
+    "set:Sega - Master System - Mark III/Tecmo World Cup '93 (Europe).zip": {
+      "system": "SMS",
+      "crc": "5a1c3dde",
+      "600": "d5ad4629:c60ccc15",
+      "1800": "359a5ebf:1276befd",
+      "3000": "dd7fdb54:1276befd"
+    },
+    "set:Sega - Master System - Mark III/Teddy Boy (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "2728faa3",
+      "600": "426bfb76:0fe47cf5",
+      "1800": "9bbeedbf:81066e13",
+      "3000": "16aa4daf:cf4467c5"
+    },
+    "set:Sega - Master System - Mark III/Tennis Ace (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "1a390b93",
+      "600": "2f83974c:923e4236",
+      "1800": "684356a0:88b7309f",
+      "3000": "fe022e8c:65958d2c"
+    },
+    "set:Sega - Master System - Mark III/Tensai Bakabon (Japan).zip": {
+      "system": "SMS",
+      "crc": "8132ab2c",
+      "600": "e4aad72d:df24e6c0",
+      "1800": "90c7dc5b:e18ded42",
+      "3000": "46e7a28f:08c40f91"
+    },
+    "set:Sega - Master System - Mark III/Terminator 2 - Judgment Day (Europe).zip": {
+      "system": "SMS",
+      "crc": "ac56104f",
+      "600": "b98419c3:49143b94",
+      "1800": "0d74d696:27612a9c",
+      "3000": "87e1ade7:96c9a92b"
+    },
+    "set:Sega - Master System - Mark III/Terminator, The (Europe).zip": {
+      "system": "SMS",
+      "crc": "edc5c012",
+      "600": "67dbb162:2dcf3195",
+      "1800": "7bdf1fc9:8775c90b",
+      "3000": "f42e47f0:caf9dc79"
+    },
+    "set:Sega - Master System - Mark III/Thunder Blade (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "ae920e4b",
+      "600": "da9edce1:883fc6e9",
+      "1800": "3df614d4:b3156685",
+      "3000": "506bc21c:88b5620f"
+    },
+    "set:Sega - Master System - Mark III/Time Soldiers (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "51bd14be",
+      "600": "bfe3e335:c79fea88",
+      "1800": "1f61d3c9:8ea69d73",
+      "3000": "82b2bae9:f030879a"
+    },
+    "set:Sega - Master System - Mark III/Tom and Jerry - The Movie (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "bf7b7285",
+      "600": "e9fa75a8:2750961e",
+      "1800": "c844e237:0b249d4b",
+      "3000": "a0205546:a2dd9c32"
+    },
+    "set:Sega - Master System - Mark III/TransBot (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "4bc42857",
+      "600": "9119ae7d:f6c1d28c",
+      "1800": "4e319486:ea40c58b",
+      "3000": "43a12768:098b3553"
+    },
+    "set:Sega - Master System - Mark III/Trivial Pursuit - Genus Edition (Europe) (En,Fr,De,Es).zip": {
+      "system": "SMS",
+      "crc": "e5374022",
+      "600": "8ab544ea:d132ac33",
+      "1800": "2b283e8d:d132ac33",
+      "3000": "8ab544ea:d132ac33"
+    },
+    "set:Sega - Master System - Mark III/Ultima IV - Quest of the Avatar (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "b52d60c8",
+      "600": "17d7b040:a1de0b76",
+      "1800": "39aa7b45:c20458b2",
+      "3000": "c9af0506:9c6cccaa"
+    },
+    "set:Sega - Master System - Mark III/Ultimate Soccer (Europe, Brazil) (En,Fr,De,Es,It).zip": {
+      "system": "SMS",
+      "crc": "15668ca4",
+      "600": "dedd78c9:0edcfe5a",
+      "1800": "ee44eb7b:f4ee1dc5",
+      "3000": "015b0b6e:f4ee1dc5"
+    },
+    "set:Sega - Master System - Mark III/Vigilante (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "dfb0b161",
+      "600": "a6f16658:547d5dc5",
+      "1800": "64a878a7:fec679f1",
+      "3000": "58cf4204:2173751a"
+    },
+    "set:Sega - Master System - Mark III/Virtua Fighter Animation (Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "57f1545b",
+      "600": "9ce55cb8:b10e92aa",
+      "1800": "23d3ea4f:c422850c",
+      "3000": "5326f31f:c422850c"
+    },
+    "set:Sega - Master System - Mark III/WWF Wrestlemania - Steel Cage Challenge (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "2db21448",
+      "600": "8d885f0a:dd13bc79",
+      "1800": "c80ce83d:fa3285d1",
+      "3000": "ace714f2:fa3285d1"
+    },
+    "set:Sega - Master System - Mark III/Walter Payton Football (USA).zip": {
+      "system": "SMS",
+      "crc": "3d55759b",
+      "600": "d3b21108:3de5fe01",
+      "1800": "731e2bda:a77301b6",
+      "3000": "8a3b95b8:a77301b6"
+    },
+    "set:Sega - Master System - Mark III/Wanted (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "5359762d",
+      "600": "b1e0ecb8:0ca94a1c",
+      "1800": "ea522f4f:0ca94a1c",
+      "3000": "c45e3c7f:0ca94a1c"
+    },
+    "set:Sega - Master System - Mark III/Where in the World is Carmen Sandiego (USA).zip": {
+      "system": "SMS",
+      "crc": "428b1e7c",
+      "600": "7c3a78f6:e8e75b08",
+      "1800": "adeb75a8:5c99ba16",
+      "3000": "1710efd1:f2e41547"
+    },
+    "set:Sega - Master System - Mark III/Wimbledon (Europe).zip": {
+      "system": "SMS",
+      "crc": "912d92af",
+      "600": "22859395:be35da3a",
+      "1800": "d66a7548:6defc8f6",
+      "3000": "aee42b8d:23828223"
+    },
+    "set:Sega - Master System - Mark III/Wimbledon II (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "7f3afe58",
+      "600": "db12d74c:4d60c74c",
+      "1800": "77a4bf52:f38a4625",
+      "3000": "15d6779c:8a162825"
+    },
+    "set:Sega - Master System - Mark III/Winter Olympics (Europe) (En,Fr,De,Es,It,Pt,Sv,No).zip": {
+      "system": "SMS",
+      "crc": "a20290b6",
+      "600": "cdf8714a:b29dc855",
+      "1800": "91f379e3:f051e274",
+      "3000": "1b5374dc:6664c125"
+    },
+    "set:Sega - Master System - Mark III/Wolfchild (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "1f8efa1d",
+      "600": "4d0fc20c:5924d5ef",
+      "1800": "0e85132c:1d3e2508",
+      "3000": "5e74ba22:a7550cab"
+    },
+    "set:Sega - Master System - Mark III/Wonder Boy (USA, Europe, Brazil) (En) (Rev 1).zip": {
+      "system": "SMS",
+      "crc": "73705c02",
+      "600": "d3d684e1:bbbec942",
+      "1800": "6bd2a20c:5a0f6760",
+      "3000": "5f477e7b:dbb68202"
+    },
+    "set:Sega - Master System - Mark III/Wonder Boy III - The Dragon's Trap (USA, Europe).zip": {
+      "system": "SMS",
+      "crc": "679e1676",
+      "600": "e73b8cfa:d2a589c9",
+      "1800": "316d2f1d:f216d11f",
+      "3000": "e85714da:5a0de91f"
+    },
+    "set:Sega - Master System - Mark III/Wonder Boy in Monster Land (USA, Europe).zip": {
+      "system": "SMS",
+      "crc": "8cbef0c1",
+      "600": "5d86f1ae:d53fc670",
+      "1800": "6e805ced:ed7ea7bf",
+      "3000": "fd3e4d65:2d16e6bf"
+    },
+    "set:Sega - Master System - Mark III/Wonder Boy in Monster World (Europe).zip": {
+      "system": "SMS",
+      "crc": "7d7ce80b",
+      "600": "8be41fb7:0ae8be6a",
+      "1800": "37a3388f:28f30a74",
+      "3000": "df3506be:53b34483"
+    },
+    "set:Sega - Master System - Mark III/Woody Pop - Shinjinrui no Block Kuzushi (Japan).zip": {
+      "system": "SMS",
+      "crc": "315917d4",
+      "600": "a5521bab:6170ba5e",
+      "1800": "a8b8d230:ae0fbb29",
+      "3000": "af7c4c6e:2a6bab5e"
+    },
+    "set:Sega - Master System - Mark III/World Class Leaderboard (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "c9a449b7",
+      "600": "dd53f9c0:084201e2",
+      "1800": "07d1c477:084201e2",
+      "3000": "e63492dc:084201e2"
+    },
+    "set:Sega - Master System - Mark III/World Cup Italia '90 (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "6e1ad6fd",
+      "600": "573ad55f:b8289877",
+      "1800": "2edd177f:b3c74311",
+      "3000": "985904fe:37046124"
+    },
+    "set:Sega - Master System - Mark III/World Cup USA 94 (Europe, Brazil) (En,Fr,De,Es,It,Nl,Pt,Sv).zip": {
+      "system": "SMS",
+      "crc": "a6bf8f9e",
+      "600": "6d7aec88:d989b8f2",
+      "1800": "3346d9b2:4758d5a2",
+      "3000": "330e5cf7:4758d5a2"
+    },
+    "set:Sega - Master System - Mark III/World Games (Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "a2a60bc8",
+      "600": "5c594a85:504754c6",
+      "1800": "9866c1d4:f7c98d76",
+      "3000": "a67d7846:299668de"
+    },
+    "set:Sega - Master System - Mark III/World Grand Prix (USA, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "7b369892",
+      "600": "f2395a22:4461a125",
+      "1800": "5af5ba78:20553c4e",
+      "3000": "fee74a27:d890b2aa"
+    },
+    "set:Sega - Master System - Mark III/World Soccer (World).zip": {
+      "system": "SMS",
+      "crc": "72112b75",
+      "600": "566169fc:ee720189",
+      "1800": "25cd78ae:4c5faf8a",
+      "3000": "06769d2b:7372ca7c"
+    },
+    "set:Sega - Master System - Mark III/X-Men - Mojo World (Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "3e1387f6",
+      "600": "9b0c011f:f654d170",
+      "1800": "f910a85e:80960780",
+      "3000": "d2c3965e:80960780"
+    },
+    "set:Sega - Master System - Mark III/Xenon 2 - Megablast (Europe) (Rev 1).zip": {
+      "system": "SMS",
+      "crc": "ec726c0d",
+      "600": "d3c8ebd4:94a240a6",
+      "1800": "24b3f5db:975ff22a",
+      "3000": "65b161c8:8f8a8ac6"
+    },
+    "set:Sega - Master System - Mark III/Ys - The Vanished Omens (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "b33e2827",
+      "600": "a8e26c83:898df91b",
+      "1800": "e7fb5bd9:4951bcda",
+      "3000": "9bb39d95:3f7a85c7"
+    },
+    "set:Sega - Master System - Mark III/Zaxxon 3-D (World).zip": {
+      "system": "SMS",
+      "crc": "a3ef13cb",
+      "600": "30839486:6d7f4ec6",
+      "1800": "f861e998:70bb474f",
+      "3000": "50e9eefc:547d5dc5"
+    },
+    "set:Sega - Master System - Mark III/Zillion (USA, Europe) (Rev 1).zip": {
+      "system": "SMS",
+      "crc": "5718762c",
+      "600": "3e5ea457:d0c49a36",
+      "1800": "d482f354:547d5dc5",
+      "3000": "f6a406a8:323a9dc0"
+    },
+    "set:Sega - Master System - Mark III/Zillion II - The Tri Formation (World).zip": {
+      "system": "SMS",
+      "crc": "2f2e3bc9",
+      "600": "9781ee94:922d13aa",
+      "1800": "1affa0d3:1bdc5807",
+      "3000": "122fb16d:c4277bac"
+    },
+    "set:Sega - Master System - Mark III/Zool - Ninja of the 'Nth' Dimension (Europe).zip": {
+      "system": "SMS",
+      "crc": "9d9d0a5f",
+      "600": "2d46ea39:484b315d",
+      "1800": "7fc1f69f:bf67b5ea",
+      "3000": "c050397c:bf67b5ea"
+    }
+  }
+}
