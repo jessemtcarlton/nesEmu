@@ -22,6 +22,10 @@ public static class RomFiles
     public static readonly string[] MasterSystemExtensions = { ".sms", ".mk3" };
     /// <summary>Game Gear cartridges.</summary>
     public static readonly string[] GameGearExtensions = { ".gg" };
+    /// <summary>Mega Drive / Genesis cartridges named as such (.smd: interleaved Super Magic Drive dumps). A ".bin" is one only by its
+    /// content ("SEGA" at 100h, <see cref="IsMegaDriveContent"/>); it is listed last for zip entries and file dialogs.</summary>
+    public static readonly string[] MegaDriveExtensions = { ".md", ".gen", ".smd" };
+    static readonly string[] MegaDriveFileExtensions = { ".md", ".gen", ".smd", ".bin" };
 
     /// <summary>The extensions of a system's ROMs (zip entries, file dialogs, netplay matching).</summary>
     public static IReadOnlyList<string> Extensions(ConsoleSystem system) => system switch
@@ -32,8 +36,12 @@ public static class RomFiles
         ConsoleSystem.Sg1000 => Sg1000Extensions,
         ConsoleSystem.MasterSystem => MasterSystemExtensions,
         ConsoleSystem.GameGear => GameGearExtensions,
+        ConsoleSystem.MegaDrive => MegaDriveFileExtensions,
         _ => NesExtensions,
     };
+
+    /// <summary>True for a ".bin" name: a Mega Drive game when its content says so, else nothing this app runs.</summary>
+    public static bool IsBinName(string fileName) => Path.GetExtension(fileName).Equals(".bin", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The system a bare file name says (zips: null, look inside with <see cref="Detect(string)"/>); null if unknown.</summary>
     public static ConsoleSystem? SystemOfName(string fileName)
@@ -46,6 +54,7 @@ public static class RomFiles
         foreach (var e in Sg1000Extensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Sg1000;
         foreach (var e in MasterSystemExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.MasterSystem;
         foreach (var e in GameGearExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.GameGear;
+        foreach (var e in MegaDriveExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.MegaDrive;
         foreach (var e in NesExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Nes;
         return null;
     }
@@ -55,6 +64,25 @@ public static class RomFiles
 
     /// <summary>True for the SG-1000, Master System and Game Gear (one core runs all three).</summary>
     public static bool IsSega8(ConsoleSystem s) => s is ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear;
+
+    /// <summary>A Mega Drive image by its content: "SEGA" at 100h (101h on a few early games), or an .smd file (a 512-byte header
+    /// with AAh BBh at 8, then 16 KB blocks of odd bytes then even bytes) whose first block holds it. <paramref name="data"/> may be
+    /// just the start of the file.</summary>
+    public static bool IsMegaDriveContent(ReadOnlySpan<byte> data, long fileSize)
+    {
+        static bool Sega(ReadOnlySpan<byte> d, int at) => d.Length >= at + 4 && d[at] == 'S' && d[at + 1] == 'E' && d[at + 2] == 'G' && d[at + 3] == 'A';
+        if (Sega(data, 0x100) || Sega(data, 0x101)) return true;
+        if (data.Length >= 0x104 && data[0x100] == 'E' && data[0x101] == 'S' && data[0x102] == 'A' && data[0x103] == 'G') return true; // byte-swapped
+        if (fileSize % 0x4000 == 512 && data.Length >= 512 + 0x4000 && data[8] == 0xAA && data[9] == 0xBB)
+        {
+            // de-interleave the bytes 100h-105h of the first block: even byte i is at 2000h + i / 2, odd byte i at i / 2
+            Span<byte> h = stackalloc byte[6];
+            for (int i = 0; i < 6; i++) { int a = 0x100 + i; h[i] = data[512 + ((a & 1) != 0 ? a >> 1 : 0x2000 + (a >> 1))]; }
+            return Sega(h[..4], 0) || Sega(h, 1);
+        }
+        // behind a 512-byte copier header
+        return fileSize % 0x4000 == 512 && (Sega(data, 0x300) || Sega(data, 0x301));
+    }
 
     /// <summary>The battery save file extension of a system: ".srm" for the Super NES (the name its other emulators use), ".sav"
     /// for the rest.</summary>
@@ -67,7 +95,7 @@ public static class RomFiles
     /// The system a ROM image's bytes say, for files whose name does not: an iNES / fwNES / NSF header, the Game Boy and Game Boy
     /// Advance cartridge headers (their fixed logo bytes), a Super NES internal header whose checksum and complement agree (with
     /// or without a 512-byte copier header), the Sega header ("TMR SEGA" at 7FF0h, 3FF0h or 1FF0h; its region code tells a Game
-    /// Gear game from a Master System one, SMS Power "ROM header"). Null when nothing fits. <paramref name="data"/> may be just the first
+    /// Gear game from a Master System one, SMS Power "ROM header"), the Mega Drive header ("SEGA" at 100h, also in an .smd file). Null when nothing fits. <paramref name="data"/> may be just the first
     /// <see cref="ContentProbeBytes"/> bytes; <paramref name="fileSize"/> is the whole file's.
     /// </summary>
     public static ConsoleSystem? SystemOfContent(ReadOnlySpan<byte> data, long fileSize)
@@ -86,6 +114,7 @@ public static class RomFiles
         foreach (int h in (ReadOnlySpan<int>)[0x7FF0, 0x3FF0, 0x1FF0])
             if (data.Length >= h + 16 && data.Slice(h, 8).SequenceEqual("TMR SEGA"u8))
                 return (data[h + 15] >> 4) is 5 or 6 or 7 ? ConsoleSystem.GameGear : ConsoleSystem.MasterSystem;
+        if (IsMegaDriveContent(data, fileSize)) return ConsoleSystem.MegaDrive;
         int skip = (fileSize & 0x3FF) == 0x200 ? 0x200 : 0;
         foreach (int h in (ReadOnlySpan<int>)[0x7FC0, 0xFFC0])
         {
@@ -103,10 +132,17 @@ public static class RomFiles
     /// loader reports the problem).</summary>
     public static ConsoleSystem Detect(string path)
     {
-        if (SystemOfName(path) is { } s) return s;
+        var s = SystemOfName(path);
+        if (s is { } named && named != ConsoleSystem.MegaDrive) return named;
         try
         {
             using var fs = File.OpenRead(path);
+            if (s == ConsoleSystem.MegaDrive)
+            {
+                var md = new byte[(int)Math.Min(fs.Length, ContentProbeBytes)];
+                fs.ReadExactly(md);
+                return Refine(ConsoleSystem.MegaDrive, md, fs.Length);
+            }
             if (!Path.GetExtension(path).Equals(".zip", StringComparison.OrdinalIgnoreCase))
             {
                 var head = new byte[(int)Math.Min(fs.Length, ContentProbeBytes)];
@@ -127,8 +163,15 @@ public static class RomFiles
             try { return DetectZip(new MemoryStream(data, false)); }
             catch (InvalidDataException) { return ConsoleSystem.Nes; }
         }
-        return SystemOfName(fileName) ?? SystemOfContent(data, data.Length) ?? ConsoleSystem.Nes;
+        if (SystemOfName(fileName) is { } s) return Refine(s, data, data.Length);
+        return SystemOfContent(data, data.Length) ?? ConsoleSystem.Nes;
     }
+
+    /// <summary>A Mega Drive name on a Master System game (Phantasy Star's Japanese re-release: a Mega Drive cartridge that runs
+    /// the console in its Master System mode) is a Master System game; any other name stands.</summary>
+    static ConsoleSystem Refine(ConsoleSystem byName, ReadOnlySpan<byte> head, long fileSize) =>
+        byName == ConsoleSystem.MegaDrive && !IsMegaDriveContent(head, fileSize) && SystemOfContent(head, fileSize) is { } c && IsSega8(c)
+            ? c : byName;
 
     /// <summary>Zip: the system of the first entry with a known extension, else what the largest entry's content says (NES if
     /// nothing fits).</summary>
@@ -139,7 +182,15 @@ public static class RomFiles
         foreach (var e in za.Entries)
         {
             if (e.Length == 0) continue;
-            if (SystemOfName(e.Name) is { } s) return s;
+            if (SystemOfName(e.Name) is { } s)
+            {
+                if (s != ConsoleSystem.MegaDrive) return s;
+                using var ms = e.Open();
+                var mh = new byte[(int)Math.Min(e.Length, ContentProbeBytes)];
+                int got = 0;
+                for (int r; got < mh.Length && (r = ms.Read(mh, got, mh.Length - got)) > 0;) got += r;
+                return Refine(s, mh.AsSpan(0, got), e.Length);
+            }
             if (!RomPatcher.IsPatchName(e.Name) && (largest == null || e.Length > largest.Length)) largest = e;
         }
         if (largest == null) return ConsoleSystem.Nes;
@@ -153,7 +204,8 @@ public static class RomFiles
     public static bool IsZip(ReadOnlySpan<byte> data) => data.Length >= 4 && data[0] == 'P' && data[1] == 'K' && data[2] == 3 && data[3] == 4;
 
     /// <summary>
-    /// The ROM inside a zip: the first entry with one of <paramref name="extensions"/> (else the largest non-patch entry), read with
+    /// The ROM inside a zip: the first entry with one of <paramref name="extensions"/>, an earlier extension of the list before a
+    /// later one (Sonic &amp; Knuckles' zip holds the game's .md and its lock-on part's .bin), else the largest non-patch entry; read with
     /// the <see cref="ZipLimits.MaxRomBytes"/> cap, and the first IPS/UPS/BPS patch entry if there is one. The returned name is the
     /// entry's name in the zip's folder (used for patches next to it and for display).
     /// </summary>
@@ -162,11 +214,13 @@ public static class RomFiles
         ArgumentNullException.ThrowIfNull(extensions);
         using var za = new ZipArchive(new MemoryStream(zip, false), ZipArchiveMode.Read);
         ZipArchiveEntry? best = null, patch = null;
+        int bestRank = int.MaxValue;
         foreach (var e in za.Entries)
         {
             if (e.Length == 0) continue;
-            if (RomPatcher.IsPatchName(e.Name)) patch ??= e;
-            else if (best == null && extensions.Any(x => e.Name.EndsWith(x, StringComparison.OrdinalIgnoreCase))) best = e;
+            if (RomPatcher.IsPatchName(e.Name)) { patch ??= e; continue; }
+            for (int i = 0; i < extensions.Count && i < bestRank; i++)
+                if (e.Name.EndsWith(extensions[i], StringComparison.OrdinalIgnoreCase)) { best = e; bestRank = i; break; }
         }
         if (best == null)
             foreach (var e in za.Entries)

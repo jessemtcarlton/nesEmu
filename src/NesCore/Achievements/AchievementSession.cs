@@ -213,20 +213,22 @@ public sealed class AchievementSession : IDisposable
         ConsoleSystem.MasterSystem => 11,
         ConsoleSystem.GameGear => 15,
         ConsoleSystem.Sg1000 => 33,
+        ConsoleSystem.MegaDrive => 1,
         _ => RC_CONSOLE_NINTENDO,
     };
 
     /// <summary>The game hash RetroAchievements identifies a ROM by: NES and FDS images without their 16-byte header
     /// (rc_hash_nes); Game Boy, Game Boy Color, Game Boy Advance, SG-1000, Master System and Game Gear the MD5 of the whole ROM file; Super NES the MD5 of the file
     /// without its first 512 bytes when its size is 512 more than a multiple of 8 KiB (a copier header), else of the whole file
-    /// (docs.retroachievements.org, "Game Identification").</summary>
+    /// (docs.retroachievements.org, "Game Identification"); the Mega Drive the MD5 of the ROM as the 68000 sees it (an .smd dump
+    /// de-interleaved and without its header: the hosts pass that image).</summary>
     public static string GameHash(byte[] romFile, ConsoleSystem system)
     {
         ArgumentNullException.ThrowIfNull(romFile);
         return system switch
         {
             ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor or ConsoleSystem.GameBoyAdvance
-                or ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear => rc_hash_buffer(romFile),
+                or ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear or ConsoleSystem.MegaDrive => rc_hash_buffer(romFile),
             ConsoleSystem.SuperNes => rc_hash_buffer(romFile.Length % 8192 == 512 ? romFile.AsSpan(512) : romFile),
             _ => rc_hash_nes(romFile),
         };
@@ -241,6 +243,7 @@ public sealed class AchievementSession : IDisposable
         ConsoleSystem.GameBoyAdvance => 0x58000, // IWRAM at 0, EWRAM at $8000, save memory at $48000 (64 KiB)
         ConsoleSystem.MasterSystem or ConsoleSystem.GameGear => 0xA000, // system RAM at 0, cartridge RAM at $2000 (32 KiB)
         ConsoleSystem.Sg1000 => 0x6000, // RAM at 0, expansion RAM at $400, $2000 and $4000
+        ConsoleSystem.MegaDrive => 0x20000, // 68000 RAM at 0 (bytes of each word swapped), save RAM at $10000
         _ => RaNesMemory.Size,
     };
 

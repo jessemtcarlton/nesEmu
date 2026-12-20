@@ -23,7 +23,8 @@ public static class CartridgeSaves
 {
     /// <summary>Throws <see cref="InvalidDataException"/> when a save file of <paramref name="length"/> bytes cannot be the running
     /// game's: the Game Boy takes the RAM optionally followed by a 44 / 48-byte MBC3 clock block, the Super NES exactly its RAM, the
-    /// GBA one of its save chips' sizes (512 bytes EEPROM up to 128 KB flash), the Sega 8-bit consoles 8, 16 or 32 KB.</summary>
+    /// GBA one of its save chips' sizes (512 bytes EEPROM up to 128 KB flash), the Sega 8-bit consoles 8, 16 or 32 KB, the Mega
+    /// Drive 128 bytes (EEPROM) to 128 KB.</summary>
     public static void CheckImport(ICartridgeCore core, int length)
     {
         ArgumentNullException.ThrowIfNull(core);
@@ -36,6 +37,10 @@ public static class CartridgeSaves
             case ConsoleSystem.GameBoyAdvance:
                 if (length is not (512 or 8192 or 32768 or 65536 or 131072))
                     throw new InvalidDataException($"A Game Boy Advance save is 512 bytes, 8, 32, 64 or 128 KB; this file has {length} bytes.");
+                break;
+            case ConsoleSystem.MegaDrive:
+                if (length is < 128 or > 0x20000)
+                    throw new InvalidDataException($"A Mega Drive save is 128 bytes to 128 KB; this file has {length} bytes.");
                 break;
             case ConsoleSystem.Sg1000:
             case ConsoleSystem.MasterSystem:

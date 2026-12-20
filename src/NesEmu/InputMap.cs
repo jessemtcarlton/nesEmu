@@ -290,6 +290,12 @@ public sealed class InputMap
             NesButton.SnesA => "A", NesButton.SnesB => "B", NesButton.SnesX => "X", NesButton.SnesY => "Y",
             _ => ButtonName(b),
         },
+        ConsoleSystem.MegaDrive => b switch
+        {
+            NesButton.SnesY => "A", NesButton.SnesB => "B", NesButton.SnesA => "C", NesButton.L => "X", NesButton.SnesX => "Y",
+            NesButton.R => "Z", NesButton.Select => "Mode",
+            _ => ButtonName(b),
+        },
         ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear => b switch
         {
             NesButton.A => "2", NesButton.B => "1", NesButton.TurboA => "Turbo 2", NesButton.TurboB => "Turbo 1",
@@ -302,6 +308,9 @@ public sealed class InputMap
 
     static readonly NesButton[] NesRows = [NesButton.Up, NesButton.Down, NesButton.Left, NesButton.Right, NesButton.A, NesButton.B, NesButton.Select, NesButton.Start, NesButton.TurboA, NesButton.TurboB];
     static readonly NesButton[] SnesRows = [NesButton.Up, NesButton.Down, NesButton.Left, NesButton.Right, NesButton.SnesA, NesButton.SnesB, NesButton.SnesX, NesButton.SnesY, NesButton.L, NesButton.R, NesButton.Select, NesButton.Start];
+    // the Mega Drive reads the Super NES rows: its A / B / C on the Super NES's Y / B / A (the bottom row of a modern pad), X / Y / Z
+    // on L / X / R, Mode on Select
+    static readonly NesButton[] MdRows = [NesButton.Up, NesButton.Down, NesButton.Left, NesButton.Right, NesButton.SnesY, NesButton.SnesB, NesButton.SnesA, NesButton.L, NesButton.SnesX, NesButton.R, NesButton.Start, NesButton.Select];
     static readonly NesButton[] GbaRows = [NesButton.Up, NesButton.Down, NesButton.Left, NesButton.Right, NesButton.A, NesButton.B, NesButton.L, NesButton.R, NesButton.Select, NesButton.Start];
 
     /// <summary>The actions a console reads, in the order the setup screen lists them: the NES and Game Boy the NES pad with turbo;
@@ -311,18 +320,19 @@ public sealed class InputMap
     {
         ConsoleSystem.SuperNes => SnesRows,
         ConsoleSystem.GameBoyAdvance => GbaRows,
+        ConsoleSystem.MegaDrive => MdRows,
         _ => NesRows,
     };
 
-    /// <summary>Consoles reading an action (bit 0 the NES and Game Boy, 1 the Super NES, 2 the GBA): two actions on one key only
-    /// clash when one console reads both.</summary>
+    /// <summary>Consoles reading an action (bit 0 the NES and Game Boy, 1 the Super NES, 2 the GBA, 3 the Mega Drive): two actions
+    /// on one key only clash when one console reads both.</summary>
     public static int ConsolesOf(NesButton b) => b switch
     {
         NesButton.A or NesButton.B => 1 | 4,
         NesButton.TurboA or NesButton.TurboB => 1,
-        NesButton.SnesA or NesButton.SnesB or NesButton.SnesX or NesButton.SnesY => 2,
-        NesButton.L or NesButton.R => 2 | 4,
-        _ => 7,
+        NesButton.SnesA or NesButton.SnesB or NesButton.SnesX or NesButton.SnesY => 2 | 8,
+        NesButton.L or NesButton.R => 2 | 4 | 8,
+        _ => 15,
     };
     public static string HotkeyName(Hotkey h) => h switch
     {
@@ -685,7 +695,7 @@ public sealed class InputResolver
     public int Resolve(int player, KeyReader? keys, ulong padElems, bool powerPad, ConsoleSystem system = ConsoleSystem.Nes)
     {
         int rows = ResolveRows(player, keys, padElems, powerPad, system), r = 0;
-        var map = system switch { ConsoleSystem.SuperNes => SnesBits, ConsoleSystem.GameBoyAdvance => GbaBits, _ => NesBits };
+        var map = system switch { ConsoleSystem.SuperNes => SnesBits, ConsoleSystem.GameBoyAdvance => GbaBits, ConsoleSystem.MegaDrive => MdBits, _ => NesBits };
         for (int b = 0; b < map.Length; b++) if ((rows >> b & 1) != 0) r |= map[b];
         return r;
     }
@@ -693,8 +703,11 @@ public sealed class InputResolver
     // per NesButton row: the bit it sets on each console (0 = that console does not read the row)
     static readonly int[] NesBits = [Controller.Up, Controller.Down, Controller.Left, Controller.Right, Controller.A, Controller.B, Controller.Select, Controller.Start, TurboABit, TurboBBit, 0, 0, 0, 0, 0, 0];
     static readonly int[] SnesBits = [1 << 4, 1 << 5, 1 << 6, 1 << 7, 0, 0, 1 << 2, 1 << 3, 0, 0, 1 << 8, 1 << 0, 1 << 9, 1 << 1, 1 << 10, 1 << 11];
+    // the Mega Drive pad's bits (MdCore.Md.Button*: Up Down Left Right A B C Start X Y Z Mode)
+    static readonly int[] MdBits = [1, 2, 4, 8, 0, 0, 0x800, 0x80, 0, 0, 0x40, 0x20, 0x200, 0x10, 0x100, 0x400];
     // the rows each console reads, as masks (bit n = NesButton n): resolving allocates nothing
-    static readonly int NesUse = RowMask(ConsoleSystem.Nes), SnesUse = RowMask(ConsoleSystem.SuperNes), GbaUse = RowMask(ConsoleSystem.GameBoyAdvance);
+    static readonly int NesUse = RowMask(ConsoleSystem.Nes), SnesUse = RowMask(ConsoleSystem.SuperNes), GbaUse = RowMask(ConsoleSystem.GameBoyAdvance),
+        MdUse = RowMask(ConsoleSystem.MegaDrive);
     static int RowMask(ConsoleSystem system)
     {
         int m = 0;
@@ -707,7 +720,7 @@ public sealed class InputResolver
     public int ResolveRows(int player, KeyReader? keys, ulong padElems, bool powerPad, ConsoleSystem system = ConsoleSystem.Nes)
     {
         int r = 0, nb = _buttons;
-        int use = system switch { ConsoleSystem.SuperNes => SnesUse, ConsoleSystem.GameBoyAdvance => GbaUse, _ => NesUse };
+        int use = system switch { ConsoleSystem.SuperNes => SnesUse, ConsoleSystem.GameBoyAdvance => GbaUse, ConsoleSystem.MegaDrive => MdUse, _ => NesUse };
         int prof = _kbProfile[player];
         if (keys != null && prof > 0)
         {
@@ -737,6 +750,7 @@ public sealed class InputResolver
     {
         if (system == ConsoleSystem.SuperNes) return CleanPair(CleanPair(b, 1 << 4, 1 << 5), 1 << 6, 1 << 7) & 0xFFF;
         if (system == ConsoleSystem.GameBoyAdvance) return CleanPair(CleanPair(b, 1 << 6, 1 << 7), 1 << 4, 1 << 5) & 0x3FF;
+        if (system == ConsoleSystem.MegaDrive) return CleanPair(CleanPair(b, 1, 2), 4, 8) & 0xFFF;
         return Clean(b);
     }
 

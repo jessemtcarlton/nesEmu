@@ -10,6 +10,8 @@ public partial class MainActivity
 {
     const int RequestGbaBios = 95;
     const string PrefSnesRegion = "snes_region", PrefGbaBios = "gba_bios", PrefSmsVideo = "sms_video", PrefSmsRegion = "sms_region", PrefSmsFm = "sms_fm";
+    const string PrefMdRegion = "md_region", PrefMdSix = "md_six", PrefMdLowPass = "md_lowpass", PrefMdLadder = "md_ladder";
+    static readonly string[] MdRegionKeys = ["auto", "usa", "japan", "europe"];
 
     void LoadSnesGbaPrefs()
     {
@@ -18,6 +20,14 @@ public partial class MainActivity
         _host.SmsPalSetting = Store.GetString(PrefSmsVideo, "auto") switch { "ntsc" => false, "pal" => true, _ => null };
         _host.SmsJapanSetting = Store.GetString(PrefSmsRegion, "auto") switch { "japan" => true, "export" => false, _ => null };
         _host.SmsFmSetting = Store.GetBoolean(PrefSmsFm, true);
+        _host.MdRegionSetting = Store.GetString(PrefMdRegion, "auto") switch
+        {
+            "usa" => MdCore.MdRegion.Usa, "japan" => MdCore.MdRegion.Japan, "europe" => MdCore.MdRegion.Europe, _ => null,
+        };
+        _host.MdSixButtonSetting = Store.GetBoolean(PrefMdSix, true);
+        _host.MdLowPassSetting = Store.GetBoolean(PrefMdLowPass, true);
+        _host.MdLadderSetting = Store.GetBoolean(PrefMdLadder, true);
+        if (_controls != null) _controls.SixButtons = _host.MdSixButtonSetting; // null while the activity starts
     }
 
     void BuildConsoleRows()
@@ -46,6 +56,24 @@ public partial class MainActivity
             if (_host.SmsActive) _host.ApplyConsoleSettings();
         }, () => !_host.NetplayActive);
         Caption(() => "Auto: PAL for European releases, the region by the game. The FM unit plays FM music in Japanese games that support it. A change restarts a running game.");
+
+        Section("Mega Drive / Genesis");
+        Choice("Console", new[] { "Auto", "USA (60 Hz)", "Japan (60 Hz)", "Europe (50 Hz)" },
+            () => Math.Max(0, Array.IndexOf(MdRegionKeys, Store.GetString(PrefMdRegion, "auto"))),
+            i => { Store.Edit()!.PutString(PrefMdRegion, MdRegionKeys[Math.Clamp(i, 0, 3)])!.Apply(); MdChanged(true); }, () => !_host.NetplayActive);
+        Toggle("Six-button pads", () => _host.MdSixButtonSetting, v => { Store.Edit()!.PutBoolean(PrefMdSix, v)!.Apply(); MdChanged(true); }, () => !_host.NetplayActive);
+        Toggle("Low-pass filter (Model 1 sound)", () => _host.MdLowPassSetting, v => { Store.Edit()!.PutBoolean(PrefMdLowPass, v)!.Apply(); MdChanged(false); });
+        Toggle("Ladder effect (Model 1 FM)", () => _host.MdLadderSetting, v => { Store.Edit()!.PutBoolean(PrefMdLadder, v)!.Apply(); MdChanged(false); });
+        Caption(() => "Auto: the console the game's header allows (its file name's region first, then USA, Japan, Europe). Three-button pads suit the few games that misread a six-button pad. Console and pads restart a running game.");
+    }
+
+    /// <summary>A Mega Drive setting changed: the console and pads re-insert a running game, the sound options apply at once.</summary>
+    void MdChanged(bool reload)
+    {
+        LoadSnesGbaPrefs();
+        if (!_host.MdActive) return;
+        if (reload) _host.ApplyConsoleSettings();
+        else _host.ApplyMdSound();
     }
 
     /// <summary>A Master System / Game Gear choice: 0 = auto, 1 / 2 = the two values.</summary>
@@ -102,6 +130,7 @@ public partial class MainActivity
     void ApplyConsoleControls()
     {
         var sys = _host.RunningSystem;
+        _controls.SixButtons = _host.MdSixButtonSetting;
         _controls.ConsoleLayout = sys;
         if (GamepadInput.Ready) GamepadInput.Router.System = sys;
         if (!_host.NesActive) { _controls.ZapperMode = _controls.PaddleMode = _controls.PowerPadMode = false; _controls.Invalidate(); }

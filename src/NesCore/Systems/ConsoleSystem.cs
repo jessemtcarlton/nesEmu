@@ -21,6 +21,8 @@ public enum ConsoleSystem : byte
     /// <summary>Master System, including the Mark III (a Japanese Master System).</summary>
     MasterSystem = 9,
     GameGear = 10,
+    /// <summary>Mega Drive / Genesis.</summary>
+    MegaDrive = 11,
     /// <summary>Headless test cores (NesTest coretest). Never seen by a user.</summary>
     Test = 255,
 }

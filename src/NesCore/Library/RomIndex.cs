@@ -122,7 +122,7 @@ public sealed class LibraryState
 public sealed class RomIndex
 {
     public const string IndexFileName = "index.csv";
-    public static readonly string[] RomExtensions = { ".nes", ".unf", ".unif", ".fds", ".zip", ".nsf", ".nsfe", ".gb", ".gbc", ".sfc", ".smc", ".swc", ".fig", ".gba", ".agb", ".sms", ".mk3", ".gg", ".sg", ".sc" };
+    public static readonly string[] RomExtensions = { ".nes", ".unf", ".unif", ".fds", ".zip", ".nsf", ".nsfe", ".gb", ".gbc", ".sfc", ".smc", ".swc", ".fig", ".gba", ".agb", ".sms", ".mk3", ".gg", ".sg", ".sc", ".md", ".gen", ".smd", ".bin" };
     /// <summary>Known categories in display order (others found in a folder are appended).</summary>
     public static readonly string[] KnownCategories = { "Games", "_Translations", "_Homebrew", "_Asia Unlicensed", "_Arcade", "_Prototypes" };
 
@@ -405,6 +405,8 @@ public sealed class RomIndex
         ["Sega - SG-1000"] = Systems.ConsoleSystem.Sg1000,
         ["Sega - Master System - Mark III"] = Systems.ConsoleSystem.MasterSystem,
         ["Sega - Game Gear"] = Systems.ConsoleSystem.GameGear,
+        ["Sega - Mega Drive - Genesis"] = Systems.ConsoleSystem.MegaDrive,
+        ["Sega - 32X"] = null,
         ["Nintendo - Satellaview"] = null,
         ["Nintendo - Sufami Turbo"] = null,
         ["Nintendo - Nintendo 64"] = null,

@@ -84,6 +84,7 @@ static class Baseline
             var sys = RomFiles.Detect(path);
             if (RomFiles.IsGameBoy(sys)) return HashGb(path, frames);
             if (RomFiles.IsSega8(sys)) return HashSms(path, sys, frames);
+            if (sys == ConsoleSystem.MegaDrive) return HashMd(path, frames);
             int n = frames.Max();
             var input = new byte[n + 2];
             for (int f = 0; f < input.Length; f++) input[f] = DiffTest.DefaultInput(f);
@@ -145,6 +146,38 @@ static class Baseline
         return new(tag, -1, sms.ContentCrc, h, null);
     }
 
+    /// <summary>Mega Drive run: the console by the header and the file name (Auto), six-button pads, <see cref="DiffTest.DefaultInput"/>
+    /// through the apps' mapping (NES A = C, B = B, Start = Start, Select = Mode); hashes of the 64 KB 68000 RAM and the ARGB
+    /// picture after frame k.</summary>
+    static RomRun HashMd(string path, int[] frames)
+    {
+        var md = MdTest.Boot(path);
+        var ram = md.Memory.First(m => m.Name == "ram");
+        var h = new Dictionary<int, string>();
+        int n = frames.Max();
+        for (int f = 1; f <= n; f++)
+        {
+            int b = DiffTest.DefaultInput(f - 1);
+            ushort pad = (ushort)((b & NesCore.Controller.Up) != 0 ? MdCore.Md.ButtonUp : 0);
+            if ((b & NesCore.Controller.Down) != 0) pad |= MdCore.Md.ButtonDown;
+            if ((b & NesCore.Controller.Left) != 0) pad |= MdCore.Md.ButtonLeft;
+            if ((b & NesCore.Controller.Right) != 0) pad |= MdCore.Md.ButtonRight;
+            if ((b & NesCore.Controller.A) != 0) pad |= MdCore.Md.ButtonC;
+            if ((b & NesCore.Controller.B) != 0) pad |= MdCore.Md.ButtonB;
+            if ((b & NesCore.Controller.Start) != 0) pad |= MdCore.Md.ButtonStart;
+            if ((b & NesCore.Controller.Select) != 0) pad |= MdCore.Md.ButtonMode;
+            md.SetButtons(0, pad);
+            md.RunFrame();
+            if (!frames.Contains(f)) continue;
+            uint r = DiffTest.FnvBasis;
+            for (int i = 0; i < ram.Size; i++) r = (r ^ ram.Peek(i)) * DiffTest.FnvPrime;
+            uint scr = DiffTest.FnvBasis;
+            for (int i = 0; i < md.FrameWidth * md.FrameHeight; i++) scr = (scr ^ md.FrameBuffer[i]) * DiffTest.FnvPrime;
+            h[f] = $"{r:x8}:{scr:x8}";
+        }
+        return new("MD", -1, md.ContentCrc, h, null);
+    }
+
     static int Record(string file, string? list, string? set, int[] frames, Roots roots, int jobs)
     {
         List<string> ids;
@@ -179,7 +212,7 @@ static class Baseline
         foreach (var id in ids.Where(res.ContainsKey).OrderBy(x => x, StringComparer.Ordinal)) roms[id] = res[id];
         var root = new JsonObject
         {
-            ["comment"] = "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+            ["comment"] = "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame; Mega Drive: 68000 RAM and the ARGB picture), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
             ["frames"] = new JsonArray(frames.Select(f => (JsonNode)f).ToArray()),
             ["roms"] = roms,
         };

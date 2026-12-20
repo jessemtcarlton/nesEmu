@@ -112,6 +112,51 @@ static partial class FrontendTest
         var ggo = o.ForSystem(NesCore.Systems.ConsoleSystem.GameGear, 160, 144);
         Check("Game Gear drawn 160x144, square pixels, no frame (none drawn for it yet)", ggo.SourceWidth == 160 && ggo.SourceHeight == 144
             && ggo.ActiveTvFrame == NesCore.Display.TvFrameStyle.None && ggo.Aspect == NesCore.Display.AspectMode.Square);
+        // the Mega Drive: names (.bin only by its "SEGA" header), .smd content, 8:7 at 256 front pixels in the TV frame
+        Eq("name: .md", NesCore.Systems.RomFiles.SystemOfName("game.md"), NesCore.Systems.ConsoleSystem.MegaDrive);
+        Eq("name: .gen", NesCore.Systems.RomFiles.SystemOfName("Game.GEN"), NesCore.Systems.ConsoleSystem.MegaDrive);
+        Eq("name: .smd", NesCore.Systems.RomFiles.SystemOfName("game.smd"), NesCore.Systems.ConsoleSystem.MegaDrive);
+        var mdImg = MdTest.TinyRom();
+        Eq("content: SEGA at 100h in a .bin", NesCore.Systems.RomFiles.Detect(mdImg, "game.bin"), NesCore.Systems.ConsoleSystem.MegaDrive);
+        var smdImg = new byte[512 + mdImg.Length];
+        smdImg[8] = 0xAA; smdImg[9] = 0xBB;
+        for (int b = 0; b < mdImg.Length; b += 0x4000)
+            for (int i = 0; i < 0x2000; i++) { smdImg[512 + b + i] = mdImg[b + 2 * i + 1]; smdImg[512 + b + 0x2000 + i] = mdImg[b + 2 * i]; }
+        Eq("content: an interleaved .smd image in a .bin", NesCore.Systems.RomFiles.Detect(smdImg, "game.bin"), NesCore.Systems.ConsoleSystem.MegaDrive);
+        Check("content: a .bin without a Mega Drive header is not a Mega Drive game", NesCore.Systems.RomFiles.Detect(new byte[0x10000], "game.bin") != NesCore.Systems.ConsoleSystem.MegaDrive);
+        var swapped = new byte[mdImg.Length];
+        for (int i = 0; i < swapped.Length; i += 2) { swapped[i] = mdImg[i + 1]; swapped[i + 1] = mdImg[i]; }
+        Eq("content: a byte-swapped image in a .bin", NesCore.Systems.RomFiles.Detect(swapped, "game.bin"), NesCore.Systems.ConsoleSystem.MegaDrive);
+        Check("a byte-swapped image is put right", MdCore.MdCartridge.Normalize(swapped).AsSpan().SequenceEqual(mdImg));
+        var smsInMd = new byte[0x8000];
+        "TMR SEGA"u8.CopyTo(smsInMd.AsSpan(0x7FF0));
+        smsInMd[0x7FFF] = 0x4C;
+        Eq("a Master System game named .md (Phantasy Star's Japanese re-release) runs as one", NesCore.Systems.RomFiles.Detect(smsInMd, "game.md"), NesCore.Systems.ConsoleSystem.MasterSystem);
+        using (var zms = new MemoryStream())
+        {
+            using (var za = new System.IO.Compression.ZipArchive(zms, System.IO.Compression.ZipArchiveMode.Create, true))
+            {
+                using (var es = za.CreateEntry("Game (Lock-on).bin").Open()) es.Write(new byte[0x400]);
+                using (var es = za.CreateEntry("Game.md").Open()) es.Write(mdImg);
+            }
+            var picked = NesCore.Systems.RomFiles.ExtractRom(zms.ToArray(), "Game.zip", NesCore.Systems.RomFiles.Extensions(NesCore.Systems.ConsoleSystem.MegaDrive));
+            Eq("a zip with a .bin and an .md: the .md is the game", picked.Name, "Game.md");
+        }
+        foreach (int mw in new[] { 256, 320 })
+        {
+            var mdo = o.ForSystem(NesCore.Systems.ConsoleSystem.MegaDrive, mw, 224);
+            Check($"Mega Drive {mw} wide drawn 256 front pixels x 224, 8:7 kept, no crop, in the TV frame", mdo.SourceWidth == 256 && mdo.SourceHeight == 224
+                && mdo.Aspect == NesCore.Display.AspectMode.Ntsc87 && mdo.CropTop == 0 && mdo.ActiveTvFrame == NesCore.Display.TvFrameStyle.BlackTv);
+        }
+        var wide = new uint[320 * 224];
+        for (int i = 0; i < wide.Length; i++) wide[i] = (i % 320) < 160 ? 0xFF0000FFu : 0xFFFF0000u;
+        var narrow = new uint[256 * 240];
+        NesCore.Display.FrontFrame.CopyNarrow(wide, 320, 224, narrow);
+        Check("narrow copy: 320 columns into 256, halves kept", narrow[10 * 256 + 60] == 0xFF0000FFu && narrow[10 * 256 + 200] == 0xFFFF0000u);
+        var wideHd = new uint[320 * 240];
+        NesCore.Display.FrontFrame.CopyWide(wide, 320, 224, wideHd);
+        Check("wide HD copy: 320x240 rows, the last picture row repeated below", NesCore.Display.FrontFrame.HdRows(224) == 240 && NesCore.Display.FrontFrame.HdRows(448) == 480
+            && wideHd[239 * 320 + 200] == 0xFFFF0000u && wideHd[5 * 320 + 10] == 0xFF0000FFu);
         // a 512x448 frame halves to 256x224 by averaging 2x2 blocks; a 256x224 one doubles to 512x448
         var hi = new uint[512 * 448];
         for (int i = 0; i < hi.Length; i++) hi[i] = (i & 1) == 0 ? 0xFF000000u : 0xFF0000FEu; // alternating black / blue columns

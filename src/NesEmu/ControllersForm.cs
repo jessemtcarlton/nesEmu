@@ -48,7 +48,8 @@ public sealed class ControllersForm : Form
     readonly Label[] _rowNames = new Label[ShownRows];
     static readonly (ConsoleSystem System, string Name)[] Consoles =
         [(ConsoleSystem.Nes, "NES and Game Boy"), (ConsoleSystem.SuperNes, "Super NES"), (ConsoleSystem.GameBoyAdvance, "Game Boy Advance"),
-         (ConsoleSystem.MasterSystem, "Master System (NES buttons)"), (ConsoleSystem.GameGear, "Game Gear (NES buttons)")];
+         (ConsoleSystem.MasterSystem, "Master System (NES buttons)"), (ConsoleSystem.GameGear, "Game Gear (NES buttons)"),
+         (ConsoleSystem.MegaDrive, "Mega Drive / Genesis")];
     /// <summary>The console whose buttons the Buttons tab shows.</summary>
     ConsoleSystem ShownConsole => Consoles[Math.Max(0, _console.SelectedIndex)].System;
     /// <summary>The action shown in a row of the Buttons tab (-1: the row is not used by the console shown).</summary>

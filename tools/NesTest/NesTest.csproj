@@ -9,7 +9,7 @@
     <!-- the desktop app's Media Foundation writer and reader (linked below) call COM through function pointers -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
-  <ItemGroup><ProjectReference Include="..\..\src\NesCore\NesCore.csproj" /><ProjectReference Include="..\..\src\GbCore\GbCore.csproj" /><ProjectReference Include="..\..\src\SnesCore\SnesCore.csproj" /><ProjectReference Include="..\..\src\GbaCore\GbaCore.csproj" /><ProjectReference Include="..\..\src\Z80Core\Z80Core.csproj" /><ProjectReference Include="..\..\src\SmsCore\SmsCore.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="..\..\src\NesCore\NesCore.csproj" /><ProjectReference Include="..\..\src\GbCore\GbCore.csproj" /><ProjectReference Include="..\..\src\SnesCore\SnesCore.csproj" /><ProjectReference Include="..\..\src\GbaCore\GbaCore.csproj" /><ProjectReference Include="..\..\src\Z80Core\Z80Core.csproj" /><ProjectReference Include="..\..\src\SmsCore\SmsCore.csproj" /><ProjectReference Include="..\..\src\M68kCore\M68kCore.csproj" /><ProjectReference Include="..\..\src\MdCore\MdCore.csproj" /></ItemGroup>
   <!-- the desktop app's settings model (no WinForms dependency), for patchtest's settings.json round trips -->
   <ItemGroup>
     <Compile Include="..\..\src\NesEmu\Settings.cs" Link="NesEmu\Settings.cs" />

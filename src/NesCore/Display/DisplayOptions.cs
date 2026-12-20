@@ -167,7 +167,10 @@ public sealed class DisplayOptions
                 return o;
             }
             case Systems.ConsoleSystem.SuperNes:
+            case Systems.ConsoleSystem.MegaDrive:
             {
+                // the Mega Drive's 320-pixel lines are shown as 256 front pixels (FrontFrame.CopyNarrow; the same width on a
+                // TV as its 256-pixel mode), so both keep the user's aspect choice; the sharp picture is the HD one
                 var o = Clone();
                 o.System = system;
                 o.SourceWidth = Ppu.Width;

@@ -23,6 +23,7 @@ static partial class FrontendTest
         ("gba", ConsoleSystem.GameBoyAdvance, GbaInputLayout.Instance, 240, 160),
         ("sms", ConsoleSystem.MasterSystem, SmsCore.SmsInputLayout.MasterSystem, 256, 192),
         ("gg", ConsoleSystem.GameGear, SmsCore.SmsInputLayout.GameGear, 160, 144),
+        ("md", ConsoleSystem.MegaDrive, MdCore.MdInputLayout.Instance, 320, 224),
     ];
 
     /// <summary>The buttons of <paramref name="names"/> the port has (the Sega pads have 1 / 2 and Pause where others have A / B).</summary>
@@ -74,6 +75,7 @@ static partial class FrontendTest
                      (ConsoleSystem.GameBoyAdvance, ["Up", "Down", "Left", "Right", "A", "B", "L", "R", "Select", "Start"]),
                      (ConsoleSystem.MasterSystem, ["Up", "Down", "Left", "Right", "2", "1", "Pause (second key)", "Pause", "Turbo 2", "Turbo 1"]),
                      (ConsoleSystem.GameGear, ["Up", "Down", "Left", "Right", "2", "1", "Start (second key)", "Start", "Turbo 2", "Turbo 1"]),
+                     (ConsoleSystem.MegaDrive, ["Up", "Down", "Left", "Right", "A", "B", "C", "X", "Y", "Z", "Start", "Mode"]),
                      (ConsoleSystem.VirtualBoy, ["Up", "Down", "A", "B", "Start", "Select", "L", "R"]), // no drawing yet: pills
                  })
             foreach (var (w, h, k) in new[] { (770f, 200f, 1f), (962f, 250f, 1.25f), (1540f, 400f, 2f), (600f, 200f, 1f) })

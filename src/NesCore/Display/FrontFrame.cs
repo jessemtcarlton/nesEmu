@@ -29,13 +29,15 @@ public static class FrontFrame
     /// <summary>
     /// A picture up to twice the 256x240 frame (the Super NES's 512-pixel hi-res lines, its 448 / 478 interlaced lines) at the
     /// front's size: <paramref name="width"/> above 256 averages each pair of pixels, <paramref name="height"/> above 240 each pair
-    /// of lines (two pixels side by side are what a TV blends them into: pseudo hi-res transparency keeps its look). Returns the
+    /// of lines (two pixels side by side are what a TV blends them into: pseudo hi-res transparency keeps its look); a Mega Drive
+    /// 320-pixel line is narrowed (<see cref="CopyNarrow"/>). Returns the
     /// height of the result (rows of 256 pixels in <paramref name="dest"/>, 256x240 long; the edge is repeated as in
     /// <see cref="Copy"/>).
     /// </summary>
     public static int CopyHalf(ReadOnlySpan<uint> picture, int width, int height, Span<uint> dest)
     {
         const int Stride = Ppu.Width;
+        if (width > Stride && width < 2 * Stride) return CopyNarrow(picture, width, height, dest); // the Mega Drive's 320-pixel mode
         bool hx = width > Stride, hy = height > Ppu.Height;
         int w = hx ? width / 2 : width, h = hy ? height / 2 : height;
         w = Math.Min(w, Stride); h = Math.Min(h, Ppu.Height);
@@ -77,6 +79,60 @@ public static class FrontFrame
         }
         return h2;
     }
+
+    /// <summary>
+    /// A Mega Drive picture at the front's size: a 320-pixel line is narrowed to 256 (each front pixel the area-weighted mean of the
+    /// 1.25 source pixels it covers: the 320-pixel mode fills the same width of a TV as the 256-pixel one), a 256-pixel line is
+    /// copied, and a double-resolution interlaced frame (448 / 480 lines) has each pair of lines averaged. Returns the height of the
+    /// result (rows of 256 in <paramref name="dest"/>, edges repeated as in <see cref="Copy"/>).
+    /// </summary>
+    public static int CopyNarrow(ReadOnlySpan<uint> picture, int width, int height, Span<uint> dest)
+    {
+        const int Stride = Ppu.Width;
+        if (width <= Stride) return CopyHalf(picture, width, height, dest);
+        bool hy = height > Ppu.Height;
+        int h = Math.Min(hy ? height / 2 : height, Ppu.Height);
+        if (h <= 0 || picture.Length < width * height || dest.Length < Stride * Ppu.Height) return 0;
+        for (int y = 0; y < h; y++)
+        {
+            var r0 = picture.Slice((hy ? 2 * y : y) * width, width);
+            var r1 = hy ? picture.Slice((2 * y + 1) * width, width) : r0;
+            var d = dest.Slice(y * Stride, Stride);
+            for (int x = 0; x < Stride; x++)
+            {
+                // front pixel x covers source [1.25x, 1.25x + 1.25): in quarters, 5 quarters starting at 5x
+                int q0 = 5 * x, end = q0 + 5;
+                int r = 0, g = 0, b = 0;
+                for (int q = q0; q < end;)
+                {
+                    int sx = q >> 2, take = Math.Min(end, (sx + 1) * 4) - q;
+                    uint v = hy ? Avg(r0[sx], r1[sx]) : r0[sx];
+                    r += (int)(v >> 16 & 0xFF) * take; g += (int)(v >> 8 & 0xFF) * take; b += (int)(v & 0xFF) * take;
+                    q += take;
+                }
+                d[x] = 0xFF000000u | (uint)(r / 5) << 16 | (uint)(g / 5) << 8 | (uint)(b / 5);
+            }
+        }
+        if (h < Ppu.Height) dest.Slice((h - 1) * Stride, Stride).CopyTo(dest.Slice(h * Stride));
+        return h;
+    }
+
+    /// <summary>
+    /// A Mega Drive picture for the renderers' HD path at its own resolution: <paramref name="dest"/> has rows of
+    /// <paramref name="width"/> (320: 1.25 texels per front pixel across) and <see cref="HdRows"/> rows (240, or 480 for a
+    /// double-resolution interlaced frame: 1 or 2 texels per front line); rows below the picture repeat its last one.
+    /// </summary>
+    public static void CopyWide(ReadOnlySpan<uint> picture, int width, int height, Span<uint> dest)
+    {
+        int rows = HdRows(height);
+        if (width <= 0 || height <= 0 || picture.Length < width * height || dest.Length < width * rows) return;
+        int h = Math.Min(height, rows);
+        picture[..(width * h)].CopyTo(dest);
+        for (int y = h; y < rows; y++) picture.Slice((h - 1) * width, width).CopyTo(dest.Slice(y * width, width));
+    }
+
+    /// <summary>Rows of the HD picture <see cref="CopyWide"/> makes for a picture <paramref name="height"/> high: 240 or 480.</summary>
+    public static int HdRows(int height) => height > Ppu.Height ? Ppu.Height * 2 : Ppu.Height;
 
     static uint Avg(uint a, uint b) => ((a & 0xFEFEFEFEu) >> 1) + ((b & 0xFEFEFEFEu) >> 1) + (a & b & 0x01010101u);
 }

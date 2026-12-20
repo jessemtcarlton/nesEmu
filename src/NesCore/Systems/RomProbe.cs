@@ -41,7 +41,7 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
     /// <summary>When the content cannot be read: a loose file by its extension (the NES loader reads odd-named images by content),
     /// a zip is not listed.</summary>
     static RomProbe ByName(string name) =>
-        RomFiles.SystemOfName(name) is { } s ? new(s, -1) : IsArchiveName(name) ? NotAGame : new(ConsoleSystem.Nes, -1);
+        RomFiles.SystemOfName(name) is { } s ? new(s, -1) : IsArchiveName(name) || RomFiles.IsBinName(name) ? NotAGame : new(ConsoleSystem.Nes, -1);
 
     /// <summary>Probes an open stream positioned at the start of the file; <paramref name="fileName"/> gives the extension. Reads
     /// only from the start (no seeking). Never throws for bad content.</summary>
@@ -82,6 +82,8 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
         if (head.Length >= 0x144 && head[0x104] == 0xCE && head[0x105] == 0xED && head[0x106] == 0x66 && head[0x107] == 0x66)
             return new((head[0x143] & 0x80) != 0 ? ConsoleSystem.GameBoyColor : ConsoleSystem.GameBoy, -1);
         if (byName != null) return new(byName, -1);
+        // Mega Drive: "SEGA" at 100h (a .bin is one only by this)
+        if (RomFiles.IsMegaDriveContent(head, head.Length)) return new(ConsoleSystem.MegaDrive, -1);
         if (StartsWith(head, "FDS\x1A"u8) || StartsWith(head, "\x01*NINTENDO-HVC*"u8) || StartsWith(head, "NESM\x1A"u8)
             || StartsWith(head, "NSFE"u8) || StartsWith(head, "UNIF"u8))
             return new(ConsoleSystem.Nes, -1);

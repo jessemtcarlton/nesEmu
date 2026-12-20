@@ -18,6 +18,7 @@ public static class ConsoleSystems
         ConsoleSystem.Sg1000 => "SG-1000",
         ConsoleSystem.MasterSystem => "Master System",
         ConsoleSystem.GameGear => "Game Gear",
+        ConsoleSystem.MegaDrive => "Mega Drive / Genesis",
         ConsoleSystem.Test => "Test core",
         _ => "Unknown system",
     };
@@ -31,6 +32,7 @@ public static class ConsoleSystems
         ConsoleSystem.VirtualBoy => 50.27,
         ConsoleSystem.PokemonMini => 72.0,
         ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear => 3579545.0 / (228 * 262),
+        ConsoleSystem.MegaDrive => 53693175.0 / (3420 * 262),
         _ => Pacing.HostRate.NtscFps,
     };
 }

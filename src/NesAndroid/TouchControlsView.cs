@@ -28,6 +28,8 @@ public sealed class TouchControlsView : View
     float _gl, _gt, _gr, _gb;            // Power Pad grid rectangle (4 columns x 3 rows)
     // Super NES face buttons in a diamond (A right, B bottom, X top, Y left; radius _sr) and the L / R shoulder pills
     float _sax, _say, _sbx, _sby, _sxx, _sxy, _syx, _syy, _sr, _lx, _ly, _rsx, _rsy;
+    // Mega Drive: A B C in a row (left to right), X Y Z above them (six-button pads); radius _mr, centres _m*x / _mby / _mty
+    float _mr, _m1x, _m2x, _m3x, _mby, _mty;
     const int XBit = 0x2000, YBit = 0x4000, LBit = 0x8000, RBit = 1 << 28;
     int _mask;
     readonly Android.Graphics.Path _path = new();
@@ -80,14 +82,24 @@ public sealed class TouchControlsView : View
     ConsoleSystem _console = ConsoleSystem.Nes;
     bool Snes => _console == ConsoleSystem.SuperNes;
     bool Shoulders => _console is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance;
-    bool Turbo => ShowTurbo && !Shoulders;
+    /// <summary>The Mega Drive: A / B / C (bits YBit / B / A, so the Super NES's B and A sit under the same thumb), X / Y / Z
+    /// (LBit / XBit / RBit) when <see cref="SixButtons"/>, Start and Mode (Select).</summary>
+    bool Mega => _console == ConsoleSystem.MegaDrive;
+    /// <summary>Show X / Y / Z for Mega Drive games (the six-button pad setting).</summary>
+    public bool SixButtons
+    {
+        get => _six;
+        set { if (_six == value) return; _six = value; Invalidate(); }
+    }
+    bool _six = true;
+    bool Turbo => ShowTurbo && !Shoulders && !Mega;
     /// <summary>The Sega 8-bit consoles use the NES buttons under their own names: B = 1, A = 2, Start and Select = Pause (Start on
     /// the Game Gear; SmsCore.SegaInput).</summary>
     bool Sega => RomFiles.IsSega8(_console);
     string LabelA => Sega ? "2" : "A";
     string LabelB => Sega ? "1" : "B";
     string LabelStart => Sega ? _console == ConsoleSystem.GameGear ? "START" : "PAUSE" : "START";
-    string LabelSelect => Sega ? LabelStart : "SELECT";
+    string LabelSelect => Sega ? LabelStart : Mega ? "MODE" : "SELECT";
     Action? _clearAim, _releasePaddleButton;
     int _pdId = -1; float _pdX; long _pdT; bool _pdMoved;
     public delegate bool NesMapper(double x, double y, out int nx, out int ny);
@@ -192,6 +204,11 @@ public sealed class TouchControlsView : View
         float fcx = (_ax + _bx) / 2, fcy = (_ay + _by) / 2, fd = _br * 1.12f;
         _sr = _br * 0.74f;
         _sax = fcx + fd; _say = fcy; _sbx = fcx; _sby = fcy + fd; _sxx = fcx; _sxy = fcy - fd; _syx = fcx - fd; _syy = fcy;
+        // Mega Drive: three across where A and B sit, kept on screen
+        _mr = _sr * 0.85f;
+        float msp = _mr * 2.1f, mcx = Math.Clamp(fcx, msp + _mr * 1.1f, w - msp - _mr * 1.1f);
+        _m1x = mcx - msp; _m2x = mcx; _m3x = mcx + msp;
+        _mby = fcy + _mr * 0.6f; _mty = _mby - _mr * 2.3f;
         bool bars = h <= w && (w - h * 4f / 3f) / 2f >= h * 0.28f;
         if (bars) { _lx = _rx; _rsx = _fx; _ly = _rsy = Math.Max(_ph * 1.6f, _ry - _rr - _ph * 2.2f); }
         else { _lx = _rx + _rr + _pw * 1.3f; _ly = _ry; _rsx = _fx - _rr - _pw * 1.3f; _rsy = _fy; }
@@ -218,7 +235,20 @@ public sealed class TouchControlsView : View
         Chevron(canvas, -1, 0, Controller.Left); Chevron(canvas, 1, 0, Controller.Right);
         Chevron(canvas, 0, -1, Controller.Up); Chevron(canvas, 0, 1, Controller.Down);
 
-        if (Snes)
+        if (Mega)
+        {
+            Round(canvas, _m1x, _mby, _mr, (_mask & YBit) != 0, "A");
+            Round(canvas, _m2x, _mby, _mr, (_mask & Controller.B) != 0, "B");
+            Round(canvas, _m3x, _mby, _mr, (_mask & Controller.A) != 0, "C");
+            if (_six)
+            {
+                float r = _mr * 0.75f;
+                Round(canvas, _m1x, _mty, r, (_mask & LBit) != 0, "X");
+                Round(canvas, _m2x, _mty, r, (_mask & XBit) != 0, "Y");
+                Round(canvas, _m3x, _mty, r, (_mask & RBit) != 0, "Z");
+            }
+        }
+        else if (Snes)
         {
             Round(canvas, _sax, _say, _sr, (_mask & Controller.A) != 0, "A");
             Round(canvas, _sbx, _sby, _sr, (_mask & Controller.B) != 0, "B");
@@ -436,7 +466,21 @@ public sealed class TouchControlsView : View
             {
                 m |= DpadDirection(ddx, ddy, _dr * 0.2f, FourWay);
             }
-            if (Snes)
+            if (Mega)
+            {
+                float b2 = _mr * 1.15f; b2 *= b2; // neighbours nearly touch: a finger between two presses both
+                if (Sq(x - _m1x, y - _mby) <= b2) m |= YBit;
+                if (Sq(x - _m2x, y - _mby) <= b2) m |= Controller.B;
+                if (Sq(x - _m3x, y - _mby) <= b2) m |= Controller.A;
+                if (_six)
+                {
+                    float t2 = _mr * 0.95f; t2 *= t2;
+                    if (Sq(x - _m1x, y - _mty) <= t2) m |= LBit;
+                    if (Sq(x - _m2x, y - _mty) <= t2) m |= XBit;
+                    if (Sq(x - _m3x, y - _mty) <= t2) m |= RBit;
+                }
+            }
+            else if (Snes)
             {
                 float s2 = _sr * 1.3f; s2 *= s2; // the diamond's circles touch: a finger between two presses both
                 if (Sq(x - _sax, y - _say) <= s2) m |= Controller.A;
@@ -543,6 +587,9 @@ public sealed class TouchControlsView : View
             ConsoleSystem.SuperNes => Bit(Controller.B, 1 << 0) | Bit(YBit, 1 << 1) | Bit(Controller.Select, 1 << 2) | Bit(Controller.Start, 1 << 3)
                 | Bit(Controller.Up, 1 << 4) | Bit(Controller.Down, 1 << 5) | Bit(Controller.Left, 1 << 6) | Bit(Controller.Right, 1 << 7)
                 | Bit(Controller.A, 1 << 8) | Bit(XBit, 1 << 9) | Bit(LBit, 1 << 10) | Bit(RBit, 1 << 11),
+            ConsoleSystem.MegaDrive => Bit(Controller.Up, 1) | Bit(Controller.Down, 2) | Bit(Controller.Left, 4) | Bit(Controller.Right, 8)
+                | Bit(YBit, 0x10) | Bit(Controller.B, 0x20) | Bit(Controller.A, 0x40) | Bit(Controller.Start, 0x80)
+                | Bit(LBit, 0x100) | Bit(XBit, 0x200) | Bit(RBit, 0x400) | Bit(Controller.Select, 0x800),
             ConsoleSystem.GameBoyAdvance => Bit(Controller.A, 1 << 0) | Bit(Controller.B, 1 << 1) | Bit(Controller.Select, 1 << 2) | Bit(Controller.Start, 1 << 3)
                 | Bit(Controller.Right, 1 << 4) | Bit(Controller.Left, 1 << 5) | Bit(Controller.Up, 1 << 6) | Bit(Controller.Down, 1 << 7)
                 | Bit(RBit, 1 << 8) | Bit(LBit, 1 << 9),
