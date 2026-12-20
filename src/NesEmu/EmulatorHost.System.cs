@@ -87,7 +87,7 @@ public sealed partial class EmulatorHost
         {
             if (NesActive) return (Ppu.Width, Ppu.Height);
             var c = _core;
-            if (c.System != ConsoleSystem.SuperNes && c.System != ConsoleSystem.MegaDrive && !(c is PluginConsoleCore && (c.FrameWidth > Ppu.Width || c.FrameHeight > Ppu.Height)))
+            if (c.System != ConsoleSystem.SuperNes && c.System != ConsoleSystem.MegaDrive && !RomFiles.IsCommodore(c.System) && !(c is PluginConsoleCore && (c.FrameWidth > Ppu.Width || c.FrameHeight > Ppu.Height)))
                 return (c.FrameWidth, c.FrameHeight);
             int h = c.FrameHeight;
             return (Ppu.Width, h > Ppu.Height ? h / 2 : h);
@@ -138,7 +138,7 @@ public sealed partial class EmulatorHost
             else HdValid = false;
             return;
         }
-        if (c.System == ConsoleSystem.MegaDrive || (c is PluginConsoleCore && (w > Ppu.Width || h > Ppu.Height))) // and a 320-wide one as the Mega Drive's
+        if (c.System == ConsoleSystem.MegaDrive || RomFiles.IsCommodore(c.System) || (c is PluginConsoleCore && (w > Ppu.Width || h > Ppu.Height))) // and a 320-wide one as the Mega Drive's
         {
             // the front holds the picture at 256 wide (filters, thumbnails, recordings); a 320-wide or double-resolution one is
             // shown sharp through the HD path at its own resolution (320 texels across 256 front pixels)
@@ -213,6 +213,7 @@ public sealed partial class EmulatorHost
     /// in "Original BIOS only" mode without one: <see cref="GbaBiosMissingException"/>); the running game is untouched then.</summary>
     void LoadCartridgeGame(ConsoleSystem system, string path, string? patchPath)
     {
+        if (RomFiles.IsCommodore(system)) { InstallCbm(system, path, patchPath); return; } // programs, disks, tapes: EmulatorHost.Commodore.cs
         var file = RomImage.Read(File.ReadAllBytes(path), path, RomFiles.Extensions(system), patchPath == null ? null : File.ReadAllBytes(patchPath),
             patchPath == null ? null : Path.GetFileName(patchPath), system == ConsoleSystem.SuperNes);
         switch (system)
@@ -231,6 +232,9 @@ public sealed partial class EmulatorHost
             case ConsoleSystem.MegaDrive:
                 InstallMd(file.Image, Path.GetFileName(path), path, patchPath, null, file.PatchStatus);
                 break;
+            case ConsoleSystem.Vic20:
+            case ConsoleSystem.Commodore64:
+                break; // read above (EmulatorHost.Commodore.cs)
             default:
                 var model = GbModelSetting;
                 InstallGameBoy(file.Image, model, GbBootRomFor(model, GbCartridgeHeader.Parse(file.Image).SupportsCgb), path, patchPath, null, file.PatchStatus);
@@ -375,6 +379,7 @@ public sealed partial class EmulatorHost
     void SaveCartBattery()
     {
         var c = CartCore!;
+        SaveCbmMedia();
         if (!c.HasBattery || RomPath == null || c.GetBatteryRam() is not { } data) return;
         Directory.CreateDirectory(Settings.SaveDir);
         NesCore.Sync.SaveSync.WriteAtomic(SavePathFor(RomName, c.System), data);

@@ -50,6 +50,7 @@ public sealed class LibraryForm : Form
         ((int)ConsoleSystem.SuperNes, "Super NES"), ((int)ConsoleSystem.GameBoyAdvance, "Game Boy Advance"),
         ((int)ConsoleSystem.Sg1000, "SG-1000"), ((int)ConsoleSystem.MasterSystem, "Master System"), ((int)ConsoleSystem.GameGear, "Game Gear"),
         ((int)ConsoleSystem.MegaDrive, "Mega Drive / Genesis"),
+        ((int)ConsoleSystem.Vic20, "VIC-20"), ((int)ConsoleSystem.Commodore64, "Commodore 64"),
     };
     static readonly (int Value, string Label)[] SystemChoices = [.. BuiltInChoices, .. Platforms.Plugins.Select(p => ((int)p.System, p.Name))];
 

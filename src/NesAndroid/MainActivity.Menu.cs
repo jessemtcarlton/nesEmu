@@ -411,6 +411,7 @@ public partial class MainActivity
         // ---- Game Boy model and boot ROMs (MainActivity.GameBoy.cs)
         BuildGameBoyRows();
         BuildConsoleRows(); // Super NES and Game Boy Advance (MainActivity.Consoles.cs)
+        BuildCommodoreRows(); // VIC-20 and C64 (MainActivity.Commodore.cs)
 
         // ---- Console revision (chips of the emulated console; a change power-cycles the game)
         if (nes)

@@ -85,6 +85,7 @@ static class Baseline
             if (RomFiles.IsGameBoy(sys)) return HashGb(path, frames);
             if (RomFiles.IsSega8(sys)) return HashSms(path, sys, frames);
             if (sys == ConsoleSystem.MegaDrive) return HashMd(path, frames);
+            if (RomFiles.IsCommodore(sys)) return HashCbm(path, frames);
             int n = frames.Max();
             var input = new byte[n + 2];
             for (int f = 0; f < input.Length; f++) input[f] = DiffTest.DefaultInput(f);
@@ -176,6 +177,32 @@ static class Baseline
             h[f] = $"{r:x8}:{scr:x8}";
         }
         return new("MD", -1, md.ContentCrc, h, null);
+    }
+
+    /// <summary>VIC-20 / C64 run with BeamRacer's firmware (CbmTest.Boot: PAL by the name), <see cref="DiffTest.DefaultInput"/> on
+    /// both joystick ports (fire = A / B, SPACE = Select, RETURN = Start); hashes of the 64 KB RAM and the ARGB picture after frame k.</summary>
+    static RomRun HashCbm(string path, int[] frames)
+    {
+        var m = CbmTest.Boot(path);
+        var h = new Dictionary<int, string>();
+        int n = frames.Max();
+        var buf = new float[16384];
+        for (int f = 1; f <= n; f++)
+        {
+            var input = new InputFrame();
+            byte b = DiffTest.DefaultInput(f - 1);
+            input[0] = b; input[1] = b;
+            m.ApplyInput(input);
+            m.RunFrame();
+            while (m.ReadSamples(buf) > 0) { }
+            if (!frames.Contains(f)) continue;
+            uint r = DiffTest.FnvBasis;
+            foreach (byte x in m.Ram) r = (r ^ x) * DiffTest.FnvPrime;
+            uint scr = DiffTest.FnvBasis;
+            for (int i = 0; i < m.FrameWidth * m.FrameHeight; i++) scr = (scr ^ m.FrameBuffer[i]) * DiffTest.FnvPrime;
+            h[f] = $"{r:x8}:{scr:x8}";
+        }
+        return new(m.System == ConsoleSystem.Vic20 ? "VIC20" : "C64", -1, m.ContentCrc, h, null);
     }
 
     static int Record(string file, string? list, string? set, int[] frames, Roots roots, int jobs)

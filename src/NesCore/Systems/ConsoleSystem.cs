@@ -23,6 +23,10 @@ public enum ConsoleSystem : byte
     GameGear = 10,
     /// <summary>Mega Drive / Genesis.</summary>
     MegaDrive = 11,
+    /// <summary>Commodore VIC-20 (numbered apart from the consoles other branches add after 12).</summary>
+    Vic20 = 20,
+    /// <summary>Commodore 64.</summary>
+    Commodore64 = 21,
     /// <summary>Headless test cores (NesTest coretest). Never seen by a user.</summary>
     Test = 255,
 }

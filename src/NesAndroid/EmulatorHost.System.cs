@@ -1,5 +1,6 @@
 using Android.Graphics;
 using Android.Runtime;
+using CommodoreCore;
 using GbaCore;
 using GbCore;
 using Java.Nio;
@@ -83,7 +84,7 @@ public sealed unsafe partial class EmulatorHost
         {
             if (NesActive) return (Ppu.Width, Ppu.Height);
             var c = _core;
-            if (c.System != ConsoleSystem.SuperNes && c.System != ConsoleSystem.MegaDrive && !(c is PluginConsoleCore && (c.FrameWidth > Ppu.Width || c.FrameHeight > Ppu.Height)))
+            if (c.System != ConsoleSystem.SuperNes && c.System != ConsoleSystem.MegaDrive && !RomFiles.IsCommodore(c.System) && !(c is PluginConsoleCore && (c.FrameWidth > Ppu.Width || c.FrameHeight > Ppu.Height)))
                 return (c.FrameWidth, c.FrameHeight);
             int h = c.FrameHeight;
             return (Ppu.Width, h > Ppu.Height ? h / 2 : h);
@@ -147,8 +148,10 @@ public sealed unsafe partial class EmulatorHost
     void LoadCartridgeGame(ConsoleSystem system, byte[] data, string displayName, byte[]? patch, string? patchName, string? ephemeralName,
         GbModel? gbModel, string? identityName)
     {
-        var file = RomImage.Read(data, displayName, RomFiles.Extensions(system), patch, patchName, system == ConsoleSystem.SuperNes);
-        var image = file.Image;
+        // the VIC-20 and the C64 open programs, cartridges, disks and tapes their own way (CbmContent: a zip's several files)
+        var cbm = RomFiles.IsCommodore(system) ? CbmContent.Open(data, displayName, patch) : null;
+        var file = cbm != null ? null : RomImage.Read(data, displayName, RomFiles.Extensions(system), patch, patchName, system == ConsoleSystem.SuperNes);
+        var image = cbm?.Image ?? file!.Image;
         ICartridgeCore core;
         Action load;
         switch (system)
@@ -185,6 +188,19 @@ public sealed unsafe partial class EmulatorHost
                     Md.RegionOverride = region; Md.LowPass = MdLowPassSetting; Md.Ym.Ladder = MdLadderSetting;
                     Md.Load(md, regionName);
                     Md.SixButton[0] = Md.SixButton[1] = six;
+                };
+                break;
+            }
+            case ConsoleSystem.Vic20:
+            case ConsoleSystem.Commodore64:
+            {
+                var m = MakeCbm(system, displayName);
+                string? saveBase = ephemeralName == null ? SaveBaseFor(identityName ?? displayName, patch != null ? patchName ?? "patch" : null) : null;
+                core = m;
+                load = () =>
+                {
+                    if (cbm!.Media != null && saveBase != null) NesCore.Media.MediaOverlay.LoadAll(System.IO.Path.Combine(_saveDir, saveBase), cbm.Media);
+                    cbm.LoadInto(m);
                 };
                 break;
             }
@@ -233,7 +249,7 @@ public sealed unsafe partial class EmulatorHost
             GameTitle = null;
             FramesRun = 0;
             _saveFile = SaveBase == null ? null : SaveFileFor(SaveBase, system);
-            PatchStatus = file.PatchStatus;
+            PatchStatus = file?.PatchStatus;
             LoadWatch();
             LoadCartBattery();
             UserPaused = false;
@@ -273,7 +289,8 @@ public sealed unsafe partial class EmulatorHost
         int w = _core.FrameWidth, h = _core.FrameHeight;
         var src = _core.FrameBuffer;
         uint* d = _pix;
-        bool bigPlugin = PluginActive && (w > Ppu.Width || h > Ppu.Height); // a plugin's 320 / 512-wide or double-height picture, as the Mega Drive's / Super NES's
+        bool bigPlugin = PluginActive && (w > Ppu.Width || h > Ppu.Height) // a plugin's 320 / 512-wide or double-height picture, as the Mega Drive's / Super NES's
+            || _core is CbmMachine; // the VIC-20's and the C64's pictures with their borders (up to 403 wide)
         if (SnesActive || MdActive || bigPlugin)
         {
             int lh = FrontFrame.CopyHalf(src, w, h, _snesLow);
@@ -304,7 +321,7 @@ public sealed unsafe partial class EmulatorHost
     /// a Mega Drive 320-wide or double-resolution frame at its own size (320 or 256 x 240 / 480).</summary>
     void ConvertConsoleHd(uint[] src, int w, int h)
     {
-        bool md = MdActive || (PluginActive && w != 2 * Ppu.Width); // a plugin's 512-wide picture as the Super NES's, others as the Mega Drive's
+        bool md = MdActive || _core is CbmMachine || (PluginActive && w != 2 * Ppu.Width); // a plugin's 512-wide picture as the Super NES's, others as the Mega Drive's
         int Hw = md ? w : Ppu.Width * 2, Hh = md ? FrontFrame.HdRows(h) : Ppu.Height * 2, N = Hw * Hh;
         if (_hdTmp.Length != N) _hdTmp = new uint[N];
         if (md) FrontFrame.CopyWide(src, w, h, _hdTmp);
@@ -360,6 +377,7 @@ public sealed unsafe partial class EmulatorHost
     void SaveCartBattery()
     {
         var c = CartCore!;
+        SaveCbmMedia();
         if (!c.HasBattery || _saveFile == null || c.GetBatteryRam() is not { } data) return;
         Directory.CreateDirectory(_saveDir);
         NesCore.Sync.SaveSync.WriteAtomic(_saveFile, data);

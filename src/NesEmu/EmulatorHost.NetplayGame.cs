@@ -82,6 +82,11 @@ public sealed partial class EmulatorHost
             InstallSms(load.Image, o.System, o.FileName, path, patchPath, eph, null); // region and FM unit come with the host's state
             return Sms;
         }
+        if (RomFiles.IsCommodore(o.System))
+        {
+            InstallCbm(o.System, path != null ? File.ReadAllBytes(path) : load.Image, o.FileName, path, patchPath, patchPath == null ? null : File.ReadAllBytes(patchPath), eph); // a disk set travels as its first disk
+            return _core;
+        }
         if (o.System == ConsoleSystem.MegaDrive)
         {
             InstallMd(load.Image, o.FileName, path, patchPath, eph, null); // the region and the pads come with the host's state

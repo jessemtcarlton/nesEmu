@@ -117,7 +117,7 @@ public sealed partial class EmulatorHost
         IConsoleCore core = MakeRenderCore(movie);
         using var owned = core as PluginConsoleCore; // a plugin platform's copy is the render's own (the built-in cores hold nothing to free)
         var (w, h) = (core.FrameWidth, core.FrameHeight);
-        if (core.System is ConsoleSystem.SuperNes or ConsoleSystem.MegaDrive || (core is PluginConsoleCore && (w > Ppu.Width || h > Ppu.Height)))
+        if (core.System is ConsoleSystem.SuperNes or ConsoleSystem.MegaDrive or ConsoleSystem.Vic20 or ConsoleSystem.Commodore64 || (core is PluginConsoleCore && (w > Ppu.Width || h > Ppu.Height)))
             (w, h) = (Ppu.Width, h > Ppu.Height ? h / 2 : h); // hi-res / 320-wide frames: at 256
         var rec = new VideoRecorder(new MfVideoWriter(path), options, display, VideoTiming.ExactFrameRate(core), core.SampleRate, w, h)
             { System = core.System, AudioChannels = core.AudioChannels };
@@ -166,6 +166,7 @@ public sealed partial class EmulatorHost
         {
             if (image == null) throw new InvalidOperationException("No game loaded");
             if (Platforms.Find(running) is { IsBuiltIn: false } plugin) return MakePluginRenderCore(plugin, image, rom ?? EphemeralName ?? "game");
+            if (RomFiles.IsCommodore(running)) return MakeCbmRenderCore(rom);
             switch (running)
             {
                 case ConsoleSystem.SuperNes:

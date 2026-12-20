@@ -92,7 +92,7 @@ public sealed class KeyboardBindingControl : Control
         if (k == null) { _waiting = null; Invalidate(); return; }
         if (e.Button == MouseButtons.Right)
         {
-            _bindings.Set(k, [.. new[] { k.Host, k.Host2 }.Where(h => h != 0)]);
+            _bindings.Set(k, k.DefaultHosts);
             _waiting = null;
             Status?.Invoke($"{k.Label}: back to {string.Join(" / ", _bindings.For(k).Select(HidKeys.Name))}");
         }

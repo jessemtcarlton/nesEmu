@@ -40,6 +40,12 @@ public sealed record KeyboardKey(string Name, string Label, int Bit, float X, fl
     public int Host { get; init; }
     /// <summary>A second default host key (the keypad's Enter for Return, the right shift), or 0.</summary>
     public int Host2 { get; init; }
+    /// <summary>More default host keys. A host key listed by two keys presses both: the PC's Up arrow can press a machine's
+    /// Shift and Cursor Down together.</summary>
+    public int[] MoreHosts { get; init; } = [];
+
+    /// <summary>Every default host key: <see cref="Host"/>, <see cref="Host2"/>, <see cref="MoreHosts"/> (zeros left out).</summary>
+    public int[] DefaultHosts => [.. new[] { Host, Host2 }.Concat(MoreHosts).Where(h => h != 0).Distinct()];
     /// <summary>What the key is besides a key.</summary>
     public KeyRole Role { get; init; }
     /// <summary>A mechanically locking key (it stays down until pressed again).</summary>
@@ -84,7 +90,7 @@ public sealed class InputKeyboard
         foreach (var k in keys) _byBit[k.Bit] = k;
         _byHost = new List<KeyboardKey>?[HidKeys.Count];
         foreach (var k in keys)
-            foreach (int hk in new[] { k.Host, k.Host2 })
+            foreach (int hk in k.DefaultHosts)
                 if (hk is > 0 and < HidKeys.Count) (_byHost[hk] ??= []).Add(k);
     }
 

@@ -61,6 +61,8 @@ public static class Platforms
             B(ConsoleSystem.MasterSystem, "sms", "Sega - Master System - Mark III"),
             B(ConsoleSystem.GameGear, "gg", "Sega - Game Gear"),
             B(ConsoleSystem.MegaDrive, "md", "Sega - Mega Drive - Genesis"),
+            B(ConsoleSystem.Vic20, "vic20", "Commodore - VIC-20"),
+            B(ConsoleSystem.Commodore64, "c64", "Commodore - 64", "Commodore - 64 (Tapes)", "Commodore - 64 (PP)"),
         ];
     }
 

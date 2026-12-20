@@ -24,7 +24,7 @@ static partial class CompatTest
         double Coverage, int LastChange, int Frames, long Samples, long Nan, long Clips, float Peak, double Secs);
 
     /// <summary>Statuses in report order (worst first).</summary>
-    static readonly string[] Order = ["loadfail", "unsupported", "exception", "jam", "lock", "hang", "blank", "blank-end", "frozen", "audio-nan", "audio-clip", "ok"];
+    static readonly string[] Order = ["loadfail", "unsupported", "exception", "jam", "lock", "hang", "basic-error", "blank", "blank-end", "frozen", "audio-nan", "audio-clip", "ok"];
 
     public static int Run(string[] a)
     {
@@ -194,6 +194,7 @@ static partial class CompatTest
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return new Result(rom, "?", "", 0, -1, "loadfail", ex.Message, 0, 0, 0, 0, 0, 0, 0, 0, sw.Elapsed.TotalSeconds); }
         if (RomFiles.IsSega8(sys)) return RunSms(rom, sys, frames, seconds, shots, sw);
         if (sys == ConsoleSystem.MegaDrive) return RunMd(rom, frames, seconds, shots, sw);
+        if (RomFiles.IsCommodore(sys)) return RunCbm(rom, frames, seconds, shots, sw);
         return RomFiles.IsGameBoy(sys) ? RunGb(rom, frames, seconds, shots, sw) : RunNes(rom, frames, seconds, shots, sw);
     }
 

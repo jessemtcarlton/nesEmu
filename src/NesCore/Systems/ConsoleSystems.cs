@@ -19,6 +19,8 @@ public static class ConsoleSystems
         ConsoleSystem.MasterSystem => "Master System",
         ConsoleSystem.GameGear => "Game Gear",
         ConsoleSystem.MegaDrive => "Mega Drive / Genesis",
+        ConsoleSystem.Vic20 => "VIC-20",
+        ConsoleSystem.Commodore64 => "Commodore 64",
         ConsoleSystem.Test => "Test core",
         _ => Platforms.Find(s)?.Name ?? "Unknown system",
     };
@@ -33,6 +35,8 @@ public static class ConsoleSystems
         ConsoleSystem.PokemonMini => 72.0,
         ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear => 3579545.0 / (228 * 262),
         ConsoleSystem.MegaDrive => 53693175.0 / (3420 * 262),
+        ConsoleSystem.Vic20 => 1022727.0 / (65 * 261),
+        ConsoleSystem.Commodore64 => 1022727.0 / (65 * 263),
         _ when Platforms.Find(s)?.Info is { } p => p.NominalFrameRate,
         _ => Pacing.HostRate.NtscFps,
     };

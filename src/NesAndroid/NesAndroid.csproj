@@ -36,6 +36,8 @@
     <ProjectReference Include="..\SmsCore\SmsCore.csproj" />
     <ProjectReference Include="..\M68kCore\M68kCore.csproj" />
     <ProjectReference Include="..\MdCore\MdCore.csproj" />
+    <ProjectReference Include="..\Mos6502Core\Mos6502Core.csproj" />
+    <ProjectReference Include="..\CommodoreCore\CommodoreCore.csproj" />
     <!-- save states walk NesCore fields via reflection: keep them all -->
     <TrimmerRootAssembly Include="NesCore" />
     <!-- the same for the Game Boy core's state -->

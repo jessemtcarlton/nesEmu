@@ -21,7 +21,7 @@ public sealed class KeyboardBindings
     {
         ArgumentNullException.ThrowIfNull(key);
         if (_changed.TryGetValue(key.Name, out var l)) return l;
-        return key.Host2 != 0 ? [key.Host, key.Host2] : key.Host != 0 ? [key.Host] : [];
+        return key.DefaultHosts;
     }
 
     /// <summary>Binds a key to these host keys (empty = no host key); binding its defaults removes the change.</summary>
@@ -30,7 +30,7 @@ public sealed class KeyboardBindings
         ArgumentNullException.ThrowIfNull(key);
         ArgumentNullException.ThrowIfNull(hosts);
         var l = hosts.Where(h => h is > 0 and < HidKeys.Count).Distinct().ToArray();
-        int[] def = key.Host2 != 0 ? [key.Host, key.Host2] : key.Host != 0 ? [key.Host] : [];
+        int[] def = key.DefaultHosts;
         if (l.SequenceEqual(def)) _changed.Remove(key.Name); else _changed[key.Name] = l;
     }
 

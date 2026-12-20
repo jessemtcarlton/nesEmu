@@ -122,6 +122,18 @@ public sealed class Settings
     public bool SmsPhaser { get; set; }
     /// <summary>The Mega Drive's region: "auto" (by the header and file name), "japan", "usa" or "europe" (PAL).</summary>
     public string MdRegion { get; set; } = "auto";
+    /// <summary>Commodore (Emulation &gt; Commodore): video standard (auto / ntsc / pal), firmware (auto / builtin / original), the
+    /// user's ROM sets (a zip or folder per machine, and the 1541's), the C64's SID (6581 / 8580), the VIC-20's memory (auto, none,
+    /// 3k, 8k, 16k, 24k, 32k), the border (0 normal, 1 full, 2 none) and the C64's joystick port.</summary>
+    public string CbmVideo { get; set; } = "auto";
+    public string CbmFirmware { get; set; } = "auto";
+    public string CbmVic20Roms { get; set; } = "";
+    public string CbmC64Roms { get; set; } = "";
+    public string Cbm1541Rom { get; set; } = "";
+    public string C64Sid { get; set; } = "6581";
+    public string Vic20Memory { get; set; } = "auto";
+    public int CbmBorder { get; set; }
+    public bool C64SwapJoysticks { get; set; }
     /// <summary>Six-button pads on the Mega Drive (else three-button pads, for the few games that misread a six-button pad).</summary>
     public bool MdSixButton { get; set; } = true;
     /// <summary>The Mega Drive Model 1's output low-pass filter (a softer, console-like sound).</summary>
