@@ -469,7 +469,9 @@ public sealed partial class Md : IM68kBus, IZ80Bus
             return (ushort)(b << 8 | b);
         }
         if (a < 0xA10020) { byte b = ReadIo(a | 1); return (ushort)(b << 8 | b); }
-        if ((a & 0xFFFF00) == 0xA11100) return (ushort)(ReadBusReq() << 8);
+        // only bit 8 is driven; the other lines keep what the bus last carried, the 68000's prefetched word (Time Killers waits
+        // on bit 0 of a word read, which is the low byte of the next opcode)
+        if ((a & 0xFFFF00) == 0xA11100) return (ushort)((Cpu.IRC & 0xFEFF) | ReadBusReq() << 8);
         return 0;
     }
 
@@ -477,7 +479,7 @@ public sealed partial class Md : IM68kBus, IZ80Bus
     {
         if (a < 0xA10000) return ReadZ80Space(a);
         if (a < 0xA10020) return ReadIo(a);
-        if ((a & 0xFFFF00) == 0xA11100) return (a & 1) == 0 ? ReadBusReq() : (byte)0;
+        if ((a & 0xFFFF00) == 0xA11100) return (a & 1) == 0 ? (byte)((Cpu.IRC >> 8 & 0xFE) | ReadBusReq()) : (byte)Cpu.IRC;
         return 0;
     }
 

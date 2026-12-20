@@ -36,6 +36,9 @@ public sealed partial class MdVdp
     // status
     /// <summary>The vertical interrupt happened and has not been acknowledged (status bit 7).</summary>
     public bool VintPending;
+    /// <summary>The status register's F flag: set as the first blank line starts, a little before the interrupt itself (games
+    /// that poll it with the interrupt enabled see it), cleared with the interrupt's acknowledge.</summary>
+    public bool VintFlag;
     /// <summary>The horizontal interrupt is waiting for the 68000.</summary>
     public bool HintPending;
     bool _spriteOverflow, _collision;
@@ -102,7 +105,7 @@ public sealed partial class MdVdp
     {
         Array.Clear(Regs);
         _pending = false; _code = _addr = 0; _readBuffer = 0;
-        VintPending = HintPending = _spriteOverflow = _collision = OddField = false;
+        VintPending = VintFlag = HintPending = _spriteOverflow = _collision = OddField = false;
         _hintCounter = 0;
         _dmaMode = 0; _fillArmed = false; _dmaCode = 0; _fillValue = 0;
         Array.Clear(_fifo); _fifoNext = 0;
@@ -129,12 +132,13 @@ public sealed partial class MdVdp
             else _hintCounter--;
         }
         else _hintCounter = Regs[10];
+        if (line == PictureLines) VintFlag = true;
         if (line == 0 && Interlace != 0) OddField = !OddField;
         else if (line == 0) OddField = false;
     }
 
     /// <summary>The vertical interrupt (at the start of the first blank line's picture time).</summary>
-    public void RaiseVint() => VintPending = true;
+    public void RaiseVint() => VintPending = VintFlag = true;
 
     /// <summary>The 68000's interrupt level the VDP asks for: 6 for the vertical interrupt, 4 for the horizontal one.</summary>
     public int IrqLevel => VintPending && VintEnabled ? 6 : HintPending && HintEnabled ? 4 : 0;
@@ -142,7 +146,7 @@ public sealed partial class MdVdp
     /// <summary>The 68000 acknowledged <paramref name="level"/>.</summary>
     public void Acknowledge(int level)
     {
-        if (level == 6) VintPending = false;
+        if (level == 6) VintPending = VintFlag = false;
         else if (level == 4) HintPending = false;
     }
 
@@ -207,7 +211,7 @@ public sealed partial class MdVdp
         int s = 0x3400; // the unused high bits read as the bus left them; this is the value most often seen (a NOP's high bits)
         if (FifoCount(now) == 0) s |= 0x200;
         if (FifoCount(now) >= 4) s |= 0x100;
-        if (VintPending) s |= 0x80;
+        if (VintPending || VintFlag) s |= 0x80;
         if (_spriteOverflow) s |= 0x40;
         if (_collision) s |= 0x20;
         if (OddField && Interlace != 0) s |= 0x10;

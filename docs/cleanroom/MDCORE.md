@@ -36,6 +36,11 @@ The Z80 (`src/Z80Core`) and the SN76489 (`SmsCore.SmsPsg`) are the Master System
   (J / U / E letters and the later hexadecimal form), the VDP register summaries.
 - **Xicor X24C01 data sheet**: the two-wire protocol of the 128-byte EEPROM in Sega's save cartridges (start / stop
   conditions, the 7-bit word address with the read bit, acknowledges, 4-byte page writes, sequential reads).
+- **24C02 / 24C16 / 24C64 data sheets** (Microchip, Atmel): the device byte (1010, block or chip-select bits, read bit),
+  one or two word-address bytes, page sizes, random reads after a dummy write.
+- **The public list of Mega Drive EEPROM games** posted on the SpritesMind forum (topic "Genesis EEPROM games",
+  viewtopic.php?p=2369): for each game its product code, the chip, and the address and data bit of SDA in, SDA out and
+  SCL. A hardware survey (no code); the table in `MdCartridge.cs` is typed from it.
 - **Yamaha YM2608 (OPNA) application manual**, the YM2612 sections of the Sega manual and **Nemesis' YM2612 hardware test
   posts** (SpritesMind forum; public measurements): see "YM2612" below.
 - **RetroAchievements** (docs.retroachievements.org and the rcheevos console tables): Mega Drive console id 1, the hash (MD5
@@ -87,7 +92,7 @@ algorithm order without the real chip's one-sample modulator delays; the busy fl
 | `MdCore/MdVdp*.cs` | MacDonald's VDP document, the Sega software manual's VDP chapter, plutiedev |
 | `MdCore/Ym2612*.cs` | the OPNA manual, the Sega manual, Nemesis' measurements |
 | `MdCore/Md.cs`, `Md.Io.cs` | the Sega manual (memory map, I/O, Z80 subsystem), plutiedev (controllers, Z80 window) |
-| `MdCore/MdCartridge.cs`, `Md.Cart.cs`, `MdEeprom.cs` | the Sega manual's header, plutiedev (save RAM, EEPROM, SSF2 mapper), the X24C01 data sheet |
+| `MdCore/MdCartridge.cs`, `Md.Cart.cs`, `MdEeprom.cs` | the Sega manual's header, plutiedev (save RAM, EEPROM, SSF2 mapper), the 24Cxx data sheets, the SpritesMind EEPROM game list |
 | `MdCore/Md.Audio.cs` | the mix: FM and PSG levels and the Model 1 low-pass are judgement calls from public descriptions (see below) |
 
 ## Choices and their basis
@@ -106,5 +111,17 @@ algorithm order without the real chip's one-sample modulator delays; the busy fl
   precede, which is what raster effects use).
 - **Six-button pads** are the default (a setting chooses three-button pads for the few games that misread them).
 - **Save RAM** uses the header's descriptor; 8-bit save RAM on odd or even bytes is stored as its used bytes only. Serial
-  EEPROM is used when the descriptor says so (type 40h); games that use an EEPROM without saying so in their header are not
-  recognised (no game list is built in).
+  EEPROM is used when the descriptor says so (type 40h, Sega's wiring) and for the games of the public EEPROM list, by product
+  code (Acclaim's 24C02 / 24C16 / 24C64 boards, Electronic Arts' and Sega's 24C01). The Codemasters J-Cart games (Micro
+  Machines) and their EEPROM are not supported.
+- **Cartridges found in the compatibility sweep** (each worked out from the game's own code and header, no outside source):
+  the Triple Play images are byte-swapped ("ESAG" at 100h) and are swapped back; their third megabyte answers at 300000h
+  (their code jumps there and the image's last megabyte is blank) with the save RAM at 200000h. QuackShot's header ends its
+  ROM at 13FFFFh and its checksum routine reads 200h-3FFFFh and 100000h-13FFFFh: the image's second 256 KB is mapped at
+  100000h. A zip holding Sonic & Knuckles' .md and its lock-on part's .bin opens the .md. Phantasy Star's Japanese
+  re-release (a Master System game on a Mega Drive cartridge) opens in the Master System core. Virtua Racing (the SVP
+  processor) is refused with a message.
+- **The VDP status F flag** is set as the first blank line starts, the 68000's interrupt follows at that line's picture
+  time; a game that polls the flag with the interrupt enabled (Pac-Man 2, Tyrants) sees it before the handler clears it.
+- **A11100h reads** drive only the bus-grant bit; the other bits read the 68000's prefetched word, as open bus does (Time
+  Killers tests bit 0 of a word read).

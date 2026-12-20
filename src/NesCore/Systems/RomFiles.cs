@@ -72,6 +72,7 @@ public static class RomFiles
     {
         static bool Sega(ReadOnlySpan<byte> d, int at) => d.Length >= at + 4 && d[at] == 'S' && d[at + 1] == 'E' && d[at + 2] == 'G' && d[at + 3] == 'A';
         if (Sega(data, 0x100) || Sega(data, 0x101)) return true;
+        if (data.Length >= 0x104 && data[0x100] == 'E' && data[0x101] == 'S' && data[0x102] == 'A' && data[0x103] == 'G') return true; // byte-swapped
         if (fileSize % 0x4000 == 512 && data.Length >= 512 + 0x4000 && data[8] == 0xAA && data[9] == 0xBB)
         {
             // de-interleave the bytes 100h-105h of the first block: even byte i is at 2000h + i / 2, odd byte i at i / 2
@@ -131,10 +132,17 @@ public static class RomFiles
     /// loader reports the problem).</summary>
     public static ConsoleSystem Detect(string path)
     {
-        if (SystemOfName(path) is { } s) return s;
+        var s = SystemOfName(path);
+        if (s is { } named && named != ConsoleSystem.MegaDrive) return named;
         try
         {
             using var fs = File.OpenRead(path);
+            if (s == ConsoleSystem.MegaDrive)
+            {
+                var md = new byte[(int)Math.Min(fs.Length, ContentProbeBytes)];
+                fs.ReadExactly(md);
+                return Refine(ConsoleSystem.MegaDrive, md, fs.Length);
+            }
             if (!Path.GetExtension(path).Equals(".zip", StringComparison.OrdinalIgnoreCase))
             {
                 var head = new byte[(int)Math.Min(fs.Length, ContentProbeBytes)];
@@ -155,8 +163,15 @@ public static class RomFiles
             try { return DetectZip(new MemoryStream(data, false)); }
             catch (InvalidDataException) { return ConsoleSystem.Nes; }
         }
-        return SystemOfName(fileName) ?? SystemOfContent(data, data.Length) ?? ConsoleSystem.Nes;
+        if (SystemOfName(fileName) is { } s) return Refine(s, data, data.Length);
+        return SystemOfContent(data, data.Length) ?? ConsoleSystem.Nes;
     }
+
+    /// <summary>A Mega Drive name on a Master System game (Phantasy Star's Japanese re-release: a Mega Drive cartridge that runs
+    /// the console in its Master System mode) is a Master System game; any other name stands.</summary>
+    static ConsoleSystem Refine(ConsoleSystem byName, ReadOnlySpan<byte> head, long fileSize) =>
+        byName == ConsoleSystem.MegaDrive && !IsMegaDriveContent(head, fileSize) && SystemOfContent(head, fileSize) is { } c && IsSega8(c)
+            ? c : byName;
 
     /// <summary>Zip: the system of the first entry with a known extension, else what the largest entry's content says (NES if
     /// nothing fits).</summary>
@@ -167,7 +182,15 @@ public static class RomFiles
         foreach (var e in za.Entries)
         {
             if (e.Length == 0) continue;
-            if (SystemOfName(e.Name) is { } s) return s;
+            if (SystemOfName(e.Name) is { } s)
+            {
+                if (s != ConsoleSystem.MegaDrive) return s;
+                using var ms = e.Open();
+                var mh = new byte[(int)Math.Min(e.Length, ContentProbeBytes)];
+                int got = 0;
+                for (int r; got < mh.Length && (r = ms.Read(mh, got, mh.Length - got)) > 0;) got += r;
+                return Refine(s, mh.AsSpan(0, got), e.Length);
+            }
             if (!RomPatcher.IsPatchName(e.Name) && (largest == null || e.Length > largest.Length)) largest = e;
         }
         if (largest == null) return ConsoleSystem.Nes;
@@ -181,7 +204,8 @@ public static class RomFiles
     public static bool IsZip(ReadOnlySpan<byte> data) => data.Length >= 4 && data[0] == 'P' && data[1] == 'K' && data[2] == 3 && data[3] == 4;
 
     /// <summary>
-    /// The ROM inside a zip: the first entry with one of <paramref name="extensions"/> (else the largest non-patch entry), read with
+    /// The ROM inside a zip: the first entry with one of <paramref name="extensions"/>, an earlier extension of the list before a
+    /// later one (Sonic &amp; Knuckles' zip holds the game's .md and its lock-on part's .bin), else the largest non-patch entry; read with
     /// the <see cref="ZipLimits.MaxRomBytes"/> cap, and the first IPS/UPS/BPS patch entry if there is one. The returned name is the
     /// entry's name in the zip's folder (used for patches next to it and for display).
     /// </summary>
@@ -190,11 +214,13 @@ public static class RomFiles
         ArgumentNullException.ThrowIfNull(extensions);
         using var za = new ZipArchive(new MemoryStream(zip, false), ZipArchiveMode.Read);
         ZipArchiveEntry? best = null, patch = null;
+        int bestRank = int.MaxValue;
         foreach (var e in za.Entries)
         {
             if (e.Length == 0) continue;
-            if (RomPatcher.IsPatchName(e.Name)) patch ??= e;
-            else if (best == null && extensions.Any(x => e.Name.EndsWith(x, StringComparison.OrdinalIgnoreCase))) best = e;
+            if (RomPatcher.IsPatchName(e.Name)) { patch ??= e; continue; }
+            for (int i = 0; i < extensions.Count && i < bestRank; i++)
+                if (e.Name.EndsWith(extensions[i], StringComparison.OrdinalIgnoreCase)) { best = e; bestRank = i; break; }
         }
         if (best == null)
             foreach (var e in za.Entries)

@@ -113,6 +113,7 @@ public sealed partial class Md : ICartridgeCore
         && _bank.Length == 8 && _bank.All(b => b < 64) && _pad.Length == 2 && _ioData.Length == 3 && _ioCtrl.Length == 3
         && _thCount.Length == 2 && _thCount.All(c => c is >= 0 and <= 4) && SixButton.Length == 2
         && _sram.Length == (Cart!.Save is MdSaveKind.None or MdSaveKind.Eeprom ? 0 : Cart.SaveSize)
+        && _eeprom.Data.Length == (Cart.Save == MdSaveKind.Eeprom ? Cart.EepromWiring.Size : 128)
         && _ymPhase is >= 0 and < YmClocks && _psgPhase is >= 0 and < PsgClocks && _z80Bank is >= 0 and < 0x200;
 
     const uint StateMagic = 0x5344444D; // "MDDS"
@@ -213,7 +214,7 @@ public sealed partial class Md : ICartridgeCore
     byte[]? IConsoleCore.BatteryRam => !HasBattery || !_sramUsed ? null : _saveKind == MdSaveKind.Eeprom ? _eeprom.Data : _sram;
 
     /// <summary>A copy of the save for the .sav file: the RAM's own bytes (8-bit RAM without the unused byte of each word),
-    /// the 128-byte EEPROM; null when there is none yet.</summary>
+    /// the EEPROM's bytes; null when there is none yet.</summary>
     public byte[]? GetBatteryRam() => !HasBattery || !_sramUsed ? null : _saveKind == MdSaveKind.Eeprom ? _eeprom.Data.ToArray() : _sram.ToArray();
 
     /// <summary>Loads a .sav file: this core's own layout, or one with both bytes of each word (twice the size; the used byte
@@ -223,7 +224,7 @@ public sealed partial class Md : ICartridgeCore
         if (Cart == null || data.Length == 0 || !HasBattery) return;
         if (_saveKind == MdSaveKind.Eeprom)
         {
-            data[..Math.Min(data.Length, 128)].CopyTo(_eeprom.Data);
+            data[..Math.Min(data.Length, _eeprom.Data.Length)].CopyTo(_eeprom.Data);
         }
         else if (_saveKind != MdSaveKind.Word && data.Length >= _sram.Length * 2 && data.Length > _sram.Length)
         {
