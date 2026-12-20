@@ -9,6 +9,7 @@ public partial class MainActivity
     void AfterNetplayGameChanged()
     {
         if (_destroyed) return;
+        ApplyConsoleControls(); // the session's game may be another console's (MainActivity.Consoles.cs)
         if (_host.NetplayGameUris is { } u && _host.IsLoaded)
         {
             _romUri = Android.Net.Uri.Parse(u.Rom);

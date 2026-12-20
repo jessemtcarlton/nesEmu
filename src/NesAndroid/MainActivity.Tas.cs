@@ -132,7 +132,7 @@ public partial class MainActivity
         {
             var disp = WindowManager!.DefaultDisplay!;
             var cur = disp.GetMode()!;
-            double fps = _host.GbActive ? _host.Core.FrameRate : _host.Nes.Region == NesCore.Region.Pal ? EmulatorHost.PalFps : EmulatorHost.NtscFps;
+            double fps = !_host.NesActive ? _host.Core.FrameRate : _host.Nes.Region == NesCore.Region.Pal ? EmulatorHost.PalFps : EmulatorHost.NtscFps;
             int best = 0;
             float bestHz = 0;
             double bestErr = 0.005; // within 0.5%: the vsync pacing's audio resampling absorbs the rest

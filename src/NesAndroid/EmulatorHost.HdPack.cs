@@ -28,6 +28,12 @@ public sealed unsafe partial class EmulatorHost
     uint* _hdPix;
     int _hdW, _hdH, _hdScale;
     volatile bool _hdValid;
+    /// <summary>The HD picture is the console's own (a Super NES hi-res or interlaced frame at 2x, EmulatorHost.System.cs), not a
+    /// pack's: the scanline and CRT filters draw the low-resolution picture instead, one scanline per console line.</summary>
+    bool _hdIsConsole;
+
+    /// <summary>The HD picture is drawn with these (drawn) options.</summary>
+    bool HdShown(DisplayOptions o) => _hdValid && !(_hdIsConsole && o.Filter is FilterMode.Scanlines or FilterMode.Crt);
     Bitmap? _hdBmp;
     int _texHd, _hdTexW, _hdTexH;
     readonly Rect _hdSrc = new();
@@ -117,6 +123,7 @@ public sealed unsafe partial class EmulatorHost
             _hdW = hd.OutW; _hdH = hd.OutH;
         }
         _hdScale = hd.Scale;
+        _hdIsConsole = false;
         fixed (uint* s = _hdTmp)
         {
             uint* d = _hdPix;
@@ -128,11 +135,11 @@ public sealed unsafe partial class EmulatorHost
     /// <summary>Canvas path: draws the HD picture (true) or returns false to draw the normal frame.</summary>
     bool DrawHdCanvas(Canvas c, DisplayOptions o, Rect dst)
     {
-        if (!_hdValid || _hdBmp == null || _hdBuf == null) return false;
+        if (!HdShown(o) || _hdBmp == null || _hdBuf == null) return false;
         _hdBuf.Rewind();
         _hdBmp.CopyPixelsFromBuffer(_hdBuf);
         int k = _hdScale;
-        _hdSrc.Set(o.CropLeft * k, o.CropTop * k, (Ppu.Width - o.CropRight) * k, (Ppu.Height - o.CropBottom) * k);
+        _hdSrc.Set(o.CropLeft * k, o.CropTop * k, (o.CropLeft + o.CroppedWidth) * k, (o.CropTop + o.CroppedHeight) * k);
         var (tw, th) = DisplayGeometry.ScaledSize(o, k); // the crop's size turned, at one screen pixel per HD pixel
         _paint.FilterBitmap = o.Filter != FilterMode.Nearest || dst.Height() % Math.Max(1, th) != 0 || dst.Width() % Math.Max(1, tw) != 0;
         DrawTurned(c, _hdBmp, _hdSrc, dst, o.QuarterTurns, _paint);
@@ -142,7 +149,7 @@ public sealed unsafe partial class EmulatorHost
     /// <summary>GL path: draws the HD picture (true) or returns false to draw the normal frame.</summary>
     bool GlDrawHd(DisplayOptions o, IntRect d, int sh)
     {
-        if (!_hdValid || _hdBuf == null) return false;
+        if (!HdShown(o) || _hdBuf == null) return false;
         if (_texHd == 0)
         {
             var ids = new int[1];

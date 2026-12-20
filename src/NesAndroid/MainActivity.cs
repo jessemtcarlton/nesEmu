@@ -206,6 +206,7 @@ public partial class MainActivity : Activity
         _host.Nes.Ppu.EmulateOamCorruption = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefOamCorruption, false);
         LoadConsolePrefs();
         LoadGameBoyPrefs(); // MainActivity.GameBoy.cs
+        LoadSnesGbaPrefs(); // MainActivity.Consoles.cs
         _host.ApplyDisplay(DisplayPrefs.Load(this));
         _host.Error += msg => RunOnUiThread(() => Toast.MakeText(this, msg, ToastLength.Long)!.Show());
         InitAchievements();
@@ -648,6 +649,7 @@ public partial class MainActivity : Activity
         if (HandlePaletteResult(requestCode, resultCode, data)) return;
         if (HandleHdPackResult(requestCode, resultCode, data)) return;
         if (HandleBootRomResult(requestCode, resultCode, data)) return;
+        if (HandleGbaBiosResult(requestCode, resultCode, data)) return;
         if (HandleMovieResult(requestCode, resultCode, data)) return;
         if (HandleLuaResult(requestCode, resultCode, data)) return;
         if (BatteryTransfer.HandleResult(this, _host, requestCode, resultCode, data)) return;
@@ -766,6 +768,11 @@ public partial class MainActivity : Activity
                 AskForBios();
                 return false;
             }
+            catch (Exception ex) when (UnsupportedGameMessage(ex) is { } why) // MainActivity.Consoles.cs
+            {
+                if (!quiet) ShowMessage("Cannot run this game", why + (_host.IsLoaded ? "\n\nThe current game keeps running." : ""));
+                return false;
+            }
             catch (InvalidDataException ex) when (patch != null)
             {
                 if (!quiet) ShowMessage("Patch does not fit", "\"" + patchName + "\" cannot be applied to \"" + name + "\":\n" + ex.Message +
@@ -786,6 +793,7 @@ public partial class MainActivity : Activity
             RefreshGameTitle();
             if (_host.PatchStatus != null) Toast.MakeText(this, _host.PatchStatus, ToastLength.Short)!.Show();
             AutoSelectDevices();
+            ApplyConsoleControls(); // MainActivity.Consoles.cs
             UpdateOpenButton();
             ApplyPreferredDisplayMode(); // 50 / 60 Hz to suit the game's region (MainActivity.Tas.cs)
             SyncInBackground(null); // the previous game's battery save was flushed by the load

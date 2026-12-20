@@ -10,10 +10,10 @@ public sealed unsafe partial class EmulatorHost
     public volatile OsdItems Osd;
 
     /// <summary>OSD snapshot (read without the emulation lock: values may be one frame apart).</summary>
-    public OsdInfo GetOsd() => NesActive ? OsdInfo.From(Nes, Movies) : OsdInfo.From(_core, Movies, Gb.FrameCount);
+    public OsdInfo GetOsd() => NesActive ? OsdInfo.From(Nes, Movies) : OsdInfo.From(_core, Movies, FrameCounter);
 
     /// <summary>Frames since the running console was switched on (debug screen refresh).</summary>
-    public long FrameCounter => NesActive ? Nes.Ppu.FrameCount : Gb.FrameCount;
+    public long FrameCounter => CartCore is { } c ? c.FrameCount : Nes.Ppu.FrameCount;
 
     /// <summary>
     /// Pauses (if running) and emulates exactly one frame with the current input; while paused, each call advances one frame.

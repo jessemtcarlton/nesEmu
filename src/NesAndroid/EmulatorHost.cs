@@ -6,6 +6,7 @@ using Android.Views;
 using Java.Nio;
 using NesCore;
 using NesCore.Audio;
+using NesCore.Systems;
 
 namespace NesAndroid;
 
@@ -97,7 +98,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         // Emulate straight at the device's native output rate: no resampling in the mixer, which is what keeps an
         // AudioTrack on the FAST (low-latency) path.
         (Nes.Apu.SampleRate, _burst) = NativeAudioConfig();
-        Gb.SampleRate = Nes.Apu.SampleRate;
+        Gb.SampleRate = Snes.SampleRate = Gba.SampleRate = Nes.Apu.SampleRate;
         _speedAudio = new SpeedAudio(Nes.Apu.SampleRate) { PitchCorrect = _pitchCorrect };
         InitMovies();
         _thread = new Thread(Loop) { IsBackground = true, Name = "Emulation" };
@@ -137,14 +138,15 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         return new string(b.Select(c => Array.IndexOf(chars, c) >= 0 ? '_' : c).ToArray());
     }
 
-    /// <summary>Battery save file of a game identity (<see cref="SaveBaseFor"/>).</summary>
-    public string SaveFileFor(string saveBase) => System.IO.Path.Combine(_saveDir, saveBase + ".sav");
+    /// <summary>Battery save file of a game identity (<see cref="SaveBaseFor"/>) on a console (.srm for the Super NES, .sav for the rest).</summary>
+    public string SaveFileFor(string saveBase, NesCore.Systems.ConsoleSystem system = NesCore.Systems.ConsoleSystem.Nes) =>
+        System.IO.Path.Combine(_saveDir, saveBase + NesCore.Systems.RomFiles.BatteryExtension(system));
 
     void SaveBattery()
     {
         try
         {
-            if (GbActive) { SaveGbBattery(); return; }
+            if (!NesActive) { SaveCartBattery(); return; }
             SaveDisk();
             var cart = Nes.Cart;
             if (cart == null || !cart.HasBattery || _saveFile == null) return;
@@ -166,7 +168,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     /// (either of the two set) uses no HD pack: the host's image must stay exactly as it is.</summary>
     public void LoadRom(byte[] data, string displayName, byte[]? patch = null, string? patchName = null, string? ephemeralName = null, GbCore.GbModel? gbModel = null, string? identityName = null)
     {
-        if (NesCore.Systems.RomFiles.IsGameBoy(NesCore.Systems.RomFiles.Detect(data, displayName))) { LoadGameBoy(data, displayName, patch, patchName, ephemeralName, gbModel, identityName); return; }
+        var system = NesCore.Systems.RomFiles.Detect(data, displayName);
+        if (system != NesCore.Systems.ConsoleSystem.Nes) { LoadCartridgeGame(system, data, displayName, patch, patchName, ephemeralName, gbModel, identityName); return; } // EmulatorHost.System.cs
         Cartridge cart;
         lock (EmuLock) cart = Cartridge.Load(Nes, data, displayName, patch, patchName);
         NesCore.HdPacks.HdPack? hdPack = null;
@@ -179,7 +182,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             StopMovieLocked();
             Lua.Stop();
             SaveBattery();
-            if (GbActive) LeaveGameBoy();
+            if (!NesActive) LeaveCartCore();
             ApplyRevisionsForLoad(cart);
             AttachHdPackLocked(null);
             Nes.LoadCartridge(cart);
@@ -424,7 +427,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
 
     void ConvertFrame()
     {
-        if (!NesActive) { ConvertGbFrame(); _ntscValid = false; _hdValid = false; return; } // EmulatorHost.System.cs
+        if (!NesActive) { ConvertCoreFrame(); _ntscValid = false; return; } // EmulatorHost.System.cs
         // Ppu.FrameBuffer is 0xAARRGGBB; Android ARGB_8888 memory order is R,G,B,A = 0xAABBGGRR as a little-endian uint.
         var src = Nes.Ppu.FrameBuffer;
         fixed (uint* s = src)
@@ -467,7 +470,15 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     PortInput FillSampler()
     {
         var s = Sampler;
-        s.Pad1 = _input.Combined; s.Pad2 = _input.Pad2; s.Pad3 = _input.Pad3; s.Pad4 = _input.Pad4;
+        if (_core.System is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance)
+        {
+            // the core's own frame bytes (ForCore): Super NES pads 1-2 in bytes 0-1 / 2-3, the GBA's pad in bytes 0-1
+            int p1 = _input.Combined, p2 = SnesActive ? _input.Pad2 : 0;
+            s.Pad1 = p1 & 0xFF; s.Pad2 = (p1 >> 8) & 0xFF; s.Pad3 = p2 & 0xFF; s.Pad4 = (p2 >> 8) & 0xFF;
+            s.Turbo = 0; s.Mic = false; s.PowerPad = 0;
+            return s.Sample();
+        }
+        s.Pad1 = _input.Combined & 0xFF; s.Pad2 = _input.Pad2; s.Pad3 = _input.Pad3; s.Pad4 = _input.Pad4;
         s.Turbo = _input.Turbo;
         s.Mic = _input.Mic || _input.PadMic;
         s.PowerPad = _input.PowerPad;
@@ -555,7 +566,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                     if (NesDebugger == null && np == null && !Movies.Active && Nsf == null && RewindTick())
                     {
                         // the rewind sound: this frame's samples reversed (EmulatorHost.Rewind.cs)
-                        n = _core.ReadSamples(_sampleBuf);
+                        n = _core.ReadMonoSamples(_sampleBuf);
                         if (!_wasRewindAudio) _speedAudio!.Reset(); // the forward stream ends here
                         Array.Reverse(_sampleBuf, 0, n);
                         present = true; _wasRewindAudio = true;
@@ -568,7 +579,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                         if (np != null) np.EndFrame();
                         else if (frameDone && !Movies.Active && Nsf == null) RewindCapture();
                         FdsTick();
-                        n = _core.ReadSamples(_sampleBuf);
+                        n = _core.ReadMonoSamples(_sampleBuf); // the audio path is mono: a stereo core is mixed down
                         if (frameDone) RecordVideoFrame(n); // the console's own samples, before speed / latency processing (EmulatorHost.Video.cs)
                         present = Nsf == null && (!frameDone || (_pacer.Locked ? ShowLocked() : ShouldPresent(sw.ElapsedTicks, next, freq, ff || speed == 0 || speed > 100))); // NSF: the player screen covers the picture. Above 100%: show at most one frame per refresh (the display cannot take more; waiting on it would cap the speed)
                     }
