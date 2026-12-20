@@ -27,7 +27,7 @@ public enum PadPartKind : byte { Case, Capsule, Screen, Cross }
 /// <summary>
 /// A simple, original vector drawing of one controller for the input display, per system: the NES pad (a rectangle), the Super NES
 /// pad (a capsule with four coloured face buttons and two shoulders), the Game Boy's button cluster, the Game Boy Advance
-/// (a wide capsule with shoulders), the Master System pad, the Game Gear and the Virtual Boy pad. Buttons are placed by name (<see cref="Slots"/>); a button of the layout that the drawing has no
+/// (a wide capsule with shoulders), the Master System pad, the Game Gear, the Virtual Boy pad and the Pokémon Mini. Buttons are placed by name (<see cref="Slots"/>); a button of the layout that the drawing has no
 /// place for is drawn as a labelled pill under it, so any layout can be shown. No logos, no trademarks.
 /// </summary>
 public sealed class InputDisplayShape
@@ -120,6 +120,13 @@ public sealed class InputDisplayShape
          new("Select", PadSlotKind.Pill, 9, 35, 8, 4), new("Start", PadSlotKind.Pill, 8, 43, 8, 4),
          Face("B", 91, 38), Face("A", 102, 46)]);
 
+    /// <summary>The Pokémon Mini: a small case with the screen at the top, the d-pad under its left end, B and A under its right
+    /// end and C beside it, the power key on the top edge and the shock sensor as a "Shake" pill between the d-pad and B.</summary>
+    public static readonly InputDisplayShape PokemonMini = new("Pokémon Mini", 74, 54,
+        [new(PadPartKind.Case, 0, 0, 74, 54), new(PadPartKind.Screen, 19, 5, 36, 24), new(PadPartKind.Cross, 14, 40, 5, 0)],
+        [.. DPad(14, 40, 5), Face("B", 50, 44), Face("A", 62, 37), Face("C", 65, 21),
+         new("Power", PadSlotKind.Pill, 7, 3, 9, 4), new("Shake", PadSlotKind.Pill, 28, 45, 12, 4)]);
+
     /// <summary>The drawing for a system, or null (any other system's buttons are drawn as a row of labelled pills).</summary>
     public static InputDisplayShape? For(ConsoleSystem system) => system switch
     {
@@ -130,9 +137,10 @@ public sealed class InputDisplayShape
         ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem => MasterSystem,
         ConsoleSystem.GameGear => GameGear,
         ConsoleSystem.VirtualBoy => VirtualBoy,
+        ConsoleSystem.PokemonMini => PokemonMini,
         _ => null,
     };
 
     /// <summary>Every drawing (tests).</summary>
-    public static IReadOnlyList<InputDisplayShape> All => [Nes, SuperNes, GameBoy, GameBoyAdvance, MasterSystem, GameGear, VirtualBoy];
+    public static IReadOnlyList<InputDisplayShape> All => [Nes, SuperNes, GameBoy, GameBoyAdvance, MasterSystem, GameGear, VirtualBoy, PokemonMini];
 }

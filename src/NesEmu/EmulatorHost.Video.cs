@@ -145,14 +145,14 @@ public sealed partial class EmulatorHost
         string? rom, patch;
         ConsoleSystem running;
         GbModel model;
-        byte[]? image, gbaBios;
+        byte[]? image, gbaBios, pmBios;
         bool spriteLimit, oam, snesPal, smsPal, smsJapan, smsFm;
         VbCore.VbDisplayMode vbMode;
         lock (EmuLock)
         {
             if (!_core.IsLoaded) throw new InvalidOperationException("No game loaded");
             if (Nsf != null) throw new InvalidOperationException("Movies of the NSF player cannot be rendered");
-            rom = RomPath; patch = PatchPath; running = _core.System; model = Gb.RequestedModel; image = _gameImage; gbaBios = _gbaBios;
+            rom = RomPath; patch = PatchPath; running = _core.System; model = Gb.RequestedModel; image = _gameImage; gbaBios = _gbaBios; pmBios = _pmBios;
             spriteLimit = Nes.Ppu.RemoveSpriteLimit; oam = Nes.Ppu.EmulateOamCorruption; snesPal = Snes.IsPal;
             smsPal = Sms.Pal; smsJapan = Sms.Japanese; smsFm = Sms.FmUnit;
             vbMode = Vb.DisplayMode;
@@ -185,6 +185,10 @@ public sealed partial class EmulatorHost
                     var v = new VbCore.Vb { SampleRate = 48000, DisplayMode = vbMode };
                     v.Load(image);
                     return v;
+                case ConsoleSystem.PokemonMini:
+                    var pm = new PmCore.Pm { SampleRate = 48000, OriginalBios = pmBios };
+                    pm.Load(image);
+                    return pm;
             }
             var g = new GameBoy { RequestedModel = model, SampleRate = 48000 };
             g.DmgPalette = Gb.DmgPalette;

@@ -66,5 +66,6 @@ user's own set in memory by the test tool and never copied.
   and starts erased (FFh). It is the battery save (8 KiB), always present.
 - Keys and the shock sensor raise their interrupts on presses seen at the start of each frame. The IR port has no partner: its
   receiver reads 1. The rumble motor runs while IO_DATA bit 4 is an output driving 1.
-- RetroAchievements memory (console 24): RAM (4 KiB) at 0, then the registers 2000h-20FFh at 1000h. This could not be checked
-  against the RetroAchievements documentation; it should be verified before achievements are enabled for the system.
+- RetroAchievements (console 24, the MD5 of the whole file per docs.retroachievements.org "Game Identification"): the
+  memory map is rcheevos' own (consoleinfo.c: "BIOS RAM" 0-FFFh and "System RAM" 1000h-1FFFh, each at its CPU address), so
+  the "achievements" space is the CPU's 0-1FFFh: the BIOS (read-only) then the 4 KiB RAM.

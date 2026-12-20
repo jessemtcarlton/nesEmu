@@ -239,6 +239,7 @@ public sealed partial class MainForm : Form
         emu.DropDownItems.Add(BuildGbaMenu());
         emu.DropDownItems.Add(BuildSegaMenu());
         emu.DropDownItems.Add(BuildVbMenu());
+        emu.DropDownItems.Add(BuildPmMenu());
         emu.DropDownOpening += (_, _) => { vsDip.Enabled = Host.Nes.Vs != null; UpdatePauseText(); };
 
         var view = new ToolStripMenuItem("&View");
@@ -520,7 +521,7 @@ public sealed partial class MainForm : Form
     // ------------------------------------------------------------------ ROMs
     void OpenDialog()
     {
-        using var dlg = new OpenFileDialog { Filter = "Games (*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.vb;*.vboy;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.vb;*.vboy;*.zip|NES / Famicom Disk System (*.nes;*.unf;*.unif;*.fds;*.qd)|*.nes;*.unf;*.unif;*.fds;*.qd|Game Boy / Game Boy Color (*.gb;*.gbc)|*.gb;*.gbc|Super NES, Sufami Turbo, Satellaview (*.sfc;*.smc;*.swc;*.fig;*.st;*.bs)|*.sfc;*.smc;*.swc;*.fig;*.st;*.bs|Game Boy Advance (*.gba;*.agb)|*.gba;*.agb|Master System / Game Gear / SG-1000 (*.sms;*.mk3;*.gg;*.sg;*.sc)|*.sms;*.mk3;*.gg;*.sg;*.sc|Virtual Boy (*.vb;*.vboy)|*.vb;*.vboy|NSF music (*.nsf;*.nsfe)|*.nsf;*.nsfe|All files (*.*)|*.*", Title = "Open ROM" };
+        using var dlg = new OpenFileDialog { Filter = "Games (*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.vb;*.vboy;*.min;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.vb;*.vboy;*.min;*.zip|NES / Famicom Disk System (*.nes;*.unf;*.unif;*.fds;*.qd)|*.nes;*.unf;*.unif;*.fds;*.qd|Game Boy / Game Boy Color (*.gb;*.gbc)|*.gb;*.gbc|Super NES, Sufami Turbo, Satellaview (*.sfc;*.smc;*.swc;*.fig;*.st;*.bs)|*.sfc;*.smc;*.swc;*.fig;*.st;*.bs|Game Boy Advance (*.gba;*.agb)|*.gba;*.agb|Master System / Game Gear / SG-1000 (*.sms;*.mk3;*.gg;*.sg;*.sc)|*.sms;*.mk3;*.gg;*.sg;*.sc|Virtual Boy (*.vb;*.vboy)|*.vb;*.vboy|Pokémon Mini (*.min)|*.min|NSF music (*.nsf;*.nsfe)|*.nsf;*.nsfe|All files (*.*)|*.*", Title = "Open ROM" };
         if (dlg.ShowDialog(this) == DialogResult.OK) OpenRom(dlg.FileName);
     }
 
@@ -543,6 +544,11 @@ public sealed partial class MainForm : Form
             catch (SnesCore.SnesAddOnBiosMissingException ex)
             {
                 if (!LocateAddOnBios(ex.AddOn, true)) return false; // MainForm.Consoles.cs
+                Host.LoadRom(path, patchPath);
+            }
+            catch (PmCore.PmBiosMissingException)
+            {
+                if (!LocatePmBios(true)) return false; // MainForm.Consoles.cs
                 Host.LoadRom(path, patchPath);
             }
             _statusLabel.Text = Host.PatchStatus ?? "";

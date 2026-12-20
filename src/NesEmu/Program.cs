@@ -50,6 +50,7 @@ static partial class Program
         NesCore.FdsBios.Choice = (NesCore.FdsBiosChoice)Math.Clamp(settings.FdsBios, 0, 2);
         GbaCore.GbaBiosFile.Mode = (GbaCore.GbaBiosMode)Math.Clamp(settings.GbaBios, 0, 2);
         SnesCore.SnesAddOnBios.Mode = (SnesCore.SnesAddOnBiosMode)Math.Clamp(settings.SnesAddOnBios, 0, 2);
+        PmCore.PmBios.Mode = (PmCore.PmBiosMode)Math.Clamp(settings.PmBios, 0, 2);
         using var host = new EmulatorHost();
         var form = new MainForm(host, settings);
         if (display != null) form.SetDisplayFromString(display);
@@ -1039,6 +1040,7 @@ static partial class Program
         if (GbaSelfTest(form, host, outDir, Shot) is int gbaFail and > 0) return gbaFail;
         if (SegaSelfTest(form, host, outDir, Shot) is int segaFail and > 0) return segaFail; // Program.Sega.cs
         if (VirtualBoySelfTest(form, host, outDir, Shot) is int vbFail and > 0) return vbFail; // Program.VirtualBoy.cs
+        if (PokemonMiniSelfTest(form, host, outDir, Shot) is int pmFail and > 0) return pmFail; // Program.PokemonMini.cs
         if (SensorSelfTest(form, host, outDir) is int sensorFail and > 0) return sensorFail; // Program.GameBoySensors.cs
         Console.WriteLine($"selftest ok: frames={host.FramesRun} out={outDir}");
         form.Close();

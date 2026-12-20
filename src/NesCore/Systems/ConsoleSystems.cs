@@ -23,13 +23,14 @@ public static class ConsoleSystems
     };
 
     /// <summary>Frames per second of the system's main (NTSC / only) model: NES 60.0988, Game Boy and Color 4194304 / 70224 =
-    /// 59.7275, Super NES 60.0988, GBA 16777216 / 280896 = 59.7275, Virtual Boy 50.27, Pokémon Mini 72 (the LCD's refresh).</summary>
+    /// 59.7275, Super NES 60.0988, GBA 16777216 / 280896 = 59.7275, Virtual Boy 50.27, Pokémon Mini 4000000 / 55640 = 71.89
+    /// (the PRC's refresh: PmCore.Pm.DisplayRate).</summary>
     public static double NominalFrameRate(ConsoleSystem s) => s switch
     {
         ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor => 4194304.0 / 70224,
         ConsoleSystem.GameBoyAdvance => 16777216.0 / 280896,
         ConsoleSystem.VirtualBoy => 50.27,
-        ConsoleSystem.PokemonMini => 72.0,
+        ConsoleSystem.PokemonMini => 4000000.0 / (65 * 856),
         ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear => 3579545.0 / (228 * 262),
         _ => Pacing.HostRate.NtscFps,
     };

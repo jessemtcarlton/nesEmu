@@ -11,10 +11,11 @@ public static partial class TvFrame
 {
     /// <summary>Menu names, indexed by <see cref="TvFrameStyle"/>.</summary>
     public static readonly string[] Names = ["None", "70s wood console", "80s silver portable", "90s black TV", "Arcade cabinet",
-                                             "Grey brick handheld", "Pocket colour handheld", "Wide handheld"];
+                                             "Grey brick handheld", "Pocket colour handheld", "Wide handheld", "Tiny handheld"];
 
     /// <summary>A handheld console (an LCD in a hand-held case) rather than a TV set: TvFrame.Handheld.cs.</summary>
-    public static bool IsHandheld(TvFrameStyle s) => s is TvFrameStyle.HandheldBrick or TvFrameStyle.HandheldPocket or TvFrameStyle.HandheldWide;
+    public static bool IsHandheld(TvFrameStyle s) => s is TvFrameStyle.HandheldBrick or TvFrameStyle.HandheldPocket or TvFrameStyle.HandheldWide
+        or TvFrameStyle.HandheldTiny;
 
     /// <summary>Display name of a style.</summary>
     public static string Name(TvFrameStyle s) => (int)s >= 0 && (int)s < Names.Length ? Names[(int)s] : Names[0];

@@ -82,6 +82,12 @@ public sealed partial class EmulatorHost
             InstallVb(load.Image, path, patchPath, eph, null); // the display mode is each player's own (not emulated state)
             return Vb;
         }
+        if (o.System == ConsoleSystem.PokemonMini)
+        {
+            // the start state names the host's BIOS (IBiosCore): the core switches to it when this side has it
+            InstallPm(load.Image, PmCore.PmBios.ForGame(path), path, patchPath, eph, null);
+            return Pm;
+        }
         Cartridge cart;
         // a bare file name: no patch is looked for next to it, and file-name rules (the PAL tag) read the host's name
         lock (EmuLock) cart = Cartridge.Load(Nes, load.Image, o.FileName);

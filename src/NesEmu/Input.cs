@@ -126,7 +126,8 @@ public sealed class Input
             if ((v & InputResolver.TurboBBit) != 0) turbo |= PortInput.TurboB << (2 * p);
         }
         s.Turbo = turbo;
-        s.Mic = r.Held(Hotkey.Microphone, keys, _anyPads, powerPad);
+        // the Pokémon Mini's shock sensor travels as the microphone flag (EmulatorHost.ForCore); the Famicom's microphone otherwise
+        s.Mic = r.Held(system == ConsoleSystem.PokemonMini ? Hotkey.PokemonMiniShake : Hotkey.Microphone, keys, _anyPads, powerPad);
         int pad = 0;
         if (active && powerPad)
             for (int i = 0; i < 12; i++) if (Win32Keys.Instance.Down(Vk.PowerPadKeys[i])) pad |= 1 << i;
@@ -144,6 +145,18 @@ public sealed class Input
             if (i < devs.Length && devs[i].Connected) { state = devs[i].State; return true; }
         state = default;
         return false;
+    }
+
+    /// <summary>Emulation thread: turns the motors of the controllers driving player 1 on (a medium rumble) or off (the Pokémon
+    /// Mini's rumble motor). Nothing in test runs (<see cref="InputDevices.AllowDeviceOutput"/>). False when none can rumble.</summary>
+    public bool RumblePlayer1(bool on)
+    {
+        if (!InputDevices.AllowDeviceOutput) return false;
+        var devs = _assignDevs;
+        bool any = false;
+        foreach (int i in _assign[0])
+            if (i < devs.Length && devs[i].Connected) any |= Devices.Rumble(devs[i], on ? 0.55f : 0, on ? 0.35f : 0);
+        return any;
     }
 
     /// <summary>Player 1's controller's motion sensors, if a controller driving player 1 sends them (PlayStation pads).</summary>

@@ -197,13 +197,14 @@ static class Baseline
         return new("VB", -1, vb.ContentCrc, h, null);
     }
 
-    /// <summary>Pokémon Mini run: <see cref="PmTest.ScriptedInput"/> on the keys; hashes of RAM + registers (the achievements
-    /// space) and the ARGB picture after frame k.</summary>
+    /// <summary>Pokémon Mini run: <see cref="PmTest.ScriptedInput"/> on the keys; hashes of RAM + registers (the 4 KiB RAM
+    /// then 2000h-20FFh) and the ARGB picture after frame k.</summary>
     static RomRun HashPm(string path, int[] frames)
     {
         var pm = new PmCore.Pm { DiscardOutput = true };
         pm.Load(PmTest.ReadRom(path));
-        var ram = pm.Memory.First(m => m.Name == "achievements");
+        var ram = pm.Memory.First(m => m.Name == "ram");
+        var bus = pm.Memory.First(m => m.Name == "bus");
         var h = new Dictionary<int, string>();
         int n = frames.Max();
         for (int f = 1; f <= n; f++)
@@ -213,6 +214,7 @@ static class Baseline
             if (!frames.Contains(f)) continue;
             uint r = DiffTest.FnvBasis;
             for (int i = 0; i < ram.Size; i++) r = (r ^ ram.Peek(i)) * DiffTest.FnvPrime;
+            for (int i = 0x2000; i < 0x2100; i++) r = (r ^ bus.Peek(i)) * DiffTest.FnvPrime;
             uint scr = DiffTest.FnvBasis;
             foreach (var px in pm.FrameBuffer) scr = (scr ^ px) * DiffTest.FnvPrime;
             h[f] = $"{r:x8}:{scr:x8}";

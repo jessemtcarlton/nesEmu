@@ -214,11 +214,12 @@ public sealed class AchievementSession : IDisposable
         ConsoleSystem.GameGear => 15,
         ConsoleSystem.Sg1000 => 33,
         ConsoleSystem.VirtualBoy => 28,
+        ConsoleSystem.PokemonMini => 24,
         _ => RC_CONSOLE_NINTENDO,
     };
 
     /// <summary>The game hash RetroAchievements identifies a ROM by: NES and FDS images without their 16-byte header
-    /// (rc_hash_nes); Game Boy, Game Boy Color, Game Boy Advance, SG-1000, Master System, Game Gear and Virtual Boy the MD5 of the whole ROM file; Super NES the MD5 of the file
+    /// (rc_hash_nes); Game Boy, Game Boy Color, Game Boy Advance, SG-1000, Master System, Game Gear, Virtual Boy and Pokémon Mini the MD5 of the whole ROM file; Super NES the MD5 of the file
     /// without its first 512 bytes when its size is 512 more than a multiple of 8 KiB (a copier header), else of the whole file
     /// (docs.retroachievements.org, "Game Identification").</summary>
     public static string GameHash(byte[] romFile, ConsoleSystem system)
@@ -227,7 +228,8 @@ public sealed class AchievementSession : IDisposable
         return system switch
         {
             ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor or ConsoleSystem.GameBoyAdvance
-                or ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear or ConsoleSystem.VirtualBoy => rc_hash_buffer(romFile),
+                or ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear or ConsoleSystem.VirtualBoy
+                or ConsoleSystem.PokemonMini => rc_hash_buffer(romFile),
             ConsoleSystem.SuperNes => rc_hash_buffer(romFile.Length % 8192 == 512 ? romFile.AsSpan(512) : romFile),
             _ => rc_hash_nes(romFile),
         };
@@ -245,6 +247,9 @@ public sealed class AchievementSession : IDisposable
         // WRAM (64 KiB) at 0, game pak RAM (8 KiB) at $10000: the VbCore "achievements" space. Not verified against
         // RetroAchievements' documentation (its pages do not describe the Virtual Boy's memory map)
         ConsoleSystem.VirtualBoy => 0x12000,
+        // the CPU's first 8 KiB as rcheevos maps them (consoleinfo.c: "BIOS RAM" 0-$FFF, "System RAM" $1000-$1FFF): the BIOS at
+        // 0, the 4 KiB RAM at $1000, each at its own CPU address (the PmCore "achievements" space)
+        ConsoleSystem.PokemonMini => 0x2000,
         _ => RaNesMemory.Size,
     };
 

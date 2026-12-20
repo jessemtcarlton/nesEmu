@@ -7,7 +7,7 @@ namespace NesEmu;
 public sealed partial class MainForm
 {
     const string PatchFilter = "Patches (*.ips;*.ups;*.bps)|*.ips;*.ups;*.bps|All files (*.*)|*.*";
-    const string RomFilter = "Games (*.nes;*.unf;*.unif;*.fds;*.qd;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.vb;*.vboy;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.vb;*.vboy;*.zip|All files (*.*)|*.*";
+    const string RomFilter = "Games (*.nes;*.unf;*.unif;*.fds;*.qd;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.vb;*.vboy;*.min;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.vb;*.vboy;*.min;*.zip|All files (*.*)|*.*";
 
     readonly ToolStripMenuItem _patchMenu = new("&Patch");
     readonly ToolStripStatusLabel _patchLabel = new() { Visible = false, ForeColor = Theme.Green };

@@ -36,6 +36,9 @@ public sealed partial class Pm
 
     void AdvanceAudio(int c)
     {
+        // speculative frames leave the resampler as it was: after run-ahead's state load the next real frame's samples are
+        // exactly those of a plain run (the resampler is not emulated state)
+        if (DiscardOutput) return;
         int level = (_io[0x70] & 3) == 0 && _pivotReached ? VolumeLevel[_io[0x71] & 3] : 0;
         long rate = _sampleRate;
         while (c > 0)
@@ -53,7 +56,7 @@ public sealed partial class Pm
             float y = x - _hpIn + 0.996f * _hpOut;
             _hpIn = x;
             _hpOut = y;
-            if (DiscardOutput || _audioCount > _audioQueue.Length - 2) continue;
+            if (_audioCount > _audioQueue.Length - 2) continue;
             float s = y * 0.6f;
             int tail = (_audioHead + _audioCount) % _audioQueue.Length;
             _audioQueue[tail] = s;

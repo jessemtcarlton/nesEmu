@@ -2,8 +2,9 @@ using GbaCore;
 
 namespace NesEmu;
 
-// Super NES, Game Boy Advance, Sega 8-bit and Virtual Boy settings in the main window (Emulation > Super NES, Emulation > Game
-// Boy Advance, Emulation > Master System / Game Gear, Emulation > Virtual Boy), and the messages for games those cores cannot run.
+// Super NES, Game Boy Advance, Sega 8-bit, Virtual Boy and Pokémon Mini settings in the main window (Emulation > Super NES,
+// Emulation > Game Boy Advance, Emulation > Master System / Game Gear, Emulation > Virtual Boy, Emulation > Pokémon Mini), and the
+// messages for games those cores cannot run.
 public sealed partial class MainForm
 {
     /// <summary>Emulation &gt; Super NES: the video standard. A change re-inserts a running Super NES game.</summary>
@@ -261,6 +262,84 @@ public sealed partial class MainForm
         menu.DropDownItems.Add(display);
         menu.DropDownOpening += (_, _) => { foreach (var (m, it) in items) it.Checked = Host.VbDisplayModeSetting == m; };
         return menu;
+    }
+
+    /// <summary>Emulation &gt; Pokémon Mini: which BIOS runs the games (the built-in one, or the user's bios.min), the rumble motor
+    /// on the controller, and the shake hotkey's key as a reminder.</summary>
+    ToolStripMenuItem BuildPmMenu()
+    {
+        Host.PmRumbleSetting = _settings.PmRumble;
+        var menu = new ToolStripMenuItem("&Pokémon Mini");
+        var bios = new ToolStripMenuItem("&BIOS");
+        var choices = new List<(PmCore.PmBiosMode Mode, ToolStripMenuItem Item)>();
+        foreach (var (text, mode) in new[] {
+            ("&Automatic (bios.min if found, else built-in)", PmCore.PmBiosMode.Auto),
+            ("B&uilt-in (BeamRacer's own)", PmCore.PmBiosMode.BuiltIn),
+            ("&Original bios.min only", PmCore.PmBiosMode.Original) })
+        {
+            var m = mode;
+            var it = new ToolStripMenuItem(text, null, (_, _) => SetPmBios(m));
+            choices.Add((m, it));
+            bios.DropDownItems.Add(it);
+        }
+        bios.DropDownItems.Add(new ToolStripSeparator());
+        bios.DropDownItems.Add(new ToolStripMenuItem("&Set the BIOS file (bios.min)...", null, (_, _) => LocatePmBios(false)));
+        bios.DropDownOpening += (_, _) => { foreach (var (m, it) in choices) it.Checked = m == PmCore.PmBios.Mode; };
+        menu.DropDownItems.Add(bios);
+        var rumble = new ToolStripMenuItem("&Rumble on the controller")
+        {
+            ToolTipText = "Games with a rumble motor shake player 1's controller (Xbox-compatible and PlayStation controllers).",
+        };
+        rumble.Click += (_, _) =>
+        {
+            _settings.PmRumble = !_settings.PmRumble;
+            _settings.Save();
+            Host.PmRumbleSetting = _settings.PmRumble;
+        };
+        menu.DropDownItems.Add(rumble);
+        var shake = new ToolStripMenuItem("Shake: hold the hotkey") { Enabled = false };
+        menu.DropDownItems.Add(shake);
+        menu.DropDownOpening += (_, _) =>
+        {
+            rumble.Checked = _settings.PmRumble;
+            string key = _inputMap.HotkeyText(Hotkey.PokemonMiniShake);
+            shake.Text = key.Length > 0 ? $"Shake (the shock sensor): hold {key}" : "Shake: not bound (Input > Controllers > Hotkeys)";
+        };
+        return menu;
+    }
+
+    /// <summary>Chooses the Pokémon Mini BIOS; a running Pokémon Mini game restarts with it.</summary>
+    void SetPmBios(PmCore.PmBiosMode mode)
+    {
+        PmCore.PmBios.Mode = mode;
+        _settings.PmBios = (int)mode;
+        _settings.Save();
+        if (Host.PmActive && Host.ApplyConsoleSettings()) UpdateSystemUi();
+    }
+
+    /// <summary>Asks for a Pokémon Mini BIOS file and keeps a copy as bios.min. <paramref name="required"/>: asked because
+    /// "Original only" found none (says so first). True when one was installed.</summary>
+    bool LocatePmBios(bool required)
+    {
+        if (required && MessageBox.Show(this,
+                "The Pokémon Mini BIOS is set to \"Original bios.min only\", and bios.min (4 KB) was not found.\n\n" +
+                "Place bios.min next to BeamRacer.exe, next to the game, or select it now. It will be copied to:\n" + EmulatorHost.PmBiosPath +
+                "\n\nTo use BeamRacer's built-in BIOS instead, choose Emulation > Pokémon Mini > BIOS > Built-in.\n\nSelect the BIOS file now?",
+                "BeamRacer - Pokémon Mini BIOS required", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            return false;
+        using var dlg = new OpenFileDialog { Title = "Locate the Pokémon Mini BIOS (bios.min)", Filter = "Pokémon Mini BIOS (*.min;*.bin)|*.min;*.bin|All files (*.*)|*.*" };
+        if (dlg.ShowDialog(this) != DialogResult.OK) return false;
+        try
+        {
+            EmulatorHost.InstallPmBios(dlg.FileName);
+            _statusLabel.Text = "Pokémon Mini BIOS set: " + EmulatorHost.PmBiosPath;
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            MessageBox.Show(this, ex.Message, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return false;
+        }
     }
 
     /// <summary>Emulation &gt; Game Boy Advance: which BIOS runs the games (the built-in one, or the user's gba_bios.bin).</summary>

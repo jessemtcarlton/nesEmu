@@ -25,6 +25,7 @@ public sealed class TouchControlsView : View
     const int RewindBit = 0x100, FastForwardBit = 0x200, TurboABit = 0x400, TurboBBit = 0x800, MicBit = 0x1000, PadShift = 16;
     float _tr, _tax, _tay, _tbx, _tby;   // turbo A / B buttons (radius _tr)
     float _mx, _my;                      // microphone button (radius = _rr)
+    float _cx, _cy, _cr;                 // the Pokémon Mini's C button
     float _gl, _gt, _gr, _gb;            // Power Pad grid rectangle (4 columns x 3 rows)
     // Super NES face buttons in a diamond (A right, B bottom, X top, Y left; radius _sr) and the L / R shoulder pills
     float _sax, _say, _sbx, _sby, _sxx, _sxy, _syx, _syy, _sr, _lx, _ly, _rsx, _rsy;
@@ -86,13 +87,18 @@ public sealed class TouchControlsView : View
     /// <summary>The Virtual Boy: a second d-pad on the right with A / B under it, Select / Start under the left one, L / R.</summary>
     bool Vb => _console == ConsoleSystem.VirtualBoy;
     bool Shoulders => _console is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.VirtualBoy;
-    bool Turbo => ShowTurbo && !Shoulders;
+    bool Turbo => ShowTurbo && !Shoulders && !Pm;
+    /// <summary>The Pokémon Mini reads the NES buttons (PmCore.PmNesPad): A, B, Select = C (a round button above B here), Start =
+    /// the power button (a small pill); the microphone button is its shake (the shock sensor), always shown.</summary>
+    bool Pm => _console == ConsoleSystem.PokemonMini;
+    bool ShowMic => MicVisible || Pm;
+    string MicLabel => Pm ? "SHAKE" : "MIC";
     /// <summary>The Sega 8-bit consoles use the NES buttons under their own names: B = 1, A = 2, Start and Select = Pause (Start on
     /// the Game Gear; SmsCore.SegaInput).</summary>
     bool Sega => RomFiles.IsSega8(_console);
     string LabelA => Sega ? "2" : "A";
     string LabelB => Sega ? "1" : "B";
-    string LabelStart => Sega ? _console == ConsoleSystem.GameGear ? "START" : "PAUSE" : "START";
+    string LabelStart => Pm ? "POWER" : Sega ? _console == ConsoleSystem.GameGear ? "START" : "PAUSE" : "START";
     string LabelSelect => Sega ? LabelStart : "SELECT";
     Action? _clearAim, _releasePaddleButton;
     int _pdId = -1; float _pdX; long _pdT; bool _pdMoved;
@@ -193,6 +199,7 @@ public sealed class TouchControlsView : View
         _tax = _ax; _tay = _ay + _br + _tr + gap;
         _tbx = _bx; _tby = _by - _br - _tr - gap;
         _mx = w * 0.5f; _my = _rr * 1.6f;
+        _cr = _br * 0.7f; _cx = _bx; _cy = _by - _br - _cr - gap; // the Pokémon Mini's C above B
         // Super NES: the four face buttons around the middle of where A and B sit; L / R next to rewind / fast-forward (above
         // them in the side bars, where there is no room beside them)
         float fcx = (_ax + _bx) / 2, fcy = (_ay + _by) / 2, fd = _br * 1.12f;
@@ -265,7 +272,8 @@ public sealed class TouchControlsView : View
             Pill(canvas, _lx, _ly, (_mask & LBit) != 0, "L");
             Pill(canvas, _rsx, _rsy, (_mask & RBit) != 0, "R");
         }
-        Pill(canvas, _selX, _selY, (_mask & Controller.Select) != 0, LabelSelect);
+        if (Pm) Round(canvas, _cx, _cy, _cr, (_mask & Controller.Select) != 0, "C");
+        else Pill(canvas, _selX, _selY, (_mask & Controller.Select) != 0, LabelSelect);
         Pill(canvas, _staX, _staY, (_mask & Controller.Start) != 0, LabelStart);
         if (Turbo)
         {
@@ -284,7 +292,13 @@ public sealed class TouchControlsView : View
         }
         if (RewindVisible) DrawRewind(canvas);
         DrawFastForward(canvas);
-        if (MicVisible) Round(canvas, _mx, _my, _rr * 1.15f, (_mask & MicBit) != 0, "MIC");
+        if (ShowMic)
+        {
+            float old = _text.TextSize;
+            _text.TextSize = Math.Min(old, _rr * 0.55f); // "SHAKE" inside the small button
+            Round(canvas, _mx, _my, _rr * 1.15f, (_mask & MicBit) != 0, MicLabel);
+            _text.TextSize = old;
+        }
     }
 
     void DrawPowerPad(Canvas c)
@@ -509,8 +523,9 @@ public sealed class TouchControlsView : View
                 if (Sq(x - _tbx, y - _tby) <= t2) m |= TurboBBit;
             }
         }
-        if (MicVisible && Sq(x - _mx, y - _my) <= _rr * _rr * 2f) m |= MicBit;
-        if (Math.Abs(x - _selX) <= _pw * 1.1f && Math.Abs(y - _selY) <= _ph * 2f) m |= Controller.Select;
+        if (ShowMic && Sq(x - _mx, y - _my) <= _rr * _rr * 2f) m |= MicBit;
+        if (Pm ? !PowerPadMode && Sq(x - _cx, y - _cy) <= _cr * _cr * 1.5f
+            : Math.Abs(x - _selX) <= _pw * 1.1f && Math.Abs(y - _selY) <= _ph * 2f) m |= Controller.Select;
         if (Math.Abs(x - _staX) <= _pw * 1.1f && Math.Abs(y - _staY) <= _ph * 2f) m |= Controller.Start;
         if (RewindVisible && Sq(x - _rx, y - _ry) <= _rr * _rr * 1.5f) m |= RewindBit;
         if (Sq(x - _fx, y - _fy) <= _rr * _rr * 1.5f) m |= FastForwardBit;

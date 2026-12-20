@@ -153,6 +153,21 @@ static partial class FrontendTest
         catch (InvalidDataException e) { Check("Virtual Boy save import: 8 KB accepted", false, e.Message); }
         try { NesCore.Systems.CartridgeSaves.CheckImport(new VbCore.Vb(), 32768); Check("Virtual Boy save import: 32 KB refused", false); }
         catch (InvalidDataException e) { Check("Virtual Boy save import: 32 KB refused", e.Message.Contains("8 KB", StringComparison.Ordinal), e.Message); }
+        // the Pokémon Mini: names, battery file, its 96x64 picture with square pixels in the tiny handheld (a handheld system), the
+        // window twice as large, its 8 KB EEPROM import
+        Eq("name: .min", NesCore.Systems.RomFiles.SystemOfName("Game.min"), NesCore.Systems.ConsoleSystem.PokemonMini);
+        Eq("battery file: .sav for the Pokémon Mini", NesCore.Systems.RomFiles.BatteryExtension(NesCore.Systems.ConsoleSystem.PokemonMini), ".sav");
+        var po = o.ForSystem(NesCore.Systems.ConsoleSystem.PokemonMini, 96, 64);
+        Check("Pokémon Mini drawn 96x64, square pixels, no crop, in the tiny handheld", po.SourceWidth == 96 && po.SourceHeight == 64
+            && po.SourceStretch == 1 && po.Aspect == NesCore.Display.AspectMode.Square && po.CropTop == 0 && po.CropLeft == 0
+            && po.ActiveTvFrame == NesCore.Display.TvFrameStyle.HandheldTiny && NesCore.Display.SystemFrames.IsHandheldSystem(NesCore.Systems.ConsoleSystem.PokemonMini)
+            && NesCore.Display.SystemFrames.GuessSystem(96, 64) == NesCore.Systems.ConsoleSystem.PokemonMini);
+        Check("Pokémon Mini window twice the usual scale", NesCore.Display.DisplayGeometry.WindowScaleFactor(NesCore.Systems.ConsoleSystem.PokemonMini) == 2
+            && NesCore.Display.DisplayGeometry.WindowScaleFactor(NesCore.Systems.ConsoleSystem.GameBoy) == 1);
+        try { NesCore.Systems.CartridgeSaves.CheckImport(new PmCore.Pm(), 8192); Check("Pokémon Mini save import: 8 KB accepted", true); }
+        catch (InvalidDataException e) { Check("Pokémon Mini save import: 8 KB accepted", false, e.Message); }
+        try { NesCore.Systems.CartridgeSaves.CheckImport(new PmCore.Pm(), 8193); Check("Pokémon Mini save import: 8193 bytes refused", false); }
+        catch (InvalidDataException e) { Check("Pokémon Mini save import: 8193 bytes refused", e.Message.Contains("8 KB", StringComparison.Ordinal), e.Message); }
         string vm = NesCore.NetplaySession.VersionMismatch(NesCore.NetplaySession.ProtocolVersion, NesCore.NetplaySession.ProtocolVersion - 1);
         Check("netplay version message asks for an update", vm.Contains("please update", StringComparison.Ordinal), vm);
     }

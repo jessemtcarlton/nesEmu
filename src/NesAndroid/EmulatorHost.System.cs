@@ -12,7 +12,8 @@ using VbCore;
 
 namespace NesAndroid;
 
-// The running console: the NES, the Game Boy, the Super NES, the Game Boy Advance or the Sega 8-bit core (one instance of each,
+// The running console: the NES, the Game Boy, the Super NES, the Game Boy Advance, the Sega 8-bit, the Virtual Boy or the Pokémon
+// Mini core (one instance of each,
 // reused from game to game), and what the host does differently for the cartridge consoles other than the NES: loading, the picture's size, input
 // frames, battery saves (with the Game Boy's cartridge clock). NES-only features keep using Nes directly and check NesActive;
 // the shared ones go through Core.
@@ -108,6 +109,12 @@ public sealed unsafe partial class EmulatorHost
             q.BakeTurbo(Sms.FrameCount);
             return SegaInput.FromNesPads(q, false);
         }
+        if (PmActive)
+        {
+            // the NES pad's A / B / Select / Start are the Pokémon Mini's A / B / C / power; the microphone flag its shake
+            q.BakeTurbo(Pm.FrameCount);
+            return PmCore.PmNesPad.FromNesPads(q, (q.Flags & PortInput.FlagMic) != 0);
+        }
         return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Flags = q.Flags };
     }
 
@@ -115,8 +122,8 @@ public sealed unsafe partial class EmulatorHost
     void ApplyCoreInput(in PortInput p)
     {
         if (NesActive) { Nes.ApplyInput(p); return; }
-        // the callers pass frames ForCore has made; the Sega conversion (NES pad bits to the Sega pad's) must not run twice
-        var f = (SmsActive ? p : ForCore(p)).ToFrame();
+        // the callers pass frames ForCore has made; the Sega and Pokémon Mini conversions (NES pad bits to the console's) must not run twice
+        var f = (SmsActive || PmActive ? p : ForCore(p)).ToFrame();
         InputDisplay.NoteApplied(f); // the NES keeps its own (Nes.LastInput)
         _core.ApplyInput(f);
     }
@@ -180,6 +187,13 @@ public sealed unsafe partial class EmulatorHost
                 var bios = GbaBiosFile.ForGame(null); // the app's gba_bios.bin (EmulatorHost.Fds.cs) or the built-in one
                 core = Gba;
                 load = () => Gba.Load(image, bios);
+                break;
+            }
+            case ConsoleSystem.PokemonMini:
+            {
+                var bios = PmCore.PmBios.ForGame(null); // the app's bios.min (EmulatorHost.Fds.cs) or the built-in one
+                core = Pm;
+                load = () => { Pm.OriginalBios = bios; Pm.Load(image); };
                 break;
             }
             default:

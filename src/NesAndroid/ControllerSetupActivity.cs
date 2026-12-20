@@ -31,7 +31,7 @@ public class ControllerSetupActivity : Activity
     NesCore.Systems.ConsoleSystem _console = !GamepadInput.Ready ? NesCore.Systems.ConsoleSystem.Nes : GamepadInput.Router.System switch
     {
         NesCore.Systems.ConsoleSystem.SuperNes or NesCore.Systems.ConsoleSystem.GameBoyAdvance or NesCore.Systems.ConsoleSystem.GameGear
-            or NesCore.Systems.ConsoleSystem.VirtualBoy => GamepadInput.Router.System,
+            or NesCore.Systems.ConsoleSystem.VirtualBoy or NesCore.Systems.ConsoleSystem.PokemonMini => GamepadInput.Router.System,
         NesCore.Systems.ConsoleSystem.MasterSystem or NesCore.Systems.ConsoleSystem.Sg1000 => NesCore.Systems.ConsoleSystem.MasterSystem,
         _ => NesCore.Systems.ConsoleSystem.Nes,
     };
@@ -39,7 +39,7 @@ public class ControllerSetupActivity : Activity
     static readonly (NesCore.Systems.ConsoleSystem System, string Name)[] Consoles =
         [(NesCore.Systems.ConsoleSystem.Nes, "NES / Game Boy"), (NesCore.Systems.ConsoleSystem.SuperNes, "Super NES"), (NesCore.Systems.ConsoleSystem.GameBoyAdvance, "GBA"),
          (NesCore.Systems.ConsoleSystem.MasterSystem, "Master System"), (NesCore.Systems.ConsoleSystem.GameGear, "Game Gear"),
-         (NesCore.Systems.ConsoleSystem.VirtualBoy, "Virtual Boy")];
+         (NesCore.Systems.ConsoleSystem.VirtualBoy, "Virtual Boy"), (NesCore.Systems.ConsoleSystem.PokemonMini, "Pokémon Mini")];
     Mode _mode;
     int _detectPlayer, _capAction, _capSlot;
     bool _capHot;

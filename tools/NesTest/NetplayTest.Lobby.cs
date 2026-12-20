@@ -224,6 +224,8 @@ static partial class NetplayTest
                 "the Super NES and GBA are carried (8 MB and 32 MB games)");
             NetKit.Check(!NetplayGameOffer.Unsupported(ConsoleSystem.VirtualBoy) && NetplayGameOffer.MaxRomBytes(ConsoleSystem.VirtualBoy) == 4 << 20,
                 "the Virtual Boy is carried (4 MB games)");
+            NetKit.Check(!NetplayGameOffer.Unsupported(ConsoleSystem.PokemonMini) && NetplayGameOffer.MaxRomBytes(ConsoleSystem.PokemonMini) == 2 << 20,
+                "the Pokémon Mini is carried (2 MB games)");
         }
     }
 

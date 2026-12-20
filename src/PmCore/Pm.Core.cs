@@ -217,7 +217,8 @@ public sealed partial class Pm : ICartridgeCore
     // ---------------------------------------------------------------- memory
 
     /// <summary>Address spaces: "bus" (the 24-bit bus, peeked without side effects), "ram" (4 KiB at 1000h, searchable),
-    /// "eeprom" (the 8 KiB save EEPROM, searchable) and "achievements" (RAM at 0, then the 256 registers at 1000h).</summary>
+    /// "eeprom" (the 8 KiB save EEPROM, searchable) and "achievements" (RetroAchievements' map, rcheevos consoleinfo.c: the
+    /// BIOS at 0, RAM at 1000h, as the CPU sees them).</summary>
     public IReadOnlyList<MemorySpace> Memory
     {
         get
@@ -229,9 +230,10 @@ public sealed partial class Pm : ICartridgeCore
                 new MemorySpace("bus", MemoryKind.Bus, 0x1000000, a => Peek((uint)a), (a, v) => Poke((uint)a, v)),
                 MemorySpace.OfArray("ram", MemoryKind.WorkRam, _ram, 0x1000, searchable: true),
                 MemorySpace.OfArray("eeprom", MemoryKind.SaveRam, _eeprom, 0, searchable: true),
-                new MemorySpace("achievements", MemoryKind.Achievements, 0x1100,
-                    a => a < 0x1000 ? _ram[a] : Peek((uint)(0x2000 + (a & 0xFF))),
-                    (a, v) => { if (a < 0x1000) _ram[a] = v; else CpuWrite((uint)(0x2000 + (a & 0xFF)), v); }),
+                // rcheevos' map: the CPU's addresses 0-1FFFh as they are (the BIOS, read-only, then RAM)
+                new MemorySpace("achievements", MemoryKind.Achievements, 0x2000,
+                    a => a < 0x1000 ? Peek((uint)a) : _ram[a & 0xFFF],
+                    (a, v) => { if (a >= 0x1000) _ram[a & 0xFFF] = v; }),
             ];
         }
     }

@@ -101,7 +101,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         // Emulate straight at the device's native output rate: no resampling in the mixer, which is what keeps an
         // AudioTrack on the FAST (low-latency) path.
         (Nes.Apu.SampleRate, _burst) = NativeAudioConfig();
-        Gb.SampleRate = Snes.SampleRate = Gba.SampleRate = Sms.SampleRate = Vb.SampleRate = Nes.Apu.SampleRate;
+        Gb.SampleRate = Snes.SampleRate = Gba.SampleRate = Sms.SampleRate = Vb.SampleRate = Pm.SampleRate = Nes.Apu.SampleRate;
         _speedAudio = new SpeedAudio(Nes.Apu.SampleRate) { PitchCorrect = _pitchCorrect };
         InitMovies();
         _thread = new Thread(Loop) { IsBackground = true, Name = "Emulation" };
@@ -492,7 +492,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         }
         s.Pad1 = _input.Combined & 0xFF; s.Pad2 = _input.Pad2; s.Pad3 = _input.Pad3; s.Pad4 = _input.Pad4;
         s.Turbo = _input.Turbo;
-        s.Mic = _input.Mic || _input.PadMic;
+        s.Mic = _input.Mic || _input.PadMic || PhoneShaken; // the Pokémon Mini reads the microphone flag as its shake (PmCore.PmNesPad)
         s.PowerPad = _input.PowerPad;
         // Arkanoid: finger position wins; otherwise the pad's left/right nudge the paddle and A/B press the button.
         int pt = Interlocked.Exchange(ref _input.PaddleTouch, -1);
@@ -538,6 +538,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             GlServiceRelease();
             // a debugger stop (breakpoint / step) idles the loop exactly like a pause; the debug screen resumes it
             bool running = _core.IsLoaded && !_netHold && !UserPaused && !LifecyclePaused && !(MenuPaused && Netplay == null) && NesDebugger is not { Broken: true };
+            UpdatePmRumble(running); // the Pokémon Mini's motor on the vibrator (EmulatorHost.PokemonMini.cs)
             if (!running)
             {
                 if (wasRunning) { AudioPause(); wasRunning = false; _speedAudio?.ResetMeasure(); _input.ReleaseLocks(); } // a pause releases locked fast-forward / rewind

@@ -24,6 +24,7 @@ static partial class FrontendTest
         ("sms", ConsoleSystem.MasterSystem, SmsCore.SmsInputLayout.MasterSystem, 256, 192),
         ("gg", ConsoleSystem.GameGear, SmsCore.SmsInputLayout.GameGear, 160, 144),
         ("vb", ConsoleSystem.VirtualBoy, VbCore.VbInputLayout.Instance, 384, 224),
+        ("pm", ConsoleSystem.PokemonMini, PmCore.PmInputLayout.Instance, 96, 64),
     ];
 
     /// <summary>The buttons of <paramref name="names"/> the port has (the Sega pads have 1 / 2 and Pause where others have A / B).</summary>
@@ -77,6 +78,7 @@ static partial class FrontendTest
                      (ConsoleSystem.GameGear, ["Up", "Down", "Left", "Right", "2", "1", "Start (second key)", "Start", "Turbo 2", "Turbo 1"]),
                      (ConsoleSystem.VirtualBoy, ["Left Up", "Left Down", "Left Left", "Left Right", "Right Up", "Right Down", "Right Left", "Right Right",
                          "A", "B", "L", "R", "Select", "Start"]),
+                     (ConsoleSystem.PokemonMini, ["Up", "Down", "Left", "Right", "A", "B", "C", "Power", "Turbo A", "Turbo B", "Shake"]),
                  })
             foreach (var (w, h, k) in new[] { (770f, 200f, 1f), (962f, 250f, 1.25f), (1540f, 400f, 2f), (600f, 200f, 1f) })
             {
@@ -99,6 +101,7 @@ static partial class FrontendTest
                     }
                     Check($"{tag}: {a.Name} box hits it", d.HitTest(a.X + a.W / 2, a.Y + a.H / 2) == i && d.HitTest(a.X + 1, a.Y + 1) == i && d.HitTest(a.X + a.W - 1, a.Y + a.H - 1) == i);
                     bool onPad = NesCore.Systems.RomFiles.IsSega8(sys) ? !a.Name.Contains(' ') // the second Pause / Start key and turbo: no place
+                        : sys == ConsoleSystem.PokemonMini ? !a.Name.StartsWith("Turbo", StringComparison.Ordinal) // the shake has its pill
                         : sys != ConsoleSystem.Nes && sys != ConsoleSystem.GameBoy || i < 8; // turbo has no place on the pad
                     Check($"{tag}: {a.Name} {(onPad ? "has" : "has no")} line", float.IsNaN(a.AnchorX) != onPad);
                     if (!onPad) continue;
@@ -252,7 +255,9 @@ static partial class FrontendTest
                             bool right = corner is InputDisplayCorner.TopRight or InputDisplayCorner.BottomRight, bottom = corner is InputDisplayCorner.BottomLeft or InputDisplayCorner.BottomRight;
                             Check(what + ": in its corner", Math.Abs((right ? rx + rw - back.X - back.W : back.X - rx) - InputDisplay.Margin) < 0.01f
                                 && Math.Abs((bottom ? ry + rh - back.Y - back.H : back.Y - ry) - InputDisplay.Margin) < 0.01f, $"{back}");
-                            if (size == InputDisplaySize.Medium && mode == InputDisplayMode.Diagram && system != ConsoleSystem.Nes)
+                            // (not the Pokémon Mini's 64-line picture cropped to 48: its drawing is taller than that; no frame crops it)
+                            if (size == InputDisplaySize.Medium && mode == InputDisplayMode.Diagram && system != ConsoleSystem.Nes
+                                && !(system == ConsoleSystem.PokemonMini && crop > 0))
                                 Check(what + ": medium is drawn at 1 game pixel per unit (legible at 1x)", boxes.All(b => b.Scale == 1f), boxes[0].Scale.ToString());
                         }
         Check("id arrange: cases", cases == IdSystems.Length * 2 * 2 * 3 * 4);
@@ -308,6 +313,7 @@ static partial class FrontendTest
                 if (system == ConsoleSystem.SuperNes) held[0] |= Mask(layout, 0, "Y", "L");
                 if (system == ConsoleSystem.GameBoyAdvance) held[0] |= Mask(layout, 0, "R");
                 if (system == ConsoleSystem.VirtualBoy) held[0] |= Mask(layout, 0, "Left Up", "Right Right", "L");
+                if (system == ConsoleSystem.PokemonMini) held[0] |= Mask(layout, 0, "C", "Shake");
                 var st = IdState(layout, ports, 0, held);
                 if (system == ConsoleSystem.Nes)
                 {

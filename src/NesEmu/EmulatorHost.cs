@@ -88,7 +88,7 @@ public sealed partial class EmulatorHost : IDisposable
         {
             // WASAPI runs at the device mix rate: emulate at that rate so nothing resamples
             Nes.Apu.SampleRate = _audio.SampleRate;
-            Gb.SampleRate = Snes.SampleRate = Gba.SampleRate = Sms.SampleRate = Vb.SampleRate = _audio.SampleRate;
+            Gb.SampleRate = Snes.SampleRate = Gba.SampleRate = Sms.SampleRate = Vb.SampleRate = Pm.SampleRate = _audio.SampleRate;
             _speedAudio = new SpeedAudio(_audio.SampleRate) { PitchCorrect = _speedAudio.PitchCorrect };
         }
         Debug.WriteLine("Audio: " + (_audio?.Info ?? "none"));
@@ -246,6 +246,7 @@ public sealed partial class EmulatorHost : IDisposable
             if (TasSeekTick()) { _audio?.Pump(); next = sw.ElapsedTicks; continue; } // TAS editor seek: emulation only (EmulatorHost.Tas.cs)
             bool step = Interlocked.Exchange(ref _stepReq, 0) != 0;
             if (Tas is { } tasEnd && tasEnd.WillStop) { if (!Paused) { Paused = true; Notice?.Invoke("TAS editor: end of the input log (turn recording on to extend it)"); } step = false; }
+            UpdatePmRumble(); // the Pokémon Mini's motor on the controller: off while paused or after another game (EmulatorHost.PokemonMini.cs)
             if (!_core.IsLoaded || _netHold || ((Paused || NesDebugger is { Broken: true }) && !step))
             {
                 _audio?.Pump();
@@ -407,6 +408,7 @@ public sealed partial class EmulatorHost : IDisposable
         StopPresentThread();
         DisconnectNetplay();
         lock (EmuLock) { StopMovieLocked(); SaveBattery(); AttachHdPackLocked(null); }
+        if (stopped) StopPmRumble();
         if (stopped) _audio?.Dispose();
         if (_timerPeriod) { _timerPeriod = false; _ = timeEndPeriod(1); }
     }

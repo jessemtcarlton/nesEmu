@@ -4,11 +4,13 @@ using GbaCore;
 namespace NesAndroid;
 
 /// <summary>Menu > Super NES (video standard), Game Boy Advance (BIOS: Auto / built-in / the user's gba_bios.bin, imported
-/// with the file picker into the app's files), Master System / Game Gear (video standard, region, FM unit) and Virtual Boy (how
-/// the two eyes are shown), and what the activity changes for the running console (on-screen controls).</summary>
+/// with the file picker into the app's files), Master System / Game Gear (video standard, region, FM unit), Virtual Boy (how
+/// the two eyes are shown) and Pokémon Mini (BIOS like the GBA's, shaking the phone as the shock sensor, the rumble motor on the
+/// vibrator), and what the activity changes for the running console (on-screen controls).</summary>
 public partial class MainActivity
 {
-    const int RequestGbaBios = 95;
+    const int RequestGbaBios = 95, RequestPmBios = 93;
+    const string PrefPmBios = "pm_bios", PrefPmShake = "pm_shake", PrefPmRumble = "pm_rumble";
     const string PrefSnesRegion = "snes_region", PrefGbaBios = "gba_bios", PrefSmsVideo = "sms_video", PrefSmsRegion = "sms_region", PrefSmsFm = "sms_fm", PrefVbDisplay = "vb_display";
     /// <summary>The Virtual Boy display modes (VbCore.VbDisplayMode order) as stored in the preferences.</summary>
     static readonly string[] VbDisplayKeys = ["anaglyph", "left", "sidebyside", "crosseye"];
@@ -22,6 +24,9 @@ public partial class MainActivity
         _host.SmsJapanSetting = Store.GetString(PrefSmsRegion, "auto") switch { "japan" => true, "export" => false, _ => null };
         _host.SmsFmSetting = Store.GetBoolean(PrefSmsFm, true);
         _host.SetVbDisplayMode((VbCore.VbDisplayMode)Math.Max(0, Array.IndexOf(VbDisplayKeys, Store.GetString(PrefVbDisplay, "anaglyph"))));
+        PmCore.PmBios.Mode = (PmCore.PmBiosMode)Math.Clamp(Store.GetInt(PrefPmBios, 0), 0, 2);
+        _host.PmShakeSetting = Store.GetBoolean(PrefPmShake, true);
+        _host.PmRumbleSetting = Store.GetBoolean(PrefPmRumble, true);
     }
 
     void BuildConsoleRows()
@@ -60,6 +65,42 @@ public partial class MainActivity
         }, () => true, 2);
         Caption(() => "Anaglyph: both eyes in one picture for red / cyan glasses. Left eye: one eye in red on black. Side by side and "
             + "cross-eye: both pictures next to each other (twice as wide) for parallel or crossed viewing. Takes effect at once.");
+
+        Section("Pokémon Mini");
+        Choice("BIOS", new[] { "Auto", "Built-in", "bios.min" }, () => (int)PmCore.PmBios.Mode, i => SetPmBiosMode((PmCore.PmBiosMode)i), () => !_host.NetplayActive);
+        var pickPm = PanelButton("Import bios.min…", Leave(PickPmBios));
+        _panelRefresh.Add(() => pickPm.Text = "Import bios.min" + (_host.HasPmBios ? " (set)" : "") + "…");
+        Row(pickPm);
+        Caption(() => "Auto: your bios.min when imported, else BeamRacer's built-in BIOS. A change restarts a running Pokémon Mini game.");
+        Toggle("Shake the phone to shake the game", () => _host.PmShakeSetting, v =>
+        {
+            Store.Edit()!.PutBoolean(PrefPmShake, v)!.Apply();
+            _host.PmShakeSetting = v;
+        });
+        Toggle("Rumble on the phone's vibrator", () => _host.PmRumbleSetting, v =>
+        {
+            Store.Edit()!.PutBoolean(PrefPmRumble, v)!.Apply();
+            _host.PmRumbleSetting = v;
+        });
+        Caption(() => (_host.Motion?.Available == false ? "This device has no accelerometer: use the SHAKE button. " : "")
+            + "Games with a shock sensor react to a firm flick of the phone or the on-screen SHAKE button (a controller key can be bound in Controllers).");
+    }
+
+    void SetPmBiosMode(PmCore.PmBiosMode m)
+    {
+        if (m == PmCore.PmBiosMode.Original && !_host.HasPmBios) { PickPmBios(); return; } // nothing to run it with yet
+        PmCore.PmBios.Mode = m;
+        Store.Edit()!.PutInt(PrefPmBios, (int)m)!.Apply();
+        if (_host.PmActive) _host.ApplyConsoleSettings();
+    }
+
+    void PickPmBios()
+    {
+        var intent = new Intent(Intent.ActionOpenDocument);
+        intent.AddCategory(Intent.CategoryOpenable);
+        intent.SetType("*/*");
+        try { StartActivityForResult(intent, RequestPmBios); }
+        catch (Exception ex) { Toast.MakeText(this, "Cannot open file picker: " + ex.Message, ToastLength.Long)!.Show(); }
     }
 
     /// <summary>A Master System / Game Gear choice: 0 = auto, 1 / 2 = the two values.</summary>
@@ -96,6 +137,7 @@ public partial class MainActivity
 
     bool HandleGbaBiosResult(int requestCode, Result resultCode, Intent? data)
     {
+        if (requestCode == RequestPmBios) return HandlePmBiosResult(resultCode, data);
         if (requestCode != RequestGbaBios) return false;
         if (resultCode != Result.Ok || data?.Data == null) return true;
         try
@@ -107,6 +149,22 @@ public partial class MainActivity
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or Java.Lang.Exception)
         {
             Toast.MakeText(this, "GBA BIOS: " + ex.Message, ToastLength.Long)!.Show();
+        }
+        return true;
+    }
+
+    bool HandlePmBiosResult(Result resultCode, Intent? data)
+    {
+        if (resultCode != Result.Ok || data?.Data == null) return true;
+        try
+        {
+            _host.SetPmBios(ReadUri(data.Data));
+            Toast.MakeText(this, "Pokémon Mini BIOS set", ToastLength.Short)!.Show();
+            if (_host.PmActive && PmCore.PmBios.Mode != PmCore.PmBiosMode.BuiltIn) _host.ApplyConsoleSettings();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or Java.Lang.Exception)
+        {
+            Toast.MakeText(this, "Pokémon Mini BIOS: " + ex.Message, ToastLength.Long)!.Show();
         }
         return true;
     }
@@ -128,6 +186,7 @@ public partial class MainActivity
         GbaUnsupportedCartException g => "This Game Boy Advance cartridge cannot run in BeamRacer: " + g.Message,
         SnesCore.SnesAddOnBiosMissingException b => $"The Sufami Turbo / Satellaview BIOS is set to Original, and no {SnesCore.SnesAddOnBios.Name(b.AddOn)} BIOS was imported. Import it in the menu (Super NES), or choose Auto or Built-in.",
         GbaBiosMissingException => "The Game Boy Advance BIOS is set to gba_bios.bin, and none was imported. Import it in the menu (Game Boy Advance > Import gba_bios.bin), or choose Auto or Built-in.",
+        PmCore.PmBiosMissingException => "The Pokémon Mini BIOS is set to bios.min, and none was imported. Import it in the menu (Pokémon Mini > Import bios.min), or choose Auto or Built-in.",
         _ => null,
     };
 }

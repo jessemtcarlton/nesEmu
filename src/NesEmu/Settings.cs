@@ -121,6 +121,11 @@ public sealed class Settings
     /// <summary>How the Virtual Boy's two eyes are shown: "anaglyph" (red / cyan, the default), "left" (the left eye, red on black),
     /// "sidebyside" (both pictures, parallel viewing) or "crosseye" (both, crossed viewing).</summary>
     public string VbDisplay { get; set; } = "anaglyph";
+    /// <summary>Which BIOS Pokémon Mini games run on (PmCore.PmBiosMode): 0 = the user's bios.min if found, else the built-in one;
+    /// 1 = always the built-in one; 2 = only the user's.</summary>
+    public int PmBios { get; set; }
+    /// <summary>The Pokémon Mini's rumble motor runs player 1's controller's motors.</summary>
+    public bool PmRumble { get; set; } = true;
     /// <summary>Camera and tilt cartridges (Game Boy Camera, MBC7).</summary>
     public GbSensorSettings GameBoySensors { get; set; } = new();
 

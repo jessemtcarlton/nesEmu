@@ -222,7 +222,7 @@ public sealed partial class MainForm
     Size ScaledClientSize(int s)
     {
         var o = _display.DrawnOptions; // the running console's picture size (the Game Boy's is smaller)
-        var (w, h) = DisplayGeometry.ScaledSize(o, s); // turned with the picture
+        var (w, h) = DisplayGeometry.ScaledSize(o, s * DisplayGeometry.WindowScaleFactor(o.System)); // turned with the picture (the Pokémon Mini's at twice)
         (w, h) = TvFrame.ViewSizeFor(o.ActiveTvFrame, w, h); // room for the TV set around the picture
         w = Math.Max(w, MenuWidth()); // a small picture (Game Boy) must not push menus into the overflow
         return new Size(w, h + _menu.Height + _statusBar.Height);

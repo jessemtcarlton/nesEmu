@@ -10,12 +10,12 @@ public enum FilterMode { Nearest = 0, Smooth = 1, Scanlines = 2, Crt = 3, Ntsc =
 /// Retro TV set (or handheld console) drawn around the picture, with any filter (see <see cref="TvFrame"/>). The handhelds
 /// (5..7) are our own designs that evoke the portable consoles of the late 80s to early 2000s; see TvFrame.Handheld.cs.
 /// </summary>
-public enum TvFrameStyle { None = 0, WoodConsole = 1, SilverPortable = 2, BlackTv = 3, Arcade = 4, HandheldBrick = 5, HandheldPocket = 6, HandheldWide = 7 }
+public enum TvFrameStyle { None = 0, WoodConsole = 1, SilverPortable = 2, BlackTv = 3, Arcade = 4, HandheldBrick = 5, HandheldPocket = 6, HandheldWide = 7, HandheldTiny = 8 }
 /// <summary>
-/// The frame around a handheld system's game (Game Boy, Color, Advance): Auto is the handheld that matches the system
+/// The frame around a handheld system's game (Game Boy, Color, Advance, Pokémon Mini): Auto is the handheld that matches the system
 /// (<see cref="SystemFrames.For"/>), SameAsTv follows <see cref="DisplayOptions.TvFrame"/> as a home console does.
 /// </summary>
-public enum HandheldFrameChoice { Auto = 0, None = 1, SameAsTv = 2, Brick = 3, Pocket = 4, Wide = 5 }
+public enum HandheldFrameChoice { Auto = 0, None = 1, SameAsTv = 2, Brick = 3, Pocket = 4, Wide = 5, Tiny = 6 }
 /// <summary>Plastic of the pocket and wide handheld frames (the grey brick keeps its grey). The clear ones show the insides.</summary>
 public enum HandheldShell { Indigo = 0, Red = 1, SeaBlue = 2, Yellow = 3, Lime = 4, ClearPurple = 5, ClearSmoke = 6 }
 /// <summary>
@@ -342,6 +342,10 @@ public static class DisplayGeometry
         int w = (int)Math.Round(o.CroppedWidth * PixelAspect(o) * scale), h = o.CroppedHeight * scale;
         return o.Sideways ? (h, w) : (w, h);
     }
+
+    /// <summary>Screen pixels per console line a window's "Nx" size means for a system, per N: 1, but 2 for the Pokémon Mini,
+    /// whose 96x64 picture would be a stamp at the sizes made for 224-240 lines (its 3x is a 576x384 picture).</summary>
+    public static int WindowScaleFactor(Systems.ConsoleSystem system) => system == Systems.ConsoleSystem.PokemonMini ? 2 : 1;
 
     /// <summary>Console pixels down the screen: the picture's height turned (its cropped width for a quarter turn). A drawn
     /// picture <c>H</c> pixels high shows <c>H / ScreenRows</c> screen pixels per console pixel vertically.</summary>

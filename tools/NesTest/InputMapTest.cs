@@ -82,6 +82,17 @@ static class InputMapTest
             "Virtual Boy rows and labels");
         Check(!InputConflicts.All(InputMap.Defaults(), false).Any(c => c.Contains("Virtual Boy", StringComparison.Ordinal) || c.Contains("Right d-pad", StringComparison.Ordinal)),
             "the Virtual Boy defaults clash with nothing");
+        // the Pokémon Mini reads the NES rows (Select = C, Start = power; PmCore.PmNesPad converts them) and holds its shake on V
+        var pm = NesCore.Systems.ConsoleSystem.PokemonMini;
+        Check(R(pm, 'X') == NesCore.Controller.A && R(pm, Vk.RShift) == NesCore.Controller.Select && R(pm, Vk.Return) == NesCore.Controller.Start
+              && R(pm, 'S') == InputResolver.TurboABit, "Pokémon Mini: the NES keys (turbo too)");
+        Check(InputMap.RowsFor(pm).Count == 10 && InputMap.ButtonLabel(NesButton.Select, pm) == "C" && InputMap.ButtonLabel(NesButton.Start, pm) == "Power"
+              && InputMap.ButtonLabel(NesButton.A, pm) == "A", "Pokémon Mini rows and labels");
+        var hr = new InputResolver(InputMap.Defaults());
+        Check(hr.Held(Hotkey.PokemonMiniShake, k.Set('V'), 0, false) && !hr.Held(Hotkey.Microphone, k.Set('V'), 0, false)
+              && InputMap.Defaults().HotkeyText(Hotkey.PokemonMiniShake) == "V", "V held = the Pokémon Mini's shake");
+        Check(!InputConflicts.All(InputMap.Defaults(), false).Any(c => c.Contains("shake", StringComparison.OrdinalIgnoreCase)),
+            "the shake key clashes with nothing: " + string.Join("; ", InputConflicts.All(InputMap.Defaults(), false)));
     }
 
     // ---------------------------------------------------------------- the original Input.cs, as reference

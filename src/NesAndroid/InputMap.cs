@@ -85,7 +85,7 @@ public sealed class Binding : IEquatable<Binding>
 /// NES and the Game Boy the first ten, the Super NES its own face buttons and L / R, the Game Boy Advance A / B and L / R, the Virtual
 /// Boy the D-pad as its left d-pad, its right d-pad, the Super NES's A / B, L / R). Saved by id, so the order may change; append new
 /// ones at the end.</summary>
-public enum GameAction { Up, Down, Left, Right, A, B, Select, Start, TurboA, TurboB, SnesA, SnesB, SnesX, SnesY, L, R, VbRightUp, VbRightDown, VbRightLeft, VbRightRight }
+public enum GameAction { Up, Down, Left, Right, A, B, Select, Start, TurboA, TurboB, SnesA, SnesB, SnesX, SnesY, L, R, VbRightUp, VbRightDown, VbRightLeft, VbRightRight, PmShake }
 
 /// <summary>Global hotkeys (from any controller / keyboard).</summary>
 public enum HotkeyAction { Menu, FastForward, FastForwardToggle, Rewind, Pause, SaveState, LoadState, NextSlot, PrevSlot, Screenshot, Reset, VsCoin, Microphone, RecordVideo }
@@ -211,9 +211,9 @@ public sealed class InputSettings
     public const int Version = 2;
 
     public static readonly string[] ActionIds = { "up", "down", "left", "right", "a", "b", "select", "start", "turboa", "turbob", "snesa", "snesb", "snesx", "snesy", "l", "r",
-        "vbrup", "vbrdown", "vbrleft", "vbrright" };
+        "vbrup", "vbrdown", "vbrleft", "vbrright", "pmshake" };
     public static readonly string[] ActionNames = { "Up", "Down", "Left", "Right", "A", "B", "Select", "Start", "Turbo A", "Turbo B", "Super NES A", "Super NES B", "Super NES X", "Super NES Y", "L", "R",
-        "Right d-pad Up", "Right d-pad Down", "Right d-pad Left", "Right d-pad Right" };
+        "Right d-pad Up", "Right d-pad Down", "Right d-pad Left", "Right d-pad Right", "Shake (Pokémon Mini)" };
 
     static readonly GameAction[] NesRows = [GameAction.Up, GameAction.Down, GameAction.Left, GameAction.Right, GameAction.A, GameAction.B, GameAction.Select, GameAction.Start, GameAction.TurboA, GameAction.TurboB];
     static readonly GameAction[] SnesRows = [GameAction.Up, GameAction.Down, GameAction.Left, GameAction.Right, GameAction.SnesA, GameAction.SnesB, GameAction.SnesX, GameAction.SnesY, GameAction.L, GameAction.R, GameAction.Select, GameAction.Start];
@@ -221,16 +221,19 @@ public sealed class InputSettings
     static readonly GameAction[] VbRows = [GameAction.Up, GameAction.Down, GameAction.Left, GameAction.Right,
         GameAction.VbRightUp, GameAction.VbRightDown, GameAction.VbRightLeft, GameAction.VbRightRight,
         GameAction.SnesA, GameAction.SnesB, GameAction.L, GameAction.R, GameAction.Select, GameAction.Start];
+    static readonly GameAction[] PmRows = [.. NesRows, GameAction.PmShake];
 
     /// <summary>The buttons a console reads, in the order the setup screen lists them: the NES and Game Boy the NES pad with turbo;
     /// the Super NES the D-pad, A B X Y, L R, Select, Start (its face buttons are rows of their own, so their defaults sit where
     /// the Super NES pad has them); the Game Boy Advance the NES's A / B plus L / R; the Virtual Boy the D-pad as its left d-pad,
-    /// its right d-pad, the Super NES's A / B (by position), L / R, Select, Start.</summary>
+    /// its right d-pad, the Super NES's A / B (by position), L / R, Select, Start; the Pokémon Mini the NES pad (Select = C,
+    /// Start = the power button) and its shake.</summary>
     public static IReadOnlyList<GameAction> RowsFor(ConsoleSystem system) => system switch
     {
         ConsoleSystem.SuperNes => SnesRows,
         ConsoleSystem.GameBoyAdvance => GbaRows,
         ConsoleSystem.VirtualBoy => VbRows,
+        ConsoleSystem.PokemonMini => PmRows,
         _ => NesRows,
     };
 
@@ -254,6 +257,13 @@ public sealed class InputSettings
                 case (int)GameAction.SnesA: return "A";
                 case (int)GameAction.SnesB: return "B";
             }
+        if (system == ConsoleSystem.PokemonMini) // PmCore.PmNesPad
+            switch (a)
+            {
+                case (int)GameAction.Select: return "C";
+                case (int)GameAction.Start: return "Power";
+                case (int)GameAction.PmShake: return "Shake";
+            }
         if (RomFiles.IsSega8(system))
         {
             string start = system == ConsoleSystem.GameGear ? "Start" : "Pause";
@@ -270,7 +280,8 @@ public sealed class InputSettings
         return ActionNames[a];
     }
 
-    /// <summary>Consoles reading a button (bit 0 the NES and Game Boy, 1 the Super NES, 2 the GBA, 3 the Virtual Boy).</summary>
+    /// <summary>Consoles reading a button (bit 0 the NES and Game Boy (and the consoles that read the NES pad: the Sega 8-bit ones,
+    /// the Pokémon Mini, whose shake counts with them), 1 the Super NES, 2 the GBA, 3 the Virtual Boy).</summary>
     static int ConsolesOf(int a) => a switch
     {
         (int)GameAction.A or (int)GameAction.B => 1 | 4,
@@ -279,6 +290,7 @@ public sealed class InputSettings
         (int)GameAction.SnesX or (int)GameAction.SnesY => 2,
         (int)GameAction.L or (int)GameAction.R => 2 | 4 | 8,
         >= (int)GameAction.VbRightUp and <= (int)GameAction.VbRightRight => 8,
+        (int)GameAction.PmShake => 1,
         _ => 15,
     };
 
@@ -363,6 +375,7 @@ public sealed class InputSettings
         t[(int)GameAction.VbRightDown].Add(B(K(AKey.K)));
         t[(int)GameAction.VbRightLeft].Add(B(K(AKey.J)));
         t[(int)GameAction.VbRightRight].Add(B(K(AKey.L)));
+        t[(int)GameAction.PmShake].Add(B(K(AKey.V))); // the Pokémon Mini's shake (as on the desktop; V is the Super NES's X too)
         return t;
     }
 
@@ -478,7 +491,8 @@ public sealed class InputSettings
 
     /// <summary>The bit a button sets on a console (0: the console does not read it): the NES / Game Boy their Controller bits
     /// (turbo: 0x100 / 0x200), the Super NES its pad bits (B Y Select Start Up Down Left Right A X L R), the GBA its KEYINPUT bits
-    /// (A B Select Start Right Left Up Down R L), the Virtual Boy its pad bits (VbCore.VbInputLayout).</summary>
+    /// (A B Select Start Right Left Up Down R L), the Virtual Boy its pad bits (VbCore.VbInputLayout), the Pokémon Mini the NES
+    /// bits plus <see cref="InputRouter.ShakeBit"/>.</summary>
     public static int ActionBit(int a, ConsoleSystem system) => system switch
     {
         ConsoleSystem.SuperNes => a switch
@@ -503,6 +517,7 @@ public sealed class InputSettings
             (int)GameAction.Start => 1 << 12, (int)GameAction.Select => 1 << 13,
             _ => 0,
         },
+        ConsoleSystem.PokemonMini when a == (int)GameAction.PmShake => InputRouter.ShakeBit,
         _ => ActionBit(a),
     };
 
@@ -751,6 +766,8 @@ public struct InputOutput
 public sealed class InputRouter
 {
     public const int TurboABit = 0x100, TurboBBit = 0x200;
+    /// <summary>The Pokémon Mini's shake held (player 1): reported as <see cref="InputOutput.Mic"/>, the flag the core reads as its shake.</summary>
+    public const int ShakeBit = 0x400;
     public readonly InputSettings S;
     readonly string?[] _claim = new string?[InputSettings.Players];
     readonly Dictionary<string, InputDev> _devs = new();
@@ -1073,6 +1090,7 @@ public sealed class InputRouter
         else
         {
             o.P1 = m[0] & 0xFF; o.P2 = m[1] & 0xFF; o.P3 = m[2] & 0xFF; o.P4 = m[3] & 0xFF;
+            if ((m[0] & ShakeBit) != 0) o.Mic = true; // the Pokémon Mini's shake travels as the microphone flag (PmCore.PmNesPad)
             for (int i = 0; i < m.Length; i++) o.Turbo |= ((m[i] >> 8) & 3) << (i * 2);
         }
         Output = o;

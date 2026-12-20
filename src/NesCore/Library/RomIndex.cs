@@ -122,7 +122,7 @@ public sealed class LibraryState
 public sealed class RomIndex
 {
     public const string IndexFileName = "index.csv";
-    public static readonly string[] RomExtensions = { ".nes", ".unf", ".unif", ".fds", ".zip", ".nsf", ".nsfe", ".gb", ".gbc", ".sfc", ".smc", ".swc", ".fig", ".st", ".bs", ".gba", ".agb", ".sms", ".mk3", ".gg", ".sg", ".sc", ".vb", ".vboy" };
+    public static readonly string[] RomExtensions = { ".nes", ".unf", ".unif", ".fds", ".zip", ".nsf", ".nsfe", ".gb", ".gbc", ".sfc", ".smc", ".swc", ".fig", ".st", ".bs", ".gba", ".agb", ".sms", ".mk3", ".gg", ".sg", ".sc", ".vb", ".vboy", ".min" };
     /// <summary>Known categories in display order (others found in a folder are appended).</summary>
     public static readonly string[] KnownCategories = { "Games", "_Translations", "_Homebrew", "_Asia Unlicensed", "_Arcade", "_Prototypes" };
 
@@ -417,7 +417,7 @@ public sealed class RomIndex
         ["Nintendo - Nintendo 3DS"] = null,
         ["Nintendo - New Nintendo 3DS"] = null,
         ["Nintendo - Virtual Boy"] = Systems.ConsoleSystem.VirtualBoy,
-        ["Nintendo - Pokemon Mini"] = null,
+        ["Nintendo - Pokemon Mini"] = Systems.ConsoleSystem.PokemonMini,
         ["Nintendo - Game & Watch"] = null,
         ["Nintendo - Family BASIC"] = null,
         ["Nintendo - Family Computer Network System"] = null,

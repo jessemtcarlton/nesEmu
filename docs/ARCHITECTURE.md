@@ -184,6 +184,22 @@ in its state, so states, rewind and rollback replay the same picture. Device cod
 Foundation source reader, opened on the first capture, closed on game change and when minimised), Android `AndroidCamera.cs`
 (Camera2, permission asked when a camera game starts). Test and selftest runs force the test pattern.
 
+**The odd Nintendo handhelds.** The Virtual Boy (`VbCore.Vb`, `docs/cleanroom/VBCORE.md`, console 28) shows its two eyes by a
+display mode the core renders (`VbDisplayMode`: red / cyan anaglyph by default, the left eye, side by side, cross-eye); the mode
+is each player's own, not emulated state. Its 384- or 768-wide picture is squeezed into the 256-wide front buffer for the filters,
+thumbnails and recordings (`FrontFrame.CopyWide`, averaging columns) and drawn exactly from a 3x HD copy (`FromWideHd`),
+`DisplayOptions.SourceStretch` putting the width back; it sits in the TV frame. Its right d-pad is four appended buttons
+(desktop `NesButton.VbRightUp..Right`, Android `GameAction.VbRight*`: I / K / J / L, the right stick, a second on-screen d-pad);
+the rest reads the Super NES rows. The Pokémon Mini (`PmCore.Pm`, `docs/cleanroom/PMCORE.md`, console 24, MD5 of the file, the
+rcheevos map: the CPU's 0-1FFFh) runs a built-in clean-room BIOS unless the user's `bios.min` is chosen (`PmBios`: Auto /
+Built-in / Original, like the GBA's; `Pm` implements `IBiosCore`). It reads the NES rows (`PmNesPad`: A, B, Select = C, Start =
+power) and its shock sensor travels as the microphone flag of the input frame, so movies and netplay carry it: a held hotkey on
+the desktop (`Hotkey.PokemonMiniShake`, V), on Android the on-screen SHAKE button, keyboard V (`GameAction.PmShake`) or a jolt of
+the phone (`AndroidMotion`, accelerometer, threshold and debounce; a setting turns it off). Its rumble motor (`Pm.RumbleChanged`,
+never raised while speculating) runs player 1's XInput / PlayStation motors on the desktop (`Input.RumblePlayer1`) and the phone's
+vibrator on Android, stopped while paused or in the menu. Its 96x64 picture has square pixels in an original tiny handheld frame
+(`TvFrameStyle.HandheldTiny`) and opens at twice the usual window scale (`DisplayGeometry.WindowScaleFactor`).
+
 `NesTest coretest` runs rewind, run-ahead, rollback netplay, movies, RAM search, achievement memory and pacing on `TestCore`, a
 small deterministic console that is not a NES, through the interface only, and the same checks on the real Game Boy core
 (`CoreTest.Gb.cs`: Game Boy and Game Boy Color, plus a netplay handshake between the two models that must be refused).

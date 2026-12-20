@@ -33,6 +33,8 @@ public enum Hotkey
     RecordVideo,
     // the input display's look: text line or controller diagram
     ToggleInputDisplayMode,
+    /// <summary>The Pokémon Mini's shock sensor (hold: one shake per press).</summary>
+    PokemonMiniShake,
 }
 
 /// <summary>
@@ -276,7 +278,8 @@ public sealed class InputMap
     /// <summary>PlayStation controllers' light bar (and DualSense player lights) show the player they drive.</summary>
     public bool PlayerLights = true;
 
-    public static bool IsHeld(Hotkey h) => h is Hotkey.FastForward or Hotkey.Rewind or Hotkey.VsCoin1 or Hotkey.VsCoin2 or Hotkey.VsService or Hotkey.Microphone;
+    public static bool IsHeld(Hotkey h) => h is Hotkey.FastForward or Hotkey.Rewind or Hotkey.VsCoin1 or Hotkey.VsCoin2 or Hotkey.VsService or Hotkey.Microphone
+        or Hotkey.PokemonMiniShake;
 
     public static string ButtonName(NesButton b) => b switch
     {
@@ -310,6 +313,13 @@ public sealed class InputMap
             NesButton.Up => "Left Up", NesButton.Down => "Left Down", NesButton.Left => "Left Left", NesButton.Right => "Left Right",
             NesButton.VbRightUp => "Right Up", NesButton.VbRightDown => "Right Down", NesButton.VbRightLeft => "Right Left", NesButton.VbRightRight => "Right Right",
             NesButton.SnesA => "A", NesButton.SnesB => "B",
+            _ => ButtonName(b),
+        },
+        // the Pokémon Mini reads the NES rows (PmCore.PmNesPad): Select is its C key, Start its power key
+        ConsoleSystem.PokemonMini => b switch
+        {
+            NesButton.Select => "C",
+            NesButton.Start => "Power",
             _ => ButtonName(b),
         },
         _ => ButtonName(b),
@@ -360,6 +370,7 @@ public sealed class InputMap
         Hotkey.TasEditor => "TAS Editor", Hotkey.ToggleFrameCounter => "OSD: frame counter", Hotkey.ToggleLagCounter => "OSD: lag counter",
         Hotkey.ToggleInputDisplay => "OSD: input display", Hotkey.ToggleRerecordCount => "OSD: rerecord count", Hotkey.ToggleMovieMode => "OSD: movie mode",
         Hotkey.RecordVideo => "Record video (start / stop)", Hotkey.ToggleInputDisplayMode => "OSD: input display text / diagram",
+        Hotkey.PokemonMiniShake => "Pokémon Mini: shake (hold)",
         _ => h.ToString(),
     };
 
@@ -432,6 +443,7 @@ public sealed class InputMap
         H(Hotkey.ToggleRerecordCount, K(0xBC, Bind.ModShift)); H(Hotkey.ToggleMovieMode, K(0xBF));
         H(Hotkey.RecordVideo, K(0x7B, Bind.ModCtrl)); // Ctrl+F12, beside the screenshot keys
         H(Hotkey.ToggleInputDisplayMode, K(0xBC, Bind.ModCtrl)); // Ctrl+comma, beside the input display's comma
+        H(Hotkey.PokemonMiniShake, K('V')); // beside the Pokémon Mini's buttons on Z / X (no other key uses V)
     }
 
     /// <summary>Player defaults: player 1 = keyboard profile 1; every player takes "any unassigned controller", which hands

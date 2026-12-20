@@ -109,6 +109,7 @@ public sealed partial class Pm
         _buttons = _lastButtons = 0;
         _seconds = 0;
         _secondAcc = 0;
+        _eeAddr = 0; // a fresh EEPROM chip's address counter (a reset leaves it, as the chip is not reset)
         Reset();
     }
 
@@ -117,6 +118,7 @@ public sealed partial class Pm
     public void Reset()
     {
         Array.Clear(_io);
+        Array.Clear(_irqActive); // the interrupt flags are I/O registers too
         _openBus = 0;
         _poweredOff = false;
         ResetTimers();
