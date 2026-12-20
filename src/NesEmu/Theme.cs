@@ -181,7 +181,9 @@ static partial class Theme
                 lv.BackColor = Void;
                 lv.ForeColor = Ink;
                 lv.BorderStyle = BorderStyle.None;
-                DarkControlTheme(c, "DarkMode_Explorer", "DarkMode_ItemsView");
+                // Details lists draw their own headers below: the header's own dark theme (DarkMode_ItemsView) would paint over them in
+                // near-black text, which is what the RetroAchievements window showed
+                DarkControlTheme(c, "DarkMode_Explorer", lv.View == View.Details && !lv.OwnerDraw ? null : "DarkMode_ItemsView");
                 if (!lv.OwnerDraw && lv.View == View.Details)
                 {
                     // column headers (Dim on Night) and rows are drawn here: Windows' dark list theme draws a selected row in
@@ -189,10 +191,12 @@ static partial class Theme
                     lv.OwnerDraw = true;
                     lv.DrawItem += (_, e) => e.DrawDefault = OwnRows(lv) == false;
                     lv.DrawSubItem += DrawRow;
-                    lv.DrawColumnHeader += DrawHeader;
+                    lv.DrawColumnHeader += (_, e) => e.DrawDefault = true; // the header window is painted by HeaderPainter instead
+                    HeaderPainter.Attach(lv);
                     lv.GotFocus += (_, _) => lv.Invalidate(); // the selection's colour follows the focus
                     lv.LostFocus += (_, _) => lv.Invalidate();
                 }
+                ScaleColumns(lv);
                 break;
             case TreeView tv:
                 tv.BackColor = Void;
@@ -249,9 +253,11 @@ static partial class Theme
                 c.ForeColor = Ink;
                 break;
             case TabControl tc when tc.DrawMode == TabDrawMode.Normal:
-                // tabs drawn as the theme's section tabs: Dim names, the open one in Ink on Raised with a cyan underline
+                // tabs drawn as the theme's section tabs: Dim names, the open one in Ink on Raised with a cyan underline;
+                // the strip beside the tabs (which Windows paints white) is painted Night
                 tc.DrawMode = TabDrawMode.OwnerDrawFixed;
                 tc.DrawItem += DrawTab;
+                TabStripPainter.Attach(tc);
                 break;
             case PropertyGrid pg:
                 pg.ViewBackColor = Void;
@@ -281,8 +287,26 @@ static partial class Theme
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
     }
 
-    /// <summary>Rows are drawn by <see cref="DrawRow"/> (no check boxes or icons, which the list draws better itself).</summary>
-    static bool OwnRows(ListView lv) => !lv.CheckBoxes && lv.SmallImageList == null && lv.StateImageList == null;
+    /// <summary>Rows are drawn by <see cref="DrawRow"/> (small icons included); lists with check boxes keep the list's own drawing.</summary>
+    static bool OwnRows(ListView lv) => !lv.CheckBoxes && lv.StateImageList == null;
+
+    /// <summary>
+    /// Column widths are written in 96-DPI units throughout the app; Windows does not scale a list's columns with the form, so
+    /// at 150% every column was two thirds of its intended width (text cut off with "…"). Scales them once, when the list's
+    /// handle (and so its DPI) exists.
+    /// </summary>
+    static void ScaleColumns(ListView lv)
+    {
+        void Scale()
+        {
+            if (lv.DeviceDpi == 96 || _scaledLists.TryGetValue(lv, out _)) return;
+            _scaledLists.Add(lv, lv);
+            foreach (ColumnHeader c in lv.Columns) if (c.Width > 0) c.Width = lv.LogicalToDeviceUnits(c.Width);
+        }
+        if (lv.IsHandleCreated) Scale(); else lv.HandleCreated += (_, _) => Scale();
+    }
+
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ListView, ListView> _scaledLists = new();
 
     /// <summary>
     /// One cell of a themed list. A selected row is Ink on <see cref="Selection"/> with a cyan mark at its start while the
@@ -314,24 +338,156 @@ static partial class Theme
             _ => TextFormatFlags.Left,
         };
         int pad = lv.LogicalToDeviceUnits(e.ColumnIndex == 0 ? 6 : 4);
+        if (e.ColumnIndex == 0 && lv.SmallImageList is { } icons)
+        {
+            // the row's icon (e.g. an achievement badge), centred in its slot; the slot stays empty until the image arrives
+            int iw = icons.ImageSize.Width, ih = icons.ImageSize.Height;
+            int idx = e.Item.ImageIndex >= 0 ? e.Item.ImageIndex : e.Item.ImageKey is { Length: > 0 } k ? icons.Images.IndexOfKey(k) : -1;
+            if (idx >= 0 && idx < icons.Images.Count)
+                icons.Draw(g, e.Bounds.Left + pad, e.Bounds.Top + Math.Max(0, (e.Bounds.Height - ih) / 2), idx);
+            pad += iw + lv.LogicalToDeviceUnits(6);
+        }
         var r = new Rectangle(e.Bounds.Left + pad, e.Bounds.Top, Math.Max(0, e.Bounds.Width - pad - lv.LogicalToDeviceUnits(2)), e.Bounds.Height);
         var font = (sub != null && !e.Item.UseItemStyleForSubItems ? sub.Font : e.Item.Font) ?? lv.Font;
         TextRenderer.DrawText(g, sub?.Text ?? e.Item.Text, font, r, fore, flags);
     }
 
-    static void DrawHeader(object? sender, DrawListViewColumnHeaderEventArgs e)
+    /// <summary>
+    /// Paints the strip beside a tab control's tabs: Windows draws it (and the border under it) in the system's light colour, which
+    /// owner-drawn tabs don't cover. Runs after the control's own painting.
+    /// </summary>
+    sealed class TabStripPainter : NativeWindow
     {
-        using (var b = new SolidBrush(Night)) e.Graphics.FillRectangle(b, e.Bounds);
-        using (var p = new Pen(Rim)) e.Graphics.DrawLine(p, e.Bounds.Right - 1, e.Bounds.Top + 3, e.Bounds.Right - 1, e.Bounds.Bottom - 4);
-        var flags = TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | (e.Header?.TextAlign switch
+        const int WmPaint = 0x000F, WmPrint = 0x0317, WmPrintClient = 0x0318;
+        readonly TabControl _tc;
+        TabStripPainter(TabControl tc) { _tc = tc; }
+
+        public static void Attach(TabControl tc)
         {
-            HorizontalAlignment.Right => TextFormatFlags.Right,
-            HorizontalAlignment.Center => TextFormatFlags.HorizontalCenter,
-            _ => TextFormatFlags.Left,
-        });
-        var r = Rectangle.Inflate(e.Bounds, -4, 0);
-        TextRenderer.DrawText(e.Graphics, e.Header?.Text ?? "", e.Font ?? UiFont, r, Dim, flags);
+            var p = new TabStripPainter(tc);
+            if (tc.IsHandleCreated) p.AssignHandle(tc.Handle);
+            tc.HandleCreated += (_, _) => { if (p.Handle == IntPtr.Zero) p.AssignHandle(tc.Handle); };
+            tc.HandleDestroyed += (_, _) => p.ReleaseHandle();
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            base.WndProc(ref m);
+            if (m.Msg is not (WmPaint or WmPrint or WmPrintClient) || _tc.TabCount == 0 || _tc.Alignment != TabAlignment.Top) return;
+            // on screen: the control's own surface; printed (DrawToBitmap, PrintWindow): the device context the caller passed
+            using var g = m.Msg == WmPaint ? _tc.CreateGraphics() : Graphics.FromHdc(m.WParam);
+            var last = _tc.GetTabRect(_tc.TabCount - 1);
+            int stripBottom = _tc.DisplayRectangle.Top;
+            using var night = new SolidBrush(Night);
+            // right of the last tab, and the band between the tabs and the page (the page border Windows draws light)
+            g.FillRectangle(night, last.Right, 0, Math.Max(0, _tc.Width - last.Right), stripBottom);
+            g.FillRectangle(night, 0, last.Bottom, _tc.Width, Math.Max(0, stripBottom - last.Bottom));
+            var page = _tc.DisplayRectangle;
+            using var rim = new Pen(Rim);
+            g.DrawRectangle(rim, page.Left - 1, page.Top - 1, page.Width + 1, page.Height + 1);
+        }
     }
+
+    /// <summary>
+    /// Paints a Details list's column header window itself (Night, Rim separators, Dim names): neither the header's dark theme
+    /// (near-black text) nor the list's header custom draw (skipped under the theme and when printed) gave readable headers.
+    /// Handles WM_PAINT and printing (DrawToBitmap / PrintWindow) the same way.
+    /// </summary>
+    sealed class HeaderPainter : NativeWindow
+    {
+        const int WmPaint = 0x000F, WmEraseBkgnd = 0x0014, WmPrintClient = 0x0318, LvmGetHeader = 0x101F, HdmGetItemCount = 0x1200, HdmGetItemRect = 0x1207;
+        readonly ListView _lv;
+        HeaderPainter(ListView lv) { _lv = lv; }
+
+        public static void Attach(ListView lv)
+        {
+            var p = new HeaderPainter(lv);
+            void Hook()
+            {
+                IntPtr h = SendMessage(lv.Handle, LvmGetHeader, IntPtr.Zero, IntPtr.Zero);
+                if (h != IntPtr.Zero && p.Handle != h) { if (p.Handle != IntPtr.Zero) p.ReleaseHandle(); p.AssignHandle(h); }
+            }
+            if (lv.IsHandleCreated) Hook();
+            lv.HandleCreated += (_, _) => Hook();
+            lv.HandleDestroyed += (_, _) => { if (p.Handle != IntPtr.Zero) p.ReleaseHandle(); };
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            switch (m.Msg)
+            {
+                case WmEraseBkgnd:
+                    m.Result = 1;
+                    return;
+                case WmPaint:
+                {
+                    var ps = new PaintStruct();
+                    IntPtr hdc = BeginPaint(Handle, ref ps);
+                    try { using var g = Graphics.FromHdc(hdc); Paint(g); }
+                    finally { EndPaint(Handle, ref ps); }
+                    m.Result = IntPtr.Zero;
+                    return;
+                }
+                case WmPrintClient:
+                {
+                    using var g = Graphics.FromHdc(m.WParam);
+                    Paint(g);
+                    m.Result = IntPtr.Zero;
+                    return;
+                }
+            }
+            base.WndProc(ref m);
+        }
+
+        void Paint(Graphics g)
+        {
+            _ = GetClientRect(Handle, out var cr);
+            var all = Rectangle.FromLTRB(cr.Left, cr.Top, cr.Right, cr.Bottom);
+            using (var b = new SolidBrush(Night)) g.FillRectangle(b, all);
+            int n = (int)SendMessage(Handle, HdmGetItemCount, IntPtr.Zero, IntPtr.Zero);
+            using var sep = new Pen(Rim);
+            for (int i = 0; i < n && i < _lv.Columns.Count; i++)
+            {
+                var ir = new Rect();
+                if (SendMessageRect(Handle, HdmGetItemRect, (IntPtr)i, ref ir) == IntPtr.Zero) continue;
+                var r = Rectangle.FromLTRB(ir.Left, ir.Top, ir.Right, ir.Bottom);
+                g.DrawLine(sep, r.Right - 1, r.Top + 3, r.Right - 1, r.Bottom - 4);
+                var col = _lv.Columns[i];
+                var flags = TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | (col.TextAlign switch
+                {
+                    HorizontalAlignment.Right => TextFormatFlags.Right,
+                    HorizontalAlignment.Center => TextFormatFlags.HorizontalCenter,
+                    _ => TextFormatFlags.Left,
+                });
+                int pad = _lv.LogicalToDeviceUnits(i == 0 ? 6 : 4);
+                TextRenderer.DrawText(g, col.Text, _lv.Font, Rectangle.FromLTRB(r.Left + pad, r.Top, r.Right - pad, r.Bottom), Dim, flags);
+            }
+        }
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct Rect { public int Left, Top, Right, Bottom; }
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct PaintStruct
+    {
+        public IntPtr Hdc;
+        public int Erase;
+        public Rect Paint;
+        public int Restore, IncUpdate;
+        public long Reserved0, Reserved1, Reserved2, Reserved3;
+    }
+
+    [LibraryImport("user32.dll")]
+    private static partial IntPtr BeginPaint(IntPtr hwnd, ref PaintStruct ps);
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool EndPaint(IntPtr hwnd, ref PaintStruct ps);
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool GetClientRect(IntPtr hwnd, out Rect r);
+    [LibraryImport("user32.dll", EntryPoint = "SendMessageW")]
+    private static partial IntPtr SendMessageRect(IntPtr hwnd, int msg, IntPtr wParam, ref Rect lParam);
 
     /// <summary>The shared menu / tool / status bar renderer.</summary>
     public static readonly BeamToolStripRenderer Renderer = new();

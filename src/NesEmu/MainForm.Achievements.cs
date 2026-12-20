@@ -224,7 +224,7 @@ sealed class AchievementsForm : Form
         _http.Timeout = TimeSpan.FromSeconds(20);
         _icons.ImageSize = new Size(48, 48);
         _ach.SmallImageList = _icons;
-        _ach.Columns.Add("Achievement", 220); _ach.Columns.Add("Description", 280); _ach.Columns.Add("Points", 50); _ach.Columns.Add("Status", 120);
+        _ach.Columns.Add("Achievement", 220); _ach.Columns.Add("Description", 280); _ach.Columns.Add("Points", 64); _ach.Columns.Add("Status", 120);
         _lb.Columns.Add("Leaderboard", 220); _lb.Columns.Add("Description", 330); _lb.Columns.Add("Current attempt", 120);
         var tabs = new TabControl { Dock = DockStyle.Fill };
         var t1 = new TabPage("Achievements"); t1.Controls.Add(_ach);
