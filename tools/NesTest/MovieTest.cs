@@ -149,6 +149,7 @@ static class MovieTest
 
         _fail += TasTest.Run(rom);
 
+        _fail += CoreTest.BiosSuite("movies"); // the BIOS a power-on movie was recorded with (GBA)
         Console.WriteLine(_fail == 0 ? "movietest: all passed" : $"movietest: {_fail} FAILED");
         return _fail == 0 ? 0 : 1;
     }

@@ -259,6 +259,7 @@ static class AudioTools
             Console.WriteLine($"{(ok ? "PASS" : "FAIL")}  {"output filter: $4011 step decay",-38} expected tau 1.77 ms, no undershoot  measured tau {tauMs:F2} ms, peak {s[pk]:F3}, min {min:P1} of peak");
         }
 
+        fail += StereoTest.Run("chain"); fail += StereoTest.Run("bench"); // Game Boy hard left through the hosts' chain, Super NES pan / echo
         Console.WriteLine(fail == 0 ? "audiotest: all passed" : $"audiotest: {fail} FAILED");
         return fail == 0 ? 0 : 1;
     }

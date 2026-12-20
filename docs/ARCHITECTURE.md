@@ -74,7 +74,7 @@ will do the same). The interface is what the system-neutral services need and no
 | Identity | `System`, `IsLoaded`, `ContentCrc` | `ContentCrc` is what movies, full states and netplay compare |
 | Timing | `FrameRate`, `RegionName` | Hosts pace at `FrameRate` through `HostRate` (NES and Super NES 60.0988 / 50.007; GB and GBA 59.7275) |
 | Video | `FrameWidth`, `FrameHeight`, `FrameBuffer` | 0xAARRGGBB, size may change per frame (SNES hi-res) |
-| Audio | `SampleRate`, `AudioChannels`, `ReadSamples`, `ClearAudio` | float samples; hosts take mono today (`ReadMonoSamples` averages stereo cores) |
+| Audio | `SampleRate`, `AudioChannels`, `ReadSamples`, `ClearAudio` | float samples, mono (NES) or interleaved left/right (Game Boy / Color, Super NES, GBA); hosts play them as they come (see Sound below) |
 | Input | `Input` (layout), `ApplyInput(InputFrame)`, `Get/SetPortButtons`, `LagFrame` | see below |
 | Running | `RunFrame`, `Reset`, `PowerOn` | |
 | Speculation | `CanRunAhead`, `Speculating`, `BeginSpeculation`, `EndSpeculation` | audio dropped and hooks detached while speculating; nests |
@@ -131,7 +131,18 @@ on-screen pad shows an X / Y / A / B diamond and L / R pills for the Super NES, 
 `InputRouter.System`), split into the core's `InputFrame` bytes by the host.
 
 **BIOS and options.** The GBA runs a built-in clean-room BIOS unless the user's `gba_bios.bin` (16 KB) is chosen (Auto / Built-in /
-Original; found next to the game, in the BIOS folder, or imported on Android); the Super NES region is Auto / NTSC / PAL. Games
+Original; found next to the game, in the BIOS folder, or imported on Android); the Super NES region is Auto / NTSC / PAL.
+The BIOS is code the game runs but not emulated state, so its identity travels with everything that must replay exactly
+(`Systems/IBiosCore.cs`; `Gba` and, for FDS disks, `Nes` implement it; 0 = built-in, else the CRC32 of the user's image). GBA
+states (version 2) name it in the header and FDS states in a saved field of the FDS mapper; loading one made with another BIOS
+switches the running game to that BIOS (the built-in one is always there, an original when the user's file has the same CRC; the
+hosts show a note, and the setting applies again at the next game load), or is refused with a message naming the BIOS. Refusing
+rather than loading with a warning is on purpose: a game is usually inside BIOS code at the end of a frame (VBlankIntrWait, the
+FDS NMI), and another BIOS at the same addresses would crash it. States from before (GBA version 1, FDS states without the field)
+load as they did. Power-on movies store it in a "bios" block (`MovieSession.UseMovieBios`). Netplay: the host's choice wins: its
+start state names its BIOS, the joiner switches to it, or leaves with "Cannot start from the host's game: ... gba_bios.bin ..."
+when it lacks that file (protocol 10, so an older joiner is told to update rather than desyncing). The host's game announcement
+does not carry the BIOS: the start state already does, and the joiner checks it before the first frame. Games
 that need an enhancement chip the core lacks (Super FX, SA-1, DSP-n, ...) or an unsupported GBA cartridge stop with a message
 naming it instead of a black screen.
 
@@ -191,6 +202,20 @@ small deterministic console that is not a NES, through the interface only, and t
 None of these are wrong in behaviour; they make the core harder to reuse and test. They are steps 6-8 of the plan.
 
 ## Front ends
+
+### Sound
+
+Both hosts play frames: one sample for the NES, a left/right pair for the stereo consoles, interleaved. The chain, shared in
+`NesCore/Audio`, is the same in both: `AudioFrames.Read` (the core's samples as they come) → the video recording takes its copy
+(the console's own channels: mono AAC for the NES, stereo for the others) → `AudioFrames.FoldToMono` when the "Sound: Mono"
+setting is on (default Stereo; for one speaker) → rewind reverses by frame (`AudioFrames.Reverse`, so left stays left) →
+`SpeedAudio` / `TimeStretch` (speed and 50-at-60 Hz: one cut for both channels, the similarity search scores them together) →
+`RateResampler` (dynamic rate control: both channels at the same read position) → the device, which is always stereo (desktop
+WASAPI's ring and the waveOut fallback hold stereo frames, Android's AudioTrack is `CHANNEL_OUT_STEREO`), a mono frame going to
+both sides; so changing consoles never reopens the device. Every count in the chain (queue fill, target, period, burst) is in
+frames, so latency and rate control are the same for mono and stereo. The mono path computes exactly what it did before stereo
+(the NES's sound is unchanged; NSF WAV export and the NSF meters stay mono). Run-ahead and rollback drop speculative audio at the
+source, so they are not affected.
 
 Frame pacing is shared maths in `NesCore.Pacing`, called by both hosts' `EmulatorHost.Pacing.cs`: `HostRate` decides the frame
 rate the host paces at (the console's rate, or 60.0988 fps for a 50 Hz console with "Run 50 Hz games at 60 Hz") and the audio

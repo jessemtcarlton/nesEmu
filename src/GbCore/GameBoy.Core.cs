@@ -72,8 +72,10 @@ public sealed partial class GameBoy : ICartridgeCore
     int IConsoleCore.FrameWidth => ScreenWidth;
     int IConsoleCore.FrameHeight => ScreenHeight;
 
-    /// <summary>Mono: the mean of left and right (hosts take mono; <see cref="ReadSamplesStereo"/> has both).</summary>
-    int IConsoleCore.AudioChannels => 1;
+    /// <summary>Stereo: the NR51 panning and NR50 volumes reach the hosts as left / right (<see cref="ReadSamplesStereo"/>).</summary>
+    int IConsoleCore.AudioChannels => 2;
+    /// <summary>Interleaved left/right floats; returns the number of floats written.</summary>
+    int IConsoleCore.ReadSamples(float[] dest) => Apu.ReadSamplesStereo(dest) * 2;
     void IConsoleCore.ClearAudio() => Apu.ClearAudioBuffer();
 
     InputLayout IConsoleCore.Input => GbInputLayout.Instance;

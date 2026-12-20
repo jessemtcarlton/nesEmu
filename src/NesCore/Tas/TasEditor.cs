@@ -61,7 +61,7 @@ public sealed class TasEditor
         try
         {
             if (Movie.StartState != null) nes.LoadState(Movie.StartState);
-            else { if (Movie.Region != nes.Region) nes.Region = Movie.Region; nes.PowerOn(); Array.Clear(nes.Ppu.FrameBuffer); }
+            else { MovieSession.UseMovieBios(nes, Movie); if (Movie.Region != nes.Region) nes.Region = Movie.Region; nes.PowerOn(); Array.Clear(nes.Ppu.FrameBuffer); }
         }
         catch { nes.InputConfig = _savedCfg; throw; }
         if (Movie.RomCrc == 0) Movie.RomCrc = nes.Cart!.Crc;

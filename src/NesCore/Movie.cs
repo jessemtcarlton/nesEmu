@@ -14,7 +14,8 @@ namespace NesCore;
 /// "u8 compression, u32 raw size, u32 stored size, payload" followed by u16 n extension blocks "string tag, u32 length, data"
 /// (unknown tags are skipped): "lag" (u32 frames + bit per frame), "markers" (u32 n, then i32 frame + string note),
 /// "branches" (u32 n, then string name, i32 frame, i64 time, u32 length + nested movie, u32 length + save state),
-/// "system" (u8 <see cref="ConsoleSystem"/>; only for systems other than the NES).
+/// "system" (u8 <see cref="ConsoleSystem"/>; only for systems other than the NES), "bios" (u32 <see cref="IBiosCore.BiosId"/>; only for
+/// games that run on a BIOS: FDS disks, the GBA).
 /// Version 1 files load unchanged. A movie of another system stores that system's <see cref="InputFrame"/> bytes in the same
 /// 12-byte records (<see cref="Frames"/> holds them as <see cref="PortInput"/> values, converted losslessly with
 /// <see cref="PortInput.FromFrame"/>); the NES-only header fields (region, input devices, revisions) are left at their defaults.
@@ -38,6 +39,9 @@ public sealed partial class Movie
     public InputConfig InputConfig;
     /// <summary>Output of <see cref="Nes.SaveState"/> when recording started mid-game; null = starts from power on.</summary>
     public byte[]? StartState;
+    /// <summary>The BIOS the movie was recorded with (<see cref="IBiosCore.BiosId"/>), or null (a cartridge, or a movie from before it
+    /// was stored). A power-on playback switches to it, or is refused when it is not available here.</summary>
+    public uint? Bios;
     public uint Rerecords;
     public string Author = "", Description = "";
     public readonly List<PortInput> Frames = new();
@@ -71,7 +75,7 @@ public sealed partial class Movie
         using (var w = new BinaryWriter(ms, Encoding.UTF8, true))
         {
             bool v2 = Lag.Count > 0 || Markers.Count > 0 || Branches.Count > 0 || CpuRevision != CpuRevision.Auto || PpuRevision != PpuRevision.Auto
-                || System != ConsoleSystem.Nes || Pictures.Count > 0;
+                || System != ConsoleSystem.Nes || Pictures.Count > 0 || Bios != null;
             w.Write(Encoding.ASCII.GetBytes("NMOV"));
             w.Write((ushort)(v2 ? Version2 : Version));
             w.Write(RomCrc);
@@ -114,6 +118,7 @@ public sealed partial class Movie
             blocks.Add(("console", new[] { (byte)CpuRevision, (byte)PpuRevision }));
         if (System != ConsoleSystem.Nes) blocks.Add(("system", new[] { (byte)System }));
         if (PicturesBlock() is { } pictures) blocks.Add(("pictures", pictures));
+        if (Bios is { } bios) blocks.Add(("bios", BitConverter.GetBytes(bios)));
         if (Markers.Count > 0)
         {
             var m = new MemoryStream();
@@ -172,6 +177,9 @@ public sealed partial class Movie
                     break;
                 case "pictures":
                     ReadPictures(data);
+                    break;
+                case "bios":
+                    if (len >= 4) Bios = br.ReadUInt32();
                     break;
                 case "markers":
                 {
@@ -439,7 +447,7 @@ public sealed class MovieSession
         ArgumentNullException.ThrowIfNull(core);
         if (!core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
         Stop(core);
-        var m = new Movie { RomCrc = core.ContentCrc, System = core.System, Author = author, Description = description };
+        var m = new Movie { RomCrc = core.ContentCrc, System = core.System, Author = author, Description = description, Bios = (core as IBiosCore)?.BiosId };
         if (core is Nes nes) { m.Region = nes.Region; m.CpuRevision = nes.CpuRevision; m.PpuRevision = nes.PpuRevision; m.InputConfig = nes.InputConfig; }
         if (fromPowerOn) core.PowerOn(); else m.StartState = core.SaveState();
         Begin(core, m, MovieMode.Recording);
@@ -456,6 +464,7 @@ public sealed class MovieSession
             throw new InvalidDataException($"This movie was recorded on the {ConsoleSystems.Name(m.System)}, not the {core.SystemName()}");
         if (m.RomCrc != 0 && m.RomCrc != core.ContentCrc)
             throw new InvalidDataException($"This movie was recorded with a different ROM (movie CRC {m.RomCrc:X8}, loaded ROM {core.ContentCrc:X8})");
+        if (m.StartState == null) UseMovieBios(core, m); // a start state names its own BIOS (IBiosCore)
         Stop(core);
         var nes = core as Nes;
         InputConfig? cfg = nes?.InputConfig;
@@ -476,6 +485,16 @@ public sealed class MovieSession
         catch { if (nes != null) nes.InputConfig = cfg!.Value; throw; }
         ReadOnly = readOnly;
         Begin(core, m, MovieMode.Playing, cfg);
+    }
+
+    /// <summary>Before a power-on playback: runs the game on the BIOS the movie was recorded with (<see cref="Movie.Bios"/>).
+    /// Throws <see cref="InvalidDataException"/> naming it when it is not available here. Movies without the block play on the BIOS in use.</summary>
+    public static void UseMovieBios(IConsoleCore core, Movie m)
+    {
+        ArgumentNullException.ThrowIfNull(core);
+        ArgumentNullException.ThrowIfNull(m);
+        if (m.Bios is not { } id || core is not IBiosCore bc || bc.BiosId is not { } now || now == id) return;
+        if (!bc.UseBios(id)) throw new InvalidDataException(BiosIds.Missing(core.System, id, "movie"));
     }
 
     void Begin(IConsoleCore core, Movie m, MovieMode mode, InputConfig? restore = null)

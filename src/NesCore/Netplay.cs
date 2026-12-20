@@ -82,7 +82,8 @@ public enum NetStep { Run, Stall, Closed }
 /// the save state, pause, chat and desync hashes) and the game section (sender frame, per-player input acks, and for every player stream
 /// all inputs the receiver has not acknowledged yet, run-length coded: packet loss and reordering cost nothing as long as one later
 /// packet arrives). Handshake: client Hello(version, ROM CRC, name, hardcore, system) -> host waits for all players, measures the ping, picks the delay,
-/// sends Welcome(player index, delay, rollback window, sprite-limit / OAM-corruption flags, InputConfig, names, full save state) ->
+/// sends Welcome(player index, delay, rollback window, sprite-limit / OAM-corruption flags, InputConfig, names, full save state; the state
+/// names the GBA / FDS BIOS, so the joiner runs the host's or leaves with a message naming it, <see cref="IBiosCore"/>) ->
 /// client loads it and answers Ready -> host loads its own copy of the state and sends Start; frame 0 begins on every side.
 /// Inputs travel as <see cref="InputFrame"/>s; the core's <see cref="InputLayout"/> says how players combine (NES: player 1 is the
 /// host's pad with every other device of the host's sampler, player k+1 is client k's Pad1 and its turbo bits). The NES-only parts
@@ -97,7 +98,7 @@ public enum NetStep { Run, Stall, Closed }
 /// </summary>
 public sealed partial class NetplaySession : IDisposable
 {
-    public const int ProtocolVersion = 9; // 4: save state format 2 at session start; 5: clean-room DMA/interrupt/frame counter state layout; 6: session speed; 7: system in Hello; 8: game announcement, auto-match, patch and game transfer; 9: Super NES and Game Boy Advance games (an older peer cannot run or match them)
+    public const int ProtocolVersion = 10; // 4: save state format 2 at session start; 5: clean-room DMA/interrupt/frame counter state layout; 6: session speed; 7: system in Hello; 8: game announcement, auto-match, patch and game transfer; 9: Super NES and Game Boy Advance games (an older peer cannot run or match them); 10: the start state names the GBA / FDS BIOS and the joiner runs the host's (IBiosCore)
 
     /// <summary>The reject text for peers on different protocol versions: names both and says which side must update (the
     /// joiner reads it, so "you" is the joiner).</summary>
@@ -500,7 +501,13 @@ public sealed partial class NetplaySession : IDisposable
                 {
                     DisableCheats();
                     if (_core is Nes nes) { nes.InputConfig = cfg; nes.Ppu.RemoveSpriteLimit = sprite; nes.Ppu.EmulateOamCorruption = oam; }
-                    _core.LoadState(state);
+                    // the host's BIOS comes with its state (IBiosCore): this side switches to it, or cannot play when it lacks it
+                    try { _core.LoadState(state); }
+                    catch (InvalidDataException e)
+                    {
+                        Close("Cannot start from the host's game: " + e.Message, true);
+                        return;
+                    }
                 }
                 InitLogs();
                 SendReliable(peer, new[] { MReady });

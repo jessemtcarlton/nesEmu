@@ -157,7 +157,7 @@ public partial class MainActivity : Activity
     const int RequestOpen = 1, RequestPatch = 2, RequestBios = 3, RequestLibrary = 70;
     const string PrefFdsBios = "fds_bios";   // NesCore.FdsBiosChoice: 0 auto, 1 built-in, 2 original only
     const string Prefs = "nesemu", PrefUri = "last_uri", PrefPatch = "last_patch", PrefFps = "show_fps", PrefRewind = "rewind",
-        PrefFfSpeed = "ff_speed", PrefSpeed = "emu_speed", PrefPitchAudio = "pitch_audio", PrefSkip = "frameskip", PrefRunAhead = "run_ahead", PrefZapper = "zapper", PrefNoSpriteLimit = "no_sprite_limit", PrefOamCorruption = "oam_corruption", PrefCpuRev = "cpu_revision", PrefPpuRev = "ppu_revision", PrefSuggestedRev = "suggested_revisions", PrefRegion = "console_region", PrefHdPacks = "hd_packs",
+        PrefFfSpeed = "ff_speed", PrefSpeed = "emu_speed", PrefPitchAudio = "pitch_audio", PrefStereoAudio = "stereo_audio", PrefSkip = "frameskip", PrefRunAhead = "run_ahead", PrefZapper = "zapper", PrefNoSpriteLimit = "no_sprite_limit", PrefOamCorruption = "oam_corruption", PrefCpuRev = "cpu_revision", PrefPpuRev = "ppu_revision", PrefSuggestedRev = "suggested_revisions", PrefRegion = "console_region", PrefHdPacks = "hd_packs",
         PrefPort1 = "port1", PrefPort2 = "port2", PrefExp = "expansion", PrefFourScore = "fourscore", PrefAutoDev = "auto_devices",
         PrefTurbo = "turbo_rate", PrefShowTurbo = "show_turbo", PrefMic = "mic_button", PrefSafeZone = "safe_zone", PrefFourWay = "dpad_4way",
         PrefSlowdownMark = "slowdown_mark", PrefReduceSlowdown = "reduce_slowdown", PrefPal60 = "pal60";
@@ -229,6 +229,7 @@ public partial class MainActivity : Activity
             _host.ReduceSlowdown = (SlowdownReduction)Math.Clamp(p.GetInt(PrefReduceSlowdown, 0), 0, (int)SlowdownReduction.Fixed100);
             _host.SpeedPercent = p.GetInt(PrefSpeed, 100);
             _host.PitchCorrectAudio = p.GetBoolean(PrefPitchAudio, true);
+            _host.StereoAudio = p.GetBoolean(PrefStereoAudio, true);
             _host.Pal60 = p.GetBoolean(PrefPal60, false);
             _host.Slowdown.Enabled = p.GetBoolean(PrefSlowdownMark, true);
             LoadInputPrefs(p);
@@ -440,6 +441,7 @@ public partial class MainActivity : Activity
         Store.Edit()!.PutInt(PrefReduceSlowdown, (int)_host.ReduceSlowdown)!.Apply();
     }
     void SetPitchAudio(bool on) { _host.PitchCorrectAudio = on; Store.Edit()!.PutBoolean(PrefPitchAudio, on)!.Apply(); }
+    void SetStereoAudio(bool on) { _host.StereoAudio = on; Store.Edit()!.PutBoolean(PrefStereoAudio, on)!.Apply(); }
     void SetPal60(bool on)
     {
         _host.Pal60 = on; Store.Edit()!.PutBoolean(PrefPal60, on)!.Apply();

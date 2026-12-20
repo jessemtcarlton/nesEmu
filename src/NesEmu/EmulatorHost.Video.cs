@@ -38,7 +38,7 @@ public sealed partial class EmulatorHost
     public void StartVideo(string path, VideoOptions options, DisplayOptions display)
     {
         double fps;
-        int rate, w, h;
+        int rate, w, h, channels;
         ConsoleSystem system;
         lock (EmuLock)
         {
@@ -47,14 +47,15 @@ public sealed partial class EmulatorHost
             if (Nsf != null) throw new InvalidOperationException("The NSF player has no picture to record");
             fps = VideoTiming.ExactFrameRate(_core);
             rate = _core.SampleRate;
+            channels = _core.AudioChannels; // the console's own sound: stereo for the Game Boy, Super NES and GBA, whatever the Mono setting
             (w, h) = FrameSource;
             system = _core.System;
         }
-        var rec = new VideoRecorder(new MfVideoWriter(path), options, display, fps, rate, w, h) { System = system };
+        var rec = new VideoRecorder(new MfVideoWriter(path), options, display, fps, rate, w, h) { System = system, AudioChannels = channels };
         rec.Start(); // opens the encoders (outside the lock: it takes a moment)
         lock (EmuLock)
         {
-            if (!_core.IsLoaded || FrameSource != (w, h) || _video != null) { rec.Stop(); throw new InvalidOperationException("The game changed while the recording started"); }
+            if (!_core.IsLoaded || FrameSource != (w, h) || _core.AudioChannels != channels || _video != null) { rec.Stop(); throw new InvalidOperationException("The game changed while the recording started"); }
             _video = rec;
             VideoPath = path;
         }
@@ -83,16 +84,17 @@ public sealed partial class EmulatorHost
     }
 
     /// <summary>
-    /// Emulation thread, under EmuLock, after a finished frame whose <paramref name="samples"/> samples are in the sample buffer:
-    /// hands them to the recording. A recording that failed is closed on the thread pool and the window told.
+    /// Emulation thread, under EmuLock, after a finished frame whose <paramref name="frames"/> sound frames of
+    /// <paramref name="channels"/> channels are in the sample buffer, as the console made them: hands them to the recording. A
+    /// recording that failed is closed on the thread pool and the window told.
     /// </summary>
-    void RecordVideoFrame(int samples)
+    void RecordVideoFrame(int frames, int channels)
     {
         var rec = _video;
         if (rec == null) return;
         int w = _core.FrameWidth, h = _core.FrameHeight; // the recorder halves a Super NES hi-res frame
         rec.AddFrame(_core.FrameBuffer, w, h, NesActive && Nes.Ppu.CaptureIndices ? Nes.Ppu.IndexBuffer : null, NesActive ? Nes.Ppu.ColorPhase : 0,
-            _sampleBuf.AsSpan(0, samples), VideoWaitMs);
+            channels == rec.AudioChannels ? _sampleBuf.AsSpan(0, frames * channels) : default, VideoWaitMs);
         if (rec.Failed)
         {
             var path = VideoPath;
@@ -115,7 +117,8 @@ public sealed partial class EmulatorHost
         IConsoleCore core = MakeRenderCore(movie);
         var (w, h) = (core.FrameWidth, core.FrameHeight);
         if (core.System == ConsoleSystem.SuperNes) (w, h) = (Ppu.Width, h > Ppu.Height ? h / 2 : h); // hi-res frames are halved
-        var rec = new VideoRecorder(new MfVideoWriter(path), options, display, VideoTiming.ExactFrameRate(core), core.SampleRate, w, h) { System = core.System };
+        var rec = new VideoRecorder(new MfVideoWriter(path), options, display, VideoTiming.ExactFrameRate(core), core.SampleRate, w, h)
+            { System = core.System, AudioChannels = core.AudioChannels };
         rec.Start();
         string? err;
         try { MovieVideoRender.Run(core, movie, rec, progress, cancel); }

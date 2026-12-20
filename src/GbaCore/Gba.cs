@@ -32,6 +32,8 @@ public sealed partial class Gba
     [NonState] byte[] _bios = GbaBios.BuiltInImage;
     /// <summary>True when the built-in BIOS is in use (its HLE traps are honoured).</summary>
     [NonState] internal bool BuiltInBios = true;
+    /// <summary>CRC32 of <see cref="_bios"/> when it is the user's (0 for the built-in one): the BIOS's identity in states and movies.</summary>
+    [NonState] uint _biosCrc;
 
     /// <summary>The picture of the last completed frame, 240x160, 0xAARRGGBB.</summary>
     [NonState] public readonly uint[] FrameBuffer = new uint[ScreenWidth * ScreenHeight];
@@ -76,6 +78,7 @@ public sealed partial class Gba
         if (image != null && image.Length != 0x4000) throw new InvalidDataException("A GBA BIOS image is 16384 bytes");
         _bios = image ?? GbaBios.BuiltInImage;
         BuiltInBios = image == null;
+        _biosCrc = image == null ? 0 : Crc32(image);
     }
 
     /// <summary>True when a user-supplied BIOS image is in use.</summary>

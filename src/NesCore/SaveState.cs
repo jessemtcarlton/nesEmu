@@ -456,6 +456,7 @@ public sealed partial class Nes
         {
             doc.Apply(this);
             if (!StateIsConsistent()) throw new InvalidDataException("Save state is corrupt (impossible clock or PPU position)");
+            if (_mapper is Mappers.FdsMapper fds) fds.UseStateBios(); // last: the disk game goes on with the BIOS it was saved with, or is refused
         }
         catch
         {

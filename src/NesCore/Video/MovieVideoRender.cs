@@ -11,7 +11,8 @@ public static class MovieVideoRender
 {
     /// <summary>
     /// Plays <paramref name="movie"/> from its start on <paramref name="core"/> (loaded with the movie's game, sample rate set)
-    /// into <paramref name="recorder"/> (started). <paramref name="progress"/> gets (frames done, frames in all) now and then.
+    /// into <paramref name="recorder"/> (started; its <see cref="VideoRecorder.AudioChannels"/> the core's, or 1 to mix a stereo
+    /// console down). <paramref name="progress"/> gets (frames done, frames in all) now and then.
     /// Returns the frames rendered; stops early (throwing <see cref="OperationCanceledException"/>) when <paramref name="cancel"/>
     /// is signalled, and when the recorder fails (<see cref="IOException"/> with its error).
     /// </summary>
@@ -27,6 +28,7 @@ public static class MovieVideoRender
         core.ClearAudio();
         float[] samples = new float[16384], chunk = new float[8192];
         int total = movie.Length;
+        bool stereo = recorder.AudioChannels == 2 && core.AudioChannels == 2;
         for (int f = 0; f < total; f++)
         {
             cancel.ThrowIfCancellationRequested();
@@ -34,7 +36,7 @@ public static class MovieVideoRender
             core.RunFrame();
             session.AfterFrame(core);
             int n = 0;
-            for (int got; (got = core.ReadMonoSamples(chunk)) > 0;)
+            for (int got; (got = stereo ? core.ReadSamples(chunk) : core.ReadMonoSamples(chunk)) > 0;)
             {
                 if (n + got > samples.Length) Array.Resize(ref samples, Math.Max(samples.Length * 2, n + got));
                 Array.Copy(chunk, 0, samples, n, got);

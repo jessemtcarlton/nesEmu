@@ -152,11 +152,13 @@ public sealed partial class EmulatorHost
 
     /// <summary>
     /// Audio output stage hook: resamples this frame's device-rate samples by the dynamic-rate-control ratio (exactly 1 unless
-    /// vsync-locked) before they go to the AudioTrack. Kept separate from the AudioTrack setup / latency tuner.
+    /// vsync-locked) before they go to the AudioTrack. Kept separate from the AudioTrack setup / latency tuner. <paramref name="n"/>
+    /// frames of <paramref name="channels"/> channels in, <paramref name="m"/> frames out (queue and target are in frames too).
     /// </summary>
-    float[] ResampleForRate(float[] buf, int n, out int m)
+    float[] ResampleForRate(float[] buf, int n, int channels, out int m)
     {
         double ratio = _pacer.AudioRatio(AudioQueued(), _targetSamples, _lockFps);
+        _drcResampler.Channels = channels;
         return _drcResampler.Process(buf, n, ratio, out m);
     }
 

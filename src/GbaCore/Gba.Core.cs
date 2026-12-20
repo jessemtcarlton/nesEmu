@@ -20,7 +20,7 @@ public sealed class GbaInputLayout : InputLayout
 
 /// <summary>The Game Boy Advance as an <see cref="IConsoleCore"/>: rewind, run-ahead, netplay, movies, RAM search and
 /// achievements. Picture 240x160 (square pixels), 59.7275 frames a second; audio stereo, interleaved.</summary>
-public sealed partial class Gba : ICartridgeCore
+public sealed partial class Gba : ICartridgeCore, IBiosCore
 {
     [NonState] int _specDepth;
     [NonState] bool _specDiscard;
@@ -108,10 +108,29 @@ public sealed partial class Gba : ICartridgeCore
     }
 
     const uint StateMagic = 0x53414247; // "GBAS"
-    const int StateVersion = 1;
+    const int StateVersion = 2; // 2: the header names the BIOS (IBiosCore); version 1 states still load, without that check
     const int MaxState = 8 << 20;
 
-    /// <summary>A save-state file: header (magic, version, ROM CRC, layout signature) then the Brotli-compressed raw state.</summary>
+    // ---------------------------------------------------------------- BIOS identity (IBiosCore)
+
+    /// <summary>0 = the built-in BIOS, else the CRC32 of the user's gba_bios.bin; null without a game.</summary>
+    public uint? BiosId => Cart == null ? null : BuiltInBios ? BiosIds.BuiltIn : _biosCrc;
+
+    public bool UseBios(uint id)
+    {
+        if (BiosId == id) return true;
+        if (id == BiosIds.BuiltIn) { SetBios(null); return true; }
+        var image = FindOriginalBios(id);
+        if (image == null) return false;
+        SetBios(image);
+        return true;
+    }
+
+    /// <summary>The user's gba_bios.bin (<see cref="GbaBiosFile.Find"/>: the host's BIOS folder, set file, next to BeamRacer) when
+    /// its CRC32 is <paramref name="crc"/>; else null.</summary>
+    static byte[]? FindOriginalBios(uint crc) => GbaBiosFile.Find(null) is { } b && Crc32(b) == crc ? b : null;
+
+    /// <summary>A save-state file: header (magic, version, ROM CRC, layout signature, BIOS identity) then the Brotli-compressed raw state.</summary>
     public byte[] SaveState()
     {
         if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
@@ -119,11 +138,12 @@ public sealed partial class Gba : ICartridgeCore
         _stateBody.SetLength(0);
         StateSnapshot.Save(this, _stateBody, Excluded);
         using var ms = new MemoryStream();
-        Span<byte> head = stackalloc byte[16];
+        Span<byte> head = stackalloc byte[20];
         BinaryPrimitives.WriteUInt32LittleEndian(head, StateMagic);
         BinaryPrimitives.WriteInt32LittleEndian(head[4..], StateVersion);
         BinaryPrimitives.WriteUInt32LittleEndian(head[8..], _romCrc);
         BinaryPrimitives.WriteUInt32LittleEndian(head[12..], StateSnapshot.LayoutSignature(this, Excluded));
+        BinaryPrimitives.WriteUInt32LittleEndian(head[16..], BuiltInBios ? BiosIds.BuiltIn : _biosCrc);
         ms.Write(head);
         using (var br = new System.IO.Compression.BrotliStream(ms, System.IO.Compression.CompressionLevel.Fastest, true))
             br.Write(_stateBody.GetBuffer(), 0, (int)_stateBody.Length);
@@ -131,20 +151,29 @@ public sealed partial class Gba : ICartridgeCore
     }
 
     /// <summary>Loads a file from <see cref="SaveState"/>; throws <see cref="InvalidDataException"/> for another game, another
-    /// build's layout or a damaged file (the console is then unchanged).</summary>
+    /// build's layout or a damaged file (the console is then unchanged). A state made with another BIOS switches to that BIOS
+    /// (<see cref="IBiosCore"/>), or is refused with a message naming it when it is not available here.</summary>
     public void LoadState(byte[] data)
     {
         ArgumentNullException.ThrowIfNull(data);
         if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
         if (data.Length < 16 || BinaryPrimitives.ReadUInt32LittleEndian(data) != StateMagic) throw new InvalidDataException("Not a Game Boy Advance save state");
-        if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4)) != StateVersion) throw new InvalidDataException("Unsupported save state version");
+        int version = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4));
+        if (version is < 1 or > StateVersion) throw new InvalidDataException("Unsupported save state version");
+        int headSize = version >= 2 ? 20 : 16;
+        if (data.Length < headSize) throw new InvalidDataException("Save state is truncated");
         if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(8)) != _romCrc) throw new InvalidDataException("Save state is for another game");
         if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12)) != StateSnapshot.LayoutSignature(this, Excluded))
             throw new InvalidDataException("Save state is from another build");
+        // the BIOS it was made with (version 1 did not say: such a state runs on the BIOS in use, as it always did)
+        uint? bios = version >= 2 ? BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(16)) : null;
+        byte[]? biosImage = null;
+        if (bios is { } id && id != BiosId && id != BiosIds.BuiltIn)
+            biosImage = FindOriginalBios(id) ?? throw new InvalidDataException(BiosIds.Missing(ConsoleSystem.GameBoyAdvance, id, "save state"));
         using var raw = new MemoryStream();
         try
         {
-            using var br = new System.IO.Compression.BrotliStream(new MemoryStream(data, 16, data.Length - 16), System.IO.Compression.CompressionMode.Decompress);
+            using var br = new System.IO.Compression.BrotliStream(new MemoryStream(data, headSize, data.Length - headSize), System.IO.Compression.CompressionMode.Decompress);
             var buf = new byte[81920];
             int n;
             while ((n = br.Read(buf)) > 0)
@@ -167,6 +196,7 @@ public sealed partial class Gba : ICartridgeCore
             AfterStateLoad();
             throw e as InvalidDataException ?? new InvalidDataException("Bad save state", e);
         }
+        if (bios is { } use && use != BiosId) SetBios(use == BiosIds.BuiltIn ? null : biosImage); // the state goes on with its own BIOS
         AfterStateLoad();
         Apu.ClearAudio();
     }

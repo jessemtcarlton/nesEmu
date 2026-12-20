@@ -3,6 +3,7 @@ using System.Globalization;
 using GbCore;
 using NesCore;
 using NesCore.Display;
+using NesCore.Systems;
 using NesCore.Video;
 using NesEmu.Video;
 
@@ -46,6 +47,8 @@ static class VideoTest
         else
         {
             Synthetic(outDir);
+            StereoMp4(outDir, 48000);
+            StereoMp4(outDir, 32000); // resampled to 48 kHz on the way: both channels interpolated alike
             string? rom = Arg(args, "--rom", "") is { Length: > 0 } r ? r : null, gb = Arg(args, "--gbrom", "") is { Length: > 0 } g ? g : null;
             int frames = int.Parse(Arg(args, "--frames", "300"), CultureInfo.InvariantCulture);
             if (rom != null) RealNes(rom, outDir, frames);
@@ -342,6 +345,36 @@ static class VideoTest
             Console.WriteLine($"         flash frame {Flashes[k],3} at {flashAt,9:0.00} ms, tone at {onsets[k] * 1000,9:0.00} ms: sound {(d >= 0 ? "+" : "")}{d:0.00} ms");
         }
         Check(onsets.Count == Flashes.Length && worst < frameMs, $"picture and sound in sync: worst {worst:0.00} ms apart (limit one frame, {frameMs:0.00} ms)");
+    }
+
+    /// <summary>A stereo recording: the Game Boy playing hard left (NR51 = 0x10, <see cref="StereoTest.HardLeftRom"/>) at
+    /// <paramref name="rate"/> Hz. The file's sound track has two channels, and decoded back the left holds the tone and the right
+    /// is silent (AAC leaves a trace of noise at most).</summary>
+    static void StereoMp4(string outDir, int rate)
+    {
+        string path = Path.Combine(outDir, $"videotest-stereo-{rate}.mp4");
+        IConsoleCore gb = StereoTest.HardLeftGb(rate);
+        var rec = new VideoRecorder(new MfVideoWriter(path), new VideoOptions { Scale = 1 }, new DisplayOptions(), GameBoy.FrameRate, rate,
+            gb.FrameWidth, gb.FrameHeight) { System = gb.System, AudioChannels = gb.AudioChannels };
+        try { rec.Start(); }
+        catch (NotSupportedException ex) { Check(false, "stereo: AAC encoder: " + ex.Message); return; }
+        var buf = new float[16384];
+        for (int f = 0; f < 180; f++)
+        {
+            gb.RunFrame();
+            int n = gb.ReadSamples(buf);
+            rec.AddFrame(gb.FrameBuffer, gb.FrameWidth, gb.FrameHeight, null, 0, buf.AsSpan(0, n), -1);
+        }
+        string? err = rec.Stop();
+        var info = MfMediaReader.Probe(path);
+        var (left, arate, _) = MfMediaReader.DecodeAudio(path, 0);
+        var (right, _, _) = MfMediaReader.DecodeAudio(path, 1);
+        double el = 0, er = 0;
+        foreach (short s in left) el += (double)s * s;
+        foreach (short s in right) er += (double)s * s;
+        el /= Math.Max(1, left.Length); er /= Math.Max(1, right.Length);
+        Check(err == null && info.AudioChannels == 2 && arate == 48000 && left.Length > 120000 && el > 1e6 && er < el * 1e-3,
+            $"stereo: {rate} Hz Game Boy recording has {info.AudioChannels} channels at {arate} Hz; decoded left mean square {el:E2}, right {er:E2} {err}");
     }
 
     /// <summary>Probes and decodes a recording: frame count, size, rate, duration, each frame's time; the bright frames and the

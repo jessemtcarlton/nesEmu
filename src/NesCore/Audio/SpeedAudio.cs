@@ -13,13 +13,16 @@ namespace NesCore.Audio;
 ///
 /// Transitions are click free: leaving the stretcher cross-fades its faded-out tail with the direct signal, and a
 /// restart after <see cref="Reset"/> fades in over 5 ms.
+///
+/// Mono or interleaved stereo (<see cref="Channels"/>): counts are in frames, and every gain (fades, cross-fades) is applied to
+/// both samples of a frame alike, so left stays left.
 /// </summary>
 public sealed class SpeedAudio
 {
-    readonly TimeStretch _ts;
+    TimeStretch _ts;
     readonly int _rate;
     float[] _out = new float[16384];
-    readonly float[] _xt;   // cross-fade partner (zeros = plain fade-in)
+    float[] _xt;            // cross-fade partner (zeros = plain fade-in), HopSize frames
     int _xi, _xn;           // cross-fade progress / length
     enum Mode { Idle, Direct, Stretch, Mute }
     Mode _mode;
@@ -27,12 +30,27 @@ public sealed class SpeedAudio
     float[]? _silence;
     long _lastTicks;
 
-    public SpeedAudio(int sampleRate)
+    public SpeedAudio(int sampleRate, int channels = 1)
     {
         _rate = sampleRate;
-        _ts = new TimeStretch(sampleRate);
-        _xt = new float[_ts.HopSize];
+        _ts = new TimeStretch(sampleRate, channels);
+        _xt = new float[_ts.HopSize * channels];
         _xn = 0;
+    }
+
+    /// <summary>1 = mono, 2 = interleaved left/right. A change starts over (as <see cref="Reset"/>); setting the same value is
+    /// free, so hosts set it before every frame.</summary>
+    public int Channels
+    {
+        get => _ts.Channels;
+        set
+        {
+            if (value == _ts.Channels) return;
+            _ts = new TimeStretch(_rate, value); // a core or the stereo setting changed: rare, so the allocation is fine
+            _xt = new float[_ts.HopSize * value];
+            _silence = null;
+            Reset();
+        }
     }
 
     /// <summary>Pitch-corrected audio at non-1x speeds (default); off = muted at non-1x.</summary>
@@ -52,7 +70,7 @@ public sealed class SpeedAudio
     void StartFade()
     {
         Array.Clear(_xt);
-        _xi = 0; _xn = Math.Min(_ts.HopSize, _rate / 200); // 5 ms
+        _xi = 0; _xn = Math.Min(_ts.HopSize, _rate / 200); // 5 ms (frames)
     }
 
     /// <summary>
@@ -74,7 +92,8 @@ public sealed class SpeedAudio
     /// <summary>Forget the measured speed (the loop was idle).</summary>
     public void ResetMeasure() { _lastTicks = 0; _measured = 1; }
 
-    /// <summary>Converts n emulator samples at the given speed (1 = normal). Returns the output buffer (valid until the next call) and its length.
+    /// <summary>Converts n emulator frames (n x <see cref="Channels"/> floats) at the given speed (1 = normal). Returns the output
+    /// buffer (valid until the next call) and its length in frames.
     /// <paramref name="stretch"/>: time-stretch a non-1x speed even when <see cref="PitchCorrect"/> is off (a 50 Hz game paced at
     /// 60 Hz at 100% speed, NesCore.Pacing.HostRate: that is normal play, never muted).</summary>
     public float[] Process(float[] src, int n, double speed, out int count, bool stretch = false)
@@ -82,8 +101,8 @@ public sealed class SpeedAudio
         count = 0;
         bool direct = Math.Abs(speed - 1) < Eps;
         Mode target = direct ? Mode.Direct : PitchCorrect || stretch ? Mode.Stretch : Mode.Mute;
-        int h = _ts.HopSize;
-        if (n > _out.Length) Array.Resize(ref _out, n);
+        int h = _ts.HopSize, ch = _ts.Channels;
+        if (n * ch > _out.Length) Array.Resize(ref _out, n * ch);
 
         if (target == Mode.Direct)
         {
@@ -93,7 +112,7 @@ public sealed class SpeedAudio
                 _xi = 0; _xn = h;
             }
             _mode = Mode.Direct;
-            Array.Copy(src, _out, n);
+            Array.Copy(src, _out, n * ch);
             ApplyFade(_out, n);
             count = n;
             return _out;
@@ -102,12 +121,14 @@ public sealed class SpeedAudio
         // leaving the direct signal: this frame is played with a fade-out so the cut is click free
         if (_mode == Mode.Direct)
         {
-            Array.Copy(src, _out, n);
+            Array.Copy(src, _out, n * ch);
             int len = Math.Min(n, h);
             for (int i = 0; i < len; i++)
             {
                 float t = (i + 0.5f) / len;
-                _out[n - len + i] *= 0.5f + 0.5f * MathF.Cos(MathF.PI * t);
+                float g = 0.5f + 0.5f * MathF.Cos(MathF.PI * t);
+                if (ch == 1) _out[n - len + i] *= g;
+                else { int k = (n - len + i) * 2; _out[k] *= g; _out[k + 1] *= g; }
             }
             count = n;
         }
@@ -131,23 +152,30 @@ public sealed class SpeedAudio
             // normal play through the stretcher (50 Hz game paced at 60 Hz): its first output needs a frame and a search
             // window of input (~40 ms), more than the device queue holds. Leading silence covers that wait, so the queue does
             // not run dry when the game starts, a state is loaded or rewinding ends.
-            if (stretch) _ts.Push(_silence ??= new float[_ts.StartupInput]);
+            if (stretch) _ts.Push(_silence ??= new float[_ts.StartupInput * ch]);
         }
         _ts.Tempo = speed;
         _ts.Push(src, n);
         int avail = _ts.Available;
-        if (count + avail > _out.Length) Array.Resize(ref _out, count + avail);
-        count += _ts.Pull(_out.AsSpan(count, avail));
+        if ((count + avail) * ch > _out.Length) Array.Resize(ref _out, (count + avail) * ch);
+        count += _ts.Pull(_out.AsSpan(count * ch, avail * ch));
         return _out;
     }
 
     void ApplyFade(float[] buf, int n)
     {
+        bool stereo = _ts.Channels == 2;
         for (int i = 0; i < n && _xi < _xn; i++, _xi++)
         {
             float t = (_xi + 0.5f) / _xn;
             float rise = 0.5f - 0.5f * MathF.Cos(MathF.PI * t);
-            buf[i] = buf[i] * rise + _xt[_xi];
+            if (!stereo) buf[i] = buf[i] * rise + _xt[_xi];
+            else
+            {
+                int k = 2 * i, x = 2 * _xi;
+                buf[k] = buf[k] * rise + _xt[x];
+                buf[k + 1] = buf[k + 1] * rise + _xt[x + 1];
+            }
         }
     }
 }

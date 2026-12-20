@@ -16,6 +16,11 @@ public sealed class FdsMapper : Mapper
     const int HeadDelay = 50000;
 
     readonly FdsAudio _audio = new();
+    /// <summary>The BIOS the game runs on (<see cref="Systems.IBiosCore"/>: 0 = built-in, else the CRC32 of the user's disksys.rom).
+    /// Saved, so that a state carries it; a state from before it existed keeps the running BIOS's value (StateFormat).</summary>
+    uint _biosId;
+    /// <summary>The identity of the image in Cart.Prg now (what <see cref="_biosId"/> is checked against after a load).</summary>
+    [NonState] uint _runningBios;
     readonly int _rawSize;
     readonly int _sides;
     /// <summary>All sides' raw streams, concatenated (rawSize each). This is part of the save state.</summary>
@@ -54,6 +59,42 @@ public sealed class FdsMapper : Mapper
         }
         _side = 0;
         Mirroring = MirrorMode.Vertical;
+        _biosId = _runningBios = IdOf(cart.Prg);
+    }
+
+    static uint IdOf(byte[] bios) => FdsBios.IsBuiltIn(bios) ? Systems.BiosIds.BuiltIn : Cartridge.Crc32Of(bios);
+
+    /// <summary>The BIOS the game runs on (<see cref="Systems.IBiosCore.BiosId"/>).</summary>
+    public uint BiosId => _runningBios;
+
+    /// <summary>The image of BIOS <paramref name="id"/>: the built-in one, or the user's disksys.rom when its CRC matches; else null.</summary>
+    byte[]? FindBios(uint id) => id == Systems.BiosIds.BuiltIn ? FdsBios.BuiltIn
+        : FdsBios.FindOriginal(Cart.Path) is { Length: 0x2000 } b && Cartridge.Crc32Of(b) == id ? b : null;
+
+    /// <summary>Runs the game on BIOS <paramref name="id"/> from now on (<see cref="Systems.IBiosCore.UseBios"/>). False when it is not found.</summary>
+    public bool UseBios(uint id)
+    {
+        if (id == _runningBios) { _biosId = id; return true; }
+        var image = FindBios(id);
+        if (image == null || Cart.Prg.Length != image.Length) return false;
+        Array.Copy(image, Cart.Prg, image.Length); // in place: the CPU's view of $E000-$FFFF reads Cart.Prg
+        _biosId = _runningBios = id;
+        return true;
+    }
+
+    /// <summary>After a full state load (<see cref="Nes.LoadState"/>, before it commits): the state's BIOS runs from here, or the
+    /// load is refused when that BIOS is not available (InvalidDataException; the caller puts the old state back).</summary>
+    internal void UseStateBios()
+    {
+        if (_biosId != _runningBios && !UseBios(_biosId))
+            throw new InvalidDataException(Systems.BiosIds.Missing(Systems.ConsoleSystem.Nes, _biosId, "save state"));
+    }
+
+    /// <summary>A raw snapshot (rewind, rollback) from before a full state load switched the BIOS: switch back when possible.</summary>
+    public override void AfterStateLoad()
+    {
+        base.AfterStateLoad();
+        if (_biosId != _runningBios && !UseBios(_biosId)) _biosId = _runningBios;
     }
 
     public override string Name => "FDS";

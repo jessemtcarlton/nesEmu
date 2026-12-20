@@ -259,6 +259,7 @@ static partial class NetplayTest
             ContentTests(rom); // NetplayTest.Content.cs: protocol 8 game announcement, auto-match, patch and game transfers
             LobbyTests(rom); // NetplayTest.Lobby.cs: hostile peers in the lobby, patch limits, deadlines
         }
+        NetKit.Fail += CoreTest.BiosSuite("netplay"); // GBA: the host's BIOS wins, or the joiner is told which one it lacks
         Console.WriteLine(NetKit.Fail == 0 ? "netplaytest: all passed" : $"netplaytest: {NetKit.Fail} FAILED");
         return NetKit.Fail == 0 ? 0 : 1;
     }
