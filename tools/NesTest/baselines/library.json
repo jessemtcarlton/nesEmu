@@ -1,5 +1,5 @@
 {
-  "comment": "NesTest baseline: FNV-1a of CPU RAM and of the 9-bit screen color indices at scanline 240 dot 0 of each listed frame, DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+  "comment": "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
   "frames": [
     600,
     1800,
@@ -1261,7 +1261,7 @@
       "3000": "26f685b8:3e9c9786"
     },
     "lib:Splatter House - Wanpaku Graffiti.zip": {
-      "mapper": 210,
+      "mapper": 19,
       "600": "4b0f70b9:4a99a5d0",
       "1800": "1ffe51f8:3a45ea1d",
       "3000": "0af2c6a2:3a45ea1d"
@@ -1640,9 +1640,9 @@
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Magical Taruruuto-kun - Fantastic World!!/Magical Taruruuto-kun - Fantastic World!! (J) (PRG0) [!].nes": {
       "mapper": 159,
-      "600": "23233f5e:48ef4dc5",
-      "1800": "23233f5e:48ef4dc5",
-      "3000": "23233f5e:48ef4dc5"
+      "600": "7c99eb33:95983370",
+      "1800": "a6d073c9:de75b3b9",
+      "3000": "76c15fc2:86df67bd"
     },
     "lib:[NES] - GoodNES V3.23b/AlphaSorted/M/Mahjong World/Mahjong World (Sachen) [!].nes": {
       "mapper": 148,

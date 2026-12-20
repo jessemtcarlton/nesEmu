@@ -240,7 +240,7 @@ static class LibraryTest
         // never NES by default: a zip with nothing of ours in it is another system's game (or damaged) and is not listed
         Eq("zip nothing known is not a game", P(Zip(true, false, ("data.bin", new byte[400])), "x.zip"), RomProbe.NotAGame);
         Eq("zip of a Mega Drive game", P(Zip(true, false, ("Sonic (USA, Europe).md", new byte[0x400])), "s.zip"), RomProbe.NotAGame);
-        Eq("zip of a GBA game", P(Zip(true, false, ("Golden Sun (USA, Europe).gba", new byte[0x400])), "gs.zip"), RomProbe.NotAGame);
+        Eq("zip of a GBA game", P(Zip(true, false, ("Golden Sun (USA, Europe).gba", new byte[0x400])), "gs.zip").System, ConsoleSystem.GameBoyAdvance);
         Eq("zip empty", P(Zip(true, false), "e.zip"), RomProbe.NotAGame);
         Eq("zip truncated", P(Zip(true, false, ("Tetris (World).gb", FakeGb(0)))[..40], "t.zip").System, (ConsoleSystem?)null);
         Eq("zip garbage after signature", P([(byte)'P', (byte)'K', 3, 4, 0xFF, 0xFF], "g.zip").System, (ConsoleSystem?)null);
@@ -293,8 +293,9 @@ static class LibraryTest
     static void CachedScan()
     {
         Eq("hint skip sega", RomIndex.FolderHint("Sega - Mega Drive - Genesis").Skip, true);
-        Eq("hint skip gba", RomIndex.FolderHint("Nintendo - Game Boy Advance").Skip, true);
-        Eq("hint skip snes", RomIndex.FolderHint("Nintendo - Super Nintendo Entertainment System").Skip, true);
+        Eq("hint gba", RomIndex.FolderHint("Nintendo - Game Boy Advance"), new RomIndex.FolderInfo(false, ConsoleSystem.GameBoyAdvance));
+        Eq("hint snes", RomIndex.FolderHint("Nintendo - Super Nintendo Entertainment System"), new RomIndex.FolderInfo(false, ConsoleSystem.SuperNes));
+        Eq("hint skip virtual boy", RomIndex.FolderHint("Nintendo - Virtual Boy").Skip, true);
         Eq("hint skip atari", RomIndex.FolderHint("Atari - 2600").Skip, true);
         Eq("hint gb", RomIndex.FolderHint("Nintendo - Game Boy"), new RomIndex.FolderInfo(false, ConsoleSystem.GameBoy));
         Eq("hint gbc", RomIndex.FolderHint("Nintendo - Game Boy Color").System, ConsoleSystem.GameBoyColor);
