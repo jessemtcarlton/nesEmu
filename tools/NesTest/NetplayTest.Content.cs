@@ -367,7 +367,7 @@ static partial class NetplayTest
             using var host = new HostRun(hn, HostOpt(hn, file, hostPath));
             var pv = new TestGameProvider();
             var (s, err, _) = JoinWith(host, pv, new NetplayOptions { WireVersion = 8 });
-            NetKit.Check(s == null && err != null && err.Contains("Protocol version mismatch (host 9, you 8)", StringComparison.Ordinal)
+            NetKit.Check(s == null && err != null && err.Contains($"Protocol version mismatch (host {NetplaySession.ProtocolVersion}, you 8)", StringComparison.Ordinal)
                 && err.Contains("please update", StringComparison.Ordinal), $"a protocol 8 joiner is refused and told to update: {err}");
         }
     }

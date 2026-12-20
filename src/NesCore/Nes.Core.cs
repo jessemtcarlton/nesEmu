@@ -6,8 +6,14 @@ namespace NesCore;
 // The NES as an IConsoleCore: what the system-neutral services (rewind, run-ahead, netplay, movies, pacing, RAM search,
 // achievements) see of it. Members the NES already had with the same meaning (RunFrame, Reset, PowerOn, SaveState...) implement
 // the interface directly; the rest are explicit so the NES's own API stays as it was.
-public sealed partial class Nes : IConsoleCore
+public sealed partial class Nes : IConsoleCore, IBiosCore
 {
+    /// <summary>A Famicom Disk System game's BIOS (<see cref="IBiosCore"/>); null for a cartridge.</summary>
+    public uint? BiosId => _mapper is Mappers.FdsMapper fds ? fds.BiosId : null;
+
+    /// <summary>Runs a disk game on BIOS <paramref name="id"/> (<see cref="IBiosCore.UseBios"/>); false for a cartridge or a BIOS not found.</summary>
+    public bool UseBios(uint id) => _mapper is Mappers.FdsMapper fds && fds.UseBios(id);
+
     /// <summary>Address spaces for <see cref="IConsoleCore.Memory"/>, built for the cartridge in <see cref="_memoryFor"/>.</summary>
     [NonState] MemorySpace[]? _memory;
     [NonState] Cartridge? _memoryFor;
