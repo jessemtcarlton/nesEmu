@@ -36,6 +36,7 @@ public static class BiosIds
         string file = system switch
         {
             ConsoleSystem.GameBoyAdvance => "gba_bios.bin",
+            ConsoleSystem.PokemonMini => "bios.min",
             ConsoleSystem.SuperNes => "the Sufami Turbo or BS-X BIOS",
             _ => "disksys.rom",
         };
@@ -56,6 +57,7 @@ public static class BiosIds
         + system switch
         {
             ConsoleSystem.GameBoyAdvance => "To use it, set that gba_bios.bin as the BIOS (Game Boy Advance menu) or put it next to the game.",
+            ConsoleSystem.PokemonMini => "To use it, set that bios.min as the BIOS (Pokémon Mini menu) or put it next to the game.",
             ConsoleSystem.SuperNes => "To use it, set that BIOS in the Super NES menu or put it next to the game.",
             _ => "To use it, set that disksys.rom as the FDS BIOS or put it next to the game.",
         };

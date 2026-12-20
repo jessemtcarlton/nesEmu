@@ -85,6 +85,7 @@ static class Baseline
             if (RomFiles.IsGameBoy(sys)) return HashGb(path, frames);
             if (RomFiles.IsSega8(sys)) return HashSms(path, sys, frames);
             if (sys == ConsoleSystem.VirtualBoy) return HashVb(path, frames);
+            if (sys == ConsoleSystem.PokemonMini) return HashPm(path, frames);
             if (sys == ConsoleSystem.SuperNes) return HashSnes(path, frames);
             int n = frames.Max();
             var input = new byte[n + 2];
@@ -194,6 +195,29 @@ static class Baseline
             h[f] = $"{r:x8}:{scr:x8}";
         }
         return new("VB", -1, vb.ContentCrc, h, null);
+    }
+
+    /// <summary>Pokémon Mini run: <see cref="PmTest.ScriptedInput"/> on the keys; hashes of RAM + registers (the achievements
+    /// space) and the ARGB picture after frame k.</summary>
+    static RomRun HashPm(string path, int[] frames)
+    {
+        var pm = new PmCore.Pm { DiscardOutput = true };
+        pm.Load(PmTest.ReadRom(path));
+        var ram = pm.Memory.First(m => m.Name == "achievements");
+        var h = new Dictionary<int, string>();
+        int n = frames.Max();
+        for (int f = 1; f <= n; f++)
+        {
+            pm.Buttons = PmTest.ScriptedInput(f - 1);
+            pm.RunFrame();
+            if (!frames.Contains(f)) continue;
+            uint r = DiffTest.FnvBasis;
+            for (int i = 0; i < ram.Size; i++) r = (r ^ ram.Peek(i)) * DiffTest.FnvPrime;
+            uint scr = DiffTest.FnvBasis;
+            foreach (var px in pm.FrameBuffer) scr = (scr ^ px) * DiffTest.FnvPrime;
+            h[f] = $"{r:x8}:{scr:x8}";
+        }
+        return new("PM", -1, pm.ContentCrc, h, null);
     }
 
     static int Record(string file, string? list, string? set, int[] frames, Roots roots, int jobs)

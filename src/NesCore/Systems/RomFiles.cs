@@ -25,6 +25,8 @@ public static class RomFiles
     public static readonly string[] GameGearExtensions = { ".gg" };
     /// <summary>Virtual Boy game paks.</summary>
     public static readonly string[] VirtualBoyExtensions = { ".vb", ".vboy" };
+    /// <summary>Pokémon Mini game files.</summary>
+    public static readonly string[] PokemonMiniExtensions = { ".min" };
 
     /// <summary>The extensions of a system's ROMs (zip entries, file dialogs, netplay matching).</summary>
     public static IReadOnlyList<string> Extensions(ConsoleSystem system) => system switch
@@ -36,6 +38,7 @@ public static class RomFiles
         ConsoleSystem.MasterSystem => MasterSystemExtensions,
         ConsoleSystem.GameGear => GameGearExtensions,
         ConsoleSystem.VirtualBoy => VirtualBoyExtensions,
+        ConsoleSystem.PokemonMini => PokemonMiniExtensions,
         _ => NesExtensions,
     };
 
@@ -51,6 +54,7 @@ public static class RomFiles
         foreach (var e in MasterSystemExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.MasterSystem;
         foreach (var e in GameGearExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.GameGear;
         foreach (var e in VirtualBoyExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.VirtualBoy;
+        foreach (var e in PokemonMiniExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.PokemonMini;
         foreach (var e in NesExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Nes;
         return null;
     }

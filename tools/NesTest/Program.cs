@@ -30,6 +30,7 @@ using NesCore;
 //   NesTest z80test [--root <dir with testroms/>] [--only <file>] [--part ss|zex|zexdoc|zexall] [--max N] [--verbose]   (Z80: single-step JSON, ZEXDOC/ZEXALL)
 //   NesTest addontest [--part unit|st|bs|probe|trace] [--sets dir] [--st-bios f] [--bs-bios f] [--frames n] [--shots dir]   (Sufami Turbo / Satellaview)
 //   NesTest vbtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n] [--jobs n]; vbshot <rom|zip> <frames> <out.png> [--mode anaglyph|left|sbs|cross]   (Virtual Boy core)
+//   NesTest pmtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n] [--jobs n]   (Pokémon Mini core)
 //   NesTest smstest [--root <dir with testroms/>] [--part roms|state] [--shots dir]; smsshot <rom|zip> <frames> <out.png> [--model sg|sms|gg]   (Sega 8-bit core)
 //   NesTest coretest                                               (system-neutral services on a non-NES test core, CoreTest.cs)
 //   NesTest playstationtest                                        (DualShock 4 / DualSense reports, button names, motion to tilt)
@@ -140,6 +141,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "smsshot" => SmsTest.Shot(args),
     "vbtest" => VbTest.Run(args),
     "vbshot" => VbTest.Shot(args),
+    "pmtest" => PmTest.Run(args),
     "consolebench" => ConsoleBench.Run(args),
     "snesrun" => SnesTest.Boot(args),
     "snessweep" => SnesTest.Sweep(args),
