@@ -239,6 +239,7 @@ public sealed partial class MainForm : Form
         emu.DropDownItems.Add(BuildGbaMenu());
         emu.DropDownItems.Add(BuildSegaMenu());
         emu.DropDownItems.Add(BuildMegaDriveMenu());
+        emu.DropDownItems.Add(BuildPlatformsMenu()); // plugin platforms (MainForm.Plugins.cs)
         emu.DropDownOpening += (_, _) => { vsDip.Enabled = Host.Nes.Vs != null; UpdatePauseText(); };
 
         var view = new ToolStripMenuItem("&View");
@@ -349,6 +350,7 @@ public sealed partial class MainForm : Form
         disk.DropDownOpening += (_, _) => BuildDiskMenu(disk);
         var help = new ToolStripMenuItem("&Help");
         help.DropDownItems.Add(new ToolStripMenuItem("&Licences...", null, (_, _) => { using var f = new LicencesForm(); f.ShowDialog(this); }));
+        help.DropDownItems.Add(new ToolStripMenuItem("&Plugins...", null, (_, _) => ShowPlugins())); // MainForm.Plugins.cs
         _menu.Items.AddRange(new ToolStripItem[] { file, emu, NesOnly(disk), view, input, tools, BuildNetplayMenu(), NesOnly(dbg), help });
         RefreshInputTexts();
     }
@@ -483,6 +485,7 @@ public sealed partial class MainForm : Form
     {
         if (HandleDisplayKey(keyData)) return true;
         if (msg.Msg is 0x100 or 0x104 && HandleHotkeyKey(keyData)) return true; // WM_KEYDOWN / WM_SYSKEYDOWN
+        if (msg.Msg is 0x100 or 0x104 && HandlePlatformShortcut(keyData)) return true; // a plugin platform's command (MainForm.Plugins.cs)
         return base.ProcessCmdKey(ref msg, keyData);
     }
 
@@ -520,7 +523,7 @@ public sealed partial class MainForm : Form
     // ------------------------------------------------------------------ ROMs
     void OpenDialog()
     {
-        using var dlg = new OpenFileDialog { Filter = "Games (*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.zip|NES / Famicom Disk System (*.nes;*.unf;*.unif;*.fds;*.qd)|*.nes;*.unf;*.unif;*.fds;*.qd|Game Boy / Game Boy Color (*.gb;*.gbc)|*.gb;*.gbc|Super NES (*.sfc;*.smc;*.swc;*.fig)|*.sfc;*.smc;*.swc;*.fig|Game Boy Advance (*.gba;*.agb)|*.gba;*.agb|Master System / Game Gear / SG-1000 (*.sms;*.mk3;*.gg;*.sg;*.sc)|*.sms;*.mk3;*.gg;*.sg;*.sc|Mega Drive / Genesis (*.md;*.gen;*.smd;*.bin)|*.md;*.gen;*.smd;*.bin|NSF music (*.nsf;*.nsfe)|*.nsf;*.nsfe|All files (*.*)|*.*", Title = "Open ROM" };
+        using var dlg = new OpenFileDialog { Filter = WithPluginExtensions("Games (*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.zip|NES / Famicom Disk System (*.nes;*.unf;*.unif;*.fds;*.qd)|*.nes;*.unf;*.unif;*.fds;*.qd|Game Boy / Game Boy Color (*.gb;*.gbc)|*.gb;*.gbc|Super NES (*.sfc;*.smc;*.swc;*.fig)|*.sfc;*.smc;*.swc;*.fig|Game Boy Advance (*.gba;*.agb)|*.gba;*.agb|Master System / Game Gear / SG-1000 (*.sms;*.mk3;*.gg;*.sg;*.sc)|*.sms;*.mk3;*.gg;*.sg;*.sc|Mega Drive / Genesis (*.md;*.gen;*.smd;*.bin)|*.md;*.gen;*.smd;*.bin|NSF music (*.nsf;*.nsfe)|*.nsf;*.nsfe|All files (*.*)|*.*"), Title = "Open ROM" };
         if (dlg.ShowDialog(this) == DialogResult.OK) OpenRom(dlg.FileName);
     }
 

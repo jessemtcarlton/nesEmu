@@ -19,6 +19,7 @@ static partial class Program
         int npFrames = 600;
         double pacingSecs = 0;
         string? renderer = null, sync = null, hdr = null;
+        bool approvePlugins = false;
         for (int i = 0; i < args.Length; i++)
         {
             if (args[i] == "--selftest" && i + 1 < args.Length) selfTest = args[++i];
@@ -34,6 +35,7 @@ static partial class Program
             else if (args[i] == "--renderer" && i + 1 < args.Length) renderer = args[++i];
             else if (args[i] == "--sync" && i + 1 < args.Length) sync = args[++i];
             else if (args[i] == "--hdr" && i + 1 < args.Length) hdr = args[++i];
+            else if (args[i] == "--approve-plugins") approvePlugins = true; // test runs: load every plugin found without asking
             else if (!args[i].StartsWith("--", StringComparison.Ordinal)) rom ??= args[i];
         }
 
@@ -49,6 +51,7 @@ static partial class Program
         EmulatorHost.InitFds();
         NesCore.FdsBios.Choice = (NesCore.FdsBiosChoice)Math.Clamp(settings.FdsBios, 0, 2);
         GbaCore.GbaBiosFile.Mode = (GbaCore.GbaBiosMode)Math.Clamp(settings.GbaBios, 0, 2);
+        PluginStartup.Load(settings, selfTest != null || pacingSecs > 0, approvePlugins); // before the window: its menus and filters list the plugins' platforms
         using var host = new EmulatorHost();
         var form = new MainForm(host, settings);
         if (display != null) form.SetDisplayFromString(display);
@@ -1038,6 +1041,7 @@ static partial class Program
         if (GbaSelfTest(form, host, outDir, Shot) is int gbaFail and > 0) return gbaFail;
         if (SegaSelfTest(form, host, outDir, Shot) is int segaFail and > 0) return segaFail; // Program.Sega.cs
         if (MegaDriveSelfTest(form, host, outDir, Shot) is int mdFail and > 0) return mdFail; // Program.MegaDrive.cs
+        if (PluginSelfTest(form, host, outDir, Shot) is int pluginFail and > 0) return pluginFail; // Program.Plugins.cs
         if (SensorSelfTest(form, host, outDir) is int sensorFail and > 0) return sensorFail; // Program.GameBoySensors.cs
         Console.WriteLine($"selftest ok: frames={host.FramesRun} out={outDir}");
         form.Close();

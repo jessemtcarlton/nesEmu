@@ -87,7 +87,8 @@ public sealed partial class EmulatorHost
         {
             if (NesActive) return (Ppu.Width, Ppu.Height);
             var c = _core;
-            if (c.System != ConsoleSystem.SuperNes && c.System != ConsoleSystem.MegaDrive) return (c.FrameWidth, c.FrameHeight);
+            if (c.System != ConsoleSystem.SuperNes && c.System != ConsoleSystem.MegaDrive && !(c is PluginConsoleCore && (c.FrameWidth > Ppu.Width || c.FrameHeight > Ppu.Height)))
+                return (c.FrameWidth, c.FrameHeight);
             int h = c.FrameHeight;
             return (Ppu.Width, h > Ppu.Height ? h / 2 : h);
         }
@@ -123,7 +124,7 @@ public sealed partial class EmulatorHost
         FrontIdxValid = false;
         var c = _core;
         int w = c.FrameWidth, h = c.FrameHeight;
-        if (c.System == ConsoleSystem.SuperNes)
+        if (c.System == ConsoleSystem.SuperNes || (c is PluginConsoleCore && w == 512)) // a plugin's 512-wide picture as the Super NES's
         {
             var front = System.Runtime.InteropServices.MemoryMarshal.Cast<int, uint>(Front.AsSpan());
             FrontFrame.CopyHalf(c.FrameBuffer, w, h, front);
@@ -137,7 +138,7 @@ public sealed partial class EmulatorHost
             else HdValid = false;
             return;
         }
-        if (c.System == ConsoleSystem.MegaDrive)
+        if (c.System == ConsoleSystem.MegaDrive || (c is PluginConsoleCore && (w > Ppu.Width || h > Ppu.Height))) // and a 320-wide one as the Mega Drive's
         {
             // the front holds the picture at 256 wide (filters, thumbnails, recordings); a 320-wide or double-resolution one is
             // shown sharp through the HD path at its own resolution (320 texels across 256 front pixels)
@@ -173,6 +174,7 @@ public sealed partial class EmulatorHost
             return PortInput.FromFrame(frame);
         }
         if (SnesActive || MdActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags };
+        if (_core is PluginConsoleCore pc) return PluginFrame(pc.Platform, q);
         if (SmsActive)
         {
             q.BakeTurbo(Sms.FrameCount);
@@ -186,7 +188,7 @@ public sealed partial class EmulatorHost
     {
         if (NesActive) { Nes.ApplyInput(p); return; }
         // the callers pass frames ForCore has made; the Sega conversion (NES pad bits to the Sega pad's) must not run twice
-        var f = (SmsActive ? p : ForCore(p)).ToFrame();
+        var f = (SmsActive || PluginActive ? p : ForCore(p)).ToFrame();
         InputDisplay.NoteApplied(f); // the NES keeps its own (Nes.LastInput)
         _core.ApplyInput(f);
     }

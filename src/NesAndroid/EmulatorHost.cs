@@ -597,6 +597,11 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                     if (present) ConvertFrame(); // frameskip: skipped frames cost neither the conversion nor the Present
                 }
             }
+            catch (PluginFaultException ex)
+            {
+                StopFaultedPlugin(ex.Message); // a plugin platform failed: its game stops, the app carries on (EmulatorHost.Plugins.cs)
+                continue;
+            }
             catch (Exception ex)
             {
                 UserPaused = true;

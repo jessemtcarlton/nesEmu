@@ -14,6 +14,8 @@ writing code are in [STYLE.md](STYLE.md).
 | `src/SmsCore` | The Sega 8-bit core (`SmsCore.Sms`): SG-1000, Master System / Mark III and Game Gear as three models of one core (VDP, SN76489, YM2413, mappers). References `NesCore` and `Z80Core`. | ~2.3k lines |
 | `src/M68kCore` | A self-contained Motorola 68000 (`M68kCore.M68k` driven through `IM68kBus`: byte / word reads and writes, interrupt acknowledge, the RESET line), every instruction and addressing mode, exceptions with the group 0 frame, the prefetch queue, cycle counts with bus waits. No dependencies besides `NesCore`'s `[NonState]`; for the Mega Drive and, later, the 32X. Clean room: `docs/cleanroom/MDCORE.md`. | ~3k lines |
 | `src/MdCore` | The Mega Drive / Genesis core (`MdCore.Md`): VDP (line renderer, DMA, FIFO slots, HV counter), YM2612, the SN76489 from `SmsCore`, the Z80 subsystem, I/O with 3- / 6-button pads, cartridges (save RAM, serial EEPROM, the SSF2 mapper, .smd de-interleave). References `NesCore`, `M68kCore`, `Z80Core` and `SmsCore`. Its 68000 bus is a plain address decoder in `Md.cs` (cartridge below 400000h, system A00000h-A1FFFFh, VDP C00000h, RAM E00000h+), the place a 32X adapter will hook in. | ~4k lines |
+| `src/BeamRacer.Sdk` | The public contract for platform plugins (`IPlugin`, `IPlatform`, `IPlatformCore`, settings schema, input layout, controller drawing, frame painter). No dependencies, versioned by its assembly version. `NesCore` references it; plugins reference only it. See `docs/PLUGINS.md`. | ~1k lines |
+| `samples/SamplePlatform` | Glimmer, the sample plugin (built separately, not shipped): the worked example of `docs/PLUGINS.md`. | ~0.8k lines |
 | `tools/NesTest` | Headless test runner: one command per feature, test-ROM suites, baselines, fuzzer, tools (scoreboard, diff against Mesen). Links a few plain-C# front-end files (`Settings.cs`, `InputMap.cs`) to test them. | ~28k lines |
 
 Both front ends reference `NesCore` only. `NesTest` references `NesCore` and links individual front-end files that have no
@@ -189,6 +191,18 @@ Foundation source reader, opened on the first capture, closed on game change and
 `NesTest coretest` runs rewind, run-ahead, rollback netplay, movies, RAM search, achievement memory and pacing on `TestCore`, a
 small deterministic console that is not a NES, through the interface only, and the same checks on the real Game Boy core
 (`CoreTest.Gb.cs`: Game Boy and Game Boy Color, plus a netplay handshake between the two models that must be refused).
+
+### Platform plugins
+
+Platforms can also come from plugins (`docs/PLUGINS.md`): `NesCore.Systems.Platforms` is a registry of every platform, the
+built-in consoles (ids, names, extensions, library folders) and the plugins' (`PlatformEntry`). Built-in code keeps its
+`switch (ConsoleSystem)`; the registry answers in the `default` branches (file detection, library, names, display options and
+frames, input rows, the drawing, achievements, netplay and movie ids), so new built-in consoles drop in unchanged. A plugin's
+core (`BeamRacer.Sdk.IPlatformCore`) runs behind `PluginConsoleCore`, an `ICartridgeCore` / `IBiosCore` adapter that guards
+every call (an exception stops that game: `PluginFaultException`), adds the state header and resamples audio. Plugin platforms
+get `ConsoleSystem` values 128-250 at registration; anything stored or sent names them by id (byte 254 + id). The Windows app
+loads plugin DLLs at start-up (`PluginLoader.cs`, own `AssemblyLoadContext`, trust prompt); the Android app compiles them in
+(`src/NesAndroid/plugins`). `NesTest plugintest` checks the contract with the sample plugin.
 
 ### Dependency rules
 

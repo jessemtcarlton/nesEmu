@@ -35,6 +35,10 @@ public readonly record struct TvFrameLayout(bool Valid, IntRect Picture, IntRect
     /// portrait handheld in a landscape view, a wide one in a portrait view), so the picture can be larger.</summary>
     public bool CloseUp { get; init; }
 
+    /// <summary>A plugin platform's frame: the <see cref="Systems.ConsoleSystem"/> value of the platform whose painter draws it
+    /// (0 for the app's own frames), so two platforms' frames of the same size are not taken for each other.</summary>
+    public int Owner { get; init; }
+
     /// <summary>
     /// The slowdown indicator's square inside the screen: inset from the picture's corner so the curved CRT picture and the
     /// rounded glass do not hide it. <paramref name="size"/> is in game pixels, <paramref name="croppedH"/> the console pixels down the picture

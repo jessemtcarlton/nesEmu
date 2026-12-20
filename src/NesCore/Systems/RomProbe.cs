@@ -13,7 +13,7 @@ namespace NesCore.Systems;
 public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
 {
     /// <summary>Bytes of an entry looked at: the Game Boy header ends at 0x014F.</summary>
-    const int HeadBytes = 0x150;
+    static int HeadBytes => Math.Max(0x150, Platforms.ProbeBytesNeeded); // plugin platforms may ask for more (Platforms.MaxProbeBytes)
     /// <summary>Compressed bytes read to inflate <see cref="HeadBytes"/> (a stored or deflated header is far smaller).</summary>
     const int MaxCompressedHead = 8 << 10;
     /// <summary>Entries looked at before giving up, and the largest entry skipped to reach the next one.</summary>
@@ -59,7 +59,7 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
                 return OfZip(zip);
             }
             n += s.ReadAtLeast(head.AsSpan(n), head.Length - n, false);
-            var p = Classify(fileName, head.AsSpan(0, n));
+            var p = Classify(fileName, head.AsSpan(0, n), s.CanSeek ? s.Length : -1);
             return p.System == null ? ByName(fileName) : p; // unknown content: by the name (the NES loader reads headerless images)
         }
         catch (Exception e) when (e is IOException or InvalidDataException or NotSupportedException)
@@ -70,7 +70,7 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
 
     /// <summary>The system of a file called <paramref name="name"/> starting with <paramref name="head"/>; null system when neither
     /// says anything.</summary>
-    static RomProbe Classify(string name, ReadOnlySpan<byte> head)
+    static RomProbe Classify(string name, ReadOnlySpan<byte> head, long size)
     {
         var byName = RomFiles.SystemOfName(name);
         if (head.Length >= 16 && head[0] == 'N' && head[1] == 'E' && head[2] == 'S' && head[3] == 0x1A)
@@ -87,7 +87,7 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
         if (StartsWith(head, "FDS\x1A"u8) || StartsWith(head, "\x01*NINTENDO-HVC*"u8) || StartsWith(head, "NESM\x1A"u8)
             || StartsWith(head, "NSFE"u8) || StartsWith(head, "UNIF"u8))
             return new(ConsoleSystem.Nes, -1);
-        return new(null, -1);
+        return Platforms.Probe(head, name, size) is { } plugin ? new(plugin, -1) : new(null, -1);
     }
 
     static bool StartsWith(ReadOnlySpan<byte> s, ReadOnlySpan<byte> magic) => s.Length >= magic.Length && s[..magic.Length].SequenceEqual(magic);
@@ -127,7 +127,7 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
                     csize -= got;
                 }
                 else head = Inflate(s, method); // the entry's end is unknown: this is the last entry looked at
-                var p = Classify(name, head);
+                var p = Classify(name, head, BinaryPrimitives.ReadUInt32LittleEndian(lh[22..]) is var us and > 0 ? us : -1);
                 if (p.System != null) return p;
                 if (!sizeKnown) break;
             }
