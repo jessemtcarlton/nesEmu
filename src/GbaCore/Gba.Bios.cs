@@ -1,4 +1,3 @@
-using System.Numerics;
 using NesCore;
 
 namespace GbaCore;
@@ -76,19 +75,40 @@ public sealed partial class Gba
         // the memory functions can be interrupted (not when they write I/O registers, nor inside an interrupted one)
         bool slow = n is 0x0B or 0x0C or (>= 0x0E and <= 0x18) && _biosBusy == 0 && r[1] >> 24 != 4 && r[0] >> 24 != 4;
         long start = _now;
+        // the decompressors refuse a source in the BIOS region and write nothing (seen by running the console's BIOS;
+        // Super Mario Advance 3 asks for it): r0 moves past the header except for BitUnPack and Huffman
+        if (n is (>= 0x10 and <= 0x16) or 0x18 && r[0] < 0x4000)
+        {
+            if (n is not (0x10 or 0x13)) r[0] += 4;
+            if (n == 0x12) r[3] = 0;
+            else if (n is 0x14 or 0x15 or 0x16) r[3] = 0x170;
+            Idle(80);
+            return;
+        }
         switch (n)
         {
             case 0x00: SoftReset(); break;
-            case 0x01: RegisterRamReset(r[0]); break;
+            case 0x01:
+            {
+                uint flags = r[0] & 0xFF;
+                RegisterRamReset(flags);
+                // the registers the console's BIOS leaves (seen by running it): a pointer into the caller's stack, and
+                // the end of work RAM's clear
+                r[0] = flags == 0 ? 0 : (flags & 0x7F) == 0 ? 0x100u : c.GetBanked(Arm7.ModeSys, 13) - 0x20;
+                r[1] = (flags & 2) != 0 ? 0x03007E00u : 0x03000000u;
+                break;
+            }
             case 0x02: c.Halted = true; break;
             case 0x03: c.Halted = true; break; // Stop: treated as Halt
             case 0x04: IntrWait(r[0] != 0, (ushort)r[1]); break;
             case 0x05: r[0] = 1; r[1] = 1; IntrWait(true, 1); break;
             case 0x06: Div((int)r[0], (int)r[1]); break;
             case 0x07: Div((int)r[1], (int)r[0]); Idle(3); break;
-            case 0x08: r[0] = ISqrt(r[0]); Idle(900); break;
-            case 0x09: r[0] = ArcTan((short)r[0]); Idle(45); break;
-            case 0x0A: r[0] = ArcTan2((short)r[0], (short)r[1]); Idle(270); break;
+            // r1 / r3 as the console's BIOS leaves them where seen by running it; ArcTan's r3 is an internal value not
+            // reproduced
+            case 0x08: r[0] = r[1] = ISqrt(r[0]); Idle(900); break;
+            case 0x09: { int x = (short)r[0]; r[0] = ArcTan((short)r[0]); r[1] = (uint)-(x * x >> 14); Idle(45); break; }
+            case 0x0A: r[0] = ArcTan2((short)r[0], (short)r[1]); r[3] = 0x170; Idle(270); break;
             case 0x0B: (r[0], r[1]) = CpuSet(r[0], r[1], r[2]); Idle((int)(r[2] & 0x1FFFFF) * 8); break;
             case 0x0C: (r[0], r[1]) = CpuFastSet(r[0], r[1], r[2]); break;
             case 0x0D: r[0] = 0xBAAE187F; Idle(41000); break;
@@ -116,6 +136,14 @@ public sealed partial class Gba
                 for (uint i = 0; i < 36; i++) Write32(r[0] + i * 4, GbaBios.ReturnStub, i != 0);
                 break;
             default: break; // the BIOS sound driver and the undocumented functions: nothing
+        }
+        // r3 as the console's BIOS leaves it (seen by running it): games may read it
+        switch (n)
+        {
+            case 0x01 or 0x0B or 0x14 or 0x15 or 0x16 or 0x17: r[3] = 0x170; break;
+            case 0x04 or 0x05 or 0x10 or 0x11 or 0x12: r[3] = 0; break;
+            case 0x0D: r[3] = 0x4000; break;
+            case 0x0C: r[3] = _fastSetLast; break;
         }
         if (slow && _now > start) SpendInterruptible(start);
     }
@@ -355,8 +383,8 @@ public sealed partial class Gba
     static bool SourceInBios(uint src, uint bytes) => src < 0x4000 || src + bytes < 0x4000;
 
     /// <summary>
-    /// SWI 0Bh. The addresses are used as given: a misaligned source reads rotated, as the CPU's LDRH / LDR do (GBATEK "ARM
-    /// Unpredictable Things"), and stores align down. Returns what r0 / r1 hold on return (seen by running the original BIOS):
+    /// SWI 0Bh. Word copies align the addresses down; a misaligned halfword source reads rotated, as the CPU's LDRH does
+    /// (GBATEK "ARM Unpredictable Things"); both seen by running the original BIOS. Returns what r0 / r1 hold on return (seen by running the original BIOS):
     /// for words the source and destination after the last unit (fill: the source after its one read), for halfwords the
     /// addresses as given.
     /// </summary>
@@ -372,8 +400,7 @@ public sealed partial class Gba
         {
             if (!fill || i == 0)
             {
-                v = words ? BitOperations.RotateRight(Read32(src & ~3u, i != 0), (int)(src & 3) * 8)
-                    : Read16(src & ~1u, i != 0) >> (int)(src & 1) * 8;
+                v = words ? Read32(src & ~3u, i != 0) : Read16(src & ~1u, i != 0) >> (int)(src & 1) * 8;
                 src += unit;
             }
             if (words) Write32(dst & ~3u, v, i != 0);
@@ -383,22 +410,27 @@ public sealed partial class Gba
         return words ? (src, dst) : (src0, dst0);
     }
 
-    /// <summary>SWI 0Ch: words in blocks of 8 (the count rounded up). Returns the ends as CpuSet does (fill: the source unchanged).</summary>
+    /// <summary>SWI 0Ch: words in blocks of 8 (the count rounded up), addresses aligned down. Returns the ends as CpuSet
+    /// does, keeping the low bits given (fill: the source unchanged).</summary>
     (uint, uint) CpuFastSet(uint src, uint dst, uint ctl)
     {
         int count = (int)((ctl & 0x1FFFFF) + 7 & ~7u);
         bool fill = (ctl & 0x1000000) != 0;
-        src &= ~3u; dst &= ~3u;
-        if (SourceInBios(src, (uint)count * 4)) return (src, dst);
-        uint v = fill ? Read32(src, false) : 0;
+        _fastSetLast = Cpu.R[3];
+        if (SourceInBios(src & ~3u, (uint)count * 4)) return (src, dst);
+        uint v = fill ? Read32(src & ~3u, false) : 0;
         for (int i = 0; i < count; i++)
         {
-            if (!fill) { v = Read32(src, (i & 7) != 0); src += 4; }
-            Write32(dst, v, (i & 7) != 0);
+            if (!fill) { v = Read32(src & ~3u, (i & 7) != 0); src += 4; }
+            if ((i & 7) == 1) _fastSetLast = v;
+            Write32(dst & ~3u, v, (i & 7) != 0);
             dst += 4;
         }
         return (src, dst);
     }
+
+    /// <summary>The second word of the last block of 8 CpuFastSet stored (the fill value): the console's BIOS leaves it in r3.</summary>
+    [NonState] uint _fastSetLast;
 
     // ---------------------------------------------------------------- unpacking
 

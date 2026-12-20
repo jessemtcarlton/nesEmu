@@ -20,12 +20,11 @@ static partial class GbaTest
         return rom;
     }
 
-    sealed record SwiResult(uint R0, uint R1, uint R3, long Cycles, bool Done);
+    sealed record SwiResult(uint R0, uint R1, uint R2, uint R3, long Cycles, bool Done);
 
     /// <summary>Executes SWI <paramref name="n"/> (ARM) from IWRAM with the given registers; returns when it has returned.</summary>
-    static SwiResult CallSwi(Gba g, int n, uint r0, uint r1 = 0, uint r2 = 0, uint r3 = 0)
+    static SwiResult CallSwi(Gba g, int n, uint r0, uint r1 = 0, uint r2 = 0, uint r3 = 0, uint code = 0x03007000)
     {
-        const uint code = 0x03007000;
         g.Write32(code, 0xEF000000 | (uint)n << 16, false);
         g.Write32(code + 4, 0xEAFFFFFE, false); // B .
         var c = g.Cpu;
@@ -39,7 +38,7 @@ static partial class GbaTest
             g.StepInstruction();
             done = c.NextPc == code + 4 && c.Mode == Arm7.ModeSys;
         }
-        return new SwiResult(c.R[0], c.R[1], c.R[3], g.Cycles - start, done);
+        return new SwiResult(c.R[0], c.R[1], c.R[2], c.R[3], g.Cycles - start, done);
     }
 
     static Gba NewBiosGba(byte[]? bios, byte[] plain)
@@ -236,7 +235,7 @@ static partial class GbaTest
         var notes = new List<string>();
         long cyclesA = 0, cyclesB = 0;
         var perName = new Dictionary<string, (long A, long B, int N, int Diff)>();
-        void Cmp(string name, int swi, uint r0, uint r1 = 0, uint r2 = 0, uint r3 = 0, uint memAt = 0, int memLen = 0)
+        void Cmp(string name, int swi, uint r0, uint r1 = 0, uint r2 = 0, uint r3 = 0xA5A50000, uint memAt = 0, int memLen = 0)
         {
             var ra = CallSwi(a, swi, r0, r1, r2, r3);
             var rb = CallSwi(b, swi, r0, r1, r2, r3);
@@ -245,7 +244,14 @@ static partial class GbaTest
             // the documented results: r0 (and r1, r3 for Div), or the memory written; other registers are scratch
             bool same = ra.Done == rb.Done && (memLen > 0 ? ReadBytes(a, memAt, memLen).SequenceEqual(ReadBytes(b, memAt, memLen))
                 : ra.R0 == rb.R0 && (swi != 6 || (ra.R1 == rb.R1 && ra.R3 == rb.R3)));
-            // memory functions leave r0 / r1 at the end of the source / destination (games use that); r3 is scratch
+            // r2 / r3 on return (games may read what the functions leave)
+            if (swi != 0x1F && (ra.R2 != rb.R2 || (swi != 8 && swi != 9 && ra.R3 != rb.R3) || (swi == 8 && ra.R1 != rb.R1)))
+            {
+                regDiff++;
+                if (regNotes.Count(x => x.StartsWith(name + " r2", StringComparison.Ordinal)) < 2)
+                    regNotes.Add($"{name} r2/r3: built-in {ra.R2:X8} {ra.R3:X8} / original {rb.R2:X8} {rb.R3:X8} (r3 in {r3:X})");
+            }
+            // memory functions leave r0 / r1 at the end of the source / destination (games use that)
             if (memLen > 0 && (ra.R0 != rb.R0 || ra.R1 != rb.R1))
             {
                 regDiff++;
@@ -291,17 +297,20 @@ static partial class GbaTest
         })
         {
             WriteBytes(a, 0x02010000, packed); WriteBytes(b, 0x02010000, packed);
-            Cmp(name, swi, 0x02010000, dst, 0, 0, dst, plain.Length);
+            Cmp(name, swi, 0x02010000, dst, 0, 0xA5A50000, dst, plain.Length);
         }
         var cs = new byte[512]; rng.NextBytes(cs);
         WriteBytes(a, 0x02000000, cs); WriteBytes(b, 0x02000000, cs);
-        Cmp("CpuSet", 0x0B, 0x02000000, 0x02001000, 128 | 1u << 26, 0, 0x02001000, 512);
-        Cmp("CpuFastSet", 0x0C, 0x02000000, 0x02002000, 128, 0, 0x02002000, 512);
-        Cmp("CpuSet16", 0x0B, 0x02000001, 0x02004003, 77, 0, 0x02004000, 160);
-        Cmp("CpuSetFill", 0x0B, 0x02000000, 0x02005000, 50 | 1u << 26 | 1u << 24, 0, 0x02005000, 200);
-        Cmp("CpuSetFill16", 0x0B, 0x02000002, 0x02005400, 33 | 1u << 24, 0, 0x02005400, 70);
-        Cmp("CpuFastSet13", 0x0C, 0x02000000, 0x02006000, 13, 0, 0x02006000, 64);
-        Cmp("CpuFastSetFill", 0x0C, 0x02000004, 0x02006400, 20 | 1u << 24, 0, 0x02006400, 96);
+        Cmp("CpuSet", 0x0B, 0x02000000, 0x02001000, 128 | 1u << 26, 0xA5A50000, 0x02001000, 512);
+        Cmp("CpuFastSet", 0x0C, 0x02000000, 0x02002000, 128, 0xA5A50000, 0x02002000, 512);
+        Cmp("CpuSet16", 0x0B, 0x02000001, 0x02004003, 77, 0xA5A50000, 0x02004000, 160);
+        Cmp("CpuSet32odd", 0x0B, 0x02000003, 0x02004802, 20 | 1u << 26, 0xA5A50000, 0x02004800, 88);
+        Cmp("CpuSetFill32odd", 0x0B, 0x02000005, 0x02004902, 6 | 1u << 26 | 1u << 24, 0xA5A50000, 0x02004900, 32);
+        Cmp("CpuFastSetOdd", 0x0C, 0x02000006, 0x02004A03, 8, 0xA5A50000, 0x02004A00, 40);
+        Cmp("CpuSetFill", 0x0B, 0x02000000, 0x02005000, 50 | 1u << 26 | 1u << 24, 0xA5A50000, 0x02005000, 200);
+        Cmp("CpuSetFill16", 0x0B, 0x02000002, 0x02005400, 33 | 1u << 24, 0xA5A50000, 0x02005400, 70);
+        Cmp("CpuFastSet13", 0x0C, 0x02000000, 0x02006000, 13, 0xA5A50000, 0x02006000, 64);
+        Cmp("CpuFastSetFill", 0x0C, 0x02000004, 0x02006400, 20 | 1u << 24, 0xA5A50000, 0x02006400, 96);
         var bgs = new byte[40];
         for (int i = 0; i < 2; i++)
         {
@@ -311,15 +320,34 @@ static partial class GbaTest
             BitConverter.GetBytes((ushort)rng.Next(0, 0x10000)).CopyTo(bgs, i * 20 + 16);
         }
         WriteBytes(a, 0x02010000, bgs); WriteBytes(b, 0x02010000, bgs);
-        Cmp("BgAffineSet", 0x0E, 0x02010000, 0x02007000, 2, 0, 0x02007000, 32);
+        Cmp("BgAffineSet", 0x0E, 0x02010000, 0x02007000, 2, 0xA5A50000, 0x02007000, 32);
         WriteBytes(a, 0x02010100, [8, 0, 1, 4, 3, 0, 0, 0]); WriteBytes(b, 0x02010100, [8, 0, 1, 4, 3, 0, 0, 0]);
-        Cmp("BitUnPack", 0x10, 0x02000000, 0x02007400, 0x02010100, 0, 0x02007400, 32);
-        Cmp("CpuSetBios", 0x0B, 0x00000100, 0x02003000, 16 | 1u << 26, 0, 0x02003000, 64);
+        Cmp("BitUnPack", 0x10, 0x02000000, 0x02007400, 0x02010100, 0xA5A50000, 0x02007400, 32);
+        // decompression from the BIOS region (Super Mario Advance 3 does it): refused
+        foreach (int fn in new[] { 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x18 })
+            foreach (uint at in new uint[] { 0, 0x1C0, 0x3FFC })
+                Cmp($"FromBios{fn:X2}", fn, at, 0x02007800, fn == 0x10 ? 0x02010100u : 0, 0xA5A50000, 0x02007800, 64);
+        Cmp("CpuSetBios", 0x0B, 0x00000100, 0x02003000, 16 | 1u << 26, 0xA5A50000, 0x02003000, 64);
         Cmp("GetBiosChecksum", 0x0D, 0);
         Console.WriteLine($"   A/B against the original BIOS: {calls} calls, {valueDiff} with different results; cycles built-in {cyclesA}, original {cyclesB}");
         foreach (var (n, v) in perName)
             Console.WriteLine($"      {n,-16} {v.N,4} calls, {v.Diff,4} differ; cycles per call built-in {v.A / v.N,6}, original {v.B / v.N,6}");
-        Console.WriteLine($"   end pointers left in r0 / r1 by the memory functions: {(regDiff == 0 ? "all the same" : regDiff + " differ")}");
+        // RegisterRamReset: the registers it leaves (called from memory it does not clear)
+        foreach (uint flags in new uint[] { 0x00, 0x01, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x02, 0x03, 0x1D, 0xE0 })
+        {
+            uint at = (flags & 2) != 0 ? 0x02030000u : 0x03007000u;
+            if ((flags & 3) == 3) at = 0x0E000000; // never happens: skip below
+            if ((flags & 3) == 3) continue;
+            var ra = CallSwi(a, 1, flags, 0x11111111, 0x22222222, 0x33333333, at);
+            var rb = CallSwi(b, 1, flags, 0x11111111, 0x22222222, 0x33333333, at);
+            calls++;
+            if (ra.R0 != rb.R0 || ra.R1 != rb.R1 || ra.R3 != rb.R3 || ra.Done != rb.Done)
+            {
+                regDiff++;
+                regNotes.Add($"RegisterRamReset({flags:X2}): built-in r0 {ra.R0:X8} r1 {ra.R1:X8} r3 {ra.R3:X8} / original r0 {rb.R0:X8} r1 {rb.R1:X8} r2 {rb.R2:X8} r3 {rb.R3:X8}{(rb.Done ? "" : " (did not return)")}");
+            }
+        }
+        Console.WriteLine($"   registers left by the functions (r0 / r1 end pointers, r2, r3): {(regDiff == 0 ? "all the same" : regDiff + " differ")}");
         // interrupts during the functions: a timer IRQ every 1024 cycles, counted by a handler in IWRAM
         var ia = IrqsDuringSwis(NewBiosGba(null, plain));
         var ib = IrqsDuringSwis(NewBiosGba(img, plain));

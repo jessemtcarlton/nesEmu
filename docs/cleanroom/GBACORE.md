@@ -61,8 +61,16 @@ cases the BIOS may allow interrupts to be executed from inside of the SWI proced
 the original BIOS with a timer interrupt every 1024 cycles: all of these, not Div, Sqrt or GetBiosChecksum). Without this a
 game whose sound mixer runs in an interrupt (The Muppets: On with the Show!) missed a frame during a long decompression and
 crashed. Like the console's, these functions return with r0 / r1 at the end of the source and destination (CpuSet in
-halfword mode: unchanged; CpuFastSet fill: the source unchanged), and CpuSet reads a misaligned source rotated as the CPU's
-LDR / LDRH do; games use both.
+halfword mode: unchanged; CpuFastSet fill: the source unchanged), word copies align the addresses down (Super Mario Advance
+3 copies a routine from an odd THUMB address), and a halfword CpuSet reads a misaligned source rotated as the CPU's LDRH does.
+
+Games also read registers the functions leave behind, so the built-in BIOS leaves those seen by running the original:
+RegisterRamReset leaves r0 pointing 20h below the caller's stack and r1 at the end of the IWRAM clear; CpuFastSet leaves
+r3 holding the second word of the last block of eight; ArcTan2, CpuSet, RL and the Diff filters leave r3 = 170h,
+IntrWait, BitUnPack and LZ77 r3 = 0; Sqrt leaves the result in r1 too; ArcTan leaves r1 = -(x*x >> 14). The
+decompressors refuse a source in the BIOS region and write nothing, moving r0 past the header except for BitUnPack and
+Huffman. Super Mario Advance 3 decompresses "from address 0"; with our image's own bytes there it overwrote its
+graphics.
 
 The console starts in the state GBATEK describes for the hand-over to the cartridge (system mode, the three stack pointers,
 PC = 08000000h, POSTFLG = 1, SOUNDBIAS = 200h); the boot intro is not shown. Reads of the BIOS area from outside it return
@@ -73,13 +81,13 @@ Approximations of the built-in BIOS: ArcTan and ArcTan2 are exact (the BIOS uses
 about half the cases); MidiKey2Freq is exact (the BIOS differs by up to about 0.04 %); the sine table can differ by one in the
 last bit; Div by zero returns (the BIOS hangs); SoundBias sets the level at once; Stop is treated as Halt; the BIOS's own sound
 driver (SWI 1Ah-1Eh, 20h-24h, 28h, 29h) does nothing, SoundGetJumpList returns pointers to a return stub; MultiBoot fails; the
-other scratch values the BIOS leaves in registers (r3, intermediate results) are not reproduced; the time each function takes is a
+other scratch values the BIOS leaves in registers (ArcTan's r3, Huffman's, Diff16's and BgAffineSet's r3) are not reproduced; the time each function takes is a
 fixed or per-byte cost measured as below; the memory functions' results appear at once while their time is then spent.
 GetBiosChecksum returns the documented value.
 
 A user's own copy of the BIOS (gba_bios.bin, 16 KiB) can be used instead (`GbaBiosFile`: Auto / BuiltIn / Original, found as
 the FDS BIOS is). It was used only as a black box: the test ROMs were run on it, and `gbatest --part bios --bios <file>` calls
-the same functions with the same inputs on both BIOSes and compares the results, the end pointers left in r0 / r1, whether
+the same functions with the same inputs on both BIOSes and compares the results, the registers left behind, whether
 interrupts are serviced during the call, and the cycle counts. The cycle costs in `Gba.Bios.cs` are those measured
 averages. Its code was never read or printed.
 
