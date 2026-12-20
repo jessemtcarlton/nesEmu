@@ -5001,7 +5001,11 @@
       "3000": "807669d1:11b7ebc5"
     },
     "set:Nintendo - Game Boy/Pocket Camera (Japan) (Rev 1) (SGB Enhanced).zip": {
-      "error": "InvalidDataException: Unsupported Game Boy cartridge type 0xFC"
+      "system": "GB",
+      "crc": "73e8ef96",
+      "600": "c0e08aa2:3f944fe6",
+      "1800": "91c45599:0be6c990",
+      "3000": "234a5a4e:0be6c990"
     },
     "set:Nintendo - Game Boy/Pocket Densha (Japan) (SGB Enhanced).zip": {
       "system": "GB",

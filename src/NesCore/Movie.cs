@@ -71,7 +71,7 @@ public sealed partial class Movie
         using (var w = new BinaryWriter(ms, Encoding.UTF8, true))
         {
             bool v2 = Lag.Count > 0 || Markers.Count > 0 || Branches.Count > 0 || CpuRevision != CpuRevision.Auto || PpuRevision != PpuRevision.Auto
-                || System != ConsoleSystem.Nes;
+                || System != ConsoleSystem.Nes || Pictures.Count > 0;
             w.Write(Encoding.ASCII.GetBytes("NMOV"));
             w.Write((ushort)(v2 ? Version2 : Version));
             w.Write(RomCrc);
@@ -113,6 +113,7 @@ public sealed partial class Movie
         if (CpuRevision != CpuRevision.Auto || PpuRevision != PpuRevision.Auto)
             blocks.Add(("console", new[] { (byte)CpuRevision, (byte)PpuRevision }));
         if (System != ConsoleSystem.Nes) blocks.Add(("system", new[] { (byte)System }));
+        if (PicturesBlock() is { } pictures) blocks.Add(("pictures", pictures));
         if (Markers.Count > 0)
         {
             var m = new MemoryStream();
@@ -168,6 +169,9 @@ public sealed partial class Movie
                     break;
                 case "system":
                     if (len >= 1) System = (ConsoleSystem)data[0];
+                    break;
+                case "pictures":
+                    ReadPictures(data);
                     break;
                 case "markers":
                 {
@@ -575,6 +579,7 @@ public sealed class MovieSession
         if (Mode == MovieMode.Playing && ReadOnly) { Frame = f; return; }
         Movie!.Frames.RemoveRange(f, Movie.Frames.Count - f);
         Movie.TrimLag(f);
+        Movie.TrimPictures(f);
         foreach (var k in Movie.Markers.Keys.Where(k => k >= f).ToList()) Movie.Markers.Remove(k);
         Movie.Rerecords++;
         Frame = f;

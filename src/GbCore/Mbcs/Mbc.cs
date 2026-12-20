@@ -18,6 +18,8 @@ public abstract class Mbc
     /// first boot, and stays deterministic for movies and baselines.</summary>
     public byte[] Ram;
     [NonState] public readonly bool HasBattery;
+    /// <summary>The cartridge counts the console's clock (<see cref="MCycle"/> is called every M-cycle): MBC3's clock, the camera.</summary>
+    [NonState] internal bool Clocked;
     /// <summary>ROM offset of the bank seen at 0x0000-0x3FFF and at 0x4000-0x7FFF.</summary>
     protected int Bank0Offset, BankXOffset;
     /// <summary>RAM offset of the bank seen at 0xA000-0xBFFF (only meaningful while <see cref="RamEnabled"/>).</summary>
@@ -47,6 +49,8 @@ public abstract class Mbc
             GbMapperKind.Mbc3 => new Mbc3(padded, header.RamSize, header.HasBattery, header.HasRtc),
             GbMapperKind.Mbc5 => new Mbc5(padded, header.RamSize, header.HasBattery, header.HasRumble),
             GbMapperKind.HuC1 => new HuC1(padded, header.RamSize, header.HasBattery),
+            GbMapperKind.Mbc7 => new Mbc7(padded, header.HasBattery),
+            GbMapperKind.Camera => new PocketCamera(padded, header.RamSize, header.HasBattery),
             _ => new RomOnly(padded, header.RamSize, header.HasBattery),
         };
     }
@@ -103,6 +107,10 @@ public abstract class Mbc
         BankXOffset = (1 & RomBankMask) * 0x4000;
         RamOffset = 0;
     }
+
+    /// <summary>One M-cycle of the console (only when <see cref="Clocked"/>): <paramref name="dots"/> 4.194304 MHz clocks, 4 at
+    /// normal speed and 2 at double speed; the cartridge's PHI clock ticks once either way.</summary>
+    public virtual void MCycle(int dots) { }
 
     /// <summary>Called once per second of emulated time (RTC carts).</summary>
     public virtual void ClockSecond() { }

@@ -3,7 +3,7 @@ using System.Text;
 namespace GbCore;
 
 /// <summary>Cartridge hardware named by the header's type byte (0x0147, Pan Docs "The Cartridge Header").</summary>
-public enum GbMapperKind : byte { RomOnly, Mbc1, Mbc2, Mbc3, Mbc5, HuC1 }
+public enum GbMapperKind : byte { RomOnly, Mbc1, Mbc2, Mbc3, Mbc5, HuC1, Mbc7, Camera }
 
 /// <summary>
 /// The cartridge header at 0x0100-0x014F (Pan Docs "The Cartridge Header"): title, CGB flag, cartridge type, ROM and RAM
@@ -69,12 +69,16 @@ public sealed class GbCartridgeHeader
             0x1C => (GbMapperKind.Mbc5, false, false, false, true),
             0x1D => (GbMapperKind.Mbc5, true, false, false, true),
             0x1E => (GbMapperKind.Mbc5, true, true, false, true),
+            0x22 => (GbMapperKind.Mbc7, true, true, false, false), // MBC7+SENSOR+RUMBLE+RAM+BATTERY: the RAM is a 256-byte EEPROM
+            0xFC => (GbMapperKind.Camera, true, true, false, false),
             0xFF => (GbMapperKind.HuC1, true, true, false, false),
             _ => throw new InvalidDataException($"Unsupported Game Boy cartridge type 0x{type:X2}"),
         };
         int ramSize = rom[0x149] switch { 0x02 => 8 << 10, 0x03 => 32 << 10, 0x04 => 128 << 10, 0x05 => 64 << 10, _ => 0 };
         if (!ram || mapper == GbMapperKind.Mbc2) ramSize = 0;
         else if (ramSize == 0 && rom[0x149] == 0x01) ramSize = 2 << 10; // homebrew tag (Pan Docs: "unused"); give them a bank
+        if (mapper == GbMapperKind.Mbc7) ramSize = 256;
+        if (mapper == GbMapperKind.Camera) ramSize = 128 << 10; // the camera's RAM chip, whatever the header says
         byte hc = 0;
         for (int i = 0x134; i <= 0x14C; i++) hc = (byte)(hc - rom[i] - 1);
         ushort gc = 0;

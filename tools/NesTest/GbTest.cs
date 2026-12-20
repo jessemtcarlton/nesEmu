@@ -73,6 +73,8 @@ static class GbTest
         foreach (var f in new[] { Path.Combine(acid, "cgb-acid2.gbc"), Path.Combine(B("cpu_instrs"), "cpu_instrs", "cpu_instrs.gb"), Path.Combine(B("dmg_sound"), "dmg_sound", "dmg_sound.gb") })
             if (File.Exists(f) && (only == null || "state".Contains(only, StringComparison.OrdinalIgnoreCase))) { extra.Add(StateRoundTrip(f)); extra.Add(Determinism(f)); }
         if (only == null || "mbc".Contains(only, StringComparison.OrdinalIgnoreCase)) extra.AddRange(MbcChecks());
+        if (only == null || "camera tilt".Contains(only, StringComparison.OrdinalIgnoreCase))
+            extra.AddRange(GbSensorTest.Checks().Select(c => new Result("camera and tilt", c.Name, c.Ok, c.Detail)));
 
         int failed = 0;
         foreach (var g in results.Concat(extra).GroupBy(r => r.Suite))

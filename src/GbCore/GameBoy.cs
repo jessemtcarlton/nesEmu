@@ -108,6 +108,7 @@ public sealed partial class GameBoy
         _header = header;
         _romCrc = Crc32(rom);
         Cart = cart;
+        if (cart is PocketCamera cam) cam.Source = _cameraSource;
         _bootRom = bootRom;
         _cgbHardware = bootRom != null ? bootRom.Length == 0x900 : RequestedModel switch
         {
@@ -169,7 +170,7 @@ public sealed partial class GameBoy
         int dots = _doubleSpeed ? 2 : 4;
         Ppu.Step(dots);
         Apu.Step(dots);
-        if (Cart is Mbc3 rtc) rtc.AddClocks(dots);
+        if (Cart!.Clocked) Cart.MCycle(dots);
         _dotsSinceFrame += dots;
     }
 

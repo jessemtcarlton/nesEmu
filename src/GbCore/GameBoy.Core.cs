@@ -1,5 +1,6 @@
 using GbCore.Mbcs;
 using NesCore;
+using NesCore.Sensors;
 using NesCore.Systems;
 
 namespace GbCore;
@@ -9,9 +10,33 @@ namespace GbCore;
 /// so the NES pad-1 bindings and <see cref="PortInput.Pad1"/> carry over) and the reset / power flags at byte 11 with the NES's
 /// bit values. A NES <see cref="PortInput"/> serialised with <see cref="PortInput.ToFrame"/> is therefore a valid Game Boy frame
 /// (its other bytes are ignored). One console, one player: in netplay only the host's buttons reach it (there is no link cable).
+/// Bytes 1-4 carry a tilt cartridge's accelerometer input (<see cref="TiltReading"/>: X then Y, signed 16-bit little-endian
+/// counts of 1/4096 g), zero (level) for every other game; the host's whole frame is what netplay sends, so the tilt travels too.
 /// </summary>
 public sealed class GbInputLayout : InputLayout
 {
+    /// <summary>Byte of the frame where the tilt (X, then Y) starts.</summary>
+    public const int TiltOffset = 1;
+
+    /// <summary>Puts a tilt into a frame.</summary>
+    public static void SetTilt(ref InputFrame frame, TiltReading tilt)
+    {
+        short x = TiltReading.Encode(tilt.X), y = TiltReading.Encode(tilt.Y);
+        frame[TiltOffset] = (byte)x; frame[TiltOffset + 1] = (byte)(x >> 8);
+        frame[TiltOffset + 2] = (byte)y; frame[TiltOffset + 3] = (byte)(y >> 8);
+    }
+
+    /// <summary>The tilt a frame carries, in input counts (1/4096 g).</summary>
+    public static (short X, short Y) TiltCounts(in InputFrame frame) =>
+        ((short)(frame[TiltOffset] | frame[TiltOffset + 1] << 8), (short)(frame[TiltOffset + 2] | frame[TiltOffset + 3] << 8));
+
+    /// <summary>The tilt a frame carries, in g.</summary>
+    public static TiltReading GetTilt(in InputFrame frame)
+    {
+        var (x, y) = TiltCounts(frame);
+        return new TiltReading(TiltReading.Decode(x), TiltReading.Decode(y));
+    }
+
     static readonly string[] Buttons = ["A", "B", "Select", "Start", "Up", "Down", "Left", "Right"];
 
     /// <summary>The one instance.</summary>
@@ -53,11 +78,31 @@ public sealed partial class GameBoy : IConsoleCore
     InputLayout IConsoleCore.Input => GbInputLayout.Instance;
 
     /// <summary>Applies one frame of input: a reset or power flag power-cycles first (the Game Boy has no reset button), then the
-    /// buttons of byte 0.</summary>
+    /// buttons of byte 0 and, for a tilt cartridge, the accelerometer of bytes 1-4.</summary>
     public void ApplyInput(in InputFrame frame)
     {
         if ((frame[11] & (PortInput.FlagReset | PortInput.FlagPower)) != 0) PowerOn();
         SetButtons(frame[0]);
+        if (Cart is Mbc7 tilt)
+        {
+            var (x, y) = GbInputLayout.TiltCounts(frame);
+            tilt.SetTilt(x, y);
+        }
+    }
+
+    /// <summary>The cartridge has a camera (the Game Boy Camera / Pocket Camera).</summary>
+    public bool HasCamera => Cart is PocketCamera;
+    /// <summary>The cartridge has an accelerometer (MBC7: Kirby Tilt 'n' Tumble, Command Master).</summary>
+    public bool HasTilt => Cart is Mbc7;
+
+    [NonState] ICameraSource? _cameraSource;
+
+    /// <summary>Where a camera cartridge's pictures come from (null = the test pattern). Called on the emulation thread when the
+    /// game starts a capture.</summary>
+    public ICameraSource? CameraSource
+    {
+        get => _cameraSource;
+        set { _cameraSource = value; if (Cart is PocketCamera cam) cam.Source = value; }
     }
 
     uint IConsoleCore.GetPortButtons(int port) => port == 0 ? Buttons : 0u;
