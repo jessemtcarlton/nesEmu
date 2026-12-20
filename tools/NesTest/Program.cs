@@ -32,6 +32,9 @@ using NesCore;
 //   NesTest z80test [--root <dir with testroms/>] [--only <file>] [--part ss|zex|zexdoc|zexall] [--max N] [--verbose]   (Z80: single-step JSON, ZEXDOC/ZEXALL)
 //   NesTest ym2612test   (Mega Drive FM chip alone: pitch, scale, DAC, timers, busy, release, spam, state, speed)
 //   NesTest m68ktest [--root <dir with testroms/>] [--only <file>] [--max N] [--jobs N] [--show N] [--verbose]   (68000: SingleStepTests 680x0 JSON)
+//   NesTest marstest <rom> [--frames N] [--trace] [--shot <png>] [--input]   (one 32X game: SH-2 / 68000 state, timing, MarsTest.cs)
+//   NesTest marsboot [build]   (the built-in 32X boot programs: committed bytes = assembled sources, MarsBootTest.cs)
+//   NesTest sh2test [--root <dir with testroms/>] [--only <file>|extra] [--max N] [--show N] [--bench]   (SH-2: SH-4 single-step data + hand-written, Sh2Test.cs)
 //   NesTest mdtest [--part units|roms|state|audio] [--sets <ROM-set root>] [--shots dir]; mdshot <rom|zip> <frames> <out.png>; mdbench <rom|zip>... [--frames N]   (Mega Drive core)
 //   NesTest smstest [--root <dir with testroms/>] [--part roms|state] [--shots dir]; smsshot <rom|zip> <frames> <out.png> [--model sg|sms|gg]   (Sega 8-bit core)
 //   NesTest coretest                                               (system-neutral services on a non-NES test core, CoreTest.cs)
@@ -142,6 +145,9 @@ return args.Length == 0 ? Usage() : args[0] switch
     "z80test" => Z80Test.Run(args),
     "ym2612test" => Ym2612Test.Run(args),
     "m68ktest" => M68kTest.Run(args),
+    "sh2test" => Sh2Test.Run(args),
+    "marsboot" => MarsBootTest.Run(args),
+    "marstest" => MarsTest.Run(args),
     "mdtest" => MdTest.Run(args),
     "mdshot" => MdTest.Shot(args),
     "mdbench" => MdTest.Bench(args),

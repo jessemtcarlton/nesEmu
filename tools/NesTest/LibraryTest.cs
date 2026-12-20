@@ -293,7 +293,8 @@ static class LibraryTest
     static void CachedScan()
     {
         Eq("hint mega drive", RomIndex.FolderHint("Sega - Mega Drive - Genesis"), new RomIndex.FolderInfo(false, ConsoleSystem.MegaDrive));
-        Eq("hint skip 32x", RomIndex.FolderHint("Sega - 32X").Skip, true);
+        Eq("hint 32x", RomIndex.FolderHint("Sega - 32X"), new RomIndex.FolderInfo(false, ConsoleSystem.Sega32X));
+        Eq("hint skip n64", RomIndex.FolderHint("Nintendo - Nintendo 64").Skip, true);
         Eq("hint gba", RomIndex.FolderHint("Nintendo - Game Boy Advance"), new RomIndex.FolderInfo(false, ConsoleSystem.GameBoyAdvance));
         Eq("hint snes", RomIndex.FolderHint("Nintendo - Super Nintendo Entertainment System"), new RomIndex.FolderInfo(false, ConsoleSystem.SuperNes));
         Eq("hint skip virtual boy", RomIndex.FolderHint("Nintendo - Virtual Boy").Skip, true);
@@ -313,11 +314,11 @@ static class LibraryTest
         try
         {
             if (Directory.Exists(dir)) Directory.Delete(dir, true);
-            Directory.CreateDirectory(Path.Combine(dir, "Sega - 32X"));
+            Directory.CreateDirectory(Path.Combine(dir, "Nintendo - Nintendo 64"));
             Directory.CreateDirectory(Path.Combine(dir, "Nintendo - Game Boy"));
             for (int i = 0; i < 40; i++)
                 File.WriteAllBytes(Path.Combine(dir, "Nintendo - Game Boy", $"Game {i:00} (USA).zip"), Zip(true, false, ($"Game {i:00} (USA).gb", FakeGb(0))));
-            File.WriteAllBytes(Path.Combine(dir, "Sega - 32X", "Sonic (World).zip"), Zip(true, false, ("Sonic (World).32x", new byte[0x400])));
+            File.WriteAllBytes(Path.Combine(dir, "Nintendo - Nintendo 64", "Mario (World).zip"), Zip(true, false, ("Mario (World).z64", new byte[0x400])));
             File.WriteAllBytes(Path.Combine(dir, "Sonic 2 (World).zip"), Zip(true, false, ("Sonic 2 (World).md", new byte[0x400])));
             File.WriteAllBytes(Path.Combine(dir, "Kirby (USA).zip"), Zip(true, false, ("Kirby (USA).nes", FakeNes(4))));
 
@@ -329,7 +330,7 @@ static class LibraryTest
             var cache = ScanCache.Load(cacheFile, dir);
             var idx = RomIndex.Scan(dir, cache, p => { added.AddRange(p.Added); reports.Add(new RomIndex.ScanProgress { Scanned = p.Scanned, Total = p.Total, Games = p.Games, Opened = p.Opened, Done = p.Done }); },
                 CancellationToken.None);
-            Eq("cache scan count (32X folder skipped, the Mega Drive zip listed)", idx.Entries.Count, 42);
+            Eq("cache scan count (N64 folder skipped, the Mega Drive zip listed)", idx.Entries.Count, 42);
             Check("cache scan: the Mega Drive game by its .md name, no NES default", idx.Entries.Where(e => e.Title.StartsWith("Sonic", StringComparison.Ordinal)).Select(e => e.System).SequenceEqual([ConsoleSystem.MegaDrive]));
             Eq("cache scan opened every file once", reports[^1].Opened, 42);
             Eq("cache scan total", reports[^1].Total, 42);

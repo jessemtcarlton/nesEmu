@@ -84,7 +84,7 @@ static class Baseline
             var sys = RomFiles.Detect(path);
             if (RomFiles.IsGameBoy(sys)) return HashGb(path, frames);
             if (RomFiles.IsSega8(sys)) return HashSms(path, sys, frames);
-            if (sys == ConsoleSystem.MegaDrive) return HashMd(path, frames);
+            if (RomFiles.IsMegaDriveFamily(sys)) return HashMd(path, frames);
             int n = frames.Max();
             var input = new byte[n + 2];
             for (int f = 0; f < input.Length; f++) input[f] = DiffTest.DefaultInput(f);
@@ -175,7 +175,7 @@ static class Baseline
             for (int i = 0; i < md.FrameWidth * md.FrameHeight; i++) scr = (scr ^ md.FrameBuffer[i]) * DiffTest.FnvPrime;
             h[f] = $"{r:x8}:{scr:x8}";
         }
-        return new("MD", -1, md.ContentCrc, h, null);
+        return new(md.Mars != null ? "32X" : "MD", -1, md.ContentCrc, h, null);
     }
 
     static int Record(string file, string? list, string? set, int[] frames, Roots roots, int jobs)
@@ -212,7 +212,7 @@ static class Baseline
         foreach (var id in ids.Where(res.ContainsKey).OrderBy(x => x, StringComparer.Ordinal)) roms[id] = res[id];
         var root = new JsonObject
         {
-            ["comment"] = "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame; Mega Drive: 68000 RAM and the ARGB picture), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+            ["comment"] = "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame; Mega Drive and 32X: 68000 RAM and the ARGB picture, the 32X's layer included), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
             ["frames"] = new JsonArray(frames.Select(f => (JsonNode)f).ToArray()),
             ["roms"] = roms,
         };

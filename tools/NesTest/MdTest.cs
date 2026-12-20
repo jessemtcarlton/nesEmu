@@ -19,7 +19,7 @@ static class MdTest
     {
         byte[] file = File.ReadAllBytes(path);
         if (!RomFiles.IsZip(file)) return (MdCartridge.Normalize(file), Path.GetFileName(path));
-        var (data, name, _, _) = RomFiles.ExtractRom(file, Path.GetFileName(path), RomFiles.Extensions(ConsoleSystem.MegaDrive));
+        var (data, name, _, _) = RomFiles.ExtractRom(file, Path.GetFileName(path), [.. RomFiles.Extensions(ConsoleSystem.MegaDrive), .. RomFiles.Sega32XExtensions]);
         return (MdCartridge.Normalize(data), Path.GetFileNameWithoutExtension(path) + Path.GetExtension(name));
     }
 

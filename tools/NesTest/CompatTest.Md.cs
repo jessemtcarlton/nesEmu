@@ -4,7 +4,7 @@ using MdCore;
 // The compat sweep's runner for the Mega Drive core.
 static partial class CompatTest
 {
-    /// <summary>A Mega Drive game: the console by the header and the file name (Auto), six-button pads, the compat script's
+    /// <summary>A Mega Drive or 32X game: the console by the header and the file name (Auto), six-button pads, the compat script's
     /// Start / A / C taps and walking right (<see cref="MdTest.ScriptedInput"/>). "jam" is a 68000 halted by a double bus fault,
     /// "hang" a STOP with every interrupt masked for the last 5 s; "mapper" is the save kind (0 none, 1 odd bytes, 2 even, 3
     /// word, 4 EEPROM) plus 8 for the Super Street Fighter II mapper; 10h for a cartridge with a chip not emulated (Virtua Racing's SVP).</summary>
@@ -37,6 +37,7 @@ static partial class CompatTest
         catch (Exception ex) { status = "exception"; detail = ex.GetType().Name + ": " + ex.Message; }
         if (status == "ok" && stuckSince >= 0 && frames - stuckSince >= 300) { status = "hang"; detail = $"STOP with interrupts masked since frame {stuckSince} PC=${md.Cpu.PC:X6}"; }
         if (!md.Vdp.DisplayOn) detail = (detail + " display off at end").Trim();
-        return Finish(rom, "MD", hw, md.ContentCrc, kind, status, detail, md.FrameBuffer, md.FrameWidth, md.FrameHeight, p, frames, shots, sw);
+        if (md.Mars is { } mars) detail = (detail + $" 32X mode {mars.Describe().Split(" mode ")[1].Split(' ')[0]} master {mars.Master.PC:X8} slave {mars.Slave.PC:X8}").Trim();
+        return Finish(rom, md.Mars != null ? "32X" : "MD", hw, md.ContentCrc, kind, status, detail, md.FrameBuffer, md.FrameWidth, md.FrameHeight, p, frames, shots, sw);
     }
 }

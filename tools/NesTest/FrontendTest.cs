@@ -123,6 +123,11 @@ static partial class FrontendTest
         for (int b = 0; b < mdImg.Length; b += 0x4000)
             for (int i = 0; i < 0x2000; i++) { smdImg[512 + b + i] = mdImg[b + 2 * i + 1]; smdImg[512 + b + 0x2000 + i] = mdImg[b + 2 * i]; }
         Eq("content: an interleaved .smd image in a .bin", NesCore.Systems.RomFiles.Detect(smdImg, "game.bin"), NesCore.Systems.ConsoleSystem.MegaDrive);
+        Eq("name: .32x", NesCore.Systems.RomFiles.SystemOfName("Game.32X"), NesCore.Systems.ConsoleSystem.Sega32X);
+        var marsImg = (byte[])mdImg.Clone();
+        "SEGA 32X        "u8.CopyTo(marsImg.AsSpan(0x100));
+        Eq("content: a 32X header in a .bin", NesCore.Systems.RomFiles.Detect(marsImg, "game.bin"), NesCore.Systems.ConsoleSystem.Sega32X);
+        Eq("content: a 32X header in an .md", NesCore.Systems.RomFiles.Detect(marsImg, "game.md"), NesCore.Systems.ConsoleSystem.Sega32X);
         Check("content: a .bin without a Mega Drive header is not a Mega Drive game", NesCore.Systems.RomFiles.Detect(new byte[0x10000], "game.bin") != NesCore.Systems.ConsoleSystem.MegaDrive);
         var swapped = new byte[mdImg.Length];
         for (int i = 0; i < swapped.Length; i += 2) { swapped[i] = mdImg[i + 1]; swapped[i + 1] = mdImg[i]; }
