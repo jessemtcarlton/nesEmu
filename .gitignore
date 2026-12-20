@@ -22,6 +22,9 @@ testroms/sms/*
 !testroms/md/
 testroms/md/*
 !testroms/md/README.md
+!testroms/atari/
+testroms/atari/*
+!testroms/atari/README.md
 # plugins built into a local Android build (src/NesAndroid/plugins/README.md)
 src/NesAndroid/plugins/*
 !src/NesAndroid/plugins/README.md
