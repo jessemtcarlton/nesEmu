@@ -65,7 +65,7 @@ EXTRAS
 • Palettes, scanlines, CRT and TV frames, in a dark "Night Drive" look
 
 PRIVACY
-No ads, no analytics, no tracking. BeamRacer only uses the network for features you turn on: RetroAchievements sign-in, box art downloads and netplay connections.
+No ads, no analytics, no tracking. BeamRacer only uses the network for features you turn on: RetroAchievements sign-in, box art downloads and netplay connections. The camera is used only by Game Boy Camera games, only after you allow it and only while the game takes pictures; pictures stay in the game's save memory on your device and are never uploaded.
 
 NES, Famicom, Game Boy and Game Boy Color are trademarks of Nintendo. BeamRacer is an independent project. It is not affiliated with, endorsed by or sponsored by Nintendo.
 ```
@@ -100,7 +100,13 @@ NES, Famicom, Game Boy and Game Boy Color are trademarks of Nintendo. BeamRacer 
 ## Data safety answers
 
 Checked against the code (every network call in src/NesCore, src/NesAndroid; the Android app has the INTERNET,
-FOREGROUND_SERVICE, FOREGROUND_SERVICE_MEDIA_PLAYBACK and POST_NOTIFICATIONS permissions and no others). There are no
+FOREGROUND_SERVICE, FOREGROUND_SERVICE_MEDIA_PLAYBACK, POST_NOTIFICATIONS and CAMERA permissions and no others).
+CAMERA is a runtime permission asked for only when a Game Boy Camera game starts (with the reason shown first); the camera
+and its features are declared `required="false"`, so devices without a camera still get the app. Camera frames are reduced
+to the cartridge's 128 x 112 greyscale picture in memory; only the pictures the game takes are kept, in the game's save
+memory (its .sav, like any battery save) and, if the user records one, in a movie file. Nothing from the camera is sent
+anywhere: in netplay every player's game sees a built-in test pattern instead. The accelerometer (tilt cartridges) needs no
+permission and is read only while such a game runs. There are no
 ads, analytics, crash reporting or tracking SDKs, and the developer runs no server: nothing is sent to the developer.
 
 Network endpoints (all HTTPS except netplay):
@@ -129,6 +135,6 @@ Suggested Play Console answers:
     management.
   - **App activity > Other actions**: achievement unlocks, leaderboard scores and the game being played (rich presence),
     sent to RetroAchievements while signed in. Collected: yes; shared: no; optional; purpose: App functionality.
-  - Not collected: location, contacts, photos and files (screenshots are saved locally only), messages, financial info, health, audio, device or other IDs, crash logs, diagnostics.
+  - Not collected: location, contacts, photos and files (screenshots and Game Boy Camera pictures are saved locally only), messages, financial info, health, audio, device or other IDs, crash logs, diagnostics.
 - Box-art requests carry only a game title in the URL, not user data; netplay is a direct connection between players with no
   data sent to the developer or a third party.

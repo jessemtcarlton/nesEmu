@@ -206,6 +206,7 @@ public partial class MainActivity : Activity
         _host.Nes.Ppu.EmulateOamCorruption = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefOamCorruption, false);
         LoadConsolePrefs();
         LoadGameBoyPrefs(); // MainActivity.GameBoy.cs
+        InitSensors(); // camera and tilt (MainActivity.GameBoySensors.cs)
         _host.ApplyDisplay(DisplayPrefs.Load(this));
         _host.Error += msg => RunOnUiThread(() => Toast.MakeText(this, msg, ToastLength.Long)!.Show());
         InitAchievements();
@@ -342,6 +343,7 @@ public partial class MainActivity : Activity
     {
         if (!NsfEnterBackground()) _host.LifecyclePaused = true; // NSF music keeps playing in the background (NsfPlaybackService)
         _host.SaveBatteryLocked();
+        _host.ReleaseSensors(); // camera off and tilt sensor unregistered in the background; reopened when the game needs them
         SyncInBackground(null); // save sync folder (MainActivity.Sync.cs)
         _input.Touch = 0; GamepadInput.ReleaseAll();
         base.OnPause();
@@ -648,6 +650,7 @@ public partial class MainActivity : Activity
         if (HandlePaletteResult(requestCode, resultCode, data)) return;
         if (HandleHdPackResult(requestCode, resultCode, data)) return;
         if (HandleBootRomResult(requestCode, resultCode, data)) return;
+        if (HandleCameraPictureResult(requestCode, resultCode, data)) return;
         if (HandleMovieResult(requestCode, resultCode, data)) return;
         if (HandleLuaResult(requestCode, resultCode, data)) return;
         if (BatteryTransfer.HandleResult(this, _host, requestCode, resultCode, data)) return;
@@ -786,6 +789,7 @@ public partial class MainActivity : Activity
             RefreshGameTitle();
             if (_host.PatchStatus != null) Toast.MakeText(this, _host.PatchStatus, ToastLength.Short)!.Show();
             AutoSelectDevices();
+            AskCameraPermissionIfNeeded(); // a camera game (MainActivity.GameBoySensors.cs)
             UpdateOpenButton();
             ApplyPreferredDisplayMode(); // 50 / 60 Hz to suit the game's region (MainActivity.Tas.cs)
             SyncInBackground(null); // the previous game's battery save was flushed by the load
