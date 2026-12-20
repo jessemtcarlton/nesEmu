@@ -210,11 +210,14 @@ public sealed class AchievementSession : IDisposable
         ConsoleSystem.GameBoyColor => 6,
         ConsoleSystem.SuperNes => 3,
         ConsoleSystem.GameBoyAdvance => 5,
+        ConsoleSystem.MasterSystem => 11,
+        ConsoleSystem.GameGear => 15,
+        ConsoleSystem.Sg1000 => 33,
         _ => RC_CONSOLE_NINTENDO,
     };
 
     /// <summary>The game hash RetroAchievements identifies a ROM by: NES and FDS images without their 16-byte header
-    /// (rc_hash_nes); Game Boy, Game Boy Color and Game Boy Advance the MD5 of the whole ROM file; Super NES the MD5 of the file
+    /// (rc_hash_nes); Game Boy, Game Boy Color, Game Boy Advance, SG-1000, Master System and Game Gear the MD5 of the whole ROM file; Super NES the MD5 of the file
     /// without its first 512 bytes when its size is 512 more than a multiple of 8 KiB (a copier header), else of the whole file
     /// (docs.retroachievements.org, "Game Identification").</summary>
     public static string GameHash(byte[] romFile, ConsoleSystem system)
@@ -222,7 +225,8 @@ public sealed class AchievementSession : IDisposable
         ArgumentNullException.ThrowIfNull(romFile);
         return system switch
         {
-            ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor or ConsoleSystem.GameBoyAdvance => rc_hash_buffer(romFile),
+            ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor or ConsoleSystem.GameBoyAdvance
+                or ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear => rc_hash_buffer(romFile),
             ConsoleSystem.SuperNes => rc_hash_buffer(romFile.Length % 8192 == 512 ? romFile.AsSpan(512) : romFile),
             _ => rc_hash_nes(romFile),
         };
@@ -235,6 +239,8 @@ public sealed class AchievementSession : IDisposable
         ConsoleSystem.GameBoyColor => 0x16000,
         ConsoleSystem.SuperNes => 0x40000, // work RAM at 0, cartridge RAM at $20000 (up to 128 KiB)
         ConsoleSystem.GameBoyAdvance => 0x58000, // IWRAM at 0, EWRAM at $8000, save memory at $48000 (64 KiB)
+        ConsoleSystem.MasterSystem or ConsoleSystem.GameGear => 0xA000, // system RAM at 0, cartridge RAM at $2000 (32 KiB)
+        ConsoleSystem.Sg1000 => 0x6000, // RAM at 0, expansion RAM at $400, $2000 and $4000
         _ => RaNesMemory.Size,
     };
 

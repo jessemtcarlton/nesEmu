@@ -154,6 +154,18 @@ public sealed class DisplayOptions
     {
         switch (system)
         {
+            case Systems.ConsoleSystem.Sg1000:
+            case Systems.ConsoleSystem.MasterSystem:
+            {
+                // 256-pixel lines with 8:7 pixels like the NES: the user's aspect choice, no crop (192, 224 or 240 lines of picture)
+                var o = Clone();
+                o.System = system;
+                o.SourceWidth = Math.Clamp(width, 1, Ppu.Width);
+                o.SourceHeight = Math.Clamp(height, 1, Ppu.Height);
+                o.CropTop = o.CropBottom = o.CropLeft = o.CropRight = 0;
+                if (o.Filter == FilterMode.Ntsc) o.Filter = FilterMode.SharpBilinear;
+                return o;
+            }
             case Systems.ConsoleSystem.SuperNes:
             {
                 var o = Clone();

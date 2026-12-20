@@ -1,7 +1,7 @@
 namespace NesCore.Systems;
 
 /// <summary>
-/// What the apps use from a cartridge console other than the NES (Game Boy, Super NES, Game Boy Advance) beyond
+/// What the apps use from a cartridge console other than the NES (Game Boy, Super NES, Game Boy Advance, the Sega 8-bit consoles) beyond
 /// <see cref="IConsoleCore"/>: the frame counter (autofire phase, the OSD) and the battery save file, which for some cartridges
 /// holds more than the live <see cref="IConsoleCore.BatteryRam"/> (the Game Boy's MBC3 clock).
 /// </summary>
@@ -23,7 +23,7 @@ public static class CartridgeSaves
 {
     /// <summary>Throws <see cref="InvalidDataException"/> when a save file of <paramref name="length"/> bytes cannot be the running
     /// game's: the Game Boy takes the RAM optionally followed by a 44 / 48-byte MBC3 clock block, the Super NES exactly its RAM, the
-    /// GBA one of its save chips' sizes (512 bytes EEPROM up to 128 KB flash).</summary>
+    /// GBA one of its save chips' sizes (512 bytes EEPROM up to 128 KB flash), the Sega 8-bit consoles 8, 16 or 32 KB.</summary>
     public static void CheckImport(ICartridgeCore core, int length)
     {
         ArgumentNullException.ThrowIfNull(core);
@@ -36,6 +36,12 @@ public static class CartridgeSaves
             case ConsoleSystem.GameBoyAdvance:
                 if (length is not (512 or 8192 or 32768 or 65536 or 131072))
                     throw new InvalidDataException($"A Game Boy Advance save is 512 bytes, 8, 32, 64 or 128 KB; this file has {length} bytes.");
+                break;
+            case ConsoleSystem.Sg1000:
+            case ConsoleSystem.MasterSystem:
+            case ConsoleSystem.GameGear:
+                if (length is not (8192 or 16384 or 32768))
+                    throw new InvalidDataException($"A Master System / Game Gear save is 8, 16 or 32 KB; this file has {length} bytes.");
                 break;
             default:
                 if (length != need && length != need + 44 && length != need + 48)

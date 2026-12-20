@@ -10,6 +10,8 @@ writing code are in [STYLE.md](STYLE.md).
 | `src/NesCore` | The consoles and everything that isn't about a platform: the system-neutral core interface (`Systems/`), the NES: chips, mappers, cartridges and file formats, save states, movies, netplay, rewind/run-ahead, debugger, cheats, HD packs, NSF player, Lua, RetroAchievements, library index, save sync, pacing maths. No UI and no OS calls (except file I/O). | ~33k lines |
 | `src/NesEmu` | Windows front end (builds `BeamRacer.exe`; the product is BeamRacer, the C# projects keep their NesEmu / NesCore / NesAndroid names): WinForms, Direct3D 11 presentation, WASAPI/waveOut audio, Raw Input/XInput, every dialog and viewer. | ~21k lines |
 | `src/NesAndroid` | Android front end: activities, GLES presentation, AudioTrack, gamepads and touch, SAF storage. | ~12k lines |
+| `src/Z80Core` | A self-contained Zilog Z80 (`Z80Core.Z80` driven through `IZ80Bus`: memory, ports, interrupt acknowledge), every documented and undocumented opcode, exact T-states. No dependencies; shared by the Sega 8-bit core and the later Mega Drive core. Clean room: `docs/cleanroom/SMSCORE.md`. | ~0.9k lines |
+| `src/SmsCore` | The Sega 8-bit core (`SmsCore.Sms`): SG-1000, Master System / Mark III and Game Gear as three models of one core (VDP, SN76489, YM2413, mappers). References `NesCore` and `Z80Core`. | ~2.3k lines |
 | `tools/NesTest` | Headless test runner: one command per feature, test-ROM suites, baselines, fuzzer, tools (scoreboard, diff against Mesen). Links a few plain-C# front-end files (`Settings.cs`, `InputMap.cs`) to test them. | ~28k lines |
 
 Both front ends reference `NesCore` only. `NesTest` references `NesCore` and links individual front-end files that have no
@@ -66,15 +68,16 @@ embedded `Resources/fdsbios.bin`. How it was written, and the original BIOS's qu
 
 Every emulated system implements `NesCore.Systems.IConsoleCore` (the NES: `Nes` itself, in `Nes.Core.cs`; the Game Boy /
 Game Boy Color: `GbCore.GameBoy`, in `src/GbCore/GameBoy.Core.cs`; the Super NES: `SnesCore.Snes`, in `src/SnesCore/Snes.Core.cs`,
-and the Game Boy Advance: `GbaCore.Gba`, in `src/GbaCore/Gba.Core.cs`; the small handhelds
+the Game Boy Advance: `GbaCore.Gba`, in `src/GbaCore/Gba.Core.cs`, and the SG-1000 / Master System / Game Gear: `SmsCore.Sms`,
+in `src/SmsCore/Sms.Core.cs`; the small handhelds
 will do the same). The interface is what the system-neutral services need and nothing more:
 
 | Group | Members | Notes |
 |---|---|---|
 | Identity | `System`, `IsLoaded`, `ContentCrc` | `ContentCrc` is what movies, full states and netplay compare |
-| Timing | `FrameRate`, `RegionName` | Hosts pace at `FrameRate` through `HostRate` (NES and Super NES 60.0988 / 50.007; GB and GBA 59.7275) |
+| Timing | `FrameRate`, `RegionName` | Hosts pace at `FrameRate` through `HostRate` (NES and Super NES 60.0988 / 50.007; GB and GBA 59.7275; Sega 8-bit 59.9227 / 49.7015) |
 | Video | `FrameWidth`, `FrameHeight`, `FrameBuffer` | 0xAARRGGBB, size may change per frame (SNES hi-res) |
-| Audio | `SampleRate`, `AudioChannels`, `ReadSamples`, `ClearAudio` | float samples, mono (NES) or interleaved left/right (Game Boy / Color, Super NES, GBA); hosts play them as they come (see Sound below) |
+| Audio | `SampleRate`, `AudioChannels`, `ReadSamples`, `ClearAudio` | float samples, mono (NES, Master System, SG-1000) or interleaved left/right (Game Boy / Color, Super NES, GBA, Game Gear); hosts play them as they come (see Sound below) |
 | Input | `Input` (layout), `ApplyInput(InputFrame)`, `Get/SetPortButtons`, `LagFrame` | see below |
 | Running | `RunFrame`, `Reset`, `PowerOn` | |
 | Speculation | `CanRunAhead`, `Speculating`, `BeginSpeculation`, `EndSpeculation` | audio dropped and hooks detached while speculating; nests |

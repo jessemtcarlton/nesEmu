@@ -26,8 +26,8 @@ public enum PadPartKind : byte { Case, Capsule, Screen, Cross }
 
 /// <summary>
 /// A simple, original vector drawing of one controller for the input display, per system: the NES pad (a rectangle), the Super NES
-/// pad (a capsule with four coloured face buttons and two shoulders), the Game Boy's button cluster and the Game Boy Advance
-/// (a wide capsule with shoulders). Buttons are placed by name (<see cref="Slots"/>); a button of the layout that the drawing has no
+/// pad (a capsule with four coloured face buttons and two shoulders), the Game Boy's button cluster, the Game Boy Advance
+/// (a wide capsule with shoulders), the Master System pad and the Game Gear. Buttons are placed by name (<see cref="Slots"/>); a button of the layout that the drawing has no
 /// place for is drawn as a labelled pill under it, so any layout can be shown. No logos, no trademarks.
 /// </summary>
 public sealed class InputDisplayShape
@@ -94,6 +94,18 @@ public sealed class InputDisplayShape
          .. DPad(16, 26, 6), Face("B", 56, 30), Face("A", 67, 23),
          new("Select", PadSlotKind.Pill, 29, 32, 8, 4), new("Start", PadSlotKind.Pill, 41, 32, 8, 4)]);
 
+    /// <summary>The Master System / SG-1000 pad: a rectangle with the d-pad and the 1 and 2 buttons; the console's Pause as a pill
+    /// in the middle.</summary>
+    public static readonly InputDisplayShape MasterSystem = new("Master System", 66, 26,
+        [new(PadPartKind.Case, 0, 0, 66, 26), new(PadPartKind.Cross, 13, 13, 6, 0)],
+        [.. DPad(13, 13, 6), new("Pause", PadSlotKind.Pill, 27, 16, 10, 4), Face("1", 46.5f, 13), Face("2", 58.5f, 13)],
+        24, 4);
+
+    /// <summary>The Game Gear: a wide capsule with a screen between the d-pad and 1 / 2, Start above the buttons.</summary>
+    public static readonly InputDisplayShape GameGear = new("Game Gear", 80, 34,
+        [new(PadPartKind.Capsule, 17, 17, 63, 17, 34), new(PadPartKind.Screen, 28, 6, 24, 20), new(PadPartKind.Cross, 15, 18, 6, 0)],
+        [.. DPad(15, 18, 6), new("Start", PadSlotKind.Pill, 58, 5, 9, 4), Face("1", 60, 21), Face("2", 71, 17)]);
+
     /// <summary>The drawing for a system, or null (any other system's buttons are drawn as a row of labelled pills).</summary>
     public static InputDisplayShape? For(ConsoleSystem system) => system switch
     {
@@ -101,9 +113,11 @@ public sealed class InputDisplayShape
         ConsoleSystem.SuperNes => SuperNes,
         ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor => GameBoy,
         ConsoleSystem.GameBoyAdvance => GameBoyAdvance,
+        ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem => MasterSystem,
+        ConsoleSystem.GameGear => GameGear,
         _ => null,
     };
 
     /// <summary>Every drawing (tests).</summary>
-    public static IReadOnlyList<InputDisplayShape> All => [Nes, SuperNes, GameBoy, GameBoyAdvance];
+    public static IReadOnlyList<InputDisplayShape> All => [Nes, SuperNes, GameBoy, GameBoyAdvance, MasterSystem, GameGear];
 }
