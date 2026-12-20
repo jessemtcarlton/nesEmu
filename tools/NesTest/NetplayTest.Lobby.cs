@@ -204,7 +204,7 @@ static partial class NetplayTest
         }
 
         // --- 9: systems the apps don't run are not carried: a joiner refuses such an announcement, a host can't offer one; the
-        // Super NES and GBA (protocol 9), the Virtual Boy, Pokémon Mini and Game & Watch (protocol 13) are
+        // Super NES and GBA (protocol 9), the Virtual Boy, Pokémon Mini and Game & Watch (protocol 19) are
         {
             // every console the apps sell runs now; the headless test core is the one they never run (a host announcing it is
             // refused the same way any unsupported system would be)
