@@ -2,7 +2,7 @@ namespace NesCore.Display;
 
 /// <summary>
 /// The hosts' front buffer is always 256x240 with rows of 256 pixels (what the renderers, filters and TV frames are built for). A
-/// smaller console picture (the Game Boy's 160x144) goes into its top-left corner and <see cref="DisplayOptions.ForSource"/>
+/// smaller console picture (the Game Boy's 160x144) goes into its top-left corner and <see cref="DisplayOptions.ForSource(int, int, NesCore.Systems.ConsoleSystem)"/>
 /// tells the renderers to show only that part. One column right of it and one row below it repeat its edge, so bilinear filters
 /// sampling just past the picture see the picture, not black.
 /// </summary>

@@ -406,11 +406,12 @@ public partial class MainActivity : Activity
     void TogglePause() { _host.SetPausedSynced(!_host.UserPaused); UpdateTasBar(); }
 
     /// <summary>Game speed while fast-forward is not held: 100 normal, 25-75 slow motion, 125-300 faster.</summary>
-    /// <summary>A turned picture changes the portrait game area's height (<see cref="GameLayout.PictureAspect"/>): re-places
-    /// the picture and the touch controls when it changed.</summary>
+    /// <summary>A turned picture, or a portrait handheld frame (the whole case is shown above the touch controls), changes the
+    /// portrait game area's height (<see cref="GameLayout.PictureAspect"/>): re-places the picture and the touch controls when
+    /// it changed.</summary>
     void UpdatePictureArea()
     {
-        double aspect = NesCore.Display.DisplayGeometry.DisplayAspect(_host.Display);
+        double aspect = NesCore.Display.TvFrame.PreferredViewAspect(_host.Display);
         if (aspect == GameLayout.PictureAspect) return;
         GameLayout.PictureAspect = aspect;
         _surface.Parent?.RequestLayout();
@@ -793,6 +794,7 @@ public partial class MainActivity : Activity
             if (patchUri != null) ed.PutString(PrefPatch, patchUri.ToString()); else ed.Remove(PrefPatch);
             ed.Apply();
             RefreshGameTitle();
+            UpdatePictureArea(); // a handheld system's frame wants a taller portrait game area
             if (_host.PatchStatus != null) Toast.MakeText(this, _host.PatchStatus, ToastLength.Short)!.Show();
             AutoSelectDevices();
             ApplyConsoleControls(); // MainActivity.Consoles.cs

@@ -93,8 +93,17 @@ static class RotationTest
         Check(sz == (720, 768), $"window size for 3x turned: {sz.W}x{sz.H}");
         Check(DisplayGeometry.ScreenRows(new DisplayOptions { Rotation = PictureRotation.Cw90, CropLeft = 8 }) == 248, "console pixels down a turned picture = its cropped width");
 
+        // handheld frames are never turned: a rotated picture has none, and is placed as without a frame
+        foreach (var style in Enum.GetValues<TvFrameStyle>().Where(TvFrame.IsHandheld))
+            foreach (var turn in new[] { PictureRotation.Cw90, PictureRotation.Cw180, PictureRotation.Cw270 })
+            {
+                var o = new DisplayOptions { TvFrame = style, HandheldFrame = HandheldFrameChoice.SameAsTv, Rotation = turn }.ForSource(160, 144);
+                Check(o.ActiveTvFrame == TvFrameStyle.None && !TvFrame.Layout(style, o, 1280, 720).Valid && DisplayGeometry.ComputeDestRect(o, 1280, 720) == DisplayGeometry.FitRect(o, 1280, 720),
+                      $"{TvFrame.Name(style)} turned {turn}: no frame, picture placed plainly");
+            }
+
         // TV frames: the opening takes the turned picture's shape (portrait for a quarter turn) in every style
-        foreach (var style in Enum.GetValues<TvFrameStyle>().Where(s => s != TvFrameStyle.None))
+        foreach (var style in Enum.GetValues<TvFrameStyle>().Where(s => s != TvFrameStyle.None && !TvFrame.IsHandheld(s)))
             foreach (var (w, h) in new[] { (1280, 720), (1080, 2400), (1920, 1080) })
             {
                 var o = new DisplayOptions { Filter = FilterMode.Crt, TvFrame = style, Aspect = AspectMode.Ntsc87, Rotation = PictureRotation.Cw90, Tube = TubeOrientation.Vertical };

@@ -9,7 +9,7 @@ public sealed partial class MainForm
     /// <summary>Menu items that only mean something for NES games (hidden and disabled while another console runs).</summary>
     readonly List<ToolStripItem> _nesOnlyItems = new();
     /// <summary>Picture size the window was last sized for (the NES's until a Game Boy game runs).</summary>
-    (int, int) _sizedFor = (NesCore.Ppu.Width, NesCore.Ppu.Height);
+    (int, int, NesCore.Systems.ConsoleSystem) _sizedFor = (NesCore.Ppu.Width, NesCore.Ppu.Height, NesCore.Systems.ConsoleSystem.Nes);
 
     /// <summary>NES-only menu items currently offered (selftest: none while a Game Boy game runs).</summary>
     internal int NesOnlyItemsAvailable => _nesOnlyItems.Count(i => i.Available);
@@ -115,8 +115,8 @@ public sealed partial class MainForm
             if (_luaForm is { IsDisposed: false }) _luaForm.Close();
             if (_tas is { IsDisposed: false }) _tas.Close();
         }
-        var source = Host.FrameSource;
-        if (source != _sizedFor && !_fullscreen && WindowState == FormWindowState.Normal) ApplyScale(_settings.Scale); // only when the picture size changed
+        var source = (Host.FrameSource.Width, Host.FrameSource.Height, Host.RunningSystem);
+        if (source != _sizedFor && !_fullscreen && WindowState == FormWindowState.Normal) ApplyScale(_settings.Scale); // only when the picture size (or its frame: Game Boy or Color) changed
         _sizedFor = source;
         _display.Invalidate();
     }

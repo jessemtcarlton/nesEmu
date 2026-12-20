@@ -22,7 +22,7 @@ public sealed unsafe partial class DisplayControl : Control
     public DisplayOptions Options { get; set; } = new();
 
     /// <summary>The options as drawn: <see cref="Options"/> for the running console's picture (the Game Boy's 160x144 has no crop,
-    /// square pixels and no NTSC filter; the Super NES's 256-pixel lines keep the aspect choice; see <see cref="DisplayOptions.ForSystem"/>). Read from the UI and the emulation thread:
+    /// square pixels and no NTSC filter; the Super NES's 256-pixel lines keep the aspect choice; see <see cref="DisplayOptions.ForSystem"/>, which picks the system's frame: a handheld for the Game Boy family). Read from the UI and the emulation thread:
     /// the cache is one immutable record swapped whole.</summary>
     DisplayOptions View
     {

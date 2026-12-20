@@ -138,6 +138,22 @@ static partial class SnesTest
         if (!File.Exists(path)) { Console.WriteLine($"missing {path}"); return 0; }
         byte[] rom = File.ReadAllBytes(path);
         int failed = 0;
+        // sound: one second of frames gives one second of host samples at each host rate (the DSP's 32 kHz resampled up);
+        // it once gave 32000 a second at any rate: two thirds of what a 48 kHz host needs, heard as pulsing.
+        foreach (int rate in new[] { 44100, 48000 })
+        {
+            var s = new Snes { SampleRate = rate };
+            s.Load(rom);
+            var buf = new float[rate];
+            for (int f = 0; f < 30; f++) { s.RunFrame(); s.ReadSamples(buf); }
+            long got = 0;
+            int frames = (int)Math.Round(s.FrameRate * 2);
+            for (int f = 0; f < frames; f++) { s.RunFrame(); got += s.ReadSamples(buf) / 2; }
+            double perSecond = got / (frames / s.FrameRate);
+            bool ok = Math.Abs(perSecond - rate) < rate * 0.002;
+            Console.WriteLine($"  {(ok ? "PASS" : "FAIL")} sound at {rate} Hz: {perSecond:F0} samples a second");
+            if (!ok) failed++;
+        }
         // determinism: two consoles, the same frames
         var a = new Snes(); var b = new Snes();
         a.Apu.DiscardOutput = b.Apu.DiscardOutput = true;
