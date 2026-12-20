@@ -3,6 +3,7 @@ using Android.Runtime;
 using GbaCore;
 using GbCore;
 using Java.Nio;
+using MdCore;
 using NesCore;
 using NesCore.Display;
 using NesCore.Systems;
@@ -25,6 +26,8 @@ public sealed unsafe partial class EmulatorHost
     public readonly Gba Gba = new();
     /// <summary>The SG-1000 / Master System / Game Gear core.</summary>
     public readonly Sms Sms = new();
+    /// <summary>The Mega Drive / Genesis core.</summary>
+    public readonly Md Md = new();
     /// <summary>The core of the loaded game (<see cref="Nes"/> until another console's game is opened). Written under EmuLock.</summary>
     volatile IConsoleCore _core = null!;
     /// <summary>Reused run-ahead snapshot for cores other than the NES (which keeps its own).</summary>
@@ -44,6 +47,11 @@ public sealed unsafe partial class EmulatorHost
     /// (null = by the game, true = Japanese, false = export) and the FM sound unit on Japanese Master Systems.</summary>
     public bool? SmsPalSetting, SmsJapanSetting;
     public bool SmsFmSetting = true;
+    /// <summary>Mega Drive settings for the next game: the console's region (null = by the game) and six-button pads (else
+    /// three-button ones); the sound options apply at once (<see cref="ApplyMdSound"/>).</summary>
+    public MdRegion? MdRegionSetting;
+    public bool MdSixButtonSetting = true;
+    public volatile bool MdLowPassSetting = true, MdLadderSetting = true;
 
     /// <summary>The running core.</summary>
     public IConsoleCore Core => _core;
@@ -59,6 +67,8 @@ public sealed unsafe partial class EmulatorHost
     public bool GbaActive => ReferenceEquals(_core, Gba);
     /// <summary>An SG-1000, Master System or Game Gear game is running.</summary>
     public bool SmsActive => ReferenceEquals(_core, Sms);
+    /// <summary>A Mega Drive game is running.</summary>
+    public bool MdActive => ReferenceEquals(_core, Md);
     /// <summary>The running console.</summary>
     public ConsoleSystem RunningSystem => _core.System;
     /// <summary>The running game's ROM image as loaded (what RetroAchievements hashes), or null.</summary>
@@ -71,7 +81,7 @@ public sealed unsafe partial class EmulatorHost
         {
             if (NesActive) return (Ppu.Width, Ppu.Height);
             var c = _core;
-            if (c.System != ConsoleSystem.SuperNes) return (c.FrameWidth, c.FrameHeight);
+            if (c.System != ConsoleSystem.SuperNes && c.System != ConsoleSystem.MegaDrive) return (c.FrameWidth, c.FrameHeight);
             int h = c.FrameHeight;
             return (Ppu.Width, h > Ppu.Height ? h / 2 : h);
         }
@@ -94,7 +104,7 @@ public sealed unsafe partial class EmulatorHost
             AddTilt(ref frame); // MBC7: the accelerometer travels in bytes 1-4 (EmulatorHost.Sensors.cs)
             return PortInput.FromFrame(frame);
         }
-        if (SnesActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags };
+        if (SnesActive || MdActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags };
         if (SmsActive)
         {
             // the NES pad's B / A / Start are the Sega pad's 1 / 2 / Pause (Start on the Game Gear)
@@ -153,6 +163,22 @@ public sealed unsafe partial class EmulatorHost
                 string regionName = displayName; // the region tags of the file name (a netplay joiner reads the host's)
                 core = Sms;
                 load = () => { Sms.PalOverride = pal; Sms.JapaneseOverride = japan; Sms.FmUnit = fm; Sms.Load(image, model, regionName); };
+                break;
+            }
+            case ConsoleSystem.MegaDrive:
+            {
+                var region = MdRegionSetting;
+                bool six = MdSixButtonSetting;
+                string regionName = displayName;
+                image = MdCartridge.Normalize(image); // an .smd dump de-interleaved: what the core runs and RetroAchievements hashes
+                var md = image;
+                core = Md;
+                load = () =>
+                {
+                    Md.RegionOverride = region; Md.LowPass = MdLowPassSetting; Md.Ym.Ladder = MdLadderSetting;
+                    Md.Load(md, regionName);
+                    Md.SixButton[0] = Md.SixButton[1] = six;
+                };
                 break;
             }
             case ConsoleSystem.GameBoyAdvance:
@@ -235,7 +261,7 @@ public sealed unsafe partial class EmulatorHost
         int w = _core.FrameWidth, h = _core.FrameHeight;
         var src = _core.FrameBuffer;
         uint* d = _pix;
-        if (SnesActive)
+        if (SnesActive || MdActive)
         {
             int lh = FrontFrame.CopyHalf(src, w, h, _snesLow);
             for (int y = 0; y <= lh && y < H; y++)
@@ -245,6 +271,7 @@ public sealed unsafe partial class EmulatorHost
             }
             if (w > Ppu.Width || h > Ppu.Height) ConvertConsoleHd(src, w, h);
             else _hdValid = false;
+            if (MdActive && (Display.SourceHeight != lh)) ApplyDisplay(UserDisplay); // 224 or 240 lines (PAL's V30)
             return;
         }
         _hdValid = false;
@@ -260,12 +287,15 @@ public sealed unsafe partial class EmulatorHost
     /// <summary>0xAARRGGBB to Android's ARGB_8888 memory order (R, G, B, A = 0xAABBGGRR as a little-endian uint), opaque.</summary>
     static uint Swap(uint v) => 0xFF000000u | (v & 0x0000FF00u) | ((v & 0xFFu) << 16) | ((v >> 16) & 0xFFu);
 
-    /// <summary>A Super NES hi-res / interlaced frame into the HD picture buffer at 512x480 (the console's picture, not a pack's).</summary>
+    /// <summary>A Super NES hi-res / interlaced frame into the HD picture buffer at 512x480 (the console's picture, not a pack's);
+    /// a Mega Drive 320-wide or double-resolution frame at its own size (320 or 256 x 240 / 480).</summary>
     void ConvertConsoleHd(uint[] src, int w, int h)
     {
-        const int Hw = Ppu.Width * 2, Hh = Ppu.Height * 2, N = Hw * Hh;
+        bool md = MdActive;
+        int Hw = md ? w : Ppu.Width * 2, Hh = md ? FrontFrame.HdRows(h) : Ppu.Height * 2, N = Hw * Hh;
         if (_hdTmp.Length != N) _hdTmp = new uint[N];
-        FrontFrame.CopyDouble(src, w, h, _hdTmp);
+        if (md) FrontFrame.CopyWide(src, w, h, _hdTmp);
+        else FrontFrame.CopyDouble(src, w, h, _hdTmp);
         if (_hdBuf == null || _hdW != Hw || _hdH != Hh)
         {
             _hdBuf = ByteBuffer.AllocateDirect(N * 4)!;
@@ -276,11 +306,17 @@ public sealed unsafe partial class EmulatorHost
             old?.Recycle();
             _hdW = Hw; _hdH = Hh;
         }
-        _hdScale = 2;
+        _hdScale = Hh / Ppu.Height;
         uint* d = _hdPix;
         for (int i = 0; i < N; i++) d[i] = Swap(_hdTmp[i]);
         _hdIsConsole = true;
         _hdValid = true;
+    }
+
+    /// <summary>Applies the Mega Drive sound settings to the running core.</summary>
+    public void ApplyMdSound()
+    {
+        lock (EmuLock) { Md.LowPass = MdLowPassSetting; Md.Ym.Ladder = MdLadderSetting; }
     }
 
     // ------------------------------------------------------------------ battery saves of the other consoles

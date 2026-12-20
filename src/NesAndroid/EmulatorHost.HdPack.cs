@@ -138,8 +138,9 @@ public sealed unsafe partial class EmulatorHost
         if (!HdShown(o) || _hdBmp == null || _hdBuf == null) return false;
         _hdBuf.Rewind();
         _hdBmp.CopyPixelsFromBuffer(_hdBuf);
+        // across: _hdW / 256 HD pixels per picture pixel (the scale, or 1.25 for the Mega Drive's 320-pixel mode)
         int k = _hdScale;
-        _hdSrc.Set(o.CropLeft * k, o.CropTop * k, (o.CropLeft + o.CroppedWidth) * k, (o.CropTop + o.CroppedHeight) * k);
+        _hdSrc.Set(o.CropLeft * _hdW / Ppu.Width, o.CropTop * k, (o.CropLeft + o.CroppedWidth) * _hdW / Ppu.Width, (o.CropTop + o.CroppedHeight) * k);
         var (tw, th) = DisplayGeometry.ScaledSize(o, k); // the crop's size turned, at one screen pixel per HD pixel
         _paint.FilterBitmap = o.Filter != FilterMode.Nearest || dst.Height() % Math.Max(1, th) != 0 || dst.Width() % Math.Max(1, tw) != 0;
         DrawTurned(c, _hdBmp, _hdSrc, dst, o.QuarterTurns, _paint);
@@ -166,7 +167,7 @@ public sealed unsafe partial class EmulatorHost
         int k = _hdScale;
         GlMarkAlert(o, _hdW, _hdH, 0, 0, k, k); // slowdown indicator (EmulatorHost.Slowdown.cs)
         int prog = o.Filter is FilterMode.Nearest or FilterMode.Smooth or FilterMode.SharpBilinear ? (int)o.Filter : (int)FilterMode.SharpBilinear;
-        ShaderSources.FilterParams(_glParams, o, _hdW, _hdH, o.CropLeft * k, o.CropTop * k, o.CroppedWidth * k, o.CroppedHeight * k, d.W, d.H, false);
+        ShaderSources.FilterParams(_glParams, o, _hdW, _hdH, o.CropLeft * _hdW / Ppu.Width, o.CropTop * k, o.CroppedWidth * _hdW / Ppu.Width, o.CroppedHeight * k, d.W, d.H, false);
         GlDraw(prog, _texHd, d.X, d.Y, d.W, d.H, sh);
         return true;
     }
