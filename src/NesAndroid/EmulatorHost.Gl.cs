@@ -33,7 +33,7 @@ public sealed unsafe partial class EmulatorHost
     /// <summary>Program id of the CRT filter reading <see cref="_texFrameSrgb"/>.</summary>
     const int CrtSrgbProgram = 100;
     int _ntscTexW, _ntscTexH, _ovTexW, _ovTexH;
-    OverlayFrame? _glOvFrame;
+    OverlayFrame? _glOvFrame, _glOvInput;
     int _glOvKey;
     readonly float[] _glParams = new float[ShaderSources.ParamCount];
     // set by SurfaceDestroyed (UI thread): the emulation thread must let go of the surface before the callback returns
@@ -93,7 +93,7 @@ public sealed unsafe partial class EmulatorHost
         _texFrame = _texNtsc = _texOverlay = _vao = _texHd = _texFrameSrgb = 0;
         GlTvForget();
         _ntscTexW = _ntscTexH = _ovTexW = _ovTexH = 0;
-        _glOvFrame = null;
+        _glOvFrame = _glOvInput = null;
     }
 
     void GlFail(string why)
@@ -321,9 +321,10 @@ public sealed unsafe partial class EmulatorHost
     void GlDrawLuaOverlay(DisplayOptions o, int sw, int sh, IntRect d, bool curved)
     {
         var frame = Lua.Overlay;
-        if (frame.IsEmpty) return;
+        var input = InputDisplay.Frame(_core, o); // the input display, drawn like a script's overlay (cached per input state)
+        if (frame.IsEmpty && input.IsEmpty) return;
         int key = HashCode.Combine(o.Aspect, o.IntegerScaling, o.CropLeft, o.CropTop, o.CropRight, o.CropBottom, o.ActiveTvFrame, o.Rotation);
-        if (!ReferenceEquals(frame, _glOvFrame) || sw != _luaW || sh != _luaH || key != _glOvKey || _luaBuf == null)
+        if (!ReferenceEquals(frame, _glOvFrame) || !ReferenceEquals(input, _glOvInput) || sw != _luaW || sh != _luaH || key != _glOvKey || _luaBuf == null)
         {
             if (_luaBuf == null || _luaW != sw || _luaH != sh)
             {
@@ -334,13 +335,14 @@ public sealed unsafe partial class EmulatorHost
                 _luaW = sw; _luaH = sh;
                 _luaBmp?.Recycle(); _luaBmp = null; _luaFrame = null; // the Canvas path rebuilds its bitmap if it comes back
             }
-            Array.Clear(_luaTmp);
-            OverlayRenderer.Render(frame, OverlayView.From(o, sw, sh), _luaTmp);
+            var view = OverlayView.From(o, sw, sh);
+            OverlayRenderer.Render(frame, view, _luaTmp);
+            OverlayRenderer.RenderOnto(input, view, _luaTmp);
             uint* dp = _luaPix;
             fixed (uint* s = _luaTmp)
                 for (int i = 0; i < _luaTmp.Length; i++) { uint v = s[i]; dp[i] = (v & 0xFF00FF00u) | ((v & 0xFFu) << 16) | ((v >> 16) & 0xFFu); }
             GlUpload(_texOverlay, ref _ovTexW, ref _ovTexH, sw, sh, _luaBuf);
-            _glOvFrame = frame; _glOvKey = key;
+            _glOvFrame = frame; _glOvInput = input; _glOvKey = key;
         }
         var u = _glParams;
         Array.Clear(u);

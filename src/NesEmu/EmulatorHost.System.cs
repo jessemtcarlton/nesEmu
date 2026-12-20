@@ -137,8 +137,10 @@ public sealed partial class EmulatorHost
     /// <summary>Applies a frame of input to the running core (EmuLock).</summary>
     void ApplyCoreInput(in PortInput p)
     {
-        if (NesActive) Nes.ApplyInput(p);
-        else _core.ApplyInput(ForCore(p).ToFrame());
+        if (NesActive) { Nes.ApplyInput(p); return; }
+        var f = ForCore(p).ToFrame();
+        InputDisplay.NoteApplied(f); // the NES keeps its own (Nes.LastInput)
+        _core.ApplyInput(f);
     }
 
     /// <summary>The boot ROM to run for a Game Boy cartridge (by the model it will run on), or null.</summary>

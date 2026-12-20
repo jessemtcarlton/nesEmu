@@ -23,6 +23,9 @@ public sealed class Settings
     public bool OsdInputDisplay { get; set; }
     public bool OsdRerecords { get; set; }
     public bool OsdMovieMode { get; set; } = true;
+    /// <summary>The input display's look (mode, corner, size, opacity, players); <see cref="OsdInputDisplay"/> turns it on. Missing
+    /// from settings written before it existed: the defaults.</summary>
+    public NesCore.InputDisplayOptions InputDisplay { get; set; } = NesCore.InputDisplayOptions.Default;
     /// <summary>TAS editor: greenzone memory budget in MB; autosave interval in minutes (0 = off).</summary>
     public int TasGreenzoneMb { get; set; } = 512;
     public int TasAutosaveMinutes { get; set; } = 2;
@@ -197,7 +200,7 @@ public sealed class Settings
         try
         {
             if (File.Exists(path))
-                { var st = JsonSerializer.Deserialize<Settings>(File.ReadAllText(path)) ?? new Settings(); st.Display ??= new(); st.Display.Normalize(); st.Video ??= new(); st.Video.Normalize(); st.Library ??= new(); st.RecentFiles ??= new(); st.PatchedGames ??= new(); st.HdPackPaths ??= new(); return st; }
+                { var st = JsonSerializer.Deserialize<Settings>(File.ReadAllText(path)) ?? new Settings(); st.Display ??= new(); st.Display.Normalize(); st.InputDisplay = (st.InputDisplay ?? NesCore.InputDisplayOptions.Default).Normalize(); st.Video ??= new(); st.Video.Normalize(); st.Library ??= new(); st.RecentFiles ??= new(); st.PatchedGames ??= new(); st.HdPackPaths ??= new(); return st; }
         }
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
         {

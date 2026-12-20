@@ -377,6 +377,7 @@ public class ControllerSetupActivity : Activity
         if (_kbProfile && _player > 0 && S.Kb[_player].IsEmpty && S.Slots[_player].KbDesc == null)
             Caption($"Keys bound here make any keyboard drive player {_player + 1} too (two players on one keyboard), unless a keyboard is assigned to it.");
         var t = _kbProfile ? S.Kb[_player] : S.Pad[_player];
+        DiagramRow(t);
         foreach (var a in InputSettings.RowsFor(_console)) BindingRow(t, (int)a, false);
         if (_console != NesCore.Systems.ConsoleSystem.Nes && !_kbProfile)
             Caption("L and R are on the triggers (L2 / R2): L1 / R1 are the rewind and fast-forward hotkeys. Rebind them here, or change the hotkeys.");
@@ -409,6 +410,40 @@ public class ControllerSetupActivity : Activity
             foreach (var c in all) Caption("• " + c);
         }
         Row(Chip("Reset hotkeys to defaults", UiUtil.Panel, () => { StopMode(); S.Hot.CopyFrom(InputSettings.DefaultHot()); GamepadInput.SaveAll(); Rebuild(); }, "hreset"));
+    }
+
+    /// <summary>The console's controller with the player's first binding of each button (BindingDiagramView.cs): tap a button to
+    /// bind it again (the first binding is replaced), lit while the player holds it.</summary>
+    void DiagramRow(BindingTable t)
+    {
+        var rows = InputSettings.RowsFor(_console);
+        var view = new BindingDiagramView(this) { Tag = new Java.Lang.String("diagram") };
+        view.SetButtons(_console, rows.Select(a => InputSettings.ActionLabel((int)a, _console)).ToArray());
+        view.SetBindings(rows.Select(a =>
+        {
+            var list = t[(int)a];
+            return list.Count == 0 ? "-" : InputNames.Binding(list[0], _kbProfile) + (list.Count > 1 ? $"  +{list.Count - 1}" : "");
+        }).ToArray());
+        if (_mode == Mode.Capture && !_capHot && _capSlot == 0) view.Capturing = rows.ToList().IndexOf((GameAction)_capAction);
+        view.ButtonActivated += i => { _focusTag = "diagram"; StartCapture((int)rows[i], 0, false); };
+        _live.Add(() => view.Held = DiagramHeld(rows));
+        _content.AddView(view, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _p8 });
+    }
+
+    /// <summary>The buttons the selected player holds now on the console shown (bit n = row n), from every device driving it.</summary>
+    uint DiagramHeld(IReadOnlyList<GameAction> rows)
+    {
+        int held = 0;
+        foreach (var d in R.Devices)
+        {
+            if (d.Held.Count == 0) continue;
+            bool pad = d.Kind == DevKind.Pad;
+            if (pad ? R.PadPlayer(d, false) != _player : !R.KbPlayers(d).Contains(_player)) continue;
+            held |= InputRouter.Held(pad ? S.Pad[_player] : S.Kb[_player], d, rows);
+        }
+        uint m = 0;
+        for (int i = 0; i < rows.Count; i++) if ((held >> (int)rows[i] & 1) != 0) m |= 1u << i;
+        return m;
     }
 
     /// <summary>"Up   [D-pad ↑] [Hat ↑] [Stick ↑] [+]   ✕" plus a conflict note.</summary>

@@ -19,10 +19,10 @@ public sealed class ControllersForm : Form
     public InputConfig Config => _config;
     public bool AutoDevices;
 
-    readonly TabControl _tabs = new() { Left = 8, Top = 8, Width = 804, Height = 516 };
+    readonly TabControl _tabs = new() { Left = 8, Top = 8, Width = 804, Height = 730 };
     readonly System.Windows.Forms.Timer _timer = new() { Interval = 16 };
-    readonly Label _status = new() { Left = 8, Top = 528, Width = 620, Height = 20, AutoEllipsis = true };
-    readonly Label _conflicts = new() { Left = 8, Top = 548, Width = 620, Height = 46, ForeColor = Theme.Amber, AutoEllipsis = true };
+    readonly Label _status = new() { Left = 8, Top = 742, Width = 620, Height = 20, AutoEllipsis = true };
+    readonly Label _conflicts = new() { Left = 8, Top = 762, Width = 620, Height = 46, ForeColor = Theme.Amber, AutoEllipsis = true };
     bool _loading;
 
     // players tab
@@ -33,9 +33,9 @@ public sealed class ControllersForm : Form
     readonly Button[] _detect = new Button[4];
     readonly Label[] _now = new Label[4];
     readonly ComboBox _swapA = Combo(100, 152, 50), _swapB = Combo(200, 152, 50);
-    readonly ListView _devList = new() { Left = 10, Top = 20, Width = 758, Height = 128, View = View.Details, FullRowSelect = true, HideSelection = false, HeaderStyle = ColumnHeaderStyle.Nonclickable };
-    readonly CheckBox _background = new() { Left = 200, Top = 155, Width = 560, Text = "Controllers keep working while BeamRacer is in the background (keyboard and mouse never do)" };
-    readonly CheckBox _playerLights = new() { Left = 200, Top = 179, Width = 560, Text = "PlayStation controllers: the light bar shows the player's colour" };
+    readonly ListView _devList = new() { Left = 10, Top = 20, Width = 758, Height = 332, View = View.Details, FullRowSelect = true, HideSelection = false, HeaderStyle = ColumnHeaderStyle.Nonclickable };
+    readonly CheckBox _background = new() { Left = 200, Top = 359, Width = 560, Text = "Controllers keep working while BeamRacer is in the background (keyboard and mouse never do)" };
+    readonly CheckBox _playerLights = new() { Left = 200, Top = 383, Width = 560, Text = "PlayStation controllers: the light bar shows the player's colour" };
     int _devVersion = -1;
 
     // buttons tab
@@ -53,8 +53,11 @@ public sealed class ControllersForm : Form
     /// <summary>The action shown in a row of the Buttons tab (-1: the row is not used by the console shown).</summary>
     int RowAction(int row) { var r = InputMap.RowsFor(ShownConsole); return row < r.Count ? (int)r[row] : -1; }
     readonly Label[] _colHead = new Label[4];
-    readonly NumericUpDown _threshold = new() { Left = 670, Top = 382, Width = 56, Minimum = 5, Maximum = 95 };
-    readonly Button _resetKb = new() { Left = 120, Top = 380, Width = 220, Height = 26 }, _resetPad = new() { Left = 350, Top = 380, Width = 200, Height = 26, Text = "Reset controller to defaults" };
+    readonly NumericUpDown _threshold = new() { Left = 670, Top = 586, Width = 56, Minimum = 5, Maximum = 95 };
+    readonly Button _resetKb = new() { Left = 120, Top = 584, Width = 220, Height = 26 }, _resetPad = new() { Left = 350, Top = 584, Width = 200, Height = 26, Text = "Reset controller to defaults" };
+    /// <summary>The console's controller with each button's binding (Controls/BindingDiagramControl.cs); click a button to rebind it.</summary>
+    readonly BindingDiagramControl _diagram = new() { Left = 10, Top = 376, Width = BindingDiagramControl.DesignWidth, Height = BindingDiagramControl.DesignHeight };
+    int _capDiagram = -1; // the row being rebound from the diagram (a key goes to the keyboard profile, a button to the controller)
 
     // hotkeys tab
     readonly Button[,] _hotBtn = new Button[InputMap.HotkeyCount, 2];
@@ -87,14 +90,14 @@ public sealed class ControllersForm : Form
         MaximizeBox = MinimizeBox = false;
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.CenterParent;
-        ClientSize = new Size(820, 600);
+        ClientSize = new Size(820, 814);
         KeyPreview = true;
 
         _tabs.TabPages.Add(BuildPlayersTab());
         _tabs.TabPages.Add(BuildButtonsTab());
         _tabs.TabPages.Add(BuildHotkeysTab());
-        var ok = new Button { Text = "OK", Left = 646, Top = 564, Width = 80, Height = 28, DialogResult = DialogResult.OK };
-        var cancel = new Button { Text = "Cancel", Left = 732, Top = 564, Width = 80, Height = 28, DialogResult = DialogResult.Cancel };
+        var ok = new Button { Text = "OK", Left = 646, Top = 778, Width = 80, Height = 28, DialogResult = DialogResult.OK };
+        var cancel = new Button { Text = "Cancel", Left = 732, Top = 778, Width = 80, Height = 28, DialogResult = DialogResult.Cancel };
         Controls.AddRange(new Control[] { _tabs, _status, _conflicts, ok, cancel });
         AcceptButton = ok; CancelButton = cancel;
 
@@ -160,11 +163,11 @@ public sealed class ControllersForm : Form
         players.Controls.AddRange(new Control[] { new Label { Text = "Swap player", Left = 10, Top = 155, Width = 88 }, _swapA, new Label { Text = "with", Left = 160, Top = 155, Width = 36 }, _swapB, swap,
             new Label { Text = "(devices and controller bindings change places)", Left = 336, Top = 155, Width = 400, ForeColor = Theme.Dim } });
 
-        var devs = new GroupBox { Text = "Devices: press a button and watch its row light up", Left = 8, Top = 274, Width = 780, Height = 210 };
+        var devs = new GroupBox { Text = "Devices: press a button and watch its row light up", Left = 8, Top = 274, Width = 780, Height = 414 };
         _devList.Columns.Add("Device", 330);
         _devList.Columns.Add("Drives", 110);
         _devList.Columns.Add("Pressed", 300);
-        var identify = new Button { Text = "Identify (rumble)", Left = 10, Top = 153, Width = 130, Height = 26 };
+        var identify = new Button { Text = "Identify (rumble)", Left = 10, Top = 357, Width = 130, Height = 26 };
         identify.Click += (_, _) =>
         {
             if (_devList.SelectedItems.Count == 0 || _devList.SelectedItems[0].Tag is not PadDevice d) { _status.Text = "Select a controller in the list first."; return; }
@@ -273,11 +276,14 @@ public sealed class ControllersForm : Form
         };
         _resetPad.Click += (_, _) => { InputMap.DefaultPad(_map.Player[_player.SelectedIndex].Pad); _status.Text = "Player " + (_player.SelectedIndex + 1) + " controller buttons reset to the defaults."; Changed(); };
         _threshold.ValueChanged += (_, _) => { if (!_loading) { _map.StickThreshold = (int)Math.Round((double)_threshold.Value * 327.67); Changed(); } };
-        page.Controls.AddRange(new Control[] { _resetKb, _resetPad, new Label { Text = "Stick deadzone:", Left = 566, Top = 385, Width = 100 }, _threshold, new Label { Text = "%", Left = 730, Top = 385, Width = 20 } });
+        _diagram.ButtonActivated += StartDiagramCapture;
+        page.Controls.Add(_diagram);
+        page.Controls.AddRange(new Control[] { _resetKb, _resetPad, new Label { Text = "Stick deadzone:", Left = 566, Top = 589, Width = 100 }, _threshold, new Label { Text = "%", Left = 730, Top = 589, Width = 20 } });
         page.Controls.Add(new Label
         {
-            Left = 10, Top = 418, Width = 770, Height = 64, ForeColor = Theme.Dim,
-            Text = "Click a binding, then press the key, controller button, trigger or stick direction. For a mouse button, click it on the binding itself. " +
+            Left = 10, Top = 618, Width = 770, Height = 84, ForeColor = Theme.Dim,
+            Text = "Click a binding (or a button on the drawing: the key or controller button you press next goes to the keyboard or controller column), " +
+                   "then press the key, controller button, trigger or stick direction. For a mouse button, click it on the binding itself. " +
                    "Esc cancels, Delete clears. Keyboard columns edit the player's keyboard profile (two players can share the keyboard with profiles 1 and 2); " +
                    "controller columns apply to whichever controller drives the player. Controller buttons are named as on the player's controller (Cross, A, B...) and stored by position, so they carry over to any pad.",
         });
@@ -306,6 +312,7 @@ public sealed class ControllersForm : Form
         _resetKb.Text = k > 0 ? $"Reset keyboard {k} to defaults" : "Reset keyboard to defaults";
         _resetKb.Enabled = k > 0;
         var family = PlayerFamily(p);
+        RefreshDiagram(p, k, family);
         for (int b = 0; b < ShownRows; b++)
         {
             int action = RowAction(b);
@@ -342,7 +349,7 @@ public sealed class ControllersForm : Form
     TabPage BuildHotkeysTab()
     {
         var page = new TabPage("Hotkeys");
-        var panel = new Panel { Left = 4, Top = 4, Width = 788, Height = 438, AutoScroll = true };
+        var panel = new Panel { Left = 4, Top = 4, Width = 788, Height = 652, AutoScroll = true };
         for (int h = 0; h < InputMap.HotkeyCount; h++)
         {
             int y = 2 + h * 29;
@@ -356,11 +363,11 @@ public sealed class ControllersForm : Form
                 panel.Controls.Add(btn);
             }
         }
-        var reset = new Button { Text = "Reset hotkeys to defaults", Left = 8, Top = 450, Width = 200, Height = 26 };
+        var reset = new Button { Text = "Reset hotkeys to defaults", Left = 8, Top = 664, Width = 200, Height = 26 };
         reset.Click += (_, _) => { InputMap.DefaultHotkeys(_map.Hotkeys); _status.Text = "Hotkeys reset to the defaults."; Changed(); };
         page.Controls.AddRange(new Control[] { panel, reset, new Label
         {
-            Left = 216, Top = 446, Width = 570, Height = 40, ForeColor = Theme.Dim,
+            Left = 216, Top = 660, Width = 570, Height = 40, ForeColor = Theme.Dim,
             Text = "Keys may use Ctrl / Alt / Shift. Controller hotkeys may be a combination: hold the first button, press the second (e.g. Back + RB). " +
                    "Held hotkeys act while held; the others fire on press.",
         } });
@@ -456,7 +463,8 @@ public sealed class ControllersForm : Form
     {
         if (_capButton != null) { _capButton.BackColor = Theme.Raised; }
         if (_detectPlayer >= 0) _detect[_detectPlayer].Text = "Press a button...";
-        _cap = null; _capButton = null; _detectPlayer = -1;
+        _cap = null; _capButton = null; _detectPlayer = -1; _capDiagram = -1;
+        _diagram.Capturing = -1;
         RefreshBindings();
         RefreshHotkeys();
     }
@@ -476,6 +484,7 @@ public sealed class ControllersForm : Form
             return;
         }
         var t = _capTarget;
+        if (_capDiagram >= 0 && !DiagramTarget(cap, ref st, ref t)) { EndCapture(); Changed(); return; }
         var table = InputConflicts.Table(_map, t.Table);
         if (st == CaptureTracker.State.Cleared) { table[t.Row, t.Slot] = default; _status.Text = t.Describe() + ": cleared."; }
         else if (st == CaptureTracker.State.Done)
@@ -606,6 +615,83 @@ public sealed class ControllersForm : Form
             var bg = on ? Theme.Lit : Theme.Raised;
             if (_lights[b].BackColor != bg) { _lights[b].BackColor = bg; _lights[b].Text = on ? "ON" : ""; }
         }
+        _diagram.Held = TestHeld ?? DiagramHeld(v);
+    }
+
+    // ================================================================ the diagram
+    /// <summary>The console's buttons in the table's order, named as on its pad.</summary>
+    string[] DiagramNames()
+    {
+        var rows = InputMap.RowsFor(ShownConsole);
+        var n = new string[rows.Count];
+        for (int i = 0; i < n.Length; i++) n[i] = InputMap.ButtonLabel(rows[i], ShownConsole);
+        return n;
+    }
+
+    void RefreshDiagram(int p, int k, PadFamily family)
+    {
+        var rows = InputMap.RowsFor(ShownConsole);
+        _diagram.SetButtons(ShownConsole, DiagramNames());
+        var shortText = new string[rows.Count];
+        var full = new string[rows.Count];
+        var pad = InputConflicts.Table(_map, BindTarget.Pad1 + p);
+        var kb = k > 0 ? InputConflicts.Table(_map, k - 1) : null;
+        for (int i = 0; i < rows.Count; i++)
+        {
+            int a = (int)rows[i];
+            string Pad(Bind b) => b.IsNone ? "" : PadLabels.Display(b, family) is var d && d.StartsWith("Pad ", StringComparison.Ordinal) ? d[4..] : PadLabels.Display(b, family);
+            string Both(string x, string y) => x.Length == 0 ? y : y.Length == 0 ? x : x + ", " + y;
+            string keys = kb == null ? "" : Both(kb[a, 0].IsNone ? "" : kb[a, 0].Display, kb[a, 1].IsNone ? "" : kb[a, 1].Display);
+            string pads = Both(Pad(pad[a, 0]), Pad(pad[a, 1]));
+            string first = kb == null || kb[a, 0].IsNone ? kb == null ? "" : kb[a, 1].IsNone ? "" : kb[a, 1].Display : kb[a, 0].Display;
+            string firstPad = !pad[a, 0].IsNone ? Pad(pad[a, 0]) : Pad(pad[a, 1]);
+            shortText[i] = first.Length == 0 && firstPad.Length == 0 ? "-" : first.Length == 0 ? firstPad : firstPad.Length == 0 ? first : first + "  \u00B7  " + firstPad;
+            full[i] = (k > 0 ? $"keyboard {k}: " + (keys.Length > 0 ? keys : "none") : "no keyboard") + "; controller: " + (pads.Length > 0 ? pads : "none") +
+                      ". Click to change: press a key or a controller button.";
+        }
+        _diagram.SetBindings(shortText, full);
+    }
+
+    /// <summary>Held actions (bit = <see cref="NesButton"/>) as the diagram's bits (bit = row).</summary>
+    uint DiagramHeld(int actions)
+    {
+        var rows = InputMap.RowsFor(ShownConsole);
+        uint m = 0;
+        for (int i = 0; i < rows.Count; i++) if ((actions >> (int)rows[i] & 1) != 0) m |= 1u << i;
+        return m;
+    }
+
+    void StartDiagramCapture(int row)
+    {
+        if (Environment.TickCount64 < _ignoreClickUntil || RowAction(row) < 0) return;
+        EndCapture();
+        bool keys = _map.Player[_player.SelectedIndex].Keyboard > 0;
+        _cap = new CaptureTracker(keys ? CaptureTracker.Mode.AnyDevice : CaptureTracker.Mode.Pad, Win32Keys.Instance, PadMasks());
+        _capDevs = _maskDevs;
+        _capTarget = ButtonTarget(RowAction(row), keys ? 0 : 2);
+        _capDiagram = row;
+        _diagram.Capturing = row;
+        _status.ForeColor = Theme.Ink;
+        _status.Text = $"Player {_player.SelectedIndex + 1}: press a {(keys ? "key or a " : "")}controller button for {InputMap.ButtonLabel((NesButton)RowAction(row), ShownConsole)} - Esc cancels, Delete clears.";
+    }
+
+    /// <summary>A capture started from the diagram: a key goes to the player's keyboard profile, a controller button to the player's
+    /// controller (first column); Delete clears both. False when it is handled here (cleared or cancelled).</summary>
+    bool DiagramTarget(CaptureTracker cap, ref CaptureTracker.State st, ref BindTarget t)
+    {
+        int action = RowAction(_capDiagram);
+        if (action < 0) return false;
+        if (st == CaptureTracker.State.Cleared)
+        {
+            int p = _player.SelectedIndex, k = _map.Player[p].Keyboard;
+            if (k > 0) InputConflicts.Table(_map, k - 1)[action, 0] = default;
+            InputConflicts.Table(_map, BindTarget.Pad1 + p)[action, 0] = default;
+            _status.Text = $"Player {p + 1} {InputMap.ButtonLabel((NesButton)action, ShownConsole)}: first key and controller button cleared.";
+            return false;
+        }
+        if (st != CaptureTracker.State.Done) { _status.Text = "Cancelled."; return false; }
+        t = ButtonTarget(action, cap.Bind.IsKey ? 0 : 2);
+        return true;
     }
 
     // ================================================================ selftest hooks
@@ -614,4 +700,12 @@ public sealed class ControllersForm : Form
     internal string TestConflictText => _conflicts.Text;
     internal string TestBindText(int row, int col) => _bindBtn[row, col].Text;
     internal void TestOk() { DialogResult = DialogResult.OK; Close(); }
+    internal BindingDiagramControl TestDiagram => _diagram;
+    /// <summary>Selftest: the console the Buttons tab shows, and buttons to show held on the diagram (null = live).</summary>
+    internal void TestShowConsole(ConsoleSystem s) => _console.SelectedIndex = Math.Max(0, Array.FindIndex(Consoles, c => c.System == s));
+    internal uint? TestHeld;
+    internal void TestDiagramClick(int row) => StartDiagramCapture(row);
+    internal bool TestCapturing => _cap != null;
+    internal void TestEndCapture() => EndCapture();
+    internal string TestStatus => _status.Text;
 }

@@ -8,29 +8,32 @@ namespace NesEmu.Controls;
 
 public sealed unsafe partial class DisplayControl
 {
-    // Lua overlay: rasterized by the shared core renderer at output resolution into a premultiplied bitmap, then alpha-blended
-    // over the frame (so text stays crisp at any window size and looks identical to the Android build).
+    // Lua overlay and the input display: rasterized by the shared core renderer at output resolution into a premultiplied bitmap,
+    // then alpha-blended over the frame (so text stays crisp at any window size and looks identical to the Android build).
     uint[] _ovBuf = Array.Empty<uint>();
     Bitmap? _ovBmp;
-    OverlayFrame? _ovFrame;
+    OverlayFrame? _ovFrame, _ovInput;
     int _ovW, _ovH, _ovKey;
 
     void DrawLuaOverlay(Graphics g, DisplayOptions o)
     {
         var frame = _host.Lua.Overlay;
-        if (frame.IsEmpty) return;
+        var input = _host.InputDisplay.Frame(_host.Core, o); // cached per input state: the same object while nothing changes
+        if (frame.IsEmpty && input.IsEmpty) return;
         int w = ClientSize.Width, h = ClientSize.Height;
         if (w <= 0 || h <= 0) return;
         int key = HashCode.Combine(o.Aspect, o.IntegerScaling, o.CropLeft, o.CropTop, o.CropRight, o.CropBottom, o.Rotation);
-        if (!ReferenceEquals(frame, _ovFrame) || w != _ovW || h != _ovH || key != _ovKey || _ovBmp == null)
+        if (!ReferenceEquals(frame, _ovFrame) || !ReferenceEquals(input, _ovInput) || w != _ovW || h != _ovH || key != _ovKey || _ovBmp == null)
         {
             if (_ovBuf.Length != w * h) _ovBuf = new uint[w * h];
             if (_ovBmp == null || _ovBmp.Width != w || _ovBmp.Height != h) { _ovBmp?.Dispose(); _ovBmp = new Bitmap(w, h, PixelFormat.Format32bppPArgb); }
-            OverlayRenderer.Render(frame, OverlayView.From(o, w, h), _ovBuf);
+            var view = OverlayView.From(o, w, h);
+            OverlayRenderer.Render(frame, view, _ovBuf);
+            OverlayRenderer.RenderOnto(input, view, _ovBuf);
             var bd = _ovBmp.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.WriteOnly, PixelFormat.Format32bppPArgb);
             try { fixed (uint* p = _ovBuf) Buffer.MemoryCopy(p, (void*)bd.Scan0, (long)w * h * 4, (long)w * h * 4); }
             finally { _ovBmp.UnlockBits(bd); }
-            _ovFrame = frame; _ovW = w; _ovH = h; _ovKey = key;
+            _ovFrame = frame; _ovInput = input; _ovW = w; _ovH = h; _ovKey = key;
         }
         g.CompositingMode = CompositingMode.SourceOver;
         g.InterpolationMode = InterpolationMode.NearestNeighbor;

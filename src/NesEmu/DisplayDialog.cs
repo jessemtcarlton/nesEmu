@@ -3,7 +3,8 @@ using NesCore.Display;
 namespace NesEmu;
 
 /// <summary>View > Display settings: aspect, filter, integer scaling, rotation and the tube's mounting, TV frame and its glass, the handheld games' frame, overscan crop, CRT layers and the
-/// monochrome Game Boy colours. Applies live; Cancel reverts.</summary>
+/// monochrome Game Boy colours, and the input display's look (mode, corner, size, opacity; View > On-screen display turns it on).
+/// Applies live; Cancel reverts.</summary>
 public sealed class DisplayDialog : Form
 {
     readonly DisplayOptions _o;
@@ -27,14 +28,25 @@ public sealed class DisplayDialog : Form
     readonly TrackBar _mask = new() { Minimum = 0, Maximum = 100, TickFrequency = 10, Width = 220 };
     readonly Label _maskLabel = new() { AutoSize = true };
     readonly ComboBox _maskType = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    readonly ComboBox _idMode = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    readonly ComboBox _idCorner = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    readonly ComboBox _idSize = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    readonly TrackBar _idOpacity = new() { Minimum = 10, Maximum = 100, TickFrequency = 10, SmallChange = 5, LargeChange = 10, Width = 220 };
+    readonly Label _idOpacityLabel = new() { AutoSize = true };
+    NesCore.InputDisplayOptions _input;
+    readonly Action<NesCore.InputDisplayOptions>? _applyInput;
     bool _loading = true;
 
     static NumericUpDown Crop() => new() { Minimum = 0, Maximum = DisplayOptions.MaxCrop, Width = 60 };
 
-    public DisplayDialog(DisplayOptions start, Action<DisplayOptions> apply)
+    /// <param name="start">The display options to edit; <paramref name="apply"/> gets every change.</param>
+    /// <param name="input">The input display's look, or null to leave its rows out; <paramref name="applyInput"/> gets every change.</param>
+    public DisplayDialog(DisplayOptions start, Action<DisplayOptions> apply, NesCore.InputDisplayOptions? input = null, Action<NesCore.InputDisplayOptions>? applyInput = null)
     {
         _o = start.Clone();
         _apply = apply;
+        _input = input ?? NesCore.InputDisplayOptions.Default;
+        _applyInput = input != null ? applyInput : null;
         Text = "Display settings";
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = MinimizeBox = false;
@@ -93,6 +105,19 @@ public sealed class DisplayDialog : Form
         _maskType.Width = 280;
         Row("CRT phosphor mask", _maskType);
         Row("Game Boy colours", _gbPalette);
+        if (_applyInput != null)
+        {
+            _idMode.Items.AddRange(new object[] { "Text (button names in a line)", "Diagram (a drawing of each controller)" });
+            _idCorner.Items.AddRange(new object[] { "Top left", "Top right", "Bottom left", "Bottom right" });
+            _idSize.Items.AddRange(new object[] { "Small", "Medium", "Large" });
+            _idMode.Width = _idCorner.Width = _idSize.Width = 280;
+            Row("Input display", _idMode);
+            Row("Input display corner", _idCorner);
+            Row("Input display size", _idSize);
+            var op = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+            op.Controls.Add(_idOpacity); op.Controls.Add(_idOpacityLabel);
+            Row("Input display opacity", op);
+        }
 
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, AutoSize = true };
         var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, AutoSize = true };
@@ -118,6 +143,13 @@ public sealed class DisplayDialog : Form
         _mask.Value = _o.CrtMaskStrength;
         _maskType.SelectedIndex = (int)_o.CrtMaskType;
         _gbPalette.SelectedIndex = (int)_o.GameBoyPalette;
+        if (_applyInput != null)
+        {
+            _idMode.SelectedIndex = (int)_input.Mode;
+            _idCorner.SelectedIndex = (int)_input.Corner;
+            _idSize.SelectedIndex = (int)_input.Size;
+            _idOpacity.Value = Math.Clamp(_input.Opacity, 10, 100);
+        }
         _loading = false;
         UpdateLabel();
 
@@ -137,6 +169,10 @@ public sealed class DisplayDialog : Form
         _mask.ValueChanged += (_, _) => Changed();
         _maskType.SelectedIndexChanged += (_, _) => Changed();
         _gbPalette.SelectedIndexChanged += (_, _) => Changed();
+        _idMode.SelectedIndexChanged += (_, _) => InputChanged();
+        _idCorner.SelectedIndexChanged += (_, _) => InputChanged();
+        _idSize.SelectedIndexChanged += (_, _) => InputChanged();
+        _idOpacity.ValueChanged += (_, _) => InputChanged();
         Theme.Apply(this);
         this.AutoScale96();
     }
@@ -154,6 +190,19 @@ public sealed class DisplayDialog : Form
         _scanLabel.Text = _scan.Value + "%";
         _bloomLabel.Text = _bloom.Value + "%";
         _maskLabel.Text = _mask.Value + "%";
+        _idOpacityLabel.Text = _idOpacity.Value + "%";
+    }
+
+    void InputChanged()
+    {
+        if (_loading || _applyInput == null) return;
+        _input = _input with
+        {
+            Mode = (NesCore.InputDisplayMode)Math.Max(0, _idMode.SelectedIndex), Corner = (NesCore.InputDisplayCorner)Math.Max(0, _idCorner.SelectedIndex),
+            Size = (NesCore.InputDisplaySize)Math.Max(0, _idSize.SelectedIndex), Opacity = _idOpacity.Value,
+        };
+        UpdateLabel();
+        _applyInput(_input);
     }
 
     void Changed()

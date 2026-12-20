@@ -57,6 +57,14 @@ public class LuaEnvironment
     /// <summary>The app's data folder (emu.getScriptDataFolder() creates LuaScriptData/&lt;script&gt; in it), or null.</summary>
     public virtual string? DataFolder => null;
 
+    // ---- input display (LuaHost.InputDisplay.cs)
+
+    /// <summary>The front end's input display (inputdisplay.get / set change its look while the script runs), or null: the script
+    /// then has one of its own that nothing shows.</summary>
+    public virtual InputDisplay? InputDisplay => null;
+    /// <summary>The running console, whose input layout input.layout() and inputdisplay.* use; null = the NES.</summary>
+    public virtual Systems.IConsoleCore? Core => null;
+
     /// <summary>Helper for frontends: reads <paramref name="name"/> (or name + ".lua") from <paramref name="dir"/>, refusing paths outside it.</summary>
     public static string? ReadModuleFrom(string? dir, string name)
     {
@@ -184,6 +192,7 @@ public sealed partial class LuaHost : IBusHooks
         _wr = _rd = Array.Empty<Hook>(); _ex = Array.Empty<Hook>();
         Array.Clear(_rw); Array.Clear(_execMask); _execCount = 0;
         _graphs.Clear(); _states.Clear(); ResetCompat(); ResetMesen(); CloseCanvases();
+        if (was) ScriptInputDisplay.ClearScript(); // the user's input display look comes back
         _padMask = _padBits = 0;
         UpdateHooks();
         bool wasRunning = Running;

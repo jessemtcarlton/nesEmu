@@ -6,11 +6,11 @@ using NesCore.Sync;
 /// "frontendtest": the shared frontend pieces used by both apps - save-state thumbnails (NesCore.StateThumbnail), the save sync
 /// engine (NesCore.Sync.SaveSync: two simulated devices and a shared folder in temp directories, push / pull / conflicts /
 /// sidecars / per-game runs), box-art naming and the download cache (NesCore.Library.BoxArt / BoxArtCache, with a mocked
-/// fetcher: no network), the OSD text (NesCore.Osd), the desktop data folder choice (NesEmu.Settings.PickInstalledDir), the
+/// fetcher: no network), the OSD text (NesCore.Osd) and the input display (FrontendTest.InputDisplay.cs), the desktop data folder choice (NesEmu.Settings.PickInstalledDir), the
 /// Android hold-or-lock fast-forward / rewind buttons (NesAndroid.TouchLatch) and the slowdown indicator (NesCore.Pacing.SlowdownMonitor,
 /// NesCore.Display.SlowdownMark).
 /// </summary>
-static class FrontendTest
+static partial class FrontendTest
 {
     static int _fail, _pass;
     static void Check(string what, bool ok, string detail = "")
@@ -42,6 +42,10 @@ static class FrontendTest
             BoxArtNames();
             BoxArtCacheTest(tmp).GetAwaiter().GetResult();
             OsdText();
+            int oi = Array.IndexOf(args, "--out");
+            string? idOut = oi >= 0 && oi + 1 < args.Length ? args[oi + 1] : null;
+            if (idOut != null) Directory.CreateDirectory(idOut);
+            InputDisplayTests(idOut); // FrontendTest.InputDisplay.cs
             DataFolder(tmp);
             TouchLatchTest();
             SlowdownTest();
@@ -450,7 +454,7 @@ static class FrontendTest
     {
         var info = new OsdInfo(120, -1, 7, true, 0, "", Controller.Up | ((uint)Controller.A << 8), 2, false);
         var l = Osd.Lines(OsdItems.FrameCounter | OsdItems.LagCounter | OsdItems.InputDisplay | OsdItems.Rerecords | OsdItems.MovieMode, info);
-        Eq("osd lines", string.Join("|", l.Select(x => x.Text)), "120|Lag 7|P1 U.......|P2 .......A");
+        Eq("osd lines (the input display is drawn in the picture, not a line)", string.Join("|", l.Select(x => x.Text)), "120|Lag 7");
         Eq("lag red", l[1].Color, OsdColor.Red);
         var m = new OsdInfo(10, 500, 0, false, 3, "PLAY RO", 0, 1, true);
         l = Osd.Lines(OsdItems.FrameCounter | OsdItems.MovieMode | OsdItems.Rerecords, m);

@@ -239,8 +239,9 @@ public sealed partial class MainForm
     void ShowDisplayDialog()
     {
         var before = _display.Options;
-        using var dlg = new DisplayDialog(before, SetDisplayOptions);
-        if (dlg.ShowDialog(this) != DialogResult.OK) SetDisplayOptions(before);
+        var inputBefore = _settings.InputDisplay;
+        using var dlg = new DisplayDialog(before, SetDisplayOptions, inputBefore, SetInputDisplayOptions);
+        if (dlg.ShowDialog(this) != DialogResult.OK) { SetDisplayOptions(before); SetInputDisplayOptions(inputBefore); }
     }
 
     // ------------------------------------------------------------------ renderer

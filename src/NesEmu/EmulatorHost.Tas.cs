@@ -12,6 +12,8 @@ public sealed partial class EmulatorHost
     public volatile TasEditor? Tas;
     /// <summary>Raised (emulation thread) when a TAS seek finished.</summary>
     public event Action? TasSeekDone;
+    /// <summary>The input display: the user's look, a script's override and the drawing the game view puts over the picture.</summary>
+    public readonly InputDisplay InputDisplay = new();
 
     /// <summary>Opens a project in the TAS editor: stops any movie, starts the project's movie from its start and pauses.</summary>
     public void OpenTas(TasEditor ed, long greenzoneBudget)
@@ -155,7 +157,7 @@ public sealed partial class EmulatorHost
     }
 
     // ------------------------------------------------------------------ OSD / Lua view of the movie
-    public OsdInfo GetOsd()
+    public OsdInfo OsdNow()
     {
         var t = Tas;
         if (!NesActive) return OsdInfo.From(_core, Movies, FrameCounter);

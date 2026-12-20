@@ -88,6 +88,13 @@ ask for a reset / power cycle before the frame. Movies, netplay and rollback sto
 netplay asks the layout how players combine (`ForPlayer`, `Merge`). The NES's frame is exactly `PortInput`'s 12-byte
 serialisation (`PortInput.ToFrame` / `FromFrame`, `NesInputLayout`), so NES movie files and netplay datagrams did not change.
 12 bytes hold every planned system (Super NES: 5 ports x 2 bytes + flags).
+Devices that are not pads (the NES light gun, paddle, Power Pad, microphone; a tilt sensor) are described as `InputControl`s
+(button, axis or "aimed" bits and bytes of the frame), and the layout says which ports and devices are plugged in
+(`PortConnected` / `DeviceConnected`). The input display (`InputDisplay`, `InputDisplayDrawer`, `InputDisplayShape`) draws
+only from that description: the text line or controller drawing per player, a plot per device, in the system's own buttons,
+as an `OverlayFrame` cached per input state that both apps draw with the Lua overlay (so it is sharp at any size, on the GPU
+and the CPU path alike, and left out of screenshots and recordings like the HUD). Scripts reach it through `inputdisplay.*` and
+`input.layout()`. The controller setup screens draw the same pictures with each button's binding beside it (`BindingDiagram`).
 
 **What is generic and what is NES-only.** Generic: `RewindBuffer`, `Systems.RunAhead` (and `Nes.RunFrameAhead` / `RunSilently`
 on top of it), `NetplaySession` (NES extras in Welcome - sprite limit, OAM corruption, `InputConfig` - and cheat suspension only

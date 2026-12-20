@@ -36,6 +36,7 @@ static partial class Program
             Check(drawn.SourceWidth == 256 && drawn.SourceHeight == h && drawn.CroppedHeight == h, $"drawn source 256x{h} uncropped ({drawn.SourceWidth}x{drawn.SourceHeight}, {drawn.CroppedHeight} shown)");
             GpuFilters(form, outDir, "snes", Check);
             shot(form, "snes-main");
+            InputDisplayShots(form, host, outDir, "snes", Check); // Program.InputDisplay.cs
 
             // save state, run on, load: the frame counter and the picture come back
             host.SaveState(9);
@@ -138,6 +139,7 @@ static partial class Program
             Check(d.ActiveTvFrame == TvFrameStyle.HandheldWide && d.SourceWidth == 240 && d.SourceHeight == 160, "GBA drawn in the wide handheld (not the TV frame), 240x160");
             GpuFilters(form, outDir, "gba", Check);
             shot(form, "gba-main");
+            InputDisplayShots(form, host, outDir, "gba", Check);
 
             host.SaveState(9);
             long saved = host.FrameCounter;

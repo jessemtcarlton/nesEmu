@@ -81,6 +81,7 @@ static partial class Program
         }
         Pump(100);
         shot(form, "gb-main");
+        InputDisplayShots(form, host, outDir, "gb", Check); // Program.InputDisplay.cs
         Console.WriteLine($"selftest: Game Boy pass {(fail == 0 ? "ok" : "FAILED")}");
         return fail == 0 ? 0 : 21;
     }

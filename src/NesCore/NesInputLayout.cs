@@ -6,6 +6,7 @@ namespace NesCore;
 /// The NES's <see cref="InputFrame"/>: the bytes of <see cref="PortInput"/> (pads 1-4 one byte each at offsets 0-3, turbo,
 /// light gun, paddle, Power Pad, flags at offset 11 with <see cref="PortInput.FlagReset"/> / <see cref="PortInput.FlagPower"/>).
 /// Netplay: the host contributes every device and setting of its frame, a client only its pad 1 and that pad's turbo bits.
+/// The light gun, Arkanoid paddle, Power Pad and Famicom microphone are <see cref="InputLayout.Controls"/>, shown while plugged in.
 /// </summary>
 public sealed class NesInputLayout : InputLayout
 {
@@ -18,7 +19,48 @@ public sealed class NesInputLayout : InputLayout
     {
         new InputPort("Player 1", PadButtons, 0, 1), new InputPort("Player 2", PadButtons, 1, 1),
         new InputPort("Player 3", PadButtons, 2, 1), new InputPort("Player 4", PadButtons, 3, 1),
-    }, 11, PortInput.FlagReset, PortInput.FlagPower) { }
+    }, 11, PortInput.FlagReset, PortInput.FlagPower, DeviceControls()) { }
+
+    public const string Zapper = "Zapper", Paddle = "Paddle", PowerPad = "Power Pad", Microphone = "Microphone";
+
+    static InputControl[] DeviceControls()
+    {
+        var c = new List<InputControl>
+        {
+            new(Zapper, "X", InputControlKind.Axis, 6, Max: 255), new(Zapper, "Y", InputControlKind.Axis, 7, Max: 239),
+            new(Zapper, "Aim", InputControlKind.Valid, 11, PortInput.FlagZapperAim), new(Zapper, "Trigger", InputControlKind.Button, 11, PortInput.FlagTrigger),
+            new(Paddle, "Position", InputControlKind.Axis, 8, Max: 255), new(Paddle, "Button", InputControlKind.Button, 11, PortInput.FlagPaddleButton),
+        };
+        for (int i = 0; i < 12; i++) c.Add(new(PowerPad, (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), InputControlKind.Button, i < 8 ? 9 : 10, (byte)(1 << (i & 7))));
+        c.Add(new(Microphone, "Mic", InputControlKind.Button, 11, PortInput.FlagMic));
+        return [.. c];
+    }
+
+    /// <summary>Pads 1 and 2 unless a light gun, paddle or mat takes their port; pads 3 and 4 on a Four Score or Famicom adapter.</summary>
+    public override bool PortConnected(IConsoleCore core, int port)
+    {
+        if (core is not Nes nes) return true;
+        var cfg = nes.InputConfig;
+        if ((uint)port >= (uint)cfg.PlayerCount) return false;
+        if (cfg.FourScore || port >= 2) return true;
+        return (port == 0 ? cfg.Port1 : cfg.Port2) == PortDevice.Controller;
+    }
+
+    /// <summary>The devices of the input setup; the microphone (on every Famicom's second pad) only while it is blown into.</summary>
+    public override bool DeviceConnected(IConsoleCore core, string device)
+    {
+        if (core is not Nes nes) return false;
+        var cfg = nes.InputConfig;
+        bool On(PortDevice d) => !cfg.FourScore && (cfg.Port1 == d || cfg.Port2 == d);
+        return device switch
+        {
+            Zapper => On(PortDevice.Zapper),
+            Paddle => On(PortDevice.Arkanoid) || cfg.Expansion == ExpansionDevice.ArkanoidFamicom,
+            PowerPad => On(PortDevice.PowerPadA) || On(PortDevice.PowerPadB),
+            Microphone => nes.LastInput.Has(PortInput.FlagMic),
+            _ => false,
+        };
+    }
 
     /// <summary>What a player contributes: the host everything its sampler produced; a client only its Pad1 and its turbo bits.</summary>
     public static PortInput ForPlayer(int player, in PortInput live) =>

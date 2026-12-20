@@ -601,6 +601,7 @@ static partial class Program
             Pump(300);
             string[] names = { "players", "buttons", "hotkeys" };
             for (int t = 0; t < names.Length; t++) { dlg.TestSelectTab(t); Pump(150); shot(dlg, "controllers-" + names[t]); }
+            fail += DiagramShots(dlg, shot, "");
             dlg.TestSetBind(new BindTarget(BindTarget.HotkeyTable, (int)Hotkey.Pause, 1), Bind.Key(0x70)); // F1
             dlg.TestSetBind(new BindTarget(BindTarget.Keyboard1, (int)NesButton.B, 1), Bind.Key('X'));     // conflicts with A
             Pump(100);
@@ -630,6 +631,50 @@ static partial class Program
         finally { _selftestErrors = null; }
     }
 
+    /// <summary>Selftest: the Buttons tab's controller diagram for the NES, Super NES and Game Boy Advance with a few buttons held
+    /// (shots), every button reachable by clicking its box and its drawn button, the boxes inside the control and apart, and a click
+    /// starting a capture for that button.</summary>
+    static int DiagramShots(ControllersForm dlg, Action<Form, string> shot, string prefix)
+    {
+        int fail = 0;
+        void Check(bool ok, string what) { if (!ok) { fail++; Console.Error.WriteLine("selftest: controllers: FAIL diagram " + what); } }
+        dlg.TestSelectTab(1);
+        foreach (var (sys, name, held) in new[] { (NesCore.Systems.ConsoleSystem.Nes, "nes", 0x91u), (NesCore.Systems.ConsoleSystem.SuperNes, "snes", 0x184u), (NesCore.Systems.ConsoleSystem.GameBoyAdvance, "gba", 0xA8u) })
+        {
+            dlg.TestShowConsole(sys);
+            dlg.TestHeld = held;
+            Pump(150);
+            var c = dlg.TestDiagram;
+            var d = c.Diagram;
+            Check(d != null && d.System == sys && d.Callouts.Count == InputMap.RowsFor(sys).Count, name + ": built for the console");
+            if (d != null)
+            {
+                Check(d.Height <= c.Height && d.Width <= c.Width, $"{name}: fits the control ({d.Width}x{d.Height} in {c.Width}x{c.Height})");
+                Console.WriteLine($"selftest: controllers diagram {prefix}{name}: {c.Width}x{c.Height}, drawing x{d.Scale:0.##}, boxes {d.Callouts[0].W:0}x{d.Callouts[0].H:0}, font {c.Font.Height}px");
+                foreach (var b in d.Callouts)
+                {
+                    Check(d.HitTest(b.X + b.W / 2, b.Y + b.H / 2) == b.Button, $"{name}: box of {b.Name} hits it");
+                    Check(float.IsNaN(b.AnchorX) || d.HitTest(b.AnchorX, b.AnchorY) == b.Button, $"{name}: drawn {b.Name} hits it");
+                    Check(b.X >= 0 && b.Y >= 0 && b.X + b.W <= c.Width && b.Y + b.H <= c.Height, $"{name}: box of {b.Name} inside");
+                    Check(b.H >= c.Font.Height, $"{name}: box of {b.Name} tall enough for its text ({b.H} < {c.Font.Height})");
+                }
+            }
+            shot(dlg, "controllers-" + prefix + "diagram-" + name);
+        }
+        dlg.TestHeld = null;
+        dlg.TestShowConsole(NesCore.Systems.ConsoleSystem.SuperNes);
+        Pump(100);
+        dlg.TestDiagramClick(4); // the Super NES A
+        Pump(100);
+        Check(dlg.TestCapturing && dlg.TestDiagram.Capturing == 4 && dlg.TestStatus.Contains("for A", StringComparison.Ordinal), "click starts a capture: " + dlg.TestStatus);
+        shot(dlg, "controllers-" + prefix + "diagram-capture");
+        dlg.TestEndCapture();
+        dlg.TestShowConsole(NesCore.Systems.ConsoleSystem.Nes);
+        Pump(100);
+        Check(!dlg.TestCapturing && dlg.TestDiagram.Capturing == -1, "capture ends");
+        return fail;
+    }
+
     /// <summary>Selftest: a pretend DualSense (no hardware) drives player 1; controller setup names its buttons the PlayStation
     /// way (players tab: Cross / touchpad pressed; buttons tab: player 1's controller column) and hotkeys follow it.</summary>
     static int PlayStationNamesTest(MainForm form, EmulatorHost host, Action<Form, string> shot)
@@ -647,6 +692,7 @@ static partial class Program
             Pump(300);
             dlg.TestSelectTab(0); Pump(150); shot(dlg, "controllers-dualsense-players");
             dlg.TestSelectTab(1); Pump(150); shot(dlg, "controllers-dualsense-buttons");
+            fail += DiagramShots(dlg, shot, "dualsense-");
             Check(dlg.TestBindText(0, 2).Length > 0, "player 1 controller column filled");
             if (alone) Check(dlg.TestBindText((int)NesButton.A, 2) == "Pad Cross \u2715",
                 "player 1's A shows a PlayStation name: " + dlg.TestBindText((int)NesButton.A, 2));
@@ -679,7 +725,7 @@ static partial class Program
             while (host.Tas!.Frame < 240 && t0.Elapsed.TotalSeconds < 10) Pump(20);
             host.Paused = true;
             Pump(100);
-            Console.WriteLine($"selftest: TAS playback reached frame {host.Tas.Frame} (end of log {host.Tas.Length}), OSD: {host.GetOsd()}");
+            Console.WriteLine($"selftest: TAS playback reached frame {host.Tas.Frame} (end of log {host.Tas.Length}), OSD: {host.OsdNow()}");
             host.TasSeek(130);
             t0.Restart();
             while ((host.Tas.Seeking || host.Tas.Frame != 130) && t0.Elapsed.TotalSeconds < 10) Pump(20);
@@ -966,7 +1012,7 @@ static partial class Program
         CheatDbForm cheatDb;
         using (var cf = new CheatsForm(host)) cheatDb = cf.CreateDatabaseForm();
         Console.WriteLine("selftest: cheat database match: " + cheatDb.MatchSummary);
-        foreach (var (dlg, name) in new (Form, string)[] { (new DisplayDialog(form.GameView.Options, _ => { }), "display-dialog"), (new CheatsForm(host), "cheats"), (cheatDb, "cheat-database") })
+        foreach (var (dlg, name) in new (Form, string)[] { (new DisplayDialog(form.GameView.Options, _ => { }, NesCore.InputDisplayOptions.Default, _ => { }), "display-dialog"), (new CheatsForm(host), "cheats"), (cheatDb, "cheat-database") })
         {
             dlg.StartPosition = FormStartPosition.Manual;
             dlg.Show(form);
@@ -974,6 +1020,9 @@ static partial class Program
             Shot(dlg, name);
             dlg.Close(); dlg.Dispose();
         }
+        int idFail = 0;
+        InputDisplayShots(form, host, outDir, "nes", (ok, what) => { if (!ok) { idFail++; Console.Error.WriteLine("selftest: input display: FAIL " + what); } }); // Program.InputDisplay.cs
+        if (idFail > 0) return 50;
         if (TasShots(form, host, Shot) is int tasFail and > 0) return tasFail;
         if (LibraryShots(form, host, rom, Shot) is int libFail and > 0) return libFail;
         if (PatchedGameTest(form, host, rom, Shot) is int patchFail and > 0) return patchFail;
