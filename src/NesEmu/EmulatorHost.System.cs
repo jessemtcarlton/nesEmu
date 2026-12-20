@@ -162,7 +162,9 @@ public sealed partial class EmulatorHost
     /// movies and netplay carry plain buttons), the Super NES pads 1-2 in bytes 0-3, the GBA's pad in bytes 0-1; plus the reset /
     /// power flags. The Sega consoles read the NES pad bindings (B = 1, A = 2, Start = Pause / Start) and the Zapper as the Light
     /// Phaser (<see cref="SegaInput"/>).</summary>
-    PortInput ForCore(in PortInput p)
+    PortInput ForCore(in PortInput p) => NesActive ? p : WithTail(ForCoreBase(p)); // keys and media commands: EmulatorHost.Keyboard.cs
+
+    PortInput ForCoreBase(in PortInput p)
     {
         if (NesActive) return p;
         var q = p;
@@ -180,7 +182,7 @@ public sealed partial class EmulatorHost
             q.BakeTurbo(Sms.FrameCount);
             return SegaInput.FromNesPads(q, SmsPhaserSetting && Sms.Model != SmsModel.GameGear);
         }
-        return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Flags = q.Flags };
+        return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Flags = q.Flags, Tail = q.Tail }; // the tail: a computer's keys, a media command
     }
 
     /// <summary>Applies a frame of input to the running core (EmuLock).</summary>
@@ -188,7 +190,7 @@ public sealed partial class EmulatorHost
     {
         if (NesActive) { Nes.ApplyInput(p); return; }
         // the callers pass frames ForCore has made; the Sega conversion (NES pad bits to the Sega pad's) must not run twice
-        var f = (SmsActive || PluginActive ? p : ForCore(p)).ToFrame();
+        var f = (SmsActive || PluginActive ? p : ForCoreBase(p)).ToFrame(); // not ForCore: a movie's keys must not be replaced by live ones
         InputDisplay.NoteApplied(f); // the NES keeps its own (Nes.LastInput)
         _core.ApplyInput(f);
     }
@@ -305,6 +307,7 @@ public sealed partial class EmulatorHost
             if (ReferenceEquals(core, Gb)) AttachSensors(); // camera picture source and tilt (EmulatorHost.Sensors.cs)
             if (NesActive) LeaveNes();
             _core = core;
+            AttachKeyboard();
             _gameImage = image;
             ResetRewind();
             RomPath = path;
@@ -335,6 +338,7 @@ public sealed partial class EmulatorHost
     {
         ReleaseCamera();
         _core = Nes;
+        AttachKeyboard();
         _gameImage = null; _cartSaved = null; _gbaBios = null;
         lock (FrontLock) HdValid = false;
     }

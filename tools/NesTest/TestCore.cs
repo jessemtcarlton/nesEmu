@@ -5,16 +5,42 @@ using NesCore.Systems;
 /// of 10 buttons (two bytes each, like a GBA pad), 256 bytes of RAM of which 32 are battery backed, mono audio. Every frame mixes
 /// the applied buttons into the state through a xorshift generator, so any lost or misplaced input changes every later frame.
 /// It reads the pads only on frames where the generator says so (lag frames happen), and a reset/power request in the input
-/// frame resets/power-cycles it. Nothing here models real hardware.
+/// frame resets/power-cycles it. It also has a small keyboard (<see cref="Keyboard"/>, bytes 12-17 of the frame) whose keys are
+/// mixed into the state the same way. Nothing here models real hardware.
 /// </summary>
 sealed class TestCore : IConsoleCore
 {
     public const int Width = 160, Height = 144, SamplesPerFrame = 735;
     static readonly string[] PadButtons = { "A", "B", "Select", "Start", "Right", "Left", "Up", "Down", "R", "L" };
+    /// <summary>The test keyboard: letters (bits 0-25, type "a" and "A"), digits 0-9 (bits 26-35, shifted !"#$%&amp;'()=),
+    /// Space 36, Return 37, Shift 38 (role), Shift Lock 39 (locking), Ctrl 40, comma 41 (&lt;), period 42 (&gt;).</summary>
+    public static readonly InputKeyboard Keyboard = BuildKeyboard();
     static readonly InputLayout Layout = new(new[]
     {
         new InputPort("Player 1", PadButtons, 0, 2), new InputPort("Player 2", PadButtons, 2, 2),
-    }, 11, 0x01, 0x02);
+    }, 11, 0x01, 0x02, null, Keyboard);
+
+    static InputKeyboard BuildKeyboard()
+    {
+        var keys = new List<KeyboardKey>();
+        for (int i = 0; i < 26; i++)
+        {
+            char c = (char)('A' + i);
+            keys.Add(new KeyboardKey(c.ToString(), c.ToString(), i, 1 + i % 10, 1 + i / 10) { Chars = $"{char.ToLowerInvariant(c)}{c}", Host = HidKeys.A + i });
+        }
+        const string shifted = "=!\"#$%&'()";
+        for (int d = 0; d < 10; d++)
+            keys.Add(new KeyboardKey("D" + d, d.ToString(global::System.Globalization.CultureInfo.InvariantCulture), 26 + d, d, 0)
+            { Chars = d.ToString(global::System.Globalization.CultureInfo.InvariantCulture), ShiftChars = shifted[d].ToString(), Shifted = shifted[d].ToString(), Host = d == 0 ? HidKeys.D0 : HidKeys.D1 + d - 1 });
+        keys.Add(new KeyboardKey("Space", "", 36, 2, 4, 6) { Chars = " ", Host = HidKeys.Space });
+        keys.Add(new KeyboardKey("Return", "RET", 37, 11, 1, 1.5f, 2) { Chars = "\n", Host = HidKeys.Enter, Host2 = HidKeys.KeypadEnter });
+        keys.Add(new KeyboardKey("Shift", "SHIFT", 38, 0, 3, 1) { Role = KeyRole.Shift, Host = HidKeys.LeftShift, Host2 = HidKeys.RightShift });
+        keys.Add(new KeyboardKey("ShiftLock", "LOCK", 39, 0, 2, 1) { Role = KeyRole.Shift, Locking = true, Host = HidKeys.CapsLock });
+        keys.Add(new KeyboardKey("Ctrl", "CTRL", 40, 0, 1, 1) { Role = KeyRole.Control, Host = HidKeys.LeftControl });
+        keys.Add(new KeyboardKey("Comma", ",", 41, 8, 3) { Chars = ",", ShiftChars = "<", Shifted = "<", Host = HidKeys.Comma });
+        keys.Add(new KeyboardKey("Period", ".", 42, 9, 3) { Chars = ".", ShiftChars = ">", Shifted = ">", Host = HidKeys.Period });
+        return new InputKeyboard("Keyboard", 12, keys);
+    }
 
     // ---- state (everything below is saved)
     readonly byte[] _ram = new byte[256];
@@ -22,6 +48,7 @@ sealed class TestCore : IConsoleCore
     long _frame;
     int _x = 80, _y = 72;
     readonly uint[] _pads = new uint[2];
+    ulong _keys;
     bool _lag;
     int _resets;
 
@@ -71,6 +98,8 @@ sealed class TestCore : IConsoleCore
         if ((flags & Layout.PowerFlag) != 0) PowerOn();
         else if ((flags & Layout.ResetFlag) != 0) Reset();
         for (int p = 0; p < 2; p++) _pads[p] = Layout.GetButtons(frame, p);
+        _keys = 0;
+        for (int i = 0; i < Keyboard.Bytes; i++) _keys |= (ulong)frame[Keyboard.Offset + i] << (8 * i);
     }
 
     public uint GetPortButtons(int port) => (uint)port < 2 ? _pads[port] : 0;
@@ -89,7 +118,7 @@ sealed class TestCore : IConsoleCore
             uint a = _pads[0], b = _pads[1];
             if ((a & 0x10) != 0) _x++; if ((a & 0x20) != 0) _x--; if ((a & 0x40) != 0) _y--; if ((a & 0x80) != 0) _y++;
             _x = (_x + Width) % Width; _y = (_y + Height) % Height;
-            _rng ^= a * 2654435761u ^ b * 40503u;
+            _rng ^= a * 2654435761u ^ b * 40503u ^ (uint)(_keys * 0x9E3779B97F4A7C15UL >> 32);
             _ram[(byte)(a ^ b ^ (uint)_frame)] += (byte)(a | 1);
         }
         _ram[_frame & 0xFF] ^= (byte)r;
@@ -107,7 +136,7 @@ sealed class TestCore : IConsoleCore
 
     public void PowerOn()
     {
-        Array.Clear(_ram); Array.Clear(_pads);
+        Array.Clear(_ram); Array.Clear(_pads); _keys = 0;
         _rng = 1; _frame = 0; _x = 80; _y = 72; _lag = false; _resets = 0;
     }
 
@@ -126,14 +155,14 @@ sealed class TestCore : IConsoleCore
     // ---- states
     void Write(BinaryWriter w)
     {
-        w.Write(_ram); w.Write(_rng); w.Write(_frame); w.Write(_x); w.Write(_y); w.Write(_pads[0]); w.Write(_pads[1]); w.Write(_lag);
+        w.Write(_ram); w.Write(_rng); w.Write(_frame); w.Write(_x); w.Write(_y); w.Write(_pads[0]); w.Write(_pads[1]); w.Write(_keys); w.Write(_lag);
         w.Write(_resets); w.Write(_battery);
     }
 
     void Read(BinaryReader r)
     {
         r.ReadExactly(_ram); _rng = r.ReadUInt32(); _frame = r.ReadInt64(); _x = r.ReadInt32(); _y = r.ReadInt32();
-        _pads[0] = r.ReadUInt32(); _pads[1] = r.ReadUInt32(); _lag = r.ReadBoolean(); _resets = r.ReadInt32(); r.ReadExactly(_battery);
+        _pads[0] = r.ReadUInt32(); _pads[1] = r.ReadUInt32(); _keys = r.ReadUInt64(); _lag = r.ReadBoolean(); _resets = r.ReadInt32(); r.ReadExactly(_battery);
     }
 
     public byte[] SaveState()

@@ -85,6 +85,10 @@ public sealed class Settings
     public bool UseHdPacks { get; set; } = true;
     /// <summary>HD packs chosen by hand (View > Load HD pack...), by game identity (rom name, or "rom + patch").</summary>
     public Dictionary<string, string> HdPackPaths { get; set; } = new();
+    /// <summary>Emulated keyboards' key bindings by system id ("c64"): <see cref="NesCore.KeyboardBindings"/> text (changes only).</summary>
+    public Dictionary<string, string> KeyboardMaps { get; set; } = new();
+    /// <summary>Keyboard capture types characters (symbolic) instead of keys by position.</summary>
+    public bool KeyboardSymbolic { get; set; }
     /// <summary>Emulate OAM corruption from mid-frame rendering toggles (hardware-accurate, but shows as one-frame sprite glitches). Off by default, as in Mesen.</summary>
     public bool EmulateOamCorruption { get; set; }
     /// <summary>Console model (Emulation &gt; Console): CPU / PPU revision keys (ConsoleRevisions.Key, "auto" = default console),
@@ -226,7 +230,7 @@ public sealed class Settings
         try
         {
             if (File.Exists(path))
-                { var st = JsonSerializer.Deserialize<Settings>(File.ReadAllText(path)) ?? new Settings(); st.Display ??= new(); st.Display.Normalize(); st.InputDisplay = (st.InputDisplay ?? NesCore.InputDisplayOptions.Default).Normalize(); st.Video ??= new(); st.Video.Normalize(); st.Library ??= new(); st.Plugins ??= new(); st.PlatformSettings ??= new(); st.RecentFiles ??= new(); st.PatchedGames ??= new(); st.HdPackPaths ??= new(); return st; }
+                { var st = JsonSerializer.Deserialize<Settings>(File.ReadAllText(path)) ?? new Settings(); st.Display ??= new(); st.Display.Normalize(); st.InputDisplay = (st.InputDisplay ?? NesCore.InputDisplayOptions.Default).Normalize(); st.Video ??= new(); st.Video.Normalize(); st.Library ??= new(); st.Plugins ??= new(); st.PlatformSettings ??= new(); st.RecentFiles ??= new(); st.PatchedGames ??= new(); st.HdPackPaths ??= new(); st.KeyboardMaps ??= new(); return st; }
         }
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
         {

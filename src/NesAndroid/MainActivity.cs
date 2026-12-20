@@ -27,6 +27,8 @@ public sealed class GameLayout : FrameLayout
     public View? PlayerView;
     /// <summary>Lua canvas panel (MainActivity.Lua.cs), under the touch controls; Gone when the script has no canvas.</summary>
     public View? CanvasPanel;
+    /// <summary>The on-screen keyboard of a computer (KeyboardOverlayView: full size, it draws and takes touches only in its band).</summary>
+    public View? KeyboardView;
 
     /// <summary>Where the canvas panel goes: portrait below the picture (upper part of the controls area); landscape in the left
     /// pillar beside the picture when it is wide enough, else a small panel at the picture's top left.</summary>
@@ -117,6 +119,7 @@ public sealed class GameLayout : FrameLayout
         OpenButton.Layout(cx - ow / 2, cy - oh / 2, cx - ow / 2 + ow, cy - oh / 2 + oh);
         if (TasBar != null) { int tw = TasBar.MeasuredWidth; TasBar.Layout(g.CenterX() - tw / 2, bt, g.CenterX() - tw / 2 + tw, bt + TasBar.MeasuredHeight); }
         PlayerView?.Layout(left, top, w - right, h);
+        KeyboardView?.Layout(0, 0, w, h);
         MenuOverlay?.Layout(0, 0, w, h);
         if (CanvasPanel is { Visibility: not ViewStates.Gone } cp) { var cr = CanvasRect(w, h); cp.Layout(cr.Left, cr.Top, cr.Right, cr.Bottom); }
     }
@@ -138,6 +141,7 @@ public sealed class GameLayout : FrameLayout
             cp.Measure(MeasureSpec.MakeMeasureSpec(Math.Max(0, cr.Width()), MeasureSpecMode.Exactly), MeasureSpec.MakeMeasureSpec(Math.Max(0, cr.Height()), MeasureSpecMode.Exactly));
         }
         MenuOverlay?.Measure(MeasureSpec.MakeMeasureSpec(w, MeasureSpecMode.Exactly), MeasureSpec.MakeMeasureSpec(h, MeasureSpecMode.Exactly));
+        KeyboardView?.Measure(MeasureSpec.MakeMeasureSpec(w, MeasureSpecMode.Exactly), MeasureSpec.MakeMeasureSpec(h, MeasureSpecMode.Exactly));
         if (PlayerView != null)
         {
             var (top, left, right) = Insets(w, h);
@@ -267,6 +271,7 @@ public partial class MainActivity : Activity
         root.AddView(_surface);
         root.AddView(_controls);
         root.AddView(_fpsText);
+        CreateKeyboardOverlay(root); // MainActivity.Keyboard.cs: above the touch controls
         root.AddView(_infoText); // after the SurfaceView: a view drawn before it is erased by its punch-through (the overlay was invisible)
         root.AddView(menu);
         root.AddView(_openButton);
@@ -876,6 +881,7 @@ public partial class MainActivity : Activity
                 if (e.Action == KeyEventActions.Down && e.RepeatCount == 0) OpenMenu();
                 return true;
             }
+            if (KeyboardKey(e)) return true; // a physical keyboard on a computer (MainActivity.Keyboard.cs)
             if (GamepadInput.HandleKey(e)) return true;
         }
         return base.DispatchKeyEvent(e);

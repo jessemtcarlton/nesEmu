@@ -89,12 +89,17 @@ will do the same). The interface is what the system-neutral services need and no
 | Battery | `BatteryRam` | live array or null; cartridge cores also implement `ICartridgeCore` (frame count, battery size check, load) |
 | Memory | `Memory` (list of `MemorySpace`) | named spaces with peek/poke/read/write, `MemoryKind`, searchable flag, base address |
 
-**Input.** One frame of input is an `InputFrame`: 12 raw bytes whose meaning the core's `InputLayout` gives: the ports, each a
+**Input.** One frame of input is an `InputFrame`: 32 raw bytes whose meaning the core's `InputLayout` gives: the ports, each a
 button bitmask of 1-4 bytes at an offset with a name per bit (so mapping screens can be generated), plus the byte and bits that
 ask for a reset / power cycle before the frame. Movies, netplay and rollback store and send frames without looking inside;
 netplay asks the layout how players combine (`ForPlayer`, `Merge`). The NES's frame is exactly `PortInput`'s 12-byte
 serialisation (`PortInput.ToFrame` / `FromFrame`, `NesInputLayout`), so NES movie files and netplay datagrams did not change.
-12 bytes hold every planned system (Super NES: 5 ports x 2 bytes + flags).
+Pads, devices and flags live in the first 12 bytes (Super NES: 5 ports x 2 bytes + flags; plugins see only these). Bytes 12-29
+hold a computer's keyboard (`InputKeyboard`: one bit per key, declared by the core with its legends and drawing positions, passed
+as `InputLayout`'s `keyboard`), bytes 30-31 a removable-media command (`NesCore.Media.MediaCommand`, docs/MEDIA.md). The host
+carries bytes 12-31 as `PortInput.Tail`; movies store it in a "tail" block only when a movie has one, netplay sends all 32
+(protocol 17), so NES files are unchanged. The host side of keyboards (positional / symbolic mapping, capture, paste, the
+on-screen keyboard, Lua `input.presskey` / `input.type`) is `KeyboardInput`, `KeyboardTyper`, `KeyboardBindings`.
 Devices that are not pads (the NES light gun, paddle, Power Pad, microphone; a tilt sensor) are described as `InputControl`s
 (button, axis or "aimed" bits and bytes of the frame), and the layout says which ports and devices are plugged in
 (`PortConnected` / `DeviceConnected`). The input display (`InputDisplay`, `InputDisplayDrawer`, `InputDisplayShape`) draws

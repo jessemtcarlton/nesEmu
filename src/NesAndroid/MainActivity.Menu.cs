@@ -387,6 +387,8 @@ public partial class MainActivity
         Toggle("Show turbo buttons", () => _showTurbo, SetShowTurbo);
         if (nes) Toggle("Microphone button", () => _micBtn, SetMicButton);
 
+        BuildKeyboardRows(); // computers: MainActivity.Keyboard.cs
+
         // ---- Display & palette
         Section("Display & palette");
         Row(PanelButton("Display… (aspect, filter, renderer)", Leave(OpenDisplaySettings)));

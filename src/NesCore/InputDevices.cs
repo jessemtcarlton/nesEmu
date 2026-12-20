@@ -70,6 +70,11 @@ public struct PortInput : IEquatable<PortInput>
     public ushort PowerPad;
     /// <summary>FlagTrigger | FlagPaddleButton | FlagMic (Famicom player 2 microphone) | FlagZapperAim.</summary>
     public byte Flags;
+    /// <summary>The frame's bytes after the first 12 (keyboards; <see cref="InputTail"/>). Not part of <see cref="WriteTo"/>.</summary>
+    public InputTail Tail;
+
+    /// <summary>Nothing is set in <see cref="Tail"/>.</summary>
+    public readonly bool TailEmpty => ((ReadOnlySpan<byte>)Tail).IndexOfAnyExcept((byte)0) < 0;
 
     public byte this[int pad]
     {
@@ -122,25 +127,29 @@ public struct PortInput : IEquatable<PortInput>
 
     public readonly byte[] ToBytes() { var b = new byte[Size]; WriteTo(b); return b; }
 
-    /// <summary>The system-neutral frame these bytes make (<see cref="NesInputLayout"/>); lossless both ways.</summary>
+    /// <summary>The system-neutral frame these bytes make (<see cref="NesInputLayout"/>), with the <see cref="Tail"/>; lossless both ways.</summary>
     public readonly Systems.InputFrame ToFrame()
     {
-        Span<byte> b = stackalloc byte[Size];
+        Span<byte> b = stackalloc byte[Systems.InputFrame.Size];
         WriteTo(b);
+        ((ReadOnlySpan<byte>)Tail).CopyTo(b[Size..]);
         return Systems.InputFrame.ReadFrom(b);
     }
 
-    /// <summary>The NES input a system-neutral frame holds (see <see cref="ToFrame"/>).</summary>
+    /// <summary>The NES input a system-neutral frame holds, with its tail (see <see cref="ToFrame"/>).</summary>
     public static PortInput FromFrame(in Systems.InputFrame frame)
     {
-        Span<byte> b = stackalloc byte[Size];
+        Span<byte> b = stackalloc byte[Systems.InputFrame.Size];
         frame.WriteTo(b);
-        return ReadFrom(b);
+        var p = ReadFrom(b);
+        b[Size..].CopyTo(p.Tail);
+        return p;
     }
     public readonly bool Equals(PortInput o) => Pad1 == o.Pad1 && Pad2 == o.Pad2 && Pad3 == o.Pad3 && Pad4 == o.Pad4 && Turbo == o.Turbo
-        && TurboPeriod == o.TurboPeriod && ZapperX == o.ZapperX && ZapperY == o.ZapperY && Paddle == o.Paddle && PowerPad == o.PowerPad && Flags == o.Flags;
+        && TurboPeriod == o.TurboPeriod && ZapperX == o.ZapperX && ZapperY == o.ZapperY && Paddle == o.Paddle && PowerPad == o.PowerPad && Flags == o.Flags
+        && ((ReadOnlySpan<byte>)Tail).SequenceEqual(o.Tail);
     public override readonly bool Equals(object? o) => o is PortInput p && Equals(p);
-    public override readonly int GetHashCode() => HashCode.Combine(Pad1, Pad2, Pad3, Pad4, Turbo, Paddle, PowerPad);
+    public override readonly int GetHashCode() => HashCode.Combine(Pad1, Pad2, Pad3, Pad4, Turbo, Paddle, PowerPad, Tail[0] ^ Tail[1] << 8 ^ Tail[2] << 16 ^ Tail[3] << 24);
     public static bool operator ==(PortInput a, PortInput b) => a.Equals(b);
     public static bool operator !=(PortInput a, PortInput b) => !a.Equals(b);
 }

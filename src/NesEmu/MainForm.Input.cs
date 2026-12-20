@@ -41,7 +41,10 @@ public sealed partial class MainForm
     /// <summary>Input > Controllers: modal for the user; <paramref name="modal"/> false = shown and returned (selftest).</summary>
     public ControllersForm ShowControllers(bool modal = true)
     {
-        var dlg = new ControllersForm(Host.Input, _inputMap, Host.Nes.InputConfig, _settings.AutoDevices, Host.RunningSystem);
+        var kb = Host.Core.Input.Keyboard;
+        string kbId = EmulatorHost.SystemIdOf(Host.RunningSystem);
+        var dlg = new ControllersForm(Host.Input, _inputMap, Host.Nes.InputConfig, _settings.AutoDevices, Host.RunningSystem,
+            kb, kb != null && _settings.KeyboardMaps.TryGetValue(kbId, out var kt) ? KeyboardBindings.Parse(kt) : null);
         _controllersOpen = true;
         if (!modal)
         {
@@ -57,6 +60,12 @@ public sealed partial class MainForm
     internal void ApplyControllers(ControllersForm dlg)
     {
         SetInputMap(dlg.Map);
+        if (dlg.KeyboardBindings is { } kb)
+        {
+            string id = EmulatorHost.SystemIdOf(Host.RunningSystem);
+            if (kb.IsDefault) _settings.KeyboardMaps.Remove(id); else _settings.KeyboardMaps[id] = kb.ToString();
+            Host.ReloadKeyboardBindings();
+        }
         _settings.AutoDevices = _autoDevices.Checked = dlg.AutoDevices;
         if (!dlg.Config.Equals(Host.Nes.InputConfig)) SetInputConfig(dlg.Config, true);
         _settings.Save();
@@ -119,7 +128,12 @@ public sealed partial class MainForm
             case Hotkey.ScreenshotFiltered: TakeScreenshot(true); break;
             case Hotkey.Fullscreen: ToggleFullscreen(); break;
             case Hotkey.RecordVideo: ToggleVideoHotkey(); break; // MainForm.Video.cs
-            case Hotkey.SwitchDiskSide: if (Host.DiskSides > 0) Host.NextDiskSide(); break;
+            case Hotkey.SwitchDiskSide:
+                if (Host.DiskSides > 0) Host.NextDiskSide();
+                else if (Host.MediaBay is { } bay && bay.Slots.Count > 0) PostMedia(new NesCore.Media.MediaCommand(NesCore.Media.MediaAction.Next, 0, 0), "Next disk"); // MainForm.Keyboard.cs
+                break;
+            case Hotkey.KeyboardCapture: SetKeyboardCapture(!Host.KeyboardCapture); break;
+            case Hotkey.PasteText: PasteToMachine(); break;
             case Hotkey.CycleTurboRate:
                 {
                     int i = Array.IndexOf(_turboRates, _settings.TurboRate);

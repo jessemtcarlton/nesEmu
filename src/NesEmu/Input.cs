@@ -45,7 +45,10 @@ public sealed class Input
         return pid == (uint)Environment.ProcessId;
     }
 
-    static KeyReader? Keys(bool active) => active ? Win32Keys.Instance : null;
+    /// <summary>The PC keyboard is captured by an emulated keyboard (EmulatorHost.Keyboard.cs): keys drive no pad and no held hotkey.</summary>
+    public volatile bool KeyboardCaptured;
+
+    KeyReader? Keys(bool active) => active && !KeyboardCaptured ? Win32Keys.Instance : null;
 
     public bool FastForwardHeld => _res.Held(Hotkey.FastForward, Keys(AppActive()), _anyPads, false);
     public bool RewindHeld => _res.Held(Hotkey.Rewind, Keys(AppActive()), _anyPads, false);

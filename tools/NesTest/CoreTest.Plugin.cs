@@ -336,7 +336,7 @@ static partial class CoreTest
         NetplayGameOffer back;
         using (var r = new BinaryReader(buf, System.Text.Encoding.UTF8, true)) back = NetplayGameOffer.Read(r);
         Check(back.System == g.System && back.PlatformId == "sample.glimmer" && !NetplayGameOffer.Unsupported(back.System), "netplay: the game announcement names the plugin platform");
-        Check(NetplayGameOffer.MaxRomBytes(g.System) == 256 * 1024 && NetplaySession.ProtocolVersion == 15, "netplay: the plugin's size limit, protocol 15");
+        Check(NetplayGameOffer.MaxRomBytes(g.System) == 256 * 1024 && NetplaySession.ProtocolVersion >= 15, "netplay: the plugin's size limit, protocol 15 or later");
         var movie = new Movie { System = g.System, RomCrc = 1 };
         byte[] movieBytes = movie.ToBytes();
         var m2 = Movie.FromBytes(movieBytes);

@@ -134,7 +134,7 @@ public sealed class BindingDiagram
         lock (_layouts)
         {
             if (!_layouts.TryGetValue(key, out var l))
-                _layouts[key] = l = new InputLayout([new InputPort("Controller", [.. buttons], 0, (buttons.Count + 7) / 8)], InputFrame.Size - 1, 0, 0);
+                _layouts[key] = l = new InputLayout([new InputPort("Controller", [.. buttons], 0, (buttons.Count + 7) / 8)], InputFrame.PadBytes - 1, 0, 0);
             return l;
         }
     }

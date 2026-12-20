@@ -16,7 +16,9 @@ namespace NesCore;
 /// "branches" (u32 n, then string name, i32 frame, i64 time, u32 length + nested movie, u32 length + save state),
 /// "system" (u8 <see cref="ConsoleSystem"/>; only for systems other than the NES; <see cref="Platforms.WireExternal"/> for a plugin platform,
 /// whose id is in a "platform" block, UTF-8), "bios" (u32 <see cref="IBiosCore.BiosId"/>; only for
-/// games that run on a BIOS: FDS disks, the GBA).
+/// games that run on a BIOS: FDS disks, the GBA), "tail" (the frames' bytes after the first 12, <see cref="PortInput.Tail"/>: a
+/// computer's keyboard; u8 compression 1, u32 raw size, then the 20 bytes of every frame column-wise, Brotli; written only
+/// when a frame uses them, so a movie of a console is the same file as before keyboards existed).
 /// Version 1 files load unchanged. A movie of another system stores that system's <see cref="InputFrame"/> bytes in the same
 /// 12-byte records (<see cref="Frames"/> holds them as <see cref="PortInput"/> values, converted losslessly with
 /// <see cref="PortInput.FromFrame"/>); the NES-only header fields (region, input devices, revisions) are left at their defaults.
@@ -79,7 +81,7 @@ public sealed partial class Movie
         using (var w = new BinaryWriter(ms, Encoding.UTF8, true))
         {
             bool v2 = Lag.Count > 0 || Markers.Count > 0 || Branches.Count > 0 || CpuRevision != CpuRevision.Auto || PpuRevision != PpuRevision.Auto
-                || System != ConsoleSystem.Nes || Pictures.Count > 0 || Bios != null;
+                || System != ConsoleSystem.Nes || Pictures.Count > 0 || Bios != null || HasTail();
             w.Write(Encoding.ASCII.GetBytes("NMOV"));
             w.Write((ushort)(v2 ? Version2 : Version));
             w.Write(RomCrc);
@@ -124,6 +126,7 @@ public sealed partial class Movie
         if (Platforms.IsPlugin(System)) blocks.Add(("platform", Encoding.UTF8.GetBytes(Platforms.IdOf(System)))); // a plugin platform, by its id
         if (PicturesBlock() is { } pictures) blocks.Add(("pictures", pictures));
         if (Bios is { } bios) blocks.Add(("bios", BitConverter.GetBytes(bios)));
+        if (HasTail()) blocks.Add(("tail", TailBlock()));
         if (Markers.Count > 0)
         {
             var m = new MemoryStream();
@@ -190,6 +193,9 @@ public sealed partial class Movie
                     break;
                 case "bios":
                     if (len >= 4) Bios = br.ReadUInt32();
+                    break;
+                case "tail":
+                    ReadTail(data);
                     break;
                 case "markers":
                 {
@@ -269,6 +275,46 @@ public sealed partial class Movie
             return m;
         }
         catch (EndOfStreamException) { throw new InvalidDataException("Movie file is truncated"); }
+    }
+
+    bool HasTail()
+    {
+        foreach (var f in Frames) if (!f.TailEmpty) return true;
+        return false;
+    }
+
+    byte[] TailBlock()
+    {
+        int n = Frames.Count;
+        const int T = InputFrame.TailBytes;
+        var raw = new byte[n * T];
+        for (int f = 0; f < n; f++)
+        {
+            var t = Frames[f].Tail;
+            for (int b = 0; b < T; b++) raw[b * n + f] = t[b];
+        }
+        var comp = new MemoryStream();
+        using (var z = new BrotliStream(comp, CompressionLevel.Optimal, true)) z.Write(raw, 0, raw.Length);
+        var block = new byte[5 + comp.Length];
+        block[0] = 1;
+        BitConverter.TryWriteBytes(block.AsSpan(1), raw.Length);
+        comp.ToArray().CopyTo(block, 5);
+        return block;
+    }
+
+    void ReadTail(byte[] data)
+    {
+        int n = Frames.Count;
+        const int T = InputFrame.TailBytes;
+        if (data.Length < 5 || data[0] != 1 || BitConverter.ToInt32(data, 1) != n * T) throw new InvalidDataException("Bad tail block");
+        byte[] raw;
+        using (var z = new BrotliStream(new MemoryStream(data, 5, data.Length - 5), CompressionMode.Decompress)) raw = ReadUpTo(z, n * T);
+        for (int f = 0; f < n; f++)
+        {
+            var p = Frames[f];
+            for (int b = 0; b < T; b++) p.Tail[b] = raw[b * n + f];
+            Frames[f] = p;
+        }
     }
 
     static byte[] ReadUpTo(Stream s, int len)

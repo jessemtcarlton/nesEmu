@@ -7,11 +7,23 @@ namespace NesCore.Systems;
 /// button bitmask of each port, the reset / power request flags, and system extras such as the NES light gun). Movies, netplay
 /// and rollback store and send frames without knowing what is in them. A frame of zeros is "nothing pressed".
 /// For the NES the bytes are exactly <see cref="PortInput"/>'s serialisation (<see cref="PortInput.ToFrame"/>), so NES movies
-/// and netplay datagrams are unchanged. 12 bytes hold every planned system: Super NES 5 ports x 2 bytes + flags, GBA 2 + flags.
+/// and netplay datagrams are unchanged. The first <see cref="PadBytes"/> (12) bytes hold every console's pads and devices (Super
+/// NES 5 ports x 2 bytes + flags, GBA 2 + flags); the <see cref="TailBytes"/> after them carry what the home computers add: a
+/// keyboard (<see cref="InputKeyboard"/>, a bit per key) and extra axes. Movies store the tail only when a frame uses it, so files
+/// of the consoles are unchanged; netplay sends whole frames (protocol 17).
 /// </summary>
 public struct InputFrame : IEquatable<InputFrame>
 {
-    public const int Size = 12;
+    /// <summary>Bytes in a frame.</summary>
+    public const int Size = 32;
+    /// <summary>The first bytes, where every console's pads, devices and reset / power flags live (the frame before keyboards; the
+    /// plugin SDK's frame).</summary>
+    public const int PadBytes = 12;
+    /// <summary>The bytes after <see cref="PadBytes"/> (keyboards, extra axes).</summary>
+    public const int TailBytes = Size - PadBytes;
+    /// <summary>The last two bytes carry a removable-media command (<see cref="Media.MediaCommand"/>: insert, eject, swap a disk or
+    /// tape) for cores with media slots, so media changes replay in movies and netplay like key presses. Keyboards end before them.</summary>
+    public const int MediaOffset = Size - 2;
 
     [InlineArray(Size)]
     struct Bytes { byte _first; }
@@ -27,15 +39,19 @@ public struct InputFrame : IEquatable<InputFrame>
     /// <summary>The raw bytes (for serialisation).</summary>
     public readonly void WriteTo(Span<byte> dest) => ((ReadOnlySpan<byte>)_b).CopyTo(dest);
 
-    /// <summary>A frame from <see cref="Size"/> raw bytes.</summary>
+    /// <summary>A frame from up to <see cref="Size"/> raw bytes (a shorter span, such as the 12 bytes of a console's frame, leaves
+    /// the rest zero; bytes past <see cref="Size"/> are ignored).</summary>
     public static InputFrame ReadFrom(ReadOnlySpan<byte> src)
     {
         var f = new InputFrame();
-        src[..Size].CopyTo(f._b);
+        src[..Math.Min(src.Length, Size)].CopyTo(f._b);
         return f;
     }
 
     public readonly bool IsEmpty => ((ReadOnlySpan<byte>)_b).IndexOfAnyExcept((byte)0) < 0;
+
+    /// <summary>Nothing set in the bytes after <see cref="PadBytes"/>.</summary>
+    public readonly bool TailEmpty => ((ReadOnlySpan<byte>)_b)[PadBytes..].IndexOfAnyExcept((byte)0) < 0;
 
     public readonly bool Equals(InputFrame other) => ((ReadOnlySpan<byte>)_b).SequenceEqual(other._b);
     public override readonly bool Equals(object? obj) => obj is InputFrame f && Equals(f);

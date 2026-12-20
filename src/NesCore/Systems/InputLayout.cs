@@ -6,28 +6,42 @@ namespace NesCore.Systems;
 /// Netplay asks the layout how players' frames combine (<see cref="ForPlayer"/>, <see cref="Merge"/>): by default the host
 /// (player 1) contributes its whole frame, and player k+1 the first port of its own frame, which becomes port k.
 /// A system with special rules (the NES's turbo bits) derives from this class. Devices that are not a port's buttons (the
-/// NES light gun, paddle and mat) are <see cref="Controls"/>; the input display and scripts find them there.
+/// NES light gun, paddle and mat) are <see cref="Controls"/>; the input display and scripts find them there. A computer's
+/// keyboard is <see cref="Keyboard"/> (a bit per key; every player's keys are combined in netplay).
 /// </summary>
 public class InputLayout
 {
-    public InputLayout(IReadOnlyList<InputPort> ports, int flagsOffset, byte resetFlag, byte powerFlag, IReadOnlyList<InputControl>? controls = null)
+    public InputLayout(IReadOnlyList<InputPort> ports, int flagsOffset, byte resetFlag, byte powerFlag, IReadOnlyList<InputControl>? controls = null,
+        InputKeyboard? keyboard = null)
     {
         ArgumentNullException.ThrowIfNull(ports);
         foreach (var p in ports)
-            if (p.Width is < 1 or > 4 || p.Offset < 0 || p.Offset + p.Width > InputFrame.Size || p.Buttons.Count > 8 * p.Width)
+            if (p.Width is < 1 or > 4 || p.Offset < 0 || p.Offset + p.Width > InputFrame.PadBytes || p.Buttons.Count > 8 * p.Width)
                 throw new ArgumentException($"Input port {p.Name} does not fit an input frame", nameof(ports));
-        if ((uint)flagsOffset >= InputFrame.Size) throw new ArgumentOutOfRangeException(nameof(flagsOffset));
+        if ((uint)flagsOffset >= InputFrame.PadBytes) throw new ArgumentOutOfRangeException(nameof(flagsOffset));
         controls ??= [];
         var devices = new List<string>();
         foreach (var c in controls)
         {
-            if (c.Width is < 1 or > 2 || c.Offset < 0 || c.Offset + (c.Kind == InputControlKind.Axis ? c.Width : 1) > InputFrame.Size
+            if (c.Width is < 1 or > 2 || c.Offset < 0 || c.Offset + (c.Kind == InputControlKind.Axis ? c.Width : 1) > InputFrame.PadBytes
                 || (c.Kind != InputControlKind.Axis && c.Mask == 0) || c.Max <= c.Min)
                 throw new ArgumentException($"Input control {c.Device} {c.Name} does not fit an input frame", nameof(controls));
             if (!devices.Contains(c.Device)) devices.Add(c.Device);
         }
+        if (keyboard != null)
+        {
+            foreach (var p in ports)
+                if (p.Offset < keyboard.Offset + keyboard.Bytes && keyboard.Offset < p.Offset + p.Width)
+                    throw new ArgumentException($"The keyboard overlaps input port {p.Name}", nameof(keyboard));
+            if (flagsOffset >= keyboard.Offset && flagsOffset < keyboard.Offset + keyboard.Bytes)
+                throw new ArgumentException("The keyboard overlaps the reset / power flags", nameof(keyboard));
+        }
         Ports = ports; FlagsOffset = flagsOffset; ResetFlag = resetFlag; PowerFlag = powerFlag; Controls = controls; Devices = devices;
+        Keyboard = keyboard;
     }
+
+    /// <summary>The system's keyboard, or null (the consoles).</summary>
+    public InputKeyboard? Keyboard { get; }
 
     public IReadOnlyList<InputPort> Ports { get; }
     /// <summary>Byte of the frame that holds <see cref="ResetFlag"/> and <see cref="PowerFlag"/>.</summary>
@@ -76,6 +90,7 @@ public class InputLayout
         if (player == 0) return live;
         var f = new InputFrame();
         SetButtons(ref f, 0, GetButtons(live, 0));
+        Keyboard?.CopyKeys(live, ref f, false); // a shared keyboard: anyone may type
         return f;
     }
 
@@ -84,6 +99,7 @@ public class InputLayout
     {
         var m = perPlayer[0];
         for (int k = 1; k < perPlayer.Length && k < Ports.Count; k++) SetButtons(ref m, k, GetButtons(perPlayer[k], 0));
+        if (Keyboard is { } kb) for (int k = 1; k < perPlayer.Length; k++) kb.CopyKeys(perPlayer[k], ref m, true);
         return m;
     }
 }

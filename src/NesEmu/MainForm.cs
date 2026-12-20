@@ -351,7 +351,8 @@ public sealed partial class MainForm : Form
         var help = new ToolStripMenuItem("&Help");
         help.DropDownItems.Add(new ToolStripMenuItem("&Licences...", null, (_, _) => { using var f = new LicencesForm(); f.ShowDialog(this); }));
         help.DropDownItems.Add(new ToolStripMenuItem("&Plugins...", null, (_, _) => ShowPlugins())); // MainForm.Plugins.cs
-        _menu.Items.AddRange(new ToolStripItem[] { file, emu, NesOnly(disk), view, input, tools, BuildNetplayMenu(), NesOnly(dbg), help });
+        BuildKeyboardMenu(input); // MainForm.Keyboard.cs
+        _menu.Items.AddRange(new ToolStripItem[] { file, emu, NesOnly(disk), _mediaMenu, view, input, tools, BuildNetplayMenu(), NesOnly(dbg), help });
         RefreshInputTexts();
     }
 
@@ -483,6 +484,7 @@ public sealed partial class MainForm : Form
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
+        if (Host.KeyboardCapture && Host.HasKeyboard) return HandleCapturedKey(ref msg, keyData); // MainForm.Keyboard.cs
         if (HandleDisplayKey(keyData)) return true;
         if (msg.Msg is 0x100 or 0x104 && HandleHotkeyKey(keyData)) return true; // WM_KEYDOWN / WM_SYSKEYDOWN
         if (msg.Msg is 0x100 or 0x104 && HandlePlatformShortcut(keyData)) return true; // a plugin platform's command (MainForm.Plugins.cs)
