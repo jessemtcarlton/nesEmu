@@ -16,6 +16,11 @@ public enum ConsoleSystem : byte
     VirtualBoy = 5,
     PokemonMini = 6,
     GameAndWatch = 7,
+    /// <summary>SG-1000 / SG-1000 II / SC-3000.</summary>
+    Sg1000 = 8,
+    /// <summary>Master System, including the Mark III (a Japanese Master System).</summary>
+    MasterSystem = 9,
+    GameGear = 10,
     /// <summary>Headless test cores (NesTest coretest). Never seen by a user.</summary>
     Test = 255,
 }

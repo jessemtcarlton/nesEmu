@@ -16,6 +16,12 @@ public static class RomFiles
     public static readonly string[] SuperNesExtensions = { ".sfc", ".smc", ".swc", ".fig" };
     /// <summary>Game Boy Advance cartridges.</summary>
     public static readonly string[] GameBoyAdvanceExtensions = { ".gba", ".agb" };
+    /// <summary>SG-1000 and SC-3000 cartridges.</summary>
+    public static readonly string[] Sg1000Extensions = { ".sg", ".sc" };
+    /// <summary>Master System and Mark III cartridges.</summary>
+    public static readonly string[] MasterSystemExtensions = { ".sms", ".mk3" };
+    /// <summary>Game Gear cartridges.</summary>
+    public static readonly string[] GameGearExtensions = { ".gg" };
 
     /// <summary>The extensions of a system's ROMs (zip entries, file dialogs, netplay matching).</summary>
     public static IReadOnlyList<string> Extensions(ConsoleSystem system) => system switch
@@ -23,6 +29,9 @@ public static class RomFiles
         ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor => GameBoyExtensions,
         ConsoleSystem.SuperNes => SuperNesExtensions,
         ConsoleSystem.GameBoyAdvance => GameBoyAdvanceExtensions,
+        ConsoleSystem.Sg1000 => Sg1000Extensions,
+        ConsoleSystem.MasterSystem => MasterSystemExtensions,
+        ConsoleSystem.GameGear => GameGearExtensions,
         _ => NesExtensions,
     };
 
@@ -34,12 +43,18 @@ public static class RomFiles
         if (ext.Equals(".gb", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.GameBoy;
         foreach (var e in SuperNesExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.SuperNes;
         foreach (var e in GameBoyAdvanceExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.GameBoyAdvance;
+        foreach (var e in Sg1000Extensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Sg1000;
+        foreach (var e in MasterSystemExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.MasterSystem;
+        foreach (var e in GameGearExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.GameGear;
         foreach (var e in NesExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Nes;
         return null;
     }
 
     /// <summary>True for <see cref="ConsoleSystem.GameBoy"/> and <see cref="ConsoleSystem.GameBoyColor"/> (one core runs both).</summary>
     public static bool IsGameBoy(ConsoleSystem s) => s is ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor;
+
+    /// <summary>True for the SG-1000, Master System and Game Gear (one core runs all three).</summary>
+    public static bool IsSega8(ConsoleSystem s) => s is ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear;
 
     /// <summary>The battery save file extension of a system: ".srm" for the Super NES (the name its other emulators use), ".sav"
     /// for the rest.</summary>
@@ -51,7 +66,8 @@ public static class RomFiles
     /// <summary>
     /// The system a ROM image's bytes say, for files whose name does not: an iNES / fwNES / NSF header, the Game Boy and Game Boy
     /// Advance cartridge headers (their fixed logo bytes), a Super NES internal header whose checksum and complement agree (with
-    /// or without a 512-byte copier header). Null when nothing fits. <paramref name="data"/> may be just the first
+    /// or without a 512-byte copier header), the Sega header ("TMR SEGA" at 7FF0h, 3FF0h or 1FF0h; its region code tells a Game
+    /// Gear game from a Master System one, SMS Power "ROM header"). Null when nothing fits. <paramref name="data"/> may be just the first
     /// <see cref="ContentProbeBytes"/> bytes; <paramref name="fileSize"/> is the whole file's.
     /// </summary>
     public static ConsoleSystem? SystemOfContent(ReadOnlySpan<byte> data, long fileSize)
@@ -67,6 +83,9 @@ public static class RomFiles
         // Game Boy: the logo at 104h
         if (data.Length >= 0x150 && data[0x104] == 0xCE && data[0x105] == 0xED && data[0x106] == 0x66 && data[0x107] == 0x66)
             return (data[0x143] & 0x80) != 0 ? ConsoleSystem.GameBoyColor : ConsoleSystem.GameBoy;
+        foreach (int h in (ReadOnlySpan<int>)[0x7FF0, 0x3FF0, 0x1FF0])
+            if (data.Length >= h + 16 && data.Slice(h, 8).SequenceEqual("TMR SEGA"u8))
+                return (data[h + 15] >> 4) is 5 or 6 or 7 ? ConsoleSystem.GameGear : ConsoleSystem.MasterSystem;
         int skip = (fileSize & 0x3FF) == 0x200 ? 0x200 : 0;
         foreach (int h in (ReadOnlySpan<int>)[0x7FC0, 0xFFC0])
         {
