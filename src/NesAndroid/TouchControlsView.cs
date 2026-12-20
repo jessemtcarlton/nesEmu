@@ -2,6 +2,7 @@ using Android.Content;
 using Android.Graphics;
 using Android.Views;
 using NesCore;
+using NesCore.Systems;
 using System.Globalization;
 
 namespace NesAndroid;
@@ -25,6 +26,9 @@ public sealed class TouchControlsView : View
     float _tr, _tax, _tay, _tbx, _tby;   // turbo A / B buttons (radius _tr)
     float _mx, _my;                      // microphone button (radius = _rr)
     float _gl, _gt, _gr, _gb;            // Power Pad grid rectangle (4 columns x 3 rows)
+    // Super NES face buttons in a diamond (A right, B bottom, X top, Y left; radius _sr) and the L / R shoulder pills
+    float _sax, _say, _sbx, _sby, _sxx, _sxy, _syx, _syy, _sr, _lx, _ly, _rsx, _rsy;
+    const int XBit = 0x2000, YBit = 0x4000, LBit = 0x8000, RBit = 1 << 28;
     int _mask;
     readonly Android.Graphics.Path _path = new();
     readonly Android.Graphics.Path _shape = new();
@@ -66,6 +70,17 @@ public sealed class TouchControlsView : View
     public bool ShowTurbo { get; set; }
     /// <summary>Show the Famicom microphone button (hold to blow).</summary>
     public bool MicVisible { get; set; }
+    /// <summary>The running console: the Super NES gets A B X Y in a diamond and L / R, the Game Boy Advance A B and L / R; the
+    /// buttons report that console's pad bits (InputSettings.ActionBit).</summary>
+    public ConsoleSystem ConsoleLayout
+    {
+        get => _console;
+        set { if (_console == value) return; _console = value; ReleaseTouches(); Invalidate(); }
+    }
+    ConsoleSystem _console = ConsoleSystem.Nes;
+    bool Snes => _console == ConsoleSystem.SuperNes;
+    bool Shoulders => _console is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance;
+    bool Turbo => ShowTurbo && !Shoulders;
     Action? _clearAim, _releasePaddleButton;
     int _pdId = -1; float _pdX; long _pdT; bool _pdMoved;
     public delegate bool NesMapper(double x, double y, out int nx, out int ny);
@@ -165,6 +180,14 @@ public sealed class TouchControlsView : View
         _tax = _ax; _tay = _ay + _br + _tr + gap;
         _tbx = _bx; _tby = _by - _br - _tr - gap;
         _mx = w * 0.5f; _my = _rr * 1.6f;
+        // Super NES: the four face buttons around the middle of where A and B sit; L / R next to rewind / fast-forward (above
+        // them in the side bars, where there is no room beside them)
+        float fcx = (_ax + _bx) / 2, fcy = (_ay + _by) / 2, fd = _br * 1.12f;
+        _sr = _br * 0.74f;
+        _sax = fcx + fd; _say = fcy; _sbx = fcx; _sby = fcy + fd; _sxx = fcx; _sxy = fcy - fd; _syx = fcx - fd; _syy = fcy;
+        bool bars = h <= w && (w - h * 4f / 3f) / 2f >= h * 0.28f;
+        if (bars) { _lx = _rx; _rsx = _fx; _ly = _rsy = Math.Max(_ph * 1.6f, _ry - _rr - _ph * 2.2f); }
+        else { _lx = _rx + _rr + _pw * 1.3f; _ly = _ry; _rsx = _fx - _rr - _pw * 1.3f; _rsy = _fy; }
         if (h > w) { float top = GameLayout.GameHeight(w, h), ah = h - top; _gl = w * 0.19f; _gr = w * 0.81f; _gt = top + ah * 0.04f; _gb = top + ah * 0.74f; }
         else { _gl = w * 0.3f; _gr = w * 0.7f; _gt = h * 0.12f; _gb = h * 0.88f; }
         _text.TextSize = _br * 0.6f;
@@ -188,11 +211,26 @@ public sealed class TouchControlsView : View
         Chevron(canvas, -1, 0, Controller.Left); Chevron(canvas, 1, 0, Controller.Right);
         Chevron(canvas, 0, -1, Controller.Up); Chevron(canvas, 0, 1, Controller.Down);
 
-        Round(canvas, _ax, _ay, _br, (_mask & Controller.A) != 0, "A");
-        Round(canvas, _bx, _by, _br, (_mask & Controller.B) != 0, "B");
+        if (Snes)
+        {
+            Round(canvas, _sax, _say, _sr, (_mask & Controller.A) != 0, "A");
+            Round(canvas, _sbx, _sby, _sr, (_mask & Controller.B) != 0, "B");
+            Round(canvas, _sxx, _sxy, _sr, (_mask & XBit) != 0, "X");
+            Round(canvas, _syx, _syy, _sr, (_mask & YBit) != 0, "Y");
+        }
+        else
+        {
+            Round(canvas, _ax, _ay, _br, (_mask & Controller.A) != 0, "A");
+            Round(canvas, _bx, _by, _br, (_mask & Controller.B) != 0, "B");
+        }
+        if (Shoulders)
+        {
+            Pill(canvas, _lx, _ly, (_mask & LBit) != 0, "L");
+            Pill(canvas, _rsx, _rsy, (_mask & RBit) != 0, "R");
+        }
         Pill(canvas, _selX, _selY, (_mask & Controller.Select) != 0, "SELECT");
         Pill(canvas, _staX, _staY, (_mask & Controller.Start) != 0, "START");
-        if (ShowTurbo)
+        if (Turbo)
         {
             Round(canvas, _tax, _tay, _tr, (_mask & TurboABit) != 0, "tA");
             Round(canvas, _tbx, _tby, _tr, (_mask & TurboBBit) != 0, "tB");
@@ -391,10 +429,26 @@ public sealed class TouchControlsView : View
             {
                 m |= DpadDirection(ddx, ddy, _dr * 0.2f, FourWay);
             }
-            float r2 = _br * 1.25f; r2 *= r2;
-            if (Sq(x - _ax, y - _ay) <= r2) m |= Controller.A;
-            if (Sq(x - _bx, y - _by) <= r2) m |= Controller.B;
-            if (ShowTurbo)
+            if (Snes)
+            {
+                float s2 = _sr * 1.3f; s2 *= s2; // the diamond's circles touch: a finger between two presses both
+                if (Sq(x - _sax, y - _say) <= s2) m |= Controller.A;
+                if (Sq(x - _sbx, y - _sby) <= s2) m |= Controller.B;
+                if (Sq(x - _sxx, y - _sxy) <= s2) m |= XBit;
+                if (Sq(x - _syx, y - _syy) <= s2) m |= YBit;
+            }
+            else
+            {
+                float r2 = _br * 1.25f; r2 *= r2;
+                if (Sq(x - _ax, y - _ay) <= r2) m |= Controller.A;
+                if (Sq(x - _bx, y - _by) <= r2) m |= Controller.B;
+            }
+            if (Shoulders)
+            {
+                if (Math.Abs(x - _lx) <= _pw * 1.1f && Math.Abs(y - _ly) <= _ph * 2f) m |= LBit;
+                if (Math.Abs(x - _rsx) <= _pw * 1.1f && Math.Abs(y - _rsy) <= _ph * 2f) m |= RBit;
+            }
+            if (Turbo)
             {
                 float t2 = _tr * 1.3f; t2 *= t2;
                 if (Sq(x - _tax, y - _tay) <= t2) m |= TurboABit;
@@ -472,6 +526,22 @@ public sealed class TouchControlsView : View
     }
 
     static float Sq(float a, float b) => a * a + b * b;
+
+    /// <summary>The held on-screen buttons as the running console's pad bits (InputSettings.ActionBit's layout).</summary>
+    int ConsoleBits(int mask)
+    {
+        int Bit(int m, int b) => (mask & m) != 0 ? b : 0;
+        return _console switch
+        {
+            ConsoleSystem.SuperNes => Bit(Controller.B, 1 << 0) | Bit(YBit, 1 << 1) | Bit(Controller.Select, 1 << 2) | Bit(Controller.Start, 1 << 3)
+                | Bit(Controller.Up, 1 << 4) | Bit(Controller.Down, 1 << 5) | Bit(Controller.Left, 1 << 6) | Bit(Controller.Right, 1 << 7)
+                | Bit(Controller.A, 1 << 8) | Bit(XBit, 1 << 9) | Bit(LBit, 1 << 10) | Bit(RBit, 1 << 11),
+            ConsoleSystem.GameBoyAdvance => Bit(Controller.A, 1 << 0) | Bit(Controller.B, 1 << 1) | Bit(Controller.Select, 1 << 2) | Bit(Controller.Start, 1 << 3)
+                | Bit(Controller.Right, 1 << 4) | Bit(Controller.Left, 1 << 5) | Bit(Controller.Up, 1 << 6) | Bit(Controller.Down, 1 << 7)
+                | Bit(RBit, 1 << 8) | Bit(LBit, 1 << 9),
+            _ => mask & 0xFF,
+        };
+    }
 
     static bool IsMouse(MotionEvent e) => (e.Source & InputSourceType.Mouse) == InputSourceType.Mouse && e.GetToolType(0) == MotionEventToolType.Mouse;
 
@@ -616,7 +686,7 @@ public sealed class TouchControlsView : View
         {
             if ((mask & ~_mask) != 0) PerformHapticFeedback(FeedbackConstants.VirtualKey);
             _mask = mask;
-            _input.Touch = mask & 0xFF;
+            _input.Touch = ConsoleBits(mask);
             _input.Rewind = (mask & RewindBit) != 0;
             _input.FastForward = (mask & FastForwardBit) != 0;
             _input.TurboTouch = (mask >> 10) & 3;

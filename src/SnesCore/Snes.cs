@@ -74,6 +74,14 @@ public sealed partial class Snes : ICpuBus
     internal int VblankStartLine => Ppu.Overscan ? 240 : 225;
     int TotalLines => (Pal ? 312 : 262) + (Ppu.Interlace && !Field ? 1 : 0);
 
+    /// <summary>The video standard games run on: null = the cartridge's country code (the default), true = PAL (50 Hz), false =
+    /// NTSC (60 Hz). Read by <see cref="Load"/> (a host setting; netplay and movies compare <see cref="IsPal"/> through the frame
+    /// rate and the state).</summary>
+    [NonState] public bool? RegionOverride;
+
+    /// <summary>The console runs as a PAL Super NES.</summary>
+    public bool IsPal => Pal;
+
     /// <summary>Loads a cartridge and powers on. Throws <see cref="InvalidDataException"/> for a file that is not a Super NES ROM
     /// and <see cref="SnesUnsupportedChipException"/> for one that needs an enhancement chip.</summary>
     public void Load(byte[] rom)
@@ -81,7 +89,7 @@ public sealed partial class Snes : ICpuBus
         var cart = SnesCartridge.Parse(rom);
         Cart = cart;
         _sram = cart.Sram;
-        Pal = cart.Pal;
+        Pal = RegionOverride ?? cart.Pal;
         _romCrc = Crc32(rom);
         if (_sram.Length > 0) Array.Fill(_sram, (byte)0xFF);
         PowerOn();

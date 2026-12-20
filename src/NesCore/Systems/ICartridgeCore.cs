@@ -1,0 +1,46 @@
+namespace NesCore.Systems;
+
+/// <summary>
+/// What the apps use from a cartridge console other than the NES (Game Boy, Super NES, Game Boy Advance) beyond
+/// <see cref="IConsoleCore"/>: the frame counter (autofire phase, the OSD) and the battery save file, which for some cartridges
+/// holds more than the live <see cref="IConsoleCore.BatteryRam"/> (the Game Boy's MBC3 clock).
+/// </summary>
+public interface ICartridgeCore : IConsoleCore
+{
+    /// <summary>Frames completed since power on.</summary>
+    long FrameCount { get; }
+    /// <summary>The loaded cartridge keeps a battery save.</summary>
+    bool HasBattery { get; }
+    /// <summary>A copy of the battery save as it goes into the save file, or null when there is none (yet).</summary>
+    byte[]? GetBatteryRam();
+    /// <summary>Loads a save file (as <see cref="GetBatteryRam"/> writes it, or another emulator's of the same game); call before
+    /// power on or reset.</summary>
+    void LoadBatteryRam(ReadOnlySpan<byte> data);
+}
+
+/// <summary>Rules both apps apply to battery saves of the cartridge consoles other than the NES.</summary>
+public static class CartridgeSaves
+{
+    /// <summary>Throws <see cref="InvalidDataException"/> when a save file of <paramref name="length"/> bytes cannot be the running
+    /// game's: the Game Boy takes the RAM optionally followed by a 44 / 48-byte MBC3 clock block, the Super NES exactly its RAM, the
+    /// GBA one of its save chips' sizes (512 bytes EEPROM up to 128 KB flash).</summary>
+    public static void CheckImport(ICartridgeCore core, int length)
+    {
+        ArgumentNullException.ThrowIfNull(core);
+        int need = core.BatteryRam?.Length ?? 0;
+        switch (core.System)
+        {
+            case ConsoleSystem.SuperNes:
+                if (length != need) throw new InvalidDataException($"Size mismatch: file is {length} bytes, this game needs {need}.");
+                break;
+            case ConsoleSystem.GameBoyAdvance:
+                if (length is not (512 or 8192 or 32768 or 65536 or 131072))
+                    throw new InvalidDataException($"A Game Boy Advance save is 512 bytes, 8, 32, 64 or 128 KB; this file has {length} bytes.");
+                break;
+            default:
+                if (length != need && length != need + 44 && length != need + 48)
+                    throw new InvalidDataException($"Size mismatch: file is {length} bytes, this game needs {need} (plus 48 with a clock).");
+                break;
+        }
+    }
+}

@@ -32,6 +32,7 @@ public sealed partial class EmulatorHost
         double fps;
         int rate, w, h;
         string name;
+        NesCore.Systems.ConsoleSystem system;
         lock (EmuLock)
         {
             if (!_core.IsLoaded) throw new InvalidOperationException("No game loaded");
@@ -40,10 +41,11 @@ public sealed partial class EmulatorHost
             fps = VideoTiming.ExactFrameRate(_core);
             rate = _core.SampleRate;
             (w, h) = FrameSource;
+            system = _core.System;
             name = $"{SaveBase ?? "BeamRacer"}_{DateTime.Now:yyyyMMdd_HHmmss}.mp4";
         }
         var sink = new VideoSink(ctx, name);
-        var rec = new VideoRecorder(sink, options, display, fps, rate, w, h, align: 16); // hardware encoders want whole macroblocks
+        var rec = new VideoRecorder(sink, options, display, fps, rate, w, h, align: 16) { System = system }; // hardware encoders want whole macroblocks
         rec.Start();
         lock (EmuLock)
         {
@@ -95,7 +97,8 @@ public sealed partial class EmulatorHost
     {
         var rec = _video;
         if (rec == null) return;
-        var (w, h) = FrameSource;
+        int w = _core.FrameWidth, h = _core.FrameHeight; // a Super NES hi-res frame is halved by the recorder (the picture's size is FrameSource)
+        if (NesActive) (w, h) = FrameSource;
         rec.AddFrame(_core.FrameBuffer, w, h, NesActive && Nes.Ppu.CaptureIndices ? Nes.Ppu.IndexBuffer : null, NesActive ? Nes.Ppu.ColorPhase : 0,
             _sampleBuf.AsSpan(0, samples), VideoWaitMs);
         if (rec.Failed)

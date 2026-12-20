@@ -1,11 +1,11 @@
-using NesCore;
 using NesCore.Systems;
 
 namespace GbCore;
 
 /// <summary>
 /// A Game Boy game file as the hosts open it: the ROM taken out of a zip if needed, with an IPS/UPS/BPS patch applied (one given
-/// explicitly, else one inside the zip or a same-named one next to the ROM), the way the NES loader treats its files.
+/// explicitly, else one inside the zip or a same-named one next to the ROM), the way the NES loader treats its files
+/// (<see cref="RomImage"/>, shared with the other cartridge consoles).
 /// </summary>
 public sealed class GbRomFile
 {
@@ -22,27 +22,7 @@ public sealed class GbRomFile
     /// <see cref="InvalidDataException"/>; an automatic one that does not fit is skipped with <see cref="PatchWarning"/>.</summary>
     public static GbRomFile Read(byte[] data, string fileName, byte[]? patch = null, string? patchName = null)
     {
-        ArgumentNullException.ThrowIfNull(data);
-        string origName = fileName;
-        bool auto = patch == null;
-        if (RomFiles.IsZip(data))
-        {
-            byte[]? zp; string? zpn;
-            (data, fileName, zp, zpn) = RomFiles.ExtractRom(data, fileName, RomFiles.GameBoyExtensions);
-            if (patch == null) (patch, patchName) = (zp, zpn);
-        }
-        if (patch == null && RomPatcher.FindSibling(fileName, origName) is { } sib)
-        {
-            try { (patch, patchName) = (File.ReadAllBytes(sib), Path.GetFileName(sib)); }
-            catch (IOException) { } // an unreadable sibling patch is like none: the game runs unpatched
-            catch (UnauthorizedAccessException) { }
-        }
-        string? patched = null, warn = null;
-        if (patch != null)
-        {
-            try { data = RomPatcher.Apply(data, patch); patched = patchName ?? "patch"; }
-            catch (InvalidDataException ex) when (auto) { warn = (patchName ?? "patch") + ": " + ex.Message; }
-        }
-        return new GbRomFile { Image = data, Name = fileName, PatchedWith = patched, PatchWarning = warn };
+        var r = RomImage.Read(data, fileName, RomFiles.GameBoyExtensions, patch, patchName);
+        return new GbRomFile { Image = r.Image, Name = r.Name, PatchedWith = r.PatchedWith, PatchWarning = r.PatchWarning };
     }
 }

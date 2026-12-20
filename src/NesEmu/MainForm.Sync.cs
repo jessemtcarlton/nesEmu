@@ -98,7 +98,7 @@ public sealed partial class MainForm
         var rep = RunSync(null)!;
         _statusLabel.Text = "Save sync: " + rep.Summary;
         // a newer battery save of the running game came in: it only takes effect when the game restarts with it
-        if (Host.IsLoaded && Host.HasBattery && rep.Pulled.Contains(Host.RomName + ".sav", StringComparer.OrdinalIgnoreCase))
+        if (Host.IsLoaded && Host.HasBattery && rep.Pulled.Contains(Host.RomName + Host.BatteryExtension, StringComparer.OrdinalIgnoreCase))
         {
             var r = MessageBox.Show(this, "A newer battery save of \"" + Host.RomName + "\" was downloaded from the sync folder.\n\n" +
                                           "Yes: use it now (resets the game).\nNo: keep playing; your current progress will replace it at the next sync.",

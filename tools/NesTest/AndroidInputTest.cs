@@ -382,7 +382,46 @@ static class AndroidInputTest
             Check("describe P1", r.Describe(0) == "Touch + any controller + any keyboard", r.Describe(0));
         }
 
+        fail += SnesGba();
+
         Console.WriteLine(fail == 0 ? "androidinputtest: all passed" : $"androidinputtest: {fail} FAILED");
         return fail == 0 ? 0 : 1;
+    }
+
+    /// <summary>Super NES / GBA: the running console's bits, face buttons by position, L / R on the triggers, no turbo.</summary>
+    static int SnesGba()
+    {
+        int fail = 0;
+        void Check(string name, bool ok, string extra = "") { Console.WriteLine($"{(ok ? "ok  " : "FAIL")} {name} {extra}"); if (!ok) fail++; }
+        var s = new InputSettings();
+        var r = new InputRouter(s);
+        var d = r.Device("p1", "d", "pad", DevKind.Pad);
+        int Press(InputRef x) { r.Input(d, x, true); int v = r.Output.P1; r.Input(d, x, false); return v; }
+        r.System = NesCore.Systems.ConsoleSystem.SuperNes;
+        Check("Super NES: pad B (right) = A, pad A (bottom) = B, pad Y (top) = X, pad X (left) = Y",
+            Press(InputRef.Key(AKey.ButtonB)) == 1 << 8 && Press(InputRef.Key(AKey.ButtonA)) == 1 << 0
+            && Press(InputRef.Key(AKey.ButtonY)) == 1 << 9 && Press(InputRef.Key(AKey.ButtonX)) == 1 << 1);
+        r.Axis(d, AKey.RTrigger, 0.9f);
+        bool rt = r.Output.P1 == 1 << 11;
+        r.Axis(d, AKey.RTrigger, 0f);
+        Check("Super NES: L2 = L, right trigger = R, Start / D-pad bits", Press(InputRef.Key(AKey.L2)) == 1 << 10 && rt
+            && Press(InputRef.Key(AKey.Start)) == 1 << 3 && Press(InputRef.Key(AKey.DpadUp)) == 1 << 4);
+        r.Input(d, InputRef.Key(AKey.R1), true);
+        Check("Super NES: R1 stays fast-forward", r.Output.FastForward && r.Output.P1 == 0);
+        r.Input(d, InputRef.Key(AKey.R1), false);
+        r.System = NesCore.Systems.ConsoleSystem.GameBoyAdvance;
+        Check("GBA: A / B as the NES's, L / R, Right", Press(InputRef.Key(AKey.ButtonB)) == 1 << 0 && Press(InputRef.Key(AKey.ButtonA)) == 1 << 1
+            && Press(InputRef.Key(AKey.L2)) == 1 << 9 && Press(InputRef.Key(AKey.R2)) == 1 << 8 && Press(InputRef.Key(AKey.DpadRight)) == 1 << 4);
+        s.Pad[0].Set((int)GameAction.TurboA, 0, new Binding(InputRef.Key(AKey.L2)), true);
+        Check("GBA: no turbo; a turbo binding on L2 keeps L2 on L (no console reads both)", Press(InputRef.Key(AKey.L2)) == 1 << 9 && r.Output.Turbo == 0
+            && s.Pad[0][(int)GameAction.L].Contains(new Binding(InputRef.Key(AKey.L2))));
+        s.Pad[0].Set((int)GameAction.SnesX, 0, new Binding(InputRef.Key(AKey.ButtonB)), true);
+        Check("binding is exclusive within a console only", !s.Pad[0][(int)GameAction.SnesA].Contains(new Binding(InputRef.Key(AKey.ButtonB)))
+            && s.Pad[0][(int)GameAction.A].Contains(new Binding(InputRef.Key(AKey.ButtonB))));
+        Check("Super NES rows and labels", InputSettings.RowsFor(NesCore.Systems.ConsoleSystem.SuperNes).Count == 12
+            && InputSettings.ActionLabel((int)GameAction.SnesX, NesCore.Systems.ConsoleSystem.SuperNes) == "X");
+        r.System = NesCore.Systems.ConsoleSystem.Nes;
+        Check("NES: L2 is turbo A again", Press(InputRef.Key(AKey.L2)) == 0 && s.Conflicts(2).Count == 0, string.Join("; ", s.Conflicts(2)));
+        return fail;
     }
 }

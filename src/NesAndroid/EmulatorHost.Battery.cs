@@ -1,4 +1,5 @@
 using NesCore;
+using NesCore.Systems;
 
 namespace NesAndroid;
 
@@ -10,19 +11,21 @@ public sealed unsafe partial class EmulatorHost
     long _batteryCheck;
 
     public string SaveDir => _saveDir;
-    public bool HasBattery => GbActive ? Gb.HasBattery : Nes.Cart is { HasBattery: true };
+    public bool HasBattery => CartCore is { } k ? k.HasBattery : Nes.Cart is { HasBattery: true };
     /// <summary>Size in bytes of the current cartridge's battery RAM (0 if none).</summary>
-    public int BatterySize => GbActive ? (Gb.HasBattery ? Gb.Cart!.Ram.Length : 0) : Nes.Cart is { HasBattery: true } c ? c.Mapper.SaveRam.Length : 0;
+    public int BatterySize => CartCore is { } k ? (k.HasBattery ? k.BatteryRam?.Length ?? 0 : 0) : Nes.Cart is { HasBattery: true } c ? c.Mapper.SaveRam.Length : 0;
     public string? BatteryFile => _saveFile;
+    /// <summary>The battery save file extension of the running console (".sav", ".srm").</summary>
+    public string BatteryExtension => RomFiles.BatteryExtension(RunningSystem);
 
     void SnapshotBattery()
     {
-        if (GbActive) { _lastSaved = Gb.HasBattery ? (byte[])Gb.Cart!.Ram.Clone() : null; return; }
+        if (CartCore is { } k) { _lastSaved = k.HasBattery ? (byte[]?)k.BatteryRam?.Clone() : null; return; }
         var cart = Nes.Cart;
         _lastSaved = cart is { HasBattery: true } ? (byte[])cart.Mapper.SaveRam.Clone() : null;
     }
 
-    /// <summary>Called from the emulation thread every frame; writes the .sav only if the RAM changed (checked every few seconds).</summary>
+    /// <summary>Called from the emulation thread every frame; writes the save file only if the RAM changed (checked every few seconds).</summary>
     void BatteryTick()
     {
         long now = Environment.TickCount64;
@@ -30,12 +33,8 @@ public sealed unsafe partial class EmulatorHost
         _batteryCheck = now;
         lock (EmuLock)
         {
-            if (GbActive)
-            {
-                // the cartridge clock ticks on its own: only a RAM change makes a save due (the clock is written with it)
-                if (Gb.HasBattery && (_lastSaved == null || !Gb.Cart!.Ram.AsSpan().SequenceEqual(_lastSaved))) SaveBattery();
-                return;
-            }
+            // the Game Boy's cartridge clock ticks on its own: only a RAM change makes a save due (the clock is written with it)
+            if (!NesActive) { if (CartBatteryChanged()) SaveBattery(); return; }
             var cart = Nes.Cart;
             if (cart == null || !cart.HasBattery || _saveFile == null) return;
             if (_lastSaved != null && cart.Mapper.SaveRam.AsSpan().SequenceEqual(_lastSaved)) return;
@@ -50,7 +49,7 @@ public sealed unsafe partial class EmulatorHost
         {
             if (!HasBattery) return null;
             SaveBattery();
-            if (GbActive) return Gb.GetBatteryRam(); // RAM plus the cartridge clock, as in the .sav
+            if (CartCore is { } k) return k.GetBatteryRam(); // as in the save file (the Game Boy's with its cartridge clock)
             return (byte[])Nes.Cart!.Mapper.SaveRam.Clone();
         }
     }
@@ -61,14 +60,12 @@ public sealed unsafe partial class EmulatorHost
         lock (EmuLock)
         {
             if (!HasBattery) throw new InvalidOperationException("The current game has no battery save.");
-            if (GbActive)
+            if (CartCore is { } k)
             {
-                int size = Gb.Cart!.Ram.Length;
-                if (data.Length != size && data.Length != size + 44 && data.Length != size + 48)
-                    throw new InvalidDataException($"Size mismatch: file is {data.Length} bytes, this game needs {size} (plus 48 with its clock).");
-                Gb.LoadBatteryRam(data);
+                CartridgeSaves.CheckImport(k, data.Length);
+                k.LoadBatteryRam(data);
                 SaveBattery();
-                Gb.Reset();
+                k.Reset();
                 ResetRewind();
                 return;
             }
@@ -81,17 +78,17 @@ public sealed unsafe partial class EmulatorHost
         }
     }
 
-    /// <summary>Re-reads the current game's .sav from disk (after a bulk import) and resets. Returns false if nothing was loaded.</summary>
+    /// <summary>Re-reads the current game's save file from disk (after a bulk import) and resets. Returns false if nothing was loaded.</summary>
     public bool ReloadBatteryFromDisk()
     {
         lock (EmuLock)
         {
-            if (GbActive)
+            if (CartCore is { } k)
             {
-                if (!Gb.HasBattery || _saveFile == null || !File.Exists(_saveFile)) return false;
-                Gb.LoadBatteryRam(File.ReadAllBytes(_saveFile));
+                if (!k.HasBattery || _saveFile == null || !File.Exists(_saveFile)) return false;
+                k.LoadBatteryRam(File.ReadAllBytes(_saveFile));
                 SnapshotBattery();
-                Gb.Reset();
+                k.Reset();
                 ResetRewind();
                 return true;
             }

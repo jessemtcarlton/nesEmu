@@ -40,9 +40,10 @@ public sealed class NetplayHostGame
                 if (patch == null && zp != null) (patch, patchName) = (zp, zpn);
                 if (patch == null && Path.IsPathRooted(filePath) && RomPatcher.FindSibling(inner, filePath) is { } sib && new FileInfo(sib).Length <= NetplayGameOffer.MaxPatchBytes)
                     (patch, patchName) = (File.ReadAllBytes(sib), Path.GetFileName(sib));
-                if (patch != null && patch.Length <= NetplayGameOffer.MaxPatchBytes && Patched(raw, patch) is { } pi && GameContent.Sha256(pi).AsSpan().SequenceEqual(imageSha))
+                bool snes = system == ConsoleSystem.SuperNes; // the Super NES runs its ROM without a copier header (RomImage)
+                if (patch != null && patch.Length <= NetplayGameOffer.MaxPatchBytes && Patched(raw, patch, snes) is { } pi && GameContent.Sha256(pi).AsSpan().SequenceEqual(imageSha))
                 { baseRaw = raw; usedPatch = patch; usedPatchName = patchName ?? "patch" + new NetplayPatchInfo { Format = NetplayPatchInfo.FormatOf(patch) }.Extension; }
-                else if (GameContent.Sha256(raw).AsSpan().SequenceEqual(imageSha)) baseRaw = raw;
+                else if (GameContent.Sha256(RomImage.Prepare(raw, null, snes)).AsSpan().SequenceEqual(imageSha)) baseRaw = raw;
             }
             catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException) { } // the running image is the game
         }
@@ -68,9 +69,9 @@ public sealed class NetplayHostGame
         return new NetplayHostGame { Offer = offer, Patch = usedPatch, Image = image };
     }
 
-    static byte[]? Patched(byte[] raw, byte[] patch)
+    static byte[]? Patched(byte[] raw, byte[] patch, bool stripCopierHeader)
     {
-        try { return RomPatcher.Apply(raw, patch); }
+        try { return RomImage.Prepare(raw, patch, stripCopierHeader); }
         catch (InvalidDataException) { return null; }
     }
 

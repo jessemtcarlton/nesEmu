@@ -109,7 +109,7 @@ public sealed partial class NetplaySession
     {
         int ver = r.ReadUInt16(); string name = NetplayText.Clean(r.ReadString(), NetplayText.MaxName); bool hardcore = r.ReadBoolean(); byte caps = r.ReadByte();
         if (length < JoinMinBytes) { DropPeer(peer); return; } // not a real joiner (no answer: a short datagram gets nothing back)
-        string? err = ver != ProtocolVersion ? $"Protocol version mismatch (host {ProtocolVersion}, you {ver}): use the same emulator version"
+        string? err = ver != ProtocolVersion ? VersionMismatch(ProtocolVersion, ver)
             : hardcore && SpeedPercent < 100 ? $"The session runs at {SpeedPercent}%: speeds below 100% are not allowed in RetroAchievements hardcore mode" : null;
         // the places taken: players who are ready or receiving a file (both on a deadline); others joining just compete for them
         if (err == null && _order.Count(p => p.Hello || p.Send != null) >= PlayerCount - 1) err = "The game is full";
@@ -243,7 +243,7 @@ public sealed partial class NetplaySession
         // the apps (which join with a provider) can't load these games yet; a core-level session (tests) still runs any core
         if (_opt.Provider != null && NetplayGameOffer.Unsupported(offer.System))
         {
-            FailJoinLocked($"The host plays {offer.Describe()} on the {ConsoleSystems.Name(offer.System)}: netplay in this version supports the NES and the Game Boy / Game Boy Color only.");
+            FailJoinLocked($"The host plays {offer.Describe()} on the {ConsoleSystems.Name(offer.System)}: netplay in this version supports the NES, Game Boy / Game Boy Color, Super NES and Game Boy Advance only.");
             return;
         }
         var pv = _opt.Provider;
@@ -350,10 +350,12 @@ public sealed partial class NetplaySession
         if (m != null)
         {
             var raw = GameContent.Rebuild(m.Raw, offer);
+            bool snes = offer.System == ConsoleSystem.SuperNes; // the host runs the ROM without its copier header (RomImage)
             if (offer.Patch is not { } pi)
             {
-                if (!Same(raw, offer.ImageSha256)) throw new NetplayException($"Your copy of {offer.Describe()} ({m.Candidate.Name}) is the same game, but the host runs a different image of it.");
-                return new NetplayGameLoad { Offer = offer, Image = raw, Base = m };
+                var plain = RomImage.Prepare(raw, null, snes);
+                if (!Same(plain, offer.ImageSha256)) throw new NetplayException($"Your copy of {offer.Describe()} ({m.Candidate.Name}) is the same game, but the host runs a different image of it.");
+                return new NetplayGameLoad { Offer = offer, Image = plain, Base = m };
             }
             // the patched game may not be larger than a game this side would accept from the host, and must be the announced size
             int max = NetplayGameOffer.MaxRomBytes(offer.System);
@@ -363,14 +365,15 @@ public sealed partial class NetplaySession
             if (resized && !pv.CanReceiveRom) throw new NetplayException(RewriteMessage(offer, pi));
             SayNow($"Found {m.Candidate.Name}. Receiving the host's patch \"{pi.Name}\" ({SizeText(pi.Size)})...");
             var patch = await ReceiveAsync(ChunkPatch, pi.Size, pi.Sha256, $"the patch \"{pi.Name}\"", ct).ConfigureAwait(false);
-            if (RomPatcher.DeclaredOutputSize(raw.Length, patch) is var declared && declared > offer.ImageSize)
+            int header = snes && RomImage.HasCopierHeader(raw) ? RomImage.CopierHeaderSize : 0;
+            if (RomPatcher.DeclaredOutputSize(raw.Length, patch) is var declared && declared > offer.ImageSize + header)
                 throw new NetplayException($"The host's patch \"{pi.Name}\" writes past the announced size of {offer.Describe()}: not started.");
             byte[] image;
-            try { image = RomPatcher.Apply(raw, patch, offer.ImageSize); }
+            try { image = RomImage.Prepare(raw, patch, snes, offer.ImageSize); }
             catch (InvalidDataException e) { throw new NetplayException($"The host's patch \"{pi.Name}\" does not apply to your copy of {offer.Describe()}: {e.Message}"); }
             if (image.Length != offer.ImageSize || !Same(image, offer.ImageSha256))
                 throw new NetplayException($"With the patch \"{pi.Name}\" your copy of {offer.Describe()} still differs from the host's game: not started.");
-            if (resized || Rewrites(raw, image))
+            if (resized || Rewrites(RomImage.Prepare(raw, null, snes), image))
             {
                 // most of the game replaced: that is receiving a game, whatever the file is called - same rules and question
                 if (!pv.CanReceiveRom) throw new NetplayException(RewriteMessage(offer, pi));

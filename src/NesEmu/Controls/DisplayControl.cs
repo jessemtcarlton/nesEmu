@@ -22,7 +22,7 @@ public sealed unsafe partial class DisplayControl : Control
     public DisplayOptions Options { get; set; } = new();
 
     /// <summary>The options as drawn: <see cref="Options"/> for the running console's picture (the Game Boy's 160x144 has no crop,
-    /// square pixels and no NTSC filter; see <see cref="DisplayOptions.ForSource"/>). Read from the UI and the emulation thread:
+    /// square pixels and no NTSC filter; the Super NES's 256-pixel lines keep the aspect choice; see <see cref="DisplayOptions.ForSystem"/>). Read from the UI and the emulation thread:
     /// the cache is one immutable record swapped whole.</summary>
     DisplayOptions View
     {
@@ -30,16 +30,17 @@ public sealed unsafe partial class DisplayControl : Control
         {
             var o = Options;
             var (w, h) = _host.FrameSource;
+            var sys = _host.RunningSystem;
             var c = _view;
-            if (c != null && ReferenceEquals(c.User, o) && c.W == w && c.H == h) return c.Drawn;
-            var drawn = o.ForSource(w, h);
-            _view = new ViewCache(o, w, h, drawn);
+            if (c != null && ReferenceEquals(c.User, o) && c.W == w && c.H == h && c.System == sys) return c.Drawn;
+            var drawn = o.ForSystem(sys, w, h);
+            _view = new ViewCache(o, w, h, sys, drawn);
             return drawn;
         }
     }
     /// <summary>The options as drawn for the running console (window sizing).</summary>
     public DisplayOptions DrawnOptions => View;
-    sealed record ViewCache(DisplayOptions User, int W, int H, DisplayOptions Drawn);
+    sealed record ViewCache(DisplayOptions User, int W, int H, NesCore.Systems.ConsoleSystem System, DisplayOptions Drawn);
     volatile ViewCache? _view;
     public bool ShowFps;
     public string Message = "";
@@ -96,12 +97,13 @@ public sealed unsafe partial class DisplayControl : Control
     int _hdW, _hdH, _hdScale;
     Bitmap? _hdBmp;
 
-    void SnapshotFront(bool wantIdx)
+    void SnapshotFront(DisplayOptions o)
     {
+        bool wantIdx = o.Filter == FilterMode.Ntsc;
         lock (_host.FrontLock)
         {
             Buffer.BlockCopy(_host.Front, 0, _frame, 0, _frame.Length * 4);
-            _hdScale = _host.HdValid ? _host.HdScale : 0;
+            _hdScale = _host.HdShownWith(o) ? _host.HdScale : 0;
             if (_hdScale > 0)
             {
                 _hdW = _host.HdW; _hdH = _host.HdH;
@@ -128,7 +130,7 @@ public sealed unsafe partial class DisplayControl : Control
         if (!_host.IsLoaded)
         {
             using var f = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-            g.DrawString(Message.Length > 0 ? Message : "No ROM loaded.\nUse File > Open ROM... or drag a game file (.nes, .gb, .gbc, .zip) here.",
+            g.DrawString(Message.Length > 0 ? Message : "No ROM loaded.\nUse File > Open ROM... or drag a game file (.nes, .gb, .gbc, .sfc, .gba, .zip) here.",
                 ViewFont(), Brushes.Gainsboro, ClientRectangle, f);
             return;
         }
@@ -137,7 +139,7 @@ public sealed unsafe partial class DisplayControl : Control
         var o = View;
         bool ntsc = o.Filter == FilterMode.Ntsc;
         if (_host.NesActive) _host.Nes.Ppu.CaptureIndices = ntsc || _host.VideoWantsIndices; // zero cost for every other filter (a recording of the NTSC picture needs them too)
-        SnapshotFront(ntsc);
+        SnapshotFront(o);
         var dest = GetDisplayRect();
         DrawFrame(g, o, dest);
         bool tv = DrawTvFrame(g, o);
@@ -262,7 +264,8 @@ public sealed unsafe partial class DisplayControl : Control
         }
     }
 
-    /// <summary>The raw console picture as ARGB (no cropping, no filter): 256x240 for the NES, 160x144 for the Game Boy.</summary>
+    /// <summary>The raw console picture as ARGB (no cropping, no filter): 256x240 for the NES, 160x144 for the Game Boy, 240x160 for the
+    /// GBA, the Super NES's low-resolution 256 x 224 / 239 (its hi-res frames: <see cref="CaptureRawHd"/>).</summary>
     public uint[] CaptureRaw(out int w, out int h)
     {
         (w, h) = _host.FrameSource;
@@ -276,7 +279,7 @@ public sealed unsafe partial class DisplayControl : Control
     public uint[] CaptureFiltered(out int w, out int h)
     {
         var o = View;
-        SnapshotFront(o.Filter == FilterMode.Ntsc);
+        SnapshotFront(o);
         if (_hdScale > 0)
         {
             // HD pack picture, cropped and turned (the CPU filters are made for 256x240)

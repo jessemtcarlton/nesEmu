@@ -21,6 +21,13 @@ public sealed partial class EmulatorHost
     public uint[] HdFront = [];
     public int HdW, HdH, HdScale;
     public bool HdValid;
+    /// <summary>The HD picture is the console's own (a Super NES hi-res or interlaced frame at 2x, EmulatorHost.System.cs), not an
+    /// HD pack's: the scanline and CRT filters draw the low-resolution <see cref="Front"/> instead, one scanline per console line.</summary>
+    public bool HdIsConsolePicture;
+
+    /// <summary>The renderers draw the HD picture with these (drawn) options (read under FrontLock).</summary>
+    public bool HdShownWith(NesCore.Display.DisplayOptions o) =>
+        HdValid && !(HdIsConsolePicture && o is { Filter: NesCore.Display.FilterMode.Scanlines or NesCore.Display.FilterMode.Crt });
     uint[] _hdBack = [];
 
     /// <summary>Folders searched for HdPacks/&lt;rom name&gt;: next to the exe, the settings folder, next to the ROM.</summary>
@@ -113,7 +120,7 @@ public sealed partial class EmulatorHost
         {
             (HdFront, _hdBack) = (_hdBack, HdFront);
             HdW = hd.OutW; HdH = hd.OutH; HdScale = hd.Scale;
-            HdValid = true;
+            HdValid = true; HdIsConsolePicture = false;
         }
         return true;
     }

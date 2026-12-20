@@ -6,7 +6,7 @@ using NesCore.Systems;
 
 namespace NesEmu;
 
-/// <summary>Owns the consoles (the NES and the Game Boy; <see cref="Core"/> is the running one), the emulation thread, frame
+/// <summary>Owns the consoles (the NES, the Game Boy, the Super NES and the Game Boy Advance; <see cref="Core"/> is the running one), the emulation thread, frame
 /// pacing, audio and input.</summary>
 public sealed partial class EmulatorHost : IDisposable
 {
@@ -81,7 +81,7 @@ public sealed partial class EmulatorHost : IDisposable
         {
             // WASAPI runs at the device mix rate: emulate at that rate so nothing resamples
             Nes.Apu.SampleRate = _audio.SampleRate;
-            Gb.SampleRate = _audio.SampleRate;
+            Gb.SampleRate = Snes.SampleRate = Gba.SampleRate = _audio.SampleRate;
             _speedAudio = new SpeedAudio(_audio.SampleRate) { PitchCorrect = _speedAudio.PitchCorrect };
         }
         Debug.WriteLine("Audio: " + (_audio?.Info ?? "none"));
@@ -97,7 +97,7 @@ public sealed partial class EmulatorHost : IDisposable
     {
         try
         {
-            if (GbActive) { SaveGbBattery(); return; }
+            if (!NesActive) { SaveCartBattery(); return; }
             SaveDisk();
             var cart = Nes.Cart;
             if (cart == null || !cart.HasBattery || RomPath == null) return;
@@ -151,7 +151,7 @@ public sealed partial class EmulatorHost : IDisposable
             Movies.CommitLoad(marker);
             ResetRewind();
             Achievements?.OnStateLoaded(); // softcore: hit counts restart on the loaded timeline
-            lock (FrontLock) { CopyCoreFrame(); HdValid = false; }
+            lock (FrontLock) { HdValid = false; CopyCoreFrame(); }
             Lua.NotifyStateLoaded(slot); // script callbacks (Mesen stateLoaded, BizHawk onloadstate, FCEUX registerload)
         }
         ClearAudio();
@@ -161,7 +161,8 @@ public sealed partial class EmulatorHost : IDisposable
     /// Throws on failure, including a patch that does not fit the ROM; the running game is untouched in that case.</summary>
     public void LoadRom(string path, string? patchPath = null)
     {
-        if (RomFiles.IsGameBoy(RomFiles.Detect(path))) { LoadGameBoy(path, patchPath); return; } // EmulatorHost.System.cs
+        var system = RomFiles.Detect(path);
+        if (system != ConsoleSystem.Nes) { LoadCartridgeGame(system, path, patchPath); return; } // EmulatorHost.System.cs
         Cartridge cart;
         lock (EmuLock)
             cart = patchPath == null ? Cartridge.Load(Nes, path)
@@ -182,7 +183,7 @@ public sealed partial class EmulatorHost : IDisposable
             Tas?.Stop(Nes); Tas = null;
             Lua.Stop();
             SaveBattery();
-            if (GbActive) LeaveGameBoy();
+            if (!NesActive) LeaveCartCore();
             ApplyRevisionsForLoad(cart);
             AttachHdPackLocked(null);
             Nes.LoadCartridge(cart);
@@ -258,14 +259,14 @@ public sealed partial class EmulatorHost : IDisposable
             if (np != null)
             {
                 // netplay: predicts / rolls back as needed (takes the emulation lock itself); stalls when too far ahead of the others
-                _input.Apply(Sampler, Nes.InputConfig, MouseButton);
+                _input.Apply(Sampler, Nes.InputConfig, MouseButton, _core.System);
                 var st = np.BeginFrame(ForCore(Sampler.Sample()), out netInput);
                 if (st == NetStep.Closed) { DisconnectNetplay(); continue; }
                 if (st == NetStep.Stall) { _audio?.Pump(); next = sw.ElapsedTicks; continue; }
             }
             try
             {
-                _input.Apply(Sampler, Nes.InputConfig, MouseButton);
+                _input.Apply(Sampler, Nes.InputConfig, MouseButton, _core.System);
                 _input.ApplyVs(Nes.Vs);
                 lock (EmuLock)
                 {
@@ -293,7 +294,7 @@ public sealed partial class EmulatorHost : IDisposable
                         if (np != null) np.EndFrame();
                         else if (frameDone && !Movies.Active && tas == null && Nsf == null) RewindCapture();
                         if (frameDone) FdsTick();
-                        int n = _core.ReadSamples(_sampleBuf);
+                        int n = _core.ReadMonoSamples(_sampleBuf);
                         if (frameDone) RecordVideoFrame(n); // the console's own samples, before speed / rate processing (EmulatorHost.Video.cs)
                         if (_audioResetReq) { _audioResetReq = false; _speedAudio.Reset(); _drcResampler.Reset(); }
                         if (n > 0 && !Paused && _audio != null)

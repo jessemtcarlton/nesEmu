@@ -122,7 +122,7 @@ public sealed class LibraryState
 public sealed class RomIndex
 {
     public const string IndexFileName = "index.csv";
-    public static readonly string[] RomExtensions = { ".nes", ".unf", ".unif", ".fds", ".zip", ".nsf", ".nsfe", ".gb", ".gbc" };
+    public static readonly string[] RomExtensions = { ".nes", ".unf", ".unif", ".fds", ".zip", ".nsf", ".nsfe", ".gb", ".gbc", ".sfc", ".smc", ".swc", ".fig", ".gba", ".agb" };
     /// <summary>Known categories in display order (others found in a folder are appended).</summary>
     public static readonly string[] KnownCategories = { "Games", "_Translations", "_Homebrew", "_Asia Unlicensed", "_Arcade", "_Prototypes" };
 
@@ -396,8 +396,8 @@ public sealed class RomIndex
         ["Nintendo - Family Computer Disk System"] = Systems.ConsoleSystem.Nes,
         ["Nintendo - Game Boy"] = Systems.ConsoleSystem.GameBoy,
         ["Nintendo - Game Boy Color"] = Systems.ConsoleSystem.GameBoyColor,
-        ["Nintendo - Super Nintendo Entertainment System"] = null,
-        ["Nintendo - Game Boy Advance"] = null,
+        ["Nintendo - Super Nintendo Entertainment System"] = Systems.ConsoleSystem.SuperNes,
+        ["Nintendo - Game Boy Advance"] = Systems.ConsoleSystem.GameBoyAdvance,
         ["Nintendo - Satellaview"] = null,
         ["Nintendo - Sufami Turbo"] = null,
         ["Nintendo - Nintendo 64"] = null,

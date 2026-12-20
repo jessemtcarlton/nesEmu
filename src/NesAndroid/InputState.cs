@@ -1,6 +1,7 @@
 namespace NesAndroid;
 
-/// <summary>Merges touch, keyboard/gamepad-button and gamepad-axis button masks (bits as in NesCore.Controller).</summary>
+/// <summary>Merges touch, keyboard/gamepad-button and gamepad-axis button masks (the running console's pad bits: NesCore.Controller
+/// for the NES and the Game Boy, the Super NES's 12 and the GBA's 10 for those; see InputSettings.ActionBit).</summary>
 public sealed class InputState
 {
     public volatile int Touch;
@@ -53,5 +54,5 @@ public sealed class InputState
         RewindLock = false;
         LocksReleased?.Invoke();
     }
-    public byte Combined => (byte)(Touch | Keys | Axes);
+    public int Combined => Touch | Keys | Axes;
 }

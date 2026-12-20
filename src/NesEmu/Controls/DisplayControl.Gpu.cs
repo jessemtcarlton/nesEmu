@@ -244,7 +244,7 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
             Buffer.BlockCopy(_host.Front, 0, f.Frame, 0, f.Frame.Length * 4);
             idxValid = ntsc && _host.FrontIdxValid;
             if (idxValid) { Buffer.BlockCopy(_host.FrontIdx, 0, _gpuIdx, 0, _gpuIdx.Length * 2); phase = _host.FrontPhase; }
-            if (_host.HdValid)
+            if (_host.HdShownWith(o))
             {
                 int n = _host.HdW * _host.HdH;
                 if (_gpuHd.Length != n) _gpuHd = new uint[n];
@@ -311,7 +311,7 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
         var g = _gpu;
         if (g == null) return null;
         var d = GetDisplayRect();
-        int hdScale; lock (_host.FrontLock) hdScale = _host.HdValid ? _host.HdScale : 0;
+        int hdScale; lock (_host.FrontLock) hdScale = _host.HdShownWith(o) ? _host.HdScale : 0;
         h = height > 0 ? height : Math.Max(d.Height, DisplayGeometry.ScreenRows(o) * Math.Max(3, hdScale));
         w = (int)Math.Round(h * DisplayGeometry.DisplayAspect(o));
         var opt = o.Clone(); opt.IntegerScaling = false; opt.TvFrame = TvFrameStyle.None; // the picture only, never the TV set

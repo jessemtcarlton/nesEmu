@@ -77,9 +77,10 @@ public partial class MainActivity
         try
         {
             string romName = DisplayName(rom), patchFile = PatchStore.DisplayName(this, patch, "patch.ips");
+            var system = NesCore.Systems.RomFiles.SystemOfName(romName) ?? NesCore.Systems.ConsoleSystem.Nes; // .srm for the Super NES
             bool known = PatchStore.Find(this, rom.ToString()!, patch.ToString()!) != null;
-            string baseSav = _host.SaveFileFor(EmulatorHost.SaveBaseFor(romName, null));
-            string ownSav = _host.SaveFileFor(EmulatorHost.SaveBaseFor(romName, patchFile));
+            string baseSav = _host.SaveFileFor(EmulatorHost.SaveBaseFor(romName, null), system);
+            string ownSav = _host.SaveFileFor(EmulatorHost.SaveBaseFor(romName, patchFile), system);
             if (!known && !File.Exists(ownSav) && File.Exists(baseSav))
             {
                 old = File.ReadAllBytes(baseSav);

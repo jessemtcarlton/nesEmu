@@ -364,7 +364,7 @@ public sealed class RamSearchForm : ViewerForm
     }
 
     /// <summary>The running game's cartridge, whichever console runs it.</summary>
-    object? Game => Host.NesActive ? Nes.Cart : Host.Gb.Cart;
+    object? Game => Host.NesActive ? Nes.Cart : Host.GameImage;
 
     void SyncRom()
     {

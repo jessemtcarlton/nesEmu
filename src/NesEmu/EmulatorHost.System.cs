@@ -1,54 +1,92 @@
+using GbaCore;
 using GbCore;
 using NesCore;
 using NesCore.Display;
 using NesCore.Systems;
+using SnesCore;
 
 namespace NesEmu;
 
-// The running console: the NES or the Game Boy (one instance of each, reused from game to game), and what the host does
-// differently for a Game Boy game: loading, the picture's size, input frames, battery saves with the cartridge clock.
-// NES-only features keep using Nes directly and check NesActive; the shared ones go through Core.
+// The running console: the NES, the Game Boy, the Super NES or the Game Boy Advance (one instance of each, reused from game to
+// game), and what the host does differently for the cartridge consoles other than the NES: loading, the picture's size, input
+// frames, battery saves (with the Game Boy's cartridge clock). NES-only features keep using Nes directly and check NesActive; the
+// shared ones go through Core.
 public sealed partial class EmulatorHost
 {
     /// <summary>The Game Boy / Game Boy Color core.</summary>
     public readonly GameBoy Gb = new();
-    /// <summary>The core of the loaded game (<see cref="Nes"/> until a Game Boy game is opened). Written under EmuLock.</summary>
+    /// <summary>The Super NES core.</summary>
+    public readonly Snes Snes = new();
+    /// <summary>The Game Boy Advance core.</summary>
+    public readonly Gba Gba = new();
+    /// <summary>The core of the loaded game (<see cref="Nes"/> until another console's game is opened). Written under EmuLock.</summary>
     volatile IConsoleCore _core;
     /// <summary>Reused run-ahead snapshot for cores other than the NES (which keeps its own).</summary>
     readonly MemoryStream _aheadState = new();
-    /// <summary>The Game Boy ROM image as loaded (unzipped, patched): what RetroAchievements hashes.</summary>
-    byte[]? _gbImage;
-    /// <summary>Game Boy cartridge RAM as last written to the .sav (EmuLock): the clock alone does not make a save due.</summary>
-    byte[]? _gbSaved;
+    /// <summary>The ROM image of a game on another console than the NES as loaded (unzipped, patched): what RetroAchievements
+    /// hashes, netplay announces and a movie render reloads.</summary>
+    byte[]? _gameImage;
+    /// <summary>The GBA BIOS the running game was started with (null: the built-in one), for a movie render's copy of the console.</summary>
+    byte[]? _gbaBios;
+    /// <summary>Battery RAM as last written to the save file (EmuLock): the Game Boy's clock alone does not make a save due.</summary>
+    byte[]? _cartSaved;
 
     /// <summary>Game Boy model for the next Game Boy game (Emulation settings).</summary>
     public volatile GbModel GbModelSetting = GbModel.Auto;
     /// <summary>Optional boot ROM files (Emulation settings; null = start the game directly, the default).</summary>
     public volatile string? GbBootRomDmg, GbBootRomCgb;
+    /// <summary>Super NES video standard for the next Super NES game: null = the cartridge's (Emulation settings).</summary>
+    public bool? SnesRegionSetting;
 
-    /// <summary>The running core (NES or Game Boy).</summary>
+    /// <summary>The running core.</summary>
     public IConsoleCore Core => _core;
+    /// <summary>The running core when it is a cartridge console other than the NES, else null.</summary>
+    ICartridgeCore? CartCore => _core as ICartridgeCore;
     /// <summary>The NES core is the running one (NES-only menus and tools apply).</summary>
     public bool NesActive => ReferenceEquals(_core, Nes);
     /// <summary>A Game Boy / Color game is running.</summary>
     public bool GbActive => ReferenceEquals(_core, Gb);
+    /// <summary>A Super NES game is running.</summary>
+    public bool SnesActive => ReferenceEquals(_core, Snes);
+    /// <summary>A Game Boy Advance game is running.</summary>
+    public bool GbaActive => ReferenceEquals(_core, Gba);
     /// <summary>The running console.</summary>
     public ConsoleSystem RunningSystem => _core.System;
     /// <summary>The running game's ROM image as loaded (what RetroAchievements hashes), or null.</summary>
-    public byte[]? GameImage => GbActive ? _gbImage : Nes.Cart?.Image;
-    /// <summary>Width and height of the running console's picture (the top-left of <see cref="Front"/>).</summary>
-    public (int Width, int Height) FrameSource => NesActive ? (Ppu.Width, Ppu.Height) : (_core.FrameWidth, _core.FrameHeight);
+    public byte[]? GameImage => NesActive ? Nes.Cart?.Image : _gameImage;
+    /// <summary>Width and height of the running console's picture as the window shows it (the top-left of <see cref="Front"/>;
+    /// the Super NES's low-resolution size, its hi-res frames go through the HD picture).</summary>
+    public (int Width, int Height) FrameSource
+    {
+        get
+        {
+            if (NesActive) return (Ppu.Width, Ppu.Height);
+            var c = _core;
+            if (c.System != ConsoleSystem.SuperNes) return (c.FrameWidth, c.FrameHeight);
+            int h = c.FrameHeight;
+            return (Ppu.Width, h > Ppu.Height ? h / 2 : h);
+        }
+    }
+
+    /// <summary>The display options for the running console's picture (<see cref="DisplayOptions.ForSystem"/>).</summary>
+    public DisplayOptions OptionsForRunning(DisplayOptions o)
+    {
+        ArgumentNullException.ThrowIfNull(o);
+        var (w, h) = FrameSource;
+        return o.ForSystem(RunningSystem, w, h);
+    }
 
     /// <summary>Frames since the running console was switched on (autofire phase, OSD frame counter).</summary>
-    long FrameCounter => NesActive ? Nes.Ppu.FrameCount : Gb.FrameCount;
+    internal long FrameCounter => CartCore is { } c ? c.FrameCount : Nes.Ppu.FrameCount;
 
-    /// <summary>The NES debugger while the NES runs (a Game Boy game never stops in it).</summary>
+    /// <summary>The NES debugger while the NES runs (another console's game never stops in it).</summary>
     Debugger? NesDebugger => NesActive ? Nes.Debugger : null;
 
     /// <summary>The Game Boy's DMG colours (Display settings): classic green or greyscale.</summary>
     public void SetGbPalette(bool classicGreen) { lock (EmuLock) Gb.DmgPalette = classicGreen ? GbPpu.ClassicGreen : GbPpu.Greyscale; }
 
-    /// <summary>Copies the running core's picture into <see cref="Front"/> (call under FrontLock).</summary>
+    /// <summary>Copies the running core's picture into <see cref="Front"/> (call under FrontLock). A Super NES hi-res or interlaced
+    /// frame also fills the HD picture at twice the size (the renderers show it instead of <see cref="Front"/>).</summary>
     void CopyCoreFrame()
     {
         if (NesActive)
@@ -58,17 +96,40 @@ public sealed partial class EmulatorHost
             return;
         }
         FrontIdxValid = false;
-        FrontFrame.Copy(_core.FrameBuffer, _core.FrameWidth, _core.FrameHeight, Front);
+        var c = _core;
+        int w = c.FrameWidth, h = c.FrameHeight;
+        if (c.System == ConsoleSystem.SuperNes)
+        {
+            var front = System.Runtime.InteropServices.MemoryMarshal.Cast<int, uint>(Front.AsSpan());
+            FrontFrame.CopyHalf(c.FrameBuffer, w, h, front);
+            if (w > Ppu.Width || h > Ppu.Height)
+            {
+                const int Hw = Ppu.Width * 2, Hh = Ppu.Height * 2;
+                if (HdFront.Length != Hw * Hh) HdFront = new uint[Hw * Hh];
+                FrontFrame.CopyDouble(c.FrameBuffer, w, h, HdFront);
+                HdW = Hw; HdH = Hh; HdScale = 2; HdValid = true; HdIsConsolePicture = true;
+            }
+            else HdValid = false;
+            return;
+        }
+        FrontFrame.Copy(c.FrameBuffer, w, h, Front);
     }
 
-    /// <summary>Host input as the running core takes it: the NES gets every device; the Game Boy pad 1 (turbo pressed into its
-    /// buttons here, so movies and netplay carry plain buttons) and the reset / power flags.</summary>
+    /// <summary>Host input as the running core takes it. The NES gets every device. The other consoles' samplers fill the pad
+    /// bytes with the core's own frame (<see cref="Input.Apply"/>): the Game Boy pad 1 (turbo pressed into its buttons here, so
+    /// movies and netplay carry plain buttons), the Super NES pads 1-2 in bytes 0-3, the GBA's pad in bytes 0-1; plus the reset /
+    /// power flags.</summary>
     PortInput ForCore(in PortInput p)
     {
         if (NesActive) return p;
         var q = p;
-        q.BakeTurbo(Gb.FrameCount);
-        return new PortInput { Pad1 = q.Pad1, Flags = q.Flags };
+        if (GbActive)
+        {
+            q.BakeTurbo(Gb.FrameCount);
+            return new PortInput { Pad1 = q.Pad1, Flags = q.Flags };
+        }
+        if (SnesActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags };
+        return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Flags = q.Flags };
     }
 
     /// <summary>Applies a frame of input to the running core (EmuLock).</summary>
@@ -90,20 +151,48 @@ public sealed partial class EmulatorHost
         return data;
     }
 
-    /// <summary>Opens a Game Boy / Color game (LoadRom picks this for .gb / .gbc files and zips holding one). Throws on failure;
-    /// the running game is untouched then.</summary>
-    void LoadGameBoy(string path, string? patchPath)
+    /// <summary>Opens a game of a cartridge console other than the NES (LoadRom picks this by <see cref="RomFiles.Detect(string)"/>).
+    /// Throws on failure (a Super NES game that needs an enhancement chip: <see cref="SnesUnsupportedChipException"/>; a GBA game
+    /// in "Original BIOS only" mode without one: <see cref="GbaBiosMissingException"/>); the running game is untouched then.</summary>
+    void LoadCartridgeGame(ConsoleSystem system, string path, string? patchPath)
     {
-        var file = GbRomFile.Read(File.ReadAllBytes(path), path, patchPath == null ? null : File.ReadAllBytes(patchPath),
-            patchPath == null ? null : Path.GetFileName(patchPath));
-        var header = GbCartridgeHeader.Parse(file.Image);
-        var model = GbModelSetting;
-        InstallGameBoy(file, model, GbBootRomFor(model, header.SupportsCgb), path, patchPath, null);
+        var file = RomImage.Read(File.ReadAllBytes(path), path, RomFiles.Extensions(system), patchPath == null ? null : File.ReadAllBytes(patchPath),
+            patchPath == null ? null : Path.GetFileName(patchPath), system == ConsoleSystem.SuperNes);
+        switch (system)
+        {
+            case ConsoleSystem.SuperNes:
+                InstallSnes(file.Image, SnesRegionSetting, path, patchPath, null, file.PatchStatus);
+                break;
+            case ConsoleSystem.GameBoyAdvance:
+                InstallGba(file.Image, GbaBiosFile.ForGame(path), path, patchPath, null, file.PatchStatus);
+                break;
+            default:
+                var model = GbModelSetting;
+                InstallGameBoy(file.Image, model, GbBootRomFor(model, GbCartridgeHeader.Parse(file.Image).SupportsCgb), path, patchPath, null, file.PatchStatus);
+                break;
+        }
     }
 
-    /// <summary>Starts a Game Boy game (the second half of <see cref="LoadGameBoy"/>); <paramref name="path"/> null with
-    /// <paramref name="ephemeralName"/>: a game from a netplay host for the session only (EmulatorHost.NetplayGame.cs).</summary>
-    void InstallGameBoy(GbRomFile file, GbModel model, byte[]? boot, string? path, string? patchPath, string? ephemeralName)
+    /// <summary>Starts a Game Boy game; <paramref name="path"/> null with <paramref name="ephemeralName"/>: a game from a netplay
+    /// host for the session only (EmulatorHost.NetplayGame.cs).</summary>
+    void InstallGameBoy(byte[] image, GbModel model, byte[]? boot, string? path, string? patchPath, string? ephemeralName, string? patchStatus) =>
+        InstallCartCore(Gb, () => { Gb.RequestedModel = model; Gb.Load(image, boot); }, image, path, patchPath, ephemeralName, patchStatus);
+
+    /// <summary>Starts a Super NES game (<paramref name="pal"/>: the video standard, null = the cartridge's).</summary>
+    void InstallSnes(byte[] image, bool? pal, string? path, string? patchPath, string? ephemeralName, string? patchStatus) =>
+        InstallCartCore(Snes, () => { Snes.RegionOverride = pal; Snes.Load(image); }, image, path, patchPath, ephemeralName, patchStatus);
+
+    /// <summary>Starts a Game Boy Advance game with a BIOS image (null: the built-in one).</summary>
+    void InstallGba(byte[] image, byte[]? bios, string? path, string? patchPath, string? ephemeralName, string? patchStatus)
+    {
+        InstallCartCore(Gba, () => Gba.Load(image, bios), image, path, patchPath, ephemeralName, patchStatus);
+        lock (EmuLock) _gbaBios = bios;
+        if (Gba.Cart?.Notice is { } n) Notice?.Invoke(n); // hardware the core does not emulate (tilt, solar sensor, rumble...)
+    }
+
+    /// <summary>Puts a game into a cartridge console and makes it the running one: <paramref name="load"/> loads it (and throws for a
+    /// ROM the core cannot run, before anything else changes).</summary>
+    void InstallCartCore(ICartridgeCore core, Action load, byte[] image, string? path, string? patchPath, string? ephemeralName, string? patchStatus)
     {
         EndVideo("The game changed");
         DisconnectNetplay();
@@ -113,19 +202,18 @@ public sealed partial class EmulatorHost
             Tas?.Stop(Nes); Tas = null;
             Lua.Stop();
             SaveBattery();
-            Gb.RequestedModel = model;
-            Gb.SampleRate = Nes.Apu.SampleRate;
-            Gb.Load(file.Image, boot); // throws for a ROM it cannot run, before anything else changes
+            core.SampleRate = Nes.Apu.SampleRate;
+            load();
             if (NesActive) LeaveNes();
-            _core = Gb;
-            _gbImage = file.Image;
+            _core = core;
+            _gameImage = image;
             ResetRewind();
             RomPath = path;
             PatchPath = patchPath;
             EphemeralName = ephemeralName;
-            PatchStatus = file.PatchedWith != null ? "Patched with " + file.PatchedWith : file.PatchWarning != null ? "Patch not applied: " + file.PatchWarning : null;
+            PatchStatus = patchStatus;
             LoadWatch(); // RAM search address list of this game
-            LoadGbBattery();
+            LoadCartBattery();
             lock (FrontLock) { Array.Clear(Front); HdValid = false; FrontIdxValid = false; }
             Paused = false;
             Interlocked.Exchange(ref FramesRun, 0);
@@ -135,7 +223,7 @@ public sealed partial class EmulatorHost
         else Achievements?.UnloadGame();
     }
 
-    /// <summary>A Game Boy game replaces a NES game (EmuLock): the NES-only sessions end and the NES is left empty.</summary>
+    /// <summary>Another console's game replaces a NES game (EmuLock): the NES-only sessions end and the NES is left empty.</summary>
     void LeaveNes()
     {
         AttachHdPackLocked(null);
@@ -143,42 +231,52 @@ public sealed partial class EmulatorHost
         Nes.Eject();
     }
 
-    /// <summary>A NES game replaces a Game Boy game (EmuLock, before the cartridge goes in).</summary>
-    void LeaveGameBoy()
+    /// <summary>A NES game replaces another console's game (EmuLock, before the cartridge goes in).</summary>
+    void LeaveCartCore()
     {
         _core = Nes;
-        _gbImage = null; _gbSaved = null;
+        _gameImage = null; _cartSaved = null; _gbaBios = null;
+        lock (FrontLock) HdValid = false;
     }
 
-    // ------------------------------------------------------------------ Game Boy battery saves
+    // ------------------------------------------------------------------ battery saves of the other consoles
 
-    /// <summary>Loads the game's .sav (RAM, and for MBC3 cartridges the clock, which is moved on by the time the game was off).</summary>
-    void LoadGbBattery()
+    /// <summary>Battery save file of a game identity on a system (.srm for the Super NES, .sav for the rest).</summary>
+    public static string SavePathFor(string romName, ConsoleSystem system) => Path.Combine(Settings.SaveDir, romName + RomFiles.BatteryExtension(system));
+
+    /// <summary>Loads the game's save file (RAM; for Game Boy MBC3 cartridges also the clock, which is moved on by the time the
+    /// game was off).</summary>
+    void LoadCartBattery()
     {
+        var c = CartCore!;
         try
         {
-            var p = SavePathFor(RomName);
-            if (Gb.HasBattery && RomPath != null && File.Exists(p))
+            var p = SavePathFor(RomName, c.System);
+            if (c.HasBattery && RomPath != null && File.Exists(p))
             {
-                Gb.LoadBatteryRam(File.ReadAllBytes(p));
-                long saved = Gb.BatterySavedUnixTime, now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                if (saved > 0 && now > saved) Gb.AdvanceRtc(now - saved);
+                c.LoadBatteryRam(File.ReadAllBytes(p));
+                if (c is GameBoy gb)
+                {
+                    long saved = gb.BatterySavedUnixTime, now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                    if (saved > 0 && now > saved) gb.AdvanceRtc(now - saved);
+                }
             }
         }
         catch (IOException) { } // no usable save: the game starts with empty RAM, as without one
         catch (UnauthorizedAccessException) { }
-        _gbSaved = Gb.HasBattery ? (byte[])Gb.Cart!.Ram.Clone() : null;
+        _cartSaved = c.HasBattery ? (byte[]?)c.BatteryRam?.Clone() : null;
     }
 
-    /// <summary>Writes the Game Boy .sav (EmuLock or emulation thread).</summary>
-    void SaveGbBattery()
+    /// <summary>Writes the running cartridge's save file (EmuLock or emulation thread).</summary>
+    void SaveCartBattery()
     {
-        if (!Gb.HasBattery || RomPath == null || Gb.GetBatteryRam() is not { } data) return;
+        var c = CartCore!;
+        if (!c.HasBattery || RomPath == null || c.GetBatteryRam() is not { } data) return;
         Directory.CreateDirectory(Settings.SaveDir);
-        NesCore.Sync.SaveSync.WriteAtomic(SavePathFor(RomName), data);
-        _gbSaved = (byte[])Gb.Cart!.Ram.Clone();
+        NesCore.Sync.SaveSync.WriteAtomic(SavePathFor(RomName, c.System), data);
+        _cartSaved = (byte[]?)c.BatteryRam?.Clone();
     }
 
     /// <summary>The cartridge RAM changed since the last save.</summary>
-    bool GbBatteryChanged() => Gb.HasBattery && (_gbSaved == null || !Gb.Cart!.Ram.AsSpan().SequenceEqual(_gbSaved));
+    bool CartBatteryChanged() => CartCore is { HasBattery: true } c && c.BatteryRam is { } ram && (_cartSaved == null || !ram.AsSpan().SequenceEqual(_cartSaved));
 }

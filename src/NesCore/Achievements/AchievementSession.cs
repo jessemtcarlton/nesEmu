@@ -208,19 +208,33 @@ public sealed class AchievementSession : IDisposable
     {
         ConsoleSystem.GameBoy => 4,
         ConsoleSystem.GameBoyColor => 6,
+        ConsoleSystem.SuperNes => 3,
+        ConsoleSystem.GameBoyAdvance => 5,
         _ => RC_CONSOLE_NINTENDO,
     };
 
     /// <summary>The game hash RetroAchievements identifies a ROM by: NES and FDS images without their 16-byte header
-    /// (rc_hash_nes); Game Boy and Game Boy Color the MD5 of the whole ROM file (rcheevos hashes those consoles' files whole).</summary>
-    public static string GameHash(byte[] romFile, ConsoleSystem system) =>
-        system is ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor ? rc_hash_buffer(romFile) : rc_hash_nes(romFile);
+    /// (rc_hash_nes); Game Boy, Game Boy Color and Game Boy Advance the MD5 of the whole ROM file; Super NES the MD5 of the file
+    /// without its first 512 bytes when its size is 512 more than a multiple of 8 KiB (a copier header), else of the whole file
+    /// (docs.retroachievements.org, "Game Identification").</summary>
+    public static string GameHash(byte[] romFile, ConsoleSystem system)
+    {
+        ArgumentNullException.ThrowIfNull(romFile);
+        return system switch
+        {
+            ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor or ConsoleSystem.GameBoyAdvance => rc_hash_buffer(romFile),
+            ConsoleSystem.SuperNes => rc_hash_buffer(romFile.Length % 8192 == 512 ? romFile.AsSpan(512) : romFile),
+            _ => rc_hash_nes(romFile),
+        };
+    }
 
     /// <summary>Size of the RetroAchievements memory map of a system (the core's <see cref="MemoryKind.Achievements"/> space).</summary>
     public static uint MemoryMapSize(ConsoleSystem system) => system switch
     {
         ConsoleSystem.GameBoy => 0x10000,
         ConsoleSystem.GameBoyColor => 0x16000,
+        ConsoleSystem.SuperNes => 0x40000, // work RAM at 0, cartridge RAM at $20000 (up to 128 KiB)
+        ConsoleSystem.GameBoyAdvance => 0x58000, // IWRAM at 0, EWRAM at $8000, save memory at $48000 (64 KiB)
         _ => RaNesMemory.Size,
     };
 

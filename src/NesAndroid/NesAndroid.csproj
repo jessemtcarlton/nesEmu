@@ -30,10 +30,15 @@
   <ItemGroup>
     <ProjectReference Include="..\NesCore\NesCore.csproj" />
     <ProjectReference Include="..\GbCore\GbCore.csproj" />
+    <ProjectReference Include="..\SnesCore\SnesCore.csproj" />
+    <ProjectReference Include="..\GbaCore\GbaCore.csproj" />
     <!-- save states walk NesCore fields via reflection: keep them all -->
     <TrimmerRootAssembly Include="NesCore" />
     <!-- the same for the Game Boy core's state -->
     <TrimmerRootAssembly Include="GbCore" />
+    <!-- and the Super NES and Game Boy Advance cores' -->
+    <TrimmerRootAssembly Include="SnesCore" />
+    <TrimmerRootAssembly Include="GbaCore" />
     <!-- MoonSharp (Lua) registers its standard library modules and CLR callbacks through reflection: keep it whole -->
     <TrimmerRootAssembly Include="MoonSharp.Interpreter" />
   </ItemGroup>

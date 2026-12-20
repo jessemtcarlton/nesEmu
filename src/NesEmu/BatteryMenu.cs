@@ -20,7 +20,7 @@ public static class BatteryMenu
     {
         var data = host.GetBatteryBytes();
         if (data == null) { status("This game has no battery save"); return; }
-        using var dlg = new SaveFileDialog { Filter = "Battery save (*.sav)|*.sav|All files (*.*)|*.*", FileName = host.RomName + ".sav", Title = "Export battery save" };
+        using var dlg = new SaveFileDialog { Filter = $"Battery save (*{host.BatteryExtension})|*{host.BatteryExtension}|All files (*.*)|*.*", FileName = host.RomName + host.BatteryExtension, Title = "Export battery save" };
         if (dlg.ShowDialog(owner) != DialogResult.OK) return;
         try { File.WriteAllBytes(dlg.FileName, data); status("Exported battery save to " + dlg.FileName); }
         catch (Exception ex) { MessageBox.Show(owner, "Export failed:\n\n" + ex.Message, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Error); }
@@ -29,12 +29,12 @@ public static class BatteryMenu
     static void Import(Form owner, EmulatorHost host, Action<string> status)
     {
         if (!host.HasBattery) { status("This game has no battery save"); return; }
-        using var dlg = new OpenFileDialog { Filter = "Battery save (*.sav)|*.sav|All files (*.*)|*.*", Title = "Import battery save" };
+        using var dlg = new OpenFileDialog { Filter = "Battery save (*.sav;*.srm)|*.sav;*.srm|All files (*.*)|*.*", Title = "Import battery save" };
         if (dlg.ShowDialog(owner) != DialogResult.OK) return;
         try
         {
             var data = File.ReadAllBytes(dlg.FileName);
-            if (data.Length != host.BatterySize)
+            if (host.NesActive && data.Length != host.BatterySize) // the other consoles check their own sizes (a clock block, a GBA save kind)
             {
                 MessageBox.Show(owner, $"This file is {data.Length} bytes but the current game's battery RAM is {host.BatterySize} bytes.", "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;

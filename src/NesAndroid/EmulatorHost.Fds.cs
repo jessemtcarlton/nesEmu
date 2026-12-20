@@ -15,6 +15,19 @@ public sealed unsafe partial class EmulatorHost
     public void InitFds()
     {
         try { if (File.Exists(BiosFile)) FdsBios.Override = FdsBios.Extract(File.ReadAllBytes(BiosFile)); } catch { }
+        if (!GbaCore.GbaBiosFile.SearchDirs.Contains(_saveDir)) GbaCore.GbaBiosFile.SearchDirs.Add(_saveDir); // gba_bios.bin, kept like the FDS BIOS
+    }
+
+    string GbaBiosPath => System.IO.Path.Combine(_saveDir, "gba_bios.bin");
+    /// <summary>A Game Boy Advance BIOS was imported (Emulation settings).</summary>
+    public bool HasGbaBios => File.Exists(GbaBiosPath);
+
+    /// <summary>Validates and stores a Game Boy Advance BIOS picked by the user (16 KB). Throws if it is not one.</summary>
+    public void SetGbaBios(byte[] data)
+    {
+        if (GbaCore.GbaBiosFile.Check(data) == null) throw new InvalidDataException("That file is not a 16 KB Game Boy Advance BIOS (gba_bios.bin).");
+        Directory.CreateDirectory(_saveDir);
+        File.WriteAllBytes(GbaBiosPath, data);
     }
 
     public bool HasBios => FdsBios.Override != null;

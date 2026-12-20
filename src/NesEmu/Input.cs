@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using NesCore;
+using NesCore.Systems;
 
 namespace NesEmu;
 
@@ -94,7 +95,7 @@ public sealed class Input
     /// Fills the frame sampler: pads 1-4 and their turbo buttons from the bindings, microphone, Power Pad key grid (fixed keys
     /// 1-4 / Q-R / A-F) and the Arkanoid button (mouse button or player 1's A). Aim / paddle position come from the mouse.
     /// </summary>
-    public void Apply(InputSampler s, InputConfig cfg, bool mouseButton)
+    public void Apply(InputSampler s, InputConfig cfg, bool mouseButton, ConsoleSystem system = ConsoleSystem.Nes)
     {
         var r = _res;
         bool active = AppActive();
@@ -107,7 +108,16 @@ public sealed class Input
         {
             ulong m = 0;
             foreach (int i in _assign[p]) if (i < devs.Length) m |= _masks[i];
-            int v = r.Resolve(p, keys, m, powerPad);
+            int v = r.Resolve(p, keys, m, powerPad, system);
+            if (system is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance)
+            {
+                // the core's own frame bytes (EmulatorHost.ForCore): Super NES pads 1-2 in bytes 0-1 / 2-3, the GBA's pad in bytes 0-1
+                int c = InputResolver.Clean(v, system);
+                if (p == 0) { s.Pad1 = c & 0xFF; s.Pad2 = c >> 8; }
+                else if (p == 1 && system == ConsoleSystem.SuperNes) { s.Pad3 = c & 0xFF; s.Pad4 = c >> 8; }
+                else if (p == 1) s.Pad3 = s.Pad4 = 0;
+                continue;
+            }
             if (p == 0) p1 = v;
             byte b = InputResolver.Clean(v);
             switch (p) { case 0: s.Pad1 = b; break; case 1: s.Pad2 = b; break; case 2: s.Pad3 = b; break; default: s.Pad4 = b; break; }

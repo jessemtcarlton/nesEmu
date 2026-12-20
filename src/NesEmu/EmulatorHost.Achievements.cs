@@ -53,7 +53,7 @@ public sealed partial class EmulatorHost
     void AchievementsRomLoaded()
     {
         var a = Achievements;
-        var img = GbActive ? _gbImage : Nes.Cart?.Image;
+        var img = GameImage;
         if (a == null) return;
         if (img == null) { a.UnloadGame(); return; }
         _ = a.LoadGameAsync(img, _core.System);

@@ -308,7 +308,7 @@ public class LibraryActivity : Activity
         if (counts.Count < 2 && _system == null) { _systems.Visibility = ViewStates.Gone; return; }
         _systems.Visibility = ViewStates.Visible;
         _systemRow.AddView(Chip("All systems", _system == null, () => { _system = null; Rebuild(); }));
-        foreach (var s in new[] { ConsoleSystem.Nes, ConsoleSystem.GameBoy, ConsoleSystem.GameBoyColor })
+        foreach (var s in new[] { ConsoleSystem.Nes, ConsoleSystem.GameBoy, ConsoleSystem.GameBoyColor, ConsoleSystem.SuperNes, ConsoleSystem.GameBoyAdvance })
         {
             var sys = s;
             _systemRow.AddView(Chip(ConsoleSystems.Name(s) + " " + counts.GetValueOrDefault(s), _system == s, () => { _system = sys; Rebuild(); }));

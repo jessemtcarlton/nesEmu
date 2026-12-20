@@ -12,6 +12,19 @@ public static class RomFiles
     public static readonly string[] NesExtensions = { ".nes", ".unf", ".unif", ".fds", ".qd", ".nsf", ".nsfe" };
     /// <summary>Game Boy (.gb, also the Super Game Boy enhanced ones) and Game Boy Color (.gbc) cartridges.</summary>
     public static readonly string[] GameBoyExtensions = { ".gb", ".gbc" };
+    /// <summary>Super NES / Super Famicom cartridges (.smc / .swc / .fig usually carry a 512-byte copier header).</summary>
+    public static readonly string[] SuperNesExtensions = { ".sfc", ".smc", ".swc", ".fig" };
+    /// <summary>Game Boy Advance cartridges.</summary>
+    public static readonly string[] GameBoyAdvanceExtensions = { ".gba", ".agb" };
+
+    /// <summary>The extensions of a system's ROMs (zip entries, file dialogs, netplay matching).</summary>
+    public static IReadOnlyList<string> Extensions(ConsoleSystem system) => system switch
+    {
+        ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor => GameBoyExtensions,
+        ConsoleSystem.SuperNes => SuperNesExtensions,
+        ConsoleSystem.GameBoyAdvance => GameBoyAdvanceExtensions,
+        _ => NesExtensions,
+    };
 
     /// <summary>The system a bare file name says (zips: null, look inside with <see cref="Detect(string)"/>); null if unknown.</summary>
     public static ConsoleSystem? SystemOfName(string fileName)
@@ -19,6 +32,8 @@ public static class RomFiles
         string ext = Path.GetExtension(fileName);
         if (ext.Equals(".gbc", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.GameBoyColor;
         if (ext.Equals(".gb", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.GameBoy;
+        foreach (var e in SuperNesExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.SuperNes;
+        foreach (var e in GameBoyAdvanceExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.GameBoyAdvance;
         foreach (var e in NesExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Nes;
         return null;
     }
@@ -26,16 +41,59 @@ public static class RomFiles
     /// <summary>True for <see cref="ConsoleSystem.GameBoy"/> and <see cref="ConsoleSystem.GameBoyColor"/> (one core runs both).</summary>
     public static bool IsGameBoy(ConsoleSystem s) => s is ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor;
 
+    /// <summary>The battery save file extension of a system: ".srm" for the Super NES (the name its other emulators use), ".sav"
+    /// for the rest.</summary>
+    public static string BatteryExtension(ConsoleSystem s) => s == ConsoleSystem.SuperNes ? ".srm" : ".sav";
+
+    /// <summary>Bytes <see cref="SystemOfContent"/> wants to see (a Super NES header with a copier header in front).</summary>
+    public const int ContentProbeBytes = 0x10200;
+
+    /// <summary>
+    /// The system a ROM image's bytes say, for files whose name does not: an iNES / fwNES / NSF header, the Game Boy and Game Boy
+    /// Advance cartridge headers (their fixed logo bytes), a Super NES internal header whose checksum and complement agree (with
+    /// or without a 512-byte copier header). Null when nothing fits. <paramref name="data"/> may be just the first
+    /// <see cref="ContentProbeBytes"/> bytes; <paramref name="fileSize"/> is the whole file's.
+    /// </summary>
+    public static ConsoleSystem? SystemOfContent(ReadOnlySpan<byte> data, long fileSize)
+    {
+        if (data.Length >= 4 && ((data[0] == 'N' && data[1] == 'E' && data[2] == 'S' && data[3] == 0x1A)
+            || (data[0] == 'F' && data[1] == 'D' && data[2] == 'S' && data[3] == 0x1A)
+            || (data[0] == 'N' && data[1] == 'E' && data[2] == 'S' && data[3] == 'M')
+            || (data[0] == 'N' && data[1] == 'S' && data[2] == 'F' && data[3] == 'E'))) return ConsoleSystem.Nes;
+        if (data.Length >= 16 && data[0] == 1 && data[1..15].SequenceEqual("*NINTENDO-HVC*"u8)) return ConsoleSystem.Nes; // raw disk side
+        // GBA: the fixed byte 96h at 0B2h and the start of the logo at 004h (GBATEK "GBA Cartridge Header")
+        if (data.Length >= 0xC0 && data[0xB2] == 0x96 && data[4] == 0x24 && data[5] == 0xFF && data[6] == 0xAE && data[7] == 0x51)
+            return ConsoleSystem.GameBoyAdvance;
+        // Game Boy: the logo at 104h
+        if (data.Length >= 0x150 && data[0x104] == 0xCE && data[0x105] == 0xED && data[0x106] == 0x66 && data[0x107] == 0x66)
+            return (data[0x143] & 0x80) != 0 ? ConsoleSystem.GameBoyColor : ConsoleSystem.GameBoy;
+        int skip = (fileSize & 0x3FF) == 0x200 ? 0x200 : 0;
+        foreach (int h in (ReadOnlySpan<int>)[0x7FC0, 0xFFC0])
+        {
+            int o = skip + h;
+            if (data.Length < o + 0x40) continue;
+            int complement = data[o + 0x1C] | data[o + 0x1D] << 8, sum = data[o + 0x1E] | data[o + 0x1F] << 8;
+            int reset = data[o + 0x3C] | data[o + 0x3D] << 8;
+            if ((complement ^ sum) == 0xFFFF && reset >= 0x8000) return ConsoleSystem.SuperNes;
+        }
+        return null;
+    }
+
     /// <summary>The system of a file on disk: by its name, or for a zip by its first known entry. Unknown files are NES (the
     /// NES loader reads headerless and odd-named images by their content). Never throws for a damaged zip (NES then, whose
     /// loader reports the problem).</summary>
     public static ConsoleSystem Detect(string path)
     {
         if (SystemOfName(path) is { } s) return s;
-        if (!Path.GetExtension(path).Equals(".zip", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Nes;
         try
         {
             using var fs = File.OpenRead(path);
+            if (!Path.GetExtension(path).Equals(".zip", StringComparison.OrdinalIgnoreCase))
+            {
+                var head = new byte[(int)Math.Min(fs.Length, ContentProbeBytes)];
+                fs.ReadExactly(head);
+                return SystemOfContent(head, fs.Length) ?? ConsoleSystem.Nes;
+            }
             return DetectZip(fs);
         }
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException) { return ConsoleSystem.Nes; }
@@ -50,16 +108,27 @@ public static class RomFiles
             try { return DetectZip(new MemoryStream(data, false)); }
             catch (InvalidDataException) { return ConsoleSystem.Nes; }
         }
-        return SystemOfName(fileName) ?? ConsoleSystem.Nes;
+        return SystemOfName(fileName) ?? SystemOfContent(data, data.Length) ?? ConsoleSystem.Nes;
     }
 
-    /// <summary>Zip: the system of the first entry with a known extension (NES if none).</summary>
+    /// <summary>Zip: the system of the first entry with a known extension, else what the largest entry's content says (NES if
+    /// nothing fits).</summary>
     public static ConsoleSystem DetectZip(Stream zip)
     {
         using var za = new ZipArchive(zip, ZipArchiveMode.Read, leaveOpen: true);
+        ZipArchiveEntry? largest = null;
         foreach (var e in za.Entries)
-            if (e.Length > 0 && SystemOfName(e.Name) is { } s) return s;
-        return ConsoleSystem.Nes;
+        {
+            if (e.Length == 0) continue;
+            if (SystemOfName(e.Name) is { } s) return s;
+            if (!RomPatcher.IsPatchName(e.Name) && (largest == null || e.Length > largest.Length)) largest = e;
+        }
+        if (largest == null) return ConsoleSystem.Nes;
+        using var es = largest.Open();
+        var head = new byte[(int)Math.Min(largest.Length, ContentProbeBytes)];
+        int n = 0;
+        for (int r; n < head.Length && (r = es.Read(head, n, head.Length - n)) > 0;) n += r;
+        return SystemOfContent(head.AsSpan(0, n), largest.Length) ?? ConsoleSystem.Nes;
     }
 
     public static bool IsZip(ReadOnlySpan<byte> data) => data.Length >= 4 && data[0] == 'P' && data[1] == 'K' && data[2] == 3 && data[3] == 4;

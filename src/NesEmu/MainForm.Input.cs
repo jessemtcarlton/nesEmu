@@ -41,7 +41,7 @@ public sealed partial class MainForm
     /// <summary>Input > Controllers: modal for the user; <paramref name="modal"/> false = shown and returned (selftest).</summary>
     public ControllersForm ShowControllers(bool modal = true)
     {
-        var dlg = new ControllersForm(Host.Input, _inputMap, Host.Nes.InputConfig, _settings.AutoDevices);
+        var dlg = new ControllersForm(Host.Input, _inputMap, Host.Nes.InputConfig, _settings.AutoDevices, Host.RunningSystem);
         _controllersOpen = true;
         if (!modal)
         {

@@ -39,6 +39,7 @@ public sealed partial class EmulatorHost
     {
         double fps;
         int rate, w, h;
+        ConsoleSystem system;
         lock (EmuLock)
         {
             if (!_core.IsLoaded) throw new InvalidOperationException("No game loaded");
@@ -47,8 +48,9 @@ public sealed partial class EmulatorHost
             fps = VideoTiming.ExactFrameRate(_core);
             rate = _core.SampleRate;
             (w, h) = FrameSource;
+            system = _core.System;
         }
-        var rec = new VideoRecorder(new MfVideoWriter(path), options, display, fps, rate, w, h);
+        var rec = new VideoRecorder(new MfVideoWriter(path), options, display, fps, rate, w, h) { System = system };
         rec.Start(); // opens the encoders (outside the lock: it takes a moment)
         lock (EmuLock)
         {
@@ -88,7 +90,7 @@ public sealed partial class EmulatorHost
     {
         var rec = _video;
         if (rec == null) return;
-        var (w, h) = FrameSource;
+        int w = _core.FrameWidth, h = _core.FrameHeight; // the recorder halves a Super NES hi-res frame
         rec.AddFrame(_core.FrameBuffer, w, h, NesActive && Nes.Ppu.CaptureIndices ? Nes.Ppu.IndexBuffer : null, NesActive ? Nes.Ppu.ColorPhase : 0,
             _sampleBuf.AsSpan(0, samples), VideoWaitMs);
         if (rec.Failed)
@@ -112,7 +114,8 @@ public sealed partial class EmulatorHost
         ArgumentNullException.ThrowIfNull(movie);
         IConsoleCore core = MakeRenderCore(movie);
         var (w, h) = (core.FrameWidth, core.FrameHeight);
-        var rec = new VideoRecorder(new MfVideoWriter(path), options, display, VideoTiming.ExactFrameRate(core), core.SampleRate, w, h);
+        if (core.System == ConsoleSystem.SuperNes) (w, h) = (Ppu.Width, h > Ppu.Height ? h / 2 : h); // hi-res frames are halved
+        var rec = new VideoRecorder(new MfVideoWriter(path), options, display, VideoTiming.ExactFrameRate(core), core.SampleRate, w, h) { System = core.System };
         rec.Start();
         string? err;
         try { MovieVideoRender.Run(core, movie, rec, progress, cancel); }
@@ -137,22 +140,34 @@ public sealed partial class EmulatorHost
     IConsoleCore MakeRenderCore(Movie movie)
     {
         string? rom, patch;
-        bool gb;
+        ConsoleSystem running;
         GbModel model;
-        byte[]? image;
-        bool spriteLimit, oam;
+        byte[]? image, gbaBios;
+        bool spriteLimit, oam, snesPal;
         lock (EmuLock)
         {
             if (!_core.IsLoaded) throw new InvalidOperationException("No game loaded");
             if (Nsf != null) throw new InvalidOperationException("Movies of the NSF player cannot be rendered");
-            rom = RomPath; patch = PatchPath; gb = GbActive; model = Gb.RequestedModel; image = _gbImage;
-            spriteLimit = Nes.Ppu.RemoveSpriteLimit; oam = Nes.Ppu.EmulateOamCorruption;
+            rom = RomPath; patch = PatchPath; running = _core.System; model = Gb.RequestedModel; image = _gameImage; gbaBios = _gbaBios;
+            spriteLimit = Nes.Ppu.RemoveSpriteLimit; oam = Nes.Ppu.EmulateOamCorruption; snesPal = Snes.IsPal;
         }
-        if (gb != (movie.System is ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor))
+        static ConsoleSystem Family(ConsoleSystem s) => RomFiles.IsGameBoy(s) ? ConsoleSystem.GameBoy : s;
+        if (Family(running) != Family(movie.System))
             throw new InvalidDataException($"This movie was recorded on the {ConsoleSystems.Name(movie.System)}: open its game first");
-        if (gb)
+        if (running != ConsoleSystem.Nes)
         {
             if (image == null) throw new InvalidOperationException("No game loaded");
+            switch (running)
+            {
+                case ConsoleSystem.SuperNes:
+                    var s = new SnesCore.Snes { SampleRate = 48000, RegionOverride = snesPal };
+                    s.Load(image);
+                    return s;
+                case ConsoleSystem.GameBoyAdvance:
+                    var a = new GbaCore.Gba { SampleRate = 48000 };
+                    a.Load(image, gbaBios);
+                    return a;
+            }
             var g = new GameBoy { RequestedModel = model, SampleRate = 48000 };
             g.DmgPalette = Gb.DmgPalette;
             g.Load(image, GbBootRomFor(model, GbCartridgeHeader.Parse(image).SupportsCgb));

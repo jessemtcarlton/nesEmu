@@ -27,6 +27,11 @@ public class ControllerSetupActivity : Activity
     Tab _tab;
     int _player;
     bool _kbProfile;
+    /// <summary>The console whose buttons the Buttons tab and the live view show (starts at the running one's).</summary>
+    NesCore.Systems.ConsoleSystem _console = GamepadInput.Ready && GamepadInput.Router.System is NesCore.Systems.ConsoleSystem.SuperNes or NesCore.Systems.ConsoleSystem.GameBoyAdvance
+        ? GamepadInput.Router.System : NesCore.Systems.ConsoleSystem.Nes;
+    static readonly (NesCore.Systems.ConsoleSystem System, string Name)[] Consoles =
+        [(NesCore.Systems.ConsoleSystem.Nes, "NES / Game Boy"), (NesCore.Systems.ConsoleSystem.SuperNes, "Super NES"), (NesCore.Systems.ConsoleSystem.GameBoyAdvance, "GBA")];
     Mode _mode;
     int _detectPlayer, _capAction, _capSlot;
     bool _capHot;
@@ -305,11 +310,13 @@ public class ControllerSetupActivity : Activity
         return string.Join("\n", lines);
     }
 
-    static readonly (int bit, string name)[] LiveButtons =
+    /// <summary>Short names of the buttons in the live view.</summary>
+    static string LiveName(GameAction a) => a switch
     {
-        (NesCore.Controller.Up, "↑"), (NesCore.Controller.Down, "↓"), (NesCore.Controller.Left, "←"), (NesCore.Controller.Right, "→"),
-        (NesCore.Controller.B, "B"), (NesCore.Controller.A, "A"), (NesCore.Controller.Select, "SEL"), (NesCore.Controller.Start, "STA"),
-        (InputRouter.TurboBBit, "tB"), (InputRouter.TurboABit, "tA"),
+        GameAction.Up => "↑", GameAction.Down => "↓", GameAction.Left => "←", GameAction.Right => "→",
+        GameAction.Select => "SEL", GameAction.Start => "STA", GameAction.TurboA => "tA", GameAction.TurboB => "tB",
+        GameAction.SnesA => "A", GameAction.SnesB => "B", GameAction.SnesX => "X", GameAction.SnesY => "Y",
+        _ => a.ToString(),
     };
 
     Java.Lang.ICharSequence DeviceText(InputDev d)
@@ -328,10 +335,11 @@ public class ControllerSetupActivity : Activity
             who = ps.Count == 0 ? "no player" : string.Join(", ", ps.Select(x => "P" + (x + 1)));
         }
         sb.Append(d.Name + "  (" + kind + ") → " + who + "\n  ");
-        foreach (var (bit, name) in LiveButtons)
+        foreach (var a in InputSettings.RowsFor(R.System)) // the device's buttons on the running console
         {
+            string name = LiveName(a);
             int start = sb.Length();
-            bool lit = (d.Buttons & bit) != 0;
+            bool lit = (d.Buttons >> (int)a & 1) != 0;
             sb.Append(lit ? "[" + name + "]" : " " + name + " ");
             sb.SetSpan(new ForegroundColorSpan(lit ? UiUtil.Accent : UiUtil.Dim), start, sb.Length(), SpanTypes.ExclusiveExclusive);
             if (lit) sb.SetSpan(new StyleSpan(TypefaceStyle.Bold), start, sb.Length(), SpanTypes.ExclusiveExclusive);
@@ -365,10 +373,13 @@ public class ControllerSetupActivity : Activity
         Row(pv);
         Row(Chip("Controller", !_kbProfile ? UiUtil.Accent : UiUtil.Panel, () => { StopMode(); _kbProfile = false; Rebuild(); }, "prof0"),
             Chip("Keyboard & mouse", _kbProfile ? UiUtil.Accent : UiUtil.Panel, () => { StopMode(); _kbProfile = true; Rebuild(); }, "prof1"));
+        Row(Consoles.Select(c => Chip(c.Name, _console == c.System ? UiUtil.Accent : UiUtil.Panel, () => { StopMode(); _console = c.System; Rebuild(); }, "con" + (int)c.System)).ToArray());
         if (_kbProfile && _player > 0 && S.Kb[_player].IsEmpty && S.Slots[_player].KbDesc == null)
             Caption($"Keys bound here make any keyboard drive player {_player + 1} too (two players on one keyboard), unless a keyboard is assigned to it.");
         var t = _kbProfile ? S.Kb[_player] : S.Pad[_player];
-        for (int a = 0; a < t.Count; a++) BindingRow(t, a, false);
+        foreach (var a in InputSettings.RowsFor(_console)) BindingRow(t, (int)a, false);
+        if (_console != NesCore.Systems.ConsoleSystem.Nes && !_kbProfile)
+            Caption("L and R are on the triggers (L2 / R2): L1 / R1 are the rewind and fast-forward hotkeys. Rebind them here, or change the hotkeys.");
         if (!_kbProfile)
         {
             int[] dz = { 25, 35, 50, 65, 80 };
@@ -407,7 +418,7 @@ public class ControllerSetupActivity : Activity
         string prefix = hot ? "h" : "b";
         var row = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
         row.SetGravity(GravityFlags.CenterVertical);
-        var label = Text(hot ? InputSettings.HotkeyNames[a] : InputSettings.ActionNames[a], 13);
+        var label = Text(hot ? InputSettings.HotkeyNames[a] : InputSettings.ActionLabel(a, _console), 13);
         row.AddView(label, new LinearLayout.LayoutParams((int)((hot ? 120 : 72) * _d), -2));
         var chips = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
         var list = t[a];

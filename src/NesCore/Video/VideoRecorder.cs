@@ -85,6 +85,10 @@ public sealed class VideoRecorder : IDisposable
         _composer.Parallel = true;
     }
 
+    /// <summary>The console recorded (set before <see cref="Start"/>): how its picture is shown (<see cref="DisplayOptions.ForSystem"/>).
+    /// A Super NES's source size is its low-resolution one; its hi-res and interlaced frames are halved (<see cref="FrontFrame.CopyHalf"/>).</summary>
+    public Systems.ConsoleSystem System { get; init; }
+
     /// <summary>The "as displayed" picture (filter, scaling, TV frame) is made with the thread pool's help (default; set false
     /// before <see cref="Start"/> to keep a recording on one thread, as the tests do).</summary>
     public bool ParallelPicture { get => _composer.Parallel; set => _composer.Parallel = value; }
@@ -116,7 +120,7 @@ public sealed class VideoRecorder : IDisposable
     public void Start()
     {
         if (_thread != null) throw new InvalidOperationException("already started");
-        _composer.Setup(_options, _display, _srcW, _srcH, _align);
+        _composer.Setup(_options, _display, _srcW, _srcH, _align, System);
         var fmt = new VideoStreamFormat(_composer.Width, _composer.Height, _fps,
             _options.VideoBitrate(_composer.Width, _composer.Height, _fps), _audio ? _outRate : 0, VideoOptions.AudioBitrate);
         Format = fmt;
@@ -147,7 +151,7 @@ public sealed class VideoRecorder : IDisposable
 
     /// <summary>
     /// Adds one emulated frame (emulation thread): its picture (<paramref name="width"/> x <paramref name="height"/>, rows of
-    /// <paramref name="width"/>; any size up to 256x240), the NES's palette indices when <see cref="WantsIndices"/>, and the
+    /// <paramref name="width"/>; any size up to 256x240, or up to 512x480 halved), the NES's palette indices when <see cref="WantsIndices"/>, and the
     /// samples the console made during it. Waits up to <paramref name="timeoutMs"/> (-1 = as long as it takes) for a free slot,
     /// then drops the frame. Returns false when the frame was dropped or the recording has failed.
     /// </summary>
@@ -173,7 +177,8 @@ public sealed class VideoRecorder : IDisposable
         long frame = Interlocked.Increment(ref _frames) - 1;
         if (s == null) { Interlocked.Increment(ref _dropped); return false; }
         s.Frame = frame;
-        if (width == Ppu.Width && height == Ppu.Height) Buffer.BlockCopy(picture, 0, s.Pixels, 0, Ppu.Width * Ppu.Height * 4);
+        if (width > Ppu.Width || height > Ppu.Height) FrontFrame.CopyHalf(picture, width, height, s.Pixels);
+        else if (width == Ppu.Width && height == Ppu.Height) Buffer.BlockCopy(picture, 0, s.Pixels, 0, Ppu.Width * Ppu.Height * 4);
         else FrontFrame.Copy(picture, Math.Min(width, Ppu.Width), Math.Min(height, Ppu.Height), s.Pixels);
         s.HasIndices = _indices && indices != null && indices.Length >= s.Indices.Length;
         if (s.HasIndices) Buffer.BlockCopy(indices!, 0, s.Indices, 0, s.Indices.Length * 2);

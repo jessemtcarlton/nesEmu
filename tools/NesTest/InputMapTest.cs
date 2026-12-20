@@ -36,8 +36,36 @@ static class InputMapTest
         Assignment();
         Hid();
         NoAllocation();
+        SnesGba();
         Console.WriteLine(_fail == 0 ? $"inputmaptest: all {_checks} checks ok" : $"inputmaptest: {_fail} of {_checks} checks FAILED");
         return _fail == 0 ? 0 : 1;
+    }
+
+    // ---------------------------------------------------------------- Super NES and GBA buttons
+    /// <summary>The same bindings give each console its own bits: the Super NES's face buttons by position on a pad, L / R; the
+    /// GBA's A / B as the NES's plus L / R; opposite directions cancel on each console's bits.</summary>
+    static void SnesGba()
+    {
+        var r = new InputResolver(InputMap.Defaults());
+        var k = new FakeKeys();
+        var snes = NesCore.Systems.ConsoleSystem.SuperNes;
+        var gba = NesCore.Systems.ConsoleSystem.GameBoyAdvance;
+        int R(NesCore.Systems.ConsoleSystem s, params int[] vks) => r.Resolve(0, k.Set(vks), 0, false, s);
+        Check(R(snes, 'X') == 1 << 8 && R(snes, 'Z') == 1 << 0 && R(snes, 'S') == 1 << 9 && R(snes, 'A') == 1 << 1, "Super NES A B X Y on X Z S A");
+        Check(R(snes, 'Q') == 1 << 10 && R(snes, 'W') == 1 << 11, "Super NES L R on Q W");
+        Check(R(snes, Vk.Up) == 1 << 4 && R(snes, Vk.Return) == 1 << 3 && R(snes, Vk.RShift) == 1 << 2, "Super NES D-pad, Start, Select bits");
+        Check(R(NesCore.Systems.ConsoleSystem.Nes, 'S') == InputResolver.TurboABit && R(NesCore.Systems.ConsoleSystem.Nes, 'Q') == 0, "the NES keeps turbo A on S, reads no L");
+        Check(R(gba, 'X') == 1 << 0 && R(gba, 'Z') == 1 << 1 && R(gba, 'Q') == 1 << 9 && R(gba, 'W') == 1 << 8 && R(gba, Vk.Right) == 1 << 4 && R(gba, 'S') == 0,
+            "GBA A B L R and Right; no turbo");
+        ulong P(params int[] e) { ulong m = 0; foreach (int x in e) m |= 1UL << x; return m; }
+        Check(r.Resolve(0, null, P(PadElem.A), false, snes) == 1 << 0 && r.Resolve(0, null, P(PadElem.B), false, snes) == 1 << 8
+              && r.Resolve(0, null, P(PadElem.X), false, snes) == 1 << 1 && r.Resolve(0, null, P(PadElem.Y), false, snes) == 1 << 9,
+            "Super NES face buttons by position on a pad (B bottom, A right, Y left, X top)");
+        Check(r.Resolve(0, null, P(PadElem.LB), false, snes) == 1 << 10 && r.Resolve(0, null, P(PadElem.RT), false, snes) == 1 << 11
+              && r.Resolve(0, null, P(PadElem.RB), false, gba) == 1 << 8, "L / R on the shoulder buttons and triggers");
+        Check(InputResolver.Clean((1 << 4) | (1 << 5) | (1 << 8), snes) == 1 << 8 && InputResolver.Clean((1 << 6) | (1 << 7) | 1, gba) == 1, "opposite directions cancel");
+        Check(!InputConflicts.All(InputMap.Defaults(), false).Any(c => c.Contains("Keyboard 1", StringComparison.Ordinal) && c.Contains("Super NES", StringComparison.Ordinal)),
+            "keyboard 1's Super NES keys share keys only with buttons no console reads together");
     }
 
     // ---------------------------------------------------------------- the original Input.cs, as reference
@@ -274,7 +302,9 @@ static class InputMapTest
         Check(all.Count == 0, "defaults have no conflicts: " + string.Join("; ", all));
         m.Player[1].Keyboard = 2; // profile 2 (W/A/S/D) next to profile 1 (turbo S/A)
         all = InputConflicts.All(m);
-        Check(all.Count == 2 && all.All(c => c.StartsWith("S:") || c.StartsWith("A:")), "keyboard 2 in use: S and A collide with keyboard 1's turbo keys: " + string.Join("; ", all));
+        // S / A: keyboard 1's turbo keys (and the Super NES's X / Y on them), Q / W: its Super NES L / R
+        Check(all.Count == 6 && all.All(c => c.StartsWith("S:") || c.StartsWith("A:") || c.StartsWith("Q:") || c.StartsWith("W:")),
+            "keyboard 2 in use: S, A, Q and W collide with keyboard 1's turbo and Super NES keys: " + string.Join("; ", all));
         m = InputMap.Defaults();
         var t = new BindTarget(BindTarget.Keyboard1, (int)NesButton.B, 0);
         var uses = InputConflicts.UsesOf(m, t, Bind.Key('X'));
@@ -288,21 +318,22 @@ static class InputMapTest
         var ht = new BindTarget(BindTarget.HotkeyTable, (int)Hotkey.Pause, 1);
         Check(InputConflicts.UsesOf(m, ht, Bind.Key(0x74)).SequenceEqual(new[] { "Hotkey: Save state" }), "hotkey F5 collides with Save state");
         Check(InputConflicts.UsesOf(m, ht, Bind.Key('O', Bind.ModCtrl)).Single().Contains("Open ROM"), "Ctrl+O is reserved");
-        Check(InputConflicts.UsesOf(m, ht, Bind.Key('X')).SequenceEqual(new[] { "Keyboard 1: A" }), "hotkey X collides with keyboard 1 A");
+        Check(InputConflicts.UsesOf(m, ht, Bind.Key('X')).SequenceEqual(new[] { "Keyboard 1: A", "Keyboard 1: Super NES A" }), "hotkey X collides with keyboard 1 A (NES and Super NES)");
         Check(InputConflicts.UsesOf(m, ht, Bind.Key('X', Bind.ModCtrl)).Count == 0, "hotkey Ctrl+X does not");
         var pt = new BindTarget(BindTarget.Pad1, (int)NesButton.Start, 1);
-        Check(InputConflicts.UsesOf(m, pt, Bind.Pad(PadElem.A)).SequenceEqual(new[] { "Player 1 controller: A" }), "same controller element twice for one player collides");
+        Check(InputConflicts.UsesOf(m, pt, Bind.Pad(PadElem.A)).SequenceEqual(new[] { "Player 1 controller: A", "Player 1 controller: Super NES B" }),
+            "same controller element twice for one player collides: " + string.Join(", ", InputConflicts.UsesOf(m, pt, Bind.Pad(PadElem.A))));
         Check(InputConflicts.UsesOf(m, ht, Bind.Pad(PadElem.Start)).Count == 4, "a single controller hotkey on Start collides with every player's Start");
         Check(InputConflicts.UsesOf(m, ht, Bind.Pad(PadElem.Back, PadElem.RB)).Count == 0, "a combo hotkey does not collide with game buttons");
         {
             var mp = InputMap.Defaults();
-            mp.Player[0].Pad[(int)NesButton.B, 1] = Bind.Pad(PadElem.LB);
-            for (int p = 1; p < 4; p++) mp.Player[p].Pad[(int)NesButton.TurboB, 0] = Bind.Pad(PadElem.LB);
+            mp.Player[0].Pad[(int)NesButton.B, 1] = Bind.Pad(PadElem.LS);
+            for (int p = 1; p < 4; p++) mp.Player[p].Pad[(int)NesButton.TurboB, 0] = Bind.Pad(PadElem.LS);
             var one = new[] { true, false, false, false };
-            Check(InputConflicts.UsesOf(mp, ht, Bind.Pad(PadElem.LB), one).SequenceEqual(new[] { "Player 1 controller: B" }), "LB hotkey with one controller: only player 1 is reported");
-            Check(InputConflicts.UsesOf(mp, ht, Bind.Pad(PadElem.LB), new[] { false, true, false, false }).Count == 2, "LB hotkey: a connected player 2 is reported too");
+            Check(InputConflicts.UsesOf(mp, ht, Bind.Pad(PadElem.LS), one).SequenceEqual(new[] { "Player 1 controller: B" }), "LS hotkey with one controller: only player 1 is reported");
+            Check(InputConflicts.UsesOf(mp, ht, Bind.Pad(PadElem.LS), new[] { false, true, false, false }).Count == 2, "LS hotkey: a connected player 2 is reported too");
             mp.Player[0].Controller = "";
-            Check(InputConflicts.UsesOf(mp, ht, Bind.Pad(PadElem.LB), one).Count == 0, "player set to no controller is never reported");
+            Check(InputConflicts.UsesOf(mp, ht, Bind.Pad(PadElem.LS), one).Count == 0, "player set to no controller is never reported");
             Check(InputConflicts.All(mp, padPlayers: one).Count == 0, "no clash list for unused players 2-4");
         }
         Check(InputConflicts.UsesOf(m, new BindTarget(BindTarget.Keyboard2, 0, 0), Bind.Key('X')).Count == 0, "keyboard 2 unused: no collision with keyboard 1");

@@ -2,6 +2,7 @@
 // Plain C# on purpose (no Android types): it is also compiled into tools/NesTest (androidinputtest).
 // GamepadInput.cs turns Android KeyEvent / MotionEvent into calls on InputRouter and publishes its output.
 using NesCore;
+using NesCore.Systems;
 
 namespace NesAndroid;
 
@@ -9,7 +10,7 @@ namespace NesAndroid;
 public static class AKey
 {
     public const int Back = 4, DpadUp = 19, DpadDown = 20, DpadLeft = 21, DpadRight = 22, DpadCenter = 23,
-        A = 29, D = 32, S = 47, W = 51, X = 52, Z = 54, ShiftLeft = 59, ShiftRight = 60, Space = 62, Enter = 66, Menu = 82,
+        A = 29, C = 31, D = 32, E = 33, Q = 45, S = 47, V = 50, W = 51, X = 52, Z = 54, ShiftLeft = 59, ShiftRight = 60, Space = 62, Enter = 66, Menu = 82,
         ButtonA = 96, ButtonB = 97, ButtonC = 98, ButtonX = 99, ButtonY = 100, ButtonZ = 101, L1 = 102, R1 = 103, L2 = 104, R2 = 105,
         ThumbL = 106, ThumbR = 107, Start = 108, Select = 109, Mode = 110, Escape = 111, NumpadEnter = 160;
 
@@ -80,8 +81,10 @@ public sealed class Binding : IEquatable<Binding>
     public override int GetHashCode() { int h = Parts.Length; foreach (var p in Parts) h ^= p.GetHashCode(); return h; }
 }
 
-/// <summary>NES buttons a player profile binds (saved by id, so the order may change; append new ones at the end).</summary>
-public enum GameAction { Up, Down, Left, Right, A, B, Select, Start, TurboA, TurboB }
+/// <summary>Buttons a player profile binds, for every console (<see cref="InputSettings.RowsFor"/> says which a console reads: the
+/// NES and the Game Boy the first ten, the Super NES its own face buttons and L / R, the Game Boy Advance A / B and L / R). Saved by
+/// id, so the order may change; append new ones at the end.</summary>
+public enum GameAction { Up, Down, Left, Right, A, B, Select, Start, TurboA, TurboB, SnesA, SnesB, SnesX, SnesY, L, R }
 
 /// <summary>Global hotkeys (from any controller / keyboard).</summary>
 public enum HotkeyAction { Menu, FastForward, FastForwardToggle, Rewind, Pause, SaveState, LoadState, NextSlot, PrevSlot, Screenshot, Reset, VsCoin, Microphone, RecordVideo }
@@ -117,8 +120,8 @@ public sealed class BindingTable
     /// <paramref name="exclusive"/>: the same binding is removed from the other actions (game buttons: one input = one button).</summary>
     public void Set(int action, int slot, Binding b, bool exclusive)
     {
-        if (exclusive)
-            for (int i = 0; i < Count; i++) if (i != action) Lists[i].RemoveAll(x => x.Equals(b));
+        if (exclusive) // one input = one button of a console (the NES's turbo A and the Super NES's X may share one)
+            for (int i = 0; i < Count; i++) if (i != action && InputSettings.SameConsole(i, action)) Lists[i].RemoveAll(x => x.Equals(b));
         var l = Lists[action];
         int dup = l.FindIndex(x => x.Equals(b));
         if (dup >= 0) { if (slot >= l.Count || dup == slot) return; l.RemoveAt(dup); if (dup < slot) slot--; }
@@ -206,8 +209,39 @@ public sealed class InputSettings
     public const int Players = 4;
     public const int Version = 2;
 
-    public static readonly string[] ActionIds = { "up", "down", "left", "right", "a", "b", "select", "start", "turboa", "turbob" };
-    public static readonly string[] ActionNames = { "Up", "Down", "Left", "Right", "A", "B", "Select", "Start", "Turbo A", "Turbo B" };
+    public static readonly string[] ActionIds = { "up", "down", "left", "right", "a", "b", "select", "start", "turboa", "turbob", "snesa", "snesb", "snesx", "snesy", "l", "r" };
+    public static readonly string[] ActionNames = { "Up", "Down", "Left", "Right", "A", "B", "Select", "Start", "Turbo A", "Turbo B", "Super NES A", "Super NES B", "Super NES X", "Super NES Y", "L", "R" };
+
+    static readonly GameAction[] NesRows = [GameAction.Up, GameAction.Down, GameAction.Left, GameAction.Right, GameAction.A, GameAction.B, GameAction.Select, GameAction.Start, GameAction.TurboA, GameAction.TurboB];
+    static readonly GameAction[] SnesRows = [GameAction.Up, GameAction.Down, GameAction.Left, GameAction.Right, GameAction.SnesA, GameAction.SnesB, GameAction.SnesX, GameAction.SnesY, GameAction.L, GameAction.R, GameAction.Select, GameAction.Start];
+    static readonly GameAction[] GbaRows = [GameAction.Up, GameAction.Down, GameAction.Left, GameAction.Right, GameAction.A, GameAction.B, GameAction.L, GameAction.R, GameAction.Select, GameAction.Start];
+
+    /// <summary>The buttons a console reads, in the order the setup screen lists them: the NES and Game Boy the NES pad with turbo;
+    /// the Super NES the D-pad, A B X Y, L R, Select, Start (its face buttons are rows of their own, so their defaults sit where
+    /// the Super NES pad has them); the Game Boy Advance the NES's A / B plus L / R.</summary>
+    public static IReadOnlyList<GameAction> RowsFor(ConsoleSystem system) => system switch
+    {
+        ConsoleSystem.SuperNes => SnesRows,
+        ConsoleSystem.GameBoyAdvance => GbaRows,
+        _ => NesRows,
+    };
+
+    /// <summary>A button's name on a console's own pad ("A" for <see cref="GameAction.SnesA"/> on the Super NES).</summary>
+    public static string ActionLabel(int a, ConsoleSystem system) =>
+        system == ConsoleSystem.SuperNes && a is >= (int)GameAction.SnesA and <= (int)GameAction.SnesY ? ActionNames[a][^1..] : ActionNames[a];
+
+    /// <summary>Consoles reading a button (bit 0 the NES and Game Boy, 1 the Super NES, 2 the GBA).</summary>
+    static int ConsolesOf(int a) => a switch
+    {
+        (int)GameAction.A or (int)GameAction.B => 1 | 4,
+        (int)GameAction.TurboA or (int)GameAction.TurboB => 1,
+        >= (int)GameAction.SnesA and <= (int)GameAction.SnesY => 2,
+        (int)GameAction.L or (int)GameAction.R => 2 | 4,
+        _ => 7,
+    };
+
+    /// <summary>Some console reads both buttons (one input on both is a conflict; on two consoles' buttons it is not).</summary>
+    public static bool SameConsole(int a, int b) => (ConsolesOf(a) & ConsolesOf(b)) != 0;
     public static readonly string[] HotkeyIds = { "menu", "ff", "fftoggle", "rewind", "pause", "save", "load", "nextslot", "prevslot", "screenshot", "reset", "coin", "mic", "video" };
     public static readonly string[] HotkeyNames =
     {
@@ -247,6 +281,14 @@ public sealed class InputSettings
         t[(int)GameAction.B].AddRange(new[] { B(K(AKey.ButtonA)), B(K(AKey.ButtonX)) });
         t[(int)GameAction.Select].Add(B(K(AKey.Select)));
         t[(int)GameAction.Start].Add(B(K(AKey.Start)));
+        // Super NES by position (its A is the right button, B the bottom, X the top, Y the left); L / R on the triggers, as
+        // L1 / R1 are the rewind / fast-forward hotkeys by default (the GBA's L / R the same)
+        t[(int)GameAction.SnesA].Add(B(K(AKey.ButtonB)));
+        t[(int)GameAction.SnesB].Add(B(K(AKey.ButtonA)));
+        t[(int)GameAction.SnesX].Add(B(K(AKey.ButtonY)));
+        t[(int)GameAction.SnesY].Add(B(K(AKey.ButtonX)));
+        t[(int)GameAction.L].AddRange(new[] { B(K(AKey.L2)), B(InputRef.Axis(AKey.LTrigger, 1)), B(InputRef.Axis(AKey.Brake, 1)) });
+        t[(int)GameAction.R].AddRange(new[] { B(K(AKey.R2)), B(InputRef.Axis(AKey.RTrigger, 1)), B(InputRef.Axis(AKey.Gas, 1)) });
         return t;
     }
 
@@ -264,6 +306,12 @@ public sealed class InputSettings
         t[(int)GameAction.B].Add(B(K(AKey.Z)));
         t[(int)GameAction.Start].AddRange(new[] { B(K(AKey.Enter)), B(K(AKey.NumpadEnter)) });
         t[(int)GameAction.Select].AddRange(new[] { B(K(AKey.ShiftRight)), B(K(AKey.ShiftLeft)), B(K(AKey.Space)) });
+        t[(int)GameAction.SnesA].Add(B(K(AKey.X)));
+        t[(int)GameAction.SnesB].Add(B(K(AKey.Z)));
+        t[(int)GameAction.SnesX].Add(B(K(AKey.V)));
+        t[(int)GameAction.SnesY].Add(B(K(AKey.C)));
+        t[(int)GameAction.L].Add(B(K(AKey.Q)));
+        t[(int)GameAction.R].Add(B(K(AKey.E)));
         return t;
     }
 
@@ -377,7 +425,29 @@ public sealed class InputSettings
         SaveSlots(s);
     }
 
-    /// <summary>NES button bit for a game action (turbo: 0x100 / 0x200).</summary>
+    /// <summary>The bit a button sets on a console (0: the console does not read it): the NES / Game Boy their Controller bits
+    /// (turbo: 0x100 / 0x200), the Super NES its pad bits (B Y Select Start Up Down Left Right A X L R), the GBA its KEYINPUT bits
+    /// (A B Select Start Right Left Up Down R L).</summary>
+    public static int ActionBit(int a, ConsoleSystem system) => system switch
+    {
+        ConsoleSystem.SuperNes => a switch
+        {
+            (int)GameAction.SnesB => 1 << 0, (int)GameAction.SnesY => 1 << 1, (int)GameAction.Select => 1 << 2, (int)GameAction.Start => 1 << 3,
+            (int)GameAction.Up => 1 << 4, (int)GameAction.Down => 1 << 5, (int)GameAction.Left => 1 << 6, (int)GameAction.Right => 1 << 7,
+            (int)GameAction.SnesA => 1 << 8, (int)GameAction.SnesX => 1 << 9, (int)GameAction.L => 1 << 10, (int)GameAction.R => 1 << 11,
+            _ => 0,
+        },
+        ConsoleSystem.GameBoyAdvance => a switch
+        {
+            (int)GameAction.A => 1 << 0, (int)GameAction.B => 1 << 1, (int)GameAction.Select => 1 << 2, (int)GameAction.Start => 1 << 3,
+            (int)GameAction.Right => 1 << 4, (int)GameAction.Left => 1 << 5, (int)GameAction.Up => 1 << 6, (int)GameAction.Down => 1 << 7,
+            (int)GameAction.R => 1 << 8, (int)GameAction.L => 1 << 9,
+            _ => 0,
+        },
+        _ => ActionBit(a),
+    };
+
+    /// <summary>NES button bit for a game action (turbo: 0x100 / 0x200; 0 for the other consoles' buttons).</summary>
     public static int ActionBit(int a) => a switch
     {
         (int)GameAction.Up => Controller.Up, (int)GameAction.Down => Controller.Down,
@@ -416,7 +486,7 @@ public sealed class InputSettings
         for (int a = 0; a < t.Count; a++)
             foreach (var b in t[a])
                 for (int a2 = a + 1; a2 < t.Count; a2++)
-                    if (t[a2].Contains(b)) res.Add($"{who}: {InputNames.Binding(b, kb)} is {ActionNames[a]} and {ActionNames[a2]}");
+                    if (SameConsole(a, a2) && t[a2].Contains(b)) res.Add($"{who}: {InputNames.Binding(b, kb)} is {ActionNames[a]} and {ActionNames[a2]}");
     }
 
     /// <summary>"P1 B" etc. for every game button bound to this single input.</summary>
@@ -599,7 +669,7 @@ public sealed class InputDev
     /// <summary>Axes that rest at -1 (their "-" direction is never a press).</summary>
     internal readonly HashSet<int> RestNegative = new();
     internal readonly List<(Binding b, int hot)> Active = new();
-    /// <summary>NES buttons this device currently presses (for the live view; turbo = 0x100 / 0x200).</summary>
+    /// <summary>Buttons this device currently presses on the running console (for the live view): bit n = <see cref="GameAction"/> n.</summary>
     public int Buttons;
     public bool IsKeyboardLike => Kind != DevKind.Pad;
 }
@@ -630,6 +700,9 @@ public sealed class InputRouter
 
     /// <summary>2, or 4 with a Four Score / Famicom 4-player adapter: controllers claim P3/P4 only then.</summary>
     public int PlayerCount = 2;
+    /// <summary>The running console: which buttons count and the bits <see cref="Output"/> holds (<see cref="InputSettings.ActionBit(int, ConsoleSystem)"/>).</summary>
+    public ConsoleSystem System { get => _system; set { if (_system == value) return; _system = value; Recompute(); } }
+    ConsoleSystem _system = ConsoleSystem.Nes;
     /// <summary>Setup screen: inputs are tracked (live view, slot claims) but hotkeys and "pad used" do not fire.</summary>
     public bool Monitoring;
 
@@ -875,17 +948,29 @@ public sealed class InputRouter
         Recompute();
     }
 
-    static int Bits(BindingTable t, InputDev d)
+    /// <summary>The buttons of <paramref name="rows"/> the device holds: bit n = <see cref="GameAction"/> n.</summary>
+    static int Held(BindingTable t, InputDev d, IReadOnlyList<GameAction> rows)
     {
-        int bits = 0;
-        for (int a = 0; a < t.Count; a++)
+        int held = 0;
+        foreach (var row in rows)
+        {
+            int a = (int)row;
             foreach (var b in t[a])
             {
                 if (!b.HeldIn(d.Held)) continue;
                 bool sup = false;
                 foreach (var p in b.Parts) if (d.Suppressed.Contains(p)) { sup = true; break; }
-                if (!sup) { bits |= InputSettings.ActionBit(a); break; }
+                if (!sup) { held |= 1 << a; break; }
             }
+        }
+        return held;
+    }
+
+    /// <summary>The console's bits for a held-button mask.</summary>
+    static int Bits(int held, ConsoleSystem system)
+    {
+        int bits = 0;
+        for (int a = 0; held >> a != 0; a++) if ((held >> a & 1) != 0) bits |= InputSettings.ActionBit(a, system);
         return bits;
     }
 
@@ -893,6 +978,8 @@ public sealed class InputRouter
     {
         var m = new int[InputSettings.Players];
         var o = new InputOutput();
+        var sys = _system;
+        var rows = InputSettings.RowsFor(sys);
         foreach (var d in _devs.Values)
         {
             foreach (var (_, h) in d.Active)
@@ -908,19 +995,27 @@ public sealed class InputRouter
             {
                 int p = PadPlayer(d, false);
                 if (p < 0) continue;
-                d.Buttons = Bits(S.Pad[p], d);
-                m[p] |= d.Buttons;
+                d.Buttons = Held(S.Pad[p], d, rows);
+                m[p] |= Bits(d.Buttons, sys);
             }
             else
                 foreach (int p in KbPlayers(d))
                 {
-                    int b = Bits(S.Kb[p], d);
+                    int b = Held(S.Kb[p], d, rows);
                     d.Buttons |= b;
-                    m[p] |= b;
+                    m[p] |= Bits(b, sys);
                 }
         }
-        o.P1 = m[0] & 0xFF; o.P2 = m[1] & 0xFF; o.P3 = m[2] & 0xFF; o.P4 = m[3] & 0xFF;
-        for (int i = 0; i < m.Length; i++) o.Turbo |= ((m[i] >> 8) & 3) << (i * 2);
+        if (sys is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance)
+        {
+            // the console's own pad bits (12 / 10 of them); no turbo buttons
+            o.P1 = m[0]; o.P2 = m[1]; o.P3 = m[2]; o.P4 = m[3];
+        }
+        else
+        {
+            o.P1 = m[0] & 0xFF; o.P2 = m[1] & 0xFF; o.P3 = m[2] & 0xFF; o.P4 = m[3] & 0xFF;
+            for (int i = 0; i < m.Length; i++) o.Turbo |= ((m[i] >> 8) & 3) << (i * 2);
+        }
         Output = o;
     }
 }

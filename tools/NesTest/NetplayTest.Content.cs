@@ -120,6 +120,44 @@ static partial class NetplayTest
         return p.ToArray();
     }
 
+    /// <summary>Super NES games run without their copier header (RomImage): a host with a headered dump and a patch made for it,
+    /// and a joiner with a headerless dump, end with the same image; so do a headerless host and a headered joiner.</summary>
+    static void SuperNesContent()
+    {
+        var rom = new byte[0x8000];
+        for (int i = 0; i < rom.Length; i++) rom[i] = (byte)(i * 7 + (i >> 8));
+        var headered = new byte[rom.Length + 512];
+        rom.CopyTo(headered, 512);
+        byte[] ips = [.. "PATCH"u8, 0, 0x02, 0x05, 0, 2, 0xAB, 0xCD, .. "EOF"u8]; // file offset 205h: ROM byte 5 of the headered dump
+        NetplayCandidate Cand(string name, byte[] d) => new() { Name = name, Key = "mem:/" + name, Size = d.Length, Open = () => new MemoryStream(d, false) };
+        // host: headered file + patch; joiner: headerless dump
+        var image = RomImage.Prepare(headered, ips, true);
+        var game = NetplayHostGame.Create(ConsoleSystem.SuperNes, 1, image, headered, "C:/nonexistent/Game (USA).smc", ips, "fix.ips");
+        var offer = game.Offer;
+        NetKit.Check(image.Length == rom.Length && image[5] == 0xAB && image[6] == 0xCD && offer.Patch != null && offer.Prefix.Length == 512 && offer.ContentSize == rom.Length,
+            $"Super NES host: headered dump + patch announced as the patch and the content without the header (prefix {offer.Prefix.Length}, patch {offer.Patch?.Name})");
+        var m = NetplayGameMatcher.Find(offer, new[] { Cand("Game (USA).sfc", rom) });
+        byte[]? joined = null;
+        if (m != null)
+        {
+            var raw = GameContent.Rebuild(m.Raw, offer);
+            joined = RomImage.Prepare(raw, ips, true, offer.ImageSize);
+        }
+        NetKit.Check(joined != null && GameContent.Sha256(joined).AsSpan().SequenceEqual(offer.ImageSha256),
+            "Super NES joiner: a headerless dump + the host's patch = the host's image");
+        // host: headerless file, no patch; joiner: headered dump
+        var plainGame = NetplayHostGame.Create(ConsoleSystem.SuperNes, 1, rom, rom, "C:/nonexistent/Game (USA).sfc");
+        var m2 = NetplayGameMatcher.Find(plainGame.Offer, new[] { Cand("Game (USA).smc", headered) });
+        NetKit.Check(plainGame.Offer.Patch == null && plainGame.Offer.Prefix.Length == 0 && m2 != null
+                     && GameContent.Sha256(RomImage.Prepare(GameContent.Rebuild(m2.Raw, plainGame.Offer), null, true)).AsSpan().SequenceEqual(plainGame.Offer.ImageSha256),
+            "Super NES: a headered joiner dump matches a headerless host's game");
+        // a headered host without a patch: the running image is still the headerless ROM
+        var hostHeadered = NetplayHostGame.Create(ConsoleSystem.SuperNes, 1, rom, headered, "C:/nonexistent/Game (USA).smc");
+        NetKit.Check(hostHeadered.Offer.Prefix.Length == 512 && hostHeadered.Offer.ContentSize == rom.Length
+                     && GameContent.Sha256(RomImage.Prepare(GameContent.Rebuild(rom, hostHeadered.Offer), null, true)).AsSpan().SequenceEqual(hostHeadered.Offer.ImageSha256),
+            "Super NES: a headered host file is announced with its header, the image without");
+    }
+
     static string Other(string rom)
     {
         foreach (var c in new[] { "testroms/other/nestest.nes", "testroms/instr_test-v5/official_only.nes", "testroms/cpu_reset/registers.nes", "testroms/other/2003-test.nes" })
@@ -129,6 +167,7 @@ static partial class NetplayTest
 
     public static void ContentTests(string rom)
     {
+        SuperNesContent();
         var file = File.ReadAllBytes(rom);
         if (file.Length < 32 || file[0] != 'N' || RomFiles.IsZip(file)) { NetKit.Check(false, "content tests need a raw iNES test ROM"); return; }
         const string hostPath = "C:/nonexistent-netplay-test/Test Game (USA) (Rev 1).nes";
@@ -322,13 +361,14 @@ static partial class NetplayTest
                 $"game sent: cancelled at 10% of {NetplaySession.SizeText(big.Length)}, the host keeps waiting ({err}; {string.Join(" / ", said.TakeLast(1))})");
         }
 
-        // --- a joiner of protocol 7 is refused with a clear message
+        // --- a joiner of the previous protocol is refused with a clear message: it must update
         {
             var hn = Loaded(file, hostPath);
             using var host = new HostRun(hn, HostOpt(hn, file, hostPath));
             var pv = new TestGameProvider();
-            var (s, err, _) = JoinWith(host, pv, new NetplayOptions { WireVersion = 7 });
-            NetKit.Check(s == null && err != null && err.Contains("Protocol version mismatch (host 8, you 7)", StringComparison.Ordinal), $"a protocol 7 joiner is refused: {err}");
+            var (s, err, _) = JoinWith(host, pv, new NetplayOptions { WireVersion = 8 });
+            NetKit.Check(s == null && err != null && err.Contains("Protocol version mismatch (host 9, you 8)", StringComparison.Ordinal)
+                && err.Contains("please update", StringComparison.Ordinal), $"a protocol 8 joiner is refused and told to update: {err}");
         }
     }
 

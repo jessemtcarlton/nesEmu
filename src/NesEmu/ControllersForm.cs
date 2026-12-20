@@ -1,4 +1,5 @@
 using NesCore;
+using NesCore.Systems;
 using System.Globalization;
 
 namespace NesEmu;
@@ -40,8 +41,17 @@ public sealed class ControllersForm : Form
     // buttons tab
     readonly ComboBox _player = Combo(64, 10, 110);
     readonly Label _kbInfo = new() { Left = 190, Top = 13, Width = 590, Height = 18 };
-    readonly Button[,] _bindBtn = new Button[InputMap.Buttons, 4];
-    readonly Label[] _lights = new Label[InputMap.Buttons];
+    const int ShownRows = 12; // the most actions one console reads (the Super NES)
+    readonly ComboBox _console = Combo(304, 10, 190);
+    readonly Button[,] _bindBtn = new Button[ShownRows, 4];
+    readonly Label[] _lights = new Label[ShownRows];
+    readonly Label[] _rowNames = new Label[ShownRows];
+    static readonly (ConsoleSystem System, string Name)[] Consoles =
+        [(ConsoleSystem.Nes, "NES and Game Boy"), (ConsoleSystem.SuperNes, "Super NES"), (ConsoleSystem.GameBoyAdvance, "Game Boy Advance")];
+    /// <summary>The console whose buttons the Buttons tab shows.</summary>
+    ConsoleSystem ShownConsole => Consoles[Math.Max(0, _console.SelectedIndex)].System;
+    /// <summary>The action shown in a row of the Buttons tab (-1: the row is not used by the console shown).</summary>
+    int RowAction(int row) { var r = InputMap.RowsFor(ShownConsole); return row < r.Count ? (int)r[row] : -1; }
     readonly Label[] _colHead = new Label[4];
     readonly NumericUpDown _threshold = new() { Left = 670, Top = 382, Width = 56, Minimum = 5, Maximum = 95 };
     readonly Button _resetKb = new() { Left = 120, Top = 380, Width = 220, Height = 26 }, _resetPad = new() { Left = 350, Top = 380, Width = 200, Height = 26, Text = "Reset controller to defaults" };
@@ -63,8 +73,10 @@ public sealed class ControllersForm : Form
 
     static ComboBox Combo(int x, int y, int w) => new() { Left = x, Top = y, Width = w, DropDownStyle = ComboBoxStyle.DropDownList };
 
-    public ControllersForm(Input input, InputMap map, InputConfig config, bool autoDevices)
+    public ControllersForm(Input input, InputMap map, InputConfig config, bool autoDevices, ConsoleSystem console = ConsoleSystem.Nes)
     {
+        foreach (var (_, name) in Consoles) _console.Items.Add(name);
+        _console.SelectedIndex = Math.Max(0, Array.FindIndex(Consoles, c => c.System == (RomFiles.IsGameBoy(console) ? ConsoleSystem.Nes : console)));
         SuspendLayout();
         _input = input;
         _map = map.Clone();
@@ -224,27 +236,31 @@ public sealed class ControllersForm : Form
         for (int p = 1; p <= 4; p++) _player.Items.Add("Player " + p);
         _player.SelectedIndex = 0;
         _player.SelectedIndexChanged += (_, _) => { EndCapture(); RefreshBindings(); };
-        page.Controls.AddRange(new Control[] { new Label { Text = "Player:", Left = 10, Top = 13, Width = 52 }, _player, _kbInfo });
-        page.Controls.Add(new Label { Text = "NES button", Left = 10, Top = 42, Width = 100 });
+        _console.SelectedIndexChanged += (_, _) => { EndCapture(); RefreshBindings(); };
+        _kbInfo.Left = 504; _kbInfo.Width = 280; _kbInfo.AutoEllipsis = true;
+        page.Controls.AddRange(new Control[] { new Label { Text = "Player:", Left = 10, Top = 13, Width = 52 }, _player,
+            new Label { Text = "Console:", Left = 236, Top = 13, Width = 64 }, _console, _kbInfo });
+        page.Controls.Add(new Label { Text = "Button", Left = 10, Top = 42, Width = 100 });
         for (int c = 0; c < 4; c++)
         {
             _colHead[c] = new Label { Left = 120 + c * 150, Top = 42, Width = 146 };
             page.Controls.Add(_colHead[c]);
         }
         page.Controls.Add(new Label { Text = "Live", Left = 724, Top = 42, Width = 60 });
-        for (int b = 0; b < InputMap.Buttons; b++)
+        for (int b = 0; b < ShownRows; b++)
         {
-            int y = 62 + b * 30;
-            page.Controls.Add(new Label { Text = InputMap.ButtonName((NesButton)b), Left = 10, Top = y + 5, Width = 100 });
+            int y = 60 + b * 26;
+            _rowNames[b] = new Label { Left = 10, Top = y + 4, Width = 100 };
+            page.Controls.Add(_rowNames[b]);
             for (int c = 0; c < 4; c++)
             {
                 int row = b, col = c;
-                var btn = new Button { Left = 120 + c * 150, Top = y, Width = 146, Height = 27, AutoEllipsis = true, UseVisualStyleBackColor = true };
-                btn.Click += (_, _) => StartCapture(btn, ButtonTarget(row, col));
+                var btn = new Button { Left = 120 + c * 150, Top = y, Width = 146, Height = 25, AutoEllipsis = true, UseVisualStyleBackColor = true };
+                btn.Click += (_, _) => { if (RowAction(row) >= 0) StartCapture(btn, ButtonTarget(RowAction(row), col)); };
                 _bindBtn[b, c] = btn;
                 page.Controls.Add(btn);
             }
-            _lights[b] = new Label { Left = 724, Top = y + 3, Width = 56, Height = 20, BorderStyle = BorderStyle.FixedSingle, TextAlign = ContentAlignment.MiddleCenter };
+            _lights[b] = new Label { Left = 724, Top = y + 2, Width = 56, Height = 20, BorderStyle = BorderStyle.FixedSingle, TextAlign = ContentAlignment.MiddleCenter };
             page.Controls.Add(_lights[b]);
         }
         _resetKb.Click += (_, _) =>
@@ -290,17 +306,23 @@ public sealed class ControllersForm : Form
         _resetKb.Text = k > 0 ? $"Reset keyboard {k} to defaults" : "Reset keyboard to defaults";
         _resetKb.Enabled = k > 0;
         var family = PlayerFamily(p);
-        for (int b = 0; b < InputMap.Buttons; b++)
+        for (int b = 0; b < ShownRows; b++)
+        {
+            int action = RowAction(b);
+            _rowNames[b].Text = action < 0 ? "" : InputMap.ButtonLabel((NesButton)action, ShownConsole);
+            _lights[b].Visible = action >= 0;
             for (int c = 0; c < 4; c++)
             {
                 var btn = _bindBtn[b, c];
-                if (btn == _capButton) continue;
+                btn.Visible = action >= 0;
+                if (btn == _capButton || action < 0) continue;
                 bool kbCol = c < 2;
                 btn.Enabled = kbCol ? k > 0 : true;
-                var t = ButtonTarget(b, c);
+                var t = ButtonTarget(action, c);
                 var bind = kbCol && k == 0 ? default : InputConflicts.Table(_map, t.Table)[t.Row, t.Slot];
                 btn.Text = bind.IsNone ? "-" : kbCol ? bind.Display : PadLabels.Display(bind, family);
             }
+        }
     }
 
     /// <summary>Button names for a player's controller column: the controller driving it, else the one it is set to.</summary>
@@ -576,11 +598,11 @@ public sealed class ControllersForm : Form
         var assign = PadAssigner.Assign(devs.Select(d => d.Info).ToList(), _map);
         ulong m = 0;
         foreach (int i in assign[p]) m |= masks[i];
-        int v = _cap != null ? 0 : _liveRes.Resolve(p, Input.AppActive() ? Win32Keys.Instance : null, m, false);
-        int[] bits = { Controller.Up, Controller.Down, Controller.Left, Controller.Right, Controller.A, Controller.B, Controller.Select, Controller.Start, InputResolver.TurboABit, InputResolver.TurboBBit };
-        for (int b = 0; b < InputMap.Buttons; b++)
+        int v = _cap != null ? 0 : _liveRes.ResolveRows(p, Input.AppActive() ? Win32Keys.Instance : null, m, false, ShownConsole);
+        for (int b = 0; b < ShownRows; b++)
         {
-            bool on = (v & bits[b]) != 0;
+            int action = RowAction(b);
+            bool on = action >= 0 && (v >> action & 1) != 0;
             var bg = on ? Theme.Lit : Theme.Raised;
             if (_lights[b].BackColor != bg) { _lights[b].BackColor = bg; _lights[b].Text = on ? "ON" : ""; }
         }

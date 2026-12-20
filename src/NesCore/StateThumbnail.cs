@@ -54,12 +54,21 @@ public static class StateThumbnail
     }
 
     /// <summary>Thumbnail of a console picture of <paramref name="width"/> x <paramref name="height"/> (rows of that width): the NES's
-    /// 256x240 halved as above, a smaller picture (the Game Boy's 160x144) kept at its own size. Never throws.</summary>
+    /// 256x240 halved as above, a smaller picture (the Game Boy's 160x144) kept at its own size, a larger one (Super NES hi-res)
+    /// at the console's low-resolution size. Never throws.</summary>
     public static void Write(string statePath, ReadOnlySpan<uint> frame, int width, int height)
     {
         if (width == Ppu.Width && height == Ppu.Height) { Write(statePath, frame); return; }
         try
         {
+            if (width > Ppu.Width || height > Ppu.Height)
+            {
+                // a Super NES hi-res / interlaced picture: at its low-resolution size
+                var half = new uint[Ppu.Width * Ppu.Height];
+                height = Display.FrontFrame.CopyHalf(frame, width, height, half);
+                width = Ppu.Width;
+                frame = half;
+            }
             if (width <= 0 || height <= 0 || frame.Length < width * height) { File.Delete(PathFor(statePath)); return; }
             var px = new uint[width * height];
             for (int i = 0; i < px.Length; i++) px[i] = 0xFF000000u | frame[i];

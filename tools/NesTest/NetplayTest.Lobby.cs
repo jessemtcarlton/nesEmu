@@ -203,17 +203,21 @@ static partial class NetplayTest
             NetKit.Check(err != null && err.Contains("too slow", StringComparison.Ordinal) && pv.Loads == 0, $"a transfer slower than the minimum rate ends at its overall deadline ({err})");
         }
 
-        // --- 9: the Super NES is not carried yet: a joiner refuses such an announcement, a host can't open one
+        // --- 9: systems the apps don't run are not carried: a joiner refuses such an announcement, a host can't offer one; the
+        // Super NES and GBA (protocol 9) are
         {
             var hn = Loaded(file, hostPath);
             using var host = new HostRun(hn, HostOpt(hn, file, hostPath));
-            host.Session.GameOffer!.System = ConsoleSystem.SuperNes;
+            host.Session.GameOffer!.System = ConsoleSystem.VirtualBoy;
             var pv = new TestGameProvider();
             pv.Add("mine.nes", file);
             var (s, err, _) = JoinWith(host, pv);
-            NetKit.Check(s == null && pv.Loads == 0 && err != null && err.Contains("supports the NES and the Game Boy", StringComparison.Ordinal)
-                         && NetplayGameOffer.MaxRomBytes(ConsoleSystem.SuperNes) == 0 && NetplayGameOffer.Unsupported(ConsoleSystem.SuperNes),
-                $"a Super NES game is refused by an app's joiner (and never sent) until the apps run it ({err})");
+            NetKit.Check(s == null && pv.Loads == 0 && err != null && err.Contains("supports the NES, Game Boy / Game Boy Color, Super NES and Game Boy Advance", StringComparison.Ordinal)
+                         && NetplayGameOffer.MaxRomBytes(ConsoleSystem.VirtualBoy) == 0 && NetplayGameOffer.Unsupported(ConsoleSystem.VirtualBoy),
+                $"a Virtual Boy game is refused by an app's joiner (and never sent) until the apps run it ({err})");
+            NetKit.Check(!NetplayGameOffer.Unsupported(ConsoleSystem.SuperNes) && !NetplayGameOffer.Unsupported(ConsoleSystem.GameBoyAdvance)
+                         && NetplayGameOffer.MaxRomBytes(ConsoleSystem.SuperNes) == 8 << 20 && NetplayGameOffer.MaxRomBytes(ConsoleSystem.GameBoyAdvance) == 32 << 20,
+                "the Super NES and GBA are carried (8 MB and 32 MB games)");
         }
     }
 

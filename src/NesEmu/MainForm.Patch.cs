@@ -7,7 +7,7 @@ namespace NesEmu;
 public sealed partial class MainForm
 {
     const string PatchFilter = "Patches (*.ips;*.ups;*.bps)|*.ips;*.ups;*.bps|All files (*.*)|*.*";
-    const string RomFilter = "Games (*.nes;*.unf;*.unif;*.fds;*.qd;*.gb;*.gbc;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.gb;*.gbc;*.zip|All files (*.*)|*.*";
+    const string RomFilter = "Games (*.nes;*.unf;*.unif;*.fds;*.qd;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.gba;*.agb;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.gba;*.agb;*.zip|All files (*.*)|*.*";
 
     readonly ToolStripMenuItem _patchMenu = new("&Patch");
     readonly ToolStripStatusLabel _patchLabel = new() { Visible = false, ForeColor = Theme.Green };

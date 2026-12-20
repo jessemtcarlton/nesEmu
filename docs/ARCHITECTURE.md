@@ -66,20 +66,20 @@ embedded `Resources/fdsbios.bin`. How it was written, and the original BIOS's qu
 
 Every emulated system implements `NesCore.Systems.IConsoleCore` (the NES: `Nes` itself, in `Nes.Core.cs`; the Game Boy /
 Game Boy Color: `GbCore.GameBoy`, in `src/GbCore/GameBoy.Core.cs`; the Super NES: `SnesCore.Snes`, in `src/SnesCore/Snes.Core.cs`,
-and the Game Boy Advance: `GbaCore.Gba`, in `src/GbaCore/Gba.Core.cs`, both not yet offered by the apps; the small handhelds
+and the Game Boy Advance: `GbaCore.Gba`, in `src/GbaCore/Gba.Core.cs`; the small handhelds
 will do the same). The interface is what the system-neutral services need and nothing more:
 
 | Group | Members | Notes |
 |---|---|---|
 | Identity | `System`, `IsLoaded`, `ContentCrc` | `ContentCrc` is what movies, full states and netplay compare |
-| Timing | `FrameRate`, `RegionName` | Hosts pace at `FrameRate` through `HostRate` (NES 60.0988 / 50.007; GB 59.7275) |
+| Timing | `FrameRate`, `RegionName` | Hosts pace at `FrameRate` through `HostRate` (NES and Super NES 60.0988 / 50.007; GB and GBA 59.7275) |
 | Video | `FrameWidth`, `FrameHeight`, `FrameBuffer` | 0xAARRGGBB, size may change per frame (SNES hi-res) |
-| Audio | `SampleRate`, `AudioChannels`, `ReadSamples`, `ClearAudio` | float samples; hosts take mono today |
+| Audio | `SampleRate`, `AudioChannels`, `ReadSamples`, `ClearAudio` | float samples; hosts take mono today (`ReadMonoSamples` averages stereo cores) |
 | Input | `Input` (layout), `ApplyInput(InputFrame)`, `Get/SetPortButtons`, `LagFrame` | see below |
 | Running | `RunFrame`, `Reset`, `PowerOn` | |
 | Speculation | `CanRunAhead`, `Speculating`, `BeginSpeculation`, `EndSpeculation` | audio dropped and hooks detached while speculating; nests |
 | States | `SaveState`/`LoadState` (portable file), `SaveStateRaw`/`LoadStateRaw` (fast, same build), `StateHash` | each core picks its format; the NES keeps `StateSerializer` |
-| Battery | `BatteryRam` | live array or null |
+| Battery | `BatteryRam` | live array or null; cartridge cores also implement `ICartridgeCore` (frame count, battery size check, load) |
 | Memory | `Memory` (list of `MemorySpace`) | named spaces with peek/poke/read/write, `MemoryKind`, searchable flag, base address |
 
 **Input.** One frame of input is an `InputFrame`: 12 raw bytes whose meaning the core's `InputLayout` gives: the ports, each a
@@ -99,17 +99,43 @@ fm2/bk2 import, "Reduce slowdown", chip revisions. `WatchList` freezes are gener
 hosts call `WatchList.ApplyTo(core)` before each frame of any other core. NES-only for now (could be generic later): Lua (the
 Mesen-compatible API is NES-shaped; `MemorySpace` is what a generic `memory.read` would use). The RetroAchievements game hash
 and console id come from the system (`AchievementSession.GameHash` / `ConsoleId`: `rc_hash_nes` rules for the NES, the MD5 of
-the whole file for the Game Boy and Color).
+the whole file for the Game Boy, Color and GBA (consoles 4, 6, 5), the MD5 without a 512-byte copier header for the Super NES
+(console 3)).
 
 **Which core runs.** `NesCore.Systems.RomFiles` says which system a file is for (extension, or the entry inside a zip) and
-extracts zip entries for every core's loader. Each front end's `EmulatorHost` keeps one `Nes` and one `GameBoy` for its whole
+extracts zip entries for every core's loader; a file with an unknown name is placed by its content (`SystemOfContent`: iNES/FDS/NSF
+magic, the GB and GBA header logos, a Super NES internal header at 7FC0h / FFC0h, also behind a copier header).
+`NesCore.Systems.RomImage` applies an IPS / BPS / UPS patch and, for the Super NES, removes the copier header afterwards (a patch
+made for the headered file still fits; one made for the headerless file is retried there), so cores and content hashes always see
+a headerless image. Each front end's `EmulatorHost` keeps one `Nes`, `GameBoy`, `Snes` and `Gba` for its whole
 life and a `_core` field (`IConsoleCore`) naming the running one (`EmulatorHost.System.cs`): `LoadRom` picks the core,
 `Nes.Eject()` empties the NES when a Game Boy game takes over, and the shared features (states, rewind, run-ahead, movies,
 netplay, battery saves, achievements, RAM search, pacing) go through `_core`. NES-only code keeps using `Nes` and checks
 `NesActive`; the windows hide NES-only menus while another core runs (desktop `MainForm.GameBoy.cs`, Android
-`MainActivity.Menu.cs`). The picture buffer stays 256x240 (stride 256): a smaller picture sits in its top-left corner and
-`DisplayOptions.ForSource(w, h)` gives the renderers the options for it (no overscan crop, square pixels, no NTSC filter).
-Netplay sends the system in Hello (protocol 7) and the host refuses a peer on another system or model. Protocol 8 adds the game
+`MainActivity.Menu.cs`; Super NES and GBA items in desktop `MainForm.Consoles.cs`, Android `MainActivity.Consoles.cs`). The
+picture buffer stays 256x240 (stride 256): a smaller picture sits in its top-left corner and `DisplayOptions.ForSystem(system, w, h)`
+gives the renderers the options for it (`ForSource`: no overscan crop, square pixels, no NTSC filter). The Super NES keeps the
+aspect choice (8:7 pixels at 256 wide, like the NES) and the TV frame and CRT; its 512-wide and interlaced (448 / 478 high)
+pictures are halved into the front buffer (`FrontFrame.CopyHalf`, used by filters, thumbnails and recordings) and shown sharp
+through the HD path at scale 2 (`FrontFrame.CopyDouble`; `HdIsConsolePicture`, so HD-pack options do not apply). The GBA is
+shown 240x160 with square pixels (3:2) and no TV frame: the frames are drawn round a 4:3 television, and a handheld picture in
+one looks wrong; CRT, scanlines and the shaders still apply if chosen.
+
+**Input per console.** The NES, Game Boy and GBA share the D-pad, A, B, Select and Start bindings; the Super NES adds X, Y, L and
+R (desktop `NesButton.SnesA..R`, Android `GameAction.SnesA..R`) and the GBA uses L and R. Defaults: keyboard A / B / X / Y / L / R on X / Z / S / A / Q / W
+(X and Y on the NES's turbo keys: no console reads both, so the conflict check skips such pairs), pads by position (the Super NES's
+B is the bottom face button). On Android L / R default to L2 / R2 because L1 / R1 are the rewind and fast-forward hotkeys; the
+on-screen pad shows an X / Y / A / B diamond and L / R pills for the Super NES, L / R for the GBA, in the existing layout
+(`TouchControlsView.ConsoleLayout`). The resolved bits are each core's own (`InputMap.Resolve(..., system)`,
+`InputRouter.System`), split into the core's `InputFrame` bytes by the host.
+
+**BIOS and options.** The GBA runs a built-in clean-room BIOS unless the user's `gba_bios.bin` (16 KB) is chosen (Auto / Built-in /
+Original; found next to the game, in the BIOS folder, or imported on Android); the Super NES region is Auto / NTSC / PAL. Games
+that need an enhancement chip the core lacks (Super FX, SA-1, DSP-n, ...) or an unsupported GBA cartridge stop with a message
+naming it instead of a black screen.
+
+Netplay sends the system in Hello (protocol 7; protocol 9 added the Super NES and GBA, and a version mismatch tells the older
+side to update; both sides build a Super NES image as the apps run it, `RomImage.Prepare`) and the host refuses a peer on another system or model. Protocol 8 adds the game
 itself (`Netplay.Content.cs`, `NetplayContent/`): the joiner sends Join, the host answers with its game announcement (content
 hash without headers or containers, names, patch, whether it offers the file), and the joiner's app finds, rebuilds or receives
 the game through an `INetplayGameProvider` (desktop `MainForm.NetplayGame.cs`, Android `NetplayJoinProvider.cs`) before it

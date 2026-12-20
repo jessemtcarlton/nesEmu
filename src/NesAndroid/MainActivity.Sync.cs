@@ -90,7 +90,7 @@ public partial class MainActivity
             if ((rep.Conflicts.Count > 0 || rep.Errors.Count > 0) && !_destroyed)
                 RunOnUiThread(() => Toast.MakeText(this, "Save sync: " + rep.Summary, ToastLength.Long)!.Show());
             string? running = _host.IsLoaded && _host.HasBattery ? _host.SaveBase : null;
-            if (running != null && rep.Pulled.Contains(running + ".sav", StringComparer.OrdinalIgnoreCase))
+            if (running != null && rep.Pulled.Contains(running + _host.BatteryExtension, StringComparer.OrdinalIgnoreCase))
                 RunOnUiThread(() => { if (!_destroyed && running == _host.SaveBase) AskUseDownloadedBattery(); });
         });
     }
@@ -111,7 +111,7 @@ public partial class MainActivity
                 _syncStatus = "Last sync " + DateTime.Now.ToString("t", CultureInfo.CurrentCulture) + ": " + rep.Summary;
                 Toast.MakeText(this, "Save sync: " + rep.Summary, ToastLength.Long)!.Show();
                 RefreshPanel();
-                if (running != null && running == _host.SaveBase && rep.Pulled.Contains(running + ".sav", StringComparer.OrdinalIgnoreCase))
+                if (running != null && running == _host.SaveBase && rep.Pulled.Contains(running + _host.BatteryExtension, StringComparer.OrdinalIgnoreCase))
                     AskUseDownloadedBattery();
             });
         });

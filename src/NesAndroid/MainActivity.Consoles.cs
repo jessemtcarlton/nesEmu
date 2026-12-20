@@ -1,0 +1,93 @@
+using Android.Content;
+using GbaCore;
+
+namespace NesAndroid;
+
+/// <summary>Menu > Super NES (video standard) and Game Boy Advance (BIOS: Auto / built-in / the user's gba_bios.bin, imported
+/// with the file picker into the app's files), and what the activity changes for the running console (on-screen controls).</summary>
+public partial class MainActivity
+{
+    const int RequestGbaBios = 95;
+    const string PrefSnesRegion = "snes_region", PrefGbaBios = "gba_bios";
+
+    void LoadSnesGbaPrefs()
+    {
+        _host.SnesRegionSetting = Store.GetString(PrefSnesRegion, "auto") switch { "ntsc" => false, "pal" => true, _ => null };
+        GbaBiosFile.Mode = (GbaBiosMode)Math.Clamp(Store.GetInt(PrefGbaBios, 0), 0, 2);
+    }
+
+    void BuildConsoleRows()
+    {
+        Section("Super NES");
+        Choice("Video standard", new[] { "Auto", "NTSC (60 Hz)", "PAL (50 Hz)" },
+            () => _host.SnesRegionSetting switch { false => 1, true => 2, _ => 0 }, SetSnesRegion, () => !_host.NetplayActive);
+        Caption(() => "Auto: the one the cartridge was made for. A change restarts a running Super NES game.");
+
+        Section("Game Boy Advance");
+        Choice("BIOS", new[] { "Auto", "Built-in", "gba_bios.bin" }, () => (int)GbaBiosFile.Mode, i => SetGbaBiosMode((GbaBiosMode)i), () => !_host.NetplayActive);
+        var pick = PanelButton("Import gba_bios.bin…", Leave(PickGbaBios));
+        _panelRefresh.Add(() => pick.Text = "Import gba_bios.bin" + (_host.HasGbaBios ? " (set)" : "") + "…");
+        Row(pick);
+        Caption(() => "Auto: your gba_bios.bin when imported, else BeamRacer's built-in BIOS. A change restarts a running GBA game.");
+    }
+
+    void SetSnesRegion(int i)
+    {
+        _host.SnesRegionSetting = i switch { 1 => false, 2 => true, _ => null };
+        Store.Edit()!.PutString(PrefSnesRegion, i switch { 1 => "ntsc", 2 => "pal", _ => "auto" })!.Apply();
+        if (_host.SnesActive) _host.ApplyConsoleSettings();
+    }
+
+    void SetGbaBiosMode(GbaBiosMode m)
+    {
+        if (m == GbaBiosMode.Original && !_host.HasGbaBios) { PickGbaBios(); return; } // nothing to run it with yet
+        GbaBiosFile.Mode = m;
+        Store.Edit()!.PutInt(PrefGbaBios, (int)m)!.Apply();
+        if (_host.GbaActive) _host.ApplyConsoleSettings();
+    }
+
+    void PickGbaBios()
+    {
+        var intent = new Intent(Intent.ActionOpenDocument);
+        intent.AddCategory(Intent.CategoryOpenable);
+        intent.SetType("*/*");
+        try { StartActivityForResult(intent, RequestGbaBios); }
+        catch (Exception ex) { Toast.MakeText(this, "Cannot open file picker: " + ex.Message, ToastLength.Long)!.Show(); }
+    }
+
+    bool HandleGbaBiosResult(int requestCode, Result resultCode, Intent? data)
+    {
+        if (requestCode != RequestGbaBios) return false;
+        if (resultCode != Result.Ok || data?.Data == null) return true;
+        try
+        {
+            _host.SetGbaBios(ReadUri(data.Data));
+            Toast.MakeText(this, "Game Boy Advance BIOS set", ToastLength.Short)!.Show();
+            if (_host.GbaActive && GbaBiosFile.Mode != GbaBiosMode.BuiltIn) _host.ApplyConsoleSettings();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or Java.Lang.Exception)
+        {
+            Toast.MakeText(this, "GBA BIOS: " + ex.Message, ToastLength.Long)!.Show();
+        }
+        return true;
+    }
+
+    /// <summary>After a game was loaded (any way): the on-screen and controller buttons of its console; the NES's light gun,
+    /// paddle and mat modes only for NES games.</summary>
+    void ApplyConsoleControls()
+    {
+        var sys = _host.RunningSystem;
+        _controls.ConsoleLayout = sys;
+        if (GamepadInput.Ready) GamepadInput.Router.System = sys;
+        if (!_host.NesActive) { _controls.ZapperMode = _controls.PaddleMode = _controls.PowerPadMode = false; _controls.Invalidate(); }
+    }
+
+    /// <summary>The message for a game the cores cannot run (null: not one of those).</summary>
+    static string? UnsupportedGameMessage(Exception ex) => ex switch
+    {
+        SnesCore.SnesUnsupportedChipException c => "This Super NES game cannot run in BeamRacer yet: " + c.Message + ".",
+        GbaUnsupportedCartException g => "This Game Boy Advance cartridge cannot run in BeamRacer: " + g.Message,
+        GbaBiosMissingException => "The Game Boy Advance BIOS is set to gba_bios.bin, and none was imported. Import it in the menu (Game Boy Advance > Import gba_bios.bin), or choose Auto or Built-in.",
+        _ => null,
+    };
+}

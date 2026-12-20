@@ -68,7 +68,7 @@ public sealed unsafe partial class EmulatorHost
             if (EphemeralName == null) return;
             StopMovieLocked();
             Lua.Stop();
-            if (GbActive) LeaveGameBoy(); // the NES was emptied when the Game Boy game came in
+            if (!NesActive) LeaveCartCore(); // the NES was emptied when the other console's game came in
             else { AttachHdPackLocked(null); NsfLeave(); Nes.Eject(); }
             EphemeralName = null; PatchStatus = null; RomName = null; PatchName = null; GameTitle = null; NetplayGameUris = null;
             _lastRom = null;
