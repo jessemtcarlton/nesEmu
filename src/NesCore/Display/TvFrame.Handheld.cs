@@ -53,7 +53,9 @@ public static partial class TvFrame
         double pClose = Math.Min(aw / (ow1 + 2 * g.CloseSide * oh1), ah / (oh1 * (1 + g.Top + g.CloseBottom)));
         var full = pFull >= 32 ? DisplayGeometry.FitRect(o, (int)Math.Floor(pFull * a), (int)Math.Floor(pFull)) : default;
         var close = pClose >= 32 ? DisplayGeometry.FitRect(o, (int)Math.Floor(pClose * a), (int)Math.Floor(pClose)) : default;
-        bool closeUp = close.H > 0 && full.H < close.H * 0.8;
+        // a close-up when the whole case would make the picture much smaller; in a portrait view (a phone held upright) the
+        // whole case is worth more of the picture than in a landscape one, where a portrait case leaves wide empty sides
+        bool closeUp = close.H > 0 && full.H < close.H * (viewH > viewW ? 0.7 : 0.8);
         var fit = closeUp ? close : full;
         if (fit.W <= 0 || fit.H <= 0) return default;
         int tube = Math.Max(1, (int)Math.Round(fit.H * t));

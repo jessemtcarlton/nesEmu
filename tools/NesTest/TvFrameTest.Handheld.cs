@@ -126,6 +126,13 @@ static partial class TvFrameTest
                           $"landscape 2400x1080: {land.Picture.W}x{land.Picture.H}{(land.CloseUp ? " close-up" : "")}; 1920x1080: {desk.Picture.W}x{desk.Picture.H}{(desk.CloseUp ? " close-up" : "")}");
         Check(wide ? !land.CloseUp && land.Picture.H >= 480 : desk.CloseUp && desk.Picture.H >= 432 && portrait.Picture.H >= 432,
               wide ? "wide: whole on a landscape phone at 3x or more" : "portrait: 3x or more in a 16:9 fullscreen (close-up) and on a phone held upright");
+        if (!wide)
+        {
+            // without integer scaling (the phone's default) a phone held upright shows the whole portrait case, the picture
+            // still at 2.5x or more
+            var free = TvFrame.Layout(style, SourceFor(style, false), 1080, 1362);
+            Check(!free.CloseUp && free.Picture.H >= 360, $"portrait: whole case on a phone held upright without integer scaling (picture {free.Picture.W}x{free.Picture.H})");
+        }
 
         // window sizing: a view made for "Nx" shows the picture at exactly N times
         bool exact = true;
