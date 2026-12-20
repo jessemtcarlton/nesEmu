@@ -1,4 +1,5 @@
 using NesCore;
+using NesCore.Systems;
 
 namespace GwCore;
 
@@ -42,6 +43,10 @@ public sealed partial class Gw
 
     /// <summary>The chip of the loaded game.</summary>
     public GwChip Chip => Cpu.Chip;
+
+    /// <summary>A program ROM dump this core runs, by its size and page layout (<see cref="RomFiles.IsGameAndWatchProgram"/>: the
+    /// apps recognise a .bin with it).</summary>
+    public static bool LooksLikeProgram(ReadOnlySpan<byte> rom) => RomFiles.IsGameAndWatchProgram(rom, rom.Length);
 
     /// <summary>Loads a program ROM dump (1,856 bytes: SM-5A; 4,096 bytes: SM510) and powers on. Throws
     /// <see cref="InvalidDataException"/> for any other size.</summary>

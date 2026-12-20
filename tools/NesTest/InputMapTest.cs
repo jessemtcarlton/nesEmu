@@ -93,6 +93,14 @@ static class InputMapTest
               && InputMap.Defaults().HotkeyText(Hotkey.PokemonMiniShake) == "V", "V held = the Pokémon Mini's shake");
         Check(!InputConflicts.All(InputMap.Defaults(), false).Any(c => c.Contains("shake", StringComparison.OrdinalIgnoreCase)),
             "the shake key clashes with nothing: " + string.Join("; ", InputConflicts.All(InputMap.Defaults(), false)));
+        // the Game & Watch reads the NES rows (GwCore.GwNesPad): A = Action, B = Time, Start = Game A, Select = Game B, Turbo B
+        // (keyboard A) = Alarm
+        var gw = NesCore.Systems.ConsoleSystem.GameAndWatch;
+        Check(R(gw, 'X') == NesCore.Controller.A && R(gw, 'Z') == NesCore.Controller.B && R(gw, Vk.Return) == NesCore.Controller.Start
+              && R(gw, 'A') == InputResolver.TurboBBit, "Game & Watch: the NES keys, turbo B on A");
+        Check(InputMap.RowsFor(gw).Count == 10 && InputMap.ButtonLabel(NesButton.A, gw) == "Action" && InputMap.ButtonLabel(NesButton.B, gw) == "Time"
+              && InputMap.ButtonLabel(NesButton.Start, gw) == "Game A" && InputMap.ButtonLabel(NesButton.Select, gw) == "Game B"
+              && InputMap.ButtonLabel(NesButton.TurboB, gw) == "Alarm" && InputMap.ButtonLabel(NesButton.TurboA, gw) == "Turbo Action", "Game & Watch rows and labels");
     }
 
     // ---------------------------------------------------------------- the original Input.cs, as reference

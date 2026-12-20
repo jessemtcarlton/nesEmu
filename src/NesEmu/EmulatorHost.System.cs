@@ -1,5 +1,6 @@
 using GbaCore;
 using GbCore;
+using GwCore;
 using NesCore;
 using NesCore.Display;
 using NesCore.Systems;
@@ -10,8 +11,8 @@ using VbCore;
 
 namespace NesEmu;
 
-// The running console: the NES, the Game Boy, the Super NES, the Game Boy Advance, the Sega 8-bit, the Virtual Boy or the
-// Pokémon Mini core (one instance of each,
+// The running console: the NES, the Game Boy, the Super NES, the Game Boy Advance, the Sega 8-bit, the Virtual Boy, the
+// Pokémon Mini or the Game & Watch core (one instance of each,
 // reused from game to game), and what the host does differently for the cartridge consoles other than the NES: loading, the picture's size, input
 // frames, battery saves (with the Game Boy's cartridge clock). NES-only features keep using Nes directly and check NesActive; the
 // shared ones go through Core.
@@ -29,6 +30,8 @@ public sealed partial class EmulatorHost
     public readonly Vb Vb = new();
     /// <summary>The Pokémon Mini core.</summary>
     public readonly Pm Pm = new();
+    /// <summary>The Game &amp; Watch core.</summary>
+    public readonly Gw Gw = new();
     /// <summary>The core of the loaded game (<see cref="Nes"/> until another console's game is opened). Written under EmuLock.</summary>
     volatile IConsoleCore _core;
     /// <summary>Reused run-ahead snapshot for cores other than the NES (which keeps its own).</summary>
@@ -76,6 +79,8 @@ public sealed partial class EmulatorHost
     public bool VbActive => ReferenceEquals(_core, Vb);
     /// <summary>A Pokémon Mini game is running.</summary>
     public bool PmActive => ReferenceEquals(_core, Pm);
+    /// <summary>A Game &amp; Watch program is running.</summary>
+    public bool GwActive => ReferenceEquals(_core, Gw);
     /// <summary>The running console.</summary>
     public ConsoleSystem RunningSystem => _core.System;
     /// <summary>The running game's ROM image as loaded (what RetroAchievements hashes), or null.</summary>
@@ -178,7 +183,8 @@ public sealed partial class EmulatorHost
     /// movies and netplay carry plain buttons), the Super NES pads 1-2 in bytes 0-3, the GBA's pad in bytes 0-1; plus the reset /
     /// power flags. The Sega consoles read the NES pad bindings (B = 1, A = 2, Start = Pause / Start) and the Zapper as the Light
     /// Phaser (<see cref="SegaInput"/>); the Pokémon Mini the NES pad 1 bindings (A, B, Select = C, Start = power) and the shake
-    /// hotkey as its shock sensor, which <see cref="Input.Apply"/> sends as the microphone flag (<see cref="PmNesPad"/>).</summary>
+    /// hotkey as its shock sensor, which <see cref="Input.Apply"/> sends as the microphone flag (<see cref="PmNesPad"/>); the Game &amp;
+    /// Watch the NES pad 1 bindings too (A = Action, B = Time, Start = Game A, Select = Game B, Turbo B = Alarm: <see cref="GwNesPad"/>).</summary>
     PortInput ForCore(in PortInput p)
     {
         if (NesActive) return p;
@@ -201,6 +207,7 @@ public sealed partial class EmulatorHost
             q.BakeTurbo(Pm.FrameCount);
             return PmNesPad.FromNesPads(q, (q.Flags & PortInput.FlagMic) != 0);
         }
+        if (GwActive) return GwNesPad.FromNesPads(q, Gw.FrameCount);
         return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Flags = q.Flags };
     }
 
@@ -208,9 +215,9 @@ public sealed partial class EmulatorHost
     void ApplyCoreInput(in PortInput p)
     {
         if (NesActive) { Nes.ApplyInput(p); return; }
-        // the callers pass frames ForCore has made; the Sega and Pokémon Mini conversions (NES pad bits to the console's) must
-        // not run twice
-        var f = (SmsActive || PmActive ? p : ForCore(p)).ToFrame();
+        // the callers pass frames ForCore has made; the Sega, Pokémon Mini and Game & Watch conversions (NES pad bits to the
+        // console's) must not run twice
+        var f = (SmsActive || PmActive || GwActive ? p : ForCore(p)).ToFrame();
         InputDisplay.NoteApplied(f); // the NES keeps its own (Nes.LastInput)
         _core.ApplyInput(f);
     }
@@ -253,6 +260,9 @@ public sealed partial class EmulatorHost
                 break;
             case ConsoleSystem.PokemonMini:
                 InstallPm(file.Image, PmBios.ForGame(path), path, patchPath, null, file.PatchStatus);
+                break;
+            case ConsoleSystem.GameAndWatch:
+                InstallGw(file.Image, path, patchPath, null, file.PatchStatus);
                 break;
             default:
                 var model = GbModelSetting;
@@ -304,6 +314,10 @@ public sealed partial class EmulatorHost
         InstallCartCore(Pm, () => { Pm.OriginalBios = bios; Pm.Load(image); }, image, path, patchPath, ephemeralName, patchStatus);
         lock (EmuLock) _pmBios = bios;
     }
+
+    /// <summary>Starts a Game &amp; Watch program (no BIOS, no battery: the unit forgets everything when its batteries come out).</summary>
+    void InstallGw(byte[] image, string? path, string? patchPath, string? ephemeralName, string? patchStatus) =>
+        InstallCartCore(Gw, () => Gw.Load(image), image, path, patchPath, ephemeralName, patchStatus);
 
     /// <summary>Starts a Game Boy Advance game with a BIOS image (null: the built-in one).</summary>
     void InstallGba(byte[] image, byte[]? bios, string? path, string? patchPath, string? ephemeralName, string? patchStatus)

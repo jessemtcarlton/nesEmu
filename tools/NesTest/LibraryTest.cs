@@ -187,6 +187,20 @@ static class LibraryTest
         return b;
     }
 
+    /// <summary>A fake Game &amp; Watch dump of <paramref name="size"/> bytes: 64-byte pages ending in the filler 80h, program bytes in
+    /// the used pages (an SM510's pages B-F of each field left empty).</summary>
+    static byte[] FakeGw(int size)
+    {
+        var d = new byte[size];
+        for (int p = 0; p < size / 64; p++)
+        {
+            if (size == GwCore.Gw.Sm510RomSize && (p & 15) >= 11) { d[p * 64 + 63] = 0x80; continue; }
+            for (int i = 0; i < 63; i++) d[p * 64 + i] = (byte)(p * 7 + i * 13 + 1);
+            d[p * 64 + 63] = 0x80;
+        }
+        return d;
+    }
+
     /// <summary>A zip of (name, data) entries; <paramref name="descriptor"/> writes it through a stream that cannot seek, so every
     /// entry gets a data descriptor (sizes after the data, zero in the local header).</summary>
     static byte[] Zip(bool deflate, bool descriptor, params (string name, byte[] data)[] entries)
@@ -250,6 +264,30 @@ static class LibraryTest
         Eq("loose gb with CGB flag", P(FakeGb(0x80), "Dual.gb").System, ConsoleSystem.GameBoyColor);
         Eq("loose nes mapper", P(FakeNes(66), "Smb Duck Hunt.nes"), new RomProbe(ConsoleSystem.Nes, 66));
         Eq("loose short", P(new byte[3], "x.gbc").System, ConsoleSystem.GameBoyColor);
+
+        // Game & Watch program dumps (.bin, no header): by their size and page layout, in a zip or loose (the size from the zip's
+        // header or the stream); any other .bin is not listed; in the set's folder by the folder
+        var gw5a = FakeGw(GwCore.Gw.Sm5aRomSize); var gw510 = FakeGw(GwCore.Gw.Sm510RomSize);
+        Check("gw layout: fake dumps", GwCore.Gw.LooksLikeProgram(gw5a) && GwCore.Gw.LooksLikeProgram(gw510)
+            && !GwCore.Gw.LooksLikeProgram(new byte[1856]) && !GwCore.Gw.LooksLikeProgram(gw510.AsSpan(0, 4000)));
+        var badPage = (byte[])gw510.Clone(); badPage[12 * 64 + 5] = 1; // an SM510 dump's pages B-F are empty
+        var badFiller = (byte[])gw5a.Clone(); badFiller[3 * 64 + 63] ^= 0xFF;
+        Check("gw layout: a filled SM510 page B or another filler refused", !GwCore.Gw.LooksLikeProgram(badPage) && !GwCore.Gw.LooksLikeProgram(badFiller));
+        foreach (bool deflate in new[] { false, true })
+        {
+            Eq("zip gw sm-5a " + deflate, P(Zip(deflate, false, ("Chef (World).bin", gw5a)), "Chef (World).zip"), new RomProbe(ConsoleSystem.GameAndWatch, -1));
+            Eq("zip gw sm510 " + deflate, P(Zip(deflate, false, ("Oil Panic (World).bin", gw510)), "Oil Panic (World).zip"), new RomProbe(ConsoleSystem.GameAndWatch, -1));
+        }
+        Eq("loose gw .bin (size given)", RomProbe.OfStream(new ForwardOnly(new MemoryStream(gw5a)), "Octopus.bin", gw5a.Length).System, ConsoleSystem.GameAndWatch);
+        Eq("loose gw .bin (seekable)", RomProbe.OfStream(new MemoryStream(gw510), "Squish.bin").System, ConsoleSystem.GameAndWatch);
+        Eq("loose other .bin is not a game", RomProbe.OfStream(new MemoryStream(new byte[4096]), "bios.bin"), RomProbe.NotAGame);
+        Eq("zip of an empty 4 KB .bin is not a game", P(Zip(true, false, ("blank.bin", new byte[4096])), "b.zip"), RomProbe.NotAGame);
+        Eq("in the gw folder: by the folder", RomIndex.WithFolder("Nintendo - Game & Watch/Odd (World).zip", RomProbe.NotAGame), new RomProbe(ConsoleSystem.GameAndWatch, -1));
+        Eq("elsewhere: not", RomIndex.WithFolder("Games/Odd (World).zip", RomProbe.NotAGame), RomProbe.NotAGame);
+        Eq("gw content detect", RomFiles.Detect(gw510, "x.bin"), ConsoleSystem.GameAndWatch);
+        Eq("other .bin content detect stays NES", RomFiles.Detect(new byte[4096], "x.bin"), ConsoleSystem.Nes);
+        Eq("hint game & watch", RomIndex.FolderHint("Nintendo - Game & Watch"), new RomIndex.FolderInfo(false, ConsoleSystem.GameAndWatch));
+        Check(".bin is not a system by its name", RomFiles.SystemOfName("Chef (World).bin") == null && RomIndex.IsRom("Chef (World).bin"));
 
         // the folder scan: zipped Game Boy games are Game Boy / Color, regions and titles from No-Intro names, a zip of zips left out
         string dir = Path.Combine(Path.GetTempPath(), "nes-libtest-zip-" + Environment.ProcessId);
@@ -429,6 +467,19 @@ static class LibraryTest
     /// parsed, no duplicate entries, and the scan's time and allocations.</summary>
     static void RealSets(string root)
     {
+        // the Game & Watch set: every zip listed as a Game & Watch program, by its content and by the folder
+        string gwDir = Path.Combine(root, "Nintendo - Game & Watch");
+        if (Directory.Exists(gwDir))
+        {
+            var gidx = RomIndex.Scan(gwDir);
+            var gnames = RomIndex.Scan(gwDir, readHeaders: false);
+            int gfiles = Directory.EnumerateFiles(gwDir).Count(RomIndex.IsRom);
+            Check("Game & Watch set: every file listed as Game & Watch", gfiles > 0 && gidx.Entries.Count == gfiles && gidx.Entries.All(e => e.System == ConsoleSystem.GameAndWatch)
+                && gnames.Entries.Count == gfiles && gnames.Entries.All(e => e.System == ConsoleSystem.GameAndWatch), $"{gidx.Entries.Count} / {gnames.Entries.Count} of {gfiles}");
+            var byContent = Directory.EnumerateFiles(gwDir, "*.zip").Where(f => RomFiles.Detect(File.ReadAllBytes(f), Path.GetFileName(f)) != ConsoleSystem.GameAndWatch).ToList();
+            Check("Game & Watch set: every zip a Game & Watch program by its content", byContent.Count == 0, string.Join(" | ", byContent));
+            Console.WriteLine($"libtest: Nintendo - Game & Watch: {gidx.Entries.Count} entries");
+        }
         foreach (var (folder, sys) in new[] { ("Nintendo - Game Boy", ConsoleSystem.GameBoy), ("Nintendo - Game Boy Color", ConsoleSystem.GameBoyColor),
                                               ("Nintendo - Nintendo Entertainment System (Headered)", ConsoleSystem.Nes) })
         {

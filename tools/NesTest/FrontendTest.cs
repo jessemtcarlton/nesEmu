@@ -168,6 +168,28 @@ static partial class FrontendTest
         catch (InvalidDataException e) { Check("Pokémon Mini save import: 8 KB accepted", false, e.Message); }
         try { NesCore.Systems.CartridgeSaves.CheckImport(new PmCore.Pm(), 8193); Check("Pokémon Mini save import: 8193 bytes refused", false); }
         catch (InvalidDataException e) { Check("Pokémon Mini save import: 8193 bytes refused", e.Message.Contains("8 KB", StringComparison.Ordinal), e.Message); }
+        // the Game & Watch: a .bin by its layout only, its 288x152 segment grid squeezed into the 256-wide front and drawn back with
+        // square pixels, a handheld without a frame of its own, no battery, 64 Hz, no RetroAchievements
+        Check("name: .bin says nothing", NesCore.Systems.RomFiles.SystemOfName("Chef (World).bin") == null
+            && NesCore.Systems.RomFiles.Extensions(NesCore.Systems.ConsoleSystem.GameAndWatch).SequenceEqual([".bin"]));
+        var gwo = o.ForSystem(NesCore.Systems.ConsoleSystem.GameAndWatch, GwCore.Gw.FrameWidth, GwCore.Gw.FrameHeight);
+        Check("Game & Watch drawn 288x152 (256 squeezed), square pixels, no crop, no frame", gwo.SourceWidth == 256 && gwo.SourceHeight == GwCore.Gw.FrameHeight
+            && Math.Abs(gwo.SourceStretch - GwCore.Gw.FrameWidth / 256.0) < 1e-9 && gwo.Aspect == NesCore.Display.AspectMode.Square && gwo.CropTop == 0 && gwo.CropLeft == 0
+            && gwo.ActiveTvFrame == NesCore.Display.TvFrameStyle.None && NesCore.Display.SystemFrames.IsHandheldSystem(NesCore.Systems.ConsoleSystem.GameAndWatch)
+            && Math.Abs(NesCore.Display.DisplayGeometry.DisplayAspect(gwo) - (double)GwCore.Gw.FrameWidth / GwCore.Gw.FrameHeight) < 1e-6,
+            $"{gwo.SourceWidth}x{gwo.SourceHeight} x{gwo.SourceStretch} {gwo.ActiveTvFrame}");
+        Check("Game & Watch: 64 Hz, no battery, no achievements", NesCore.Systems.ConsoleSystems.NominalFrameRate(NesCore.Systems.ConsoleSystem.GameAndWatch) == 64
+            && !new GwCore.Gw().HasBattery && !NesCore.Achievements.AchievementSession.SupportsSystem(NesCore.Systems.ConsoleSystem.GameAndWatch)
+            && NesCore.Achievements.AchievementSession.SupportsSystem(NesCore.Systems.ConsoleSystem.PokemonMini));
+        Check("Game & Watch keys from the NES rows", GwCore.GwNesPad.FromNesPad(NesCore.Controller.A | NesCore.Controller.B | NesCore.Controller.Start | NesCore.Controller.Select | NesCore.Controller.Up, true)
+            == (GwCore.GwInputLayout.Action | GwCore.GwInputLayout.Time | GwCore.GwInputLayout.GameA | GwCore.GwInputLayout.GameB | GwCore.GwInputLayout.Up | GwCore.GwInputLayout.Alarm));
+        {
+            var tq = new NesCore.PortInput { Turbo = NesCore.PortInput.TurboA | NesCore.PortInput.TurboB, Flags = NesCore.PortInput.FlagReset | NesCore.PortInput.FlagMic };
+            var on = GwCore.GwNesPad.FromNesPads(tq, 0); var off = GwCore.GwNesPad.FromNesPads(tq, 2);
+            int bOn = on.Pad1 | on.Pad2 << 8, bOff = off.Pad1 | off.Pad2 << 8;
+            Check("Game & Watch: turbo A autofires Action, turbo B is a held Alarm, reset kept, microphone dropped",
+                bOn == (GwCore.GwInputLayout.Action | GwCore.GwInputLayout.Alarm) && bOff == GwCore.GwInputLayout.Alarm && on.Flags == NesCore.PortInput.FlagReset, $"{bOn:X3} {bOff:X3} {on.Flags:X2}");
+        }
         string vm = NesCore.NetplaySession.VersionMismatch(NesCore.NetplaySession.ProtocolVersion, NesCore.NetplaySession.ProtocolVersion - 1);
         Check("netplay version message asks for an update", vm.Contains("please update", StringComparison.Ordinal), vm);
     }

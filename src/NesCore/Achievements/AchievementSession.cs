@@ -218,6 +218,11 @@ public sealed class AchievementSession : IDisposable
         _ => RC_CONSOLE_NINTENDO,
     };
 
+    /// <summary>RetroAchievements has achievement sets for <paramref name="system"/>'s games. The Game &amp; Watch has none: rcheevos
+    /// names a console id for it (60) but docs.retroachievements.org lists no emulator support and no game hash method for it
+    /// ("Emulator Support and Issues", "Game Identification").</summary>
+    public static bool SupportsSystem(ConsoleSystem system) => system != ConsoleSystem.GameAndWatch;
+
     /// <summary>The game hash RetroAchievements identifies a ROM by: NES and FDS images without their 16-byte header
     /// (rc_hash_nes); Game Boy, Game Boy Color, Game Boy Advance, SG-1000, Master System, Game Gear, Virtual Boy and Pokémon Mini the MD5 of the whole ROM file; Super NES the MD5 of the file
     /// without its first 512 bytes when its size is 512 more than a multiple of 8 KiB (a copier header), else of the whole file
@@ -260,6 +265,14 @@ public sealed class AchievementSession : IDisposable
     /// patched). Returns at once.</summary>
     public Task LoadGameAsync(byte[] romFile, ConsoleSystem system)
     {
+        if (!SupportsSystem(system))
+        {
+            bool loggedIn;
+            lock (_lock) { UnloadLocked(); _system = system; loggedIn = Token != null; }
+            RaiseChanged();
+            if (loggedIn) Notify(RaNotificationKind.Info, "RetroAchievements", $"Achievements aren't available for {ConsoleSystems.Name(system)} games");
+            return Task.CompletedTask;
+        }
         string hash = GameHash(romFile, system);
         int gen;
         string? user, token;

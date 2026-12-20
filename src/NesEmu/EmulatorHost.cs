@@ -88,7 +88,7 @@ public sealed partial class EmulatorHost : IDisposable
         {
             // WASAPI runs at the device mix rate: emulate at that rate so nothing resamples
             Nes.Apu.SampleRate = _audio.SampleRate;
-            Gb.SampleRate = Snes.SampleRate = Gba.SampleRate = Sms.SampleRate = Vb.SampleRate = Pm.SampleRate = _audio.SampleRate;
+            Gb.SampleRate = Snes.SampleRate = Gba.SampleRate = Sms.SampleRate = Vb.SampleRate = Pm.SampleRate = Gw.SampleRate = _audio.SampleRate;
             _speedAudio = new SpeedAudio(_audio.SampleRate) { PitchCorrect = _speedAudio.PitchCorrect };
         }
         Debug.WriteLine("Audio: " + (_audio?.Info ?? "none"));
@@ -167,10 +167,12 @@ public sealed partial class EmulatorHost : IDisposable
     }
 
     /// <summary>Loads a ROM, optionally with an explicit IPS / UPS / BPS patch (a separate game identity, see <see cref="RomName"/>).
-    /// Throws on failure, including a patch that does not fit the ROM; the running game is untouched in that case.</summary>
-    public void LoadRom(string path, string? patchPath = null)
+    /// Throws on failure, including a patch that does not fit the ROM; the running game is untouched in that case.
+    /// <paramref name="asSystem"/>: the console to run it on instead of the one <see cref="RomFiles.Detect(string)"/> says (the open
+    /// dialog's Game &amp; Watch filter: its .bin dumps carry no header).</summary>
+    public void LoadRom(string path, string? patchPath = null, ConsoleSystem? asSystem = null)
     {
-        var system = RomFiles.Detect(path);
+        var system = asSystem ?? RomFiles.Detect(path);
         if (system != ConsoleSystem.Nes) { LoadCartridgeGame(system, path, patchPath); return; } // EmulatorHost.System.cs
         Cartridge cart;
         lock (EmuLock)

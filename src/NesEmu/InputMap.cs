@@ -324,6 +324,13 @@ public sealed class InputMap
             NesButton.Start => "Power",
             _ => ButtonName(b),
         },
+        // the Game & Watch reads the NES rows too (GwCore.GwNesPad): its turbo B row is the Alarm key
+        ConsoleSystem.GameAndWatch => b switch
+        {
+            NesButton.A => "Action", NesButton.B => "Time", NesButton.Start => "Game A", NesButton.Select => "Game B",
+            NesButton.TurboA => "Turbo Action", NesButton.TurboB => "Alarm",
+            _ => ButtonName(b),
+        },
         _ => ButtonName(b),
     };
 

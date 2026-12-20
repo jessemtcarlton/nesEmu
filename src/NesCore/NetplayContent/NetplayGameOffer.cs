@@ -48,7 +48,7 @@ public sealed class NetplayGameOffer
     public bool HasContent => ContentSize > 0 && ContentSha256.Any(b => b != 0);
 
     /// <summary>Largest game image a joiner accepts from a host, per system (NES 4 MB, Game Boy / Color 8 MB, Super NES 8 MB, GBA
-    /// 32 MB, the Sega 8-bit consoles 4 MB, the Virtual Boy 4 MB, the Pokémon Mini 2 MB: the largest cartridges each had, with room).</summary>
+    /// 32 MB, the Sega 8-bit consoles 4 MB, the Virtual Boy 4 MB, the Pokémon Mini 2 MB, the Game &amp; Watch 64 KB: the largest cartridges each had, with room).</summary>
     public static int MaxRomBytes(ConsoleSystem system) => system switch
     {
         ConsoleSystem.Nes => 4 << 20,
@@ -57,12 +57,13 @@ public sealed class NetplayGameOffer
         ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear => 4 << 20,
         ConsoleSystem.VirtualBoy => 4 << 20, // the largest game pak is 2 MB
         ConsoleSystem.PokemonMini => 2 << 20, // the cartridge bus's 21 address lines (PmCore Pm.MaxRomSize)
+        ConsoleSystem.GameAndWatch => 64 << 10, // a program ROM dump is 1,856 or 4,096 bytes
         _ => 0,
     };
 
-    /// <summary>Systems whose games netplay can't carry yet (the apps don't run them): a host doesn't announce one and a joiner
-    /// refuses one with a clear message.</summary>
-    public static bool Unsupported(ConsoleSystem system) => system is ConsoleSystem.GameAndWatch;
+    /// <summary>Systems whose games netplay can't carry (the apps don't run them: only the headless test cores now): a host doesn't
+    /// announce one and a joiner refuses one with a clear message.</summary>
+    public static bool Unsupported(ConsoleSystem system) => system is ConsoleSystem.Test;
 
     /// <summary>"\"Super Mario Bros.\" (USA) (Rev 1)": the name, region and revision as known.</summary>
     public string Describe()

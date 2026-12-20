@@ -527,35 +527,40 @@ public sealed partial class MainForm : Form
     // ------------------------------------------------------------------ ROMs
     void OpenDialog()
     {
-        using var dlg = new OpenFileDialog { Filter = "Games (*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.vb;*.vboy;*.min;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.vb;*.vboy;*.min;*.zip|NES / Famicom Disk System (*.nes;*.unf;*.unif;*.fds;*.qd)|*.nes;*.unf;*.unif;*.fds;*.qd|Game Boy / Game Boy Color (*.gb;*.gbc)|*.gb;*.gbc|Super NES, Sufami Turbo, Satellaview (*.sfc;*.smc;*.swc;*.fig;*.st;*.bs)|*.sfc;*.smc;*.swc;*.fig;*.st;*.bs|Game Boy Advance (*.gba;*.agb)|*.gba;*.agb|Master System / Game Gear / SG-1000 (*.sms;*.mk3;*.gg;*.sg;*.sc)|*.sms;*.mk3;*.gg;*.sg;*.sc|Virtual Boy (*.vb;*.vboy)|*.vb;*.vboy|Pokémon Mini (*.min)|*.min|NSF music (*.nsf;*.nsfe)|*.nsf;*.nsfe|All files (*.*)|*.*", Title = "Open ROM" };
-        if (dlg.ShowDialog(this) == DialogResult.OK) OpenRom(dlg.FileName);
+        using var dlg = new OpenFileDialog { Filter = "Games (*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.vb;*.vboy;*.min;*.bin;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.vb;*.vboy;*.min;*.bin;*.zip|NES / Famicom Disk System (*.nes;*.unf;*.unif;*.fds;*.qd)|*.nes;*.unf;*.unif;*.fds;*.qd|Game Boy / Game Boy Color (*.gb;*.gbc)|*.gb;*.gbc|Super NES, Sufami Turbo, Satellaview (*.sfc;*.smc;*.swc;*.fig;*.st;*.bs)|*.sfc;*.smc;*.swc;*.fig;*.st;*.bs|Game Boy Advance (*.gba;*.agb)|*.gba;*.agb|Master System / Game Gear / SG-1000 (*.sms;*.mk3;*.gg;*.sg;*.sc)|*.sms;*.mk3;*.gg;*.sg;*.sc|Virtual Boy (*.vb;*.vboy)|*.vb;*.vboy|Pokémon Mini (*.min)|*.min|Game & Watch program (*.bin)|*.bin|NSF music (*.nsf;*.nsfe)|*.nsf;*.nsfe|All files (*.*)|*.*", Title = "Open ROM" };
+        // the Game & Watch filter (the 9th) says what a .bin is: its dumps carry no header (other .bin files go by their content)
+        const int GameAndWatchFilter = 9;
+        if (dlg.ShowDialog(this) == DialogResult.OK)
+            OpenRom(dlg.FileName, null, dlg.FilterIndex == GameAndWatchFilter && dlg.FileName.EndsWith(".bin", StringComparison.OrdinalIgnoreCase)
+                ? NesCore.Systems.ConsoleSystem.GameAndWatch : null);
     }
 
-    public bool OpenRom(string path, string? patchPath = null)
+    /// <summary>Opens a game (<paramref name="asSystem"/>: the console to run it on instead of the one its file says).</summary>
+    public bool OpenRom(string path, string? patchPath = null, NesCore.Systems.ConsoleSystem? asSystem = null)
     {
         SyncGameBeforeLoad(EmulatorHost.RomNameFor(path, patchPath)); // newest battery save / states from the sync folder (MainForm.Sync.cs)
         try
         {
-            try { Host.LoadRom(path, patchPath); }
+            try { Host.LoadRom(path, patchPath, asSystem); }
             catch (NesCore.FdsBiosMissingException)
             {
                 if (!LocateBios(true)) return false;
-                Host.LoadRom(path, patchPath);
+                Host.LoadRom(path, patchPath, asSystem);
             }
             catch (GbaCore.GbaBiosMissingException)
             {
                 if (!LocateGbaBios(true)) return false; // MainForm.Consoles.cs
-                Host.LoadRom(path, patchPath);
+                Host.LoadRom(path, patchPath, asSystem);
             }
             catch (SnesCore.SnesAddOnBiosMissingException ex)
             {
                 if (!LocateAddOnBios(ex.AddOn, true)) return false; // MainForm.Consoles.cs
-                Host.LoadRom(path, patchPath);
+                Host.LoadRom(path, patchPath, asSystem);
             }
             catch (PmCore.PmBiosMissingException)
             {
                 if (!LocatePmBios(true)) return false; // MainForm.Consoles.cs
-                Host.LoadRom(path, patchPath);
+                Host.LoadRom(path, patchPath, asSystem);
             }
             _statusLabel.Text = Host.PatchStatus ?? "";
         }

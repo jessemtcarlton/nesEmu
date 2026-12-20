@@ -204,12 +204,15 @@ static partial class NetplayTest
         }
 
         // --- 9: systems the apps don't run are not carried: a joiner refuses such an announcement, a host can't offer one; the
-        // Super NES and GBA (protocol 9) and the Virtual Boy (protocol 13) are
+        // Super NES and GBA (protocol 9), the Virtual Boy, Pokémon Mini and Game & Watch (protocol 13) are
         {
-            // one the apps don't run yet (the list shrinks as cores are wired in: none left = nothing to refuse)
-            var other = Enum.GetValues<ConsoleSystem>().Where(c => c != ConsoleSystem.Test && NetplayGameOffer.Unsupported(c)).Select(c => (ConsoleSystem?)c).FirstOrDefault();
-            if (other is { } unsupported)
+            // every console the apps sell runs now; the headless test core is the one they never run (a host announcing it is
+            // refused the same way any unsupported system would be)
+            var real = Enum.GetValues<ConsoleSystem>().Where(c => c != ConsoleSystem.Test).ToList();
+            NetKit.Check(real.All(c => !NetplayGameOffer.Unsupported(c) && NetplayGameOffer.MaxRomBytes(c) > 0) && NetplayGameOffer.Unsupported(ConsoleSystem.Test),
+                "every real console is carried (with a size cap); only the test core is not");
             {
+                const ConsoleSystem unsupported = ConsoleSystem.Test;
                 var hn = Loaded(file, hostPath);
                 using var host = new HostRun(hn, HostOpt(hn, file, hostPath));
                 host.Session.GameOffer!.System = unsupported;
@@ -226,6 +229,8 @@ static partial class NetplayTest
                 "the Virtual Boy is carried (4 MB games)");
             NetKit.Check(!NetplayGameOffer.Unsupported(ConsoleSystem.PokemonMini) && NetplayGameOffer.MaxRomBytes(ConsoleSystem.PokemonMini) == 2 << 20,
                 "the Pokémon Mini is carried (2 MB games)");
+            NetKit.Check(!NetplayGameOffer.Unsupported(ConsoleSystem.GameAndWatch) && NetplayGameOffer.MaxRomBytes(ConsoleSystem.GameAndWatch) == 64 << 10,
+                "the Game & Watch is carried (64 KB cap: its dumps are 1,856 or 4,096 bytes)");
         }
     }
 

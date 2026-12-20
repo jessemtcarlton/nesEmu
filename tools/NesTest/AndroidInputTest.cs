@@ -464,6 +464,15 @@ static class AndroidInputTest
                 && InputSettings.ActionLabel((int)GameAction.Select, pm) == "C" && InputSettings.ActionLabel((int)GameAction.Start, pm) == "Power"
                 && InputSettings.ActionLabel((int)GameAction.PmShake, pm) == "Shake" && InputSettings.ActionIds.Length == InputSettings.ActionNames.Length
                 && ps.Conflicts(1).Count == 0 && ps.Conflicts(2).Count == 0, string.Join("; ", ps.Conflicts(1).Concat(ps.Conflicts(2))));
+            // the Game & Watch: the NES pad under its names, the turbo B row its Alarm key (GwCore.GwNesPad reads it)
+            var gw = NesCore.Systems.ConsoleSystem.GameAndWatch;
+            pr.System = gw;
+            Check("Game & Watch: the NES pad bits", PPress(InputRef.Key(AKey.ButtonB)) == NesCore.Controller.A && PPress(InputRef.Key(AKey.Start)) == NesCore.Controller.Start);
+            Check("Game & Watch rows and labels", InputSettings.RowsFor(gw).Count == 10 && InputSettings.ActionLabel((int)GameAction.A, gw) == "Action"
+                && InputSettings.ActionLabel((int)GameAction.B, gw) == "Time" && InputSettings.ActionLabel((int)GameAction.Start, gw) == "Game A"
+                && InputSettings.ActionLabel((int)GameAction.Select, gw) == "Game B" && InputSettings.ActionLabel((int)GameAction.TurboB, gw) == "Alarm"
+                && InputSettings.ActionBit((int)GameAction.TurboB, gw) == InputRouter.TurboBBit);
+            pr.System = NesCore.Systems.ConsoleSystem.Nes;
         }
         r.System = NesCore.Systems.ConsoleSystem.Nes;
         Check("NES: L2 is turbo A again", Press(InputRef.Key(AKey.L2)) == 0 && s.Conflicts(2).Count == 0, string.Join("; ", s.Conflicts(2)));

@@ -122,7 +122,7 @@ public sealed class LibraryState
 public sealed class RomIndex
 {
     public const string IndexFileName = "index.csv";
-    public static readonly string[] RomExtensions = { ".nes", ".unf", ".unif", ".fds", ".zip", ".nsf", ".nsfe", ".gb", ".gbc", ".sfc", ".smc", ".swc", ".fig", ".st", ".bs", ".gba", ".agb", ".sms", ".mk3", ".gg", ".sg", ".sc", ".vb", ".vboy", ".min" };
+    public static readonly string[] RomExtensions = { ".nes", ".unf", ".unif", ".fds", ".zip", ".nsf", ".nsfe", ".gb", ".gbc", ".sfc", ".smc", ".swc", ".fig", ".st", ".bs", ".gba", ".agb", ".sms", ".mk3", ".gg", ".sg", ".sc", ".vb", ".vboy", ".min", ".bin" };
     /// <summary>Known categories in display order (others found in a folder are appended).</summary>
     public static readonly string[] KnownCategories = { "Games", "_Translations", "_Homebrew", "_Asia Unlicensed", "_Arcade", "_Prototypes" };
 
@@ -196,7 +196,7 @@ public sealed class RomIndex
                 Crc32 = ParseHex(Get(row, cCrc)),
                 Crc32NoHeader = ParseHex(Get(row, cCrcNh)),
                 Size = long.TryParse(Get(row, cSize), NumberStyles.Integer, CultureInfo.InvariantCulture, out var sz) ? sz : 0,
-                System = Systems.RomFiles.SystemOfName(file) ?? Systems.ConsoleSystem.Nes,
+                System = NameSystem(Path.GetFileName(Path.TrimEndingDirectorySeparator(root)) + "/" + file),
             };
             if (fileSystemRoot) e.FullPath = Path.Combine(root, file.Replace('/', Path.DirectorySeparatorChar));
             Finish(e, root);
@@ -308,13 +308,22 @@ public sealed class RomIndex
             Interlocked.Increment(ref st.Scanned);
         }
 
+        // the scanned folder's own name counts for the Game & Watch folder rule (WithFolder)
+        string top = Path.GetFileName(Path.TrimEndingDirectorySeparator(folder)) + "/";
+
         // 2. what the cache knows (or, without one, the names) costs nothing
         var misses = new List<int>();
         for (int i = 0; i < files.Count && !ct.IsCancellationRequested; i++)
         {
             var f = files[i];
-            if (cache == null) Done(i, Make(f, null));
-            else if (cache.TryGet(f.rel, f.size, f.mod, out var hit)) Done(i, hit.Probe.System == null ? null : Make(f, hit.Probe));
+            if (cache == null)
+                Done(i, IsUnknownBin(top + f.rel) ? null
+                    : Make(f, Systems.RomFiles.SystemOfName(f.rel) == null && Systems.RomFiles.InGameAndWatchFolder(top + f.rel) ? new(Systems.ConsoleSystem.GameAndWatch, -1) : null));
+            else if (cache.TryGet(f.rel, f.size, f.mod, out var hit))
+            {
+                var p = WithFolder(top + f.rel, hit.Probe);
+                Done(i, p.System == null ? null : Make(f, p));
+            }
             else misses.Add(i);
         }
         Report(false);
@@ -334,6 +343,7 @@ public sealed class RomIndex
                     var probe = Systems.RomProbe.OfFile(f.full);
                     Interlocked.Increment(ref st.Opened);
                     cache.Set(f.rel, new ScanCache.Item(f.size, f.mod, probe));
+                    probe = WithFolder(top + f.rel, probe);
                     Done(i, probe.System == null ? null : Make(f, probe));
                 }
             }
@@ -418,7 +428,7 @@ public sealed class RomIndex
         ["Nintendo - New Nintendo 3DS"] = null,
         ["Nintendo - Virtual Boy"] = Systems.ConsoleSystem.VirtualBoy,
         ["Nintendo - Pokemon Mini"] = Systems.ConsoleSystem.PokemonMini,
-        ["Nintendo - Game & Watch"] = null,
+        ["Nintendo - Game & Watch"] = Systems.ConsoleSystem.GameAndWatch,
         ["Nintendo - Family BASIC"] = null,
         ["Nintendo - Family Computer Network System"] = null,
         ["Nintendo - amiibo"] = null,
@@ -441,6 +451,20 @@ public sealed class RomIndex
 
     public static bool IsRom(string name) => RomExtensions.Contains(Path.GetExtension(name).ToLowerInvariant());
 
+    /// <summary>A scanned file's probe with its folder's say: a .bin or zip that is no game by its content but sits in the Game &amp;
+    /// Watch set's folder (<see cref="Systems.RomFiles.InGameAndWatchFolder"/>, '/' separated <paramref name="relPath"/>) is a
+    /// Game &amp; Watch program (the dumps carry no header). The Android scan uses it too.</summary>
+    public static Systems.RomProbe WithFolder(string relPath, Systems.RomProbe probe) =>
+        probe.System == null && Systems.RomFiles.InGameAndWatchFolder(relPath) ? new(Systems.ConsoleSystem.GameAndWatch, -1) : probe;
+
+    /// <summary>A .bin whose name alone says nothing (outside the Game &amp; Watch folder): not listed by a name-only scan.</summary>
+    static bool IsUnknownBin(string relPath) =>
+        relPath.EndsWith(".bin", StringComparison.OrdinalIgnoreCase) && !Systems.RomFiles.InGameAndWatchFolder(relPath);
+
+    /// <summary>The system a file's name and folders say (NES when nothing does).</summary>
+    static Systems.ConsoleSystem NameSystem(string relPath) =>
+        Systems.RomFiles.SystemOfName(relPath) ?? (Systems.RomFiles.InGameAndWatchFolder(relPath) ? Systems.ConsoleSystem.GameAndWatch : Systems.ConsoleSystem.Nes);
+
     /// <summary>
     /// The entry of a scanned file at <paramref name="relPath"/> ('/' separated, relative to the scanned folder): category from the
     /// top-level folder, region and "[!]" from the name (GoodNES and No-Intro tags), system and mapper from <paramref name="probe"/>
@@ -455,7 +479,7 @@ public sealed class RomIndex
         var e = new RomEntry { File = relPath, Category = slash > 0 ? relPath[..slash] : "Games" };
         e.Region = RegionFromFileName(name);
         e.Verified = name.Contains("[!]", StringComparison.Ordinal);
-        e.System = probe?.System ?? Systems.RomFiles.SystemOfName(name) ?? Systems.ConsoleSystem.Nes;
+        e.System = probe?.System ?? NameSystem(relPath);
         if (probe is { } p && p.System == Systems.ConsoleSystem.Nes) e.Mapper = p.Mapper;
         return e;
     }

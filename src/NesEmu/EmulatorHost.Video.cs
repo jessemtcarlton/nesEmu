@@ -189,6 +189,11 @@ public sealed partial class EmulatorHost
                     var pm = new PmCore.Pm { SampleRate = 48000, OriginalBios = pmBios };
                     pm.Load(image);
                     return pm;
+                case ConsoleSystem.GameAndWatch:
+                    // 288 wide: the recorder squeezes and stretches it back like the Virtual Boy's
+                    var gw = new GwCore.Gw { SampleRate = 48000 };
+                    gw.Load(image);
+                    return gw;
             }
             var g = new GameBoy { RequestedModel = model, SampleRate = 48000 };
             g.DmgPalette = Gb.DmgPalette;

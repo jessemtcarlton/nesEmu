@@ -41,7 +41,7 @@ public static class LibraryStore
     public const int MaxRecent = 50;
     const string FileName = "library.json"; // historical name used in the backup rules; the content is plain text lines
     static readonly object Gate = new();
-    static readonly string[] RomExt = { ".nes", ".zip", ".fds", ".unf", ".unif", ".nsf", ".nsfe", ".gb", ".gbc", ".sfc", ".smc", ".swc", ".fig", ".st", ".bs", ".gba", ".agb", ".sms", ".mk3", ".gg", ".sg", ".sc", ".vb", ".vboy", ".min" };
+    static readonly string[] RomExt = { ".nes", ".zip", ".fds", ".unf", ".unif", ".nsf", ".nsfe", ".gb", ".gbc", ".sfc", ".smc", ".swc", ".fig", ".st", ".bs", ".gba", ".agb", ".sms", ".mk3", ".gg", ".sg", ".sc", ".vb", ".vboy", ".min", ".bin" };
     static readonly string[] ImgExt = { ".png", ".jpg", ".jpeg" };
 
     public static bool IsRom(string name) => RomExt.Contains(System.IO.Path.GetExtension(name).ToLowerInvariant());
@@ -228,10 +228,11 @@ public static class LibraryStore
         var list = new List<LibEntry>();
         foreach (var (rel, it) in cache.Snapshot())
         {
-            if (it.Probe.System == null) continue;
+            var probe = NesCore.Library.RomIndex.WithFolder(folderName + "/" + rel, it.Probe); // the Game & Watch set's folder
+            if (probe.System == null) continue;
             var ids = it.Extra.Split('|');
             if (ids[0].Length == 0) continue;
-            list.Add(MakeEntry(tree, treeUriStr, folderName, rel, ids[0], ids.Length > 1 ? ids[1] : null, it.Size, it.Probe));
+            list.Add(MakeEntry(tree, treeUriStr, folderName, rel, ids[0], ids.Length > 1 ? ids[1] : null, it.Size, probe));
         }
         SortEntries(list);
         return list;
@@ -296,10 +297,11 @@ public static class LibraryStore
                 if (cache.TryGet(relPath, size, mod, out var hit)) probe = hit.Probe;
                 else
                 {
-                    (probe, read) = Probe(resolver, DocumentsContract.BuildDocumentUriUsingTree(tree, id)!.ToString()!, name);
+                    (probe, read) = Probe(resolver, DocumentsContract.BuildDocumentUriUsingTree(tree, id)!.ToString()!, name, size);
                     opened++;
                 }
                 if (read) cache.Set(relPath, new NesCore.Library.ScanCache.Item(size, mod, probe, id + "|" + art));
+                probe = NesCore.Library.RomIndex.WithFolder(folderName + "/" + relPath, probe); // a .bin or zip in the Game & Watch set's folder
                 if (probe.System == null) continue; // not a game this app runs
                 result.Add(MakeEntry(tree, treeUriStr, folderName, relPath, id, art, size, probe));
                 if (progress != null && sw.ElapsedMilliseconds - lastReport >= 250)
@@ -318,19 +320,20 @@ public static class LibraryStore
 
     /// <summary>System and mapper of a scanned file from its first bytes; by its name when it cannot be read now (Read false: not
     /// cached, so the next scan tries again).</summary>
-    static (NesCore.Systems.RomProbe Probe, bool Read) Probe(ContentResolver resolver, string uri, string name)
+    static (NesCore.Systems.RomProbe Probe, bool Read) Probe(ContentResolver resolver, string uri, string name, long size)
     {
         NesCore.Systems.RomProbe p;
         try
         {
             using var s = resolver.OpenInputStream(Android.Net.Uri.Parse(uri)!);
-            p = s == null ? NesCore.Systems.RomProbe.NotAGame : NesCore.Systems.RomProbe.OfStream(s, name);
+            p = s == null ? NesCore.Systems.RomProbe.NotAGame : NesCore.Systems.RomProbe.OfStream(s, name, size);
         }
         catch (Exception ex) when (ex is IOException or Java.Lang.SecurityException or Java.IO.IOException)
         {
             // unreadable now: the name decides (a zip is not listed); opening a listed file reports why
             p = NesCore.Systems.RomFiles.SystemOfName(name) is { } sys ? new(sys, -1)
-                : name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ? NesCore.Systems.RomProbe.NotAGame : new(NesCore.Systems.ConsoleSystem.Nes, -1);
+                : name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".bin", StringComparison.OrdinalIgnoreCase)
+                    ? NesCore.Systems.RomProbe.NotAGame : new(NesCore.Systems.ConsoleSystem.Nes, -1);
             return (p, false);
         }
         return (p, true);

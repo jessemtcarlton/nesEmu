@@ -88,6 +88,11 @@ public sealed partial class EmulatorHost
             InstallPm(load.Image, PmCore.PmBios.ForGame(path), path, patchPath, eph, null);
             return Pm;
         }
+        if (o.System == ConsoleSystem.GameAndWatch)
+        {
+            InstallGw(load.Image, path, patchPath, eph, null);
+            return Gw;
+        }
         Cartridge cart;
         // a bare file name: no patch is looked for next to it, and file-name rules (the PAL tag) read the host's name
         lock (EmuLock) cart = Cartridge.Load(Nes, load.Image, o.FileName);

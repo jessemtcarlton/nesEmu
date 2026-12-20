@@ -1042,6 +1042,7 @@ static partial class Program
         if (SegaSelfTest(form, host, outDir, Shot) is int segaFail and > 0) return segaFail; // Program.Sega.cs
         if (VirtualBoySelfTest(form, host, outDir, Shot) is int vbFail and > 0) return vbFail; // Program.VirtualBoy.cs
         if (PokemonMiniSelfTest(form, host, outDir, Shot) is int pmFail and > 0) return pmFail; // Program.PokemonMini.cs
+        if (GameAndWatchSelfTest(form, host, outDir, Shot) is int gwFail and > 0) return gwFail; // Program.GameAndWatch.cs
         if (SensorSelfTest(form, host, outDir) is int sensorFail and > 0) return sensorFail; // Program.GameBoySensors.cs
         Console.WriteLine($"selftest ok: frames={host.FramesRun} out={outDir}");
         form.Close();

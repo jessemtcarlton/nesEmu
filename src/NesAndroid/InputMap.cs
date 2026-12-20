@@ -227,7 +227,8 @@ public sealed class InputSettings
     /// the Super NES the D-pad, A B X Y, L R, Select, Start (its face buttons are rows of their own, so their defaults sit where
     /// the Super NES pad has them); the Game Boy Advance the NES's A / B plus L / R; the Virtual Boy the D-pad as its left d-pad,
     /// its right d-pad, the Super NES's A / B (by position), L / R, Select, Start; the Pokémon Mini the NES pad (Select = C,
-    /// Start = the power button) and its shake.</summary>
+    /// Start = the power button) and its shake; the Game &amp; Watch the NES pad (A = Action, B = Time, Start = Game A, Select =
+    /// Game B, Turbo B = Alarm).</summary>
     public static IReadOnlyList<GameAction> RowsFor(ConsoleSystem system) => system switch
     {
         ConsoleSystem.SuperNes => SnesRows,
@@ -263,6 +264,16 @@ public sealed class InputSettings
                 case (int)GameAction.Select: return "C";
                 case (int)GameAction.Start: return "Power";
                 case (int)GameAction.PmShake: return "Shake";
+            }
+        if (system == ConsoleSystem.GameAndWatch) // GwCore.GwNesPad: the turbo B row is the Alarm key
+            switch (a)
+            {
+                case (int)GameAction.A: return "Action";
+                case (int)GameAction.B: return "Time";
+                case (int)GameAction.Start: return "Game A";
+                case (int)GameAction.Select: return "Game B";
+                case (int)GameAction.TurboA: return "Turbo Action";
+                case (int)GameAction.TurboB: return "Alarm";
             }
         if (RomFiles.IsSega8(system))
         {

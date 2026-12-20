@@ -25,6 +25,7 @@ static partial class FrontendTest
         ("gg", ConsoleSystem.GameGear, SmsCore.SmsInputLayout.GameGear, 160, 144),
         ("vb", ConsoleSystem.VirtualBoy, VbCore.VbInputLayout.Instance, 384, 224),
         ("pm", ConsoleSystem.PokemonMini, PmCore.PmInputLayout.Instance, 96, 64),
+        ("gw", ConsoleSystem.GameAndWatch, GwCore.GwInputLayout.Instance, GwCore.Gw.FrameWidth, GwCore.Gw.FrameHeight),
     ];
 
     /// <summary>The buttons of <paramref name="names"/> the port has (the Sega pads have 1 / 2 and Pause where others have A / B).</summary>
@@ -79,6 +80,7 @@ static partial class FrontendTest
                      (ConsoleSystem.VirtualBoy, ["Left Up", "Left Down", "Left Left", "Left Right", "Right Up", "Right Down", "Right Left", "Right Right",
                          "A", "B", "L", "R", "Select", "Start"]),
                      (ConsoleSystem.PokemonMini, ["Up", "Down", "Left", "Right", "A", "B", "C", "Power", "Turbo A", "Turbo B", "Shake"]),
+                     (ConsoleSystem.GameAndWatch, ["Up", "Down", "Left", "Right", "Action", "Time", "Game B", "Game A", "Turbo Action", "Alarm"]),
                  })
             foreach (var (w, h, k) in new[] { (770f, 200f, 1f), (962f, 250f, 1.25f), (1540f, 400f, 2f), (600f, 200f, 1f) })
             {
@@ -102,6 +104,7 @@ static partial class FrontendTest
                     Check($"{tag}: {a.Name} box hits it", d.HitTest(a.X + a.W / 2, a.Y + a.H / 2) == i && d.HitTest(a.X + 1, a.Y + 1) == i && d.HitTest(a.X + a.W - 1, a.Y + a.H - 1) == i);
                     bool onPad = NesCore.Systems.RomFiles.IsSega8(sys) ? !a.Name.Contains(' ') // the second Pause / Start key and turbo: no place
                         : sys == ConsoleSystem.PokemonMini ? !a.Name.StartsWith("Turbo", StringComparison.Ordinal) // the shake has its pill
+                        : sys == ConsoleSystem.GameAndWatch ? a.Name != "Turbo Action" // Alarm (the turbo B row) has its pill
                         : sys != ConsoleSystem.Nes && sys != ConsoleSystem.GameBoy || i < 8; // turbo has no place on the pad
                     Check($"{tag}: {a.Name} {(onPad ? "has" : "has no")} line", float.IsNaN(a.AnchorX) != onPad);
                     if (!onPad) continue;
@@ -314,6 +317,7 @@ static partial class FrontendTest
                 if (system == ConsoleSystem.GameBoyAdvance) held[0] |= Mask(layout, 0, "R");
                 if (system == ConsoleSystem.VirtualBoy) held[0] |= Mask(layout, 0, "Left Up", "Right Right", "L");
                 if (system == ConsoleSystem.PokemonMini) held[0] |= Mask(layout, 0, "C", "Shake");
+                if (system == ConsoleSystem.GameAndWatch) held[0] |= Mask(layout, 0, "Action", "Game A", "Alarm");
                 var st = IdState(layout, ports, 0, held);
                 if (system == ConsoleSystem.Nes)
                 {

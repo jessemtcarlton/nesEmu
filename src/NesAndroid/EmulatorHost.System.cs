@@ -12,8 +12,8 @@ using VbCore;
 
 namespace NesAndroid;
 
-// The running console: the NES, the Game Boy, the Super NES, the Game Boy Advance, the Sega 8-bit, the Virtual Boy or the Pokémon
-// Mini core (one instance of each,
+// The running console: the NES, the Game Boy, the Super NES, the Game Boy Advance, the Sega 8-bit, the Virtual Boy, the Pokémon
+// Mini or the Game & Watch core (one instance of each,
 // reused from game to game), and what the host does differently for the cartridge consoles other than the NES: loading, the picture's size, input
 // frames, battery saves (with the Game Boy's cartridge clock). NES-only features keep using Nes directly and check NesActive;
 // the shared ones go through Core.
@@ -29,6 +29,8 @@ public sealed unsafe partial class EmulatorHost
     public readonly Sms Sms = new();
     /// <summary>The Virtual Boy core.</summary>
     public readonly Vb Vb = new();
+    /// <summary>The Game &amp; Watch core.</summary>
+    public readonly GwCore.Gw Gw = new();
     /// <summary>The core of the loaded game (<see cref="Nes"/> until another console's game is opened). Written under EmuLock.</summary>
     volatile IConsoleCore _core = null!;
     /// <summary>Reused run-ahead snapshot for cores other than the NES (which keeps its own).</summary>
@@ -67,6 +69,8 @@ public sealed unsafe partial class EmulatorHost
     public bool SmsActive => ReferenceEquals(_core, Sms);
     /// <summary>A Virtual Boy game is running.</summary>
     public bool VbActive => ReferenceEquals(_core, Vb);
+    /// <summary>A Game &amp; Watch program is running.</summary>
+    public bool GwActive => ReferenceEquals(_core, Gw);
     /// <summary>The running console.</summary>
     public ConsoleSystem RunningSystem => _core.System;
     /// <summary>The running game's ROM image as loaded (what RetroAchievements hashes), or null.</summary>
@@ -115,6 +119,8 @@ public sealed unsafe partial class EmulatorHost
             q.BakeTurbo(Pm.FrameCount);
             return PmCore.PmNesPad.FromNesPads(q, (q.Flags & PortInput.FlagMic) != 0);
         }
+        // the NES pad's A / B / Start / Select are the Game & Watch's Action / Time / Game A / Game B, its Turbo B the Alarm key
+        if (GwActive) return GwCore.GwNesPad.FromNesPads(q, Gw.FrameCount);
         return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Flags = q.Flags };
     }
 
@@ -122,8 +128,9 @@ public sealed unsafe partial class EmulatorHost
     void ApplyCoreInput(in PortInput p)
     {
         if (NesActive) { Nes.ApplyInput(p); return; }
-        // the callers pass frames ForCore has made; the Sega and Pokémon Mini conversions (NES pad bits to the console's) must not run twice
-        var f = (SmsActive || PmActive ? p : ForCore(p)).ToFrame();
+        // the callers pass frames ForCore has made; the Sega, Pokémon Mini and Game & Watch conversions (NES pad bits to the
+        // console's) must not run twice
+        var f = (SmsActive || PmActive || GwActive ? p : ForCore(p)).ToFrame();
         InputDisplay.NoteApplied(f); // the NES keeps its own (Nes.LastInput)
         _core.ApplyInput(f);
     }
@@ -196,6 +203,10 @@ public sealed unsafe partial class EmulatorHost
                 load = () => { Pm.OriginalBios = bios; Pm.Load(image); };
                 break;
             }
+            case ConsoleSystem.GameAndWatch:
+                core = Gw; // no BIOS, no battery
+                load = () => Gw.Load(image);
+                break;
             default:
             {
                 var model = gbModel ?? GbModelSetting;
@@ -296,7 +307,7 @@ public sealed unsafe partial class EmulatorHost
         }
     }
 
-    /// <summary>The Virtual Boy's 384 / 768-pixel lines (FrontFrame.CopyWide): squeezed into the picture buffer (what the scanline
+    /// <summary>The Virtual Boy's 384 / 768-pixel lines and the Game &amp; Watch's 288 (FrontFrame.CopyWide): squeezed into the picture buffer (what the scanline
     /// and CRT filters draw) and exact at 3x in the HD picture buffer, drawn over the same area.</summary>
     void ConvertWideFrame(uint[] src, int w, int h)
     {

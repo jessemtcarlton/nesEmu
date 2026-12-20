@@ -207,7 +207,13 @@ the desktop (`Hotkey.PokemonMiniShake`, V), on Android the on-screen SHAKE butto
 the phone (`AndroidMotion`, accelerometer, threshold and debounce; a setting turns it off). Its rumble motor (`Pm.RumbleChanged`,
 never raised while speculating) runs player 1's XInput / PlayStation motors on the desktop (`Input.RumblePlayer1`) and the phone's
 vibrator on Android, stopped while paused or in the menu. Its 96x64 picture has square pixels in an original tiny handheld frame
-(`TvFrameStyle.HandheldTiny`) and opens at twice the usual window scale (`DisplayGeometry.WindowScaleFactor`).
+(`TvFrameStyle.HandheldTiny`) and opens at twice the usual window scale (`DisplayGeometry.WindowScaleFactor`). The Game & Watch
+(`GwCore.Gw`, `docs/cleanroom/GWCORE.md`; no BIOS, no battery, no RetroAchievements: `AchievementSession.SupportsSystem` says so
+and the session tells the player) loads headerless `.bin` program dumps, which `RomFiles.SystemOfName` never claims: a `.bin` is a
+Game & Watch program by its size and page layout (`RomFiles.IsGameAndWatchProgram`, also in `RomProbe` for the library) or inside
+the set's "Nintendo - Game & Watch" folder (`RomFiles.InGameAndWatchFolder`, `RomIndex.WithFolder`), and the desktop's open dialog
+has a filter that says it. It reads the NES rows (`GwNesPad`: A = Action, B = Time, Start = Game A, Select = Game B, the turbo B
+row = Alarm); its 288x152 segment grid goes through the Virtual Boy's wide path, square pixels and no frame.
 
 `NesTest coretest` runs rewind, run-ahead, rollback netplay, movies, RAM search, achievement memory and pacing on `TestCore`, a
 small deterministic console that is not a NES, through the interface only, and the same checks on the real Game Boy core

@@ -186,7 +186,7 @@ public sealed class VideoRecorder : IDisposable
         long frame = Interlocked.Increment(ref _frames) - 1;
         if (s == null) { Interlocked.Increment(ref _dropped); return false; }
         s.Frame = frame;
-        if (System == Systems.ConsoleSystem.VirtualBoy && width > Ppu.Width) FrontFrame.CopyWide(picture, width, height, s.Pixels, default);
+        if (System is Systems.ConsoleSystem.VirtualBoy or Systems.ConsoleSystem.GameAndWatch && width > Ppu.Width) FrontFrame.CopyWide(picture, width, height, s.Pixels, default);
         else if (width > Ppu.Width || height > Ppu.Height) FrontFrame.CopyHalf(picture, width, height, s.Pixels);
         else if (width == Ppu.Width && height == Ppu.Height) Buffer.BlockCopy(picture, 0, s.Pixels, 0, Ppu.Width * Ppu.Height * 4);
         else FrontFrame.Copy(picture, Math.Min(width, Ppu.Width), Math.Min(height, Ppu.Height), s.Pixels);

@@ -87,19 +87,23 @@ public sealed class TouchControlsView : View
     /// <summary>The Virtual Boy: a second d-pad on the right with A / B under it, Select / Start under the left one, L / R.</summary>
     bool Vb => _console == ConsoleSystem.VirtualBoy;
     bool Shoulders => _console is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.VirtualBoy;
-    bool Turbo => ShowTurbo && !Shoulders && !Pm;
+    bool Turbo => ShowTurbo && !Shoulders && !Pm && !Gw;
     /// <summary>The Pokémon Mini reads the NES buttons (PmCore.PmNesPad): A, B, Select = C (a round button above B here), Start =
     /// the power button (a small pill); the microphone button is its shake (the shock sensor), always shown.</summary>
     bool Pm => _console == ConsoleSystem.PokemonMini;
     bool ShowMic => MicVisible || Pm;
+    /// <summary>The Game &amp; Watch reads the NES buttons too (GwCore.GwNesPad): A is its Action button (the big round one), B the
+    /// Time key and the turbo B bit the Alarm key (two small round buttons, Alarm above Time), Start / Select the Game A / Game B
+    /// pills.</summary>
+    bool Gw => _console == ConsoleSystem.GameAndWatch;
     string MicLabel => Pm ? "SHAKE" : "MIC";
     /// <summary>The Sega 8-bit consoles use the NES buttons under their own names: B = 1, A = 2, Start and Select = Pause (Start on
     /// the Game Gear; SmsCore.SegaInput).</summary>
     bool Sega => RomFiles.IsSega8(_console);
     string LabelA => Sega ? "2" : "A";
     string LabelB => Sega ? "1" : "B";
-    string LabelStart => Pm ? "POWER" : Sega ? _console == ConsoleSystem.GameGear ? "START" : "PAUSE" : "START";
-    string LabelSelect => Sega ? LabelStart : "SELECT";
+    string LabelStart => Pm ? "POWER" : Gw ? "GAME A" : Sega ? _console == ConsoleSystem.GameGear ? "START" : "PAUSE" : "START";
+    string LabelSelect => Sega ? LabelStart : Gw ? "GAME B" : "SELECT";
     Action? _clearAim, _releasePaddleButton;
     int _pdId = -1; float _pdX; long _pdT; bool _pdMoved;
     public delegate bool NesMapper(double x, double y, out int nx, out int ny);
@@ -261,6 +265,15 @@ public sealed class TouchControlsView : View
             Round(canvas, _sbx, _sby, _sr, (_mask & Controller.B) != 0, "B");
             Round(canvas, _sxx, _sxy, _sr, (_mask & XBit) != 0, "X");
             Round(canvas, _syx, _syy, _sr, (_mask & YBit) != 0, "Y");
+        }
+        else if (Gw)
+        {
+            float old = _text.TextSize;
+            _text.TextSize = old * 0.6f; // the names inside the buttons
+            Round(canvas, _ax, _ay, _br, (_mask & Controller.A) != 0, "ACTION");
+            Round(canvas, _bx, _by, _cr, (_mask & Controller.B) != 0, "TIME");
+            Round(canvas, _cx, _cy, _cr, (_mask & TurboBBit) != 0, "ALARM");
+            _text.TextSize = old;
         }
         else
         {
@@ -504,6 +517,13 @@ public sealed class TouchControlsView : View
                 if (Sq(x - _sbx, y - _sby) <= s2) m |= Controller.B;
                 if (Sq(x - _sxx, y - _sxy) <= s2) m |= XBit;
                 if (Sq(x - _syx, y - _syy) <= s2) m |= YBit;
+            }
+            else if (Gw)
+            {
+                float r2 = _br * 1.25f, c2 = _cr * 1.25f; r2 *= r2; c2 *= c2;
+                if (Sq(x - _ax, y - _ay) <= r2) m |= Controller.A;
+                if (Sq(x - _bx, y - _by) <= c2) m |= Controller.B;
+                if (Sq(x - _cx, y - _cy) <= c2) m |= TurboBBit; // Alarm (GwNesPad reads turbo B as it)
             }
             else
             {

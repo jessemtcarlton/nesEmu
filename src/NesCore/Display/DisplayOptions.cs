@@ -152,8 +152,8 @@ public sealed class DisplayOptions
     /// interlaced frame is a 2x picture of it, see <see cref="FrontFrame.CopyHalf"/>) with the user's aspect choice, which means for
     /// it what it means for the NES (both draw 256-pixel lines with 8:7 pixels for a 4:3 TV), but no crop (its 224 lines are the
     /// picture already) and no NTSC filter (that decodes NES palette indices). The Game Boy family, the Advance included, gets the
-    /// handheld frame <see cref="SystemFrames.For"/> picks for it. The Virtual Boy's 384 / 768-pixel lines are squeezed into the
-    /// 256-pixel front (<see cref="SourceStretch"/>).
+    /// handheld frame <see cref="SystemFrames.For"/> picks for it. The Virtual Boy's 384 / 768-pixel lines and the Game &amp; Watch's
+    /// 288 are squeezed into the 256-pixel front (<see cref="SourceStretch"/>).
     /// </summary>
     public DisplayOptions ForSystem(Systems.ConsoleSystem system, int width, int height)
     {
@@ -173,10 +173,13 @@ public sealed class DisplayOptions
                 return o;
             }
             case Systems.ConsoleSystem.VirtualBoy:
+            case Systems.ConsoleSystem.GameAndWatch:
             {
-                // 384x224 (one eye, square pixels) or 768x224 (both eyes side by side): squeezed into the 256-pixel front buffer
-                // (FrontFrame.CopyWide) and drawn wide again; the host shows the exact pixels from its 3x HD picture. A tabletop
-                // console: the TV frame setting applies (SystemFrames). No crop, no NTSC filter (that decodes NES palette indices).
+                // 384x224 (one eye, square pixels) or 768x224 (both eyes side by side), the Game & Watch's 288x152 segment grid:
+                // squeezed into the 256-pixel front buffer (FrontFrame.CopyWide) and drawn wide again; the host shows the exact
+                // pixels from its 3x HD picture. The Virtual Boy is a tabletop console: the TV frame setting applies; the Game &
+                // Watch a handheld without a frame of its own (SystemFrames). No crop, no NTSC filter (that decodes NES palette
+                // indices).
                 var o = Clone();
                 o.System = system;
                 o.SourceWidth = Math.Clamp(width, 1, Ppu.Width);

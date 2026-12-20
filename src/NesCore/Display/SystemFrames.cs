@@ -12,7 +12,7 @@ public static class SystemFrames
     /// The frame drawn around <paramref name="system"/>'s picture. Home consoles (NES, Super NES, the Virtual Boy as a tabletop console, ...) get the TV frame setting
     /// (<see cref="DisplayOptions.TvFrame"/>). Handheld systems get <see cref="DisplayOptions.HandheldFrame"/>: Auto (the
     /// default) is the handheld that matches the system: the grey brick for the Game Boy, the pocket handheld for the Game Boy
-    /// Color, the wide handheld for the Game Boy Advance, the tiny handheld for the Pokémon Mini, none for the Game Gear (no frame drawn for it yet); SameAsTv uses the TV frame setting as a home console does. A handheld
+    /// Color, the wide handheld for the Game Boy Advance, the tiny handheld for the Pokémon Mini, none for the Game Gear and the Game &amp; Watch (no frame drawn for them); SameAsTv uses the TV frame setting as a home console does. A handheld
     /// frame is never turned: with the picture rotated (<see cref="DisplayOptions.Rotation"/>) it is left off (no frame), whatever
     /// chose it.
     /// </summary>
@@ -34,10 +34,10 @@ public static class SystemFrames
 
     /// <summary>The systems whose games get <see cref="DisplayOptions.HandheldFrame"/> instead of the TV frame.</summary>
     public static bool IsHandheldSystem(ConsoleSystem s) => s is ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor or ConsoleSystem.GameBoyAdvance or ConsoleSystem.GameGear
-        or ConsoleSystem.PokemonMini;
+        or ConsoleSystem.PokemonMini or ConsoleSystem.GameAndWatch;
 
-    /// <summary>The handheld frame Auto picks for a handheld system (None for the others, and for the Game Gear, which has no
-    /// handheld frame of its own yet).</summary>
+    /// <summary>The handheld frame Auto picks for a handheld system (None for the others, and for the Game Gear and the Game &amp;
+    /// Watch, which have no handheld frame of their own: the Game &amp; Watch's picture is a generic segment grid, not a unit).</summary>
     public static TvFrameStyle Matching(ConsoleSystem s) => s switch
     {
         ConsoleSystem.GameBoy => TvFrameStyle.HandheldBrick,

@@ -8,7 +8,9 @@ namespace NesCore.Systems;
 /// from the start as a stream (local file headers, PKWARE APPNOTE 4.3.7), so it works on streams that cannot seek (Android
 /// content uris) and costs a few hundred bytes per file instead of the central directory at the end. The entry's name decides
 /// first; its first 0x150 bytes refine it (a Game Boy header's CGB flag 0x0143 says Color or not, Pan Docs "The Cartridge
-/// Header") or decide when the name says nothing (iNES / FDS / NSF / UNIF magic, the Game Boy logo at 0x0104).
+/// Header") or decide when the name says nothing (iNES / FDS / NSF / UNIF magic, the Game Boy logo at 0x0104, a Game &amp; Watch
+/// program's size and page layout: <see cref="RomFiles.IsGameAndWatchProgram"/>). A .bin is listed only as a Game &amp; Watch
+/// program (by its content, or inside the set's folder: <see cref="RomFiles.InGameAndWatchFolder"/>).
 /// </summary>
 public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
 {
@@ -41,25 +43,29 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
     /// <summary>When the content cannot be read: a loose file by its extension (the NES loader reads odd-named images by content),
     /// a zip is not listed.</summary>
     static RomProbe ByName(string name) =>
-        RomFiles.SystemOfName(name) is { } s ? new(s, -1) : IsArchiveName(name) ? NotAGame : new(ConsoleSystem.Nes, -1);
+        RomFiles.SystemOfName(name) is { } s ? new(s, -1) : RomFiles.InGameAndWatchFolder(name) ? new(ConsoleSystem.GameAndWatch, -1)
+        : IsArchiveName(name) || name.EndsWith(".bin", StringComparison.OrdinalIgnoreCase) ? NotAGame : new(ConsoleSystem.Nes, -1);
 
-    /// <summary>Probes an open stream positioned at the start of the file; <paramref name="fileName"/> gives the extension. Reads
-    /// only from the start (no seeking). Never throws for bad content.</summary>
-    public static RomProbe OfStream(Stream s, string fileName)
+    /// <summary>Probes an open stream positioned at the start of the file; <paramref name="fileName"/> gives the extension (a path
+    /// also its folders), <paramref name="size"/> the file's size when the stream cannot say it (-1: unknown). Reads only from the
+    /// start (no seeking). Never throws for bad content.</summary>
+    public static RomProbe OfStream(Stream s, string fileName, long size = -1)
     {
         ArgumentNullException.ThrowIfNull(s);
         try
         {
+            if (s.CanSeek) size = s.Length - s.Position;
             var head = new byte[HeadBytes];
             int n = s.ReadAtLeast(head, 4, false);
             if (n >= 4 && RomFiles.IsZip(head))
             {
                 int more = s.ReadAtLeast(head.AsSpan(n), head.Length - n, false);
                 using var zip = new PrefixStream(head, n + more, s); // disposing it leaves the caller's stream open
-                return OfZip(zip);
+                var z = OfZip(zip);
+                return z.System == null && RomFiles.InGameAndWatchFolder(fileName) ? new(ConsoleSystem.GameAndWatch, -1) : z;
             }
             n += s.ReadAtLeast(head.AsSpan(n), head.Length - n, false);
-            var p = Classify(fileName, head.AsSpan(0, n));
+            var p = Classify(fileName, head.AsSpan(0, n), size);
             return p.System == null ? ByName(fileName) : p; // unknown content: by the name (the NES loader reads headerless images)
         }
         catch (Exception e) when (e is IOException or InvalidDataException or NotSupportedException)
@@ -70,7 +76,7 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
 
     /// <summary>The system of a file called <paramref name="name"/> starting with <paramref name="head"/>; null system when neither
     /// says anything.</summary>
-    static RomProbe Classify(string name, ReadOnlySpan<byte> head)
+    static RomProbe Classify(string name, ReadOnlySpan<byte> head, long size)
     {
         var byName = RomFiles.SystemOfName(name);
         if (head.Length >= 16 && head[0] == 'N' && head[1] == 'E' && head[2] == 'S' && head[3] == 0x1A)
@@ -85,6 +91,7 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
         if (StartsWith(head, "FDS\x1A"u8) || StartsWith(head, "\x01*NINTENDO-HVC*"u8) || StartsWith(head, "NESM\x1A"u8)
             || StartsWith(head, "NSFE"u8) || StartsWith(head, "UNIF"u8))
             return new(ConsoleSystem.Nes, -1);
+        if (RomFiles.IsGameAndWatchProgram(head, size)) return new(ConsoleSystem.GameAndWatch, -1);
         return new(null, -1);
     }
 
@@ -105,6 +112,7 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
             int flags = BinaryPrimitives.ReadUInt16LittleEndian(lh[6..]);
             int method = BinaryPrimitives.ReadUInt16LittleEndian(lh[8..]);
             long csize = BinaryPrimitives.ReadUInt32LittleEndian(lh[18..]);
+            long usize = BinaryPrimitives.ReadUInt32LittleEndian(lh[22..]);
             int nameLen = BinaryPrimitives.ReadUInt16LittleEndian(lh[26..]), extraLen = BinaryPrimitives.ReadUInt16LittleEndian(lh[28..]);
             var nameBytes = new byte[nameLen];
             if (s.ReadAtLeast(nameBytes, nameLen, false) < nameLen) break;
@@ -125,7 +133,7 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
                     csize -= got;
                 }
                 else head = Inflate(s, method); // the entry's end is unknown: this is the last entry looked at
-                var p = Classify(name, head);
+                var p = Classify(name, head, sizeKnown ? usize : -1);
                 if (p.System != null) return p;
                 if (!sizeKnown) break;
             }
