@@ -106,7 +106,7 @@ plays the first stage. Mega Man X3: the intro (the spinning Doppler "D"), the fi
 and Zero, and the first stage are reached with scripted input (`sneschips trace --script`). The X3 boss fights were not
 reached by script.
 
-## DSP-2 (`src/SnesCore/SnesDsp2.cs`)
+## DSP-2 (`src/SnesCore/SnesDsp2.cs`) and ST010 (`src/SnesCore/SnesSt010.cs`)
 
 Both are uPD77C25 / uPD96050 chips running a program of the game maker's; BeamRacer computes each command from its public
 description instead (high-level emulation).
@@ -134,6 +134,13 @@ No emulator source was read and no firmware was dumped or disassembled.
   done here as nearest-pixel scaling. Add and subtract take two 16-bit words (the page's "double" is ambiguous).
 - ST010: commands 00-04 and 06-08 follow the descriptions. Command 05 (the computer-driven cars' movement) is not described
   anywhere public and does nothing here, so the other cars do not race.
+
+### Games
+
+Dungeon Master: the title, the entrance and the dungeon view draw, and a log of the DR traffic shows the command stream in
+step (every command's parameter and result counts as described). F1 ROC II: the menus, the name entry and a qualifying lap
+run with scripted input; the road turns and scales with the car (commands 07 and 08). Races against computer cars were not
+tried; they need the undocumented command 05.
 
 ## Refused: DSP-3, DSP-4, ST011, ST018
 

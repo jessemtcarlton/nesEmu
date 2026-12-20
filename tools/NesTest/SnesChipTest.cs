@@ -157,6 +157,7 @@ static class SnesChipTest
 
         Cx4Checks(Check);
         Dsp2Checks(Check);
+        St010Checks(Check);
 
         Console.WriteLine($"sneschips: {total} checks, {failed} failed");
         return failed == 0 ? 0 : 1;
@@ -192,6 +193,38 @@ static class SnesChipTest
         var scaled = Run(2, 0x0D, 2, 4, 0xAB);
         check("dsp2 0D scale 2 pixels to 4", scaled is [0xAA, 0xBB], Convert.ToHexString(scaled));
         check("dsp2 SR ready", d.Read(SnesDsp1.StatusRegister, 0) == 0x84, "");
+    }
+
+    /// <summary>The ST010's commands from their public descriptions, through its RAM (parameters, command at 0020h, bit 7 of
+    /// 0021h), and the ST011 still refused by name.</summary>
+    static void St010Checks(Action<string, bool, string> check)
+    {
+        var cart = SnesCartridge.Parse(TestRom("F1 ROC II", 0xF6, 0x01));
+        check("st010: detected, 4 KiB battery RAM", cart.Chip == SnesChip.St010 && cart.Sram.Length == 0x1000 && cart.HasBattery, cart.Chip.ToString());
+        try { SnesCartridge.Parse(TestRom("2DAN MORITA SHOUGI", 0xF6, 0x01)); check("st011 refused", false, "loaded"); }
+        catch (SnesUnsupportedChipException e) { check("st011 refused by name", e.Message.Contains("ST011", StringComparison.Ordinal), e.Message); }
+        var c = new SnesSt010(cart);
+        void W(int a, int v) { c.Write(a, (byte)v); c.Write(a + 1, (byte)(v >> 8)); }
+        int R(int a) => (short)(c.Read(a, 0) | c.Read(a + 1, 0) << 8);
+        int R32(int a) => R(a) & 0xFFFF | R(a + 2) << 16;
+        void Run(int cmd) { c.Write(0x20, (byte)cmd); c.Write(0x21, 0x80); }
+        W(0, 0x4000); W(2, -0x2000); Run(6);
+        check("st010 06 multiply", R32(0x10) == 0x4000 * -0x2000 << 1 && (c.Read(0x21, 0) & 0x80) == 0, $"{R32(0x10):X8}");
+        W(0, 1000); W(2, 0); W(4, 0x4000); Run(8);
+        check("st010 08 rotate (1000, 0) by 90°", R(0x10) == 0 && R(0x12) == -999, $"{R(0x10)} {R(0x12)}");
+        foreach (var (x, y, want) in new[] { (0, 10, 0x0000), (10, 0, 0x4000), (10, 10, 0x2000), (-10, 0, 0xC000), (0, -10, 0x8000), (300, -300, 0x6000) })
+        {
+            W(0, x); W(2, y); Run(1);
+            check($"st010 01 angle of ({x}, {y})", (R(0x10) & 0xFFFF) == want, $"{R(0x10) & 0xFFFF:X4}");
+        }
+        W(0x24, 4); int[] places = [5, 9, 1, 7];
+        for (int i = 0; i < 4; i++) { W(0x40 + i * 2, places[i]); W(0x80 + i * 2, i); }
+        Run(2);
+        check("st010 02 sort drivers by place, high first", R(0x40) == 9 && R(0x42) == 7 && R(0x44) == 5 && R(0x46) == 1 && R(0x80) == 1 && R(0x82) == 3 && R(0x84) == 0 && R(0x86) == 2,
+            $"{R(0x40)} {R(0x42)} {R(0x44)} {R(0x46)} / {R(0x80)} {R(0x82)} {R(0x84)} {R(0x86)}");
+        W(0, 0); Run(7);
+        check("st010 07 raster at 0: scale 380h on the first line, 2Bh on the last, no sine", R(0xF0) == 0x37F && R(0xF0 + 175 * 2) == 0x2A && R(0x250) == 0 && R(0x510) == R(0xF0),
+            $"{R(0xF0):X} {R(0xF0 + 350):X} {R(0x250):X}");
     }
 
     /// <summary>A 1 MiB LoROM image whose header asks for <paramref name="chipset"/> (and sub-type <paramref name="subType"/>), with
