@@ -4,14 +4,17 @@ using SnesCore;
 //   Super NES enhancement chips: unit checks of the DSP-1 replacement (SnesDsp1) through its data / status registers, against
 //   the equations of the SNES Development Manual book II section 3 and the geometry of its figures (docs/cleanroom/SNESCHIPS.md).
 //   Exit code 1 on a failure.
+// sneschips cx4rom <file>
+//   compares the Cx4 data ROM built from formulas (SnesCx4) with a dump of the chip's; prints only counts per table.
 // sneschips sweep <dir> <outdir> [--seconds S] [--jobs N]
 //   boots every game in a folder of zips that asks for an enhancement chip (header chipset byte), with Start / A presses, for S
 //   seconds (default 60); prints which load and writes a picture at the end of each (<outdir>/<name>.png).
 // sneschips trace <rom> <frame> [--span frames] [--count N] [--png out.png] [--pngs every] [--idle] [--hold <buttons hex> <from>]
-//                 [--script frame:buttons,...] [--m7] [--raw]
+//                 [--script frame:buttons,...] [--m7] [--raw] [--ops] [--statecheck]
 //   runs a chip game with the sweep's input (or the script: buttons in hex, B=1 Y=2 Select=4 Start=8 Up=10 Down=20 Left=40
 //   Right=80 A=100 X=200 L=400 R=800, held from each frame on) to <frame>, then prints the next N (default 200) DSP-1 commands
-//   with their parameters and results (with --m7 the mode 7 registers per line, with --raw every DR / SR access); --pngs writes
+//   with their parameters and results (with --m7 the mode 7 registers per line, with --raw every DR / SR access, with --ops a count of the Cx4's instructions by kind); --statecheck saves a state at the end, loads it into a second
+//   console and checks both run on alike; --pngs writes
 //   a picture every n frames.
 static class SnesChipTest
 {
@@ -19,6 +22,7 @@ static class SnesChipTest
     {
         if (a.Length > 3 && a[1] == "sweep") return Sweep(a);
         if (a.Length > 3 && a[1] == "trace") return Trace(a);
+        if (a.Length > 2 && a[1] == "cx4rom") return CompareCx4Rom(a[2]);
         bool verbose = a.Contains("--verbose");
         int failed = 0, total = 0;
         void Check(string name, bool ok, string detail)
@@ -151,8 +155,80 @@ static class SnesChipTest
         Check("raster ended by 8000h in place of D", d.Read(0, 0) == 0x80 && (d.Read(SnesDsp1.StatusRegister, 0) & 0x04) != 0, "");
         Eq("a command right after the raster", Cmd(0x00, 1, 0x4000, 0x4000), 0x2000);
 
+        Cx4Checks(Check);
+
         Console.WriteLine($"sneschips: {total} checks, {failed} failed");
         return failed == 0 ? 0 : 1;
+    }
+
+    /// <summary>A 1 MiB LoROM image whose header asks for <paramref name="chipset"/> (and sub-type <paramref name="subType"/>), with
+    /// <paramref name="title"/>; the rest of the ROM is free for test programs and data.</summary>
+    static byte[] TestRom(string title, byte chipset, byte subType, byte ramSize = 0)
+    {
+        var rom = new byte[0x100000];
+        int h = 0x7FC0;
+        for (int i = 0; i < 21; i++) rom[h + i] = (byte)(i < title.Length ? title[i] : ' ');
+        rom[h + 0x15] = 0x20; rom[h + 0x16] = chipset; rom[h + 0x17] = 0x0A; rom[h + 0x18] = ramSize; rom[h + 0x19] = 0x01;
+        rom[h - 1] = subType;
+        rom[h + 0x1C] = 0xFF; rom[h + 0x1D] = 0xFF; // checksum 0000, complement FFFF
+        rom[h + 0x3C] = 0x00; rom[h + 0x3D] = 0x80; // reset vector 8000
+        rom[0] = 0x78;                               // sei
+        return rom;
+    }
+
+    /// <summary>The Cx4: the data ROM built from fullsnes's formulas (the end points fullsnes lists), and small programs run
+    /// through the I/O ports from a test ROM (multiply, data ROM, flags and skip, call and return, data RAM bytes, sign
+    /// extension, DMA).</summary>
+    static void Cx4Checks(Action<string, bool, string> check)
+    {
+        var t = SnesCx4.DataTable;
+        foreach (var (i, want) in new[] { (0x000, 0xFFFFFF), (0x0FF, 0x008080), (0x1FF, 0xFF7FDF), (0x200, 0), (0x27F, 0xFFFB10), (0x2FF, 0x75CEB4),
+            (0x37F, 0x517BB5), (0x380, 0xFFFFFF), (0x3FF, 0x03243A) })
+            check($"cx4 data ROM [{i:X3}]", t[i] == want, $"got {t[i]:X6} want {want:X6}");
+
+        var rom = TestRom("CX4 TEST", 0xF3, 0x10);
+        int pc = 0x10000; // 02:8000
+        void Code(int at, params int[] words) { for (int k = 0; k < words.Length; k++) { rom[pc + at * 2 + k * 2] = (byte)words[k]; rom[pc + at * 2 + k * 2 + 1] = (byte)(words[k] >> 8); } }
+        // 00: R0:R3 = R1 * R2
+        Code(0x00, 0x6061, 0x9862, 0x0000, 0x6002, 0xE060, 0x6001, 0xE063, 0xFC00);
+        // 10: R0 = data ROM[A = FFh]
+        Code(0x10, 0x64FF, 0x7000, 0x6008, 0xE060, 0xFC00);
+        // 20: A = 5; cmp A, 5; skip if Z; (A = 77h); call 30h; R1 = A; stop.   30: A = 42h; ret
+        Code(0x20, 0x6405, 0x5405, 0x2601, 0x6477, 0x2830, 0xE061, 0xFC00);
+        Code(0x30, 0x6442, 0x3C00);
+        // 40: ram_ptr = 100h; ram_dta = ABh; ram[ram_ptr + 2] = ram_dta.lsb; ram_dta.mid = ram[ram_ptr + 2]; R2 = ram_dta; stop
+        Code(0x40, 0x6401, 0xDC08, 0xE01C, 0x64AB, 0xE00C, 0xEC02, 0x6D02, 0x600C, 0xE062, 0xFC00);
+        // 50: A = 80h; sign-extend from 8 bits; R3 = A; A = A - 1 (sets C: no borrow); skip if no carry (not taken); R4 = A; stop
+        Code(0x50, 0x6480, 0x5900, 0xE063, 0x9401, 0x2500, 0xE064, 0xFC00);
+        // DMA source data at 03:8000
+        for (int k = 0; k < 16; k++) rom[0x18000 + k] = (byte)(0xA0 + k);
+        var cart = SnesCartridge.Parse(rom);
+        check("cx4 header: chip detected and mapped", cart.Chip == SnesChip.Cx4, cart.Chip.ToString());
+        var c = new SnesCx4(cart);
+        void W(int reg, int v, int bytes) { for (int k = 0; k < bytes; k++) c.Write(reg + k, (byte)(v >> (8 * k))); }
+        int R(int reg) => c.Read(reg, 0) | c.Read(reg + 1, 0) << 8 | c.Read(reg + 2, 0) << 16;
+        const int Io = 0x1F00;
+        W(Io + 0x49, 0x028000, 3); W(Io + 0x4D, 0, 2);
+        void Run(int start) => c.Write(Io + 0x4F, (byte)start);
+
+        W(Io + 0x83, 300, 3); W(Io + 0x86, -2000 & 0xFFFFFF, 3); Run(0x00);
+        long product = (long)(R(Io + 0x89) << 8 >> 8) << 24 | (uint)R(Io + 0x80);
+        check("cx4 smul 300 * -2000 -> MH:ML", product == -600000, $"{product}");
+        W(Io + 0x83, -5000000 & 0xFFFFFF, 3); W(Io + 0x86, 4000000, 3); Run(0x00);
+        product = (long)(R(Io + 0x89) << 8 >> 8) << 24 | (uint)R(Io + 0x80);
+        check("cx4 smul 48-bit", product == -5000000L * 4000000, $"{product}");
+        Run(0x10);
+        check("cx4 mov rom_dta, data ROM[FFh]", R(Io + 0x80) == 0x008080, $"{R(Io + 0x80):X6}");
+        Run(0x20);
+        check("cx4 cmp, skip on Z, call / ret", R(Io + 0x83) == 0x42, $"{R(Io + 0x83):X6}");
+        Run(0x40);
+        check("cx4 movb to and from the data RAM at ram_ptr + imm", c.Read(0x102, 0) == 0xAB && R(Io + 0x86) == 0xABAB, $"{c.Read(0x102, 0):X2} {R(Io + 0x86):X6}");
+        Run(0x50);
+        check("cx4 sign-extend from 8 bits", R(Io + 0x89) == 0xFFFF80, $"{R(Io + 0x89):X6}");
+        check("cx4 sub sets carry when there is no borrow (skip nc not taken)", R(Io + 0x8C) == 0xFFFF7F, $"{R(Io + 0x8C):X6}");
+        W(Io + 0x40, 0x038000, 3); W(Io + 0x43, 16, 2); W(Io + 0x45, 0x6200, 2); c.Write(Io + 0x47, 0);
+        check("cx4 DMA from ROM into the data RAM", c.Read(0x200, 0) == 0xA0 && c.Read(0x20F, 0) == 0xAF, $"{c.Read(0x200, 0):X2} {c.Read(0x20F, 0):X2}");
+        check("cx4 data RAM visible at 6000-6BFF", c.Read(0x20F, 0) == 0xAF && c.Read(0x1F5E, 0) == 0, "");
     }
 
     /// <summary>Target (h, v) on a second chip with the same view (the first is in the middle of a Raster command).</summary>
@@ -229,11 +305,66 @@ static class SnesChipTest
                     lines[line] = string.Join(' ', fields.Select((fi, k) => $"{names[k]}={Convert.ToInt32(fi.GetValue(s.Ppu), System.Globalization.CultureInfo.InvariantCulture)}"));
             };
         }
+        var ops = new long[256];
+        var unknownSel = new SortedDictionary<int, long>();
+        int[] known = [0x00, 0x01, 0x02, 0x03, 0x08, 0x0C, 0x13, 0x1C, 0x2E, .. Enumerable.Range(0x50, 0x20)];
+        if (s.Coprocessor is SnesCx4 cx4 && a.Contains("--ops"))
+            cx4.Trace = (_, _, op) =>
+            {
+                ops[op >> 8]++;
+                int kind = op >> 10;
+                // the register-operand forms (the immediate forms have bit 10 set)
+                bool regForm = kind is 0x12 or 0x14 or 0x18 or 0x1A or 0x1C or 0x1E or 0x20 or 0x22 or 0x24 or 0x26 or 0x28 or 0x2A or 0x2C
+                    or 0x2E or 0x30 or 0x32 or 0x34 or 0x36 or 0x38 or 0x3A or 0x3C;
+                if (regForm && !known.Contains(op & 0xFF)) unknownSel[op & 0xFF] = unknownSel.GetValueOrDefault(op & 0xFF) + 1;
+            };
         for (int i = 0; i < span; i++) Frame();
+        if (s.Coprocessor is SnesCx4 cx4b && cx4b.Trace != null)
+        {
+            cx4b.Trace = null;
+            Console.WriteLine("Cx4 instructions by the opcode's upper byte: " + string.Join(' ', ops.Select((n, k) => (n, k)).Where(p => p.n > 0).Select(p => $"{p.k:X2}:{p.n}")));
+            Console.WriteLine("operand selectors without a known register: " + string.Join(' ', unknownSel.Select(p => $"{p.Key:X2}:{p.Value}")));
+        }
         s.StepHook = null;
         if (dsp != null) { dsp.Log = null; dsp.PortLog = null; }
         foreach (var kv in lines) Console.WriteLine($"line {kv.Key}: {kv.Value}");
         if (png != null) PaletteTest.WritePng(s.FrameBuffer, s.FrameWidth, s.FrameHeight, png);
+        if (a.Contains("--statecheck"))
+        {
+            // the save state carries the chip: a second console loaded from it runs on identically
+            var b = new Snes();
+            b.Apu.DiscardOutput = true;
+            b.Load(SnesTest.LoadRomFile(a[2]));
+            b.LoadState(s.SaveState());
+            for (int i = 0; i < 300; i++) { s.SetButtons(0, 0); b.SetButtons(0, 0); s.RunFrame(); b.RunFrame(); }
+            bool same = s.StateHash() == b.StateHash() && s.FrameBuffer.AsSpan().SequenceEqual(b.FrameBuffer);
+            Console.WriteLine($"{(same ? "PASS" : "FAIL")} save state into a second console, 300 frames on");
+            return same ? 0 : 1;
+        }
+        return 0;
+    }
+
+    /// <summary>Compares the Cx4 data ROM BeamRacer builds from formulas with a dump of the chip's (a file the user has), and
+    /// prints only aggregate figures per table: how many entries are equal, how many differ by one, the largest difference.
+    /// The dump's contents are not printed or kept.</summary>
+    static int CompareCx4Rom(string path)
+    {
+        var dump = File.ReadAllBytes(path);
+        if (dump.Length != 3072) { Console.WriteLine($"expected 3072 bytes, got {dump.Length}"); return 1; }
+        var mine = SnesCx4.DataTable;
+        foreach (var (name, from, to) in new[] { ("div", 0, 256), ("sqrt", 256, 512), ("sin", 512, 640), ("asin", 640, 768), ("tan", 768, 896), ("cos", 896, 1024) })
+        {
+            int equal = 0, off1 = 0, max = 0;
+            for (int i = from; i < to; i++)
+            {
+                int theirs = dump[i * 3] | dump[i * 3 + 1] << 8 | dump[i * 3 + 2] << 16;
+                int d = Math.Abs(theirs - mine[i]);
+                if (d == 0) equal++;
+                else if (d == 1) off1++;
+                max = Math.Max(max, d);
+            }
+            Console.WriteLine($"{name,-5} {to - from} entries: {equal} equal, {off1} off by one, largest difference {max}");
+        }
         return 0;
     }
 

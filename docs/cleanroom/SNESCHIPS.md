@@ -65,12 +65,49 @@ Objective, Subjective) follow the manual's equations, which do not settle which 
 and this is the likely cause (open). Ace o Nerae! was on a black screen at the 60 s mark. DSP-2 (Dungeon Master), DSP-3 (SD Gundam GX) and DSP-4 (Top Gear 3000) are
 told apart by title (the header does not distinguish them) and are still refused with a message naming the chip.
 
+## Cx4 (`src/SnesCore/SnesCx4.cs`)
+
+The Cx4 is a Hitachi HG51B169, a 24-bit processor that Capcom programmed through the game ROM: Mega Man X2 and X3 keep the
+chip's programs (wireframes, sprite scaling and rotation) in their own ROM and start them through I/O ports. `SnesCx4`
+interprets the instruction set (low-level emulation of the processor, not of any routine), so the only part of the chip that
+is not the games' own is its 3 KiB data ROM of tables, and that is rebuilt from formulas.
+
+### Documents used
+
+- **fullsnes** (nocash), "SNES Cart Capcom CX4" and its "I/O Ports", "Opcodes" and "Functions" chapters: the memory map
+  (data RAM 6000-6BFF, ports 7F40-7FAF), DMA, program base and page, the start-by-writing-the-PC rule, the busy bit, the
+  registers (A, MH:ML, ext_ptr/ext_dta, ram_ptr/ram_dta, rom_dta, P, R0-R15), the opcode table with operand selectors and
+  constants, the flags, and the data ROM's formulas (800000h/N, 100000h*sqrt(N), 1000000h*sin, 800000h/90°*asin(N/128),
+  10000h*tan, 1000000h*cos, 128 steps per quarter turn).
+- **superfamicom.org wiki**, "Cx4" page and the "Cx4 opcode matrix": the matrix names the A0/A4 group XNOR and the 48/4C
+  group a compare; the Cx4 page lists the games' function numbers (the "Functions" list). The Cx4 page also carries
+  pseudo-code for some of the games' routines; it was not needed and nothing from it is in `SnesCx4` (the chip runs the
+  games' own code).
+
+No emulator source was read and no Cx4 data ROM was copied. The user has a dump of the chip's data ROM; it was used only for
+an aggregate comparison (`NesTest sneschips cx4rom <file>`, which prints counts and the largest difference per table and
+nothing of the file): all 1024 entries of the table built from the formulas are equal to the dump's.
+
+### How faithful
+
+- Every instruction the two games execute is decoded (a count by opcode over the X2 and X3 intros and first stage found no
+  operand selector outside the documented ones). Where fullsnes leaves a detail open it was decided from the operation's name
+  and checked against the games' pictures: the target of the 18/19 group's "nn = 2" form (taken as ram_ptr), the carry of a
+  subtraction (set when there is no borrow) and the skip instruction's flag order (V, C, Z, N).
+- Programs run to their stop instruction as soon as they are started: the chip's timing is not documented, and the games
+  wait for the busy flag, which is then already clear. A program that runs away stops after 4,000,000 instructions.
+- The data RAM, the ports and all registers are in save states; the data ROM is not (it is rebuilt).
+
+### Games
+
+Mega Man X2: the intro, the wireframe Mega Man head and the wireframe X of the title screen are drawn, and the attract demo
+plays the first stage. Mega Man X3: the intro (the spinning Doppler "D"), the first stage's opening with the flying Maverick
+and Zero, and the first stage are reached with scripted input (`sneschips trace --script`). The X3 boss fights were not
+reached by script.
+
 ## Not replaced yet
 
 - **DSP-2, DSP-3, DSP-4** (one game each), **ST010 / ST011** (Seta uPD96050: F1 ROC II, Hayazashi Nidan Morita Shougi),
   **ST018** (Seta ARM: Hayazashi Nidan Morita Shougi 2): refused with a message naming the chip.
-- **Cx4** (Mega Man X2 / X3): its program comes from the game ROM; only a 3 KiB data table (reciprocals, square roots, sines,
-  tangents, arcsines) is internal. fullsnes gives the table's formulas, so the table can be rebuilt without the chip, but the
-  instruction set is only partly documented; refused for now.
 - **Super FX, SA-1, S-DD1, SPC7110, OBC-1, S-RTC, Satellaview, Sufami Turbo**: separate processors or mappers, not firmware;
   refused as before.
