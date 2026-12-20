@@ -72,6 +72,11 @@ public sealed partial class EmulatorHost
             InstallGba(load.Image, GbaCore.GbaBiosFile.ForGame(path), path, patchPath, eph, null);
             return Gba;
         }
+        if (RomFiles.IsSega8(o.System))
+        {
+            InstallSms(load.Image, o.System, o.FileName, path, patchPath, eph, null); // region and FM unit come with the host's state
+            return Sms;
+        }
         Cartridge cart;
         // a bare file name: no patch is looked for next to it, and file-name rules (the PAL tag) read the host's name
         lock (EmuLock) cart = Cartridge.Load(Nes, load.Image, o.FileName);

@@ -237,6 +237,7 @@ public sealed partial class MainForm : Form
         emu.DropDownItems.Add(BuildGameBoyMenu()); // MainForm.GameBoy.cs
         emu.DropDownItems.Add(BuildSnesMenu()); // MainForm.Consoles.cs
         emu.DropDownItems.Add(BuildGbaMenu());
+        emu.DropDownItems.Add(BuildSegaMenu());
         emu.DropDownOpening += (_, _) => { vsDip.Enabled = Host.Nes.Vs != null; UpdatePauseText(); };
 
         var view = new ToolStripMenuItem("&View");
@@ -450,7 +451,7 @@ public sealed partial class MainForm : Form
         }
         Host.SetInputConfig(c);
         bool Is(PortDevice d) => !c.FourScore && (c.Port1 == d || c.Port2 == d);
-        _display.ZapperActive = Is(PortDevice.Zapper);
+        RefreshPointerDevice(); // the Zapper (or a Master System game's Light Phaser): MainForm.Consoles.cs
         _display.PaddleActive = Is(PortDevice.Arkanoid) || c.Expansion == ExpansionDevice.ArkanoidFamicom;
         for (int p = 0; p < 2; p++)
             foreach (var (d, it) in _portItems[p]) it.Checked = !c.FourScore && (int)(p == 0 ? c.Port1 : c.Port2) == d;
@@ -518,7 +519,7 @@ public sealed partial class MainForm : Form
     // ------------------------------------------------------------------ ROMs
     void OpenDialog()
     {
-        using var dlg = new OpenFileDialog { Filter = "Games (*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.gba;*.agb;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.gba;*.agb;*.zip|NES / Famicom Disk System (*.nes;*.unf;*.unif;*.fds;*.qd)|*.nes;*.unf;*.unif;*.fds;*.qd|Game Boy / Game Boy Color (*.gb;*.gbc)|*.gb;*.gbc|Super NES (*.sfc;*.smc;*.swc;*.fig)|*.sfc;*.smc;*.swc;*.fig|Game Boy Advance (*.gba;*.agb)|*.gba;*.agb|NSF music (*.nsf;*.nsfe)|*.nsf;*.nsfe|All files (*.*)|*.*", Title = "Open ROM" };
+        using var dlg = new OpenFileDialog { Filter = "Games (*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.zip|NES / Famicom Disk System (*.nes;*.unf;*.unif;*.fds;*.qd)|*.nes;*.unf;*.unif;*.fds;*.qd|Game Boy / Game Boy Color (*.gb;*.gbc)|*.gb;*.gbc|Super NES (*.sfc;*.smc;*.swc;*.fig)|*.sfc;*.smc;*.swc;*.fig|Game Boy Advance (*.gba;*.agb)|*.gba;*.agb|Master System / Game Gear / SG-1000 (*.sms;*.mk3;*.gg;*.sg;*.sc)|*.sms;*.mk3;*.gg;*.sg;*.sc|NSF music (*.nsf;*.nsfe)|*.nsf;*.nsfe|All files (*.*)|*.*", Title = "Open ROM" };
         if (dlg.ShowDialog(this) == DialogResult.OK) OpenRom(dlg.FileName);
     }
 

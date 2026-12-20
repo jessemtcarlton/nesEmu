@@ -2,8 +2,8 @@ using GbaCore;
 
 namespace NesEmu;
 
-// Super NES and Game Boy Advance settings in the main window (Emulation > Super NES, Emulation > Game Boy Advance), and the
-// messages for games those cores cannot run.
+// Super NES, Game Boy Advance and Sega 8-bit settings in the main window (Emulation > Super NES, Emulation > Game Boy Advance,
+// Emulation > Master System / Game Gear), and the messages for games those cores cannot run.
 public sealed partial class MainForm
 {
     /// <summary>Emulation &gt; Super NES: the video standard. A change re-inserts a running Super NES game.</summary>
@@ -34,6 +34,91 @@ public sealed partial class MainForm
     }
 
     static bool? ParseSnesRegion(string key) => key switch { "ntsc" => false, "pal" => true, _ => null };
+
+    /// <summary>Emulation &gt; Master System / Game Gear: the video standard, the console's region and the FM unit. A change
+    /// re-inserts a running SG-1000, Master System or Game Gear game.</summary>
+    ToolStripMenuItem BuildSegaMenu()
+    {
+        ApplySegaSettings();
+        var menu = new ToolStripMenuItem("&Master System / Game Gear");
+        var video = new ToolStripMenuItem("&Video standard")
+        {
+            ToolTipText = "Auto = PAL (50 Hz) for European releases, NTSC (60 Hz) for the others. The Game Gear always runs at 60 Hz.\n"
+                + "Changing it power-cycles a running game.",
+        };
+        var region = new ToolStripMenuItem("&Console region")
+        {
+            ToolTipText = "Japanese consoles (Mark III, Japanese Master System) or export ones. Some games show other text or music by region.\n"
+                + "Auto = by the game's header and file name. Changing it power-cycles a running game.",
+        };
+        var items = new List<(Func<bool> Is, ToolStripMenuItem Item)>();
+        void Choice(ToolStripMenuItem parent, string text, Func<bool> isSet, Action set)
+        {
+            var it = new ToolStripMenuItem(text, null, (_, _) => { set(); SegaSettingChanged(); });
+            items.Add((isSet, it));
+            parent.DropDownItems.Add(it);
+        }
+        foreach (var (key, name) in new[] { ("auto", "&Auto (by the game)"), ("ntsc", "&NTSC (60 Hz)"), ("pal", "&PAL (50 Hz)") })
+        {
+            var k = key;
+            Choice(video, name, () => _settings.SmsVideo == k, () => _settings.SmsVideo = k);
+        }
+        foreach (var (key, name) in new[] { ("auto", "&Auto (by the game)"), ("japan", "&Japan"), ("export", "&Export (USA, Europe)") })
+        {
+            var k = key;
+            Choice(region, name, () => _settings.SmsRegion == k, () => _settings.SmsRegion = k);
+        }
+        menu.DropDownItems.Add(video);
+        menu.DropDownItems.Add(region);
+        var fm = new ToolStripMenuItem("&FM sound unit", null, (_, _) => { _settings.SmsFm = !_settings.SmsFm; SegaSettingChanged(); })
+        {
+            ToolTipText = "The FM sound unit of Japanese Master Systems: games that support it play FM music. Changing it power-cycles a running game.",
+        };
+        menu.DropDownItems.Add(fm);
+        var phaser = new ToolStripMenuItem("&Light Phaser on port 1 (mouse)", null, (_, _) =>
+        {
+            _settings.SmsPhaser = !_settings.SmsPhaser;
+            Host.SmsPhaserSetting = _settings.SmsPhaser;
+            _settings.Save();
+            RefreshPointerDevice();
+        })
+        {
+            ToolTipText = "Master System light gun games: aim with the mouse, left click fires, right click fires off-screen.",
+        };
+        menu.DropDownItems.Add(phaser);
+        menu.DropDownOpening += (_, _) =>
+        {
+            foreach (var (isSet, it) in items) it.Checked = isSet();
+            fm.Checked = _settings.SmsFm;
+            phaser.Checked = _settings.SmsPhaser;
+        };
+        return menu;
+    }
+
+    void ApplySegaSettings()
+    {
+        Host.SmsPalSetting = _settings.SmsVideo switch { "ntsc" => false, "pal" => true, _ => null };
+        Host.SmsJapanSetting = _settings.SmsRegion switch { "japan" => true, "export" => false, _ => null };
+        Host.SmsFmSetting = _settings.SmsFm;
+        Host.SmsPhaserSetting = _settings.SmsPhaser;
+    }
+
+    /// <summary>The mouse aims a light gun: the NES Zapper when the NES's input setup has one, the Light Phaser in a Master System
+    /// game when it is plugged in (Emulation &gt; Master System / Game Gear).</summary>
+    void RefreshPointerDevice()
+    {
+        var c = Host.Nes.InputConfig;
+        bool nesZapper = !c.FourScore && (c.Port1 == NesCore.PortDevice.Zapper || c.Port2 == NesCore.PortDevice.Zapper);
+        bool want = Host.SmsActive ? _settings.SmsPhaser && Host.RunningSystem != NesCore.Systems.ConsoleSystem.GameGear : nesZapper;
+        if (_display.ZapperActive != want) _display.ZapperActive = want;
+    }
+
+    void SegaSettingChanged()
+    {
+        ApplySegaSettings();
+        _settings.Save();
+        if (Host.SmsActive && Host.ApplyConsoleSettings()) UpdateSystemUi();
+    }
 
     /// <summary>Emulation &gt; Game Boy Advance: which BIOS runs the games (the built-in one, or the user's gba_bios.bin).</summary>
     ToolStripMenuItem BuildGbaMenu()

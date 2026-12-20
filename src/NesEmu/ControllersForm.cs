@@ -47,7 +47,8 @@ public sealed class ControllersForm : Form
     readonly Label[] _lights = new Label[ShownRows];
     readonly Label[] _rowNames = new Label[ShownRows];
     static readonly (ConsoleSystem System, string Name)[] Consoles =
-        [(ConsoleSystem.Nes, "NES and Game Boy"), (ConsoleSystem.SuperNes, "Super NES"), (ConsoleSystem.GameBoyAdvance, "Game Boy Advance")];
+        [(ConsoleSystem.Nes, "NES and Game Boy"), (ConsoleSystem.SuperNes, "Super NES"), (ConsoleSystem.GameBoyAdvance, "Game Boy Advance"),
+         (ConsoleSystem.MasterSystem, "Master System (NES buttons)"), (ConsoleSystem.GameGear, "Game Gear (NES buttons)")];
     /// <summary>The console whose buttons the Buttons tab shows.</summary>
     ConsoleSystem ShownConsole => Consoles[Math.Max(0, _console.SelectedIndex)].System;
     /// <summary>The action shown in a row of the Buttons tab (-1: the row is not used by the console shown).</summary>
@@ -79,7 +80,7 @@ public sealed class ControllersForm : Form
     public ControllersForm(Input input, InputMap map, InputConfig config, bool autoDevices, ConsoleSystem console = ConsoleSystem.Nes)
     {
         foreach (var (_, name) in Consoles) _console.Items.Add(name);
-        _console.SelectedIndex = Math.Max(0, Array.FindIndex(Consoles, c => c.System == (RomFiles.IsGameBoy(console) ? ConsoleSystem.Nes : console)));
+        _console.SelectedIndex = Math.Max(0, Array.FindIndex(Consoles, c => c.System == (RomFiles.IsGameBoy(console) ? ConsoleSystem.Nes : console == ConsoleSystem.Sg1000 ? ConsoleSystem.MasterSystem : console)));
         SuspendLayout();
         _input = input;
         _map = map.Clone();

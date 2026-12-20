@@ -146,13 +146,14 @@ public sealed partial class EmulatorHost
         ConsoleSystem running;
         GbModel model;
         byte[]? image, gbaBios;
-        bool spriteLimit, oam, snesPal;
+        bool spriteLimit, oam, snesPal, smsPal, smsJapan, smsFm;
         lock (EmuLock)
         {
             if (!_core.IsLoaded) throw new InvalidOperationException("No game loaded");
             if (Nsf != null) throw new InvalidOperationException("Movies of the NSF player cannot be rendered");
             rom = RomPath; patch = PatchPath; running = _core.System; model = Gb.RequestedModel; image = _gameImage; gbaBios = _gbaBios;
             spriteLimit = Nes.Ppu.RemoveSpriteLimit; oam = Nes.Ppu.EmulateOamCorruption; snesPal = Snes.IsPal;
+            smsPal = Sms.Pal; smsJapan = Sms.Japanese; smsFm = Sms.FmUnit;
         }
         static ConsoleSystem Family(ConsoleSystem s) => RomFiles.IsGameBoy(s) ? ConsoleSystem.GameBoy : s;
         if (Family(running) != Family(movie.System))
@@ -170,6 +171,13 @@ public sealed partial class EmulatorHost
                     var a = new GbaCore.Gba { SampleRate = 48000 };
                     a.Load(image, gbaBios);
                     return a;
+                case ConsoleSystem.Sg1000:
+                case ConsoleSystem.MasterSystem:
+                case ConsoleSystem.GameGear:
+                    // the running console's region and FM unit, as the movie was recorded on
+                    var m = new SmsCore.Sms { SampleRate = 48000, PalOverride = smsPal, JapaneseOverride = smsJapan, FmUnit = smsFm };
+                    m.Load(image, SmsCore.SegaInput.ModelOf(running));
+                    return m;
             }
             var g = new GameBoy { RequestedModel = model, SampleRate = 48000 };
             g.DmgPalette = Gb.DmgPalette;
