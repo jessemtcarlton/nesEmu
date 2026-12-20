@@ -23,6 +23,8 @@ public sealed partial class Snes : ICpuBus
     public const int MaxWidth = 512, MaxHeight = 478;
 
     [NonState] public SnesCartridge? Cart;
+    /// <summary>The cartridge's enhancement chip (null for none); its state is saved with the console's.</summary>
+    public SnesCoprocessor? Coprocessor;
     public readonly Cpu65816 Cpu;
     public readonly SnesPpu Ppu;
     public readonly SnesApu Apu;
@@ -88,6 +90,7 @@ public sealed partial class Snes : ICpuBus
     {
         var cart = SnesCartridge.Parse(rom);
         Cart = cart;
+        Coprocessor = cart.Chip == SnesChip.Dsp ? new SnesDsp1() : null;
         _sram = cart.Sram;
         Pal = RegionOverride ?? cart.Pal;
         _romCrc = Crc32(rom);
@@ -133,6 +136,7 @@ public sealed partial class Snes : ICpuBus
         Array.Clear(_hdmaDo); Array.Clear(_hdmaDone);
         Ppu.Reset();
         Apu.Reset();
+        Coprocessor?.Reset();
         Cpu.IrqLine = false;
         Cpu.Reset();
     }
@@ -361,6 +365,7 @@ public sealed partial class Snes : ICpuBus
             if (a < 0x6000) return _mdr;
         }
         else if ((bank & 0xFE) == 0x7E) return _wram[(int)(addr & 0x1FFFF)];
+        if (Coprocessor != null && Cart!.KindAt(addr) == SnesCartridge.PageChip) return Coprocessor.Read(Cart.ChipRegisterAt(addr), _mdr);
         return Cart!.Read(addr, _mdr);
     }
 
@@ -378,6 +383,7 @@ public sealed partial class Snes : ICpuBus
             if (a < 0x6000) return;
         }
         else if ((bank & 0xFE) == 0x7E) { _wram[(int)(addr & 0x1FFFF)] = v; return; }
+        if (Coprocessor != null && Cart!.KindAt(addr) == SnesCartridge.PageChip) { Coprocessor.Write(Cart.ChipRegisterAt(addr), v); return; }
         Cart!.Write(addr, v);
     }
 

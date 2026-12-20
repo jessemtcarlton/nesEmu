@@ -22,6 +22,8 @@ using NesCore;
 //   NesTest pal60test [palRom] [ntscRom] [--seconds N]             ("Run 50 Hz games at 60 Hz": rates, lock, identity, audio)
 //   NesTest slowdowntest [romDir] [--frames N]                    ("Reduce slowdown": identity when off, lag frames, audio, blocking)
 //   NesTest gbtest [--root <dir with testroms/>] [--only <text>] [--verbose]   (Game Boy core: test ROMs in testroms/gb, states, determinism)
+//   NesTest gbboot [build | shot <dir>] [--verbose] [--original <dmg.bin> <cgb.bin>]   (built-in Game Boy boot programs, GbBootTest.cs)
+//   NesTest sneschips [sweep <dir> <outdir> [--seconds S]]   (Super NES enhancement-chip replacements, SnesChipTest.cs)
 //   NesTest gbframes <rom> [frames] [--model dmg|cgb]; gbshot <rom> <frames> <out.png>   (Game Boy speed, screenshot)
 //   NesTest gbsensortest [--verbose]; gbsensorshot <rom|zip> <script> <outdir> [--model dmg|cgb] [--picture png]   (Game Boy Camera / MBC7 tilt, GbSensorTest.cs)
 //   NesTest scoreboard [--root <dir with testroms/>] [--mesen <Mesen.exe>] [--out md]   (docs/accuracy/scoreboard.md, see Scoreboard.cs)
@@ -124,6 +126,8 @@ return args.Length == 0 ? Usage() : args[0] switch
     "nsftest" => NsfTest.Run(args),
     "nsfprobe" => NsfTest.Probe(args),
     "gbtest" => GbTest.Run(args),
+    "gbboot" => GbBootTest.Run(args),
+    "sneschips" => SnesChipTest.Run(args),
     "gbframes" => GbTest.Frames(args),
     "gbshot" => GbTest.Shot(args),
     "gbsensortest" => GbSensorTest.Run(args),

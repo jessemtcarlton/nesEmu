@@ -5,7 +5,8 @@ namespace SnesCore;
 /// <summary>How the cartridge's ROM is wired into the 24-bit address space.</summary>
 public enum SnesMapping : byte { LoRom, HiRom, ExHiRom }
 
-/// <summary>Enhancement chips found in cartridges. Only <see cref="None"/> is emulated in this stage; the rest are reported.</summary>
+/// <summary>Enhancement chips found in cartridges. <see cref="None"/> and <see cref="Dsp"/> (the DSP-1, by BeamRacer's own
+/// high-level replacement of its firmware, <see cref="SnesDsp1"/>) run; the rest are reported.</summary>
 public enum SnesChip : byte
 {
     None, Dsp, SuperFx, Obc1, Sa1, Sdd1, Srtc, Spc7110, St010, St018, Cx4, SuperGameBoy, Satellaview, SufamiTurbo, Other,
@@ -14,7 +15,7 @@ public enum SnesChip : byte
 /// <summary>Thrown by <see cref="SnesCartridge.Parse"/> for a game that needs an enhancement chip this core does not emulate.</summary>
 public sealed class SnesUnsupportedChipException(SnesChip chip, string message) : NotSupportedException(message)
 {
-    public SnesChip Chip { get; } = chip;
+    public SnesChip Chip { get; private set; } = chip;
 }
 
 /// <summary>
@@ -24,8 +25,8 @@ public sealed class SnesUnsupportedChipException(SnesChip chip, string message) 
 /// </summary>
 public sealed class SnesCartridge
 {
-    /// <summary>Page kinds of the cartridge map.</summary>
-    public const byte PageNone = 0, PageRom = 1, PageSram = 2;
+    /// <summary>Page kinds of the cartridge map (<see cref="PageChip"/>: the enhancement chip's registers).</summary>
+    public const byte PageNone = 0, PageRom = 1, PageSram = 2, PageChip = 3;
 
     public byte[] Rom { get; }
     /// <summary>Cartridge RAM (battery backed when <see cref="HasBattery"/>); empty when the board has none.</summary>
@@ -38,7 +39,7 @@ public sealed class SnesCartridge
     /// <summary>The header's country code says a 50 Hz console.</summary>
     public bool Pal { get; }
     public byte Country { get; }
-    public SnesChip Chip { get; }
+    public SnesChip Chip { get; private set; }
     /// <summary>Offset of the internal header in the ROM (0x7FC0, 0xFFC0 or 0x40FFC0).</summary>
     public int HeaderOffset { get; }
 
@@ -109,10 +110,52 @@ public sealed class SnesCartridge
         int sram = (chipset & 0x0F) is 0x01 or 0x02 || hasCoprocessor ? ramKb * 1024 : 0;
         var cart = new SnesCartridge(rom, bestMap, best, sram, battery);
         var chip = cart.Title.StartsWith("ADD-ON BASE CASSETE", StringComparison.Ordinal) ? SnesChip.SufamiTurbo : DetectChip(rom, best);
-        if (chip != SnesChip.None)
+        if (chip == SnesChip.Dsp && OtherDsp(cart.Title) is { } other)
+            throw new SnesUnsupportedChipException(chip, $"\"{cart.Title}\" needs the {other} math coprocessor, which this Super NES core does not emulate yet");
+        if (chip is not (SnesChip.None or SnesChip.Dsp))
             throw new SnesUnsupportedChipException(chip, $"\"{cart.Title}\" needs the {ChipName(chip)}, which this Super NES core does not emulate yet");
+        if (chip == SnesChip.Dsp) cart.MapDsp();
         return cart;
     }
+
+    /// <summary>The DSP-n games that use a DSP-2, DSP-3 or DSP-4 (one game each, fullsnes "List of Games using that chips"; the
+    /// header does not tell them from DSP-1 games): the chip's name, or null for a DSP-1 game.</summary>
+    static string? OtherDsp(string title)
+    {
+        string t = title.ToUpperInvariant();
+        if (t.Contains("DUNGEON MASTER", StringComparison.Ordinal)) return "DSP-2";
+        if (t.StartsWith("SD", StringComparison.Ordinal) && t.TrimEnd().EndsWith("GX", StringComparison.Ordinal)) return "DSP-3"; // "SD" katakana "GX"
+        if (t.Contains("TOP GEAR 3000", StringComparison.Ordinal) || t.Contains("TG3000", StringComparison.Ordinal)) return "DSP-4";
+        return null;
+    }
+
+    /// <summary>The DSP-n's data (DR) and status (SR) registers (fullsnes "DSP Mapping", SNES Development Manual book II
+    /// 3-1-4/5): LoROM up to 1 MiB: banks 30-3F, DR at 8000-BFFF, SR at C000-FFFF; larger LoROM: banks 60-6F, DR 0000-3FFF, SR
+    /// 4000-7FFF; HiROM: banks 00-1F (00-0F and 20-2F on boards with RAM), DR 6000-6FFF, SR 7000-7FFF; all mirrored at banks 80
+    /// and up. The page base is 0 for DR and 1 for SR.</summary>
+    void MapDsp()
+    {
+        Chip = SnesChip.Dsp;
+        void Map(int bankFrom, int bankTo, int drFrom, int drTo, int srFrom, int srTo)
+        {
+            foreach (int hi in new[] { 0x00, 0x80 })
+            {
+                SetPages(hi + bankFrom, hi + bankTo, drFrom, drTo, PageChip, (_, _) => 0);
+                SetPages(hi + bankFrom, hi + bankTo, srFrom, srTo, PageChip, (_, _) => 1);
+            }
+        }
+        if (Mapping != SnesMapping.LoRom && Sram.Length > 0)
+        {
+            Map(0x00, 0x0F, 0x6000, 0x7000, 0x7000, 0x8000); // boards with RAM: 00-0F and 20-2F, the RAM in 30-3F
+            Map(0x20, 0x2F, 0x6000, 0x7000, 0x7000, 0x8000);
+        }
+        else if (Mapping != SnesMapping.LoRom) Map(0x00, 0x1F, 0x6000, 0x7000, 0x7000, 0x8000);
+        else if (Rom.Length > 0x100000) Map(0x60, 0x6F, 0x0000, 0x4000, 0x4000, 0x8000);
+        else Map(0x30, 0x3F, 0x8000, 0xC000, 0xC000, 0x10000);
+    }
+
+    /// <summary>For a <see cref="PageChip"/> address: 0 for the chip's data register, 1 for its status register.</summary>
+    public int ChipRegisterAt(uint address) => _pageBase[address >> 12];
 
     /// <summary>Diagnostics: the score of each header location of a ROM image (copier header removed first).</summary>
     public static string DescribeHeaders(byte[] file)

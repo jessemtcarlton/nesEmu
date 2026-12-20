@@ -131,9 +131,12 @@ on-screen pad shows an X / Y / A / B diamond and L / R pills for the Super NES, 
 `InputRouter.System`), split into the core's `InputFrame` bytes by the host.
 
 **BIOS and options.** The GBA runs a built-in clean-room BIOS unless the user's `gba_bios.bin` (16 KB) is chosen (Auto / Built-in /
-Original; found next to the game, in the BIOS folder, or imported on Android); the Super NES region is Auto / NTSC / PAL. Games
-that need an enhancement chip the core lacks (Super FX, SA-1, DSP-n, ...) or an unsupported GBA cartridge stop with a message
-naming it instead of a black screen.
+Original; found next to the game, in the BIOS folder, or imported on Android); the Super NES region is Auto / NTSC / PAL. Game Boy
+games start directly, through BeamRacer's own boot programs (`GbBootRoms`, an intro setting) or through the user's original
+boot ROM. The Super NES DSP-1 runs as a high-level replacement of its firmware (`SnesDsp1`, a `SnesCoprocessor` the console
+reaches through the cartridge map's chip pages and saves with its state). Games that need an enhancement chip the core lacks
+(Super FX, SA-1, Cx4, DSP-2/3/4, ST01x, ...) or an unsupported GBA cartridge stop with a message naming it instead of a black
+screen.
 
 Netplay sends the system in Hello (protocol 7; protocol 9 added the Super NES and GBA, and a version mismatch tells the older
 side to update; both sides build a Super NES image as the apps run it, `RomImage.Prepare`) and the host refuses a peer on another system or model. Protocol 8 adds the game
