@@ -89,7 +89,7 @@ static partial class LuaTest
             Check(r.Out.Contains("canvas-ok") && cs.Length == 1 && CountColor(cs[0].Snapshot(), Cyan) > 20, "inputdisplay: drawn on a canvas " + (r.Lua.LastError ?? ""));
         }
 
-        // ---- input.layout() for every system, and drawing another system's controller
+        // ---- input.layout() for every system (devices: the NES light gun, paddle, mat and mic; the Game Boy tilt), and drawing another system's controller
         foreach (var (core, id, buttons, ports) in new (NesCore.Systems.IConsoleCore Core, string Id, string Buttons, int Ports)[]
                  {
                      (new Nes(), "nes", "A,B,Select,Start,Up,Down,Left,Right", 4), (new GameBoy(), "gb", "A,B,Select,Start,Up,Down,Left,Right", 1),
@@ -106,7 +106,7 @@ static partial class LuaTest
                 local w = inputdisplay.draw(0, 0, 1, { A = true })
                 print('drawn:' .. w)
                 print('text:' .. inputdisplay.text(1, { A = true }))");
-            Check(r.Lua.LastError == null && r.Out.Contains($"layout:{id}:{buttons}:{ports}:{(id == "nes" ? 4 : 0)}") && r.Out.Any(o => o.StartsWith("drawn:", StringComparison.Ordinal)),
+            Check(r.Lua.LastError == null && r.Out.Contains($"layout:{id}:{buttons}:{ports}:{(id == "nes" ? 4 : id == "gb" ? 1 : 0)}") && r.Out.Any(o => o.StartsWith("drawn:", StringComparison.Ordinal)),
                 $"input.layout(): {id} " + (r.Lua.LastError ?? string.Join("|", r.Out)));
             if (id == "snes") Check(r.Out.Contains("text:P1 .... . . . A . . ... .."), "inputdisplay.text: Super NES order " + string.Join("|", r.Out));
         }
