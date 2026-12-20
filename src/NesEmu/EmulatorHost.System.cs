@@ -68,7 +68,9 @@ public sealed partial class EmulatorHost
         if (NesActive) return p;
         var q = p;
         q.BakeTurbo(Gb.FrameCount);
-        return new PortInput { Pad1 = q.Pad1, Flags = q.Flags };
+        var frame = new PortInput { Pad1 = q.Pad1, Flags = q.Flags }.ToFrame();
+        AddTilt(ref frame); // MBC7: the accelerometer travels in bytes 1-4 (EmulatorHost.Sensors.cs)
+        return PortInput.FromFrame(frame);
     }
 
     /// <summary>Applies a frame of input to the running core (EmuLock).</summary>
@@ -116,6 +118,8 @@ public sealed partial class EmulatorHost
             Gb.RequestedModel = model;
             Gb.SampleRate = Nes.Apu.SampleRate;
             Gb.Load(file.Image, boot); // throws for a ROM it cannot run, before anything else changes
+            ReleaseCamera();
+            AttachSensors(); // camera picture source (EmulatorHost.Sensors.cs)
             if (NesActive) LeaveNes();
             _core = Gb;
             _gbImage = file.Image;
@@ -146,6 +150,7 @@ public sealed partial class EmulatorHost
     /// <summary>A NES game replaces a Game Boy game (EmuLock, before the cartridge goes in).</summary>
     void LeaveGameBoy()
     {
+        ReleaseCamera();
         _core = Nes;
         _gbImage = null; _gbSaved = null;
     }

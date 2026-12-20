@@ -93,6 +93,8 @@ public sealed class Settings
     /// game directly, as after the boot ROM.</summary>
     public string GameBoyBootRom { get; set; } = "";
     public string GameBoyColorBootRom { get; set; } = "";
+    /// <summary>Camera and tilt cartridges (Game Boy Camera, MBC7).</summary>
+    public GbSensorSettings GameBoySensors { get; set; } = new();
 
     /// <summary>Lua scripting: recent script files, auto-reload on change, burn the overlay into screenshots.</summary>
     public List<string> LuaRecent { get; set; } = new();
