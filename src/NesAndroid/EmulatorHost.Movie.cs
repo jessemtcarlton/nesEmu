@@ -94,6 +94,8 @@ public sealed unsafe partial class EmulatorHost
     /// <summary><paramref name="delay"/> -1 = auto; <paramref name="rollback"/> 0 = delay-based lockstep, else the rollback window; 2-4 <paramref name="players"/>.</summary>
     /// <summary>Hosts a session; <paramref name="speed"/> is the session speed percent (50-300), with this side's PAL-at-60-Hz choice.</summary>
     public Task StartNetplayHostAsync(int port, int delay, int rollback, int players, string playerName, Action<string> status, CancellationToken ct, int speed = 100) => NetplayStarter.HostAsync(this, port, delay, rollback, players, playerName, status, speed, ct);
+    /// <summary>Host: the session while its lobby is open (players waiting, <see cref="NetplaySession.TurnAwayWaiting"/>), else null.</summary>
+    public NetplaySession? NetplayLobby { get; internal set; }
     /// <summary>Joins a session; with <paramref name="provider"/> the host's game is found in the library (or received) and loaded.</summary>
     public Task StartNetplayJoinAsync(string address, string playerName, Action<string> status, CancellationToken ct, NesCore.NetplayContent.INetplayGameProvider? provider = null) =>
         NetplayStarter.JoinAsync(this, address, playerName, status, provider, ct);
@@ -148,12 +150,12 @@ static class NetplayStarter
         {
             t = new UdpTransport(port);
             var tr = t;
-            var opt = new NetplayOptions { Delay = delay, MaxRollback = rollback, Players = players, RomName = h.EphemeralName ?? h.RomName ?? "", PlayerName = playerName, SpeedPercent = speed, Pal60 = h.Pal60, Hardcore = h.Hardcore, Game = h.CreateHostGame() };
+            var opt = new NetplayOptions { Delay = delay, MaxRollback = rollback, Players = players, RomName = h.EphemeralName ?? h.RomName ?? "", PlayerName = playerName, SpeedPercent = speed, Pal60 = h.Pal60, Hardcore = h.Hardcore, Game = h.CreateHostGame(), Created = s => h.NetplayLobby = s };
             var ses = await Task.Run(() => NetplaySession.Host(tr, h.Core, h.EmuLock, opt, s => status(s + (s.StartsWith("Waiting", StringComparison.Ordinal) ? $" (UDP port {tr.Port})" : "")), ct), ct);
             h.AttachNetplay(ses);
         }
         catch { t?.Dispose(); throw; }
-        finally { h.NetHold = false; }
+        finally { h.NetHold = false; h.NetplayLobby = null; }
     }
 
     public static async Task JoinAsync(EmulatorHost h, string address, string playerName, Action<string> status, NesCore.NetplayContent.INetplayGameProvider? provider, CancellationToken ct)

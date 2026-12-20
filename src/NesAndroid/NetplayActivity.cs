@@ -29,7 +29,8 @@ public class NetplayActivity : Activity
     bool _destroyed;
     EditText _addr = null!, _port = null!;
     TextView _status = null!, _info = null!;
-    Button _hostBtn = null!, _joinBtn = null!, _delayBtn = null!, _modeBtn = null!, _playersBtn = null!, _speedBtn = null!, _go = null!, _disc = null!;
+    Button _hostBtn = null!, _joinBtn = null!, _delayBtn = null!, _modeBtn = null!, _playersBtn = null!, _speedBtn = null!, _go = null!, _disc = null!, _turnAway = null!;
+    string _said = "";
     CancellationTokenSource? _cts;
 
     protected override void OnCreate(Bundle? savedInstanceState)
@@ -100,6 +101,10 @@ public class NetplayActivity : Activity
         _go = UiUtil.Btn(this, "Start");
         _go.Click += (_, _) => Go();
         root.AddView(_go, new LinearLayout.LayoutParams(-1, -2) { TopMargin = p4 });
+        // host lobby: players who joined but are not ready yet can be turned away (their place is freed)
+        _turnAway = UiUtil.Btn(this, "Turn away waiting players");
+        _turnAway.Click += (_, _) => { DebugHub.Host?.NetplayLobby?.TurnAwayWaiting(); Refresh(); };
+        root.AddView(_turnAway, new LinearLayout.LayoutParams(-1, -2) { TopMargin = p4 });
         _disc = UiUtil.Btn(this, "Disconnect");
         _disc.Click += (_, _) => { DebugHub.Host?.DisconnectNetplay(); Refresh(); };
         root.AddView(_disc, new LinearLayout.LayoutParams(-1, -2) { TopMargin = p4 });
@@ -115,7 +120,7 @@ public class NetplayActivity : Activity
     void Tick()
     {
         if (_destroyed) return;
-        if (DebugHub.Host?.Netplay != null) Refresh(); // live statistics
+        if (DebugHub.Host?.Netplay != null || DebugHub.Host?.NetplayLobby != null) Refresh(); // live statistics, players waiting
         _tick.PostDelayed(Tick, 500);
     }
 
@@ -144,6 +149,9 @@ public class NetplayActivity : Activity
         _go.Text = _busy ? "Cancel" : _host ? "Host game" : "Join game";
         _go.Enabled = !connected && (_busy || !_host || (h?.IsLoaded ?? false)); // a joiner gets the host's game loaded
         _disc.Visibility = connected ? ViewStates.Visible : ViewStates.Gone;
+        var waiting = h?.NetplayLobby?.LobbyPlayers;
+        _turnAway.Visibility = waiting is { Count: > 0 } && !connected ? ViewStates.Visible : ViewStates.Gone;
+        if (!connected && _busy && _said.Length > 0) _status.Text = _said + (waiting is { Count: > 0 } ? "\n" + string.Join("\n", waiting) : "");
         if (connected) _status.Text = $"Connected: player {np!.PlayerIndex + 1} of {np.PlayerCount} vs {np.PeerName}\n" +
             $"ping {np.RttMs:0} ms, input delay {np.Delay}, speed {np.SpeedPercent}%{(np.Pal60 && h!.Nes.Region != NesCore.Region.Ntsc ? " (PAL at 60 Hz)" : "")}\n" +
             (np.MaxRollback > 0 ? $"rollback {np.RecentRollbackFrames:0.0} frames now, deepest {np.MaxRollbackFramesSeen}/{np.MaxRollback}, {np.AvgRollbackMs:0.0} ms avg\n" : "delay-based lockstep\n") +
@@ -184,7 +192,7 @@ public class NetplayActivity : Activity
         bool host = _host; int delay = _delay, players = _players, speed = _speed;
         int window = _mode switch { 0 => NetplaySession.DefaultMaxRollback, 1 => NetplaySession.MaxRollbackLimit, _ => 0 };
         Refresh();
-        void Say(string s) => RunOnUiThread(() => _status.Text = s);
+        void Say(string s) => RunOnUiThread(() => { _said = s; _status.Text = s; Refresh(); });
         // sockets and the handshake never run on the UI thread
         Task.Run(async () =>
         {
@@ -192,7 +200,7 @@ public class NetplayActivity : Activity
             {
                 if (host) await h.StartNetplayHostAsync(port, delay, window, players, "Android", Say, ct, speed);
                 else await h.StartNetplayJoinAsync(addr, "Android", Say, ct, new NetplayJoinProvider(this, h));
-                RunOnUiThread(() => { _busy = false; Finish(); });
+                RunOnUiThread(() => { _busy = false; _said = ""; Finish(); });
             }
             catch (System.OperationCanceledException) { RunOnUiThread(() => { _busy = false; Say("Cancelled"); Refresh(); }); }
             catch (Exception ex) { RunOnUiThread(() => { _busy = false; Say(ex.Message); Refresh(); }); }

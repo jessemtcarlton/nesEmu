@@ -101,7 +101,7 @@ public sealed partial class EmulatorHost
     /// <paramref name="speed"/>: the session speed percent (50-300), with this side's "Run 50 Hz games at 60 Hz" choice;
     /// <paramref name="game"/>: the game announced to joiners (<see cref="CreateHostGame"/>; null = from the cartridge image).</summary>
     public async Task StartNetplayHostAsync(int port, int delay, int rollback, int players, string playerName, Action<string> status, CancellationToken ct, int speed = 100,
-        NesCore.NetplayContent.NetplayHostGame? game = null)
+        NesCore.NetplayContent.NetplayHostGame? game = null, Action<NetplaySession>? lobby = null)
     {
         if (!_core.IsLoaded) throw new NetplayException("Load a ROM first");
         if (Netplay != null) throw new NetplayException("Already in a netplay session");
@@ -111,7 +111,7 @@ public sealed partial class EmulatorHost
         try
         {
             t = new UdpTransport(port);
-            var opt = new NetplayOptions { Delay = delay, MaxRollback = rollback, Players = players, RomName = RomPath != null ? RomName : EphemeralName ?? "", PlayerName = playerName, SpeedPercent = speed, Pal60 = Pal60, Hardcore = Hardcore, Game = game };
+            var opt = new NetplayOptions { Delay = delay, MaxRollback = rollback, Players = players, RomName = RomPath != null ? RomName : EphemeralName ?? "", PlayerName = playerName, SpeedPercent = speed, Pal60 = Pal60, Hardcore = Hardcore, Game = game, Created = lobby };
             var tr = t;
             var ses = await Task.Run(() => NetplaySession.Host(tr, _core, EmuLock, opt, s => status(s + (s.StartsWith("Waiting", StringComparison.Ordinal) ? $" (UDP port {tr.Port})" : "")), ct), ct);
             AttachNetplay(ses);
