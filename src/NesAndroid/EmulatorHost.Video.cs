@@ -40,6 +40,7 @@ public sealed partial class EmulatorHost
             fps = VideoTiming.ExactFrameRate(_core);
             rate = _core.SampleRate;
             (w, h) = FrameSource;
+            display = display.ForSource(w, h, _core.System); // the running system's frame (a handheld for the Game Boy)
             name = $"{SaveBase ?? "BeamRacer"}_{DateTime.Now:yyyyMMdd_HHmmss}.mp4";
         }
         var sink = new VideoSink(ctx, name);

@@ -1,12 +1,23 @@
 using System.Globalization;
+using NesCore.Systems;
 
 namespace NesCore.Display;
 
 public enum AspectMode { Square = 0, Ntsc87 = 1, Stretch43 = 2 }
 /// <summary>Picture filter. SharpBilinear (integer prescale + bilinear) is drawn by the GPU renderers; CPU paths approximate it.</summary>
 public enum FilterMode { Nearest = 0, Smooth = 1, Scanlines = 2, Crt = 3, Ntsc = 4, SharpBilinear = 5 }
-/// <summary>Retro TV set drawn around the picture, with any filter (see <see cref="TvFrame"/>).</summary>
-public enum TvFrameStyle { None = 0, WoodConsole = 1, SilverPortable = 2, BlackTv = 3, Arcade = 4 }
+/// <summary>
+/// Retro TV set (or handheld console) drawn around the picture, with any filter (see <see cref="TvFrame"/>). The handhelds
+/// (5..7) are our own designs that evoke the portable consoles of the late 80s to early 2000s; see TvFrame.Handheld.cs.
+/// </summary>
+public enum TvFrameStyle { None = 0, WoodConsole = 1, SilverPortable = 2, BlackTv = 3, Arcade = 4, HandheldBrick = 5, HandheldPocket = 6, HandheldWide = 7 }
+/// <summary>
+/// The frame around a handheld system's game (Game Boy, Color, Advance): Auto is the handheld that matches the system
+/// (<see cref="SystemFrames.For"/>), SameAsTv follows <see cref="DisplayOptions.TvFrame"/> as a home console does.
+/// </summary>
+public enum HandheldFrameChoice { Auto = 0, None = 1, SameAsTv = 2, Brick = 3, Pocket = 4, Wide = 5 }
+/// <summary>Plastic of the pocket and wide handheld frames (the grey brick keeps its grey). The clear ones show the insides.</summary>
+public enum HandheldShell { Indigo = 0, Red = 1, SeaBlue = 2, Yellow = 3, Lime = 4, ClearPurple = 5, ClearSmoke = 6 }
 /// <summary>
 /// Phosphor mask of the CRT filter. A TV frame picks the one its set would have had (<see cref="DisplayGeometry.CrtMaskOf"/>);
 /// without a frame it is the aperture grille. The values are the shader's mask parameter.
@@ -58,6 +69,13 @@ public sealed class DisplayOptions
     /// curvature a quarter. With <see cref="Rotation"/> a quarter turn too, a tate game looks as on a vertical arcade monitor:
     /// one scanline per emulated line, running along the picture's long side.</summary>
     public TubeOrientation Tube { get; set; } = TubeOrientation.Horizontal;
+    /// <summary>The frame around handheld systems' games (<see cref="SystemFrames.For"/>; home consoles use <see cref="TvFrame"/>).</summary>
+    public HandheldFrameChoice HandheldFrame { get; set; } = HandheldFrameChoice.Auto;
+    /// <summary>Colour of the pocket and wide handheld frames' plastic.</summary>
+    public HandheldShell HandheldShell { get; set; } = HandheldShell.Indigo;
+    /// <summary>Handheld frames: a backlit colour LCD (brighter, finer grid) instead of the unlit reflective one. The grey brick's
+    /// screen is always the unlit reflective kind.</summary>
+    public bool HandheldBacklight { get; set; }
     /// <summary>Shades of monochrome Game Boy games (on the original Game Boy model; Color games and the Color's compatibility
     /// mode have their own colours).</summary>
     public GameBoyPalette GameBoyPalette { get; set; } = GameBoyPalette.Greyscale;
@@ -69,30 +87,58 @@ public sealed class DisplayOptions
     public const int MaxCrop = 16;
 
     /// <summary>
-    /// Size of the console's picture (not a setting: the host's <see cref="ForSource"/> sets it). Every frame buffer the renderers
+    /// Size of the console's picture (not a setting: the host's <see cref="ForSource(int, int, ConsoleSystem)"/> sets it). Every frame buffer the renderers
     /// get is 256x240 with rows of 256 pixels; a smaller console picture (the Game Boy's 160x144) sits in its top-left corner, so
     /// the crop rectangle (<see cref="CropLeft"/>, <see cref="CroppedWidth"/>...) is what tells a renderer which part to show.
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore] public int SourceWidth { get; set; } = Ppu.Width;
     [System.Text.Json.Serialization.JsonIgnore] public int SourceHeight { get; set; } = Ppu.Height;
+    /// <summary>The console whose picture this is (not a setting: <see cref="ForSource(int, int, ConsoleSystem)"/> sets it): picks
+    /// the frame (<see cref="SystemFrames.For"/>).</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public ConsoleSystem System { get; set; } = ConsoleSystem.Nes;
     /// <summary>The picture is the NES's 256x240 (NES-only parts apply: crop, 8:7 pixels, NTSC composite filter).</summary>
     public bool NesSource => SourceWidth == Ppu.Width && SourceHeight == Ppu.Height;
 
     /// <summary>
-    /// These options for a console picture of <paramref name="width"/> x <paramref name="height"/> (top-left of the 256x240 frame).
-    /// The NES size returns this instance. Another size gets a copy without crop, with square pixels instead of the NES's 8:7 or
-    /// its 4:3 TV stretch (a Game Boy's LCD is 10:9), and the nearest filter instead of the NES composite one (it decodes NES
-    /// palette indices).
+    /// These options for a console picture of <paramref name="width"/> x <paramref name="height"/> (top-left of the 256x240 frame),
+    /// the system guessed from the size when it changed (160x144 Game Boy, 240x160 Game Boy Advance, else the NES); hosts that
+    /// know the running system call <see cref="ForSource(int, int, ConsoleSystem)"/>.
     /// </summary>
-    public DisplayOptions ForSource(int width, int height)
+    public DisplayOptions ForSource(int width, int height) =>
+        ForSource(width, height, width == SourceWidth && height == SourceHeight ? System : SystemFrames.GuessSystem(width, height));
+
+    /// <summary>
+    /// These options for <paramref name="system"/>'s picture of <paramref name="width"/> x <paramref name="height"/> (top-left of
+    /// the 256x240 frame). The NES's own options return this instance. Another size gets a copy without crop, with square pixels
+    /// instead of the NES's 8:7 or its 4:3 TV stretch (a Game Boy's LCD is 10:9), and the nearest filter instead of the NES
+    /// composite one (it decodes NES palette indices). Under a handheld frame the LCD replaces the tube: the Scanlines, CRT and
+    /// NTSC filters draw as Nearest (the frame lays the LCD's pixel grid over the picture instead).
+    /// </summary>
+    public DisplayOptions ForSource(int width, int height, ConsoleSystem system)
     {
-        if (width == Ppu.Width && height == Ppu.Height && NesSource) return this;
+        width = Math.Clamp(width, 1, Ppu.Width); height = Math.Clamp(height, 1, Ppu.Height);
+        bool nes = width == Ppu.Width && height == Ppu.Height;
+        if (nes && NesSource && System == system && !LcdReplacesFilter(this)) return this;
         var o = Clone();
-        o.SourceWidth = Math.Clamp(width, 1, Ppu.Width); o.SourceHeight = Math.Clamp(height, 1, Ppu.Height);
-        if (o.NesSource) return o;
-        o.CropTop = o.CropBottom = o.CropLeft = o.CropRight = 0;
-        o.Aspect = AspectMode.Square;
-        if (o.Filter == FilterMode.Ntsc) o.Filter = FilterMode.Nearest;
+        o.SourceWidth = width; o.SourceHeight = height; o.System = system;
+        if (!nes)
+        {
+            o.CropTop = o.CropBottom = o.CropLeft = o.CropRight = 0;
+            o.Aspect = AspectMode.Square;
+            if (o.Filter == FilterMode.Ntsc) o.Filter = FilterMode.Nearest;
+        }
+        if (LcdReplacesFilter(o)) o.Filter = FilterMode.Nearest;
+        return o;
+    }
+
+    static bool LcdReplacesFilter(DisplayOptions o) =>
+        Display.TvFrame.IsHandheld(o.ActiveTvFrame) && o.Filter is FilterMode.Scanlines or FilterMode.Crt or FilterMode.Ntsc;
+
+    /// <summary>A copy that draws no frame at all (TV or handheld): captures of the picture alone, recordings of the console's pixels.</summary>
+    public DisplayOptions WithoutFrame()
+    {
+        var o = Clone();
+        o.TvFrame = TvFrameStyle.None; o.HandheldFrame = HandheldFrameChoice.None;
         return o;
     }
 
@@ -104,6 +150,8 @@ public sealed class DisplayOptions
         Aspect = Enum.IsDefined(Aspect) ? Aspect : AspectMode.Square;
         Filter = Enum.IsDefined(Filter) ? Filter : FilterMode.Nearest;
         TvFrame = Enum.IsDefined(TvFrame) ? TvFrame : TvFrameStyle.None;
+        HandheldFrame = Enum.IsDefined(HandheldFrame) ? HandheldFrame : HandheldFrameChoice.Auto;
+        HandheldShell = Enum.IsDefined(HandheldShell) ? HandheldShell : HandheldShell.Indigo;
         CrtMaskType = Enum.IsDefined(CrtMaskType) ? CrtMaskType : CrtMaskChoice.Auto;
         GameBoyPalette = Enum.IsDefined(GameBoyPalette) ? GameBoyPalette : GameBoyPalette.Greyscale;
         Rotation = Enum.IsDefined(Rotation) ? Rotation : PictureRotation.None;
@@ -130,12 +178,12 @@ public sealed class DisplayOptions
     /// <summary>The scanlines run down the screen: a vertical tube under a filter that draws scanlines (Scanlines, CRT).</summary>
     public bool VerticalScan => Tube == TubeOrientation.Vertical && Filter is FilterMode.Scanlines or FilterMode.Crt;
 
-    /// <summary>The TV frame drawn: <see cref="TvFrame"/>, whatever the filter (renderers ask this one).</summary>
-    public TvFrameStyle ActiveTvFrame => TvFrame;
+    /// <summary>The frame drawn for the running system (<see cref="SystemFrames.For"/>), whatever the filter (renderers ask this one).</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public TvFrameStyle ActiveTvFrame => SystemFrames.For(this, System);
 
     /// <summary>Compact "key=value;..." form (Android SharedPreferences).</summary>
     public string Serialize() => string.Create(CultureInfo.InvariantCulture,
-        $"a={(int)Aspect};i={(IntegerScaling ? 1 : 0)};f={(int)Filter};s={ScanlineStrength};t={CropTop};b={CropBottom};l={CropLeft};r={CropRight};m={(NtscMergeFields ? 1 : 0)};c={(CrtCurvature ? 1 : 0)};v={(int)TvFrame};g={(TvGlass ? 1 : 0)};cb={CrtBloom};cm={CrtMaskStrength};ct={(int)CrtMaskType};gp={(int)GameBoyPalette};ro={(int)Rotation};tu={(int)Tube}");
+        $"a={(int)Aspect};i={(IntegerScaling ? 1 : 0)};f={(int)Filter};s={ScanlineStrength};t={CropTop};b={CropBottom};l={CropLeft};r={CropRight};m={(NtscMergeFields ? 1 : 0)};c={(CrtCurvature ? 1 : 0)};v={(int)TvFrame};g={(TvGlass ? 1 : 0)};cb={CrtBloom};cm={CrtMaskStrength};ct={(int)CrtMaskType};gp={(int)GameBoyPalette};ro={(int)Rotation};tu={(int)Tube};hf={(int)HandheldFrame};hs={(int)HandheldShell};hl={(HandheldBacklight ? 1 : 0)}");
 
     public static DisplayOptions Parse(string? s, DisplayOptions defaults)
     {
@@ -165,6 +213,9 @@ public sealed class DisplayOptions
                 case "gp": o.GameBoyPalette = (GameBoyPalette)v; break;
                 case "ro": o.Rotation = (PictureRotation)v; break;
                 case "tu": o.Tube = (TubeOrientation)v; break;
+                case "hf": o.HandheldFrame = (HandheldFrameChoice)v; break;
+                case "hs": o.HandheldShell = (HandheldShell)v; break;
+                case "hl": o.HandheldBacklight = v != 0; break;
             }
         }
         return o.Normalize();

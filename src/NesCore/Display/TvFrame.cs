@@ -10,7 +10,11 @@ namespace NesCore.Display;
 public static partial class TvFrame
 {
     /// <summary>Menu names, indexed by <see cref="TvFrameStyle"/>.</summary>
-    public static readonly string[] Names = ["None", "70s wood console", "80s silver portable", "90s black TV", "Arcade cabinet"];
+    public static readonly string[] Names = ["None", "70s wood console", "80s silver portable", "90s black TV", "Arcade cabinet",
+                                             "Grey brick handheld", "Pocket colour handheld", "Wide handheld"];
+
+    /// <summary>A handheld console (an LCD in a hand-held case) rather than a TV set: TvFrame.Handheld.cs.</summary>
+    public static bool IsHandheld(TvFrameStyle s) => s is TvFrameStyle.HandheldBrick or TvFrameStyle.HandheldPocket or TvFrameStyle.HandheldWide;
 
     /// <summary>Display name of a style.</summary>
     public static string Name(TvFrameStyle s) => (int)s >= 0 && (int)s < Names.Length ? Names[(int)s] : Names[0];
@@ -44,6 +48,8 @@ public static partial class TvFrame
     public static TvFrameLayout Layout(TvFrameStyle s, DisplayOptions o, int viewW, int viewH)
     {
         if (s == TvFrameStyle.None || !Enum.IsDefined(s) || viewW < 64 || viewH < 64) return default;
+        ArgumentNullException.ThrowIfNull(o);
+        if (IsHandheld(s)) return HandheldLayout(s, o, viewW, viewH);
         var g = GeomOf(s);
         double a = DisplayGeometry.DisplayAspect(o), t = g.Tube;
         // per unit of picture height: opening (a + 2t) x (1 + 2t), body around it
@@ -75,6 +81,7 @@ public static partial class TvFrame
     public static (int W, int H) ViewSizeFor(TvFrameStyle s, int picW, int picH)
     {
         if (s == TvFrameStyle.None || !Enum.IsDefined(s)) return (picW, picH);
+        if (IsHandheld(s)) return HandheldViewSize(s, picW, picH);
         var g = GeomOf(s);
         int tube = (int)Math.Round(picH * g.Tube);
         double ow = picW + 2 * tube, oh = picH + 2 * tube;
@@ -112,6 +119,7 @@ public static partial class TvFrame
 
     static void Paint(TvFrameStyle s, in TvFrameLayout l, TvPainter p)
     {
+        if (IsHandheld(s)) { PaintHandheld(s, l, p); return; }
         var f = new Frame(l, GeomOf(s).Radius);
         switch (s)
         {

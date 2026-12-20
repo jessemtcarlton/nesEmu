@@ -47,7 +47,7 @@ public sealed class VideoComposer
         align = Math.Clamp(align, 2, 64);
         _displayed = video.Picture == VideoPicture.AsDisplayed;
         var o = display.ForSource(srcW, srcH).Clone();
-        if (!_displayed) { o.Filter = FilterMode.Nearest; o.TvFrame = TvFrameStyle.None; }
+        if (!_displayed) { o = o.WithoutFrame(); o.Filter = FilterMode.Nearest; }
         o.IntegerScaling = true;
         _o = o;
         int scale = Math.Clamp(video.Scale, VideoOptions.MinScale, VideoOptions.MaxScale);
@@ -55,11 +55,12 @@ public sealed class VideoComposer
         int vw = pw, vh = ph;
         IntRect pic = new(0, 0, pw, ph);
         TvFrameLayout layout = default;
-        if (_displayed && o.TvFrame != TvFrameStyle.None)
+        var style = o.ActiveTvFrame;
+        if (_displayed && style != TvFrameStyle.None)
         {
-            (vw, vh) = TvFrame.ViewSizeFor(o.TvFrame, pw, ph);
+            (vw, vh) = TvFrame.ViewSizeFor(style, pw, ph);
             // a flat picture (the CPU filters do not curve it): the opening keeps square corners to match
-            layout = TvFrame.Layout(o.TvFrame, o, vw, vh) with { Warp = 0, VerticalTube = false };
+            layout = TvFrame.Layout(style, o, vw, vh) with { Warp = 0, VerticalTube = false };
             if (layout.Valid) pic = layout.Picture;
             else (vw, vh) = (pw, ph);
         }
@@ -75,7 +76,7 @@ public sealed class VideoComposer
             // painted once at the view's size, placed in the (aligned) output; the body never changes, so it is drawn here once
             // and only the part over the picture is blended again per frame
             var img = new uint[vw * vh];
-            TvFrame.Render(o.TvFrame, layout, img, vw, vh);
+            TvFrame.Render(style, layout, img, vw, vh);
             _tv = new uint[ow * oh];
             for (int y = 0; y < vh && y + dy < oh; y++)
                 Array.Copy(img, y * vw, _tv, (y + dy) * ow + dx, Math.Min(vw, ow - dx));

@@ -108,7 +108,10 @@ life and a `_core` field (`IConsoleCore`) naming the running one (`EmulatorHost.
 netplay, battery saves, achievements, RAM search, pacing) go through `_core`. NES-only code keeps using `Nes` and checks
 `NesActive`; the windows hide NES-only menus while another core runs (desktop `MainForm.GameBoy.cs`, Android
 `MainActivity.Menu.cs`). The picture buffer stays 256x240 (stride 256): a smaller picture sits in its top-left corner and
-`DisplayOptions.ForSource(w, h)` gives the renderers the options for it (no overscan crop, square pixels, no NTSC filter).
+`DisplayOptions.ForSource(w, h, system)` gives the renderers the options for it (no overscan crop, square pixels, no NTSC filter)
+and records the system, from which `SystemFrames.For` picks the frame: the TV frame setting for home consoles, the handheld
+frame setting (Auto = the matching handheld) for the Game Boy, Color and Advance. That one function is where a new system
+gets its frame.
 Netplay sends the system in Hello (protocol 7) and the host refuses a peer on another system or model. Protocol 8 adds the game
 itself (`Netplay.Content.cs`, `NetplayContent/`): the joiner sends Join, the host answers with its game announcement (content
 hash without headers or containers, names, patch, whether it offers the file), and the joiner's app finds, rebuilds or receives

@@ -88,10 +88,27 @@ public class DisplayActivity : Activity
         AddHeader(list, "TV frame (with any filter)");
         AddChoice(list, new[] { "None", "70s wood", "80s silver" }, () => (int)_o.TvFrame, i => _o.TvFrame = (TvFrameStyle)i);
         AddChoice(list, new[] { "90s black", "Arcade" }, () => (int)_o.TvFrame - 3, i => _o.TvFrame = (TvFrameStyle)(i + 3));
+        AddChoice(list, new[] { "Brick handheld", "Pocket", "Wide" }, () => (int)_o.TvFrame - 5, i => _o.TvFrame = (TvFrameStyle)(i + 5));
         var glass = UiUtil.Btn(this, "");
         glass.Click += (_, _) => { _o.TvGlass = !_o.TvGlass; Changed(); };
-        _refresh.Add(() => glass.Text = "TV frame: glass over the picture: " + (_o.TvGlass ? "ON" : "off (pure pixels)"));
+        _refresh.Add(() => glass.Text = "Frame: glass over the picture (reflections, LCD grid): " + (_o.TvGlass ? "ON" : "off (pure pixels)"));
         list.AddView(glass, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _p4 });
+
+        // handheld systems' games have their own frame (NesCore SystemFrames.For): by default the matching handheld
+        AddHeader(list, "Handheld games' frame (Game Boy, Color, Advance)");
+        AddChoice(list, new[] { "Auto", "None", "Same as TV" }, () => (int)_o.HandheldFrame, i => _o.HandheldFrame = (HandheldFrameChoice)i);
+        AddChoice(list, new[] { "Brick", "Pocket", "Wide" }, () => (int)_o.HandheldFrame - 3, i => _o.HandheldFrame = (HandheldFrameChoice)(i + 3));
+        var handNote = UiUtil.Mono(this, 11);
+        handNote.SetTextColor(UiUtil.Dim);
+        handNote.Text = "Auto: the grey brick for Game Boy games, the pocket handheld for Game Boy Color, the wide one for Game Boy Advance. The handheld's LCD replaces the Scanlines and CRT filters; a rotated picture has no handheld frame.";
+        list.AddView(handNote);
+        AddHeader(list, "Handheld shell (pocket and wide)");
+        AddChoice(list, new[] { "Indigo", "Red", "Sea blue", "Yellow" }, () => (int)_o.HandheldShell, i => _o.HandheldShell = (HandheldShell)i);
+        AddChoice(list, new[] { "Lime", "Clear purple", "Clear smoke" }, () => (int)_o.HandheldShell - 4, i => _o.HandheldShell = (HandheldShell)(i + 4));
+        var backlight = UiUtil.Btn(this, "");
+        backlight.Click += (_, _) => { _o.HandheldBacklight = !_o.HandheldBacklight; Changed(); };
+        _refresh.Add(() => backlight.Text = "Handheld: backlit screen: " + (_o.HandheldBacklight ? "ON" : "off (unlit, reflective)"));
+        list.AddView(backlight, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _p4 });
         var merge = UiUtil.Btn(this, "");
         merge.Click += (_, _) => { _o.NtscMergeFields = !_o.NtscMergeFields; Changed(); };
         _refresh.Add(() => merge.Text = "NTSC: blend alternate fields (CRT look): " + (_o.NtscMergeFields ? "ON" : "off"));

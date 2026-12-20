@@ -10,7 +10,7 @@ namespace NesAndroid;
 public sealed unsafe partial class EmulatorHost
 {
     /// <summary>The options as drawn: <see cref="UserDisplay"/> for the running console's picture (the Game Boy's 160x144 has no
-    /// crop, square pixels and no NTSC filter; see <see cref="DisplayOptions.ForSource"/>). Replaced whole, never mutated.</summary>
+    /// crop, square pixels and no NTSC filter; see <see cref="DisplayOptions.ForSource(int, int, NesCore.Systems.ConsoleSystem)"/>). Replaced whole, never mutated.</summary>
     public volatile DisplayOptions Display = DisplayPrefs.Default;
     /// <summary>The user's options (Display settings). Set via <see cref="ApplyDisplay"/>.</summary>
     public DisplayOptions UserDisplay { get; private set; } = DisplayPrefs.Default;
@@ -35,7 +35,7 @@ public sealed unsafe partial class EmulatorHost
     {
         UserDisplay = o;
         var (w, h) = FrameSource;
-        Display = o = o.ForSource(w, h);
+        Display = o = o.ForSource(w, h, RunningSystem); // the system picks the frame (a handheld for the Game Boy)
         // The composite filter needs palette indices; every other filter leaves the PPU on its zero-cost path.
         Nes.Ppu.CaptureIndices = NesActive && (o.Filter == FilterMode.Ntsc || VideoWantsIndices); // a recording of the NTSC filter wants them too (EmulatorHost.Video.cs)
         Gb.DmgPalette = UserDisplay.GameBoyPalette == GameBoyPalette.ClassicGreen ? GbCore.GbPpu.ClassicGreen : GbCore.GbPpu.Greyscale;

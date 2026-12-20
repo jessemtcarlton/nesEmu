@@ -10,7 +10,7 @@ using NesCore.Display;
 /// mapping, and times the generation. With --out it writes previews: each style over a CRT-filtered game frame (the CPU CRT
 /// filter, curved like the GPU shader) - by default Super Mario Bros. from the read-only library, else a test ROM.
 /// </summary>
-static class TvFrameTest
+static partial class TvFrameTest
 {
     static int _fail;
 
@@ -28,13 +28,16 @@ static class TvFrameTest
         string? outDir = oi > 0 && oi + 1 < a.Length ? a[oi + 1] : null;
         uint[]? game = outDir != null ? SampleFrame(ri > 0 ? a[ri + 1] : null, fi > 0 ? int.Parse(a[fi + 1], System.Globalization.CultureInfo.InvariantCulture) : 0) : null;
         if (outDir != null) Directory.CreateDirectory(outDir);
-        var styles = Enum.GetValues<TvFrameStyle>().Where(s => s != TvFrameStyle.None).ToArray();
+        var styles = Enum.GetValues<TvFrameStyle>().Where(s => s != TvFrameStyle.None && !TvFrame.IsHandheld(s)).ToArray();
 
         Console.WriteLine("options:");
         var so = new DisplayOptions { Filter = FilterMode.Crt, TvFrame = TvFrameStyle.Arcade };
         Check(DisplayOptions.Parse(so.Serialize(), new DisplayOptions()).TvFrame == TvFrameStyle.Arcade, "TvFrame survives Serialize/Parse");
         Check(new DisplayOptions().TvFrame == TvFrameStyle.None, "default is no frame");
         Check(new DisplayOptions { TvFrame = (TvFrameStyle)99 }.Normalize().TvFrame == TvFrameStyle.None, "unknown style normalizes to None");
+        Check(TvFrame.Names.Length == Enum.GetValues<TvFrameStyle>().Length && Enum.GetValues<TvFrameStyle>().All(s => TvFrame.Name(s).Length > 0)
+              && SystemFrames.ChoiceNames.Length == Enum.GetValues<HandheldFrameChoice>().Length && SystemFrames.ShellNames.Length == Enum.GetValues<HandheldShell>().Length,
+              "every style, handheld choice and shell has a menu name");
         Check(DisplayOptions.Parse(new DisplayOptions { TvGlass = false }.Serialize(), new DisplayOptions()).TvGlass == false && new DisplayOptions().TvGlass
               && DisplayOptions.Parse("a=1;f=3;v=2", new DisplayOptions()).TvGlass, "glass on by default (also for settings saved before it), off survives Serialize/Parse");
         foreach (var fm in Enum.GetValues<FilterMode>())
@@ -138,6 +141,7 @@ static class TvFrameTest
             }
             Console.WriteLine("previews: " + Path.GetFullPath(outDir));
         }
+        RunHandhelds(a, outDir);
         Console.WriteLine(_fail == 0 ? "tvframetest: all ok" : $"tvframetest: {_fail} failure(s)");
         return _fail == 0 ? 0 : 1;
     }

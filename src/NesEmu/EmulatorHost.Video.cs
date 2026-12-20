@@ -47,6 +47,7 @@ public sealed partial class EmulatorHost
             fps = VideoTiming.ExactFrameRate(_core);
             rate = _core.SampleRate;
             (w, h) = FrameSource;
+            display = display.ForSource(w, h, _core.System); // the running system's frame (a handheld for the Game Boy)
         }
         var rec = new VideoRecorder(new MfVideoWriter(path), options, display, fps, rate, w, h);
         rec.Start(); // opens the encoders (outside the lock: it takes a moment)

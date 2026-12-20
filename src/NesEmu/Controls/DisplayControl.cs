@@ -22,7 +22,7 @@ public sealed unsafe partial class DisplayControl : Control
     public DisplayOptions Options { get; set; } = new();
 
     /// <summary>The options as drawn: <see cref="Options"/> for the running console's picture (the Game Boy's 160x144 has no crop,
-    /// square pixels and no NTSC filter; see <see cref="DisplayOptions.ForSource"/>). Read from the UI and the emulation thread:
+    /// square pixels and no NTSC filter; see <see cref="DisplayOptions.ForSource(int, int, NesCore.Systems.ConsoleSystem)"/>). Read from the UI and the emulation thread:
     /// the cache is one immutable record swapped whole.</summary>
     DisplayOptions View
     {
@@ -30,16 +30,17 @@ public sealed unsafe partial class DisplayControl : Control
         {
             var o = Options;
             var (w, h) = _host.FrameSource;
+            var sys = _host.RunningSystem;
             var c = _view;
-            if (c != null && ReferenceEquals(c.User, o) && c.W == w && c.H == h) return c.Drawn;
-            var drawn = o.ForSource(w, h);
-            _view = new ViewCache(o, w, h, drawn);
+            if (c != null && ReferenceEquals(c.User, o) && c.W == w && c.H == h && c.System == sys) return c.Drawn;
+            var drawn = o.ForSource(w, h, sys);
+            _view = new ViewCache(o, w, h, sys, drawn);
             return drawn;
         }
     }
     /// <summary>The options as drawn for the running console (window sizing).</summary>
     public DisplayOptions DrawnOptions => View;
-    sealed record ViewCache(DisplayOptions User, int W, int H, DisplayOptions Drawn);
+    sealed record ViewCache(DisplayOptions User, int W, int H, NesCore.Systems.ConsoleSystem System, DisplayOptions Drawn);
     volatile ViewCache? _view;
     public bool ShowFps;
     public string Message = "";

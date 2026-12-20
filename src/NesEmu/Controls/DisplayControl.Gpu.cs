@@ -314,7 +314,7 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
         int hdScale; lock (_host.FrontLock) hdScale = _host.HdValid ? _host.HdScale : 0;
         h = height > 0 ? height : Math.Max(d.Height, DisplayGeometry.ScreenRows(o) * Math.Max(3, hdScale));
         w = (int)Math.Round(h * DisplayGeometry.DisplayAspect(o));
-        var opt = o.Clone(); opt.IntegerScaling = false; opt.TvFrame = TvFrameStyle.None; // the picture only, never the TV set
+        var opt = o.WithoutFrame(); opt.IntegerScaling = false; // the picture only, never the TV set or handheld
         lock (g.Lock) // the emulation thread builds frames under the same lock: _gf / filter state are shared
         {
             var f = BuildGpuFrame(opt, overlay ? w : 0, overlay ? h : 0);
