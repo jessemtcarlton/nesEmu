@@ -207,7 +207,8 @@ Gravity, Star Trek: 25th Anniversary, Ninja Gaiden II, Operation Wolf, Karnov, U
     # from the folder that contains testroms/ (only needed for test ROMs)
     dotnet tools/NesTest/bin/Release/net11.0/NesTest.dll diff <dir|rom|@list.txt>... --mesen <path>\Mesen.exe
         [--frames 3000] [--out diffout] [--jobs N] [--timeout 600] [--trace | --trace-frames K] [--ram-only]
-        [--align mesen|native] [--from 2] [--press <hex>@<a>-<b> ...] [--keep] [--work dir] [--force-config] [--regs] [--at-oam]
+        [--align mesen|native] [--from 2] [--press <hex>@<a>-<b> ... | --input <file>] [--keep] [--work dir] [--force-config] [--regs]
+        [--at-oam] [--no-oam-corruption] [--rows a-b]
 
 * Directories are scanned for `.nes/.zip/.unf/.fds` (top level only); `@list.txt` = one path per line. FDS images are skipped.
 * One Mesen process per ROM, `--jobs` in parallel (default: cores - 2). A 3000-frame Mesen run takes 15-40 s under full load.
@@ -226,6 +227,9 @@ Gravity, Star Trek: 25th Anniversary, Ninja Gaiden II, Operation Wolf, Karnov, U
   ("OAM differs", "palette differs"), and the header gives the first frame whose OAM differs (per-frame OAM hash); `--at-oam` dumps
   and traces at that frame instead of the first screen/RAM difference. `NESDIFF_TRACE_DIR=<dir>` keeps both full traces.
 * `--ram-only` ignores screen hashes (useful when a harmless pixel difference hides the first RAM divergence).
+* `--input <file>`: pad-1 input from a file, one byte per frame (`NesTest gamerig` writes its run as `input.bin`), for long game runs.
+  `--no-oam-corruption` runs ours without OAM row corruption (Mesen's default, and the apps'). `--rows a-b` hashes only those picture
+  rows on both sides (e.g. `8-231`, what a TV shows). A diverging ROM's report ends with every run of frames whose screen differs.
 * Statuses: `identical`, `diverged`, `skip-ours` (we cannot load it: unsupported mapper, bad file), `skip-mesen` (Mesen's loader failed or
   no frame was produced), `skip-mesen-timeout`, `skip-dendy`, `skip-fds`, `skip-patched`, `error`.
 
