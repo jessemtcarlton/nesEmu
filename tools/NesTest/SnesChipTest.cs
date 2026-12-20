@@ -156,9 +156,42 @@ static class SnesChipTest
         Eq("a command right after the raster", Cmd(0x00, 1, 0x4000, 0x4000), 0x2000);
 
         Cx4Checks(Check);
+        Dsp2Checks(Check);
 
         Console.WriteLine($"sneschips: {total} checks, {failed} failed");
         return failed == 0 ? 0 : 1;
+    }
+
+    /// <summary>The DSP-2's commands from their public descriptions (docs/cleanroom/SNESCHIPS.md), through DR.</summary>
+    static void Dsp2Checks(Action<string, bool, string> check)
+    {
+        var cart = SnesCartridge.Parse(TestRom("DUNGEON MASTER", 0x05, 0, 5));
+        check("dsp2: detected by title", cart.Chip == SnesChip.Dsp2, cart.Chip.ToString());
+        var d = new SnesDsp2();
+        byte[] Run(int results, params int[] bytes)
+        {
+            foreach (int b in bytes) d.Write(0, (byte)b);
+            var r = new byte[results];
+            for (int i = 0; i < results; i++) r[i] = d.Read(0, 0);
+            return r;
+        }
+        // a tile whose rows are pixels 0..7 (as 01 23 45 67): plane k of each row has bit (7 - x) set when pixel x has bit k
+        var bitmap = new int[33];
+        bitmap[0] = 0x01;
+        for (int row = 0; row < 8; row++) { bitmap[1 + row * 4] = 0x01; bitmap[2 + row * 4] = 0x23; bitmap[3 + row * 4] = 0x45; bitmap[4 + row * 4] = 0x67; }
+        var tile = Run(32, bitmap);
+        check("dsp2 01 bitmap to tile", tile[0] == 0x55 && tile[1] == 0x33 && tile[16] == 0x0F && tile[17] == 0x00 && tile[14] == 0x55,
+            $"{tile[0]:X2} {tile[1]:X2} {tile[16]:X2} {tile[17]:X2}");
+        var mirrored = Run(3, 0x06, 3, 0x12, 0x34, 0x56);
+        check("dsp2 06 mirror", mirrored is [0x65, 0x43, 0x21], Convert.ToHexString(mirrored));
+        Run(0, 0x03, 0x0F);
+        var overlay = Run(2, 0x05, 2, 0x12, 0x34, 0xF5, 0x6F);
+        check("dsp2 03/05 transparent colour shows the bitmap below", overlay is [0x15, 0x64], Convert.ToHexString(overlay));
+        var product = Run(4, 0x09, 0x00, 0x40, 0x00, 0x20); // 4000h * 2000h
+        check("dsp2 09 multiply", product is [0x00, 0x00, 0x00, 0x08], Convert.ToHexString(product));
+        var scaled = Run(2, 0x0D, 2, 4, 0xAB);
+        check("dsp2 0D scale 2 pixels to 4", scaled is [0xAA, 0xBB], Convert.ToHexString(scaled));
+        check("dsp2 SR ready", d.Read(SnesDsp1.StatusRegister, 0) == 0x84, "");
     }
 
     /// <summary>A 1 MiB LoROM image whose header asks for <paramref name="chipset"/> (and sub-type <paramref name="subType"/>), with
@@ -285,6 +318,8 @@ static class SnesChipTest
         int rawLeft = a.Contains("--raw") ? count * 20 : 0;
         if (dsp != null && rawLeft > 0)
             dsp.PortLog = (reg, v, w) => { if (rawLeft-- > 0) Console.Write($"{(w ? 'W' : 'R')}{(reg < SnesDsp1.StatusRegister ? "" : "s")}{v:X2} "); };
+        if (s.Coprocessor is SnesDsp2 dsp2 && rawLeft > 0)
+            dsp2.PortLog = (reg, v, w) => { if (rawLeft-- > 0) Console.Write($"{(w ? 'W' : 'R')}{(reg < SnesDsp1.StatusRegister ? "" : "s")}{v:X2} "); };
         if (dsp != null) dsp.Log = (c, p, r) =>
         {
             if (left-- <= 0) return;
