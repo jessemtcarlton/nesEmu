@@ -154,7 +154,7 @@ static class GameRig
         ms.Stop(nes);
         movie.Save(Path.Combine(outDir, "rig" + Movie.Extension));
         File.WriteAllBytes(Path.Combine(outDir, "end.state"), nes.SaveState());
-        Console.WriteLine($"gamerig: {frames} frames, last level {level}, out {outDir}");
+        Console.WriteLine($"gamerig: {frames} frames, {played} level starts, out {outDir}");
         return 0;
     }
 
