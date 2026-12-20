@@ -6,5 +6,6 @@
   <Project Path="src/SnesCore/SnesCore.csproj" />
   <Project Path="src/Z80Core/Z80Core.csproj" />
   <Project Path="src/SmsCore/SmsCore.csproj" />
+  <Project Path="src/VbCore/VbCore.csproj" />
   <Project Path="tools/NesTest/NesTest.csproj" />
 </Solution>

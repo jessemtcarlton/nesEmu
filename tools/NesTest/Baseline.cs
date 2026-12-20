@@ -84,6 +84,7 @@ static class Baseline
             var sys = RomFiles.Detect(path);
             if (RomFiles.IsGameBoy(sys)) return HashGb(path, frames);
             if (RomFiles.IsSega8(sys)) return HashSms(path, sys, frames);
+            if (sys == ConsoleSystem.VirtualBoy) return HashVb(path, frames);
             if (sys == ConsoleSystem.SuperNes) return HashSnes(path, frames);
             int n = frames.Max();
             var input = new byte[n + 2];
@@ -169,6 +170,30 @@ static class Baseline
             h[f] = $"{r:x8}:{scr:x8}";
         }
         return new(snes.AddOn == SnesCore.SnesAddOn.None ? "SNES" : snes.AddOn.ToString(), -1, snes.ContentCrc, h, null);
+    }
+
+    /// <summary>Virtual Boy run: <see cref="VbTest.ScriptedInput"/> on the game pad; hashes of WRAM + game pak RAM and the
+    /// anaglyph ARGB picture after frame k.</summary>
+    static RomRun HashVb(string path, int[] frames)
+    {
+        var vb = new VbCore.Vb();
+        vb.Vsu.DiscardOutput = true;
+        vb.Load(VbTest.ReadRom(path));
+        var ram = vb.Memory.First(m => m.Name == "achievements");
+        var h = new Dictionary<int, string>();
+        int n = frames.Max();
+        for (int f = 1; f <= n; f++)
+        {
+            vb.Buttons = VbTest.ScriptedInput(f - 1);
+            vb.RunFrame();
+            if (!frames.Contains(f)) continue;
+            uint r = DiffTest.FnvBasis;
+            for (int i = 0; i < ram.Size; i++) r = (r ^ ram.Peek(i)) * DiffTest.FnvPrime;
+            uint scr = DiffTest.FnvBasis;
+            foreach (var px in vb.FrameBuffer.AsSpan(0, 384 * 224)) scr = (scr ^ px) * DiffTest.FnvPrime;
+            h[f] = $"{r:x8}:{scr:x8}";
+        }
+        return new("VB", -1, vb.ContentCrc, h, null);
     }
 
     static int Record(string file, string? list, string? set, int[] frames, Roots roots, int jobs)

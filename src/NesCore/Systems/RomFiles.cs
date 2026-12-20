@@ -23,6 +23,8 @@ public static class RomFiles
     public static readonly string[] MasterSystemExtensions = { ".sms", ".mk3" };
     /// <summary>Game Gear cartridges.</summary>
     public static readonly string[] GameGearExtensions = { ".gg" };
+    /// <summary>Virtual Boy game paks.</summary>
+    public static readonly string[] VirtualBoyExtensions = { ".vb", ".vboy" };
 
     /// <summary>The extensions of a system's ROMs (zip entries, file dialogs, netplay matching).</summary>
     public static IReadOnlyList<string> Extensions(ConsoleSystem system) => system switch
@@ -33,6 +35,7 @@ public static class RomFiles
         ConsoleSystem.Sg1000 => Sg1000Extensions,
         ConsoleSystem.MasterSystem => MasterSystemExtensions,
         ConsoleSystem.GameGear => GameGearExtensions,
+        ConsoleSystem.VirtualBoy => VirtualBoyExtensions,
         _ => NesExtensions,
     };
 
@@ -47,6 +50,7 @@ public static class RomFiles
         foreach (var e in Sg1000Extensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Sg1000;
         foreach (var e in MasterSystemExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.MasterSystem;
         foreach (var e in GameGearExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.GameGear;
+        foreach (var e in VirtualBoyExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.VirtualBoy;
         foreach (var e in NesExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Nes;
         return null;
     }
