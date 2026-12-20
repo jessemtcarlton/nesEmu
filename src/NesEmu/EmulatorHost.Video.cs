@@ -116,7 +116,7 @@ public sealed partial class EmulatorHost
         ArgumentNullException.ThrowIfNull(movie);
         IConsoleCore core = MakeRenderCore(movie);
         var (w, h) = (core.FrameWidth, core.FrameHeight);
-        if (core.System == ConsoleSystem.SuperNes) (w, h) = (Ppu.Width, h > Ppu.Height ? h / 2 : h); // hi-res frames are halved
+        if (core.System is ConsoleSystem.SuperNes or ConsoleSystem.MegaDrive) (w, h) = (Ppu.Width, h > Ppu.Height ? h / 2 : h); // hi-res / 320-wide frames: at 256
         var rec = new VideoRecorder(new MfVideoWriter(path), options, display, VideoTiming.ExactFrameRate(core), core.SampleRate, w, h)
             { System = core.System, AudioChannels = core.AudioChannels };
         rec.Start();
@@ -146,7 +146,8 @@ public sealed partial class EmulatorHost
         ConsoleSystem running;
         GbModel model;
         byte[]? image, gbaBios;
-        bool spriteLimit, oam, snesPal, smsPal, smsJapan, smsFm;
+        bool spriteLimit, oam, snesPal, smsPal, smsJapan, smsFm, mdSix;
+        MdCore.MdRegion mdRegion;
         lock (EmuLock)
         {
             if (!_core.IsLoaded) throw new InvalidOperationException("No game loaded");
@@ -154,6 +155,7 @@ public sealed partial class EmulatorHost
             rom = RomPath; patch = PatchPath; running = _core.System; model = Gb.RequestedModel; image = _gameImage; gbaBios = _gbaBios;
             spriteLimit = Nes.Ppu.RemoveSpriteLimit; oam = Nes.Ppu.EmulateOamCorruption; snesPal = Snes.IsPal;
             smsPal = Sms.Pal; smsJapan = Sms.Japanese; smsFm = Sms.FmUnit;
+            mdRegion = Md.Japanese ? MdCore.MdRegion.Japan : Md.Pal ? MdCore.MdRegion.Europe : MdCore.MdRegion.Usa; mdSix = Md.SixButton[0];
         }
         static ConsoleSystem Family(ConsoleSystem s) => RomFiles.IsGameBoy(s) ? ConsoleSystem.GameBoy : s;
         if (Family(running) != Family(movie.System))
@@ -178,6 +180,11 @@ public sealed partial class EmulatorHost
                     var m = new SmsCore.Sms { SampleRate = 48000, PalOverride = smsPal, JapaneseOverride = smsJapan, FmUnit = smsFm };
                     m.Load(image, SmsCore.SegaInput.ModelOf(running));
                     return m;
+                case ConsoleSystem.MegaDrive:
+                    var md = new MdCore.Md { SampleRate = 48000, RegionOverride = mdRegion };
+                    md.Load(image);
+                    md.SixButton[0] = md.SixButton[1] = mdSix;
+                    return md;
             }
             var g = new GameBoy { RequestedModel = model, SampleRate = 48000 };
             g.DmgPalette = Gb.DmgPalette;

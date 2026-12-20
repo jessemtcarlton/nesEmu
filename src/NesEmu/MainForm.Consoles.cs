@@ -2,8 +2,8 @@ using GbaCore;
 
 namespace NesEmu;
 
-// Super NES, Game Boy Advance and Sega 8-bit settings in the main window (Emulation > Super NES, Emulation > Game Boy Advance,
-// Emulation > Master System / Game Gear), and the messages for games those cores cannot run.
+// Super NES, Game Boy Advance, Sega 8-bit and Mega Drive settings in the main window (Emulation > Super NES, Emulation > Game Boy
+// Advance, Emulation > Master System / Game Gear, Emulation > Mega Drive / Genesis), and the messages for games those cores cannot run.
 public sealed partial class MainForm
 {
     /// <summary>Emulation &gt; Super NES: the video standard. A change re-inserts a running Super NES game.</summary>
@@ -118,6 +118,72 @@ public sealed partial class MainForm
         ApplySegaSettings();
         _settings.Save();
         if (Host.SmsActive && Host.ApplyConsoleSettings()) UpdateSystemUi();
+    }
+
+    /// <summary>Emulation &gt; Mega Drive / Genesis: the console's region and the pads (a change re-inserts a running game), and the
+    /// sound options (applied at once).</summary>
+    ToolStripMenuItem BuildMegaDriveMenu()
+    {
+        ApplyMegaDriveSettings();
+        var menu = new ToolStripMenuItem("Mega &Drive / Genesis");
+        var region = new ToolStripMenuItem("&Console")
+        {
+            ToolTipText = "Which console the game finds itself on. Auto = the one the game's header allows, preferring the region in\n"
+                + "its file name, then USA, Japan, Europe (so region-locked games start). Europe runs at 50 Hz. Changing it power-cycles a running game.",
+        };
+        var items = new List<(string Key, ToolStripMenuItem Item)>();
+        foreach (var (key, name) in new[] { ("auto", "&Auto (by the game)"), ("usa", "&USA (Genesis, 60 Hz)"), ("japan", "&Japan (60 Hz)"), ("europe", "&Europe (50 Hz)") })
+        {
+            var k = key;
+            var it = new ToolStripMenuItem(name, null, (_, _) => { _settings.MdRegion = k; MegaDriveSettingChanged(true); });
+            items.Add((k, it));
+            region.DropDownItems.Add(it);
+        }
+        menu.DropDownItems.Add(region);
+        var six = new ToolStripMenuItem("&Six-button pads", null, (_, _) => { _settings.MdSixButton = !_settings.MdSixButton; MegaDriveSettingChanged(true); })
+        {
+            ToolTipText = "Off: three-button pads, for the few older games that misread a six-button pad. Changing it power-cycles a running game.",
+        };
+        var lowPass = new ToolStripMenuItem("&Low-pass filter (Model 1 sound)", null, (_, _) => { _settings.MdLowPass = !_settings.MdLowPass; MegaDriveSettingChanged(false); })
+        {
+            ToolTipText = "The first model's output filter: a softer sound, as the console played it. Off: the chips' full range.",
+        };
+        var ladder = new ToolStripMenuItem("&Ladder effect (Model 1 FM)", null, (_, _) => { _settings.MdLadder = !_settings.MdLadder; MegaDriveSettingChanged(false); })
+        {
+            ToolTipText = "The first model's FM output distortion near silence, which quiet notes in some soundtracks rely on.",
+        };
+        menu.DropDownItems.Add(six);
+        menu.DropDownItems.Add(new ToolStripSeparator());
+        menu.DropDownItems.Add(lowPass);
+        menu.DropDownItems.Add(ladder);
+        menu.DropDownOpening += (_, _) =>
+        {
+            foreach (var (k, it) in items) it.Checked = _settings.MdRegion == k;
+            six.Checked = _settings.MdSixButton;
+            lowPass.Checked = _settings.MdLowPass;
+            ladder.Checked = _settings.MdLadder;
+        };
+        return menu;
+    }
+
+    void ApplyMegaDriveSettings()
+    {
+        Host.MdRegionSetting = _settings.MdRegion switch
+        {
+            "japan" => MdCore.MdRegion.Japan, "usa" => MdCore.MdRegion.Usa, "europe" => MdCore.MdRegion.Europe, _ => null,
+        };
+        Host.MdSixButtonSetting = _settings.MdSixButton;
+        Host.MdLowPassSetting = _settings.MdLowPass;
+        Host.MdLadderSetting = _settings.MdLadder;
+    }
+
+    void MegaDriveSettingChanged(bool reload)
+    {
+        ApplyMegaDriveSettings();
+        _settings.Save();
+        if (!Host.MdActive) return;
+        if (!reload) Host.ApplyMdSound();
+        else if (Host.ApplyConsoleSettings()) UpdateSystemUi();
     }
 
     /// <summary>Emulation &gt; Game Boy Advance: which BIOS runs the games (the built-in one, or the user's gba_bios.bin).</summary>

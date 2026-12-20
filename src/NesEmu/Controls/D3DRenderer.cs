@@ -17,7 +17,7 @@ public sealed class GpuFrame
     public DisplayOptions Options = new();
     /// <summary>256x240 0x00RRGGBB.</summary>
     public uint[] Frame = new uint[Ppu.Width * Ppu.Height];
-    /// <summary>HD pack picture (0xFFRRGGBB, HdW x HdH = 256*HdScale x 240*HdScale) replacing <see cref="Frame"/>, or null.</summary>
+    /// <summary>HD pack picture (0xFFRRGGBB, HdW x HdH = 256*HdScale x 240*HdScale; HdW 320 for a Mega Drive 320-pixel picture) replacing <see cref="Frame"/>, or null.</summary>
     public uint[]? Hd;
     public int HdW, HdH, HdScale;
     /// <summary>NTSC filter output (0xFFRRGGBB, NtscW x NtscH) when Options.Filter is Ntsc and it was available.</summary>
@@ -433,7 +433,8 @@ public sealed unsafe class D3DRenderer : IDisposable
                 Upload(t, f.Hd, f.HdW, f.HdH, false);
                 int k = f.HdScale;
                 int prog = o.Filter is FilterMode.Nearest or FilterMode.Smooth or FilterMode.SharpBilinear ? (int)o.Filter : (int)FilterMode.SharpBilinear;
-                ShaderSources.FilterParams(p, o, t.W, t.H, o.CropLeft * k, o.CropTop * k, o.CroppedWidth * k, o.CroppedHeight * k, d.W, d.H, false);
+                // across: HdW / 256 texels per front pixel (the HD scale, or 1.25 for the Mega Drive's 320-pixel mode)
+                ShaderSources.FilterParams(p, o, t.W, t.H, o.CropLeft * f.HdW / Ppu.Width, o.CropTop * k, o.CroppedWidth * f.HdW / Ppu.Width, o.CroppedHeight * k, d.W, d.H, false);
                 DrawPass(prog, t, d.X, d.Y, d.W, d.H, p, false);
             }
             else if (o.Filter == FilterMode.Ntsc && f.Ntsc != null)

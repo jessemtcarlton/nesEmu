@@ -113,6 +113,14 @@ public sealed class Settings
     public bool SmsFm { get; set; } = true;
     /// <summary>The Light Phaser on a Master System's port 1, aimed with the mouse.</summary>
     public bool SmsPhaser { get; set; }
+    /// <summary>The Mega Drive's region: "auto" (by the header and file name), "japan", "usa" or "europe" (PAL).</summary>
+    public string MdRegion { get; set; } = "auto";
+    /// <summary>Six-button pads on the Mega Drive (else three-button pads, for the few games that misread a six-button pad).</summary>
+    public bool MdSixButton { get; set; } = true;
+    /// <summary>The Mega Drive Model 1's output low-pass filter (a softer, console-like sound).</summary>
+    public bool MdLowPass { get; set; } = true;
+    /// <summary>The YM2612's "ladder effect" (the Model 1 DAC's distortion near zero, which quiet FM notes are known by).</summary>
+    public bool MdLadder { get; set; } = true;
     /// <summary>Camera and tilt cartridges (Game Boy Camera, MBC7).</summary>
     public GbSensorSettings GameBoySensors { get; set; } = new();
 
