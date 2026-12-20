@@ -1,12 +1,14 @@
 using Android.Content.PM;
 using Android.Graphics;
+using Android.Views;
 using NesAndroid.Debug;
 using NesCore.Achievements;
 
 namespace NesAndroid;
 
-/// <summary>RetroAchievements list for the current game: badge, title, description, points, unlock state / progress, and
-/// the leaderboards. Badges are cached in FilesDir/achievements/badges.</summary>
+/// <summary>RetroAchievements: the logged-in user (picture, name, mode, points; profile, switch user, log out) and the current
+/// game's achievements (badge, title, description, points, unlock state / progress) and leaderboards. Tapping (or long-pressing)
+/// a row opens its page on RetroAchievements.org. Badges and the user picture are cached in FilesDir/achievements.</summary>
 [Activity(Label = "Achievements", Theme = "@style/BeamRacer",
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize |
                            ConfigChanges.ScreenLayout | ConfigChanges.KeyboardHidden | ConfigChanges.Keyboard |
@@ -16,17 +18,23 @@ public class AchievementsActivity : Activity
 {
     AchievementSession? _session;
     LinearLayout _list = null!;
-    TextView _header = null!;
-    readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(20) };
+    TextView _user = null!, _header = null!;
+    ImageView _avatar = null!;
+    Button _profile = null!, _switch = null!, _logInOut = null!, _gamePage = null!;
+    RaImageCache _badgeCache = null!, _avatarCache = null!;
     readonly Dictionary<string, Bitmap?> _badges = new();
     float _d;
     Action? _changed;
+    string? _avatarFor;
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
         _session = DebugHub.Host?.Achievements;
         _d = Resources!.DisplayMetrics!.Density;
+        string dir = System.IO.Path.Combine(FilesDir!.AbsolutePath, "achievements");
+        _badgeCache = new RaImageCache(System.IO.Path.Combine(dir, "badges"), MainActivity.RaUserAgent(this));
+        _avatarCache = new RaImageCache(System.IO.Path.Combine(dir, "avatars"), MainActivity.RaUserAgent(this), TimeSpan.FromDays(1));
         int p8 = (int)(8 * _d);
         var root = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical };
         root.SetPadding(p8, p8, p8, p8);
@@ -37,24 +45,74 @@ public class AchievementsActivity : Activity
         var title = UiUtil.TitleText(this, "", 22);
         title.Text = "RetroAchievements";
         root.AddView(title);
+
+        // the user: picture, name · mode · points, and what to do with the account
+        var userRow = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
+        userRow.SetGravity(GravityFlags.CenterVertical);
+        userRow.SetPadding(0, p8, 0, p8 / 2);
+        _avatar = new ImageView(this);
+        _avatar.SetBackgroundColor(UiUtil.Panel);
+        userRow.AddView(_avatar, new LinearLayout.LayoutParams((int)(48 * _d), (int)(48 * _d)) { RightMargin = p8 });
+        _user = UiUtil.Label(this, 15);
+        _user.Typeface = UiUtil.Semi(this);
+        userRow.AddView(_user, new LinearLayout.LayoutParams(0, -2, 1f));
+        root.AddView(userRow);
+        var actions = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
+        _profile = ActionButton("Profile (web)", () => RaAccount.Open(this, _session?.ProfileUrl));
+        _switch = ActionButton("Switch user…", () =>
+        {
+            if (_session == null) return;
+            if (_session.IsLoggedIn) RaAccount.Logout(this, _session);
+            RaAccount.ShowLogin(this, _session, LoggedIn);
+        });
+        _logInOut = ActionButton("Log out", () =>
+        {
+            if (_session == null) return;
+            if (_session.IsLoggedIn) RaAccount.Logout(this, _session);
+            else RaAccount.ShowLogin(this, _session, LoggedIn);
+        });
+        foreach (var b in new[] { _profile, _switch, _logInOut })
+            actions.AddView(b, new LinearLayout.LayoutParams(0, -2, 1f) { RightMargin = b == _logInOut ? 0 : p8 / 2 });
+        root.AddView(actions);
+
         _header = UiUtil.Mono(this, 12);
         _header.SetTextColor(UiUtil.Dim);
-        _header.SetPadding(0, p8 / 2, 0, p8);
+        _header.SetPadding(0, p8, 0, p8 / 2);
         root.AddView(_header);
+        _gamePage = ActionButton("Game page (web)", () => RaAccount.Open(this, RaLinks.Game(_session?.GameId ?? 0)));
+        root.AddView(_gamePage, new LinearLayout.LayoutParams(-2, -2) { BottomMargin = p8 });
+        var hint = UiUtil.Label(this, 11);
+        hint.SetTextColor(UiUtil.Dim);
+        hint.Text = "Tap an achievement or leaderboard to open its page on RetroAchievements.org.";
+        root.AddView(hint);
         _list = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical };
         var sv = new ScrollView(this);
         sv.AddView(_list);
         root.AddView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
         SetContentView(frame);
-        _http.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", MainActivity.RaUserAgent(this));
         Fill();
         if (_session != null) { _changed = () => RunOnUiThread(Fill); _session.Changed += _changed; }
+    }
+
+    Button ActionButton(string text, Action click)
+    {
+        var b = UiUtil.Btn(this, text);
+        b.SetAllCaps(false);
+        b.Click += (_, _) => click();
+        return b;
+    }
+
+    void LoggedIn()
+    {
+        if (DebugHub.Host is { } h && _session != null && h.GameImage is { } img) _ = _session.LoadGameAsync(img, h.RunningSystem);
+        Fill();
     }
 
     protected override void OnDestroy()
     {
         if (_session != null && _changed != null) _session.Changed -= _changed;
-        _http.Dispose();
+        _badgeCache.Dispose();
+        _avatarCache.Dispose();
         base.OnDestroy();
     }
 
@@ -63,7 +121,13 @@ public class AchievementsActivity : Activity
         if (IsDestroyed) return;
         _list.RemoveAllViews();
         var s = _session;
-        if (s == null || !s.IsLoggedIn) { _header.Text = "Not logged in (Menu > RetroAchievements > Log in)."; return; }
+        bool on = s?.IsLoggedIn == true;
+        _user.Text = RaAccount.UserLine(s);
+        _profile.Visibility = _switch.Visibility = on ? ViewStates.Visible : ViewStates.Invisible;
+        _logInOut.Text = on ? "Log out" : "Log in…";
+        _gamePage.Visibility = (s?.GameId ?? 0) != 0 ? ViewStates.Visible : ViewStates.Gone;
+        LoadAvatar(on ? s!.AvatarUrl : null);
+        if (s == null || !on) { _header.Text = "Log in to see this game's achievements and to earn them."; return; }
         var list = s.GetAchievements();
         if (s.GameTitle.Length == 0) { _header.Text = s.RomHash.Length > 0 ? "No achievements for this ROM (hash " + s.RomHash + ")." : "No game loaded."; return; }
         int unlocked = list.Count(a => a.Unlocked), pts = list.Where(a => a.Unlocked).Sum(a => a.Info.Points), total = list.Sum(a => a.Info.Points);
@@ -73,7 +137,8 @@ public class AchievementsActivity : Activity
         {
             string status = a.Unsupported ? "unsupported" : a.UnlockedHardcore ? "unlocked (hardcore)" : a.Unlocked ? "unlocked"
                 : a.UnlockedSoftcore ? "softcore only" : a.Progress.Length > 0 ? a.Progress : "locked";
-            AddRow(a.Unlocked ? a.Info.BadgeUrl : a.Info.BadgeLockedUrl, a.Info.Title, a.Info.Description, $"{a.Info.Points} pts · {status}", a.Unlocked);
+            AddRow(a.Unlocked ? a.Info.BadgeUrl : a.Info.BadgeLockedUrl, a.Info.Title, a.Info.Description, $"{a.Info.Points} pts · {status}", a.Unlocked,
+                RaLinks.Achievement(a.Info.Id));
         }
         var lbs = s.GetLeaderboards();
         if (lbs.Count > 0)
@@ -81,14 +146,21 @@ public class AchievementsActivity : Activity
             var h = UiUtil.Header(this, "Leaderboards" + (s.HardcoreEnabled ? "" : " (hardcore only)"));
             h.SetPadding(0, (int)(16 * _d), 0, (int)(4 * _d));
             _list.AddView(h);
-            foreach (var l in lbs) AddRow(null, l.Info.Title, l.Info.Description, l.Unsupported ? "unsupported" : l.Tracker ?? "", true);
+            foreach (var l in lbs) AddRow(null, l.Info.Title, l.Info.Description, l.Unsupported ? "unsupported" : l.Tracker ?? "", true, RaLinks.Leaderboard(l.Info.Id));
         }
     }
 
-    void AddRow(string? badge, string title, string desc, string status, bool bright)
+    void AddRow(string? badge, string title, string desc, string status, bool bright, string? link)
     {
-        var row = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
+        var row = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal, Clickable = true, Focusable = true };
         row.SetPadding(0, (int)(4 * _d), 0, (int)(4 * _d));
+        if (link != null)
+        {
+            row.Click += (_, _) => RaAccount.Open(this, link);
+            row.LongClick += (_, e) => { RaAccount.Open(this, link); e.Handled = true; };
+            var tv = new Android.Util.TypedValue();
+            if (Theme!.ResolveAttribute(Android.Resource.Attribute.SelectableItemBackground, tv, true)) row.SetBackgroundResource(tv.ResourceId);
+        }
         if (badge != null)
         {
             var img = new ImageView(this);
@@ -104,26 +176,27 @@ public class AchievementsActivity : Activity
         _list.AddView(row);
     }
 
+    /// <summary>The user's picture from media.retroachievements.org (cached a day); a plain square when it can't be had.</summary>
+    async void LoadAvatar(string? url)
+    {
+        if (url == _avatarFor) return;
+        _avatarFor = url;
+        _avatar.SetImageBitmap(null);
+        if (url == null) return;
+        var data = await _avatarCache.GetBytesAsync(url);
+        if (IsDestroyed || data == null || url != _avatarFor) return;
+        var bmp = BitmapFactory.DecodeByteArray(data, 0, data.Length);
+        if (bmp != null) _avatar.SetImageBitmap(bmp);
+    }
+
     async void LoadBadge(string url, ImageView img)
     {
         if (url.Length == 0) return;
         if (_badges.TryGetValue(url, out var have)) { if (have != null) img.SetImageBitmap(have); return; }
-        try
-        {
-            string dir = System.IO.Path.Combine(FilesDir!.AbsolutePath, "achievements", "badges");
-            string file = System.IO.Path.Combine(dir, System.IO.Path.GetFileName(new Uri(url).LocalPath));
-            byte[] data;
-            if (File.Exists(file)) data = await File.ReadAllBytesAsync(file);
-            else
-            {
-                data = await _http.GetByteArrayAsync(url);
-                Directory.CreateDirectory(dir);
-                await File.WriteAllBytesAsync(file, data);
-            }
-            var bmp = BitmapFactory.DecodeByteArray(data, 0, data.Length);
-            _badges[url] = bmp;
-            if (!IsDestroyed && bmp != null) img.SetImageBitmap(bmp);
-        }
-        catch { /* offline: no badge */ }
+        var data = await _badgeCache.GetBytesAsync(url);
+        if (data == null) return; // offline: no badge
+        var bmp = BitmapFactory.DecodeByteArray(data, 0, data.Length);
+        _badges[url] = bmp;
+        if (!IsDestroyed && bmp != null) img.SetImageBitmap(bmp);
     }
 }

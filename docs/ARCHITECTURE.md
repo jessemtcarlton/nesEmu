@@ -180,6 +180,7 @@ Found by comparing the pairs line by line. **Fixed** means fixed in this change.
 | HD pack load | rejects packs with no tiles and no audio | accepts them | open, step 3 |
 | HD capture after a state load | `HdValid = false` | `_hd.Capture.Valid = false` | same effect, different code; step 3 |
 | Achievements "reset required" | stops TAS editor, not Lua | stops Lua | open, step 5 |
+| Achievement popups | in the game window and/or Windows toasts (`WindowsToasts`, setting) | Android toasts only | by design (system notifications on Android are out of scope); account, links (`RaLinks`) and images (`RaImageCache`) are shared NesCore code |
 | Hardcore refusal message | `HardcoreBlocks` → `NotifyBlocked` | skips `NotifyBlocked` | open, step 5 |
 | Save-state slot that is empty | throws (shown as error) | returns false (silent) | open, step 1 |
 | Battery/save file names from ROM names | not sanitised in `RomNameFor`; the same sanitiser is copied 4× elsewhere | sanitised | open, step 1 (changing desktop names would move existing saves: needs a migration) |

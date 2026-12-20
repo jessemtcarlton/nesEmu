@@ -64,31 +64,42 @@ public sealed partial class EmulatorHost
     readonly object _raOsdLock = new();
     readonly List<(string Text, RaNotificationKind Kind, long Until)> _raOsd = new();
 
-    /// <summary>Fired (any thread) for each achievement notification, e.g. to play a sound.</summary>
+    /// <summary>Fired on the UI thread (from <see cref="PumpAchievementNotifications"/>) for each achievement notification, e.g.
+    /// to play a sound or show a Windows notification.</summary>
     public event Action<RaNotification>? AchievementNotification;
+
+    /// <summary>Which notifications the game window shows (null: all). The desktop sends some to Windows notifications instead.</summary>
+    public Predicate<RaNotification>? ShowAchievementOnScreen { get; set; }
 
     /// <summary>UI timer: moves new notifications into the on-screen list.</summary>
     public void PumpAchievementNotifications()
     {
         var a = Achievements;
         if (a == null) return;
-        long now = Environment.TickCount64;
         while (a.TryDequeueNotification(out var n))
         {
             AchievementNotification?.Invoke(n);
-            int ms = n.Kind switch
-            {
-                RaNotificationKind.Progress => 2500,
-                RaNotificationKind.Unlocked or RaNotificationKind.Mastered or RaNotificationKind.GameLoaded => 6000,
-                _ => 4000,
-            };
-            lock (_raOsdLock)
-            {
-                if (n.Kind == RaNotificationKind.Progress) _raOsd.RemoveAll(x => x.Kind == RaNotificationKind.Progress);
-                _raOsd.Add((n.Title, n.Kind, now + ms));
-                if (n.Text.Length > 0) _raOsd.Add(("  " + n.Text, n.Kind, now + ms));
-                while (_raOsd.Count > 8) _raOsd.RemoveAt(0);
-            }
+            if (ShowAchievementOnScreen?.Invoke(n) != false) AddAchievementPopup(n);
+        }
+    }
+
+    /// <summary>Shows a notification in the game window (also the fallback when a Windows notification could not be shown).</summary>
+    public void AddAchievementPopup(RaNotification n)
+    {
+        ArgumentNullException.ThrowIfNull(n);
+        long now = Environment.TickCount64;
+        int ms = n.Kind switch
+        {
+            RaNotificationKind.Progress => 2500,
+            RaNotificationKind.Unlocked or RaNotificationKind.Mastered or RaNotificationKind.GameLoaded => 6000,
+            _ => 4000,
+        };
+        lock (_raOsdLock)
+        {
+            if (n.Kind == RaNotificationKind.Progress) _raOsd.RemoveAll(x => x.Kind == RaNotificationKind.Progress);
+            _raOsd.Add((n.Title, n.Kind, now + ms));
+            if (n.Text.Length > 0) _raOsd.Add(("  " + n.Text, n.Kind, now + ms));
+            while (_raOsd.Count > 8) _raOsd.RemoveAt(0);
         }
     }
 

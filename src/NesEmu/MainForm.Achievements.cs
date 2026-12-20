@@ -3,16 +3,25 @@ using System.Globalization;
 
 namespace NesEmu;
 
-// Tools > RetroAchievements: login, hardcore mode, achievement / leaderboard list, on-screen notifications.
+// Tools > RetroAchievements: the logged-in user (log out, switch user, profile), hardcore mode, the achievement / leaderboard
+// window, and where popups go (Windows notifications, the game window, or both).
 public sealed partial class MainForm
 {
     readonly System.Windows.Forms.Timer _raTimer = new() { Interval = 100 };
-    readonly ToolStripMenuItem _raLogin = new("&Log in..."), _raHardcore = new("&Hardcore mode"), _raSound = new("Unlock &sound") { CheckOnClick = true };
+    readonly ToolStripMenuItem _raMenu = new("Retro&Achievements"), _raUser = new("Not logged in") { Enabled = false };
+    readonly ToolStripMenuItem _raLogin = new("&Log in..."), _raSwitch = new("&Switch user..."), _raProfile = new("Your &profile on RetroAchievements.org");
+    readonly ToolStripMenuItem _raGamePage = new("&Game page on RetroAchievements.org");
+    readonly ToolStripMenuItem _raHardcore = new("&Hardcore mode"), _raSound = new("Unlock &sound") { CheckOnClick = true };
+    readonly ToolStripMenuItem[] _raNotifyItems =
+        [new("&Windows notifications"), new("In the &game window"), new("&Both")];
+    readonly ToolStripMenuItem _raUnregister = new("&Remove Windows notification registration");
     AchievementsForm? _raForm;
+    RaImageCache? _raBadges, _raAvatars;
     string _raHudKey = "";
+    bool _raToastRegistered, _raToastFailed;
 
     /// <summary>User-Agent for RetroAchievements: product/version (numeric, rising with each release) + OS + runtime version.</summary>
-    static string RaUserAgent()
+    internal static string RaUserAgent()
     {
         var v = typeof(MainForm).Assembly.GetName().Version ?? new Version(1, 0);
         string os = $"Windows {Environment.OSVersion.Version.Major}.{Environment.OSVersion.Version.Minor}.{Environment.OSVersion.Version.Build}";
@@ -21,9 +30,18 @@ public sealed partial class MainForm
 
     ToolStripMenuItem BuildAchievementsMenu()
     {
-        var ra = new ToolStripMenuItem("Retro&Achievements");
-        _raLogin.Click += (_, _) => RaLoginOrOut();
+        var ra = _raMenu;
+        ra.DropDownItems.Add(_raUser);
+        _raLogin.Click += (_, _) => { if (Host.Achievements?.IsLoggedIn == true) RaLogout(); else RaLogin(); };
         ra.DropDownItems.Add(_raLogin);
+        _raSwitch.ToolTipText = "Log out and log in as someone else. Unlocks still waiting to be sent stay with the user who earned them.";
+        _raSwitch.Click += (_, _) => { RaLogout(); RaLogin(); };
+        ra.DropDownItems.Add(_raSwitch);
+        _raProfile.Click += (_, _) => AchievementsForm.OpenLink(Host.Achievements?.ProfileUrl);
+        ra.DropDownItems.Add(_raProfile);
+        _raGamePage.Click += (_, _) => AchievementsForm.OpenLink(RaLinks.Game(Host.Achievements?.GameId ?? 0));
+        ra.DropDownItems.Add(_raGamePage);
+        ra.DropDownItems.Add(new ToolStripSeparator());
         _raHardcore.ToolTipText = "Hardcore: unlocks count for the hardcore leaderboards. Save-state loading, rewind, cheats, slow motion, frame advance,\n" +
                                   "movie playback, the TAS editor, Lua memory writes, the debugger and memory tools are disabled. Turning it on restarts the game.";
         _raHardcore.Click += (_, _) => RaToggleHardcore();
@@ -31,6 +49,23 @@ public sealed partial class MainForm
         _raSound.Checked = _settings.RaSound;
         _raSound.Click += (_, _) => { _settings.RaSound = _raSound.Checked; _settings.Save(); };
         ra.DropDownItems.Add(_raSound);
+        var notify = new ToolStripMenuItem("&Notifications");
+        for (int i = 0; i < _raNotifyItems.Length; i++)
+        {
+            int mode = i;
+            _raNotifyItems[i].Click += (_, _) => RaSetNotify(mode);
+            notify.DropDownItems.Add(_raNotifyItems[i]);
+        }
+        _raNotifyItems[0].ToolTipText = "Unlocks, mastery, leaderboard entries and the game summary as Windows notifications (with the badge).\n" +
+                                        "Progress and leaderboard attempts stay in the game window. While a full-screen game or Do not disturb\n" +
+                                        "holds Windows notifications back, the popup is shown in the game window too.";
+        notify.DropDownItems.Add(new ToolStripSeparator());
+        _raUnregister.ToolTipText = "Deletes HKCU\\Software\\Classes\\AppUserModelId\\" + WindowsToasts.AppId + " (the only thing Windows notifications write)\n" +
+                                    "and clears BeamRacer's notifications; popups then show in the game window.";
+        _raUnregister.Click += (_, _) => RaRemoveToastRegistration();
+        notify.DropDownItems.Add(_raUnregister);
+        notify.DropDownOpening += (_, _) => _raUnregister.Enabled = SafeIsRegistered();
+        ra.DropDownItems.Add(notify);
         ra.DropDownItems.Add(new ToolStripSeparator());
         ra.DropDownItems.Add(new ToolStripMenuItem("&Achievements && leaderboards...", null, (_, _) => ShowAchievements()));
         ra.DropDownOpening += (_, _) => RaUpdateMenu();
@@ -42,12 +77,23 @@ public sealed partial class MainForm
         var session = new AchievementSession(new RaApi(RaApi.DefaultUrl, RaUserAgent()), Path.Combine(Settings.AchievementsDir, "pending.json"));
         session.HardcoreEnabled = _settings.RaHardcore;
         Host.InitAchievements(session);
+        _raBadges = new RaImageCache(Path.Combine(Settings.AchievementsDir, "badges"), RaUserAgent());
+        _raAvatars = new RaImageCache(Path.Combine(Settings.AchievementsDir, "avatars"), RaUserAgent(), TimeSpan.FromDays(1));
         session.Changed += () => BeginInvokeSafe(() => { RaUpdateMenu(); _raForm?.RefreshLists(); });
+        // a logout (from the menu, the window, or the server refusing the token): the stored token goes too
+        session.LoggedOut += _ => BeginInvokeSafe(() =>
+        {
+            if (_settings.RaToken.Length == 0) return;
+            _settings.RaToken = "";
+            _settings.Save();
+        });
+        Host.ShowAchievementOnScreen = RaOnScreen;
         Host.AchievementNotification += n =>
         {
             if (n.Kind is RaNotificationKind.Unlocked or RaNotificationKind.Mastered && _settings.RaSound)
                 try { System.Media.SystemSounds.Asterisk.Play(); } catch { }
             if (n.Kind is RaNotificationKind.Error or RaNotificationKind.Info) BeginInvokeSafe(() => _statusLabel.Text = n.Title + ": " + n.Text);
+            if (RaWantsToast(n)) BeginInvokeSafe(() => _ = RaToastAsync(n));
         };
         _raTimer.Tick += (_, _) =>
         {
@@ -58,7 +104,7 @@ public sealed partial class MainForm
             if (key != _raHudKey) { _raHudKey = key; _display.Redraw(); }
         };
         _raTimer.Start();
-        FormClosed += (_, _) => { _raTimer.Stop(); session.Dispose(); };
+        FormClosed += (_, _) => { _raTimer.Stop(); session.Dispose(); _raBadges?.Dispose(); _raAvatars?.Dispose(); };
 
         if (_settings.RaUser.Length > 0 && _settings.RaToken.Length > 0)
         {
@@ -77,25 +123,43 @@ public sealed partial class MainForm
         }
     }
 
+    /// <summary>"Tester - hardcore - 1234 points (56 softcore)", or "Not logged in".</summary>
+    internal static string RaUserLine(AchievementSession? s)
+    {
+        if (s?.IsLoggedIn != true) return "Not logged in";
+        string pts = s.Score.ToString("N0", CultureInfo.CurrentCulture) + " points" +
+                     (s.SoftcoreScore > 0 ? $" ({s.SoftcoreScore.ToString("N0", CultureInfo.CurrentCulture)} softcore)" : "");
+        return $"{s.User} - {(s.HardcoreEnabled ? "hardcore" : "softcore")} - {pts}";
+    }
+
     void RaUpdateMenu()
     {
         var s = Host.Achievements;
-        _raLogin.Text = s?.IsLoggedIn == true ? $"&Log out ({s.User})" : "&Log in...";
+        bool on = s?.IsLoggedIn == true;
+        _raMenu.Text = on ? "Retro&Achievements: " + s!.User!.Replace("&", "&&", StringComparison.Ordinal) : "Retro&Achievements";
+        _raUser.Text = on ? "Logged in as " + RaUserLine(s).Replace("&", "&&", StringComparison.Ordinal) : "Not logged in";
+        _raLogin.Text = on ? "&Log out" : "&Log in...";
+        _raSwitch.Visible = _raProfile.Visible = on;
+        _raGamePage.Visible = (s?.GameId ?? 0) != 0;
         _raHardcore.Checked = _settings.RaHardcore;
+        for (int i = 0; i < _raNotifyItems.Length; i++) _raNotifyItems[i].Checked = _settings.RaNotify == i;
     }
 
-    void RaLoginOrOut()
+    void RaLogout()
     {
         var s = Host.Achievements;
-        if (s == null) return;
-        if (s.IsLoggedIn)
-        {
-            s.Logout();
-            _settings.RaToken = "";
-            _settings.Save();
-            _statusLabel.Text = "Logged out of RetroAchievements";
-            return;
-        }
+        if (s == null || !s.IsLoggedIn) return;
+        s.Logout(); // LoggedOut clears the stored token
+        _settings.RaToken = "";
+        _settings.Save();
+        _statusLabel.Text = "Logged out of RetroAchievements";
+        RaUpdateMenu();
+    }
+
+    void RaLogin()
+    {
+        var s = Host.Achievements;
+        if (s == null || s.IsLoggedIn) return;
         using var dlg = new RaLoginForm(s, _settings.RaUser);
         if (dlg.ShowDialog(this) == DialogResult.OK && s.IsLoggedIn)
         {
@@ -106,7 +170,6 @@ public sealed partial class MainForm
         }
         RaUpdateMenu();
     }
-
     void RaToggleHardcore()
     {
         var s = Host.Achievements;
@@ -131,12 +194,97 @@ public sealed partial class MainForm
         RaUpdateMenu();
     }
 
+    // ------------------------------------------------------------------ where popups go
+
+    /// <summary>Popups that become Windows notifications: what the player earned and the game summary. Progress and leaderboard
+    /// attempts are moment-to-moment and stay in the game window, as do status and error lines.</summary>
+    static bool RaToastKind(RaNotification n) =>
+        n.Kind is RaNotificationKind.Unlocked or RaNotificationKind.Mastered or RaNotificationKind.LeaderboardSubmitted or RaNotificationKind.GameLoaded;
+
+    /// <summary>Test runs never write the registry or show toasts; otherwise the setting decides.</summary>
+    bool RaWantsToast(RaNotification n) => RaToastKind(n) && _settings.RaNotify != Settings.RaNotifyInGame && !_raToastFailed && !_settings.NoSave;
+
+    /// <summary>EmulatorHost.ShowAchievementOnScreen: in the game window unless it went to Windows instead. While Windows holds
+    /// notifications back (full-screen game, Do not disturb) the popup is shown in the game window as well.</summary>
+    bool RaOnScreen(RaNotification n) => !RaWantsToast(n) || _settings.RaNotify == Settings.RaNotifyBoth || !WindowsToasts.AcceptsNotifications();
+
+    async Task RaToastAsync(RaNotification n)
+    {
+        string? badge = null;
+        if (n.BadgeUrl != null && _raBadges != null)
+        {
+            try { badge = await _raBadges.GetFileAsync(n.BadgeUrl).WaitAsync(TimeSpan.FromSeconds(4)); }
+            catch (TimeoutException) { /* slow network: the toast goes without its picture */ }
+        }
+        if (IsDisposed) return;
+        string? error = RaEnsureToastRegistration();
+        error ??= WindowsToasts.Show(WindowsToasts.AppId, WindowsToasts.BuildXml(n, badge));
+        if (error == null) return;
+        // no toasts here (old Windows, notifications off, policy): this popup and the rest go to the game window; say so once
+        Host.AddAchievementPopup(n);
+        if (_raToastFailed) return;
+        _raToastFailed = true;
+        System.Diagnostics.Debug.WriteLine("RetroAchievements: Windows notifications unavailable: " + error);
+        _statusLabel.Text = "Windows notifications unavailable (" + error + "); achievements show in the game window";
+    }
+
+    /// <summary>Registers the AppUserModelID once per run (and again if the icon moved with a portable copy). Null on success.</summary>
+    string? RaEnsureToastRegistration()
+    {
+        if (_raToastRegistered) return null;
+        try
+        {
+            string icon = Path.Combine(Settings.AchievementsDir, "toast-icon.png");
+            if (!File.Exists(icon)) WindowsToasts.WriteIcon(icon);
+            WindowsToasts.Register(WindowsToasts.AppId, "BeamRacer", icon);
+            _raToastRegistered = true;
+            return null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException or ArgumentException or System.Runtime.InteropServices.ExternalException)
+        {
+            return "registration failed: " + e.Message;
+        }
+    }
+
+    void RaSetNotify(int mode)
+    {
+        _settings.RaNotify = Math.Clamp(mode, 0, 2);
+        _settings.Save();
+        _raToastFailed = false; // try Windows again (the user may have turned notifications back on)
+        if (mode == Settings.RaNotifyInGame && SafeIsRegistered()) RaRemoveToastRegistration();
+        RaUpdateMenu();
+    }
+
+    /// <summary>Deletes BeamRacer's toast registration (and its notifications); popups go to the game window from now on.</summary>
+    void RaRemoveToastRegistration()
+    {
+        try
+        {
+            WindowsToasts.Unregister(WindowsToasts.AppId);
+            File.Delete(Path.Combine(Settings.AchievementsDir, "toast-icon.png"));
+            _statusLabel.Text = "Windows notification registration removed; achievements show in the game window";
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            _statusLabel.Text = "Could not remove the Windows notification registration: " + e.Message;
+        }
+        _raToastRegistered = false;
+        if (_settings.RaNotify != Settings.RaNotifyInGame) { _settings.RaNotify = Settings.RaNotifyInGame; _settings.Save(); }
+        RaUpdateMenu();
+    }
+
+    static bool SafeIsRegistered()
+    {
+        try { return WindowsToasts.IsRegistered(WindowsToasts.AppId); }
+        catch (System.Security.SecurityException) { return false; }
+    }
+
     void ShowAchievements()
     {
         if (Host.Achievements == null) return;
         if (_raForm == null || _raForm.IsDisposed)
         {
-            _raForm = new AchievementsForm(Host.Achievements, RaUserAgent()) { Owner = this };
+            _raForm = new AchievementsForm(Host.Achievements, _raBadges!, _raAvatars!, RaLogin, RaLogout, () => { RaLogout(); RaLogin(); }) { Owner = this };
             _raForm.Location = new Point(Left + this.Px(40), Top + this.Px(40));
             _raForm.Show();
         }
@@ -202,36 +350,80 @@ sealed class RaLoginForm : Form
     }
 }
 
-/// <summary>The game's achievements (badge, title, description, points, unlock state, progress) and leaderboards.</summary>
+/// <summary>The logged-in user (picture, name, mode, points; profile, switch user, log out) and the game's achievements (badge,
+/// title, description, points, unlock state, progress) and leaderboards. Double-click, Enter or the context menu opens an
+/// achievement's or leaderboard's page on RetroAchievements.org.</summary>
 sealed class AchievementsForm : Form
 {
     readonly AchievementSession _session;
-    readonly ListView _ach = new() { View = View.Details, Dock = DockStyle.Fill, FullRowSelect = true, HeaderStyle = ColumnHeaderStyle.Nonclickable };
-    readonly ListView _lb = new() { View = View.Details, Dock = DockStyle.Fill, FullRowSelect = true, HeaderStyle = ColumnHeaderStyle.Nonclickable };
+    readonly RaImageCache _badgeCache, _avatarCache;
+    readonly ListView _ach = new() { View = View.Details, Dock = DockStyle.Fill, FullRowSelect = true, HeaderStyle = ColumnHeaderStyle.Nonclickable, MultiSelect = false };
+    readonly ListView _lb = new() { View = View.Details, Dock = DockStyle.Fill, FullRowSelect = true, HeaderStyle = ColumnHeaderStyle.Nonclickable, MultiSelect = false };
     readonly ImageList _icons = new() { ColorDepth = ColorDepth.Depth32Bit };
-    readonly Label _header = new() { Dock = DockStyle.Top, AutoSize = false, Height = 40, Padding = new Padding(6), TextAlign = ContentAlignment.MiddleLeft };
-    readonly HttpClient _http = new();
+    readonly PictureBox _avatar = new() { SizeMode = PictureBoxSizeMode.Zoom, Size = new Size(48, 48), Margin = new Padding(0, 0, 8, 0) };
+    readonly Label _user = new() { AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 4, 0, 2) };
+    readonly Label _game = new() { AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 2, 0, 4), ForeColor = Theme.Dim };
+    readonly LinkLabel _profileLink = new() { Text = "Profile", AutoSize = true, Margin = new Padding(0, 6, 8, 0) };
+    readonly LinkLabel _gameLink = new() { Text = "Game page", AutoSize = true, Anchor = AnchorStyles.Right, Margin = new Padding(0, 2, 0, 0) };
+    readonly Button _switch = new() { Text = "Switch user...", AutoSize = true }, _logInOut = new() { Text = "Log out", AutoSize = true };
+    readonly Label _hint = new() { Dock = DockStyle.Bottom, AutoSize = false, Height = 22, Padding = new Padding(6, 0, 6, 0), TextAlign = ContentAlignment.MiddleLeft, ForeColor = Theme.Dim,
+        Text = "Double-click an achievement or leaderboard (or right-click it) to open its page on RetroAchievements.org." };
+    readonly ContextMenuStrip _menu = new();
     readonly HashSet<string> _loading = new();
     readonly List<Bitmap> _badges = new(); // the ImageList keeps (and never disposes) the images added to it
     readonly System.Windows.Forms.Timer _timer = new() { Interval = 1000 };
+    Bitmap? _avatarImage;
+    string? _avatarFor;
 
-    public AchievementsForm(AchievementSession session, string userAgent)
+    /// <summary>Tests: receives the links that would open in the browser (nothing is started).</summary>
+    internal static Func<string, bool>? OpenOverride;
+
+    public AchievementsForm(AchievementSession session, RaImageCache badges, RaImageCache avatars, Action login, Action logout, Action switchUser)
     {
         _session = session;
+        _badgeCache = badges;
+        _avatarCache = avatars;
         Text = "RetroAchievements";
-        Size = new Size(720, 560);
-        _http.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", userAgent);
-        _http.Timeout = TimeSpan.FromSeconds(20);
+        Size = new Size(760, 580);
         _icons.ImageSize = new Size(48, 48);
         _ach.SmallImageList = _icons;
-        _ach.Columns.Add("Achievement", 220); _ach.Columns.Add("Description", 280); _ach.Columns.Add("Points", 64); _ach.Columns.Add("Status", 120);
+        _ach.Columns.Add("Achievement", 220); _ach.Columns.Add("Description", 280); _ach.Columns.Add("Points", 64); _ach.Columns.Add("Status", 150);
         _lb.Columns.Add("Leaderboard", 220); _lb.Columns.Add("Description", 330); _lb.Columns.Add("Current attempt", 120);
+
+        _user.Font = Theme.Font(FontRole.Semi, 10f);
+        _avatar.BackColor = Theme.Raised;
+        _profileLink.LinkClicked += (_, _) => OpenLink(_session.ProfileUrl);
+        _gameLink.LinkClicked += (_, _) => OpenLink(RaLinks.Game(_session.GameId));
+        _switch.Click += (_, _) => switchUser();
+        _logInOut.Click += (_, _) => { if (_session.IsLoggedIn) logout(); else login(); };
+        var actions = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Anchor = AnchorStyles.Right, Margin = Padding.Empty };
+        actions.Controls.Add(_profileLink); actions.Controls.Add(_switch); actions.Controls.Add(_logInOut);
+        var head = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 3, RowCount = 2, Padding = new Padding(8, 8, 8, 6) };
+        head.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        head.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        head.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        head.Controls.Add(_avatar, 0, 0); head.SetRowSpan(_avatar, 2);
+        head.Controls.Add(_user, 1, 0); head.Controls.Add(actions, 2, 0);
+        head.Controls.Add(_game, 1, 1); head.Controls.Add(_gameLink, 2, 1);
+
+        var open = new ToolStripMenuItem("&Open on RetroAchievements.org", null, (_, _) => OpenSelected(_menu.SourceControl as ListView));
+        _menu.Items.Add(open);
+        _menu.Opening += (_, e) => e.Cancel = LinkFor(_menu.SourceControl as ListView) == null;
+        foreach (var lv in new[] { _ach, _lb })
+        {
+            lv.ContextMenuStrip = _menu;
+            lv.DoubleClick += (_, _) => OpenSelected(lv);
+            lv.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { OpenSelected(lv); e.Handled = true; } };
+        }
+
         var tabs = new TabControl { Dock = DockStyle.Fill };
         var t1 = new TabPage("Achievements"); t1.Controls.Add(_ach);
         var t2 = new TabPage("Leaderboards"); t2.Controls.Add(_lb);
         tabs.TabPages.Add(t1); tabs.TabPages.Add(t2);
+        Tabs = tabs;
         Controls.Add(tabs);
-        Controls.Add(_header);
+        Controls.Add(_hint);
+        Controls.Add(head);
         Theme.Apply(this);
         this.AutoScale96();
         RefreshLists();
@@ -239,28 +431,69 @@ sealed class AchievementsForm : Form
         _timer.Start();
         FormClosed += (_, _) =>
         {
-            _timer.Stop(); _timer.Dispose(); _http.Dispose();
+            _timer.Stop(); _timer.Dispose(); _menu.Dispose();
             _ach.SmallImageList = null; _icons.Dispose();
             foreach (var b in _badges) b.Dispose();
             _badges.Clear();
+            _avatar.Image = null; _avatarImage?.Dispose();
         };
     }
+
+    internal TabControl Tabs { get; }
+    internal ListView AchievementList => _ach;
+    internal ListView LeaderboardList => _lb;
+    internal string UserText => _user.Text;
+    internal string GameText => _game.Text;
+    internal bool HasAvatar => _avatar.Image != null;
+    internal bool ProfileLinkShown => _profileLink.Visible;
+    internal bool GameLinkShown => _gameLink.Visible;
+    internal string LogInOutText => _logInOut.Text;
+
+    /// <summary>Opens one of the fixed RetroAchievements.org page forms (<see cref="RaLinks.IsSiteLink"/>) in the default browser.
+    /// Anything else is refused.</summary>
+    internal static bool OpenLink(string? url)
+    {
+        if (!RaLinks.IsSiteLink(url)) return false;
+        if (OpenOverride is { } o) return o(url!);
+        try
+        {
+            using var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url!) { UseShellExecute = true });
+            return true;
+        }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { return false; }
+    }
+
+    /// <summary>The page of the selected achievement or leaderboard.</summary>
+    internal static string? LinkFor(ListView? lv) => lv?.SelectedItems.Count > 0 ? lv.SelectedItems[0].Tag switch
+    {
+        RaAchievementView a => RaLinks.Achievement(a.Info.Id),
+        RaLeaderboardView l => RaLinks.Leaderboard(l.Info.Id),
+        _ => null,
+    } : null;
+
+    internal static bool OpenSelected(ListView? lv) => OpenLink(LinkFor(lv));
 
     public void RefreshLists()
     {
         var list = _session.GetAchievements();
         int unlocked = list.Count(a => a.Unlocked), pts = list.Where(a => a.Unlocked).Sum(a => a.Info.Points), total = list.Sum(a => a.Info.Points);
-        _header.Text = !_session.IsLoggedIn ? "Not logged in (Tools > RetroAchievements > Log in)"
+        bool on = _session.IsLoggedIn;
+        _user.Text = on ? MainForm.RaUserLine(_session) : "Not logged in";
+        _game.Text = !on ? "Log in to see this game's achievements and to earn them."
             : _session.GameTitle.Length == 0 ? (_session.RomHash.Length > 0 ? "No achievements for this ROM (hash " + _session.RomHash + ")" : "No game loaded")
             : $"{_session.GameTitle} - {unlocked} of {list.Count} unlocked ({pts} of {total} points) - {(_session.HardcoreEnabled ? "HARDCORE" : "softcore")}" +
               (_session.PendingSubmissions > 0 ? $" - {_session.PendingSubmissions} waiting to be sent" : "");
+        _profileLink.Visible = _switch.Visible = on;
+        _logInOut.Text = on ? "Log out" : "Log in...";
+        _gameLink.Visible = _session.GameId != 0;
+        LoadAvatar();
 
         _ach.BeginUpdate();
         _ach.Items.Clear();
         foreach (var a in list.OrderBy(a => a.Unlocked ? 1 : 0))
         {
             string url = a.Unlocked ? a.Info.BadgeUrl : a.Info.BadgeLockedUrl;
-            var it = new ListViewItem(a.Info.Title) { ImageKey = url, Tag = a };
+            var it = new ListViewItem(a.Info.Title) { ImageKey = url, Tag = a, ToolTipText = RaLinks.Achievement(a.Info.Id) ?? "" };
             it.SubItems.Add(a.Info.Description);
             it.SubItems.Add(a.Info.Points.ToString(CultureInfo.InvariantCulture));
             it.SubItems.Add(Status(a));
@@ -274,7 +507,7 @@ sealed class AchievementsForm : Form
         _lb.Items.Clear();
         foreach (var l in _session.GetLeaderboards())
         {
-            var it = new ListViewItem(l.Info.Title);
+            var it = new ListViewItem(l.Info.Title) { Tag = l };
             it.SubItems.Add(l.Info.Description);
             it.SubItems.Add(l.Unsupported ? "unsupported" : l.Tracker ?? (_session.HardcoreEnabled ? "" : "hardcore only"));
             _lb.Items.Add(it);
@@ -306,23 +539,36 @@ sealed class AchievementsForm : Form
         }
     }
 
-    /// <summary>Badge images are cached on disk (Settings.AchievementsDir/badges) and fetched once from media.retroachievements.org.</summary>
+    /// <summary>The user's picture (media.retroachievements.org, cached a day); none when offline or the user has none.</summary>
+    async void LoadAvatar()
+    {
+        string? url = _session.IsLoggedIn ? _session.AvatarUrl : null;
+        if (url == _avatarFor) return;
+        _avatarFor = url;
+        _avatar.Image = null;
+        _avatarImage?.Dispose();
+        _avatarImage = null;
+        if (url == null) return;
+        var data = await _avatarCache.GetBytesAsync(url);
+        if (IsDisposed || data == null || url != _avatarFor) return;
+        try
+        {
+            using var ms = new MemoryStream(data);
+            using var img = Image.FromStream(ms);
+            _avatarImage = new Bitmap(img); // a copy: GDI+ images need their stream for their whole life
+            _avatar.Image = _avatarImage;
+        }
+        catch (ArgumentException) { /* not an image GDI+ can read: no picture */ }
+    }
+
+    /// <summary>Badge images come from the shared cache (Settings.AchievementsDir/badges), fetched once from media.retroachievements.org.</summary>
     async void LoadBadge(string url)
     {
         if (url.Length == 0 || _icons.Images.ContainsKey(url) || !_loading.Add(url)) return;
+        var data = await _badgeCache.GetBytesAsync(url);
+        if (IsDisposed || data == null) return; // offline: no badge
         try
         {
-            string dir = Path.Combine(Settings.AchievementsDir, "badges");
-            string file = Path.Combine(dir, Path.GetFileName(new Uri(url).LocalPath));
-            byte[] data;
-            if (File.Exists(file)) data = await File.ReadAllBytesAsync(file);
-            else
-            {
-                data = await _http.GetByteArrayAsync(url);
-                Directory.CreateDirectory(dir);
-                await File.WriteAllBytesAsync(file, data);
-            }
-            if (IsDisposed) return;
             using var ms = new MemoryStream(data);
             using var img = Image.FromStream(ms);
             var copy = new Bitmap(img); // a copy: GDI+ images need their stream for their whole life
@@ -330,6 +576,6 @@ sealed class AchievementsForm : Form
             _icons.Images.Add(url, copy);
             _ach.Invalidate();
         }
-        catch { /* offline: no badge */ }
+        catch (ArgumentException) { /* not an image GDI+ can read: no badge */ }
     }
 }

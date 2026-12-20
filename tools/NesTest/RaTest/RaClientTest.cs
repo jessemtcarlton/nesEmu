@@ -14,13 +14,17 @@ namespace NesTest;
 /// <summary>Minimal HTTP/1.1 server (TcpListener, loopback only) standing in for dorequest.php.</summary>
 sealed class FakeRaServer : IDisposable
 {
-    public sealed record Request(Dictionary<string, string> Form, string UserAgent);
+    public sealed record Request(Dictionary<string, string> Form, string UserAgent, string Method = "POST", string Path = "");
 
     readonly TcpListener _listener;
     readonly CancellationTokenSource _cts = new();
     public readonly ConcurrentQueue<Request> Requests = new();
     public Func<Dictionary<string, string>, (int status, string body)> Handler = _ => (200, "{\"Success\":true}");
+    /// <summary>GET requests (images): path -> status and body bytes.</summary>
+    public Func<string, (int status, byte[] body)> GetHandler = _ => (404, Encoding.ASCII.GetBytes("not found"));
     public string Url { get; }
+    /// <summary>http://127.0.0.1:port (for GET paths).</summary>
+    public string Root => Url[..Url.LastIndexOf('/')];
 
     public FakeRaServer()
     {
@@ -59,6 +63,8 @@ sealed class FakeRaServer : IDisposable
                 }
                 if (b < 0) return;
                 var lines = head.ToString().Split("\r\n");
+                var requestLine = lines[0].Split(' ');
+                string method = requestLine[0], path = requestLine.Length > 1 ? requestLine[1] : "";
                 int len = 0;
                 string ua = "";
                 foreach (var l in lines)
@@ -78,9 +84,11 @@ sealed class FakeRaServer : IDisposable
                     int i = kv.IndexOf('=');
                     form[WebUtility.UrlDecode(i < 0 ? kv : kv[..i])] = i < 0 ? "" : WebUtility.UrlDecode(kv[(i + 1)..]);
                 }
-                Requests.Enqueue(new Request(form, ua));
-                var (status, text) = Handler(form);
-                var payload = Encoding.UTF8.GetBytes(text);
+                Requests.Enqueue(new Request(form, ua, method, path));
+                byte[] payload;
+                int status;
+                if (method == "GET") (status, payload) = GetHandler(path);
+                else { (status, var text) = Handler(form); payload = Encoding.UTF8.GetBytes(text); }
                 var resp = Encoding.ASCII.GetBytes($"HTTP/1.1 {status} X\r\nContent-Type: application/json\r\nContent-Length: {payload.Length}\r\n\r\n");
                 await s.WriteAsync(resp);
                 await s.WriteAsync(payload);
@@ -175,6 +183,8 @@ static class RaClientTest
     {
         "login2" when f.GetValueOrDefault("p") == "hunter2" || f.GetValueOrDefault("t") == "TOKEN123"
             => (200, """{"Success":true,"User":"Tester","Token":"TOKEN123","Score":100,"SoftcoreScore":7,"Messages":0}"""),
+        "login2" when f.GetValueOrDefault("p") == "pw2" || f.GetValueOrDefault("t") == "TOKEN456"
+            => (200, """{"Success":true,"User":"Other","Token":"TOKEN456","Score":5,"SoftcoreScore":0,"Messages":0}"""),
         "login2" => (401, """{"Success":false,"Error":"Invalid user/password combination. Please try again.","Code":"invalid_credentials"}"""),
         "achievementsets" when f.GetValueOrDefault("m") == "00000000000000000000000000000000" => (200, """{"Success":true,"GameId":0,"Sets":[]}"""),
         "achievementsets" => (200, GameJson(1234)),
@@ -301,6 +311,262 @@ static class RaClientTest
         TEST("unknown_game", UnknownGame);
         TEST("offline_queue", OfflineQueue);
         TEST("state_load_reset", StateLoadReset);
+        TEST("links", Links);
+        TEST("logout", Logout);
+        TEST("logout_stops_submissions", LogoutStopsSubmissions);
+        TEST("queue_keyed_by_user", QueueKeyedByUser);
+        TEST("image_cache", ImageCache);
+    }
+
+    static void Links()
+    {
+        ASSERT_STR_EQUALS(RaLinks.Game(1234), "https://retroachievements.org/game/1234");
+        ASSERT_STR_EQUALS(RaLinks.Achievement(101), "https://retroachievements.org/achievement/101");
+        ASSERT_STR_EQUALS(RaLinks.Leaderboard(201), "https://retroachievements.org/leaderboardinfo.php?i=201");
+        ASSERT_STR_EQUALS(RaLinks.User("Tester"), "https://retroachievements.org/user/Tester");
+        ASSERT_STR_EQUALS(RaLinks.UserPic("Tester"), "https://media.retroachievements.org/UserPic/Tester.png");
+        ASSERT_STR_EQUALS(RaLinks.Game(uint.MaxValue), "https://retroachievements.org/game/4294967295");
+        ASSERT_TRUE(RaLinks.Game(0) == null && RaLinks.Achievement(0) == null && RaLinks.Leaderboard(0) == null);
+        // hostile names stay one path segment: nothing that ends the path, starts a query or fragment, or climbs up
+        ASSERT_STR_EQUALS(RaLinks.User("../x?y#z"), "https://retroachievements.org/user/%2E%2E%2Fx%3Fy%23z");
+        ASSERT_STR_EQUALS(RaLinks.UserPic("../x?y#z"), "https://media.retroachievements.org/UserPic/%2E%2E%2Fx%3Fy%23z.png");
+        ASSERT_STR_EQUALS(RaLinks.User("a b%20c\\d"), "https://retroachievements.org/user/a%20b%2520c%5Cd");
+        ASSERT_STR_EQUALS(RaLinks.User("Jos\u00e9"), "https://retroachievements.org/user/Jos%C3%A9");
+        ASSERT_STR_EQUALS(RaLinks.User("x\r\nLocation: y"), "https://retroachievements.org/user/x%0D%0ALocation%3A%20y");
+        foreach (var bad in new[] { null, "", ".", "..", "....", new string('a', 65) })
+        {
+            ASSERT_TRUE(RaLinks.User(bad) == null);
+            ASSERT_TRUE(RaLinks.UserPic(bad) == null);
+        }
+        foreach (var name in new[] { "Tester", "../x?y#z", "a/b", "@evil.com", "javascript:alert(1)", "x/../../admin", "%2e%2e", "\u0000" })
+        {
+            var u = RaLinks.User(name);
+            ASSERT_TRUE(u != null && RaLinks.IsSiteLink(u));
+            var uri = new Uri(u);
+            ASSERT_STR_EQUALS(uri.Host, "retroachievements.org");
+            ASSERT_STR_EQUALS(uri.Scheme, "https");
+            ASSERT_TRUE(uri.Query.Length == 0 && uri.Fragment.Length == 0);
+            ASSERT_NUM_EQUALS(uri.Segments.Length, 3); // "/", "user/", name
+            ASSERT_STR_EQUALS(Uri.UnescapeDataString(uri.Segments[2]), name);
+        }
+        foreach (var url in new[] { RaLinks.Game(7), RaLinks.Achievement(8), RaLinks.Leaderboard(9) })
+            ASSERT_TRUE(RaLinks.IsSiteLink(url));
+        foreach (var url in new[] { null, "", "https://retroachievements.org/game/", "https://retroachievements.org/game/12a",
+                     "https://retroachievements.org/game/012", "https://retroachievements.org/game/1?x=1", "http://retroachievements.org/game/1",
+                     "https://retroachievements.org.evil.com/game/1", "https://retroachievements.org/user/a/b", "https://retroachievements.org/user/%2E%2E",
+                     "https://retroachievements.org/user/a?b", "https://evil.com/", "file:///c:/windows", "https://retroachievements.org/achievement/99999999999" })
+            ASSERT_FALSE(RaLinks.IsSiteLink(url));
+        // notifications carry only these forms
+        using var srv = new FakeRaServer { Handler = DefaultHandler };
+        using var s = new AchievementSession(new RaApi(srv.Url, UA), null);
+        s.LoginAsync("tester", "hunter2").Wait();
+        s.HardcoreEnabled = true;
+        var nes = NewNes(out var rom);
+        s.LoadGameAsync(rom).Wait();
+        nes.Ram[0x10] = 4; s.DoFrame(nes);
+        nes.Ram[0x10] = 5; s.DoFrame(nes);
+        var notes = Drain(s);
+        ASSERT_STR_EQUALS(notes.Single(n => n.Kind == RaNotificationKind.GameLoaded).Link, "https://retroachievements.org/game/1234");
+        var un = notes.Single(n => n.Kind == RaNotificationKind.Unlocked);
+        ASSERT_STR_EQUALS(un.Link, "https://retroachievements.org/achievement/101");
+        ASSERT_TRUE(un.Hardcore);
+        ASSERT_STR_EQUALS(s.ProfileUrl, "https://retroachievements.org/user/Tester");
+        ASSERT_STR_EQUALS(s.AvatarUrl, "https://media.retroachievements.org/UserPic/Tester.png");
+    }
+
+    static void Logout()
+    {
+        using var srv = new FakeRaServer { Handler = DefaultHandler };
+        using var s = new AchievementSession(new RaApi(srv.Url, UA), null);
+        string loggedOut = null;
+        int events = 0;
+        s.LoggedOut += u => { loggedOut = u; events++; };
+        s.LoginAsync("tester", "hunter2").Wait();
+        ASSERT_NUM_EQUALS(s.Score, 100);
+        var nes = NewNes(out var rom);
+        s.HardcoreEnabled = true;
+        s.LoadGameAsync(rom).Wait();
+        ASSERT_TRUE(s.HardcoreActive);
+        nes.Ram[0x10] = 4; s.DoFrame(nes);
+        s.Logout();
+        ASSERT_FALSE(s.IsLoggedIn);
+        ASSERT_TRUE(s.Token == null && s.User == null);
+        ASSERT_STR_EQUALS(loggedOut, "Tester");
+        ASSERT_NUM_EQUALS(s.Score, 0);
+        ASSERT_NUM_EQUALS(s.GameId, 0); // the game's achievements ended with the login
+        ASSERT_FALSE(s.HardcoreActive);
+        ASSERT_NUM_EQUALS(s.GetAchievements().Count, 0);
+        ASSERT_TRUE(s.AvatarUrl == null && s.ProfileUrl == null);
+        // the trigger condition comes true after the logout: nothing unlocks, nothing is sent
+        nes.Ram[0x10] = 5;
+        for (int i = 0; i < 5; i++) s.DoFrame(nes);
+        Thread.Sleep(200);
+        ASSERT_NUM_EQUALS(srv.Take("awardachievement").Count, 0);
+        ASSERT_FALSE(Drain(s).Exists(n => n.Kind == RaNotificationKind.Unlocked));
+        // a second logout is a no-op (no second event)
+        s.Logout();
+        ASSERT_NUM_EQUALS(events, 1);
+        // a refused token logs out on its own and says so (the front end then deletes the stored token)
+        using var srv2 = new FakeRaServer();
+        srv2.Handler = f => f.GetValueOrDefault("r") == "achievementsets"
+            ? (401, """{"Success":false,"Error":"The access token has expired.","Code":"expired_token"}""") : DefaultHandler(f);
+        using var s2 = new AchievementSession(new RaApi(srv2.Url, UA), null);
+        string loggedOut2 = null;
+        s2.LoggedOut += u => loggedOut2 = u;
+        s2.LoginWithTokenAsync("Tester", "TOKEN123").Wait();
+        s2.LoadGameAsync(rom).Wait();
+        ASSERT_FALSE(s2.IsLoggedIn);
+        ASSERT_STR_EQUALS(loggedOut2, "Tester");
+    }
+
+    static void EarnOffline(FakeRaServer srv, string path, string user, string pw)
+    {
+        using var s = new AchievementSession(new RaApi(srv.Url, UA), path);
+        s.LoginAsync(user, pw).Wait();
+        var nes = NewNes(out var rom);
+        s.LoadGameAsync(rom).Wait();
+        nes.Ram[0x10] = 4; s.DoFrame(nes);
+        nes.Ram[0x10] = 5; s.DoFrame(nes);
+        ASSERT_TRUE(WaitFor(() => srv.Take("awardachievement").Count >= 1));
+        ASSERT_NUM_EQUALS(s.PendingSubmissions, 1);
+    }
+
+    static void LogoutStopsSubmissions()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"nestest-ra-logout-{Environment.ProcessId}.json");
+        File.Delete(path);
+        try
+        {
+            bool online = false;
+            using var srv = new FakeRaServer();
+            srv.Handler = f => f.GetValueOrDefault("r") == "awardachievement" && !online ? (503, "busy") : DefaultHandler(f);
+            using var s = new AchievementSession(new RaApi(srv.Url, UA), path);
+            s.LoginAsync("tester", "hunter2").Wait();
+            var nes = NewNes(out var rom);
+            s.LoadGameAsync(rom).Wait();
+            nes.Ram[0x10] = 4; s.DoFrame(nes);
+            nes.Ram[0x10] = 5; s.DoFrame(nes);
+            ASSERT_TRUE(WaitFor(() => srv.Take("awardachievement").Count >= 1));
+            // logged out while the unlock waits for the server: the server comes back, but nothing goes out without the user
+            s.Logout();
+            online = true;
+            int before = srv.Take("awardachievement").Count;
+            Thread.Sleep(2500); // the retry backoff is 1-2 s at this point
+            ASSERT_NUM_EQUALS(srv.Take("awardachievement").Count, before);
+            ASSERT_NUM_EQUALS(s.PendingSubmissionsAllUsers, 1);
+            ASSERT_NUM_EQUALS(s.PendingSubmissions, 0);
+            // the same user logs in again: their unlock is sent (late, with their token)
+            s.LoginWithTokenAsync("Tester", "TOKEN123").Wait();
+            ASSERT_TRUE(WaitFor(() => s.PendingSubmissionsAllUsers == 0));
+            var aw = srv.Take("awardachievement").Last().Form;
+            ASSERT_STR_EQUALS(aw["u"], "Tester");
+            ASSERT_STR_EQUALS(aw["t"], "TOKEN123");
+        }
+        finally { File.Delete(path); }
+    }
+
+    static void QueueKeyedByUser()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"nestest-ra-users-{Environment.ProcessId}.json");
+        File.Delete(path);
+        try
+        {
+            bool online = false;
+            using var srv = new FakeRaServer();
+            srv.Handler = f => f.GetValueOrDefault("r") == "awardachievement" && !online ? (503, "busy") : DefaultHandler(f);
+            EarnOffline(srv, path, "tester", "hunter2"); // Tester's unlock waits on disk
+            online = true;
+            using var s = new AchievementSession(new RaApi(srv.Url, UA), path);
+            // another user on the same machine: Tester's unlock must not be sent with Other's token
+            s.LoginAsync("other", "pw2").Wait();
+            ASSERT_STR_EQUALS(s.User, "Other");
+            ASSERT_NUM_EQUALS(s.PendingSubmissions, 0);
+            ASSERT_NUM_EQUALS(s.PendingSubmissionsAllUsers, 1);
+            int before = srv.Take("awardachievement").Count;
+            Thread.Sleep(500);
+            ASSERT_NUM_EQUALS(srv.Take("awardachievement").Count, before);
+            ASSERT_FALSE(srv.Take("awardachievement").Exists(q => q.Form.GetValueOrDefault("t") == "TOKEN456"));
+            ASSERT_NUM_EQUALS(new RaSubmitQueue(path).Count, 1);
+            // Other earns one too: queued under Other and sent with Other's token
+            var nes = NewNes(out var rom);
+            s.LoadGameAsync(rom).Wait();
+            nes.Ram[0x10] = 4; s.DoFrame(nes);
+            nes.Ram[0x10] = 5; s.DoFrame(nes);
+            ASSERT_TRUE(WaitFor(() => srv.Take("awardachievement").Exists(q => q.Form.GetValueOrDefault("u") == "Other")));
+            var mine = srv.Take("awardachievement").Single(q => q.Form.GetValueOrDefault("u") == "Other").Form;
+            ASSERT_STR_EQUALS(mine["t"], "TOKEN456");
+            ASSERT_TRUE(WaitFor(() => s.PendingSubmissions == 0));
+            ASSERT_NUM_EQUALS(s.PendingSubmissionsAllUsers, 1);
+            // switch back: Tester's unlock goes out with Tester's token
+            s.Logout();
+            s.LoginWithTokenAsync("Tester", "TOKEN123").Wait();
+            ASSERT_TRUE(WaitFor(() => s.PendingSubmissionsAllUsers == 0));
+            var theirs = srv.Take("awardachievement").Last().Form;
+            ASSERT_STR_EQUALS(theirs["u"], "Tester");
+            ASSERT_STR_EQUALS(theirs["t"], "TOKEN123");
+            ASSERT_TRUE(theirs.ContainsKey("o"));
+            ASSERT_TRUE(srv.Take("awardachievement").All(q => (q.Form["u"] == "Tester") == (q.Form["t"] == "TOKEN123")));
+        }
+        finally { File.Delete(path); }
+    }
+
+    static readonly byte[] TinyPng = Convert.FromBase64String(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
+
+    static void ImageCache()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), $"nestest-ra-images-{Environment.ProcessId}");
+        try
+        {
+            using var srv = new FakeRaServer();
+            srv.GetHandler = p => p switch
+            {
+                "/UserPic/Tester.png" => (200, TinyPng),
+                "/UserPic/Html.png" => (200, Encoding.ASCII.GetBytes("<html>oops</html>")),
+                "/UserPic/Huge.png" => (200, TinyPng.Concat(new byte[RaImageCache.MaxBytes]).ToArray()),
+                _ => (404, Encoding.ASCII.GetBytes("not found")),
+            };
+            using var cache = new RaImageCache(dir, UA);
+            // a missing avatar (404), an error page served as 200, an oversized response: no picture, no exception, nothing cached
+            foreach (var name in new[] { "Missing", "Html", "Huge" })
+            {
+                string url = srv.Root + "/UserPic/" + name + ".png";
+                ASSERT_TRUE(cache.GetFileAsync(url).Result == null);
+                ASSERT_TRUE(cache.GetBytesAsync(url).Result == null);
+                ASSERT_FALSE(File.Exists(cache.FileFor(url)));
+            }
+            // a failure is remembered: no second request for a while
+            int downloads = cache.Downloads;
+            ASSERT_TRUE(cache.GetFileAsync(srv.Root + "/UserPic/Missing.png").Result == null);
+            ASSERT_NUM_EQUALS(cache.Downloads, downloads);
+            // the server is gone entirely
+            var l = new TcpListener(IPAddress.Loopback, 0); l.Start();
+            int port = ((IPEndPoint)l.LocalEndpoint).Port; l.Stop();
+            ASSERT_TRUE(cache.GetFileAsync($"http://127.0.0.1:{port}/UserPic/Tester.png").Result == null);
+            // not http(s), or nothing at all
+            ASSERT_TRUE(cache.GetFileAsync("file:///c:/windows/win.ini").Result == null);
+            ASSERT_TRUE(cache.GetFileAsync(null).Result == null);
+            ASSERT_TRUE(cache.FileFor("ftp://x/y.png") == null);
+            // a good picture: fetched once, then read from disk
+            string good = srv.Root + "/UserPic/Tester.png";
+            var file = cache.GetFileAsync(good).Result;
+            ASSERT_TRUE(file != null && File.ReadAllBytes(file).AsSpan().SequenceEqual(TinyPng));
+            ASSERT_STR_EQUALS(Path.GetFileName(file), "UserPic-Tester.png");
+            ASSERT_STR_EQUALS(Path.GetFileName(cache.FileFor("https://media.retroachievements.org/Badge/12345_lock.png")), "12345_lock.png");
+            ASSERT_STR_EQUALS(Path.GetFileName(cache.FileFor("https://media.retroachievements.org/Images/000001.png")), "Images-000001.png");
+            downloads = cache.Downloads;
+            ASSERT_TRUE(cache.GetBytesAsync(good).Result.AsSpan().SequenceEqual(TinyPng));
+            ASSERT_NUM_EQUALS(cache.Downloads, downloads);
+            ASSERT_STR_EQUALS(cache.Cached(good), file);
+            // a hostile name never leaves the cache folder
+            var hostile = cache.FileFor(srv.Root + "/UserPic/" + RaLinks.EncodeName("../../x") + ".png");
+            ASSERT_STR_EQUALS(Path.GetDirectoryName(hostile), dir);
+            ASSERT_TRUE(hostile.EndsWith(".img", StringComparison.Ordinal));
+            // a session's avatar URL that fails (offline) is simply no picture
+            ASSERT_TRUE(cache.GetFileAsync(RaLinks.UserPic("Nobody")!.Replace("https://media.retroachievements.org", $"http://127.0.0.1:{port}")).Result == null);
+            ASSERT_TRUE(RaImageCache.IsImage(TinyPng) && !RaImageCache.IsImage(Encoding.ASCII.GetBytes("GIF")) && !RaImageCache.IsImage([]));
+        }
+        finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
     }
 
     static string Md5(string s) => Convert.ToHexStringLower(System.Security.Cryptography.MD5.HashData(Encoding.UTF8.GetBytes(s)));

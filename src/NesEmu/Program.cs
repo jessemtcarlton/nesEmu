@@ -948,6 +948,8 @@ static partial class Program
         if (NsfPlayerTest(form, host, rom, outDir, Shot) is int nsfFail and > 0) return nsfFail;
         if (LuaEditorTest(form, host, outDir) is int luaFail and > 0) return luaFail;
         if (ThemeListTest(outDir) is int themeFail and > 0) return themeFail; // Program.Theme.cs
+        if (AchievementsWindowTest(outDir) is int raFail and > 0) return raFail; // Program.Achievements.cs
+        if (ToastTest() is int toastFail and > 0) return toastFail;
         if (VideoSelfTest(form, host, outDir) is int videoFail and > 0) return videoFail; // Program.Video.cs
         if (GameBoySelfTest(form, host, outDir, gbRom, Shot) is int gbFail and > 0) return gbFail; // Program.GameBoy.cs
         Console.WriteLine($"selftest ok: frames={host.FramesRun} out={outDir}");

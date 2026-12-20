@@ -4,6 +4,7 @@ using Android.Graphics.Drawables;
 using Android.Text;
 using Android.Views;
 using NesCore;
+using NesCore.Achievements;
 using Brand = NesCore.Branding.Theme;
 
 namespace NesAndroid;
@@ -355,7 +356,10 @@ public partial class MainActivity
         Caption(RaStatus);
         var raLogin = PanelButton("Log in…", RaLoginOrOut);
         _panelRefresh.Add(() => raLogin.Text = _host.Achievements?.IsLoggedIn == true ? "Log out" : "Log in…");
-        Row(raLogin, PanelButton("Achievements…", Leave(OpenAchievements)));
+        Row(raLogin, PanelButton("Switch user…", RaSwitchUser, () => _host.Achievements?.IsLoggedIn == true),
+            PanelButton("Achievements…", Leave(OpenAchievements)));
+        Row(PanelButton("Profile (web)", () => RaAccount.Open(this, _host.Achievements?.ProfileUrl), () => _host.Achievements?.IsLoggedIn == true),
+            PanelButton("Game page (web)", () => RaAccount.Open(this, RaLinks.Game(_host.Achievements?.GameId ?? 0)), () => (_host.Achievements?.GameId ?? 0) != 0));
         Toggle("Hardcore mode", () => _host.Achievements?.HardcoreEnabled == true, SetRaHardcore);
         Caption(() => "Hardcore: no save-state loading, rewind, cheats, slow motion, frame advance, movie playback, Lua writes or debug tools. Turning it on restarts the game.");
 
