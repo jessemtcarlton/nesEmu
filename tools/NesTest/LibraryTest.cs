@@ -239,7 +239,7 @@ static class LibraryTest
         Eq("zip patch skipped", P(Zip(true, false, ("fix.ips", "PATCH"u8.ToArray()), ("Game (USA).nes", FakeNes(2))), "p.zip"), new RomProbe(ConsoleSystem.Nes, 2));
         // never NES by default: a zip with nothing of ours in it is another system's game (or damaged) and is not listed
         Eq("zip nothing known is not a game", P(Zip(true, false, ("data.bin", new byte[400])), "x.zip"), RomProbe.NotAGame);
-        Eq("zip of a Mega Drive game", P(Zip(true, false, ("Sonic (USA, Europe).md", new byte[0x400])), "s.zip"), RomProbe.NotAGame);
+        Eq("zip of a Mega Drive game", P(Zip(true, false, ("Sonic (USA, Europe).md", new byte[0x400])), "s.zip").System, ConsoleSystem.MegaDrive);
         Eq("zip of a GBA game", P(Zip(true, false, ("Golden Sun (USA, Europe).gba", new byte[0x400])), "gs.zip").System, ConsoleSystem.GameBoyAdvance);
         Eq("zip empty", P(Zip(true, false), "e.zip"), RomProbe.NotAGame);
         Eq("zip truncated", P(Zip(true, false, ("Tetris (World).gb", FakeGb(0)))[..40], "t.zip").System, (ConsoleSystem?)null);
@@ -292,7 +292,8 @@ static class LibraryTest
     /// <summary>The scan cache, progress, cancel and the folder-name hints, on a synthetic folder.</summary>
     static void CachedScan()
     {
-        Eq("hint skip sega", RomIndex.FolderHint("Sega - Mega Drive - Genesis").Skip, true);
+        Eq("hint mega drive", RomIndex.FolderHint("Sega - Mega Drive - Genesis"), new RomIndex.FolderInfo(false, ConsoleSystem.MegaDrive));
+        Eq("hint skip 32x", RomIndex.FolderHint("Sega - 32X").Skip, true);
         Eq("hint gba", RomIndex.FolderHint("Nintendo - Game Boy Advance"), new RomIndex.FolderInfo(false, ConsoleSystem.GameBoyAdvance));
         Eq("hint snes", RomIndex.FolderHint("Nintendo - Super Nintendo Entertainment System"), new RomIndex.FolderInfo(false, ConsoleSystem.SuperNes));
         Eq("hint skip virtual boy", RomIndex.FolderHint("Nintendo - Virtual Boy").Skip, true);
@@ -328,22 +329,22 @@ static class LibraryTest
             var cache = ScanCache.Load(cacheFile, dir);
             var idx = RomIndex.Scan(dir, cache, p => { added.AddRange(p.Added); reports.Add(new RomIndex.ScanProgress { Scanned = p.Scanned, Total = p.Total, Games = p.Games, Opened = p.Opened, Done = p.Done }); },
                 CancellationToken.None);
-            Eq("cache scan count (32X folder skipped, Mega Drive zip not listed)", idx.Entries.Count, 41);
-            Check("cache scan no NES default", idx.Entries.All(e => !e.Title.StartsWith("Sonic", StringComparison.Ordinal)));
+            Eq("cache scan count (32X folder skipped, the Mega Drive zip listed)", idx.Entries.Count, 42);
+            Check("cache scan: the Mega Drive game by its .md name, no NES default", idx.Entries.Where(e => e.Title.StartsWith("Sonic", StringComparison.Ordinal)).Select(e => e.System).SequenceEqual([ConsoleSystem.MegaDrive]));
             Eq("cache scan opened every file once", reports[^1].Opened, 42);
             Eq("cache scan total", reports[^1].Total, 42);
             Check("cache scan progress reported before the end", reports.Count > 2 && reports.Take(reports.Count - 1).Any(r => r.Games > 0),
                 string.Join(' ', reports.Select(r => $"{r.Scanned}/{r.Total}:{r.Games}{(r.Done ? "!" : "")}")));
             Eq("cache scan last report done", reports[^1].Done, true);
-            Eq("cache scan batches add up", added.Count, 41);
-            Eq("cache scan batches distinct", added.Distinct().Count(), 41);
+            Eq("cache scan batches add up", added.Count, 42);
+            Eq("cache scan batches distinct", added.Distinct().Count(), 42);
             cache.Save(cacheFile);
 
             // a second open: the list straight from the cache, then a rescan that opens nothing
             var cache2 = ScanCache.Load(cacheFile, dir);
             Eq("cache reload items (games and non-games)", cache2.Count, 42);
             var quick = RomIndex.FromCache(dir, cache2);
-            Eq("from cache count", quick.Entries.Count, 41);
+            Eq("from cache count", quick.Entries.Count, 42);
             Eq("from cache mapper", quick.Entries.Single(e => e.Title == "Kirby").Mapper, 4);
             Eq("from cache system", quick.Entries.First(e => e.Title.StartsWith("Game", StringComparison.Ordinal)).System, ConsoleSystem.GameBoy);
             RomIndex.ScanProgress? last = null;

@@ -80,7 +80,8 @@ static partial class CoreTest
         int before = rw.Count;
         bool sec = rw.RewindSeconds(core, 1.0);
         int went = before - rw.Count;
-        Check(sec && Math.Abs(went - 60) <= 1 && core.StateHash() == hash[200 - went], $"{sys}: rewind 1 second = {went} frames");
+        int fps = (int)Math.Round(core.FrameRate); // 50 on a PAL console
+        Check(sec && Math.Abs(went - fps) <= 1 && core.StateHash() == hash[200 - went], $"{sys}: rewind 1 second = {went} frames");
     }
 
     static void GbRunAhead(Func<IConsoleCore?> make, string sys)
