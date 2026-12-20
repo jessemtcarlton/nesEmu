@@ -46,7 +46,7 @@ public sealed class RomImage
         string? patched = null, warn = null;
         if (patch != null)
         {
-            try { data = ApplyPatch(data, patch, stripCopierHeader); patched = patchName ?? "patch"; }
+            try { data = Prepare(data, patch, stripCopierHeader); patched = patchName ?? "patch"; }
             catch (InvalidDataException ex) when (auto) { warn = (patchName ?? "patch") + ": " + ex.Message; }
         }
         if (stripCopierHeader && HasCopierHeader(data)) data = data[CopierHeaderSize..];
@@ -59,12 +59,22 @@ public sealed class RomImage
     /// <summary>A Super NES dump with a copier header (its size is 512 bytes past a multiple of 1 KiB).</summary>
     public static bool HasCopierHeader(ReadOnlySpan<byte> data) => (data.Length & 0x3FF) == CopierHeaderSize;
 
-    static byte[] ApplyPatch(byte[] data, byte[] patch, bool headerless)
+    /// <summary>The image a core runs from a ROM file's bytes (not a zip) and a patch, as <see cref="Read"/> makes it: the patch
+    /// applied to the file as it is (for a headered Super NES dump, retried without the header when it does not fit), then with
+    /// <paramref name="stripCopierHeader"/> the copier header removed. <paramref name="maxImage"/> caps the result (a patch that
+    /// declares more throws <see cref="InvalidDataException"/>). Netplay rebuilds the host's image with it.</summary>
+    public static byte[] Prepare(byte[] data, byte[]? patch, bool stripCopierHeader, int maxImage = RomPatcher.DefaultMaxOutput)
     {
-        try { return RomPatcher.Apply(data, patch); }
-        catch (InvalidDataException) when (headerless && HasCopierHeader(data))
+        ArgumentNullException.ThrowIfNull(data);
+        if (patch != null)
         {
-            return RomPatcher.Apply(data[CopierHeaderSize..], patch); // made for the ROM without the header
+            int max = stripCopierHeader && HasCopierHeader(data) && maxImage <= int.MaxValue - CopierHeaderSize ? maxImage + CopierHeaderSize : maxImage;
+            try { data = RomPatcher.Apply(data, patch, max); }
+            catch (InvalidDataException) when (stripCopierHeader && HasCopierHeader(data))
+            {
+                data = RomPatcher.Apply(data[CopierHeaderSize..], patch, maxImage); // made for the ROM without the header
+            }
         }
+        return stripCopierHeader && HasCopierHeader(data) ? data[CopierHeaderSize..] : data;
     }
 }

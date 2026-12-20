@@ -103,7 +103,7 @@ public sealed partial class NetplaySession : IDisposable
     /// joiner reads it, so "you" is the joiner).</summary>
     public static string VersionMismatch(int host, int you) =>
         $"Protocol version mismatch (host {host}, you {you}): " + (you < host ? "please update BeamRacer to the host's version"
-            : "the host has an older BeamRacer: the host must update") + " (both sides need the same version)";
+            : "the host must update BeamRacer to yours"); // short: it answers a datagram from anyone (no amplification)
     /// <summary>Session speed range (percent) and the presets the front ends offer.</summary>
     public const int MinSpeed = 50, MaxSpeed = 300;
     public static readonly int[] SpeedPresets = { 75, 100, 125, 150, 200 };
