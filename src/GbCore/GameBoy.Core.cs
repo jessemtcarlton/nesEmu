@@ -42,7 +42,16 @@ public sealed class GbInputLayout : InputLayout
     /// <summary>The one instance.</summary>
     public static readonly GbInputLayout Instance = new();
 
-    GbInputLayout() : base([new InputPort("Game Boy", Buttons, 0, 1)], 11, PortInput.FlagReset, PortInput.FlagPower) { }
+    GbInputLayout() : base([new InputPort("Game Boy", Buttons, 0, 1)], 11, PortInput.FlagReset, PortInput.FlagPower,
+        [
+            // a tilt cartridge's accelerometer (input counts of 1/4096 g, shown to a full 1 g either way)
+            new InputControl("Tilt", "X", InputControlKind.Axis, TiltOffset, Width: 2, Signed: true, Min: -4096, Max: 4096),
+            new InputControl("Tilt", "Y", InputControlKind.Axis, TiltOffset + 2, Width: 2, Signed: true, Min: -4096, Max: 4096),
+        ]) { }
+
+    /// <summary>The tilt is shown only while a tilt cartridge (MBC7) runs.</summary>
+    public override bool DeviceConnected(IConsoleCore core, string device) =>
+        device != "Tilt" || core is GameBoy { HasTilt: true };
 }
 
 /// <summary>The Game Boy as an <see cref="IConsoleCore"/> (rewind, run-ahead, netplay, movies, pacing, RAM search, achievements).
