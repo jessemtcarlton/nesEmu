@@ -119,6 +119,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "shaders" => ShaderDump.Run(args),
     "runaheadtest" => RunAheadTest.Run(args),
     "coretest" => CoreTest.Run(args),
+    "plugintest" => CoreTest.RunPlugins(args),
     "videotest" => VideoTest.Run(args),
     "gamerig" => GameRig.Run(args),
     "slowdowntest" => SlowdownTest.Run(args),
