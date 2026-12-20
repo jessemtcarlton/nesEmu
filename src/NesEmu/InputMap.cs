@@ -672,14 +672,21 @@ public sealed class InputResolver
     // per NesButton row: the bit it sets on each console (0 = that console does not read the row)
     static readonly int[] NesBits = [Controller.Up, Controller.Down, Controller.Left, Controller.Right, Controller.A, Controller.B, Controller.Select, Controller.Start, TurboABit, TurboBBit, 0, 0, 0, 0, 0, 0];
     static readonly int[] SnesBits = [1 << 4, 1 << 5, 1 << 6, 1 << 7, 0, 0, 1 << 2, 1 << 3, 0, 0, 1 << 8, 1 << 0, 1 << 9, 1 << 1, 1 << 10, 1 << 11];
+    // the rows each console reads, as masks (bit n = NesButton n): resolving allocates nothing
+    static readonly int NesUse = RowMask(ConsoleSystem.Nes), SnesUse = RowMask(ConsoleSystem.SuperNes), GbaUse = RowMask(ConsoleSystem.GameBoyAdvance);
+    static int RowMask(ConsoleSystem system)
+    {
+        int m = 0;
+        foreach (var b in InputMap.RowsFor(system)) m |= 1 << (int)b;
+        return m;
+    }
     static readonly int[] GbaBits = [1 << 6, 1 << 7, 1 << 5, 1 << 4, 1 << 0, 1 << 1, 1 << 2, 1 << 3, 0, 0, 0, 0, 0, 0, 1 << 9, 1 << 8];
 
     /// <summary>The player's held actions on a console: bit n = <see cref="NesButton"/> n (only the rows the console reads).</summary>
     public int ResolveRows(int player, KeyReader? keys, ulong padElems, bool powerPad, ConsoleSystem system = ConsoleSystem.Nes)
     {
         int r = 0, nb = _buttons;
-        int use = 0;
-        foreach (var b in InputMap.RowsFor(system)) use |= 1 << (int)b;
+        int use = system switch { ConsoleSystem.SuperNes => SnesUse, ConsoleSystem.GameBoyAdvance => GbaUse, _ => NesUse };
         int prof = _kbProfile[player];
         if (keys != null && prof > 0)
         {

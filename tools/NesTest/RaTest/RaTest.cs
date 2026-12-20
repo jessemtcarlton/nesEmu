@@ -158,5 +158,29 @@ static class RaHashTest
             ASSERT_NUM_EQUALS(NesCore.Achievements.AchievementSession.MemoryMapSize(NesCore.Systems.ConsoleSystem.GameBoy), 0x10000);
             ASSERT_NUM_EQUALS(NesCore.Achievements.AchievementSession.MemoryMapSize(NesCore.Systems.ConsoleSystem.GameBoyColor), 0x16000);
         });
+        // Super NES (console 3): MD5 of the ROM, a 512-byte copier header (file size 512 past a multiple of 8 KB) skipped; GBA
+        // (console 5): MD5 of the whole file (docs.retroachievements.org, "Game Identification"). Maps: SNES WRAM + cartridge RAM,
+        // GBA IWRAM 32 KB + EWRAM 256 KB + save RAM 64 KB.
+        TEST("super_nes_copier_header", () =>
+        {
+            var rom = new byte[256 * 1024];
+            fill_image(rom);
+            string md5 = Convert.ToHexStringLower(System.Security.Cryptography.MD5.HashData(rom));
+            var headered = new byte[rom.Length + 512];
+            rom.CopyTo(headered, 512);
+            ASSERT_STR_EQUALS(NesCore.Achievements.AchievementSession.GameHash(rom, NesCore.Systems.ConsoleSystem.SuperNes), md5);
+            ASSERT_STR_EQUALS(NesCore.Achievements.AchievementSession.GameHash(headered, NesCore.Systems.ConsoleSystem.SuperNes), md5);
+            ASSERT_NUM_EQUALS(NesCore.Achievements.AchievementSession.ConsoleId(NesCore.Systems.ConsoleSystem.SuperNes), 3);
+            ASSERT_NUM_EQUALS(NesCore.Achievements.AchievementSession.MemoryMapSize(NesCore.Systems.ConsoleSystem.SuperNes), 0x40000);
+        });
+        TEST("game_boy_advance_full_file", () =>
+        {
+            var rom = new byte[512 * 1024 + 512]; // an odd size is hashed whole too: the GBA has no header to skip
+            fill_image(rom);
+            string md5 = Convert.ToHexStringLower(System.Security.Cryptography.MD5.HashData(rom));
+            ASSERT_STR_EQUALS(NesCore.Achievements.AchievementSession.GameHash(rom, NesCore.Systems.ConsoleSystem.GameBoyAdvance), md5);
+            ASSERT_NUM_EQUALS(NesCore.Achievements.AchievementSession.ConsoleId(NesCore.Systems.ConsoleSystem.GameBoyAdvance), 5);
+            ASSERT_NUM_EQUALS(NesCore.Achievements.AchievementSession.MemoryMapSize(NesCore.Systems.ConsoleSystem.GameBoyAdvance), 0x58000);
+        });
     }
 }

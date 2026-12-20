@@ -45,10 +45,62 @@ static class FrontendTest
             DataFolder(tmp);
             TouchLatchTest();
             SlowdownTest();
+            Consoles();
         }
         finally { try { Directory.Delete(tmp, true); } catch { } }
         Console.WriteLine($"frontendtest: {_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;
+    }
+
+    // ------------------------------------------------------------------ Super NES and GBA games in the apps
+    /// <summary>System detection by name and content, copier headers and patches (RomImage), the display options per console,
+    /// the half / double copies of Super NES hi-res frames, the battery save extension and the netplay version message.</summary>
+    static void Consoles()
+    {
+        Eq("name: .sfc", NesCore.Systems.RomFiles.SystemOfName("Game.SFC"), NesCore.Systems.ConsoleSystem.SuperNes);
+        Eq("name: .smc", NesCore.Systems.RomFiles.SystemOfName("game.smc"), NesCore.Systems.ConsoleSystem.SuperNes);
+        Eq("name: .gba", NesCore.Systems.RomFiles.SystemOfName("game.gba"), NesCore.Systems.ConsoleSystem.GameBoyAdvance);
+        Eq("battery file: .srm for the Super NES", NesCore.Systems.RomFiles.BatteryExtension(NesCore.Systems.ConsoleSystem.SuperNes), ".srm");
+        Eq("battery file: .sav for the GBA", NesCore.Systems.RomFiles.BatteryExtension(NesCore.Systems.ConsoleSystem.GameBoyAdvance), ".sav");
+        // content: a GBA header (96h at 0B2h, the logo's first bytes) and a LoROM Super NES header, also behind a copier header
+        var gba = new byte[0x200];
+        gba[0xB2] = 0x96; gba[4] = 0x24; gba[5] = 0xFF; gba[6] = 0xAE; gba[7] = 0x51;
+        Eq("content: GBA header", NesCore.Systems.RomFiles.Detect(gba, "game.bin"), NesCore.Systems.ConsoleSystem.GameBoyAdvance);
+        var snes = new byte[0x8000];
+        snes[0x7FDC] = 0xCB; snes[0x7FDD] = 0xED; snes[0x7FDE] = 0x34; snes[0x7FDF] = 0x12; snes[0x7FFD] = 0x80; // complement, checksum, reset 8000h
+        Eq("content: Super NES LoROM header", NesCore.Systems.RomFiles.Detect(snes, "game.bin"), NesCore.Systems.ConsoleSystem.SuperNes);
+        var headered = new byte[snes.Length + 512];
+        snes.CopyTo(headered, 512);
+        Eq("content: Super NES behind a copier header", NesCore.Systems.RomFiles.Detect(headered, "game.bin"), NesCore.Systems.ConsoleSystem.SuperNes);
+        Eq("content: nothing known is NES", NesCore.Systems.RomFiles.Detect(new byte[0x8000], "game.bin"), NesCore.Systems.ConsoleSystem.Nes);
+        // the copier header goes after patching: an IPS patch for the headered file counts the header
+        byte[] ips = [.. "PATCH"u8, 0, 0x02, 0x05, 0, 1, 0xAB, .. "EOF"u8]; // offset 205h = ROM byte 5
+        var img = NesCore.Systems.RomImage.Read(headered, "game.smc", NesCore.Systems.RomFiles.SuperNesExtensions, ips, "fix.ips", stripCopierHeader: true);
+        Check("copier header removed after an IPS patch for the headered file", img.Image.Length == snes.Length && img.Image[5] == 0xAB && img.PatchedWith == "fix.ips");
+        var plain = NesCore.Systems.RomImage.Read(snes, "game.sfc", NesCore.Systems.RomFiles.SuperNesExtensions, stripCopierHeader: true);
+        Check("a headerless dump is kept as it is", plain.Image.AsSpan().SequenceEqual(snes) && plain.PatchedWith == null);
+        // display options: the Super NES at its low-resolution size with the aspect choice, the GBA without a TV frame
+        var o = new NesCore.Display.DisplayOptions { Aspect = NesCore.Display.AspectMode.Ntsc87, CropTop = 8, TvFrame = NesCore.Display.TvFrameStyle.BlackTv, Filter = NesCore.Display.FilterMode.Ntsc };
+        var so = o.ForSystem(NesCore.Systems.ConsoleSystem.SuperNes, 512, 448);
+        Check("Super NES hi-res interlaced frame drawn as 256x224, 8:7 kept, no crop, no NTSC decode",
+            so.SourceWidth == 256 && so.SourceHeight == 224 && so.Aspect == NesCore.Display.AspectMode.Ntsc87 && so.CropTop == 0 && so.Filter != NesCore.Display.FilterMode.Ntsc);
+        Eq("Super NES overscan frame drawn 239 high", o.ForSystem(NesCore.Systems.ConsoleSystem.SuperNes, 256, 239).SourceHeight, 239);
+        var go = o.ForSystem(NesCore.Systems.ConsoleSystem.GameBoyAdvance, 240, 160);
+        Check("GBA drawn 240x160, square pixels, no TV frame", go.SourceWidth == 240 && go.SourceHeight == 160 && go.TvFrame == NesCore.Display.TvFrameStyle.None
+            && go.Aspect == NesCore.Display.AspectMode.Square);
+        // a 512x448 frame halves to 256x224 by averaging 2x2 blocks; a 256x224 one doubles to 512x448
+        var hi = new uint[512 * 448];
+        for (int i = 0; i < hi.Length; i++) hi[i] = (i & 1) == 0 ? 0xFF000000u : 0xFF0000FEu; // alternating black / blue columns
+        var low = new uint[256 * 240];
+        Eq("half copy height", NesCore.Display.FrontFrame.CopyHalf(hi, 512, 448, low), 224);
+        Eq("half copy blends pseudo hi-res columns", low[100 * 256 + 50] & 0xFF, 0x7Fu);
+        var lo = new uint[256 * 224];
+        lo[3 * 256 + 7] = 0xFF123456u;
+        var dbl = new uint[512 * 480];
+        Eq("double copy height", NesCore.Display.FrontFrame.CopyDouble(lo, 256, 224, dbl), 448);
+        Check("double copy fills 2x2", dbl[6 * 512 + 14] == 0xFF123456u && dbl[7 * 512 + 15] == 0xFF123456u && dbl[6 * 512 + 16] != 0xFF123456u);
+        string vm = NesCore.NetplaySession.VersionMismatch(NesCore.NetplaySession.ProtocolVersion, NesCore.NetplaySession.ProtocolVersion - 1);
+        Check("netplay version message asks for an update", vm.Contains("please update", StringComparison.Ordinal), vm);
     }
 
     // ------------------------------------------------------------------ Android fast-forward / rewind: hold, slide up to lock
