@@ -10,7 +10,7 @@ namespace NesAndroid;
 public sealed unsafe partial class EmulatorHost
 {
     /// <summary>The options as drawn: <see cref="UserDisplay"/> for the running console's picture (the Game Boy's 160x144 has no
-    /// crop, square pixels and no NTSC filter; see <see cref="DisplayOptions.ForSource"/>). Replaced whole, never mutated.</summary>
+    /// crop, square pixels and no NTSC filter; see <see cref="DisplayOptions.ForSource(int, int, NesCore.Systems.ConsoleSystem)"/>). Replaced whole, never mutated.</summary>
     public volatile DisplayOptions Display = DisplayPrefs.Default;
     /// <summary>The user's options (Display settings). Set via <see cref="ApplyDisplay"/>.</summary>
     public DisplayOptions UserDisplay { get; private set; } = DisplayPrefs.Default;

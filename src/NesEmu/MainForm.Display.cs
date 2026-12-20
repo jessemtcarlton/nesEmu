@@ -9,6 +9,9 @@ public sealed partial class MainForm
     readonly Dictionary<AspectMode, ToolStripMenuItem> _aspectItems = new();
     readonly Dictionary<FilterMode, ToolStripMenuItem> _filterItems = new();
     readonly Dictionary<TvFrameStyle, ToolStripMenuItem> _tvFrameItems = new();
+    readonly Dictionary<HandheldFrameChoice, ToolStripMenuItem> _handheldItems = new();
+    readonly Dictionary<HandheldShell, ToolStripMenuItem> _shellItems = new();
+    readonly ToolStripMenuItem _backlightItem = new("&Backlit screen (pocket and wide handhelds)");
     readonly Dictionary<PictureRotation, ToolStripMenuItem> _rotationItems = new();
     readonly ToolStripMenuItem _verticalTubeItem = new("Monitor on its &side (scanlines and phosphor mask run down the screen)");
     readonly ToolStripMenuItem _ntscMergeItem = new("NTSC: blend alternate fields (as seen on a CRT)");
@@ -58,6 +61,7 @@ public sealed partial class MainForm
         foreach (var style in Enum.GetValues<TvFrameStyle>())
         {
             var st = style;
+            if (st == TvFrameStyle.HandheldBrick) tvFrame.DropDownItems.Add(new ToolStripSeparator()); // the handhelds can frame a home console too
             var it = new ToolStripMenuItem(TvFrame.Name(st), null, (_, _) => UpdateDisplay(o => o.TvFrame = st));
             _tvFrameItems[st] = it;
             tvFrame.DropDownItems.Add(it);
@@ -65,6 +69,28 @@ public sealed partial class MainForm
         tvFrame.DropDownItems.Add(new ToolStripSeparator());
         _tvGlassItem.Click += (_, _) => UpdateDisplay(o => o.TvGlass = !o.TvGlass);
         tvFrame.DropDownItems.Add(_tvGlassItem);
+        // handheld systems' games have their own frame setting (SystemFrames.For): by default the matching handheld
+        var handheld = new ToolStripMenuItem("&Handheld games (Game Boy, Color, Advance)");
+        foreach (var choice in Enum.GetValues<HandheldFrameChoice>())
+        {
+            var ch = choice;
+            var it = new ToolStripMenuItem(SystemFrames.ChoiceNames[(int)ch], null, (_, _) => UpdateDisplay(o => o.HandheldFrame = ch));
+            _handheldItems[ch] = it;
+            handheld.DropDownItems.Add(it);
+        }
+        handheld.DropDownItems.Add(new ToolStripSeparator());
+        var shellMenu = new ToolStripMenuItem("&Shell colour (pocket and wide)");
+        foreach (var shell in Enum.GetValues<HandheldShell>())
+        {
+            var sh = shell;
+            var it = new ToolStripMenuItem(SystemFrames.ShellNames[(int)sh], null, (_, _) => UpdateDisplay(o => o.HandheldShell = sh));
+            _shellItems[sh] = it;
+            shellMenu.DropDownItems.Add(it);
+        }
+        handheld.DropDownItems.Add(shellMenu);
+        _backlightItem.Click += (_, _) => UpdateDisplay(o => o.HandheldBacklight = !o.HandheldBacklight);
+        handheld.DropDownItems.Add(_backlightItem);
+        tvFrame.DropDownItems.Add(handheld);
         // a game made for a vertical arcade monitor (tate) is turned upright; the emulated tube can stand on its side too
         var rotation = new ToolStripMenuItem("&Rotation");
         foreach (var (r, name) in new[] { (PictureRotation.None, "&None"), (PictureRotation.Cw90, "&90\u00b0 clockwise (vertical arcade games)"),
@@ -153,6 +179,9 @@ public sealed partial class MainForm
         _ntscMergeItem.Checked = o.NtscMergeFields;
         _curvatureItem.Checked = o.CrtCurvature;
         _tvGlassItem.Checked = o.TvGlass;
+        foreach (var (m, it) in _handheldItems) it.Checked = m == o.HandheldFrame;
+        foreach (var (m, it) in _shellItems) it.Checked = m == o.HandheldShell;
+        _backlightItem.Checked = o.HandheldBacklight;
         _rendD3d.Checked = _display.GpuActive;
         _rendGdi.Checked = !_display.GpuActive;
         foreach (var (m, it) in _syncItems) { it.Checked = m == Host.Sync; it.Enabled = _display.GpuActive; }

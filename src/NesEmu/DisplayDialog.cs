@@ -2,7 +2,7 @@ using NesCore.Display;
 
 namespace NesEmu;
 
-/// <summary>View > Display settings: aspect, filter, integer scaling, rotation and the tube's mounting, TV frame and its glass, overscan crop, CRT layers and the
+/// <summary>View > Display settings: aspect, filter, integer scaling, rotation and the tube's mounting, TV frame and its glass, the handheld games' frame, overscan crop, CRT layers and the
 /// monochrome Game Boy colours. Applies live; Cancel reverts.</summary>
 public sealed class DisplayDialog : Form
 {
@@ -15,7 +15,10 @@ public sealed class DisplayDialog : Form
     readonly ComboBox _tvFrame = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     readonly ComboBox _rotation = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     readonly ComboBox _tube = new() { DropDownStyle = ComboBoxStyle.DropDownList };
-    readonly CheckBox _glass = new() { Text = "Glass over the picture (reflections; off = pure pixels)", AutoSize = true };
+    readonly CheckBox _glass = new() { Text = "Glass over the picture (reflections, LCD grid; off = pure pixels)", AutoSize = true };
+    readonly ComboBox _handheld = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    readonly ComboBox _shell = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    readonly CheckBox _backlight = new() { Text = "Backlit screen (pocket and wide handhelds)", AutoSize = true };
     readonly NumericUpDown _top = Crop(), _bottom = Crop(), _left = Crop(), _right = Crop();
     readonly TrackBar _scan = new() { Minimum = 0, Maximum = 100, TickFrequency = 10, Width = 220 };
     readonly Label _scanLabel = new() { AutoSize = true };
@@ -44,7 +47,9 @@ public sealed class DisplayDialog : Form
         foreach (var s in Enum.GetValues<TvFrameStyle>()) _tvFrame.Items.Add(TvFrame.Name(s));
         _rotation.Items.AddRange(new object[] { "None", "90\u00b0 clockwise (vertical arcade games)", "180\u00b0 (upside down)", "270\u00b0 clockwise (90\u00b0 anticlockwise)" });
         _tube.Items.AddRange(new object[] { "Standing (scanlines across the screen)", "On its side (scanlines down the screen)" });
-        _aspect.Width = _filter.Width = _tvFrame.Width = _gbPalette.Width = _rotation.Width = _tube.Width = 280;
+        _handheld.Items.AddRange(SystemFrames.ChoiceNames);
+        _shell.Items.AddRange(SystemFrames.ShellNames);
+        _aspect.Width = _filter.Width = _tvFrame.Width = _gbPalette.Width = _rotation.Width = _tube.Width = _handheld.Width = _shell.Width = 280;
         _gbPalette.Items.AddRange(new object[] { "Greyscale", "Classic green (the original screen)" });
 
         var t = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Fill };
@@ -56,6 +61,9 @@ public sealed class DisplayDialog : Form
         Row("CRT mounting", _tube);
         Row("TV frame", _tvFrame);
         t.Controls.Add(new Label()); t.Controls.Add(_glass);
+        Row("Handheld games' frame", _handheld);
+        Row("Handheld shell", _shell);
+        t.Controls.Add(new Label()); t.Controls.Add(_backlight);
         var crop = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
         foreach (var (n, c) in new[] { ("Top", _top), ("Bottom", _bottom), ("Left", _left), ("Right", _right) })
         {
@@ -101,6 +109,9 @@ public sealed class DisplayDialog : Form
         _rotation.SelectedIndex = (int)_o.Rotation;
         _tube.SelectedIndex = (int)_o.Tube;
         _glass.Checked = _o.TvGlass;
+        _handheld.SelectedIndex = (int)_o.HandheldFrame;
+        _shell.SelectedIndex = (int)_o.HandheldShell;
+        _backlight.Checked = _o.HandheldBacklight;
         _top.Value = _o.CropTop; _bottom.Value = _o.CropBottom; _left.Value = _o.CropLeft; _right.Value = _o.CropRight;
         _scan.Value = _o.ScanlineStrength;
         _bloom.Value = _o.CrtBloom;
@@ -117,6 +128,9 @@ public sealed class DisplayDialog : Form
         _rotation.SelectedIndexChanged += (_, _) => Changed();
         _tube.SelectedIndexChanged += (_, _) => Changed();
         _glass.CheckedChanged += (_, _) => Changed();
+        _handheld.SelectedIndexChanged += (_, _) => Changed();
+        _shell.SelectedIndexChanged += (_, _) => Changed();
+        _backlight.CheckedChanged += (_, _) => Changed();
         foreach (var c in new[] { _top, _bottom, _left, _right }) c.ValueChanged += (_, _) => Changed();
         _scan.ValueChanged += (_, _) => Changed();
         _bloom.ValueChanged += (_, _) => Changed();
@@ -152,6 +166,9 @@ public sealed class DisplayDialog : Form
         _o.Rotation = (PictureRotation)Math.Max(0, _rotation.SelectedIndex);
         _o.Tube = (TubeOrientation)Math.Max(0, _tube.SelectedIndex);
         _o.TvGlass = _glass.Checked;
+        _o.HandheldFrame = (HandheldFrameChoice)Math.Max(0, _handheld.SelectedIndex);
+        _o.HandheldShell = (HandheldShell)Math.Max(0, _shell.SelectedIndex);
+        _o.HandheldBacklight = _backlight.Checked;
         _o.CropTop = (int)_top.Value; _o.CropBottom = (int)_bottom.Value; _o.CropLeft = (int)_left.Value; _o.CropRight = (int)_right.Value;
         _o.ScanlineStrength = _scan.Value;
         _o.CrtBloom = _bloom.Value;

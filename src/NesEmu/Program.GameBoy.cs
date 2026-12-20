@@ -60,7 +60,8 @@ static partial class Program
                 Check(gh == 576 && Math.Abs(gw - 640) <= 1, $"GPU {f}: square pixels at 10:9 ({gw}x{gh})");
             }
             var tvo = keep.Clone(); tvo.Filter = FilterMode.Crt; tvo.TvFrame = TvFrameStyle.BlackTv; tvo.IntegerScaling = false;
-            tvo = tvo.ForSource(160, 144);
+            tvo.HandheldFrame = HandheldFrameChoice.SameAsTv; // a TV around a Game Boy game, as asked
+            tvo = tvo.ForSource(160, 144, ConsoleSystem.GameBoy);
             var tv = view.CaptureGpuView(tvo, 1280, 720);
             if (tv == null) Check(false, "GPU TV frame capture");
             else
@@ -76,11 +77,71 @@ static partial class Program
                 Console.WriteLine($"selftest: Game Boy TV frame: {lit}/{all} picture samples lit");
                 Check(all > 0 && lit > all / 2, "the picture shows inside the TV frame");
             }
+            fail += HandheldFrameShots(view, host, keep, outDir);
         }
         Pump(100);
         shot(form, "gb-main");
         Console.WriteLine($"selftest: Game Boy pass {(fail == 0 ? "ok" : "FAILED")}");
         return fail == 0 ? 0 : 21;
+    }
+
+    /// <summary>
+    /// The handheld frames on the GPU (the default for handheld systems): the brick around the Game Boy picture (with the
+    /// window's settings, Auto), the pocket handheld as for a Color game, both at a desktop and a portrait size, and the wide
+    /// handheld around a synthetic 240x160 picture put in the front buffer (the Advance is not in the app yet). Where the CPU
+    /// frame image is opaque the GPU must show exactly it; the picture must show through the LCD.
+    /// </summary>
+    static int HandheldFrameShots(Controls.DisplayControl view, EmulatorHost host, DisplayOptions keep, string outDir)
+    {
+        int fail = 0;
+        void Check(bool ok, string what) { if (!ok) { fail++; Console.Error.WriteLine("selftest: handheld frame: FAIL " + what); } }
+        var baseOpt = keep.Clone(); baseOpt.HandheldFrame = HandheldFrameChoice.Auto; baseOpt.Filter = FilterMode.Crt; baseOpt.IntegerScaling = true; baseOpt.TvGlass = true;
+        void Shot(string name, DisplayOptions o, int w, int h, TvFrameStyle want)
+        {
+            Check(o.ActiveTvFrame == want && o.Filter == FilterMode.Nearest, $"{name}: {want} with the LCD instead of the CRT filter ({o.ActiveTvFrame}, {o.Filter})");
+            var px = view.CaptureGpuView(o, w, h);
+            if (px == null) { Check(false, name + ": GPU capture"); return; }
+            PngWriter.Save(Path.Combine(outDir, name + ".png"), px, w, h);
+            var cpu = new TvFrameCache();
+            cpu.Update(o, w, h);
+            int same = 0, opaque = 0;
+            for (int i = 0; i < px.Length; i += 7)
+                if (cpu.Pixels[i] >> 24 == 255) { opaque++; if ((cpu.Pixels[i] & 0xFFFFFFu) == (px[i] & 0xFFFFFFu)) same++; }
+            var pic = cpu.Layout.Picture;
+            long sum = 0, n = 0;
+            for (int y = pic.Y + pic.H / 8; y < pic.Bottom - pic.H / 8; y += 3)
+                for (int x = pic.X + pic.W / 8; x < pic.Right - pic.W / 8; x += 3, n++) sum += (px[y * w + x] & 0xFF) + ((px[y * w + x] >> 8) & 0xFF) + ((px[y * w + x] >> 16) & 0xFF);
+            Console.WriteLine($"selftest: {name} {w}x{h}: frame px matching the CPU image {same}/{opaque}, picture {pic.W}x{pic.H}{(cpu.Layout.CloseUp ? " (close-up)" : "")}, mean {sum / (3.0 * Math.Max(1, n)):0}");
+            Check(opaque > 0 && same >= opaque * 99 / 100, name + ": the GPU frame matches the CPU image");
+            Check(n > 0 && sum > 0, name + ": the picture shows through the LCD");
+        }
+        Shot("gb-gpu-handheld-brick", baseOpt.ForSource(160, 144, ConsoleSystem.GameBoy), 1280, 720, TvFrameStyle.HandheldBrick);
+        Shot("gb-gpu-handheld-brick-portrait", baseOpt.ForSource(160, 144, ConsoleSystem.GameBoy), 720, 1280, TvFrameStyle.HandheldBrick);
+        var pocket = baseOpt.Clone(); pocket.HandheldShell = HandheldShell.ClearPurple;
+        Shot("gbc-gpu-handheld-pocket", pocket.ForSource(160, 144, ConsoleSystem.GameBoyColor), 1280, 720, TvFrameStyle.HandheldPocket);
+        Shot("gbc-gpu-handheld-pocket-portrait", baseOpt.ForSource(160, 144, ConsoleSystem.GameBoyColor), 720, 1280, TvFrameStyle.HandheldPocket);
+        // a synthetic Advance picture (colour bars and a checkerboard) in the front buffer, the emulation paused meanwhile
+        var saved = new int[host.Front.Length];
+        lock (host.FrontLock)
+        {
+            Array.Copy(host.Front, saved, saved.Length);
+            for (int y = 0; y < 160; y++)
+                for (int x = 0; x < 240; x++)
+                {
+                    int bar = x / 30, chk = ((x / 8) + (y / 8)) & 1;
+                    int r = (bar & 1) != 0 ? 230 : 40, g = (bar & 2) != 0 ? 220 : 50, b = (bar & 4) != 0 ? 210 : 60;
+                    if (y >= 120) r = g = b = chk != 0 ? 200 : 30;
+                    host.Front[y * NesCore.Ppu.Width + x] = r << 16 | g << 8 | b;
+                }
+        }
+        try
+        {
+            Shot("gba-gpu-handheld-wide", baseOpt.ForSource(240, 160, ConsoleSystem.GameBoyAdvance), 1280, 720, TvFrameStyle.HandheldWide);
+            var lit = baseOpt.Clone(); lit.HandheldBacklight = true; lit.HandheldShell = HandheldShell.SeaBlue;
+            Shot("gba-gpu-handheld-wide-backlit-portrait", lit.ForSource(240, 160, ConsoleSystem.GameBoyAdvance), 720, 1280, TvFrameStyle.HandheldWide);
+        }
+        finally { lock (host.FrontLock) Array.Copy(saved, host.Front, saved.Length); }
+        return fail;
     }
 
     /// <summary>A file by its path relative to the working folder or one of its parents, or null.</summary>

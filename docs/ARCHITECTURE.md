@@ -114,12 +114,13 @@ netplay, battery saves, achievements, RAM search, pacing) go through `_core`. NE
 `NesActive`; the windows hide NES-only menus while another core runs (desktop `MainForm.GameBoy.cs`, Android
 `MainActivity.Menu.cs`; Super NES and GBA items in desktop `MainForm.Consoles.cs`, Android `MainActivity.Consoles.cs`). The
 picture buffer stays 256x240 (stride 256): a smaller picture sits in its top-left corner and `DisplayOptions.ForSystem(system, w, h)`
-gives the renderers the options for it (`ForSource`: no overscan crop, square pixels, no NTSC filter). The Super NES keeps the
+gives the renderers the options for it (`ForSource`: no overscan crop, square pixels, no NTSC filter) and records the
+system, from which `SystemFrames.For` picks the frame: the TV frame setting for home consoles, the handheld frame setting (Auto =
+the matching handheld) for the Game Boy, Color and Advance. That one function is where a new system gets its frame. The Super NES keeps the
 aspect choice (8:7 pixels at 256 wide, like the NES) and the TV frame and CRT; its 512-wide and interlaced (448 / 478 high)
 pictures are halved into the front buffer (`FrontFrame.CopyHalf`, used by filters, thumbnails and recordings) and shown sharp
 through the HD path at scale 2 (`FrontFrame.CopyDouble`; `HdIsConsolePicture`, so HD-pack options do not apply). The GBA is
-shown 240x160 with square pixels (3:2) and no TV frame: the frames are drawn round a 4:3 television, and a handheld picture in
-one looks wrong; CRT, scanlines and the shaders still apply if chosen.
+shown 240x160 with square pixels (3:2) in the wide handheld frame by default (a 4:3 television's glass would letterbox it).
 
 **Input per console.** The NES, Game Boy and GBA share the D-pad, A, B, Select and Start bindings; the Super NES adds X, Y, L and
 R (desktop `NesButton.SnesA..R`, Android `GameAction.SnesA..R`) and the GBA uses L and R. Defaults: keyboard A / B / X / Y / L / R on X / Z / S / A / Q / W
