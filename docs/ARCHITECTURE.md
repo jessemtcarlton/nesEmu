@@ -54,6 +54,14 @@ success), the shape constants (cut corners, slant) and the font file names; the 
  └──────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
+### FDS BIOS
+
+Disk games run on a BIOS at $E000-$FFFF. `FdsBios.Find` returns the one the "FDS BIOS" setting asks for (`FdsBiosChoice`:
+Auto = the user's `disksys.rom` when one is found, else the built-in one; Built-in; Original only). The built-in BIOS is
+BeamRacer's own (MIT): 6502 assembly in `src/NesCore/Fds/Bios/*.s`, assembled by `NesTest fdsbiostest build` into the
+embedded `Resources/fdsbios.bin`. How it was written, and the original BIOS's quirks it keeps, are in
+`docs/cleanroom/FDSBIOS.md`.
+
 ### Consoles and the core interface
 
 Every emulated system implements `NesCore.Systems.IConsoleCore` (the NES: `Nes` itself, in `Nes.Core.cs`; the Game Boy /

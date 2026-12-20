@@ -62,6 +62,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "stretchtest" => StretchTest.Run(args),
     "audioviewtest" => AudioViewTest.Run(),
     "fdstest" => FdsTest.Run(args),
+    "fdsbiostest" => FdsBiosTest.Run(args),
     "mappertest" => MapperTest.Run(),
     "uniftest" => UnifTest.Run(),
     "ssbench" => RewindTest.Bench(args),

@@ -3,6 +3,10 @@ BeamRacer: third-party notices
 BeamRacer itself is under the MIT License (LICENSE). It includes or is built with
 the components below, each under its own licence.
 
+The built-in Famicom Disk System BIOS (fdsbios.bin, used when no disksys.rom is
+found) is BeamRacer's own work under the same MIT License, written from public
+documentation (docs/cleanroom/FDSBIOS.md). It contains no Nintendo code.
+
 ==============================================================================
 MoonSharp (Lua interpreter, Lua scripting) - BSD 3-Clause License
 https://github.com/moonsharp-devs/moonsharp

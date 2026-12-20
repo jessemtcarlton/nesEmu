@@ -330,9 +330,18 @@ public partial class MainActivity
             Choice("FDS disk", names.ToArray(), () => _host.DiskSide < 0 ? (_host.DiskSide == -1 ? 0 : -1) : _host.DiskSide + 1,
                 i => { if (i == 0) _host.EjectDisk(); else _host.InsertDisk(i - 1); }, perRow: 3);
         }
-        var bios = PanelButton("Set FDS BIOS…", Leave(OpenBiosPicker));
-        _panelRefresh.Add(() => bios.Text = _host.HasBios ? "Set FDS BIOS… (set)" : "Set FDS BIOS…");
-        if (nes) Row(bios);
+        if (nes)
+        {
+            // Auto: the user's disksys.rom when one was chosen, else BeamRacer's own BIOS; applies from the next disk loaded
+            Choice("FDS BIOS", new[] { "Auto", "Built-in", "Original only" }, () => (int)NesCore.FdsBios.Choice, i =>
+            {
+                NesCore.FdsBios.Choice = (NesCore.FdsBiosChoice)i;
+                Store.Edit()!.PutInt(PrefFdsBios, i)!.Apply();
+            });
+            var bios = PanelButton("Set disksys.rom…", Leave(OpenBiosPicker));
+            _panelRefresh.Add(() => bios.Text = _host.HasBios ? "Set disksys.rom… (set)" : "Set disksys.rom…");
+            Row(bios);
+        }
         if (_host.Nes.Vs != null)
             Row(PanelButton("Insert coin (Vs.)", InsertVsCoin), PanelButton("Vs. DIP switches…", Leave(ShowDipDialog)));
         Label("Battery saves");

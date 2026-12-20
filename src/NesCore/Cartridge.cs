@@ -113,7 +113,7 @@ public sealed partial class Cartridge
     public static Cartridge FromFds(Nes nes, byte[] data, byte[]? bios, string? path = null)
     {
         if (bios == null)
-            throw new FdsBiosMissingException("The Famicom Disk System BIOS (disksys.rom, 8 KB) is required to run disk images.");
+            throw new FdsBiosMissingException("FDS BIOS is set to \"Original only\" and the Famicom Disk System BIOS (disksys.rom, 8 KB) was not found.");
         var sides = FdsDisk.ParseSides(data);
         var c = new Cartridge
         {
