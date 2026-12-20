@@ -1,0 +1,18 @@
+{
+  "id": "pokemini",
+  "order": 80,
+  "name": "Pokémon Mini",
+  "maker": "Nintendo",
+  "status": "in progress",
+  "branch": "nintendo-odd",
+  "summary": "Clean-room S1C88 CPU, PRC, timers, sound, EEPROM and a built-in BIOS; in both apps with BIOS choice, rumble, shake and a small handheld frame.",
+  "planned": "Clean-room S1C88 CPU, PRC, timers, sound, EEPROM and a built-in BIOS; in both apps with BIOS choice, rumble, shake and a small handheld frame.",
+  "variants": [
+    {
+      "name": "Pokémon Mini",
+      "status": "in progress",
+      "notes": "branch nintendo-odd"
+    }
+  ],
+  "compat": []
+}

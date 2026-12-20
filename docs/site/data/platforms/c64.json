@@ -1,0 +1,18 @@
+{
+  "id": "c64",
+  "order": 110,
+  "name": "Commodore 64",
+  "maker": "Commodore",
+  "status": "in progress",
+  "branch": "commodore",
+  "summary": "Shared MOS 6502-family CPU (Mos6502Core), VIA 6522 and CIA 6526, shared computer keyboards and removable media (input frames grow to 32 bytes). VIC-II, SID and the 1541 drive are being built on branches c64-vicii, c64-sid and cbm-drive.",
+  "planned": "Shared MOS 6502-family CPU (Mos6502Core), VIA 6522 and CIA 6526, shared computer keyboards and removable media (input frames grow to 32 bytes). VIC-II, SID and the 1541 drive are being built on branches c64-vicii, c64-sid and cbm-drive.",
+  "variants": [
+    {
+      "name": "Commodore 64",
+      "status": "in progress",
+      "notes": "branches commodore, c64-vicii, c64-sid, cbm-drive"
+    }
+  ],
+  "compat": []
+}

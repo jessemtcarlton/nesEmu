@@ -1,0 +1,49 @@
+{
+  "id": "gba",
+  "order": 40,
+  "name": "Game Boy Advance",
+  "maker": "Nintendo",
+  "status": "done",
+  "summary": "ARM7TDMI with per-region wait states and an event table between instructions; the PPU renders a line at a time at H-blank. Runs on a built-in clean-room BIOS by default.",
+  "core": "cores/gba.md",
+  "cleanroom": ["../cleanroom/GBACORE.md"],
+  "code": ["src/GbaCore"],
+  "variants": [
+    { "name": "Game Boy Advance (one model, no regions)", "status": "done" },
+    { "name": "Saves: SRAM, Flash 64/128 KB, EEPROM 512 B / 8 KB (detected from the ID string or by access)", "status": "done" },
+    { "name": "Real-time clock (GPIO S-3511)", "status": "done" },
+    { "name": "Solar sensor, tilt, gyro, rumble cartridges", "status": "not supported", "notes": "these games load with a notice" },
+    { "name": "e-Reader", "status": "not supported", "notes": "refused with a message" },
+    { "name": "Link cable", "status": "not supported" },
+    { "name": "Game Boy / Color games in GBA mode", "status": "not supported", "notes": "they run on the Game Boy core instead" }
+  ],
+  "firmware": {
+    "summary": "Built-in; original optional",
+    "builtIn": "A hand-assembled ARM image whose functions are done in C# behind traps (src/GbaCore/Gba.Bios.cs); boots straight into the game.",
+    "original": "Optional: gba_bios.bin (16 KB), Auto / Built-in / Original. Its intro is not shown. The BIOS identity travels with states, movies and netplay."
+  },
+  "tests": [
+    { "suite": "SingleStepTests ARM7TDMI (about 2.25 million cases)", "command": "NesTest gbatest --part cpu", "result": "14288 differ, all in the multiply carry flag", "source": "docs/cleanroom/GBACORE.md" },
+    { "suite": "jsmolka (13), FuzzARM (5), ARMWrestler, BIOS A/B, saves, states", "command": "NesTest gbatest", "result": "no totals recorded; jsmolka's bios test passes on the built-in BIOS", "source": "docs/cleanroom/GBACORE.md" }
+  ],
+  "compat": ["gba"],
+  "improvements": [
+    { "title": "No BIOS file needed, instant boot", "detail": "The built-in BIOS starts the game directly (Gba.Bios.cs Boot)." },
+    { "title": "Automatic save type", "detail": "From the ID string, the first access or a .sav file's size (GbaSave.cs)." },
+    { "title": "Clock that replays", "detail": "The RTC starts from the host clock and is kept in states, so netplay and replays see the same time (GbaGpio.cs)." },
+    { "title": "Clean sound output", "detail": "Resampled to the host rate with a DC-removing high-pass (GbaApu.Output.cs)." }
+  ],
+  "knownIssues": [
+    { "title": "Line renderer", "detail": "Register changes in the middle of a line show from the next line.", "source": "src/GbaCore/GbaPpu.cs" },
+    { "title": "Approximate prefetch buffer", "detail": "The cartridge prefetch is approximate; CPU/PPU VRAM contention is not modelled.", "source": "src/GbaCore/Gba.Bus.cs" },
+    { "title": "DMA not interleaved", "detail": "A DMA runs to completion between instructions.", "source": "docs/cleanroom/GBACORE.md" },
+    { "title": "PPU corners", "detail": "Vertical mosaic on affine backgrounds, green swap and tiles past background VRAM are not modelled.", "source": "src/GbaCore/GbaPpu.Render.cs" },
+    { "title": "Sound bias rates", "detail": "Only the 32768 Hz SOUNDBIAS rate is modelled.", "source": "src/GbaCore/GbaApu.cs" },
+    { "title": "Stop mode", "detail": "Treated as halt.", "source": "src/GbaCore/Gba.Io.cs" },
+    { "title": "Link port", "detail": "Transfers complete at once with no partner.", "source": "src/GbaCore/Gba.Io.cs" },
+    { "title": "Multiply carry flag", "detail": "Multiplies with S leave C unchanged.", "source": "docs/cleanroom/GBACORE.md" },
+    { "title": "Built-in BIOS gaps", "detail": "Sound-driver calls do nothing, MultiBoot fails, division by zero returns, ArcTan / ArcTan2 / MidiKey2Freq are exact where the console's BIOS is slightly off, function timings are fixed.", "source": "src/GbaCore/Gba.Bios.cs" },
+    { "title": "Cartridge sensors", "detail": "Solar, tilt, gyro and rumble are missing; e-Reader is refused; Game Boy Player detection and Play-Yan are not emulated.", "source": "src/GbaCore/GbaCartridge.cs" },
+    { "title": "Save writes are instant", "detail": "Flash and EEPROM writes finish at once.", "source": "src/GbaCore/GbaSave.cs" }
+  ]
+}

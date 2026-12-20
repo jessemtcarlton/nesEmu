@@ -273,14 +273,15 @@ static partial class SnesTest
     /// <summary>snessweep: boots a spread of a library's games and sorts them into boots / black screen / crash / unsupported.</summary>
     public static int Sweep(string[] a)
     {
-        if (a.Length < 2) { Console.WriteLine("usage: snessweep <dir> [--count N] [--seconds S] [--dat file] [--jobs N]"); return 2; }
+        if (a.Length < 2) { Console.WriteLine("usage: snessweep <dir> [--count N] [--seconds S] [--dat file] [--jobs N] [--json file]"); return 2; }
         int count = 100, seconds = 30, jobs = Limits.MaxThreads;
-        string? dat = null;
+        string? dat = null, json = null;
         for (int i = 2; i < a.Length; i++)
         {
             if (a[i] == "--count") count = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--seconds") seconds = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--dat") dat = a[++i];
+            else if (a[i] == "--json") json = a[++i];
             else if (a[i] == "--jobs") jobs = Math.Min(Limits.MaxThreads, int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture));
         }
         var names = new Dictionary<uint, string>();
@@ -344,6 +345,13 @@ static partial class SnesTest
         {
             Console.WriteLine($"{g.Key}: {g.Count()}");
             foreach (var r in g) { var p = r.Split('\t'); Console.WriteLine($"    {p[1]}  {p[2]}"); }
+        }
+        if (json != null)
+        {
+            // the documentation site's compat data (CompatJson.cs); a sample of the folder unless --count covers it all
+            CompatJson.Write(json, "snes", "Super NES / Super Famicom", $"NesTest snessweep, {seconds} s per game, scripted input", "NesTest snessweep --json",
+                pick.Count < all.Length ? $"{pick.Count} of {all.Length}" : null,
+                results.Select(r => r.Split('\t')).Select(p => new CompatJson.Entry(p[1], p[0], p.Length > 2 ? p[2] : "")));
         }
         Console.WriteLine($"{pick.Count} games, {totalFrames} frames in {sw.Elapsed.TotalSeconds:F0} s ({totalFrames / sw.Elapsed.TotalSeconds:F0} fps over {jobs} threads)");
         return 0;

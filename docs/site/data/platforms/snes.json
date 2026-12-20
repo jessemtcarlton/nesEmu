@@ -1,0 +1,55 @@
+{
+  "id": "snes",
+  "order": 30,
+  "name": "Super NES / Super Famicom",
+  "maker": "Nintendo",
+  "status": "done",
+  "summary": "65C816 counted in master clocks with per-address memory speeds, a scanline PPU, the SPC700 and S-DSP caught up by clock ratio, and high-level replacements for the DSP-1, DSP-2, Cx4 and ST010 chips.",
+  "core": "cores/snes.md",
+  "cleanroom": ["../cleanroom/SNESCORE.md", "../cleanroom/SNESCHIPS.md"],
+  "code": ["src/SnesCore"],
+  "variants": [
+    { "name": "NTSC and PAL consoles (region from the header or an override)", "status": "done" },
+    { "name": "LoROM, HiROM, ExHiROM, copier headers, battery SRAM", "status": "done" },
+    { "name": "DSP-1 (Super Mario Kart, Pilotwings and 14 more)", "status": "done" },
+    { "name": "DSP-2 (Dungeon Master)", "status": "done" },
+    { "name": "Cx4 (Mega Man X2, X3)", "status": "done" },
+    { "name": "ST010 (F1 ROC II)", "status": "partial", "notes": "command 05 (computer cars) does nothing" },
+    { "name": "Super FX, SA-1, S-DD1, SPC7110, DSP-3, DSP-4, ST011, ST018, OBC1, S-RTC, Super Game Boy", "status": "not supported", "notes": "refused with a message naming the chip" },
+    { "name": "Sufami Turbo, Satellaview", "status": "in progress", "notes": "branch nintendo-odd; refused on main" },
+    { "name": "Multitap, mouse, Super Scope", "status": "not supported", "notes": "two standard pads" }
+  ],
+  "firmware": {
+    "summary": "Built-in; none needed",
+    "builtIn": "The SPC700 boot program is replaced by an original 64-byte program; the DSP-1, DSP-2 and ST010 programs are replaced by computing each command; the Cx4 data ROM is rebuilt from formulas.",
+    "original": "Not needed and not loadable."
+  },
+  "tests": [
+    { "suite": "SingleStepTests 65816", "command": "NesTest snestest --part cpu", "result": "5,080,136 / 5,080,400 (the rest: emulation-mode (dp,X) page wrap, following a hardware note)", "passed": 5080136, "total": 5080400, "source": "commit 8c6462a" },
+    { "suite": "SingleStepTests SPC700", "command": "NesTest snestest --part spc", "result": "all pass", "source": "commit 8c6462a" },
+    { "suite": "gilyon cputest-basic/full, spctest; krom CPU tests", "command": "NesTest snestest --part roms", "result": "all Success; krom 30/30", "passed": 30, "total": 30, "source": "commit d6013bf" },
+    { "suite": "Enhancement chips", "command": "NesTest sneschips", "result": "50 DSP-1 checks (c31ea93), plus DSP-2, Cx4 and ST010 checks", "source": "commit messages" }
+  ],
+  "compat": ["snes", "bs"],
+  "improvements": [
+    { "title": "No firmware files", "detail": "Sound boot program, DSP-1, DSP-2 and ST010 programs replaced; Cx4 data ROM rebuilt." },
+    { "title": "Region override", "detail": "Run any game as NTSC or PAL (Snes.RegionOverride)." },
+    { "title": "Deterministic DSP-1 trigonometry", "detail": "The sine table is built with + - * / only, so it is identical on every machine for netplay and replays (SnesDsp1.cs)." },
+    { "title": "Mixed hi-res frames kept whole", "detail": "Frames that mix 256- and 512-dot lines are output 512 wide with normal lines doubled (Snes.ComposeFrame)." }
+  ],
+  "knownIssues": [
+    { "title": "Scanline renderer", "detail": "Register changes in the middle of a line are not shown.", "source": "src/SnesCore/SnesPpu.Render.cs" },
+    { "title": "Interlace fields", "detail": "BG/OBJ interlace is not drawn per field (reading of the code, unverified on a game).", "source": "src/SnesCore/SnesPpu.Render.cs" },
+    { "title": "OAM/CGRAM writes during display", "detail": "Accepted; only VRAM is limited to blanking.", "source": "src/SnesCore/SnesPpu.cs" },
+    { "title": "Instant multiply/divide", "detail": "Results are ready at once instead of after 8/16 cycles.", "source": "src/SnesCore/Snes.cs" },
+    { "title": "DMA start", "detail": "General-purpose DMA starts after the instruction that wrote $420B, not on the write cycle.", "source": "src/SnesCore/Snes.cs" },
+    { "title": "S-DSP per sample", "detail": "Emulated per sample, not per DSP cycle; the APU TEST register is ignored.", "source": "src/SnesCore/SnesDsp.cs" },
+    { "title": "IPL entry", "detail": "Only entry at $FFC0 is supported.", "source": "docs/cleanroom/SNESCORE.md" },
+    { "title": "DSP-1 details", "detail": "Last-bit rounding may differ; Pilotwings' plane banks and circles without input; Ace o Nerae! is on a black screen at 60 s.", "source": "docs/cleanroom/SNESCHIPS.md", "games": ["Ace o Nerae! (Japan)"] },
+    { "title": "DSP-2 command 0D", "detail": "No public description; done as nearest-pixel scaling.", "source": "docs/cleanroom/SNESCHIPS.md" },
+    { "title": "ST010 computer cars", "detail": "Command 05 does nothing, so the computer cars do not race.", "source": "src/SnesCore/SnesSt010.cs" },
+    { "title": "Cx4 timing", "detail": "Chip timing is not modelled; Mega Man X3's boss fights were not reached by the test script.", "source": "docs/cleanroom/SNESCHIPS.md" },
+    { "title": "Unsupported chips", "detail": "Super FX, SA-1, S-DD1, SPC7110, DSP-3/4, ST011/018, OBC1, S-RTC games are refused.", "source": "src/SnesCore/SnesCartridge.cs" },
+    { "title": "Input devices", "detail": "No multitap, mouse or Super Scope.", "source": "src/SnesCore/Snes.Core.cs" }
+  ]
+}

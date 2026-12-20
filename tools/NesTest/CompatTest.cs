@@ -8,7 +8,7 @@ using NesCore.Systems;
 
 /// <summary>
 /// Compatibility sweep over a ROM library (NES, Game Boy / Color, SG-1000, Master System, Game Gear, Mega Drive; the system comes from the file or the zip's entry):
-///   NesTest compat &lt;dir-or-rom&gt;... [--seconds S | --frames N] [--jobs N] [--shots dir] [--csv out.csv] [--md out.md] [--recursive]
+///   NesTest compat &lt;dir-or-rom&gt;... [--seconds S | --frames N] [--jobs N] [--shots dir] [--csv out.csv] [--md out.md] [--json dir] [--recursive]
 /// Each ROM runs headless for S emulated seconds (default 60; --frames sets a frame count instead) with a scripted "press Start /
 /// A now and then, then walk right" input, in parallel (at most --jobs workers, NES_TEST_THREADS caps it). Game Boy games run on
 /// the model their header asks for (Auto). Statuses, worst first:
@@ -16,7 +16,8 @@ using NesCore.Systems;
 ///   undefined opcode), hang (Game Boy HALT with no interrupt enabled, or STOP that never wakes, for the last 5 s), blank (one
 ///   colour on every sampled frame), blank-end (one colour for the last 10 s or more; shorter is a fade and passes), frozen (picture unchanged from the 10 s mark to the end
 ///   although the script kept pressing buttons), audio-nan (NaN or infinite samples), audio-clip (over 1% of samples clipped), ok.
-/// With --shots, writes a PNG of the final frame per ROM. --csv writes one row per ROM, --md a summary with the titles per status.
+/// With --shots, writes a PNG of the final frame per ROM. --csv writes one row per ROM, --md a summary with the titles per status, --json the documentation site's
+/// compatibility data, one file per system (docs/site/data/compat, see CompatJson.cs).
 /// </summary>
 static partial class CompatTest
 {
@@ -28,7 +29,7 @@ static partial class CompatTest
 
     public static int Run(string[] a)
     {
-        int frames = 0; double seconds = 60; string? shots = null, csv = null, md = null; bool recursive = false; int jobs = Limits.MaxThreads;
+        int frames = 0; double seconds = 60; string? shots = null, csv = null, md = null, json = null; bool recursive = false; int jobs = Limits.MaxThreads;
         var inputs = new List<string>();
         for (int i = 1; i < a.Length; i++)
         {
@@ -39,6 +40,7 @@ static partial class CompatTest
                 case "--shots": shots = a[++i]; break;
                 case "--csv": csv = a[++i]; break;
                 case "--md": md = a[++i]; break;
+                case "--json": json = a[++i]; break;
                 case "--jobs": jobs = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
                 case "--recursive": recursive = true; break;
                 default:
@@ -82,6 +84,7 @@ static partial class CompatTest
             File.WriteAllText(csv, sb.ToString());
         }
         if (md != null) File.WriteAllText(md, Markdown(list, sw.Elapsed));
+        if (json != null) CompatJson.WriteSystems(json, list, FormattableString.Invariant($"NesTest compat, {(frames > 0 ? frames + " frames" : seconds + " s")} per game, scripted input"));
         Console.WriteLine();
         foreach (var sys in list.GroupBy(r => r.System).OrderBy(g => g.Key))
         {

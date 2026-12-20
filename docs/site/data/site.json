@@ -1,0 +1,21 @@
+{
+  "title": "BeamRacer documentation",
+  "intro": "BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET 11). Every core is written clean-room from public hardware documentation and checked against test ROM suites, single-step CPU tests and sweeps over whole game sets. This site explains how the cores are built, what the app does around them, and how well each platform runs today.",
+  "sharedImprovements": [
+    { "title": "Rewind", "detail": "Hold a key to step back through up to 30 s of play, with the original pictures (src/NesCore/Rewind.cs). Every system." },
+    { "title": "Run-ahead", "detail": "Runs frames ahead and shows the future one, removing the game's own input lag (Systems.RunAhead). Every system." },
+    { "title": "Rollback netplay", "detail": "2-4 players over UDP with GGPO-style rollback, game matching by content and a session speed for everyone (NetplaySession)." },
+    { "title": "Save states that survive updates", "detail": "States carry their field layout and load in later builds; a damaged or mismatched state is refused and the running game is left untouched." },
+    { "title": "Movies and TAS tools", "detail": "Record and play back input movies; the NES has a full TAS editor with greenzone, branches and markers." },
+    { "title": "RetroAchievements", "detail": "Achievements, leaderboards, hardcore and softcore on every built-in system." },
+    { "title": "Run 50 Hz games at 60 Hz", "detail": "PAL games at the NTSC frame rate with pitch-kept music (Pacing/HostRate.cs)." },
+    { "title": "Video recording from the emulator's own output", "detail": "MP4 at the console's exact frame rate, independent of fast-forward, slow motion and pauses." },
+    { "title": "Displays of today", "detail": "Integer scaling, CRT and NTSC filters, TV and handheld frames, rotation, HDR-correct output, vsync lock to the console's rate with a red slowdown mark when time is lost." },
+    { "title": "Modern controllers", "detail": "XInput, PlayStation DualShock 4 / DualSense (motion for tilt games), touch controls on Android, and an input display drawn in each system's own controller." }
+  ],
+  "tests": [
+    { "suite": "System-neutral services on a test core and the real cores (rewind, run-ahead, rollback, movies, RAM search, achievements, pacing)", "command": "NesTest coretest", "result": "pass (per the commits that added each core)", "source": "commit messages" },
+    { "suite": "Platform plugin loader and contract with the sample plugin", "command": "NesTest plugintest", "result": "pass", "source": "commit message of the plugin SDK" },
+    { "suite": "Parser fuzzing (files and packets)", "command": "NesTest fuzz", "result": "no recorded totals", "source": "tools/NesTest/FuzzTest.cs" }
+  ]
+}

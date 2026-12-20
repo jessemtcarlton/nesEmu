@@ -1,0 +1,54 @@
+{
+  "id": "sega8",
+  "order": 50,
+  "name": "SG-1000 / Master System / Game Gear",
+  "maker": "Sega",
+  "status": "done",
+  "summary": "One Z80-driven core with three models. The VDP is caught up by line events and on port access and draws a line at a time; the PSG and FM chip are caught up on write.",
+  "core": "cores/sega8.md",
+  "cleanroom": ["../cleanroom/SMSCORE.md"],
+  "code": ["src/SmsCore", "src/Z80Core"],
+  "variants": [
+    { "name": "SG-1000 (TMS9918A modes, extra-RAM boards)", "status": "done" },
+    { "name": "SC-3000", "status": "partial", "notes": ".sc files run as SG-1000; no keyboard, PPI or cassette" },
+    { "name": "Master System (export 315-5246 VDP, NTSC and PAL, 224/240-line modes)", "status": "done" },
+    { "name": "Mark III / Japanese Master System (315-5124 quirks)", "status": "done" },
+    { "name": "FM sound unit (YM2413)", "status": "partial", "notes": "works; the built-in instrument voices are BeamRacer's own presets" },
+    { "name": "Game Gear (12-bit palette, stereo, EEPROM baseball games)", "status": "done" },
+    { "name": "Master System games in the Game Gear's compatibility mode", "status": "not supported" },
+    { "name": "Mappers: Sega, Codemasters, Korean, MSX", "status": "done" },
+    { "name": "Light Phaser", "status": "done" },
+    { "name": "Paddle, Sports Pad, 3-D glasses, link partner", "status": "not supported" }
+  ],
+  "firmware": {
+    "summary": "None needed",
+    "builtIn": "Games boot directly in the state the BIOS leaves (IM 1, stack, port 3Eh, banks, VDP registers); no logo, no header check.",
+    "original": "Not used: original BIOS images cannot be loaded."
+  },
+  "tests": [
+    { "suite": "SingleStepTests Z80", "command": "NesTest z80test", "result": "1,604,000 / 1,604,000", "passed": 1604000, "total": 1604000, "source": "commit d319e31" },
+    { "suite": "ZEXDOC, ZEXALL", "command": "NesTest z80test --part zex", "result": "pass", "source": "commit d319e31" },
+    { "suite": "FluBBa's VDP test", "command": "NesTest smstest", "result": "55 / 55", "passed": 55, "total": 55, "source": "commit 7804f3a" },
+    { "suite": "Regression baselines", "command": "NesTest baseline check tools/NesTest/baselines/sg-set.json (sms-set, gg-set)", "result": "74 + 336 + 366 entries", "source": "tools/NesTest/baselines" }
+  ],
+  "compat": ["sg1000", "sms", "gg"],
+  "improvements": [
+    { "title": "Direct boot", "detail": "No BIOS, logo or header check (Sms.Reset)." },
+    { "title": "Region, PAL and FM overrides", "detail": "Any game on a Japanese or export, NTSC or PAL console; the FM unit for every Japanese Master System game, on by default, without the add-on." },
+    { "title": "Saves that just work", "detail": "Battery RAM for any Sega or Codemasters game is written only once the game uses it; 8 KB saves from other emulators are accepted; EEPROM baseball games are recognised by their driver code, so patched and translated copies keep saving." },
+    { "title": "Mapper auto-detection", "detail": "Korean and MSX mappers are recognised by the game's first bank write." },
+    { "title": "Repeatable power-on", "detail": "Fixed Z80 register values, so movies and netplay replay exactly." }
+  ],
+  "knownIssues": [
+    { "title": "Line renderer", "detail": "Mid-line register, scroll or palette changes show from the next line.", "source": "src/SmsCore/SmsVdp.Render.cs" },
+    { "title": "No VRAM access-slot timing", "detail": "Data-port accesses always succeed at any speed.", "source": "src/SmsCore/SmsVdp.cs" },
+    { "title": "Border not drawn", "detail": "The frame is the active picture only.", "source": "src/SmsCore/Sms.cs" },
+    { "title": "YM2413 voices", "detail": "Built-in instruments are BeamRacer's own presets: right notes and envelopes, different timbre.", "source": "src/SmsCore/Ym2413.cs" },
+    { "title": "SG-1000 RAM size", "detail": "8 KB instead of the 1 KB / 2 KB mirror.", "source": "src/SmsCore/Sms.cs" },
+    { "title": "Export first-revision VDP", "detail": "Export consoles always get the 315-5246; the 315-5124 quirks apply only to Japanese consoles.", "source": "src/SmsCore/Sms.cs" },
+    { "title": "Port 3Eh", "detail": "Only the I/O-disable bit has an effect; no slot switching.", "source": "src/SmsCore/Sms.cs" },
+    { "title": "No open bus", "detail": "Unmapped reads return FFh.", "source": "src/SmsCore/Sms.Memory.cs" },
+    { "title": "Interrupt mode 0", "detail": "A non-RST byte on the bus is treated as RST 38h.", "source": "src/Z80Core" },
+    { "title": "Nemesis mapper", "detail": "Coded but never selected by detection.", "source": "src/SmsCore/SmsCartridge.cs" }
+  ]
+}

@@ -41,7 +41,8 @@ using NesCore;
 //   NesTest playstationtest                                        (DualShock 4 / DualSense reports, button names, motion to tilt)
 //   NesTest videotest [--out dir] [--rom nes] [--gbrom gb] [--frames n]; videotest check <file.mp4> [--seconds s]   (video recording, VideoTest.cs)
 //   NesTest gamerig <profile> <rom> --out <dir> [--frames N] [--shot-every N]   (plays a game with cheats + an input policy: movie, per-level states, shots; GameRig.cs)
-//   NesTest compat <dir|rom|@list>... [--seconds 60] [--jobs N] [--csv f] [--md f] [--shots dir]   (library sweep, NES and Game Boy, CompatTest.cs)
+//   NesTest compat <dir|rom|@list>... [--seconds 60] [--jobs N] [--csv f] [--md f] [--shots dir]   (library sweep, NES, Game Boy, Sega; --json writes the docs site's compat data; CompatTest.cs)
+//   NesTest docsite [--html <outdir>]; docsite import <file> --set <id> ...   (documentation site pages from docs/site/data, DocSite.cs, CompatJson.cs)
 //   NesTest baseline record|check <file.json> [--set <folder under --roms>] ...   (regression hashes, Baseline.cs; baselines/*.json)
 
 Limits.Init();
@@ -90,6 +91,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "dbgen" => DbGen.Run(args),
     "dbcheck" => DbGen.Check(args),
     "baseline" => Baseline.Run(args),
+    "docsite" => DocSite.Run(args),
     "zappertest" => ZapperTest.Run(),
     "tvframetest" => TvFrameTest.Run(args),
     "rotationtest" => RotationTest.Run(),

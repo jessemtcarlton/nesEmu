@@ -11,6 +11,12 @@ endorsed by Nintendo. The look ("Night Drive": colours, fonts, cut corners) come
 [docs/store/listing.md](docs/store/listing.md). The C# projects keep their original names (`src/NesEmu` builds `BeamRacer.exe`,
 `src/NesAndroid` the Android app, `src/NesCore` the emulator core).
 
+**Documentation:** [the documentation site](docs/site/index.md) lists every platform with its status, compatibility and
+known issues, and has the [user manual](docs/site/manual/index.md), [tool tutorials](docs/site/tools/index.md), the
+[Lua manual](docs/site/lua/index.md), [how the cores are built](docs/site/how-we-build-cores.md) and the
+[plugin SDK guide](docs/site/sdk.md). Parts of this README predate the newer systems; where they differ, the site is
+current.
+
 Built "from the chips up": each chip is its own class, wired together by a master-clock-driven motherboard.
 
 | Chip | File | Notes |
