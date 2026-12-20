@@ -119,6 +119,7 @@ public sealed partial class MainForm
         var source = (Host.FrameSource.Width, Host.FrameSource.Height, Host.RunningSystem);
         if (source != _sizedFor && !_fullscreen && WindowState == FormWindowState.Normal) ApplyScale(_settings.Scale); // only when the picture size (or its frame: Game Boy or Color) changed
         _sizedFor = source;
+        RefreshPointerDevice(); // MainForm.Consoles.cs
         _display.Invalidate();
     }
 }

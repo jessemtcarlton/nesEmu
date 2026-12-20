@@ -44,6 +44,7 @@ static partial class CoreTest
         GameBoyCore();
         SuperNesCore();
         GameBoyAdvanceCore();
+        SegaCores(); // CoreTest.Sms.cs
         BiosSuite("all");
         StereoChecks();
         Console.WriteLine(_fail == 0 ? "coretest: all passed" : $"coretest: {_fail} FAILED");

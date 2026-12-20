@@ -3,12 +3,13 @@ using GbCore;
 using NesCore;
 using NesCore.Display;
 using NesCore.Systems;
+using SmsCore;
 using SnesCore;
 
 namespace NesEmu;
 
-// The running console: the NES, the Game Boy, the Super NES or the Game Boy Advance (one instance of each, reused from game to
-// game), and what the host does differently for the cartridge consoles other than the NES: loading, the picture's size, input
+// The running console: the NES, the Game Boy, the Super NES, the Game Boy Advance or the Sega 8-bit core (one instance of each,
+// reused from game to game), and what the host does differently for the cartridge consoles other than the NES: loading, the picture's size, input
 // frames, battery saves (with the Game Boy's cartridge clock). NES-only features keep using Nes directly and check NesActive; the
 // shared ones go through Core.
 public sealed partial class EmulatorHost
@@ -19,6 +20,8 @@ public sealed partial class EmulatorHost
     public readonly Snes Snes = new();
     /// <summary>The Game Boy Advance core.</summary>
     public readonly Gba Gba = new();
+    /// <summary>The SG-1000 / Master System / Game Gear core.</summary>
+    public readonly Sms Sms = new();
     /// <summary>The core of the loaded game (<see cref="Nes"/> until another console's game is opened). Written under EmuLock.</summary>
     volatile IConsoleCore _core;
     /// <summary>Reused run-ahead snapshot for cores other than the NES (which keeps its own).</summary>
@@ -37,6 +40,12 @@ public sealed partial class EmulatorHost
     public volatile string? GbBootRomDmg, GbBootRomCgb;
     /// <summary>Super NES video standard for the next Super NES game: null = the cartridge's (Emulation settings).</summary>
     public bool? SnesRegionSetting;
+    /// <summary>Sega 8-bit consoles for the next game (Emulation settings): the video standard (null = by the game), the console's
+    /// region (null = by the game, true = Japanese, false = export) and the FM sound unit on Japanese Master Systems.</summary>
+    public bool? SmsPalSetting, SmsJapanSetting;
+    public bool SmsFmSetting = true;
+    /// <summary>The Light Phaser is plugged into a Master System's port A (aimed with the mouse, as the NES Zapper).</summary>
+    public volatile bool SmsPhaserSetting;
 
     /// <summary>The running core.</summary>
     public IConsoleCore Core => _core;
@@ -50,6 +59,8 @@ public sealed partial class EmulatorHost
     public bool SnesActive => ReferenceEquals(_core, Snes);
     /// <summary>A Game Boy Advance game is running.</summary>
     public bool GbaActive => ReferenceEquals(_core, Gba);
+    /// <summary>An SG-1000, Master System or Game Gear game is running.</summary>
+    public bool SmsActive => ReferenceEquals(_core, Sms);
     /// <summary>The running console.</summary>
     public ConsoleSystem RunningSystem => _core.System;
     /// <summary>The running game's ROM image as loaded (what RetroAchievements hashes), or null.</summary>
@@ -118,7 +129,8 @@ public sealed partial class EmulatorHost
     /// <summary>Host input as the running core takes it. The NES gets every device. The other consoles' samplers fill the pad
     /// bytes with the core's own frame (<see cref="Input.Apply"/>): the Game Boy pad 1 (turbo pressed into its buttons here, so
     /// movies and netplay carry plain buttons), the Super NES pads 1-2 in bytes 0-3, the GBA's pad in bytes 0-1; plus the reset /
-    /// power flags.</summary>
+    /// power flags. The Sega consoles read the NES pad bindings (B = 1, A = 2, Start = Pause / Start) and the Zapper as the Light
+    /// Phaser (<see cref="SegaInput"/>).</summary>
     PortInput ForCore(in PortInput p)
     {
         if (NesActive) return p;
@@ -131,6 +143,11 @@ public sealed partial class EmulatorHost
             return PortInput.FromFrame(frame);
         }
         if (SnesActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags };
+        if (SmsActive)
+        {
+            q.BakeTurbo(Sms.FrameCount);
+            return SegaInput.FromNesPads(q, SmsPhaserSetting && Sms.Model != SmsModel.GameGear);
+        }
         return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Flags = q.Flags };
     }
 
@@ -138,7 +155,8 @@ public sealed partial class EmulatorHost
     void ApplyCoreInput(in PortInput p)
     {
         if (NesActive) { Nes.ApplyInput(p); return; }
-        var f = ForCore(p).ToFrame();
+        // the callers pass frames ForCore has made; the Sega conversion (NES pad bits to the Sega pad's) must not run twice
+        var f = (SmsActive ? p : ForCore(p)).ToFrame();
         InputDisplay.NoteApplied(f); // the NES keeps its own (Nes.LastInput)
         _core.ApplyInput(f);
     }
@@ -170,6 +188,11 @@ public sealed partial class EmulatorHost
             case ConsoleSystem.GameBoyAdvance:
                 InstallGba(file.Image, GbaBiosFile.ForGame(path), path, patchPath, null, file.PatchStatus);
                 break;
+            case ConsoleSystem.Sg1000:
+            case ConsoleSystem.MasterSystem:
+            case ConsoleSystem.GameGear:
+                InstallSms(file.Image, system, Path.GetFileName(path), path, patchPath, null, file.PatchStatus);
+                break;
             default:
                 var model = GbModelSetting;
                 InstallGameBoy(file.Image, model, GbBootRomFor(model, GbCartridgeHeader.Parse(file.Image).SupportsCgb), path, patchPath, null, file.PatchStatus);
@@ -185,6 +208,17 @@ public sealed partial class EmulatorHost
     /// <summary>Starts a Super NES game (<paramref name="pal"/>: the video standard, null = the cartridge's).</summary>
     void InstallSnes(byte[] image, bool? pal, string? path, string? patchPath, string? ephemeralName, string? patchStatus) =>
         InstallCartCore(Snes, () => { Snes.RegionOverride = pal; Snes.Load(image); }, image, path, patchPath, ephemeralName, patchStatus);
+
+    /// <summary>Starts an SG-1000, Master System or Game Gear game. <paramref name="regionName"/>: the file name the region rules
+    /// read (No-Intro tags such as "(Japan)" or "(Europe)").</summary>
+    void InstallSms(byte[] image, ConsoleSystem system, string? regionName, string? path, string? patchPath, string? ephemeralName, string? patchStatus)
+    {
+        var model = SegaInput.ModelOf(system);
+        bool? pal = SmsPalSetting, japan = SmsJapanSetting;
+        bool fm = SmsFmSetting;
+        InstallCartCore(Sms, () => { Sms.PalOverride = pal; Sms.JapaneseOverride = japan; Sms.FmUnit = fm; Sms.Load(image, model, regionName); },
+            image, path, patchPath, ephemeralName, patchStatus);
+    }
 
     /// <summary>Starts a Game Boy Advance game with a BIOS image (null: the built-in one).</summary>
     void InstallGba(byte[] image, byte[]? bios, string? path, string? patchPath, string? ephemeralName, string? patchStatus)

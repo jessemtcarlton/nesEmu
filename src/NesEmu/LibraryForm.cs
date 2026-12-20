@@ -47,6 +47,7 @@ public sealed class LibraryForm : Form
     {
         (-1, "All systems"), ((int)ConsoleSystem.Nes, "NES"), ((int)ConsoleSystem.GameBoy, "Game Boy"), ((int)ConsoleSystem.GameBoyColor, "Game Boy Color"),
         ((int)ConsoleSystem.SuperNes, "Super NES"), ((int)ConsoleSystem.GameBoyAdvance, "Game Boy Advance"),
+        ((int)ConsoleSystem.Sg1000, "SG-1000"), ((int)ConsoleSystem.MasterSystem, "Master System"), ((int)ConsoleSystem.GameGear, "Game Gear"),
     };
 
     RomIndex? _index;

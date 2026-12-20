@@ -7,7 +7,7 @@ using NesCore;
 using NesCore.Systems;
 
 /// <summary>
-/// Compatibility sweep over a ROM library (NES and Game Boy / Color; the system comes from the file or the zip's entry):
+/// Compatibility sweep over a ROM library (NES, Game Boy / Color, SG-1000, Master System, Game Gear; the system comes from the file or the zip's entry):
 ///   NesTest compat &lt;dir-or-rom&gt;... [--seconds S | --frames N] [--jobs N] [--shots dir] [--csv out.csv] [--md out.md] [--recursive]
 /// Each ROM runs headless for S emulated seconds (default 60; --frames sets a frame count instead) with a scripted "press Start /
 /// A now and then, then walk right" input, in parallel (at most --jobs workers, NES_TEST_THREADS caps it). Game Boy games run on
@@ -18,7 +18,7 @@ using NesCore.Systems;
 ///   although the script kept pressing buttons), audio-nan (NaN or infinite samples), audio-clip (over 1% of samples clipped), ok.
 /// With --shots, writes a PNG of the final frame per ROM. --csv writes one row per ROM, --md a summary with the titles per status.
 /// </summary>
-static class CompatTest
+static partial class CompatTest
 {
     internal sealed record Result(string Rom, string System, string Hw, uint Crc, int Mapper, string Status, string Detail, int Colors,
         double Coverage, int LastChange, int Frames, long Samples, long Nan, long Clips, float Peak, double Secs);
@@ -54,7 +54,7 @@ static class CompatTest
             foreach (var f in Directory.EnumerateFiles(p, "*", recursive ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly))
             {
                 var ext = Path.GetExtension(f).ToLowerInvariant();
-                if (ext is ".nes" or ".zip" or ".fds" or ".unf" or ".gb" or ".gbc") roms.Add(f);
+                if (ext is ".nes" or ".zip" or ".fds" or ".unf" or ".gb" or ".gbc" or ".sms" or ".gg" or ".sg" or ".sc" or ".mk3") roms.Add(f);
             }
         }
         roms.Sort(StringComparer.OrdinalIgnoreCase);
@@ -154,7 +154,7 @@ static class CompatTest
     }
 
     /// <summary>Per-run measurements shared by both systems.</summary>
-    sealed class Probe
+    internal sealed class Probe
     {
         readonly float[] _buf = new float[16384];
         uint _lastHash; bool _any;
@@ -192,6 +192,7 @@ static class CompatTest
         ConsoleSystem sys;
         try { sys = RomFiles.Detect(rom); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return new Result(rom, "?", "", 0, -1, "loadfail", ex.Message, 0, 0, 0, 0, 0, 0, 0, 0, sw.Elapsed.TotalSeconds); }
+        if (RomFiles.IsSega8(sys)) return RunSms(rom, sys, frames, seconds, shots, sw);
         return RomFiles.IsGameBoy(sys) ? RunGb(rom, frames, seconds, shots, sw) : RunNes(rom, frames, seconds, shots, sw);
     }
 
@@ -271,7 +272,7 @@ static class CompatTest
         return Finish(rom, sysName, hw, gb.RomCrc, type, status, detail, gb.FrameBuffer, GameBoy.ScreenWidth, GameBoy.ScreenHeight, p, frames, shots, sw);
     }
 
-    static Result Finish(string rom, string sys, string hw, uint crc, int mapper, string status, string detail, uint[] fb, int w, int h, Probe p,
+    internal static Result Finish(string rom, string sys, string hw, uint crc, int mapper, string status, string detail, uint[] fb, int w, int h, Probe p,
         int frames, string? shots, Stopwatch sw)
     {
         int len = w * h;

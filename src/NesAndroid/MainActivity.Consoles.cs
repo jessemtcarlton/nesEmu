@@ -3,17 +3,21 @@ using GbaCore;
 
 namespace NesAndroid;
 
-/// <summary>Menu > Super NES (video standard) and Game Boy Advance (BIOS: Auto / built-in / the user's gba_bios.bin, imported
-/// with the file picker into the app's files), and what the activity changes for the running console (on-screen controls).</summary>
+/// <summary>Menu > Super NES (video standard), Game Boy Advance (BIOS: Auto / built-in / the user's gba_bios.bin, imported
+/// with the file picker into the app's files) and Master System / Game Gear (video standard, region, FM unit), and what the
+/// activity changes for the running console (on-screen controls).</summary>
 public partial class MainActivity
 {
     const int RequestGbaBios = 95;
-    const string PrefSnesRegion = "snes_region", PrefGbaBios = "gba_bios";
+    const string PrefSnesRegion = "snes_region", PrefGbaBios = "gba_bios", PrefSmsVideo = "sms_video", PrefSmsRegion = "sms_region", PrefSmsFm = "sms_fm";
 
     void LoadSnesGbaPrefs()
     {
         _host.SnesRegionSetting = Store.GetString(PrefSnesRegion, "auto") switch { "ntsc" => false, "pal" => true, _ => null };
         GbaBiosFile.Mode = (GbaBiosMode)Math.Clamp(Store.GetInt(PrefGbaBios, 0), 0, 2);
+        _host.SmsPalSetting = Store.GetString(PrefSmsVideo, "auto") switch { "ntsc" => false, "pal" => true, _ => null };
+        _host.SmsJapanSetting = Store.GetString(PrefSmsRegion, "auto") switch { "japan" => true, "export" => false, _ => null };
+        _host.SmsFmSetting = Store.GetBoolean(PrefSmsFm, true);
     }
 
     void BuildConsoleRows()
@@ -29,6 +33,27 @@ public partial class MainActivity
         _panelRefresh.Add(() => pick.Text = "Import gba_bios.bin" + (_host.HasGbaBios ? " (set)" : "") + "…");
         Row(pick);
         Caption(() => "Auto: your gba_bios.bin when imported, else BeamRacer's built-in BIOS. A change restarts a running GBA game.");
+
+        Section("Master System / Game Gear");
+        Choice("Video standard", new[] { "Auto", "NTSC (60 Hz)", "PAL (50 Hz)" },
+            () => _host.SmsPalSetting switch { false => 1, true => 2, _ => 0 }, i => SetSega(PrefSmsVideo, i, "ntsc", "pal"), () => !_host.NetplayActive);
+        Choice("Console region", new[] { "Auto", "Japan", "Export" },
+            () => _host.SmsJapanSetting switch { true => 1, false => 2, _ => 0 }, i => SetSega(PrefSmsRegion, i, "japan", "export"), () => !_host.NetplayActive);
+        Toggle("FM sound unit (Japanese consoles)", () => _host.SmsFmSetting, v =>
+        {
+            Store.Edit()!.PutBoolean(PrefSmsFm, v)!.Apply();
+            LoadSnesGbaPrefs();
+            if (_host.SmsActive) _host.ApplyConsoleSettings();
+        }, () => !_host.NetplayActive);
+        Caption(() => "Auto: PAL for European releases, the region by the game. The FM unit plays FM music in Japanese games that support it. A change restarts a running game.");
+    }
+
+    /// <summary>A Master System / Game Gear choice: 0 = auto, 1 / 2 = the two values.</summary>
+    void SetSega(string pref, int i, string one, string two)
+    {
+        Store.Edit()!.PutString(pref, i switch { 1 => one, 2 => two, _ => "auto" })!.Apply();
+        LoadSnesGbaPrefs();
+        if (_host.SmsActive) _host.ApplyConsoleSettings();
     }
 
     void SetSnesRegion(int i)

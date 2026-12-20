@@ -280,12 +280,25 @@ public sealed class InputMap
         _ => b.ToString(),
     };
 
-    /// <summary>A button's name on a console's own pad ("A" for <see cref="NesButton.SnesA"/> on the Super NES).</summary>
-    public static string ButtonLabel(NesButton b, ConsoleSystem system) => system == ConsoleSystem.SuperNes ? b switch
+    /// <summary>A button's name on a console's own pad ("A" for <see cref="NesButton.SnesA"/> on the Super NES). The Sega 8-bit
+    /// consoles read the NES rows: B is button 1, A button 2, Start the Master System's Pause (the Game Gear's Start), Select a
+    /// second Pause / Start (SmsCore.SegaInput).</summary>
+    public static string ButtonLabel(NesButton b, ConsoleSystem system) => system switch
     {
-        NesButton.SnesA => "A", NesButton.SnesB => "B", NesButton.SnesX => "X", NesButton.SnesY => "Y",
+        ConsoleSystem.SuperNes => b switch
+        {
+            NesButton.SnesA => "A", NesButton.SnesB => "B", NesButton.SnesX => "X", NesButton.SnesY => "Y",
+            _ => ButtonName(b),
+        },
+        ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear => b switch
+        {
+            NesButton.A => "2", NesButton.B => "1", NesButton.TurboA => "Turbo 2", NesButton.TurboB => "Turbo 1",
+            NesButton.Start => system == ConsoleSystem.GameGear ? "Start" : "Pause",
+            NesButton.Select => system == ConsoleSystem.GameGear ? "Start (second key)" : "Pause (second key)",
+            _ => ButtonName(b),
+        },
         _ => ButtonName(b),
-    } : ButtonName(b);
+    };
 
     static readonly NesButton[] NesRows = [NesButton.Up, NesButton.Down, NesButton.Left, NesButton.Right, NesButton.A, NesButton.B, NesButton.Select, NesButton.Start, NesButton.TurboA, NesButton.TurboB];
     static readonly NesButton[] SnesRows = [NesButton.Up, NesButton.Down, NesButton.Left, NesButton.Right, NesButton.SnesA, NesButton.SnesB, NesButton.SnesX, NesButton.SnesY, NesButton.L, NesButton.R, NesButton.Select, NesButton.Start];

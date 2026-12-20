@@ -21,7 +21,13 @@ static partial class FrontendTest
         ("gb", ConsoleSystem.GameBoy, GbInputLayout.Instance, 160, 144),
         ("snes", ConsoleSystem.SuperNes, SnesInputLayout.Instance, 256, 224),
         ("gba", ConsoleSystem.GameBoyAdvance, GbaInputLayout.Instance, 240, 160),
+        ("sms", ConsoleSystem.MasterSystem, SmsCore.SmsInputLayout.MasterSystem, 256, 192),
+        ("gg", ConsoleSystem.GameGear, SmsCore.SmsInputLayout.GameGear, 160, 144),
     ];
+
+    /// <summary>The buttons of <paramref name="names"/> the port has (the Sega pads have 1 / 2 and Pause where others have A / B).</summary>
+    static uint MaskOf(InputLayout l, int port, params string[] names) =>
+        Mask(l, port, names.Where(n => l.Ports[port].Buttons.Contains(n)).ToArray());
 
     static uint Mask(InputLayout l, int port, params string[] names)
     {
@@ -66,6 +72,8 @@ static partial class FrontendTest
                      (ConsoleSystem.Nes, nes), (ConsoleSystem.GameBoy, nes),
                      (ConsoleSystem.SuperNes, ["Up", "Down", "Left", "Right", "A", "B", "X", "Y", "L", "R", "Select", "Start"]),
                      (ConsoleSystem.GameBoyAdvance, ["Up", "Down", "Left", "Right", "A", "B", "L", "R", "Select", "Start"]),
+                     (ConsoleSystem.MasterSystem, ["Up", "Down", "Left", "Right", "2", "1", "Pause (second key)", "Pause", "Turbo 2", "Turbo 1"]),
+                     (ConsoleSystem.GameGear, ["Up", "Down", "Left", "Right", "2", "1", "Start (second key)", "Start", "Turbo 2", "Turbo 1"]),
                      (ConsoleSystem.VirtualBoy, ["Up", "Down", "A", "B", "Start", "Select", "L", "R"]), // no drawing yet: pills
                  })
             foreach (var (w, h, k) in new[] { (770f, 200f, 1f), (962f, 250f, 1.25f), (1540f, 400f, 2f), (600f, 200f, 1f) })
@@ -88,7 +96,8 @@ static partial class FrontendTest
                         Check($"{tag}: boxes {a.Name} / {b.Name} apart", apart, $"{a.X},{a.Y} / {b.X},{b.Y}");
                     }
                     Check($"{tag}: {a.Name} box hits it", d.HitTest(a.X + a.W / 2, a.Y + a.H / 2) == i && d.HitTest(a.X + 1, a.Y + 1) == i && d.HitTest(a.X + a.W - 1, a.Y + a.H - 1) == i);
-                    bool onPad = sys != ConsoleSystem.Nes && sys != ConsoleSystem.GameBoy || i < 8; // turbo has no place on the pad
+                    bool onPad = NesCore.Systems.RomFiles.IsSega8(sys) ? !a.Name.Contains(' ') // the second Pause / Start key and turbo: no place
+                        : sys != ConsoleSystem.Nes && sys != ConsoleSystem.GameBoy || i < 8; // turbo has no place on the pad
                     Check($"{tag}: {a.Name} {(onPad ? "has" : "has no")} line", float.IsNaN(a.AnchorX) != onPad);
                     if (!onPad) continue;
                     Check($"{tag}: drawn {a.Name} hits it", d.HitTest(a.AnchorX, a.AnchorY) == i);
@@ -244,7 +253,7 @@ static partial class FrontendTest
                             if (size == InputDisplaySize.Medium && mode == InputDisplayMode.Diagram && system != ConsoleSystem.Nes)
                                 Check(what + ": medium is drawn at 1 game pixel per unit (legible at 1x)", boxes.All(b => b.Scale == 1f), boxes[0].Scale.ToString());
                         }
-        Check("id arrange: cases", cases == 4 * 2 * 2 * 3 * 4);
+        Check("id arrange: cases", cases == IdSystems.Length * 2 * 2 * 3 * 4);
         // only the players asked for, only plugged-in ports
         var nes = NesInputLayout.Instance;
         var two = InputDisplay.Arrange(nes, ConsoleSystem.Nes, IdState(nes, 0b0011, 0), InputDisplayOptions.Default, 0, 0, 256, 240, out _);
@@ -292,8 +301,8 @@ static partial class FrontendTest
                 int ports = (1 << layout.Ports.Count) - 1;
                 // held: a direction, a face button, Start; the second pad holds other buttons
                 var held = new uint[layout.Ports.Count];
-                held[0] = Mask(layout, 0, "Up", "A", "Start");
-                if (held.Length > 1) held[1] = Mask(layout, 1, "Left", "B", "Select");
+                held[0] = MaskOf(layout, 0, "Up", "A", "1", "Start", "Pause");
+                if (held.Length > 1) held[1] = MaskOf(layout, 1, "Left", "B", "2", "Select");
                 if (system == ConsoleSystem.SuperNes) held[0] |= Mask(layout, 0, "Y", "L");
                 if (system == ConsoleSystem.GameBoyAdvance) held[0] |= Mask(layout, 0, "R");
                 var st = IdState(layout, ports, 0, held);

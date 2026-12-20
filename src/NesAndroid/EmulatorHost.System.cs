@@ -6,12 +6,13 @@ using Java.Nio;
 using NesCore;
 using NesCore.Display;
 using NesCore.Systems;
+using SmsCore;
 using SnesCore;
 
 namespace NesAndroid;
 
-// The running console: the NES, the Game Boy, the Super NES or the Game Boy Advance (one instance of each, reused from game to
-// game), and what the host does differently for the cartridge consoles other than the NES: loading, the picture's size, input
+// The running console: the NES, the Game Boy, the Super NES, the Game Boy Advance or the Sega 8-bit core (one instance of each,
+// reused from game to game), and what the host does differently for the cartridge consoles other than the NES: loading, the picture's size, input
 // frames, battery saves (with the Game Boy's cartridge clock). NES-only features keep using Nes directly and check NesActive;
 // the shared ones go through Core.
 public sealed unsafe partial class EmulatorHost
@@ -22,6 +23,8 @@ public sealed unsafe partial class EmulatorHost
     public readonly Snes Snes = new();
     /// <summary>The Game Boy Advance core.</summary>
     public readonly Gba Gba = new();
+    /// <summary>The SG-1000 / Master System / Game Gear core.</summary>
+    public readonly Sms Sms = new();
     /// <summary>The core of the loaded game (<see cref="Nes"/> until another console's game is opened). Written under EmuLock.</summary>
     volatile IConsoleCore _core = null!;
     /// <summary>Reused run-ahead snapshot for cores other than the NES (which keeps its own).</summary>
@@ -37,6 +40,10 @@ public sealed unsafe partial class EmulatorHost
     public volatile string? GbBootRomDmg, GbBootRomCgb;
     /// <summary>Super NES video standard for the next Super NES game: null = the cartridge's (Emulation settings).</summary>
     public bool? SnesRegionSetting;
+    /// <summary>Sega 8-bit consoles for the next game (settings): the video standard (null = by the game), the console's region
+    /// (null = by the game, true = Japanese, false = export) and the FM sound unit on Japanese Master Systems.</summary>
+    public bool? SmsPalSetting, SmsJapanSetting;
+    public bool SmsFmSetting = true;
 
     /// <summary>The running core.</summary>
     public IConsoleCore Core => _core;
@@ -50,6 +57,8 @@ public sealed unsafe partial class EmulatorHost
     public bool SnesActive => ReferenceEquals(_core, Snes);
     /// <summary>A Game Boy Advance game is running.</summary>
     public bool GbaActive => ReferenceEquals(_core, Gba);
+    /// <summary>An SG-1000, Master System or Game Gear game is running.</summary>
+    public bool SmsActive => ReferenceEquals(_core, Sms);
     /// <summary>The running console.</summary>
     public ConsoleSystem RunningSystem => _core.System;
     /// <summary>The running game's ROM image as loaded (what RetroAchievements hashes), or null.</summary>
@@ -86,6 +95,12 @@ public sealed unsafe partial class EmulatorHost
             return PortInput.FromFrame(frame);
         }
         if (SnesActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags };
+        if (SmsActive)
+        {
+            // the NES pad's B / A / Start are the Sega pad's 1 / 2 / Pause (Start on the Game Gear)
+            q.BakeTurbo(Sms.FrameCount);
+            return SegaInput.FromNesPads(q, false);
+        }
         return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Flags = q.Flags };
     }
 
@@ -93,7 +108,8 @@ public sealed unsafe partial class EmulatorHost
     void ApplyCoreInput(in PortInput p)
     {
         if (NesActive) { Nes.ApplyInput(p); return; }
-        var f = ForCore(p).ToFrame();
+        // the callers pass frames ForCore has made; the Sega conversion (NES pad bits to the Sega pad's) must not run twice
+        var f = (SmsActive ? p : ForCore(p)).ToFrame();
         InputDisplay.NoteApplied(f); // the NES keeps its own (Nes.LastInput)
         _core.ApplyInput(f);
     }
@@ -125,6 +141,18 @@ public sealed unsafe partial class EmulatorHost
                 var pal = SnesRegionSetting;
                 core = Snes;
                 load = () => { Snes.RegionOverride = pal; Snes.Load(image); };
+                break;
+            }
+            case ConsoleSystem.Sg1000:
+            case ConsoleSystem.MasterSystem:
+            case ConsoleSystem.GameGear:
+            {
+                var model = SegaInput.ModelOf(system);
+                bool? pal = SmsPalSetting, japan = SmsJapanSetting;
+                bool fm = SmsFmSetting;
+                string regionName = displayName; // the region tags of the file name (a netplay joiner reads the host's)
+                core = Sms;
+                load = () => { Sms.PalOverride = pal; Sms.JapaneseOverride = japan; Sms.FmUnit = fm; Sms.Load(image, model, regionName); };
                 break;
             }
             case ConsoleSystem.GameBoyAdvance:
@@ -220,6 +248,8 @@ public sealed unsafe partial class EmulatorHost
             return;
         }
         _hdValid = false;
+        // a Master System game can switch between 192, 224 and 240 lines: the display follows the picture's size
+        if (SmsActive && (Display.SourceWidth != w || Display.SourceHeight != h)) ApplyDisplay(UserDisplay);
         for (int y = 0; y <= h && y < H; y++)
         {
             int sy = Math.Min(y, h - 1);

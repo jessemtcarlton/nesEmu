@@ -1,0 +1,2572 @@
+{
+  "comment": "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+  "frames": [
+    600,
+    1800,
+    3000
+  ],
+  "roms": {
+    "set:Sega - Game Gear/5 in One FunPak (USA).zip": {
+      "system": "GG",
+      "crc": "f85a8ce8",
+      "600": "d0c6027b:76b12eb5",
+      "1800": "3deb868a:76b12eb5",
+      "3000": "ece747ff:76b12eb5"
+    },
+    "set:Sega - Game Gear/Aa Harimanada (Japan).zip": {
+      "system": "GG",
+      "crc": "1d17d2a0",
+      "600": "026062c7:2192002e",
+      "1800": "7d7145b1:798b6ced",
+      "3000": "6fc9effd:960e4370"
+    },
+    "set:Sega - Game Gear/Addams Family, The (World).zip": {
+      "system": "GG",
+      "crc": "1d01f999",
+      "600": "a4b6e050:893bccee",
+      "1800": "c8697e7d:e1f70204",
+      "3000": "701e0272:e1f70204"
+    },
+    "set:Sega - Game Gear/Adventures of Batman & Robin, The (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "bb4f23ff",
+      "600": "8665b8af:92e53558",
+      "1800": "b1178aaa:5f515199",
+      "3000": "c74a3fbb:a6022fb9"
+    },
+    "set:Sega - Game Gear/Aerial Assault (World) (Rev 1).zip": {
+      "system": "GG",
+      "crc": "04fe6dde",
+      "600": "d649b9c9:14978cc7",
+      "1800": "68b0cc37:ce5ba21d",
+      "3000": "acfe6757:16002bc9"
+    },
+    "set:Sega - Game Gear/Aladdin (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "7a41c1dc",
+      "600": "73922d10:4c4137df",
+      "1800": "3f7ce526:e01e6dc5",
+      "3000": "9a2ba34c:9ccba36e"
+    },
+    "set:Sega - Game Gear/Alien 3 (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "11a68c08",
+      "600": "3a5a65f2:20ecafa3",
+      "1800": "5c94f61e:d8864301",
+      "3000": "3527041d:e9e39998"
+    },
+    "set:Sega - Game Gear/Alien Syndrome (Europe).zip": {
+      "system": "GG",
+      "crc": "bb5e10e0",
+      "600": "52c80212:886be08d",
+      "1800": "01fd9a5b:6b63a804",
+      "3000": "b7cb5fba:0459980b"
+    },
+    "set:Sega - Game Gear/Andre Agassi Tennis (USA).zip": {
+      "system": "GG",
+      "crc": "46c9fa3e",
+      "600": "741913b0:311686d6",
+      "1800": "d20be0b1:2b485dc6",
+      "3000": "4f112b1a:559e9e1d"
+    },
+    "set:Sega - Game Gear/Arcade Classics (USA).zip": {
+      "system": "GG",
+      "crc": "3deca813",
+      "600": "a2404576:f2891527",
+      "1800": "ec88af98:edb4bd91",
+      "3000": "c39c3ca1:6a1440fe"
+    },
+    "set:Sega - Game Gear/Arch Rivals - The Arcade Game (USA).zip": {
+      "system": "GG",
+      "crc": "f0204191",
+      "600": "42b3f2ab:a91804d6",
+      "1800": "686da311:8f505575",
+      "3000": "504cdd76:fa7d5dc5"
+    },
+    "set:Sega - Game Gear/Archer Maclean's Dropzone (Europe).zip": {
+      "system": "GG",
+      "crc": "152f0dcc",
+      "600": "c6549be6:4c69a83e",
+      "1800": "6f0f34e2:4c69a83e",
+      "3000": "98243469:4c69a83e"
+    },
+    "set:Sega - Game Gear/Arena (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "7cb3facf",
+      "600": "57675444:61955a89",
+      "1800": "51de597d:5ffe8b5b",
+      "3000": "a9dfe681:4cd15809"
+    },
+    "set:Sega - Game Gear/Ariel - The Little Mermaid (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "97e3a18c",
+      "600": "69328cf6:cf8f3467",
+      "1800": "a04ad08d:7cf5ceb0",
+      "3000": "17fa834c:7cf5ceb0"
+    },
+    "set:Sega - Game Gear/Asterix and the Great Rescue (USA, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "78208b40",
+      "600": "0c1b1590:224114c9",
+      "1800": "2f7fee04:6364df39",
+      "3000": "763076ea:38297a55"
+    },
+    "set:Sega - Game Gear/Asterix and the Secret Mission (Europe) (En,Fr,De).zip": {
+      "system": "GG",
+      "crc": "c01a8051",
+      "600": "b44d2577:8225defd",
+      "1800": "4767d533:df0c8585",
+      "3000": "0747a86a:df0c8585"
+    },
+    "set:Sega - Game Gear/Ax Battler - A Legend of Golden Axe (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "663bcf8a",
+      "600": "59a69feb:a345df25",
+      "1800": "d6ca5794:0b15198b",
+      "3000": "6f93f338:c870eb65"
+    },
+    "set:Sega - Game Gear/Ayrton Senna's Super Monaco GP II (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "1d1b1dd3",
+      "600": "e3f1b4d0:fa7d5dc5",
+      "1800": "46845d1d:446ee96b",
+      "3000": "1a2d2112:4f502bab"
+    },
+    "set:Sega - Game Gear/Baku Baku (USA).zip": {
+      "system": "GG",
+      "crc": "8d8bfdc4",
+      "600": "1e7a13b5:7c2ba82d",
+      "1800": "f79ec1dc:8a1d470d",
+      "3000": "0f612a0d:8a1d470d"
+    },
+    "set:Sega - Game Gear/Batman Forever (World).zip": {
+      "system": "GG",
+      "crc": "618b19e2",
+      "600": "e0b67faa:030b3fa7",
+      "1800": "fa994087:a4a950c7",
+      "3000": "38eeffb7:9d0fc295"
+    },
+    "set:Sega - Game Gear/Batman Returns (World).zip": {
+      "system": "GG",
+      "crc": "7ac4a3ca",
+      "600": "7cf9a93e:71468a15",
+      "1800": "939932a7:28120590",
+      "3000": "0d161357:27e75425"
+    },
+    "set:Sega - Game Gear/Batter Up (USA).zip": {
+      "system": "GG",
+      "crc": "16448209",
+      "600": "6c869552:b38b03b0",
+      "1800": "4bf6fae1:23f0ffd0",
+      "3000": "727782ed:13503001"
+    },
+    "set:Sega - Game Gear/Battleship - The Classic Naval Combat Game (USA).zip": {
+      "system": "GG",
+      "crc": "e9987511",
+      "600": "9c1f872f:594612b8",
+      "1800": "2391a490:594612b8",
+      "3000": "e71526fb:594612b8"
+    },
+    "set:Sega - Game Gear/Battletoads (USA).zip": {
+      "system": "GG",
+      "crc": "817cc0ca",
+      "600": "a927e123:ac0d0baf",
+      "1800": "8f8f6995:0ab74626",
+      "3000": "af7077a0:ac0d0baf"
+    },
+    "set:Sega - Game Gear/Beavis and Butt-Head (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "a6bf865e",
+      "600": "1be2479d:aa654267",
+      "1800": "ca07d868:40996bed",
+      "3000": "2a894a86:770a594d"
+    },
+    "set:Sega - Game Gear/Berenstain Bears' Camping Adventure, The (USA).zip": {
+      "system": "GG",
+      "crc": "a4bb9ffb",
+      "600": "853bdd70:3b01384c",
+      "1800": "b502a3f1:e21ec9dc",
+      "3000": "51d03a15:bc19e949"
+    },
+    "set:Sega - Game Gear/Berlin no Kabe (Japan).zip": {
+      "system": "GG",
+      "crc": "325b1797",
+      "600": "be14f2e0:4cd6dd40",
+      "1800": "7aa279ed:71a89227",
+      "3000": "52d2e843:88660c98"
+    },
+    "set:Sega - Game Gear/Bishoujo Senshi Sailor Moon S (Japan).zip": {
+      "system": "GG",
+      "crc": "fe7374d2",
+      "600": "b25e80eb:481e7695",
+      "1800": "0bd53075:481e7695",
+      "3000": "044a2dc9:abe12f96"
+    },
+    "set:Sega - Game Gear/Bonkers Wax Up! (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "bfceba5f",
+      "600": "0581b979:89a9b108",
+      "1800": "cd85e359:89a9b108",
+      "3000": "36c51291:89a9b108"
+    },
+    "set:Sega - Game Gear/Bram Stoker's Dracula (USA).zip": {
+      "system": "GG",
+      "crc": "d966ec47",
+      "600": "fd11ac4b:0dae5082",
+      "1800": "787605b6:a3a48e99",
+      "3000": "a77e522e:58c7cd95"
+    },
+    "set:Sega - Game Gear/Bubble Bobble (USA).zip": {
+      "system": "GG",
+      "crc": "fba338c5",
+      "600": "88442b0d:db19c1ff",
+      "1800": "bc5468ea:6c7295c5",
+      "3000": "8e907880:f06c1b25"
+    },
+    "set:Sega - Game Gear/Bugs Bunny in Double Trouble (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "5c34d9cd",
+      "600": "7eb7c972:228ccfb0",
+      "1800": "468c5754:c642c71f",
+      "3000": "531d7595:c6ffbf3a"
+    },
+    "set:Sega - Game Gear/Bust-A-Move (USA).zip": {
+      "system": "GG",
+      "crc": "c90f29ef",
+      "600": "5a214c91:d66932bb",
+      "1800": "b3adb1dd:c6653bb3",
+      "3000": "8d8a4e70:a21102c4"
+    },
+    "set:Sega - Game Gear/Buster Ball (Japan).zip": {
+      "system": "GG",
+      "crc": "7cb079d0",
+      "600": "58777cb5:0d1ca3e7",
+      "1800": "6fb72207:9fad82c5",
+      "3000": "8aaad6e0:0d1ca3e7"
+    },
+    "set:Sega - Game Gear/Buster Fight (Japan) (En,Ja).zip": {
+      "system": "GG",
+      "crc": "a72a1753",
+      "600": "9c33d92a:4b56f567",
+      "1800": "b509810b:bcfe4651",
+      "3000": "b1a14062:a4e5ee07"
+    },
+    "set:Sega - Game Gear/CJ Elephant Fugitive (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "72981057",
+      "600": "5c25a936:7f060439",
+      "1800": "54ea15e2:0fe026eb",
+      "3000": "019a0344:0fe026eb"
+    },
+    "set:Sega - Game Gear/Caesars Palace (USA).zip": {
+      "system": "GG",
+      "crc": "c53b60b8",
+      "600": "8e9d4056:b1485a73",
+      "1800": "b8c3c107:a4a1fae4",
+      "3000": "eac4f590:a4a1fae4"
+    },
+    "set:Sega - Game Gear/Captain America and the Avengers (USA).zip": {
+      "system": "GG",
+      "crc": "5675dfdd",
+      "600": "964cb7eb:4d16af83",
+      "1800": "49cb812e:cb81f3ff",
+      "3000": "f95d1f9a:cb81f3ff"
+    },
+    "set:Sega - Game Gear/Car Licence (Japan).zip": {
+      "system": "GG",
+      "crc": "f6a697f8",
+      "600": "66d50892:9b9f5880",
+      "1800": "516cae7b:9b9f5880",
+      "3000": "982867be:9b9f5880"
+    },
+    "set:Sega - Game Gear/Casino FunPak (USA).zip": {
+      "system": "GG",
+      "crc": "2b732056",
+      "600": "8b00341d:fa7d5dc5",
+      "1800": "a9fef310:18c2940b",
+      "3000": "e25fd8d4:18c2940b"
+    },
+    "set:Sega - Game Gear/Castle of Illusion Starring Mickey Mouse (USA, Europe, Brazil) (En).zip": {
+      "system": "SMS",
+      "crc": "59840fd6",
+      "600": "66190807:547d5dc5",
+      "1800": "c51e420d:547d5dc5",
+      "3000": "384f76ae:b916871c"
+    },
+    "set:Sega - Game Gear/Chakan (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "dfc7adc8",
+      "600": "a1710186:c3d57b52",
+      "1800": "21f52d22:c60edc75",
+      "3000": "088faa44:2793b755"
+    },
+    "set:Sega - Game Gear/Championship Hockey (Europe).zip": {
+      "system": "GG",
+      "crc": "e21d2a88",
+      "600": "cbc64262:f763318f",
+      "1800": "79c83427:167fabb0",
+      "3000": "3b0cad89:25c490e9"
+    },
+    "set:Sega - Game Gear/Chase H.Q. (USA).zip": {
+      "system": "SMS",
+      "crc": "c8381def",
+      "600": "aee51be4:06c8ce54",
+      "1800": "1120c004:50aa160c",
+      "3000": "c594801f:50aa160c"
+    },
+    "set:Sega - Game Gear/Cheese Cat-Astrophe Starring Speedy Gonzales (USA, Europe, Brazil) (En,Fr,De,Es).zip": {
+      "system": "GG",
+      "crc": "4e78fd36",
+      "600": "f7c21062:86fc5cbe",
+      "1800": "4921b948:c4023ac8",
+      "3000": "fde36780:c4023ac8"
+    },
+    "set:Sega - Game Gear/Chessmaster, The (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "da811ba6",
+      "600": "4959e9ab:c9d4f083",
+      "1800": "0b1e7e73:eb79c507",
+      "3000": "d3f91954:eb79c507"
+    },
+    "set:Sega - Game Gear/Chicago Syndicate (USA, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "6b0fcec3",
+      "600": "fc3d0bf7:29dd38fe",
+      "1800": "4d4408d4:29dd38fe",
+      "3000": "757fb95d:fa7d5dc5"
+    },
+    "set:Sega - Game Gear/Choplifter III (USA).zip": {
+      "system": "GG",
+      "crc": "c2e8a692",
+      "600": "609f0a92:1b04f7a2",
+      "1800": "ef9d3c23:637a4913",
+      "3000": "a44c2b9b:637a4913"
+    },
+    "set:Sega - Game Gear/Chuck Rock (World).zip": {
+      "system": "GG",
+      "crc": "191b1ed8",
+      "600": "e7435c44:5c312db1",
+      "1800": "3e232e8c:5c312db1",
+      "3000": "3e232e8c:5c312db1"
+    },
+    "set:Sega - Game Gear/Chuck Rock II - Son of Chuck (USA).zip": {
+      "system": "GG",
+      "crc": "3fcc28c9",
+      "600": "ef37cdd1:ac9bb635",
+      "1800": "8bde2578:5a968bf3",
+      "3000": "cd5c5c89:5a968bf3"
+    },
+    "set:Sega - Game Gear/Cliffhanger (USA).zip": {
+      "system": "GG",
+      "crc": "bf75b153",
+      "600": "8048c922:fe6cb43e",
+      "1800": "0884bb78:b384406a",
+      "3000": "c8627f58:b384406a"
+    },
+    "set:Sega - Game Gear/Clutch Hitter (USA).zip": {
+      "system": "GG",
+      "crc": "d228a467",
+      "600": "b31289cb:d4895003",
+      "1800": "46823aee:44b55253",
+      "3000": "7d89bd10:44b55253"
+    },
+    "set:Sega - Game Gear/Coca-Cola Kid (Japan).zip": {
+      "system": "GG",
+      "crc": "c7598b81",
+      "600": "a7810144:0df83bd6",
+      "1800": "64fa8bfb:660af1bc",
+      "3000": "4f5a1639:fa7d5dc5"
+    },
+    "set:Sega - Game Gear/Columns (USA, Europe, Brazil) (En) (Rev 2).zip": {
+      "system": "GG",
+      "crc": "83fa26d9",
+      "600": "bcaf3e1a:e08a6cda",
+      "1800": "ee97e9b7:98f7798f",
+      "3000": "ca7d8ff4:d1d5483a"
+    },
+    "set:Sega - Game Gear/Cool Spot (USA).zip": {
+      "system": "GG",
+      "crc": "2c758fc8",
+      "600": "c58d74ef:95c4681d",
+      "1800": "d5501d03:fa7d5dc5",
+      "3000": "917a41d7:106c18bd"
+    },
+    "set:Sega - Game Gear/Cosmic Spacehead (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "6caa625b",
+      "600": "f97580e3:7c94d1f0",
+      "1800": "7c3aca66:a0253569",
+      "3000": "882b919c:68448ebe"
+    },
+    "set:Sega - Game Gear/Crayon Shin-chan - Taiketsu! Kantam Panic!! (Japan).zip": {
+      "system": "GG",
+      "crc": "03d28eab",
+      "600": "0751118e:0e2daac3",
+      "1800": "2099d1bb:4ae882a5",
+      "3000": "5b25c36d:1485f6dc"
+    },
+    "set:Sega - Game Gear/Crystal Warriors (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "529c864e",
+      "600": "b11a201f:9c0b5493",
+      "1800": "0cac8e7d:37876773",
+      "3000": "a78c06e8:37876773"
+    },
+    "set:Sega - Game Gear/CutThroat Island (USA).zip": {
+      "system": "GG",
+      "crc": "6a24e47e",
+      "600": "e1b9ac6c:dd87c1a3",
+      "1800": "c94c0860:5653dce8",
+      "3000": "054f3c66:aac3c4f2"
+    },
+    "set:Sega - Game Gear/Daffy Duck in Hollywood (Europe, Brazil) (En,Fr,De,Es,It).zip": {
+      "system": "GG",
+      "crc": "aae268fc",
+      "600": "c9f03a12:c3a1108f",
+      "1800": "d2397b86:87e40752",
+      "3000": "cb02b98d:a76ee4f6"
+    },
+    "set:Sega - Game Gear/Deep Duck Trouble Starring Donald Duck (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "5a136d7e",
+      "600": "e5636491:adeaf4f5",
+      "1800": "56cea4b6:5d46aeb3",
+      "3000": "ba2cbb2e:fa7d5dc5"
+    },
+    "set:Sega - Game Gear/Defenders of Oasis (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "e2791cc1",
+      "600": "4112438b:c26b3714",
+      "1800": "7fad096a:acb323c5",
+      "3000": "9f369083:2ea2c099"
+    },
+    "set:Sega - Game Gear/Desert Speedtrap Starring Road Runner and Wile E. Coyote (USA, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "c2e111ac",
+      "600": "2ba8de5e:42824b3d",
+      "1800": "2dc7df44:49d6bded",
+      "3000": "9dff60dd:2e56c2bd"
+    },
+    "set:Sega - Game Gear/Desert Strike - Return to the Gulf (USA).zip": {
+      "system": "GG",
+      "crc": "f6c400da",
+      "600": "d2fdb24a:94862737",
+      "1800": "1bc2db85:7f40dea1",
+      "3000": "c84d51f4:fa35ac5d"
+    },
+    "set:Sega - Game Gear/Devilish (USA).zip": {
+      "system": "GG",
+      "crc": "c01293b0",
+      "600": "08e8032b:fa7d5dc5",
+      "1800": "03b96c53:1cb83011",
+      "3000": "0863aa89:fa7d5dc5"
+    },
+    "set:Sega - Game Gear/Donald no Magical World (Japan) (En,Ja).zip": {
+      "system": "GG",
+      "crc": "87b8b612",
+      "600": "b490183f:3252f525",
+      "1800": "cb27d3fb:19dd4b53",
+      "3000": "e7aed099:6782e669"
+    },
+    "set:Sega - Game Gear/Doraemon - Noranosuke no Yabou (Japan).zip": {
+      "system": "GG",
+      "crc": "9a8b2c16",
+      "600": "06c29e57:fa7d5dc5",
+      "1800": "36c05229:e0b4a883",
+      "3000": "645f161f:931b5b09"
+    },
+    "set:Sega - Game Gear/Doraemon - Waku Waku Pocket Paradise (Japan).zip": {
+      "system": "GG",
+      "crc": "733292a6",
+      "600": "5cf4d209:d6ce00d5",
+      "1800": "3f0955ad:aa29bb74",
+      "3000": "45889871:0cf7af92"
+    },
+    "set:Sega - Game Gear/Double Dragon (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "1307a290",
+      "600": "b6a072c6:01603c22",
+      "1800": "db6c8a1a:4f8bb69f",
+      "3000": "ce3e24de:92723aef"
+    },
+    "set:Sega - Game Gear/Dr. Robotnik's Mean Bean Machine (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "3c2d4f48",
+      "600": "93f66338:be7b38de",
+      "1800": "2898caf2:f56e0875",
+      "3000": "4bcb0039:666e922f"
+    },
+    "set:Sega - Game Gear/Dragon - The Bruce Lee Story (USA).zip": {
+      "system": "GG",
+      "crc": "17f588e8",
+      "600": "64915beb:e823db93",
+      "1800": "f05b724c:f3285cc4",
+      "3000": "8a1aa4ef:e04c886f"
+    },
+    "set:Sega - Game Gear/Dragon Crystal (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "0ef2ed93",
+      "600": "f529082e:a5e77d3d",
+      "1800": "82a5ca8c:58c9e38b",
+      "3000": "c610b7f3:58c9e38b"
+    },
+    "set:Sega - Game Gear/Dunk Kids (Japan).zip": {
+      "system": "GG",
+      "crc": "77ed48f5",
+      "600": "465c9a2c:772051c9",
+      "1800": "6a5d8594:185f5ccf",
+      "3000": "6aba1940:6a8bdae7"
+    },
+    "set:Sega - Game Gear/Dynamite Headdy (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "610ff95c",
+      "600": "e23e9011:024f5996",
+      "1800": "3bc3c5aa:90473168",
+      "3000": "8b464e55:d5d7d1fb"
+    },
+    "set:Sega - Game Gear/Earthworm Jim (USA).zip": {
+      "system": "GG",
+      "crc": "5d3f23a9",
+      "600": "faece4ce:176f00a8",
+      "1800": "443e6538:bce845c9",
+      "3000": "ed638b7c:bce845c9"
+    },
+    "set:Sega - Game Gear/Ecco - The Tides of Time (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "e2f3b203",
+      "600": "2bdeed1e:d7aadc7e",
+      "1800": "4b0dc726:6547b6ff",
+      "3000": "6d896926:5c95cdbc"
+    },
+    "set:Sega - Game Gear/Ecco The Dolphin (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "866c7113",
+      "600": "d3e22029:00fbc702",
+      "1800": "2bf78944:77447b57",
+      "3000": "82dbd3d8:ee8307ce"
+    },
+    "set:Sega - Game Gear/Ernie Els Golf (Europe) (En,Fr,De,Es,It).zip": {
+      "system": "GG",
+      "crc": "5e53c7f7",
+      "600": "8dc45f9a:2398d760",
+      "1800": "399e7053:b627209a",
+      "3000": "bd79e4e0:d3c5af3f"
+    },
+    "set:Sega - Game Gear/Eternal Legend - Eien no Densetsu (Japan).zip": {
+      "system": "GG",
+      "crc": "04302bbd",
+      "600": "fee78973:5d1d80c6",
+      "1800": "fbf08938:d0753d3c",
+      "3000": "c05bd4ea:d0753d3c"
+    },
+    "set:Sega - Game Gear/Evander Holyfield's 'Real Deal' Boxing (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "36aaf536",
+      "600": "a87268fe:35bfbc60",
+      "1800": "a31301dc:35bfbc60",
+      "3000": "fab1d18a:35bfbc60"
+    },
+    "set:Sega - Game Gear/Excellent Dizzy Collection, The (Europe).zip": {
+      "system": "SMS",
+      "crc": "aa140c9c",
+      "600": "00ae41a4:b003141d",
+      "1800": "66e7e952:2cab0c7a",
+      "3000": "be027edc:bc402004"
+    },
+    "set:Sega - Game Gear/F-15 Strike Eagle (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "8bdb0806",
+      "600": "ea78c6f0:6589d059",
+      "1800": "b2e1e209:6589d059",
+      "3000": "2edeb420:6589d059"
+    },
+    "set:Sega - Game Gear/F1 (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "d0a93e00",
+      "600": "51cc82e8:583b979d",
+      "1800": "981c2150:656d9cb5",
+      "3000": "34b0e2dc:aec2c731"
+    },
+    "set:Sega - Game Gear/F1 - World Championship Edition (Europe).zip": {
+      "system": "GG",
+      "crc": "107092d0",
+      "600": "08d15347:91689f8f",
+      "1800": "bd7221ff:07cd833d",
+      "3000": "7ec2263b:4d809033"
+    },
+    "set:Sega - Game Gear/FIFA International Soccer (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "e632a3a2",
+      "600": "dbb276aa:37519f08",
+      "1800": "dc119e1b:3240bca8",
+      "3000": "dfd5fa4f:47ca137d"
+    },
+    "set:Sega - Game Gear/FIFA Soccer 96 (USA, Europe) (En,Fr,De,Es).zip": {
+      "system": "GG",
+      "crc": "c379de95",
+      "600": "fdb6087f:4519a208",
+      "1800": "47ff3608:df52f901",
+      "3000": "02ec5232:6600a098"
+    },
+    "set:Sega - Game Gear/Faceball 2000 (Japan).zip": {
+      "system": "GG",
+      "crc": "aaf6f87d",
+      "600": "51a422dd:a53e45e5",
+      "1800": "5ade6f4f:ef799a47",
+      "3000": "454d1dba:29daa447"
+    },
+    "set:Sega - Game Gear/Factory Panic (Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "59e3be92",
+      "600": "3c7003a4:b87534f3",
+      "1800": "b03a0330:450af20a",
+      "3000": "75449fc6:91910944"
+    },
+    "set:Sega - Game Gear/Fantastic Dizzy (USA, Europe) (En,Fr,De,Es,It).zip": {
+      "system": "SMS",
+      "crc": "c888222b",
+      "600": "7da580dc:28df41ee",
+      "1800": "7d29af05:5159a37f",
+      "3000": "e1b792bf:45cc1271"
+    },
+    "set:Sega - Game Gear/Fantasy Zone (USA, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "fad007df",
+      "600": "141c764e:b1b7fafb",
+      "1800": "05c7ca5c:9b9ede17",
+      "3000": "1b9c9486:b1b7fafb"
+    },
+    "set:Sega - Game Gear/Fatal Fury Special (USA).zip": {
+      "system": "GG",
+      "crc": "449787e2",
+      "600": "a65f6967:25f83193",
+      "1800": "a984e610:56a6860b",
+      "3000": "e7b84998:e22d382b"
+    },
+    "set:Sega - Game Gear/Foreman for Real (Japan, USA) (En).zip": {
+      "system": "GG",
+      "crc": "d46d5685",
+      "600": "9e599f00:98a57dc9",
+      "1800": "d2bfa3c6:d9f8705b",
+      "3000": "52ccfac3:0fa82fe0"
+    },
+    "set:Sega - Game Gear/Frank Thomas Big Hurt Baseball (USA).zip": {
+      "system": "GG",
+      "crc": "c443c35c",
+      "600": "db41471e:2241a0b6",
+      "1800": "4179bbbd:9b1a7699",
+      "3000": "64295a77:9b1a7699"
+    },
+    "set:Sega - Game Gear/Fray - Shugyou Hen (Japan).zip": {
+      "system": "GG",
+      "crc": "e123d9b8",
+      "600": "030f9a79:537a6b3f",
+      "1800": "b1738d74:82c08819",
+      "3000": "6c4bef8f:8d73ddf1"
+    },
+    "set:Sega - Game Gear/Fred Couples Golf (USA).zip": {
+      "system": "GG",
+      "crc": "46f40b9f",
+      "600": "f32dc154:a6bb3e48",
+      "1800": "3b310618:0432ad15",
+      "3000": "701b8c60:49824086"
+    },
+    "set:Sega - Game Gear/From TV Animation Slam Dunk - Shouri e no Starting 5 (Japan).zip": {
+      "system": "GG",
+      "crc": "751dad4c",
+      "600": "6a58dca0:a90f7306",
+      "1800": "109addcc:ad73ccbe",
+      "3000": "bf1a47c5:2713e921"
+    },
+    "set:Sega - Game Gear/G-LOC - Air Battle (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "18de59ed",
+      "600": "9f65d8ba:e74979ce",
+      "1800": "b365b901:61e1b816",
+      "3000": "e54d2ad4:24c3e7c5"
+    },
+    "set:Sega - Game Gear/GG Aleste (Japan) (En).zip": {
+      "system": "GG",
+      "crc": "1b80a75b",
+      "600": "4d1000aa:372b22c8",
+      "1800": "87f84e68:4088dcd1",
+      "3000": "aa61619b:cde1d699"
+    },
+    "set:Sega - Game Gear/GG Aleste 3 (Japan) (En) (Aleste Collection).zip": {
+      "system": "GG",
+      "crc": "5ae64731",
+      "600": "432c3953:fa7d5dc5",
+      "1800": "bbfc808b:fa7d5dc5",
+      "3000": "719db079:fa7d5dc5"
+    },
+    "set:Sega - Game Gear/GG Portrait - Pai Chen (Japan).zip": {
+      "system": "GG",
+      "crc": "695cc120",
+      "600": "96babdaa:2b8a1282",
+      "1800": "fd82d9b1:90693d2b",
+      "3000": "83ec9509:d5ce1574"
+    },
+    "set:Sega - Game Gear/GG Portrait - Yuuki Akira (Japan).zip": {
+      "system": "GG",
+      "crc": "51159f8f",
+      "600": "85413bf4:48223796",
+      "1800": "42a65632:90693d2b",
+      "3000": "8674dcc3:e61cfd96"
+    },
+    "set:Sega - Game Gear/GP Rider (World).zip": {
+      "system": "GG",
+      "crc": "876e9b72",
+      "600": "cc62dd13:572a43f8",
+      "1800": "025a1701:eeda8d8d",
+      "3000": "25c57194:f1538d77"
+    },
+    "set:Sega - Game Gear/Galaga 2 (Europe).zip": {
+      "system": "GG",
+      "crc": "95ecece2",
+      "600": "e0781247:d533546c",
+      "1800": "29605370:d0bf0644",
+      "3000": "d4184447:69a5c738"
+    },
+    "set:Sega - Game Gear/Gamble Panic (Japan).zip": {
+      "system": "GG",
+      "crc": "09534742",
+      "600": "2ef7a30d:d71c6e15",
+      "1800": "c6d2df04:d71c6e15",
+      "3000": "002ce965:d71c6e15"
+    },
+    "set:Sega - Game Gear/Gambler Jiko Chuushinha (Japan).zip": {
+      "system": "GG",
+      "crc": "423803a7",
+      "600": "97100e73:30407659",
+      "1800": "cb280394:30407659",
+      "3000": "2e375fbb:30407659"
+    },
+    "set:Sega - Game Gear/Garfield - Caught in the Act (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "cd53f3af",
+      "600": "bdf285d8:c438de0f",
+      "1800": "36a1d0f1:39d842d8",
+      "3000": "ddb94b67:1b83a5c8"
+    },
+    "set:Sega - Game Gear/Gear Stadium Heiseiban (Japan).zip": {
+      "system": "GG",
+      "crc": "a0530664",
+      "600": "6c869552:c4246b39",
+      "1800": "208c5ce3:36a9e101",
+      "3000": "9b10fad2:fa7d5dc5"
+    },
+    "set:Sega - Game Gear/Gear Works (USA).zip": {
+      "system": "GG",
+      "crc": "e9a2efb4",
+      "600": "fd1988eb:3eda8d71",
+      "1800": "7460b12e:9eaebb81",
+      "3000": "6caa1481:9eaebb81"
+    },
+    "set:Sega - Game Gear/George Foreman's KO Boxing (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "58b44585",
+      "600": "dd491685:67ae4d83",
+      "1800": "f82df11a:eaa50d4d",
+      "3000": "0501c59a:dfa507b0"
+    },
+    "set:Sega - Game Gear/Global Gladiators (Europe).zip": {
+      "system": "GG",
+      "crc": "d2b6021e",
+      "600": "bea4e65e:fa7d5dc5",
+      "1800": "5158ac0c:6ac32171",
+      "3000": "b80444ed:f8d2c589"
+    },
+    "set:Sega - Game Gear/Gojira - Kaijuu Daishingeki (Japan).zip": {
+      "system": "GG",
+      "crc": "4cf97801",
+      "600": "e7e1b00a:843e5a5d",
+      "1800": "2bdfd3d6:92d85727",
+      "3000": "61f36768:935ef175"
+    },
+    "set:Sega - Game Gear/Greendog - The Beached Surfer Dude! (USA, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "f27925b0",
+      "600": "ff410869:933d29a1",
+      "1800": "08aba929:20ddd629",
+      "3000": "46de48c9:9b5f9957"
+    },
+    "set:Sega - Game Gear/Griffin (Japan).zip": {
+      "system": "GG",
+      "crc": "a93e8b0f",
+      "600": "dcbb1dcd:a061eb8f",
+      "1800": "e96f05e0:a061eb8f",
+      "3000": "9804bb47:a061eb8f"
+    },
+    "set:Sega - Game Gear/Gunstar Heroes (Japan).zip": {
+      "system": "GG",
+      "crc": "c3c52767",
+      "600": "9c9ad092:bdb84b0e",
+      "1800": "fa9ad6f4:bdb84b0e",
+      "3000": "8453fefa:bdb84b0e"
+    },
+    "set:Sega - Game Gear/Halley Wars (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "7e9dea46",
+      "600": "2f6127ff:fa7d5dc5",
+      "1800": "19306eb1:76e53cb4",
+      "3000": "dca301a3:bd1a5d8e"
+    },
+    "set:Sega - Game Gear/Head Buster (Japan).zip": {
+      "system": "GG",
+      "crc": "7e689995",
+      "600": "0749176a:bd24ffd3",
+      "1800": "fd3a0ef1:bd24ffd3",
+      "3000": "c2114177:bd24ffd3"
+    },
+    "set:Sega - Game Gear/Home Alone (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "dde29f74",
+      "600": "fb5d0b2d:fa7d5dc5",
+      "1800": "e2700727:80d904c9",
+      "3000": "3a9deb2c:ca0428f8"
+    },
+    "set:Sega - Game Gear/Honoo no Toukyuuji - Dodge Danpei (Japan).zip": {
+      "system": "GG",
+      "crc": "dfa805a0",
+      "600": "f356f766:9c0bb831",
+      "1800": "03cc2e91:0443edb1",
+      "3000": "1f05b15d:0443edb1"
+    },
+    "set:Sega - Game Gear/Hook (USA).zip": {
+      "system": "GG",
+      "crc": "f53ced2e",
+      "600": "f6701111:7d2db283",
+      "1800": "c2062f7c:416ea708",
+      "3000": "f73a1912:ad04c659"
+    },
+    "set:Sega - Game Gear/Hurricanes (Europe).zip": {
+      "system": "GG",
+      "crc": "0a25eec5",
+      "600": "f58274f0:413f29fc",
+      "1800": "fc9e3f60:596d04a8",
+      "3000": "76290d98:1b13a2b7"
+    },
+    "set:Sega - Game Gear/Hyokkori Hyoutan-jima - Hyoutan-jima no Daikoukai (Japan).zip": {
+      "system": "GG",
+      "crc": "42389270",
+      "600": "cd4e4710:664f607c",
+      "1800": "e74875be:18507165",
+      "3000": "cb2f6454:84da287c"
+    },
+    "set:Sega - Game Gear/Hyper Pro Yakyuu '92 (Japan).zip": {
+      "system": "GG",
+      "crc": "056cae74",
+      "600": "714fe2f2:780675c3",
+      "1800": "61d55c1c:780675c3",
+      "3000": "29223d20:780675c3"
+    },
+    "set:Sega - Game Gear/Incredible Crash Dummies, The (World).zip": {
+      "system": "GG",
+      "crc": "087fc247",
+      "600": "f41d1b8a:ea80188b",
+      "1800": "d0e93b48:cc39f6df",
+      "3000": "2f54ca6b:cc39f6df"
+    },
+    "set:Sega - Game Gear/Incredible Hulk, The (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "d7055f88",
+      "600": "78490394:f46fafef",
+      "1800": "825eeeb1:e38fe629",
+      "3000": "0e6ebfb8:24b261ba"
+    },
+    "set:Sega - Game Gear/Indiana Jones and the Last Crusade (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "b875226b",
+      "600": "a7051557:fa7d5dc5",
+      "1800": "8a518eb0:e372754d",
+      "3000": "b634fc24:3e86a6dd"
+    },
+    "set:Sega - Game Gear/Iron Man X-O Manowar in Heavy Metal (USA).zip": {
+      "system": "GG",
+      "crc": "847ae5ce",
+      "600": "26a5af77:99e49be5",
+      "1800": "87026c83:acee9241",
+      "3000": "fb2e445b:fa7d5dc5"
+    },
+    "set:Sega - Game Gear/Itchy & Scratchy Game, The (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "44e7e2da",
+      "600": "8977dcae:8cdf2c3c",
+      "1800": "7cf794d6:a25ff386",
+      "3000": "c6abdd56:f9589f49"
+    },
+    "set:Sega - Game Gear/J.League GG Pro-Striker '94 (Japan).zip": {
+      "system": "GG",
+      "crc": "a12a28a0",
+      "600": "f3464f3c:3ea27b93",
+      "1800": "a619efb5:3df1f8a9",
+      "3000": "3a2d0d38:afcb1fd9"
+    },
+    "set:Sega - Game Gear/J.League Soccer - Dream Eleven (Japan).zip": {
+      "system": "GG",
+      "crc": "abddf0eb",
+      "600": "c318addc:75fe988f",
+      "1800": "0f43fe4e:f32c7eb5",
+      "3000": "7f760f5a:c4fc7e5f"
+    },
+    "set:Sega - Game Gear/James Bond 007 - The Duel (Europe).zip": {
+      "system": "GG",
+      "crc": "881a4524",
+      "600": "ffae58dc:fa7d5dc5",
+      "1800": "abead50a:fa7d5dc5",
+      "3000": "10195f67:9841ec71"
+    },
+    "set:Sega - Game Gear/James Pond 3 - Operation Starfi5h (Europe).zip": {
+      "system": "GG",
+      "crc": "68bb7f71",
+      "600": "51b7a3c4:e3f5e99b",
+      "1800": "9ff52ee6:aa29a354",
+      "3000": "a4036c45:7223ddde"
+    },
+    "set:Sega - Game Gear/James Pond II - Codename RoboCod (USA).zip": {
+      "system": "GG",
+      "crc": "9fb5c155",
+      "600": "35bc542e:732fe972",
+      "1800": "2f9c82ba:732fe972",
+      "3000": "be2cd71f:732fe972"
+    },
+    "set:Sega - Game Gear/Jeopardy! (USA).zip": {
+      "system": "GG",
+      "crc": "d7820c21",
+      "600": "f7739003:8d3ee257",
+      "1800": "f7739003:8d3ee257",
+      "3000": "f7739003:8d3ee257"
+    },
+    "set:Sega - Game Gear/Jeopardy! - Sports Edition (USA).zip": {
+      "system": "GG",
+      "crc": "2dd850b7",
+      "600": "8dcd9900:e4370f5f",
+      "1800": "4b1df2ed:e4370f5f",
+      "3000": "288cbf73:e4370f5f"
+    },
+    "set:Sega - Game Gear/Joe Montana Football (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "2e01ba6c",
+      "600": "61c0f0be:1bd07225",
+      "1800": "997b976d:1bd07225",
+      "3000": "e28d037f:1bd07225"
+    },
+    "set:Sega - Game Gear/Journey from Darkness - Strider Returns (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "1ebfa5ca",
+      "600": "c3eb2e37:fd630d57",
+      "1800": "2a4e52db:8374da35",
+      "3000": "f4cf14fd:028e3383"
+    },
+    "set:Sega - Game Gear/Judge Dredd (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "04d23fc4",
+      "600": "25762d72:260b79e3",
+      "1800": "f81d55a6:e81f7994",
+      "3000": "27de2321:fa7d5dc5"
+    },
+    "set:Sega - Game Gear/Junction (USA).zip": {
+      "system": "GG",
+      "crc": "32abaa02",
+      "600": "47fb3f5c:f5b1aaf2",
+      "1800": "7eb7ec05:f5b1aaf2",
+      "3000": "887fb900:f5b1aaf2"
+    },
+    "set:Sega - Game Gear/Jungle Book, The (USA).zip": {
+      "system": "GG",
+      "crc": "30c09f31",
+      "600": "28c6e684:15d236e4",
+      "1800": "f3d6a8e5:4c365896",
+      "3000": "94203564:4c365896"
+    },
+    "set:Sega - Game Gear/Jungle Strike (USA).zip": {
+      "system": "GG",
+      "crc": "d51642b0",
+      "600": "29222623:34b4492b",
+      "1800": "d6aaaa5e:b9aabc8f",
+      "3000": "0334e566:2f402cfe"
+    },
+    "set:Sega - Game Gear/Jurassic Park (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "bd6f2321",
+      "600": "e9cd6c28:09d32a3d",
+      "1800": "41ac9b82:09d32a3d",
+      "3000": "8b5ab211:09d32a3d"
+    },
+    "set:Sega - Game Gear/KLAX (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "9b40fc8e",
+      "600": "36de0803:8db6e82b",
+      "1800": "d97f1abb:8db6e82b",
+      "3000": "c65cf5ab:8db6e82b"
+    },
+    "set:Sega - Game Gear/Kaitou Saint Tail (Japan).zip": {
+      "system": "GG",
+      "crc": "937fd52b",
+      "600": "6f790a34:763fdced",
+      "1800": "b653b89f:763fdced",
+      "3000": "c400ec39:c3b0e88f"
+    },
+    "set:Sega - Game Gear/Kawasaki Superbike Challenge (USA).zip": {
+      "system": "GG",
+      "crc": "fc508318",
+      "600": "c989fce0:76f973c5",
+      "1800": "561b4f7d:05b77ccd",
+      "3000": "309c0f41:24b5e774"
+    },
+    "set:Sega - Game Gear/Kenyuu Densetsu Yaiba (Japan).zip": {
+      "system": "GG",
+      "crc": "d9ce3f4c",
+      "600": "15f47be5:ce5a4b70",
+      "1800": "5e412d3f:ce5a4b70",
+      "3000": "22a55b8d:fa7d5dc5"
+    },
+    "set:Sega - Game Gear/Kinetic Connection (Japan).zip": {
+      "system": "GG",
+      "crc": "4af7f2aa",
+      "600": "4d06b2a7:484d6275",
+      "1800": "6591a06f:5748d1ad",
+      "3000": "5beedb28:5748d1ad"
+    },
+    "set:Sega - Game Gear/Kishin Douji Zenki (Japan).zip": {
+      "system": "GG",
+      "crc": "7d622bdd",
+      "600": "a0e5e3bf:472ee928",
+      "1800": "7fdbc941:3e20a994",
+      "3000": "979db3af:eff0b112"
+    },
+    "set:Sega - Game Gear/Krusty's Fun House (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "d01e784f",
+      "600": "59a1f9e4:9287fcc5",
+      "1800": "14c871e6:d492481e",
+      "3000": "b75b8626:d492481e"
+    },
+    "set:Sega - Game Gear/Kuni-chan no Game Tengoku (Japan).zip": {
+      "system": "GG",
+      "crc": "398f2358",
+      "600": "7a6088e7:13c33ad8",
+      "1800": "0b24fc46:befd70e8",
+      "3000": "99bff504:b1653c74"
+    },
+    "set:Sega - Game Gear/Kuni-chan no Game Tengoku Part 2 (Japan).zip": {
+      "system": "GG",
+      "crc": "f3774c65",
+      "600": "1e7342a7:be716185",
+      "1800": "81394f8e:5c98a2be",
+      "3000": "3b74efe2:d8882701"
+    },
+    "set:Sega - Game Gear/Land of Illusion Starring Mickey Mouse (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "52dbf3e1",
+      "600": "610c1a1d:054b8721",
+      "1800": "a4ae1c06:b662731f",
+      "3000": "967d2a7c:32e0ec1f"
+    },
+    "set:Sega - Game Gear/Last Action Hero (USA).zip": {
+      "system": "GG",
+      "crc": "2d367c43",
+      "600": "1f2c6926:853cd191",
+      "1800": "b5b91122:5673e645",
+      "3000": "70e80473:fdc1684d"
+    },
+    "set:Sega - Game Gear/Legend of Illusion Starring Mickey Mouse (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "ce5ad8b7",
+      "600": "02aab49e:3cdfe87e",
+      "1800": "fdf17dd9:a1e8834b",
+      "3000": "6aae6395:c9d13bbb"
+    },
+    "set:Sega - Game Gear/Lemmings (World).zip": {
+      "system": "GG",
+      "crc": "0fde7baa",
+      "600": "30f30610:bfdea65e",
+      "1800": "4e99034d:eb5b733f",
+      "3000": "35792a18:dc3a7de2"
+    },
+    "set:Sega - Game Gear/Lion King, The (USA).zip": {
+      "system": "GG",
+      "crc": "9808d7b3",
+      "600": "3ae1c62e:4e627f5b",
+      "1800": "2de662b5:b45213cd",
+      "3000": "0bb8f299:b45213cd"
+    },
+    "set:Sega - Game Gear/Lost World, The - Jurassic Park (USA).zip": {
+      "system": "GG",
+      "crc": "8d1597f5",
+      "600": "f5bfafbd:abf2928d",
+      "1800": "56fda432:73b24b2d",
+      "3000": "6938b362:73b24b2d"
+    },
+    "set:Sega - Game Gear/Lucky Dime Caper Starring Donald Duck, The (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "07a7815a",
+      "600": "257c7e68:5d46ffb3",
+      "1800": "e6d995ab:dac598c5",
+      "3000": "04900bac:630d22b4"
+    },
+    "set:Sega - Game Gear/Lunar - Sanposuru Gakuen (Japan).zip": {
+      "system": "GG",
+      "crc": "58459edd",
+      "600": "b3ec679c:2d70c7ef",
+      "1800": "c31856c3:2d70c7ef",
+      "3000": "44910559:2d70c7ef"
+    },
+    "set:Sega - Game Gear/MLBPA Baseball (USA).zip": {
+      "system": "GG",
+      "crc": "1ecf07b4",
+      "600": "4addf970:10e0f6fe",
+      "1800": "cbd7435f:1d60b02b",
+      "3000": "4de4a83c:1d60b02b"
+    },
+    "set:Sega - Game Gear/Madden 96 (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "9f59d302",
+      "600": "89de8b10:f832ddc5",
+      "1800": "6bdbf5c0:09c14c4d",
+      "3000": "cc524ea4:09c14c4d"
+    },
+    "set:Sega - Game Gear/Madden NFL 95 (USA).zip": {
+      "system": "GG",
+      "crc": "75c71ebf",
+      "600": "4e19e9dd:f832ddc5",
+      "1800": "5288f916:61c01bc7",
+      "3000": "8e2f86c0:31f3be44"
+    },
+    "set:Sega - Game Gear/Madou Monogatari A - Dokidoki Vacation (Japan).zip": {
+      "system": "GG",
+      "crc": "7ec95282",
+      "600": "95de0fca:17e92da6",
+      "1800": "6af2f193:e1dacf94",
+      "3000": "f9289478:e1dacf94"
+    },
+    "set:Sega - Game Gear/Madou Monogatari I - 3-Tsu no Madoukyuu (Japan).zip": {
+      "system": "GG",
+      "crc": "00c34d94",
+      "600": "86d65938:7069b4a6",
+      "1800": "dff56d41:6b437763",
+      "3000": "c995d3aa:861a3c31"
+    },
+    "set:Sega - Game Gear/Madou Monogatari II - Arle 16-Sai (Japan).zip": {
+      "system": "GG",
+      "crc": "12eb2287",
+      "600": "35f1561d:66998abf",
+      "1800": "98345698:4f82225c",
+      "3000": "62ee3309:15523447"
+    },
+    "set:Sega - Game Gear/Madou Monogatari III - Kyuukyoku Joou-sama (Japan) (Rev A).zip": {
+      "system": "GG",
+      "crc": "568f4825",
+      "600": "d399b066:94a5a149",
+      "1800": "d531319a:7c4718f9",
+      "3000": "0dd751d7:844df6ec"
+    },
+    "set:Sega - Game Gear/Magic Knight Rayearth (Japan).zip": {
+      "system": "GG",
+      "crc": "8f82a6b9",
+      "600": "5c1f7348:bf76e788",
+      "1800": "0f81f5c8:8c14dc7e",
+      "3000": "dc630473:103882fd"
+    },
+    "set:Sega - Game Gear/Magic Knight Rayearth 2 - Making of Magic Knight (Japan).zip": {
+      "system": "GG",
+      "crc": "1c2c2b04",
+      "600": "36a4dce2:78a4545b",
+      "1800": "df83de88:0e972dd2",
+      "3000": "5922e6c6:8aac57d0"
+    },
+    "set:Sega - Game Gear/Magical Puzzle Popils (World) (En,Ja).zip": {
+      "system": "GG",
+      "crc": "cf6d7bc5",
+      "600": "3dd2f9a8:1097eeff",
+      "1800": "12b3fd39:06754c27",
+      "3000": "8529065e:bf656485"
+    },
+    "set:Sega - Game Gear/Magical Taruruuto-kun (Japan).zip": {
+      "system": "GG",
+      "crc": "6e1cc23c",
+      "600": "d87f7be7:058896a4",
+      "1800": "cf57770a:d62beeb0",
+      "3000": "5542f86f:cbcde24f"
+    },
+    "set:Sega - Game Gear/Majors, The - Pro Baseball (USA).zip": {
+      "system": "GG",
+      "crc": "36ebcd6d",
+      "600": "c8cc4d99:0456b5f3",
+      "1800": "9d266af5:4de79943",
+      "3000": "0d9ceebf:4de79943"
+    },
+    "set:Sega - Game Gear/Man Overboard! (Europe).zip": {
+      "system": "GG",
+      "crc": "d9a7f170",
+      "600": "33a6fe6c:00d16071",
+      "1800": "130b707f:eaf168ab",
+      "3000": "06315ca5:4cbf6951"
+    },
+    "set:Sega - Game Gear/Mappy (Japan).zip": {
+      "system": "GG",
+      "crc": "01d2dd2a",
+      "600": "e5e750a3:fa7d5dc5",
+      "1800": "565c873b:b3fb2803",
+      "3000": "715d8f38:c51a4ea5"
+    },
+    "set:Sega - Game Gear/Marble Madness (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "9559e339",
+      "600": "937cbd1c:9d357bad",
+      "1800": "98dd393c:dd9c6ef6",
+      "3000": "b309e42c:0e65919f"
+    },
+    "set:Sega - Game Gear/Marko's Magic Football (Europe) (En,Fr,De,Es).zip": {
+      "system": "GG",
+      "crc": "22c418bf",
+      "600": "0849dfe4:2afc44ed",
+      "1800": "ae3b7aab:888a49eb",
+      "3000": "b85ba8a9:d75cf32b"
+    },
+    "set:Sega - Game Gear/Mega Man (USA).zip": {
+      "system": "GG",
+      "crc": "1ace93af",
+      "600": "03cad5f8:0070efa9",
+      "1800": "513587a8:e0963fed",
+      "3000": "6422bb46:852346a2"
+    },
+    "set:Sega - Game Gear/Megami Tensei Gaiden - Last Bible (Japan).zip": {
+      "system": "GG",
+      "crc": "2e4ec17b",
+      "600": "c082e77d:c3181b85",
+      "1800": "d512a44e:103facff",
+      "3000": "5fd2a5a4:8b160a45"
+    },
+    "set:Sega - Game Gear/Megami Tensei Gaiden - Last Bible Special (Japan).zip": {
+      "system": "GG",
+      "crc": "4ec30806",
+      "600": "53e7c674:44f114cc",
+      "1800": "f24e5b24:6b1fdbb5",
+      "3000": "fcd5973a:498bdc80"
+    },
+    "set:Sega - Game Gear/Mickey's Ultimate Challenge (USA).zip": {
+      "system": "GG",
+      "crc": "eccf7a4f",
+      "600": "35b26ea7:ae76a20f",
+      "1800": "054d8382:29d237b3",
+      "3000": "4bbc3c58:29d237b3"
+    },
+    "set:Sega - Game Gear/Micro Machines (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "f7c524f6",
+      "600": "14c1d7f1:15516a79",
+      "1800": "3bc1cb32:a83728b3",
+      "3000": "f3420e2b:a83728b3"
+    },
+    "set:Sega - Game Gear/Micro Machines 2 - Turbo Tournament (Europe).zip": {
+      "system": "GG",
+      "crc": "dbe8895c",
+      "600": "b7b6b1e8:9db4fdc5",
+      "1800": "4612c985:d1afd87e",
+      "3000": "ad4a07b9:9ade1e5c"
+    },
+    "set:Sega - Game Gear/Mighty Morphin Power Rangers (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "9289dfcc",
+      "600": "e6c9c349:def8f8ff",
+      "1800": "dd65f9f0:bd0b8bc0",
+      "3000": "f733826a:c0e0f857"
+    },
+    "set:Sega - Game Gear/Mighty Morphin Power Rangers - The Movie (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "b47c19e5",
+      "600": "7c83a08e:04f3ccda",
+      "1800": "ef2112af:9cea96be",
+      "3000": "219f5791:4770742f"
+    },
+    "set:Sega - Game Gear/Moldorian - Hikari to Yami no Sister (Japan).zip": {
+      "system": "GG",
+      "crc": "4d5d15fb",
+      "600": "d49ebb5b:145ff9f5",
+      "1800": "10ba6972:145ff9f5",
+      "3000": "ff39becf:145ff9f5"
+    },
+    "set:Sega - Game Gear/Monster Truck Wars (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "453c5cec",
+      "600": "b3fe51ab:fa7d5dc5",
+      "1800": "81c6cf28:fa7d5dc5",
+      "3000": "30833964:4cf5c6bd"
+    },
+    "set:Sega - Game Gear/Mortal Kombat (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "07494f2a",
+      "600": "2c783f3d:1cd5b18a",
+      "1800": "cf381df5:fea7af3c",
+      "3000": "e07c9ff1:9084bbe8"
+    },
+    "set:Sega - Game Gear/Mortal Kombat 3 (Europe).zip": {
+      "system": "GG",
+      "crc": "c2be62bb",
+      "600": "c8c1f830:c2b4efc2",
+      "1800": "a017edcc:e1f0d3b8",
+      "3000": "b89c4db9:31b9874b"
+    },
+    "set:Sega - Game Gear/Mortal Kombat II (World).zip": {
+      "system": "GG",
+      "crc": "4b304e0f",
+      "600": "79b29be2:806d3f11",
+      "1800": "219015f8:42450c11",
+      "3000": "cb2311f6:fa7d5dc5"
+    },
+    "set:Sega - Game Gear/Ms. Pac-Man (USA).zip": {
+      "system": "GG",
+      "crc": "5ee88bd5",
+      "600": "7224b899:fa7d5dc5",
+      "1800": "9b51da86:b59c1aeb",
+      "3000": "ef6a9631:4f5e559b"
+    },
+    "set:Sega - Game Gear/NBA Action Starring David Robinson (USA, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "19030108",
+      "600": "c20abc8e:0668a39c",
+      "1800": "d3b0dd3e:75d5d8c1",
+      "3000": "05088f81:c72d4125"
+    },
+    "set:Sega - Game Gear/NBA Jam (USA) (Rev 1).zip": {
+      "system": "GG",
+      "crc": "820fa4ab",
+      "600": "4afdca34:8bfd615d",
+      "1800": "b7266740:8d02ac9a",
+      "3000": "953cebd3:fa7d5dc5"
+    },
+    "set:Sega - Game Gear/NBA Jam - Tournament Edition (World).zip": {
+      "system": "GG",
+      "crc": "86c32e5b",
+      "600": "f5a0921f:1b2a4357",
+      "1800": "a2458a27:b6763cc2",
+      "3000": "b91b4b8c:721c97d3"
+    },
+    "set:Sega - Game Gear/NFL '95 (USA).zip": {
+      "system": "GG",
+      "crc": "dc5b0407",
+      "600": "c32c1044:093e0bd7",
+      "1800": "ab4a9a04:4538097a",
+      "3000": "042e8237:4538097a"
+    },
+    "set:Sega - Game Gear/NFL Quarterback Club (World).zip": {
+      "system": "GG",
+      "crc": "61785ed5",
+      "600": "4b420d64:be794a79",
+      "1800": "293ceeb4:2be3efc5",
+      "3000": "b2aad4f9:f6ce9262"
+    },
+    "set:Sega - Game Gear/NFL Quarterback Club 96 (USA).zip": {
+      "system": "GG",
+      "crc": "c348e53a",
+      "600": "1d6fb19d:be794a79",
+      "1800": "1d6d3457:1d58ae9d",
+      "3000": "47abec8a:11b6a0f0"
+    },
+    "set:Sega - Game Gear/NHL All-Star Hockey (USA).zip": {
+      "system": "GG",
+      "crc": "4680c7aa",
+      "600": "1c4dc1f1:b12e1c44",
+      "1800": "038de59a:d4a75afa",
+      "3000": "fac77ea1:4111bc62"
+    },
+    "set:Sega - Game Gear/NHL Hockey (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "658713a5",
+      "600": "afeedc66:505b8e9a",
+      "1800": "42505fcc:d5888bcf",
+      "3000": "3bc2ef13:b27ec964"
+    },
+    "set:Sega - Game Gear/Nazo Puyo (Japan) (Rev 1).zip": {
+      "system": "GG",
+      "crc": "d8d11f8d",
+      "600": "a1219ee4:3f5f9adc",
+      "1800": "7e300562:f80c619a",
+      "3000": "4360ee51:bb07e2ee"
+    },
+    "set:Sega - Game Gear/Nazo Puyo - Arle no Roux (Japan).zip": {
+      "system": "GG",
+      "crc": "54ab42a4",
+      "600": "1834dc77:cb371d8f",
+      "1800": "04ce1661:4ac3c7c2",
+      "3000": "9524c9ca:4ac3c7c2"
+    },
+    "set:Sega - Game Gear/Nazo Puyo 2 (Japan).zip": {
+      "system": "GG",
+      "crc": "73939de4",
+      "600": "c905c3c6:3f5f9adc",
+      "1800": "5a9deadf:1c8831ec",
+      "3000": "2d61e92d:19acc723"
+    },
+    "set:Sega - Game Gear/Neko Daisuki! (Japan).zip": {
+      "system": "GG",
+      "crc": "3679be80",
+      "600": "da883ab2:fa7d5dc5",
+      "1800": "32f55f3a:5d5b568e",
+      "3000": "7201c58b:5d5b568e"
+    },
+    "set:Sega - Game Gear/Ninja Gaiden (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "c578756b",
+      "600": "e06bed95:94df5d9f",
+      "1800": "9d072136:e7794d4e",
+      "3000": "76da3c7c:2d36759d"
+    },
+    "set:Sega - Game Gear/Ninku (Japan).zip": {
+      "system": "GG",
+      "crc": "c3056e15",
+      "600": "d9dca7ae:eb96137b",
+      "1800": "b5a968fc:6edf0e18",
+      "3000": "4fd43494:1b9689e4"
+    },
+    "set:Sega - Game Gear/Ninku 2 - Tenkuuryuu e no Michi (Japan).zip": {
+      "system": "GG",
+      "crc": "06247dd2",
+      "600": "0a04ee70:969e6469",
+      "1800": "f74ef032:c5f36db5",
+      "3000": "79099377:bd2a9a51"
+    },
+    "set:Sega - Game Gear/Ninku Gaiden - Hiroyuki Daikatsugeki (Japan).zip": {
+      "system": "GG",
+      "crc": "9140f239",
+      "600": "0b4812e8:75d6635f",
+      "1800": "1e4c1e18:621aab12",
+      "3000": "571a4eee:5c271d88"
+    },
+    "set:Sega - Game Gear/Olympic Gold (Japan, USA, Brazil) (En,Fr,De,Es,It,Nl,Pt,Sv).zip": {
+      "system": "SMS",
+      "crc": "a2f9c7af",
+      "600": "39fd7729:d70a28d3",
+      "1800": "1e3358d0:3cd7b6a8",
+      "3000": "74590df7:69fca287"
+    },
+    "set:Sega - Game Gear/Ottifants, The (Europe) (En,Fr,De,Es,It).zip": {
+      "system": "GG",
+      "crc": "1e673168",
+      "600": "d89ed4f4:4348f464",
+      "1800": "bffd7149:360bde2e",
+      "3000": "dc90efc9:b693970e"
+    },
+    "set:Sega - Game Gear/OutRun (Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "9014b322",
+      "600": "38760dab:40dad70f",
+      "1800": "ae92c87e:c08cdff7",
+      "3000": "b811bf84:3876f6e8"
+    },
+    "set:Sega - Game Gear/OutRun Europa (USA).zip": {
+      "system": "SMS",
+      "crc": "f037ec00",
+      "600": "b56d7bca:fd8aee36",
+      "1800": "792b59ad:1026c291",
+      "3000": "95c521e1:c15d8d24"
+    },
+    "set:Sega - Game Gear/PGA Tour 96 (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "542b6d8e",
+      "600": "f8fb38e8:e70863b6",
+      "1800": "536b2f93:d21e8b61",
+      "3000": "220a1e28:d21e8b61"
+    },
+    "set:Sega - Game Gear/PGA Tour Golf (USA) (Rev 1).zip": {
+      "system": "GG",
+      "crc": "1c77d996",
+      "600": "6d09ac32:97a68342",
+      "1800": "de1b76cc:fc25375e",
+      "3000": "608f0c5f:32594f8d"
+    },
+    "set:Sega - Game Gear/PGA Tour Golf II (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "4a8ac851",
+      "600": "6295981b:93656e60",
+      "1800": "f60b8a74:fa9d1296",
+      "3000": "66d6b935:fa9d1296"
+    },
+    "set:Sega - Game Gear/Pac-Attack (USA).zip": {
+      "system": "GG",
+      "crc": "9273ee2c",
+      "600": "1e6472f1:ad73e893",
+      "1800": "2db70082:ad73e893",
+      "3000": "de26bda7:ad73e893"
+    },
+    "set:Sega - Game Gear/Pac-Man (USA).zip": {
+      "system": "GG",
+      "crc": "b318dd37",
+      "600": "44ff7c1f:2cab65eb",
+      "1800": "37b3b249:35426010",
+      "3000": "c4f7eb80:9ba4786c"
+    },
+    "set:Sega - Game Gear/Panzer Dragoon Mini (Japan).zip": {
+      "system": "GG",
+      "crc": "e9783cea",
+      "600": "f4e08a55:c2c6d041",
+      "1800": "bb13dedc:7a685053",
+      "3000": "80e92788:7a685053"
+    },
+    "set:Sega - Game Gear/Paperboy (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "f54b6803",
+      "600": "c23a7162:f636a215",
+      "1800": "36d2975b:987b322d",
+      "3000": "08a3bd47:7c0e41cd"
+    },
+    "set:Sega - Game Gear/Paperboy 2 (USA).zip": {
+      "system": "GG",
+      "crc": "8b2c454b",
+      "600": "ef5db4c0:0ff4a961",
+      "1800": "256e4db8:0ff4a961",
+      "3000": "256e4db8:0ff4a961"
+    },
+    "set:Sega - Game Gear/Pengo (Europe).zip": {
+      "system": "GG",
+      "crc": "0da23cc1",
+      "600": "a6b52f8a:3b73d94b",
+      "1800": "b8d6fe1c:98e84919",
+      "3000": "6e2e88d6:1f0df74a"
+    },
+    "set:Sega - Game Gear/Pet Club - Inu Daisuki! (Japan).zip": {
+      "system": "GG",
+      "crc": "b42d8430",
+      "600": "17adfb65:24ecf198",
+      "1800": "6e1c24d2:88aa1b2f",
+      "3000": "88d6f186:e83b1384"
+    },
+    "set:Sega - Game Gear/Pete Sampras Tennis (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "c1756bee",
+      "600": "ff0f0932:5ba13f59",
+      "1800": "27f1f0c1:5ba13f59",
+      "3000": "aa03a04b:5ba13f59"
+    },
+    "set:Sega - Game Gear/Phantasy Star Adventure (Japan).zip": {
+      "system": "GG",
+      "crc": "1a51579d",
+      "600": "cf362a47:0a70adcf",
+      "1800": "6bf852d4:c1f7c156",
+      "3000": "f63b1dc0:c1f7c156"
+    },
+    "set:Sega - Game Gear/Phantasy Star Gaiden (Japan).zip": {
+      "system": "GG",
+      "crc": "a942514a",
+      "600": "ec133cd6:b1af64e9",
+      "1800": "f09a9560:bcfb70be",
+      "3000": "42feba1a:bcfb70be"
+    },
+    "set:Sega - Game Gear/Phantom 2040 (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "281b1c3a",
+      "600": "3c9c3445:4a2bbd16",
+      "1800": "efdaf478:a5b3739b",
+      "3000": "cd87c023:a5b3739b"
+    },
+    "set:Sega - Game Gear/Pinball Dreams (USA).zip": {
+      "system": "GG",
+      "crc": "635c483a",
+      "600": "38584463:c18d7095",
+      "1800": "cceaed9e:fa7d5dc5",
+      "3000": "1b10aee8:36cfe09d"
+    },
+    "set:Sega - Game Gear/Pocket Jansou (Japan).zip": {
+      "system": "GG",
+      "crc": "cc90c723",
+      "600": "175f6631:fa7d5dc5",
+      "1800": "5e210a11:c458f251",
+      "3000": "c5352f45:c458f251"
+    },
+    "set:Sega - Game Gear/Poker Face Paul's Blackjack (USA).zip": {
+      "system": "GG",
+      "crc": "89d34067",
+      "600": "163028eb:5f9f255c",
+      "1800": "63da6b0b:a6f0143e",
+      "3000": "3695fa25:a6f0143e"
+    },
+    "set:Sega - Game Gear/Poker Face Paul's Gin (USA).zip": {
+      "system": "GG",
+      "crc": "afd61b89",
+      "600": "5ed81505:822776f0",
+      "1800": "ac6ba9c2:822776f0",
+      "3000": "2174e085:822776f0"
+    },
+    "set:Sega - Game Gear/Poker Face Paul's Poker (USA).zip": {
+      "system": "GG",
+      "crc": "e783daf8",
+      "600": "d0778b7f:2ceae900",
+      "1800": "bf6370c9:a27286e0",
+      "3000": "d3f0f8a0:a27286e0"
+    },
+    "set:Sega - Game Gear/Poker Face Paul's Solitaire (USA).zip": {
+      "system": "GG",
+      "crc": "0e9b0c0a",
+      "600": "72d6a057:5f9f255c",
+      "1800": "306537a5:fa7d5dc5",
+      "3000": "bcc2f1c4:269d677d"
+    },
+    "set:Sega - Game Gear/Pop Breaker (Japan).zip": {
+      "system": "GG",
+      "crc": "71deba5a",
+      "600": "53c57e4a:fa7d5dc5",
+      "1800": "7d769dbf:930bd7a6",
+      "3000": "649b4561:64fac51e"
+    },
+    "set:Sega - Game Gear/Popeye no Beach Volleyball (Japan).zip": {
+      "system": "GG",
+      "crc": "3ef66810",
+      "600": "12c424b2:9e68c9ba",
+      "1800": "c7e2d250:7058ef12",
+      "3000": "d7e9f172:a94e82c5"
+    },
+    "set:Sega - Game Gear/Power Drive (Europe).zip": {
+      "system": "GG",
+      "crc": "ac369ae3",
+      "600": "cced2976:5c379d64",
+      "1800": "4be38e97:887ed0c2",
+      "3000": "cacfc343:fa7d5dc5"
+    },
+    "set:Sega - Game Gear/Power Strike II (Japan, Europe) (En).zip": {
+      "system": "GG",
+      "crc": "09de1528",
+      "600": "73b49405:c0e33e8f",
+      "1800": "3d991b5a:75dd52bd",
+      "3000": "326e3f73:4071c209"
+    },
+    "set:Sega - Game Gear/Predator 2 (USA, Europe).zip": {
+      "system": "SMS",
+      "crc": "e5f789b9",
+      "600": "8f49f131:69d47a29",
+      "1800": "e0ac53f1:414f4f4d",
+      "3000": "7b5e3d3f:ca72254d"
+    },
+    "set:Sega - Game Gear/Primal Rage (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "2a34b5c7",
+      "600": "6265e2c2:01de324a",
+      "1800": "fd8d319e:f223934b",
+      "3000": "f382da71:06fbd521"
+    },
+    "set:Sega - Game Gear/Prince of Persia (USA, Europe).zip": {
+      "system": "SMS",
+      "crc": "311d2863",
+      "600": "fe25f99c:64397c71",
+      "1800": "e8be9077:3f5ca70d",
+      "3000": "55012137:67c09e36"
+    },
+    "set:Sega - Game Gear/Pro Yakyuu '91, The (Japan).zip": {
+      "system": "GG",
+      "crc": "6d3a10d3",
+      "600": "24483f76:d1904fc5",
+      "1800": "e6c503b9:773d6dc5",
+      "3000": "6ae3f4a8:e7d98dc5"
+    },
+    "set:Sega - Game Gear/Pro Yakyuu GG League '94 (Japan).zip": {
+      "system": "GG",
+      "crc": "a1a19135",
+      "600": "ec299afb:da70a281",
+      "1800": "87e08214:4e055b37",
+      "3000": "3a3550ee:4e055b37"
+    },
+    "set:Sega - Game Gear/Pro Yakyuu GG League (Japan).zip": {
+      "system": "GG",
+      "crc": "2da8e943",
+      "600": "6c4042b7:cd002dcb",
+      "1800": "395e7dc9:63caed4c",
+      "3000": "e6cb9797:63caed4c"
+    },
+    "set:Sega - Game Gear/Psychic World (USA, Europe, Brazil) (En) (Rev 1).zip": {
+      "system": "GG",
+      "crc": "73779b22",
+      "600": "64f9c345:b54165f5",
+      "1800": "deea49e6:e0fd5dc5",
+      "3000": "6e317843:fa7d5dc5"
+    },
+    "set:Sega - Game Gear/Putt & Putter (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "ecc301dd",
+      "600": "662da0d6:8110ef8b",
+      "1800": "ceeed0ec:8110ef8b",
+      "3000": "82402629:8110ef8b"
+    },
+    "set:Sega - Game Gear/Puyo Puyo (Japan) (En,Ja).zip": {
+      "system": "GG",
+      "crc": "d173a06f",
+      "600": "21a13fb4:d0e46de0",
+      "1800": "90ae55dd:2ff5222d",
+      "3000": "638e807c:7f60cd1e"
+    },
+    "set:Sega - Game Gear/Puyo Puyo Tsuu (Japan).zip": {
+      "system": "GG",
+      "crc": "3ab2393b",
+      "600": "e1988cd1:8990229e",
+      "1800": "166634d8:2e05dd53",
+      "3000": "c4ddebbd:374c92c5"
+    },
+    "set:Sega - Game Gear/Puzzle & Action - Ichidanto-R (Japan).zip": {
+      "system": "GG",
+      "crc": "9f64c2bb",
+      "600": "ff8f0bc9:3809a85a",
+      "1800": "5caee3e1:b86a832d",
+      "3000": "464efc78:9c6c77b5"
+    },
+    "set:Sega - Game Gear/Puzzle & Action - Tanto-R (Japan).zip": {
+      "system": "GG",
+      "crc": "09151743",
+      "600": "3707e983:4ce6a527",
+      "1800": "adc1c9e0:299fa4a2",
+      "3000": "21653ff6:299fa4a2"
+    },
+    "set:Sega - Game Gear/Quest for the Shaven Yak Starring Ren Hoek & Stimpy (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "6c451ee1",
+      "600": "9e83ebf1:c1ad1be3",
+      "1800": "06db8161:28531529",
+      "3000": "05b8bb80:d1e03554"
+    },
+    "set:Sega - Game Gear/Quiz Gear Fight!!, The (Japan).zip": {
+      "system": "GG",
+      "crc": "736cdb76",
+      "600": "59678525:73686709",
+      "1800": "f564a3e0:c772b562",
+      "3000": "81d8f91c:dcd9ef49"
+    },
+    "set:Sega - Game Gear/R.B.I. Baseball '94 (USA).zip": {
+      "system": "GG",
+      "crc": "6dc3295e",
+      "600": "6ac3b704:e68f4281",
+      "1800": "6999a5af:71d600f2",
+      "3000": "536bf09e:b4c4f246"
+    },
+    "set:Sega - Game Gear/R.C. Grand Prix (USA).zip": {
+      "system": "SMS",
+      "crc": "56201996",
+      "600": "cc616543:c76f79e8",
+      "1800": "67eb842a:57cf7234",
+      "3000": "492d893a:18a96a62"
+    },
+    "set:Sega - Game Gear/Rastan Saga (Japan).zip": {
+      "system": "SMS",
+      "crc": "9c76fb3a",
+      "600": "a6bed972:28c18c22",
+      "1800": "6c42ab99:f9cf76ee",
+      "3000": "1a823d03:2c21387e"
+    },
+    "set:Sega - Game Gear/Revenge of Drancon (USA, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "03e9c607",
+      "600": "e18b8772:884b948e",
+      "1800": "981994a5:aa82b8c5",
+      "3000": "93171148:aa82b8c5"
+    },
+    "set:Sega - Game Gear/Riddick Bowe Boxing (USA).zip": {
+      "system": "GG",
+      "crc": "38d8ec56",
+      "600": "a1086f32:eaa8bce9",
+      "1800": "a119e454:eaa8bce9",
+      "3000": "df304d18:eaa8bce9"
+    },
+    "set:Sega - Game Gear/Rise of the Robots (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "100b77b2",
+      "600": "df5bfeea:96124629",
+      "1800": "bca4d927:d7e26bdb",
+      "3000": "32319df7:144d7963"
+    },
+    "set:Sega - Game Gear/Ristar (World).zip": {
+      "system": "GG",
+      "crc": "efe65b3b",
+      "600": "75a5e26f:fa7d5dc5",
+      "1800": "856c4e46:0c4a09f9",
+      "3000": "4f6990b2:4b37cdc2"
+    },
+    "set:Sega - Game Gear/Road Rash (USA).zip": {
+      "system": "GG",
+      "crc": "96045f76",
+      "600": "621ac49e:4bbfaa4f",
+      "1800": "923a0875:2312c388",
+      "3000": "e3b89f70:2b3788a7"
+    },
+    "set:Sega - Game Gear/RoboCop 3 (World).zip": {
+      "system": "GG",
+      "crc": "069a0704",
+      "600": "2d8cdff7:10164d6d",
+      "1800": "cca8cdf4:8d409385",
+      "3000": "9be932b9:fa7d5dc5"
+    },
+    "set:Sega - Game Gear/RoboCop versus The Terminator (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "4ab7fa4e",
+      "600": "4d724188:a51e01c5",
+      "1800": "e97eddd5:8de3cdc5",
+      "3000": "fb04d798:8de3cdc5"
+    },
+    "set:Sega - Game Gear/Royal Stone - Hirakareshi Toki no Tobira (Japan).zip": {
+      "system": "GG",
+      "crc": "445d7cd2",
+      "600": "2a30b22c:5f9265cf",
+      "1800": "b9420da1:94aaae2c",
+      "3000": "1cb484d7:5f9265cf"
+    },
+    "set:Sega - Game Gear/SD Gundam - Winner's History (Japan).zip": {
+      "system": "GG",
+      "crc": "5e2b39b8",
+      "600": "78060c4e:fd7133ab",
+      "1800": "f5c2b1ca:4b8b9c20",
+      "3000": "220680e0:fd7133ab"
+    },
+    "set:Sega - Game Gear/Samurai Shodown (USA).zip": {
+      "system": "GG",
+      "crc": "98171deb",
+      "600": "c0f140cb:9035eb48",
+      "1800": "7ea45b89:a1f3d6dd",
+      "3000": "56e98e3b:c3c7e8dd"
+    },
+    "set:Sega - Game Gear/Scratch Golf (USA).zip": {
+      "system": "GG",
+      "crc": "c10df4ce",
+      "600": "cfaad5fa:ce66e11f",
+      "1800": "637bc767:6110cc61",
+      "3000": "f7189882:fa7d5dc5"
+    },
+    "set:Sega - Game Gear/Sega Game Pack 4 in 1 (Europe).zip": {
+      "system": "GG",
+      "crc": "0924d2ec",
+      "600": "24ab3c0c:305ec306",
+      "1800": "71495718:7b71ba28",
+      "3000": "76148787:98d5fb0e"
+    },
+    "set:Sega - Game Gear/Sensible Soccer - European Champions (Europe).zip": {
+      "system": "GG",
+      "crc": "5b68da75",
+      "600": "d60573f6:dcecd7f3",
+      "1800": "e20a0c11:2ecfe697",
+      "3000": "edffc4d6:6eb0fc1b"
+    },
+    "set:Sega - Game Gear/Shanghai II (Japan) (Rev A).zip": {
+      "system": "GG",
+      "crc": "81314249",
+      "600": "4cdaa7ee:d0d0be7d",
+      "1800": "f9629c72:d0d0be7d",
+      "3000": "8ae4ea55:d0d0be7d"
+    },
+    "set:Sega - Game Gear/Shaq Fu (USA).zip": {
+      "system": "GG",
+      "crc": "6fcb8ab0",
+      "600": "29e65a0f:fd7b382e",
+      "1800": "843617f3:7c849223",
+      "3000": "5475c0bb:c836c1c1"
+    },
+    "set:Sega - Game Gear/Shikinjou (Japan).zip": {
+      "system": "GG",
+      "crc": "9c5c7f53",
+      "600": "d9145502:567b9985",
+      "1800": "75f53cac:da1dde61",
+      "3000": "e89025b0:da1dde61"
+    },
+    "set:Sega - Game Gear/Shining Force - The Sword of Hajya (USA).zip": {
+      "system": "GG",
+      "crc": "a6ca6fa9",
+      "600": "1f596315:3b27c44f",
+      "1800": "6494b14e:3b27c44f",
+      "3000": "2ea858c6:3b27c44f"
+    },
+    "set:Sega - Game Gear/Shining Force Gaiden - Ensei, Jashin no Kuni e (Japan).zip": {
+      "system": "GG",
+      "crc": "4d1f4699",
+      "600": "d92c12ba:43b49b8e",
+      "1800": "fd0de9fe:43b49b8e",
+      "3000": "ee885295:43b49b8e"
+    },
+    "set:Sega - Game Gear/Shining Force Gaiden - Final Conflict (Japan).zip": {
+      "system": "GG",
+      "crc": "6019fe5e",
+      "600": "35d1c5e3:90e31b5c",
+      "1800": "f48e7667:90e31b5c",
+      "3000": "4345ea49:90e31b5c"
+    },
+    "set:Sega - Game Gear/Shinobi (World) (Rev A).zip": {
+      "system": "GG",
+      "crc": "30f1c984",
+      "600": "9655abc7:9ed7044b",
+      "1800": "ff86fecf:a41f4960",
+      "3000": "0105cb0e:ccbd36df"
+    },
+    "set:Sega - Game Gear/Shinobi II - The Silent Fury (World).zip": {
+      "system": "GG",
+      "crc": "6201c694",
+      "600": "ac3159d1:ccc2344c",
+      "1800": "e56bfa51:ccc2344c",
+      "3000": "da70fe31:ccc2344c"
+    },
+    "set:Sega - Game Gear/Side Pocket (USA).zip": {
+      "system": "GG",
+      "crc": "6a603eed",
+      "600": "e7f37c8f:45ed840b",
+      "1800": "fb75ca4c:a1d0ea0f",
+      "3000": "db7a9e2c:a1d0ea0f"
+    },
+    "set:Sega - Game Gear/Simpsons, The - Bart vs. the Space Mutants (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "c0009274",
+      "600": "9d6a1d97:cf3f0e0b",
+      "1800": "11477880:59a0c9e9",
+      "3000": "71a29699:647268b9"
+    },
+    "set:Sega - Game Gear/Simpsons, The - Bart vs. the World (World).zip": {
+      "system": "GG",
+      "crc": "da7bd5c7",
+      "600": "e1d51efd:e3f2368e",
+      "1800": "a943a5a3:4c1c56b7",
+      "3000": "1c93f24a:4c1c56b7"
+    },
+    "set:Sega - Game Gear/Simpsons, The - Bartman Meets Radioactive Man (USA).zip": {
+      "system": "GG",
+      "crc": "ffa447a9",
+      "600": "9bd27de0:b1b820d3",
+      "1800": "d7c40654:05d4e506",
+      "3000": "a0410ce9:f32bbfc8"
+    },
+    "set:Sega - Game Gear/Slider (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "4dc6f555",
+      "600": "11f59f41:7a26228b",
+      "1800": "bfd0a27e:b9d1fb03",
+      "3000": "2b367b1e:9743f8e3"
+    },
+    "set:Sega - Game Gear/Smurfs Travel the World, The (Europe) (En,Fr,De,Es).zip": {
+      "system": "GG",
+      "crc": "3eb337df",
+      "600": "1b6ef879:d301d0fb",
+      "1800": "af9d13d8:964ae984",
+      "3000": "ce34393e:99f035e8"
+    },
+    "set:Sega - Game Gear/Smurfs, The (Europe) (En,Fr,De,Es).zip": {
+      "system": "GG",
+      "crc": "354e1cbd",
+      "600": "fd016933:01468d34",
+      "1800": "37c13696:dde6b311",
+      "3000": "ca349bcf:8cfbe462"
+    },
+    "set:Sega - Game Gear/Solitaire FunPak (USA).zip": {
+      "system": "GG",
+      "crc": "f6f24b75",
+      "600": "a4815625:a22e9d15",
+      "1800": "a188f88a:fdafb064",
+      "3000": "40d9dd38:fdafb064"
+    },
+    "set:Sega - Game Gear/Solitaire Poker (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "06f2fc46",
+      "600": "a5003d74:c32fdd1b",
+      "1800": "484eaa14:224440a1",
+      "3000": "52de02cf:224440a1"
+    },
+    "set:Sega - Game Gear/Sonic Blast (World).zip": {
+      "system": "GG",
+      "crc": "031b9da9",
+      "600": "8c875f56:50f1a7b4",
+      "1800": "d0ea89aa:5ebee74b",
+      "3000": "c7749922:fa7d5dc5"
+    },
+    "set:Sega - Game Gear/Sonic Chaos (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "663f2abb",
+      "600": "3ce0f421:95c241bb",
+      "1800": "bf5ad0aa:f7a6b7e4",
+      "3000": "e4f880fb:0b29bbe9"
+    },
+    "set:Sega - Game Gear/Sonic Drift (Japan) (En).zip": {
+      "system": "GG",
+      "crc": "68f0a776",
+      "600": "497c337a:d599964f",
+      "1800": "9855cabe:573de024",
+      "3000": "bbf238f2:efee60cb"
+    },
+    "set:Sega - Game Gear/Sonic Drift 2 (World).zip": {
+      "system": "GG",
+      "crc": "d6e8a305",
+      "600": "fc3a0e60:c57bdecf",
+      "1800": "c89ee413:228f7382",
+      "3000": "dec3f6c5:fa7d5dc5"
+    },
+    "set:Sega - Game Gear/Sonic Labyrinth (World).zip": {
+      "system": "GG",
+      "crc": "5550173b",
+      "600": "3c1c09b3:67432e7d",
+      "1800": "5352e2e7:64d8746e",
+      "3000": "0f2ea7fe:8855b955"
+    },
+    "set:Sega - Game Gear/Sonic Spinball (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "a9210434",
+      "600": "bc63d271:c3175857",
+      "1800": "90f828b4:ff3f2c23",
+      "3000": "cbfbfdf8:937e5d7d"
+    },
+    "set:Sega - Game Gear/Sonic The Hedgehog (Japan, USA) (En).zip": {
+      "system": "GG",
+      "crc": "3e31cb8c",
+      "600": "db0388b1:fa7d5dc5",
+      "1800": "e2d7b05a:9f8c5908",
+      "3000": "fbfe78af:40b6ba39"
+    },
+    "set:Sega - Game Gear/Sonic The Hedgehog - Triple Trouble (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "d23a2a93",
+      "600": "7999455f:fa7d5dc5",
+      "1800": "c6d0174d:e53fb3c5",
+      "3000": "3d873129:01d42dfd"
+    },
+    "set:Sega - Game Gear/Sonic The Hedgehog 2 (World).zip": {
+      "system": "GG",
+      "crc": "95a18ec7",
+      "600": "eda001bb:fa7d5dc5",
+      "1800": "19e27593:fa7d5dc5",
+      "3000": "b3330171:9239823f"
+    },
+    "set:Sega - Game Gear/Soukoban (Japan).zip": {
+      "system": "GG",
+      "crc": "0f3e3840",
+      "600": "def860a4:d13c6356",
+      "1800": "dcad0b81:eee7913e",
+      "3000": "f177908d:47973b46"
+    },
+    "set:Sega - Game Gear/Space Harrier (World).zip": {
+      "system": "GG",
+      "crc": "600c15b3",
+      "600": "332e1fab:4bd74149",
+      "1800": "229e1600:4bd74149",
+      "3000": "0dbb6005:4bd74149"
+    },
+    "set:Sega - Game Gear/Spider-Man (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "2651024e",
+      "600": "124eb50e:6fce803d",
+      "1800": "d1da1f49:417c1341",
+      "3000": "43d65aad:935bfab1"
+    },
+    "set:Sega - Game Gear/Spider-Man - Return of the Sinister Six (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "bc240779",
+      "600": "eb427c63:56f8fff5",
+      "1800": "40ca2e82:7f764c0d",
+      "3000": "cd90bacd:553b9b51"
+    },
+    "set:Sega - Game Gear/Spider-Man - X-Men - Arcade's Revenge (USA).zip": {
+      "system": "GG",
+      "crc": "742a372b",
+      "600": "bc856395:f42dd6bc",
+      "1800": "93ce222c:83987ce4",
+      "3000": "00ed5b94:5e82d093"
+    },
+    "set:Sega - Game Gear/Sports Illustrated - Championship Football & Baseball (USA).zip": {
+      "system": "GG",
+      "crc": "920ea193",
+      "600": "ad450acd:96350ada",
+      "1800": "70d461ed:4863edcc",
+      "3000": "a8e30432:087ab013"
+    },
+    "set:Sega - Game Gear/Sports Trivia (USA).zip": {
+      "system": "GG",
+      "crc": "a7af7ca9",
+      "600": "2ccca15e:fa7d5dc5",
+      "1800": "78fd2c04:b35e6323",
+      "3000": "f0689da1:3f280ecd"
+    },
+    "set:Sega - Game Gear/Sports Trivia - Championship Edition (USA).zip": {
+      "system": "GG",
+      "crc": "15e7e261",
+      "600": "4b104b5a:fa7d5dc5",
+      "1800": "01f3d137:92d63761",
+      "3000": "4dc410ec:a491dc89"
+    },
+    "set:Sega - Game Gear/Star Trek - The Next Generation - The Advanced Holodeck Tutorial (USA).zip": {
+      "system": "GG",
+      "crc": "80156323",
+      "600": "aba11819:67c1f52d",
+      "1800": "ae3f87d5:04ea6d67",
+      "3000": "a694ddfa:518e18a3"
+    },
+    "set:Sega - Game Gear/Star Trek Generations - Beyond the Nexus (USA).zip": {
+      "system": "GG",
+      "crc": "087fc5f0",
+      "600": "8c274748:768ab0b5",
+      "1800": "7327c4d7:c9dcf2f7",
+      "3000": "b855ad9c:4780c07b"
+    },
+    "set:Sega - Game Gear/Star Wars (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "db9bc599",
+      "600": "4abfb0a4:75185b51",
+      "1800": "c7e829f3:41c72e34",
+      "3000": "e303d446:41c72e34"
+    },
+    "set:Sega - Game Gear/Stargate (World).zip": {
+      "system": "GG",
+      "crc": "fc7c64e4",
+      "600": "1786c22c:ca2c239b",
+      "1800": "9da0ead1:61d1c84d",
+      "3000": "664e1b19:8a0200c0"
+    },
+    "set:Sega - Game Gear/Streets of Rage (World).zip": {
+      "system": "GG",
+      "crc": "3d8bcf1d",
+      "600": "3d6d66b4:6b5aa47e",
+      "1800": "c9c9ee4c:d834baec",
+      "3000": "05f45f8c:32b3d041"
+    },
+    "set:Sega - Game Gear/Streets of Rage 2 (World).zip": {
+      "system": "GG",
+      "crc": "0b618409",
+      "600": "c8497502:aa202f3d",
+      "1800": "b8542fc9:aa202f3d",
+      "3000": "2a43fb35:aa202f3d"
+    },
+    "set:Sega - Game Gear/Striker (Europe) (En,Fr,De,Es,It).zip": {
+      "system": "GG",
+      "crc": "b421c057",
+      "600": "f6c8f718:ab1383a1",
+      "1800": "6f580b75:7a52e618",
+      "3000": "4c8c4f85:64ccc018"
+    },
+    "set:Sega - Game Gear/Super Battletank (USA).zip": {
+      "system": "GG",
+      "crc": "73d6745a",
+      "600": "b7108fca:7a33cf3a",
+      "1800": "e2f3b468:ec65a5de",
+      "3000": "ec2150c0:7b589bb4"
+    },
+    "set:Sega - Game Gear/Super Columns (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "8ba43af3",
+      "600": "edd81855:1eacebf8",
+      "1800": "c245c4ca:43b6f617",
+      "3000": "b64ece8d:ff8899e5"
+    },
+    "set:Sega - Game Gear/Super Golf (USA).zip": {
+      "system": "GG",
+      "crc": "e9570f36",
+      "600": "c754cb75:1135c3c5",
+      "1800": "7c457ba5:dc12178d",
+      "3000": "bfbba6ab:6289a1c8"
+    },
+    "set:Sega - Game Gear/Super Kick Off (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv).zip": {
+      "system": "SMS",
+      "crc": "10dbbef4",
+      "600": "6eb4dd63:b7fab209",
+      "1800": "8b86af1c:596a0263",
+      "3000": "e9b28628:596a0263"
+    },
+    "set:Sega - Game Gear/Super Momotarou Dentetsu III (Japan).zip": {
+      "system": "GG",
+      "crc": "b731bb80",
+      "600": "9f80f9c4:41bbe41b",
+      "1800": "7bde198a:f0579c8f",
+      "3000": "d2d36246:754c0dd9"
+    },
+    "set:Sega - Game Gear/Super Monaco GP (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "fcf12547",
+      "600": "f01bc0cd:39335466",
+      "1800": "9506fa16:9a7c02fd",
+      "3000": "13bdeeff:42255fd5"
+    },
+    "set:Sega - Game Gear/Super Off Road (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "e8b42b1f",
+      "600": "dbfa7ecf:5476d176",
+      "1800": "fb3a859e:9b848d46",
+      "3000": "2c47c99d:e9ed6eb1"
+    },
+    "set:Sega - Game Gear/Super Smash T.V. (World).zip": {
+      "system": "GG",
+      "crc": "1006e4e3",
+      "600": "d3540869:b27e28c7",
+      "1800": "7b2e8eb1:fbcec732",
+      "3000": "b18da902:9f259604"
+    },
+    "set:Sega - Game Gear/Super Space Invaders (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "dfe38e24",
+      "600": "ac584fe6:de45f709",
+      "1800": "4a14e80d:4c5a7a25",
+      "3000": "927ba11a:7c314a7f"
+    },
+    "set:Sega - Game Gear/Super Star Wars - Return of the Jedi (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "4a38b6b6",
+      "600": "f7be386a:95fe01eb",
+      "1800": "103a71ab:25e7dce8",
+      "3000": "a49d157e:34c7d566"
+    },
+    "set:Sega - Game Gear/Superman - The Man of Steel (Europe).zip": {
+      "system": "GG",
+      "crc": "73df5a15",
+      "600": "aa93daf4:e4339732",
+      "1800": "a357a3e1:fa112dac",
+      "3000": "e6ce1fce:bb9a4a44"
+    },
+    "set:Sega - Game Gear/Surf Ninjas (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "284482a8",
+      "600": "6c0c019e:cace0158",
+      "1800": "e659cbb1:3c286e7c",
+      "3000": "6d1387ca:b1fec6fc"
+    },
+    "set:Sega - Game Gear/Sylvan Tale (Japan).zip": {
+      "system": "GG",
+      "crc": "45ef2062",
+      "600": "fdc340ec:816cea8f",
+      "1800": "a57a2e41:d39ee114",
+      "3000": "a77f25c3:a680a6d6"
+    },
+    "set:Sega - Game Gear/T2 - The Arcade Game (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "9479c83a",
+      "600": "94622533:439bb3d7",
+      "1800": "b070f742:fa7d5dc5",
+      "3000": "5522db9f:f47854ab"
+    },
+    "set:Sega - Game Gear/Tails Adventure (World) (En,Ja).zip": {
+      "system": "GG",
+      "crc": "5bb6e5d6",
+      "600": "224d74d8:dca26e22",
+      "1800": "cd548c5b:df07ebca",
+      "3000": "5f2b6c7d:b548fd9c"
+    },
+    "set:Sega - Game Gear/Tails no Skypatrol (Japan).zip": {
+      "system": "GG",
+      "crc": "88618afa",
+      "600": "e476b2a7:c987c845",
+      "1800": "ffdfa508:8358ceba",
+      "3000": "75b2ffd5:fe2595d6"
+    },
+    "set:Sega - Game Gear/Taisen Mahjong HaoPai (Japan).zip": {
+      "system": "GG",
+      "crc": "cf9c607c",
+      "600": "8f8a297a:0085aa3d",
+      "1800": "00352073:26f39d13",
+      "3000": "413c0c75:afb1aeec"
+    },
+    "set:Sega - Game Gear/Taisen Mahjong HaoPai 2 (Japan).zip": {
+      "system": "GG",
+      "crc": "20527530",
+      "600": "fc92655a:de109ba4",
+      "1800": "9c58f0d6:5f9ea8fc",
+      "3000": "03525f43:bcf77a3e"
+    },
+    "set:Sega - Game Gear/Taisen-gata Daisenryaku G (Japan).zip": {
+      "system": "GG",
+      "crc": "7b7717b8",
+      "600": "534cd319:64405dc5",
+      "1800": "bda8507e:dee69595",
+      "3000": "d36bae58:dee69595"
+    },
+    "set:Sega - Game Gear/TaleSpin (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "f1732ffe",
+      "600": "860b8647:34c52591",
+      "1800": "234c0544:2634d6d1",
+      "3000": "996a704a:2634d6d1"
+    },
+    "set:Sega - Game Gear/Tama & Friends - 3 Choume Kouen Tamalympic (Japan).zip": {
+      "system": "GG",
+      "crc": "dd1d2ebf",
+      "600": "aeb97de4:b9a6e593",
+      "1800": "207e1b4b:3dccabc8",
+      "3000": "6a9fdca0:b066e41a"
+    },
+    "set:Sega - Game Gear/Tarot no Yakata (Japan).zip": {
+      "system": "GG",
+      "crc": "57834c03",
+      "600": "ddf647f1:d38ae966",
+      "1800": "4212e5f1:e8c31a38",
+      "3000": "48cc4739:e8c31a38"
+    },
+    "set:Sega - Game Gear/Tarzan - Lord of the Jungle (Europe).zip": {
+      "system": "GG",
+      "crc": "ef3afe8b",
+      "600": "41fc750f:1e0666b5",
+      "1800": "46792ab3:ad69257f",
+      "3000": "73463b50:313aedad"
+    },
+    "set:Sega - Game Gear/Tatakae! Pro Yakyuu Twin League (Japan).zip": {
+      "system": "GG",
+      "crc": "bec57602",
+      "600": "fba6a9fc:a31af1ec",
+      "1800": "895ec735:14aa2fa1",
+      "3000": "cadaa3cb:d05a82d3"
+    },
+    "set:Sega - Game Gear/Taz in Escape from Mars (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "eebad66b",
+      "600": "43d9e0e5:ab5bcc1f",
+      "1800": "5c9ccba5:72675d51",
+      "3000": "5375392b:79712a53"
+    },
+    "set:Sega - Game Gear/Taz-Mania (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "36040c24",
+      "600": "43225b7d:0e938673",
+      "1800": "29e4d585:0f0fd72c",
+      "3000": "56fb43c0:bc12b7d1"
+    },
+    "set:Sega - Game Gear/Tempo Jr. (World).zip": {
+      "system": "GG",
+      "crc": "de466796",
+      "600": "d6f0728e:5a4327a2",
+      "1800": "48442bf5:b2dc66a4",
+      "3000": "ac91ba2d:8ec57d10"
+    },
+    "set:Sega - Game Gear/Tengen World Cup Soccer (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "dd6d2e34",
+      "600": "a41fdd76:eee7a8c2",
+      "1800": "e666676b:2da9dd69",
+      "3000": "620c8d60:2da9dd69"
+    },
+    "set:Sega - Game Gear/Terminator 2 - Judgment Day (World).zip": {
+      "system": "GG",
+      "crc": "1bd15773",
+      "600": "80816919:236b1d4f",
+      "1800": "77d5d01c:11918b9f",
+      "3000": "591bcd29:43cf7d67"
+    },
+    "set:Sega - Game Gear/Terminator, The (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "c029a5fd",
+      "600": "238b081d:3c795ed5",
+      "1800": "41cc78e9:b15e4e7d",
+      "3000": "d1e4234d:3b38040c"
+    },
+    "set:Sega - Game Gear/Tesserae (USA).zip": {
+      "system": "GG",
+      "crc": "bf696f94",
+      "600": "c8eb6476:aa3e6d94",
+      "1800": "442fefc3:d74d3ea0",
+      "3000": "442fefc3:d74d3ea0"
+    },
+    "set:Sega - Game Gear/Tintin in Tibet (Europe) (En,Fr,De,Es,Nl,Sv).zip": {
+      "system": "GG",
+      "crc": "969cf389",
+      "600": "cb7e0266:1686e2be",
+      "1800": "f660eda3:45864c2c",
+      "3000": "d81e8875:0d83c089"
+    },
+    "set:Sega - Game Gear/Tom and Jerry - The Movie (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "5cd33ff2",
+      "600": "d8262562:5c51e585",
+      "1800": "8349469f:7ed1cf37",
+      "3000": "c041674b:9c803a9b"
+    },
+    "set:Sega - Game Gear/Torarete Tamaruka (Japan).zip": {
+      "system": "GG",
+      "crc": "5bcf9b97",
+      "600": "a6bfa240:40e23ded",
+      "1800": "4ab19270:07694355",
+      "3000": "46d34363:7d05b982"
+    },
+    "set:Sega - Game Gear/True Lies (World).zip": {
+      "system": "GG",
+      "crc": "5173b02a",
+      "600": "8f2bdd54:24872b6d",
+      "1800": "0ea2ece0:99c00597",
+      "3000": "0f0e6da4:99c00597"
+    },
+    "set:Sega - Game Gear/Ultimate Soccer (Japan, Europe, Brazil) (En,Fr,De,Es,It).zip": {
+      "system": "GG",
+      "crc": "820965a3",
+      "600": "a4694606:7c7ec280",
+      "1800": "f7261164:b1f545c5",
+      "3000": "971655da:e3457cc5"
+    },
+    "set:Sega - Game Gear/Urban Strike (USA).zip": {
+      "system": "GG",
+      "crc": "185e9fc1",
+      "600": "3bb2b7b0:114fa65b",
+      "1800": "b448c50f:fa7d5dc5",
+      "3000": "a00bfef8:c11a861d"
+    },
+    "set:Sega - Game Gear/VR Troopers (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "b0f22745",
+      "600": "fc6b5467:14b61ab9",
+      "1800": "7145f4e2:941fd9df",
+      "3000": "1e7a2add:1b34bed1"
+    },
+    "set:Sega - Game Gear/Vampire - Master of Darkness (USA).zip": {
+      "system": "GG",
+      "crc": "7ec64025",
+      "600": "01add833:fa7d5dc5",
+      "1800": "cc55659b:00cfc6dd",
+      "3000": "dde929f3:0f61a0a1"
+    },
+    "set:Sega - Game Gear/Virtua Fighter Animation (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "d431c452",
+      "600": "926b4eee:48b71413",
+      "1800": "d64c2075:b68ad164",
+      "3000": "bfc1acf7:cd388103"
+    },
+    "set:Sega - Game Gear/WWF Raw (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "8dc68d92",
+      "600": "9d417ce8:61e79630",
+      "1800": "f29fa99a:2c970f82",
+      "3000": "2546af26:eb6675e3"
+    },
+    "set:Sega - Game Gear/WWF Wrestlemania - Steel Cage Challenge (USA, Europe).zip": {
+      "system": "SMS",
+      "crc": "da8e95a9",
+      "600": "e239c3dd:14e1e1c5",
+      "1800": "ef3fc141:fa3285d1",
+      "3000": "83115359:fa3285d1"
+    },
+    "set:Sega - Game Gear/Wagyan Land (Japan).zip": {
+      "system": "GG",
+      "crc": "29e697b2",
+      "600": "8b9c42bb:0418d1f9",
+      "1800": "0e23661e:29b854c8",
+      "3000": "6158605f:fa7d5dc5"
+    },
+    "set:Sega - Game Gear/Wheel of Fortune (USA).zip": {
+      "system": "GG",
+      "crc": "e91cdb2a",
+      "600": "e689f2c6:67e73b23",
+      "1800": "452933e0:ba85bcf9",
+      "3000": "f9ec0184:ba85bcf9"
+    },
+    "set:Sega - Game Gear/Wimbledon (World).zip": {
+      "system": "GG",
+      "crc": "ce1108fd",
+      "600": "4ef5a531:b9bce589",
+      "1800": "64c1f761:4ec05295",
+      "3000": "b7f45244:df0f87d3"
+    },
+    "set:Sega - Game Gear/Winter Olympics (USA, Europe) (En,Fr,De,Es,It,Pt,Sv,No).zip": {
+      "system": "GG",
+      "crc": "d15d335b",
+      "600": "7e89f28e:9ce8e900",
+      "1800": "f0d000cb:37621365",
+      "3000": "8fd59685:fc204e73"
+    },
+    "set:Sega - Game Gear/Wizard Pinball (Europe).zip": {
+      "system": "GG",
+      "crc": "9e03f96c",
+      "600": "f59afb66:6d41db07",
+      "1800": "1bfb91da:1bd2237c",
+      "3000": "d427b793:fa7d5dc5"
+    },
+    "set:Sega - Game Gear/Wolfchild (Europe).zip": {
+      "system": "GG",
+      "crc": "840a8f8e",
+      "600": "e6fe0d87:dc69f631",
+      "1800": "721eea54:d01d5dc5",
+      "3000": "4a76b098:d01d5dc5"
+    },
+    "set:Sega - Game Gear/Wonder Boy - The Dragon's Trap (Europe).zip": {
+      "system": "GG",
+      "crc": "a74c97a7",
+      "600": "f36df109:2ca0f80c",
+      "1800": "55682861:23edf816",
+      "3000": "81b9ba4e:f665f6e0"
+    },
+    "set:Sega - Game Gear/Woody Pop (USA, Europe, Brazil) (En).zip": {
+      "system": "GG",
+      "crc": "b74f3a4f",
+      "600": "9e4744b8:b11bb1ff",
+      "1800": "cce2adab:b11bb1ff",
+      "3000": "2bef69af:b11bb1ff"
+    },
+    "set:Sega - Game Gear/World Class Leaderboard (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "868fe528",
+      "600": "66a35641:83a199f9",
+      "1800": "9a2fbf64:83a199f9",
+      "3000": "45066319:57f09d55"
+    },
+    "set:Sega - Game Gear/World Cup USA 94 (USA, Europe, Brazil) (En,Fr,De,Es,It,Nl,Pt,Sv).zip": {
+      "system": "GG",
+      "crc": "d2bb3690",
+      "600": "5187a1cd:aefe64a9",
+      "1800": "3d7bc676:6e52c37b",
+      "3000": "a57f39b2:2dd3f61e"
+    },
+    "set:Sega - Game Gear/World Derby (Japan).zip": {
+      "system": "GG",
+      "crc": "1e81861f",
+      "600": "9239f78f:5fcb9f1d",
+      "1800": "5c5c5713:5fcb9f1d",
+      "3000": "3039716c:5fcb9f1d"
+    },
+    "set:Sega - Game Gear/World Series Baseball '95 (USA).zip": {
+      "system": "GG",
+      "crc": "578a8a38",
+      "600": "46bd59ed:6b55e813",
+      "1800": "edda02b9:e8746842",
+      "3000": "c5b400f8:12a21603"
+    },
+    "set:Sega - Game Gear/World Series Baseball (USA) (Rev 1).zip": {
+      "system": "GG",
+      "crc": "bb38cfd7",
+      "600": "bb2b54fe:bbadd35a",
+      "1800": "f674f25f:bbadd35a",
+      "3000": "33523eae:bbadd35a"
+    },
+    "set:Sega - Game Gear/X-Men (USA).zip": {
+      "system": "GG",
+      "crc": "567a5ee6",
+      "600": "6816e82a:aee5b4ed",
+      "1800": "74d89cc7:43f73c77",
+      "3000": "639a5f62:43f73c77"
+    },
+    "set:Sega - Game Gear/X-Men - Gamemaster's Legacy (USA, Europe).zip": {
+      "system": "GG",
+      "crc": "c169c344",
+      "600": "336c641b:765c535f",
+      "1800": "5b0ecc4c:87e17460",
+      "3000": "16163a81:87e17460"
+    },
+    "set:Sega - Game Gear/X-Men - Mojo World (USA).zip": {
+      "system": "GG",
+      "crc": "c2cba9d7",
+      "600": "a45e9ea5:35800216",
+      "1800": "b5c31e22:d0b33c35",
+      "3000": "971e3aa2:d0b33c35"
+    },
+    "set:Sega - Game Gear/Yu Yu Hakusho - Horobishimono no Gyakushuu (Japan).zip": {
+      "system": "GG",
+      "crc": "88ebbf9e",
+      "600": "4d2b11cd:34d41e30",
+      "1800": "d9eb9d47:69105a41",
+      "3000": "9c686081:1969e85a"
+    },
+    "set:Sega - Game Gear/Yu Yu Hakusho II - Gekitou! Nanakyou no Tatakai (Japan).zip": {
+      "system": "GG",
+      "crc": "46ae9159",
+      "600": "244380f1:30d612e4",
+      "1800": "04e27c95:3c4e3ddd",
+      "3000": "163a6376:62931aba"
+    },
+    "set:Sega - Game Gear/Zan Gear (Japan).zip": {
+      "system": "GG",
+      "crc": "141aaf96",
+      "600": "ee70f0d5:1db8f4cf",
+      "1800": "f2123828:42a49a9b",
+      "3000": "5221073a:5b7339ad"
+    },
+    "set:Sega - Game Gear/Zool - Ninja of the 'Nth' Dimension (USA).zip": {
+      "system": "GG",
+      "crc": "b287c695",
+      "600": "74d02b74:5a888ef5",
+      "1800": "db783ee2:66b96dc9",
+      "3000": "36139863:a3902ea1"
+    },
+    "set:Sega - Game Gear/Zoop (USA).zip": {
+      "system": "GG",
+      "crc": "3247ff8b",
+      "600": "a0c10d42:6105120f",
+      "1800": "054d2338:2f373663",
+      "3000": "22fa25be:d4866e7e"
+    }
+  }
+}

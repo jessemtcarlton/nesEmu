@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Sega 8-bit core: SG-1000, Master System / Mark III and Game Gear. Written clean-room from public hardware documentation
+       (docs/cleanroom/SMSCORE.md). Uses NesCore only for system-neutral helpers (save-state walker, NonState, the IConsoleCore
+       contract) and Z80Core for the CPU. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Optimize>true</Optimize>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <RootNamespace>SmsCore</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NesCore\NesCore.csproj" />
+    <ProjectReference Include="..\Z80Core\Z80Core.csproj" />
+  </ItemGroup>
+</Project>

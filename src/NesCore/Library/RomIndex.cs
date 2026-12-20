@@ -122,7 +122,7 @@ public sealed class LibraryState
 public sealed class RomIndex
 {
     public const string IndexFileName = "index.csv";
-    public static readonly string[] RomExtensions = { ".nes", ".unf", ".unif", ".fds", ".zip", ".nsf", ".nsfe", ".gb", ".gbc", ".sfc", ".smc", ".swc", ".fig", ".gba", ".agb" };
+    public static readonly string[] RomExtensions = { ".nes", ".unf", ".unif", ".fds", ".zip", ".nsf", ".nsfe", ".gb", ".gbc", ".sfc", ".smc", ".swc", ".fig", ".gba", ".agb", ".sms", ".mk3", ".gg", ".sg", ".sc" };
     /// <summary>Known categories in display order (others found in a folder are appended).</summary>
     public static readonly string[] KnownCategories = { "Games", "_Translations", "_Homebrew", "_Asia Unlicensed", "_Arcade", "_Prototypes" };
 
@@ -387,7 +387,7 @@ public sealed class RomIndex
     /// <summary>
     /// The one place that says which No-Intro / Redump system folders the library lists: the system the app runs them as, or null
     /// for one it cannot run yet (skipped). Turning a system on (when its core is wired into the apps) is changing its null here.
-    /// Makers' other systems (Sega, Atari, NEC, ...) are skipped without being listed.
+    /// Makers' other systems (Sega's later ones, Atari, NEC, ...) are skipped without being listed.
     /// </summary>
     static readonly Dictionary<string, Systems.ConsoleSystem?> SetSystems = new(StringComparer.Ordinal)
     {
@@ -398,6 +398,9 @@ public sealed class RomIndex
         ["Nintendo - Game Boy Color"] = Systems.ConsoleSystem.GameBoyColor,
         ["Nintendo - Super Nintendo Entertainment System"] = Systems.ConsoleSystem.SuperNes,
         ["Nintendo - Game Boy Advance"] = Systems.ConsoleSystem.GameBoyAdvance,
+        ["Sega - SG-1000"] = Systems.ConsoleSystem.Sg1000,
+        ["Sega - Master System - Mark III"] = Systems.ConsoleSystem.MasterSystem,
+        ["Sega - Game Gear"] = Systems.ConsoleSystem.GameGear,
         ["Nintendo - Satellaview"] = null,
         ["Nintendo - Sufami Turbo"] = null,
         ["Nintendo - Nintendo 64"] = null,

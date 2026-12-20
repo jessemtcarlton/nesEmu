@@ -104,6 +104,15 @@ public sealed class Settings
     /// <summary>Which BIOS Game Boy Advance games run on (GbaCore.GbaBiosMode): 0 = the user's gba_bios.bin if found, else the
     /// built-in one; 1 = always the built-in one; 2 = the user's only.</summary>
     public int GbaBios { get; set; }
+    /// <summary>Video standard of SG-1000 / Master System games: "auto" (PAL for European releases by the file name), "ntsc" or
+    /// "pal". The Game Gear is always 60 Hz.</summary>
+    public string SmsVideo { get; set; } = "auto";
+    /// <summary>The Sega 8-bit console's region: "auto" (by the header and file name), "japan" or "export".</summary>
+    public string SmsRegion { get; set; } = "auto";
+    /// <summary>Fit the FM sound unit to Japanese Master Systems (games that support it play FM music).</summary>
+    public bool SmsFm { get; set; } = true;
+    /// <summary>The Light Phaser on a Master System's port 1, aimed with the mouse.</summary>
+    public bool SmsPhaser { get; set; }
     /// <summary>Camera and tilt cartridges (Game Boy Camera, MBC7).</summary>
     public GbSensorSettings GameBoySensors { get; set; } = new();
 

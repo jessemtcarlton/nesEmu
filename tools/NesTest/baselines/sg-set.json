@@ -1,0 +1,524 @@
+{
+  "comment": "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+  "frames": [
+    600,
+    1800,
+    3000
+  ],
+  "roms": {
+    "set:Sega - SG-1000/007 James Bond (Japan) (Othello Multivision).zip": {
+      "system": "SG",
+      "crc": "90160849",
+      "600": "82dfee7b:8984b746",
+      "1800": "0c7d896e:072bbad1",
+      "3000": "0863f6ad:c27abee5"
+    },
+    "set:Sega - SG-1000/Bank Panic (Japan).zip": {
+      "system": "SG",
+      "crc": "d8a87095",
+      "600": "adfda717:4027f42d",
+      "1800": "6d142276:69511e95",
+      "3000": "6d142276:69511e95"
+    },
+    "set:Sega - SG-1000/Black Onyx, The (Japan).zip": {
+      "system": "SG",
+      "crc": "26ecd094",
+      "600": "d6f54afd:4ac99c1d",
+      "1800": "edb74226:64849939",
+      "3000": "1715d2f2:64849939"
+    },
+    "set:Sega - SG-1000/Bomb Jack (Japan, Australia) (Ja).zip": {
+      "system": "SG",
+      "crc": "ea0f2691",
+      "600": "3ee4ab6e:5dea2ff3",
+      "1800": "a54b0429:6ed5e842",
+      "3000": "7a3d2b8d:4c8e3e8d"
+    },
+    "set:Sega - SG-1000/Borderline (Japan, Europe, Australia, New Zealand) (En).zip": {
+      "system": "SG",
+      "crc": "0b4bca74",
+      "600": "7234d8bf:672b5e0b",
+      "1800": "7140f9e3:672b5e0b",
+      "3000": "6da0714c:672b5e0b"
+    },
+    "set:Sega - SG-1000/C_So! (Japan).zip": {
+      "system": "SG",
+      "crc": "be7ed0eb",
+      "600": "2bdafcff:ea839f2d",
+      "1800": "470b95f5:f480a186",
+      "3000": "25608f7f:7fed67dd"
+    },
+    "set:Sega - SG-1000/Castle, The (Japan).zip": {
+      "system": "SG",
+      "crc": "092f29d6",
+      "600": "dae6bdfd:651f9751",
+      "1800": "a7444086:72b51c1e",
+      "3000": "cf7b3a0f:8b740dde"
+    },
+    "set:Sega - SG-1000/Chack'n Pop (Japan).zip": {
+      "system": "SG",
+      "crc": "d37bda49",
+      "600": "83a7df1a:6869afc0",
+      "1800": "d82b2bfd:08d3514f",
+      "3000": "33249140:be4bec89"
+    },
+    "set:Sega - SG-1000/Challenge Derby (Japan) (Rev 1) (Othello Multivision).zip": {
+      "system": "SG",
+      "crc": "c91551da",
+      "600": "7f2fca00:490d73f0",
+      "1800": "8fde9da8:aa1f8404",
+      "3000": "80483eca:4e494eac"
+    },
+    "set:Sega - SG-1000/Champion Baseball (Japan, Australia, New Zealand) (Ja).zip": {
+      "system": "SG",
+      "crc": "c0c16fa7",
+      "600": "d8a5d4f0:5f4e6f25",
+      "1800": "616f266b:2c1957bd",
+      "3000": "10fb06c2:672c3199"
+    },
+    "set:Sega - SG-1000/Champion Billiards (Japan).zip": {
+      "system": "SG",
+      "crc": "62b21e31",
+      "600": "ea1f9000:936be006",
+      "1800": "030781cf:fb45ebef",
+      "3000": "50dc4d62:1a728fab"
+    },
+    "set:Sega - SG-1000/Champion Boxing (Japan, New Zealand) (Ja).zip": {
+      "system": "SG",
+      "crc": "26f947d1",
+      "600": "066f9a0a:f6dfa3f0",
+      "1800": "898fb118:ca351d65",
+      "3000": "e065b40b:f2be29e1"
+    },
+    "set:Sega - SG-1000/Champion Golf (Japan, Europe, Australia, New Zealand) (Ja).zip": {
+      "system": "SG",
+      "crc": "868419b5",
+      "600": "7968c749:9a100b69",
+      "1800": "7968c749:9a100b69",
+      "3000": "7968c749:9a100b69"
+    },
+    "set:Sega - SG-1000/Champion Ice Hockey (Japan).zip": {
+      "system": "SG",
+      "crc": "bdc05652",
+      "600": "bac14352:420632bf",
+      "1800": "7a652ecf:f67e8f4e",
+      "3000": "1ec0e351:1ca3c6d4"
+    },
+    "set:Sega - SG-1000/Champion Kendou (Japan).zip": {
+      "system": "SG",
+      "crc": "10cdebce",
+      "600": "e00e366f:91531a73",
+      "1800": "d2239a07:f6c6058b",
+      "3000": "f98b3344:4e8499d6"
+    },
+    "set:Sega - SG-1000/Champion Pro Wrestling (Japan).zip": {
+      "system": "SG",
+      "crc": "372fe6bc",
+      "600": "936a86ae:f7a74686",
+      "1800": "fff1a43a:c28962ce",
+      "3000": "7c6a6df5:588d6cf0"
+    },
+    "set:Sega - SG-1000/Champion Soccer (Japan, Europe) (Ja).zip": {
+      "system": "SG",
+      "crc": "6f39719e",
+      "600": "71a1e350:e78a8029",
+      "1800": "336be6c7:e78a8029",
+      "3000": "2fa4f18d:e78a8029"
+    },
+    "set:Sega - SG-1000/Champion Tennis (Japan, Europe, Australia, New Zealand) (Ja).zip": {
+      "system": "SG",
+      "crc": "7c663316",
+      "600": "b77936ae:5b9ff80c",
+      "1800": "489e27de:ca83d47c",
+      "3000": "79141f05:80a2683c"
+    },
+    "set:Sega - SG-1000/Championship Lode Runner (Japan, Australia) (Ja).zip": {
+      "system": "SG",
+      "crc": "11db4b1d",
+      "600": "32572d77:a4141163",
+      "1800": "fa60d566:12c9c19c",
+      "3000": "96ddc344:547d5dc5"
+    },
+    "set:Sega - SG-1000/Choplifter (Japan, Australia) (Ja).zip": {
+      "system": "SG",
+      "crc": "732b7180",
+      "600": "31850057:b3c8f2b6",
+      "1800": "3bc3acb9:1a4b48e0",
+      "3000": "1926b3a8:bd8def60"
+    },
+    "set:Sega - SG-1000/Complete Arcade Pack Collection, The (New Zealand) (SF-7000).zip": {
+      "error": "InvalidDataException: Not an iNES file"
+    },
+    "set:Sega - SG-1000/Congo Bongo (Japan, Europe, Australia, New Zealand) (En) (Rev 1).zip": {
+      "system": "SG",
+      "crc": "5a24c7cf",
+      "600": "1c789100:b31bacb9",
+      "1800": "2ad167eb:b31bacb9",
+      "3000": "33cb8e26:b31bacb9"
+    },
+    "set:Sega - SG-1000/Doki Doki Penguin Land (Japan).zip": {
+      "system": "SG",
+      "crc": "346556b9",
+      "600": "52635a13:3114818e",
+      "1800": "4d9d4b7a:4ee72509",
+      "3000": "1c1b5990:510af609"
+    },
+    "set:Sega - SG-1000/Dragon Wang (Japan) (Rev 1).zip": {
+      "system": "SG",
+      "crc": "99c3de21",
+      "600": "7c573fc3:76c3b57b",
+      "1800": "f8d1766c:5a10878e",
+      "3000": "e1a8345a:4e1fd43c"
+    },
+    "set:Sega - SG-1000/Drol (Japan, Australia) (Ja).zip": {
+      "system": "SG",
+      "crc": "288940cb",
+      "600": "d6bdc7f9:cd2ab1c2",
+      "1800": "192a64fe:2618ba05",
+      "3000": "9527aeec:06f9098a"
+    },
+    "set:Sega - SG-1000/Elevator Action (Japan).zip": {
+      "system": "SG",
+      "crc": "5af8f69d",
+      "600": "e5049dae:c14f1d8b",
+      "1800": "3a74477f:3dd1fef2",
+      "3000": "831dac73:82d50939"
+    },
+    "set:Sega - SG-1000/Exerion (Japan, Europe, Australia, New Zealand) (En).zip": {
+      "system": "SG",
+      "crc": "a2c45b61",
+      "600": "49330127:03420f63",
+      "1800": "f4f0dfb4:b2befadf",
+      "3000": "ba51c2ed:ea8e908b"
+    },
+    "set:Sega - SG-1000/Flicky (Japan, New Zealand) (Ja).zip": {
+      "system": "SG",
+      "crc": "bd24d27b",
+      "600": "d64afb7e:354592a3",
+      "1800": "5d08bc83:18606228",
+      "3000": "bf6f6837:18606228"
+    },
+    "set:Sega - SG-1000/GP World (Japan) (Rev 1).zip": {
+      "system": "SG",
+      "crc": "191ffe0a",
+      "600": "057e4227:a56e1672",
+      "1800": "b34c346e:2a80e31e",
+      "3000": "1a9e0d21:2321dbda"
+    },
+    "set:Sega - SG-1000/Girl's Garden (Japan, Australia) (Ja).zip": {
+      "system": "SG",
+      "crc": "1898f274",
+      "600": "804cc1b9:2c894210",
+      "1800": "34e817fc:1860f9f2",
+      "3000": "616c0a96:4f53697d"
+    },
+    "set:Sega - SG-1000/Golgo 13 (Japan).zip": {
+      "system": "SG",
+      "crc": "0d159ed0",
+      "600": "a7fea108:323b83c7",
+      "1800": "3ea8f340:323b83c7",
+      "3000": "689aa310:323b83c7"
+    },
+    "set:Sega - SG-1000/Gulkave (Japan).zip": {
+      "system": "SG",
+      "crc": "15a754a3",
+      "600": "af01aab6:a988a844",
+      "1800": "7b143e14:baad8564",
+      "3000": "7a777ed4:baad8564"
+    },
+    "set:Sega - SG-1000/Guzzler (Japan) (Othello Multivision).zip": {
+      "system": "SG",
+      "crc": "61fa9ea0",
+      "600": "15b39492:a5a686c7",
+      "1800": "293bf5da:4543ea11",
+      "3000": "bb9300d1:bb038d04"
+    },
+    "set:Sega - SG-1000/H.E.R.O. (Japan).zip": {
+      "system": "SG",
+      "crc": "4587de6e",
+      "600": "68c6d185:84cd5332",
+      "1800": "5ef84d11:af7a9987",
+      "3000": "0ad40f0a:de97aac7"
+    },
+    "set:Sega - SG-1000/Hang On II (Japan, Australia) (Ja).zip": {
+      "system": "SG",
+      "crc": "9be3c6bd",
+      "600": "a45297ce:b018dce6",
+      "1800": "d085e8ed:859444b1",
+      "3000": "920a60bc:dc6a9cd3"
+    },
+    "set:Sega - SG-1000/Home Mahjong (Japan) (Rev 1).zip": {
+      "system": "SG",
+      "crc": "e7e0f0e3",
+      "600": "24056472:343b38dd",
+      "1800": "8fa36ce8:5351dab9",
+      "3000": "8fa36ce8:5351dab9"
+    },
+    "set:Sega - SG-1000/Hustle Chumy (Japan).zip": {
+      "system": "SG",
+      "crc": "a627d440",
+      "600": "573e3fd4:85a21a55",
+      "1800": "573e3fd4:85a21a55",
+      "3000": "573e3fd4:85a21a55"
+    },
+    "set:Sega - SG-1000/Hyper Sports (Japan).zip": {
+      "system": "SG",
+      "crc": "ba09a0fd",
+      "600": "40372677:08b73a61",
+      "1800": "40372677:08b73a61",
+      "3000": "40372677:08b73a61"
+    },
+    "set:Sega - SG-1000/Lode Runner (Japan, Europe, Australia) (En).zip": {
+      "system": "SG",
+      "crc": "00ed3970",
+      "600": "5b146a17:d9f64472",
+      "1800": "c61f0acf:68a66ec5",
+      "3000": "0aa2e1fe:a8f77f65"
+    },
+    "set:Sega - SG-1000/Mahjong (Japan) (Rev 1).zip": {
+      "system": "SG",
+      "crc": "1c137cab",
+      "600": "e90b285a:a9ef676d",
+      "1800": "8a1be613:dc5c1c0f",
+      "3000": "dd66e439:38fcb126"
+    },
+    "set:Sega - SG-1000/Monaco GP (Japan, Europe) (Ja) (Rev 2).zip": {
+      "system": "SG",
+      "crc": "02e5d66a",
+      "600": "63df5b46:25ab15ff",
+      "1800": "5b05a0e9:135eac02",
+      "3000": "c5f6e27d:58ea6cf5"
+    },
+    "set:Sega - SG-1000/N-Sub (Japan, Europe, Australia, New Zealand) (Ja).zip": {
+      "system": "SG",
+      "crc": "652bbd1e",
+      "600": "09473800:8003a9ce",
+      "1800": "7b806358:2d4621a7",
+      "3000": "33d7c580:b56ef158"
+    },
+    "set:Sega - SG-1000/Ninja Princess (Japan, Australia) (Ja).zip": {
+      "system": "SG",
+      "crc": "3b912408",
+      "600": "4f14c997:189cd501",
+      "1800": "6e94a35a:880e862c",
+      "3000": "6ee2ba64:2c8e5124"
+    },
+    "set:Sega - SG-1000/Okamoto Ayako no Match Play Golf (Japan) (Rev 1) (Othello Multivision).zip": {
+      "system": "SG",
+      "crc": "49d3db2c",
+      "600": "3f550d04:13fd5b6f",
+      "1800": "676aefda:d6102645",
+      "3000": "e1fa5660:93fd303b"
+    },
+    "set:Sega - SG-1000/Orguss (Japan, Europe, Australia, New Zealand) (En).zip": {
+      "system": "SG",
+      "crc": "f4f78b76",
+      "600": "a2cd6403:b01903d5",
+      "1800": "d25e5ce0:66a4d330",
+      "3000": "fe87e3b9:ad463ee5"
+    },
+    "set:Sega - SG-1000/Othello (Japan).zip": {
+      "system": "SG",
+      "crc": "af4f14bc",
+      "600": "bcc31dc5:0eee3d96",
+      "1800": "bcc31dc5:3c94ebe6",
+      "3000": "bcc31dc5:3c94ebe6"
+    },
+    "set:Sega - SG-1000/Pacar (Japan, Europe, Australia, New Zealand) (En).zip": {
+      "system": "SG",
+      "crc": "30c52e5e",
+      "600": "2c5fa30d:2e95bc44",
+      "1800": "a457ce86:ee6d7b58",
+      "3000": "ee91b953:ee6d7b58"
+    },
+    "set:Sega - SG-1000/Pachinko (Japan).zip": {
+      "system": "SG",
+      "crc": "326587e1",
+      "600": "ac8eae05:41b2a6be",
+      "1800": "7b73f883:41b2a6be",
+      "3000": "22d77c64:41b2a6be"
+    },
+    "set:Sega - SG-1000/Pachinko II (Japan).zip": {
+      "system": "SG",
+      "crc": "fd7cb50a",
+      "600": "fa11db60:f3f3decd",
+      "1800": "b53738b3:f3f3decd",
+      "3000": "0f173111:f3f3decd"
+    },
+    "set:Sega - SG-1000/Pitfall II - The Lost Caverns (Japan) (Rev 1).zip": {
+      "system": "SG",
+      "crc": "3db74761",
+      "600": "16cdcd11:31f6aca3",
+      "1800": "a0d27e3a:0529e8fe",
+      "3000": "6a327deb:73c69152"
+    },
+    "set:Sega - SG-1000/Pop Flamer (Japan, Europe, Australia, New Zealand) (En).zip": {
+      "system": "SG",
+      "crc": "db6404ba",
+      "600": "179fb3bb:a07b9ba9",
+      "1800": "6c568ed4:add4229d",
+      "3000": "e9e32f55:add4229d"
+    },
+    "set:Sega - SG-1000/Q-bert (Japan) (Othello Multivision).zip": {
+      "system": "SG",
+      "crc": "77db4704",
+      "600": "1832ab56:9f365a07",
+      "1800": "33af7b1e:9ea2a24e",
+      "3000": "e3ca1f3e:4a0480a0"
+    },
+    "set:Sega - SG-1000/Rock n' Bolt (Japan).zip": {
+      "system": "SG",
+      "crc": "0ffdd03d",
+      "600": "de267a1f:6603f95f",
+      "1800": "7aca0678:ccc646df",
+      "3000": "1ec2a80e:657bd46b"
+    },
+    "set:Sega - SG-1000/Safari Hunting (Japan, Europe, Australia, New Zealand) (Ja).zip": {
+      "system": "SG",
+      "crc": "49e9718b",
+      "600": "99908fe2:b34e0a13",
+      "1800": "ff5600f7:4eac6074",
+      "3000": "ff5600f7:4eac6074"
+    },
+    "set:Sega - SG-1000/Safari Race (Japan, Europe, Australia, New Zealand) (Ja).zip": {
+      "system": "SG",
+      "crc": "08707fe3",
+      "600": "599ea232:ee439c53",
+      "1800": "1054d10a:ee439c53",
+      "3000": "b5f52490:ee439c53"
+    },
+    "set:Sega - SG-1000/San-nin Mahjong (Japan) (Othello Multivision).zip": {
+      "system": "SG",
+      "crc": "885fa64d",
+      "600": "d83d8d69:de3045f6",
+      "1800": "1526d671:aa5d5a8a",
+      "3000": "86884043:a95e96f3"
+    },
+    "set:Sega - SG-1000/Sega Flipper (Japan, Europe, Australia, New Zealand) (En).zip": {
+      "system": "SG",
+      "crc": "8efc77bc",
+      "600": "3980d171:36b58738",
+      "1800": "d7b3b230:479f6e50",
+      "3000": "8fdfdb1d:36b58738"
+    },
+    "set:Sega - SG-1000/Sega-Galaga (Japan, Australia) (Ja).zip": {
+      "system": "SG",
+      "crc": "981e36c1",
+      "600": "67c5b5a5:125ecf81",
+      "1800": "b18a3fed:88217bb7",
+      "3000": "8b07882e:88b23630"
+    },
+    "set:Sega - SG-1000/Serizawa Hachidan no Tsumeshougi (Japan).zip": {
+      "system": "SG",
+      "crc": "545fc9bb",
+      "600": "600ccaaa:bb2ae20a",
+      "1800": "b284ee90:84b695b4",
+      "3000": "985aa2e3:84b695b4"
+    },
+    "set:Sega - SG-1000/Shinnyushain Tooru-kun (Japan).zip": {
+      "system": "SG",
+      "crc": "5a917e06",
+      "600": "d7aba48c:215a5b85",
+      "1800": "35a6140c:24573423",
+      "3000": "dd61b943:c7a4ef9b"
+    },
+    "set:Sega - SG-1000/Sindbad Mystery (Japan, Europe, Australia, New Zealand) (En).zip": {
+      "system": "SG",
+      "crc": "01932df9",
+      "600": "41e6168d:66db32ae",
+      "1800": "9b1d015d:b7eaee3d",
+      "3000": "e49ec62d:8aa0921a"
+    },
+    "set:Sega - SG-1000/Soukoban (Japan, Australia) (Ja).zip": {
+      "system": "SG",
+      "crc": "922c5468",
+      "600": "62237b54:547d5dc5",
+      "1800": "6e79b970:b96f779d",
+      "3000": "6e79b970:b96f779d"
+    },
+    "set:Sega - SG-1000/Space Armor (Japan) (Rev 1) (Othello Multivision).zip": {
+      "system": "SG",
+      "crc": "ac4f0a5c",
+      "600": "52a12966:a35ca973",
+      "1800": "6822b892:bf8154a8",
+      "3000": "adfbc12c:5ca6cf2c"
+    },
+    "set:Sega - SG-1000/Space Invaders (Japan).zip": {
+      "system": "SG",
+      "crc": "6ad5cb3d",
+      "600": "00cc7d34:41cbb129",
+      "1800": "93b4a9cc:8200feb3",
+      "3000": "3d2e8938:8ad388bb"
+    },
+    "set:Sega - SG-1000/Space Mountain (Japan) (Othello Multivision).zip": {
+      "system": "SG",
+      "crc": "bbd87d8f",
+      "600": "49f19fa3:704136bf",
+      "1800": "13b0f329:835bf067",
+      "3000": "c9f7d157:3ea03e5a"
+    },
+    "set:Sega - SG-1000/Space Slalom (Japan).zip": {
+      "system": "SG",
+      "crc": "b8b58b30",
+      "600": "6123a654:dba745ce",
+      "1800": "a7bfd369:dba745ce",
+      "3000": "a7bfd369:dba745ce"
+    },
+    "set:Sega - SG-1000/Star Force (Japan, Australia) (Ja).zip": {
+      "system": "SG",
+      "crc": "b846b52a",
+      "600": "f4ab7f78:c9999a05",
+      "1800": "91e1f925:b1baf618",
+      "3000": "a6c96a82:bb52cd9d"
+    },
+    "set:Sega - SG-1000/Star Jacker (Japan, Europe) (En) (Rev 2).zip": {
+      "system": "SG",
+      "crc": "3fe59505",
+      "600": "480e4d1e:9344223d",
+      "1800": "3a2b0b87:94a72224",
+      "3000": "8f0aa361:372c0ed7"
+    },
+    "set:Sega - SG-1000/Super Tank (Japan).zip": {
+      "system": "SG",
+      "crc": "084cc13e",
+      "600": "326cb02c:af0ebaa5",
+      "1800": "75d31177:af0ebaa5",
+      "3000": "75d31177:af0ebaa5"
+    },
+    "set:Sega - SG-1000/Wonder Boy (Japan, Australia) (Ja).zip": {
+      "system": "SG",
+      "crc": "160535c5",
+      "600": "c735a16f:da46520b",
+      "1800": "04733454:9e2224b9",
+      "3000": "930eafc8:a469451b"
+    },
+    "set:Sega - SG-1000/Yamato (Japan, Europe, Australia, New Zealand) (En).zip": {
+      "system": "SG",
+      "crc": "e2fd5201",
+      "600": "aecf87dc:e0be7e09",
+      "1800": "aecf87dc:e0be7e09",
+      "3000": "aecf87dc:e0be7e09"
+    },
+    "set:Sega - SG-1000/Zaxxon (Japan).zip": {
+      "system": "SG",
+      "crc": "905467e4",
+      "600": "94ab1c53:3f6be15a",
+      "1800": "194b9ffb:a87a4f96",
+      "3000": "c5c3ca4c:f5e08789"
+    },
+    "set:Sega - SG-1000/Zippy Race (Japan, Australia) (Ja).zip": {
+      "system": "SG",
+      "crc": "bc5d20df",
+      "600": "dad73ee5:29421705",
+      "1800": "dad73ee5:29421705",
+      "3000": "dad73ee5:29421705"
+    },
+    "set:Sega - SG-1000/Zoom 909 (Japan).zip": {
+      "system": "SG",
+      "crc": "093830d8",
+      "600": "bb970e7c:b3462914",
+      "1800": "f90dcc7c:70d3ce57",
+      "3000": "17659169:1edd6f64"
+    }
+  }
+}

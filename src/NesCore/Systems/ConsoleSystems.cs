@@ -15,6 +15,9 @@ public static class ConsoleSystems
         ConsoleSystem.VirtualBoy => "Virtual Boy",
         ConsoleSystem.PokemonMini => "Pokémon Mini",
         ConsoleSystem.GameAndWatch => "Game & Watch",
+        ConsoleSystem.Sg1000 => "SG-1000",
+        ConsoleSystem.MasterSystem => "Master System",
+        ConsoleSystem.GameGear => "Game Gear",
         ConsoleSystem.Test => "Test core",
         _ => "Unknown system",
     };
@@ -27,6 +30,7 @@ public static class ConsoleSystems
         ConsoleSystem.GameBoyAdvance => 16777216.0 / 280896,
         ConsoleSystem.VirtualBoy => 50.27,
         ConsoleSystem.PokemonMini => 72.0,
+        ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear => 3579545.0 / (228 * 262),
         _ => Pacing.HostRate.NtscFps,
     };
 }

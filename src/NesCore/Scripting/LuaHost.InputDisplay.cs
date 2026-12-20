@@ -313,7 +313,8 @@ public sealed partial class LuaHost
     {
         ConsoleSystem.Nes => "nes", ConsoleSystem.GameBoy => "gb", ConsoleSystem.GameBoyColor => "gbc", ConsoleSystem.SuperNes => "snes",
         ConsoleSystem.GameBoyAdvance => "gba", ConsoleSystem.VirtualBoy => "vb", ConsoleSystem.PokemonMini => "pokemini",
-        ConsoleSystem.GameAndWatch => "gw", _ => "test",
+        ConsoleSystem.GameAndWatch => "gw", ConsoleSystem.Sg1000 => "sg1000", ConsoleSystem.MasterSystem => "sms",
+        ConsoleSystem.GameGear => "gg", _ => "test",
     };
 
     Table LayoutTable(IConsoleCore core)
