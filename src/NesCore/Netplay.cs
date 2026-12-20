@@ -38,8 +38,19 @@ public sealed class NetplayOptions
     /// <summary>Client: finds the host's game in the library, fetches the patch or the game and loads it. Null = the game loaded now
     /// is used as it is (it must already be the host's).</summary>
     public INetplayGameProvider? Provider;
-    /// <summary>A patch or game transfer gives up after this long without progress.</summary>
+    /// <summary>A patch or game transfer gives up after this long without progress (and, whatever the progress, when it runs slower
+    /// than about 16 KB/s overall plus this much slack).</summary>
     public double TransferTimeoutSeconds = 30;
+    /// <summary>The slowest overall transfer rate accepted, in bytes per second (see <see cref="TransferTimeoutSeconds"/>).</summary>
+    public double MinTransferRate = 16 << 10;
+    /// <summary>Host: a player who joined must have the game loaded (Hello) within this long, plus the time its transfer may take;
+    /// otherwise the place is freed. Client: the host must announce its game this long after it first answers.</summary>
+    public double LobbyJoinSeconds = 180;
+    /// <summary>Client: a question to the user (accept the host's game, keep the patch) counts as "no" after this long.</summary>
+    public double QuestionTimeoutSeconds = 90;
+    /// <summary>Host: called with the session as soon as the lobby is open (before <see cref="NetplaySession.Host"/> returns), so a
+    /// front end can show <see cref="NetplaySession.LobbyPlayers"/> and offer <see cref="NetplaySession.TurnAwayWaiting"/>.</summary>
+    public Action<NetplaySession>? Created;
     /// <summary>Testing hook (host): rewrites every outgoing transfer chunk message, to play a malicious or broken host.</summary>
     public Func<byte[], byte[]>? TestMutateChunk;
     // ---- testing hooks: a virtual clock (ms) and no background thread (the caller drives Service()).
@@ -95,6 +106,11 @@ public sealed partial class NetplaySession : IDisposable
     public const int DefaultMaxRollback = 8, MaxRollbackLimit = 15, MaxDelay = 8, MaxPlayers = 4;
     const int Ring = 1024, RingMask = Ring - 1, SnapRing = 32;
     const int FragSize = 1000, Window = 64, MaxDatagram = 1300;
+    /// <summary>Size of a data datagram's fixed header; the Join message is padded to <see cref="JoinMinBytes"/> so that the host's
+    /// answer to a joiner it has not heard back from stays a small multiple of what it received.</summary>
+    const int DataHeaderBytes = 21, JoinMinBytes = 1200;
+    /// <summary>Host lobby: most peers (joined or just knocking) kept at once.</summary>
+    const int MaxLobbyPeers = 16;
     /// <summary>Largest reliable message (the start state is the big one: tens of KB). Anything above is an attack or a bug.</summary>
     const int MaxMessageBytes = 16 << 20;
     const double KeepaliveMs = 15;
@@ -188,8 +204,17 @@ public sealed partial class NetplaySession : IDisposable
         public bool Hello, Ready, Hardcore;
         /// <summary>Host: the peer sent Join and got the game announcement; it may ask for the patch or the game (CanReceiveRom).</summary>
         public bool Joined, CanReceiveRom;
-        /// <summary>Host: a transfer to this peer in progress (Content.cs).</summary>
+        /// <summary>Host: a transfer to this peer in progress (Content.cs), and the kinds already sent (one of each per peer).</summary>
         public Outgoing? Send;
+        public int SentKinds;
+        /// <summary>Host: the random number sent with the game announcement; a peer that echoes it (Request, Hello) receives at its
+        /// address, so it is <see cref="Proven"/>. Before that the host sends it at most about three times what it received
+        /// (no amplification for a spoofed source address).</summary>
+        public ulong Cookie;
+        public bool Proven;
+        public long BytesIn, BytesOut;
+        /// <summary>Host lobby: when this peer must have sent Join (new peer) or Hello (joined peer) by, in clock ms.</summary>
+        public double Deadline;
         // reliable channel
         public uint NextSeq, RecvNext;
         public readonly List<Frag> Out = new();
@@ -294,7 +319,11 @@ public sealed partial class NetplaySession : IDisposable
         s._phase = Phase.Hello;
         byte caps = (byte)(opt.Provider is { CanReceiveRom: true } ? 1 : 0);
         lock (s._lk)
-            s.SendReliable(host, Pack(w => { w.Write(MJoin); w.Write((ushort)s._wire); w.Write(opt.PlayerName); w.Write(opt.Hardcore); w.Write(caps); }));
+            s.SendReliable(host, Pack(w =>
+            {
+                w.Write(MJoin); w.Write((ushort)s._wire); w.Write(opt.PlayerName); w.Write(opt.Hardcore); w.Write(caps);
+                w.Write(new byte[Math.Max(0, JoinMinBytes - (int)w.BaseStream.Length)]); // padding: the host's answer is never much larger than this
+            }));
         s.AnyHardcore = opt.Hardcore;
         s.Say("Connecting...");
         return s;
@@ -302,7 +331,11 @@ public sealed partial class NetplaySession : IDisposable
 
     /// <summary>Host side, blocking (run on a worker thread): returns once every player is in and frame 0 can start.</summary>
     public static NetplaySession Host(INetplayTransport t, IConsoleCore core, object emuLock, NetplayOptions opt, Action<string>? status, CancellationToken ct)
-        => CreateHost(t, core, emuLock, opt, status).WaitStarted(ct);
+    {
+        var s = CreateHost(t, core, emuLock, opt, status);
+        opt.Created?.Invoke(s);
+        return s.WaitStarted(ct);
+    }
 
     /// <summary>Client side, blocking (run on a worker thread).</summary>
     public static NetplaySession Join(INetplayTransport t, object hostEndpoint, IConsoleCore core, object emuLock, NetplayOptions opt, Action<string>? status, CancellationToken ct)
@@ -431,10 +464,10 @@ public sealed partial class NetplaySession : IDisposable
         byte type = r.ReadByte();
         switch (type)
         {
-            case MJoin when Role == NetplayRole.Host && _phase == Phase.Lobby && !peer.Joined: OnJoin(peer, r); break;
+            case MJoin when Role == NetplayRole.Host && _phase == Phase.Lobby && !peer.Joined: OnJoin(peer, r, msg.Length, Now); break;
             case MHello when Role == NetplayRole.Host && _phase == Phase.Lobby && peer.Joined && !peer.Hello: OnHello(peer, r); break;
             case MGame when Role == NetplayRole.Client && _phase == Phase.Hello: OnGame(r); break;
-            case MRequest when Role == NetplayRole.Host && _phase == Phase.Lobby && peer.Joined: OnRequest(peer, r); break;
+            case MRequest when Role == NetplayRole.Host && _phase == Phase.Lobby && peer.Joined && !peer.Hello: OnRequest(peer, r, Now); break;
             case MChunk when Role == NetplayRole.Client && _phase == Phase.Hello: OnChunk(r); break;
             case MWelcome when Role == NetplayRole.Client && _phase == Phase.Hello:
             {
@@ -454,7 +487,7 @@ public sealed partial class NetplaySession : IDisposable
                 SpeedPercent = speed; Pal60 = pal60; AnyHardcore = anyHardcore || _opt.Hardcore;
                 r.ReadString(); // ROM name
                 var names = new string[PlayerCount];
-                for (int i = 0; i < PlayerCount; i++) names[i] = r.ReadString();
+                for (int i = 0; i < PlayerCount; i++) names[i] = NetplayText.Clean(r.ReadString(), NetplayText.MaxName);
                 PeerName = string.Join(", ", names.Where((_, i) => i != PlayerIndex));
                 var state = r.ReadBytes(r.ReadInt32());
                 lock (_emuLock)
@@ -483,7 +516,7 @@ public sealed partial class NetplaySession : IDisposable
             }
             case MChat:
             {
-                r.ReadByte(); string text = r.ReadString();
+                r.ReadByte(); string text = NetplayText.Clean(r.ReadString(), NetplayText.MaxLine);
                 if (Role == NetplayRole.Host) foreach (var p in _order) if (p != peer) SendReliable(p, msg);
                 _events.Add(() => ChatReceived?.Invoke(text));
                 break;
@@ -519,12 +552,14 @@ public sealed partial class NetplaySession : IDisposable
         } while (off < msg.Length);
     }
 
-    void SendReject(object ep, string reason)
+    /// <summary>Sends a refusal three times (once to an address that never joined: <paramref name="copies"/>), short enough that
+    /// it is no amplifier.</summary>
+    void SendReject(object ep, string reason, int copies = 3)
     {
         var b = Encoding.UTF8.GetBytes(reason.Length > 300 ? reason[..300] : reason);
         var d = new byte[4 + b.Length];
         BitConverter.TryWriteBytes(d, Magic); d[2] = (byte)_wire; d[3] = PReject; b.CopyTo(d, 4);
-        for (int i = 0; i < 3; i++) _t.Send(ep, d);
+        for (int i = 0; i < copies; i++) _t.Send(ep, d);
     }
 
     void SendBye(object ep)
@@ -550,6 +585,14 @@ public sealed partial class NetplaySession : IDisposable
     {
         var b = _pkt;
         int o = 0;
+        // host, a peer whose address is not proven yet: at most about three times what it sent (a spoofed source gets nothing big)
+        int limit = MaxDatagram;
+        if (Role == NetplayRole.Host && !p.Proven)
+        {
+            long allowance = 3 * p.BytesIn + 1500 - p.BytesOut;
+            if (allowance < DataHeaderBytes + 8) return;
+            limit = (int)Math.Min(MaxDatagram, allowance);
+        }
         void U8(int v) => b[o++] = (byte)v;
         void U16(int v) { BitConverter.TryWriteBytes(b.AsSpan(o), (ushort)v); o += 2; }
         void U32(uint v) { BitConverter.TryWriteBytes(b.AsSpan(o), v); o += 4; }
@@ -565,7 +608,7 @@ public sealed partial class NetplaySession : IDisposable
         {
             var f = p.Out[i];
             if (now - f.SentAt < rto) continue;
-            if (o + 7 + f.Data.Length > MaxDatagram && nFrag > 0) break;
+            if (o + 7 + f.Data.Length > limit && (nFrag > 0 || limit < MaxDatagram)) break;
             U32(f.Seq); U8(f.End ? 1 : 0); U16(f.Data.Length);
             f.Data.CopyTo(b, o); o += f.Data.Length;
             f.SentAt = now; nFrag++;
@@ -612,6 +655,7 @@ public sealed partial class NetplaySession : IDisposable
         }
         else U8(0);
         _t.Send(p.Ep, b.AsSpan(0, o));
+        p.BytesOut += o;
         p.LastSend = now;
         PacketsSent++;
     }
@@ -622,14 +666,16 @@ public sealed partial class NetplaySession : IDisposable
         _peers.TryGetValue(from, out var peer);
         if (d[2] != _wire)
         {
-            if (Role == NetplayRole.Host) SendReject(from, $"Protocol version mismatch (host {_wire}, you {d[2]}): use the same emulator version");
+            // once, and only for a datagram at least the size of a data header: a tiny spoofed datagram gets no larger answer
+            if (Role == NetplayRole.Host && d.Length >= DataHeaderBytes) SendReject(from, $"Protocol version mismatch (host {_wire}, you {d[2]}): use the same emulator version", 1);
             else if (peer != null) Close($"Protocol version mismatch (host {d[2]}, you {_wire}): use the same emulator version", false);
             return;
         }
         if (d[3] == PReject)
         {
             if (peer == null) return;
-            string why = Encoding.UTF8.GetString(d, 4, Math.Min(d.Length - 4, 600));
+            string why = NetplayText.Clean(Encoding.UTF8.GetString(d, 4, Math.Min(d.Length - 4, 600)), NetplayText.MaxLine);
+            if (why.Length == 0) why = "no reason given";
             if (Role == NetplayRole.Client) Close(why, false);
             else if (_phase == Phase.Lobby) { DropPeer(peer); Say((peer.Name.Length > 0 ? peer.Name : "A player") + " left: " + why + " - waiting for players..."); } // a joiner without the game, or one who declined it
             return;
@@ -645,14 +691,30 @@ public sealed partial class NetplaySession : IDisposable
         if (peer == null)
         {
             if (Role != NetplayRole.Host) return; // clients only talk to the host
-            if (_phase != Phase.Lobby) { SendReject(from, "The game has already started"); return; }
-            if (_order.Count >= 8) return;
-            peer = new Peer(from) { LastRecv = now };
+            if (_phase != Phase.Lobby) { if (d.Length >= DataHeaderBytes) SendReject(from, "The game has already started", 1); return; }
+            if (_order.Count >= MaxLobbyPeers)
+            {
+                // full of strangers: the oldest one that never proved its address makes room (spoofed joins can't lock the lobby)
+                if (_order.FirstOrDefault(p => !p.Proven && !p.Hello) is not { } stale) return;
+                DropPeer(stale);
+            }
+            peer = new Peer(from) { LastRecv = now, Deadline = now + _opt.ConnectTimeoutSeconds * 1000 }; // Join must follow soon
             _peers[from] = peer; _order.Add(peer);
         }
         PacketsReceived++;
+        peer.BytesIn += d.Length;
         try { ParseData(peer, d, now); }
-        catch (Exception e) when (e is IndexOutOfRangeException or ArgumentException or EndOfStreamException) { } // malformed: ignore
+        catch (Exception e) when (Role == NetplayRole.Host && _phase == Phase.Lobby)
+        {
+            // anything a lobby peer's datagram or message makes go wrong (a bad string length, a truncated field, ...) costs that
+            // peer its place, never the host its lobby
+            if (_peers.ContainsKey(peer.Ep))
+            {
+                DropPeer(peer);
+                Say($"Turned away {(peer.Name.Length > 0 ? peer.Name : "a player")} (malformed message: {e.GetType().Name}) - waiting for players...");
+            }
+        }
+        catch (Exception e) when (e is IndexOutOfRangeException or ArgumentException or IOException or FormatException or InvalidDataException or OverflowException or DecoderFallbackException) { } // malformed: ignore
     }
 
     void ParseData(Peer peer, byte[] d, double now)
@@ -675,8 +737,9 @@ public sealed partial class NetplaySession : IDisposable
                 RttMs = _order.Where(x => x.Rtt >= 0).Select(x => x.Rtt).DefaultIfEmpty(0).Max();
             }
         }
-        // acked fragments
-        while (peer.Out.Count > 0 && (int)(peer.Out[0].Seq - ack) < 0) peer.Out.RemoveAt(0);
+        // acked fragments (an ack past what was ever sent is a blind guess: ignored)
+        if ((int)(ack - peer.NextSeq) <= 0)
+            while (peer.Out.Count > 0 && (int)(peer.Out[0].Seq - ack) < 0) peer.Out.RemoveAt(0);
         int nFrag = d[o++];
         for (int i = 0; i < nFrag; i++)
         {

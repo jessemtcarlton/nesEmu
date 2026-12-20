@@ -187,7 +187,11 @@ public sealed partial class MainForm
         if (!host) y += 40;
         var go = new Button { Left = 252, Top = y + 52, Width = 85, Text = host ? "Start" : "Connect" };
         var cancel = new Button { Left = 343, Top = y + 52, Width = 85, Text = "Cancel" };
-        f.Controls.AddRange(new Control[] { info, addr, addrLbl, port, portLbl, players, playersLbl, mode, modeLbl, delay, delayLbl, speed, speedLbl, share, status, go, cancel });
+        // host lobby: players who joined but are not ready yet can be turned away (their place is freed)
+        var turnAway = new Button { Left = 12, Top = y + 52, Width = 200, Text = "Turn away waiting players", Visible = host, Enabled = false };
+        NetplaySession? lobby = null;
+        turnAway.Click += (_, _) => lobby?.TurnAwayWaiting();
+        f.Controls.AddRange(new Control[] { info, addr, addrLbl, port, portLbl, players, playersLbl, mode, modeLbl, delay, delayLbl, speed, speedLbl, share, status, go, cancel, turnAway });
         f.AcceptButton = go; f.CancelButton = cancel;
         Theme.Apply(f);
         f.AutoScale96();
@@ -210,7 +214,12 @@ public sealed partial class MainForm
             }
             busy = true; go.Enabled = false; addr.Enabled = port.Enabled = delay.Enabled = mode.Enabled = players.Enabled = speed.Enabled = share.Enabled = false;
             cts = new CancellationTokenSource();
-            void Say(string s) { if (!f.IsDisposed) f.BeginInvoke(() => status.Text = s); }
+            void Say(string s)
+            {
+                // the host also sees who is waiting and what for (NetplaySession.LobbyPlayers)
+                var waiting = lobby?.LobbyPlayers is { Count: > 0 } lp ? "\n" + string.Join("; ", lp) : "";
+                if (!f.IsDisposed) f.BeginInvoke(() => { status.Text = s + waiting; turnAway.Enabled = waiting.Length > 0; });
+            }
             try
             {
                 if (host)
@@ -219,7 +228,7 @@ public sealed partial class MainForm
                     int window = mode.SelectedIndex switch { 0 => NetplaySession.DefaultMaxRollback, 1 => NetplaySession.MaxRollbackLimit, _ => 0 };
                     var game = Host.CreateHostGame(canSend && share.Checked, Dat);
                     Say("Announcing " + game.Offer.Describe() + (game.Offer.Patch != null ? " with the patch \"" + game.Offer.Patch.Name + "\"" : "") + (game.Offer.RomOffered ? ", game offered" : ""));
-                    await Host.StartNetplayHostAsync((int)port.Value, delay.SelectedIndex - 1, window, players.SelectedIndex + 2, "Host", Say, cts.Token, pct, game);
+                    await Host.StartNetplayHostAsync((int)port.Value, delay.SelectedIndex - 1, window, players.SelectedIndex + 2, "Host", Say, cts.Token, pct, game, s => lobby = s);
                 }
                 else
                 {

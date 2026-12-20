@@ -250,12 +250,14 @@ static partial class NetplayTest
             // an old/new emulator version: the host answers with a readable rejection
             using var raw = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
             raw.Client.ReceiveTimeout = 3000;
-            raw.Send(new byte[] { 0x52, 0x4E, 2, 0, 0, 0, 0, 0 }, 8, new IPEndPoint(IPAddress.Loopback, hu.Port));
+            var old = new byte[24]; old[0] = 0x52; old[1] = 0x4E; old[2] = 2; // a data header's size: smaller datagrams get no answer (amplification)
+            raw.Send(old, old.Length, new IPEndPoint(IPAddress.Loopback, hu.Port));
             string reply = "";
             try { IPEndPoint? ep = null; var r = raw.Receive(ref ep); if (r.Length > 4 && r[3] == 1) reply = System.Text.Encoding.UTF8.GetString(r, 4, r.Length - 4); } catch { }
             NetKit.Check(reply.Contains("Protocol version mismatch"), "protocol version mismatch rejected: " + reply);
             cts.Cancel(); ht.Wait(); host.Dispose();
             ContentTests(rom); // NetplayTest.Content.cs: protocol 8 game announcement, auto-match, patch and game transfers
+            LobbyTests(rom); // NetplayTest.Lobby.cs: hostile peers in the lobby, patch limits, deadlines
         }
         Console.WriteLine(NetKit.Fail == 0 ? "netplaytest: all passed" : $"netplaytest: {NetKit.Fail} FAILED");
         return NetKit.Fail == 0 ? 0 : 1;

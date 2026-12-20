@@ -52,9 +52,13 @@ public sealed class NetplayGameOffer
     {
         ConsoleSystem.Nes => 4 << 20,
         ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor => 8 << 20,
-        ConsoleSystem.SuperNes => 8 << 20,
         _ => 0,
     };
+
+    /// <summary>Systems whose games netplay can't carry yet (the apps don't run them): a host doesn't announce one and a joiner
+    /// refuses one with a clear message.</summary>
+    public static bool Unsupported(ConsoleSystem system) => system is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance
+        or ConsoleSystem.VirtualBoy or ConsoleSystem.PokemonMini or ConsoleSystem.GameAndWatch;
 
     /// <summary>"\"Super Mario Bros.\" (USA) (Rev 1)": the name, region and revision as known.</summary>
     public string Describe()
@@ -127,6 +131,9 @@ public sealed class NetplayGameOffer
             return o;
         }
         catch (EndOfStreamException) { throw new InvalidDataException("The host's game description is truncated"); }
+        // a string length that is not a valid 7-bit number, or one past the end: BinaryReader's own refusals
+        catch (Exception e) when (e is FormatException or IOException or OverflowException or DecoderFallbackException)
+        { throw new InvalidDataException("The host's game description is malformed (" + e.GetType().Name + ")", e); }
     }
 
     static byte[] Exact(BinaryReader r, int n)
@@ -140,8 +147,7 @@ public sealed class NetplayGameOffer
     {
         string s = r.ReadString();
         if (s.Length > MaxText) throw new InvalidDataException("text too long");
-        foreach (char c in s) if (char.IsControl(c)) throw new InvalidDataException("control character in a name");
-        return s;
+        return NetplayText.Clean(s, MaxText); // no line breaks, direction overrides or other invisible characters (NetplayText)
     }
 
     /// <summary>A peer's file name as a bare, safe name: folders, drive letters and characters no file system takes are dropped
@@ -149,6 +155,7 @@ public sealed class NetplayGameOffer
     public static string SafeFileName(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
+        name = NetplayText.Clean(name, 400);
         int cut = Math.Max(name.LastIndexOf('/'), Math.Max(name.LastIndexOf('\\'), name.LastIndexOf(':')));
         string s = name[(cut + 1)..];
         var bad = new HashSet<char>(Path.GetInvalidFileNameChars()) { '<', '>', ':', '"', '/', '\\', '|', '?', '*' };
