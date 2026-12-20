@@ -53,7 +53,7 @@ public sealed partial class Sms : IZ80Bus
     byte _ioControl = 0xFF;
     byte _hCounterLatch;
     byte _fmControl;
-    byte _ggSerialControl, _ggSerialData = 0x7F;
+    byte _ggSerialControl = 0xFF, _ggSerialData = 0x7F, _ggSerialMode;
 
     /// <summary>The video standard: null = by the game (PAL for a file whose name says Europe, <see cref="PalByName"/>; NTSC
     /// otherwise), true = PAL, false = NTSC. Read by <see cref="Load"/> (a host setting; netplay and movies compare it through
@@ -149,8 +149,11 @@ public sealed partial class Sms : IZ80Bus
         Vdp.PowerOn();
         Psg.Reset();
         Fm.Reset();
+        Cpu.PowerOn();
         Cpu.Cycles = 0;
         FrameCount = 0;
+        _psgPhase = _samplePhase = 0; _resamplePhase = 0;
+        _accL = _accR = _prevL = _prevR = _curL = _curR = 0; _hpL = _hpR = 0;
         Reset();
     }
 
@@ -173,7 +176,7 @@ public sealed partial class Sms : IZ80Bus
         _ioControl = 0xFF;
         _hCounterLatch = 0;
         _fmControl = 0;
-        _ggSerialControl = 0; _ggSerialData = 0x7F;
+        _ggSerialControl = 0xFF; _ggSerialData = 0x7F; _ggSerialMode = 0;
         Psg.Stereo = 0xFF;
         _pausePrev = false;
         _lineStartAt = Cpu.Cycles;
@@ -330,6 +333,7 @@ public sealed partial class Sms : IZ80Bus
             {
                 case 0x01: _ggSerialData = (byte)(v & 0x7F); return;
                 case 0x02: _ggSerialControl = v; return;
+                case 0x05: _ggSerialMode = (byte)(v & 0xF8); return; // baud rate, receive / send enable, interrupt enable
                 case 0x06: RunAudio(Cpu.Cycles); Psg.Stereo = v; return;
                 default: return;
             }
@@ -368,7 +372,9 @@ public sealed partial class Sms : IZ80Bus
     }
 
     /// <summary>Game Gear ports 00h-06h: 00h = Start (bit 7, active low), export (bit 6) and NTSC (bit 5 clear); 01h-05h the
-    /// link port's serial registers (nothing connected); 06h the stereo register (write only).</summary>
+    /// link port with nothing connected: 01h the parallel data (pins set as inputs read high), 02h their directions, 03h / 04h
+    /// the serial send / receive bytes, 05h the serial mode bits as written with the status bits clear (a byte sent leaves at
+    /// once, none arrives, no framing error); 06h the stereo register (write only).</summary>
     byte ReadGgPort(int p)
     {
         switch (p)
@@ -376,11 +382,11 @@ public sealed partial class Sms : IZ80Bus
             case 0x00:
                 _polled = true;
                 return (byte)(((_pad[0] & ButtonStart) != 0 ? 0 : 0x80) | (Japanese ? 0 : 0x40));
-            case 0x01: return _ggSerialData;
+            case 0x01: return (byte)((_ggSerialData & ~_ggSerialControl | _ggSerialControl) & 0x7F | _ggSerialData & 0x80);
             case 0x02: return _ggSerialControl;
             case 0x03: return 0x00;
             case 0x04: return 0xFF;
-            case 0x05: return 0x00;
+            case 0x05: return _ggSerialMode;
             default: return 0xFF;
         }
     }

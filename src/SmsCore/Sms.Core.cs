@@ -20,12 +20,23 @@ public sealed class SmsInputLayout : InputLayout
     public const byte FlagTrigger = PortInput.FlagTrigger, FlagAim = PortInput.FlagZapperAim, FlagPhaser = 0x40;
     public const int PhaserX = 6, PhaserY = 7, FlagsByte = 11;
 
-    /// <summary>Master System and SG-1000: two pads, Pause on pad 1.</summary>
-    public static readonly SmsInputLayout MasterSystem = new([new InputPort("Pad 1", Pad1Sms, 0, 1), new InputPort("Pad 2", Pad2, 1, 1)]);
-    /// <summary>Game Gear: one pad with Start.</summary>
-    public static readonly SmsInputLayout GameGear = new([new InputPort("Pad", Pad1Gg, 0, 1)]);
+    public const string LightPhaser = "Light Phaser";
 
-    SmsInputLayout(InputPort[] ports) : base(ports, FlagsByte, PortInput.FlagReset, PortInput.FlagPower) { }
+    /// <summary>Master System and SG-1000: two pads, Pause on pad 1; the Light Phaser on port A as a device.</summary>
+    public static readonly SmsInputLayout MasterSystem = new([new InputPort("Pad 1", Pad1Sms, 0, 1), new InputPort("Pad 2", Pad2, 1, 1)],
+    [
+        new(LightPhaser, "X", InputControlKind.Axis, PhaserX, Max: 255), new(LightPhaser, "Y", InputControlKind.Axis, PhaserY, Max: 239),
+        new(LightPhaser, "Aim", InputControlKind.Valid, FlagsByte, FlagAim), new(LightPhaser, "Trigger", InputControlKind.Button, FlagsByte, FlagTrigger),
+    ]);
+    /// <summary>Game Gear: one pad with Start.</summary>
+    public static readonly SmsInputLayout GameGear = new([new InputPort("Pad", Pad1Gg, 0, 1)], []);
+
+    SmsInputLayout(InputPort[] ports, InputControl[] controls) : base(ports, FlagsByte, PortInput.FlagReset, PortInput.FlagPower, controls) { }
+
+    /// <summary>Port A's pad is unplugged while the Light Phaser takes its place.</summary>
+    public override bool PortConnected(IConsoleCore core, int port) => !(port == 0 && core is Sms { PhaserConnected: true });
+
+    public override bool DeviceConnected(IConsoleCore core, string device) => device == LightPhaser && core is Sms { PhaserConnected: true };
 
     /// <summary>The layout of a model.</summary>
     public static SmsInputLayout For(SmsModel model) => model == SmsModel.GameGear ? GameGear : MasterSystem;
@@ -207,7 +218,7 @@ public sealed partial class Sms : ICartridgeCore
         var c = Cpu;
         W(c.AF); W(c.BC); W(c.DE); W(c.HL); W(c.IX); W(c.IY); W(c.SP); W(c.PC); W(c.AF2); W(c.BC2); W(c.DE2); W(c.HL2);
         W(c.I); W(c.R); W(c.IM); W(c.Iff1 ? 1 : 0); W(c.Cycles);
-        A(_ram); A(_cartRam); A(Vdp.Vram); A(Vdp.Cram); A(Vdp.Regs); A(_bank); A(_pad);
+        A(_ram); A(_cartRam); A(_eeprom.Data); A(Vdp.Vram); A(Vdp.Cram); A(Vdp.Regs); A(_bank); A(_pad);
         W(Vdp.Line); W((long)_mapper);
         return h;
     }
@@ -216,22 +227,29 @@ public sealed partial class Sms : ICartridgeCore
 
     long ICartridgeCore.FrameCount => FrameCount;
 
-    /// <summary>The game has used battery-backed cartridge RAM (the Sega mapper's RAM, Ernie Els Golf's).</summary>
     /// <summary>Cartridges on the Sega and Codemasters mappers may carry battery RAM; the header does not say, so a save file is
     /// loaded for any of them, and one is written only once the game has switched its RAM on (<see cref="GetBatteryRam"/>).</summary>
     public bool HasBattery => Cart != null && _mapper is SmsMapper.Sega or SmsMapper.Codemasters;
 
     /// <summary>The cartridge RAM, live (32 KB behind the Sega mapper, 8 KB on a Codemasters cartridge), or null when the game
     /// has not used any.</summary>
-    byte[]? IConsoleCore.BatteryRam => HasBattery && _cartRamUsed ? _cartRam : null;
+    byte[]? IConsoleCore.BatteryRam => !HasBattery || !_cartRamUsed ? null : Cart!.HasEeprom ? _eeprom.Data : _cartRam;
 
-    /// <summary>A copy of the cartridge RAM for the .sav file: 32 KB (Sega), 8 KB (Codemasters); null when there is none yet.</summary>
-    public byte[]? GetBatteryRam() => HasBattery && _cartRamUsed ? _cartRam.AsSpan(0, _mapper == SmsMapper.Codemasters ? 0x2000 : 0x8000).ToArray() : null;
+    /// <summary>A copy of the cartridge RAM for the .sav file: 32 KB (Sega), 8 KB (Codemasters), the 128-byte EEPROM of the Game
+    /// Gear baseball games; null when there is none yet.</summary>
+    public byte[]? GetBatteryRam() => !HasBattery || !_cartRamUsed ? null
+        : Cart!.HasEeprom ? _eeprom.Data.ToArray() : _cartRam.AsSpan(0, _mapper == SmsMapper.Codemasters ? 0x2000 : 0x8000).ToArray();
 
     /// <summary>Loads a .sav file (8, 16 or 32 KB; other emulators save 8 KB for most games).</summary>
     public void LoadBatteryRam(ReadOnlySpan<byte> data)
     {
         if (Cart == null || data.Length == 0) return;
+        if (Cart.HasEeprom)
+        {
+            data[..Math.Min(data.Length, _eeprom.Data.Length)].CopyTo(_eeprom.Data);
+            _cartRamUsed = true;
+            return;
+        }
         int n = Math.Min(data.Length, _cartRam.Length);
         data[..n].CopyTo(_cartRam);
         // an 8 KB save fills both halves of a 16 KB bank, as the 8 KB chip mirrors on the cartridge

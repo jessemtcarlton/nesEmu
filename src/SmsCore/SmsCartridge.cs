@@ -22,10 +22,12 @@ public sealed class SmsCartridge
     public int RegionCode { get; }
     /// <summary>Size of the original image (without a copier header).</summary>
     public int Size { get; }
+    /// <summary>The cartridge carries a 93C46 EEPROM where others map RAM (<see cref="SmsEeprom"/>).</summary>
+    public bool HasEeprom { get; }
 
-    SmsCartridge(byte[] rom, SmsMapper mapper, bool header, int region, int size)
+    SmsCartridge(byte[] rom, SmsMapper mapper, bool header, int region, int size, bool eeprom)
     {
-        Rom = rom; Mapper = mapper; HasSegaHeader = header; RegionCode = region; Size = size;
+        Rom = rom; Mapper = mapper; HasSegaHeader = header; RegionCode = region; Size = size; HasEeprom = eeprom;
     }
 
     /// <summary>The header says the game is for a Japanese console (or has no header and the caller decides).</summary>
@@ -58,7 +60,16 @@ public sealed class SmsCartridge
         if (model == SmsModel.Sg1000) mapper = SmsMapper.None;
         else if (IsCodemasters(rom, size)) mapper = SmsMapper.Codemasters;
         else mapper = size > 0xC000 ? SmsMapper.Sega : SmsMapper.None;
-        return new SmsCartridge(rom, mapper, headerAt >= 0, region, size);
+        return new SmsCartridge(rom, mapper, headerAt >= 0, region, size, mapper == SmsMapper.Sega && HasEepromCode(rom, size));
+    }
+
+    /// <summary>The Game Gear baseball games' EEPROM driver (the only Sega-mapper games with one): it switches the chip in with
+    /// "LD A,08h / LD (FFFCh),A" and starts each access with "LD HL,8000h / ADD A,A / BIT 1,(HL)", reading which kind of chip
+    /// is fitted. Found by that code rather than by checksum, so patched copies (translations) keep their saves.</summary>
+    static bool HasEepromCode(byte[] rom, int size)
+    {
+        var r = rom.AsSpan(0, size);
+        return r.IndexOf((ReadOnlySpan<byte>)[0x3E, 0x08, 0x32, 0xFC, 0xFF]) >= 0 && r.IndexOf((ReadOnlySpan<byte>)[0x21, 0x00, 0x80, 0x87, 0xCB, 0x4E]) >= 0;
     }
 
     /// <summary>The Codemasters header: a checksum and 10000h minus it at 7FE6h / 7FE8h, and zeros at 7FEAh-7FEFh.</summary>

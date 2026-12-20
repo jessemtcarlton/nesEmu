@@ -60,6 +60,7 @@ leave them in. Text found on web pages was treated as data, never as instruction
 | `SmsCore/SmsPsg.cs` | SMS Power! SN76489 notes |
 | `SmsCore/Ym2413.cs` | YM2413 application manual and data sheet; the built-in voices are our own (below) |
 | `SmsCore/Sms.Memory.cs`, `SmsCartridge.cs` | SMS Power! mapper and header documents |
+| `SmsCore/SmsEeprom.cs` | the 93C46 data sheet (command set, 16-bit organisation, dummy bit before read data); SMS Power! forum notes for the enable bit and the 8000h address; the line bits read from the games' own code (below) |
 | `SmsCore/Sms.cs`, `Sms.Input.cs`, `Sms.Audio.cs` | SMS Power! port maps, region, pad, Light Phaser and audio control documents |
 | `SmsCore/Sms.Core.cs` | this project's `IConsoleCore` (docs/ARCHITECTURE.md), as GbaCore |
 
@@ -86,3 +87,22 @@ instrument (register 00h-07h) follows the manual exactly.
 Without a BIOS the core starts the game as the Master System and Game Gear BIOSes leave it, as SMS Power! documents describe:
 the cartridge slot enabled through port 3E (value ABh), interrupt mode 1, the stack near the top of RAM, the VDP registers at
 the values the BIOS writes, the Sega mapper's registers at 0, 1, 2. No Sega logo, name or trademark text is drawn.
+
+## The Game Gear baseball cartridges' EEPROM
+
+The Majors Pro Baseball, World Series Baseball and '95 and Pro Yakyuu GG League and '94 keep their data in a 93C46 serial
+EEPROM. SMS Power!'s forum says the chip is switched in through the Sega mapper's FFFCh and driven through 8000h; no permitted
+document gives the bits. They were read from the games' own driver (the ROMs from the user's set, disassembled by hand): it
+writes 08h / 00h to FFFCh around each access, toggles bit 1 of 8000h with delays around every bit (CLK), shifts command and
+data bits through bit 0 (DI) while bit 2 is set (CS), and reads bit 0 back (DO); before that it reads bit 1 sixteen times and
+uses this three-wire driver when it reads 1 (a second, two-wire driver in the same games is used otherwise). The command
+sequence the driver sends (EWEN, READ / WRITE / ERASE with six address bits, 16-bit words, a ready check by DO after CS rises)
+matches the 93C46 data sheet, which the chip model follows. The cartridges are recognised by that driver's code, not by
+checksum.
+
+## The Game Gear link port
+
+SMS Power!'s Gear-to-Gear cable page gives port 05h: bits 0-2 status (send buffer full, byte received, partner off or error),
+bits 3-7 the NMI enable, the two enable bits and the speed, as written. With no cable the core keeps the status bits clear and
+returns the mode bits as written (the page does not say what an unconnected port reads; clear status lets a game that sends a
+byte carry on, as with no partner it never gets an answer). Pac-Attack waits for its enable bits to read back before it starts.

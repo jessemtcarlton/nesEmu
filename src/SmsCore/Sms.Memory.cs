@@ -18,6 +18,10 @@ public sealed partial class Sms
     readonly byte[] _cartRam = new byte[0x8000];
     bool _cartRamUsed;
     bool _cartRamHigh;
+    /// <summary>The Game Gear baseball cartridges' EEPROM (<see cref="SmsCartridge.HasEeprom"/>), and whether FFFCh bit 3 has it
+    /// switched in at 8000h-BFFFh.</summary>
+    readonly SmsEeprom _eeprom = new();
+    bool _eepromOn;
 
     /// <summary>For each 1 KB page of 0000h-BFFFh: the ROM offset, or -1.</summary>
     [NonState] readonly int[] _romPage = new int[48];
@@ -39,6 +43,7 @@ public sealed partial class Sms
             default: _bank[0] = 0; _bank[1] = 0; _bank[2] = 1; _bank[3] = 2; break;
         }
         _cartRamHigh = false;
+        _eeprom.Reset();
         Remap();
     }
 
@@ -84,7 +89,8 @@ public sealed partial class Sms
                 MapRom16(2, _bank[3]);
                 // the first 1 KB always shows bank 0 (the interrupt vectors)
                 _romPage[0] = 0;
-                if ((_bank[0] & 0x08) != 0) MapRam(32, 16, (_bank[0] & 0x04) != 0 ? 0x4000 : 0);
+                _eepromOn = Cart is { HasEeprom: true } && (_bank[0] & 0x08) != 0;
+                if ((_bank[0] & 0x08) != 0 && !_eepromOn) MapRam(32, 16, (_bank[0] & 0x04) != 0 ? 0x4000 : 0);
                 _cartRamHigh = (_bank[0] & 0x10) != 0;
                 break;
             case SmsMapper.Codemasters:
@@ -112,6 +118,7 @@ public sealed partial class Sms
 
     byte ReadCart(int a)
     {
+        if (_eepromOn && a >= 0x8000) return _eeprom.Read();
         int page = a >> 10;
         int o = _romPage[page];
         if (o >= 0) return _rom[o | (a & 0x3FF)];
@@ -121,6 +128,11 @@ public sealed partial class Sms
 
     void WriteCart(int a, byte v)
     {
+        if (_eepromOn && a >= 0x8000)
+        {
+            if (a == 0x8000) { _eeprom.Write(v); _cartRamUsed = true; }
+            return;
+        }
         int page = a >> 10;
         int ro = _ramPage[page];
         if (ro >= 0)
@@ -158,7 +170,7 @@ public sealed partial class Sms
     {
         _mapperOpen = false;
         _bank[a - 0xFFFC] = v;
-        if (a == 0xFFFC && (v & 0x18) != 0) _cartRamUsed = true;
+        if (a == 0xFFFC && (v & 0x18) != 0 && Cart is not { HasEeprom: true }) _cartRamUsed = true;
         Remap();
     }
 

@@ -37,6 +37,9 @@ public sealed partial class Sms
 
     public byte GetButtons(int port) => (uint)port < 2 ? _pad[port] : (byte)0;
 
+    /// <summary>A Light Phaser is plugged into port A (the last frame's input said so).</summary>
+    public bool PhaserConnected => _phaserOn;
+
     /// <summary>Port A gets a Light Phaser instead of a pad: aimed at (<paramref name="x"/>, <paramref name="y"/>) in picture
     /// pixels when <paramref name="aimed"/>, with the trigger (TL) held or not.</summary>
     public void SetPhaser(bool connected, bool aimed, int x, int y, bool trigger)

@@ -73,6 +73,16 @@ public sealed partial class Z80
         A = 0xFF; _f = 0xFF; SP = 0xFFFF; Q = 0; WZ = 0; NmiPending = false;
     }
 
+    /// <summary>Power on: <see cref="Reset"/>, and the registers <see cref="Reset"/> leaves alone set to FFFFh as well (on the
+    /// chip they are undefined; a fixed value keeps emulation repeatable), the interrupt lines released.</summary>
+    public void PowerOn()
+    {
+        Reset();
+        B = C = D = E = H = L = 0xFF;
+        AF2 = BC2 = DE2 = HL2 = IX = IY = 0xFFFF;
+        IrqLine = false;
+    }
+
     public ushort AF { get => (ushort)(A << 8 | _f); set { A = (byte)(value >> 8); _f = (byte)value; } }
     public ushort BC { get => (ushort)(B << 8 | C); set { B = (byte)(value >> 8); C = (byte)value; } }
     public ushort DE { get => (ushort)(D << 8 | E); set { D = (byte)(value >> 8); E = (byte)value; } }
