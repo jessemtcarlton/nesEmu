@@ -393,6 +393,8 @@ static class FuzzTest
             finally { File.Delete(f); File.Delete(f + ".bad"); }
         }),
         new("netplay", () => new List<byte[]> { Array.Empty<byte>() }, NetplayFuzz.Run, 1),
+        new("netplaylobby", () => new List<byte[]> { Array.Empty<byte>() }, NetplayLobbyFuzz.Run, 1), // FuzzTest.NetplayLobby.cs
+        new("gbrom", GbRomFuzz.Corpus, GbRomFuzz.Run, 1),
     };
 
     /// <summary>State file → its 20-byte header + the decompressed body.</summary>

@@ -12,6 +12,8 @@ sealed class TestGameProvider : INetplayGameProvider
     public readonly object Lock = new();
     public readonly List<NetplayCandidate> Files = new();
     public bool Receive = true, Accept = true, Keep;
+    /// <summary>Changes the image before it is loaded (a loader that patches or converts on its own).</summary>
+    public Func<byte[], byte[]>? Tamper;
     public int AcceptAsked, KeepAsked, Loads;
     public NetplayGameLoad? LastLoad;
     public NetplayGameOffer? AskedOffer;
@@ -31,7 +33,7 @@ sealed class TestGameProvider : INetplayGameProvider
         Loads++; LastLoad = load;
         lock (Lock)
         {
-            var cart = Cartridge.Load(Nes, load.Image, load.Offer.FileName); // a bare name: no sibling patch, nothing read or written
+            var cart = Cartridge.Load(Nes, Tamper?.Invoke(load.Image) ?? load.Image, load.Offer.FileName); // a bare name: no sibling patch, nothing read or written
             Nes.LoadCartridge(cart);
         }
         return Nes;
@@ -345,6 +347,14 @@ static partial class NetplayTest
             var b = (byte[])good.Clone();
             int n = 1 + rnd.Next(6);
             for (int k = 0; k < n; k++) b[rnd.Next(b.Length)] = (byte)rnd.Next(256);
+            if (rnd.Next(3) == 0)
+            {
+                // a string length prefix that is not a valid 7-bit number, too large or negative (BinaryReader's FormatException)
+                byte[][] bad = { new byte[] { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x01 }, new byte[] { 0xFF, 0xFF, 0xFF, 0xFF, 0x0F }, new byte[] { 0xFF, 0xFF, 0xFF, 0x7F }, new byte[] { 0x80, 0x80 } };
+                var s = bad[rnd.Next(bad.Length)];
+                int at = rnd.Next(b.Length);
+                for (int k = 0; k < s.Length && at + k < b.Length; k++) b[at + k] = s[k];
+            }
             if (rnd.Next(4) == 0) Array.Resize(ref b, rnd.Next(b.Length));
             try
             {

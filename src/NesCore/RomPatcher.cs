@@ -8,13 +8,57 @@ public static class RomPatcher
     public static bool IsPatchName(string name)
         => Extensions.Contains(System.IO.Path.GetExtension(name), StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>Detects the format by magic and applies the patch. Throws InvalidDataException on a malformed patch or CRC mismatch.</summary>
-    public static byte[] Apply(byte[] rom, byte[] patch)
+    /// <summary>Largest result <see cref="Apply"/> makes by default (64 MB).</summary>
+    public const int DefaultMaxOutput = 0x4000000;
+
+    /// <summary>Detects the format by magic and applies the patch. Throws InvalidDataException on a malformed patch or CRC mismatch, and
+    /// on a result larger than <paramref name="maxOutput"/> bytes, checked before the output is allocated (the size UPS and BPS
+    /// declare, the furthest write of an IPS patch). Nothing else is thrown for any patch bytes.</summary>
+    public static byte[] Apply(byte[] rom, byte[] patch, int maxOutput = DefaultMaxOutput)
     {
-        if (patch.Length >= 5 && patch[0] == 'P' && patch[1] == 'A' && patch[2] == 'T' && patch[3] == 'C' && patch[4] == 'H') return ApplyIps(rom, patch);
-        if (patch.Length >= 4 && patch[0] == 'U' && patch[1] == 'P' && patch[2] == 'S' && patch[3] == '1') return ApplyUps(rom, patch);
-        if (patch.Length >= 4 && patch[0] == 'B' && patch[1] == 'P' && patch[2] == 'S' && patch[3] == '1') return ApplyBps(rom, patch);
+        ArgumentNullException.ThrowIfNull(rom);
+        ArgumentNullException.ThrowIfNull(patch);
+        maxOutput = Math.Clamp(maxOutput, 0, DefaultMaxOutput);
+        if (patch.Length >= 5 && patch[0] == 'P' && patch[1] == 'A' && patch[2] == 'T' && patch[3] == 'C' && patch[4] == 'H') return ApplyIps(rom, patch, maxOutput);
+        if (patch.Length >= 4 && patch[0] == 'U' && patch[1] == 'P' && patch[2] == 'S' && patch[3] == '1') return ApplyUps(rom, patch, maxOutput);
+        if (patch.Length >= 4 && patch[0] == 'B' && patch[1] == 'P' && patch[2] == 'S' && patch[3] == '1') return ApplyBps(rom, patch, maxOutput);
         throw new InvalidDataException("Unknown patch format (expected IPS, UPS or BPS)");
+    }
+
+    /// <summary>The size of the result the patch declares (UPS, BPS), or the furthest byte an IPS patch writes (at least the ROM's
+    /// size, ignoring a truncation); -1 when the patch is malformed. Cheap: nothing is applied.</summary>
+    public static long DeclaredOutputSize(int romLength, byte[] patch)
+    {
+        ArgumentNullException.ThrowIfNull(patch);
+        try
+        {
+            if (patch.Length >= 5 && patch[0] == 'P' && patch[1] == 'A' && patch[2] == 'T' && patch[3] == 'C' && patch[4] == 'H')
+            {
+                long size = romLength;
+                int pos = 5;
+                while (pos + 3 <= patch.Length)
+                {
+                    if (patch[pos] == 'E' && patch[pos + 1] == 'O' && patch[pos + 2] == 'F') return size;
+                    int off = (patch[pos] << 16) | (patch[pos + 1] << 8) | patch[pos + 2];
+                    if (pos + 5 > patch.Length) return -1;
+                    int len = (patch[pos + 3] << 8) | patch[pos + 4];
+                    pos += 5;
+                    if (len == 0) { if (pos + 3 > patch.Length) return -1; len = (patch[pos] << 8) | patch[pos + 1]; pos += 3; }
+                    else pos += len;
+                    size = Math.Max(size, (long)off + len);
+                }
+                return -1;
+            }
+            if (patch.Length >= 16 && (patch[0] == 'U' || patch[0] == 'B') && patch[1] == 'P' && patch[2] == 'S' && patch[3] == '1')
+            {
+                int pos = 4, end = patch.Length - 12;
+                ulong a = Varint(patch, ref pos, end), b = Varint(patch, ref pos, end);
+                ulong o = patch[0] == 'U' && a != (ulong)romLength && b == (ulong)romLength ? a : b; // UPS applies both ways
+                return o > long.MaxValue ? long.MaxValue : (long)o;
+            }
+        }
+        catch (InvalidDataException) { }
+        return -1;
     }
 
     /// <summary>Looks for game.ips/.ups/.bps next to each of <paramref name="romPaths"/> (rooted paths only). Returns the patch path or null.</summary>
@@ -33,7 +77,7 @@ public static class RomPatcher
     }
 
     // ------------------------------------------------------------------ IPS
-    static byte[] ApplyIps(byte[] rom, byte[] p)
+    static byte[] ApplyIps(byte[] rom, byte[] p, int maxOutput)
     {
         var records = new List<(int off, int len, int rle, byte val, int src)>();
         int pos = 5, size = rom.Length;
@@ -60,6 +104,7 @@ public static class RomPatcher
                 pos += 3;
                 records.Add((off, run, 1, v, 0));
                 size = Math.Max(size, off + run);
+                if (size > Math.Max(maxOutput, rom.Length)) throw new InvalidDataException($"IPS patch writes past {maxOutput} bytes");
             }
             else
             {
@@ -67,6 +112,7 @@ public static class RomPatcher
                 records.Add((off, len, 0, 0, pos));
                 pos += len;
                 size = Math.Max(size, off + len);
+                if (size > Math.Max(maxOutput, rom.Length)) throw new InvalidDataException($"IPS patch writes past {maxOutput} bytes");
             }
         }
         if (!eof) throw new InvalidDataException("IPS patch has no EOF marker");
@@ -89,6 +135,7 @@ public static class RomPatcher
         {
             if (pos >= end) throw new InvalidDataException("Patch is truncated");
             byte x = p[pos++];
+            if (shift > 1UL << 56) throw new InvalidDataException("Patch number is too large"); // more than 9 digits: past any size
             data += (x & 0x7Ful) * shift;
             if ((x & 0x80) != 0) break;
             shift <<= 7;
@@ -126,7 +173,7 @@ public static class RomPatcher
     }
 
     // ------------------------------------------------------------------ UPS
-    static byte[] ApplyUps(byte[] rom, byte[] p)
+    static byte[] ApplyUps(byte[] rom, byte[] p, int maxOutput)
     {
         CheckPatchCrc(p);
         int end = p.Length - 12, pos = 4;
@@ -136,13 +183,16 @@ public static class RomPatcher
         // UPS patches are symmetric (XOR): allow applying in reverse.
         if (romCrc != inCrc && romCrc == outCrc) { (inSize, outSize) = (outSize, inSize); (inCrc, outCrc) = (outCrc, inCrc); }
         if (romCrc != inCrc || (ulong)rom.Length != inSize) throw new InvalidDataException("This patch is not for this ROM (UPS input CRC/size mismatch)");
-        if (outSize > 0x4000000) throw new InvalidDataException("UPS output size is unreasonable");
+        if (outSize > (ulong)maxOutput) throw new InvalidDataException($"UPS output size {outSize} is past {maxOutput} bytes");
         var o = new byte[(int)outSize];
         Array.Copy(rom, o, Math.Min(rom.Length, o.Length));
-        long op = 0;
+        long op = 0, span = Math.Max(o.Length, rom.Length); // the XOR runs cover the larger of input and output
         while (pos < end)
         {
-            op += (long)Varint(p, ref pos, end);
+            ulong skip = Varint(p, ref pos, end);
+            if (skip > (ulong)span) throw new InvalidDataException("UPS patch skips past the data");
+            op += (long)skip;
+            if (op > span) throw new InvalidDataException("UPS patch skips past the data");
             while (true)
             {
                 if (pos >= end) throw new InvalidDataException("UPS patch is truncated");
@@ -157,7 +207,7 @@ public static class RomPatcher
     }
 
     // ------------------------------------------------------------------ BPS
-    static byte[] ApplyBps(byte[] rom, byte[] p)
+    static byte[] ApplyBps(byte[] rom, byte[] p, int maxOutput)
     {
         CheckPatchCrc(p);
         int end = p.Length - 12, pos = 4;
@@ -166,7 +216,7 @@ public static class RomPatcher
         pos += (int)metaSize;
         uint srcCrc = ReadU32(p, p.Length - 12), dstCrc = ReadU32(p, p.Length - 8);
         if ((ulong)rom.Length != srcSize || Crc32(rom) != srcCrc) throw new InvalidDataException("This patch is not for this ROM (BPS source CRC/size mismatch)");
-        if (dstSize > 0x4000000) throw new InvalidDataException("BPS output size is unreasonable");
+        if (dstSize > (ulong)maxOutput) throw new InvalidDataException($"BPS output size {dstSize} is past {maxOutput} bytes");
         var o = new byte[(int)dstSize];
         int op = 0;
         long srcRel = 0, dstRel = 0;
@@ -188,6 +238,7 @@ public static class RomPatcher
                 case 2: // SourceCopy
                 {
                     ulong d = Varint(p, ref pos, end);
+                    if ((d >> 1) > (ulong)rom.Length + (ulong)o.Length) throw new InvalidDataException("BPS SourceCopy out of range");
                     srcRel += (d & 1) != 0 ? -(long)(d >> 1) : (long)(d >> 1);
                     for (int i = 0; i < len; i++, op++, srcRel++)
                     {
@@ -199,6 +250,7 @@ public static class RomPatcher
                 default: // TargetCopy
                 {
                     ulong d = Varint(p, ref pos, end);
+                    if ((d >> 1) > (ulong)o.Length) throw new InvalidDataException("BPS TargetCopy out of range");
                     dstRel += (d & 1) != 0 ? -(long)(d >> 1) : (long)(d >> 1);
                     for (int i = 0; i < len; i++, op++, dstRel++)
                     {
