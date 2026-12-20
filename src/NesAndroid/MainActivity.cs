@@ -142,6 +142,7 @@ public sealed class GameLayout : FrameLayout
 public partial class MainActivity : Activity
 {
     const int RequestOpen = 1, RequestPatch = 2, RequestBios = 3, RequestLibrary = 70;
+    const string PrefFdsBios = "fds_bios";   // NesCore.FdsBiosChoice: 0 auto, 1 built-in, 2 original only
     const string Prefs = "nesemu", PrefUri = "last_uri", PrefPatch = "last_patch", PrefFps = "show_fps", PrefRewind = "rewind",
         PrefFfSpeed = "ff_speed", PrefSpeed = "emu_speed", PrefPitchAudio = "pitch_audio", PrefSkip = "frameskip", PrefRunAhead = "run_ahead", PrefZapper = "zapper", PrefNoSpriteLimit = "no_sprite_limit", PrefOamCorruption = "oam_corruption", PrefCpuRev = "cpu_revision", PrefPpuRev = "ppu_revision", PrefSuggestedRev = "suggested_revisions", PrefRegion = "console_region", PrefHdPacks = "hd_packs",
         PrefPort1 = "port1", PrefPort2 = "port2", PrefExp = "expansion", PrefFourScore = "fourscore", PrefAutoDev = "auto_devices",
@@ -184,6 +185,7 @@ public partial class MainActivity : Activity
         _host = new EmulatorHost(_input, FilesDir!.AbsolutePath);
         InitLuaHostEvents(); // MainActivity.Lua.cs
         _host.InitFds();
+        FdsBios.Choice = (FdsBiosChoice)Math.Clamp(Store.GetInt(PrefFdsBios, 0), 0, 2);
         _host.HdPackRoots = new[] { FilesDir!.AbsolutePath, GetExternalFilesDir(null)?.AbsolutePath }.Where(p => p != null).ToArray()!;
         _host.UseHdPacks = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefHdPacks, true);
         NesAndroid.Debug.DebugHub.Host = _host;
@@ -669,7 +671,7 @@ public partial class MainActivity : Activity
     {
         new AlertDialog.Builder(this)!
             .SetTitle("FDS BIOS required")!
-            .SetMessage("Famicom Disk System games need the FDS BIOS (disksys.rom, 8 KB). It is not included; choose your own copy.")!
+            .SetMessage("FDS BIOS is set to \"Original only\", and no disksys.rom (8 KB) has been chosen yet. Choose your own copy, or set FDS BIOS to Built-in in the menu.")!
             .SetPositiveButton("Choose file…", (_, _) => OpenBiosPicker())!
             .SetNegativeButton("Cancel", (_, _) => _pendingDisk = null)!
             .Show();

@@ -595,9 +595,10 @@ public sealed partial class MainForm : Form
     bool LocateBios(bool explain)
     {
         if (explain && MessageBox.Show(this,
-                "Famicom Disk System games need the FDS BIOS (disksys.rom, 8 KB), which is not included.\n\n" +
+                "FDS BIOS is set to \"Original disksys.rom only\", and disksys.rom (8 KB) was not found.\n\n" +
                 "Place disksys.rom next to BeamRacer.exe, next to the game, or select it now. It will be copied to:\n" + EmulatorHost.BiosPath +
-                "\n\nSelect the BIOS file now?", "BeamRacer - FDS BIOS required", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                "\n\nTo use BeamRacer's built-in BIOS instead, choose Disk > FDS BIOS > Built-in.\n\nSelect the BIOS file now?",
+                "BeamRacer - FDS BIOS required", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
             return false;
         using var dlg = new OpenFileDialog { Title = "Locate FDS BIOS (disksys.rom)", Filter = "FDS BIOS (*.rom;*.bin;*.nes)|*.rom;*.bin;*.nes|All files (*.*)|*.*" };
         if (dlg.ShowDialog(this) != DialogResult.OK) return false;
@@ -617,7 +618,23 @@ public sealed partial class MainForm : Form
         }
         disk.DropDownItems.Add(new ToolStripMenuItem("&Switch side / next disk", null, (_, _) => Host.NextDiskSide()) { ShortcutKeyDisplayString = _inputMap.HotkeyText(Hotkey.SwitchDiskSide), Enabled = sides > 0 });
         disk.DropDownItems.Add(new ToolStripSeparator());
-        disk.DropDownItems.Add(new ToolStripMenuItem("Set FDS &BIOS...", null, (_, _) => LocateBios(false)));
+        var bios = new ToolStripMenuItem("FDS &BIOS");
+        foreach (var (text, choice) in new[] {
+            ("&Automatic (disksys.rom if found, else built-in)", FdsBiosChoice.Auto),
+            ("B&uilt-in (BeamRacer's own)", FdsBiosChoice.BuiltIn),
+            ("&Original disksys.rom only", FdsBiosChoice.Original) })
+            bios.DropDownItems.Add(new ToolStripMenuItem(text, null, (_, _) => SetFdsBios(choice)) { Checked = FdsBios.Choice == choice });
+        bios.DropDownItems.Add(new ToolStripSeparator());
+        bios.DropDownItems.Add(new ToolStripMenuItem("&Set disksys.rom...", null, (_, _) => LocateBios(false)));
+        disk.DropDownItems.Add(bios);
+    }
+
+    /// <summary>Chooses the FDS BIOS; it applies from the next disk game loaded (or reset with a reload).</summary>
+    void SetFdsBios(FdsBiosChoice choice)
+    {
+        FdsBios.Choice = choice;
+        _settings.FdsBios = (int)choice;
+        _settings.Save();
     }
 
     void UpdateTitle()

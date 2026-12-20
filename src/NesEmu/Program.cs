@@ -45,6 +45,7 @@ static partial class Program
         if (hdr != null) settings.HdrOutput = hdr.Equals("sdr", StringComparison.OrdinalIgnoreCase) ? Controls.HdrOutput.ForceSdr : Controls.HdrOutput.Auto;
         if (sync != null) settings.SyncMode = sync.ToLowerInvariant() switch { "timer" => 1, "vrr" => 2, "display" => 3, _ => 0 };
         EmulatorHost.InitFds();
+        NesCore.FdsBios.Choice = (NesCore.FdsBiosChoice)Math.Clamp(settings.FdsBios, 0, 2);
         using var host = new EmulatorHost();
         var form = new MainForm(host, settings);
         if (display != null) form.SetDisplayFromString(display);

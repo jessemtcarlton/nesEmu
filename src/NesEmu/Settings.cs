@@ -35,6 +35,9 @@ public sealed class Settings
     public int HdrWhiteNits { get; set; }
     /// <summary>EmulatorHost.SyncMode: 0 = auto (exact console speed; VRR on variable-refresh displays), 1 = timer, 2 = VRR (G-Sync / FreeSync), 3 = lock to the display refresh (vsync + audio rate control).</summary>
     public int SyncMode { get; set; }
+    /// <summary>Which FDS BIOS runs disk games (NesCore.FdsBiosChoice): 0 = the user's disksys.rom if found, else the built-in one;
+    /// 1 = always the built-in one; 2 = only the user's disksys.rom.</summary>
+    public int FdsBios { get; set; }
     /// <summary>Flash a red mark at the picture's top left when the emulation was slowed or time was dropped (EmulatorHost.Exact.cs).</summary>
     public bool ShowSlowdownIndicator { get; set; } = true;
     /// <summary>Speed percent; 0 = unlimited.</summary>

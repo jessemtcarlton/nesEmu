@@ -47,9 +47,32 @@ public static class FdsDisk
         {
             sides[i] = new byte[SideSize];
             int start = off + i * stride;
-            if (start < d.Length) Array.Copy(d, start, sides[i], 0, Math.Min(SideSize, d.Length - start));
+            if (stride == 65536 && QdHasCrcs(d, start)) QdToCompact(d, start, sides[i]);
+            else if (start < d.Length) Array.Copy(d, start, sides[i], 0, Math.Min(SideSize, d.Length - start));
         }
         return sides;
+    }
+
+    /// <summary>A .qd side keeps each block's two CRC bytes: block 2 then starts at 58 instead of 56.</summary>
+    static bool QdHasCrcs(byte[] d, int start) => HvcAt(d, start) && start + 58 < d.Length && d[start + 58] == 2 && d[start + 56] != 2;
+
+    /// <summary>Copies a .qd side's blocks into the compact layout, dropping the CRC after each block.</summary>
+    static void QdToCompact(byte[] d, int start, byte[] side)
+    {
+        int end = Math.Min(d.Length, start + 65536), p = start, o = 0;
+        bool Copy(int len)
+        {
+            if (len <= 0 || p + len > end || o + len > side.Length) return false;
+            Array.Copy(d, p, side, o, len);
+            p += len + 2; o += len;
+            return true;
+        }
+        if (!Copy(56) || p >= end || d[p] != 2 || !Copy(2)) return;
+        while (p + 16 <= end && d[p] == 3)
+        {
+            int size = d[p + 13] | (d[p + 14] << 8);
+            if (!Copy(16) || p >= end || d[p] != 4 || !Copy(1 + size)) return;
+        }
     }
 
     /// <summary>Builds an .fds file (with the 16-byte header) from sides.</summary>
@@ -101,8 +124,8 @@ public static class FdsDisk
             if (side[p] == 2)
             {
                 Block(2);
-                int files = side[p - 1];
-                for (int f = 0; f < files && p + 16 <= side.Length && side[p] == 3; f++)
+                // every file block pair, including "hidden" files past the count in block 2 (copy protection, custom loaders)
+                while (p + 16 <= side.Length && side[p] == 3)
                 {
                     int size = side[p + 13] | (side[p + 14] << 8);
                     Block(16);
@@ -140,8 +163,8 @@ public static class FdsDisk
         _pendingFile = 0;
         if (!Block(1, out _)) return side;
         if (!Block(2, out _)) return side;
-        int files = side[o - 1];
-        for (int f = 0; f < files; f++)
+        // hidden files past the count in block 2 are kept too
+        while (true)
         {
             if (!Block(3, out _)) break;
             _pendingFile = side[o - 3] | (side[o - 2] << 8);
