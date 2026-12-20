@@ -267,7 +267,7 @@ public sealed unsafe partial class DisplayControl : Control
 
     /// <summary>The raw console picture as ARGB (no cropping, no filter): 256x240 for the NES, 160x144 for the Game Boy, 240x160 for the
     /// GBA, the Super NES's low-resolution 256 x 224 / 239 (its hi-res frames: <see cref="CaptureRawHd"/>), the Mega Drive's 320 or 256
-    /// x 224 / 240 / 448 / 480.</summary>
+    /// x 224 / 240 / 448 / 480, the Virtual Boy's 384 or 768 x 224 (from its exact HD picture).</summary>
     public uint[] CaptureRaw(out int w, out int h)
     {
         if (_host.MdActive)
@@ -281,6 +281,8 @@ public sealed unsafe partial class DisplayControl : Control
             }
         }
         (w, h) = _host.FrameSource;
+        if (w > Ppu.Width)
+            lock (_host.FrontLock) return FrontFrame.FromWideHd(_host.HdFront, w, h);
         var px = new uint[w * h];
         lock (_host.FrontLock)
             for (int y = 0; y < h; y++) Buffer.BlockCopy(_host.Front, y * Ppu.Width * 4, px, y * w * 4, w * 4);

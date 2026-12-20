@@ -36,6 +36,8 @@ public static class BiosIds
         string file = system switch
         {
             ConsoleSystem.GameBoyAdvance => "gba_bios.bin",
+            ConsoleSystem.PokemonMini => "bios.min",
+            ConsoleSystem.SuperNes => "the Sufami Turbo or BS-X BIOS",
             ConsoleSystem.Sega32X => "32X_G_BIOS.BIN, 32X_M_BIOS.BIN and 32X_S_BIOS.BIN",
             _ => Platforms.Find(system)?.Info?.Bios is { Count: > 0 } pb ? pb[0].FileName : "disksys.rom",
         };
@@ -56,6 +58,8 @@ public static class BiosIds
         + system switch
         {
             ConsoleSystem.GameBoyAdvance => "To use it, set that gba_bios.bin as the BIOS (Game Boy Advance menu) or put it next to the game.",
+            ConsoleSystem.PokemonMini => "To use it, set that bios.min as the BIOS (Pokémon Mini menu) or put it next to the game.",
+            ConsoleSystem.SuperNes => "To use it, set that BIOS in the Super NES menu or put it next to the game.",
             ConsoleSystem.Sega32X => "To use it, put those three 32X BIOS files in the BIOS folder (32X menu) or next to the game.",
             _ => Platforms.Find(system)?.Info?.Bios is { Count: > 0 } pb
                 ? $"To use it, choose that {pb[0].FileName} in Emulation > Platform settings > {ConsoleSystems.Name(system)}, or put it next to the game."

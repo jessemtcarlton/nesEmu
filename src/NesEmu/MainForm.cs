@@ -238,6 +238,8 @@ public sealed partial class MainForm : Form
         emu.DropDownItems.Add(BuildSnesMenu()); // MainForm.Consoles.cs
         emu.DropDownItems.Add(BuildGbaMenu());
         emu.DropDownItems.Add(BuildSegaMenu());
+        emu.DropDownItems.Add(BuildVbMenu());
+        emu.DropDownItems.Add(BuildPmMenu());
         emu.DropDownItems.Add(BuildMegaDriveMenu());
         emu.DropDownItems.Add(Build32XMenu()); // MainForm.Consoles.cs
         emu.DropDownItems.Add(BuildPlatformsMenu()); // plugin platforms (MainForm.Plugins.cs)
@@ -308,7 +310,7 @@ public sealed partial class MainForm : Form
             input.DropDownItems.Add(NesOnly(sub));
         }
         var exp = new ToolStripMenuItem("Expansion port (Famicom)");
-        foreach (var (e, name) in new[] { (0, "None"), (1, "Famicom 4-player adapter (players 3/4)"), (2, "Arkanoid paddle (Famicom)") })
+        foreach (var (e, name) in new[] { (0, "None"), (1, "Famicom 4-player adapter (players 3/4)"), (2, "Arkanoid paddle (Famicom)"), (3, "Family BASIC keyboard and Data Recorder") })
         {
             int ev = e;
             var it = new ToolStripMenuItem(name, null, (_, _) => { var c = Host.Nes.InputConfig; c.Expansion = (ExpansionDevice)ev; SetInputConfig(c, true); });
@@ -321,6 +323,8 @@ public sealed partial class MainForm : Form
         _autoDevices.Click += (_, _) => { _settings.AutoDevices = _autoDevices.Checked; _settings.Save(); };
         _autoDevices.Checked = _settings.AutoDevices;
         input.DropDownItems.Add(NesOnly(_autoDevices));
+        input.DropDownItems.AddRange(BuildFamilyBasicItems()); // keyboard mode, Tape (MainForm.FamilyBasic.cs)
+        input.DropDownOpening += (_, _) => RefreshKeyboardModeItem();
         input.DropDownItems.Add(new ToolStripSeparator());
         var turbo = _turboMenu;
         foreach (int hz in new[] { 30, 20, 15, 10 })
@@ -461,6 +465,7 @@ public sealed partial class MainForm : Form
             foreach (var (d, it) in _portItems[p]) it.Checked = !c.FourScore && (int)(p == 0 ? c.Port1 : c.Port2) == d;
         foreach (var (e, it) in _expItems) it.Checked = (int)c.Expansion == e;
         _fourScore.Checked = c.FourScore;
+        if (c.Expansion != ExpansionDevice.FamilyBasicKeyboard && Host.Input.KeyboardMode) SetKeyboardMode(false);
     }
 
     /// <summary>After a ROM load: auto-select devices from the header / known titles, else the user's own configuration.</summary>
@@ -471,6 +476,8 @@ public sealed partial class MainForm : Form
         var c = _settings.AutoDevices ? InputDb.Suggest(cart) : null;
         SetInputConfig(c ?? _manualConfig, false);
         if (c != null) _statusLabel.Text = "Input devices: " + c.Value;
+        if (c?.Expansion == ExpansionDevice.FamilyBasicKeyboard)
+            _statusLabel.Text = "Family BASIC keyboard plugged in: " + _inputMap.HotkeyText(Hotkey.ToggleFamilyKeyboard) + " (Input > Family BASIC keyboard mode) types on it";
     }
 
     void UpdatePauseText() => _pause.Text = Host.Paused ? "Resume" : "Pause";
@@ -484,6 +491,7 @@ public sealed partial class MainForm : Form
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
+        if (msg.Msg is 0x100 or 0x104 && HandleKeyboardModeKey(keyData)) return true; // typing on the Family BASIC keyboard
         if (HandleDisplayKey(keyData)) return true;
         if (msg.Msg is 0x100 or 0x104 && HandleHotkeyKey(keyData)) return true; // WM_KEYDOWN / WM_SYSKEYDOWN
         if (msg.Msg is 0x100 or 0x104 && HandlePlatformShortcut(keyData)) return true; // a plugin platform's command (MainForm.Plugins.cs)
@@ -524,25 +532,40 @@ public sealed partial class MainForm : Form
     // ------------------------------------------------------------------ ROMs
     void OpenDialog()
     {
-        using var dlg = new OpenFileDialog { Filter = WithPluginExtensions("Games (*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.32x;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.32x;*.zip|NES / Famicom Disk System (*.nes;*.unf;*.unif;*.fds;*.qd)|*.nes;*.unf;*.unif;*.fds;*.qd|Game Boy / Game Boy Color (*.gb;*.gbc)|*.gb;*.gbc|Super NES (*.sfc;*.smc;*.swc;*.fig)|*.sfc;*.smc;*.swc;*.fig|Game Boy Advance (*.gba;*.agb)|*.gba;*.agb|Master System / Game Gear / SG-1000 (*.sms;*.mk3;*.gg;*.sg;*.sc)|*.sms;*.mk3;*.gg;*.sg;*.sc|Mega Drive / Genesis (*.md;*.gen;*.smd;*.bin)|*.md;*.gen;*.smd;*.bin|32X (*.32x)|*.32x|NSF music (*.nsf;*.nsfe)|*.nsf;*.nsfe|All files (*.*)|*.*"), Title = "Open ROM" };
-        if (dlg.ShowDialog(this) == DialogResult.OK) OpenRom(dlg.FileName);
+        using var dlg = new OpenFileDialog { Filter = WithPluginExtensions("Games (*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.32x;*.vb;*.vboy;*.min;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.32x;*.vb;*.vboy;*.min;*.zip|NES / Famicom Disk System (*.nes;*.unf;*.unif;*.fds;*.qd)|*.nes;*.unf;*.unif;*.fds;*.qd|Game Boy / Game Boy Color (*.gb;*.gbc)|*.gb;*.gbc|Super NES, Sufami Turbo, Satellaview (*.sfc;*.smc;*.swc;*.fig;*.st;*.bs)|*.sfc;*.smc;*.swc;*.fig;*.st;*.bs|Game Boy Advance (*.gba;*.agb)|*.gba;*.agb|Master System / Game Gear / SG-1000 (*.sms;*.mk3;*.gg;*.sg;*.sc)|*.sms;*.mk3;*.gg;*.sg;*.sc|Mega Drive / Genesis (*.md;*.gen;*.smd;*.bin)|*.md;*.gen;*.smd;*.bin|32X (*.32x)|*.32x|Virtual Boy (*.vb;*.vboy)|*.vb;*.vboy|Pokémon Mini (*.min)|*.min|Game & Watch program (*.bin)|*.bin|NSF music (*.nsf;*.nsfe)|*.nsf;*.nsfe|All files (*.*)|*.*"), Title = "Open ROM" };
+        // the Game & Watch filter (the 11th) says what a .bin is: its dumps carry no header (other .bin files go by their content)
+        const int GameAndWatchFilter = 11;
+        if (dlg.ShowDialog(this) == DialogResult.OK)
+            OpenRom(dlg.FileName, null, dlg.FilterIndex == GameAndWatchFilter && dlg.FileName.EndsWith(".bin", StringComparison.OrdinalIgnoreCase)
+                ? NesCore.Systems.ConsoleSystem.GameAndWatch : null);
     }
 
-    public bool OpenRom(string path, string? patchPath = null)
+    /// <summary>Opens a game (<paramref name="asSystem"/>: the console to run it on instead of the one its file says).</summary>
+    public bool OpenRom(string path, string? patchPath = null, NesCore.Systems.ConsoleSystem? asSystem = null)
     {
         SyncGameBeforeLoad(EmulatorHost.RomNameFor(path, patchPath)); // newest battery save / states from the sync folder (MainForm.Sync.cs)
         try
         {
-            try { Host.LoadRom(path, patchPath); }
+            try { Host.LoadRom(path, patchPath, asSystem); }
             catch (NesCore.FdsBiosMissingException)
             {
                 if (!LocateBios(true)) return false;
-                Host.LoadRom(path, patchPath);
+                Host.LoadRom(path, patchPath, asSystem);
             }
             catch (GbaCore.GbaBiosMissingException)
             {
                 if (!LocateGbaBios(true)) return false; // MainForm.Consoles.cs
-                Host.LoadRom(path, patchPath);
+                Host.LoadRom(path, patchPath, asSystem);
+            }
+            catch (SnesCore.SnesAddOnBiosMissingException ex)
+            {
+                if (!LocateAddOnBios(ex.AddOn, true)) return false; // MainForm.Consoles.cs
+                Host.LoadRom(path, patchPath, asSystem);
+            }
+            catch (PmCore.PmBiosMissingException)
+            {
+                if (!LocatePmBios(true)) return false; // MainForm.Consoles.cs
+                Host.LoadRom(path, patchPath, asSystem);
             }
             catch (MdCore.MarsBiosMissingException)
             {

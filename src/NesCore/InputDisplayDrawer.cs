@@ -288,14 +288,14 @@ public static class InputDisplayDrawer
         var shape = m.Shape;
         if (shape != null)
         {
+            // every capsule's edge before any fill: a body of several capsules (the Virtual Boy's grips) has no seams inside
+            foreach (var part in shape.Parts)
+                if (part.Kind == PadPartKind.Capsule) p.Capsule(part.X, part.Y, part.W, part.H, part.R + 2, CaseEdge);
             foreach (var part in shape.Parts)
                 switch (part.Kind)
                 {
                     case PadPartKind.Case: p.Rect(part.X, part.Y, part.W, part.H, Case, CaseEdge); break;
-                    case PadPartKind.Capsule:
-                        p.Capsule(part.X, part.Y, part.W, part.H, part.R + 2, CaseEdge);
-                        p.Capsule(part.X, part.Y, part.W, part.H, part.R, Case);
-                        break;
+                    case PadPartKind.Capsule: p.Capsule(part.X, part.Y, part.W, part.H, part.R, Case); break;
                     case PadPartKind.Screen: p.Rect(part.X, part.Y, part.W, part.H, Backdrop, CaseEdge); break;
                     case PadPartKind.Cross:
                     {

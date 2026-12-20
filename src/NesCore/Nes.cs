@@ -69,6 +69,7 @@ public sealed partial class Nes
         Cpu = new Cpu(this);
         Zapper = new Zapper(this);
         FourScore = new FourScore(Pads);
+        Tape = new FamilyTape(this);
         Ppu = new Ppu(this);
         Apu = new Apu(this);
     }
@@ -204,6 +205,7 @@ public sealed partial class Nes
 
     public void PowerOn()
     {
+        Tape.BeforePowerOn(); // the deck keeps running across a power cycle; its position counts from the cycle counter
         Array.Clear(Ram);
         CycleCount = 0;
         LagCount = 0; LagFrame = false;

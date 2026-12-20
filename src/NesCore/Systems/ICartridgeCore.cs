@@ -24,7 +24,7 @@ public static class CartridgeSaves
     /// <summary>Throws <see cref="InvalidDataException"/> when a save file of <paramref name="length"/> bytes cannot be the running
     /// game's: the Game Boy takes the RAM optionally followed by a 44 / 48-byte MBC3 clock block, the Super NES exactly its RAM, the
     /// GBA one of its save chips' sizes (512 bytes EEPROM up to 128 KB flash), the Sega 8-bit consoles 8, 16 or 32 KB, the Mega
-    /// Drive 128 bytes (EEPROM) to 128 KB.</summary>
+    /// Drive 128 bytes (EEPROM) to 128 KB, the Virtual Boy and the Pokémon Mini (its EEPROM) exactly 8 KB.</summary>
     public static void CheckImport(ICartridgeCore core, int length)
     {
         ArgumentNullException.ThrowIfNull(core);
@@ -49,6 +49,14 @@ public static class CartridgeSaves
             case ConsoleSystem.GameGear:
                 if (length is not (8192 or 16384 or 32768))
                     throw new InvalidDataException($"A Master System / Game Gear save is 8, 16 or 32 KB; this file has {length} bytes.");
+                break;
+            case ConsoleSystem.VirtualBoy:
+                if (length != 8192)
+                    throw new InvalidDataException($"A Virtual Boy save is 8 KB (8192 bytes); this file has {length} bytes.");
+                break;
+            case ConsoleSystem.PokemonMini:
+                if (length != 8192)
+                    throw new InvalidDataException($"A Pokémon Mini save (its EEPROM) is 8 KB (8192 bytes); this file has {length} bytes.");
                 break;
             default:
                 if (length != need && length != need + 44 && length != need + 48)

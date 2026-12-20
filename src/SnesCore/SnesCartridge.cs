@@ -67,6 +67,14 @@ public sealed class SnesCartridge
         BuildMap();
     }
 
+    /// <summary>The cartridge of a game behind an add-on board (<see cref="SnesBoard"/>): the board maps everything, so the page
+    /// table stays empty; this carries the title and the battery RAM.</summary>
+    internal SnesCartridge(byte[] rom, string title, byte[] sram, bool battery)
+    {
+        Rom = rom; Title = title; Sram = sram; HasBattery = battery && sram.Length > 0;
+        Mapping = SnesMapping.LoRom; HeaderOffset = -1; Country = 0;
+    }
+
     static uint NextPow2(uint v)
     {
         uint p = 1;

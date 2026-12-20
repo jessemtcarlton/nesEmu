@@ -245,7 +245,7 @@ public sealed partial class NetplaySession
         {
             FailJoinLocked(offer.PlatformId != null || Platforms.IsPlugin(offer.System)
                 ? $"The host plays {offer.Describe()} on the {Platforms.NameOf(offer.System, offer.PlatformId)}, which netplay here cannot run (a platform that is not installed, or one without netplay support)."
-                : $"The host plays {offer.Describe()} on the {ConsoleSystems.Name(offer.System)}, which netplay in this version cannot run.");
+                : $"The host plays {offer.Describe()} on the {ConsoleSystems.Name(offer.System)}: this version cannot play its games in netplay yet.");
             return;
         }
         var pv = _opt.Provider;

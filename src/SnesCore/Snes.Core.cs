@@ -99,6 +99,7 @@ public sealed partial class Snes : ICartridgeCore
     {
         if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
         StateSnapshot.Load(this, data, Excluded);
+        Board?.AfterStateLoad();
         if (!keepAudio) Apu.ClearAudio();
     }
 
@@ -154,10 +155,12 @@ public sealed partial class Snes : ICartridgeCore
         {
             StateSnapshot.Load(this, raw.ToArray(), Excluded);
             if (!StateIsConsistent()) throw new InvalidDataException("Save state values out of range");
+            AddOnStateLoaded();
         }
         catch (Exception e) when (e is InvalidDataException or EndOfStreamException or IndexOutOfRangeException or ArgumentException)
         {
             StateSnapshot.Load(this, undo.ToArray(), Excluded);
+            Board?.AfterStateLoad();
             throw e as InvalidDataException ?? new InvalidDataException("Bad save state", e);
         }
         Apu.ClearAudio();
@@ -237,7 +240,7 @@ public sealed partial class Snes : ICartridgeCore
             if (a < 0x6000) return _mdr;
         }
         else if ((bank & 0xFE) == 0x7E) return _wram[(int)(addr & 0x1FFFF)];
-        return Cart.Read(addr, _mdr);
+        return Board != null ? Board.Peek(addr, _mdr) : Cart.Read(addr, _mdr);
     }
 
     /// <summary>Changes RAM at a CPU address (work RAM and cartridge RAM only).</summary>
@@ -249,6 +252,7 @@ public sealed partial class Snes : ICartridgeCore
         int a = (int)(addr & 0xFFFF);
         if ((bank & 0x40) == 0 && a < 0x2000) _wram[a] = value;
         else if ((bank & 0xFE) == 0x7E) _wram[(int)(addr & 0x1FFFF)] = value;
+        else if (Board != null) Board.Poke(addr, value);
         else if (Cart.KindAt(addr) == SnesCartridge.PageSram) Cart.Write(addr, value);
     }
 }

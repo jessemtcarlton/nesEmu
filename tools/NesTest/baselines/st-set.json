@@ -1,0 +1,101 @@
+{
+  "comment": "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+  "frames": [
+    600,
+    1800,
+    3000
+  ],
+  "roms": {
+    "set:Nintendo - Sufami Turbo/Bishoujo Senshi Sailor Moon Sailor Stars - Fuwafuwa Panic 2 (Japan).zip": {
+      "system": "SufamiTurbo",
+      "crc": "bb5c4238",
+      "600": "372e3c96:5885e412",
+      "1800": "e053e923:967718f7",
+      "3000": "44e86c61:b9e1d5ab"
+    },
+    "set:Nintendo - Sufami Turbo/Crayon Shin-chan - Nagagutsu Dobon!! (Japan).zip": {
+      "system": "SufamiTurbo",
+      "crc": "8eb753f3",
+      "600": "b5f40496:e7aacdc5",
+      "1800": "8913c961:e7aacdc5",
+      "3000": "1844c1a3:e7aacdc5"
+    },
+    "set:Nintendo - Sufami Turbo/Gegege no Kitarou - Youkai Donjara (Japan).zip": {
+      "system": "SufamiTurbo",
+      "crc": "4296500d",
+      "600": "6529688c:e7aacdc5",
+      "1800": "b75eaea0:e7aacdc5",
+      "3000": "f57d8e21:e7aacdc5"
+    },
+    "set:Nintendo - Sufami Turbo/Gekisou Sentai Carranger - Zenkai! Racer Senshi (Japan).zip": {
+      "system": "SufamiTurbo",
+      "crc": "14c66fca",
+      "600": "4611e2df:f96a0de6",
+      "1800": "ed644a8b:5f65e154",
+      "3000": "e813ee91:31f5c60e"
+    },
+    "set:Nintendo - Sufami Turbo/Poi Poi Ninja World (Japan).zip": {
+      "system": "SufamiTurbo",
+      "crc": "32b2b3dd",
+      "600": "14518a39:f7193699",
+      "1800": "d9d9b8d9:5b8cb901",
+      "3000": "b4f0492a:847fcea0"
+    },
+    "set:Nintendo - Sufami Turbo/SD Gundam Generation - Axis Senki (Japan).zip": {
+      "system": "SufamiTurbo",
+      "crc": "72b4235f",
+      "600": "922b73c6:1b2c7ec5",
+      "1800": "89398ab0:79b5528f",
+      "3000": "3e5cc7d2:b6b14efe"
+    },
+    "set:Nintendo - Sufami Turbo/SD Gundam Generation - Babylonia Kenkoku Senki (Japan).zip": {
+      "system": "SufamiTurbo",
+      "crc": "792d884c",
+      "600": "7f179dec:1b2c7ec5",
+      "1800": "684ba8a0:669274e5",
+      "3000": "551f358a:c7163c8b"
+    },
+    "set:Nintendo - Sufami Turbo/SD Gundam Generation - Colony Kakutouki (Japan).zip": {
+      "system": "SufamiTurbo",
+      "crc": "c5dfa8fd",
+      "600": "f68a08dc:e7aacdc5",
+      "1800": "c7e7a076:7663dc1a",
+      "3000": "4181f219:7663dc1a"
+    },
+    "set:Nintendo - Sufami Turbo/SD Gundam Generation - Gryps Senki (Japan).zip": {
+      "system": "SufamiTurbo",
+      "crc": "48ecae44",
+      "600": "9ae15511:b0d172c5",
+      "1800": "fa99b21f:245cd28f",
+      "3000": "ff0f2ec8:962c4ae2"
+    },
+    "set:Nintendo - Sufami Turbo/SD Gundam Generation - Ichinen Sensouki (Japan).zip": {
+      "system": "SufamiTurbo",
+      "crc": "afd74dcb",
+      "600": "579a6b2a:0f09cec5",
+      "1800": "817c8fb0:2b3f8710",
+      "3000": "3e49011c:6c9bc5dc"
+    },
+    "set:Nintendo - Sufami Turbo/SD Gundam Generation - Zanscare Senki (Japan).zip": {
+      "system": "SufamiTurbo",
+      "crc": "efd3a865",
+      "600": "0501b4be:e7aacdc5",
+      "1800": "245d5f82:e765bffd",
+      "3000": "43da7780:9e841611"
+    },
+    "set:Nintendo - Sufami Turbo/SD Ultra Battle - Seven Densetsu (Japan).zip": {
+      "system": "SufamiTurbo",
+      "crc": "43ad5a45",
+      "600": "1f0b62ac:a8621eaf",
+      "1800": "60a89b11:5faacdc5",
+      "3000": "60a89b11:5faacdc5"
+    },
+    "set:Nintendo - Sufami Turbo/SD Ultra Battle - Ultraman Densetsu (Japan).zip": {
+      "system": "SufamiTurbo",
+      "crc": "04939d14",
+      "600": "2a09944e:770e25d2",
+      "1800": "315cebe0:02103505",
+      "3000": "c570c39c:8518c895"
+    }
+  }
+}

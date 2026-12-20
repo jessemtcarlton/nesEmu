@@ -30,6 +30,10 @@ using NesCore;
 //   NesTest gbatest [--root <dir with testroms/>] [--only <text>] [--part cpu|roms|bios|state|save] [--max N] [--verbose]
 //                                                                  (Game Boy Advance core: ARM7TDMI single-step, test ROMs, BIOS, states)
 //   NesTest z80test [--root <dir with testroms/>] [--only <file>] [--part ss|zex|zexdoc|zexall] [--max N] [--verbose]   (Z80: single-step JSON, ZEXDOC/ZEXALL)
+//   NesTest addontest [--part unit|st|bs|probe|trace] [--sets dir] [--st-bios f] [--bs-bios f] [--frames n] [--shots dir]   (Sufami Turbo / Satellaview)
+//   NesTest vbtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n] [--jobs n]; vbshot <rom|zip> <frames> <out.png> [--mode anaglyph|left|sbs|cross]   (Virtual Boy core)
+//   NesTest pmtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n] [--jobs n]   (Pokémon Mini core)
+//   NesTest gwtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n]   (Game & Watch core)
 //   NesTest ym2612test   (Mega Drive FM chip alone: pitch, scale, DAC, timers, busy, release, spam, state, speed)
 //   NesTest m68ktest [--root <dir with testroms/>] [--only <file>] [--max N] [--jobs N] [--show N] [--verbose]   (68000: SingleStepTests 680x0 JSON)
 //   NesTest marstest <rom> [--frames N] [--trace] [--shot <png>] [--input]   (one 32X game: SH-2 / 68000 state, timing, MarsTest.cs)
@@ -37,6 +41,7 @@ using NesCore;
 //   NesTest sh2test [--root <dir with testroms/>] [--only <file>|extra] [--max N] [--show N] [--bench]   (SH-2: SH-4 single-step data + hand-written, Sh2Test.cs)
 //   NesTest mdtest [--part units|roms|state|audio] [--sets <ROM-set root>] [--shots dir]; mdshot <rom|zip> <frames> <out.png>; mdbench <rom|zip>... [--frames N]   (Mega Drive core)
 //   NesTest smstest [--root <dir with testroms/>] [--part roms|state] [--shots dir]; smsshot <rom|zip> <frames> <out.png> [--model sg|sms|gg]   (Sega 8-bit core)
+//   NesTest familybasictest [--part unit|real] [--cart <rom|zip>] [--tape <wav|zip>] [--seconds n] [--shots dir]   (Family BASIC keyboard and Data Recorder)
 //   NesTest coretest                                               (system-neutral services on a non-NES test core, CoreTest.cs)
 //   NesTest playstationtest                                        (DualShock 4 / DualSense reports, button names, motion to tilt)
 //   NesTest videotest [--out dir] [--rom nes] [--gbrom gb] [--frames n]; videotest check <file.mp4> [--seconds s]   (video recording, VideoTest.cs)
@@ -109,6 +114,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "ntsccal" => FilterTest.Calibrate(),
     "debugtest2" => DebugTest2.Run(args),
     "inputtest" => InputTest.Run(),
+    "familybasictest" => FamilyBasicTest.Run(args),
     "androidinputtest" => AndroidInputTest.Run(),
     "inputmaptest" => InputMapTest.Run(),
     "playstationtest" => PlayStationTest.Run(),
@@ -144,6 +150,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "gbsensortest" => GbSensorTest.Run(args),
     "gbsensorshot" => GbSensorTest.Shot(args),
     "snestest" => SnesTest.Run(args),
+    "addontest" => SnesAddOnTest.Run(args),
     "gbatest" => GbaTest.Run(args),
     "z80test" => Z80Test.Run(args),
     "ym2612test" => Ym2612Test.Run(args),
@@ -156,6 +163,10 @@ return args.Length == 0 ? Usage() : args[0] switch
     "mdbench" => MdTest.Bench(args),
     "smstest" => SmsTest.Run(args),
     "smsshot" => SmsTest.Shot(args),
+    "vbtest" => VbTest.Run(args),
+    "vbshot" => VbTest.Shot(args),
+    "pmtest" => PmTest.Run(args),
+    "gwtest" => GwTest.Run(args),
     "consolebench" => ConsoleBench.Run(args),
     "snesrun" => SnesTest.Boot(args),
     "snessweep" => SnesTest.Sweep(args),

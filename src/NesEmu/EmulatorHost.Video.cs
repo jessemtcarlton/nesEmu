@@ -147,16 +147,18 @@ public sealed partial class EmulatorHost
         string? rom, patch;
         ConsoleSystem running;
         GbModel model;
-        byte[]? image, gbaBios;
+        byte[]? image, gbaBios, pmBios;
         bool spriteLimit, oam, snesPal, smsPal, smsJapan, smsFm, mdSix;
         MdCore.MdRegion mdRegion;
+        VbCore.VbDisplayMode vbMode;
         lock (EmuLock)
         {
             if (!_core.IsLoaded) throw new InvalidOperationException("No game loaded");
             if (Nsf != null) throw new InvalidOperationException("Movies of the NSF player cannot be rendered");
-            rom = RomPath; patch = PatchPath; running = _core.System; model = Gb.RequestedModel; image = _gameImage; gbaBios = _gbaBios;
+            rom = RomPath; patch = PatchPath; running = _core.System; model = Gb.RequestedModel; image = _gameImage; gbaBios = _gbaBios; pmBios = _pmBios;
             spriteLimit = Nes.Ppu.RemoveSpriteLimit; oam = Nes.Ppu.EmulateOamCorruption; snesPal = Snes.IsPal;
             smsPal = Sms.Pal; smsJapan = Sms.Japanese; smsFm = Sms.FmUnit;
+            vbMode = Vb.DisplayMode;
             mdRegion = Md.Japanese ? MdCore.MdRegion.Japan : Md.Pal ? MdCore.MdRegion.Europe : MdCore.MdRegion.Usa; mdSix = Md.SixButton[0];
         }
         static ConsoleSystem Family(ConsoleSystem s) => RomFiles.IsGameBoy(s) ? ConsoleSystem.GameBoy : s;
@@ -183,6 +185,20 @@ public sealed partial class EmulatorHost
                     var m = new SmsCore.Sms { SampleRate = 48000, PalOverride = smsPal, JapaneseOverride = smsJapan, FmUnit = smsFm };
                     m.Load(image, SmsCore.SegaInput.ModelOf(running));
                     return m;
+                case ConsoleSystem.VirtualBoy:
+                    // the eyes shown as on screen (384 or 768 wide; the recorder squeezes and stretches it back)
+                    var v = new VbCore.Vb { SampleRate = 48000, DisplayMode = vbMode };
+                    v.Load(image);
+                    return v;
+                case ConsoleSystem.PokemonMini:
+                    var pm = new PmCore.Pm { SampleRate = 48000, OriginalBios = pmBios };
+                    pm.Load(image);
+                    return pm;
+                case ConsoleSystem.GameAndWatch:
+                    // 288 wide: the recorder squeezes and stretches it back like the Virtual Boy's
+                    var gw = new GwCore.Gw { SampleRate = 48000 };
+                    gw.Load(image);
+                    return gw;
                 case ConsoleSystem.MegaDrive:
                 case ConsoleSystem.Sega32X:
                     // a 32X game runs on the running game's boot ROMs (they are not in the state)

@@ -173,6 +173,73 @@ static partial class FrontendTest
         var dbl = new uint[512 * 480];
         Eq("double copy height", NesCore.Display.FrontFrame.CopyDouble(lo, 256, 224, dbl), 448);
         Check("double copy fills 2x2", dbl[6 * 512 + 14] == 0xFF123456u && dbl[7 * 512 + 15] == 0xFF123456u && dbl[6 * 512 + 16] != 0xFF123456u);
+        // the Virtual Boy: names, battery file, its 384 / 768-wide picture squeezed into the 256-wide front with an exact 3x copy,
+        // drawn back at full width (SourceStretch) in the TV frame with square pixels; its 8 KB game pak RAM import
+        Eq("name: .vb", NesCore.Systems.RomFiles.SystemOfName("Game.vb"), NesCore.Systems.ConsoleSystem.VirtualBoy);
+        Eq("name: .vboy", NesCore.Systems.RomFiles.SystemOfName("game.vboy"), NesCore.Systems.ConsoleSystem.VirtualBoy);
+        Eq("battery file: .sav for the Virtual Boy", NesCore.Systems.RomFiles.BatteryExtension(NesCore.Systems.ConsoleSystem.VirtualBoy), ".sav");
+        var vo = o.ForSystem(NesCore.Systems.ConsoleSystem.VirtualBoy, 384, 224);
+        Check("Virtual Boy drawn 384x224 (256 squeezed, stretch 1.5), square pixels, no crop, in the TV frame", vo.SourceWidth == 256 && vo.SourceHeight == 224
+            && Math.Abs(vo.SourceStretch - 1.5) < 1e-9 && vo.Aspect == NesCore.Display.AspectMode.Square && vo.CropTop == 0 && vo.CropLeft == 0
+            && vo.ActiveTvFrame == NesCore.Display.TvFrameStyle.BlackTv && vo.Filter != NesCore.Display.FilterMode.Ntsc
+            && Math.Abs(NesCore.Display.DisplayGeometry.DisplayAspect(vo) - 384.0 / 224) < 1e-6);
+        var vs = o.ForSystem(NesCore.Systems.ConsoleSystem.VirtualBoy, 768, 224);
+        Check("Virtual Boy side by side drawn 768x224", Math.Abs(vs.SourceStretch - 3) < 1e-9 && Math.Abs(NesCore.Display.DisplayGeometry.DisplayAspect(vs) - 768.0 / 224) < 1e-6);
+        Check("other systems are not stretched", so.SourceStretch == 1 && mo.SourceStretch == 1 && go.SourceStretch == 1 && o.ForSystem(NesCore.Systems.ConsoleSystem.Nes, 256, 240).SourceStretch == 1);
+        foreach (int vw in new[] { 384, 768 })
+        {
+            var vbPic = new uint[vw * 224];
+            for (int y = 0; y < 224; y++)
+                for (int x = 0; x < vw; x++) vbPic[y * vw + x] = 0xFF000000u | (uint)(x * 255 / (vw - 1)) << 16 | (uint)y;
+            var front = new uint[256 * 240];
+            var hd = new uint[NesCore.Display.FrontFrame.MaxWideWidth * 240 * NesCore.Display.FrontFrame.WideScale];
+            Eq($"wide copy {vw}: height", NesCore.Display.FrontFrame.SqueezeWide(vbPic, vw, 224, front, hd), 224);
+            var back = NesCore.Display.FrontFrame.FromWideHd(hd, vw, 224);
+            Check($"wide copy {vw}: the exact picture comes back from the HD copy", back.AsSpan().SequenceEqual(vbPic));
+            uint f0 = front[10 * 256 + 128] >> 16 & 0xFF, e0 = vbPic[10 * vw + vw / 2] >> 16 & 0xFF;
+            Check($"wide copy {vw}: the squeezed front averages its columns", Math.Abs((int)f0 - (int)e0) <= 3 && (front[10 * 256 + 5] & 0xFF) == 10, $"{f0} vs {e0}");
+        }
+        try { NesCore.Systems.CartridgeSaves.CheckImport(new VbCore.Vb(), 8192); Check("Virtual Boy save import: 8 KB accepted", true); }
+        catch (InvalidDataException e) { Check("Virtual Boy save import: 8 KB accepted", false, e.Message); }
+        try { NesCore.Systems.CartridgeSaves.CheckImport(new VbCore.Vb(), 32768); Check("Virtual Boy save import: 32 KB refused", false); }
+        catch (InvalidDataException e) { Check("Virtual Boy save import: 32 KB refused", e.Message.Contains("8 KB", StringComparison.Ordinal), e.Message); }
+        // the Pokémon Mini: names, battery file, its 96x64 picture with square pixels in the tiny handheld (a handheld system), the
+        // window twice as large, its 8 KB EEPROM import
+        Eq("name: .min", NesCore.Systems.RomFiles.SystemOfName("Game.min"), NesCore.Systems.ConsoleSystem.PokemonMini);
+        Eq("battery file: .sav for the Pokémon Mini", NesCore.Systems.RomFiles.BatteryExtension(NesCore.Systems.ConsoleSystem.PokemonMini), ".sav");
+        var po = o.ForSystem(NesCore.Systems.ConsoleSystem.PokemonMini, 96, 64);
+        Check("Pokémon Mini drawn 96x64, square pixels, no crop, in the tiny handheld", po.SourceWidth == 96 && po.SourceHeight == 64
+            && po.SourceStretch == 1 && po.Aspect == NesCore.Display.AspectMode.Square && po.CropTop == 0 && po.CropLeft == 0
+            && po.ActiveTvFrame == NesCore.Display.TvFrameStyle.HandheldTiny && NesCore.Display.SystemFrames.IsHandheldSystem(NesCore.Systems.ConsoleSystem.PokemonMini)
+            && NesCore.Display.SystemFrames.GuessSystem(96, 64) == NesCore.Systems.ConsoleSystem.PokemonMini);
+        Check("Pokémon Mini window twice the usual scale", NesCore.Display.DisplayGeometry.WindowScaleFactor(NesCore.Systems.ConsoleSystem.PokemonMini) == 2
+            && NesCore.Display.DisplayGeometry.WindowScaleFactor(NesCore.Systems.ConsoleSystem.GameBoy) == 1);
+        try { NesCore.Systems.CartridgeSaves.CheckImport(new PmCore.Pm(), 8192); Check("Pokémon Mini save import: 8 KB accepted", true); }
+        catch (InvalidDataException e) { Check("Pokémon Mini save import: 8 KB accepted", false, e.Message); }
+        try { NesCore.Systems.CartridgeSaves.CheckImport(new PmCore.Pm(), 8193); Check("Pokémon Mini save import: 8193 bytes refused", false); }
+        catch (InvalidDataException e) { Check("Pokémon Mini save import: 8193 bytes refused", e.Message.Contains("8 KB", StringComparison.Ordinal), e.Message); }
+        // the Game & Watch: a .bin by its layout only, its 288x152 segment grid squeezed into the 256-wide front and drawn back with
+        // square pixels, a handheld without a frame of its own, no battery, 64 Hz, no RetroAchievements
+        Check("name: .bin says nothing", NesCore.Systems.RomFiles.SystemOfName("Chef (World).bin") == null
+            && NesCore.Systems.RomFiles.Extensions(NesCore.Systems.ConsoleSystem.GameAndWatch).SequenceEqual([".bin"]));
+        var gwo = o.ForSystem(NesCore.Systems.ConsoleSystem.GameAndWatch, GwCore.Gw.FrameWidth, GwCore.Gw.FrameHeight);
+        Check("Game & Watch drawn 288x152 (256 squeezed), square pixels, no crop, no frame", gwo.SourceWidth == 256 && gwo.SourceHeight == GwCore.Gw.FrameHeight
+            && Math.Abs(gwo.SourceStretch - GwCore.Gw.FrameWidth / 256.0) < 1e-9 && gwo.Aspect == NesCore.Display.AspectMode.Square && gwo.CropTop == 0 && gwo.CropLeft == 0
+            && gwo.ActiveTvFrame == NesCore.Display.TvFrameStyle.None && NesCore.Display.SystemFrames.IsHandheldSystem(NesCore.Systems.ConsoleSystem.GameAndWatch)
+            && Math.Abs(NesCore.Display.DisplayGeometry.DisplayAspect(gwo) - (double)GwCore.Gw.FrameWidth / GwCore.Gw.FrameHeight) < 1e-6,
+            $"{gwo.SourceWidth}x{gwo.SourceHeight} x{gwo.SourceStretch} {gwo.ActiveTvFrame}");
+        Check("Game & Watch: 64 Hz, no battery, no achievements", NesCore.Systems.ConsoleSystems.NominalFrameRate(NesCore.Systems.ConsoleSystem.GameAndWatch) == 64
+            && !new GwCore.Gw().HasBattery && !NesCore.Achievements.AchievementSession.SupportsSystem(NesCore.Systems.ConsoleSystem.GameAndWatch)
+            && NesCore.Achievements.AchievementSession.SupportsSystem(NesCore.Systems.ConsoleSystem.PokemonMini));
+        Check("Game & Watch keys from the NES rows", GwCore.GwNesPad.FromNesPad(NesCore.Controller.A | NesCore.Controller.B | NesCore.Controller.Start | NesCore.Controller.Select | NesCore.Controller.Up, true)
+            == (GwCore.GwInputLayout.Action | GwCore.GwInputLayout.Time | GwCore.GwInputLayout.GameA | GwCore.GwInputLayout.GameB | GwCore.GwInputLayout.Up | GwCore.GwInputLayout.Alarm));
+        {
+            var tq = new NesCore.PortInput { Turbo = NesCore.PortInput.TurboA | NesCore.PortInput.TurboB, Flags = NesCore.PortInput.FlagReset | NesCore.PortInput.FlagMic };
+            var on = GwCore.GwNesPad.FromNesPads(tq, 0); var off = GwCore.GwNesPad.FromNesPads(tq, 2);
+            int bOn = on.Pad1 | on.Pad2 << 8, bOff = off.Pad1 | off.Pad2 << 8;
+            Check("Game & Watch: turbo A autofires Action, turbo B is a held Alarm, reset kept, microphone dropped",
+                bOn == (GwCore.GwInputLayout.Action | GwCore.GwInputLayout.Alarm) && bOff == GwCore.GwInputLayout.Alarm && on.Flags == NesCore.PortInput.FlagReset, $"{bOn:X3} {bOff:X3} {on.Flags:X2}");
+        }
         string vm = NesCore.NetplaySession.VersionMismatch(NesCore.NetplaySession.ProtocolVersion, NesCore.NetplaySession.ProtocolVersion - 1);
         Check("netplay version message asks for an update", vm.Contains("please update", StringComparison.Ordinal), vm);
     }

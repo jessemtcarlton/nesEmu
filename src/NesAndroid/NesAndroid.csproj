@@ -34,6 +34,9 @@
     <ProjectReference Include="..\GbaCore\GbaCore.csproj" />
     <ProjectReference Include="..\Z80Core\Z80Core.csproj" />
     <ProjectReference Include="..\SmsCore\SmsCore.csproj" />
+    <ProjectReference Include="..\VbCore\VbCore.csproj" />
+    <ProjectReference Include="..\PmCore\PmCore.csproj" />
+    <ProjectReference Include="..\GwCore\GwCore.csproj" />
     <ProjectReference Include="..\M68kCore\M68kCore.csproj" />
     <ProjectReference Include="..\MdCore\MdCore.csproj" />
     <ProjectReference Include="..\Sh2Core\Sh2Core.csproj" />
@@ -46,6 +49,9 @@
     <TrimmerRootAssembly Include="GbaCore" />
     <TrimmerRootAssembly Include="Z80Core" />
     <TrimmerRootAssembly Include="SmsCore" />
+    <TrimmerRootAssembly Include="VbCore" />
+    <TrimmerRootAssembly Include="PmCore" />
+    <TrimmerRootAssembly Include="GwCore" />
     <TrimmerRootAssembly Include="M68kCore" />
     <TrimmerRootAssembly Include="MdCore" />
     <TrimmerRootAssembly Include="Sh2Core" />

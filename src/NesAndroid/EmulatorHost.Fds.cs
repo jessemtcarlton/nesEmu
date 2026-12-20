@@ -16,6 +16,8 @@ public sealed unsafe partial class EmulatorHost
     {
         try { if (File.Exists(BiosFile)) FdsBios.Override = FdsBios.Extract(File.ReadAllBytes(BiosFile)); } catch { }
         if (!GbaCore.GbaBiosFile.SearchDirs.Contains(_saveDir)) GbaCore.GbaBiosFile.SearchDirs.Add(_saveDir); // gba_bios.bin, kept like the FDS BIOS
+        if (!SnesCore.SnesAddOnBios.SearchDirs.Contains(_saveDir)) SnesCore.SnesAddOnBios.SearchDirs.Add(_saveDir); // STBIOS.bin, BS-X.bin
+        if (!PmCore.PmBios.SearchDirs.Contains(_saveDir)) PmCore.PmBios.SearchDirs.Add(_saveDir); // bios.min (EmulatorHost.PokemonMini.cs)
         if (!MdCore.MarsBiosFile.SearchDirs.Contains(_saveDir)) MdCore.MarsBiosFile.SearchDirs.Add(_saveDir); // the 32X's three files
     }
 

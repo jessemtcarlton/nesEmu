@@ -30,6 +30,7 @@ public partial class MainActivity
     {
         _host.Camera = new AndroidCamera(this, GbCore.Mbcs.PocketCamera.Width, GbCore.Mbcs.PocketCamera.Height) { DisplayRotation = ScreenRotation };
         _host.TiltSensor = new AndroidTilt(this) { DisplayRotation = ScreenRotation };
+        _host.Motion = new AndroidMotion(this); // the Pokémon Mini's shake and rumble (MainActivity.Consoles.cs)
         ApplySensorPrefs();
     }
 

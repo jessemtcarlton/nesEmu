@@ -37,6 +37,7 @@ public sealed partial class EmulatorHost
     {
         Camera?.Close();
         TiltSensor?.Stop();
+        Motion?.Stop(); // the Pokémon Mini's shake sensor and vibrator (EmulatorHost.PokemonMini.cs)
     }
 
     /// <summary>The frame's tilt for a tilt cartridge, level otherwise (emulation thread).</summary>
