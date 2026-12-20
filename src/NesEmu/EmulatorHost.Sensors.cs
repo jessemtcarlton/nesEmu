@@ -15,7 +15,10 @@ public sealed partial class EmulatorHost
     public readonly MfCamera Webcam = new(PocketCameraSize.Width, PocketCameraSize.Height);
     TiltInput? _tilt;
     /// <summary>Tilt from keys, a stick or the mouse (MBC7 games).</summary>
-    public TiltInput Tilt => _tilt ??= new TiltInput(_input);
+    public TiltInput Tilt => _tilt ??= new TiltInput(_input) { Extra = PadMotion };
+    PadMotionTilt? _padMotion;
+    /// <summary>Tilt from player 1's controller motion sensor (PlayStation pads), added to <see cref="Tilt"/>.</summary>
+    public PadMotionTilt PadMotion => _padMotion ??= new PadMotionTilt(_input);
 
     /// <summary>The webcam is open (status bar indicator).</summary>
     public bool CameraInUse => Webcam.Running;

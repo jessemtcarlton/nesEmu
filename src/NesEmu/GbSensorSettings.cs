@@ -25,6 +25,8 @@ public sealed class GbSensorSettings
     public string TiltMouseHold { get; set; } = "";
     /// <summary>Tilt at full key press or stick travel, in g (0.1-2).</summary>
     public double TiltMaxG { get; set; } = 1.0;
+    /// <summary>Player 1's controller motion sensor tilts the cartridge (PlayStation pads).</summary>
+    public bool TiltControllerMotion { get; set; } = true;
     /// <summary>Mouse travel in pixels for a full tilt.</summary>
     public int TiltMousePixels { get; set; } = 200;
 }

@@ -145,6 +145,16 @@ public sealed class Input
         return false;
     }
 
+    /// <summary>Player 1's controller's motion sensors, if a controller driving player 1 sends them (PlayStation pads).</summary>
+    public bool Player1Motion(out PadMotion motion)
+    {
+        var devs = _assignDevs;
+        foreach (int i in _assign[0])
+            if (i < devs.Length && devs[i].Connected && devs[i].Motion.Valid) { motion = devs[i].Motion; return true; }
+        motion = default;
+        return false;
+    }
+
     /// <summary>UI thread: controller hotkeys that were just pressed (bit = <see cref="Hotkey"/>). Polls the controllers itself so
     /// it also works while paused.</summary>
     public ulong PollPadHotkeys()

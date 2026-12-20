@@ -70,7 +70,22 @@ public sealed partial class MainForm
         {
             ToolTipText = "Keys, a controller stick or the mouse tilt Kirby Tilt 'n' Tumble and other tilt cartridges.",
         };
-        return [new ToolStripSeparator(), camera, tilt];
+        var motion = new ToolStripMenuItem("Tilt with the controller's &motion sensor")
+        {
+            Checked = Sensors.TiltControllerMotion,
+            ToolTipText = "A PlayStation controller (DualSense, DualShock 4) driving player 1 tilts the cartridge as you tilt it.",
+        };
+        motion.Click += (_, _) =>
+        {
+            Sensors.TiltControllerMotion = !Sensors.TiltControllerMotion;
+            motion.Checked = Sensors.TiltControllerMotion;
+            SensorsChanged();
+        };
+        var level = new ToolStripMenuItem("Set controller &level", null, (_, _) => Host.PadMotion.RequestLevel())
+        {
+            ToolTipText = "Hold the controller the way you want to play, then choose this: that pose becomes level.",
+        };
+        return [new ToolStripSeparator(), camera, tilt, motion, level];
     }
 
     void SetCameraSource(string source)
@@ -146,6 +161,8 @@ public sealed partial class MainForm
         t.MouseHold = new TiltInput.KeyHold(Bind.Parse(Sensors.TiltMouseHold));
         t.MaxG = (float)Math.Clamp(Sensors.TiltMaxG, 0.1, 2.0);
         t.MousePixels = Math.Clamp(Sensors.TiltMousePixels, 20, 2000);
+        Host.PadMotion.Enabled = Sensors.TiltControllerMotion;
+        Host.PadMotion.Gain = t.MaxG;
     }
 
     /// <summary>The tilt controls dialog: four keys, the stick, the mouse key and how far a full tilt goes.</summary>
