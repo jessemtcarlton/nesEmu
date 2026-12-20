@@ -63,8 +63,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     AudioTrack? _track;
     ByteBuffer? _audBuf;
     float* _aud;
-    const int AudCap = 8192;
-    readonly float[] _sampleBuf = new float[AudCap];
+    const int AudCap = 16384, AudFrames = AudCap / 2; // floats / stereo frames of the direct buffer
+    readonly float[] _sampleBuf = new float[AudCap]; // one frame's sound: mono samples or interleaved left/right frames
     long _framesWritten;
     int _targetSamples;
     bool _audioPlaying;
@@ -75,6 +75,9 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     bool _pitchCorrect = true;
     /// <summary>Keep the original pitch (time-stretched audio) at fast-forward / slow motion; off = muted at non-1x speeds.</summary>
     public bool PitchCorrectAudio { get => _pitchCorrect; set { _pitchCorrect = value; if (_speedAudio != null) _speedAudio.PitchCorrect = value; } }
+    /// <summary>"Sound: Stereo" (default) plays a stereo console's left and right as they are; off ("Mono", for one speaker) mixes
+    /// them to the middle. Recordings keep the console's own channels either way. Written by the UI thread, read per frame.</summary>
+    public volatile bool StereoAudio = true;
 
     public EmulatorHost(InputState input, string saveDir)
     {
@@ -270,7 +273,9 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             var marker = ReadMarker(f);
             var why = Movies.ValidateLoad(marker);
             if (why != null) throw new InvalidOperationException(why);
+            uint? bios = (_core as IBiosCore)?.BiosId;
             _core.LoadState(File.ReadAllBytes(f));
+            if (BiosIds.SwitchNote(_core, bios) is { } note) Notice?.Invoke(note); // made with the other GBA / FDS BIOS
             Movies.CommitLoad(marker);
             ResetRewind();
             _input.ReleaseLocks();
@@ -312,9 +317,11 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         try
         {
             int sr = Nes.Apu.SampleRate;
-            int min = AudioTrack.GetMinBufferSize(sr, ChannelOut.Mono, Encoding.PcmFloat);
+            // Always stereo: the Game Boy, Super NES and GBA are stereo consoles, and a mono console (the NES) is written to both
+            // sides, so switching consoles never reopens the track. Counts (fill, target, burst) are in frames.
+            int min = AudioTrack.GetMinBufferSize(sr, ChannelOut.Stereo, Encoding.PcmFloat);
             // Capacity only bounds the non-blocking writes; the latency is the fill level the loop paces to (_targetSamples).
-            int bytes = Math.Max(min, Math.Min(sr / 8, AudCap) * 4);
+            int bytes = Math.Max(min, Math.Min(sr / 8, AudFrames) * 8);
             var b = new AudioTrack.Builder()
                 .SetAudioAttributes(new AudioAttributes.Builder()!
                     .SetUsage(AudioUsageKind.Game)!
@@ -323,7 +330,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 .SetAudioFormat(new AudioFormat.Builder()!
                     .SetEncoding(Encoding.PcmFloat)!
                     .SetSampleRate(sr)!
-                    .SetChannelMask(ChannelOut.Mono)!
+                    .SetChannelMask(ChannelOut.Stereo)!
                     .Build()!)!
                 .SetBufferSizeInBytes(bytes)!
                 .SetTransferMode(AudioTrackMode.Stream)!;
@@ -332,7 +339,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             // Target fill: one video frame of audio (the emulator writes once per frame) plus a cushion of two hardware
             // bursts (>= 4 ms). Raised by the latency tuner in AudioWrite when the track underruns.
             _targetSamples = sr / 60 + Math.Max(2 * _burst, sr / 250);
-            _maxTarget = Math.Min(sr / 10, AudCap);
+            _maxTarget = Math.Min(sr / 10, AudFrames);
             try
             {
                 // a FAST track may come back with a smaller effective size than requested: use all of it, and never pace
@@ -355,10 +362,10 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         if (_track == null) return;
         // pre-fill with silence so playback starts with a small cushion
         new Span<float>(_aud, AudCap).Clear();
-        int n = Math.Min(_targetSamples, AudCap);
+        int n = Math.Min(_targetSamples, AudFrames);
         _audBuf!.Rewind();
-        int w = _track.Write(_audBuf, n * 4, WriteMode.NonBlocking);
-        if (w > 0) _framesWritten += w / 4;
+        int w = _track.Write(_audBuf, n * 8, WriteMode.NonBlocking);
+        if (w > 0) _framesWritten += w / 8;
         _lastWriteTs = 0; // the next write re-baselines the underrun counter (a starved / paused gap is not a tuning signal)
     }
 
@@ -384,16 +391,20 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         return (int)(uint)((uint)_framesWritten - played);
     }
 
-    void AudioWrite(float[] buf, int n)
+    /// <summary>Writes <paramref name="n"/> frames of <paramref name="channels"/> channels to the (stereo) track: a mono sample goes
+    /// to both sides.</summary>
+    void AudioWrite(float[] buf, int n, int channels)
     {
         if (_track == null || n <= 0) return;
-        for (int off = 0; off < n; off += AudCap)
+        bool stereo = channels == 2;
+        for (int off = 0; off < n; off += AudFrames)
         {
-            int c = Math.Min(AudCap, n - off);
-            for (int i = 0; i < c; i++) _aud[i] = buf[off + i];
+            int c = Math.Min(AudFrames, n - off);
+            if (stereo) for (int i = 0; i < 2 * c; i++) _aud[i] = buf[2 * off + i];
+            else for (int i = 0; i < c; i++) _aud[2 * i] = _aud[2 * i + 1] = buf[off + i];
             _audBuf!.Rewind();
-            int w = _track.Write(_audBuf, c * 4, WriteMode.NonBlocking); // excess is dropped if the buffer is full
-            if (w > 0) _framesWritten += w / 4;
+            int w = _track.Write(_audBuf, c * 8, WriteMode.NonBlocking); // excess is dropped if the buffer is full
+            if (w > 0) _framesWritten += w / 8;
         }
         if (!_audioPlaying) { _track.Play(); _audioPlaying = true; _lastWriteTs = 0; }
         TuneLatency();
@@ -538,7 +549,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             }
             if (!wasRunning) { EnsureAudio(); if (_track != null && _framesWritten == 0) PrimeAudio(); wasRunning = true; next = sw.ElapsedTicks; }
 
-            int n;
+            int n, ch = 1;
             var np = Netplay;
             bool hardcore = Hardcore;
             ReleaseUnavailableLocks(np != null, hardcore); // EmulatorHost.Slowdown.cs
@@ -565,10 +576,10 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                     // Rewind is suspended while a debugger is attached (its re-render would hit breakpoints) and during movies / netplay.
                     if (NesDebugger == null && np == null && !Movies.Active && Nsf == null && RewindTick())
                     {
-                        // the rewind sound: this frame's samples reversed (EmulatorHost.Rewind.cs)
-                        n = _core.ReadMonoSamples(_sampleBuf);
+                        // the rewind sound: this frame's samples reversed, by frame so left stays left (EmulatorHost.Rewind.cs)
+                        n = AudioFrames.Read(_core, _sampleBuf, out ch);
                         if (!_wasRewindAudio) _speedAudio!.Reset(); // the forward stream ends here
-                        Array.Reverse(_sampleBuf, 0, n);
+                        AudioFrames.Reverse(_sampleBuf, n, ch);
                         present = true; _wasRewindAudio = true;
                     }
                     else
@@ -579,8 +590,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                         if (np != null) np.EndFrame();
                         else if (frameDone && !Movies.Active && Nsf == null) RewindCapture();
                         FdsTick();
-                        n = _core.ReadMonoSamples(_sampleBuf); // the audio path is mono: a stereo core is mixed down
-                        if (frameDone) RecordVideoFrame(n); // the console's own samples, before speed / latency processing (EmulatorHost.Video.cs)
+                        n = AudioFrames.Read(_core, _sampleBuf, out ch); // frames: mono, or left/right pairs from a stereo console
+                        if (frameDone) RecordVideoFrame(n, ch); // the console's own samples, before speed / latency processing (EmulatorHost.Video.cs)
                         present = Nsf == null && (!frameDone || (_pacer.Locked ? ShowLocked() : ShouldPresent(sw.ElapsedTicks, next, freq, ff || speed == 0 || speed > 100))); // NSF: the player screen covers the picture. Above 100%: show at most one frame per refresh (the display cannot take more; waiting on it would cap the speed)
                     }
                     if (present) ConvertFrame(); // frameskip: skipped frames cost neither the conversion nor the Present
@@ -601,11 +612,13 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 if (_wasRewindAudio && !IsRewinding) { _speedAudio!.Reset(); _wasRewindAudio = false; } // back to forward play
                 if (n > 0)
                 {
+                    if (!StereoAudio) ch = AudioFrames.FoldToMono(_sampleBuf, n, ch); // "Mono" setting: one speaker
+                    _speedAudio!.Channels = ch; // a change (another console, the Mono setting) starts the stream over
                     // a 50 Hz game paced at 60 Hz: tempo x1.2018, stretched even without pitch correction (EmulatorHost.Pacing.cs)
                     double tempo = speed == 0 ? _speedAudio!.MeasureSpeed(sw.ElapsedTicks, freq, ConsoleFps) : AudioTempo(speed);
                     var o = _speedAudio!.Process(_sampleBuf, n, tempo, out int m, np != null || (speed == 100 && Pal60Active));
-                    o = ResampleForRate(o, m, out m); // dynamic rate control (EmulatorHost.Pacing.cs)
-                    AudioWrite(o, m);
+                    o = ResampleForRate(o, m, ch, out m); // dynamic rate control (EmulatorHost.Pacing.cs)
+                    AudioWrite(o, m, ch);
                 }
             }
             _audioMuted = !audible;

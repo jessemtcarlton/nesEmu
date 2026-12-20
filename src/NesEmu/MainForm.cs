@@ -230,6 +230,7 @@ public sealed partial class MainForm : Form
         Host.RewindEnabled = _settings.RewindEnabled;
         _rewindItem.Click += (_, _) => { Host.RewindEnabled = _settings.RewindEnabled = _rewindItem.Checked; };
         emu.DropDownItems.Add(_rewindItem);
+        emu.DropDownItems.Add(BuildSoundMenu());
         var vsDip = PaletteUi.BuildVsItem(this, () => Host.Nes.Vs);
         emu.DropDownItems.Add(NesOnly(BuildConsoleMenu()));
         emu.DropDownItems.Add(vsDip);

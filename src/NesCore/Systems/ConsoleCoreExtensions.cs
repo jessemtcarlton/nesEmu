@@ -26,8 +26,8 @@ public static class ConsoleCoreExtensions
         return ConsoleSystems.Name(core.System);
     }
 
-    /// <summary>Moves queued output samples into <paramref name="dest"/> as mono (the hosts' audio path is mono): a stereo core's
-    /// left/right pairs are averaged in place. Returns the number of mono samples.</summary>
+    /// <summary>Moves queued output samples into <paramref name="dest"/> as mono, for tools that want one channel (the hosts play
+    /// stereo: <see cref="Audio.AudioFrames"/>): a stereo core's left/right pairs are averaged in place. Returns the number of mono samples.</summary>
     public static int ReadMonoSamples(this IConsoleCore core, float[] dest)
     {
         ArgumentNullException.ThrowIfNull(core);

@@ -452,6 +452,8 @@ public partial class MainActivity
             Caption(() => ReduceSlowdownHint);
         }
         Toggle("Pitch-corrected audio at non-1x speed", () => _host.PitchCorrectAudio, SetPitchAudio);
+        Choice("Sound", new[] { "Stereo", "Mono" }, () => _host.StereoAudio ? 0 : 1, i => SetStereoAudio(i == 0));
+        Caption(() => "Game Boy, Super NES and GBA sound is stereo. Mono mixes left and right to the middle, for one speaker.");
         Toggle("Run 50 Hz games at 60 Hz", () => _host.Netplay is { Role: NetplayRole.Client } g ? g.Pal60 : _host.Pal60, SetPal60,
             () => _host.Netplay is not { Role: NetplayRole.Client }); // NesCore/Pacing/HostRate.cs
         Caption(() => _host.Netplay is { Role: NetplayRole.Client } ? "In netplay the host's choice counts."

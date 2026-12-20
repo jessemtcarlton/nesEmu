@@ -22,7 +22,7 @@ public sealed class VideoSink : IVideoSink
     readonly string _name, _temp;
     MediaCodec? _video, _audio;
     MediaMuxer? _mux;
-    int _videoTrack = -1, _audioTrack = -1, _audioRate, _frameBytes;
+    int _videoTrack = -1, _audioTrack = -1, _audioRate, _audioChannels = 1, _frameBytes;
     bool _muxing, _videoEnd, _audioEnd, _finished;
     long _lastVideoUs, _lastAudioUs;
     readonly MediaCodec.BufferInfo _info = new();
@@ -64,7 +64,8 @@ public sealed class VideoSink : IVideoSink
             if (format.AudioRate > 0)
             {
                 _audioRate = format.AudioRate;
-                var af = MediaFormat.CreateAudioFormat(Aac, format.AudioRate, 1);
+                _audioChannels = Math.Clamp(format.AudioChannels, 1, 2);
+                var af = MediaFormat.CreateAudioFormat(Aac, format.AudioRate, _audioChannels);
                 af.SetInteger(MediaFormat.KeyBitRate, format.AudioBitrate);
                 af.SetInteger(MediaFormat.KeyAacProfile, 2 /* AACObjectLC */);
                 af.SetInteger(MediaFormat.KeyMaxInputSize, 16384);
@@ -118,16 +119,16 @@ public sealed class VideoSink : IVideoSink
     {
         var codec = _audio;
         if (codec == null) return;
-        int done = 0;
+        int ch = _audioChannels, done = 0; // frames (one 16-bit sample per channel, interleaved)
         while (done < count)
         {
             int index = InputIndex(codec, false);
             var buf = codec.GetInputBuffer(index) ?? throw new IOException("The audio encoder gave no buffer");
-            int n = Math.Min(count - done, buf.Capacity() / 2);
+            int n = Math.Min(count - done, buf.Capacity() / (2 * ch));
             var addr = (byte*)Android.Runtime.JNIEnv.GetDirectBufferAddress(buf.Handle);
-            new ReadOnlySpan<short>(pcm, done, n).CopyTo(new Span<short>(addr, n));
+            new ReadOnlySpan<short>(pcm, done * ch, n * ch).CopyTo(new Span<short>(addr, n * ch));
             _lastAudioUs = time / 10 + done * 1_000_000L / _audioRate;
-            codec.QueueInputBuffer(index, 0, n * 2, _lastAudioUs, 0);
+            codec.QueueInputBuffer(index, 0, n * 2 * ch, _lastAudioUs, 0);
             done += n;
         }
         Drain(codec, false, false);

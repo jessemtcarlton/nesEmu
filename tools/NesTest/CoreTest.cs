@@ -11,6 +11,8 @@ using NesCore.Systems;
 static partial class CoreTest
 {
     static int _fail;
+    static void StereoChecks() => _fail += StereoTest.Run("core");
+
     static void Check(bool ok, string what) { Console.WriteLine((ok ? "PASS  " : "FAIL  ") + what); if (!ok) _fail++; }
 
     /// <summary>Scripted input of frame k (changes every few frames, both ports, 10-button masks).</summary>
@@ -42,6 +44,8 @@ static partial class CoreTest
         GameBoyCore();
         SuperNesCore();
         GameBoyAdvanceCore();
+        BiosSuite("all");
+        StereoChecks();
         Console.WriteLine(_fail == 0 ? "coretest: all passed" : $"coretest: {_fail} FAILED");
         return _fail == 0 ? 0 : 1;
     }

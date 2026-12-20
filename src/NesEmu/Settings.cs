@@ -46,6 +46,9 @@ public sealed class Settings
     public int FastForwardSpeed { get; set; }
     /// <summary>Keep the original pitch (time-stretched audio) at fast-forward / slow motion; off = muted.</summary>
     public bool PitchCorrectAudio { get; set; } = true;
+    /// <summary>Sound: stereo consoles (Game Boy, Super NES, GBA) play left and right as they are; false = "Mono", both mixed to
+    /// the middle, for one speaker. The NES is mono either way.</summary>
+    public bool StereoAudio { get; set; } = true;
     /// <summary>"Run 50 Hz games at 60 Hz": PAL / Dendy consoles paced at the NTSC rate (NesCore.Pacing.HostRate). Off by default.</summary>
     public bool Pal60 { get; set; }
     /// <summary>Frameskip 0-9, -1 = auto.</summary>

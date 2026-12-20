@@ -1,5 +1,5 @@
 using NesCore;
-using NesCore.Systems;
+using NesCore.Audio;
 
 namespace NesEmu;
 
@@ -41,16 +41,19 @@ public sealed partial class EmulatorHost
 
     /// <summary>
     /// The rewind sound: the re-rendered frame's samples, reversed. One frame per step at the normal frame rate, so holding
-    /// rewind plays the game's sound backwards at its own speed; silent at the oldest snapshot or while paused.
+    /// rewind plays the game's sound backwards at its own speed; silent at the oldest snapshot or while paused. Stereo is reversed
+    /// by frame (left stays left).
     /// </summary>
     void RewindSound(bool stepped)
     {
-        int n = _core.ReadMonoSamples(_sampleBuf);
+        int n = AudioFrames.Read(_core, _sampleBuf, out int ch);
         if (!_wasRewinding) _speedAudio.Reset(); // the forward stream ends here: no stretcher tail carried into the reversed one
         if (!stepped || n <= 0 || Paused || _audio == null) return;
-        Array.Reverse(_sampleBuf, 0, n);
+        ch = PlaybackChannels(n, ch);
+        AudioFrames.Reverse(_sampleBuf, n, ch);
+        _speedAudio.Channels = ch;
         var o = _speedAudio.Process(_sampleBuf, n, 1.0, out int m);
-        if (m > 0) EnqueueAudio(o, m);
+        if (m > 0) EnqueueAudio(o, m, ch);
     }
 
     /// <summary>emu.rewind(seconds) from a script (emulation thread, under EmuLock). Null on success, otherwise the reason.</summary>

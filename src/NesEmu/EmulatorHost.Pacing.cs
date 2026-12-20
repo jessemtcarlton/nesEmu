@@ -216,16 +216,18 @@ public sealed partial class EmulatorHost
 
     /// <summary>
     /// Audio output stage hook: queues device-rate samples resampled by the dynamic-rate-control ratio (exactly 1 unless
-    /// vsync-locked; within 1 +- 0.5% when locked). Emulation thread, inside EmuLock.
+    /// vsync-locked; within 1 +- 0.5% when locked). <paramref name="n"/> frames of <paramref name="channels"/> channels; the
+    /// queue fill and target are in frames, so the rate control is the same for mono and stereo. Emulation thread, inside EmuLock.
     /// </summary>
-    void EnqueueAudio(float[] buf, int n)
+    void EnqueueAudio(float[] buf, int n, int channels)
     {
         var a = _audio!;
         // vsync-locked: the ratio absorbs the display/game rate difference; exact speed: only the audio device's clock drift
         double ratio = _exactAudio ? _pacer.Drc.Update(1.0, a.PreciseQueued, AudioOutput.TargetSamples)
                                    : _pacer.AudioRatio(a.PreciseQueued, AudioOutput.TargetSamples, _lockFps);
+        _drcResampler.Channels = channels;
         var o = _drcResampler.Process(buf, n, ratio, out int m);
-        if (m > 0) a.Enqueue(o, m);
+        if (m > 0) a.Enqueue(o, m, channels);
     }
 
     /// <summary>Hands the frame just copied to Front to the GPU presenter (no-op for GDI, which paints from FrameReady).</summary>

@@ -11,6 +11,8 @@ namespace NesEmu;
 /// invalidation re-open the stream (auto-converting if the new device's rate differs). Latency control: the host paces
 /// emulation to keep <see cref="QueuedSamples"/> at <see cref="TargetSamples"/>; underruns during continuous playback
 /// raise the target by one period (Oboe-style latency tuner, capped at 100 ms); 30 s without one gives a period back.
+/// The ring holds stereo frames (left, right): a mono console's sample goes to both sides at <see cref="Enqueue"/>. Every count
+/// here (queue, target, period) is in frames.
 /// </summary>
 sealed class WasapiOutput : IDisposable
 {
@@ -63,8 +65,9 @@ sealed class WasapiOutput : IDisposable
 
     // ---- shared state (guarded by _lock)
     readonly object _lock = new();
-    readonly float[] _ring = new float[1 << 15];
-    int _head, _count;
+    const int RingFrames = 1 << 15, RingMask = RingFrames - 1;
+    readonly float[] _ring = new float[RingFrames * 2]; // interleaved left/right
+    int _head, _count; // frames
     uint _padding;
     long _lastEnqueue, _paddingTs;
 
@@ -87,7 +90,7 @@ sealed class WasapiOutput : IDisposable
     public volatile int TargetSamples;
     long _playStart; // when playback last (re)started after a gap
 
-    // Debug: NES_AUDIO_DUMP=<file prefix> records the enqueued stream (<prefix>.in.raw, float32 mono) and a per-wake
+    // Debug: NES_AUDIO_DUMP=<file prefix> records the enqueued stream (<prefix>.in.raw, float32 stereo, interleaved) and a per-wake
     // log of the render thread (<prefix>.log.csv: time ms, device padding, frames written, ring count, dropped, padded).
     static readonly string? DumpPrefix = Environment.GetEnvironmentVariable("NES_AUDIO_DUMP");
     readonly BinaryWriter? _dumpIn = DumpPrefix == null ? null : new BinaryWriter(File.Create(DumpPrefix + ".in.raw"));
@@ -115,7 +118,9 @@ sealed class WasapiOutput : IDisposable
     public int QueuedSamples { get { lock (_lock) return _count + DevicePadding(Stopwatch.GetTimestamp()); } }
     int DevicePadding(long now) => (int)Math.Max(0, _padding - (now - _paddingTs) * SampleRate / Stopwatch.Frequency);
 
-    public void Enqueue(float[] samples, int n)
+    /// <summary>Queues <paramref name="n"/> frames of <paramref name="channels"/> channels (1: each sample to both sides; 2:
+    /// interleaved left/right).</summary>
+    public void Enqueue(float[] samples, int n, int channels)
     {
         lock (_lock)
         {
@@ -129,17 +134,21 @@ sealed class WasapiOutput : IDisposable
                 // up to the target so playback does not start on the edge of an underrun or with a deficit the +-0.5%
                 // rate control needs ~10 s to make up
                 int pad = TargetSamples - n - _count - DevicePadding(now);
-                for (int i = 0; i < pad && _count < _ring.Length; i++) { _ring[(_head + _count) & (_ring.Length - 1)] = 0; _count++; _padded++; }
+                for (int i = 0; i < pad && _count < RingFrames; i++) { int k = ((_head + _count) & RingMask) * 2; _ring[k] = _ring[k + 1] = 0; _count++; _padded++; }
             }
-            if (_dumpIn != null) for (int i = 0; i < n; i++) _dumpIn.Write(samples[i]);
+            bool stereo = channels == 2;
+            if (_dumpIn != null)
+                for (int i = 0; i < n; i++) { _dumpIn.Write(samples[i * channels]); _dumpIn.Write(samples[i * channels + (stereo ? 1 : 0)]); }
             for (int i = 0; i < n; i++)
             {
-                if (_count == _ring.Length) { _head = (_head + 1) & (_ring.Length - 1); _count--; }
-                _ring[(_head + _count) & (_ring.Length - 1)] = samples[i];
+                if (_count == RingFrames) { _head = (_head + 1) & RingMask; _count--; }
+                int k = ((_head + _count) & RingMask) * 2;
+                if (stereo) { _ring[k] = samples[2 * i]; _ring[k + 1] = samples[2 * i + 1]; }
+                else _ring[k] = _ring[k + 1] = samples[i];
                 _count++;
             }
             int max = Math.Max(SampleRate / 10, TargetSamples * 2); // bound latency if the device stalls
-            if (_count > max) { _dropped += _count - max; _head = (_head + _count - max) & (_ring.Length - 1); _count = max; }
+            if (_count > max) { _dropped += _count - max; _head = (_head + _count - max) & RingMask; _count = max; }
             _lastEnqueue = now;
         }
         _event.Set(); // wake the audio thread now: the new frame goes into the endpoint buffer immediately, not at the next period
@@ -154,7 +163,7 @@ sealed class WasapiOutput : IDisposable
             int excess = _count + DevicePadding(Stopwatch.GetTimestamp()) - samples;
             if (excess <= 0) return;
             excess = Math.Min(excess, _count);
-            _head = (_head + excess) & (_ring.Length - 1);
+            _head = (_head + excess) & RingMask;
             _count -= excess;
             _dropped += excess;
         }
@@ -272,7 +281,7 @@ sealed class WasapiOutput : IDisposable
                     // +-0.5%, which takes ~15 s to rebuild a cushion, so without this the queue hovers near empty and
                     // every late frame is another dropout.
                     int refill = TargetSamples - _count;
-                    for (int i = 0; i < refill && _count < _ring.Length; i++) { _head = (_head - 1) & (_ring.Length - 1); _ring[_head] = 0; _count++; _padded++; }
+                    for (int i = 0; i < refill && _count < RingFrames; i++) { _head = (_head - 1) & RingMask; _ring[_head * 2] = _ring[_head * 2 + 1] = 0; _count++; _padded++; }
                 }
                 else if (playing && TargetSamples > _baseTarget && Stopwatch.GetTimestamp() - _lastTune > 30 * Stopwatch.Frequency)
                 {
@@ -286,15 +295,16 @@ sealed class WasapiOutput : IDisposable
                     unsafe
                     {
                         float* d = (float*)data;
-                        int ch = _channels, mask = _ring.Length - 1;
+                        int ch = _channels;
                         for (int i = 0; i < n; i++)
                         {
-                            float s = _ring[(_head + i) & mask];
-                            for (int k = 0; k < ch; k++) *d++ = s;
+                            int k = ((_head + i) & RingMask) * 2;
+                            if (ch == 2) { *d++ = _ring[k]; *d++ = _ring[k + 1]; }
+                            else for (int j = 0; j < ch; j++) *d++ = (_ring[k] + _ring[k + 1]) * 0.5f;
                         }
                     }
                     r.ReleaseBuffer((uint)n, 0);
-                    _head = (_head + n) & (_ring.Length - 1); _count -= n;
+                    _head = (_head + n) & RingMask; _count -= n;
                     pad += (uint)n;
                 }
                 _dumpLog?.WriteLine($"{Stopwatch.GetTimestamp() * 1000.0 / Stopwatch.Frequency:0.00},{pad - (uint)Math.Max(0, n)},{Math.Max(0, n)},{_count},{_dropped},{_padded}");

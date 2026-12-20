@@ -15,6 +15,7 @@ sealed unsafe class MfVideoWriter : IVideoSink
     IntPtr _writer;
     uint _video, _audio;
     bool _hasAudio, _entered, _uninitCom, _finished;
+    int _channels = 1;
     int _w, _h;
 
     /// <summary>A writer for <paramref name="path"/> (replaced if it exists).</summary>
@@ -72,7 +73,8 @@ sealed unsafe class MfVideoWriter : IVideoSink
             if (_hasAudio)
             {
                 Check(MFCreateMediaType(out type), "MFCreateMediaType");
-                AudioType(type, format.AudioRate);
+                _channels = Math.Clamp(format.AudioChannels, 1, 2);
+                AudioType(type, format.AudioRate, _channels);
                 SetGuid(type, MF_MT_SUBTYPE, MFAudioFormat_AAC);
                 // the AAC encoder takes 12000, 16000, 20000 or 24000 bytes per second
                 SetUInt32(type, MF_MT_AUDIO_AVG_BYTES_PER_SECOND, (uint)Math.Clamp(format.AudioBitrate / 8 / 4000 * 4000, 12000, 24000));
@@ -80,10 +82,10 @@ sealed unsafe class MfVideoWriter : IVideoSink
                 Release(ref type);
                 if (hr < 0) throw NoEncoder("AAC audio", hr);
                 Check(MFCreateMediaType(out type), "MFCreateMediaType");
-                AudioType(type, format.AudioRate);
+                AudioType(type, format.AudioRate, _channels);
                 SetGuid(type, MF_MT_SUBTYPE, MFAudioFormat_PCM);
-                SetUInt32(type, MF_MT_AUDIO_BLOCK_ALIGNMENT, 2);
-                SetUInt32(type, MF_MT_AUDIO_AVG_BYTES_PER_SECOND, (uint)format.AudioRate * 2);
+                SetUInt32(type, MF_MT_AUDIO_BLOCK_ALIGNMENT, (uint)(2 * _channels));
+                SetUInt32(type, MF_MT_AUDIO_AVG_BYTES_PER_SECOND, (uint)(format.AudioRate * 2 * _channels));
                 hr = SetInputMediaType(_writer, _audio, type);
                 Release(ref type);
                 if (hr < 0) throw NoEncoder($"AAC audio at {format.AudioRate} Hz", hr);
@@ -119,12 +121,12 @@ sealed unsafe class MfVideoWriter : IVideoSink
         SetUInt32(type, MF_MT_VIDEO_NOMINAL_RANGE, MFNominalRange_16_235);
     }
 
-    static void AudioType(IntPtr type, int rate)
+    static void AudioType(IntPtr type, int rate, int channels)
     {
         SetGuid(type, MF_MT_MAJOR_TYPE, MFMediaType_Audio);
         SetUInt32(type, MF_MT_AUDIO_BITS_PER_SAMPLE, 16);
         SetUInt32(type, MF_MT_AUDIO_SAMPLES_PER_SECOND, (uint)rate);
-        SetUInt32(type, MF_MT_AUDIO_NUM_CHANNELS, 1);
+        SetUInt32(type, MF_MT_AUDIO_NUM_CHANNELS, (uint)channels);
     }
 
     static NotSupportedException NoEncoder(string what, int hr) => new(
@@ -143,10 +145,11 @@ sealed unsafe class MfVideoWriter : IVideoSink
     public void WriteAudio(short[] pcm, int count, long time, long duration)
     {
         if (!_hasAudio || count <= 0) return;
-        var buffer = NewBuffer((uint)count * 2, out byte* p);
-        try { new ReadOnlySpan<short>(pcm, 0, count).CopyTo(new Span<short>(p, count)); }
+        int n = count * _channels; // interleaved samples
+        var buffer = NewBuffer((uint)n * 2, out byte* p);
+        try { new ReadOnlySpan<short>(pcm, 0, n).CopyTo(new Span<short>(p, n)); }
         finally { _ = Unlock(buffer); }
-        Submit(_audio, buffer, (uint)count * 2, time, duration);
+        Submit(_audio, buffer, (uint)n * 2, time, duration);
     }
 
     /// <summary>A new media buffer of <paramref name="length"/> bytes, locked for writing (the caller unlocks it).</summary>

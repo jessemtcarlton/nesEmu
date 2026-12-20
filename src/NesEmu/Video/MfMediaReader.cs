@@ -134,9 +134,9 @@ static unsafe class MfMediaReader
         return count;
     }
 
-    /// <summary>Decodes the first audio stream to 16-bit PCM (mono or the first channel). Returns the samples, the rate and the
-    /// time of the first decoded sample (100-ns ticks).</summary>
-    public static (short[] Samples, int Rate, long FirstTime) DecodeAudio(string path)
+    /// <summary>Decodes the first audio stream to 16-bit PCM: one channel (<paramref name="channel"/>, 0 = left or mono; a mono
+    /// stream gives its only channel for any). Returns the samples, the rate and the time of the first decoded sample (100-ns ticks).</summary>
+    public static (short[] Samples, int Rate, long FirstTime) DecodeAudio(string path, int channel = 0)
     {
         var all = new List<short>();
         int rate = 0, channels = 1;
@@ -177,7 +177,8 @@ static unsafe class MfMediaReader
                             try
                             {
                                 var s = new ReadOnlySpan<short>(p, (int)(len / 2));
-                                for (int i = 0; i < s.Length; i += channels) all.Add(s[i]);
+                                int c = Math.Clamp(channel, 0, channels - 1);
+                                for (int i = c; i < s.Length; i += channels) all.Add(s[i]);
                             }
                             finally { _ = Unlock(buf); }
                         }

@@ -25,6 +25,8 @@ public sealed class VideoOptions
     public const int MinScale = 1, MaxScale = 4;
     /// <summary>AAC bitrate (mono).</summary>
     public const int AudioBitrate = 128_000;
+    /// <summary>AAC bitrate for a stereo console's sound (the highest Windows' AAC encoder offers).</summary>
+    public const int StereoAudioBitrate = 192_000;
 
     /// <summary>Menu names, indexed by the enums.</summary>
     public static readonly string[] PictureNames = ["Raw pixels", "As displayed (filter and TV frame)"];

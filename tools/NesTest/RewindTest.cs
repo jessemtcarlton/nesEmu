@@ -115,7 +115,9 @@ static class RewindTest
             }
             catch (Exception e) { fails++; Console.WriteLine($"FAIL  {rom}  {e.GetType().Name}: {e.Message}"); }
         }
-        Console.WriteLine($"{roms.Count - fails} passed, {fails} failed");
+        int stereo = StereoTest.Run("rewind"); // the reversed sound of a stereo console keeps its sides
+        fails += stereo;
+        Console.WriteLine($"{roms.Count - fails + stereo} passed, {fails} failed");
         return fails == 0 ? 0 : 1;
     }
 }

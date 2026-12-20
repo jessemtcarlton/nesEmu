@@ -36,7 +36,9 @@ public sealed class AudioOutput : IDisposable
     /// <summary>Audible gaps so far (WASAPI underruns / waveOut buffers sent short).</summary>
     public long Starved => _wasapi?.Underruns ?? _wave!.Starved;
 
-    public void Enqueue(float[] samples, int n) { if (_wasapi != null) _wasapi.Enqueue(samples, n); else _wave!.Enqueue(samples, n); }
+    /// <summary>Queues <paramref name="n"/> frames of <paramref name="channels"/> channels (1 = mono, played on both sides; 2 =
+    /// interleaved left/right). The output is always stereo, so a change between a mono and a stereo console needs no reopening.</summary>
+    public void Enqueue(float[] samples, int n, int channels) { if (_wasapi != null) _wasapi.Enqueue(samples, n, channels); else _wave!.Enqueue(samples, n, channels); }
     public void Pump() => _wave?.Pump();
     public void Clear() { _wasapi?.Clear(); _wave?.Clear(); }
     /// <summary>Drops the oldest queued samples above <paramref name="samples"/> (after catching up: back to the normal latency).</summary>
@@ -44,7 +46,7 @@ public sealed class AudioOutput : IDisposable
     public void Dispose() { _wasapi?.Dispose(); _wave?.Dispose(); }
 }
 
-/// <summary>16-bit mono waveOut output with polling (no callback). Silence when starved or unavailable.</summary>
+/// <summary>16-bit stereo waveOut output with polling (no callback). Silence when starved or unavailable. Counts are in frames.</summary>
 sealed class WaveOutOutput : IDisposable
 {
     const int WAVE_MAPPER = -1, CALLBACK_NULL = 0, WHDR_DONE = 1;
@@ -73,9 +75,10 @@ sealed class WaveOutOutput : IDisposable
     readonly IntPtr[] _data = new IntPtr[BufCount];
     readonly bool[] _inFlight = new bool[BufCount];
     int _prepared; // headers 0.._prepared-1 are prepared with the driver
-    readonly short[] _ring = new short[BufSamples * 8];
-    int _head, _count;
-    readonly short[] _tmp = new short[BufSamples];
+    const int RingFrames = BufSamples * 8;
+    readonly short[] _ring = new short[RingFrames * 2]; // interleaved left/right
+    int _head, _count; // frames
+    readonly short[] _tmp = new short[BufSamples * 2];
     static readonly int FlagsOffset = (int)Marshal.OffsetOf<WaveHdr>(nameof(WaveHdr.Flags));
     static readonly int HdrSize = Marshal.SizeOf<WaveHdr>();
     public const int TargetSamples = BufSamples * 4;
@@ -102,15 +105,15 @@ sealed class WaveOutOutput : IDisposable
         {
             var fmt = new WaveFormatEx
             {
-                Tag = 1, Channels = 1, SamplesPerSec = (uint)sampleRate, BitsPerSample = 16,
-                BlockAlign = 2, AvgBytesPerSec = (uint)sampleRate * 2, Size = 0
+                Tag = 1, Channels = 2, SamplesPerSec = (uint)sampleRate, BitsPerSample = 16,
+                BlockAlign = 4, AvgBytesPerSec = (uint)sampleRate * 4, Size = 0
             };
             if (waveOutOpen(out _wave, WAVE_MAPPER, ref fmt, IntPtr.Zero, IntPtr.Zero, CALLBACK_NULL) != 0) { _wave = IntPtr.Zero; return; }
             for (int i = 0; i < BufCount; i++)
             {
-                _data[i] = Marshal.AllocHGlobal(BufSamples * 2);
+                _data[i] = Marshal.AllocHGlobal(BufSamples * 4);
                 _hdr[i] = Marshal.AllocHGlobal(HdrSize);
-                var h = new WaveHdr { Data = _data[i], BufferLength = BufSamples * 2 };
+                var h = new WaveHdr { Data = _data[i], BufferLength = BufSamples * 4 };
                 Marshal.StructureToPtr(h, _hdr[i], false);
                 if (waveOutPrepareHeader(_wave, _hdr[i], HdrSize) != 0) { _prepared = i; Dispose(); return; }
             }
@@ -119,20 +122,27 @@ sealed class WaveOutOutput : IDisposable
         catch { _wave = IntPtr.Zero; }
     }
 
-    /// <summary>Queue samples (emulation thread only).</summary>
-    public void Enqueue(float[] samples, int n)
+    /// <summary>Queue frames (emulation thread only): mono samples go to both sides.</summary>
+    public void Enqueue(float[] samples, int n, int channels)
     {
         if (_wave == IntPtr.Zero) return;
+        bool stereo = channels == 2;
         for (int i = 0; i < n; i++)
         {
-            float f = samples[i] * 32767f;
-            short s = f > 32767f ? (short)32767 : f < -32768f ? (short)-32768 : (short)f;
-            if (_count == _ring.Length) { _head = (_head + 1) % _ring.Length; _count--; }
-            _ring[(_head + _count) % _ring.Length] = s;
+            short l = ToPcm(samples[stereo ? 2 * i : i]), r = stereo ? ToPcm(samples[2 * i + 1]) : l;
+            if (_count == RingFrames) { _head = (_head + 1) % RingFrames; _count--; }
+            int k = (_head + _count) % RingFrames * 2;
+            _ring[k] = l; _ring[k + 1] = r;
             _count++;
         }
         int max = BufSamples * 4; // bound latency
-        if (_count > max) { int drop = _count - max; _head = (_head + drop) % _ring.Length; _count = max; }
+        if (_count > max) { int drop = _count - max; _head = (_head + drop) % RingFrames; _count = max; }
+    }
+
+    static short ToPcm(float v)
+    {
+        float f = v * 32767f;
+        return f > 32767f ? (short)32767 : f < -32768f ? (short)-32768 : (short)f;
     }
 
     /// <summary>Submit queued data to free buffers (silence if starved). Emulation thread only.</summary>
@@ -149,17 +159,17 @@ sealed class WaveOutOutput : IDisposable
             if (inFlight >= 3) break; // ~3 buffers of latency
             if (_count < BufSamples && inFlight > 0) break; // wait for more data unless about to underrun
             int n = Math.Min(_count, BufSamples);
-            for (int k = 0; k < n; k++) _tmp[k] = _ring[(_head + k) % _ring.Length];
-            _head = (_head + n) % _ring.Length; _count -= n;
-            for (int k = n; k < BufSamples; k++) _tmp[k] = 0;
+            for (int k = 0; k < n; k++) { int f = (_head + k) % RingFrames * 2; _tmp[2 * k] = _ring[f]; _tmp[2 * k + 1] = _ring[f + 1]; }
+            _head = (_head + n) % RingFrames; _count -= n;
+            for (int k = 2 * n; k < 2 * BufSamples; k++) _tmp[k] = 0;
             if (n < BufSamples) Starved++;
-            Marshal.Copy(_tmp, 0, _data[i], BufSamples);
+            Marshal.Copy(_tmp, 0, _data[i], BufSamples * 2);
             if (waveOutWrite(_wave, _hdr[i], HdrSize) == 0) { _inFlight[i] = true; _submitted += BufSamples; }
         }
     }
 
     public void Clear() { _head = _count = 0; }
-    public void TrimTo(int samples) { if (_count > samples) { _head = (_head + _count - samples) % _ring.Length; _count = samples; } }
+    public void TrimTo(int samples) { if (_count > samples) { _head = (_head + _count - samples) % RingFrames; _count = samples; } }
 
     public void Dispose()
     {

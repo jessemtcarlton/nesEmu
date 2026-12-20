@@ -43,7 +43,7 @@ public interface IConsoleCore
     // ---------------------------------------------------------------- audio
     /// <summary>Output sample rate the host wants (a host setting, kept across state loads).</summary>
     int SampleRate { get; set; }
-    /// <summary>1 = mono samples, 2 = interleaved left/right pairs.</summary>
+    /// <summary>1 = mono samples, 2 = interleaved left/right pairs. The hosts play both as they come (<see cref="Audio.AudioFrames"/>).</summary>
     int AudioChannels { get; }
     /// <summary>Moves queued output samples (floats, about -1..1) into <paramref name="dest"/>; returns how many. May be called
     /// from the host's audio path while the core is not running a frame.</summary>

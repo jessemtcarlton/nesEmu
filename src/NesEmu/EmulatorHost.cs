@@ -60,13 +60,20 @@ public sealed partial class EmulatorHost : IDisposable
     volatile bool _audioResetReq;
     /// <summary>Keep the original pitch at fast-forward / slow motion (time-stretched audio); off = muted at non-1x speeds.</summary>
     public bool PitchCorrectAudio { get => _speedAudio.PitchCorrect; set => _speedAudio.PitchCorrect = value; }
+    /// <summary>"Sound: Stereo" (default) plays a stereo console's left and right as they are; off ("Mono", for one speaker) mixes
+    /// them to the middle. Recordings keep the console's own channels either way. Written by the UI thread, read per frame.</summary>
+    public volatile bool StereoAudio = true;
+
+    /// <summary>The sound frames just read into <see cref="_sampleBuf"/> as they will be played: folded to mono when
+    /// <see cref="StereoAudio"/> is off (after the recording took its copy). Returns the channels.</summary>
+    int PlaybackChannels(int frames, int channels) => StereoAudio ? channels : AudioFrames.FoldToMono(_sampleBuf, frames, channels);
     /// <summary>Flushes the device queue and (on the emulation thread) the time stretcher.</summary>
     void ClearAudio() { _audio?.Clear(); _audioResetReq = true; }
     Thread? _thread;
     bool _timerPeriod; // timeBeginPeriod(1) succeeded and must be matched
     volatile bool _quit;
     int _stepReq, _skipRun;
-    readonly float[] _sampleBuf = new float[8192];
+    readonly float[] _sampleBuf = new float[16384]; // one frame's sound: mono samples or interleaved left/right frames
 
     public EmulatorHost() { _core = Nes; _speedAudio = new SpeedAudio(Nes.Apu.SampleRate); Lua = new NesCore.Scripting.LuaHost(Nes, new LuaEnv(this)); }
 
@@ -147,7 +154,9 @@ public sealed partial class EmulatorHost : IDisposable
             var marker = ReadMarker(path);
             var why = Movies.ValidateLoad(marker);
             if (why != null) throw new InvalidOperationException(why);
+            uint? bios = (_core as IBiosCore)?.BiosId;
             _core.LoadState(File.ReadAllBytes(path));
+            if (BiosIds.SwitchNote(_core, bios) is { } note) Notice?.Invoke(note); // made with the other GBA / FDS BIOS
             Movies.CommitLoad(marker);
             ResetRewind();
             Achievements?.OnStateLoaded(); // softcore: hit counts restart on the loaded timeline
@@ -294,16 +303,18 @@ public sealed partial class EmulatorHost : IDisposable
                         if (np != null) np.EndFrame();
                         else if (frameDone && !Movies.Active && tas == null && Nsf == null) RewindCapture();
                         if (frameDone) FdsTick();
-                        int n = _core.ReadMonoSamples(_sampleBuf);
-                        if (frameDone) RecordVideoFrame(n); // the console's own samples, before speed / rate processing (EmulatorHost.Video.cs)
+                        int n = AudioFrames.Read(_core, _sampleBuf, out int ch); // frames: mono, or left/right pairs from a stereo console
+                        if (frameDone) RecordVideoFrame(n, ch); // the console's own samples, before speed / rate processing (EmulatorHost.Video.cs)
                         if (_audioResetReq) { _audioResetReq = false; _speedAudio.Reset(); _drcResampler.Reset(); }
                         if (n > 0 && !Paused && _audio != null)
                         {
+                            ch = PlaybackChannels(n, ch);
+                            _speedAudio.Channels = ch; // a change (another console, the Mono setting) starts the stream over
                             // tempo = actual emulation speed (unthrottled: measured); 1 passes straight through
                             // (a 50 Hz game paced at 60 Hz: times 1.2018, stretched even with pitch correction off; EmulatorHost.Pacing.cs)
                             double tempo = speed == 0 ? _speedAudio.MeasureSpeed(sw.ElapsedTicks, freq, ConsoleFps) : AudioTempo(speed);
                             var o = _speedAudio.Process(_sampleBuf, n, tempo, out int m, np != null || (speed == 100 && Pal60Active)); // netplay speed: always pitch-kept
-                            if (m > 0) EnqueueAudio(o, m); // dynamic rate control resampling (EmulatorHost.Pacing.cs)
+                            if (m > 0) EnqueueAudio(o, m, ch); // dynamic rate control resampling (EmulatorHost.Pacing.cs)
                         }
                     }
                 }
