@@ -17,7 +17,7 @@ static partial class LuaTest
         Console.WriteLine((ok ? "PASS  " : "FAIL  ") + what);
     }
 
-    sealed class Env : LuaEnvironment
+    internal sealed class Env : LuaEnvironment
     {
         public bool Net;
         public override bool NetplayActive => Net;

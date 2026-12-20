@@ -8,7 +8,7 @@ using NesCore;
 
 /// <summary>
 /// Differential testing against Mesen 2 (the accuracy reference):
-///   NesTest diff &lt;dir|rom|@list&gt;... --mesen &lt;Mesen.exe&gt; [--frames N] [--out dir] [--jobs N] [--trace] [--timeout secs] [--press hex@a-b ...]
+///   NesTest diff &lt;dir|rom|@list&gt;... --mesen &lt;Mesen.exe&gt; [--frames N] [--out dir] [--jobs N] [--trace] [--timeout secs] [--press hex@a-b ... | --input file] [--no-oam-corruption] [--rows a-b]
 /// Per ROM, Mesen 2 runs headless (<c>Mesen.exe --testrunner script.lua rom</c>) with a generated Lua script that feeds the same
 /// scripted pad-1 input and writes, at every endFrame event (scanline 240 dot 0), an FNV-1a hash of CPU RAM ($0000-$07FF) and of
 /// the screen as 9-bit PPU color indices (emphasis&lt;&lt;6 | palette value). Mesen is configured (portable settings.json next to the
@@ -37,6 +37,15 @@ static class DiffTest
     /// <summary>Per-frame pad-1 bytes for frames 0..n: the default script, or --press options (InputOpts syntax, pad 1 only) when given.</summary>
     public static byte[] BuildInput(string[] a, int n)
     {
+        // --input <file>: one pad-1 byte per frame (gamerig writes input.bin), the last byte repeats past its end
+        int fi = Array.IndexOf(a, "--input");
+        if (fi >= 0 && fi + 1 < a.Length)
+        {
+            var bytes = File.ReadAllBytes(a[fi + 1]);
+            var fr = new byte[n + 1];
+            for (int f = 0; f <= n; f++) fr[f] = bytes.Length == 0 ? (byte)0 : bytes[Math.Min(f, bytes.Length - 1)];
+            return fr;
+        }
         bool custom = a.Any(x => x == "--press");
         var s = custom ? InputOpts.Parse(a, 1) : null;
         var r = new byte[n + 1];
@@ -63,9 +72,13 @@ static class DiffTest
     public static uint HashScreen(ushort[] idx)
     {
         uint h = FnvBasis;
-        foreach (var v in idx) h = (h ^ (uint)(v & 0x1FF)) * FnvPrime;
+        for (int i = _rowFrom * 256; i < (_rowTo + 1) * 256 && i < idx.Length; i++) h = (h ^ (uint)(idx[i] & 0x1FF)) * FnvPrime;
         return h;
     }
+
+    /// <summary>--rows a-b: compare only these picture rows (e.g. 8-231, what a TV shows), so differences hidden in the overscan
+    /// don't mask the ones that can be seen.</summary>
+    static int _rowFrom, _rowTo = 239;
 
     public sealed class OurRun
     {
@@ -102,6 +115,7 @@ static class DiffTest
         var cart = Cartridge.Load(nes, rom);
         if (region != null) cart.Region = region.Value;
         if (mesenAlign) nes.PpuOffset = MesenPpuOffset(cart.Region);
+        if (_noOamCorruption) nes.Ppu.EmulateOamCorruption = false;
         nes.Ppu.PowerOnSecondaryOam = 0; // Mesen's RamPowerOnState = AllZeros also clears secondary OAM (drawn on line 0 since MesenCE 2.2)
         nes.LoadCartridge(cart);
         var r = new OurRun { Ram = new uint[frames + 1], Scr = new uint[frames + 1], Oam = new uint[frames + 1], Mapper = cart.MapperNumber, SubMapper = cart.SubMapper, Region = cart.Region };
@@ -219,7 +233,7 @@ emu.addEventCallback(function()
   for a = 0, 2047, 4 do h = ((h ~ emu.read32(a, rt)) * 16777619) & 0xFFFFFFFF end
   local buf = emu.getScreenBuffer()
   local s = 2166136261
-  for i = 1, #buf do s = ((s ~ (buf[i] & 0x1FF)) * 16777619) & 0xFFFFFFFF end
+  for i = {{_rowFrom * 256 + 1}}, math.min(#buf, {{(_rowTo + 1) * 256}}) do s = ((s ~ (buf[i] & 0x1FF)) * 16777619) & 0xFFFFFFFF end
   local o = 2166136261
   for a = 0, 255, 4 do o = ((o ~ (emu.read(a, emu.memType.nesSpriteRam) | (emu.read(a + 1, emu.memType.nesSpriteRam) << 8) | (emu.read(a + 2, emu.memType.nesSpriteRam) << 16) | (emu.read(a + 3, emu.memType.nesSpriteRam) << 24))) * 16777619) & 0xFFFFFFFF end
   f:write(string.format("%d %08x %08x %08x\n", n, h, s, o))
@@ -344,6 +358,8 @@ end, emu.eventType.endFrame)
     static bool _ramOnly;
     /// <summary>First endFrame compared (default 2: on frame 1 our first ~25 pixels of scanline 0 are never written, a power-on artifact).</summary>
     static int _compareFrom = 2;
+    /// <summary>--no-oam-corruption: ours without OAM row corruption, as Mesen runs by default (and as the apps' setting defaults).</summary>
+    static bool _noOamCorruption;
     /// <summary>Primary comparison uses Mesen's power-on CPU/PPU phase (--align mesen, default) or ours (--align native).</summary>
     static bool _alignMesen = true;
     static void TryDelete(string f) { try { File.Delete(f); } catch { } }
@@ -383,6 +399,9 @@ end, emu.eventType.endFrame)
                 case "--align": _alignMesen = a[++i] != "native"; break;
                 case "--force-config": force = true; break;
                 case "--press": i++; break;
+                case "--input": i++; break;
+                case "--no-oam-corruption": _noOamCorruption = true; break;
+                case "--rows": { var r = a[++i].Split('-'); _rowFrom = Math.Clamp(int.Parse(r[0]), 0, 239); _rowTo = Math.Clamp(int.Parse(r[1]), _rowFrom, 239); break; }
                 default:
                     if (a[i].StartsWith('@')) inputs.AddRange(File.ReadAllLines(a[i][1..]).Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith('#')));
                     else inputs.Add(a[i]);
@@ -524,10 +543,30 @@ end, emu.eventType.endFrame)
                 File.WriteAllLines(Path.Combine(td, stem + ".mesen.trace"), md.Trace);
             }
         }
+        rep.Append(DiffRanges(ours1, me, n));
         File.WriteAllText(Path.Combine(outDir, stem + ".txt"), rep.ToString());
         return new Row(rom, "diverged", m, me.Mapper, me.Region, ourRegion.ToString(), fr, fs, ramBytes, pixels, n, sw.Elapsed.TotalSeconds, detail.Trim(), other);
 
         Row Skip(string st, string d = "") => new Row(rom, st, mapper < 0 ? "?" : (sub != 0 ? $"{mapper}.{sub}" : mapper.ToString()), "?", "?", "?", -1, -1, 0, 0, 0, sw.Elapsed.TotalSeconds, d);
+    }
+
+    /// <summary>Every run of frames whose screen hash differs (the first diff alone hides whether a game differs once or keeps
+    /// differing, e.g. a long run with a game rig): "screen differs on N frames: a-b c ...", at most 200 runs listed.</summary>
+    static string DiffRanges(OurRun ours, MesenRun me, int n)
+    {
+        var sb = new StringBuilder();
+        int count = 0, runs = 0, startRun = -1;
+        for (int k = _compareFrom; k <= n + 1; k++)
+        {
+            bool d = k <= n && ours.Scr[k] != me.Scr[k];
+            if (d) { count++; if (startRun < 0) startRun = k; }
+            else if (startRun >= 0)
+            {
+                if (runs++ < 200) sb.Append(startRun == k - 1 ? $" {startRun}" : $" {startRun}-{k - 1}");
+                startRun = -1;
+            }
+        }
+        return $"screen differs on {count} frames in {runs} runs:{sb}{(runs > 200 ? " ..." : "")}\n";
     }
 
     static (int ram, int scr) FirstDiff(OurRun ours, MesenRun me, int n)
