@@ -22,6 +22,18 @@ Swept 2026-12-19 with NesTest snessweep, 30 s per game, scripted input. Source: 
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
+| Derby Stallion 96 (Japan) | fails | black screen | 256x224 colours 3 lively 0/60 LoRom |
+| Dig & Spike Volleyball (USA) | fails | black screen | 256x224 colours 1 lively 0/60 LoRom |
+| Ace o Nerae! (Japan) | unsupported | unsupported | "       !" needs the DSP-1/2/3/4 math coprocessor, which this Super NES core does not emulate yet; known issue: DSP-1 details |
+| Dragon Ball Z - Hyper Dimension (Japan) | unsupported | unsupported | "DRAGON BALL Z HD" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
+| Itoi Shigesato no Bass Tsuri No. 1 (Japan) | unsupported | unsupported | "Bass Fishing No.1" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
+| Pachi-Slot Monogatari - PAL Kougyou Special (Japan) | unsupported | unsupported | "PACHISURO PALUSUPE" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
+| PGA Tour 96 (USA) (Rev 1) | unsupported | unsupported | "PGA TOUR 96" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
+| Power Rangers Zeo - Battle Racers (USA) | unsupported | unsupported | "POWER RANGERS 4" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
+| Saikousoku Shikou Shougi Mahjong (Japan) | unsupported | unsupported | "SHOUGI MARJONG" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
+| Soukou Kihei Votoms - The Battling Road (Japan) | unsupported | unsupported | "" needs the DSP-1/2/3/4 math coprocessor, which this Super NES core does not emulate yet |
+| Sufami Turbo (Japan) | unsupported | unsupported | "ADD-ON BASE CASSETE" needs the Sufami Turbo adapter, which this Super NES core does not emulate yet |
+| Takemiya Masaki Kudan no Igo Taishou (Japan) | unsupported | unsupported | "" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
 | Aerobiz (USA) | flagged | boots (blank at the end) | 256x224 colours 2 lively 44/60 LoRom |
 | Beavis and Butt-Head (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 24/60 LoRom |
 | Bill Walsh College Football (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 31/60 HiRom |
@@ -47,18 +59,6 @@ Swept 2026-12-19 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | War 3010 - The Revolution (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 13/60 LoRom |
 | Yokoyama Mitsuteru Sangokushi 2 (Japan) | flagged | boots (blank at the end) | 256x239 colours 1 lively 41/60 LoRom |
 | Zan III Spirits (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 4/60 LoRom |
-| Derby Stallion 96 (Japan) | fails | black screen | 256x224 colours 3 lively 0/60 LoRom |
-| Dig & Spike Volleyball (USA) | fails | black screen | 256x224 colours 1 lively 0/60 LoRom |
-| Ace o Nerae! (Japan) | unsupported | unsupported | "       !" needs the DSP-1/2/3/4 math coprocessor, which this Super NES core does not emulate yet; known issue: DSP-1 details |
-| Dragon Ball Z - Hyper Dimension (Japan) | unsupported | unsupported | "DRAGON BALL Z HD" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
-| Itoi Shigesato no Bass Tsuri No. 1 (Japan) | unsupported | unsupported | "Bass Fishing No.1" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
-| Pachi-Slot Monogatari - PAL Kougyou Special (Japan) | unsupported | unsupported | "PACHISURO PALUSUPE" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
-| PGA Tour 96 (USA) (Rev 1) | unsupported | unsupported | "PGA TOUR 96" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
-| Power Rangers Zeo - Battle Racers (USA) | unsupported | unsupported | "POWER RANGERS 4" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
-| Saikousoku Shikou Shougi Mahjong (Japan) | unsupported | unsupported | "SHOUGI MARJONG" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
-| Soukou Kihei Votoms - The Battling Road (Japan) | unsupported | unsupported | "" needs the DSP-1/2/3/4 math coprocessor, which this Super NES core does not emulate yet |
-| Sufami Turbo (Japan) | unsupported | unsupported | "ADD-ON BASE CASSETE" needs the Sufami Turbo adapter, which this Super NES core does not emulate yet |
-| Takemiya Masaki Kudan no Igo Taishou (Japan) | unsupported | unsupported | "" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
 
 ### All titles (300)
 
@@ -381,11 +381,6 @@ Swept 2026-12-20 with NesTest addontest (branch nintendo-odd). Source: set sweep
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| BS F-Zero Grand Prix - Dai-1-shuu - Knight League (Japan) (11-1) (SoundLink) | flagged | static |  |
-| BS F-Zero Grand Prix - Dai-1-shuu - Knight League (Japan) (11-3) (SoundLink) | flagged | static |  |
-| BS F-Zero Grand Prix - Dai-2-shuu - Queen League (Japan) (SoundLink) | flagged | static |  |
-| BS F-Zero Grand Prix - Dai-3-shuu - King League (Japan) (SoundLink) | flagged | static |  |
-| BS F-Zero Grand Prix - Dai-4-shuu - Ace League (Japan) (SoundLink) | flagged | static |  |
 | Bakushow Mondai no Totsugeki! Star Pirates - Dai-1-wa (Japan) (SoundLink) | fails | blank |  |
 | Bakushow Mondai no Totsugeki! Star Pirates - Dai-3-wa (Japan) (SoundLink) | fails | blank |  |
 | BS Fire Emblem - Akaneia Senki Hen - Dai-1-wa - Palace Kanraku (Japan) (9-29) (SoundLink) | fails | blank |  |
@@ -416,6 +411,11 @@ Swept 2026-12-20 with NesTest addontest (branch nintendo-odd). Source: set sweep
 | Super Nazo Puyo Tsuu - Rulue no Tetsuwan Hanjouki (Japan) | fails | blank |  |
 | Undake 30 - Uragame Daisakusen (Japan) | fails | blank |  |
 | User Same Game (Japan) (Data Pack) | fails | blank |  |
+| BS F-Zero Grand Prix - Dai-1-shuu - Knight League (Japan) (11-1) (SoundLink) | flagged | static |  |
+| BS F-Zero Grand Prix - Dai-1-shuu - Knight League (Japan) (11-3) (SoundLink) | flagged | static |  |
+| BS F-Zero Grand Prix - Dai-2-shuu - Queen League (Japan) (SoundLink) | flagged | static |  |
+| BS F-Zero Grand Prix - Dai-3-shuu - King League (Japan) (SoundLink) | flagged | static |  |
+| BS F-Zero Grand Prix - Dai-4-shuu - Ace League (Japan) (SoundLink) | flagged | static |  |
 
 ### All titles (212)
 

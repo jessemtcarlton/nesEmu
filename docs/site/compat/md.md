@@ -22,15 +22,15 @@ Swept 2026-12-20 with NesTest compat, 60 s per game, scripted input. Source: ear
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
+| Fatal Rewind (USA, Europe) (Rev 1) | fails | jam | 68000 halted (double bus fault) at frame 306 PC=$FFFFFFFB |
+| NBA Live 98 (USA) | fails | hang | STOP with interrupts masked since frame 2485 PC=$00193E |
+| Virtua Racing (USA) | unsupported | unsupported | Virtua Racing needs the SVP processor in its cartridge, which this emulator does not have.; known issue: Unsupported cartridges |
 | Al Michaels Announces HardBall III (USA, Europe) | flagged | frozen | picture unchanged since frame 55 |
 | Joe & Mac (USA) | flagged | frozen | picture unchanged since frame 476 |
 | Lemmings 2 - The Tribes (USA) | flagged | blank-end | one colour since frame 1 |
 | Outback Joey (USA) | flagged | blank-end | one colour since frame 1 display off at end |
 | Puyo Puyo Tsuu (Japan) (Rev A) | flagged | blank-end | one colour since frame 1160 display off at end |
 | Sesame Street Counting Cafe (USA) | flagged | blank-end | one colour since frame 113 display off at end |
-| Fatal Rewind (USA, Europe) (Rev 1) | fails | jam | 68000 halted (double bus fault) at frame 306 PC=$FFFFFFFB |
-| NBA Live 98 (USA) | fails | hang | STOP with interrupts masked since frame 2485 PC=$00193E |
-| Virtua Racing (USA) | unsupported | unsupported | Virtua Racing needs the SVP processor in its cartridge, which this emulator does not have.; known issue: Unsupported cartridges |
 
 ### All titles (932)
 

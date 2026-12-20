@@ -22,10 +22,10 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| Nekojara Monogatari (Japan) | flagged | frozen | picture unchanged since frame 159 |
 | Game de Hakken!! Tamagotchi - Osutchi to Mesutchi (Japan) (SGB Enhanced) | unsupported | unsupported | Unsupported Game Boy cartridge type 0xFD |
 | Pocket Camera (Japan) (Rev 1) (SGB Enhanced) | unsupported | unsupported | Unsupported Game Boy cartridge type 0xFC |
 | Pocket Family GB (Japan) (SGB Enhanced) | unsupported | unsupported | Unsupported Game Boy cartridge type 0xFE |
+| Nekojara Monogatari (Japan) | flagged | frozen | picture unchanged since frame 159 |
 
 ### All titles (1051)
 
@@ -1099,10 +1099,6 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| Gex - Enter the Gecko (USA, Europe) (GB Compatible) | flagged | frozen | picture unchanged since frame 211 |
-| Motocross Maniacs 2 (USA) | flagged | blank-end | one colour since frame 303 LCD off at end |
-| Ojarumaru - Mangan Jinja no Ennichi de Ojaru! (Japan) (GB Compatible) | flagged | frozen | picture unchanged since frame 373 |
-| Taxi 3 (France) | flagged | blank-end | one colour since frame 2102 LCD off at end |
 | Command Master (Japan) | unsupported | unsupported | Unsupported Game Boy cartridge type 0x22 |
 | Kirby - Tilt 'n' Tumble (USA) | unsupported | unsupported | Unsupported Game Boy cartridge type 0x22 |
 | Net de Get - Minigame @ 100 (Japan) | unsupported | unsupported | Unsupported Game Boy cartridge type 0x20 |
@@ -1111,6 +1107,10 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Robot Poncots - Comic Bom Bom Special Version (Japan) (SGB Enhanced) (GB Compatible) | unsupported | unsupported | Unsupported Game Boy cartridge type 0xFE |
 | Robot Poncots - Moon Version (Japan) (SGB Enhanced) (GB Compatible) | unsupported | unsupported | Unsupported Game Boy cartridge type 0xFE |
 | Robot Poncots - Star Version (Japan) (SGB Enhanced) (GB Compatible) | unsupported | unsupported | Unsupported Game Boy cartridge type 0xFE |
+| Gex - Enter the Gecko (USA, Europe) (GB Compatible) | flagged | frozen | picture unchanged since frame 211 |
+| Motocross Maniacs 2 (USA) | flagged | blank-end | one colour since frame 303 LCD off at end |
+| Ojarumaru - Mangan Jinja no Ennichi de Ojaru! (Japan) (GB Compatible) | flagged | frozen | picture unchanged since frame 373 |
+| Taxi 3 (France) | flagged | blank-end | one colour since frame 2102 LCD off at end |
 
 ### All titles (928)
 

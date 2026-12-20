@@ -22,6 +22,13 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
+| Idemitsu - Space College - Kikenbutsu no Yasashii Butsuri to Kagaku (Japan) | unsupported | unsupported | Mapper 547 not supported |
+| Karaoke Studio (Japan) | unsupported | unsupported | Mapper 188 not supported |
+| Karaoke Studio Senyou Cassette - Top Hit 20 Vol. 1 (Japan) | unsupported | unsupported | Mapper 188 not supported |
+| Karaoke Studio Senyou Cassette - Top Hit 20 Vol. 2 (Japan) | unsupported | unsupported | Mapper 188 not supported |
+| NHK Gakuen - Space School - Sansu 5 Nen (Jou) (Japan) | unsupported | unsupported | Mapper 547 not supported |
+| NHK Gakuen - Space School - Sansu 6 Nen (Ge) (Japan) | unsupported | unsupported | Mapper 547 not supported |
+| NHK Gakuen - Space School - Sansu 6 Nen (Jou) (Japan) | unsupported | unsupported | Mapper 547 not supported |
 | 1943 - The Battle of Midway (USA) | flagged | blank-end | one colour since frame 3603 |
 | Abadox - The Deadly Inner War (USA) | flagged | blank-end | one colour since frame 3602 |
 | Addams Family, The (USA) | flagged | blank-end | one colour since frame 3602 |
@@ -145,13 +152,6 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Yie Ar Kung-Fu (Japan) (Rev 1.4) | flagged | blank-end | one colour since frame 3601 |
 | Yume Penguin Monogatari (Japan) | flagged | blank-end | one colour since frame 3601 |
 | Zombie Nation (USA) | flagged | blank-end | one colour since frame 3588 |
-| Idemitsu - Space College - Kikenbutsu no Yasashii Butsuri to Kagaku (Japan) | unsupported | unsupported | Mapper 547 not supported |
-| Karaoke Studio (Japan) | unsupported | unsupported | Mapper 188 not supported |
-| Karaoke Studio Senyou Cassette - Top Hit 20 Vol. 1 (Japan) | unsupported | unsupported | Mapper 188 not supported |
-| Karaoke Studio Senyou Cassette - Top Hit 20 Vol. 2 (Japan) | unsupported | unsupported | Mapper 188 not supported |
-| NHK Gakuen - Space School - Sansu 5 Nen (Jou) (Japan) | unsupported | unsupported | Mapper 547 not supported |
-| NHK Gakuen - Space School - Sansu 6 Nen (Ge) (Japan) | unsupported | unsupported | Mapper 547 not supported |
-| NHK Gakuen - Space School - Sansu 6 Nen (Jou) (Japan) | unsupported | unsupported | Mapper 547 not supported |
 
 ### All titles (1392)
 
