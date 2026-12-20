@@ -135,7 +135,7 @@ static partial class Program
             Check(Colours(px) >= 2, $"the stripes show ({Colours(px)} colours)");
             var o = form.GameView.Options.Clone(); o.TvFrame = TvFrameStyle.BlackTv;
             var d = o.ForSystem(ConsoleSystem.GameBoyAdvance, 240, 160);
-            Check(d.TvFrame == TvFrameStyle.None && d.SourceWidth == 240 && d.SourceHeight == 160, "GBA drawn without a TV frame, 240x160");
+            Check(d.ActiveTvFrame == TvFrameStyle.HandheldWide && d.SourceWidth == 240 && d.SourceHeight == 160, "GBA drawn in the wide handheld (not the TV frame), 240x160");
             GpuFilters(form, outDir, "gba", Check);
             shot(form, "gba-main");
 

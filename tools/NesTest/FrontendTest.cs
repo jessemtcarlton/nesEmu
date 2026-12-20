@@ -79,15 +79,16 @@ static class FrontendTest
         Check("copier header removed after an IPS patch for the headered file", img.Image.Length == snes.Length && img.Image[5] == 0xAB && img.PatchedWith == "fix.ips");
         var plain = NesCore.Systems.RomImage.Read(snes, "game.sfc", NesCore.Systems.RomFiles.SuperNesExtensions, stripCopierHeader: true);
         Check("a headerless dump is kept as it is", plain.Image.AsSpan().SequenceEqual(snes) && plain.PatchedWith == null);
-        // display options: the Super NES at its low-resolution size with the aspect choice, the GBA without a TV frame
+        // display options: the Super NES at its low-resolution size with the aspect choice and the TV frame, the GBA in its handheld
         var o = new NesCore.Display.DisplayOptions { Aspect = NesCore.Display.AspectMode.Ntsc87, CropTop = 8, TvFrame = NesCore.Display.TvFrameStyle.BlackTv, Filter = NesCore.Display.FilterMode.Ntsc };
         var so = o.ForSystem(NesCore.Systems.ConsoleSystem.SuperNes, 512, 448);
         Check("Super NES hi-res interlaced frame drawn as 256x224, 8:7 kept, no crop, no NTSC decode",
             so.SourceWidth == 256 && so.SourceHeight == 224 && so.Aspect == NesCore.Display.AspectMode.Ntsc87 && so.CropTop == 0 && so.Filter != NesCore.Display.FilterMode.Ntsc);
         Eq("Super NES overscan frame drawn 239 high", o.ForSystem(NesCore.Systems.ConsoleSystem.SuperNes, 256, 239).SourceHeight, 239);
         var go = o.ForSystem(NesCore.Systems.ConsoleSystem.GameBoyAdvance, 240, 160);
-        Check("GBA drawn 240x160, square pixels, no TV frame", go.SourceWidth == 240 && go.SourceHeight == 160 && go.TvFrame == NesCore.Display.TvFrameStyle.None
-            && go.Aspect == NesCore.Display.AspectMode.Square);
+        Check("GBA drawn 240x160, square pixels, in the wide handheld (not the TV frame)", go.SourceWidth == 240 && go.SourceHeight == 160
+            && go.ActiveTvFrame == NesCore.Display.TvFrameStyle.HandheldWide && go.Aspect == NesCore.Display.AspectMode.Square);
+        Check("Super NES keeps the TV frame", so.ActiveTvFrame == NesCore.Display.TvFrameStyle.BlackTv);
         // a 512x448 frame halves to 256x224 by averaging 2x2 blocks; a 256x224 one doubles to 512x448
         var hi = new uint[512 * 448];
         for (int i = 0; i < hi.Length; i++) hi[i] = (i & 1) == 0 ? 0xFF000000u : 0xFF0000FEu; // alternating black / blue columns

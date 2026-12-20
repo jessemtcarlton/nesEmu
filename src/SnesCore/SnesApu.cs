@@ -51,10 +51,14 @@ public sealed class SnesApu : ISpcBus
     [NonState] readonly float[] _ring = new float[RingFrames * 2];
     [NonState] int _ringHead, _ringCount;
     [NonState] readonly object _lock = new();
-    /// <summary>32 kHz samples × host rate, accumulated toward the next host sample.</summary>
+    /// <summary>Time past the last host sample, in units of 1 / (32000 × host rate) s.</summary>
     long _resample;
+    /// <summary>The previous 32 kHz DSP sample (left, right), for interpolating the host samples between it and the next.</summary>
     double _accL, _accR;
+    /// <summary>Unused since the resampler interpolates; kept (always 0) so save states keep their layout.</summary>
+#pragma warning disable CS0414, IDE0052 // a state field: removing it would change the save state layout
     int _accN;
+#pragma warning restore CS0414, IDE0052
     /// <summary>Host output rate (a host setting).</summary>
     [NonState] public int SampleRate = 48000;
     /// <summary>Drop all output (speculative frames, headless tests).</summary>
@@ -166,23 +170,33 @@ public sealed class SnesApu : ISpcBus
 
     // ---------------------------------------------------------------- output
 
+    /// <summary>
+    /// One 32 kHz DSP sample in, as many host samples out as fall since the previous one, interpolated between the two (the host
+    /// runs at 44.1 / 48 kHz, so most DSP samples give one or two host samples). <c>_resample</c> counts time in units of
+    /// 1 / (32000 * SampleRate) s past the last host sample; <c>_accL</c> / <c>_accR</c> hold the previous DSP sample.
+    /// (It used to give at most one host sample per DSP sample, i.e. 32000 a second at any host rate: two thirds of the sound a
+    /// 48 kHz host needs, heard as a pulsing stream of gaps.)
+    /// </summary>
     void Output(int l, int r)
     {
         if (DiscardOutput) return;
-        _accL += l; _accR += r; _accN++;
-        _resample += SampleRate;
-        if (_resample < 32000) return;
-        _resample -= 32000;
-        float fl = (float)(_accL / _accN / 32768.0), fr = (float)(_accR / _accN / 32768.0);
-        _accL = _accR = 0; _accN = 0;
-        lock (_lock)
+        int rate = SampleRate;
+        _resample += rate;
+        while (_resample >= 32000)
         {
-            int tail = (_ringHead + _ringCount) % RingFrames;
-            _ring[tail * 2] = fl;
-            _ring[tail * 2 + 1] = fr;
-            if (_ringCount < RingFrames) _ringCount++;
-            else _ringHead = (_ringHead + 1) % RingFrames;
+            _resample -= 32000;
+            double frac = 1.0 - (double)_resample / rate; // where this host sample falls between the previous DSP sample and this one
+            float fl = (float)((_accL + (l - _accL) * frac) / 32768.0), fr = (float)((_accR + (r - _accR) * frac) / 32768.0);
+            lock (_lock)
+            {
+                int tail = (_ringHead + _ringCount) % RingFrames;
+                _ring[tail * 2] = fl;
+                _ring[tail * 2 + 1] = fr;
+                if (_ringCount < RingFrames) _ringCount++;
+                else _ringHead = (_ringHead + 1) % RingFrames;
+            }
         }
+        _accL = l; _accR = r; _accN = 0;
     }
 
     /// <summary>Copies pending stereo samples, interleaved left, right, into <paramref name="dest"/>; returns the number of
