@@ -264,7 +264,8 @@ public sealed class LibraryForm : Form
         LoadFolder(true);
     }
 
-    /// <summary>Loads the folder's index in the background (index.csv: ~10 ms for 3000+ games; a scan reads every iNES header).</summary>
+    /// <summary>Loads the folder's index in the background. index.csv: ~10 ms for 3000+ games. Without one the folder is scanned
+    /// (<see cref="StartScan"/>): the list the last scan saved shows at once, and the scan opens only new or changed files.</summary>
     void LoadFolder(bool noPrompt)
     {
         string? folder = L.EffectiveFolder;
@@ -281,7 +282,9 @@ public sealed class LibraryForm : Form
         }
         _loadCts?.Cancel();
         var cts = _loadCts = new CancellationTokenSource();
+        _scanStatus = "";
         _status.Text = "Loading " + folder + "…";
+        if (!File.Exists(Path.Combine(folder, RomIndex.IndexFileName))) { StartScan(folder, cts); return; }
         Task.Run(() => RomIndex.Load(folder, true, cts.Token), cts.Token).ContinueWith(t =>
         {
             if (cts.IsCancellationRequested || IsDisposed) return;
@@ -296,6 +299,78 @@ public sealed class LibraryForm : Form
                 Refilter();
             });
         }, TaskScheduler.Default);
+    }
+
+    /// <summary>Shown after the counts while a folder scan runs ("checking for changes…", "scanning… 1200 of 3400 files").</summary>
+    string _scanStatus = "";
+
+    /// <summary>
+    /// Scans a folder without index.csv on a below-normal background thread (the scan opens files on two more). The cached list
+    /// (Settings.DataDir/library-cache, one file per folder) is shown first; without one, games appear in batches as they are
+    /// found. The final list replaces it, and the cache is saved (also when cancelled: what was probed stays valid).
+    /// </summary>
+    void StartScan(string folder, CancellationTokenSource cts)
+    {
+        string cacheFile = Path.Combine(Settings.DataDir, "library-cache", ScanCache.FileNameFor(folder));
+        var live = new RomIndex { Root = folder };
+        bool fromCache = false;
+        long lastUi = 0;
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        void Ui(Action a) { if (!cts.IsCancellationRequested && !IsDisposed) BeginInvoke(() => { if (!cts.IsCancellationRequested && !IsDisposed) a(); }); }
+        void Show(RomIndex idx)
+        {
+            _index = idx;
+            _patchedDirty = true;
+            BuildViews();
+            BuildMapperChoices();
+            Refilter();
+        }
+        var thread = new Thread(() =>
+        {
+            ScanCache cache;
+            try { cache = ScanCache.Load(cacheFile, folder); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { cache = new ScanCache(folder); }
+            if (cache.Count > 0)
+            {
+                var quick = RomIndex.FromCache(folder, cache);
+                fromCache = true;
+                Ui(() => { _scanStatus = "checking for changes…"; Show(quick); });
+            }
+            RomIndex? result = null;
+            string? error = null;
+            try
+            {
+                result = RomIndex.Scan(folder, cache, p =>
+                {
+                    string text = p.Done ? "" : p.Total < 0 ? $"listing files… {p.Scanned}" : (fromCache ? "checking for changes… " : "scanning… ") +
+                        $"{p.Scanned} of {p.Total} files, {p.Games} games";
+                    var batch = fromCache ? null : p.Added.ToList();
+                    if (p.Done || (batch == null || batch.Count == 0) && sw.ElapsedMilliseconds - lastUi < 1000) return;
+                    lastUi = sw.ElapsedMilliseconds;
+                    Ui(() =>
+                    {
+                        _scanStatus = text;
+                        if (batch is { Count: > 0 })
+                        {
+                            live.Entries.AddRange(batch);
+                            if (_index != live) Show(live);
+                            else { _patchedDirty = true; BuildViews(); Refilter(); }
+                        }
+                        else UpdateStatus();
+                    });
+                }, cts.Token);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { error = e.Message; }
+            try { cache.Save(cacheFile); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // the next open scans again
+            Ui(() =>
+            {
+                _scanStatus = "";
+                if (result != null) Show(result);
+                else _status.Text = "Could not scan the library: " + error;
+            });
+        }) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "Library folder scan" };
+        thread.Start();
     }
 
     sealed record MapperItem(int Mapper, string Text) { public override string ToString() => Text; }
@@ -399,7 +474,8 @@ public sealed class LibraryForm : Form
         if (_index == null) return;
         string src = _index.FromIndex ? "index.csv" : "folder scan";
         string filt = (L.System >= 0 ? " · " + ConsoleSystems.Name((ConsoleSystem)L.System) : "") + (L.Region != 0 ? " · " + RomIndex.RegionLabel((RegionGroup)L.Region) : "") + (L.Mapper >= 0 ? " · mapper " + L.Mapper : "");
-        _status.Text = $"{_rows.Count} shown{filt}   ·   {_index.Entries.Count} in library ({src}, loaded in {_index.LoadMs:0} ms)" +
+        _status.Text = $"{_rows.Count} shown{filt}   ·   {_index.Entries.Count} in library ({src}, " +
+                       (_scanStatus.Length > 0 ? _scanStatus + ")" : $"loaded in {_index.LoadMs:0} ms)") +
                        (_patched.Count > 0 ? $" + {_patched.Count} patched" : "") + $"   ·   {State.Favourites.Count + _settings.PatchedGames.Count(g => g.Favourite)} favourites";
     }
 

@@ -1,30 +1,45 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.IO.Compression;
 using System.Text;
+using GbCore;
 using NesCore;
+using NesCore.Systems;
 
 /// <summary>
-/// Compatibility sweep over a ROM library:
-///   NesTest compat &lt;dir-or-rom&gt;... [--frames N] [--shots dir] [--csv out.csv] [--recursive]
-/// Each ROM runs headless for N frames (default 2400) with a scripted "press Start / A now and then" input, in parallel.
-/// Reports load errors (unsupported mapper, bad file), exceptions, CPU jams, and screens that are blank or frozen at the end.
-/// With --shots, writes a PNG of the final frame per ROM (for eyeballing in a montage).
+/// Compatibility sweep over a ROM library (NES and Game Boy / Color; the system comes from the file or the zip's entry):
+///   NesTest compat &lt;dir-or-rom&gt;... [--seconds S | --frames N] [--jobs N] [--shots dir] [--csv out.csv] [--md out.md] [--recursive]
+/// Each ROM runs headless for S emulated seconds (default 60; --frames sets a frame count instead) with a scripted "press Start /
+/// A now and then, then walk right" input, in parallel (at most --jobs workers, NES_TEST_THREADS caps it). Game Boy games run on
+/// the model their header asks for (Auto). Statuses, worst first:
+///   loadfail (bad file), unsupported (mapper / cartridge type not emulated), exception, jam (NES CPU jam opcode), lock (Game Boy
+///   undefined opcode), hang (Game Boy HALT with no interrupt enabled, or STOP that never wakes, for the last 5 s), blank (one
+///   colour on every sampled frame), blank-end (one colour for the last 10 s or more; shorter is a fade and passes), frozen (picture unchanged from the 10 s mark to the end
+///   although the script kept pressing buttons), audio-nan (NaN or infinite samples), audio-clip (over 1% of samples clipped), ok.
+/// With --shots, writes a PNG of the final frame per ROM. --csv writes one row per ROM, --md a summary with the titles per status.
 /// </summary>
 static class CompatTest
 {
-    sealed record Result(string Rom, int Mapper, string Status, string Detail, int Colors, double Coverage, bool Frozen, double Secs);
+    internal sealed record Result(string Rom, string System, string Hw, uint Crc, int Mapper, string Status, string Detail, int Colors,
+        double Coverage, int LastChange, int Frames, long Samples, long Nan, long Clips, float Peak, double Secs);
+
+    /// <summary>Statuses in report order (worst first).</summary>
+    static readonly string[] Order = ["loadfail", "unsupported", "exception", "jam", "lock", "hang", "blank", "blank-end", "frozen", "audio-nan", "audio-clip", "ok"];
 
     public static int Run(string[] a)
     {
-        int frames = 2400; string? shots = null, csv = null; bool recursive = false;
+        int frames = 0; double seconds = 60; string? shots = null, csv = null, md = null; bool recursive = false; int jobs = Limits.MaxThreads;
         var inputs = new List<string>();
         for (int i = 1; i < a.Length; i++)
         {
             switch (a[i])
             {
-                case "--frames": frames = int.Parse(a[++i]); break;
+                case "--frames": frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
+                case "--seconds": seconds = double.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
                 case "--shots": shots = a[++i]; break;
                 case "--csv": csv = a[++i]; break;
+                case "--md": md = a[++i]; break;
+                case "--jobs": jobs = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
                 case "--recursive": recursive = true; break;
                 default:
                     if (a[i].StartsWith('@')) inputs.AddRange(File.ReadAllLines(a[i][1..]).Where(l => l.Length > 0)); // @list.txt = one ROM path per line
@@ -39,38 +54,61 @@ static class CompatTest
             foreach (var f in Directory.EnumerateFiles(p, "*", recursive ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly))
             {
                 var ext = Path.GetExtension(f).ToLowerInvariant();
-                if (ext is ".nes" or ".zip" or ".fds" or ".unf") roms.Add(f);
+                if (ext is ".nes" or ".zip" or ".fds" or ".unf" or ".gb" or ".gbc") roms.Add(f);
             }
         }
         roms.Sort(StringComparer.OrdinalIgnoreCase);
         if (shots != null) Directory.CreateDirectory(shots);
-        Console.WriteLine($"compat: {roms.Count} ROMs, {frames} frames each");
+        Console.WriteLine($"compat: {roms.Count} ROMs, {(frames > 0 ? frames + " frames" : seconds + " s")} each, {Limits.Jobs(jobs)} workers");
 
         var results = new ConcurrentBag<Result>();
         int done = 0;
-        Limits.ForEach(roms, Math.Max(1, Environment.ProcessorCount - 1), rom =>
+        var sw = Stopwatch.StartNew();
+        Limits.ForEach(roms, jobs, rom =>
         {
-            var r = RunOne(rom, frames, shots);
+            var r = RunOne(rom, frames, seconds, shots);
             results.Add(r);
             int n = Interlocked.Increment(ref done);
             if (r.Status != "ok" || n % 50 == 0)
-                lock (results) Console.WriteLine($"[{n}/{roms.Count}] {r.Status,-11} m{r.Mapper,-3} {Path.GetFileName(rom)} {r.Detail}");
+                lock (results) Console.WriteLine($"[{n}/{roms.Count}] {r.Status,-11} {r.System,-3} m{r.Mapper,-3} {Path.GetFileName(rom)} {r.Detail}");
         });
 
         var list = results.OrderBy(r => r.Rom, StringComparer.OrdinalIgnoreCase).ToList();
         if (csv != null)
         {
-            var sb = new StringBuilder("rom,mapper,status,detail,colors,coverage,frozen,secs\n");
+            var sb = new StringBuilder("rom,system,hw,crc32,mapper,status,detail,colors,coverage,lastchange,frames,samples,nan,clips,peak,secs\n");
             foreach (var r in list)
-                sb.Append($"\"{Path.GetFileName(r.Rom)}\",{r.Mapper},{r.Status},\"{r.Detail.Replace('"', '\'')}\",{r.Colors},{r.Coverage:F3},{r.Frozen},{r.Secs:F1}\n");
+                sb.Append(FormattableString.Invariant($"\"{Path.GetFileName(r.Rom).Replace("\"", "\"\"")}\",{r.System},{r.Hw},{r.Crc:X8},{r.Mapper},{r.Status},\"{r.Detail.Replace("\"", "\"\"")}\",{r.Colors},{r.Coverage:F3},{r.LastChange},{r.Frames},{r.Samples},{r.Nan},{r.Clips},{r.Peak:F3},{r.Secs:F1}\n"));
             File.WriteAllText(csv, sb.ToString());
         }
+        if (md != null) File.WriteAllText(md, Markdown(list, sw.Elapsed));
         Console.WriteLine();
-        foreach (var g in list.GroupBy(r => r.Status).OrderBy(g => g.Key))
-            Console.WriteLine($"{g.Key,-11} {g.Count()}");
-        Console.WriteLine("unsupported mappers: " + string.Join(", ", list.Where(r => r.Status == "unsupported")
-            .GroupBy(r => r.Mapper).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} (x{g.Count()})")));
+        foreach (var sys in list.GroupBy(r => r.System).OrderBy(g => g.Key))
+        {
+            Console.WriteLine($"{sys.Key}: {sys.Count()} ROMs");
+            foreach (var g in sys.GroupBy(r => r.Status).OrderBy(g => Array.IndexOf(Order, g.Key)))
+                Console.WriteLine($"  {g.Key,-11} {g.Count()}");
+        }
+        var unsup = list.Where(r => r.Status == "unsupported").GroupBy(r => (r.System, r.Mapper)).OrderByDescending(g => g.Count()).ToList();
+        if (unsup.Count > 0)
+            Console.WriteLine("unsupported: " + string.Join(", ", unsup.Select(g => $"{g.Key.System} {(g.Key.System == "NES" ? g.Key.Mapper.ToString() : "0x" + g.Key.Mapper.ToString("X2"))} (x{g.Count()})")));
+        Console.WriteLine($"compat: {list.Count} ROMs in {sw.Elapsed.TotalMinutes:F1} min");
         return 0;
+    }
+
+    static string Markdown(List<Result> list, TimeSpan took)
+    {
+        var sb = new StringBuilder("# Compatibility sweep\n\n");
+        sb.Append($"{list.Count} ROMs, {took.TotalMinutes:F0} min. Statuses are explained in `tools/NesTest/CompatTest.cs`.\n\n| System | ROMs | " + string.Join(" | ", Order) + " |\n|---|---|" + string.Concat(Order.Select(_ => "---|")) + "\n");
+        foreach (var sys in list.GroupBy(r => r.System).OrderBy(g => g.Key))
+            sb.Append($"| {sys.Key} | {sys.Count()} | " + string.Join(" | ", Order.Select(o => sys.Count(r => r.Status == o))) + " |\n");
+        foreach (var sys in list.GroupBy(r => r.System).OrderBy(g => g.Key))
+            foreach (var g in sys.Where(r => r.Status != "ok").GroupBy(r => r.Status).OrderBy(g => Array.IndexOf(Order, g.Key)))
+            {
+                sb.Append($"\n## {sys.Key}: {g.Key} ({g.Count()})\n\n");
+                foreach (var r in g) sb.Append($"- {Path.GetFileNameWithoutExtension(r.Rom)} ({r.Hw}{(r.Mapper >= 0 ? (r.System == "NES" ? $", mapper {r.Mapper}" : $", type 0x{r.Mapper:X2}") : "")}){(r.Detail.Length > 0 ? ": " + r.Detail : "")}\n");
+            }
+        return sb.ToString();
     }
 
     /// <summary>The compat sweep's scripted pad input for frame <paramref name="f"/>: Start taps, A taps, then walk right.</summary>
@@ -115,67 +153,160 @@ static class CompatTest
         return 0;
     }
 
-    static Result RunOne(string rom, int frames, string? shots)
+    /// <summary>Per-run measurements shared by both systems.</summary>
+    sealed class Probe
     {
-        var sw = System.Diagnostics.Stopwatch.StartNew();
+        readonly float[] _buf = new float[16384];
+        uint _lastHash; bool _any;
+        /// <summary>Frame of the last picture change; 1 or 2 = one colour / more on any sampled frame; frames run.</summary>
+        public int LastChange, MaxColors, Frame;
+        public long Samples, Nan, Clips;
+        public float Peak;
+
+        /// <summary>After each frame: picture hash (last change), colours every 30 frames, audio drained and checked.</summary>
+        public void After(uint[] fb, int len, Func<float[], int> read, bool countClips)
+        {
+            uint h = Hash(fb, len);
+            if (!_any || h != _lastHash) { _lastHash = h; _any = true; LastChange = Frame; }
+            if (Frame % 30 == 0 && MaxColors < 2) MaxColors = Math.Max(MaxColors, AllOneColour(fb, len) ? 1 : 2);
+            int n;
+            while ((n = read(_buf)) > 0)
+            {
+                Samples += n;
+                for (int i = 0; i < n; i++)
+                {
+                    float s = _buf[i];
+                    if (!float.IsFinite(s)) { Nan++; continue; }
+                    float m = Math.Abs(s);
+                    if (m > Peak) Peak = m;
+                    if (countClips && m > 1f) Clips++;
+                }
+            }
+            Frame++;
+        }
+    }
+
+    static Result RunOne(string rom, int frames, double seconds, string? shots)
+    {
+        var sw = Stopwatch.StartNew();
+        ConsoleSystem sys;
+        try { sys = RomFiles.Detect(rom); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return new Result(rom, "?", "", 0, -1, "loadfail", ex.Message, 0, 0, 0, 0, 0, 0, 0, 0, sw.Elapsed.TotalSeconds); }
+        return RomFiles.IsGameBoy(sys) ? RunGb(rom, frames, seconds, shots, sw) : RunNes(rom, frames, seconds, shots, sw);
+    }
+
+    static Result RunNes(string rom, int frames, double seconds, string? shots, Stopwatch sw)
+    {
         var nes = new Nes();
         Cartridge cart;
         try { cart = Cartridge.Load(nes, rom); nes.LoadCartridge(cart); }
         catch (NotSupportedException ex)
         {
             int m = -1;
-            var msg = ex.Message;
-            var parts = msg.Split(' ');
-            if (parts.Length > 1) _ = int.TryParse(parts[1], out m); // no number: 0, as before
-            return new Result(rom, m, "unsupported", msg, 0, 0, false, sw.Elapsed.TotalSeconds);
+            var parts = ex.Message.Split(' ');
+            if (parts.Length > 1) _ = int.TryParse(parts[1], out m);
+            return new Result(rom, "NES", "", 0, m, "unsupported", ex.Message, 0, 0, 0, 0, 0, 0, 0, 0, sw.Elapsed.TotalSeconds);
         }
-        catch (Exception ex) { return new Result(rom, -1, "loadfail", ex.GetType().Name + ": " + ex.Message, 0, 0, false, sw.Elapsed.TotalSeconds); }
+        catch (Exception ex) { return new Result(rom, "NES", "", 0, -1, "loadfail", ex.GetType().Name + ": " + ex.Message, 0, 0, 0, 0, 0, 0, 0, 0, sw.Elapsed.TotalSeconds); }
 
         int mapper = cart.MapperNumber;
-        uint lastHash = 0; int sameSince = 0;
+        string hw = cart.Region.ToString();
+        if (frames <= 0) frames = (int)Math.Round(seconds * nes.FrameRate);
+        var p = new Probe();
+        string status = "ok", detail = "";
         try
         {
             for (int f = 0; f < frames; f++)
             {
                 nes.Pads[0].Buttons = ScriptedInput(f);
                 nes.RunFrame();
-                if (nes.Cpu.Jammed)
-                    return Finish(rom, mapper, "jam", $"CPU jammed at frame {f} PC=${nes.Cpu.PC:X4}", nes, shots, false, sw);
-                if (f >= frames - 600)
-                {
-                    uint h = Hash(nes.Ppu.FrameBuffer);
-                    if (h == lastHash) sameSince++; else { sameSince = 0; lastHash = h; }
-                }
+                p.After(nes.Ppu.FrameBuffer, nes.Ppu.FrameBuffer.Length, nes.Apu.ReadSamples, false);
+                if (nes.Cpu.Jammed) { status = "jam"; detail = $"CPU jammed at frame {f} PC=${nes.Cpu.PC:X4}"; break; }
             }
         }
-        catch (Exception ex)
-        {
-            return Finish(rom, mapper, "exception", ex.GetType().Name + ": " + ex.Message, nes, shots, false, sw);
-        }
-        bool frozen = sameSince >= 599;
-        return Finish(rom, mapper, "ok", "", nes, shots, frozen, sw);
+        catch (Exception ex) { status = "exception"; detail = ex.GetType().Name + ": " + ex.Message; }
+        p.Clips += nes.Apu.TakeClips();
+        return Finish(rom, "NES", hw, cart.Crc, mapper, status, detail, nes.Ppu.FrameBuffer, 256, 240, p, frames, shots, sw);
     }
 
-    static Result Finish(string rom, int mapper, string status, string detail, Nes nes, string? shots, bool frozen, System.Diagnostics.Stopwatch sw)
+    static Result RunGb(string rom, int frames, double seconds, string? shots, Stopwatch sw)
     {
-        var fb = nes.Ppu.FrameBuffer;
+        var gb = new GameBoy { RequestedModel = GbModel.Auto };
+        string sysName = "GB";
+        int type = -1;
+        try
+        {
+            var file = GbRomFile.Read(File.ReadAllBytes(rom), rom);
+            if (file.Image.Length >= 0x150) type = file.Image[0x147];
+            if (RomFiles.SystemOfName(file.Name) == ConsoleSystem.GameBoyColor) sysName = "GBC";
+            gb.Load(file.Image, null);
+        }
+        catch (InvalidDataException ex) when (ex.Message.StartsWith("Unsupported", StringComparison.Ordinal))
+        {
+            return new Result(rom, sysName, "", 0, type, "unsupported", ex.Message, 0, 0, 0, 0, 0, 0, 0, 0, sw.Elapsed.TotalSeconds);
+        }
+        catch (Exception ex) { return new Result(rom, sysName, "", 0, type, "loadfail", ex.GetType().Name + ": " + ex.Message, 0, 0, 0, 0, 0, 0, 0, 0, sw.Elapsed.TotalSeconds); }
+
+        string hw = gb.IsCgbHardware ? (gb.CgbMode ? "CGB" : "CGB-compat") : "DMG";
+        if (frames <= 0) frames = (int)Math.Round(seconds * GameBoy.FrameRate);
+        var p = new Probe();
+        string status = "ok", detail = "";
+        int stuckSince = -1; string stuckWhy = "";
+        try
+        {
+            for (int f = 0; f < frames; f++)
+            {
+                gb.SetButtons(ScriptedInput(f));
+                gb.RunFrame();
+                p.After(gb.FrameBuffer, GameBoy.ScreenWidth * GameBoy.ScreenHeight, gb.ReadSamples, true);
+                if (gb.Cpu.Locked) { status = "lock"; detail = $"undefined opcode locked the CPU at frame {f} PC=${gb.Cpu.PC:X4}"; break; }
+                string? why = gb.Cpu.Halted && (gb.IE & 0x1F) == 0 ? "HALT with IE=0" : gb.Cpu.Stopped ? "STOP" : null;
+                if (why == null) stuckSince = -1;
+                else if (stuckSince < 0) { stuckSince = f; stuckWhy = why; }
+            }
+        }
+        catch (Exception ex) { status = "exception"; detail = ex.GetType().Name + ": " + ex.Message; }
+        if (status == "ok" && stuckSince >= 0 && frames - stuckSince >= 300) { status = "hang"; detail = $"{stuckWhy} since frame {stuckSince} PC=${gb.Cpu.PC:X4}"; }
+        if (!gb.Ppu.LcdOn) detail = (detail + " LCD off at end").Trim();
+        return Finish(rom, sysName, hw, gb.RomCrc, type, status, detail, gb.FrameBuffer, GameBoy.ScreenWidth, GameBoy.ScreenHeight, p, frames, shots, sw);
+    }
+
+    static Result Finish(string rom, string sys, string hw, uint crc, int mapper, string status, string detail, uint[] fb, int w, int h, Probe p,
+        int frames, string? shots, Stopwatch sw)
+    {
+        int len = w * h;
         var counts = new Dictionary<uint, int>();
-        foreach (var c in fb) { counts.TryGetValue(c, out int n); counts[c] = n + 1; }
-        int bg = counts.Values.Max();
-        double coverage = 1.0 - bg / (double)fb.Length;
-        if (status == "ok" && counts.Count <= 1) { status = "blank"; detail = "single-colour screen at end"; }
+        for (int i = 0; i < len; i++) { counts.TryGetValue(fb[i], out int n); counts[fb[i]] = n + 1; }
+        double coverage = 1.0 - counts.Values.Max() / (double)len;
+        if (status == "ok")
+        {
+            int stillFrom = p.LastChange;
+            if (p.MaxColors <= 1 && counts.Count <= 1) { status = "blank"; detail = ("never more than one colour " + detail).Trim(); }
+            else if (counts.Count <= 1 && stillFrom < frames - 600) { status = "blank-end"; detail = ($"one colour since frame {stillFrom} " + detail).Trim(); }
+            else if (counts.Count <= 1) detail = ($"one colour for the last {frames - stillFrom} frames (a fade) " + detail).Trim();
+            else if (stillFrom < Math.Min(600, frames / 2)) { status = "frozen"; detail = ($"picture unchanged since frame {stillFrom} " + detail).Trim(); }
+            else if (p.Nan > 0) { status = "audio-nan"; detail = $"{p.Nan} non-finite samples"; }
+            else if (p.Samples > 0 && p.Clips > p.Samples / 100) { status = "audio-clip"; detail = $"{p.Clips} of {p.Samples} samples clipped"; }
+        }
         if (shots != null)
         {
-            try { Png.Save(fb, Path.Combine(shots, Path.GetFileNameWithoutExtension(rom) + ".png")); } catch { }
+            try { Png.Save(fb, Path.Combine(shots, Path.GetFileNameWithoutExtension(rom) + ".png"), w, h); }
+            catch (IOException) { } // a screenshot is a convenience; the result stands without it
         }
-        return new Result(rom, mapper, status, detail, counts.Count, coverage, frozen, sw.Elapsed.TotalSeconds);
+        return new Result(rom, sys, hw, crc, mapper, status, detail, counts.Count, coverage, p.LastChange, p.Frame, p.Samples, p.Nan, p.Clips, p.Peak, sw.Elapsed.TotalSeconds);
     }
 
-    static uint Hash(uint[] fb)
+    static uint Hash(uint[] fb, int len)
     {
         uint h = 2166136261;
-        for (int i = 0; i < fb.Length; i += 3) h = (h ^ fb[i]) * 16777619;
+        for (int i = 0; i < len; i++) h = (h ^ fb[i]) * 16777619;
         return h;
+    }
+
+    static bool AllOneColour(uint[] fb, int len)
+    {
+        for (int i = 1; i < len; i++) if (fb[i] != fb[0]) return false;
+        return true;
     }
 
     internal static class Png

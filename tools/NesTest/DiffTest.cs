@@ -86,6 +86,8 @@ static class DiffTest
         public byte[]? DumpRam, DumpOam, DumpPal; public ushort[]? DumpScr;
         public List<string>? Trace, Regs;
         public int Mapper, SubMapper; public Region Region; public bool Jammed;
+        /// <summary>CRC32 of the ROM without its iNES header (<see cref="Cartridge.Crc"/>).</summary>
+        public uint Crc;
     }
 
     /// <summary>--regs: logs CPU writes to the PPU registers, $4014 and the mapper ($4020-$5FFF, $8000-$FFFF) with the PPU position.</summary>
@@ -118,7 +120,7 @@ static class DiffTest
         if (_noOamCorruption) nes.Ppu.EmulateOamCorruption = false;
         nes.Ppu.PowerOnSecondaryOam = 0; // Mesen's RamPowerOnState = AllZeros also clears secondary OAM (drawn on line 0 since MesenCE 2.2)
         nes.LoadCartridge(cart);
-        var r = new OurRun { Ram = new uint[frames + 1], Scr = new uint[frames + 1], Oam = new uint[frames + 1], Mapper = cart.MapperNumber, SubMapper = cart.SubMapper, Region = cart.Region };
+        var r = new OurRun { Ram = new uint[frames + 1], Scr = new uint[frames + 1], Oam = new uint[frames + 1], Mapper = cart.MapperNumber, SubMapper = cart.SubMapper, Region = cart.Region, Crc = cart.Crc };
         nes.Ppu.CaptureIndices = true;
         int n = 0;
         bool tracing = false;

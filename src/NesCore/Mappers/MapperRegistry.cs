@@ -7,7 +7,7 @@ public static class MapperRegistry
 {
     public static Mapper? Create(Nes nes, Cartridge cart) => cart.MapperNumber switch
     {
-        1 => new Mapper001(nes, cart),
+        1 or 155 => new Mapper001(nes, cart),
         2 => new Mapper002(nes, cart),
         3 => new Mapper003(nes, cart),
         4 when cart.SubMapper == 1 => new Mmc6(nes, cart),
@@ -22,7 +22,7 @@ public static class MapperRegistry
         34 => new Mapper034(nes, cart),
         66 => new Mapper066(nes, cart),
         71 => new Mapper071(nes, cart),
-        16 or 159 => new Mapper016(nes, cart),
+        16 or 153 or 157 or 159 => new Mapper016(nes, cart),
         19 => new Mapper019(nes, cart),
         21 or 22 or 23 or 25 => new MapperVrc24(nes, cart),
         24 or 26 => new MapperVrc6(nes, cart),

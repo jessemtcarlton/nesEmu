@@ -11,7 +11,11 @@ public abstract class Mbc
 {
     /// <summary>The ROM, padded to a power of two of at least 32 KiB (not part of save states: excluded by <see cref="GameBoy"/>).</summary>
     public readonly byte[] Rom;
-    /// <summary>Cartridge RAM (battery-backed when <see cref="HasBattery"/>), never null (empty when there is none).</summary>
+    /// <summary>Cartridge RAM (battery-backed when <see cref="HasBattery"/>), never null (empty when there is none). A new cartridge's
+    /// RAM holds 0xFF. The SRAM of a real cartridge that never had a battery holds no particular pattern, but all zeros is the one
+    /// pattern a plain-sum save checksum accepts (zero data, zero sum): Famista 3 took it for a save, read records without their 0xFF
+    /// terminators, ran its string copy through I/O and HRAM and crashed. 0xFF fails the check, so the game formats its save as on a
+    /// first boot, and stays deterministic for movies and baselines.</summary>
     public byte[] Ram;
     [NonState] public readonly bool HasBattery;
     /// <summary>ROM offset of the bank seen at 0x0000-0x3FFF and at 0x4000-0x7FFF.</summary>
@@ -26,6 +30,7 @@ public abstract class Mbc
     {
         Rom = rom;
         Ram = new byte[ramSize];
+        Array.Fill(Ram, (byte)0xFF);
         HasBattery = battery;
         RomBankMask = rom.Length / 0x4000 - 1;
         BankXOffset = 0x4000;
@@ -41,6 +46,7 @@ public abstract class Mbc
             GbMapperKind.Mbc2 => new Mbc2(padded, header.HasBattery),
             GbMapperKind.Mbc3 => new Mbc3(padded, header.RamSize, header.HasBattery, header.HasRtc),
             GbMapperKind.Mbc5 => new Mbc5(padded, header.RamSize, header.HasBattery, header.HasRumble),
+            GbMapperKind.HuC1 => new HuC1(padded, header.RamSize, header.HasBattery),
             _ => new RomOnly(padded, header.RamSize, header.HasBattery),
         };
     }
@@ -86,11 +92,12 @@ public abstract class Mbc
         Ram[(RamOffset + (addr - 0xA000)) & (Ram.Length - 1)] = value;
     }
 
-    /// <summary>Power cycle: the MBC registers as at power on (bank 1 at 0x4000, RAM disabled), RAM without a battery cleared
-    /// (so a power cycle is deterministic for movies), battery RAM and the clock kept. A new cartridge is already in this state.</summary>
+    /// <summary>Power cycle: the MBC registers as at power on (bank 1 at 0x4000, RAM disabled), RAM without a battery back to the
+    /// new cartridge's 0xFF (so a power cycle is deterministic for movies), battery RAM and the clock kept. A new cartridge is already
+    /// in this state.</summary>
     public virtual void PowerOn()
     {
-        if (!HasBattery) Array.Clear(Ram);
+        if (!HasBattery) Array.Fill(Ram, (byte)0xFF);
         RamEnabled = false;
         Bank0Offset = 0;
         BankXOffset = (1 & RomBankMask) * 0x4000;

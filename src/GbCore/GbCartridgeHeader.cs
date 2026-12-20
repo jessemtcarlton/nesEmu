@@ -3,7 +3,7 @@ using System.Text;
 namespace GbCore;
 
 /// <summary>Cartridge hardware named by the header's type byte (0x0147, Pan Docs "The Cartridge Header").</summary>
-public enum GbMapperKind : byte { RomOnly, Mbc1, Mbc2, Mbc3, Mbc5 }
+public enum GbMapperKind : byte { RomOnly, Mbc1, Mbc2, Mbc3, Mbc5, HuC1 }
 
 /// <summary>
 /// The cartridge header at 0x0100-0x014F (Pan Docs "The Cartridge Header"): title, CGB flag, cartridge type, ROM and RAM
@@ -69,6 +69,7 @@ public sealed class GbCartridgeHeader
             0x1C => (GbMapperKind.Mbc5, false, false, false, true),
             0x1D => (GbMapperKind.Mbc5, true, false, false, true),
             0x1E => (GbMapperKind.Mbc5, true, true, false, true),
+            0xFF => (GbMapperKind.HuC1, true, true, false, false),
             _ => throw new InvalidDataException($"Unsupported Game Boy cartridge type 0x{type:X2}"),
         };
         int ramSize = rom[0x149] switch { 0x02 => 8 << 10, 0x03 => 32 << 10, 0x04 => 128 << 10, 0x05 => 64 << 10, _ => 0 };

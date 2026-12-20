@@ -72,6 +72,7 @@ static class GbTest
         var extra = new List<Result>();
         foreach (var f in new[] { Path.Combine(acid, "cgb-acid2.gbc"), Path.Combine(B("cpu_instrs"), "cpu_instrs", "cpu_instrs.gb"), Path.Combine(B("dmg_sound"), "dmg_sound", "dmg_sound.gb") })
             if (File.Exists(f) && (only == null || "state".Contains(only, StringComparison.OrdinalIgnoreCase))) { extra.Add(StateRoundTrip(f)); extra.Add(Determinism(f)); }
+        if (only == null || "mbc".Contains(only, StringComparison.OrdinalIgnoreCase)) extra.AddRange(MbcChecks());
 
         int failed = 0;
         foreach (var g in results.Concat(extra).GroupBy(r => r.Suite))
@@ -245,6 +246,59 @@ static class GbTest
             PngWriter.Save(Path.Combine(dir, suite.Replace(' ', '_') + "_" + name.Replace(' ', '_') + ".png"), got, w, h);
         }
         return new(suite, name, diff == 0, diff == 0 ? "" : $"{diff} pixels differ");
+    }
+
+    // ---------------------------------------------------------------- cartridge hardware (synthetic ROMs, no test ROM needed)
+
+    /// <summary>A ROM of <paramref name="banks"/> 16 KiB banks whose bytes at 0x0000 and 0x0001 of every bank are the bank number,
+    /// with cartridge type <paramref name="type"/> and RAM size code <paramref name="ramCode"/>.</summary>
+    static byte[] BankedRom(int banks, byte type, byte ramCode)
+    {
+        var rom = new byte[banks * 0x4000];
+        for (int b = 0; b < banks; b++) { rom[b * 0x4000] = (byte)b; rom[b * 0x4000 + 1] = (byte)(b >> 8); }
+        rom[0x147] = type; rom[0x149] = ramCode;
+        return rom;
+    }
+
+    static List<Result> MbcChecks()
+    {
+        var res = new List<Result>();
+        void Check(string name, bool ok, string detail = "") => res.Add(new("mbc", name, ok, ok ? "" : detail));
+        void Eq(string name, int got, int exp) => Check(name, got == exp, $"expected {exp:X2}, got {got:X2}");
+
+        // HuC1 (type 0xFF, Pan Docs "HuC1"): 6-bit ROM bank, 2-bit RAM bank, 0x0E at 0x0000 maps the IR port over the RAM
+        var rom = BankedRom(64, 0xFF, 0x03);
+        var h = GbCartridgeHeader.Parse(rom);
+        Check("huc1 header", h.Mapper == GbMapperKind.HuC1 && h.HasBattery && h.RamSize == 32 << 10, $"{h.Mapper} battery {h.HasBattery} ram {h.RamSize}");
+        var c = GbCore.Mbcs.Mbc.Create(rom, h);
+        Eq("huc1 power-on bank", c.ReadRom(0x4000), 1);
+        c.WriteRom(0x2000, 0x3F); Eq("huc1 bank 63", c.ReadRom(0x4000), 63);
+        c.WriteRom(0x2000, 0x45); Eq("huc1 bank is 6 bits", c.ReadRom(0x4000), 5);
+        c.WriteRom(0x2000, 0); Eq("huc1 bank 0 reads as 1", c.ReadRom(0x4000), 1);
+        Eq("huc1 bank 0 fixed", c.ReadRom(0x0000), 0);
+        c.WriteRam(0xA000, 0x5A); Eq("huc1 RAM needs no enable", c.ReadRam(0xA000), 0x5A);
+        c.WriteRom(0x4000, 2); c.WriteRam(0xA000, 0x22); Eq("huc1 RAM bank 2", c.ReadRam(0xA000), 0x22);
+        c.WriteRom(0x4000, 0); Eq("huc1 RAM bank 0 kept", c.ReadRam(0xA000), 0x5A);
+        c.WriteRom(0x0000, 0x0E); Eq("huc1 IR mode reads no light", c.ReadRam(0xA000), 0xC0);
+        c.WriteRam(0xA000, 0x01); // transmitter on: must not reach the RAM
+        c.WriteRom(0x0000, 0x0A); Eq("huc1 RAM mode again", c.ReadRam(0xA000), 0x5A);
+        c.WriteRom(0x6000, 1); c.WriteRom(0x2000, 7); Eq("huc1 0x6000 writes ignored", c.ReadRom(0x4000), 7);
+        c.PowerOn(); Eq("huc1 power cycle bank", c.ReadRom(0x4000), 1); Eq("huc1 battery RAM kept", c.ReadRam(0xA000), 0x5A);
+        var gb = new GameBoy();
+        try { gb.Load(rom, null); Check("huc1 loads", gb.Cart is GbCore.Mbcs.HuC1); }
+        catch (InvalidDataException e) { Check("huc1 loads", false, e.Message); }
+
+        // a new cartridge's RAM is 0xFF (an all-zero RAM passes save checksums: Famista 3 crashed), and so is RAM without a
+        // battery after a power cycle; battery RAM keeps what was written
+        foreach (var (type, battery) in new[] { ((byte)0x03, true), ((byte)0x02, false), ((byte)0x1B, true), ((byte)0x13, true), ((byte)0x06, true) })
+        {
+            var r = BankedRom(8, type, 0x02);
+            var m = GbCore.Mbcs.Mbc.Create(r, GbCartridgeHeader.Parse(r));
+            Check($"type {type:X2}: new RAM is 0xFF", m.Ram.All(b => b == 0xFF), $"first byte {m.Ram[0]:X2}");
+            m.WriteRom(0x0000, 0x0A); m.WriteRam(0xA000, 0x12); m.PowerOn();
+            Eq($"type {type:X2}: RAM after a power cycle", m.PeekRam(0xA000), battery ? (type == 0x06 ? 0x02 : 0x12) : 0xFF);
+        }
+        return res;
     }
 
     // ---------------------------------------------------------------- state

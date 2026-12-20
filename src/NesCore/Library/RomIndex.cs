@@ -208,22 +208,159 @@ public sealed class RomIndex
 
     /// <summary>Fallback for a folder without index.csv: recursive scan; category = top-level subfolder; region from GoodNES tags.</summary>
     public static RomIndex Scan(string folder, bool readHeaders = true, CancellationToken ct = default)
+        => Scan(folder, readHeaders ? new ScanCache(folder) : null, null, ct);
+
+    /// <summary>Progress of <see cref="Scan(string, ScanCache?, Action{ScanProgress}?, CancellationToken, int)"/>.</summary>
+    public sealed class ScanProgress
     {
+        /// <summary>Files looked at so far and in all (-1 while the folders are still being listed).</summary>
+        public int Scanned, Total = -1;
+        /// <summary>Games found so far.</summary>
+        public int Games;
+        /// <summary>Files actually opened so far (the rest came from the cache).</summary>
+        public int Opened;
+        /// <summary>The games found since the previous report.</summary>
+        public IReadOnlyList<RomEntry> Added = Array.Empty<RomEntry>();
+        public bool Done;
+    }
+
+    /// <summary>How often <see cref="Scan(string, ScanCache?, Action{ScanProgress}?, CancellationToken, int)"/> reports.</summary>
+    public static int ProgressIntervalMs { get; set; } = 250;
+
+    /// <summary>
+    /// Scans a folder without index.csv. Folders named after a system this app does not run (No-Intro / Redump names such as
+    /// "Sega - Mega Drive - Genesis" or "Nintendo - Game Boy Advance", see <see cref="FolderHint"/>) are skipped without being
+    /// listed. Each remaining file is probed (<see cref="Systems.RomProbe"/>) unless <paramref name="cache"/> already knows it
+    /// with the same size and time; files that are not games for this app (a zip with nothing of ours in it) are left out.
+    /// Probes run on up to <paramref name="threads"/> below-normal threads; <paramref name="progress"/> gets the games found
+    /// in batches every <see cref="ProgressIntervalMs"/> and a last report with Done (on the calling thread). With a null
+    /// cache, files are listed by name only. Cancelling returns what was found so far.
+    /// </summary>
+    public static RomIndex Scan(string folder, ScanCache? cache, Action<ScanProgress>? progress, CancellationToken ct, int threads = 2)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
         var sw = System.Diagnostics.Stopwatch.StartNew();
         var idx = new RomIndex { Root = folder };
-        var opts = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.Hidden | FileAttributes.System, MaxRecursionDepth = 8 };
-        foreach (var path in Directory.EnumerateFiles(folder, "*", opts))
+        var st = new ScanProgress();
+        var found = new List<RomEntry>();
+        int reported = 0;
+        long lastReport = 0;
+        void Report(bool done)
         {
-            if (ct.IsCancellationRequested) break;
-            if (!IsRom(path)) continue;
-            string rel = Path.GetRelativePath(folder, path).Replace('\\', '/');
-            int slash = rel.IndexOf('/');
-            var e = new RomEntry { File = rel, FullPath = path, Category = slash > 0 ? rel[..slash] : "Games" };
-            e.Region = RegionFromFileName(Path.GetFileName(path));
-            e.Verified = Path.GetFileName(path).Contains("[!]", StringComparison.Ordinal);
-            try { e.Size = new FileInfo(path).Length; } catch { }
-            e.System = readHeaders ? Systems.RomFiles.Detect(path) : Systems.RomFiles.SystemOfName(path) ?? Systems.ConsoleSystem.Nes;
-            if (readHeaders && e.System == Systems.ConsoleSystem.Nes) e.Mapper = ReadMapper(path);
+            if (progress == null) return;
+            if (!done && sw.ElapsedMilliseconds - lastReport < ProgressIntervalMs) return;
+            lastReport = sw.ElapsedMilliseconds;
+            lock (found)
+            {
+                st.Added = found.Skip(reported).ToList();
+                reported = found.Count;
+                st.Games = found.Count;
+            }
+            st.Done = done;
+            progress(st);
+        }
+
+        // 1. list the files (names, sizes and times come with the listing: no file is opened)
+        var files = new List<(string rel, string full, long size, long mod)>();
+        var dirs = new Stack<(string path, int depth)>();
+        dirs.Push((folder, 0));
+        while (dirs.Count > 0 && !ct.IsCancellationRequested)
+        {
+            var (dir, depth) = dirs.Pop();
+            var di = new DirectoryInfo(dir);
+            try
+            {
+                foreach (var info in di.EnumerateFileSystemInfos())
+                {
+                    if ((info.Attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0) continue;
+                    if (info is DirectoryInfo sub)
+                    {
+                        if (depth < 8 && !FolderHint(sub.Name).Skip) dirs.Push((sub.FullName, depth + 1));
+                    }
+                    else if (info is FileInfo fi && IsRom(fi.Name))
+                        files.Add((Path.GetRelativePath(folder, fi.FullName).Replace('\\', '/'), fi.FullName, fi.Length, fi.LastWriteTimeUtc.Ticks));
+                }
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException) { } // unreadable folder: skipped
+            st.Scanned = files.Count;
+            Report(false);
+        }
+        files.Sort((a, b) => string.Compare(a.rel, b.rel, StringComparison.OrdinalIgnoreCase));
+        st.Total = files.Count;
+        st.Scanned = 0;
+
+        RomEntry Make((string rel, string full, long size, long mod) f, Systems.RomProbe? probe)
+        {
+            var e = ScannedEntry(f.rel, probe);
+            e.FullPath = f.full;
+            e.Size = f.size;
+            Finish(e, folder);
+            return e;
+        }
+        var results = new RomEntry?[files.Count];
+        void Done(int i, RomEntry? e)
+        {
+            results[i] = e;
+            lock (found) { if (e != null) found.Add(e); }
+            Interlocked.Increment(ref st.Scanned);
+        }
+
+        // 2. what the cache knows (or, without one, the names) costs nothing
+        var misses = new List<int>();
+        for (int i = 0; i < files.Count && !ct.IsCancellationRequested; i++)
+        {
+            var f = files[i];
+            if (cache == null) Done(i, Make(f, null));
+            else if (cache.TryGet(f.rel, f.size, f.mod, out var hit)) Done(i, hit.Probe.System == null ? null : Make(f, hit.Probe));
+            else misses.Add(i);
+        }
+        Report(false);
+
+        // 3. open the new and changed files on a few low-priority threads
+        if (misses.Count > 0 && cache != null)
+        {
+            int next = -1;
+            void Worker()
+            {
+                int k;
+                while (!ct.IsCancellationRequested && (k = Interlocked.Increment(ref next)) < misses.Count)
+                {
+                    int i = misses[k];
+                    var f = files[i];
+                    var probe = Systems.RomProbe.OfFile(f.full);
+                    Interlocked.Increment(ref st.Opened);
+                    cache.Set(f.rel, new ScanCache.Item(f.size, f.mod, probe));
+                    Done(i, probe.System == null ? null : Make(f, probe));
+                }
+            }
+            var pool = Enumerable.Range(0, Math.Clamp(threads, 1, 8))
+                .Select(_ => new Thread(Worker) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "Library scan" }).ToList();
+            foreach (var t in pool) t.Start();
+            foreach (var t in pool)
+                while (!t.Join(Math.Max(10, ProgressIntervalMs / 2))) Report(false);
+        }
+
+        if (!ct.IsCancellationRequested) cache?.RetainOnly(files.Select(f => f.rel).ToHashSet(StringComparer.Ordinal));
+        foreach (var e in results) if (e != null) idx.Entries.Add(e);
+        idx.LoadMs = sw.Elapsed.TotalMilliseconds;
+        Report(true);
+        return idx;
+    }
+
+    /// <summary>
+    /// The list a <paramref name="cache"/> remembers, without touching the folder (shown at once while a rescan checks for changes).
+    /// </summary>
+    public static RomIndex FromCache(string folder, ScanCache cache)
+    {
+        ArgumentNullException.ThrowIfNull(cache);
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var idx = new RomIndex { Root = folder };
+        foreach (var (rel, it) in cache.Snapshot())
+        {
+            if (it.Probe.System == null) continue;
+            var e = ScannedEntry(rel, it.Probe);
+            e.FullPath = Path.Combine(folder, rel.Replace('/', Path.DirectorySeparatorChar));
+            e.Size = it.Size;
             Finish(e, folder);
             idx.Entries.Add(e);
         }
@@ -231,7 +368,98 @@ public sealed class RomIndex
         return idx;
     }
 
+    /// <summary>What a folder's name says. No-Intro and Redump folders are named "Maker - System": a system of
+    /// <see cref="SetSystems"/> this app does not run yet, or another system of a known maker, is <see cref="FolderInfo.Skip"/> (its
+    /// files are not even listed); one it runs gives its <see cref="FolderInfo.System"/>. Any other folder name (including
+    /// "Nintendo - " folders that are not a known system, e.g. "Nintendo - Hacks") says nothing.</summary>
+    public static FolderInfo FolderHint(string folderName)
+    {
+        ArgumentNullException.ThrowIfNull(folderName);
+        string n = folderName.Trim();
+        int dash = n.IndexOf(" - ", StringComparison.Ordinal);
+        if (dash <= 0 || !SetMakers.Contains(n[..dash])) return default;
+        int paren = n.IndexOf(" (", dash, StringComparison.Ordinal);
+        string bare = paren > 0 ? n[..paren] : n;
+        if (SetSystems.TryGetValue(bare, out var sys)) return sys is { } s ? new FolderInfo(false, s) : new FolderInfo(true, null);
+        return n[..dash] == "Nintendo" ? default : new FolderInfo(true, null);
+    }
+
+    /// <summary>
+    /// The one place that says which No-Intro / Redump system folders the library lists: the system the app runs them as, or null
+    /// for one it cannot run yet (skipped). Turning a system on (when its core is wired into the apps) is changing its null here.
+    /// Makers' other systems (Sega, Atari, NEC, ...) are skipped without being listed.
+    /// </summary>
+    static readonly Dictionary<string, Systems.ConsoleSystem?> SetSystems = new(StringComparer.Ordinal)
+    {
+        ["Nintendo - Nintendo Entertainment System"] = Systems.ConsoleSystem.Nes,
+        ["Nintendo - Family Computer"] = Systems.ConsoleSystem.Nes,
+        ["Nintendo - Family Computer Disk System"] = Systems.ConsoleSystem.Nes,
+        ["Nintendo - Game Boy"] = Systems.ConsoleSystem.GameBoy,
+        ["Nintendo - Game Boy Color"] = Systems.ConsoleSystem.GameBoyColor,
+        ["Nintendo - Super Nintendo Entertainment System"] = null,
+        ["Nintendo - Game Boy Advance"] = null,
+        ["Nintendo - Satellaview"] = null,
+        ["Nintendo - Sufami Turbo"] = null,
+        ["Nintendo - Nintendo 64"] = null,
+        ["Nintendo - Nintendo 64DD"] = null,
+        ["Nintendo - GameCube"] = null,
+        ["Nintendo - Wii"] = null,
+        ["Nintendo - Wii U"] = null,
+        ["Nintendo - Nintendo DS"] = null,
+        ["Nintendo - Nintendo DSi"] = null,
+        ["Nintendo - Nintendo 3DS"] = null,
+        ["Nintendo - New Nintendo 3DS"] = null,
+        ["Nintendo - Virtual Boy"] = null,
+        ["Nintendo - Pokemon Mini"] = null,
+        ["Nintendo - Game & Watch"] = null,
+        ["Nintendo - Family BASIC"] = null,
+        ["Nintendo - Family Computer Network System"] = null,
+        ["Nintendo - amiibo"] = null,
+        ["Nintendo - e-Reader"] = null,
+        ["Nintendo - Switch"] = null,
+        ["Nintendo - Play-Yan"] = null,
+    };
+
+    /// <summary>The answer of <see cref="FolderHint"/>.</summary>
+    public readonly record struct FolderInfo(bool Skip, Systems.ConsoleSystem? System);
+
+    /// <summary>Makers that No-Intro / Redump folder names start with ("Sega - Game Gear").</summary>
+    static readonly HashSet<string> SetMakers = new(StringComparer.Ordinal)
+    {
+        "Acorn", "Amstrad", "APF", "Apple", "Atari", "Bally", "Bandai", "Benesse", "Casio", "Coleco", "Commodore", "Emerson", "Entex",
+        "Epoch", "Fairchild", "Fujitsu", "Funtech", "GCE", "Hartung", "Interton", "LeapFrog", "Magnavox", "Mattel", "Microsoft", "NEC",
+        "Nintendo", "Nokia", "Panasonic", "Philips", "RCA", "Sega", "Sharp", "Sinclair", "SNK", "Sony", "Thomson", "Tiger", "Tomy",
+        "Toshiba", "VTech", "Watara", "Welback", "Yamaha",
+    };
+
     public static bool IsRom(string name) => RomExtensions.Contains(Path.GetExtension(name).ToLowerInvariant());
+
+    /// <summary>
+    /// The entry of a scanned file at <paramref name="relPath"/> ('/' separated, relative to the scanned folder): category from the
+    /// top-level folder, region and "[!]" from the name (GoodNES and No-Intro tags), system and mapper from <paramref name="probe"/>
+    /// (else from the name; a zip counts as NES until probed). No file access, so the Android scan (SAF documents) builds its
+    /// entries with it too; call <see cref="Complete"/> afterwards.
+    /// </summary>
+    public static RomEntry ScannedEntry(string relPath, Systems.RomProbe? probe)
+    {
+        ArgumentNullException.ThrowIfNull(relPath);
+        int slash = relPath.IndexOf('/');
+        string name = relPath[(relPath.LastIndexOf('/') + 1)..];
+        var e = new RomEntry { File = relPath, Category = slash > 0 ? relPath[..slash] : "Games" };
+        e.Region = RegionFromFileName(name);
+        e.Verified = name.Contains("[!]", StringComparison.Ordinal);
+        e.System = probe?.System ?? Systems.RomFiles.SystemOfName(name) ?? Systems.ConsoleSystem.Nes;
+        if (probe is { } p && p.System == Systems.ConsoleSystem.Nes) e.Mapper = p.Mapper;
+        return e;
+    }
+
+    /// <summary>Fills the derived fields of an entry made by <see cref="ScannedEntry"/> (title, sort key, regions, keys, search text);
+    /// <paramref name="root"/> is the folder path or uri the entry's <see cref="RomEntry.File"/> is relative to.</summary>
+    public static void Complete(RomEntry e, string root)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        Finish(e, root);
+    }
 
     static void Finish(RomEntry e, string root)
     {
@@ -332,16 +560,38 @@ public sealed class RomIndex
     }
 
     static readonly HashSet<string> EuropeCodes = new(StringComparer.OrdinalIgnoreCase) { "E", "PAL", "A", "F", "G", "S", "Sw", "I", "NL", "UK", "Gr", "FN", "Fn", "D", "Nl", "No", "Dk" };
+    /// <summary>No-Intro region names ("(USA, Europe)", "(Japan)", "(Germany)"): the European countries and Australia count as
+    /// Europe, as the GoodNES codes do.</summary>
+    static readonly HashSet<string> NoIntroEurope = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Europe", "Australia", "Germany", "France", "Spain", "Italy", "Sweden", "Netherlands", "Scandinavia", "UK", "United Kingdom",
+        "Denmark", "Norway", "Finland", "Portugal", "Greece", "Austria", "Switzerland", "Belgium", "Ireland", "Poland", "New Zealand",
+    };
+    static readonly HashSet<string> NoIntroOther = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Asia", "Korea", "China", "Taiwan", "Hong Kong", "Brazil", "Canada", "Russia", "Latin America", "Mexico", "Argentina", "India", "Unknown",
+    };
+    static bool IsNoIntroRegion(string s) => s.Equals("USA", StringComparison.OrdinalIgnoreCase) || s.Equals("Japan", StringComparison.OrdinalIgnoreCase)
+        || s.Equals("World", StringComparison.OrdinalIgnoreCase) || NoIntroEurope.Contains(s) || NoIntroOther.Contains(s);
     static readonly HashSet<string> RegionishCodes = new(StringComparer.OrdinalIgnoreCase)
     {
         "U", "E", "J", "W", "JU", "UE", "JE", "JUE", "PD", "Unl", "Ch", "PAL", "A", "F", "G", "S", "Sw", "I", "NL", "UK", "K", "R", "B", "HK", "C",
         "Tw", "Gr", "FN", "VS", "HES", "AVE", "Chi", "ChS", "Unk",
     };
 
-    /// <summary>Maps GoodNES region codes ("U", "JU", "R,PD", "PD,PAL", ...) to filter groups; unknown / empty -> Other.</summary>
+    /// <summary>Maps GoodNES region codes ("U", "JU", "R,PD", "PD,PAL", ...) and No-Intro region names ("USA,Europe", "Japan",
+    /// "Germany") to filter groups; unknown / empty -> Other.</summary>
     public static RegionGroup ParseRegion(string region)
     {
+        ArgumentNullException.ThrowIfNull(region);
         var g = RegionGroup.None;
+        foreach (var part in region.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (part.Equals("USA", StringComparison.OrdinalIgnoreCase)) g |= RegionGroup.Usa;
+            else if (part.Equals("Japan", StringComparison.OrdinalIgnoreCase)) g |= RegionGroup.Japan;
+            else if (part.Equals("World", StringComparison.OrdinalIgnoreCase)) g |= RegionGroup.World;
+            else if (NoIntroEurope.Contains(part) && part.Length > 3) g |= RegionGroup.Europe;
+        }
         foreach (var raw in region.Split(new[] { ',', ' ', '+' }, StringSplitOptions.RemoveEmptyEntries))
         {
             string c = raw.Trim();
@@ -355,7 +605,8 @@ public sealed class RomIndex
         return g == RegionGroup.None ? RegionGroup.Other : g;
     }
 
-    /// <summary>Region code(s) from GoodNES tags in a file name: "Foo (JU) [!].nes" -> "JU", "Bar (R) (PD).nes" -> "R,PD"; "" if none.</summary>
+    /// <summary>Region code(s) from GoodNES tags or No-Intro region names in a file name: "Foo (JU) [!].nes" -> "JU", "Bar (R) (PD).nes"
+    /// -> "R,PD", "Baz (USA, Europe) (Rev 1).zip" -> "USA,Europe"; "" if none.</summary>
     public static string RegionFromFileName(string fileName)
     {
         string s = Path.GetFileNameWithoutExtension(fileName);
@@ -366,7 +617,7 @@ public sealed class RomIndex
             int j = s.IndexOf(')', i + 1);
             if (j < 0) break;
             var parts = s[(i + 1)..j].Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length > 0 && parts.All(RegionishCodes.Contains)) found.AddRange(parts);
+            if (parts.Length > 0 && (parts.All(RegionishCodes.Contains) || parts.All(IsNoIntroRegion))) found.AddRange(parts);
             i = j + 1;
         }
         return string.Join(",", found.Distinct());

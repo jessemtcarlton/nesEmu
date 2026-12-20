@@ -188,17 +188,38 @@ public sealed class Mapper019 : BankedMapper
     }
 }
 
-/// <summary>Bandai FCG / LZ93D50 (mapper 16, 159). EEPROM is stubbed (reads return "ready").</summary>
+/// <summary>Bandai FCG / LZ93D50 (mapper 16, 159; NESdev "Bandai FCG board"). The LZ93D50 boards with a battery save to a
+/// serial EEPROM on an I2C bus: an X24C01 (128 bytes, mapper 159) or a 24C02 (256 bytes, mapper 16). The CPU drives SCL and SDA
+/// with $800D bits 5 and 6 and reads the EEPROM's SDA as bit 4 of $6000-$7FFF; the contents are kept in the first bytes of
+/// <see cref="Mapper.SaveRam"/>, so they are saved like battery RAM. Mapper 157 is the Datach Joint ROM System: unbanked CHR RAM
+/// and the main unit's 24C02; its barcode reader and Battle Rush's second EEPROM are not emulated. Mapper 153 (Famicom Jump II):
+/// 8 KiB battery WRAM enabled by $800D bit 5, unbanked CHR RAM, and $8000-$8003 bit 0 selecting the 256 KiB half of the PRG ROM.</summary>
 public sealed class Mapper016 : BankedMapper
 {
     int _latch, _counter;
     bool _enabled, _pending;
+
+    // the EEPROM: 0 none, 128 (X24C01: the first byte after a start is the word address and R/W) or 256 (24C02: a device byte
+    // 1010xxx R/W comes first, a write's next byte is the word address)
+    readonly int _eeprom;
+    readonly bool _datach, _sram;
+    int _inner, _outer;
+    bool _scl = true, _sda = true, _out = true;
+    int _phase, _bit, _shift, _address;
+    const int Idle = 0, Device = 1, Word = 2, Write = 3, Read = 4, Ignore = 5;
+    bool _ackClock, _sendingAck;
 
     public Mapper016(Nes nes, Cartridge cart) : base(nes, cart)
     {
         PrgRamEnabled = false;
         SetPrg16(0, 0); SetPrg16(2, Prg8Count / 2 - 1);
         for (int i = 0; i < 8; i++) SetChr1(i, i);
+        _datach = cart.MapperNumber == 157;
+        _sram = cart.MapperNumber == 153;
+        // NESdev: Famicom Jump II freezes on a black screen when its WRAM is all zeros, as a new emulated save would be; real
+        // SRAM that never held a save is not, so it starts at 0xFF (a loaded save replaces it)
+        if (_sram) { UpdatePrg(); Array.Fill(PrgRam, (byte)0xFF); }
+        _eeprom = cart.MapperNumber == 159 ? 128 : _datach || (cart.HasBattery && cart.SubMapper != 4) ? 256 : 0;
     }
     public override string Name => "Bandai FCG";
     public override bool Irq => _pending;
@@ -210,22 +231,109 @@ public sealed class Mapper016 : BankedMapper
         _counter = (_counter - 1) & 0xFFFF;
     }
 
-    public override int CpuRead(ushort addr) => addr >= 0x6000 && addr < 0x8000 ? 0x10 : base.CpuRead(addr);
+    public override int CpuRead(ushort addr)
+        => _sram ? base.CpuRead(addr) : addr >= 0x6000 && addr < 0x8000 ? _eeprom == 0 ? 0x10 : (Nes.OpenBus & 0xEF) | (_out ? 0x10 : 0) : base.CpuRead(addr);
     public override int CpuPeek(ushort addr) => CpuRead(addr);
 
-    protected override void WriteLowReg(ushort addr, byte value) => WriteReg(addr, value);
+    protected override void WriteLowReg(ushort addr, byte value)
+    {
+        if (!_sram) WriteReg(addr, value);
+    }
+
+    void UpdatePrg()
+    {
+        SetPrg16(0, _outer << 4 | _inner);
+        SetPrg16(2, _outer << 4 | 15);
+    }
 
     protected override void WriteReg(ushort addr, byte value)
     {
         switch (addr & 0xF)
         {
-            case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: SetChr1(addr & 7, value); break;
-            case 8: SetPrg16(0, value & 0xF); break;
+            case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7:
+                if (_sram) { if ((addr & 4) == 0) { _outer = value & 1; UpdatePrg(); } }
+                else if (!_datach) SetChr1(addr & 7, value);
+                break;
+            case 8:
+                if (_sram) { _inner = value & 0xF; UpdatePrg(); }
+                else SetPrg16(0, value & 0xF);
+                break;
             case 9: if (!FourScreen) Mirroring = Mir.FromBits(value); break;
             case 0xA: _enabled = (value & 1) != 0; _pending = false; _counter = _latch; break;
             case 0xB: _latch = (_latch & 0xFF00) | value; break;
             case 0xC: _latch = (_latch & 0x00FF) | (value << 8); break;
+            case 0xD:
+                if (_sram) PrgRamEnabled = (value & 0x20) != 0;
+                else if (_eeprom != 0) Bus((value & 0x20) != 0, (value & 0x40) != 0);
+                break;
         }
+    }
+
+    /// <summary>One change of the I2C lines. SDA falling while SCL is high is a start, rising while SCL is high a stop; data
+    /// moves MSB first, sampled while SCL rises and changed while it is low; the receiver pulls SDA low in the ninth clock to
+    /// acknowledge (the I2C protocol of the 24Cxx data sheets).</summary>
+    void Bus(bool scl, bool sda)
+    {
+        if (_scl && scl && _sda && !sda) { _phase = _eeprom == 128 ? Word : Device; _bit = 0; _shift = 0; _out = true; _ackClock = false; }
+        else if (_scl && scl && !_sda && sda) { _phase = Idle; _out = true; }
+        else if (!_scl && scl) Rise(sda);
+        else if (_scl && !scl) Fall();
+        _scl = scl; _sda = sda;
+    }
+
+    void Rise(bool sda)
+    {
+        if (_phase is Idle or Ignore) return;
+        if (_ackClock)
+        {
+            // in a read the master acknowledges each byte; without it the EEPROM stops sending
+            if (!_sendingAck && _phase == Read && sda) _phase = Ignore;
+            return;
+        }
+        if (_phase != Read && _bit < 8) { _shift = (_shift << 1) | (sda ? 1 : 0); _bit++; }
+    }
+
+    void Fall()
+    {
+        if (_phase is Idle or Ignore) { _out = true; return; }
+        var mem = PrgRam;
+        if (_ackClock)
+        {
+            // the ninth clock is over: release SDA, start the next byte
+            _ackClock = false; _out = true; _bit = 0; _shift = 0;
+            if (_phase == Read) { _shift = mem[_address]; _out = (_shift & 0x80) != 0; _bit = 1; }
+            return;
+        }
+        if (_phase == Read)
+        {
+            if (_bit < 8) { _out = (_shift & (0x80 >> _bit)) != 0; _bit++; }
+            else { _out = true; _ackClock = true; _sendingAck = false; _address = (_address + 1) % _eeprom; }
+            return;
+        }
+        if (_bit < 8) return;
+        // a whole byte received: act on it and acknowledge
+        int b = _shift & 0xFF;
+        bool ack = true;
+        switch (_phase)
+        {
+            case Device:
+                if ((b & 0xF0) != 0xA0) { ack = false; _phase = Ignore; }
+                else _phase = (b & 1) != 0 ? Read : Word;
+                break;
+            case Word when _eeprom == 128:
+                _address = (b >> 1) & 0x7F; _phase = (b & 1) != 0 ? Read : Write;
+                break;
+            case Word:
+                _address = b; _phase = Write;
+                break;
+            case Write:
+                mem[_address] = (byte)b;
+                int page = _eeprom == 128 ? 4 : 8; // a write wraps inside its page
+                _address = (_address & ~(page - 1)) | ((_address + 1) & (page - 1));
+                break;
+        }
+        if (ack) { _out = false; _ackClock = true; _sendingAck = true; }
+        else _out = true;
     }
 }
 
@@ -265,16 +373,28 @@ public sealed class Mapper065 : BankedMapper
     }
 }
 
-/// <summary>Sunsoft-4 (mapper 68), including CHR-ROM nametables.</summary>
+/// <summary>Sunsoft-4 (mapper 68), including CHR-ROM nametables. Submapper 1 is the Sunsoft Dual Cartridge System (Nantettatte!!
+/// Baseball, NESdev "INES Mapper 068"): the dump holds the 128 KiB game and then the option cartridge's ROM. $F000 bit 3 = 1 maps a
+/// game bank at $8000, 0 an option ROM bank; $C000 stays on the game's last bank. The option cartridge's licensing timer: writes
+/// to $6000-$7FFF while WRAM is disabled restart it, and 107520 M2 cycles later the option ROM reads as open bus (the game checks
+/// that it does).</summary>
 public sealed class Mapper068 : BankedMapper
 {
     readonly int[] _ntReg = new int[2];
     bool _chrNt;
     int _mir;
 
+    // 16 KiB banks of the game and of the option ROM (0: none)
+    readonly int _game, _option;
+    bool _external;
+    int _licence;
+    const int LicenceCycles = 107520;
+
     public Mapper068(Nes nes, Cartridge cart) : base(nes, cart)
     {
-        SetPrg16(0, 0); SetPrg16(2, Prg8Count / 2 - 1);
+        _game = Prg8Count / 2;
+        if (cart.SubMapper == 1 && _game > 8) { _option = _game - 8; _game = 8; }
+        SetPrg16(0, 0); SetPrg16(2, _game - 1);
         PrgRamEnabled = false;
     }
     public override string Name => "Sunsoft-4";
@@ -293,9 +413,27 @@ public sealed class Mapper068 : BankedMapper
                 _mir = value & 3; _chrNt = (value & 0x10) != 0;
                 if (!FourScreen) Mirroring = Mir.FromBits(value);
                 break;
-            case 0xF000: SetPrg16(0, value & 0xF); PrgRamEnabled = (value & 0x10) != 0; break;
+            case 0xF000:
+                _external = _option > 0 && (value & 8) == 0;
+                SetPrg16(0, _option > 0 ? _external ? _game + (value & 7) % _option : value & 7 : value & 0xF);
+                PrgRamEnabled = (value & 0x10) != 0;
+                break;
         }
     }
+
+    protected override void WriteLowReg(ushort addr, byte value)
+    {
+        if (_option > 0 && !PrgRamEnabled) _licence = LicenceCycles;
+    }
+
+    public override void CpuCycle()
+    {
+        if (_licence > 0) _licence--;
+    }
+
+    public override int CpuRead(ushort addr)
+        => _external && _licence == 0 && addr is >= 0x8000 and < 0xC000 ? -1 : base.CpuRead(addr);
+    public override int CpuPeek(ushort addr) => CpuRead(addr);
 
     int NtSel(int table) => _mir switch { 0 => table & 1, 1 => table >> 1, 2 => 0, _ => 1 };
 

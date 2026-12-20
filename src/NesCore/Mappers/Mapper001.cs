@@ -1,6 +1,7 @@
 ﻿namespace NesCore.Mappers;
 
-/// <summary>MMC1 (SxROM), including SUROM 512KB PRG and SOROM/SXROM RAM banking.</summary>
+/// <summary>MMC1 (SxROM), including SUROM 512KB PRG and SOROM/SXROM RAM banking; mapper 155 is the MMC1A, whose PRG RAM is always
+/// enabled (NESdev "iNES Mapper 155").</summary>
 public class Mapper001 : BankedMapper
 {
     int _shift, _count;
@@ -94,7 +95,7 @@ public class Mapper001 : BankedMapper
             SetChr4(4, _chr1);
         }
 
-        PrgRamEnabled = (_prg & 0x10) == 0;
+        PrgRamEnabled = (_prg & 0x10) == 0 || Cart.MapperNumber == 155; // MMC1A (mapper 155): $E000 bit 4 does not disable PRG RAM
         PrgRamBase = PrgRam.Length > 0x2000 ? ((_chr0 >> 2) & 3) * 0x2000 : 0;
     }
 }
