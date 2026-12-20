@@ -76,7 +76,7 @@ public sealed class VideoRecorder : IDisposable
         _display = display.Clone();
         _fps = fps;
         // a picture wider than the front (the Virtual Boy's 384 / 768) keeps its width: the composer draws it squeezed and
-        // stretched back (DisplayOptions.ForSystem, FrontFrame.CopyWide)
+        // stretched back (DisplayOptions.ForSystem, FrontFrame.SqueezeWide)
         _srcW = Math.Clamp(sourceWidth, 1, FrontFrame.MaxWideWidth); _srcH = Math.Clamp(sourceHeight, 1, Ppu.Height);
         _align = align;
         _inRate = sampleRate;
@@ -186,7 +186,7 @@ public sealed class VideoRecorder : IDisposable
         long frame = Interlocked.Increment(ref _frames) - 1;
         if (s == null) { Interlocked.Increment(ref _dropped); return false; }
         s.Frame = frame;
-        if (System is Systems.ConsoleSystem.VirtualBoy or Systems.ConsoleSystem.GameAndWatch && width > Ppu.Width) FrontFrame.CopyWide(picture, width, height, s.Pixels, default);
+        if (System is Systems.ConsoleSystem.VirtualBoy or Systems.ConsoleSystem.GameAndWatch && width > Ppu.Width) FrontFrame.SqueezeWide(picture, width, height, s.Pixels, default);
         else if (width > Ppu.Width || height > Ppu.Height) FrontFrame.CopyHalf(picture, width, height, s.Pixels);
         else if (width == Ppu.Width && height == Ppu.Height) Buffer.BlockCopy(picture, 0, s.Pixels, 0, Ppu.Width * Ppu.Height * 4);
         else FrontFrame.Copy(picture, Math.Min(width, Ppu.Width), Math.Min(height, Ppu.Height), s.Pixels);

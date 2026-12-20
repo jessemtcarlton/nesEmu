@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The public contract for platform plugins (docs/PLUGINS.md). No dependencies; MIT like the rest of BeamRacer. The assembly
+       version is the SDK contract version (major.minor.0.0): a plugin is loaded when it was built against the same major version
+       and a minor version no newer than the app's (SdkVersion.IsCompatible). Bump Minor for additions, Major for breaking changes. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>BeamRacer.Sdk</RootNamespace>
+    <AssemblyName>BeamRacer.Sdk</AssemblyName>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Version>1.0.0</Version>
+    <Product>BeamRacer platform SDK</Product>
+    <Company>BeamRacer</Company>
+    <Description>The contract between BeamRacer and external platform plugins</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <IsTrimmable>true</IsTrimmable>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+</Project>

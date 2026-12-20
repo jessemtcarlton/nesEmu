@@ -12,6 +12,11 @@ writing code are in [STYLE.md](STYLE.md).
 | `src/NesAndroid` | Android front end: activities, GLES presentation, AudioTrack, gamepads and touch, SAF storage. | ~12k lines |
 | `src/Z80Core` | A self-contained Zilog Z80 (`Z80Core.Z80` driven through `IZ80Bus`: memory, ports, interrupt acknowledge), every documented and undocumented opcode, exact T-states. No dependencies; shared by the Sega 8-bit core and the later Mega Drive core. Clean room: `docs/cleanroom/SMSCORE.md`. | ~0.9k lines |
 | `src/SmsCore` | The Sega 8-bit core (`SmsCore.Sms`): SG-1000, Master System / Mark III and Game Gear as three models of one core (VDP, SN76489, YM2413, mappers). References `NesCore` and `Z80Core`. | ~2.3k lines |
+| `src/M68kCore` | A self-contained Motorola 68000 (`M68kCore.M68k` driven through `IM68kBus`: byte / word reads and writes, interrupt acknowledge, the RESET line), every instruction and addressing mode, exceptions with the group 0 frame, the prefetch queue, cycle counts with bus waits. No dependencies besides `NesCore`'s `[NonState]`; for the Mega Drive and, later, the 32X. Clean room: `docs/cleanroom/MDCORE.md`. | ~3k lines |
+| `src/MdCore` | The Mega Drive / Genesis core (`MdCore.Md`): VDP (line renderer, DMA, FIFO slots, HV counter), YM2612, the SN76489 from `SmsCore`, the Z80 subsystem, I/O with 3- / 6-button pads, cartridges (save RAM, serial EEPROM, the SSF2 mapper, .smd de-interleave). References `NesCore`, `M68kCore`, `Z80Core`, `SmsCore` and `Sh2Core`. Its 68000 bus is a plain address decoder in `Md.cs` (cartridge below 400000h, system A00000h-A1FFFFh, VDP C00000h, RAM E00000h+). The 32X add-on is part of it (`Mars*.cs`, `Md.Mars.cs`; `ConsoleSystem.Sega32X` when a 32X cartridge is loaded): two SH-2s with their memory maps, the system registers, communication ports, DREQ FIFO, interrupts, the frame buffers and palette composed over the VDP's lines, the PWM mixed into the Mega Drive's stereo, and BeamRacer's own boot ROMs (`MarsBoot/*.s`, assembled by `NesTest marsboot build` into `MarsBios.Data.cs`; the originals selectable as files). Clean room: `docs/cleanroom/MDCORE.md`, `docs/cleanroom/32X.md`. | ~5.5k lines |
+| `src/Sh2Core` | A self-contained Hitachi SH-2 (SH7604: `Sh2Core.Sh2` driven through `ISh2Bus`): the whole instruction set with delay slots and timing, exceptions and interrupts, and the on-chip modules (cache control with the data array as RAM, interrupt controller, division unit, DMA controller with external requests, free-running timer, watchdog, serial port linked to another SH-2). No dependencies besides `NesCore`'s `[NonState]`; for the 32X. Tested by `NesTest sh2test`. Clean room: `docs/cleanroom/32X.md`. | ~1.3k lines |
+| `src/BeamRacer.Sdk` | The public contract for platform plugins (`IPlugin`, `IPlatform`, `IPlatformCore`, settings schema, input layout, controller drawing, frame painter). No dependencies, versioned by its assembly version. `NesCore` references it; plugins reference only it. See `docs/PLUGINS.md`. | ~1k lines |
+| `samples/SamplePlatform` | Glimmer, the sample plugin (built separately, not shipped): the worked example of `docs/PLUGINS.md`. | ~0.8k lines |
 | `tools/NesTest` | Headless test runner: one command per feature, test-ROM suites, baselines, fuzzer, tools (scoreboard, diff against Mesen). Links a few plain-C# front-end files (`Settings.cs`, `InputMap.cs`) to test them. | ~28k lines |
 
 Both front ends reference `NesCore` only. `NesTest` references `NesCore` and links individual front-end files that have no
@@ -69,15 +74,15 @@ embedded `Resources/fdsbios.bin`. How it was written, and the original BIOS's qu
 Every emulated system implements `NesCore.Systems.IConsoleCore` (the NES: `Nes` itself, in `Nes.Core.cs`; the Game Boy /
 Game Boy Color: `GbCore.GameBoy`, in `src/GbCore/GameBoy.Core.cs`; the Super NES: `SnesCore.Snes`, in `src/SnesCore/Snes.Core.cs`,
 the Game Boy Advance: `GbaCore.Gba`, in `src/GbaCore/Gba.Core.cs`, and the SG-1000 / Master System / Game Gear: `SmsCore.Sms`,
-in `src/SmsCore/Sms.Core.cs`; the small handhelds
+in `src/SmsCore/Sms.Core.cs`, and the Mega Drive / Genesis and 32X: `MdCore.Md`, in `src/MdCore/Md.Core.cs`; the small handhelds
 will do the same). The interface is what the system-neutral services need and nothing more:
 
 | Group | Members | Notes |
 |---|---|---|
 | Identity | `System`, `IsLoaded`, `ContentCrc` | `ContentCrc` is what movies, full states and netplay compare |
-| Timing | `FrameRate`, `RegionName` | Hosts pace at `FrameRate` through `HostRate` (NES and Super NES 60.0988 / 50.007; GB and GBA 59.7275; Sega 8-bit 59.9227 / 49.7015) |
+| Timing | `FrameRate`, `RegionName` | Hosts pace at `FrameRate` through `HostRate` (NES and Super NES 60.0988 / 50.007; GB and GBA 59.7275; Sega 8-bit and Mega Drive 59.9227 / 49.7015) |
 | Video | `FrameWidth`, `FrameHeight`, `FrameBuffer` | 0xAARRGGBB, size may change per frame (SNES hi-res) |
-| Audio | `SampleRate`, `AudioChannels`, `ReadSamples`, `ClearAudio` | float samples, mono (NES, Master System, SG-1000) or interleaved left/right (Game Boy / Color, Super NES, GBA, Game Gear); hosts play them as they come (see Sound below) |
+| Audio | `SampleRate`, `AudioChannels`, `ReadSamples`, `ClearAudio` | float samples, mono (NES, Master System, SG-1000) or interleaved left/right (Game Boy / Color, Super NES, GBA, Game Gear, Mega Drive); hosts play them as they come (see Sound below) |
 | Input | `Input` (layout), `ApplyInput(InputFrame)`, `Get/SetPortButtons`, `LagFrame` | see below |
 | Running | `RunFrame`, `Reset`, `PowerOn` | |
 | Speculation | `CanRunAhead`, `Speculating`, `BeginSpeculation`, `EndSpeculation` | audio dropped and hooks detached while speculating; nests |
@@ -138,7 +143,11 @@ system, from which `SystemFrames.For` picks the frame: the TV frame setting for 
 the matching handheld) for the Game Boy, Color and Advance. That one function is where a new system gets its frame. The Super NES keeps the
 aspect choice (8:7 pixels at 256 wide, like the NES) and the TV frame and CRT; its 512-wide and interlaced (448 / 478 high)
 pictures are halved into the front buffer (`FrontFrame.CopyHalf`, used by filters, thumbnails and recordings) and shown sharp
-through the HD path at scale 2 (`FrontFrame.CopyDouble`; `HdIsConsolePicture`, so HD-pack options do not apply). The GBA is
+through the HD path at scale 2 (`FrontFrame.CopyDouble`; `HdIsConsolePicture`, so HD-pack options do not apply). The Mega Drive is
+treated the same way: its picture is 8:7 pixels at 256 front pixels across in both widths (H32's 256 dots and H40's 320 dots fill
+the same screen width on the console), a 320-wide picture is narrowed into the front buffer (`FrontFrame.CopyNarrow`, area-weighted)
+and shown sharp through the HD path at its own resolution (`FrontFrame.CopyWide`: 320 texels across, so the renderers scale the
+crop horizontally by `HdW / 256`, vertically by the HD scale; 480 lines for double-resolution interlace). The GBA is
 shown 240x160 with square pixels (3:2) in the wide handheld frame by default (a 4:3 television's glass would letterbox it).
 
 **Input per console.** The NES, Game Boy and GBA share the D-pad, A, B, Select and Start bindings; the Super NES adds X, Y, L and
@@ -167,12 +176,14 @@ FDS NMI), and another BIOS at the same addresses would crash it. States from bef
 load as they did. Power-on movies store it in a "bios" block (`MovieSession.UseMovieBios`). Netplay: the host's choice wins: its
 start state names its BIOS, the joiner switches to it, or leaves with "Cannot start from the host's game: ... gba_bios.bin ..."
 when it lacks that file (protocol 10, so an older joiner is told to update rather than desyncing). The host's game announcement
-does not carry the BIOS: the start state already does, and the joiner checks it before the first frame. Games
-that need an enhancement chip the core lacks (Super FX, SA-1, DSP-n, ...) or an unsupported GBA cartridge stop with a message
-naming it instead of a black screen.
+does not carry the BIOS: the start state already does, and the joiner checks it before the first frame. Game Boy games start directly,
+through BeamRacer's own boot programs (`GbBootRoms`, an intro setting) or through the user's original boot ROM. The Super NES
+DSP-1 runs as a high-level replacement of its firmware (`SnesDsp1`, a `SnesCoprocessor` the console reaches through the cartridge
+map's chip pages and saves with its state). Games that need an enhancement chip the core lacks (Super FX, SA-1, Cx4, DSP-2/3/4,
+ST01x, ...) or an unsupported GBA cartridge stop with a message naming it instead of a black screen.
 
-Netplay sends the system in Hello (protocol 7; protocol 9 added the Super NES and GBA, and a version mismatch tells the older
-side to update; both sides build a Super NES image as the apps run it, `RomImage.Prepare`) and the host refuses a peer on another system or model. Protocol 8 adds the game
+Netplay sends the system in Hello (protocol 7; protocol 9 added the Super NES and GBA, 15 plugin platforms by id, 16 the 32X (13 and 14 were left to other
+branches), 19 the Sufami Turbo, Satellaview, Virtual Boy, Pokémon Mini and Game & Watch (17-18 are other branches'), and a version mismatch tells the older side to update; both sides build a Super NES image as the apps run it, `RomImage.Prepare`) and the host refuses a peer on another system or model. Protocol 8 adds the game
 itself (`Netplay.Content.cs`, `NetplayContent/`): the joiner sends Join, the host answers with its game announcement (content
 hash without headers or containers, names, patch, whether it offers the file), and the joiner's app finds, rebuilds or receives
 the game through an `INetplayGameProvider` (desktop `MainForm.NetplayGame.cs`, Android `NetplayJoinProvider.cs`) before it
@@ -218,6 +229,18 @@ row = Alarm); its 288x152 segment grid goes through the Virtual Boy's wide path,
 `NesTest coretest` runs rewind, run-ahead, rollback netplay, movies, RAM search, achievement memory and pacing on `TestCore`, a
 small deterministic console that is not a NES, through the interface only, and the same checks on the real Game Boy core
 (`CoreTest.Gb.cs`: Game Boy and Game Boy Color, plus a netplay handshake between the two models that must be refused).
+
+### Platform plugins
+
+Platforms can also come from plugins (`docs/PLUGINS.md`): `NesCore.Systems.Platforms` is a registry of every platform, the
+built-in consoles (ids, names, extensions, library folders) and the plugins' (`PlatformEntry`). Built-in code keeps its
+`switch (ConsoleSystem)`; the registry answers in the `default` branches (file detection, library, names, display options and
+frames, input rows, the drawing, achievements, netplay and movie ids), so new built-in consoles drop in unchanged. A plugin's
+core (`BeamRacer.Sdk.IPlatformCore`) runs behind `PluginConsoleCore`, an `ICartridgeCore` / `IBiosCore` adapter that guards
+every call (an exception stops that game: `PluginFaultException`), adds the state header and resamples audio. Plugin platforms
+get `ConsoleSystem` values 128-250 at registration; anything stored or sent names them by id (byte 254 + id). The Windows app
+loads plugin DLLs at start-up (`PluginLoader.cs`, own `AssemblyLoadContext`, trust prompt); the Android app compiles them in
+(`src/NesAndroid/plugins`). `NesTest plugintest` checks the contract with the sample plugin.
 
 ### Dependency rules
 

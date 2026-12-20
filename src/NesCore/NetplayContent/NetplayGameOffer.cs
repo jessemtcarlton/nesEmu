@@ -21,6 +21,9 @@ public sealed class NetplayGameOffer
 
     /// <summary>The system and model the host runs the game on.</summary>
     public ConsoleSystem System;
+    /// <summary>The plugin platform's id when <see cref="System"/> is one (<see cref="Platforms.WriteSystem"/>); for a plugin not installed
+    /// here <see cref="System"/> is <see cref="Platforms.WireExternal"/>.</summary>
+    public string? PlatformId;
     /// <summary>The host core's <see cref="IConsoleCore.ContentCrc"/> of the running game (the Hello check).</summary>
     public uint CoreCrc;
     /// <summary>Content of the unpatched game: the ROM data without the iNES / fwNES header and trainer (NES), the whole ROM
@@ -48,7 +51,8 @@ public sealed class NetplayGameOffer
     public bool HasContent => ContentSize > 0 && ContentSha256.Any(b => b != 0);
 
     /// <summary>Largest game image a joiner accepts from a host, per system (NES 4 MB, Game Boy / Color 8 MB, Super NES 8 MB, GBA
-    /// 32 MB, the Sega 8-bit consoles 4 MB, the Virtual Boy 4 MB, the Pokémon Mini 2 MB, the Game &amp; Watch 64 KB: the largest cartridges each had, with room).</summary>
+    /// 32 MB, the Sega 8-bit consoles 4 MB, the Mega Drive 10 MB, the 32X 8 MB, the Virtual Boy 4 MB, the Pokémon Mini 2 MB, the
+    /// Game &amp; Watch 64 KB: the largest cartridges each had, with room).</summary>
     public static int MaxRomBytes(ConsoleSystem system) => system switch
     {
         ConsoleSystem.Nes => 4 << 20,
@@ -58,12 +62,16 @@ public sealed class NetplayGameOffer
         ConsoleSystem.VirtualBoy => 4 << 20, // the largest game pak is 2 MB
         ConsoleSystem.PokemonMini => 2 << 20, // the cartridge bus's 21 address lines (PmCore Pm.MaxRomSize)
         ConsoleSystem.GameAndWatch => 64 << 10, // a program ROM dump is 1,856 or 4,096 bytes
+        ConsoleSystem.MegaDrive => 10 << 20,
+        ConsoleSystem.Sega32X => 8 << 20,
+        _ when Platforms.Find(system)?.Info is { } p => Math.Min(p.MaxRomBytes, MaxContentBytes),
         _ => 0,
     };
 
-    /// <summary>Systems whose games netplay can't carry (the apps don't run them: only the headless test cores now): a host doesn't
-    /// announce one and a joiner refuses one with a clear message.</summary>
-    public static bool Unsupported(ConsoleSystem system) => system is ConsoleSystem.Test;
+    /// <summary>Systems whose games netplay can't carry (the headless test cores, a plugin platform without netplay support): a
+    /// host doesn't announce one and a joiner refuses one with a clear message.</summary>
+    public static bool Unsupported(ConsoleSystem system) => system is ConsoleSystem.Test
+        || (byte)system == Platforms.WireExternal || Platforms.Find(system)?.Info is { Netplay: false };
 
     /// <summary>"\"Super Mario Bros.\" (USA) (Rev 1)": the name, region and revision as known.</summary>
     public string Describe()
@@ -84,7 +92,7 @@ public sealed class NetplayGameOffer
             var p = GameNameParts.Parse(datName);
             who = new NetplayGameOffer { Title = p.Title, Region = p.Region, Revision = p.Revision, FileName = FileName };
         }
-        var sb = new StringBuilder("You need ").Append(who.Describe()).Append(" for the ").Append(ConsoleSystems.Name(System)).Append(" to join this game");
+        var sb = new StringBuilder("You need ").Append(who.Describe()).Append(" for the ").Append(Platforms.NameOf(System, PlatformId)).Append(" to join this game");
         sb.Append(HasContent ? " - no copy was found in your library or recent files." : ".");
         if (FileName.Length > 0) sb.Append(" The host's file: ").Append(FileName).Append('.');
         if (Patch != null) sb.Append(" The host plays it with the patch \"").Append(Patch.Name).Append("\", which it sends you.");
@@ -95,7 +103,7 @@ public sealed class NetplayGameOffer
     public void Write(BinaryWriter w)
     {
         ArgumentNullException.ThrowIfNull(w);
-        w.Write((byte)System);
+        Platforms.WriteSystem(w, System); // a plugin platform by its id (protocol 15)
         w.Write(CoreCrc);
         w.Write(ContentSize); w.Write(ContentCrc32); w.Write(ContentSha256);
         w.Write((ushort)Prefix.Length); w.Write(Prefix);
@@ -114,8 +122,9 @@ public sealed class NetplayGameOffer
         ArgumentNullException.ThrowIfNull(r);
         try
         {
-            var o = new NetplayGameOffer { System = (ConsoleSystem)r.ReadByte() };
-            if (!Enum.IsDefined(o.System)) throw new InvalidDataException("unknown system");
+            var o = new NetplayGameOffer { System = Platforms.ReadSystem(r, out var platformId) };
+            o.PlatformId = platformId;
+            if (!Enum.IsDefined(o.System) && !Platforms.IsPlugin(o.System) && (byte)o.System != Platforms.WireExternal) throw new InvalidDataException("unknown system");
             o.CoreCrc = r.ReadUInt32();
             o.ContentSize = r.ReadInt32(); o.ContentCrc32 = r.ReadUInt32(); o.ContentSha256 = Exact(r, 32);
             if (o.ContentSize is < 0 or > MaxContentBytes) throw new InvalidDataException("content size out of range");

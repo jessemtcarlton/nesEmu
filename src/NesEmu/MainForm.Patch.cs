@@ -7,7 +7,7 @@ namespace NesEmu;
 public sealed partial class MainForm
 {
     const string PatchFilter = "Patches (*.ips;*.ups;*.bps)|*.ips;*.ups;*.bps|All files (*.*)|*.*";
-    const string RomFilter = "Games (*.nes;*.unf;*.unif;*.fds;*.qd;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.vb;*.vboy;*.min;*.bin;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.vb;*.vboy;*.min;*.bin;*.zip|All files (*.*)|*.*";
+    const string RomFilter = "Games (*.nes;*.unf;*.unif;*.fds;*.qd;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.32x;*.vb;*.vboy;*.min;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.32x;*.vb;*.vboy;*.min;*.zip|All files (*.*)|*.*";
 
     readonly ToolStripMenuItem _patchMenu = new("&Patch");
     readonly ToolStripStatusLabel _patchLabel = new() { Visible = false, ForeColor = Theme.Green };
@@ -81,7 +81,7 @@ public sealed partial class MainForm
     /// <summary>Two-step fallback when no game is loaded: ROM, then the patch (unless already given, e.g. a dropped patch).</summary>
     void OpenWithPatchDialog(string? patch)
     {
-        using var rom = new OpenFileDialog { Filter = RomFilter, Title = patch == null ? "Open ROM with patch (step 1 of 2: ROM)" : "Choose the ROM to apply \"" + Path.GetFileName(patch) + "\" to" };
+        using var rom = new OpenFileDialog { Filter = WithPluginExtensions(RomFilter), Title = patch == null ? "Open ROM with patch (step 1 of 2: ROM)" : "Choose the ROM to apply \"" + Path.GetFileName(patch) + "\" to" };
         if (rom.ShowDialog(this) != DialogResult.OK) return;
         if (patch == null)
         {

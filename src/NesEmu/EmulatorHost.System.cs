@@ -1,6 +1,7 @@
 using GbaCore;
 using GbCore;
 using GwCore;
+using MdCore;
 using NesCore;
 using NesCore.Display;
 using NesCore.Systems;
@@ -32,6 +33,8 @@ public sealed partial class EmulatorHost
     public readonly Pm Pm = new();
     /// <summary>The Game &amp; Watch core.</summary>
     public readonly Gw Gw = new();
+    /// <summary>The Mega Drive / Genesis core.</summary>
+    public readonly Md Md = new();
     /// <summary>The core of the loaded game (<see cref="Nes"/> until another console's game is opened). Written under EmuLock.</summary>
     volatile IConsoleCore _core;
     /// <summary>Reused run-ahead snapshot for cores other than the NES (which keeps its own).</summary>
@@ -50,6 +53,8 @@ public sealed partial class EmulatorHost
     public volatile GbModel GbModelSetting = GbModel.Auto;
     /// <summary>Optional boot ROM files (Emulation settings; null = start the game directly, the default).</summary>
     public volatile string? GbBootRomDmg, GbBootRomCgb;
+    /// <summary>Without an original boot ROM for the model: run BeamRacer's own boot program (true) or start the game directly.</summary>
+    public volatile bool GbBootIntro;
     /// <summary>Super NES video standard for the next Super NES game: null = the cartridge's (Emulation settings).</summary>
     public bool? SnesRegionSetting;
     /// <summary>Sega 8-bit consoles for the next game (Emulation settings): the video standard (null = by the game), the console's
@@ -60,6 +65,13 @@ public sealed partial class EmulatorHost
     public volatile bool SmsPhaserSetting;
     /// <summary>How the Virtual Boy's two eyes are shown (Emulation &gt; Virtual Boy; <see cref="SetVbDisplayMode"/>).</summary>
     public VbDisplayMode VbDisplayModeSetting { get; private set; } = VbDisplayMode.Anaglyph;
+    /// <summary>Mega Drive settings for the next game (Emulation settings): the console's region (null = by the game), six-button
+    /// pads (else three-button ones, for the few games that misread a six-button pad).</summary>
+    public MdRegion? MdRegionSetting;
+    public bool MdSixButtonSetting = true;
+    /// <summary>Mega Drive sound (applies at once; changes only the sound, not the game): the Model 1 output low-pass and the
+    /// YM2612's DAC "ladder effect".</summary>
+    public volatile bool MdLowPassSetting = true, MdLadderSetting = true;
 
     /// <summary>The running core.</summary>
     public IConsoleCore Core => _core;
@@ -81,6 +93,8 @@ public sealed partial class EmulatorHost
     public bool PmActive => ReferenceEquals(_core, Pm);
     /// <summary>A Game &amp; Watch program is running.</summary>
     public bool GwActive => ReferenceEquals(_core, Gw);
+    /// <summary>A Mega Drive or 32X game is running (the 32X is the Mega Drive core with its add-on).</summary>
+    public bool MdActive => ReferenceEquals(_core, Md);
     /// <summary>The running console.</summary>
     public ConsoleSystem RunningSystem => _core.System;
     /// <summary>The running game's ROM image as loaded (what RetroAchievements hashes), or null.</summary>
@@ -93,7 +107,8 @@ public sealed partial class EmulatorHost
         {
             if (NesActive) return (Ppu.Width, Ppu.Height);
             var c = _core;
-            if (c.System != ConsoleSystem.SuperNes) return (c.FrameWidth, c.FrameHeight);
+            if (c.System != ConsoleSystem.SuperNes && !RomFiles.IsMegaDriveFamily(c.System) && !(c is PluginConsoleCore && (c.FrameWidth > Ppu.Width || c.FrameHeight > Ppu.Height)))
+                return (c.FrameWidth, c.FrameHeight);
             int h = c.FrameHeight;
             return (Ppu.Width, h > Ppu.Height ? h / 2 : h);
         }
@@ -129,7 +144,7 @@ public sealed partial class EmulatorHost
         FrontIdxValid = false;
         var c = _core;
         int w = c.FrameWidth, h = c.FrameHeight;
-        if (c.System == ConsoleSystem.SuperNes)
+        if (c.System == ConsoleSystem.SuperNes || (c is PluginConsoleCore && w == 512)) // a plugin's 512-wide picture as the Super NES's
         {
             var front = System.Runtime.InteropServices.MemoryMarshal.Cast<int, uint>(Front.AsSpan());
             FrontFrame.CopyHalf(c.FrameBuffer, w, h, front);
@@ -143,6 +158,22 @@ public sealed partial class EmulatorHost
             else HdValid = false;
             return;
         }
+        if (RomFiles.IsMegaDriveFamily(c.System) || (c is PluginConsoleCore && (w > Ppu.Width || h > Ppu.Height))) // and a 320-wide one as the Mega Drive's
+        {
+            // the front holds the picture at 256 wide (filters, thumbnails, recordings); a 320-wide or double-resolution one is
+            // shown sharp through the HD path at its own resolution (320 texels across 256 front pixels)
+            var front = System.Runtime.InteropServices.MemoryMarshal.Cast<int, uint>(Front.AsSpan());
+            FrontFrame.CopyNarrow(c.FrameBuffer, w, h, front);
+            if (w > Ppu.Width || h > Ppu.Height)
+            {
+                int hh = FrontFrame.HdRows(h);
+                if (HdFront.Length != w * hh) HdFront = new uint[w * hh];
+                FrontFrame.CopyWide(c.FrameBuffer, w, h, HdFront);
+                HdW = w; HdH = hh; HdScale = hh / Ppu.Height; HdValid = true; HdIsConsolePicture = true;
+            }
+            else HdValid = false;
+            return;
+        }
         if (w > Ppu.Width)
         {
             // the Virtual Boy's 384 / 768-pixel lines: squeezed into Front (the scanline and CRT filters draw that, one scanline
@@ -150,7 +181,7 @@ public sealed partial class EmulatorHost
             const int Hw = FrontFrame.MaxWideWidth, Hh = Ppu.Height * FrontFrame.WideScale;
             if (HdFront.Length != Hw * Hh) HdFront = new uint[Hw * Hh];
             var front = System.Runtime.InteropServices.MemoryMarshal.Cast<int, uint>(Front.AsSpan());
-            FrontFrame.CopyWide(c.FrameBuffer, w, h, front, HdFront);
+            FrontFrame.SqueezeWide(c.FrameBuffer, w, h, front, HdFront);
             HdW = Hw; HdH = Hh; HdScale = FrontFrame.WideScale; HdValid = true; HdIsConsolePicture = true;
             return;
         }
@@ -196,7 +227,8 @@ public sealed partial class EmulatorHost
             AddTilt(ref frame); // MBC7: the accelerometer travels in bytes 1-4 (EmulatorHost.Sensors.cs)
             return PortInput.FromFrame(frame);
         }
-        if (SnesActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags };
+        if (SnesActive || MdActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags };
+        if (_core is PluginConsoleCore pc) return PluginFrame(pc.Platform, q);
         if (SmsActive)
         {
             q.BakeTurbo(Sms.FrameCount);
@@ -215,19 +247,20 @@ public sealed partial class EmulatorHost
     void ApplyCoreInput(in PortInput p)
     {
         if (NesActive) { Nes.ApplyInput(p); return; }
-        // the callers pass frames ForCore has made; the Sega, Pokémon Mini and Game & Watch conversions (NES pad bits to the
-        // console's) must not run twice
-        var f = (SmsActive || PmActive || GwActive ? p : ForCore(p)).ToFrame();
+        // the callers pass frames ForCore has made; the Sega, Pokémon Mini, Game & Watch and plugin conversions (NES pad bits to
+        // the console's) must not run twice
+        var f = (SmsActive || PmActive || GwActive || PluginActive ? p : ForCore(p)).ToFrame();
         InputDisplay.NoteApplied(f); // the NES keeps its own (Nes.LastInput)
         _core.ApplyInput(f);
     }
 
-    /// <summary>The boot ROM to run for a Game Boy cartridge (by the model it will run on), or null.</summary>
+    /// <summary>The boot ROM to run for a Game Boy cartridge (by the model it will run on): the user's original if one is set,
+    /// else BeamRacer's own with <see cref="GbBootIntro"/>, else null (start the game directly).</summary>
     byte[]? GbBootRomFor(GbModel model, bool cartSupportsCgb)
     {
         bool cgb = model == GbModel.Cgb || (model == GbModel.Auto && cartSupportsCgb);
         var path = cgb ? GbBootRomCgb : GbBootRomDmg;
-        if (string.IsNullOrEmpty(path) || !File.Exists(path)) return null;
+        if (string.IsNullOrEmpty(path) || !File.Exists(path)) return GbBootIntro ? GbBootRoms.For(model, cartSupportsCgb) : null;
         var data = File.ReadAllBytes(path);
         if (data.Length != (cgb ? 0x900 : 0x100))
             throw new InvalidDataException($"The {(cgb ? "Game Boy Color" : "Game Boy")} boot ROM must be {(cgb ? 2304 : 256)} bytes: {Path.GetFileName(path)}");
@@ -263,6 +296,10 @@ public sealed partial class EmulatorHost
                 break;
             case ConsoleSystem.GameAndWatch:
                 InstallGw(file.Image, path, patchPath, null, file.PatchStatus);
+                break;
+            case ConsoleSystem.MegaDrive:
+            case ConsoleSystem.Sega32X:
+                InstallMd(file.Image, Path.GetFileName(path), path, patchPath, null, file.PatchStatus);
                 break;
             default:
                 var model = GbModelSetting;
@@ -318,6 +355,30 @@ public sealed partial class EmulatorHost
     /// <summary>Starts a Game &amp; Watch program (no BIOS, no battery: the unit forgets everything when its batteries come out).</summary>
     void InstallGw(byte[] image, string? path, string? patchPath, string? ephemeralName, string? patchStatus) =>
         InstallCartCore(Gw, () => Gw.Load(image), image, path, patchPath, ephemeralName, patchStatus);
+
+    /// <summary>Starts a Mega Drive game. <paramref name="regionName"/>: the file name the region rules read when the header allows
+    /// several regions. The image is kept as the 68000 sees it (an .smd dump de-interleaved): what RetroAchievements hashes.</summary>
+    void InstallMd(byte[] image, string? regionName, string? path, string? patchPath, string? ephemeralName, string? patchStatus)
+    {
+        var region = MdRegionSetting;
+        bool six = MdSixButtonSetting;
+        image = MdCartridge.Normalize(image);
+        InstallCartCore(Md, () =>
+        {
+            Md.RegionOverride = region;
+            Md.LowPass = MdLowPassSetting;
+            Md.Ym.Ladder = MdLadderSetting;
+            Md.MarsBiosOverride = null; // the 32X's boot ROMs by the BIOS setting (MarsBiosFile.Mode)
+            Md.Load(image, regionName);
+            Md.SixButton[0] = Md.SixButton[1] = six;
+        }, image, path, patchPath, ephemeralName, patchStatus);
+    }
+
+    /// <summary>Applies the Mega Drive sound settings to the running core (EmuLock taken here).</summary>
+    public void ApplyMdSound()
+    {
+        lock (EmuLock) { Md.LowPass = MdLowPassSetting; Md.Ym.Ladder = MdLadderSetting; }
+    }
 
     /// <summary>Starts a Game Boy Advance game with a BIOS image (null: the built-in one).</summary>
     void InstallGba(byte[] image, byte[]? bios, string? path, string? patchPath, string? ephemeralName, string? patchStatus)

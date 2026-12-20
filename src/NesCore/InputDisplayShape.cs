@@ -27,7 +27,7 @@ public enum PadPartKind : byte { Case, Capsule, Screen, Cross }
 /// <summary>
 /// A simple, original vector drawing of one controller for the input display, per system: the NES pad (a rectangle), the Super NES
 /// pad (a capsule with four coloured face buttons and two shoulders), the Game Boy's button cluster, the Game Boy Advance
-/// (a wide capsule with shoulders), the Master System pad, the Game Gear, the Virtual Boy pad, the Pokémon Mini and the Game &amp; Watch. Buttons are placed by name (<see cref="Slots"/>); a button of the layout that the drawing has no
+/// (a wide capsule with shoulders), the Master System pad, the Game Gear, the Mega Drive six-button pad, the Virtual Boy pad, the Pokémon Mini and the Game &amp; Watch. Buttons are placed by name (<see cref="Slots"/>); a button of the layout that the drawing has no
 /// place for is drawn as a labelled pill under it, so any layout can be shown. No logos, no trademarks.
 /// </summary>
 public sealed class InputDisplayShape
@@ -135,6 +135,19 @@ public sealed class InputDisplayShape
         [.. DPad(11, 24, 5), new("Action", PadSlotKind.Face, 79, 18, 12, 12),
          new("Time", PadSlotKind.Pill, 24, 38, 9, 4), new("Alarm", PadSlotKind.Pill, 36, 38, 9, 4),
          new("Game A", PadSlotKind.Pill, 51, 38, 9, 4), new("Game B", PadSlotKind.Pill, 63, 38, 9, 4)]);
+    /// <summary>The Mega Drive six-button pad: a wide rounded body with the d-pad, Start in the middle, the X / Y / Z row
+    /// above the A / B / C row (slanted a little, as the pad has them), Mode as a tab on the top right.</summary>
+    public static readonly InputDisplayShape MegaDrive = new("Mega Drive", 88, 48,
+        [new(PadPartKind.Capsule, 18, 29, 70, 29, 36), new(PadPartKind.Cross, 17, 29, 6, 0)],
+        [new("Mode", PadSlotKind.Tab, 62, 0, 16, 9, "M"),
+         .. DPad(17, 29, 6), new("Start", PadSlotKind.Pill, 33, 32, 10, 4),
+         Face("X", 54, 20, 0, 5.4f), Face("Y", 65, 19, 0, 5.4f), Face("Z", 76, 18, 0, 5.4f),
+         Face("A", 53, 34), Face("B", 65, 32.5f), Face("C", 77, 31)],
+        34, 19);
+
+    /// <summary>A drawing described elsewhere (a plugin platform's <c>ControllerDrawing</c>).</summary>
+    public static InputDisplayShape Custom(string name, float width, float height, PadPart[] parts, PadSlot[] slots, float labelX = float.NaN, float labelY = float.NaN) =>
+        new(name, Math.Clamp(width, 1, 400), Math.Clamp(height, 1, 400), parts, slots, labelX, labelY);
 
     /// <summary>The drawing for a system, or null (any other system's buttons are drawn as a row of labelled pills).</summary>
     public static InputDisplayShape? For(ConsoleSystem system) => system switch
@@ -148,9 +161,10 @@ public sealed class InputDisplayShape
         ConsoleSystem.VirtualBoy => VirtualBoy,
         ConsoleSystem.PokemonMini => PokemonMini,
         ConsoleSystem.GameAndWatch => GameAndWatch,
-        _ => null,
+        ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X => MegaDrive,
+        _ => Platforms.Find(system)?.Drawing,
     };
 
     /// <summary>Every drawing (tests).</summary>
-    public static IReadOnlyList<InputDisplayShape> All => [Nes, SuperNes, GameBoy, GameBoyAdvance, MasterSystem, GameGear, VirtualBoy, PokemonMini, GameAndWatch];
+    public static IReadOnlyList<InputDisplayShape> All => [Nes, SuperNes, GameBoy, GameBoyAdvance, MasterSystem, GameGear, MegaDrive, VirtualBoy, PokemonMini, GameAndWatch];
 }

@@ -215,6 +215,9 @@ public sealed class AchievementSession : IDisposable
         ConsoleSystem.Sg1000 => 33,
         ConsoleSystem.VirtualBoy => 28,
         ConsoleSystem.PokemonMini => 24,
+        ConsoleSystem.MegaDrive => 1,
+        ConsoleSystem.Sega32X => 10,
+        _ when Platforms.Find(system)?.Info?.Achievements is { } ra => (uint)ra.ConsoleId,
         _ => RC_CONSOLE_NINTENDO,
     };
 
@@ -226,16 +229,18 @@ public sealed class AchievementSession : IDisposable
     /// <summary>The game hash RetroAchievements identifies a ROM by: NES and FDS images without their 16-byte header
     /// (rc_hash_nes); Game Boy, Game Boy Color, Game Boy Advance, SG-1000, Master System, Game Gear, Virtual Boy and Pokémon Mini the MD5 of the whole ROM file; Super NES the MD5 of the file
     /// without its first 512 bytes when its size is 512 more than a multiple of 8 KiB (a copier header), else of the whole file
-    /// (docs.retroachievements.org, "Game Identification").</summary>
+    /// (docs.retroachievements.org, "Game Identification"); the Mega Drive the MD5 of the ROM as the 68000 sees it (an .smd dump
+    /// de-interleaved and without its header: the hosts pass that image); the 32X the MD5 of the whole file (rc_hash.c).</summary>
     public static string GameHash(byte[] romFile, ConsoleSystem system)
     {
         ArgumentNullException.ThrowIfNull(romFile);
         return system switch
         {
             ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor or ConsoleSystem.GameBoyAdvance
-                or ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear or ConsoleSystem.VirtualBoy
-                or ConsoleSystem.PokemonMini => rc_hash_buffer(romFile),
+                or ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear or ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X
+                or ConsoleSystem.VirtualBoy or ConsoleSystem.PokemonMini => rc_hash_buffer(romFile),
             ConsoleSystem.SuperNes => rc_hash_buffer(romFile.Length % 8192 == 512 ? romFile.AsSpan(512) : romFile),
+            _ when Platforms.Find(system)?.Info is { } p => rc_hash_buffer(romFile.AsSpan(Math.Min(p.ContentHeaderBytes, romFile.Length))), // a plugin platform: rcheevos' whole-file hash
             _ => rc_hash_nes(romFile),
         };
     }
@@ -255,6 +260,9 @@ public sealed class AchievementSession : IDisposable
         // the CPU's first 8 KiB as rcheevos maps them (consoleinfo.c: "BIOS RAM" 0-$FFF, "System RAM" $1000-$1FFF): the BIOS at
         // 0, the 4 KiB RAM at $1000, each at its own CPU address (the PmCore "achievements" space)
         ConsoleSystem.PokemonMini => 0x2000,
+        ConsoleSystem.MegaDrive => 0x20000, // 68000 RAM at 0 (bytes of each word swapped), save RAM at $10000
+        ConsoleSystem.Sega32X => 0x50000, // 68000 RAM at 0, the 32X's SDRAM at $10000 (both with the bytes of each word swapped)
+        _ when Platforms.IsPlugin(system) => uint.MaxValue, // a plugin platform: its core's achievements space decides (reads past it give 0)
         _ => RaNesMemory.Size,
     };
 
@@ -288,6 +296,12 @@ public sealed class AchievementSession : IDisposable
         }
         RaiseChanged();
         if (user == null || token == null) return Task.CompletedTask;
+        if (Platforms.Find(system) is { IsBuiltIn: false, Info.Achievements: null })
+        {
+            lock (_lock) if (gen == _generation) _loading = false; // a plugin platform without RetroAchievements: nothing to look up
+            RaiseChanged();
+            return Task.CompletedTask;
+        }
         return Task.Run(() => LoadGameCoreAsync(gen, user, token, hash, hardcore));
     }
 

@@ -139,12 +139,12 @@ public sealed partial class NetplaySession
     void OnHello(Peer peer, BinaryReader r)
     {
         if (!CookieOk(peer, r)) return;
-        uint crc = r.ReadUInt32(); var system = (ConsoleSystem)r.ReadByte(); var sha = r.ReadBytes(32);
+        uint crc = r.ReadUInt32(); var system = Platforms.ReadSystem(r, out var platformId); var sha = r.ReadBytes(32);
         uint myCrc; ConsoleSystem mySystem;
         lock (_emuLock) { myCrc = _core.ContentCrc; mySystem = _core.System; }
         var offer = _game.Offer;
         bool shaKnown = sha.Length == 32 && sha.Any(b => b != 0) && offer.ImageSha256.Any(b => b != 0);
-        string? err = system != mySystem ? $"System mismatch: the host runs {offer.Describe()} on the {ConsoleSystems.Name(mySystem)}, you on the {ConsoleSystems.Name(system)}."
+        string? err = system != mySystem ? $"System mismatch: the host runs {offer.Describe()} on the {ConsoleSystems.Name(mySystem)}, you on the {Platforms.NameOf(system, platformId)}."
                 + (RomFiles.IsGameBoy(system) && RomFiles.IsGameBoy(mySystem) ? " Choose the same model in Emulation settings and load the game again." : " Load the same game.")
             : crc != myCrc ? $"ROM mismatch: the host is playing {offer.Describe()} (CRC {myCrc:X8}); your game has CRC {crc:X8}. Both sides must run identical data."
             : shaKnown && !sha.AsSpan().SequenceEqual(offer.ImageSha256)
@@ -243,7 +243,9 @@ public sealed partial class NetplaySession
         // the apps (which join with a provider) can't load these games yet; a core-level session (tests) still runs any core
         if (_opt.Provider != null && NetplayGameOffer.Unsupported(offer.System))
         {
-            FailJoinLocked($"The host plays {offer.Describe()} on the {ConsoleSystems.Name(offer.System)}: this version cannot play its games in netplay yet.");
+            FailJoinLocked(offer.PlatformId != null || Platforms.IsPlugin(offer.System)
+                ? $"The host plays {offer.Describe()} on the {Platforms.NameOf(offer.System, offer.PlatformId)}, which netplay here cannot run (a platform that is not installed, or one without netplay support)."
+                : $"The host plays {offer.Describe()} on the {ConsoleSystems.Name(offer.System)}: this version cannot play its games in netplay yet.");
             return;
         }
         var pv = _opt.Provider;
@@ -265,7 +267,7 @@ public sealed partial class NetplaySession
         var host = _order.FirstOrDefault();
         if (host == null) return;
         var sha = imageSha is { Length: 32 } ? imageSha : new byte[32];
-        SendReliable(host, Pack(w => { w.Write(MHello); w.Write(_cookie); w.Write(crc); w.Write((byte)system); w.Write(sha); }));
+        SendReliable(host, Pack(w => { w.Write(MHello); w.Write(_cookie); w.Write(crc); Platforms.WriteSystem(w, system); w.Write(sha); }));
         Say("Synchronizing with the host...");
     }
 
@@ -310,7 +312,7 @@ public sealed partial class NetplaySession
             var sha = image != null ? GameContent.Sha256(image) : null;
             if (!loaded) throw new NetplayException($"{offer.Describe()} could not be loaded");
             if (system != offer.System)
-                throw new NetplayException($"System mismatch: the host runs {offer.Describe()} on the {ConsoleSystems.Name(offer.System)}, it was loaded here on the {ConsoleSystems.Name(system)}.");
+                throw new NetplayException($"System mismatch: the host runs {offer.Describe()} on the {Platforms.NameOf(offer.System, offer.PlatformId)}, it was loaded here on the {ConsoleSystems.Name(system)}.");
             lock (_lk)
             {
                 if (_phase == Phase.Closed) return;

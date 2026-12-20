@@ -69,16 +69,29 @@ public sealed class ScanCache
         try
         {
             using var r = new StreamReader(path, Encoding.UTF8);
-            if (r.ReadLine() is not { } head || head != Magic + "\t" + root) return cache;
+            // the header names the folder and, after a tab, the plugin platforms the probes were made with: when they changed,
+            // files that were "not a game" are probed again (a new plugin may claim them)
+            if (r.ReadLine() is not { } head || !head.StartsWith(Magic + "\t" + root, StringComparison.Ordinal)) return cache;
+            string rest = head[(Magic.Length + 1 + root.Length)..];
+            if (rest.Length > 0 && rest[0] != '\t') return cache;
+            bool samePlugins = (rest.Length > 0 ? rest[1..] : "") == Systems.Platforms.Signature;
             string? line;
             while ((line = r.ReadLine()) != null)
             {
                 var f = line.Split('\t');
                 if (f.Length < 5 || !long.TryParse(f[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out long size)
                     || !long.TryParse(f[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out long mod)
-                    || !int.TryParse(f[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out int sys)
                     || !int.TryParse(f[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out int mapper)) continue;
-                var probe = sys < 0 ? Systems.RomProbe.NotAGame : new Systems.RomProbe((Systems.ConsoleSystem)sys, mapper);
+                Systems.RomProbe probe;
+                if (f[3].StartsWith("p:", StringComparison.Ordinal))
+                {
+                    // a plugin platform, by its id (its runtime value changes from run to run); gone: probed again
+                    if (Systems.Platforms.Find(f[3][2..]) is not { IsBuiltIn: false } pe) continue;
+                    probe = new Systems.RomProbe(pe.System, mapper);
+                }
+                else if (!int.TryParse(f[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out int sys)) continue;
+                else if (sys < 0 && !samePlugins) continue;
+                else probe = sys < 0 ? Systems.RomProbe.NotAGame : new Systems.RomProbe((Systems.ConsoleSystem)sys, mapper);
                 cache._items[f[0]] = new Item(size, mod, probe, f.Length > 5 ? f[5] : "");
             }
         }
@@ -90,13 +103,15 @@ public sealed class ScanCache
     public void Save(string path)
     {
         ArgumentNullException.ThrowIfNull(path);
-        var sb = new StringBuilder(Magic).Append('\t').Append(Root).Append('\n');
+        var sb = new StringBuilder(Magic).Append('\t').Append(Root);
+        if (Systems.Platforms.Signature is { Length: > 0 } plugins) sb.Append('\t').Append(plugins);
+        sb.Append('\n');
         foreach (var (rel, it) in Snapshot())
         {
             if (rel.Contains('\t', StringComparison.Ordinal) || rel.Contains('\n', StringComparison.Ordinal)) continue;
             sb.Append(rel).Append('\t').Append(it.Size.ToString(CultureInfo.InvariantCulture)).Append('\t')
               .Append(it.Modified.ToString(CultureInfo.InvariantCulture)).Append('\t')
-              .Append(it.Probe.System is { } s ? ((int)s).ToString(CultureInfo.InvariantCulture) : "-1").Append('\t')
+              .Append(it.Probe.System is { } s ? (Systems.Platforms.IsPlugin(s) ? "p:" + Systems.Platforms.IdOf(s) : ((int)s).ToString(CultureInfo.InvariantCulture)) : "-1").Append('\t')
               .Append(it.Probe.Mapper.ToString(CultureInfo.InvariantCulture)).Append('\t')
               .Append(it.Extra.Replace('\t', ' ').Replace('\n', ' ')).Append('\n');
         }

@@ -214,6 +214,7 @@ public partial class MainActivity : Activity
         _host = new EmulatorHost(_input, FilesDir!.AbsolutePath);
         InitLuaHostEvents(); // MainActivity.Lua.cs
         _host.InitFds();
+        _host.InitPlugins(); // the plugin platforms built into the APK (src/NesAndroid/plugins, EmulatorHost.Plugins.cs)
         FdsBios.Choice = (FdsBiosChoice)Math.Clamp(Store.GetInt(PrefFdsBios, 0), 0, 2);
         _host.HdPackRoots = new[] { FilesDir!.AbsolutePath, GetExternalFilesDir(null)?.AbsolutePath }.Where(p => p != null).ToArray()!;
         _host.UseHdPacks = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefHdPacks, true);
@@ -674,6 +675,7 @@ public partial class MainActivity : Activity
         if (HandleBootRomResult(requestCode, resultCode, data)) return;
         if (HandleGbaBiosResult(requestCode, resultCode, data)) return;
         if (HandleAddOnResult(requestCode, resultCode, data)) return;
+        if (HandleMarsBiosResult(requestCode, resultCode, data)) return;
         if (HandleCameraPictureResult(requestCode, resultCode, data)) return;
         if (HandleMovieResult(requestCode, resultCode, data)) return;
         if (HandleLuaResult(requestCode, resultCode, data)) return;

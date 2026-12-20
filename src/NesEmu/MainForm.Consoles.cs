@@ -2,9 +2,9 @@ using GbaCore;
 
 namespace NesEmu;
 
-// Super NES, Game Boy Advance, Sega 8-bit, Virtual Boy and Pokémon Mini settings in the main window (Emulation > Super NES,
-// Emulation > Game Boy Advance, Emulation > Master System / Game Gear, Emulation > Virtual Boy, Emulation > Pokémon Mini), and the
-// messages for games those cores cannot run.
+// Super NES, Game Boy Advance, Sega 8-bit, Mega Drive, Virtual Boy and Pokémon Mini settings in the main window (Emulation > Super
+// NES, Emulation > Game Boy Advance, Emulation > Master System / Game Gear, Emulation > Mega Drive / Genesis, Emulation > Virtual
+// Boy, Emulation > Pokémon Mini), and the messages for games those cores cannot run.
 public sealed partial class MainForm
 {
     /// <summary>Emulation &gt; Super NES: the video standard. A change re-inserts a running Super NES game.</summary>
@@ -342,6 +342,72 @@ public sealed partial class MainForm
         }
     }
 
+    /// <summary>Emulation &gt; Mega Drive / Genesis: the console's region and the pads (a change re-inserts a running game), and the
+    /// sound options (applied at once).</summary>
+    ToolStripMenuItem BuildMegaDriveMenu()
+    {
+        ApplyMegaDriveSettings();
+        var menu = new ToolStripMenuItem("Mega &Drive / Genesis");
+        var region = new ToolStripMenuItem("&Console")
+        {
+            ToolTipText = "Which console the game finds itself on. Auto = the one the game's header allows, preferring the region in\n"
+                + "its file name, then USA, Japan, Europe (so region-locked games start). Europe runs at 50 Hz. Changing it power-cycles a running game.",
+        };
+        var items = new List<(string Key, ToolStripMenuItem Item)>();
+        foreach (var (key, name) in new[] { ("auto", "&Auto (by the game)"), ("usa", "&USA (Genesis, 60 Hz)"), ("japan", "&Japan (60 Hz)"), ("europe", "&Europe (50 Hz)") })
+        {
+            var k = key;
+            var it = new ToolStripMenuItem(name, null, (_, _) => { _settings.MdRegion = k; MegaDriveSettingChanged(true); });
+            items.Add((k, it));
+            region.DropDownItems.Add(it);
+        }
+        menu.DropDownItems.Add(region);
+        var six = new ToolStripMenuItem("&Six-button pads", null, (_, _) => { _settings.MdSixButton = !_settings.MdSixButton; MegaDriveSettingChanged(true); })
+        {
+            ToolTipText = "Off: three-button pads, for the few older games that misread a six-button pad. Changing it power-cycles a running game.",
+        };
+        var lowPass = new ToolStripMenuItem("&Low-pass filter (Model 1 sound)", null, (_, _) => { _settings.MdLowPass = !_settings.MdLowPass; MegaDriveSettingChanged(false); })
+        {
+            ToolTipText = "The first model's output filter: a softer sound, as the console played it. Off: the chips' full range.",
+        };
+        var ladder = new ToolStripMenuItem("&Ladder effect (Model 1 FM)", null, (_, _) => { _settings.MdLadder = !_settings.MdLadder; MegaDriveSettingChanged(false); })
+        {
+            ToolTipText = "The first model's FM output distortion near silence, which quiet notes in some soundtracks rely on.",
+        };
+        menu.DropDownItems.Add(six);
+        menu.DropDownItems.Add(new ToolStripSeparator());
+        menu.DropDownItems.Add(lowPass);
+        menu.DropDownItems.Add(ladder);
+        menu.DropDownOpening += (_, _) =>
+        {
+            foreach (var (k, it) in items) it.Checked = _settings.MdRegion == k;
+            six.Checked = _settings.MdSixButton;
+            lowPass.Checked = _settings.MdLowPass;
+            ladder.Checked = _settings.MdLadder;
+        };
+        return menu;
+    }
+
+    void ApplyMegaDriveSettings()
+    {
+        Host.MdRegionSetting = _settings.MdRegion switch
+        {
+            "japan" => MdCore.MdRegion.Japan, "usa" => MdCore.MdRegion.Usa, "europe" => MdCore.MdRegion.Europe, _ => null,
+        };
+        Host.MdSixButtonSetting = _settings.MdSixButton;
+        Host.MdLowPassSetting = _settings.MdLowPass;
+        Host.MdLadderSetting = _settings.MdLadder;
+    }
+
+    void MegaDriveSettingChanged(bool reload)
+    {
+        ApplyMegaDriveSettings();
+        _settings.Save();
+        if (!Host.MdActive) return;
+        if (!reload) Host.ApplyMdSound();
+        else if (Host.ApplyConsoleSettings()) UpdateSystemUi();
+    }
+
     /// <summary>Emulation &gt; Game Boy Advance: which BIOS runs the games (the built-in one, or the user's gba_bios.bin).</summary>
     ToolStripMenuItem BuildGbaMenu()
     {
@@ -363,6 +429,64 @@ public sealed partial class MainForm
         bios.DropDownOpening += (_, _) => { foreach (var (m, it) in choices) it.Checked = m == GbaBiosFile.Mode; };
         menu.DropDownItems.Add(bios);
         return menu;
+    }
+
+    /// <summary>Emulation &gt; 32X: which boot ROMs run the games (BeamRacer's own, or the user's three files). The 32X's other
+    /// settings are the Mega Drive's.</summary>
+    ToolStripMenuItem Build32XMenu()
+    {
+        var menu = new ToolStripMenuItem("&32X");
+        var bios = new ToolStripMenuItem("&BIOS");
+        var choices = new List<(MdCore.MarsBiosMode Mode, ToolStripMenuItem Item)>();
+        foreach (var (text, mode) in new[] {
+            ("&Automatic (the original files if found, else built-in)", MdCore.MarsBiosMode.Auto),
+            ("B&uilt-in (BeamRacer's own)", MdCore.MarsBiosMode.BuiltIn),
+            ("&Original files only", MdCore.MarsBiosMode.Original) })
+        {
+            var m = mode;
+            var it = new ToolStripMenuItem(text, null, (_, _) => SetMarsBios(m));
+            choices.Add((m, it));
+            bios.DropDownItems.Add(it);
+        }
+        bios.DropDownItems.Add(new ToolStripSeparator());
+        bios.DropDownItems.Add(new ToolStripMenuItem("&Set the 32X BIOS files...", null, (_, _) => LocateMarsBios(false)));
+        bios.DropDownOpening += (_, _) => { foreach (var (m, it) in choices) it.Checked = m == MdCore.MarsBiosFile.Mode; };
+        menu.DropDownItems.Add(bios);
+        return menu;
+    }
+
+    /// <summary>Chooses the 32X boot ROMs; a running 32X game restarts with them.</summary>
+    void SetMarsBios(MdCore.MarsBiosMode mode)
+    {
+        MdCore.MarsBiosFile.Mode = mode;
+        _settings.MarsBios = (int)mode;
+        _settings.Save();
+        if (Host.RunningSystem == NesCore.Systems.ConsoleSystem.Sega32X && Host.ApplyConsoleSettings()) UpdateSystemUi();
+    }
+
+    /// <summary>Asks for the 32X BIOS files and keeps copies in the settings folder. <paramref name="required"/>: asked because
+    /// "Original files only" found none (says so first). True when all three are there afterwards.</summary>
+    bool LocateMarsBios(bool required)
+    {
+        if (required && MessageBox.Show(this,
+                "The 32X BIOS is set to \"Original files only\", and the three files (32X_G_BIOS.BIN, 32X_M_BIOS.BIN, 32X_S_BIOS.BIN) were not found.\n\n" +
+                "Place them next to BeamRacer.exe, next to the game, or select them now. They will be copied to:\n" + EmulatorHost.DataDir +
+                "\n\nTo use BeamRacer's built-in BIOS instead, choose Emulation > 32X > BIOS > Built-in.\n\nSelect the BIOS files now?",
+                "BeamRacer - 32X BIOS required", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            return false;
+        using var dlg = new OpenFileDialog { Title = "Locate the 32X BIOS files (select all three)", Multiselect = true, Filter = "32X BIOS (*.bin;*.rom)|*.bin;*.rom|All files (*.*)|*.*" };
+        if (dlg.ShowDialog(this) != DialogResult.OK) return false;
+        try
+        {
+            bool all = EmulatorHost.InstallMarsBios(dlg.FileNames);
+            _statusLabel.Text = all ? "32X BIOS set: " + EmulatorHost.DataDir : "32X BIOS: some of the three files are still missing";
+            return all;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            MessageBox.Show(this, ex.Message, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return false;
+        }
     }
 
     /// <summary>Chooses the GBA BIOS; a running GBA game restarts with it.</summary>

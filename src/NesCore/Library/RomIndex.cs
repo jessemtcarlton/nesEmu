@@ -122,7 +122,7 @@ public sealed class LibraryState
 public sealed class RomIndex
 {
     public const string IndexFileName = "index.csv";
-    public static readonly string[] RomExtensions = { ".nes", ".unf", ".unif", ".fds", ".zip", ".nsf", ".nsfe", ".gb", ".gbc", ".sfc", ".smc", ".swc", ".fig", ".st", ".bs", ".gba", ".agb", ".sms", ".mk3", ".gg", ".sg", ".sc", ".vb", ".vboy", ".min", ".bin" };
+    public static readonly string[] RomExtensions = { ".nes", ".unf", ".unif", ".fds", ".zip", ".nsf", ".nsfe", ".gb", ".gbc", ".sfc", ".smc", ".swc", ".fig", ".st", ".bs", ".gba", ".agb", ".sms", ".mk3", ".gg", ".sg", ".sc", ".md", ".gen", ".smd", ".bin", ".32x", ".vb", ".vboy", ".min" };
     /// <summary>Known categories in display order (others found in a folder are appended).</summary>
     public static readonly string[] KnownCategories = { "Games", "_Translations", "_Homebrew", "_Asia Unlicensed", "_Arcade", "_Prototypes" };
 
@@ -390,6 +390,7 @@ public sealed class RomIndex
     {
         ArgumentNullException.ThrowIfNull(folderName);
         string n = folderName.Trim();
+        if (Systems.Platforms.FolderSystem(n) is { } plugin) return new FolderInfo(false, plugin); // a plugin platform's folder
         int dash = n.IndexOf(" - ", StringComparison.Ordinal);
         if (dash <= 0 || !SetMakers.Contains(n[..dash])) return default;
         int paren = n.IndexOf(" (", dash, StringComparison.Ordinal);
@@ -415,6 +416,8 @@ public sealed class RomIndex
         ["Sega - SG-1000"] = Systems.ConsoleSystem.Sg1000,
         ["Sega - Master System - Mark III"] = Systems.ConsoleSystem.MasterSystem,
         ["Sega - Game Gear"] = Systems.ConsoleSystem.GameGear,
+        ["Sega - Mega Drive - Genesis"] = Systems.ConsoleSystem.MegaDrive,
+        ["Sega - 32X"] = Systems.ConsoleSystem.Sega32X,
         ["Nintendo - Satellaview"] = Systems.ConsoleSystem.SuperNes,
         ["Nintendo - Sufami Turbo"] = Systems.ConsoleSystem.SuperNes,
         ["Nintendo - Nintendo 64"] = null,
@@ -449,7 +452,11 @@ public sealed class RomIndex
         "Toshiba", "VTech", "Watara", "Welback", "Yamaha",
     };
 
-    public static bool IsRom(string name) => RomExtensions.Contains(Path.GetExtension(name).ToLowerInvariant());
+    public static bool IsRom(string name)
+    {
+        string ext = Path.GetExtension(name).ToLowerInvariant();
+        return RomExtensions.Contains(ext) || Systems.Platforms.PluginExtensions.Contains(ext); // plugin platforms' own extensions
+    }
 
     /// <summary>A scanned file's probe with its folder's say: a .bin or zip that is no game by its content but sits in the Game &amp;
     /// Watch set's folder (<see cref="Systems.RomFiles.InGameAndWatchFolder"/>, '/' separated <paramref name="relPath"/>) is a

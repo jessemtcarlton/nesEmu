@@ -162,8 +162,9 @@ public sealed unsafe partial class DisplayControl : Control
         if (_hdScale > 0)
         {
             // HD pack picture: drawn scaled (nearest when the size matches exactly, else bilinear), the crop turned on the CPU
+            // across: HdW / 256 texels per front pixel (the HD scale, or 1.25 for the Mega Drive's 320-pixel mode)
             int hk = _hdScale;
-            var (hx, hy, hw, hh) = (o.CropLeft * hk, o.CropTop * hk, o.CroppedWidth * hk, o.CroppedHeight * hk);
+            var (hx, hy, hw, hh) = (o.CropLeft * _hdW / Ppu.Width, o.CropTop * hk, o.CroppedWidth * _hdW / Ppu.Width, o.CroppedHeight * hk);
             uint[] hpx = _hd; int bw = _hdW, bh = _hdH;
             if (o.QuarterTurns != 0)
             {
@@ -265,10 +266,20 @@ public sealed unsafe partial class DisplayControl : Control
     }
 
     /// <summary>The raw console picture as ARGB (no cropping, no filter): 256x240 for the NES, 160x144 for the Game Boy, 240x160 for the
-    /// GBA, the Super NES's low-resolution 256 x 224 / 239 (its hi-res frames: <see cref="CaptureRawHd"/>), the Virtual Boy's 384 or
-    /// 768 x 224 (from its exact HD picture).</summary>
+    /// GBA, the Super NES's low-resolution 256 x 224 / 239 (its hi-res frames: <see cref="CaptureRawHd"/>), the Mega Drive's 320 or 256
+    /// x 224 / 240 / 448 / 480, the Virtual Boy's 384 or 768 x 224 (from its exact HD picture).</summary>
     public uint[] CaptureRaw(out int w, out int h)
     {
+        if (_host.MdActive)
+        {
+            // the Mega Drive's own picture (320 or 256 wide), not the front's narrowed copy
+            lock (_host.EmuLock)
+            {
+                var c = _host.Core;
+                (w, h) = (c.FrameWidth, c.FrameHeight);
+                return c.FrameBuffer.AsSpan(0, w * h).ToArray();
+            }
+        }
         (w, h) = _host.FrameSource;
         if (w > Ppu.Width)
             lock (_host.FrontLock) return FrontFrame.FromWideHd(_host.HdFront, w, h);
@@ -286,9 +297,9 @@ public sealed unsafe partial class DisplayControl : Control
         if (_hdScale > 0)
         {
             // HD pack picture, cropped and turned (the CPU filters are made for 256x240)
-            int k = _hdScale;
-            var hp = new uint[o.CroppedWidth * k * o.CroppedHeight * k];
-            (w, h) = FrameFilter.Turn(_hd, _hdW, o.CropLeft * k, o.CropTop * k, o.CroppedWidth * k, o.CroppedHeight * k, o.QuarterTurns, hp);
+            int k = _hdScale, kw = o.CroppedWidth * _hdW / Ppu.Width;
+            var hp = new uint[kw * o.CroppedHeight * k];
+            (w, h) = FrameFilter.Turn(_hd, _hdW, o.CropLeft * _hdW / Ppu.Width, o.CropTop * k, kw, o.CroppedHeight * k, o.QuarterTurns, hp);
             return hp;
         }
         var f = new FrameFilter();

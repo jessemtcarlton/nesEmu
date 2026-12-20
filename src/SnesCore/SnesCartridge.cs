@@ -5,16 +5,20 @@ namespace SnesCore;
 /// <summary>How the cartridge's ROM is wired into the 24-bit address space.</summary>
 public enum SnesMapping : byte { LoRom, HiRom, ExHiRom }
 
-/// <summary>Enhancement chips found in cartridges. Only <see cref="None"/> is emulated in this stage; the rest are reported.</summary>
+/// <summary>Enhancement chips found in cartridges. <see cref="None"/>, <see cref="Dsp"/> (the DSP-1, by BeamRacer's own
+/// high-level replacement of its firmware, <see cref="SnesDsp1"/>) and <see cref="Cx4"/> (<see cref="SnesCx4"/>) run; the rest
+/// are reported.</summary>
 public enum SnesChip : byte
 {
     None, Dsp, SuperFx, Obc1, Sa1, Sdd1, Srtc, Spc7110, St010, St018, Cx4, SuperGameBoy, Satellaview, SufamiTurbo, Other,
+    /// <summary>The DSP-2 (Dungeon Master; the header says <see cref="Dsp"/>, the title tells).</summary>
+    Dsp2,
 }
 
 /// <summary>Thrown by <see cref="SnesCartridge.Parse"/> for a game that needs an enhancement chip this core does not emulate.</summary>
 public sealed class SnesUnsupportedChipException(SnesChip chip, string message) : NotSupportedException(message)
 {
-    public SnesChip Chip { get; } = chip;
+    public SnesChip Chip { get; private set; } = chip;
 }
 
 /// <summary>
@@ -24,8 +28,8 @@ public sealed class SnesUnsupportedChipException(SnesChip chip, string message) 
 /// </summary>
 public sealed class SnesCartridge
 {
-    /// <summary>Page kinds of the cartridge map.</summary>
-    public const byte PageNone = 0, PageRom = 1, PageSram = 2;
+    /// <summary>Page kinds of the cartridge map (<see cref="PageChip"/>: the enhancement chip's registers).</summary>
+    public const byte PageNone = 0, PageRom = 1, PageSram = 2, PageChip = 3;
 
     public byte[] Rom { get; }
     /// <summary>Cartridge RAM (battery backed when <see cref="HasBattery"/>); empty when the board has none.</summary>
@@ -38,7 +42,7 @@ public sealed class SnesCartridge
     /// <summary>The header's country code says a 50 Hz console.</summary>
     public bool Pal { get; }
     public byte Country { get; }
-    public SnesChip Chip { get; }
+    public SnesChip Chip { get; private set; }
     /// <summary>Offset of the internal header in the ROM (0x7FC0, 0xFFC0 or 0x40FFC0).</summary>
     public int HeaderOffset { get; }
 
@@ -115,12 +119,99 @@ public sealed class SnesCartridge
         bool hasCoprocessor = (chipset & 0x0F) >= 3;
         bool battery = (chipset & 0x0F) is 0x02 or 0x05 or 0x06 or 0x09 or 0x0A;
         int sram = (chipset & 0x0F) is 0x01 or 0x02 || hasCoprocessor ? ramKb * 1024 : 0;
+        bool st010 = (chipset & 0xF0) == 0xF0 && rom[best - 1] == 0x01 && !TitleAt(rom, best).Contains("MORITA", StringComparison.Ordinal);
+        if (st010) { sram = 0x1000; battery = true; } // the ST010's own 4 KiB battery-backed RAM
         var cart = new SnesCartridge(rom, bestMap, best, sram, battery);
         var chip = cart.Title.StartsWith("ADD-ON BASE CASSETE", StringComparison.Ordinal) ? SnesChip.SufamiTurbo : DetectChip(rom, best);
-        if (chip != SnesChip.None)
+        if (chip == SnesChip.Dsp && OtherDsp(cart.Title) == "DSP-2")
+        {
+            cart.MapDsp2();
+            return cart;
+        }
+        if (chip == SnesChip.Dsp && OtherDsp(cart.Title) is { } other)
+            throw new SnesUnsupportedChipException(chip, $"\"{cart.Title}\" needs the {other} math coprocessor, which this Super NES core does not emulate yet");
+        if (chip == SnesChip.St010 && !st010)
+            throw new SnesUnsupportedChipException(chip, $"\"{cart.Title}\" needs the ST011 coprocessor, which this Super NES core does not emulate");
+        if (chip is not (SnesChip.None or SnesChip.Dsp or SnesChip.Cx4 or SnesChip.St010))
             throw new SnesUnsupportedChipException(chip, $"\"{cart.Title}\" needs the {ChipName(chip)}, which this Super NES core does not emulate yet");
+        if (chip == SnesChip.Dsp) cart.MapDsp();
+        else if (chip == SnesChip.Cx4) cart.MapCx4();
+        else if (chip == SnesChip.St010) cart.MapSt010();
         return cart;
     }
+
+    /// <summary>The DSP-n games that use a DSP-2, DSP-3 or DSP-4 (one game each, fullsnes "List of Games using that chips"; the
+    /// header does not tell them from DSP-1 games): the chip's name, or null for a DSP-1 game.</summary>
+    static string? OtherDsp(string title)
+    {
+        string t = title.ToUpperInvariant();
+        if (t.Contains("DUNGEON MASTER", StringComparison.Ordinal)) return "DSP-2";
+        if (t.StartsWith("SD", StringComparison.Ordinal) && t.TrimEnd().EndsWith("GX", StringComparison.Ordinal)) return "DSP-3"; // "SD" katakana "GX"
+        if (t.Contains("TOP GEAR 3000", StringComparison.Ordinal) || t.Contains("TG3000", StringComparison.Ordinal)) return "DSP-4";
+        return null;
+    }
+
+    /// <summary>The DSP-n's data (DR) and status (SR) registers (fullsnes "DSP Mapping", SNES Development Manual book II
+    /// 3-1-4/5): LoROM up to 1 MiB: banks 30-3F, DR at 8000-BFFF, SR at C000-FFFF; larger LoROM: banks 60-6F, DR 0000-3FFF, SR
+    /// 4000-7FFF; HiROM: banks 00-1F (00-0F and 20-2F on boards with RAM), DR 6000-6FFF, SR 7000-7FFF; all mirrored at banks 80
+    /// and up. DR is register 0 (and the rest of its pages), SR <see cref="SnesDsp1.StatusRegister"/>.</summary>
+    void MapDsp()
+    {
+        Chip = SnesChip.Dsp;
+        void Map(int bankFrom, int bankTo, int drFrom, int drTo, int srFrom, int srTo)
+        {
+            foreach (int hi in new[] { 0x00, 0x80 })
+            {
+                SetPages(hi + bankFrom, hi + bankTo, drFrom, drTo, PageChip, (_, _) => 0);
+                SetPages(hi + bankFrom, hi + bankTo, srFrom, srTo, PageChip, (_, _) => SnesDsp1.StatusRegister);
+            }
+        }
+        if (Mapping != SnesMapping.LoRom && Sram.Length > 0)
+        {
+            Map(0x00, 0x0F, 0x6000, 0x7000, 0x7000, 0x8000); // boards with RAM: 00-0F and 20-2F, the RAM in 30-3F
+            Map(0x20, 0x2F, 0x6000, 0x7000, 0x7000, 0x8000);
+        }
+        else if (Mapping != SnesMapping.LoRom) Map(0x00, 0x1F, 0x6000, 0x7000, 0x7000, 0x8000);
+        else if (Rom.Length > 0x100000) Map(0x60, 0x6F, 0x0000, 0x4000, 0x4000, 0x8000);
+        else Map(0x30, 0x3F, 0x8000, 0xC000, 0xC000, 0x10000);
+    }
+
+    /// <summary>The DSP-2's board (SHVC-1B5B, fullsnes "DSP Mapping"): banks 20-3F and A0-BF, DR at 8000-BFFF, SR at
+    /// C000-FFFF.</summary>
+    void MapDsp2()
+    {
+        Chip = SnesChip.Dsp2;
+        foreach (int hi in new[] { 0x00, 0x80 })
+        {
+            SetPages(hi + 0x20, hi + 0x3F, 0x8000, 0xC000, PageChip, (_, _) => 0);
+            SetPages(hi + 0x20, hi + 0x3F, 0xC000, 0x10000, PageChip, (_, _) => SnesDsp1.StatusRegister);
+        }
+    }
+
+    /// <summary>The ST010 (fullsnes "DSP Mapping", ST010 board SHVC-1DS0B): data / status ports at 60-67:0000/0001, the chip's
+    /// RAM at 68-6F:0000-0FFF (mirrored to 7FFF), and the same at E0-EF.</summary>
+    void MapSt010()
+    {
+        Chip = SnesChip.St010;
+        foreach (int hi in new[] { 0x00, 0x80 })
+        {
+            SetPages(hi + 0x60, hi + 0x67, 0x0000, 0x1000, PageChip, (_, _) => SnesSt010.PortBase);
+            SetPages(hi + 0x68, hi + 0x6F, 0x0000, 0x8000, PageChip, (_, _) => 0);
+        }
+    }
+
+    /// <summary>The Cx4's data RAM and I/O ports at 6000-7FFF in banks 00-3F and 80-BF (fullsnes "CX4 Memory Map"); register =
+    /// address - 6000h.</summary>
+    void MapCx4()
+    {
+        Chip = SnesChip.Cx4;
+        SetPages(0x00, 0x3F, 0x6000, 0x8000, PageChip, (_, a) => a - 0x6000);
+        SetPages(0x80, 0xBF, 0x6000, 0x8000, PageChip, (_, a) => a - 0x6000);
+    }
+
+    /// <summary>For a <see cref="PageChip"/> address: the chip's register number (the page's base, as the chip's mapping sets it,
+    /// plus the offset in the 4 KiB page).</summary>
+    public int ChipRegisterAt(uint address) => _pageBase[address >> 12] + (int)(address & 0xFFF);
 
     /// <summary>Diagnostics: the score of each header location of a ROM image (copier header removed first).</summary>
     public static string DescribeHeaders(byte[] file)
@@ -178,6 +269,7 @@ public sealed class SnesCartridge
         SnesChip.St010 => "ST010/ST011 coprocessor",
         SnesChip.St018 => "ST018 coprocessor",
         SnesChip.Cx4 => "Cx4 coprocessor",
+        SnesChip.Dsp2 => "DSP-2 coprocessor",
         SnesChip.SuperGameBoy => "Super Game Boy hardware",
         SnesChip.Satellaview => "Satellaview hardware",
         SnesChip.SufamiTurbo => "Sufami Turbo adapter",

@@ -23,6 +23,8 @@ public sealed partial class Snes : ICpuBus
     public const int MaxWidth = 512, MaxHeight = 478;
 
     [NonState] public SnesCartridge? Cart;
+    /// <summary>The cartridge's enhancement chip (null for none); its state is saved with the console's.</summary>
+    public SnesCoprocessor? Coprocessor;
     public readonly Cpu65816 Cpu;
     public readonly SnesPpu Ppu;
     public readonly SnesApu Apu;
@@ -91,6 +93,14 @@ public sealed partial class Snes : ICpuBus
         var cart = SnesCartridge.Parse(rom);
         Board = null;
         Cart = cart;
+        Coprocessor = cart.Chip switch
+        {
+            SnesChip.Dsp => new SnesDsp1(),
+            SnesChip.Cx4 => new SnesCx4(cart),
+            SnesChip.Dsp2 => new SnesDsp2(),
+            SnesChip.St010 => new SnesSt010(cart),
+            _ => null,
+        };
         _sram = cart.Sram;
         Pal = RegionOverride ?? cart.Pal;
         _romCrc = Crc32(rom);
@@ -136,6 +146,7 @@ public sealed partial class Snes : ICpuBus
         Array.Clear(_hdmaDo); Array.Clear(_hdmaDone);
         Ppu.Reset();
         Apu.Reset();
+        Coprocessor?.Reset();
         Cpu.IrqLine = false;
         Board?.Reset();
         Cpu.Reset();
@@ -365,7 +376,9 @@ public sealed partial class Snes : ICpuBus
             if (a < 0x6000) return Board != null ? Board.ReadLow(addr, _mdr) : _mdr;
         }
         else if ((bank & 0xFE) == 0x7E) return _wram[(int)(addr & 0x1FFFF)];
-        return Board != null ? Board.Read(addr, _mdr) : Cart!.Read(addr, _mdr);
+        if (Board != null) return Board.Read(addr, _mdr);
+        if (Coprocessor != null && Cart!.KindAt(addr) == SnesCartridge.PageChip) return Coprocessor.Read(Cart.ChipRegisterAt(addr), _mdr);
+        return Cart!.Read(addr, _mdr);
     }
 
     void WriteBus(uint addr, byte v)
@@ -382,8 +395,9 @@ public sealed partial class Snes : ICpuBus
             if (a < 0x6000) { Board?.WriteLow(addr, v); return; }
         }
         else if ((bank & 0xFE) == 0x7E) { _wram[(int)(addr & 0x1FFFF)] = v; return; }
-        if (Board != null) Board.Write(addr, v);
-        else Cart!.Write(addr, v);
+        if (Board != null) { Board.Write(addr, v); return; }
+        if (Coprocessor != null && Cart!.KindAt(addr) == SnesCartridge.PageChip) { Coprocessor.Write(Cart.ChipRegisterAt(addr), v); return; }
+        Cart!.Write(addr, v);
     }
 
     /// <summary>Diagnostics: called for every access to the sound ports (register, value, write) when set.</summary>

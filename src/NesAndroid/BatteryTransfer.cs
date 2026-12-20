@@ -6,7 +6,7 @@ namespace NesAndroid;
 /// <summary>Battery save import / export through the Storage Access Framework (single .sav or a .zip of all saves).</summary>
 public static class BatteryTransfer
 {
-    public const int ReqExportOne = 71, ReqImportOne = 72, ReqExportAll = 73, ReqImportAll = 74;
+    public const int ReqExportOne = 76, ReqImportOne = 77, ReqExportAll = 78, ReqImportAll = 79; // apart from MainActivity's own request codes (72-75: NSF export, Lua)
     const int MaxEntry = 4 * 1024 * 1024;
 
     public static void Start(Activity a, EmulatorHost host, int req)

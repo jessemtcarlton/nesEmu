@@ -22,6 +22,8 @@ using NesCore;
 //   NesTest pal60test [palRom] [ntscRom] [--seconds N]             ("Run 50 Hz games at 60 Hz": rates, lock, identity, audio)
 //   NesTest slowdowntest [romDir] [--frames N]                    ("Reduce slowdown": identity when off, lag frames, audio, blocking)
 //   NesTest gbtest [--root <dir with testroms/>] [--only <text>] [--verbose]   (Game Boy core: test ROMs in testroms/gb, states, determinism)
+//   NesTest gbboot [build | shot <dir>] [--verbose] [--original <dmg.bin> <cgb.bin>]   (built-in Game Boy boot programs, GbBootTest.cs)
+//   NesTest sneschips [sweep <dir> <outdir> [--seconds S]]   (Super NES enhancement-chip replacements, SnesChipTest.cs)
 //   NesTest gbframes <rom> [frames] [--model dmg|cgb]; gbshot <rom> <frames> <out.png>   (Game Boy speed, screenshot)
 //   NesTest gbsensortest [--verbose]; gbsensorshot <rom|zip> <script> <outdir> [--model dmg|cgb] [--picture png]   (Game Boy Camera / MBC7 tilt, GbSensorTest.cs)
 //   NesTest scoreboard [--root <dir with testroms/>] [--mesen <Mesen.exe>] [--out md]   (docs/accuracy/scoreboard.md, see Scoreboard.cs)
@@ -32,6 +34,12 @@ using NesCore;
 //   NesTest vbtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n] [--jobs n]; vbshot <rom|zip> <frames> <out.png> [--mode anaglyph|left|sbs|cross]   (Virtual Boy core)
 //   NesTest pmtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n] [--jobs n]   (Pokémon Mini core)
 //   NesTest gwtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n]   (Game & Watch core)
+//   NesTest ym2612test   (Mega Drive FM chip alone: pitch, scale, DAC, timers, busy, release, spam, state, speed)
+//   NesTest m68ktest [--root <dir with testroms/>] [--only <file>] [--max N] [--jobs N] [--show N] [--verbose]   (68000: SingleStepTests 680x0 JSON)
+//   NesTest marstest <rom> [--frames N] [--trace] [--shot <png>] [--input]   (one 32X game: SH-2 / 68000 state, timing, MarsTest.cs)
+//   NesTest marsboot [build]   (the built-in 32X boot programs: committed bytes = assembled sources, MarsBootTest.cs)
+//   NesTest sh2test [--root <dir with testroms/>] [--only <file>|extra] [--max N] [--show N] [--bench]   (SH-2: SH-4 single-step data + hand-written, Sh2Test.cs)
+//   NesTest mdtest [--part units|roms|state|audio] [--sets <ROM-set root>] [--shots dir]; mdshot <rom|zip> <frames> <out.png>; mdbench <rom|zip>... [--frames N]   (Mega Drive core)
 //   NesTest smstest [--root <dir with testroms/>] [--part roms|state] [--shots dir]; smsshot <rom|zip> <frames> <out.png> [--model sg|sms|gg]   (Sega 8-bit core)
 //   NesTest familybasictest [--part unit|real] [--cart <rom|zip>] [--tape <wav|zip>] [--seconds n] [--shots dir]   (Family BASIC keyboard and Data Recorder)
 //   NesTest coretest                                               (system-neutral services on a non-NES test core, CoreTest.cs)
@@ -120,6 +128,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "shaders" => ShaderDump.Run(args),
     "runaheadtest" => RunAheadTest.Run(args),
     "coretest" => CoreTest.Run(args),
+    "plugintest" => CoreTest.RunPlugins(args),
     "videotest" => VideoTest.Run(args),
     "gamerig" => GameRig.Run(args),
     "slowdowntest" => SlowdownTest.Run(args),
@@ -132,6 +141,8 @@ return args.Length == 0 ? Usage() : args[0] switch
     "nsftest" => NsfTest.Run(args),
     "nsfprobe" => NsfTest.Probe(args),
     "gbtest" => GbTest.Run(args),
+    "gbboot" => GbBootTest.Run(args),
+    "sneschips" => SnesChipTest.Run(args),
     "gbframes" => GbTest.Frames(args),
     "gbshot" => GbTest.Shot(args),
     "gbsensortest" => GbSensorTest.Run(args),
@@ -140,6 +151,14 @@ return args.Length == 0 ? Usage() : args[0] switch
     "addontest" => SnesAddOnTest.Run(args),
     "gbatest" => GbaTest.Run(args),
     "z80test" => Z80Test.Run(args),
+    "ym2612test" => Ym2612Test.Run(args),
+    "m68ktest" => M68kTest.Run(args),
+    "sh2test" => Sh2Test.Run(args),
+    "marsboot" => MarsBootTest.Run(args),
+    "marstest" => MarsTest.Run(args),
+    "mdtest" => MdTest.Run(args),
+    "mdshot" => MdTest.Shot(args),
+    "mdbench" => MdTest.Bench(args),
     "smstest" => SmsTest.Run(args),
     "smsshot" => SmsTest.Shot(args),
     "vbtest" => VbTest.Run(args),

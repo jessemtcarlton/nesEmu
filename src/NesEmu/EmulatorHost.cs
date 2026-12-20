@@ -88,7 +88,7 @@ public sealed partial class EmulatorHost : IDisposable
         {
             // WASAPI runs at the device mix rate: emulate at that rate so nothing resamples
             Nes.Apu.SampleRate = _audio.SampleRate;
-            Gb.SampleRate = Snes.SampleRate = Gba.SampleRate = Sms.SampleRate = Vb.SampleRate = Pm.SampleRate = Gw.SampleRate = _audio.SampleRate;
+            Gb.SampleRate = Snes.SampleRate = Gba.SampleRate = Sms.SampleRate = Md.SampleRate = Vb.SampleRate = Pm.SampleRate = Gw.SampleRate = _audio.SampleRate;
             _speedAudio = new SpeedAudio(_audio.SampleRate) { PitchCorrect = _speedAudio.PitchCorrect };
         }
         Debug.WriteLine("Audio: " + (_audio?.Info ?? "none"));
@@ -173,6 +173,7 @@ public sealed partial class EmulatorHost : IDisposable
     public void LoadRom(string path, string? patchPath = null, ConsoleSystem? asSystem = null)
     {
         var system = asSystem ?? RomFiles.Detect(path);
+        if (Platforms.Find(system) is { IsBuiltIn: false } plugin) { LoadPluginGame(plugin, path, patchPath); return; } // EmulatorHost.Plugins.cs
         if (system != ConsoleSystem.Nes) { LoadCartridgeGame(system, path, patchPath); return; } // EmulatorHost.System.cs
         Cartridge cart;
         lock (EmuLock)
@@ -271,14 +272,14 @@ public sealed partial class EmulatorHost : IDisposable
             if (np != null)
             {
                 // netplay: predicts / rolls back as needed (takes the emulation lock itself); stalls when too far ahead of the others
-                _input.Apply(Sampler, Nes.InputConfig, MouseButton, _core.System);
+                _input.Apply(Sampler, Nes.InputConfig, MouseButton, ConsoleSystems.InputFamily(_core.System));
                 var st = np.BeginFrame(ForCore(Sampler.Sample()), out netInput);
                 if (st == NetStep.Closed) { DisconnectNetplay(); continue; }
                 if (st == NetStep.Stall) { _audio?.Pump(); next = sw.ElapsedTicks; continue; }
             }
             try
             {
-                _input.Apply(Sampler, Nes.InputConfig, MouseButton, _core.System);
+                _input.Apply(Sampler, Nes.InputConfig, MouseButton, ConsoleSystems.InputFamily(_core.System));
                 _input.ApplyVs(Nes.Vs);
                 lock (EmuLock)
                 {
@@ -321,6 +322,11 @@ public sealed partial class EmulatorHost : IDisposable
                         }
                     }
                 }
+            }
+            catch (PluginFaultException ex)
+            {
+                StopFaultedPlugin(ex.Message); // a plugin platform failed: its game stops, the app carries on (EmulatorHost.Plugins.cs)
+                continue;
             }
             catch (Exception ex)
             {
@@ -410,7 +416,7 @@ public sealed partial class EmulatorHost : IDisposable
         StopPresentThread();
         DisconnectNetplay();
         lock (EmuLock) { StopMovieLocked(); SaveBattery(); AttachHdPackLocked(null); }
-        if (stopped) StopPmRumble();
+        if (stopped) { StopPmRumble(); DisposePluginCores(); }
         if (stopped) _audio?.Dispose();
         if (_timerPeriod) { _timerPeriod = false; _ = timeEndPeriod(1); }
     }

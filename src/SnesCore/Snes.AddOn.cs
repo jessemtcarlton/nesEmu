@@ -64,6 +64,7 @@ public sealed partial class Snes : IBiosCore
         }
         Cart = cart;
         Board = board;
+        Coprocessor = null;
         _activeBios = board is SufamiTurboBoard st ? st.BiosId : ((SatellaviewBoard)board).BiosId;
         Cpu.WdmHook = a => Board?.Trap(this, a);
         _sram = cart.Sram;

@@ -24,7 +24,7 @@
   <ItemGroup><EmbeddedResource Include="BeamRacer.ico" LogicalName="BeamRacer.ico" /></ItemGroup>
   <!-- the theme's fonts (SIL OFL 1.1, see THIRD-PARTY-NOTICES.txt), shared with the Android app; loaded by Theme.Font -->
   <ItemGroup><EmbeddedResource Include="..\NesCore\Branding\Fonts\*.ttf" LogicalName="BeamRacer.Fonts.%(Filename)%(Extension)" /></ItemGroup>
-  <ItemGroup><ProjectReference Include="..\NesCore\NesCore.csproj" /><ProjectReference Include="..\GbCore\GbCore.csproj" /><ProjectReference Include="..\SnesCore\SnesCore.csproj" /><ProjectReference Include="..\GbaCore\GbaCore.csproj" /><ProjectReference Include="..\Z80Core\Z80Core.csproj" /><ProjectReference Include="..\SmsCore\SmsCore.csproj" /><ProjectReference Include="..\VbCore\VbCore.csproj" /><ProjectReference Include="..\PmCore\PmCore.csproj" /><ProjectReference Include="..\GwCore\GwCore.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="..\NesCore\NesCore.csproj" /><ProjectReference Include="..\GbCore\GbCore.csproj" /><ProjectReference Include="..\SnesCore\SnesCore.csproj" /><ProjectReference Include="..\GbaCore\GbaCore.csproj" /><ProjectReference Include="..\Z80Core\Z80Core.csproj" /><ProjectReference Include="..\SmsCore\SmsCore.csproj" /><ProjectReference Include="..\M68kCore\M68kCore.csproj" /><ProjectReference Include="..\MdCore\MdCore.csproj" /><ProjectReference Include="..\Sh2Core\Sh2Core.csproj" /><ProjectReference Include="..\VbCore\VbCore.csproj" /><ProjectReference Include="..\PmCore\PmCore.csproj" /><ProjectReference Include="..\GwCore\GwCore.csproj" /></ItemGroup>
   <ItemGroup>
     <PackageReference Include="Vortice.D3DCompiler" Version="3.8.3" />
     <PackageReference Include="Vortice.Direct3D11" Version="3.8.3" />

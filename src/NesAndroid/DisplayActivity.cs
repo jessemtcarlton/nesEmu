@@ -88,7 +88,9 @@ public class DisplayActivity : Activity
         AddHeader(list, "TV frame (with any filter)");
         AddChoice(list, new[] { "None", "70s wood", "80s silver" }, () => (int)_o.TvFrame, i => _o.TvFrame = (TvFrameStyle)i);
         AddChoice(list, new[] { "90s black", "Arcade" }, () => (int)_o.TvFrame - 3, i => _o.TvFrame = (TvFrameStyle)(i + 3));
-        AddChoice(list, new[] { "Brick handheld", "Pocket", "Wide", "Tiny" }, () => (int)_o.TvFrame - 5, i => _o.TvFrame = (TvFrameStyle)(i + 5));
+        AddChoice(list, new[] { "Brick handheld", "Pocket", "Wide", "Tiny" }, // the tiny handheld comes after PlatformFrame in the enum
+            () => _o.TvFrame == TvFrameStyle.HandheldTiny ? 3 : (int)_o.TvFrame - 5,
+            i => _o.TvFrame = i == 3 ? TvFrameStyle.HandheldTiny : (TvFrameStyle)(i + 5));
         var glass = UiUtil.Btn(this, "");
         glass.Click += (_, _) => { _o.TvGlass = !_o.TvGlass; Changed(); };
         _refresh.Add(() => glass.Text = "Frame: glass over the picture (reflections, LCD grid): " + (_o.TvGlass ? "ON" : "off (pure pixels)"));

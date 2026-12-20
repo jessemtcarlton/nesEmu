@@ -9,8 +9,10 @@ public enum FilterMode { Nearest = 0, Smooth = 1, Scanlines = 2, Crt = 3, Ntsc =
 /// <summary>
 /// Retro TV set (or handheld console) drawn around the picture, with any filter (see <see cref="TvFrame"/>). The handhelds
 /// (5..7) are our own designs that evoke the portable consoles of the late 80s to early 2000s; see TvFrame.Handheld.cs.
+/// <see cref="PlatformFrame"/> is a plugin platform's own frame (TvFrame.Platform.cs): picked by <see cref="SystemFrames.For"/>, never a
+/// setting.
 /// </summary>
-public enum TvFrameStyle { None = 0, WoodConsole = 1, SilverPortable = 2, BlackTv = 3, Arcade = 4, HandheldBrick = 5, HandheldPocket = 6, HandheldWide = 7, HandheldTiny = 8 }
+public enum TvFrameStyle { None = 0, WoodConsole = 1, SilverPortable = 2, BlackTv = 3, Arcade = 4, HandheldBrick = 5, HandheldPocket = 6, HandheldWide = 7, PlatformFrame = 8, HandheldTiny = 9 }
 /// <summary>
 /// The frame around a handheld system's game (Game Boy, Color, Advance, Pokémon Mini): Auto is the handheld that matches the system
 /// (<see cref="SystemFrames.For"/>), SameAsTv follows <see cref="DisplayOptions.TvFrame"/> as a home console does.
@@ -100,7 +102,7 @@ public sealed class DisplayOptions
     public bool NesSource => SourceWidth == Ppu.Width && SourceHeight == Ppu.Height && SourceStretch == 1;
     /// <summary>Console pixels per front-buffer pixel across (not a setting: <see cref="ForSystem"/> sets it). 1, except for a
     /// picture wider than the 256-pixel front buffer (the Virtual Boy's 384 or 768): it is squeezed into it
-    /// (<see cref="FrontFrame.CopyWide"/>) and drawn this much wider again (<see cref="DisplayGeometry.PixelAspect"/>).</summary>
+    /// (<see cref="FrontFrame.SqueezeWide"/>) and drawn this much wider again (<see cref="DisplayGeometry.PixelAspect"/>).</summary>
     [System.Text.Json.Serialization.JsonIgnore] public double SourceStretch { get; set; } = 1;
 
     /// <summary>
@@ -176,7 +178,7 @@ public sealed class DisplayOptions
             case Systems.ConsoleSystem.GameAndWatch:
             {
                 // 384x224 (one eye, square pixels) or 768x224 (both eyes side by side), the Game & Watch's 288x152 segment grid:
-                // squeezed into the 256-pixel front buffer (FrontFrame.CopyWide) and drawn wide again; the host shows the exact
+                // squeezed into the 256-pixel front buffer (FrontFrame.SqueezeWide) and drawn wide again; the host shows the exact
                 // pixels from its 3x HD picture. The Virtual Boy is a tabletop console: the TV frame setting applies; the Game &
                 // Watch a handheld without a frame of its own (SystemFrames). No crop, no NTSC filter (that decodes NES palette
                 // indices).
@@ -191,7 +193,11 @@ public sealed class DisplayOptions
                 return o;
             }
             case Systems.ConsoleSystem.SuperNes:
+            case Systems.ConsoleSystem.MegaDrive:
+            case Systems.ConsoleSystem.Sega32X:
             {
+                // the Mega Drive's 320-pixel lines are shown as 256 front pixels (FrontFrame.CopyNarrow; the same width on a
+                // TV as its 256-pixel mode), so both keep the user's aspect choice; the sharp picture is the HD one
                 var o = Clone();
                 o.System = system;
                 o.SourceWidth = Ppu.Width;
@@ -202,12 +208,41 @@ public sealed class DisplayOptions
                 return o;
             }
             default:
+                if (Platforms.Find(system)?.Info?.Display is { } plugin) return ForPlugin(plugin, system, width, height);
                 // the frame follows the system (SystemFrames.For): the Game Boy family gets its handheld, never a 4:3 TV's glass
                 // unless the user picked "Same as the TV frame"
                 return ForSource(width, height, system);
         }
     }
 
+
+    /// <summary>
+    /// A plugin platform's picture (docs/PLUGINS.md, Display): a picture wider than 256 or taller than 240 is shown as the Super NES's
+    /// and the Mega Drive's are (256 front pixels across, double-resolution lines halved; the sharp picture through the HD path) with
+    /// the user's aspect choice; a smaller one with square pixels, or with the aspect choice for <see cref="BeamRacer.Sdk.PixelShape.Television"/>.
+    /// Never the NES's crop or composite filter; no scanlines or CRT on a platform that says its picture is not for a tube.
+    /// </summary>
+    DisplayOptions ForPlugin(BeamRacer.Sdk.DisplayInfo d, Systems.ConsoleSystem system, int width, int height)
+    {
+        var o = Clone();
+        o.System = system;
+        o.CropTop = o.CropBottom = o.CropLeft = o.CropRight = 0;
+        if (width > Ppu.Width || height > Ppu.Height)
+        {
+            o.SourceWidth = Ppu.Width;
+            o.SourceHeight = Math.Clamp(height > Ppu.Height ? height / 2 : height, 1, Ppu.Height);
+        }
+        else
+        {
+            o.SourceWidth = Math.Clamp(width, 1, Ppu.Width);
+            o.SourceHeight = Math.Clamp(height, 1, Ppu.Height);
+            if (d.Pixels == BeamRacer.Sdk.PixelShape.Square) o.Aspect = AspectMode.Square;
+        }
+        if (o.Filter == FilterMode.Ntsc) o.Filter = d.CrtFilters ? FilterMode.SharpBilinear : FilterMode.Nearest;
+        if (!d.CrtFilters && o.Filter is FilterMode.Scanlines or FilterMode.Crt) o.Filter = FilterMode.Nearest;
+        if (LcdReplacesFilter(o)) o.Filter = FilterMode.Nearest;
+        return o;
+    }
     public DisplayOptions Clone() => (DisplayOptions)MemberwiseClone();
 
     /// <summary>Clamps every field into its valid range (call after deserializing).</summary>
@@ -215,7 +250,7 @@ public sealed class DisplayOptions
     {
         Aspect = Enum.IsDefined(Aspect) ? Aspect : AspectMode.Square;
         Filter = Enum.IsDefined(Filter) ? Filter : FilterMode.Nearest;
-        TvFrame = Enum.IsDefined(TvFrame) ? TvFrame : TvFrameStyle.None;
+        TvFrame = Enum.IsDefined(TvFrame) && TvFrame != TvFrameStyle.PlatformFrame ? TvFrame : TvFrameStyle.None;
         HandheldFrame = Enum.IsDefined(HandheldFrame) ? HandheldFrame : HandheldFrameChoice.Auto;
         HandheldShell = Enum.IsDefined(HandheldShell) ? HandheldShell : HandheldShell.Indigo;
         CrtMaskType = Enum.IsDefined(CrtMaskType) ? CrtMaskType : CrtMaskChoice.Auto;

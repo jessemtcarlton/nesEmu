@@ -217,6 +217,9 @@ public sealed class InputSettings
 
     static readonly GameAction[] NesRows = [GameAction.Up, GameAction.Down, GameAction.Left, GameAction.Right, GameAction.A, GameAction.B, GameAction.Select, GameAction.Start, GameAction.TurboA, GameAction.TurboB];
     static readonly GameAction[] SnesRows = [GameAction.Up, GameAction.Down, GameAction.Left, GameAction.Right, GameAction.SnesA, GameAction.SnesB, GameAction.SnesX, GameAction.SnesY, GameAction.L, GameAction.R, GameAction.Select, GameAction.Start];
+    // the Mega Drive reads the Super NES buttons: its A / B / C on the Super NES's Y / B / A (the bottom row of a modern pad),
+    // X / Y / Z on L / X / R, Mode on Select
+    static readonly GameAction[] MdRows = [GameAction.Up, GameAction.Down, GameAction.Left, GameAction.Right, GameAction.SnesY, GameAction.SnesB, GameAction.SnesA, GameAction.L, GameAction.SnesX, GameAction.R, GameAction.Start, GameAction.Select];
     static readonly GameAction[] GbaRows = [GameAction.Up, GameAction.Down, GameAction.Left, GameAction.Right, GameAction.A, GameAction.B, GameAction.L, GameAction.R, GameAction.Select, GameAction.Start];
     static readonly GameAction[] VbRows = [GameAction.Up, GameAction.Down, GameAction.Left, GameAction.Right,
         GameAction.VbRightUp, GameAction.VbRightDown, GameAction.VbRightLeft, GameAction.VbRightRight,
@@ -235,6 +238,7 @@ public sealed class InputSettings
         ConsoleSystem.GameBoyAdvance => GbaRows,
         ConsoleSystem.VirtualBoy => VbRows,
         ConsoleSystem.PokemonMini => PmRows,
+        ConsoleSystem.MegaDrive => MdRows,
         _ => NesRows,
     };
 
@@ -275,6 +279,17 @@ public sealed class InputSettings
                 case (int)GameAction.TurboA: return "Turbo Action";
                 case (int)GameAction.TurboB: return "Alarm";
             }
+        if (system == ConsoleSystem.MegaDrive)
+            switch (a)
+            {
+                case (int)GameAction.SnesY: return "A";
+                case (int)GameAction.SnesB: return "B";
+                case (int)GameAction.SnesA: return "C";
+                case (int)GameAction.L: return "X";
+                case (int)GameAction.SnesX: return "Y";
+                case (int)GameAction.R: return "Z";
+                case (int)GameAction.Select: return "Mode";
+            }
         if (RomFiles.IsSega8(system))
         {
             string start = system == ConsoleSystem.GameGear ? "Start" : "Pause";
@@ -292,17 +307,17 @@ public sealed class InputSettings
     }
 
     /// <summary>Consoles reading a button (bit 0 the NES and Game Boy (and the consoles that read the NES pad: the Sega 8-bit ones,
-    /// the Pokémon Mini, whose shake counts with them), 1 the Super NES, 2 the GBA, 3 the Virtual Boy).</summary>
+    /// the Pokémon Mini, whose shake counts with them), 1 the Super NES, 2 the GBA, 3 the Mega Drive, 4 the Virtual Boy).</summary>
     static int ConsolesOf(int a) => a switch
     {
         (int)GameAction.A or (int)GameAction.B => 1 | 4,
         (int)GameAction.TurboA or (int)GameAction.TurboB => 1,
-        (int)GameAction.SnesA or (int)GameAction.SnesB => 2 | 8,
-        (int)GameAction.SnesX or (int)GameAction.SnesY => 2,
-        (int)GameAction.L or (int)GameAction.R => 2 | 4 | 8,
-        >= (int)GameAction.VbRightUp and <= (int)GameAction.VbRightRight => 8,
+        (int)GameAction.SnesA or (int)GameAction.SnesB => 2 | 8 | 16,
+        (int)GameAction.SnesX or (int)GameAction.SnesY => 2 | 8,
+        (int)GameAction.L or (int)GameAction.R => 2 | 4 | 8 | 16,
+        >= (int)GameAction.VbRightUp and <= (int)GameAction.VbRightRight => 16,
         (int)GameAction.PmShake => 1,
-        _ => 15,
+        _ => 31,
     };
 
     /// <summary>Some console reads both buttons (one input on both is a conflict; on two consoles' buttons it is not).</summary>
@@ -511,6 +526,13 @@ public sealed class InputSettings
             (int)GameAction.SnesB => 1 << 0, (int)GameAction.SnesY => 1 << 1, (int)GameAction.Select => 1 << 2, (int)GameAction.Start => 1 << 3,
             (int)GameAction.Up => 1 << 4, (int)GameAction.Down => 1 << 5, (int)GameAction.Left => 1 << 6, (int)GameAction.Right => 1 << 7,
             (int)GameAction.SnesA => 1 << 8, (int)GameAction.SnesX => 1 << 9, (int)GameAction.L => 1 << 10, (int)GameAction.R => 1 << 11,
+            _ => 0,
+        },
+        ConsoleSystem.MegaDrive => a switch
+        {
+            (int)GameAction.Up => 1, (int)GameAction.Down => 2, (int)GameAction.Left => 4, (int)GameAction.Right => 8,
+            (int)GameAction.SnesY => 0x10, (int)GameAction.SnesB => 0x20, (int)GameAction.SnesA => 0x40, (int)GameAction.Start => 0x80,
+            (int)GameAction.L => 0x100, (int)GameAction.SnesX => 0x200, (int)GameAction.R => 0x400, (int)GameAction.Select => 0x800,
             _ => 0,
         },
         ConsoleSystem.GameBoyAdvance => a switch
@@ -1093,7 +1115,7 @@ public sealed class InputRouter
                     m[p] |= Bits(b, sys);
                 }
         }
-        if (sys is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.VirtualBoy)
+        if (sys is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X or ConsoleSystem.VirtualBoy)
         {
             // the console's own pad bits (12 / 10 / 14 of them); no turbo buttons
             o.P1 = m[0]; o.P2 = m[1]; o.P3 = m[2]; o.P4 = m[3];

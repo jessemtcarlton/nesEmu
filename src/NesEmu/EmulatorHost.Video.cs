@@ -115,8 +115,10 @@ public sealed partial class EmulatorHost
     {
         ArgumentNullException.ThrowIfNull(movie);
         IConsoleCore core = MakeRenderCore(movie);
+        using var owned = core as PluginConsoleCore; // a plugin platform's copy is the render's own (the built-in cores hold nothing to free)
         var (w, h) = (core.FrameWidth, core.FrameHeight);
-        if (core.System == ConsoleSystem.SuperNes) (w, h) = (Ppu.Width, h > Ppu.Height ? h / 2 : h); // hi-res frames are halved
+        if (core.System is ConsoleSystem.SuperNes or ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X || (core is PluginConsoleCore && (w > Ppu.Width || h > Ppu.Height)))
+            (w, h) = (Ppu.Width, h > Ppu.Height ? h / 2 : h); // hi-res / 320-wide frames: at 256
         var rec = new VideoRecorder(new MfVideoWriter(path), options, display, VideoTiming.ExactFrameRate(core), core.SampleRate, w, h)
             { System = core.System, AudioChannels = core.AudioChannels };
         rec.Start();
@@ -146,7 +148,8 @@ public sealed partial class EmulatorHost
         ConsoleSystem running;
         GbModel model;
         byte[]? image, gbaBios, pmBios;
-        bool spriteLimit, oam, snesPal, smsPal, smsJapan, smsFm;
+        bool spriteLimit, oam, snesPal, smsPal, smsJapan, smsFm, mdSix;
+        MdCore.MdRegion mdRegion;
         VbCore.VbDisplayMode vbMode;
         lock (EmuLock)
         {
@@ -156,6 +159,7 @@ public sealed partial class EmulatorHost
             spriteLimit = Nes.Ppu.RemoveSpriteLimit; oam = Nes.Ppu.EmulateOamCorruption; snesPal = Snes.IsPal;
             smsPal = Sms.Pal; smsJapan = Sms.Japanese; smsFm = Sms.FmUnit;
             vbMode = Vb.DisplayMode;
+            mdRegion = Md.Japanese ? MdCore.MdRegion.Japan : Md.Pal ? MdCore.MdRegion.Europe : MdCore.MdRegion.Usa; mdSix = Md.SixButton[0];
         }
         static ConsoleSystem Family(ConsoleSystem s) => RomFiles.IsGameBoy(s) ? ConsoleSystem.GameBoy : s;
         if (Family(running) != Family(movie.System))
@@ -163,6 +167,7 @@ public sealed partial class EmulatorHost
         if (running != ConsoleSystem.Nes)
         {
             if (image == null) throw new InvalidOperationException("No game loaded");
+            if (Platforms.Find(running) is { IsBuiltIn: false } plugin) return MakePluginRenderCore(plugin, image, rom ?? EphemeralName ?? "game");
             switch (running)
             {
                 case ConsoleSystem.SuperNes:
@@ -194,6 +199,13 @@ public sealed partial class EmulatorHost
                     var gw = new GwCore.Gw { SampleRate = 48000 };
                     gw.Load(image);
                     return gw;
+                case ConsoleSystem.MegaDrive:
+                case ConsoleSystem.Sega32X:
+                    // a 32X game runs on the running game's boot ROMs (they are not in the state)
+                    var md = new MdCore.Md { SampleRate = 48000, RegionOverride = mdRegion, MarsBiosOverride = Md.Mars?.Bios };
+                    md.Load(image, running == ConsoleSystem.Sega32X ? "game.32x" : null);
+                    md.SixButton[0] = md.SixButton[1] = mdSix;
+                    return md;
             }
             var g = new GameBoy { RequestedModel = model, SampleRate = 48000 };
             g.DmgPalette = Gb.DmgPalette;

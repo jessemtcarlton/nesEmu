@@ -15,7 +15,7 @@ namespace NesCore.Systems;
 public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
 {
     /// <summary>Bytes of an entry looked at: the Game Boy header ends at 0x014F.</summary>
-    const int HeadBytes = 0x150;
+    static int HeadBytes => Math.Max(0x150, Platforms.ProbeBytesNeeded); // plugin platforms may ask for more (Platforms.MaxProbeBytes)
     /// <summary>Compressed bytes read to inflate <see cref="HeadBytes"/> (a stored or deflated header is far smaller).</summary>
     const int MaxCompressedHead = 8 << 10;
     /// <summary>Entries looked at before giving up, and the largest entry skipped to reach the next one.</summary>
@@ -44,7 +44,7 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
     /// a zip is not listed.</summary>
     static RomProbe ByName(string name) =>
         RomFiles.SystemOfName(name) is { } s ? new(s, -1) : RomFiles.InGameAndWatchFolder(name) ? new(ConsoleSystem.GameAndWatch, -1)
-        : IsArchiveName(name) || name.EndsWith(".bin", StringComparison.OrdinalIgnoreCase) ? NotAGame : new(ConsoleSystem.Nes, -1);
+        : IsArchiveName(name) || RomFiles.IsBinName(name) ? NotAGame : new(ConsoleSystem.Nes, -1);
 
     /// <summary>Probes an open stream positioned at the start of the file; <paramref name="fileName"/> gives the extension (a path
     /// also its folders), <paramref name="size"/> the file's size when the stream cannot say it (-1: unknown). Reads only from the
@@ -88,11 +88,13 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
         if (head.Length >= 0x144 && head[0x104] == 0xCE && head[0x105] == 0xED && head[0x106] == 0x66 && head[0x107] == 0x66)
             return new((head[0x143] & 0x80) != 0 ? ConsoleSystem.GameBoyColor : ConsoleSystem.GameBoy, -1);
         if (byName != null) return new(byName, -1);
+        // Mega Drive: "SEGA" at 100h (a .bin is one only by this)
+        if (RomFiles.IsMegaDriveContent(head, head.Length)) return new(RomFiles.Is32XContent(head) ? ConsoleSystem.Sega32X : ConsoleSystem.MegaDrive, -1);
         if (StartsWith(head, "FDS\x1A"u8) || StartsWith(head, "\x01*NINTENDO-HVC*"u8) || StartsWith(head, "NESM\x1A"u8)
             || StartsWith(head, "NSFE"u8) || StartsWith(head, "UNIF"u8))
             return new(ConsoleSystem.Nes, -1);
         if (RomFiles.IsGameAndWatchProgram(head, size)) return new(ConsoleSystem.GameAndWatch, -1);
-        return new(null, -1);
+        return Platforms.Probe(head, name, size) is { } plugin ? new(plugin, -1) : new(null, -1);
     }
 
     static bool StartsWith(ReadOnlySpan<byte> s, ReadOnlySpan<byte> magic) => s.Length >= magic.Length && s[..magic.Length].SequenceEqual(magic);

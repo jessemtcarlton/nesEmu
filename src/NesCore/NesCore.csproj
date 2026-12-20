@@ -27,6 +27,8 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="MoonSharp" Version="2.0.0" />
+    <!-- the platform plugin contract (docs/PLUGINS.md): the registry and the adapter for plugin cores live here -->
+    <ProjectReference Include="..\BeamRacer.Sdk\BeamRacer.Sdk.csproj" />
     <!-- Ogg Vorbis decoder for HD pack audio replacement (MIT, https://github.com/NVorbis/NVorbis) -->
     <PackageReference Include="NVorbis" Version="0.10.5" />
   </ItemGroup>

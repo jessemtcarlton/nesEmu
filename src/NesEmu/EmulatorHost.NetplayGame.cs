@@ -55,6 +55,11 @@ public sealed partial class EmulatorHost
         string? eph = load.Ephemeral
             ? (o.Title.Length > 0 ? o.Title : Path.GetFileNameWithoutExtension(o.FileName)) + (load.Received ? " (from the netplay host)" : " (patched for this session)")
             : again ? EphemeralName : null;
+        if (Platforms.Find(o.System) is { IsBuiltIn: false } plugin)
+        {
+            InstallPlugin(plugin, load.Image, o.FileName, path, patchPath, eph, null); // settings marked per game and the BIOS must match the host's (docs/PLUGINS.md)
+            return _core;
+        }
         if (RomFiles.IsGameBoy(o.System))
         {
             // the host's hardware (Color or not), no boot ROM: the start state comes from the host anyway
@@ -92,6 +97,11 @@ public sealed partial class EmulatorHost
         {
             InstallGw(load.Image, path, patchPath, eph, null);
             return Gw;
+        }
+        if (RomFiles.IsMegaDriveFamily(o.System))
+        {
+            InstallMd(load.Image, o.FileName, path, patchPath, eph, null); // the region and the pads come with the host's state
+            return Md;
         }
         Cartridge cart;
         // a bare file name: no patch is looked for next to it, and file-name rules (the PAL tag) read the host's name

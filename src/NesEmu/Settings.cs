@@ -95,10 +95,13 @@ public sealed class Settings
     public string ConsoleRegion { get; set; } = "auto";
     /// <summary>Game Boy model (Emulation &gt; Game Boy): "auto" (the Color for games that support it), "dmg" or "cgb".</summary>
     public string GameBoyModel { get; set; } = "auto";
-    /// <summary>Optional boot ROM images (the Nintendo logo intro) for the Game Boy and the Game Boy Color; empty = start the
-    /// game directly, as after the boot ROM.</summary>
+    /// <summary>Optional original boot ROM images for the Game Boy and the Game Boy Color; empty = <see cref="GameBoyBootIntro"/>
+    /// decides.</summary>
     public string GameBoyBootRom { get; set; } = "";
     public string GameBoyColorBootRom { get; set; } = "";
+    /// <summary>Without an original boot ROM: true = run BeamRacer's own boot program (a short intro, GbCore.GbBootRoms), false =
+    /// start the game directly in the state the boot program leaves.</summary>
+    public bool GameBoyBootIntro { get; set; }
     /// <summary>Super NES video standard (Emulation &gt; Super NES): "auto" (the cartridge's country), "ntsc" or "pal".</summary>
     public string SnesRegion { get; set; } = "auto";
     /// <summary>Which BIOS Game Boy Advance games run on (GbaCore.GbaBiosMode): 0 = the user's gba_bios.bin if found, else the
@@ -109,6 +112,9 @@ public sealed class Settings
     public int SnesAddOnBios { get; set; }
     /// <summary>The Sufami Turbo game in slot B (a file path; empty = the slot is empty).</summary>
     public string SufamiSlotB { get; set; } = "";
+    /// <summary>Which boot ROMs 32X games run on (MdCore.MarsBiosMode): 0 = the user's three files if found, else the built-in
+    /// ones; 1 = always the built-in ones; 2 = the user's only.</summary>
+    public int MarsBios { get; set; }
     /// <summary>Video standard of SG-1000 / Master System games: "auto" (PAL for European releases by the file name), "ntsc" or
     /// "pal". The Game Gear is always 60 Hz.</summary>
     public string SmsVideo { get; set; } = "auto";
@@ -126,6 +132,14 @@ public sealed class Settings
     public int PmBios { get; set; }
     /// <summary>The Pokémon Mini's rumble motor runs player 1's controller's motors.</summary>
     public bool PmRumble { get; set; } = true;
+    /// <summary>The Mega Drive's region: "auto" (by the header and file name), "japan", "usa" or "europe" (PAL).</summary>
+    public string MdRegion { get; set; } = "auto";
+    /// <summary>Six-button pads on the Mega Drive (else three-button pads, for the few games that misread a six-button pad).</summary>
+    public bool MdSixButton { get; set; } = true;
+    /// <summary>The Mega Drive Model 1's output low-pass filter (a softer, console-like sound).</summary>
+    public bool MdLowPass { get; set; } = true;
+    /// <summary>The YM2612's "ladder effect" (the Model 1 DAC's distortion near zero, which quiet FM notes are known by).</summary>
+    public bool MdLadder { get; set; } = true;
     /// <summary>Camera and tilt cartridges (Game Boy Camera, MBC7).</summary>
     public GbSensorSettings GameBoySensors { get; set; } = new();
 
@@ -169,6 +183,10 @@ public sealed class Settings
 
     /// <summary>Game library window (folder, favourites, play history, layout), see LibraryForm.</summary>
     public LibrarySettings Library { get; set; } = new();
+    /// <summary>Plugin DLLs the user allowed, refused or switched off (docs/PLUGINS.md).</summary>
+    public PluginTrustSettings Plugins { get; set; } = new();
+    /// <summary>Plugin platforms' settings (their schemas), by platform id; per-game values too.</summary>
+    public NesCore.Systems.PluginSettings PlatformSettings { get; set; } = new();
     /// <summary>Test runs (--selftest): never write settings.json.</summary>
     [System.Text.Json.Serialization.JsonIgnore] public bool NoSave { get; set; }
 
@@ -177,6 +195,8 @@ public sealed class Settings
     public static bool Portable { get; } = File.Exists(Path.Combine(AppContext.BaseDirectory, "portable.txt"));
     /// <summary>Test runs (--selftest, --pacing) redirect all user data here so they never touch the real saves.</summary>
     public static string? TestDir { get; set; }
+    /// <summary>The folder settings.json lives in (plugins keep their data under it).</summary>
+    public static string DataFolder => Dir;
     static string Dir => TestDir ?? (Portable
         ? Path.Combine(AppContext.BaseDirectory, "UserData")
         : InstalledDir);
@@ -222,7 +242,7 @@ public sealed class Settings
         try
         {
             if (File.Exists(path))
-                { var st = JsonSerializer.Deserialize<Settings>(File.ReadAllText(path)) ?? new Settings(); st.Display ??= new(); st.Display.Normalize(); st.InputDisplay = (st.InputDisplay ?? NesCore.InputDisplayOptions.Default).Normalize(); st.Video ??= new(); st.Video.Normalize(); st.Library ??= new(); st.RecentFiles ??= new(); st.PatchedGames ??= new(); st.HdPackPaths ??= new(); return st; }
+                { var st = JsonSerializer.Deserialize<Settings>(File.ReadAllText(path)) ?? new Settings(); st.Display ??= new(); st.Display.Normalize(); st.InputDisplay = (st.InputDisplay ?? NesCore.InputDisplayOptions.Default).Normalize(); st.Video ??= new(); st.Video.Normalize(); st.Library ??= new(); st.Plugins ??= new(); st.PlatformSettings ??= new(); st.RecentFiles ??= new(); st.PatchedGames ??= new(); st.HdPackPaths ??= new(); return st; }
         }
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
         {

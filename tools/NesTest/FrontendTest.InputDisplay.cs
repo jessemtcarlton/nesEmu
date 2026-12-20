@@ -26,6 +26,7 @@ static partial class FrontendTest
         ("vb", ConsoleSystem.VirtualBoy, VbCore.VbInputLayout.Instance, 384, 224),
         ("pm", ConsoleSystem.PokemonMini, PmCore.PmInputLayout.Instance, 96, 64),
         ("gw", ConsoleSystem.GameAndWatch, GwCore.GwInputLayout.Instance, GwCore.Gw.FrameWidth, GwCore.Gw.FrameHeight),
+        ("md", ConsoleSystem.MegaDrive, MdCore.MdInputLayout.Instance, 320, 224),
     ];
 
     /// <summary>The buttons of <paramref name="names"/> the port has (the Sega pads have 1 / 2 and Pause where others have A / B).</summary>
@@ -81,6 +82,7 @@ static partial class FrontendTest
                          "A", "B", "L", "R", "Select", "Start"]),
                      (ConsoleSystem.PokemonMini, ["Up", "Down", "Left", "Right", "A", "B", "C", "Power", "Turbo A", "Turbo B", "Shake"]),
                      (ConsoleSystem.GameAndWatch, ["Up", "Down", "Left", "Right", "Action", "Time", "Game B", "Game A", "Turbo Action", "Alarm"]),
+                     (ConsoleSystem.MegaDrive, ["Up", "Down", "Left", "Right", "A", "B", "C", "X", "Y", "Z", "Start", "Mode"]),
                  })
             foreach (var (w, h, k) in new[] { (770f, 200f, 1f), (962f, 250f, 1.25f), (1540f, 400f, 2f), (600f, 200f, 1f) })
             {

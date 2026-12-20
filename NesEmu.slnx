@@ -1,13 +1,17 @@
 <Solution>
+  <Project Path="src/BeamRacer.Sdk/BeamRacer.Sdk.csproj" />
   <Project Path="src/GbCore/GbCore.csproj" />
   <Project Path="src/NesCore/NesCore.csproj" />
   <Project Path="src/NesEmu/NesEmu.csproj" />
   <Project Path="src/GbaCore/GbaCore.csproj" />
   <Project Path="src/SnesCore/SnesCore.csproj" />
   <Project Path="src/Z80Core/Z80Core.csproj" />
+  <Project Path="src/M68kCore/M68kCore.csproj" />
   <Project Path="src/SmsCore/SmsCore.csproj" />
   <Project Path="src/VbCore/VbCore.csproj" />
   <Project Path="src/PmCore/PmCore.csproj" />
   <Project Path="src/GwCore/GwCore.csproj" />
+  <Project Path="src/Sh2Core/Sh2Core.csproj" />
+  <Project Path="src/MdCore/MdCore.csproj" />
   <Project Path="tools/NesTest/NesTest.csproj" />
 </Solution>

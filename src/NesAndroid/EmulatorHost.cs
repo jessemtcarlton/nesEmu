@@ -101,7 +101,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         // Emulate straight at the device's native output rate: no resampling in the mixer, which is what keeps an
         // AudioTrack on the FAST (low-latency) path.
         (Nes.Apu.SampleRate, _burst) = NativeAudioConfig();
-        Gb.SampleRate = Snes.SampleRate = Gba.SampleRate = Sms.SampleRate = Vb.SampleRate = Pm.SampleRate = Gw.SampleRate = Nes.Apu.SampleRate;
+        Gb.SampleRate = Snes.SampleRate = Gba.SampleRate = Sms.SampleRate = Md.SampleRate = Vb.SampleRate = Pm.SampleRate = Gw.SampleRate = Nes.Apu.SampleRate;
         _speedAudio = new SpeedAudio(Nes.Apu.SampleRate) { PitchCorrect = _pitchCorrect };
         InitMovies();
         _thread = new Thread(Loop) { IsBackground = true, Name = "Emulation" };
@@ -482,11 +482,11 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     {
         var s = Sampler;
         s.FamilyKeyboard = FamilyKeyboardPlugged; // the key bytes come from the on-screen / physical keyboard (MainActivity.FamilyBasic.cs)
-        if (_core.System is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.VirtualBoy)
+        if (_core.System is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X or ConsoleSystem.VirtualBoy)
         {
-            // the core's own frame bytes (ForCore): Super NES pads 1-2 in bytes 0-1 / 2-3, the GBA's and the Virtual Boy's pad in
-            // bytes 0-1
-            int p1 = _input.Combined, p2 = SnesActive ? _input.Pad2 : 0;
+            // the core's own frame bytes (ForCore): Super NES and Mega Drive pads 1-2 in bytes 0-1 / 2-3, the GBA's and the Virtual
+            // Boy's pad in bytes 0-1
+            int p1 = _input.Combined, p2 = SnesActive || MdActive ? _input.Pad2 : 0;
             s.Pad1 = p1 & 0xFF; s.Pad2 = (p1 >> 8) & 0xFF; s.Pad3 = p2 & 0xFF; s.Pad4 = (p2 >> 8) & 0xFF;
             s.Turbo = 0; s.Mic = false; s.PowerPad = 0;
             return s.Sample();
@@ -599,6 +599,11 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                     }
                     if (present) ConvertFrame(); // frameskip: skipped frames cost neither the conversion nor the Present
                 }
+            }
+            catch (PluginFaultException ex)
+            {
+                StopFaultedPlugin(ex.Message); // a plugin platform failed: its game stops, the app carries on (EmulatorHost.Plugins.cs)
+                continue;
             }
             catch (Exception ex)
             {

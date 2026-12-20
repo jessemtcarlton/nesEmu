@@ -19,6 +19,22 @@ public sealed partial class EmulatorHost
         if (!GbaCore.GbaBiosFile.SearchDirs.Contains(DataDir)) GbaCore.GbaBiosFile.SearchDirs.Add(DataDir); // gba_bios.bin, the same way
         if (!SnesCore.SnesAddOnBios.SearchDirs.Contains(DataDir)) SnesCore.SnesAddOnBios.SearchDirs.Add(DataDir); // STBIOS.bin, BS-X.bin
         if (!PmCore.PmBios.SearchDirs.Contains(DataDir)) PmCore.PmBios.SearchDirs.Add(DataDir); // the Pokémon Mini's bios.min
+        if (!MdCore.MarsBiosFile.SearchDirs.Contains(DataDir)) MdCore.MarsBiosFile.SearchDirs.Add(DataDir); // the 32X's three files
+    }
+
+    /// <summary>Keeps the chosen 32X BIOS files in the settings dir under their usual names, each told apart by its size (256
+    /// bytes: the 68000's vector ROM, 2 KB: the master SH-2's, 1 KB: the slave's). Throws for a file of another size. True when
+    /// all three are there afterwards.</summary>
+    public static bool InstallMarsBios(IEnumerable<string> files)
+    {
+        Directory.CreateDirectory(DataDir);
+        foreach (var f in files)
+        {
+            int i = new FileInfo(f).Length switch { MdCore.MarsBios.VectorSize => 0, MdCore.MarsBios.MasterSize => 1, MdCore.MarsBios.SlaveSize => 2, _ => -1 };
+            if (i < 0) throw new InvalidDataException($"{Path.GetFileName(f)} is not a 32X BIOS file (256 bytes, 2 KB or 1 KB).");
+            File.Copy(f, Path.Combine(DataDir, MdCore.MarsBios.FileNames[i]), true);
+        }
+        return MdCore.MarsBios.FileNames.All(n => File.Exists(Path.Combine(DataDir, n)));
     }
 
     /// <summary>Where a Game Boy Advance BIOS picked in the menu is kept.</summary>

@@ -2,7 +2,7 @@ namespace NesCore.Systems;
 
 /// <summary>
 /// A console whose BIOS the user chooses: BeamRacer's built-in one or the user's copy of the original (the Famicom Disk System's
-/// disksys.rom, the Game Boy Advance's gba_bios.bin). The BIOS is code the game runs, but it is not part of the emulated state
+/// disksys.rom, the Game Boy Advance's gba_bios.bin, the 32X's three boot ROMs). The BIOS is code the game runs, but it is not part of the emulated state
 /// (it is a ROM, like the game), so two consoles in the same state run differently when their BIOSes differ: a game is often
 /// inside the BIOS at the end of a frame (the GBA's VBlankIntrWait, the FDS's NMI and disk routines).
 /// <para>So the BIOS's identity travels with what must replay exactly. Full save states carry it; loading one made with another
@@ -38,7 +38,8 @@ public static class BiosIds
             ConsoleSystem.GameBoyAdvance => "gba_bios.bin",
             ConsoleSystem.PokemonMini => "bios.min",
             ConsoleSystem.SuperNes => "the Sufami Turbo or BS-X BIOS",
-            _ => "disksys.rom",
+            ConsoleSystem.Sega32X => "32X_G_BIOS.BIN, 32X_M_BIOS.BIN and 32X_S_BIOS.BIN",
+            _ => Platforms.Find(system)?.Info?.Bios is { Count: > 0 } pb ? pb[0].FileName : "disksys.rom",
         };
         return $"the original BIOS ({file}, CRC {id:X8})";
     }
@@ -59,6 +60,9 @@ public static class BiosIds
             ConsoleSystem.GameBoyAdvance => "To use it, set that gba_bios.bin as the BIOS (Game Boy Advance menu) or put it next to the game.",
             ConsoleSystem.PokemonMini => "To use it, set that bios.min as the BIOS (Pokémon Mini menu) or put it next to the game.",
             ConsoleSystem.SuperNes => "To use it, set that BIOS in the Super NES menu or put it next to the game.",
-            _ => "To use it, set that disksys.rom as the FDS BIOS or put it next to the game.",
+            ConsoleSystem.Sega32X => "To use it, put those three 32X BIOS files in the BIOS folder (32X menu) or next to the game.",
+            _ => Platforms.Find(system)?.Info?.Bios is { Count: > 0 } pb
+                ? $"To use it, choose that {pb[0].FileName} in Emulation > Platform settings > {ConsoleSystems.Name(system)}, or put it next to the game."
+                : "To use it, set that disksys.rom as the FDS BIOS or put it next to the game.",
         };
 }

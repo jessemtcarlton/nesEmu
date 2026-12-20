@@ -19,3 +19,12 @@ testroms/gba/*
 !testroms/sms/
 testroms/sms/*
 !testroms/sms/README.md
+!testroms/md/
+testroms/md/*
+!testroms/md/README.md
+!testroms/sh2/
+testroms/sh2/*
+!testroms/sh2/README.md
+# plugins built into a local Android build (src/NesAndroid/plugins/README.md)
+src/NesAndroid/plugins/*
+!src/NesAndroid/plugins/README.md

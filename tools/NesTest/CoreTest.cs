@@ -48,6 +48,8 @@ static partial class CoreTest
         VirtualBoyCore(); // CoreTest.Vb.cs
         PokemonMiniCore(); // CoreTest.Pm.cs
         GameAndWatchCore(); // CoreTest.Gw.cs
+        MegaDriveCore(); // CoreTest.Md.cs
+        MarsCore(); // CoreTest.Mars.cs
         BiosSuite("all");
         StereoChecks();
         Console.WriteLine(_fail == 0 ? "coretest: all passed" : $"coretest: {_fail} FAILED");
