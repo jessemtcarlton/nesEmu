@@ -89,10 +89,13 @@ public sealed class Settings
     public string ConsoleRegion { get; set; } = "auto";
     /// <summary>Game Boy model (Emulation &gt; Game Boy): "auto" (the Color for games that support it), "dmg" or "cgb".</summary>
     public string GameBoyModel { get; set; } = "auto";
-    /// <summary>Optional boot ROM images (the Nintendo logo intro) for the Game Boy and the Game Boy Color; empty = start the
-    /// game directly, as after the boot ROM.</summary>
+    /// <summary>Optional original boot ROM images for the Game Boy and the Game Boy Color; empty = <see cref="GameBoyBootIntro"/>
+    /// decides.</summary>
     public string GameBoyBootRom { get; set; } = "";
     public string GameBoyColorBootRom { get; set; } = "";
+    /// <summary>Without an original boot ROM: true = run BeamRacer's own boot program (a short intro, GbCore.GbBootRoms), false =
+    /// start the game directly in the state the boot program leaves.</summary>
+    public bool GameBoyBootIntro { get; set; }
     /// <summary>Super NES video standard (Emulation &gt; Super NES): "auto" (the cartridge's country), "ntsc" or "pal".</summary>
     public string SnesRegion { get; set; } = "auto";
     /// <summary>Which BIOS Game Boy Advance games run on (GbaCore.GbaBiosMode): 0 = the user's gba_bios.bin if found, else the

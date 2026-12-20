@@ -28,6 +28,7 @@ public sealed partial class MainForm
         Host.GbModelSetting = ParseGbModel(_settings.GameBoyModel);
         Host.GbBootRomDmg = NullIfEmpty(_settings.GameBoyBootRom);
         Host.GbBootRomCgb = NullIfEmpty(_settings.GameBoyColorBootRom);
+        Host.GbBootIntro = _settings.GameBoyBootIntro;
         Host.SetGbPalette(_settings.Display.GameBoyPalette == NesCore.Display.GameBoyPalette.ClassicGreen);
 
         var menu = new ToolStripMenuItem("&Game Boy")
@@ -49,22 +50,32 @@ public sealed partial class MainForm
         menu.DropDownItems.Add(new ToolStripSeparator());
         var dmgBoot = new ToolStripMenuItem("", null, (_, _) => PickBootRom(false));
         var cgbBoot = new ToolStripMenuItem("", null, (_, _) => PickBootRom(true));
-        var noBoot = new ToolStripMenuItem("Start games &without a boot ROM", null, (_, _) =>
+        void NoFiles(bool intro)
         {
             _settings.GameBoyBootRom = _settings.GameBoyColorBootRom = "";
             Host.GbBootRomDmg = Host.GbBootRomCgb = null;
+            _settings.GameBoyBootIntro = Host.GbBootIntro = intro;
             GbChanged();
-        });
+        }
+        var noBoot = new ToolStripMenuItem("Start games &without a boot ROM", null, (_, _) => NoFiles(false));
+        var intro = new ToolStripMenuItem("Start games with BeamRacer's own boot &intro", null, (_, _) => NoFiles(true))
+        {
+            ToolTipText = "A short start-up of BeamRacer's own before each game (no original boot ROM needed). An original boot ROM,\n"
+                + "when one is chosen below, runs instead for its console.",
+        };
+        menu.DropDownItems.Add(noBoot);
+        menu.DropDownItems.Add(intro);
         menu.DropDownItems.Add(dmgBoot);
         menu.DropDownItems.Add(cgbBoot);
-        menu.DropDownItems.Add(noBoot);
         menu.DropDownItems.AddRange(BuildSensorItems()); // camera and tilt (MainForm.GameBoySensors.cs)
         menu.DropDownOpening += (_, _) =>
         {
             foreach (var (m, it) in models) it.Checked = m == Host.GbModelSetting;
-            dmgBoot.Text = "Game Boy boot ROM" + BootName(_settings.GameBoyBootRom) + "...";
-            cgbBoot.Text = "Game Boy Color boot ROM" + BootName(_settings.GameBoyColorBootRom) + "...";
-            noBoot.Checked = _settings.GameBoyBootRom.Length == 0 && _settings.GameBoyColorBootRom.Length == 0;
+            dmgBoot.Text = "Original Game Boy boot ROM" + BootName(_settings.GameBoyBootRom) + "...";
+            cgbBoot.Text = "Original Game Boy Color boot ROM" + BootName(_settings.GameBoyColorBootRom) + "...";
+            bool noFiles = _settings.GameBoyBootRom.Length == 0 && _settings.GameBoyColorBootRom.Length == 0;
+            noBoot.Checked = noFiles && !_settings.GameBoyBootIntro;
+            intro.Checked = noFiles && _settings.GameBoyBootIntro;
         };
         return menu;
     }
