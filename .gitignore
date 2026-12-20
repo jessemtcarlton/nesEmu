@@ -16,3 +16,6 @@ testroms/snes/*
 !testroms/gba/
 testroms/gba/*
 !testroms/gba/README.md
+!testroms/sms/
+testroms/sms/*
+!testroms/sms/README.md
