@@ -1,4 +1,5 @@
 using NesCore;
+using NesCore.Systems;
 
 namespace NesEmu;
 
@@ -9,10 +10,13 @@ public sealed partial class EmulatorHost
     byte[]? _lastSaved;      // snapshot of SaveRam as last written/loaded (EmuLock)
     long _batteryCheck;
 
-    public bool HasBattery => GbActive ? Gb.HasBattery : Nes.Cart is { HasBattery: true };
+    public bool HasBattery => CartCore is { } k ? k.HasBattery : Nes.Cart is { HasBattery: true };
     /// <summary>Size in bytes of the current cartridge's battery RAM (0 if none).</summary>
-    public int BatterySize => GbActive ? (Gb.HasBattery ? Gb.Cart!.Ram.Length : 0) : Nes.Cart is { HasBattery: true } c ? c.Mapper.SaveRam.Length : 0;
-    public string? BatteryFile => RomPath == null ? null : SavePathFor(RomName);
+    public int BatterySize => CartCore is { } k ? (k.HasBattery ? k.BatteryRam?.Length ?? 0 : 0) : Nes.Cart is { HasBattery: true } c ? c.Mapper.SaveRam.Length : 0;
+    /// <summary>The running game's battery save file (.srm for the Super NES, .sav for the rest), or null.</summary>
+    public string? BatteryFile => RomPath == null ? null : SavePathFor(RomName, RunningSystem);
+    /// <summary>The battery save file extension of the running console (".sav", ".srm").</summary>
+    public string BatteryExtension => RomFiles.BatteryExtension(RunningSystem);
 
     void SnapshotBattery()
     {
@@ -28,7 +32,7 @@ public sealed partial class EmulatorHost
         _batteryCheck = now;
         lock (EmuLock)
         {
-            if (GbActive) { if (GbBatteryChanged()) SaveBattery(); return; }
+            if (!NesActive) { if (CartBatteryChanged()) SaveBattery(); return; }
             var cart = Nes.Cart;
             if (cart == null || !cart.HasBattery || RomPath == null) return;
             if (_lastSaved != null && cart.Mapper.SaveRam.AsSpan().SequenceEqual(_lastSaved)) return;
@@ -43,7 +47,7 @@ public sealed partial class EmulatorHost
         {
             if (!HasBattery) return null;
             SaveBattery();
-            return GbActive ? Gb.GetBatteryRam() : (byte[])Nes.Cart!.Mapper.SaveRam.Clone();
+            return CartCore is { } k ? k.GetBatteryRam() : (byte[])Nes.Cart!.Mapper.SaveRam.Clone();
         }
     }
 
@@ -53,15 +57,22 @@ public sealed partial class EmulatorHost
         lock (EmuLock)
         {
             if (!HasBattery) throw new InvalidOperationException("The current game has no battery save.");
-            if (GbActive)
+            if (CartCore is { } k)
             {
-                // RAM, optionally followed by the 44/48-byte clock block of MBC3 cartridges
-                int need = Gb.Cart!.Ram.Length;
-                if (data.Length != need && data.Length != need + 44 && data.Length != need + 48)
-                    throw new InvalidDataException($"Size mismatch: file is {data.Length} bytes, this game needs {need} (plus 48 with a clock).");
-                Gb.LoadBatteryRam(data);
+                if (GbActive)
+                {
+                    // RAM, optionally followed by the 44/48-byte clock block of MBC3 cartridges
+                    int need = Gb.Cart!.Ram.Length;
+                    if (data.Length != need && data.Length != need + 44 && data.Length != need + 48)
+                        throw new InvalidDataException($"Size mismatch: file is {data.Length} bytes, this game needs {need} (plus 48 with a clock).");
+                }
+                else if (SnesActive && data.Length != BatterySize)
+                    throw new InvalidDataException($"Size mismatch: file is {data.Length} bytes, this game needs {BatterySize}.");
+                else if (GbaActive && data.Length is not (512 or 8192 or 32768 or 65536 or 131072))
+                    throw new InvalidDataException($"A Game Boy Advance save is 512 bytes, 8, 32, 64 or 128 KB; this file has {data.Length} bytes.");
+                k.LoadBatteryRam(data);
                 SaveBattery();
-                Gb.Reset();
+                k.Reset();
                 ResetRewind();
                 ClearAudio();
                 return;

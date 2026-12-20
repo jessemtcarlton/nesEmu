@@ -37,7 +37,8 @@ public sealed partial class EmulatorHost
         }
         catch (IOException) { file = null; patchBytes = null; } // moved or locked since it was opened: the running image is announced as it is
         catch (UnauthorizedAccessException) { file = null; patchBytes = null; }
-        string name = path ?? (EphemeralName is { } e ? NetplayGameOffer.SafeFileName(e) + ".nes" : "game.nes");
+        string ext = RomFiles.Extensions(system)[0];
+        string name = path ?? (EphemeralName is { } e ? NetplayGameOffer.SafeFileName(e) + ext : "game" + ext);
         return NetplayHostGame.Create(system, crc, image, file, name, patchBytes, patch == null ? null : Path.GetFileName(patch), dat, offerRom && !EphemeralGame);
     }
 
@@ -56,10 +57,20 @@ public sealed partial class EmulatorHost
             : again ? EphemeralName : null;
         if (RomFiles.IsGameBoy(o.System))
         {
-            var file = new GbRomFile { Image = load.Image, Name = o.FileName };
             // the host's hardware (Color or not), no boot ROM: the start state comes from the host anyway
-            InstallGameBoy(file, o.System == ConsoleSystem.GameBoyColor ? GbModel.Cgb : GbModel.Dmg, null, path, patchPath, eph);
+            InstallGameBoy(load.Image, o.System == ConsoleSystem.GameBoyColor ? GbModel.Cgb : GbModel.Dmg, null, path, patchPath, eph, null);
             return Gb;
+        }
+        if (o.System == ConsoleSystem.SuperNes)
+        {
+            InstallSnes(load.Image, null, path, patchPath, eph, null); // the video standard comes with the host's state
+            return Snes;
+        }
+        if (o.System == ConsoleSystem.GameBoyAdvance)
+        {
+            // the BIOS is not in the state: both sides must run the same one (the built-in one unless both have chosen theirs)
+            InstallGba(load.Image, GbaCore.GbaBiosFile.ForGame(path), path, patchPath, eph, null);
+            return Gba;
         }
         Cartridge cart;
         // a bare file name: no patch is looked for next to it, and file-name rules (the PAL tag) read the host's name
@@ -77,7 +88,7 @@ public sealed partial class EmulatorHost
             StopMovieLocked();
             Tas?.Stop(Nes); Tas = null;
             Lua.Stop();
-            if (GbActive) LeaveGameBoy(); // the NES was emptied when the Game Boy game came in
+            if (!NesActive) LeaveCartCore(); // the NES was emptied when the other console's game came in
             else { AttachHdPackLocked(null); Nes.Eject(); }
             EphemeralName = null; PatchStatus = null;
             ResetRewind();

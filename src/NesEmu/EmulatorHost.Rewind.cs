@@ -1,4 +1,5 @@
 using NesCore;
+using NesCore.Systems;
 
 namespace NesEmu;
 
@@ -44,7 +45,7 @@ public sealed partial class EmulatorHost
     /// </summary>
     void RewindSound(bool stepped)
     {
-        int n = _core.ReadSamples(_sampleBuf);
+        int n = _core.ReadMonoSamples(_sampleBuf);
         if (!_wasRewinding) _speedAudio.Reset(); // the forward stream ends here: no stretcher tail carried into the reversed one
         if (!stepped || n <= 0 || Paused || _audio == null) return;
         Array.Reverse(_sampleBuf, 0, n);

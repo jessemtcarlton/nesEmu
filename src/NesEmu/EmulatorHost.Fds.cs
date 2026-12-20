@@ -16,6 +16,18 @@ public sealed partial class EmulatorHost
     public static void InitFds()
     {
         if (!FdsBios.SearchDirs.Contains(DataDir)) FdsBios.SearchDirs.Add(DataDir);
+        if (!GbaCore.GbaBiosFile.SearchDirs.Contains(DataDir)) GbaCore.GbaBiosFile.SearchDirs.Add(DataDir); // gba_bios.bin, the same way
+    }
+
+    /// <summary>Where a Game Boy Advance BIOS picked in the menu is kept.</summary>
+    public static string GbaBiosPath => Path.Combine(DataDir, "gba_bios.bin");
+
+    /// <summary>Validates a Game Boy Advance BIOS (16 KB) and keeps it as gba_bios.bin in the settings dir. Throws if it is not one.</summary>
+    public static void InstallGbaBios(string file)
+    {
+        if (new FileInfo(file).Length != GbaCore.GbaBios.Size) throw new InvalidDataException("That file is not a 16 KB Game Boy Advance BIOS (gba_bios.bin).");
+        Directory.CreateDirectory(DataDir);
+        File.Copy(file, GbaBiosPath, true);
     }
 
     /// <summary>Validates the chosen BIOS (raw 8 KB or a .nes containing it), stores it as disksys.rom in the settings dir. Throws if it is not a BIOS.</summary>

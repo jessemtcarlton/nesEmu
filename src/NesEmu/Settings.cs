@@ -93,6 +93,11 @@ public sealed class Settings
     /// game directly, as after the boot ROM.</summary>
     public string GameBoyBootRom { get; set; } = "";
     public string GameBoyColorBootRom { get; set; } = "";
+    /// <summary>Super NES video standard (Emulation &gt; Super NES): "auto" (the cartridge's country), "ntsc" or "pal".</summary>
+    public string SnesRegion { get; set; } = "auto";
+    /// <summary>Which BIOS Game Boy Advance games run on (GbaCore.GbaBiosMode): 0 = the user's gba_bios.bin if found, else the
+    /// built-in one; 1 = always the built-in one; 2 = the user's only.</summary>
+    public int GbaBios { get; set; }
 
     /// <summary>Lua scripting: recent script files, auto-reload on change, burn the overlay into screenshots.</summary>
     public List<string> LuaRecent { get; set; } = new();
