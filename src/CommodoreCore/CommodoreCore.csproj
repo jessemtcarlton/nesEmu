@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Commodore home computers: the VIC-20 and the Commodore 64, their chips (VIA 6522, CIA 6526, VIC 6560/6561, VIC-II, SID),
+       tapes, disks (a virtual drive, and the 1541 itself when the user has its ROM), cartridges and BeamRacer's own firmware.
+       Written clean-room from public documentation (docs/cleanroom/COMMODORE.md). Uses NesCore for the system-neutral
+       contracts and Mos6502Core for the CPUs. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Optimize>true</Optimize>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <RootNamespace>CommodoreCore</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NesCore\NesCore.csproj" />
+    <ProjectReference Include="..\Mos6502Core\Mos6502Core.csproj" />
+  </ItemGroup>
+</Project>
