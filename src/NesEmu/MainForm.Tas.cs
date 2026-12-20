@@ -45,6 +45,7 @@ public sealed partial class MainForm
         if (_settings.OsdInputDisplay) o |= OsdItems.InputDisplay;
         if (_settings.OsdRerecords) o |= OsdItems.Rerecords;
         if (_settings.OsdMovieMode) o |= OsdItems.MovieMode;
+        Host.InputDisplay.Options = _settings.InputDisplay;
         _display.Osd = o;
         FormClosed += (_, _) => _repeatTimer.Stop();
     }
@@ -60,8 +61,59 @@ public sealed partial class MainForm
             _osdItems[item] = it;
             m.DropDownItems.Add(it);
         }
+        m.DropDownItems.Add(BuildInputDisplayMenu());
         m.DropDownOpening += (_, _) => { foreach (var (k, it) in _osdItems) it.Checked = (_display.Osd & k) != 0; };
         return m;
+    }
+
+    ToolStripMenuItem? _inputDisplayModeItem;
+
+    /// <summary>View > On-screen display > Input display look: text or diagram, corner, size, opacity, players (also in Display settings).</summary>
+    ToolStripMenuItem BuildInputDisplayMenu()
+    {
+        var m = new ToolStripMenuItem("Input display &look");
+        var checks = new List<(ToolStripMenuItem Item, Func<InputDisplayOptions, bool> On)>();
+        void Item(ToolStripMenuItem parent, string text, Func<InputDisplayOptions, bool> on, Func<InputDisplayOptions, InputDisplayOptions> change)
+        {
+            var it = new ToolStripMenuItem(text, null, (_, _) => SetInputDisplayOptions(change(_settings.InputDisplay)));
+            parent.DropDownItems.Add(it);
+            checks.Add((it, on));
+        }
+        Item(m, "&Text (button names)", o => o.Mode == InputDisplayMode.Text, o => o with { Mode = InputDisplayMode.Text });
+        _inputDisplayModeItem = new ToolStripMenuItem("&Diagram (controller drawing)", null, (_, _) => SetInputDisplayOptions(_settings.InputDisplay with { Mode = InputDisplayMode.Diagram }));
+        m.DropDownItems.Add(_inputDisplayModeItem);
+        checks.Add((_inputDisplayModeItem, o => o.Mode == InputDisplayMode.Diagram));
+        m.DropDownItems.Add(new ToolStripSeparator());
+        var corner = new ToolStripMenuItem("&Corner");
+        foreach (var (c, text) in new[] { (InputDisplayCorner.TopLeft, "Top &left"), (InputDisplayCorner.TopRight, "Top &right"), (InputDisplayCorner.BottomLeft, "&Bottom left"), (InputDisplayCorner.BottomRight, "Bottom ri&ght") })
+            Item(corner, text, o => o.Corner == c, o => o with { Corner = c });
+        var size = new ToolStripMenuItem("&Size");
+        foreach (var (z, text) in new[] { (InputDisplaySize.Small, "&Small"), (InputDisplaySize.Medium, "&Medium"), (InputDisplaySize.Large, "&Large") })
+            Item(size, text, o => o.Size == z, o => o with { Size = z });
+        var opacity = new ToolStripMenuItem("&Opacity");
+        foreach (int p in new[] { 100, 75, 50, 25 })
+            Item(opacity, p + "%", o => o.Opacity == p, o => o with { Opacity = p });
+        var players = new ToolStripMenuItem("&Players");
+        for (int i = 0; i < 4; i++)
+        {
+            int bit = 1 << i;
+            Item(players, "Player &" + (i + 1), o => (o.Players & bit) != 0, o => o with { Players = (o.Players ^ bit) == 0 ? o.Players : o.Players ^ bit }); // at least one stays on
+        }
+        m.DropDownItems.AddRange(new ToolStripItem[] { corner, size, opacity, players, new ToolStripSeparator(),
+            new ToolStripMenuItem("Display &settings...", null, (_, _) => ShowDisplayDialog()) });
+        void Refresh() { var o = _settings.InputDisplay; foreach (var (it, on) in checks) it.Checked = on(o); }
+        m.DropDownOpening += (_, _) => Refresh();
+        foreach (var sub in new[] { corner, size, opacity, players }) sub.DropDownOpening += (_, _) => Refresh();
+        return m;
+    }
+
+    /// <summary>Applies and keeps a new input display look (menu, Display settings, hotkey).</summary>
+    void SetInputDisplayOptions(InputDisplayOptions o)
+    {
+        o = o.Normalize();
+        _settings.InputDisplay = o;
+        Host.InputDisplay.Options = o;
+        _display.Redraw();
     }
 
     void ToggleOsd(OsdItems item)
@@ -82,6 +134,7 @@ public sealed partial class MainForm
         void S(OsdItems i, Hotkey h) { if (_osdItems.TryGetValue(i, out var it)) it.ShortcutKeyDisplayString = m.HotkeyText(h); }
         S(OsdItems.FrameCounter, Hotkey.ToggleFrameCounter); S(OsdItems.LagCounter, Hotkey.ToggleLagCounter); S(OsdItems.InputDisplay, Hotkey.ToggleInputDisplay);
         S(OsdItems.Rerecords, Hotkey.ToggleRerecordCount); S(OsdItems.MovieMode, Hotkey.ToggleMovieMode);
+        if (_inputDisplayModeItem != null) _inputDisplayModeItem.ShortcutKeyDisplayString = m.HotkeyText(Hotkey.ToggleInputDisplayMode);
         if (_tasItem != null) _tasItem.ShortcutKeyDisplayString = m.HotkeyText(Hotkey.TasEditor);
         if (_frameRewindItem != null) _frameRewindItem.ShortcutKeyDisplayString = m.HotkeyText(Hotkey.FrameRewind);
         _movieReadOnly.ShortcutKeyDisplayString = m.HotkeyText(Hotkey.ToggleReadOnly);
@@ -193,6 +246,13 @@ public sealed partial class MainForm
             case Hotkey.ToggleFrameCounter: ToggleOsd(OsdItems.FrameCounter); return true;
             case Hotkey.ToggleLagCounter: ToggleOsd(OsdItems.LagCounter); return true;
             case Hotkey.ToggleInputDisplay: ToggleOsd(OsdItems.InputDisplay); return true;
+            case Hotkey.ToggleInputDisplayMode:
+            {
+                var o = _settings.InputDisplay;
+                SetInputDisplayOptions(o with { Mode = o.Mode == InputDisplayMode.Text ? InputDisplayMode.Diagram : InputDisplayMode.Text });
+                if ((_display.Osd & OsdItems.InputDisplay) == 0) ToggleOsd(OsdItems.InputDisplay); // switching the look shows it
+                return true;
+            }
             case Hotkey.ToggleRerecordCount: ToggleOsd(OsdItems.Rerecords); return true;
             case Hotkey.ToggleMovieMode: ToggleOsd(OsdItems.MovieMode); return true;
         }

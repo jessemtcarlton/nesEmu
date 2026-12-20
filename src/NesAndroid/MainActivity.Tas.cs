@@ -12,12 +12,13 @@ namespace NesAndroid;
 // Also: the preferred display mode for the game's region on Android 6-10 (11+ uses Surface.setFrameRate, EmulatorHost.Pacing.cs).
 public partial class MainActivity
 {
-    const string PrefOsd = "osd_items", PrefTasBar = "tas_bar";
+    const string PrefOsd = "osd_items", PrefTasBar = "tas_bar", PrefInputDisplay = "input_display";
     LinearLayout? _tasBar;
     Button? _tasPause;
 
     void LoadTasPrefs()
     {
+        _host.InputDisplay.Options = InputDisplayOptions.Parse(Store.GetString(PrefInputDisplay, null));
         _host.Osd = (OsdItems)Store.GetInt(PrefOsd, 0);
         SetTasBar(Store.GetBoolean(PrefTasBar, false), persist: false);
     }
@@ -31,6 +32,19 @@ public partial class MainActivity
             var it = item;
             Toggle(text, () => (_host.Osd & it) != 0, on => SetOsd(on ? _host.Osd | it : _host.Osd & ~it));
         }
+        // the input display's look (OsdItems.InputDisplay above turns it on); drawn in the picture like a script's overlay
+        Choice("Input display", ["Text", "Diagram"], () => (int)_host.InputDisplay.Options.Mode,
+            i => SetInputDisplay(_host.InputDisplay.Options with { Mode = (InputDisplayMode)i }));
+        Choice("Input display corner", ["Top left", "Top right", "Bottom left", "Bottom right"], () => (int)_host.InputDisplay.Options.Corner,
+            i => SetInputDisplay(_host.InputDisplay.Options with { Corner = (InputDisplayCorner)i }), perRow: 2);
+        Choice("Input display size", ["Small", "Medium", "Large"], () => (int)_host.InputDisplay.Options.Size,
+            i => SetInputDisplay(_host.InputDisplay.Options with { Size = (InputDisplaySize)i }));
+        int[] opacities = [100, 75, 50, 25];
+        Choice("Input display opacity", Array.ConvertAll(opacities, v => v + "%"), () => Array.IndexOf(opacities, _host.InputDisplay.Options.Opacity),
+            i => SetInputDisplay(_host.InputDisplay.Options with { Opacity = opacities[i] }));
+        int[] players = [1, 3, 0xF];
+        Choice("Input display players", ["Player 1", "Players 1-2", "All"], () => Array.IndexOf(players, _host.InputDisplay.Options.Players & 0xF),
+            i => SetInputDisplay(_host.InputDisplay.Options with { Players = players[i] }));
         var pause = PanelButton("Pause", TogglePause, () => _host.IsLoaded);
         _panelRefresh.Add(() => pause.Text = _host.UserPaused ? "Resume" : "Pause");
         Row(pause, PanelButton("Frame advance", DoFrameAdvance, () => _host.IsLoaded && !_host.NetplayActive),
@@ -42,6 +56,14 @@ public partial class MainActivity
     {
         _host.Osd = items;
         Store.Edit()!.PutInt(PrefOsd, (int)items)!.Apply();
+        _host.RequestRedraw(); // the input display is drawn with the picture
+    }
+
+    void SetInputDisplay(InputDisplayOptions o)
+    {
+        _host.InputDisplay.Options = o;
+        Store.Edit()!.PutString(PrefInputDisplay, _host.InputDisplay.Options.Serialize())!.Apply();
+        _host.RequestRedraw();
     }
 
     void DoFrameAdvance()
@@ -100,7 +122,7 @@ public partial class MainActivity
     {
         var items = _host.Osd;
         if (items == OsdItems.None || !_host.IsLoaded) { key = info; return new Java.Lang.String(info); }
-        var lines = Osd.Lines(items, _host.GetOsd());
+        var lines = Osd.Lines(items, _host.OsdNow());
         var sb = new SpannableStringBuilder(info);
         var k = new System.Text.StringBuilder(info);
         foreach (var l in lines)

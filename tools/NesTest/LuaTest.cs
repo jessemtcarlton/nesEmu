@@ -49,6 +49,11 @@ static partial class LuaTest
         public int ScriptBreaks, StopCode = -1;
         public override void ScriptBreak() => ScriptBreaks++;
         public override void StopEmulation(int exitCode) { StopCode = exitCode; PausedFlag = true; }
+        // input display (LuaTest.InputDisplay.cs)
+        public NesCore.InputDisplay? Id;
+        public override NesCore.InputDisplay? InputDisplay => Id;
+        public NesCore.Systems.IConsoleCore? CoreValue;
+        public override NesCore.Systems.IConsoleCore? Core => CoreValue;
     }
 
     sealed class Rig
@@ -420,6 +425,7 @@ static partial class LuaTest
         MesenExtraTests(New);
         CanvasTests(New);
         EditorTests(New);
+        InputDisplayTests(New); // LuaTest.InputDisplay.cs
 
         Console.WriteLine($"\nlua tests: {_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;

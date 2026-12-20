@@ -13,6 +13,8 @@ public sealed partial class EmulatorHost
     {
         readonly EmulatorHost _h;
         public LuaEnv(EmulatorHost h) { _h = h; }
+        public override NesCore.InputDisplay? InputDisplay => _h.InputDisplay; // inputdisplay.* (LuaHost.InputDisplay.cs)
+        public override NesCore.Systems.IConsoleCore? Core => _h.Core;
         public override bool NetplayActive => _h.Netplay != null;
         public override bool Paused { get => _h.Paused; set => _h.Paused = value; }
         public override int SpeedPercent { get => _h.SpeedPercent; set => _h.SpeedPercent = value; }

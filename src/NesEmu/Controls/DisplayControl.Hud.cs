@@ -9,7 +9,10 @@ namespace NesEmu.Controls;
 // Sizes follow the view's DPI like the FPS counter (pixel-sized fonts: a bitmap's Graphics would assume 96 DPI).
 public sealed unsafe partial class DisplayControl
 {
-    public OsdItems Osd;
+    OsdItems _osd;
+    /// <summary>The on-screen display items; the input display's on / off choice is kept by the host's <see cref="NesCore.InputDisplay"/>.</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public OsdItems Osd { get => _osd; set { _osd = value; _host.InputDisplay.UserEnabled = (value & OsdItems.InputDisplay) != 0; } }
 
     /// <summary>Repaint with the current front buffer / HUD, also while paused (the Direct3D view presents it from the idle loop).</summary>
     public void Redraw() { _gpuDirty = true; Invalidate(); }
@@ -41,7 +44,7 @@ public sealed unsafe partial class DisplayControl
             }, false));
         var osd = Osd;
         if (osd == OsdItems.None || !_host.IsLoaded) return lines;
-        foreach (var l in NesCore.Osd.Lines(osd, _host.GetOsd())) // the shared OSD text (NesCore/Osd.cs, also used by Android)
+        foreach (var l in NesCore.Osd.Lines(osd, _host.OsdNow())) // the shared OSD text (NesCore/Osd.cs, also used by Android)
             lines.Add(new(l.Text, l.Color switch { OsdColor.Red => HudRed, OsdColor.Green => HudGreen, OsdColor.Cyan => HudCyan, _ => HudWhite }, l.Mono));
         return lines;
     }

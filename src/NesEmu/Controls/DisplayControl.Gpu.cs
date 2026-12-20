@@ -44,8 +44,10 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
     uint[] _gpuHd = [];
     /// <summary>TV frame images, generated in the background (a resize never waits for one; captures do, briefly).</summary>
     readonly TvFrameBaker _gpuTv = new();
-    OverlayFrame? _gpuOvFrame;
+    OverlayFrame? _gpuOvFrame, _gpuOvInput;
     int _gpuOvKey;
+    /// <summary>Captures include the input display (selftest); the view always shows it.</summary>
+    bool _captureInputDisplay;
     string _hudText = "";
 
     /// <summary>Raised (UI thread) when the GPU path failed and the view fell back to GDI.</summary>
@@ -280,19 +282,24 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
             else MarkAlert(f.Frame, Ppu.Width, Ppu.Height, o);
         }
 
-        // Lua overlay at view resolution (re-rasterized only when the script drew something new or the view changed)
+        // Lua overlay and the input display at view resolution (re-rasterized only when the script drew something new, the input
+        // shown changed or the view changed; the input display is the same object while the input is). Screenshots leave the
+        // input display out, like the HUD.
         var lua = _host.Lua.Overlay;
-        if (lua.IsEmpty || viewW <= 0 || viewH <= 0) { f.Overlay = null; _gpuOvFrame = null; }
+        var input = live || _captureInputDisplay ? _host.InputDisplay.Frame(_host.Core, o) : OverlayFrame.Empty;
+        if ((lua.IsEmpty && input.IsEmpty) || viewW <= 0 || viewH <= 0) { f.Overlay = null; _gpuOvFrame = _gpuOvInput = null; }
         else
         {
             int key = HashCode.Combine(o.Aspect, o.IntegerScaling, o.CropLeft, o.CropTop, o.CropRight, o.CropBottom, o.ActiveTvFrame, o.Rotation);
-            if (!ReferenceEquals(lua, _gpuOvFrame) || f.OverlayW != viewW || f.OverlayH != viewH || key != _gpuOvKey || f.Overlay == null)
+            if (!ReferenceEquals(lua, _gpuOvFrame) || !ReferenceEquals(input, _gpuOvInput) || f.OverlayW != viewW || f.OverlayH != viewH || key != _gpuOvKey || f.Overlay == null)
             {
                 if (f.Overlay == null || f.Overlay.Length != viewW * viewH) f.Overlay = new uint[viewW * viewH];
                 else Array.Clear(f.Overlay);
-                OverlayRenderer.Render(lua, OverlayView.From(o, viewW, viewH), f.Overlay);
+                var view = OverlayView.From(o, viewW, viewH);
+                OverlayRenderer.Render(lua, view, f.Overlay);
+                OverlayRenderer.RenderOnto(input, view, f.Overlay);
                 f.OverlayW = viewW; f.OverlayH = viewH; f.OverlayChanged = true;
-                _gpuOvFrame = lua; _gpuOvKey = key;
+                _gpuOvFrame = lua; _gpuOvInput = input; _gpuOvKey = key;
             }
         }
 
@@ -327,24 +334,29 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
             }
             finally
             {
-                f.Hud = hud; f.Overlay = ov; f.OverlayW = ow; f.OverlayH = oh; f.OverlayChanged = true; _gpuOvFrame = null;
+                f.Hud = hud; f.Overlay = ov; f.OverlayW = ow; f.OverlayH = oh; f.OverlayChanged = true; _gpuOvFrame = _gpuOvInput = null;
             }
         }
     }
 
     /// <summary>
-    /// The whole view as the GPU draws it at w x h with these options (picture, TV frame, Lua overlay; no HUD), for the
-    /// selftest. Null when the GPU path is off.
+    /// The whole view as the GPU draws it at w x h with these options (picture, TV frame, Lua overlay, with
+    /// <paramref name="inputDisplay"/> the input display; no HUD), for the selftest. Null when the GPU path is off.
     /// </summary>
-    public uint[]? CaptureGpuView(DisplayOptions o, int w, int h)
+    public uint[]? CaptureGpuView(DisplayOptions o, int w, int h, bool inputDisplay = false)
     {
         var g = _gpu;
         if (g == null) return null;
         lock (g.Lock)
         {
-            var f = BuildGpuFrame(o, w, h);
-            try { return g.RenderToArgb(f, w, h); }
-            finally { f.OverlayChanged = true; _gpuOvFrame = null; }
+            _captureInputDisplay = inputDisplay;
+            try
+            {
+                var f = BuildGpuFrame(o, w, h);
+                try { return g.RenderToArgb(f, w, h); }
+                finally { f.OverlayChanged = true; _gpuOvFrame = _gpuOvInput = null; }
+            }
+            finally { _captureInputDisplay = false; }
         }
     }
 }

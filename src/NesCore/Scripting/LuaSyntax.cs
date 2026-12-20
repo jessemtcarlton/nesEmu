@@ -19,7 +19,7 @@ public static partial class LuaSyntax
     static readonly HashSet<string> ApiNames = new(StringComparer.Ordinal)
     {
         "emu", "memory", "gui", "joypad", "savestate", "ppu", "oam", "debugger", "mainmemory", "event", "client", "console", "bizstring",
-        "movie", "input", "zapper", "sound", "rom", "FCEU", "memorysavestate", "bit", "bit32", "math", "string", "table", "os", "coroutine",
+        "movie", "input", "inputdisplay", "zapper", "sound", "rom", "FCEU", "memorysavestate", "bit", "bit32", "math", "string", "table", "os", "coroutine",
         "print", "pairs", "ipairs", "tostring", "tonumber", "type", "require", "dofile", "pcall", "error", "assert", "select", "next",
         "setmetatable", "getmetatable", "rawget", "rawset", "unpack", "loadstring", "load",
     };

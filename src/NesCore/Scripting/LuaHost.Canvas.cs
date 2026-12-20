@@ -109,6 +109,7 @@ public sealed partial class LuaHost
         Via("circle", "circle");
         Via("graph", "graph");
         Via("measure", "measure");
+        Via("inputdisplay", "inputdisplay", "DrawInputDisplay"); // LuaHost.InputDisplay.cs
         M("clear", a => { c.Clear(a[0].IsNil() ? 0xFF000000 : CanvasColor(a, 0, "clear")); return DynValue.Nil; });
         M("refresh", a => { c.Flush(); return DynValue.Nil; });
         M("settitle", a => { c.SetTitle(Str(a, 0, "settitle")); return DynValue.Nil; }, "title");

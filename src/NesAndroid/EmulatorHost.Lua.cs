@@ -15,6 +15,8 @@ public sealed unsafe partial class EmulatorHost
     {
         readonly EmulatorHost _h;
         public LuaEnv(EmulatorHost h) { _h = h; }
+        public override NesCore.InputDisplay? InputDisplay => _h.InputDisplay; // inputdisplay.* (LuaHost.InputDisplay.cs)
+        public override NesCore.Systems.IConsoleCore? Core => _h.Core;
         public override bool NetplayActive => _h.Netplay != null;
         public override bool Paused { get => _h.UserPaused; set => _h.UserPaused = value; }
         public override int SpeedPercent { get => _h.SpeedPercent; set => _h.SpeedPercent = value; }
@@ -131,16 +133,17 @@ public sealed unsafe partial class EmulatorHost
     ByteBuffer? _luaBuf;
     uint* _luaPix;
     uint[] _luaTmp = Array.Empty<uint>();
-    OverlayFrame? _luaFrame;
+    OverlayFrame? _luaFrame, _luaInput;
     int _luaW, _luaH, _luaKey;
     Paint? _luaPaint;
 
     void DrawLuaOverlay(Canvas c, int sw, int sh, NesCore.Display.DisplayOptions o)
     {
         var frame = Lua.Overlay;
-        if (frame.IsEmpty || sw <= 0 || sh <= 0) return;
+        var input = InputDisplay.Frame(_core, o); // the input display, drawn like a script's overlay (cached per input state)
+        if ((frame.IsEmpty && input.IsEmpty) || sw <= 0 || sh <= 0) return;
         int key = HashCode.Combine(o.Aspect, o.IntegerScaling, o.CropLeft, o.CropTop, o.CropRight, o.CropBottom, o.ActiveTvFrame, o.Rotation);
-        if (!ReferenceEquals(frame, _luaFrame) || sw != _luaW || sh != _luaH || key != _luaKey || _luaBmp == null)
+        if (!ReferenceEquals(frame, _luaFrame) || !ReferenceEquals(input, _luaInput) || sw != _luaW || sh != _luaH || key != _luaKey || _luaBmp == null)
         {
             if (_luaBmp == null || _luaW != sw || _luaH != sh)
             {
@@ -152,14 +155,16 @@ public sealed unsafe partial class EmulatorHost
                 old?.Recycle();
                 _luaTmp = new uint[sw * sh];
             }
-            OverlayRenderer.Render(frame, OverlayView.From(o, sw, sh), _luaTmp);
+            var view = OverlayView.From(o, sw, sh);
+            OverlayRenderer.Render(frame, view, _luaTmp);
+            OverlayRenderer.RenderOnto(input, view, _luaTmp);
             // premultiplied 0xAARRGGBB -> Android ARGB_8888 memory order (R,G,B,A) = 0xAABBGGRR
             uint* d = _luaPix;
             fixed (uint* s = _luaTmp)
                 for (int i = 0; i < _luaTmp.Length; i++) { uint v = s[i]; d[i] = (v & 0xFF00FF00u) | ((v & 0xFFu) << 16) | ((v >> 16) & 0xFFu); }
             _luaBuf!.Rewind();
             _luaBmp.CopyPixelsFromBuffer(_luaBuf);
-            _luaFrame = frame; _luaW = sw; _luaH = sh; _luaKey = key;
+            _luaFrame = frame; _luaInput = input; _luaW = sw; _luaH = sh; _luaKey = key;
         }
         _luaPaint ??= new Paint { FilterBitmap = false };
         c.DrawBitmap(_luaBmp, 0, 0, _luaPaint);

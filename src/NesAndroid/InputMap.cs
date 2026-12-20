@@ -949,7 +949,7 @@ public sealed class InputRouter
     }
 
     /// <summary>The buttons of <paramref name="rows"/> the device holds: bit n = <see cref="GameAction"/> n.</summary>
-    static int Held(BindingTable t, InputDev d, IReadOnlyList<GameAction> rows)
+    public static int Held(BindingTable t, InputDev d, IReadOnlyList<GameAction> rows)
     {
         int held = 0;
         foreach (var row in rows)

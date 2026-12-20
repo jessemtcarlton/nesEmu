@@ -18,7 +18,8 @@ scripts are easy to adapt. Engine: [MoonSharp](https://www.moonsharp.org/) (pure
   `NesTest luatest` runs the scripting test suite.
 
 Scripts shipped here: `smb_hud.lua` (Super Mario Bros.: position/speed/timer, the game's own enemy hitboxes, graphs),
-`ram_watch.lua` (configurable labelled RAM list with change highlighting), `input_display.lua` (controller),
+`ram_watch.lua` (configurable labelled RAM list with change highlighting), `input_display.lua` (controller, drawn by hand with `gui.*`),
+`input_plan.lua` (the built-in input display: the live pads, a planned input next to them, a canvas with the system's buttons; any system),
 `sprite_boxes.lua` (every OAM sprite boxed and numbered, 8-per-scanline overload markers),
 `bizhawk_style_smb.lua` (a BizHawk-style script: `mainmemory`, `event.onframeend`, `gui.drawText/drawBox`, `joypad.get()["P1 A"]`),
 `fceux_style_smb.lua` (a classic FCEUX-style script: `FCEU.frameadvance`, `AND`/`SHIFT`, `gui.register`, `gui.drawbox`, lag counter),
@@ -93,6 +94,44 @@ Colors: `"red"` (names: black white red green lime blue yellow cyan magenta oran
 `"#RRGGBBAA"`, a number `0xAARRGGBB` (numbers up to 0xFFFFFF are treated as opaque RGB), or a table `{r, g, b, a}` (0-255).
 
 `print(...)` writes to the script console. `bit` is an alias of `bit32`; `unpack` = `table.unpack`.
+
+## Input display
+
+The apps' input display (View > On-screen display > Input display; Android: Menu > TAS tools) shows the input each player's console
+received this frame, live, from a movie, the TAS editor or netplay, in the system's own buttons: a **diagram** (a small drawing of each
+controller, held buttons lit in cyan) or a **text** line (`P1 <^v> Y B X A L R Sel St`, held names lit). Devices the layout describes
+(the NES light gun, Arkanoid paddle, Power Pad) are shown while plugged in. Scripts can change it while they run and draw the same
+drawings anywhere. Drawn with the overlay renderer, so it is sharp at any window size.
+
+| call | |
+|---|---|
+| `inputdisplay.get()` | `{enabled, mode = "text"\|"diagram", corner = "topleft"\|"topright"\|"bottomleft"\|"bottomright", size = "small"\|"medium"\|"large", scale, opacity (0-1), players = {1, 2, ...}, x, y, script}` (`x`/`y` only when placed by a script; `script` = a script changed it) |
+| `inputdisplay.set{enabled, mode, corner, size, scale, opacity, x, y, players}` | any of the fields; `corner` accepts `tl tr bl br`; `x, y` (both, game pixels) place it instead of the corner; `scale` 0.25-8 overrides `size`; `players` a list or a number. The user's settings are not changed: they come back when the script stops |
+| `inputdisplay.reset()` | back to the user's settings now |
+| `inputdisplay.draw(x, y, player, [input], [options])` -> `w, h` | draws one controller (`player` 1-n) or device (`"Zapper"`, `"Paddle"`, `"Power Pad"`) with its top-left at `x, y` (in the current `gui.space`; on a canvas, canvas pixels). `input`: `nil` = what the console received this frame; a table of button / control names (any case) to `true`/`false` or numbers (`{A = true, Up = true}`, `{X = 120, Y = 80, Trigger = true}`): e.g. a TAS plan; or a number = the port's raw button mask. `options`: `{mode = "text"\|"diagram", scale, opacity, label = true\|false\|"text", backdrop = true\|false}` (defaults: the display's mode and size, the player number when it helps, a backdrop). `gui.inputdisplay` is the same function |
+| `inputdisplay.text(player, [input], [label])` -> string | the text line with released buttons as dots: `"P1 .^.. . A ... .."` (`label` `false` leaves out `P1`) |
+| `inputdisplay.size(player, [options])` -> `w, h` | what `draw` would cover |
+| `input.layout()` | the running system: `{system = "nes"\|"gb"\|"gbc"\|"snes"\|"gba", name, ports = {{player, name, buttons = {...}, connected}}, devices = {{name, connected, controls = {{name, kind = "button"\|"axis"\|"valid", min, max}}}}}`: button names are the system's own, in its order (Super NES: `B Y Select Start Up Down Left Right A X L R`) |
+
+Canvases have `c:inputdisplay(x, y, player, [input], [options])` (also `c:DrawInputDisplay`). Bad arguments (an unknown mode, button or
+field, a player that does not exist) raise an error naming the function and what is wrong.
+
+```lua
+-- the live pad of player 1 at the top right, and what the plan says for the next frame under it
+inputdisplay.set{ enabled = false }               -- the script draws its own
+local plan = { {A = true}, {A = true, Right = true}, {} }
+local i = 1
+while true do
+  local w = inputdisplay.size(1)
+  inputdisplay.draw(250 - w, 8, 1)
+  inputdisplay.draw(250 - w, 44, 1, plan[i], { label = "next" })
+  i = i % #plan + 1
+  emu.frameadvance()
+end
+```
+
+Scripts run on NES games only for now (the API reads the NES's memory and buses); `input.layout()` and `inputdisplay.*` are written for
+every system and are tested with each system's layout.
 
 ## Canvases
 
