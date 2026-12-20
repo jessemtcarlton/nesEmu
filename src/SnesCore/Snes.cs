@@ -86,7 +86,10 @@ public sealed partial class Snes : ICpuBus
     /// and <see cref="SnesUnsupportedChipException"/> for one that needs an enhancement chip.</summary>
     public void Load(byte[] rom)
     {
+        ArgumentNullException.ThrowIfNull(rom);
+        if (LoadAddOn(rom)) return;
         var cart = SnesCartridge.Parse(rom);
+        Board = null;
         Cart = cart;
         _sram = cart.Sram;
         Pal = RegionOverride ?? cart.Pal;
@@ -134,6 +137,7 @@ public sealed partial class Snes : ICpuBus
         Ppu.Reset();
         Apu.Reset();
         Cpu.IrqLine = false;
+        Board?.Reset();
         Cpu.Reset();
     }
 
@@ -358,10 +362,10 @@ public sealed partial class Snes : ICpuBus
             if (a < 0x2200) return ReadB(a & 0xFF);
             if (a < 0x4000) return _mdr;
             if (a < 0x4400) return ReadIo(a);
-            if (a < 0x6000) return _mdr;
+            if (a < 0x6000) return Board != null ? Board.ReadLow(addr, _mdr) : _mdr;
         }
         else if ((bank & 0xFE) == 0x7E) return _wram[(int)(addr & 0x1FFFF)];
-        return Cart!.Read(addr, _mdr);
+        return Board != null ? Board.Read(addr, _mdr) : Cart!.Read(addr, _mdr);
     }
 
     void WriteBus(uint addr, byte v)
@@ -375,10 +379,11 @@ public sealed partial class Snes : ICpuBus
             if (a < 0x2200) { WriteB(a & 0xFF, v); return; }
             if (a < 0x4000) return;
             if (a < 0x4400) { WriteIo(a, v); return; }
-            if (a < 0x6000) return;
+            if (a < 0x6000) { Board?.WriteLow(addr, v); return; }
         }
         else if ((bank & 0xFE) == 0x7E) { _wram[(int)(addr & 0x1FFFF)] = v; return; }
-        Cart!.Write(addr, v);
+        if (Board != null) Board.Write(addr, v);
+        else Cart!.Write(addr, v);
     }
 
     /// <summary>Diagnostics: called for every access to the sound ports (register, value, write) when set.</summary>
@@ -400,7 +405,7 @@ public sealed partial class Snes : ICpuBus
             return v;
         }
         if (reg < 0x40) return Ppu.Read(reg, _mdr);
-        return _mdr;
+        return Board != null ? Board.ReadB(reg, _mdr) : _mdr;
     }
 
     void WriteB(int reg, byte v)
@@ -418,6 +423,7 @@ public sealed partial class Snes : ICpuBus
             case 0x81: _wramAddr = (_wramAddr & 0x1FF00) | v; break;
             case 0x82: _wramAddr = (_wramAddr & 0x100FF) | v << 8; break;
             case 0x83: _wramAddr = (_wramAddr & 0x0FFFF) | (v & 1) << 16; break;
+            default: Board?.WriteB(reg, v); break;
         }
     }
 

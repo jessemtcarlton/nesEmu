@@ -12,8 +12,9 @@ public static class RomFiles
     public static readonly string[] NesExtensions = { ".nes", ".unf", ".unif", ".fds", ".qd", ".nsf", ".nsfe" };
     /// <summary>Game Boy (.gb, also the Super Game Boy enhanced ones) and Game Boy Color (.gbc) cartridges.</summary>
     public static readonly string[] GameBoyExtensions = { ".gb", ".gbc" };
-    /// <summary>Super NES / Super Famicom cartridges (.smc / .swc / .fig usually carry a 512-byte copier header).</summary>
-    public static readonly string[] SuperNesExtensions = { ".sfc", ".smc", ".swc", ".fig" };
+    /// <summary>Super NES / Super Famicom cartridges (.smc / .swc / .fig usually carry a 512-byte copier header), Sufami Turbo
+    /// mini-cartridges (.st) and Satellaview memory packs (.bs), which run on the Super NES core through their BIOS cartridge.</summary>
+    public static readonly string[] SuperNesExtensions = { ".sfc", ".smc", ".swc", ".fig", ".st", ".bs" };
     /// <summary>Game Boy Advance cartridges.</summary>
     public static readonly string[] GameBoyAdvanceExtensions = { ".gba", ".agb" };
     /// <summary>SG-1000 and SC-3000 cartridges.</summary>

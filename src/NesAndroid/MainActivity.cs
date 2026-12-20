@@ -655,6 +655,7 @@ public partial class MainActivity : Activity
         if (HandleHdPackResult(requestCode, resultCode, data)) return;
         if (HandleBootRomResult(requestCode, resultCode, data)) return;
         if (HandleGbaBiosResult(requestCode, resultCode, data)) return;
+        if (HandleAddOnResult(requestCode, resultCode, data)) return;
         if (HandleCameraPictureResult(requestCode, resultCode, data)) return;
         if (HandleMovieResult(requestCode, resultCode, data)) return;
         if (HandleLuaResult(requestCode, resultCode, data)) return;

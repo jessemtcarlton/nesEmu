@@ -33,7 +33,12 @@ public static class BiosIds
     public static string Describe(ConsoleSystem system, uint id)
     {
         if (id == BuiltIn) return "BeamRacer's built-in BIOS";
-        string file = system == ConsoleSystem.GameBoyAdvance ? "gba_bios.bin" : "disksys.rom";
+        string file = system switch
+        {
+            ConsoleSystem.GameBoyAdvance => "gba_bios.bin",
+            ConsoleSystem.SuperNes => "the Sufami Turbo or BS-X BIOS",
+            _ => "disksys.rom",
+        };
         return $"the original BIOS ({file}, CRC {id:X8})";
     }
 
@@ -48,7 +53,10 @@ public static class BiosIds
     /// <summary>The message for a state or movie made with a BIOS that is not available here.</summary>
     public static string Missing(ConsoleSystem system, uint id, string what) =>
         $"This {what} was made with {Describe(system, id)}, which was not found here. "
-        + (system == ConsoleSystem.GameBoyAdvance
-            ? "To use it, set that gba_bios.bin as the BIOS (Game Boy Advance menu) or put it next to the game."
-            : "To use it, set that disksys.rom as the FDS BIOS or put it next to the game.");
+        + system switch
+        {
+            ConsoleSystem.GameBoyAdvance => "To use it, set that gba_bios.bin as the BIOS (Game Boy Advance menu) or put it next to the game.",
+            ConsoleSystem.SuperNes => "To use it, set that BIOS in the Super NES menu or put it next to the game.",
+            _ => "To use it, set that disksys.rom as the FDS BIOS or put it next to the game.",
+        };
 }

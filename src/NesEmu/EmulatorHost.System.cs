@@ -206,8 +206,17 @@ public sealed partial class EmulatorHost
         InstallCartCore(Gb, () => { Gb.RequestedModel = model; Gb.Load(image, boot); }, image, path, patchPath, ephemeralName, patchStatus);
 
     /// <summary>Starts a Super NES game (<paramref name="pal"/>: the video standard, null = the cartridge's).</summary>
-    void InstallSnes(byte[] image, bool? pal, string? path, string? patchPath, string? ephemeralName, string? patchStatus) =>
-        InstallCartCore(Snes, () => { Snes.RegionOverride = pal; Snes.Load(image); }, image, path, patchPath, ephemeralName, patchStatus);
+    void InstallSnes(byte[] image, bool? pal, string? path, string? patchPath, string? ephemeralName, string? patchStatus)
+    {
+        // a Sufami Turbo or Satellaview game: its BIOS and slot B game (EmulatorHost.SnesAddOn.cs); slot B stays empty in netplay
+        var (bios, slotB, slotBName) = SnesAddOnFor(image, path, ephemeralName == null);
+        InstallCartCore(Snes, () =>
+        {
+            Snes.RegionOverride = pal; Snes.AddOnBios = bios; Snes.SufamiSlotB = slotB;
+            Snes.Load(image);
+            _slotBName = slotB == null ? null : slotBName;
+        }, image, path, patchPath, ephemeralName, patchStatus);
+    }
 
     /// <summary>Starts an SG-1000, Master System or Game Gear game. <paramref name="regionName"/>: the file name the region rules
     /// read (No-Intro tags such as "(Japan)" or "(Europe)").</summary>
@@ -306,12 +315,14 @@ public sealed partial class EmulatorHost
         catch (IOException) { } // no usable save: the game starts with empty RAM, as without one
         catch (UnauthorizedAccessException) { }
         _cartSaved = c.HasBattery ? (byte[]?)c.BatteryRam?.Clone() : null;
+        LoadSlotBBattery();
     }
 
     /// <summary>Writes the running cartridge's save file (EmuLock or emulation thread).</summary>
     void SaveCartBattery()
     {
         var c = CartCore!;
+        SaveSlotBBattery();
         if (!c.HasBattery || RomPath == null || c.GetBatteryRam() is not { } data) return;
         Directory.CreateDirectory(Settings.SaveDir);
         NesCore.Sync.SaveSync.WriteAtomic(SavePathFor(RomName, c.System), data);
@@ -319,5 +330,6 @@ public sealed partial class EmulatorHost
     }
 
     /// <summary>The cartridge RAM changed since the last save.</summary>
-    bool CartBatteryChanged() => CartCore is { HasBattery: true } c && c.BatteryRam is { } ram && (_cartSaved == null || !ram.AsSpan().SequenceEqual(_cartSaved));
+    bool CartBatteryChanged() => SlotBChanged()
+        || (CartCore is { HasBattery: true } c && c.BatteryRam is { } ram && (_cartSaved == null || !ram.AsSpan().SequenceEqual(_cartSaved)));
 }

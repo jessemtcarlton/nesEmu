@@ -49,6 +49,7 @@ static partial class Program
         EmulatorHost.InitFds();
         NesCore.FdsBios.Choice = (NesCore.FdsBiosChoice)Math.Clamp(settings.FdsBios, 0, 2);
         GbaCore.GbaBiosFile.Mode = (GbaCore.GbaBiosMode)Math.Clamp(settings.GbaBios, 0, 2);
+        SnesCore.SnesAddOnBios.Mode = (SnesCore.SnesAddOnBiosMode)Math.Clamp(settings.SnesAddOnBios, 0, 2);
         using var host = new EmulatorHost();
         var form = new MainForm(host, settings);
         if (display != null) form.SetDisplayFromString(display);

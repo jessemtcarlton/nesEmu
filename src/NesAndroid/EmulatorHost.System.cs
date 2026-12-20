@@ -139,8 +139,14 @@ public sealed unsafe partial class EmulatorHost
             case ConsoleSystem.SuperNes:
             {
                 var pal = SnesRegionSetting;
+                var (bios, slotB, slotBSave) = SnesAddOnFor(image, ephemeralName == null); // Sufami Turbo / Satellaview (EmulatorHost.SnesAddOn.cs)
                 core = Snes;
-                load = () => { Snes.RegionOverride = pal; Snes.Load(image); };
+                load = () =>
+                {
+                    Snes.RegionOverride = pal; Snes.AddOnBios = bios; Snes.SufamiSlotB = slotB;
+                    Snes.Load(image);
+                    _slotBSave = slotB == null ? null : slotBSave;
+                };
                 break;
             }
             case ConsoleSystem.Sg1000:
@@ -305,12 +311,14 @@ public sealed unsafe partial class EmulatorHost
         catch (IOException) { } // no usable save: the game starts with empty RAM, as without one
         catch (UnauthorizedAccessException) { }
         _lastSaved = c.HasBattery ? (byte[]?)c.BatteryRam?.Clone() : null;
+        LoadSlotBBattery();
     }
 
     /// <summary>Writes the running cartridge's save file (EmuLock or emulation thread).</summary>
     void SaveCartBattery()
     {
         var c = CartCore!;
+        SaveSlotBBattery();
         if (!c.HasBattery || _saveFile == null || c.GetBatteryRam() is not { } data) return;
         Directory.CreateDirectory(_saveDir);
         NesCore.Sync.SaveSync.WriteAtomic(_saveFile, data);
@@ -318,5 +326,6 @@ public sealed unsafe partial class EmulatorHost
     }
 
     /// <summary>The cartridge RAM changed since the last save (the Game Boy's clock alone does not make a save due).</summary>
-    bool CartBatteryChanged() => CartCore is { HasBattery: true } c && c.BatteryRam is { } ram && (_lastSaved == null || !ram.AsSpan().SequenceEqual(_lastSaved));
+    bool CartBatteryChanged() => SlotBChanged()
+        || (CartCore is { HasBattery: true } c && c.BatteryRam is { } ram && (_lastSaved == null || !ram.AsSpan().SequenceEqual(_lastSaved)));
 }

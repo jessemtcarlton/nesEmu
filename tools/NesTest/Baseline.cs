@@ -84,6 +84,7 @@ static class Baseline
             var sys = RomFiles.Detect(path);
             if (RomFiles.IsGameBoy(sys)) return HashGb(path, frames);
             if (RomFiles.IsSega8(sys)) return HashSms(path, sys, frames);
+            if (sys == ConsoleSystem.SuperNes) return HashSnes(path, frames);
             int n = frames.Max();
             var input = new byte[n + 2];
             for (int f = 0; f < input.Length; f++) input[f] = DiffTest.DefaultInput(f);
@@ -143,6 +144,31 @@ static class Baseline
         }
         string tag = sms.Model switch { SmsCore.SmsModel.Sg1000 => "SG", SmsCore.SmsModel.GameGear => "GG", _ => "SMS" };
         return new(tag, -1, sms.ContentCrc, h, null);
+    }
+
+    /// <summary>Super NES run (the Sufami Turbo and Satellaview sets): the built-in add-on BIOS, <see cref="SnesAddOnTest.Script"/>
+    /// on pad 1; hashes of work RAM + cartridge RAM (the achievements map) and the ARGB picture after frame k.</summary>
+    static RomRun HashSnes(string path, int[] frames)
+    {
+        var image = RomImage.Read(File.ReadAllBytes(path), path, RomFiles.SuperNesExtensions, stripCopierHeader: true);
+        var snes = new SnesCore.Snes();
+        snes.Apu.DiscardOutput = true;
+        snes.Load(image.Image);
+        var ram = snes.Memory.First(m => m.Name == "achievements");
+        var h = new Dictionary<int, string>();
+        int n = frames.Max();
+        for (int f = 1; f <= n; f++)
+        {
+            snes.SetButtons(0, SnesAddOnTest.Script(f - 1));
+            snes.RunFrame();
+            if (!frames.Contains(f)) continue;
+            uint r = DiffTest.FnvBasis;
+            for (int i = 0; i < ram.Size; i++) r = (r ^ ram.Peek(i)) * DiffTest.FnvPrime;
+            uint scr = DiffTest.FnvBasis;
+            foreach (var px in snes.FrameBuffer) scr = (scr ^ px) * DiffTest.FnvPrime;
+            h[f] = $"{r:x8}:{scr:x8}";
+        }
+        return new(snes.AddOn == SnesCore.SnesAddOn.None ? "SNES" : snes.AddOn.ToString(), -1, snes.ContentCrc, h, null);
     }
 
     static int Record(string file, string? list, string? set, int[] frames, Roots roots, int jobs)

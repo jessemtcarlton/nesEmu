@@ -104,6 +104,11 @@ public sealed class Settings
     /// <summary>Which BIOS Game Boy Advance games run on (GbaCore.GbaBiosMode): 0 = the user's gba_bios.bin if found, else the
     /// built-in one; 1 = always the built-in one; 2 = the user's only.</summary>
     public int GbaBios { get; set; }
+    /// <summary>Which BIOS Sufami Turbo and Satellaview games run on (SnesCore.SnesAddOnBiosMode): 0 = the user's original if
+    /// found, else the built-in one; 1 = always the built-in one; 2 = the user's only.</summary>
+    public int SnesAddOnBios { get; set; }
+    /// <summary>The Sufami Turbo game in slot B (a file path; empty = the slot is empty).</summary>
+    public string SufamiSlotB { get; set; } = "";
     /// <summary>Video standard of SG-1000 / Master System games: "auto" (PAL for European releases by the file name), "ntsc" or
     /// "pal". The Game Gear is always 60 Hz.</summary>
     public string SmsVideo { get; set; } = "auto";

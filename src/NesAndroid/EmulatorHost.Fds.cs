@@ -16,6 +16,7 @@ public sealed unsafe partial class EmulatorHost
     {
         try { if (File.Exists(BiosFile)) FdsBios.Override = FdsBios.Extract(File.ReadAllBytes(BiosFile)); } catch { }
         if (!GbaCore.GbaBiosFile.SearchDirs.Contains(_saveDir)) GbaCore.GbaBiosFile.SearchDirs.Add(_saveDir); // gba_bios.bin, kept like the FDS BIOS
+        if (!SnesCore.SnesAddOnBios.SearchDirs.Contains(_saveDir)) SnesCore.SnesAddOnBios.SearchDirs.Add(_saveDir); // STBIOS.bin, BS-X.bin
     }
 
     string GbaBiosPath => System.IO.Path.Combine(_saveDir, "gba_bios.bin");

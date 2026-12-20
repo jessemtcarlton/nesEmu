@@ -142,6 +142,12 @@ on-screen pad shows an X / Y / A / B diamond and L / R pills for the Super NES, 
 
 **BIOS and options.** The GBA runs a built-in clean-room BIOS unless the user's `gba_bios.bin` (16 KB) is chosen (Auto / Built-in /
 Original; found next to the game, in the BIOS folder, or imported on Android); the Super NES region is Auto / NTSC / PAL.
+Sufami Turbo (.st) and Satellaview (.bs) games run on the Super NES core behind a `SnesBoard` (the adapter's or the BS-X
+cartridge's memory controller, `Snes.Board`; a board answers every cartridge access, the $5000 area and the unused B-bus
+registers) and a BIOS cartridge: BeamRacer's built-in ones (`SufamiBios`, `SatellaviewBios`: small 65C816 programs whose work is
+done in C# behind WDM traps, `Cpu65816.WdmHook`) or the user's originals (`SnesAddOnBios`: Auto / Built-in / Original, found by
+their headers); the Sufami Turbo's slot B game is a host setting with its own battery file. `Snes` implements `IBiosCore` for
+them (null for plain cartridges); the BIOS id is a saved field of the board. See `docs/cleanroom/SNESADDONS.md`.
 The BIOS is code the game runs but not emulated state, so its identity travels with everything that must replay exactly
 (`Systems/IBiosCore.cs`; `Gba` and, for FDS disks, `Nes` implement it; 0 = built-in, else the CRC32 of the user's image). GBA
 states (version 2) name it in the header and FDS states in a saved field of the FDS mapper; loading one made with another BIOS

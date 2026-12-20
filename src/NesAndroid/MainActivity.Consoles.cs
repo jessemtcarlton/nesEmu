@@ -15,6 +15,7 @@ public partial class MainActivity
     {
         _host.SnesRegionSetting = Store.GetString(PrefSnesRegion, "auto") switch { "ntsc" => false, "pal" => true, _ => null };
         GbaBiosFile.Mode = (GbaBiosMode)Math.Clamp(Store.GetInt(PrefGbaBios, 0), 0, 2);
+        LoadAddOnPrefs();
         _host.SmsPalSetting = Store.GetString(PrefSmsVideo, "auto") switch { "ntsc" => false, "pal" => true, _ => null };
         _host.SmsJapanSetting = Store.GetString(PrefSmsRegion, "auto") switch { "japan" => true, "export" => false, _ => null };
         _host.SmsFmSetting = Store.GetBoolean(PrefSmsFm, true);
@@ -26,6 +27,7 @@ public partial class MainActivity
         Choice("Video standard", new[] { "Auto", "NTSC (60 Hz)", "PAL (50 Hz)" },
             () => _host.SnesRegionSetting switch { false => 1, true => 2, _ => 0 }, SetSnesRegion, () => !_host.NetplayActive);
         Caption(() => "Auto: the one the cartridge was made for. A change restarts a running Super NES game.");
+        BuildAddOnRows(); // MainActivity.SnesAddOn.cs
 
         Section("Game Boy Advance");
         Choice("BIOS", new[] { "Auto", "Built-in", "gba_bios.bin" }, () => (int)GbaBiosFile.Mode, i => SetGbaBiosMode((GbaBiosMode)i), () => !_host.NetplayActive);
@@ -112,6 +114,7 @@ public partial class MainActivity
     {
         SnesCore.SnesUnsupportedChipException c => "This Super NES game cannot run in BeamRacer yet: " + c.Message + ".",
         GbaUnsupportedCartException g => "This Game Boy Advance cartridge cannot run in BeamRacer: " + g.Message,
+        SnesCore.SnesAddOnBiosMissingException b => $"The Sufami Turbo / Satellaview BIOS is set to Original, and no {SnesCore.SnesAddOnBios.Name(b.AddOn)} BIOS was imported. Import it in the menu (Super NES), or choose Auto or Built-in.",
         GbaBiosMissingException => "The Game Boy Advance BIOS is set to gba_bios.bin, and none was imported. Import it in the menu (Game Boy Advance > Import gba_bios.bin), or choose Auto or Built-in.",
         _ => null,
     };

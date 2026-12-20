@@ -98,7 +98,7 @@ public enum NetStep { Run, Stall, Closed }
 /// </summary>
 public sealed partial class NetplaySession : IDisposable
 {
-    public const int ProtocolVersion = 11; // 4: save state format 2 at session start; 5: clean-room DMA/interrupt/frame counter state layout; 6: session speed; 7: system in Hello; 8: game announcement, auto-match, patch and game transfer; 9: Super NES and Game Boy Advance games (an older peer cannot run or match them); 10: the start state names the GBA / FDS BIOS and the joiner runs the host's (IBiosCore); 11: SG-1000, Master System and Game Gear games
+    public const int ProtocolVersion = 13; // 4: save state format 2 at session start; 5: clean-room DMA/interrupt/frame counter state layout; 6: session speed; 7: system in Hello; 8: game announcement, auto-match, patch and game transfer; 9: Super NES and Game Boy Advance games (an older peer cannot run or match them); 10: the start state names the GBA / FDS BIOS and the joiner runs the host's (IBiosCore); 11: SG-1000, Master System and Game Gear games; 12: (reserved for the Mega Drive); 13: Sufami Turbo and Satellaview games and their BIOS (an older peer cannot run them)
 
     /// <summary>The reject text for peers on different protocol versions: names both and says which side must update (the
     /// joiner reads it, so "you" is the joiner).</summary>
