@@ -41,6 +41,7 @@ static partial class Program
             Settings.TestDir = Path.Combine(Path.GetTempPath(), "BeamRacer-test-" + Environment.ProcessId);
         var settings = selfTest != null || pacingSecs > 0 ? new Settings() : Settings.Load();
         settings.NoSave = selfTest != null || pacingSecs > 0;   // test runs must not overwrite the user's settings.json
+        if (selfTest != null || pacingSecs > 0) InputDevices.AllowDeviceOutput = false; // nor rumble, light or reconfigure a real controller
         if (renderer != null) settings.Renderer = renderer.Equals("gdi", StringComparison.OrdinalIgnoreCase) ? "GDI" : "D3D11";
         if (hdr != null) settings.HdrOutput = hdr.Equals("sdr", StringComparison.OrdinalIgnoreCase) ? Controls.HdrOutput.ForceSdr : Controls.HdrOutput.Auto;
         if (sync != null) settings.SyncMode = sync.ToLowerInvariant() switch { "timer" => 1, "vrr" => 2, "display" => 3, _ => 0 };
@@ -619,11 +620,41 @@ static partial class Program
             Check(form.InputBindings.Hotkeys[(int)Hotkey.Pause, 0] == Bind.Key('P'), "Cancel keeps the bindings");
             form.SetInputMap(InputMap.Defaults());
             Check(host.Input.Resolver.MatchKey(0x70, 0, false) < 0 && host.Input.Resolver.MatchKey('P', 0, false) == (int)Hotkey.Pause, "defaults restored");
+            fail += PlayStationNamesTest(form, host, shot);
             Check(_selftestErrors.Count == 0, "no errors");
             Console.WriteLine("selftest: controllers dialog " + (fail == 0 ? "ok" : fail + " failures"));
             return fail == 0 ? 0 : 30;
         }
         finally { _selftestErrors = null; }
+    }
+
+    /// <summary>Selftest: a pretend DualSense (no hardware) drives player 1; controller setup names its buttons the PlayStation
+    /// way (players tab: Cross / touchpad pressed; buttons tab: player 1's controller column) and hotkeys follow it.</summary>
+    static int PlayStationNamesTest(MainForm form, EmulatorHost host, Action<Form, string> shot)
+    {
+        int fail = 0;
+        void Check(bool ok, string what) { if (!ok) { fail++; Console.Error.WriteLine("selftest: controllers: FAIL " + what); } }
+        var devices = host.Input.Devices;
+        var pad = devices.AddTestDevice("test:dualsense", "DualSense Wireless Controller (selftest)", NesCore.PadFamily.DualSense);
+        try
+        {
+            pad.State = new PadState { Buttons = 1u << PadElem.A | 1u << PadElem.Misc };
+            bool alone = devices.Connected.Length == 1;
+            if (alone) Check(Bind.Pad(PadElem.Back, PadElem.RB).Display == "Pad Create + R1", "hotkey names follow the DualSense: " + Bind.Pad(PadElem.Back, PadElem.RB).Display);
+            var dlg = form.ShowControllers(false);
+            Pump(300);
+            dlg.TestSelectTab(0); Pump(150); shot(dlg, "controllers-dualsense-players");
+            dlg.TestSelectTab(1); Pump(150); shot(dlg, "controllers-dualsense-buttons");
+            Check(dlg.TestBindText(0, 2).Length > 0, "player 1 controller column filled");
+            if (alone) Check(dlg.TestBindText((int)NesButton.A, 2) == "Pad Cross \u2715",
+                "player 1's A shows a PlayStation name: " + dlg.TestBindText((int)NesButton.A, 2));
+            dlg.Close();
+            Pump(150);
+        }
+        finally { devices.RemoveTestDevice(pad); }
+        Check(devices.Connected.Length > 0 || PadLabels.Default == NesCore.PadFamily.Generic, "names back to generic without controllers");
+        Console.WriteLine("selftest: controllers PlayStation names " + (fail == 0 ? "ok" : fail + " failures"));
+        return fail;
     }
 
     /// <summary>Selftest: TAS editor (new project, drawn input, marker, branch, greenzone seeks, playback) and the TAS OSD; screenshots both.</summary>

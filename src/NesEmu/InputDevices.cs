@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Runtime.InteropServices;
+using NesCore;
 
 namespace NesEmu;
 
@@ -7,18 +8,28 @@ namespace NesEmu;
 public sealed class PadDevice
 {
     public string Id = "", TypeKey = "", Name = "";
+    /// <summary>Which kind of pad (button names on screen; PlayStation pads also get rumble, light bar and motion here).</summary>
+    public PadFamily Family;
     public int XSlot = -1;
     public bool IsXInput => XSlot >= 0;
     public volatile bool Connected;
     /// <summary>Current state (XInput: polled; HID: updated by WM_INPUT on the UI thread). Torn reads are harmless.</summary>
     public PadState State;
     public PadInfo Info => new(Id, TypeKey, Name);
+    /// <summary>Motion sensors (PlayStation pads once they send full reports; otherwise not <see cref="PadMotion.Valid"/>).
+    /// Written with <see cref="State"/>; torn reads are harmless.</summary>
+    public PadMotion Motion;
 
     // HID
     internal IntPtr Handle, Preparsed;
     internal int ReportBytes, MaxUsages;
     internal int[] ButtonMap = Array.Empty<int>();
     internal HidValue[] Values = Array.Empty<HidValue>();
+    /// <summary>PlayStation pad: connected over Bluetooth (report ids and CRCs differ from USB).</summary>
+    internal bool Bluetooth;
+    internal PadCalibration Calibration = PadCalibration.Nominal;
+    /// <summary>PlayStation pad: the output side (rumble, lights), owned by the PlayStation writer thread.</summary>
+    internal SonyLink? Sony;
 }
 
 struct HidValue { public ushort Usage; public int Axis; public bool Invert, Trigger, Hat; public int Min, Max, Bits; }
@@ -31,7 +42,7 @@ struct HidValue { public ushort Usage; public int Axis; public bool Invert, Trig
 /// Raw input is registered with INPUTSINK (also in the background; <see cref="Input"/> decides whether to use it) and DEVNOTIFY
 /// (hot-plug). No extra libraries: nothing to bundle in the single-file exe.
 /// </summary>
-public sealed class InputDevices
+public sealed partial class InputDevices
 {
     // ---------------------------------------------------------------- XInput
     [StructLayout(LayoutKind.Sequential)] struct XInputGamepad { public ushort Buttons; public byte LT, RT; public short LX, LY, RX, RY; }
@@ -63,7 +74,7 @@ public sealed class InputDevices
 
     public InputDevices()
     {
-        for (int i = 0; i < 4; i++) _x[i] = new PadDevice { Id = "xinput:" + i, TypeKey = "xinput", XSlot = i, Name = "Xbox controller " + (i + 1) + " (XInput)" };
+        for (int i = 0; i < 4; i++) _x[i] = new PadDevice { Id = "xinput:" + i, TypeKey = "xinput", XSlot = i, Name = "Xbox controller " + (i + 1) + " (XInput)", Family = PadFamily.Xbox };
     }
 
     /// <summary>Starts HID input (call on the UI thread; WM_INPUT arrives there) and probes XInput once.</summary>
@@ -87,6 +98,7 @@ public sealed class InputDevices
 
     public void Stop()
     {
+        StopPlayStation();
         try { _window?.DestroyHandle(); } catch { }
         _window = null;
         lock (_lock)
@@ -105,6 +117,7 @@ public sealed class InputDevices
             foreach (var x in _x) if (x.Connected) list.Add(x);
             foreach (var h in _hid) if (h.Connected) list.Add(h);
             Volatile.Write(ref _connected, list.ToArray());
+            PadLabels.Default = PadLabels.Common(list.Select(x => x.Family));
             Interlocked.Increment(ref _version);
         }
         Hotplug?.Invoke(d, connected);
@@ -144,9 +157,10 @@ public sealed class InputDevices
         6 or 7 => " (XInput guitar)", 8 => " (XInput drum kit)", 0x13 => " (XInput arcade pad)", _ => " (XInput)",
     };
 
-    /// <summary>Short rumble on an XInput pad (to find out which one it is); false if the pad cannot rumble.</summary>
+    /// <summary>Short rumble on an XInput or PlayStation pad (to find out which one it is); false if the pad cannot rumble.</summary>
     public bool Identify(PadDevice d)
     {
+        if (d.Sony != null) return IdentifyPlayStation(d);
         if (!d.IsXInput || !d.Connected || _xinputBroken) return false;
         try
         {
@@ -263,7 +277,12 @@ public sealed class InputDevices
         finally { Marshal.FreeHGlobal(info); }
         if (page != 1 || usage is not (4 or 5 or 8)) return;
         string? path = DeviceName(h);
-        if (path == null || path.Contains("IG_", StringComparison.OrdinalIgnoreCase)) return; // XInput pad: read through XInput
+        if (path == null) return;
+        if (path.Contains("IG_", StringComparison.OrdinalIgnoreCase)) // XInput pad: read through XInput
+        {
+            if (vid == PadFamilies.ValveVendor) NoteSteamVirtual(h, true);
+            return;
+        }
         // report descriptor (preparsed data)
         size = 0;
         if (GetRawInputDeviceInfoW(h, RIDI_PREPARSEDDATA, IntPtr.Zero, ref size) == uint.MaxValue || size == 0) return;
@@ -316,6 +335,7 @@ public sealed class InputDevices
             if (dev == null) { dev = new PadDevice { Id = id }; _hid.Add(dev); }
             else if (dev.Preparsed != IntPtr.Zero) Marshal.FreeHGlobal(dev.Preparsed);
             dev.TypeKey = $"hid:{vid:x4}:{pid:x4}";
+            dev.Family = PadFamilies.Of(vid, pid);
             dev.Name = name;
             dev.Handle = h;
             dev.Preparsed = pre;
@@ -324,15 +344,20 @@ public sealed class InputDevices
             dev.ButtonMap = HidLayout.ButtonMap(vid, pid);
             dev.Values = values.ToArray();
             dev.State = default;
+            dev.Motion = default;
+            // Bluetooth: the HID-over-Bluetooth service in the path, or reports longer than the USB ones
+            dev.Bluetooth = path.Contains("00001124-0000-1000-8000-00805f9b34fb", StringComparison.OrdinalIgnoreCase) || caps.InputReportByteLength > PlayStationReports.UsbInputSize;
         }
+        if (PadFamilies.IsPlayStation(dev.Family)) AttachPlayStation(dev, path, caps.OutputReportByteLength, caps.FeatureReportByteLength);
         Publish(dev, true);
     }
 
     void Remove(IntPtr h)
     {
+        NoteSteamVirtual(h, false);
         PadDevice? dev;
         lock (_lock) dev = _hid.Find(d => d.Connected && d.Handle == h);
-        if (dev != null) Publish(dev, false);
+        if (dev != null) { DetachPlayStation(dev); Publish(dev, false); }
     }
 
     byte[] _buf = new byte[1024];
@@ -362,6 +387,18 @@ public sealed class InputDevices
 
     unsafe void Parse(PadDevice d, byte* report, uint len)
     {
+        if (d.Sony != null)
+        {
+            // full reports (and the extended Bluetooth ones, which the HID descriptor does not describe) are read directly
+            var st = d.State;
+            var mo = d.Motion;
+            if (PlayStationReports.ParseInput(d.Family, d.Bluetooth, new ReadOnlySpan<byte>(report, (int)len), ref st, ref mo, d.Calibration))
+            {
+                d.State = st;
+                d.Motion = mo;
+                return;
+            }
+        }
         var s = d.State;
         bool any = false;
         uint n = (uint)Math.Min(d.MaxUsages, _usages.Length);

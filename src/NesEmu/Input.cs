@@ -87,6 +87,7 @@ public sealed class Input
         for (int i = 0; i < devs.Length; i++) infos[i] = devs[i].Info;
         _assign = PadAssigner.Assign(infos, r.Map);
         _assignVer = ver; _assignRes = r; _assignDevs = devs;
+        Devices.ShowPlayers(devs, _assign, r.Map.PlayerLights); // PlayStation light bars: the player colour
     }
 
     /// <summary>

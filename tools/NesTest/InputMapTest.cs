@@ -212,12 +212,13 @@ static class InputMapTest
         m.Hotkeys[(int)Hotkey.PreviousSlot, 0] = Bind.Key(0x77, Bind.ModShift);
         m.StickThreshold = 9000;
         m.BackgroundControllers = true;
+        m.PlayerLights = false;
         return m;
     }
 
     static bool Same(InputMap a, InputMap b)
     {
-        if (a.StickThreshold != b.StickThreshold || a.BackgroundControllers != b.BackgroundControllers) return false;
+        if (a.StickThreshold != b.StickThreshold || a.BackgroundControllers != b.BackgroundControllers || a.PlayerLights != b.PlayerLights) return false;
         for (int p = 0; p < 4; p++)
         {
             var x = a.Player[p]; var y = b.Player[p];

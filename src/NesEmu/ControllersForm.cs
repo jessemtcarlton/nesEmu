@@ -32,8 +32,9 @@ public sealed class ControllersForm : Form
     readonly Button[] _detect = new Button[4];
     readonly Label[] _now = new Label[4];
     readonly ComboBox _swapA = Combo(100, 152, 50), _swapB = Combo(200, 152, 50);
-    readonly ListView _devList = new() { Left = 10, Top = 20, Width = 758, Height = 150, View = View.Details, FullRowSelect = true, HideSelection = false, HeaderStyle = ColumnHeaderStyle.Nonclickable };
-    readonly CheckBox _background = new() { Left = 200, Top = 177, Width = 560, Text = "Controllers keep working while BeamRacer is in the background (keyboard and mouse never do)" };
+    readonly ListView _devList = new() { Left = 10, Top = 20, Width = 758, Height = 128, View = View.Details, FullRowSelect = true, HideSelection = false, HeaderStyle = ColumnHeaderStyle.Nonclickable };
+    readonly CheckBox _background = new() { Left = 200, Top = 155, Width = 560, Text = "Controllers keep working while BeamRacer is in the background (keyboard and mouse never do)" };
+    readonly CheckBox _playerLights = new() { Left = 200, Top = 179, Width = 560, Text = "PlayStation controllers: the light bar shows the player's colour" };
     int _devVersion = -1;
 
     // buttons tab
@@ -95,6 +96,7 @@ public sealed class ControllersForm : Form
         Shown += (_, _) => _timer.Start();
         FormClosing += (_, _) => { EndCapture(); _timer.Stop(); };
         _status.Text = "Press buttons on a controller to see which row lights up. \"Press a button...\" assigns the next device you press to that player.";
+        if (Dev.SteamDuplicateHint is { Length: > 0 } hint) { _status.ForeColor = Theme.Amber; _status.Text = hint; }
     }
 
     // ================================================================ players tab
@@ -150,14 +152,15 @@ public sealed class ControllersForm : Form
         _devList.Columns.Add("Device", 330);
         _devList.Columns.Add("Drives", 110);
         _devList.Columns.Add("Pressed", 300);
-        var identify = new Button { Text = "Identify (rumble)", Left = 10, Top = 175, Width = 130, Height = 26 };
+        var identify = new Button { Text = "Identify (rumble)", Left = 10, Top = 153, Width = 130, Height = 26 };
         identify.Click += (_, _) =>
         {
             if (_devList.SelectedItems.Count == 0 || _devList.SelectedItems[0].Tag is not PadDevice d) { _status.Text = "Select a controller in the list first."; return; }
-            _status.Text = Dev.Identify(d) ? d.Name + " rumbles." : "Only XInput (Xbox-compatible) controllers can rumble here; press a button on it and watch the list instead.";
+            _status.Text = Dev.Identify(d) ? d.Name + " rumbles." : "Only Xbox-compatible and PlayStation controllers can rumble here; press a button on it and watch the list instead.";
         };
         _background.CheckedChanged += (_, _) => { if (!_loading) { _map.BackgroundControllers = _background.Checked; Changed(); } };
-        devs.Controls.AddRange(new Control[] { _devList, identify, _background });
+        _playerLights.CheckedChanged += (_, _) => { if (!_loading) { _map.PlayerLights = _playerLights.Checked; Changed(); } };
+        devs.Controls.AddRange(new Control[] { _devList, identify, _background, _playerLights });
         page.Controls.AddRange(new Control[] { ports, players, devs });
         return page;
     }
@@ -192,6 +195,7 @@ public sealed class ControllersForm : Form
         if (devs.Length == 0) _devList.Items.Add(new ListViewItem(new[] { "(no controllers connected)", "", "" }));
         _devList.EndUpdate();
         _devVersion = Dev.Version;
+        if (Dev.SteamDuplicateHint is { Length: > 0 } hint) { _status.ForeColor = Theme.Amber; _status.Text = hint; }
         RefreshConflicts(); // which players have a controller decides hotkey clashes
     }
 
@@ -259,7 +263,7 @@ public sealed class ControllersForm : Form
             Left = 10, Top = 418, Width = 770, Height = 64, ForeColor = Theme.Dim,
             Text = "Click a binding, then press the key, controller button, trigger or stick direction. For a mouse button, click it on the binding itself. " +
                    "Esc cancels, Delete clears. Keyboard columns edit the player's keyboard profile (two players can share the keyboard with profiles 1 and 2); " +
-                   "controller columns apply to whichever controller drives the player. Controller buttons use Xbox names and positions (A = bottom, B = right, X = left, Y = top).",
+                   "controller columns apply to whichever controller drives the player. Controller buttons are named as on the player's controller (Cross, A, B...) and stored by position, so they carry over to any pad.",
         });
         return page;
     }
@@ -285,6 +289,7 @@ public sealed class ControllersForm : Form
                        (pl.Controller.Length > 0 ? "" : "; no controller");
         _resetKb.Text = k > 0 ? $"Reset keyboard {k} to defaults" : "Reset keyboard to defaults";
         _resetKb.Enabled = k > 0;
+        var family = PlayerFamily(p);
         for (int b = 0; b < InputMap.Buttons; b++)
             for (int c = 0; c < 4; c++)
             {
@@ -294,8 +299,21 @@ public sealed class ControllersForm : Form
                 btn.Enabled = kbCol ? k > 0 : true;
                 var t = ButtonTarget(b, c);
                 var bind = kbCol && k == 0 ? default : InputConflicts.Table(_map, t.Table)[t.Row, t.Slot];
-                btn.Text = bind.IsNone ? "-" : bind.Display;
+                btn.Text = bind.IsNone ? "-" : kbCol ? bind.Display : PadLabels.Display(bind, family);
             }
+    }
+
+    /// <summary>Button names for a player's controller column: the controller driving it, else the one it is set to.</summary>
+    PadFamily PlayerFamily(int p)
+    {
+        var devs = Dev.Connected;
+        var assign = PadAssigner.Assign(devs.Select(d => d.Info).ToList(), _map);
+        if (assign[p].Length > 0) return PadLabels.Common(assign[p].Select(i => devs[i].Family));
+        string type = PadAssigner.TypeOfId(_map.Player[p].Controller);
+        if (type == "xinput") return PadFamily.Xbox;
+        if (type.Length == 13 && int.TryParse(type.AsSpan(4, 4), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int vid) &&
+            int.TryParse(type.AsSpan(9, 4), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int pid)) return PadFamilies.Of(vid, pid);
+        return PadLabels.Default;
     }
 
     // ================================================================ hotkeys tab
@@ -346,6 +364,7 @@ public sealed class ControllersForm : Form
         _four.Checked = _config.FourScore; _port1.Enabled = _port2.Enabled = !_config.FourScore; _auto.Checked = AutoDevices;
         for (int p = 0; p < 4; p++) _kb[p].SelectedIndex = Math.Clamp(_map.Player[p].Keyboard, 0, 2);
         _background.Checked = _map.BackgroundControllers;
+        _playerLights.Checked = _map.PlayerLights;
         _threshold.Value = Math.Clamp((decimal)Math.Round(_map.StickThreshold / 327.67), _threshold.Minimum, _threshold.Maximum);
         _loading = false;
         RebuildDeviceCombos();
@@ -442,7 +461,8 @@ public sealed class ControllersForm : Form
             table[t.Row, t.Slot] = cap.Bind;
             if (table[t.Row, 1 - t.Slot] == cap.Bind) table[t.Row, 1 - t.Slot] = default;
             var uses = InputConflicts.UsesOf(_map, t, cap.Bind, PadPlayers());
-            _status.Text = t.Describe() + " = " + cap.Bind.Display + (uses.Count > 0 ? "   (also used by: " + string.Join(", ", uses) + ")" : "");
+            var family = cap.PadIndex >= 0 && cap.PadIndex < _capDevs.Length ? _capDevs[cap.PadIndex].Family : PadLabels.Default;
+            _status.Text = t.Describe() + " = " + PadLabels.Display(cap.Bind, family) + (uses.Count > 0 ? "   (also used by: " + string.Join(", ", uses) + ")" : "");
             _status.ForeColor = uses.Count > 0 ? Theme.Amber : Theme.Ink;
         }
         else _status.Text = "Cancelled.";
@@ -516,7 +536,7 @@ public sealed class ControllersForm : Form
                 int idx = Array.IndexOf(devs, d);
                 drives = string.Join(", ", Enumerable.Range(0, 4).Where(p => idx >= 0 && assign[p].Contains(idx)).Select(p => "Player " + (p + 1)));
                 if (drives.Length == 0) drives = "nobody";
-                if (idx >= 0) pressed = Pressed(masks[idx]);
+                if (idx >= 0) pressed = Pressed(masks[idx], d.Family);
             }
             Set(it, 1, drives);
             Set(it, 2, pressed);
@@ -541,11 +561,11 @@ public sealed class ControllersForm : Form
 
     static void Set(ListViewItem it, int col, string text) { if (it.SubItems[col].Text != text) it.SubItems[col].Text = text; }
 
-    static string Pressed(ulong m)
+    static string Pressed(ulong m, PadFamily family)
     {
         if (m == 0) return "";
         var l = new List<string>();
-        for (int e = 0; e < PadElem.Count; e++) if ((m >> e & 1) != 0) l.Add(PadElem.Name(e));
+        for (int e = 0; e < PadElem.Count; e++) if ((m >> e & 1) != 0) l.Add(PadLabels.Name(e, family));
         return string.Join(", ", l);
     }
 
@@ -570,5 +590,6 @@ public sealed class ControllersForm : Form
     internal void TestSelectTab(int i) => _tabs.SelectedIndex = i;
     internal void TestSetBind(BindTarget t, Bind b) { InputConflicts.Table(_map, t.Table)[t.Row, t.Slot] = b; Changed(); }
     internal string TestConflictText => _conflicts.Text;
+    internal string TestBindText(int row, int col) => _bindBtn[row, col].Text;
     internal void TestOk() { DialogResult = DialogResult.OK; Close(); }
 }

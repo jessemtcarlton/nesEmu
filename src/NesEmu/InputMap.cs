@@ -134,11 +134,11 @@ public readonly struct Bind : IEquatable<Bind>
         _ => "",
     };
 
-    /// <summary>Text for the user (menus, dialog).</summary>
+    /// <summary>Text for the user (menus, dialog), with the button names of the connected controllers (<see cref="PadLabels.Default"/>).</summary>
     public string Display => Kind switch
     {
         KindKey => Mods(Mod) + Vk.Name(Code),
-        KindPad => "Pad " + PadElem.Name(Code) + (Mod != 0 ? " + " + PadElem.Name(Mod - 1) : ""),
+        KindPad => "Pad " + PadLabels.Name(Code) + (Mod != 0 ? " + " + PadLabels.Name(Mod - 1) : ""),
         _ => "",
     };
 
@@ -261,6 +261,8 @@ public sealed class InputMap
     public int StickThreshold = DefaultStickThreshold;
     /// <summary>Controllers keep working while another program has the focus (keyboard and mouse never do).</summary>
     public bool BackgroundControllers;
+    /// <summary>PlayStation controllers' light bar (and DualSense player lights) show the player they drive.</summary>
+    public bool PlayerLights = true;
 
     public static bool IsHeld(Hotkey h) => h is Hotkey.FastForward or Hotkey.Rewind or Hotkey.VsCoin1 or Hotkey.VsCoin2 or Hotkey.VsService or Hotkey.Microphone;
 
@@ -356,7 +358,7 @@ public sealed class InputMap
 
     public InputMap Clone()
     {
-        var m = new InputMap { StickThreshold = StickThreshold, BackgroundControllers = BackgroundControllers };
+        var m = new InputMap { StickThreshold = StickThreshold, BackgroundControllers = BackgroundControllers, PlayerLights = PlayerLights };
         for (int p = 0; p < Players; p++) m.Player[p] = Player[p].Clone();
         for (int k = 0; k < Profiles; k++) Array.Copy(Keyboard[k], m.Keyboard[k], Keyboard[k].Length);
         Array.Copy(Hotkeys, m.Hotkeys, Hotkeys.Length);
@@ -399,7 +401,7 @@ public sealed class InputMap
 
     public InputMapSettings ToSettings()
     {
-        var s = new InputMapSettings { StickThreshold = StickThreshold, BackgroundControllers = BackgroundControllers };
+        var s = new InputMapSettings { StickThreshold = StickThreshold, BackgroundControllers = BackgroundControllers, PlayerLights = PlayerLights };
         foreach (var p in Player)
             s.Players.Add(new PlayerSettings { Keyboard = p.Keyboard, Controller = p.Controller, ControllerName = p.ControllerName, Pad = Save<NesButton>(p.Pad) });
         foreach (var k in Keyboard) s.Keyboards.Add(Save<NesButton>(k));
@@ -414,6 +416,7 @@ public sealed class InputMap
         if (s == null) return m;
         m.StickThreshold = Math.Clamp(s.StickThreshold, 1000, 32000);
         m.BackgroundControllers = s.BackgroundControllers;
+        m.PlayerLights = s.PlayerLights;
         if (s.Players != null)
             for (int p = 0; p < Players && p < s.Players.Count; p++)
             {
@@ -460,6 +463,8 @@ public sealed class InputMapSettings
     public Dictionary<string, List<string>> Hotkeys { get; set; } = new();
     public int StickThreshold { get; set; } = InputMap.DefaultStickThreshold;
     public bool BackgroundControllers { get; set; }
+    /// <summary>PlayStation light bars show the player colour (absent in older files: on).</summary>
+    public bool PlayerLights { get; set; } = true;
 }
 
 public sealed class PlayerSettings
