@@ -13,3 +13,4 @@ Per-part source lists: `COMMODORE-*.md` in this folder.
 | CPU | Mos6502Core (docs/cleanroom/MOS6502.md); the 6510's I/O port from the MOS 6510 data sheet and the Commodore 64 Programmer's Reference Guide (memory map, ch. 5) |
 | VIA 6522 (`Via6522.cs`) | MOS 6522 VIA data sheet (registers, timer 1 / 2 modes and timing diagrams, shift register modes, PCR / ACR / IFR / IER) |
 | CIA 6526 (`Cia6526.cs`) | MOS 6526 CIA data sheet (timers, control registers, time of day with alarm and latch, serial port, ICR); the Commodore 64 Programmer's Reference Guide appendix on the 6526 |
+| VIC 6560 / 6561 (`Vic6560*.cs`) | MOS 6560 / 6561 data sheet, VIC-20 Programmer's Reference Guide, "Mapping the VIC", COMPUTE! articles and chip notes: see COMMODORE-VIC.md |
