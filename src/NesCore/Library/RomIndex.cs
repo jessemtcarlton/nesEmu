@@ -368,39 +368,56 @@ public sealed class RomIndex
         return idx;
     }
 
-    /// <summary>What a folder's name says. No-Intro and Redump folders are named "Maker - System": a known maker with a system this
-    /// app does not run is <see cref="FolderInfo.Skip"/> (its files are not even listed); NES, Famicom Disk System, Game Boy and
-    /// Game Boy Color folders give their <see cref="FolderInfo.System"/>. Any other folder name (including "Nintendo - " folders that
-    /// are not a known system) says nothing.</summary>
+    /// <summary>What a folder's name says. No-Intro and Redump folders are named "Maker - System": a system of
+    /// <see cref="SetSystems"/> this app does not run yet, or another system of a known maker, is <see cref="FolderInfo.Skip"/> (its
+    /// files are not even listed); one it runs gives its <see cref="FolderInfo.System"/>. Any other folder name (including
+    /// "Nintendo - " folders that are not a known system, e.g. "Nintendo - Hacks") says nothing.</summary>
     public static FolderInfo FolderHint(string folderName)
     {
         ArgumentNullException.ThrowIfNull(folderName);
         string n = folderName.Trim();
         int dash = n.IndexOf(" - ", StringComparison.Ordinal);
         if (dash <= 0 || !SetMakers.Contains(n[..dash])) return default;
-        string sys = n[(dash + 3)..];
-        int paren = sys.IndexOf(" (", StringComparison.Ordinal);
-        string bare = paren > 0 ? sys[..paren] : sys;
-        if (n[..dash] == "Nintendo")
-            switch (bare)
-            {
-                case "Nintendo Entertainment System":
-                case "Family Computer Disk System":
-                case "Family Computer":
-                    return new FolderInfo(false, Systems.ConsoleSystem.Nes);
-                case "Game Boy": return new FolderInfo(false, Systems.ConsoleSystem.GameBoy);
-                case "Game Boy Color": return new FolderInfo(false, Systems.ConsoleSystem.GameBoyColor);
-                default: return NintendoOthers.Contains(bare) ? new FolderInfo(true, null) : default; // "Nintendo - Hacks": a folder of the user's
-            }
-        return new FolderInfo(true, null);
+        int paren = n.IndexOf(" (", dash, StringComparison.Ordinal);
+        string bare = paren > 0 ? n[..paren] : n;
+        if (SetSystems.TryGetValue(bare, out var sys)) return sys is { } s ? new FolderInfo(false, s) : new FolderInfo(true, null);
+        return n[..dash] == "Nintendo" ? default : new FolderInfo(true, null);
     }
 
-    /// <summary>Nintendo systems of No-Intro / Redump folder names that this app does not run.</summary>
-    static readonly HashSet<string> NintendoOthers = new(StringComparer.Ordinal)
+    /// <summary>
+    /// The one place that says which No-Intro / Redump system folders the library lists: the system the app runs them as, or null
+    /// for one it cannot run yet (skipped). Turning a system on (when its core is wired into the apps) is changing its null here.
+    /// Makers' other systems (Sega, Atari, NEC, ...) are skipped without being listed.
+    /// </summary>
+    static readonly Dictionary<string, Systems.ConsoleSystem?> SetSystems = new(StringComparer.Ordinal)
     {
-        "Game Boy Advance", "Super Nintendo Entertainment System", "Nintendo 64", "Nintendo 64DD", "GameCube", "Wii", "Wii U",
-        "Nintendo DS", "Nintendo DSi", "Nintendo 3DS", "New Nintendo 3DS", "Virtual Boy", "Pokemon Mini", "Satellaview", "Sufami Turbo",
-        "Game & Watch", "Family BASIC", "Family Computer Network System", "amiibo", "e-Reader", "Switch", "Play-Yan",
+        ["Nintendo - Nintendo Entertainment System"] = Systems.ConsoleSystem.Nes,
+        ["Nintendo - Family Computer"] = Systems.ConsoleSystem.Nes,
+        ["Nintendo - Family Computer Disk System"] = Systems.ConsoleSystem.Nes,
+        ["Nintendo - Game Boy"] = Systems.ConsoleSystem.GameBoy,
+        ["Nintendo - Game Boy Color"] = Systems.ConsoleSystem.GameBoyColor,
+        ["Nintendo - Super Nintendo Entertainment System"] = null,
+        ["Nintendo - Game Boy Advance"] = null,
+        ["Nintendo - Satellaview"] = null,
+        ["Nintendo - Sufami Turbo"] = null,
+        ["Nintendo - Nintendo 64"] = null,
+        ["Nintendo - Nintendo 64DD"] = null,
+        ["Nintendo - GameCube"] = null,
+        ["Nintendo - Wii"] = null,
+        ["Nintendo - Wii U"] = null,
+        ["Nintendo - Nintendo DS"] = null,
+        ["Nintendo - Nintendo DSi"] = null,
+        ["Nintendo - Nintendo 3DS"] = null,
+        ["Nintendo - New Nintendo 3DS"] = null,
+        ["Nintendo - Virtual Boy"] = null,
+        ["Nintendo - Pokemon Mini"] = null,
+        ["Nintendo - Game & Watch"] = null,
+        ["Nintendo - Family BASIC"] = null,
+        ["Nintendo - Family Computer Network System"] = null,
+        ["Nintendo - amiibo"] = null,
+        ["Nintendo - e-Reader"] = null,
+        ["Nintendo - Switch"] = null,
+        ["Nintendo - Play-Yan"] = null,
     };
 
     /// <summary>The answer of <see cref="FolderHint"/>.</summary>
