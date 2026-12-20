@@ -324,6 +324,7 @@ static class LibraryTest
             var added = new List<RomEntry>();
             int prevInterval = RomIndex.ProgressIntervalMs;
             RomIndex.ProgressIntervalMs = 0; // report at every step
+            RomIndex.ProbeDelayMs = 3; // 42 files on 2 threads: ~60 ms, past the scanner's first 10 ms progress check
             var cache = ScanCache.Load(cacheFile, dir);
             var idx = RomIndex.Scan(dir, cache, p => { added.AddRange(p.Added); reports.Add(new RomIndex.ScanProgress { Scanned = p.Scanned, Total = p.Total, Games = p.Games, Opened = p.Opened, Done = p.Done }); },
                 CancellationToken.None);
@@ -366,7 +367,7 @@ static class LibraryTest
             var cache3 = new ScanCache(dir);
             var part = RomIndex.Scan(dir, cache3, p => { if (p.Total >= 0) cts.Cancel(); }, cts.Token, threads: 1); // cancel once the files are listed
             Check("cancelled scan stops early", part.Entries.Count < 41 && cache3.Count < 42, $"{part.Entries.Count} entries, {cache3.Count} probed");
-            RomIndex.ProgressIntervalMs = prevInterval;
+            RomIndex.ProgressIntervalMs = prevInterval; RomIndex.ProbeDelayMs = 0;
 
             // a cache for another folder, or a damaged one, is empty
             Eq("cache of another folder", ScanCache.Load(cacheFile, dir + "x").Count, 0);

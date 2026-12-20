@@ -226,6 +226,9 @@ public sealed class RomIndex
 
     /// <summary>How often <see cref="Scan(string, ScanCache?, Action{ScanProgress}?, CancellationToken, int)"/> reports.</summary>
     public static int ProgressIntervalMs { get; set; } = 250;
+    /// <summary>Tests only: a pause before each file is opened, so a scan of a small folder lasts long enough to report progress
+    /// part way (a fast disk opens 40 small files before the first progress check). 0 in the apps.</summary>
+    public static int ProbeDelayMs { get; set; }
 
     /// <summary>
     /// Scans a folder without index.csv. Folders named after a system this app does not run (No-Intro / Redump names such as
@@ -327,6 +330,7 @@ public sealed class RomIndex
                 {
                     int i = misses[k];
                     var f = files[i];
+                    if (ProbeDelayMs > 0) Thread.Sleep(ProbeDelayMs);
                     var probe = Systems.RomProbe.OfFile(f.full);
                     Interlocked.Increment(ref st.Opened);
                     cache.Set(f.rel, new ScanCache.Item(f.size, f.mod, probe));
