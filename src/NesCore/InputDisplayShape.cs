@@ -116,6 +116,10 @@ public sealed class InputDisplayShape
          Face("A", 53, 34), Face("B", 65, 32.5f), Face("C", 77, 31)],
         34, 19);
 
+    /// <summary>A drawing described elsewhere (a plugin platform's <c>ControllerDrawing</c>).</summary>
+    public static InputDisplayShape Custom(string name, float width, float height, PadPart[] parts, PadSlot[] slots, float labelX = float.NaN, float labelY = float.NaN) =>
+        new(name, Math.Clamp(width, 1, 400), Math.Clamp(height, 1, 400), parts, slots, labelX, labelY);
+
     /// <summary>The drawing for a system, or null (any other system's buttons are drawn as a row of labelled pills).</summary>
     public static InputDisplayShape? For(ConsoleSystem system) => system switch
     {
@@ -126,7 +130,7 @@ public sealed class InputDisplayShape
         ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem => MasterSystem,
         ConsoleSystem.GameGear => GameGear,
         ConsoleSystem.MegaDrive => MegaDrive,
-        _ => null,
+        _ => Platforms.Find(system)?.Drawing,
     };
 
     /// <summary>Every drawing (tests).</summary>

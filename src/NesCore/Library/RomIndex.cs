@@ -380,6 +380,7 @@ public sealed class RomIndex
     {
         ArgumentNullException.ThrowIfNull(folderName);
         string n = folderName.Trim();
+        if (Systems.Platforms.FolderSystem(n) is { } plugin) return new FolderInfo(false, plugin); // a plugin platform's folder
         int dash = n.IndexOf(" - ", StringComparison.Ordinal);
         if (dash <= 0 || !SetMakers.Contains(n[..dash])) return default;
         int paren = n.IndexOf(" (", dash, StringComparison.Ordinal);
@@ -441,7 +442,11 @@ public sealed class RomIndex
         "Toshiba", "VTech", "Watara", "Welback", "Yamaha",
     };
 
-    public static bool IsRom(string name) => RomExtensions.Contains(Path.GetExtension(name).ToLowerInvariant());
+    public static bool IsRom(string name)
+    {
+        string ext = Path.GetExtension(name).ToLowerInvariant();
+        return RomExtensions.Contains(ext) || Systems.Platforms.PluginExtensions.Contains(ext); // plugin platforms' own extensions
+    }
 
     /// <summary>
     /// The entry of a scanned file at <paramref name="relPath"/> ('/' separated, relative to the scanned folder): category from the

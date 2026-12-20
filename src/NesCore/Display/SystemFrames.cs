@@ -19,6 +19,7 @@ public static class SystemFrames
     public static TvFrameStyle For(DisplayOptions o, ConsoleSystem system)
     {
         ArgumentNullException.ThrowIfNull(o);
+        if (Platforms.Find(system)?.Info?.Display is { } plugin && plugin.Frame == BeamRacer.Sdk.FrameFamily.None) return TvFrameStyle.None; // a plugin platform without frames
         var s = !IsHandheldSystem(system) ? o.TvFrame : o.HandheldFrame switch
         {
             HandheldFrameChoice.Auto => Matching(system),
@@ -32,7 +33,8 @@ public static class SystemFrames
     }
 
     /// <summary>The systems whose games get <see cref="DisplayOptions.HandheldFrame"/> instead of the TV frame.</summary>
-    public static bool IsHandheldSystem(ConsoleSystem s) => s is ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor or ConsoleSystem.GameBoyAdvance or ConsoleSystem.GameGear;
+    public static bool IsHandheldSystem(ConsoleSystem s) => s is ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor or ConsoleSystem.GameBoyAdvance or ConsoleSystem.GameGear
+        || Platforms.Find(s)?.Info?.Display.Frame == BeamRacer.Sdk.FrameFamily.Handheld;
 
     /// <summary>The handheld frame Auto picks for a handheld system (None for the others, and for the Game Gear, which has no
     /// handheld frame of its own yet).</summary>
@@ -41,6 +43,7 @@ public static class SystemFrames
         ConsoleSystem.GameBoy => TvFrameStyle.HandheldBrick,
         ConsoleSystem.GameBoyColor => TvFrameStyle.HandheldPocket,
         ConsoleSystem.GameBoyAdvance => TvFrameStyle.HandheldWide,
+        _ when Platforms.Find(s)?.Frame != null => TvFrameStyle.PlatformFrame, // a plugin handheld's own case
         _ => TvFrameStyle.None,
     };
 

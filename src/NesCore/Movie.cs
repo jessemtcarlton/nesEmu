@@ -14,7 +14,8 @@ namespace NesCore;
 /// "u8 compression, u32 raw size, u32 stored size, payload" followed by u16 n extension blocks "string tag, u32 length, data"
 /// (unknown tags are skipped): "lag" (u32 frames + bit per frame), "markers" (u32 n, then i32 frame + string note),
 /// "branches" (u32 n, then string name, i32 frame, i64 time, u32 length + nested movie, u32 length + save state),
-/// "system" (u8 <see cref="ConsoleSystem"/>; only for systems other than the NES), "bios" (u32 <see cref="IBiosCore.BiosId"/>; only for
+/// "system" (u8 <see cref="ConsoleSystem"/>; only for systems other than the NES; <see cref="Platforms.WireExternal"/> for a plugin platform,
+/// whose id is in a "platform" block, UTF-8), "bios" (u32 <see cref="IBiosCore.BiosId"/>; only for
 /// games that run on a BIOS: FDS disks, the GBA).
 /// Version 1 files load unchanged. A movie of another system stores that system's <see cref="InputFrame"/> bytes in the same
 /// 12-byte records (<see cref="Frames"/> holds them as <see cref="PortInput"/> values, converted losslessly with
@@ -31,6 +32,9 @@ public sealed partial class Movie
     public uint RomCrc;
     /// <summary>The system the movie was recorded on (NES unless the file has a "system" block).</summary>
     public ConsoleSystem System;
+    /// <summary>The id of the plugin platform the movie was recorded on (its "platform" block), or null; when that platform is not
+    /// installed, <see cref="System"/> is <see cref="Platforms.WireExternal"/>.</summary>
+    public string? PlatformId;
     public Region Region;
     /// <summary>Chip revisions the movie was recorded with (Auto = the default console; stored in a "console" extension block only
     /// when not Auto, so default recordings keep their old layout). Applied before a power-on start.</summary>
@@ -116,7 +120,8 @@ public sealed partial class Movie
         }
         if (CpuRevision != CpuRevision.Auto || PpuRevision != PpuRevision.Auto)
             blocks.Add(("console", new[] { (byte)CpuRevision, (byte)PpuRevision }));
-        if (System != ConsoleSystem.Nes) blocks.Add(("system", new[] { (byte)System }));
+        if (System != ConsoleSystem.Nes) blocks.Add(("system", new[] { Platforms.IsPlugin(System) ? Platforms.WireExternal : (byte)System }));
+        if (Platforms.IsPlugin(System)) blocks.Add(("platform", Encoding.UTF8.GetBytes(Platforms.IdOf(System)))); // a plugin platform, by its id
         if (PicturesBlock() is { } pictures) blocks.Add(("pictures", pictures));
         if (Bios is { } bios) blocks.Add(("bios", BitConverter.GetBytes(bios)));
         if (Markers.Count > 0)
@@ -173,7 +178,12 @@ public sealed partial class Movie
                     if (len >= 2) { CpuRevision = (CpuRevision)data[0]; PpuRevision = (PpuRevision)data[1]; }
                     break;
                 case "system":
-                    if (len >= 1) System = (ConsoleSystem)data[0];
+                    if (len >= 1 && data[0] != Platforms.WireExternal) System = (ConsoleSystem)data[0];
+                    else if (len >= 1 && PlatformId == null) System = (ConsoleSystem)Platforms.WireExternal; // the "platform" block names it
+                    break;
+                case "platform":
+                    PlatformId = Encoding.UTF8.GetString(data, 0, Math.Min(data.Length, 64));
+                    System = Platforms.Find(PlatformId) is { IsBuiltIn: false } pe ? pe.System : (ConsoleSystem)Platforms.WireExternal;
                     break;
                 case "pictures":
                     ReadPictures(data);
@@ -461,7 +471,7 @@ public sealed class MovieSession
         ArgumentNullException.ThrowIfNull(m);
         if (!core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
         if (m.System != core.System)
-            throw new InvalidDataException($"This movie was recorded on the {ConsoleSystems.Name(m.System)}, not the {core.SystemName()}");
+            throw new InvalidDataException($"This movie was recorded on the {Platforms.NameOf(m.System, m.PlatformId)}, not the {core.SystemName()}");
         if (m.RomCrc != 0 && m.RomCrc != core.ContentCrc)
             throw new InvalidDataException($"This movie was recorded with a different ROM (movie CRC {m.RomCrc:X8}, loaded ROM {core.ContentCrc:X8})");
         if (m.StartState == null) UseMovieBios(core, m); // a start state names its own BIOS (IBiosCore)
