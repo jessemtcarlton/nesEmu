@@ -7,9 +7,12 @@ using SnesCore;
 // sneschips sweep <dir> <outdir> [--seconds S] [--jobs N]
 //   boots every game in a folder of zips that asks for an enhancement chip (header chipset byte), with Start / A presses, for S
 //   seconds (default 60); prints which load and writes a picture at the end of each (<outdir>/<name>.png).
-// sneschips trace <rom> <frame> [--span frames] [--count N] [--png out.png] [--idle] [--hold <buttons hex> <from frame>]
-//   runs a DSP-1 game with the sweep's input to <frame>, then prints the next N (default 200) DSP-1 commands with their
-//   parameters and results, and the mode 7 registers.
+// sneschips trace <rom> <frame> [--span frames] [--count N] [--png out.png] [--pngs every] [--idle] [--hold <buttons hex> <from>]
+//                 [--script frame:buttons,...] [--m7] [--raw]
+//   runs a chip game with the sweep's input (or the script: buttons in hex, B=1 Y=2 Select=4 Start=8 Up=10 Down=20 Left=40
+//   Right=80 A=100 X=200 L=400 R=800, held from each frame on) to <frame>, then prints the next N (default 200) DSP-1 commands
+//   with their parameters and results (with --m7 the mode 7 registers per line, with --raw every DR / SR access); --pngs writes
+//   a picture every n frames.
 static class SnesChipTest
 {
     public static int Run(string[] a)
@@ -38,7 +41,7 @@ static class SnesChipTest
             var r = new int[outputs];
             for (int i = 0; i < outputs; i++)
             {
-                if ((d.Read(1, 0) & 0x80) == 0) Check("RQM set while results are read", false, "");
+                if ((d.Read(SnesDsp1.StatusRegister, 0) & 0x80) == 0) Check("RQM set while results are read", false, "");
                 int lo = d.Read(0, 0), hi = d.Read(0, 0);
                 r[i] = (short)(lo | hi << 8);
             }
@@ -46,12 +49,12 @@ static class SnesChipTest
         }
 
         // the register protocol (manual chapter 4, fullsnes): ready, DR = 80h after a command, 8-bit mode between commands
-        Check("SR: RQM set at reset", (d.Read(1, 0) & 0x80) != 0, $"{d.Read(1, 0):X2}");
+        Check("SR: RQM set at reset", (d.Read(SnesDsp1.StatusRegister, 0) & 0x80) != 0, $"{d.Read(SnesDsp1.StatusRegister, 0):X2}");
         Eq("multiply 0.5 * 0.5", Cmd(0x00, 1, 0x4000, 0x4000), 0x2000);
         Check("DR = 80h after the results", d.Read(0, 0) == 0x80, $"{d.Read(0, 0):X2}");
-        Check("SR: 8-bit mode between commands", (d.Read(1, 0) & 0x04) != 0, $"{d.Read(1, 0):X2}");
+        Check("SR: 8-bit mode between commands", (d.Read(SnesDsp1.StatusRegister, 0) & 0x04) != 0, $"{d.Read(SnesDsp1.StatusRegister, 0):X2}");
         for (int i = 0; i < 4; i++) d.Write(0, 0x80);
-        Check("80h is not a command (games write it to resynchronise)", (d.Read(1, 0) & 0x04) != 0 && d.Read(0, 0) == 0x80, $"{d.Read(1, 0):X2}");
+        Check("80h is not a command (games write it to resynchronise)", (d.Read(SnesDsp1.StatusRegister, 0) & 0x04) != 0 && d.Read(0, 0) == 0x80, $"{d.Read(SnesDsp1.StatusRegister, 0):X2}");
         Eq("a command after 80h", Cmd(0x00, 1, 0x4000, 0x2000), 0x1000);
         Eq("multiply integers -> H2", Cmd(0x00, 1, 300, 200), 300 * 200 >> 15);
         Eq("multiply -0.5 * 0.5", Cmd(0x00, 1, -0x4000, 0x4000), -0x2000);
@@ -108,17 +111,19 @@ static class SnesChipTest
         Eq("gyrate, level, dθ", Cmd(0x14, 3, 0x1000, 0, 0, 0x0100, 0, 0), 0x1100, 0, 0);
         Eq("gyrate, level, dφ", Cmd(0x14, 3, 0x1000, 0, 0, 0, 0, 0x0100), 0x1000, 0, 0x0100);
 
-        // projection (game coordinates: X east, Y south, Z up): a viewpoint 100 up looking east and 45° down (zenith angle 45°);
-        // with Lfe = 0 the viewpoint is the base point itself
-        int az45 = 0x2000;
-        Eq("parameter, looking north: the centre ray meets the ground 100 north (-Y)", Cmd(0x02, 4, 0, 0, 100, 0, 256, 0x4000, az45), 0, -256, 0, -100);
-        Eq("parameter, Lfe: the viewpoint is Lfe from the base point, the centre ray meets it", Cmd(0x02, 4, 100, 0, 0, 141, 256, 0, az45), 0, -256, 100, 0);
-        var par = Cmd(0x02, 4, 0, 0, 100, 0, 256, 0, az45);
+        // projection (game coordinates: X right, Y down the map, Z up; Aas 0 looks up the map (-Y) and 90° towards +X, as Super
+        // Mario Kart shows): a viewpoint 100 up looking towards +X and 45° down (zenith angle 45°); with Lfe = 0 the viewpoint is
+        // the base point itself
+        int az45 = 0x2000, east = 0x4000;
+        Eq("parameter, Aas 0: the centre ray meets the ground 100 up the map (-Y)", Cmd(0x02, 4, 0, 0, 100, 0, 256, 0, az45), 0, -256, 0, -100);
+        Eq("parameter, Aas 180°: down the map (+Y)", Cmd(0x02, 4, 0, 0, 100, 0, 256, -0x8000, az45), 0, -256, 0, 100);
+        Eq("parameter, Lfe: the viewpoint is Lfe from the base point, the centre ray meets it", Cmd(0x02, 4, 100, 0, 0, 141, 256, east, az45), 0, -256, 100, 0);
+        var par = Cmd(0x02, 4, 0, 0, 100, 0, 256, east, az45);
         Eq("parameter: centre ray meets the ground 100 east, horizon 256 above the centre", par, 0, -256, 100, 0);
         var tgt = Cmd(0x0E, 2, 0, 0);
         Eq("target at the centre = (Cx, Cy)", tgt, 100, 0);
         var tgt2 = Cmd(0x0E, 2, 40, 60);
-        Check("target: right of the screen is south when looking east", tgt2[1] > 0, $"{tgt2[0]} {tgt2[1]}");
+        Check("target: right of the screen is +Y when looking towards +X", tgt2[1] > 0, $"{tgt2[0]} {tgt2[1]}");
         var prj = Cmd(0x06, 3, tgt2[0], tgt2[1], 0);
         Near("project inverts target (H, V)", prj[..2], 1, 40, 60);
         var prjc = Cmd(0x06, 3, 100, 0, 0);
@@ -138,8 +143,13 @@ static class SnesChipTest
             _ = gt;
         }
         Check("raster matrices agree with target", rasterOk, rasterDetail);
-        d.Write(0, 0x00); d.Write(0, 0x80);  // end the raster command with 8000h
-        Check("raster ended by writing 8000h", d.Read(0, 0) == 0x80, "");
+        // a word written in place of A, B or C is taken as read; 8000h in place of D ends the command (manual 5.4.2). Super
+        // Mario Kart writes 8000h four times after a full line, so that one of them is D.
+        d.Write(0, 0x00); d.Write(0, 0x80);
+        Check("raster: 8000h in place of A does not end it", (d.Read(SnesDsp1.StatusRegister, 0) & 0x04) == 0, $"{d.Read(SnesDsp1.StatusRegister, 0):X2}");
+        for (int i = 0; i < 3; i++) { d.Write(0, 0x00); d.Write(0, 0x80); }
+        Check("raster ended by 8000h in place of D", d.Read(0, 0) == 0x80 && (d.Read(SnesDsp1.StatusRegister, 0) & 0x04) != 0, "");
+        Eq("a command right after the raster", Cmd(0x00, 1, 0x4000, 0x4000), 0x2000);
 
         Console.WriteLine($"sneschips: {total} checks, {failed} failed");
         return failed == 0 ? 0 : 1;
@@ -150,7 +160,7 @@ static class SnesChipTest
     {
         var e = new SnesDsp1();
         void W(int x) { e.Write(0, (byte)x); e.Write(0, (byte)(x >> 8)); }
-        e.Write(0, 0x02); foreach (int x in new[] { 0, 0, 100, 0, 256, 0, 0x2000 }) W(x);
+        e.Write(0, 0x02); foreach (int x in new[] { 0, 0, 100, 0, 256, 0x4000, 0x2000 }) W(x);
         for (int i = 0; i < 8; i++) e.Read(0, 0);
         e.Write(0, 0x0E); W(h); W(v);
         int R() { int lo = e.Read(0, 0), hi = e.Read(0, 0); return (short)(lo | hi << 8); }
@@ -162,30 +172,44 @@ static class SnesChipTest
         int frame = int.Parse(a[3], System.Globalization.CultureInfo.InvariantCulture), count = 200, span = 1;
         (int Buttons, int From) hold = (0, int.MaxValue);
         string? png = null;
+        (int Frame, int Buttons)[]? script = null;
+        int pngEvery = 0;
         for (int i = 4; i < a.Length; i++)
         {
             if (a[i] == "--count") count = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--png") png = a[++i];
             else if (a[i] == "--hold") hold = (Convert.ToInt32(a[++i], 16), int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture));
             else if (a[i] == "--span") span = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
+            else if (a[i] == "--script") script = ParseScript(a[++i]);
+            else if (a[i] == "--pngs") pngEvery = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
         }
         bool idle = a.Contains("--idle");
         var s = new Snes();
         s.Apu.DiscardOutput = true;
         s.Load(SnesTest.LoadRomFile(a[2]));
-        if (s.Coprocessor is not SnesDsp1 dsp) { Console.WriteLine("not a DSP-1 game"); return 1; }
+        var dsp = s.Coprocessor as SnesDsp1;
         int f = 0;
         void Frame()
         {
             f++;
             int ph = f % 120;
             int pad = idle ? 0 : f > 180 && ph < 6 ? 0x0008 : f > 180 && ph is >= 60 and < 66 ? 0x0100 : 0;
+            if (script != null)
+            {
+                pad = 0;
+                foreach (var (from, buttons) in script) if (f >= from) pad = buttons;
+            }
             s.SetButtons(0, (ushort)(f >= hold.From ? hold.Buttons : pad));
             s.RunFrame();
+            if (pngEvery > 0 && png != null && f % pngEvery == 0)
+                PaletteTest.WritePng(s.FrameBuffer, s.FrameWidth, s.FrameHeight, png.Replace(".png", $"_{f:D5}.png", StringComparison.Ordinal));
         }
         while (f < frame) Frame();
         int left = count;
-        dsp.Log = (c, p, r) =>
+        int rawLeft = a.Contains("--raw") ? count * 20 : 0;
+        if (dsp != null && rawLeft > 0)
+            dsp.PortLog = (reg, v, w) => { if (rawLeft-- > 0) Console.Write($"{(w ? 'W' : 'R')}{(reg < SnesDsp1.StatusRegister ? "" : "s")}{v:X2} "); };
+        if (dsp != null) dsp.Log = (c, p, r) =>
         {
             if (left-- <= 0) return;
             Console.WriteLine($"f{f} {c:X2}  in {string.Join(' ', p.Select(v => v.ToString(System.Globalization.CultureInfo.InvariantCulture)))}  out {string.Join(' ', r.Select(v => v.ToString(System.Globalization.CultureInfo.InvariantCulture)))}");
@@ -207,11 +231,19 @@ static class SnesChipTest
         }
         for (int i = 0; i < span; i++) Frame();
         s.StepHook = null;
-        dsp.Log = null;
+        if (dsp != null) { dsp.Log = null; dsp.PortLog = null; }
         foreach (var kv in lines) Console.WriteLine($"line {kv.Key}: {kv.Value}");
         if (png != null) PaletteTest.WritePng(s.FrameBuffer, s.FrameWidth, s.FrameHeight, png);
         return 0;
     }
+
+    /// <summary>"frame:buttons,frame:buttons,..." (buttons in hex, held from that frame until the next entry).</summary>
+    static (int Frame, int Buttons)[] ParseScript(string text) =>
+        [.. text.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(e =>
+        {
+            var parts = e.Split(':');
+            return (int.Parse(parts[0], System.Globalization.CultureInfo.InvariantCulture), Convert.ToInt32(parts[1], 16));
+        })];
 
     // ---------------------------------------------------------------- library sweep
 
