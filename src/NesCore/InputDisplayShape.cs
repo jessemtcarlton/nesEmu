@@ -27,7 +27,7 @@ public enum PadPartKind : byte { Case, Capsule, Screen, Cross }
 /// <summary>
 /// A simple, original vector drawing of one controller for the input display, per system: the NES pad (a rectangle), the Super NES
 /// pad (a capsule with four coloured face buttons and two shoulders), the Game Boy's button cluster, the Game Boy Advance
-/// (a wide capsule with shoulders), the Master System pad and the Game Gear. Buttons are placed by name (<see cref="Slots"/>); a button of the layout that the drawing has no
+/// (a wide capsule with shoulders), the Master System pad, the Game Gear and the Mega Drive six-button pad. Buttons are placed by name (<see cref="Slots"/>); a button of the layout that the drawing has no
 /// place for is drawn as a labelled pill under it, so any layout can be shown. No logos, no trademarks.
 /// </summary>
 public sealed class InputDisplayShape
@@ -106,6 +106,16 @@ public sealed class InputDisplayShape
         [new(PadPartKind.Capsule, 17, 17, 63, 17, 34), new(PadPartKind.Screen, 28, 6, 24, 20), new(PadPartKind.Cross, 15, 18, 6, 0)],
         [.. DPad(15, 18, 6), new("Start", PadSlotKind.Pill, 58, 5, 9, 4), Face("1", 60, 21), Face("2", 71, 17)]);
 
+    /// <summary>The Mega Drive six-button pad: a wide rounded body with the d-pad, Start in the middle, the small X / Y / Z row
+    /// above the big A / B / C row (slanted a little, as the pad has them), Mode as a tab on the top right.</summary>
+    public static readonly InputDisplayShape MegaDrive = new("Mega Drive", 88, 42,
+        [new(PadPartKind.Capsule, 18, 25, 70, 25, 32), new(PadPartKind.Cross, 17, 25, 6, 0)],
+        [new("Mode", PadSlotKind.Tab, 62, 0, 16, 9, "M"),
+         .. DPad(17, 25, 6), new("Start", PadSlotKind.Pill, 33, 28, 10, 4),
+         Face("X", 55, 18, 0, 4), Face("Y", 65, 17, 0, 4), Face("Z", 75, 16, 0, 4),
+         Face("A", 53, 31), Face("B", 65, 29.5f), Face("C", 77, 28)],
+        34, 15);
+
     /// <summary>The drawing for a system, or null (any other system's buttons are drawn as a row of labelled pills).</summary>
     public static InputDisplayShape? For(ConsoleSystem system) => system switch
     {
@@ -115,9 +125,10 @@ public sealed class InputDisplayShape
         ConsoleSystem.GameBoyAdvance => GameBoyAdvance,
         ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem => MasterSystem,
         ConsoleSystem.GameGear => GameGear,
+        ConsoleSystem.MegaDrive => MegaDrive,
         _ => null,
     };
 
     /// <summary>Every drawing (tests).</summary>
-    public static IReadOnlyList<InputDisplayShape> All => [Nes, SuperNes, GameBoy, GameBoyAdvance, MasterSystem, GameGear];
+    public static IReadOnlyList<InputDisplayShape> All => [Nes, SuperNes, GameBoy, GameBoyAdvance, MasterSystem, GameGear, MegaDrive];
 }

@@ -48,13 +48,14 @@ public sealed class NetplayGameOffer
     public bool HasContent => ContentSize > 0 && ContentSha256.Any(b => b != 0);
 
     /// <summary>Largest game image a joiner accepts from a host, per system (NES 4 MB, Game Boy / Color 8 MB, Super NES 8 MB, GBA
-    /// 32 MB, the Sega 8-bit consoles 4 MB: the largest cartridges each had, with room).</summary>
+    /// 32 MB, the Sega 8-bit consoles 4 MB, the Mega Drive 10 MB: the largest cartridges each had, with room).</summary>
     public static int MaxRomBytes(ConsoleSystem system) => system switch
     {
         ConsoleSystem.Nes => 4 << 20,
         ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor or ConsoleSystem.SuperNes => 8 << 20,
         ConsoleSystem.GameBoyAdvance => 32 << 20,
         ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear => 4 << 20,
+        ConsoleSystem.MegaDrive => 10 << 20,
         _ => 0,
     };
 
