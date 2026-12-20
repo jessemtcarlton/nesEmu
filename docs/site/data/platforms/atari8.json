@@ -1,0 +1,33 @@
+{
+  "id": "atari8",
+  "order": 130,
+  "name": "Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx",
+  "maker": "Atari",
+  "status": "in progress",
+  "branch": "atari",
+  "summary": "A shared, cycle-by-cycle MOS 6502-family CPU (Mos6502Core) is done on branches mos6502 / atari; the systems themselves are planned, with keyboard support for the 8-bit computers.",
+  "planned": "A shared, cycle-by-cycle MOS 6502-family CPU (Mos6502Core) is done on branches mos6502 / atari; the systems themselves are planned, with keyboard support for the 8-bit computers.",
+  "variants": [
+    {
+      "name": "Atari 2600",
+      "status": "in progress"
+    },
+    {
+      "name": "Atari 5200",
+      "status": "in progress"
+    },
+    {
+      "name": "Atari 7800",
+      "status": "in progress"
+    },
+    {
+      "name": "Atari 400/800/XL/XE",
+      "status": "in progress"
+    },
+    {
+      "name": "Atari Lynx",
+      "status": "in progress"
+    }
+  ],
+  "compat": []
+}

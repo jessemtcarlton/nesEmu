@@ -1,0 +1,64 @@
+# Tool tutorials
+
+Step-by-step guides to BeamRacer's power tools, with worked examples. Menu names, window titles, buttons and keys are quoted
+as the app shows them. Where a step could not be checked against the code it is marked *(unverified)*.
+
+Back to the [documentation index](../index.md) - [User manual](../manual/index.md) - [Lua manual](../lua/index.md)
+
+## Finding and changing values
+
+| Tutorial | What it covers | Systems |
+|---|---|---|
+| [RAM search](ram-search.md) | Find a lives / health value, the address list, freezing values, turning an address into a cheat | Desktop and Android; every system with searchable memory (NES, Game Boy / Color and the other cores, plugin platforms) |
+| [Cheat codes](cheat-codes.md) | Game Genie, raw ROM codes, RAM codes, Pro Action Replay RAM writes, multi-codes, the cheat database, `.cht` import | NES only |
+| [Cheat finder](cheat-finder.md) | The whole workflow end to end: search, watch, freeze, save as a cheat | NES (cheat export); search and freeze on all systems |
+
+## Recording and replaying input
+
+| Tutorial | What it covers | Systems |
+|---|---|---|
+| [TAS editor](tas-editor.md) | Piano roll, greenzone, markers, branches, recording, frame advance, `.nesmov` / `.fm2` / `.bk2` | Desktop, NES only |
+
+## Looking inside a game
+
+| Tutorial | What it covers | Systems |
+|---|---|---|
+| [Debugger](debugger.md) | Breakpoints, watchpoints, conditions and logpoints, stepping keys, trace log, symbols, code/data logger, memory and PPU viewers | NES only (desktop window; Android debug screen) |
+
+## Playing with others
+
+| Tutorial | What it covers |
+|---|---|
+| [RetroAchievements](achievements.md) | Hardcore and softcore, and exactly what hardcore turns off |
+| [Netplay](netplay.md) | Rollback window, input delay (auto), the statistics window, session speed, tuning |
+
+## Managing games
+
+| Tutorial | What it covers |
+|---|---|
+| [Library](library.md) | Library folders, index.csv versus scanned folders, the scan cache, filters and keys |
+| [Patches](patches.md) | IPS / UPS / BPS, automatic same-name patches, patches inside zips, Super NES copier headers |
+
+## Extending BeamRacer
+
+| Tutorial | What it covers |
+|---|---|
+| [Writing a plugin](writing-a-plugin.md) | A short path through the platform plugin SDK using the Glimmer sample |
+
+## Which tool runs where
+
+Summary from the menus in the code (`src/NesEmu/MainForm.cs`, `src/NesAndroid/MainActivity.Menu.cs`). "NES only" items are hidden
+while another system's game runs.
+
+| Tool | Desktop menu | Android | Systems |
+|---|---|---|---|
+| RAM Search | Tools > RAM Search... (Ctrl+F) | Menu > Game > RAM search… | All (searchable memory) |
+| Cheats | Tools > Cheats... | Menu > Game > Cheats… | NES |
+| Lua | Tools > Lua Script Window... (Ctrl+L) | Menu > Game > Lua script… | NES |
+| TAS Editor | Tools > TAS Editor... and File > Movie > TAS Editor... (hotkey Ctrl+Shift+T) | none | NES |
+| Movies | File > Movie | Menu > Movie & netplay | All (fm2 / bk2: see [TAS editor](tas-editor.md)) |
+| Debugger and viewers | Debug menu (Debugger... Ctrl+D) | Menu > Debug > Debugger / viewers… | NES |
+| Netplay | Netplay menu | Menu > Movie & netplay > Netplay… | See [Netplay](netplay.md) |
+| RetroAchievements | Tools > RetroAchievements | Menu > RetroAchievements | See [RetroAchievements](achievements.md) |
+| Library | File > Library... (Ctrl+Shift+O) | Menu > Game > Library… | All |
+| Patches | File > Patch | Menu > Game > Patch (IPS / UPS / BPS) | All loaded through the ROM loader |

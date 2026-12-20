@@ -1,0 +1,16 @@
+{
+  "id": "fmtowns",
+  "order": 150,
+  "name": "FM Towns",
+  "maker": "Fujitsu",
+  "status": "queued",
+  "summary": "Planned: an x86 (80386-class) computer with CD-ROM, keyboard and floppy/hard disk media.",
+  "planned": "Planned: an x86 (80386-class) computer with CD-ROM, keyboard and floppy/hard disk media.",
+  "variants": [
+    {
+      "name": "FM Towns",
+      "status": "queued"
+    }
+  ],
+  "compat": []
+}

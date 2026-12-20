@@ -1,0 +1,25 @@
+{
+  "id": "pce",
+  "order": 100,
+  "name": "PC Engine / TurboGrafx-16",
+  "maker": "NEC / Hudson",
+  "status": "in progress",
+  "branch": "pcengine",
+  "summary": "Planned: PC Engine and TurboGrafx-16, SuperGrafx and the CD-ROM² system. No commits on the branch yet.",
+  "planned": "Planned: PC Engine and TurboGrafx-16, SuperGrafx and the CD-ROM² system. No commits on the branch yet.",
+  "variants": [
+    {
+      "name": "PC Engine / TurboGrafx-16",
+      "status": "in progress"
+    },
+    {
+      "name": "SuperGrafx",
+      "status": "in progress"
+    },
+    {
+      "name": "CD-ROM² / TurboGrafx-CD",
+      "status": "in progress"
+    }
+  ],
+  "compat": []
+}

@@ -1,0 +1,225 @@
+# Controls
+
+[Manual contents](index.md)
+
+BeamRacer reads the keyboard, Xbox-compatible (XInput) controllers, PlayStation controllers (DualShock 4, DualSense) and
+other HID gamepads on the desktop, and touch, Bluetooth / USB controllers, keyboards and mice on Android. Every binding
+can be changed. Hotkeys (save state, fast-forward and so on) are on their own page: [Hotkeys](hotkeys.md).
+
+Keyboard capture for home computer systems (typing on an emulated keyboard) is planned; it is not in this version.
+
+## Desktop keyboard defaults
+
+BeamRacer has two keyboard profiles. Player 1 uses profile 1. Two players can share one keyboard by giving player 2
+profile 2 (Input > Controllers, buttons & hotkeys... > Players).
+
+The button names are the NES ones; the other systems map their buttons onto them (see [Per-system buttons](#per-system-buttons)).
+
+| Button | Profile 1 | Profile 2 |
+|---|---|---|
+| Up / Down / Left / Right | arrow keys | W / S / A / D |
+| A | X | H |
+| B | Z | G |
+| Select | Right Shift or Space | Q |
+| Start | Enter | E |
+| Turbo A | S | Y |
+| Turbo B | A | T |
+| Super NES Y | A | T |
+| Super NES X | S | Y |
+| L | Q | R |
+| R | W | U |
+
+On profile 1 the Super NES Y and X share the keys of Turbo A / Turbo B with the NES turbo buttons: which one a key acts as
+depends on the system running.
+
+## Desktop controller defaults
+
+Names below use the Xbox layout; a PlayStation controller's buttons sit in the same places (Cross = A, Circle = B,
+Square = X, Triangle = Y, L1 / R1 = LB / RB, Share or Create = Back, Options = Start).
+
+| Button | Controller |
+|---|---|
+| Up / Down / Left / Right | d-pad or left stick |
+| NES A | A |
+| NES B | B or X |
+| Select | Back |
+| Start | Start |
+| Turbo A | Y |
+| Turbo B | RB |
+| Super NES B / A / Y / X | A / B / X / Y (by position: the button in the same place) |
+| L | LB or LT |
+| R | RB or RT |
+
+Every player has "Any unassigned controller" by default: the first controller not taken by another player drives the
+next player. Controllers keep working while BeamRacer is in the background; the keyboard and mouse never do.
+
+## Per-system buttons
+
+The binding table has one row per NES button plus the extra buttons of the Super NES and Mega Drive; each system reads the
+rows it needs. The Buttons tab's **Console** list shows the rows under each system's own names.
+
+| System | Its buttons | Bound as |
+|---|---|---|
+| NES / Famicom | A, B, Select, Start (+ Turbo A, Turbo B) | A, B, Select, Start |
+| Game Boy / Game Boy Color | A, B, Select, Start | the NES rows |
+| Super NES | B, A, Y, X, L, R, Select, Start | B, A, the Super NES Y / X rows, L, R |
+| Game Boy Advance | A, B, L, R, Select, Start | the NES rows plus L, R |
+| SG-1000 / Master System | button 1, button 2, Pause | B = button 1, A = button 2, Start = Pause (Select also works as Pause) |
+| Game Gear | button 1, button 2, Start | B = button 1, A = button 2, Start = Start |
+| Mega Drive / Genesis, 32X | A, B, C, X, Y, Z, Mode, Start | A / B / C on the Super NES Y / B / A rows; X / Y / Z on L / X / R; Mode on Select |
+| Plugin platforms | the plugin's own buttons | mapped by the plugin onto the same rows |
+
+**Six-button pads** (Emulation > Mega Drive / Genesis) is on by default; turn it off for the few older games that misread
+a six-button pad.
+
+## The Controllers dialog
+
+**Input > Controllers, buttons & hotkeys...** has three tabs.
+
+![The Players tab: console ports, Four Score, auto-select, the player list with Swap, and the live device list](../img/manual/controllers-players.png)
+
+### Players
+
+- **Console ports** (NES): Port 1 and Port 2 (Controller, Zapper (mouse: left = shoot, right = shoot off-screen),
+  Arkanoid paddle (mouse X, left click = button), Power Pad side A / side B (keys 1-4 / Q-R / A-F)), Expansion (None,
+  Famicom 4-player adapter (players 3/4), Arkanoid paddle (Famicom)), **Four Score (4 players)** and **Auto-select
+  devices from the ROM**.
+- **Players: which device drives each player**: for each player a controller ("Any unassigned controller", a specific
+  pad or none) and a keyboard profile (Keyboard 1, Keyboard 2 or none). **Press a button...** assigns the next device you
+  press; **Swap** exchanges two players.
+- **Devices: press a button and watch its row light up**: every connected device. **Identify (rumble)** shakes the
+  selected Xbox-compatible or PlayStation controller.
+- **Controllers keep working while BeamRacer is in the background (keyboard and mouse never do)**: on by default.
+- **PlayStation controllers: the light bar shows the player's colour**.
+
+If Steam presents a PlayStation controller a second time as a virtual Xbox pad, an amber hint says so; nothing is
+hidden, you choose which of the two drives a player.
+
+### Buttons
+
+![The Buttons tab with a DualSense: the controller drawing, the binding table with keyboard and controller columns, and PlayStation button names](../img/manual/controllers-buttons-dualsense.png)
+
+- **Player** and **Console** lists (NES and Game Boy, Super NES, Game Boy Advance, Master System (NES buttons), Game Gear
+  (NES buttons), Mega Drive / Genesis).
+- A drawing of the controller: click a button on it, or a binding in the table, then press the key or controller button.
+  "Esc cancels, Delete clears." Each row has keyboard and controller columns.
+- Keyboard columns edit the player's keyboard profile, shared by every player that uses it.
+- Controller names follow the pad: PlayStation pads show Cross, Circle, Square, Triangle, L1, R1, Options, Create /
+  Share, PS, the touchpad click and (DualSense) the mute button.
+- **Reset keyboard to defaults**, **Reset controller to defaults**, **Stick deadzone:** (percent).
+
+### Hotkeys
+
+![The Hotkeys tab: every hotkey with two key slots, controller combinations and the reset button](../img/manual/controllers-hotkeys.png)
+
+Every hotkey with its bindings. "Keys may use Ctrl / Alt / Shift. Controller hotkeys may be a combination: hold the first
+button, press the second (e.g. Back + RB)." Mouse buttons can be bound too. "Held hotkeys act while held; the others fire
+on press." **Reset hotkeys to defaults**. The full list is in [Hotkeys](hotkeys.md).
+
+## PlayStation controllers
+
+DualShock 4 and DualSense, over USB or Bluetooth, on the desktop:
+
+- Button names (Cross, Circle, L1, Options, PS ...) in controller setup and the input display.
+- The touchpad click works as a button; the DualSense mute button too.
+- The light bar shows the player's colour: player 1 cyan, 2 magenta, 3 amber, 4 green; a pad that drives nobody is dim
+  blue. Turn it off with "PlayStation controllers: the light bar shows the player's colour".
+- **Identify (rumble)** rumbles the pad. Games' rumble is not sent to controllers (in either app).
+- The motion sensor tilts tilt cartridges (below).
+
+On Android, binding names follow the connected controllers: when all connected pads are of one family (for example
+PlayStation or Nintendo), setup uses that family's button names; with a mix, generic names.
+
+## Tilt and camera
+
+**Tilt cartridges** (Kirby Tilt 'n' Tumble, Command Master and other Game Boy tilt cartridges):
+
+- Desktop, **Emulation > Game Boy > Tilt controls...** ("Keys, a controller stick or the mouse tilt Kirby Tilt 'n'
+  Tumble and other tilt cartridges."): keys Tilt up (top edge down) = I, Tilt down = K, Tilt left = J, Tilt right = L;
+  Controller stick: Right stick (default), Left stick or None; "Mouse tilts while held" (a key or mouse button, none by
+  default); "Full tilt (g)" (default 1.0); "Mouse travel for full tilt (px)" (default 200).
+- **Tilt with the controller's motion sensor** (on by default): "A PlayStation controller (DualSense, DualShock 4) driving
+  player 1 tilts the cartridge as you tilt it." **Set controller level**: "Hold the controller the way you want to play,
+  then choose this: that pose becomes level."
+- Android: the phone's motion sensor tilts the cartridge. ☰ > **Game Boy** > **Set current position as level** and **Tilt
+  sensitivity**.
+
+**Game Boy Camera**:
+
+- Desktop, **Emulation > Game Boy > Camera**: Webcam, Picture file..., Test pattern; Webcam device; Mirror the webcam
+  picture; Switch the webcam off while minimised. "The webcam is only switched on while a camera game takes pictures." The
+  status bar shows "Camera in use" while it is on. "Pictures stay in the game's save memory; nothing is uploaded or saved
+  elsewhere."
+- Android: ☰ > **Game Boy** > **Camera sees** (Phone camera, Picture, Test pattern), **Which camera** (Front, Back),
+  **Mirror the front camera**, **Choose picture...**. Android asks for camera permission the first time.
+- During netplay every player's game sees the test pattern.
+
+## Light guns, paddles and mats
+
+| Device | System | Desktop | Android |
+|---|---|---|---|
+| Zapper | NES | Input > Port 1 / Port 2 > Zapper: aim with the mouse, left click shoots, right click shoots off-screen | Port 1 / Port 2 > Zapper (tap to shoot) |
+| Arkanoid paddle | NES / Famicom | Port > Arkanoid paddle, or Expansion port (Famicom) > Arkanoid paddle (Famicom): mouse X, left click = button | Arkanoid paddle (drag, tap) |
+| Power Pad | NES | Power Pad side A / side B: keys 1-4, Q-R, A-F (12 pads) | a touch grid |
+| Famicom microphone | Famicom | hold M (player 2's mic) | the MIC touch button (☰ > Input > Microphone button) |
+| Light Phaser | Master System | Emulation > Master System / Game Gear > Light Phaser on port 1 (mouse): aim with the mouse, left click fires, right click fires off-screen | not offered |
+
+With **Auto-select devices from ROM** on (the default), NES games that need a Zapper, paddle, Power Pad or Four Score
+get it when they load. While a Power Pad is plugged in, the digit keys and Q-R / A-F go to the mat, not to hotkeys.
+
+## Turbo and autofire
+
+- Turbo A and Turbo B press A or B repeatedly while held. **Input > Turbo rate**: 30, 20, 15 (default) or 10 presses /
+  second. The **Cycle turbo rate** hotkey (unbound by default) steps through them.
+- **Input > Autofire / autohold (TAS)**: hold or alternate a button on every frame, per player, without holding a key.
+
+## Android controls
+
+### Touch
+
+On-screen controls cover the picture's sides. They change with the system:
+
+- NES and Game Boy: d-pad, A, B, SELECT, START; turbo buttons (☰ > Input > **Show turbo buttons**; not on the Super
+  NES, GBA or Mega Drive layouts); MIC (Famicom, if enabled); the Power Pad grid when a Power Pad is plugged in.
+- Super NES: a diamond of A, B, X, Y, and L / R.
+- Game Boy Advance: A, B, L, R, SELECT, START.
+- Mega Drive: A, B, C, with X, Y, Z when six-button pads are on, and MODE.
+- Master System / Game Gear: buttons 1 and 2, and PAUSE (Master System) or START (Game Gear).
+- Rewind (◀◀) and fast-forward buttons: hold, or slide up off the button to lock it on; tap again to release.
+- **Touch d-pad**: 8-way (diagonals) or 4-way.
+- "Touch always drives player 1, together with player 1's controller and keyboard."
+- **Keep clear of camera cutout & rounded corners** moves the controls and picture away from the edges.
+
+### Controllers and keyboards
+
+| Button | Controller default | Keyboard default (player 1) |
+|---|---|---|
+| Up / Down / Left / Right | d-pad, hat or left stick | arrows or W / A / S / D |
+| NES A | B or Y | X |
+| NES B | A or X | Z |
+| Start | Start | Enter |
+| Select | Select | Shift or Space |
+| Super NES X / Y | by position | V / C |
+| L / R | L2 / R2 triggers | Q / E |
+
+"L and R are on the triggers (L2 / R2): L1 / R1 are the rewind and fast-forward hotkeys. Rebind them here, or change the
+hotkeys."
+
+### Android controller setup
+
+☰ > Input > **Controllers / remap...**. Tabs:
+
+- **Players**: which controller and which keyboard / mouse drive each player ("Controller: any unassigned controller"),
+  detection ("press any button on the controller or a key on the keyboard that should be player N"), **Swap with**,
+  **Connected devices** (press buttons to see them light up), **Forget device**, and **On-screen controls**: Hide when a
+  controller is used, Always show, Never show. "Select Four Score or Famicom 4-player in Menu > Input to use players 3 and
+  4."
+- **Buttons**: per player and per system (NES / Game Boy, Super NES, Master System, Game Gear, Mega Drive). "Tap a
+  binding (or +), then press the input. ✕ clears a row." **Analog dead zone (sticks and triggers)**. A "Conflicts (both
+  happen)" list shows clashes.
+- **Hotkeys**: see [Hotkeys](hotkeys.md#android). "Hotkeys work from every controller and keyboard."
+
+A mouse on Android aims a Zapper ("the mouse aims at the pointer on the game picture and the left button fires") and moves
+an Arkanoid paddle.
+
+Next: [Hotkeys](hotkeys.md)

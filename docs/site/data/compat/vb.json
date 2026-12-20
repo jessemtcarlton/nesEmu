@@ -1,0 +1,119 @@
+{
+  "set": "vb",
+  "name": "Virtual Boy (branch nintendo-odd, not merged)",
+  "date": "2026-12-20",
+  "tool": "NesTest vbtest (branch nintendo-odd)",
+  "source": "game sweep on branch nintendo-odd, imported",
+  "games": [
+    {
+      "title": "3-D Tetris (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Galactic Pinball (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Golf (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Insmouth no Yakata (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jack Bros. (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mario Clash (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mario's Tennis (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nester's Funky Bowling (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Panic Bomber (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Red Alarm (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "SD Gundam - Dimension War (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Space Invaders - Virtual Collection (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Space Squash (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Teleroboxer (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "V-Tetris (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Vertical Force (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Virtual Bowling (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Virtual Boy Wario Land (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Virtual Fishing (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Virtual Lab (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Virtual League Baseball (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Waterworld (USA)",
+      "status": "ok",
+      "check": "ok"
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "set": "32x",
+  "name": "32X (No-Intro)",
+  "date": "2026-12-20",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "source": "earlier NesTest compat --csv run, imported",
+  "games": [
+    {
+      "title": "After Burner Complete (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 01 master 060082D2 slave 06000390"
+    },
+    {
+      "title": "Amazing Spider-Man, The - Web of Fire (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 81 master 06003F6C slave 06004B68"
+    },
+    {
+      "title": "BC Racers (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 81 master 06032AE8 slave 0603267E"
+    },
+    {
+      "title": "Blackthorne (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 02 master 0206EC9E slave 0206C928"
+    },
+    {
+      "title": "Brutal - Above the Claw (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 01 master 060003FE slave 06003B36"
+    },
+    {
+      "title": "Cosmic Carnage (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 01 master 06001C86 slave 0600061C"
+    },
+    {
+      "title": "Darxide (Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end 32X mode 81 master 0204B2F0 slave 021EDD5C"
+    },
+    {
+      "title": "Doom (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 01 master 02039260 slave 0203612A"
+    },
+    {
+      "title": "FIFA Soccer 96 (Europe) (En,Fr,De,Es,It,Sv)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 547 frames (a fade) 32X mode 01 master 06003624 slave 06001244"
+    },
+    {
+      "title": "Golf Magazine Presents - 36 Great Holes Starring Fred Couples (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 02 master 0600036C slave 0600034E"
+    },
+    {
+      "title": "Knuckles' Chaotix (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 81 master 060008FA slave 060002F8"
+    },
+    {
+      "title": "Kolibri (USA, Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 01 master 06000B9A slave 06000388"
+    },
+    {
+      "title": "Metal Head (Japan, USA) (En,Ja)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 81 master 06000540 slave 06000BD4"
+    },
+    {
+      "title": "Mortal Kombat II (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 01 master 06000A4E slave 0600517A"
+    },
+    {
+      "title": "Motocross Championship (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 82 master 02029D74 slave 02028868"
+    },
+    {
+      "title": "NBA Jam - Tournament Edition (World)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 01 master 06004D54 slave 06000D6E"
+    },
+    {
+      "title": "NFL Quarterback Club (World)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 82 master 06000CAE slave 06004588"
+    },
+    {
+      "title": "Pitfall - The Mayan Adventure (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 81 master 06005DD0 slave 06000B7A"
+    },
+    {
+      "title": "Primal Rage (USA, Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 01 master 06000DFA slave 06003210"
+    },
+    {
+      "title": "RBI Baseball '95 (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 01 master 06000896 slave 06001674"
+    },
+    {
+      "title": "Sangokushi IV (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 81 master 060006FC slave 060002F4"
+    },
+    {
+      "title": "Space Harrier (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 02 master 0600A078 slave 0600016E"
+    },
+    {
+      "title": "Star Trek - Starfleet Academy - Starship Bridge Simulator (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 82 master 020B7318 slave 06001746"
+    },
+    {
+      "title": "Star Wars Arcade (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 01 master 0600103A slave 0600075C"
+    },
+    {
+      "title": "Stellar Assault (USA, Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 41 master 06000F78 slave 06018EE2"
+    },
+    {
+      "title": "T-MEK (USA, Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 01 master 060165CA slave 06018382"
+    },
+    {
+      "title": "Tempo (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 01 master 06002634 slave 0600062A"
+    },
+    {
+      "title": "Toughman Contest (USA, Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 00 master 060006B6 slave 0600229A"
+    },
+    {
+      "title": "Virtua Fighter (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 01 master C0000076 slave 06007AE6"
+    },
+    {
+      "title": "Virtua Racing Deluxe (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 01 master 06000462 slave 0600060E"
+    },
+    {
+      "title": "World Series Baseball Starring Deion Sanders (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 01 master 06004A7C slave 06000654"
+    },
+    {
+      "title": "WWF Raw (World)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 81 master 023E6E5A slave 06007E52"
+    },
+    {
+      "title": "WWF WrestleMania - The Arcade Game (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 81 master 060006D2 slave 060022A8"
+    },
+    {
+      "title": "Zaxxon's Motherbase 2000 (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "32X mode 81 master 0600163E slave 0603E310"
+    }
+  ]
+}

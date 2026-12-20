@@ -1,0 +1,24 @@
+{
+  "id": "vb",
+  "order": 70,
+  "name": "Virtual Boy",
+  "maker": "Nintendo",
+  "status": "in progress",
+  "branch": "nintendo-odd",
+  "summary": "Clean-room V810 CPU, VIP (video), VSU (sound), game pak and pad; in both apps with display modes, two-d-pad input, saves, netplay and achievements. Planned next: VR headsets and Google Cardboard (queued).",
+  "planned": "Clean-room V810 CPU, VIP (video), VSU (sound), game pak and pad; in both apps with display modes, two-d-pad input, saves, netplay and achievements. Planned next: VR headsets and Google Cardboard (queued).",
+  "variants": [
+    {
+      "name": "Virtual Boy",
+      "status": "in progress",
+      "notes": "branch nintendo-odd"
+    },
+    {
+      "name": "Stereoscopic view in VR headsets / Google Cardboard",
+      "status": "queued"
+    }
+  ],
+  "compat": [
+    "vb"
+  ]
+}

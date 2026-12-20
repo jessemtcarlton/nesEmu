@@ -1,0 +1,124 @@
+# Troubleshooting
+
+[Manual contents](index.md)
+
+## The red slowdown mark
+
+A small red mark at the top left of the picture lights for half a second whenever the emulation lost time:
+
+- **a late frame**: a frame started late and the next one ran at once to catch up (a run of late frames counts once);
+- **dropped time**: the app fell so far behind that it gave up catching up and restarted its schedule;
+- **an audio gap**: the sound device ran dry.
+
+BeamRacer's colour rules keep red for this one meaning ("red only ever means the emulation lost time", in the shared
+theme `src/NesCore/Branding/Theme.cs`): red is never decoration, and the desktop app shows error text in amber.
+So when you see the red mark, the emulation, not the game, slowed down. Video recording's REC label is magenta for that
+reason. (The one other red on screen is the optional lag counter, which turns red on a frame where the game itself lagged.)
+A game that slows down by itself, as on a real console, does not light the mark; the lag counter (View > On-screen display
+> Lag counter) shows those frames.
+
+- Turn it on or off: **View > Renderer > Flash a red mark when the emulation slows down or drops time** (desktop), ☰ >
+  **Display & palette** > the same caption (Android). On by default. The counters run either way.
+- The menu item's tooltip gives the totals so far: "So far: slowed Nx, dropped Nx (N ms), audio gaps N".
+
+If it lights often:
+
+1. Lower **Run-ahead** (Emulation > Run-ahead): each frame of run-ahead costs one more emulated frame.
+2. Use a lighter filter: **NTSC composite** is the heaviest (it decodes the video signal on the CPU every frame); CRT
+   curvature and HD packs cost too.
+3. Turn off **Reduce slowdown**'s fixed amounts (or use Adaptive).
+4. Close other heavy programs; on a laptop, plug in and choose a performance power mode.
+5. On Android, try **Lock to display refresh** off or on, and the OpenGL ES renderer rather than Canvas.
+
+## Stutter, tearing and pacing
+
+**View > Renderer** (desktop, Direct3D):
+
+| Sync | When to use |
+|---|---|
+| Sync: automatic - exact console speed (VRR pacing on variable-refresh displays) | the default; right for most setups |
+| Sync: lock to display refresh | a 60 Hz display: smoothest, one frame per refresh; the game's speed follows the display (an NES runs at 60.0988 Hz, so very slightly slower); window moves can hitch |
+| Sync: timer (exact speed, no VRR) | exact speed when vsync locking misbehaves |
+| Sync: variable refresh (G-Sync / FreeSync) | a variable-refresh monitor with VRR enabled in the driver |
+
+- PAL games (50 Hz) on a 60 Hz display cannot be smooth; **Run 50 Hz games at 60 Hz** (Emulation > Speed) runs them at the
+  NTSC rate, locked to the display.
+- If Direct3D 11 is not available, BeamRacer switches to **GDI (CPU)** and says so: "Direct3D 11 unavailable (...) - using
+  GDI". Update the graphics driver.
+- On Android 11 and newer the app asks the display for the game's refresh rate (60 or 50 Hz, or a multiple).
+
+## Audio crackle or gaps
+
+- An audio gap also lights the red mark, and is counted in its tooltip ("audio gaps N").
+- BeamRacer tunes its sound latency automatically: after a gap the buffer grows by one device period (desktop: at most
+  100 ms) and shrinks again after 30 seconds without one. A few gaps right after starting are normal while it settles.
+- If gaps keep coming, the emulation is too slow: see the red mark section above.
+- Bluetooth headphones add their own delay and may cut out; try wired output.
+- Changing the Windows default output device is followed automatically.
+- At non-1x speed, **Pitch-corrected audio at non-1x speed** off mutes the sound instead of time-stretching it.
+
+## Controller not detected
+
+- Open **Input > Controllers, buttons & hotkeys... > Players** (Android: ☰ > Input > **Controllers / remap...**) and press
+  buttons: the device's row lights up in the device list. If no row lights, Windows (or Android) does not see the
+  controller: reconnect it, check its batteries or pairing.
+- Check which device drives each player. "Any unassigned controller" takes the first free one; a player set to a specific
+  controller only listens to that one.
+- **Identify (rumble)** shakes the selected Xbox-compatible or PlayStation controller so you know which one it is. Others:
+  "press a button on it and watch the list instead."
+- **Steam**: with Steam's PlayStation support on, a PlayStation pad can appear twice (the real pad and a virtual Xbox pad).
+  BeamRacer shows a hint; choose one of the two for the player, or turn off Steam Input for BeamRacer.
+- The keyboard and mouse only work while BeamRacer's window is in front. Controllers keep working in the background when
+  "Controllers keep working while BeamRacer is in the background (keyboard and mouse never do)" is on.
+- While a Power Pad is plugged in (NES), the number keys and Q-R / A-F are the mat, not hotkeys or slots.
+- Android: "No controller, keyboard or mouse found. Plug one in or pair it over Bluetooth." With a controller, the
+  on-screen controls hide (see **On-screen controls** on the Players tab).
+- Android L / R: on controllers L1 / R1 are the rewind and fast-forward hotkeys; L and R are on L2 / R2 unless you rebind them.
+
+## BIOS missing messages
+
+These appear only when the BIOS setting is "Original only" and your file is not found. Choose Automatic (or Built-in) to
+use BeamRacer's own BIOS, or point it at your file. See [Firmware](firmware.md).
+
+| Message | Fix |
+|---|---|
+| "BeamRacer - FDS BIOS required" | Disk > FDS BIOS > Set disksys.rom..., or put `disksys.rom` next to `BeamRacer.exe` or the game |
+| "BeamRacer - Game Boy Advance BIOS required" | Emulation > Game Boy Advance > BIOS > Set gba_bios.bin... (Android: Game Boy Advance > Import gba_bios.bin...) |
+| "BeamRacer - 32X BIOS required" | Emulation > 32X > BIOS > Set the 32X BIOS files... (all three files) |
+| a plugin's "... needs ... (file): choose it in ... or put it next to the game." | the platform's settings (Emulation > Platforms > ... settings...) |
+| a state refused because of the BIOS | the state was made with another BIOS; install that BIOS file, or use a state made with yours |
+
+## Games that cannot run
+
+| Message | Meaning |
+|---|---|
+| "This ROM uses an unsupported mapper." | an NES cartridge board BeamRacer does not emulate. See the [NES compatibility page](../compat/nes.md). |
+| "This Super NES game cannot run in BeamRacer yet." ("BeamRacer - enhancement chip not supported") with "... needs the <chip>, which this Super NES core does not emulate yet" | the cartridge has an enhancement chip the core lacks. Supported: DSP-1, DSP-2, Cx4, ST010. Not supported: DSP-3, DSP-4, ST011, ST018, Super FX, SA-1, OBC1, S-DD1, S-RTC, SPC7110, and the Super Game Boy, Satellaview and Sufami Turbo adapters. See the [Super NES compatibility page](../compat/snes.md). |
+| "This Game Boy Advance cartridge cannot run in BeamRacer." | for example the e-Reader: "The e-Reader needs its card scanner, which is not emulated". See the [GBA compatibility page](../compat/gba.md). |
+| "Could not load ..." | the file is damaged, not a game, or of a type BeamRacer does not run. |
+| "Patch not applied: ..." (status bar) | an automatic same-name or in-zip patch did not fit this ROM; the game runs unpatched. |
+| "The patch ... could not be applied to ..." ("BeamRacer - patch does not fit") | an explicitly chosen patch is for another version of the ROM (region, revision, header). Check the patch's readme. |
+
+On Android these appear in a window titled "Cannot run this game". In every case the game that was running keeps
+running.
+
+## Save state will not load
+
+| Message | Meaning |
+|---|---|
+| "Save state is for another game" / "This save state belongs to a different ROM" | the state was made with another game or ROM version |
+| "This save state was made by a newer version of the emulator" | update BeamRacer |
+| "Save state is from another build" | states of systems other than the NES do not carry across BeamRacer versions; use the game's own save |
+| "Loading save states is disabled in RetroAchievements hardcore mode" | turn off hardcore to load states |
+
+See [Saves and states](saves-and-states.md#states-across-versions).
+
+## Netplay problems
+
+See [Netplay](netplay.md#what-is-refused). The most common: the host has not forwarded UDP port 7845 on its router, or the
+two apps are different versions ("Protocol version mismatch").
+
+## Where are my files?
+
+`%APPDATA%\BeamRacer` (or `UserData` next to `BeamRacer.exe` in portable mode). See
+[Installing](installing.md#what-is-in-the-data-folder).

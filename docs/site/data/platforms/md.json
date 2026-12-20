@@ -1,0 +1,53 @@
+{
+  "id": "md",
+  "order": 60,
+  "name": "Mega Drive / Genesis / 32X",
+  "maker": "Sega",
+  "status": "done",
+  "summary": "68000 stepped an instruction at a time against master-clock line events; a line-based VDP with FIFO slots and DMA; the Z80 and sound chips caught up on shared access. The 32X adds two SH-2s run in quarter-line slices.",
+  "core": "cores/md.md",
+  "cleanroom": ["../cleanroom/MDCORE.md", "../cleanroom/32X.md"],
+  "code": ["src/MdCore", "src/M68kCore", "src/Sh2Core"],
+  "variants": [
+    { "name": "Mega Drive (Japan, NTSC)", "status": "done" },
+    { "name": "Genesis (USA, NTSC)", "status": "done" },
+    { "name": "Mega Drive (Europe, PAL)", "status": "done" },
+    { "name": "Save RAM, serial EEPROM, Super Street Fighter II mapper, .smd and copier images", "status": "done" },
+    { "name": "3- and 6-button pads", "status": "done" },
+    { "name": "32X add-on", "status": "done" },
+    { "name": "Virtua Racing (SVP chip)", "status": "not supported", "notes": "refused with a message" },
+    { "name": "Codemasters J-Cart, other mappers, mouse, multitap, light guns", "status": "not supported" },
+    { "name": "Master System mode (VDP mode 4)", "status": "not supported" },
+    { "name": "Sega CD / Mega CD", "status": "queued" }
+  ],
+  "firmware": {
+    "summary": "None for the Mega Drive; built-in for the 32X, original optional",
+    "builtIn": "The Mega Drive reports version 0 (no TMSS), so no licence screen and no BIOS. The 32X runs BeamRacer's own three boot ROMs (src/MdCore/MarsBoot/*.s), with no security check.",
+    "original": "32X: Sega's 32X_G/M/S_BIOS.BIN optional (Auto / Built-in / Original); their identity travels with states and netplay."
+  },
+  "tests": [
+    { "suite": "SingleStepTests 68000", "command": "NesTest m68ktest", "result": "1,000,057 / 1,000,060 (3 allowed exceptions)", "passed": 1000057, "total": 1000060, "source": "commit b4af4b7, docs/cleanroom/MDCORE.md" },
+    { "suite": "SH-2: SH-4 single-step data and hand-written cases", "command": "NesTest sh2test", "result": "no totals recorded", "source": "tools/NesTest/Sh2Test.cs" },
+    { "suite": "YM2612 alone: pitch, scale, DAC, timers, busy, release, state", "command": "NesTest ym2612test", "result": "no totals recorded", "source": "tools/NesTest/Ym2612Test.cs" },
+    { "suite": "Regression baselines", "command": "NesTest baseline check tools/NesTest/baselines/md-set.json (32x-set.json)", "result": "933 + 34 entries", "source": "tools/NesTest/baselines" }
+  ],
+  "compat": ["md", "32x"],
+  "improvements": [
+    { "title": "No TMSS screen", "detail": "Games boot straight in (Md.Version in Md.Io.cs)." },
+    { "title": "Region-free", "detail": "Auto region from the header, plus a forced-region setting (MdRegion.cs)." },
+    { "title": "32X without Sega's ROMs", "detail": "The built-in boot ROMs do no security check." },
+    { "title": "Sound options", "detail": "The Model 1 ladder effect and the low-pass can be switched off." },
+    { "title": "Six-button pads by default", "detail": "With a three-button setting for the few games that need it." },
+    { "title": "Odd images load", "detail": ".smd, byte-swapped and copier-header images; other emulators' 16-bit-wide save files are accepted." }
+  ],
+  "knownIssues": [
+    { "title": "Line-based VDP", "detail": "Changes made mid-line show from the next line.", "source": "src/MdCore/MdVdp.Render.cs" },
+    { "title": "Missing VDP features", "detail": "No HV counter latch, external interrupt (light guns), 128 KB VRAM mode or mode 4.", "source": "src/MdCore/MdVdp.cs" },
+    { "title": "No 68000 wait states", "detail": "None for ROM, RAM or I/O; no bus error; interrupt acknowledge takes a fixed time.", "source": "src/MdCore/Md.cs" },
+    { "title": "YM2612 approximations", "detail": "Vibrato scaling, no one-sample modulator delay, busy flag accurate to a sample, test register 2Ch ignored; the FM/PSG balance and low-pass are judgement calls.", "source": "docs/cleanroom/MDCORE.md" },
+    { "title": "Unsupported cartridges", "detail": "SVP (Virtua Racing), J-Cart and mappers other than Super Street Fighter II.", "source": "src/MdCore/MdCartridge.cs", "games": ["Virtua Racing (USA)"] },
+    { "title": "SH-2 cache and timing", "detail": "The cache is not modelled (memory always coherent); no pipeline contention; 32X wait states rounded; auto-request DMA finishes at once.", "source": "src/Sh2Core/Sh2.cs, docs/cleanroom/32X.md" },
+    { "title": "32X picture", "detail": "Composed only when the VDP is in H40, one line at a time.", "source": "src/MdCore/Md.cs" },
+    { "title": "PWM sampling", "detail": "Read once per YM2612 sample (about 53 kHz), sample-and-hold.", "source": "src/MdCore/Mars.Pwm.cs" }
+  ]
+}
