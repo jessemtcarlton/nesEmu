@@ -59,17 +59,7 @@ public sealed partial class EmulatorHost
             if (!HasBattery) throw new InvalidOperationException("The current game has no battery save.");
             if (CartCore is { } k)
             {
-                if (GbActive)
-                {
-                    // RAM, optionally followed by the 44/48-byte clock block of MBC3 cartridges
-                    int need = Gb.Cart!.Ram.Length;
-                    if (data.Length != need && data.Length != need + 44 && data.Length != need + 48)
-                        throw new InvalidDataException($"Size mismatch: file is {data.Length} bytes, this game needs {need} (plus 48 with a clock).");
-                }
-                else if (SnesActive && data.Length != BatterySize)
-                    throw new InvalidDataException($"Size mismatch: file is {data.Length} bytes, this game needs {BatterySize}.");
-                else if (GbaActive && data.Length is not (512 or 8192 or 32768 or 65536 or 131072))
-                    throw new InvalidDataException($"A Game Boy Advance save is 512 bytes, 8, 32, 64 or 128 KB; this file has {data.Length} bytes.");
+                CartridgeSaves.CheckImport(k, data.Length);
                 k.LoadBatteryRam(data);
                 SaveBattery();
                 k.Reset();
