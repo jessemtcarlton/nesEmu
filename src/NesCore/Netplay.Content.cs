@@ -51,6 +51,9 @@ public sealed partial class NetplaySession
     NetplayGameOffer? _offer;
     ulong _cookie;
     Incoming? _rx;
+    /// <summary>The kind of the last transfer given up on (stalled, too slow, cancelled), or -1. The host's chunks for it can still be in
+    /// flight while the join closes; they are ignored, so the reason shown is the real one, not "invalid file transfer".</summary>
+    int _abandonedKind = -1;
     CancellationTokenSource? _resolveCts;
     Task? _resolve;
 
@@ -214,12 +217,12 @@ public sealed partial class NetplaySession
         {
             if (_rx is { } rx && now - rx.LastProgress > _opt.TransferTimeoutSeconds * 1000)
             {
-                _rx = null;
+                _rx = null; _abandonedKind = rx.Kind;
                 rx.Done.TrySetException(new NetplayException($"Receiving {rx.What} stalled ({rx.Got * 100L / rx.Buf.Length}% after {_opt.TransferTimeoutSeconds:0} s without progress). Try again."));
             }
             else if (_rx is { } rx2 && now > rx2.Deadline)
             {
-                _rx = null;
+                _rx = null; _abandonedKind = rx2.Kind;
                 rx2.Done.TrySetException(new NetplayException($"Receiving {rx2.What} is too slow ({rx2.Got * 100L / rx2.Buf.Length}% so far): not started. Try again on a better connection."));
             }
             // the host answered (it is there) but never announced its game
@@ -434,6 +437,7 @@ public sealed partial class NetplaySession
             data = r.ReadBytes(len);
             if (data.Length != len) data = null;
         }
+        if (data == null && rx == null && kind == _abandonedKind) return; // a late chunk of a transfer already given up on
         if (data == null)
         {
             // a chunk nobody asked for, the wrong size or place, or a length past the end: a broken or hostile host
@@ -457,7 +461,7 @@ public sealed partial class NetplaySession
     void CancelContent()
     {
         try { _resolveCts?.Cancel(); } catch (ObjectDisposedException) { } // already finished and disposed
-        if (_rx is { } rx) { _rx = null; rx.Done.TrySetCanceled(); }
+        if (_rx is { } rx) { _rx = null; _abandonedKind = rx.Kind; rx.Done.TrySetCanceled(); }
     }
 
     /// <summary>Dispose: waits briefly for the search / load to notice the cancel (it may be in the middle of loading the game).</summary>
