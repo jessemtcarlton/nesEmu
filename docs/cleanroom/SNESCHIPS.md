@@ -63,7 +63,8 @@ reaches a flight with `sneschips trace --script` (Start presses only): the groun
 rings are drawn, but without any input the plane banks to about 34° and circles; the attitude commands (Attitude, Gyrate,
 Objective, Subjective) follow the manual's equations, which do not settle which way round the attitude matrix is applied,
 and this is the likely cause (open). Ace o Nerae! was on a black screen at the 60 s mark. DSP-2 (Dungeon Master), DSP-3 (SD Gundam GX) and DSP-4 (Top Gear 3000) are
-told apart by title (the header does not distinguish them) and are still refused with a message naming the chip.
+told apart by title (the header does not distinguish them); the DSP-2 runs (below), the DSP-3 and DSP-4 are refused with a
+message naming the chip.
 
 ## Cx4 (`src/SnesCore/SnesCx4.cs`)
 
@@ -105,9 +106,54 @@ plays the first stage. Mega Man X3: the intro (the spinning Doppler "D"), the fi
 and Zero, and the first stage are reached with scripted input (`sneschips trace --script`). The X3 boss fights were not
 reached by script.
 
+## DSP-2 (`src/SnesCore/SnesDsp2.cs`) and ST010 (`src/SnesCore/SnesSt010.cs`)
+
+Both are uPD77C25 / uPD96050 chips running a program of the game maker's; BeamRacer computes each command from its public
+description instead (high-level emulation).
+
+### Documents used
+
+- **fullsnes** (nocash): the command lists ("DSP2 Commands", "ST010 Commands"), the mapping (DSP-2 board SHVC-1B5B: DR at
+  20-3F:8000-BFFF, SR at C000-FFFF; ST010: ports at 60-6x:0000/0001, 4 KiB battery RAM at 68-6F:0000-0FFF) and the header
+  sub-type shared by ST010 and ST011.
+- **The Snes9x DSP team's chip pages** ("DSP2", "DSP3", "DSP4", "ST-0010", "ST-0011"; Overload's pages at
+  users.tpg.com.au/advlink/dsp/, linked from the Dungeon Master Encyclopaedia's Super NES page). These are documentation pages,
+  not emulator source: for each command they give its parameters and results and its effect as a short C description. They
+  were read as specifications; `SnesDsp2` and `SnesSt010` are written from them in BeamRacer's own form. The pages also print
+  tables taken from the chips (the ST010's sine and line-scale tables, the DSP-3's data ROM); none of them is copied. The
+  ST010's tables are built from formulas: sine = 32767 sin, rounded (240 of the 256 entries equal the printed ones, the rest
+  differ by 1), line scale = 39424 / (5 i + 44), rounded (equal to all 176 printed entries); the arctangent table of command
+  01, which the page does not print, is computed (atan2 in 1/256 turns).
+
+No emulator source was read and no firmware was dumped or disassembled.
+
+### How faithful
+
+- DSP-2: commands 01 (bitmap to tile), 03 / 05 (transparent colour and overlay), 06 (mirror), 07 / 08 (add, subtract), 09
+  (multiply with the version 1.0 quirk) follow the descriptions. 0D (scale a row) has parameters but no description; it is
+  done here as nearest-pixel scaling. Add and subtract take two 16-bit words (the page's "double" is ambiguous).
+- ST010: commands 00-04 and 06-08 follow the descriptions. Command 05 (the computer-driven cars' movement) is not described
+  anywhere public and does nothing here, so the other cars do not race.
+
+### Games
+
+Dungeon Master: the title, the entrance and the dungeon view draw, and a log of the DR traffic shows the command stream in
+step (every command's parameter and result counts as described). F1 ROC II: the menus, the name entry and a qualifying lap
+run with scripted input; the road turns and scales with the car (commands 07 and 08). Races against computer cars were not
+tried; they need the undocumented command 05.
+
+## Refused: DSP-3, DSP-4, ST011, ST018
+
+- **DSP-3** (SD Gundam GX): the public page describes six of its commands, but command 1E (path finding) has no description,
+  the bitstream decoder (38) is described only in outline, and the neighbour-cell command needs the chip's data ROM, which is
+  firmware. Refused with a message naming the DSP-3.
+- **DSP-4** (Top Gear 3000): no public description of its commands exists (fullsnes: "xxh Unknown"). Refused.
+- **ST011** (Hayazashi Nidan Morita Shougi): the command list is "Not Available" (and "?" in fullsnes); the shogi engine is
+  the chip's program. Refused with a message naming the ST011 (told from the ST010 by the title).
+- **ST018** (Hayazashi Nidan Morita Shougi 2): an ARM processor running Seta's shogi program from its own ROM; no public
+  description of that program. Refused.
+
 ## Not replaced yet
 
-- **DSP-2, DSP-3, DSP-4** (one game each), **ST010 / ST011** (Seta uPD96050: F1 ROC II, Hayazashi Nidan Morita Shougi),
-  **ST018** (Seta ARM: Hayazashi Nidan Morita Shougi 2): refused with a message naming the chip.
 - **Super FX, SA-1, S-DD1, SPC7110, OBC-1, S-RTC, Satellaview, Sufami Turbo**: separate processors or mappers, not firmware;
   refused as before.

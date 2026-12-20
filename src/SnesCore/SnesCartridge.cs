@@ -11,6 +11,8 @@ public enum SnesMapping : byte { LoRom, HiRom, ExHiRom }
 public enum SnesChip : byte
 {
     None, Dsp, SuperFx, Obc1, Sa1, Sdd1, Srtc, Spc7110, St010, St018, Cx4, SuperGameBoy, Satellaview, SufamiTurbo, Other,
+    /// <summary>The DSP-2 (Dungeon Master; the header says <see cref="Dsp"/>, the title tells).</summary>
+    Dsp2,
 }
 
 /// <summary>Thrown by <see cref="SnesCartridge.Parse"/> for a game that needs an enhancement chip this core does not emulate.</summary>
@@ -109,14 +111,24 @@ public sealed class SnesCartridge
         bool hasCoprocessor = (chipset & 0x0F) >= 3;
         bool battery = (chipset & 0x0F) is 0x02 or 0x05 or 0x06 or 0x09 or 0x0A;
         int sram = (chipset & 0x0F) is 0x01 or 0x02 || hasCoprocessor ? ramKb * 1024 : 0;
+        bool st010 = (chipset & 0xF0) == 0xF0 && rom[best - 1] == 0x01 && !TitleAt(rom, best).Contains("MORITA", StringComparison.Ordinal);
+        if (st010) { sram = 0x1000; battery = true; } // the ST010's own 4 KiB battery-backed RAM
         var cart = new SnesCartridge(rom, bestMap, best, sram, battery);
         var chip = cart.Title.StartsWith("ADD-ON BASE CASSETE", StringComparison.Ordinal) ? SnesChip.SufamiTurbo : DetectChip(rom, best);
+        if (chip == SnesChip.Dsp && OtherDsp(cart.Title) == "DSP-2")
+        {
+            cart.MapDsp2();
+            return cart;
+        }
         if (chip == SnesChip.Dsp && OtherDsp(cart.Title) is { } other)
             throw new SnesUnsupportedChipException(chip, $"\"{cart.Title}\" needs the {other} math coprocessor, which this Super NES core does not emulate yet");
-        if (chip is not (SnesChip.None or SnesChip.Dsp or SnesChip.Cx4))
+        if (chip == SnesChip.St010 && !st010)
+            throw new SnesUnsupportedChipException(chip, $"\"{cart.Title}\" needs the ST011 coprocessor, which this Super NES core does not emulate");
+        if (chip is not (SnesChip.None or SnesChip.Dsp or SnesChip.Cx4 or SnesChip.St010))
             throw new SnesUnsupportedChipException(chip, $"\"{cart.Title}\" needs the {ChipName(chip)}, which this Super NES core does not emulate yet");
         if (chip == SnesChip.Dsp) cart.MapDsp();
         else if (chip == SnesChip.Cx4) cart.MapCx4();
+        else if (chip == SnesChip.St010) cart.MapSt010();
         return cart;
     }
 
@@ -154,6 +166,30 @@ public sealed class SnesCartridge
         else if (Mapping != SnesMapping.LoRom) Map(0x00, 0x1F, 0x6000, 0x7000, 0x7000, 0x8000);
         else if (Rom.Length > 0x100000) Map(0x60, 0x6F, 0x0000, 0x4000, 0x4000, 0x8000);
         else Map(0x30, 0x3F, 0x8000, 0xC000, 0xC000, 0x10000);
+    }
+
+    /// <summary>The DSP-2's board (SHVC-1B5B, fullsnes "DSP Mapping"): banks 20-3F and A0-BF, DR at 8000-BFFF, SR at
+    /// C000-FFFF.</summary>
+    void MapDsp2()
+    {
+        Chip = SnesChip.Dsp2;
+        foreach (int hi in new[] { 0x00, 0x80 })
+        {
+            SetPages(hi + 0x20, hi + 0x3F, 0x8000, 0xC000, PageChip, (_, _) => 0);
+            SetPages(hi + 0x20, hi + 0x3F, 0xC000, 0x10000, PageChip, (_, _) => SnesDsp1.StatusRegister);
+        }
+    }
+
+    /// <summary>The ST010 (fullsnes "DSP Mapping", ST010 board SHVC-1DS0B): data / status ports at 60-67:0000/0001, the chip's
+    /// RAM at 68-6F:0000-0FFF (mirrored to 7FFF), and the same at E0-EF.</summary>
+    void MapSt010()
+    {
+        Chip = SnesChip.St010;
+        foreach (int hi in new[] { 0x00, 0x80 })
+        {
+            SetPages(hi + 0x60, hi + 0x67, 0x0000, 0x1000, PageChip, (_, _) => SnesSt010.PortBase);
+            SetPages(hi + 0x68, hi + 0x6F, 0x0000, 0x8000, PageChip, (_, _) => 0);
+        }
     }
 
     /// <summary>The Cx4's data RAM and I/O ports at 6000-7FFF in banks 00-3F and 80-BF (fullsnes "CX4 Memory Map"); register =
@@ -225,6 +261,7 @@ public sealed class SnesCartridge
         SnesChip.St010 => "ST010/ST011 coprocessor",
         SnesChip.St018 => "ST018 coprocessor",
         SnesChip.Cx4 => "Cx4 coprocessor",
+        SnesChip.Dsp2 => "DSP-2 coprocessor",
         SnesChip.SuperGameBoy => "Super Game Boy hardware",
         SnesChip.Satellaview => "Satellaview hardware",
         SnesChip.SufamiTurbo => "Sufami Turbo adapter",

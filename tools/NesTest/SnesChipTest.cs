@@ -156,9 +156,75 @@ static class SnesChipTest
         Eq("a command right after the raster", Cmd(0x00, 1, 0x4000, 0x4000), 0x2000);
 
         Cx4Checks(Check);
+        Dsp2Checks(Check);
+        St010Checks(Check);
 
         Console.WriteLine($"sneschips: {total} checks, {failed} failed");
         return failed == 0 ? 0 : 1;
+    }
+
+    /// <summary>The DSP-2's commands from their public descriptions (docs/cleanroom/SNESCHIPS.md), through DR.</summary>
+    static void Dsp2Checks(Action<string, bool, string> check)
+    {
+        var cart = SnesCartridge.Parse(TestRom("DUNGEON MASTER", 0x05, 0, 5));
+        check("dsp2: detected by title", cart.Chip == SnesChip.Dsp2, cart.Chip.ToString());
+        var d = new SnesDsp2();
+        byte[] Run(int results, params int[] bytes)
+        {
+            foreach (int b in bytes) d.Write(0, (byte)b);
+            var r = new byte[results];
+            for (int i = 0; i < results; i++) r[i] = d.Read(0, 0);
+            return r;
+        }
+        // a tile whose rows are pixels 0..7 (as 01 23 45 67): plane k of each row has bit (7 - x) set when pixel x has bit k
+        var bitmap = new int[33];
+        bitmap[0] = 0x01;
+        for (int row = 0; row < 8; row++) { bitmap[1 + row * 4] = 0x01; bitmap[2 + row * 4] = 0x23; bitmap[3 + row * 4] = 0x45; bitmap[4 + row * 4] = 0x67; }
+        var tile = Run(32, bitmap);
+        check("dsp2 01 bitmap to tile", tile[0] == 0x55 && tile[1] == 0x33 && tile[16] == 0x0F && tile[17] == 0x00 && tile[14] == 0x55,
+            $"{tile[0]:X2} {tile[1]:X2} {tile[16]:X2} {tile[17]:X2}");
+        var mirrored = Run(3, 0x06, 3, 0x12, 0x34, 0x56);
+        check("dsp2 06 mirror", mirrored is [0x65, 0x43, 0x21], Convert.ToHexString(mirrored));
+        Run(0, 0x03, 0x0F);
+        var overlay = Run(2, 0x05, 2, 0x12, 0x34, 0xF5, 0x6F);
+        check("dsp2 03/05 transparent colour shows the bitmap below", overlay is [0x15, 0x64], Convert.ToHexString(overlay));
+        var product = Run(4, 0x09, 0x00, 0x40, 0x00, 0x20); // 4000h * 2000h
+        check("dsp2 09 multiply", product is [0x00, 0x00, 0x00, 0x08], Convert.ToHexString(product));
+        var scaled = Run(2, 0x0D, 2, 4, 0xAB);
+        check("dsp2 0D scale 2 pixels to 4", scaled is [0xAA, 0xBB], Convert.ToHexString(scaled));
+        check("dsp2 SR ready", d.Read(SnesDsp1.StatusRegister, 0) == 0x84, "");
+    }
+
+    /// <summary>The ST010's commands from their public descriptions, through its RAM (parameters, command at 0020h, bit 7 of
+    /// 0021h), and the ST011 still refused by name.</summary>
+    static void St010Checks(Action<string, bool, string> check)
+    {
+        var cart = SnesCartridge.Parse(TestRom("F1 ROC II", 0xF6, 0x01));
+        check("st010: detected, 4 KiB battery RAM", cart.Chip == SnesChip.St010 && cart.Sram.Length == 0x1000 && cart.HasBattery, cart.Chip.ToString());
+        try { SnesCartridge.Parse(TestRom("2DAN MORITA SHOUGI", 0xF6, 0x01)); check("st011 refused", false, "loaded"); }
+        catch (SnesUnsupportedChipException e) { check("st011 refused by name", e.Message.Contains("ST011", StringComparison.Ordinal), e.Message); }
+        var c = new SnesSt010(cart);
+        void W(int a, int v) { c.Write(a, (byte)v); c.Write(a + 1, (byte)(v >> 8)); }
+        int R(int a) => (short)(c.Read(a, 0) | c.Read(a + 1, 0) << 8);
+        int R32(int a) => R(a) & 0xFFFF | R(a + 2) << 16;
+        void Run(int cmd) { c.Write(0x20, (byte)cmd); c.Write(0x21, 0x80); }
+        W(0, 0x4000); W(2, -0x2000); Run(6);
+        check("st010 06 multiply", R32(0x10) == 0x4000 * -0x2000 << 1 && (c.Read(0x21, 0) & 0x80) == 0, $"{R32(0x10):X8}");
+        W(0, 1000); W(2, 0); W(4, 0x4000); Run(8);
+        check("st010 08 rotate (1000, 0) by 90°", R(0x10) == 0 && R(0x12) == -999, $"{R(0x10)} {R(0x12)}");
+        foreach (var (x, y, want) in new[] { (0, 10, 0x0000), (10, 0, 0x4000), (10, 10, 0x2000), (-10, 0, 0xC000), (0, -10, 0x8000), (300, -300, 0x6000) })
+        {
+            W(0, x); W(2, y); Run(1);
+            check($"st010 01 angle of ({x}, {y})", (R(0x10) & 0xFFFF) == want, $"{R(0x10) & 0xFFFF:X4}");
+        }
+        W(0x24, 4); int[] places = [5, 9, 1, 7];
+        for (int i = 0; i < 4; i++) { W(0x40 + i * 2, places[i]); W(0x80 + i * 2, i); }
+        Run(2);
+        check("st010 02 sort drivers by place, high first", R(0x40) == 9 && R(0x42) == 7 && R(0x44) == 5 && R(0x46) == 1 && R(0x80) == 1 && R(0x82) == 3 && R(0x84) == 0 && R(0x86) == 2,
+            $"{R(0x40)} {R(0x42)} {R(0x44)} {R(0x46)} / {R(0x80)} {R(0x82)} {R(0x84)} {R(0x86)}");
+        W(0, 0); Run(7);
+        check("st010 07 raster at 0: scale 380h on the first line, 2Bh on the last, no sine", R(0xF0) == 0x37F && R(0xF0 + 175 * 2) == 0x2A && R(0x250) == 0 && R(0x510) == R(0xF0),
+            $"{R(0xF0):X} {R(0xF0 + 350):X} {R(0x250):X}");
     }
 
     /// <summary>A 1 MiB LoROM image whose header asks for <paramref name="chipset"/> (and sub-type <paramref name="subType"/>), with
@@ -285,6 +351,8 @@ static class SnesChipTest
         int rawLeft = a.Contains("--raw") ? count * 20 : 0;
         if (dsp != null && rawLeft > 0)
             dsp.PortLog = (reg, v, w) => { if (rawLeft-- > 0) Console.Write($"{(w ? 'W' : 'R')}{(reg < SnesDsp1.StatusRegister ? "" : "s")}{v:X2} "); };
+        if (s.Coprocessor is SnesDsp2 dsp2 && rawLeft > 0)
+            dsp2.PortLog = (reg, v, w) => { if (rawLeft-- > 0) Console.Write($"{(w ? 'W' : 'R')}{(reg < SnesDsp1.StatusRegister ? "" : "s")}{v:X2} "); };
         if (dsp != null) dsp.Log = (c, p, r) =>
         {
             if (left-- <= 0) return;

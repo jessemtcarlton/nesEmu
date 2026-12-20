@@ -94,6 +94,8 @@ public sealed partial class Snes : ICpuBus
         {
             SnesChip.Dsp => new SnesDsp1(),
             SnesChip.Cx4 => new SnesCx4(cart),
+            SnesChip.Dsp2 => new SnesDsp2(),
+            SnesChip.St010 => new SnesSt010(cart),
             _ => null,
         };
         _sram = cart.Sram;
