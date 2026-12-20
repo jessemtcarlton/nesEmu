@@ -245,7 +245,7 @@ public sealed partial class NetplaySession
         {
             FailJoinLocked(offer.PlatformId != null || Platforms.IsPlugin(offer.System)
                 ? $"The host plays {offer.Describe()} on the {Platforms.NameOf(offer.System, offer.PlatformId)}, which netplay here cannot run (a platform that is not installed, or one without netplay support)."
-                : $"The host plays {offer.Describe()} on the {ConsoleSystems.Name(offer.System)}: netplay in this version supports the NES, Game Boy / Game Boy Color, Super NES and Game Boy Advance only.");
+                : $"The host plays {offer.Describe()} on the {ConsoleSystems.Name(offer.System)}, which netplay in this version cannot run.");
             return;
         }
         var pv = _opt.Provider;

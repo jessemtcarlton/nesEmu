@@ -212,7 +212,7 @@ static partial class NetplayTest
             var pv = new TestGameProvider();
             pv.Add("mine.nes", file);
             var (s, err, _) = JoinWith(host, pv);
-            NetKit.Check(s == null && pv.Loads == 0 && err != null && err.Contains("supports the NES, Game Boy / Game Boy Color, Super NES and Game Boy Advance", StringComparison.Ordinal)
+            NetKit.Check(s == null && pv.Loads == 0 && err != null && err.Contains("which netplay in this version cannot run", StringComparison.Ordinal)
                          && NetplayGameOffer.MaxRomBytes(ConsoleSystem.VirtualBoy) == 0 && NetplayGameOffer.Unsupported(ConsoleSystem.VirtualBoy),
                 $"a Virtual Boy game is refused by an app's joiner (and never sent) until the apps run it ({err})");
             NetKit.Check(!NetplayGameOffer.Unsupported(ConsoleSystem.SuperNes) && !NetplayGameOffer.Unsupported(ConsoleSystem.GameBoyAdvance)

@@ -359,7 +359,7 @@ public sealed class WatchList
         if (core is Nes nes) return Read(nes, e);
         var bus = Systems.ConsoleCoreExtensions.FindMemory(core, Systems.MemoryKind.Bus);
         var b = new byte[e.Format.Size];
-        for (int k = 0; k < b.Length; k++) b[k] = bus?.Peek((e.Address + k) & 0xFFFF) ?? 0;
+        for (int k = 0; k < b.Length; k++) b[k] = bus?.Peek(e.Address + k) ?? 0;
         return e.Format.Decode(b, 0);
     }
 
@@ -371,7 +371,7 @@ public sealed class WatchList
         if (core is Nes nes) { Poke(nes, e, value); return; }
         var bus = Systems.ConsoleCoreExtensions.FindMemory(core, Systems.MemoryKind.Bus);
         var b = e.Format.Encode(value);
-        for (int k = 0; k < b.Length; k++) bus?.Poke((e.Address + k) & 0xFFFF, b[k]);
+        for (int k = 0; k < b.Length; k++) bus?.Poke(e.Address + k, b[k]);
     }
 
     /// <summary>Freezes / unfreezes on any core (see <see cref="SetFrozen(Nes, WatchEntry, bool, long?)"/>).</summary>
@@ -470,7 +470,7 @@ public sealed class WatchList
                 int size = Math.Clamp(j.GetProperty("size").GetInt32(), 1, 4);
                 Items.Add(new WatchEntry
                 {
-                    Address = j.GetProperty("address").GetInt32() & 0xFFFF,
+                    Address = Math.Max(0, j.GetProperty("address").GetInt32()), // the NES masks to 16 bits when it reads
                     Format = new RamFormat(size, j.GetProperty("signed").GetBoolean(), j.GetProperty("bigEndian").GetBoolean(), j.GetProperty("bcd").GetBoolean()),
                     Hex = j.GetProperty("hex").GetBoolean(),
                     Description = j.GetProperty("description").GetString() ?? "",

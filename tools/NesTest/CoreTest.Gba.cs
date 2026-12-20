@@ -45,6 +45,15 @@ static partial class CoreTest
         rs.FirstScan(RamFormat.U8, ScanCompare.Equal, 0x99);
         bool found = Enumerable.Range(0, rs.Count).Any(i => rs.Address(i) == 0x02001042);
         Check(found && bus.Peek(0x02041042) == 0x99, $"{sys}: ram search finds a value poked at 0x02001042, mirrored at 0x02041042 ({rs.Count} results)");
+        var watch = new WatchList();
+        var we = watch.Add(0x02001042, RamFormat.U8);
+        watch.SetFrozen(core, we, true, 0x42);
+        bus.Poke(0x02001042, 0x07);
+        watch.ApplyTo(core, suspended: false);
+        Check(WatchList.Read(core, we) == 0x42 && bus.Peek(0x02001042) == 0x42 && bus.Peek(0x00001042) != 0x42,
+            $"{sys}: a frozen watch above $FFFF writes its own address (0x02001042 = {bus.Peek(0x02001042):X2})");
+        watch.SetFrozen(core, we, false);
+        bus.Poke(0x02001042, 0x99);
         var ach = core.FindMemory(MemoryKind.Achievements)!;
         Check(ach.Peek(0x10) == 0x5A && ach.Peek(0x8000 + 0x1042) == 0x99 && ach.Size >= 0x48000,
             $"{sys}: achievements map: IWRAM at 0, EWRAM at 0x8000 ({ach.Size:X} bytes)");
