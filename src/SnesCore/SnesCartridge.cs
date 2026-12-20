@@ -5,8 +5,9 @@ namespace SnesCore;
 /// <summary>How the cartridge's ROM is wired into the 24-bit address space.</summary>
 public enum SnesMapping : byte { LoRom, HiRom, ExHiRom }
 
-/// <summary>Enhancement chips found in cartridges. <see cref="None"/> and <see cref="Dsp"/> (the DSP-1, by BeamRacer's own
-/// high-level replacement of its firmware, <see cref="SnesDsp1"/>) run; the rest are reported.</summary>
+/// <summary>Enhancement chips found in cartridges. <see cref="None"/>, <see cref="Dsp"/> (the DSP-1, by BeamRacer's own
+/// high-level replacement of its firmware, <see cref="SnesDsp1"/>) and <see cref="Cx4"/> (<see cref="SnesCx4"/>) run; the rest
+/// are reported.</summary>
 public enum SnesChip : byte
 {
     None, Dsp, SuperFx, Obc1, Sa1, Sdd1, Srtc, Spc7110, St010, St018, Cx4, SuperGameBoy, Satellaview, SufamiTurbo, Other,
@@ -112,9 +113,10 @@ public sealed class SnesCartridge
         var chip = cart.Title.StartsWith("ADD-ON BASE CASSETE", StringComparison.Ordinal) ? SnesChip.SufamiTurbo : DetectChip(rom, best);
         if (chip == SnesChip.Dsp && OtherDsp(cart.Title) is { } other)
             throw new SnesUnsupportedChipException(chip, $"\"{cart.Title}\" needs the {other} math coprocessor, which this Super NES core does not emulate yet");
-        if (chip is not (SnesChip.None or SnesChip.Dsp))
+        if (chip is not (SnesChip.None or SnesChip.Dsp or SnesChip.Cx4))
             throw new SnesUnsupportedChipException(chip, $"\"{cart.Title}\" needs the {ChipName(chip)}, which this Super NES core does not emulate yet");
         if (chip == SnesChip.Dsp) cart.MapDsp();
+        else if (chip == SnesChip.Cx4) cart.MapCx4();
         return cart;
     }
 
@@ -132,7 +134,7 @@ public sealed class SnesCartridge
     /// <summary>The DSP-n's data (DR) and status (SR) registers (fullsnes "DSP Mapping", SNES Development Manual book II
     /// 3-1-4/5): LoROM up to 1 MiB: banks 30-3F, DR at 8000-BFFF, SR at C000-FFFF; larger LoROM: banks 60-6F, DR 0000-3FFF, SR
     /// 4000-7FFF; HiROM: banks 00-1F (00-0F and 20-2F on boards with RAM), DR 6000-6FFF, SR 7000-7FFF; all mirrored at banks 80
-    /// and up. The page base is 0 for DR and 1 for SR.</summary>
+    /// and up. DR is register 0 (and the rest of its pages), SR <see cref="SnesDsp1.StatusRegister"/>.</summary>
     void MapDsp()
     {
         Chip = SnesChip.Dsp;
@@ -141,7 +143,7 @@ public sealed class SnesCartridge
             foreach (int hi in new[] { 0x00, 0x80 })
             {
                 SetPages(hi + bankFrom, hi + bankTo, drFrom, drTo, PageChip, (_, _) => 0);
-                SetPages(hi + bankFrom, hi + bankTo, srFrom, srTo, PageChip, (_, _) => 1);
+                SetPages(hi + bankFrom, hi + bankTo, srFrom, srTo, PageChip, (_, _) => SnesDsp1.StatusRegister);
             }
         }
         if (Mapping != SnesMapping.LoRom && Sram.Length > 0)
@@ -154,8 +156,18 @@ public sealed class SnesCartridge
         else Map(0x30, 0x3F, 0x8000, 0xC000, 0xC000, 0x10000);
     }
 
-    /// <summary>For a <see cref="PageChip"/> address: 0 for the chip's data register, 1 for its status register.</summary>
-    public int ChipRegisterAt(uint address) => _pageBase[address >> 12];
+    /// <summary>The Cx4's data RAM and I/O ports at 6000-7FFF in banks 00-3F and 80-BF (fullsnes "CX4 Memory Map"); register =
+    /// address - 6000h.</summary>
+    void MapCx4()
+    {
+        Chip = SnesChip.Cx4;
+        SetPages(0x00, 0x3F, 0x6000, 0x8000, PageChip, (_, a) => a - 0x6000);
+        SetPages(0x80, 0xBF, 0x6000, 0x8000, PageChip, (_, a) => a - 0x6000);
+    }
+
+    /// <summary>For a <see cref="PageChip"/> address: the chip's register number (the page's base, as the chip's mapping sets it,
+    /// plus the offset in the 4 KiB page).</summary>
+    public int ChipRegisterAt(uint address) => _pageBase[address >> 12] + (int)(address & 0xFFF);
 
     /// <summary>Diagnostics: the score of each header location of a ROM image (copier header removed first).</summary>
     public static string DescribeHeaders(byte[] file)
