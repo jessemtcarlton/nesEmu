@@ -104,6 +104,8 @@ public sealed partial class Md : IM68kBus, IZ80Bus
         Array.Clear(_ram);
         Array.Clear(_zram);
         Vdp.PowerOn();
+        // the 68000's registers come up as they come up; zero here, so a power cycle always starts from the same state
+        Array.Clear(Cpu.D); Array.Clear(Cpu.A); Cpu.USP = Cpu.SSP = 0; Cpu.SR = 0x2700; Cpu.IR = Cpu.IRC = 0;
         Cpu.Cycles = 0;
         Z80.PowerOn();
         Z80.Cycles = 0;
@@ -123,7 +125,7 @@ public sealed partial class Md : IM68kBus, IZ80Bus
         Vdp.StartLine(0, now);
         Ym.Reset();
         Psg.Reset();
-        _z80BusReq = false; _z80Reset = true; _z80Bank = 0; _z80Int = false;
+        _z80BusReq = false; _z80Reset = true; _z80Bank = 0; _z80Int = false; _ymLatch = 0;
         Z80.Reset();
         Z80.Cycles = now / 15;
         ResetIo();

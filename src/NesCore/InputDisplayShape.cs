@@ -106,15 +106,15 @@ public sealed class InputDisplayShape
         [new(PadPartKind.Capsule, 17, 17, 63, 17, 34), new(PadPartKind.Screen, 28, 6, 24, 20), new(PadPartKind.Cross, 15, 18, 6, 0)],
         [.. DPad(15, 18, 6), new("Start", PadSlotKind.Pill, 58, 5, 9, 4), Face("1", 60, 21), Face("2", 71, 17)]);
 
-    /// <summary>The Mega Drive six-button pad: a wide rounded body with the d-pad, Start in the middle, the small X / Y / Z row
-    /// above the big A / B / C row (slanted a little, as the pad has them), Mode as a tab on the top right.</summary>
-    public static readonly InputDisplayShape MegaDrive = new("Mega Drive", 88, 42,
-        [new(PadPartKind.Capsule, 18, 25, 70, 25, 32), new(PadPartKind.Cross, 17, 25, 6, 0)],
+    /// <summary>The Mega Drive six-button pad: a wide rounded body with the d-pad, Start in the middle, the X / Y / Z row
+    /// above the A / B / C row (slanted a little, as the pad has them), Mode as a tab on the top right.</summary>
+    public static readonly InputDisplayShape MegaDrive = new("Mega Drive", 88, 48,
+        [new(PadPartKind.Capsule, 18, 29, 70, 29, 36), new(PadPartKind.Cross, 17, 29, 6, 0)],
         [new("Mode", PadSlotKind.Tab, 62, 0, 16, 9, "M"),
-         .. DPad(17, 25, 6), new("Start", PadSlotKind.Pill, 33, 28, 10, 4),
-         Face("X", 55, 18, 0, 4), Face("Y", 65, 17, 0, 4), Face("Z", 75, 16, 0, 4),
-         Face("A", 53, 31), Face("B", 65, 29.5f), Face("C", 77, 28)],
-        34, 15);
+         .. DPad(17, 29, 6), new("Start", PadSlotKind.Pill, 33, 32, 10, 4),
+         Face("X", 54, 20, 0, 5.4f), Face("Y", 65, 19, 0, 5.4f), Face("Z", 76, 18, 0, 5.4f),
+         Face("A", 53, 34), Face("B", 65, 32.5f), Face("C", 77, 31)],
+        34, 19);
 
     /// <summary>The drawing for a system, or null (any other system's buttons are drawn as a row of labelled pills).</summary>
     public static InputDisplayShape? For(ConsoleSystem system) => system switch
