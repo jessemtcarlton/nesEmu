@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The MOS 6502 family CPU (NMOS 6502 / 6507 / 6510, the 65SC02, Rockwell and WDC 65C02), shared by the Atari and Commodore
+       cores. Written clean-room from the 6502 and 65C02 data sheets and public documents (docs/cleanroom/MOS6502.md); the NES's
+       2A03 stays in NesCore/Cpu.cs. Uses NesCore only for the save-state attributes. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Optimize>true</Optimize>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <RootNamespace>Mos6502Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NesCore\NesCore.csproj" />
+  </ItemGroup>
+</Project>
