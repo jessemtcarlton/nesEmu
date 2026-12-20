@@ -9,7 +9,13 @@ namespace NesCore.Achievements;
 public enum RaNotificationKind { Info, Error, GameLoaded, Unlocked, Mastered, Progress, LeaderboardStarted, LeaderboardFailed, LeaderboardSubmitted }
 
 /// <summary>Something the frontend should show briefly (OSD popup / toast).</summary>
-public sealed record RaNotification(RaNotificationKind Kind, string Title, string Text, string? BadgeUrl = null);
+public sealed record RaNotification(RaNotificationKind Kind, string Title, string Text, string? BadgeUrl = null)
+{
+    /// <summary>The RetroAchievements page this is about (achievement, game or leaderboard; always an <see cref="RaLinks"/> form), or null.</summary>
+    public string? Link { get; init; }
+    /// <summary>An unlock, mastery or leaderboard entry earned in hardcore mode.</summary>
+    public bool Hardcore { get; init; }
+}
 
 public sealed class RaAchievementView
 {
@@ -58,6 +64,10 @@ public sealed class AchievementSession : IDisposable
     public int Score { get; private set; }
     public int SoftcoreScore { get; private set; }
     public bool IsLoggedIn => Token != null;
+    /// <summary>The logged-in user's picture on media.retroachievements.org (built from the name, see <see cref="RaLinks.UserPic"/>).</summary>
+    public string? AvatarUrl => RaLinks.UserPic(User);
+    /// <summary>The logged-in user's profile page.</summary>
+    public string? ProfileUrl => RaLinks.User(User);
 
     bool _hardcoreEnabled;
     // game
@@ -80,6 +90,9 @@ public sealed class AchievementSession : IDisposable
     public event Action? Changed;
     /// <summary>Raised when hardcore was switched on during a game: the frontend must hard-reset the console.</summary>
     public event Action? ResetRequired;
+    /// <summary>Raised (from any thread) after a logout, by the user or because the server refused the token: the front end
+    /// removes the stored token. The argument is the user who was logged in.</summary>
+    public event Action<string?>? LoggedOut;
 
     public AchievementSession(RaApi api, string? queuePath)
     {
@@ -101,7 +114,8 @@ public sealed class AchievementSession : IDisposable
     }
 
     public bool TryDequeueNotification(out RaNotification note) => _notes.TryDequeue(out note!);
-    void Notify(RaNotificationKind kind, string title, string text, string? badge = null) => _notes.Enqueue(new(kind, title, text, badge));
+    void Notify(RaNotificationKind kind, string title, string text, string? badge = null, string? link = null, bool hardcore = false) =>
+        _notes.Enqueue(new(kind, title, text, badge) { Link = link, Hardcore = hardcore });
     void RaiseChanged() { try { Changed?.Invoke(); } catch { } }
 
     // ------------------------------------------------------------------ hardcore
@@ -160,14 +174,21 @@ public sealed class AchievementSession : IDisposable
         RaiseChanged();
     }
 
+    /// <summary>Forgets the token and ends the game's achievements (nothing is evaluated or submitted afterwards). Unlocks
+    /// still queued stay on disk under the user who earned them and are sent the next time that user logs in; they are never
+    /// sent with another user's token. Logging in again (or as someone else) needs a new <see cref="LoadGameAsync(byte[], ConsoleSystem)"/>.</summary>
     public void Logout()
     {
+        string? was;
         lock (_lock)
         {
+            was = User;
+            if (Token == null && was == null) return;
             User = Token = null;
             Score = SoftcoreScore = 0;
             UnloadLocked();
         }
+        try { LoggedOut?.Invoke(was); } catch { /* a front end's handler must not break the session */ }
         RaiseChanged();
     }
 
@@ -177,7 +198,10 @@ public sealed class AchievementSession : IDisposable
     public uint GameId { get { lock (_lock) return _game?.GameId ?? 0; } }
     public string RomHash { get { lock (_lock) return _hash; } }
     public string RichPresence { get { lock (_lock) return _richPresence; } }
-    public int PendingSubmissions => _queue.Count;
+    /// <summary>Unlocks and leaderboard entries of the logged-in user still waiting to reach the server.</summary>
+    public int PendingSubmissions => User is { } u ? _queue.CountFor(u) : 0;
+    /// <summary>Queued entries of every user (other users' wait until they log in again).</summary>
+    public int PendingSubmissionsAllUsers => _queue.Count;
 
     /// <summary>RetroAchievements console ids (rcheevos' RC_CONSOLE_* numbers) of the systems BeamRacer runs.</summary>
     public static uint ConsoleId(ConsoleSystem system) => system switch
@@ -258,7 +282,7 @@ public sealed class AchievementSession : IDisposable
             }
             Notify(RaNotificationKind.GameLoaded, title,
                 $"{have} of {total} achievements unlocked ({points} points) - {(hc ? "HARDCORE mode" : "softcore mode")}",
-                game.ImageIconUrl.Length > 0 ? game.ImageIconUrl : null);
+                game.ImageIconUrl.Length > 0 ? game.ImageIconUrl : null, RaLinks.Game(game.GameId), hc);
         }
         catch (RaApiException e)
         {
@@ -349,7 +373,7 @@ public sealed class AchievementSession : IDisposable
     {
         ArgumentNullException.ThrowIfNull(core);
         if (core.FindMemory(MemoryKind.Achievements) is not { } memory) return; // a core without a RetroAchievements memory map
-        string? pingRp = null;
+        string? pingRp = null, pingUser = null, pingToken = null;
         uint pingGame = 0;
         bool pingHardcore = false;
         string pingHash = "";
@@ -371,9 +395,10 @@ public sealed class AchievementSession : IDisposable
             {
                 _nextPing = now + 120;
                 pingRp = _richPresence; pingGame = _game.GameId; pingHardcore = _runtimeHardcore; pingHash = _hash;
+                pingUser = User; pingToken = Token;
             }
         }
-        if (pingRp != null && User is { } u && Token is { } t)
+        if (pingRp != null && pingUser is { } u && pingToken is { } t)
             _ = Task.Run(async () =>
             {
                 try { await _api.PingAsync(u, t, pingGame, pingRp, pingHardcore, pingHash, _cts.Token).ConfigureAwait(false); }
@@ -401,11 +426,13 @@ public sealed class AchievementSession : IDisposable
                     });
                     _queueSignal.Release();
                 }
-                Notify(RaNotificationKind.Unlocked, "Achievement unlocked: " + a.Title, $"{a.Description} ({a.Points} points)", a.BadgeUrl);
+                Notify(RaNotificationKind.Unlocked, "Achievement unlocked: " + a.Title, $"{a.Description} ({a.Points} points)", a.BadgeUrl,
+                    RaLinks.Achievement(a.Id), _runtimeHardcore);
                 var core = game.Achievements.Where(x => x.Flags == 3).ToList();
                 if (core.Count > 0 && core.All(x => IsUnlockedLocked(x.Id)))
                     Notify(RaNotificationKind.Mastered, (_runtimeHardcore ? "Mastered " : "Completed ") + game.Title,
-                        $"All {core.Count} achievements ({core.Sum(x => x.Points)} points)", game.ImageIconUrl.Length > 0 ? game.ImageIconUrl : null);
+                        $"All {core.Count} achievements ({core.Sum(x => x.Points)} points)", game.ImageIconUrl.Length > 0 ? game.ImageIconUrl : null,
+                        RaLinks.Game(game.GameId), _runtimeHardcore);
                 ThreadPool.QueueUserWorkItem(_ => RaiseChanged());
                 break;
             }
@@ -454,7 +481,8 @@ public sealed class AchievementSession : IDisposable
                     _queueSignal.Release();
                 }
                 if (!l.Hidden)
-                    Notify(RaNotificationKind.LeaderboardSubmitted, "Leaderboard: " + l.Title, "Submitted " + FormatLeaderboardValue(l, e.value));
+                    Notify(RaNotificationKind.LeaderboardSubmitted, "Leaderboard: " + l.Title, "Submitted " + FormatLeaderboardValue(l, e.value),
+                        game.ImageIconUrl.Length > 0 ? game.ImageIconUrl : null, RaLinks.Leaderboard(l.Id), true);
                 break;
             }
         }
@@ -553,6 +581,8 @@ public sealed class AchievementSession : IDisposable
             foreach (var item in _queue.Snapshot())
             {
                 if (_cts.IsCancellationRequested) return;
+                // logged out (or switched user) since the loop started: nothing more goes out with the old token
+                lock (_lock) if (!string.Equals(Token, token, StringComparison.Ordinal) || !string.Equals(User, user, StringComparison.Ordinal)) break;
                 if (!string.Equals(item.User, user, StringComparison.OrdinalIgnoreCase)) continue;
                 // the first attempt goes out as a live unlock; retries (and entries from an earlier run) say how long ago it happened
                 uint late = item.Attempts > 0 ? (uint)Math.Max(1, (DateTime.UtcNow - item.WhenUtc).TotalSeconds) : 0;

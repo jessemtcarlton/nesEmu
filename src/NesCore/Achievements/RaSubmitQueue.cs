@@ -23,7 +23,9 @@ public sealed class RaPendingSubmit
 /// Unlocks and leaderboard entries that have not reached RetroAchievements yet (no network, server busy). They are
 /// written to disk at once, so a crash or quitting offline does not lose them, and are retried with exponential backoff
 /// (1 s doubling to 120 s, as rc_client does); a late submission reports how long ago it happened ("o" parameter).
-/// Entries the server rejects outright are dropped. The file holds no password or token.
+/// Entries the server rejects outright are dropped. The file holds no password or token. Every entry names the user who
+/// earned it and is only ever submitted while that user is logged in (with their token); entries of a user who logged out
+/// or switched account wait here until that user logs in again.
 /// </summary>
 public sealed class RaSubmitQueue
 {
@@ -38,6 +40,9 @@ public sealed class RaSubmitQueue
     }
 
     public int Count { get { lock (_lock) return _items.Count; } }
+
+    /// <summary>Entries earned by <paramref name="user"/> (user names compare case-insensitively, as the server does).</summary>
+    public int CountFor(string user) { lock (_lock) return _items.Count(i => string.Equals(i.User, user, StringComparison.OrdinalIgnoreCase)); }
 
     public List<RaPendingSubmit> Snapshot() { lock (_lock) return new List<RaPendingSubmit>(_items); }
 

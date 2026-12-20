@@ -1,6 +1,5 @@
 using Android.Content;
 using Android.OS;
-using Android.Text;
 using NesCore.Achievements;
 using System.Globalization;
 
@@ -9,7 +8,7 @@ namespace NesAndroid;
 // RetroAchievements: login (the API token is kept, never the password), hardcore mode, toasts for unlocks.
 public partial class MainActivity
 {
-    const string PrefRaUser = "ra_user", PrefRaToken = "ra_token", PrefRaHardcore = "ra_hardcore";
+    const string PrefRaHardcore = "ra_hardcore";
     Handler? _raHandler;
     Action? _raPump;
 
@@ -34,6 +33,8 @@ public partial class MainActivity
         session.HardcoreEnabled = p.GetBoolean(PrefRaHardcore, false);
         _host.InitAchievements(session);
         session.Changed += () => RunOnUiThread(RefreshPanel);
+        // a logout (menu, achievements screen, or the server refusing the token): the stored token goes too
+        session.LoggedOut += _ => RunOnUiThread(() => RaAccount.ForgetToken(this));
 
         _raHandler = new Handler(Looper.MainLooper!);
         _raPump = () =>
@@ -44,14 +45,14 @@ public partial class MainActivity
         };
         _raHandler.PostDelayed(_raPump, 250);
 
-        string user = p.GetString(PrefRaUser, "") ?? "", token = p.GetString(PrefRaToken, "") ?? "";
+        string user = RaAccount.StoredUser(this), token = RaAccount.StoredToken(this);
         if (user.Length > 0 && token.Length > 0)
             _ = Task.Run(async () =>
             {
                 try { await session.LoginWithTokenAsync(user, token); }
                 catch (RaApiException ex) when (!ex.Retryable)
                 {
-                    RunOnUiThread(() => { Store.Edit()!.Remove(PrefRaToken)!.Apply(); Toast.MakeText(this, "RetroAchievements: please log in again (" + ex.Message + ")", ToastLength.Long)!.Show(); });
+                    RunOnUiThread(() => { RaAccount.ForgetToken(this); Toast.MakeText(this, "RetroAchievements: please log in again (" + ex.Message + ")", ToastLength.Long)!.Show(); });
                 }
                 catch { /* offline: unlocks wait in the queue */ }
                 if (session.IsLoggedIn && _host.GameImage is { } img && session.GameId == 0) _ = session.LoadGameAsync(img, _host.RunningSystem);
@@ -71,7 +72,7 @@ public partial class MainActivity
         var s = _host.Achievements;
         if (s == null || !s.IsLoggedIn) return "Not logged in.";
         string g = s.GameTitle.Length > 0 ? " · " + s.GameTitle : _host.IsLoaded && s.RomHash.Length > 0 ? " · no achievements for this ROM" : "";
-        return "Logged in as " + s.User + (s.HardcoreEnabled ? " (hardcore)" : " (softcore)") + g
+        return "Logged in as " + RaAccount.UserLine(s) + g
             + (s.PendingSubmissions > 0 ? " · " + s.PendingSubmissions + " unlock(s) waiting to be sent" : "");
     }
 
@@ -81,42 +82,26 @@ public partial class MainActivity
         if (s == null) return;
         if (s.IsLoggedIn)
         {
-            s.Logout();
-            Store.Edit()!.Remove(PrefRaToken)!.Apply();
+            RaAccount.Logout(this, s);
             Toast.MakeText(this, "Logged out of RetroAchievements", ToastLength.Short)!.Show();
             return;
         }
-        float d = Resources!.DisplayMetrics!.Density;
-        var box = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical };
-        box.SetPadding((int)(20 * d), (int)(8 * d), (int)(20 * d), 0);
-        var user = new EditText(this) { Hint = "Username", Text = Store.GetString(PrefRaUser, "") };
-        user.SetSingleLine(true);
-        var pass = new EditText(this) { Hint = "Password", InputType = InputTypes.ClassText | InputTypes.TextVariationPassword };
-        pass.SetSingleLine(true);
-        var note = new TextView(this) { Text = "The password is sent once to retroachievements.org to get a login token; only the token is saved.", TextSize = 12 };
-        box.AddView(user); box.AddView(pass); box.AddView(note);
-        var dlg = new AlertDialog.Builder(this)!.SetTitle("RetroAchievements login")!.SetView(box)!
-            .SetPositiveButton("Log in", (_, _) => { })! // replaced below so a failed login keeps the dialog open
-            .SetNegativeButton("Cancel", (_, _) => { })!.Create()!;
-        dlg.Show();
-        var ok = dlg.GetButton((int)DialogButtonType.Positive)!;
-        ok.Click += async (_, _) =>
-        {
-            string u = user.Text?.Trim() ?? "", pw = pass.Text ?? "";
-            if (u.Length == 0 || pw.Length == 0) { note.Text = "Enter your username and password."; return; }
-            ok.Enabled = false;
-            note.Text = "Logging in…";
-            try
-            {
-                await s.LoginAsync(u, pw);
-                Store.Edit()!.PutString(PrefRaUser, s.User)!.PutString(PrefRaToken, s.Token)!.Apply();
-                pass.Text = "";
-                dlg.Dismiss();
-                if (_host.GameImage is { } img) _ = s.LoadGameAsync(img, _host.RunningSystem);
-                RefreshPanel();
-            }
-            catch (Exception ex) { note.Text = "Login failed: " + ex.Message; ok.Enabled = true; }
-        };
+        RaAccount.ShowLogin(this, s, RaLoggedIn);
+    }
+
+    /// <summary>Log out and show the login dialog (another account).</summary>
+    void RaSwitchUser()
+    {
+        var s = _host.Achievements;
+        if (s == null) return;
+        if (s.IsLoggedIn) RaAccount.Logout(this, s);
+        RaAccount.ShowLogin(this, s, RaLoggedIn);
+    }
+
+    void RaLoggedIn()
+    {
+        if (_host.Achievements is { } s && _host.GameImage is { } img) _ = s.LoadGameAsync(img, _host.RunningSystem);
+        RefreshPanel();
     }
 
     void SetRaHardcore(bool on)

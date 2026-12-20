@@ -117,6 +117,9 @@ public sealed class Settings
     public string RaToken { get; set; } = "";
     public bool RaHardcore { get; set; }
     public bool RaSound { get; set; } = true;
+    /// <summary>Where achievement popups go: <see cref="RaNotifyWindows"/> (default), <see cref="RaNotifyInGame"/> or <see cref="RaNotifyBoth"/>.</summary>
+    public int RaNotify { get; set; } = RaNotifyWindows;
+    public const int RaNotifyWindows = 0, RaNotifyInGame = 1, RaNotifyBoth = 2;
 
     /// <summary>Netplay host: offer the "send the game to players who don't have it" choice in the Host dialog (each session still
     /// asks the host to confirm they may share the file; off by default there). False hides the choice: the game is never sent.</summary>
