@@ -39,6 +39,7 @@ public class LibraryActivity : Activity
     readonly Dictionary<string, string?> _artByUri = new();           // rom uri -> art uri, from scans
     readonly Dictionary<string, RomEntry> _romByUri = new();          // rom uri -> library entry, from scans of folders without index.csv
     readonly Dictionary<string, List<LibEntry>?> _scans = new();      // folder uri -> games (null = inaccessible), folders without index
+    readonly Dictionary<string, string> _scanStatus = new();          // folder uri -> "scanning… 1200 files, 900 games" while a scan runs
     readonly Dictionary<string, IndexedFolder> _indexed = new();      // folder uri -> index + resolved games
     readonly Dictionary<string, LibEntry> _byKey = new();             // CRC key -> indexed game (titles / art for recents and favourites)
     readonly Dictionary<string, Bitmap?> _thumbs = new();
@@ -207,10 +208,24 @@ public class LibraryActivity : Activity
             {
                 IndexedFolder? idx = null;
                 List<LibEntry>? games = null;
+                void Partial(List<LibEntry> list, string status) => RunOnUiThread(() =>
+                {
+                    if (_destroyed || cts.IsCancellationRequested) return;
+                    _scans[u] = list;
+                    _scanStatus[u] = status;
+                    foreach (var g in list) { _artByUri[g.Uri] = g.Art; if (g.Rom != null) _romByUri[g.Uri] = g.Rom; }
+                    Rebuild();
+                });
                 try
                 {
                     idx = LibraryStore.ScanIndexed(this, u, n, cts.Token);
-                    if (idx == null && !cts.IsCancellationRequested) games = LibraryStore.Scan(this, u, n, cts.Token);
+                    if (idx == null && !cts.IsCancellationRequested)
+                    {
+                        // the list the last scan saved at once, then a scan that opens only new or changed files
+                        var quick = LibraryStore.FromCache(this, u, n);
+                        if (quick != null) Partial(quick, "checking for changes…");
+                        games = LibraryStore.Scan(this, u, n, cts.Token, quick != null ? (_, st) => Partial(quick, st) : Partial);
+                    }
                 }
                 catch { idx = null; games = null; }   // permission revoked / folder deleted
                 if (cts.IsCancellationRequested) return;
@@ -227,6 +242,7 @@ public class LibraryActivity : Activity
                     else
                     {
                         _indexed.Remove(u);
+                        _scanStatus.Remove(u);
                         _scans[u] = games;
                         if (games != null) foreach (var g in games) { _artByUri[g.Uri] = g.Art; if (g.Rom != null) _romByUri[g.Uri] = g.Rom; }
                     }
@@ -429,7 +445,8 @@ public class LibraryActivity : Activity
                 else
                 {
                     var shown = games.Where(Match).ToList();
-                    _rows.Add(new Row { Header = name + " (" + (words.Length > 0 ? shown.Count + " of " : "") + games.Count + ")", FolderUri = uri });
+                    _rows.Add(new Row { Header = name + " (" + (words.Length > 0 ? shown.Count + " of " : "") + games.Count + ")" +
+                                       (_scanStatus.TryGetValue(uri, out var st) ? " · " + st : ""), FolderUri = uri });
                     foreach (var g in shown) { _rows.Add(new Row { Entry = g }); AddPatchedAfter(g); }
                 }
             }

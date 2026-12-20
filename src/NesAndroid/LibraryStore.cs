@@ -194,20 +194,68 @@ public static class LibraryStore
         catch { return false; }
     }
 
-    /// <summary>Probe results by document uri, with the size and modification time they were made for (a rescan only opens new or
-    /// changed files).</summary>
-    static readonly Dictionary<string, (long size, long mod, NesCore.Systems.RomProbe probe)> ProbeCache = new();
+    /// <summary>The scan cache of a folder (<see cref="NesCore.Library.ScanCache"/>, in the app's files, one per tree): each file's
+    /// probe with the size and date it was made for, and its document id and box art id (Extra = "id|artId").</summary>
+    static string CachePath(Context c, string treeUri) =>
+        System.IO.Path.Combine(c.FilesDir!.AbsolutePath, "library-cache", NesCore.Library.ScanCache.FileNameFor(treeUri));
+
+    static LibEntry MakeEntry(Android.Net.Uri tree, string treeUriStr, string folderName, string rel, string id, string? artId, long size, NesCore.Systems.RomProbe probe)
+    {
+        string name = rel[(rel.LastIndexOf('/') + 1)..];
+        var rom = NesCore.Library.RomIndex.ScannedEntry(rel, probe);
+        rom.Size = Math.Max(0, size);
+        NesCore.Library.RomIndex.Complete(rom, treeUriStr);
+        return new LibEntry
+        {
+            Uri = DocumentsContract.BuildDocumentUriUsingTree(tree, id)!.ToString()!, Name = name, Folder = folderName, Rom = rom,
+            Art = string.IsNullOrEmpty(artId) ? null : DocumentsContract.BuildDocumentUriUsingTree(tree, artId)!.ToString(),
+        };
+    }
+
+    static void SortEntries(List<LibEntry> list) => list.Sort((a, b) =>
+    {
+        int k = string.CompareOrdinal(a.Rom!.SortTitle, b.Rom!.SortTitle);
+        return k != 0 ? k : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
+    });
+
+    /// <summary>The games the last scan of the tree saved (no provider query: shown at once while <see cref="Scan"/> checks for
+    /// changes); null when there is no cache.</summary>
+    public static List<LibEntry>? FromCache(Context c, string treeUriStr, string folderName)
+    {
+        var cache = NesCore.Library.ScanCache.Load(CachePath(c, treeUriStr), treeUriStr);
+        if (cache.Count == 0) return null;
+        var tree = Android.Net.Uri.Parse(treeUriStr)!;
+        var list = new List<LibEntry>();
+        foreach (var (rel, it) in cache.Snapshot())
+        {
+            if (it.Probe.System == null) continue;
+            var ids = it.Extra.Split('|');
+            if (ids[0].Length == 0) continue;
+            list.Add(MakeEntry(tree, treeUriStr, folderName, rel, ids[0], ids.Length > 1 ? ids[1] : null, it.Size, it.Probe));
+        }
+        SortEntries(list);
+        return list;
+    }
 
     /// <summary>
     /// Scans a tree for ROMs (bounded depth / count). Every entry gets the shared library entry (<see cref="LibEntry.Rom"/>: title,
     /// tags, region from GoodNES or No-Intro names, category from the top-level subfolder) and its system and mapper from the start of
     /// the file (<see cref="NesCore.Systems.RomProbe"/>: a zip is read as a stream up to its first game entry, so zipped Game Boy games
-    /// are listed as Game Boy / Color before they are opened). A zip of archives (a whole set packed up) is left out. Throws
-    /// SecurityException-like exceptions if the grant was revoked.
+    /// are listed as Game Boy / Color before they are opened). Files that are not games this app runs (a zip of archives, another
+    /// system's zip) are left out, and so are folders named after another system (<see cref="NesCore.Library.RomIndex.FolderHint"/>).
+    /// Only new or changed files are opened (the scan cache, saved for the next start). <paramref name="progress"/> gets the games
+    /// found so far and a status line about every 250 ms. Throws SecurityException-like exceptions if the grant was revoked.
     /// </summary>
-    public static List<LibEntry> Scan(Context c, string treeUriStr, string folderName, CancellationToken ct, int maxDepth = 4, int maxDocs = 20000)
+    public static List<LibEntry> Scan(Context c, string treeUriStr, string folderName, CancellationToken ct, Action<List<LibEntry>, string>? progress = null,
+                                      int maxDepth = 4, int maxDocs = 20000)
     {
         var result = new List<LibEntry>();
+        string cachePath = CachePath(c, treeUriStr);
+        var cache = NesCore.Library.ScanCache.Load(cachePath, treeUriStr);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        long lastReport = 0;
+        int files = 0, opened = 0;
         var tree = Android.Net.Uri.Parse(treeUriStr)!;
         var resolver = c.ContentResolver!;
         var queue = new Queue<(string id, int depth, string rel)>();
@@ -228,7 +276,10 @@ public static class LibraryStore
                 {
                     visited++;
                     string id = cur.GetString(0) ?? "", name = cur.GetString(1) ?? "", mime = cur.GetString(2) ?? "";
-                    if (mime == DocumentsContract.Document.MimeTypeDir) { if (depth < maxDepth) queue.Enqueue((id, depth + 1, rel + name + "/")); }
+                    if (mime == DocumentsContract.Document.MimeTypeDir)
+                    {
+                        if (depth < maxDepth && !NesCore.Library.RomIndex.FolderHint(name).Skip) queue.Enqueue((id, depth + 1, rel + name + "/"));
+                    }
                     else if (IsRom(name)) roms.Add((id, name, cur.IsNull(3) ? -1 : cur.GetLong(3), cur.IsNull(4) ? 0 : cur.GetLong(4)));
                     else if (ImgExt.Contains(System.IO.Path.GetExtension(name).ToLowerInvariant())) imgs[System.IO.Path.GetFileNameWithoutExtension(name)] = id;
                 }
@@ -236,43 +287,53 @@ public static class LibraryStore
             foreach (var (id, name, size, mod) in roms)
             {
                 if (ct.IsCancellationRequested) break;
-                string uri = DocumentsContract.BuildDocumentUriUsingTree(tree, id)!.ToString()!;
-                var probe = Probe(resolver, uri, name, size, mod);
-                if (probe.System == null) continue; // not a game
-                var rom = NesCore.Library.RomIndex.ScannedEntry(rel + name, probe);
-                rom.Size = Math.Max(0, size);
-                NesCore.Library.RomIndex.Complete(rom, treeUriStr);
-                var e = new LibEntry { Uri = uri, Name = name, Folder = folderName, Rom = rom };
-                if (imgs.TryGetValue(System.IO.Path.GetFileNameWithoutExtension(name), out var art))
-                    e.Art = DocumentsContract.BuildDocumentUriUsingTree(tree, art)!.ToString();
-                result.Add(e);
+                string relPath = rel + name;
+                seen.Add(relPath);
+                files++;
+                imgs.TryGetValue(System.IO.Path.GetFileNameWithoutExtension(name), out var art);
+                NesCore.Systems.RomProbe probe;
+                bool read = true;
+                if (cache.TryGet(relPath, size, mod, out var hit)) probe = hit.Probe;
+                else
+                {
+                    (probe, read) = Probe(resolver, DocumentsContract.BuildDocumentUriUsingTree(tree, id)!.ToString()!, name);
+                    opened++;
+                }
+                if (read) cache.Set(relPath, new NesCore.Library.ScanCache.Item(size, mod, probe, id + "|" + art));
+                if (probe.System == null) continue; // not a game this app runs
+                result.Add(MakeEntry(tree, treeUriStr, folderName, relPath, id, art, size, probe));
+                if (progress != null && sw.ElapsedMilliseconds - lastReport >= 250)
+                {
+                    lastReport = sw.ElapsedMilliseconds;
+                    progress(result.ToList(), $"scanning… {files} files, {result.Count} games" + (opened > 0 ? $", {opened} opened" : ""));
+                }
             }
         }
-        result.Sort((a, b) =>
-        {
-            int k = string.CompareOrdinal(a.Rom!.SortTitle, b.Rom!.SortTitle);
-            return k != 0 ? k : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
-        });
+        if (!ct.IsCancellationRequested) cache.RetainOnly(seen);
+        try { cache.Save(cachePath); }
+        catch (IOException) { } // the next start scans again
+        SortEntries(result);
         return result;
     }
 
-    /// <summary>System and mapper of a scanned file from its first bytes (cached per uri, size and date); by its name when it cannot be read.</summary>
-    static NesCore.Systems.RomProbe Probe(ContentResolver resolver, string uri, string name, long size, long mod)
+    /// <summary>System and mapper of a scanned file from its first bytes; by its name when it cannot be read now (Read false: not
+    /// cached, so the next scan tries again).</summary>
+    static (NesCore.Systems.RomProbe Probe, bool Read) Probe(ContentResolver resolver, string uri, string name)
     {
-        lock (ProbeCache)
-            if (ProbeCache.TryGetValue(uri, out var hit) && hit.size == size && hit.mod == mod) return hit.probe;
         NesCore.Systems.RomProbe p;
         try
         {
             using var s = resolver.OpenInputStream(Android.Net.Uri.Parse(uri)!);
-            p = s == null ? new(NesCore.Systems.RomFiles.SystemOfName(name) ?? NesCore.Systems.ConsoleSystem.Nes, -1) : NesCore.Systems.RomProbe.OfStream(s, name);
+            p = s == null ? NesCore.Systems.RomProbe.NotAGame : NesCore.Systems.RomProbe.OfStream(s, name);
         }
         catch (Exception ex) when (ex is IOException or Java.Lang.SecurityException or Java.IO.IOException)
         {
-            p = new(NesCore.Systems.RomFiles.SystemOfName(name) ?? NesCore.Systems.ConsoleSystem.Nes, -1); // unreadable now: the name decides; opening it reports why
+            // unreadable now: the name decides (a zip is not listed); opening a listed file reports why
+            p = NesCore.Systems.RomFiles.SystemOfName(name) is { } sys ? new(sys, -1)
+                : name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ? NesCore.Systems.RomProbe.NotAGame : new(NesCore.Systems.ConsoleSystem.Nes, -1);
+            return (p, false);
         }
-        lock (ProbeCache) ProbeCache[uri] = (size, mod, p);
-        return p;
+        return (p, true);
     }
 
     // ------------------------------------------------------------------ folders with an index.csv

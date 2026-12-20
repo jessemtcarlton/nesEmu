@@ -19,11 +19,12 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
     /// <summary>Entries looked at before giving up, and the largest entry skipped to reach the next one.</summary>
     const int MaxEntries = 16, MaxSkip = 1 << 20;
 
-    /// <summary>Not a game file (a zip of archives, e.g. a whole ROM set zipped up).</summary>
+    /// <summary>Not a game this app runs: a zip of archives (a whole ROM set zipped up), or a zip with nothing of ours in it (no
+    /// entry named or shaped like an NES / Famicom Disk / Game Boy image: a Sega, Atari or Super Nintendo game, a damaged zip).</summary>
     public static readonly RomProbe NotAGame = new(null, -1);
 
-    /// <summary>Probes a file on disk. Never throws for a damaged or unreadable file: the name decides then (NES for an unreadable zip,
-    /// whose loader reports the problem when the game is opened).</summary>
+    /// <summary>Probes a file on disk. Never throws for a damaged or unreadable file: the name decides then (an unreadable zip is
+    /// <see cref="NotAGame"/>).</summary>
     public static RomProbe OfFile(string path)
     {
         try
@@ -33,9 +34,14 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            return new(RomFiles.SystemOfName(path) ?? ConsoleSystem.Nes, -1);
+            return ByName(path);
         }
     }
+
+    /// <summary>When the content cannot be read: a loose file by its extension (the NES loader reads odd-named images by content),
+    /// a zip is not listed.</summary>
+    static RomProbe ByName(string name) =>
+        RomFiles.SystemOfName(name) is { } s ? new(s, -1) : IsArchiveName(name) ? NotAGame : new(ConsoleSystem.Nes, -1);
 
     /// <summary>Probes an open stream positioned at the start of the file; <paramref name="fileName"/> gives the extension. Reads
     /// only from the start (no seeking). Never throws for bad content.</summary>
@@ -54,11 +60,11 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
             }
             n += s.ReadAtLeast(head.AsSpan(n), head.Length - n, false);
             var p = Classify(fileName, head.AsSpan(0, n));
-            return p.System == null ? new(ConsoleSystem.Nes, -1) : p; // unknown content: the NES loader reads headerless images
+            return p.System == null ? ByName(fileName) : p; // unknown content: by the name (the NES loader reads headerless images)
         }
         catch (Exception e) when (e is IOException or InvalidDataException or NotSupportedException)
         {
-            return new(RomFiles.SystemOfName(fileName) ?? ConsoleSystem.Nes, -1);
+            return ByName(fileName);
         }
     }
 
@@ -88,12 +94,11 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
         name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".7z", StringComparison.OrdinalIgnoreCase)
         || name.EndsWith(".rar", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Walks the zip's local headers: the first entry that is a game decides. A zip whose entries are archives is not a
-    /// game; one with nothing recognisable is NES (the NES loader reads headerless images by content).</summary>
+    /// <summary>Walks the zip's local headers: the first entry that is a game decides. A zip with nothing recognisable (archives,
+    /// another system's games) is <see cref="NotAGame"/>, never NES by default.</summary>
     static RomProbe OfZip(Stream s)
     {
         Span<byte> lh = stackalloc byte[30];
-        bool archives = false;
         for (int k = 0; k < MaxEntries; k++)
         {
             if (s.ReadAtLeast(lh, 30, false) < 30 || BinaryPrimitives.ReadUInt32LittleEndian(lh) != 0x04034B50) break;
@@ -108,7 +113,6 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
             bool sizeKnown = (flags & 8) == 0;
             bool encrypted = (flags & 1) != 0;
             bool isDir = name.EndsWith('/') || name.EndsWith('\\');
-            if (!isDir && IsArchiveName(name)) archives = true;
             if (!isDir && !encrypted && !RomPatcher.IsPatchName(name) && !IsArchiveName(name) && (method is 0 or 8))
             {
                 long take = sizeKnown ? Math.Min(csize, MaxCompressedHead) : MaxCompressedHead;
@@ -128,7 +132,7 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
             else if (!sizeKnown) break;
             if (csize > MaxSkip || !Skip(s, csize)) break;
         }
-        return archives ? NotAGame : new(ConsoleSystem.Nes, -1);
+        return NotAGame;
     }
 
     static byte[] Inflate(Stream comp, int method)

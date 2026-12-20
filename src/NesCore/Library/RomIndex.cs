@@ -208,29 +208,212 @@ public sealed class RomIndex
 
     /// <summary>Fallback for a folder without index.csv: recursive scan; category = top-level subfolder; region from GoodNES tags.</summary>
     public static RomIndex Scan(string folder, bool readHeaders = true, CancellationToken ct = default)
+        => Scan(folder, readHeaders ? new ScanCache(folder) : null, null, ct);
+
+    /// <summary>Progress of <see cref="Scan(string, ScanCache?, Action{ScanProgress}?, CancellationToken, int)"/>.</summary>
+    public sealed class ScanProgress
     {
+        /// <summary>Files looked at so far and in all (-1 while the folders are still being listed).</summary>
+        public int Scanned, Total = -1;
+        /// <summary>Games found so far.</summary>
+        public int Games;
+        /// <summary>Files actually opened so far (the rest came from the cache).</summary>
+        public int Opened;
+        /// <summary>The games found since the previous report.</summary>
+        public IReadOnlyList<RomEntry> Added = Array.Empty<RomEntry>();
+        public bool Done;
+    }
+
+    /// <summary>How often <see cref="Scan(string, ScanCache?, Action{ScanProgress}?, CancellationToken, int)"/> reports.</summary>
+    public static int ProgressIntervalMs { get; set; } = 250;
+
+    /// <summary>
+    /// Scans a folder without index.csv. Folders named after a system this app does not run (No-Intro / Redump names such as
+    /// "Sega - Mega Drive - Genesis" or "Nintendo - Game Boy Advance", see <see cref="FolderHint"/>) are skipped without being
+    /// listed. Each remaining file is probed (<see cref="Systems.RomProbe"/>) unless <paramref name="cache"/> already knows it
+    /// with the same size and time; files that are not games for this app (a zip with nothing of ours in it) are left out.
+    /// Probes run on up to <paramref name="threads"/> below-normal threads; <paramref name="progress"/> gets the games found
+    /// in batches every <see cref="ProgressIntervalMs"/> and a last report with Done (on the calling thread). With a null
+    /// cache, files are listed by name only. Cancelling returns what was found so far.
+    /// </summary>
+    public static RomIndex Scan(string folder, ScanCache? cache, Action<ScanProgress>? progress, CancellationToken ct, int threads = 2)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
         var sw = System.Diagnostics.Stopwatch.StartNew();
         var idx = new RomIndex { Root = folder };
-        var opts = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.Hidden | FileAttributes.System, MaxRecursionDepth = 8 };
-        foreach (var path in Directory.EnumerateFiles(folder, "*", opts))
+        var st = new ScanProgress();
+        var found = new List<RomEntry>();
+        int reported = 0;
+        long lastReport = 0;
+        void Report(bool done)
         {
-            if (ct.IsCancellationRequested) break;
-            if (!IsRom(path)) continue;
-            Systems.RomProbe? probe = null;
-            if (readHeaders)
+            if (progress == null) return;
+            if (!done && sw.ElapsedMilliseconds - lastReport < ProgressIntervalMs) return;
+            lastReport = sw.ElapsedMilliseconds;
+            lock (found)
             {
-                probe = Systems.RomProbe.OfFile(path);
-                if (probe.Value.System == null) continue; // a zip of zips (a whole set packed up) is not a game
+                st.Added = found.Skip(reported).ToList();
+                reported = found.Count;
+                st.Games = found.Count;
             }
-            var e = ScannedEntry(Path.GetRelativePath(folder, path).Replace('\\', '/'), probe);
-            e.FullPath = path;
-            try { e.Size = new FileInfo(path).Length; } catch (IOException) { } // vanished or locked: the size stays unknown
+            st.Done = done;
+            progress(st);
+        }
+
+        // 1. list the files (names, sizes and times come with the listing: no file is opened)
+        var files = new List<(string rel, string full, long size, long mod)>();
+        var dirs = new Stack<(string path, int depth)>();
+        dirs.Push((folder, 0));
+        while (dirs.Count > 0 && !ct.IsCancellationRequested)
+        {
+            var (dir, depth) = dirs.Pop();
+            var di = new DirectoryInfo(dir);
+            try
+            {
+                foreach (var info in di.EnumerateFileSystemInfos())
+                {
+                    if ((info.Attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0) continue;
+                    if (info is DirectoryInfo sub)
+                    {
+                        if (depth < 8 && !FolderHint(sub.Name).Skip) dirs.Push((sub.FullName, depth + 1));
+                    }
+                    else if (info is FileInfo fi && IsRom(fi.Name))
+                        files.Add((Path.GetRelativePath(folder, fi.FullName).Replace('\\', '/'), fi.FullName, fi.Length, fi.LastWriteTimeUtc.Ticks));
+                }
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException) { } // unreadable folder: skipped
+            st.Scanned = files.Count;
+            Report(false);
+        }
+        files.Sort((a, b) => string.Compare(a.rel, b.rel, StringComparison.OrdinalIgnoreCase));
+        st.Total = files.Count;
+        st.Scanned = 0;
+
+        RomEntry Make((string rel, string full, long size, long mod) f, Systems.RomProbe? probe)
+        {
+            var e = ScannedEntry(f.rel, probe);
+            e.FullPath = f.full;
+            e.Size = f.size;
+            Finish(e, folder);
+            return e;
+        }
+        var results = new RomEntry?[files.Count];
+        void Done(int i, RomEntry? e)
+        {
+            results[i] = e;
+            lock (found) { if (e != null) found.Add(e); }
+            Interlocked.Increment(ref st.Scanned);
+        }
+
+        // 2. what the cache knows (or, without one, the names) costs nothing
+        var misses = new List<int>();
+        for (int i = 0; i < files.Count && !ct.IsCancellationRequested; i++)
+        {
+            var f = files[i];
+            if (cache == null) Done(i, Make(f, null));
+            else if (cache.TryGet(f.rel, f.size, f.mod, out var hit)) Done(i, hit.Probe.System == null ? null : Make(f, hit.Probe));
+            else misses.Add(i);
+        }
+        Report(false);
+
+        // 3. open the new and changed files on a few low-priority threads
+        if (misses.Count > 0 && cache != null)
+        {
+            int next = -1;
+            void Worker()
+            {
+                int k;
+                while (!ct.IsCancellationRequested && (k = Interlocked.Increment(ref next)) < misses.Count)
+                {
+                    int i = misses[k];
+                    var f = files[i];
+                    var probe = Systems.RomProbe.OfFile(f.full);
+                    Interlocked.Increment(ref st.Opened);
+                    cache.Set(f.rel, new ScanCache.Item(f.size, f.mod, probe));
+                    Done(i, probe.System == null ? null : Make(f, probe));
+                }
+            }
+            var pool = Enumerable.Range(0, Math.Clamp(threads, 1, 8))
+                .Select(_ => new Thread(Worker) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "Library scan" }).ToList();
+            foreach (var t in pool) t.Start();
+            foreach (var t in pool)
+                while (!t.Join(Math.Max(10, ProgressIntervalMs / 2))) Report(false);
+        }
+
+        if (!ct.IsCancellationRequested) cache?.RetainOnly(files.Select(f => f.rel).ToHashSet(StringComparer.Ordinal));
+        foreach (var e in results) if (e != null) idx.Entries.Add(e);
+        idx.LoadMs = sw.Elapsed.TotalMilliseconds;
+        Report(true);
+        return idx;
+    }
+
+    /// <summary>
+    /// The list a <paramref name="cache"/> remembers, without touching the folder (shown at once while a rescan checks for changes).
+    /// </summary>
+    public static RomIndex FromCache(string folder, ScanCache cache)
+    {
+        ArgumentNullException.ThrowIfNull(cache);
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var idx = new RomIndex { Root = folder };
+        foreach (var (rel, it) in cache.Snapshot())
+        {
+            if (it.Probe.System == null) continue;
+            var e = ScannedEntry(rel, it.Probe);
+            e.FullPath = Path.Combine(folder, rel.Replace('/', Path.DirectorySeparatorChar));
+            e.Size = it.Size;
             Finish(e, folder);
             idx.Entries.Add(e);
         }
         idx.LoadMs = sw.Elapsed.TotalMilliseconds;
         return idx;
     }
+
+    /// <summary>What a folder's name says. No-Intro and Redump folders are named "Maker - System": a known maker with a system this
+    /// app does not run is <see cref="FolderInfo.Skip"/> (its files are not even listed); NES, Famicom Disk System, Game Boy and
+    /// Game Boy Color folders give their <see cref="FolderInfo.System"/>. Any other folder name (including "Nintendo - " folders that
+    /// are not a known system) says nothing.</summary>
+    public static FolderInfo FolderHint(string folderName)
+    {
+        ArgumentNullException.ThrowIfNull(folderName);
+        string n = folderName.Trim();
+        int dash = n.IndexOf(" - ", StringComparison.Ordinal);
+        if (dash <= 0 || !SetMakers.Contains(n[..dash])) return default;
+        string sys = n[(dash + 3)..];
+        int paren = sys.IndexOf(" (", StringComparison.Ordinal);
+        string bare = paren > 0 ? sys[..paren] : sys;
+        if (n[..dash] == "Nintendo")
+            switch (bare)
+            {
+                case "Nintendo Entertainment System":
+                case "Family Computer Disk System":
+                case "Family Computer":
+                    return new FolderInfo(false, Systems.ConsoleSystem.Nes);
+                case "Game Boy": return new FolderInfo(false, Systems.ConsoleSystem.GameBoy);
+                case "Game Boy Color": return new FolderInfo(false, Systems.ConsoleSystem.GameBoyColor);
+                default: return NintendoOthers.Contains(bare) ? new FolderInfo(true, null) : default; // "Nintendo - Hacks": a folder of the user's
+            }
+        return new FolderInfo(true, null);
+    }
+
+    /// <summary>Nintendo systems of No-Intro / Redump folder names that this app does not run.</summary>
+    static readonly HashSet<string> NintendoOthers = new(StringComparer.Ordinal)
+    {
+        "Game Boy Advance", "Super Nintendo Entertainment System", "Nintendo 64", "Nintendo 64DD", "GameCube", "Wii", "Wii U",
+        "Nintendo DS", "Nintendo DSi", "Nintendo 3DS", "New Nintendo 3DS", "Virtual Boy", "Pokemon Mini", "Satellaview", "Sufami Turbo",
+        "Game & Watch", "Family BASIC", "Family Computer Network System", "amiibo", "e-Reader", "Switch", "Play-Yan",
+    };
+
+    /// <summary>The answer of <see cref="FolderHint"/>.</summary>
+    public readonly record struct FolderInfo(bool Skip, Systems.ConsoleSystem? System);
+
+    /// <summary>Makers that No-Intro / Redump folder names start with ("Sega - Game Gear").</summary>
+    static readonly HashSet<string> SetMakers = new(StringComparer.Ordinal)
+    {
+        "Acorn", "Amstrad", "APF", "Apple", "Atari", "Bally", "Bandai", "Benesse", "Casio", "Coleco", "Commodore", "Emerson", "Entex",
+        "Epoch", "Fairchild", "Fujitsu", "Funtech", "GCE", "Hartung", "Interton", "LeapFrog", "Magnavox", "Mattel", "Microsoft", "NEC",
+        "Nintendo", "Nokia", "Panasonic", "Philips", "RCA", "Sega", "Sharp", "Sinclair", "SNK", "Sony", "Thomson", "Tiger", "Tomy",
+        "Toshiba", "VTech", "Watara", "Welback", "Yamaha",
+    };
 
     public static bool IsRom(string name) => RomExtensions.Contains(Path.GetExtension(name).ToLowerInvariant());
 

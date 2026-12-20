@@ -10,6 +10,8 @@ using NesCore.Systems;
 /// every system are probed from synthetic zips (stored, deflated, with a data descriptor, read as a stream that cannot seek, a zip
 /// of zips). "libtest [folder] --sets &lt;root&gt;" also scans the No-Intro folders under root (default X:\Emulators\Roms, when
 /// present): Game Boy, Game Boy Color and the headered NES set, checking each file's system, regions, duplicates, time and memory.
+/// "libtest --whole &lt;folder&gt;" only measures a library scan of a whole folder (e.g. every No-Intro set): the first scan with
+/// an empty cache, the list from the saved cache (what a second open shows at once), and the rescan that checks for changes.
 /// </summary>
 static class LibraryTest
 {
@@ -23,6 +25,8 @@ static class LibraryTest
 
     public static int Run(string[] args)
     {
+        int wi = Array.IndexOf(args, "--whole");
+        if (wi > 0 && wi + 1 < args.Length) return Whole(args[wi + 1]);
         int si = Array.IndexOf(args, "--sets");
         string sets = si > 0 && si + 1 < args.Length ? args[si + 1] : @"X:\Emulators\Roms";
         string real = args.Length > 1 && si != 1 ? args[1] : @"X:\Emulators\Console\NES\Roms\Definitive";
@@ -149,8 +153,8 @@ static class LibraryTest
             File.WriteAllBytes(Path.Combine(dir, "Disk Game (J).fds"), new byte[16]);
             var idx = RomIndex.Load(dir);
             Eq("scan not index", idx.FromIndex, false);
-            Eq("scan count", idx.Entries.Count, 6);
-            Eq("scan categories", string.Join("|", idx.Categories), "Games|_Homebrew|Hacks");
+            Eq("scan count (a damaged zip is not listed)", idx.Entries.Count, 5);
+            Eq("scan categories", string.Join("|", idx.Categories), "Games|_Homebrew");
             var smb = idx.Entries.Single(e => e.Title == "Super Mario Bros.");
             Eq("scan region", smb.Region, "JU");
             Eq("scan verified", smb.Verified, true);
@@ -233,10 +237,15 @@ static class LibraryTest
         Eq("zip unknown name by content", P(Zip(true, false, ("game.bin", FakeGb(0))), "g.zip").System, ConsoleSystem.GameBoy);
         Eq("zip readme first", P(Zip(true, false, ("readme.txt", new byte[300]), ("Game (Europe).gbc", FakeGb(0x80))), "r.zip").System, ConsoleSystem.GameBoyColor);
         Eq("zip patch skipped", P(Zip(true, false, ("fix.ips", "PATCH"u8.ToArray()), ("Game (USA).nes", FakeNes(2))), "p.zip"), new RomProbe(ConsoleSystem.Nes, 2));
-        Eq("zip nothing known is NES", P(Zip(true, false, ("data.bin", new byte[400])), "x.zip"), new RomProbe(ConsoleSystem.Nes, -1));
-        Eq("zip empty", P(Zip(true, false), "e.zip"), new RomProbe(ConsoleSystem.Nes, -1));
-        Eq("zip truncated", P(Zip(true, false, ("Tetris (World).gb", FakeGb(0)))[..40], "t.zip").System, ConsoleSystem.Nes);
-        Eq("zip garbage after signature", P([(byte)'P', (byte)'K', 3, 4, 0xFF, 0xFF], "g.zip").System, ConsoleSystem.Nes);
+        // never NES by default: a zip with nothing of ours in it is another system's game (or damaged) and is not listed
+        Eq("zip nothing known is not a game", P(Zip(true, false, ("data.bin", new byte[400])), "x.zip"), RomProbe.NotAGame);
+        Eq("zip of a Mega Drive game", P(Zip(true, false, ("Sonic (USA, Europe).md", new byte[0x400])), "s.zip"), RomProbe.NotAGame);
+        Eq("zip of a GBA game", P(Zip(true, false, ("Golden Sun (USA, Europe).gba", new byte[0x400])), "gs.zip"), RomProbe.NotAGame);
+        Eq("zip empty", P(Zip(true, false), "e.zip"), RomProbe.NotAGame);
+        Eq("zip truncated", P(Zip(true, false, ("Tetris (World).gb", FakeGb(0)))[..40], "t.zip").System, (ConsoleSystem?)null);
+        Eq("zip garbage after signature", P([(byte)'P', (byte)'K', 3, 4, 0xFF, 0xFF], "g.zip").System, (ConsoleSystem?)null);
+        Eq("zip that is not a zip", P(new byte[400], "n.zip").System, (ConsoleSystem?)null);
+        Eq("loose headerless nes", P(new byte[400], "odd.nes"), new RomProbe(ConsoleSystem.Nes, -1));
         Eq("loose gb", P(FakeGb(0), "Tetris.gb").System, ConsoleSystem.GameBoy);
         Eq("loose gb with CGB flag", P(FakeGb(0x80), "Dual.gb").System, ConsoleSystem.GameBoyColor);
         Eq("loose nes mapper", P(FakeNes(66), "Smb Duck Hunt.nes"), new RomProbe(ConsoleSystem.Nes, 66));
@@ -277,6 +286,136 @@ static class LibraryTest
             Eq("android entry without probe is NES", RomIndex.ScannedEntry("x.zip", null).System, ConsoleSystem.Nes);
         }
         finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
+        CachedScan();
+    }
+
+    /// <summary>The scan cache, progress, cancel and the folder-name hints, on a synthetic folder.</summary>
+    static void CachedScan()
+    {
+        Eq("hint skip sega", RomIndex.FolderHint("Sega - Mega Drive - Genesis").Skip, true);
+        Eq("hint skip gba", RomIndex.FolderHint("Nintendo - Game Boy Advance").Skip, true);
+        Eq("hint skip snes", RomIndex.FolderHint("Nintendo - Super Nintendo Entertainment System").Skip, true);
+        Eq("hint skip atari", RomIndex.FolderHint("Atari - 2600").Skip, true);
+        Eq("hint gb", RomIndex.FolderHint("Nintendo - Game Boy"), new RomIndex.FolderInfo(false, ConsoleSystem.GameBoy));
+        Eq("hint gbc", RomIndex.FolderHint("Nintendo - Game Boy Color").System, ConsoleSystem.GameBoyColor);
+        Eq("hint nes headered", RomIndex.FolderHint("Nintendo - Nintendo Entertainment System (Headered)").System, ConsoleSystem.Nes);
+        Eq("hint fds", RomIndex.FolderHint("Nintendo - Family Computer Disk System (QD)").System, ConsoleSystem.Nes);
+        Eq("hint user folder", RomIndex.FolderHint("Nintendo - Hacks"), default(RomIndex.FolderInfo));
+        Eq("hint plain folder", RomIndex.FolderHint("My Games"), default(RomIndex.FolderInfo));
+
+        string dir = Path.Combine(Path.GetTempPath(), "nes-libtest-cache-" + Environment.ProcessId);
+        string cacheFile = Path.Combine(Path.GetTempPath(), "nes-libtest-cache-" + Environment.ProcessId + ".tsv");
+        try
+        {
+            if (Directory.Exists(dir)) Directory.Delete(dir, true);
+            Directory.CreateDirectory(Path.Combine(dir, "Sega - Game Gear"));
+            Directory.CreateDirectory(Path.Combine(dir, "Nintendo - Game Boy"));
+            for (int i = 0; i < 40; i++)
+                File.WriteAllBytes(Path.Combine(dir, "Nintendo - Game Boy", $"Game {i:00} (USA).zip"), Zip(true, false, ($"Game {i:00} (USA).gb", FakeGb(0))));
+            File.WriteAllBytes(Path.Combine(dir, "Sega - Game Gear", "Sonic (World).zip"), Zip(true, false, ("Sonic (World).gg", new byte[0x400])));
+            File.WriteAllBytes(Path.Combine(dir, "Sonic 2 (World).zip"), Zip(true, false, ("Sonic 2 (World).md", new byte[0x400])));
+            File.WriteAllBytes(Path.Combine(dir, "Kirby (USA).zip"), Zip(true, false, ("Kirby (USA).nes", FakeNes(4))));
+
+            var reports = new List<RomIndex.ScanProgress>();
+            var added = new List<RomEntry>();
+            int prevInterval = RomIndex.ProgressIntervalMs;
+            RomIndex.ProgressIntervalMs = 0; // report at every step
+            var cache = ScanCache.Load(cacheFile, dir);
+            var idx = RomIndex.Scan(dir, cache, p => { added.AddRange(p.Added); reports.Add(new RomIndex.ScanProgress { Scanned = p.Scanned, Total = p.Total, Games = p.Games, Opened = p.Opened, Done = p.Done }); },
+                CancellationToken.None);
+            Eq("cache scan count (Game Gear folder skipped, Mega Drive zip not listed)", idx.Entries.Count, 41);
+            Check("cache scan no NES default", idx.Entries.All(e => !e.Title.StartsWith("Sonic", StringComparison.Ordinal)));
+            Eq("cache scan opened every file once", reports[^1].Opened, 42);
+            Eq("cache scan total", reports[^1].Total, 42);
+            Check("cache scan progress reported before the end", reports.Count > 2 && reports.Take(reports.Count - 1).Any(r => r.Games > 0));
+            Eq("cache scan last report done", reports[^1].Done, true);
+            Eq("cache scan batches add up", added.Count, 41);
+            Eq("cache scan batches distinct", added.Distinct().Count(), 41);
+            cache.Save(cacheFile);
+
+            // a second open: the list straight from the cache, then a rescan that opens nothing
+            var cache2 = ScanCache.Load(cacheFile, dir);
+            Eq("cache reload items (games and non-games)", cache2.Count, 42);
+            var quick = RomIndex.FromCache(dir, cache2);
+            Eq("from cache count", quick.Entries.Count, 41);
+            Eq("from cache mapper", quick.Entries.Single(e => e.Title == "Kirby").Mapper, 4);
+            Eq("from cache system", quick.Entries.First(e => e.Title.StartsWith("Game", StringComparison.Ordinal)).System, ConsoleSystem.GameBoy);
+            RomIndex.ScanProgress? last = null;
+            var again = RomIndex.Scan(dir, cache2, p => last = p, CancellationToken.None);
+            Eq("rescan opens nothing", last!.Opened, 0);
+            Eq("rescan same list", string.Join("|", again.Entries.Select(e => e.File)), string.Join("|", idx.Entries.Select(e => e.File)));
+
+            // a changed file is opened again, a removed one drops out, a new one is added
+            File.WriteAllBytes(Path.Combine(dir, "Kirby (USA).zip"), Zip(true, false, ("Kirby (USA).nes", FakeNes(1)), ("readme.txt", new byte[10])));
+            File.Delete(Path.Combine(dir, "Nintendo - Game Boy", "Game 00 (USA).zip"));
+            File.WriteAllBytes(Path.Combine(dir, "Wario (USA).zip"), Zip(true, false, ("Wario (USA).gbc", FakeGb(0xC0))));
+            again = RomIndex.Scan(dir, cache2, p => last = p, CancellationToken.None);
+            Eq("rescan opens the changed and the new file", last!.Opened, 2);
+            Eq("rescan changed mapper", again.Entries.Single(e => e.Title == "Kirby").Mapper, 1);
+            Eq("rescan removed dropped", again.Entries.Any(e => e.Title == "Game 00"), false);
+            Eq("rescan new added", again.Entries.Single(e => e.Title == "Wario").System, ConsoleSystem.GameBoyColor);
+            Eq("rescan cache follows", cache2.Count, 42);
+
+            // cancel: stops early with what it has, and does not drop the cache's other files
+            using var cts = new CancellationTokenSource();
+            var cache3 = new ScanCache(dir);
+            var part = RomIndex.Scan(dir, cache3, p => { if (p.Total >= 0) cts.Cancel(); }, cts.Token, threads: 1); // cancel once the files are listed
+            Check("cancelled scan stops early", part.Entries.Count < 41 && cache3.Count < 42, $"{part.Entries.Count} entries, {cache3.Count} probed");
+            RomIndex.ProgressIntervalMs = prevInterval;
+
+            // a cache for another folder, or a damaged one, is empty
+            Eq("cache of another folder", ScanCache.Load(cacheFile, dir + "x").Count, 0);
+            File.WriteAllText(cacheFile, "garbage");
+            Eq("damaged cache", ScanCache.Load(cacheFile, dir).Count, 0);
+            Check("cache file names differ per folder", ScanCache.FileNameFor(@"C:\a") != ScanCache.FileNameFor(@"C:\b") && ScanCache.FileNameFor(@"C:\A\") == ScanCache.FileNameFor("c:/a"));
+        }
+        finally
+        {
+            try { Directory.Delete(dir, true); } catch (IOException) { }
+            try { File.Delete(cacheFile); } catch (IOException) { }
+        }
+    }
+
+    /// <summary>Times a library scan of a whole folder: cold (empty cache), the list from the saved cache, and the rescan.</summary>
+    static int Whole(string folder)
+    {
+        string cacheFile = Path.Combine(Path.GetTempPath(), "nes-libtest-whole-" + Environment.ProcessId + ".tsv");
+        try
+        {
+            using var proc = Process.GetCurrentProcess();
+            var sw = Stopwatch.StartNew();
+            int reports = 0;
+            double firstGames = -1;
+            var cache = new ScanCache(folder);
+            var idx = RomIndex.Scan(folder, cache, p =>
+            {
+                reports++;
+                if (firstGames < 0 && p.Games > 0) firstGames = sw.Elapsed.TotalMilliseconds;
+            }, CancellationToken.None);
+            double first = sw.Elapsed.TotalMilliseconds;
+            Console.WriteLine($"libtest: first scan of {folder}: {idx.Entries.Count} games in {first / 1000:0.0} s ({reports} progress reports, first games after {firstGames:0} ms)");
+            foreach (var g in idx.Entries.GroupBy(e => (e.System, e.Category)).OrderBy(g => g.Key.Category, StringComparer.Ordinal))
+                Console.WriteLine($"libtest:   {g.Key.Category}: {g.Count()} {g.Key.System}");
+            Console.WriteLine($"libtest:   duplicates: {idx.Entries.Count - idx.Entries.Select(e => e.FullPath).Distinct(StringComparer.OrdinalIgnoreCase).Count()}");
+            cache.Save(cacheFile);
+            long bytes = new FileInfo(cacheFile).Length;
+            proc.Refresh();
+            long ws0 = proc.WorkingSet64;
+            sw.Restart();
+            var loaded = ScanCache.Load(cacheFile, folder);
+            var quick = RomIndex.FromCache(folder, loaded);
+            double open = sw.Elapsed.TotalMilliseconds;
+            sw.Restart();
+            int opened = -1;
+            var again = RomIndex.Scan(folder, loaded, p => opened = p.Opened, CancellationToken.None);
+            double rescan = sw.Elapsed.TotalMilliseconds;
+            proc.Refresh();
+            Console.WriteLine($"libtest: second open: cache {bytes / 1024} KB ({loaded.Count} files), list of {quick.Entries.Count} games shown after {open:0} ms; " +
+                              $"rescan {rescan:0} ms, {opened} files opened, {again.Entries.Count} games");
+            Console.WriteLine($"libtest: memory: working set {ws0 / 1048576} MB, peak {proc.PeakWorkingSet64 / 1048576} MB, managed heap {GC.GetTotalMemory(false) / 1048576} MB");
+            return quick.Entries.Count == again.Entries.Count && opened == 0 ? 0 : 1;
+        }
+        finally { try { File.Delete(cacheFile); } catch (IOException) { } }
     }
 
     /// <summary>Scans the No-Intro GB, GBC and headered NES folders: every file's system as the folder says, titles and regions
