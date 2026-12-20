@@ -339,7 +339,7 @@ public class ControllerSetupActivity : Activity
         if (d.Held.Count > 0)
         {
             int start = sb.Length();
-            sb.Append("\n  held: " + string.Join(", ", d.Held.Select(r => InputNames.Ref(r, d.IsKeyboardLike))));
+            sb.Append("\n  held: " + string.Join(", ", d.Held.Select(r => InputNames.Ref(r, d.IsKeyboardLike, d.Family))));
             sb.SetSpan(new ForegroundColorSpan(UiUtil.Fg), start, sb.Length(), SpanTypes.ExclusiveExclusive);
         }
         return sb;

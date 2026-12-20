@@ -466,8 +466,17 @@ public static class InputNames
 {
     public static Func<int, string>? KeyName;
 
-    public static string Ref(InputRef r, bool keyboard)
+    /// <summary>Button names used where no single controller is in question (binding chips, conflict notes): the family
+    /// every connected controller shares, else generic. Set by GamepadInput when controllers come and go.</summary>
+    public static PadFamily Family = PadFamily.Generic;
+
+    public static string Ref(InputRef r, bool keyboard) => Ref(r, keyboard, Family);
+
+    /// <summary>Name of an input; pad buttons and triggers as labelled on a controller of family <paramref name="family"/>
+    /// (Android reports them by position: BUTTON_A is the bottom face button on every pad).</summary>
+    public static string Ref(InputRef r, bool keyboard, PadFamily family)
     {
+        if (!keyboard && FamilyName(r, family) is string named) return named;
         switch (r.Kind)
         {
             case RefKind.Key:
@@ -510,6 +519,43 @@ public static class InputNames
 
     static string Pretty(string n) => n.StartsWith("KEYCODE_", StringComparison.Ordinal) ? n[8..] : n;
 
+    static string? FamilyName(InputRef r, PadFamily f)
+    {
+        if (r.Kind == RefKind.Axis)
+            return (f, r.Code) switch
+            {
+                (PadFamily.DualShock4 or PadFamily.DualSense, AKey.LTrigger) => "L2" + (r.Dir < 0 ? "-" : ""),
+                (PadFamily.DualShock4 or PadFamily.DualSense, AKey.RTrigger) => "R2" + (r.Dir < 0 ? "-" : ""),
+                (PadFamily.Nintendo, AKey.LTrigger) => "ZL" + (r.Dir < 0 ? "-" : ""),
+                (PadFamily.Nintendo, AKey.RTrigger) => "ZR" + (r.Dir < 0 ? "-" : ""),
+                _ => null,
+            };
+        if (r.Kind != RefKind.Key) return null;
+        return f switch
+        {
+            PadFamily.DualShock4 or PadFamily.DualSense => r.Code switch
+            {
+                AKey.ButtonA => "Cross \u2715", AKey.ButtonB => "Circle \u25CB", AKey.ButtonX => "Square \u25A1", AKey.ButtonY => "Triangle \u25B3",
+                AKey.Select => f == PadFamily.DualSense ? "Create" : "Share", AKey.Start => "Options", AKey.Mode => "PS",
+                _ => null,
+            },
+            PadFamily.Nintendo => r.Code switch
+            {
+                AKey.ButtonA => "B", AKey.ButtonB => "A", AKey.ButtonX => "Y", AKey.ButtonY => "X",
+                AKey.L1 => "L", AKey.R1 => "R", AKey.L2 => "ZL", AKey.R2 => "ZR",
+                AKey.Select => "\u2212 (Minus)", AKey.Start => "+ (Plus)", AKey.Mode => "Home",
+                _ => null,
+            },
+            PadFamily.Xbox => r.Code switch
+            {
+                AKey.L1 => "LB", AKey.R1 => "RB", AKey.L2 => "LT", AKey.R2 => "RT", AKey.ThumbL => "LS", AKey.ThumbR => "RS",
+                AKey.Select => "View", AKey.Start => "Menu", AKey.Mode => "Xbox",
+                _ => null,
+            },
+            _ => null,
+        };
+    }
+
     public static string Binding(Binding b, bool keyboard) => string.Join(" + ", b.Parts.Select(p => Ref(p, keyboard)));
 }
 
@@ -544,6 +590,8 @@ public sealed class InputDev
     public required string Desc;
     public string Name = "";
     public DevKind Kind;
+    /// <summary>Which kind of controller (button names only).</summary>
+    public PadFamily Family;
     public readonly HashSet<InputRef> Held = new();
     /// <summary>Inputs taken by a combo hotkey: no game button until they are released.</summary>
     public readonly HashSet<InputRef> Suppressed = new();

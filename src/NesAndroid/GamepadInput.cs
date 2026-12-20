@@ -68,6 +68,7 @@ public static class GamepadInput
         {
             var r = Router;
             r.Disconnected("p" + deviceId); r.Disconnected("k" + deviceId); r.Disconnected("m" + deviceId);
+            UpdateNames();
             Publish();
             Changed?.Invoke();
         }
@@ -85,9 +86,26 @@ public static class GamepadInput
         if (d == null || d.IsVirtual) return;
         var s = d.Sources;
         string desc = d.Descriptor ?? ("id:" + id), name = d.Name ?? ("Device " + id);
-        if (Has(s, InputSourceType.Gamepad) || Has(s, InputSourceType.Joystick)) Router.Device("p" + id, desc, name, DevKind.Pad);
+        if (Has(s, InputSourceType.Gamepad) || Has(s, InputSourceType.Joystick))
+        {
+            Router.Device("p" + id, desc, name, DevKind.Pad).Family = NesCore.PadFamilies.Of(d.VendorId, d.ProductId, d.Name);
+            UpdateNames();
+        }
         else if (d.KeyboardType == InputKeyboardType.Alphabetic) Router.Device("k" + id, desc, name, DevKind.Keyboard);
         if (Has(s, InputSourceType.Mouse) && !Has(s, InputSourceType.Touchscreen)) Router.Device("m" + id, desc, name, DevKind.Mouse);
+    }
+
+    /// <summary>Binding names follow the connected controllers (PlayStation names when only PlayStation pads are there).</summary>
+    static void UpdateNames()
+    {
+        NesCore.PadFamily? f = null;
+        bool mixed = false;
+        foreach (var d in Router.Devices)
+        {
+            if (d.Kind != DevKind.Pad) continue;
+            if (f == null) f = d.Family; else if (f != d.Family) mixed = true;
+        }
+        InputNames.Family = mixed || f == null ? NesCore.PadFamily.Generic : f.Value;
     }
 
     static InputDev Dev(int id, DevKind kind)
@@ -96,7 +114,9 @@ public static class GamepadInput
         var known = Router.Find(key);
         if (known != null) return known;
         var d = InputDevice.GetDevice(id);
-        return Router.Device(key, d?.Descriptor ?? ("id:" + id), d?.Name ?? (id < 0 ? "Virtual keyboard" : "Device " + id), kind);
+        var dev = Router.Device(key, d?.Descriptor ?? ("id:" + id), d?.Name ?? (id < 0 ? "Virtual keyboard" : "Device " + id), kind);
+        if (kind == DevKind.Pad && d != null) { dev.Family = NesCore.PadFamilies.Of(d.VendorId, d.ProductId, d.Name); UpdateNames(); }
+        return dev;
     }
 
     public static void SaveAll() { if (_store != null) Router.S.SaveAll(_store); Router.Recompute(); Publish(); }

@@ -27,6 +27,7 @@ using NesCore;
 //   NesTest gbatest [--root <dir with testroms/>] [--only <text>] [--part cpu|roms|bios|state|save] [--max N] [--verbose]
 //                                                                  (Game Boy Advance core: ARM7TDMI single-step, test ROMs, BIOS, states)
 //   NesTest coretest                                               (system-neutral services on a non-NES test core, CoreTest.cs)
+//   NesTest playstationtest                                        (DualShock 4 / DualSense reports, button names, motion to tilt)
 //   NesTest videotest [--out dir] [--rom nes] [--gbrom gb] [--frames n]; videotest check <file.mp4> [--seconds s]   (video recording, VideoTest.cs)
 //   NesTest gamerig <profile> <rom> --out <dir> [--frames N] [--shot-every N]   (plays a game with cheats + an input policy: movie, per-level states, shots; GameRig.cs)
 //   NesTest compat <dir|rom|@list>... [--seconds 60] [--jobs N] [--csv f] [--md f] [--shots dir]   (library sweep, NES and Game Boy, CompatTest.cs)
@@ -97,6 +98,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "inputtest" => InputTest.Run(),
     "androidinputtest" => AndroidInputTest.Run(),
     "inputmaptest" => InputMapTest.Run(),
+    "playstationtest" => PlayStationTest.Run(),
     "movietest" => MovieTest.Run(args),
     "netplaytest" => NetplayTest.Run(args),
     "rollbacktest" => RollbackTest.Run(args),

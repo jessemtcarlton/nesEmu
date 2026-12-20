@@ -15,6 +15,11 @@
     <Compile Include="..\..\src\NesEmu\Settings.cs" Link="NesEmu\Settings.cs" />
     <Compile Include="..\..\src\NesEmu\LibrarySettings.cs" Link="NesEmu\LibrarySettings.cs" />
     <Compile Include="..\..\src\NesEmu\InputMap.cs" Link="NesEmu\InputMap.cs" />
+    <!-- PlayStation pad reports, button names and the motion to tilt adapter (playstationtest) -->
+    <Compile Include="..\..\src\NesEmu\PadLabels.cs" Link="NesEmu\PadLabels.cs" />
+    <Compile Include="..\..\src\NesEmu\PlayStationReports.cs" Link="NesEmu\PlayStationReports.cs" />
+    <Compile Include="..\..\src\NesEmu\PadMotion.cs" Link="NesEmu\PadMotion.cs" />
+    <Compile Include="..\..\src\NesEmu\PadTilt.cs" Link="NesEmu\PadTilt.cs" />
   </ItemGroup>
   <!-- the desktop app's video writer (Windows Media Foundation, no WinForms), for videotest: it records and decodes real files -->
   <ItemGroup>
