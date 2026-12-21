@@ -23,7 +23,7 @@ public sealed class Via6522
     public byte LatchA, LatchB;
     public bool CA1, CA2In = true, CB1, CB2In = true;
     bool _t1Armed, _t1Reload, _t2Armed, _t2Reload, _pb7, _ca2Out = true, _cb2Out = true;
-    int _srCount, _srTick;
+    int _srCount, _srTick, _ca2Pulse, _cb2Pulse;
     bool _pb6Last = true;
 
     /// <summary>The /IRQ output, active (true) while an enabled flag is set.</summary>
@@ -54,6 +54,7 @@ public sealed class Via6522
         _t1Armed = _t1Reload = _t2Armed = _t2Reload = false;
         _pb7 = true;
         _ca2Out = _cb2Out = true;
+        _ca2Pulse = _cb2Pulse = 0;
         _srCount = 0;
         _srTick = 0;
     }
@@ -61,6 +62,9 @@ public sealed class Via6522
     /// <summary>One Φ2 cycle: the timers count, the shift register shifts.</summary>
     public void Tick()
     {
+        // pulse output modes: CA2 / CB2 went low for one cycle on the port access and come back high on their own
+        if (_ca2Pulse > 0 && --_ca2Pulse == 0) _ca2Out = true;
+        if (_cb2Pulse > 0 && --_cb2Pulse == 0) _cb2Out = true;
         // timer 1
         if (_t1Reload) { T1Counter = T1Latch; _t1Reload = false; }
         else
@@ -131,6 +135,7 @@ public sealed class Via6522
             }
             case 1:
                 ClearA();
+                CA2Handshake();
                 return ReadA();
             case 2: return Ddrb;
             case 3: return Ddra;
@@ -165,8 +170,12 @@ public sealed class Via6522
     {
         switch (reg & 15)
         {
-            case 0: Orb = v; ClearB(); if ((Pcr & 0xE0) == 0x80) _cb2Out = false; else if ((Pcr & 0xE0) == 0xA0) _cb2Out = false; break;
-            case 1: Ora = v; ClearA(); if ((Pcr & 0x0E) is 0x08 or 0x0A) _ca2Out = false; break;
+            case 0:
+                Orb = v; ClearB();
+                if ((Pcr & 0xE0) == 0x80) _cb2Out = false;
+                else if ((Pcr & 0xE0) == 0xA0) { _cb2Out = false; _cb2Pulse = 2; }
+                break;
+            case 1: Ora = v; ClearA(); CA2Handshake(); break;
             case 2: Ddrb = v; break;
             case 3: Ddra = v; break;
             case 4: case 6: T1Latch = (ushort)((T1Latch & 0xFF00) | v); break;
@@ -197,6 +206,13 @@ public sealed class Via6522
             case 14: if ((v & 0x80) != 0) Ier |= (byte)(v & 0x7F); else Ier &= (byte)~(v & 0x7F); break;
             default: Ora = v; break;
         }
+    }
+
+    // reading or writing ORA starts CA2's handshake (low until CA1's active edge) or its one-cycle pulse
+    void CA2Handshake()
+    {
+        if ((Pcr & 0x0E) == 0x08) _ca2Out = false;
+        else if ((Pcr & 0x0E) == 0x0A) { _ca2Out = false; _ca2Pulse = 2; }
     }
 
     // reading or writing port A clears CA1 and CA2 (CA2 not in its "independent" modes)
