@@ -24,8 +24,8 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 1 partial, 4 in progress, 4 queued |
 | Core and CPU projects | 11 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 164,546 in 811 files |
-| Test commands | 106 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Source lines (non-blank C# and assembly) | 169,006 in 846 files |
+| Test commands | 107 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 5,646 titles in 11 sets, 5,417 ok (95.9%) |
 
 ## Platforms
@@ -34,11 +34,11 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 
 | Platform | Status | Coverage | Firmware | Code lines | Known issues | Pages |
 |---|---|---|---|---|---|---|
-| [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1262 of 1392 ok, 123 flagged, 2026-12-19 | None for cartridges; FDS built-in, original optional | 13,272 | 10 | [core](cores/nes.md), [compat](compat/nes.md) |
+| [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1262 of 1392 ok, 123 flagged, 2026-12-19 | None for cartridges; FDS built-in, original optional | 13,299 | 10 | [core](cores/nes.md), [compat](compat/nes.md) |
 | [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy (No-Intro): 1047 of 1051 ok, 1 flagged, 2026-12-19<br>Game Boy Color (No-Intro): 916 of 928 ok, 4 flagged, 2026-12-19 | Built-in; original optional | 4,478 | 10 | [core](cores/gb.md), [compat](compat/gb.md) |
 | [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 263 of 300 ok, 25 flagged (sample 300 titles spread evenly over the set), 2026-12-19<br>Satellaview (branch nintendo-odd, not merged): 177 of 212 ok, 5 flagged, 2026-12-20 | Built-in; none needed | 5,818 | 13 | [core](cores/snes.md), [compat](compat/snes.md) |
 | [Game Boy Advance](#game-boy-advance) | done | not yet swept | Built-in; original optional | 4,740 | 11 | [core](cores/gba.md), [compat](compat/gba.md) |
-| [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000 (No-Intro): 73 of 73 ok, 2026-12-20<br>Master System / Mark III (No-Intro): 347 of 348 ok, 2026-12-20<br>Game Gear (No-Intro): 353 of 354 ok, 2026-12-20 | None needed | 3,000 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
+| [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000 (No-Intro): 73 of 73 ok, 2026-12-20<br>Master System / Mark III (No-Intro): 347 of 348 ok, 2026-12-20<br>Game Gear (No-Intro): 353 of 354 ok, 2026-12-20 | None needed | 3,028 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
 | [Mega Drive / Genesis / 32X](#mega-drive--genesis--32x) | done | Mega Drive / Genesis (No-Intro): 923 of 932 ok, 6 flagged, 2026-12-20<br>32X (No-Intro): 34 of 34 ok, 2026-12-20 | None for the Mega Drive; built-in for the 32X, original optional | 7,229 | 8 | [core](cores/md.md), [compat](compat/md.md) |
 | [Virtual Boy](#virtual-boy) | done | Virtual Boy (branch nintendo-odd, not merged): 22 of 22 ok, 2026-12-20 | - | - | 0 | [compat](compat/vb.md) |
 | [Pokémon Mini](#pokémon-mini) | done | not yet swept | - | - | 0 | [compat](compat/pokemini.md) |
@@ -70,6 +70,7 @@ Nintendo. Status: **done**. Cycle-exact 2A03: every CPU bus access is one cycle 
 | NSF / NSFe / NSF2 player | done | every expansion chip except VT02 |
 | Console chip revisions (7 CPU, 21 PPU options) | done |  |
 | Family BASIC keyboard and Data Recorder | in progress | branch nintendo-odd |
+| Famicom 3D System | done | the $4016 bit 1 shutter picks the eye; shown as anaglyph, one eye, side by side, cross-eye, in a VR headset or Cardboard |
 
 Firmware: Cartridges need none. Disk games run on BeamRacer's own FDS BIOS (src/NesCore/Fds/Bios/*.s), with no logo or licence-screen check. Optional disksys.rom (Auto / Built-in / Original only). Its identity travels with states, movies and netplay.
 
@@ -148,7 +149,8 @@ Sega. Status: **done**. One Z80-driven core with three models. The VDP is caught
 | Master System games in the Game Gear's compatibility mode | not supported |  |
 | Mappers: Sega, Codemasters, Korean, MSX | done |  |
 | Light Phaser | done |  |
-| Paddle, Sports Pad, 3-D glasses, link partner | not supported |  |
+| 3-D glasses (SegaScope 3-D) | done | writes to FFF8h-FFFBh pick the eye; shown as anaglyph, one eye, side by side, cross-eye, in a VR headset or Cardboard |
+| Paddle, Sports Pad, link partner | not supported |  |
 
 Firmware: Games boot directly in the state the BIOS leaves (IM 1, stack, port 3Eh, banks, VDP registers); no logo, no header check. Not used: original BIOS images cannot be loaded.
 
@@ -177,12 +179,12 @@ Firmware: The Mega Drive reports version 0 (no TMSS), so no licence screen and n
 
 ### Virtual Boy
 
-Nintendo. Status: **done**. Clean-room V810 CPU, VIP (video), VSU (sound), game pak and pad; in both apps with anaglyph / left-eye / side-by-side / cross-eye views, two-d-pad input, saves, netplay and achievements. VR headsets and Google Cardboard are in progress.
+Nintendo. Status: **done**. Clean-room V810 CPU, VIP (video), VSU (sound), game pak and pad; in both apps with anaglyph / left-eye / side-by-side / cross-eye views, two-d-pad input, saves, netplay and achievements. True 3-D in a VR headset (desktop, OpenXR) or a Google Cardboard-style viewer (Android) is in progress.
 
 | Variant | Status | Notes |
 |---|---|---|
 | Virtual Boy | done |  |
-| Stereoscopic view in VR headsets / Google Cardboard | in progress | branch stereo-vr |
+| Stereoscopic view in VR headsets / Google Cardboard | in progress | branch stereo-vr; desktop OpenXR (View > VR headset) not yet tried in a headset |
 
 [compatibility](compat/vb.md)
 
@@ -322,18 +324,18 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/GwCore` | 12 | 1,225 |
 | `src/M68kCore` | 6 | 1,651 |
 | `src/MdCore` | 23 | 4,332 |
-| `src/NesAndroid` | 85 | 16,275 |
-| `src/NesCore` | 229 | 45,986 |
-| `src/NesEmu` | 132 | 25,281 |
+| `src/NesAndroid` | 87 | 16,837 |
+| `src/NesCore` | 253 | 47,848 |
+| `src/NesEmu` | 140 | 26,596 |
 | `src/PmCore` | 23 | 2,495 |
 | `src/Sh2Core` | 5 | 1,246 |
-| `src/SmsCore` | 14 | 2,181 |
+| `src/SmsCore` | 15 | 2,209 |
 | `src/SnesCore` | 26 | 5,818 |
-| `src/VbCore` | 15 | 2,225 |
+| `src/VbCore` | 14 | 2,200 |
 | `src/Z80Core` | 5 | 819 |
 | `samples/SamplePlatform` | 5 | 584 |
-| `tools/NesTest` | 134 | 44,422 |
-| total | 811 | 164,546 |
+| `tools/NesTest` | 135 | 45,140 |
+| total | 846 | 169,006 |
 
 ## Compatibility statuses
 

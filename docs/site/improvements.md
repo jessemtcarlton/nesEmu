@@ -27,6 +27,7 @@ More in [What the app does](app.md).
 - **Built-in FDS BIOS.** Disk games without the original BIOS or its licence check.
 - **Selectable chip revisions.** Pick a CPU and PPU revision, with per-game suggestions for Vs. System, PlayChoice-10 and Dendy games.
 - **HD packs.** Mesen-format HD packs: replacement tiles, backgrounds and music.
+- **Famicom 3D System without the glasses.** A game that drives the 3D System's shutter (Famicom Grand Prix II: 3D Hot Rally, JJ, Highway Star, Falsion, Attack Animal Gakuen, Cosmic Epsilon) shows both eyes at once (anaglyph, side by side, cross-eye) instead of flickering, or in true 3-D in a VR headset (desktop) or a Cardboard viewer (Android); off by default, and only while the game alternates the eyes (Nes.Glasses.cs). Which of these games drive the shutter in 3-D mode is from the NESdev wiki's list (unverified against the games).
 
 ## Game Boy / Game Boy Color
 
@@ -59,6 +60,7 @@ More in [What the app does](app.md).
 - **Saves that just work.** Battery RAM for any Sega or Codemasters game is written only once the game uses it; 8 KB saves from other emulators are accepted; EEPROM baseball games are recognised by their driver code, so patched and translated copies keep saving.
 - **Mapper auto-detection.** Korean and MSX mappers are recognised by the game's first bank write.
 - **Repeatable power-on.** Fixed Z80 register values, so movies and netplay replay exactly.
+- **3-D glasses without the glasses.** A game that drives the 3-D glasses shows both eyes at once (anaglyph, side by side, cross-eye) instead of flickering, or in true 3-D in a VR headset (desktop) or a Cardboard viewer (Android); off by default, and only while the game alternates the eyes (Sms.Glasses.cs).
 
 ## Mega Drive / Genesis / 32X
 

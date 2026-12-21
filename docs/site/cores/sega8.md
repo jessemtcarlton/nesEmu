@@ -271,8 +271,11 @@ Test ROMs and data are fetched by `scripts/fetch-sms-testroms.sh`.
   through its compatibility mode (no such path in `Sms.Load`).
 - **Export first-revision VDP not selectable.** Export consoles always get the 315-5246; the 315-5124 quirks apply only with
   the Japanese flag (`Sms.Load`).
-- **Peripherals not emulated.** No Paddle, Sports Pad, 3-D glasses, keyboard or Gear-to-Gear partner (no code in
-  `src/SmsCore`; the link port reports nothing connected, clean-room doc "The Game Gear link port").
+- **Peripherals not emulated.** No Paddle, Sports Pad, keyboard or Gear-to-Gear partner (no code in `src/SmsCore`; the link
+  port reports nothing connected, clean-room doc "The Game Gear link port"). The 3-D glasses are shown, not emulated as a
+  device: a Master System game's writes to `$FFF8-$FFFB` (bit 0: 1 opens the left lens, 0 the right, SMS Power) pick the eye
+  of the next picture, the last picture of each eye is kept while the game alternates them (`Sms.Glasses.cs`,
+  `ShutterGlasses`), and the hosts show both eyes at once or in a headset; the console's own frames are unchanged.
 - **Memory control port.** Port 3Eh is stored but only bit 2 (I/O disable) is honoured; cartridge / card / BIOS slot
   switching is not modelled (`Sms.In` / `Sms.Out`).
 - **No open bus.** Unmapped reads return FFh (`Sms.ReadCart`, `Sms.In`).

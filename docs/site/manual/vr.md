@@ -1,0 +1,105 @@
+# VR and Cardboard
+
+[Manual contents](index.md)
+
+Some games were made to be seen in 3-D: every Virtual Boy game, and the games for the Famicom 3D System and the Master System
+3-D glasses. BeamRacer shows them in 3-D in a VR headset (desktop) or a Cardboard-style phone viewer (Android), and as an
+anaglyph or a side-by-side pair on an ordinary screen. Every other game can be played on a big virtual screen in the
+headset or the viewer, the same picture to both eyes.
+
+## 3-D games
+
+| Games | How they pick the eye | In the window / on the phone |
+|---|---|---|
+| Virtual Boy | two displays, one per eye | Emulation > Virtual Boy > Display (desktop), ☰ > Virtual Boy > Display (Android) |
+| Famicom 3D System (Famicom Grand Prix II: 3D Hot Rally, JJ, Highway Star, Falsion, Attack Animal Gakuen, Cosmic Epsilon) | each frame is for the eye the game selects through `$4016` | Emulation > 3-D glasses (desktop), ☰ > 3-D and Cardboard > 3-D glasses games (Android) |
+| Master System 3-D glasses (SegaScope 3-D games) | each frame is for the eye the game selects through `$FFF8-$FFFB` | as above |
+
+The 3-D glasses games show their two eyes on alternate frames. With **3-D glasses** set to **Off** (the default) you see
+them as the console sends them, which flickers. Any other choice shows both eyes at once: **Anaglyph** (red / cyan
+glasses), **Left eye only**, **Side by side** (parallel viewing) or **Cross-eye**. BeamRacer only does this while the game
+is actually driving the glasses (most of these games have a 2-D mode, and every other game is left alone): it notices the
+game alternating the eyes, and goes back to the normal picture about half a second after the game stops. Which of the listed
+Famicom games drive the glasses in their 3-D mode is taken from the NESdev wiki (unverified against each game).
+
+Recordings, movies and netplay always carry the console's own frames, whatever view is chosen.
+
+## VR headset (desktop)
+
+**View > VR headset** shows the game in any headset with an OpenXR runtime: SteamVR (also for PlayStation VR2 on PC),
+Windows Mixed Reality, the Oculus / Meta app, and others. Start the runtime (for SteamVR, start SteamVR) and make it the
+active OpenXR runtime, then choose View > VR headset. The game keeps running in the window as well.
+
+- The game appears on a big screen in front of you, with the TV or handheld frame around it when the window shows one.
+  Virtual Boy and 3-D glasses games are in 3-D; everything else is flat.
+- Play with the gamepad or the keyboard, as in the window. A VR controller's **menu** button pauses and resumes.
+- **View > Recenter VR view** (Ctrl+Shift+R) puts the screen straight in front of you again.
+- Taking the headset off, or opening the runtime's own menu, pauses the game; it resumes when you come back.
+- Choose View > VR headset again to leave VR. Quitting VR from the runtime (or closing SteamVR) also returns to the window.
+- Without a runtime BeamRacer says "No VR runtime found: install SteamVR (or another OpenXR runtime) and set it as the
+  active one". With a runtime but no headset connected, it waits for one.
+
+**View > VR settings...**:
+
+| Setting | Default | What it does |
+|---|---|---|
+| Screen width (metres) | 3.00 | how wide the virtual screen is (0.3 to 20) |
+| Distance (metres) | 2.50 | how far away it is (0.5 to 20) |
+| Height (metres) | 0.00 | how far above (below: negative) eye level its centre is |
+| Screen follows the head (head-locked) | off | off: the screen stays where it was put (world-locked); on: it moves with your head |
+| Dim room behind the screen (else black) | off | a dark wall behind the screen instead of black |
+| TV / handheld frame around the screen | on | the frame chosen in View > TV frame |
+| Light scanlines (CRT-lite) | off | the only picture effect in VR |
+
+The emulator keeps its own timing: the headset shows the newest frame at its own refresh rate, and the sound is not
+changed. The VR view draws little: the picture, the frame and the background are layers the VR runtime places itself.
+
+BeamRacer uses the Khronos OpenXR loader (`openxr_loader.dll`, next to `BeamRacer.exe`; see THIRD-PARTY-NOTICES.txt). If
+that file is missing it talks to the active runtime directly.
+
+### First run in a headset: checklist
+
+The VR view was written and tested without a headset (the tests drive it with a stand-in runtime), so the first runs in a
+real headset are the real test. Please try:
+
+1. With SteamVR closed: View > VR headset should say SteamVR is not running or wait for the headset (SteamVR may start by
+   itself), with no crash.
+2. With SteamVR running and the headset on: View > VR headset. A Virtual Boy game should be in 3-D (depth, not a flat red
+   picture); an NES game flat, at 4:3, in its TV frame.
+3. Turn your head: the screen stays in place. View > Recenter VR view brings it back in front of you.
+4. VR settings: change the width, the distance and the height; turn head-locked, dim room, the frame and the scanlines on
+   and off while in VR.
+5. The VR controller's menu button pauses and resumes; the gamepad still plays.
+6. Take the headset off (or open the SteamVR dashboard): the game pauses; put it back on: it resumes.
+7. Leave VR with View > VR headset; start it again. Quit from SteamVR instead: BeamRacer should return to the window and
+   keep running.
+8. A Famicom 3D System game in its 3-D mode, and a SegaScope 3-D game, should be in 3-D too.
+9. Watch for: the picture's colours too dark or too bright, the picture upside down or mirrored, the left and right eyes
+   swapped (depth inside out), stutter.
+
+## Cardboard (Android)
+
+The Cardboard view is for a phone in a Google Cardboard-style viewer, played with a controller. Choose **☰ > 3-D and
+Cardboard > Cardboard view** with a game loaded: the phone turns to landscape, the touch controls and buttons go, and the
+screen shows the two eyes' pictures side by side, each bent to suit the viewer's lenses so the picture looks flat through
+them. Virtual Boy and 3-D glasses games are in 3-D; everything else is a big flat screen. There is no head tracking.
+
+Leave with **Back** or a **long press** on the screen. Opening the menu (a controller's menu button) also leaves it.
+
+### Your viewer
+
+The lenses of each viewer differ. **☰ > 3-D and Cardboard > Cardboard viewer...** sets them:
+
+- **Scan QR code...**: point the back camera at the QR code printed on the viewer. BeamRacer asks for the camera the first
+  time and uses it only while the scanner is open; nothing is saved or uploaded. Most codes hold the viewer's profile
+  itself. Older codes are short links: BeamRacer asks before it looks one up on the internet (one request to the link's
+  site, following its redirects; nothing about you is sent). Old goo.gl links may no longer work (unverified).
+- Or type the numbers from the viewer's maker: **Distance between the lenses (mm)**, **Screen to lens distance (mm)**,
+  **Tray to lens centre (mm)**, **Lens distortion k1** and **k2**, and where the lenses sit (at the bottom on a tray,
+  centred, at the top).
+- **Picture size (%)**: how big the picture looks (100% by default).
+- **Generic v2** goes back to the default profile for a Cardboard v2-style viewer (64 mm between the lenses, 39 mm from the
+  screen; these defaults are estimates, unverified against a particular viewer).
+
+If the picture looks curved, or the two eyes do not meet, try the viewer's own QR code first, then adjust k1 / k2 and the
+lens distance.

@@ -4,7 +4,7 @@
   "name": "Virtual Boy",
   "maker": "Nintendo",
   "status": "done",
-  "summary": "Clean-room V810 CPU, VIP (video), VSU (sound), game pak and pad; in both apps with anaglyph / left-eye / side-by-side / cross-eye views, two-d-pad input, saves, netplay and achievements. VR headsets and Google Cardboard are in progress.",
+  "summary": "Clean-room V810 CPU, VIP (video), VSU (sound), game pak and pad; in both apps with anaglyph / left-eye / side-by-side / cross-eye views, two-d-pad input, saves, netplay and achievements. True 3-D in a VR headset (desktop, OpenXR) or a Google Cardboard-style viewer (Android) is in progress.",
   "variants": [
     {
       "name": "Virtual Boy",
@@ -13,7 +13,7 @@
     {
       "name": "Stereoscopic view in VR headsets / Google Cardboard",
       "status": "in progress",
-      "notes": "branch stereo-vr"
+      "notes": "branch stereo-vr; desktop OpenXR (View > VR headset) not yet tried in a headset"
     }
   ],
   "compat": [

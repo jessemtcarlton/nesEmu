@@ -43,6 +43,7 @@ Using the app
 - [Saves and states](saves-and-states.md): battery saves, state slots and thumbnails, the save sync folder, compatibility across versions
 - [Speed](speed.md): rewind, fast-forward, slow motion, frame advance, run-ahead, Reduce slowdown, Run 50 Hz games at 60 Hz
 - [Display](display.md): filters, CRT, NTSC, palettes, TV and handheld frames, rotation, scaling, HDR, HD packs
+- [VR and Cardboard](vr.md): Virtual Boy and 3-D glasses games in 3-D, a VR headset on the desktop (OpenXR), a Cardboard viewer on Android
 - [Sound](sound.md): stereo / mono, pitch correction, latency
 - [Firmware (BIOS and boot ROMs)](firmware.md): what each system needs (mostly nothing) and how BIOS identity travels with states and netplay
 - [RetroAchievements](achievements.md): login, hardcore and softcore, notifications
