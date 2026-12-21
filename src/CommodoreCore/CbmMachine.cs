@@ -158,8 +158,18 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
             throw new InvalidDataException("Not a program, tape, disk or cartridge this machine can use");
         _loaded = true;
         SelectFirmware();
+        _bootState = null;
+        _bootProgram = _pendingProgram;
         PowerOn();
+        using var boot = new MemoryStream();
+        SaveStateRaw(boot);
+        _bootState = boot.ToArray();
     }
+
+    // the machine as it powered on with this content (a power cycle goes back to it: the same autostart, RAM pattern and chips
+    // whatever ran before, so a movie from power on replays on any machine with the same content)
+    [NonState] byte[]? _bootState;
+    [NonState] CbmProgram? _bootProgram;
 
     [NonState] CbmProgram? _pendingProgram;
 
@@ -308,21 +318,32 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
         if ((flags & PortInput.FlagPower) != 0) PowerOn();
         else if ((flags & PortInput.FlagReset) != 0) Reset();
         _media.Apply(frame);
-        byte a = frame[0], b = frame[1];
-        if (SwapJoysticks) (a, b) = (b, a);
-        Joy[1] = JoyBits(a); // port 2
-        Joy[0] = JoyBits(b); // port 1
+        Pads[0] = frame[0]; Pads[1] = frame[1];
         var kb = Keyboard;
-        for (int d = 0; d < 8; d++) Keys[d] = frame[kb.Offset + d];
-        // the pad's Select / Start press SPACE / RETURN
-        if (((a | b) & 0x04) != 0) Press("Space");
-        if (((a | b) & 0x08) != 0) Press("Return");
+        for (int d = 0; d < 8; d++) KeyFrame[d] = frame[kb.Offset + d];
         ShiftLockKey = kb.IsDown(frame, CbmKeyboard.ShiftLock);
-        if (ShiftLockKey) Press("LeftShift");
+        DeriveInput();
         bool restore = kb.IsDown(frame, CbmKeyboard.Restore);
         if (restore && !RestoreKey) RestorePressed();
         RestoreKey = restore;
         ApplyMachineInput(frame);
+    }
+
+    /// <summary>The frame's pad and keyboard bytes as they came (rewind replays the pads alone through SetPortButtons).</summary>
+    public readonly byte[] Pads = new byte[2], KeyFrame = new byte[8];
+
+    // the joysticks and the matrix from the raw bytes
+    void DeriveInput()
+    {
+        byte a = Pads[0], b = Pads[1];
+        if (SwapJoysticks) (a, b) = (b, a);
+        Joy[1] = JoyBits(a); // port 2
+        Joy[0] = JoyBits(b); // port 1
+        KeyFrame.CopyTo(Keys, 0);
+        // the pad's Select / Start press SPACE / RETURN
+        if (((a | b) & 0x04) != 0) Press("Space");
+        if (((a | b) & 0x08) != 0) Press("Return");
+        if (ShiftLockKey) Press("LeftShift");
     }
 
     void Press(string key)
@@ -334,8 +355,13 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
 
     protected virtual void RestorePressed() { }
 
-    public uint GetPortButtons(int port) => port is 0 or 1 ? (uint)Joy[port == 0 ? 1 : 0] : 0u;
-    public void SetPortButtons(int port, uint buttons) { if (port is 0 or 1) Joy[port == 0 ? 1 : 0] = (byte)buttons; }
+    public uint GetPortButtons(int port) => port is 0 or 1 ? Pads[port] : 0u;
+    public void SetPortButtons(int port, uint buttons)
+    {
+        if (port is not (0 or 1)) return;
+        Pads[port] = (byte)buttons;
+        DeriveInput();
+    }
 
     public bool RunFrame()
     {
@@ -343,7 +369,7 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
         InputRead = false;
         AutoStartStep();
         RunUntilFrame();
-        if (!DiscardOutput) PresentFrame();
+        PresentFrame();
         Frames++;
         Lag = !InputRead;
         return true;
@@ -368,6 +394,13 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
 
     public void PowerOn()
     {
+        if (_bootState != null)
+        {
+            LoadStateRaw(_bootState);
+            _pendingProgram = _bootProgram;
+            PresentFrame();
+            return;
+        }
         Array.Fill(Ram, (byte)0);
         // the RAM chips power on in a pattern of 64-byte runs of 00h and FFh (documented for the C64); programs rarely rely on it
         for (int i = 0; i < Ram.Length; i += 128) Array.Fill(Ram, (byte)0xFF, i + 64, 64);

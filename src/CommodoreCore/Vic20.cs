@@ -418,7 +418,7 @@ public sealed partial class Vic20 : CbmMachine, IMos6502Bus, IVicBus
     protected override void RunUntilFrame()
     {
         Vic.FrameReady = false;
-        Vic.DiscardOutput = DiscardOutput;
+        Vic.MuteAudio = DiscardOutput;
         int guard = 0;
         while (!Vic.FrameReady && ++guard < 40000)
         {
@@ -428,7 +428,7 @@ public sealed partial class Vic20 : CbmMachine, IMos6502Bus, IVicBus
         SyncDrive();
     }
 
-    protected override void DiscardChanged() => Vic.DiscardOutput = DiscardOutput;
+    protected override void DiscardChanged() => Vic.MuteAudio = DiscardOutput; // the picture is still drawn: run-ahead shows the last speculative frame
 
     // ------------------------------------------------------------------ the disk for the built-in firmware
 

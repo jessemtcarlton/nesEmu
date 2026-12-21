@@ -407,7 +407,7 @@ public sealed class C64 : CbmMachine, IMos6502Bus, IVicIIBus
         SyncDrive();
     }
 
-    protected override void DiscardChanged() { }
+    protected override void DiscardChanged() => Sid.DiscardOutput = DiscardOutput; // the picture is still drawn: run-ahead shows the last speculative frame
 
     // ------------------------------------------------------------------ the disk for the built-in firmware
 

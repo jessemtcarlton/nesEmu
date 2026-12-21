@@ -16,6 +16,8 @@ public sealed partial class Vic6560
 
     // Output: the 0..60 level summed over the cycles of one host sample (a box filter, enough to tame the aliasing of squares
     // at 1 MHz), then a DC blocker standing in for the VIC-20's AC-coupled audio output.
+    /// <summary>No sound output while set (the machine's speculative frames): the voices still run, the output path stands still.</summary>
+    [NonState] public bool MuteAudio;
     [NonState] int _sampleRate = 44100;
     [NonState] int _samplePhase, _accCycles;
     [NonState] long _acc;
@@ -74,6 +76,9 @@ public sealed partial class Vic6560
             if ((_audioDiv & 63) == 0) StepVoice(1);
             if ((_audioDiv & 127) == 0) StepVoice(0);
         }
+        // speculative frames (run-ahead) make no sound: the output path stands still, so after the rollback it carries on
+        // exactly where the real frames left it
+        if (MuteAudio) return;
         _acc += Level();
         _accCycles++;
         _samplePhase += _sampleRate;
