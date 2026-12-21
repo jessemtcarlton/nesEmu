@@ -14,6 +14,7 @@ writing code are in [STYLE.md](STYLE.md).
 | `src/SmsCore` | The Sega 8-bit core (`SmsCore.Sms`): SG-1000, Master System / Mark III and Game Gear as three models of one core (VDP, SN76489, YM2413, mappers). References `NesCore` and `Z80Core`. | ~2.3k lines |
 | `src/M68kCore` | A self-contained Motorola 68000 (`M68kCore.M68k` driven through `IM68kBus`: byte / word reads and writes, interrupt acknowledge, the RESET line), every instruction and addressing mode, exceptions with the group 0 frame, the prefetch queue, cycle counts with bus waits. No dependencies besides `NesCore`'s `[NonState]`; for the Mega Drive and, later, the 32X. Clean room: `docs/cleanroom/MDCORE.md`. | ~3k lines |
 | `src/MdCore` | The Mega Drive / Genesis core (`MdCore.Md`): VDP (line renderer, DMA, FIFO slots, HV counter), YM2612, the SN76489 from `SmsCore`, the Z80 subsystem, I/O with 3- / 6-button pads, cartridges (save RAM, serial EEPROM, the SSF2 mapper, .smd de-interleave). References `NesCore`, `M68kCore`, `Z80Core` and `SmsCore`. Its 68000 bus is a plain address decoder in `Md.cs` (cartridge below 400000h, system A00000h-A1FFFFh, VDP C00000h, RAM E00000h+), the place a 32X adapter will hook in. | ~4k lines |
+| `src/CommodoreCore` | The Commodore VIC-20 and C64 (`CommodoreCore.Vic20`, `CommodoreCore.C64` on the shared `CbmMachine`): the VIC 6560 / 6561, VIC-II, SID, VIA 6522, CIA 6526, the 6510 port and PLA, cartridges, the datasette, the IEC bus with a virtual drive and a true 1541 (its own 6502, VIAs and GCR head), and BeamRacer's own KERNAL / BASIC V2 / character set (`CbmFirmware*`, `CbmFont`; the user's original ROMs run instead when chosen). References `NesCore` and `Mos6502Core`. Clean room: `docs/cleanroom/COMMODORE*.md`. | ~15k lines |
 | `src/BeamRacer.Sdk` | The public contract for platform plugins (`IPlugin`, `IPlatform`, `IPlatformCore`, settings schema, input layout, controller drawing, frame painter). No dependencies, versioned by its assembly version. `NesCore` references it; plugins reference only it. See `docs/PLUGINS.md`. | ~1k lines |
 | `samples/SamplePlatform` | Glimmer, the sample plugin (built separately, not shipped): the worked example of `docs/PLUGINS.md`. | ~0.8k lines |
 | `tools/NesTest` | Headless test runner: one command per feature, test-ROM suites, baselines, fuzzer, tools (scoreboard, diff against Mesen). Links a few plain-C# front-end files (`Settings.cs`, `InputMap.cs`) to test them. | ~28k lines |
@@ -142,7 +143,9 @@ through the HD path at scale 2 (`FrontFrame.CopyDouble`; `HdIsConsolePicture`, s
 treated the same way: its picture is 8:7 pixels at 256 front pixels across in both widths (H32's 256 dots and H40's 320 dots fill
 the same screen width on the console), a 320-wide picture is narrowed into the front buffer (`FrontFrame.CopyNarrow`, area-weighted)
 and shown sharp through the HD path at its own resolution (`FrontFrame.CopyWide`: 320 texels across, so the renderers scale the
-crop horizontally by `HdW / 256`, vertically by the HD scale; 480 lines for double-resolution interlace). The GBA is
+crop horizontally by `HdW / 256`, vertically by the HD scale; 480 lines for double-resolution interlace). The VIC-20 and the C64
+take the same path: their pictures (up to 420 dots wide with the full border) are cropped to at most 240 lines by the machine and
+narrowed into the front buffer like the Mega Drive's. The GBA is
 shown 240x160 with square pixels (3:2) in the wide handheld frame by default (a 4:3 television's glass would letterbox it).
 
 **Input per console.** The NES, Game Boy and GBA share the D-pad, A, B, Select and Start bindings; the Super NES adds X, Y, L and

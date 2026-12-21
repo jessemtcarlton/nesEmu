@@ -151,6 +151,15 @@ public sealed partial class Vic20 : CbmMachine, IMos6502Bus, IVicBus
     {
         // a ROM with its two-byte load address first (some dumps): drop it
         if (data.Length % 0x1000 == 2) { at = data[0] | data[1] << 8; data = data[2..]; }
+        // a 16 KB dump of a cartridge with two 8 KB chips: the first at its address, the second at A000h (the set names it by the
+        // first, e.g. ".60" = 6000h + A000h); told by the second half's autostart signature or a first chip that would run into
+        // the I/O area
+        if (data.Length == 0x4000 && at < 0xA000 && (at + 0x4000 > 0x8000 || IsAutostart(data.AsSpan(0x2000))))
+        {
+            PutRom(at, data[..0x2000]);
+            PutRom(0xA000, data[0x2000..]);
+            return;
+        }
         for (int off = 0; off < data.Length; off += 0x2000)
         {
             int a = at + off;
@@ -164,6 +173,9 @@ public sealed partial class Vic20 : CbmMachine, IMos6502Bus, IVicBus
         }
     }
 
+    // "A0CBM" at offset 4 (A004h): the KERNAL's cartridge autostart check
+    static bool IsAutostart(ReadOnlySpan<byte> rom) => rom.Length >= 9 && rom[4] == 0x41 && rom[5] == 0x30 && rom[6] == 0xC3 && rom[7] == 0xC2 && rom[8] == 0xCD;
+
     static byte[] Filled() { var b = new byte[0x2000]; Array.Fill(b, (byte)0xFF); return b; }
 
     protected override void PowerOnChips()
@@ -174,7 +186,7 @@ public sealed partial class Vic20 : CbmMachine, IMos6502Bus, IVicBus
         // a cartridge in a block takes it from the RAM
         for (int b = 1; b < 6; b++) if (_rom[b] != null) Expansion &= ~BlockFlag(b);
         Array.Clear(ColorRam);
-        TrueDrive = !UseBuiltIn && UseTrueDrive && _driveRom != null ? new Drive1541(_driveRom) : null;
+        TrueDrive = !UseBuiltIn && UseTrueDrive && (_driveRom ?? Originals?.Drive) is { Length: 0x4000 } dr ? new Drive1541(dr) : null;
         TrueDrive?.Attach(Iec);
         TrueDrive?.PowerOn();
         DiskChanged();
@@ -427,6 +439,8 @@ public sealed partial class Vic20 : CbmMachine, IMos6502Bus, IVicBus
         }
         SyncDrive();
     }
+
+    public override void FlushMedia() => TrueDrive?.Flush();
 
     protected override void DiscardChanged() => Vic.MuteAudio = DiscardOutput; // the picture is still drawn: run-ahead shows the last speculative frame
 

@@ -51,6 +51,7 @@ public sealed partial class EmulatorHost
     void SaveCbmMedia()
     {
         if (_core is not IMediaCore { Media: { } bay } || SaveBase == null) return;
+        (_core as CbmMachine)?.FlushMedia();
         try { MediaOverlay.SaveModified(Path.Combine(_saveDir, SaveBase), bay.Set); }
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }

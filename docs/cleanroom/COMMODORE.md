@@ -25,3 +25,39 @@ Per-part source lists: `COMMODORE-*.md` in this folder.
 | Achievements | rcheevos' console ids (RC_CONSOLE_COMMODORE_64 = 30, RC_CONSOLE_VIC20 = 34) and its whole-file hash for C64 images, from its public header and test files |
 
 The user's ROM sets are recognized by size and by where their last six bytes (the hardware vectors) point; nothing else in them is read.
+
+## Design notes
+
+**Machines.** `CbmMachine` holds what the two share: RAM, the 6502-family CPU (`Mos6502Core`), joysticks, the keyboard matrix
+(`CbmKeyboard`: frame bytes 12-19 = the 64 matrix positions, plus RESTORE and SHIFT LOCK), the datasette, the media bay (slot 0
+= drive 8, slot 1 = the tape), the firmware choice, save states (`StateSnapshot` + the bay's state; header "CMBM"), the
+autostart and the power-on snapshot (a power cycle goes back to the state the content powered on with, so movies from power
+on replay anywhere). `Vic20` and `C64` wire their chips cycle by cycle: every CPU bus access is one Φ2 cycle in which the
+video chip, the VIAs / CIAs, the cartridge and the tape tick; the SID and the drives catch up lazily when touched.
+
+**Built-in firmware.** `CbmFirmware` builds an 8 KB KERNAL image and an 8 KB BASIC image that hold only small stubs at the
+documented addresses (`NOP` = the trap, `JMP` back to itself = wait, `RTS` = done); the machine runs the C# routine for a trap
+before each CPU step while the KERNAL is visible. Programs therefore see the documented jump table, RAM vectors (0314h-0333h
+can be hooked), zero-page and page-2 variables, the IRQ / NMI entry and exit code at the documented addresses, and the
+keyboard buffer. BASIC runs as a statement interpreter between CPU steps (about 400 cycles a statement, so the interrupt and
+the screen keep their pace) with the program, variables, arrays and strings stored in RAM in the documented V2 formats, so
+programs that PEEK / POKE their own variables or LIST themselves work. LOAD from tape decodes the KERNAL's tape format from the
+.tap pulses (or reads a .t64); LOAD / SAVE / OPEN on device 8 use the virtual drive's direct entries. Turbo loaders and fast
+loaders need the original ROMs: with them the CPU runs the real KERNAL, the datasette delivers the accurate pulse train to the
+CIA / VIA FLAG input, and the true 1541 runs its own DOS ROM over the IEC bus.
+
+**Firmware choice** (Emulation > Commodore > Firmware; Android: Commodore rows): Auto = the user's original ROMs when set, else
+built-in; Built-in; Original. The originals are recognized by size and hardware vectors only and run as black boxes; their CRC
+is the `IBiosCore` identity in states and netplay (built-in = 0).
+
+## Known limitations
+
+- Built-in BASIC: no REL files; floating point is .NET double rounded to
+  the 5-byte format on store, so the last digit of some results differs from the original ROM's.
+- Built-in KERNAL: the serial bus routines (TALK / LISTEN / ACPTR / CIOUT) talk to the virtual drive directly, not over the
+  wires; programs that bit-bang the bus themselves need the original KERNAL and the true drive.
+- Keyboard ghosting (three keys making a fourth) is not modelled.
+- VIC-20: the 6560's interlace bit, the VIC's open bus at 9100h-910Fh, and light-pen timing beyond the latch are not modelled;
+  RAM expansions are chosen automatically by the content (override in the menu).
+- C64: sprite crunching and the grey dots of later VIC-IIs; SID filter non-linearities (see COMMODORE-SID.md); the virtual drive
+  serves G64 / NIB read-only and copy-protected disks need the true drive.

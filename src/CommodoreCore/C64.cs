@@ -60,7 +60,7 @@ public sealed class C64 : CbmMachine, IMos6502Bus, IVicIIBus
     public override void ClearAudio() => Sid.ClearAudio();
 
     /// <summary>The user's 1541 ROM (16 KB) for the true drive; null: the virtual drive.</summary>
-    public void SetDriveRom(byte[]? rom) => _driveRom = rom is { Length: 0x4000 } ? rom : rom is { Length: 0x2000 } ? null : null;
+    public void SetDriveRom(byte[]? rom) => _driveRom = rom is { Length: 0x4000 } ? rom : null;
 
     // ------------------------------------------------------------------ content
 
@@ -91,7 +91,7 @@ public sealed class C64 : CbmMachine, IMos6502Bus, IVicIIBus
         Array.Clear(ColorRam);
         PortDdr = 0; PortData = 0;
         _sidPending = 0;
-        TrueDrive = !UseBuiltIn && UseTrueDrive && _driveRom != null ? new Drive1541(_driveRom) : null;
+        TrueDrive = !UseBuiltIn && UseTrueDrive && (_driveRom ?? Originals?.Drive) is { Length: 0x4000 } dr ? new Drive1541(dr) : null;
         TrueDrive?.Attach(Iec);
         TrueDrive?.PowerOn();
         Drive8.Reset();
@@ -406,6 +406,8 @@ public sealed class C64 : CbmMachine, IMos6502Bus, IVicIIBus
         SyncSid();
         SyncDrive();
     }
+
+    public override void FlushMedia() => TrueDrive?.Flush();
 
     protected override void DiscardChanged() => Sid.DiscardOutput = DiscardOutput; // the picture is still drawn: run-ahead shows the last speculative frame
 

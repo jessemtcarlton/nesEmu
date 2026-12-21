@@ -1,6 +1,7 @@
 using System.Text;
 using CommodoreCore;
 using NesCore;
+using NesCore.Media;
 using NesCore.Systems;
 
 /// <summary>
@@ -88,7 +89,7 @@ static class CbmTest
         {
             for (int c = 0; c < cols; c++)
             {
-                int code = m.Ram[at + r * cols + c] & 0x7F;
+                int code = m.Ram[(at + r * cols + c) & 0xFFFF] & 0x7F;
                 char ch = code switch { 0 => '@', < 27 => (char)('A' + code - 1), < 32 => "[£]^_"[code - 27], < 64 => (char)code, _ => '#' };
                 sb.Append(ch);
             }
@@ -221,6 +222,14 @@ static class CbmTest
         m3.Load("test.tap", tap);
         Frames(m3, 400);
         Check(Screen(m3).Contains("PRG OK"), $"{n}: LOAD from a .tap and RUN ({FirstLines(Screen(m3))})");
+        // the disk: a .d64 holding the program, LOAD"*",8,1 and RUN through drive 8 (the virtual drive with BeamRacer's firmware)
+        var img = new MediaImage("test", "test.d64", CbmDisk.Blank("BEAMRACER", "BR"));
+        new CbmDisk(img).WriteFile(CbmDisk.Petscii("PRGTEST"), CbmFileType.Prg, prg);
+        CbmMachine m4 = kind == CbmKind.C64 ? new C64() : new Vic20();
+        m4.FirmwareChoice = CbmFirmwareChoice.BuiltIn;
+        m4.Load("test.d64", img.Data, [], new MediaSet([img]));
+        Frames(m4, 400);
+        Check(Screen(m4).Contains("PRG OK"), $"{n}: LOAD\"*\",8(,1) from a .d64 and RUN ({FirstLines(Screen(m4))})");
     }
 
     static void States(CbmKind kind, string n)
@@ -283,7 +292,8 @@ static class CbmTest
             string path = Path.Combine(root, zip);
             string n = kind == CbmKind.C64 ? "C64" : "VIC-20";
             if (!File.Exists(path)) { Console.WriteLine($"SKIP  {n}: original ROMs not found ({path})"); continue; }
-            var roms = CbmRomFiles.Read(path, kind, null);
+            string drive = Path.Combine(root, @"Commodore - 64\[BIOS] Commodore 1541 (World) (R2).zip");
+            var roms = CbmRomFiles.Read(path, kind, File.Exists(drive) ? drive : null);
             Check(roms != null, $"{n}: the original ROM set is recognized");
             if (roms == null) continue;
             var m = Empty(kind, originals: roms);
@@ -293,6 +303,24 @@ static class CbmTest
             Type(m, "PRINT 6*7\n");
             Check(Screen(m).Contains(" 42"), $"{n}: the original firmware reads the emulated keyboard (every row / column wired as documented)");
             Shot(m, shots, n + "-original");
+            if (roms.Drive == null) { Console.WriteLine($"SKIP  {n}: no 1541 ROM for the true drive"); continue; }
+            // the original KERNAL loading over the serial bus from the true 1541 (its own 6502, VIAs and GCR head)
+            int start = kind == CbmKind.C64 ? 0x0801 : 0x1001;
+            var prg = new List<byte> { (byte)start, (byte)(start >> 8) };
+            int next = start + 15;
+            prg.AddRange(new byte[] { (byte)next, (byte)(next >> 8), 10, 0, 0x99, 0x20, 0x22 });
+            prg.AddRange("DISK OK"u8.ToArray());
+            prg.AddRange(new byte[] { 0x22, 0, 0, 0 });
+            var img = new MediaImage("test", "test.d64", CbmDisk.Blank("BEAMRACER", "BR"));
+            new CbmDisk(img).WriteFile(CbmDisk.Petscii("DISKTEST"), CbmFileType.Prg, prg.ToArray());
+            CbmMachine d = kind == CbmKind.C64 ? new C64() : new Vic20();
+            d.SetOriginals(roms);
+            d.FirmwareChoice = CbmFirmwareChoice.Original;
+            d.Load("test.d64", img.Data, [], new MediaSet([img]));
+            int f = 0;
+            while (f < 3000 && !Screen(d).Contains("DISK OK", StringComparison.Ordinal)) { Frames(d, 50); f += 50; }
+            Check(Screen(d).Contains("DISK OK", StringComparison.Ordinal), $"{n}: the original KERNAL LOADs from the true 1541 over the serial bus and RUNs ({f} frames; {FirstLines(Screen(d))})");
+            Shot(d, shots, n + "-truedrive");
         }
     }
 
@@ -337,6 +365,8 @@ static class CbmTest
         Frames(m, frames);
         if (type != null) Type(m, type, 120);
         CompatTest.Png.Save(m.FrameBuffer, a[2], m.FrameWidth, m.FrameHeight);
+        Console.WriteLine($"PC={m.Cpu.PC:X4} P={m.Cpu.P:X2} S={m.Cpu.S:X2} jammed={m.Cpu.Jammed} screen page {m.Ram[0x0288]:X2} TXTTAB {m.Ram[0x2C]:X2}{m.Ram[0x2B]:X2} MEMSIZ {m.Ram[0x38]:X2}{m.Ram[0x37]:X2} jiffy {m.Ram[0xA2]:X2} keybuf {m.Ram[0xC6]}"
+            + (m is Vic20 v ? $" memory {v.Expansion} VIC {Convert.ToHexString(v.Vic.Regs)}" : ""));
         Console.WriteLine(Screen(m));
         return 0;
     }

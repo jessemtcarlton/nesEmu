@@ -146,7 +146,9 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
             _media.Load(set);
             int slot = TapeExtensions.Contains(ext) ? SlotTape : SlotDisk;
             if (set.Count > 0) _media.Insert(slot, 0);
-            AutoType(slot == SlotTape ? "LOAD\rRUN\r" : "LOAD\"*\",8,1\rRUN\r");
+            // the C64's disk games want ",8,1" (load where the file says); the VIC-20's programs move with its memory expansion, so
+            // they load relocated to the start of BASIC
+            AutoType(slot == SlotTape ? "LOAD\rRUN\r" : Kind == CbmKind.C64 ? "LOAD\"*\",8,1\rRUN\r" : "LOAD\"*\",8\rRUN\r");
             LoadContent(fileName, [], others);
         }
         else if (ext == ".t64" || ext is ".prg" or ".p00")
@@ -243,6 +245,9 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
         }
         else DiskChanged();
     }
+
+    /// <summary>Writes what the drive holds (the track under the true 1541's head) into the disk image, before the overlay is saved.</summary>
+    public virtual void FlushMedia() { }
 
     /// <summary>The disk in drive 8 changed (the drive re-reads it).</summary>
     protected virtual void DiskChanged() { }

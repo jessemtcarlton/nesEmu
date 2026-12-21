@@ -182,9 +182,19 @@ public static class RomFiles
                 fs.ReadExactly(head);
                 return SystemOfContent(head, fs.Length) ?? Platforms.Probe(head, path, fs.Length) ?? ConsoleSystem.Nes;
             }
-            return DetectZip(fs);
+            var z = DetectZip(fs);
+            // a zip of a raw ROM with a generic extension (.bin) in a folder named for a Commodore machine
+            return z is ConsoleSystem.Nes or ConsoleSystem.MegaDrive && CommodoreFolder(path) is { } f ? f : z;
         }
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException) { return ConsoleSystem.Nes; }
+    }
+
+    static ConsoleSystem? CommodoreFolder(string path)
+    {
+        string dir = Path.GetFileName(Path.GetDirectoryName(path) ?? "");
+        if (dir.Contains("VIC-20", StringComparison.OrdinalIgnoreCase) || dir.Contains("VIC20", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Vic20;
+        if (dir.Contains("Commodore - 64", StringComparison.OrdinalIgnoreCase) || dir.Equals("C64", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Commodore64;
+        return null;
     }
 
     /// <summary>The system of an image already in memory (a zip is looked into); <paramref name="fileName"/> gives the extension.</summary>

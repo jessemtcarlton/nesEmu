@@ -70,7 +70,7 @@ public sealed partial class CbmFirmware
         Reset, Irq, Nmi, Brk, Cold, Warm, BasicStep, SysReturn,
         Cint, Ioinit, Ramtas, Restor, Vector, Setmsg, Second, Tksa, Memtop, Membot, Scnkey, Settmo, Acptr, Ciout, Untlk, Unlsn,
         Listen, Talk, Readst, Setlfs, Setnam, Open, Close, Chkin, Chkout, Clrchn, Chrin, Chrout, Load, Save, Settim, Rdtim, Stop,
-        Getin, Clall, Udtim, Screen, Plot, Iobase,
+        Getin, Clall, Udtim, Screen, Plot, Iobase, ClearScreen,
     }
 
     // well-known addresses per machine
@@ -169,6 +169,12 @@ public sealed partial class CbmFirmware
             if (vec != 0) Put(at, 0x6C, (byte)vec, (byte)(vec >> 8)); // JMP (vector): programs hook the vector
             else Put(at, 0x4C, (byte)s, (byte)(s >> 8));
         }
+        // the routines behind the table that cartridges call directly in their start-up (the reset sequence the guides and
+        // C64-wiki document: RAMTAS, RESTOR, IOINIT, CINT), and the screen editor's clear-screen entry
+        (ushort At, Trap T)[] inner = _kind == CbmKind.C64
+            ? [(0xFD50, Trap.Ramtas), (0xFD15, Trap.Restor), (0xFDA3, Trap.Ioinit), (0xFF5B, Trap.Cint), (0xE544, Trap.ClearScreen)]
+            : [(0xFD8D, Trap.Ramtas), (0xFD52, Trap.Restor), (0xFDF9, Trap.Ioinit), (0xE518, Trap.Cint), (0xE55F, Trap.ClearScreen)];
+        foreach (var (at, t) in inner) Stub(at, t);
         // LOAD: STX C3 / STY C4 / JMP (0330); SAVE: STX AE / STY AF / TAX / LDA 00,X / STA C1 / LDA 01,X / STA C2 / JMP (0332)
         Put(0xFFD5, 0x4C, 0x00, 0xE0);
         Put(0xFFD8, 0x4C, 0x08, 0xE0);
@@ -236,6 +242,7 @@ public sealed partial class CbmFirmware
             case Trap.BasicStep: BasicStep(); break;
             case Trap.SysReturn: SysReturned(); break;
             case Trap.Cint: InitScreen(); break;
+            case Trap.ClearScreen: ScreenOut(147); break;
             case Trap.Ioinit: _host.InitIo(); break;
             case Trap.Ramtas: Ramtas(); break;
             case Trap.Restor: RestoreVectors(); break;

@@ -84,6 +84,7 @@ public sealed partial class EmulatorHost
     void SaveCbmMedia()
     {
         if (_core is not IMediaCore { Media: { } bay } || RomPath == null) return;
+        (_core as CbmMachine)?.FlushMedia();
         try { MediaOverlay.SaveModified(Path.Combine(Settings.SaveDir, RomName), bay.Set); }
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }
