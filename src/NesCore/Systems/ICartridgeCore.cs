@@ -44,6 +44,12 @@ public static class CartridgeSaves
                 if (length is < 128 or > 0x20000)
                     throw new InvalidDataException($"A Mega Drive save is 128 bytes to 128 KB; this file has {length} bytes.");
                 break;
+            case ConsoleSystem.PcEngine:
+            case ConsoleSystem.SuperGrafx:
+            case ConsoleSystem.PcEngineCd:
+                if (length is < 0x800 or > 0x2000)
+                    throw new InvalidDataException($"A PC Engine backup RAM save is 2 KB (8 KB with some emulators); this file has {length} bytes.");
+                break;
             case ConsoleSystem.Sg1000:
             case ConsoleSystem.MasterSystem:
             case ConsoleSystem.GameGear:

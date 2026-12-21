@@ -12,6 +12,8 @@ public partial class MainActivity
     const string PrefSnesRegion = "snes_region", PrefGbaBios = "gba_bios", PrefSmsVideo = "sms_video", PrefSmsRegion = "sms_region", PrefSmsFm = "sms_fm";
     const string PrefMarsBios = "mars_bios", PrefMdRegion = "md_region", PrefMdSix = "md_six", PrefMdLowPass = "md_lowpass", PrefMdLadder = "md_ladder";
     static readonly string[] MdRegionKeys = ["auto", "usa", "japan", "europe"];
+    const string PrefPceRegion = "pce_region", PrefPceTap = "pce_tap", PrefPceSix = "pce_six";
+    static readonly string[] PceRegionKeys = ["auto", "pce", "tg16"];
 
     void LoadSnesGbaPrefs()
     {
@@ -28,8 +30,15 @@ public partial class MainActivity
         _host.MdSixButtonSetting = Store.GetBoolean(PrefMdSix, true);
         _host.MdLowPassSetting = Store.GetBoolean(PrefMdLowPass, true);
         _host.MdLadderSetting = Store.GetBoolean(PrefMdLadder, true);
-        if (_controls != null) _controls.SixButtons = _host.MdSixButtonSetting; // null while the activity starts
+        _host.PceTurboGrafxSetting = Store.GetString(PrefPceRegion, "auto") switch { "pce" => false, "tg16" => true, _ => null };
+        _host.PceMultitapSetting = Store.GetBoolean(PrefPceTap, true);
+        _host.PceSixButtonSetting = Store.GetBoolean(PrefPceSix, false);
+        if (_controls != null) _controls.SixButtons = SixButtonsFor(_host.RunningSystem); // null while the activity starts
     }
+
+    /// <summary>Six-button pads for the running console's on-screen buttons (the Mega Drive's or the PC Engine's setting).</summary>
+    bool SixButtonsFor(NesCore.Systems.ConsoleSystem s) =>
+        NesCore.Systems.RomFiles.IsPcEngineFamily(s) ? _host.PceSixButtonSetting : _host.MdSixButtonSetting;
 
     void BuildConsoleRows()
     {
@@ -66,6 +75,14 @@ public partial class MainActivity
         Toggle("Low-pass filter (Model 1 sound)", () => _host.MdLowPassSetting, v => { Store.Edit()!.PutBoolean(PrefMdLowPass, v)!.Apply(); MdChanged(false); });
         Toggle("Ladder effect (Model 1 FM)", () => _host.MdLadderSetting, v => { Store.Edit()!.PutBoolean(PrefMdLadder, v)!.Apply(); MdChanged(false); });
         Caption(() => "Auto: the console the game's header allows (its file name's region first, then USA, Japan, Europe). Three-button pads suit the few games that misread a six-button pad. Console and pads restart a running game.");
+
+        Section("PC Engine / TurboGrafx-16");
+        Choice("Console", new[] { "Auto", "PC Engine (Japan)", "TurboGrafx-16 (USA)" },
+            () => Math.Max(0, Array.IndexOf(PceRegionKeys, Store.GetString(PrefPceRegion, "auto"))),
+            i => { Store.Edit()!.PutString(PrefPceRegion, PceRegionKeys[Math.Clamp(i, 0, 2)])!.Apply(); PceChanged(); }, () => !_host.NetplayActive);
+        Toggle("Multitap (5 players)", () => _host.PceMultitapSetting, v => { Store.Edit()!.PutBoolean(PrefPceTap, v)!.Apply(); PceChanged(); }, () => !_host.NetplayActive);
+        Toggle("Six-button pads", () => _host.PceSixButtonSetting, v => { Store.Edit()!.PutBoolean(PrefPceSix, v)!.Apply(); PceChanged(); }, () => !_host.NetplayActive);
+        Caption(() => "Auto: a \"(Japan)\" game on a PC Engine, others on a TurboGrafx-16. Six-button pads add III-VI for the games that use them; two-button pads suit every game. A change restarts a running game.");
 
         Section("32X");
         Choice("BIOS", new[] { "Auto", "Built-in", "Original files" }, () => (int)MdCore.MarsBiosFile.Mode, i => SetMarsBiosMode((MdCore.MarsBiosMode)i), () => !_host.NetplayActive);
@@ -123,6 +140,13 @@ public partial class MainActivity
         else _host.ApplyMdSound();
     }
 
+    /// <summary>A PC Engine setting changed: a running game is re-inserted.</summary>
+    void PceChanged()
+    {
+        LoadSnesGbaPrefs();
+        if (_host.PceActive) _host.ApplyConsoleSettings();
+    }
+
     /// <summary>A Master System / Game Gear choice: 0 = auto, 1 / 2 = the two values.</summary>
     void SetSega(string pref, int i, string one, string two)
     {
@@ -177,9 +201,11 @@ public partial class MainActivity
     void ApplyConsoleControls()
     {
         var sys = NesCore.Systems.ConsoleSystems.InputFamily(_host.RunningSystem); // the 32X is played on the Mega Drive's pads
-        _controls.SixButtons = _host.MdSixButtonSetting;
+        _controls.SixButtons = SixButtonsFor(sys);
         _controls.ConsoleLayout = sys;
         if (GamepadInput.Ready) GamepadInput.Router.System = sys;
+        // controllers claim players 3 and 4 with the NES's Four Score, or on the PC Engine with its multitap
+        GamepadInput.PlayerCount = sys == NesCore.Systems.ConsoleSystem.PcEngine ? (_host.PceMultitapSetting ? 4 : 2) : _host.Nes.InputConfig.PlayerCount;
         if (!_host.NesActive) { _controls.ZapperMode = _controls.PaddleMode = _controls.PowerPadMode = false; _controls.Invalidate(); }
     }
 

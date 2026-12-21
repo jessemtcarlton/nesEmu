@@ -296,6 +296,12 @@ public sealed class InputMap
             NesButton.R => "Z", NesButton.Select => "Mode",
             _ => ButtonName(b),
         },
+        ConsoleSystem.PcEngine => b switch
+        {
+            NesButton.SnesA => "I", NesButton.SnesB => "II", NesButton.Start => "Run",
+            NesButton.SnesY => "III", NesButton.SnesX => "IV", NesButton.L => "V", NesButton.R => "VI",
+            _ => ButtonName(b),
+        },
         ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear => b switch
         {
             NesButton.A => "2", NesButton.B => "1", NesButton.TurboA => "Turbo 2", NesButton.TurboB => "Turbo 1",
@@ -327,6 +333,11 @@ public sealed class InputMap
     // the Mega Drive reads the Super NES rows: its A / B / C on the Super NES's Y / B / A (the bottom row of a modern pad), X / Y / Z
     // on L / X / R, Mode on Select
     static readonly NesButton[] MdRows = [NesButton.Up, NesButton.Down, NesButton.Left, NesButton.Right, NesButton.SnesY, NesButton.SnesB, NesButton.SnesA, NesButton.L, NesButton.SnesX, NesButton.R, NesButton.Start, NesButton.Select];
+    // the PC Engine reads the NES rows (I on A, II on B, Run on Start, the turbo switches on the turbo rows) and, for six-button
+    // pads, III / IV on the Super NES's Y / X and V / VI on L / R
+    // the PC Engine on the Super NES rows (as the Mega Drive): I / II on the right / bottom buttons, III-VI on Y, X, L, R; no
+    // turbo rows (their default keys are the Super NES X / Y keys, which no other console reads together with turbo)
+    static readonly NesButton[] PceRows = [NesButton.Up, NesButton.Down, NesButton.Left, NesButton.Right, NesButton.SnesA, NesButton.SnesB, NesButton.Select, NesButton.Start, NesButton.SnesY, NesButton.SnesX, NesButton.L, NesButton.R];
     static readonly NesButton[] GbaRows = [NesButton.Up, NesButton.Down, NesButton.Left, NesButton.Right, NesButton.A, NesButton.B, NesButton.L, NesButton.R, NesButton.Select, NesButton.Start];
 
     /// <summary>The actions a console reads, in the order the setup screen lists them: the NES and Game Boy the NES pad with turbo;
@@ -337,19 +348,21 @@ public sealed class InputMap
         ConsoleSystem.SuperNes => SnesRows,
         ConsoleSystem.GameBoyAdvance => GbaRows,
         ConsoleSystem.MegaDrive => MdRows,
+        ConsoleSystem.PcEngine => PceRows,
         _ when Platforms.Find(system) is { IsBuiltIn: false } p => p.FourFaceButtons ? SnesRows : GbaRows, // a plugin platform: by the roles it declared
         _ => NesRows,
     };
 
-    /// <summary>Consoles reading an action (bit 0 the NES and Game Boy, 1 the Super NES, 2 the GBA, 3 the Mega Drive): two actions
-    /// on one key only clash when one console reads both.</summary>
+    /// <summary>Consoles reading an action (bit 0 the NES and Game Boy, 1 the Super NES, 2 the GBA, 3 the Mega Drive, 4 the PC
+    /// Engine): two actions on one key only clash when one console reads both.</summary>
     public static int ConsolesOf(NesButton b) => b switch
     {
         NesButton.A or NesButton.B => 1 | 4,
         NesButton.TurboA or NesButton.TurboB => 1,
-        NesButton.SnesA or NesButton.SnesB or NesButton.SnesX or NesButton.SnesY => 2 | 8,
-        NesButton.L or NesButton.R => 2 | 4 | 8,
-        _ => 15,
+        NesButton.SnesA or NesButton.SnesB => 2 | 8 | 16,
+        NesButton.SnesX or NesButton.SnesY => 2 | 8 | 16,
+        NesButton.L or NesButton.R => 2 | 4 | 8 | 16,
+        _ => 31,
     };
     public static string HotkeyName(Hotkey h) => h switch
     {
@@ -712,7 +725,7 @@ public sealed class InputResolver
     public int Resolve(int player, KeyReader? keys, ulong padElems, bool powerPad, ConsoleSystem system = ConsoleSystem.Nes)
     {
         int rows = ResolveRows(player, keys, padElems, powerPad, system), r = 0;
-        var map = system switch { ConsoleSystem.SuperNes => SnesBits, ConsoleSystem.GameBoyAdvance => GbaBits, ConsoleSystem.MegaDrive => MdBits, _ when Platforms.IsPlugin(system) => PluginBits, _ => NesBits };
+        var map = system switch { ConsoleSystem.SuperNes => SnesBits, ConsoleSystem.GameBoyAdvance => GbaBits, ConsoleSystem.MegaDrive => MdBits, ConsoleSystem.PcEngine => PceBits, _ when Platforms.IsPlugin(system) => PluginBits, _ => NesBits };
         for (int b = 0; b < map.Length; b++) if ((rows >> b & 1) != 0) r |= map[b];
         return r;
     }
@@ -722,12 +735,14 @@ public sealed class InputResolver
     static readonly int[] SnesBits = [1 << 4, 1 << 5, 1 << 6, 1 << 7, 0, 0, 1 << 2, 1 << 3, 0, 0, 1 << 8, 1 << 0, 1 << 9, 1 << 1, 1 << 10, 1 << 11];
     // the Mega Drive pad's bits (MdCore.Md.Button*: Up Down Left Right A B C Start X Y Z Mode)
     static readonly int[] MdBits = [1, 2, 4, 8, 0, 0, 0x800, 0x80, 0, 0, 0x40, 0x20, 0x200, 0x10, 0x100, 0x400];
+    // the PC Engine pad's bits (PceCore.Pce.Button*: Up Down Left Right I II Select Run III IV V VI) by NesButton
+    static readonly int[] PceBits = [1, 2, 4, 8, 0, 0, 0x40, 0x80, 0, 0, 0x10, 0x20, 0x200, 0x100, 0x400, 0x800];
     // plugin platforms: the standard controller's bits (bit n = StandardButton n + 1: Up Down Left Right A B X Y L R Select Start),
     // put on the plugin's own buttons by EmulatorHost.PluginFrame; NES A / B and the diamond's A / B are the same roles
     static readonly int[] PluginBits = [1, 2, 4, 8, 0x10, 0x20, 0x400, 0x800, 0, 0, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200];
     // the rows each console reads, as masks (bit n = NesButton n): resolving allocates nothing
     static readonly int NesUse = RowMask(ConsoleSystem.Nes), SnesUse = RowMask(ConsoleSystem.SuperNes), GbaUse = RowMask(ConsoleSystem.GameBoyAdvance),
-        MdUse = RowMask(ConsoleSystem.MegaDrive);
+        MdUse = RowMask(ConsoleSystem.MegaDrive), PceUse = RowMask(ConsoleSystem.PcEngine);
     static int RowMask(ConsoleSystem system)
     {
         int m = 0;
@@ -742,7 +757,7 @@ public sealed class InputResolver
         int r = 0, nb = _buttons;
         int use = system switch
         {
-            ConsoleSystem.SuperNes => SnesUse, ConsoleSystem.GameBoyAdvance => GbaUse, ConsoleSystem.MegaDrive => MdUse,
+            ConsoleSystem.SuperNes => SnesUse, ConsoleSystem.GameBoyAdvance => GbaUse, ConsoleSystem.MegaDrive => MdUse, ConsoleSystem.PcEngine => PceUse,
             _ when Platforms.IsPlugin(system) && Platforms.Find(system) is { } p => p.FourFaceButtons ? SnesUse : GbaUse,
             _ => NesUse,
         };
@@ -776,6 +791,7 @@ public sealed class InputResolver
         if (system == ConsoleSystem.SuperNes) return CleanPair(CleanPair(b, 1 << 4, 1 << 5), 1 << 6, 1 << 7) & 0xFFF;
         if (system == ConsoleSystem.GameBoyAdvance) return CleanPair(CleanPair(b, 1 << 6, 1 << 7), 1 << 4, 1 << 5) & 0x3FF;
         if (system == ConsoleSystem.MegaDrive) return CleanPair(CleanPair(b, 1, 2), 4, 8) & 0xFFF;
+        if (system == ConsoleSystem.PcEngine) return CleanPair(CleanPair(b, 1, 2), 4, 8) & 0x3FFF;
         if (Platforms.IsPlugin(system)) return CleanPair(CleanPair(b, 1, 2), 4, 8) & 0xFFF; // the standard controller's bits
         return Clean(b);
     }

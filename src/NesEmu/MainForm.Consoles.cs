@@ -186,6 +186,60 @@ public sealed partial class MainForm
         else if (Host.ApplyConsoleSettings()) UpdateSystemUi();
     }
 
+    /// <summary>Emulation &gt; PC Engine / TurboGrafx-16: the console (its region bit), the multitap and six-button pads (a change
+    /// re-inserts a running game).</summary>
+    ToolStripMenuItem BuildPcEngineMenu()
+    {
+        ApplyPcEngineSettings();
+        var menu = new ToolStripMenuItem("&PC Engine / TurboGrafx-16");
+        var region = new ToolStripMenuItem("&Console")
+        {
+            ToolTipText = "Which console the game finds itself on. Auto = a \"(Japan)\" game on a PC Engine, others on a TurboGrafx-16\n"
+                + "(a few games refuse the other one). Changing it power-cycles a running game.",
+        };
+        var items = new List<(string Key, ToolStripMenuItem Item)>();
+        foreach (var (key, name) in new[] { ("auto", "&Auto (by the game)"), ("pce", "&PC Engine (Japan)"), ("tg16", "&TurboGrafx-16 (USA)") })
+        {
+            var k = key;
+            var it = new ToolStripMenuItem(name, null, (_, _) => { _settings.PceRegion = k; PcEngineSettingChanged(); });
+            items.Add((k, it));
+            region.DropDownItems.Add(it);
+        }
+        menu.DropDownItems.Add(region);
+        var tap = new ToolStripMenuItem("&Multitap (5 players)", null, (_, _) => { _settings.PceMultitap = !_settings.PceMultitap; PcEngineSettingChanged(); })
+        {
+            ToolTipText = "A TurboTap / MultiTap with five pads (players 2-5 answer only with it). Changing it power-cycles a running game.",
+        };
+        var six = new ToolStripMenuItem("&Six-button pads", null, (_, _) => { _settings.PceSixButton = !_settings.PceSixButton; PcEngineSettingChanged(); })
+        {
+            ToolTipText = "Avenue Pad 6 pads (buttons III-VI, for the games that use them). Off: two-button pads, which every game reads.\n"
+                + "Changing it power-cycles a running game.",
+        };
+        menu.DropDownItems.Add(tap);
+        menu.DropDownItems.Add(six);
+        menu.DropDownOpening += (_, _) =>
+        {
+            foreach (var (k, it) in items) it.Checked = _settings.PceRegion == k;
+            tap.Checked = _settings.PceMultitap;
+            six.Checked = _settings.PceSixButton;
+        };
+        return menu;
+    }
+
+    void ApplyPcEngineSettings()
+    {
+        Host.PceTurboGrafxSetting = _settings.PceRegion switch { "pce" => false, "tg16" => true, _ => null };
+        Host.PceMultitapSetting = _settings.PceMultitap;
+        Host.PceSixButtonSetting = _settings.PceSixButton;
+    }
+
+    void PcEngineSettingChanged()
+    {
+        ApplyPcEngineSettings();
+        _settings.Save();
+        if (Host.PceActive && Host.ApplyConsoleSettings()) UpdateSystemUi();
+    }
+
     /// <summary>Emulation &gt; Game Boy Advance: which BIOS runs the games (the built-in one, or the user's gba_bios.bin).</summary>
     ToolStripMenuItem BuildGbaMenu()
     {

@@ -101,7 +101,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         // Emulate straight at the device's native output rate: no resampling in the mixer, which is what keeps an
         // AudioTrack on the FAST (low-latency) path.
         (Nes.Apu.SampleRate, _burst) = NativeAudioConfig();
-        Gb.SampleRate = Snes.SampleRate = Gba.SampleRate = Sms.SampleRate = Md.SampleRate = Nes.Apu.SampleRate;
+        Gb.SampleRate = Snes.SampleRate = Gba.SampleRate = Sms.SampleRate = Md.SampleRate = Pce.SampleRate = Nes.Apu.SampleRate;
         _speedAudio = new SpeedAudio(Nes.Apu.SampleRate) { PitchCorrect = _pitchCorrect };
         InitMovies();
         _thread = new Thread(Loop) { IsBackground = true, Name = "Emulation" };
@@ -481,6 +481,13 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     PortInput FillSampler()
     {
         var s = Sampler;
+        s.WidePads = PceActive;
+        if (PceActive)
+        {
+            // the PC Engine's 16-bit pads, players 1-4 (InputSampler.WidePads; ForCore)
+            s.Pad1 = _input.Combined; s.Pad2 = _input.Pad2; s.Pad3 = _input.Pad3; s.Pad4 = _input.Pad4;
+            return s.Sample();
+        }
         if (_core.System is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X)
         {
             // the core's own frame bytes (ForCore): Super NES and Mega Drive pads 1-2 in bytes 0-1 / 2-3, the GBA's pad in bytes 0-1

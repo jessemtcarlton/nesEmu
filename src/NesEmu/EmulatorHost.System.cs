@@ -4,6 +4,7 @@ using MdCore;
 using NesCore;
 using NesCore.Display;
 using NesCore.Systems;
+using PceCore;
 using SmsCore;
 using SnesCore;
 
@@ -25,6 +26,8 @@ public sealed partial class EmulatorHost
     public readonly Sms Sms = new();
     /// <summary>The Mega Drive / Genesis core.</summary>
     public readonly Md Md = new();
+    /// <summary>The PC Engine / TurboGrafx-16 / SuperGrafx core.</summary>
+    public readonly Pce Pce = new();
     /// <summary>The core of the loaded game (<see cref="Nes"/> until another console's game is opened). Written under EmuLock.</summary>
     volatile IConsoleCore _core;
     /// <summary>Reused run-ahead snapshot for cores other than the NES (which keeps its own).</summary>
@@ -58,6 +61,10 @@ public sealed partial class EmulatorHost
     /// <summary>Mega Drive sound (applies at once; changes only the sound, not the game): the Model 1 output low-pass and the
     /// YM2612's DAC "ladder effect".</summary>
     public volatile bool MdLowPassSetting = true, MdLadderSetting = true;
+    /// <summary>PC Engine settings for the next game (Emulation settings): the console's region (null = by the game's name, true =
+    /// TurboGrafx-16, false = PC Engine), the multitap (five pads) and six-button pads (Avenue Pad 6) for every player.</summary>
+    public bool? PceTurboGrafxSetting;
+    public bool PceMultitapSetting = true, PceSixButtonSetting;
 
     /// <summary>The running core.</summary>
     public IConsoleCore Core => _core;
@@ -75,6 +82,8 @@ public sealed partial class EmulatorHost
     public bool SmsActive => ReferenceEquals(_core, Sms);
     /// <summary>A Mega Drive or 32X game is running (the 32X is the Mega Drive core with its add-on).</summary>
     public bool MdActive => ReferenceEquals(_core, Md);
+    /// <summary>A PC Engine or SuperGrafx game is running.</summary>
+    public bool PceActive => ReferenceEquals(_core, Pce);
     /// <summary>The running console.</summary>
     public ConsoleSystem RunningSystem => _core.System;
     /// <summary>The running game's ROM image as loaded (what RetroAchievements hashes), or null.</summary>
@@ -87,7 +96,7 @@ public sealed partial class EmulatorHost
         {
             if (NesActive) return (Ppu.Width, Ppu.Height);
             var c = _core;
-            if (c.System != ConsoleSystem.SuperNes && !RomFiles.IsMegaDriveFamily(c.System) && !(c is PluginConsoleCore && (c.FrameWidth > Ppu.Width || c.FrameHeight > Ppu.Height)))
+            if (c.System != ConsoleSystem.SuperNes && !RomFiles.HasWidePicture(c.System) && !(c is PluginConsoleCore && (c.FrameWidth > Ppu.Width || c.FrameHeight > Ppu.Height)))
                 return (c.FrameWidth, c.FrameHeight);
             int h = c.FrameHeight;
             return (Ppu.Width, h > Ppu.Height ? h / 2 : h);
@@ -138,7 +147,7 @@ public sealed partial class EmulatorHost
             else HdValid = false;
             return;
         }
-        if (RomFiles.IsMegaDriveFamily(c.System) || (c is PluginConsoleCore && (w > Ppu.Width || h > Ppu.Height))) // and a 320-wide one as the Mega Drive's
+        if (RomFiles.HasWidePicture(c.System) || (c is PluginConsoleCore && (w > Ppu.Width || h > Ppu.Height))) // and a 320-wide one as the Mega Drive's
         {
             // the front holds the picture at 256 wide (filters, thumbnails, recordings); a 320-wide or double-resolution one is
             // shown sharp through the HD path at its own resolution (320 texels across 256 front pixels)
@@ -173,6 +182,7 @@ public sealed partial class EmulatorHost
             AddTilt(ref frame); // MBC7: the accelerometer travels in bytes 1-4 (EmulatorHost.Sensors.cs)
             return PortInput.FromFrame(frame);
         }
+        if (PceActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Turbo = q.Turbo, TurboPeriod = q.TurboPeriod, ZapperX = q.ZapperX, ZapperY = q.ZapperY, Paddle = q.Paddle, PowerPad = (byte)q.PowerPad, Flags = (byte)(q.Flags & (PortInput.FlagReset | PortInput.FlagPower)) };
         if (SnesActive || MdActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags };
         if (_core is PluginConsoleCore pc) return PluginFrame(pc.Platform, q);
         if (SmsActive)
@@ -230,6 +240,10 @@ public sealed partial class EmulatorHost
             case ConsoleSystem.Sega32X:
                 InstallMd(file.Image, Path.GetFileName(path), path, patchPath, null, file.PatchStatus);
                 break;
+            case ConsoleSystem.PcEngine:
+            case ConsoleSystem.SuperGrafx:
+                InstallPce(file.Image, system == ConsoleSystem.SuperGrafx, Path.GetFileName(path), path, patchPath, null, file.PatchStatus);
+                break;
             default:
                 var model = GbModelSetting;
                 InstallGameBoy(file.Image, model, GbBootRomFor(model, GbCartridgeHeader.Parse(file.Image).SupportsCgb), path, patchPath, null, file.PatchStatus);
@@ -272,6 +286,23 @@ public sealed partial class EmulatorHost
             Md.MarsBiosOverride = null; // the 32X's boot ROMs by the BIOS setting (MarsBiosFile.Mode)
             Md.Load(image, regionName);
             Md.SixButton[0] = Md.SixButton[1] = six;
+        }, image, path, patchPath, ephemeralName, patchStatus);
+    }
+
+    /// <summary>Starts a PC Engine or SuperGrafx HuCard. <paramref name="regionName"/>: the file name whose tags pick the console
+    /// (a "(Japan)" game on a PC Engine, others on a TurboGrafx-16). The image is kept without its copier header and in plain bit
+    /// order (<see cref="PceCartridge.Normalize"/>): what RetroAchievements hashes.</summary>
+    void InstallPce(byte[] image, bool superGrafx, string? regionName, string? path, string? patchPath, string? ephemeralName, string? patchStatus)
+    {
+        bool? tg = PceTurboGrafxSetting;
+        bool tap = PceMultitapSetting, six = PceSixButtonSetting;
+        image = PceCartridge.Normalize(image);
+        InstallCartCore(Pce, () =>
+        {
+            Pce.TurboGrafxOverride = tg;
+            Pce.Load(image, superGrafx, regionName);
+            Pce.Multitap = tap;
+            Array.Fill(Pce.SixButton, six);
         }, image, path, patchPath, ephemeralName, patchStatus);
     }
 

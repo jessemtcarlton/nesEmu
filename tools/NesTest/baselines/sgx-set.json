@@ -1,0 +1,45 @@
+{
+  "comment": "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame; Mega Drive and 32X: 68000 RAM and the ARGB picture, the 32X's layer included; PC Engine and SuperGrafx: the work RAM (8 KB, 32 KB on the SuperGrafx) and the ARGB picture), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+  "frames": [
+    600,
+    1800,
+    3000
+  ],
+  "roms": {
+    "set:NEC - PC Engine SuperGrafx/1941 - Counter Attack (Japan).zip": {
+      "system": "SGX",
+      "crc": "8c4588e2",
+      "600": "c59574a4:acb3e171",
+      "1800": "44d59910:a901d2ed",
+      "3000": "10d2c5d1:31c2f4b0"
+    },
+    "set:NEC - PC Engine SuperGrafx/Aldynes - The Misson Code for Rage Crisis (Japan).zip": {
+      "system": "SGX",
+      "crc": "4c2126b0",
+      "600": "f89edcfe:e67d5dc5",
+      "1800": "8795eeaf:e67d5dc5",
+      "3000": "6a8b0494:91a8eb5c"
+    },
+    "set:NEC - PC Engine SuperGrafx/Battle Ace (Japan).zip": {
+      "system": "SGX",
+      "crc": "3b13af61",
+      "600": "37172618:89e4d020",
+      "1800": "2b4cf713:69b49a76",
+      "3000": "26b713b6:3ab5c197"
+    },
+    "set:NEC - PC Engine SuperGrafx/Daimakaimura (Japan).zip": {
+      "system": "SGX",
+      "crc": "b486a8ed",
+      "600": "ffefd8e3:b800807e",
+      "1800": "95948d86:91515221",
+      "3000": "78098f95:e8efeece"
+    },
+    "set:NEC - PC Engine SuperGrafx/Madou King Granzort (Japan).zip": {
+      "system": "SGX",
+      "crc": "1f041166",
+      "600": "cfff7870:e1f6d051",
+      "1800": "65b241bf:8f0fa572",
+      "3000": "b8f654ab:9c241ed1"
+    }
+  }
+}

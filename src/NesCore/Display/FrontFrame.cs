@@ -81,7 +81,7 @@ public static class FrontFrame
     }
 
     /// <summary>
-    /// A Mega Drive picture at the front's size: a 320-pixel line is narrowed to 256 (each front pixel the area-weighted mean of the
+    /// A Mega Drive or PC Engine picture at the front's size: a 320-pixel line (or the PC Engine's 342 / 512) is narrowed to 256 (each front pixel the area-weighted mean of the
     /// 1.25 source pixels it covers: the 320-pixel mode fills the same width of a TV as the 256-pixel one), a 256-pixel line is
     /// copied, and a double-resolution interlaced frame (448 / 480 lines) has each pair of lines averaged. Returns the height of the
     /// result (rows of 256 in <paramref name="dest"/>, edges repeated as in <see cref="Copy"/>).
@@ -100,17 +100,18 @@ public static class FrontFrame
             var d = dest.Slice(y * Stride, Stride);
             for (int x = 0; x < Stride; x++)
             {
-                // front pixel x covers source [1.25x, 1.25x + 1.25): in quarters, 5 quarters starting at 5x
-                int q0 = 5 * x, end = q0 + 5;
+                // front pixel x covers source [x * w / 256, (x + 1) * w / 256): in 256ths of a source pixel, w of them starting
+                // at x * w (320: 1.25 source pixels; the PC Engine's 342 and 512 likewise)
+                int q0 = width * x, end = q0 + width;
                 int r = 0, g = 0, b = 0;
                 for (int q = q0; q < end;)
                 {
-                    int sx = q >> 2, take = Math.Min(end, (sx + 1) * 4) - q;
+                    int sx = q >> 8, take = Math.Min(end, (sx + 1) * 256) - q;
                     uint v = hy ? Avg(r0[sx], r1[sx]) : r0[sx];
                     r += (int)(v >> 16 & 0xFF) * take; g += (int)(v >> 8 & 0xFF) * take; b += (int)(v & 0xFF) * take;
                     q += take;
                 }
-                d[x] = 0xFF000000u | (uint)(r / 5) << 16 | (uint)(g / 5) << 8 | (uint)(b / 5);
+                d[x] = 0xFF000000u | (uint)(r / width) << 16 | (uint)(g / width) << 8 | (uint)(b / width);
             }
         }
         if (h < Ppu.Height) dest.Slice((h - 1) * Stride, Stride).CopyTo(dest.Slice(h * Stride));

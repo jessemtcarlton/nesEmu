@@ -62,6 +62,8 @@ public static class Platforms
             B(ConsoleSystem.GameGear, "gg", "Sega - Game Gear"),
             B(ConsoleSystem.MegaDrive, "md", "Sega - Mega Drive - Genesis"),
             B(ConsoleSystem.Sega32X, "32x", "Sega - 32X"),
+            B(ConsoleSystem.PcEngine, "pce", "NEC - PC Engine - TurboGrafx-16"),
+            B(ConsoleSystem.SuperGrafx, "sgx", "NEC - PC Engine SuperGrafx"),
         ];
     }
 

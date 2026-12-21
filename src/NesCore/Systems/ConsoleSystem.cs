@@ -25,6 +25,13 @@ public enum ConsoleSystem : byte
     MegaDrive = 11,
     /// <summary>The 32X add-on on a Mega Drive / Genesis (a 32X cartridge; the Mega Drive core with its SH-2s).</summary>
     Sega32X = 12,
+    // 13-19 are left to the branches adding the Commodore, Atari and other consoles
+    /// <summary>PC Engine / TurboGrafx-16 (HuCards).</summary>
+    PcEngine = 20,
+    /// <summary>SuperGrafx (its own HuCards; the PC Engine core with the second VDC).</summary>
+    SuperGrafx = 21,
+    /// <summary>PC Engine CD-ROM² / TurboGrafx-CD (the PC Engine core with the CD unit and a System Card).</summary>
+    PcEngineCd = 22,
     /// <summary>Headless test cores (NesTest coretest). Never seen by a user.</summary>
     Test = 255,
 }

@@ -41,7 +41,7 @@ public sealed class ControllersForm : Form
     // buttons tab
     readonly ComboBox _player = Combo(64, 10, 110);
     readonly Label _kbInfo = new() { Left = 190, Top = 13, Width = 590, Height = 18 };
-    const int ShownRows = 12; // the most actions one console reads (the Super NES)
+    const int ShownRows = 12; // the most actions one console reads (the Super NES, the Mega Drive and PC Engine six-button pads)
     readonly ComboBox _console = Combo(304, 10, 190);
     readonly Button[,] _bindBtn = new Button[ShownRows, 4];
     readonly Label[] _lights = new Label[ShownRows];
@@ -49,7 +49,7 @@ public sealed class ControllersForm : Form
     static readonly (ConsoleSystem System, string Name)[] Consoles =
         [(ConsoleSystem.Nes, "NES and Game Boy"), (ConsoleSystem.SuperNes, "Super NES"), (ConsoleSystem.GameBoyAdvance, "Game Boy Advance"),
          (ConsoleSystem.MasterSystem, "Master System (NES buttons)"), (ConsoleSystem.GameGear, "Game Gear (NES buttons)"),
-         (ConsoleSystem.MegaDrive, "Mega Drive / Genesis")];
+         (ConsoleSystem.MegaDrive, "Mega Drive / Genesis"), (ConsoleSystem.PcEngine, "PC Engine / TurboGrafx-16")];
     /// <summary>The console whose buttons the Buttons tab shows.</summary>
     ConsoleSystem ShownConsole => Consoles[Math.Max(0, _console.SelectedIndex)].System;
     /// <summary>The action shown in a row of the Buttons tab (-1: the row is not used by the console shown).</summary>

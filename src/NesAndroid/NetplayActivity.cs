@@ -137,7 +137,7 @@ public class NetplayActivity : Activity
         _delayBtn.Visibility = _modeBtn.Visibility = _playersBtn.Visibility = _host ? ViewStates.Visible : ViewStates.Gone;
         _delayBtn.Text = "Input delay: " + (_delay < 0 ? "auto (from ping)" : _delay + " frame" + (_delay != 1 ? "s" : ""));
         _modeBtn.Text = "Netcode: " + _mode switch { 0 => $"rollback (up to {NetplaySession.DefaultMaxRollback} frames)", 1 => $"deep rollback (up to {NetplaySession.MaxRollbackLimit} frames, fast devices)", _ => "delay-based lockstep" };
-        _playersBtn.Text = "Players: " + _players + (_players > 2 ? " (game must support Four Score)" : "");
+        _playersBtn.Text = "Players: " + _players + (_players > 4 ? " (PC Engine multitap)" : _players > 2 ? " (game must support Four Score / multitap)" : "");
         // session speed: chosen before hosting, and changed live by the host while connected; a guest sees the host's
         _speedBtn.Visibility = _host || connected ? ViewStates.Visible : ViewStates.Gone;
         _speedBtn.Enabled = !connected || np!.Role == NetplayRole.Host;

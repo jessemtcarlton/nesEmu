@@ -109,6 +109,13 @@ public sealed class Input
             ulong m = 0;
             foreach (int i in _assign[p]) if (i < devs.Length) m |= _masks[i];
             int v = r.Resolve(p, keys, m, powerPad, system);
+            if (system == ConsoleSystem.PcEngine)
+            {
+                // the PC Engine's 16-bit pads (InputSampler.WidePads: players 1-4 in frame bytes 0-7; EmulatorHost.ForCore)
+                int c = InputResolver.Clean(v, system);
+                switch (p) { case 0: s.Pad1 = c; break; case 1: s.Pad2 = c; break; case 2: s.Pad3 = c; break; default: s.Pad4 = c; break; }
+                continue;
+            }
             if (system is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive || Platforms.IsPlugin(system))
             {
                 // the core's own frame bytes (EmulatorHost.ForCore): Super NES and Mega Drive pads 1-2 in bytes 0-1 / 2-3 (a plugin
@@ -126,6 +133,8 @@ public sealed class Input
             if ((v & InputResolver.TurboABit) != 0) turbo |= PortInput.TurboA << (2 * p);
             if ((v & InputResolver.TurboBBit) != 0) turbo |= PortInput.TurboB << (2 * p);
         }
+        s.WidePads = system == ConsoleSystem.PcEngine;
+        if (s.WidePads) return;
         s.Turbo = turbo;
         s.Mic = r.Held(Hotkey.Microphone, keys, _anyPads, powerPad);
         int pad = 0;

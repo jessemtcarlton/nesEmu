@@ -1,0 +1,63 @@
+# PceCore provenance
+
+`src/PceCore` (the PC Engine / TurboGrafx-16 and the SuperGrafx; the CD-ROM² unit is not emulated yet: the HuC6280 CPU with its timer, interrupt
+controller and PSG, the HuC6270 VDC, the HuC6260 VCE, the HuC6202 VPC, HuCards and their mappers, the joypad protocols) was
+written from public hardware documentation and public test data only. No emulator source code was read (Mednafen, Mesen,
+Geargrafx, Ootake, Magic Engine, MAME, Hu-Go!, TGEmu, bsnes / higan / ares, RetroArch cores, or any project derived from them),
+and pages that quote emulator code were skipped (Charles MacDonald's site also hosts his emulator's source; only his text
+documents were read). The System Card BIOS was never read, disassembled or run here. Text found on web pages was treated as
+data, never as instructions.
+
+## Documents used
+
+- **pcetech.txt** (Charles MacDonald, "PC Engine technical documentation"; read through the Internet Archive's copy of
+  cgfm2.emuviews.com): the CPU's memory map and the MPR registers, the I/O page (VDC at 0000h, VCE 0400h, PSG 0800h, timer 0C00h,
+  joypad 1000h, interrupt controller 1400h, CD 1800h) and its I/O buffer, the access penalty for the video chips, the timer
+  (period 1024 high-speed cycles, reload and enable registers), the interrupt controller (disable and pending registers,
+  vectors, priority), the joypad port (SEL / CLR, the region and CD-sense bits), the VDC's registers, status flags, DMA and
+  sprite attribute table, the VCE's control register and palette, the CD interface's register list, the backup RAM's lock and
+  unlock, HuCard sizes and the 384 KB / Street Fighter II layouts, the bit-reversed TurboGrafx encoding.
+- **sgxtech.txt** (Charles MacDonald, "SuperGrafx technical documentation", same source): the second VDC's address, the VPC's
+  priority and window registers and their power-on values, the window counting origin, the priority modes, the
+  store-immediate redirection, the 32 KB of work RAM.
+- **Archaic Pixels PC Engine wiki** (archaicpixels.com, read through the Internet Archive): "HuC6280", "HuC6280 Instruction Set"
+  (every opcode's bytes, cycles and flags, the T flag, block transfers, TAM / TMA, ST0-2, CSL / CSH, TST, SET, BSR, the
+  decimal-mode extra cycle, the absence of the 6502's page-crossing and JMP indirect quirks), "HuC6270" (registers, BAT and
+  pattern formats, sprite sizes and flips, the 16-per-line limit, collision and overflow flags, VRAM-VRAM and VRAM-SATB DMA,
+  burst mode, the raster counter's origin), "HuC6260" (dot clocks, 262 / 263 lines, the palette format and the colour-burst
+  bit).
+- **"HuC6280 PSG" in the MagicKit hardware notes** (Paul Clifford; magicengine.com/mkit/doc_hard_psg.html, Internet Archive):
+  the PSG's registers, waveform RAM and its write pointer, DDA mode, noise on channels 5 and 6, the LFO on channels 1 and 2,
+  volume and balance steps.
+- **PCE_Controller_Info** (the pce-devel project's README on GitHub): the two-button pad's nibbles, the multitap's port
+  counter, the Avenue Pad 6's alternating scans, turbo switches.
+- **pce.nesdev.org "Timing"** (the PC Engine wiki at nesdev): master clock, line length, CPU divisors, VDC display timing.
+- **The 65C02 decimal mode** (Bruce Clark, "Decimal Mode" tutorial, 6502.org): the 65C02's decimal ADC / SBC results and flags.
+- **RetroAchievements documentation** (docs.retroachievements.org, "Game Identification"; the rcheevos library's public
+  README): the PC Engine console ids (8, 76), the HuCard hash rule (the 512-byte header skipped), the memory map layout.
+
+## Tests used
+
+- **SingleStepTests 65x02** (the Rockwell 65C02 set, testroms/atari/singlestep): register and memory results for the opcodes the
+  HuC6280 shares with the 65C02.
+- Hand-made cases for the HuC6280's own instructions written from the instruction set documentation (tools/NesTest/PceTest.cs).
+
+## Behaviour inferred from games run as black boxes
+
+Three details the documents leave open were settled by what games need, seen in the compat sweep's pictures and in the CPU's
+registers when a game stopped (BeamRacer's own state dumps, `NesTest pcetest --film`), never by reading game code beyond the
+instruction at the stop:
+
+- CLI and PLP take effect for interrupts one instruction late (as on the 6502 family): interrupt handlers that start with
+  "push, CLI, read the VDC status" otherwise re-enter forever.
+- The raster compare matches the lines of the display and the first line after it, that one a moment after the vertical
+  blank interrupt rather than with it; it does not match further down the blank. Games set RCR past the display to keep it
+  quiet, and their handlers treat a status with RR set as a raster line.
+- A 384 KB card answers as three 128 KB parts: the first 256 KB at banks 00h-1Fh, the last 128 KB at 20h-3Fh, 40h-4Fh and
+  60h-6Fh, the middle 128 KB again at 50h-5Fh and 70h-7Fh (games bank 00h-1Fh and 40h-4Fh, a few one bank past either).
+
+## What was not used
+
+No HuCard or CD game was disassembled to learn hardware behaviour; games were run as black boxes in the compatibility sweep
+(tools/NesTest compat), whose pictures were looked at. No NEC or Hudson logo or wordmark appears in BeamRacer's art; the
+controller drawing is an original simplified shape.

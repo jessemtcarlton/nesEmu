@@ -119,6 +119,26 @@ or 2304-byte Game Boy Color boot ROM can be picked there instead; none is includ
 Game Boy games use player 1's pad bindings (Android: the same touch layout). The desktop selftest's Game Boy pass opens
 `testroms/gb/acid2/dmg-acid2.gb` (or `--gbrom <file>`) and compares the picture with the test's reference image.
 
+## PC Engine / TurboGrafx-16 and SuperGrafx
+`.pce` and `.sgx` HuCards (and zips holding one; a 512-byte copier header and the TurboGrafx-16's bit-reversed dumps are undone
+on load) open like the other consoles' games. The core is `src/PceCore` (`Pce`, clean room, see `docs/cleanroom/PCENGINE.md`):
+the HuC6280 CPU (its own class: the 65C02 instructions plus block transfers, the MPR banking, the T flag, the timer, the
+interrupt controller, both speeds, the video chips' extra cycle), the HuC6270 VDC (background, 64 sprites with the 16-per-line
+limit and its flag, sprite 0 collision, VRAM and SATB DMA, raster and vertical blanking interrupts, burst mode), the HuC6260 VCE
+(512 colours, the 5.37 / 7.16 / 10.74 MHz dot clocks: 256, 342 and 512 dots fill the same screen width, shown at 256 front pixels
+with the sharp picture through the HD path), the PSG (six wave channels, noise on 5 and 6, the LFO, DDA, stereo balance) and the
+SuperGrafx's second VDC, its priority mixer (HuC6202) and 32 KB of RAM. Cards: plain (with the 384 KB layout), Street Fighter II's
+mapper, Populous's RAM; 2 KB of backup RAM (the Tennokoe Bank / CD unit's) is saved as the battery save once a game writes it.
+
+**Pads**: two-button pads with the turbo switches, or six-button pads (Avenue Pad 6), and the multitap with five pads (desktop
+Emulation > PC Engine / TurboGrafx-16; Android Menu > PC Engine). The console is a PC Engine for "(Japan)" games and a
+TurboGrafx-16 for the rest (the region bit some games check), or as chosen there. Bindings: I and II on the NES pad's A and B, Run
+on Start, Select, Turbo I / II on the turbo rows, III / IV on the Super NES's Y / X and V / VI on L / R. Netplay takes up to five
+players (protocol 20). RetroAchievements: console 8 (HuCards), hash = MD5 of the card without a copier header. The CD-ROM² unit
+is not emulated yet. `NesTest pcetest` runs the CPU against the SingleStepTests 65C02 set where the HuC6280 behaves the same,
+hand-made cases for its own instructions, cartridge / joypad / state checks and a few cards from the sets; `NesTest compat` sweeps
+the sets; the desktop selftest's PC Engine pass runs BeamRacer's own test card (`PceCore.PceTestCard`).
+
 ## Save states
 `Nes.SaveState()` / `Nes.LoadState(byte[])` (`src/NesCore/SaveState.cs`) use a reflection walker over every instance field of NesCore objects (incl. private and base-class fields, structs, arrays; cycles/back-references handled), so new chip/mapper fields are saved automatically. Mark caches or buffers that must not be saved with `[NonState]` (ROM arrays and the APU audio ring already are; unsupported field types such as `List<T>` throw rather than being silently skipped). Header = magic, version, ROM CRC32 and a field-layout hash; the payload is Brotli-compressed. **States survive emulator updates** (`src/NesCore/StateFormat.cs`): the payload starts with the field layout of the build that wrote it, and loading matches fields by name - unknown fields are skipped, fields the state lacks keep their power-on value, changed number types are converted, and a state that cannot be loaded leaves the running game unchanged. When you rename a serialized field or class, put `[FormerName("old name")]` on it; when a field's *meaning* changes, give it a new name. Version 1 states (builds up to 2026-12-15, no layout inside) load through `Resources/state-layouts-v1.txt.gz`, the layouts of those builds recovered from the git history. `NesTest statecompat` covers this, with fixtures written by old builds. Check determinism with `dotnet run --project tools/NesTest -c Release -- statetest <rom>...` (save, replay, load, replay, compare hashes and final state); `ziptest <rom>` checks zip loading.
 

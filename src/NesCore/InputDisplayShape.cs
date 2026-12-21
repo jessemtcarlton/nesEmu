@@ -27,7 +27,7 @@ public enum PadPartKind : byte { Case, Capsule, Screen, Cross }
 /// <summary>
 /// A simple, original vector drawing of one controller for the input display, per system: the NES pad (a rectangle), the Super NES
 /// pad (a capsule with four coloured face buttons and two shoulders), the Game Boy's button cluster, the Game Boy Advance
-/// (a wide capsule with shoulders), the Master System pad, the Game Gear and the Mega Drive six-button pad. Buttons are placed by name (<see cref="Slots"/>); a button of the layout that the drawing has no
+/// (a wide capsule with shoulders), the Master System pad, the Game Gear, the Mega Drive six-button pad and the PC Engine pad. Buttons are placed by name (<see cref="Slots"/>); a button of the layout that the drawing has no
 /// place for is drawn as a labelled pill under it, so any layout can be shown. No logos, no trademarks.
 /// </summary>
 public sealed class InputDisplayShape
@@ -61,7 +61,8 @@ public sealed class InputDisplayShape
         new("Left", PadSlotKind.Arm, cx - a * 1.5f, cy - a / 2, a, a), new("Right", PadSlotKind.Arm, cx + a / 2, cy - a / 2, a, a),
     ];
 
-    static PadSlot Face(string name, float cx, float cy, uint color = 0, float r = 5.5f) => new(name, PadSlotKind.Face, cx - r, cy - r, 2 * r, 2 * r, name, color);
+    static PadSlot Face(string name, float cx, float cy, uint color = 0, float r = 5.5f, string? label = null) =>
+        new(name, PadSlotKind.Face, cx - r, cy - r, 2 * r, 2 * r, label ?? name, color);
 
     /// <summary>The NES pad: d-pad, Select and Start, B and A.</summary>
     public static readonly InputDisplayShape Nes = new("NES", 72, 26,
@@ -116,6 +117,17 @@ public sealed class InputDisplayShape
          Face("A", 53, 34), Face("B", 65, 32.5f), Face("C", 77, 31)],
         34, 19);
 
+    /// <summary>The PC Engine pad (with the six-button pad's extra row): a flat rectangle with the d-pad, Select and Run in the
+    /// middle under the two turbo switches, III / II / I on the bottom row and IV / V / VI above them (numbered 1-6 in the
+    /// circles: the roman numerals do not fit).</summary>
+    public static readonly InputDisplayShape PcEngine = new("PC Engine", 94, 38,
+        [new(PadPartKind.Case, 0, 0, 94, 38), new(PadPartKind.Cross, 13, 21, 6, 0)],
+        [.. DPad(13, 21, 6), new("Turbo II", PadSlotKind.Tab, 26, 12, 14, 9, "T2"), new("Turbo I", PadSlotKind.Tab, 42, 12, 14, 9, "T1"),
+         new("Select", PadSlotKind.Pill, 28, 28, 9, 4), new("Run", PadSlotKind.Pill, 43, 28, 9, 4),
+         Face("IV", 63, 12, 0, 5.4f, "4"), Face("V", 75, 12, 0, 5.4f, "5"), Face("VI", 87, 12, 0, 5.4f, "6"),
+         Face("III", 63, 28, 0, 5.4f, "3"), Face("II", 75, 28, 0, 5.4f, "2"), Face("I", 87, 28, 0, 5.4f, "1")],
+        27, 2);
+
     /// <summary>A drawing described elsewhere (a plugin platform's <c>ControllerDrawing</c>).</summary>
     public static InputDisplayShape Custom(string name, float width, float height, PadPart[] parts, PadSlot[] slots, float labelX = float.NaN, float labelY = float.NaN) =>
         new(name, Math.Clamp(width, 1, 400), Math.Clamp(height, 1, 400), parts, slots, labelX, labelY);
@@ -130,9 +142,10 @@ public sealed class InputDisplayShape
         ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem => MasterSystem,
         ConsoleSystem.GameGear => GameGear,
         ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X => MegaDrive,
+        ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd => PcEngine,
         _ => Platforms.Find(system)?.Drawing,
     };
 
     /// <summary>Every drawing (tests).</summary>
-    public static IReadOnlyList<InputDisplayShape> All => [Nes, SuperNes, GameBoy, GameBoyAdvance, MasterSystem, GameGear, MegaDrive];
+    public static IReadOnlyList<InputDisplayShape> All => [Nes, SuperNes, GameBoy, GameBoyAdvance, MasterSystem, GameGear, MegaDrive, PcEngine];
 }

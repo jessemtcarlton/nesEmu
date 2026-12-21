@@ -153,6 +153,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "mdshot" => MdTest.Shot(args),
     "mdbench" => MdTest.Bench(args),
     "smstest" => SmsTest.Run(args),
+    "pcetest" => PceTest.Run(args),
     "smsshot" => SmsTest.Shot(args),
     "consolebench" => ConsoleBench.Run(args),
     "snesrun" => SnesTest.Boot(args),

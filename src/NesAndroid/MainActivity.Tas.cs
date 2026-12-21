@@ -42,8 +42,8 @@ public partial class MainActivity
         int[] opacities = [100, 75, 50, 25];
         Choice("Input display opacity", Array.ConvertAll(opacities, v => v + "%"), () => Array.IndexOf(opacities, _host.InputDisplay.Options.Opacity),
             i => SetInputDisplay(_host.InputDisplay.Options with { Opacity = opacities[i] }));
-        int[] players = [1, 3, 0xF];
-        Choice("Input display players", ["Player 1", "Players 1-2", "All"], () => Array.IndexOf(players, _host.InputDisplay.Options.Players & 0xF),
+        int[] players = [1, 3, 0x1F];
+        Choice("Input display players", ["Player 1", "Players 1-2", "All"], () => Array.IndexOf(players, _host.InputDisplay.Options.Players & 0x1F),
             i => SetInputDisplay(_host.InputDisplay.Options with { Players = players[i] }));
         var pause = PanelButton("Pause", TogglePause, () => _host.IsLoaded);
         _panelRefresh.Add(() => pause.Text = _host.UserPaused ? "Resume" : "Pause");
