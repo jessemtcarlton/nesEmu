@@ -16,7 +16,7 @@
     { "name": "Cx4 (Mega Man X2, X3)", "status": "done" },
     { "name": "ST010 (F1 ROC II)", "status": "partial", "notes": "command 05 (computer cars) does nothing" },
     { "name": "Super FX, SA-1, S-DD1, SPC7110, DSP-3, DSP-4, ST011, ST018, OBC1, S-RTC, Super Game Boy", "status": "not supported", "notes": "refused with a message naming the chip" },
-    { "name": "Sufami Turbo, Satellaview", "status": "in progress", "notes": "branch nintendo-odd; refused on main" },
+    { "name": "Sufami Turbo (slot A and B), Satellaview (memory packs booted directly)", "status": "done", "notes": "clean-room BIOS replacements; Sufami Turbo 12/13 on the built-in BIOS, Satellaview 177/212" },
     { "name": "Multitap, mouse, Super Scope", "status": "not supported", "notes": "two standard pads" }
   ],
   "firmware": {

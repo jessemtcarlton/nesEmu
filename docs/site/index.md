@@ -22,10 +22,10 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 
 | | |
 |---|---|
-| Platforms | 6 done, 0 partial, 7 in progress, 4 queued |
-| Core and CPU projects | 8 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 151,522 in 728 files |
-| Test commands | 100 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Platforms | 8 done, 1 partial, 4 in progress, 4 queued |
+| Core and CPU projects | 11 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
+| Source lines (non-blank C# and assembly) | 164,546 in 811 files |
+| Test commands | 106 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 5,646 titles in 11 sets, 5,417 ok (95.9%) |
 
 ## Platforms
@@ -34,15 +34,15 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 
 | Platform | Status | Coverage | Firmware | Code lines | Known issues | Pages |
 |---|---|---|---|---|---|---|
-| [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1262 of 1392 ok, 123 flagged, 2026-12-19 | None for cartridges; FDS built-in, original optional | 13,250 | 10 | [core](cores/nes.md), [compat](compat/nes.md) |
+| [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1262 of 1392 ok, 123 flagged, 2026-12-19 | None for cartridges; FDS built-in, original optional | 13,272 | 10 | [core](cores/nes.md), [compat](compat/nes.md) |
 | [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy (No-Intro): 1047 of 1051 ok, 1 flagged, 2026-12-19<br>Game Boy Color (No-Intro): 916 of 928 ok, 4 flagged, 2026-12-19 | Built-in; original optional | 4,478 | 10 | [core](cores/gb.md), [compat](compat/gb.md) |
-| [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 263 of 300 ok, 25 flagged (sample 300 titles spread evenly over the set), 2026-12-19<br>Satellaview (branch nintendo-odd, not merged): 177 of 212 ok, 5 flagged, 2026-12-20 | Built-in; none needed | 4,974 | 13 | [core](cores/snes.md), [compat](compat/snes.md) |
+| [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 263 of 300 ok, 25 flagged (sample 300 titles spread evenly over the set), 2026-12-19<br>Satellaview (branch nintendo-odd, not merged): 177 of 212 ok, 5 flagged, 2026-12-20 | Built-in; none needed | 5,818 | 13 | [core](cores/snes.md), [compat](compat/snes.md) |
 | [Game Boy Advance](#game-boy-advance) | done | not yet swept | Built-in; original optional | 4,740 | 11 | [core](cores/gba.md), [compat](compat/gba.md) |
 | [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000 (No-Intro): 73 of 73 ok, 2026-12-20<br>Master System / Mark III (No-Intro): 347 of 348 ok, 2026-12-20<br>Game Gear (No-Intro): 353 of 354 ok, 2026-12-20 | None needed | 3,000 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
 | [Mega Drive / Genesis / 32X](#mega-drive--genesis--32x) | done | Mega Drive / Genesis (No-Intro): 923 of 932 ok, 6 flagged, 2026-12-20<br>32X (No-Intro): 34 of 34 ok, 2026-12-20 | None for the Mega Drive; built-in for the 32X, original optional | 7,229 | 8 | [core](cores/md.md), [compat](compat/md.md) |
-| [Virtual Boy](#virtual-boy) | in progress | Virtual Boy (branch nintendo-odd, not merged): 22 of 22 ok, 2026-12-20 | - | - | 0 | [compat](compat/vb.md) |
-| [Pokémon Mini](#pokémon-mini) | in progress | - | - | - | 0 | - |
-| [Game & Watch](#game--watch) | in progress | - | - | - | 0 | - |
+| [Virtual Boy](#virtual-boy) | done | Virtual Boy (branch nintendo-odd, not merged): 22 of 22 ok, 2026-12-20 | - | - | 0 | [compat](compat/vb.md) |
+| [Pokémon Mini](#pokémon-mini) | done | not yet swept | - | - | 0 | [compat](compat/pokemini.md) |
+| [Game & Watch](#game--watch) | partial | not yet swept | - | - | 0 | [compat](compat/gameandwatch.md) |
 | [PC Engine / TurboGrafx-16](#pc-engine--turbografx-16) | in progress | - | - | - | 0 | - |
 | [Commodore 64](#commodore-64) | in progress | - | - | - | 0 | - |
 | [Commodore VIC-20](#commodore-vic-20) | in progress | - | - | - | 0 | - |
@@ -108,7 +108,7 @@ Nintendo. Status: **done**. 65C816 counted in master clocks with per-address mem
 | Cx4 (Mega Man X2, X3) | done |  |
 | ST010 (F1 ROC II) | partial | command 05 (computer cars) does nothing |
 | Super FX, SA-1, S-DD1, SPC7110, DSP-3, DSP-4, ST011, ST018, OBC1, S-RTC, Super Game Boy | not supported | refused with a message naming the chip |
-| Sufami Turbo, Satellaview | in progress | branch nintendo-odd; refused on main |
+| Sufami Turbo (slot A and B), Satellaview (memory packs booted directly) | done | clean-room BIOS replacements; Sufami Turbo 12/13 on the built-in BIOS, Satellaview 177/212 |
 | Multitap, mouse, Super Scope | not supported | two standard pads |
 
 Firmware: The SPC700 boot program is replaced by an original 64-byte program; the DSP-1, DSP-2 and ST010 programs are replaced by computing each command; the Cx4 data ROM is rebuilt from formulas. Not needed and not loadable.
@@ -177,30 +177,34 @@ Firmware: The Mega Drive reports version 0 (no TMSS), so no licence screen and n
 
 ### Virtual Boy
 
-Nintendo. Status: **in progress** (branch `nintendo-odd`). Clean-room V810 CPU, VIP (video), VSU (sound), game pak and pad; in both apps with display modes, two-d-pad input, saves, netplay and achievements. Planned next: VR headsets and Google Cardboard (queued).
+Nintendo. Status: **done**. Clean-room V810 CPU, VIP (video), VSU (sound), game pak and pad; in both apps with anaglyph / left-eye / side-by-side / cross-eye views, two-d-pad input, saves, netplay and achievements. VR headsets and Google Cardboard are in progress.
 
 | Variant | Status | Notes |
 |---|---|---|
-| Virtual Boy | in progress | branch nintendo-odd |
-| Stereoscopic view in VR headsets / Google Cardboard | queued |  |
+| Virtual Boy | done |  |
+| Stereoscopic view in VR headsets / Google Cardboard | in progress | branch stereo-vr |
 
 [compatibility](compat/vb.md)
 
 ### Pokémon Mini
 
-Nintendo. Status: **in progress** (branch `nintendo-odd`). Clean-room S1C88 CPU, PRC, timers, sound, EEPROM and a built-in BIOS; in both apps with BIOS choice, rumble, shake and a small handheld frame.
+Nintendo. Status: **done**. Clean-room S1C88 CPU, PRC, timers, sound, EEPROM and a built-in BIOS; in both apps with BIOS choice, rumble, shake and a small handheld frame.
 
 | Variant | Status | Notes |
 |---|---|---|
-| Pokémon Mini | in progress | branch nintendo-odd |
+| Pokémon Mini | done |  |
+
+[compatibility](compat/pokemini.md)
 
 ### Game & Watch
 
-Nintendo. Status: **in progress** (branch `nintendo-odd`). Sharp SM510 / SM-5A MCUs from the data books and a generic LCD segment grid; in both apps with content and folder detection and pad mapping.
+Nintendo. Status: **partial**. Sharp SM510 / SM-5A MCUs from the data books, shown as a generic LCD segment grid (no per-game artwork); in both apps with content and folder detection and pad mapping.
 
 | Variant | Status | Notes |
 |---|---|---|
-| Game & Watch (SM510 / SM-5A) | in progress | branch nintendo-odd |
+| Game & Watch (SM510 / SM-5A) | partial |  |
+
+[compatibility](compat/gameandwatch.md)
 
 ### PC Engine / TurboGrafx-16
 
@@ -315,18 +319,21 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/BeamRacer.Sdk` | 42 | 788 |
 | `src/GbCore` | 34 | 4,478 |
 | `src/GbaCore` | 21 | 4,740 |
+| `src/GwCore` | 12 | 1,225 |
 | `src/M68kCore` | 6 | 1,651 |
 | `src/MdCore` | 23 | 4,332 |
-| `src/NesAndroid` | 78 | 15,254 |
-| `src/NesCore` | 227 | 45,108 |
-| `src/NesEmu` | 123 | 24,006 |
+| `src/NesAndroid` | 85 | 16,275 |
+| `src/NesCore` | 229 | 45,986 |
+| `src/NesEmu` | 132 | 25,281 |
+| `src/PmCore` | 23 | 2,495 |
 | `src/Sh2Core` | 5 | 1,246 |
 | `src/SmsCore` | 14 | 2,181 |
-| `src/SnesCore` | 19 | 4,974 |
+| `src/SnesCore` | 26 | 5,818 |
+| `src/VbCore` | 15 | 2,225 |
 | `src/Z80Core` | 5 | 819 |
 | `samples/SamplePlatform` | 5 | 584 |
-| `tools/NesTest` | 126 | 41,361 |
-| total | 728 | 151,522 |
+| `tools/NesTest` | 134 | 44,422 |
+| total | 811 | 164,546 |
 
 ## Compatibility statuses
 
