@@ -57,6 +57,9 @@ public sealed class GameLayout : FrameLayout
 
     public GameLayout(Context c) : base(c) { }
 
+    /// <summary>The game picture fills the whole screen, cutout and corners included (the Cardboard view, MainActivity.Cardboard.cs).</summary>
+    public static bool FullScreen;
+
     /// <summary>Keep the game picture (and the top-row buttons) clear of the camera cutout and the rounded screen corners.</summary>
     public static bool SafeZone = true;
     // raw insets from the window (px): display cutout safe insets and the top rounded-corner radius
@@ -75,6 +78,7 @@ public sealed class GameLayout : FrameLayout
     /// picture so it shows large with room left for the controls; landscape: full height).</summary>
     public static Android.Graphics.Rect GameArea(int w, int h)
     {
+        if (FullScreen) return new Android.Graphics.Rect(0, 0, w, h);
         var (top, left, right) = Insets(w, h);
         if (h <= w) return new Android.Graphics.Rect(left, 0, w - right, h);
         int ph = w * 3 / 4;
@@ -235,6 +239,7 @@ public partial class MainActivity : Activity
 
         _surface = new SurfaceView(this);
         _surface.Holder!.AddCallback(_host);
+        InitCardboard(); // MainActivity.Cardboard.cs
         _controls = new TouchControlsView(this, _input) { Sampler = _host.Sampler };
         _host.RewindEnabled = _controls.RewindVisible = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefRewind, true);
         _controls.Touched = () => { };

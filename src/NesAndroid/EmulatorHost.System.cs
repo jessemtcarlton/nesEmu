@@ -56,7 +56,7 @@ public sealed unsafe partial class EmulatorHost
     public bool? SmsPalSetting, SmsJapanSetting;
     public bool SmsFmSetting = true;
     /// <summary>How the Virtual Boy's two eyes are shown (settings; <see cref="SetVbDisplayMode"/>).</summary>
-    public VbDisplayMode VbDisplayModeSetting { get; private set; } = VbDisplayMode.Anaglyph;
+    public StereoView VbDisplayModeSetting { get; private set; } = StereoView.Anaglyph;
     /// <summary>Mega Drive settings for the next game: the console's region (null = by the game) and six-button pads (else
     /// three-button ones); the sound options apply at once (<see cref="ApplyMdSound"/>).</summary>
     public MdRegion? MdRegionSetting;
@@ -89,7 +89,10 @@ public sealed unsafe partial class EmulatorHost
     public byte[]? GameImage => NesActive ? Nes.Cart?.Image : _gameImage;
     /// <summary>Width and height of the running console's picture (the top-left of the 256x240 picture buffer; the Super NES's
     /// low-resolution size, its hi-res frames go through the HD picture).</summary>
-    public (int Width, int Height) FrameSource
+    public (int Width, int Height) FrameSource => _glassesShown.W > 0 && (NesActive || SmsActive) ? _glassesShown : CoreSource;
+
+    /// <summary>The console's own picture size, before a 3-D view of a glasses game (recordings record the console's frames).</summary>
+    public (int Width, int Height) CoreSource
     {
         get
         {
@@ -313,6 +316,7 @@ public sealed unsafe partial class EmulatorHost
     /// low resolution; a hi-res or interlaced one also fills the HD picture at 2x (EmulatorHost.HdPack.cs draws it).</summary>
     void ConvertCoreFrame()
     {
+        if (ConvertGlassesFrame()) return; // a 3-D glasses game in a 3-D view (EmulatorHost.Stereo.cs)
         int w = _core.FrameWidth, h = _core.FrameHeight;
         var src = _core.FrameBuffer;
         uint* d = _pix;
@@ -380,7 +384,7 @@ public sealed unsafe partial class EmulatorHost
 
     /// <summary>How the Virtual Boy's eyes are shown: the running picture is composed again at once; a recording ends when the
     /// picture's size changes (it cannot change size halfway).</summary>
-    public void SetVbDisplayMode(VbDisplayMode mode)
+    public void SetVbDisplayMode(StereoView mode)
     {
         bool resized;
         lock (EmuLock)

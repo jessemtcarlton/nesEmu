@@ -204,9 +204,26 @@ in its state, so states, rewind and rollback replay the same picture. Device cod
 Foundation source reader, opened on the first capture, closed on game change and when minimised), Android `AndroidCamera.cs`
 (Camera2, permission asked when a camera game starts). Test and selftest runs force the test pattern.
 
+**Stereo 3-D.** A core with two eye pictures implements `NesCore.Systems.IStereoCore` (`StereoActive`, `EyePicture(StereoEye)`,
+`EyeWidth`/`EyeHeight`): the Virtual Boy always, the NES while a game drives the Famicom 3D System (`$4016` bit 1 selects the eye
+of the next frame; `Nes.Glasses.cs`), the Master System while a game drives the 3-D glasses (writes to `$FFF8-$FFFB`, bit 0;
+`Sms.Glasses.cs`). The NES and Master System keep the last frame of each eye in a `ShutterGlasses` latch, active while the eye
+alternated within the last 30 frames, so a game that stops (or never starts) shows as usual; their `FrameBuffer` is unchanged
+(movies, netplay, recordings and thumbnails carry the console's own alternating frames) and the latch is `[NonState]`. The
+desktop host composes a glasses game with the chosen view (Emulation > 3-D glasses, off by default) through the Virtual Boy's
+wide path (`EmulatorHost.Stereo.cs`; `FrameSource` is the composed size, `CoreSource` the console's for recordings). VR
+(`NesCore.Vr`): `VrFeed` takes each shown frame from the emulation thread (both eyes of a stereo core, else the shown picture)
+and a headset thread takes the newest, so the emulator keeps its own timing. Desktop OpenXR (`src/NesEmu/Vr`): own minimal
+bindings (`OpenXr.cs`, every function through `xrGetInstanceProcAddr` of the Khronos loader `openxr_loader.dll` next to the exe,
+else the active runtime directly), `OpenXrRuntime` (XR_KHR_D3D11_enable, a D3D11 device of its own on the runtime's adapter,
+composition quad layers only: no shaders) behind `IXrRuntime`, driven by `XrSessionMachine` (headset off/on, focus loss pauses,
+runtime exit, loss) which the tests run against a fake runtime (`NesTest vrtest`). Android Cardboard: `CardboardParams` (the
+viewer QR's protobuf), `QrDecoder` + `ReedSolomon` (the scan), `CardboardDistortion` (the lens maths, a CPU reference and the
+GLSL the Android renderer uses).
+
 **The odd Nintendo handhelds.** The Virtual Boy (`VbCore.Vb`, `docs/cleanroom/VBCORE.md`, console 28) shows its two eyes by a
-display mode the core renders (`VbDisplayMode`: red / cyan anaglyph by default, the left eye, side by side, cross-eye); the mode
-is each player's own, not emulated state. Its 384- or 768-wide picture is squeezed into the 256-wide front buffer for the filters,
+display mode the core renders (`NesCore.Display.StereoView`: red / cyan anaglyph by default, the left eye, side by side, cross-eye,
+composed by `StereoComposer`); the mode is each player's own, not emulated state. Its 384- or 768-wide picture is squeezed into the 256-wide front buffer for the filters,
 thumbnails and recordings (`FrontFrame.CopyWide`, averaging columns) and drawn exactly from a 3x HD copy (`FromWideHd`),
 `DisplayOptions.SourceStretch` putting the width back; it sits in the TV frame. Its right d-pad is four appended buttons
 (desktop `NesButton.VbRightUp..Right`, Android `GameAction.VbRight*`: I / K / J / L, the right stick, a second on-screen d-pad);

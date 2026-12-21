@@ -7,8 +7,16 @@ namespace VbCore;
 /// <summary>The Virtual Boy as an <see cref="IConsoleCore"/>: rewind, run-ahead, netplay, movies, RAM search and achievements.
 /// Picture 384x224 (square pixels) in the eye mode of <see cref="DisplayMode"/>, or 768x224 for the two-picture modes; 50.27
 /// frames a second. Sound: interleaved stereo.</summary>
-public sealed partial class Vb : ICartridgeCore
+public sealed partial class Vb : ICartridgeCore, IStereoCore
 {
+    /// <summary>Both eyes every frame while a game is loaded.</summary>
+    public bool StereoActive => IsLoaded;
+    StereoEye IStereoCore.LastFrameEye => IsLoaded ? StereoEye.Both : StereoEye.None;
+    int IStereoCore.EyeWidth => Vip.Width;
+    int IStereoCore.EyeHeight => Vip.Height;
+    ReadOnlySpan<uint> IStereoCore.EyePicture(StereoEye eye) => Vip.EyePicture(eye == StereoEye.Right);
+    bool IStereoCore.EyesAreRedMonochrome => true;
+
     [NonState] int _specDepth;
     [NonState] bool _specDiscard;
     [NonState] MemorySpace[]? _memory;

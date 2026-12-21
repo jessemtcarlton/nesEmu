@@ -48,14 +48,14 @@ public sealed partial class EmulatorHost
             fps = VideoTiming.ExactFrameRate(_core);
             rate = _core.SampleRate;
             channels = _core.AudioChannels; // the console's own sound: stereo for the Game Boy, Super NES and GBA, whatever the Mono setting
-            (w, h) = FrameSource;
+            (w, h) = CoreSource;
             system = _core.System;
         }
         var rec = new VideoRecorder(new MfVideoWriter(path), options, display, fps, rate, w, h) { System = system, AudioChannels = channels };
         rec.Start(); // opens the encoders (outside the lock: it takes a moment)
         lock (EmuLock)
         {
-            if (!_core.IsLoaded || FrameSource != (w, h) || _core.AudioChannels != channels || _video != null) { rec.Stop(); throw new InvalidOperationException("The game changed while the recording started"); }
+            if (!_core.IsLoaded || CoreSource != (w, h) || _core.AudioChannels != channels || _video != null) { rec.Stop(); throw new InvalidOperationException("The game changed while the recording started"); }
             _video = rec;
             VideoPath = path;
         }
@@ -150,7 +150,7 @@ public sealed partial class EmulatorHost
         byte[]? image, gbaBios, pmBios;
         bool spriteLimit, oam, snesPal, smsPal, smsJapan, smsFm, mdSix;
         MdCore.MdRegion mdRegion;
-        VbCore.VbDisplayMode vbMode;
+        NesCore.Display.StereoView vbMode;
         lock (EmuLock)
         {
             if (!_core.IsLoaded) throw new InvalidOperationException("No game loaded");

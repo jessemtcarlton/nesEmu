@@ -106,6 +106,7 @@ public sealed partial class MainForm : Form
         {
             _settings.NsfRepeat = (int)Host.NsfRepeatMode;
             if (Host.RecordingVideo) Host.StopVideo(); // completes the file before the window goes
+            CloseVr(); // MainForm.Vr.cs
             _settings.Save();
             _titleTimer.Stop();
             SyncOnExit();
@@ -239,6 +240,7 @@ public sealed partial class MainForm : Form
         emu.DropDownItems.Add(BuildGbaMenu());
         emu.DropDownItems.Add(BuildSegaMenu());
         emu.DropDownItems.Add(BuildVbMenu());
+        emu.DropDownItems.Add(BuildGlassesMenu()); // MainForm.Vr.cs
         emu.DropDownItems.Add(BuildPmMenu());
         emu.DropDownItems.Add(BuildMegaDriveMenu());
         emu.DropDownItems.Add(Build32XMenu()); // MainForm.Consoles.cs
@@ -273,6 +275,7 @@ public sealed partial class MainForm : Form
         oamCorrupt.Click += (_, _) => { Host.EmulateOamCorruption = _settings.EmulateOamCorruption = oamCorrupt.Checked; };
         view.DropDownItems.Add(NesOnly(oamCorrupt));
         view.DropDownItems.Add(NesOnly(BuildHdPackMenu())); // MainForm.HdPack.cs
+        BuildVrMenu(view); // MainForm.Vr.cs
 
         var tools = new ToolStripMenuItem("&Tools");
         tools.DropDownItems.Add(BuildAchievementsMenu());
@@ -705,6 +708,8 @@ public sealed partial class MainForm : Form
         if (Text != t) Text = t;
         UpdateInfo();
         UpdateRecLabel(); // MainForm.Video.cs
+        CheckGlassesSize(); // MainForm.Vr.cs
+        FeedVrDisplay();
         if (Host.IsRewinding) _statusLabel.Text = "Rewinding...";
         else if (_statusLabel.Text == "Rewinding...") _statusLabel.Text = "";
     }

@@ -193,6 +193,7 @@ public partial class MainActivity
     void OpenMenu()
     {
         if (_menuOpen || _destroyed) return;
+        ExitCardboard(); // the menu is read without the viewer (MainActivity.Cardboard.cs)
         _menuOpen = true;
         GamepadInput.ReleaseAll();
         _controls.ReleaseTouches();

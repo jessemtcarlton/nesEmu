@@ -159,6 +159,19 @@ public sealed class DisplayOptions
     /// </summary>
     public DisplayOptions ForSystem(Systems.ConsoleSystem system, int width, int height)
     {
+        if (width > Ppu.Width && system is Systems.ConsoleSystem.Nes or Systems.ConsoleSystem.MasterSystem)
+        {
+            // a 3-D glasses game's two eyes side by side (StereoComposer): squeezed into the front like the Virtual Boy's, each
+            // eye keeping the console's pixel shape; no crop (it would cut one eye only), no NTSC filter (no palette indices)
+            var o = Clone();
+            o.System = system;
+            o.SourceWidth = Ppu.Width;
+            o.SourceHeight = Math.Clamp(height, 1, Ppu.Height);
+            o.SourceStretch = Math.Min(width, FrontFrame.MaxWideWidth) / (double)Ppu.Width;
+            o.CropTop = o.CropBottom = o.CropLeft = o.CropRight = 0;
+            if (o.Filter == FilterMode.Ntsc) o.Filter = FilterMode.SharpBilinear;
+            return o;
+        }
         switch (system)
         {
             case Systems.ConsoleSystem.Sg1000:

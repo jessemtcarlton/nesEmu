@@ -127,6 +127,23 @@ public sealed class Settings
     /// <summary>How the Virtual Boy's two eyes are shown: "anaglyph" (red / cyan, the default), "left" (the left eye, red on black),
     /// "sidebyside" (both pictures, parallel viewing) or "crosseye" (both, crossed viewing).</summary>
     public string VbDisplay { get; set; } = "anaglyph";
+    /// <summary>How a Famicom 3D System or Master System 3-D glasses game shows while it drives the glasses: "off" (as the console
+    /// sends it, eyes on alternate frames), or a Virtual Boy display key ("anaglyph", "left", "sidebyside", "crosseye").</summary>
+    public string GlassesView { get; set; } = "off";
+    /// <summary>The VR headset's virtual screen: width in metres.</summary>
+    public double VrScreenWidth { get; set; } = 3.0;
+    /// <summary>The VR headset's virtual screen: distance from the viewer in metres.</summary>
+    public double VrDistance { get; set; } = 2.5;
+    /// <summary>The VR headset's virtual screen: height of its centre above (below if negative) the eyes, in metres.</summary>
+    public double VrHeight { get; set; }
+    /// <summary>The VR screen follows the head instead of staying in place.</summary>
+    public bool VrHeadLocked { get; set; }
+    /// <summary>A dim room behind the VR screen instead of black.</summary>
+    public bool VrDimRoom { get; set; }
+    /// <summary>Light scanlines on the VR screen.</summary>
+    public bool VrCrtLite { get; set; }
+    /// <summary>The TV or handheld frame around the VR screen.</summary>
+    public bool VrShowFrame { get; set; } = true;
     /// <summary>Which BIOS Pokémon Mini games run on (PmCore.PmBiosMode): 0 = the user's bios.min if found, else the built-in one;
     /// 1 = always the built-in one; 2 = only the user's.</summary>
     public int PmBios { get; set; }

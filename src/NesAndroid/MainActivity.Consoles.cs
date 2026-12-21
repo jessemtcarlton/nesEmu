@@ -15,7 +15,7 @@ public partial class MainActivity
     const string PrefSnesRegion = "snes_region", PrefGbaBios = "gba_bios", PrefSmsVideo = "sms_video", PrefSmsRegion = "sms_region", PrefSmsFm = "sms_fm", PrefVbDisplay = "vb_display";
     const string PrefMarsBios = "mars_bios", PrefMdRegion = "md_region", PrefMdSix = "md_six", PrefMdLowPass = "md_lowpass", PrefMdLadder = "md_ladder";
     static readonly string[] MdRegionKeys = ["auto", "usa", "japan", "europe"];
-    /// <summary>The Virtual Boy display modes (VbCore.VbDisplayMode order) as stored in the preferences.</summary>
+    /// <summary>The Virtual Boy display modes (NesCore.Display.StereoView order) as stored in the preferences.</summary>
     static readonly string[] VbDisplayKeys = ["anaglyph", "left", "sidebyside", "crosseye"];
 
     void LoadSnesGbaPrefs()
@@ -35,7 +35,8 @@ public partial class MainActivity
         _host.MdLowPassSetting = Store.GetBoolean(PrefMdLowPass, true);
         _host.MdLadderSetting = Store.GetBoolean(PrefMdLadder, true);
         if (_controls != null) _controls.SixButtons = _host.MdSixButtonSetting; // null while the activity starts
-        _host.SetVbDisplayMode((VbCore.VbDisplayMode)Math.Max(0, Array.IndexOf(VbDisplayKeys, Store.GetString(PrefVbDisplay, "anaglyph"))));
+        _host.SetVbDisplayMode((NesCore.Display.StereoView)Math.Max(0, Array.IndexOf(VbDisplayKeys, Store.GetString(PrefVbDisplay, "anaglyph"))));
+        LoadStereoPrefs(); // MainActivity.Cardboard.cs
         PmCore.PmBios.Mode = (PmCore.PmBiosMode)Math.Clamp(Store.GetInt(PrefPmBios, 0), 0, 2);
         _host.PmShakeSetting = Store.GetBoolean(PrefPmShake, true);
         _host.PmRumbleSetting = Store.GetBoolean(PrefPmRumble, true);
@@ -73,10 +74,11 @@ public partial class MainActivity
         Choice("Display", new[] { "Anaglyph", "Left eye", "Side by side", "Cross-eye" }, () => (int)_host.VbDisplayModeSetting, i =>
         {
             Store.Edit()!.PutString(PrefVbDisplay, VbDisplayKeys[Math.Clamp(i, 0, VbDisplayKeys.Length - 1)])!.Apply();
-            _host.SetVbDisplayMode((VbCore.VbDisplayMode)Math.Clamp(i, 0, VbDisplayKeys.Length - 1));
+            _host.SetVbDisplayMode((NesCore.Display.StereoView)Math.Clamp(i, 0, VbDisplayKeys.Length - 1));
         }, () => true, 2);
         Caption(() => "Anaglyph: both eyes in one picture for red / cyan glasses. Left eye: one eye in red on black. Side by side and "
             + "cross-eye: both pictures next to each other (twice as wide) for parallel or crossed viewing. Takes effect at once.");
+        BuildStereoRows(); // 3-D glasses games and the Cardboard view (MainActivity.Cardboard.cs)
 
         Section("Pokémon Mini");
         Choice("BIOS", new[] { "Auto", "Built-in", "bios.min" }, () => (int)PmCore.PmBios.Mode, i => SetPmBiosMode((PmCore.PmBiosMode)i), () => !_host.NetplayActive);

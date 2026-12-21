@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using NesCore.Display;
 using NesCore.Systems;
 using VbCore;
 
@@ -538,12 +539,12 @@ static class VbTest
         e.BeginSpeculation(); Run(e, 100, 5); e.EndSpeculation();
         if (e.Vsu.DiscardOutput) Fail("speculation left audio off");
         // display modes
-        foreach (VbDisplayMode m in Enum.GetValues<VbDisplayMode>())
+        foreach (StereoView m in Enum.GetValues<StereoView>())
         {
             a.DisplayMode = m;
             a.RunFrame();
             int w = ((IConsoleCore)a).FrameWidth;
-            if (w != (m is VbDisplayMode.SideBySide or VbDisplayMode.CrossEye ? 768 : 384)) Fail($"{m} width {w}");
+            if (w != (m is StereoView.SideBySide or StereoView.CrossEye ? 768 : 384)) Fail($"{m} width {w}");
         }
         // bad files
         foreach (int size in new[] { 100, 0x3000, 0x2000000 })
@@ -632,7 +633,7 @@ static class VbTest
         {
             if (a[i] == "--idle") idle = true;
             else if (a[i] == "--mode")
-                vb.DisplayMode = a[++i] switch { "left" => VbDisplayMode.LeftEye, "sbs" => VbDisplayMode.SideBySide, "cross" => VbDisplayMode.CrossEye, _ => VbDisplayMode.Anaglyph };
+                vb.DisplayMode = a[++i] switch { "left" => StereoView.LeftEye, "sbs" => StereoView.SideBySide, "cross" => StereoView.CrossEye, _ => StereoView.Anaglyph };
         }
         vb.Load(ReadRom(a[1]));
         int frames = int.Parse(a[2], System.Globalization.CultureInfo.InvariantCulture);

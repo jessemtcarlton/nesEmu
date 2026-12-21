@@ -219,19 +219,19 @@ public sealed partial class MainForm
     }
 
     /// <summary>The Virtual Boy display modes: settings key, menu text.</summary>
-    static readonly (VbCore.VbDisplayMode Mode, string Key, string Name)[] VbModes =
+    static readonly (NesCore.Display.StereoView Mode, string Key, string Name)[] VbModes =
     [
-        (VbCore.VbDisplayMode.Anaglyph, "anaglyph", "&Anaglyph (red / cyan glasses)"),
-        (VbCore.VbDisplayMode.LeftEye, "left", "&Left eye only (red on black)"),
-        (VbCore.VbDisplayMode.SideBySide, "sidebyside", "&Side by side (parallel viewing)"),
-        (VbCore.VbDisplayMode.CrossEye, "crosseye", "&Cross-eye (crossed viewing)"),
+        (NesCore.Display.StereoView.Anaglyph, "anaglyph", "&Anaglyph (red / cyan glasses)"),
+        (NesCore.Display.StereoView.LeftEye, "left", "&Left eye only (red on black)"),
+        (NesCore.Display.StereoView.SideBySide, "sidebyside", "&Side by side (parallel viewing)"),
+        (NesCore.Display.StereoView.CrossEye, "crosseye", "&Cross-eye (crossed viewing)"),
     ];
 
     /// <summary>The display mode of a settings key ("anaglyph" for anything else).</summary>
-    internal static VbCore.VbDisplayMode ParseVbDisplay(string? key)
+    internal static NesCore.Display.StereoView ParseVbDisplay(string? key)
     {
         foreach (var (mode, k, _) in VbModes) if (k == key) return mode;
-        return VbCore.VbDisplayMode.Anaglyph;
+        return NesCore.Display.StereoView.Anaglyph;
     }
 
     /// <summary>Emulation &gt; Virtual Boy: how the two eyes' pictures are shown. Takes effect at once (no restart); the window
@@ -245,7 +245,7 @@ public sealed partial class MainForm
             ToolTipText = "The Virtual Boy shows each eye its own picture. Anaglyph mixes them for red / cyan glasses; the side-by-side\n"
                 + "modes show both pictures (twice as wide) for parallel or crossed-eye viewing.",
         };
-        var items = new List<(VbCore.VbDisplayMode Mode, ToolStripMenuItem Item)>();
+        var items = new List<(NesCore.Display.StereoView Mode, ToolStripMenuItem Item)>();
         foreach (var (mode, key, name) in VbModes)
         {
             var (m, k) = (mode, key);

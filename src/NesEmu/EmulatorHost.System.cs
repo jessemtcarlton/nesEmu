@@ -64,7 +64,7 @@ public sealed partial class EmulatorHost
     /// <summary>The Light Phaser is plugged into a Master System's port A (aimed with the mouse, as the NES Zapper).</summary>
     public volatile bool SmsPhaserSetting;
     /// <summary>How the Virtual Boy's two eyes are shown (Emulation &gt; Virtual Boy; <see cref="SetVbDisplayMode"/>).</summary>
-    public VbDisplayMode VbDisplayModeSetting { get; private set; } = VbDisplayMode.Anaglyph;
+    public StereoView VbDisplayModeSetting { get; private set; } = StereoView.Anaglyph;
     /// <summary>Mega Drive settings for the next game (Emulation settings): the console's region (null = by the game), six-button
     /// pads (else three-button ones, for the few games that misread a six-button pad).</summary>
     public MdRegion? MdRegionSetting;
@@ -101,7 +101,10 @@ public sealed partial class EmulatorHost
     public byte[]? GameImage => NesActive ? Nes.Cart?.Image : _gameImage;
     /// <summary>Width and height of the running console's picture as the window shows it (the top-left of <see cref="Front"/>;
     /// the Super NES's low-resolution size, its hi-res frames go through the HD picture).</summary>
-    public (int Width, int Height) FrameSource
+    public (int Width, int Height) FrameSource => _glassesShown.W > 0 && (NesActive || SmsActive) ? _glassesShown : CoreSource;
+
+    /// <summary>The console's own picture size, before a 3-D view of a glasses game (recordings record the console's frames).</summary>
+    public (int Width, int Height) CoreSource
     {
         get
         {
@@ -135,6 +138,13 @@ public sealed partial class EmulatorHost
     /// frame also fills the HD picture at twice the size (the renderers show it instead of <see cref="Front"/>).</summary>
     void CopyCoreFrame()
     {
+        CopyShownFrame();
+        PublishVr(); // EmulatorHost.Stereo.cs
+    }
+
+    void CopyShownFrame()
+    {
+        if (CopyGlassesFrame()) return; // a 3-D glasses game in a 3-D view (EmulatorHost.Stereo.cs)
         if (NesActive)
         {
             Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4);
@@ -191,7 +201,7 @@ public sealed partial class EmulatorHost
 
     /// <summary>Emulation &gt; Virtual Boy: how the two eyes are shown. The running picture is composed again at once (so a paused
     /// game shows it); a recording ends when the picture's size changes (it cannot change size halfway).</summary>
-    public void SetVbDisplayMode(VbDisplayMode mode)
+    public void SetVbDisplayMode(StereoView mode)
     {
         bool resized;
         lock (EmuLock)

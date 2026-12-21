@@ -357,6 +357,36 @@ static class FuzzTest
             ms = new MemoryStream(); NesCore.Display.PngWriter.WriteRgba(ms, new uint[7 * 5], 7, 5); c.Add(ms.ToArray());
             return c;
         }, d => NesCore.Display.PngReader.Decode(d, out _, out _), 2),
+        new("cardboard", () =>
+        {
+            // the first byte picks the parser: 0 the viewer profile protobuf (sample_params.txt: hex, then its URL), 1 the URL text
+            var lines = File.ReadAllLines(P("tools", "NesTest", "fixtures", "cardboard", "sample_params.txt"));
+            return [[0, .. Convert.FromHexString(lines[0])], [0, .. NesCore.Vr.CardboardParams.Default.Encode()], [1, .. Encoding.UTF8.GetBytes(lines[1])]];
+        }, d =>
+        {
+            if (d.Length == 0) return;
+            if ((d[0] & 1) == 0) NesCore.Vr.CardboardParams.Decode(d.AsSpan(1));
+            else NesCore.Vr.CardboardParams.FromUrl(Encoding.UTF8.GetString(d, 1, d.Length - 1), out _);
+        }, 2),
+        new("qr", () =>
+        {
+            // two bytes of width, then a greyscale picture of that width (the fixtures' small codes)
+            var c = new List<byte[]>();
+            foreach (var f in new[] { "qr_short_l.png", "qr_hello_q.png", "qr_digits_h.png" })
+            {
+                var px = NesCore.Display.PngReader.Decode(File.ReadAllBytes(P("tools", "NesTest", "fixtures", "cardboard", f)), out int w, out int h);
+                var b = new byte[2 + w * h];
+                b[0] = (byte)w; b[1] = (byte)(w >> 8);
+                for (int i = 0; i < w * h; i++) b[2 + i] = (byte)NesCore.Display.StereoComposer.Luma(px[i]);
+                c.Add(b);
+            }
+            return c;
+        }, d =>
+        {
+            if (d.Length < 3) return;
+            int w = Math.Max(1, d[0] | d[1] << 8), h = (d.Length - 2) / w;
+            NesCore.Vr.QrDecoder.Decode(d.AsSpan(2), w, h);
+        }, 2),
         new("palette", () => new List<byte[]> { new byte[192], Enumerable.Range(0, 1536).Select(i => (byte)i).ToArray() },
             d => Palettes.ParsePal(d)),
         new("symbols", () => new List<byte[]>

@@ -427,7 +427,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             c = OperatingSystem.IsAndroidVersionAtLeast(26) ? h.Surface!.LockHardwareCanvas() : h.LockCanvas();
             if (c == null) return;
             c.DrawColor(Color.Black);
-            DrawGame(c, sw, sh); // aspect / crop / filter: EmulatorHost.Display.cs
+            if (Cardboard is { } cardboard) CanvasDrawCardboard(c, cardboard, sw, sh); // EmulatorHost.Stereo.cs
+            else DrawGame(c, sw, sh); // aspect / crop / filter: EmulatorHost.Display.cs
         }
         catch { }
         finally
@@ -439,6 +440,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     void ConvertFrame()
     {
         if (!NesActive) { ConvertCoreFrame(); _ntscValid = false; return; } // EmulatorHost.System.cs
+        if (ConvertGlassesFrame()) { _ntscValid = false; return; } // a Famicom 3D System game in a 3-D view (EmulatorHost.Stereo.cs)
         // Ppu.FrameBuffer is 0xAARRGGBB; Android ARGB_8888 memory order is R,G,B,A = 0xAABBGGRR as a little-endian uint.
         var src = Nes.Ppu.FrameBuffer;
         fixed (uint* s = src)

@@ -206,6 +206,7 @@ public sealed partial class Nes
     public void PowerOn()
     {
         Tape.BeforePowerOn(); // the deck keeps running across a power cycle; its position counts from the cycle counter
+        _glasses.Reset();
         Array.Clear(Ram);
         CycleCount = 0;
         LagCount = 0; LagFrame = false;
@@ -271,7 +272,7 @@ public sealed partial class Nes
         if (Cart == null) return true;
         LagBeginFrame();
         bool done = RunFrameCore();
-        if (done) LagEndFrame();
+        if (done) { LagEndFrame(); GlassesEndFrame(); }
         return done;
     }
 
