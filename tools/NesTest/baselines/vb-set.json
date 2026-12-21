@@ -1,0 +1,164 @@
+{
+  "comment": "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+  "frames": [
+    600,
+    1800,
+    3000
+  ],
+  "roms": {
+    "set:Nintendo - Virtual Boy/3-D Tetris (USA).zip": {
+      "system": "VB",
+      "crc": "bb71b522",
+      "600": "79a12099:6170ddc5",
+      "1800": "8839187b:6c47fa23",
+      "3000": "904e85ef:6c47fa23"
+    },
+    "set:Nintendo - Virtual Boy/Galactic Pinball (Japan, USA) (En).zip": {
+      "system": "VB",
+      "crc": "c9710a36",
+      "600": "1c762ef7:5168fccb",
+      "1800": "a41507f6:39272652",
+      "3000": "008d187b:13da85f3"
+    },
+    "set:Nintendo - Virtual Boy/Golf (USA).zip": {
+      "system": "VB",
+      "crc": "2199af41",
+      "600": "da3ce80a:5e5bf6af",
+      "1800": "5c218083:b525c378",
+      "3000": "ab17a064:d395575e"
+    },
+    "set:Nintendo - Virtual Boy/Insmouth no Yakata (Japan).zip": {
+      "system": "VB",
+      "crc": "83cb6a00",
+      "600": "0cc9c379:53607fb0",
+      "1800": "5168a134:9653e26e",
+      "3000": "a0148cdd:395cb7fc"
+    },
+    "set:Nintendo - Virtual Boy/Jack Bros. (USA).zip": {
+      "system": "VB",
+      "crc": "a44de03c",
+      "600": "d9f846fa:e56a68ca",
+      "1800": "134c5451:810bc186",
+      "3000": "e8dc9ed2:dec5718c"
+    },
+    "set:Nintendo - Virtual Boy/Mario Clash (Japan, USA) (En).zip": {
+      "system": "VB",
+      "crc": "a47de78c",
+      "600": "d91aea4e:9762abe9",
+      "1800": "292a4c53:79d5a6ee",
+      "3000": "050cfbe6:79d5a6ee"
+    },
+    "set:Nintendo - Virtual Boy/Mario's Tennis (Japan, USA) (En).zip": {
+      "system": "VB",
+      "crc": "7ce7460d",
+      "600": "3fd04e07:3aa5d8e8",
+      "1800": "45f4fcd9:afb88f8d",
+      "3000": "2205fb49:afb88f8d"
+    },
+    "set:Nintendo - Virtual Boy/Nester's Funky Bowling (USA).zip": {
+      "system": "VB",
+      "crc": "df4d56b4",
+      "600": "ac9efc51:26871a5d",
+      "1800": "a6c0ba68:35fcda28",
+      "3000": "dbec4da1:6848ba7f"
+    },
+    "set:Nintendo - Virtual Boy/Panic Bomber (USA).zip": {
+      "system": "VB",
+      "crc": "19bb2dfb",
+      "600": "d23c5dc1:ef526cad",
+      "1800": "636ab620:87476411",
+      "3000": "885b2335:6118a687"
+    },
+    "set:Nintendo - Virtual Boy/Red Alarm (USA).zip": {
+      "system": "VB",
+      "crc": "aa10a7b4",
+      "600": "69a29dad:1215b644",
+      "1800": "42112962:d9945ee2",
+      "3000": "aace0259:d4d40d35"
+    },
+    "set:Nintendo - Virtual Boy/SD Gundam - Dimension War (Japan).zip": {
+      "system": "VB",
+      "crc": "44788197",
+      "600": "5e243fca:6170ddc5",
+      "1800": "f8cc9aba:e594f9a5",
+      "3000": "e6380cb4:daf600f8"
+    },
+    "set:Nintendo - Virtual Boy/Space Invaders - Virtual Collection (Japan).zip": {
+      "system": "VB",
+      "crc": "fa44402d",
+      "600": "2fff5853:3c9a2a03",
+      "1800": "2630961b:c525c188",
+      "3000": "af9cba5c:dfb4d169"
+    },
+    "set:Nintendo - Virtual Boy/Space Squash (Japan).zip": {
+      "system": "VB",
+      "crc": "60895693",
+      "600": "b03c9788:78a7e5ef",
+      "1800": "27ad0463:73ccfc3b",
+      "3000": "1378c33b:0d6af256"
+    },
+    "set:Nintendo - Virtual Boy/Teleroboxer (Japan, USA) (En).zip": {
+      "system": "VB",
+      "crc": "36103000",
+      "600": "7545b219:6170ddc5",
+      "1800": "b0dde4b2:3761c301",
+      "3000": "dd968663:359eba95"
+    },
+    "set:Nintendo - Virtual Boy/V-Tetris (Japan).zip": {
+      "system": "VB",
+      "crc": "3ccb67ae",
+      "600": "8963257e:ff33476b",
+      "1800": "971c28c9:36c7396c",
+      "3000": "74547b9b:11bafba8"
+    },
+    "set:Nintendo - Virtual Boy/Vertical Force (USA).zip": {
+      "system": "VB",
+      "crc": "4c32ba5e",
+      "600": "49c53061:a8fbe210",
+      "1800": "535cdab7:659959cc",
+      "3000": "e87dc490:4b10a94f"
+    },
+    "set:Nintendo - Virtual Boy/Virtual Bowling (Japan).zip": {
+      "system": "VB",
+      "crc": "20688279",
+      "600": "49245061:77167245",
+      "1800": "c991b699:279957a9",
+      "3000": "5f6240e9:279957a9"
+    },
+    "set:Nintendo - Virtual Boy/Virtual Boy Wario Land (Japan, USA) (En).zip": {
+      "system": "VB",
+      "crc": "133e9372",
+      "600": "e35eea43:33c7f89a",
+      "1800": "cf54db3f:5230c3eb",
+      "3000": "dc20a819:bb900d9f"
+    },
+    "set:Nintendo - Virtual Boy/Virtual Fishing (Japan).zip": {
+      "system": "VB",
+      "crc": "526cc969",
+      "600": "827bf1b7:849676f4",
+      "1800": "330eb322:a4de7249",
+      "3000": "dc4b524e:194c29c8"
+    },
+    "set:Nintendo - Virtual Boy/Virtual Lab (Japan).zip": {
+      "system": "VB",
+      "crc": "8989fe0a",
+      "600": "178b4329:34d9568f",
+      "1800": "8eea223f:6fffaabf",
+      "3000": "417a570d:3a1d709b"
+    },
+    "set:Nintendo - Virtual Boy/Virtual League Baseball (USA).zip": {
+      "system": "VB",
+      "crc": "736b40d6",
+      "600": "b643940b:7a0dc2f2",
+      "1800": "d2b6ae94:2c4dfd0e",
+      "3000": "4c618bde:abaa07c2"
+    },
+    "set:Nintendo - Virtual Boy/Waterworld (USA).zip": {
+      "system": "VB",
+      "crc": "82a95e51",
+      "600": "45af4e27:08276edd",
+      "1800": "be1f687b:fa97dcd7",
+      "3000": "62ab6e6e:751bc8bd"
+    }
+  }
+}

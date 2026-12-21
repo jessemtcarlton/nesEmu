@@ -378,9 +378,10 @@ public partial class MainActivity
             Dropdown("Port 1", devNames, () => (int)_host.Nes.InputConfig.Port1, i => SetPortDevice(1, (PortDevice)i), () => !_host.Nes.InputConfig.FourScore);
             Dropdown("Port 2", devNames, () => (int)_host.Nes.InputConfig.Port2, i => SetPortDevice(2, (PortDevice)i), () => !_host.Nes.InputConfig.FourScore);
             Caption(() => _host.Nes.InputConfig.FourScore ? "Four Score is plugged into both ports (4 controllers)." : "");
-            Choice("Expansion port", new[] { "None", "Famicom 4-player", "Arkanoid (FC)" }, () => (int)_host.Nes.InputConfig.Expansion, i => SetExpansion((ExpansionDevice)i));
+            Choice("Expansion port", new[] { "None", "Famicom 4-player", "Arkanoid (FC)", "Family BASIC" }, () => (int)_host.Nes.InputConfig.Expansion, i => SetExpansion((ExpansionDevice)i), perRow: 2);
             Toggle("Four Score (4 players)", () => _host.Nes.InputConfig.FourScore, SetFourScore);
             Toggle("Auto-select devices from ROM", () => _autoDev, SetAutoDevices);
+            BuildFamilyBasicRows(); // MainActivity.FamilyBasic.cs
         }
         Stepper("Turbo rate", () => _turboRate + " / s", () => StepTurboRate(-1), () => StepTurboRate(1));
         Choice("Touch d-pad", new[] { "8-way (diagonals)", "4-way" }, () => _controls.FourWay ? 1 : 0, i => SetFourWay(i == 1));

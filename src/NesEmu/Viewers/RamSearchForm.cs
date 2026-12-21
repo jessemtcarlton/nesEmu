@@ -330,7 +330,7 @@ public sealed class RamSearchForm : ViewerForm
 
     void AddManual()
     {
-        if (!int.TryParse(_addAddr.Text.Trim().TrimStart('$'), System.Globalization.NumberStyles.HexNumber, null, out int a) || a < 0 || a > 0xFFFF)
+        if (!int.TryParse(_addAddr.Text.Trim().TrimStart('$'), System.Globalization.NumberStyles.HexNumber, null, out int a) || a < 0 || (a > 0xFFFF && Host.Core is Nes))
         { _status.Text = "Enter an address in hex, e.g. 075A."; return; }
         AddEntry(a, CurFormat());
         Host.WatchChanged();

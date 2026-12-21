@@ -13,7 +13,8 @@ writing code are in [STYLE.md](STYLE.md).
 | `src/Z80Core` | A self-contained Zilog Z80 (`Z80Core.Z80` driven through `IZ80Bus`: memory, ports, interrupt acknowledge), every documented and undocumented opcode, exact T-states. No dependencies; shared by the Sega 8-bit core and the later Mega Drive core. Clean room: `docs/cleanroom/SMSCORE.md`. | ~0.9k lines |
 | `src/SmsCore` | The Sega 8-bit core (`SmsCore.Sms`): SG-1000, Master System / Mark III and Game Gear as three models of one core (VDP, SN76489, YM2413, mappers). References `NesCore` and `Z80Core`. | ~2.3k lines |
 | `src/M68kCore` | A self-contained Motorola 68000 (`M68kCore.M68k` driven through `IM68kBus`: byte / word reads and writes, interrupt acknowledge, the RESET line), every instruction and addressing mode, exceptions with the group 0 frame, the prefetch queue, cycle counts with bus waits. No dependencies besides `NesCore`'s `[NonState]`; for the Mega Drive and, later, the 32X. Clean room: `docs/cleanroom/MDCORE.md`. | ~3k lines |
-| `src/MdCore` | The Mega Drive / Genesis core (`MdCore.Md`): VDP (line renderer, DMA, FIFO slots, HV counter), YM2612, the SN76489 from `SmsCore`, the Z80 subsystem, I/O with 3- / 6-button pads, cartridges (save RAM, serial EEPROM, the SSF2 mapper, .smd de-interleave). References `NesCore`, `M68kCore`, `Z80Core` and `SmsCore`. Its 68000 bus is a plain address decoder in `Md.cs` (cartridge below 400000h, system A00000h-A1FFFFh, VDP C00000h, RAM E00000h+), the place a 32X adapter will hook in. | ~4k lines |
+| `src/MdCore` | The Mega Drive / Genesis core (`MdCore.Md`): VDP (line renderer, DMA, FIFO slots, HV counter), YM2612, the SN76489 from `SmsCore`, the Z80 subsystem, I/O with 3- / 6-button pads, cartridges (save RAM, serial EEPROM, the SSF2 mapper, .smd de-interleave). References `NesCore`, `M68kCore`, `Z80Core`, `SmsCore` and `Sh2Core`. Its 68000 bus is a plain address decoder in `Md.cs` (cartridge below 400000h, system A00000h-A1FFFFh, VDP C00000h, RAM E00000h+). The 32X add-on is part of it (`Mars*.cs`, `Md.Mars.cs`; `ConsoleSystem.Sega32X` when a 32X cartridge is loaded): two SH-2s with their memory maps, the system registers, communication ports, DREQ FIFO, interrupts, the frame buffers and palette composed over the VDP's lines, the PWM mixed into the Mega Drive's stereo, and BeamRacer's own boot ROMs (`MarsBoot/*.s`, assembled by `NesTest marsboot build` into `MarsBios.Data.cs`; the originals selectable as files). Clean room: `docs/cleanroom/MDCORE.md`, `docs/cleanroom/32X.md`. | ~5.5k lines |
+| `src/Sh2Core` | A self-contained Hitachi SH-2 (SH7604: `Sh2Core.Sh2` driven through `ISh2Bus`): the whole instruction set with delay slots and timing, exceptions and interrupts, and the on-chip modules (cache control with the data array as RAM, interrupt controller, division unit, DMA controller with external requests, free-running timer, watchdog, serial port linked to another SH-2). No dependencies besides `NesCore`'s `[NonState]`; for the 32X. Tested by `NesTest sh2test`. Clean room: `docs/cleanroom/32X.md`. | ~1.3k lines |
 | `src/CommodoreCore` | The Commodore VIC-20 and C64 (`CommodoreCore.Vic20`, `CommodoreCore.C64` on the shared `CbmMachine`): the VIC 6560 / 6561, VIC-II, SID, VIA 6522, CIA 6526, the 6510 port and PLA, cartridges, the datasette, the IEC bus with a virtual drive and a true 1541 (its own 6502, VIAs and GCR head), and BeamRacer's own KERNAL / BASIC V2 / character set (`CbmFirmware*`, `CbmFont`; the user's original ROMs run instead when chosen). References `NesCore` and `Mos6502Core`. Clean room: `docs/cleanroom/COMMODORE*.md`. | ~15k lines |
 | `src/BeamRacer.Sdk` | The public contract for platform plugins (`IPlugin`, `IPlatform`, `IPlatformCore`, settings schema, input layout, controller drawing, frame painter). No dependencies, versioned by its assembly version. `NesCore` references it; plugins reference only it. See `docs/PLUGINS.md`. | ~1k lines |
 | `samples/SamplePlatform` | Glimmer, the sample plugin (built separately, not shipped): the worked example of `docs/PLUGINS.md`. | ~0.8k lines |
@@ -74,7 +75,7 @@ embedded `Resources/fdsbios.bin`. How it was written, and the original BIOS's qu
 Every emulated system implements `NesCore.Systems.IConsoleCore` (the NES: `Nes` itself, in `Nes.Core.cs`; the Game Boy /
 Game Boy Color: `GbCore.GameBoy`, in `src/GbCore/GameBoy.Core.cs`; the Super NES: `SnesCore.Snes`, in `src/SnesCore/Snes.Core.cs`,
 the Game Boy Advance: `GbaCore.Gba`, in `src/GbaCore/Gba.Core.cs`, and the SG-1000 / Master System / Game Gear: `SmsCore.Sms`,
-in `src/SmsCore/Sms.Core.cs`, and the Mega Drive / Genesis: `MdCore.Md`, in `src/MdCore/Md.Core.cs`; the small handhelds
+in `src/SmsCore/Sms.Core.cs`, and the Mega Drive / Genesis and 32X: `MdCore.Md`, in `src/MdCore/Md.Core.cs`; the small handhelds
 will do the same). The interface is what the system-neutral services need and nothing more:
 
 | Group | Members | Notes |
@@ -108,12 +109,21 @@ only from that description: the text line or controller drawing per player, a pl
 as an `OverlayFrame` cached per input state that both apps draw with the Lua overlay (so it is sharp at any size, on the GPU
 and the CPU path alike, and left out of screenshots and recordings like the HUD). Scripts reach it through `inputdisplay.*` and
 `input.layout()`. The controller setup screens draw the same pictures with each button's binding beside it (`BindingDiagram`).
+The Family BASIC keyboard (`ExpansionDevice.FamilyBasicKeyboard`, `FamilyKeyboard`) carries up to 7 held key codes in
+the frame bytes its setup leaves unused (ZapperX/Y, Paddle, PowerPad, Pad3, Pad4; `FamilyKeyboard.SetKeys` / `ReadKeys`), so
+movies and netplay carry typing unchanged. Its Data Recorder (`Nes.Tape`, `FamilyTape`) is host data like a disk image: the
+decoded WAV levels are `[NonState]`, the position, play state and tape CRC are state (another tape reads silence); netplay
+doesn't send the tape (both apps refuse the deck during netplay). Hosts fill the keys through `InputSampler.SetFamilyKeys`
+(`InputSampler.FamilyKeyboard` set while the keyboard is plugged in): the desktop's keyboard mode (`Hotkey.ToggleFamilyKeyboard`,
+Scroll Lock; `FamilyKeyboardKeys` maps the PC keys and nothing else reads the keyboard meanwhile), Android's on-screen
+`FamilyKeyboardView` plus a hardware keyboard while it is shown. `InputDb` plugs the keyboard in for the Family BASIC
+cartridges (known CRCs or the name) when devices are auto-selected. Sources and choices: docs/cleanroom/FAMILYBASIC.md.
 
 **What is generic and what is NES-only.** Generic: `RewindBuffer`, `Systems.RunAhead` (and `Nes.RunFrameAhead` / `RunSilently`
 on top of it), `NetplaySession` (NES extras in Welcome - sprite limit, OAM corruption, `InputConfig` - and cheat suspension only
 when `core is Nes`), `MovieSession` (the NES header fields only for a `Nes`; `Movie.System` is stored in a "system" block for
 other systems), `HostRate` frame-rate overloads, `RamSearch.ForCore`, `AchievementSession.DoFrame` (reads the core's
-`MemoryKind.Achievements` space). NES-only by nature: mappers and cartridge formats, FDS, Zapper/Arkanoid/Power Pad, Vs. System,
+`MemoryKind.Achievements` space). NES-only by nature: mappers and cartridge formats, FDS, Zapper/Arkanoid/Power Pad, Family BASIC keyboard and tape, Vs. System,
 NSF player, HD packs, PPU/APU viewers, debugger/disassembler/CDL, Game Genie and RAM cheats, the TAS editor and greenzone,
 fm2/bk2 import, "Reduce slowdown", chip revisions. `WatchList` freezes are generic: the NES re-writes them in `RunFrame`, the
 hosts call `WatchList.ApplyTo(core)` before each frame of any other core. NES-only for now (could be generic later): Lua (the
@@ -158,6 +168,12 @@ on-screen pad shows an X / Y / A / B diamond and L / R pills for the Super NES, 
 
 **BIOS and options.** The GBA runs a built-in clean-room BIOS unless the user's `gba_bios.bin` (16 KB) is chosen (Auto / Built-in /
 Original; found next to the game, in the BIOS folder, or imported on Android); the Super NES region is Auto / NTSC / PAL.
+Sufami Turbo (.st) and Satellaview (.bs) games run on the Super NES core behind a `SnesBoard` (the adapter's or the BS-X
+cartridge's memory controller, `Snes.Board`; a board answers every cartridge access, the $5000 area and the unused B-bus
+registers) and a BIOS cartridge: BeamRacer's built-in ones (`SufamiBios`, `SatellaviewBios`: small 65C816 programs whose work is
+done in C# behind WDM traps, `Cpu65816.WdmHook`) or the user's originals (`SnesAddOnBios`: Auto / Built-in / Original, found by
+their headers); the Sufami Turbo's slot B game is a host setting with its own battery file. `Snes` implements `IBiosCore` for
+them (null for plain cartridges); the BIOS id is a saved field of the board. See `docs/cleanroom/SNESADDONS.md`.
 The BIOS is code the game runs but not emulated state, so its identity travels with everything that must replay exactly
 (`Systems/IBiosCore.cs`; `Gba` and, for FDS disks, `Nes` implement it; 0 = built-in, else the CRC32 of the user's image). GBA
 states (version 2) name it in the header and FDS states in a saved field of the FDS mapper; loading one made with another BIOS
@@ -174,8 +190,8 @@ DSP-1 runs as a high-level replacement of its firmware (`SnesDsp1`, a `SnesCopro
 map's chip pages and saves with its state). Games that need an enhancement chip the core lacks (Super FX, SA-1, Cx4, DSP-2/3/4,
 ST01x, ...) or an unsupported GBA cartridge stop with a message naming it instead of a black screen.
 
-Netplay sends the system in Hello (protocol 7; protocol 9 added the Super NES and GBA, and a version mismatch tells the older
-side to update; both sides build a Super NES image as the apps run it, `RomImage.Prepare`) and the host refuses a peer on another system or model. Protocol 8 adds the game
+Netplay sends the system in Hello (protocol 7; protocol 9 added the Super NES and GBA, 15 plugin platforms by id, 16 the 32X (13 and 14 were left to other
+branches), 19 the Sufami Turbo, Satellaview, Virtual Boy, Pokémon Mini and Game & Watch (17-18 are other branches'), and a version mismatch tells the older side to update; both sides build a Super NES image as the apps run it, `RomImage.Prepare`) and the host refuses a peer on another system or model. Protocol 8 adds the game
 itself (`Netplay.Content.cs`, `NetplayContent/`): the joiner sends Join, the host answers with its game announcement (content
 hash without headers or containers, names, patch, whether it offers the file), and the joiner's app finds, rebuilds or receives
 the game through an `INetplayGameProvider` (desktop `MainForm.NetplayGame.cs`, Android `NetplayJoinProvider.cs`) before it
@@ -195,6 +211,28 @@ notice). Speculative frames (run-ahead, rollback) never ask a device; the cartri
 in its state, so states, rewind and rollback replay the same picture. Device code: desktop `Video/MfCamera.cs` (Media
 Foundation source reader, opened on the first capture, closed on game change and when minimised), Android `AndroidCamera.cs`
 (Camera2, permission asked when a camera game starts). Test and selftest runs force the test pattern.
+
+**The odd Nintendo handhelds.** The Virtual Boy (`VbCore.Vb`, `docs/cleanroom/VBCORE.md`, console 28) shows its two eyes by a
+display mode the core renders (`VbDisplayMode`: red / cyan anaglyph by default, the left eye, side by side, cross-eye); the mode
+is each player's own, not emulated state. Its 384- or 768-wide picture is squeezed into the 256-wide front buffer for the filters,
+thumbnails and recordings (`FrontFrame.CopyWide`, averaging columns) and drawn exactly from a 3x HD copy (`FromWideHd`),
+`DisplayOptions.SourceStretch` putting the width back; it sits in the TV frame. Its right d-pad is four appended buttons
+(desktop `NesButton.VbRightUp..Right`, Android `GameAction.VbRight*`: I / K / J / L, the right stick, a second on-screen d-pad);
+the rest reads the Super NES rows. The Pokémon Mini (`PmCore.Pm`, `docs/cleanroom/PMCORE.md`, console 24, MD5 of the file, the
+rcheevos map: the CPU's 0-1FFFh) runs a built-in clean-room BIOS unless the user's `bios.min` is chosen (`PmBios`: Auto /
+Built-in / Original, like the GBA's; `Pm` implements `IBiosCore`). It reads the NES rows (`PmNesPad`: A, B, Select = C, Start =
+power) and its shock sensor travels as the microphone flag of the input frame, so movies and netplay carry it: a held hotkey on
+the desktop (`Hotkey.PokemonMiniShake`, V), on Android the on-screen SHAKE button, keyboard V (`GameAction.PmShake`) or a jolt of
+the phone (`AndroidMotion`, accelerometer, threshold and debounce; a setting turns it off). Its rumble motor (`Pm.RumbleChanged`,
+never raised while speculating) runs player 1's XInput / PlayStation motors on the desktop (`Input.RumblePlayer1`) and the phone's
+vibrator on Android, stopped while paused or in the menu. Its 96x64 picture has square pixels in an original tiny handheld frame
+(`TvFrameStyle.HandheldTiny`) and opens at twice the usual window scale (`DisplayGeometry.WindowScaleFactor`). The Game & Watch
+(`GwCore.Gw`, `docs/cleanroom/GWCORE.md`; no BIOS, no battery, no RetroAchievements: `AchievementSession.SupportsSystem` says so
+and the session tells the player) loads headerless `.bin` program dumps, which `RomFiles.SystemOfName` never claims: a `.bin` is a
+Game & Watch program by its size and page layout (`RomFiles.IsGameAndWatchProgram`, also in `RomProbe` for the library) or inside
+the set's "Nintendo - Game & Watch" folder (`RomFiles.InGameAndWatchFolder`, `RomIndex.WithFolder`), and the desktop's open dialog
+has a filter that says it. It reads the NES rows (`GwNesPad`: A = Action, B = Time, Start = Game A, Select = Game B, the turbo B
+row = Alarm); its 288x152 segment grid goes through the Virtual Boy's wide path, square pixels and no frame.
 
 `NesTest coretest` runs rewind, run-ahead, rollback netplay, movies, RAM search, achievement memory and pacing on `TestCore`, a
 small deterministic console that is not a NES, through the interface only, and the same checks on the real Game Boy core

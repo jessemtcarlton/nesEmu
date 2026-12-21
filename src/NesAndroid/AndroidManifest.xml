@@ -14,5 +14,7 @@
   <uses-feature android:name="android.hardware.camera.any" android:required="false" />
   <!-- tilt cartridges (MBC7) read the accelerometer when there is one -->
   <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="false" />
+  <!-- the Pokémon Mini's rumble motor runs the phone's vibrator (a normal permission: granted at install) -->
+  <uses-permission android:name="android.permission.VIBRATE" />
   <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 </manifest>

@@ -669,7 +669,14 @@ public sealed partial class Cpu65816
             case 0x54: BlockMove(1); break; // MVN
             case 0x44: BlockMove(-1); break; // MVP
             case 0xEA: Idle(); break; // NOP
-            case 0x42: Idle(); PC++; break; // WDM: the signature byte is skipped without a bus access
+            case 0x42: // WDM: the signature byte is skipped without a bus access; a built-in BIOS uses it as its trap
+                {
+                    Idle();
+                    uint at = (uint)PBR << 16 | PC;
+                    PC++;
+                    WdmHook?.Invoke(at);
+                    break;
+                }
             case 0xCB: Idle(); Idle(); Idle(); Waiting = true; break; // WAI
             case 0xDB: Idle(); Idle(); Idle(); Stopped = true; break; // STP
             default: throw new InvalidOperationException($"65816 opcode {op:X2} not decoded");

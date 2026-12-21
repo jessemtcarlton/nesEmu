@@ -1,0 +1,375 @@
+{
+  "set": "sg1000",
+  "name": "SG-1000 (No-Intro)",
+  "date": "2026-12-20",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "source": "earlier NesTest compat --csv run over the three Sega 8-bit sets, imported",
+  "games": [
+    {
+      "title": "007 James Bond (Japan) (Othello Multivision)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bank Panic (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Black Onyx, The (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bomb Jack (Japan, Australia) (Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Borderline (Japan, Europe, Australia, New Zealand) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Castle, The (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Chack'n Pop (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Challenge Derby (Japan) (Rev 1) (Othello Multivision)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Champion Baseball (Japan, Australia, New Zealand) (Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Champion Billiards (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Champion Boxing (Japan, New Zealand) (Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Champion Golf (Japan, Europe, Australia, New Zealand) (Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Champion Ice Hockey (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Champion Kendou (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Champion Pro Wrestling (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Champion Soccer (Japan, Europe) (Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Champion Tennis (Japan, Europe, Australia, New Zealand) (Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Championship Lode Runner (Japan, Australia) (Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Choplifter (Japan, Australia) (Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Congo Bongo (Japan, Europe, Australia, New Zealand) (En) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "C_So! (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Doki Doki Penguin Land (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dragon Wang (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Drol (Japan, Australia) (Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Elevator Action (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 86 frames (a fade)"
+    },
+    {
+      "title": "Exerion (Japan, Europe, Australia, New Zealand) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Flicky (Japan, New Zealand) (Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Girl's Garden (Japan, Australia) (Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Golgo 13 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "GP World (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gulkave (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Guzzler (Japan) (Othello Multivision)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "H.E.R.O. (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hang On II (Japan, Australia) (Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Home Mahjong (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hustle Chumy (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hyper Sports (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lode Runner (Japan, Europe, Australia) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mahjong (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Monaco GP (Japan, Europe) (Ja) (Rev 2)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "N-Sub (Japan, Europe, Australia, New Zealand) (Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ninja Princess (Japan, Australia) (Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Okamoto Ayako no Match Play Golf (Japan) (Rev 1) (Othello Multivision)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Orguss (Japan, Europe, Australia, New Zealand) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Othello (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pacar (Japan, Europe, Australia, New Zealand) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pachinko (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pachinko II (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pitfall II - The Lost Caverns (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pop Flamer (Japan, Europe, Australia, New Zealand) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Q-bert (Japan) (Othello Multivision)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rock n' Bolt (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Safari Hunting (Japan, Europe, Australia, New Zealand) (Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Safari Race (Japan, Europe, Australia, New Zealand) (Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "San-nin Mahjong (Japan) (Othello Multivision)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sega Flipper (Japan, Europe, Australia, New Zealand) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sega-Galaga (Japan, Australia) (Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Serizawa Hachidan no Tsumeshougi (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shinnyushain Tooru-kun (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sindbad Mystery (Japan, Europe, Australia, New Zealand) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Soukoban (Japan, Australia) (Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Space Armor (Japan) (Rev 1) (Othello Multivision)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Space Invaders (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Space Mountain (Japan) (Othello Multivision)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Space Slalom (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Star Force (Japan, Australia) (Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Star Jacker (Japan, Europe) (En) (Rev 2)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Tank (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wonder Boy (Japan, Australia) (Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Yamato (Japan, Europe, Australia, New Zealand) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zaxxon (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zippy Race (Japan, Australia) (Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zoom 909 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    }
+  ]
+}

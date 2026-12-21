@@ -24,7 +24,7 @@ public sealed class MdInputLayout : InputLayout
 /// <summary>The Mega Drive / Genesis as an <see cref="IConsoleCore"/>: rewind, run-ahead, netplay, movies, RAM search and
 /// achievements. Picture 320x224 (H40) or 256x224 (H32), 240 lines in PAL's V30 mode, 448 / 480 in double-resolution interlace;
 /// hosts show it at 4:3. 59.92 or 49.70 frames a second. Sound stereo.</summary>
-public sealed partial class Md : ICartridgeCore
+public sealed partial class Md : ICartridgeCore, IBiosCore
 {
     [NonState] int _specDepth;
     [NonState] bool _specDiscard;
@@ -32,7 +32,7 @@ public sealed partial class Md : ICartridgeCore
     [NonState] MdCartridge? _memoryFor;
     [NonState] MemoryStream? _stateBody;
 
-    ConsoleSystem IConsoleCore.System => ConsoleSystem.MegaDrive;
+    ConsoleSystem IConsoleCore.System => Mars != null ? ConsoleSystem.Sega32X : ConsoleSystem.MegaDrive;
     public bool IsLoaded => Cart != null;
     /// <summary>CRC32 of the ROM image (de-interleaved).</summary>
     public uint ContentCrc => _romCrc;
@@ -105,6 +105,7 @@ public sealed partial class Md : ICartridgeCore
     {
         Vdp.AfterStateLoad();
         Cpu.Attach(this);
+        Mars?.AfterStateLoad();
     }
 
     /// <summary>Values a state could carry that the core would index with.</summary>
@@ -114,13 +115,18 @@ public sealed partial class Md : ICartridgeCore
         && _thCount.Length == 2 && _thCount.All(c => c is >= 0 and <= 4) && SixButton.Length == 2
         && _sram.Length == (Cart!.Save is MdSaveKind.None or MdSaveKind.Eeprom ? 0 : Cart.SaveSize)
         && _eeprom.Data.Length == (Cart.Save == MdSaveKind.Eeprom ? Cart.EepromWiring.Size : 128)
-        && _ymPhase is >= 0 and < YmClocks && _psgPhase is >= 0 and < PsgClocks && _z80Bank is >= 0 and < 0x200;
+        && _ymPhase is >= 0 and < YmClocks && _psgPhase is >= 0 and < PsgClocks && _z80Bank is >= 0 and < 0x200
+        && (Mars == null || Mars.IsConsistent());
 
     const uint StateMagic = 0x5344444D; // "MDDS"
+    const uint MarsStateMagic = 0x5358324D; // "M2XS": a 32X game's state, whose header also names the boot ROMs (IBiosCore)
     const int StateVersion = 1;
     const int MaxState = 4 << 20;
 
-    /// <summary>A save-state file: header (magic, version, ROM CRC, layout signature, region) then the Brotli-compressed raw state.</summary>
+    int StateHeaderSize => Mars != null ? 24 : 20;
+
+    /// <summary>A save-state file: header (magic, version, ROM CRC, layout signature, region; for a 32X game the boot ROMs'
+    /// identity) then the Brotli-compressed raw state.</summary>
     public byte[] SaveState()
     {
         if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
@@ -128,12 +134,13 @@ public sealed partial class Md : ICartridgeCore
         _stateBody.SetLength(0);
         StateSnapshot.Save(this, _stateBody, Excluded);
         using var ms = new MemoryStream();
-        Span<byte> head = stackalloc byte[20];
-        BinaryPrimitives.WriteUInt32LittleEndian(head, StateMagic);
+        Span<byte> head = stackalloc byte[StateHeaderSize];
+        BinaryPrimitives.WriteUInt32LittleEndian(head, Mars != null ? MarsStateMagic : StateMagic);
         BinaryPrimitives.WriteInt32LittleEndian(head[4..], StateVersion);
         BinaryPrimitives.WriteUInt32LittleEndian(head[8..], _romCrc);
         BinaryPrimitives.WriteUInt32LittleEndian(head[12..], StateSnapshot.LayoutSignature(this, Excluded));
         BinaryPrimitives.WriteInt32LittleEndian(head[16..], (Pal ? 1 : 0) | (Japanese ? 2 : 0));
+        if (Mars != null) BinaryPrimitives.WriteUInt32LittleEndian(head[20..], Mars.Bios.Id);
         ms.Write(head);
         using (var br = new System.IO.Compression.BrotliStream(ms, System.IO.Compression.CompressionLevel.Fastest, true))
             br.Write(_stateBody.GetBuffer(), 0, (int)_stateBody.Length);
@@ -141,22 +148,35 @@ public sealed partial class Md : ICartridgeCore
     }
 
     /// <summary>Loads a file from <see cref="SaveState"/>; throws <see cref="InvalidDataException"/> for another game or region,
-    /// another build's layout or a damaged file (the console is then unchanged).</summary>
+    /// another build's layout or a damaged file (the console is then unchanged). A 32X state made with other boot ROMs switches
+    /// to them, or is refused with a message naming them when they are not available here.</summary>
     public void LoadState(byte[] data)
     {
         ArgumentNullException.ThrowIfNull(data);
         if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
-        if (data.Length < 20 || BinaryPrimitives.ReadUInt32LittleEndian(data) != StateMagic) throw new InvalidDataException("Not a Mega Drive save state");
+        int headSize = StateHeaderSize;
+        uint magic = Mars != null ? MarsStateMagic : StateMagic;
+        if (data.Length < headSize || BinaryPrimitives.ReadUInt32LittleEndian(data) != magic)
+            throw new InvalidDataException(Mars != null ? "Not a 32X save state" : "Not a Mega Drive save state");
         if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4)) != StateVersion) throw new InvalidDataException("Unsupported save state version");
         if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(8)) != _romCrc) throw new InvalidDataException("Save state is for another game");
         if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12)) != StateSnapshot.LayoutSignature(this, Excluded))
             throw new InvalidDataException("Save state is from another build");
         int region = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(16));
         if (region != ((Pal ? 1 : 0) | (Japanese ? 2 : 0))) throw new InvalidDataException("Save state is for a console of another region");
+        MarsBios? bios = null;
+        if (Mars != null)
+        {
+            uint id = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(20));
+            if (id != Mars.Bios.Id)
+                bios = id == BiosIds.BuiltIn ? MarsBios.BuiltIn
+                    : MarsBiosFile.Find(null) is { } b && b.Id == id ? b
+                    : throw new InvalidDataException(MissingMarsBios(id, "save state"));
+        }
         using var raw = new MemoryStream();
         try
         {
-            using var br = new System.IO.Compression.BrotliStream(new MemoryStream(data, 20, data.Length - 20), System.IO.Compression.CompressionMode.Decompress);
+            using var br = new System.IO.Compression.BrotliStream(new MemoryStream(data, headSize, data.Length - headSize), System.IO.Compression.CompressionMode.Decompress);
             var buf = new byte[81920];
             int n;
             while ((n = br.Read(buf)) > 0)
@@ -179,9 +199,12 @@ public sealed partial class Md : ICartridgeCore
             AfterStateLoad();
             throw e as InvalidDataException ?? new InvalidDataException("Bad save state", e);
         }
+        if (bios != null) Mars!.UseBios(bios);
         AfterStateLoad();
         ClearAudio();
     }
+
+    static string MissingMarsBios(uint id, string what) => BiosIds.Missing(ConsoleSystem.Sega32X, id, what);
 
     /// <summary>FNV-1a over the emulated state: both CPUs, the clocks, the RAMs, the VDP's memories and registers, the sound
     /// chips' timing, the mapper and the pads (not the host-rate audio filters).</summary>
@@ -200,6 +223,7 @@ public sealed partial class Md : ICartridgeCore
         foreach (ushort w in Vdp.Cram) W(w);
         foreach (ushort w in Vdp.Vsram) W(w);
         W(Vdp.Line); W(_z80Bank); W(_pad[0]); W(_pad[1]); W(_audioAt);
+        Mars?.Hash(A, W);
         return h;
     }
 
@@ -240,7 +264,8 @@ public sealed partial class Md : ICartridgeCore
     /// <summary>Address spaces: "bus" (the 68000's 16 MB: ROM and RAM peeked without side effects), "ram" (64 KB at FF0000h,
     /// searchable), "z80ram" (8 KB, searchable), "sram" (the cartridge's save RAM), "vram", "cram", "vsram" and "achievements"
     /// (the RetroAchievements map: the 68000 RAM at 0 with the bytes of each word swapped, as RetroAchievements lays it out,
-    /// then the save RAM at 10000h).</summary>
+    /// then the save RAM at 10000h). A 32X game adds "sdram" (256 KB, searchable) and its "achievements" map is the 68000 RAM
+    /// then the SDRAM at 10000h.</summary>
     public IReadOnlyList<MemorySpace> Memory
     {
         get
@@ -259,6 +284,16 @@ public sealed partial class Md : ICartridgeCore
                     a => a < 0x10000 ? _ram[a ^ 1] : a - 0x10000 < _sram.Length ? _sram[a - 0x10000] : (byte)0,
                     (a, v) => { if (a < 0x10000) _ram[a ^ 1] = v; else if (a - 0x10000 < _sram.Length) _sram[a - 0x10000] = v; }),
             };
+            if (Mars is { } mars)
+            {
+                // the 32X: SDRAM (searchable, as the SH-2s see it at 06000000h), and the RetroAchievements map in place of the
+                // Mega Drive's: the 68000 RAM at 0, the SDRAM at 10000h, both with the bytes of each word swapped
+                var sd = mars.Sdram;
+                list.Insert(3, MemorySpace.OfArray("sdram", MemoryKind.WorkRam, sd, 0x06000000, searchable: true));
+                list[^1] = new("achievements", MemoryKind.Achievements, 0x50000,
+                    a => a < 0x10000 ? _ram[a ^ 1] : sd[(a - 0x10000) ^ 1],
+                    (a, v) => { if (a < 0x10000) _ram[a ^ 1] = v; else sd[(a - 0x10000) ^ 1] = v; });
+            }
             _memoryFor = Cart;
             return _memory = list.ToArray();
         }

@@ -13,7 +13,7 @@ using NesCore.Systems;
 /// </summary>
 static partial class TvFrameTest
 {
-    static readonly TvFrameStyle[] Handhelds = [TvFrameStyle.HandheldBrick, TvFrameStyle.HandheldPocket, TvFrameStyle.HandheldWide];
+    static readonly TvFrameStyle[] Handhelds = [TvFrameStyle.HandheldBrick, TvFrameStyle.HandheldPocket, TvFrameStyle.HandheldWide, TvFrameStyle.HandheldTiny];
 
     /// <summary>View sizes: desktop, fullscreen, phones both ways, the Android portrait game area above the touch controls.</summary>
     static readonly (int W, int H)[] HandSizes = [(1280, 720), (1920, 1080), (2560, 1440), (800, 600), (3440, 1440), (1080, 2400), (2400, 1080),
@@ -23,9 +23,17 @@ static partial class TvFrameTest
     {
         var o = new DisplayOptions { Filter = FilterMode.Nearest, IntegerScaling = true };
         set?.Invoke(o);
-        var (w, h) = s == ConsoleSystem.GameBoyAdvance ? (240, 160) : s == ConsoleSystem.Nes ? (256, 240) : (160, 144);
+        var (w, h) = PictureSize(s);
         return o.ForSource(w, h, s);
     }
+
+    static (int W, int H) PictureSize(ConsoleSystem s) => s switch
+    {
+        ConsoleSystem.GameBoyAdvance => (240, 160),
+        ConsoleSystem.Nes => (256, 240),
+        ConsoleSystem.PokemonMini => (96, 64),
+        _ => (160, 144),
+    };
 
     static void RunHandhelds(string[] a, string? outDir)
     {
@@ -52,7 +60,10 @@ static partial class TvFrameTest
         Check(SystemFrames.For(tv, ConsoleSystem.Nes) == TvFrameStyle.BlackTv && SystemFrames.For(tv, ConsoleSystem.SuperNes) == TvFrameStyle.BlackTv,
               "home consoles: the TV frame setting");
         Check(SystemFrames.For(tv, ConsoleSystem.GameBoy) == TvFrameStyle.HandheldBrick && SystemFrames.For(tv, ConsoleSystem.GameBoyColor) == TvFrameStyle.HandheldPocket
-              && SystemFrames.For(tv, ConsoleSystem.GameBoyAdvance) == TvFrameStyle.HandheldWide, "Auto: Game Boy brick, Color pocket, Advance wide");
+              && SystemFrames.For(tv, ConsoleSystem.GameBoyAdvance) == TvFrameStyle.HandheldWide && SystemFrames.For(tv, ConsoleSystem.PokemonMini) == TvFrameStyle.HandheldTiny
+              && SystemFrames.For(new DisplayOptions { HandheldFrame = HandheldFrameChoice.Tiny }, ConsoleSystem.GameBoy) == TvFrameStyle.HandheldTiny
+              && SystemFrames.ChoiceNames.Length == Enum.GetValues<HandheldFrameChoice>().Length && TvFrame.Names.Length == Enum.GetValues<TvFrameStyle>().Length,
+              "Auto: Game Boy brick, Color pocket, Advance wide, Pokémon Mini tiny (a name for each)");
         Check(SystemFrames.For(new DisplayOptions { TvFrame = TvFrameStyle.Arcade, HandheldFrame = HandheldFrameChoice.SameAsTv }, ConsoleSystem.GameBoy) == TvFrameStyle.Arcade
               && SystemFrames.For(new DisplayOptions { TvFrame = TvFrameStyle.Arcade, HandheldFrame = HandheldFrameChoice.None }, ConsoleSystem.GameBoyAdvance) == TvFrameStyle.None
               && SystemFrames.For(new DisplayOptions { HandheldFrame = HandheldFrameChoice.Wide }, ConsoleSystem.GameBoy) == TvFrameStyle.HandheldWide,
@@ -80,7 +91,13 @@ static partial class TvFrameTest
 
     static DisplayOptions SourceFor(TvFrameStyle style, bool integer, bool nes = false)
     {
-        var sys = nes ? ConsoleSystem.Nes : style == TvFrameStyle.HandheldWide ? ConsoleSystem.GameBoyAdvance : style == TvFrameStyle.HandheldPocket ? ConsoleSystem.GameBoyColor : ConsoleSystem.GameBoy;
+        var sys = nes ? ConsoleSystem.Nes : style switch
+        {
+            TvFrameStyle.HandheldWide => ConsoleSystem.GameBoyAdvance,
+            TvFrameStyle.HandheldPocket => ConsoleSystem.GameBoyColor,
+            TvFrameStyle.HandheldTiny => ConsoleSystem.PokemonMini,
+            _ => ConsoleSystem.GameBoy,
+        };
         return Gb(sys, o => { o.IntegerScaling = integer; o.HandheldFrame = HandheldFrameChoice.Auto; if (nes) { o.TvFrame = style; o.Aspect = AspectMode.Ntsc87; } });
     }
 
@@ -121,11 +138,11 @@ static partial class TvFrameTest
         var portrait = TvFrame.Layout(style, SourceFor(style, true), 1080, 1362);
         var land = TvFrame.Layout(style, SourceFor(style, true), 2400, 1080);
         var desk = TvFrame.Layout(style, SourceFor(style, true), 1920, 1080);
-        bool wide = style == TvFrameStyle.HandheldWide;
+        bool tiny = style == TvFrameStyle.HandheldTiny, wide = style == TvFrameStyle.HandheldWide || tiny;
         Console.WriteLine($"    phone portrait area 1080x1362: picture {portrait.Picture.W}x{portrait.Picture.H}{(portrait.CloseUp ? " close-up" : "")}; " +
                           $"landscape 2400x1080: {land.Picture.W}x{land.Picture.H}{(land.CloseUp ? " close-up" : "")}; 1920x1080: {desk.Picture.W}x{desk.Picture.H}{(desk.CloseUp ? " close-up" : "")}");
-        Check(wide ? !land.CloseUp && land.Picture.H >= 480 : desk.CloseUp && desk.Picture.H >= 432 && portrait.Picture.H >= 432,
-              wide ? "wide: whole on a landscape phone at 3x or more" : "portrait: 3x or more in a 16:9 fullscreen (close-up) and on a phone held upright");
+        Check(wide ? !land.CloseUp && land.Picture.H >= (tiny ? 6 * 64 : 480) : desk.CloseUp && desk.Picture.H >= 432 && portrait.Picture.H >= 432,
+              tiny ? "tiny: whole on a landscape phone at 6x or more" : wide ? "wide: whole on a landscape phone at 3x or more" : "portrait: 3x or more in a 16:9 fullscreen (close-up) and on a phone held upright");
         if (!wide)
         {
             // without integer scaling (the phone's default) a phone held upright shows the whole portrait case, the picture
@@ -244,9 +261,11 @@ static partial class TvFrameTest
         var lit = opt.Clone(); lit.HandheldBacklight = true;
         var green = opt.Clone(); green.GameBoyPalette = GameBoyPalette.ClassicGreen;
         int Ver(DisplayOptions o) { var k = new TvFrameCache(); k.Update(o, 1280, 720); return k.Pixels.AsSpan(0, 1280 * 720).SequenceEqual(on.Pixels.AsSpan(0, 1280 * 720)) ? 0 : 1; }
-        bool brick = style == TvFrameStyle.HandheldBrick;
-        Check(Ver(shell) == (brick ? 0 : 1) && Ver(lit) == (brick ? 0 : 1) && Ver(green) == (brick ? 1 : 0),
-              brick ? "brick: grey whatever the shell, always unlit; the palette sets the LCD's shade" : "shell and backlight change the image; the Game Boy palette does not (colour LCD)");
+        bool brick = style == TvFrameStyle.HandheldBrick, tiny = style == TvFrameStyle.HandheldTiny;
+        Check(Ver(shell) == (brick ? 0 : 1) && Ver(lit) == (brick || tiny ? 0 : 1) && Ver(green) == (brick ? 1 : 0),
+              brick ? "brick: grey whatever the shell, always unlit; the palette sets the LCD's shade"
+              : tiny ? "tiny: the shell changes the image; never lit, its own LCD shade whatever the Game Boy palette"
+              : "shell and backlight change the image; the Game Boy palette does not (colour LCD)");
     }
 
     /// <summary>Previews: each handheld over a real (or synthetic) picture, at desktop, fullscreen and phone sizes, its variants.</summary>
@@ -256,6 +275,7 @@ static partial class TvFrameTest
         var gb = GamePicture(Arg("--gbrom") ?? @"X:\Emulators\Roms\Nintendo - Game Boy\Super Mario Land 2 - 6 Golden Coins (USA, Europe) (Rev 2).zip", ConsoleSystem.GameBoy, 900);
         var gbc = GamePicture(Arg("--gbcrom") ?? @"X:\Emulators\Roms\Nintendo - Game Boy Color\Super Mario Bros. Deluxe (USA, Europe) (Rev 1).zip", ConsoleSystem.GameBoyColor, 1500);
         var gba = GamePicture(Arg("--gbarom") ?? @"X:\Emulators\Roms\Nintendo - Game Boy Advance\Advance Wars (USA) (Rev 1).zip", ConsoleSystem.GameBoyAdvance, 1500);
+        var pm = GamePicture(Arg("--pmrom") ?? @"X:\Emulators\Roms\Nintendo - Pokemon Mini\Pokemon Puzzle Collection (USA, Europe).zip", ConsoleSystem.PokemonMini, 900);
         void Shot(string name, TvFrameStyle style, uint[] pic, int pw, int ph, ConsoleSystem sys, int w, int h, Action<DisplayOptions>? set = null)
         {
             var o = Gb(sys, o => { o.IntegerScaling = true; set?.Invoke(o); });
@@ -283,6 +303,7 @@ static partial class TvFrameTest
             Shot($"hh-brick-{w}x{h}", TvFrameStyle.HandheldBrick, gb.Px, 160, 144, ConsoleSystem.GameBoy, w, h);
             Shot($"hh-pocket-{w}x{h}", TvFrameStyle.HandheldPocket, gbc.Px, 160, 144, ConsoleSystem.GameBoyColor, w, h);
             Shot($"hh-wide-{w}x{h}", TvFrameStyle.HandheldWide, gba.Px, 240, 160, ConsoleSystem.GameBoyAdvance, w, h);
+            Shot($"hh-tiny-{w}x{h}", TvFrameStyle.HandheldTiny, pm.Px, 96, 64, ConsoleSystem.PokemonMini, w, h);
         }
         Shot("hh-brick-green-1080x1362", TvFrameStyle.HandheldBrick, GreenPicture(gb.Px), 160, 144, ConsoleSystem.GameBoy, 1080, 1362, o => o.GameBoyPalette = GameBoyPalette.ClassicGreen);
         Shot("hh-brick-noglass-1920x1080", TvFrameStyle.HandheldBrick, gb.Px, 160, 144, ConsoleSystem.GameBoy, 1920, 1080, o => o.TvGlass = false);
@@ -290,9 +311,10 @@ static partial class TvFrameTest
         {
             Shot($"hh-pocket-{shell.ToString().ToLowerInvariant()}-1080x1362", TvFrameStyle.HandheldPocket, gbc.Px, 160, 144, ConsoleSystem.GameBoyColor, 1080, 1362, o => o.HandheldShell = shell);
             Shot($"hh-wide-{shell.ToString().ToLowerInvariant()}-1920x1080", TvFrameStyle.HandheldWide, gba.Px, 240, 160, ConsoleSystem.GameBoyAdvance, 1920, 1080, o => o.HandheldShell = shell);
+            Shot($"hh-tiny-{shell.ToString().ToLowerInvariant()}-1920x1080", TvFrameStyle.HandheldTiny, pm.Px, 96, 64, ConsoleSystem.PokemonMini, 1920, 1080, o => o.HandheldShell = shell);
         }
         Shot("hh-wide-backlit-1920x1080", TvFrameStyle.HandheldWide, gba.Px, 240, 160, ConsoleSystem.GameBoyAdvance, 1920, 1080, o => o.HandheldBacklight = true);
-        Console.WriteLine($"handheld previews ({gb.Source}; {gbc.Source}; {gba.Source}): " + Path.GetFullPath(outDir));
+        Console.WriteLine($"handheld previews ({gb.Source}; {gbc.Source}; {gba.Source}; {pm.Source}): " + Path.GetFullPath(outDir));
     }
 
     /// <summary>The shades a greyscale picture would have with the classic green palette (for the preview only).</summary>
@@ -305,16 +327,23 @@ static partial class TvFrameTest
     /// <summary>A frame of a real game (read-only set, zipped) run on its core, or a synthetic picture of the system's size.</summary>
     static (uint[] Px, string Source) GamePicture(string path, ConsoleSystem sys, int frames)
     {
-        int w = sys == ConsoleSystem.GameBoyAdvance ? 240 : 160, h = sys == ConsoleSystem.GameBoyAdvance ? 160 : 144;
+        var (w, h) = PictureSize(sys);
         try
         {
             if (File.Exists(path))
             {
                 byte[] data = File.ReadAllBytes(path);
                 if (RomFiles.IsZip(data))
-                    data = RomFiles.ExtractRom(data, Path.GetFileName(path), sys == ConsoleSystem.GameBoyAdvance ? [".gba"] : RomFiles.GameBoyExtensions).Data;
+                    data = RomFiles.ExtractRom(data, Path.GetFileName(path), RomFiles.Extensions(sys)).Data;
                 uint[] fb;
-                if (sys == ConsoleSystem.GameBoyAdvance)
+                if (sys == ConsoleSystem.PokemonMini)
+                {
+                    var g = new PmCore.Pm(); // the built-in BIOS
+                    g.Load(data);
+                    for (int i = 0; i < frames; i++) { if (i % 90 > 80) g.ApplyInput(Pad(0x01)); else g.ApplyInput(Pad(0)); g.RunFrame(); }
+                    fb = g.FrameBuffer;
+                }
+                else if (sys == ConsoleSystem.GameBoyAdvance)
                 {
                     var g = new GbaCore.Gba();
                     g.Load(data);

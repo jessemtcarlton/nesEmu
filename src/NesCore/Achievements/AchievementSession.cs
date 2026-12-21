@@ -213,25 +213,34 @@ public sealed class AchievementSession : IDisposable
         ConsoleSystem.MasterSystem => 11,
         ConsoleSystem.GameGear => 15,
         ConsoleSystem.Sg1000 => 33,
+        ConsoleSystem.VirtualBoy => 28,
+        ConsoleSystem.PokemonMini => 24,
         ConsoleSystem.MegaDrive => 1,
+        ConsoleSystem.Sega32X => 10,
         ConsoleSystem.Commodore64 => 30,
         ConsoleSystem.Vic20 => 34,
         _ when Platforms.Find(system)?.Info?.Achievements is { } ra => (uint)ra.ConsoleId,
         _ => RC_CONSOLE_NINTENDO,
     };
 
+    /// <summary>RetroAchievements has achievement sets for <paramref name="system"/>'s games. The Game &amp; Watch has none: rcheevos
+    /// names a console id for it (60) but docs.retroachievements.org lists no emulator support and no game hash method for it
+    /// ("Emulator Support and Issues", "Game Identification").</summary>
+    public static bool SupportsSystem(ConsoleSystem system) => system != ConsoleSystem.GameAndWatch;
+
     /// <summary>The game hash RetroAchievements identifies a ROM by: NES and FDS images without their 16-byte header
-    /// (rc_hash_nes); Game Boy, Game Boy Color, Game Boy Advance, SG-1000, Master System and Game Gear the MD5 of the whole ROM file; Super NES the MD5 of the file
+    /// (rc_hash_nes); Game Boy, Game Boy Color, Game Boy Advance, SG-1000, Master System, Game Gear, Virtual Boy and Pokémon Mini the MD5 of the whole ROM file; Super NES the MD5 of the file
     /// without its first 512 bytes when its size is 512 more than a multiple of 8 KiB (a copier header), else of the whole file
     /// (docs.retroachievements.org, "Game Identification"); the Mega Drive the MD5 of the ROM as the 68000 sees it (an .smd dump
-    /// de-interleaved and without its header: the hosts pass that image).</summary>
+    /// de-interleaved and without its header: the hosts pass that image); the 32X the MD5 of the whole file (rc_hash.c).</summary>
     public static string GameHash(byte[] romFile, ConsoleSystem system)
     {
         ArgumentNullException.ThrowIfNull(romFile);
         return system switch
         {
             ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor or ConsoleSystem.GameBoyAdvance
-                or ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear or ConsoleSystem.MegaDrive
+                or ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear or ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X
+                or ConsoleSystem.VirtualBoy or ConsoleSystem.PokemonMini
                 or ConsoleSystem.Commodore64 or ConsoleSystem.Vic20 => rc_hash_buffer(romFile), // the whole file (rcheevos hashes C64 disks so)
             ConsoleSystem.SuperNes => rc_hash_buffer(romFile.Length % 8192 == 512 ? romFile.AsSpan(512) : romFile),
             _ when Platforms.Find(system)?.Info is { } p => rc_hash_buffer(romFile.AsSpan(Math.Min(p.ContentHeaderBytes, romFile.Length))), // a plugin platform: rcheevos' whole-file hash
@@ -248,7 +257,14 @@ public sealed class AchievementSession : IDisposable
         ConsoleSystem.GameBoyAdvance => 0x58000, // IWRAM at 0, EWRAM at $8000, save memory at $48000 (64 KiB)
         ConsoleSystem.MasterSystem or ConsoleSystem.GameGear => 0xA000, // system RAM at 0, cartridge RAM at $2000 (32 KiB)
         ConsoleSystem.Sg1000 => 0x6000, // RAM at 0, expansion RAM at $400, $2000 and $4000
+        // WRAM (64 KiB) at 0, game pak RAM (8 KiB) at $10000: the VbCore "achievements" space. Not verified against
+        // RetroAchievements' documentation (its pages do not describe the Virtual Boy's memory map)
+        ConsoleSystem.VirtualBoy => 0x12000,
+        // the CPU's first 8 KiB as rcheevos maps them (consoleinfo.c: "BIOS RAM" 0-$FFF, "System RAM" $1000-$1FFF): the BIOS at
+        // 0, the 4 KiB RAM at $1000, each at its own CPU address (the PmCore "achievements" space)
+        ConsoleSystem.PokemonMini => 0x2000,
         ConsoleSystem.MegaDrive => 0x20000, // 68000 RAM at 0 (bytes of each word swapped), save RAM at $10000
+        ConsoleSystem.Sega32X => 0x50000, // 68000 RAM at 0, the 32X's SDRAM at $10000 (both with the bytes of each word swapped)
         ConsoleSystem.Commodore64 or ConsoleSystem.Vic20 => 0x10000, // the 64 KB of RAM (under the ROMs and I/O)
         _ when Platforms.IsPlugin(system) => uint.MaxValue, // a plugin platform: its core's achievements space decides (reads past it give 0)
         _ => RaNesMemory.Size,
@@ -261,6 +277,14 @@ public sealed class AchievementSession : IDisposable
     /// patched). Returns at once.</summary>
     public Task LoadGameAsync(byte[] romFile, ConsoleSystem system)
     {
+        if (!SupportsSystem(system))
+        {
+            bool loggedIn;
+            lock (_lock) { UnloadLocked(); _system = system; loggedIn = Token != null; }
+            RaiseChanged();
+            if (loggedIn) Notify(RaNotificationKind.Info, "RetroAchievements", $"Achievements aren't available for {ConsoleSystems.Name(system)} games");
+            return Task.CompletedTask;
+        }
         string hash = GameHash(romFile, system);
         int gen;
         string? user, token;

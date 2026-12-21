@@ -84,7 +84,10 @@ static class Baseline
             var sys = RomFiles.Detect(path);
             if (RomFiles.IsGameBoy(sys)) return HashGb(path, frames);
             if (RomFiles.IsSega8(sys)) return HashSms(path, sys, frames);
-            if (sys == ConsoleSystem.MegaDrive) return HashMd(path, frames);
+            if (sys == ConsoleSystem.VirtualBoy) return HashVb(path, frames);
+            if (sys == ConsoleSystem.PokemonMini) return HashPm(path, frames);
+            if (sys == ConsoleSystem.SuperNes) return HashSnes(path, frames);
+            if (RomFiles.IsMegaDriveFamily(sys)) return HashMd(path, frames);
             if (RomFiles.IsCommodore(sys)) return HashCbm(path, frames);
             int n = frames.Max();
             var input = new byte[n + 2];
@@ -147,6 +150,80 @@ static class Baseline
         return new(tag, -1, sms.ContentCrc, h, null);
     }
 
+    /// <summary>Super NES run (the Sufami Turbo and Satellaview sets): the built-in add-on BIOS, <see cref="SnesAddOnTest.Script"/>
+    /// on pad 1; hashes of work RAM + cartridge RAM (the achievements map) and the ARGB picture after frame k.</summary>
+    static RomRun HashSnes(string path, int[] frames)
+    {
+        var image = RomImage.Read(File.ReadAllBytes(path), path, RomFiles.SuperNesExtensions, stripCopierHeader: true);
+        var snes = new SnesCore.Snes();
+        snes.Apu.DiscardOutput = true;
+        snes.Load(image.Image);
+        var ram = snes.Memory.First(m => m.Name == "achievements");
+        var h = new Dictionary<int, string>();
+        int n = frames.Max();
+        for (int f = 1; f <= n; f++)
+        {
+            snes.SetButtons(0, SnesAddOnTest.Script(f - 1));
+            snes.RunFrame();
+            if (!frames.Contains(f)) continue;
+            uint r = DiffTest.FnvBasis;
+            for (int i = 0; i < ram.Size; i++) r = (r ^ ram.Peek(i)) * DiffTest.FnvPrime;
+            uint scr = DiffTest.FnvBasis;
+            foreach (var px in snes.FrameBuffer) scr = (scr ^ px) * DiffTest.FnvPrime;
+            h[f] = $"{r:x8}:{scr:x8}";
+        }
+        return new(snes.AddOn == SnesCore.SnesAddOn.None ? "SNES" : snes.AddOn.ToString(), -1, snes.ContentCrc, h, null);
+    }
+
+    /// <summary>Virtual Boy run: <see cref="VbTest.ScriptedInput"/> on the game pad; hashes of WRAM + game pak RAM and the
+    /// anaglyph ARGB picture after frame k.</summary>
+    static RomRun HashVb(string path, int[] frames)
+    {
+        var vb = new VbCore.Vb();
+        vb.Vsu.DiscardOutput = true;
+        vb.Load(VbTest.ReadRom(path));
+        var ram = vb.Memory.First(m => m.Name == "achievements");
+        var h = new Dictionary<int, string>();
+        int n = frames.Max();
+        for (int f = 1; f <= n; f++)
+        {
+            vb.Buttons = VbTest.ScriptedInput(f - 1);
+            vb.RunFrame();
+            if (!frames.Contains(f)) continue;
+            uint r = DiffTest.FnvBasis;
+            for (int i = 0; i < ram.Size; i++) r = (r ^ ram.Peek(i)) * DiffTest.FnvPrime;
+            uint scr = DiffTest.FnvBasis;
+            foreach (var px in vb.FrameBuffer.AsSpan(0, 384 * 224)) scr = (scr ^ px) * DiffTest.FnvPrime;
+            h[f] = $"{r:x8}:{scr:x8}";
+        }
+        return new("VB", -1, vb.ContentCrc, h, null);
+    }
+
+    /// <summary>Pokémon Mini run: <see cref="PmTest.ScriptedInput"/> on the keys; hashes of RAM + registers (the 4 KiB RAM
+    /// then 2000h-20FFh) and the ARGB picture after frame k.</summary>
+    static RomRun HashPm(string path, int[] frames)
+    {
+        var pm = new PmCore.Pm { DiscardOutput = true };
+        pm.Load(PmTest.ReadRom(path));
+        var ram = pm.Memory.First(m => m.Name == "ram");
+        var bus = pm.Memory.First(m => m.Name == "bus");
+        var h = new Dictionary<int, string>();
+        int n = frames.Max();
+        for (int f = 1; f <= n; f++)
+        {
+            pm.Buttons = PmTest.ScriptedInput(f - 1);
+            pm.RunFrame();
+            if (!frames.Contains(f)) continue;
+            uint r = DiffTest.FnvBasis;
+            for (int i = 0; i < ram.Size; i++) r = (r ^ ram.Peek(i)) * DiffTest.FnvPrime;
+            for (int i = 0x2000; i < 0x2100; i++) r = (r ^ bus.Peek(i)) * DiffTest.FnvPrime;
+            uint scr = DiffTest.FnvBasis;
+            foreach (var px in pm.FrameBuffer) scr = (scr ^ px) * DiffTest.FnvPrime;
+            h[f] = $"{r:x8}:{scr:x8}";
+        }
+        return new("PM", -1, pm.ContentCrc, h, null);
+    }
+
     /// <summary>Mega Drive run: the console by the header and the file name (Auto), six-button pads, <see cref="DiffTest.DefaultInput"/>
     /// through the apps' mapping (NES A = C, B = B, Start = Start, Select = Mode); hashes of the 64 KB 68000 RAM and the ARGB
     /// picture after frame k.</summary>
@@ -176,7 +253,7 @@ static class Baseline
             for (int i = 0; i < md.FrameWidth * md.FrameHeight; i++) scr = (scr ^ md.FrameBuffer[i]) * DiffTest.FnvPrime;
             h[f] = $"{r:x8}:{scr:x8}";
         }
-        return new("MD", -1, md.ContentCrc, h, null);
+        return new(md.Mars != null ? "32X" : "MD", -1, md.ContentCrc, h, null);
     }
 
     /// <summary>VIC-20 / C64 run with BeamRacer's firmware (CbmTest.Boot: PAL by the name), <see cref="DiffTest.DefaultInput"/> on
@@ -239,7 +316,7 @@ static class Baseline
         foreach (var id in ids.Where(res.ContainsKey).OrderBy(x => x, StringComparer.Ordinal)) roms[id] = res[id];
         var root = new JsonObject
         {
-            ["comment"] = "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame; Mega Drive: 68000 RAM and the ARGB picture), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+            ["comment"] = "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame; Mega Drive and 32X: 68000 RAM and the ARGB picture, the 32X's layer included), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
             ["frames"] = new JsonArray(frames.Select(f => (JsonNode)f).ToArray()),
             ["roms"] = roms,
         };

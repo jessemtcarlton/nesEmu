@@ -43,7 +43,7 @@ public sealed partial class MainForm
     {
         var kb = Host.Core.Input.Keyboard;
         string kbId = EmulatorHost.SystemIdOf(Host.RunningSystem);
-        var dlg = new ControllersForm(Host.Input, _inputMap, Host.Nes.InputConfig, _settings.AutoDevices, Host.RunningSystem,
+        var dlg = new ControllersForm(Host.Input, _inputMap, Host.Nes.InputConfig, _settings.AutoDevices, NesCore.Systems.ConsoleSystems.InputFamily(Host.RunningSystem),
             kb, kb != null && _settings.KeyboardMaps.TryGetValue(kbId, out var kt) ? KeyboardBindings.Parse(kt) : null);
         _controllersOpen = true;
         if (!modal)
@@ -133,6 +133,8 @@ public sealed partial class MainForm
                 else if (Host.MediaBay is { } bay && bay.Slots.Count > 0) PostMedia(new NesCore.Media.MediaCommand(NesCore.Media.MediaAction.Next, 0, 0), "Next disk"); // MainForm.Keyboard.cs
                 break;
             case Hotkey.KeyboardCapture: SetKeyboardCapture(!Host.KeyboardCapture); break;
+            // one key for both: a computer's keyboard capture, else the Family BASIC keyboard mode (MainForm.FamilyBasic.cs)
+            case Hotkey.ToggleFamilyKeyboard: if (Host.HasKeyboard) SetKeyboardCapture(!Host.KeyboardCapture); else ToggleKeyboardMode(); break;
             case Hotkey.PasteText: PasteToMachine(); break;
             case Hotkey.CycleTurboRate:
                 {

@@ -420,6 +420,60 @@ static class AndroidInputTest
             && s.Pad[0][(int)GameAction.A].Contains(new Binding(InputRef.Key(AKey.ButtonB))));
         Check("Super NES rows and labels", InputSettings.RowsFor(NesCore.Systems.ConsoleSystem.SuperNes).Count == 12
             && InputSettings.ActionLabel((int)GameAction.SnesX, NesCore.Systems.ConsoleSystem.SuperNes) == "X");
+        {
+            var vs = new InputSettings();
+            var vr = new InputRouter(vs);
+            var vd = vr.Device("p1", "d", "pad", DevKind.Pad);
+            int VPress(InputRef x) { vr.Input(vd, x, true); int v = vr.Output.P1; vr.Input(vd, x, false); return v; }
+            int VAxis(int axis, float v) { vr.Axis(vd, axis, v); int o = vr.Output.P1; vr.Axis(vd, axis, 0f); return o; }
+            vr.System = NesCore.Systems.ConsoleSystem.VirtualBoy;
+            Check("Virtual Boy: D-pad = left d-pad, pad B (right) = A, pad A (bottom) = B, L2 = L, Start, Select",
+                VPress(InputRef.Key(AKey.DpadUp)) == 1 << 0 && VPress(InputRef.Key(AKey.DpadRight)) == 1 << 3 && VPress(InputRef.Key(AKey.ButtonB)) == 1 << 8
+                && VPress(InputRef.Key(AKey.ButtonA)) == 1 << 9 && VPress(InputRef.Key(AKey.L2)) == 1 << 10 && VPress(InputRef.Key(AKey.Start)) == 1 << 12
+                && VPress(InputRef.Key(AKey.Select)) == 1 << 13);
+            Check("Virtual Boy: right stick = right d-pad", VAxis(AKey.AxisRz, -0.9f) == 1 << 4 && VAxis(AKey.AxisRz, 0.9f) == 1 << 5
+                && VAxis(AKey.AxisZ, -0.9f) == 1 << 6 && VAxis(AKey.AxisZ, 0.9f) == 1 << 7);
+            var kd = vr.Device("k1", "k", "keyboard", DevKind.Keyboard);
+            int KPress(int key) { vr.Input(kd, InputRef.Key(key), true); int v = vr.Output.P1; vr.Input(kd, InputRef.Key(key), false); return v; }
+            Check("Virtual Boy: keyboard I / K / J / L = right d-pad", KPress(AKey.I) == 1 << 4 && KPress(AKey.K) == 1 << 5 && KPress(AKey.J) == 1 << 6 && KPress(AKey.L) == 1 << 7);
+            Check("Virtual Boy rows and labels", InputSettings.RowsFor(NesCore.Systems.ConsoleSystem.VirtualBoy).Count == 14
+                && InputSettings.ActionLabel((int)GameAction.VbRightUp, NesCore.Systems.ConsoleSystem.VirtualBoy) == "Right Up"
+                && InputSettings.ActionLabel((int)GameAction.SnesA, NesCore.Systems.ConsoleSystem.VirtualBoy) == "A"
+                && vs.Conflicts(1).Count == 0 && vs.Conflicts(2).Count == 0, string.Join("; ", vs.Conflicts(1).Concat(vs.Conflicts(2))));
+        }
+        {
+            // the Pokémon Mini: the NES pad (Select = C, Start = power) and its shake (keyboard V, reported as the microphone flag)
+            var ps = new InputSettings();
+            var pr = new InputRouter(ps);
+            pr.System = NesCore.Systems.ConsoleSystem.PokemonMini;
+            var pd = pr.Device("p1", "d", "pad", DevKind.Pad);
+            int PPress(InputRef x) { pr.Input(pd, x, true); int v = pr.Output.P1; pr.Input(pd, x, false); return v; }
+            Check("Pokémon Mini: the NES pad bits", PPress(InputRef.Key(AKey.ButtonB)) == NesCore.Controller.A && PPress(InputRef.Key(AKey.Select)) == NesCore.Controller.Select
+                && PPress(InputRef.Key(AKey.Start)) == NesCore.Controller.Start);
+            var kd = pr.Device("k1", "k", "keyboard", DevKind.Keyboard);
+            pr.Input(kd, InputRef.Key(AKey.V), true);
+            bool shake = pr.Output.Mic && pr.Output.P1 == 0;
+            pr.Input(kd, InputRef.Key(AKey.V), false);
+            Check("Pokémon Mini: keyboard V = shake (the microphone flag), released again", shake && !pr.Output.Mic);
+            pr.System = NesCore.Systems.ConsoleSystem.Nes;
+            pr.Input(kd, InputRef.Key(AKey.V), true);
+            Check("NES: V shakes nothing", !pr.Output.Mic && pr.Output.P1 == 0);
+            pr.Input(kd, InputRef.Key(AKey.V), false);
+            var pm = NesCore.Systems.ConsoleSystem.PokemonMini;
+            Check("Pokémon Mini rows and labels", InputSettings.RowsFor(pm).Count == 11 && InputSettings.RowsFor(pm)[^1] == GameAction.PmShake
+                && InputSettings.ActionLabel((int)GameAction.Select, pm) == "C" && InputSettings.ActionLabel((int)GameAction.Start, pm) == "Power"
+                && InputSettings.ActionLabel((int)GameAction.PmShake, pm) == "Shake" && InputSettings.ActionIds.Length == InputSettings.ActionNames.Length
+                && ps.Conflicts(1).Count == 0 && ps.Conflicts(2).Count == 0, string.Join("; ", ps.Conflicts(1).Concat(ps.Conflicts(2))));
+            // the Game & Watch: the NES pad under its names, the turbo B row its Alarm key (GwCore.GwNesPad reads it)
+            var gw = NesCore.Systems.ConsoleSystem.GameAndWatch;
+            pr.System = gw;
+            Check("Game & Watch: the NES pad bits", PPress(InputRef.Key(AKey.ButtonB)) == NesCore.Controller.A && PPress(InputRef.Key(AKey.Start)) == NesCore.Controller.Start);
+            Check("Game & Watch rows and labels", InputSettings.RowsFor(gw).Count == 10 && InputSettings.ActionLabel((int)GameAction.A, gw) == "Action"
+                && InputSettings.ActionLabel((int)GameAction.B, gw) == "Time" && InputSettings.ActionLabel((int)GameAction.Start, gw) == "Game A"
+                && InputSettings.ActionLabel((int)GameAction.Select, gw) == "Game B" && InputSettings.ActionLabel((int)GameAction.TurboB, gw) == "Alarm"
+                && InputSettings.ActionBit((int)GameAction.TurboB, gw) == InputRouter.TurboBBit);
+            pr.System = NesCore.Systems.ConsoleSystem.Nes;
+        }
         r.System = NesCore.Systems.ConsoleSystem.Nes;
         Check("NES: L2 is turbo A again", Press(InputRef.Key(AKey.L2)) == 0 && s.Conflicts(2).Count == 0, string.Join("; ", s.Conflicts(2)));
         return fail;

@@ -426,6 +426,7 @@ static partial class LuaTest
         CanvasTests(New);
         EditorTests(New);
         InputDisplayTests(New); // LuaTest.InputDisplay.cs
+        DocsExampleTests();     // LuaTest.Docs.cs: the Lua manual's examples on nestest
 
         Console.WriteLine($"\nlua tests: {_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;

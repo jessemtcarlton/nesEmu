@@ -1,15 +1,19 @@
 using GbaCore;
 using GbCore;
+using GwCore;
 using MdCore;
 using NesCore;
 using NesCore.Display;
 using NesCore.Systems;
+using PmCore;
 using SmsCore;
 using SnesCore;
+using VbCore;
 
 namespace NesEmu;
 
-// The running console: the NES, the Game Boy, the Super NES, the Game Boy Advance or the Sega 8-bit core (one instance of each,
+// The running console: the NES, the Game Boy, the Super NES, the Game Boy Advance, the Sega 8-bit, the Virtual Boy, the
+// Pokémon Mini or the Game & Watch core (one instance of each,
 // reused from game to game), and what the host does differently for the cartridge consoles other than the NES: loading, the picture's size, input
 // frames, battery saves (with the Game Boy's cartridge clock). NES-only features keep using Nes directly and check NesActive; the
 // shared ones go through Core.
@@ -23,6 +27,12 @@ public sealed partial class EmulatorHost
     public readonly Gba Gba = new();
     /// <summary>The SG-1000 / Master System / Game Gear core.</summary>
     public readonly Sms Sms = new();
+    /// <summary>The Virtual Boy core.</summary>
+    public readonly Vb Vb = new();
+    /// <summary>The Pokémon Mini core.</summary>
+    public readonly Pm Pm = new();
+    /// <summary>The Game &amp; Watch core.</summary>
+    public readonly Gw Gw = new();
     /// <summary>The Mega Drive / Genesis core.</summary>
     public readonly Md Md = new();
     /// <summary>The core of the loaded game (<see cref="Nes"/> until another console's game is opened). Written under EmuLock.</summary>
@@ -34,6 +44,8 @@ public sealed partial class EmulatorHost
     byte[]? _gameImage;
     /// <summary>The GBA BIOS the running game was started with (null: the built-in one), for a movie render's copy of the console.</summary>
     byte[]? _gbaBios;
+    /// <summary>The same for the Pokémon Mini.</summary>
+    byte[]? _pmBios;
     /// <summary>Battery RAM as last written to the save file (EmuLock): the Game Boy's clock alone does not make a save due.</summary>
     byte[]? _cartSaved;
 
@@ -51,6 +63,8 @@ public sealed partial class EmulatorHost
     public bool SmsFmSetting = true;
     /// <summary>The Light Phaser is plugged into a Master System's port A (aimed with the mouse, as the NES Zapper).</summary>
     public volatile bool SmsPhaserSetting;
+    /// <summary>How the Virtual Boy's two eyes are shown (Emulation &gt; Virtual Boy; <see cref="SetVbDisplayMode"/>).</summary>
+    public VbDisplayMode VbDisplayModeSetting { get; private set; } = VbDisplayMode.Anaglyph;
     /// <summary>Mega Drive settings for the next game (Emulation settings): the console's region (null = by the game), six-button
     /// pads (else three-button ones, for the few games that misread a six-button pad).</summary>
     public MdRegion? MdRegionSetting;
@@ -73,7 +87,13 @@ public sealed partial class EmulatorHost
     public bool GbaActive => ReferenceEquals(_core, Gba);
     /// <summary>An SG-1000, Master System or Game Gear game is running.</summary>
     public bool SmsActive => ReferenceEquals(_core, Sms);
-    /// <summary>A Mega Drive game is running.</summary>
+    /// <summary>A Virtual Boy game is running.</summary>
+    public bool VbActive => ReferenceEquals(_core, Vb);
+    /// <summary>A Pokémon Mini game is running.</summary>
+    public bool PmActive => ReferenceEquals(_core, Pm);
+    /// <summary>A Game &amp; Watch program is running.</summary>
+    public bool GwActive => ReferenceEquals(_core, Gw);
+    /// <summary>A Mega Drive or 32X game is running (the 32X is the Mega Drive core with its add-on).</summary>
     public bool MdActive => ReferenceEquals(_core, Md);
     /// <summary>The running console.</summary>
     public ConsoleSystem RunningSystem => _core.System;
@@ -87,7 +107,7 @@ public sealed partial class EmulatorHost
         {
             if (NesActive) return (Ppu.Width, Ppu.Height);
             var c = _core;
-            if (c.System != ConsoleSystem.SuperNes && c.System != ConsoleSystem.MegaDrive && !RomFiles.IsCommodore(c.System) && !(c is PluginConsoleCore && (c.FrameWidth > Ppu.Width || c.FrameHeight > Ppu.Height)))
+            if (c.System != ConsoleSystem.SuperNes && !RomFiles.IsMegaDriveFamily(c.System) && !RomFiles.IsCommodore(c.System) && !(c is PluginConsoleCore && (c.FrameWidth > Ppu.Width || c.FrameHeight > Ppu.Height)))
                 return (c.FrameWidth, c.FrameHeight);
             int h = c.FrameHeight;
             return (Ppu.Width, h > Ppu.Height ? h / 2 : h);
@@ -138,7 +158,7 @@ public sealed partial class EmulatorHost
             else HdValid = false;
             return;
         }
-        if (c.System == ConsoleSystem.MegaDrive || RomFiles.IsCommodore(c.System) || (c is PluginConsoleCore && (w > Ppu.Width || h > Ppu.Height))) // and a 320-wide one as the Mega Drive's
+        if (RomFiles.IsMegaDriveFamily(c.System) || RomFiles.IsCommodore(c.System) || (c is PluginConsoleCore && (w > Ppu.Width || h > Ppu.Height))) // and a 320-wide one as the Mega Drive's
         {
             // the front holds the picture at 256 wide (filters, thumbnails, recordings); a 320-wide or double-resolution one is
             // shown sharp through the HD path at its own resolution (320 texels across 256 front pixels)
@@ -154,14 +174,48 @@ public sealed partial class EmulatorHost
             else HdValid = false;
             return;
         }
+        if (w > Ppu.Width)
+        {
+            // the Virtual Boy's 384 / 768-pixel lines: squeezed into Front (the scanline and CRT filters draw that, one scanline
+            // per console line) and exact at 3x in the HD picture, which the renderers draw over the same area
+            const int Hw = FrontFrame.MaxWideWidth, Hh = Ppu.Height * FrontFrame.WideScale;
+            if (HdFront.Length != Hw * Hh) HdFront = new uint[Hw * Hh];
+            var front = System.Runtime.InteropServices.MemoryMarshal.Cast<int, uint>(Front.AsSpan());
+            FrontFrame.SqueezeWide(c.FrameBuffer, w, h, front, HdFront);
+            HdW = Hw; HdH = Hh; HdScale = FrontFrame.WideScale; HdValid = true; HdIsConsolePicture = true;
+            return;
+        }
+        HdValid = false;
         FrontFrame.Copy(c.FrameBuffer, w, h, Front);
+    }
+
+    /// <summary>Emulation &gt; Virtual Boy: how the two eyes are shown. The running picture is composed again at once (so a paused
+    /// game shows it); a recording ends when the picture's size changes (it cannot change size halfway).</summary>
+    public void SetVbDisplayMode(VbDisplayMode mode)
+    {
+        bool resized;
+        lock (EmuLock)
+        {
+            VbDisplayModeSetting = mode;
+            int before = Vb.FrameWidth;
+            Vb.DisplayMode = mode;
+            resized = Vb.FrameWidth != before;
+            if (Vb.IsLoaded)
+            {
+                Vb.Vip.Compose(Vb.FrameBuffer, mode);
+                if (VbActive) lock (FrontLock) CopyCoreFrame();
+            }
+        }
+        if (resized && VbActive && RecordingVideo) EndVideo("The Virtual Boy's picture changed size");
     }
 
     /// <summary>Host input as the running core takes it. The NES gets every device. The other consoles' samplers fill the pad
     /// bytes with the core's own frame (<see cref="Input.Apply"/>): the Game Boy pad 1 (turbo pressed into its buttons here, so
     /// movies and netplay carry plain buttons), the Super NES pads 1-2 in bytes 0-3, the GBA's pad in bytes 0-1; plus the reset /
     /// power flags. The Sega consoles read the NES pad bindings (B = 1, A = 2, Start = Pause / Start) and the Zapper as the Light
-    /// Phaser (<see cref="SegaInput"/>).</summary>
+    /// Phaser (<see cref="SegaInput"/>); the Pokémon Mini the NES pad 1 bindings (A, B, Select = C, Start = power) and the shake
+    /// hotkey as its shock sensor, which <see cref="Input.Apply"/> sends as the microphone flag (<see cref="PmNesPad"/>); the Game &amp;
+    /// Watch the NES pad 1 bindings too (A = Action, B = Time, Start = Game A, Select = Game B, Turbo B = Alarm: <see cref="GwNesPad"/>).</summary>
     PortInput ForCore(in PortInput p) => NesActive ? p : WithTail(ForCoreBase(p)); // keys and media commands: EmulatorHost.Keyboard.cs
 
     PortInput ForCoreBase(in PortInput p)
@@ -182,6 +236,12 @@ public sealed partial class EmulatorHost
             q.BakeTurbo(Sms.FrameCount);
             return SegaInput.FromNesPads(q, SmsPhaserSetting && Sms.Model != SmsModel.GameGear);
         }
+        if (PmActive)
+        {
+            q.BakeTurbo(Pm.FrameCount);
+            return PmNesPad.FromNesPads(q, (q.Flags & PortInput.FlagMic) != 0);
+        }
+        if (GwActive) return GwNesPad.FromNesPads(q, Gw.FrameCount);
         return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Flags = q.Flags, Tail = q.Tail }; // the tail: a computer's keys, a media command
     }
 
@@ -189,8 +249,9 @@ public sealed partial class EmulatorHost
     void ApplyCoreInput(in PortInput p)
     {
         if (NesActive) { Nes.ApplyInput(p); return; }
-        // the callers pass frames ForCore has made; the Sega conversion (NES pad bits to the Sega pad's) must not run twice
-        var f = (SmsActive || PluginActive ? p : ForCoreBase(p)).ToFrame(); // not ForCore: a movie's keys must not be replaced by live ones
+        // the callers pass frames ForCore has made; the Sega, Pokémon Mini, Game & Watch and plugin conversions (NES pad bits to
+        // the console's) must not run twice
+        var f = (SmsActive || PmActive || GwActive || PluginActive ? p : ForCoreBase(p)).ToFrame(); // not ForCore: a movie's keys must not be replaced by live ones
         InputDisplay.NoteApplied(f); // the NES keeps its own (Nes.LastInput)
         _core.ApplyInput(f);
     }
@@ -210,7 +271,8 @@ public sealed partial class EmulatorHost
 
     /// <summary>Opens a game of a cartridge console other than the NES (LoadRom picks this by <see cref="RomFiles.Detect(string)"/>).
     /// Throws on failure (a Super NES game that needs an enhancement chip: <see cref="SnesUnsupportedChipException"/>; a GBA game
-    /// in "Original BIOS only" mode without one: <see cref="GbaBiosMissingException"/>); the running game is untouched then.</summary>
+    /// in "Original BIOS only" mode without one: <see cref="GbaBiosMissingException"/>, a Pokémon Mini game likewise:
+    /// <see cref="PmBiosMissingException"/>); the running game is untouched then.</summary>
     void LoadCartridgeGame(ConsoleSystem system, string path, string? patchPath)
     {
         if (RomFiles.IsCommodore(system)) { InstallCbm(system, path, patchPath); return; } // programs, disks, tapes: EmulatorHost.Commodore.cs
@@ -229,7 +291,17 @@ public sealed partial class EmulatorHost
             case ConsoleSystem.GameGear:
                 InstallSms(file.Image, system, Path.GetFileName(path), path, patchPath, null, file.PatchStatus);
                 break;
+            case ConsoleSystem.VirtualBoy:
+                InstallVb(file.Image, path, patchPath, null, file.PatchStatus);
+                break;
+            case ConsoleSystem.PokemonMini:
+                InstallPm(file.Image, PmBios.ForGame(path), path, patchPath, null, file.PatchStatus);
+                break;
+            case ConsoleSystem.GameAndWatch:
+                InstallGw(file.Image, path, patchPath, null, file.PatchStatus);
+                break;
             case ConsoleSystem.MegaDrive:
+            case ConsoleSystem.Sega32X:
                 InstallMd(file.Image, Path.GetFileName(path), path, patchPath, null, file.PatchStatus);
                 break;
             case ConsoleSystem.Vic20:
@@ -248,8 +320,17 @@ public sealed partial class EmulatorHost
         InstallCartCore(Gb, () => { Gb.RequestedModel = model; Gb.Load(image, boot); }, image, path, patchPath, ephemeralName, patchStatus);
 
     /// <summary>Starts a Super NES game (<paramref name="pal"/>: the video standard, null = the cartridge's).</summary>
-    void InstallSnes(byte[] image, bool? pal, string? path, string? patchPath, string? ephemeralName, string? patchStatus) =>
-        InstallCartCore(Snes, () => { Snes.RegionOverride = pal; Snes.Load(image); }, image, path, patchPath, ephemeralName, patchStatus);
+    void InstallSnes(byte[] image, bool? pal, string? path, string? patchPath, string? ephemeralName, string? patchStatus)
+    {
+        // a Sufami Turbo or Satellaview game: its BIOS and slot B game (EmulatorHost.SnesAddOn.cs); slot B stays empty in netplay
+        var (bios, slotB, slotBName) = SnesAddOnFor(image, path, ephemeralName == null);
+        InstallCartCore(Snes, () =>
+        {
+            Snes.RegionOverride = pal; Snes.AddOnBios = bios; Snes.SufamiSlotB = slotB;
+            Snes.Load(image);
+            _slotBName = slotB == null ? null : slotBName;
+        }, image, path, patchPath, ephemeralName, patchStatus);
+    }
 
     /// <summary>Starts an SG-1000, Master System or Game Gear game. <paramref name="regionName"/>: the file name the region rules
     /// read (No-Intro tags such as "(Japan)" or "(Europe)").</summary>
@@ -261,6 +342,25 @@ public sealed partial class EmulatorHost
         InstallCartCore(Sms, () => { Sms.PalOverride = pal; Sms.JapaneseOverride = japan; Sms.FmUnit = fm; Sms.Load(image, model, regionName); },
             image, path, patchPath, ephemeralName, patchStatus);
     }
+
+    /// <summary>Starts a Virtual Boy game in the display mode of <see cref="VbDisplayModeSetting"/>.</summary>
+    void InstallVb(byte[] image, string? path, string? patchPath, string? ephemeralName, string? patchStatus)
+    {
+        var mode = VbDisplayModeSetting;
+        InstallCartCore(Vb, () => { Vb.DisplayMode = mode; Vb.Load(image); }, image, path, patchPath, ephemeralName, patchStatus);
+    }
+
+    /// <summary>Starts a Pokémon Mini game with a BIOS image (null: the built-in one).</summary>
+    void InstallPm(byte[] image, byte[]? bios, string? path, string? patchPath, string? ephemeralName, string? patchStatus)
+    {
+        HookPmRumble(); // EmulatorHost.PokemonMini.cs
+        InstallCartCore(Pm, () => { Pm.OriginalBios = bios; Pm.Load(image); }, image, path, patchPath, ephemeralName, patchStatus);
+        lock (EmuLock) _pmBios = bios;
+    }
+
+    /// <summary>Starts a Game &amp; Watch program (no BIOS, no battery: the unit forgets everything when its batteries come out).</summary>
+    void InstallGw(byte[] image, string? path, string? patchPath, string? ephemeralName, string? patchStatus) =>
+        InstallCartCore(Gw, () => Gw.Load(image), image, path, patchPath, ephemeralName, patchStatus);
 
     /// <summary>Starts a Mega Drive game. <paramref name="regionName"/>: the file name the region rules read when the header allows
     /// several regions. The image is kept as the 68000 sees it (an .smd dump de-interleaved): what RetroAchievements hashes.</summary>
@@ -274,6 +374,7 @@ public sealed partial class EmulatorHost
             Md.RegionOverride = region;
             Md.LowPass = MdLowPassSetting;
             Md.Ym.Ladder = MdLadderSetting;
+            Md.MarsBiosOverride = null; // the 32X's boot ROMs by the BIOS setting (MarsBiosFile.Mode)
             Md.Load(image, regionName);
             Md.SixButton[0] = Md.SixButton[1] = six;
         }, image, path, patchPath, ephemeralName, patchStatus);
@@ -343,7 +444,7 @@ public sealed partial class EmulatorHost
         ReleaseCamera();
         _core = Nes;
         AttachKeyboard();
-        _gameImage = null; _cartSaved = null; _gbaBios = null;
+        _gameImage = null; _cartSaved = null; _gbaBios = null; _pmBios = null;
         lock (FrontLock) HdValid = false;
     }
 
@@ -373,6 +474,7 @@ public sealed partial class EmulatorHost
         catch (IOException) { } // no usable save: the game starts with empty RAM, as without one
         catch (UnauthorizedAccessException) { }
         _cartSaved = c.HasBattery ? (byte[]?)c.BatteryRam?.Clone() : null;
+        LoadSlotBBattery();
     }
 
     /// <summary>Writes the running cartridge's save file (EmuLock or emulation thread).</summary>
@@ -380,6 +482,7 @@ public sealed partial class EmulatorHost
     {
         var c = CartCore!;
         SaveCbmMedia();
+        SaveSlotBBattery();
         if (!c.HasBattery || RomPath == null || c.GetBatteryRam() is not { } data) return;
         Directory.CreateDirectory(Settings.SaveDir);
         NesCore.Sync.SaveSync.WriteAtomic(SavePathFor(RomName, c.System), data);
@@ -387,5 +490,6 @@ public sealed partial class EmulatorHost
     }
 
     /// <summary>The cartridge RAM changed since the last save.</summary>
-    bool CartBatteryChanged() => CartCore is { HasBattery: true } c && c.BatteryRam is { } ram && (_cartSaved == null || !ram.AsSpan().SequenceEqual(_cartSaved));
+    bool CartBatteryChanged() => SlotBChanged()
+        || (CartCore is { HasBattery: true } c && c.BatteryRam is { } ram && (_cartSaved == null || !ram.AsSpan().SequenceEqual(_cartSaved)));
 }

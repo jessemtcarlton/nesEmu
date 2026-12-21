@@ -1,0 +1,1810 @@
+{
+  "set": "snes",
+  "name": "Super NES / Super Famicom (No-Intro)",
+  "date": "2026-12-19",
+  "tool": "NesTest snessweep, 30 s per game, scripted input",
+  "source": "earlier NesTest snessweep run, imported; it predates the DSP-1, Cx4, DSP-2 and ST010 support of 2026-12-20, so chip games marked unsupported may run now",
+  "games": [
+    {
+      "title": "'96 Zenkoku Koukou Soccer Senshuken (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 41/60 LoRom"
+    },
+    {
+      "title": "7th Saga, The (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 6 lively 46/60 HiRom"
+    },
+    {
+      "title": "Ace o Nerae! (Japan)",
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "\"       !\" needs the DSP-1/2/3/4 math coprocessor, which this Super NES core does not emulate yet"
+    },
+    {
+      "title": "Addams Family Values (USA) (En,Fr,De)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 28 lively 34/60 LoRom"
+    },
+    {
+      "title": "Adventures of Kid Kleets, The (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 39/60 LoRom"
+    },
+    {
+      "title": "Aerobiz (USA)",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 2 lively 44/60 LoRom"
+    },
+    {
+      "title": "Akazukin Chacha (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 61 lively 52/60 HiRom"
+    },
+    {
+      "title": "Alice no Paint Adventure (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 42/60 HiRom"
+    },
+    {
+      "title": "American Gladiators (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 32 lively 47/60 LoRom"
+    },
+    {
+      "title": "Aoki Densetsu Shoot! (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 50 lively 28/60 LoRom"
+    },
+    {
+      "title": "Archer Maclean's Super Dropzone (Europe)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 52/60 LoRom"
+    },
+    {
+      "title": "Art of Fighting (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 41 lively 37/60 HiRom"
+    },
+    {
+      "title": "Asterix & Obelix (Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 40/60 LoRom"
+    },
+    {
+      "title": "Bakukyuu Renpatsu!! Super B-Daman (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 44/60 HiRom"
+    },
+    {
+      "title": "Barbie Super Model (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 49 lively 56/60 LoRom"
+    },
+    {
+      "title": "Batman Returns (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 54 lively 48/60 LoRom"
+    },
+    {
+      "title": "Battle Dodge Ball (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 52/60 LoRom"
+    },
+    {
+      "title": "Battle Pinball (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 43/60 LoRom"
+    },
+    {
+      "title": "Battle Tycoon - Flash Hiders SFX (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 48/60 HiRom"
+    },
+    {
+      "title": "Beavis and Butt-Head (USA)",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 1 lively 24/60 LoRom"
+    },
+    {
+      "title": "Big Ichigeki! Pachi-Slot Daikouryaku (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 39/60 LoRom"
+    },
+    {
+      "title": "Bill Walsh College Football (USA)",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 1 lively 31/60 HiRom"
+    },
+    {
+      "title": "Bishoujo Senshi Sailor Moon - Another Story (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 49/60 HiRom"
+    },
+    {
+      "title": "Bishoujo Senshi Sailor Moon SuperS - Fuwafuwa Panic (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 48/60 LoRom"
+    },
+    {
+      "title": "Blue Crystalrod, The (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 34 lively 46/60 LoRom"
+    },
+    {
+      "title": "Boxing Legends of the Ring (USA)",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 1 lively 41/60 LoRom"
+    },
+    {
+      "title": "Brandish 2 - The Planet Buster (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 49 lively 44/60 HiRom"
+    },
+    {
+      "title": "Brett Hull Hockey 95 (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 44/60 LoRom"
+    },
+    {
+      "title": "Bubsy II (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 59 lively 46/60 HiRom"
+    },
+    {
+      "title": "Bust-A-Move (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 52/60 LoRom"
+    },
+    {
+      "title": "Capcom's Soccer Shootout (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 61 lively 54/60 LoRom"
+    },
+    {
+      "title": "Captain Tsubasa J - The Way to World Youth (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 25 lively 50/60 LoRom"
+    },
+    {
+      "title": "Castlevania - Dracula X (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 50/60 LoRom"
+    },
+    {
+      "title": "Chessmaster, The (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 25 lively 57/60 LoRom"
+    },
+    {
+      "title": "Chinhai (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 23 lively 46/60 LoRom"
+    },
+    {
+      "title": "Chuck Rock (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 30/60 LoRom"
+    },
+    {
+      "title": "Claymates (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 32 lively 28/60 HiRom"
+    },
+    {
+      "title": "College Slam (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 38/60 LoRom"
+    },
+    {
+      "title": "Conveni Wars Barcode Battler Senki - Super Senshi Shutsugeki seyo! (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 21 lively 45/60 HiRom"
+    },
+    {
+      "title": "Cosmo Gang - The Video (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 43 lively 52/60 LoRom"
+    },
+    {
+      "title": "CutThroat Island (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 33/60 LoRom"
+    },
+    {
+      "title": "D-Force (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x239 colours 36 lively 52/60 LoRom"
+    },
+    {
+      "title": "Daibakushou Jinsei Gekijou - Ooedo Nikki (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 49/60 HiRom"
+    },
+    {
+      "title": "Darius Twin (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 61 lively 46/60 LoRom"
+    },
+    {
+      "title": "Daze Before Christmas (Europe)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 43 lively 49/60 LoRom"
+    },
+    {
+      "title": "Dekitate High School (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 40 lively 41/60 LoRom"
+    },
+    {
+      "title": "Derby Stallion 96 (Japan)",
+      "status": "fails",
+      "check": "black screen",
+      "reason": "256x224 colours 3 lively 0/60 LoRom"
+    },
+    {
+      "title": "Dig & Spike Volleyball (USA)",
+      "status": "fails",
+      "check": "black screen",
+      "reason": "256x224 colours 1 lively 0/60 LoRom"
+    },
+    {
+      "title": "Dokapon Gaiden - Honoo no Audition (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 40 lively 38/60 LoRom"
+    },
+    {
+      "title": "Donkey Kong Country 2 - Diddy's Kong Quest (USA) (En,Fr) (Rev 1)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 40/60 HiRom"
+    },
+    {
+      "title": "Doraemon 2 - Nobita no Toys Land Daibouken (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 41/60 HiRom"
+    },
+    {
+      "title": "Double Dragon V - The Shadow Falls (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 46/60 HiRom"
+    },
+    {
+      "title": "Dragon Ball Z - Hyper Dimension (Japan)",
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "\"DRAGON BALL Z HD\" needs the SA-1 coprocessor, which this Super NES core does not emulate yet"
+    },
+    {
+      "title": "Dragon Ball Z - Super Saiya Densetsu (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x239 colours 44 lively 47/60 LoRom"
+    },
+    {
+      "title": "Dragon Slayer - Eiyuu Densetsu (Japan) (Rev 1) (NP)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 28 lively 47/60 LoRom"
+    },
+    {
+      "title": "Dream Basketball - Dunk & Hoop (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 38 lively 51/60 LoRom"
+    },
+    {
+      "title": "Dual Orb - Seirei Tama Densetsu (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 41 lively 53/60 LoRom"
+    },
+    {
+      "title": "Dynamic Stadium (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 48/60 LoRom"
+    },
+    {
+      "title": "Earthworm Jim (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 46/60 HiRom"
+    },
+    {
+      "title": "Elfaria II - The Quest of the Meld (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 39/60 HiRom"
+    },
+    {
+      "title": "Emmitt Smith Football (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 5 lively 46/60 LoRom"
+    },
+    {
+      "title": "ESPN Speedworld (USA)",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 1 lively 45/60 LoRom"
+    },
+    {
+      "title": "F-1 Grand Prix - Part II (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 24 lively 35/60 HiRom"
+    },
+    {
+      "title": "F1 World Championship Edition (Europe)",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 1 lively 37/60 LoRom"
+    },
+    {
+      "title": "Family Feud (USA) (Rev 1)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 42 lively 47/60 LoRom"
+    },
+    {
+      "title": "Feda - The Emblem of Justice (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 31 lively 38/60 HiRom"
+    },
+    {
+      "title": "Fighter's History - Mizoguchi Kikiippatsu!! (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 32/60 HiRom"
+    },
+    {
+      "title": "Final Fantasy V (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 20 lively 39/60 HiRom"
+    },
+    {
+      "title": "Finalset (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 60/60 LoRom"
+    },
+    {
+      "title": "Firepower 2000 (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 40 lively 47/60 LoRom"
+    },
+    {
+      "title": "Flintstones, The (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 50 lively 41/60 LoRom"
+    },
+    {
+      "title": "Frank Thomas Big Hurt Baseball (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 32 lively 8/60 LoRom"
+    },
+    {
+      "title": "Front Mission (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 33/60 HiRom"
+    },
+    {
+      "title": "Fune Tarou (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 16 lively 51/60 HiRom"
+    },
+    {
+      "title": "Galaxy Robo (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 49/60 LoRom"
+    },
+    {
+      "title": "Game no Tetsujin - The Shanghai (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 46/60 LoRom"
+    },
+    {
+      "title": "Gangan Gan-chan (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 46/60 LoRom"
+    },
+    {
+      "title": "Gegege no Kitarou - Fukkatsu! Tenma Daiou (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 51/60 LoRom"
+    },
+    {
+      "title": "Genjuu Ryodan (Japan) (NP)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 32 lively 47/60 LoRom"
+    },
+    {
+      "title": "Ghost Chaser Densei (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 46/60 HiRom"
+    },
+    {
+      "title": "Go Go Ackman (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 35/60 LoRom"
+    },
+    {
+      "title": "Gojira - Kaijuu Daikessen (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 35 lively 30/60 HiRom"
+    },
+    {
+      "title": "Gourmet Warriors (World) (QUByte Classics)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 57/60 LoRom"
+    },
+    {
+      "title": "Great Battle II, The - Last Fighter Twin (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 47/60 LoRom"
+    },
+    {
+      "title": "Great Waldo Search, The (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 16 lively 44/60 LoRom"
+    },
+    {
+      "title": "Haisei Mahjong - Ryouga (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 16 lively 53/60 LoRom"
+    },
+    {
+      "title": "Hana no Keiji - Kumo no Kanata ni (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 54/60 LoRom"
+    },
+    {
+      "title": "Harvest Moon (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 47 lively 25/60 LoRom"
+    },
+    {
+      "title": "Head-On Soccer (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 50 lively 53/60 LoRom"
+    },
+    {
+      "title": "Heisei Gunjin Shougi (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 35 lively 52/60 LoRom"
+    },
+    {
+      "title": "Heiwa Pachinko World 3 (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 33 lively 52/60 HiRom"
+    },
+    {
+      "title": "Higashio Osamu Kanshuu Super Pro Yakyuu Stadium (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 30 lively 45/60 LoRom"
+    },
+    {
+      "title": "Hissatsu Pachinko Collection 4 (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 21 lively 37/60 LoRom"
+    },
+    {
+      "title": "Hokuto no Ken 5 - Tenma Ryuuseiden Ai Zetsu Shou (Japan)",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "512x224 colours 3 lively 19/60 LoRom"
+    },
+    {
+      "title": "Home Improvement - Power Tool Pursuit! (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 51 lively 37/60 LoRom"
+    },
+    {
+      "title": "Honke Hanafuda (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 39 lively 52/60 HiRom"
+    },
+    {
+      "title": "Houkago in Beppin Jogakuin (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 26 lively 43/60 LoRom"
+    },
+    {
+      "title": "Hungry Dinosaurs (Europe)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 50/60 HiRom"
+    },
+    {
+      "title": "Idea no Hi (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 5 lively 44/60 LoRom"
+    },
+    {
+      "title": "Imperium (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 53 lively 37/60 LoRom"
+    },
+    {
+      "title": "Inindo - Way of the Ninja (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x239 colours 6 lively 45/60 LoRom"
+    },
+    {
+      "title": "Ippatsu Gyakuten (Japan)",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 1 lively 48/60 LoRom"
+    },
+    {
+      "title": "Itoi Shigesato no Bass Tsuri No. 1 (Japan)",
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "\"Bass Fishing No.1\" needs the SA-1 coprocessor, which this Super NES core does not emulate yet"
+    },
+    {
+      "title": "J.League Soccer - Prime Goal (Japan) (Rev 1)",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 1 lively 40/60 LoRom"
+    },
+    {
+      "title": "James Bond Jr (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 44 lively 41/60 LoRom"
+    },
+    {
+      "title": "Jeopardy! - Deluxe Edition (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 9 lively 46/60 LoRom"
+    },
+    {
+      "title": "Jikkyou Powerful Pro Yakyuu '94 (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 45/60 LoRom"
+    },
+    {
+      "title": "Jim Lee's WildC.A.T.S - Covert-Action-Teams (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 47/60 LoRom"
+    },
+    {
+      "title": "Jissen Pachi-Slot Hisshouhou! Twin Vol. 2 (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 8 lively 43/60 LoRom"
+    },
+    {
+      "title": "Jissen! Pachi-Slot Hisshouhou! Yamasa Densetsu (Japan)",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 1 lively 42/60 LoRom"
+    },
+    {
+      "title": "Joushou Mahjong Tenpai (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 34 lively 50/60 HiRom"
+    },
+    {
+      "title": "Jungle no Ouja Tar-chan - Sekaimanyuu Daikakutou no Maki (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 43 lively 37/60 LoRom"
+    },
+    {
+      "title": "Justice League Task Force (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 8 lively 30/60 LoRom"
+    },
+    {
+      "title": "Kachiuma Yosou Soft - Baken Renkinjutsu (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 36 lively 55/60 LoRom"
+    },
+    {
+      "title": "Kamen Rider (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 46/60 LoRom"
+    },
+    {
+      "title": "Kawasaki Caribbean Challenge (USA)",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 1 lively 49/60 LoRom"
+    },
+    {
+      "title": "Ken Griffey Jr.'s Winning Run (USA)",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 1 lively 48/60 HiRom"
+    },
+    {
+      "title": "Kevin Keegan's Player Manager (Europe)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 56 lively 45/60 LoRom"
+    },
+    {
+      "title": "Kidou Senshi Gundam - Cross Dimension 0079 (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 39 lively 16/60 LoRom"
+    },
+    {
+      "title": "Kikuni Masahiko no Jantoushi Doraou (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 32 lively 50/60 LoRom"
+    },
+    {
+      "title": "King of Dragons (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 46/60 HiRom"
+    },
+    {
+      "title": "Kirby no Kirakira Kids (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 46/60 LoRom"
+    },
+    {
+      "title": "Kishin Douji Zenki - Denei Raibu (Japan)",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 1 lively 31/60 HiRom"
+    },
+    {
+      "title": "Kouryaku Casino Bar (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 28 lively 42/60 LoRom"
+    },
+    {
+      "title": "Kousoku Shikou Shougi Ou (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 46 lively 53/60 HiRom"
+    },
+    {
+      "title": "Kunio-kun no Dodge Ball Da yo Zenin Shuugou! (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 25 lively 53/60 LoRom"
+    },
+    {
+      "title": "Lagoon (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 52 lively 44/60 LoRom"
+    },
+    {
+      "title": "Last Bible III (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 19 lively 26/60 HiRom"
+    },
+    {
+      "title": "Legend (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 49 lively 44/60 LoRom"
+    },
+    {
+      "title": "Lester the Unlikely (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 32/60 HiRom"
+    },
+    {
+      "title": "Light Fantasy II (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x239 colours 7 lively 41/60 LoRom"
+    },
+    {
+      "title": "Lode Runner Twin - Justy to Liberty no Daibouken (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 36 lively 49/60 LoRom"
+    },
+    {
+      "title": "Lost Vikings 2 (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 30/60 LoRom"
+    },
+    {
+      "title": "Lupin Sansei - Densetsu no Hihou o Oe! (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 57 lively 44/60 HiRom"
+    },
+    {
+      "title": "Madden NFL 98 (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 51/60 HiRom"
+    },
+    {
+      "title": "Magical Drop (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 55/60 LoRom"
+    },
+    {
+      "title": "Mahjong Club (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 23 lively 43/60 LoRom"
+    },
+    {
+      "title": "Mahjong Touhaiden, The (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 8 lively 54/60 LoRom"
+    },
+    {
+      "title": "Majuu Ou (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 52 lively 40/60 LoRom"
+    },
+    {
+      "title": "Mario no Super Picross (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "512x224 colours 64 lively 33/60 HiRom"
+    },
+    {
+      "title": "Mario's Time Machine (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 43/60 LoRom"
+    },
+    {
+      "title": "Mary Shelley's Frankenstein (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 20 lively 32/60 LoRom"
+    },
+    {
+      "title": "Matsukata Hiroki no Super Trolling (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 52 lively 40/60 LoRom"
+    },
+    {
+      "title": "MechWarrior 3050 (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 40 lively 37/60 HiRom"
+    },
+    {
+      "title": "Mega-lo-Mania (Europe) (En,Fr,De)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 31 lively 54/60 LoRom"
+    },
+    {
+      "title": "Metal Max Returns (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 38/60 LoRom"
+    },
+    {
+      "title": "Mickey Mania - The Timeless Adventures of Mickey Mouse (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 15 lively 45/60 LoRom"
+    },
+    {
+      "title": "Might and Magic - Book II (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 41 lively 46/60 LoRom"
+    },
+    {
+      "title": "Mighty Morphin Power Rangers - The Movie (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 48/60 LoRom"
+    },
+    {
+      "title": "Miracle Piano Teaching System, The (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 11 lively 57/60 LoRom"
+    },
+    {
+      "title": "Monopoly (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 7 lively 56/60 LoRom"
+    },
+    {
+      "title": "Monster Maker Kids - Ousama ni Naritai (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 55 lively 46/60 LoRom"
+    },
+    {
+      "title": "Mouryou Senki Madara 2 (Japan)",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "512x224 colours 1 lively 32/60 LoRom"
+    },
+    {
+      "title": "Musya - The Classic Japanese Tale of Horror (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 60 lively 28/60 LoRom"
+    },
+    {
+      "title": "Nakano Kouichi Kanshuu Keirin Ou (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 7 lively 41/60 LoRom"
+    },
+    {
+      "title": "Natsume Championship Wrestling (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 39/60 HiRom"
+    },
+    {
+      "title": "NBA Jam (USA) (Rev 1)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 49/60 LoRom"
+    },
+    {
+      "title": "NBA Showdown (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 59 lively 36/60 LoRom"
+    },
+    {
+      "title": "New 3D Golf Simulation - Harukanaru Augusta (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 28/60 LoRom"
+    },
+    {
+      "title": "NFL Quarterback Club 96 (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 45/60 LoRom"
+    },
+    {
+      "title": "NHL Stanley Cup (USA) (En,Fr)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 41/60 LoRom"
+    },
+    {
+      "title": "Nichibutsu Collection 2 (Japan)",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 1 lively 32/60 LoRom"
+    },
+    {
+      "title": "Nintama Rantarou (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 46 lively 56/60 LoRom"
+    },
+    {
+      "title": "Nishijin Pachinko Monogatari 2 (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 52 lively 49/60 HiRom"
+    },
+    {
+      "title": "Nomark Baku Haitou - Shijou Saikyou no Janshi-tachi (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 33 lively 40/60 HiRom"
+    },
+    {
+      "title": "Oekaki Logic (Japan) (NP)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 37/60 HiRom"
+    },
+    {
+      "title": "On the Ball (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 57 lively 48/60 LoRom"
+    },
+    {
+      "title": "Operation Europe - Path to Victory 1939-45 (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 21 lively 44/60 HiRom"
+    },
+    {
+      "title": "Ossu!! Karate-bu (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x239 colours 64 lively 47/60 LoRom"
+    },
+    {
+      "title": "Out to Lunch (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 58 lively 42/60 LoRom"
+    },
+    {
+      "title": "Pac-Man 2 - The New Adventures (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 58 lively 46/60 LoRom"
+    },
+    {
+      "title": "Pachi-Slot Monogatari - PAL Kougyou Special (Japan)",
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "\"PACHISURO PALUSUPE\" needs the SA-1 coprocessor, which this Super NES core does not emulate yet"
+    },
+    {
+      "title": "Pachinko Monogatari 2 - Nagoya Shachihoko no Teiou (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 53/60 LoRom"
+    },
+    {
+      "title": "Pachio-kun Special (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 41 lively 22/60 LoRom"
+    },
+    {
+      "title": "Panic in Nakayoshi World (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 8 lively 48/60 LoRom"
+    },
+    {
+      "title": "Parlor! Mini 5 - Pachinko Jikki Simulation Game (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 26 lively 54/60 HiRom"
+    },
+    {
+      "title": "Parlor! Parlor! 5 (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 15 lively 51/60 HiRom"
+    },
+    {
+      "title": "PGA Tour 96 (USA) (Rev 1)",
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "\"PGA TOUR 96\" needs the SA-1 coprocessor, which this Super NES core does not emulate yet"
+    },
+    {
+      "title": "Picross NP Vol. 2 (Japan) (Rev 1) (NP)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "512x224 colours 64 lively 34/60 HiRom"
+    },
+    {
+      "title": "Picross NP Vol. 8 (Japan) (Rev 1) (NP)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "512x224 colours 64 lively 34/60 HiRom"
+    },
+    {
+      "title": "Pink Goes to Hollywood (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 37 lively 44/60 LoRom"
+    },
+    {
+      "title": "Plok (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 46 lively 44/60 LoRom"
+    },
+    {
+      "title": "Popeye - Ijiwaru Majo Sea Hag no Maki (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 63 lively 51/60 LoRom"
+    },
+    {
+      "title": "Power Instinct (USA)",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 1 lively 23/60 HiRom"
+    },
+    {
+      "title": "Power Rangers Zeo - Battle Racers (USA)",
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "\"POWER RANGERS 4\" needs the SA-1 coprocessor, which this Super NES core does not emulate yet"
+    },
+    {
+      "title": "Prince of Persia (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 42 lively 48/60 LoRom"
+    },
+    {
+      "title": "Pro Mahjong Kiwame II (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 43 lively 43/60 LoRom"
+    },
+    {
+      "title": "Pro Yakyuu Star (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x239 colours 24 lively 45/60 LoRom"
+    },
+    {
+      "title": "Q-bert 3 (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 55 lively 36/60 LoRom"
+    },
+    {
+      "title": "Raiden Trad (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 32 lively 33/60 LoRom"
+    },
+    {
+      "title": "Rap Jam - Volume One (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "512x224 colours 6 lively 47/60 LoRom"
+    },
+    {
+      "title": "Ren & Stimpy Show, The - Fire Dogs (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x239 colours 64 lively 43/60 LoRom"
+    },
+    {
+      "title": "Rex Ronan - Experimental Surgeon (USA) (En,Es)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 43/60 LoRom"
+    },
+    {
+      "title": "Rival Turf! (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 63 lively 28/60 LoRom"
+    },
+    {
+      "title": "Robotrek (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 24 lively 55/60 HiRom"
+    },
+    {
+      "title": "Rocky Rodent (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 50/60 LoRom"
+    },
+    {
+      "title": "Romancing Sa-Ga (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 24 lively 54/60 LoRom"
+    },
+    {
+      "title": "Ruin Arm (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 29 lively 38/60 LoRom"
+    },
+    {
+      "title": "Saikousoku Shikou Shougi Mahjong (Japan)",
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "\"SHOUGI MARJONG\" needs the SA-1 coprocessor, which this Super NES core does not emulate yet"
+    },
+    {
+      "title": "Sangokushi Eiketsuden (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 49 lively 42/60 HiRom"
+    },
+    {
+      "title": "Saturday Night Slam Masters (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 41/60 HiRom"
+    },
+    {
+      "title": "SD Gundam Gaiden - Knight Gundam Monogatari - Ooinaru Isan (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 38 lively 50/60 LoRom"
+    },
+    {
+      "title": "SD The Great Battle - Aratanaru Chousen (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 50 lively 26/60 LoRom"
+    },
+    {
+      "title": "Sengoku Denshou (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 52 lively 53/60 LoRom"
+    },
+    {
+      "title": "Shanghai III (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 51/60 LoRom"
+    },
+    {
+      "title": "Shiki Eiyuuden (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 4 lively 48/60 LoRom"
+    },
+    {
+      "title": "Shin Megami Tensei (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 40 lively 56/60 LoRom"
+    },
+    {
+      "title": "Shin Nihon Pro Wrestling Kounin - '95 Tokyo Dome Battle 7 (Japan)",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 1 lively 36/60 LoRom"
+    },
+    {
+      "title": "Shinri Game, The - Akuma no Kokoroji (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 20 lively 48/60 LoRom"
+    },
+    {
+      "title": "Shodan Morita Shougi (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x239 colours 32 lively 57/60 LoRom"
+    },
+    {
+      "title": "Shougi Zanmai (Japan)",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 1 lively 41/60 LoRom"
+    },
+    {
+      "title": "Side Pocket (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 25 lively 46/60 LoRom"
+    },
+    {
+      "title": "SimCity Jr. (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 20 lively 49/60 HiRom"
+    },
+    {
+      "title": "Slayers (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 46 lively 43/60 LoRom"
+    },
+    {
+      "title": "Snow White in Happily Ever After (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 33/60 LoRom"
+    },
+    {
+      "title": "Soreyuke Ebisumaru Karakuri Meiro - Kieta Goemon no Nazo!! (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 50/60 LoRom"
+    },
+    {
+      "title": "Soukou Kihei Votoms - The Battling Road (Japan)",
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "\"\" needs the DSP-1/2/3/4 math coprocessor, which this Super NES core does not emulate yet"
+    },
+    {
+      "title": "Space Football - One on One (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 52/60 LoRom"
+    },
+    {
+      "title": "Spectre (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 33 lively 47/60 LoRom"
+    },
+    {
+      "title": "Spindizzy Worlds (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 15 lively 41/60 LoRom"
+    },
+    {
+      "title": "St. Andrews - Eikou to Rekishi no Old Course (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 29 lively 35/60 LoRom"
+    },
+    {
+      "title": "Star Trek - Starfleet Academy - Starship Bridge Simulator (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 54 lively 52/60 LoRom"
+    },
+    {
+      "title": "Sterling Sharpe - End 2 End (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x239 colours 28 lively 46/60 LoRom"
+    },
+    {
+      "title": "Street Fighter II Turbo (USA) (Rev 1)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 35 lively 57/60 HiRom"
+    },
+    {
+      "title": "Sufami Turbo (Japan)",
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "\"ADD-ON BASE CASSETE\" needs the Sufami Turbo adapter, which this Super NES core does not emulate yet"
+    },
+    {
+      "title": "Supapoon DX (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 21 lively 54/60 HiRom"
+    },
+    {
+      "title": "Super Back to the Future Part II (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 15 lively 35/60 LoRom"
+    },
+    {
+      "title": "Super Bases Loaded 3 - License to Steal (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 51 lively 51/60 LoRom"
+    },
+    {
+      "title": "Super Birdie Rush (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 45 lively 54/60 LoRom"
+    },
+    {
+      "title": "Super Bomberman 3 (Europe)",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 1 lively 34/60 HiRom"
+    },
+    {
+      "title": "Super Buster Bros. (USA) (Rev 1)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "512x224 colours 64 lively 50/60 LoRom"
+    },
+    {
+      "title": "Super Chinese Fighter (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x239 colours 57 lively 55/60 LoRom"
+    },
+    {
+      "title": "Super Double Yakuman (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 16 lively 37/60 LoRom"
+    },
+    {
+      "title": "Super F1 Circus 3 (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 38/60 LoRom"
+    },
+    {
+      "title": "Super Family Gelaende (Japan) (NP)",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 1 lively 46/60 LoRom"
+    },
+    {
+      "title": "Super Fire Pro Wrestling (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 38/60 LoRom"
+    },
+    {
+      "title": "Super Fire Pro Wrestling X Premium (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 63 lively 37/60 HiRom"
+    },
+    {
+      "title": "Super Gachapon World - SD Gundam X (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 14 lively 53/60 LoRom"
+    },
+    {
+      "title": "Super Gomoku Shougi - Jouseki Kenkyuu Hen (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 20 lively 29/60 LoRom"
+    },
+    {
+      "title": "Super High Impact (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 41 lively 37/60 LoRom"
+    },
+    {
+      "title": "Super James Pond (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 28 lively 43/60 LoRom"
+    },
+    {
+      "title": "Super Keiba 2 (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 22 lively 38/60 LoRom"
+    },
+    {
+      "title": "Super Kyuukyoku Harikiri Stadium (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 51/60 HiRom"
+    },
+    {
+      "title": "Super Mahjong 3 - Karakuchi (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 33 lively 47/60 HiRom"
+    },
+    {
+      "title": "Super Metroid (Japan, USA) (En,Ja)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 20 lively 25/60 LoRom"
+    },
+    {
+      "title": "Super Naxat Open - Golf de Shoubu da Dorabocchan (Japan)",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 1 lively 26/60 LoRom"
+    },
+    {
+      "title": "Super Nichibutsu Mahjong 4 - Kisokenkyuu Hen (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 17 lively 53/60 LoRom"
+    },
+    {
+      "title": "Super Off Road - The Baja (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 45/60 LoRom"
+    },
+    {
+      "title": "Super Pinball II - The Amazing Odyssey (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 43/60 LoRom"
+    },
+    {
+      "title": "Super Professional Baseball II (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 16 lively 30/60 LoRom"
+    },
+    {
+      "title": "Super Real Mahjong PIV (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 55 lively 52/60 LoRom"
+    },
+    {
+      "title": "Super Sangokushi (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 14 lively 40/60 HiRom"
+    },
+    {
+      "title": "Super Slap Shot (USA)",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 1 lively 33/60 LoRom"
+    },
+    {
+      "title": "Super Star Wars (USA) (Rev 1)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 62 lively 41/60 LoRom"
+    },
+    {
+      "title": "Super Tennis (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 57 lively 57/60 LoRom"
+    },
+    {
+      "title": "Super Trump Collection 2 (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 59 lively 50/60 LoRom"
+    },
+    {
+      "title": "Super Uno (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 37 lively 35/60 LoRom"
+    },
+    {
+      "title": "Super Wrestle Angels (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 53 lively 45/60 LoRom"
+    },
+    {
+      "title": "Sutte Hakkun (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 23 lively 52/60 HiRom"
+    },
+    {
+      "title": "Syvalion (Europe)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 32 lively 37/60 LoRom"
+    },
+    {
+      "title": "Taekwon-Do (Japan) (Ja,Ko)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 40 lively 52/60 LoRom"
+    },
+    {
+      "title": "Takemiya Masaki Kudan no Igo Taishou (Japan)",
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "\"\" needs the SA-1 coprocessor, which this Super NES core does not emulate yet"
+    },
+    {
+      "title": "Tecmo Secret of the Stars (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 5 lively 47/60 LoRom"
+    },
+    {
+      "title": "Teenage Mutant Ninja Turtles - Tournament Fighters (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 41/60 LoRom"
+    },
+    {
+      "title": "Tenshi no Uta - Shiroki Tsubasa no Inori (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 38 lively 40/60 HiRom"
+    },
+    {
+      "title": "Tetris Attack (USA) (En,Ja)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 47/60 LoRom"
+    },
+    {
+      "title": "Thoroughbred Breeder II (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 18 lively 52/60 LoRom"
+    },
+    {
+      "title": "Timecop (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 46/60 LoRom"
+    },
+    {
+      "title": "Tintin in Tibet (Europe) (En,Es,Sv)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 49 lively 43/60 LoRom"
+    },
+    {
+      "title": "Tokimeki Memorial - Densetsu no Ki no Shita de (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "512x224 colours 64 lively 47/60 LoRom"
+    },
+    {
+      "title": "Top Gear 2 (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 28 lively 58/60 LoRom"
+    },
+    {
+      "title": "Tottemo! Lucky Man - Lucky Cookie Roulette de Totsugekii (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 63 lively 38/60 LoRom"
+    },
+    {
+      "title": "Treasure Hunter G (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 44/60 LoRom"
+    },
+    {
+      "title": "True Golf Classics - Pebble Beach Golf Links (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 8 lively 49/60 LoRom"
+    },
+    {
+      "title": "Tsuri Tarou (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 39 lively 55/60 LoRom"
+    },
+    {
+      "title": "Turn and Burn - No-Fly Zone (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 63 lively 35/60 LoRom"
+    },
+    {
+      "title": "Ultima - Kyouryuu Teikoku (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 31 lively 49/60 LoRom"
+    },
+    {
+      "title": "Ultra Baseball Jitsumei Ban (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x239 colours 32 lively 48/60 LoRom"
+    },
+    {
+      "title": "Ultraman (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 38/60 LoRom"
+    },
+    {
+      "title": "Undercover Cops (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 38/60 HiRom"
+    },
+    {
+      "title": "Vegas Stakes (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x239 colours 42 lively 48/60 LoRom"
+    },
+    {
+      "title": "Vs. Collection (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 45/60 LoRom"
+    },
+    {
+      "title": "War 3010 - The Revolution (USA)",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 1 lively 13/60 LoRom"
+    },
+    {
+      "title": "Wayne Gretzky and the NHLPA All-Stars (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 36/60 LoRom"
+    },
+    {
+      "title": "Wedding Peach (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 20 lively 53/60 LoRom"
+    },
+    {
+      "title": "Whizz (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 46/60 LoRom"
+    },
+    {
+      "title": "Wings 2 - Aces High (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 56 lively 40/60 LoRom"
+    },
+    {
+      "title": "Wizap! - Ankoku no Ou (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 43/60 HiRom"
+    },
+    {
+      "title": "Wolfchild (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 35 lively 26/60 LoRom"
+    },
+    {
+      "title": "Wordtris (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 53/60 LoRom"
+    },
+    {
+      "title": "World League Soccer (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 6 lively 39/60 LoRom"
+    },
+    {
+      "title": "WWF Royal Rumble (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 46/60 LoRom"
+    },
+    {
+      "title": "Xak - The Art of Visual Stage (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 64 lively 50/60 LoRom"
+    },
+    {
+      "title": "Yokoyama Mitsuteru Sangokushi 2 (Japan)",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x239 colours 1 lively 41/60 LoRom"
+    },
+    {
+      "title": "Youchien Senki Madara (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 60 lively 56/60 LoRom"
+    },
+    {
+      "title": "Yu Yu Hakusho (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 41 lively 40/60 LoRom"
+    },
+    {
+      "title": "Yuujin Janjuu Gakuen 2 (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 46 lively 42/60 LoRom"
+    },
+    {
+      "title": "Zan III Spirits (Japan)",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 1 lively 4/60 LoRom"
+    },
+    {
+      "title": "Zenkoku Juudan Ultra Shinri Game (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 47 lively 52/60 HiRom"
+    },
+    {
+      "title": "Zico Soccer (Japan)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "256x224 colours 37 lively 45/60 LoRom"
+    }
+  ],
+  "sample": "300 titles spread evenly over the set"
+}

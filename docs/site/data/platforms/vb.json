@@ -1,0 +1,22 @@
+{
+  "id": "vb",
+  "order": 70,
+  "name": "Virtual Boy",
+  "maker": "Nintendo",
+  "status": "done",
+  "summary": "Clean-room V810 CPU, VIP (video), VSU (sound), game pak and pad; in both apps with anaglyph / left-eye / side-by-side / cross-eye views, two-d-pad input, saves, netplay and achievements. VR headsets and Google Cardboard are in progress.",
+  "variants": [
+    {
+      "name": "Virtual Boy",
+      "status": "done"
+    },
+    {
+      "name": "Stereoscopic view in VR headsets / Google Cardboard",
+      "status": "in progress",
+      "notes": "branch stereo-vr"
+    }
+  ],
+  "compat": [
+    "vb"
+  ]
+}

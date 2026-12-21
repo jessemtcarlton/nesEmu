@@ -204,20 +204,33 @@ static partial class NetplayTest
         }
 
         // --- 9: systems the apps don't run are not carried: a joiner refuses such an announcement, a host can't offer one; the
-        // Super NES and GBA (protocol 9) are
+        // Super NES and GBA (protocol 9), the Virtual Boy, Pokémon Mini and Game & Watch (protocol 19) are
         {
-            var hn = Loaded(file, hostPath);
-            using var host = new HostRun(hn, HostOpt(hn, file, hostPath));
-            host.Session.GameOffer!.System = ConsoleSystem.VirtualBoy;
-            var pv = new TestGameProvider();
-            pv.Add("mine.nes", file);
-            var (s, err, _) = JoinWith(host, pv);
-            NetKit.Check(s == null && pv.Loads == 0 && err != null && err.Contains("supports the NES, Game Boy / Game Boy Color, Super NES and Game Boy Advance", StringComparison.Ordinal)
-                         && NetplayGameOffer.MaxRomBytes(ConsoleSystem.VirtualBoy) == 0 && NetplayGameOffer.Unsupported(ConsoleSystem.VirtualBoy),
-                $"a Virtual Boy game is refused by an app's joiner (and never sent) until the apps run it ({err})");
+            // every console the apps sell runs now; the headless test core is the one they never run (a host announcing it is
+            // refused the same way any unsupported system would be)
+            var real = Enum.GetValues<ConsoleSystem>().Where(c => c != ConsoleSystem.Test).ToList();
+            NetKit.Check(real.All(c => !NetplayGameOffer.Unsupported(c) && NetplayGameOffer.MaxRomBytes(c) > 0) && NetplayGameOffer.Unsupported(ConsoleSystem.Test),
+                "every real console is carried (with a size cap); only the test core is not");
+            {
+                const ConsoleSystem unsupported = ConsoleSystem.Test;
+                var hn = Loaded(file, hostPath);
+                using var host = new HostRun(hn, HostOpt(hn, file, hostPath));
+                host.Session.GameOffer!.System = unsupported;
+                var pv = new TestGameProvider();
+                pv.Add("mine.nes", file);
+                var (s, err, _) = JoinWith(host, pv);
+                NetKit.Check(s == null && pv.Loads == 0 && err != null && err.Contains("cannot play its games in netplay", StringComparison.Ordinal),
+                    $"a {ConsoleSystems.Name(unsupported)} game is refused by an app's joiner (and never sent) until the apps run it ({err})");
+            }
             NetKit.Check(!NetplayGameOffer.Unsupported(ConsoleSystem.SuperNes) && !NetplayGameOffer.Unsupported(ConsoleSystem.GameBoyAdvance)
                          && NetplayGameOffer.MaxRomBytes(ConsoleSystem.SuperNes) == 8 << 20 && NetplayGameOffer.MaxRomBytes(ConsoleSystem.GameBoyAdvance) == 32 << 20,
                 "the Super NES and GBA are carried (8 MB and 32 MB games)");
+            NetKit.Check(!NetplayGameOffer.Unsupported(ConsoleSystem.VirtualBoy) && NetplayGameOffer.MaxRomBytes(ConsoleSystem.VirtualBoy) == 4 << 20,
+                "the Virtual Boy is carried (4 MB games)");
+            NetKit.Check(!NetplayGameOffer.Unsupported(ConsoleSystem.PokemonMini) && NetplayGameOffer.MaxRomBytes(ConsoleSystem.PokemonMini) == 2 << 20,
+                "the Pokémon Mini is carried (2 MB games)");
+            NetKit.Check(!NetplayGameOffer.Unsupported(ConsoleSystem.GameAndWatch) && NetplayGameOffer.MaxRomBytes(ConsoleSystem.GameAndWatch) == 64 << 10,
+                "the Game & Watch is carried (64 KB cap: its dumps are 1,856 or 4,096 bytes)");
         }
     }
 

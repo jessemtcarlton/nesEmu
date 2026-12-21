@@ -41,9 +41,18 @@ public sealed partial class MdVdp
 
     static int PlaneCells(int bits) => bits switch { 1 => 64, 3 => 128, _ => 32 };
 
+    /// <summary>When set (a 32X is attached), <see cref="RenderLine"/> marks here the dots of the line that show the backdrop,
+    /// where the 32X's picture shows through.</summary>
+    [NonState] public bool[]? Backdrop;
+
+    /// <summary>Screen row of picture line <paramref name="y"/> (two fields interleave in double-resolution interlace).</summary>
+    public int RowOf(int y) => Interlace == 3 ? y * 2 + (OddField ? 1 : 0) : y;
+
     /// <summary>Draws picture line <paramref name="y"/> into <see cref="Screen"/>.</summary>
     public void RenderLine(int y)
     {
+        var mask = Backdrop;
+        if (mask != null) Array.Fill(mask, true);
         int width = H40 ? 320 : 256;
         bool im2 = Interlace == 3;
         int row = im2 ? y * 2 + (OddField ? 1 : 0) : y;
@@ -106,6 +115,7 @@ public sealed partial class MdVdp
             else if (bo) { plane = b; planeHigh = false; }
             else { plane = bd; planeHigh = false; }
             bool spriteWins = so && ((s & 0x40) != 0 || !planeHigh);
+            if (mask != null) mask[x] = !spriteWins && !ao && !bo;
             if (!sh)
             {
                 dst[x] = _rgb[(spriteWins ? s : plane) & 0x3F];
@@ -123,7 +133,11 @@ public sealed partial class MdVdp
             }
             else dst[x] = _rgb[bank + (plane & 0x3F)];
         }
-        if ((Regs[0] & 0x20) != 0) dst[..8].Fill(_rgb[bd]);
+        if ((Regs[0] & 0x20) != 0)
+        {
+            dst[..8].Fill(_rgb[bd]);
+            if (mask != null) Array.Fill(mask, true, 0, 8);
+        }
     }
 
     /// <summary>Draws a scroll plane's pixels for screen columns [<paramref name="x0"/>, <paramref name="x1"/>).</summary>

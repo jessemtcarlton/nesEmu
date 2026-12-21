@@ -48,7 +48,13 @@ public sealed class Input
     /// <summary>The PC keyboard is captured by an emulated keyboard (EmulatorHost.Keyboard.cs): keys drive no pad and no held hotkey.</summary>
     public volatile bool KeyboardCaptured;
 
-    KeyReader? Keys(bool active) => active && !KeyboardCaptured ? Win32Keys.Instance : null;
+    /// <summary>Family BASIC keyboard mode (UI thread writes, emulation thread reads): the PC keyboard types on the Family BASIC
+    /// keyboard (<see cref="FamilyKeyboardKeys"/>) and drives no buttons or held hotkeys; controllers keep working.</summary>
+    public volatile bool KeyboardMode;
+    /// <summary>Keyboard mode is on and the running game has the keyboard plugged in (set by <see cref="Apply"/>).</summary>
+    volatile bool _typing;
+
+    KeyReader? Keys(bool active) => active && !_typing && !KeyboardCaptured ? Win32Keys.Instance : null;
 
     public bool FastForwardHeld => _res.Held(Hotkey.FastForward, Keys(AppActive()), _anyPads, false);
     public bool RewindHeld => _res.Held(Hotkey.Rewind, Keys(AppActive()), _anyPads, false);
@@ -102,6 +108,8 @@ public sealed class Input
     {
         var r = _res;
         bool active = AppActive();
+        bool familyKeyboard = system == ConsoleSystem.Nes && cfg.Expansion == ExpansionDevice.FamilyBasicKeyboard;
+        _typing = familyKeyboard && KeyboardMode;
         var keys = Keys(active);
         bool powerPad = cfg.Port1 is PortDevice.PowerPadA or PortDevice.PowerPadB || cfg.Port2 is PortDevice.PowerPadA or PortDevice.PowerPadB;
         var devs = PollPads(r, active || r.Background);
@@ -112,14 +120,14 @@ public sealed class Input
             ulong m = 0;
             foreach (int i in _assign[p]) if (i < devs.Length) m |= _masks[i];
             int v = r.Resolve(p, keys, m, powerPad, system);
-            if (system is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive || Platforms.IsPlugin(system))
+            if (system is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive or ConsoleSystem.VirtualBoy || Platforms.IsPlugin(system))
             {
                 // the core's own frame bytes (EmulatorHost.ForCore): Super NES and Mega Drive pads 1-2 in bytes 0-1 / 2-3 (a plugin
                 // platform's players 1-2 as standard-controller masks, EmulatorHost.PluginFrame), the
-                // GBA's pad in bytes 0-1
+                // GBA's and the Virtual Boy's pad in bytes 0-1
                 int c = InputResolver.Clean(v, system);
                 if (p == 0) { s.Pad1 = c & 0xFF; s.Pad2 = c >> 8; }
-                else if (p == 1 && system != ConsoleSystem.GameBoyAdvance) { s.Pad3 = c & 0xFF; s.Pad4 = c >> 8; }
+                else if (p == 1 && system is not (ConsoleSystem.GameBoyAdvance or ConsoleSystem.VirtualBoy)) { s.Pad3 = c & 0xFF; s.Pad4 = c >> 8; }
                 else if (p == 1) s.Pad3 = s.Pad4 = 0;
                 continue;
             }
@@ -130,13 +138,18 @@ public sealed class Input
             if ((v & InputResolver.TurboBBit) != 0) turbo |= PortInput.TurboB << (2 * p);
         }
         s.Turbo = turbo;
-        s.Mic = r.Held(Hotkey.Microphone, keys, _anyPads, powerPad);
+        // the Pokémon Mini's shock sensor travels as the microphone flag (EmulatorHost.ForCore); the Famicom's microphone otherwise
+        s.Mic = r.Held(system == ConsoleSystem.PokemonMini ? Hotkey.PokemonMiniShake : Hotkey.Microphone, keys, _anyPads, powerPad);
         int pad = 0;
-        if (active && powerPad)
+        if (active && powerPad && !_typing)
             for (int i = 0; i < 12; i++) if (Win32Keys.Instance.Down(Vk.PowerPadKeys[i])) pad |= 1 << i;
         s.PowerPad = pad;
         bool vaus = cfg.Port1 == PortDevice.Arkanoid || cfg.Port2 == PortDevice.Arkanoid || cfg.Expansion == ExpansionDevice.ArkanoidFamicom;
         s.PaddleButton = mouseButton || (vaus && (p1 & Controller.A) != 0);
+        s.FamilyKeyboard = familyKeyboard;
+        Span<int> held = stackalloc int[16];
+        int n = _typing && active ? FamilyKeyboardKeys.Held(Win32Keys.Instance, held) : 0;
+        s.SetFamilyKeys(held[..n]);
     }
 
     /// <summary>Emulation thread, after <see cref="Apply"/>: the state of the first connected controller that drives player 1
@@ -148,6 +161,18 @@ public sealed class Input
             if (i < devs.Length && devs[i].Connected) { state = devs[i].State; return true; }
         state = default;
         return false;
+    }
+
+    /// <summary>Emulation thread: turns the motors of the controllers driving player 1 on (a medium rumble) or off (the Pokémon
+    /// Mini's rumble motor). Nothing in test runs (<see cref="InputDevices.AllowDeviceOutput"/>). False when none can rumble.</summary>
+    public bool RumblePlayer1(bool on)
+    {
+        if (!InputDevices.AllowDeviceOutput) return false;
+        var devs = _assignDevs;
+        bool any = false;
+        foreach (int i in _assign[0])
+            if (i < devs.Length && devs[i].Connected) any |= Devices.Rumble(devs[i], on ? 0.55f : 0, on ? 0.35f : 0);
+        return any;
     }
 
     /// <summary>Player 1's controller's motion sensors, if a controller driving player 1 sends them (PlayStation pads).</summary>

@@ -1,0 +1,16 @@
+{
+  "id": "jaguar",
+  "order": 160,
+  "name": "Atari Jaguar",
+  "maker": "Atari",
+  "status": "queued",
+  "summary": "Planned.",
+  "planned": "Planned.",
+  "variants": [
+    {
+      "name": "Atari Jaguar",
+      "status": "queued"
+    }
+  ],
+  "compat": []
+}

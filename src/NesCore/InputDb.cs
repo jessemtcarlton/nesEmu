@@ -20,6 +20,13 @@ public static class InputDb
         "top players' tennis", "super jeopardy", "four players' tennis", "nintendo world cup",
     };
     static readonly string[] Vaus = { "arkanoid" };
+    /// <summary>PRG+CHR CRC32 of the Family BASIC cartridges (v2.0a, v2.1a, v3.0): their iNES headers don't name the keyboard.</summary>
+    static readonly uint[] FamilyBasicCrcs = { 0xF7606810, 0x895037BC, 0xB2530AFC };
+
+    /// <summary>The cartridge is Family BASIC (known CRC or "family basic" in the file name): it wants the keyboard.</summary>
+    public static bool IsFamilyBasic(Cartridge cart) =>
+        Array.IndexOf(FamilyBasicCrcs, cart.Crc) >= 0 || Array.IndexOf(FamilyBasicCrcs, cart.PrgChrCrc) >= 0
+        || System.IO.Path.GetFileName(cart.Path).Contains("family basic", StringComparison.OrdinalIgnoreCase);
 
     static bool Has(string name, string[] list) { foreach (var k in list) if (name.Contains(k, StringComparison.Ordinal)) return true; return false; }
 
@@ -27,6 +34,7 @@ public static class InputDb
     public static InputConfig? Suggest(Cartridge cart)
     {
         if (cart.DefaultInputDevice != 0 && InputConfig.FromHeader(cart.DefaultInputDevice) is { } h) return h;
+        if (IsFamilyBasic(cart)) return new InputConfig { Expansion = ExpansionDevice.FamilyBasicKeyboard };
         string n = System.IO.Path.GetFileNameWithoutExtension(cart.Path).ToLowerInvariant();
         if (n.Length == 0 || n.Contains("hack") || n.Contains("(unl)")) return null; // hacks (e.g. "Arkanoid (J) (Pad Hack)") use standard pads
         if (Has(n, Vaus)) return n.Contains("(j)") || n.Contains("japan") || n.Contains("arkanoid ii")

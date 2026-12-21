@@ -21,7 +21,10 @@ public sealed partial class EmulatorHost
     void RewindCapture()
     {
         if (!RewindEnabled || Hardcore) { _rewind = null; return; }
-        (_rewind ??= new RewindBuffer()).Capture(_core);
+        // a 32X state is ~680 KB (SDRAM and both frame buffers): every second frame, in twice the memory, keeps about 6 s
+        bool big = _core.System == NesCore.Systems.ConsoleSystem.Sega32X;
+        if (_rewind != null && _rewind.Interval != (big ? 2 : 1)) _rewind = null;
+        (_rewind ??= big ? new RewindBuffer(30, 2, 128L * 1024 * 1024) : new RewindBuffer()).Capture(_core);
     }
 
     /// <summary>If rewind is held, steps back one frame and returns true (caller must skip normal emulation).</summary>

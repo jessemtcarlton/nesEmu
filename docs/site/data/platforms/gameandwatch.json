@@ -1,0 +1,15 @@
+{
+  "id": "gameandwatch",
+  "order": 90,
+  "name": "Game & Watch",
+  "maker": "Nintendo",
+  "status": "partial",
+  "summary": "Sharp SM510 / SM-5A MCUs from the data books, shown as a generic LCD segment grid (no per-game artwork); in both apps with content and folder detection and pad mapping.",
+  "variants": [
+    {
+      "name": "Game & Watch (SM510 / SM-5A)",
+      "status": "partial"
+    }
+  ],
+  "compat": []
+}

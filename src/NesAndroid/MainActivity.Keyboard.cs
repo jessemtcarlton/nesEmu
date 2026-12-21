@@ -25,7 +25,7 @@ public sealed partial class MainActivity
         };
         _kbView.Resized += () => Store.Edit()!.PutFloat(PrefKbHeight, _kbView.HeightFraction)!.PutBoolean(PrefKbShown, _kbView.Expanded)!.Apply();
         _host.KeyboardChanged += () => RunOnUiThread(() => _kbView.Show(_host.CoreKeyboard));
-        root.KeyboardView = _kbView;
+        root.ComputerKeyboardView = _kbView;
         root.AddView(_kbView);
     }
 

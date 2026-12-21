@@ -1,0 +1,4672 @@
+{
+  "set": "gbc",
+  "name": "Game Boy Color (No-Intro)",
+  "date": "2026-12-19",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "source": "earlier NesTest compat --csv run, imported",
+  "games": [
+    {
+      "title": "007 - The World Is Not Enough (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "10-Pin Bowling (USA) (Rumble Version)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "102 Dalmatians - Puppies to the Rescue (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "1942 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "3-D Ultra Pinball - Thrillride (USA) (Rumble Version)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "3D Pocket Pool (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "720 Degrees (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Action Man - Search for Base X (USA, Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 28 frames (a fade)"
+    },
+    {
+      "title": "Adventures of the Smurfs, The (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "AirForce Delta (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Aladdin (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Alfred's Adventure (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Alice in Wonderland (USA, Australia)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Aliens - Thanatos Encounter (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "All Star Tennis 2000 (Europe) (AZTP) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "All-Star Baseball 2000 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "All-Star Baseball 2001 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Alone in the Dark - The New Nightmare (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Animal Breeder 3 (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Animal Breeder 4 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Animastar GB (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Animorphs (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Antz (USA) (En,Fr,Es) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Antz Racing (USA) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Antz World Sportz (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Aqualife (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Arle no Bouken - Mahou no Jewel (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Armada - FX Racers (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Armorines - Project S.W.A.R.M. (USA, Europe) (En,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Army Men (USA, Europe) (En,Fr,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Army Men - Air Combat (USA, Europe) (En,Fr,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Army Men - Sarge's Heroes 2 (USA, Europe) (En,Fr,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Army Men 2 (USA, Europe) (En,Fr,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Arthur's Absolutely Fun Day! (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Asterix & Obelix (Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Asterix & Obelix Contre Cesar (Europe) (En,Fr,De,Es,Nl) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Asterix - Sur la Trace D'Idefix (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Asteroids (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Atlantis - The Lost Empire (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Austin Powers - Oh, Behave! (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Austin Powers - Welcome to My Underground Lair! (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Azarashi Sentai Inazuma - Dokidoki Daisakusen! (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Azure Dreams (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "B-Daman Bakugaiden - Victory e no Michi (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "B-Daman Bakugaiden V - Final Mega Tune (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Babe and Friends (USA) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Baby Felix - Halloween (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Backgammon (Europe) (En,Fr,De,Es) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bad Badtz-Maru Robo Battle (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bakukyuu Renpatsu!! Super B-Daman - Gekitan! Rising Valkyrie!! (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bakusou Dekotora Densetsu GB Special - Otoko Dokyou no Tenka Touitsu (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bakuten Shoot Beyblade (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ballistic (USA) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Balloon Fight GB (Japan) (SGB Enhanced, GB Compatible) (NP)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Barbie - Fashion Pack Games (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Barbie - Magic Genie Adventure (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Barbie - Ocean Discovery (USA) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Barbie - Pet Rescue (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Barcode Taisen Bardigun (Japan) (Rev 1) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bass Masters Classic (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Batman - Chaos in Gotham (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Batman Beyond - Return of the Joker (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Battle Fishers (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Battleship (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "BattleTanx (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Beatmania GB (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Beatmania GB - Gotcha Mix 2 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Beatmania GB 2 - Gotcha Mix (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Beauty and the Beast - A Board Game Adventure (USA, Australia) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Benjamin Bluemchen - Ein verrueckter Tag im Zoo (Germany)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Beyblade - Fighting Tournament (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bibi Blocksberg - Im Bann der Hexenkugel (Germany)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bibi und Tina - Fohlen Felix in Gefahr (Germany)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bikkuriman 2000 - Charging Card GB (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Billy Bob's Huntin' 'n' Fishin' (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bionic Commando - Elite Forces (USA, Australia)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Black Bass - Lure Fishing (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Black Onyx, The (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Blade (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Blaster Master - Enemy Below (USA, Europe) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Blue's Clues - Blue's Alphabet Book (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Boarder Zone (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bob et Bobette - Les Dompteurs du Temps (Europe) (Fr,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bob the Builder - Fix it Fun! (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Boku no Camp-jou (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bomberman Max - Ain Version (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bomberman Max - Blue Champion (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bomberman Max - Red Challenger (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bomberman Quest (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bomberman Selection (Korea)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bouken! Dondoko Shima (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Brave Saga - Shinshou Astaria (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Buffy the Vampire Slayer (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bug's Life, A (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bugs Bunny - Crazy Castle 3 (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bugs Bunny in - Crazy Castle 4 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Burger Burger Pocket - Hamburger Simulation (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Burger Paradise International (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bust-A-Move 4 (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bust-A-Move Millennium (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Buzz Lightyear of Star Command (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Caesars Palace II (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cannon Fodder (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cardcaptor Sakura - Itsumo Sakura-chan to Issho (Japan) (Rev 2) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cardcaptor Sakura - Tomoeda Shougakkou Daiundoukai (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Carl Lewis Athletics 2000 (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Carmageddon - Carpocalypse Now (USA, Europe) (En,Fr,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Casper (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Caterpillar Construction Zone (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Catwoman (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Catz (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Centipede (USA) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Championship Motocross 2001 featuring Ricky Carmichael (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Chase H.Q. - Secret Police (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Checkmate (Japan) (En,Ja) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Chee-Chai Alien (Japan) (Rumble Version)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Chessmaster (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Chi to Ase to Namida no Koukou Yakyuu (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Chibi Maruko-chan - Go Chounai Minna de Game Da yo! (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Chicken Run (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Choro Q - Hyper Customable GB (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Classic Bubble Bobble (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Colin McRae Rally (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Columns GB - Tezuka Osamu Characters (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Command Master (Japan)",
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "Unsupported Game Boy cartridge type 0x22"
+    },
+    {
+      "title": "Commander Keen (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Conker's Pocket Tales (USA, Europe) (En,Fr,De) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cool Bricks (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Croc (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Croc 2 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cross Hunter - Monster Hunter Version (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cross Hunter - Treasure Hunter Version (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cross Hunter - X Hunter Version (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cruis'n Exotica (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Crystalis (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cubix - Robots for Everyone - Race 'n Robots (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "CyberTiger (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cyborg Kuro-chan - Devil Fukkatsu (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cyborg Kuro-chan 2 - White Woods no Gyakushuu (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Daa! Daa! Daa! - Totsuzen Card de Battle de Uranai de! (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Daffy Duck - Fowl Play (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Daikaijuu Monogatari - Poyon no Dungeon Room (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Daikaijuu Monogatari - Poyon no Dungeon Room 2 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Daikaijuu Monogatari - The Miracle of the Zone II (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Daiku no Gen-san - Kachikachi no Tonkachi ga Kachi (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dance Dance Revolution GB (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dance Dance Revolution GB - Disney Mix (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dance Dance Revolution GB 2 (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 3 frames (a fade)"
+    },
+    {
+      "title": "Dance Dance Revolution GB 3 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dancing Furby (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Data-Navi Pro Yakyuu (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Data-Navi Pro Yakyuu 2 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dave Mirra Freestyle BMX (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "David Beckham Soccer (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "David O'Leary's Total Soccer 2000 (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dear Daniel no Sweet Adventure - Kitty-chan o Sagashite (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Deer Hunter (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Deja Vu I & II - The Casebooks of Ace Harding (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dejiko no Mahjong Party (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Denki Blocks! (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Densha de Go! (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Densha de Go! 2 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dexter's Laboratory - Robot Rampage (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dino Breeder 3 - Gaia Fukkatsu (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dino Breeder 4 (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dinosaur (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dinosaur'us (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Diva Starz - Mall Mania (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dogz (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dokapon! - Millennium Quest (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Doki x Doki Sasete!! (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dokidoki Densetsu - Mahoujin Guruguru (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Donald Duck - Goin' Quackers (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Donkey Kong Country (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Donkey Kong GB - Dinky Kong & Dixie Kong (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Doraemon - Aruke Aruke Labyrinth (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Doraemon - Kimi to Pet no Monogatari (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Doraemon Kart 2 (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Doraemon Memories - Nobita no Omoide Daibouken (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Doraemon no Quiz Boy (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Doraemon no Quiz Boy 2 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Doraemon no Study Boy - Gakushuu Kanji Game (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Doraemon no Study Boy - Kanji Yomikaki Master (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Doraemon no Study Boy - Kuku Game (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Doug's Big Game (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dr. Rin ni Kiitemite! - Koi no Rin Fuusui (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dracula - Crazy Vampire (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dragon Ball Z - Legendary Super Warriors (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dragon Dance (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dragon Tales - Dragon Adventures (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dragon Tales - Dragon Wings (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dragon Warrior I & II (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dragon Warrior III (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dragon Warrior Monsters (USA, Europe) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dragon Warrior Monsters 2 - Cobi's Journey (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dragon Warrior Monsters 2 - Tara's Adventure (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dragon's Lair (USA, Europe) (En,Ja,Fr,De,Es,Zh)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Driver - You Are the Wheelman (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dropzone (Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "DT - Lords of Genomes (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Duke Nukem (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dukes of Hazzard, The - Racing for Home (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dungeon Savior (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "DX Jinsei Game (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "DX Monopoly GB (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "E.T. - The Extra-Terrestrial - Digital Companion (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "E.T. - The Extra-Terrestrial - Escape from Planet Earth (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "E.T. - The Extra-Terrestrial and the Cosmic Garden (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Earthworm Jim - Menace 2 the Galaxy (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "ECW Hardcore Revolution (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Elie no Atelier GB (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Emperor's New Groove, The (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "ESPN International Track & Field (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "ESPN National Hockey Night (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Evel Knievel (USA) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Extreme Ghostbusters (Europe) (En,Fr,De,Es,It,Pt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Extreme Sports with the Berenstain Bears (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "F-1 World Grand Prix (Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "F-18 Thunder Strike (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "F.A. Premier League Stars 2001, The (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "F1 Championship Season 2000 (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "F1 Racing Championship (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "F1 World Grand Prix II for Game Boy Color (USA) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fairy Kitty no Kaiun Jiten - Yousei no Kuni no Uranai Shugyou (Japan) (Rev 1) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ferret Monogatari (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "FIFA 2000 (USA, Europe) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fish Files, The (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fix & Foxi - Episode 1 - Lupo (Europe) (En,Fr,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Flintstones, The - Burgertime in Bedrock (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Flipper & Lopaka (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Force 21 (USA) (En,Fr,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Formula One 2000 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fort Boyard (Europe) (En,Fr,De,Es,It,Nl,Pt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Frogger (USA) (Rev 2) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Frogger 2 (USA) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "From TV Animation One Piece - Maboroshi no Grand Line Boukenki! (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "From TV Animation One Piece - Yume no Luffy Kaizokudan Tanjou! (Japan) (Rev 1) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Front Row (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fushigi no Dungeon - Fuurai no Shiren GB 2 - Sabaku no Majou (Japan) (BFWJ)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gaiamaster Duel - Card Attackers (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gakkyuu Ou Yamazaki (Japan) (Rev 1) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Galaga - Destination Earth (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gambler Densetsu Tetsuya - Shinjuku Tenun Hen (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Game & Watch Gallery 2 (USA, Europe) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Game & Watch Gallery 3 (USA, Europe) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Game Boy Wars 2 (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Game Boy Wars 3 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Game Conveni 21 (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ganbare Goemon - Mononoke Douchuu Tobidase Nabebugyou! (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ganbare Goemon - Seikuushi Dynamites Arawaru!! (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ganbare Goemon - Tengutou no Gyakushuu (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "GB Harobots (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "GB Karan Koron Gakuen - Hanafuda Mahjong (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "GB Memory Multi Menu (Japan) (SGB Enhanced, GB Compatible) (NP)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Geheimnis der Happy Hippo-Insel, Das (Germany)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gekisou Dangun Racer - Onsoku Buster Dangun Dan (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gensou Maden Saiyuuki - Sabaku no Shijin (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Get Chuu Club - Minna no Konchuu Daizukan (Japan) (Rumble Version) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gex - Enter the Gecko (USA, Europe) (GB Compatible)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 211"
+    },
+    {
+      "title": "Gex 3 - Deep Pocket Gecko (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ghosts'n Goblins (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 6 frames (a fade) LCD off at end"
+    },
+    {
+      "title": "Gift (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gobs of Games (USA) (En,Fr,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Godzilla - The Series (USA) (En,Fr,De) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Godzilla - The Series - Monster Wars (USA) (En,Fr,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gold and Glory - The Road to El Dorado (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Golden Goal (Europe) (En,Fr,De,Es,It,Nl,Sv) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Golf Daisuki! (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 24 frames (a fade)"
+    },
+    {
+      "title": "Golf Ou - The King of Golf (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gonta no Okiraku Daibouken (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Goraku Ou Tango! (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Grand Theft Auto (USA) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Grand Theft Auto 2 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Grandia - Parallel Trippers (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Granduel - Shinki Dungeon no Hihou (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Great Battle Pocket, The (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gremlins - Unleashed (Europe) (En,Fr,De,Es,It,Pt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Grinch, The (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Guruguru Garakutas (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Guruguru Town Hanamaru-kun (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gute Zeiten Schlechte Zeiten Quiz (Germany) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gyouten Ningen Batseelor - Doctor Guy no Yabou (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Halloween Racer (Europe) (En,Fr,De,Es,It,Pt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hamster Club (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hamster Club - Awasete Chuu (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hamster Club - Oshiema Chuu (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hamster Club 2 (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hamster Monogatari GB + Magi Ham no Mahou Shoujo (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hamster Paradise (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hamster Paradise 2 (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hamster Paradise 3 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hamster Paradise 4 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hamtaro - Ham-Hams Unite! (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hana Yori Dango - Another Love Story (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hanasaka Tenshi Tenten-kun no Beat Breaker (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hands of Time (USA, Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Harley-Davidson Motor Cycles - Race Across America (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Harry Potter and the Chamber of Secrets (USA, Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,Da)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Harry Potter and the Sorcerer's Stone (USA, Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da,Fi)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Harvest Moon 2 GBC (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Harvest Moon 3 GBC (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Harvest Moon GBC (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hello Kitty no Beads Factory (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hello Kitty no Happy House (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hello Kitty no Magical Museum (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hello Kitty no Sweet Adventure - Daniel-kun ni Aitai (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hello Kitty to Dear Daniel no Dream Adventure (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hello Kitty's Cube Frenzy (USA) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hercules - The Legendary Journeys (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hero Hero-kun (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Heroes of Might and Magic (USA) (En,Fr,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Heroes of Might and Magic II (USA) (En,Fr,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hexcite - The Shapes of Victory (USA, Europe) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hiryuu no Ken - Retsuden GB (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hissatsu Pachinko Boy - CR Monster House (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hole in One Golf (USA) (Rumble Version) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hollywood Pinball (Europe) (En,Fr,De,It) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Honkaku Hanafuda GB (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Honkaku Shougi - Shougi Ou (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Honkaku Taisen Shougi Ayumu (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Honkaku Yonin Uchi Mahjong - Mahjong Ou (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hot Wheels - Stunt Track Driver (USA, Europe) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hoyle Card Games (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hoyle Casino (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hugo - Black Diamond Fever (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da,Fi)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hugo - The Evil Mirror (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da,Fi)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hugo 2 1-2 (Germany) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hunter x Hunter - Hunter no Keifu (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hunter x Hunter - Kindan no Hihou (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hype - The Time Quest (Europe) (En,Fr,De,Es,It,Nl,Sv,Da)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ide Yousuke no Mahjong Kyoushitsu GB (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Indiana Jones and the Infernal Machine (USA, Europe) (En,Fr,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Inspector Gadget - Operation Madkactus (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "International Karate 2000 (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "International Rally (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "International Superstar Soccer 2000 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "International Superstar Soccer 99 (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "International Track & Field (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Itsudemo Pachinko GB - CR Monster House (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "J.League Excite Stage GB (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "J.League Excite Stage Tactics (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jagainu-kun (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jaguar Mishin Sashi Senyou Soft - Mario Family (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jankyuusei - Cosplay Paradise (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Janosch - Das grosse Panama-Spiel (Germany)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jay und die Spielzeugdiebe (Germany)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jeff Gordon XS Racing (USA) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jeremy McGrath Supercross 2000 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jet de Go! - Let's Go by Airliner (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jim Henson's Bear in the Big Blue House (USA) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jim Henson's Muppets (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jimmy White's Cueball (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jinsei Game - Tomodachi Takusan Tsukurou yo! (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jisedai Begoma Battle Beyblade (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jissen ni Yakudatsu Tsumego (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "John Romero's Daikatana (Europe) (En,Fr,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Joryuu Janshi ni Chousen GB - Watashi-tachi ni Chousen Shitene! (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "JumpStart Dino Adventure - Field Trip (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jungle Book, The - Mowgli's Wild Adventure (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Juukou Senki Bullet Battlers (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "K.O. - The Pro Boxing (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kaept'n Blaubaer - Die verrueckte Schatzsuche (Germany)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kaitei Densetsu!! Treasure World (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kakurenbo Battle - Monster Tactics (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kakutou Ryouri Densetsu Bistro Recipe - Gekitou Foodon Battle Hen (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kakutou Ryouri Densetsu Bistro Recipe - Kettou Bistgarm Hen (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kanji Boy (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kanji Boy 2 (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kanji Boy 3 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kanji de Puzzle (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kanzume Monsters Parfait (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Karamuchou wa Oosawagi! - Okawari! (Japan) (SGB Enhanced, GB Compatible) (NP)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Karamuchou wa Oosawagi! - Polinkies to Okashina Nakama-tachi (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kaseki Sousei Reborn II - Monster Digger (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Katou Hifumi Kudan - Shougi Kyoushitsu (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kawaii Pet Shop Monogatari (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kawaii Pet Shop Monogatari 2 (Japan) (Rev 1) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Keep the Balance (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Keibajou e Ikou! Wide (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Keitai Denjuu Telefang - Power Version (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Keitai Denjuu Telefang - Speed Version (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kelly Club (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ken Griffey Jr.'s Slugfest (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kettou Transformers Beast Wars - Beast Senshi Saikyou Ketteisen (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kidou Senkan Nadesico - Ruri Ruri Mahjong (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kikansha Thomas - Sodor-tou no Nakama-tachi (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kindaichi Shounen no Jikenbo - 10 Nenme no Shoutaijou (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kinniku Banzuke GB - Chousensha wa Kimida! (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kinniku Banzuke GB 2 - Mezase! Muscle Champion (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kinniku Banzuke GB 3 - Shinseiki Survival Retsuden! (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kirby - Tilt 'n' Tumble (USA)",
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "Unsupported Game Boy cartridge type 0x22"
+    },
+    {
+      "title": "Kirikou (Europe) (En,Fr,De,Es,It,Pt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kisekae Series 2 - Oshare Nikki (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kisekae Series 3 - Kisekae Hamster (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Klax (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Klustar (USA) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Knockout Kings (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Koguru Guruguru - Guruguru to Nakayoshi (Japan) (SGB Enhanced, GB Compatible) (NP)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Konami GB Collection Vol.1 (Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Konami GB Collection Vol.2 (Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Konami GB Collection Vol.3 (Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Konami GB Collection Vol.4 (Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Konchuu Fighters (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Konchuu Hakase 2 (Japan) (Rev 1) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Konchuu Hakase 3 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Koto Battle - Tengai no Moribito (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Koushien Pocket (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Land Before Time, The (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Las Vegas Cool Hand (USA) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Laura (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Legend of the River King 2 (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Legend of the River King GBC (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Legend of Zelda, The - Link's Awakening DX (USA, Europe) (Rev 2) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Legend of Zelda, The - Oracle of Ages (USA, Australia)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Legend of Zelda, The - Oracle of Seasons (USA, Australia)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "LEGO Alpha Team (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "LEGO Island 2 - The Brickster's Revenge (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "LEGO Racers (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "LEGO Stunt Rally (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lemmings & Oh No! More Lemmings (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lil' Monster (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lion King, The - Simba's Mighty Adventure (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Little Magic (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Little Mermaid II, The - Pinball Frenzy (USA) (En,Fr,De,Es,It) (Rumble Version)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Little Nicky (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lode Runner - Domudomu Dan no Yabou (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lodoss-tou Senki - Eiyuu Kishiden GB (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Logical (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Looney Tunes (USA) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Looney Tunes - Carrot Crazy (USA) (En,Fr,Es) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Looney Tunes - Twouble! (USA) (En,Fr,Es) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Looney Tunes Collector - Alert! (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Looney Tunes Racing (USA) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Loppi Puzzle Magazine - Hirameku Puzzle Dai-2-gou (Japan) (Rev 1) (SGB Enhanced, GB Compatible) (NP)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Loppi Puzzle Magazine - Hirameku Puzzle Dai-3-gou (Japan) (Rev 1) (SGB Enhanced, GB Compatible) (NP)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Loppi Puzzle Magazine - Hirameku Puzzle Soukangou (Japan) (Rev 1) (SGB Enhanced, GB Compatible) (NP)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Loppi Puzzle Magazine - Kangaeru Puzzle Dai-2-gou (Japan) (Rev 1) (SGB Enhanced, GB Compatible) (NP)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Loppi Puzzle Magazine - Kangaeru Puzzle Dai-3-gou (Japan) (Rev 1) (SGB Enhanced, GB Compatible) (NP)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Loppi Puzzle Magazine - Kangaeru Puzzle Soukangou (Japan) (Rev 1) (SGB Enhanced, GB Compatible) (NP)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Love Hina Party (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Love Hina Pocket (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 7 frames (a fade)"
+    },
+    {
+      "title": "Luca no Puzzle de Daibouken! (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lucky Luke (USA) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lucky Luke - Desperado Train (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lufia - The Legend Returns (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "M&M's Minis Madness (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Macross 7 - Ginga no Heart o Furuwasero!! (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Madden NFL 2000 (USA, Europe) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Madden NFL 2001 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Madden NFL 2002 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Magi Nation (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Magical Chase GB - Minarai Mahoutsukai Kenja no Tani e (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Magical Drop (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Magical Tetris Challenge (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mahjong Joou (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mahjong Quest (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Majokko Mari-chan no Kisekae Monogatari (Japan) (Rev 1) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Marble Madness (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Marie no Atelier GB (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mario Golf (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mario Tennis (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Marvin Strikes Back! (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mary-Kate & Ashley - Get a Clue! (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mary-Kate and Ashley - Crush Course (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mary-Kate and Ashley - Pocket Planner (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mary-Kate and Ashley - Winners Circle (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mask of Zorro, The (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mat Hoffman's Pro BMX (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Matchbox Emergency Patrol (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Maus, Die (Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Maus, Die - Verrueckte Olympiade (Germany)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Maya the Bee & Her Friends (Europe) (En,Fr,De) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Maya the Bee - Garden Adventures (Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "McDonald's Monogatari - Honobono Tenchou Ikusei Game (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Medarot 2 - Kabuto Version (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Medarot 2 - Kuwagata Version (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Medarot 2 - Parts Collection (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Medarot 3 - Kabuto Version (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Medarot 3 - Kuwagata Version (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Medarot 3 - Parts Collection - Z kara no Chousenjou (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Medarot 4 - Kabuto Version (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Medarot 4 - Kuwagata Version (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Medarot 5 - Susutake Mura no Tenkousei - Kabuto (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Medarot 5 - Susutake Mura no Tenkousei - Kuwagata (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Medarot Cardrobottle - Kabuto Version (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Medarot Cardrobottle - Kuwagata Version (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mega Man Xtreme (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mega Man Xtreme 2 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Megami Tensei Gaiden - Last Bible II (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Meitantei Conan - Karakuri Jiin Satsujin Jiken (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Meitantei Conan - Kigantou Hihou Densetsu (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Meitantei Conan - Norowareta Kouro (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Men in Black - The Series (USA, Europe) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Men in Black 2 - The Series (USA) (En,Fr,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Merlin (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Metal Gear Solid (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Metal Walker (USA) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Metamode (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mia Hamm Soccer Shootout (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mickey's Racing Adventure (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mickey's Speedway USA (USA, Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Micro Machines 1 and 2 - Twin Turbo (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Micro Machines V3 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Micro Maniacs (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Microsoft - The 6 in 1 Puzzle Collection Entertainment Pack (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Microsoft - The Best of Entertainment Pack (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Microsoft Pinball Arcade (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Midway Presents Arcade Hits - Joust & Defender (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Midway Presents Arcade Hits - Moon Patrol & Spy Hunter (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Millennium Winter Sports (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Minna no Shougi - Shokyuu Hen (Japan) (Rev 1) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Minnie & Friends - Yume no Kuni o Sagashite (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Missile Command (USA) (Rumble Version)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mission - Impossible (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mizuki Shigeru no Shin Youkaiden (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mobile Golf (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mobile Trainer (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Momotarou Densetsu 1-2 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Monkey Puncher (Europe) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Monopoly (USA) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Monster Race 2 (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Monster Rancher Battle Card GB (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Monster Rancher Explorer (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Monster Traveler (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Monsters, Inc. (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Montezuma's Return! (USA) (En,Es) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Moomin's Tale (Europe) (En,Fr,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Moorhuhn 2 - Die Jagd geht weiter (Germany)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Moorhuhn 3 - ...Es Gibt Huhn! (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mortal Kombat 4 (USA, Europe) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Motocross Maniacs 2 (USA)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 303 LCD off at end"
+    },
+    {
+      "title": "Mr. Driller (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mr. Nutz (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ms. Pac-Man - Special Color Edition (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "MTV Sports - Pure Ride (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "MTV Sports - Skateboarding Featuring Andy MacDonald (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "MTV Sports - T.J. Lavin's Ultimate BMX (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mummy Returns, The (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mummy, The (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Muteki Ou Tri-Zenon (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nakayoshi Cooking Series 1 - Oishii Cake-ya-san (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nakayoshi Cooking Series 2 - Oishii Panya-san (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nakayoshi Cooking Series 3 - Tanoshii Obentou (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nakayoshi Cooking Series 4 - Tanoshii Dessert (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nakayoshi Cooking Series 5 - Cake o Tsukurou (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nakayoshi Pet Series 1 - Kawaii Hamster (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nakayoshi Pet Series 2 - Kawaii Usagi (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nakayoshi Pet Series 3 - Kawaii Koinu (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nakayoshi Pet Series 4 - Kawaii Koneko (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nakayoshi Pet Series 5 - Kawaii Hamster 2 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NASCAR 2000 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NASCAR Challenge (USA) (Rumble Version)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NASCAR Heat (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NASCAR Racers (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nations, The - Land of Legends (Europe) (En,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NBA 3 on 3 Featuring Kobe Bryant (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NBA Hoopz (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NBA in the Zone (USA) (Rev 1) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NBA in the Zone 2000 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NBA Jam 2001 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NBA Jam 99 (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NBA Show Time - NBA on NBC (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Net de Get - Minigame @ 100 (Japan)",
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "Unsupported Game Boy cartridge type 0x20"
+    },
+    {
+      "title": "Network Boukenki Bugsite - Alpha Version (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 48 frames (a fade)"
+    },
+    {
+      "title": "Network Boukenki Bugsite - Beta Version (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 48 frames (a fade)"
+    },
+    {
+      "title": "New Addams Family Series, The (Europe) (En,Fr,De,Es,It,Pt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "New Adventures of Mary-Kate & Ashley, The (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NFL Blitz (USA, Europe) (Rev 1) (GB Compatible)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 5 frames (a fade)"
+    },
+    {
+      "title": "NFL Blitz 2000 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NFL Blitz 2001 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NHL 2000 (USA, Europe) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NHL Blades of Steel (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NHL Blades of Steel 2000 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nicktoons Racing (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ninja JaJaMaru - The Great World Adventure DX (USA, Europe) (Ninja JaJaMaru Retro Collection) (Switch)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nintama Rantarou - Ninjutsu Gakuen ni Nyuugaku Shiyou no Dan (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nisemon Puzzle da Mon! - Feromon Kyuushutsu Daisakusen! (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "No Fear - Downhill Mountain Biking (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nobunaga no Yabou - Game Boy Ban 2 (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Noddy and the Birthday Party (Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NSYNC - Get to the Show (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nushi Tsuri Adventure - Kite no Bouken (Japan) (Rumble Version)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NYR - New York Race (Europe) (En,Fr,De,Es,It,Pt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "O'Leary Manager 2000 (Europe) (En,Fr,De,Es,It,Nl,Ca)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Oddworld Adventures 2 (USA) (En,Fr,De,Es,It) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ohasuta Dance Dance Revolution GB (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ohasuta Yama-chan & Raymond (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Oide Rascal (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ojarumaru - Mangan Jinja no Ennichi de Ojaru! (Japan) (GB Compatible)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 373"
+    },
+    {
+      "title": "Ojarumaru - Tsukiyo ga Ike no Takaramono (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Original Moorhuhn Jagd, Die (Germany)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Othello Millennium (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ottifanten - Kommando Stoertebeker (Germany)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 15 frames (a fade)"
+    },
+    {
+      "title": "Ou Dorobou Jing - Angel Version (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ou Dorobou Jing - Devil Version (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Owarai Yoiko no Geemumichi - Oyaji Sagashite 3 Choume (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pac-Man - Special Color Edition (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pachinko CR Mouretsu Genshijin T (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pachinko Hisshou Guide - Data no Ousama (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pachipachi Pachisurou - New Pulsar Hen (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Paperboy (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Papyrus (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Perfect Choro Q (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Perfect Dark (USA, Europe) (En,Fr,De,Es,It) (Rumble Version)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Phantom Zona (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pia Carrot e Youkoso!! 2.2 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pitfall - Beyond the Jungle (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Planet of the Apes (USA) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Player Manager 2001 (Europe) (En,Fr)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 60 frames (a fade)"
+    },
+    {
+      "title": "Pocket Billiards - Funk the 9 Ball (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pocket Bomberman (USA, Europe) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pocket Bowling (USA) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pocket Color Billiards (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pocket Color Mahjong (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pocket Color Trump (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pocket Cooking (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pocket Densha 2 (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pocket Family GB 2 (Japan)",
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "Unsupported Game Boy cartridge type 0xFE"
+    },
+    {
+      "title": "Pocket GI Stable (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pocket Hanafuda (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pocket King (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pocket Lure Boy (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pocket Music (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pocket Pro Wrestling - Perfect Wrestler (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pocket Pro Yakyuu (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pocket Puyo Puyo Sun (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pocket Puyo Puyo-n (Japan) (Rev 2)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pocket Racing (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pocket Soccer (Europe) (En,Fr,De,Es,It,Pt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pokemon - Crystal Version (USA, Europe) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pokemon - Gold Version (USA, Europe) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pokemon - Silver Version (USA, Europe) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pokemon Card GB 2 - GR Dan Sanjou! (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pokemon Pinball (USA, Australia) (Rumble Version) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pokemon Puzzle Challenge (USA, Australia)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pokemon Trading Card Game (USA, Australia) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Polaris SnoCross (USA) (Rumble Version)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pong - The Next Level (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pooh and Tigger's Hunny Safari (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pop'n Music GB (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pop'n Music GB - Animation Melody (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pop'n Music GB - Disney Tunes (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Portal Runner (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Power Pro Kun Pocket (Japan) (Rev 1) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Power Pro Kun Pocket 2 (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Power Quest (USA) (En-US,En-GB,Fr,De,Es,It) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Power Spike - Pro Beach Volleyball (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Powerpuff Girls, The - Bad Mojo Jojo (USA) (Rev 2)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Powerpuff Girls, The - Battle Him (USA) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Powerpuff Girls, The - Paint the Townsville Green (USA) (Rev 2)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Prince Naseem Boxing (Europe) (En,Fr,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Prince of Persia (USA, Europe) (En,Fr,De,Es,It) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pro Darts (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pro Mahjong Kiwame II GB (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pro Mahjong Tsuwamono GB (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pro Mahjong Tsuwamono GB 2 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pro Pool (USA) (En,Fr,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Project S-11 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Puchi Carat (Europe) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pumuckls Abenteuer bei den Piraten (Germany)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pumuckls Abenteuer im Geisterschloss (Germany)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Puyo Puyo Gaiden - Puyo Wars (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Puzzle de Shoubuyo! - Wootama-chan (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Puzzle Master (USA) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Puzzled (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Q-bert (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Qix Adventure (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Quest - Brian's Journey (USA) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Quest - Fantasy Challenge (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Quest for Camelot (USA, Australia) (En,Fr,Es) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Qui Qui (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "R-Type DX (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Racin' Ratz (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rainbow Islands (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Raku x Raku - Cut Shuu (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Raku x Raku - Mishin (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Raku x Raku - Moji (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rampage - World Tour (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rampage 2 - Universal Tour (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rampart (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rats! (USA) (En,Es) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rayman (USA) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rayman 2 (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Razor Freestyle Scooter (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ready 2 Rumble Boxing (USA) (Rumble Version)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Real Pro Yakyuu! - Central League Hen (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Real Pro Yakyuu! - Pacific League Hen (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rescue Heroes - Fire Frenzy (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Resident Evil Gaiden (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Return of the Ninja (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Revelations - The Demon Slayer (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rhino Rumble (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rip-Tide Racer (Europe) (En,Fr,De,Es,It) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Road Champs - BXS Stunt Biking (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Road Rash (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Roadsters (USA) (En,Fr,De,Es,It,Nl) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Robin Hood (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "RoboCop (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Robopon - Sun Version (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "Unsupported Game Boy cartridge type 0xFE"
+    },
+    {
+      "title": "Robot Poncots - Comic Bom Bom Special Version (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "Unsupported Game Boy cartridge type 0xFE"
+    },
+    {
+      "title": "Robot Poncots - Moon Version (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "Unsupported Game Boy cartridge type 0xFE"
+    },
+    {
+      "title": "Robot Poncots - Star Version (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "Unsupported Game Boy cartridge type 0xFE"
+    },
+    {
+      "title": "Robot Wars - Metal Mayhem (Europe) (En,Fr,De,It,Nl,Sv)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rocket Power - Gettin' Air (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rocky Mountain - Trophy Hunter (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rokumon Tengai Mon-Colle-Knight GB (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Roland Garros French Open (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ronaldo V-Soccer (USA) (En,Fr,Es,Pt) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Roswell Conspiracies - Aliens, Myths & Legends (USA) (En,Fr,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rox (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "RPG Tsukuru GB (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rugrats - Time Travelers (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rugrats - Totally Angelica (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rugrats in Paris - The Movie (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rugrats Movie, The (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Saban's Power Rangers - Lightspeed Rescue (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Saban's Power Rangers - Time Force (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sabrina - The Animated Series - Spooked! (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sabrina - The Animated Series - Zapped! (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sakata Gorou Kudan no Renju Kyoushitsu (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sakura Taisen GB - Geki Hana Gumi Nyuutai! (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sakura Taisen GB 2 - Thunderbolt Sakusen (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Samurai Kid (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "San Francisco Rush 2049 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sangokushi - Game Boy Ban 2 (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sanrio Timenet - Kako Hen (Japan) (Rev 1) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sanrio Timenet - Mirai Hen (Japan) (Rev 1) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Santa Claus Junior (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Scooby-Doo! - Classic Creep Capers (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Scrabble (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "SD Hiryuu no Ken EX (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sei Hai Densetsu (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Seme COM Dungeon - Drururuaga (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Senkai Ibunroku Juntei Taisen - TV Animation Senkaiden Houshin Engi Yori (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sesame Street - Elmo's 123s (USA) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sesame Street - Elmo's ABCs (USA) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sesame Street - The Adventures of Elmo in Grouchland (USA) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sesame Street Sports (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sgt. Rock - On the Frontline (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shadowgate Classic (USA, Europe) (En,Fr,De,Es,Sv) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shaman King Card Game - Chou Senjiryakketsu - Funbari Hen (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shaman King Card Game - Chou Senjiryakketsu - Meramera Hen (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shamus (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shanghai Pocket (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shantae (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shaun Palmer's Pro Snowboarder (USA, Australia)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shin Megami Tensei Devil Children - Aka no Sho (Japan) (Rev 1) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 92 frames (a fade)"
+    },
+    {
+      "title": "Shin Megami Tensei Devil Children - Kuro no Sho (Japan) (Rev 1) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shin Megami Tensei Devil Children - Shiro no Sho (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shin Megami Tensei Trading Card - Card Summoner (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shinseiki Evangelion - Mahjong Hokan Keikaku (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shougi 2 (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shougi 3 (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shrek - Fairy Tale Freakdown (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shutokou Racing, The (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Simpsons, The - Night of the Living Treehouse of Horror (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Smurfs Nightmare, The (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Snobow Champion (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Snoopy Tennis (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Snow White and the Seven Dwarfs (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Soccer Manager (Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Soreike! Anpanman - 5-tsu no Tou no Ousama (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Soreike! Anpanman - Fushigi na Nikoniko Album (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Soukoban Densetsu - Hikari to Yami no Kuni (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Soul Getter - Houkago Bouken RPG (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Space Invaders (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Space Marauder (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Space-Net - Cosmo Blue (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Space-Net - Cosmo Red (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Spacestation Silicon Valley (Europe) (En,Fr,De,Es,It,Nl,Sv) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Spawn (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Speedy Gonzales - Aztec Adventure (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Spider-Man (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Spider-Man 2 - The Sinister Six (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Spirou - The Robot Invasion (Europe) (En,Fr,De,Es,It,Nl,Da)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "SpongeBob SquarePants - Legend of the Lost Spatula (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Spy vs Spy (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Star Ocean - Blue Sphere (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Star Wars - Yoda Stories (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Star Wars Episode I - Obi-Wan's Adventures (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Star Wars Episode I - Racer (USA, Europe) (Rumble Version)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Street Fighter Alpha - Warriors' Dreams (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Stuart Little - The Journey Home (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Black Bass - Real Fight (Japan) (Rumble Version)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Bombliss DX (Japan) (En) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Breakout! (USA) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Chinese Fighter EX (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Doll Licca-chan - Kisekae Daisakusen (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Gals! Kotobuki Ran (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Gals! Kotobuki Ran 2 - Miracle Getting (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Mario Bros. Deluxe (USA, Europe) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Me-Mail GB - Me-Mail Bear no Happy Mail Town (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Real Fishing (Japan) (Rumble Version)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Robot Pinball (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Robot Taisen - Link Battler (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Supercross Freestyle (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Survival Kids (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Survival Kids 2 - Dasshutsu!! Futago-Jima! (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Suzuki Alstare Extreme Racing (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sweet Ange (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Swing (Germany)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "SWiV (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sylvanian Families - Otogi no Kuni no Pendant (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sylvanian Families 2 - Irozuku Mori no Fantasy (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sylvanian Families 3 - Hoshi Furu Yoru no Sunadokei (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sylvanian Melodies - Mori no Nakama to Odori Masho! (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tabaluga (Germany) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Taisen Tsume Shougi (Japan) (NP) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tales of Phantasia - Narikiri Dungeon (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tanimura Hitoshi Ryuu Pachinko Kouryaku Daisakusen - Don Quijote ga Iku (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tarzan (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tasmanian Devil - Munching Madness (USA) (En,Fr,De,Es,It) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Taxi 2 (France)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Taxi 3 (France)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 2102 LCD off at end"
+    },
+    {
+      "title": "Tech Deck Skateboarding (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Test Drive 2001 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Test Drive 6 (USA) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Test Drive Cycles (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Test Drive Le Mans (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Test Drive Off-Road 3 (USA) (Rumble Version) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tetris DX (World) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Thunderbirds (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tiger Woods PGA Tour 2000 (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tintin - Le Temple Du Soleil (Europe) (En,Fr,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tintin au Tibet (Europe) (En,Fr,De,Es,It,Nl,Sv)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tiny Toon Adventures - Buster Saves the Day (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tiny Toon Adventures - Dizzy's Candy Quest (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Titus the Fox (USA) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "TNN Outdoors Fishing Champ (USA) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "TOCA Touring Car Championship (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Toki Tori (USA, Europe) (En,Ja,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tokimeki Memorial Pocket - Culture Hen - Komorebi no Melody (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tokimeki Memorial Pocket - Sport Hen - Koutei no Photograph (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tokoro-san no Setagaya C.C. (Japan) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tom and Jerry (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tom and Jerry - Mouse Hunt (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tom and Jerry in - Mouse Attacks! (USA) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tom Clancy's Rainbow Six (USA, Europe) (En,Fr,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tomb Raider (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tomb Raider - Curse of the Sword (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tonic Trouble (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tonka Construction Site (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tonka Raceway (USA) (Rumble Version)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tony Hawk's Pro Skater (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tony Hawk's Pro Skater 2 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tony Hawk's Pro Skater 3 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Toobin' (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Toonsylvania (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tootuff (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Top Gear Pocket (USA) (Rumble Version)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Top Gear Pocket 2 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Top Gun - Fire Storm (USA, Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Totsugeki! Papparatai (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tottoko Hamutarou - Tomodachi Daisakusen Dechu (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Towers - Lord Baniff's Deceit (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Toy Story 2 (USA, Europe) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Toy Story Racer (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Trade & Battle Card Hero (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Trick Boarder (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Triple Play 2001 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Trouballs (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tsuri Sensei 2 (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tsuriiko!! (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Turok - Rage Wars (USA, Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Turok 2 - Seeds of Evil (USA, Europe) (En,Fr,De,Es) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Turok 3 - Shadow of Oblivion (USA, Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tweenies - Doodles' Bones (Europe) (En,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tweety's High-Flying Adventure (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Uchuujin Tanaka Tarou de - RPG Tsukuru GB 2 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ultimate Fighting Championship (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ultimate Paintball (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ultimate Surfing (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Uno (USA) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "V-Rally - Edition 99 (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Vegas Games (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Vigilante 8 (USA) (Rumble Version)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "VIP (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wacky Races (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Walt Disney World Quest - Magical Racing Tour (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Warau Inu no Bouken - Silly Go Lucky! (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wario Land 3 (World) (En,Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wario Land II (USA, Europe) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Warlocked (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Warriors of Might and Magic (USA) (En,Fr,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Watashi no Kitchen (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Watashi no Restaurant (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "WCW Mayhem (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "WDL - World Destruction League - Thunder Tanks (USA) (En,Fr,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wendy - Der Traum von Arizona (Germany)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wendy - Every Witch Way (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wetrix (Europe) (En,Fr,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Who Wants to Be a Millionaire - 2nd Edition (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wild Thornberrys, The - Rambler (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wings of Fury (USA) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Winnie the Pooh - Adventures in the 100 Acre Wood (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wizardry Empire (Japan) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wizardry Empire - Fukkatsu no Tsue (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wizardry I - Proving Grounds of the Mad Overlord (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wizardry II - Llylgamyn no Isan (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wizardry III - Diamond no Kishi (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Woody Woodpecker (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Woody Woodpecker Racing (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Worms Armageddon (USA) (En,Fr,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "WWF Attitude (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "WWF Betrayal (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "WWF WrestleMania 2000 (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "X-Men - Mutant Academy (USA, Europe) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "X-Men - Mutant Wars (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "X-Men - Wolverine's Rage (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Xena - Warrior Princess (USA, Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Xtreme Sports (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Xtreme Wheels (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Yakouchuu GB (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Yars' Revenge (USA, Europe) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Yogi Bear - Great Balloon Blast (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Yu-Gi-Oh! - Dark Duel Stories (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Yu-Gi-Oh! - Monster Capsule GB (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Yu-Gi-Oh! Duel Monsters 4 - Battle of Great Duelist - Jounouchi Deck (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Yu-Gi-Oh! Duel Monsters 4 - Battle of Great Duelist - Kaiba Deck (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Yu-Gi-Oh! Duel Monsters 4 - Battle of Great Duelist - Yuugi Deck (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Yu-Gi-Oh! Duel Monsters II - Dark Duel Stories (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zebco Fishing! (USA) (Rumble Version)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zen-Nihon Shounen Soccer Taikai - Mezase Nihon Ichi! (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zidane - Football Generation (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zoboomafoo - Playtime in Zobooland (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zoids - Jashin Fukkatsu! Genobreaker Hen (Japan) (Rev 1) (SGB Enhanced) (GB Compatible)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zoids - Shirogane no Juukishin Liger Zero (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zok Zok Heroes (Japan)",
+      "status": "ok",
+      "check": "ok"
+    }
+  ]
+}

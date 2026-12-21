@@ -5,8 +5,15 @@ namespace NesCore;
 /// <summary>Device plugged into a controller port ($4016 = port 1, $4017 = port 2).</summary>
 public enum PortDevice : byte { Controller, Zapper, Arkanoid, PowerPadA, PowerPadB }
 
-/// <summary>Famicom 15-pin expansion port device (reads on D1.. of $4016/$4017). The microphone is always available.</summary>
-public enum ExpansionDevice : byte { None, Famicom4Player, ArkanoidFamicom }
+/// <summary>Famicom 15-pin expansion port device (reads on D1.. of $4016/$4017). The microphone is always available.
+/// Stored in settings, movies and netplay: append new values only.</summary>
+public enum ExpansionDevice : byte
+{
+    None, Famicom4Player, ArkanoidFamicom,
+    /// <summary>Family BASIC keyboard with its Data Recorder (<see cref="NesCore.FamilyKeyboard"/>, <see cref="NesCore.FamilyTape"/>).
+    /// Its held keys travel in the <see cref="PortInput"/> bytes listed at <see cref="NesCore.FamilyKeyboard.SetKeys"/>.</summary>
+    FamilyBasicKeyboard,
+}
 
 /// <summary>Which devices are plugged in. A user setting (not part of save states / recordings).</summary>
 public struct InputConfig : IEquatable<InputConfig>
@@ -37,6 +44,7 @@ public struct InputConfig : IEquatable<InputConfig>
         0x0C or 0x0E => new InputConfig { Port2 = PortDevice.PowerPadB },
         0x0F => new InputConfig { Port2 = PortDevice.Arkanoid },
         0x10 => new InputConfig { Expansion = ExpansionDevice.ArkanoidFamicom },
+        0x20 or 0x23 => new InputConfig { Expansion = ExpansionDevice.FamilyBasicKeyboard }, // Data Recorder alone / keyboard + recorder
         _ => null,
     };
 }
@@ -178,11 +186,24 @@ public sealed class InputSampler
     public volatile int Paddle = 128;
     public volatile bool PaddleButton, Mic;
     public volatile int PowerPad;
+    /// <summary>The Family BASIC keyboard is plugged in: <see cref="Sample"/> fills the key bytes (<see cref="FamilyKeyboard.SetKeys"/>)
+    /// from <see cref="SetFamilyKeys"/> instead of players 3/4, light gun, paddle and mat.</summary>
+    public volatile bool FamilyKeyboard;
+    long _familyKeys; // the 7 key bytes, packed (Interlocked: written by the UI / input thread, read by the emulation thread)
     int _fire;
+
+    /// <summary>The Family BASIC keys held now (key codes; see <see cref="NesCore.FamilyKeyboard"/>). Any thread.</summary>
+    public void SetFamilyKeys(ReadOnlySpan<int> codes)
+    {
+        var p = new PortInput();
+        NesCore.FamilyKeyboard.SetKeys(ref p, codes);
+        long v = p.ZapperX | (long)p.ZapperY << 8 | (long)p.Paddle << 16 | (long)p.PowerPad << 24 | (long)p.Pad3 << 40 | (long)p.Pad4 << 48;
+        Interlocked.Exchange(ref _familyKeys, v);
+    }
 
     /// <summary>Pull the Zapper trigger for the given number of frames.</summary>
     public void Fire(int frames = 4) => Interlocked.Exchange(ref _fire, Math.Max(1, frames));
-    public void ReleaseAll() { Pad1 = Pad2 = Pad3 = Pad4 = 0; Turbo = 0; PowerPad = 0; PaddleButton = Mic = false; }
+    public void ReleaseAll() { Pad1 = Pad2 = Pad3 = Pad4 = 0; Turbo = 0; PowerPad = 0; PaddleButton = Mic = false; Interlocked.Exchange(ref _familyKeys, 0); }
 
     public PortInput Sample()
     {
@@ -196,6 +217,13 @@ public sealed class InputSampler
         p.Set(PortInput.FlagMic, Mic);
         int f = _fire;
         if (f > 0) { p.Flags |= PortInput.FlagTrigger; Interlocked.CompareExchange(ref _fire, f - 1, f); }
+        if (FamilyKeyboard)
+        {
+            long k = Interlocked.Read(ref _familyKeys);
+            p.ZapperX = (byte)k; p.ZapperY = (byte)(k >> 8); p.Paddle = (byte)(k >> 16); p.PowerPad = (ushort)(k >> 24);
+            p.Pad3 = (byte)(k >> 40); p.Pad4 = (byte)(k >> 48);
+            p.Flags &= unchecked((byte)~(PortInput.FlagZapperAim | PortInput.FlagTrigger | PortInput.FlagPaddleButton));
+        }
         return p;
     }
 }

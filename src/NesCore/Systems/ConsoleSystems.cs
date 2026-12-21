@@ -19,22 +19,29 @@ public static class ConsoleSystems
         ConsoleSystem.MasterSystem => "Master System",
         ConsoleSystem.GameGear => "Game Gear",
         ConsoleSystem.MegaDrive => "Mega Drive / Genesis",
+        ConsoleSystem.Sega32X => "32X",
         ConsoleSystem.Vic20 => "VIC-20",
         ConsoleSystem.Commodore64 => "Commodore 64",
         ConsoleSystem.Test => "Test core",
         _ => Platforms.Find(s)?.Name ?? "Unknown system",
     };
 
+    /// <summary>The console whose controller and input settings a system uses: the 32X's are the Mega Drive's (it is an add-on
+    /// read through the Mega Drive's pads); every other system its own.</summary>
+    public static ConsoleSystem InputFamily(ConsoleSystem s) => s == ConsoleSystem.Sega32X ? ConsoleSystem.MegaDrive : s;
+
     /// <summary>Frames per second of the system's main (NTSC / only) model: NES 60.0988, Game Boy and Color 4194304 / 70224 =
-    /// 59.7275, Super NES 60.0988, GBA 16777216 / 280896 = 59.7275, Virtual Boy 50.27, Pokémon Mini 72 (the LCD's refresh).</summary>
+    /// 59.7275, Super NES 60.0988, GBA 16777216 / 280896 = 59.7275, Virtual Boy 50.27, Pokémon Mini 4000000 / 55640 = 71.89
+    /// (the PRC's refresh: PmCore.Pm.DisplayRate), Game &amp; Watch 64 (its LCD frame: GwCore.Gw.DisplayRate).</summary>
     public static double NominalFrameRate(ConsoleSystem s) => s switch
     {
         ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor => 4194304.0 / 70224,
         ConsoleSystem.GameBoyAdvance => 16777216.0 / 280896,
         ConsoleSystem.VirtualBoy => 50.27,
-        ConsoleSystem.PokemonMini => 72.0,
+        ConsoleSystem.PokemonMini => 4000000.0 / (65 * 856),
+        ConsoleSystem.GameAndWatch => 64.0,
         ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear => 3579545.0 / (228 * 262),
-        ConsoleSystem.MegaDrive => 53693175.0 / (3420 * 262),
+        ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X => 53693175.0 / (3420 * 262),
         ConsoleSystem.Vic20 => 1022727.0 / (65 * 261),
         ConsoleSystem.Commodore64 => 1022727.0 / (65 * 263),
         _ when Platforms.Find(s)?.Info is { } p => p.NominalFrameRate,

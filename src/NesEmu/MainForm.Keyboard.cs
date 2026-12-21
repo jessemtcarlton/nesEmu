@@ -47,6 +47,14 @@ public sealed partial class MainForm
 
     [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
 
+    /// <summary>The keys that toggle capture: its own hotkey when bound, else the keyboard-mode key (Scroll Lock by default), which
+    /// toggles capture on a computer and the Family BASIC keyboard mode on the NES.</summary>
+    string CaptureHotkeyText()
+    {
+        string own = _inputMap.HotkeyText(Hotkey.KeyboardCapture);
+        return own.Length > 0 ? own : _inputMap.HotkeyText(Hotkey.ToggleFamilyKeyboard);
+    }
+
     /// <summary>Turns keyboard capture on or off (menu, hotkey).</summary>
     internal void SetKeyboardCapture(bool on)
     {
@@ -55,7 +63,7 @@ public sealed partial class MainForm
         _kbCapture.Checked = on;
         _kbLabel.Visible = on;
         SetIme(!on || Host.Keyboard.Symbolic); // positional capture: the IME would eat keys; symbolic typing takes composed text
-        string hk = _inputMap.HotkeyText(Hotkey.KeyboardCapture);
+        string hk = CaptureHotkeyText();
         _statusLabel.Text = on ? "Keyboard captured: every key goes to the machine" + (hk.Length > 0 ? " (" + hk + " to release)" : "")
                                : "Keyboard released: keys drive pads and hotkeys again";
     }
@@ -96,7 +104,7 @@ public sealed partial class MainForm
         {
             int vk = (int)(keyData & Keys.KeyCode);
             int mods = ((keyData & Keys.Shift) != 0 ? Bind.ModShift : 0) | ((keyData & Keys.Control) != 0 ? Bind.ModCtrl : 0) | ((keyData & Keys.Alt) != 0 ? Bind.ModAlt : 0);
-            if (Host.Input.Resolver.MatchKey(vk, mods, false) == (int)Hotkey.KeyboardCapture) { SetKeyboardCapture(false); return true; }
+            if (Host.Input.Resolver.MatchKey(vk, mods, false) is (int)Hotkey.KeyboardCapture or (int)Hotkey.ToggleFamilyKeyboard) { SetKeyboardCapture(false); return true; }
             if (Host.Keyboard.Symbolic && (keyData & (Keys.Control | Keys.Alt)) == 0 && KeyboardInput.IsCharacterKey(HidKeyboard.FromVirtualKey(vk)))
                 return false; // becomes a character (OnKeyPress)
         }

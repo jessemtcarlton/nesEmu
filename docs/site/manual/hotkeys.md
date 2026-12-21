@@ -1,0 +1,174 @@
+# Hotkeys
+
+[Manual contents](index.md)
+
+Every key the apps respond to outside the game's own buttons, from the code: `src/NesEmu/InputMap.cs`
+(`DefaultHotkeys`, `HotkeyName`), `MainForm.Input.cs`, the menus' `ShortcutKeys`, the tool windows, and
+`src/NesAndroid/InputMap.cs`. Game buttons are in [Controls](controls.md).
+
+## Desktop hotkeys
+
+Rebind them in **Input > Controllers, buttons & hotkeys... > Hotkeys**. Each hotkey has two key slots and can also be a
+mouse button or a controller button or combination (hold the first button, press the second, for example Back + RB).
+Keys may use Ctrl, Alt and Shift. "Held hotkeys act while held; the others fire on press." Menus show the current
+binding next to their items.
+
+| Hotkey (as named in the dialog) | Default | Notes |
+|---|---|---|
+| Fast forward (hold) | Tab | speed from Emulation > Speed > Fast-forward speed |
+| Rewind (hold) | Backspace | when Emulation > Rewind is on; refused in hardcore |
+| Toggle fast forward | ` (backtick), Shift+Tab | |
+| Toggle slow motion | \\ (backslash) | refused in hardcore |
+| Pause / resume | P | |
+| Frame advance | F6 | pauses first; hold to repeat; refused in hardcore |
+| Reset | Ctrl+R | |
+| Power cycle | (none) | |
+| Save state | F5 | to the current slot |
+| Load state | F7 | from the current slot; refused in hardcore |
+| Next state slot | F8 | |
+| Previous state slot | (none) | |
+| Select state slot 0 ... Select state slot 9 | 0 ... 9 | the number keys above the letters |
+| Screenshot | F12 | |
+| Screenshot (filtered) | Shift+F12 | as displayed |
+| Fullscreen | F11, Alt+Enter | |
+| FDS: switch disk side | F9 | Famicom Disk System |
+| Vs. System: coin 1 (hold) | F2 | Vs. System games |
+| Vs. System: coin 2 (hold) | F3 | |
+| Vs. System: service (hold) | F4 | |
+| Famicom microphone (hold) | M | player 2's microphone |
+| Cycle turbo rate | (none) | 30 / 20 / 15 / 10 presses per second |
+| Frame rewind (step back one frame) | Shift+F6 | hold to repeat; refused in hardcore |
+| Movie: toggle read-only | Ctrl+Shift+R | |
+| Movie: play from start | Ctrl+Shift+P | |
+| TAS Editor | Ctrl+Shift+T | NES |
+| OSD: frame counter | . (period) | |
+| OSD: lag counter | Shift+. | |
+| OSD: input display | , (comma) | |
+| OSD: rerecord count | Shift+, | |
+| OSD: movie mode | / | |
+| Record video (start / stop) | Ctrl+F12 | records to the videos folder with a dated name |
+| OSD: input display text / diagram | Ctrl+, | |
+
+While a Power Pad is plugged in, the keys 1-4, Q-R and A-F (without Ctrl / Alt / Shift) go to the mat and not to hotkeys.
+
+![The Hotkeys tab of the Controllers dialog](../img/manual/controllers-hotkeys.png)
+
+### Fixed keys and menu shortcuts (desktop)
+
+These are not in the hotkey list and cannot be rebound.
+
+| Key | Action |
+|---|---|
+| Esc | leave fullscreen |
+| Ctrl+O | File > Open ROM... |
+| Ctrl+Shift+O | File > Library... |
+| Ctrl+F | Tools > RAM Search... |
+| Ctrl+L | Tools > Lua Script Window... (NES) |
+| Ctrl+D | Debug > Debugger... (NES) |
+| Alt + underlined letter | open a menu (File, Emulation, ...) |
+| 1 ... 9 in File > Recent ROMs | open that recent game |
+
+Mouse: with a Zapper, Light Phaser or Arkanoid paddle plugged in, the mouse aims (left click fires; right click fires
+off-screen for the light guns). See [Controls](controls.md#light-guns-paddles-and-mats).
+
+### Library window
+
+| Key | Action |
+|---|---|
+| Enter | play the selected game |
+| Ctrl+D | add to / remove from favourites |
+| F2 | rename a patched game |
+| F5 | reload the folder |
+| Ctrl+F, F3 | search box |
+| Esc | clear the search; with an empty search, close the window |
+| Ctrl+1 ... Ctrl+9 | select a view (Favourites, Recent, All, categories) |
+
+### Debugger (NES)
+
+| Key | Action |
+|---|---|
+| F6 | continue |
+| F10 | step over |
+| F11 | step into |
+| Shift+F11 | step out |
+| F4 | run to cursor |
+| F9 | toggle breakpoint |
+
+### TAS editor
+
+| Key | Action |
+|---|---|
+| Ctrl+O | open a movie |
+| Ctrl+S | save |
+| Ctrl+Z / Ctrl+Y | undo / redo |
+| Ctrl+M | set a marker |
+| Ctrl+PgDn / Ctrl+PgUp | next / previous marker |
+| Ctrl+B | save a branch |
+| Ctrl+C / Ctrl+X | copy / cut |
+| Ctrl+V | paste (overwrite) |
+| Ctrl+Shift+V | paste (insert) |
+| Insert | insert frames |
+| Ctrl+Insert | clone frames |
+| Ctrl+Delete | delete frames |
+| Delete | clear the input of the selected frames |
+| Ctrl+A | select all |
+
+The main window's hotkeys (frame advance, rewind, pause, ...) work in the TAS editor too.
+
+### Lua Script Window
+
+| Key | Action |
+|---|---|
+| F5 | save and run |
+| Shift+F5 | stop |
+| Ctrl+S | save |
+| Ctrl+Shift+S | save as |
+| Ctrl+O | open |
+| Ctrl+N | new |
+
+### NSF player
+
+| Key | Action |
+|---|---|
+| Left / Right | seek back / forward 5 seconds |
+| Home / End | start / end of the track |
+
+### RAM Search
+
+| Key | Action |
+|---|---|
+| Delete | remove the selected rows of the address list |
+
+## Android
+
+Hotkeys work from every controller and keyboard. Rebind them in ☰ > Input > **Controllers / remap...** > **Hotkeys**. A
+hotkey can be a combination (for example Select + R1): "the first button still reaches the game until the combo is
+complete".
+
+| Hotkey | Default |
+|---|---|
+| Open menu | Mode (the controller's Home / PS / Xbox button) |
+| Fast forward (hold) | R1 |
+| Fast forward (toggle) | (none) |
+| Rewind (hold) | L1 |
+| Pause / resume | (none) |
+| Save state | (none) |
+| Load state | (none) |
+| Next state slot | (none) |
+| Previous state slot | (none) |
+| Screenshot | (none) |
+| Reset | (none) |
+| Insert coin (Vs.) | (none) |
+| Microphone (hold) | (none) |
+| Record video (start / stop) | (none) |
+
+Also on Android:
+
+- A keyboard's Menu key opens the menu.
+- In the menu panel: the d-pad moves, A presses, B, Start, Back or Mode close it.
+- Touch: the ◀◀ rewind and fast-forward buttons (hold, or slide up to lock).
+
+Because L1 and R1 are the rewind and fast-forward hotkeys, the Super NES and GBA L / R buttons default to the L2 / R2
+triggers.
+
+Next: [Saves and states](saves-and-states.md)
