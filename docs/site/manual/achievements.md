@@ -1,0 +1,85 @@
+# RetroAchievements
+
+[Manual contents](index.md)
+
+BeamRacer can earn [RetroAchievements](https://retroachievements.org) (a free account on that site is needed) for every
+system it runs: NES / Famicom (and FDS), Game Boy, Game Boy Color, Super NES, Game Boy Advance, SG-1000, Master System,
+Game Gear, Mega Drive / Genesis and 32X, plus plugin platforms that declare a RetroAchievements console.
+
+## Logging in
+
+- Desktop: **Tools > RetroAchievements > Log in...** opens "RetroAchievements login" with **Username:** and **Password:**.
+  "Your password is sent once to retroachievements.org to get a login token; only the token is saved."
+- Android: ☰ > **RetroAchievements** > **Log in...**.
+- When logged in the menu reads "RetroAchievements: <user>", and its first line "Logged in as <user> - hardcore - <points>
+  points (<n> softcore)".
+- **Log out**, and **Switch user...**: "Log out and log in as someone else. Unlocks still waiting to be sent stay with the
+  user who earned them."
+- If the token expires: "RetroAchievements: please log in again (...)". Without a connection: "RetroAchievements: offline
+  (...)". Unlocks earned offline are queued (`achievements\pending.json` in the data folder) and sent later.
+
+When a game loads, BeamRacer identifies it by its hash and fetches its achievement set. A game without a set shows "No
+achievements for this ROM (hash ...)" in the achievements window.
+
+## Hardcore and softcore
+
+**Tools > RetroAchievements > Hardcore mode** (Android: **Hardcore mode** toggle). Off means softcore.
+
+From the menu: "Hardcore: unlocks count for the hardcore leaderboards. Save-state loading, rewind, cheats, slow motion,
+frame advance, movie playback, the TAS editor, Lua memory writes, the debugger and memory tools are disabled. Turning it
+on restarts the game." BeamRacer asks first: "Turning on hardcore mode restarts the game (power cycle). Unsaved progress is
+lost."
+
+In hardcore:
+
+| Disabled | Still allowed |
+|---|---|
+| loading save states | saving states |
+| rewind and frame rewind | fast-forward and speeds above 100% |
+| slow motion and speeds below 100% | Run 50 Hz games at 60 Hz |
+| frame advance | pause |
+| cheats | screenshots and video recording |
+| movie playback, the TAS editor | display settings, filters, frames |
+| Lua: the Lua window cannot be opened; a running script's memory writes and state loads are refused | |
+| the debugger, code/data logger, memory viewer, RAM search | |
+| Reduce slowdown (turned off) | |
+| netplay sessions below 100% | |
+
+A refused action says "<feature> is disabled in RetroAchievements hardcore mode". The title bar shows "[RetroAchievements
+hardcore]".
+
+## The achievements window
+
+**Tools > RetroAchievements > Achievements & leaderboards...** (Android: **Achievements...**).
+
+![The achievements window: the game's achievements with their status and points, and the leaderboards tab](../img/manual/achievements-window.png)
+
+- **Achievements**: Achievement, Description, Points, Status (Locked, Unlocked, Unlocked (hardcore), Softcore only,
+  Unsupported).
+- **Leaderboards**: each leaderboard and the current attempt.
+- "Double-click an achievement or leaderboard (or right-click it) to open its page on RetroAchievements.org."
+- **Your profile on RetroAchievements.org** and **Game page on RetroAchievements.org** in the menu (Android: **Profile
+  (web)**, **Game page (web)**).
+
+## Notifications
+
+**Tools > RetroAchievements > Notifications** (desktop):
+
+- **Windows notifications** (default): "Unlocks, mastery, leaderboard entries and the game summary as Windows
+  notifications (with the badge). Progress and leaderboard attempts stay in the game window. While a full-screen game or Do
+  not disturb holds Windows notifications back, the popup is shown in the game window too."
+- **In the game window**: popups drawn over the picture.
+- **Both**.
+- **Remove Windows notification registration**: deletes the one registry key BeamRacer writes for notifications
+  (`HKCU\Software\Classes\AppUserModelId\...`); achievements then show in the game window.
+
+**Unlock sound** (on by default) plays a sound on an unlock.
+
+Android shows achievement popups in the game screen.
+
+## Netplay
+
+Netplay works with RetroAchievements. Players in hardcore cannot play below 100% speed: a hardcore guest is refused by a
+slower session, and the host cannot slow a session with a hardcore player below 100%.
+
+Next: [Netplay](netplay.md)

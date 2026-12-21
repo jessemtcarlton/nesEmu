@@ -1,0 +1,1757 @@
+{
+  "set": "sms",
+  "name": "Master System / Mark III (No-Intro)",
+  "date": "2026-12-20",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "source": "earlier NesTest compat --csv run over the three Sega 8-bit sets, imported",
+  "games": [
+    {
+      "title": "20 em 1 (Brazil)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ace of Aces (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Acerte o Alvo (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Action Fighter (USA, Europe, Brazil) (En) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Addams Family, The (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 69 frames (a fade)"
+    },
+    {
+      "title": "Aerial Assault (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "After Burner (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Air Rescue (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Aladdin (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Alex Kidd - High-Tech World (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Alex Kidd - The Lost Stars (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Alex Kidd in Miracle World (USA, Europe, Brazil) (En) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Alex Kidd in Shinobi World (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Alf (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Alien 3 (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Alien Storm (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Alien Syndrome (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Altered Beast (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Andre Agassi Tennis (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Arcade Smash Hits (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Argos no Juujiken (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ariel - The Little Mermaid (Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Assault City (USA, Europe, Brazil) (En) (Light Phaser)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Asterix (Europe, Brazil) (En,Fr) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Asterix and the Great Rescue (Europe, Brazil) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Asterix and the Secret Mission (Europe, Brazil) (En,Fr,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Astro Warrior & Pit Pot (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Astro Warrior (Japan, USA, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Aventuras da TV Colosso, As (Brazil)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ayrton Senna's Super Monaco GP II (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Aztec Adventure (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Back to the Future Part II (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Back to the Future Part III (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Baku Baku (Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bank Panic (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Basketball Nightmare (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Batman Returns (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Battle Out Run (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Battlemaniacs (Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Black Belt (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Blade Eagle 3-D (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "BMX Trial - Alex Kidd (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bolas e Cores (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bolhas (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bombeiros (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bomber Raid (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bonanza Bros. (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bonkers Wax Up! (Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bram Stoker's Dracula (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bubble Bobble (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Buggy Run (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "California Games (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "California Games II (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Captain Silver (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Casino Games (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Castelo Ra-Tim-Bum (Brazil)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Castle of Illusion Starring Mickey Mouse (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Castle of Illusion Starring Mickey Mouse (USA, Europe, Brazil) (En) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cava-Cava (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Champions of Europe (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Championship Hockey (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Chapolim x Dracula - Um Duelo Assustador (Brazil)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Chase H.Q. (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cheese Cat-astrophe Starring Speedy Gonzales (Europe, Brazil) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Choplifter (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Chuck Rock (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Chuck Rock II - Son of Chuck (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cloud Master (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Columns (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Comical Machine Gun Joe (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cool Spot (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cosmic Spacehead (Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Creature Capture (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cyber Shinobi, The (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cyborg Hunter (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Daffy Duck in Hollywood (Europe, Brazil) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Danan - The Jungle Fighter (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dead Angle (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 43 frames (a fade)"
+    },
+    {
+      "title": "Deep Duck Trouble Starring Donald Duck (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Desert Speedtrap Starring Road Runner and Wile E. Coyote (Europe, Brazil) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Desert Strike (Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dick Tracy (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Domino (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Double Dragon (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Double Hawk (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Doze Trabalhos de Jongo, Os (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dr. Robotnik's Mean Bean Machine (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dragon - The Bruce Lee Story (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dragon Crystal (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dynamite Duke (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dynamite Dux (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dynamite Headdy (Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "E-SWAT (USA, Europe, Brazil) (En) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Earthworm Jim (Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ecco - The Tides of Time (Brazil)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ecco The Dolphin (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Enduro Racer (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Excellent Dizzy Collection, The (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "F-16 Fighter (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "F1 (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fabrica de Chocolate (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fantastic Dizzy (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fantastic Dizzy (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fantasy Zone (World) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fantasy Zone - The Maze (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fantasy Zone II (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ferias Frustradas do Pica Pau (Brazil)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "FIFA International Soccer (Brazil) (En,Es,Pt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fire & Forget II (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fire & Ice (Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Flash, The (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Flintstones, The (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Forgotten Worlds (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "G-LOC - Air Battle (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gain Ground (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Galactic Protector (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Galaxy Force (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Game Box Serie Esportes Radicais (Brazil) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 66 frames (a fade)"
+    },
+    {
+      "title": "Gangster Town (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gauntlet (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Geraldinho (Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ghost House (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ghostbusters (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ghouls'n Ghosts (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Global Defense (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Global Gladiators (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Golden Axe (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Golden Axe Warrior (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Golfamania (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Golvellius - Valley of Doom (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "GP Rider (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Great Baseball (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Great Baseball (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Great Basketball (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Great Football (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Great Golf (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Great Ice Hockey (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Great Soccer (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Great Volleyball (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hang On & Safari Hunt (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Heroes of the Lance (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "High School! Kimengumi (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Home Alone (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hoshi wo Sagashite... (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Impossible Mission (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Incredible Crash Dummies, The (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Incredible Hulk, The (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Indiana Jones and the Last Crusade (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "James 'Buster' Douglas Knockout Boxing (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "James Bond 007 - The Duel (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "James Pond 2 - Codename RoboCod (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Joe Montana Football (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jungle Book, The (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jurassic Park (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kenseiden (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "King's Quest - Quest for the Crown (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "KLAX (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Krusty's Fun House (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kung Fu Kid (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 50 frames (a fade)"
+    },
+    {
+      "title": "Land of Illusion Starring Mickey Mouse (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Laser Ghost (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Legend of Illusion Starring Mickey Mouse (Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lemmings (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Line of Fire (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lion King, The (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lord of the Sword (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Loretta no Shouzou - Sherlock Holmes (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lucky Dime Caper Starring Donald Duck, The (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mahjong Sengoku Jidai (Japan, Hong Kong) (Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Marble Madness (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Marksman Shooting & Trap Shooting (USA, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Master of Darkness (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Masters of Combat (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Maze Hunter 3-D (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Megumi Rescue (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Memoria Master (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mercs (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Michael Jackson's Moonwalker (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mickey's Ultimate Challenge (Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Micro Machines (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mina Terrestre (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Minerador (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Miracle Warriors - Seal of The Dark Lord (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Missile Defense 3-D (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Monopoly (USA, Europe) (Rev A)",
+      "status": "fails",
+      "check": "hang",
+      "reason": "HALT with interrupts off since frame 684 PC=$8826"
+    },
+    {
+      "title": "Montezuma's Revenge - Featuring PANAMA JOE (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mortal Kombat (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mortal Kombat 3 (Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mortal Kombat II (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ms. Pac-Man (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "My Hero (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nekkyuu Koushien (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NewZealand Story, The (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ninja Gaiden (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ninja, The (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Olympic Gold (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Olympic Gold (Japan, USA, Brazil) (En,Fr,De,Es,It,Nl,Pt,Sv)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Operation Wolf (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ottifants, The (Europe, Brazil) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "OutRun (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "OutRun 3-D (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "OutRun Europa (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "OutRun Europa (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pac-Mania (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Palhacos (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Paperboy (USA, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Parlour Games (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Penguin Land (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "PGA Tour Golf (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Phantasy Star (USA, Europe) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pit-Fighter (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Populous (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Poseidon Wars 3-D (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Power Strike (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Power Strike II (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Predator 2 (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Predator 2 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Prince of Persia (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Prince of Persia (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pro Wrestling (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pro Yakyuu, The - Pennant Race (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Psychic World (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 6 frames (a fade)"
+    },
+    {
+      "title": "Psycho Fox (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Putt & Putter (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Quartet (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Quest for the Shaven Yak Starring Ren Hoek & Stimpy (Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "R-Type (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "R.C. Grand Prix (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "R.C. Grand Prix (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rainbow Islands (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rambo - First Blood Part II (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rambo III (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 37 frames (a fade)"
+    },
+    {
+      "title": "Rampage (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rampart (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rastan (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rastan Saga (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Reggie Jackson Baseball (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Renegade (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rescue Mission (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Road Rash (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "RoboCop 3 (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "RoboCop versus The Terminator (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rocky (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Running Battle (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sagaia (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sapo Xule - O Mestre do Kung Fu (Brazil)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 50 frames (a fade)"
+    },
+    {
+      "title": "Sapo Xule - S.O.S. Lagoa Poluida (Brazil, Portugal) (Pt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sapo Xule vs. Os Invasores do Brejo (Brazil)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Satellite 7 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Schtroumpfs Autour du Monde, Les (Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Scramble Spirits (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sega Chess (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sega World Tournament Golf (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Senha (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sensible Soccer (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shadow Dancer - The Secret of Shinobi (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shadow of the Beast (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shanghai (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shinobi (USA, Europe, Brazil) (En) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shooting Gallery (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Simpsons, The - Bart vs. The Space Mutants (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Simpsons, The - Bart vs. The World (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sitio do Picapau Amarelo (Brazil)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Slap Shot (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Smurfs, The (Europe, Brazil) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Solomon no Kagi - Oujo Rihita no Namida (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sonic Blast (Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sonic Chaos (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sonic Spinball (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sonic The Hedgehog (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sonic The Hedgehog 2 (Europe, Brazil) (En) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Space Gun (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Space Harrier (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Space Harrier 3-D (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Special Criminal Investigation (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Speedball (Europe) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Speedball 2 (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "SpellCaster (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Spider-Man (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Spider-Man - Return of the Sinister Six (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sports Pad Football (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Spy vs Spy (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Star Wars (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Street Fighter II' (Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Streets of Rage (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Streets of Rage II (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Strider (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Strider II (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Submarine Attack (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sudoku (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sukeban Deka II - Shoujo Tekkamen Densetsu (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Summer Games (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Kick Off (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Kick Off (Europe, Brazil) (En,Fr,De,Es,It,Nl,Pt,Sv)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Monaco GP (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Off Road (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Racing (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Smash T.V. (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Space Invaders (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Tennis (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Superman - The Man of Steel (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "T2 - The Arcade Game (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Taito Chase H.Q. (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tangram (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Taz in Escape from Mars (Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Taz-Mania (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tecmo World Cup '93 (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Teddy Boy (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tennis Ace (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tensai Bakabon (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Terminator 2 - Judgment Day (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Terminator, The (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Thunder Blade (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Time Soldiers (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tom and Jerry - The Movie (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "TransBot (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Trivial Pursuit - Genus Edition (Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ultima IV - Quest of the Avatar (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ultimate Soccer (Europe, Brazil) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Vigilante (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Virtua Fighter Animation (Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Walter Payton Football (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wanted (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Where in the World is Carmen Sandiego (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wimbledon (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wimbledon II (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Winter Olympics (Europe) (En,Fr,De,Es,It,Pt,Sv,No)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wolfchild (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wonder Boy (USA, Europe, Brazil) (En) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wonder Boy III - The Dragon's Trap (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wonder Boy in Monster Land (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wonder Boy in Monster World (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Woody Pop - Shinjinrui no Block Kuzushi (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "World Class Leaderboard (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "World Cup Italia '90 (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "World Cup USA 94 (Europe, Brazil) (En,Fr,De,Es,It,Nl,Pt,Sv)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "World Games (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "World Grand Prix (USA, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "World Soccer (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "WWF Wrestlemania - Steel Cage Challenge (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "WWF Wrestlemania - Steel Cage Challenge (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "X-Men - Mojo World (Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Xenon 2 - Megablast (Europe) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ys - The Vanished Omens (USA, Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zaxxon 3-D (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zillion (USA, Europe) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zillion II - The Tri Formation (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zool - Ninja of the 'Nth' Dimension (Europe)",
+      "status": "ok",
+      "check": "ok"
+    }
+  ]
+}

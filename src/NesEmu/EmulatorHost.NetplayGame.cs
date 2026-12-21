@@ -82,7 +82,23 @@ public sealed partial class EmulatorHost
             InstallSms(load.Image, o.System, o.FileName, path, patchPath, eph, null); // region and FM unit come with the host's state
             return Sms;
         }
-        if (o.System == ConsoleSystem.MegaDrive)
+        if (o.System == ConsoleSystem.VirtualBoy)
+        {
+            InstallVb(load.Image, path, patchPath, eph, null); // the display mode is each player's own (not emulated state)
+            return Vb;
+        }
+        if (o.System == ConsoleSystem.PokemonMini)
+        {
+            // the start state names the host's BIOS (IBiosCore): the core switches to it when this side has it
+            InstallPm(load.Image, PmCore.PmBios.ForGame(path), path, patchPath, eph, null);
+            return Pm;
+        }
+        if (o.System == ConsoleSystem.GameAndWatch)
+        {
+            InstallGw(load.Image, path, patchPath, eph, null);
+            return Gw;
+        }
+        if (RomFiles.IsMegaDriveFamily(o.System))
         {
             InstallMd(load.Image, o.FileName, path, patchPath, eph, null); // the region and the pads come with the host's state
             return Md;

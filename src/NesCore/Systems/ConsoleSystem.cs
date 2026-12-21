@@ -23,6 +23,8 @@ public enum ConsoleSystem : byte
     GameGear = 10,
     /// <summary>Mega Drive / Genesis.</summary>
     MegaDrive = 11,
+    /// <summary>The 32X add-on on a Mega Drive / Genesis (a 32X cartridge; the Mega Drive core with its SH-2s).</summary>
+    Sega32X = 12,
     /// <summary>Headless test cores (NesTest coretest). Never seen by a user.</summary>
     Test = 255,
 }

@@ -45,6 +45,10 @@ public sealed partial class Cpu65816
 
     [NonState] readonly ICpuBus _bus;
 
+    /// <summary>Called after a WDM instruction with the address of its signature byte (PC already past it), when set: a
+    /// built-in add-on BIOS (Sufami Turbo, Satellaview) uses WDM as its trap into C#. No game is known to execute WDM.</summary>
+    [NonState] public Action<uint>? WdmHook;
+
     // the effective address of the current instruction and how its second byte is found
     uint _ea;
     /// <summary>0 = linear 24-bit (absolute, long, indirect data), 1 = 16-bit wrap in bank 0 (direct page / stack in native

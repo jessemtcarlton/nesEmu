@@ -41,7 +41,7 @@ public sealed partial class MainForm
     /// <summary>Input > Controllers: modal for the user; <paramref name="modal"/> false = shown and returned (selftest).</summary>
     public ControllersForm ShowControllers(bool modal = true)
     {
-        var dlg = new ControllersForm(Host.Input, _inputMap, Host.Nes.InputConfig, _settings.AutoDevices, Host.RunningSystem);
+        var dlg = new ControllersForm(Host.Input, _inputMap, Host.Nes.InputConfig, _settings.AutoDevices, NesCore.Systems.ConsoleSystems.InputFamily(Host.RunningSystem));
         _controllersOpen = true;
         if (!modal)
         {
@@ -119,6 +119,7 @@ public sealed partial class MainForm
             case Hotkey.ScreenshotFiltered: TakeScreenshot(true); break;
             case Hotkey.Fullscreen: ToggleFullscreen(); break;
             case Hotkey.RecordVideo: ToggleVideoHotkey(); break; // MainForm.Video.cs
+            case Hotkey.ToggleFamilyKeyboard: ToggleKeyboardMode(); break; // MainForm.FamilyBasic.cs
             case Hotkey.SwitchDiskSide: if (Host.DiskSides > 0) Host.NextDiskSide(); break;
             case Hotkey.CycleTurboRate:
                 {

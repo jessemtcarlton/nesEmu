@@ -30,16 +30,26 @@ using NesCore;
 //   NesTest gbatest [--root <dir with testroms/>] [--only <text>] [--part cpu|roms|bios|state|save] [--max N] [--verbose]
 //                                                                  (Game Boy Advance core: ARM7TDMI single-step, test ROMs, BIOS, states)
 //   NesTest z80test [--root <dir with testroms/>] [--only <file>] [--part ss|zex|zexdoc|zexall] [--max N] [--verbose]   (Z80: single-step JSON, ZEXDOC/ZEXALL)
+//   NesTest addontest [--part unit|st|bs|probe|trace] [--sets dir] [--st-bios f] [--bs-bios f] [--frames n] [--shots dir]   (Sufami Turbo / Satellaview)
+//   NesTest vbtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n] [--jobs n]; vbshot <rom|zip> <frames> <out.png> [--mode anaglyph|left|sbs|cross]   (Virtual Boy core)
+//   NesTest vrtest [--part stereo|cardboard|qr|xr|layout] [--vb <rom|zip>] [--shots dir]   (3-D glasses, stereo views, Cardboard, QR reader, OpenXR session, VrTest.cs)
+//   NesTest pmtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n] [--jobs n]   (Pokémon Mini core)
+//   NesTest gwtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n]   (Game & Watch core)
 //   NesTest mos6502test [--root <dir with testroms/>] [--set 6502|synertek65c02|wdc65c02|rockwell65c02] [--only <file>] [--part ss|dormann] [--max N] [--verbose]   (6502 family: SingleStepTests 65x02, Dormann functional / decimal)
 //   NesTest ym2612test   (Mega Drive FM chip alone: pitch, scale, DAC, timers, busy, release, spam, state, speed)
 //   NesTest m68ktest [--root <dir with testroms/>] [--only <file>] [--max N] [--jobs N] [--show N] [--verbose]   (68000: SingleStepTests 680x0 JSON)
+//   NesTest marstest <rom> [--frames N] [--trace] [--shot <png>] [--input]   (one 32X game: SH-2 / 68000 state, timing, MarsTest.cs)
+//   NesTest marsboot [build]   (the built-in 32X boot programs: committed bytes = assembled sources, MarsBootTest.cs)
+//   NesTest sh2test [--root <dir with testroms/>] [--only <file>|extra] [--max N] [--show N] [--bench]   (SH-2: SH-4 single-step data + hand-written, Sh2Test.cs)
 //   NesTest mdtest [--part units|roms|state|audio] [--sets <ROM-set root>] [--shots dir]; mdshot <rom|zip> <frames> <out.png>; mdbench <rom|zip>... [--frames N]   (Mega Drive core)
 //   NesTest smstest [--root <dir with testroms/>] [--part roms|state] [--shots dir]; smsshot <rom|zip> <frames> <out.png> [--model sg|sms|gg]   (Sega 8-bit core)
+//   NesTest familybasictest [--part unit|real] [--cart <rom|zip>] [--tape <wav|zip>] [--seconds n] [--shots dir]   (Family BASIC keyboard and Data Recorder)
 //   NesTest coretest                                               (system-neutral services on a non-NES test core, CoreTest.cs)
 //   NesTest playstationtest                                        (DualShock 4 / DualSense reports, button names, motion to tilt)
 //   NesTest videotest [--out dir] [--rom nes] [--gbrom gb] [--frames n]; videotest check <file.mp4> [--seconds s]   (video recording, VideoTest.cs)
 //   NesTest gamerig <profile> <rom> --out <dir> [--frames N] [--shot-every N]   (plays a game with cheats + an input policy: movie, per-level states, shots; GameRig.cs)
-//   NesTest compat <dir|rom|@list>... [--seconds 60] [--jobs N] [--csv f] [--md f] [--shots dir]   (library sweep, NES and Game Boy, CompatTest.cs)
+//   NesTest compat <dir|rom|@list>... [--seconds 60] [--jobs N] [--csv f] [--md f] [--shots dir]   (library sweep, NES, Game Boy, Sega; --json writes the docs site's compat data; CompatTest.cs)
+//   NesTest docsite [--html <outdir>]; docsite import <file> --set <id> ...   (documentation site pages from docs/site/data, DocSite.cs, CompatJson.cs)
 //   NesTest baseline record|check <file.json> [--set <folder under --roms>] ...   (regression hashes, Baseline.cs; baselines/*.json)
 
 Limits.Init();
@@ -88,6 +98,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "dbgen" => DbGen.Run(args),
     "dbcheck" => DbGen.Check(args),
     "baseline" => Baseline.Run(args),
+    "docsite" => DocSite.Run(args),
     "zappertest" => ZapperTest.Run(),
     "tvframetest" => TvFrameTest.Run(args),
     "rotationtest" => RotationTest.Run(),
@@ -105,6 +116,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "ntsccal" => FilterTest.Calibrate(),
     "debugtest2" => DebugTest2.Run(args),
     "inputtest" => InputTest.Run(),
+    "familybasictest" => FamilyBasicTest.Run(args),
     "androidinputtest" => AndroidInputTest.Run(),
     "inputmaptest" => InputMapTest.Run(),
     "playstationtest" => PlayStationTest.Run(),
@@ -140,6 +152,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "gbsensortest" => GbSensorTest.Run(args),
     "gbsensorshot" => GbSensorTest.Shot(args),
     "snestest" => SnesTest.Run(args),
+    "addontest" => SnesAddOnTest.Run(args),
     "gbatest" => GbaTest.Run(args),
     "z80test" => Z80Test.Run(args),
     "mos6502test" => Mos6502Test.Run(args),
@@ -148,11 +161,19 @@ return args.Length == 0 ? Usage() : args[0] switch
     "a26probe" => A26Probe.Run(args),
     "ym2612test" => Ym2612Test.Run(args),
     "m68ktest" => M68kTest.Run(args),
+    "sh2test" => Sh2Test.Run(args),
+    "marsboot" => MarsBootTest.Run(args),
+    "marstest" => MarsTest.Run(args),
     "mdtest" => MdTest.Run(args),
     "mdshot" => MdTest.Shot(args),
     "mdbench" => MdTest.Bench(args),
     "smstest" => SmsTest.Run(args),
     "smsshot" => SmsTest.Shot(args),
+    "vbtest" => VbTest.Run(args),
+    "vrtest" => VrTest.Run(args),
+    "vbshot" => VbTest.Shot(args),
+    "pmtest" => PmTest.Run(args),
+    "gwtest" => GwTest.Run(args),
     "consolebench" => ConsoleBench.Run(args),
     "snesrun" => SnesTest.Boot(args),
     "snessweep" => SnesTest.Sweep(args),

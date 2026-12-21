@@ -1,0 +1,4758 @@
+{
+  "set": "md",
+  "name": "Mega Drive / Genesis (No-Intro)",
+  "date": "2026-12-20",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "source": "earlier NesTest compat --csv run, imported",
+  "games": [
+    {
+      "title": "16t (Japan) (SegaNet)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "3 Ninjas Kick Back (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "688 Attack Sub (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "A Ressha de Ikou MD (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Aa Harimanada (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Aaahh!!! Real Monsters (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Academia do Saber (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Addams Family Values (Europe) (En,Fr,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Addams Family, The (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Advanced Busterhawk Gley Lancer (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 204 frames (a fade)"
+    },
+    {
+      "title": "Advanced Daisenryaku - Deutsch Dengeki Sakusen (Japan) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Adventures of Batman & Robin, The (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Adventures of Mighty Max, The (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Adventures of Rocky and Bullwinkle and Friends, The (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Aero the Acro-Bat (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Aero the Acro-Bat 2 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Aerobiz (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Aerobiz Supersonic (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "After Burner II (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Air Buster (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Air Diver (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Air Hockey (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Al Michaels Announces HardBall III (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 55"
+    },
+    {
+      "title": "Aladdin (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Alex Kidd in the Enchanted Castle (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Alien 3 (USA, Europe) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Alien Soldier (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Alien Storm (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Alisia Dragoon (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Altered Beast (Japan, USA) (En) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "American Gladiators (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Anaconda (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Andre Agassi Tennis (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Animaniacs (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Aniversario (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Aquaduto (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Aquatic Games Starring James Pond and the Aquabats, The (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Arcade Classics (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Arch Rivals - The Arcade Game (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Arcus Odyssey (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ariel - The Little Mermaid (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Arnold Palmer Tournament Golf (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Arrow Flash (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Art Alive (World)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 595 frames (a fade)"
+    },
+    {
+      "title": "Art of Fighting (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Asa Delta (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Asterix and the Great Rescue (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Asterix and the Power of the Gods (Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Atomic Robo-Kid (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Atomic Runner (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "ATP Tour Championship Tennis (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Australian Rugby League (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Awesome Possum... ...Kicks Dr. Machino's Butt (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Aworg (Japan) (SegaNet)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ayrton Senna's Super Monaco GP II (USA) (En,Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "B.O.B. (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Back to the Future Part III (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bahamut Senki (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ball Jacks (Japan, Europe) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ballz 3D - The Battle of the Ballz (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Barbie Super Model (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Barkley Shut Up and Jam 2 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Barkley Shut Up and Jam! (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Barney's Hide & Seek Game (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bass Masters Classic (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bass Masters Classic - Pro Edition (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Batalha Naval (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Batman - Revenge of the Joker (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Batman - The Video Game (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Batman Forever (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Batman Returns (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Battle Golfer Yui (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Battle Mania Daiginjou (Japan, Korea) (Ja)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Battle Squadron (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Battlemaster (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Battletech - A Game of Armored Combat (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Battletoads (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Battletoads-Double Dragon (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Beast Wrestler (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Beauty and the Beast - Belle's Quest (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Beauty and the Beast - Roar of the Beast (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Beavis and Butt-Head (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Berenstain Bears' Camping Adventure, The (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Best of the Best - Championship Karate (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Beyond Oasis (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bil Bolha (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bill Walsh College Football (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bill Walsh College Football 95 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bimini Run (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bio Hazard Battle (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bishoujo Senshi Sailor Moon (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Blades of Vengeance (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Blaster Master 2 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Blockbuster World Video Game Championship II (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Blockout (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bloodshot (Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Blue Almanac (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Body Count (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bomber (USA) (Sega Gopher)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bonanza Bros. (USA, Europe, Korea) (En) (Rev B)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bonkers (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Boogerman - A Pick and Flick Adventure (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Boxing Legends of the Ring (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bram Stoker's Dracula (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Brett Hull Hockey 95 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Brian Lara Cricket (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Brian Lara Cricket 96 (Europe) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Brutal - Paws of Fury (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bubba 'N' Stix (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bubble and Squeak (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bubsy II (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bubsy in - Claws Encounters of the Furred Kind (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Buck Rogers - Countdown to Doomsday (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Budokan - The Martial Spirit (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bugs Bunny in Double Trouble (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bulls versus Blazers and the NBA Playoffs (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bulls vs Lakers and the NBA Playoffs (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Burning Force (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Cadash (USA, Korea) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Caesars Palace (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cal Ripken Jr. Baseball (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Caliber.50 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "California Games (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Canhao (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cannon Fodder (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Captain America and the Avengers (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Captain Planet and the Planeteers (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Castle of Illusion Starring Mickey Mouse (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Castlevania - Bloodlines (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cavalos & Peoes (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Centurion - Defender of Rome (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Chakan (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Champions World Class Soccer (World) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Championship Bowling (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Championship Pool (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Championship Pro-Am (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Chase H.Q. II (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cheese Cat-Astrophe Starring Speedy Gonzales (Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Chester Cheetah - Too Cool to Fool (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Chester Cheetah - Wild Wild Quest (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Chi Chi's Pro Challenge Golf (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Chibi Maruko-chan - Wakuwaku Shopping (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Chiki Chiki Boys (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Chou Kyuukai Miracle Nine (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Chuck Rock (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Chuck Rock II - Son of Chuck (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "ClayFighter (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cliffhanger (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Clue (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Coach K College Basketball (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "College Football USA 96 (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 31 frames (a fade)"
+    },
+    {
+      "title": "College Football USA 97 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "College Football's National Championship (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "College Football's National Championship II (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "College Slam (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Columns (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Columns III (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Combat Cars (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Comix Zone (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Contra - Hard Corps (USA, Korea) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cool Spot (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Corrida de Tampinhas (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cosmic Spacehead (USA, Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Crack Down (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Crayon Shin-chan - Arashi o Yobu Enji (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "CrossFire (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Crue Ball - Heavy Metal Pinball (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Crusader of Centy (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Crystal's Pony Tale (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Curse (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cutie Suzuki no Ringside Angel (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "CutThroat Island (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cyber-Cop (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cyberball (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cyborg Justice (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Daffy Duck in Hollywood (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dahna - Megami Tanjou (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dangerous Seed (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Darius (World) (Genesis Mini, Mega Drive Mini)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dark Castle (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Darwin 4081 (Japan, Korea) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dashin' Desperadoes (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "David Crane's Amazing Tennis (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "David Robinson's Supreme Court (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Davis Cup World Tour (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Daze Before Christmas (Australia)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Deadly Moves (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Death and Return of Superman, The (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Death Duel (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "DEcapAttack (USA, Europe, Korea) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Demolition Man (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Desert Demolition Starring Road Runner and Wile E. Coyote (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Desert Strike - Return to the Gulf (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Devi to Pii (Japan) (Mega Drive Mini 2)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Devilish - The Next Possession (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dick Tracy (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dick Vitale's 'Awesome, Baby!' College Hoops (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dino Dini's Soccer (Europe) (En,Fr,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dino Land (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dinosaur's Tale, A (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "DJ Boy (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Domine o Territorio (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Donald in Maui Mallard (Europe) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Doom Troopers (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Doraemon - Yume Dorobou to 7 Nin no Gozans (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Double Clutch (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Double Dragon 3 - The Arcade Game (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Double Dragon II - The Revenge (Japan) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Double Dragon V - The Shadow Falls (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Double Dribble - The Playoff Edition (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dr. Robotnik's Mean Bean Machine (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dragon - The Bruce Lee Story (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dragon Ball Z - Buyuu Retsuden (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dragon Slayer - Eiyuu Densetsu (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dragon Slayer - Eiyuu Densetsu II (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dragon's Eye Plus - Shanghai III (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dragon's Fury (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dragon's Revenge (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Duke Nukem 3D (Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dune - The Battle for Arrakis (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dungeons & Dragons - Warriors of the Eternal Sun (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dyna Brothers (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dyna Brothers 2 Special (Japan) (Virtual Console)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dynamite Duke (World) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dynamite Headdy (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Earnest Evans (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Earthworm Jim (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Earthworm Jim 2 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ecco - The Tides of Time (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ecco Jr. (USA, Australia)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ecco the Dolphin (USA, Europe, Korea) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "El.Viento (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Elemental Master (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Eliminate Down (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "ESPN Baseball Tonight (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "ESPN National Hockey Night (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "ESPN Speed World (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "ESPN Sunday Night NFL (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "ESWAT - City under Siege (USA, Europe) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Eternal Champions (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Evander Holyfield's 'Real Deal' Boxing (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ex-Mutants (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Exile (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Exo Squad (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "F-117 Night Storm (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "F-15 Strike Eagle II (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "F-22 Interceptor (USA) (1991-09-17) (Sega Channel)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "F1 - World Championship Edition (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "F1 Circus MD (Japan) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Faery Tale Adventure, The (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Family Feud (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fantasia (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fantastic Dizzy (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fantasy Pinball (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fantasy Zone (World) (Mega Drive Mini 2, Genesis Mini 2)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fastest 1 (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Fatal Fury (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fatal Fury 2 (USA, Korea) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fatal Labyrinth (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fatal Rewind (USA, Europe) (Rev 1)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "68000 halted (double bus fault) at frame 306 PC=$FFFFFFFB"
+    },
+    {
+      "title": "Ferias Frustradas do Pica Pau (Brazil)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ferrari Grand Prix Challenge (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fica 1 (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "FIFA 98 - Road to World Cup (Europe) (En,Fr,Es,It,Sv)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "FIFA International Soccer (USA, Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "FIFA Soccer 95 (USA, Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "FIFA Soccer 96 (USA, Europe) (En,Fr,De,Es,It,Sv)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "FIFA Soccer 97 (USA, Europe) (En,Fr,De,Es,It,Sv)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fighting Masters (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Final Zone (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Fire Mustang (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fire Shark (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Flashback - The Quest for Identity (USA) (En,Fr)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Flicky (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Flink (Europe) (En,Fr,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Flintstones, The (USA) (Taito)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Forca Alienigena (Brazil)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Foreman for Real (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Forgotten Worlds (World) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Formula One (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Frank Thomas Big Hurt Baseball (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Frogger (USA) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "From TV Animation Slam Dunk - Kyougou Makkou Taiketsu! (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Fun 'n' Games (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fushigi no Umi no Nadia (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "G-LOC - Air Battle (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gadget Twins (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gaiares (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gain Ground (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Galaxy Force II (World) (Rev B)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gambler Jiko Chuushinha - Katayama Masayuki no Mahjong Doujou (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Garfield - Caught in the Act (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gargoyles (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Garry Kitchen's Super Battletank - War in the Gulf (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gauntlet IV (USA, Europe) (En,Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gemfire (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "General Chaos (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Generations Lost (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Genghis Khan II - Clan of the Gray Wolf (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "George Foreman's KO Boxing (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ghostbusters (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ghouls'n Ghosts (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Go Net (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gods (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Golden Axe (World) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Golden Axe II (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Golden Axe III (Japan) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Goofy's Hysterical History Tour (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gouketsuji Ichizoku (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Granada (Japan, USA) (En) (Rev A)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Great Circus Mystery Starring Mickey & Minnie, The (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Great Waldo Search, The (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Greatest Heavyweights (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Greendog - The Beached Surfer Dude! (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Grind Stormer (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Growl (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Guerra dos Monstros (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gunship (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gunstar Heroes (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 76 frames (a fade) display off at end"
+    },
+    {
+      "title": "Hard Drivin' (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "HardBall '94 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "HardBall '95 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Haunting Starring Polterguy (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Head-On Soccer (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Heavy Nova (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Heavy Unit - Mega Drive Special (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hellfire (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Herzog Zwei (USA, Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Hexagonos (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "High Seas Havoc (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hit the Ice - VHL - The Official Video Hockey League (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Home Alone (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Home Alone 2 - Lost in New York (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Honoo no Toukyuuji - Dodge Danpei (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hook (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Humans, The (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hurricanes (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hybrid Front, The (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hyokkori Hyoutan-jima - Daitouryou wo Mezase! (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hyper Marbles (Japan) (SegaNet)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Ikasuze! Koi no Doki Doki Penguin Land MD (Japan) (SegaNet)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "IMG International Tour Tennis (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Immortal, The (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Incredible Crash Dummies, The (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Incredible Hulk, The (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Indiana Jones and the Last Crusade (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Insector X (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Instruments of Chaos Starring Young Indiana Jones (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "International Rugby (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "International Sensible Soccer (Europe) (En,Fr,De,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "International Superstar Soccer Deluxe (Europe, Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Izzy's Quest for the Olympic Rings (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "J. League Pro Striker (Japan) (Rev A)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "J. League Pro Striker 2 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "J. League Pro Striker Perfect (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jack Nicklaus' Power Challenge Golf (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "James 'Buster' Douglas Knockout Boxing (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "James Bond 007 - The Duel (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "James Pond - Underwater Agent (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "James Pond 3 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "James Pond II - Codename - Robocod (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jammit (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Janou Touryuumon (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jantei Monogatari (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jennifer Capriati Tennis (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jeopardy! (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jeopardy! - Deluxe Edition (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jeopardy! - Sports Edition (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jerry Glanville's Pigskin Footbrawl (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jewel Master (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jimmy White's Whirlwind Snooker (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Joe & Mac (USA)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 476"
+    },
+    {
+      "title": "Joe Montana Football (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Joe Montana II - Sports Talk Football (World) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "John Madden Football '92 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "John Madden Football '93 (USA, Europe) (EA Sports)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "John Madden Football (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "John Madden Football - Championship Edition (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jordan vs Bird (USA, Europe) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Journey from Darkness - Strider Returns (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Judge Dredd (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Junction (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Jungle Book, The (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jungle Strike (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Junte 4 (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jurassic Park (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jurassic Park - Rampage Edition (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Justice League Task Force (World)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Ka-Ge-Ki - Fists of Steel (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kawasaki Superbike Challenge (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kick Off 3 - European Challenge (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kid Chameleon (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kidou Keisatsu Patlabor - 98-Shiki Kidou Seyo! (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "King of the Monsters (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "King of the Monsters 2 (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "King Salmon - The Big Catch (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "King's Bounty - The Conqueror's Quest (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kishi Densetsu (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kiss Shot (Japan) (SegaNet)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Klax (Japan) (Namco)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Klax (USA, Europe) (Tengen)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Krusty's Super Fun House (USA, Europe) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kyuukai Douchuuki (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "La Russa Baseball 95 (USA, Australia)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lakers versus Celtics and the NBA Playoffs (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Landstalker (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Langrisser II (Japan) (Rev B)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Last Action Hero (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Last Battle (USA, Europe, Korea) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lawnmower Man, The (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Legend of Galahad, The (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lemmings (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Lemmings 2 - The Tribes (USA)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1"
+    },
+    {
+      "title": "Lethal Enforcers (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lethal Enforcers II - Gun Fighters (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "LHX Attack Chopper (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Liberty or Death (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Light Crusader (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lightening Force - Quest for the Darkstar (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Lion King, The (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lord Monarch - Tokoton Sentou Densetsu (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lost Vikings, The (USA) (October, 1995)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lost World, The - Jurassic Park (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lotus II (USA, Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Lotus Turbo Challenge (USA, Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "M-1 Abrams Battle Tank (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Madden NFL '94 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Madden NFL 95 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Madden NFL 96 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Madden NFL 97 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Madden NFL 98 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Madou Monogatari I (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Magic School Bus, The - Space Exploration Game (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Magical Hat no Buttobi Turbo! Daibouken (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Magical Taruruuto-kun (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mahjong Cop Ryuu - Shiro Ookami no Yabou (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mamono Hunter Youko - Dai 7 no Keishou (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Man Overboard! (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Marble Madness (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Marble Madness (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mario Andretti Racing (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mario Lemieux Hockey (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Marko (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Marsupilami (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Marvel Land (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Mary Shelley's Frankenstein (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Master of Monsters (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Master of Weapon (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Maten no Soumetsu (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Math Blaster - Episode 1 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mazin Saga - Mutant Fighter (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "McDonald's Treasure Land Adventure (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Medal City (Japan) (SegaNet)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mega Bomberman (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mega Man - The Wily Wars (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mega SWIV (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mega Turrican (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "MegaMind (Japan) (SegaNet)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "MegaPanel (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Menacer - 6-Game Cartridge (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mercs (World)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 10 frames (a fade)"
+    },
+    {
+      "title": "Metal Fangs (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Michael Jackson's Moonwalker (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mick & Mack as the Global Gladiators (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mickey Mania - The Timeless Adventures of Mickey Mouse (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mickey's Ultimate Challenge (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Micro Machines (USA) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Micro Machines - Military (Europe) (J-Cart)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Micro Machines - Turbo Tournament 96 (Europe) (Rev 1) (J-Cart)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Micro Machines 2 - Turbo Tournament (Europe) (J-Cart)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Midnight Resistance (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mig-29 Fighter Pilot (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Might and Magic - Gates to Another World (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mighty Morphin Power Rangers (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mighty Morphin Power Rangers - The Movie (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Minnesota Fats - Pool Legend (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Miracle Piano Teaching System, The (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "MLBPA Baseball (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Monopoly (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Monster World IV (USA) (Genesis Mini)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mortal Kombat (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mortal Kombat 3 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mortal Kombat II (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mosaico (Brazil) (Super Mega Drive 3)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mr. Nutz (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ms. Pac-Man (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Muhammad Ali Heavyweight Boxing (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "MUSHA - Metallic Uniframe Super Hybrid Armor (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Mutant League Football (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mutant League Hockey (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mystic Defender (USA, Europe) (Rev A)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Mystical Fighter (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Nakajima Satoru Kanshuu - F-1 Grand Prix (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Nakajima Satoru Kanshuu - F-1 Super License (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "NBA Action '94 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NBA Action '95 Starring David Robinson (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NBA All-Star Challenge (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NBA Hang Time (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NBA Jam (USA, Europe) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NBA Jam - Tournament Edition (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NBA Live 95 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NBA Live 96 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NBA Live 97 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NBA Live 98 (USA)",
+      "status": "fails",
+      "check": "hang",
+      "reason": "STOP with interrupts masked since frame 2485 PC=$00193E"
+    },
+    {
+      "title": "NBA Showdown '94 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NCAA Final Four Basketball (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NCAA Football (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nekketsu Koukou Dodgeball-bu - Soccer Hen MD (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "New 3D Golf Simulation - Devil's Course (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "New 3D Golf Simulation - Harukanaru Augusta (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "New 3D Golf Simulation - Waialae no Kiseki (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "New Horizons (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Newman Haas IndyCar - Featuring Nigel Mansell (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NewZealand Story, The (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NFL '95 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NFL 98 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NFL Football '94 Starring Joe Montana (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NFL Quarterback Club (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NFL Quarterback Club 96 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NFL Sports Talk Football '93 Starring Joe Montana (USA, Europe) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NHK Taiga Drama - Taiheiki (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NHL '94 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NHL 95 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NHL 96 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NHL 97 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NHL 98 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NHL All-Star Hockey 95 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NHL Hockey (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NHLPA Hockey 93 (USA, Europe) (EA Sports)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nigel Mansell's World Championship Racing (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nightmare Circus (Brazil) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nikkan Sports Pro Yakyuu VAN (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ninja Burai Densetsu (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "No Escape (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nobunaga no Yabou - Bushou Fuuunroku (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nobunaga no Yabou - Haouden (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nobunaga's Ambition (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Normy's Beach Babe-O-Rama (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nyuushi Chokuzen Check - Nanmon Kimon Kiki Kaikai (Japan) (Sega Channel)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Olympic Gold (Japan, USA, Korea) (En,Fr,De,Es,It,Nl,Pt,Sv) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Olympic Summer Games (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ooze, The (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Operation Europe - Path to Victory 1939-45 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Osomatsu-kun Hachamecha Gekijou (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ottifants, The (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Out of This World (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Outback Joey (USA)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1 display off at end"
+    },
+    {
+      "title": "Outlander (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "OutRun (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "OutRun 2019 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "OutRunners (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "P.T.O. - Pacific Theater of Operations (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pac-Attack (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Pac-Man 2 - The New Adventures (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Pac-Mania (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pachinko Kuunyan (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Paddle Fighter (Japan) (SegaNet)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Pagemaster, The (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Panorama Cotton (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Paperboy (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Paperboy 2 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Party Quiz Mega Q (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pat Riley Basketball (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pebble Beach Golf Links (USA) (Rev A) (1994-02-14) (Sega Channel)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pedreiro Polar (Brazil) (Super Mega Drive 3)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pele II - World Tournament Soccer (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pele! (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pense Bem (Brazil) (Mega Drive 4)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pepenga Pengo (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pete Sampras Tennis (USA, Europe) (Rev 1) (MDST17FF) (J-Cart)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "PGA European Tour (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "PGA Tour 96 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "PGA Tour Golf (USA, Europe) (PGA09)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "PGA Tour Golf II (USA, Europe) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "PGA Tour Golf III (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Phantasy Star II (USA, Europe) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Phantasy Star II - Amia's Adventure (Japan) (SegaNet)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Phantasy Star II - Anne's Adventure (Japan) (SegaNet)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Phantasy Star II - Huey's Adventure (Japan) (SegaNet)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Phantasy Star II - Kinds's Adventure (Japan) (SegaNet)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Phantasy Star II - Nei's Adventure (Japan) (SegaNet)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Phantasy Star II - Rudger's Adventure (Japan) (SegaNet)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Phantasy Star II - Shilka's Adventure (Japan) (SegaNet)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Phantasy Star II - Yushis's Adventure (Japan) (SegaNet)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Phantasy Star III - Generations of Doom (USA, Europe, Korea) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Phantasy Star IV (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Phantom 2040 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Phelios (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pink Goes to Hollywood (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pinocchio (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pirates of Dark Water, The (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pirates! Gold (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pit-Fighter (World) (En,Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pitfall - The Mayan Adventure (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Planet Message Quiz (Japan) (Sega Channel)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pocahontas (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Populous (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Power Drive (Europe) (En,Fr,De,Es,Pt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Power Monger (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Powerball (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Predator 2 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Premier Manager (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Premier Manager 97 (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Primal Rage (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Prime Time NFL Starring Deion Sanders (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Prince of Persia (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pro Moves Soccer (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pro Quarterback (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pro Striker - Final Stage (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pro Yakyuu Super League '91 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Psy-O-Blade (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Psycho Pinball (Europe) (En,Fr,De,Es,It) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Puggsy (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pulseman (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Punisher, The (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Putter Golf (Japan) (SegaNet)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Puyo Puyo (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Puyo Puyo Tsuu (Japan) (Rev A)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1160 display off at end"
+    },
+    {
+      "title": "Puzzle & Action - Ichidanto-R (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Puzzle & Action - Tanto-R (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pyramid Magic (Japan) (SegaNet)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pyramid Magic II (Japan) (SegaNet)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pyramid Magic III (Japan) (SegaNet)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pyramid Magic Special (Japan) (SegaNet)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "QuackShot Starring Donald Duck (World) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Quad Challenge (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "R.B.I. Baseball '93 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "R.B.I. Baseball '94 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "R.B.I. Baseball 3 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "R.B.I. Baseball 4 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Race Drivin' (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Radical Rex (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Raiden Trad (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rainbow Islands Extra (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rambo III (USA, Europe, Korea) (En) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rampart (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ranger X (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ransei no Hasha (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rastan Saga II (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Red Zone (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ren & Stimpy Show Presents, The - Stimpy's Invention (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rent a Hero (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Revenge of Shinobi, The (USA, Europe) (Rev B)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 23 frames (a fade)"
+    },
+    {
+      "title": "Revolution X (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Richard Scarry's Busytown (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Riddle Wired (Japan) (SegaNet)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Rings of Power (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rise of the Robots (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Risk (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Risky Woods (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ristar (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Road Rash (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Road Rash 3 (USA, Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Road Rash II (USA, Europe) (RR206)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "RoadBlasters (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "RoboCop 3 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "RoboCop Versus The Terminator (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Robot Battler (Japan) (SegaNet)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Rock n' Roll Racing (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rocket Knight Adventures (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Roger Clemens' MVP Baseball (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rolling Thunder 2 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rolling Thunder 3 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rolo to the Rescue (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Romance of the Three Kingdoms II (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Romance of the Three Kingdoms III - Dragon of Destiny (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rugby World Cup 95 (USA, Europe) (En,Fr,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sagaia (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Saint Sword (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Sampras Tennis 96 (Europe) (J-Cart)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Samurai Shodown (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sangokushi Retsuden - Ransei no Eiyuutachi (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sansan (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Saturday Night Slammasters (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Schtroumpfs Autour du Monde, Les (Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Scooby-Doo Mystery (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "seaQuest DSV (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Second Samurai (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sensible Soccer (Europe) (En,Fr,De,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sesame Street Counting Cafe (USA)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 113 display off at end"
+    },
+    {
+      "title": "Shadow Blasters (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Shadow Dancer - The Secret of Shinobi (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shadow of the Beast (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shadow of the Beast II (USA, Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Shadowrun (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shanghai II - Dragon's Eye (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shaq-Fu (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shikinjou (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shining Force (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shining Force II (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Shining in the Darkness (USA, Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Shinobi III - Return of the Ninja Master (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shougi no Hoshi (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shove It! ...The Warehouse Game (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Show do Milhao (Brazil)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Show do Milhao Volume 2 (Brazil)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shura no Mon (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Side Pocket (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Simpsons, The - Bart vs. the Space Mutants (USA, Europe) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Simpsons, The - Bart's Nightmare (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Skeleton Krew (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Skitchin' (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Slap Fight MD (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Slaughter Sport (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Smurfs, The (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Snake Rattle n Roll (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Snow Bros. - Nick & Tom (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Socket (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sol-Deace (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Soldiers of Fortune (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sonic & Knuckles (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sonic & Knuckles + Sonic The Hedgehog (USA, Europe) (Lock-on Combination)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sonic & Knuckles + Sonic The Hedgehog 2 (World) (Rev A) (Lock-on Combination)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sonic & Knuckles + Sonic The Hedgehog 3 (USA) (Lock-on Combination)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sonic 3D Blast (USA, Europe, Korea) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sonic Eraser (Japan) (SegaNet)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sonic Spinball (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sonic The Hedgehog (Japan, Europe, Korea) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sonic The Hedgehog 2 (World) (Rev B)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sonic The Hedgehog 3 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sorcerer's Kingdom (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sorcerian (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Space Harrier II (World)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Space Invaders '91 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sparkster (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Spatter (USA, Europe) (Mega Drive Mini 2, Genesis Mini 2)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Speedball 2 - Brutal Deluxe (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Spider-Man (USA, Europe) (Acclaim)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Spider-Man (World) (Sega)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Spider-Man . Venom - Maximum Carnage (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Spider-Man X-Men - Arcade's Revenge (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Spirou (Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Splatterhouse 2 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Splatterhouse 3 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sports Talk Baseball (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Spot Goes to Hollywood (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Star Cruiser (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Star Mobile (USA, Europe) (Mega Drive Mini 2, Genesis Mini 2)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Star Trek - Deep Space Nine - Crossroads of Time (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Star Trek - The Next Generation - Echoes from the Past (USA) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Starflight (USA, Europe) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Stargate (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Steel Empire (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Steel Talons (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Stormlord (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Street Fighter II' - Special Champion Edition (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Street Racer (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Street Smart (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Streets of Rage (World) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Streets of Rage 2 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Streets of Rage 3 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Strider (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Striker (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sub-Terrania (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sunset Riders (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Baseball 2020 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Battleship - The Classic Naval Combat Game (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Daisenryaku (Japan) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Fantasy Zone (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Hang-On (Japan, USA) (En,Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super High Impact (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Hydlide (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Kick Off (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Locomotive (World) (Mega Drive Mini 2, Genesis Mini 2)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Monaco GP (Japan, USA) (En,Ja)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Skidmarks (Europe) (J-Cart)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Smash T.V. (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Street Fighter II (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Thunder Blade (World)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Super Volleyball (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Superman (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Surging Aura (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sword of Sodan (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sword of Vermilion (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Syd of Valis (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sylvester & Tweety in Cagey Capers (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Syndicate (USA, Europe) (En,Fr,De)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "T2 - Terminator 2 - Judgment Day (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "T2 - The Arcade Game (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Taikou Risshiden (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "TaleSpin (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Target Earth (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Task Force Harrier EX (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Taz in Escape from Mars (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Taz-Mania (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Team USA Basketball (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "TechnoClash (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Technocop (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tecmo Super Baseball (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tecmo Super Bowl (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tecmo Super Bowl II - Special Edition (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tecmo Super Bowl III - Final Edition (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tecmo Super Hockey (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tecmo Super NBA Basketball (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tecmo World Cup (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Teddy Boy Blues (Japan) (SegaNet)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Teenage Mutant Ninja Turtles - The Hyperstone Heist (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Teenage Mutant Ninja Turtles - Tournament Fighters (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tel-Tel Mahjong (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tel-Tel Stadium (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Terminator, The (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tetris (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tetris (USA) (Genesis Mini)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Theme Park (USA, Europe) (En,Fr,De,Es)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Thomas the Tank Engine & Friends (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Thunder Force II (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Thunder Force III (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Thunder Fox (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Thunder Pro Wrestling Retsuden (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tick, The (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Time Killers (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Tinhead (USA) (Spectrum HoloByte) (October, 1995)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tintin in Tibet (Europe) (En,Fr,De,Es,Nl,Sv)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tiny Toon Adventures - ACME All-Stars (USA, Korea) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tiny Toon Adventures - Buster's Hidden Treasure (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "TNN Bass Tournament of Champions (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "TNN Outdoors Bass Tournament '96 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Todd's Adventures in Slime World (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "ToeJam & Earl (USA, Europe, Korea) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "ToeJam & Earl in Panic on Funkotron (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Toki - Going Ape Spit (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tom and Jerry - Frantic Antics! (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tom Mason's Dinosaurs for Hire (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tommy Lasorda Baseball (USA) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tony La Russa Baseball (USA, Australia)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Top Gear 2 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Top Pro Golf (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Total Football (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Toughman Contest (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tougiou King Colossus (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Toxic Crusaders (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Toy Story (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Toys - Let the Toy Wars begin! (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Trampoline Terror! (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Traysia (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Triple Play - Gold Edition (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Triple Play 96 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Trouble Shooter (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Troy Aikman NFL Football (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "True Lies (World)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Truxton (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Turbo OutRun (Japan, Europe) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Twin Cobra - Desert Attack Helicopter (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Twin Hawk (Japan, Europe) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Twinkle Tale (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Two Crude Dudes (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Two Tribes - Populous II (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tyrants - Fight Through Time (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Uchuu Senkan Gomora (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ultimate Mortal Kombat 3 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ultimate QIX (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ultimate Soccer (Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ultraman (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Uncharted Waters (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Undead Line (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Unnecessary Roughness '95 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Urban Strike (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Uzu Keobukseon (Korea)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Valis (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Valis III (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Vapor Trail (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Vectorman (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Vectorman 2 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Venom . Spider-Man - Separation Anxiety (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Verytex (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Viewpoint (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Virtua Fighter 2 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Virtua Racing (USA)",
+      "status": "unsupported",
+      "check": "unsupported",
+      "reason": "Virtua Racing needs the SVP processor in its cartridge, which this emulator does not have."
+    },
+    {
+      "title": "Virtual Bart (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Virtual Pinball (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Vixen 357 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "VR Troopers (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "VS Puyo Puyo Sun (USA, Europe) (Mega Drive Mini 2, Genesis Mini 2)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wacky Worlds Creativity Studio (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wani Wani World (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wardner (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Warlock (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Warrior of Rome (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Warrior of Rome II (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Warsong (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wayne Gretzky and the NHLPA All-Stars (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wayne's World (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "WeaponLord (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wheel of Fortune (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Where in the World Is Carmen Sandiego (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Where in Time Is Carmen Sandiego (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Whip Rush (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Williams Arcade's Greatest Hits (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wimbledon Championship Tennis (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wings of Wor (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Winter Challenge (USA, Europe) (Rev 1)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Winter Olympic Games (USA) (En,Fr,De,Es,It,Pt,Sv,No)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wiz 'N' Liz (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wolfchild (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wolverine - Adamantium Rage (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wonder Boy III - Monster Lair (Japan, Europe) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wonder Boy in Monster World (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "World Championship Soccer (Japan, USA) (En) (Rev B)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "World Championship Soccer II (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "World Class Leaderboard Golf (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "World Cup USA 94 (USA, Europe, Korea) (En,Fr,De,Es,It,Nl,Pt,Sv)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "World Heroes (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "World of Illusion Starring Mickey Mouse and Donald Duck (USA, Korea) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "World Series Baseball '95 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "World Series Baseball '96 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "World Series Baseball (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "World Series Baseball 98 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "World Trophy Soccer (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Worms (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wrestle War (Japan, Europe) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "WWF RAW (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "WWF Royal Rumble (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "WWF Super WrestleMania (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "WWF WrestleMania - The Arcade Game (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "X-Men (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "X-Men 2 - Clone Wars (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "X-Perts (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "XDR - X-Dazedly-Ray (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Xenon 2 - Megablast (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Yogi Bear - Cartoon Capers (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ys III (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Yu Yu Hakusho - Makyou Toitsusen (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Yu Yu Hakusho Gaiden (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Zan - Yasha Enbukyoku (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Zany Golf (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zero the Kamikaze Squirrel (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zero Tolerance (USA, Europe) (Rev A)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zero Wing (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zombies Ate My Neighbors (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Zool - Ninja of the 'Nth' Dimension (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zoom! (World)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "display off at end"
+    },
+    {
+      "title": "Zoop (USA)",
+      "status": "ok",
+      "check": "ok"
+    }
+  ]
+}

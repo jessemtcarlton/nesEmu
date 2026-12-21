@@ -80,9 +80,71 @@ public static class FrontFrame
         return h2;
     }
 
+    /// <summary>Widest picture <see cref="SqueezeWide"/> takes (the Virtual Boy's two eyes side by side).</summary>
+    public const int MaxWideWidth = Ppu.Width * 3;
+    /// <summary>Scale of <see cref="SqueezeWide"/>'s HD picture: <see cref="MaxWideWidth"/> x 720, rows of <see cref="MaxWideWidth"/>.</summary>
+    public const int WideScale = 3;
+
+    /// <summary>
+    /// A picture wider than the front (257 to <see cref="MaxWideWidth"/> pixels, at most 240 lines: the Virtual Boy's 384 or 768 x
+    /// 224) squeezed into <paramref name="front"/> (256x240, rows of 256): each front pixel averages the console pixels it covers,
+    /// the edge repeated as in <see cref="Copy"/>; the renderers draw it <see cref="DisplayOptions.SourceStretch"/> times wider.
+    /// <paramref name="hd"/> (empty: skipped) gets the exact picture at <see cref="WideScale"/>x the front's size (768 x 720, rows
+    /// of 768): every console pixel 768 / <paramref name="width"/> columns wide and 3 lines high, so a renderer drawing the HD
+    /// picture over the front's 256-pixel area shows every console pixel. Returns the height (0 when the sizes do not fit).
+    /// </summary>
+    public static int SqueezeWide(ReadOnlySpan<uint> picture, int width, int height, Span<uint> front, Span<uint> hd)
+    {
+        const int Stride = Ppu.Width, HdStride = MaxWideWidth;
+        if (width <= Stride || width > MaxWideWidth || height <= 0 || height > Ppu.Height || picture.Length < width * height
+            || front.Length < Stride * Ppu.Height) return 0;
+        for (int y = 0; y < height; y++)
+        {
+            var src = picture.Slice(y * width, width);
+            var d = front.Slice(y * Stride, Stride);
+            for (int x = 0; x < Stride; x++)
+            {
+                // console pixels [x * width / 256, (x + 1) * width / 256) in 1/256ths: whole ones and the two partial edges
+                int a = x * width, b = a + width;
+                int r = 0, g = 0, bl = 0, wsum = 0;
+                for (int sx = a / Stride; sx * Stride < b && sx < width; sx++)
+                {
+                    int w = Math.Min(b, (sx + 1) * Stride) - Math.Max(a, sx * Stride);
+                    if (w <= 0) continue;
+                    uint v = src[sx];
+                    r += (int)(v >> 16 & 0xFF) * w; g += (int)(v >> 8 & 0xFF) * w; bl += (int)(v & 0xFF) * w; wsum += w;
+                }
+                d[x] = 0xFF000000u | (uint)(r / wsum) << 16 | (uint)(g / wsum) << 8 | (uint)(bl / wsum);
+            }
+        }
+        if (height < Ppu.Height) front.Slice((height - 1) * Stride, Stride).CopyTo(front.Slice(height * Stride));
+        if (hd.Length >= HdStride * Ppu.Height * WideScale)
+            for (int y = 0; y < height * WideScale; y++)
+            {
+                var src = picture.Slice(y / WideScale * width, width);
+                var d = hd.Slice(y * HdStride, HdStride);
+                for (int x = 0; x < HdStride; x++) d[x] = src[x * width / HdStride];
+            }
+        return height;
+    }
+
+    /// <summary>The console picture back from <see cref="SqueezeWide"/>'s HD picture (<paramref name="hd"/>, rows of
+    /// <see cref="MaxWideWidth"/>): <paramref name="width"/> x <paramref name="height"/>, every console pixel exactly (raw
+    /// screenshots).</summary>
+    public static uint[] FromWideHd(ReadOnlySpan<uint> hd, int width, int height)
+    {
+        const int HdStride = MaxWideWidth;
+        width = Math.Clamp(width, 1, MaxWideWidth); height = Math.Clamp(height, 1, Ppu.Height);
+        var px = new uint[width * height];
+        if (hd.Length < HdStride * height * WideScale) return px;
+        for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++) px[y * width + x] = hd[y * WideScale * HdStride + (x * HdStride + width - 1) / width];
+        return px;
+    }
+
     /// <summary>
     /// A Mega Drive picture at the front's size: a 320-pixel line is narrowed to 256 (each front pixel the area-weighted mean of the
-    /// 1.25 source pixels it covers: the 320-pixel mode fills the same width of a TV as the 256-pixel one), a 256-pixel line is
+    /// 1.25 source pixels it covers: the 320-pixel mode fills the same width of a TV as the 256-pixel one; any other width up to 511 alike), a 256-pixel line is
     /// copied, and a double-resolution interlaced frame (448 / 480 lines) has each pair of lines averaged. Returns the height of the
     /// result (rows of 256 in <paramref name="dest"/>, edges repeated as in <see cref="Copy"/>).
     /// </summary>
@@ -100,17 +162,19 @@ public static class FrontFrame
             var d = dest.Slice(y * Stride, Stride);
             for (int x = 0; x < Stride; x++)
             {
-                // front pixel x covers source [1.25x, 1.25x + 1.25): in quarters, 5 quarters starting at 5x
-                int q0 = 5 * x, end = q0 + 5;
+                // front pixel x covers source [x * width / 256, (x + 1) * width / 256): in 1/256ths of a source pixel, the
+                // whole ones and the two partial edges (320 wide: 1.25 source pixels; any width up to 511, such as the Game &
+                // Watch's 288 and the Virtual Boy's 384, the same way)
+                int a = x * width, end = a + width;
                 int r = 0, g = 0, b = 0;
-                for (int q = q0; q < end;)
+                for (int sx = a / Stride; sx * Stride < end && sx < width; sx++)
                 {
-                    int sx = q >> 2, take = Math.Min(end, (sx + 1) * 4) - q;
+                    int take = Math.Min(end, (sx + 1) * Stride) - Math.Max(a, sx * Stride);
+                    if (take <= 0) continue;
                     uint v = hy ? Avg(r0[sx], r1[sx]) : r0[sx];
                     r += (int)(v >> 16 & 0xFF) * take; g += (int)(v >> 8 & 0xFF) * take; b += (int)(v & 0xFF) * take;
-                    q += take;
                 }
-                d[x] = 0xFF000000u | (uint)(r / 5) << 16 | (uint)(g / 5) << 8 | (uint)(b / 5);
+                d[x] = 0xFF000000u | (uint)(r / width) << 16 | (uint)(g / width) << 8 | (uint)(b / width);
             }
         }
         if (h < Ppu.Height) dest.Slice((h - 1) * Stride, Stride).CopyTo(dest.Slice(h * Stride));

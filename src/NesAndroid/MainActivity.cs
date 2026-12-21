@@ -27,6 +27,16 @@ public sealed class GameLayout : FrameLayout
     public View? PlayerView;
     /// <summary>Lua canvas panel (MainActivity.Lua.cs), under the touch controls; Gone when the script has no canvas.</summary>
     public View? CanvasPanel;
+    /// <summary>The on-screen Family BASIC keyboard (MainActivity.FamilyBasic.cs), over the touch controls; Gone while hidden.</summary>
+    public View? KeyboardView;
+
+    /// <summary>Where the on-screen keyboard goes: portrait the area under the picture, landscape the lower part of the screen.</summary>
+    static Android.Graphics.Rect KeyboardRect(int w, int h)
+    {
+        var g = GameArea(w, h);
+        int top = h > w ? Math.Max(g.Bottom, h - w * 3 / 4) : h * 11 / 20;
+        return new Android.Graphics.Rect(0, top, w, h);
+    }
 
     /// <summary>Where the canvas panel goes: portrait below the picture (upper part of the controls area); landscape in the left
     /// pillar beside the picture when it is wide enough, else a small panel at the picture's top left.</summary>
@@ -47,6 +57,9 @@ public sealed class GameLayout : FrameLayout
 
     public GameLayout(Context c) : base(c) { }
 
+    /// <summary>The game picture fills the whole screen, cutout and corners included (the Cardboard view, MainActivity.Cardboard.cs).</summary>
+    public static bool FullScreen;
+
     /// <summary>Keep the game picture (and the top-row buttons) clear of the camera cutout and the rounded screen corners.</summary>
     public static bool SafeZone = true;
     // raw insets from the window (px): display cutout safe insets and the top rounded-corner radius
@@ -65,6 +78,7 @@ public sealed class GameLayout : FrameLayout
     /// picture so it shows large with room left for the controls; landscape: full height).</summary>
     public static Android.Graphics.Rect GameArea(int w, int h)
     {
+        if (FullScreen) return new Android.Graphics.Rect(0, 0, w, h);
         var (top, left, right) = Insets(w, h);
         if (h <= w) return new Android.Graphics.Rect(left, 0, w - right, h);
         int ph = w * 3 / 4;
@@ -119,6 +133,7 @@ public sealed class GameLayout : FrameLayout
         PlayerView?.Layout(left, top, w - right, h);
         MenuOverlay?.Layout(0, 0, w, h);
         if (CanvasPanel is { Visibility: not ViewStates.Gone } cp) { var cr = CanvasRect(w, h); cp.Layout(cr.Left, cr.Top, cr.Right, cr.Bottom); }
+        if (KeyboardView is { Visibility: not ViewStates.Gone } kv) { var kr = KeyboardRect(w, h); kv.Layout(kr.Left, kr.Top, kr.Right, kr.Bottom); }
     }
 
     protected override void OnMeasure(int widthMeasureSpec, int heightMeasureSpec)
@@ -138,6 +153,11 @@ public sealed class GameLayout : FrameLayout
             cp.Measure(MeasureSpec.MakeMeasureSpec(Math.Max(0, cr.Width()), MeasureSpecMode.Exactly), MeasureSpec.MakeMeasureSpec(Math.Max(0, cr.Height()), MeasureSpecMode.Exactly));
         }
         MenuOverlay?.Measure(MeasureSpec.MakeMeasureSpec(w, MeasureSpecMode.Exactly), MeasureSpec.MakeMeasureSpec(h, MeasureSpecMode.Exactly));
+        if (KeyboardView is { Visibility: not ViewStates.Gone } kv)
+        {
+            var kr = KeyboardRect(w, h);
+            kv.Measure(MeasureSpec.MakeMeasureSpec(kr.Width(), MeasureSpecMode.Exactly), MeasureSpec.MakeMeasureSpec(Math.Max(0, kr.Height()), MeasureSpecMode.Exactly));
+        }
         if (PlayerView != null)
         {
             var (top, left, right) = Insets(w, h);
@@ -219,6 +239,7 @@ public partial class MainActivity : Activity
 
         _surface = new SurfaceView(this);
         _surface.Holder!.AddCallback(_host);
+        InitCardboard(); // MainActivity.Cardboard.cs
         _controls = new TouchControlsView(this, _input) { Sampler = _host.Sampler };
         _host.RewindEnabled = _controls.RewindVisible = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefRewind, true);
         _controls.Touched = () => { };
@@ -266,6 +287,7 @@ public partial class MainActivity : Activity
         GameLayout.InsetsChanged = () => _controls.Relayout();
         root.AddView(_surface);
         root.AddView(_controls);
+        CreateFamilyKeyboard(root); // MainActivity.FamilyBasic.cs: over the touch controls while shown
         root.AddView(_fpsText);
         root.AddView(_infoText); // after the SurfaceView: a view drawn before it is erased by its punch-through (the overlay was invisible)
         root.AddView(menu);
@@ -537,6 +559,7 @@ public partial class MainActivity : Activity
         _controls.MapToNes = (double x, double y, out int nx, out int ny) => _host.SurfaceToNes(x - _surface.Left, y - _surface.Top, out nx, out ny); // aim through the display geometry (aspect, crop, scaling); the surface may sit below the safe zone
         _controls.PaddleMode = Is(PortDevice.Arkanoid) || c.Expansion == ExpansionDevice.ArkanoidFamicom;
         _controls.PowerPadMode = Is(PortDevice.PowerPadA) || Is(PortDevice.PowerPadB);
+        if (c.Expansion != ExpansionDevice.FamilyBasicKeyboard && _fbView != null) SetFamilyKeyboard(false);
         if (!_controls.ZapperMode) _host.Sampler.AimX = _host.Sampler.AimY = -1;
         _controls.Invalidate();
     }
@@ -656,12 +679,15 @@ public partial class MainActivity : Activity
         if (HandleHdPackResult(requestCode, resultCode, data)) return;
         if (HandleBootRomResult(requestCode, resultCode, data)) return;
         if (HandleGbaBiosResult(requestCode, resultCode, data)) return;
+        if (HandleAddOnResult(requestCode, resultCode, data)) return;
+        if (HandleMarsBiosResult(requestCode, resultCode, data)) return;
         if (HandleCameraPictureResult(requestCode, resultCode, data)) return;
         if (HandleMovieResult(requestCode, resultCode, data)) return;
         if (HandleLuaResult(requestCode, resultCode, data)) return;
         if (BatteryTransfer.HandleResult(this, _host, requestCode, resultCode, data)) return;
         if (HandleSyncResult(requestCode, resultCode, data)) return;
         if (HandleNsfResult(requestCode, resultCode, data)) return;
+        if (HandleTapeResult(requestCode, resultCode, data)) return; // MainActivity.FamilyBasic.cs
         if (requestCode == RequestLibrary && resultCode == Result.Ok && data != null)
         {
             if (data.GetBooleanExtra(LibraryActivity.ExtraPick, false)) { OpenRomPicker(); return; }
@@ -876,6 +902,7 @@ public partial class MainActivity : Activity
                 if (e.Action == KeyEventActions.Down && e.RepeatCount == 0) OpenMenu();
                 return true;
             }
+            if (HandleFamilyKey(e)) return true; // typing on the Family BASIC keyboard (MainActivity.FamilyBasic.cs)
             if (GamepadInput.HandleKey(e)) return true;
         }
         return base.DispatchKeyEvent(e);

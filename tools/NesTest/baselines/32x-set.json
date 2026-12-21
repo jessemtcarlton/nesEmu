@@ -1,0 +1,248 @@
+{
+  "comment": "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame; Mega Drive and 32X: 68000 RAM and the ARGB picture, the 32X's layer included), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+  "frames": [
+    600,
+    1800,
+    3000
+  ],
+  "roms": {
+    "set:Sega - 32X/After Burner Complete (Japan, USA) (En).zip": {
+      "system": "32X",
+      "crc": "204044c4",
+      "600": "46af69db:c4ded920",
+      "1800": "7f72ad39:d1f8b15c",
+      "3000": "0bc822d4:57e20dd1"
+    },
+    "set:Sega - 32X/Amazing Spider-Man, The - Web of Fire (USA).zip": {
+      "system": "32X",
+      "crc": "29dce257",
+      "600": "5b878649:a75c72cb",
+      "1800": "019069b2:7cbc219c",
+      "3000": "1e751133:15ae4b8e"
+    },
+    "set:Sega - 32X/BC Racers (USA).zip": {
+      "system": "32X",
+      "crc": "936c3d27",
+      "600": "9e5729f6:f41d9d55",
+      "1800": "d54d16ab:1f1eade1",
+      "3000": "d54d16ab:e71dd038"
+    },
+    "set:Sega - 32X/Blackthorne (USA).zip": {
+      "system": "32X",
+      "crc": "d1a60a47",
+      "600": "593dbcd6:13af9c78",
+      "1800": "0a52c9ca:22202548",
+      "3000": "7b577012:afc7ebf5"
+    },
+    "set:Sega - 32X/Brutal - Above the Claw (USA).zip": {
+      "system": "32X",
+      "crc": "7a72c939",
+      "600": "efef23d5:d61e4743",
+      "1800": "39080f3c:3bb4a8b0",
+      "3000": "231c1d50:e352f184"
+    },
+    "set:Sega - 32X/Cosmic Carnage (Japan, USA) (En).zip": {
+      "system": "32X",
+      "crc": "7c7be6a2",
+      "600": "c131ad19:175cdaff",
+      "1800": "512a20a0:175cdaff",
+      "3000": "996c6753:175cdaff"
+    },
+    "set:Sega - 32X/Darxide (Europe) (En,Fr,De,Es).zip": {
+      "system": "32X",
+      "crc": "22d7c906",
+      "600": "9b1014fc:2f476bf3",
+      "1800": "30eb1ca5:e709b965",
+      "3000": "c8bd756e:ae640e7d"
+    },
+    "set:Sega - 32X/Doom (Japan, USA) (En).zip": {
+      "system": "32X",
+      "crc": "208332fd",
+      "600": "a6bf0ba8:66f1cff8",
+      "1800": "89405b5e:ce02ded0",
+      "3000": "84bdc399:c11f8edb"
+    },
+    "set:Sega - 32X/FIFA Soccer 96 (Europe) (En,Fr,De,Es,It,Sv).zip": {
+      "system": "32X",
+      "crc": "fb14a7c8",
+      "600": "cc5ffd6e:f67af063",
+      "1800": "9e87ad8b:d50d7dc5",
+      "3000": "345cfb79:d50d7dc5"
+    },
+    "set:Sega - 32X/Golf Magazine Presents - 36 Great Holes Starring Fred Couples (Japan, USA) (En).zip": {
+      "system": "32X",
+      "crc": "d3d0a2fe",
+      "600": "7c39bfa0:f1a02588",
+      "1800": "161fb31f:4b3259bd",
+      "3000": "762f8a3a:4b3259bd"
+    },
+    "set:Sega - 32X/Knuckles' Chaotix (Japan, USA) (En).zip": {
+      "system": "32X",
+      "crc": "d0b0b842",
+      "600": "204ab1de:a73f91d5",
+      "1800": "4787136a:e69b5445",
+      "3000": "ce82da0c:8dca3763"
+    },
+    "set:Sega - 32X/Kolibri (USA, Europe).zip": {
+      "system": "32X",
+      "crc": "20ca53ef",
+      "600": "07c1b70d:a3bd7821",
+      "1800": "a1f5e5bd:cc9682f8",
+      "3000": "54bc572d:cc9682f8"
+    },
+    "set:Sega - 32X/Metal Head (Japan, USA) (En,Ja).zip": {
+      "system": "32X",
+      "crc": "ef5553ff",
+      "600": "69dfdb5d:8ddda7c6",
+      "1800": "7a150931:069242ab",
+      "3000": "8908d2c6:b7bcce24"
+    },
+    "set:Sega - 32X/Mortal Kombat II (Japan, USA) (En).zip": {
+      "system": "32X",
+      "crc": "773c0a85",
+      "600": "2a78ebc9:8339f157",
+      "1800": "e3d5882a:82bbad35",
+      "3000": "cee68f26:d880668f"
+    },
+    "set:Sega - 32X/Motocross Championship (USA).zip": {
+      "system": "32X",
+      "crc": "a21c5761",
+      "600": "93a8fe91:37b4280f",
+      "1800": "66015b4a:7d72dc35",
+      "3000": "544f9bce:7d72dc35"
+    },
+    "set:Sega - 32X/NBA Jam - Tournament Edition (World).zip": {
+      "system": "32X",
+      "crc": "6b7994aa",
+      "600": "36b38e0c:d50d7dc5",
+      "1800": "9ca7f21d:d50d7dc5",
+      "3000": "9ca7f21d:d50d7dc5"
+    },
+    "set:Sega - 32X/NFL Quarterback Club (World).zip": {
+      "system": "32X",
+      "crc": "0bc7018d",
+      "600": "1920e563:d50d7dc5",
+      "1800": "e0b2eb66:ad8d60e3",
+      "3000": "5194295a:3e7722be"
+    },
+    "set:Sega - 32X/Pitfall - The Mayan Adventure (USA).zip": {
+      "system": "32X",
+      "crc": "f9126f15",
+      "600": "bcfc31fc:1fc8d59f",
+      "1800": "b5800e10:d4cedc3b",
+      "3000": "b60aa263:95a0d2a1"
+    },
+    "set:Sega - 32X/Primal Rage (USA, Europe).zip": {
+      "system": "32X",
+      "crc": "e78a4d28",
+      "600": "e81ccdc9:18d3beba",
+      "1800": "bcea6c89:54c00842",
+      "3000": "103bc1f7:dff7780a"
+    },
+    "set:Sega - 32X/RBI Baseball '95 (USA).zip": {
+      "system": "32X",
+      "crc": "ff795fdc",
+      "600": "21d5013a:d50d7dc5",
+      "1800": "430fa166:df54cf70",
+      "3000": "36230c03:505c6a45"
+    },
+    "set:Sega - 32X/Sangokushi IV (Japan).zip": {
+      "system": "32X",
+      "crc": "e4de7625",
+      "600": "c5f1140d:d31ee885",
+      "1800": "f7425ed4:0cdaa348",
+      "3000": "57a8743b:317052bf"
+    },
+    "set:Sega - 32X/Space Harrier (Japan, USA) (En).zip": {
+      "system": "32X",
+      "crc": "86e7f989",
+      "600": "65391c9b:2b5bbf6e",
+      "1800": "c4a63270:5c8deb44",
+      "3000": "29f5beff:458dbd6d"
+    },
+    "set:Sega - 32X/Star Trek - Starfleet Academy - Starship Bridge Simulator (USA).zip": {
+      "system": "32X",
+      "crc": "dd9708b9",
+      "600": "7cc79cf6:3626edcd",
+      "1800": "7b657d4b:56462e1e",
+      "3000": "a78d304e:0a2cc397"
+    },
+    "set:Sega - 32X/Star Wars Arcade (USA).zip": {
+      "system": "32X",
+      "crc": "2f16b44a",
+      "600": "28ca82bf:80f4ede5",
+      "1800": "6f7a165d:cf60e67c",
+      "3000": "6974f6c7:f6040861"
+    },
+    "set:Sega - 32X/Stellar Assault (USA, Europe).zip": {
+      "system": "32X",
+      "crc": "60c49e4d",
+      "600": "b52aa539:b2e5b187",
+      "1800": "34c46fcc:42cf55ac",
+      "3000": "e704b46c:1d5bdb86"
+    },
+    "set:Sega - 32X/T-MEK (USA, Europe).zip": {
+      "system": "32X",
+      "crc": "66d2c48f",
+      "600": "87d18db0:49559fd8",
+      "1800": "dc4e231e:d50d7dc5",
+      "3000": "6946c606:8f8389d3"
+    },
+    "set:Sega - 32X/Tempo (Japan, USA) (En).zip": {
+      "system": "32X",
+      "crc": "14e5c575",
+      "600": "d272bcfb:8ea109b2",
+      "1800": "345140da:99b0fb17",
+      "3000": "52ceb345:8be82427"
+    },
+    "set:Sega - 32X/Toughman Contest (USA, Europe).zip": {
+      "system": "32X",
+      "crc": "14eac7a6",
+      "600": "cfb46163:32b8f57b",
+      "1800": "4ff95830:08a2ba96",
+      "3000": "d64cf9a2:087b4dd8"
+    },
+    "set:Sega - 32X/Virtua Fighter (Japan, USA) (En).zip": {
+      "system": "32X",
+      "crc": "b5de9626",
+      "600": "12dcf13b:3f8837cb",
+      "1800": "1cbe60d1:f0b106d1",
+      "3000": "374950e9:0d1cf511"
+    },
+    "set:Sega - 32X/Virtua Racing Deluxe (USA).zip": {
+      "system": "32X",
+      "crc": "7896b62e",
+      "600": "ec550175:ed962670",
+      "1800": "fe5db54f:99f7dbd2",
+      "3000": "d67f41b6:28ba47a4"
+    },
+    "set:Sega - 32X/WWF Raw (World).zip": {
+      "system": "32X",
+      "crc": "8eb7cd2c",
+      "600": "e830a226:eedc29df",
+      "1800": "01d64ee6:a31ba650",
+      "3000": "877f0012:a31ba650"
+    },
+    "set:Sega - 32X/WWF WrestleMania - The Arcade Game (USA).zip": {
+      "system": "32X",
+      "crc": "61833503",
+      "600": "2c8e56e9:aaed6cb5",
+      "1800": "136db897:d50d7dc5",
+      "3000": "7e822237:34cf5530"
+    },
+    "set:Sega - 32X/World Series Baseball Starring Deion Sanders (USA).zip": {
+      "system": "32X",
+      "crc": "6de1bc75",
+      "600": "9191e975:b9244c72",
+      "1800": "34337ee6:7b73eb27",
+      "3000": "af1667f9:a42975e9"
+    },
+    "set:Sega - 32X/Zaxxon's Motherbase 2000 (Japan, USA) (En).zip": {
+      "system": "32X",
+      "crc": "447d44be",
+      "600": "483e246b:102819ba",
+      "1800": "9c91a9b9:458cef4c",
+      "3000": "d38dd619:80fe5c6d"
+    }
+  }
+}

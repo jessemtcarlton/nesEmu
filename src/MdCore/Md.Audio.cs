@@ -23,6 +23,8 @@ public sealed partial class Md
 
     /// <summary>Level of the FM sum (YM2612 units) and of the PSG (<see cref="SmsCore.SmsPsg.Mono"/> units, -1..1) in the mix.</summary>
     const float FmGain = 1f / 32768f, PsgGain = 0.125f;
+    /// <summary>Level of the 32X's PWM output (-0.5..0.5 at full swing) in the mix.</summary>
+    const float PwmGain = 0.8f;
     const double LowPassHz = 3390.0;
 
     long _audioAt;
@@ -59,7 +61,9 @@ public sealed partial class Md
                 Ym.Clock();
                 float psg = _psgAcc * (PsgGain / YmClocks);
                 _psgAcc = 0;
-                if (!DiscardOutput) MixSample(Ym.Left * FmGain + psg, Ym.Right * FmGain + psg);
+                float pl = 0, pr = 0;
+                Mars?.PwmOut(_audioAt, out pl, out pr);
+                if (!DiscardOutput) MixSample(Ym.Left * FmGain + psg + pl * PwmGain, Ym.Right * FmGain + psg + pr * PwmGain);
             }
         }
     }

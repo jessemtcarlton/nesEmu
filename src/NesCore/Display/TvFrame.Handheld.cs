@@ -3,8 +3,9 @@ using static NesCore.Display.TvPainter;
 
 namespace NesCore.Display;
 
-// The three handheld frames: a grey portrait "brick", a smaller portrait pocket handheld in coloured (or clear) plastic, and
-// a wide landscape handheld with shoulder buttons. They evoke the form factors of the portable consoles of 1989-2001 (an LCD
+// The four handheld frames: a grey portrait "brick", a smaller portrait pocket handheld in coloured (or clear) plastic, a
+// wide landscape handheld with shoulder buttons, and a tiny key-ring sized handheld (a small landscape case, the screen on
+// top, a little round d-pad and three small round buttons under and beside it). They evoke the form factors of the portable consoles of 1989-2001 (an LCD
 // in a dark bezel, a D-pad on the left, two round buttons on the right, Start/Select below) but are our own designs: our own
 // proportions, shapes, colours and details, and NO text at all - no maker's name, logo or wordmark, no model name, no
 // coloured lettering, no "dot matrix" or "stereo sound" style captions, nothing that reads as another company's trade dress.
@@ -28,6 +29,8 @@ public static partial class TvFrame
     {
         TvFrameStyle.HandheldBrick => new(0.045f, 0.40f, 0.36f, 1.94f, 0.40f, 0.42f, 0.03f),
         TvFrameStyle.HandheldPocket => new(0.04f, 0.28f, 0.28f, 1.52f, 0.28f, 0.32f, 0.03f),
+        // a small landscape case: the controls under the screen, so a close-up only trims its sides
+        TvFrameStyle.HandheldTiny => new(0.04f, 0.42f, 0.26f, 0.66f, 0.2f, 0.66f, 0.03f),
         _ => new(0.04f, 0.95f, 0.30f, 0.42f, 0.24f, 0.42f, 0.03f),
     };
 
@@ -36,6 +39,20 @@ public static partial class TvFrame
 
     /// <summary>The lightest shade of the monochrome Game Boy palettes (GbCore GbPpu.Greyscale / ClassicGreen), 0xRRGGBB.</summary>
     static uint DmgLight(GameBoyPalette p) => p == GameBoyPalette.ClassicGreen ? 0x9BBC0Fu : 0xFFFFFFu;
+
+    /// <summary>The Pokémon Mini LCD's unlit shade (PmCore Pm.ColorOff), 0xRRGGBB.</summary>
+    const uint PokemonMiniLight = 0xB7C4A6u;
+
+    /// <summary>The LCD's lightest shade for a monochrome system's picture (its pixel grid shows it), 0 for a colour LCD.</summary>
+    static uint MonoLight(DisplayOptions o) => o.System switch
+    {
+        Systems.ConsoleSystem.GameBoy => DmgLight(o.GameBoyPalette),
+        Systems.ConsoleSystem.PokemonMini => PokemonMiniLight,
+        _ => 0,
+    };
+
+    /// <summary>A handheld with a reflective monochrome LCD only (no backlit option): the brick and the tiny one.</summary>
+    static bool NeverBacklit(TvFrameStyle s) => s is TvFrameStyle.HandheldBrick or TvFrameStyle.HandheldTiny;
 
     /// <summary>
     /// Layout of a handheld: the whole case when that keeps the picture at least 80 % as large as a close-up would, else the
@@ -71,8 +88,8 @@ public static partial class TvFrame
         {
             Glass = o.TvGlass,
             CellsX = o.CroppedWidth, CellsY = o.CroppedHeight,
-            LcdLight = o.System == Systems.ConsoleSystem.GameBoy ? DmgLight(o.GameBoyPalette) : 0,
-            Backlit = o.HandheldBacklight && s != TvFrameStyle.HandheldBrick,
+            LcdLight = MonoLight(o),
+            Backlit = o.HandheldBacklight && !NeverBacklit(s),
             Shell = s == TvFrameStyle.HandheldBrick ? HandheldShell.Indigo : o.HandheldShell,
             CloseUp = closeUp,
         };
@@ -141,6 +158,7 @@ public static partial class TvFrame
         {
             case TvFrameStyle.HandheldBrick: PaintBrick(p, h); break;
             case TvFrameStyle.HandheldPocket: PaintPocket(p, h); break;
+            case TvFrameStyle.HandheldTiny: PaintTiny(p, h); break;
             default: PaintWide(p, h); break;
         }
     }
@@ -671,6 +689,36 @@ public static partial class TvFrame
         RoundButton(p, "A button", "body", h.Right - u * 0.4f, cy - u * 0.14f, u * 0.088f, face, u);
         RoundButton(p, "B button", "body", h.Right - u * 0.62f, cy + u * 0.05f, u * 0.088f, face, u);
         AngledSlots(p, "body", h.Right - u * 0.5f, cy + u * 0.52f, 4, u * 0.16f, u * 0.03f, u * 0.062f, -1.0f); // the speaker
+        PaintLcd(p, h, LcdMargin(h));
+    }
+
+    // ================================================================== the tiny handheld
+    // A key-ring sized case, wider than tall, in the shell's plastic: the screen in a dark bezel at the top, a small round d-pad
+    // under its left end, two round buttons under its right end and a third, smaller one beside the bezel, a little power key
+    // on the top edge, a round speaker grille between the d-pad and the buttons. No markings.
+    static void PaintTiny(TvPainter p, Hand h)
+    {
+        float u = h.U;
+        Func<float, float, float> body = (x, y) => Box2(x, y, h.Bx, h.By, h.Bw, h.Bh, u * 0.3f, u * 0.34f);
+        PaintDesk(p, h, body);
+        p.Part("body", "view", h.Bx, h.By, h.Right, h.Bottom);
+        p.Fill(h.Bx - 1, h.By - 1, h.Right + 1, h.Bottom + 1, (x, y) =>
+        {
+            float d = body(x, y);
+            float cov = Cov(d);
+            if (cov <= 0) return Rgba.Clear;
+            return Shell(h, body, x, y, d, Insides(h, x, y, true), 101).WithA(cov);
+        });
+        float bl = h.Ox - u * 0.12f, br = h.Ox + h.Ow + u * 0.12f, bt = h.Oy - u * 0.1f, bb = h.Oy + h.Oh + u * 0.12f;
+        Bezel(p, h, bl, bt, br, bb, u * 0.06f, u * 0.1f, Rgba.Hex(0x1d1f22));
+
+        var dark = Rgba.Hex(0x26272c);
+        Pill(p, "power button", "body", h.Bx + u * 0.4f, h.By + u * 0.09f, u * 0.16f, u * 0.04f, 0, Rgba.Hex(0x4a4c53), u);
+        DPad(p, "body", h.Bx + u * 0.5f, bb + u * 0.27f, u * 0.14f, dark, u);
+        RoundButton(p, "A button", "body", h.Right - u * 0.38f, bb + u * 0.22f, u * 0.08f, dark.Add(0.03f), u);
+        RoundButton(p, "B button", "body", h.Right - u * 0.62f, bb + u * 0.34f, u * 0.08f, dark.Add(0.03f), u);
+        RoundButton(p, "C button", "body", h.Right - u * 0.2f, h.Oy + h.Oh * 0.85f, u * 0.055f, dark.Add(0.03f), u);
+        HoleCluster(p, "body", h.Bcx, bb + u * 0.3f, u * 0.1f, u * 0.04f); // the speaker
         PaintLcd(p, h, LcdMargin(h));
     }
 }

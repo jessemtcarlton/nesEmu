@@ -10,7 +10,7 @@ using GbaCore;
 /// </summary>
 static partial class GbaTest
 {
-    static int RunLibrary(string dir, string? dat, int sample, int seconds, string? outDir, byte[]? bios)
+    static int RunLibrary(string dir, string? dat, int sample, int seconds, string? outDir, byte[]? bios, string? json)
     {
         var names = new Dictionary<uint, string>();
         if (dat != null && File.Exists(dat))
@@ -30,6 +30,7 @@ static partial class GbaTest
         var picked = zips.Where((_, i) => i % step == 0).Take(sample).ToArray();
         if (outDir != null) Directory.CreateDirectory(outDir);
         var cats = new SortedDictionary<string, List<string>>(StringComparer.Ordinal);
+        var rows = new List<CompatJson.Entry>(); // --json: the documentation site's compat data
         int frames = (int)(seconds * Gba.FrameRateHz);
         var total = System.Diagnostics.Stopwatch.StartNew();
         long emulated = 0;
@@ -45,7 +46,7 @@ static partial class GbaTest
                         {
                             using var s = e.Open(); using var ms = new MemoryStream(); s.CopyTo(ms); rom = ms.ToArray(); break;
                         }
-                if (rom == null) { Add(cats, "unsupported", title + " (no .gba in the zip)"); continue; }
+                if (rom == null) { Add(cats, "unsupported", title + " (no .gba in the zip)"); rows.Add(new(title, "unsupported", "no .gba in the zip")); continue; }
                 uint crc = NesCore.Cartridge.Crc32Of(rom);
                 if (names.TryGetValue(crc, out var n)) title = n;
                 var g = new Gba { RtcStartTime = 1700000000 };
@@ -54,6 +55,7 @@ static partial class GbaTest
                 catch (Exception e) when (e is GbaUnsupportedCartException or InvalidDataException)
                 {
                     Add(cats, "unsupported", $"{title}: {e.Message}");
+                    rows.Add(new(title, "unsupported", e.Message));
                     continue;
                 }
                 if (g.Cart!.Notice != null) note = $" [{g.Cart.Notice}]";
@@ -84,8 +86,12 @@ static partial class GbaTest
                 note = $" ({e.GetType().Name}: {e.Message})";
             }
             Add(cats, cat, title + note);
+            rows.Add(new(title, cat, note.Trim()));
         }
         Console.WriteLine($"library: {picked.Length} of {zips.Length} games, {seconds} s each, {total.Elapsed.TotalSeconds:F0} s ({emulated / Math.Max(1, total.Elapsed.TotalSeconds):F0} frames/s)");
+        if (json != null)
+            CompatJson.Write(json, "gba", "Game Boy Advance", $"NesTest gbatest --part library, {seconds} s per game, scripted input", "NesTest gbatest --json",
+                picked.Length < zips.Length ? $"{picked.Length} of {zips.Length}" : null, rows);
         foreach (var (k, v) in cats)
         {
             Console.WriteLine($"  {k}: {v.Count}");

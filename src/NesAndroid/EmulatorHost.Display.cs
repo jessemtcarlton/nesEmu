@@ -143,7 +143,8 @@ public sealed unsafe partial class EmulatorHost
         c.Restore();
     }
 
-    /// <summary>The raw console picture as 0xAARRGGBB ints (for screenshots: 256x240 for the NES, 160x144 for the Game Boy),
+    /// <summary>The raw console picture as 0xAARRGGBB ints (for screenshots: 256x240 for the NES, 160x144 for the Game Boy, 384 or
+    /// 768 x 224 for the Virtual Boy),
     /// or null when nothing is loaded.</summary>
     public int[]? GrabFrame(out int w, out int h)
     {
@@ -151,6 +152,8 @@ public sealed unsafe partial class EmulatorHost
         {
             (w, h) = FrameSource;
             if (!_core.IsLoaded) return null;
+            if (w > Ppu.Width) // the Virtual Boy's wide picture: exact from its HD picture (EmulatorHost.System.cs)
+                return Array.ConvertAll(FrontFrame.FromWideHd(_hdTmp, w, h), v => (int)v);
             var px = new int[w * h];
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++)

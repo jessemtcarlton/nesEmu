@@ -10,6 +10,10 @@
   <Project Path="src/AtariCore/AtariCore.csproj" />
   <Project Path="src/M68kCore/M68kCore.csproj" />
   <Project Path="src/SmsCore/SmsCore.csproj" />
+  <Project Path="src/VbCore/VbCore.csproj" />
+  <Project Path="src/PmCore/PmCore.csproj" />
+  <Project Path="src/GwCore/GwCore.csproj" />
+  <Project Path="src/Sh2Core/Sh2Core.csproj" />
   <Project Path="src/MdCore/MdCore.csproj" />
   <Project Path="tools/NesTest/NesTest.csproj" />
 </Solution>

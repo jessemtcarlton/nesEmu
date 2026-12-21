@@ -91,6 +91,7 @@ public sealed unsafe partial class EmulatorHost
         catch { }
         _eglContext = null; _eglDisplay = null; _glPrograms.Clear();
         _texFrame = _texNtsc = _texOverlay = _vao = _texHd = _texFrameSrgb = 0;
+        CardboardForget(); // EmulatorHost.Stereo.cs
         GlTvForget();
         _ntscTexW = _ntscTexH = _ovTexW = _ovTexH = 0;
         _glOvFrame = _glOvInput = null;
@@ -270,39 +271,9 @@ public sealed unsafe partial class EmulatorHost
         if (!GlEnsure(h)) return false;
         try
         {
-            var o = Display;
             GLES30.GlBindVertexArray(_vao);
-            GLES20.GlViewport(0, 0, sw, sh);
-            GLES20.GlClearColor(0, 0, 0, 1);
-            GLES20.GlClear(GLES20.GlColorBufferBit);
-            GLES20.GlDisable(GLES20.GlBlend);
-            var d = DisplayGeometry.ComputeDestRect(o, sw, sh);
-            if (d.W > 0 && d.H > 0)
-            {
-                bool curved = o.Filter == FilterMode.Crt && o.CrtCurvature;
-                if (GlDrawHd(o, d, sh)) { } // HD pack picture (EmulatorHost.HdPack.cs)
-                else if (o.Filter == FilterMode.Ntsc && _ntscValid && _ntscBuf != null)
-                {
-                    GlUpload(_texNtsc, ref _ntscTexW, ref _ntscTexH, _ntscW, _ntscH, _ntscBuf);
-                    GlMarkAlert(o, _ntscW, _ntscH, o.CropLeft, o.CropTop, _ntscW / (double)o.CroppedWidth, _ntscH / (double)o.CroppedHeight); // EmulatorHost.Slowdown.cs
-                    ShaderSources.FilterParams(_glParams, o, _ntscW, _ntscH, 0, 0, _ntscW, _ntscH, d.W, d.H, false);
-                    GlDraw((int)FilterMode.Ntsc, _texNtsc, d.X, d.Y, d.W, d.H, sh);
-                }
-                else
-                {
-                    int fw = W, fh = H;
-                    bool srgb = o.Filter == FilterMode.Crt && _texFrameSrgb != 0; // CRT: the GPU decodes sRGB for the shader
-                    int tex = srgb ? _texFrameSrgb : _texFrame;
-                    GlUpload(tex, ref fw, ref fh, W, H, _pixBuf!);
-                    GlMarkAlert(o, W, H, 0, 0, 1, 1); // slowdown indicator (EmulatorHost.Slowdown.cs)
-                    int prog = srgb ? CrtSrgbProgram : o.Filter == FilterMode.Ntsc ? (int)FilterMode.SharpBilinear : (int)o.Filter;
-                    ShaderSources.FilterParams(_glParams, o, W, H, o.CropLeft, o.CropTop, o.CroppedWidth, o.CroppedHeight, d.W, d.H, curved);
-                    GlDraw(prog, tex, d.X, d.Y, d.W, d.H, sh);
-                }
-                GlDrawTvFrame(o, sw, sh); // TV set around the CRT picture (EmulatorHost.TvFrame.cs)
-                GlAlertOverTvFrame(o, sh); // slowdown indicator on the TV glass (EmulatorHost.Slowdown.cs)
-                GlDrawLuaOverlay(o, sw, sh, d, curved);
-            }
+            if (Cardboard is not { } cardboard || !GlDrawCardboard(cardboard, sw, sh)) // the Cardboard view (EmulatorHost.Stereo.cs)
+                GlDrawGame(sw, sh);
             _swapStart = Stopwatch.GetTimestamp();
             bool swapped = EGL14.EglSwapBuffers(_eglDisplay, _glSurface);
             _swapEnd = Stopwatch.GetTimestamp();
@@ -316,6 +287,43 @@ public sealed unsafe partial class EmulatorHost
             return true;
         }
         catch (Exception ex) { GlFail(ex.Message); return false; }
+    }
+
+    /// <summary>The game picture with its filter, TV frame and overlays (GlPresent's normal view).</summary>
+    void GlDrawGame(int sw, int sh)
+    {
+        var o = Display;
+        GLES20.GlViewport(0, 0, sw, sh);
+        GLES20.GlClearColor(0, 0, 0, 1);
+        GLES20.GlClear(GLES20.GlColorBufferBit);
+        GLES20.GlDisable(GLES20.GlBlend);
+        var d = DisplayGeometry.ComputeDestRect(o, sw, sh);
+        if (d.W > 0 && d.H > 0)
+        {
+            bool curved = o.Filter == FilterMode.Crt && o.CrtCurvature;
+            if (GlDrawHd(o, d, sh)) { } // HD pack picture (EmulatorHost.HdPack.cs)
+            else if (o.Filter == FilterMode.Ntsc && _ntscValid && _ntscBuf != null)
+            {
+                GlUpload(_texNtsc, ref _ntscTexW, ref _ntscTexH, _ntscW, _ntscH, _ntscBuf);
+                GlMarkAlert(o, _ntscW, _ntscH, o.CropLeft, o.CropTop, _ntscW / (double)o.CroppedWidth, _ntscH / (double)o.CroppedHeight); // EmulatorHost.Slowdown.cs
+                ShaderSources.FilterParams(_glParams, o, _ntscW, _ntscH, 0, 0, _ntscW, _ntscH, d.W, d.H, false);
+                GlDraw((int)FilterMode.Ntsc, _texNtsc, d.X, d.Y, d.W, d.H, sh);
+            }
+            else
+            {
+                int fw = W, fh = H;
+                bool srgb = o.Filter == FilterMode.Crt && _texFrameSrgb != 0; // CRT: the GPU decodes sRGB for the shader
+                int tex = srgb ? _texFrameSrgb : _texFrame;
+                GlUpload(tex, ref fw, ref fh, W, H, _pixBuf!);
+                GlMarkAlert(o, W, H, 0, 0, 1, 1); // slowdown indicator (EmulatorHost.Slowdown.cs)
+                int prog = srgb ? CrtSrgbProgram : o.Filter == FilterMode.Ntsc ? (int)FilterMode.SharpBilinear : (int)o.Filter;
+                ShaderSources.FilterParams(_glParams, o, W, H, o.CropLeft, o.CropTop, o.CroppedWidth, o.CroppedHeight, d.W, d.H, curved);
+                GlDraw(prog, tex, d.X, d.Y, d.W, d.H, sh);
+            }
+            GlDrawTvFrame(o, sw, sh); // TV set around the CRT picture (EmulatorHost.TvFrame.cs)
+            GlAlertOverTvFrame(o, sh); // slowdown indicator on the TV glass (EmulatorHost.Slowdown.cs)
+            GlDrawLuaOverlay(o, sw, sh, d, curved);
+        }
     }
 
     void GlDrawLuaOverlay(DisplayOptions o, int sw, int sh, IntRect d, bool curved)

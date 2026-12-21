@@ -1,0 +1,60 @@
+{
+  "id": "nes",
+  "order": 10,
+  "name": "NES / Famicom",
+  "maker": "Nintendo",
+  "status": "done",
+  "summary": "Cycle-exact 2A03: every CPU bus access is one cycle split around the PPU's dots on a 21.47 MHz master clock; dot-accurate PPU; full APU; over 200 mappers and five expansion sound chips.",
+  "core": "cores/nes.md",
+  "cleanroom": ["../cleanroom/SPEC.md", "../cleanroom/IMPLEMENTATION.md", "../cleanroom/FDSBIOS.md"],
+  "code": ["src/NesCore/Nes*.cs", "src/NesCore/Cpu*.cs", "src/NesCore/Ppu*.cs", "src/NesCore/Apu*.cs", "src/NesCore/Mapper*.cs", "src/NesCore/Mappers", "src/NesCore/Audio", "src/NesCore/Fds", "src/NesCore/Fds*.cs", "src/NesCore/Nsf", "src/NesCore/Cartridge*.cs", "src/NesCore/ConsoleRevision*.cs", "src/NesCore/VsSystem*.cs"],
+  "variants": [
+    { "name": "NES (NTSC)", "status": "done" },
+    { "name": "Famicom (4-player adapter, microphone, Family Trainer, Arkanoid)", "status": "done" },
+    { "name": "PAL NES", "status": "done" },
+    { "name": "Dendy (UMC famiclone timing)", "status": "done", "notes": "never chosen automatically, only suggested" },
+    { "name": "Famicom Disk System", "status": "done", "notes": "the $4023 sound gate is missing" },
+    { "name": "Vs. System", "status": "partial", "notes": "coins and DIP switches; no DIP database, no dual-system boards" },
+    { "name": "PlayChoice-10", "status": "partial", "notes": "the NES side only; no Z80 menu" },
+    { "name": "NSF / NSFe / NSF2 player", "status": "done", "notes": "every expansion chip except VT02" },
+    { "name": "Console chip revisions (7 CPU, 21 PPU options)", "status": "done" },
+    { "name": "Family BASIC keyboard and Data Recorder", "status": "in progress", "notes": "branch nintendo-odd" },
+    { "name": "Famicom 3D System", "status": "done", "notes": "the $4016 bit 1 shutter picks the eye; shown as anaglyph, one eye, side by side, cross-eye, in a VR headset or Cardboard" }
+  ],
+  "firmware": {
+    "summary": "None for cartridges; FDS built-in, original optional",
+    "builtIn": "Cartridges need none. Disk games run on BeamRacer's own FDS BIOS (src/NesCore/Fds/Bios/*.s), with no logo or licence-screen check.",
+    "original": "Optional disksys.rom (Auto / Built-in / Original only). Its identity travels with states, movies and netplay."
+  },
+  "tests": [
+    { "suite": "Machine-checkable test ROMs (blargg, kevtris and newer suites)", "command": "NesTest testsuite", "result": "375 / 375, no known failures", "passed": 375, "total": 375, "source": "README, docs/cleanroom/BASELINE.md" },
+    { "suite": "AccuracyCoin", "command": "NesTest accuracycoin", "result": "147 / 147", "passed": 147, "total": 147, "source": "docs/cleanroom/BASELINE.md" },
+    { "suite": "Scoreboard against MesenCE and the TASVideos table", "command": "NesTest scoreboard", "result": "386 pass, 0 fail, 130 manual", "source": "docs/accuracy/scoreboard.md" },
+    { "suite": "nestest log incl. cycle counts", "command": "NesTest nestest", "result": "8991 / 8991 lines", "passed": 8991, "total": 8991, "source": "README" },
+    { "suite": "Mapper unit checks", "command": "NesTest mappertest", "result": "1312 passed", "source": "docs/cleanroom/BASELINE.md" },
+    { "suite": "Differential run against MesenCE 2.2.1 (3000 frames)", "command": "NesTest diff", "result": "519 of 642 games identical", "source": "docs/accuracy/mesen-diff.md" },
+    { "suite": "Regression baselines", "command": "NesTest baseline check tools/NesTest/baselines/nes-set.json (testroms.json, library.json)", "result": "1392 + 290 + 300 entries", "source": "tools/NesTest/baselines" }
+  ],
+  "compat": ["nes"],
+  "improvements": [
+    { "title": "Sprite limit removal", "detail": "Up to 64 sprites a line are drawn while the overflow flag still behaves as with 8 (Ppu.RemoveSpriteLimit)." },
+    { "title": "Reduce slowdown", "detail": "Adaptive or fixed extra CPU time once a frame, with the PPU, APU and mapper held, so music, frame rate and raster effects are unchanged (Nes.Slowdown.cs)." },
+    { "title": "Run 50 Hz games at 60 Hz", "detail": "PAL and Dendy games at the NTSC frame rate with pitch-kept music (Pacing/HostRate.cs)." },
+    { "title": "Built-in FDS BIOS", "detail": "Disk games without the original BIOS or its licence check." },
+    { "title": "Selectable chip revisions", "detail": "Pick a CPU and PPU revision, with per-game suggestions for Vs. System, PlayChoice-10 and Dendy games." },
+    { "title": "HD packs", "detail": "Mesen-format HD packs: replacement tiles, backgrounds and music." },
+    { "title": "Famicom 3D System without the glasses", "detail": "A game that drives the 3D System's shutter (Famicom Grand Prix II: 3D Hot Rally, JJ, Highway Star, Falsion, Attack Animal Gakuen, Cosmic Epsilon) shows both eyes at once (anaglyph, side by side, cross-eye) instead of flickering, or in true 3-D in a VR headset (desktop) or a Cardboard viewer (Android); off by default, and only while the game alternates the eyes (Nes.Glasses.cs). Which of these games drive the shutter in 3-D mode is from the NESdev wiki's list (unverified against the games)." }
+  ],
+  "knownIssues": [
+    { "title": "Vs. System partial", "detail": "No DIP database, controller swap or dual-system boards.", "source": "src/NesCore/VsSystem.cs" },
+    { "title": "PlayChoice-10 partial", "detail": "INST-ROM and PROM parsed but unused; no Z80 side.", "source": "src/NesCore/Cartridge.Console.cs" },
+    { "title": "VRC7 approximations", "detail": "Not die-accurate; no rhythm mode; register-write delays and the $E000 reset ignored.", "source": "src/NesCore/Audio/Vrc7Audio.cs" },
+    { "title": "Expansion sound details", "detail": "5B noise/envelope rates unchecked on hardware; MMC5 PCM IRQ basic; no N163 multiplexing whine.", "source": "README" },
+    { "title": "FDS $4023 sound gate", "detail": "Bit 1 does not gate sound-register writes.", "source": "src/NesCore/Mappers/Fds.cs" },
+    { "title": "Datach and Battle Rush", "detail": "The Datach barcode reader and Battle Rush's second EEPROM are not emulated.", "source": "src/NesCore/Mappers/Misc.cs" },
+    { "title": "Unimplemented mappers", "detail": "101, 129, 169, 245, 249 (a few dumps remapped by CRC) and others; such games stop with a message.", "source": "src/NesCore/Cartridge.cs" },
+    { "title": "Power-on alignment", "detail": "The CPU/PPU alignment at power-on is fixed; it is random on hardware.", "source": "docs/cleanroom/SPEC.md" },
+    { "title": "Differences from MesenCE", "detail": "123 of 642 games differ from MesenCE over 3000 frames, a few unexplained.", "source": "docs/accuracy/mesen-diff.md" },
+    { "title": "2C05-05 ID", "detail": "The $2002 ID of the RC2C05-05 is undocumented and left as open bus.", "source": "src/NesCore/ConsoleRevision.cs" }
+  ]
+}

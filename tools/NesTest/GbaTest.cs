@@ -2,7 +2,7 @@ using System.Diagnostics;
 
 // gbatest [--root <dir containing testroms/>] [--only <text>] [--part cpu|roms|bios|state|save] [--max N] [--verbose]
 //         [--bios <user gba_bios.bin>]  (also runs the test ROMs and an A/B comparison of the BIOS functions on it)
-// gbatest --part library --dir <folder of .zip ROMs> [--dat <No-Intro .dat>] [--sample 300] [--seconds 30] [--out <png dir>]
+// gbatest --part library --dir <folder of .zip ROMs> [--dat <No-Intro .dat>] [--sample 300] [--seconds 30] [--out <png dir>] [--json <compat data file>]
 //   smoke test over a ROM library (not part of the default run)
 //   Game Boy Advance core: SingleStepTests for the ARM7TDMI, then test ROMs, the built-in BIOS's functions, save types,
 //   save states and determinism.
@@ -11,7 +11,7 @@ static partial class GbaTest
     public static int Run(string[] a)
     {
         string root = "testroms";
-        string? only = null, part = null, bios = null, libDir = null, dat = null, outDir = null;
+        string? only = null, part = null, bios = null, libDir = null, dat = null, outDir = null, json = null;
         int sample = 300, seconds = 30;
         bool verbose = false;
         int max = int.MaxValue;
@@ -26,6 +26,7 @@ static partial class GbaTest
             else if (a[i] == "--dir") libDir = a[++i];
             else if (a[i] == "--dat") dat = a[++i];
             else if (a[i] == "--out") outDir = a[++i];
+            else if (a[i] == "--json") json = a[++i];
             else if (a[i] == "--sample") sample = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--seconds") seconds = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
         }
@@ -35,7 +36,7 @@ static partial class GbaTest
         if (part == "library")
         {
             if (libDir == null) { Console.WriteLine("gbatest --part library needs --dir <folder of zipped ROMs>"); return 1; }
-            return RunLibrary(libDir, dat, sample, seconds, outDir, bios == null ? null : File.ReadAllBytes(bios));
+            return RunLibrary(libDir, dat, sample, seconds, outDir, bios == null ? null : File.ReadAllBytes(bios), json);
         }
         if (part is null or "cpu")
         {
