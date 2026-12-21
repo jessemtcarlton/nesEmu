@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Atari consoles (2600, 7800, 5200, the 8-bit computers, Lynx) as platforms built into both apps through the platform
+       registry (docs/PLUGINS.md, "From source instead of a DLL"). Written clean-room from public documents
+       (docs/cleanroom/ATARI.md). References the SDK for the platform contract, Mos6502Core for the CPUs and NesCore for the
+       save-state walker. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Optimize>true</Optimize>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <IsTrimmable>true</IsTrimmable>
+    <RootNamespace>AtariCore</RootNamespace>
+    <Product>BeamRacer Atari consoles</Product>
+    <Company>BeamRacer contributors</Company>
+    <Version>1.0.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\BeamRacer.Sdk\BeamRacer.Sdk.csproj" />
+    <ProjectReference Include="..\NesCore\NesCore.csproj" />
+    <ProjectReference Include="..\Mos6502Core\Mos6502Core.csproj" />
+  </ItemGroup>
+</Project>

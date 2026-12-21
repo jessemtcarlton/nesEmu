@@ -32,6 +32,17 @@ public partial class MainActivity
 
     void BuildConsoleRows()
     {
+        // the running platform's own commands (the Atari consoles' switches: difficulty, TV type)
+        if (_host.RunningPlatform is { Commands.Count: > 0 } platform)
+        {
+            Section(platform.Name);
+            foreach (var command in platform.Commands)
+                Row(PanelButton(command.Label, () =>
+                {
+                    if (_host.RunPluginCommand(command) is { } why) Toast.MakeText(this, why, ToastLength.Short)!.Show();
+                    else Toast.MakeText(this, command.Label + ": done", ToastLength.Short)!.Show();
+                }));
+        }
         Section("Super NES");
         Choice("Video standard", new[] { "Auto", "NTSC (60 Hz)", "PAL (50 Hz)" },
             () => _host.SnesRegionSetting switch { false => 1, true => 2, _ => 0 }, SetSnesRegion, () => !_host.NetplayActive);

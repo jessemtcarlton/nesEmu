@@ -15,7 +15,7 @@ public static class GameContent
     public static int PrefixLength(ReadOnlySpan<byte> raw, ConsoleSystem system)
     {
         if (system == ConsoleSystem.SuperNes) return (raw.Length & 0x3FF) == 0x200 ? 0x200 : 0;
-        if (Platforms.Find(system)?.Info is { } plugin) return Math.Min(plugin.ContentHeaderBytes, raw.Length); // a plugin platform's dump header
+        if (Platforms.Find(system) is { Info: not null } plugin) return Platforms.ContentHeaderLength(plugin, raw); // a plugin platform's dump header
         if (system != ConsoleSystem.Nes || raw.Length < 16) return 0;
         if (raw[0] == 'N' && raw[1] == 'E' && raw[2] == 'S' && raw[3] == 0x1A)
         {

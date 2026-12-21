@@ -7,6 +7,7 @@
   <Project Path="src/SnesCore/SnesCore.csproj" />
   <Project Path="src/Z80Core/Z80Core.csproj" />
   <Project Path="src/Mos6502Core/Mos6502Core.csproj" />
+  <Project Path="src/AtariCore/AtariCore.csproj" />
   <Project Path="src/M68kCore/M68kCore.csproj" />
   <Project Path="src/SmsCore/SmsCore.csproj" />
   <Project Path="src/MdCore/MdCore.csproj" />

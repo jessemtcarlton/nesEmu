@@ -240,6 +240,33 @@ public static class Platforms
         catch (Exception e) when (e is not OutOfMemoryException) { throw new ArgumentException("The platform failed while describing itself: " + e.Message, e); }
     }
 
+    /// <summary>The length of a file's dump header (0 when it has none).</summary>
+    public delegate int HeaderRule(ReadOnlySpan<byte> file);
+
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, HeaderRule> HeaderRules = new(StringComparer.Ordinal);
+
+    /// <summary>For a platform built into the app from source whose files have a dump header only sometimes (the 7800's .a78, the
+    /// Lynx's .lnx): <paramref name="rule"/> gives the header's length in a given file (0 when it has none), in place of the fixed
+    /// <see cref="PlatformInfo.ContentHeaderBytes"/>. Not part of the plugin SDK.</summary>
+    public static void SetContentHeaderRule(string id, HeaderRule rule)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        HeaderRules[id] = rule ?? throw new ArgumentNullException(nameof(rule));
+    }
+
+    /// <summary>The dump header's length in <paramref name="raw"/>, a file of plugin platform <paramref name="entry"/>.</summary>
+    public static int ContentHeaderLength(PlatformEntry entry, ReadOnlySpan<byte> raw)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        int max = entry.Info?.ContentHeaderBytes ?? 0;
+        if (HeaderRules.TryGetValue(entry.Id, out var rule))
+        {
+            try { return Math.Clamp(rule(raw), 0, Math.Min(max, raw.Length)); }
+            catch (Exception e) when (e is not OutOfMemoryException) { return 0; }
+        }
+        return Math.Min(max, raw.Length);
+    }
+
     /// <summary>Removes every plugin platform (tests).</summary>
     public static void ResetPlugins()
     {

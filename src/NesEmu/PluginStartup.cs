@@ -11,6 +11,9 @@ static class PluginStartup
     /// <summary>Loads the plugins beside the exe and in its plugins\ folder.</summary>
     public static void Load(Settings settings, bool testRun, bool approveAll)
     {
+        // the platforms built into the app first (no trust question: they are the app), so their ids keep the first plugin values
+        foreach (var line in PluginLoader.RegisterBuiltIn(typeof(PluginStartup).Assembly, Settings.DataFolder))
+            System.Diagnostics.Trace.WriteLine("plugin " + line);
         bool asked = false;
         PluginLoader.LoadAll(AppContext.BaseDirectory, settings.Plugins, rec =>
         {

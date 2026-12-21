@@ -231,7 +231,7 @@ public sealed class AchievementSession : IDisposable
             ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor or ConsoleSystem.GameBoyAdvance
                 or ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear or ConsoleSystem.MegaDrive => rc_hash_buffer(romFile),
             ConsoleSystem.SuperNes => rc_hash_buffer(romFile.Length % 8192 == 512 ? romFile.AsSpan(512) : romFile),
-            _ when Platforms.Find(system)?.Info is { } p => rc_hash_buffer(romFile.AsSpan(Math.Min(p.ContentHeaderBytes, romFile.Length))), // a plugin platform: rcheevos' whole-file hash
+            _ when Platforms.Find(system) is { Info: not null } p => rc_hash_buffer(romFile.AsSpan(Platforms.ContentHeaderLength(p, romFile))), // a plugin platform: rcheevos' whole-file hash (less a dump header)
             _ => rc_hash_nes(romFile),
         };
     }

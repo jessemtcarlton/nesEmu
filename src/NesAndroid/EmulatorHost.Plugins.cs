@@ -103,6 +103,28 @@ public sealed unsafe partial class EmulatorHost
         return m;
     }
 
+    /// <summary>The platform of the running plugin game (its commands: the Atari consoles' switches), or null.</summary>
+    public PlatformEntry? RunningPlatform => _core is PluginConsoleCore { IsLoaded: true } pc ? pc.Platform : null;
+
+    /// <summary>Runs one of the running plugin platform's commands. Returns why it was refused, or null.</summary>
+    public string? RunPluginCommand(PlatformCommand command)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        if (command.ChangesEmulation)
+        {
+            if (Netplay != null) return command.Label + " is not available during netplay";
+            if (Movies.Active) return command.Label + " is not available while a movie records or plays";
+            if (HardcoreBlocks(command.Label)) return command.Label + " is disabled in RetroAchievements hardcore mode";
+        }
+        lock (EmuLock)
+        {
+            if (_core is not PluginConsoleCore pc || !pc.IsLoaded) return "No game of this platform is running";
+            try { pc.Run(command); }
+            catch (PluginFaultException e) { return e.Message; }
+        }
+        return null;
+    }
+
     /// <summary>The running plugin failed: its game stops with a message; the app carries on.</summary>
     void StopFaultedPlugin(string message)
     {
