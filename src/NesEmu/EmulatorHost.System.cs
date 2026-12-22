@@ -296,6 +296,7 @@ public sealed partial class EmulatorHost
     void LoadCartridgeGame(ConsoleSystem system, string path, string? patchPath)
     {
         if (RomFiles.IsCommodore(system)) { InstallCbm(system, path, patchPath); return; } // programs, disks, tapes: EmulatorHost.Commodore.cs
+        if (RomFiles.IsMsx(system)) { InstallMsx(system, path, patchPath); return; } // cartridges, tapes, disks: EmulatorHost.Msx.cs
         var file = RomImage.Read(File.ReadAllBytes(path), path, RomFiles.Extensions(system), patchPath == null ? null : File.ReadAllBytes(patchPath),
             patchPath == null ? null : Path.GetFileName(patchPath), system == ConsoleSystem.SuperNes);
         switch (system)
@@ -330,7 +331,9 @@ public sealed partial class EmulatorHost
                 break;
             case ConsoleSystem.Vic20:
             case ConsoleSystem.Commodore64:
-                break; // read above (EmulatorHost.Commodore.cs)
+            case ConsoleSystem.Msx:
+            case ConsoleSystem.Msx2:
+                break; // read above (EmulatorHost.Commodore.cs, EmulatorHost.Msx.cs)
             default:
                 var model = GbModelSetting;
                 InstallGameBoy(file.Image, model, GbBootRomFor(model, GbCartridgeHeader.Parse(file.Image).SupportsCgb), path, patchPath, null, file.PatchStatus);

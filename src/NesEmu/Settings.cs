@@ -159,6 +159,17 @@ public sealed class Settings
     /// user's ROM sets (a zip or folder per machine, and the 1541's), the C64's SID (6581 / 8580), the VIC-20's memory (auto, none,
     /// 3k, 8k, 16k, 24k, 32k), the border (0 normal, 1 full, 2 none) and the C64's joystick port.</summary>
     public string CbmVideo { get; set; } = "auto";
+    /// <summary>MSX (Emulation &gt; MSX): the machine (auto / msx1 / msx2), region (auto / japan / europe / usa), video (auto / 60 /
+    /// 50), BIOS (auto / builtin / original), the user's ROM files (main, SUB-ROM, disk), the FM unit and a mouse in port 1.</summary>
+    public string MsxMachine { get; set; } = "auto";
+    public string MsxRegion { get; set; } = "auto";
+    public string MsxVideo { get; set; } = "auto";
+    public string MsxFirmware { get; set; } = "auto";
+    public string MsxMainRom { get; set; } = "";
+    public string MsxSubRom { get; set; } = "";
+    public string MsxDiskRom { get; set; } = "";
+    public bool MsxFm { get; set; } = true;
+    public bool MsxMouse { get; set; }
     public string CbmFirmware { get; set; } = "auto";
     public string CbmVic20Roms { get; set; } = "";
     public string CbmC64Roms { get; set; } = "";

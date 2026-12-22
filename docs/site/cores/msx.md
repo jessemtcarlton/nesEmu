@@ -1,0 +1,83 @@
+# MSX and MSX2 core
+
+`src/MsxCore` runs the MSX (MSX1) and the MSX2 as one machine class, `MsxCore.Msx` (`Msx*.cs`), built for the generation chosen
+(`MsxModel`). The CPU is BeamRacer's Z80 (`src/Z80Core`), the MSX1's video chip the TMS9918A of the Sega core (`SmsVdp` in its
+SG-1000 mode) and the FM unit the Sega core's YM2413. Everything was written from public documents only; the sources are listed in
+[`docs/cleanroom/MSX.md`](../../cleanroom/MSX.md). Compatibility: [`../compat/msx.md`](../compat/msx.md) and
+[`../compat/msx2.md`](../compat/msx2.md). General method: [`../how-we-build-cores.md`](../how-we-build-cores.md).
+
+## At a glance
+
+| Part | Class | Notes |
+|---|---|---|
+| CPU | `Z80Core.Z80` | 3.579545 MHz with the MSX's one wait state on each M1 cycle (`Z80.M1Wait`, off for the other machines) |
+| Video (MSX1) | `TmsVdp` over `SmsCore.SmsVdp` | TMS9918A: SCREEN 0-3, sprites, 16 KB |
+| Video (MSX2) | `V9938` (`V9938*.cs`) | 128 KB VRAM; TEXT 1 / 2, MULTICOLOR, GRAPHIC 1-7; sprite mode 1 and 2; palette; line interrupt; the command engine in CPU time; interlace; 512-dot modes |
+| Sound | `Ay8910`, `Scc`, `SmsCore.Ym2413` | the PSG (with the joystick ports and the keyboard layout bit on its I/O ports), Konami's SCC on SCC cartridges, the FM unit (MSX-MUSIC) |
+| I/O | `Msx.cs` | the PPI's slot select, keyboard row and cassette bits; the clock chip (`Rp5c01`, MSX2); the memory mapper ports FCh-FFh |
+| Memory | `MsxSlotDevice.cs` | primary slots and subslots (FFFFh); MSX1: 64 KB RAM in slot 3; MSX2: a 256 KB memory mapper in slot 3-2 |
+| Cartridges | `MsxCartridge.cs` | plain (8-64 KB), ASCII 8 KB, ASCII 16 KB (both also with battery RAM), Konami, Konami SCC, R-Type |
+| Tape | `MsxCassette.cs` | `.cas` blocks through the BIOS's tape entries |
+| Disk | `MsxDiskInterface.cs`, `MsxDos.cs` | a WD2793 interface at 7FF8h-7FFFh with a disk ROM, `.dsk` images through the shared media layer |
+| Firmware | `MsxBios*.cs`, `MsxFirmwareRom.cs`, `MsxFont.cs` | BeamRacer's own BIOS, MSX2 SUB-ROM, disk ROM and DOS; the user's originals optional |
+
+## Timing
+
+The machine runs in lines of 228 CPU cycles, 262 lines at 60 Hz or 313 at 50 Hz. At the start of each line the video chip draws
+it and updates its interrupt flags; the PSG, SCC and FM unit catch up to the CPU when it touches them and at the end of each line.
+The V9938's line interrupt fires when the line (plus R23) equals R19, partway through the line (an estimate, unverified). The
+command engine runs in the CPU's time: each byte or dot costs the CPU cycles that Grauw's published measurements of HMMV, HMMM,
+YMMM, LMMV and LMMM imply (sprites on, off, screen off); LINE, SRCH, PSET and POINT are estimates. CE in S2 stays set until the
+command's last unit has been paid for, so games that poll it wait as long as on the hardware (to the precision of the
+measurements).
+
+## Picture
+
+MSX1 frames are 256 x 192. MSX2 frames are 256 x 192 or 212, or 512 wide when any line of the frame is in a 512-dot mode
+(TEXT 2, GRAPHIC 5, GRAPHIC 6): the 256-dot lines are then doubled, as the PC Engine core makes mixed-width frames. With
+interlace and alternate pages the two fields are woven to 424 lines. The apps show these through the same wide-picture path as
+the Mega Drive and the PC Engine.
+
+## Cartridges and mapper detection
+
+A cartridge of 32 KB or less is plain, placed by its "AB" header (4000h, 8000h for page-2 cartridges, or 0000h for 48 / 64 KB
+images). A larger one is a MegaROM: the loader counts the program's stores to each board's bank registers (`LD (nnnn),A`, and
+`LD HL / DE / BC,nnnn` followed by a store through that pair) and picks the board with the most. When the evidence is thin
+(fewer than 8 stores, or less than twice the runner-up's), the cartridge starts as that guess and the program's first bank
+write that only one board has (5000h / 9000h / B000h: Konami SCC; 6800h / 7800h: ASCII 8 KB; exactly 8000h / A000h: Konami;
+77FFh: ASCII 16 KB) decides; the bank writes made so far are replayed under the board chosen. The decision is part of the
+save state. Battery RAM is given to the ASCII games known to have it (by title); R-Type's board by its title.
+
+## Firmware
+
+The built-in BIOS is a ROM image holding the documented jump table, the system work area set up as the documents describe it, a
+real Z80 interrupt handler at 0038h (H.KEYI, the VDP status, H.TIMI, the key scan into the key buffer, JIFFY), and small stubs
+whose addresses the machine traps: before each CPU step, an address that is a trap in a firmware ROM the CPU sees runs a C#
+routine (`MsxBios*.cs`). Inter-slot calls (RDSLT, WRSLT, CALSLT, ENASLT, CALLF) switch the slots as documented, including
+page 0. After the cartridges' INIT routines, the BIOS shows its own start screen; there is no BASIC interpreter. A tape's
+machine-code file is loaded and run; a disk boots from its boot sector, or BeamRacer DOS (MSX-DOS 1 system calls) starts the
+`.COM` program its AUTOEXEC.BAT names. The MSX2 SUB-ROM implements the calls games use (screen modes, palette, clock, VDP
+command helpers). The user's original ROMs run instead when chosen; their CRC is the firmware identity in states and netplay.
+
+## Input
+
+Two joystick ports read through the PSG (two triggers each); the MSX2 can have a mouse in port 1 (the nibble protocol through
+the select pin). The keyboard is the 11-row matrix on the PPI, declared to the shared keyboard layer (`MsxKeyboard.cs`), in
+Japanese (JIS) or international layout by the region, travelling in bytes 12-22 of the 32-byte input frame. The pad's Select
+and Start press SPACE and RETURN; player 1's d-pad also presses the cursor keys.
+
+## States, netplay, achievements
+
+States are BeamRacer's reflection snapshots (magic `MSXB`); the machine's region and FM unit are part of the state, so a netplay
+joiner takes the host's. Netplay protocol 26 adds the MSX (23, 24 and 25 are taken by other branches). RetroAchievements: console
+id 29, the whole file's MD5 (the public docs say so for disks; cartridges likewise, unverified), and a 64 KB memory map of the
+RAM as the CPU sees it with RAM selected in every page (the MSX2's mapper segments as currently set; unverified against
+RetroAchievements' own map).
+
+## Tests
+
+`NesTest msxtest` boots a test cartridge (built in the test) on both machines, types on the keyboard, reads the joystick, saves
+and restores states, and unit-tests the PSG, the mappers (including detection), the memory mapper, the V9938's ports, interrupts,
+commands (results and timing) and sprites, and the tape loader. `NesTest coretest` runs the core contract checks (determinism,
+rewind, run-ahead, rollback netplay, movies, RAM search, achievements map) on both machines. `NesTest msxshot <file> <png>` runs
+a game and saves its picture. The desktop selftest runs the test cartridge through the main window.

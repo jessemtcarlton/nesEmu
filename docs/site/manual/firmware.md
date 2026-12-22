@@ -19,6 +19,7 @@ for the project from public documentation. You can still give it the console's o
 | 32X | three boot ROMs | optional: built-in boot programs are included | `32X_G_BIOS.BIN` (68000 vectors, 256 bytes), `32X_M_BIOS.BIN` (master SH-2), `32X_S_BIOS.BIN` (slave SH-2) |
 | VIC-20 | KERNAL, BASIC and character ROM | optional: BeamRacer's own KERNAL, BASIC and font are included | a zip or folder of the three ROMs (8 KB KERNAL, 8 KB BASIC, 4 KB characters); a 1541 drive ROM (16 KB) for the true drive |
 | Commodore 64 | KERNAL, BASIC and character ROM | optional, as above | a zip or folder of the three ROMs (8 KB each, 4 KB characters); a 1541 drive ROM (16 KB) |
+| MSX, MSX2 | main ROM (BIOS and BASIC), MSX2 SUB-ROM, disk ROM | optional: BeamRacer's own BIOS, SUB-ROM, disk ROM and DOS are included (no BASIC) | the 32 KB main ROM; for the MSX2 the 16 KB SUB-ROM; a 16 KB disk ROM for the WD2793 interface |
 | Plugin platforms | as the plugin declares | depends on the plugin: some have a built-in replacement, some need the file | the plugin's file name |
 
 ## The three-way BIOS setting
@@ -46,6 +47,14 @@ BeamRacer's own Commodore firmware loads and runs cartridges, programs (`.prg`),
 fast loader need the original KERNAL and a 1541 drive ROM: with the drive ROM set, drive 8 is a true 1541 with its own 6502;
 without it, a faster virtual drive that answers the documented DOS commands. The original ROMs' identity travels with states
 and netplay.
+
+- MSX and MSX2: desktop **Emulation > MSX / MSX2 > BIOS**; Android ☰ > **MSX / MSX2** > **BIOS** and the three **Import ...**
+  buttons.
+
+BeamRacer's own MSX BIOS starts cartridges, machine-code tapes (`.cas`: what `BLOAD"CAS:",R` loads) and disks (a disk's own
+boot program, or BeamRacer DOS running the `.COM` program named in `AUTOEXEC.BAT` or the disk's only `.COM`). There is no BASIC
+interpreter: a BASIC game (on tape or disk) needs your original ROMs, and when nothing takes over the BIOS shows its own start
+screen saying so. The MSX2 SUB-ROM is BeamRacer's own too (the screen modes, palette, clock and graphics calls games use).
 
 A change restarts a running GBA or 32X game; the FDS choice applies from the next disk game loaded.
 

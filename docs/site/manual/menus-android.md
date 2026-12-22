@@ -126,6 +126,12 @@ lens profile: scan its QR code, or type its numbers). See [VR and Cardboard](vr.
 None, 3 KB, 8 KB, 16 KB, 24 KB, 32 KB), **Border** (Normal, Full, None), **C64 joystick in port 1**. All but the joystick port
 restart a running game; none can change during netplay.
 
+## MSX / MSX2
+
+**Machine** (Auto, MSX, MSX2), **Region (keyboard)** (Auto, Japan, Europe, USA), **Video** (Auto, 60 Hz, 50 Hz), **BIOS** (Auto,
+Built-in, Original ROMs), **Import MSX main ROM (32 KB)...**, **Import MSX2 SUB-ROM (16 KB)...**, **Import disk ROM (16 KB)...**,
+**FM unit (MSX-MUSIC)**, **Mouse in port 1 (MSX2)**. All restart a running MSX game; the choices cannot change during netplay.
+
 ## Keyboard & media
 
 Shown while a computer runs: **On-screen keyboard**, **Keyboard opacity**, **Paste text**, **Stop typing** (see

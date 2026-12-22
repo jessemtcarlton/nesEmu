@@ -213,6 +213,19 @@ Each change power-cycles a running game. The SuperGrafx uses these settings too.
 
 Every item except the joystick port power-cycles a running game.
 
+### Emulation > MSX / MSX2
+
+- **Machine**: Auto (MSX2 for games in an MSX2 folder or named `.mx2`, else MSX), MSX, MSX2 (an MSX2 also runs MSX games).
+- **Region**: Auto (by the file name: Japan unless it names Europe or the USA), Japan (JIS keyboard, yen sign), Europe, USA
+  (international keyboard). It sets the keyboard layout the game reads and, with Video on Auto, 50 Hz for Europe.
+- **Video**: Auto (by the region), 60 Hz, 50 Hz.
+- **BIOS**: Automatic (the originals if set, else built-in), Built-in (BeamRacer's own), Original ROMs only; **Set main ROM
+  (32 KB)...**, **Set MSX2 SUB-ROM (16 KB)...**, **Set disk ROM (16 KB)...**, **Forget the original ROMs**. See [Firmware](firmware.md).
+- **FM unit (MSX-MUSIC)**: the YM2413 sound cartridge (on by default).
+- **Mouse in port 1 (MSX2)**: a mouse instead of joystick 1, moved by the PC mouse while the keyboard is captured.
+
+Every item power-cycles a running MSX game.
+
 ### Emulation > Platforms
 
 Hidden when no plugin platform is loaded. One **<platform> settings...** item per plugin platform (a settings window
@@ -221,7 +234,7 @@ shortcuts always need Ctrl, Alt or Shift).
 
 ## Media (computers)
 
-Shown while a VIC-20 or C64 game runs. One submenu per drive (the datasette, disk drive 8, the cartridge port): the images of
+Shown while a VIC-20, C64 or MSX game runs. One submenu per drive (the datasette, disk drive 8 or the MSX's drive A, the cartridge port): the images of
 the game's set (pick one to insert it), **Next disk**, the sides of a two-sided disk, **Eject**, **Write protect** and **Revert
 disk to the original...**. Disk writes go to a copy kept with the game's saves, never into your image; Revert throws that copy
 away. In netplay only the host changes disks; during a movie the changes come from the movie. **Next disk** is also the Switch

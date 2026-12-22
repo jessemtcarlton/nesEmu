@@ -1,6 +1,6 @@
 # Removable media
 
-Disks, tapes, CDs and hard disks of the home computers (Commodore VIC-20 / 64 1541 drive and Datasette, Atari 8-bit SIO drives
+Disks, tapes, CDs and hard disks of the home computers (Commodore VIC-20 / 64 1541 drive and Datasette, the MSX's disk drive and cassette, Atari 8-bit SIO drives
 and cassette, later the Atari ST and FM Towns) go through one small layer in `src/NesCore/Media`, instead of each core growing
 its own. The drive itself (a 1541 with its 6502 and GCR head, an SIO drive, a cassette deck's signal) stays in the core: the layer
 only says which medium is in which slot, keeps the machine's writes away from the user's files, and makes media changes replay.
