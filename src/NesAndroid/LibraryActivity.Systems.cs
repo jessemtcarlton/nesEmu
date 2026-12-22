@@ -52,7 +52,7 @@ public partial class LibraryActivity
     {
         BuildSystemTiles(SystemTiles(), true);
         _systemsView.Visibility = ViewStates.Visible;
-        _list.Visibility = ViewStates.Gone;
+        _shelf.Visibility = ViewStates.Gone;
         _firmwareView.Visibility = ViewStates.Gone;
         _empty.Visibility = ViewStates.Gone;
     }
@@ -62,7 +62,7 @@ public partial class LibraryActivity
     {
         if (_systemsView.Visibility != ViewStates.Visible) return false;
         _systemsView.Visibility = ViewStates.Gone;
-        _list.Visibility = ViewStates.Visible;
+        _shelf.Visibility = ViewStates.Visible;
         Rebuild();
         _list.RequestFocus();
         return true;
@@ -131,6 +131,10 @@ public partial class LibraryActivity
     {
         if (e is { KeyCode: Keycode.Back, Action: KeyEventActions.Up } && _systemsView.Visibility == ViewStates.Visible) { HideSystems(); return true; }
         if (e is { KeyCode: Keycode.Back, Action: KeyEventActions.Down } && _systemsView.Visibility == ViewStates.Visible) return true;
+        // a pad's Y or the Menu key on a game: its details (as a long press)
+        if (e is { KeyCode: Keycode.ButtonY or Keycode.Menu, Action: KeyEventActions.Up } && _list.HasFocus && _list.SelectedItemPosition is int pos
+            && pos >= 0 && pos < _rows.Count && _rows[pos].Entry != null) { OnLong(_rows[pos]); return true; }
+        if (e is { KeyCode: Keycode.ButtonY or Keycode.Menu, Action: KeyEventActions.Down } && _list.HasFocus) return true;
         return base.DispatchKeyEvent(e);
     }
 }

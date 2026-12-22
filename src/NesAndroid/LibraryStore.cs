@@ -18,6 +18,8 @@ public sealed class LibEntry
     public PatchRecord? Patch;
     /// <summary>Patched game whose ROM or patch cannot be read: the reason (shown greyed).</summary>
     public string? Problem;
+    /// <summary>A recent game: the system it ran as (the library's system filter, when no scan or index knows the file).</summary>
+    public NesCore.Systems.ConsoleSystem? RanAs;
     public string Title => Patch?.Name ?? Rom?.Title ?? System.IO.Path.GetFileNameWithoutExtension(Name);
     public string FavKey => Key ?? Uri;
 }
@@ -55,7 +57,7 @@ public static class LibraryStore
         return (recent, folders);
     }
 
-    /// <summary>Recent ROMs (R lines: uri, name, last played, key), folders (F) and favourite keys (V).</summary>
+    /// <summary>Recent ROMs (R lines: uri, name, last played, key, system it ran as), folders (F) and favourite keys (V).</summary>
     public static (List<LibEntry> recent, List<(string uri, string name)> folders, HashSet<string> favourites) LoadAll(Context c)
     {
         var recent = new List<LibEntry>();
@@ -70,7 +72,8 @@ public static class LibraryStore
                     foreach (var line in File.ReadAllLines(p))
                     {
                         var f = line.Split('\t');
-                        if (f.Length >= 4 && f[0] == "R") recent.Add(new LibEntry { Uri = f[1], Name = f[2], LastPlayed = long.TryParse(f[3], out var t) ? t : 0, Key = f.Length >= 5 && f[4].Length > 0 ? f[4] : null });
+                        if (f.Length >= 4 && f[0] == "R") recent.Add(new LibEntry { Uri = f[1], Name = f[2], LastPlayed = long.TryParse(f[3], out var t) ? t : 0, Key = f.Length >= 5 && f[4].Length > 0 ? f[4] : null,
+                                                             RanAs = f.Length >= 6 && Enum.TryParse<NesCore.Systems.ConsoleSystem>(f[5], out var sys) ? sys : null });
                         else if (f.Length >= 3 && f[0] == "F") folders.Add((f[1], f[2]));
                         else if (f.Length >= 2 && f[0] == "V") favs.Add(f[1]);
                     }
@@ -86,7 +89,7 @@ public static class LibraryStore
         {
             favourites ??= LoadAll(c).favourites;
             var lines = new List<string>();
-            foreach (var r in recent) lines.Add($"R\t{Clean(r.Uri)}\t{Clean(r.Name)}\t{r.LastPlayed}\t{Clean(r.Key ?? "")}");
+            foreach (var r in recent) lines.Add($"R\t{Clean(r.Uri)}\t{Clean(r.Name)}\t{r.LastPlayed}\t{Clean(r.Key ?? "")}\t{r.RanAs}");
             foreach (var f in folders) lines.Add($"F\t{Clean(f.uri)}\t{Clean(f.name)}");
             foreach (var v in favourites) lines.Add($"V\t{Clean(v)}");
             File.WriteAllLines(PathFor(c), lines);
@@ -107,15 +110,47 @@ public static class LibraryStore
         }
     }
 
+    const string StatsFile = "play_stats.txt";
+
+    /// <summary>How often and when each game was played (NesCore.Library.PlayStats: the library's Recent and Most played orders).</summary>
+    public static NesCore.Library.PlayStats LoadStats(Context c)
+    {
+        lock (Gate)
+        {
+            try
+            {
+                var p = System.IO.Path.Combine(c.FilesDir!.AbsolutePath, StatsFile);
+                return NesCore.Library.PlayStats.Parse(File.Exists(p) ? File.ReadAllText(p) : null);
+            }
+            catch (IOException) { return new NesCore.Library.PlayStats(); }
+        }
+    }
+
+    /// <summary>Counts a play under the game's uri and, when known, its CRC key: a scanned game is looked up by its uri
+    /// (<see cref="LibEntry.FavKey"/>), an indexed one or a game opened another way by its key.</summary>
+    static void CountPlay(Context c, string uri, string? key, long now)
+    {
+        try
+        {
+            var stats = LoadStats(c);
+            stats.Played(uri, now);
+            if (key != null && key != uri) stats.Played(key, now);
+            File.WriteAllText(System.IO.Path.Combine(c.FilesDir!.AbsolutePath, StatsFile), stats.Serialize());
+        }
+        catch (IOException) { } // a count is not worth an error
+    }
+
     /// <summary>Records that a ROM was just loaded (moves it to the top). <paramref name="key"/>: RomIndex.KeyForRom of the image, so the
     /// play shows up on the matching index entry even when the ROM was opened another way.</summary>
-    public static void Touch(Context c, string uri, string name, string? key = null)
+    public static void Touch(Context c, string uri, string name, string? key = null, NesCore.Systems.ConsoleSystem? system = null)
     {
         lock (Gate)
         {
             var (recent, folders) = Load(c);
             recent.RemoveAll(e => e.Uri == uri || (key != null && e.Key == key));
-            recent.Insert(0, new LibEntry { Uri = uri, Name = name, Key = key, LastPlayed = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });
+            long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            recent.Insert(0, new LibEntry { Uri = uri, Name = name, Key = key, LastPlayed = now, RanAs = system });
+            CountPlay(c, uri, key, now);
             if (recent.Count > MaxRecent)
             {
                 foreach (var old in recent.Skip(MaxRecent)) Release(c, old.Uri, folders);
