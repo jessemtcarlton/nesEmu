@@ -1,0 +1,1556 @@
+{
+  "set": "vic20",
+  "name": "Commodore VIC-20",
+  "date": "2026-12-21",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "source": "NesTest compat over the No-Intro VIC-20 set, built-in firmware",
+  "games": [
+    {
+      "title": "A.E. (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Adventureland Adventure (World) (SYS 32592)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 5"
+    },
+    {
+      "title": "Aggressor (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Aggressor (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Alien (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Alien Blitz (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Alien Sidestep (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Alphabet Zoo (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Amazing Maze (World)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Amazing Maze (World) (Alt)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Amidar (Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 1"
+    },
+    {
+      "title": "Amok! (World)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 4"
+    },
+    {
+      "title": "Ape Escape (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ape Escape (World) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Apple Panic (Japan, USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 295 frames (a fade)"
+    },
+    {
+      "title": "Arachnoid (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Arcadia (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Artillery Duel (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Assam (World) (SYS 700) (Program)",
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "*** ASSEMBLING ***"
+    },
+    {
+      "title": "Astroblitz (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Astroblitz (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Atlantis (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Atlantis (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Attack of the Mutant Camels (World)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 517 frames (a fade)"
+    },
+    {
+      "title": "Avenger (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bandits (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bank Robber (World)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 122"
+    },
+    {
+      "title": "BASIC 4.0 (World) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 126"
+    },
+    {
+      "title": "BASIC V5 (World) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 0"
+    },
+    {
+      "title": "Battlezone (Japan, USA)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 6"
+    },
+    {
+      "title": "Black Hole (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Black Hole (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Buck Rogers - Planet of Zoom (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bug Crusher (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Buti Toolkit (World) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Cannonball Blitz (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Capture the Flag (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Capture the Flag (Japan, USA) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cassette Turbo (World) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 0"
+    },
+    {
+      "title": "Catch-a-Snatch (Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 0"
+    },
+    {
+      "title": "Cave-in (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cave-in (World) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Centipede (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Choplifter (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Choplifter (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Choplifter (Japan, USA) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Chuck Norris Superkicks (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cloudburst (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Clowns (Japan, USA) (Joystick)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Clowns (Japan, USA) (Paddle)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Combasic (World) (SYS 45056) (Program)",
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "SYS45056"
+    },
+    {
+      "title": "Commodore Artist (Japan, USA) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 85"
+    },
+    {
+      "title": "Computer War (World)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
+    },
+    {
+      "title": "Congo Bongo (Japan, USA)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 118"
+    },
+    {
+      "title": "Cosmic Cruncher (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cosmic Cruncher (World) (Alt 2)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cosmic Cruncher (World) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cosmic Jailbreak (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Count Adventure, The (World) (SYS 32592)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 5"
+    },
+    {
+      "title": "Creepy Corridors (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Crossfire (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Crossfire (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cyclon (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dancing Bear, The (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Deadly Duck (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Deadly Skies (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Defender (World) (v1.1)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 11"
+    },
+    {
+      "title": "Demon Attack (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Demon Attack (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dig Dug (Japan, USA)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 6"
+    },
+    {
+      "title": "Donkey Kong (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dot Gobbler (Japan, USA)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 3"
+    },
+    {
+      "title": "Dot Gobbler (Japan, USA) (Alt)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 3"
+    },
+    {
+      "title": "Dragonfire (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Droids (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "E.T. - The Extra Terrestrial (Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 2"
+    },
+    {
+      "title": "E.T. - The Extra Terrestrial (Europe) (Alt)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 360"
+    },
+    {
+      "title": "ExBASIC Level II (World) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Face Maker (World)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 497"
+    },
+    {
+      "title": "Face Maker (World) (Alt)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 497"
+    },
+    {
+      "title": "Fast Eddie (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Final Orbit + Bumper Bash (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Final Orbit + Bumper Bash (Japan, USA) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Flipper 1.0 (Japan, USA)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 5"
+    },
+    {
+      "title": "Fourth Encounter, The (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Frogger (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fun with Music (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Galaxian (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Garden Wars (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Garden Wars (Japan, USA) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ghost Manor (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gold Fever (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gorf (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gridrunner (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gridrunner (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Handy Toolkit (Netherlands) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 0"
+    },
+    {
+      "title": "HesMon (World) (v1.1) (Alt) (Program)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 2 PC=$4202"
+    },
+    {
+      "title": "HesMon (World) (v1.1) (Program)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 2 PC=$4202"
+    },
+    {
+      "title": "HesWriter (World) (v1.1) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Hires Toolkit (World) (SYS 45056) (Program)",
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "SYS45056"
+    },
+    {
+      "title": "Home Babysitter (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Household Finance (World) (Program)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "IFR (Flight Simulator) (World)",
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "?SYNTAX  ERROR########"
+    },
+    {
+      "title": "IFR (Flight Simulator) (World) (Alt)",
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "?SYNTAX  ERROR########"
+    },
+    {
+      "title": "In the Chips (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jawbreaker II (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jawbreaker II (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jelly Monsters (Japan, USA)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 3"
+    },
+    {
+      "title": "Jungle Hunt (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jupiter Lander (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "K-Razy Antiks (Europe)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1"
+    },
+    {
+      "title": "K-Star Patrol (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kids on Keys (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kindercomp (World)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Lazer Zone (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lode Runner (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lunar Leeper (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mastertype (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Maze (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Maze (Japan, USA) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Medieval Joust (World)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 7"
+    },
+    {
+      "title": "Medieval Joust (World) (Alt)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 7"
+    },
+    {
+      "title": "Menagerie (World)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 0 PC=$B102"
+    },
+    {
+      "title": "Menagerie (World) (Alt 2)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 0 PC=$B102"
+    },
+    {
+      "title": "Menagerie (World) (Alt)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 0 PC=$B102"
+    },
+    {
+      "title": "Meteor Run (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mine Madness (Japan, USA)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 488"
+    },
+    {
+      "title": "Miner 2049'er (Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 0"
+    },
+    {
+      "title": "Miner 2049'er (Europe) (Alt)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 0"
+    },
+    {
+      "title": "Mission Impossible Adventure (World) (SYS 32592)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 4"
+    },
+    {
+      "title": "Mole Attack (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mole Attack (Japan, USA) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Money Wars (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Money Wars (Japan, USA) (Alt 2)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Money Wars (Japan, USA) (Alt 3)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Money Wars (Japan, USA) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Monster Maze (World)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 1"
+    },
+    {
+      "title": "Moon Patrol (Japan, USA)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 6"
+    },
+    {
+      "title": "Mosquito Infestation (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Motocross Racer (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mountain King (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ms. Pac-Man (Japan, USA)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 6"
+    },
+    {
+      "title": "Mutant Herd (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mutant Herd (Europe) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Number Crunch (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Number Nabber, Shape Grabber (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Omega Race (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Outworld (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Outworld (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pac-Man (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pac-Man (World) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Personal Finance (World) (Program)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "PET Loader (Europe) (Program)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 5 PC=$3201"
+    },
+    {
+      "title": "Pharaoh's Curse (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pharaoh's Curse (World) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pinball (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pinball Spectacular (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pipes (Japan, USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 306 frames (a fade)"
+    },
+    {
+      "title": "Pirate's Cove Adventure (World) (SYS 32592)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 5"
+    },
+    {
+      "title": "Poker (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Poker (Japan, USA) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Polaris (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pole Position (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Predator (Europe)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 9 PC=$FFA4"
+    },
+    {
+      "title": "Predator (Japan, USA)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 12 PC=$FFA4"
+    },
+    {
+      "title": "Princess and Frog (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Programmer's Aid Cartridge (World) (SYS 28681) (Program)",
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "SYS28681"
+    },
+    {
+      "title": "Protector (World)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 2714"
+    },
+    {
+      "title": "Q-bert (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Quackers (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Quackers (Europe) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Quick Brown Fox (World) (SYS 32692) (Program)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 3 PC=$7FBA"
+    },
+    {
+      "title": "Raid on Fort Knox (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Raid on Fort Knox (World) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rat Hotel (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rat Hotel (Japan, USA) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Renaissance (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "River Rescue (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "River Rescue (World) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Road Race (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Road Race (Japan, USA) (Alt 2)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Road Race (Japan, USA) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Robin Hood (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Robot Panic (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Robot Panic (World) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sargon II Chess (Japan, USA)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 2"
+    },
+    {
+      "title": "Sargon II Chess (Japan, USA) (Alt)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 2"
+    },
+    {
+      "title": "Satellite Patrol (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Satellites and Meteorites! (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Satellites and Meteorites! (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Scorpion (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Scorpion (Europe) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Scram 20 (World)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 18 PC=$0103"
+    },
+    {
+      "title": "Screen Master (World) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Sea Wolf (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Seafox (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Serpentine (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Serpentine (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shamus (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sir Lancelot (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Skibbereen (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Skibbereen (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Skyblazer (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Snake Byte (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Space Ric-O-Shay (Japan, USA) [b]",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 0"
+    },
+    {
+      "title": "Space Snake (Netherlands)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Speed Math & Bingo Math (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Speed Math & Bingo Math (Japan, USA) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Spider City (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Spider City (Japan, USA) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Spiders of Mars (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Spike's Peak (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Spills & Fills (Japan, USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 172 frames (a fade)"
+    },
+    {
+      "title": "Springer (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Squish'Em (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Star Battle (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Star Post (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Star Trek - Strategic Operations Simulator (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Star Trek - Strategic Operations Simulator (World) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Story Machine (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Story Machine (World) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sub Chase (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Submarine Commander (World)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 2"
+    },
+    {
+      "title": "Super Amok (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Amok (Japan, USA) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Expander (World) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Super Smash (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Smash (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Smash (Japan, USA) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Synthesound (World) (Program)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tank Atak (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Terraguard (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Terraguard (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Threshold (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Titan (World)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Tomarc the Barbarian (World)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 0"
+    },
+    {
+      "title": "Tooth Invaders (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Topper (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Trashman (World)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 2"
+    },
+    {
+      "title": "Turmoil (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Turtle Graphics (World) (Alt 2) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Turtle Graphics (World) (Alt) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Turtle Graphics (World) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Tutankham (World)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Type Attack (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Typo (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "VC Extra (World) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 0"
+    },
+    {
+      "title": "VC Song-Cartridge - Inventio-Pac (Germany) (Program) [b]",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "VC Song-Cartridge - The Mad Boogy (Germany) (Alt) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "VC Song-Cartridge - The Mad Boogy (Germany) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "VC Song-Cartridge - The Synthe-Song (Germany) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "VC-20 Diagnostic (Europe) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 195"
+    },
+    {
+      "title": "VIC 20 Micromon (World) (v1.2) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 0"
+    },
+    {
+      "title": "VIC Color Test (Germany) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 1"
+    },
+    {
+      "title": "VIC Debug 98 (World) (SYS 40960) (Program)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "VIC Forth (World) (v1.0) (Program)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "VIC Forth (World) (v1.1) (Program)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "VIC Graph (World) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 0"
+    },
+    {
+      "title": "VIC Music Composer, The (Japan, USA) (Alt) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 121"
+    },
+    {
+      "title": "VIC Music Composer, The (Japan, USA) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 121"
+    },
+    {
+      "title": "VIC Rabbit (World) (Program) [b]",
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "3581 BYTES FREE"
+    },
+    {
+      "title": "VIC Radar Rat Race (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "VIC Radar Rat Race (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "VIC Radar Rat Race (Japan, USA) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "VIC Stat (World) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "VIC Super Lander (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "VIC Super Slot (Japan, USA)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 1"
+    },
+    {
+      "title": "VIC Super Slot (Japan, USA) (Alt)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 1"
+    },
+    {
+      "title": "VICMon (World) (SYS 24576) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 3"
+    },
+    {
+      "title": "VICMon (World) (SYS 45056) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 3"
+    },
+    {
+      "title": "VICMon 2 (World) (SYS 24576) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 3"
+    },
+    {
+      "title": "Victerm 40 (World) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 8"
+    },
+    {
+      "title": "VicTool (World) (SYS 45056) (Program)",
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "SYS45056"
+    },
+    {
+      "title": "Video Vermin (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Videomania (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Videomania (Japan, USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Visible Solar System, The (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Visible Solar System, The (World) (Alt 2)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Visible Solar System, The (World) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Voodoo Castle Adventure (World) (SYS 32592)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 5"
+    },
+    {
+      "title": "W&T Parallel-Interface (World) (Program)",
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "3581 BYTES FREE"
+    },
+    {
+      "title": "Wacky Waiters (Europe) (SYS 48896)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wordcraft 20 (World) (Alt 2) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 4"
+    },
+    {
+      "title": "Wordcraft 20 (World) (Alt) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 4"
+    },
+    {
+      "title": "Wordcraft 20 (World) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 4"
+    },
+    {
+      "title": "World at War, A (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Write Now! (World) (SYS 41000) (Program)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "[BIOS] Commodore 1540 (World)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "[BIOS] Commodore VIC-1001 (Japan)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "[BIOS] Commodore VIC-20 (Europe)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "[BIOS] Commodore VIC-20 (Sweden)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "[BIOS] Commodore VIC-20 (USA)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    }
+  ]
+}

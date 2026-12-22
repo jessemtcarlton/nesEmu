@@ -6,7 +6,7 @@ BeamRacer reads the keyboard, Xbox-compatible (XInput) controllers, PlayStation 
 other HID gamepads on the desktop, and touch, Bluetooth / USB controllers, keyboards and mice on Android. Every binding
 can be changed. Hotkeys (save state, fast-forward and so on) are on their own page: [Hotkeys](hotkeys.md).
 
-Keyboard capture for home computer systems (typing on an emulated keyboard) is planned; it is not in this version.
+The VIC-20 and the Commodore 64 have a keyboard of their own: see [Computer keyboards](#computer-keyboards).
 
 ## Desktop keyboard defaults
 
@@ -167,7 +167,36 @@ PlayStation or Nintendo), setup uses that family's button names; with a mix, gen
 With **Auto-select devices from ROM** on (the default), NES games that need a Zapper, paddle, Power Pad or Four Score
 get it when they load. While a Power Pad is plugged in, the digit keys and Q-R / A-F go to the mat, not to hotkeys.
 
-## Turbo and autofire
+## Computer keyboards
+
+The VIC-20 and the C64 (and later computers) have a keyboard. The keys the machine sees travel with the frame's input, so movies,
+netplay, rewind and run-ahead carry them like the joystick.
+
+Desktop:
+
+- Without capture, PC keys that no pad or hotkey uses reach the machine by position (the key in the same place on the
+  Commodore keyboard).
+- **Input > Keyboard capture** (or **Scroll Lock**) sends every key to the machine. The status bar shows **KEYBOARD** while it is
+  on, and Scroll Lock gives the keys back. The Input Method Editor is turned off while capture is positional.
+- **Input > Type characters (symbolic keyboard)**: while capturing, a typed character is typed with the machine's own keys
+  (`"` is Shift+2 on a C64) instead of the key in the same place. Arrows, function keys and Return stay positional.
+- **Input > Paste text into the machine** (Ctrl+Shift+V) types the clipboard's text one key at a time, slowly enough for the
+  firmware's keyboard scan. **Input > Stop typing** cancels it.
+- The Controllers dialog has a **Keyboard** tab while a computer runs: a drawing of the machine's keyboard; click a key, then
+  press the PC key for it. The map is kept per system.
+
+Android:
+
+- An on-screen keyboard drawn from the machine's layout covers the bottom of the screen. Drag the bar on its top edge to resize
+  it. Shift, Ctrl and the Commodore key stay down until the next key (sticky modifiers).
+- ☰ > **Keyboard & media**: **On-screen keyboard** (show / hide), **Keyboard opacity** (40%, 70%, 100%), **Paste text** (the
+  clipboard), **Stop typing**.
+- A Bluetooth or USB keyboard types by key position. Keys that a gamepad also has stay with the pad when they come from a
+  gamepad.
+
+The input display shows the keys held.
+
+
 
 - Turbo A and Turbo B press A or B repeatedly while held. **Input > Turbo rate**: 30, 20, 15 (default) or 10 presses /
   second. The **Cycle turbo rate** hotkey (unbound by default) steps through them.

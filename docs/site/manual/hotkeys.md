@@ -48,6 +48,9 @@ binding next to their items.
 | OSD: movie mode | / | |
 | Record video (start / stop) | Ctrl+F12 | records to the videos folder with a dated name |
 | OSD: input display text / diagram | Ctrl+, | |
+| Keyboard mode on / off (Family BASIC; a computer's keyboard capture) | Scroll Lock | on a computer it turns [keyboard capture](controls.md#computer-keyboards) on and off; on the NES the Family BASIC keyboard mode |
+| Computers: keyboard capture on / off | (none) | the same as Scroll Lock on a computer, for a second key |
+| Computers: paste text into the machine | Ctrl+Shift+V | types the clipboard's text on the emulated keyboard |
 
 While a Power Pad is plugged in, the keys 1-4, Q-R and A-F (without Ctrl / Alt / Shift) go to the mat and not to hotkeys.
 

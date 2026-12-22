@@ -1,0 +1,1088 @@
+{
+  "comment": "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame; Mega Drive and 32X: 68000 RAM and the ARGB picture, the 32X's layer included), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+  "frames": [
+    600,
+    1800,
+    3000
+  ],
+  "roms": {
+    "set:Commodore - 64 (Tapes)/007 - A View to a Kill (Europe).zip": {
+      "system": "C64",
+      "crc": "98d571c5",
+      "600": "e218306a:596c2c7d",
+      "1800": "d8924408:4b43437d",
+      "3000": "da438022:4b43437d"
+    },
+    "set:Commodore - 64 (Tapes)/1943 - One Year After (Europe).zip": {
+      "system": "C64",
+      "crc": "fb457e8c",
+      "600": "758ac7ca:a176558f",
+      "1800": "a2876504:830f8d8f",
+      "3000": "ad2452da:830f8d8f"
+    },
+    "set:Commodore - 64 (Tapes)/ACE 2088 (Europe).zip": {
+      "system": "C64",
+      "crc": "a2b9a579",
+      "600": "93437e86:74052107",
+      "1800": "3aaa2228:5d909007",
+      "3000": "22042336:5d909007"
+    },
+    "set:Commodore - 64 (Tapes)/Addams Family, The (Europe).zip": {
+      "system": "C64",
+      "crc": "46a4be1c",
+      "600": "b5aec0bc:7f3537c7",
+      "1800": "9f4bcb9a:90fdcbc7",
+      "3000": "c09addbc:90fdcbc7"
+    },
+    "set:Commodore - 64 (Tapes)/Airwolf 64 (Europe).zip": {
+      "system": "C64",
+      "crc": "0bed3b66",
+      "600": "a20a9b87:9bb66def",
+      "1800": "d9b9bd2b:9bb66def",
+      "3000": "cdb3b467:9bb66def"
+    },
+    "set:Commodore - 64 (Tapes)/Alleykat (Europe).zip": {
+      "system": "C64",
+      "crc": "011aa7a3",
+      "600": "a2ee5881:7f3537c7",
+      "1800": "1bea390f:90fdcbc7",
+      "3000": "979f7e91:90fdcbc7"
+    },
+    "set:Commodore - 64 (Tapes)/Angleball (Europe) (Budget).zip": {
+      "system": "C64",
+      "crc": "f2e2d16a",
+      "600": "a0dc18a6:29d4725d",
+      "1800": "c5c013f8:6ecae55d",
+      "3000": "a51bdb0e:6ecae55d"
+    },
+    "set:Commodore - 64 (Tapes)/Archon 2 - Adept (Europe).zip": {
+      "system": "C64",
+      "crc": "051c473d",
+      "600": "171f656b:4dadc93f",
+      "1800": "0402a72f:4dadc93f",
+      "3000": "f973ffcb:4dadc93f"
+    },
+    "set:Commodore - 64 (Tapes)/Arnie (Europe).zip": {
+      "system": "C64",
+      "crc": "0c4aa4d4",
+      "600": "01ee1e80:c2dc744f",
+      "1800": "f789296e:3684af4f",
+      "3000": "e30bff00:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Atomic Robo-Kid (Europe).zip": {
+      "system": "C64",
+      "crc": "76c1e782",
+      "600": "43b477de:7bdfd9f5",
+      "1800": "0ab585cc:13e981f5",
+      "3000": "cfda031e:13e981f5"
+    },
+    "set:Commodore - 64 (Tapes)/BC Bill (Europe).zip": {
+      "system": "C64",
+      "crc": "8f82dbd7",
+      "600": "ffd3d081:320c0805",
+      "1800": "7fa2ef03:56b46005",
+      "3000": "838b2b2d:56b46005"
+    },
+    "set:Commodore - 64 (Tapes)/Back to Reality (Europe).zip": {
+      "system": "C64",
+      "crc": "374e4710",
+      "600": "95775470:c2dc744f",
+      "1800": "85807c9e:3684af4f",
+      "3000": "ab1b20f0:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Bandana City (Europe).zip": {
+      "system": "C64",
+      "crc": "eb4849ba",
+      "600": "67ee1470:5504cd87",
+      "1800": "467ea286:d4d15287",
+      "3000": "0e4fca18:d4d15287"
+    },
+    "set:Commodore - 64 (Tapes)/Batman - The Caped Crusader (Europe) (Bleepload).zip": {
+      "system": "C64",
+      "crc": "67a81805",
+      "600": "f7a68a19:9118b14d",
+      "1800": "edc555bb:2df8da4d",
+      "3000": "09303511:2df8da4d"
+    },
+    "set:Commodore - 64 (Tapes)/Beach Volleyball (Europe).zip": {
+      "system": "C64",
+      "crc": "fdf3450a",
+      "600": "7ba98b50:7f3537c7",
+      "1800": "086f4cde:90fdcbc7",
+      "3000": "8695a850:90fdcbc7"
+    },
+    "set:Commodore - 64 (Tapes)/Big Mac - The Mad Maintenance Man (Europe).zip": {
+      "system": "C64",
+      "crc": "b8691939",
+      "600": "01ee1e80:c2dc744f",
+      "1800": "f789296e:3684af4f",
+      "3000": "e30bff00:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Black Magic (Europe).zip": {
+      "system": "C64",
+      "crc": "b08fc2b4",
+      "600": "67bb7e35:c68a4605",
+      "1800": "b7c21415:b6cb2a41",
+      "3000": "3e386dd2:2efeb891"
+    },
+    "set:Commodore - 64 (Tapes)/Blue Max 2001 (Europe).zip": {
+      "system": "C64",
+      "crc": "31fdfd5a",
+      "600": "7b4e2a73:9bf40b00",
+      "1800": "5ffd6f37:9bf40b00",
+      "3000": "c2e688d3:9bf40b00"
+    },
+    "set:Commodore - 64 (Tapes)/Bonka (Europe).zip": {
+      "system": "C64",
+      "crc": "4a48dd08",
+      "600": "98a64438:5b26413a",
+      "1800": "d08ac7c2:d95b8622",
+      "3000": "b45c0f69:d92df91a"
+    },
+    "set:Commodore - 64 (Tapes)/BraveStarr (Europe).zip": {
+      "system": "C64",
+      "crc": "0f708b7c",
+      "600": "88992944:80bd3405",
+      "1800": "a164e2ba:445d4031",
+      "3000": "8c5da97e:4aec8c9d"
+    },
+    "set:Commodore - 64 (Tapes)/Buck Rogers - Planet of Zoom (Europe).zip": {
+      "system": "C64",
+      "crc": "57ccd5df",
+      "600": "d2ba8307:a9ec6080",
+      "1800": "6cff462b:a9ec6080",
+      "3000": "2b767ce7:a9ec6080"
+    },
+    "set:Commodore - 64 (Tapes)/Burger Chase (Europe).zip": {
+      "system": "C64",
+      "crc": "e721d692",
+      "600": "82032304:320c0805",
+      "1800": "760e78fe:56b46005",
+      "3000": "81aaadf0:56b46005"
+    },
+    "set:Commodore - 64 (Tapes)/Captain America and the Doom Tube (Europe).zip": {
+      "system": "C64",
+      "crc": "3e4d09f9",
+      "600": "bee57801:b0aa5905",
+      "1800": "ae8d9a1f:b2e502c5",
+      "3000": "46229241:a7b83fbb"
+    },
+    "set:Commodore - 64 (Tapes)/Cave Fighter (Europe).zip": {
+      "system": "C64",
+      "crc": "d7ec8141",
+      "600": "e218306a:596c2c7d",
+      "1800": "d8924408:4b43437d",
+      "3000": "da438022:4b43437d"
+    },
+    "set:Commodore - 64 (Tapes)/Championship Golf (Europe).zip": {
+      "system": "C64",
+      "crc": "ab57f874",
+      "600": "080c6532:f4e672a7",
+      "1800": "8ec76b88:56c98527",
+      "3000": "4366cd82:56c98527"
+    },
+    "set:Commodore - 64 (Tapes)/Circus (Europe).zip": {
+      "system": "C64",
+      "crc": "37193451",
+      "600": "01fa679f:df0be7ad",
+      "1800": "9c501f39:67dcdead",
+      "3000": "e74c7986:67dcdead"
+    },
+    "set:Commodore - 64 (Tapes)/Code Hunter (Europe).zip": {
+      "system": "C64",
+      "crc": "58da3af8",
+      "600": "3f089ca9:9118b14d",
+      "1800": "d012894f:2df8da4d",
+      "3000": "6879d8f9:2df8da4d"
+    },
+    "set:Commodore - 64 (Tapes)/Comet Game (Europe).zip": {
+      "system": "C64",
+      "crc": "150b0354",
+      "600": "8313781c:c2dc744f",
+      "1800": "17a8d57e:3684af4f",
+      "3000": "78fe059c:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Cops 'n Robbers (Europe).zip": {
+      "system": "C64",
+      "crc": "0ac5a873",
+      "600": "2f4a5086:29d4725d",
+      "1800": "0ca33874:6ecae55d",
+      "3000": "577b7f6e:6ecae55d"
+    },
+    "set:Commodore - 64 (Tapes)/Cowboy Kidz (Europe).zip": {
+      "system": "C64",
+      "crc": "e5327b17",
+      "600": "d94a7efe:596c2c7d",
+      "1800": "9d95cee4:4b43437d",
+      "3000": "9e7dcaa6:4b43437d"
+    },
+    "set:Commodore - 64 (Tapes)/Creations (Europe).zip": {
+      "system": "C64",
+      "crc": "d141aa44",
+      "600": "01ee1e80:c2dc744f",
+      "1800": "f789296e:3684af4f",
+      "3000": "e30bff00:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Cyberball - Football in the 21st Century (Europe).zip": {
+      "system": "C64",
+      "crc": "eb1eca41",
+      "600": "53bf980b:320c0805",
+      "1800": "908281c9:56b46005",
+      "3000": "55cc7e1f:56b46005"
+    },
+    "set:Commodore - 64 (Tapes)/Daley Thompson's Decathlon (Europe).zip": {
+      "system": "C64",
+      "crc": "bbde7933",
+      "600": "a72af094:f5780079",
+      "1800": "b933fa20:f5780079",
+      "3000": "90942d24:f5780079"
+    },
+    "set:Commodore - 64 (Tapes)/Darkman (Europe).zip": {
+      "system": "C64",
+      "crc": "d5a8f386",
+      "600": "b5aec0bc:7f3537c7",
+      "1800": "9f4bcb9a:90fdcbc7",
+      "3000": "c09addbc:90fdcbc7"
+    },
+    "set:Commodore - 64 (Tapes)/Deceptor (Europe).zip": {
+      "system": "C64",
+      "crc": "f4bf6880",
+      "600": "580697f4:94e511b5",
+      "1800": "0272d98d:88ae5204",
+      "3000": "907fdf36:15179ca6"
+    },
+    "set:Commodore - 64 (Tapes)/Denis through the Drinking Glass (Europe).zip": {
+      "system": "C64",
+      "crc": "f9d256a6",
+      "600": "9d10c627:bc1ec257",
+      "1800": "94b70f85:663c6c57",
+      "3000": "d9fe7fff:663c6c57"
+    },
+    "set:Commodore - 64 (Tapes)/Die Hard II - Die Harder (Europe).zip": {
+      "system": "C64",
+      "crc": "79fcde6f",
+      "600": "dec88b33:2ea26e8d",
+      "1800": "a5f731ac:33f1f7b9",
+      "3000": "a5f731ac:33f1f7b9"
+    },
+    "set:Commodore - 64 (Tapes)/Dogfight 2187 (Europe).zip": {
+      "system": "C64",
+      "crc": "66a82e80",
+      "600": "3f155d5f:a2b0ea96",
+      "1800": "2429bc53:a2b0ea96",
+      "3000": "5ee2febf:a2b0ea96"
+    },
+    "set:Commodore - 64 (Tapes)/Double, The (Europe).zip": {
+      "system": "C64",
+      "crc": "9b7a088c",
+      "600": "e218306a:596c2c7d",
+      "1800": "d8924408:4b43437d",
+      "3000": "da438022:4b43437d"
+    },
+    "set:Commodore - 64 (Tapes)/Dropzone (Europe).zip": {
+      "system": "C64",
+      "crc": "08646251",
+      "600": "9722c3d3:a1bb236e",
+      "1800": "c644c737:a1bb236e",
+      "3000": "ba0ca2b3:a1bb236e"
+    },
+    "set:Commodore - 64 (Tapes)/Edd the Duck! (Europe).zip": {
+      "system": "C64",
+      "crc": "9ebc52eb",
+      "600": "01ee1e80:c2dc744f",
+      "1800": "f789296e:3684af4f",
+      "3000": "e30bff00:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Emlyn Hughes International Soccer (Europe).zip": {
+      "system": "C64",
+      "crc": "597aba94",
+      "600": "0f107ad9:f6d04e9d",
+      "1800": "3ec26727:2ef6bd9d",
+      "3000": "23342a71:2ef6bd9d"
+    },
+    "set:Commodore - 64 (Tapes)/Escape MCP (Europe).zip": {
+      "system": "C64",
+      "crc": "e9340592",
+      "600": "a11acb89:67dcdead",
+      "1800": "a184c9ef:df0be7ad",
+      "3000": "a60bd8d1:df0be7ad"
+    },
+    "set:Commodore - 64 (Tapes)/Excaliba (Europe).zip": {
+      "system": "C64",
+      "crc": "483ef926",
+      "600": "95775470:c2dc744f",
+      "1800": "85807c9e:3684af4f",
+      "3000": "ab1b20f0:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Eye (Europe).zip": {
+      "system": "C64",
+      "crc": "9f45fdc1",
+      "600": "1c413802:c2dc744f",
+      "1800": "07480c34:3684af4f",
+      "3000": "abddfb7a:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Fantasy World Dizzy (Europe).zip": {
+      "system": "C64",
+      "crc": "10ede453",
+      "600": "01ee1e80:c2dc744f",
+      "1800": "f789296e:3684af4f",
+      "3000": "e30bff00:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Final Blow (Europe).zip": {
+      "system": "C64",
+      "crc": "11bef13a",
+      "600": "c755d682:5f3a8fac",
+      "1800": "5ad7435e:c20d8cf4",
+      "3000": "4ec0e49f:fe48490b"
+    },
+    "set:Commodore - 64 (Tapes)/Fist II (Europe).zip": {
+      "system": "C64",
+      "crc": "45296585",
+      "600": "0f436e3d:29d4725d",
+      "1800": "dd9ace17:6ecae55d",
+      "3000": "a71dcc0d:6ecae55d"
+    },
+    "set:Commodore - 64 (Tapes)/Football Manager World Cup Edition (Europe).zip": {
+      "system": "C64",
+      "crc": "4ed1c157",
+      "600": "43bedf80:f8c6fe57",
+      "1800": "a38ddbba:80a93857",
+      "3000": "25c4c568:80a93857"
+    },
+    "set:Commodore - 64 (Tapes)/Frankie Goes to Hollywood (Europe).zip": {
+      "system": "C64",
+      "crc": "fd39d729",
+      "600": "ba3e1c70:528a3b5f",
+      "1800": "6935e502:c67bec5f",
+      "3000": "c4cf0fa8:c67bec5f"
+    },
+    "set:Commodore - 64 (Tapes)/Fun School 3 for the Under 5s (Europe).zip": {
+      "system": "C64",
+      "crc": "11224f7c",
+      "600": "1f0e77f6:e2f6b53d",
+      "1800": "3274d3d8:5172683d",
+      "3000": "3ad74456:5172683d"
+    },
+    "set:Commodore - 64 (Tapes)/Game Over (Europe) (Ocean).zip": {
+      "system": "C64",
+      "crc": "801aedc1",
+      "600": "24a1ac36:3bf7eef7",
+      "1800": "ede08854:d75d81f7",
+      "3000": "9d32101e:d75d81f7"
+    },
+    "set:Commodore - 64 (Tapes)/Gauntlet (Europe).zip": {
+      "system": "C64",
+      "crc": "67795049",
+      "600": "6ec44b66:29d4725d",
+      "1800": "180e84cc:6ecae55d",
+      "3000": "273f20fe:6ecae55d"
+    },
+    "set:Commodore - 64 (Tapes)/Ghostbusters 2 (Europe).zip": {
+      "system": "C64",
+      "crc": "dec77e19",
+      "600": "f2f2a65d:cff5e5b5",
+      "1800": "f4c0b91b:c946eda1",
+      "3000": "e089d819:defb3b1d"
+    },
+    "set:Commodore - 64 (Tapes)/Gogo the Ghost (Europe).zip": {
+      "system": "C64",
+      "crc": "f63eb869",
+      "600": "8313781c:c2dc744f",
+      "1800": "17a8d57e:3684af4f",
+      "3000": "78fe059c:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Grand Prix 500cc (Europe).zip": {
+      "system": "C64",
+      "crc": "4a7d2490",
+      "600": "bc2a9de5:320c0805",
+      "1800": "73c8dcc3:56b46005",
+      "3000": "98ae3c59:56b46005"
+    },
+    "set:Commodore - 64 (Tapes)/Green Beret (Europe).zip": {
+      "system": "C64",
+      "crc": "1fe66143",
+      "600": "24a1ac36:3bf7eef7",
+      "1800": "ede08854:d75d81f7",
+      "3000": "9d32101e:d75d81f7"
+    },
+    "set:Commodore - 64 (Tapes)/Gunstar (Europe).zip": {
+      "system": "C64",
+      "crc": "148cd6bc",
+      "600": "3f089ca9:9118b14d",
+      "1800": "d012894f:2df8da4d",
+      "3000": "6879d8f9:2df8da4d"
+    },
+    "set:Commodore - 64 (Tapes)/Happiest Days of Your Life, The (Europe).zip": {
+      "system": "C64",
+      "crc": "cdb154fc",
+      "600": "3f089ca9:9118b14d",
+      "1800": "d012894f:2df8da4d",
+      "3000": "6879d8f9:2df8da4d"
+    },
+    "set:Commodore - 64 (Tapes)/Headache (Europe).zip": {
+      "system": "C64",
+      "crc": "44e79eba",
+      "600": "8313781c:c2dc744f",
+      "1800": "17a8d57e:3684af4f",
+      "3000": "78fe059c:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Hideous! (Europe).zip": {
+      "system": "C64",
+      "crc": "52bec577",
+      "600": "758ac7ca:a176558f",
+      "1800": "a2876504:830f8d8f",
+      "3000": "ad2452da:830f8d8f"
+    },
+    "set:Commodore - 64 (Tapes)/Hoodoo Voodoo (Europe).zip": {
+      "system": "C64",
+      "crc": "6daa47f2",
+      "600": "039d1be5:ba900285",
+      "1800": "8716da67:bff2c685",
+      "3000": "2b0ec8dd:bff2c685"
+    },
+    "set:Commodore - 64 (Tapes)/Human Killing Machine (Europe).zip": {
+      "system": "C64",
+      "crc": "66e27191",
+      "600": "b9476778:80bd3405",
+      "1800": "8307dbad:937ae2b9",
+      "3000": "9a72f03e:ffe6a1c1"
+    },
+    "set:Commodore - 64 (Tapes)/Hustler (Europe).zip": {
+      "system": "C64",
+      "crc": "974b6564",
+      "600": "38653a55:c1f2f9fb",
+      "1800": "69673fa6:c1f2f9fb",
+      "3000": "fe95e527:c1f2f9fb"
+    },
+    "set:Commodore - 64 (Tapes)/IK+ (Europe) (Activision).zip": {
+      "system": "C64",
+      "crc": "212e694f",
+      "600": "1c413802:c2dc744f",
+      "1800": "07480c34:3684af4f",
+      "3000": "abddfb7a:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Indiana Jones and the Temple of Doom (Europe).zip": {
+      "system": "C64",
+      "crc": "c8063728",
+      "600": "2a6a6c80:30c46f7f",
+      "1800": "b970ecab:980c05f3",
+      "3000": "6110d4de:734d703b"
+    },
+    "set:Commodore - 64 (Tapes)/International 5 A-Side (Europe).zip": {
+      "system": "C64",
+      "crc": "908b2fe4",
+      "600": "01ee1e80:c2dc744f",
+      "1800": "f789296e:3684af4f",
+      "3000": "e30bff00:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/International Tennis (Europe).zip": {
+      "system": "C64",
+      "crc": "d8b62839",
+      "600": "01ee1e80:c2dc744f",
+      "1800": "f789296e:3684af4f",
+      "3000": "e30bff00:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Jail Break (Europe) (CHR).zip": {
+      "system": "C64",
+      "crc": "8a97e642",
+      "600": "758ac7ca:a176558f",
+      "1800": "a2876504:830f8d8f",
+      "3000": "ad2452da:830f8d8f"
+    },
+    "set:Commodore - 64 (Tapes)/Joe Blade (Europe).zip": {
+      "system": "C64",
+      "crc": "31e0077f",
+      "600": "298e1d2a:c2dc744f",
+      "1800": "34ff7590:3684af4f",
+      "3000": "1efd0782:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Kaktus (Europe).zip": {
+      "system": "C64",
+      "crc": "07570af9",
+      "600": "8efd8f08:320c0805",
+      "1800": "1c744f4e:56b46005",
+      "3000": "f94a007c:56b46005"
+    },
+    "set:Commodore - 64 (Tapes)/Kentilla (Europe).zip": {
+      "system": "C64",
+      "crc": "5cb20e94",
+      "600": "01ee1e80:c2dc744f",
+      "1800": "f789296e:3684af4f",
+      "3000": "e30bff00:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Knight Games (Europe).zip": {
+      "system": "C64",
+      "crc": "426e0a83",
+      "600": "c6339d50:29d4725d",
+      "1800": "e4c73466:6ecae55d",
+      "3000": "add049f8:6ecae55d"
+    },
+    "set:Commodore - 64 (Tapes)/Kong Strikes Back (Europe).zip": {
+      "system": "C64",
+      "crc": "1846840a",
+      "600": "948a54f3:928aec33",
+      "1800": "9eaf90e7:928aec33",
+      "3000": "a74aecd3:928aec33"
+    },
+    "set:Commodore - 64 (Tapes)/Labyrinth (Europe).zip": {
+      "system": "C64",
+      "crc": "3ea66c2f",
+      "600": "3011a340:009c1665",
+      "1800": "9fc9c6d2:5e39f865",
+      "3000": "43a52880:5e39f865"
+    },
+    "set:Commodore - 64 (Tapes)/Last Ninja Remix (Europe).zip": {
+      "system": "C64",
+      "crc": "978e1004",
+      "600": "9034b02c:7bdfd9f5",
+      "1800": "e5c814d2:13e981f5",
+      "3000": "274bab6c:13e981f5"
+    },
+    "set:Commodore - 64 (Tapes)/Legend of the Amazon Women, The (Europe).zip": {
+      "system": "C64",
+      "crc": "fd6bfc2f",
+      "600": "24a1ac36:3bf7eef7",
+      "1800": "ede08854:d75d81f7",
+      "3000": "9d32101e:d75d81f7"
+    },
+    "set:Commodore - 64 (Tapes)/Loco (Europe).zip": {
+      "system": "C64",
+      "crc": "0a49db38",
+      "600": "42646dd9:d8b76d95",
+      "1800": "168e65b7:b5f54695",
+      "3000": "bc667929:b5f54695"
+    },
+    "set:Commodore - 64 (Tapes)/Magic Rufus (Europe).zip": {
+      "system": "C64",
+      "crc": "3b672e45",
+      "600": "758ac7ca:a176558f",
+      "1800": "a2876504:830f8d8f",
+      "3000": "ad2452da:830f8d8f"
+    },
+    "set:Commodore - 64 (Tapes)/Master Chess (Europe).zip": {
+      "system": "C64",
+      "crc": "d68dcb40",
+      "600": "95775470:c2dc744f",
+      "1800": "85807c9e:3684af4f",
+      "3000": "ab1b20f0:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Mean Streak (Europe).zip": {
+      "system": "C64",
+      "crc": "fe9ffcf8",
+      "600": "76673208:7bdfd9f5",
+      "1800": "9ecdfbb2:13e981f5",
+      "3000": "7196a148:13e981f5"
+    },
+    "set:Commodore - 64 (Tapes)/Metro Blitz (Europe).zip": {
+      "system": "C64",
+      "crc": "4eedb462",
+      "600": "321ac8c4:a4744cdf",
+      "1800": "04421f8a:69d58bdf",
+      "3000": "ef2d2b0c:69d58bdf"
+    },
+    "set:Commodore - 64 (Tapes)/Microprose Soccer (Europe) (Rasterload).zip": {
+      "system": "C64",
+      "crc": "d868185d",
+      "600": "1d3a9e4d:67936567",
+      "1800": "a3918d0f:000e9367",
+      "3000": "8d5a21e5:000e9367"
+    },
+    "set:Commodore - 64 (Tapes)/Mission Elevator (Europe).zip": {
+      "system": "C64",
+      "crc": "1c747e06",
+      "600": "68f65c36:5504cd87",
+      "1800": "2a121cf8:d4d15287",
+      "3000": "f760c83e:d4d15287"
+    },
+    "set:Commodore - 64 (Tapes)/Moontorc (Europe).zip": {
+      "system": "C64",
+      "crc": "e62b12c6",
+      "600": "01508d44:e5603a15",
+      "1800": "1d27623a:100cf515",
+      "3000": "0b02697c:100cf515"
+    },
+    "set:Commodore - 64 (Tapes)/Mr. Angry (Europe).zip": {
+      "system": "C64",
+      "crc": "361abe9d",
+      "600": "01ee1e80:c2dc744f",
+      "1800": "f789296e:3684af4f",
+      "3000": "e30bff00:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Mystery of the Nile, The (Europe).zip": {
+      "system": "C64",
+      "crc": "47994075",
+      "600": "3f089ca9:9118b14d",
+      "1800": "d012894f:2df8da4d",
+      "3000": "6879d8f9:2df8da4d"
+    },
+    "set:Commodore - 64 (Tapes)/Neutral Zone (Europe).zip": {
+      "system": "C64",
+      "crc": "936251fc",
+      "600": "24a1ac36:3bf7eef7",
+      "1800": "ede08854:d75d81f7",
+      "3000": "9d32101e:d75d81f7"
+    },
+    "set:Commodore - 64 (Tapes)/Ninja Scooter Simulator (Europe).zip": {
+      "system": "C64",
+      "crc": "43768e32",
+      "600": "cc4e2481:7bdfd9f5",
+      "1800": "48059d53:13e981f5",
+      "3000": "293ed9c1:13e981f5"
+    },
+    "set:Commodore - 64 (Tapes)/Odysseus - Trojan Warrior (Europe).zip": {
+      "system": "C64",
+      "crc": "6cf63cc1",
+      "600": "0ab4fb8d:7bdfd9f5",
+      "1800": "b2427c53:13e981f5",
+      "3000": "919b51cd:13e981f5"
+    },
+    "set:Commodore - 64 (Tapes)/One Man and His Droid (Europe).zip": {
+      "system": "C64",
+      "crc": "462d5107",
+      "600": "055399b2:c2dc744f",
+      "1800": "488337d4:3684af4f",
+      "3000": "3cf80c32:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Orion (Europe).zip": {
+      "system": "C64",
+      "crc": "acaae30f",
+      "600": "2a747597:7f3537c7",
+      "1800": "ea46ff11:90fdcbc7",
+      "3000": "35609297:90fdcbc7"
+    },
+    "set:Commodore - 64 (Tapes)/Paddington and the Disappearing Ink (Europe).zip": {
+      "system": "C64",
+      "crc": "8b54069a",
+      "600": "7c1e2148:3443c42c",
+      "1800": "3f503b5d:3443c42c",
+      "3000": "345ff01b:3443c42c"
+    },
+    "set:Commodore - 64 (Tapes)/Para Assault Course (Europe).zip": {
+      "system": "C64",
+      "crc": "79f9da84",
+      "600": "01ee1e80:c2dc744f",
+      "1800": "f789296e:3684af4f",
+      "3000": "e30bff00:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Percy the Potty Pigeon (Europe).zip": {
+      "system": "C64",
+      "crc": "16439d63",
+      "600": "9ccc18ae:897c7567",
+      "1800": "ef5191a8:7ffde367",
+      "3000": "dad9e20e:7ffde367"
+    },
+    "set:Commodore - 64 (Tapes)/Pitfall II - Lost Caverns (Europe) (Budget).zip": {
+      "system": "C64",
+      "crc": "c7782469",
+      "600": "9ba3ca37:fbb2f5fd",
+      "1800": "7eb16821:fe0436fd",
+      "3000": "2ade712f:fe0436fd"
+    },
+    "set:Commodore - 64 (Tapes)/Popeye 3 - Wrestle Crazy (Europe).zip": {
+      "system": "C64",
+      "crc": "8fca78aa",
+      "600": "0cad6c5b:596c2c7d",
+      "1800": "f0d9cdd9:4b43437d",
+      "3000": "4e6bd883:4b43437d"
+    },
+    "set:Commodore - 64 (Tapes)/Powerboat Simulator (Europe).zip": {
+      "system": "C64",
+      "crc": "387845b6",
+      "600": "01ee1e80:c2dc744f",
+      "1800": "f789296e:3684af4f",
+      "3000": "e30bff00:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Pro Tennis Simulator (Europe).zip": {
+      "system": "C64",
+      "crc": "b2b2df0f",
+      "600": "01ee1e80:c2dc744f",
+      "1800": "f789296e:3684af4f",
+      "3000": "e30bff00:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Protium (Europe).zip": {
+      "system": "C64",
+      "crc": "31a96794",
+      "600": "758ac7ca:a176558f",
+      "1800": "a2876504:830f8d8f",
+      "3000": "ad2452da:830f8d8f"
+    },
+    "set:Commodore - 64 (Tapes)/Punchy (Europe).zip": {
+      "system": "C64",
+      "crc": "a29e1e7e",
+      "600": "f0df87b0:009c1665",
+      "1800": "a6ed1652:5e39f865",
+      "3000": "70b5faa0:5e39f865"
+    },
+    "set:Commodore - 64 (Tapes)/R.B.I. Baseball 2 (Europe).zip": {
+      "system": "C64",
+      "crc": "78c3c900",
+      "600": "24a1ac36:3bf7eef7",
+      "1800": "ede08854:d75d81f7",
+      "3000": "9d32101e:d75d81f7"
+    },
+    "set:Commodore - 64 (Tapes)/Rambo (Europe).zip": {
+      "system": "C64",
+      "crc": "c45e6fb3",
+      "600": "06d39b3c:eb7fa3ff",
+      "1800": "1d253d72:ffd97cff",
+      "3000": "63848954:ffd97cff"
+    },
+    "set:Commodore - 64 (Tapes)/Raster Runner (Europe) (Budget).zip": {
+      "system": "C64",
+      "crc": "35dbcd50",
+      "600": "8b3fc42d:a1656965",
+      "1800": "48ec45ab:af0aab65",
+      "3000": "525c66d5:af0aab65"
+    },
+    "set:Commodore - 64 (Tapes)/Red Heat (Europe).zip": {
+      "system": "C64",
+      "crc": "38a7e5f2",
+      "600": "7ba98b50:7f3537c7",
+      "1800": "086f4cde:90fdcbc7",
+      "3000": "8695a850:90fdcbc7"
+    },
+    "set:Commodore - 64 (Tapes)/Return of the Mutant Camels (Europe).zip": {
+      "system": "C64",
+      "crc": "4b6ec85a",
+      "600": "95775470:c2dc744f",
+      "1800": "85807c9e:3684af4f",
+      "3000": "ab1b20f0:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/River Raid (Europe).zip": {
+      "system": "C64",
+      "crc": "f25bbde5",
+      "600": "b949488b:bdf7ccc5",
+      "1800": "d5427870:bdf7ccc5",
+      "3000": "d5427870:bdf7ccc5"
+    },
+    "set:Commodore - 64 (Tapes)/Robozone (Europe).zip": {
+      "system": "C64",
+      "crc": "e734a414",
+      "600": "604dac53:7bdfd9f5",
+      "1800": "48abe459:13e981f5",
+      "3000": "a42ef493:13e981f5"
+    },
+    "set:Commodore - 64 (Tapes)/Rollercoaster Rumbler (Europe).zip": {
+      "system": "C64",
+      "crc": "2eca0e43",
+      "600": "24a1ac36:3bf7eef7",
+      "1800": "ede08854:d75d81f7",
+      "3000": "9d32101e:d75d81f7"
+    },
+    "set:Commodore - 64 (Tapes)/Running Man, The (Europe).zip": {
+      "system": "C64",
+      "crc": "a53f567c",
+      "600": "bc6d21fb:d710abe5",
+      "1800": "9d9160bd:9d7eabe5",
+      "3000": "26d482fb:9d7eabe5"
+    },
+    "set:Commodore - 64 (Tapes)/Sailing (Europe).zip": {
+      "system": "C64",
+      "crc": "e82732cc",
+      "600": "453538cc:c2dc744f",
+      "1800": "fc8610ce:3684af4f",
+      "3000": "ce8a3534:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Scarabaeus (Europe).zip": {
+      "system": "C64",
+      "crc": "32faaa84",
+      "600": "33d5c209:e2034066",
+      "1800": "856665fd:e2034066",
+      "3000": "b6cf39e9:e2034066"
+    },
+    "set:Commodore - 64 (Tapes)/Scumball (Europe).zip": {
+      "system": "C64",
+      "crc": "7a824025",
+      "600": "a0dc18a6:29d4725d",
+      "1800": "c5c013f8:6ecae55d",
+      "3000": "a51bdb0e:6ecae55d"
+    },
+    "set:Commodore - 64 (Tapes)/Shadow Warriors (Europe).zip": {
+      "system": "C64",
+      "crc": "202f904b",
+      "600": "7f591a43:9d951c8d",
+      "1800": "752ebe39:c57d878d",
+      "3000": "c7636cd3:c57d878d"
+    },
+    "set:Commodore - 64 (Tapes)/Shirley Muldowney's Top Fuel Challenge (Europe).zip": {
+      "system": "C64",
+      "crc": "9ee921d2",
+      "600": "e08b93ba:0dfd5249",
+      "1800": "6000ff42:3dae17fd",
+      "3000": "aa56b00c:be5fb87d"
+    },
+    "set:Commodore - 64 (Tapes)/Silent Service (Europe).zip": {
+      "system": "C64",
+      "crc": "d27f709c",
+      "600": "24a1ac36:3bf7eef7",
+      "1800": "ede08854:d75d81f7",
+      "3000": "9d32101e:d75d81f7"
+    },
+    "set:Commodore - 64 (Tapes)/Skramble (Europe) (Anirog).zip": {
+      "system": "C64",
+      "crc": "562680f4",
+      "600": "5d9b1478:3dc867ad",
+      "1800": "53ebcf82:86249aad",
+      "3000": "2909ef40:86249aad"
+    },
+    "set:Commodore - 64 (Tapes)/Slimey's Mine (Europe).zip": {
+      "system": "C64",
+      "crc": "4671a83f",
+      "600": "2db291d4:7bdfd9f5",
+      "1800": "94b9ac36:13e981f5",
+      "3000": "c95ab214:13e981f5"
+    },
+    "set:Commodore - 64 (Tapes)/Snow Queen, The (Europe).zip": {
+      "system": "C64",
+      "crc": "bafcee45",
+      "600": "758ac7ca:a176558f",
+      "1800": "a2876504:830f8d8f",
+      "3000": "ad2452da:830f8d8f"
+    },
+    "set:Commodore - 64 (Tapes)/Son of Blagger (Europe) (ROM).zip": {
+      "system": "C64",
+      "crc": "1f52164d",
+      "600": "95dfe467:f7e7c667",
+      "1800": "cd4b2fd1:7c601667",
+      "3000": "d461167f:7c601667"
+    },
+    "set:Commodore - 64 (Tapes)/Space Shuttle Simulator (Europe).zip": {
+      "system": "C64",
+      "crc": "9335e3f6",
+      "600": "26bcfdef:5b4cd2c8",
+      "1800": "d81f29fd:b8ed7548",
+      "3000": "bcbbcd5a:b8ed7548"
+    },
+    "set:Commodore - 64 (Tapes)/Spider and the Fly (Europe).zip": {
+      "system": "C64",
+      "crc": "0e1b5073",
+      "600": "6c98edb9:b77f035f",
+      "1800": "3093047f:5657b45f",
+      "3000": "e4644c91:5657b45f"
+    },
+    "set:Commodore - 64 (Tapes)/Spooks (Europe).zip": {
+      "system": "C64",
+      "crc": "078a857b",
+      "600": "055399b2:c2dc744f",
+      "1800": "488337d4:3684af4f",
+      "3000": "3cf80c32:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Stack Up (Europe).zip": {
+      "system": "C64",
+      "crc": "433612df",
+      "600": "01ee1e80:c2dc744f",
+      "1800": "f789296e:3684af4f",
+      "3000": "e30bff00:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Starfire (Europe).zip": {
+      "system": "C64",
+      "crc": "f735086f",
+      "600": "c73c66b3:103f678f",
+      "1800": "c73c66b3:103f678f",
+      "3000": "c73c66b3:103f678f"
+    },
+    "set:Commodore - 64 (Tapes)/Steg the Slug (Europe).zip": {
+      "system": "C64",
+      "crc": "89979b1e",
+      "600": "01ee1e80:c2dc744f",
+      "1800": "f789296e:3684af4f",
+      "3000": "e30bff00:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Storm Warrior (Europe).zip": {
+      "system": "C64",
+      "crc": "c367e59c",
+      "600": "fe89d5fd:fcd542d8",
+      "1800": "d6eba509:fcd542d8",
+      "3000": "dd5ac4dd:fcd542d8"
+    },
+    "set:Commodore - 64 (Tapes)/Street Sports Basketball (Europe).zip": {
+      "system": "C64",
+      "crc": "20c0dea9",
+      "600": "87f1abd2:c36fbb85",
+      "1800": "9fac16e9:4f5f31f9",
+      "3000": "8ee9e362:e061f4fd"
+    },
+    "set:Commodore - 64 (Tapes)/Stuntman Seymour (Europe).zip": {
+      "system": "C64",
+      "crc": "4ae8895b",
+      "600": "01ee1e80:c2dc744f",
+      "1800": "f789296e:3684af4f",
+      "3000": "e30bff00:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Summer Games II (Europe).zip": {
+      "system": "C64",
+      "crc": "139e2c73",
+      "600": "c91be4c7:5d73528c",
+      "1800": "e739826b:5d73528c",
+      "3000": "bcf8ba27:5d73528c"
+    },
+    "set:Commodore - 64 (Tapes)/Super League (Europe).zip": {
+      "system": "C64",
+      "crc": "044cb691",
+      "600": "85d622a7:c2dc744f",
+      "1800": "2561c791:3684af4f",
+      "3000": "ceafc15f:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Super Snake Simulator (Europe).zip": {
+      "system": "C64",
+      "crc": "fc225706",
+      "600": "758ac7ca:a176558f",
+      "1800": "a2876504:830f8d8f",
+      "3000": "ad2452da:830f8d8f"
+    },
+    "set:Commodore - 64 (Tapes)/Superkid in Space (Europe).zip": {
+      "system": "C64",
+      "crc": "e23e8bf9",
+      "600": "01508d44:e5603a15",
+      "1800": "1d27623a:100cf515",
+      "3000": "0b02697c:100cf515"
+    },
+    "set:Commodore - 64 (Tapes)/Swap (Europe).zip": {
+      "system": "C64",
+      "crc": "ea0128da",
+      "600": "1d3a9e4d:67936567",
+      "1800": "a3918d0f:000e9367",
+      "3000": "8d5a21e5:000e9367"
+    },
+    "set:Commodore - 64 (Tapes)/Tangent (Europe).zip": {
+      "system": "C64",
+      "crc": "bec209c7",
+      "600": "e218306a:596c2c7d",
+      "1800": "d8924408:4b43437d",
+      "3000": "da438022:4b43437d"
+    },
+    "set:Commodore - 64 (Tapes)/Terra Cognita (Europe).zip": {
+      "system": "C64",
+      "crc": "3944693a",
+      "600": "01ee1e80:c2dc744f",
+      "1800": "f789296e:3684af4f",
+      "3000": "e30bff00:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Thomas the Tank Engine's Fun with Words (Europe).zip": {
+      "system": "C64",
+      "crc": "6b7d16fc",
+      "600": "da3f8b79:df117b2f",
+      "1800": "bb8ffe2f:ac56bd2f",
+      "3000": "e4451409:ac56bd2f"
+    },
+    "set:Commodore - 64 (Tapes)/Tiger Road (Europe).zip": {
+      "system": "C64",
+      "crc": "1372b62e",
+      "600": "52aa8dbf:91b4ae65",
+      "1800": "03eca05c:7d5c08f9",
+      "3000": "28d810c1:1cea8f79"
+    },
+    "set:Commodore - 64 (Tapes)/Toadforce (Europe).zip": {
+      "system": "C64",
+      "crc": "fed9052e",
+      "600": "de1b6376:c2dc744f",
+      "1800": "548bc164:3684af4f",
+      "3000": "d6404a7e:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Total Eclipse II - The Sphinx Jinx (Europe).zip": {
+      "system": "C64",
+      "crc": "d9f8e786",
+      "600": "85d622a7:c2dc744f",
+      "1800": "2561c791:3684af4f",
+      "3000": "ceafc15f:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Transylvanian Tower (Europe).zip": {
+      "system": "C64",
+      "crc": "3ff75d5c",
+      "600": "03ffa4f6:8db50ad1",
+      "1800": "e9ab50ce:8db50ad1",
+      "3000": "39a9b278:8db50ad1"
+    },
+    "set:Commodore - 64 (Tapes)/Trooper Truck (Europe).zip": {
+      "system": "C64",
+      "crc": "4eb4434e",
+      "600": "ffb51f84:103f678f",
+      "1800": "bb3d7970:103f678f",
+      "3000": "b0379386:103f678f"
+    },
+    "set:Commodore - 64 (Tapes)/Turrican (Europe).zip": {
+      "system": "C64",
+      "crc": "bf44dcaf",
+      "600": "3dc36206:46650e21",
+      "1800": "d321e4e8:d3bae819",
+      "3000": "54abd11f:73612479"
+    },
+    "set:Commodore - 64 (Tapes)/UN Squadron (Europe).zip": {
+      "system": "C64",
+      "crc": "4a79d50f",
+      "600": "f87d45bb:487ae1c5",
+      "1800": "fa8573f0:b881c339",
+      "3000": "41e0456f:9bc02a99"
+    },
+    "set:Commodore - 64 (Tapes)/Vegas Jackpot (Europe) (Burner).zip": {
+      "system": "C64",
+      "crc": "02cb9c68",
+      "600": "d94a7efe:596c2c7d",
+      "1800": "9d95cee4:4b43437d",
+      "3000": "9e7dcaa6:4b43437d"
+    },
+    "set:Commodore - 64 (Tapes)/Viz (Europe).zip": {
+      "system": "C64",
+      "crc": "2bacf615",
+      "600": "12f4de8c:7bdfd9f5",
+      "1800": "1b8f0402:13e981f5",
+      "3000": "723bcbcc:13e981f5"
+    },
+    "set:Commodore - 64 (Tapes)/War in Middle Earth (Europe).zip": {
+      "system": "C64",
+      "crc": "04f757eb",
+      "600": "8b3fc42d:a1656965",
+      "1800": "48ec45ab:af0aab65",
+      "3000": "525c66d5:af0aab65"
+    },
+    "set:Commodore - 64 (Tapes)/Wheelin' Wallie (Europe).zip": {
+      "system": "C64",
+      "crc": "c7f2ce5f",
+      "600": "89596c9c:f8c6fe57",
+      "1800": "f9b959b2:80a93857",
+      "3000": "388e5bfc:80a93857"
+    },
+    "set:Commodore - 64 (Tapes)/Wing Commander (Europe).zip": {
+      "system": "C64",
+      "crc": "d56e1108",
+      "600": "95775470:c2dc744f",
+      "1800": "85807c9e:3684af4f",
+      "3000": "ab1b20f0:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Wizball (Europe).zip": {
+      "system": "C64",
+      "crc": "d52de178",
+      "600": "9c4d9349:7f3537c7",
+      "1800": "6ae39e77:90fdcbc7",
+      "3000": "a739b049:90fdcbc7"
+    },
+    "set:Commodore - 64 (Tapes)/World Games (Europe).zip": {
+      "system": "C64",
+      "crc": "fc2f1d16",
+      "600": "fc4ba738:ee1f4605",
+      "1800": "b0b19076:b9897005",
+      "3000": "65e80240:b9897005"
+    },
+    "set:Commodore - 64 (Tapes)/Xenon (Europe).zip": {
+      "system": "C64",
+      "crc": "cb17bae6",
+      "600": "bfccc1c2:a1656965",
+      "1800": "5edb7d30:af0aab65",
+      "3000": "901c8c8a:af0aab65"
+    },
+    "set:Commodore - 64 (Tapes)/Zig Zag (Europe).zip": {
+      "system": "C64",
+      "crc": "5c9e195b",
+      "600": "4e3f610b:c2dc744f",
+      "1800": "b0572cb5:3684af4f",
+      "3000": "23c05d33:3684af4f"
+    },
+    "set:Commodore - 64 (Tapes)/Zzz (Europe).zip": {
+      "system": "C64",
+      "crc": "7061a6a2",
+      "600": "95775470:c2dc744f",
+      "1800": "85807c9e:3684af4f",
+      "3000": "ab1b20f0:3684af4f"
+    }
+  }
+}

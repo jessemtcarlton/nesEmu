@@ -16,6 +16,8 @@ for the project from public documentation. You can still give it the console's o
 | SG-1000, Master System, Game Gear | none | - | - |
 | Mega Drive / Genesis | none | - | - |
 | 32X | three boot ROMs | optional: built-in boot programs are included | `32X_G_BIOS.BIN` (68000 vectors, 256 bytes), `32X_M_BIOS.BIN` (master SH-2), `32X_S_BIOS.BIN` (slave SH-2) |
+| VIC-20 | KERNAL, BASIC and character ROM | optional: BeamRacer's own KERNAL, BASIC and font are included | a zip or folder of the three ROMs (8 KB KERNAL, 8 KB BASIC, 4 KB characters); a 1541 drive ROM (16 KB) for the true drive |
+| Commodore 64 | KERNAL, BASIC and character ROM | optional, as above | a zip or folder of the three ROMs (8 KB each, 4 KB characters); a 1541 drive ROM (16 KB) |
 | Plugin platforms | as the plugin declares | depends on the plugin: some have a built-in replacement, some need the file | the plugin's file name |
 
 ## The three-way BIOS setting
@@ -34,6 +36,15 @@ Where the settings are:
 - GBA: desktop **Emulation > Game Boy Advance > BIOS**; Android ☰ > **Game Boy Advance** > **BIOS** and **Import
   gba_bios.bin...**.
 - 32X: desktop **Emulation > 32X > BIOS**; Android ☰ > **32X** > **BIOS** and **Import the 32X BIOS files...**.
+
+- VIC-20 and C64: desktop **Emulation > Commodore > Firmware**; Android ☰ > **Commodore VIC-20 / 64** > **Firmware** and
+  the three **Import ... (zip)** buttons.
+
+BeamRacer's own Commodore firmware loads and runs cartridges, programs (`.prg`), tapes and disks and has a small BASIC
+(LOAD, RUN, LIST, PRINT, variables, FOR, GOSUB, DIM, POKE / PEEK and the common functions). Disk programs that bring their own
+fast loader need the original KERNAL and a 1541 drive ROM: with the drive ROM set, drive 8 is a true 1541 with its own 6502;
+without it, a faster virtual drive that answers the documented DOS commands. The original ROMs' identity travels with states
+and netplay.
 
 A change restarts a running GBA or 32X game; the FDS choice applies from the next disk game loaded.
 

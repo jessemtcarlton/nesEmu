@@ -174,11 +174,32 @@ Console and pads power-cycle a running game; the two sound options apply at once
 **Automatic (the original files if found, else built-in)**, **Built-in (BeamRacer's own)**, **Original files only**, then
 **Set the 32X BIOS files...** (select all three files). A change restarts a running 32X game.
 
+### Emulation > Commodore (VIC-20 / C64)
+
+- **Video standard**: Auto (by the file name: PAL for European releases), NTSC (60 Hz), PAL (50 Hz).
+- **Firmware**: Automatic (the originals if set, else built-in), Built-in (BeamRacer's own), Original ROMs only; **Set VIC-20 ROMs
+  (zip or folder)...**, **Set C64 ROMs (zip or folder)...**, **Set 1541 drive ROM (zip or file)...**, **Forget the original
+  ROMs**. See [Firmware](firmware.md).
+- **C64 SID**: 6581 (original), 8580 (later C64s).
+- **VIC-20 memory**: Auto (the expansion the program or cartridge needs), None (5 KB), 3 KB, 8 KB, 16 KB, 24 KB, 32 KB (with BLK5).
+- **Border**: Normal (as a TV showed it), Full, None (the picture only).
+- **Joystick in port 1 (C64)**: most C64 games read port 2; turn this on for the few that read port 1.
+
+Every item except the joystick port power-cycles a running game.
+
 ### Emulation > Platforms
 
 Hidden when no plugin platform is loaded. One **<platform> settings...** item per plugin platform (a settings window
 built from the plugin's settings), then the commands of the running plugin platform, with their shortcuts (plugin
 shortcuts always need Ctrl, Alt or Shift).
+
+## Media (computers)
+
+Shown while a VIC-20 or C64 game runs. One submenu per drive (the datasette, disk drive 8, the cartridge port): the images of
+the game's set (pick one to insert it), **Next disk**, the sides of a two-sided disk, **Eject**, **Write protect** and **Revert
+disk to the original...**. Disk writes go to a copy kept with the game's saves, never into your image; Revert throws that copy
+away. In netplay only the host changes disks; during a movie the changes come from the movie. **Next disk** is also the Switch
+disk side hotkey.
 
 ## Disk (NES only)
 
@@ -269,6 +290,10 @@ status line ("No HD pack active" or "Active: <name> (<n>x, last frame <ms> ms)")
 | Turbo rate (player 1: turbo A = S; turbo B = A) | 30, 20, 15, 10 presses / second (default 15). The caption names player 1's turbo bindings |
 | Autofire / autohold (TAS) | Autohold (held every frame) and Autofire (pressed every other frame), each with Player 1 ... (A, B, Select, Start, Up, Down, Left, Right); Autofire on odd frames (instead of even); Clear all |
 | Microphone: hold M (Famicom player 2 mic) | label naming the microphone key |
+| Keyboard capture | computers: every PC key goes to the emulated keyboard ([Computer keyboards](controls.md#computer-keyboards)) |
+| Type characters (symbolic keyboard) | computers: while capturing, typed characters are typed with the machine's own keys |
+| Paste text into the machine | computers: types the clipboard's text |
+| Stop typing | cancels a paste |
 
 ## Tools
 

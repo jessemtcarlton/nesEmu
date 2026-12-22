@@ -1,0 +1,814 @@
+{
+  "set": "c64-tapes",
+  "name": "Commodore 64 (Tapes)",
+  "date": "2026-12-21",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "source": "NesTest compat with Commodore's original KERNAL (NES_CBM_ROMS), so turbo loaders run on the datasette signal; 60 s is shorter than most tapes take to load",
+  "games": [
+    {
+      "title": "007 - A View to a Kill (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "1943 - One Year After (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "ACE 2088 (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Addams Family, The (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Airwolf 64 (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Alleykat (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Angleball (Europe) (Budget)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Archon 2 - Adept (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Arnie (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Atomic Robo-Kid (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Back to Reality (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bandana City (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Batman - The Caped Crusader (Europe) (Bleepload)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "BC Bill (Europe)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
+    },
+    {
+      "title": "Beach Volleyball (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Big Mac - The Mad Maintenance Man (Europe)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 2586 PC=$E3CA"
+    },
+    {
+      "title": "Black Magic (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Blue Max 2001 (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bonka (Europe)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
+    },
+    {
+      "title": "BraveStarr (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Buck Rogers - Planet of Zoom (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Burger Chase (Europe)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
+    },
+    {
+      "title": "Captain America and the Doom Tube (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cave Fighter (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Championship Golf (Europe)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
+    },
+    {
+      "title": "Circus (Europe)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 2302"
+    },
+    {
+      "title": "Code Hunter (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Comet Game (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cops 'n Robbers (Europe)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1920"
+    },
+    {
+      "title": "Cowboy Kidz (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Creations (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cyberball - Football in the 21st Century (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Daley Thompson's Decathlon (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Darkman (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Deceptor (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Denis through the Drinking Glass (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Die Hard II - Die Harder (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dogfight 2187 (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Double, The (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dropzone (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Edd the Duck! (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Emlyn Hughes International Soccer (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Escape MCP (Europe)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
+    },
+    {
+      "title": "Excaliba (Europe)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 1675 PC=$00C3"
+    },
+    {
+      "title": "Eye (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fantasy World Dizzy (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Final Blow (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fist II (Europe)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 1992 PC=$89D4"
+    },
+    {
+      "title": "Football Manager World Cup Edition (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Frankie Goes to Hollywood (Europe)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
+    },
+    {
+      "title": "Fun School 3 for the Under 5s (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Game Over (Europe) (Ocean)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 471 frames (a fade)"
+    },
+    {
+      "title": "Gauntlet (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ghostbusters 2 (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gogo the Ghost (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Grand Prix 500cc (Europe)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
+    },
+    {
+      "title": "Green Beret (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 277 frames (a fade)"
+    },
+    {
+      "title": "Gunstar (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Happiest Days of Your Life, The (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Headache (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hideous! (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hoodoo Voodoo (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Human Killing Machine (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hustler (Europe)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
+    },
+    {
+      "title": "IK+ (Europe) (Activision)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Indiana Jones and the Temple of Doom (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "International 5 A-Side (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "International Tennis (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jail Break (Europe) (CHR)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Joe Blade (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kaktus (Europe)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
+    },
+    {
+      "title": "Kentilla (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Knight Games (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kong Strikes Back (Europe)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1579"
+    },
+    {
+      "title": "Labyrinth (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 66 frames (a fade)"
+    },
+    {
+      "title": "Last Ninja Remix (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Legend of the Amazon Women, The (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Loco (Europe)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
+    },
+    {
+      "title": "Magic Rufus (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Master Chess (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mean Streak (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Metro Blitz (Europe)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
+    },
+    {
+      "title": "Microprose Soccer (Europe) (Rasterload)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mission Elevator (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Moontorc (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mr. Angry (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mystery of the Nile, The (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Neutral Zone (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ninja Scooter Simulator (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Odysseus - Trojan Warrior (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "One Man and His Droid (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Orion (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Paddington and the Disappearing Ink (Europe)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
+    },
+    {
+      "title": "Para Assault Course (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Percy the Potty Pigeon (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pitfall II - Lost Caverns (Europe) (Budget)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Popeye 3 - Wrestle Crazy (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Powerboat Simulator (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pro Tennis Simulator (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Protium (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Punchy (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 69 frames (a fade)"
+    },
+    {
+      "title": "R.B.I. Baseball 2 (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rambo (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Raster Runner (Europe) (Budget)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Red Heat (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Return of the Mutant Camels (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "River Raid (Europe)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
+    },
+    {
+      "title": "Robozone (Europe)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 1722 PC=$F346"
+    },
+    {
+      "title": "Rollercoaster Rumbler (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Running Man, The (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sailing (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Scarabaeus (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Scumball (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shadow Warriors (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shirley Muldowney's Top Fuel Challenge (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Silent Service (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Skramble (Europe) (Anirog)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
+    },
+    {
+      "title": "Slimey's Mine (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Snow Queen, The (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Son of Blagger (Europe) (ROM)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1991"
+    },
+    {
+      "title": "Space Shuttle Simulator (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Spider and the Fly (Europe)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
+    },
+    {
+      "title": "Spooks (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Stack Up (Europe)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 1479 PC=$0335"
+    },
+    {
+      "title": "Starfire (Europe)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
+    },
+    {
+      "title": "Steg the Slug (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Storm Warrior (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Street Sports Basketball (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Stuntman Seymour (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Summer Games II (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super League (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Snake Simulator (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Superkid in Space (Europe)",
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "?SYNTAX  ERROR"
+    },
+    {
+      "title": "Swap (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tangent (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Terra Cognita (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Thomas the Tank Engine's Fun with Words (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tiger Road (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Toadforce (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Total Eclipse II - The Sphinx Jinx (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Transylvanian Tower (Europe)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
+    },
+    {
+      "title": "Trooper Truck (Europe)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
+    },
+    {
+      "title": "Turrican (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "UN Squadron (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Vegas Jackpot (Europe) (Burner)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Viz (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "War in Middle Earth (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wheelin' Wallie (Europe)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
+    },
+    {
+      "title": "Wing Commander (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wizball (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "World Games (Europe)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
+    },
+    {
+      "title": "Xenon (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zig Zag (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zzz (Europe)",
+      "status": "ok",
+      "check": "ok"
+    }
+  ],
+  "sample": "154 of 1684 (every 11th, firmware zips left out)"
+}

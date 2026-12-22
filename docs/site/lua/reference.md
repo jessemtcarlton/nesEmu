@@ -253,7 +253,7 @@ A device given a position without its "aimed" control is drawn as aimed.
 
 ```
 {
-  system = "nes",                -- nes gb gbc snes gba vb pokemini gw sg1000 sms gg md 32x, or a plugin platform's id
+  system = "nes",                -- nes gb gbc snes gba vb pokemini gw sg1000 sms gg md 32x vic20 c64, or a plugin platform's id
   name = "...",                  -- the system's display name
   ports = {                      -- one per controller port
     { player = 1, name = "...", connected = true, buttons = { "A", "B", "Select", "Start", "Up", "Down", "Left", "Right" } },
@@ -263,6 +263,11 @@ A device given a position without its "aimed" control is drawn as aimed.
     { name = "Zapper", connected = false, controls = {
         { name = "X", kind = "axis", min = 0, max = 255 }, ... } },   -- kind: "button", "axis" or "valid"
   },
+  keyboard = {                   -- computers only (VIC-20, C64): nil on a console
+    name = "...", width = ..., height = ...,     -- the drawing's size in key units
+    keys = { { name = "Return", label = "RETURN", shifted = nil, x = ..., y = ..., w = ..., h = ...,
+               role = "shift", locking = true }, ... },   -- role (shift, ctrl, ...) and locking only on keys that have them
+  },
 }
 ```
 
@@ -270,6 +275,27 @@ Button names and order are the system's own (Super NES: `B Y Select Start Up Dow
 the NES (4 ports; devices Zapper and three more), Game Boy (1 port, 1 device), Super NES (2 ports) and Game Boy Advance
 (1 port) layouts. The `input` table also holds the [mouse stubs](reference-compat.md#stubs) `input.get`, `input.read`,
 `input.getmouse` and `input.update`.
+
+### Keyboards
+
+On a system with a keyboard (`input.layout().keyboard` is not nil):
+
+| Function | What it does |
+|---|---|
+| `input.keys()` -> table | the names of the keys held in the frame last applied |
+| `input.keydown(name)` -> boolean | whether that key is held in the frame last applied |
+| `input.presskey(name, [frames])` | holds the key from the next frame for `frames` frames (default 1; 0 releases it) |
+| `input.type(text)` -> number | types the text like a paste (one key at a time, at a rate the firmware reads); returns the characters queued |
+| `input.typing()` -> number | characters still to type |
+| `input.canceltyping()` | stops typing and releases the keys `presskey` holds |
+
+Keys are named as in `input.layout().keyboard.keys` (any case). The keys a script presses or types are added to the user's
+before the frame, so a movie records them. On a system without a keyboard these raise `this system has no keyboard`; an
+unknown name raises `no key '...' (keys: ...)`.
+
+```lua
+input.type('10 PRINT "HELLO"\nRUN\n')
+```
 
 ## Canvases
 

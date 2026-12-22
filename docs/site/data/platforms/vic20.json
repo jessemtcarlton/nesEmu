@@ -3,16 +3,247 @@
   "order": 120,
   "name": "Commodore VIC-20",
   "maker": "Commodore",
-  "status": "in progress",
+  "status": "partial",
   "branch": "commodore",
-  "summary": "Shares the 6502 core, VIAs, keyboard and media layer with the C64; the VIC chip is on branch vic20-vic.",
-  "planned": "Shares the 6502 core, VIAs, keyboard and media layer with the C64; the VIC chip is on branch vic20-vic.",
+  "summary": "The VIC 6560 / 6561 (video and sound), two VIA 6522s, memory expansions chosen by the content, cartridges by address, tapes, the 1540 / 1541 disk drive, joystick, paddles and keyboard, on the 6502 and the firmware shared with the C64.",
+  "core": "cores/vic20.md",
+  "cleanroom": [
+    "../cleanroom/COMMODORE.md",
+    "../cleanroom/COMMODORE-VIC.md",
+    "../cleanroom/COMMODORE-DRIVE.md",
+    "../cleanroom/KEYBOARD.md"
+  ],
+  "code": [
+    "src/CommodoreCore",
+    "src/Mos6502Core"
+  ],
   "variants": [
     {
-      "name": "VIC-20",
-      "status": "in progress",
-      "notes": "branches commodore, vic20-vic"
+      "name": "NTSC VIC-20 (6560)",
+      "status": "done"
+    },
+    {
+      "name": "PAL VIC-20 (6561)",
+      "status": "done"
+    },
+    {
+      "name": "Memory: none, 3 KB, 8 / 16 / 24 KB, 32 KB with BLK5 (auto by content)",
+      "status": "done"
+    },
+    {
+      "name": "Cartridges (.a0 .b0 .20 .40 .60 .70, .crt, .prg)",
+      "status": "done"
+    },
+    {
+      "name": "Tapes (.tap, .t64) and disks (.d64 / .g64 / .nib)",
+      "status": "done"
+    },
+    {
+      "name": "Joystick, paddles, keyboard",
+      "status": "done"
+    },
+    {
+      "name": "Light pen",
+      "status": "not supported"
     }
   ],
-  "compat": []
+  "firmware": {
+    "summary": "Built-in, original optional",
+    "builtIn": "BeamRacer's own KERNAL (stubs at the documented entry points running C# routines), a V2-format BASIC interpreter and an 8 x 8 font (src/CommodoreCore/CbmFirmware*.cs, CbmFont.cs). Loads and runs cartridges, .prg, .t64, .tap and .d64.",
+    "original": "Commodore's KERNAL, BASIC and character ROMs and the 1541 drive ROM from the user's files (Auto / Built-in / Original); their CRC is the IBiosCore identity in states and netplay."
+  },
+  "tests": [
+    {
+      "suite": "Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs",
+      "command": "NesTest cbmtest --roms <dir>",
+      "result": "all passed",
+      "source": "cbmtest run on branch commodore after the merge of main"
+    },
+    {
+      "suite": "Core contract: state, rewind, run-ahead, movies",
+      "command": "NesTest coretest",
+      "result": "all passed",
+      "source": "coretest run on branch commodore"
+    },
+    {
+      "suite": "Disks, GCR and the 1541",
+      "command": "NesTest cbmdisktest",
+      "result": "all passed",
+      "source": "tools/NesTest/CbmDiskTest.cs"
+    },
+    {
+      "suite": "VIC 6560 / 6561 alone",
+      "command": "NesTest vic6560test",
+      "result": "all passed",
+      "source": "tools/NesTest/Vic6560Test.cs"
+    },
+    {
+      "suite": "Regression baselines",
+      "command": "NesTest baseline check tools/NesTest/baselines/vic20-set.json --roms <dir>",
+      "result": "292 entries",
+      "source": "tools/NesTest/baselines"
+    }
+  ],
+  "compat": [
+    "vic20"
+  ],
+  "improvements": [
+    {
+      "title": "Memory expansion picked for you",
+      "detail": "Auto chooses the RAM the cartridge or program needs (Vic20.cs)."
+    },
+    {
+      "title": "Runs without Commodore's ROMs",
+      "detail": "The built-in KERNAL and BASIC load and run cartridges, programs, tapes and disks."
+    },
+    {
+      "title": "Disks are never written",
+      "detail": "Writes go to a per-game overlay with the saves; Revert throws it away."
+    },
+    {
+      "title": "Paste text",
+      "detail": "The clipboard is typed on the emulated keyboard at a rate the firmware reads."
+    }
+  ],
+  "knownIssues": [
+    {
+      "title": "Built-in firmware limits",
+      "detail": "Fast loaders and programs that drive the serial bus need the original KERNAL and a 1541 drive ROM; no REL files; floats rounded to the 5-byte format.",
+      "source": "docs/cleanroom/COMMODORE.md"
+    },
+    {
+      "title": "Keyboard ghosting",
+      "detail": "Three keys never make a fourth.",
+      "source": "src/CommodoreCore/CbmKeyboard.cs"
+    },
+    {
+      "title": "VIC details",
+      "detail": "No interlace bit, no open bus at 9100h-910Fh, light pen only latched.",
+      "source": "docs/cleanroom/COMMODORE.md"
+    },
+    {
+      "title": "Title screens waiting for a key",
+      "detail": "The sweep's scripted input presses SPACE, RETURN and fire only; these stop at a title or menu asking for F1, Y / N or a number (seen on the contact sheet), so they count as frozen without being broken.",
+      "source": "sweep contact sheet, tools/NesTest/CompatTest.Cbm.cs",
+      "games": [
+        "Amok! (World)",
+        "Bank Robber (World)",
+        "Commodore Artist (Japan, USA) (Program)",
+        "Congo Bongo (Japan, USA)",
+        "Defender (World) (v1.1)",
+        "Dig Dug (Japan, USA)",
+        "Dot Gobbler (Japan, USA)",
+        "Dot Gobbler (Japan, USA) (Alt)",
+        "E.T. - The Extra Terrestrial (Europe)",
+        "E.T. - The Extra Terrestrial (Europe) (Alt)",
+        "Face Maker (World)",
+        "Face Maker (World) (Alt)",
+        "Flipper 1.0 (Japan, USA)",
+        "Jelly Monsters (Japan, USA)",
+        "Medieval Joust (World)",
+        "Medieval Joust (World) (Alt)",
+        "Monster Maze (World)",
+        "Sargon II Chess (Japan, USA)",
+        "Sargon II Chess (Japan, USA) (Alt)",
+        "VC-20 Diagnostic (Europe) (Program)",
+        "VIC Color Test (Germany) (Program)",
+        "VIC Music Composer, The (Japan, USA) (Program)",
+        "VIC Music Composer, The (Japan, USA) (Alt) (Program)",
+        "VIC Super Slot (Japan, USA)",
+        "VIC Super Slot (Japan, USA) (Alt)",
+        "VICMon (World) (SYS 24576) (Program)",
+        "VICMon (World) (SYS 45056) (Program)",
+        "VICMon 2 (World) (SYS 24576) (Program)",
+        "Victerm 40 (World) (Program)"
+      ]
+    },
+    {
+      "title": "Black screen with the built-in firmware",
+      "detail": "These stay on a blank screen with BeamRacer's KERNAL: the Scott Adams adventure cartridges started with SYS 32592, several 16 KB cartridges and the BASIC extensions and monitors that patch the original BASIC ROM. Cause not yet found for the games (unverified whether the original ROMs run them).",
+      "source": "sweep contact sheet",
+      "games": [
+        "Adventureland Adventure (World) (SYS 32592)",
+        "Count Adventure, The (World) (SYS 32592)",
+        "Mission Impossible Adventure (World) (SYS 32592)",
+        "Pirate's Cove Adventure (World) (SYS 32592)",
+        "Voodoo Castle Adventure (World) (SYS 32592)",
+        "Miner 2049'er (Europe)",
+        "Miner 2049'er (Europe) (Alt)",
+        "Moon Patrol (Japan, USA)",
+        "Ms. Pac-Man (Japan, USA)",
+        "Catch-a-Snatch (Europe)",
+        "Space Ric-O-Shay (Japan, USA) [b]",
+        "Tomarc the Barbarian (World)",
+        "Trashman (World)",
+        "BASIC 4.0 (World) (Program)",
+        "Cassette Turbo (World) (Program)",
+        "Handy Toolkit (Netherlands) (Program)",
+        "VC Extra (World) (Program)",
+        "VIC Graph (World) (Program)",
+        "VIC 20 Micromon (World) (v1.2) (Program)"
+      ]
+    },
+    {
+      "title": "CPU jams",
+      "detail": "Stop on a jam opcode early: a ROM placed at the wrong address or a KERNAL entry the built-in firmware lacks (unverified which).",
+      "source": "sweep",
+      "games": [
+        "HesMon (World) (v1.1) (Program)",
+        "HesMon (World) (v1.1) (Alt) (Program)",
+        "Menagerie (World)",
+        "Menagerie (World) (Alt)",
+        "Menagerie (World) (Alt 2)",
+        "PET Loader (Europe) (Program)",
+        "Predator (Europe)",
+        "Predator (Japan, USA)",
+        "Quick Brown Fox (World) (SYS 32692) (Program)",
+        "Scram 20 (World)"
+      ]
+    },
+    {
+      "title": "Back at READY",
+      "detail": "BASIC extensions, toolkits and the music cartridges start and return to READY, which the sweep flags (basic-ready); several patch the original BASIC and need the original ROMs (unverified which). A few games also end at READY with the built-in firmware (Amazing Maze, Space Snake, Titan, Tutankham, Kindercomp; cause not yet found).",
+      "source": "sweep (tools/NesTest/CompatTest.Cbm.cs)",
+      "games": [
+        "Amazing Maze (World) (Alt)",
+        "Amazing Maze (World)",
+        "Assam (World) (SYS 700) (Program)",
+        "Buti Toolkit (World) (Program)",
+        "Combasic (World) (SYS 45056) (Program)",
+        "ExBASIC Level II (World) (Program)",
+        "HesWriter (World) (v1.1) (Program)",
+        "Hires Toolkit (World) (SYS 45056) (Program)",
+        "Kindercomp (World)",
+        "Programmer's Aid Cartridge (World) (SYS 28681) (Program)",
+        "Screen Master (World) (Program)",
+        "Space Snake (Netherlands)",
+        "Super Expander (World) (Program)",
+        "Titan (World)",
+        "Turtle Graphics (World) (Alt 2) (Program)",
+        "Turtle Graphics (World) (Alt) (Program)",
+        "Turtle Graphics (World) (Program)",
+        "Tutankham (World)",
+        "VC Song-Cartridge - Inventio-Pac (Germany) (Program) [b]",
+        "VC Song-Cartridge - The Mad Boogy (Germany) (Alt) (Program)",
+        "VC Song-Cartridge - The Mad Boogy (Germany) (Program)",
+        "VC Song-Cartridge - The Synthe-Song (Germany) (Program)",
+        "VIC Rabbit (World) (Program) [b]",
+        "VIC Stat (World) (Program)",
+        "VicTool (World) (SYS 45056) (Program)",
+        "W&T Parallel-Interface (World) (Program)"
+      ]
+    },
+    {
+      "title": "Firmware zips in the set",
+      "detail": "The set's [BIOS] zips are the ROMs themselves, not programs: set them in Emulation > Commodore > Firmware.",
+      "source": "src/CommodoreCore/CbmMachine.cs",
+      "games": [
+        "[BIOS] Commodore 1540 (World)",
+        "[BIOS] Commodore VIC-1001 (Japan)",
+        "[BIOS] Commodore VIC-20 (Europe)",
+        "[BIOS] Commodore VIC-20 (Sweden)",
+        "[BIOS] Commodore VIC-20 (USA)"
+      ]
+    }
+  ]
 }

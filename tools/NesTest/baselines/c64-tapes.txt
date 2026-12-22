@@ -1,0 +1,155 @@
+# 154 tapes, every 11th of the No-Intro "Commodore - 64 (Tapes)" set (built-in firmware)
+set:Commodore - 64 (Tapes)/007 - A View to a Kill (Europe).zip
+set:Commodore - 64 (Tapes)/1943 - One Year After (Europe).zip
+set:Commodore - 64 (Tapes)/ACE 2088 (Europe).zip
+set:Commodore - 64 (Tapes)/Addams Family, The (Europe).zip
+set:Commodore - 64 (Tapes)/Airwolf 64 (Europe).zip
+set:Commodore - 64 (Tapes)/Alleykat (Europe).zip
+set:Commodore - 64 (Tapes)/Angleball (Europe) (Budget).zip
+set:Commodore - 64 (Tapes)/Archon 2 - Adept (Europe).zip
+set:Commodore - 64 (Tapes)/Arnie (Europe).zip
+set:Commodore - 64 (Tapes)/Atomic Robo-Kid (Europe).zip
+set:Commodore - 64 (Tapes)/BC Bill (Europe).zip
+set:Commodore - 64 (Tapes)/Back to Reality (Europe).zip
+set:Commodore - 64 (Tapes)/Bandana City (Europe).zip
+set:Commodore - 64 (Tapes)/Batman - The Caped Crusader (Europe) (Bleepload).zip
+set:Commodore - 64 (Tapes)/Beach Volleyball (Europe).zip
+set:Commodore - 64 (Tapes)/Big Mac - The Mad Maintenance Man (Europe).zip
+set:Commodore - 64 (Tapes)/Black Magic (Europe).zip
+set:Commodore - 64 (Tapes)/Blue Max 2001 (Europe).zip
+set:Commodore - 64 (Tapes)/Bonka (Europe).zip
+set:Commodore - 64 (Tapes)/BraveStarr (Europe).zip
+set:Commodore - 64 (Tapes)/Buck Rogers - Planet of Zoom (Europe).zip
+set:Commodore - 64 (Tapes)/Burger Chase (Europe).zip
+set:Commodore - 64 (Tapes)/Captain America and the Doom Tube (Europe).zip
+set:Commodore - 64 (Tapes)/Cave Fighter (Europe).zip
+set:Commodore - 64 (Tapes)/Championship Golf (Europe).zip
+set:Commodore - 64 (Tapes)/Circus (Europe).zip
+set:Commodore - 64 (Tapes)/Code Hunter (Europe).zip
+set:Commodore - 64 (Tapes)/Comet Game (Europe).zip
+set:Commodore - 64 (Tapes)/Cops 'n Robbers (Europe).zip
+set:Commodore - 64 (Tapes)/Cowboy Kidz (Europe).zip
+set:Commodore - 64 (Tapes)/Creations (Europe).zip
+set:Commodore - 64 (Tapes)/Cyberball - Football in the 21st Century (Europe).zip
+set:Commodore - 64 (Tapes)/Daley Thompson's Decathlon (Europe).zip
+set:Commodore - 64 (Tapes)/Darkman (Europe).zip
+set:Commodore - 64 (Tapes)/Deceptor (Europe).zip
+set:Commodore - 64 (Tapes)/Denis through the Drinking Glass (Europe).zip
+set:Commodore - 64 (Tapes)/Die Hard II - Die Harder (Europe).zip
+set:Commodore - 64 (Tapes)/Dogfight 2187 (Europe).zip
+set:Commodore - 64 (Tapes)/Double, The (Europe).zip
+set:Commodore - 64 (Tapes)/Dropzone (Europe).zip
+set:Commodore - 64 (Tapes)/Edd the Duck! (Europe).zip
+set:Commodore - 64 (Tapes)/Emlyn Hughes International Soccer (Europe).zip
+set:Commodore - 64 (Tapes)/Escape MCP (Europe).zip
+set:Commodore - 64 (Tapes)/Excaliba (Europe).zip
+set:Commodore - 64 (Tapes)/Eye (Europe).zip
+set:Commodore - 64 (Tapes)/Fantasy World Dizzy (Europe).zip
+set:Commodore - 64 (Tapes)/Final Blow (Europe).zip
+set:Commodore - 64 (Tapes)/Fist II (Europe).zip
+set:Commodore - 64 (Tapes)/Football Manager World Cup Edition (Europe).zip
+set:Commodore - 64 (Tapes)/Frankie Goes to Hollywood (Europe).zip
+set:Commodore - 64 (Tapes)/Fun School 3 for the Under 5s (Europe).zip
+set:Commodore - 64 (Tapes)/Game Over (Europe) (Ocean).zip
+set:Commodore - 64 (Tapes)/Gauntlet (Europe).zip
+set:Commodore - 64 (Tapes)/Ghostbusters 2 (Europe).zip
+set:Commodore - 64 (Tapes)/Gogo the Ghost (Europe).zip
+set:Commodore - 64 (Tapes)/Grand Prix 500cc (Europe).zip
+set:Commodore - 64 (Tapes)/Green Beret (Europe).zip
+set:Commodore - 64 (Tapes)/Gunstar (Europe).zip
+set:Commodore - 64 (Tapes)/Happiest Days of Your Life, The (Europe).zip
+set:Commodore - 64 (Tapes)/Headache (Europe).zip
+set:Commodore - 64 (Tapes)/Hideous! (Europe).zip
+set:Commodore - 64 (Tapes)/Hoodoo Voodoo (Europe).zip
+set:Commodore - 64 (Tapes)/Human Killing Machine (Europe).zip
+set:Commodore - 64 (Tapes)/Hustler (Europe).zip
+set:Commodore - 64 (Tapes)/IK+ (Europe) (Activision).zip
+set:Commodore - 64 (Tapes)/Indiana Jones and the Temple of Doom (Europe).zip
+set:Commodore - 64 (Tapes)/International 5 A-Side (Europe).zip
+set:Commodore - 64 (Tapes)/International Tennis (Europe).zip
+set:Commodore - 64 (Tapes)/Jail Break (Europe) (CHR).zip
+set:Commodore - 64 (Tapes)/Joe Blade (Europe).zip
+set:Commodore - 64 (Tapes)/Kaktus (Europe).zip
+set:Commodore - 64 (Tapes)/Kentilla (Europe).zip
+set:Commodore - 64 (Tapes)/Knight Games (Europe).zip
+set:Commodore - 64 (Tapes)/Kong Strikes Back (Europe).zip
+set:Commodore - 64 (Tapes)/Labyrinth (Europe).zip
+set:Commodore - 64 (Tapes)/Last Ninja Remix (Europe).zip
+set:Commodore - 64 (Tapes)/Legend of the Amazon Women, The (Europe).zip
+set:Commodore - 64 (Tapes)/Loco (Europe).zip
+set:Commodore - 64 (Tapes)/Magic Rufus (Europe).zip
+set:Commodore - 64 (Tapes)/Master Chess (Europe).zip
+set:Commodore - 64 (Tapes)/Mean Streak (Europe).zip
+set:Commodore - 64 (Tapes)/Metro Blitz (Europe).zip
+set:Commodore - 64 (Tapes)/Microprose Soccer (Europe) (Rasterload).zip
+set:Commodore - 64 (Tapes)/Mission Elevator (Europe).zip
+set:Commodore - 64 (Tapes)/Moontorc (Europe).zip
+set:Commodore - 64 (Tapes)/Mr. Angry (Europe).zip
+set:Commodore - 64 (Tapes)/Mystery of the Nile, The (Europe).zip
+set:Commodore - 64 (Tapes)/Neutral Zone (Europe).zip
+set:Commodore - 64 (Tapes)/Ninja Scooter Simulator (Europe).zip
+set:Commodore - 64 (Tapes)/Odysseus - Trojan Warrior (Europe).zip
+set:Commodore - 64 (Tapes)/One Man and His Droid (Europe).zip
+set:Commodore - 64 (Tapes)/Orion (Europe).zip
+set:Commodore - 64 (Tapes)/Paddington and the Disappearing Ink (Europe).zip
+set:Commodore - 64 (Tapes)/Para Assault Course (Europe).zip
+set:Commodore - 64 (Tapes)/Percy the Potty Pigeon (Europe).zip
+set:Commodore - 64 (Tapes)/Pitfall II - Lost Caverns (Europe) (Budget).zip
+set:Commodore - 64 (Tapes)/Popeye 3 - Wrestle Crazy (Europe).zip
+set:Commodore - 64 (Tapes)/Powerboat Simulator (Europe).zip
+set:Commodore - 64 (Tapes)/Pro Tennis Simulator (Europe).zip
+set:Commodore - 64 (Tapes)/Protium (Europe).zip
+set:Commodore - 64 (Tapes)/Punchy (Europe).zip
+set:Commodore - 64 (Tapes)/R.B.I. Baseball 2 (Europe).zip
+set:Commodore - 64 (Tapes)/Rambo (Europe).zip
+set:Commodore - 64 (Tapes)/Raster Runner (Europe) (Budget).zip
+set:Commodore - 64 (Tapes)/Red Heat (Europe).zip
+set:Commodore - 64 (Tapes)/Return of the Mutant Camels (Europe).zip
+set:Commodore - 64 (Tapes)/River Raid (Europe).zip
+set:Commodore - 64 (Tapes)/Robozone (Europe).zip
+set:Commodore - 64 (Tapes)/Rollercoaster Rumbler (Europe).zip
+set:Commodore - 64 (Tapes)/Running Man, The (Europe).zip
+set:Commodore - 64 (Tapes)/Sailing (Europe).zip
+set:Commodore - 64 (Tapes)/Scarabaeus (Europe).zip
+set:Commodore - 64 (Tapes)/Scumball (Europe).zip
+set:Commodore - 64 (Tapes)/Shadow Warriors (Europe).zip
+set:Commodore - 64 (Tapes)/Shirley Muldowney's Top Fuel Challenge (Europe).zip
+set:Commodore - 64 (Tapes)/Silent Service (Europe).zip
+set:Commodore - 64 (Tapes)/Skramble (Europe) (Anirog).zip
+set:Commodore - 64 (Tapes)/Slimey's Mine (Europe).zip
+set:Commodore - 64 (Tapes)/Snow Queen, The (Europe).zip
+set:Commodore - 64 (Tapes)/Son of Blagger (Europe) (ROM).zip
+set:Commodore - 64 (Tapes)/Space Shuttle Simulator (Europe).zip
+set:Commodore - 64 (Tapes)/Spider and the Fly (Europe).zip
+set:Commodore - 64 (Tapes)/Spooks (Europe).zip
+set:Commodore - 64 (Tapes)/Stack Up (Europe).zip
+set:Commodore - 64 (Tapes)/Starfire (Europe).zip
+set:Commodore - 64 (Tapes)/Steg the Slug (Europe).zip
+set:Commodore - 64 (Tapes)/Storm Warrior (Europe).zip
+set:Commodore - 64 (Tapes)/Street Sports Basketball (Europe).zip
+set:Commodore - 64 (Tapes)/Stuntman Seymour (Europe).zip
+set:Commodore - 64 (Tapes)/Summer Games II (Europe).zip
+set:Commodore - 64 (Tapes)/Super League (Europe).zip
+set:Commodore - 64 (Tapes)/Super Snake Simulator (Europe).zip
+set:Commodore - 64 (Tapes)/Superkid in Space (Europe).zip
+set:Commodore - 64 (Tapes)/Swap (Europe).zip
+set:Commodore - 64 (Tapes)/Tangent (Europe).zip
+set:Commodore - 64 (Tapes)/Terra Cognita (Europe).zip
+set:Commodore - 64 (Tapes)/Thomas the Tank Engine's Fun with Words (Europe).zip
+set:Commodore - 64 (Tapes)/Tiger Road (Europe).zip
+set:Commodore - 64 (Tapes)/Toadforce (Europe).zip
+set:Commodore - 64 (Tapes)/Total Eclipse II - The Sphinx Jinx (Europe).zip
+set:Commodore - 64 (Tapes)/Transylvanian Tower (Europe).zip
+set:Commodore - 64 (Tapes)/Trooper Truck (Europe).zip
+set:Commodore - 64 (Tapes)/Turrican (Europe).zip
+set:Commodore - 64 (Tapes)/UN Squadron (Europe).zip
+set:Commodore - 64 (Tapes)/Vegas Jackpot (Europe) (Burner).zip
+set:Commodore - 64 (Tapes)/Viz (Europe).zip
+set:Commodore - 64 (Tapes)/War in Middle Earth (Europe).zip
+set:Commodore - 64 (Tapes)/Wheelin' Wallie (Europe).zip
+set:Commodore - 64 (Tapes)/Wing Commander (Europe).zip
+set:Commodore - 64 (Tapes)/Wizball (Europe).zip
+set:Commodore - 64 (Tapes)/World Games (Europe).zip
+set:Commodore - 64 (Tapes)/Xenon (Europe).zip
+set:Commodore - 64 (Tapes)/Zig Zag (Europe).zip
+set:Commodore - 64 (Tapes)/Zzz (Europe).zip

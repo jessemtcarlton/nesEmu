@@ -69,3 +69,17 @@ More in [What the app does](app.md).
 - **Six-button pads by default.** With a three-button setting for the few games that need it.
 - **Odd images load.** .smd, byte-swapped and copier-header images; other emulators' 16-bit-wide save files are accepted.
 
+## Commodore 64
+
+- **Runs without Commodore's ROMs.** The built-in KERNAL and BASIC load and run cartridges, programs, tapes and disks.
+- **Disks are never written.** Writes go to a per-game overlay with the saves; Revert throws it away.
+- **Paste text.** The clipboard is typed on the emulated keyboard at a rate the firmware reads.
+- **Movies, netplay, rewind and run-ahead with the keyboard.** Keys travel in the 32-byte input frame.
+
+## Commodore VIC-20
+
+- **Memory expansion picked for you.** Auto chooses the RAM the cartridge or program needs (Vic20.cs).
+- **Runs without Commodore's ROMs.** The built-in KERNAL and BASIC load and run cartridges, programs, tapes and disks.
+- **Disks are never written.** Writes go to a per-game overlay with the saves; Revert throws it away.
+- **Paste text.** The clipboard is typed on the emulated keyboard at a rate the firmware reads.
+
