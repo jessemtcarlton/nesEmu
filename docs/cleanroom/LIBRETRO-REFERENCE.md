@@ -83,7 +83,8 @@ PokeMini at 1x without its dot-matrix filter and without its 60 Hz mode (the Pok
 with a 60 Hz VDP (its default machine is European, 50 Hz), its MSX or MSX2 machine and a fixed clock; VICE without drive sounds, as an NTSC C64 (`vice_c64_model = C64 NTSC`) or VIC-20
 (`vice_vic20_model = VIC20 NTSC`), with BeamRacer's Commodore core in NTSC too: VICE takes PAL or NTSC from region words in the
 content's file name over its model option (seen: "(USA, Europe)" ran at 50.12 Hz, 384x272, "(USA)" at 59.83 Hz, 384x247), so
-the copy it loads is named without "Europe" / "PAL". VICE reads keys only through the keyboard callback
+the copy it loads is named without "Europe" / "PAL", and with "(USA)" added where no region is left ("Titan (World)" ran at
+50 Hz). VICE reads keys only through the keyboard callback
 (RETRO_ENVIRONMENT_SET_KEYBOARD_CALLBACK), which the host now calls on each key change (seen: Diamond Mine leaves "Press Return
 to Play" for "Get ready" after the scripted Return; before, it stayed on its title). blueMSX publishes its joystick as "Joy Up" ... and "1 / Coleco but.1" (trigger 1 = RetroPad A,
 id 8), "2 / ..." (trigger 2 = B, id 0); the host matches our Trigger A / B to them by name, and the keys (Return, Space)
