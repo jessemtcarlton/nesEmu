@@ -34,8 +34,8 @@ public partial class LibraryActivity
     List<SystemTile> SystemTiles()
     {
         var all = new List<ConsoleSystem>();
-        foreach (var f in _indexed.Values) foreach (var g in f.Games) all.Add(SystemOf(g));
-        foreach (var sc in _scans.Values) if (sc != null) foreach (var g in sc) if (!IsFirmware(g)) all.Add(SystemOf(g));
+        foreach (var f in _indexed.Values) foreach (var g in f.Games) all.AddRange(SystemsOf(g));
+        foreach (var sc in _scans.Values) if (sc != null) foreach (var g in sc) if (!IsFirmware(g)) all.AddRange(SystemsOf(g));
         return LibrarySystems.Tiles(all);
     }
 

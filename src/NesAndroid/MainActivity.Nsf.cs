@@ -13,6 +13,7 @@ public partial class MainActivity
     const int RequestNsfExport = 72, RequestNotifyPermission = 73;
     const string PrefNsfRepeat = "nsf_repeat";
     NsfPlayerScreen _nsfScreen = null!;
+    MusicPlayerScreen _musicScreen = null!;
     bool _nsfBackground, _askedNotify;
     (byte[] data, int song, int apuMute, int chipMute, string label, double from, double to)? _pendingExport;
 
@@ -25,6 +26,8 @@ public partial class MainActivity
         _nsfScreen.RepeatChanged = r => Store.Edit()!.PutInt(PrefNsfRepeat, (int)r)!.Apply();
         root.PlayerView = _nsfScreen;
         root.AddView(_nsfScreen, root.IndexOfChild(_controls) + 1);
+        _musicScreen = new MusicPlayerScreen(this, _host) { Visibility = ViewStates.Gone };
+        root.AddView(_musicScreen, root.IndexOfChild(_controls) + 1);
     }
 
     /// <summary>After a load: player screen for an NSF, game picture + touch controls otherwise.</summary>
@@ -33,15 +36,27 @@ public partial class MainActivity
         var p = _host.Nsf;
         if (p != null)
         {
+            _musicScreen.Visibility = ViewStates.Gone;
             _nsfScreen.Bind(p);
             _nsfScreen.Visibility = ViewStates.Visible;
+            ((GameLayout)_nsfScreen.Parent!).PlayerView = _nsfScreen;
             _controls.Visibility = ViewStates.Gone;
             if (!_nsfScreen.IsInTouchMode) _nsfScreen.FocusDefault(); // D-pad / remote: start on play / pause
             AskNotificationPermission();
         }
-        else if (_nsfScreen.Visibility == ViewStates.Visible)
+        else if (_host.MusicActive)
         {
             _nsfScreen.Visibility = ViewStates.Gone;
+            _musicScreen.Bind();
+            _musicScreen.Visibility = ViewStates.Visible;
+            ((GameLayout)_musicScreen.Parent!).PlayerView = _musicScreen; // laid out over the picture like the NSF screen
+            _controls.Visibility = ViewStates.Gone;
+            if (!_musicScreen.IsInTouchMode) _musicScreen.FocusDefault();
+        }
+        else if (_nsfScreen.Visibility == ViewStates.Visible || _musicScreen.Visibility == ViewStates.Visible)
+        {
+            _nsfScreen.Visibility = ViewStates.Gone;
+            _musicScreen.Visibility = ViewStates.Gone;
             _controls.Visibility = ViewStates.Visible;
         }
     }

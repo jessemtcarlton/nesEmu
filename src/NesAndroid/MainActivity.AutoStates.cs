@@ -93,7 +93,7 @@ public partial class MainActivity
     {
         var pref = ResumePref;
         if (pref == "never" || _host.AutoStatePath(0) is not { } path || !File.Exists(path)) return;
-        if (_host.Hardcore || _host.NetplayActive || _host.Movies.Active || _host.Nsf != null) return;
+        if (_host.Hardcore || _host.NetplayActive || _host.Movies.Active || _host.MusicMode) return;
         if (pref == "always") { LoadAutoState(0); return; }
         _resumeDialog?.Dismiss();
         _host.MenuPaused = true;

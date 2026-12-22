@@ -25,7 +25,7 @@ public sealed unsafe partial class EmulatorHost
 
     /// <summary>Why no auto state can be written for the running game now (null: it can).</summary>
     public string? AutoStateSkipReason() => AutoStates.SkipReason(_core.IsLoaded, SaveBase != null, Hardcore,
-        Netplay is { Role: NetplayRole.Client }, Movies.Mode == MovieMode.Playing, Nsf != null);
+        Netplay is { Role: NetplayRole.Client }, Movies.Mode == MovieMode.Playing, MusicMode);
 
     /// <summary>Writes the "on close" auto state when the setting is on. Returns a notice when it was skipped or failed, else null.</summary>
     public string? SaveCloseState()

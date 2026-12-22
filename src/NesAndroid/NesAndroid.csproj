@@ -47,6 +47,7 @@
     <ProjectReference Include="..\Sh2Core\Sh2Core.csproj" />
     <ProjectReference Include="..\PceCore\PceCore.csproj" />
     <ProjectReference Include="..\AtariCore\AtariCore.csproj" />
+    <ProjectReference Include="..\MusicCore\MusicCore.csproj" />
     <!-- save states walk NesCore fields via reflection: keep them all -->
     <TrimmerRootAssembly Include="NesCore" />
     <!-- the same for the Game Boy core's state -->

@@ -32,6 +32,7 @@ public sealed unsafe partial class EmulatorHost
     /// <summary>After each emulated frame (under EmuLock): fade / end of track / auto-advance; stops at the end of the list.</summary>
     void NsfTick()
     {
+        if (MusicActive && Music.Player.Stopped && !UserPaused) { UserPaused = true; NsfStateChanged?.Invoke(); } // the music player: the end of the list
         if (Nsf == null) return;
         Nsf.Update();
         if (Nsf.Stopped && !UserPaused) { UserPaused = true; NsfStateChanged?.Invoke(); }

@@ -598,7 +598,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 {
                     if (np != null && Netplay != np) continue; // disconnected meanwhile
                     // Rewind is suspended while a debugger is attached (its re-render would hit breakpoints) and during movies / netplay.
-                    if (NesDebugger == null && np == null && !Movies.Active && Nsf == null && RewindTick())
+                    if (NesDebugger == null && np == null && !Movies.Active && !MusicMode && RewindTick())
                     {
                         // the rewind sound: this frame's samples reversed, by frame so left stays left (EmulatorHost.Rewind.cs)
                         n = AudioFrames.Read(_core, _sampleBuf, out ch);
@@ -613,11 +613,11 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                         if (frameDone) { if (np == null) Movies.AfterFrame(_core); Lua.AfterFrame(); FramesRun++; AchievementsFrame(); NsfTick(); } // movie lag log (TAS), as on desktop
                         if (frameDone && np == null) AutoSaveTick(); // periodic autosave (EmulatorHost.Close.cs)
                         if (np != null) np.EndFrame();
-                        else if (frameDone && !Movies.Active && Nsf == null) RewindCapture();
+                        else if (frameDone && !Movies.Active && !MusicMode) RewindCapture();
                         FdsTick();
                         n = AudioFrames.Read(_core, _sampleBuf, out ch); // frames: mono, or left/right pairs from a stereo console
                         if (frameDone) RecordVideoFrame(n, ch); // the console's own samples, before speed / latency processing (EmulatorHost.Video.cs)
-                        present = Nsf == null && (!frameDone || (_pacer.Locked ? ShowLocked() : ShouldPresent(sw.ElapsedTicks, next, freq, ff || speed == 0 || speed > 100))); // NSF: the player screen covers the picture. Above 100%: show at most one frame per refresh (the display cannot take more; waiting on it would cap the speed)
+                        present = !MusicMode && (!frameDone || (_pacer.Locked ? ShowLocked() : ShouldPresent(sw.ElapsedTicks, next, freq, ff || speed == 0 || speed > 100))); // NSF: the player screen covers the picture. Above 100%: show at most one frame per refresh (the display cannot take more; waiting on it would cap the speed)
                     }
                     if (present) ConvertFrame(); // frameskip: skipped frames cost neither the conversion nor the Present
                 }
