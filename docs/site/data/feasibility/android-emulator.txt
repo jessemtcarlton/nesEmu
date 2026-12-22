@@ -1,0 +1,113 @@
+device: Google sdk_gphone64_x86_64, Android 15, ABI x86_64,arm64-v8a, 4 CPUs
+probe: DynamicMethod built and ran: f(4, 5) = 19 (right), first build and call 3.72 ms, 6.53 ns per call (checksum -1747812800)
+runtime: .NET 11.0.1, X64, dynamic code supported True, compiled True, Vector128 accelerated True, runtime CoreCLR
+== selftest: engines agree, decoders against known answers and Sh2Core
+ok   r3000a   Interpreter  state 189C3BF3 data 1D3F3D3A time 62173 instr 49533 halted True unknown 0
+ok   r3000a   DecodeCache  state 189C3BF3 data 1D3F3D3A time 62173 instr 49533 halted True unknown 0
+ok   r3000a   Recompiler   state 189C3BF3 data 1D3F3D3A time 62173 instr 49533 halted True unknown 0
+ok   vr4300   Interpreter  state 26712C2F data 84E18BFF time 73574 instr 47654 halted True unknown 0
+ok   vr4300   DecodeCache  state 26712C2F data 84E18BFF time 73574 instr 47654 halted True unknown 0
+ok   vr4300   Recompiler   state 26712C2F data 84E18BFF time 73574 instr 47654 halted True unknown 0
+ok   r5900    Interpreter  state 58F241F6 data 6FAAAF7C time 50697 instr 48897 halted True unknown 0
+ok   r5900    DecodeCache  state 58F241F6 data 6FAAAF7C time 50697 instr 48897 halted True unknown 0
+ok   r5900    Recompiler   state 58F241F6 data 6FAAAF7C time 50697 instr 48897 halted True unknown 0
+ok   sh2      Interpreter  state 68F4F871 data EEDC2B8B time 41176 instr 36610 halted True unknown 0
+ok   sh2      DecodeCache  state 68F4F871 data EEDC2B8B time 41176 instr 36610 halted True unknown 0
+ok   sh2      Recompiler   state 68F4F871 data EEDC2B8B time 41176 instr 36610 halted True unknown 0
+ok   sh2      vs Sh2Core: registers, T, MACL and data
+ok   sh4      Interpreter  state 42F396FA data B7A32146 time 42496 instr 39732 halted True unknown 0
+ok   sh4      DecodeCache  state 42F396FA data B7A32146 time 42496 instr 39732 halted True unknown 0
+ok   sh4      Recompiler   state 42F396FA data B7A32146 time 42496 instr 39732 halted True unknown 0
+ok   gekko    Interpreter  state 60BA11E2 data 9E45EE63 time 45539 instr 41859 halted True unknown 0
+ok   gekko    DecodeCache  state 60BA11E2 data 9E45EE63 time 45539 instr 41859 halted True unknown 0
+ok   gekko    Recompiler   state 60BA11E2 data 9E45EE63 time 45539 instr 41859 halted True unknown 0
+ok   arm60    Interpreter  state 9B7E3DA8 data E8B7BDCE time 79380 instr 43860 halted True unknown 0
+ok   arm60    DecodeCache  state 9B7E3DA8 data E8B7BDCE time 79380 instr 43860 halted True unknown 0
+ok   arm60    Recompiler   state 9B7E3DA8 data E8B7BDCE time 79380 instr 43860 halted True unknown 0
+ok   jagrisc  Interpreter  state E642C3E8 data 5692EB9C time 46839 instr 37013 halted True unknown 0
+ok   jagrisc  DecodeCache  state E642C3E8 data 5692EB9C time 46839 instr 37013 halted True unknown 0
+ok   jagrisc  Recompiler   state E642C3E8 data 5692EB9C time 46839 instr 37013 halted True unknown 0
+ok   known answers mips    Interpreter
+ok   known answers mips    Recompiler
+ok   known answers arm     Interpreter
+ok   known answers arm     Recompiler
+ok   known answers ppc     Interpreter
+ok   known answers ppc     Recompiler
+ok   known answers jaguar  Interpreter
+ok   known answers jaguar  Recompiler
+selftest failures: 0
+== CPU kernels: guest MIPS (median of runs, min-max), guest MHz of emulated time per second, cycles per instruction
+r3000a   Interpreter      27.9 MIPS (7.7-29.6)      35.1 guest MHz  CPI 1.26
+r3000a   DecodeCache     142.0 MIPS (123.5-155.3)     178.3 guest MHz  CPI 1.26
+r3000a   Recompiler      486.9 MIPS (452.4-715.8)     611.1 guest MHz  CPI 1.26  blocks 130 compile 5.7 ms
+vr4300   Interpreter      22.1 MIPS (16.5-26.3)      34.1 guest MHz  CPI 1.54
+vr4300   DecodeCache     101.5 MIPS (81.0-126.8)     156.7 guest MHz  CPI 1.54
+vr4300   Recompiler      765.4 MIPS (610.5-801.5)    1181.8 guest MHz  CPI 1.54  blocks 85 compile 4.7 ms
+r5900    Interpreter      20.6 MIPS (13.8-25.5)      21.4 guest MHz  CPI 1.04
+r5900    DecodeCache     107.9 MIPS (51.6-112.0)     111.9 guest MHz  CPI 1.04
+r5900    Recompiler      307.5 MIPS (300.6-460.7)     318.8 guest MHz  CPI 1.04  blocks 81 compile 8.2 ms
+sh2      Interpreter      18.9 MIPS (12.0-32.7)      21.3 guest MHz  CPI 1.12
+sh2      DecodeCache     124.4 MIPS (100.0-165.5)     139.8 guest MHz  CPI 1.12
+sh2      Recompiler      189.1 MIPS (185.5-312.5)     212.6 guest MHz  CPI 1.12  blocks 80 compile 9.9 ms
+sh2      Core             66.0 MIPS (50.4-91.4)      72.7 guest MHz  CPI 1.10
+sh4      Interpreter      33.6 MIPS (24.5-34.3)      36.0 guest MHz  CPI 1.07
+sh4      DecodeCache     127.5 MIPS (109.2-221.0)     136.4 guest MHz  CPI 1.07
+sh4      Recompiler      292.2 MIPS (219.7-293.8)     312.5 guest MHz  CPI 1.07  blocks 57 compile 1.9 ms
+gekko    Interpreter      26.2 MIPS (13.9-28.4)      28.5 guest MHz  CPI 1.09
+gekko    DecodeCache      69.6 MIPS (68.7-89.2)      75.7 guest MHz  CPI 1.09
+gekko    Recompiler      151.5 MIPS (121.5-165.2)     164.8 guest MHz  CPI 1.09  blocks 83 compile 9.3 ms
+arm60    Interpreter      17.5 MIPS (10.7-22.1)      31.6 guest MHz  CPI 1.81
+arm60    DecodeCache     111.7 MIPS (93.2-134.7)     202.2 guest MHz  CPI 1.81
+arm60    Recompiler      102.3 MIPS (68.6-107.2)     185.3 guest MHz  CPI 1.81  blocks 112 compile 4.6 ms
+jagrisc  Interpreter      17.3 MIPS (14.9-25.9)      21.8 guest MHz  CPI 1.26
+jagrisc  DecodeCache     107.0 MIPS (38.9-151.9)     135.3 guest MHz  CPI 1.26
+jagrisc  Recompiler      230.8 MIPS (150.1-241.6)     291.9 guest MHz  CPI 1.26  blocks 49 compile 2.5 ms
+v810     Core             48.2 MIPS (30.3-93.5)      88.2 guest MHz  CPI 1.83
+m68000   Core             20.2 MIPS (7.7-46.1)     202.4 guest MHz  CPI 10.00
+== scheduler: R3000A kernel in slices, N devices caught up after each slice
+r3000a Interpreter: unsynchronised                       37.8 MIPS    100 % of unsynchronised
+r3000a Interpreter: per instruction, 1 devices           27.2 MIPS     72 % of unsynchronised
+r3000a Interpreter: every 64 cycles, 1 devices           10.4 MIPS     28 % of unsynchronised
+r3000a Interpreter: every 1000 cycles, 1 devices         25.5 MIPS     67 % of unsynchronised
+r3000a Interpreter: per scanline (2148 cycles), 1 devices     22.2 MIPS     59 % of unsynchronised
+r3000a Interpreter: per instruction, 4 devices           16.6 MIPS     44 % of unsynchronised
+r3000a Interpreter: every 64 cycles, 4 devices           35.5 MIPS     94 % of unsynchronised
+r3000a Interpreter: every 1000 cycles, 4 devices         29.9 MIPS     79 % of unsynchronised
+r3000a Interpreter: per scanline (2148 cycles), 4 devices     34.1 MIPS     90 % of unsynchronised
+r3000a Interpreter: per instruction, 8 devices            7.7 MIPS     20 % of unsynchronised
+r3000a Interpreter: every 64 cycles, 8 devices           26.7 MIPS     71 % of unsynchronised
+r3000a Interpreter: every 1000 cycles, 8 devices         19.5 MIPS     52 % of unsynchronised
+r3000a Interpreter: per scanline (2148 cycles), 8 devices     23.4 MIPS     62 % of unsynchronised
+r3000a Recompiler: unsynchronised                       614.1 MIPS    100 % of unsynchronised
+r3000a Recompiler: per instruction, 1 devices            19.3 MIPS      3 % of unsynchronised
+r3000a Recompiler: every 64 cycles, 1 devices           574.0 MIPS     93 % of unsynchronised
+r3000a Recompiler: every 1000 cycles, 1 devices         610.4 MIPS     99 % of unsynchronised
+r3000a Recompiler: per scanline (2148 cycles), 1 devices    718.7 MIPS    117 % of unsynchronised
+r3000a Recompiler: per instruction, 4 devices            24.6 MIPS      4 % of unsynchronised
+r3000a Recompiler: every 64 cycles, 4 devices           405.8 MIPS     66 % of unsynchronised
+r3000a Recompiler: every 1000 cycles, 4 devices         577.8 MIPS     94 % of unsynchronised
+r3000a Recompiler: per scanline (2148 cycles), 4 devices    320.8 MIPS     52 % of unsynchronised
+r3000a Recompiler: per instruction, 8 devices            21.9 MIPS      4 % of unsynchronised
+r3000a Recompiler: every 64 cycles, 8 devices           403.5 MIPS     66 % of unsynchronised
+r3000a Recompiler: every 1000 cycles, 8 devices         255.9 MIPS     42 % of unsynchronised
+r3000a Recompiler: per scanline (2148 cycles), 8 devices    619.3 MIPS    101 % of unsynchronised
+== scheduler: two SH-2s in lockstep (Saturn)
+2x Sh2Core lockstep, slice 100000 cycles                 64.9 MIPS    100 % of unsynchronised
+2x Sh2Core lockstep, slice 1000 cycles                   29.4 MIPS     45 % of unsynchronised
+2x Sh2Core lockstep, slice 64 cycles                     79.8 MIPS    123 % of unsynchronised
+2x Sh2Core lockstep, slice 16 cycles                     53.6 MIPS     83 % of unsynchronised
+2x Sh2Core lockstep, slice 4 cycles                      45.8 MIPS     71 % of unsynchronised
+2x Sh2Core lockstep, slice 1 cycles                      38.2 MIPS     59 % of unsynchronised
+== CPU render kernels (one thread)
+N64 RDP-style tri 320x240, 3000 x ~60 px                       25.6 Mpixel/s (4.1-26.6)    0.323 Mprims/s
+PS2 GS-style tri 640x448, 10000 x ~100 px                      37.0 Mpixel/s (28.5-40.5)    0.365 Mprims/s
+PS2 GS-style alpha sprites 640x448, 2000 x 32x32              170.8 Mpixel/s (121.6-288.6)    0.189 Mprims/s
+Saturn VDP1-style distorted quads 352x240, 1500 x ~32x32      153.8 Mpixel/s (134.4-312.3)    0.227 Mprims/s
+3DO CEL-style quads 320x240, 1500 x 32x32 src                 278.2 Mpixel/s (242.8-428.3)    0.309 Mprims/s
+== MPEG-1 video decode kernel (one thread)
+MPEG-1 352x240 I-frame                                         3.43 ms/frame (1.83-11.66)
+MPEG-1 352x240 P-frame                                         1.91 ms/frame (1.60-2.21)
+MPEG-1 352x240 B-frame                                         1.68 ms/frame (1.62-2.25)
+MPEG-1 352x240 average over IBBPBBPBBPBB                       1.88 ms/frame (1.88-1.88)
+wrote /data/user/0/io.github.jessemtcarlton.beamracer.feasibility/files/feasibility.json
+FEASIBILITY DONE
