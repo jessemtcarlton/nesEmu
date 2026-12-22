@@ -182,7 +182,7 @@ public sealed class InputDisplayShape
         ConsoleSystem.VirtualBoy => VirtualBoy,
         ConsoleSystem.PokemonMini => PokemonMini,
         ConsoleSystem.GameAndWatch => GameAndWatch,
-        ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X => MegaDrive,
+        ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X or ConsoleSystem.SegaCd => MegaDrive,
         ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd => PcEngine,
         ConsoleSystem.Msx or ConsoleSystem.Msx2 => Msx,
         _ => Platforms.Find(system)?.Drawing,

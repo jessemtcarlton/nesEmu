@@ -7,7 +7,11 @@ without waiting, predicts the other players' input, and corrects itself when the
 play together.
 
 Systems: NES / Famicom, Game Boy, Game Boy Color, Super NES, Game Boy Advance, SG-1000, Master System, Game Gear, Mega
-Drive / Genesis, 32X, PC Engine / TurboGrafx-16, SuperGrafx, and plugin platforms that declare netplay support.
+Drive / Genesis, 32X, Sega CD / Mega-CD, PC Engine / TurboGrafx-16, SuperGrafx, and plugin platforms that declare netplay support.
+
+A Sega CD disc is never sent: every player needs their own copy, found by the disc's identity (its table of contents and
+first sectors) among the recent files and the library (desktop). An Android player can host a Sega CD game but cannot join
+one yet.
 
 ## Hosting (desktop)
 
@@ -74,7 +78,7 @@ SHA-256, and "Only accept games you may play, for example homebrew the host made
   entry, no states, cheats or achievements;
 - must match the announced SHA-256;
 - has a size limit per system: NES 4 MB, Game Boy / Color 8 MB, Super NES 8 MB, GBA 32 MB, Sega 8-bit 4 MB, Mega Drive 10
-  MB, 32X 8 MB, Virtual Boy 4 MB, Pokémon Mini 2 MB, Game & Watch 64 KB, PC Engine and SuperGrafx 4 MB.
+  MB, 32X 8 MB (a Sega CD disc: never), Virtual Boy 4 MB, Pokémon Mini 2 MB, Game & Watch 64 KB, PC Engine and SuperGrafx 4 MB.
 
 ## Rollback window and input delay
 
@@ -102,7 +106,7 @@ Local speed, fast-forward, slow motion and rewind are off during netplay.
 - Speeds below 100% when a player is in RetroAchievements hardcore: "Speeds below 100% are not allowed in
   RetroAchievements hardcore mode".
 - A different protocol version: "Protocol version mismatch (host X, you Y)". Both players need the same netplay protocol
-  (this version uses protocol 23).
+  (this version uses protocol 24).
 - A plugin platform the joiner does not have, or one without netplay support.
 - During netplay: save states, movies, the TAS editor, the debugger and code/data logger, frame advance, rewind, local
   speed changes ("Not available during netplay").

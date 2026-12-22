@@ -249,7 +249,7 @@ public sealed partial class EmulatorHost
             return PortInput.FromFrame(frame);
         }
         if (PceActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Turbo = q.Turbo, TurboPeriod = q.TurboPeriod, ZapperX = q.ZapperX, ZapperY = q.ZapperY, Paddle = q.Paddle, PowerPad = (byte)q.PowerPad, Flags = (byte)(q.Flags & (PortInput.FlagReset | PortInput.FlagPower)) };
-        if (SnesActive || MdActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags };
+        if (SnesActive || MdActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags, Tail = q.Tail }; // the tail: the Sega CD's media commands
         if (_core is PluginConsoleCore pc) return PluginFrame(pc.Platform, q);
         if (SmsActive)
         {
@@ -297,6 +297,8 @@ public sealed partial class EmulatorHost
     {
         if (RomFiles.IsCommodore(system)) { InstallCbm(system, path, patchPath); return; } // programs, disks, tapes: EmulatorHost.Commodore.cs
         if (RomFiles.IsMsx(system)) { InstallMsx(system, path, patchPath); return; } // cartridges, tapes, disks: EmulatorHost.Msx.cs
+        if (system == ConsoleSystem.SegaCd) { InstallMcd(path); return; } // a disc (no patches): EmulatorHost.SegaCd.cs
+        if (system == ConsoleSystem.PcEngineCd) throw new InvalidDataException("PC Engine CD-ROM discs are not emulated yet.");
         var file = RomImage.Read(File.ReadAllBytes(path), path, RomFiles.Extensions(system), patchPath == null ? null : File.ReadAllBytes(patchPath),
             patchPath == null ? null : Path.GetFileName(patchPath), system == ConsoleSystem.SuperNes);
         switch (system)
@@ -333,7 +335,9 @@ public sealed partial class EmulatorHost
             case ConsoleSystem.Commodore64:
             case ConsoleSystem.Msx:
             case ConsoleSystem.Msx2:
-                break; // read above (EmulatorHost.Commodore.cs, EmulatorHost.Msx.cs)
+            case ConsoleSystem.SegaCd:
+            case ConsoleSystem.PcEngineCd:
+                break; // read above (EmulatorHost.Commodore.cs, EmulatorHost.Msx.cs, EmulatorHost.SegaCd.cs)
             default:
                 var model = GbModelSetting;
                 InstallGameBoy(file.Image, model, GbBootRomFor(model, GbCartridgeHeader.Parse(file.Image).SupportsCgb), path, patchPath, null, file.PatchStatus);
@@ -489,6 +493,7 @@ public sealed partial class EmulatorHost
         _core = Nes;
         AttachKeyboard();
         _gameImage = null; _cartSaved = null; _gbaBios = null; _pmBios = null;
+        Md.CloseDiscs(); // a Sega CD game's files
         lock (FrontLock) HdValid = false;
     }
 

@@ -54,6 +54,7 @@ static partial class Program
         SnesCore.SnesAddOnBios.Mode = (SnesCore.SnesAddOnBiosMode)Math.Clamp(settings.SnesAddOnBios, 0, 2);
         PmCore.PmBios.Mode = (PmCore.PmBiosMode)Math.Clamp(settings.PmBios, 0, 2);
         MdCore.MarsBiosFile.Mode = (MdCore.MarsBiosMode)Math.Clamp(settings.MarsBios, 0, 2);
+        MdCore.McdBiosFile.Mode = (MdCore.McdBiosMode)Math.Clamp(settings.McdBios, 0, 2);
         PluginStartup.Load(settings, selfTest != null || pacingSecs > 0, approvePlugins); // before the window: its menus and filters list the plugins' platforms
         using var host = new EmulatorHost();
         var form = new MainForm(host, settings);
@@ -1050,6 +1051,7 @@ static partial class Program
         if (GameAndWatchSelfTest(form, host, outDir, Shot) is int gwFail and > 0) return gwFail; // Program.GameAndWatch.cs
         if (MegaDriveSelfTest(form, host, outDir, Shot) is int mdFail and > 0) return mdFail; // Program.MegaDrive.cs
         if (MarsSelfTest(form, host, outDir, Shot) is int marsFail and > 0) return marsFail; // Program.Mars.cs
+        if (SegaCdSelfTest(form, host, outDir, Shot) is int cdFail and > 0) return cdFail; // Program.SegaCd.cs
         if (PcEngineSelfTest(form, host, outDir, Shot) is int pceFail and > 0) return pceFail; // Program.PcEngine.cs
         if (PluginSelfTest(form, host, outDir, Shot) is int pluginFail and > 0) return pluginFail; // Program.Plugins.cs
         if (AtariSelfTest(form, host, outDir, Shot) is int atariFail and > 0) return atariFail; // Program.Atari.cs

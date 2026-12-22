@@ -119,6 +119,11 @@ public sealed class Settings
     /// <summary>Which boot ROMs 32X games run on (MdCore.MarsBiosMode): 0 = the user's three files if found, else the built-in
     /// ones; 1 = always the built-in ones; 2 = the user's only.</summary>
     public int MarsBios { get; set; }
+    /// <summary>Which BIOS Sega CD discs run on (MdCore.McdBiosMode): 0 = the user's file for the disc's region if found, else the
+    /// built-in one; 1 = always the built-in one; 2 = the user's only.</summary>
+    public int McdBios { get; set; }
+    /// <summary>The Sega CD's RAM cartridge in KB (0 = none, else 8 to 512, a power of two).</summary>
+    public int McdCartRam { get; set; }
     /// <summary>Video standard of SG-1000 / Master System games: "auto" (PAL for European releases by the file name), "ntsc" or
     /// "pal". The Game Gear is always 60 Hz.</summary>
     public string SmsVideo { get; set; } = "auto";

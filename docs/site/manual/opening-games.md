@@ -41,6 +41,7 @@ The system is chosen from the file name, and for a zip from the names of its ent
 | Game Gear | `.gg` | a Game Gear header's region code also tells a Game Gear game from a Master System one |
 | Mega Drive / Genesis | `.md`, `.gen`, `.smd`, `.bin` | `.smd` interleaved dumps are read; a `.bin` is a Mega Drive game only if its content says so ("SEGA" at 100h) |
 | 32X | `.32x`, `.bin` | a `.bin` is a 32X game when its header names the 32X |
+| Sega CD / Mega-CD | `.cue`, `.iso` | a cue sheet with its track files (`.bin`, one for the disc or one per track) beside it, or an `.iso` of the data track; see "Discs" below |
 | PC Engine / TurboGrafx-16 | `.pce` | a 512-byte copier header is removed and a bit-reversed TurboGrafx-16 dump is turned back automatically |
 | SuperGrafx | `.sgx` | a game from a "NEC - PC Engine SuperGrafx" folder runs on a SuperGrafx too |
 | VIC-20 | `.a0`, `.b0`, `.20`, `.40`, `.60`, `.70`, `.crt`, `.prg`, `.tap`, `.d64` | cartridge ROMs named by their address; a 16 KB `.60` / `.20` / `.40` holds two chips (the second at A000h). A `.prg`, `.crt`, `.tap` or `.d64` is a VIC-20 one by its content (VIC-20 load address or cartridge header) or a "VIC-20" in its path |
@@ -50,6 +51,22 @@ The system is chosen from the file name, and for a zip from the names of its ent
 | Any of the above | `.zip` | see below |
 
 Source: `NesCore.Systems.RomFiles` and the Open dialog filter in `src/NesEmu/MainForm.cs`.
+
+## Discs (Sega CD / Mega-CD)
+
+- Open the **`.cue`** (not its `.bin` track files): the tracks are read from the files the cue sheet names, in the same
+  folder (names are matched without regard to case). An **`.iso`** of the data track also works, without CD audio. CHD
+  images and zipped discs are not supported: convert a CHD to cue / bin first.
+- A disc is read from its files while it plays, never copied into memory. On Android, open discs from the library folder
+  (the file picker gives the app the cue sheet but not its track files; an `.iso` works from the picker).
+- A disc is a Sega CD disc when its first sector starts "SEGADISCSYSTEM". Any other disc is refused with a message; a PC
+  Engine CD-ROM disc is told apart but not emulated yet.
+- **Multi-disc games:** the other discs of a set named "(Disc 1)", "(Disc 2)", ... in the same folder (desktop: also an
+  `.m3u` list of the discs) come with it. Swap discs in the **Media** menu (Insert, Eject, Next disc): the drive opens and
+  closes its tray as when you change the disc on the console. The swap is part of the input, so it replays in movies,
+  rewind and netplay.
+- The console's region comes from the disc header and the file name like a Mega Drive cartridge's (the Mega Drive's region
+  setting applies), and picks which original BIOS is used when you have several.
 
 ## Zip files
 
@@ -97,7 +114,7 @@ restarts the game without its patch. On Android the same choice is the **Play as
 | "This ROM uses an unsupported mapper." | An NES cartridge board BeamRacer does not emulate. |
 | "This Super NES game cannot run in BeamRacer yet." (window title "BeamRacer - enhancement chip not supported") | The cartridge needs an enhancement chip the Super NES core lacks; the message names it. |
 | "This Game Boy Advance cartridge cannot run in BeamRacer." | An unsupported GBA cartridge, for example the e-Reader ("The e-Reader needs its card scanner, which is not emulated"). |
-| "FDS BIOS required", "Game Boy Advance BIOS required", "32X BIOS required" | The BIOS setting is "original only" and the file was not found. See [Firmware](firmware.md). |
+| "FDS BIOS required", "Game Boy Advance BIOS required", "32X BIOS required", "Sega CD BIOS required" | The BIOS setting is "original only" and the file was not found. See [Firmware](firmware.md). |
 | "Could not load ..." | The file could not be read or is not a game. A recent entry whose file is gone is removed. |
 
 On Android the window is titled "Cannot run this game" with the same text. In every case the game that was running keeps

@@ -29,7 +29,7 @@ The button at the bottom right reads "Choose library folder..." until a folder i
 - **Any other folder is scanned.** Each file's system (and for NES games the mapper) comes from its first bytes; a zip's
   from the first game inside it. Files that are not games are skipped, and so are folders named in the No-Intro / Redump
   style after systems BeamRacer does not run (for example "Nintendo - Virtual Boy" or "Nintendo - Nintendo 64"), without
-  being opened. Folders named after systems it runs ("Sega - Mega Drive - Genesis", "Sega - 32X", "NEC - PC Engine - TurboGrafx-16",
+  being opened. Folders named after systems it runs ("Sega - Mega Drive - Genesis", "Sega - 32X", "Sega - Mega-CD - Sega CD", "NEC - PC Engine - TurboGrafx-16",
   "NEC - PC Engine SuperGrafx", ...) are scanned.
 
 ### The scan cache
@@ -44,7 +44,7 @@ they are not opened again. The status line shows the scan's progress.
 - **Search box** ("Search titles  (Ctrl+F)"). Ctrl+F or F3 jump to it; Esc clears it (Esc with an empty box closes the
   window). Typing while the list has the focus goes on editing the search, and Up at the top of the list returns to it.
 - **System filter**: All systems, NES, Game Boy, Game Boy Color, Super NES, Game Boy Advance, SG-1000, Master System,
-  Game Gear, Virtual Boy, Pokémon Mini, Game & Watch, Mega Drive / Genesis, 32X, PC Engine / TurboGrafx-16, SuperGrafx,
+  Game Gear, Virtual Boy, Pokémon Mini, Game & Watch, Mega Drive / Genesis, 32X, Sega CD / Mega-CD, PC Engine / TurboGrafx-16, SuperGrafx,
   then each plugin platform.
 - **Region filter** and **mapper filter** ("All regions", "All mappers").
 - **Views** (the row of tabs): ★ Favourites, Recent, All (with its count), then each category with its count.

@@ -32,7 +32,7 @@ public sealed partial class EmulatorHost
         byte[]? file = null, patchBytes = null;
         try
         {
-            if (path != null) file = File.ReadAllBytes(path);
+            if (path != null) file = system == ConsoleSystem.SegaCd ? image : File.ReadAllBytes(path); // a disc: its identity
             if (patch != null) patchBytes = File.ReadAllBytes(patch);
         }
         catch (IOException) { file = null; patchBytes = null; } // moved or locked since it was opened: the running image is announced as it is
@@ -113,6 +113,13 @@ public sealed partial class EmulatorHost
         {
             InstallGw(load.Image, path, patchPath, eph, null);
             return Gw;
+        }
+        if (o.System == ConsoleSystem.SegaCd)
+        {
+            // a disc is never sent: the joiner plays its own copy, found by the disc's identity (NetplayGameMatcher)
+            if (path == null) throw new InvalidDataException("A Sega CD game can't be received over netplay: each player needs their own copy of the disc.");
+            InstallMcd(path, eph);
+            return Md;
         }
         if (RomFiles.IsMegaDriveFamily(o.System))
         {

@@ -64,6 +64,7 @@ public sealed class NetplayGameOffer
         ConsoleSystem.GameAndWatch => 64 << 10, // a program ROM dump is 1,856 or 4,096 bytes
         ConsoleSystem.MegaDrive => 10 << 20,
         ConsoleSystem.Sega32X => 8 << 20,
+        ConsoleSystem.SegaCd => 0, // a disc is never sent: each player opens their own copy (matched by CdImage.Identity)
         ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx => 4 << 20,
         ConsoleSystem.Vic20 or ConsoleSystem.Commodore64 => 16 << 20, // tapes (.tap) are the largest: a few MB
         ConsoleSystem.Msx or ConsoleSystem.Msx2 => 4 << 20, // the largest cartridges are 2 MB, disks 720 KB
