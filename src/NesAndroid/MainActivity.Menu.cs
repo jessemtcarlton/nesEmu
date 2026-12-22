@@ -416,6 +416,7 @@ public partial class MainActivity
         BuildGameBoyRows();
         BuildConsoleRows(); // Super NES and Game Boy Advance (MainActivity.Consoles.cs)
         BuildCommodoreRows(); // VIC-20 and C64 (MainActivity.Commodore.cs)
+        BuildAtari8Rows(); // MainActivity.Atari8.cs
         BuildMsxRows(); // MSX and MSX2 (MainActivity.Msx.cs)
         BuildTownsRows(); // MainActivity.FmTowns.cs
 

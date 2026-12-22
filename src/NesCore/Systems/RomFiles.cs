@@ -44,17 +44,17 @@ public static class RomFiles
     public static readonly string[] PcEngineExtensions = { ".pce" };
     /// <summary>SuperGrafx HuCards.</summary>
     public static readonly string[] SuperGrafxExtensions = { ".sgx" };
-    /// <summary>CD images (a cue sheet with its track files, or an .iso); which console a disc is for is read from its first data
+    /// <summary>CD images (a cue sheet with its track files, an .iso, or a CHD); which console a disc is for is read from its first data
     /// sector (<see cref="DetectCd"/>).</summary>
-    public static readonly string[] CdExtensions = { ".cue", ".ccd", ".iso" };
+    public static readonly string[] CdExtensions = { ".cue", ".ccd", ".iso", ".chd" };
 
     /// <summary>VIC-20 cartridge ROMs named by their address (.a0 = A000h, .20 = 2000h, ...: the No-Intro set's names).</summary>
     public static readonly string[] Vic20Extensions = { ".a0", ".b0", ".20", ".40", ".60", ".70" };
     /// <summary>Commodore 64 cartridges, programs, tapes and disks; a VIC-20 one by its content or a "VIC-20" in its path.</summary>
     public static readonly string[] Commodore64Extensions = { ".crt", ".prg", ".p00", ".t64", ".tap", ".d64", ".g64", ".nib", ".d71", ".d81" };
     static readonly string[] Vic20FileExtensions = [.. Vic20Extensions, .. Commodore64Extensions];
-    /// <summary>FM Towns CD images (.cue / .ccd sheets and their tracks, .iso) and floppy images (.d88, .d77, .hdm, .xdf).</summary>
-    public static readonly string[] FmTownsExtensions = { ".cue", ".ccd", ".iso", ".d88", ".d77", ".hdm", ".xdf" };
+    /// <summary>FM Towns CD images (.cue / .ccd sheets and their tracks, .iso, .chd) and floppy images (.d88, .d77, .hdm, .xdf).</summary>
+    public static readonly string[] FmTownsExtensions = { ".cue", ".ccd", ".iso", ".chd", ".d88", ".d77", ".hdm", ".xdf" };
 
     /// <summary>MSX cartridges (.rom; .mx1 / .mx2 name the machine), tapes (.cas) and disks (.dsk). A .rom or .cas is an MSX1
     /// program unless its folder names the MSX2; a .dsk is an MSX2 one unless its folder names the MSX1 (<see cref="RefineMsx"/>).</summary>
@@ -82,6 +82,21 @@ public static class RomFiles
         if (dir.Contains("MSX", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Msx;
         return null;
     }
+
+    /// <summary>Atari 400/800/XL/XE disks (.atr, .atx), binary load files (.xex), tapes (.cas) and cartridges with a header
+    /// (.car); raw cartridge dumps (.rom, .bin) are the computers' only in a folder named for them.</summary>
+    public static readonly string[] Atari8BitExtensions = { ".atr", ".atx", ".xex", ".car" };
+    static readonly string[] Atari8BitFileExtensions = [.. Atari8BitExtensions, ".cas", ".rom", ".bin"];
+
+    /// <summary>A generic ".rom" name says MSX, but a plugin platform's header (the 7800's "ATARI7800", the Lynx's "LYNX") says
+    /// otherwise: that header wins. Null when the name is not a .rom or no header matches.</summary>
+    public static ConsoleSystem? HeaderOverRomName(string name, ReadOnlySpan<byte> head, long size) =>
+        Path.GetExtension(name).Equals(".rom", StringComparison.OrdinalIgnoreCase) ? Platforms.Probe(head, name, size, byName: false) : null;
+
+    /// <summary>A .cas tape is the MSX's by its name, the Atari computers' when it starts with the "FUJI" chunk of the Atari .cas
+    /// format.</summary>
+    public static bool IsAtariCas(string name, ReadOnlySpan<byte> head) =>
+        Path.GetExtension(name).Equals(".cas", StringComparison.OrdinalIgnoreCase) && head.Length >= 4 && head[..4].SequenceEqual("FUJI"u8);
 
     /// <summary>True for the VIC-20 and the C64 (one core library runs both).</summary>
     public static bool IsCommodore(ConsoleSystem s) => s is ConsoleSystem.Vic20 or ConsoleSystem.Commodore64;
@@ -116,6 +131,7 @@ public static class RomFiles
         ConsoleSystem.SegaCd or ConsoleSystem.PcEngineCd => CdExtensions,
         ConsoleSystem.Vic20 => Vic20FileExtensions,
         ConsoleSystem.Commodore64 => Commodore64Extensions,
+        ConsoleSystem.Atari8Bit => Atari8BitFileExtensions,
         ConsoleSystem.FmTowns => FmTownsExtensions,
         ConsoleSystem.Msx or ConsoleSystem.Msx2 => MsxExtensions,
         _ when Platforms.Find(system) is { IsBuiltIn: false } p => p.Extensions,
@@ -149,6 +165,7 @@ public static class RomFiles
         foreach (var e in FmTownsExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.FmTowns;
         foreach (var e in Commodore64Extensions)
             if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return RefineCommodore(fileName, []);
+        foreach (var e in Atari8BitExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Atari8Bit;
         foreach (var e in MsxExtensions)
             if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return RefineMsx(fileName);
         if (Platforms.SystemOfName(fileName) is { } plugin) return plugin; // a plugin platform's own extension (docs/PLUGINS.md)
@@ -182,10 +199,10 @@ public static class RomFiles
 
     /// <summary>Consoles whose picture can be wider than 256 dots and is shown narrowed to the front's 256 with the sharp picture
     /// through the HD path (FrontFrame.CopyNarrow / CopyWide): the Mega Drive family's 320, the PC Engine family's 342 and 512,
-    /// the VIC-20's and the C64's with their borders, the MSX2's 512, the FM Towns' 640 x 400 / 480.</summary>
-    public static bool HasWidePicture(ConsoleSystem s) => IsMegaDriveFamily(s) || s == ConsoleSystem.SegaCd || IsPcEngineFamily(s) || IsCommodore(s) || IsMsx(s) || s == ConsoleSystem.FmTowns;
+    /// the VIC-20's and the C64's with their borders, the MSX2's 512, the FM Towns' 640 x 400 / 480, the Atari computers' 320.</summary>
+    public static bool HasWidePicture(ConsoleSystem s) => IsMegaDriveFamily(s) || s == ConsoleSystem.SegaCd || IsPcEngineFamily(s) || IsCommodore(s) || IsMsx(s) || s == ConsoleSystem.FmTowns || s == ConsoleSystem.Atari8Bit;
 
-    /// <summary>A CD image's name (.cue, .ccd, .iso).</summary>
+    /// <summary>A CD image's name (.cue, .ccd, .iso, .chd).</summary>
     public static bool IsCdName(string fileName) => CdImage.IsCdName(fileName);
 
     /// <summary>The console a disc is for, by its first data sector: "SEGADISCSYSTEM" at its start is a Sega CD disc (the Mega-CD
@@ -324,6 +341,18 @@ public static class RomFiles
         if (IsCdName(path)) return DetectCdFile(path);
         var s = SystemOfName(path);
         if (s is { } msx && IsMsx(msx) && CommodoreFolder(path) is { } cbm) return cbm; // a Commodore cartridge named .rom
+        if (s is { } tape && IsMsx(tape) && Path.GetExtension(path).ToLowerInvariant() is ".cas" or ".rom")
+        {
+            try
+            {
+                using var cs = File.OpenRead(path);
+                var ch = new byte[(int)Math.Min(cs.Length, ContentProbeBytes)];
+                cs.ReadExactly(ch);
+                if (IsAtariCas(path, ch)) return ConsoleSystem.Atari8Bit;
+                if (HeaderOverRomName(path, ch, cs.Length) is { } byHeader) return byHeader;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        }
         if (s is { } named && named != ConsoleSystem.MegaDrive && named != ConsoleSystem.Commodore64) return named;
         if (InGameAndWatchFolder(path)) return ConsoleSystem.GameAndWatch;
         try
@@ -360,6 +389,7 @@ public static class RomFiles
         string dir = Path.GetFileName(Path.GetDirectoryName(path) ?? "");
         if (dir.Contains("VIC-20", StringComparison.OrdinalIgnoreCase) || dir.Contains("VIC20", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Vic20;
         if (dir.Contains("Commodore - 64", StringComparison.OrdinalIgnoreCase) || dir.Equals("C64", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Commodore64;
+        if (dir.Contains("Atari - 8-bit", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Atari8Bit;
         return null;
     }
 
@@ -372,6 +402,8 @@ public static class RomFiles
             try { return DetectZip(new MemoryStream(data, false)); }
             catch (InvalidDataException) { return ConsoleSystem.Nes; }
         }
+        if (IsAtariCas(fileName, data)) return ConsoleSystem.Atari8Bit;
+        if (HeaderOverRomName(fileName, data, data.Length) is { } byHeader) return byHeader;
         if (SystemOfName(fileName) is { } s) return s == ConsoleSystem.Commodore64 ? RefineCommodore(fileName, data) : Refine(s, data, data.Length);
         return SystemOfContent(data, data.Length) ?? Platforms.Probe(data, fileName, data.Length) ?? ConsoleSystem.Nes;
     }
@@ -401,6 +433,14 @@ public static class RomFiles
                     int cg = 0;
                     for (int r; cg < ch.Length && (r = cs.Read(ch, cg, ch.Length - cg)) > 0;) cg += r;
                     return RefineCommodore(e.FullName, ch.AsSpan(0, cg));
+                }
+                if (IsMsx(s) && Path.GetExtension(e.Name).Equals(".cas", StringComparison.OrdinalIgnoreCase))
+                {
+                    using var ts = e.Open();
+                    var th = new byte[4];
+                    int tg = 0;
+                    for (int r; tg < th.Length && (r = ts.Read(th, tg, th.Length - tg)) > 0;) tg += r;
+                    if (IsAtariCas(e.Name, th.AsSpan(0, tg))) return ConsoleSystem.Atari8Bit;
                 }
                 if (s != ConsoleSystem.MegaDrive) return s;
                 using var ms = e.Open();

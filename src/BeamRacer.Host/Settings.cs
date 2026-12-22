@@ -189,6 +189,12 @@ public sealed class Settings
     public string Vic20Memory { get; set; } = "auto";
     public int CbmBorder { get; set; }
     public bool C64SwapJoysticks { get; set; }
+    /// <summary>Atari 400/800/XL/XE (Emulation &gt; Atari computers): the model (800 / xl / xe), video standard (auto / ntsc /
+    /// pal), the OS (auto: the originals when set; builtin) and the user's ROMs (a zip, folder or file: the OS and BASIC).</summary>
+    public string A8Model { get; set; } = "xl";
+    public string A8Video { get; set; } = "auto";
+    public string A8Firmware { get; set; } = "auto";
+    public string A8Roms { get; set; } = "";
 
     /// <summary>FM Towns (Emulation &gt; FM Towns): firmware (auto / builtin / original), the user's ROM set (a folder or zip with
     /// fmt_sys.rom, fmt_dos.rom, fmt_fnt.rom and optionally fmt_dic.rom) and the mouse in the second pad port.</summary>

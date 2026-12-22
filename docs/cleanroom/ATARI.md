@@ -1,6 +1,6 @@
 # Atari consoles: clean-room provenance
 
-The Atari cores in `src/AtariCore` (2600, 5200, 7800, Lynx) were written from public hardware documentation and from black-box observation
+The Atari cores in `src/AtariCore` (2600, 5200, 7800, Lynx, the 400/800/XL/XE computers) were written from public hardware documentation and from black-box observation
 only. No emulator's source code was read (Stella, ProSystem, a7800, Atari800, Altirra's source, Handy, Mednafen / Beetle, MAME
 and others), and no Atari firmware was disassembled. The CPU is `src/Mos6502Core` (see [MOS6502.md](MOS6502.md)).
 
@@ -28,9 +28,24 @@ and others), and no Atari firmware was disassembled. The CPU is `src/Mos6502Core
 | 5200: memory map (RAM, the 32 KB cartridge window, GTIA at C000h, ANTIC at D400h, POKEY at E800h, the 2 KB firmware), the controllers (pots for the stick, CONSOL bits 0-1 selecting the keypad, bit 2 powering the pots, the keypad's KBCODE table, the top button on KR2 as shift / break, the bottom button on the triggers, keyboard debounce off) | *Altirra Hardware Reference Manual*, chapter 13 |
 | 5200 firmware interface: the page-zero shadows (POKMSK 00h, RTCLOK 01h-02h, CRITIC 03h, ATRACT 04h, SDLSTL 05h-06h, SDMCTL 07h, PCOLR0-3 08h-0Bh, COLOR0-4 0Ch-10h, PADDL0-7 11h-18h) and the page-two vectors (VIMIRQ 200h ... VTIMR4 21Ah) | cc65's public 5200 headers (`_atari5200os.h`, the library's documentation of the console's RAM layout, read as a document) |
 | 5200 cartridge boards: one-chip, two-chip 16 KB and the 40 KB Bounty Bob board | Worked out from the dumps' own code (where absolute operands point), see "5200 firmware" below; the Bounty Bob bank registers (4FF6h-4FF9h / 5FF6h-5FF9h) are as the computer version of that board is publicly described (unverified for the 5200) |
+| 400/800/XL/XE memory map: RAM, the cartridge windows (8000h / A000h, TRIG3 on the XL / XE), the OS ROM (C000h-CFFFh and D800h-FFFFh), the self-test window (5000h-57FFh), I/O at D000h-D5FFh, PIA port B on the XL / XE (bit 0 OS ROM, bit 1 BASIC, bits 2-3 the 130XE bank, bit 4 CPU and bit 5 ANTIC bank access, bit 7 self-test), the 800's port B as joysticks 3-4 | *Altirra Hardware Reference Manual*, chapters 2, 5 and 8; the Atari 400/800 Hardware Manual (PIA) |
+| Keyboard codes (the 64 key codes, Shift / Control bits, Break, the console keys on CONSOL) and POKEY's keyboard scan and interrupts | *Altirra Hardware Reference Manual*, chapter 7 (keyboard table); the Atari 400/800 Hardware Manual |
+| Cartridges: standard 8 / 16 KB, XEGS 32-128 KB (D500h bank register), right-slot 8 KB; the .car header (CART, the type number, checksum) | *Altirra Hardware Reference Manual*, chapter 8 (cartridge types); the public .car format notes |
+| OS interface: the documented vectors (E450h-E47Fh: DISKIV, DSKINV, CIOV, SIOV, SETVBV, SYSVBV, XITVBV, ... WARMSV, COLDSV), the page-zero and page-two variables (CASINI, WARMST, BOOT?, DOSVEC, DOSINI, POKMSK, RTCLOK, CRITIC, ATRACT, the screen variables, VDSLST ... VVBLKD, the timers, the shadows, HATABS, the IOCBs, the DCB), CIO's commands and status codes, the handler table layout (open, close, get, put, status, special minus one, JMP init), SIO's DCB, the boot process (the boot header, DOSINI / CASINI, BOOT?, the cartridge's flags at BFFDh and its init / run vectors), binary load files (INITAD / RUNAD), the graphics modes 0-15 (their ANTIC modes, sizes, the text window), ATASCII and the screen codes | *De Re Atari* (chapters on the OS, display lists and the I/O system); the *Altirra Hardware Reference Manual* where it names OS addresses |
+| SIO disk commands (R, W, P, S, format) and status bytes, the 810's timing (command 2.63 ms, ACK 0.59 ms, 3.22 ms to the controller command, 9.66 ms to read a sector, 74.06 ms to return it, 5.3 ms a track step and 10 ms to settle, 288 rpm) | *Altirra Hardware Reference Manual*, chapter 10 (tables 51 and 56 and the 810 section) |
+| Disk images: .atr (the 16-byte header, short boot sectors), .atx (the "AT8X" header, track records, sector lists with status and angular position, weak-sector chunks), .cas ("FUJI", "baud", "data" chunks), .xex (FFFFh segments) | The public descriptions of the formats (the .atr / .cas documents of the SIO2PC tools, the A8 preservation project's ATX description); checked by parsing the set's own images |
 | Lynx serial EEPROM | 93C46 ... 93C86 data sheets (command set); the cartridge wiring from the Lynx homebrew notes |
 
 ## Firmware replacements
+
+- **400/800/XL/XE OS**: BeamRacer's own OS (`A8/Atari8Os.cs`, `Atari8.Os.cs`, `Atari8.Cio.cs`): a 16 KB image with the
+  documented vector table, handler tables and RAM layout. Its routines are traps into C# (CIO, SIO, the disk interface, SETVBV,
+  the system VBI, the keyboard IRQ, the device handlers, the boot); the NMI and IRQ entries, XITVBV and the memo pad are short
+  6502 routines written for it. A blocking operation (a disk transfer, a handler waiting for a key) jumps to a wait loop so
+  interrupts keep running while the drive's time passes. CIO calls handlers as 6502 routines through HATABS, so a DOS's D:
+  handler loaded from disk works. The font is BeamRacer's own (the 5200's). There is no BASIC replacement; the user's original
+  OS (10 KB / 16 KB) and BASIC (8 KB) are optional (unverified: no original ROMs were available here to run). Nothing of the
+  originals was read.
 
 - **7800**: without the original BIOS the console is put in the state the BIOS leaves for a 7800 cartridge (INPTCTRL $07: locked, MARIA
   on, BIOS out; MARIA's DMA off; S = $FF, I set) and the CPU starts at the cartridge's reset vector. The BIOS's cartridge
@@ -127,7 +142,22 @@ database's data was used.
   ever setting it (Activision's Boxing, Pitfall II) need it still counting at its slow rate. Written from the scheme descriptions above, then tuned on the
   No-Intro set's results (game titles only, no code).
 
+## 400/800/XL/XE: what was observed
+
+- The set's images were parsed (a short Python script, not in the repository) to check the .atx reading: three of the five
+  files are track images (40 tracks), one ".atx" is really an 8 KB cartridge dump and opens as one. A.E. (Side A) has phantom
+  (duplicate) sectors on track 5 and two empty tracks; its loader reads a chain of them whose path depends on the drive's exact
+  timing. With the manual's ideal 810 timing it takes a path that crashes; changing the timing moves the crash, so it does
+  not boot (cause unverified: the 810's real timing differs from the ideal, or the protection checks something else).
+- Air Rescue I is a DOS 2 disk: DOS boots, installs its D: handler and loads AUTORUN.SYS through BeamRacer's CIO; the program
+  then returns to DOS, which looks for DUP.SYS (not on the disk) and crashes. It probably needs BASIC (unverified).
+
 ## Test material
+
+- `tools/NesTest/fixtures/atari/hello8.s` (MIT): a binary load file that puts a line on E:, opens K:, reads keys, runs a
+  deferred VBI through SETVBV, moves player 0 with the joystick and plays a POKEY tone. `boot8.s`: a boot disk's sectors (the
+  documented boot header) that read a fourth sector through DSKINV. The test also builds an .atx of that disk with a missing
+  sector, a one-record boot tape and an 8 KB cartridge.
 
 - `tools/NesTest/fixtures/atari/bars2600.s`: a 2600 test program written for this project (MIT), assembled by NesTest's own
   assembler: colour bars, a joystick-driven player, missile and ball, a tone on Fire, Reset and Select read from SWCHB.
@@ -138,4 +168,5 @@ database's data was used.
 - `tools/NesTest/fixtures/atari/box5200.s`: a 5200 test program (MIT): a display list with a mode 7 title in the
   firmware's font, a DLI, player 0 moved by the stick, a POKEY tone on the bottom button, its own keypad interrupt handler.
 - The No-Intro 2600, 5200, 7800 and Lynx sets (not in the repository) for the compatibility sweeps; hashes-only baselines
-  `tools/NesTest/baselines/a2600-set.json`, `a5200-set.json`, `a7800-set.json`, `lynx-set.json`.
+  `tools/NesTest/baselines/a2600-set.json`, `a5200-set.json`, `a7800-set.json`, `lynx-set.json`; the 8-bit family set (a zip of
+  zips, extracted outside the repository for the sweep) in `a8-set.json`.

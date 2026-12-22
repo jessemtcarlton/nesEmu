@@ -214,6 +214,7 @@ public sealed class DisplayOptions
             case Systems.ConsoleSystem.PcEngineCd:
             case Systems.ConsoleSystem.Vic20:
             case Systems.ConsoleSystem.Commodore64:
+            case Systems.ConsoleSystem.Atari8Bit:
             case Systems.ConsoleSystem.Msx:
             case Systems.ConsoleSystem.Msx2:
             case Systems.ConsoleSystem.FmTowns:

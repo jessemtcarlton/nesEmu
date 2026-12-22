@@ -151,6 +151,7 @@ static partial class DocSite
         sb.Append("| [Tool tutorials](tools/index.md) | RAM search, cheat codes and the cheat finder, TAS editor, debugger, achievements, netplay, library, patches, writing a plugin |\n");
         sb.Append("| [Lua manual](lua/index.md) | Scripting: getting started, the editor and canvas, the full API reference, tested example scripts |\n");
         sb.Append("| [How we build cores](how-we-build-cores.md) | Clean room, CPU validation, timing and scheduling, buses, registers, save states, determinism, testing, performance |\n");
+        sb.Append("| [Feasibility of heavier systems](feasibility.md) | Which later consoles (PS1 to PS2, the CD systems) fit the 60 fps target: measured CPU kernels, IL recompilers, scheduler, render and MPEG-1 costs, desktop and Android |\n");
         sb.Append("| [Errata in the public documentation](errata.md) | Where games show a widely used hardware document is wrong or incomplete: evidence and proposed corrections |\n");
         sb.Append("| [What the app does](app.md) | Everything around the cores: rewind, run-ahead, netplay, movies, cheats, achievements, Lua, recording, frames, filters, library, BIOS, pacing, Android |\n");
         sb.Append("| [Plugin SDK guide](sdk.md) | Adding a platform as a DLL ([the contract](../PLUGINS.md)) |\n");

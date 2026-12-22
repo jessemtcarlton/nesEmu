@@ -30,9 +30,9 @@
       "status": "done"
     },
     {
-      "name": "CD-ROM (.cue / .ccd / .iso through the shared CD layer) and CD-DA",
+      "name": "CD-ROM (.cue / .ccd / .iso / .chd through the shared CD layer) and CD-DA",
       "status": "in progress",
-      "notes": "the drive's protocol is unpublished; the commands the firmware was seen to accept work, games stop after their first reads. .chd comes with the shared layer's CHD reader"
+      "notes": "the drive's protocol is unpublished; the commands the firmware was seen to accept work, games stop after their first reads. A .chd opens at load like an .iso (not in the media bay); booting one with the original ROMs is (unverified): no FM Towns ROMs were at hand when the CHD reader came"
     },
     {
       "name": "JIS keyboard, two Towns pads, mouse",
@@ -88,11 +88,6 @@
       "title": "No BeamRacer boot ROM",
       "detail": "The user's original ROMs are needed.",
       "source": "docs/cleanroom/FMTOWNS.md"
-    },
-    {
-      "title": "No .chd",
-      "detail": "Waits for the CHD reader of BeamRacer's shared CD image layer; the FM Towns opens discs through that layer, so it will read them then.",
-      "source": "src/NesCore/Media/Cd/CdImage.cs"
     },
     {
       "title": "Speed",

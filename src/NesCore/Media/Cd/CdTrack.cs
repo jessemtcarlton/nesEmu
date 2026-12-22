@@ -34,12 +34,15 @@ public sealed class CdTrack
     /// <summary>LBA just after the track.</summary>
     public int End => Start + Length;
 
-    // where the track's sectors are: its file (CdImage's file list), the byte offset of the sector at FileLba, the sector size in
-    // the file, the LBA of the first sector the file holds for this track (a PREGAP is not in the file), and big-endian samples
+    // where the track's sectors are: its file (CdImage's file list), the byte offset of the sector at Start, the sector size in
+    // the file, the LBAs of the first sector the file holds for this track (a PREGAP is not in the file) and of the one after
+    // its last, and big-endian samples
     internal int File { get; init; }
     internal long FileOffset { get; init; }
     internal int SectorSize { get; init; }
     internal int FileLba { get; init; }
     internal int FileEndLba { get; init; } = int.MaxValue;
     internal bool SwapSamples { get; init; }
+    // bytes from one sector to the next in the file (a CHD's 2448-byte frames), 0 when the sectors are packed
+    internal int Stride { get; init; }
 }
