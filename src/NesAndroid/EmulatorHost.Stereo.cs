@@ -85,9 +85,6 @@ public sealed unsafe partial class EmulatorHost
     /// thread), so the last game's picture does not show as the new game's 3-D.</summary>
     volatile bool _anaglyphReset = true;
 
-    /// <summary>The running game's Auto entry (its title and mode), or null when it is not on the list.</summary>
-    public AnaglyphGame? AnaglyphListed => _anaglyphGame;
-
     /// <summary>The detector runs for this game now: On, or Auto on a listed game that is detected (a Split listing needs none).</summary>
     bool AnaglyphDetecting => _core.IsLoaded && !StereoCoreActive
         && (AnaglyphSetting == AnaglyphMode.On || AnaglyphSetting == AnaglyphMode.Auto && _anaglyphGame is { Mode: AnaglyphGameMode.Detect });
