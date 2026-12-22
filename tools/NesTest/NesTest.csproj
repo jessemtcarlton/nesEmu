@@ -10,7 +10,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup><ProjectReference Include="..\..\src\NesCore\NesCore.csproj" /><ProjectReference Include="..\..\src\GbCore\GbCore.csproj" /><ProjectReference Include="..\..\src\SnesCore\SnesCore.csproj" /><ProjectReference Include="..\..\src\GbaCore\GbaCore.csproj" /><ProjectReference Include="..\..\src\Z80Core\Z80Core.csproj" /><ProjectReference Include="..\..\src\SmsCore\SmsCore.csproj" /><ProjectReference Include="..\..\src\M68kCore\M68kCore.csproj" /><ProjectReference Include="..\..\src\MdCore\MdCore.csproj" /><ProjectReference Include="..\..\src\Sh2Core\Sh2Core.csproj" /><ProjectReference Include="..\..\src\VbCore\VbCore.csproj" /><ProjectReference Include="..\..\src\PmCore\PmCore.csproj" /><ProjectReference Include="..\..\src\GwCore\GwCore.csproj" /><ProjectReference Include="..\..\src\PceCore\PceCore.csproj" /><ProjectReference Include="..\..\src\Mos6502Core\Mos6502Core.csproj" /><ProjectReference Include="..\..\src\CommodoreCore\CommodoreCore.csproj" />
-    <ProjectReference Include="..\..\src\AtariCore\AtariCore.csproj" /></ItemGroup>
+    <ProjectReference Include="..\..\src\AtariCore\AtariCore.csproj" />
+    <ProjectReference Include="..\..\src\X86Core\X86Core.csproj" /></ItemGroup>
   <!-- the desktop app's settings model (no WinForms dependency), for patchtest's settings.json round trips -->
   <ItemGroup>
     <Compile Include="..\..\src\NesEmu\Settings.cs" Link="NesEmu\Settings.cs" />
