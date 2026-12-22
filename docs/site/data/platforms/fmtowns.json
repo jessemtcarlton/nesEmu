@@ -3,14 +3,111 @@
   "order": 150,
   "name": "FM Towns",
   "maker": "Fujitsu",
-  "status": "queued",
-  "summary": "Planned: an x86 (80386-class) computer with CD-ROM, keyboard and floppy/hard disk media.",
-  "planned": "Planned: an x86 (80386-class) computer with CD-ROM, keyboard and floppy/hard disk media.",
+  "status": "partial",
+  "branch": "fmtowns",
+  "summary": "An 80386 + 387 interpreter (src/X86Core) and the original FM Towns board: memory map, two 8259s, two 8253s, the uPD71071 DMAC, the RTC, CRTC and two-layer / 256-colour video with sprites, YM2612 and RF5C68 sound, the MB8877A floppy controller, the CD-ROM drive as far as its protocol is known, keyboard, pads and mouse. Runs the user's original ROMs: floppies boot (MS-DOS 6.2 to its prompt); CD games stop after their IPL's first reads.",
+  "core": "cores/fmtowns.md",
+  "cleanroom": [
+    "../cleanroom/FMTOWNS.md"
+  ],
+  "code": [
+    "src/X86Core",
+    "src/FmTownsCore"
+  ],
   "variants": [
     {
-      "name": "FM Towns",
+      "name": "80386 CPU: real, protected, paging, virtual-8086; 387 FPU",
+      "status": "done",
+      "notes": "interpreter, Intel's per-instruction clocks; no decoded-instruction cache or JIT yet"
+    },
+    {
+      "name": "FM Towns (Model 1 / 2 class) with the original ROMs",
+      "status": "partial",
+      "notes": "boot ROM logo, floppy boot (MS-DOS 6.2 runs commands)"
+    },
+    {
+      "name": "Floppy images .d88 / .d77 / .hdm / .xdf, writes to overlay files",
+      "status": "done"
+    },
+    {
+      "name": "CD-ROM (.cue / .ccd / .iso) and CD-DA",
+      "status": "in progress",
+      "notes": "the drive's protocol is unpublished; the commands the firmware was seen to accept work, games stop after their first reads. No .chd (waits for the shared CD layer)"
+    },
+    {
+      "name": "JIS keyboard, two Towns pads, mouse",
+      "status": "partial",
+      "notes": "keyboard main block verified against MS-DOS; other keys unverified"
+    },
+    {
+      "name": "BeamRacer boot ROM (no original firmware)",
+      "status": "queued",
+      "notes": "what it must provide: docs/cleanroom/FMTOWNS.md"
+    },
+    {
+      "name": "SCSI hard disk, RS-232C, printer, IC card; Marty / Car Marty / Towns II and 486 models",
       "status": "queued"
     }
   ],
-  "compat": []
+  "firmware": {
+    "summary": "Original only (for now)",
+    "builtIn": "None yet: Built-in refuses to start with a message. docs/cleanroom/FMTOWNS.md lists what a replacement boot ROM must provide.",
+    "original": "The user's fmt_sys.rom, fmt_dos.rom, fmt_fnt.rom (and fmt_dic.rom) from a folder or zip (Emulation > FM Towns, Android: Menu > FM Towns); their CRC is the IBiosCore identity in states and netplay."
+  },
+  "tests": [
+    {
+      "suite": "SingleStepTests 80386 (real mode, 941 files)",
+      "command": "NesTest x86test",
+      "result": "1,758,659 / 1,758,699",
+      "passed": 1758659,
+      "total": 1758699,
+      "source": "x86test run on branch fmtowns (commit 61d8af4)"
+    },
+    {
+      "suite": "FM Towns chips, floppy and CD images, input; boot of a floppy the test writes (with the user's ROMs)",
+      "command": "NesTest fmtownstest --roms <folder>",
+      "result": "all passed",
+      "source": "tools/NesTest/FmTownsTest.cs"
+    },
+    {
+      "suite": "Core contract: determinism, rewind, run-ahead, netplay, movies (with FMTOWNS_ROMS)",
+      "command": "NesTest coretest",
+      "result": "all passed",
+      "source": "tools/NesTest/CoreTest.FmTowns.cs"
+    }
+  ],
+  "compat": [],
+  "improvements": [],
+  "knownIssues": [
+    {
+      "title": "CD games stop early",
+      "detail": "The CD-ROM drive's command set is unpublished; after the commands seen so far (seek, read, table of contents) games wait for a status the core does not give (command 80h with parameter 08h).",
+      "source": "src/FmTownsCore/Towns.Cd.cs"
+    },
+    {
+      "title": "No BeamRacer boot ROM",
+      "detail": "The user's original ROMs are needed.",
+      "source": "docs/cleanroom/FMTOWNS.md"
+    },
+    {
+      "title": "No .chd",
+      "detail": "Waits for BeamRacer's shared CD image layer.",
+      "source": "src/FmTownsCore/DiscImage.cs"
+    },
+    {
+      "title": "Speed",
+      "detail": "About 3-4 ms a frame on the desktop while DOS runs (measured with the scratch runner); Android untested for speed.",
+      "source": "docs/site/cores/fmtowns.md"
+    },
+    {
+      "title": "Android: floppies only",
+      "detail": "The Android app opens one file at a time, so CD images (a sheet and its track files) do not open there yet.",
+      "source": "src/NesAndroid/EmulatorHost.System.cs"
+    },
+    {
+      "title": "No achievements",
+      "detail": "RetroAchievements has a console id (58) but publishes no hash method for the FM Towns.",
+      "source": "src/NesCore/Achievements/AchievementSession.cs"
+    }
+  ]
 }

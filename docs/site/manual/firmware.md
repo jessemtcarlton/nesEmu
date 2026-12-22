@@ -19,6 +19,7 @@ for the project from public documentation. You can still give it the console's o
 | 32X | three boot ROMs | optional: built-in boot programs are included | `32X_G_BIOS.BIN` (68000 vectors, 256 bytes), `32X_M_BIOS.BIN` (master SH-2), `32X_S_BIOS.BIN` (slave SH-2) |
 | VIC-20 | KERNAL, BASIC and character ROM | optional: BeamRacer's own KERNAL, BASIC and font are included | a zip or folder of the three ROMs (8 KB KERNAL, 8 KB BASIC, 4 KB characters); a 1541 drive ROM (16 KB) for the true drive |
 | Commodore 64 | KERNAL, BASIC and character ROM | optional, as above | a zip or folder of the three ROMs (8 KB each, 4 KB characters); a 1541 drive ROM (16 KB) |
+| FM Towns | system ROM, OS ROM, font ROM (and dictionary ROM) | **required**: BeamRacer has no FM Towns boot ROM of its own yet | a zip or folder with `fmt_sys.rom` (256 KB), `fmt_dos.rom` (512 KB), `fmt_fnt.rom` (256 KB), optionally `fmt_dic.rom` (512 KB) |
 | Plugin platforms | as the plugin declares | depends on the plugin: some have a built-in replacement, some need the file | the plugin's file name |
 
 ## The three-way BIOS setting
@@ -40,6 +41,10 @@ Where the settings are:
 
 - VIC-20 and C64: desktop **Emulation > Commodore > Firmware**; Android ☰ > **Commodore VIC-20 / 64** > **Firmware** and
   the three **Import ... (zip)** buttons.
+
+- FM Towns: desktop **Emulation > FM Towns > Firmware** (Automatic, Original ROMs only; **Set the FM Towns ROMs (folder or
+  zip)...**, **Forget the ROMs**); Android ☰ > **FM Towns** > **Firmware** and **Import FM Towns ROM set (zip)...**. Both
+  choices need your ROMs for now.
 
 BeamRacer's own Commodore firmware loads and runs cartridges, programs (`.prg`), tapes and disks and has a small BASIC
 (LOAD, RUN, LIST, PRINT, variables, FOR, GOSUB, DIM, POKE / PEEK and the common functions). Disk programs that bring their own

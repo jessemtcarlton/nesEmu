@@ -213,6 +213,13 @@ Each change power-cycles a running game. The SuperGrafx uses these settings too.
 
 Every item except the joystick port power-cycles a running game.
 
+### Emulation > FM Towns
+
+- **Firmware**: Automatic (the original ROMs), Original ROMs only; **Set the FM Towns ROMs (folder or zip)...**, **Forget the
+  ROMs**. BeamRacer has no FM Towns boot ROM of its own yet, so a game needs the ROMs. See [Firmware](firmware.md).
+- **Mouse in pad port 2**: the Towns mouse in the second pad port. It follows your mouse while the keyboard is captured
+  (**Scroll Lock**); the pointer is then hidden and held in the picture.
+
 ### Emulation > Platforms
 
 Hidden when no plugin platform is loaded. One **<platform> settings...** item per plugin platform (a settings window

@@ -126,6 +126,12 @@ lens profile: scan its QR code, or type its numbers). See [VR and Cardboard](vr.
 None, 3 KB, 8 KB, 16 KB, 24 KB, 32 KB), **Border** (Normal, Full, None), **C64 joystick in port 1**. All but the joystick port
 restart a running game; none can change during netplay.
 
+## FM Towns
+
+**Firmware** (Auto, Original ROMs), **Import FM Towns ROM set (zip)...**, **Mouse in pad port 2 (drag on the picture, tap to
+click)**. The FM Towns needs your own ROMs. On Android only floppy images (`.d88`, `.d77`, `.hdm`) open for now: a CD image is a
+sheet with separate track files. Changes apply to the next game.
+
 ## Keyboard & media
 
 Shown while a computer runs: **On-screen keyboard**, **Keyboard opacity**, **Paste text**, **Stop typing** (see

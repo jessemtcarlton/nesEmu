@@ -1,0 +1,102 @@
+# FM Towns core
+
+The FM Towns core runs Fujitsu's FM Towns (the original Model 1 / 2 class: an 80386DX at 16 MHz with an 80387, 512 KB of
+VRAM, 128 KB of sprite RAM) on the user's own ROMs. Two projects make it:
+
+- `src/X86Core`: the 80386 and 80387 (`X86Core.Cpu386`, `Fpu387`), usable by any future x86 machine.
+- `src/FmTownsCore`: the board (`FmTownsCore.Towns`, partial files by topic) and its `IConsoleCore` side (`FmTowns.cs`).
+
+Both were written clean-room; the sources and what was learned by running the original firmware are in
+[FMTOWNS.md](../../cleanroom/FMTOWNS.md).
+
+**Status: partial.** The original boot ROMs start, boot floppies (MS-DOS 6.2 reaches its prompt and runs commands) and start
+the IPL of a CD game, which loads its first sectors; the CD-ROM drive's protocol is only partly known, so CD games stop soon
+after. BeamRacer has no boot ROM of its own for the machine yet.
+
+## At a glance
+
+| | |
+|---|---|
+| CPU | 80386DX at 16 MHz (`Towns.CpuClock`) with an 80387 |
+| RAM | 6 MB (`Towns.RamSize`: the largest original configuration) |
+| Frame | the CRTC's own: lines of (HST + 1) dots at the selected dot clock, (VST + 1) / 2 lines (`Towns.UpdateTiming`); the apps pace at 59.94 Hz |
+| Picture | 640 x 400 or 640 x 480 (and the 320-dot modes drawn doubled); two layers or one, sprites on layer 1 |
+| Sound | YM2612 (MdCore's) at 8 MHz / 144, RF5C68 PCM at 8 MHz / 384, CD-DA at 44.1 kHz; stereo |
+| Media | CD: `.cue` (with PREGAP), `.ccd` + `.img`, `.iso`; floppy: `.d88`, `.d77`, `.hdm`, `.xdf`, raw 2HD / 1.44 MB / 720 KB by size |
+| Input | two Towns pads (A, B, Run, Select), the mouse in pad port 2, the JIS keyboard |
+| Saves | CMOS (2 KB) and learning RAM (8 KB) as the battery file; floppy writes to overlay files (docs/MEDIA.md) |
+
+## The CPU
+
+`Cpu386` is an interpreter: each instruction is decoded from the code bytes as it runs (prefixes, ModRM / SIB, the operand and
+address size), executed, and charged its clocks from Intel's published 386 timings. Instruction fetch reads from a direct window
+on the current code page (`Cpu386.Memory.cs`); there is no decoded-instruction cache yet and no JIT (both were left until a
+profile asks for them: on the desktop a frame of MS-DOS takes about 2.5-4.3 ms against the 16.7 ms of real time; Android's
+speed has not been measured).
+
+- Real mode, protected mode (descriptors, gates, privilege checks, task switches through TSS), virtual-8086 mode, the I/O
+  permission bitmap, exceptions with double and triple fault (`Cpu386.Transfer.cs`, `Cpu386.Segments.cs`).
+- Paging with a TLB of 256 entries; the board maps RAM, VRAM views and ROMs as pages of byte arrays, and anything else goes to
+  the bus (`IX86Bus`).
+- The 387 works on doubles with exact 80-bit conversions to and from memory; exceptions are masked only.
+
+**Tests.** `NesTest x86test` runs the SingleStepTests 80386 real-mode suite (941 files, 1,758,699 tests): 1,758,659 pass. The 40
+left are the 386EX's on-chip I/O (the test machine's own ports), an IDIV overflow case where the 386EX gives a result instead of
+#DE, AAM 0's flags, and partial register state on faulting PUSHA / POPA and string instructions. No public protected-mode, V86
+or 387 single-step data exists yet for the 386; those paths are checked by the firmware and MS-DOS running.
+
+## The board
+
+| Part | File | Notes |
+|---|---|---|
+| Memory map | `Towns.cs` | RAM, C0000h FMR windows or RAM (0404h), F8000h boot ROM or RAM (0480h), VRAM views at 80000000h (two-layer) and 80100000h (one layer), sprite RAM 81000000h, OS / dictionary / font ROMs and learning RAM at C2000000h, system ROM at FFFC0000h |
+| Interrupts | `Pic8259.cs` | two 8259As; timer IR0, keyboard IR1, FDC IR6, CD IRQ9, VSYNC IRQ11, sound IRQ13 |
+| Timers | `Pit8253.cs` | two 8253s at 307.2 kHz; interval timer II; the 1 MHz free-running counter |
+| DMA | `Dmac71071.cs` | uPD71071; the FDC on channel 0, the CD on channel 3 |
+| Clock | `Rtc58321.cs` | starts at 1994-01-01 and runs with emulated time (deterministic) |
+| Video | `Towns.Video.cs` | CRTC timing and windows, the video output controller, 256 / 16 / 32768-colour layers, the FMR-compatible planes, sprites (1024, 16 x 16, rotation, palettes), rendered once a frame |
+| Sound | `Towns.Sound.cs`, `Rf5c68.cs` | mixed and resampled to the host rate; mute and volume registers |
+| Floppy | `Fdc8877.cs`, `FloppyDisk.cs` | MB8877A commands with seek / byte timing, two drives |
+| CD-ROM | `Towns.Cd.cs`, `DiscImage.cs` | the commands the firmware has been seen to accept (see the clean-room record); reads by DMA or by port, CD-DA playback |
+| Keyboard, pads, mouse | `Towns.Input.cs`, `TownsKeyboard.cs` | 2-byte key events at keyboard speed; the pad's Run / Select as Left+Right / Up+Down; the mouse's nibbles on the COM line |
+
+`ITownsDisc` is the interface the CD drive reads through; `DiscImage` is a minimal local reader (cue / ccd / iso, no .chd yet)
+to be replaced by BeamRacer's shared CD layer when it lands.
+
+## Firmware
+
+**Original** only: a folder or zip with `fmt_sys.rom` (256 KB), `fmt_dos.rom` (512 KB), `fmt_fnt.rom` (256 KB) and optionally
+`fmt_dic.rom` (512 KB) (Emulation > FM Towns > Firmware). Without them a game does not start and the message says what is
+missing. The clean-room record lists what a BeamRacer replacement must provide.
+
+## Input frame
+
+| Bytes | Content |
+|---|---|
+| 0, 1 | pads 1 and 2 in the NES pad's order (A, B, Select, Run, Up, Down, Left, Right), so the usual pad bindings apply |
+| 4, 5 | mouse movement since the last frame (signed X, Y) |
+| 6 | mouse buttons (bit 0 left, bit 1 right); bit 7: the mouse is plugged into pad port 2 |
+| 11 | reset / power flags |
+| 12-27 | the keyboard: one bit per key code |
+| 30, 31 | media commands (floppy and CD swaps) |
+
+## States, rewind, movies, netplay
+
+States are the reflection snapshot of the machine (`FmTowns` and everything below it), Brotli-compressed, with the media bay's
+state (what is inserted, the floppies' written sectors). The CD reader and the parsed floppies are rebuilt after a load. A
+power cycle goes back to the state right after loading. Netplay runs FM Towns games when both sides open the same image
+(CD tracks are never sent; a floppy set travels as its first disk); protocol 25.
+
+## Achievements
+
+RetroAchievements names a console id for the FM Towns (58, rc_consoles.h) but publishes no hash method for its discs or
+floppies, so achievements are off for it (`AchievementSession.SupportsSystem`).
+
+## Known gaps
+
+- The CD-ROM protocol beyond what the firmware was seen to accept: CD games stop after their IPL's first reads.
+- No BeamRacer boot ROM; no .chd reader (waits for the shared CD layer).
+- No SCSI hard disk, no RS-232C, no printer, no IC memory card; no Marty / Car Marty / Towns II hardware (the 486 models,
+  the new PCM, the hi-res modes).
+- Keyboard codes outside the main block unverified; no Android on-screen keyboard layout of its own beyond the shared one.
+- The 387's exceptions are masked only.
