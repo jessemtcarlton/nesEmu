@@ -102,7 +102,8 @@ picture at 4:3, all widths filling the same width of a television (`FrontFrame.C
 standard renderer; the HD path keeps it whole).
 
 **SuperGrafx**: the HuC6202 VPC (registers at 0008h-000Fh) chooses between the two VDCs' pixels by two window widths and
-four priority settings, and ST0-ST2 can be sent to the second VDC (`Pce.Video.cs`, sgxtech.txt).
+four priority settings (01b and 10b swapped from sgxtech.txt's text, as games need: see the clean-room notes), and ST0-ST2
+can be sent to the second VDC (`Pce.Video.cs`, sgxtech.txt).
 
 ## PSG
 
