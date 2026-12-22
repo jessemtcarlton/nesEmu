@@ -56,7 +56,7 @@ static partial class Program
         MdCore.MarsBiosFile.Mode = (MdCore.MarsBiosMode)Math.Clamp(settings.MarsBios, 0, 3);
         MdCore.McdBiosFile.Mode = (MdCore.McdBiosMode)Math.Clamp(settings.McdBios, 0, 3);
         PluginStartup.Load(settings, selfTest != null || pacingSecs > 0, approvePlugins); // before the window: its menus and filters list the plugins' platforms
-        using var host = new EmulatorHost();
+        using var host = new EmulatorHost(new WindowsPlatform());
         var form = new MainForm(host, settings);
         if (display != null) form.SetDisplayFromString(display);
         host.Start();
@@ -688,7 +688,7 @@ static partial class Program
     {
         int fail = 0;
         void Check(bool ok, string what) { if (!ok) { fail++; Console.Error.WriteLine("selftest: controllers: FAIL " + what); } }
-        var devices = host.Input.Devices;
+        var devices = (InputDevices)host.Input.Devices;
         var pad = devices.AddTestDevice("test:dualsense", "DualSense Wireless Controller (selftest)", NesCore.PadFamily.DualSense);
         try
         {

@@ -48,7 +48,7 @@ public sealed partial class EmulatorHost : IDisposable
     public event Action? FrameReady;
     public event Action<string>? Error;
 
-    readonly Input _input = new();
+    readonly Input _input;
     /// <summary>Keyboard / controller input and its bindings (the devices start on the UI thread, see MainForm.InitInput).</summary>
     public Input Input => _input;
     /// <summary>Live host input (keyboard/gamepad poll + mouse); one <see cref="PortInput"/> is sampled per emulated frame.</summary>
@@ -75,7 +75,8 @@ public sealed partial class EmulatorHost : IDisposable
     int _stepReq, _skipRun;
     readonly float[] _sampleBuf = new float[16384]; // one frame's sound: mono samples or interleaved left/right frames
 
-    public EmulatorHost() { _core = Nes; _speedAudio = new SpeedAudio(Nes.Apu.SampleRate); Lua = new NesCore.Scripting.LuaHost(Nes, new LuaEnv(this)); }
+    /// <summary>A host reading the keyboard and controllers of <paramref name="platform"/>.</summary>
+    public EmulatorHost(IHostPlatform platform) { _input = new Input(platform); _core = Nes; _speedAudio = new SpeedAudio(Nes.Apu.SampleRate); Lua = new NesCore.Scripting.LuaHost(Nes, new LuaEnv(this)); }
 
     public bool IsLoaded => _core.IsLoaded;
 

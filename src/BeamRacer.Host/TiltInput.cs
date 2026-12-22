@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using NesCore.Sensors;
 
 namespace NesEmu;
@@ -12,8 +11,6 @@ namespace NesEmu;
 /// </summary>
 public sealed class TiltInput(Input input) : ITiltSource
 {
-    [DllImport("user32.dll")] static extern bool GetCursorPos(out Point pt);
-    [StructLayout(LayoutKind.Sequential)] struct Point { public int X, Y; }
 
     /// <summary>Keys for tilt up (top edge down), down, left and right.</summary>
     public volatile KeySet Keys = new(Bind.Key('I'), Bind.Key('K'), Bind.Key('J'), Bind.Key('L'));
@@ -33,12 +30,12 @@ public sealed class TiltInput(Input input) : ITiltSource
     public sealed record KeyHold(Bind Key);
 
     bool _mouseHeld;
-    Point _anchor;
+    int _anchorX, _anchorY;
 
     public TiltReading Read()
     {
         float x = 0, y = 0;
-        bool active = Input.AppActive();
+        bool active = input.AppActive();
         var k = Keys;
         if (active)
         {
@@ -54,12 +51,12 @@ public sealed class TiltInput(Input input) : ITiltSource
             y -= Axis(sy) * MaxG; // stick up (positive) tilts the top edge down
         }
         var hold = MouseHold.Key;
-        if (active && !hold.IsNone && Down(hold) && GetCursorPos(out var p))
+        if (active && !hold.IsNone && Down(hold) && input.CursorPosition(out int px, out int py))
         {
-            if (!_mouseHeld) { _anchor = p; _mouseHeld = true; }
+            if (!_mouseHeld) { _anchorX = px; _anchorY = py; _mouseHeld = true; }
             float scale = MaxG / Math.Max(10, MousePixels);
-            x += (p.X - _anchor.X) * scale;
-            y += (p.Y - _anchor.Y) * scale;
+            x += (px - _anchorX) * scale;
+            y += (py - _anchorY) * scale;
         }
         else _mouseHeld = false;
         if (Extra?.Read() is { } e) { x += e.X; y += e.Y; }
@@ -75,5 +72,5 @@ public sealed class TiltInput(Input input) : ITiltSource
         return Math.Sign(v) * Math.Min(1f, (a - dead) / (32767f - dead));
     }
 
-    static bool Down(Bind b) => b.IsKey && Win32Keys.Instance.Down(b.Code);
+    bool Down(Bind b) => b.IsKey && input.KeyState.Down(b.Code);
 }
