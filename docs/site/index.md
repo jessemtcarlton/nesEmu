@@ -24,8 +24,8 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 2 partial, 3 in progress, 4 queued |
 | Core and CPU projects | 12 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 172,650 in 866 files |
-| Test commands | 108 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Source lines (non-blank C# and assembly) | 173,475 in 871 files |
+| Test commands | 109 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 5,948 titles in 13 sets, 5,712 ok (96.0%) |
 
 ## Platforms
@@ -336,8 +336,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/GwCore` | 12 | 1,225 |
 | `src/M68kCore` | 6 | 1,651 |
 | `src/MdCore` | 23 | 4,332 |
-| `src/NesAndroid` | 87 | 16,930 |
-| `src/NesCore` | 253 | 47,921 |
+| `src/NesAndroid` | 91 | 17,581 |
+| `src/NesCore` | 253 | 47,923 |
 | `src/NesEmu` | 141 | 26,776 |
 | `src/PceCore` | 16 | 2,460 |
 | `src/PmCore` | 23 | 2,495 |
@@ -347,8 +347,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/VbCore` | 14 | 2,200 |
 | `src/Z80Core` | 5 | 819 |
 | `samples/SamplePlatform` | 5 | 584 |
-| `tools/NesTest` | 138 | 45,978 |
-| total | 866 | 172,650 |
+| `tools/NesTest` | 139 | 46,150 |
+| total | 871 | 173,475 |
 
 ## Compatibility statuses
 

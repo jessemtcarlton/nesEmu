@@ -25,6 +25,16 @@ public sealed unsafe class PatternPanel : DebugPanel
             _text.TextSize = 11 * _d;
             _fill.SetStyle(Paint.Style.Fill!);
             Clickable = true;
+            Focusable = true; // D-pad / remote: left / right pick the palette
+        }
+
+        public override bool OnKeyDown(Keycode keyCode, KeyEvent? e)
+        {
+            int dir = keyCode == Keycode.DpadLeft ? -1 : keyCode == Keycode.DpadRight ? 1 : 0;
+            if (dir == 0 || P._sel + dir < 0 || P._sel + dir > 7) return base.OnKeyDown(keyCode, e); // the edge: the focus moves on
+            P._sel += dir;
+            Invalidate();
+            return true;
         }
 
         void Layout(out float s, out float x0, out float y0, out float x1, out float y1, out float gap)

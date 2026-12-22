@@ -51,6 +51,7 @@ public class LibraryActivity : Activity
     List<(string uri, string name)> _folders = new();
     HashSet<string> _favs = new();
     ListView _list = null!;
+    Button _openBtn = null!;
     TextView _empty = null!;
     EditText _search = null!;
     LinearLayout _catRow = null!, _regionRow = null!, _systemRow = null!;
@@ -62,6 +63,8 @@ public class LibraryActivity : Activity
     bool _destroyed;
     string _category = "Games";              // "" = all
     RegionGroup _region;
+
+    protected override void AttachBaseContext(Android.Content.Context? @base) => base.AttachBaseContext(Tv.Wrap(@base)); // larger text on a TV
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
@@ -89,7 +92,7 @@ public class LibraryActivity : Activity
 
         var bar = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
         bar.SetPadding(0, p8, 0, p8);
-        var open = UiUtil.Btn(this, "Open file…");
+        var open = _openBtn = UiUtil.Btn(this, "Open file…");
         open.Click += (_, _) => { var i = new Intent(); i.PutExtra(ExtraPick, true); SetResult(Result.Ok, i); Finish(); };
         var add = UiUtil.Btn(this, "+ Add folder…");
         UiUtil.Select(this, add, true); // the main way in: cyan
@@ -154,12 +157,35 @@ public class LibraryActivity : Activity
         _list.ItemClick += (_, e) => OnTap(_rows[e.Position]);
         _list.ItemLongClick += (_, e) => OnLong(_rows[e.Position]);
         root.AddView(_list, new LinearLayout.LayoutParams(-1, 0, 1f));
+        // D-pad: the search box sits between the buttons and the shelf (the focus search would skip it from the right-hand
+        // buttons and from the list)
+        _search.Id = View.GenerateViewId();
+        _list.NextFocusUpId = _search.Id;
+        foreach (var v in new View[] { open, add, _artBtn, close }) v.NextFocusDownId = _search.Id;
         SetContentView(frame);
+        Tv.Setup(this); // focus ring; on a TV landscape and overscan margins
+    }
+
+    bool _focusPlaced;
+
+    /// <summary>D-pad / remote: once the shelf has games, the focus starts on the first one (not on the buttons above), unless
+    /// the user already moved it there. Once per visit.</summary>
+    void FocusFirstGame()
+    {
+        if (_focusPlaced || _list.IsInTouchMode) return;
+        int first = _rows.FindIndex(r => r.Entry != null);
+        if (first < 0) return;
+        var f = CurrentFocus;
+        if (f != null && f != _openBtn) return; // the user is somewhere already
+        _focusPlaced = true;
+        _list.RequestFocus();
+        _list.SetSelection(first);
     }
 
     protected override void OnResume()
     {
         base.OnResume();
+        _focusPlaced = false;
         OnBoxArtChanged();
         Reload();
     }
@@ -464,6 +490,7 @@ public class LibraryActivity : Activity
         }
         _empty.Visibility = _rows.Count == 0 && words.Length == 0 ? ViewStates.Visible : ViewStates.Gone;
         _adapter.NotifyDataSetChanged();
+        FocusFirstGame();
     }
 
     // ------------------------------------------------------------ actions
@@ -545,11 +572,11 @@ public class LibraryActivity : Activity
         var frame = new FrameLayout(this);
         frame.SetPadding((int)(20 * d), (int)(8 * d), (int)(20 * d), 0);
         frame.AddView(edit);
-        new AlertDialog.Builder(this)!.SetTitle("Rename patched game")!
+        FocusRing.Attach(new AlertDialog.Builder(this)!.SetTitle("Rename patched game")!
             .SetMessage("Empty = default name (" + NesCore.Library.PatchedGame.DefaultName(p.RomFile, p.PatchFile) + "). Its saves keep their file names.")!
             .SetView(frame)!
             .SetPositiveButton("Rename", (_, _) => { PatchStore.Rename(this, p, edit.Text ?? ""); Rebuild(); })!
-            .SetNegativeButton("Cancel", (_, _) => { })!.Show();
+            .SetNegativeButton("Cancel", (_, _) => { })!.Show()!);
     }
 
     /// <summary>Long-press "Apply patch…" on a ROM: pick the patch, then open the ROM patched (remembered once it loads).</summary>
@@ -594,6 +621,12 @@ public class LibraryActivity : Activity
         new AlertDialog.Builder(this)!.SetTitle(e.Title)!
             .SetItems(items.Select(i => i.text).ToArray(), (_, a) => items[a.Which].act())!
             .SetNegativeButton("Cancel", (_, _) => { })!.Show();
+    }
+
+    /// <summary>Every picker this screen opens goes through <see cref="Tv.Picker"/> (TVs often have none).</summary>
+    public override void StartActivityForResult(Intent? intent, int requestCode)
+    {
+        if (Tv.Picker(this, intent) is { } i) base.StartActivityForResult(i, requestCode);
     }
 
     void AddFolder()

@@ -79,6 +79,7 @@ Remove Windows notification registration** first: it deletes the one registry ke
 
 - Android 7.0 (API 24) or newer; arm64, x64 or 32-bit ARM.
 - Optional: a USB or Bluetooth controller, keyboard or mouse.
+- The same APK runs on Google TV and Android TV: see [Google TV and Android TV](tv.md).
 
 ### Installing the APK
 

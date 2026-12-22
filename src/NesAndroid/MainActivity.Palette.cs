@@ -104,10 +104,10 @@ public partial class MainActivity
         Add(0, 360, (int)Math.Round(cur.Hue) + 180, v => cur.Hue = v - 180);
         Add(1, 200, (int)Math.Round(cur.Saturation * 100), v => cur.Saturation = v / 100.0);
         Update();
-        new AlertDialog.Builder(this)!.SetTitle("NTSC palette")!.SetView(layout)!
+        FocusRing.Attach(new AlertDialog.Builder(this)!.SetTitle("NTSC palette")!.SetView(layout)!
             .SetPositiveButton("OK", (_, _) => SavePalettePrefs())!
             .SetNegativeButton("Cancel", (_, _) => { Palettes.NtscSettings = orig; Palettes.Select(prevId); })!
-            .Show();
+            .Show()!);
     }
 
     void ShowDipDialog()

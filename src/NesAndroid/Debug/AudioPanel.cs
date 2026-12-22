@@ -5,7 +5,8 @@ using NesCore;
 
 namespace NesAndroid.Debug;
 
-/// <summary>Audio tab: per-channel oscilloscopes + channel state. Tap a strip to mute/unmute, long-press to solo.</summary>
+/// <summary>Audio tab: per-channel oscilloscopes + channel state. Tap a strip to mute/unmute, long-press to solo; with a D-pad
+/// or remote, up / down pick a strip (cyan outline), OK mutes, holding OK solos.</summary>
 public sealed class AudioPanel : DebugPanel
 {
     const int Rows = AudioTap.ChannelCount;
@@ -24,6 +25,8 @@ public sealed class AudioPanel : DebugPanel
         readonly Paint _text = new(PaintFlags.AntiAlias);
         readonly Android.Graphics.Path _path = new();
         float _downY; long _downT;
+        int _cursor; // the strip the D-pad picked (0 .. Rows - 2: the mix row has no switch)
+        bool _longPressed;
 
         public ScopeView(Context c, AudioPanel p) : base(c)
         {
@@ -32,6 +35,38 @@ public sealed class AudioPanel : DebugPanel
             _grid.Color = Color.Rgb(0x30, 0x38, 0x48);
             _fill.Color = Color.Rgb(0x10, 0x14, 0x1C);
             _text.TextSize = 11f * c.Resources!.DisplayMetrics!.Density;
+            Focusable = true;
+        }
+
+        public override bool OnKeyDown(Keycode keyCode, KeyEvent? e)
+        {
+            switch (keyCode)
+            {
+                case Keycode.DpadUp when _cursor > 0: _cursor--; Invalidate(); return true;
+                case Keycode.DpadDown when _cursor < Rows - 2: _cursor++; Invalidate(); return true;
+                case Keycode.DpadCenter or Keycode.Enter:
+                    if (e?.RepeatCount == 0) { e.StartTracking(); _longPressed = false; }
+                    return true;
+            }
+            return base.OnKeyDown(keyCode, e); // past the first / last strip: the focus moves on
+        }
+
+        public override bool OnKeyLongPress(Keycode keyCode, KeyEvent? e)
+        {
+            if (keyCode is not (Keycode.DpadCenter or Keycode.Enter)) return base.OnKeyLongPress(keyCode, e);
+            _longPressed = true;
+            _p._solo ^= 1 << _cursor;
+            _p._maskDirty = true;
+            Invalidate();
+            return true;
+        }
+
+        public override bool OnKeyUp(Keycode keyCode, KeyEvent? e)
+        {
+            if (keyCode is not (Keycode.DpadCenter or Keycode.Enter)) return base.OnKeyUp(keyCode, e);
+            if (!_longPressed && e?.IsCanceled != true) { _p._mute ^= 1 << _cursor; _p._maskDirty = true; Invalidate(); }
+            _longPressed = false;
+            return true;
         }
 
         protected override void OnDraw(Canvas canvas)
@@ -59,7 +94,23 @@ public sealed class AudioPanel : DebugPanel
                 string label = AudioTap.Names[r] + (r < Rows - 1 && (_p._solo & (1 << r)) != 0 ? " [solo]" : silenced ? " [muted]" : "");
                 _text.Color = UiUtil.Dim;
                 canvas.DrawText(label, 6, top + _text.TextSize + 2, _text);
+                if (r == _cursor && IsFocused && !IsInTouchMode)
+                {
+                    _grid.Color = UiUtil.Accent;
+                    _grid.SetStyle(Paint.Style.Stroke);
+                    _grid.StrokeWidth = 3f;
+                    canvas.DrawRect(1.5f, top, w - 1.5f, bot, _grid);
+                    _grid.SetStyle(Paint.Style.Fill);
+                    _grid.StrokeWidth = 1f;
+                    _grid.Color = Color.Rgb(0x30, 0x38, 0x48);
+                }
             }
+        }
+
+        protected override void OnFocusChanged(bool gainFocus, FocusSearchDirection direction, Rect? previouslyFocusedRect)
+        {
+            base.OnFocusChanged(gainFocus, direction, previouslyFocusedRect);
+            Invalidate();
         }
 
         public override bool OnTouchEvent(MotionEvent? e)

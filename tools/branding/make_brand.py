@@ -1,6 +1,7 @@
 """BeamRacer icon and store art generator, "Night Drive" identity (Python 3 + Pillow).
 
-    python tools/branding/make_brand.py
+    python tools/branding/make_brand.py          everything
+    python tools/branding/make_brand.py banner   only the TV banner
 
 Writes, relative to the repository root:
   src/NesEmu/BeamRacer.ico                                 Windows exe / window icon (16-256 px)
@@ -10,6 +11,7 @@ Writes, relative to the repository root:
   src/NesAndroid/Resources/mipmap-<density>/appicon_background.png  adaptive icon background (108 dp): the night scene
   docs/store/icon-512.png                                  Play Store listing icon (full square; Play rounds it)
   docs/store/feature-graphic.png                           Play Store feature graphic (1024x500)
+  src/NesAndroid/Resources/drawable-xhdpi/tv_banner.png    Android TV / Google TV home-screen banner (320x180)
   artifacts/icon_preview.png                               contact sheet of all of the above (build output, not committed)
 
 The picture: a CRT night sky over a receding magenta scanline floor, the lines drawn so far as faint amber phosphor
@@ -307,6 +309,40 @@ def feature_graphic(tagline, features):
     return scanlines(img, pitch=3, alpha=22).convert("RGB")
 
 
+def tv_banner():
+    """The Android TV home-screen banner (320 x 180 at xhdpi): the night scene with the wordmark and the beam under it.
+    Drawn at 4x and scaled down. The TV launcher puts no name under a banner, so the wordmark is the app's name here."""
+    ss = 4
+    W, H = 320 * ss, 180 * ss
+    img = night_scene(W, H, 0.74, detail=True, grid_alpha=150)
+    sky = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sky)
+    for j in range(7):  # the picture drawn so far: faint amber phosphor lines
+        yy = H * 0.10 + j * H * 0.035
+        sd.rectangle([0, yy, W, yy + ss * 1.5], fill=AMBER + (8 + j * 4,))
+    img = Image.alpha_composite(img, sky)
+    size, y = 42 * ss, int(H * 0.50)
+    f = font("ChakraPetch-BoldItalic.ttf", size)
+    tr = int(size * 0.02)
+    wb, wr = text_w(f, "BEAM", tr), text_w(f, "RACER", tr)
+    total = wb + tr + wr
+    x = W / 2 - total / 2
+    img = glow(img, lambda dd: draw_text(dd, (x, y), "BEAMRACER", f, (255, 60, 160, 130), tr), size * 0.18)
+    draw_text(ImageDraw.Draw(img), (x, y), "BEAM", f, INK + (255,), tr)
+    img = gradient_text(img, (x + wb + tr, y), "RACER", f, [(0, MAGENTA), (0.55, ORANGE), (1, AMBER)], tr)
+    img = streak(img, int(x - 30 * ss), int(x + total - 14 * ss), int(H * 0.61), 5 * ss, slant=0.6, glow_r=4 * ss, dot=5 * ss)
+    img = scanlines(img, pitch=3 * ss, alpha=22)
+    return img.resize((320, 180), Image.LANCZOS).convert("RGB")
+
+
+def write_banner():
+    folder = os.path.join(ROOT, "src", "NesAndroid", "Resources", "drawable-xhdpi")
+    os.makedirs(folder, exist_ok=True)
+    p = os.path.join(folder, "tv_banner.png")
+    tv_banner().save(p, optimize=True)
+    return p
+
+
 def preview(paths):
     """Contact sheet: every icon size on a dark and a light strip, the Android shapes, the store art."""
     sheet = Image.new("RGB", (1100, 1000), VOID)
@@ -346,6 +382,7 @@ def preview(paths):
         x += s_ * 5 + 16
     sheet.paste(Image.open(paths["feature"]).resize((512, 250), Image.LANCZOS), (20, 730))
     sheet.paste(Image.open(paths["store"]).resize((250, 250), Image.LANCZOS), (560, 730))
+    sheet.paste(Image.open(paths["banner"]), (830, 730))
     return sheet
 
 
@@ -372,11 +409,16 @@ def main():
     tile(512, "square").convert("RGB").save(paths["store"], optimize=True)
     paths["feature"] = os.path.join(store, "feature-graphic.png")
     feature_graphic(tagline, features).save(paths["feature"], optimize=True)
+    paths["banner"] = write_banner()
     art = os.path.join(ROOT, "artifacts")
     os.makedirs(art, exist_ok=True)
     preview(paths).save(os.path.join(art, "icon_preview.png"))
-    print("written: BeamRacer.ico, Android mipmaps, docs/store/icon-512.png, docs/store/feature-graphic.png, artifacts/icon_preview.png")
+    print("written: BeamRacer.ico, Android mipmaps, docs/store/icon-512.png, docs/store/feature-graphic.png, the TV banner, artifacts/icon_preview.png")
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if sys.argv[1:] == ["banner"]:
+        print("written:", write_banner())
+    else:
+        main()

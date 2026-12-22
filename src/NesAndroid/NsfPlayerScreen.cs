@@ -209,6 +209,9 @@ public sealed class NsfPlayerScreen : LinearLayout
         PostDelayed(_tick, 200);
     }
 
+    /// <summary>Puts the D-pad focus on play / pause (the screen was opened from a remote or controller).</summary>
+    public void FocusDefault() => _play.RequestFocus();
+
     /// <summary>Updates position, current track, play state and channel switches from the player.</summary>
     public void Refresh()
     {
@@ -264,7 +267,18 @@ public sealed class NsfPlayerScreen : LinearLayout
         public double DragMs { get; private set; }
         public event Action<double, bool>? Scrub;
 
-        public ScrubBar(Context c) : base(c) { }
+        /// <summary>Focusable, so a remote or controller can seek: D-pad left / right = 5 s back / ahead.</summary>
+        public ScrubBar(Context c) : base(c) { Focusable = true; }
+
+        public override bool OnKeyDown(Keycode keyCode, KeyEvent? e)
+        {
+            int dir = keyCode == Keycode.DpadLeft ? -1 : keyCode == Keycode.DpadRight ? 1 : 0;
+            if (dir == 0) return base.OnKeyDown(keyCode, e);
+            DragMs = Math.Clamp(_pos + dir * 5000.0, 0, _total);
+            _lastSeek = 0;
+            Seek(true);
+            return true;
+        }
 
         public void Set(double total, double pos, double? a, double? b, List<float> peaks, List<int> clips, int count)
         {

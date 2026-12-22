@@ -281,7 +281,7 @@ public sealed class RamSearchPanel : DebugPanel
             Toast(n == 0 ? "Only RAM / PRG-RAM addresses can become cheats" : $"Added {n} RAM cheat code(s) (Game > Cheats)");
         };
         box.AddView(val); box.AddView(desc); box.AddView(hex); box.AddView(cheat);
-        new AlertDialog.Builder(_ctx)!
+        FocusRing.Attach(new AlertDialog.Builder(_ctx)!
             .SetTitle($"${e.Address:X4}  {e.Format}")!
             .SetView(box)!
             .SetPositiveButton("Set", (_, _) =>
@@ -299,7 +299,7 @@ public sealed class RamSearchPanel : DebugPanel
                 _host.WatchChanged(); _watchSig = "";
             })!
             .SetNegativeButton("Cancel", (_, _) => { })!
-            .Show();
+            .Show()!);
     }
 
     // ------------------------------------------------------------------ DebugPanel

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-  <application android:allowBackup="true" android:fullBackupContent="@xml/backup_rules" android:dataExtractionRules="@xml/data_extraction_rules" android:icon="@mipmap/appicon" android:label="@string/app_name" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true">
+  <application android:allowBackup="true" android:fullBackupContent="@xml/backup_rules" android:dataExtractionRules="@xml/data_extraction_rules" android:icon="@mipmap/appicon" android:banner="@drawable/tv_banner" android:label="@string/app_name" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true">
   </application>
   <uses-permission android:name="android.permission.INTERNET" />
   <!-- NSF music: background playback (foreground service, media type) with a media notification -->
@@ -17,4 +17,14 @@
   <!-- the Pokémon Mini's rumble motor runs the phone's vibrator (a normal permission: granted at install) -->
   <uses-permission android:name="android.permission.VIBRATE" />
   <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+  <!-- Android TV / Google TV: listed on the TV home screen (the banner above, the leanback launcher category on MainActivity);
+       not required, so phones and tablets install it too -->
+  <uses-feature android:name="android.software.leanback" android:required="false" />
+  <!-- whether a file or folder picker is installed (TVs often have none, or only a stub) is asked before opening one -->
+  <queries>
+    <intent><action android:name="android.intent.action.OPEN_DOCUMENT" /><data android:mimeType="*/*" /></intent>
+    <intent><action android:name="android.intent.action.GET_CONTENT" /><data android:mimeType="*/*" /></intent>
+    <intent><action android:name="android.intent.action.OPEN_DOCUMENT_TREE" /></intent>
+    <intent><action android:name="android.intent.action.CREATE_DOCUMENT" /><data android:mimeType="*/*" /></intent>
+  </queries>
 </manifest>

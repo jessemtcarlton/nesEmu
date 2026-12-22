@@ -255,9 +255,11 @@ public sealed class DebuggerPanel : DebugPanel
         float _downY, _accum; bool _moved;
         public Row[] Rows = Array.Empty<Row>();
         public bool Stopped;
+        int _cursor; // the row the D-pad picked (outlined while focused)
 
         public DisasmCanvas(Context c, DebuggerPanel owner) : base(c)
         {
+            Focusable = true; // D-pad / remote: up / down move the cursor (scrolling at the edges), OK toggles a breakpoint
             _owner = owner;
             _density = c.Resources!.DisplayMetrics!.Density;
             _text.SetTypeface(Typeface.Monospace);
@@ -275,8 +277,10 @@ public sealed class DebuggerPanel : DebugPanel
             float marginW = 22 * _density;
             _fill.Color = Color.Rgb(0x22, 0x26, 0x32);
             canvas.DrawRect(0, 0, marginW, Height, _fill);
+            int ri = -1;
             foreach (var r in Rows)
             {
+                ri++;
                 if (y > Height) break;
                 if (r.IsLabel)
                 {
@@ -298,8 +302,41 @@ public sealed class DebuggerPanel : DebugPanel
                     _text.Color = r.IsPc ? Color.White : UiUtil.Fg;
                     canvas.DrawText(r.Text, marginW + 6 * _density, y + _lineH - 6 * _density, _text);
                 }
+                if (IsFocused && !IsInTouchMode && ri == _cursor)
+                {
+                    _fill.Color = UiUtil.Accent;
+                    _fill.SetStyle(Paint.Style.Stroke);
+                    _fill.StrokeWidth = 2 * _density;
+                    canvas.DrawRect(_density, y + _density, Width - _density, y + _lineH - _density, _fill);
+                    _fill.SetStyle(Paint.Style.Fill);
+                }
                 y += _lineH;
             }
+        }
+
+        public override bool OnKeyDown(Keycode keyCode, KeyEvent? e)
+        {
+            switch (keyCode)
+            {
+                case Keycode.DpadUp:
+                    if (_cursor > 0) _cursor--; else _owner.Scroll(-1);
+                    Invalidate();
+                    return true;
+                case Keycode.DpadDown:
+                    if (_cursor < Math.Min(Rows.Length, VisibleRows) - 1) _cursor++; else _owner.Scroll(1);
+                    Invalidate();
+                    return true;
+                case Keycode.DpadCenter or Keycode.Enter:
+                    if (_cursor < Rows.Length && !Rows[_cursor].IsLabel) _owner.ToggleBp(Rows[_cursor].Addr);
+                    return true;
+            }
+            return base.OnKeyDown(keyCode, e); // left / right: the focus moves on to the buttons
+        }
+
+        protected override void OnFocusChanged(bool gainFocus, FocusSearchDirection direction, Rect? previouslyFocusedRect)
+        {
+            base.OnFocusChanged(gainFocus, direction, previouslyFocusedRect);
+            Invalidate();
         }
 
         public override bool OnTouchEvent(MotionEvent? e)

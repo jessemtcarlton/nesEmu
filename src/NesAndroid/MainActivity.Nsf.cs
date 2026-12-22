@@ -36,6 +36,7 @@ public partial class MainActivity
             _nsfScreen.Bind(p);
             _nsfScreen.Visibility = ViewStates.Visible;
             _controls.Visibility = ViewStates.Gone;
+            if (!_nsfScreen.IsInTouchMode) _nsfScreen.FocusDefault(); // D-pad / remote: start on play / pause
             AskNotificationPermission();
         }
         else if (_nsfScreen.Visibility == ViewStates.Visible)

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- List rows (every ListView, spinner drop-downs and dialog lists, styles.xml): the D-pad / controller focus is a cyan ring
+     drawn over the row (drawSelectorOnTop), 3:1 or more against every surface (Theme.ContrastPairs); a touch lights it Rim. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android" android:exitFadeDuration="@android:integer/config_shortAnimTime">
+    <item android:state_focused="true" android:state_pressed="true">
+        <shape android:shape="rectangle"><solid android:color="#402EE6FF" /><stroke android:width="3dp" android:color="@color/nd_cyan" /></shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle"><solid android:color="#802E2B55" /></shape>
+    </item>
+    <item android:state_focused="true">
+        <shape android:shape="rectangle"><stroke android:width="3dp" android:color="@color/nd_cyan" /></shape>
+    </item>
+    <item android:state_selected="true">
+        <shape android:shape="rectangle"><stroke android:width="3dp" android:color="@color/nd_cyan" /></shape>
+    </item>
+    <item><color android:color="@android:color/transparent" /></item>
+</selector>
