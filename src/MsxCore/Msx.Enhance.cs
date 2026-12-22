@@ -38,7 +38,7 @@ public sealed partial class Msx : IEnhancedCore
     /// <summary>The overclock's held time before line <see cref="IMsxVdp.ActiveLines"/> (see the top of this file).</summary>
     void RunExtraTime()
     {
-        if (_enhancements.Overclock == 0 || OverclockBlocked || Frames < Enhancements.SettleFrames || !Vdp.DisplayOn) return;
+        if (_enhancements.Overclock == 0 || OverclockBlocked || Frames < NesCore.Systems.Enhancements.SettleFrames || !Vdp.DisplayOn) return;
         long budget = (long)CyclesPerLine * Vdp.TotalLines * _enhancements.Overclock / 100;
         long now = Cpu.Cycles;
         while (budget > 0 && !Cpu.Halted)

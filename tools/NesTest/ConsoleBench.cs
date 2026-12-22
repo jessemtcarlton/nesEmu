@@ -2,7 +2,7 @@ using System.Diagnostics;
 using NesCore.Systems;
 
 /// <summary>
-/// "consolebench &lt;rom|zip&gt;... [--frames N] [--enhance "sprites oc=50"]": how fast the cores other than the NES run a game the
+/// "consolebench &lt;rom|zip&gt;... [--frames N] [--warmup N] [--enhance "sprites oc=50"]": how fast the cores other than the NES run a game the
 /// way the apps run it (sound made and read every frame at 48 kHz, the picture left in the core, the compat sweep's scripted input),
 /// one game after another on one thread. Prints the frames per second, the share of the frame's time budget each game needs and
 /// the bytes allocated a frame (should be 0).
@@ -13,11 +13,13 @@ static class ConsoleBench
     {
         int frames = 1200;
         string? enhance = null;
+        int warmup = 120;
         var roms = new List<string>();
         for (int i = 1; i < a.Length; i++)
         {
             if (a[i] == "--frames") frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--enhance") enhance = a[++i];
+            else if (a[i] == "--warmup") warmup = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else roms.Add(a[i]);
         }
         if (roms.Count == 0) { Console.WriteLine("usage: consolebench <rom|zip>... [--frames N]"); return 2; }
@@ -35,10 +37,10 @@ static class ConsoleBench
             }
             core.SampleRate = 48000;
             if (core is IEnhancedCore ec && enhance != null) ec.Enhancements = Enhancements.Parse(enhance);
-            for (int f = 0; f < 120; f++) { core.SetPortButtons(0, EnhanceTest.Script(core, f)); core.RunFrame(); core.ReadSamples(samples); } // past the boot
+            for (int f = 0; f < warmup; f++) { core.SetPortButtons(0, EnhanceTest.Script(core, f)); core.RunFrame(); core.ReadSamples(samples); } // past the boot
             long alloc0 = GC.GetAllocatedBytesForCurrentThread();
             var sw = Stopwatch.StartNew();
-            for (int f = 0; f < frames; f++) { core.SetPortButtons(0, EnhanceTest.Script(core, 120 + f)); core.RunFrame(); core.ReadSamples(samples); }
+            for (int f = 0; f < frames; f++) { core.SetPortButtons(0, EnhanceTest.Script(core, warmup + f)); core.RunFrame(); core.ReadSamples(samples); }
             double fps = frames / sw.Elapsed.TotalSeconds;
             double allocPerFrame = (GC.GetAllocatedBytesForCurrentThread() - alloc0) / (double)frames;
             uint pic = 2166136261;

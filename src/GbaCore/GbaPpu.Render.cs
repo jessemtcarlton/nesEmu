@@ -301,6 +301,7 @@ public sealed partial class GbaPpu
         int effect = _bldcnt >> 6 & 3;
         int first = _bldcnt & 0x3F, second = _bldcnt >> 8 & 0x3F;
         int eva = Math.Min(16, _bldalpha & 0x1F), evb = Math.Min(16, _bldalpha >> 8 & 0x1F), evy = Math.Min(16, _bldy & 0x1F);
+        var rgb = _rgb;
         for (int x = 0; x < 240; x++)
         {
             int mask = _winMask[x];
@@ -338,7 +339,7 @@ public sealed partial class GbaPpu
                     else if (effect == 3) outc = Darken(c1, evy);
                 }
             }
-            dst[x] = _rgb[outc];
+            dst[x] = rgb[outc];
         }
     }
 

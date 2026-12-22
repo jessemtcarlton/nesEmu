@@ -43,7 +43,7 @@ public sealed partial class Snes : IEnhancedCore
     /// <summary>At the last visible line's HDMA: arm the hold (see the top of this file).</summary>
     void ArmExtraTime()
     {
-        if (_enhancements.Overclock > 0 && !OverclockBlocked && (Ppu.Inidisp & 0x80) == 0 && FrameCount >= Enhancements.SettleFrames) _holdArmed = true;
+        if (_enhancements.Overclock > 0 && !OverclockBlocked && (Ppu.Inidisp & 0x80) == 0 && FrameCount >= NesCore.Systems.Enhancements.SettleFrames) _holdArmed = true;
     }
 
     /// <summary>The held time, between two instructions.</summary>

@@ -43,7 +43,7 @@ public sealed partial class Pce : IEnhancedCore
     /// <summary>The overclock's held time (see the top of this file), when the first VDC's display ends with this line.</summary>
     void RunExtraTime()
     {
-        if (_enhancements.Overclock == 0 || OverclockBlocked || FrameCount < Enhancements.SettleFrames || !Vdc1.LastDisplayLine || !Vdc1.Shows) return;
+        if (_enhancements.Overclock == 0 || OverclockBlocked || FrameCount < NesCore.Systems.Enhancements.SettleFrames || !Vdc1.LastDisplayLine || !Vdc1.Shows) return;
         // a frame in CPU cycles at the CPU's present speed (3 master clocks a cycle at 7.16 MHz, 12 at 1.79 MHz)
         long budget = (long)LineClocks * Vce.LinesPerFrame / (Cpu.HighSpeed ? 3 : 12) * _enhancements.Overclock / 100;
         while (budget > 0)

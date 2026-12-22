@@ -43,7 +43,7 @@ public sealed partial class Md : IEnhancedCore
     /// <summary>The overclock's held time (see the top of this file).</summary>
     void RunExtraTime()
     {
-        if (_enhancements.Overclock == 0 || OverclockBlocked || FrameCount < Enhancements.SettleFrames || !Vdp.DisplayOn || Mars != null || Mcd != null) return;
+        if (_enhancements.Overclock == 0 || OverclockBlocked || FrameCount < NesCore.Systems.Enhancements.SettleFrames || !Vdp.DisplayOn || Mars != null || Mcd != null) return;
         long budget = CpuCyclesPerFrame * _enhancements.Overclock / 100;
         var cpu = Cpu;
         long now = cpu.Cycles;

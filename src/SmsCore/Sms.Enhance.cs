@@ -39,7 +39,7 @@ public sealed partial class Sms : IEnhancedCore
     /// <summary>The overclock's held time at the end of a frame (see the top of this file).</summary>
     void RunExtraTime()
     {
-        if (_enhancements.Overclock == 0 || OverclockBlocked || FrameCount < Enhancements.SettleFrames || !Vdp.DisplayOn) return;
+        if (_enhancements.Overclock == 0 || OverclockBlocked || FrameCount < NesCore.Systems.Enhancements.SettleFrames || !Vdp.DisplayOn) return;
         long budget = (long)CyclesPerLine * Vdp.TotalLines * _enhancements.Overclock / 100;
         long now = Cpu.Cycles;
         while (budget > 0 && !Cpu.Halted)

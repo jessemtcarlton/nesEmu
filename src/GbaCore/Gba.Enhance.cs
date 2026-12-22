@@ -45,7 +45,7 @@ public sealed partial class Gba : IEnhancedCore
     /// <summary>Called by the PPU as line 159's HBlank starts: arm the hold (see the top of this file).</summary>
     internal void ArmExtraTime()
     {
-        if (_enhancements.Overclock > 0 && !OverclockBlocked && !Ppu.ForcedBlank && FrameCount >= Enhancements.SettleFrames) _holdArmed = true;
+        if (_enhancements.Overclock > 0 && !OverclockBlocked && !Ppu.ForcedBlank && FrameCount >= NesCore.Systems.Enhancements.SettleFrames) _holdArmed = true;
     }
 
     /// <summary>The held time, between two steps.</summary>

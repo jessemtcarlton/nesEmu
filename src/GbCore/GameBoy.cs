@@ -150,7 +150,7 @@ public sealed partial class GameBoy
         if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
         Ppu.FrameReady = false;
         _joypadPolled = false;
-        if (_enhancements.Overclock > 0 && !OverclockBlocked && FrameCount >= Enhancements.SettleFrames) RunFrameWithExtraTime(); // GameBoy.Enhance.cs
+        if (_enhancements.Overclock > 0 && !OverclockBlocked && FrameCount >= NesCore.Systems.Enhancements.SettleFrames) RunFrameWithExtraTime(); // GameBoy.Enhance.cs
         else
         {
             while (true)
