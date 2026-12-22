@@ -1,0 +1,171 @@
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
+using Avalonia.Threading;
+using NesCore.Systems;
+using NesEmu;
+
+namespace BeamRacer.CrossPlatform;
+
+/// <summary>
+/// The main window: the menus (built from <see cref="AppMenus"/> and scoped to the running system), the game picture
+/// (<see cref="GameView"/>) and a status line. Keys go to the host's key state (the emulation thread reads them) and to the
+/// hotkeys; controller hotkeys are polled by a timer, as in the Windows app.
+/// </summary>
+sealed class MainWindow : Window, IAppUi
+{
+    readonly AppSession _session;
+    readonly AppCommands _commands;
+    readonly GameView _view;
+    readonly Menu _menu = new();
+    readonly TextBlock _status = new() { Margin = new Avalonia.Thickness(8, 2), FontSize = 12 };
+    readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(16) };
+    readonly List<MenuNode> _menus;
+    readonly string? _startupGame;
+    ConsoleSystem? _shownFor;
+    bool _shownLoaded;
+    long _titleAt;
+
+    public MainWindow(AppSession session, string? startupGame)
+    {
+        _session = session;
+        _startupGame = startupGame;
+        _commands = new AppCommands(session, this);
+        _view = new GameView(session);
+        Title = "BeamRacer (cross-platform preview)";
+        Width = 800;
+        Height = 720;
+        Background = Avalonia.Media.Brushes.Black;
+        _menus = AppMenus.Build(_commands);
+        foreach (var n in _menus) _menu.Items.Add(MenuBuilder.Make(n, Running));
+        var dock = new DockPanel();
+        DockPanel.SetDock(_menu, Dock.Top);
+        DockPanel.SetDock(_status, Dock.Bottom);
+        dock.Children.Add(_menu);
+        dock.Children.Add(_status);
+        dock.Children.Add(_view);
+        Content = dock;
+
+        // tunnel: keys reach the emulator before the menu or focus navigation can take them
+        AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
+        AddHandler(KeyUpEvent, OnKeyUp, RoutingStrategies.Tunnel);
+        _view.PointerPressed += (_, e) => Mouse(e.GetCurrentPoint(_view).Properties, true);
+        _view.PointerReleased += (_, e) => Mouse(e.GetCurrentPoint(_view).Properties, false);
+        Activated += (_, _) => session.Platform.KeyBoard.WindowActive = true;
+        Deactivated += (_, _) => session.Platform.KeyBoard.WindowActive = false;
+        _timer.Tick += (_, _) => Tick();
+        Opened += (_, _) =>
+        {
+            _timer.Start();
+            _view.Focus();
+            if (_startupGame != null) _commands.OpenGame(_startupGame);
+        };
+        Closing += (_, _) =>
+        {
+            _timer.Stop();
+            session.Host.SaveExitState(); // the "on close" auto state, as the Windows app writes it at exit
+        };
+    }
+
+    ConsoleSystem? Running() => _session.Host.IsLoaded ? _session.Host.RunningSystem : null;
+
+    void Tick()
+    {
+        var host = _session.Host;
+        // controller hotkeys (polled: they have no key events)
+        ulong fired = host.Input.PollPadHotkeys();
+        for (int h = 0; fired != 0; h++, fired >>= 1) if ((fired & 1) != 0) _commands.RunHotkey((Hotkey)h);
+        // the menus follow the running system (an item of another system is hidden)
+        var running = Running();
+        if (running != _shownFor || host.IsLoaded != _shownLoaded)
+        {
+            _shownFor = running;
+            _shownLoaded = host.IsLoaded;
+            foreach (var item in _menu.Items.OfType<MenuItem>()) MenuBuilder.Refresh(item, running);
+            _view.InvalidateVisual();
+        }
+        long now = Environment.TickCount64;
+        if (now >= _titleAt)
+        {
+            _titleAt = now + 500;
+            Title = host.IsLoaded
+                ? $"BeamRacer (preview) - {host.RomName} [{ConsoleSystems.Name(host.RunningSystem)}, {host.Fps:0.0} fps{(host.Paused ? ", paused" : "")}]"
+                : "BeamRacer (cross-platform preview)";
+        }
+    }
+
+    void OnKeyDown(object? sender, KeyEventArgs e)
+    {
+        var keys = _session.Platform.KeyBoard;
+        int vk = AvaloniaKeys.ToVk(e.Key, e.PhysicalKey), hid = AvaloniaKeys.ToHid(e.PhysicalKey);
+        bool repeat = vk > 0 && keys.Down(vk); // the system's key repeat: a hotkey fires once per press
+        keys.Set(vk, hid, true);
+        if (_menu.IsOpen) return;
+        if (!repeat && vk > 0 && MatchHotkey(vk, e.KeyModifiers) is int h and >= 0) { _commands.RunHotkey((Hotkey)h); e.Handled = true; return; }
+        // a game's keys must not move the focus or open the menu (Alt, F10, arrows, Tab)
+        if (_session.Host.IsLoaded) e.Handled = true;
+    }
+
+    void OnKeyUp(object? sender, KeyEventArgs e)
+    {
+        _session.Platform.KeyBoard.Set(AvaloniaKeys.ToVk(e.Key, e.PhysicalKey), AvaloniaKeys.ToHid(e.PhysicalKey), false);
+        if (_session.Host.IsLoaded && !_menu.IsOpen) e.Handled = true;
+    }
+
+    /// <summary>The hotkey bound to a key with exactly these modifiers (-1 = none); a modifier bound on its own counts without
+    /// its own modifier flag, as the Windows app matches it.</summary>
+    int MatchHotkey(int vk, KeyModifiers km)
+    {
+        int mods = (km.HasFlag(KeyModifiers.Shift) ? NesEmu.Bind.ModShift : 0) | (km.HasFlag(KeyModifiers.Control) ? NesEmu.Bind.ModCtrl : 0) | (km.HasFlag(KeyModifiers.Alt) ? NesEmu.Bind.ModAlt : 0);
+        int own = vk switch { Vk.LShift or Vk.RShift => NesEmu.Bind.ModShift, Vk.LControl or Vk.RControl => NesEmu.Bind.ModCtrl, Vk.LMenu or Vk.RMenu => NesEmu.Bind.ModAlt, _ => 0 };
+        var ic = _session.Host.Nes.InputConfig;
+        bool powerPad = ic.Port1 is NesCore.PortDevice.PowerPadA or NesCore.PortDevice.PowerPadB || ic.Port2 is NesCore.PortDevice.PowerPadA or NesCore.PortDevice.PowerPadB;
+        return _session.Host.Input.Resolver.MatchKey(vk, mods & ~own, own == 0 && powerPad);
+    }
+
+    void Mouse(Avalonia.Input.PointerPointProperties p, bool down)
+    {
+        var keys = _session.Platform.KeyBoard;
+        if (down)
+        {
+            if (p.IsLeftButtonPressed) keys.SetMouse(Vk.LButton, true);
+            if (p.IsRightButtonPressed) keys.SetMouse(Vk.RButton, true);
+            if (p.IsMiddleButtonPressed) keys.SetMouse(Vk.MButton, true);
+            _session.Host.MouseButton = p.IsLeftButtonPressed;
+        }
+        else
+        {
+            if (!p.IsLeftButtonPressed) keys.SetMouse(Vk.LButton, false);
+            if (!p.IsRightButtonPressed) keys.SetMouse(Vk.RButton, false);
+            if (!p.IsMiddleButtonPressed) keys.SetMouse(Vk.MButton, false);
+            _session.Host.MouseButton = p.IsLeftButtonPressed;
+        }
+    }
+
+    // ------------------------------------------------------------------ IAppUi
+
+    public async void OpenGameDialog()
+    {
+        try
+        {
+            var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = "Open game",
+                AllowMultiple = false,
+                FileTypeFilter = [FilePickerFileTypes.All], // the app finds the system from the file itself
+            }).ConfigureAwait(true);
+            if (files.Count > 0 && files[0].TryGetLocalPath() is { } path) _commands.OpenGame(path);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            Status("Open game: " + e.Message);
+        }
+    }
+
+    public void ShowLibrary() => new LibraryWindow(_session, _commands).Show(this);
+
+    public void Exit() => Close();
+
+    public void Status(string text) => Dispatcher.UIThread.Post(() => _status.Text = text);
+}

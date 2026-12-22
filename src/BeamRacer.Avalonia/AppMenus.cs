@@ -1,0 +1,113 @@
+using NesCore.Display;
+using NesCore.Systems;
+using NesEmu;
+
+namespace BeamRacer.CrossPlatform;
+
+/// <summary>
+/// The main window's menus as data (<see cref="MenuNode"/>). System-specific items carry the families of
+/// <see cref="SystemScope"/>, so they show only while one of those systems runs, as in the Windows app's menus.
+/// </summary>
+static class AppMenus
+{
+    public static List<MenuNode> Build(AppCommands c)
+    {
+        ArgumentNullException.ThrowIfNull(c);
+        var s = c.Session;
+        var host = s.Host;
+        string? Key(Hotkey h) { string t = s.Map.HotkeyText(h); return t.Length > 0 ? t : null; }
+        bool Loaded() => host.IsLoaded;
+
+        var file = new MenuNode { Text = "_File" };
+        file.Items.Add(new MenuNode { Text = "_Open game...", Click = c.Ui.OpenGameDialog });
+        file.Items.Add(new MenuNode { Text = "_Library...", Click = c.Ui.ShowLibrary });
+        file.Items.Add(new MenuNode { Text = "_Close game", Click = c.CloseGame, Enabled = Loaded, Shortcut = () => Key(Hotkey.CloseGame) });
+        file.Items.Add(MenuNode.Separator());
+        file.Items.Add(new MenuNode { Text = "_Save state", Click = c.SaveState, Enabled = Loaded, Shortcut = () => Key(Hotkey.SaveState) });
+        file.Items.Add(new MenuNode { Text = "L_oad state", Click = c.LoadState, Enabled = Loaded, Shortcut = () => Key(Hotkey.LoadState) });
+        var slots = new MenuNode { Text = "State s_lot" };
+        for (int i = 0; i < 10; i++)
+        {
+            int slot = i;
+            slots.Items.Add(new MenuNode { Text = "Slot " + slot, Click = () => c.SelectSlot(slot), Checked = () => s.Slot == slot });
+        }
+        file.Items.Add(slots);
+        file.Items.Add(new MenuNode { Text = "Load the _auto state", Click = c.LoadAutoState, Enabled = Loaded, Shortcut = () => Key(Hotkey.LoadAutoState) });
+        file.Items.Add(new MenuNode { Text = "Auto state when a game _closes", Checked = () => s.Settings.AutoStateOnClose,
+            Click = () => c.Set(x => x.AutoStateOnClose = !x.AutoStateOnClose, (h, x) => h.AutoStateOnClose = x.AutoStateOnClose) });
+        file.Items.Add(MenuNode.Separator());
+        file.Items.Add(new MenuNode { Text = "Screens_hot", Click = c.Screenshot, Enabled = Loaded, Shortcut = () => Key(Hotkey.Screenshot) });
+        file.Items.Add(MenuNode.Separator());
+        file.Items.Add(new MenuNode { Text = "E_xit", Click = c.Ui.Exit });
+
+        var emu = new MenuNode { Text = "_Emulation" };
+        emu.Items.Add(new MenuNode { Text = "_Pause", Click = c.TogglePause, Checked = () => host.Paused, Shortcut = () => Key(Hotkey.Pause) });
+        emu.Items.Add(new MenuNode { Text = "_Frame advance", Click = c.FrameAdvance, Enabled = Loaded, Shortcut = () => Key(Hotkey.FrameAdvance) });
+        emu.Items.Add(new MenuNode { Text = "_Reset", Click = c.Reset, Enabled = Loaded, Shortcut = () => Key(Hotkey.Reset) });
+        emu.Items.Add(new MenuNode { Text = "Power c_ycle", Click = c.PowerCycle, Enabled = Loaded, Shortcut = () => Key(Hotkey.PowerCycle) });
+        emu.Items.Add(MenuNode.Separator());
+        emu.Items.Add(new MenuNode { Text = "Fast _forward", Click = c.ToggleFastForward, Checked = () => host.FastForwardLocked, Shortcut = () => Key(Hotkey.ToggleFastForward) });
+        emu.Items.Add(new MenuNode { Text = "_Slow motion", Click = c.ToggleSlowMotion, Checked = () => host.SpeedPercent is > 0 and < 100, Shortcut = () => Key(Hotkey.ToggleSlowMotion) });
+        var speed = new MenuNode { Text = "Spee_d" };
+        foreach (int p in new[] { 25, 50, 75, 100, 150, 200, 300, 0 })
+        {
+            int pct = p;
+            speed.Items.Add(new MenuNode { Text = pct == 0 ? "Unlimited" : pct + "%", Click = () => c.SetSpeed(pct), Checked = () => host.SpeedPercent == pct });
+        }
+        emu.Items.Add(speed);
+        emu.Items.Add(new MenuNode { Text = "Re_wind (hold the rewind key)", Checked = () => s.Settings.RewindEnabled,
+            Click = () => c.Set(x => x.RewindEnabled = !x.RewindEnabled, (h, x) => h.RewindEnabled = x.RewindEnabled) });
+        emu.Items.Add(new MenuNode { Text = "Run 50 Hz games at 60 Hz", Checked = () => s.Settings.Pal60,
+            Click = () => c.Set(x => x.Pal60 = !x.Pal60, (h, x) => h.Pal60 = x.Pal60) });
+        emu.Items.Add(MenuNode.Separator());
+        emu.Items.Add(Toggle(c, "NES: _remove the sprite limit", SystemScope.Nes, x => x.RemoveSpriteLimit, (x, v) => x.RemoveSpriteLimit = v, (h, x) => h.RemoveSpriteLimit = x.RemoveSpriteLimit));
+        emu.Items.Add(Toggle(c, "NES: emulate OAM corruption", SystemScope.Nes, x => x.EmulateOamCorruption, (x, v) => x.EmulateOamCorruption = v, (h, x) => h.EmulateOamCorruption = x.EmulateOamCorruption));
+        emu.Items.Add(Toggle(c, "Game Boy: boot intro", SystemScope.GameBoy, x => x.GameBoyBootIntro, (x, v) => x.GameBoyBootIntro = v, (h, x) => h.GbBootIntro = x.GameBoyBootIntro));
+        emu.Items.Add(Toggle(c, "Master System: FM sound unit", SystemScope.Sega8, x => x.SmsFm, (x, v) => x.SmsFm = v, (h, x) => h.SmsFmSetting = x.SmsFm));
+        emu.Items.Add(Toggle(c, "Master System: Light Phaser", SystemScope.Sega8, x => x.SmsPhaser, (x, v) => x.SmsPhaser = v, (h, x) => h.SmsPhaserSetting = x.SmsPhaser));
+        emu.Items.Add(Toggle(c, "Mega Drive: six-button pad", SystemScope.MegaDrive, x => x.MdSixButton, (x, v) => x.MdSixButton = v, (h, x) => h.MdSixButtonSetting = x.MdSixButton));
+        emu.Items.Add(Toggle(c, "Mega Drive: low-pass filter", SystemScope.MegaDrive, x => x.MdLowPass, (x, v) => x.MdLowPass = v, (h, x) => h.MdLowPassSetting = x.MdLowPass));
+        emu.Items.Add(Toggle(c, "PC Engine: six-button pad", SystemScope.PcEngine, x => x.PceSixButton, (x, v) => x.PceSixButton = v, (h, x) => h.PceSixButtonSetting = x.PceSixButton));
+        emu.Items.Add(Toggle(c, "PC Engine: multitap", SystemScope.PcEngine, x => x.PceMultitap, (x, v) => x.PceMultitap = v, (h, x) => h.PceMultitapSetting = x.PceMultitap));
+        emu.Items.Add(Toggle(c, "Pokémon Mini: rumble", SystemScope.PokemonMini, x => x.PmRumble, (x, v) => x.PmRumble = v, (h, x) => h.PmRumbleSetting = x.PmRumble));
+        emu.Items.Add(Toggle(c, "C64: swap joysticks", [ConsoleSystem.Commodore64], x => x.C64SwapJoysticks, (x, v) => x.C64SwapJoysticks = v, (h, x) => h.C64SwapJoysticksSetting = x.C64SwapJoysticks));
+        emu.Items.Add(Toggle(c, "MSX: FM-PAC sound", SystemScope.Msx, x => x.MsxFm, (x, v) => x.MsxFm = v, (h, x) => h.MsxFmSetting = x.MsxFm));
+        emu.Items.Add(Toggle(c, "MSX: mouse", SystemScope.Msx, x => x.MsxMouse, (x, v) => x.MsxMouse = v, (h, x) => h.MsxMouseSetting = x.MsxMouse));
+
+        var view = new MenuNode { Text = "_View" };
+        var filter = new MenuNode { Text = "_Filter" };
+        foreach (var (mode, name) in new[] { (FilterMode.Nearest, "Nearest"), (FilterMode.Smooth, "Smooth"), (FilterMode.SharpBilinear, "Sharp bilinear"),
+                     (FilterMode.Scanlines, "Scanlines"), (FilterMode.Crt, "CRT"), (FilterMode.Ntsc, "NTSC composite") })
+        {
+            var m = mode;
+            filter.Items.Add(new MenuNode { Text = name, Systems = m == FilterMode.Ntsc ? SystemScope.Nes : null,
+                Click = () => c.SetDisplay(d => d.Filter = m), Checked = () => s.Settings.Display.Filter == m });
+        }
+        view.Items.Add(filter);
+        var aspect = new MenuNode { Text = "_Aspect" };
+        foreach (var (mode, name) in new[] { (AspectMode.Ntsc87, "The console's pixel shape"), (AspectMode.Square, "Square pixels"), (AspectMode.Stretch43, "Stretch to 4:3") })
+        {
+            var m = mode;
+            aspect.Items.Add(new MenuNode { Text = name, Click = () => c.SetDisplay(d => d.Aspect = m), Checked = () => s.Settings.Display.Aspect == m });
+        }
+        view.Items.Add(aspect);
+        view.Items.Add(new MenuNode { Text = "_Integer scaling", Checked = () => s.Settings.Display.IntegerScaling, Click = () => c.SetDisplay(d => d.IntegerScaling = !d.IntegerScaling) });
+        var gbPalette = new MenuNode { Text = "Game Boy _colours", Systems = SystemScope.GameBoy };
+        foreach (var (pal, name) in new[] { (GameBoyPalette.Greyscale, "Greyscale"), (GameBoyPalette.ClassicGreen, "Classic green") })
+        {
+            var p = pal;
+            gbPalette.Items.Add(new MenuNode { Text = name, Systems = SystemScope.GameBoy, Checked = () => s.Settings.Display.GameBoyPalette == p,
+                Click = () => { c.SetDisplay(d => d.GameBoyPalette = p); host.SetGbPalette(p == GameBoyPalette.ClassicGreen); } });
+        }
+        view.Items.Add(gbPalette);
+        view.Items.Add(new MenuNode { Text = "_Slowdown indicator", Checked = () => s.Settings.ShowSlowdownIndicator,
+            Click = () => c.Set(x => x.ShowSlowdownIndicator = !x.ShowSlowdownIndicator, (h, x) => h.ShowSlowdownIndicator = x.ShowSlowdownIndicator) });
+
+        var help = new MenuNode { Text = "_Help" };
+        help.Items.Add(new MenuNode { Text = "_About BeamRacer", Click = () => c.Ui.Status($"BeamRacer cross-platform preview {typeof(AppMenus).Assembly.GetName().Version} on {Environment.OSVersion.Platform}, {s.Host.AudioInfo}") });
+        return [file, emu, view, help];
+    }
+
+    static MenuNode Toggle(AppCommands c, string text, ConsoleSystem[] systems, Func<Settings, bool> get, Action<Settings, bool> set, Action<EmulatorHost, Settings> apply) =>
+        new() { Text = text, Systems = systems, Checked = () => get(c.Session.Settings), Click = () => c.Set(x => set(x, !get(x)), apply) };
+}
