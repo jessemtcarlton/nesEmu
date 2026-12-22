@@ -271,9 +271,74 @@ public sealed class FmTowns : ICartridgeCore, IBiosCore, IMediaCore
 
     // ------------------------------------------------------------------ save states
 
-    static readonly Array[] Excluded = [];
+    // the large memories (RAM, VRAM, sprite RAM: 7 MB, mostly zero) are not in the reflection snapshot: SavePages writes them
+    // after it as 4 KB pages, the zero ones as a bit, so a rewind slot, a run-ahead copy and a netplay rollback stay small
+    [NonState] Array[]? _excluded;
+    Array[] Excluded => _excluded ??= [Machine.Ram, Machine.Vram, Machine.SpriteRam];
+    [NonState] byte[][]? _paged;
+    byte[][] Paged => _paged ??= [Machine.Ram, Machine.Vram, Machine.SpriteRam];
+    const int PageBytes = 4096;
     const uint StateMagic = 0x4E575446; // "FTWN"
-    const int StateVersion = 1;
+    const int StateVersion = 2;
+
+    /// <summary>Appends the paged memories to a snapshot: per memory its page count, a bitmap of the non-zero pages and those
+    /// pages; then the section's length (an int at the very end, so a load finds where the snapshot stops).</summary>
+    void SavePages(MemoryStream body)
+    {
+        long start = body.Length;
+        body.Position = start;
+        Span<byte> word = stackalloc byte[4];
+        foreach (var mem in Paged)
+        {
+            int pages = mem.Length / PageBytes;
+            BinaryPrimitives.WriteInt32LittleEndian(word, pages);
+            body.Write(word);
+            long mapAt = body.Position;
+            int mapBytes = (pages + 7) / 8;
+            body.SetLength(mapAt + mapBytes);
+            body.Position = mapAt + mapBytes; // the bitmap is filled in after the pages
+            Span<byte> bits = stackalloc byte[mapBytes];
+            bits.Clear();
+            for (int p = 0; p < pages; p++)
+            {
+                var page = mem.AsSpan(p * PageBytes, PageBytes);
+                if (page.IndexOfAnyExcept((byte)0) < 0) continue;
+                bits[p >> 3] |= (byte)(1 << (p & 7));
+                body.Write(page);
+            }
+            bits.CopyTo(body.GetBuffer().AsSpan((int)mapAt, mapBytes));
+        }
+        BinaryPrimitives.WriteInt32LittleEndian(word, (int)(body.Length - start));
+        body.Write(word);
+    }
+
+    /// <summary>Splits a snapshot into its reflection part and restores the paged memories from the rest.</summary>
+    ReadOnlyMemory<byte> LoadPages(ReadOnlyMemory<byte> data)
+    {
+        var all = data.Span;
+        if (all.Length < 4) throw new InvalidDataException("Bad save state");
+        int len = BinaryPrimitives.ReadInt32LittleEndian(all[^4..]);
+        if (len < 0 || len > all.Length - 4) throw new InvalidDataException("Bad save state");
+        int at = all.Length - 4 - len;
+        var sec = all.Slice(at, len);
+        int pos = 0;
+        foreach (var mem in Paged)
+        {
+            int pages = BinaryPrimitives.ReadInt32LittleEndian(sec[pos..]);
+            if (pages != mem.Length / PageBytes) throw new InvalidDataException("Bad save state");
+            pos += 4;
+            var bits = sec.Slice(pos, (pages + 7) / 8);
+            pos += bits.Length;
+            for (int p = 0; p < pages; p++)
+            {
+                var page = mem.AsSpan(p * PageBytes, PageBytes);
+                if ((bits[p >> 3] & (1 << (p & 7))) == 0) { page.Clear(); continue; }
+                sec.Slice(pos, PageBytes).CopyTo(page);
+                pos += PageBytes;
+            }
+        }
+        return data[..at];
+    }
 
     public void SaveStateRaw(MemoryStream body)
     {
@@ -285,12 +350,14 @@ public sealed class FmTowns : ICartridgeCore, IBiosCore, IMediaCore
             _mediaState = ms.ToArray();
         }
         StateSnapshot.Save(this, body, Excluded);
+        SavePages(body);
     }
 
     public void LoadStateRaw(ReadOnlyMemory<byte> data, bool keepAudio = false)
     {
         if (!_loaded) throw new InvalidOperationException("Nothing loaded");
-        StateSnapshot.Load(this, data, Excluded);
+        var snapshot = LoadPages(data);
+        StateSnapshot.Load(this, snapshot, Excluded);
         using (var r = new BinaryReader(new MemoryStream(_mediaState))) _media.ReadState(r);
         // the drives' parsed disks and the CD reader follow the bay (their positions are in the machine's state)
         for (int d = 0; d < 2; d++)

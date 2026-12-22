@@ -84,3 +84,5 @@ bit 1 is clear) must do what the games and the OSes rely on:
 
 `NesTest x86test` (SingleStepTests 80386 real mode), `NesTest fmtownstest` (chips, images, input; with `--roms` the boot of a
 floppy the test writes itself), `NesTest coretest` (with `FMTOWNS_ROMS`: determinism, rewind, run-ahead, netplay, movies).
+
+These gaps are also recorded in [errata.md](../site/errata.md) (FM Towns).
