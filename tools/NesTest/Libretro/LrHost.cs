@@ -65,14 +65,19 @@ sealed unsafe class LrHost : IDisposable
         _saveDirPtr = Keep(Path.GetFullPath(saveDir));
         _libPathPtr = Keep(dllPath != null ? Path.GetFullPath(dllPath) : "in-process");
         _active = this;
+        if (Trace) Console.Error.WriteLine("api version");
         if (_api.ApiVersion() != 1) throw new InvalidDataException($"{_api.Source}: libretro API version {_api.ApiVersion()}");
         _api.SetEnvironment(&EnvCb);
+        if (Trace) Console.Error.WriteLine("init");
+        _api.Init();
+        // libretro.h guarantees only that retro_set_environment comes before retro_init and the other callbacks before the
+        // first retro_run; some cores (Mesen) need retro_init first, so they are set after it
         _api.SetVideoRefresh(&VideoCb);
         _api.SetAudioSample(&AudioCb);
         _api.SetAudioSampleBatch(&AudioBatchCb);
         _api.SetInputPoll(&PollCb);
         _api.SetInputState(&StateCb);
-        _api.Init();
+        if (Trace) Console.Error.WriteLine("system info");
         _inited = true;
         RetroSystemInfo info;
         _api.GetSystemInfo(&info);
@@ -189,11 +194,15 @@ sealed unsafe class LrHost : IDisposable
 
     // ------------------------------------------------------------------ callbacks
 
+    /// <summary>LRHOST_TRACE=1 prints every environment call and the start-up steps to stderr (finding where a core stops).</summary>
+    static readonly bool Trace = System.Environment.GetEnvironmentVariable("LRHOST_TRACE") == "1";
+
     [UnmanagedCallersOnly]
     static byte EnvCb(uint cmd, void* data)
     {
         var h = _active;
         if (h == null) return 0;
+        if (Trace) Console.Error.WriteLine($"env {cmd & 0xFFFF}{((cmd & 0x10000) != 0 ? "x" : "")}");
         try { return h.Environment(cmd, data) ? (byte)1 : (byte)0; }
         catch (Exception e) { h.Log.Add($"environment {cmd}: {e.Message}"); return 0; } // never unwind into the core's C code
     }
@@ -223,10 +232,12 @@ sealed unsafe class LrHost : IDisposable
             case RetroEnvironment.GetLogInterface: *(IntPtr*)data = (IntPtr)(delegate* unmanaged<int, byte*, void>)&LogCb; return true;
             case RetroEnvironment.SetPerformanceLevel or RetroEnvironment.SetRotation or RetroEnvironment.SetSupportNoGame
                 or RetroEnvironment.SetSupportAchievements or RetroEnvironment.SetSerializationQuirks or RetroEnvironment.SetControllerInfo
-                or RetroEnvironment.SetSubsystemInfo or RetroEnvironment.SetMinimumAudioLatency or RetroEnvironment.SetContentInfoOverride
+                or RetroEnvironment.SetSubsystemInfo or RetroEnvironment.SetMinimumAudioLatency
                 or RetroEnvironment.SetKeyboardCallback or RetroEnvironment.SetDiskControlInterface or RetroEnvironment.SetDiskControlExtInterface
                 or RetroEnvironment.SetCoreOptionsDisplay or RetroEnvironment.SetCoreOptionsUpdateDisplayCallback or RetroEnvironment.SetFastForwardingOverride:
                 return true;
+            case RetroEnvironment.SetContentInfoOverride:
+                return false; // true would promise RETRO_ENVIRONMENT_GET_GAME_INFO_EXT, which this host does not offer
             case RetroEnvironment.SetMessage or RetroEnvironment.SetMessageExt:
                 if (data != null) Log.Add("message: " + Str(*(IntPtr*)data));
                 return true;

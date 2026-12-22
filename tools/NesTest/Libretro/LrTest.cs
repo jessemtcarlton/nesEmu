@@ -33,7 +33,7 @@ static class LrTest
         ["vb"] = ["Nintendo - Virtual Boy"],
         ["pm"] = ["Nintendo - Pokemon Mini"],
         ["gw"] = ["Nintendo - Game & Watch"],
-        ["cbm"] = [],
+        ["cbm"] = [@"X:\Emulators\Console\Commodore - 64", @"X:\Emulators\Console\Commodore - VIC-20"],
         ["atari"] = [],
     };
 
