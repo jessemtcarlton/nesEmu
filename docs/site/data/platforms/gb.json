@@ -22,7 +22,7 @@
   "firmware": {
     "summary": "Built-in; original optional",
     "builtIn": "Games start directly in the documented post-boot state, or through BeamRacer's own short boot intro (src/GbCore/Boot/*.s): no Nintendo logo, no logo check, no checksum lock-up.",
-    "original": "Optional: a 256-byte DMG or 2304-byte CGB boot ROM can be chosen per model. None is included."
+    "original": "Optional: a 256-byte DMG or 2304-byte CGB boot ROM can be chosen per model; with the boot intro on and none chosen, a verified one found in the library runs instead (the game's model first). None is included."
   },
   "tests": [
     { "suite": "gbtest: blargg, Mooneye (acceptance, emulator-only, misc), dmg/cgb-acid2, Mealybug DMG and CGB C, states, MBCs, sensors", "command": "NesTest gbtest", "result": "55 failures (not itemised in the repo)", "source": "commit 3ec274f message" },

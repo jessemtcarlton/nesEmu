@@ -68,7 +68,8 @@ its folder (a "Fujitsu - FM Towns" library folder, or one with "FM Towns" in its
 ## Firmware
 
 **Original** only: a folder or zip with `fmt_sys.rom` (256 KB), `fmt_dos.rom` (512 KB), `fmt_fnt.rom` (256 KB) and optionally
-`fmt_dic.rom` (512 KB) (Emulation > FM Towns > Firmware). Without them a game does not start and the message says what is
+`fmt_dic.rom` (512 KB) (Emulation > FM Towns > Firmware), or the copies a library scan found by their hashes
+(catalog platform `fmtowns`, `TownsRoms.FromLibrary`; From the library, or Automatic when no set is chosen). Without them a game does not start and the message says what is
 missing. The clean-room record lists what a BeamRacer replacement must provide.
 
 ## Input frame

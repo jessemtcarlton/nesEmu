@@ -23,7 +23,7 @@ static partial class Program
         {
             if (!OpenAndRun(form, host, rom, 420)) { Check(false, "open " + rom); return 61; }
             Check(host.MdActive && host.RunningSystem == ConsoleSystem.MegaDrive, "the game runs on the Mega Drive (" + host.RunningSystem + ")");
-            Check(form.NesOnlyItemsAvailable == 0, $"NES-only menus hidden ({form.NesOnlyItemsAvailable} still shown)");
+            Check(SystemMenusScoped(form, host, out var scopeWhy), scopeWhy); // Program.CloseGame.cs: no other system's menus
             Check(Math.Abs(host.Md.FrameRate - 59.9227) < 0.001, $"frame rate {host.Md.FrameRate:0.0000}");
             Check(host.Core.AudioChannels == 2, "the Mega Drive is stereo");
             var px = form.GameView.CaptureRaw(out int w, out int h);

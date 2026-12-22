@@ -334,6 +334,41 @@ Both front ends are built around one `EmulatorHost` (partial class, one file per
 | `EmulatorHost.Battery/Cheats/Fds/HdPack/Nsf/Rewind/RunAhead/Tas/RamSearch/Achievements/Lua/Console/Display/Pacing.cs` | same names | one feature each |
 | `EmulatorHost.Video.cs` + `Video/MfVideoWriter.cs` (Media Foundation) | `EmulatorHost.Video.cs` + `VideoSink.cs` (MediaCodec) | video recording: the host hands each finished frame and its samples to `NesCore.Video.VideoRecorder`, which composes (`VideoComposer`), times (`VideoTiming`) and feeds an `IVideoSink` on its own thread |
 
+### Per-system menus (adding a system)
+
+Every system-specific menu item is tagged with the systems it belongs to; while a game is loaded only the running system's items
+show (and are enabled), with no game loaded all of them show, so settings can be made in advance. The families are named once,
+in `NesCore/Systems/SystemScope.cs` (`SystemScope.MegaDrive` = Mega Drive, 32X and Sega CD; `GameBoy` = GB and GBC;
+`Commodore` = VIC-20 and C64; ...), and `SystemScope.Shows(systems, running)` is the rule both apps use.
+
+- Desktop (`MainForm.SystemMenus.cs`): wrap the item where it is built: `emu.DropDownItems.Add(ForSystems(new ToolStripMenuItem("&MSX"), ConsoleSystem.Msx))` (the MSX branch's id),
+  `ForSystems(item, SystemScope.Commodore)` for a family, `ForPlatform(item, "atari.8bit")` for a plugin platform's id,
+  `ForSystemsWhere(item, running => ...)` for any other rule (`null` = no game loaded), `NesOnly(item)` for the NES's own items.
+  `ApplySystemScope()` runs on every system change (`UpdateSystemUi`). The selftest checks in every system pass that no other
+  system's item is visible or enabled and none of its own is hidden (`Program.CloseGame.cs`, `SystemMenusScoped`): a new system's
+  pass gets the check by calling `SystemMenusScoped(form, host, out var why)`.
+- Android (`MainActivity.Menu.cs`): start the system's section with `SectionFor("MSX", SystemScope.X)` instead of `Section(...)`;
+  its rows are left out while another system's game runs. `ShowsFor(...)` answers the same question for a single row.
+
+### Close game and auto states
+
+`EmulatorHost.Close.cs` (both apps) ends a game in a fixed order: the "on close" auto state (`NesCore.AutoStates`), the video
+recording, netplay (the session's leave message), RetroAchievements (`UnloadGame`), then under the lock the movie, TAS session,
+Lua, cheats and watches, the battery / disk / NVRAM writes, camera, tilt and keyboard capture, rewind and run-ahead buffers, and
+the idle NES screen. The periodic autosave (`AutoSaveClock`) is serialised on the emulation thread and written by a task;
+`LeavingGame()` writes the "on close" state whenever another game replaces the running one (not for a power-cycle reload,
+`_reinserting`). A new core needs nothing extra if its battery and media writes go through `SaveBattery`.
+
+### Library firmware
+
+`NesCore/Firmware`: `FirmwareCatalog` declares each platform's firmware roles (one file, several forming a set, variants by
+region or model) with the known images' sizes and hashes; `FirmwareIndex` is what the library scan found (kept as
+`firmware.json`), and `Pick` / `ReadPick` choose a role's image by the game's region or model, refusing a non-separate role of an
+incomplete set (`FirmwareCoupling.Set`). Each core's BIOS locator (`GbaBiosFile`, `McdBiosFile`, `MarsBiosFile`, `PmBios`,
+`SnesAddOnBios`, `FdsBios`, `PluginBios`) has a `Library` mode and falls back to the library in Auto. A new platform adds its
+roles and hashes to the catalog (the Atari 8-bit, MSX and FM Towns entries are there already) and a `FindLibrary` to its locator.
+`FirmwareReport` makes the library's "BIOS / firmware" section and the Systems tiles' line for both apps.
+
 ### Drift between the two hosts
 
 Found by comparing the pairs line by line. **Fixed** means fixed in this change.

@@ -18,10 +18,10 @@ public sealed partial class MainForm
         var fw = new ToolStripMenuItem("&Firmware")
         {
             ToolTipText = "The FM Towns runs Fujitsu's ROMs from your own files (a folder or zip with fmt_sys.rom, fmt_dos.rom, fmt_fnt.rom\n"
-                + "and optionally fmt_dic.rom). BeamRacer has no boot ROM of its own for it yet. Changing it power-cycles a running game.",
+                + "and optionally fmt_dic.rom) or the ones the library found in its folders. BeamRacer has no boot ROM of its own for it yet. Changing it power-cycles a running game.",
         };
         menu.DropDownItems.Add(fw);
-        foreach (var (key, text) in new[] { ("auto", "&Automatic (the original ROMs)"), ("original", "&Original ROMs only") })
+        foreach (var (key, text) in new[] { ("auto", "&Automatic (your ROMs, else the library's)"), ("original", "&Original ROMs only"), ("library", "From the &library") })
         {
             var it = new ToolStripMenuItem(text, null, (_, _) => { _settings.TownsFirmware = key; TownsSettingChanged(true); });
             checks.Add((() => _settings.TownsFirmware == key || (key == "auto" && _settings.TownsFirmware == "builtin"), it));
@@ -46,8 +46,13 @@ public sealed partial class MainForm
 
     void ApplyTownsSettings()
     {
-        Host.TownsFirmwareSetting = _settings.TownsFirmware == "original" ? TownsFirmwareChoice.Original : TownsFirmwareChoice.Auto;
-        Host.TownsRomsFor = () => TownsRoms.Read(_settings.TownsRoms);
+        Host.TownsFirmwareSetting = _settings.TownsFirmware is "original" or "library" ? TownsFirmwareChoice.Original : TownsFirmwareChoice.Auto;
+        Host.TownsRomsFor = () => _settings.TownsFirmware switch
+        {
+            "library" => TownsRoms.FromLibrary(), // the ROMs the library scan found (NesCore.Firmware)
+            "original" => TownsRoms.Read(_settings.TownsRoms),
+            _ => TownsRoms.Read(_settings.TownsRoms) ?? TownsRoms.FromLibrary(),
+        };
         Host.TownsMouseSetting = _settings.TownsMouse;
         if (!_townsMouseHooked)
         {

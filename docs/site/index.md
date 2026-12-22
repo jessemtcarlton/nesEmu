@@ -25,7 +25,7 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 1 in progress, 2 queued |
 | Core and CPU projects | 18 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 216,479 in 1,115 files |
+| Source lines (non-blank C# and assembly) | 219,035 in 1,136 files |
 | Test commands | 129 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 8,253 titles in 23 sets, 7,499 ok (90.9%) |
 
@@ -35,21 +35,21 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 
 | Platform | Status | Coverage | Firmware | Code lines | Known issues | Pages |
 |---|---|---|---|---|---|---|
-| [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1262 of 1392 ok, 123 flagged, 2026-12-19 | None for cartridges; FDS built-in, original optional | 13,299 | 10 | [core](cores/nes.md), [compat](compat/nes.md) |
+| [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1262 of 1392 ok, 123 flagged, 2026-12-19 | None for cartridges; FDS built-in, original optional | 13,307 | 10 | [core](cores/nes.md), [compat](compat/nes.md) |
 | [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy (No-Intro): 1047 of 1051 ok, 1 flagged, 2026-12-19<br>Game Boy Color (No-Intro): 916 of 928 ok, 4 flagged, 2026-12-19 | Built-in; original optional | 4,478 | 10 | [core](cores/gb.md), [compat](compat/gb.md) |
-| [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 263 of 300 ok, 25 flagged (sample 300 titles spread evenly over the set), 2026-12-19<br>Satellaview (branch nintendo-odd, not merged): 177 of 212 ok, 5 flagged, 2026-12-20 | Built-in; none needed | 5,818 | 13 | [core](cores/snes.md), [compat](compat/snes.md) |
-| [Game Boy Advance](#game-boy-advance) | done | not yet swept | Built-in; original optional | 4,740 | 11 | [core](cores/gba.md), [compat](compat/gba.md) |
+| [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 263 of 300 ok, 25 flagged (sample 300 titles spread evenly over the set), 2026-12-19<br>Satellaview (branch nintendo-odd, not merged): 177 of 212 ok, 5 flagged, 2026-12-20 | Built-in; none needed | 5,827 | 13 | [core](cores/snes.md), [compat](compat/snes.md) |
+| [Game Boy Advance](#game-boy-advance) | done | not yet swept | Built-in; original optional | 4,747 | 11 | [core](cores/gba.md), [compat](compat/gba.md) |
 | [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000 (No-Intro): 73 of 73 ok, 2026-12-20<br>Master System / Mark III (No-Intro): 347 of 348 ok, 2026-12-20<br>Game Gear (No-Intro): 353 of 354 ok, 2026-12-20 | None needed | 3,032 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
-| [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis (No-Intro): 923 of 932 ok, 6 flagged, 2026-12-20<br>32X (No-Intro): 34 of 34 ok, 2026-12-20 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 10,529 | 11 | [core](cores/md.md), [compat](compat/md.md) |
+| [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis (No-Intro): 923 of 932 ok, 6 flagged, 2026-12-20<br>32X (No-Intro): 34 of 34 ok, 2026-12-20 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 10,556 | 11 | [core](cores/md.md), [compat](compat/md.md) |
 | [Virtual Boy](#virtual-boy) | done | Virtual Boy (branch nintendo-odd, not merged): 22 of 22 ok, 2026-12-20 | - | - | 0 | [compat](compat/vb.md) |
 | [Pokémon Mini](#pokémon-mini) | done | not yet swept | - | - | 0 | [compat](compat/pokemini.md) |
 | [Game & Watch](#game--watch) | partial | not yet swept | - | - | 0 | [compat](compat/gameandwatch.md) |
 | [PC Engine / TurboGrafx-16](#pc-engine--turbografx-16) | partial | PC Engine / TurboGrafx-16: 290 of 297 ok, 6 flagged, 2026-12-21<br>SuperGrafx: 5 of 5 ok, 2026-12-21 | None for HuCards | 2,463 | 4 | [core](cores/pce.md), [compat](compat/pce.md) |
 | [Commodore 64](#commodore-64) | partial | Commodore 64 (cartridges): 172 of 327 ok, 114 flagged, 2026-12-21<br>Commodore 64 (Tapes): 124 of 154 ok, 4 flagged (sample 154 of 1684 (every 11th, firmware zips left out)), 2026-12-21<br>Commodore 64 (PP, Preservation Project .nib disks): 79 of 152 ok, 56 flagged (sample 152 of 1665 (every 11th, firmware zips left out)), 2026-12-21 | Built-in, original optional | 9,725 | 10 | [core](cores/c64.md), [compat](compat/c64.md) |
 | [Commodore VIC-20](#commodore-vic-20) | partial | Commodore VIC-20: 190 of 292 ok, 84 flagged, 2026-12-21 | Built-in, original optional | 9,725 | 8 | [core](cores/vic20.md), [compat](compat/vic20.md) |
-| [MSX / MSX2](#msx--msx2) | partial | MSX: 436 of 545 ok, 109 flagged, 2026-12-22<br>MSX2: 121 of 149 ok, 28 flagged, 2026-12-22 | Built-in, original optional | 8,587 | 4 | [core](cores/msx.md), [compat](compat/msx.md) |
+| [MSX / MSX2](#msx--msx2) | partial | MSX: 436 of 545 ok, 109 flagged, 2026-12-22<br>MSX2: 121 of 149 ok, 28 flagged, 2026-12-22 | Built-in, original optional | 8,597 | 4 | [core](cores/msx.md), [compat](compat/msx.md) |
 | [Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx](#atari-2600--5200--7800--8-bit-computers--lynx) | in progress | Atari 2600: 470 of 482 ok, 8 flagged, 2026-12-21<br>Atari 5200: 67 of 71 ok, 3 flagged, 2026-12-22<br>Atari 7800: 55 of 59 ok, 3 flagged, 2026-12-21<br>Atari Lynx: 73 of 74 ok, 1 flagged, 2026-12-21 | None for the 2600; built-in firmware for the 5200, 7800 and the Lynx, originals optional | 6,623 | 12 | [core](cores/atari8.md), [compat](compat/atari8.md) |
-| [FM Towns](#fm-towns) | partial | not yet swept | Original only (for now) | 7,311 | 6 | [core](cores/fmtowns.md), [compat](compat/fmtowns.md) |
+| [FM Towns](#fm-towns) | partial | not yet swept | Original only (for now) | 7,322 | 6 | [core](cores/fmtowns.md), [compat](compat/fmtowns.md) |
 | [Atari Jaguar](#atari-jaguar) | queued | - | - | - | 0 | - |
 | [Atari ST](#atari-st) | queued | - | - | - | 0 | - |
 
@@ -73,7 +73,7 @@ Nintendo. Status: **done**. Cycle-exact 2A03: every CPU bus access is one cycle 
 | Family BASIC keyboard and Data Recorder | in progress | branch nintendo-odd |
 | Famicom 3D System | done | the $4016 bit 1 shutter picks the eye; shown as anaglyph, one eye, side by side, cross-eye, in a VR headset or Cardboard |
 
-Firmware: Cartridges need none. Disk games run on BeamRacer's own FDS BIOS (src/NesCore/Fds/Bios/*.s), with no logo or licence-screen check. Optional disksys.rom (Auto / Built-in / Original only). Its identity travels with states, movies and netplay.
+Firmware: Cartridges need none. Disk games run on BeamRacer's own FDS BIOS (src/NesCore/Fds/Bios/*.s), with no logo or licence-screen check. Optional disksys.rom (Auto / Built-in / Original only / From library). Its identity travels with states, movies and netplay.
 
 [how the core is built](cores/nes.md) · [compatibility](compat/nes.md) · [SPEC clean-room notes](../cleanroom/SPEC.md) · [IMPLEMENTATION clean-room notes](../cleanroom/IMPLEMENTATION.md) · [FDSBIOS clean-room notes](../cleanroom/FDSBIOS.md) · [known issues](known-issues.md#nes--famicom) · [improvements](improvements.md#nes--famicom)
 
@@ -93,7 +93,7 @@ Nintendo. Status: **done**. One SM83 core with a dot-based PPU (pixel FIFO), ste
 | DMG0, Pocket (MGB), CGB0, GBA-mode (AGB) models | not supported |  |
 | Link cable, printer, infrared partner | not supported |  |
 
-Firmware: Games start directly in the documented post-boot state, or through BeamRacer's own short boot intro (src/GbCore/Boot/*.s): no Nintendo logo, no logo check, no checksum lock-up. Optional: a 256-byte DMG or 2304-byte CGB boot ROM can be chosen per model. None is included.
+Firmware: Games start directly in the documented post-boot state, or through BeamRacer's own short boot intro (src/GbCore/Boot/*.s): no Nintendo logo, no logo check, no checksum lock-up. Optional: a 256-byte DMG or 2304-byte CGB boot ROM can be chosen per model; with the boot intro on and none chosen, a verified one found in the library runs instead (the game's model first). None is included.
 
 [how the core is built](cores/gb.md) · [compatibility](compat/gb.md) · [GBCORE clean-room notes](../cleanroom/GBCORE.md) · [GBBOOT clean-room notes](../cleanroom/GBBOOT.md) · [GBSENSORS clean-room notes](../cleanroom/GBSENSORS.md) · [known issues](known-issues.md#game-boy--game-boy-color) · [improvements](improvements.md#game-boy--game-boy-color)
 
@@ -131,7 +131,7 @@ Nintendo. Status: **done**. ARM7TDMI with per-region wait states and an event ta
 | Link cable | not supported |  |
 | Game Boy / Color games in GBA mode | not supported | they run on the Game Boy core instead |
 
-Firmware: A hand-assembled ARM image whose functions are done in C# behind traps (src/GbaCore/Gba.Bios.cs); boots straight into the game. Optional: gba_bios.bin (16 KB), Auto / Built-in / Original. Its intro is not shown. The BIOS identity travels with states, movies and netplay.
+Firmware: A hand-assembled ARM image whose functions are done in C# behind traps (src/GbaCore/Gba.Bios.cs); boots straight into the game. Optional: gba_bios.bin (16 KB), Auto / Built-in / Original / From library (a copy the library scan found by its hashes). Its intro is not shown. The BIOS identity travels with states, movies and netplay.
 
 [how the core is built](cores/gba.md) · [compatibility](compat/gba.md) · [GBACORE clean-room notes](../cleanroom/GBACORE.md) · [known issues](known-issues.md#game-boy-advance) · [improvements](improvements.md#game-boy-advance)
 
@@ -178,7 +178,7 @@ Sega. Status: **done**. 68000 stepped an instruction at a time against master-cl
 | Sega CD + 32X (CD 32X games) | not supported |  |
 | CHD disc images | not supported | the only full specification is MAME's source code |
 
-Firmware: The Mega Drive reports version 0 (no TMSS), so no licence screen and no BIOS. The 32X runs BeamRacer's own three boot ROMs (src/MdCore/MarsBoot/*.s), with no security check. The Sega CD runs BeamRacer's high-level BIOS (src/MdCore/MegaCd.Hle.cs): its own boot screen, the IP / SP boot of the disc, the sub CPU's BIOS calls (CD drive, CD-DA, decoder, subcode, backup RAM in its own layout); no CD player or backup RAM manager. 32X: Sega's 32X_G/M/S_BIOS.BIN optional (Auto / Built-in / Original); their identity travels with states and netplay. Sega CD: bios_CD_U/E/J.bin (one per region) optional, likewise.
+Firmware: The Mega Drive reports version 0 (no TMSS), so no licence screen and no BIOS. The 32X runs BeamRacer's own three boot ROMs (src/MdCore/MarsBoot/*.s), with no security check. The Sega CD runs BeamRacer's high-level BIOS (src/MdCore/MegaCd.Hle.cs): its own boot screen, the IP / SP boot of the disc, the sub CPU's BIOS calls (CD drive, CD-DA, decoder, subcode, backup RAM in its own layout); no CD player or backup RAM manager. 32X: Sega's 32X_G/M/S_BIOS.BIN optional (Auto / Built-in / Original / From library, the three only as a complete set); their identity travels with states and netplay. Sega CD: bios_CD_U/E/J.bin (one per region) optional, likewise; from the library the disc's region is picked first.
 
 [how the core is built](cores/md.md) · [compatibility](compat/md.md) · [MDCORE clean-room notes](../cleanroom/MDCORE.md) · [32X clean-room notes](../cleanroom/32X.md) · [SEGACD clean-room notes](../cleanroom/SEGACD.md) · [known issues](known-issues.md#mega-drive--genesis--32x--sega-cd) · [improvements](improvements.md#mega-drive--genesis--32x--sega-cd)
 
@@ -284,7 +284,7 @@ ASCII / Microsoft standard. Status: **partial** (branch `msx`). The MSX1 and MSX
 | MSX2+ | queued | planned: V9958 (YJK modes, horizontal scroll), the MSX2+ SUB-ROM additions |
 | MSX turbo R | queued | planned: the R800 CPU and the PCM |
 
-Firmware: BeamRacer's own BIOS (the documented jump table with C# routines behind trap stubs, the work area, a real interrupt handler), MSX2 SUB-ROM, disk ROM and DOS (src/MsxCore/MsxBios*.cs, MsxDos.cs). No BASIC interpreter: cartridges, machine-code tapes and disk programs start; otherwise a start screen says so. The user's main ROM (32 KB), MSX2 SUB-ROM (16 KB) and disk ROM (16 KB) (Auto / Built-in / Original); their CRC is the IBiosCore identity in states and netplay. Not tested here: no original ROM was available (unverified).
+Firmware: BeamRacer's own BIOS (the documented jump table with C# routines behind trap stubs, the work area, a real interrupt handler), MSX2 SUB-ROM, disk ROM and DOS (src/MsxCore/MsxBios*.cs, MsxDos.cs). No BASIC interpreter: cartridges, machine-code tapes and disk programs start; otherwise a start screen says so. The user's main ROM (32 KB), MSX2 SUB-ROM (16 KB) and disk ROM (16 KB) (Auto / Built-in / Original / From library: copies the library scan found by their hashes, an MSX2 main ROM first; Auto uses them when none of the user's is set); their CRC is the IBiosCore identity in states and netplay. Not tested here: no original ROM was available (unverified).
 
 [how the core is built](cores/msx.md) · [compatibility](compat/msx.md) · [MSX clean-room notes](../cleanroom/MSX.md) · [KEYBOARD clean-room notes](../cleanroom/KEYBOARD.md) · [known issues](known-issues.md#msx--msx2) · [improvements](improvements.md#msx--msx2)
 
@@ -318,7 +318,7 @@ Fujitsu. Status: **partial** (branch `fmtowns`). An 80386 + 387 interpreter (src
 | BeamRacer boot ROM (no original firmware) | queued | what it must provide: docs/cleanroom/FMTOWNS.md |
 | SCSI hard disk, RS-232C, printer, IC card; Marty / Car Marty / Towns II and 486 models | queued |  |
 
-Firmware: None yet: Built-in refuses to start with a message. docs/cleanroom/FMTOWNS.md lists what a replacement boot ROM must provide. The user's fmt_sys.rom, fmt_dos.rom, fmt_fnt.rom (and fmt_dic.rom) from a folder or zip (Emulation > FM Towns, Android: Menu > FM Towns); their CRC is the IBiosCore identity in states and netplay.
+Firmware: None yet: Built-in refuses to start with a message. docs/cleanroom/FMTOWNS.md lists what a replacement boot ROM must provide. The user's fmt_sys.rom, fmt_dos.rom, fmt_fnt.rom (and fmt_dic.rom) from a folder or zip (Emulation > FM Towns, Android: Menu > FM Towns), or the copies the library scan found by their hashes (From library; Auto uses them when no set of the user's is chosen; catalog platform "fmtowns"); their CRC is the IBiosCore identity in states and netplay.
 
 [how the core is built](cores/fmtowns.md) · [compatibility](compat/fmtowns.md) · [FMTOWNS clean-room notes](../cleanroom/FMTOWNS.md) · [known issues](known-issues.md#fm-towns)
 
@@ -411,28 +411,28 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/AtariCore` | 42 | 5,860 |
 | `src/BeamRacer.Sdk` | 42 | 788 |
 | `src/CommodoreCore` | 45 | 8,962 |
-| `src/FmTownsCore` | 16 | 3,410 |
+| `src/FmTownsCore` | 16 | 3,421 |
 | `src/GbCore` | 34 | 4,478 |
-| `src/GbaCore` | 21 | 4,740 |
+| `src/GbaCore` | 21 | 4,747 |
 | `src/GwCore` | 12 | 1,225 |
 | `src/M68kCore` | 7 | 1,679 |
-| `src/MdCore` | 33 | 6,914 |
+| `src/MdCore` | 33 | 6,941 |
 | `src/Mos6502Core` | 6 | 763 |
-| `src/MsxCore` | 30 | 5,555 |
-| `src/NesAndroid` | 102 | 18,694 |
-| `src/NesCore` | 275 | 50,225 |
-| `src/NesEmu` | 157 | 28,411 |
+| `src/MsxCore` | 30 | 5,565 |
+| `src/NesAndroid` | 107 | 19,239 |
+| `src/NesCore` | 282 | 51,090 |
+| `src/NesEmu` | 165 | 29,269 |
 | `src/PceCore` | 16 | 2,463 |
-| `src/PmCore` | 23 | 2,495 |
+| `src/PmCore` | 23 | 2,502 |
 | `src/Sh2Core` | 5 | 1,246 |
 | `src/SmsCore` | 15 | 2,209 |
-| `src/SnesCore` | 26 | 5,818 |
+| `src/SnesCore` | 26 | 5,827 |
 | `src/VbCore` | 14 | 2,200 |
 | `src/X86Core` | 13 | 3,901 |
 | `src/Z80Core` | 5 | 823 |
 | `samples/SamplePlatform` | 5 | 584 |
-| `tools/NesTest` | 171 | 53,036 |
-| total | 1,115 | 216,479 |
+| `tools/NesTest` | 172 | 53,253 |
+| total | 1,136 | 219,035 |
 
 ## Compatibility statuses
 

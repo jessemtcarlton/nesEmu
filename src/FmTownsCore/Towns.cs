@@ -31,6 +31,18 @@ public sealed record TownsRoms(byte[] System, byte[] Dos, byte[] Font, byte[]? D
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException) { return null; }
     }
 
+    /// <summary>The set found in the library folders (NesCore.Firmware.FirmwareIndex, catalog platform "fmtowns"); null without
+    /// the system, OS and font ROMs.</summary>
+    public static TownsRoms? FromLibrary()
+    {
+        var lib = NesCore.Firmware.FirmwareIndex.Current;
+        var sys = lib.ReadPick("fmtowns", "sys");
+        var dos = lib.ReadPick("fmtowns", "dos");
+        var fnt = lib.ReadPick("fmtowns", "font");
+        if (sys is not { Length: SystemSize } || dos is not { Length: DosSize } || fnt is not { Length: FontSize }) return null;
+        return new TownsRoms(sys, dos, fnt, lib.ReadPick("fmtowns", "dic") is { Length: DictionarySize } d ? d : null);
+    }
+
     static TownsRoms? FromZip(string path)
     {
         using var za = global::System.IO.Compression.ZipFile.OpenRead(path);

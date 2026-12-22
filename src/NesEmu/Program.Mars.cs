@@ -26,7 +26,7 @@ static partial class Program
             if (!OpenAndRun(form, host, rom, 240)) { Check(false, "open " + rom); return 64; }
             Check(host.MdActive && host.RunningSystem == ConsoleSystem.Sega32X, "the game runs on the 32X (" + host.RunningSystem + ")");
             Check(host.Md.Mars is { } m && m.Bios.Id == NesCore.Systems.BiosIds.BuiltIn, "the built-in boot ROMs");
-            Check(form.NesOnlyItemsAvailable == 0, $"NES-only menus hidden ({form.NesOnlyItemsAvailable} still shown)");
+            Check(SystemMenusScoped(form, host, out var scopeWhy), scopeWhy); // Program.CloseGame.cs: no other system's menus
             Check(host.Core.AudioChannels == 2, "the 32X is stereo");
             int drawn = host.Md.Mars?.Comm[6] ?? 0;
             Check(drawn > 100, $"the master SH-2 drew {drawn} frames");

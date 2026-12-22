@@ -50,7 +50,8 @@ public sealed partial class MainForm
         foreach (var (text, mode) in new[] {
             ("&Automatic (the original if found, else built-in)", SnesCore.SnesAddOnBiosMode.Auto),
             ("B&uilt-in (BeamRacer's own)", SnesCore.SnesAddOnBiosMode.BuiltIn),
-            ("&Original only", SnesCore.SnesAddOnBiosMode.Original) })
+            ("&Original only", SnesCore.SnesAddOnBiosMode.Original),
+            ("From &library (the copy found in the library folders)", SnesCore.SnesAddOnBiosMode.Library) })
         {
             var m = mode;
             var it = new ToolStripMenuItem(text, null, (_, _) =>
@@ -66,7 +67,7 @@ public sealed partial class MainForm
         bios.DropDownItems.Add(new ToolStripSeparator());
         bios.DropDownItems.Add(new ToolStripMenuItem("Set the &Sufami Turbo BIOS...", null, (_, _) => LocateAddOnBios(SnesCore.SnesAddOn.SufamiTurbo, false)));
         bios.DropDownItems.Add(new ToolStripMenuItem("Set the BS-&X BIOS...", null, (_, _) => LocateAddOnBios(SnesCore.SnesAddOn.Satellaview, false)));
-        bios.DropDownOpening += (_, _) => { foreach (var (m, it) in choices) it.Checked = m == SnesCore.SnesAddOnBios.Mode; };
+        bios.DropDownOpening += (_, _) => { foreach (var (m, it) in choices) { it.Checked = m == SnesCore.SnesAddOnBios.Mode; if (m == SnesCore.SnesAddOnBiosMode.Library) MarkLibraryChoice(it, "snes-addon"); } };
         return bios;
     }
 
@@ -275,7 +276,8 @@ public sealed partial class MainForm
         foreach (var (text, mode) in new[] {
             ("&Automatic (bios.min if found, else built-in)", PmCore.PmBiosMode.Auto),
             ("B&uilt-in (BeamRacer's own)", PmCore.PmBiosMode.BuiltIn),
-            ("&Original bios.min only", PmCore.PmBiosMode.Original) })
+            ("&Original bios.min only", PmCore.PmBiosMode.Original),
+            ("From &library (the copy found in the library folders)", PmCore.PmBiosMode.Library) })
         {
             var m = mode;
             var it = new ToolStripMenuItem(text, null, (_, _) => SetPmBios(m));
@@ -284,7 +286,7 @@ public sealed partial class MainForm
         }
         bios.DropDownItems.Add(new ToolStripSeparator());
         bios.DropDownItems.Add(new ToolStripMenuItem("&Set the BIOS file (bios.min)...", null, (_, _) => LocatePmBios(false)));
-        bios.DropDownOpening += (_, _) => { foreach (var (m, it) in choices) it.Checked = m == PmCore.PmBios.Mode; };
+        bios.DropDownOpening += (_, _) => { foreach (var (m, it) in choices) { it.Checked = m == PmCore.PmBios.Mode; if (m == PmCore.PmBiosMode.Library) MarkLibraryChoice(it, "pm"); } };
         menu.DropDownItems.Add(bios);
         var rumble = new ToolStripMenuItem("&Rumble on the controller")
         {
@@ -472,7 +474,8 @@ public sealed partial class MainForm
         foreach (var (text, mode) in new[] {
             ("&Automatic (gba_bios.bin if found, else built-in)", GbaBiosMode.Auto),
             ("B&uilt-in (BeamRacer's own)", GbaBiosMode.BuiltIn),
-            ("&Original gba_bios.bin only", GbaBiosMode.Original) })
+            ("&Original gba_bios.bin only", GbaBiosMode.Original),
+            ("From &library (the copy found in the library folders)", GbaBiosMode.Library) })
         {
             var m = mode;
             var it = new ToolStripMenuItem(text, null, (_, _) => SetGbaBios(m));
@@ -481,7 +484,7 @@ public sealed partial class MainForm
         }
         bios.DropDownItems.Add(new ToolStripSeparator());
         bios.DropDownItems.Add(new ToolStripMenuItem("&Set gba_bios.bin...", null, (_, _) => LocateGbaBios(false)));
-        bios.DropDownOpening += (_, _) => { foreach (var (m, it) in choices) it.Checked = m == GbaBiosFile.Mode; };
+        bios.DropDownOpening += (_, _) => { foreach (var (m, it) in choices) { it.Checked = m == GbaBiosFile.Mode; if (m == GbaBiosMode.Library) MarkLibraryChoice(it, "gba"); } };
         menu.DropDownItems.Add(bios);
         return menu;
     }
@@ -496,7 +499,8 @@ public sealed partial class MainForm
         foreach (var (text, mode) in new[] {
             ("&Automatic (the original files if found, else built-in)", MdCore.MarsBiosMode.Auto),
             ("B&uilt-in (BeamRacer's own)", MdCore.MarsBiosMode.BuiltIn),
-            ("&Original files only", MdCore.MarsBiosMode.Original) })
+            ("&Original files only", MdCore.MarsBiosMode.Original),
+            ("From &library (all three files found in the library folders)", MdCore.MarsBiosMode.Library) })
         {
             var m = mode;
             var it = new ToolStripMenuItem(text, null, (_, _) => SetMarsBios(m));
@@ -505,7 +509,7 @@ public sealed partial class MainForm
         }
         bios.DropDownItems.Add(new ToolStripSeparator());
         bios.DropDownItems.Add(new ToolStripMenuItem("&Set the 32X BIOS files...", null, (_, _) => LocateMarsBios(false)));
-        bios.DropDownOpening += (_, _) => { foreach (var (m, it) in choices) it.Checked = m == MdCore.MarsBiosFile.Mode; };
+        bios.DropDownOpening += (_, _) => { foreach (var (m, it) in choices) { it.Checked = m == MdCore.MarsBiosFile.Mode; if (m == MdCore.MarsBiosMode.Library) MarkLibraryChoice(it, "32x"); } };
         menu.DropDownItems.Add(bios);
         return menu;
     }

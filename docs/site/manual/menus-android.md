@@ -18,12 +18,17 @@ The Android app has one slide-out menu panel, headed "Pit stop". It is built by 
 At the top: **Pause while menu is open** (a toggle; during netplay the game keeps running: "pausing one side would stall
 the other player").
 
-"NES only" rows are left out while a game of another system runs. With no game loaded, everything is shown.
+Each system's section (Game Boy, Super NES, ..., Commodore) and the "NES only" rows are left out while a game of another
+system runs; a family counts as one (the Mega Drive / Genesis section shows for Mega Drive, 32X and Sega CD games, Game Boy
+for Game Boy and Game Boy Color, Master System / Game Gear for the SG-1000 too, PC Engine for the SuperGrafx and PC Engine
+CD, MSX / MSX2 for both MSX models). With no game loaded, everything is shown, so settings can be made before a game is opened.
 
 ## Game
 
 - **Open ROM...**, **Library...**
-- **Quit BeamRacer...** (on a TV only: asks "Quit BeamRacer?"; holding Back asks the same)
+- **Close game** (with a game loaded): ends the game and opens the library, on its Systems view when the folders hold more
+  than one system ([Close game](saves-and-states.md#close-game))
+- **Quit BeamRacer...** (on a TV only, below Close game: asks "Quit BeamRacer?"; holding Back asks the same)
 - **Reset**, **Pause** / **Resume ▶**, **Screenshot** (saved to Pictures/BeamRacer)
 - **Cheats...** (NES only), **RAM search...**, **Lua script...** (NES only). Cheats, RAM search and Lua are refused in
   hardcore.
@@ -31,7 +36,7 @@ the other player").
   **Apply patch...**, **Remove patch**. A caption names the patch in use: "Patched with ...: its own saves, states and
   cheats."
 - **FDS disk** (Famicom Disk System games): Eject, Disk 1A, Disk 1B, ...
-- **FDS BIOS** (NES only): Auto, Built-in, Original only; **Set disksys.rom...** (reads "Set disksys.rom... (set)" once a
+- **FDS BIOS** (NES only): Auto, Built-in, Original only, Library; **Set disksys.rom...** (reads "Set disksys.rom... (set)" once a
   file is installed).
 - **Insert coin (Vs.)**, **Vs. DIP switches...** (Vs. System games)
 - **Battery saves**: **Export battery save...**, **Import battery save...** (games with a battery), **Export all saves
@@ -48,6 +53,11 @@ debug tools. Turning it on restarts the game." See [RetroAchievements](achieveme
 A strip of ten slot cards (Slot 0 to Slot 9), each with its thumbnail and the date and time it was saved ("empty"
 otherwise); the chosen slot is outlined. Below: **Save to slot N** and **Load slot N**. "Load a game first." without a
 game; "Save states are not available during netplay." in netplay. Loading is refused in hardcore.
+
+**Auto states**: a card per auto state of the game ("On close" and "Autosave 1" to "Autosave 3", each with its thumbnail and
+time; tap to load; "No auto states for this game yet." otherwise), then **Save a state when the game closes** (on by
+default), **Resume when a game opens** (Ask, Always, Never) and **Autosave every** (Off, 1, 2, 5, 10 min). See
+[Auto states](saves-and-states.md#auto-states).
 
 ## Input
 
@@ -87,7 +97,7 @@ running Super NES game."
 
 ## Game Boy Advance
 
-**BIOS**: Auto, Built-in, gba_bios.bin; **Import gba_bios.bin...** ("(set)" once imported).
+**BIOS**: Auto, Built-in, gba_bios.bin, Library; **Import gba_bios.bin...** ("(set)" once imported).
 
 ## Master System / Game Gear
 
@@ -116,12 +126,12 @@ lens profile: scan its QR code, or type its numbers). See [VR and Cardboard](vr.
 
 ## 32X
 
-**BIOS**: Auto, Built-in, Original files; **Import the 32X BIOS files...** (choose all three: `32X_G_BIOS.BIN`,
+**BIOS**: Auto, Built-in, Original files, Library (all three found in the library); **Import the 32X BIOS files...** (choose all three: `32X_G_BIOS.BIN`,
 `32X_M_BIOS.BIN`, `32X_S_BIOS.BIN`). The 32X uses the Mega Drive settings above.
 
 ## Sega CD / Mega-CD
 
-**BIOS**: Auto, Built-in, Original files; **Import a Sega CD BIOS (USA)...**, **(Europe)...**, **(Japan)...** (a 128 KB
+**BIOS**: Auto, Built-in, Original files, Library (the disc's region first); **Import a Sega CD BIOS (USA)...**, **(Europe)...**, **(Japan)...** (a 128 KB
 file each); **RAM cartridge** (None, 8 KB, 32 KB, 128 KB, 512 KB). The caption names the regions whose BIOS was imported. A
 change restarts a running disc. Discs open from the library folder; the Sega CD uses the Mega Drive settings above.
 
@@ -135,12 +145,12 @@ restart a running game; none can change during netplay.
 ## MSX / MSX2
 
 **Machine** (Auto, MSX, MSX2), **Region (keyboard)** (Auto, Japan, Europe, USA), **Video** (Auto, 60 Hz, 50 Hz), **BIOS** (Auto,
-Built-in, Original ROMs), **Import MSX main ROM (32 KB)...**, **Import MSX2 SUB-ROM (16 KB)...**, **Import disk ROM (16 KB)...**,
+Built-in, Original ROMs, Library), **Import MSX main ROM (32 KB)...**, **Import MSX2 SUB-ROM (16 KB)...**, **Import disk ROM (16 KB)...**,
 **FM unit (MSX-MUSIC)**, **Mouse in port 1 (MSX2)**. All restart a running MSX game; the choices cannot change during netplay.
 
 ## FM Towns
 
-**Firmware** (Auto, Original ROMs), **Import FM Towns ROM set (zip)...**, **Mouse in pad port 2 (drag on the picture, tap to
+**Firmware** (Auto, Original ROMs, From library), **Import FM Towns ROM set (zip)...**, **Mouse in pad port 2 (drag on the picture, tap to
 click)**. The FM Towns needs your own ROMs. Floppy images (`.d88`, `.d77`, `.hdm`) and CD images (`.cue`, `.ccd`, `.iso`) open; open a CD
 from the library folder that holds its track files. Changes apply to the next game.
 

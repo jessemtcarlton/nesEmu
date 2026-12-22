@@ -63,7 +63,7 @@
   "firmware": {
     "summary": "Built-in, original optional",
     "builtIn": "BeamRacer's own BIOS (the documented jump table with C# routines behind trap stubs, the work area, a real interrupt handler), MSX2 SUB-ROM, disk ROM and DOS (src/MsxCore/MsxBios*.cs, MsxDos.cs). No BASIC interpreter: cartridges, machine-code tapes and disk programs start; otherwise a start screen says so.",
-    "original": "The user's main ROM (32 KB), MSX2 SUB-ROM (16 KB) and disk ROM (16 KB) (Auto / Built-in / Original); their CRC is the IBiosCore identity in states and netplay. Not tested here: no original ROM was available (unverified)."
+    "original": "The user's main ROM (32 KB), MSX2 SUB-ROM (16 KB) and disk ROM (16 KB) (Auto / Built-in / Original / From library: copies the library scan found by their hashes, an MSX2 main ROM first; Auto uses them when none of the user's is set); their CRC is the IBiosCore identity in states and netplay. Not tested here: no original ROM was available (unverified)."
   },
   "tests": [
     {

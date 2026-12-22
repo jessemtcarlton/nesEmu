@@ -136,6 +136,8 @@ public sealed partial class MainForm
             // one key for both: a computer's keyboard capture, else the Family BASIC keyboard mode (MainForm.FamilyBasic.cs)
             case Hotkey.ToggleFamilyKeyboard: if (Host.HasKeyboard) SetKeyboardCapture(!Host.KeyboardCapture); else ToggleKeyboardMode(); break;
             case Hotkey.PasteText: PasteToMachine(); break;
+            case Hotkey.CloseGame: CloseGame(true); break; // MainForm.CloseGame.cs
+            case Hotkey.LoadAutoState: LoadAutoState(0); break;
             case Hotkey.CycleTurboRate:
                 {
                     int i = Array.IndexOf(_turboRates, _settings.TurboRate);
@@ -178,6 +180,7 @@ public sealed partial class MainForm
         _fullscreenItem.ShortcutKeyDisplayString = T(Hotkey.Fullscreen);
         _shotItem.ShortcutKeyDisplayString = T(Hotkey.Screenshot);
         _shotFItem.ShortcutKeyDisplayString = T(Hotkey.ScreenshotFiltered);
+        _closeGameItem.ShortcutKeyDisplayString = T(Hotkey.CloseGame);
         for (int i = 0; i < 10; i++) _slotItems[i].ShortcutKeyDisplayString = T(Hotkey.Slot0 + i);
         string ff = T(Hotkey.FastForward), rw = T(Hotkey.Rewind), mic = T(Hotkey.Microphone);
         _ffHoldItem.Text = ff.Length > 0 ? "Hold " + ff + " = fast forward" : "Fast forward (hold): not bound";

@@ -14,16 +14,22 @@ public partial class MainActivity
 
     void LoadTownsPrefs()
     {
-        _host.TownsFirmwareSetting = Store.GetInt(PrefTownsFirmware, 0) == 1 ? TownsFirmwareChoice.Original : TownsFirmwareChoice.Auto;
+        int fw = Store.GetInt(PrefTownsFirmware, 0); // 0 Auto, 1 Original ROMs, 2 From library
+        _host.TownsFirmwareSetting = fw is 1 or 2 ? TownsFirmwareChoice.Original : TownsFirmwareChoice.Auto;
         _host.TownsMouseSetting = Store.GetBoolean(PrefTownsMouse, true);
-        _host.TownsRomsFor = () => TownsRoms.Read(Existing(TownsRomPath));
+        _host.TownsRomsFor = () => fw switch
+        {
+            2 => TownsRoms.FromLibrary(), // the ROMs the library scan found (NesCore.Firmware)
+            1 => TownsRoms.Read(Existing(TownsRomPath)),
+            _ => TownsRoms.Read(Existing(TownsRomPath)) ?? TownsRoms.FromLibrary(),
+        };
         _controls.TownsMouse = _host.TownsMouseSetting ? _host.TownsMouseInput : null;
     }
 
     void BuildTownsRows()
     {
-        Section("FM Towns");
-        Choice("Firmware", new[] { "Auto", "Original ROMs" }, () => _host.TownsFirmwareSetting == TownsFirmwareChoice.Original ? 1 : 0,
+        SectionFor("FM Towns", NesCore.Systems.ConsoleSystem.FmTowns);
+        Choice("Firmware", new[] { "Auto", "Original ROMs", "From library" }, () => Math.Clamp(Store.GetInt(PrefTownsFirmware, 0), 0, 2),
             i => { Store.Edit()!.PutInt(PrefTownsFirmware, i)!.Apply(); LoadTownsPrefs(); }, () => !_host.NetplayActive);
         var b = PanelButton("Import FM Towns ROM set (zip)…", Leave(() => PickCbmRoms(RequestTownsRoms)));
         _panelRefresh.Add(() => b.Text = "Import FM Towns ROM set (zip)" + (File.Exists(TownsRomPath) ? " (set)" : "") + "…");
@@ -33,7 +39,7 @@ public partial class MainActivity
             Store.Edit()!.PutBoolean(PrefTownsMouse, v)!.Apply();
             LoadTownsPrefs();
         });
-        Caption(() => "The FM Towns needs your own ROMs (BeamRacer has no boot ROM of its own for it yet). Floppy images (.d88, .d77, .hdm) and CD images (.cue, .ccd, .iso) open here; open a CD from the library folder that holds its track files. Changes apply to the next game.");
+        Caption(() => "The FM Towns needs the original ROMs, imported here or found in a library folder (BeamRacer has no boot ROM of its own for it yet). Floppy images (.d88, .d77, .hdm) and CD images (.cue, .ccd, .iso) open here; open a CD from the library folder that holds its track files. Changes apply to the next game.");
     }
 
     bool HandleTownsRomResult(int requestCode, Result resultCode, Intent? data)

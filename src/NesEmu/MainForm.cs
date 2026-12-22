@@ -107,6 +107,7 @@ public sealed partial class MainForm : Form
             _settings.NsfRepeat = (int)Host.NsfRepeatMode;
             if (Host.RecordingVideo) Host.StopVideo(); // completes the file before the window goes
             CloseVr(); // MainForm.Vr.cs
+            Host.SaveExitState(); // the "on close" auto state, before the exit sync (EmulatorHost.Close.cs)
             _settings.Save();
             _titleTimer.Stop();
             SyncOnExit();
@@ -145,11 +146,13 @@ public sealed partial class MainForm : Form
         RebuildPatchMenu();
         file.DropDownItems.Add(new ToolStripMenuItem("&Library...", null, (_, _) => ShowLibrary()) { ShortcutKeys = Keys.Control | Keys.Shift | Keys.O });
         file.DropDownItems.Add(_recent);
+        BuildCloseGameItems(file, file.DropDownItems.Count); // Close game, Auto states (MainForm.CloseGame.cs)
         file.DropDownItems.Add(new ToolStripSeparator());
         _saveItem.Click += (_, _) => DoSaveState();
         _loadItem.Click += (_, _) => DoLoadState();
         file.DropDownItems.Add(_saveItem);
         file.DropDownItems.Add(_loadItem);
+        file.DropDownItems.Add(_autoMenu);
         var slotMenu = new ToolStripMenuItem("S&tate Slot");
         for (int i = 0; i < 10; i++)
         {
@@ -234,22 +237,23 @@ public sealed partial class MainForm : Form
         emu.DropDownItems.Add(BuildSoundMenu());
         var vsDip = PaletteUi.BuildVsItem(this, () => Host.Nes.Vs);
         emu.DropDownItems.Add(NesOnly(BuildConsoleMenu()));
-        emu.DropDownItems.Add(vsDip);
-        emu.DropDownItems.Add(BuildGameBoyMenu()); // MainForm.GameBoy.cs
-        emu.DropDownItems.Add(BuildSnesMenu()); // MainForm.Consoles.cs
-        emu.DropDownItems.Add(BuildGbaMenu());
-        emu.DropDownItems.Add(BuildSegaMenu());
-        emu.DropDownItems.Add(BuildVbMenu());
-        emu.DropDownItems.Add(BuildGlassesMenu()); // MainForm.Vr.cs
-        emu.DropDownItems.Add(BuildPmMenu());
-        emu.DropDownItems.Add(BuildMegaDriveMenu());
-        emu.DropDownItems.Add(BuildPcEngineMenu());
-        emu.DropDownItems.Add(Build32XMenu()); // MainForm.Consoles.cs
-        emu.DropDownItems.Add(BuildSegaCdMenu()); // MainForm.SegaCd.cs
-        emu.DropDownItems.Add(BuildCommodoreMenu());
-        emu.DropDownItems.Add(BuildMsxMenu());
-        emu.DropDownItems.Add(BuildTownsMenu());
-        emu.DropDownItems.Add(BuildPlatformsMenu()); // plugin platforms (MainForm.Plugins.cs)
+        // each system's settings: only the running system's while a game is loaded, all of them without one (MainForm.SystemMenus.cs)
+        emu.DropDownItems.Add(NesOnly(vsDip));
+        emu.DropDownItems.Add(ForSystems(BuildGameBoyMenu(), NesCore.Systems.SystemScope.GameBoy)); // MainForm.GameBoy.cs
+        emu.DropDownItems.Add(ForSystems(BuildSnesMenu(), NesCore.Systems.SystemScope.SuperNes)); // MainForm.Consoles.cs
+        emu.DropDownItems.Add(ForSystems(BuildGbaMenu(), NesCore.Systems.SystemScope.GameBoyAdvance));
+        emu.DropDownItems.Add(ForSystems(BuildSegaMenu(), NesCore.Systems.SystemScope.Sega8));
+        emu.DropDownItems.Add(ForSystems(BuildVbMenu(), NesCore.Systems.SystemScope.VirtualBoy));
+        emu.DropDownItems.Add(ForSystems(BuildGlassesMenu(), NesCore.Systems.SystemScope.Glasses)); // MainForm.Vr.cs
+        emu.DropDownItems.Add(ForSystems(BuildPmMenu(), NesCore.Systems.SystemScope.PokemonMini));
+        emu.DropDownItems.Add(ForSystems(BuildMegaDriveMenu(), NesCore.Systems.SystemScope.MegaDrive));
+        emu.DropDownItems.Add(ForSystems(BuildPcEngineMenu(), NesCore.Systems.SystemScope.PcEngine));
+        emu.DropDownItems.Add(ForSystems(Build32XMenu(), NesCore.Systems.SystemScope.Sega32X)); // MainForm.Consoles.cs
+        emu.DropDownItems.Add(ForSystems(BuildSegaCdMenu(), NesCore.Systems.SystemScope.SegaCd)); // MainForm.SegaCd.cs
+        emu.DropDownItems.Add(ForSystems(BuildCommodoreMenu(), NesCore.Systems.SystemScope.Commodore));
+        emu.DropDownItems.Add(ForSystems(BuildMsxMenu(), NesCore.Systems.SystemScope.Msx)); // MainForm.Msx.cs
+        emu.DropDownItems.Add(ForSystems(BuildTownsMenu(), NesCore.Systems.ConsoleSystem.FmTowns)); // MainForm.FmTowns.cs
+        emu.DropDownItems.Add(ForSystemsWhere(BuildPlatformsMenu(), r => r == null ? NesCore.Systems.Platforms.Plugins.Count > 0 : NesCore.Systems.Platforms.IsPlugin(r.Value))); // plugin platforms (MainForm.Plugins.cs)
         emu.DropDownOpening += (_, _) => { vsDip.Enabled = Host.Nes.Vs != null; UpdatePauseText(); };
 
         var view = new ToolStripMenuItem("&View");
@@ -344,7 +348,7 @@ public sealed partial class MainForm : Form
         }
         input.DropDownItems.Add(turbo);
         input.DropDownItems.Add(BuildAutoMenu());
-        input.DropDownItems.Add(_micItem);
+        input.DropDownItems.Add(NesOnly(_micItem));
         SetTurbo(_settings.TurboRate);
         if (_settings.ZapperPort != 0 && _settings.Port1 == 0 && _settings.Port2 == 0)
         {
@@ -630,6 +634,7 @@ public sealed partial class MainForm : Form
         UpdatePauseText();
         UpdateTitle();
         _display.Invalidate();
+        OfferResume(); // "Resume where you left off" (MainForm.CloseGame.cs)
         return true;
     }
 
@@ -692,8 +697,13 @@ public sealed partial class MainForm : Form
         foreach (var (text, choice) in new[] {
             ("&Automatic (disksys.rom if found, else built-in)", FdsBiosChoice.Auto),
             ("B&uilt-in (BeamRacer's own)", FdsBiosChoice.BuiltIn),
-            ("&Original disksys.rom only", FdsBiosChoice.Original) })
-            bios.DropDownItems.Add(new ToolStripMenuItem(text, null, (_, _) => SetFdsBios(choice)) { Checked = FdsBios.Choice == choice });
+            ("&Original disksys.rom only", FdsBiosChoice.Original),
+            ("From &library (the copy found in the library folders)", FdsBiosChoice.Library) })
+        {
+            var it = new ToolStripMenuItem(text, null, (_, _) => SetFdsBios(choice)) { Checked = FdsBios.Choice == choice };
+            if (choice == FdsBiosChoice.Library) MarkLibraryChoice(it, "fds"); // MainForm.Firmware.cs
+            bios.DropDownItems.Add(it);
+        }
         bios.DropDownItems.Add(new ToolStripSeparator());
         bios.DropDownItems.Add(new ToolStripMenuItem("&Set disksys.rom...", null, (_, _) => LocateBios(false)));
         disk.DropDownItems.Add(bios);

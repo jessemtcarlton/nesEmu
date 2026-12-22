@@ -22,7 +22,7 @@ static partial class Program
         {
             if (!OpenAndRun(form, host, rom, 120)) { Check(false, "open " + rom); return 71; }
             Check(host.PceActive && host.RunningSystem == ConsoleSystem.PcEngine, "the game runs on the PC Engine (" + host.RunningSystem + ")");
-            Check(form.NesOnlyItemsAvailable == 0, $"NES-only menus hidden ({form.NesOnlyItemsAvailable} still shown)");
+            Check(SystemMenusScoped(form, host, out var scopeWhy), scopeWhy); // Program.CloseGame.cs: no other system's menus
             Check(host.Pce.FrameRate is > 59.7 and < 60.2, $"frame rate {host.Pce.FrameRate:0.0000}");
             Check(host.Core.AudioChannels == 2, "the PC Engine is stereo");
             Check(!host.Pce.TurboGrafx, "a (Japan) card runs on a PC Engine");

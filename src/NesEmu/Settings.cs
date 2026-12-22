@@ -79,6 +79,12 @@ public sealed class Settings
     public InputMapSettings? InputMap { get; set; }
     /// <summary>Rewind (hold the rewind hotkey, Backspace by default) enabled.</summary>
     public bool RewindEnabled { get; set; } = true;
+    /// <summary>Write an auto state ("Auto (on close)") when a game is closed, replaced or BeamRacer quits (NesCore.AutoStates).</summary>
+    public bool AutoStateOnClose { get; set; } = true;
+    /// <summary>Opening a game with an "on close" auto state: "ask", "always" (load it) or "never".</summary>
+    public string AutoResume { get; set; } = "ask";
+    /// <summary>Minutes between periodic autosaves (rotating, three per game); 0 = off.</summary>
+    public int AutoSaveMinutes { get; set; } = NesCore.AutoStates.DefaultIntervalMinutes;
     /// <summary>Draw more than 8 sprites per scanline (reduces flicker; flags/timing unchanged).</summary>
     public bool RemoveSpriteLimit { get; set; }
     /// <summary>Use Mesen-format HD packs (HdPacks/&lt;rom name&gt;/hires.txt or .zip next to the exe, in the settings folder or next to the ROM).</summary>

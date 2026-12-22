@@ -58,6 +58,8 @@ public enum McdBiosMode
     BuiltIn,
     /// <summary>Only the user's original; loading fails without it.</summary>
     Original,
+    /// <summary>Only a BIOS found in the library folders (NesCore.Firmware.FirmwareIndex), the disc's region first.</summary>
+    Library,
 }
 
 /// <summary>Thrown when <see cref="McdBiosMode.Original"/> is chosen and no original is found. Originals are never bundled.</summary>
@@ -77,9 +79,22 @@ public static class McdBiosFile
     /// <summary>The host's setting.</summary>
     public static McdBiosMode Mode = McdBiosMode.Auto;
 
-    /// <summary>An original for <paramref name="region"/> (or, failing that, another region's) from <see cref="Override"/>,
-    /// <see cref="SearchDirs"/>, BeamRacer's folder or the disc's folder; null when none is found.</summary>
-    public static McdBios? Find(string? discPath, MdRegion region)
+    /// <summary>An original for <paramref name="region"/> (or, failing that, another region's): a file, else the library's; null
+    /// when none is found.</summary>
+    public static McdBios? Find(string? discPath, MdRegion region) => FindFile(discPath, region) ?? FindLibrary(region);
+
+    /// <summary>The library's BIOS for the disc's region (J, U or E), else another region's; null when none.</summary>
+    public static McdBios? FindLibrary(MdRegion region)
+    {
+        string[] prefer = region switch { MdRegion.Japan => ["J", "U", "E"], MdRegion.Usa => ["U", "E", "J"], _ => ["E", "U", "J"] };
+        if (NesCore.Firmware.FirmwareIndex.Current.ReadPick("segacd", "bios", prefer) is not { } b) return null;
+        try { return McdBios.FromFile(b); }
+        catch (InvalidDataException) { return null; }
+    }
+
+    /// <summary>A file for <paramref name="region"/> (or another region's) from <see cref="Override"/>, <see cref="SearchDirs"/>,
+    /// BeamRacer's folder or the disc's folder; null when none is found.</summary>
+    public static McdBios? FindFile(string? discPath, MdRegion region)
     {
         if (Override != null) return Override;
         var dirs = new List<string>(SearchDirs) { AppContext.BaseDirectory };
@@ -107,7 +122,8 @@ public static class McdBiosFile
     public static McdBios ForGame(string? discPath, MdRegion region) => Mode switch
     {
         McdBiosMode.BuiltIn => McdBios.BuiltIn,
-        McdBiosMode.Original => Find(discPath, region) ?? throw new McdBiosMissingException("No Sega CD BIOS (bios_CD_U.bin, bios_CD_E.bin or bios_CD_J.bin) was found"),
+        McdBiosMode.Original => FindFile(discPath, region) ?? throw new McdBiosMissingException("No Sega CD BIOS (bios_CD_U.bin, bios_CD_E.bin or bios_CD_J.bin) was found"),
+        McdBiosMode.Library => FindLibrary(region) ?? throw new McdBiosMissingException("No Sega CD BIOS was found in the library folders"),
         _ => Find(discPath, region) ?? McdBios.BuiltIn,
     };
 }

@@ -52,7 +52,7 @@
   "firmware": {
     "summary": "Original only (for now)",
     "builtIn": "None yet: Built-in refuses to start with a message. docs/cleanroom/FMTOWNS.md lists what a replacement boot ROM must provide.",
-    "original": "The user's fmt_sys.rom, fmt_dos.rom, fmt_fnt.rom (and fmt_dic.rom) from a folder or zip (Emulation > FM Towns, Android: Menu > FM Towns); their CRC is the IBiosCore identity in states and netplay."
+    "original": "The user's fmt_sys.rom, fmt_dos.rom, fmt_fnt.rom (and fmt_dic.rom) from a folder or zip (Emulation > FM Towns, Android: Menu > FM Towns), or the copies the library scan found by their hashes (From library; Auto uses them when no set of the user's is chosen; catalog platform \"fmtowns\"); their CRC is the IBiosCore identity in states and netplay."
   },
   "tests": [
     {

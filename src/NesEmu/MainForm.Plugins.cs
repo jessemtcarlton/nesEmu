@@ -9,7 +9,8 @@ namespace NesEmu;
 // their own menus (MainForm.Consoles.cs).
 public sealed partial class MainForm
 {
-    /// <summary>Emulation &gt; Platforms; hidden when no plugin platform is loaded.</summary>
+    /// <summary>Emulation &gt; Platforms; hidden when no plugin platform is loaded, and while a game of another system runs (the
+    /// running platform's own settings and commands only).</summary>
     ToolStripMenuItem BuildPlatformsMenu()
     {
         Host.PlatformSettings = _settings.PlatformSettings;
@@ -19,6 +20,7 @@ public sealed partial class MainForm
             menu.DropDownItems.Clear();
             foreach (var p in Platforms.Plugins)
             {
+                if (Host.IsLoaded && Host.RunningSystem != p.System) continue; // another platform's settings: not while a game runs
                 var platform = p;
                 menu.DropDownItems.Add(new ToolStripMenuItem(platform.Name + " &settings...", null, (_, _) => ShowPlatformSettings(platform))
                 {
