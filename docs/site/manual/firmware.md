@@ -20,6 +20,7 @@ for the project from public documentation. You can still give it the console's o
 | Sega CD / Mega-CD | the BIOS ROM (128 KB) | optional: a built-in BIOS is included | one per region: `bios_CD_U.bin` (USA), `bios_CD_E.bin` (Europe), `bios_CD_J.bin` (Japan); also found as `segacd_bios_us.bin`, `mega-cd_bios_eu.bin`, `mega-cd_bios_jp.bin` and similar |
 | VIC-20 | KERNAL, BASIC and character ROM | optional: BeamRacer's own KERNAL, BASIC and font are included | a zip or folder of the three ROMs (8 KB KERNAL, 8 KB BASIC, 4 KB characters); a 1541 drive ROM (16 KB) for the true drive |
 | Commodore 64 | KERNAL, BASIC and character ROM | optional, as above | a zip or folder of the three ROMs (8 KB each, 4 KB characters); a 1541 drive ROM (16 KB) |
+| Atari 400/800/XL/XE | the OS ROM; BASIC | optional: BeamRacer's own OS is included (no BASIC) | a zip, folder or file: the 10 KB 400/800 OS, the 16 KB XL/XE OS, the 8 KB BASIC (told apart by size; unverified with real ROMs) |
 | MSX, MSX2 | main ROM (BIOS and BASIC), MSX2 SUB-ROM, disk ROM | optional: BeamRacer's own BIOS, SUB-ROM, disk ROM and DOS are included (no BASIC) | the 32 KB main ROM; for the MSX2 the 16 KB SUB-ROM; a 16 KB disk ROM for the WD2793 interface |
 | FM Towns | system ROM, OS ROM, font ROM (and dictionary ROM) | **required**: BeamRacer has no FM Towns boot ROM of its own yet | a zip or folder with `fmt_sys.rom` (256 KB), `fmt_dos.rom` (512 KB), `fmt_fnt.rom` (256 KB), optionally `fmt_dic.rom` (512 KB) |
 | Plugin platforms | as the plugin declares | depends on the plugin: some have a built-in replacement, some need the file | the plugin's file name |
@@ -53,6 +54,15 @@ Where the settings are:
 - VIC-20 and C64: desktop **Emulation > Commodore > Firmware**; Android ☰ > **Commodore VIC-20 / 64** > **Firmware** and
   the three **Import ... (zip)** buttons.
 
+- Atari 400/800/XL/XE: desktop **Emulation > Atari computers > Operating system**; Android ☰ > **Atari 400 / 800 / XL / XE** >
+  **Operating system** (Auto, Built-in, From library) and **Import Atari OS / BASIC ROMs**. Automatic uses your ROMs, else the
+  ones the library found, else BeamRacer's own OS.
+
+BeamRacer's own Atari OS boots disks (`.atr`, `.atx`), tapes (`.cas`), binary load files (`.xex`) and cartridges, and gives
+programs the documented OS interface: the vectors, CIO with the screen editor (E:), display (S:, graphics 0-15), keyboard (K:)
+and cassette (C:) handlers, SIO and the disk interface, the vertical blank and its timers. DOS disks work (their D: handler
+is DOS's own). It has no BASIC: programs written in BASIC need the original BASIC ROM, and programs that call undocumented OS
+routines need the original OS.
 - FM Towns: desktop **Emulation > FM Towns > Firmware** (Automatic, Original ROMs only, From the library; **Set the FM Towns
   ROMs (folder or zip)...**, **Forget the ROMs**); Android ☰ > **FM Towns** > **Firmware** (Auto, Original ROMs, From library)
   and **Import FM Towns ROM set (zip)...**. Automatic uses your set, else the one the library found. Every choice needs the
@@ -86,8 +96,10 @@ folders, up to eight folders deep:
 - files named like firmware that match nothing known are listed as unrecognised and never used.
 
 The known images are listed by platform and role in `src/NesCore/Firmware/FirmwareCatalog.cs`, with their hashes from the
-public libretro-database `System.dat` list. Hashes are identifiers only: BeamRacer contains no firmware. The list also holds
-the Atari 8-bit files, for the core being built on another branch. The FM Towns' system, OS, font and dictionary ROMs come
+public libretro-database `System.dat` list. Hashes are identifiers only: BeamRacer contains no firmware. The Atari
+400/800/XL/XE's OS (400/800 OS-A or OS-B, XL/XE) and BASIC come from the library with **From the library** in its Operating
+system menu, or with Automatic when no ROMs of yours are set (the 10 KB image for the 400/800 model, the 16 KB one for the
+XL/XE). The FM Towns' system, OS, font and dictionary ROMs come
 from the library with **From the library**, or with Automatic when no set of yours is chosen. The MSX's main ROM, SUB-ROM and disk ROM
 come from the library with **From library** in its BIOS menu, or with Automatic when none of yours is set (an MSX2 main ROM
 before an MSX one, with the SUB-ROM of the same model). The Commodore ROMs are not in that list:

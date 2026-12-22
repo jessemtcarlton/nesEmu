@@ -186,8 +186,9 @@ public abstract class AnticMachine : IMos6502Bus
 
     void TakeAudio()
     {
-        // one sample a line (15.7 kHz)
-        if (_audioCount < _audio.Length) _audio[_audioCount++] = Pokey.TakeSample() / 60f * Volume;
+        // one sample a line (15.7 kHz); run-ahead and rollback frames drop theirs at the source
+        float v = Pokey.TakeSample() / 60f * Volume;
+        if (!Speculating && _audioCount < _audio.Length) _audio[_audioCount++] = v;
     }
 
     public double FrameRate => Pal ? 1773447.0 / 114 / 312 : 1789773.0 / 114 / 262;

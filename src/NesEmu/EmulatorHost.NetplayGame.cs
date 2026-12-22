@@ -100,6 +100,11 @@ public sealed partial class EmulatorHost
             InstallCbm(o.System, path != null ? File.ReadAllBytes(path) : load.Image, o.FileName, path, patchPath, patchPath == null ? null : File.ReadAllBytes(patchPath), eph); // a disk set travels as its first disk
             return _core;
         }
+        if (o.System == ConsoleSystem.Atari8Bit)
+        {
+            InstallA8(path != null ? File.ReadAllBytes(path) : load.Image, o.FileName, path, patchPath, patchPath == null ? null : File.ReadAllBytes(patchPath), eph); // a disk set travels as its first disk
+            return _core;
+        }
         if (o.System == ConsoleSystem.FmTowns)
         {
             // a CD's tracks are not sent: both sides open their own copy (a floppy set travels as its first disk)

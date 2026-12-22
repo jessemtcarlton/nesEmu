@@ -204,6 +204,7 @@ static partial class CompatTest
         if (RomFiles.IsMegaDriveFamily(sys)) return RunMd(rom, frames, seconds, shots, sw);
         if (RomFiles.IsPcEngineFamily(sys)) return RunPce(rom, frames, seconds, shots, sw);
         if (RomFiles.IsCommodore(sys)) return RunCbm(rom, frames, seconds, shots, sw);
+        if (sys == ConsoleSystem.Atari8Bit) return RunA8(rom, frames, seconds, shots, sw);
         if (RomFiles.IsMsx(sys)) return RunMsx(rom, frames, seconds, shots, sw);
         if (Platforms.Find(sys) is { Platform: not null } plugin) return RunPlugin(rom, plugin, frames, seconds, shots, sw);
         return RomFiles.IsGameBoy(sys) ? RunGb(rom, frames, seconds, shots, sw) : RunNes(rom, frames, seconds, shots, sw);
