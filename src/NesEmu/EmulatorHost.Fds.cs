@@ -20,6 +20,7 @@ public sealed partial class EmulatorHost
         if (!SnesCore.SnesAddOnBios.SearchDirs.Contains(DataDir)) SnesCore.SnesAddOnBios.SearchDirs.Add(DataDir); // STBIOS.bin, BS-X.bin
         if (!PmCore.PmBios.SearchDirs.Contains(DataDir)) PmCore.PmBios.SearchDirs.Add(DataDir); // the Pokémon Mini's bios.min
         if (!MdCore.MarsBiosFile.SearchDirs.Contains(DataDir)) MdCore.MarsBiosFile.SearchDirs.Add(DataDir); // the 32X's three files
+        if (!MdCore.McdBiosFile.SearchDirs.Contains(DataDir)) MdCore.McdBiosFile.SearchDirs.Add(DataDir); // the Sega CD's, by region
     }
 
     /// <summary>Keeps the chosen 32X BIOS files in the settings dir under their usual names, each told apart by its size (256

@@ -16,7 +16,7 @@ be checked against the code it is marked "(unverified)".
 | Super NES / Super Famicom | yes | yes | [Super NES core](../cores/snes.md) | [Super NES](../compat/snes.md) |
 | Game Boy Advance | yes | yes | [GBA core](../cores/gba.md) | [GBA](../compat/gba.md) |
 | SG-1000, Master System, Game Gear | yes | yes | [Sega 8-bit core](../cores/sega8.md) | [Sega 8-bit](../compat/sega8.md) |
-| Mega Drive / Genesis, 32X | yes | yes | [Mega Drive core](../cores/md.md) | [Mega Drive](../compat/md.md) |
+| Mega Drive / Genesis, 32X, Sega CD / Mega-CD | yes | yes | [Mega Drive core](../cores/md.md) | [Mega Drive](../compat/md.md) |
 | PC Engine / TurboGrafx-16, SuperGrafx (HuCards; no CD yet) | yes | yes | [PC Engine core](../cores/pce.md) | [PC Engine](../compat/pce.md) |
 | Plugin platforms | yes (DLLs in `plugins\`) | built in at build time only | see the [SDK guide](../sdk.md) | - |
 

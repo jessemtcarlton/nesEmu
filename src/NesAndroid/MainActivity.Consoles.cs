@@ -36,6 +36,7 @@ public partial class MainActivity
         _host.MdSixButtonSetting = Store.GetBoolean(PrefMdSix, true);
         _host.MdLowPassSetting = Store.GetBoolean(PrefMdLowPass, true);
         _host.MdLadderSetting = Store.GetBoolean(PrefMdLadder, true);
+        LoadSegaCdPrefs(); // MainActivity.SegaCd.cs
         _host.PceTurboGrafxSetting = Store.GetString(PrefPceRegion, "auto") switch { "pce" => false, "tg16" => true, _ => null };
         _host.PceMultitapSetting = Store.GetBoolean(PrefPceTap, true);
         _host.PceSixButtonSetting = Store.GetBoolean(PrefPceSix, false);
@@ -142,6 +143,7 @@ public partial class MainActivity
         _panelRefresh.Add(() => mpick.Text = "Import the 32X BIOS files" + (_host.HasMarsBios ? " (set)" : "") + "…");
         Row(mpick);
         Caption(() => "The 32X uses the Mega Drive settings above. BIOS Auto: your three 32X BIOS files (32X_G_BIOS.BIN, 32X_M_BIOS.BIN, 32X_S_BIOS.BIN) when imported, else BeamRacer's built-in ones. A change restarts a running 32X game.");
+        BuildSegaCdRows(); // MainActivity.SegaCd.cs
     }
 
     void SetPmBiosMode(PmCore.PmBiosMode m)
@@ -303,6 +305,7 @@ public partial class MainActivity
         SnesCore.SnesAddOnBiosMissingException b => $"The Sufami Turbo / Satellaview BIOS is set to Original, and no {SnesCore.SnesAddOnBios.Name(b.AddOn)} BIOS was imported. Import it in the menu (Super NES), or choose Auto or Built-in.",
         GbaBiosMissingException => "The Game Boy Advance BIOS is set to gba_bios.bin, and none was imported. Import it in the menu (Game Boy Advance > Import gba_bios.bin), or choose Auto or Built-in.",
         PmCore.PmBiosMissingException => "The Pokémon Mini BIOS is set to bios.min, and none was imported. Import it in the menu (Pokémon Mini > Import bios.min), or choose Auto or Built-in.",
+        MdCore.McdBiosMissingException => "The Sega CD BIOS is set to the original files, and none was imported for this disc's region. Import it in the menu (Sega CD > Import a Sega CD BIOS), or choose Auto or Built-in.",
         MdCore.MarsBiosMissingException => "The 32X BIOS is set to the original files, and they were not all imported. Import them in the menu (32X > Import the 32X BIOS files), or choose Auto or Built-in.",
         _ => null,
     };

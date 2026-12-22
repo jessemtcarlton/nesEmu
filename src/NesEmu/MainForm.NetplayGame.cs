@@ -77,7 +77,8 @@ public sealed partial class MainForm
                 try
                 {
                     if (!File.Exists(path)) return null;
-                    return new NetplayCandidate { Name = Path.GetFileName(path), Key = Path.GetFullPath(path), Tier = tier, Size = size >= 0 ? size : new FileInfo(path).Length, ContentCrc = crc, Open = () => File.OpenRead(path) };
+                    return new NetplayCandidate { Name = Path.GetFileName(path), Key = Path.GetFullPath(path), Tier = tier, Size = size >= 0 ? size : new FileInfo(path).Length, ContentCrc = crc, Open = () => File.OpenRead(path),
+                        OpenDisc = RomFiles.IsCdName(path) ? () => NesCore.Media.CdImage.Open(path) : null };
                 }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return null; }
             }

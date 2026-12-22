@@ -6,7 +6,9 @@ BeamRacer reads the keyboard, Xbox-compatible (XInput) controllers, PlayStation 
 other HID gamepads on the desktop, and touch, Bluetooth / USB controllers, keyboards and mice on Android. Every binding
 can be changed. Hotkeys (save state, fast-forward and so on) are on their own page: [Hotkeys](hotkeys.md).
 
-The VIC-20 and the Commodore 64 have a keyboard of their own: see [Computer keyboards](#computer-keyboards).
+The VIC-20, the Commodore 64 and the MSX have a keyboard of their own: see [Computer keyboards](#computer-keyboards). On the MSX the
+pad is the joystick (A and B its two triggers); Select presses the space bar and Start the return key, and player 1's
+d-pad also works the cursor keys, which many MSX games read instead of the joystick.
 
 ## Desktop keyboard defaults
 
@@ -66,7 +68,7 @@ rows it needs. The Buttons tab's **Console** list shows the rows under each syst
 | Game Boy Advance | A, B, L, R, Select, Start | the NES rows plus L, R |
 | SG-1000 / Master System | button 1, button 2, Pause | B = button 1, A = button 2, Start = Pause (Select also works as Pause) |
 | Game Gear | button 1, button 2, Start | B = button 1, A = button 2, Start = Start |
-| Mega Drive / Genesis, 32X | A, B, C, X, Y, Z, Mode, Start | A / B / C on the Super NES Y / B / A rows; X / Y / Z on L / X / R; Mode on Select |
+| Mega Drive / Genesis, 32X, Sega CD | A, B, C, X, Y, Z, Mode, Start | A / B / C on the Super NES Y / B / A rows; X / Y / Z on L / X / R; Mode on Select |
 | Atari 2600 | joystick: Fire, Trigger (booster grip), console Select, Reset | Fire = A, Trigger = B, Select = Select, Reset = Start |
 | Atari 5200 | controller: Bottom button, Top button, Start, Pause, Reset, keypad 1-9, *, 0, # (four controllers; 3 and 4 have keypad 1-7) | Bottom = A, Top = B, Start = Start, Pause = Select, Reset = the Super NES X row, keypad 1 / 2 / 3 = the Y, L and R rows; the other keys can be bound in the controller setup |
 | Atari 7800 | joystick: left button, right button, console Select, Reset, Pause | left = A, right = B, Select = Select, Reset = Start, Pause = the Super NES X row |
@@ -185,13 +187,13 @@ get it when they load. While a Power Pad is plugged in, the digit keys and Q-R /
 
 ## Computer keyboards
 
-The VIC-20 and the C64 (and later computers) have a keyboard. The keys the machine sees travel with the frame's input, so movies,
+The VIC-20, the C64 and the MSX have a keyboard. The keys the machine sees travel with the frame's input, so movies,
 netplay, rewind and run-ahead carry them like the joystick.
 
 Desktop:
 
 - Without capture, PC keys that no pad or hotkey uses reach the machine by position (the key in the same place on the
-  Commodore keyboard).
+  machine's keyboard).
 - **Input > Keyboard capture** (or **Scroll Lock**) sends every key to the machine. The status bar shows **KEYBOARD** while it is
   on, and Scroll Lock gives the keys back. The Input Method Editor is turned off while capture is positional.
 - **Input > Type characters (symbolic keyboard)**: while capturing, a typed character is typed with the machine's own keys

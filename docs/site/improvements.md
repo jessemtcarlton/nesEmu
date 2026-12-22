@@ -62,13 +62,14 @@ More in [What the app does](app.md).
 - **Repeatable power-on.** Fixed Z80 register values, so movies and netplay replay exactly.
 - **3-D glasses without the glasses.** A game that drives the 3-D glasses shows both eyes at once (anaglyph, side by side, cross-eye) instead of flickering, or in true 3-D in a VR headset (desktop) or a Cardboard viewer (Android); off by default, and only while the game alternates the eyes (Sms.Glasses.cs).
 
-## Mega Drive / Genesis / 32X
+## Mega Drive / Genesis / 32X / Sega CD
 
 - **No TMSS screen.** Games boot straight in (Md.Version in Md.Io.cs).
 - **Region-free.** Auto region from the header, plus a forced-region setting (MdRegion.cs).
 - **32X without Sega's ROMs.** The built-in boot ROMs do no security check.
 - **Sound options.** The Model 1 ladder effect and the low-pass can be switched off.
 - **Six-button pads by default.** With a three-button setting for the few games that need it.
+- **Sega CD without Sega's BIOS.** The built-in BIOS boots discs and answers the BIOS calls; the Sega licence screen and logo are not shown.
 - **Odd images load.** .smd, byte-swapped and copier-header images; other emulators' 16-bit-wide save files are accepted.
 
 ## PC Engine / TurboGrafx-16
@@ -91,6 +92,13 @@ More in [What the app does](app.md).
 - **Runs without Commodore's ROMs.** The built-in KERNAL and BASIC load and run cartridges, programs, tapes and disks.
 - **Disks are never written.** Writes go to a per-game overlay with the saves; Revert throws it away.
 - **Paste text.** The clipboard is typed on the emulated keyboard at a rate the firmware reads.
+
+## MSX / MSX2
+
+- **Runs without MSX ROMs.** The built-in BIOS starts cartridges, machine-code tapes and disk programs; the MSX2's SUB-ROM is built in too.
+- **Mapper detection learns from the game.** When the program's stores do not settle the MegaROM board, its first telling bank write does, and the state keeps the answer.
+- **Disks are never written.** Writes go to a per-game overlay with the saves.
+- **Movies, netplay, rewind and run-ahead with the keyboard.** Keys travel in the 32-byte input frame.
 
 ## Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx
 

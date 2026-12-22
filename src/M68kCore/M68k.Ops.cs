@@ -486,7 +486,18 @@ public sealed partial class M68k
                     WriteW(_ea, r);
                     return;
                 }
-            case Op.LineA: _noTrace = true; Group12(10, PC, 4); return;
+            case Op.LineA:
+                if (LineAHook is { } hook)
+                {
+                    // a high-level routine of a built-in firmware (the Sega CD's BIOS calls) instead of the exception
+                    switch (hook((ushort)op, PC))
+                    {
+                        case LineAResult.Done: Cycles += 4; Prefetch(); return;
+                        case LineAResult.Repeat: Cycles += 16; return; // a wait loop: PC stays, the same opcode runs again
+                        case LineAResult.Jumped: Cycles += 12; _fp = PC + 4; return; // the hook set PC and refilled the queue
+                    }
+                }
+                _noTrace = true; Group12(10, PC, 4); return;
             case Op.LineF: _noTrace = true; Group12(11, PC, 4); return;
             default: _noTrace = true; Group12(4, PC, 4); return; // Op.Illegal
         }

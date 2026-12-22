@@ -27,7 +27,7 @@ public enum PadPartKind : byte { Case, Capsule, Screen, Cross }
 /// <summary>
 /// A simple, original vector drawing of one controller for the input display, per system: the NES pad (a rectangle), the Super NES
 /// pad (a capsule with four coloured face buttons and two shoulders), the Game Boy's button cluster, the Game Boy Advance
-/// (a wide capsule with shoulders), the Master System pad, the Game Gear, the Mega Drive six-button pad, the Virtual Boy pad, the Pokémon Mini, the Game &amp; Watch and the PC Engine pad. Buttons are placed by name (<see cref="Slots"/>); a button of the layout that the drawing has no
+/// (a wide capsule with shoulders), the Master System pad, the Game Gear, the Mega Drive six-button pad, the Virtual Boy pad, the Pokémon Mini, the Game &amp; Watch, the PC Engine pad and the MSX joystick. Buttons are placed by name (<see cref="Slots"/>); a button of the layout that the drawing has no
 /// place for is drawn as a labelled pill under it, so any layout can be shown. No logos, no trademarks.
 /// </summary>
 public sealed class InputDisplayShape
@@ -157,6 +157,15 @@ public sealed class InputDisplayShape
          Face("III", 63, 28, 0, 5.4f, "3"), Face("II", 75, 28, 0, 5.4f, "2"), Face("I", 87, 28, 0, 5.4f, "1")],
         27, 2);
 
+    /// <summary>The MSX joystick (a generic two-trigger stick, of no particular maker's): the stick's four directions as a d-pad on
+    /// a square base, the A and B triggers on the right, and the keyboard's space bar and return key (which games read as fire
+    /// buttons) as pills under the stick.</summary>
+    public static readonly InputDisplayShape Msx = new("MSX", 70, 34,
+        [new(PadPartKind.Case, 0, 0, 70, 34), new(PadPartKind.Cross, 14, 14, 6, 0)],
+        [.. DPad(14, 14, 6), Face("Trigger A", 47, 14, 0, 5.5f, "A"), Face("Trigger B", 60, 18, 0, 5.5f, "B"),
+         new("Space", PadSlotKind.Pill, 26, 27, 14, 4, "Space"), new("Return", PadSlotKind.Pill, 44, 27, 14, 4, "Ret")],
+        26, 4);
+
     /// <summary>A drawing described elsewhere (a plugin platform's <c>ControllerDrawing</c>).</summary>
     public static InputDisplayShape Custom(string name, float width, float height, PadPart[] parts, PadSlot[] slots, float labelX = float.NaN, float labelY = float.NaN) =>
         new(name, Math.Clamp(width, 1, 400), Math.Clamp(height, 1, 400), parts, slots, labelX, labelY);
@@ -173,11 +182,12 @@ public sealed class InputDisplayShape
         ConsoleSystem.VirtualBoy => VirtualBoy,
         ConsoleSystem.PokemonMini => PokemonMini,
         ConsoleSystem.GameAndWatch => GameAndWatch,
-        ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X => MegaDrive,
+        ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X or ConsoleSystem.SegaCd => MegaDrive,
         ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd => PcEngine,
+        ConsoleSystem.Msx or ConsoleSystem.Msx2 => Msx,
         _ => Platforms.Find(system)?.Drawing,
     };
 
     /// <summary>Every drawing (tests).</summary>
-    public static IReadOnlyList<InputDisplayShape> All => [Nes, SuperNes, GameBoy, GameBoyAdvance, MasterSystem, GameGear, MegaDrive, VirtualBoy, PokemonMini, GameAndWatch, PcEngine];
+    public static IReadOnlyList<InputDisplayShape> All => [Nes, SuperNes, GameBoy, GameBoyAdvance, MasterSystem, GameGear, MegaDrive, VirtualBoy, PokemonMini, GameAndWatch, PcEngine, Msx];
 }

@@ -44,6 +44,10 @@ public static class CartridgeSaves
                 if (length is < 128 or > 0x20000)
                     throw new InvalidDataException($"A Mega Drive save is 128 bytes to 128 KB; this file has {length} bytes.");
                 break;
+            case ConsoleSystem.SegaCd:
+                if (length != need)
+                    throw new InvalidDataException($"A Sega CD save is the 8 KB backup RAM (and the RAM cartridge's, when one is set); this file has {length} bytes, this console needs {need}.");
+                break;
             case ConsoleSystem.PcEngine:
             case ConsoleSystem.SuperGrafx:
             case ConsoleSystem.PcEngineCd:

@@ -34,6 +34,7 @@ static class MediaTest
         Overlays();
         States();
         Files();
+        _fail += MediaCdTest.Run();
         Console.WriteLine(_fail == 0 ? "mediatest: all passed" : $"mediatest: {_fail} FAILED");
         return _fail == 0 ? 0 : 1;
     }

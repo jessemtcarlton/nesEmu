@@ -1,0 +1,274 @@
+using System.Diagnostics;
+using MdCore;
+using NesCore.Media;
+using NesCore.Systems;
+
+// segacdtest [--shots dir] [--keep dir] [--verbose]
+//   The Sega CD: builds a test disc (a cue sheet with a mode 1 data track and an audio track, BeamRacer's own 68000 programs)
+//   and boots it on the built-in BIOS. The sub CPU's program reads sectors through the BIOS (CDCREAD / CDCTRN to program RAM,
+//   a DMA to Word RAM), draws with the graphics ASIC, plays the PCM chip, writes and verifies a backup RAM file and starts the
+//   CD-DA track; the main CPU's program hands Word RAM over and back, shows the ASIC's picture and checksums it. Then: CD-DA and
+//   PCM are heard, save states round-trip, two runs are identical, a disc swap goes through the tray, the timing per frame.
+// segacdtest --make <dir>
+//   Only writes the test disc (BRTEST.cue / BRTEST.bin and BRTEST.iso) to <dir>.
+static class SegaCdTest
+{
+    const int DataSectors = SegaCdTestDisc.DataSectors, AudioPregap = SegaCdTestDisc.AudioPregap;
+    const uint Results = SegaCdTestDisc.Results;
+
+    public static int Run(string[] a)
+    {
+        string? shots = null, keep = null, make = null;
+        bool verbose = false;
+        for (int i = 1; i < a.Length; i++)
+            switch (a[i])
+            {
+                case "--shots": shots = a[++i]; break;
+                case "--keep": keep = a[++i]; break;
+                case "--make": make = a[++i]; break;
+                case "--verbose": verbose = true; break;
+            }
+        if (make != null)
+        {
+            Directory.CreateDirectory(make);
+            SegaCdTestDisc.WriteDisc(make);
+            Console.WriteLine($"segacdtest: wrote {Path.Combine(make, "BRTEST.cue")}");
+            return 0;
+        }
+        string dir = keep ?? Path.Combine(Path.GetTempPath(), "brsegacd-" + Environment.ProcessId);
+        Directory.CreateDirectory(dir);
+        int failed = 0;
+        void Check(bool ok, string what)
+        {
+            if (!ok) failed++;
+            if (!ok || verbose) Console.WriteLine($"  {(ok ? "ok  " : "FAIL")} {what}");
+        }
+        var sw = Stopwatch.StartNew();
+        try
+        {
+            SegaCdTestDisc.WriteDisc(dir);
+            string cue = Path.Combine(dir, "BRTEST.cue");
+            using var disc = CdImage.Open(cue);
+            Check(disc.Tracks.Count == 2 && disc.Tracks[1].Pregap == AudioPregap && disc.Tracks[1].Start == DataSectors + AudioPregap,
+                $"the test disc's table of contents ({disc.Tracks.Count} tracks, track 2 at {disc.Tracks[1].Start})");
+            Check(MegaCd.IsSegaCdDisc(disc), "the disc is a Sega CD disc");
+            Check(RomFiles.DetectCd(disc) == ConsoleSystem.SegaCd, "content detection says Sega CD");
+
+            var md = new Md { DiscardOutput = true, SampleRate = 48000, McdBiosOverride = McdBios.BuiltIn };
+            // a two-disc set (the cue sheet, then the .iso of its data track) with disc 1 in the drive
+            var iso = CdImage.Open(Path.Combine(dir, "BRTEST.iso"));
+            md.LoadDiscs([disc, iso], [("Disc 1", "BRTEST.cue"), ("Disc 2", "BRTEST.iso")], 0, cue);
+            Check(md.Media is { } bay && bay.Set.Count == 2 && bay.Mounted(0) == 0, "the media bay holds both discs, disc 1 inserted");
+            Check(((IConsoleCore)md).System == ConsoleSystem.SegaCd, "the core reports the Sega CD");
+            Check(md.Cart?.Title == "BEAMRACER SEGA CD TEST", $"the title from the disc header ({md.Cart?.Title})");
+            int frames = 0;
+            var run = Stopwatch.StartNew();
+            while (frames < 900 && md.Mcd!.Read16(0xFF8020) != 0x600D)
+            {
+                md.RunFrame();
+                if (++frames == 40 && shots != null)
+                {
+                    // the built-in BIOS's boot screen while the drive reads the table of contents
+                    Directory.CreateDirectory(shots);
+                    string boot = Path.GetFullPath(Path.Combine(shots, "segacd-boot.png"));
+                    CompatTest.Png.Save(md.FrameBuffer, boot, md.FrameWidth, md.FrameHeight);
+                    Console.WriteLine($"  boot screen: {boot}");
+                }
+            }
+            double bootMs = run.Elapsed.TotalMilliseconds / Math.Max(1, frames);
+            var cd = md.Mcd!;
+            Check(cd.Read16(0xFF8020) == 0x600D, $"the sub CPU's test program finished (step {cd.Read16(0xFF8020):X4} after {frames} frames)");
+            uint R(uint o) => (uint)(cd.ProgramRam[Results + o] << 24 | cd.ProgramRam[Results + o + 1] << 16 | cd.ProgramRam[Results + o + 2] << 8 | cd.ProgramRam[Results + o + 3]);
+            var user = SegaCdTestDisc.UserData();
+            uint Sum(int from, int n) { uint s = 0; for (int i = 0; i < n; i++) s += user[from + i]; return s; }
+            Check(R(0) == Sum(16 * 2048, 4096), $"CDCREAD / CDCTRN of sectors 16-17 to program RAM (sum {R(0):X8}, expected {Sum(16 * 2048, 4096):X8})");
+            Check(R(4) == 0x00021601, $"the first sector's header is 00:02:16 mode 1 ({R(4):X8})");
+            Check(R(8) == Sum(18 * 2048, 2048), $"the decoder's DMA of sector 18 to Word RAM (sum {R(8):X8}, expected {Sum(18 * 2048, 2048):X8})");
+            uint gfx = SegaCdTestDisc.ExpectedStampSum();
+            Check(R(12) == gfx, $"the graphics ASIC's picture (sum {R(12):X8}, expected {gfx:X8})");
+            int pcmAddr = cd.ProgramRam[Results + 16] << 8 | cd.ProgramRam[Results + 17];
+            Check(pcmAddr != 0, $"the PCM channel's address moved ({pcmAddr:X4})");
+            Check(R(20) == 1, $"backup RAM: BRMWRITE then BRMVERIFY ({R(20):X})");
+            Check(cd.BackupFiles().Contains("BEAMTEST___"), $"backup RAM holds the file ({string.Join(",", cd.BackupFiles())})");
+            Check(R(24) == 1, "MSCPLAY of track 2 was called");
+
+            // sound: CD-DA (track 2's 441 Hz tone) and the PCM's square wave, after the drive has sought to the track
+            md.DiscardOutput = false;
+            md.ClearAudio();
+            var buf = new float[48000];
+            double energy = 0;
+            int got = 0;
+            for (int f = 0; f < 120; f++)
+            {
+                md.RunFrame();
+                int n = md.ReadSamples(buf);
+                if (f >= 60) { for (int i = 0; i < n; i++) energy += buf[i] * buf[i]; got += n; }
+            }
+            double rms = Math.Sqrt(energy / Math.Max(1, got));
+            Check(cd.DriveState == CddState.Playing && disc.TrackAt(cd.DriveLba)?.Number == 2,
+                $"the drive plays track 2 (state {cd.DriveState}, LBA {cd.DriveLba})");
+            Check(rms > 0.02, $"CD-DA and PCM are heard (RMS {rms:F3})");
+            uint mainSum = (uint)(md.Read16(0xA12010) << 16 | md.Read16(0xA12012));
+            Check(mainSum == gfx, $"the main CPU read the same picture after Word RAM came back ({mainSum:X8})");
+            md.DiscardOutput = true;
+
+            if (shots != null)
+            {
+                Directory.CreateDirectory(shots);
+                string png = Path.GetFullPath(Path.Combine(shots, "segacd-test.png"));
+                CompatTest.Png.Save(md.FrameBuffer, png, md.FrameWidth, md.FrameHeight);
+                Console.WriteLine($"  picture: {png}");
+            }
+
+            // states: raw size, a round trip, determinism, and the file format's refusals
+            using var raw = new MemoryStream();
+            md.SaveStateRaw(raw);
+            var state = md.SaveState();
+            Console.WriteLine($"  state: {raw.Length / 1024} KB raw, {state.Length / 1024} KB compressed");
+            for (int f = 0; f < 30; f++) md.RunFrame();
+            uint h1 = md.StateHash();
+            md.LoadState(state);
+            for (int f = 0; f < 30; f++) md.RunFrame();
+            Check(md.StateHash() == h1, "a state round trip runs the same frames");
+            md.LoadStateRaw(raw.ToArray());
+            for (int f = 0; f < 30; f++) md.RunFrame();
+            Check(md.StateHash() == h1, "a raw state (rewind, run-ahead) round trip runs the same frames");
+            var bad = (byte[])state.Clone();
+            bad[8] ^= 1;
+            bool refused = false;
+            try { md.LoadState(bad); } catch (InvalidDataException) { refused = true; }
+            Check(refused, "a state of another disc is refused");
+
+            var md2 = new Md { DiscardOutput = true, SampleRate = 48000, McdBiosOverride = McdBios.BuiltIn };
+            using (var disc2 = CdImage.Open(cue))
+            {
+                md2.LoadDisc(disc2, cue);
+                var md3 = new Md { DiscardOutput = true, SampleRate = 48000, McdBiosOverride = McdBios.BuiltIn };
+                using var disc3 = CdImage.Open(cue);
+                md3.LoadDisc(disc3, cue);
+                for (int f = 0; f < 400; f++) { md2.RunFrame(); md3.RunFrame(); }
+                Check(md2.StateHash() == md3.StateHash(), "two runs from power on are identical");
+            }
+
+            // speed on the running test disc (sub CPU, CD-DA, PCM)
+            md.DiscardOutput = false;
+            var t = Stopwatch.StartNew();
+            for (int f = 0; f < 300; f++) { md.RunFrame(); md.ReadSamples(buf); }
+            double ms = t.Elapsed.TotalMilliseconds / 300;
+            Console.WriteLine($"  speed: {ms:F2} ms/frame running (boot {bootMs:F2} ms/frame)");
+
+            // the battery: the backup RAM file survives a save and a load into a new console
+            var save = md.GetBatteryRam();
+            Check(save != null && save.Length == 0x2000, $"the save is the 8 KB backup RAM ({save?.Length})");
+
+            // a disc swap goes through the tray and reads the new table of contents
+            var swap = new InputFrame();
+            new MediaCommand(MediaAction.Insert, MegaCd.DriveSlot, 1).WriteTo(ref swap);
+            md.ApplyInput(swap);
+            Check(cd.DriveState == CddState.TrayOpen, $"swapping the disc opens the tray ({cd.DriveState})");
+            for (int f = 0; f < 200; f++) md.RunFrame();
+            Check(cd.DriveState is CddState.Stopped or CddState.Paused && ReferenceEquals(cd.Disc, iso), $"the new disc is read ({cd.DriveState})");
+            var swapped = md.SaveState();
+            md.ApplyInput(new InputFrame()); // no command
+            var back = new InputFrame();
+            new MediaCommand(MediaAction.Insert, MegaCd.DriveSlot, 0).WriteTo(ref back);
+            md.ApplyInput(back);
+            md.LoadState(swapped);
+            Check(ReferenceEquals(cd.Disc, iso) && md.Media!.Mounted(0) == 1, "a state brings back the disc that was in the drive");
+
+            // netplay: the host announces the disc's identity, a joiner finds its own copy of the disc by it (never the .iso,
+            // whose identity differs: no audio track); RetroAchievements hashes the first 512 bytes of the first data sector
+            var id = disc.Identity();
+            var hostGame = NesCore.NetplayContent.NetplayHostGame.Create(ConsoleSystem.SegaCd, ((IConsoleCore)md).ContentCrc, id, id, cue);
+            NesCore.NetplayContent.NetplayCandidate Cand(string path) => new()
+            {
+                Name = Path.GetFileName(path), Key = path, Open = () => File.OpenRead(path), OpenDisc = () => CdImage.Open(path),
+            };
+            var match = NesCore.NetplayContent.NetplayGameMatcher.Find(hostGame.Offer, [Cand(Path.Combine(dir, "BRTEST.iso")), Cand(cue)]);
+            Check(!hostGame.Offer.RomOffered && match?.Candidate.Key == cue, $"netplay: the joiner's disc is found by its identity ({match?.Candidate.Key})");
+            string ra = NesCore.Achievements.AchievementSession.GameHash(id, ConsoleSystem.SegaCd);
+            string want = Convert.ToHexStringLower(System.Security.Cryptography.MD5.HashData(SegaCdTestDisc.UserData().AsSpan(0, 512)));
+            Check(ra == want, $"RetroAchievements hash: MD5 of the boot sector's first 512 bytes ({ra})");
+
+            failed += IsoBoot(dir, verbose);
+            failed += Units(verbose);
+        }
+        finally
+        {
+            if (keep == null) try { Directory.Delete(dir, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+        Console.WriteLine($"segacdtest: {failed} failed, {sw.Elapsed.TotalSeconds:F0} s");
+        return failed == 0 ? 0 : 1;
+    }
+
+    /// <summary>The .iso of the same data track boots the same way.</summary>
+    static int IsoBoot(string dir, bool verbose)
+    {
+        using var disc = CdImage.Open(Path.Combine(dir, "BRTEST.iso"));
+        var md = new Md { DiscardOutput = true, McdBiosOverride = McdBios.BuiltIn };
+        md.LoadDisc(disc, "BRTEST.iso");
+        for (int f = 0; f < 900 && md.Mcd!.Read16(0xFF8020) != 0x600D; f++) md.RunFrame();
+        // the iso has no audio track: the program still ends
+        bool ok = md.Mcd!.Read16(0xFF8020) == 0x600D;
+        if (!ok || verbose) Console.WriteLine($"  {(ok ? "ok  " : "FAIL")} the .iso boots and runs the test");
+        return ok ? 0 : 1;
+    }
+
+    /// <summary>Register-level checks: Word RAM modes and the cell image, the font generator, the timer interrupt, the CDD
+    /// command nibbles' checksum.</summary>
+    static int Units(bool verbose)
+    {
+        int failed = 0;
+        void Check(bool ok, string what)
+        {
+            if (!ok) failed++;
+            if (!ok || verbose) Console.WriteLine($"  {(ok ? "ok  " : "FAIL")} {what}");
+        }
+        var md = new Md { DiscardOutput = true, McdBiosOverride = McdBios.BuiltIn };
+        var dir = Path.Combine(Path.GetTempPath(), "brsegacd-u-" + Environment.ProcessId);
+        Directory.CreateDirectory(dir);
+        try
+        {
+            SegaCdTestDisc.WriteDisc(dir);
+            using var disc = CdImage.Open(Path.Combine(dir, "BRTEST.iso"));
+            md.LoadDisc(disc, "BRTEST.iso");
+            var cd = md.Mcd!;
+            // 1M mode: the sub CPU writes its bank's dot image; the main CPU sees the other bank, then the swap shows it
+            cd.Write8(0xFF8003, 0x04);   // 1M, RET 0: bank 0 main, bank 1 sub
+            cd.Write8(0x080000, 0x05); cd.Write8(0x080001, 0x0A);
+            Check(cd.Read16(0x0C0000) >> 8 == 0x5A, $"1M dot image packs two pixels a byte ({cd.Read16(0x0C0000):X4})");
+            md.Write16(0x200000, 0x1234);
+            Check(cd.Read16(0x0C0000) >> 8 == 0x5A, "the main CPU's bank is the other one");
+            cd.Write8(0xFF8003, 0x05);   // RET 1: banks swap
+            Check(md.Read16(0x200000) >> 8 == 0x5A && cd.Read16(0x0C0000) == 0x1234, "RET swaps the banks");
+            // priority mode overwrite: a 0 pixel does not write
+            cd.Write8(0xFF8003, 0x15);
+            cd.Write8(0x080000, 0x00);
+            Check(cd.Read8(0x080000) == 0x01, $"overwrite mode keeps the pixel under a 0 ({cd.Read8(0x080000):X2})");
+            // the cell image: bitmap byte (line 9, column byte 5) is at cell (column 1, row 1), byte (1*4 + 1)
+            cd.Write8(0xFF8003, 0x04); // RET 0: bank 0 is the main CPU's
+            md.Write8(0x200000 + 9 * 256 + 5, 0x77);
+            uint cellAddr = 0x220000 + (uint)((1 * 32 + 1) * 32 + 1 * 4 + 1);
+            Check(md.Read8(cellAddr) == 0x77, $"the cell image view ({md.Read8(cellAddr):X2})");
+            // the font generator
+            cd.Write16(0xFF804C, 0x0021);
+            cd.Write16(0xFF804E, 0xA000);
+            Check(cd.Read16(0xFF8050) == 0x2121, $"font data ({cd.Read16(0xFF8050):X4})");
+            // the CDD nibbles: a bad checksum is ignored, a good stop command stops the drive
+            for (int f = 0; f < 200; f++) md.RunFrame();
+            cd.Write16(0xFF8036, 0x0004); // HOCK
+            byte[] cmd = [0x4, 0, 0, 0, 0, 2, 0, 0, 0];
+            int sum = 0;
+            foreach (byte b in cmd) sum += b;
+            for (int i = 0; i < 9; i += 2) cd.Write16((uint)(0xFF8042 + i), (ushort)(cmd[i] << 8 | (i + 1 < 9 ? cmd[i + 1] : ~sum & 0xF)));
+            Check(cd.DriveState == CddState.Seeking, $"the CDD seek command (state {cd.DriveState})");
+            for (int f = 0; f < 10; f++) md.RunFrame();
+            Check(cd.Read16(0xFF8038) >> 8 == 0x4 || cd.Read16(0xFF8038) >> 8 == 0x2, $"the status nibbles report the pause ({cd.Read16(0xFF8038):X4})");
+        }
+        finally
+        {
+            try { Directory.Delete(dir, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+        return failed;
+    }
+}

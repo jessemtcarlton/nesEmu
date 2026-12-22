@@ -28,7 +28,7 @@ Code: `src/NesCore/Library/RomIndex.cs` (index and scan), `src/NesCore/Library/S
 Scanned folders follow these rules (`RomIndex.Scan`):
 
 - Recognised extensions: `.nes .unf .unif .fds .zip .nsf .nsfe .gb .gbc .sfc .smc .swc .fig .gba .agb .sms .mk3 .gg .sg .sc .md
-  .gen .smd .bin .32x`, plus the extensions of installed platform plugins *(plugin extensions: unverified for the scan)*.
+  .gen .smd .bin .32x .cue .iso` (a Sega CD disc is listed by its `.cue`, not by its track files), plus the extensions of installed platform plugins *(plugin extensions: unverified for the scan)*.
 - A zip with nothing BeamRacer runs inside (another system's game, a zip of zips, a damaged zip) is not listed.
 - Folders named after systems BeamRacer does not run, in the No-Intro / Redump style (for example "Nintendo - Virtual Boy"), are
   skipped without being opened.

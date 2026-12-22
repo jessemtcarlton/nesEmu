@@ -8,7 +8,8 @@ namespace SmsCore;
 // front of sprites", which games use on purpose; the mode log names it). The TMS9918A modes report their lines and mode only.
 public sealed partial class SmsVdp
 {
-    internal static readonly string[] LayerNameList = ["BG", "BG (priority tiles)", "sprites"];
+    /// <summary>The layers of the report: the background, its priority tiles, the sprites.</summary>
+    public static readonly string[] LayerNameList = ["BG", "BG (priority tiles)", "sprites"];
 
     /// <summary>The layer report being filled, or null (the default) for none; see <see cref="ILayerStats"/>.</summary>
     [NonState] public LayerStats? Layers;

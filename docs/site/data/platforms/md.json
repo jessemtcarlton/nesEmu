@@ -1,13 +1,13 @@
 {
   "id": "md",
   "order": 60,
-  "name": "Mega Drive / Genesis / 32X",
+  "name": "Mega Drive / Genesis / 32X / Sega CD",
   "maker": "Sega",
   "status": "done",
-  "summary": "68000 stepped an instruction at a time against master-clock line events; a line-based VDP with FIFO slots and DMA; the Z80 and sound chips caught up on shared access. The 32X adds two SH-2s run in quarter-line slices.",
+  "summary": "68000 stepped an instruction at a time against master-clock line events; a line-based VDP with FIFO slots and DMA; the Z80 and sound chips caught up on shared access. The 32X adds two SH-2s run in quarter-line slices; the Sega CD a second 68000 caught up every quarter line, the CD drive and decoder, the graphics ASIC and the PCM chip, on a clean-room high-level BIOS.",
   "core": "cores/md.md",
-  "cleanroom": ["../cleanroom/MDCORE.md", "../cleanroom/32X.md"],
-  "code": ["src/MdCore", "src/M68kCore", "src/Sh2Core"],
+  "cleanroom": ["../cleanroom/MDCORE.md", "../cleanroom/32X.md", "../cleanroom/SEGACD.md"],
+  "code": ["src/MdCore", "src/M68kCore", "src/Sh2Core", "src/NesCore/Media/Cd"],
   "variants": [
     { "name": "Mega Drive (Japan, NTSC)", "status": "done" },
     { "name": "Genesis (USA, NTSC)", "status": "done" },
@@ -18,17 +18,23 @@
     { "name": "Virtua Racing (SVP chip)", "status": "not supported", "notes": "refused with a message" },
     { "name": "Codemasters J-Cart, other mappers, mouse, multitap, light guns", "status": "not supported" },
     { "name": "Master System mode (VDP mode 4)", "status": "not supported" },
-    { "name": "Sega CD / Mega CD", "status": "queued" }
+    { "name": "Sega CD / Mega-CD (mode 2: discs as .cue / .iso)", "status": "done", "notes": "tested only with BeamRacer's own test disc; no commercial disc tested" },
+    { "name": "Sega CD RAM cartridge (8-512 KB)", "status": "done" },
+    { "name": "Sega CD mode 1 (cartridge using the CD hardware)", "status": "not supported" },
+    { "name": "Sega CD + 32X (CD 32X games)", "status": "not supported" },
+    { "name": "CHD disc images", "status": "not supported", "notes": "the only full specification is MAME's source code" }
   ],
   "firmware": {
-    "summary": "None for the Mega Drive; built-in for the 32X, original optional",
-    "builtIn": "The Mega Drive reports version 0 (no TMSS), so no licence screen and no BIOS. The 32X runs BeamRacer's own three boot ROMs (src/MdCore/MarsBoot/*.s), with no security check.",
-    "original": "32X: Sega's 32X_G/M/S_BIOS.BIN optional (Auto / Built-in / Original); their identity travels with states and netplay."
+    "summary": "None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional",
+    "builtIn": "The Mega Drive reports version 0 (no TMSS), so no licence screen and no BIOS. The 32X runs BeamRacer's own three boot ROMs (src/MdCore/MarsBoot/*.s), with no security check. The Sega CD runs BeamRacer's high-level BIOS (src/MdCore/MegaCd.Hle.cs): its own boot screen, the IP / SP boot of the disc, the sub CPU's BIOS calls (CD drive, CD-DA, decoder, subcode, backup RAM in its own layout); no CD player or backup RAM manager.",
+    "original": "32X: Sega's 32X_G/M/S_BIOS.BIN optional (Auto / Built-in / Original); their identity travels with states and netplay. Sega CD: bios_CD_U/E/J.bin (one per region) optional, likewise."
   },
   "tests": [
     { "suite": "SingleStepTests 68000", "command": "NesTest m68ktest", "result": "1,000,057 / 1,000,060 (3 allowed exceptions)", "passed": 1000057, "total": 1000060, "source": "commit b4af4b7, docs/cleanroom/MDCORE.md" },
     { "suite": "SH-2: SH-4 single-step data and hand-written cases", "command": "NesTest sh2test", "result": "no totals recorded", "source": "tools/NesTest/Sh2Test.cs" },
     { "suite": "YM2612 alone: pitch, scale, DAC, timers, busy, release, state", "command": "NesTest ym2612test", "result": "no totals recorded", "source": "tools/NesTest/Ym2612Test.cs" },
+    { "suite": "Sega CD test disc: boot, CDC reads and DMA, graphics ASIC, PCM, backup RAM, CD-DA, Word RAM, states, disc swap", "command": "NesTest segacdtest", "result": "37 / 37 checks; 0.7-1.1 ms a frame running, state 1004 KB raw", "passed": 37, "total": 37, "source": "tools/NesTest/SegaCdTest.cs, tools/NesTest/SegaCdTestDisc.cs" },
+    { "suite": "CD images: cue / bin / iso, gaps, subchannel Q, identity", "command": "NesTest mediatest", "result": "all passed (69 checks, of which the CD layer's are in MediaTest.Cd.cs)", "source": "tools/NesTest/MediaTest.Cd.cs" },
     { "suite": "Regression baselines", "command": "NesTest baseline check tools/NesTest/baselines/md-set.json (32x-set.json)", "result": "933 + 34 entries", "source": "tools/NesTest/baselines" }
   ],
   "compat": ["md", "32x"],
@@ -38,6 +44,7 @@
     { "title": "32X without Sega's ROMs", "detail": "The built-in boot ROMs do no security check." },
     { "title": "Sound options", "detail": "The Model 1 ladder effect and the low-pass can be switched off." },
     { "title": "Six-button pads by default", "detail": "With a three-button setting for the few games that need it." },
+    { "title": "Sega CD without Sega's BIOS", "detail": "The built-in BIOS boots discs and answers the BIOS calls; the Sega licence screen and logo are not shown." },
     { "title": "Odd images load", "detail": ".smd, byte-swapped and copier-header images; other emulators' 16-bit-wide save files are accepted." }
   ],
   "knownIssues": [
@@ -48,6 +55,9 @@
     { "title": "Unsupported cartridges", "detail": "SVP (Virtua Racing), J-Cart and mappers other than Super Street Fighter II.", "source": "src/MdCore/MdCartridge.cs", "games": ["Virtua Racing (USA)"] },
     { "title": "SH-2 cache and timing", "detail": "The cache is not modelled (memory always coherent); no pipeline contention; 32X wait states rounded; auto-request DMA finishes at once.", "source": "src/Sh2Core/Sh2.cs, docs/cleanroom/32X.md" },
     { "title": "32X picture", "detail": "Composed only when the VDP is in H40, one line at a time.", "source": "src/MdCore/Md.cs" },
+    { "title": "Sega CD untested on commercial discs", "detail": "Only BeamRacer's own test disc was run; no commercial game or original BIOS was available. Many details are assumptions marked in the clean-room notes (CDD command codes, the ASIC's rotation direction and timing, the PCM's sample format, mix levels).", "source": "docs/cleanroom/SEGACD.md" },
+    { "title": "Sega CD high-level BIOS", "detail": "No CD player or backup RAM screen; backup RAM in BeamRacer's own layout (an original BIOS sees it unformatted); main-CPU jump table beyond FFFD06h assumed.", "source": "src/MdCore/MegaCd.Hle.cs, src/MdCore/MegaCd.Backup.cs" },
+    { "title": "Sega CD not emulated parts", "detail": "Mode 1, CD+G subcode (R-W), the CD 32X combination, CHD and zipped discs; Android: a Sega CD game can be hosted in netplay but not joined.", "source": "docs/cleanroom/SEGACD.md" },
     { "title": "PWM sampling", "detail": "Read once per YM2612 sample (about 53 kHz), sample-and-hold.", "source": "src/MdCore/Mars.Pwm.cs" }
   ]
 }

@@ -102,6 +102,7 @@ file**, **Quality: Good**, **Quality: High**, **Quality: Best**, and **Record so
 | Mega Drive / Genesis | | submenu, below |
 | PC Engine / TurboGrafx-16 | | submenu, below |
 | 32X | | BIOS submenu, below |
+| Sega CD | | BIOS and RAM cartridge submenus, below |
 | Platforms | | shown only when a plugin platform is loaded, below |
 
 ### Emulation > Speed
@@ -200,6 +201,16 @@ Each change power-cycles a running game. The SuperGrafx uses these settings too.
 **Automatic (the original files if found, else built-in)**, **Built-in (BeamRacer's own)**, **Original files only**, then
 **Set the 32X BIOS files...** (select all three files). A change restarts a running 32X game.
 
+### Emulation > Sega CD
+
+- **BIOS**: **Automatic (the original for the disc's region if found, else built-in)**, **Built-in (BeamRacer's own)**,
+  **Original files only**, then **Set the USA (Sega CD) BIOS...**, **Set the Europe (Mega-CD) BIOS...**, **Set the Japan
+  (Mega-CD) BIOS...** (a 128 KB file, copied into the data folder as `bios_CD_U.bin`, `bios_CD_E.bin` or `bios_CD_J.bin`).
+- **RAM cartridge**: **None**, **8 KB**, **32 KB**, **128 KB**, **512 KB**: the backup RAM cartridge in the cartridge slot.
+  Its contents are saved with the console's own 8 KB backup RAM in the game's save file.
+
+A change restarts a running disc. The Sega CD uses the Mega Drive's region and pad settings.
+
 ### Emulation > Commodore (VIC-20 / C64)
 
 - **Video standard**: Auto (by the file name: PAL for European releases), NTSC (60 Hz), PAL (50 Hz).
@@ -213,15 +224,30 @@ Each change power-cycles a running game. The SuperGrafx uses these settings too.
 
 Every item except the joystick port power-cycles a running game.
 
+### Emulation > MSX / MSX2
+
+- **Machine**: Auto (MSX2 for games in an MSX2 folder or named `.mx2`, else MSX), MSX, MSX2 (an MSX2 also runs MSX games).
+- **Region**: Auto (by the file name: Japan unless it names Europe or the USA), Japan (JIS keyboard, yen sign), Europe, USA
+  (international keyboard). It sets the keyboard layout the game reads and, with Video on Auto, 50 Hz for Europe.
+- **Video**: Auto (by the region), 60 Hz, 50 Hz.
+- **BIOS**: Automatic (the originals if set, else built-in), Built-in (BeamRacer's own), Original ROMs only; **Set main ROM
+  (32 KB)...**, **Set MSX2 SUB-ROM (16 KB)...**, **Set disk ROM (16 KB)...**, **Forget the original ROMs**. See [Firmware](firmware.md).
+- **FM unit (MSX-MUSIC)**: the YM2413 sound cartridge (on by default).
+- **Mouse in port 1 (MSX2)**: a mouse instead of joystick 1, moved by the PC mouse while the keyboard is captured.
+
+Every item power-cycles a running MSX game.
+
 ### Emulation > Platforms
 
 Hidden when no plugin platform is loaded. One **<platform> settings...** item per plugin platform (a settings window
 built from the plugin's settings), then the commands of the running plugin platform, with their shortcuts (plugin
 shortcuts always need Ctrl, Alt or Shift).
 
-## Media (computers)
+## Media (computers, Sega CD)
 
-Shown while a VIC-20 or C64 game runs. One submenu per drive (the datasette, disk drive 8, the cartridge port): the images of
+Shown while a VIC-20, C64, MSX or Sega CD game runs. For the Sega CD it has one drive, **CD drive**, with the game's discs (the
+disc opened and its "(Disc n)" siblings), **Next disk** and **Eject**; a swap opens and closes the drive's tray.
+For the computers: One submenu per drive (the datasette, disk drive 8 or the MSX's drive A, the cartridge port): the images of
 the game's set (pick one to insert it), **Next disk**, the sides of a two-sided disk, **Eject**, **Write protect** and **Revert
 disk to the original...**. Disk writes go to a copy kept with the game's saves, never into your image; Revert throws that copy
 away. In netplay only the host changes disks; during a movie the changes come from the movie. **Next disk** is also the Switch

@@ -253,7 +253,7 @@ A device given a position without its "aimed" control is drawn as aimed.
 
 ```
 {
-  system = "nes",                -- nes gb gbc snes gba vb pokemini gw sg1000 sms gg md 32x vic20 c64, or a plugin platform's id
+  system = "nes",                -- nes gb gbc snes gba vb pokemini gw sg1000 sms gg md 32x segacd vic20 c64, or a plugin platform's id
   name = "...",                  -- the system's display name
   ports = {                      -- one per controller port
     { player = 1, name = "...", connected = true, buttons = { "A", "B", "Select", "Start", "Up", "Down", "Left", "Right" } },

@@ -18,7 +18,7 @@ public sealed unsafe partial class EmulatorHost
     {
         if (!RewindEnabled || Hardcore) { _rewind = null; return; }
         // a 32X state is ~680 KB (SDRAM and both frame buffers): every third frame in 48 MB keeps about 3.5 s
-        bool big = _core.System == NesCore.Systems.ConsoleSystem.Sega32X;
+        bool big = _core.System is NesCore.Systems.ConsoleSystem.Sega32X or NesCore.Systems.ConsoleSystem.SegaCd; // ~680 KB / ~1 MB states
         if (_rewind != null && _rewind.Interval != (big ? 3 : 1)) _rewind = null;
         (_rewind ??= big ? new RewindBuffer(30, 3, 48L * 1024 * 1024) : new RewindBuffer(30, 1, 32L * 1024 * 1024)).Capture(_core);
     }

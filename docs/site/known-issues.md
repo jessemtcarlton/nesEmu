@@ -80,7 +80,7 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Sweep, Master System / Mark III (No-Intro).** 1 fail, 0 unsupported, 0 flagged of 348 (2026-12-20): [list](compat/sega8.md).
 - **Sweep, Game Gear (No-Intro).** 1 fail, 0 unsupported, 0 flagged of 354 (2026-12-20): [list](compat/sega8.md).
 
-## Mega Drive / Genesis / 32X
+## Mega Drive / Genesis / 32X / Sega CD
 
 - **Line-based VDP.** Changes made mid-line show from the next line. (`src/MdCore/MdVdp.Render.cs`)
 - **Missing VDP features.** No HV counter latch, external interrupt (light guns), 128 KB VRAM mode or mode 4. (`src/MdCore/MdVdp.cs`)
@@ -89,6 +89,9 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Unsupported cartridges.** SVP (Virtua Racing), J-Cart and mappers other than Super Street Fighter II. (`src/MdCore/MdCartridge.cs`)
 - **SH-2 cache and timing.** The cache is not modelled (memory always coherent); no pipeline contention; 32X wait states rounded; auto-request DMA finishes at once. (`src/Sh2Core/Sh2.cs, docs/cleanroom/32X.md`)
 - **32X picture.** Composed only when the VDP is in H40, one line at a time. (`src/MdCore/Md.cs`)
+- **Sega CD untested on commercial discs.** Only BeamRacer's own test disc was run; no commercial game or original BIOS was available. Many details are assumptions marked in the clean-room notes (CDD command codes, the ASIC's rotation direction and timing, the PCM's sample format, mix levels). (`docs/cleanroom/SEGACD.md`)
+- **Sega CD high-level BIOS.** No CD player or backup RAM screen; backup RAM in BeamRacer's own layout (an original BIOS sees it unformatted); main-CPU jump table beyond FFFD06h assumed. (`src/MdCore/MegaCd.Hle.cs, src/MdCore/MegaCd.Backup.cs`)
+- **Sega CD not emulated parts.** Mode 1, CD+G subcode (R-W), the CD 32X combination, CHD and zipped discs; Android: a Sega CD game can be hosted in netplay but not joined. (`docs/cleanroom/SEGACD.md`)
 - **PWM sampling.** Read once per YM2612 sample (about 53 kHz), sample-and-hold. (`src/MdCore/Mars.Pwm.cs`)
 - **Sweep, Mega Drive / Genesis (No-Intro).** 2 fail, 1 unsupported, 6 flagged of 932 (2026-12-20): [list](compat/md.md).
 
@@ -130,6 +133,15 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Back at READY.** BASIC extensions, toolkits and the music cartridges start and return to READY, which the sweep flags (basic-ready); several patch the original BASIC and need the original ROMs (unverified which). A few games also end at READY with the built-in firmware (Amazing Maze, Space Snake, Titan, Tutankham, Kindercomp; cause not yet found). (`sweep (tools/NesTest/CompatTest.Cbm.cs)`)
 - **Firmware zips in the set.** The set's [BIOS] zips are the ROMs themselves, not programs: set them in Emulation > Commodore > Firmware. (`src/CommodoreCore/CbmMachine.cs`)
 - **Sweep, Commodore VIC-20.** 18 fail, 0 unsupported, 84 flagged of 292 (2026-12-21): [list](compat/vic20.md).
+
+## MSX / MSX2
+
+- **BASIC cartridges need the original ROMs.** Cartridges that hold a BASIC program (their header's TEXT entry) cannot run on the built-in BIOS, which has no BASIC; the start screen says so. (`src/MsxCore/MsxBios.cs`)
+- **Games that end on the built-in start screen.** No cartridge took over: R-Type and King Knight's boards, and a few others, are not started by the built-in BIOS (cause not yet found). (`compat sweeps on branch msx`)
+- **Japanese text in the BIOS font.** The built-in font has no kana or graphic characters of the Japanese character set, so games that print Japanese through the BIOS show other glyphs. (`src/MsxCore/MsxFont.cs`)
+- **Blank or still pictures after 60 s.** Some wait in menus for keys the sweep's script does not press; others stop on a blank screen (causes not yet found: likely BIOS calls behaving differently from the originals, mapper guesses such as Aleste's and Fantasy Zone II's, and page-0 starters like Beam Rider; unverified). (`compat sweeps on branch msx`)
+- **Sweep, MSX.** 0 fail, 0 unsupported, 109 flagged of 545 (2026-12-22): [list](compat/msx.md).
+- **Sweep, MSX2.** 0 fail, 0 unsupported, 28 flagged of 149 (2026-12-22): [list](compat/msx.md).
 
 ## Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx
 

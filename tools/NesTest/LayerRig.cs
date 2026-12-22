@@ -47,6 +47,7 @@ static class LayerRig
         if (RomFiles.IsMegaDriveFamily(sys)) return MdTest.Boot(path);
         if (RomFiles.IsPcEngineFamily(sys)) return PceTest.Boot(path);
         if (RomFiles.IsCommodore(sys)) return CbmTest.Boot(path);
+        if (RomFiles.IsMsx(sys)) return MsxTest.Boot(path);
         if (Platforms.Find(sys) is { Platform: not null } entry)
         {
             var core = new PluginConsoleCore(entry) { SampleRate = 48000 };

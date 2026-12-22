@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- MSX home computers: MSX1 and MSX2 (Z80, TMS9918A / V9938 video, AY-3-8910 PSG, PPI 8255, slots and subslots, the MSX2
+       memory mapper and clock chip), cartridges and their mappers (with the Konami SCC), cassettes, disks (a WD2793 interface)
+       and BeamRacer's own BIOS, SUB-ROM and disk ROM. Written clean-room from public documentation (docs/cleanroom/MSX.md).
+       Uses NesCore for the system-neutral contracts, Z80Core for the CPU and SmsCore for the TMS9918A and the YM2413. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Optimize>true</Optimize>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <RootNamespace>MsxCore</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NesCore\NesCore.csproj" />
+    <ProjectReference Include="..\Z80Core\Z80Core.csproj" />
+    <ProjectReference Include="..\SmsCore\SmsCore.csproj" />
+  </ItemGroup>
+</Project>

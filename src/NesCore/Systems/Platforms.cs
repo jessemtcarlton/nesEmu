@@ -62,6 +62,7 @@ public static class Platforms
             B(ConsoleSystem.GameGear, "gg", "Sega - Game Gear"),
             B(ConsoleSystem.MegaDrive, "md", "Sega - Mega Drive - Genesis"),
             B(ConsoleSystem.Sega32X, "32x", "Sega - 32X"),
+            B(ConsoleSystem.SegaCd, "segacd", "Sega - Mega-CD - Sega CD"),
             B(ConsoleSystem.VirtualBoy, "vb", "Nintendo - Virtual Boy"),
             B(ConsoleSystem.PokemonMini, "pokemini", "Nintendo - Pokemon Mini"),
             B(ConsoleSystem.GameAndWatch, "gw", "Nintendo - Game & Watch"),
@@ -69,6 +70,8 @@ public static class Platforms
             B(ConsoleSystem.SuperGrafx, "sgx", "NEC - PC Engine SuperGrafx"),
             B(ConsoleSystem.Vic20, "vic20", "Commodore - VIC-20"),
             B(ConsoleSystem.Commodore64, "c64", "Commodore - 64", "Commodore - 64 (Tapes)", "Commodore - 64 (PP)"),
+            B(ConsoleSystem.Msx, "msx", "Microsoft - MSX"),
+            B(ConsoleSystem.Msx2, "msx2", "Microsoft - MSX2"),
         ];
     }
 
