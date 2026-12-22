@@ -48,13 +48,7 @@ static partial class Program
         if (renderer != null) settings.Renderer = renderer.Equals("gdi", StringComparison.OrdinalIgnoreCase) ? "GDI" : "D3D11";
         if (hdr != null) settings.HdrOutput = hdr.Equals("sdr", StringComparison.OrdinalIgnoreCase) ? Controls.HdrOutput.ForceSdr : Controls.HdrOutput.Auto;
         if (sync != null) settings.SyncMode = sync.ToLowerInvariant() switch { "timer" => 1, "vrr" => 2, "display" => 3, _ => 0 };
-        EmulatorHost.InitFds();
-        NesCore.FdsBios.Choice = (NesCore.FdsBiosChoice)Math.Clamp(settings.FdsBios, 0, 3);
-        GbaCore.GbaBiosFile.Mode = (GbaCore.GbaBiosMode)Math.Clamp(settings.GbaBios, 0, 3);
-        SnesCore.SnesAddOnBios.Mode = (SnesCore.SnesAddOnBiosMode)Math.Clamp(settings.SnesAddOnBios, 0, 3);
-        PmCore.PmBios.Mode = (PmCore.PmBiosMode)Math.Clamp(settings.PmBios, 0, 3);
-        MdCore.MarsBiosFile.Mode = (MdCore.MarsBiosMode)Math.Clamp(settings.MarsBios, 0, 3);
-        MdCore.McdBiosFile.Mode = (MdCore.McdBiosMode)Math.Clamp(settings.McdBios, 0, 3);
+        HostStartup.ApplyFirmwareChoices(settings); // FDS folder, every system's BIOS choice
         PluginStartup.Load(settings, selfTest != null || pacingSecs > 0, approvePlugins); // before the window: its menus and filters list the plugins' platforms
         using var host = new EmulatorHost(new WindowsPlatform());
         var form = new MainForm(host, settings);
