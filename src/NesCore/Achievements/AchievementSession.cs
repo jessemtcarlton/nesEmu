@@ -222,6 +222,7 @@ public sealed class AchievementSession : IDisposable
         ConsoleSystem.PcEngineCd => 76,
         ConsoleSystem.Commodore64 => 30,
         ConsoleSystem.Vic20 => 34,
+        ConsoleSystem.Msx or ConsoleSystem.Msx2 => 29,
         _ when Platforms.Find(system)?.Info?.Achievements is { } ra => (uint)ra.ConsoleId,
         _ => RC_CONSOLE_NINTENDO,
     };
@@ -248,6 +249,7 @@ public sealed class AchievementSession : IDisposable
                 or ConsoleSystem.Commodore64 or ConsoleSystem.Vic20 => rc_hash_buffer(romFile), // the whole file (rcheevos hashes C64 disks so)
             // the Sega CD: the first 512 bytes of the first data track's first sector (the hosts pass the disc's identity, which holds it)
             ConsoleSystem.SegaCd => rc_hash_buffer(Media.CdImage.IsIdentity(romFile) ? Media.CdImage.BootSector(romFile)[..512] : (ReadOnlySpan<byte>)romFile.AsSpan(0, Math.Min(512, romFile.Length))),
+            ConsoleSystem.Msx or ConsoleSystem.Msx2 => rc_hash_buffer(romFile), // the whole file ("MSX / MSX2 uses the MD5 checksums of each disk"; cartridges likewise, unverified)
             ConsoleSystem.SuperNes => rc_hash_buffer(romFile.Length % 8192 == 512 ? romFile.AsSpan(512) : romFile),
             ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx => rc_hash_buffer(romFile.Length % 0x20000 == 512 ? romFile.AsSpan(512) : romFile),
             _ when Platforms.Find(system) is { Info: not null } p => rc_hash_buffer(romFile.AsSpan(Platforms.ContentHeaderLength(p, romFile))), // a plugin platform: rcheevos' whole-file hash (less a dump header)
@@ -275,6 +277,7 @@ public sealed class AchievementSession : IDisposable
         ConsoleSystem.SegaCd => 0xB0000, // 68000 RAM at 0, program RAM at $10000, Word RAM's first 128 KiB at $90000 (rcheevos consoleinfo.c)
         ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd => 0x42800, // work RAM at 0, CD RAM at $2000, Super System Card RAM at $12000, backup RAM at $42000
         ConsoleSystem.Commodore64 or ConsoleSystem.Vic20 => 0x10000, // the 64 KB of RAM (under the ROMs and I/O)
+        ConsoleSystem.Msx or ConsoleSystem.Msx2 => 0x10000, // the 64 KB of RAM as the CPU sees it with all RAM selected (unverified: RA's docs do not describe the map)
         _ when Platforms.IsPlugin(system) => uint.MaxValue, // a plugin platform: its core's achievements space decides (reads past it give 0)
         _ => RaNesMemory.Size,
     };

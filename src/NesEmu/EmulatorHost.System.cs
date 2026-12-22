@@ -299,6 +299,7 @@ public sealed partial class EmulatorHost
     void LoadCartridgeGame(ConsoleSystem system, string path, string? patchPath)
     {
         if (RomFiles.IsCommodore(system)) { InstallCbm(system, path, patchPath); return; } // programs, disks, tapes: EmulatorHost.Commodore.cs
+        if (RomFiles.IsMsx(system)) { InstallMsx(system, path, patchPath); return; } // cartridges, tapes, disks: EmulatorHost.Msx.cs
         if (system == ConsoleSystem.SegaCd) { InstallMcd(path); return; } // a disc (no patches): EmulatorHost.SegaCd.cs
         if (system == ConsoleSystem.PcEngineCd) throw new InvalidDataException("PC Engine CD-ROM discs are not emulated yet.");
         var file = RomImage.Read(File.ReadAllBytes(path), path, RomFiles.Extensions(system), patchPath == null ? null : File.ReadAllBytes(patchPath),
@@ -335,9 +336,11 @@ public sealed partial class EmulatorHost
                 break;
             case ConsoleSystem.Vic20:
             case ConsoleSystem.Commodore64:
+            case ConsoleSystem.Msx:
+            case ConsoleSystem.Msx2:
             case ConsoleSystem.SegaCd:
             case ConsoleSystem.PcEngineCd:
-                break; // read above
+                break; // read above (EmulatorHost.Commodore.cs, EmulatorHost.Msx.cs, EmulatorHost.SegaCd.cs)
             default:
                 var model = GbModelSetting;
                 InstallGameBoy(file.Image, model, GbBootRomFor(model, GbCartridgeHeader.Parse(file.Image).SupportsCgb), path, patchPath, null, file.PatchStatus);

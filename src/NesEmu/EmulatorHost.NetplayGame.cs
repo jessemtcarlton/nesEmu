@@ -87,6 +87,12 @@ public sealed partial class EmulatorHost
             InstallPce(load.Image, o.System == ConsoleSystem.SuperGrafx, o.FileName, path, patchPath, eph, null); // region and pads come with the host's state
             return Pce;
         }
+        if (RomFiles.IsMsx(o.System))
+        {
+            // the machine is the host's (its system); the region and the FM unit come with the host's state
+            InstallMsx(o.System, path != null ? File.ReadAllBytes(path) : load.Image, o.FileName, path, patchPath, patchPath == null ? null : File.ReadAllBytes(patchPath), eph, true);
+            return _core;
+        }
         if (RomFiles.IsCommodore(o.System))
         {
             InstallCbm(o.System, path != null ? File.ReadAllBytes(path) : load.Image, o.FileName, path, patchPath, patchPath == null ? null : File.ReadAllBytes(patchPath), eph); // a disk set travels as its first disk

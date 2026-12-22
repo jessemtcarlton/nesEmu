@@ -251,6 +251,7 @@ public sealed partial class MainForm : Form
         emu.DropDownItems.Add(ForSystems(Build32XMenu(), NesCore.Systems.SystemScope.Sega32X)); // MainForm.Consoles.cs
         emu.DropDownItems.Add(ForSystems(BuildSegaCdMenu(), NesCore.Systems.SystemScope.SegaCd)); // MainForm.SegaCd.cs
         emu.DropDownItems.Add(ForSystems(BuildCommodoreMenu(), NesCore.Systems.SystemScope.Commodore));
+        emu.DropDownItems.Add(ForSystems(BuildMsxMenu(), NesCore.Systems.SystemScope.Msx)); // MainForm.Msx.cs
         emu.DropDownItems.Add(ForSystemsWhere(BuildPlatformsMenu(), r => r == null ? NesCore.Systems.Platforms.Plugins.Count > 0 : NesCore.Systems.Platforms.IsPlugin(r.Value))); // plugin platforms (MainForm.Plugins.cs)
         emu.DropDownOpening += (_, _) => { vsDip.Enabled = Host.Nes.Vs != null; UpdatePauseText(); };
 

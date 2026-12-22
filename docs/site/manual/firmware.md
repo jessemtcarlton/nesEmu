@@ -20,6 +20,7 @@ for the project from public documentation. You can still give it the console's o
 | Sega CD / Mega-CD | the BIOS ROM (128 KB) | optional: a built-in BIOS is included | one per region: `bios_CD_U.bin` (USA), `bios_CD_E.bin` (Europe), `bios_CD_J.bin` (Japan); also found as `segacd_bios_us.bin`, `mega-cd_bios_eu.bin`, `mega-cd_bios_jp.bin` and similar |
 | VIC-20 | KERNAL, BASIC and character ROM | optional: BeamRacer's own KERNAL, BASIC and font are included | a zip or folder of the three ROMs (8 KB KERNAL, 8 KB BASIC, 4 KB characters); a 1541 drive ROM (16 KB) for the true drive |
 | Commodore 64 | KERNAL, BASIC and character ROM | optional, as above | a zip or folder of the three ROMs (8 KB each, 4 KB characters); a 1541 drive ROM (16 KB) |
+| MSX, MSX2 | main ROM (BIOS and BASIC), MSX2 SUB-ROM, disk ROM | optional: BeamRacer's own BIOS, SUB-ROM, disk ROM and DOS are included (no BASIC) | the 32 KB main ROM; for the MSX2 the 16 KB SUB-ROM; a 16 KB disk ROM for the WD2793 interface |
 | Plugin platforms | as the plugin declares | depends on the plugin: some have a built-in replacement, some need the file | the plugin's file name |
 
 ## The BIOS setting: Auto, Built-in, Original, From library
@@ -57,6 +58,14 @@ fast loader need the original KERNAL and a 1541 drive ROM: with the drive ROM se
 without it, a faster virtual drive that answers the documented DOS commands. The original ROMs' identity travels with states
 and netplay.
 
+- MSX and MSX2: desktop **Emulation > MSX / MSX2 > BIOS**; Android ☰ > **MSX / MSX2** > **BIOS** and the three **Import ...**
+  buttons.
+
+BeamRacer's own MSX BIOS starts cartridges, machine-code tapes (`.cas`: what `BLOAD"CAS:",R` loads) and disks (a disk's own
+boot program, or BeamRacer DOS running the `.COM` program named in `AUTOEXEC.BAT` or the disk's only `.COM`). There is no BASIC
+interpreter: a BASIC game (on tape or disk) needs your original ROMs, and when nothing takes over the BIOS shows its own start
+screen saying so. The MSX2 SUB-ROM is BeamRacer's own too (the screen modes, palette, clock and graphics calls games use).
+
 A change restarts a running GBA, 32X or Sega CD game; the FDS choice applies from the next disk game loaded.
 
 ## BIOS files in the library
@@ -72,7 +81,9 @@ folders, up to eight folders deep:
 
 The known images are listed by platform and role in `src/NesCore/Firmware/FirmwareCatalog.cs`, with their hashes from the
 public libretro-database `System.dat` list. Hashes are identifiers only: BeamRacer contains no firmware. The list also holds
-the Atari 8-bit, MSX and FM Towns files, for the cores being built on other branches. The Commodore ROMs are not in that list:
+the Atari 8-bit and FM Towns files, for the cores being built on other branches. The MSX's main ROM, SUB-ROM and disk ROM
+come from the library with **From library** in its BIOS menu, or with Automatic when none of yours is set (an MSX2 main ROM
+before an MSX one, with the SUB-ROM of the same model). The Commodore ROMs are not in that list:
 set them in the Commodore menu as before.
 
 Firmware files never appear as games. The list of what was found is kept (`firmware.json` in the data folder; Android: in the

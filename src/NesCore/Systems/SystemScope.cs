@@ -39,6 +39,8 @@ public static class SystemScope
     public static readonly ConsoleSystem[] PcEngine = [ConsoleSystem.PcEngine, ConsoleSystem.SuperGrafx, ConsoleSystem.PcEngineCd];
     /// <summary>The Commodore computers: VIC-20 and C64.</summary>
     public static readonly ConsoleSystem[] Commodore = [ConsoleSystem.Vic20, ConsoleSystem.Commodore64];
+    /// <summary>The MSX and MSX2.</summary>
+    public static readonly ConsoleSystem[] Msx = [ConsoleSystem.Msx, ConsoleSystem.Msx2];
 
     /// <summary>A plugin platform's value by its registry id (an empty list when no such platform is installed, so its items stay
     /// hidden while any game runs).</summary>

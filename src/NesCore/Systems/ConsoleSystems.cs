@@ -26,6 +26,8 @@ public static class ConsoleSystems
         ConsoleSystem.PcEngineCd => "PC Engine CD",
         ConsoleSystem.Vic20 => "VIC-20",
         ConsoleSystem.Commodore64 => "Commodore 64",
+        ConsoleSystem.Msx => "MSX",
+        ConsoleSystem.Msx2 => "MSX2",
         ConsoleSystem.Test => "Test core",
         _ => Platforms.Find(s)?.Name ?? "Unknown system",
     };
@@ -54,6 +56,7 @@ public static class ConsoleSystems
         ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd => 21477272.7 / (1365 * 263),
         ConsoleSystem.Vic20 => 1022727.0 / (65 * 261),
         ConsoleSystem.Commodore64 => 1022727.0 / (65 * 263),
+        ConsoleSystem.Msx or ConsoleSystem.Msx2 => 3579545.0 / (228 * 262),
         _ when Platforms.Find(s)?.Info is { } p => p.NominalFrameRate,
         _ => Pacing.HostRate.NtscFps,
     };

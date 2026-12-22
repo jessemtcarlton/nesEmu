@@ -21,7 +21,7 @@ the other player").
 Each system's section (Game Boy, Super NES, ..., Commodore) and the "NES only" rows are left out while a game of another
 system runs; a family counts as one (the Mega Drive / Genesis section shows for Mega Drive, 32X and Sega CD games, Game Boy
 for Game Boy and Game Boy Color, Master System / Game Gear for the SG-1000 too, PC Engine for the SuperGrafx and PC Engine
-CD). With no game loaded, everything is shown, so settings can be made before a game is opened.
+CD, MSX / MSX2 for both MSX models). With no game loaded, everything is shown, so settings can be made before a game is opened.
 
 ## Game
 
@@ -141,6 +141,12 @@ change restarts a running disc. Discs open from the library folder; the Sega CD 
 (zip)...**, **Import C64 ROM set (zip)...**, **Import 1541 drive ROM (zip)...**, **C64 SID** (6581, 8580), **VIC-20 memory** (Auto,
 None, 3 KB, 8 KB, 16 KB, 24 KB, 32 KB), **Border** (Normal, Full, None), **C64 joystick in port 1**. All but the joystick port
 restart a running game; none can change during netplay.
+
+## MSX / MSX2
+
+**Machine** (Auto, MSX, MSX2), **Region (keyboard)** (Auto, Japan, Europe, USA), **Video** (Auto, 60 Hz, 50 Hz), **BIOS** (Auto,
+Built-in, Original ROMs, Library), **Import MSX main ROM (32 KB)...**, **Import MSX2 SUB-ROM (16 KB)...**, **Import disk ROM (16 KB)...**,
+**FM unit (MSX-MUSIC)**, **Mouse in port 1 (MSX2)**. All restart a running MSX game; the choices cannot change during netplay.
 
 ## Keyboard & media
 
