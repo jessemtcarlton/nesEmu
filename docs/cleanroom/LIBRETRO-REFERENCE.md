@@ -11,7 +11,7 @@ pictures and sound per frame. This page records which reference cores were used,
 - The libretro API header (`libretro.h`, MIT) is the interface specification. BeamRacer's bindings
   (`src/BeamRacer.Libretro/Abi`, `LibretroApi.cs`; the test host `tools/NesTest/Libretro/LrHost.cs`) are written from it.
 - The DLLs are **never committed** and never shipped. They are downloaded into a temporary folder (`F:\beamracer_tmp\lrcores`
-  on the machine the first pass ran on) and deleted afterwards.
+  on the machine the first pass ran on), kept there for reruns and deleted when the comparison work is done.
 - Firmware a reference core needs comes from the user's own files, copied into a temporary system folder for the run, never
   into the repository. A system whose reference core needs firmware we do not have is skipped and listed below.
 - A difference is a question, not an answer: the reference core can be the one that is wrong. Each one is triaged (ours,
