@@ -25,6 +25,8 @@ binding next to their items.
 | Power cycle | (none) | |
 | Save state | F5 | to the current slot |
 | Load state | F7 | from the current slot; refused in hardcore |
+| Load auto state (on close) | Shift+F7 | the state written when the game was last closed ([Auto states](saves-and-states.md#auto-states)); refused in hardcore |
+| Close game (back to the library) | Ctrl+W | [Close game](saves-and-states.md#close-game) |
 | Next state slot | F8 | |
 | Previous state slot | (none) | |
 | Select state slot 0 ... Select state slot 9 | 0 ... 9 | the number keys above the letters |
@@ -92,8 +94,10 @@ off-screen for the light guns). See [Controls](controls.md#light-guns-paddles-an
 | F2 | rename a patched game |
 | F5 | reload the folder |
 | Ctrl+F, F3 | search box |
-| Esc | clear the search; with an empty search, close the window |
-| Ctrl+1 ... Ctrl+9 | select a view (Favourites, Recent, All, categories) |
+| Esc | clear the search; with an empty search, close the window; in the Systems view, back to the list |
+| Ctrl+1 | the Systems view (a tile per system) |
+| Ctrl+2 ... Ctrl+9 | select a view (Favourites, Recent, All, categories) |
+| Arrows, Tab, Enter, Space | in the Systems view: move between tiles, choose one |
 
 ### Debugger (NES)
 

@@ -1,6 +1,6 @@
 # Removable media
 
-Disks, tapes, CDs and hard disks of the home computers (Commodore VIC-20 / 64 1541 drive and Datasette, Atari 8-bit SIO drives
+Disks, tapes, CDs and hard disks of the home computers (Commodore VIC-20 / 64 1541 drive and Datasette, the MSX's disk drive and cassette, Atari 8-bit SIO drives
 and cassette, later the Atari ST and FM Towns) go through one small layer in `src/NesCore/Media`, instead of each core growing
 its own. The drive itself (a 1541 with its 6502 and GCR head, an SIO drive, a cassette deck's signal) stays in the core: the layer
 only says which medium is in which slot, keeps the machine's writes away from the user's files, and makes media changes replay.
@@ -87,12 +87,15 @@ compared before and after (not done in this change).
 
 Discs are too large to hold in memory, so a CD is not a `MediaImage` of its bytes: `CdImage` reads sectors from the files as
 the drive asks for them, and the bay's image for a disc is the disc's **identity** (below), small enough for states and netplay
-to compare. The layer knows nothing of any console; the Sega CD uses it now, a PC Engine CD or FM Towns core can later.
+to compare. The layer knows nothing of any console; the Sega CD and the FM Towns use it, a PC Engine CD core can later.
 
 **Formats.** `.cue` sheets (`CueSheet`: `FILE` with `BINARY` or `MOTOROLA`, one file for the disc or one per track; `TRACK nn`
 of `AUDIO`, `MODE1/2048`, `MODE1/2352`, `MODE2/2336`, `MODE2/2352`; `INDEX 00` / `INDEX 01`, `PREGAP`, `POSTGAP`, `FLAGS`
 (`DCP`, `PRE`, `4CH`) read, other lines (`CATALOG`, `TITLE`, `REM`, ...) skipped; file names matched without
-regard to case) and `.iso` (one mode 1 data track of 2048-byte sectors, or of raw 2352-byte sectors when the file starts with
+regard to case), CloneCD control files (`.ccd` with the `.img` of the same name, `CloneCdSheet`: each `[TRACK n]`'s `MODE`
+(0 audio, 1, 2) and `INDEX 0` / `INDEX 1`, an `[Entry]`'s `PLBA` when a track has no `INDEX 1`, its `Control` for the copy and
+pre-emphasis flags; read as a cue sheet over the image; the `.sub` file is not read, the subchannel Q is made from the layout)
+and `.iso` (one mode 1 data track of 2048-byte sectors, or of raw 2352-byte sectors when the file starts with
 a sync pattern). Refused with a message: `WAVE` / `MP3` / `AIFF` track files, unknown track modes, a track without `INDEX 01`,
 tracks out of order, a bad time, a cue sheet over 256 KB, a track that starts past the end of its file, a missing track file. **CHD** (`.chd`, the
 compressed format MAME's chdman writes; `ChdFile`, `CdImage.Chd.cs`): version 5, the codecs `cdlz` (LZMA), `cdzl` (deflate) and

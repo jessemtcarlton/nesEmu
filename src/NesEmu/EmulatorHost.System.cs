@@ -251,6 +251,7 @@ public sealed partial class EmulatorHost
         if (PceActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Turbo = q.Turbo, TurboPeriod = q.TurboPeriod, ZapperX = q.ZapperX, ZapperY = q.ZapperY, Paddle = q.Paddle, PowerPad = (byte)q.PowerPad, Flags = (byte)(q.Flags & (PortInput.FlagReset | PortInput.FlagPower)) };
         if (SnesActive || MdActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags, Tail = q.Tail }; // the tail: the Sega CD's media commands
         if (_core is PluginConsoleCore pc) return PluginFrame(pc.Platform, q);
+        if (TownsActive) return TownsFrame(q); // pads, the mouse, keys: EmulatorHost.FmTowns.cs
         if (SmsActive)
         {
             q.BakeTurbo(Sms.FrameCount);
@@ -271,18 +272,21 @@ public sealed partial class EmulatorHost
         if (NesActive) { Nes.ApplyInput(p); return; }
         // the callers pass frames ForCore has made; the Sega, Pokémon Mini, Game & Watch and plugin conversions (NES pad bits to
         // the console's) must not run twice
-        var f = (SmsActive || PmActive || GwActive || PluginActive ? p : ForCoreBase(p)).ToFrame(); // not ForCore: a movie's keys must not be replaced by live ones
+        var f = (SmsActive || PmActive || GwActive || PluginActive || TownsActive ? p : ForCoreBase(p)).ToFrame(); // not ForCore: a movie's keys must not be replaced by live ones
         InputDisplay.NoteApplied(f); // the NES keeps its own (Nes.LastInput)
         _core.ApplyInput(f);
     }
 
     /// <summary>The boot ROM to run for a Game Boy cartridge (by the model it will run on): the user's original if one is set,
-    /// else BeamRacer's own with <see cref="GbBootIntro"/>, else null (start the game directly).</summary>
+    /// else, with <see cref="GbBootIntro"/>, a verified original found in the library folders (the model's own first) or
+    /// BeamRacer's own, else null (start the game directly).</summary>
     byte[]? GbBootRomFor(GbModel model, bool cartSupportsCgb)
     {
         bool cgb = model == GbModel.Cgb || (model == GbModel.Auto && cartSupportsCgb);
         var path = cgb ? GbBootRomCgb : GbBootRomDmg;
-        if (string.IsNullOrEmpty(path) || !File.Exists(path)) return GbBootIntro ? GbBootRoms.For(model, cartSupportsCgb) : null;
+        if (string.IsNullOrEmpty(path) || !File.Exists(path))
+            return GbBootIntro ? NesCore.Firmware.FirmwareIndex.Current.ReadVerified("gb", cgb ? "cgb" : "dmg", cgb ? ["CGB", "AGB", "CGB0"] : ["DMG", "DMG0", "SGB", "SGB2"])
+                ?? GbBootRoms.For(model, cartSupportsCgb) : null;
         var data = File.ReadAllBytes(path);
         if (data.Length != (cgb ? 0x900 : 0x100))
             throw new InvalidDataException($"The {(cgb ? "Game Boy Color" : "Game Boy")} boot ROM must be {(cgb ? 2304 : 256)} bytes: {Path.GetFileName(path)}");
@@ -296,8 +300,10 @@ public sealed partial class EmulatorHost
     void LoadCartridgeGame(ConsoleSystem system, string path, string? patchPath)
     {
         if (RomFiles.IsCommodore(system)) { InstallCbm(system, path, patchPath); return; } // programs, disks, tapes: EmulatorHost.Commodore.cs
+        if (RomFiles.IsMsx(system)) { InstallMsx(system, path, patchPath); return; } // cartridges, tapes, disks: EmulatorHost.Msx.cs
         if (system == ConsoleSystem.SegaCd) { InstallMcd(path); return; } // a disc (no patches): EmulatorHost.SegaCd.cs
         if (system == ConsoleSystem.PcEngineCd) throw new InvalidDataException("PC Engine CD-ROM discs are not emulated yet.");
+        if (system == ConsoleSystem.FmTowns) { InstallTowns(path, null); return; } // CD and floppy images: EmulatorHost.FmTowns.cs
         var file = RomImage.Read(File.ReadAllBytes(path), path, RomFiles.Extensions(system), patchPath == null ? null : File.ReadAllBytes(patchPath),
             patchPath == null ? null : Path.GetFileName(patchPath), system == ConsoleSystem.SuperNes);
         switch (system)
@@ -332,9 +338,11 @@ public sealed partial class EmulatorHost
                 break;
             case ConsoleSystem.Vic20:
             case ConsoleSystem.Commodore64:
+            case ConsoleSystem.Msx:
+            case ConsoleSystem.Msx2:
             case ConsoleSystem.SegaCd:
             case ConsoleSystem.PcEngineCd:
-                break; // read above
+                break; // read above (EmulatorHost.Commodore.cs, EmulatorHost.Msx.cs, EmulatorHost.SegaCd.cs)
             default:
                 var model = GbModelSetting;
                 InstallGameBoy(file.Image, model, GbBootRomFor(model, GbCartridgeHeader.Parse(file.Image).SupportsCgb), path, patchPath, null, file.PatchStatus);
@@ -443,6 +451,7 @@ public sealed partial class EmulatorHost
     /// ROM the core cannot run, before anything else changes).</summary>
     void InstallCartCore(ICartridgeCore core, Action load, byte[] image, string? path, string? patchPath, string? ephemeralName, string? patchStatus)
     {
+        LeavingGame(); // EmulatorHost.Close.cs
         EndVideo("The game changed");
         DisconnectNetplay();
         lock (EmuLock)

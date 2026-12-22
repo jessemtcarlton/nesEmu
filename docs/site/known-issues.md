@@ -89,11 +89,13 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Unsupported cartridges.** SVP (Virtua Racing), J-Cart and mappers other than Super Street Fighter II. (`src/MdCore/MdCartridge.cs`)
 - **SH-2 cache and timing.** The cache is not modelled (memory always coherent); no pipeline contention; 32X wait states rounded; auto-request DMA finishes at once. (`src/Sh2Core/Sh2.cs, docs/cleanroom/32X.md`)
 - **32X picture.** Composed only when the VDP is in H40, one line at a time. (`src/MdCore/Md.cs`)
-- **Sega CD untested on commercial discs.** Only BeamRacer's own test disc was run; no commercial game or original BIOS was available. Many details are assumptions marked in the clean-room notes (CDD command codes, the ASIC's rotation direction and timing, the PCM's sample format, mix levels). (`docs/cleanroom/SEGACD.md`)
+- **Sega CD: most commercial discs stop before their game.** Of 14 discs (60 s each, built-in BIOS) Fatal Fury Special reaches its fights; 8 stay on the boot screen with the main CPU lost after the IP starts (The Terminator: the main 68000 runs into work RAM's top with its stack at FA1002h), 5 end on a blank screen (Prize Fighter disc 2, Sonic CD, Dragon's Lair, Pitfall). Two boot problems were found and fixed (the IP's extent and its interrupt mask); the rest are not yet traced. Many details remain assumptions marked in the clean-room notes (the ASIC's rotation and timing, the PCM's sample format, mix levels). (`docs/site/data/compat/segacd.json, docs/cleanroom/SEGACD.md`)
+- **Sega CD with an original BIOS.** Sega's BIOS (US 1.10 and the others in the user's collection) shows its logo and stops at frame 125 on every disc: its sub CPU sends only status requests to the drive, turns the drive's host clock (HOCK) off and on every two frames and never reports the disc to the main CPU. The drive's command / status protocol is BeamRacer's assumption (docs/cleanroom/SEGACD.md) and is the first place to look. (`src/MdCore/MegaCd.Cdd.cs`)
 - **Sega CD high-level BIOS.** No CD player or backup RAM screen; backup RAM in BeamRacer's own layout (an original BIOS sees it unformatted); main-CPU jump table beyond FFFD06h assumed. (`src/MdCore/MegaCd.Hle.cs, src/MdCore/MegaCd.Backup.cs`)
-- **Sega CD not emulated parts.** Mode 1, CD+G subcode (R-W), the CD 32X combination, CHD and zipped discs; Android: a Sega CD game can be hosted in netplay but not joined. (`docs/cleanroom/SEGACD.md`)
+- **Sega CD not emulated parts.** Mode 1, CD+G subcode (R-W), the CD 32X combination, zipped discs, parent CHDs; Android: a Sega CD game can be hosted in netplay but not joined. (`docs/cleanroom/SEGACD.md`)
 - **PWM sampling.** Read once per YM2612 sample (about 53 kHz), sample-and-hold. (`src/MdCore/Mars.Pwm.cs`)
 - **Sweep, Mega Drive / Genesis (No-Intro).** 2 fail, 1 unsupported, 6 flagged of 932 (2026-12-20): [list](compat/md.md).
+- **Sweep, Sega CD / Mega-CD (14 CHD discs, built-in BIOS).** 0 fail, 0 unsupported, 13 flagged of 14 (2026-12-22): [list](compat/md.md).
 
 ## Virtual Boy
 
@@ -134,6 +136,15 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Firmware zips in the set.** The set's [BIOS] zips are the ROMs themselves, not programs: set them in Emulation > Commodore > Firmware. (`src/CommodoreCore/CbmMachine.cs`)
 - **Sweep, Commodore VIC-20.** 18 fail, 0 unsupported, 84 flagged of 292 (2026-12-21): [list](compat/vic20.md).
 
+## MSX / MSX2
+
+- **BASIC cartridges need the original ROMs.** Cartridges that hold a BASIC program (their header's TEXT entry) cannot run on the built-in BIOS, which has no BASIC; the start screen says so. (`src/MsxCore/MsxBios.cs`)
+- **Games that end on the built-in start screen.** No cartridge took over: R-Type and King Knight's boards, and a few others, are not started by the built-in BIOS (cause not yet found). (`compat sweeps on branch msx`)
+- **Japanese text in the BIOS font.** The built-in font has no kana or graphic characters of the Japanese character set, so games that print Japanese through the BIOS show other glyphs. (`src/MsxCore/MsxFont.cs`)
+- **Blank or still pictures after 60 s.** Some wait in menus for keys the sweep's script does not press; others stop on a blank screen (causes not yet found: likely BIOS calls behaving differently from the originals, mapper guesses such as Aleste's and Fantasy Zone II's, and page-0 starters like Beam Rider; unverified). (`compat sweeps on branch msx`)
+- **Sweep, MSX.** 0 fail, 0 unsupported, 109 flagged of 545 (2026-12-22): [list](compat/msx.md).
+- **Sweep, MSX2.** 0 fail, 0 unsupported, 28 flagged of 149 (2026-12-22): [list](compat/msx.md).
+
 ## Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx
 
 - **Supercharger multiload and a few tapes.** Rabbit Transit stops at its second load; Dragonstomper and Frogger jam; Fireball shows nothing; Communist Mutants and Suicide Mission freeze. (`src/AtariCore/A2600/Cart2600.Ar.cs`)
@@ -152,4 +163,12 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Sweep, Atari 5200.** 1 fail, 0 unsupported, 3 flagged of 71 (2026-12-22): [list](compat/atari8.md).
 - **Sweep, Atari 7800.** 1 fail, 0 unsupported, 3 flagged of 59 (2026-12-21): [list](compat/atari8.md).
 - **Sweep, Atari Lynx.** 0 fail, 0 unsupported, 1 flagged of 74 (2026-12-21): [list](compat/atari8.md).
+
+## FM Towns
+
+- **CD games stop early.** The CD-ROM drive's command set is unpublished; after the commands seen so far (seek, read, table of contents) games wait for a status the core does not give (command 80h with parameter 08h). (`src/FmTownsCore/Towns.Cd.cs`)
+- **No BeamRacer boot ROM.** The user's original ROMs are needed. (`docs/cleanroom/FMTOWNS.md`)
+- **Speed.** About 3-4 ms a frame on the desktop while DOS runs (measured with the scratch runner); Android untested for speed. (`docs/site/cores/fmtowns.md`)
+- **No achievements.** RetroAchievements has a console id (58) but publishes no hash method for the FM Towns. (`src/NesCore/Achievements/AchievementSession.cs`)
+- **Android: one disc, no swaps.** Android opens an FM Towns CD from the library folder (the track files beside it) and puts only that disc in the drive. (`src/NesAndroid/EmulatorHost.FmTowns.cs`)
 

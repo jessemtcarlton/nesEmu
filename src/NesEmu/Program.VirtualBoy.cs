@@ -27,7 +27,7 @@ static partial class Program
             host.SetVbDisplayMode(StereoView.Anaglyph);
             if (!OpenAndRun(form, host, rom, 120)) { Check(false, "open " + rom); return 61; }
             Check(host.VbActive && host.RunningSystem == ConsoleSystem.VirtualBoy, "the program runs on the Virtual Boy (" + host.RunningSystem + ")");
-            Check(form.NesOnlyItemsAvailable == 0, $"NES-only menus hidden ({form.NesOnlyItemsAvailable} still shown)");
+            Check(SystemMenusScoped(form, host, out var scopeWhy), scopeWhy); // Program.CloseGame.cs: no other system's menus
             Check(Math.Abs(host.Vb.FrameRate - 50.27) < 0.01, $"frame rate {host.Vb.FrameRate:0.000}");
             var px = form.GameView.CaptureRaw(out int w, out int h);
             PngWriter.Save(Path.Combine(outDir, "vb-raw.png"), px, w, h);

@@ -1,0 +1,64 @@
+using NesCore.Systems;
+
+namespace NesEmu;
+
+// Per-system menus: every menu item that belongs to some systems only (Emulation > Game Boy, View > Palette, Debug, the NES's
+// Input ports...) is tagged with them when the menu is built. While a game is loaded only the running system's items show; with
+// no game loaded every system's show, so they can be set up in advance. Tag a new system's menu with ForSystems (a family from
+// NesCore.Systems.SystemScope or a list of its own) or, for a plugin platform, ForPlatform (docs/ARCHITECTURE.md, Front ends).
+public sealed partial class MainForm
+{
+    /// <summary>The tagged items and the systems each belongs to (a predicate over the running system; null = no game loaded).</summary>
+    readonly List<(ToolStripItem Item, Func<ConsoleSystem?, bool> Shows)> _systemItems = new();
+
+    /// <summary>Tags a menu item as belonging to <paramref name="systems"/> (see <see cref="ApplySystemScope"/>) and returns it.</summary>
+    T ForSystems<T>(T item, params ConsoleSystem[] systems) where T : ToolStripItem
+    {
+        _systemItems.Add((item, running => SystemScope.Shows(systems, running)));
+        return item;
+    }
+
+    /// <summary>Tags a menu item as belonging to a plugin platform, by its registry id ("atari.2600").</summary>
+    T ForPlatform<T>(T item, string platformId) where T : ToolStripItem
+    {
+        _systemItems.Add((item, running => running == null || Platforms.Find(platformId)?.System == running));
+        return item;
+    }
+
+    /// <summary>Tags a menu item with a rule of its own over the running system (null = no game loaded).</summary>
+    T ForSystemsWhere<T>(T item, Func<ConsoleSystem?, bool> shows) where T : ToolStripItem
+    {
+        _systemItems.Add((item, shows));
+        return item;
+    }
+
+    /// <summary>A NES-only menu item (<see cref="ForSystems"/> with the NES).</summary>
+    T NesOnly<T>(T item) where T : ToolStripItem => ForSystems(item, SystemScope.Nes);
+
+    /// <summary>The running system, or null with no game loaded.</summary>
+    ConsoleSystem? ScopeSystem => Host.IsLoaded ? Host.RunningSystem : null;
+
+    /// <summary>Shows the tagged items of the running system (all of them with no game loaded) and hides the rest.</summary>
+    void ApplySystemScope()
+    {
+        var running = ScopeSystem;
+        foreach (var (it, shows) in _systemItems)
+        {
+            bool on = shows(running);
+            it.Visible = on;
+            it.Enabled = on;
+        }
+    }
+
+    /// <summary>Tagged menu items offered that belong to another system than the running one (selftest: always 0).</summary>
+    internal int OtherSystemItemsAvailable => _systemItems.Count(t => t.Item.Available && !t.Shows(ScopeSystem));
+
+    /// <summary>Tagged menu items of the running system (all of them with no game loaded) that are hidden (selftest: always 0).</summary>
+    internal int OwnSystemItemsHidden => _systemItems.Count(t => !t.Item.Available && t.Shows(ScopeSystem));
+
+    /// <summary>Tagged menu items currently offered (selftest).</summary>
+    internal int SystemItemsAvailable => _systemItems.Count(t => t.Item.Available);
+
+    /// <summary>The texts of the tagged items currently offered (selftest messages).</summary>
+    internal string OtherSystemItemNames => string.Join(", ", _systemItems.Where(t => t.Item.Available && !t.Shows(ScopeSystem)).Select(t => t.Item.Text?.Replace("&", "", StringComparison.Ordinal)));
+}

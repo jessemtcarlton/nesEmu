@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Intel 80386 CPU with the 80387 FPU, for the FM Towns core (FmTownsCore). Written clean-room from Intel's 80386
+       programmer's reference manual, the 80386 hardware reference and the 80387 programmer's reference, and validated
+       against the public SingleStepTests 80386 data (docs/cleanroom/FMTOWNS.md). Uses NesCore only for the save-state
+       attributes. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Optimize>true</Optimize>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <RootNamespace>X86Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NesCore\NesCore.csproj" />
+  </ItemGroup>
+</Project>

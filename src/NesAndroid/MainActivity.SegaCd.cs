@@ -78,16 +78,17 @@ public partial class MainActivity
 
     void LoadSegaCdPrefs()
     {
-        MdCore.McdBiosFile.Mode = (MdCore.McdBiosMode)Math.Clamp(Store.GetInt(PrefMcdBios, 0), 0, 2);
+        MdCore.McdBiosFile.Mode = (MdCore.McdBiosMode)Math.Clamp(Store.GetInt(PrefMcdBios, 0), 0, 3);
         _host.McdCartRamSetting = Store.GetInt(PrefMcdCart, 0);
     }
 
     /// <summary>Menu > Sega CD: the BIOS (Auto / Built-in / the imported originals, one per region) and the RAM cartridge.</summary>
     void BuildSegaCdRows()
     {
-        Section("Sega CD / Mega-CD");
-        Choice("BIOS", ["Auto", "Built-in", "Original files"], () => (int)MdCore.McdBiosFile.Mode, i =>
+        SectionFor("Sega CD / Mega-CD", NesCore.Systems.SystemScope.SegaCd);
+        Choice("BIOS", ["Auto", "Built-in", "Original files", "Library"], () => (int)MdCore.McdBiosFile.Mode, i =>
         {
+            if (!LibraryFirmwareOk(i == 3, "segacd")) return;
             MdCore.McdBiosFile.Mode = (MdCore.McdBiosMode)i;
             Store.Edit()!.PutInt(PrefMcdBios, i)!.Apply();
             if (_host.RunningSystem == NesCore.Systems.ConsoleSystem.SegaCd) _host.ApplyConsoleSettings();

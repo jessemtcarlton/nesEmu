@@ -243,9 +243,6 @@ public static class PatchStore
     static bool IsGameFileSuffix(string s)
     {
         if (s is ".sav" or ".srm" or ".fds.sav" or ".cht" or ".ramwatch.json") return true;
-        if (!s.StartsWith(".ss", StringComparison.Ordinal)) return false;
-        var rest = s[3..];
-        if (rest.EndsWith(".mv", StringComparison.Ordinal)) rest = rest[..^3];
-        return rest.Length > 0 && rest.All(char.IsAsciiDigit);
+        return NesCore.AutoStates.IsStateSuffix(s); // numbered slots and the auto states
     }
 }

@@ -6,7 +6,9 @@ BeamRacer reads the keyboard, Xbox-compatible (XInput) controllers, PlayStation 
 other HID gamepads on the desktop, and touch, Bluetooth / USB controllers, keyboards and mice on Android. Every binding
 can be changed. Hotkeys (save state, fast-forward and so on) are on their own page: [Hotkeys](hotkeys.md).
 
-The VIC-20 and the Commodore 64 have a keyboard of their own: see [Computer keyboards](#computer-keyboards).
+The VIC-20, the Commodore 64 and the MSX have a keyboard of their own: see [Computer keyboards](#computer-keyboards). On the MSX the
+pad is the joystick (A and B its two triggers); Select presses the space bar and Start the return key, and player 1's
+d-pad also works the cursor keys, which many MSX games read instead of the joystick.
 
 ## Desktop keyboard defaults
 
@@ -185,15 +187,17 @@ get it when they load. While a Power Pad is plugged in, the digit keys and Q-R /
 
 ## Computer keyboards
 
-The VIC-20 and the C64 (and later computers) have a keyboard. The keys the machine sees travel with the frame's input, so movies,
+The VIC-20, the C64, the MSX and the FM Towns have a keyboard (the FM Towns' is the JIS layout). The keys the machine sees travel with the frame's input, so movies,
 netplay, rewind and run-ahead carry them like the joystick.
 
 Desktop:
 
 - Without capture, PC keys that no pad or hotkey uses reach the machine by position (the key in the same place on the
-  Commodore keyboard).
+  machine's keyboard).
 - **Input > Keyboard capture** (or **Scroll Lock**) sends every key to the machine. The status bar shows **KEYBOARD** while it is
   on, and Scroll Lock gives the keys back. The Input Method Editor is turned off while capture is positional.
+- FM Towns: with **Emulation > FM Towns > Mouse in pad port 2** on, capture also takes the mouse: the pointer is hidden and
+  held in the picture, and its movement and buttons go to the Towns mouse.
 - **Input > Type characters (symbolic keyboard)**: while capturing, a typed character is typed with the machine's own keys
   (`"` is Shift+2 on a C64) instead of the key in the same place. Arrows, function keys and Return stay positional.
 - **Input > Paste text into the machine** (Ctrl+Shift+V) types the clipboard's text one key at a time, slowly enough for the
@@ -207,6 +211,8 @@ Android:
   it. Shift, Ctrl and the Commodore key stay down until the next key (sticky modifiers). A tap holds a key for at least three frames, so the machine's keyboard scan sees even a quick tap.
 - ☰ > **Keyboard & media**: **On-screen keyboard** (show / hide), **Keyboard opacity** (40%, 70%, 100%), **Paste text** (the
   clipboard), **Stop typing**.
+- FM Towns: with **Mouse in pad port 2** on (☰ > **FM Towns**), a finger dragged on the picture moves the Towns mouse and a
+  short tap clicks its left button; a USB or Bluetooth mouse over the picture moves it with both buttons.
 - A Bluetooth or USB keyboard types by key position. Keys that a gamepad also has stay with the pad when they come from a
   gamepad.
 

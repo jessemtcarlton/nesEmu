@@ -306,7 +306,7 @@ public partial class MainActivity
         _panelRefresh.Clear();
         _sections.Clear();
         bool loaded = _host.IsLoaded;
-        bool nes = !loaded || _host.NesActive; // NES-only settings and tools are left out while a Game Boy game runs
+        bool nes = ShowsFor(NesCore.Systems.SystemScope.Nes); // NES-only settings and tools are left out while another system's game runs
 
         Toggle("Pause while menu is open", () => _pauseInMenu, SetPauseInMenu, () => !_host.NetplayActive);
         Caption(() => _host.NetplayActive ? "Netplay: the game keeps running while the menu is open (pausing one side would stall the other player)." : "");
@@ -314,6 +314,7 @@ public partial class MainActivity
         // ---- Game
         Section("Game");
         Row(PanelButton("Open ROM…", Leave(OpenRomPicker)), PanelButton("Library…", Leave(OpenLibrary)));
+        Row(PanelButton("Close game", CloseGame, () => _host.IsLoaded)); // back to the library (MainActivity.AutoStates.cs)
         if (_tv) Row(PanelButton("Quit BeamRacer…", AskQuit)); // a TV has no recent-apps swipe; holding Back asks the same (MainActivity.Tv.cs)
         var pause = PanelButton("Pause", TogglePause, () => _host.IsLoaded, primary: true);
         _panelRefresh.Add(() => pause.Text = _host.UserPaused ? "Resume ▶" : "Pause");
@@ -334,8 +335,9 @@ public partial class MainActivity
         if (nes)
         {
             // Auto: the user's disksys.rom when one was chosen, else BeamRacer's own BIOS; applies from the next disk loaded
-            Choice("FDS BIOS", new[] { "Auto", "Built-in", "Original only" }, () => (int)NesCore.FdsBios.Choice, i =>
+            Choice("FDS BIOS", new[] { "Auto", "Built-in", "Original only", "Library" }, () => (int)NesCore.FdsBios.Choice, i =>
             {
+                if (!LibraryFirmwareOk(i == 3, "fds")) return;
                 NesCore.FdsBios.Choice = (NesCore.FdsBiosChoice)i;
                 Store.Edit()!.PutInt(PrefFdsBios, i)!.Apply();
             });
@@ -367,6 +369,7 @@ public partial class MainActivity
         Section("Save / load state");
         Caption(() => !_host.IsLoaded ? "Load a game first." : _host.NetplayActive ? "Save states are not available during netplay." : "");
         BuildStateSlots(); // slot picker with thumbnails (MainActivity.States.cs)
+        BuildAutoStateRows(); // auto states and their settings (MainActivity.AutoStates.cs)
 
         // ---- Input
         Section("Input");
@@ -413,6 +416,8 @@ public partial class MainActivity
         BuildGameBoyRows();
         BuildConsoleRows(); // Super NES and Game Boy Advance (MainActivity.Consoles.cs)
         BuildCommodoreRows(); // VIC-20 and C64 (MainActivity.Commodore.cs)
+        BuildMsxRows(); // MSX and MSX2 (MainActivity.Msx.cs)
+        BuildTownsRows(); // MainActivity.FmTowns.cs
 
         // ---- Console revision (chips of the emulated console; a change power-cycles the game)
         if (nes)
@@ -496,6 +501,7 @@ public partial class MainActivity
         Section("About");
         Row(PanelButton("Licences…", ShowLicences));
 
+        _skipRows = false;
         RefreshPanel();
         _panelList.Post(MarkSection);
     }
@@ -556,15 +562,42 @@ public partial class MainActivity
         var row = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
         for (int i = 0; i < views.Length; i++)
             row.AddView(views[i], new LinearLayout.LayoutParams(0, -1, 1f) { RightMargin = i < views.Length - 1 ? _mp4 : 0 });
-        _panelList.AddView(row, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp4 });
+        AddPanelView(row, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp4 });
         return row;
+    }
+
+    /// <summary>Adds a row to the panel, unless it belongs to a section of another system than the running one
+    /// (<see cref="SectionFor"/>).</summary>
+    void AddPanelView(View v, ViewGroup.LayoutParams? lp = null)
+    {
+        if (_skipRows) return;
+        if (lp == null) _panelList.AddView(v); else _panelList.AddView(v, lp);
+    }
+
+    /// <summary>The rows being built belong to another system than the running one: they are left out of the panel.</summary>
+    bool _skipRows;
+
+    /// <summary>Whether a system's settings show: with no game loaded every system's (to set them up in advance), while a game
+    /// runs only its own (NesCore.Systems.SystemScope).</summary>
+    bool ShowsFor(params NesCore.Systems.ConsoleSystem[] systems) =>
+        NesCore.Systems.SystemScope.Shows(systems, _host.IsLoaded ? _host.RunningSystem : null);
+
+    /// <summary>A section of one system's (or family's) settings: it and its rows are left out while another system's game
+    /// runs. A new system's rows start with this (docs/ARCHITECTURE.md, Front ends).</summary>
+    void SectionFor(string name, params NesCore.Systems.ConsoleSystem[] systems)
+    {
+        bool show = ShowsFor(systems);
+        _skipRows = false;
+        if (show) Section(name);
+        _skipRows = !show;
     }
 
     void Section(string name)
     {
+        _skipRows = false;
         var h = UiUtil.Header(this, name, 12);
         h.SetPadding(0, _mp8 * 3, 0, _mp4);
-        _panelList.AddView(h);
+        AddPanelView(h);
         // the tab: caps, Dim; the section in view gets the beam underline (state "selected") and Ink
         var nav = new TextView(this) { Text = name.ToUpperInvariant(), Typeface = UiUtil.Semi(this), TextSize = 13, Focusable = true, Clickable = true, LetterSpacing = 0.06f };
         nav.SetTextColor(UiUtil.Dim);
@@ -586,7 +619,7 @@ public partial class MainActivity
         t.Text = text;
         t.SetTextColor(UiUtil.Dim);
         t.SetPadding(0, _mp8 + _mp4, 0, 0);
-        _panelList.AddView(t);
+        AddPanelView(t);
     }
 
     void Caption(Func<string> text)
@@ -595,7 +628,7 @@ public partial class MainActivity
         t.SetTextColor(UiUtil.Dim);
         t.SetPadding(0, _mp4, 0, 0);
         _panelRefresh.Add(() => { var s = text(); t.Text = s; t.Visibility = s.Length == 0 ? ViewStates.Gone : ViewStates.Visible; });
-        _panelList.AddView(t);
+        AddPanelView(t);
     }
 
     /// <summary>Segmented buttons: all values visible, the current one highlighted. get() may return -1 (none matches).</summary>
@@ -610,7 +643,7 @@ public partial class MainActivity
             if (i % perRow == 0)
             {
                 row = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal, WeightSum = perRow };
-                _panelList.AddView(row, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp4 });
+                AddPanelView(row, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp4 });
             }
             int idx = i;
             var b = UiUtil.Btn(this, names[i]);
@@ -644,7 +677,7 @@ public partial class MainActivity
         sw.Click += (_, _) => { set(sw.Checked); RefreshPanel(); };
         _panelRefresh.Add(() => { bool v = get(); if (sw.Checked != v) sw.Checked = v; });
         BindEnabled(sw, enabled);
-        _panelList.AddView(sw, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp4 });
+        AddPanelView(sw, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp4 });
     }
 
     void Dropdown(string label, string[] names, Func<int> get, Action<int> set, Func<bool>? enabled = null)
@@ -662,7 +695,7 @@ public partial class MainActivity
         BindEnabled(sp, enabled);
         row.AddView(l, new LinearLayout.LayoutParams(0, -2, 1f));
         row.AddView(sp, new LinearLayout.LayoutParams(0, -2, 2f));
-        _panelList.AddView(row, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp8 });
+        AddPanelView(row, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp8 });
     }
 
     void Stepper(string label, Func<string> value, Action minus, Action plus)
@@ -678,6 +711,6 @@ public partial class MainActivity
         row.AddView(PanelButton("  −  ", minus), new LinearLayout.LayoutParams(-2, -2));
         row.AddView(v, new LinearLayout.LayoutParams((int)(80 * _md), -2));
         row.AddView(PanelButton("  +  ", plus), new LinearLayout.LayoutParams(-2, -2));
-        _panelList.AddView(row, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp8 });
+        AddPanelView(row, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp8 });
     }
 }

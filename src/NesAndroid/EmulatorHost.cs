@@ -112,6 +112,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     {
         _quit = true;
         _thread?.Join(2000);
+        SaveCloseState(); // quitting writes the "on close" auto state (EmulatorHost.Close.cs)
+        WaitAutoSave();
         if (StopVideo() is { } msg) VideoEnded?.Invoke(msg); // completes the file
         StopVsync();
         DisconnectNetplay();
@@ -172,12 +174,14 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     public void LoadRom(byte[] data, string displayName, byte[]? patch = null, string? patchName = null, string? ephemeralName = null, GbCore.GbModel? gbModel = null, string? identityName = null)
     {
         var system = NesCore.Systems.RomFiles.Detect(data, displayName);
+        if (DiscSource != null && NesCore.Systems.RomFiles.IsCdName(displayName)) system = DiscSystem(); // the disc says (EmulatorHost.FmTowns.cs)
         if (system != NesCore.Systems.ConsoleSystem.Nes) { LoadCartridgeGame(system, data, displayName, patch, patchName, ephemeralName, gbModel, identityName); return; } // EmulatorHost.System.cs
         Cartridge cart;
         lock (EmuLock) cart = Cartridge.Load(Nes, data, displayName, patch, patchName);
         NesCore.HdPacks.HdPack? hdPack = null;
         if (ephemeralName == null && identityName == null)
             cart = PrepareHdPack(cart, data, displayName, patch, out hdPack); // EmulatorHost.HdPack.cs (may apply the pack's patch)
+        LeavingGame(); // the "on close" auto state of the game being replaced (EmulatorHost.Close.cs)
         EndVideo("The game changed"); // a recording is of one game (EmulatorHost.Video.cs)
         DisconnectNetplay();
         lock (EmuLock)
@@ -263,10 +267,17 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     /// <summary>Loads a state; returns false if the slot is empty. Throws InvalidDataException if it does not match the ROM.</summary>
     public bool LoadState(int slot)
     {
+        if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
+        return LoadStateFile(StateFile(slot), slot);
+    }
+
+    /// <summary>Loads a state file of the running game: a slot, or an auto state (<paramref name="slot"/> -1, which Lua's state
+    /// callbacks are not told about). False when the file does not exist.</summary>
+    bool LoadStateFile(string f, int slot)
+    {
         lock (EmuLock)
         {
             if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
-            var f = StateFile(slot);
             if (!File.Exists(f)) return false;
             if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
             if (Hardcore) throw new InvalidOperationException("Loading save states is disabled in RetroAchievements hardcore mode");
@@ -282,7 +293,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             if (_hd != null) _hd.Capture.Valid = false; // the recording is of the frame before the load
             Achievements?.OnStateLoaded(); // softcore: hit counts restart on the loaded timeline
             ConvertFrame();
-            Lua.NotifyStateLoaded(slot);
+            if (slot >= 0) Lua.NotifyStateLoaded(slot);
             _redraw = true;
             return true;
         }
@@ -600,6 +611,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                         if (np != null) ApplyCoreInput(netIn); else ApplyHostInput();
                         frameDone = RunHostFrame(np != null, speed); // real frame + run-ahead (EmulatorHost.RunAhead.cs)
                         if (frameDone) { if (np == null) Movies.AfterFrame(_core); Lua.AfterFrame(); FramesRun++; AchievementsFrame(); NsfTick(); } // movie lag log (TAS), as on desktop
+                        if (frameDone && np == null) AutoSaveTick(); // periodic autosave (EmulatorHost.Close.cs)
                         if (np != null) np.EndFrame();
                         else if (frameDone && !Movies.Active && Nsf == null) RewindCapture();
                         FdsTick();

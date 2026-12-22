@@ -2,7 +2,7 @@ using NesCore.Media;
 
 /// <summary>mediatest's CD part: cue sheets of every track type the reader takes (one file and one file per track, INDEX 00 and
 /// PREGAP gaps, POSTGAP, MOTOROLA samples, names in another case), .iso in both sector sizes, the sectors and subchannel Q they
-/// give, the identity, and the cue sheets it refuses.</summary>
+/// give, the identity, CloneCD control files (.ccd + .img), and the cue sheets it refuses.</summary>
 static class MediaCdTest
 {
     static int _fail;
@@ -34,6 +34,7 @@ static class MediaCdTest
             PerTrack(dir);
             Isos(dir);
             MixedSizes(dir);
+            CloneCd(dir);
             Refusals(dir);
             Helpers();
             _fail += MediaChdTest.Run(dir);
@@ -137,6 +138,34 @@ static class MediaCdTest
         Check(a.Tracks.Count == 1 && a.LeadOut == 30 && r.LeadOut == 30, ".iso: one data track of 2048- or 2352-byte sectors");
         Check(a.ReadUser(17, b1) && r.ReadUser(17, b2) && b1.AsSpan().SequenceEqual(b2) && b1[0] == Pattern(17, 0), ".iso: both read the same user data");
         Check(a.Id == r.Id, ".iso: the identity does not depend on the sector size");
+    }
+
+    /// <summary>A CloneCD image: a mode 1 track, an audio track with an INDEX 0 gap in the image, a mode 2 track whose start is
+    /// only in its [Entry] (hex point and PLBA); the .sub file beside it is not needed. Read like the same disc as a cue sheet.</summary>
+    static void CloneCd(string dir)
+    {
+        var audio = new byte[(10 + 40) * 2352];
+        for (int i = 0; i < audio.Length; i++) audio[i] = (byte)(i * 5);
+        File.WriteAllBytes(Path.Combine(dir, "Clone (Japan).img"), [.. Sectors(0, 60, 2352, 16, true), .. audio, .. Sectors(110, 20, 2352, 24, true)]);
+        File.WriteAllBytes(Path.Combine(dir, "Clone (Japan).sub"), new byte[130 * 96]);
+        File.WriteAllText(Path.Combine(dir, "Clone (Japan).ccd"),
+            "[CloneCD]\r\nVersion=3\r\n[Disc]\r\nTocEntries=6\r\nSessions=1\r\n[Entry 0]\r\nSession=1\r\nPoint=0xa0\r\nControl=0x04\r\nPLBA=4350\r\n"
+            + "[Entry 3]\r\nSession=1\r\nPoint=0x01\r\nControl=0x04\r\nPLBA=0\r\n[Entry 4]\r\nSession=1\r\nPoint=0x02\r\nControl=0x02\r\nPLBA=70\r\n"
+            + "[Entry 5]\r\nSession=1\r\nPoint=0x03\r\nControl=0x04\r\nPLBA=110\r\n"
+            + "[TRACK 1]\r\nMODE=1\r\nINDEX 1=0\r\n[TRACK 2]\r\nMODE=0\r\nINDEX 0=60\r\nINDEX 1=70\r\n[TRACK 3]\r\nMODE=2\r\n");
+        Check(CdImage.IsCdName("Clone (Japan).ccd"), ".ccd: a CD image name");
+        using var cd = CdImage.Open(Path.Combine(dir, "Clone (Japan).ccd"));
+        var t = cd.Tracks;
+        Check(t.Count == 3 && t[0].Type == CdTrackType.Mode1 && t[1].Type == CdTrackType.Audio && t[2].Type == CdTrackType.Mode2,
+            ".ccd: three tracks, MODE 1 / 0 / 2");
+        Check(t[0].Start == 0 && t[1].Start == 70 && t[1].Pregap == 10 && t[2].Start == 110 && cd.LeadOut == 130,
+            $".ccd: INDEX 0 / INDEX 1 and an [Entry]'s PLBA place the tracks ({t[1].Start}, pregap {t[1].Pregap}, {t[2].Start}, lead-out {cd.LeadOut})");
+        Check(t[1].Control == 2, $".ccd: the [Entry]'s Control gives the copy flag ({t[1].Control})");
+        var buf = new byte[2352];
+        Check(cd.ReadUser(17, buf) && buf[0] == Pattern(17, 0) && cd.ReadUser(115, buf) && buf[0] == Pattern(115, 0), ".ccd: mode 1 and mode 2 user data");
+        Check(cd.ReadRaw(70, buf) && buf[0] == unchecked((byte)(10 * 2352 * 5)) && buf[1] == unchecked((byte)((10 * 2352 + 1) * 5)), ".ccd: CD-DA samples in place");
+        try { CloneCdSheet.Parse("[CloneCD]\nVersion=3\n", "x.img"); Check(false, ".ccd: one without tracks is refused"); }
+        catch (InvalidDataException) { Check(true, ".ccd: one without tracks is refused"); }
     }
 
     static void Refusals(string dir)

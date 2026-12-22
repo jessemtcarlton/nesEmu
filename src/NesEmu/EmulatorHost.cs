@@ -143,11 +143,19 @@ public sealed partial class EmulatorHost : IDisposable
     /// <summary>Loads a save state from slot 0-9. Throws FileNotFoundException if the slot is empty, InvalidDataException if it does not fit.</summary>
     public void LoadState(int slot)
     {
+        var path = StatePath(slot);
+        if (!_core.IsLoaded || path == null) throw new InvalidOperationException("No ROM loaded");
+        LoadStateFile(path, slot);
+    }
+
+    /// <summary>Loads a state file of the running game: a numbered slot, or an auto state (<paramref name="slot"/> -1, which
+    /// Lua's state callbacks are not told about).</summary>
+    void LoadStateFile(string path, int slot)
+    {
         lock (EmuLock)
         {
-            var path = StatePath(slot);
-            if (!_core.IsLoaded || path == null) throw new InvalidOperationException("No ROM loaded");
-            if (!File.Exists(path)) throw new FileNotFoundException("Slot " + slot + " is empty");
+            if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
+            if (!File.Exists(path)) throw new FileNotFoundException(slot >= 0 ? "Slot " + slot + " is empty" : "There is no auto state");
             if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
             if (Tas != null) throw new InvalidOperationException("Save states cannot be loaded in the TAS editor (use its branches)");
             if (HardcoreBlocks("Loading save states")) throw new InvalidOperationException("Loading save states is disabled in RetroAchievements hardcore mode");
@@ -161,7 +169,7 @@ public sealed partial class EmulatorHost : IDisposable
             ResetRewind();
             Achievements?.OnStateLoaded(); // softcore: hit counts restart on the loaded timeline
             lock (FrontLock) { HdValid = false; CopyCoreFrame(); }
-            Lua.NotifyStateLoaded(slot); // script callbacks (Mesen stateLoaded, BizHawk onloadstate, FCEUX registerload)
+            if (slot >= 0) Lua.NotifyStateLoaded(slot); // script callbacks (Mesen stateLoaded, BizHawk onloadstate, FCEUX registerload)
         }
         ClearAudio();
     }
@@ -187,6 +195,7 @@ public sealed partial class EmulatorHost : IDisposable
     /// <paramref name="ephemeralName"/>: a game from a netplay host that lives for the session only (no file is read or written for it).</summary>
     void InstallCartridge(Cartridge cart, NesCore.HdPacks.HdPack? hdPack, string? path, string? patchPath, string? ephemeralName)
     {
+        LeavingGame(); // the "on close" auto state of the game being replaced (EmulatorHost.Close.cs)
         EndVideo("The game changed"); // a recording is of one game (EmulatorHost.Video.cs)
         DisconnectNetplay();
         lock (EmuLock)
@@ -305,6 +314,7 @@ public sealed partial class EmulatorHost : IDisposable
                             AchievementsFrame(tas != null || Movies.Mode == MovieMode.Playing);
                             if (Nsf != null) { Nsf.Update(); if (Nsf.Stopped) Paused = true; } // NSF player: fade, end of track, auto-advance
                         }
+                        if (frameDone && np == null) AutoSaveTick(); // periodic autosave (EmulatorHost.Close.cs)
                         if (np != null) np.EndFrame();
                         else if (frameDone && !Movies.Active && tas == null && Nsf == null) RewindCapture();
                         if (frameDone) FdsTick();
@@ -412,6 +422,7 @@ public sealed partial class EmulatorHost : IDisposable
         // released once the loop has stopped using it: if it is still running (process exit is near), the buffers are left
         // to the OS rather than freed under the loop's feet.
         bool stopped = _thread == null || _thread.Join(5000);
+        SaveExitState(); // quitting writes the "on close" auto state (EmulatorHost.Close.cs); no notice: the window is going
         StopVideo(); // completes the file (EmulatorHost.Video.cs)
         Webcam.Dispose();
         StopPresentThread();

@@ -93,6 +93,13 @@ More in [What the app does](app.md).
 - **Disks are never written.** Writes go to a per-game overlay with the saves; Revert throws it away.
 - **Paste text.** The clipboard is typed on the emulated keyboard at a rate the firmware reads.
 
+## MSX / MSX2
+
+- **Runs without MSX ROMs.** The built-in BIOS starts cartridges, machine-code tapes and disk programs; the MSX2's SUB-ROM is built in too.
+- **Mapper detection learns from the game.** When the program's stores do not settle the MegaROM board, its first telling bank write does, and the state keeps the answer.
+- **Disks are never written.** Writes go to a per-game overlay with the saves.
+- **Movies, netplay, rewind and run-ahead with the keyboard.** Keys travel in the 32-byte input frame.
+
 ## Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx
 
 - **No BIOS needed.** The 7800 and the Lynx start without their boot ROMs, with no cartridge signature check and no encryption: homebrew and hacks that were never signed run.

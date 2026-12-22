@@ -62,6 +62,37 @@ save is up to date; do not rely on states to carry progress across updates.
 States are the same files on desktop and Android, so a state made in one app loads in the other when both are the same
 version.
 
+## Auto states
+
+Besides the ten slots, BeamRacer keeps automatic states of each game, in files of their own that never take a slot:
+
+- **Auto (on close)** (`<game>.ssauto`): written when the game is closed: **Close game**, opening another game, quitting the
+  app, and on Android also when the app leaves the screen (Android may end it in the background). Setting **Save a state
+  when the game closes**, on by default (desktop **File > Auto states**; Android ☰ > **Save / load state**).
+- **Autosave 1 to 3** (`<game>.ssauto1` ... `.ssauto3`): written every few minutes of running time (**Autosave every**:
+  Off, 1, 2, 5 (default) or 10 minutes; paused time does not count), the empty or oldest of the three each time.
+- **Resume when a game opens**: Ask (default: "Resume where you left off?"), Always (loads the "on close" state at once) or
+  Never.
+- Load them from **File > Auto states** (the "on close" one also with Shift+F7) or the auto state cards on Android, each
+  with its time and thumbnail.
+
+They are ordinary states: the same format, versioned the same way, with the same thumbnail, written through a temporary
+file that then replaces the old one, so a failed write keeps the previous state. None is written in RetroAchievements
+hardcore, as a netplay guest, while a movie plays, for NES music (NSF) or a game kept in memory only; Close game then says
+why ("No auto state: ...").
+
+## Close game
+
+Desktop **File > Close game** (Ctrl+W); Android ☰ > **Game** > **Close game**. In order, it:
+
+1. writes the "on close" auto state (when on) and waits for a periodic autosave still being written;
+2. ends a video recording, leaves a netplay session (telling the other side), ends the RetroAchievements game session;
+3. stops a movie recording or playback (a recording is saved), the TAS editor session (desktop) and Lua scripts, and clears the cheats
+   and RAM watches;
+4. writes the battery save, the Famicom Disk System disk, computer disk and tape changes and other non-volatile memory;
+5. releases the camera, tilt and keyboard capture, drops the rewind history and run-ahead state, and clears the picture;
+6. opens the library: on its Systems view when the library holds games of more than one system.
+
 ## Save sync folder
 
 Mirrors battery saves and states with a folder you choose, for example a Google Drive, OneDrive or Syncthing folder,

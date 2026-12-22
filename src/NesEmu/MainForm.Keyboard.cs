@@ -30,7 +30,8 @@ public sealed partial class MainForm
         _kbPaste.Click += (_, _) => PasteToMachine();
         _kbStop.Click += (_, _) => { Host.Keyboard.Typer.Cancel(); _statusLabel.Text = "Typing stopped"; };
         input.DropDownItems.Add(new ToolStripSeparator());
-        input.DropDownItems.AddRange(new ToolStripItem[] { _kbCapture, _kbSymbolic, _kbPaste, _kbStop });
+        // computers only: shown with no game loaded and while a system with a keyboard runs (MainForm.SystemMenus.cs)
+        foreach (var it in new ToolStripItem[] { _kbCapture, _kbSymbolic, _kbPaste, _kbStop }) input.DropDownItems.Add(ForSystemsWhere(it, r => r == null || Host.HasKeyboard));
         input.DropDownOpening += (_, _) =>
         {
             bool kb = Host.HasKeyboard;

@@ -79,6 +79,12 @@ public sealed class Settings
     public InputMapSettings? InputMap { get; set; }
     /// <summary>Rewind (hold the rewind hotkey, Backspace by default) enabled.</summary>
     public bool RewindEnabled { get; set; } = true;
+    /// <summary>Write an auto state ("Auto (on close)") when a game is closed, replaced or BeamRacer quits (NesCore.AutoStates).</summary>
+    public bool AutoStateOnClose { get; set; } = true;
+    /// <summary>Opening a game with an "on close" auto state: "ask", "always" (load it) or "never".</summary>
+    public string AutoResume { get; set; } = "ask";
+    /// <summary>Minutes between periodic autosaves (rotating, three per game); 0 = off.</summary>
+    public int AutoSaveMinutes { get; set; } = NesCore.AutoStates.DefaultIntervalMinutes;
     /// <summary>Draw more than 8 sprites per scanline (reduces flicker; flags/timing unchanged).</summary>
     public bool RemoveSpriteLimit { get; set; }
     /// <summary>Use Mesen-format HD packs (HdPacks/&lt;rom name&gt;/hires.txt or .zip next to the exe, in the settings folder or next to the ROM).</summary>
@@ -164,6 +170,17 @@ public sealed class Settings
     /// user's ROM sets (a zip or folder per machine, and the 1541's), the C64's SID (6581 / 8580), the VIC-20's memory (auto, none,
     /// 3k, 8k, 16k, 24k, 32k), the border (0 normal, 1 full, 2 none) and the C64's joystick port.</summary>
     public string CbmVideo { get; set; } = "auto";
+    /// <summary>MSX (Emulation &gt; MSX): the machine (auto / msx1 / msx2), region (auto / japan / europe / usa), video (auto / 60 /
+    /// 50), BIOS (auto / builtin / original), the user's ROM files (main, SUB-ROM, disk), the FM unit and a mouse in port 1.</summary>
+    public string MsxMachine { get; set; } = "auto";
+    public string MsxRegion { get; set; } = "auto";
+    public string MsxVideo { get; set; } = "auto";
+    public string MsxFirmware { get; set; } = "auto";
+    public string MsxMainRom { get; set; } = "";
+    public string MsxSubRom { get; set; } = "";
+    public string MsxDiskRom { get; set; } = "";
+    public bool MsxFm { get; set; } = true;
+    public bool MsxMouse { get; set; }
     public string CbmFirmware { get; set; } = "auto";
     public string CbmVic20Roms { get; set; } = "";
     public string CbmC64Roms { get; set; } = "";
@@ -172,6 +189,12 @@ public sealed class Settings
     public string Vic20Memory { get; set; } = "auto";
     public int CbmBorder { get; set; }
     public bool C64SwapJoysticks { get; set; }
+
+    /// <summary>FM Towns (Emulation &gt; FM Towns): firmware (auto / builtin / original), the user's ROM set (a folder or zip with
+    /// fmt_sys.rom, fmt_dos.rom, fmt_fnt.rom and optionally fmt_dic.rom) and the mouse in the second pad port.</summary>
+    public string TownsFirmware { get; set; } = "auto";
+    public string TownsRoms { get; set; } = "";
+    public bool TownsMouse { get; set; }
     /// <summary>Six-button pads on the Mega Drive (else three-button pads, for the few games that misread a six-button pad).</summary>
     public bool MdSixButton { get; set; } = true;
     /// <summary>The Mega Drive Model 1's output low-pass filter (a softer, console-like sound).</summary>

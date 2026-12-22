@@ -44,7 +44,7 @@ static partial class Program
             }
             if (!OpenAndRun(form, host, rom, 300)) { Check(false, "open " + rom); return 71; }
             Check(host.PluginActive && host.RunningSystem == glimmer.System, "the game runs on the plugin's core (" + ConsoleSystems.Name(host.RunningSystem) + ")");
-            Check(form.NesOnlyItemsAvailable == 0, $"NES-only menus hidden ({form.NesOnlyItemsAvailable} still shown)");
+            Check(SystemMenusScoped(form, host, out var scopeWhy), scopeWhy); // Program.CloseGame.cs: no other system's menus
             Check(host.Core.AudioChannels == 2 && Math.Abs(host.Core.FrameRate - 60) < 1e-9, "stereo, 60 fps");
             var px = form.GameView.CaptureRaw(out int w, out int h);
             PngWriter.Save(Path.Combine(outDir, "plugin-raw.png"), px, w, h);

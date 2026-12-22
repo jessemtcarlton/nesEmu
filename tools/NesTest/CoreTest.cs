@@ -50,8 +50,10 @@ static partial class CoreTest
         GameAndWatchCore(); // CoreTest.Gw.cs
         MegaDriveCore(); // CoreTest.Md.cs
         CommodoreCores(); // CoreTest.Cbm.cs
+        MsxCores(); // CoreTest.Msx.cs
         MarsCore(); // CoreTest.Mars.cs
         PcEngineCore(); // CoreTest.Pce.cs
+        TownsCore(); // CoreTest.FmTowns.cs (with FMTOWNS_ROMS)
         BiosSuite("all");
         StereoChecks();
         Console.WriteLine(_fail == 0 ? "coretest: all passed" : $"coretest: {_fail} FAILED");

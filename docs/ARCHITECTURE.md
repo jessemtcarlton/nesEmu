@@ -17,6 +17,7 @@ writing code are in [STYLE.md](STYLE.md).
 | `src/Sh2Core` | A self-contained Hitachi SH-2 (SH7604: `Sh2Core.Sh2` driven through `ISh2Bus`): the whole instruction set with delay slots and timing, exceptions and interrupts, and the on-chip modules (cache control with the data array as RAM, interrupt controller, division unit, DMA controller with external requests, free-running timer, watchdog, serial port linked to another SH-2). No dependencies besides `NesCore`'s `[NonState]`; for the 32X. Tested by `NesTest sh2test`. Clean room: `docs/cleanroom/32X.md`. | ~1.3k lines |
 | `src/PceCore` | The PC Engine / TurboGrafx-16 and SuperGrafx core (`PceCore.Pce`): the HuC6280 CPU as its own class (`HuC6280`: the 65C02 set, block transfers, MPR banking, T flag, both speeds) with the timer, interrupt controller and PSG, the HuC6270 VDC (`Vdc`), the HuC6260 VCE (`Vce`), the SuperGrafx's second VDC and HuC6202 mixer, HuCards (plain, Street Fighter II, Populous, bit-reversed and headered images), backup RAM, the joypad port (multitap, six-button pads, turbo) and `PceTestCard`, BeamRacer's own test program. A line-based scheduler: the CPU runs to the display's start, the line is drawn at its dot clock, the raster / vertical blanking events come at the display's end. References `NesCore` only. Clean room: `docs/cleanroom/PCENGINE.md`. | ~3k lines |
 | `src/CommodoreCore` | The Commodore VIC-20 and C64 (`CommodoreCore.Vic20`, `CommodoreCore.C64` on the shared `CbmMachine`): the VIC 6560 / 6561, VIC-II, SID, VIA 6522, CIA 6526, the 6510 port and PLA, cartridges, the datasette, the IEC bus with a virtual drive and a true 1541 (its own 6502, VIAs and GCR head), and BeamRacer's own KERNAL / BASIC V2 / character set (`CbmFirmware*`, `CbmFont`; the user's original ROMs run instead when chosen). References `NesCore` and `Mos6502Core`. Clean room: `docs/cleanroom/COMMODORE*.md`. | ~15k lines |
+| `src/MsxCore` | The MSX and MSX2 (`MsxCore.Msx`): slots and subslots, the PPI, the AY-3-8910, the V9938 (`V9938*`: all screen modes, sprite mode 2, the timed command engine; the MSX1 uses the Sega core's TMS9918A), the memory mapper, the RP5C01 clock, cartridge mappers with detection (`MsxCartridge`), Konami's SCC, the FM unit (the Sega core's YM2413), `.cas` tapes, a WD2793 disk interface with `.dsk` images, and BeamRacer's own BIOS / SUB-ROM / disk ROM / DOS (`MsxBios*`, `MsxDos`; no BASIC; the user's original ROMs run instead when chosen). References `NesCore`, `Z80Core` and `SmsCore`. Tested by `NesTest msxtest`. Clean room: `docs/cleanroom/MSX.md`. | ~6k lines |
 | `src/BeamRacer.Sdk` | The public contract for platform plugins (`IPlugin`, `IPlatform`, `IPlatformCore`, settings schema, input layout, controller drawing, frame painter). No dependencies, versioned by its assembly version. `NesCore` references it; plugins reference only it. See `docs/PLUGINS.md`. | ~1k lines |
 | `samples/SamplePlatform` | Glimmer, the sample plugin (built separately, not shipped): the worked example of `docs/PLUGINS.md`. | ~0.8k lines |
 | `tools/NesTest` | Headless test runner: one command per feature, test-ROM suites, baselines, fuzzer, tools (scoreboard, diff against Mesen). Links a few plain-C# front-end files (`Settings.cs`, `InputMap.cs`) to test them. | ~28k lines |
@@ -332,6 +333,41 @@ Both front ends are built around one `EmulatorHost` (partial class, one file per
 | `EmulatorHost.Movie.cs` | `EmulatorHost.Movie.cs` | movies + netplay glue |
 | `EmulatorHost.Battery/Cheats/Fds/HdPack/Nsf/Rewind/RunAhead/Tas/RamSearch/Achievements/Lua/Console/Display/Pacing.cs` | same names | one feature each |
 | `EmulatorHost.Video.cs` + `Video/MfVideoWriter.cs` (Media Foundation) | `EmulatorHost.Video.cs` + `VideoSink.cs` (MediaCodec) | video recording: the host hands each finished frame and its samples to `NesCore.Video.VideoRecorder`, which composes (`VideoComposer`), times (`VideoTiming`) and feeds an `IVideoSink` on its own thread |
+
+### Per-system menus (adding a system)
+
+Every system-specific menu item is tagged with the systems it belongs to; while a game is loaded only the running system's items
+show (and are enabled), with no game loaded all of them show, so settings can be made in advance. The families are named once,
+in `NesCore/Systems/SystemScope.cs` (`SystemScope.MegaDrive` = Mega Drive, 32X and Sega CD; `GameBoy` = GB and GBC;
+`Commodore` = VIC-20 and C64; ...), and `SystemScope.Shows(systems, running)` is the rule both apps use.
+
+- Desktop (`MainForm.SystemMenus.cs`): wrap the item where it is built: `emu.DropDownItems.Add(ForSystems(new ToolStripMenuItem("&MSX"), ConsoleSystem.Msx))` (the MSX branch's id),
+  `ForSystems(item, SystemScope.Commodore)` for a family, `ForPlatform(item, "atari.8bit")` for a plugin platform's id,
+  `ForSystemsWhere(item, running => ...)` for any other rule (`null` = no game loaded), `NesOnly(item)` for the NES's own items.
+  `ApplySystemScope()` runs on every system change (`UpdateSystemUi`). The selftest checks in every system pass that no other
+  system's item is visible or enabled and none of its own is hidden (`Program.CloseGame.cs`, `SystemMenusScoped`): a new system's
+  pass gets the check by calling `SystemMenusScoped(form, host, out var why)`.
+- Android (`MainActivity.Menu.cs`): start the system's section with `SectionFor("MSX", SystemScope.X)` instead of `Section(...)`;
+  its rows are left out while another system's game runs. `ShowsFor(...)` answers the same question for a single row.
+
+### Close game and auto states
+
+`EmulatorHost.Close.cs` (both apps) ends a game in a fixed order: the "on close" auto state (`NesCore.AutoStates`), the video
+recording, netplay (the session's leave message), RetroAchievements (`UnloadGame`), then under the lock the movie, TAS session,
+Lua, cheats and watches, the battery / disk / NVRAM writes, camera, tilt and keyboard capture, rewind and run-ahead buffers, and
+the idle NES screen. The periodic autosave (`AutoSaveClock`) is serialised on the emulation thread and written by a task;
+`LeavingGame()` writes the "on close" state whenever another game replaces the running one (not for a power-cycle reload,
+`_reinserting`). A new core needs nothing extra if its battery and media writes go through `SaveBattery`.
+
+### Library firmware
+
+`NesCore/Firmware`: `FirmwareCatalog` declares each platform's firmware roles (one file, several forming a set, variants by
+region or model) with the known images' sizes and hashes; `FirmwareIndex` is what the library scan found (kept as
+`firmware.json`), and `Pick` / `ReadPick` choose a role's image by the game's region or model, refusing a non-separate role of an
+incomplete set (`FirmwareCoupling.Set`). Each core's BIOS locator (`GbaBiosFile`, `McdBiosFile`, `MarsBiosFile`, `PmBios`,
+`SnesAddOnBios`, `FdsBios`, `PluginBios`) has a `Library` mode and falls back to the library in Auto. A new platform adds its
+roles and hashes to the catalog (the Atari 8-bit, MSX and FM Towns entries are there already) and a `FindLibrary` to its locator.
+`FirmwareReport` makes the library's "BIOS / firmware" section and the Systems tiles' line for both apps.
 
 ### Drift between the two hosts
 

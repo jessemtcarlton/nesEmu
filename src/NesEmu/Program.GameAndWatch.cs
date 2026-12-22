@@ -27,7 +27,7 @@ static partial class Program
             Check(RomFiles.Detect(rom) == ConsoleSystem.GameAndWatch, "the .bin is recognised as a Game & Watch program by its layout");
             if (!OpenAndRun(form, host, rom, 120)) { Check(false, "open " + rom); return 69; }
             Check(host.GwActive && host.RunningSystem == ConsoleSystem.GameAndWatch, "the program runs on the Game & Watch (" + host.RunningSystem + ")");
-            Check(form.NesOnlyItemsAvailable == 0, $"NES-only menus hidden ({form.NesOnlyItemsAvailable} still shown)");
+            Check(SystemMenusScoped(form, host, out var scopeWhy), scopeWhy); // Program.CloseGame.cs: no other system's menus
             Check(Math.Abs(host.Gw.FrameRate - 64) < 1e-9 && host.Gw.Chip == GwChip.Sm510, $"frame rate {host.Gw.FrameRate:0.000} on the SM510");
             var px = form.GameView.CaptureRaw(out int w, out int h);
             PngWriter.Save(Path.Combine(outDir, "gw-raw.png"), px, w, h);

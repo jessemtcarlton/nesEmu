@@ -4,8 +4,9 @@ using System.Text;
 namespace NesCore.Media;
 
 /// <summary>
-/// A read-only CD image: a cue sheet with its track files (.cue + .bin, one file or one per track), a plain .iso (one mode 1
-/// track of 2048- or 2352-byte sectors), or a CHD (chdman's compressed format, <see cref="ChdFile"/>; CdImage.Chd.cs). The sectors stay in their files and are read when the drive reaches them; the image
+/// A read-only CD image: a cue sheet with its track files (.cue + .bin, one file or one per track), a CloneCD control file with
+/// its image (.ccd + .img, <see cref="CloneCdSheet"/>), a plain .iso (one mode 1 track of 2048- or 2352-byte sectors), or a CHD
+/// (chdman's compressed format, <see cref="ChdFile"/>; CdImage.Chd.cs). The sectors stay in their files and are read when the drive reaches them; the image
 /// holds the table of contents, the open files and a few recently read sectors. Reads give the 2352-byte sector as the drive's
 /// decoder sees it (sync, header and data; a 2048-byte image's sectors get their sync and header made up, without EDC / ECC),
 /// the 2048-byte user data of a data sector, the subchannel Q of any position and the 16-bit samples of a CD-DA sector.
@@ -50,14 +51,14 @@ public sealed partial class CdImage : IDisposable
     public IReadOnlyList<string> Files => _fileNames;
 
     /// <summary>The extensions of CD images this reader opens.</summary>
-    public static readonly string[] Extensions = [".cue", ".iso", ".chd"];
+    public static readonly string[] Extensions = [".cue", ".ccd", ".iso", ".chd"];
 
     /// <summary>True when <paramref name="fileName"/> names an image this reader opens.</summary>
     public static bool IsCdName(string fileName) =>
         fileName != null && Extensions.Contains(Path.GetExtension(fileName).ToLowerInvariant());
 
     /// <summary>
-    /// Opens a .cue, .iso or .chd file. <paramref name="resolve"/> opens a file the cue sheet names (by its name as written; seekable, read
+    /// Opens a .cue, .ccd, .iso or .chd file. <paramref name="resolve"/> opens a file the cue sheet names (by its name as written; seekable, read
     /// only); without it the files are opened next to the cue sheet. Throws <see cref="InvalidDataException"/> with a message for the
     /// user when the image cannot be used (a missing track file, an unknown track type, a file too short for its tracks).
     /// </summary>
@@ -83,7 +84,10 @@ public sealed partial class CdImage : IDisposable
             using var rd = new StreamReader(s, Encoding.Latin1);
             text = rd.ReadToEnd();
         }
-        return FromCue(Path.GetFileName(path), CueSheet.Parse(text), resolve);
+        string sheetName = Path.GetFileName(path);
+        var sheet = Path.GetExtension(path).Equals(".ccd", StringComparison.OrdinalIgnoreCase)
+            ? CloneCdSheet.Parse(text, CloneCdSheet.ImageName(sheetName)) : CueSheet.Parse(text);
+        return FromCue(sheetName, sheet, resolve);
     }
 
     static Stream OpenBeside(string dir, string name)
