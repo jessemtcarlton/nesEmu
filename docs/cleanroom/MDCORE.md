@@ -43,6 +43,11 @@ The Z80 (`src/Z80Core`) and the SN76489 (`SmsCore.SmsPsg`) are the Master System
   SCL. A hardware survey (no code); the table in `MdCartridge.cs` is typed from it.
 - **Yamaha YM2608 (OPNA) application manual**, the YM2612 sections of the Sega manual and **Nemesis' YM2612 hardware test
   posts** (SpritesMind forum; public measurements): see "YM2612" below.
+- **raddad772's "genesis vdp" notes, part 3** and **Fabien Sanglard's article on Another World's Genesis port** (its DMA
+  table in bytes per frame): VRAM is accessed a byte at a time, so a word for VRAM takes two of the access slots during the
+  picture (CPU writes through the FIFO and 68000-to-VRAM DMA alike), a word for CRAM or VSRAM one; MacDonald's per-line DMA
+  figures count bytes. Settled by Paperboy: its menu polls the pad every tenth frame, and with one slot per VRAM word its loop
+  ran one to two frames fast and missed Start (`NesTest mdtest`, "FIFO during the picture").
 - **RetroAchievements** (docs.retroachievements.org and the rcheevos console tables): Mega Drive console id 1, the hash (MD5
   of the de-interleaved ROM), the memory map (68000 RAM at 0, 64 KB, byte-swapped to little-endian words; cartridge save RAM
   at 10000h).

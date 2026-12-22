@@ -263,7 +263,7 @@ public sealed partial class MdVdp
     {
         RunDma(now);
         _pending = false;
-        long resume = FifoPush(now);
+        long resume = FifoPush(now, (_code & 0x0F) == 0x1 ? 2 : 1);
         Store(_code, _addr, w);
         _addr = (_addr + AutoIncrement) & 0xFFFF;
         if (_fillArmed)
@@ -341,18 +341,19 @@ public sealed partial class MdVdp
 
     // ---------------------------------------------------------------- FIFO
 
-    /// <summary>Master clocks between the CPU's access slots during the picture: 18 slots a line in H40, 16 in H32.</summary>
+    /// <summary>Master clocks between the CPU's access slots during the picture: 18 slots a line in H40, 16 in H32. A word for
+    /// VRAM takes two of them (VRAM is written a byte at a time), a word for CRAM or VSRAM one.</summary>
     int SlotClocks => H40 ? LineClocks / 18 : LineClocks / 16;
 
     bool SlotsLimited(long now) => DisplayOn && !InVblank && Line < PictureLines && now - LineStart >= 0;
 
-    long FifoPush(long now)
+    long FifoPush(long now, int slots)
     {
         long last = _fifo[(_fifoNext + 3) & 3];
         long oldest = _fifo[_fifoNext];
         // a fifth write waits until the oldest entry has gone to memory
         long resume = Math.Max(now, oldest);
-        long done = SlotsLimited(now) ? Math.Max(resume, last) + SlotClocks : resume;
+        long done = SlotsLimited(now) ? Math.Max(resume, last) + SlotClocks * slots : resume;
         _fifo[_fifoNext] = done;
         _fifoNext = (_fifoNext + 1) & 3;
         return resume;
@@ -384,14 +385,19 @@ public sealed partial class MdVdp
         _code &= 0x1F;
     }
 
-    /// <summary>Units the DMA moves per line: words from the 68000, bytes of a fill, bytes of a copy (half the rate), during
-    /// the picture and during the blank (MacDonald's DMA bandwidth table).</summary>
+    /// <summary>Access slots a line for the DMA, during the picture and during the blank (MacDonald's DMA bandwidth table, in
+    /// bytes): a fill writes a byte per slot, a copy a byte per two; a transfer from the 68000 takes a slot per word for CRAM and
+    /// VSRAM and two per word for VRAM (written a byte at a time; see <see cref="DmaCost"/>).</summary>
     int DmaPerLine(bool blank) => _dmaMode switch
     {
         1 => H40 ? (blank ? 205 : 18) : (blank ? 167 : 16),
         2 => H40 ? (blank ? 204 : 17) : (blank ? 166 : 15),
         _ => H40 ? (blank ? 102 : 9) : (blank ? 83 : 8),
     };
+
+    /// <summary>Master clocks per unit the DMA moves: a 68000 transfer to VRAM moves a word in two byte slots (205 bytes a line
+    /// in the H40 blank is 102 words: the "bytes per frame" of the public bandwidth tables), to CRAM / VSRAM a word per slot.</summary>
+    long DmaCost(bool blank) => _dmaMode == 1 && (_dmaCode & 0x0F) == 0x1 ? 2L * LineClocks / DmaPerLine(blank) : LineClocks / DmaPerLine(blank);
 
     /// <summary>Runs the DMA up to master clock <paramref name="until"/> (it never passes the current line's end; <see cref="Md"/>
     /// calls again for the next line). Returns true when no DMA is left.</summary>
@@ -401,8 +407,7 @@ public sealed partial class MdVdp
         long lineEnd = LineStart + LineClocks;
         if (until > lineEnd) until = lineEnd;
         if (_dmaAt < LineStart) _dmaAt = LineStart;
-        bool blank = !DisplayOn || InVblank;
-        long cost = LineClocks / DmaPerLine(blank);
+        long cost = DmaCost(!DisplayOn || InVblank);
         int len = DmaLength;
         while (_dmaAt + cost <= until && len > 0)
         {
