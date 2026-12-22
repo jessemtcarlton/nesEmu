@@ -15,6 +15,8 @@ public enum FdsBiosChoice
     BuiltIn,
     /// <summary>Only the user's disksys.rom; disk games do not start without it.</summary>
     Original,
+    /// <summary>Only the copy found in the library folders (<see cref="Firmware.FirmwareIndex"/>).</summary>
+    Library,
 }
 
 /// <summary>
@@ -73,12 +75,20 @@ public static class FdsBios
     public static byte[]? Find(string? romPath) => Choice switch
     {
         FdsBiosChoice.BuiltIn => BuiltIn,
-        FdsBiosChoice.Original => FindOriginal(romPath),
+        FdsBiosChoice.Original => FindFile(romPath),
+        FdsBiosChoice.Library => FindLibrary(),
         _ => FindOriginal(romPath) ?? BuiltIn,
     };
 
-    /// <summary>Finds the user's BIOS: Override, env NES_FDS_BIOS, then SearchDirs, the exe dir and the ROM's dir. Null if none.</summary>
-    public static byte[]? FindOriginal(string? romPath)
+    /// <summary>The user's BIOS: a file (<see cref="FindFile"/>), else the library's copy. Null if none.</summary>
+    public static byte[]? FindOriginal(string? romPath) => FindFile(romPath) ?? FindLibrary();
+
+    /// <summary>The original found in the library folders (NesCore.Firmware.FirmwareIndex), or null.</summary>
+    public static byte[]? FindLibrary() =>
+        Firmware.FirmwareIndex.Current.ReadPick("fds", "bios") is { } b ? Extract(b) : null;
+
+    /// <summary>Finds the user's BIOS file: Override, env NES_FDS_BIOS, then SearchDirs, the exe dir and the ROM's dir. Null if none.</summary>
+    public static byte[]? FindFile(string? romPath)
     {
         if (Override != null) return Override;
         var env = Environment.GetEnvironmentVariable("NES_FDS_BIOS");

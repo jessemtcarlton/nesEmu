@@ -28,7 +28,7 @@ static partial class Program
         Pump(150);
         Check(host.GbActive && host.RunningSystem == ConsoleSystem.GameBoy, "the game runs on the Game Boy (" + host.RunningSystem + ")");
         Check(!host.Nes.IsLoaded, "the NES was left empty");
-        Check(form.NesOnlyItemsAvailable == 0, $"NES-only menus hidden ({form.NesOnlyItemsAvailable} still shown)");
+        Check(SystemMenusScoped(form, host, out var scopeWhy), scopeWhy); // Program.CloseGame.cs: no other system's menus
         Check(!form.OpenViewers.Any(v => v is not Viewers.RamSearchForm), "NES viewers closed");
 
         var px = form.GameView.CaptureRaw(out int w, out int h);

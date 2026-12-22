@@ -166,12 +166,15 @@ public sealed unsafe partial class EmulatorHost
     }
 
     /// <summary>The boot ROM to run for a Game Boy cartridge (by the model it will run on): the user's original if one is set,
-    /// else BeamRacer's own with <see cref="GbBootIntro"/>, else null (start the game directly).</summary>
+    /// else, with <see cref="GbBootIntro"/>, a verified original found in the library folders (the model's own first) or
+    /// BeamRacer's own, else null (start the game directly).</summary>
     byte[]? GbBootRomFor(GbModel model, bool cartSupportsCgb)
     {
         bool cgb = model == GbModel.Cgb || (model == GbModel.Auto && cartSupportsCgb);
         var path = cgb ? GbBootRomCgb : GbBootRomDmg;
-        if (string.IsNullOrEmpty(path) || !File.Exists(path)) return GbBootIntro ? GbBootRoms.For(model, cartSupportsCgb) : null;
+        if (string.IsNullOrEmpty(path) || !File.Exists(path))
+            return GbBootIntro ? NesCore.Firmware.FirmwareIndex.Current.ReadVerified("gb", cgb ? "cgb" : "dmg", cgb ? ["CGB", "AGB", "CGB0"] : ["DMG", "DMG0", "SGB", "SGB2"])
+                ?? GbBootRoms.For(model, cartSupportsCgb) : null;
         var data = File.ReadAllBytes(path);
         return data.Length == (cgb ? 0x900 : 0x100) ? data : null; // the settings screen checks the size when it is picked
     }
@@ -308,6 +311,7 @@ public sealed unsafe partial class EmulatorHost
                 break;
             }
         }
+        LeavingGame(); // EmulatorHost.Close.cs
         EndVideo("The game changed");
         DisconnectNetplay();
         lock (EmuLock)

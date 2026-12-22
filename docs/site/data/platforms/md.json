@@ -27,7 +27,7 @@
   "firmware": {
     "summary": "None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional",
     "builtIn": "The Mega Drive reports version 0 (no TMSS), so no licence screen and no BIOS. The 32X runs BeamRacer's own three boot ROMs (src/MdCore/MarsBoot/*.s), with no security check. The Sega CD runs BeamRacer's high-level BIOS (src/MdCore/MegaCd.Hle.cs): its own boot screen, the IP / SP boot of the disc, the sub CPU's BIOS calls (CD drive, CD-DA, decoder, subcode, backup RAM in its own layout); no CD player or backup RAM manager.",
-    "original": "32X: Sega's 32X_G/M/S_BIOS.BIN optional (Auto / Built-in / Original); their identity travels with states and netplay. Sega CD: bios_CD_U/E/J.bin (one per region) optional, likewise."
+    "original": "32X: Sega's 32X_G/M/S_BIOS.BIN optional (Auto / Built-in / Original / From library, the three only as a complete set); their identity travels with states and netplay. Sega CD: bios_CD_U/E/J.bin (one per region) optional, likewise; from the library the disc's region is picked first."
   },
   "tests": [
     { "suite": "SingleStepTests 68000", "command": "NesTest m68ktest", "result": "1,000,057 / 1,000,060 (3 allowed exceptions)", "passed": 1000057, "total": 1000060, "source": "commit b4af4b7, docs/cleanroom/MDCORE.md" },

@@ -29,8 +29,14 @@ public static class PmBios
         return data.Length == Size ? data : null;
     }
 
-    /// <summary>The user's BIOS, or null when none is found.</summary>
-    public static byte[]? Find(string? romPath)
+    /// <summary>The user's BIOS: a file (<see cref="FindFile"/>), else the library's copy; null when none is found.</summary>
+    public static byte[]? Find(string? romPath) => FindFile(romPath) ?? FindLibrary();
+
+    /// <summary>The original found in the library folders (NesCore.Firmware.FirmwareIndex), or null.</summary>
+    public static byte[]? FindLibrary() => NesCore.Firmware.FirmwareIndex.Current.ReadPick("pm", "bios") is { } b ? Check(b) : null;
+
+    /// <summary>The user's BIOS file, or null when none is found.</summary>
+    public static byte[]? FindFile(string? romPath)
     {
         if (Override is { } over) return Check(over);
         var dirs = new List<string>(SearchDirs) { AppContext.BaseDirectory };
@@ -55,7 +61,8 @@ public static class PmBios
     public static byte[]? ForGame(string? romPath) => Mode switch
     {
         PmBiosMode.BuiltIn => null,
-        PmBiosMode.Original => Find(romPath) ?? throw new PmBiosMissingException(
+        PmBiosMode.Library => FindLibrary() ?? throw new PmBiosMissingException("No Pokémon Mini BIOS was found in the library folders"),
+        PmBiosMode.Original => FindFile(romPath) ?? throw new PmBiosMissingException(
             "No original Pokémon Mini BIOS (bios.min) was found (set one in the Pokémon Mini menu, or put it next to the game)"),
         _ => Find(romPath),
     };

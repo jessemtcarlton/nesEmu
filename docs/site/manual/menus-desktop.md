@@ -4,8 +4,9 @@
 
 Every item of the desktop app's menu bar, in order, as built by `MainForm.BuildMenu` and its partial files
 (`src/NesEmu/MainForm*.cs`, `BatteryMenu.cs`, `PaletteUi.cs`). Captions are quoted as the code has them, without the `&`
-access-key markers. Shortcuts shown in the menus follow your bindings; the defaults are given here. "NES only" items hide
-while another system runs (see [Items that hide per system](#items-that-hide-per-system)).
+access-key markers. Shortcuts shown in the menus follow your bindings; the defaults are given here. Each system's items
+(the Game Boy menu, "NES only" items, ...) hide while another system's game runs and all show with no game loaded (see
+[Items that hide per system](#items-that-hide-per-system)).
 
 The menu bar: **File, Emulation, Disk** (NES only), **View, Input, Tools, Netplay, Debug** (NES only), **Help**.
 
@@ -19,8 +20,10 @@ In fullscreen the menu bar is hidden until the mouse touches the top edge of the
 | Patch | | submenu, below |
 | Library... | Ctrl+Shift+O | the Library window ([The library](library.md)) |
 | Recent ROMs | | the last games, `1` to `9` numbered; "(missing)" for files that are gone; **Clear list** at the end. Greyed out when empty |
+| Close game | Ctrl+W | close the running game and go back to the library, on its Systems view when the library holds more than one system ([Close game](saves-and-states.md#close-game)). Greyed out with no game |
 | Save State | F5 | save to the current slot |
 | Load State | F7 | load from the current slot |
+| Auto states | | submenu, below |
 | State Slot | | Slot 0 ... Slot 9, each with its thumbnail and the time it was saved ("(empty)" otherwise); shortcuts 0 ... 9 |
 | Battery Save | | submenu, below |
 | Movie | | submenu, below |
@@ -44,6 +47,18 @@ The items depend on whether a game is running:
 | Remove patch (<patch name>) | the game runs with a patch |
 | Remembered patches of this ROM: (label), then one item per remembered patch | the ROM has patched games; "(patch missing)" if a file is gone |
 | Tip: drop a patch file on the window to apply it (label) | always |
+
+### File > Auto states
+
+[Auto states](saves-and-states.md#auto-states) are kept apart from the ten slots.
+
+| Item | What it does |
+|---|---|
+| Load Auto (on close) - <time> | load the state written when the game was last closed (Shift+F7) |
+| Load Autosave 1 ... 3 - <time> | load a periodic autosave; newest first. "(no auto states for this game yet)" or "(no game loaded)" otherwise |
+| Save a state when the game closes | check item, on by default: Close game, opening another game and quitting write "Auto (on close)" |
+| Resume when a game opens | Ask (default), Always, Never: what happens when a game with an "on close" state is opened |
+| Autosave every | Off, 1 minute, 2 minutes, 5 minutes (default), 10 minutes: running time between periodic autosaves |
 
 ### File > Battery Save
 
@@ -92,7 +107,7 @@ file**, **Quality: Good**, **Quality: High**, **Quality: Best**, and **Record so
 | Rewind (hold Backspace) | | check item: rewind on or off. The caption names the bound key, or "(hotkey not bound)" |
 | Sound | | Stereo, Mono (one speaker) |
 | Console revision | | NES only; submenu, below |
-| Vs. System DIP switches... | | greyed out unless a Vs. System game runs |
+| Vs. System DIP switches... | | NES only; greyed out unless a Vs. System game runs |
 | Game Boy | | submenu, below |
 | Super NES | | Auto (the cartridge's region), NTSC (60 Hz), PAL (50 Hz) |
 | Game Boy Advance | | BIOS submenu, below |
@@ -104,6 +119,9 @@ file**, **Quality: Good**, **Quality: High**, **Quality: Best**, and **Record so
 | 32X | | BIOS submenu, below |
 | Sega CD | | BIOS and RAM cartridge submenus, below |
 | Platforms | | shown only when a plugin platform is loaded, below |
+
+Each system's submenu shows only while that system's game runs (the Mega Drive's also for the 32X and Sega CD), and all of
+them with no game loaded ([Items that hide per system](#items-that-hide-per-system)).
 
 ### Emulation > Speed
 
@@ -149,10 +167,13 @@ A change power-cycles the game. A chip that exists in one region only also sets 
 
 See [Controls](controls.md#tilt-and-camera) and [Firmware](firmware.md).
 
+Every BIOS menu's **From library** item is greyed out, with a tooltip saying why, while the library holds no usable copy
+([BIOS files in the library](firmware.md#bios-files-in-the-library)).
+
 ### Emulation > Game Boy Advance > BIOS
 
 **Automatic (gba_bios.bin if found, else built-in)**, **Built-in (BeamRacer's own)**, **Original gba_bios.bin only**,
-then **Set gba_bios.bin...**. A change restarts a running GBA game.
+**From library (the copy found in the library folders)**, then **Set gba_bios.bin...**. A change restarts a running GBA game.
 
 ### Emulation > Master System / Game Gear
 
@@ -198,13 +219,13 @@ Each change power-cycles a running game. The SuperGrafx uses these settings too.
 
 ### Emulation > 32X > BIOS
 
-**Automatic (the original files if found, else built-in)**, **Built-in (BeamRacer's own)**, **Original files only**, then
-**Set the 32X BIOS files...** (select all three files). A change restarts a running 32X game.
+**Automatic (the original files if found, else built-in)**, **Built-in (BeamRacer's own)**, **Original files only**,
+**From library (all three files found in the library folders)**, then **Set the 32X BIOS files...** (select all three files). A change restarts a running 32X game.
 
 ### Emulation > Sega CD
 
 - **BIOS**: **Automatic (the original for the disc's region if found, else built-in)**, **Built-in (BeamRacer's own)**,
-  **Original files only**, then **Set the USA (Sega CD) BIOS...**, **Set the Europe (Mega-CD) BIOS...**, **Set the Japan
+  **Original files only**, **From library (the disc's region first)**, then **Set the USA (Sega CD) BIOS...**, **Set the Europe (Mega-CD) BIOS...**, **Set the Japan
   (Mega-CD) BIOS...** (a 128 KB file, copied into the data folder as `bios_CD_U.bin`, `bios_CD_E.bin` or `bios_CD_J.bin`).
 - **RAM cartridge**: **None**, **8 KB**, **32 KB**, **128 KB**, **512 KB**: the backup RAM cartridge in the cartridge slot.
   Its contents are saved with the console's own 8 KB backup RAM in the game's save file.
@@ -226,8 +247,9 @@ Every item except the joystick port power-cycles a running game.
 
 ### Emulation > Platforms
 
-Hidden when no plugin platform is loaded. One **<platform> settings...** item per plugin platform (a settings window
-built from the plugin's settings), then the commands of the running plugin platform, with their shortcuts (plugin
+Hidden when no plugin platform is loaded, and while another system's game runs. One **<platform> settings...** item per
+plugin platform (a settings window built from the plugin's settings; while a plugin platform's game runs, its own only),
+then the commands of the running plugin platform, with their shortcuts (plugin
 shortcuts always need Ctrl, Alt or Shift).
 
 ## Media (computers, Sega CD)
@@ -249,7 +271,7 @@ Rebuilt each time it opens:
 | Eject disk | | checked while no disk is in the drive |
 | Insert disk 1 side A, Insert disk 1 side B, ... | | one item per side of the loaded disk image |
 | Switch side / next disk | F9 | |
-| FDS BIOS | | Automatic (disksys.rom if found, else built-in), Built-in (BeamRacer's own), Original disksys.rom only, then Set disksys.rom... |
+| FDS BIOS | | Automatic (disksys.rom if found, else built-in), Built-in (BeamRacer's own), Original disksys.rom only, From library (the copy found in the library folders), then Set disksys.rom... |
 
 The FDS BIOS choice applies from the next disk game loaded.
 
@@ -331,8 +353,8 @@ status line ("No HD pack active" or "Active: <name> (<n>x, last frame <ms> ms)")
 | Auto-select devices from ROM | NES only; on by default |
 | Turbo rate (player 1: turbo A = S; turbo B = A) | 30, 20, 15, 10 presses / second (default 15). The caption names player 1's turbo bindings |
 | Autofire / autohold (TAS) | Autohold (held every frame) and Autofire (pressed every other frame), each with Player 1 ... (A, B, Select, Start, Up, Down, Left, Right); Autofire on odd frames (instead of even); Clear all |
-| Microphone: hold M (Famicom player 2 mic) | label naming the microphone key |
-| Keyboard capture | computers: every PC key goes to the emulated keyboard ([Computer keyboards](controls.md#computer-keyboards)) |
+| Microphone: hold M (Famicom player 2 mic) | NES only: label naming the microphone key |
+| Keyboard capture | computers (shown with no game and while a system with a keyboard runs): every PC key goes to the emulated keyboard ([Computer keyboards](controls.md#computer-keyboards)) |
 | Type characters (symbolic keyboard) | computers: while capturing, typed characters are typed with the machine's own keys |
 | Paste text into the machine | computers: types the clipboard's text |
 | Stop typing | cancels a paste |
@@ -400,9 +422,32 @@ See [Netplay](netplay.md).
 
 ## Items that hide per system
 
-While a game of a system other than the NES runs, these are hidden and disabled (`NesOnly` in the code), and NES-only
-windows (memory, pattern, nametable, status and audio viewers, the debugger, the code/data logger, the Lua window, the TAS
-editor) are closed. The RAM Search window stays open.
+While a game is loaded, only the running system's items show; the other systems' are hidden and disabled. With no game
+loaded (at start, or after **Close game**) every system's items show, so you can set them up before opening a game. Each
+item is tagged with the systems it belongs to (`ForSystems` in the code); a family counts as one.
+
+| Item | Shown for |
+|---|---|
+| Emulation > Game Boy | Game Boy, Game Boy Color |
+| Emulation > Super NES | Super NES (also Sufami Turbo and Satellaview games, which run on it) |
+| Emulation > Game Boy Advance | Game Boy Advance |
+| Emulation > Master System / Game Gear | SG-1000, Master System, Game Gear |
+| Emulation > Virtual Boy | Virtual Boy |
+| Emulation > 3-D glasses | NES, Master System |
+| Emulation > Pokémon Mini | Pokémon Mini |
+| Emulation > Mega Drive / Genesis | Mega Drive, 32X, Sega CD |
+| Emulation > PC Engine / TurboGrafx-16 | PC Engine, SuperGrafx, PC Engine CD |
+| Emulation > 32X | 32X |
+| Emulation > Sega CD | Sega CD |
+| Emulation > Commodore | VIC-20, Commodore 64 |
+| Emulation > Platforms | plugin platforms (while one runs: its own settings only) |
+| View > TV frame > Handheld games | Game Boy, Game Boy Color, Game Boy Advance |
+| Input > Keyboard capture, Type characters, Paste text, Stop typing | systems with a keyboard |
+| the items below | NES only |
+
+When a game of another system than the NES runs, the NES-only windows (memory, pattern, nametable, status and audio
+viewers, the debugger, the code/data logger, the Lua window, the TAS editor) close. The RAM Search window stays open.
+NES only:
 
 - the **Disk** and **Debug** menus
 - Emulation > Speed > **Reduce slowdown**
@@ -410,12 +455,9 @@ editor) are closed. The RAM Search window stays open.
 - View > **Palette**, **Remove sprite limit (reduce flicker)**, **Emulate OAM corruption (hardware-accurate sprite glitches)**, **HD pack**
 - Tools > **Cheats...**, **Lua Script Window...**, **TAS Editor...**
 - File > Movie > **TAS Editor...**
-- Input > **Port 1**, **Port 2**, **Expansion port (Famicom)**, **Four Score (4 players, NES)**, **Auto-select devices from ROM**
-
-The other system menus (Game Boy, Super NES, Game Boy Advance, Master System / Game Gear, Mega Drive / Genesis, PC Engine /
-TurboGrafx-16, 32X) stay
-visible whatever runs, so you can set them up before loading a game. **Vs. System DIP switches...** stays visible but is
-greyed out unless a Vs. System game runs.
+- Input > **Port 1**, **Port 2**, **Expansion port (Famicom)**, **Four Score (4 players, NES)**, **Auto-select devices from ROM**,
+  **Microphone**, the Family BASIC keyboard mode and **Tape**
+- Emulation > **Vs. System DIP switches...** (greyed out unless a Vs. System game runs)
 
 ![The main window while a Mega Drive game runs: the menu bar has File, Emulation, View, Input, Tools, Netplay and Help](../img/manual/main-window-mega-drive.png)
 

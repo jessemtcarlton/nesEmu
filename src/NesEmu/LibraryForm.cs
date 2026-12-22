@@ -8,9 +8,10 @@ namespace NesEmu;
 /// <summary>
 /// Game library browser (File > Library..., Ctrl+Shift+O): the configured folder's index.csv (or a scan of it), with instant search,
 /// system / category / region / mapper filters, favourites and play history, and a screenshot preview. Keyboard: type to search, Up/Down
-/// move the selection while typing, Enter plays, Ctrl+D favourite, Ctrl+1..9 views, Esc clears the search / closes.
+/// move the selection while typing, Enter plays, Ctrl+D favourite, Ctrl+1..9 views, Esc clears the search / closes. The Systems view
+/// (LibraryForm.Systems.cs) shows a tile per system.
 /// </summary>
-public sealed class LibraryForm : Form
+public sealed partial class LibraryForm : Form
 {
     readonly MainForm _main;
     readonly Settings _settings;
@@ -110,6 +111,8 @@ public sealed class LibraryForm : Form
         _list.HandleCreated += (_, _) => { try { _ = SetWindowTheme(_list.Handle, "Explorer", null); } catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { /* cosmetic only */ } };
         _menu.Opening += (_, e) => { if (!BuildContextMenu()) e.Cancel = true; };
         Controls.Add(_list);
+        Controls.Add(_systemsPanel); // in the list's place while the Systems view shows (LibraryForm.Systems.cs)
+        Controls.Add(_firmwareBox); // above the list: the filtered system's BIOS files (LibraryForm.Firmware.cs)
 
         // preview (right)
         _preview.Height = 225;
@@ -164,7 +167,7 @@ public sealed class LibraryForm : Form
             L.Bounds = new[] { b.X, b.Y, b.Width, b.Height, DeviceDpi };
             _settings.Save();
         };
-        FormClosed += (_, _) => { _preview.Image?.Dispose(); _preview.Image = null; };
+        FormClosed += (_, _) => { _preview.Image?.Dispose(); _preview.Image = null; DisposeTileImages(); _firmwareCts?.Cancel(); };
         // a patch applied in the main window meanwhile: show its entry
         Activated += (_, _) => { if (PatchedSignature() != _patchedSig) { _patchedDirty = true; BuildViews(); Refilter(); } };
     }
@@ -296,6 +299,7 @@ public sealed class LibraryForm : Form
         var cts = _loadCts = new CancellationTokenSource();
         _scanStatus = "";
         _status.Text = "Loading " + folder + "…";
+        StartFirmwareScan(folder); // LibraryForm.Firmware.cs
         if (!File.Exists(Path.Combine(folder, RomIndex.IndexFileName))) { StartScan(folder, cts); return; }
         Task.Run(() => RomIndex.Load(folder, true, cts.Token), cts.Token).ContinueWith(t =>
         {
@@ -305,6 +309,7 @@ public sealed class LibraryForm : Form
                 if (cts.IsCancellationRequested || IsDisposed) return;
                 if (t.IsFaulted) { _index = null; _status.Text = "Could not load the library: " + t.Exception?.GetBaseException().Message; return; }
                 _index = t.Result;
+                DropFirmwareGames();
                 _patchedDirty = true;
                 BuildViews();
                 BuildMapperChoices();
@@ -332,6 +337,7 @@ public sealed class LibraryForm : Form
         void Show(RomIndex idx)
         {
             _index = idx;
+            DropFirmwareGames();
             _patchedDirty = true;
             BuildViews();
             BuildMapperChoices();
@@ -418,12 +424,13 @@ public sealed class LibraryForm : Form
         EnsurePatched();
         _views.Items.Clear();
         var all = (_index?.Entries ?? new List<RomEntry>()).Concat(_patched).ToList();
+        AddSystemsButton(all); // LibraryForm.Systems.cs
         var cats = _index?.Categories ?? new List<string>();
         foreach (var c in _patched.Select(e => e.Category).Distinct()) if (!cats.Contains(c)) cats.Add(c);
         var counts = all.GroupBy(e => e.Category).ToDictionary(g => g.Key, g => g.Count());
         var ids = SpecialViews.Select(v => v.id).Concat(cats).ToList();
         if (!ids.Contains(L.View)) L.View = cats.Contains("Games") ? "Games" : "*all";
-        int n = 0;
+        int n = 1; // Ctrl+1 is the Systems view
         foreach (var id in ids)
         {
             string label = SpecialViews.FirstOrDefault(v => v.id == id).label ?? RomIndex.CategoryLabel(id);
@@ -439,6 +446,7 @@ public sealed class LibraryForm : Form
     /// <summary>Selects a view: a category name or "*all" / "*fav" / "*recent".</summary>
     public void SelectView(string id)
     {
+        if (id == SystemsViewId) { ShowSystems(); return; } // LibraryForm.Systems.cs
         L.View = id;
         foreach (var b in _views.Items.OfType<ToolStripButton>()) b.Checked = (string)b.Tag! == id;
         Refilter();
@@ -479,6 +487,7 @@ public sealed class LibraryForm : Form
         UpdateHeaders();
         UpdateStatus();
         UpdatePreview();
+        UpdateFirmwareBox();
     }
 
     void UpdateStatus()
@@ -592,6 +601,7 @@ public sealed class LibraryForm : Form
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
+        if (SystemsKey(keyData)) return true; // the Systems view's own keys (LibraryForm.Systems.cs)
         switch (keyData)
         {
             case Keys.Control | Keys.F:

@@ -21,7 +21,7 @@ namespace NesAndroid;
                            ConfigChanges.ScreenLayout | ConfigChanges.KeyboardHidden | ConfigChanges.Keyboard |
                            ConfigChanges.Navigation | ConfigChanges.UiMode | ConfigChanges.Density,
     ScreenOrientation = ScreenOrientation.Unspecified, WindowSoftInputMode = SoftInput.StateHidden | SoftInput.AdjustResize)]
-public class LibraryActivity : Activity
+public partial class LibraryActivity : Activity
 {
     public const string ExtraPick = "pick", ExtraName = "name", ExtraPatch = "patch";
     const int RequestTree = 1, RequestPatchPick = 2;
@@ -97,10 +97,13 @@ public class LibraryActivity : Activity
         var add = UiUtil.Btn(this, "+ Add folder…");
         UiUtil.Select(this, add, true); // the main way in: cyan
         add.Click += (_, _) => AddFolder();
+        _systemsBtn = UiUtil.Btn(this, "Systems");
+        _systemsBtn.Click += (_, _) => { if (!HideSystems()) ShowSystems(); }; // a tile per system (LibraryActivity.Systems.cs)
         var close = UiUtil.Btn(this, "Close");
         close.Click += (_, _) => Finish();
         _artBtn = UiUtil.Btn(this, "Box art");
         _artBtn.Click += (_, _) => MainActivity.SetBoxArt(this, !BoxArtPref, OnBoxArtChanged);
+        bar.AddView(_systemsBtn, new LinearLayout.LayoutParams(-2, -2) { RightMargin = p8 });
         bar.AddView(open, new LinearLayout.LayoutParams(-2, -2) { RightMargin = p8 });
         bar.AddView(add, new LinearLayout.LayoutParams(-2, -2) { RightMargin = p8 });
         bar.AddView(_artBtn, new LinearLayout.LayoutParams(-2, -2) { RightMargin = p8 });
@@ -156,12 +159,14 @@ public class LibraryActivity : Activity
         _list.FastScrollEnabled = true;
         _list.ItemClick += (_, e) => OnTap(_rows[e.Position]);
         _list.ItemLongClick += (_, e) => OnLong(_rows[e.Position]);
+        root.AddView(CreateFirmwareView(), new LinearLayout.LayoutParams(-1, -2)); // the filtered system's BIOS files (LibraryActivity.Firmware.cs)
         root.AddView(_list, new LinearLayout.LayoutParams(-1, 0, 1f));
+        root.AddView(CreateSystemsView(), new LinearLayout.LayoutParams(-1, 0, 1f)); // in the shelf's place when shown
         // D-pad: the search box sits between the buttons and the shelf (the focus search would skip it from the right-hand
         // buttons and from the list)
         _search.Id = View.GenerateViewId();
         _list.NextFocusUpId = _search.Id;
-        foreach (var v in new View[] { open, add, _artBtn, close }) v.NextFocusDownId = _search.Id;
+        foreach (var v in new View[] { _systemsBtn, open, add, _artBtn, close }) v.NextFocusDownId = _search.Id;
         SetContentView(frame);
         Tv.Setup(this); // focus ring; on a TV landscape and overscan margins
     }
@@ -202,6 +207,7 @@ public class LibraryActivity : Activity
         _destroyed = true;
         _cts?.Cancel();
         _artCts.Cancel();
+        RecycleSystemBitmaps();
         base.OnDestroy();
     }
 
@@ -227,6 +233,7 @@ public class LibraryActivity : Activity
                 });
             });
         var folders = _folders.ToList();
+        StartFirmwareScan(folders.Select(f => f.uri).ToList(), cts.Token); // LibraryActivity.Firmware.cs
         foreach (var (uri, name) in folders)
         {
             string u = uri, n = name;
@@ -326,6 +333,7 @@ public class LibraryActivity : Activity
     /// <summary>The system chips: only when the library has games of more than one system (or a filter is set).</summary>
     void BuildSystemChips()
     {
+        UpdateSystemsButton(); // LibraryActivity.Systems.cs
         _systemRow.RemoveAllViews();
         var counts = new Dictionary<ConsoleSystem, int>();
         void Count(LibEntry e) { var s = SystemOf(e); counts[s] = counts.GetValueOrDefault(s) + 1; }
@@ -414,7 +422,8 @@ public class LibraryActivity : Activity
         foreach (var r in _recent) if (r.Key != null && r.LastPlayed > _playedByKey.GetValueOrDefault(r.Key)) _playedByKey[r.Key] = r.LastPlayed;
         var words = RomIndex.SearchWords(_search.Text ?? "");
         BuildSystemChips();
-        bool Match(LibEntry e) => (_system == null || SystemOf(e) == _system) &&
+        UpdateFirmwareView();
+        bool Match(LibEntry e) => !IsFirmware(e) && (_system == null || SystemOf(e) == _system) &&
             (e.Patch != null ? MatchPatched(e, words) : words.Length == 0 || (e.Rom != null ? RomIndex.Matches(e.Rom, words) : RomIndex.MatchesText(e.Name, words)));
 
         // patched games: built against the base ROMs found in the folders
@@ -488,7 +497,7 @@ public class LibraryActivity : Activity
             _rows.Add(new Row { Header = "Patched games" });
             foreach (var pe in rest) _rows.Add(new Row { Entry = pe });
         }
-        _empty.Visibility = _rows.Count == 0 && words.Length == 0 ? ViewStates.Visible : ViewStates.Gone;
+        _empty.Visibility = _rows.Count == 0 && words.Length == 0 && _systemsView.Visibility != ViewStates.Visible ? ViewStates.Visible : ViewStates.Gone;
         _adapter.NotifyDataSetChanged();
         FocusFirstGame();
     }
