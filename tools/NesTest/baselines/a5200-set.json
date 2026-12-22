@@ -1,0 +1,507 @@
+{
+  "comment": "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame; Mega Drive and 32X: 68000 RAM and the ARGB picture, the 32X's layer included; PC Engine and SuperGrafx: the work RAM (8 KB, 32 KB on the SuperGrafx) and the ARGB picture), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+  "frames": [
+    600,
+    1800,
+    3000
+  ],
+  "roms": {
+    "set:Atari - 5200/Activision Decathlon, The (USA).zip": {
+      "system": "5200",
+      "crc": "f43e7cd0",
+      "600": "8dbe97a9:b729dddd",
+      "1800": "0b33549c:d80dfb13",
+      "3000": "8e6a7a06:4d83fbe3"
+    },
+    "set:Atari - 5200/Astro Chase (USA).zip": {
+      "system": "5200",
+      "crc": "4019ecec",
+      "600": "4f26670f:244aa20d",
+      "1800": "a52e0bc7:bb94f391",
+      "3000": "34938010:39480b8e"
+    },
+    "set:Atari - 5200/Ballblazer (USA).zip": {
+      "system": "5200",
+      "crc": "def2a207",
+      "600": "a594f29a:ed9d327d",
+      "1800": "0b46a67e:e18dd469",
+      "3000": "622acf11:99254ae9"
+    },
+    "set:Atari - 5200/Beamrider (USA).zip": {
+      "system": "5200",
+      "crc": "9bae58dc",
+      "600": "05fb3f2e:c5ee0bcd",
+      "1800": "7c846abc:b08a3565",
+      "3000": "29d2ba1f:79fca559"
+    },
+    "set:Atari - 5200/BerZerk (USA).zip": {
+      "system": "5200",
+      "crc": "be3cd348",
+      "600": "87a5df14:c54f5103",
+      "1800": "3cb8a7a4:6b6462a3",
+      "3000": "19fa4719:98890155"
+    },
+    "set:Atari - 5200/Blue Print (USA).zip": {
+      "system": "5200",
+      "crc": "0624e6e7",
+      "600": "2ade5627:d5dfde25",
+      "1800": "e83b7ba4:c58bbe05",
+      "3000": "e993eabc:83fbca91"
+    },
+    "set:Atari - 5200/Bounty Bob Strikes Back! (USA).zip": {
+      "system": "5200",
+      "crc": "7873c6dd",
+      "600": "85710fb8:e545c273",
+      "1800": "631d8a4f:3c740f28",
+      "3000": "239ca873:f4de38b0"
+    },
+    "set:Atari - 5200/Buck Rogers - Planet of Zoom (USA).zip": {
+      "system": "5200",
+      "crc": "04807705",
+      "600": "09153c19:f2775f35",
+      "1800": "3a96a0cd:40718a2d",
+      "3000": "d2552acd:273523f1"
+    },
+    "set:Atari - 5200/Carol Shaw's River Raid (USA).zip": {
+      "system": "5200",
+      "crc": "09fc7648",
+      "600": "9023e805:70644379",
+      "1800": "ed8f9a65:fc9ebf0f",
+      "3000": "304084f0:c114addf"
+    },
+    "set:Atari - 5200/Centipede (USA).zip": {
+      "system": "5200",
+      "crc": "536a70fe",
+      "600": "67223267:e388bdd3",
+      "1800": "29ad07b8:2a1e1aaf",
+      "3000": "d4538d7a:8727b815"
+    },
+    "set:Atari - 5200/Choplifter! (USA).zip": {
+      "system": "5200",
+      "crc": "9ad53bbc",
+      "600": "320c0818:7b46a205",
+      "1800": "e26854be:a6026aba",
+      "3000": "49459cbd:03fcadef"
+    },
+    "set:Atari - 5200/Congo Bongo (USA).zip": {
+      "system": "5200",
+      "crc": "f1f42bbd",
+      "600": "e41cc6f4:756a43a5",
+      "1800": "e41cc6f4:756a43a5",
+      "3000": "e41cc6f4:756a43a5"
+    },
+    "set:Atari - 5200/Countermeasure (USA).zip": {
+      "system": "5200",
+      "crc": "fd541c80",
+      "600": "4caef89e:1289fb5d",
+      "1800": "c6194232:84331861",
+      "3000": "9afe3211:bfd57705"
+    },
+    "set:Atari - 5200/David Crane's Pitfall II - Lost Caverns (USA).zip": {
+      "system": "5200",
+      "crc": "4b910461",
+      "600": "41a5914e:6ecdb73b",
+      "1800": "7a59d5a1:0b1eb85f",
+      "3000": "42e19e99:094dfd2b"
+    },
+    "set:Atari - 5200/Defender (USA).zip": {
+      "system": "5200",
+      "crc": "bd52623b",
+      "600": "e2501b51:b289760b",
+      "1800": "9d9e8699:8cac89b9",
+      "3000": "00aa2454:8cac89b9"
+    },
+    "set:Atari - 5200/Dig Dug (USA).zip": {
+      "system": "5200",
+      "crc": "6a687f9c",
+      "600": "d0c1f138:a075e943",
+      "1800": "ded2ede5:98d58dc5",
+      "3000": "6f540907:172cde0f"
+    },
+    "set:Atari - 5200/Dreadnaught Factor, The (USA).zip": {
+      "system": "5200",
+      "crc": "460def2d",
+      "600": "09f4f744:fedfcb79",
+      "1800": "983c8492:1da13e65",
+      "3000": "831ee539:aac473b5"
+    },
+    "set:Atari - 5200/Frogger (USA).zip": {
+      "system": "5200",
+      "crc": "ae7e3444",
+      "600": "5d8120a6:007dfe7e",
+      "1800": "5d8120a6:007dfe7e",
+      "3000": "5d8120a6:007dfe7e"
+    },
+    "set:Atari - 5200/Frogger II - Threeedeep! (USA).zip": {
+      "system": "5200",
+      "crc": "0af19345",
+      "600": "d936f06d:55fda8a8",
+      "1800": "64914c46:c0515221",
+      "3000": "28df89aa:d4683d39"
+    },
+    "set:Atari - 5200/Galaxian (USA).zip": {
+      "system": "5200",
+      "crc": "3ef4a23f",
+      "600": "b3cca668:5944f075",
+      "1800": "8a6b590d:496ee5d7",
+      "3000": "03ee7cf9:7820f5d3"
+    },
+    "set:Atari - 5200/Gorf (USA).zip": {
+      "system": "5200",
+      "crc": "e955db74",
+      "600": "89392a3c:e0a8fc4d",
+      "1800": "91d05c21:362cd1cd",
+      "3000": "3ae3f811:c9edfef5"
+    },
+    "set:Atari - 5200/Gremlins (USA).zip": {
+      "system": "5200",
+      "crc": "063ec2c4",
+      "600": "2b957267:d8b59c2f",
+      "1800": "bbc8a2f0:8e69e067",
+      "3000": "98dbea5f:99ee8b01"
+    },
+    "set:Atari - 5200/Gyruss (USA).zip": {
+      "system": "5200",
+      "crc": "cfd4a7f9",
+      "600": "ce892e43:7f8aebe1",
+      "1800": "c57dad44:7431dca5",
+      "3000": "d243b43f:43d9657d"
+    },
+    "set:Atari - 5200/H.E.R.O. (USA).zip": {
+      "system": "5200",
+      "crc": "18a73af3",
+      "600": "1bc32437:a2c724af",
+      "1800": "5cb549cb:aec89a37",
+      "3000": "f9665231:09cf644f"
+    },
+    "set:Atari - 5200/James Bond 007 (USA).zip": {
+      "system": "5200",
+      "crc": "d9ae4518",
+      "600": "6c9c4034:9ca2d1e1",
+      "1800": "b197abd4:4f5dd671",
+      "3000": "9907bcc4:6937b9fd"
+    },
+    "set:Atari - 5200/Joust (USA).zip": {
+      "system": "5200",
+      "crc": "bfd30c01",
+      "600": "7b144054:7c04f923",
+      "1800": "bb1b1d84:daca30b3",
+      "3000": "02f8ba5a:c50bfd03"
+    },
+    "set:Atari - 5200/Jungle Hunt (USA).zip": {
+      "system": "5200",
+      "crc": "2c676662",
+      "600": "721f94e6:87c7438d",
+      "1800": "49bd9552:983d7160",
+      "3000": "bd719d2e:983d7160"
+    },
+    "set:Atari - 5200/K-Razy Shoot-Out (USA).zip": {
+      "system": "5200",
+      "crc": "ee702214",
+      "600": "25a8a766:98d58dc5",
+      "1800": "9614f4f9:98d58dc5",
+      "3000": "b2475cb0:98d58dc5"
+    },
+    "set:Atari - 5200/Kaboom! (USA).zip": {
+      "system": "5200",
+      "crc": "420f5d0b",
+      "600": "d492d2be:f29678c3",
+      "1800": "c1a26440:b99e7171",
+      "3000": "0169f415:bd5fd729"
+    },
+    "set:Atari - 5200/Kangaroo (USA).zip": {
+      "system": "5200",
+      "crc": "ecfa624f",
+      "600": "8ce9d082:e6b8dfc7",
+      "1800": "2318cfcf:dbc8beab",
+      "3000": "8db1cbd2:2b999303"
+    },
+    "set:Atari - 5200/Keystone Kapers (USA).zip": {
+      "system": "5200",
+      "crc": "8fe3bb2c",
+      "600": "611a6561:31911259",
+      "1800": "8c11d0b8:dc1c7d59",
+      "3000": "bbb1d09a:489963b1"
+    },
+    "set:Atari - 5200/Mario Bros. (USA).zip": {
+      "system": "5200",
+      "crc": "873742f1",
+      "600": "c54451cf:137cfeef",
+      "1800": "944b4bfa:2a0f56dd",
+      "3000": "35181dca:3a311bf9"
+    },
+    "set:Atari - 5200/MegaMania (USA).zip": {
+      "system": "5200",
+      "crc": "240a1e1a",
+      "600": "fb8faaa3:2cc6ed8d",
+      "1800": "56f5cd9e:2006edbd",
+      "3000": "effa91f3:6ed6b131"
+    },
+    "set:Atari - 5200/Meteorites (USA).zip": {
+      "system": "5200",
+      "crc": "ab8e035b",
+      "600": "14ff42dd:4ee7ca49",
+      "1800": "72c12b87:443ae8f7",
+      "3000": "762625af:92b70da7"
+    },
+    "set:Atari - 5200/Miner 2049er Starring Bounty Bob (USA).zip": {
+      "system": "5200",
+      "crc": "7df1adfb",
+      "600": "b99fef08:7e70f9c5",
+      "1800": "c1ecee96:7f017c5e",
+      "3000": "aa414bcd:9917f13e"
+    },
+    "set:Atari - 5200/Missile Command (USA).zip": {
+      "system": "5200",
+      "crc": "44d3ff6f",
+      "600": "12195319:11fb6411",
+      "1800": "7994d920:32df0bcb",
+      "3000": "bfaa3841:72ca7257"
+    },
+    "set:Atari - 5200/Montezuma's Revenge - Featuring Panama Joe (USA).zip": {
+      "system": "5200",
+      "crc": "2a640143",
+      "600": "06c988a3:e2e26be9",
+      "1800": "5e8f1578:8c43365b",
+      "3000": "a5fe2ccd:786c5663"
+    },
+    "set:Atari - 5200/Moon Patrol (USA).zip": {
+      "system": "5200",
+      "crc": "d0b2f285",
+      "600": "0af823d5:f68f2256",
+      "1800": "01b0228c:20cb7f22",
+      "3000": "a1ebe7a9:4a733d11"
+    },
+    "set:Atari - 5200/Mountain King (USA).zip": {
+      "system": "5200",
+      "crc": "0f24243c",
+      "600": "f8ce99d8:e801c0b7",
+      "1800": "2f0269f7:cd044afb",
+      "3000": "9cd792de:43e0b52b"
+    },
+    "set:Atari - 5200/Mr. Do!'s Castle (USA).zip": {
+      "system": "5200",
+      "crc": "aa55f9be",
+      "600": "53ed181c:80ac9a63",
+      "1800": "046d8629:f56f076f",
+      "3000": "bba704e5:ff88c30d"
+    },
+    "set:Atari - 5200/Ms. Pac-Man (USA).zip": {
+      "system": "5200",
+      "crc": "752f5efd",
+      "600": "4d97b735:4694ad03",
+      "1800": "b62f3e87:dcfc8503",
+      "3000": "d330333a:42d25533"
+    },
+    "set:Atari - 5200/Pac-Man (USA).zip": {
+      "system": "5200",
+      "crc": "8873ef51",
+      "600": "d39aa729:281d27bd",
+      "1800": "db8143d3:8026068d",
+      "3000": "29dc162d:001107f3"
+    },
+    "set:Atari - 5200/Pengo (USA).zip": {
+      "system": "5200",
+      "crc": "e4f8ba8c",
+      "600": "5b8dd723:0d3e6665",
+      "1800": "2655bcb4:12f396b9",
+      "3000": "28e8ab82:b6f22297"
+    },
+    "set:Atari - 5200/Pitfall! (USA).zip": {
+      "system": "5200",
+      "crc": "b2887833",
+      "600": "2ab90c8e:d3e82161",
+      "1800": "097687bd:6fae9967",
+      "3000": "e68e73b7:47ce3099"
+    },
+    "set:Atari - 5200/Pole Position (USA).zip": {
+      "system": "5200",
+      "crc": "abc2d1e4",
+      "600": "656310a1:89b7645f",
+      "1800": "d0e65d4a:b68e5ca3",
+      "3000": "a849086f:841b5601"
+    },
+    "set:Atari - 5200/Popeye (USA).zip": {
+      "system": "5200",
+      "crc": "a18a9a40",
+      "600": "fd77fb17:2d952753",
+      "1800": "d86b4105:2d952753",
+      "3000": "4d304053:2d952753"
+    },
+    "set:Atari - 5200/Q-bert (USA).zip": {
+      "system": "5200",
+      "crc": "3fe4a401",
+      "600": "122cae46:8506b8b5",
+      "1800": "09e6293c:a975507d",
+      "3000": "2d6899ad:4bf02acd"
+    },
+    "set:Atari - 5200/QIX (USA).zip": {
+      "system": "5200",
+      "crc": "aea6d2c2",
+      "600": "bb84a901:6f406a9d",
+      "1800": "8dc3a66c:a08818ad",
+      "3000": "4e4f66b3:3dd969d7"
+    },
+    "set:Atari - 5200/Quest for Quintana Roo (USA).zip": {
+      "system": "5200",
+      "crc": "b5f3402b",
+      "600": "a5c4ed32:d58f155d",
+      "1800": "65ff76ab:08673aaf",
+      "3000": "22c4410f:9551d60f"
+    },
+    "set:Atari - 5200/RealSports Baseball (USA).zip": {
+      "system": "5200",
+      "crc": "44166592",
+      "600": "545cf142:c9d87229",
+      "1800": "9fd3ea73:ae0c9185",
+      "3000": "626f75e1:fe7f1611"
+    },
+    "set:Atari - 5200/RealSports Basketball (USA).zip": {
+      "system": "5200",
+      "crc": "dd217276",
+      "600": "eb5a4678:b491fa17",
+      "1800": "3b49ba7d:8079bdcb",
+      "3000": "9d630fb3:4362b0f5"
+    },
+    "set:Atari - 5200/RealSports Football (USA).zip": {
+      "system": "5200",
+      "crc": "4336c2cc",
+      "600": "b47b1e0b:f53a53ef",
+      "1800": "60a44bff:f53a53ef",
+      "3000": "0aaef097:f53a53ef"
+    },
+    "set:Atari - 5200/RealSports Soccer (USA).zip": {
+      "system": "5200",
+      "crc": "ecbd1853",
+      "600": "55b67a5a:2c8f9d0d",
+      "1800": "c1ef5b3b:5583acaf",
+      "3000": "9ce00f03:242b3b6d"
+    },
+    "set:Atari - 5200/RealSports Tennis (USA).zip": {
+      "system": "5200",
+      "crc": "10f33c90",
+      "600": "55f5f545:eca81021",
+      "1800": "081724c5:a086eec3",
+      "3000": "bb88393f:424d883d"
+    },
+    "set:Atari - 5200/Rescue on Fractalus! (USA).zip": {
+      "system": "5200",
+      "crc": "762c591b",
+      "600": "f7418ce5:d743264b",
+      "1800": "b42e8a6a:7a3e720b",
+      "3000": "75f01b2d:7cc70bab"
+    },
+    "set:Atari - 5200/Robotron 2084 (USA).zip": {
+      "system": "5200",
+      "crc": "4252abd9",
+      "600": "ca73609c:0be1f7c7",
+      "1800": "7b87d4f3:d77a7c0d",
+      "3000": "ecf12025:787f213b"
+    },
+    "set:Atari - 5200/Space Dungeon (USA).zip": {
+      "system": "5200",
+      "crc": "b68d61e8",
+      "600": "81b6503d:3b64ee09",
+      "1800": "0e046b8b:88c86609",
+      "3000": "5ee9ad7a:a2faa15d"
+    },
+    "set:Atari - 5200/Space Invaders (USA).zip": {
+      "system": "5200",
+      "crc": "de5c354a",
+      "600": "6b5cafad:3e4dbe01",
+      "1800": "91c71c6d:c41904c5",
+      "3000": "0476967c:0e87f215"
+    },
+    "set:Atari - 5200/Space Shuttle - A Journey Into Space (USA).zip": {
+      "system": "5200",
+      "crc": "387365dc",
+      "600": "7de38e79:eaf00809",
+      "1800": "8aa6f9b9:cd90ef21",
+      "3000": "31c0a649:adf1d3d5"
+    },
+    "set:Atari - 5200/Star Raiders (USA).zip": {
+      "system": "5200",
+      "crc": "7d819a9f",
+      "600": "4bafeb93:cd90262d",
+      "1800": "f5d93449:0d901db9",
+      "3000": "5719200a:044b7529"
+    },
+    "set:Atari - 5200/Star Trek - Strategic Operations Simulator (USA).zip": {
+      "system": "5200",
+      "crc": "69f23548",
+      "600": "1dc6318e:fae0be7d",
+      "1800": "49131cd8:fae0be7d",
+      "3000": "b57668ba:fae0be7d"
+    },
+    "set:Atari - 5200/Star Wars - Return of the Jedi - Death Star Battle (USA).zip": {
+      "system": "5200",
+      "crc": "0675f0a5",
+      "600": "d35ced07:d6c35315",
+      "1800": "05196d2d:044a4481",
+      "3000": "5e2a8033:babf5cfd"
+    },
+    "set:Atari - 5200/Star Wars - The Arcade Game (USA).zip": {
+      "system": "5200",
+      "crc": "75f566df",
+      "600": "fb0dd997:5a1ad349",
+      "1800": "6c37d04f:e5a88461",
+      "3000": "800aeed0:b859f8b3"
+    },
+    "set:Atari - 5200/Super Breakout (USA).zip": {
+      "system": "5200",
+      "crc": "a0642110",
+      "600": "8030e253:f716ed25",
+      "1800": "bde2c1dc:af54863d",
+      "3000": "3c1bee19:5d2753cd"
+    },
+    "set:Atari - 5200/Super Cobra (USA).zip": {
+      "system": "5200",
+      "crc": "97debcd2",
+      "600": "b46dbe76:f22b15cf",
+      "1800": "14bc9869:1c25aeb5",
+      "3000": "d21b9557:850a83ab"
+    },
+    "set:Atari - 5200/Tempest (USA) (AtariAge).zip": {
+      "system": "5200",
+      "crc": "a6400e17",
+      "600": "b73c4d31:821a7c71",
+      "1800": "a2a2bfaa:0835eb7d",
+      "3000": "fb3aac04:0835eb7d"
+    },
+    "set:Atari - 5200/Vanguard (USA).zip": {
+      "system": "5200",
+      "crc": "caaea0a4",
+      "600": "59cf558a:77ac3cc1",
+      "1800": "1aa93289:b36dd011",
+      "3000": "6a1f922f:668ba4e5"
+    },
+    "set:Atari - 5200/Wizard of Wor (USA).zip": {
+      "system": "5200",
+      "crc": "d6f7ddfd",
+      "600": "10510c02:3fec6345",
+      "1800": "47adf64f:b767811d",
+      "3000": "36e3cb25:4f3a6bad"
+    },
+    "set:Atari - 5200/Zaxxon (USA).zip": {
+      "system": "5200",
+      "crc": "741746d1",
+      "600": "6e446d1d:36f2fabf",
+      "1800": "eb14c1d5:e80aa515",
+      "3000": "77353e9e:c4de4345"
+    },
+    "set:Atari - 5200/Zenji (USA).zip": {
+      "system": "5200",
+      "crc": "da228530",
+      "600": "e0f3299e:87d129a5",
+      "1800": "9771275a:cf754d91",
+      "3000": "775813db:c5399bf1"
+    },
+    "set:Atari - 5200/Zone Ranger (USA).zip": {
+      "system": "5200",
+      "crc": "2959d827",
+      "600": "025311bd:90eb49bd",
+      "1800": "f7079075:502e5839",
+      "3000": "fbb4dc8c:5fd73ea9"
+    }
+  }
+}

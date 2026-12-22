@@ -63,4 +63,29 @@ public static class AtariDrawings
     {
         LabelX = 52, LabelY = 40,
     };
+
+    /// <summary>The 5200 controller seen from the front: the stick in the upper half, a fire button on each side (top and
+    /// bottom), Start / Pause / Reset across the middle and the twelve-key keypad below.</summary>
+    public static ControllerDrawing Controller5200()
+    {
+        var places = new List<ButtonPlace>
+        {
+            new("Up", ButtonShape.Arm, 21, 6, 8, 8), new("Down", ButtonShape.Arm, 21, 22, 8, 8),
+            new("Left", ButtonShape.Arm, 12, 14, 8, 8), new("Right", ButtonShape.Arm, 30, 14, 8, 8),
+            new("Top button", ButtonShape.Face, 1, 8, 8, 8, "T", 0xFFC8402F), new("Bottom button", ButtonShape.Face, 1, 20, 8, 8, "B", 0xFFC8402F),
+            new("Start", ButtonShape.Pill, 6, 34, 11, 4, "Sta"), new("Pause", ButtonShape.Pill, 20, 34, 11, 4, "Pau"),
+            new("Reset", ButtonShape.Pill, 34, 34, 11, 4, "Rst"),
+        };
+        string[] keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"];
+        for (int k = 0; k < 12; k++) places.Add(new(keys[k], ButtonShape.Face, 10 + k % 3 * 11, 42 + k / 3 * 9, 8, 7, keys[k]));
+        return new ControllerDrawing(50, 80,
+            [
+                new DrawingPart(DrawingPartKind.Case, 0, 0, 50, 80, 6),
+                new DrawingPart(DrawingPartKind.Cross, 25, 18, 8, 8),
+            ],
+            places)
+        {
+            LabelX = 25, LabelY = 79,
+        };
+    }
 }
