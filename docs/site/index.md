@@ -23,10 +23,10 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 
 | | |
 |---|---|
-| Platforms | 8 done, 4 partial, 1 in progress, 4 queued |
-| Core and CPU projects | 15 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 196,914 in 1,014 files |
-| Test commands | 124 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Platforms | 8 done, 5 partial, 1 in progress, 3 queued |
+| Core and CPU projects | 17 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
+| Source lines (non-blank C# and assembly) | 205,403 in 1,053 files |
+| Test commands | 126 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 7,559 titles in 21 sets, 6,942 ok (91.8%) |
 
 ## Platforms
@@ -49,7 +49,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Commodore VIC-20](#commodore-vic-20) | partial | Commodore VIC-20: 190 of 292 ok, 84 flagged, 2026-12-21 | Built-in, original optional | 9,725 | 8 | [core](cores/vic20.md), [compat](compat/vic20.md) |
 | [Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx](#atari-2600--5200--7800--8-bit-computers--lynx) | in progress | Atari 2600: 470 of 482 ok, 8 flagged, 2026-12-21<br>Atari 5200: 67 of 71 ok, 3 flagged, 2026-12-22<br>Atari 7800: 55 of 59 ok, 3 flagged, 2026-12-21<br>Atari Lynx: 73 of 74 ok, 1 flagged, 2026-12-21 | None for the 2600; built-in firmware for the 5200, 7800 and the Lynx, originals optional | 6,623 | 12 | [core](cores/atari8.md), [compat](compat/atari8.md) |
 | [Sega CD / Mega CD](#sega-cd--mega-cd) | queued | - | - | - | 0 | - |
-| [FM Towns](#fm-towns) | queued | - | - | - | 0 | - |
+| [FM Towns](#fm-towns) | partial | not yet swept | Original only (for now) | 7,567 | 6 | [core](cores/fmtowns.md), [compat](compat/fmtowns.md) |
 | [Atari Jaguar](#atari-jaguar) | queued | - | - | - | 0 | - |
 | [Atari ST](#atari-st) | queued | - | - | - | 0 | - |
 
@@ -290,11 +290,21 @@ Sega. Status: **queued**. Planned: the Mega CD on top of the Mega Drive core (se
 
 ### FM Towns
 
-Fujitsu. Status: **queued**. Planned: an x86 (80386-class) computer with CD-ROM, keyboard and floppy/hard disk media.
+Fujitsu. Status: **partial** (branch `fmtowns`). An 80386 + 387 interpreter (src/X86Core) and the original FM Towns board: memory map, two 8259s, two 8253s, the uPD71071 DMAC, the RTC, CRTC and two-layer / 256-colour video with sprites, YM2612 and RF5C68 sound, the MB8877A floppy controller, the CD-ROM drive as far as its protocol is known, keyboard, pads and mouse. Runs the user's original ROMs: floppies boot (MS-DOS 6.2 to its prompt); CD games stop after their IPL's first reads.
 
 | Variant | Status | Notes |
 |---|---|---|
-| FM Towns | queued |  |
+| 80386 CPU: real, protected, paging, virtual-8086; 387 FPU | done | interpreter, Intel's per-instruction clocks; no decoded-instruction cache or JIT yet |
+| FM Towns (Model 1 / 2 class) with the original ROMs | partial | boot ROM logo, floppy boot (MS-DOS 6.2 runs commands) |
+| Floppy images .d88 / .d77 / .hdm / .xdf, writes to overlay files | done |  |
+| CD-ROM (.cue / .ccd / .iso) and CD-DA | in progress | the drive's protocol is unpublished; the commands the firmware was seen to accept work, games stop after their first reads. No .chd (waits for the shared CD layer) |
+| JIS keyboard, two Towns pads, mouse | partial | keyboard main block verified against MS-DOS; other keys unverified |
+| BeamRacer boot ROM (no original firmware) | queued | what it must provide: docs/cleanroom/FMTOWNS.md |
+| SCSI hard disk, RS-232C, printer, IC card; Marty / Car Marty / Towns II and 486 models | queued |  |
+
+Firmware: None yet: Built-in refuses to start with a message. docs/cleanroom/FMTOWNS.md lists what a replacement boot ROM must provide. The user's fmt_sys.rom, fmt_dos.rom, fmt_fnt.rom (and fmt_dic.rom) from a folder or zip (Emulation > FM Towns, Android: Menu > FM Towns); their CRC is the IBiosCore identity in states and netplay.
+
+[how the core is built](cores/fmtowns.md) · [compatibility](compat/fmtowns.md) · [FMTOWNS clean-room notes](../cleanroom/FMTOWNS.md) · [known issues](known-issues.md#fm-towns)
 
 ### Atari Jaguar
 
@@ -364,6 +374,9 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx | Speed (compat sweeps, 2 workers) | `NesTest compat <set> --jobs 2` | 2600 1.01 ms/frame, 7800 0.62 ms/frame, Lynx 0.87 ms/frame, 5200 about 1.4 ms/frame | compat sweeps on branch atari |
 | Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx | Regression baselines | `NesTest baseline check tools/NesTest/baselines/a2600-set.json (a5200-set, a7800-set, lynx-set)` | 482 + 71 + 59 + 74 entries | tools/NesTest/baselines |
 | Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx | 5200 compat sweep (60 s, scripted input) | `NesTest compat "Atari - 5200" --jobs 2` | 67 of 71 ok; Congo Bongo, Star Trek and Popeye wait on a title screen for keypad keys the script does not press, K-Razy Shoot-Out blank | docs/site/data/compat/a5200.json |
+| FM Towns | SingleStepTests 80386 (real mode, 941 files) | `NesTest x86test` | 1,758,659 / 1,758,699 | x86test run on branch fmtowns (commit 61d8af4) |
+| FM Towns | FM Towns chips, floppy and CD images, input; boot of a floppy the test writes (with the user's ROMs) | `NesTest fmtownstest --roms <folder>` | all passed | tools/NesTest/FmTownsTest.cs |
+| FM Towns | Core contract: determinism, rewind, run-ahead, netplay, movies (with FMTOWNS_ROMS) | `NesTest coretest` | all passed | tools/NesTest/CoreTest.FmTowns.cs |
 | all | System-neutral services on a test core and the real cores (rewind, run-ahead, rollback, movies, RAM search, achievements, pacing) | `NesTest coretest` | pass (per the commits that added each core) | commit messages |
 | all | Platform plugin loader and contract with the sample plugin | `NesTest plugintest` | pass | commit message of the plugin SDK |
 | all | Parser fuzzing (files and packets) | `NesTest fuzz` | no recorded totals | tools/NesTest/FuzzTest.cs |
@@ -377,25 +390,27 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/AtariCore` | 42 | 5,860 |
 | `src/BeamRacer.Sdk` | 42 | 788 |
 | `src/CommodoreCore` | 45 | 8,962 |
+| `src/FmTownsCore` | 18 | 3,666 |
 | `src/GbCore` | 34 | 4,478 |
 | `src/GbaCore` | 21 | 4,740 |
 | `src/GwCore` | 12 | 1,225 |
 | `src/M68kCore` | 6 | 1,651 |
 | `src/MdCore` | 23 | 4,332 |
 | `src/Mos6502Core` | 6 | 763 |
-| `src/NesAndroid` | 96 | 18,149 |
-| `src/NesCore` | 270 | 49,386 |
-| `src/NesEmu` | 149 | 27,667 |
+| `src/NesAndroid` | 98 | 18,323 |
+| `src/NesCore` | 270 | 49,400 |
+| `src/NesEmu` | 151 | 27,869 |
 | `src/PceCore` | 16 | 2,463 |
 | `src/PmCore` | 23 | 2,495 |
 | `src/Sh2Core` | 5 | 1,246 |
 | `src/SmsCore` | 15 | 2,209 |
 | `src/SnesCore` | 26 | 5,818 |
 | `src/VbCore` | 14 | 2,200 |
+| `src/X86Core` | 13 | 3,901 |
 | `src/Z80Core` | 5 | 819 |
 | `samples/SamplePlatform` | 5 | 584 |
-| `tools/NesTest` | 159 | 51,079 |
-| total | 1,014 | 196,914 |
+| `tools/NesTest` | 163 | 51,611 |
+| total | 1,053 | 205,403 |
 
 ## Compatibility statuses
 

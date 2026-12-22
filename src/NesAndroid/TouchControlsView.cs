@@ -786,8 +786,6 @@ public sealed class TouchControlsView : View
         if (GameToNes(e.GetX(0), e.GetY(0), out int nx, out int ny)) { LuaPointer.X = nx; LuaPointer.Y = ny; }
         else if (hover || action == MotionEventActions.Down) { LuaPointer.X = LuaPointer.Y = -1; }
         bool up = action is MotionEventActions.Up or MotionEventActions.Cancel || action == MotionEventActions.HoverExit;
-        if (TownsMouseActive && (_tmId >= 0 || e.ActionMasked is MotionEventActions.Down or MotionEventActions.PointerDown)
-            && TownsMouseTouch(e, e.ActionMasked, IsMouse(e)) && e.PointerCount == 1) return true; // the only finger is the mouse
         if (IsMouse(e))
         {
             var b = e.ButtonState;
@@ -855,6 +853,8 @@ public sealed class TouchControlsView : View
         if (e == null) return false;
         TrackLuaPointer(e, false);
         if (Blocked) { ReleaseTouches(); return true; } // menu panel open: fingers already down here stay inert
+        if (TownsMouseActive && (_tmId >= 0 || e.ActionMasked is MotionEventActions.Down or MotionEventActions.PointerDown)
+            && TownsMouseTouch(e, e.ActionMasked, IsMouse(e)) && e.PointerCount == 1) return true; // the only finger is the mouse
         if (IsMouse(e))
         {
             // a mouse press that starts on the game picture (Zapper / paddle) stays a device gesture until it is released

@@ -288,6 +288,7 @@ public sealed class FmTowns : ICartridgeCore, IBiosCore, IMediaCore
         long start = body.Length;
         body.Position = start;
         Span<byte> word = stackalloc byte[4];
+        Span<byte> bitsAll = stackalloc byte[(Machine.Ram.Length / PageBytes + 7) / 8]; // the largest memory's bitmap
         foreach (var mem in Paged)
         {
             int pages = mem.Length / PageBytes;
@@ -297,7 +298,7 @@ public sealed class FmTowns : ICartridgeCore, IBiosCore, IMediaCore
             int mapBytes = (pages + 7) / 8;
             body.SetLength(mapAt + mapBytes);
             body.Position = mapAt + mapBytes; // the bitmap is filled in after the pages
-            Span<byte> bits = stackalloc byte[mapBytes];
+            var bits = bitsAll[..mapBytes];
             bits.Clear();
             for (int p = 0; p < pages; p++)
             {

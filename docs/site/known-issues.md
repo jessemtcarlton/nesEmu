@@ -150,3 +150,12 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Sweep, Atari 7800.** 1 fail, 0 unsupported, 3 flagged of 59 (2026-12-21): [list](compat/atari8.md).
 - **Sweep, Atari Lynx.** 0 fail, 0 unsupported, 1 flagged of 74 (2026-12-21): [list](compat/atari8.md).
 
+## FM Towns
+
+- **CD games stop early.** The CD-ROM drive's command set is unpublished; after the commands seen so far (seek, read, table of contents) games wait for a status the core does not give (command 80h with parameter 08h). (`src/FmTownsCore/Towns.Cd.cs`)
+- **No BeamRacer boot ROM.** The user's original ROMs are needed. (`docs/cleanroom/FMTOWNS.md`)
+- **No .chd.** Waits for BeamRacer's shared CD image layer. (`src/FmTownsCore/DiscImage.cs`)
+- **Speed.** About 3-4 ms a frame on the desktop while DOS runs (measured with the scratch runner); Android untested for speed. (`docs/site/cores/fmtowns.md`)
+- **Android: floppies only.** The Android app opens one file at a time, so CD images (a sheet and its track files) do not open there yet. (`src/NesAndroid/EmulatorHost.System.cs`)
+- **No achievements.** RetroAchievements has a console id (58) but publishes no hash method for the FM Towns. (`src/NesCore/Achievements/AchievementSession.cs`)
+
