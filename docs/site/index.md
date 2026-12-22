@@ -12,6 +12,7 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 | [Tool tutorials](tools/index.md) | RAM search, cheat codes and the cheat finder, TAS editor, debugger, achievements, netplay, library, patches, writing a plugin |
 | [Lua manual](lua/index.md) | Scripting: getting started, the editor and canvas, the full API reference, tested example scripts |
 | [How we build cores](how-we-build-cores.md) | Clean room, CPU validation, timing and scheduling, buses, registers, save states, determinism, testing, performance |
+| [Errata in the public documentation](errata.md) | Where games show a widely used hardware document is wrong or incomplete: evidence and proposed corrections |
 | [What the app does](app.md) | Everything around the cores: rewind, run-ahead, netplay, movies, cheats, achievements, Lua, recording, frames, filters, library, BIOS, pacing, Android |
 | [Plugin SDK guide](sdk.md) | Adding a platform as a DLL ([the contract](../PLUGINS.md)) |
 | [Improvements on the original](improvements.md) | What BeamRacer adds to each console |
@@ -24,7 +25,7 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 4 partial, 1 in progress, 4 queued |
 | Core and CPU projects | 15 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 196,913 in 1,014 files |
+| Source lines (non-blank C# and assembly) | 196,914 in 1,014 files |
 | Test commands | 124 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 7,559 titles in 21 sets, 6,942 ok (91.8%) |
 
@@ -393,8 +394,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/VbCore` | 14 | 2,200 |
 | `src/Z80Core` | 5 | 819 |
 | `samples/SamplePlatform` | 5 | 584 |
-| `tools/NesTest` | 159 | 51,078 |
-| total | 1,014 | 196,913 |
+| `tools/NesTest` | 159 | 51,079 |
+| total | 1,014 | 196,914 |
 
 ## Compatibility statuses
 
