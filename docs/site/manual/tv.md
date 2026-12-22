@@ -55,7 +55,7 @@ grant lasting access (unverified per file manager); opening it again from the fi
 | Remote key | With a game running | In menus and screens |
 |---|---|---|
 | D-pad | Player 1's d-pad (see **TV remote** below) | moves the focus |
-| OK (centre) | Player 1's A | presses the focused control; held: the long-press action (library: favourite / remove / patch) |
+| OK (centre) | Player 1's A | presses the focused control; held: the long-press action (library: the game's details, with Play in Cardboard, favourite and patch) |
 | Play / Pause | Player 1's Start | - |
 | Back | opens the in-game menu ("Pit stop") | closes the menu, the dialog or the screen |
 | Back, held for 0.7 seconds or longer | asks "Quit BeamRacer?" (**Keep playing** is focused) | - |
@@ -67,6 +67,8 @@ grant lasting access (unverified per file manager); opening it again from the fi
 - When a game with an "On close" state opens and **Resume when a game opens** is Ask, "Resume where you left off?" asks
   with **Resume** focused: OK resumes, Back or **Start over** runs the game from power on.
 - The library's **Systems** view is a grid of tiles the remote moves through; OK chooses, Back returns to the shelf.
+- The library's **A–Z picker** sits right of the shelf: Right reaches it, Up / Down move the letter (the shelf jumps along),
+  Left returns to the shelf. In the menu panel, each section's band takes the focus too: OK folds or opens the section.
 - With no game loaded the app starts in the library, with the focus on the first game (or on **Open file...** when the
   shelf is empty). Back from there shows the game screen with the focus on **Open ROM**; Back again leaves the app.
 - While NES music (an NSF file) plays, the D-pad moves through the player's buttons and track list; on the position bar,

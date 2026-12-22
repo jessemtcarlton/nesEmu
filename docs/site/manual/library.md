@@ -108,7 +108,22 @@ Open it with ☰ > **Game** > **Library...**.
 - **+ Add folder...** adds a folder (through the Android folder picker, which grants access). You can add several.
   Long-press a folder's row to remove it ("Stop scanning this folder? Your files are not touched.").
 - **Open file...** opens a single file; **Close** goes back to the game.
-- **Search the shelf** filters by title; chips filter by system ("All systems" and each system present).
+- **Search the shelf** filters by title. The system chips under it filter by system: **All systems N** and one chip per
+  system that has games, each with its number of games (the chosen one stays chosen the next time; the Systems view below
+  chooses the same filter). The filter applies to Favourites and Recently played too: a recent game counts under the system
+  it ran as, even when it was opened from outside the folders.
+- **Order** (next to the search box) steps through **Order: A–Z** (by title, "The Legend of Zelda" under L), **Order:
+  recent** (the games played last first) and **Order: most played** (the games played most often first); the rest follow in
+  title order. The library counts each time a game is opened. The choice is kept.
+- **The A–Z picker** down the shelf's right edge (in the A–Z order, with 20 games or more): tap or drag a letter to jump to
+  the first game under it (# for titles starting with a digit or a sign); a large letter shows where the finger is, and
+  letters with no game are faded. With a D-pad or remote, press Right on the shelf to reach it, Up / Down to move the letter
+  (the shelf follows at once) and Left to go back; a keyboard's letter keys jump too.
+
+![The Android library filtered to NES: the system chips with their counts, Recently played and the folder's 3 of 25 games](../img/manual/android-library-filter.png)
+
+![Dragging on the A–Z picker: the large letter I by the finger; the shelf jumped to the next title with a game, under L](../img/manual/android-library-letters.png)
+
 - **Systems N** (top bar) shows a tile per system with games in the folders, with its picture, name, number of games and
   "BIOS ✓" / "BIOS: 2 of 3" when its firmware was found; choosing a tile filters the shelf, Back returns to it. On a TV every
   tile takes the focus ring and the remote moves between them. **Close game** in the menu opens the library on this view
@@ -117,8 +132,15 @@ Open it with ☰ > **Game** > **Library...**.
   shelf lists it (hidden otherwise; see [BIOS files in the library](firmware.md#bios-files-in-the-library)). Firmware files
   never show as games.
 - Sections show **Recently played** and **Patched games** as well as the folders' games.
-- Long-press a game for **Apply patch...**; long-press a patched game for **Rename...**, **Add to favourites** /
-  **Remove from favourites** and **Remove from library**.
+- Long-press a game (or press Y or Menu on it with a controller or remote) for its details: title, system, category,
+  region, a verified dump, the file and folder, and how often and when it was played, with **Play**, **Play in Cardboard
+  (3-D viewer)** (opens the game straight in the [Cardboard view](vr.md#cardboard-android)), **★ Add to favourites** /
+  **Remove from favourites**, **Apply patch... (IPS / UPS / BPS)** and, in Recently played, **Remove from recently
+  played**. A game played more than once shows "N× played" on its row. Long-press a patched game for **Rename...**, **Add
+  to favourites** / **Remove from favourites** and **Remove from library**.
+
+![A game's details: system, category, file, folder and plays, with Play, Play in Cardboard (3-D viewer), Add to favourites and Apply patch](../img/manual/android-library-details.png)
+
 - **Box art** turns cover pictures on or off (the same switch is in ☰ > **Sync & box art** > "Box art in the library
   (downloads covers)"). Off by default; only game names are sent.
 - An empty library shows: "Empty garage. Add a folder of your own game backups ("Add folder...") and they line up here,
