@@ -344,7 +344,8 @@ public sealed partial class MsxBios
     /// the screen without BASIC.</summary>
     void BootNext()
     {
-        // back to the start-up's own page setup after each cartridge (the page it used: BIOS in page 1, RAM in page 2)
+        // back to the start-up's own page setup after each cartridge (the BIOS in pages 0 and 1, RAM in page 2)
+        _m.SelectSlot(0, 0);
         _m.SelectSlot(1, 0);
         _m.SelectSlot(2, _m.RamSlot);
         while (_bootIndex + 2 < _bootList.Length)
@@ -352,7 +353,10 @@ public sealed partial class MsxBios
             int slot = _bootList[_bootIndex], page = _bootList[_bootIndex + 1], init = _bootList[_bootIndex + 2];
             _bootIndex += 3;
             if (init == 0) continue;
+            // INIT is called the way CALSLT calls: the page holding INIT shows the cartridge's slot (some small cartridges
+            // appear in every page and start in page 0, where the header's page would leave the BIOS)
             _m.SelectSlot(page, slot);
+            if (init >> 14 != page) _m.SelectSlot(init >> 14, slot);
             SyncSlotTable();
             Cpu.SP = 0xF380;
             Push(_bootRet);

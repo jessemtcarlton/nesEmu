@@ -47,6 +47,10 @@ throughput implies for that command (sprites on, off, screen off). LINE, SRCH, P
 picture is 256 wide, or 512 when any line of the frame is in a 512-dot mode (TEXT 2, GRAPHIC 5, GRAPHIC 6); the 256-dot lines
 are then doubled, the way the PC Engine core makes mixed-width frames. 192 or 212 lines, 424 with interlace and alternate pages.
 
+**Settled by games** (docs/site/errata.md): the BIOS's VDP routines (WRTVDP, SETRD, SETWRT, RDVRM, WRTVRM, FILVRM, LDIRMV,
+LDIRVM, DISSCR, ENASCR) end with interrupts enabled; INIT is called the way CALSLT calls, so a cartridge whose INIT lies in
+page 0 starts there (Sparkie, Crazy Train), with a plain cartridge shown again in page 0.
+
 **Unverified details** (marked in the code): the line interrupt's place in the line and its use of R23; sprites following R23;
 GRAPHIC 5's sprite colour split; GRAPHIC 7's fixed sprite colours; the command unit costs of LINE, SRCH, PSET and POINT; the
 R14 carry in the character modes; NX = 0 meaning the full width; the WD2793 register layout; the PSG's volume curve.

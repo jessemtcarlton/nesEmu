@@ -119,6 +119,9 @@ public sealed class MsxCartridge : MsxSlotDevice
         {
             int i = a - PlainBase;
             if (_rom.Length <= 0x2000 && i >= 0 && i < 0x4000) i &= 0x1FFF; // an 8 KB chip decodes 13 lines: mirrored in its page
+            // page 0 below a cartridge at 4000h shows it again (cartridges decoded by the slot select alone; those that start
+            // in page 0 rely on it; the BIOS looks for headers only in pages 1 and 2, so no second header is seen)
+            else if (a < 0x4000 && PlainBase == 0x4000 && _rom.Length <= 0x8000) i = (a & 0x3FFF) % Math.Min(_rom.Length, 0x4000) + (_rom.Length > 0x4000 ? 0x4000 : 0);
             return (uint)i < (uint)_rom.Length ? _rom[i] : (byte)0xFF;
         }
         if (a < 0x4000 || a >= 0xC000) return 0xFF;
@@ -271,7 +274,9 @@ public sealed class MsxCartridge : MsxSlotDevice
                 case 0x7000: scc++; ascii8++; ascii16++; break;
             }
         }
-        if (rom.Length <= 0x10000 && konami + scc + ascii8 + ascii16 < 4) return MsxMapper.Plain;
+        // a 48 / 64 KB image whose header is at its start with INIT in 4000h-7FFFh is banked (it would sit at 4000h, not 0000h)
+        bool bankedHeader = rom[0] == 'A' && rom[1] == 'B' && !(rom[0x4000] == 'A' && rom[0x4001] == 'B') && (rom[3] & 0xC0) == 0x40;
+        if (rom.Length <= 0x10000 && konami + scc + ascii8 + ascii16 < 4 && !bankedHeader) return MsxMapper.Plain;
         MsxMapper best = MsxMapper.Ascii16;
         int score = ascii16;
         if (ascii8 > score) { best = MsxMapper.Ascii8; score = ascii8; }

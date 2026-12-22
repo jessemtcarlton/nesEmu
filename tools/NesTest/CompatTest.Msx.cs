@@ -7,7 +7,7 @@ static partial class CompatTest
 {
     /// <summary>An MSX / MSX2 cartridge, tape or disk with BeamRacer's BIOS (MsxTest.Boot: the machine by the folder, the region by
     /// the name); the script's pad on both joystick ports (A / B the triggers, Select = SPACE, Start = RETURN, player 1's
-    /// directions also the cursor keys). "no-start" is BeamRacer's own start screen left showing (no cartridge, disk or tape
+    /// directions also the cursor keys); the digit keys 1 (at 10 s) and 0 (at 15 s), every 30 s, for menus that wait for them. "no-start" is BeamRacer's own start screen left showing (no cartridge, disk or tape
     /// program took over).</summary>
     static Result RunMsx(string rom, int frames, double seconds, string? shots, Stopwatch sw)
     {
@@ -25,11 +25,17 @@ static partial class CompatTest
         string status = "ok", detail = "";
         try
         {
+            var kb = m.Input.Keyboard!;
+            int one = kb.Find("1")?.Bit ?? -1, zero = kb.Find("0")?.Bit ?? -1;
             for (int f = 0; f < frames; f++)
             {
                 var input = new InputFrame();
                 byte b = DiffTest.DefaultInput(f);
                 input[0] = b; input[1] = b;
+                // menus that wait for a digit ("1 PLAYER", "0 START GAME"): 1 at 10 s, 0 at 15 s, every 30 s
+                int t = f % 1800;
+                if (t is >= 600 and < 606) kb.Set(ref input, one, true);
+                if (t is >= 900 and < 906) kb.Set(ref input, zero, true);
                 m.ApplyInput(input);
                 m.RunFrame();
                 p.After(m.FrameBuffer, m.FrameWidth * m.FrameHeight, m.ReadSamples, true);

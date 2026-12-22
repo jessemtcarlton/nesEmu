@@ -1,5 +1,4 @@
 using NesCore.Display;
-using NesCore.Systems;
 
 namespace NesEmu;
 

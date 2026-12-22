@@ -71,7 +71,8 @@ static partial class MsxTest
         Check(sr.Read(0x8000) == 0x42 && sr.Sram is { } ram && ram[0] == 0x42, "ASCII8 SRAM: the battery RAM maps and keeps writes");
         // plain 32 KB at 4000h
         var p = new MsxCartridge(Banked(32), MsxMapper.Plain);
-        Check(p.Read(0x4000) == (byte)'A' && p.Read(0x6000) == 1 && p.Read(0x8000) == 2 && p.Read(0x0000) == 0xFF, "Plain 32 KB: at 4000h-BFFFh");
+        Check(p.Read(0x4000) == (byte)'A' && p.Read(0x6000) == 1 && p.Read(0x8000) == 2 && p.Read(0x0000) == p.Read(0x8000) && p.Read(0xC000) == 0xFF,
+            "Plain 32 KB: at 4000h-BFFFh, page 0 showing its second half (the mirror page-0 starters use)");
         // detection: Konami SCC writes (LD (5000h),A ... LD (B000h),A) and ASCII 8 writes (6000h ... 7800h)
         var dk = Banked(256);
         for (int i = 0; i < 4; i++) { int at = 0x100 + i * 3; dk[at] = 0x32; dk[at + 1] = 0x00; dk[at + 2] = (byte)(0x50 + i * 0x20); }

@@ -54,28 +54,35 @@ public sealed partial class MsxBios
     /// <summary>The VRAM addresses the BIOS routines take: 14 bits on the MSX1, 16 on the MSX2.</summary>
     int VramMask => Msx2 ? 0xFFFF : 0x3FFF;
 
-    void Disscr() => OutReg(1, (byte)(SavedReg(1) & ~0x40));
-    void Enascr() => OutReg(1, (byte)(SavedReg(1) | 0x40));
+    /// <summary>The VDP routines guard their two-byte port writes with DI and end with interrupts enabled. The BIOS documents do not
+    /// say so; games show it: Bosconian calls ENASLT (which leaves interrupts off), sets its registers with WRTVDP and then waits
+    /// in a loop for the interrupt it never enables itself (docs/site/errata.md).</summary>
+    void VdpEi() => Cpu.Iff1 = Cpu.Iff2 = true;
+
+    void Disscr() { OutReg(1, (byte)(SavedReg(1) & ~0x40)); VdpEi(); }
+    void Enascr() { OutReg(1, (byte)(SavedReg(1) | 0x40)); VdpEi(); }
 
     /// <summary>WRTVDP (0047h): register C = B.</summary>
     void Wrtvdp()
     {
         OutReg(Cpu.C & (Msx2 ? 0x3F : 0x07), Cpu.B);
+        VdpEi();
         Cost(60);
     }
 
     void Rdvdp() => Cpu.A = _m.In(0x99);
 
-    void Rdvrm() { Cpu.A = VramPeek(Cpu.HL & VramMask); Cost(60); }
-    void Wrtvrm() { VramAddress(Cpu.HL & VramMask, true); _m.Out(0x98, Cpu.A); Cost(60); }
-    void Setrd() => VramAddress(Cpu.HL & VramMask, false);
-    void Setwrt() => VramAddress(Cpu.HL & VramMask, true);
+    void Rdvrm() { Cpu.A = VramPeek(Cpu.HL & VramMask); VdpEi(); Cost(60); }
+    void Wrtvrm() { VramAddress(Cpu.HL & VramMask, true); _m.Out(0x98, Cpu.A); VdpEi(); Cost(60); }
+    void Setrd() { VramAddress(Cpu.HL & VramMask, false); VdpEi(); }
+    void Setwrt() { VramAddress(Cpu.HL & VramMask, true); VdpEi(); }
 
     /// <summary>FILVRM (0056h): BC bytes of A from HL.</summary>
     void Filvrm()
     {
         int n = Cpu.BC;
         VramFill(Cpu.HL & VramMask, n, Cpu.A);
+        VdpEi();
         Cost(40 + n * 24);
     }
 
@@ -85,6 +92,7 @@ public sealed partial class MsxBios
         int n = Cpu.BC, src = Cpu.HL & VramMask, dst = Cpu.DE;
         VramAddress(src, false);
         for (int i = 0; i < n; i++) Poke((dst + i) & 0xFFFF, _m.In(0x98));
+        VdpEi();
         Cost(40 + n * 30);
     }
 
@@ -94,6 +102,7 @@ public sealed partial class MsxBios
         int n = Cpu.BC, src = Cpu.HL, dst = Cpu.DE & VramMask;
         VramAddress(dst, true);
         for (int i = 0; i < n; i++) _m.Out(0x98, Peek((src + i) & 0xFFFF));
+        VdpEi();
         Cost(40 + n * 30);
     }
 

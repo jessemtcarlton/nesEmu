@@ -238,6 +238,8 @@ static partial class MsxTest
         double ms = sw.Elapsed.TotalMilliseconds / frames;
         CompatTest.Png.Save(m.FrameBuffer, a[2], m.FrameWidth, m.FrameHeight);
         Console.WriteLine($"{m.System} {m.RegionName} mapper {(m.Cart?.Mapper.ToString() ?? "-")} PC={m.Cpu.PC:X4} slots {m.SlotOfPage(0):X}/{m.SlotOfPage(1):X}/{m.SlotOfPage(2):X}/{m.SlotOfPage(3):X} SCRMOD {m.Peek(MsxBios.Scrmod)} {m.FrameWidth}x{m.FrameHeight} {ms:F2} ms/frame");
+        Console.WriteLine("vdp: " + string.Join(" ", Enumerable.Range(0, 8).Select(r => m.Vdp.Register(r).ToString("X2", System.Globalization.CultureInfo.InvariantCulture)))
+            + $" iff={m.Cpu.Iff1} im={m.Cpu.IM} halt={m.Cpu.Halted} sp={m.Cpu.SP:X4} hooks FD9A={m.Peek(0xFD9A):X2} FD9F={m.Peek(0xFD9F):X2}");
         Console.WriteLine("screen: " + ScreenLine(m, 0) + " | " + ScreenLine(m, 2) + " | " + ScreenLine(m, 3));
         return 0;
     }
