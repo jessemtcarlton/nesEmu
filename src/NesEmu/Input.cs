@@ -45,13 +45,16 @@ public sealed class Input
         return pid == (uint)Environment.ProcessId;
     }
 
+    /// <summary>The PC keyboard is captured by an emulated keyboard (EmulatorHost.Keyboard.cs): keys drive no pad and no held hotkey.</summary>
+    public volatile bool KeyboardCaptured;
+
     /// <summary>Family BASIC keyboard mode (UI thread writes, emulation thread reads): the PC keyboard types on the Family BASIC
     /// keyboard (<see cref="FamilyKeyboardKeys"/>) and drives no buttons or held hotkeys; controllers keep working.</summary>
     public volatile bool KeyboardMode;
     /// <summary>Keyboard mode is on and the running game has the keyboard plugged in (set by <see cref="Apply"/>).</summary>
     volatile bool _typing;
 
-    KeyReader? Keys(bool active) => active && !_typing ? Win32Keys.Instance : null;
+    KeyReader? Keys(bool active) => active && !_typing && !KeyboardCaptured ? Win32Keys.Instance : null;
 
     public bool FastForwardHeld => _res.Held(Hotkey.FastForward, Keys(AppActive()), _anyPads, false);
     public bool RewindHeld => _res.Held(Hotkey.Rewind, Keys(AppActive()), _anyPads, false);

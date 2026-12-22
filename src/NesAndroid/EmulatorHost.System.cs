@@ -1,5 +1,6 @@
 using Android.Graphics;
 using Android.Runtime;
+using CommodoreCore;
 using GbaCore;
 using GbCore;
 using Java.Nio;
@@ -120,7 +121,9 @@ public sealed unsafe partial class EmulatorHost
     /// <summary>Host input as the running core takes it. The NES gets every device. The other consoles get pad bytes holding the
     /// core's own frame (<see cref="FillSampler"/>): the Game Boy pad 1 (turbo pressed into its buttons here, so movies and netplay
     /// carry plain buttons), the Super NES pads 1-2 in bytes 0-3, the GBA's pad in bytes 0-1; plus the reset / power flags.</summary>
-    PortInput ForCore(in PortInput p)
+    PortInput ForCore(in PortInput p) => NesActive ? p : WithTail(ForCoreBase(p)); // keys and media commands: EmulatorHost.Keyboard.cs
+
+    PortInput ForCoreBase(in PortInput p)
     {
         if (NesActive) return p;
         var q = p;
@@ -148,7 +151,7 @@ public sealed unsafe partial class EmulatorHost
         }
         // the NES pad's A / B / Start / Select are the Game & Watch's Action / Time / Game A / Game B, its Turbo B the Alarm key
         if (GwActive) return GwCore.GwNesPad.FromNesPads(q, Gw.FrameCount);
-        return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Flags = q.Flags };
+        return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Flags = q.Flags, Tail = q.Tail }; // the tail: a computer's keys, a media command
     }
 
     /// <summary>Applies a frame of input to the running core (EmuLock).</summary>
@@ -157,7 +160,7 @@ public sealed unsafe partial class EmulatorHost
         if (NesActive) { Nes.ApplyInput(p); return; }
         // the callers pass frames ForCore has made; the Sega, Pokémon Mini, Game & Watch and plugin conversions (NES pad bits to
         // the console's) must not run twice
-        var f = (SmsActive || PmActive || GwActive || PluginActive ? p : ForCore(p)).ToFrame();
+        var f = (SmsActive || PmActive || GwActive || PluginActive ? p : ForCoreBase(p)).ToFrame(); // not ForCore: a movie's keys must not be replaced by live ones
         InputDisplay.NoteApplied(f); // the NES keeps its own (Nes.LastInput)
         _core.ApplyInput(f);
     }
@@ -179,8 +182,10 @@ public sealed unsafe partial class EmulatorHost
     void LoadCartridgeGame(ConsoleSystem system, byte[] data, string displayName, byte[]? patch, string? patchName, string? ephemeralName,
         GbModel? gbModel, string? identityName)
     {
-        var file = RomImage.Read(data, displayName, RomFiles.Extensions(system), patch, patchName, system == ConsoleSystem.SuperNes);
-        var image = file.Image;
+        // the VIC-20 and the C64 open programs, cartridges, disks and tapes their own way (CbmContent: a zip's several files)
+        var cbm = RomFiles.IsCommodore(system) ? CbmContent.Open(data, displayName, patch) : null;
+        var file = cbm != null ? null : RomImage.Read(data, displayName, RomFiles.Extensions(system), patch, patchName, system == ConsoleSystem.SuperNes);
+        var image = cbm?.Image ?? file!.Image;
         ICartridgeCore core;
         Action load;
         switch (system)
@@ -232,6 +237,19 @@ public sealed unsafe partial class EmulatorHost
                     Md.MarsBiosOverride = null; // the 32X's boot ROMs by the BIOS setting (MarsBiosFile.Mode)
                     Md.Load(md, regionName);
                     Md.SixButton[0] = Md.SixButton[1] = six;
+                };
+                break;
+            }
+            case ConsoleSystem.Vic20:
+            case ConsoleSystem.Commodore64:
+            {
+                var m = MakeCbm(system, displayName);
+                string? saveBase = ephemeralName == null ? SaveBaseFor(identityName ?? displayName, patch != null ? patchName ?? "patch" : null) : null;
+                core = m;
+                load = () =>
+                {
+                    if (cbm!.Media != null && saveBase != null) NesCore.Media.MediaOverlay.LoadAll(System.IO.Path.Combine(_saveDir, saveBase), cbm.Media);
+                    cbm.LoadInto(m);
                 };
                 break;
             }
@@ -296,6 +314,7 @@ public sealed unsafe partial class EmulatorHost
             if (ReferenceEquals(core, Gb)) AttachSensors(); // camera picture source and tilt (EmulatorHost.Sensors.cs)
             if (NesActive) LeaveNes();
             _core = core;
+            AttachKeyboard(); // EmulatorHost.Keyboard.cs
             ApplyDisplay(UserDisplay);
             _gameImage = image;
             _lastRom = ephemeralName == null ? (data, displayName, patch, patchName) : null;
@@ -308,7 +327,7 @@ public sealed unsafe partial class EmulatorHost
             GameTitle = null;
             FramesRun = 0;
             _saveFile = SaveBase == null ? null : SaveFileFor(SaveBase, system);
-            PatchStatus = file.PatchStatus;
+            PatchStatus = file?.PatchStatus;
             LoadWatch();
             LoadCartBattery();
             UserPaused = false;
@@ -334,6 +353,7 @@ public sealed unsafe partial class EmulatorHost
     {
         ReleaseSensors();
         _core = Nes;
+        AttachKeyboard();
         _gameImage = null; _lastSaved = null;
         _hdValid = false;
         ApplyDisplay(UserDisplay);
@@ -348,7 +368,8 @@ public sealed unsafe partial class EmulatorHost
         int w = _core.FrameWidth, h = _core.FrameHeight;
         var src = _core.FrameBuffer;
         uint* d = _pix;
-        bool bigPlugin = PluginActive && (w > Ppu.Width || h > Ppu.Height); // a plugin's 320 / 512-wide or double-height picture, as the Mega Drive's / Super NES's
+        bool bigPlugin = PluginActive && (w > Ppu.Width || h > Ppu.Height) // a plugin's 320 / 512-wide or double-height picture, as the Mega Drive's / Super NES's
+            || _core is CbmMachine; // the VIC-20's and the C64's pictures with their borders (up to 403 wide)
         if (SnesActive || MdActive || PceActive || bigPlugin)
         {
             int lh = FrontFrame.CopyHalf(src, w, h, _snesLow);
@@ -434,7 +455,7 @@ public sealed unsafe partial class EmulatorHost
     /// a Mega Drive 320-wide or double-resolution frame at its own size (320 or 256 x 240 / 480).</summary>
     void ConvertConsoleHd(uint[] src, int w, int h)
     {
-        bool md = MdActive || PceActive || (PluginActive && w != 2 * Ppu.Width); // a plugin's 512-wide picture as the Super NES's, others as the Mega Drive's
+        bool md = MdActive || PceActive || _core is CbmMachine || (PluginActive && w != 2 * Ppu.Width); // a plugin's 512-wide picture as the Super NES's, others as the Mega Drive's
         int Hw = md ? w : Ppu.Width * 2, Hh = md ? FrontFrame.HdRows(h) : Ppu.Height * 2, N = Hw * Hh;
         if (_hdTmp.Length != N) _hdTmp = new uint[N];
         if (md) FrontFrame.CopyWide(src, w, h, _hdTmp);
@@ -491,6 +512,7 @@ public sealed unsafe partial class EmulatorHost
     void SaveCartBattery()
     {
         var c = CartCore!;
+        SaveCbmMedia();
         SaveSlotBBattery();
         if (!c.HasBattery || _saveFile == null || c.GetBatteryRam() is not { } data) return;
         Directory.CreateDirectory(_saveDir);

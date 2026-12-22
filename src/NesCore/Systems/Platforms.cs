@@ -67,6 +67,8 @@ public static class Platforms
             B(ConsoleSystem.GameAndWatch, "gw", "Nintendo - Game & Watch"),
             B(ConsoleSystem.PcEngine, "pce", "NEC - PC Engine - TurboGrafx-16"),
             B(ConsoleSystem.SuperGrafx, "sgx", "NEC - PC Engine SuperGrafx"),
+            B(ConsoleSystem.Vic20, "vic20", "Commodore - VIC-20"),
+            B(ConsoleSystem.Commodore64, "c64", "Commodore - 64", "Commodore - 64 (Tapes)", "Commodore - 64 (PP)"),
         ];
     }
 
@@ -286,7 +288,7 @@ public static class Platforms
     static InputLayout MakeLayout(string id, InputLayoutSpec spec, out uint[][] roles, out bool four)
     {
         if (spec.Ports == null || spec.Ports.Count is < 1 or > 8) throw new ArgumentException($"Platform {id}: the input layout needs 1 to 8 ports");
-        var used = new byte[InputFrame.Size];
+        var used = new byte[InputFrame.PadBytes];
         used[InputLayoutSpec.FlagsOffset] = InputLayoutSpec.ResetFlag | InputLayoutSpec.PowerFlag;
         void Claim(string what, int offset, int width, uint mask)
         {
@@ -303,8 +305,8 @@ public static class Platforms
         for (int k = 0; k < spec.Ports.Count; k++)
         {
             var p = spec.Ports[k];
-            if (p == null || p.Buttons == null || p.Width is < 1 or > 4 || p.Offset < 0 || p.Offset + p.Width > InputFrame.Size || p.Buttons.Count > 8 * p.Width || p.Buttons.Count == 0)
-                throw new ArgumentException($"Platform {id}: port {k + 1} does not fit an input frame ({InputFrame.Size} bytes; 1-4 bytes, a bit per button)");
+            if (p == null || p.Buttons == null || p.Width is < 1 or > 4 || p.Offset < 0 || p.Offset + p.Width > InputFrame.PadBytes || p.Buttons.Count > 8 * p.Width || p.Buttons.Count == 0)
+                throw new ArgumentException($"Platform {id}: port {k + 1} does not fit an input frame ({InputFrame.PadBytes} bytes; 1-4 bytes, a bit per button)");
             uint mask = p.Buttons.Count == 32 ? uint.MaxValue : (1u << p.Buttons.Count) - 1;
             Claim("port " + p.Name, p.Offset, p.Width, mask);
             roles[k] = new uint[12];
@@ -322,7 +324,7 @@ public static class Platforms
         {
             var kind = c.Kind switch { ControlKind.Axis => InputControlKind.Axis, ControlKind.Valid => InputControlKind.Valid, _ => InputControlKind.Button };
             var ic = new InputControl(c.Device, c.Name, kind, c.Offset, c.Mask, c.Width, c.Signed, c.Min, c.Max);
-            if (c.Offset < 0 || c.Offset + (kind == InputControlKind.Axis ? c.Width : 1) > InputFrame.Size)
+            if (c.Offset < 0 || c.Offset + (kind == InputControlKind.Axis ? c.Width : 1) > InputFrame.PadBytes)
                 throw new ArgumentException($"Platform {id}: control {c.Device} {c.Name} does not fit an input frame");
             Claim($"control {c.Device} {c.Name}", c.Offset, kind == InputControlKind.Axis ? c.Width : 1, kind == InputControlKind.Axis ? (c.Width == 2 ? 0xFFFFu : 0xFFu) : c.Mask);
             controls.Add(ic);

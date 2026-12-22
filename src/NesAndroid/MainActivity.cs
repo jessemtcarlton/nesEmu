@@ -27,6 +27,8 @@ public sealed class GameLayout : FrameLayout
     public View? PlayerView;
     /// <summary>Lua canvas panel (MainActivity.Lua.cs), under the touch controls; Gone when the script has no canvas.</summary>
     public View? CanvasPanel;
+    /// <summary>The on-screen keyboard of a computer (KeyboardOverlayView: full size, it draws and takes touches only in its band).</summary>
+    public View? ComputerKeyboardView;
     /// <summary>The on-screen Family BASIC keyboard (MainActivity.FamilyBasic.cs), over the touch controls; Gone while hidden.</summary>
     public View? KeyboardView;
 
@@ -131,6 +133,7 @@ public sealed class GameLayout : FrameLayout
         OpenButton.Layout(cx - ow / 2, cy - oh / 2, cx - ow / 2 + ow, cy - oh / 2 + oh);
         if (TasBar != null) { int tw = TasBar.MeasuredWidth; TasBar.Layout(g.CenterX() - tw / 2, bt, g.CenterX() - tw / 2 + tw, bt + TasBar.MeasuredHeight); }
         PlayerView?.Layout(left, top, w - right, h);
+        ComputerKeyboardView?.Layout(0, 0, w, h);
         MenuOverlay?.Layout(0, 0, w, h);
         if (CanvasPanel is { Visibility: not ViewStates.Gone } cp) { var cr = CanvasRect(w, h); cp.Layout(cr.Left, cr.Top, cr.Right, cr.Bottom); }
         if (KeyboardView is { Visibility: not ViewStates.Gone } kv) { var kr = KeyboardRect(w, h); kv.Layout(kr.Left, kr.Top, kr.Right, kr.Bottom); }
@@ -153,6 +156,7 @@ public sealed class GameLayout : FrameLayout
             cp.Measure(MeasureSpec.MakeMeasureSpec(Math.Max(0, cr.Width()), MeasureSpecMode.Exactly), MeasureSpec.MakeMeasureSpec(Math.Max(0, cr.Height()), MeasureSpecMode.Exactly));
         }
         MenuOverlay?.Measure(MeasureSpec.MakeMeasureSpec(w, MeasureSpecMode.Exactly), MeasureSpec.MakeMeasureSpec(h, MeasureSpecMode.Exactly));
+        ComputerKeyboardView?.Measure(MeasureSpec.MakeMeasureSpec(w, MeasureSpecMode.Exactly), MeasureSpec.MakeMeasureSpec(h, MeasureSpecMode.Exactly));
         if (KeyboardView is { Visibility: not ViewStates.Gone } kv)
         {
             var kr = KeyboardRect(w, h);
@@ -228,6 +232,7 @@ public partial class MainActivity : Activity
         LoadConsolePrefs();
         LoadGameBoyPrefs(); // MainActivity.GameBoy.cs
         LoadSnesGbaPrefs(); // MainActivity.Consoles.cs
+        LoadCommodorePrefs(); // MainActivity.Commodore.cs
         InitSensors(); // camera and tilt (MainActivity.GameBoySensors.cs)
         _host.ApplyDisplay(DisplayPrefs.Load(this));
         _host.Error += msg => RunOnUiThread(() => Toast.MakeText(this, msg, ToastLength.Long)!.Show());
@@ -289,6 +294,7 @@ public partial class MainActivity : Activity
         root.AddView(_controls);
         CreateFamilyKeyboard(root); // MainActivity.FamilyBasic.cs: over the touch controls while shown
         root.AddView(_fpsText);
+        CreateKeyboardOverlay(root); // MainActivity.Keyboard.cs: above the touch controls
         root.AddView(_infoText); // after the SurfaceView: a view drawn before it is erased by its punch-through (the overlay was invisible)
         root.AddView(menu);
         root.AddView(_openButton);
@@ -679,6 +685,7 @@ public partial class MainActivity : Activity
         if (HandleHdPackResult(requestCode, resultCode, data)) return;
         if (HandleBootRomResult(requestCode, resultCode, data)) return;
         if (HandleGbaBiosResult(requestCode, resultCode, data)) return;
+        if (HandleCbmRomResult(requestCode, resultCode, data)) return;
         if (HandleAddOnResult(requestCode, resultCode, data)) return;
         if (HandleMarsBiosResult(requestCode, resultCode, data)) return;
         if (HandleCameraPictureResult(requestCode, resultCode, data)) return;
@@ -902,6 +909,7 @@ public partial class MainActivity : Activity
                 if (e.Action == KeyEventActions.Down && e.RepeatCount == 0) OpenMenu();
                 return true;
             }
+            if (KeyboardKey(e)) return true; // a physical keyboard on a computer (MainActivity.Keyboard.cs)
             if (HandleFamilyKey(e)) return true; // typing on the Family BASIC keyboard (MainActivity.FamilyBasic.cs)
             if (GamepadInput.HandleKey(e)) return true;
         }

@@ -39,9 +39,10 @@
     <ProjectReference Include="..\GwCore\GwCore.csproj" />
     <ProjectReference Include="..\M68kCore\M68kCore.csproj" />
     <ProjectReference Include="..\MdCore\MdCore.csproj" />
+    <ProjectReference Include="..\Mos6502Core\Mos6502Core.csproj" />
+    <ProjectReference Include="..\CommodoreCore\CommodoreCore.csproj" />
     <ProjectReference Include="..\Sh2Core\Sh2Core.csproj" />
     <ProjectReference Include="..\PceCore\PceCore.csproj" />
-    <ProjectReference Include="..\Mos6502Core\Mos6502Core.csproj" />
     <ProjectReference Include="..\AtariCore\AtariCore.csproj" />
     <!-- save states walk NesCore fields via reflection: keep them all -->
     <TrimmerRootAssembly Include="NesCore" />

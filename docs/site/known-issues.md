@@ -103,6 +103,34 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Games that stop.** After Burner II runs into data and executes BRK; Dungeon Explorer freezes with the current 384 KB layout (an older one ran it but broke others); the rest stop on a blank or still screen for reasons not yet found. (`NesTest compat sweep on branch pcengine`)
 - **Sweep, PC Engine / TurboGrafx-16.** 1 fail, 0 unsupported, 6 flagged of 297 (2026-12-21): [list](compat/pce.md).
 
+## Commodore 64
+
+- **Built-in firmware limits.** Fast loaders and programs that drive the serial bus need the original KERNAL and a 1541 drive ROM; no REL files; floats rounded to the 5-byte format. (`docs/cleanroom/COMMODORE.md`)
+- **VIC-II details.** No sprite crunching or grey dots. (`docs/cleanroom/COMMODORE.md`)
+- **Keyboard ghosting.** Three keys never make a fourth. (`src/CommodoreCore/CbmKeyboard.cs`)
+- **Unsupported cartridge types.** Freezers (Action Replay, The Expert, ...) and types outside the list run as plain ROMs and mostly fail. (`src/CommodoreCore/C64Cartridge.cs`)
+- **Tapes need the original KERNAL.** Most commercial tapes start a turbo loader from their first block. With the built-in firmware 77 of a 154-tape sample stopped with a BASIC error and many more at READY; with Commodore's KERNAL 124 of the same 154 were loading or running after 60 s (tape loads take minutes, so many were still loading). (`compat sweeps of the Tapes set on branch commodore (built-in, then NES_CBM_ROMS)`)
+- **Disk loads outlast the sweep.** On a 152-disk sample of the Preservation Project set (original KERNAL, true 1541) 79 were running after 60 s; on the contact sheet many of the rest are still at SEARCHING / LOADING with the KERNAL's slow serial loader, some report FILE NOT FOUND or stop on a jam (cause not yet found: copy protection, a second disk side or drive timing, unverified). (`compat sweep of the PP set on branch commodore`)
+- **Utility cartridges hand back to BASIC.** BASIC extensions, monitors, fast loaders and freezers start, change BASIC and return to READY, which the sweep flags (basic-ready). Most of them patch the original BASIC / KERNAL and need the original ROMs; Final Cartridge (types 3, 13), Super Snapshot (20), Warp Speed (16), Magic Formel (14) and Happy-Packer (12) are hardware types the core maps as plain ROMs. A few games also end at READY (unverified why). (`sweep (tools/NesTest/CompatTest.Cbm.cs), src/CommodoreCore/C64Cartridge.cs`)
+- **Raw cartridge dumps the loader does not recognise.** Zips of .bin chips with no .crt header in sizes or chip sets the loader does not map (two 32 KB chips, 8194 bytes, 4 KB at an unknown address). (`src/CommodoreCore/CbmMachine.cs`)
+- **Firmware zips in the set.** The set's [BIOS] zips are ROMs (computers and drives), not programs: set them in Emulation > Commodore > Firmware. (`src/CommodoreCore/CbmMachine.cs`)
+- **Jams and blank screens.** Freezers and multi-game carts of unsupported types jam (The Expert, Dela S-4, two Power Play compilations); a few games end on a blank or one-colour screen (cause not yet found). (`sweep`)
+- **Sweep, Commodore 64 (cartridges).** 41 fail, 0 unsupported, 114 flagged of 327 (2026-12-21): [list](compat/c64.md).
+- **Sweep, Commodore 64 (Tapes).** 26 fail, 0 unsupported, 4 flagged of 154 (2026-12-21): [list](compat/c64.md).
+- **Sweep, Commodore 64 (PP, Preservation Project .nib disks).** 17 fail, 0 unsupported, 56 flagged of 152 (2026-12-21): [list](compat/c64.md).
+
+## Commodore VIC-20
+
+- **Built-in firmware limits.** Fast loaders and programs that drive the serial bus need the original KERNAL and a 1541 drive ROM; no REL files; floats rounded to the 5-byte format. (`docs/cleanroom/COMMODORE.md`)
+- **Keyboard ghosting.** Three keys never make a fourth. (`src/CommodoreCore/CbmKeyboard.cs`)
+- **VIC details.** No interlace bit, no open bus at 9100h-910Fh, light pen only latched. (`docs/cleanroom/COMMODORE.md`)
+- **Title screens waiting for a key.** The sweep's scripted input presses SPACE, RETURN and fire only; these stop at a title or menu asking for F1, Y / N or a number (seen on the contact sheet), so they count as frozen without being broken. (`sweep contact sheet, tools/NesTest/CompatTest.Cbm.cs`)
+- **Black screen with the built-in firmware.** These stay on a blank screen with BeamRacer's KERNAL: the Scott Adams adventure cartridges started with SYS 32592, several 16 KB cartridges and the BASIC extensions and monitors that patch the original BASIC ROM. Cause not yet found for the games (unverified whether the original ROMs run them). (`sweep contact sheet`)
+- **CPU jams.** Stop on a jam opcode early: a ROM placed at the wrong address or a KERNAL entry the built-in firmware lacks (unverified which). (`sweep`)
+- **Back at READY.** BASIC extensions, toolkits and the music cartridges start and return to READY, which the sweep flags (basic-ready); several patch the original BASIC and need the original ROMs (unverified which). A few games also end at READY with the built-in firmware (Amazing Maze, Space Snake, Titan, Tutankham, Kindercomp; cause not yet found). (`sweep (tools/NesTest/CompatTest.Cbm.cs)`)
+- **Firmware zips in the set.** The set's [BIOS] zips are the ROMs themselves, not programs: set them in Emulation > Commodore > Firmware. (`src/CommodoreCore/CbmMachine.cs`)
+- **Sweep, Commodore VIC-20.** 18 fail, 0 unsupported, 84 flagged of 292 (2026-12-21): [list](compat/vic20.md).
+
 ## Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx
 
 - **Supercharger multiload and a few tapes.** Rabbit Transit stops at its second load; Dragonstomper and Frogger jam; Fireball shows nothing; Communist Mutants and Suicide Mission freeze. (`src/AtariCore/A2600/Cart2600.Ar.cs`)

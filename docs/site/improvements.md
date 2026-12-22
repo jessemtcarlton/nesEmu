@@ -78,6 +78,20 @@ More in [What the app does](app.md).
 - **Five-player netplay.** The multitap's five pads travel over netplay and in movies (protocol 20).
 - **Backup RAM for every HuCard.** A Tennokoe Bank / backup booster is always plugged in; its 2 KB is saved like a battery save.
 
+## Commodore 64
+
+- **Runs without Commodore's ROMs.** The built-in KERNAL and BASIC load and run cartridges, programs, tapes and disks.
+- **Disks are never written.** Writes go to a per-game overlay with the saves; Revert throws it away.
+- **Paste text.** The clipboard is typed on the emulated keyboard at a rate the firmware reads.
+- **Movies, netplay, rewind and run-ahead with the keyboard.** Keys travel in the 32-byte input frame.
+
+## Commodore VIC-20
+
+- **Memory expansion picked for you.** Auto chooses the RAM the cartridge or program needs (Vic20.cs).
+- **Runs without Commodore's ROMs.** The built-in KERNAL and BASIC load and run cartridges, programs, tapes and disks.
+- **Disks are never written.** Writes go to a per-game overlay with the saves; Revert throws it away.
+- **Paste text.** The clipboard is typed on the emulated keyboard at a rate the firmware reads.
+
 ## Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx
 
 - **No BIOS needed.** The 7800 and the Lynx start without their boot ROMs, with no cartridge signature check and no encryption: homebrew and hacks that were never signed run.

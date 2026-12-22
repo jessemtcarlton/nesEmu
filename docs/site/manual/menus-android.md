@@ -118,6 +118,19 @@ lens profile: scan its QR code, or type its numbers). See [VR and Cardboard](vr.
 **BIOS**: Auto, Built-in, Original files; **Import the 32X BIOS files...** (choose all three: `32X_G_BIOS.BIN`,
 `32X_M_BIOS.BIN`, `32X_S_BIOS.BIN`). The 32X uses the Mega Drive settings above.
 
+## Commodore VIC-20 / 64
+
+**Video standard** (Auto, NTSC (60 Hz), PAL (50 Hz)), **Firmware** (Auto, Built-in, Original ROMs), **Import VIC-20 ROM set
+(zip)...**, **Import C64 ROM set (zip)...**, **Import 1541 drive ROM (zip)...**, **C64 SID** (6581, 8580), **VIC-20 memory** (Auto,
+None, 3 KB, 8 KB, 16 KB, 24 KB, 32 KB), **Border** (Normal, Full, None), **C64 joystick in port 1**. All but the joystick port
+restart a running game; none can change during netplay.
+
+## Keyboard & media
+
+Shown while a computer runs: **On-screen keyboard**, **Keyboard opacity**, **Paste text**, **Stop typing** (see
+[Computer keyboards](controls.md#computer-keyboards)), then one row per drive with its images, next disk, eject, write protect
+and revert.
+
 ## Console revision (NES only)
 
 **CPU** and **PPU** (the same lists as on the desktop, see [Desktop menus](menus-desktop.md#emulation--console-revision-nes-only)),

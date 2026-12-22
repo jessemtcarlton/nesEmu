@@ -49,6 +49,7 @@ static partial class CoreTest
         PokemonMiniCore(); // CoreTest.Pm.cs
         GameAndWatchCore(); // CoreTest.Gw.cs
         MegaDriveCore(); // CoreTest.Md.cs
+        CommodoreCores(); // CoreTest.Cbm.cs
         MarsCore(); // CoreTest.Mars.cs
         PcEngineCore(); // CoreTest.Pce.cs
         BiosSuite("all");

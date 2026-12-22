@@ -1,0 +1,1770 @@
+{
+  "set": "c64",
+  "name": "Commodore 64 (cartridges)",
+  "date": "2026-12-21",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "source": "NesTest compat over the No-Intro C64 set, built-in firmware",
+  "games": [
+    {
+      "title": "128er Quickload (USA, Europe) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "256K-EPROM-System (Germany) (v5) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "64 Doctor (USA, Europe) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 1"
+    },
+    {
+      "title": "64MON (USA, Europe) (v1.03) (Program)",
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "30717 BYTES FREE"
+    },
+    {
+      "title": "Action Cartridge Plus (Germany) (v6.0) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 2"
+    },
+    {
+      "title": "Action Replay Professional (Europe) (v3) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Action Replay Professional (Europe) (v4.2) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 2"
+    },
+    {
+      "title": "Action Replay Professional (Europe) (v6.0) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 2"
+    },
+    {
+      "title": "Action Replay Professional (USA) (v5.0) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 3"
+    },
+    {
+      "title": "Activision Decathlon, The (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Adventure 1 - The Mutant Spiders (USA, Europe)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Adventure 3 - The Fourth Sarcophagus (USA, Europe)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Adventure Creator (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Aegean Voyage (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "After the War (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Alf in the Color Caves (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Alien Sidestep (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Alpha Build (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Alphabet Zoo (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Arnie Armchair's Howzat Cricket Game (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Astroblitz (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Attack of the Mutant Camels (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Avenger (Japan) (v02) (MAX)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Avenger (USA, Europe) (v03) (MAX)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "BadLands (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 1"
+    },
+    {
+      "title": "Batman - The Movie (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Battle Command (Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 166"
+    },
+    {
+      "title": "Battlezone (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 1"
+    },
+    {
+      "title": "BC's Quest for Tires (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Beamrider (USA, Europe)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1"
+    },
+    {
+      "title": "Big Bird's Funhouse (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Big Bird's Special Delivery (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Black Box (USA, Europe) (v2.0) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 2"
+    },
+    {
+      "title": "Blueprint (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bowling (Japan) (MAX)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bridge 64 (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 155"
+    },
+    {
+      "title": "Bubble Burst (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Buck Rogers - Planet of Zoom (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bug Crusher (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 2"
+    },
+    {
+      "title": "C-64 Diagnostic (USA, Europe) (Rev 586220) (Program)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "C-64 Import Test Diag (USA, Europe) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 207"
+    },
+    {
+      "title": "C64-FORTH (USA, Europe) (Program)",
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "38909 BYTES FREE"
+    },
+    {
+      "title": "Calc Result - The Spread Sheet - Advanced (USA, Europe) (Program)",
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@"
+    },
+    {
+      "title": "Calc Result - The Spread Sheet - Easy (USA, Europe) (Alt) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Calc Result - The Spread Sheet - Easy (USA, Europe) (Program)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "Capture 2 (USA, Europe) (Program)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "Castle Hassle (USA, Europe)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1"
+    },
+    {
+      "title": "Centipede (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Chase H.Q. II - Special Criminal Investigation (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Checkers (USA, Europe)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Choplifter! (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Close Encounters of the Worst Kind (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Clowns (Japan) (v01) (MAX)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Clowns (Japan) (v02) (MAX)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Coccinelle cherche dessinateur (France)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 0"
+    },
+    {
+      "title": "Coco-Notes featuring... the Jazz Scats! (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Colossus Chess + Silicon Syborgs + International Football (USA, Europe) (Super Games)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "COMAL 80 (USA, Europe) (Program)",
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "RUN"
+    },
+    {
+      "title": "Commodore 64 Diagnostic (USA, Europe) (Program)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Congo Bongo (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 530"
+    },
+    {
+      "title": "Conrad Disk Booster (Germany) (Program)",
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "$"
+    },
+    {
+      "title": "Cosmic Life (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Crisis Mountain (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 5"
+    },
+    {
+      "title": "Crystal Castles (USA, Europe) (Proto)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cyberball (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 4"
+    },
+    {
+      "title": "Dance Fantasy (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dancing Feats (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Defender (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dela S-4-Modul (USA, Europe) (Program)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 1 PC=$8025"
+    },
+    {
+      "title": "Delta Drawing (USA, Europe) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 1"
+    },
+    {
+      "title": "Designer's Pencil, The (USA, Europe) (Program)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Diamond Mine (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Diary 64 (USA, Europe) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Dig Dug (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 99"
+    },
+    {
+      "title": "Doc'64 (USA, Europe) (v2.2) (Program)",
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "#ERNAL-###  ######  ??? VERSION #"
+    },
+    {
+      "title": "Donkey Kong (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 89"
+    },
+    {
+      "title": "Dot Gobbler (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dot Gobbler (USA, Europe) (Alt)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Double Dragon (USA, Europe) (HES)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Double Dragon (USA, Europe) (Ocean)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dragonsden (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ducks Ahoy! (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Electronic Mailbox-64 (USA, Europe) (Program)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 18 frames (a fade)"
+    },
+    {
+      "title": "Epyx Fast Load Cartridge (USA, Europe) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Ernie's Magic Shapes (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Espial (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "ExBASIC Level II (USA, Europe) (v64.1) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Expert, The (USA, Europe) (Program)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 147 PC=$0109"
+    },
+    {
+      "title": "Express Cartridge (USA, Europe) (Program)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "Facemaker (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Falconian Invaders (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fiendish Freddy's Big Top o' Fun + International Soccer + Flimbo's Quest + Klax (Europe) (C 64 Games System)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 0"
+    },
+    {
+      "title": "Final Cartridge III, The (USA, Europe) (Dec 88) (Program)",
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "38909 BYTES FREE"
+    },
+    {
+      "title": "Final Cartridge III, The (USA, Europe) (May 88) (Program)",
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "38909 BYTES FREE"
+    },
+    {
+      "title": "Final Cartridge III, The (USA, Europe) (Nov 87) (Program)",
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "38909 BYTES FREE"
+    },
+    {
+      "title": "Final Cartridge III, The (USA, Europe) (Sep 87) (Program)",
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "38909 BYTES FREE"
+    },
+    {
+      "title": "Final Cartridge, The (USA, Europe) (Program)",
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "38909 BYTES FREE"
+    },
+    {
+      "title": "Financial Advisor, The (USA, Europe) (Program)",
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "?SYNTAX  ERROR"
+    },
+    {
+      "title": "Format- und Hardcopymodul (Germany) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 0"
+    },
+    {
+      "title": "Fraction Fever (USA, Europe)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Frog Master (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Frogger (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Frogger + River Raid + Activision Decathlon, The + Beamrider (USA, Europe) (Arcade Classic Pak)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 2"
+    },
+    {
+      "title": "Frogger II - Threeedeep! (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Galaxian (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 1"
+    },
+    {
+      "title": "Galaxions + Munchman (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 2"
+    },
+    {
+      "title": "Gateway to Apshai (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ghostbusters (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gorf (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Graf 64 (USA, Europe) (Program)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gridrunner (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 22"
+    },
+    {
+      "title": "Gridrunner II - Attack of the Mutant Camels (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gyruss (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "H.E.R.O. - Helicopter Emergency Rescue Operation (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Halftime Battlin' Bands featuring... the Jazz Scats! (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 288"
+    },
+    {
+      "title": "Happy-Packer (Germany) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "HES Mon 64 (USA, Europe) (Program)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "HES Mon 64 (USA, Europe) (Proto) (Program)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "HES Writer 64 (USA, Europe) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Hop Along Counting (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Human Skeleton Tutorial (USA)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Hypra-Disk-Modul II (Germany) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "IEEE-488 (USA, Europe) (Program)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "International Football (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jack Attack (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "James Bond 007 (USA, Europe)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1"
+    },
+    {
+      "title": "Jawbreaker (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Juice! (USA, Europe)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 914"
+    },
+    {
+      "title": "Jukebox (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 198"
+    },
+    {
+      "title": "Jumpman Junior (USA, Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 8 frames (a fade)"
+    },
+    {
+      "title": "Jungle Hunt (USA, Europe)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1"
+    },
+    {
+      "title": "Jupiter Lander (World) (v02) (MAX)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kickman (World) (v03) (MAX)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kids on Keys (USA, Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 2 frames (a fade)"
+    },
+    {
+      "title": "Kindercomp (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 1"
+    },
+    {
+      "title": "Kung-Fu Master (USA, Europe)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 1105 PC=$0029"
+    },
+    {
+      "title": "Laser Cycles (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lazarian (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lazer Zone (USA, Europe)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Leader Board - Pro Golf Simulator (USA, Europe)",
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "30717 BYTES FREE"
+    },
+    {
+      "title": "Learning with Leeper (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "LeMans (USA, Europe) (MAX)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Linking Logic (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lode Runner (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Logic Levels (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lunar Leeper (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 1"
+    },
+    {
+      "title": "Magic Desk I - Type and File (USA, Europe) (CCS) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Magic Desk I - Type and File (USA, Europe) (VICE) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Magic Formel (USA, Europe) (v1.2) (Program)",
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "38909 BYTES FREE"
+    },
+    {
+      "title": "Magic Voice (USA, Europe) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 1"
+    },
+    {
+      "title": "Mario's Brewery (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "MasterType (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 495"
+    },
+    {
+      "title": "Math Mileage (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "MAX BASIC (Japan) (MAX)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Maze Man (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Maze Master (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 23"
+    },
+    {
+      "title": "Memory Manor (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "MicroProse Soccer + Rick Dangerous + Stunt Car Racer (Europe) (Power Play)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 1 PC=$0103"
+    },
+    {
+      "title": "Miner 2049er (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 1"
+    },
+    {
+      "title": "MINI BASIC I (Japan) (MAX)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Minnesota Fat's Pool Challenger (USA)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 21"
+    },
+    {
+      "title": "Mole Attack (Japan) (v01) (MAX)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Money Wars (Japan) (v01) (MAX)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Moon Patrol (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Moondust (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Motor Mania (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mountain King (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Movie Musical Madness starring the Jazz Scats (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mr. Cool (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mr. TNT (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ms. Pac-Man (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Muistio 64 (Finland) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Music Composer (World) (MAX)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Music Machine (USA, Europe) (MAX)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 2"
+    },
+    {
+      "title": "Myth (Europe)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
+    },
+    {
+      "title": "Narco Police (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Navy Seals (Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 482"
+    },
+    {
+      "title": "Ninja Remix (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 1"
+    },
+    {
+      "title": "Nordic Power Action Cartridge (USA, Europe) (v7.2) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 1"
+    },
+    {
+      "title": "Nova Blast (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Number Nabber, Shape Grabber (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Number Tumblers (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Oil's Well (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 22"
+    },
+    {
+      "title": "Omega Race (Japan) (v02) (MAX)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Omega Race (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pac-Man (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 264"
+    },
+    {
+      "title": "Pagefox (Finland) (Program)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "Paint Brush (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 519"
+    },
+    {
+      "title": "Pancho (France)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pang (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Park Patrol (USA, Europe)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Pastfinder (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Peanut Butter Panic (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pinball Spectacular (World) (MAX)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pipes (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 2"
+    },
+    {
+      "title": "Pit, The (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 4"
+    },
+    {
+      "title": "Pitfall II - Lost Caverns (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pitfall! (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pitstop (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pole Position (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Popeye (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Power Cartridge (USA, Europe) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 1"
+    },
+    {
+      "title": "Princess and the Frog (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Professional Skateboard Simulator + Fast Food + Pro Tennis Simulator (USA, Europe) (Fun Play)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 1 PC=$0103"
+    },
+    {
+      "title": "PS-64 (Finland) (v2.00) (Program)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Q-bert (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rack 'em Up! (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 169"
+    },
+    {
+      "title": "Radar Rat Race (Japan) (v02) (Alt) (MAX)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Radar Rat Race (Japan) (v02) (MAX)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ranch (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rechenlowe, Der - Fit in Addition und Subtraktion - 2.-3. Schuljahr (Germany)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Rechenlowe, Der - Fit in Addition und Subtraktion - 3.-4. Schuljahr (Germany)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Rechenlowe, Der - Fit in Geometrie - 3.-4. Schuljahr (Germany)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Rechenlowe, Der - Fit in Mathematik - 1. Schuljahr (Germany)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Rechenlowe, Der - Fit in Multiplikation und Division - 2.-3. Schuljahr (Germany)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Rechenlowe, Der - Fit in Multiplikation und Division - 3.-4. Schuljahr (Germany)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Rechtschreiblowe, Der - Fit in Rechtschreibung - 3.-4. Schuljahr (Germany)",
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "RUN"
+    },
+    {
+      "title": "Retro Ball (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "REX-Ramfloppy (USA, Europe) (v4.0) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 3"
+    },
+    {
+      "title": "River Raid (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Road Race (Japan) (v02) (MAX)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "RoboCop 2 (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "RoboCop 3 (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Robotron - 2084 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rootin' Tootin' (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 19"
+    },
+    {
+      "title": "Sales Cartridge (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sammy Lightfoot (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 1"
+    },
+    {
+      "title": "Satan (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Save New York (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sea Speller (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sea Wolf (USA, Europe) (MAX)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Seafox (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Seahorse Hide'n Seek (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Serpentine (USA, Europe)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1"
+    },
+    {
+      "title": "Sesame Street - Letter-Go-Round (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shadow of the Beast (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Simons' BASIC (USA, Europe) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Solar Fox (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Song Maker (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Space Action (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Space Gun (Europe)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
+    },
+    {
+      "title": "Space Ric-O-Shay (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Space Shuttle - A Journey into Space (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Speed Math & Bingo Math (USA, Europe) (v01) (MAX)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Speedsaver $C000 (USA, Europe) (Program)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
+    },
+    {
+      "title": "Speedsaver Combi (USA, Europe) (Program)",
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "30717 BYTES FREE"
+    },
+    {
+      "title": "Spitball (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Spy Hunter (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Star Post (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Star Ranger (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Star Trek - Strategic Operations Simulator (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Star Wars - The Arcade Game (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Stat 64 (USA, Europe) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "States and Capitals Tutorial (USA)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Stix (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Story Machine (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Alien (Japan) (v01) (MAX)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Expander 64 (USA, Europe) (Program)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Super Explode 5 (USA, Europe) (Program)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "Super Sketch (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Smash (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Snapshot 5 (Europe) (Program)",
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "38909 BYTES FREE"
+    },
+    {
+      "title": "Super Snapshot 5 (USA) (Program)",
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "38909 BYTES FREE"
+    },
+    {
+      "title": "Super Zaxxon (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tank Wars (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tapper (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 2"
+    },
+    {
+      "title": "Teledata (Sweden) (Program)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 70"
+    },
+    {
+      "title": "Tennis (USA) (CCS)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 368"
+    },
+    {
+      "title": "Tennis (USA) (VICE)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 368"
+    },
+    {
+      "title": "Tenpins (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 1"
+    },
+    {
+      "title": "Tenpins + Meteor Runner + Vortex (USA, Europe) (Megafun)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 3"
+    },
+    {
+      "title": "Terminator 2 - Judgment Day + Modern Music Maker + Image System, The (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Threshold (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Timebound (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Toki (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tool-64, The (USA, Europe)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "Tooth Invaders (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Toy Bizarre (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 1"
+    },
+    {
+      "title": "Trashman (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Turbo Maze Man (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tyler's Dungeons (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ultrex Quadro Maze (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Up & Add'Em (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Up for Grabs (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Up'n Down (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Utah Counties Tutorial (USA)",
+      "status": "flagged",
+      "check": "basic-ready"
+    },
+    {
+      "title": "VIC-Text 64 (Sweden) (Program)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 4 PC=$8133"
+    },
+    {
+      "title": "Videomate (USA, Europe) (Program)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "Viduzzles - Computerized Jigsaw Puzzles (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Viking Raider (USA, Europe)",
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "?FILE NOT FOUND  ERROR"
+    },
+    {
+      "title": "Vindicators (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 1"
+    },
+    {
+      "title": "Visible Solar System, The (USA, Europe) (MAX)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Warp Speed (USA, Europe) (v1) (Program)",
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "38909 BYTES FREE"
+    },
+    {
+      "title": "Warp Speed (USA, Europe) (v2.0) (Program)",
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "38909 BYTES FREE"
+    },
+    {
+      "title": "Webster - The Word Game (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wizard of Id's Wiztype, The (USA, Europe)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 44"
+    },
+    {
+      "title": "Wizard of Wor (Japan) (MAX)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wizard of Wor (Japan) (v02) (MAX)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wizard of Wor (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wonder Boy (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Write Now! 64 (USA, Europe) (Program)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zaxxon (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zenji (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zone Ranger (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "[BIOS] Commodore 1541 (Japan, USA)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "[BIOS] Commodore 1541 (World)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "[BIOS] Commodore 1541 (World) (R1)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "[BIOS] Commodore 1541 (World) (R2)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "[BIOS] Commodore 1541-II (World)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "[BIOS] Commodore 1541C (World)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "[BIOS] Commodore 1541C (World) (R1)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "[BIOS] Commodore 1570 (World)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "[BIOS] Commodore 1571 (World)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "[BIOS] Commodore 1571 (World) (R1)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "[BIOS] Commodore 1571CR (World)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "[BIOS] Commodore 1581 (World)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "[BIOS] Commodore 1581 (World) (R1)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "[BIOS] Commodore 64 (Sweden) (R2)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "[BIOS] Commodore 64 (Sweden) (R3)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "[BIOS] Commodore 64 (USA, Europe) (R1)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "[BIOS] Commodore 64 (USA, Europe) (R2)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "[BIOS] Commodore 64 (USA, Europe) (R3)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "[BIOS] Commodore 64C (USA, Europe)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "[BIOS] Commodore 64GS (Europe)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "[BIOS] Commodore Educator 64 - CBM 4064 - PET 64 (USA, Europe)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "[BIOS] Commodore SX-64 (USA, Europe)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    },
+    {
+      "title": "[BIOS] Commodore VIP 64 (Sweden)",
+      "status": "fails",
+      "check": "loadfail",
+      "reason": "InvalidDataException: Not a program, tape, disk or cartridge this machine can use"
+    }
+  ]
+}

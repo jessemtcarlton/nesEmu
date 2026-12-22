@@ -6,7 +6,7 @@ namespace NesCore;
 
 /// <summary>One placed part of the input display, in game pixels: a player's controller or text line (<see cref="Port"/> &gt;= 0),
 /// or a device (<see cref="Device"/> names it), at (<see cref="X"/>, <see cref="Y"/>) of <see cref="W"/> x <see cref="H"/>, drawn at
-/// <see cref="Scale"/>.</summary>
+/// <see cref="Scale"/>. The keyboard (<see cref="InputLayout.Keyboard"/>) is the box with <see cref="Port"/> = <see cref="InputDisplay.KeyboardPort"/>.</summary>
 public readonly record struct InputDisplayBox(int Port, string? Device, float X, float Y, float W, float H, float Scale);
 
 /// <summary>
@@ -18,6 +18,9 @@ public readonly record struct InputDisplayBox(int Port, string? Device, float X,
 /// </summary>
 public sealed class InputDisplay
 {
+    /// <summary><see cref="InputDisplayBox.Port"/> of the keyboard's box.</summary>
+    public const int KeyboardPort = -2;
+
     /// <summary>Game pixels between the picture's edge and the display's backdrop, and the backdrop's padding (scaled).</summary>
     public const float Margin = 3, Padding = 2, Spacing = 3;
     const int MaxCached = 256;
@@ -116,6 +119,12 @@ public sealed class InputDisplay
         bool many = layout.Ports.Count > 1;
         foreach (var box in boxes)
         {
+            if (box.Port == KeyboardPort && layout.Keyboard is { } kb)
+            {
+                if (o.Mode == InputDisplayMode.Text) KeyboardDrawer.DrawText(b, space, kb, st.Frame, box.X, box.Y, box.Scale, alpha);
+                else KeyboardDrawer.Draw(b, space, kb, st.Frame, box.X, box.Y, box.Scale, alpha);
+                continue;
+            }
             if (box.Device != null)
             {
                 if (o.Mode == InputDisplayMode.Text) InputDisplayDrawer.DrawDeviceText(b, space, layout, box.Device, st.Frame, box.X, box.Y, box.Scale, alpha);
@@ -153,6 +162,11 @@ public sealed class InputDisplay
             string d = layout.Devices[i];
             var (w, h) = text ? InputDisplayDrawer.TextSize(InputDisplayDrawer.DeviceTextLength(layout, d, st.Frame)) : InputDisplayDrawer.DeviceSize(layout, d);
             parts.Add((-1, d, w, h));
+        }
+        if (layout.Keyboard is { } kb && kb.AnyDown(st.Frame)) // shown while a key is held
+        {
+            var (w, h) = text ? InputDisplayDrawer.TextSize(KeyboardDrawer.Text(kb, st.Frame).Length) : KeyboardDrawer.Size(kb);
+            parts.Add((KeyboardPort, kb.Name, w, h));
         }
         var boxes = new List<InputDisplayBox>(parts.Count);
         back = default;

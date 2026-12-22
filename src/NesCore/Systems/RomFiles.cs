@@ -44,6 +44,26 @@ public static class RomFiles
     /// <summary>SuperGrafx HuCards.</summary>
     public static readonly string[] SuperGrafxExtensions = { ".sgx" };
 
+    /// <summary>VIC-20 cartridge ROMs named by their address (.a0 = A000h, .20 = 2000h, ...: the No-Intro set's names).</summary>
+    public static readonly string[] Vic20Extensions = { ".a0", ".b0", ".20", ".40", ".60", ".70" };
+    /// <summary>Commodore 64 cartridges, programs, tapes and disks; a VIC-20 one by its content or a "VIC-20" in its path.</summary>
+    public static readonly string[] Commodore64Extensions = { ".crt", ".prg", ".p00", ".t64", ".tap", ".d64", ".g64", ".nib", ".d71", ".d81" };
+    static readonly string[] Vic20FileExtensions = [.. Vic20Extensions, .. Commodore64Extensions];
+
+    /// <summary>True for the VIC-20 and the C64 (one core library runs both).</summary>
+    public static bool IsCommodore(ConsoleSystem s) => s is ConsoleSystem.Vic20 or ConsoleSystem.Commodore64;
+
+    /// <summary>A Commodore file the C64's extensions name, told apart by its content: a VIC-20 .crt header, a program loading at
+    /// a VIC-20 BASIC start (0401h, 1001h, 1201h), or a path that names the VIC-20.</summary>
+    public static ConsoleSystem RefineCommodore(string name, ReadOnlySpan<byte> head)
+    {
+        if (name.Contains("VIC-20", StringComparison.OrdinalIgnoreCase) || name.Contains("VIC20", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Vic20;
+        string ext = Path.GetExtension(name).ToLowerInvariant();
+        if (ext == ".crt" && head.Length >= 16 && head[..16].SequenceEqual("VIC20 CARTRIDGE "u8)) return ConsoleSystem.Vic20;
+        if (ext == ".prg" && head.Length >= 2 && (head[0] | head[1] << 8) is 0x0401 or 0x1001 or 0x1201) return ConsoleSystem.Vic20;
+        return ConsoleSystem.Commodore64;
+    }
+
     /// <summary>The extensions of a system's ROMs (zip entries, file dialogs, netplay matching).</summary>
     public static IReadOnlyList<string> Extensions(ConsoleSystem system) => system switch
     {
@@ -60,6 +80,8 @@ public static class RomFiles
         ConsoleSystem.Sega32X => Sega32XFileExtensions,
         ConsoleSystem.PcEngine => PcEngineExtensions,
         ConsoleSystem.SuperGrafx => SuperGrafxExtensions,
+        ConsoleSystem.Vic20 => Vic20FileExtensions,
+        ConsoleSystem.Commodore64 => Commodore64Extensions,
         _ when Platforms.Find(system) is { IsBuiltIn: false } p => p.Extensions,
         _ => NesExtensions,
     };
@@ -85,6 +107,9 @@ public static class RomFiles
         foreach (var e in NesExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Nes;
         if (ext.Equals(".pce", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.PcEngine;
         if (ext.Equals(".sgx", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.SuperGrafx;
+        foreach (var e in Vic20Extensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Vic20;
+        foreach (var e in Commodore64Extensions)
+            if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return RefineCommodore(fileName, []);
         if (Platforms.SystemOfName(fileName) is { } plugin) return plugin; // a plugin platform's own extension (docs/PLUGINS.md)
         return null;
     }
@@ -115,8 +140,9 @@ public static class RomFiles
     }
 
     /// <summary>Consoles whose picture can be wider than 256 dots and is shown narrowed to the front's 256 with the sharp picture
-    /// through the HD path (FrontFrame.CopyNarrow / CopyWide): the Mega Drive family's 320, the PC Engine family's 342 and 512.</summary>
-    public static bool HasWidePicture(ConsoleSystem s) => IsMegaDriveFamily(s) || IsPcEngineFamily(s);
+    /// through the HD path (FrontFrame.CopyNarrow / CopyWide): the Mega Drive family's 320, the PC Engine family's 342 and 512,
+    /// the VIC-20's and the C64's with their borders.</summary>
+    public static bool HasWidePicture(ConsoleSystem s) => IsMegaDriveFamily(s) || IsPcEngineFamily(s) || IsCommodore(s);
 
     /// <summary>True for the PC Engine, the SuperGrafx and the PC Engine CD (one core runs all three).</summary>
     public static bool IsPcEngineFamily(ConsoleSystem s) => s is ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd;
@@ -209,11 +235,17 @@ public static class RomFiles
     public static ConsoleSystem Detect(string path)
     {
         var s = SystemOfName(path);
-        if (s is { } named && named != ConsoleSystem.MegaDrive) return named;
+        if (s is { } named && named != ConsoleSystem.MegaDrive && named != ConsoleSystem.Commodore64) return named;
         if (InGameAndWatchFolder(path)) return ConsoleSystem.GameAndWatch;
         try
         {
             using var fs = File.OpenRead(path);
+            if (s == ConsoleSystem.Commodore64)
+            {
+                var ch = new byte[(int)Math.Min(fs.Length, 64)];
+                fs.ReadExactly(ch);
+                return RefineCommodore(path, ch);
+            }
             if (s == ConsoleSystem.MegaDrive)
             {
                 var md = new byte[(int)Math.Min(fs.Length, ContentProbeBytes)];
@@ -226,9 +258,19 @@ public static class RomFiles
                 fs.ReadExactly(head);
                 return SystemOfContent(head, fs.Length) ?? Platforms.Probe(head, path, fs.Length) ?? ConsoleSystem.Nes;
             }
-            return DetectZip(fs);
+            var z = DetectZip(fs);
+            // a zip of a raw ROM with a generic extension (.bin) in a folder named for a Commodore machine
+            return z is ConsoleSystem.Nes or ConsoleSystem.MegaDrive && CommodoreFolder(path) is { } f ? f : z;
         }
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException) { return ConsoleSystem.Nes; }
+    }
+
+    static ConsoleSystem? CommodoreFolder(string path)
+    {
+        string dir = Path.GetFileName(Path.GetDirectoryName(path) ?? "");
+        if (dir.Contains("VIC-20", StringComparison.OrdinalIgnoreCase) || dir.Contains("VIC20", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Vic20;
+        if (dir.Contains("Commodore - 64", StringComparison.OrdinalIgnoreCase) || dir.Equals("C64", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Commodore64;
+        return null;
     }
 
     /// <summary>The system of an image already in memory (a zip is looked into); <paramref name="fileName"/> gives the extension.</summary>
@@ -240,7 +282,7 @@ public static class RomFiles
             try { return DetectZip(new MemoryStream(data, false)); }
             catch (InvalidDataException) { return ConsoleSystem.Nes; }
         }
-        if (SystemOfName(fileName) is { } s) return Refine(s, data, data.Length);
+        if (SystemOfName(fileName) is { } s) return s == ConsoleSystem.Commodore64 ? RefineCommodore(fileName, data) : Refine(s, data, data.Length);
         return SystemOfContent(data, data.Length) ?? Platforms.Probe(data, fileName, data.Length) ?? ConsoleSystem.Nes;
     }
 
@@ -262,6 +304,14 @@ public static class RomFiles
             if (e.Length == 0) continue;
             if (SystemOfName(e.Name) is { } s)
             {
+                if (s == ConsoleSystem.Commodore64)
+                {
+                    using var cs = e.Open();
+                    var ch = new byte[(int)Math.Min(e.Length, 64)];
+                    int cg = 0;
+                    for (int r; cg < ch.Length && (r = cs.Read(ch, cg, ch.Length - cg)) > 0;) cg += r;
+                    return RefineCommodore(e.FullName, ch.AsSpan(0, cg));
+                }
                 if (s != ConsoleSystem.MegaDrive) return s;
                 using var ms = e.Open();
                 var mh = new byte[(int)Math.Min(e.Length, ContentProbeBytes)];

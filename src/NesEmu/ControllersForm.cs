@@ -81,7 +81,12 @@ public sealed class ControllersForm : Form
 
     static ComboBox Combo(int x, int y, int w) => new() { Left = x, Top = y, Width = w, DropDownStyle = ComboBoxStyle.DropDownList };
 
-    public ControllersForm(Input input, InputMap map, InputConfig config, bool autoDevices, ConsoleSystem console = ConsoleSystem.Nes)
+    /// <summary>The emulated keyboard's bindings as edited (null when the running system has no keyboard).</summary>
+    public KeyboardBindings? KeyboardBindings => _kbControl?.Bindings;
+    KeyboardBindingControl? _kbControl;
+
+    public ControllersForm(Input input, InputMap map, InputConfig config, bool autoDevices, ConsoleSystem console = ConsoleSystem.Nes,
+        InputKeyboard? keyboard = null, KeyboardBindings? keyboardBindings = null)
     {
         foreach (var (_, name) in Consoles) _console.Items.Add(name);
         _console.SelectedIndex = Math.Max(0, Array.FindIndex(Consoles, c => c.System == (RomFiles.IsGameBoy(console) ? ConsoleSystem.Nes : console == ConsoleSystem.Sg1000 ? ConsoleSystem.MasterSystem : console)));
@@ -101,6 +106,7 @@ public sealed class ControllersForm : Form
         _tabs.TabPages.Add(BuildPlayersTab());
         _tabs.TabPages.Add(BuildButtonsTab());
         _tabs.TabPages.Add(BuildHotkeysTab());
+        if (keyboard != null) _tabs.TabPages.Add(BuildKeyboardTab(keyboard, keyboardBindings, console));
         var ok = new Button { Text = "OK", Left = 646, Top = 830, Width = 80, Height = 28, DialogResult = DialogResult.OK };
         var cancel = new Button { Text = "Cancel", Left = 732, Top = 830, Width = 80, Height = 28, DialogResult = DialogResult.Cancel };
         Controls.AddRange(new Control[] { _tabs, _status, _conflicts, ok, cancel });
@@ -528,8 +534,27 @@ public sealed class ControllersForm : Form
         Changed();
     }
 
+    // ================================================================ keyboard tab (computers)
+    TabPage BuildKeyboardTab(InputKeyboard keyboard, KeyboardBindings? bindings, ConsoleSystem console)
+    {
+        var page = new TabPage("Keyboard");
+        var help = new Label
+        {
+            Left = 10, Top = 10, Width = 770, Height = 44,
+            Text = $"The {ConsoleSystems.Name(console)} keyboard: each key shows the PC keys that press it (by position on the PC keyboard). Click a key and press "
+                + "the PC key for it; right-click goes back to the default. Keys bound to pads or hotkeys only reach the machine while the keyboard is captured (Scroll Lock).",
+        };
+        _kbControl = new KeyboardBindingControl(keyboard, bindings ?? NesCore.KeyboardBindings.Defaults) { Left = 10, Top = 60, Width = 770, Height = 560 };
+        _kbControl.Status += t => { _status.ForeColor = Theme.Ink; _status.Text = t; };
+        var reset = new Button { Text = "Reset keyboard", Left = 10, Top = 630, Width = 140, Height = 28 };
+        reset.Click += (_, _) => _kbControl.ResetAll();
+        page.Controls.AddRange(new Control[] { help, _kbControl, reset });
+        return page;
+    }
+
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
+        if (msg.Msg is 0x100 or 0x104 && _kbControl != null && _kbControl.TakeKey(keyData)) return true; // the keyboard tab waits for a key
         if (_cap != null) return true; // every key goes to the capture
         return base.ProcessCmdKey(ref msg, keyData);
     }

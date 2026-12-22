@@ -219,6 +219,8 @@ public sealed class AchievementSession : IDisposable
         ConsoleSystem.Sega32X => 10,
         ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx => 8,
         ConsoleSystem.PcEngineCd => 76,
+        ConsoleSystem.Commodore64 => 30,
+        ConsoleSystem.Vic20 => 34,
         _ when Platforms.Find(system)?.Info?.Achievements is { } ra => (uint)ra.ConsoleId,
         _ => RC_CONSOLE_NINTENDO,
     };
@@ -241,7 +243,8 @@ public sealed class AchievementSession : IDisposable
         {
             ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor or ConsoleSystem.GameBoyAdvance
                 or ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear or ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X
-                or ConsoleSystem.VirtualBoy or ConsoleSystem.PokemonMini => rc_hash_buffer(romFile),
+                or ConsoleSystem.VirtualBoy or ConsoleSystem.PokemonMini
+                or ConsoleSystem.Commodore64 or ConsoleSystem.Vic20 => rc_hash_buffer(romFile), // the whole file (rcheevos hashes C64 disks so)
             ConsoleSystem.SuperNes => rc_hash_buffer(romFile.Length % 8192 == 512 ? romFile.AsSpan(512) : romFile),
             ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx => rc_hash_buffer(romFile.Length % 0x20000 == 512 ? romFile.AsSpan(512) : romFile),
             _ when Platforms.Find(system) is { Info: not null } p => rc_hash_buffer(romFile.AsSpan(Platforms.ContentHeaderLength(p, romFile))), // a plugin platform: rcheevos' whole-file hash (less a dump header)
@@ -267,6 +270,7 @@ public sealed class AchievementSession : IDisposable
         ConsoleSystem.MegaDrive => 0x20000, // 68000 RAM at 0 (bytes of each word swapped), save RAM at $10000
         ConsoleSystem.Sega32X => 0x50000, // 68000 RAM at 0, the 32X's SDRAM at $10000 (both with the bytes of each word swapped)
         ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd => 0x42800, // work RAM at 0, CD RAM at $2000, Super System Card RAM at $12000, backup RAM at $42000
+        ConsoleSystem.Commodore64 or ConsoleSystem.Vic20 => 0x10000, // the 64 KB of RAM (under the ROMs and I/O)
         _ when Platforms.IsPlugin(system) => uint.MaxValue, // a plugin platform: its core's achievements space decides (reads past it give 0)
         _ => RaNesMemory.Size,
     };

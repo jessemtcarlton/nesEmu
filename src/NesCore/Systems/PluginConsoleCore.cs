@@ -308,7 +308,7 @@ public sealed class PluginConsoleCore : ICartridgeCore, IBiosCore, IDisposable
     {
         Span<byte> b = stackalloc byte[InputFrame.Size];
         _input.WriteTo(b);
-        try { Core.SetInput(b); }
+        try { Core.SetInput(b[..InputFrame.PadBytes]); } // the SDK's 12-byte frame
         catch (Exception e) when (Unexpected(e)) { throw Fault(e, "taking input"); }
     }
 
@@ -396,7 +396,7 @@ public sealed class PluginConsoleCore : ICartridgeCore, IBiosCore, IDisposable
         Span<byte> head = stackalloc byte[8 + InputFrame.Size];
         BinaryPrimitives.WriteInt64LittleEndian(head, _frames);
         _input.WriteTo(head[8..]);
-        body.Write(head);
+        body.Write(head[..(8 + InputFrame.PadBytes)]); // the SDK's 12-byte frame: plugin states keep their layout
         try { core.SaveState(body); }
         catch (Exception e) when (Unexpected(e)) { throw Fault(e, "saving its state"); }
     }
@@ -412,14 +412,14 @@ public sealed class PluginConsoleCore : ICartridgeCore, IBiosCore, IDisposable
     void LoadRaw(ReadOnlySpan<byte> data, int version, bool keepAudio)
     {
         var core = Core;
-        if (data.Length < 8 + InputFrame.Size) throw new InvalidDataException("Save state too short");
+        if (data.Length < 8 + InputFrame.PadBytes) throw new InvalidDataException("Save state too short");
         long frames = BinaryPrimitives.ReadInt64LittleEndian(data);
         if (frames < 0) throw new InvalidDataException("Bad save state");
-        try { core.LoadState(data[(8 + InputFrame.Size)..], version); }
+        try { core.LoadState(data[(8 + InputFrame.PadBytes)..], version); }
         catch (InvalidDataException) { throw; }
         catch (Exception e) when (Unexpected(e)) { throw Fault(e, "loading a state"); }
         _frames = frames;
-        _input = InputFrame.ReadFrom(data.Slice(8, InputFrame.Size));
+        _input = InputFrame.ReadFrom(data.Slice(8, InputFrame.PadBytes));
         if (!keepAudio) ClearAudio();
     }
 

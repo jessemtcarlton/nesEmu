@@ -245,6 +245,7 @@ public sealed partial class EmulatorHost : IDisposable
         long lastNotify = 0, lastPresent = 0;
         while (!_quit)
         {
+            PollKeyboard(); // EmulatorHost.Keyboard.cs
             BlockExtraTime(); // "Reduce slowdown" rules, before TAS seeks too (EmulatorHost.ReduceSlowdown.cs)
             if (TasSeekTick()) { _audio?.Pump(); next = sw.ElapsedTicks; continue; } // TAS editor seek: emulation only (EmulatorHost.Tas.cs)
             bool step = Interlocked.Exchange(ref _stepReq, 0) != 0;

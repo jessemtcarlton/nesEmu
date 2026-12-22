@@ -235,7 +235,9 @@ public sealed partial class EmulatorHost
     /// Phaser (<see cref="SegaInput"/>); the Pokémon Mini the NES pad 1 bindings (A, B, Select = C, Start = power) and the shake
     /// hotkey as its shock sensor, which <see cref="Input.Apply"/> sends as the microphone flag (<see cref="PmNesPad"/>); the Game &amp;
     /// Watch the NES pad 1 bindings too (A = Action, B = Time, Start = Game A, Select = Game B, Turbo B = Alarm: <see cref="GwNesPad"/>).</summary>
-    PortInput ForCore(in PortInput p)
+    PortInput ForCore(in PortInput p) => NesActive ? p : WithTail(ForCoreBase(p)); // keys and media commands: EmulatorHost.Keyboard.cs
+
+    PortInput ForCoreBase(in PortInput p)
     {
         if (NesActive) return p;
         var q = p;
@@ -260,7 +262,7 @@ public sealed partial class EmulatorHost
             return PmNesPad.FromNesPads(q, (q.Flags & PortInput.FlagMic) != 0);
         }
         if (GwActive) return GwNesPad.FromNesPads(q, Gw.FrameCount);
-        return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Flags = q.Flags };
+        return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Flags = q.Flags, Tail = q.Tail }; // the tail: a computer's keys, a media command
     }
 
     /// <summary>Applies a frame of input to the running core (EmuLock).</summary>
@@ -269,7 +271,7 @@ public sealed partial class EmulatorHost
         if (NesActive) { Nes.ApplyInput(p); return; }
         // the callers pass frames ForCore has made; the Sega, Pokémon Mini, Game & Watch and plugin conversions (NES pad bits to
         // the console's) must not run twice
-        var f = (SmsActive || PmActive || GwActive || PluginActive ? p : ForCore(p)).ToFrame();
+        var f = (SmsActive || PmActive || GwActive || PluginActive ? p : ForCoreBase(p)).ToFrame(); // not ForCore: a movie's keys must not be replaced by live ones
         InputDisplay.NoteApplied(f); // the NES keeps its own (Nes.LastInput)
         _core.ApplyInput(f);
     }
@@ -293,6 +295,7 @@ public sealed partial class EmulatorHost
     /// <see cref="PmBiosMissingException"/>); the running game is untouched then.</summary>
     void LoadCartridgeGame(ConsoleSystem system, string path, string? patchPath)
     {
+        if (RomFiles.IsCommodore(system)) { InstallCbm(system, path, patchPath); return; } // programs, disks, tapes: EmulatorHost.Commodore.cs
         var file = RomImage.Read(File.ReadAllBytes(path), path, RomFiles.Extensions(system), patchPath == null ? null : File.ReadAllBytes(patchPath),
             patchPath == null ? null : Path.GetFileName(patchPath), system == ConsoleSystem.SuperNes);
         switch (system)
@@ -325,6 +328,9 @@ public sealed partial class EmulatorHost
             case ConsoleSystem.SuperGrafx:
                 InstallPce(file.Image, system == ConsoleSystem.SuperGrafx, Path.GetFileName(path), path, patchPath, null, file.PatchStatus);
                 break;
+            case ConsoleSystem.Vic20:
+            case ConsoleSystem.Commodore64:
+                break; // read above (EmulatorHost.Commodore.cs)
             default:
                 var model = GbModelSetting;
                 InstallGameBoy(file.Image, model, GbBootRomFor(model, GbCartridgeHeader.Parse(file.Image).SupportsCgb), path, patchPath, null, file.PatchStatus);
@@ -447,6 +453,7 @@ public sealed partial class EmulatorHost
             if (ReferenceEquals(core, Gb)) AttachSensors(); // camera picture source and tilt (EmulatorHost.Sensors.cs)
             if (NesActive) LeaveNes();
             _core = core;
+            AttachKeyboard();
             _gameImage = image;
             ResetRewind();
             RomPath = path;
@@ -477,6 +484,7 @@ public sealed partial class EmulatorHost
     {
         ReleaseCamera();
         _core = Nes;
+        AttachKeyboard();
         _gameImage = null; _cartSaved = null; _gbaBios = null; _pmBios = null;
         lock (FrontLock) HdValid = false;
     }
@@ -514,6 +522,7 @@ public sealed partial class EmulatorHost
     void SaveCartBattery()
     {
         var c = CartCore!;
+        SaveCbmMedia();
         SaveSlotBBattery();
         if (!c.HasBattery || RomPath == null || c.GetBatteryRam() is not { } data) return;
         Directory.CreateDirectory(Settings.SaveDir);

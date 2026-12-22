@@ -169,6 +169,7 @@ public sealed partial class EmulatorHost
         {
             if (image == null) throw new InvalidOperationException("No game loaded");
             if (Platforms.Find(running) is { IsBuiltIn: false } plugin) return MakePluginRenderCore(plugin, image, rom ?? EphemeralName ?? "game");
+            if (RomFiles.IsCommodore(running)) return MakeCbmRenderCore(rom);
             switch (running)
             {
                 case ConsoleSystem.SuperNes:

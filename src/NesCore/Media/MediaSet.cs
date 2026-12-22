@@ -1,0 +1,148 @@
+using System.IO.Compression;
+using System.Text.RegularExpressions;
+
+namespace NesCore.Media;
+
+/// <summary>
+/// The images that belong to one game, in order (<see cref="MediaCommand"/>s name them by index): one disk or tape, the disks of a
+/// multi-disk game, the sides the core splits a flippy image into. Built when the game is opened, from
+/// <list type="bullet">
+/// <item>a single image file, or a zip holding several (all images of the slot's formats, in name order: "Disk 1 of 3" first);</item>
+/// <item>an <c>.m3u</c> playlist (one image per line, relative to the list; <c>#</c> comments);</item>
+/// <item>the image's siblings: opening "Game (Disk 1 of 3).d64" (or its zip) also takes "Game (Disk 2 of 3)" and "(Disk 3 of 3)"
+/// from the same folder, as No-Intro and TOSEC name them.</item>
+/// </list>
+/// Both netplay peers and a movie's playback must have the same set: states name each image by CRC (<see cref="MediaBay"/>).
+/// </summary>
+public sealed partial class MediaSet
+{
+    /// <summary>The most images in a set (a command's argument is one byte).</summary>
+    public const int MaxImages = 64;
+
+    readonly List<MediaImage> _images = [];
+
+    public IReadOnlyList<MediaImage> Images => _images;
+    public int Count => _images.Count;
+    public MediaImage this[int index] => _images[index];
+
+    public MediaSet() { }
+    public MediaSet(IEnumerable<MediaImage> images) { foreach (var i in images) Add(i); }
+
+    /// <summary>Adds an image at the end; returns its index (or -1 when the set is full).</summary>
+    public int Add(MediaImage image)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        if (_images.Count >= MaxImages) return -1;
+        _images.Add(image);
+        return _images.Count - 1;
+    }
+
+    /// <summary>The index of the image with this CRC, or -1.</summary>
+    public int IndexOf(uint crc)
+    {
+        for (int i = 0; i < _images.Count; i++) if (_images[i].Crc == crc) return i;
+        return -1;
+    }
+
+    [GeneratedRegex(@"\((?:Disk|Disc|Side|Tape) ?(\d+|[A-Z])(?: of (\d+))?\)", RegexOptions.IgnoreCase)]
+    private static partial Regex DiskNumber();
+
+    /// <summary>The "(Disk n of m)" part of a name with n replaced by a wildcard, or null when the name has none.</summary>
+    public static string? SiblingPattern(string fileName)
+    {
+        ArgumentNullException.ThrowIfNull(fileName);
+        var m = DiskNumber().Match(fileName);
+        if (!m.Success) return null;
+        return fileName[..m.Index] + "\u0001" + fileName[(m.Index + m.Length)..];
+    }
+
+    /// <summary>
+    /// The set for a file the user opened: an .m3u's images, a zip's images of <paramref name="extensions"/>, a single image; plus
+    /// its "(Disk n of m)" siblings in the same folder (when <paramref name="siblings"/>). Throws <see cref="InvalidDataException"/>
+    /// with a message for the user when nothing usable is found.
+    /// </summary>
+    public static MediaSet Open(string path, IReadOnlyList<string> extensions, bool siblings = true)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        ArgumentNullException.ThrowIfNull(extensions);
+        var set = new MediaSet();
+        if (Path.GetExtension(path).Equals(".m3u", StringComparison.OrdinalIgnoreCase))
+        {
+            string dir = Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
+            foreach (var raw in File.ReadLines(path).Take(MaxImages * 4))
+            {
+                string line = raw.Trim();
+                if (line.Length == 0 || line.StartsWith('#')) continue;
+                string p = Path.GetFullPath(Path.Combine(dir, line));
+                if (!File.Exists(p)) throw new InvalidDataException($"The playlist names {line}, which was not found next to it.");
+                AddFile(set, p, extensions);
+            }
+        }
+        else
+        {
+            AddFile(set, path, extensions);
+            if (siblings && SiblingPattern(Path.GetFileName(path)) is { } pat)
+            {
+                string dir = Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
+                var others = new List<string>();
+                try
+                {
+                    foreach (var f in Directory.EnumerateFiles(dir))
+                        if (!string.Equals(Path.GetFullPath(f), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase)
+                            && SiblingPattern(Path.GetFileName(f)) == pat) others.Add(f);
+                }
+                catch (IOException) { } // an unreadable folder: just the one disk
+                catch (UnauthorizedAccessException) { }
+                others.Sort(CompareNames);
+                foreach (var f in others) { try { AddFile(set, f, extensions); } catch (InvalidDataException) { } }
+            }
+        }
+        if (set.Count == 0) throw new InvalidDataException($"{Path.GetFileName(path)} holds no {string.Join(" / ", extensions)} image.");
+        return set;
+    }
+
+    /// <summary>Name order that puts "Disk 2" before "Disk 10".</summary>
+    public static int CompareNames(string? a, string? b)
+    {
+        static int Num(string s) { var m = DiskNumber().Match(s); return !m.Success ? 0 : int.TryParse(m.Groups[1].Value, out int n) ? n : char.ToUpperInvariant(m.Groups[1].Value[0]) - 'A' + 1; }
+        if (a == null || b == null) return string.CompareOrdinal(a, b);
+        int c = Num(Path.GetFileName(a)).CompareTo(Num(Path.GetFileName(b)));
+        return c != 0 ? c : string.Compare(a, b, StringComparison.OrdinalIgnoreCase);
+    }
+
+    static void AddFile(MediaSet set, string path, IReadOnlyList<string> extensions)
+    {
+        var fi = new FileInfo(path);
+        if (fi.Length > MediaImage.MaxBytes * 2L) throw new InvalidDataException($"{fi.Name} is too large.");
+        var data = File.ReadAllBytes(path);
+        AddBytes(set, data, fi.Name, extensions);
+    }
+
+    /// <summary>Adds an image file's bytes (or a zip's images of <paramref name="extensions"/>, in name order).</summary>
+    public static void AddBytes(MediaSet set, byte[] data, string fileName, IReadOnlyList<string> extensions)
+    {
+        ArgumentNullException.ThrowIfNull(set);
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(fileName);
+        ArgumentNullException.ThrowIfNull(extensions);
+        if (!Systems.RomFiles.IsZip(data))
+        {
+            set.Add(new MediaImage(DisplayName(fileName), fileName, data));
+            return;
+        }
+        using var zip = new ZipArchive(new MemoryStream(data), ZipArchiveMode.Read);
+        var entries = zip.Entries.Where(e => e.Length > 0 && extensions.Contains(Path.GetExtension(e.Name).ToLowerInvariant()))
+            .OrderBy(e => e.FullName, Comparer<string>.Create(CompareNames)).ToList();
+        foreach (var e in entries)
+            if (set.Add(new MediaImage(DisplayName(e.Name), e.Name, ZipLimits.ReadAll(e, MediaImage.MaxBytes))) < 0) break;
+    }
+
+    /// <summary>The name shown in menus: the file name without extension and without the region / language tags that every
+    /// disk of a set shares, keeping "(Disk 2 of 3)" and "(Side B)".</summary>
+    public static string DisplayName(string fileName)
+    {
+        string n = Path.GetFileNameWithoutExtension(fileName ?? "");
+        var m = DiskNumber().Match(n);
+        return m.Success ? m.Value.Trim('(', ')') : n;
+    }
+}

@@ -65,6 +65,7 @@ public sealed class NetplayGameOffer
         ConsoleSystem.MegaDrive => 10 << 20,
         ConsoleSystem.Sega32X => 8 << 20,
         ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx => 4 << 20,
+        ConsoleSystem.Vic20 or ConsoleSystem.Commodore64 => 16 << 20, // tapes (.tap) are the largest: a few MB
         _ when Platforms.Find(system)?.Info is { } p => Math.Min(p.MaxRomBytes, MaxContentBytes),
         _ => 0,
     };

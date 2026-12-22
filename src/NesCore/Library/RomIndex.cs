@@ -417,6 +417,8 @@ public sealed class RomIndex
         ["Sega - Master System - Mark III"] = Systems.ConsoleSystem.MasterSystem,
         ["Sega - Game Gear"] = Systems.ConsoleSystem.GameGear,
         ["Sega - Mega Drive - Genesis"] = Systems.ConsoleSystem.MegaDrive,
+        ["Commodore - VIC-20"] = Systems.ConsoleSystem.Vic20,
+        ["Commodore - 64"] = Systems.ConsoleSystem.Commodore64, // also "(Tapes)" and "(PP)", the No-Intro Preservation Project's disks
         ["Sega - 32X"] = Systems.ConsoleSystem.Sega32X,
         ["NEC - PC Engine - TurboGrafx-16"] = Systems.ConsoleSystem.PcEngine,
         ["NEC - PC Engine SuperGrafx"] = Systems.ConsoleSystem.SuperGrafx,

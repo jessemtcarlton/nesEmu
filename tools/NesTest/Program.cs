@@ -30,6 +30,9 @@ using NesCore;
 //   NesTest gbatest [--root <dir with testroms/>] [--only <text>] [--part cpu|roms|bios|state|save] [--max N] [--verbose]
 //                                                                  (Game Boy Advance core: ARM7TDMI single-step, test ROMs, BIOS, states)
 //   NesTest z80test [--root <dir with testroms/>] [--only <file>] [--part ss|zex|zexdoc|zexall] [--max N] [--verbose]   (Z80: single-step JSON, ZEXDOC/ZEXALL)
+//   NesTest mos6502test [--root <dir with testroms/>] [--set 6502|synertek65c02|wdc65c02|rockwell65c02] [--only <file>] [--part ss|dormann] [--max N] [--verbose]   (6502 family: SingleStepTests 65x02, Dormann functional / decimal)
+//   NesTest vic6560test [--verbose]                               (VIC-20 video / sound chip 6560 / 6561 alone, Vic6560Test.cs)
+//   NesTest viciitest                                              (Commodore 64 VIC-II: timing, modes, sprites, borders; VicIITest.cs)
 //   NesTest addontest [--part unit|st|bs|probe|trace] [--sets dir] [--st-bios f] [--bs-bios f] [--frames n] [--shots dir]   (Sufami Turbo / Satellaview)
 //   NesTest vbtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n] [--jobs n]; vbshot <rom|zip> <frames> <out.png> [--mode anaglyph|left|sbs|cross]   (Virtual Boy core)
 //   NesTest vrtest [--part stereo|cardboard|qr|xr|layout] [--vb <rom|zip>] [--shots dir]   (3-D glasses, stereo views, Cardboard, QR reader, OpenXR session, VrTest.cs)
@@ -45,6 +48,9 @@ using NesCore;
 //   NesTest smstest [--root <dir with testroms/>] [--part roms|state] [--shots dir]; smsshot <rom|zip> <frames> <out.png> [--model sg|sms|gg]   (Sega 8-bit core)
 //   NesTest familybasictest [--part unit|real] [--cart <rom|zip>] [--tape <wav|zip>] [--seconds n] [--shots dir]   (Family BASIC keyboard and Data Recorder)
 //   NesTest coretest                                               (system-neutral services on a non-NES test core, CoreTest.cs)
+//   NesTest keyboardtest                                           (emulated keyboards: typing, bindings, movies, netplay, display, Lua; KeyboardTest.cs)
+//   NesTest mediatest                                              (removable media: commands, bay, overlays, states, sets; MediaTest.cs)
+//   NesTest cbmdisktest [--sets <dir>] [--rom <1541 zip>]           (Commodore disks: GCR, D64/G64/NIB, CBM DOS, virtual drive and 1541 on the IEC bus)
 //   NesTest playstationtest                                        (DualShock 4 / DualSense reports, button names, motion to tilt)
 //   NesTest videotest [--out dir] [--rom nes] [--gbrom gb] [--frames n]; videotest check <file.mp4> [--seconds s]   (video recording, VideoTest.cs)
 //   NesTest gamerig <profile> <rom> --out <dir> [--frames N] [--shot-every N]   (plays a game with cheats + an input policy: movie, per-level states, shots; GameRig.cs)
@@ -132,6 +138,9 @@ return args.Length == 0 ? Usage() : args[0] switch
     "shaders" => ShaderDump.Run(args),
     "runaheadtest" => RunAheadTest.Run(args),
     "coretest" => CoreTest.Run(args),
+    "keyboardtest" => KeyboardTest.Run(args),
+    "mediatest" => MediaTest.Run(args),
+    "cbmdisktest" => CbmDiskTest.Run(args),
     "plugintest" => CoreTest.RunPlugins(args),
     "videotest" => VideoTest.Run(args),
     "gamerig" => GameRig.Run(args),
@@ -156,6 +165,9 @@ return args.Length == 0 ? Usage() : args[0] switch
     "gbatest" => GbaTest.Run(args),
     "z80test" => Z80Test.Run(args),
     "mos6502test" => Mos6502Test.Run(args),
+    "vic6560test" => Vic6560Test.Run(args),
+    "sidtest" => SidTest.Run(args),
+    "viciitest" => VicIITest.Run(args),
     "ataritest" => CoreTest.RunAtari(args),
     "lynxprobe" => LynxProbe.Run(args),
     "a26probe" => A26Probe.Run(args),
@@ -166,6 +178,9 @@ return args.Length == 0 ? Usage() : args[0] switch
     "marsboot" => MarsBootTest.Run(args),
     "marstest" => MarsTest.Run(args),
     "mdtest" => MdTest.Run(args),
+    "cbmtest" => CbmTest.Run(args),
+    "cbmshot" => CbmTest.ShotCmd(args),
+    "cbmdebug" => CbmTest.DebugCmd(args),
     "mdshot" => MdTest.Shot(args),
     "mdbench" => MdTest.Bench(args),
     "smstest" => SmsTest.Run(args),

@@ -85,6 +85,10 @@ public sealed class Settings
     public bool UseHdPacks { get; set; } = true;
     /// <summary>HD packs chosen by hand (View > Load HD pack...), by game identity (rom name, or "rom + patch").</summary>
     public Dictionary<string, string> HdPackPaths { get; set; } = new();
+    /// <summary>Emulated keyboards' key bindings by system id ("c64"): <see cref="NesCore.KeyboardBindings"/> text (changes only).</summary>
+    public Dictionary<string, string> KeyboardMaps { get; set; } = new();
+    /// <summary>Keyboard capture types characters (symbolic) instead of keys by position.</summary>
+    public bool KeyboardSymbolic { get; set; }
     /// <summary>Emulate OAM corruption from mid-frame rendering toggles (hardware-accurate, but shows as one-frame sprite glitches). Off by default, as in Mesen.</summary>
     public bool EmulateOamCorruption { get; set; }
     /// <summary>Console model (Emulation &gt; Console): CPU / PPU revision keys (ConsoleRevisions.Key, "auto" = default console),
@@ -151,6 +155,18 @@ public sealed class Settings
     public bool PmRumble { get; set; } = true;
     /// <summary>The Mega Drive's region: "auto" (by the header and file name), "japan", "usa" or "europe" (PAL).</summary>
     public string MdRegion { get; set; } = "auto";
+    /// <summary>Commodore (Emulation &gt; Commodore): video standard (auto / ntsc / pal), firmware (auto / builtin / original), the
+    /// user's ROM sets (a zip or folder per machine, and the 1541's), the C64's SID (6581 / 8580), the VIC-20's memory (auto, none,
+    /// 3k, 8k, 16k, 24k, 32k), the border (0 normal, 1 full, 2 none) and the C64's joystick port.</summary>
+    public string CbmVideo { get; set; } = "auto";
+    public string CbmFirmware { get; set; } = "auto";
+    public string CbmVic20Roms { get; set; } = "";
+    public string CbmC64Roms { get; set; } = "";
+    public string Cbm1541Rom { get; set; } = "";
+    public string C64Sid { get; set; } = "6581";
+    public string Vic20Memory { get; set; } = "auto";
+    public int CbmBorder { get; set; }
+    public bool C64SwapJoysticks { get; set; }
     /// <summary>Six-button pads on the Mega Drive (else three-button pads, for the few games that misread a six-button pad).</summary>
     public bool MdSixButton { get; set; } = true;
     /// <summary>The Mega Drive Model 1's output low-pass filter (a softer, console-like sound).</summary>
@@ -265,7 +281,7 @@ public sealed class Settings
         try
         {
             if (File.Exists(path))
-                { var st = JsonSerializer.Deserialize<Settings>(File.ReadAllText(path)) ?? new Settings(); st.Display ??= new(); st.Display.Normalize(); st.InputDisplay = (st.InputDisplay ?? NesCore.InputDisplayOptions.Default).Normalize(); st.Video ??= new(); st.Video.Normalize(); st.Library ??= new(); st.Plugins ??= new(); st.PlatformSettings ??= new(); st.RecentFiles ??= new(); st.PatchedGames ??= new(); st.HdPackPaths ??= new(); return st; }
+                { var st = JsonSerializer.Deserialize<Settings>(File.ReadAllText(path)) ?? new Settings(); st.Display ??= new(); st.Display.Normalize(); st.InputDisplay = (st.InputDisplay ?? NesCore.InputDisplayOptions.Default).Normalize(); st.Video ??= new(); st.Video.Normalize(); st.Library ??= new(); st.Plugins ??= new(); st.PlatformSettings ??= new(); st.RecentFiles ??= new(); st.PatchedGames ??= new(); st.HdPackPaths ??= new(); st.KeyboardMaps ??= new(); return st; }
         }
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
         {

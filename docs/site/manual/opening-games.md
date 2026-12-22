@@ -43,6 +43,8 @@ The system is chosen from the file name, and for a zip from the names of its ent
 | 32X | `.32x`, `.bin` | a `.bin` is a 32X game when its header names the 32X |
 | PC Engine / TurboGrafx-16 | `.pce` | a 512-byte copier header is removed and a bit-reversed TurboGrafx-16 dump is turned back automatically |
 | SuperGrafx | `.sgx` | a game from a "NEC - PC Engine SuperGrafx" folder runs on a SuperGrafx too |
+| VIC-20 | `.a0`, `.b0`, `.20`, `.40`, `.60`, `.70`, `.crt`, `.prg`, `.tap`, `.d64` | cartridge ROMs named by their address; a 16 KB `.60` / `.20` / `.40` holds two chips (the second at A000h). A `.prg`, `.crt`, `.tap` or `.d64` is a VIC-20 one by its content (VIC-20 load address or cartridge header) or a "VIC-20" in its path |
+| Commodore 64 | `.crt`, `.prg`, `.p00`, `.t64`, `.tap`, `.d64`, `.g64`, `.nib` | cartridges, programs, tape archives, tape signal recordings, disks (`.g64` / `.nib` with their copy protection kept for the true drive); a zip of a `.bin` in a folder named "Commodore - 64" is a C64 cartridge. 1571 and 1581 disks (`.d71`, `.d81`) are in the Open filter but not supported |
 | Plugin platforms | each plugin's own | added to the Open dialog's "Games" filter and as a filter of their own |
 | Any of the above | `.zip` | see below |
 

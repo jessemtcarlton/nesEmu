@@ -3,16 +3,279 @@
   "order": 110,
   "name": "Commodore 64",
   "maker": "Commodore",
-  "status": "in progress",
+  "status": "partial",
   "branch": "commodore",
-  "summary": "Shared MOS 6502-family CPU (Mos6502Core), VIA 6522 and CIA 6526, shared computer keyboards and removable media (input frames grow to 32 bytes). VIC-II, SID and the 1541 drive are being built on branches c64-vicii, c64-sid and cbm-drive.",
-  "planned": "Shared MOS 6502-family CPU (Mos6502Core), VIA 6522 and CIA 6526, shared computer keyboards and removable media (input frames grow to 32 bytes). VIC-II, SID and the 1541 drive are being built on branches c64-vicii, c64-sid and cbm-drive.",
+  "summary": "A cycle-by-cycle 6510 against the VIC-II (badlines, sprites, raster IRQ), SID 6581 / 8580, two CIAs, the PLA, .crt banking types, the datasette's pulse train, a true 1541 drive (its own 6502, VIAs and GCR) or a virtual drive, and BeamRacer's own KERNAL / BASIC / font. Commodore's ROMs optional.",
+  "core": "cores/c64.md",
+  "cleanroom": [
+    "../cleanroom/COMMODORE.md",
+    "../cleanroom/COMMODORE-VICII.md",
+    "../cleanroom/COMMODORE-SID.md",
+    "../cleanroom/COMMODORE-DRIVE.md",
+    "../cleanroom/KEYBOARD.md"
+  ],
+  "code": [
+    "src/CommodoreCore",
+    "src/Mos6502Core"
+  ],
   "variants": [
     {
-      "name": "Commodore 64",
-      "status": "in progress",
-      "notes": "branches commodore, c64-vicii, c64-sid, cbm-drive"
+      "name": "PAL C64 (6569)",
+      "status": "done"
+    },
+    {
+      "name": "NTSC C64 (6567R8; 6567R56A in the chip)",
+      "status": "done",
+      "notes": "the menu picks PAL or NTSC; the R56A is reachable from the chip tests only"
+    },
+    {
+      "name": "SID 6581 / 8580",
+      "status": "done"
+    },
+    {
+      "name": "Cartridges: normal, Ultimax, Ocean, System 3, Magic Desk, EasyFlash (read-only) and 8 more .crt types",
+      "status": "partial",
+      "notes": "freezers' buttons and other hardware types are not emulated"
+    },
+    {
+      "name": "Tapes: .tap (turbo loaders with the original KERNAL), .t64",
+      "status": "done"
+    },
+    {
+      "name": "Disks: .d64 / .g64 / .nib on a true 1541 (with a drive ROM) or the virtual drive",
+      "status": "done"
+    },
+    {
+      "name": "1571 / 1581 disks (.d71, .d81)",
+      "status": "not supported"
+    },
+    {
+      "name": "Joysticks (port swap), paddles, keyboard",
+      "status": "done"
     }
   ],
-  "compat": []
+  "firmware": {
+    "summary": "Built-in, original optional",
+    "builtIn": "BeamRacer's own KERNAL (stubs at the documented entry points running C# routines), a V2-format BASIC interpreter and an 8 x 8 font (src/CommodoreCore/CbmFirmware*.cs, CbmFont.cs). Loads and runs cartridges, .prg, .t64, .tap and .d64.",
+    "original": "Commodore's KERNAL, BASIC and character ROMs and the 1541 drive ROM from the user's files (Auto / Built-in / Original); their CRC is the IBiosCore identity in states and netplay."
+  },
+  "tests": [
+    {
+      "suite": "Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs",
+      "command": "NesTest cbmtest --roms <dir>",
+      "result": "all passed",
+      "source": "cbmtest run on branch commodore after the merge of main"
+    },
+    {
+      "suite": "Core contract: state, rewind, run-ahead, movies",
+      "command": "NesTest coretest",
+      "result": "all passed",
+      "source": "coretest run on branch commodore"
+    },
+    {
+      "suite": "VIC-II alone",
+      "command": "NesTest viciitest",
+      "result": "all passed",
+      "source": "tools/NesTest/VicIITest.cs"
+    },
+    {
+      "suite": "SID alone",
+      "command": "NesTest sidtest",
+      "result": "all passed",
+      "source": "tools/NesTest/SidTest.cs"
+    },
+    {
+      "suite": "Disks, GCR and the 1541",
+      "command": "NesTest cbmdisktest",
+      "result": "all passed",
+      "source": "tools/NesTest/CbmDiskTest.cs"
+    },
+    {
+      "suite": "Regression baselines",
+      "command": "NesTest baseline check tools/NesTest/baselines/c64-set.json (c64-tapes.json) --roms <dir>",
+      "result": "327 + 154 entries",
+      "source": "tools/NesTest/baselines"
+    }
+  ],
+  "compat": [
+    "c64",
+    "c64-tapes",
+    "c64-pp"
+  ],
+  "improvements": [
+    {
+      "title": "Runs without Commodore's ROMs",
+      "detail": "The built-in KERNAL and BASIC load and run cartridges, programs, tapes and disks."
+    },
+    {
+      "title": "Disks are never written",
+      "detail": "Writes go to a per-game overlay with the saves; Revert throws it away."
+    },
+    {
+      "title": "Paste text",
+      "detail": "The clipboard is typed on the emulated keyboard at a rate the firmware reads."
+    },
+    {
+      "title": "Movies, netplay, rewind and run-ahead with the keyboard",
+      "detail": "Keys travel in the 32-byte input frame."
+    }
+  ],
+  "knownIssues": [
+    {
+      "title": "Built-in firmware limits",
+      "detail": "Fast loaders and programs that drive the serial bus need the original KERNAL and a 1541 drive ROM; no REL files; floats rounded to the 5-byte format.",
+      "source": "docs/cleanroom/COMMODORE.md"
+    },
+    {
+      "title": "VIC-II details",
+      "detail": "No sprite crunching or grey dots.",
+      "source": "docs/cleanroom/COMMODORE.md"
+    },
+    {
+      "title": "Keyboard ghosting",
+      "detail": "Three keys never make a fourth.",
+      "source": "src/CommodoreCore/CbmKeyboard.cs"
+    },
+    {
+      "title": "Unsupported cartridge types",
+      "detail": "Freezers (Action Replay, The Expert, ...) and types outside the list run as plain ROMs and mostly fail.",
+      "source": "src/CommodoreCore/C64Cartridge.cs"
+    },
+    {
+      "title": "Tapes need the original KERNAL",
+      "detail": "Most commercial tapes start a turbo loader from their first block. With the built-in firmware 77 of a 154-tape sample stopped with a BASIC error and many more at READY; with Commodore's KERNAL 124 of the same 154 were loading or running after 60 s (tape loads take minutes, so many were still loading).",
+      "source": "compat sweeps of the Tapes set on branch commodore (built-in, then NES_CBM_ROMS)"
+    },
+    {
+      "title": "Disk loads outlast the sweep",
+      "detail": "On a 152-disk sample of the Preservation Project set (original KERNAL, true 1541) 79 were running after 60 s; on the contact sheet many of the rest are still at SEARCHING / LOADING with the KERNAL's slow serial loader, some report FILE NOT FOUND or stop on a jam (cause not yet found: copy protection, a second disk side or drive timing, unverified).",
+      "source": "compat sweep of the PP set on branch commodore"
+    },
+    {
+      "title": "Utility cartridges hand back to BASIC",
+      "detail": "BASIC extensions, monitors, fast loaders and freezers start, change BASIC and return to READY, which the sweep flags (basic-ready). Most of them patch the original BASIC / KERNAL and need the original ROMs; Final Cartridge (types 3, 13), Super Snapshot (20), Warp Speed (16), Magic Formel (14) and Happy-Packer (12) are hardware types the core maps as plain ROMs. A few games also end at READY (unverified why).",
+      "source": "sweep (tools/NesTest/CompatTest.Cbm.cs), src/CommodoreCore/C64Cartridge.cs",
+      "games": [
+        "128er Quickload (USA, Europe) (Program)",
+        "256K-EPROM-System (Germany) (v5) (Program)",
+        "64MON (USA, Europe) (v1.03) (Program)",
+        "Action Replay Professional (Europe) (v3) (Program)",
+        "Adventure 1 - The Mutant Spiders (USA, Europe)",
+        "Adventure 3 - The Fourth Sarcophagus (USA, Europe)",
+        "C64-FORTH (USA, Europe) (Program)",
+        "Calc Result - The Spread Sheet - Advanced (USA, Europe) (Program)",
+        "Calc Result - The Spread Sheet - Easy (USA, Europe) (Alt) (Program)",
+        "Checkers (USA, Europe)",
+        "COMAL 80 (USA, Europe) (Program)",
+        "Conrad Disk Booster (Germany) (Program)",
+        "Diary 64 (USA, Europe) (Program)",
+        "Doc'64 (USA, Europe) (v2.2) (Program)",
+        "Epyx Fast Load Cartridge (USA, Europe) (Program)",
+        "ExBASIC Level II (USA, Europe) (v64.1) (Program)",
+        "Final Cartridge III, The (USA, Europe) (Dec 88) (Program)",
+        "Final Cartridge III, The (USA, Europe) (May 88) (Program)",
+        "Final Cartridge III, The (USA, Europe) (Nov 87) (Program)",
+        "Final Cartridge III, The (USA, Europe) (Sep 87) (Program)",
+        "Final Cartridge, The (USA, Europe) (Program)",
+        "Fraction Fever (USA, Europe)",
+        "Happy-Packer (Germany) (Program)",
+        "HES Writer 64 (USA, Europe) (Program)",
+        "Human Skeleton Tutorial (USA)",
+        "Hypra-Disk-Modul II (Germany) (Program)",
+        "Lazer Zone (USA, Europe)",
+        "Leader Board - Pro Golf Simulator (USA, Europe)",
+        "Magic Desk I - Type and File (USA, Europe) (CCS) (Program)",
+        "Magic Desk I - Type and File (USA, Europe) (VICE) (Program)",
+        "Magic Formel (USA, Europe) (v1.2) (Program)",
+        "Muistio 64 (Finland) (Program)",
+        "Park Patrol (USA, Europe)",
+        "Rechenlowe, Der - Fit in Addition und Subtraktion - 2.-3. Schuljahr (Germany)",
+        "Rechenlowe, Der - Fit in Addition und Subtraktion - 3.-4. Schuljahr (Germany)",
+        "Rechenlowe, Der - Fit in Geometrie - 3.-4. Schuljahr (Germany)",
+        "Rechenlowe, Der - Fit in Mathematik - 1. Schuljahr (Germany)",
+        "Rechenlowe, Der - Fit in Multiplikation und Division - 2.-3. Schuljahr (Germany)",
+        "Rechenlowe, Der - Fit in Multiplikation und Division - 3.-4. Schuljahr (Germany)",
+        "Rechtschreiblowe, Der - Fit in Rechtschreibung - 3.-4. Schuljahr (Germany)",
+        "Simons' BASIC (USA, Europe) (Program)",
+        "Speedsaver Combi (USA, Europe) (Program)",
+        "Stat 64 (USA, Europe) (Program)",
+        "States and Capitals Tutorial (USA)",
+        "Super Expander 64 (USA, Europe) (Program)",
+        "Super Snapshot 5 (Europe) (Program)",
+        "Super Snapshot 5 (USA) (Program)",
+        "Tool-64, The (USA, Europe)",
+        "Utah Counties Tutorial (USA)",
+        "Warp Speed (USA, Europe) (v1) (Program)",
+        "Warp Speed (USA, Europe) (v2.0) (Program)"
+      ]
+    },
+    {
+      "title": "Raw cartridge dumps the loader does not recognise",
+      "detail": "Zips of .bin chips with no .crt header in sizes or chip sets the loader does not map (two 32 KB chips, 8194 bytes, 4 KB at an unknown address).",
+      "source": "src/CommodoreCore/CbmMachine.cs",
+      "games": [
+        "Calc Result - The Spread Sheet - Easy (USA, Europe) (Program)",
+        "Capture 2 (USA, Europe) (Program)",
+        "Express Cartridge (USA, Europe) (Program)",
+        "IEEE-488 (USA, Europe) (Program)",
+        "Pagefox (Finland) (Program)",
+        "Super Explode 5 (USA, Europe) (Program)",
+        "Videomate (USA, Europe) (Program)"
+      ]
+    },
+    {
+      "title": "Firmware zips in the set",
+      "detail": "The set's [BIOS] zips are ROMs (computers and drives), not programs: set them in Emulation > Commodore > Firmware.",
+      "source": "src/CommodoreCore/CbmMachine.cs",
+      "games": [
+        "[BIOS] Commodore 1541 (Japan, USA)",
+        "[BIOS] Commodore 1541 (World) (R1)",
+        "[BIOS] Commodore 1541 (World) (R2)",
+        "[BIOS] Commodore 1541 (World)",
+        "[BIOS] Commodore 1541-II (World)",
+        "[BIOS] Commodore 1541C (World) (R1)",
+        "[BIOS] Commodore 1541C (World)",
+        "[BIOS] Commodore 1570 (World)",
+        "[BIOS] Commodore 1571 (World) (R1)",
+        "[BIOS] Commodore 1571 (World)",
+        "[BIOS] Commodore 1571CR (World)",
+        "[BIOS] Commodore 1581 (World) (R1)",
+        "[BIOS] Commodore 1581 (World)",
+        "[BIOS] Commodore 64 (Sweden) (R2)",
+        "[BIOS] Commodore 64 (Sweden) (R3)",
+        "[BIOS] Commodore 64 (USA, Europe) (R1)",
+        "[BIOS] Commodore 64 (USA, Europe) (R2)",
+        "[BIOS] Commodore 64 (USA, Europe) (R3)",
+        "[BIOS] Commodore 64C (USA, Europe)",
+        "[BIOS] Commodore 64GS (Europe)",
+        "[BIOS] Commodore Educator 64 - CBM 4064 - PET 64 (USA, Europe)",
+        "[BIOS] Commodore SX-64 (USA, Europe)",
+        "[BIOS] Commodore VIP 64 (Sweden)"
+      ]
+    },
+    {
+      "title": "Jams and blank screens",
+      "detail": "Freezers and multi-game carts of unsupported types jam (The Expert, Dela S-4, two Power Play compilations); a few games end on a blank or one-colour screen (cause not yet found).",
+      "source": "sweep",
+      "games": [
+        "Dela S-4-Modul (USA, Europe) (Program)",
+        "Expert, The (USA, Europe) (Program)",
+        "Kung-Fu Master (USA, Europe)",
+        "MicroProse Soccer + Rick Dangerous + Stunt Car Racer (Europe) (Power Play)",
+        "Professional Skateboard Simulator + Fast Food + Pro Tennis Simulator (USA, Europe) (Fun Play)",
+        "VIC-Text 64 (Sweden) (Program)",
+        "Myth (Europe)",
+        "Space Gun (Europe)",
+        "Speedsaver $C000 (USA, Europe) (Program)",
+        "Beamrider (USA, Europe)",
+        "Castle Hassle (USA, Europe)",
+        "James Bond 007 (USA, Europe)",
+        "Juice! (USA, Europe)",
+        "Jungle Hunt (USA, Europe)",
+        "Serpentine (USA, Europe)",
+        "Financial Advisor, The (USA, Europe) (Program)",
+        "Viking Raider (USA, Europe)"
+      ]
+    }
+  ]
 }

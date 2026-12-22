@@ -23,6 +23,8 @@ public static class ConsoleSystems
         ConsoleSystem.PcEngine => "PC Engine / TurboGrafx-16",
         ConsoleSystem.SuperGrafx => "SuperGrafx",
         ConsoleSystem.PcEngineCd => "PC Engine CD",
+        ConsoleSystem.Vic20 => "VIC-20",
+        ConsoleSystem.Commodore64 => "Commodore 64",
         ConsoleSystem.Test => "Test core",
         _ => Platforms.Find(s)?.Name ?? "Unknown system",
     };
@@ -49,6 +51,8 @@ public static class ConsoleSystems
         ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear => 3579545.0 / (228 * 262),
         ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X => 53693175.0 / (3420 * 262),
         ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd => 21477272.7 / (1365 * 263),
+        ConsoleSystem.Vic20 => 1022727.0 / (65 * 261),
+        ConsoleSystem.Commodore64 => 1022727.0 / (65 * 263),
         _ when Platforms.Find(s)?.Info is { } p => p.NominalFrameRate,
         _ => Pacing.HostRate.NtscFps,
     };

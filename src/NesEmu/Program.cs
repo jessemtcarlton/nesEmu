@@ -1034,6 +1034,7 @@ static partial class Program
         if (PatchedGameTest(form, host, rom, Shot) is int patchFail and > 0) return patchFail;
         if (ControllersTest(form, host, Shot) is int ctlFail and > 0) return ctlFail;
         if (FamilyBasicSelfTest(form, host, rom, outDir) is int fbFail and > 0) return fbFail; // Program.FamilyBasic.cs
+        if (CommodoreSelfTest(form, host, outDir) is int cbmFail and > 0) return cbmFail; // Program.Commodore.cs
         if (NsfPlayerTest(form, host, rom, outDir, Shot) is int nsfFail and > 0) return nsfFail;
         if (LuaEditorTest(form, host, outDir) is int luaFail and > 0) return luaFail;
         if (ThemeListTest(outDir) is int themeFail and > 0) return themeFail; // Program.Theme.cs

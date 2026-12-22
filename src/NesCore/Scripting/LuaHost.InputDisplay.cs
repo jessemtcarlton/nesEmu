@@ -62,6 +62,7 @@ public sealed partial class LuaHost
         var input = g.Get("input").Type == DataType.Table ? g.Get("input").Table : NewTable();
         g["input"] = input;
         Fn(input, "layout", a => DynValue.NewTable(LayoutTable(InputCore)));
+        RegisterKeyboard(input); // LuaHost.Keyboard.cs
     }
 
     // ------------------------------------------------------------------ get / set
@@ -360,6 +361,7 @@ public sealed partial class LuaHost
             devices[i + 1] = DynValue.NewTable(dt);
         }
         t["devices"] = DynValue.NewTable(devices);
+        if (KeyboardTable(layout.Keyboard) is { } kt) t["keyboard"] = DynValue.NewTable(kt);
         return t;
     }
 }

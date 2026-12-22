@@ -33,6 +33,8 @@ public enum Hotkey
     RecordVideo,
     // the input display's look: text line or controller diagram
     ToggleInputDisplayMode,
+    // computers: keyboard capture on / off, paste the clipboard as typing
+    KeyboardCapture, PasteText,
     /// <summary>The Pokémon Mini's shock sensor (hold: one shake per press).</summary>
     PokemonMiniShake,
     /// <summary>Family BASIC keyboard mode on / off (the only hotkey that works while it is on).</summary>
@@ -412,14 +414,15 @@ public sealed class InputMap
         Hotkey.NextSlot => "Next state slot", Hotkey.PreviousSlot => "Previous state slot",
         >= Hotkey.Slot0 and <= Hotkey.Slot9 => "Select state slot " + (h - Hotkey.Slot0),
         Hotkey.Screenshot => "Screenshot", Hotkey.ScreenshotFiltered => "Screenshot (filtered)", Hotkey.Fullscreen => "Fullscreen",
-        Hotkey.SwitchDiskSide => "FDS: switch disk side", Hotkey.VsCoin1 => "Vs. System: coin 1 (hold)", Hotkey.VsCoin2 => "Vs. System: coin 2 (hold)",
+        Hotkey.SwitchDiskSide => "Switch disk side (FDS) / next disk", Hotkey.VsCoin1 => "Vs. System: coin 1 (hold)", Hotkey.VsCoin2 => "Vs. System: coin 2 (hold)",
         Hotkey.VsService => "Vs. System: service (hold)", Hotkey.Microphone => "Famicom microphone (hold)", Hotkey.CycleTurboRate => "Cycle turbo rate",
         Hotkey.FrameRewind => "Frame rewind (step back one frame)", Hotkey.ToggleReadOnly => "Movie: toggle read-only", Hotkey.PlayMovieFromStart => "Movie: play from start",
         Hotkey.TasEditor => "TAS Editor", Hotkey.ToggleFrameCounter => "OSD: frame counter", Hotkey.ToggleLagCounter => "OSD: lag counter",
         Hotkey.ToggleInputDisplay => "OSD: input display", Hotkey.ToggleRerecordCount => "OSD: rerecord count", Hotkey.ToggleMovieMode => "OSD: movie mode",
         Hotkey.RecordVideo => "Record video (start / stop)", Hotkey.ToggleInputDisplayMode => "OSD: input display text / diagram",
+        Hotkey.KeyboardCapture => "Computers: keyboard capture on / off (the keyboard-mode key does it too)", Hotkey.PasteText => "Computers: paste text into the machine",
         Hotkey.PokemonMiniShake => "Pokémon Mini: shake (hold)",
-        Hotkey.ToggleFamilyKeyboard => "Family BASIC keyboard mode on / off",
+        Hotkey.ToggleFamilyKeyboard => "Keyboard mode on / off (Family BASIC; a computer's keyboard capture)",
         _ => h.ToString(),
     };
 
@@ -492,6 +495,7 @@ public sealed class InputMap
         H(Hotkey.ToggleRerecordCount, K(0xBC, Bind.ModShift)); H(Hotkey.ToggleMovieMode, K(0xBF));
         H(Hotkey.RecordVideo, K(0x7B, Bind.ModCtrl)); // Ctrl+F12, beside the screenshot keys
         H(Hotkey.ToggleInputDisplayMode, K(0xBC, Bind.ModCtrl)); // Ctrl+comma, beside the input display's comma
+        H(Hotkey.PasteText, K('V', Bind.ModCtrl | Bind.ModShift));
         H(Hotkey.PokemonMiniShake, K('V')); // beside the Pokémon Mini's buttons on Z / X (no other key uses V)
         H(Hotkey.ToggleFamilyKeyboard, K(0x91)); // Scroll Lock: no Family BASIC key sits there, and nothing else uses it
     }
@@ -765,7 +769,15 @@ public sealed class InputResolver
             for (int s = 0; s < InputMap.Slots; s++) { _hot[h * InputMap.Slots + s] = m.Hotkeys[h, s]; _padHotMask[h] |= m.Hotkeys[h, s].PadMask; }
         Threshold = m.StickThreshold;
         Background = m.BackgroundControllers;
+        foreach (int vk in _keys) if (vk is > 0 and < 256) _boundVk[vk] = true;
+        foreach (var b in _hot) if (b.IsKey && b.Code is > 0 and < 256) _boundVk[b.Code] = true;
     }
+
+    readonly bool[] _boundVk = new bool[256];
+
+    /// <summary>The key (a virtual key) is bound to a pad button or a hotkey in any profile: an emulated keyboard leaves it alone
+    /// unless the keyboard is captured.</summary>
+    public bool KeyBound(int vk) => vk is > 0 and < 256 && _boundVk[vk];
 
     /// <summary>
     /// One player's buttons for the NES / Game Boy: low 8 bits = NesCore.Controller bits, plus <see cref="TurboABit"/> /

@@ -58,7 +58,7 @@ loader; how that layout was learnt is in the clean-room document. The handheld f
 
 Every core saves all its fields through `StateSnapshot` (`StateIo.cs`, with a layout signature and a consistency check on
 load). Power-on is fixed (registers, RAM cleared), so movies and netplay replay exactly. The dump headers (.a78, .lnx) are
-left out of the netplay content hash and the RetroAchievements hash (`Platforms.SetContentHeaderRule`). RetroAchievements
+left out of the netplay content hash (netplay protocol 22 names the three platforms on the wire by id) and the RetroAchievements hash (`Platforms.SetContentHeaderRule`). RetroAchievements
 console ids: 2600 = 25, 7800 = 51, Lynx = 13.
 
 ## Tests

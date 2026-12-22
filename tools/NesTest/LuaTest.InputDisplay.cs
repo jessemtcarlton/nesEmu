@@ -23,7 +23,7 @@ static partial class LuaTest
             r.Start(@"
                 local g = inputdisplay.get()
                 assert(g.mode == 'text' and g.corner == 'topright' and g.enabled == false and g.size == 'medium' and g.opacity == 1, 'defaults')
-                assert(#g.players == 4 and g.players[1] == 1 and g.script == false, 'players')
+                assert(#g.players == 5 and g.players[1] == 1 and g.script == false, 'players')
                 inputdisplay.set{ enabled = true, mode = 'diagram', corner = 'bl', size = 'large', opacity = 0.5, players = {2} }
                 g = inputdisplay.get()
                 assert(g.enabled and g.mode == 'diagram' and g.corner == 'bottomleft' and g.size == 'large' and g.scale == 1.5, 'set')

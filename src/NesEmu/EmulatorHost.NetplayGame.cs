@@ -87,6 +87,11 @@ public sealed partial class EmulatorHost
             InstallPce(load.Image, o.System == ConsoleSystem.SuperGrafx, o.FileName, path, patchPath, eph, null); // region and pads come with the host's state
             return Pce;
         }
+        if (RomFiles.IsCommodore(o.System))
+        {
+            InstallCbm(o.System, path != null ? File.ReadAllBytes(path) : load.Image, o.FileName, path, patchPath, patchPath == null ? null : File.ReadAllBytes(patchPath), eph); // a disk set travels as its first disk
+            return _core;
+        }
         if (o.System == ConsoleSystem.VirtualBoy)
         {
             InstallVb(load.Image, path, patchPath, eph, null); // the display mode is each player's own (not emulated state)

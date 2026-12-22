@@ -16,6 +16,7 @@ writing code are in [STYLE.md](STYLE.md).
 | `src/MdCore` | The Mega Drive / Genesis core (`MdCore.Md`): VDP (line renderer, DMA, FIFO slots, HV counter), YM2612, the SN76489 from `SmsCore`, the Z80 subsystem, I/O with 3- / 6-button pads, cartridges (save RAM, serial EEPROM, the SSF2 mapper, .smd de-interleave). References `NesCore`, `M68kCore`, `Z80Core`, `SmsCore` and `Sh2Core`. Its 68000 bus is a plain address decoder in `Md.cs` (cartridge below 400000h, system A00000h-A1FFFFh, VDP C00000h, RAM E00000h+). The 32X add-on is part of it (`Mars*.cs`, `Md.Mars.cs`; `ConsoleSystem.Sega32X` when a 32X cartridge is loaded): two SH-2s with their memory maps, the system registers, communication ports, DREQ FIFO, interrupts, the frame buffers and palette composed over the VDP's lines, the PWM mixed into the Mega Drive's stereo, and BeamRacer's own boot ROMs (`MarsBoot/*.s`, assembled by `NesTest marsboot build` into `MarsBios.Data.cs`; the originals selectable as files). Clean room: `docs/cleanroom/MDCORE.md`, `docs/cleanroom/32X.md`. | ~5.5k lines |
 | `src/Sh2Core` | A self-contained Hitachi SH-2 (SH7604: `Sh2Core.Sh2` driven through `ISh2Bus`): the whole instruction set with delay slots and timing, exceptions and interrupts, and the on-chip modules (cache control with the data array as RAM, interrupt controller, division unit, DMA controller with external requests, free-running timer, watchdog, serial port linked to another SH-2). No dependencies besides `NesCore`'s `[NonState]`; for the 32X. Tested by `NesTest sh2test`. Clean room: `docs/cleanroom/32X.md`. | ~1.3k lines |
 | `src/PceCore` | The PC Engine / TurboGrafx-16 and SuperGrafx core (`PceCore.Pce`): the HuC6280 CPU as its own class (`HuC6280`: the 65C02 set, block transfers, MPR banking, T flag, both speeds) with the timer, interrupt controller and PSG, the HuC6270 VDC (`Vdc`), the HuC6260 VCE (`Vce`), the SuperGrafx's second VDC and HuC6202 mixer, HuCards (plain, Street Fighter II, Populous, bit-reversed and headered images), backup RAM, the joypad port (multitap, six-button pads, turbo) and `PceTestCard`, BeamRacer's own test program. A line-based scheduler: the CPU runs to the display's start, the line is drawn at its dot clock, the raster / vertical blanking events come at the display's end. References `NesCore` only. Clean room: `docs/cleanroom/PCENGINE.md`. | ~3k lines |
+| `src/CommodoreCore` | The Commodore VIC-20 and C64 (`CommodoreCore.Vic20`, `CommodoreCore.C64` on the shared `CbmMachine`): the VIC 6560 / 6561, VIC-II, SID, VIA 6522, CIA 6526, the 6510 port and PLA, cartridges, the datasette, the IEC bus with a virtual drive and a true 1541 (its own 6502, VIAs and GCR head), and BeamRacer's own KERNAL / BASIC V2 / character set (`CbmFirmware*`, `CbmFont`; the user's original ROMs run instead when chosen). References `NesCore` and `Mos6502Core`. Clean room: `docs/cleanroom/COMMODORE*.md`. | ~15k lines |
 | `src/BeamRacer.Sdk` | The public contract for platform plugins (`IPlugin`, `IPlatform`, `IPlatformCore`, settings schema, input layout, controller drawing, frame painter). No dependencies, versioned by its assembly version. `NesCore` references it; plugins reference only it. See `docs/PLUGINS.md`. | ~1k lines |
 | `samples/SamplePlatform` | Glimmer, the sample plugin (built separately, not shipped): the worked example of `docs/PLUGINS.md`. | ~0.8k lines |
 | `tools/NesTest` | Headless test runner: one command per feature, test-ROM suites, baselines, fuzzer, tools (scoreboard, diff against Mesen). Links a few plain-C# front-end files (`Settings.cs`, `InputMap.cs`) to test them. | ~28k lines |
@@ -92,12 +93,17 @@ will do the same). The interface is what the system-neutral services need and no
 | Battery | `BatteryRam` | live array or null; cartridge cores also implement `ICartridgeCore` (frame count, battery size check, load) |
 | Memory | `Memory` (list of `MemorySpace`) | named spaces with peek/poke/read/write, `MemoryKind`, searchable flag, base address |
 
-**Input.** One frame of input is an `InputFrame`: 12 raw bytes whose meaning the core's `InputLayout` gives: the ports, each a
+**Input.** One frame of input is an `InputFrame`: 32 raw bytes whose meaning the core's `InputLayout` gives: the ports, each a
 button bitmask of 1-4 bytes at an offset with a name per bit (so mapping screens can be generated), plus the byte and bits that
 ask for a reset / power cycle before the frame. Movies, netplay and rollback store and send frames without looking inside;
 netplay asks the layout how players combine (`ForPlayer`, `Merge`). The NES's frame is exactly `PortInput`'s 12-byte
 serialisation (`PortInput.ToFrame` / `FromFrame`, `NesInputLayout`), so NES movie files and netplay datagrams did not change.
-12 bytes hold every planned system (Super NES: 5 ports x 2 bytes + flags).
+Pads, devices and flags live in the first 12 bytes (Super NES: 5 ports x 2 bytes + flags; plugins see only these). Bytes 12-29
+hold a computer's keyboard (`InputKeyboard`: one bit per key, declared by the core with its legends and drawing positions, passed
+as `InputLayout`'s `keyboard`), bytes 30-31 a removable-media command (`NesCore.Media.MediaCommand`, docs/MEDIA.md). The host
+carries bytes 12-31 as `PortInput.Tail`; movies store it in a "tail" block only when a movie has one, netplay sends all 32
+(protocol 21), so NES files are unchanged. The host side of keyboards (positional / symbolic mapping, capture, paste, the
+on-screen keyboard, Lua `input.presskey` / `input.type`) is `KeyboardInput`, `KeyboardTyper`, `KeyboardBindings`.
 Devices that are not pads (the NES light gun, paddle, Power Pad, microphone; a tilt sensor) are described as `InputControl`s
 (button, axis or "aimed" bits and bytes of the frame), and the layout says which ports and devices are plugged in
 (`PortConnected` / `DeviceConnected`). The input display (`InputDisplay`, `InputDisplayDrawer`, `InputDisplayShape`) draws
@@ -150,7 +156,9 @@ treated the same way: its picture is 8:7 pixels at 256 front pixels across in bo
 the same screen width on the console), a 320-wide picture is narrowed into the front buffer (`FrontFrame.CopyNarrow`, area-weighted)
 and shown sharp through the HD path at its own resolution (`FrontFrame.CopyWide`: 320 texels across, so the renderers scale the
 crop horizontally by `HdW / 256`, vertically by the HD scale; 480 lines for double-resolution interlace). The PC Engine's 342- and
-512-dot pictures go the same way (`RomFiles.HasWidePicture`; a frame whose lines change dot clock is composed at its widest one). The GBA is
+512-dot pictures go the same way (`RomFiles.HasWidePicture`; a frame whose lines change dot clock is composed at its widest one). The VIC-20 and the C64
+take the same path: their pictures (up to 420 dots wide with the full border) are cropped to at most 240 lines by the machine and
+narrowed into the front buffer like the Mega Drive's. The GBA is
 shown 240x160 with square pixels (3:2) in the wide handheld frame by default (a 4:3 television's glass would letterbox it).
 
 **Input per console.** The NES, Game Boy and GBA share the D-pad, A, B, Select and Start bindings; the Super NES adds X, Y, L and

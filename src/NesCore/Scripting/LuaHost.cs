@@ -194,6 +194,7 @@ public sealed partial class LuaHost : IBusHooks
         _graphs.Clear(); _states.Clear(); ResetCompat(); ResetMesen(); CloseCanvases();
         if (was) ScriptInputDisplay.ClearScript(); // the user's input display look comes back
         _padMask = _padBits = 0;
+        ResetKeyboard();
         UpdateHooks();
         bool wasRunning = Running;
         Running = false;
@@ -237,7 +238,7 @@ public sealed partial class LuaHost : IBusHooks
             }
             _padMask = _padBits = 0;
         }
-        return input;
+        return ApplyScriptKeys(input); // LuaHost.Keyboard.cs
     }
 
     /// <summary>Call after a completed Nes.RunFrame: runs registerafter callbacks, resumes the script's main body and publishes the overlay.</summary>
