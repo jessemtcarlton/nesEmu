@@ -259,7 +259,7 @@ static class KeyboardTest
         Check(Kb.IsDown(c2, Bit("B")), "netplay: a joiner's contribution carries its keys");
         var m = layout.Merge([p1, c2]);
         Check(Kb.IsDown(m, Bit("A")) && Kb.IsDown(m, Bit("B")) && layout.GetButtons(m, 1) == 2, "netplay: every player's keys are combined");
-        Check(NetplaySession.ProtocolVersion == 17, "netplay: protocol 17 (32-byte frames)");
+        Check(NetplaySession.ProtocolVersion >= 21, "netplay: protocol 21 or later (32-byte frames)");
     }
 
     static void Determinism()

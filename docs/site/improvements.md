@@ -8,7 +8,7 @@ What BeamRacer adds to the consoles it emulates. The emulation itself aims to ma
 
 - **Rewind.** Hold a key to step back through up to 30 s of play, with the original pictures (src/NesCore/Rewind.cs). Every system.
 - **Run-ahead.** Runs frames ahead and shows the future one, removing the game's own input lag (Systems.RunAhead). Every system.
-- **Rollback netplay.** 2-4 players over UDP with GGPO-style rollback, game matching by content and a session speed for everyone (NetplaySession).
+- **Rollback netplay.** 2-5 players (5 on the PC Engine) over UDP with GGPO-style rollback, game matching by content and a session speed for everyone (NetplaySession).
 - **Save states that survive updates.** States carry their field layout and load in later builds; a damaged or mismatched state is refused and the running game is left untouched.
 - **Movies and TAS tools.** Record and play back input movies; the NES has a full TAS editor with greenzone, branches and markers.
 - **RetroAchievements.** Achievements, leaderboards, hardcore and softcore on every built-in system.
@@ -27,6 +27,7 @@ More in [What the app does](app.md).
 - **Built-in FDS BIOS.** Disk games without the original BIOS or its licence check.
 - **Selectable chip revisions.** Pick a CPU and PPU revision, with per-game suggestions for Vs. System, PlayChoice-10 and Dendy games.
 - **HD packs.** Mesen-format HD packs: replacement tiles, backgrounds and music.
+- **Famicom 3D System without the glasses.** A game that drives the 3D System's shutter (Famicom Grand Prix II: 3D Hot Rally, JJ, Highway Star, Falsion, Attack Animal Gakuen, Cosmic Epsilon) shows both eyes at once (anaglyph, side by side, cross-eye) instead of flickering, or in true 3-D in a VR headset (desktop) or a Cardboard viewer (Android); off by default, and only while the game alternates the eyes (Nes.Glasses.cs). Which of these games drive the shutter in 3-D mode is from the NESdev wiki's list (unverified against the games).
 
 ## Game Boy / Game Boy Color
 
@@ -59,6 +60,7 @@ More in [What the app does](app.md).
 - **Saves that just work.** Battery RAM for any Sega or Codemasters game is written only once the game uses it; 8 KB saves from other emulators are accepted; EEPROM baseball games are recognised by their driver code, so patched and translated copies keep saving.
 - **Mapper auto-detection.** Korean and MSX mappers are recognised by the game's first bank write.
 - **Repeatable power-on.** Fixed Z80 register values, so movies and netplay replay exactly.
+- **3-D glasses without the glasses.** A game that drives the 3-D glasses shows both eyes at once (anaglyph, side by side, cross-eye) instead of flickering, or in true 3-D in a VR headset (desktop) or a Cardboard viewer (Android); off by default, and only while the game alternates the eyes (Sms.Glasses.cs).
 
 ## Mega Drive / Genesis / 32X
 
@@ -68,6 +70,13 @@ More in [What the app does](app.md).
 - **Sound options.** The Model 1 ladder effect and the low-pass can be switched off.
 - **Six-button pads by default.** With a three-button setting for the few games that need it.
 - **Odd images load.** .smd, byte-swapped and copier-header images; other emulators' 16-bit-wide save files are accepted.
+
+## PC Engine / TurboGrafx-16
+
+- **Region switch.** Any game runs as a PC Engine or a TurboGrafx-16 (Auto by the file name's region tag), so region-locked HuCards start (Pce.TurboGrafxOverride).
+- **Odd images load.** Copier headers and bit-reversed TurboGrafx-16 dumps are fixed on load (PceCartridge.cs).
+- **Five-player netplay.** The multitap's five pads travel over netplay and in movies (protocol 20).
+- **Backup RAM for every HuCard.** A Tennokoe Bank / backup booster is always plugged in; its 2 KB is saved like a battery save.
 
 ## Commodore 64
 

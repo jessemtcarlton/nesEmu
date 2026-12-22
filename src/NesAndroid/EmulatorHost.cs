@@ -101,7 +101,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         // Emulate straight at the device's native output rate: no resampling in the mixer, which is what keeps an
         // AudioTrack on the FAST (low-latency) path.
         (Nes.Apu.SampleRate, _burst) = NativeAudioConfig();
-        Gb.SampleRate = Snes.SampleRate = Gba.SampleRate = Sms.SampleRate = Md.SampleRate = Vb.SampleRate = Pm.SampleRate = Gw.SampleRate = Nes.Apu.SampleRate;
+        Gb.SampleRate = Snes.SampleRate = Gba.SampleRate = Sms.SampleRate = Md.SampleRate = Vb.SampleRate = Pm.SampleRate = Gw.SampleRate = Pce.SampleRate = Nes.Apu.SampleRate;
         _speedAudio = new SpeedAudio(Nes.Apu.SampleRate) { PitchCorrect = _pitchCorrect };
         InitMovies();
         _thread = new Thread(Loop) { IsBackground = true, Name = "Emulation" };
@@ -427,7 +427,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             c = OperatingSystem.IsAndroidVersionAtLeast(26) ? h.Surface!.LockHardwareCanvas() : h.LockCanvas();
             if (c == null) return;
             c.DrawColor(Color.Black);
-            DrawGame(c, sw, sh); // aspect / crop / filter: EmulatorHost.Display.cs
+            if (Cardboard is { } cardboard) CanvasDrawCardboard(c, cardboard, sw, sh); // EmulatorHost.Stereo.cs
+            else DrawGame(c, sw, sh); // aspect / crop / filter: EmulatorHost.Display.cs
         }
         catch { }
         finally
@@ -439,6 +440,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     void ConvertFrame()
     {
         if (!NesActive) { ConvertCoreFrame(); _ntscValid = false; return; } // EmulatorHost.System.cs
+        if (ConvertGlassesFrame()) { _ntscValid = false; return; } // a Famicom 3D System game in a 3-D view (EmulatorHost.Stereo.cs)
         // Ppu.FrameBuffer is 0xAARRGGBB; Android ARGB_8888 memory order is R,G,B,A = 0xAABBGGRR as a little-endian uint.
         var src = Nes.Ppu.FrameBuffer;
         fixed (uint* s = src)
@@ -482,6 +484,13 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     {
         var s = Sampler;
         s.FamilyKeyboard = FamilyKeyboardPlugged; // the key bytes come from the on-screen / physical keyboard (MainActivity.FamilyBasic.cs)
+        s.WidePads = PceActive;
+        if (PceActive)
+        {
+            // the PC Engine's 16-bit pads, players 1-4 (InputSampler.WidePads; ForCore)
+            s.Pad1 = _input.Combined; s.Pad2 = _input.Pad2; s.Pad3 = _input.Pad3; s.Pad4 = _input.Pad4;
+            return s.Sample();
+        }
         if (_core.System is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X or ConsoleSystem.VirtualBoy)
         {
             // the core's own frame bytes (ForCore): Super NES and Mega Drive pads 1-2 in bytes 0-1 / 2-3, the GBA's and the Virtual

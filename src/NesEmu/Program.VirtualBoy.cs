@@ -1,6 +1,5 @@
 using NesCore.Display;
 using NesCore.Systems;
-using VbCore;
 
 namespace NesEmu;
 
@@ -25,7 +24,7 @@ static partial class Program
         var keepMode = host.VbDisplayModeSetting;
         try
         {
-            host.SetVbDisplayMode(VbDisplayMode.Anaglyph);
+            host.SetVbDisplayMode(StereoView.Anaglyph);
             if (!OpenAndRun(form, host, rom, 120)) { Check(false, "open " + rom); return 61; }
             Check(host.VbActive && host.RunningSystem == ConsoleSystem.VirtualBoy, "the program runs on the Virtual Boy (" + host.RunningSystem + ")");
             Check(form.NesOnlyItemsAvailable == 0, $"NES-only menus hidden ({form.NesOnlyItemsAvailable} still shown)");
@@ -45,15 +44,16 @@ static partial class Program
             InputDisplayShots(form, host, outDir, "vb", Check);
 
             // both eyes side by side: twice as wide, at once (no restart)
-            host.SetVbDisplayMode(VbDisplayMode.SideBySide);
+            host.SetVbDisplayMode(StereoView.SideBySide);
             RunFrames(host, 10);
             px = form.GameView.CaptureRaw(out w, out h);
             PngWriter.Save(Path.Combine(outDir, "vb-sidebyside-raw.png"), px, w, h);
             Check(w == 768 && h == 224, $"side by side is 768x224 ({w}x{h})");
             Check(Math.Abs(DisplayGeometry.DisplayAspect(form.GameView.DrawnOptions) - 768.0 / 224) < 1e-6, "side by side drawn 768 wide");
             shot(form, "vb-sidebyside");
-            host.SetVbDisplayMode(VbDisplayMode.Anaglyph);
+            host.SetVbDisplayMode(StereoView.Anaglyph);
             RunFrames(host, 2);
+            VrFeedSelfTest(form, host, outDir, Check);
 
             host.SaveState(9);
             long saved = host.FrameCounter;
@@ -89,6 +89,36 @@ static partial class Program
         finally { form.TestAnswer = null; _selftestErrors = null; host.Paused = true; host.SetVbDisplayMode(keepMode); }
         Console.WriteLine($"selftest: Virtual Boy pass {(fail == 0 ? "ok" : "FAILED")}");
         return fail == 0 ? 0 : 63;
+    }
+
+    /// <summary>The headset's picture without a headset (no OpenXR, CPU only): a VR feed on the host gets each eye's picture of
+    /// the running Virtual Boy program (they differ), saved side by side, and the Android Cardboard view's pre-warped pair made
+    /// from them on the CPU (CardboardDistortion.Render, the same maths as its shader) for a 1920x1080 phone, saved as a preview.</summary>
+    static void VrFeedSelfTest(MainForm form, EmulatorHost host, string outDir, Action<bool, string> check)
+    {
+        var feed = new NesCore.Vr.VrFeed { Wanted = true };
+        host.VrView = VrViewInfo.From(form.GameView.DrawnOptions, host.FrameSource.Width); // as a VR session hands it over
+        host.VrFeed = feed;
+        try { RunFrames(host, 4); }
+        finally { host.VrFeed = null; host.VrView = null; }
+        var pic = new NesCore.Vr.VrPicture();
+        bool got = feed.TakeLatest(pic);
+        check(got && pic.Stereo && pic.Width == 384 && pic.Height == 224, $"VR feed: both eyes 384x224 ({got}, {pic.Stereo}, {pic.Width}x{pic.Height})");
+        if (!got || !pic.Stereo) return;
+        int n = pic.Width * pic.Height;
+        check(!pic.Left.AsSpan(0, n).SequenceEqual(pic.Right.AsSpan(0, n)), "VR feed: the eyes' pictures differ");
+        check(Math.Abs(pic.Aspect - 384.0 / 224) < 0.01, $"VR feed: eye aspect {pic.Aspect:0.000}");
+        var sbs = new uint[n * 2];
+        NesCore.Display.StereoComposer.Compose(pic.Left.AsSpan(0, n), pic.Right.AsSpan(0, n), pic.Width, pic.Height, StereoView.SideBySide, false, sbs);
+        PngWriter.Save(Path.Combine(outDir, "vr-feed-sbs.png"), sbs, pic.Width * 2, pic.Height);
+        // a 1920x1080 phone of 440 pixels per inch in a generic Cardboard viewer
+        const int W = 1920, H = 1080;
+        double ppm = 440 / 0.0254;
+        var cb = new NesCore.Vr.CardboardDistortion(NesCore.Vr.CardboardParams.Default, W, H, ppm, ppm);
+        var dest = new uint[W * H];
+        cb.Render(pic.Left.AsSpan(0, n), pic.Right.AsSpan(0, n), pic.Width, pic.Height, pic.Aspect, 0xFF000000, dest);
+        check(dest.Count(c => (c & 0xFFFFFF) != 0) > W * H / 50, "Cardboard preview shows the picture");
+        PngWriter.Save(Path.Combine(outDir, "vr-cardboard-preview.png"), dest, W, H);
     }
 
     /// <summary>A 64 KiB Virtual Boy program (V810 code, encodings from the Sacred Tech Scroll): display on with all three

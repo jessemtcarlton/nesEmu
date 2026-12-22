@@ -42,6 +42,7 @@
     <ProjectReference Include="..\Mos6502Core\Mos6502Core.csproj" />
     <ProjectReference Include="..\CommodoreCore\CommodoreCore.csproj" />
     <ProjectReference Include="..\Sh2Core\Sh2Core.csproj" />
+    <ProjectReference Include="..\PceCore\PceCore.csproj" />
     <!-- save states walk NesCore fields via reflection: keep them all -->
     <TrimmerRootAssembly Include="NesCore" />
     <!-- the same for the Game Boy core's state -->
@@ -57,6 +58,7 @@
     <TrimmerRootAssembly Include="M68kCore" />
     <TrimmerRootAssembly Include="MdCore" />
     <TrimmerRootAssembly Include="Sh2Core" />
+    <TrimmerRootAssembly Include="PceCore" />
     <!-- MoonSharp (Lua) registers its standard library modules and CLR callbacks through reflection: keep it whole -->
     <TrimmerRootAssembly Include="MoonSharp.Interpreter" />
   </ItemGroup>

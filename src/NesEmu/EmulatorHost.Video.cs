@@ -48,14 +48,14 @@ public sealed partial class EmulatorHost
             fps = VideoTiming.ExactFrameRate(_core);
             rate = _core.SampleRate;
             channels = _core.AudioChannels; // the console's own sound: stereo for the Game Boy, Super NES and GBA, whatever the Mono setting
-            (w, h) = FrameSource;
+            (w, h) = CoreSource;
             system = _core.System;
         }
         var rec = new VideoRecorder(new MfVideoWriter(path), options, display, fps, rate, w, h) { System = system, AudioChannels = channels };
         rec.Start(); // opens the encoders (outside the lock: it takes a moment)
         lock (EmuLock)
         {
-            if (!_core.IsLoaded || FrameSource != (w, h) || _core.AudioChannels != channels || _video != null) { rec.Stop(); throw new InvalidOperationException("The game changed while the recording started"); }
+            if (!_core.IsLoaded || CoreSource != (w, h) || _core.AudioChannels != channels || _video != null) { rec.Stop(); throw new InvalidOperationException("The game changed while the recording started"); }
             _video = rec;
             VideoPath = path;
         }
@@ -117,7 +117,7 @@ public sealed partial class EmulatorHost
         IConsoleCore core = MakeRenderCore(movie);
         using var owned = core as PluginConsoleCore; // a plugin platform's copy is the render's own (the built-in cores hold nothing to free)
         var (w, h) = (core.FrameWidth, core.FrameHeight);
-        if (core.System is ConsoleSystem.SuperNes or ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X or ConsoleSystem.Vic20 or ConsoleSystem.Commodore64 || (core is PluginConsoleCore && (w > Ppu.Width || h > Ppu.Height)))
+        if (core.System == ConsoleSystem.SuperNes || RomFiles.HasWidePicture(core.System) || (core is PluginConsoleCore && (w > Ppu.Width || h > Ppu.Height)))
             (w, h) = (Ppu.Width, h > Ppu.Height ? h / 2 : h); // hi-res / 320-wide frames: at 256
         var rec = new VideoRecorder(new MfVideoWriter(path), options, display, VideoTiming.ExactFrameRate(core), core.SampleRate, w, h)
             { System = core.System, AudioChannels = core.AudioChannels };
@@ -148,9 +148,9 @@ public sealed partial class EmulatorHost
         ConsoleSystem running;
         GbModel model;
         byte[]? image, gbaBios, pmBios;
-        bool spriteLimit, oam, snesPal, smsPal, smsJapan, smsFm, mdSix;
+        bool spriteLimit, oam, snesPal, smsPal, smsJapan, smsFm, mdSix, pceTg, pceTap, pceSix;
         MdCore.MdRegion mdRegion;
-        VbCore.VbDisplayMode vbMode;
+        NesCore.Display.StereoView vbMode;
         lock (EmuLock)
         {
             if (!_core.IsLoaded) throw new InvalidOperationException("No game loaded");
@@ -160,6 +160,7 @@ public sealed partial class EmulatorHost
             smsPal = Sms.Pal; smsJapan = Sms.Japanese; smsFm = Sms.FmUnit;
             vbMode = Vb.DisplayMode;
             mdRegion = Md.Japanese ? MdCore.MdRegion.Japan : Md.Pal ? MdCore.MdRegion.Europe : MdCore.MdRegion.Usa; mdSix = Md.SixButton[0];
+            pceTg = Pce.TurboGrafx; pceTap = Pce.Multitap; pceSix = Pce.SixButton[0];
         }
         static ConsoleSystem Family(ConsoleSystem s) => RomFiles.IsGameBoy(s) ? ConsoleSystem.GameBoy : s;
         if (Family(running) != Family(movie.System))
@@ -207,6 +208,14 @@ public sealed partial class EmulatorHost
                     md.Load(image, running == ConsoleSystem.Sega32X ? "game.32x" : null);
                     md.SixButton[0] = md.SixButton[1] = mdSix;
                     return md;
+                case ConsoleSystem.PcEngine:
+                case ConsoleSystem.SuperGrafx:
+                    // the running console's region and pads, as the movie was recorded on
+                    var pce = new PceCore.Pce { SampleRate = 48000, TurboGrafxOverride = pceTg };
+                    pce.Load(image, running == ConsoleSystem.SuperGrafx);
+                    pce.Multitap = pceTap;
+                    Array.Fill(pce.SixButton, pceSix);
+                    return pce;
             }
             var g = new GameBoy { RequestedModel = model, SampleRate = 48000 };
             g.DmgPalette = Gb.DmgPalette;

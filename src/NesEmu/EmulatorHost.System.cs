@@ -5,6 +5,7 @@ using MdCore;
 using NesCore;
 using NesCore.Display;
 using NesCore.Systems;
+using PceCore;
 using PmCore;
 using SmsCore;
 using SnesCore;
@@ -35,6 +36,8 @@ public sealed partial class EmulatorHost
     public readonly Gw Gw = new();
     /// <summary>The Mega Drive / Genesis core.</summary>
     public readonly Md Md = new();
+    /// <summary>The PC Engine / TurboGrafx-16 / SuperGrafx core.</summary>
+    public readonly Pce Pce = new();
     /// <summary>The core of the loaded game (<see cref="Nes"/> until another console's game is opened). Written under EmuLock.</summary>
     volatile IConsoleCore _core;
     /// <summary>Reused run-ahead snapshot for cores other than the NES (which keeps its own).</summary>
@@ -64,7 +67,7 @@ public sealed partial class EmulatorHost
     /// <summary>The Light Phaser is plugged into a Master System's port A (aimed with the mouse, as the NES Zapper).</summary>
     public volatile bool SmsPhaserSetting;
     /// <summary>How the Virtual Boy's two eyes are shown (Emulation &gt; Virtual Boy; <see cref="SetVbDisplayMode"/>).</summary>
-    public VbDisplayMode VbDisplayModeSetting { get; private set; } = VbDisplayMode.Anaglyph;
+    public StereoView VbDisplayModeSetting { get; private set; } = StereoView.Anaglyph;
     /// <summary>Mega Drive settings for the next game (Emulation settings): the console's region (null = by the game), six-button
     /// pads (else three-button ones, for the few games that misread a six-button pad).</summary>
     public MdRegion? MdRegionSetting;
@@ -72,6 +75,10 @@ public sealed partial class EmulatorHost
     /// <summary>Mega Drive sound (applies at once; changes only the sound, not the game): the Model 1 output low-pass and the
     /// YM2612's DAC "ladder effect".</summary>
     public volatile bool MdLowPassSetting = true, MdLadderSetting = true;
+    /// <summary>PC Engine settings for the next game (Emulation settings): the console's region (null = by the game's name, true =
+    /// TurboGrafx-16, false = PC Engine), the multitap (five pads) and six-button pads (Avenue Pad 6) for every player.</summary>
+    public bool? PceTurboGrafxSetting;
+    public bool PceMultitapSetting = true, PceSixButtonSetting;
 
     /// <summary>The running core.</summary>
     public IConsoleCore Core => _core;
@@ -95,19 +102,24 @@ public sealed partial class EmulatorHost
     public bool GwActive => ReferenceEquals(_core, Gw);
     /// <summary>A Mega Drive or 32X game is running (the 32X is the Mega Drive core with its add-on).</summary>
     public bool MdActive => ReferenceEquals(_core, Md);
+    /// <summary>A PC Engine or SuperGrafx game is running.</summary>
+    public bool PceActive => ReferenceEquals(_core, Pce);
     /// <summary>The running console.</summary>
     public ConsoleSystem RunningSystem => _core.System;
     /// <summary>The running game's ROM image as loaded (what RetroAchievements hashes), or null.</summary>
     public byte[]? GameImage => NesActive ? Nes.Cart?.Image : _gameImage;
     /// <summary>Width and height of the running console's picture as the window shows it (the top-left of <see cref="Front"/>;
     /// the Super NES's low-resolution size, its hi-res frames go through the HD picture).</summary>
-    public (int Width, int Height) FrameSource
+    public (int Width, int Height) FrameSource => _glassesShown.W > 0 && (NesActive || SmsActive) ? _glassesShown : CoreSource;
+
+    /// <summary>The console's own picture size, before a 3-D view of a glasses game (recordings record the console's frames).</summary>
+    public (int Width, int Height) CoreSource
     {
         get
         {
             if (NesActive) return (Ppu.Width, Ppu.Height);
             var c = _core;
-            if (c.System != ConsoleSystem.SuperNes && !RomFiles.IsMegaDriveFamily(c.System) && !RomFiles.IsCommodore(c.System) && !(c is PluginConsoleCore && (c.FrameWidth > Ppu.Width || c.FrameHeight > Ppu.Height)))
+            if (c.System != ConsoleSystem.SuperNes && !RomFiles.HasWidePicture(c.System) && !(c is PluginConsoleCore && (c.FrameWidth > Ppu.Width || c.FrameHeight > Ppu.Height)))
                 return (c.FrameWidth, c.FrameHeight);
             int h = c.FrameHeight;
             return (Ppu.Width, h > Ppu.Height ? h / 2 : h);
@@ -135,6 +147,13 @@ public sealed partial class EmulatorHost
     /// frame also fills the HD picture at twice the size (the renderers show it instead of <see cref="Front"/>).</summary>
     void CopyCoreFrame()
     {
+        CopyShownFrame();
+        PublishVr(); // EmulatorHost.Stereo.cs
+    }
+
+    void CopyShownFrame()
+    {
+        if (CopyGlassesFrame()) return; // a 3-D glasses game in a 3-D view (EmulatorHost.Stereo.cs)
         if (NesActive)
         {
             Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4);
@@ -158,7 +177,7 @@ public sealed partial class EmulatorHost
             else HdValid = false;
             return;
         }
-        if (RomFiles.IsMegaDriveFamily(c.System) || RomFiles.IsCommodore(c.System) || (c is PluginConsoleCore && (w > Ppu.Width || h > Ppu.Height))) // and a 320-wide one as the Mega Drive's
+        if (RomFiles.HasWidePicture(c.System) || (c is PluginConsoleCore && (w > Ppu.Width || h > Ppu.Height))) // and a 320-wide one as the Mega Drive's
         {
             // the front holds the picture at 256 wide (filters, thumbnails, recordings); a 320-wide or double-resolution one is
             // shown sharp through the HD path at its own resolution (320 texels across 256 front pixels)
@@ -191,7 +210,7 @@ public sealed partial class EmulatorHost
 
     /// <summary>Emulation &gt; Virtual Boy: how the two eyes are shown. The running picture is composed again at once (so a paused
     /// game shows it); a recording ends when the picture's size changes (it cannot change size halfway).</summary>
-    public void SetVbDisplayMode(VbDisplayMode mode)
+    public void SetVbDisplayMode(StereoView mode)
     {
         bool resized;
         lock (EmuLock)
@@ -229,6 +248,7 @@ public sealed partial class EmulatorHost
             AddTilt(ref frame); // MBC7: the accelerometer travels in bytes 1-4 (EmulatorHost.Sensors.cs)
             return PortInput.FromFrame(frame);
         }
+        if (PceActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Turbo = q.Turbo, TurboPeriod = q.TurboPeriod, ZapperX = q.ZapperX, ZapperY = q.ZapperY, Paddle = q.Paddle, PowerPad = (byte)q.PowerPad, Flags = (byte)(q.Flags & (PortInput.FlagReset | PortInput.FlagPower)) };
         if (SnesActive || MdActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags };
         if (_core is PluginConsoleCore pc) return PluginFrame(pc.Platform, q);
         if (SmsActive)
@@ -304,6 +324,10 @@ public sealed partial class EmulatorHost
             case ConsoleSystem.Sega32X:
                 InstallMd(file.Image, Path.GetFileName(path), path, patchPath, null, file.PatchStatus);
                 break;
+            case ConsoleSystem.PcEngine:
+            case ConsoleSystem.SuperGrafx:
+                InstallPce(file.Image, system == ConsoleSystem.SuperGrafx, Path.GetFileName(path), path, patchPath, null, file.PatchStatus);
+                break;
             case ConsoleSystem.Vic20:
             case ConsoleSystem.Commodore64:
                 break; // read above (EmulatorHost.Commodore.cs)
@@ -377,6 +401,23 @@ public sealed partial class EmulatorHost
             Md.MarsBiosOverride = null; // the 32X's boot ROMs by the BIOS setting (MarsBiosFile.Mode)
             Md.Load(image, regionName);
             Md.SixButton[0] = Md.SixButton[1] = six;
+        }, image, path, patchPath, ephemeralName, patchStatus);
+    }
+
+    /// <summary>Starts a PC Engine or SuperGrafx HuCard. <paramref name="regionName"/>: the file name whose tags pick the console
+    /// (a "(Japan)" game on a PC Engine, others on a TurboGrafx-16). The image is kept without its copier header and in plain bit
+    /// order (<see cref="PceCartridge.Normalize"/>): what RetroAchievements hashes.</summary>
+    void InstallPce(byte[] image, bool superGrafx, string? regionName, string? path, string? patchPath, string? ephemeralName, string? patchStatus)
+    {
+        bool? tg = PceTurboGrafxSetting;
+        bool tap = PceMultitapSetting, six = PceSixButtonSetting;
+        image = PceCartridge.Normalize(image);
+        InstallCartCore(Pce, () =>
+        {
+            Pce.TurboGrafxOverride = tg;
+            Pce.Load(image, superGrafx, regionName);
+            Pce.Multitap = tap;
+            Array.Fill(Pce.SixButton, six);
         }, image, path, patchPath, ephemeralName, patchStatus);
     }
 

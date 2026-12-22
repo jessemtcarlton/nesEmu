@@ -1,0 +1,39 @@
+{
+  "set": "sgx",
+  "name": "SuperGrafx",
+  "date": "2026-12-21",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "source": "NesTest compat --json",
+  "games": [
+    {
+      "title": "1941 - Counter Attack (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 1 frames (a fade) 256x240"
+    },
+    {
+      "title": "Aldynes - The Misson Code for Rage Crisis (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 2 frames (a fade) 256x240"
+    },
+    {
+      "title": "Battle Ace (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Daimakaimura (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240"
+    },
+    {
+      "title": "Madou King Granzort (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    }
+  ]
+}

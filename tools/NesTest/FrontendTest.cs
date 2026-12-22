@@ -124,6 +124,8 @@ static partial class FrontendTest
             for (int i = 0; i < 0x2000; i++) { smdImg[512 + b + i] = mdImg[b + 2 * i + 1]; smdImg[512 + b + 0x2000 + i] = mdImg[b + 2 * i]; }
         Eq("content: an interleaved .smd image in a .bin", NesCore.Systems.RomFiles.Detect(smdImg, "game.bin"), NesCore.Systems.ConsoleSystem.MegaDrive);
         Eq("name: .32x", NesCore.Systems.RomFiles.SystemOfName("Game.32X"), NesCore.Systems.ConsoleSystem.Sega32X);
+        Eq("name: .pce", NesCore.Systems.RomFiles.SystemOfName("Game.PCE"), NesCore.Systems.ConsoleSystem.PcEngine);
+        Eq("name: .sgx", NesCore.Systems.RomFiles.SystemOfName("game.sgx"), NesCore.Systems.ConsoleSystem.SuperGrafx);
         var marsImg = (byte[])mdImg.Clone();
         "SEGA 32X        "u8.CopyTo(marsImg.AsSpan(0x100));
         Eq("content: a 32X header in a .bin", NesCore.Systems.RomFiles.Detect(marsImg, "game.bin"), NesCore.Systems.ConsoleSystem.Sega32X);

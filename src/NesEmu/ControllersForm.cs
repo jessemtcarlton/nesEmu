@@ -51,7 +51,8 @@ public sealed class ControllersForm : Form
          (ConsoleSystem.MasterSystem, "Master System (NES buttons)"), (ConsoleSystem.GameGear, "Game Gear (NES buttons)"),
          (ConsoleSystem.MegaDrive, "Mega Drive / Genesis"),
          (ConsoleSystem.VirtualBoy, "Virtual Boy"), (ConsoleSystem.PokemonMini, "Pokémon Mini (NES buttons)"),
-         (ConsoleSystem.GameAndWatch, "Game & Watch (NES buttons)")];
+         (ConsoleSystem.GameAndWatch, "Game & Watch (NES buttons)"),
+         (ConsoleSystem.PcEngine, "PC Engine / TurboGrafx-16")];
     /// <summary>The console whose buttons the Buttons tab shows.</summary>
     ConsoleSystem ShownConsole => Consoles[Math.Max(0, _console.SelectedIndex)].System;
     /// <summary>The action shown in a row of the Buttons tab (-1: the row is not used by the console shown).</summary>

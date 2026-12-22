@@ -65,6 +65,8 @@ public static class Platforms
             B(ConsoleSystem.VirtualBoy, "vb", "Nintendo - Virtual Boy"),
             B(ConsoleSystem.PokemonMini, "pokemini", "Nintendo - Pokemon Mini"),
             B(ConsoleSystem.GameAndWatch, "gw", "Nintendo - Game & Watch"),
+            B(ConsoleSystem.PcEngine, "pce", "NEC - PC Engine - TurboGrafx-16"),
+            B(ConsoleSystem.SuperGrafx, "sgx", "NEC - PC Engine SuperGrafx"),
             B(ConsoleSystem.Vic20, "vic20", "Commodore - VIC-20"),
             B(ConsoleSystem.Commodore64, "c64", "Commodore - 64", "Commodore - 64 (Tapes)", "Commodore - 64 (PP)"),
         ];

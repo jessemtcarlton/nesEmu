@@ -41,6 +41,8 @@ static class CompatJson
         "32X" => ("32x", "32X"),
         "SNES" => ("snes", "Super NES / Super Famicom"),
         "GBA" => ("gba", "Game Boy Advance"),
+        "PCE" => ("pce", "PC Engine / TurboGrafx-16"),
+        "SGX" => ("sgx", "SuperGrafx"),
         _ => (system.ToLowerInvariant(), system),
     };
 

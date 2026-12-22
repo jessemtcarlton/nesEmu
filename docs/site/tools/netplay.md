@@ -2,7 +2,7 @@
 
 [Tool tutorials](index.md) - [Documentation index](../index.md) - [User manual](../manual/index.md) - [Lua manual](../lua/index.md)
 
-BeamRacer's netplay is GGPO-style rollback netcode for 2-4 players over UDP. Each side predicts the other players' input
+BeamRacer's netplay is GGPO-style rollback netcode for 2-5 players over UDP (5 on the PC Engine, with its multitap). Each side predicts the other players' input
 (the last known input repeated), runs the game at once, and when a real input differs from the prediction it loads the snapshot
 of that frame and re-simulates to the present, silently. Only the newest frame is shown and heard.
 
@@ -43,7 +43,7 @@ library folder. A patch the host plays with is sent to you. Without a match you 
 `You need "Title" (Region) (Revision) for the NES to join this game - ...`. Your controller 1 becomes the player number the host
 gives you (2-4).
 
-Android: Menu > Movie & netplay > Netplay…, screen "Netplay (rollback, 2-4 players)" with buttons **Input delay**, **Netcode**,
+Android: Menu > Movie & netplay > Netplay…, screen "Netplay (rollback, 2-5 players)" with buttons **Input delay**, **Netcode**,
 **Players**, **Speed**, and **Host game** / **Join game**, **Disconnect**. The status line there shows the same statistics as the
 desktop window.
 

@@ -97,7 +97,10 @@ file**, **Quality: Good**, **Quality: High**, **Quality: Best**, and **Record so
 | Super NES | | Auto (the cartridge's region), NTSC (60 Hz), PAL (50 Hz) |
 | Game Boy Advance | | BIOS submenu, below |
 | Master System / Game Gear | | submenu, below |
+| Virtual Boy | | Display submenu, below |
+| 3-D glasses | | below |
 | Mega Drive / Genesis | | submenu, below |
+| PC Engine / TurboGrafx-16 | | submenu, below |
 | 32X | | BIOS submenu, below |
 | Platforms | | shown only when a plugin platform is loaded, below |
 
@@ -160,6 +163,20 @@ then **Set gba_bios.bin...**. A change restarts a running GBA game.
 
 Changing the video standard, region or FM unit power-cycles a running game.
 
+### Emulation > Virtual Boy > Display
+
+**Anaglyph (red / cyan glasses)** (default), **Left eye only (red on black)**, **Side by side (parallel viewing)**,
+**Cross-eye (crossed viewing)**. Takes effect at once; the two side-by-side modes make the window twice as wide. In a VR
+headset the Virtual Boy is always shown in 3-D, whatever is chosen here.
+
+### Emulation > 3-D glasses
+
+For Famicom 3D System and Master System 3-D glasses games, which show the left and right eye's pictures on alternate frames:
+**Off (frames as the console sends them)** (default), **Anaglyph (red / cyan glasses)**, **Left eye only**, **Side by side
+(parallel viewing)**, **Cross-eye (crossed viewing)**. Used only while a game drives the glasses (its 3-D mode chosen in the
+game); the window changes shape when it starts or stops. Recordings, movies and netplay keep the console's own frames. See
+[VR and Cardboard](vr.md).
+
 ### Emulation > Mega Drive / Genesis
 
 - **Console**: Auto (by the game), USA (Genesis, 60 Hz), Japan (60 Hz), Europe (50 Hz).
@@ -168,6 +185,15 @@ Changing the video standard, region or FM unit power-cycles a running game.
 - **Ladder effect (Model 1 FM)** (on by default).
 
 Console and pads power-cycle a running game; the two sound options apply at once. The 32X uses these settings too.
+
+### Emulation > PC Engine / TurboGrafx-16
+
+- **Console**: Auto (by the game), PC Engine (Japan), TurboGrafx-16 (USA). Auto puts a "(Japan)" game on a PC Engine and
+  others on a TurboGrafx-16 (a few games refuse the other one).
+- **Multitap (5 players)** (on by default): players 2-5 answer only with it.
+- **Six-button pads** (off by default): Avenue Pad 6 pads (buttons III-VI). Off: two-button pads, which every game reads.
+
+Each change power-cycles a running game. The SuperGrafx uses these settings too.
 
 ### Emulation > 32X > BIOS
 
@@ -233,6 +259,9 @@ The FDS BIOS choice applies from the next disk game loaded.
 | Remove sprite limit (reduce flicker) | | NES only |
 | Emulate OAM corruption (hardware-accurate sprite glitches) | | NES only |
 | HD pack | | NES only, below |
+| VR headset | | starts or ends the VR view ([VR and Cardboard](vr.md)) |
+| VR settings... | | screen width, distance, height, head-locked, dim room, TV frame, light scanlines |
+| Recenter VR view | Ctrl+Shift+R | puts the screen straight in front of you again |
 
 **TV frame > Handheld games (Game Boy, Color, Advance)**: Auto (the matching handheld), None, Same as the TV frame, Grey
 brick handheld, Pocket colour handheld, Wide handheld; **Shell colour (pocket and wide)**: Indigo, Red, Sea blue, Yellow,
@@ -247,7 +276,7 @@ Lime, Clear purple, Clear smoke; **Backlit screen (pocket and wide handhelds)**.
 | Input display | , (comma) |
 | Rerecord count | Shift+, |
 | Movie mode (REC / PLAY RO / RW) | / (on by default) |
-| Input display look | submenu: Text (button names), Diagram (controller drawing) (Ctrl+,), Corner (Top left, Top right, Bottom left, Bottom right), Size (Small, Medium, Large), Opacity (100%, 75%, 50%, 25%), Players (Player 1 ... Player 4), Display settings... |
+| Input display look | submenu: Text (button names), Diagram (controller drawing) (Ctrl+,), Corner (Top left, Top right, Bottom left, Bottom right), Size (Small, Medium, Large), Opacity (100%, 75%, 50%, 25%), Players (Player 1 ... Player 5), Display settings... |
 
 ### View > Renderer
 
@@ -370,7 +399,8 @@ editor) are closed. The RAM Search window stays open.
 - File > Movie > **TAS Editor...**
 - Input > **Port 1**, **Port 2**, **Expansion port (Famicom)**, **Four Score (4 players, NES)**, **Auto-select devices from ROM**
 
-The other system menus (Game Boy, Super NES, Game Boy Advance, Master System / Game Gear, Mega Drive / Genesis, 32X) stay
+The other system menus (Game Boy, Super NES, Game Boy Advance, Master System / Game Gear, Mega Drive / Genesis, PC Engine /
+TurboGrafx-16, 32X) stay
 visible whatever runs, so you can set them up before loading a game. **Vs. System DIP switches...** stays visible but is
 greyed out unless a Vs. System game runs.
 

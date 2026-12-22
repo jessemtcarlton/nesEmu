@@ -1,4 +1,5 @@
 using NesCore;
+using NesCore.Display;
 
 namespace VbCore;
 
@@ -43,12 +44,12 @@ public sealed partial class Vb
     public string GameCode { get; private set; } = "";
 
     /// <summary>How the two eyes are shown (a host option; not saved in states).</summary>
-    [NonState] public VbDisplayMode DisplayMode = VbDisplayMode.Anaglyph;
+    [NonState] public StereoView DisplayMode = StereoView.Anaglyph;
 
     /// <summary>The picture of the last frame (0xAARRGGBB, 768x224 allocated; see <see cref="FrameWidth"/>).</summary>
     [NonState] public readonly uint[] FrameBuffer = new uint[768 * 224];
     /// <summary>Width of the picture: 384, or 768 for the two-picture modes.</summary>
-    public int FrameWidth => DisplayMode is VbDisplayMode.SideBySide or VbDisplayMode.CrossEye ? 768 : 384;
+    public int FrameWidth => StereoComposer.Width(DisplayMode, 384);
     /// <summary>Height of the picture: 224.</summary>
     public static int FrameHeight => 224;
 

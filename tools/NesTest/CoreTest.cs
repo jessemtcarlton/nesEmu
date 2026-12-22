@@ -51,6 +51,7 @@ static partial class CoreTest
         MegaDriveCore(); // CoreTest.Md.cs
         CommodoreCores(); // CoreTest.Cbm.cs
         MarsCore(); // CoreTest.Mars.cs
+        PcEngineCore(); // CoreTest.Pce.cs
         BiosSuite("all");
         StereoChecks();
         Console.WriteLine(_fail == 0 ? "coretest: all passed" : $"coretest: {_fail} FAILED");

@@ -332,6 +332,9 @@ static class LibraryTest
     {
         Eq("hint mega drive", RomIndex.FolderHint("Sega - Mega Drive - Genesis"), new RomIndex.FolderInfo(false, ConsoleSystem.MegaDrive));
         Eq("hint 32x", RomIndex.FolderHint("Sega - 32X"), new RomIndex.FolderInfo(false, ConsoleSystem.Sega32X));
+        Eq("hint pc engine", RomIndex.FolderHint("NEC - PC Engine - TurboGrafx-16"), new RomIndex.FolderInfo(false, ConsoleSystem.PcEngine));
+        Eq("hint supergrafx", RomIndex.FolderHint("NEC - PC Engine SuperGrafx"), new RomIndex.FolderInfo(false, ConsoleSystem.SuperGrafx));
+        Eq("hint skip pc engine cd", RomIndex.FolderHint("NEC - PC Engine CD - TurboGrafx-CD").Skip, true);
         Eq("hint skip n64", RomIndex.FolderHint("Nintendo - Nintendo 64").Skip, true);
         Eq("hint gba", RomIndex.FolderHint("Nintendo - Game Boy Advance"), new RomIndex.FolderInfo(false, ConsoleSystem.GameBoyAdvance));
         Eq("hint snes", RomIndex.FolderHint("Nintendo - Super Nintendo Entertainment System"), new RomIndex.FolderInfo(false, ConsoleSystem.SuperNes));

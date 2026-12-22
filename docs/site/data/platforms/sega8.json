@@ -18,7 +18,8 @@
     { "name": "Master System games in the Game Gear's compatibility mode", "status": "not supported" },
     { "name": "Mappers: Sega, Codemasters, Korean, MSX", "status": "done" },
     { "name": "Light Phaser", "status": "done" },
-    { "name": "Paddle, Sports Pad, 3-D glasses, link partner", "status": "not supported" }
+    { "name": "3-D glasses (SegaScope 3-D)", "status": "done", "notes": "writes to FFF8h-FFFBh pick the eye; shown as anaglyph, one eye, side by side, cross-eye, in a VR headset or Cardboard" },
+    { "name": "Paddle, Sports Pad, link partner", "status": "not supported" }
   ],
   "firmware": {
     "summary": "None needed",
@@ -37,7 +38,8 @@
     { "title": "Region, PAL and FM overrides", "detail": "Any game on a Japanese or export, NTSC or PAL console; the FM unit for every Japanese Master System game, on by default, without the add-on." },
     { "title": "Saves that just work", "detail": "Battery RAM for any Sega or Codemasters game is written only once the game uses it; 8 KB saves from other emulators are accepted; EEPROM baseball games are recognised by their driver code, so patched and translated copies keep saving." },
     { "title": "Mapper auto-detection", "detail": "Korean and MSX mappers are recognised by the game's first bank write." },
-    { "title": "Repeatable power-on", "detail": "Fixed Z80 register values, so movies and netplay replay exactly." }
+    { "title": "Repeatable power-on", "detail": "Fixed Z80 register values, so movies and netplay replay exactly." },
+    { "title": "3-D glasses without the glasses", "detail": "A game that drives the 3-D glasses shows both eyes at once (anaglyph, side by side, cross-eye) instead of flickering, or in true 3-D in a VR headset (desktop) or a Cardboard viewer (Android); off by default, and only while the game alternates the eyes (Sms.Glasses.cs)." }
   ],
   "knownIssues": [
     { "title": "Line renderer", "detail": "Mid-line register, scroll or palette changes show from the next line.", "source": "src/SmsCore/SmsVdp.Render.cs" },

@@ -7,7 +7,8 @@ namespace VbCore;
 // 1, 0 in turn. The result is packed into the back frame buffer (column-major, 2 bits a pixel).
 public sealed partial class Vip
 {
-    const int Width = 384, Height = 224;
+    /// <summary>Size of one eye's display.</summary>
+    public const int Width = 384, Height = 224;
 
     [NonState] readonly byte[] _strip = new byte[Width * 8];
 

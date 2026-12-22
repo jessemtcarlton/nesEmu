@@ -1,7 +1,7 @@
 # How we build cores
 
 [All platforms](index.md) · core pages: [NES](cores/nes.md) · [Game Boy](cores/gb.md) · [Super NES](cores/snes.md) ·
-[GBA](cores/gba.md) · [Sega 8-bit](cores/sega8.md) · [Mega Drive / 32X](cores/md.md)
+[GBA](cores/gba.md) · [Sega 8-bit](cores/sega8.md) · [Mega Drive / 32X](cores/md.md) · [PC Engine](cores/pce.md)
 
 Every BeamRacer core follows the same method: write it clean-room from public hardware documentation, prove the CPU
 instruction by instruction, schedule the chips on the console's own clock, treat states and files as untrusted input, and
@@ -41,6 +41,7 @@ the clock. The console class implements `NesCore.Systems.IConsoleCore`, the inte
 | Game Boy Advance | `GbaCore.Gba` | ARM7TDMI | `src/GbaCore` |
 | SG-1000 / Master System / Game Gear | `SmsCore.Sms` | Z80 (`src/Z80Core`) | `src/SmsCore` |
 | Mega Drive / Genesis / 32X | `MdCore.Md` | 68000 (`src/M68kCore`), Z80, two SH-2s (`src/Sh2Core`) | `src/MdCore` |
+| PC Engine / TurboGrafx-16 / SuperGrafx | `PceCore.Pce` | HuC6280 (its own class in `src/PceCore`) | `src/PceCore` |
 
 CPU cores that more than one console needs are projects of their own with a small bus interface and no other dependencies:
 `Z80Core` (`IZ80Bus`) serves the Sega 8-bit consoles and the Mega Drive, `M68kCore` (`IM68kBus`) the Mega Drive, `Sh2Core`
@@ -80,6 +81,7 @@ The choice depends on how finely the hardware's behaviour depends on timing and 
 | GBA | CPU cycle, 16.78 MHz | **Event table between instructions.** Every access adds 1 cycle plus its region's wait states. Six events (PPU line phases, four timer overflows, the audio sample) run earliest first between instructions. Timers are lazy; sound catches up on register access; DMA runs to completion between instructions. | V-blank start at line 160 |
 | Sega 8-bit | Z80 T-state | **Catch-up by line events.** The Z80 runs instruction by instruction, advancing time before each bus access. The VDP is caught up every 228-cycle line and on any VDP port access mid-instruction, and draws a line at a time. The H counter is computed within the line. The PSG and FM chip catch up on write. | Start of the first bottom-border line |
 | Mega Drive | Master clock, 53.69 MHz (NTSC), 3420 per line | **The 68000 sets the pace**, one instruction at a time, against two events per line (picture start: render or V interrupt; line end: Z80, DMA and 32X catch-up). The Z80 (master / 15) and the sound chips also catch up when the 68000 touches what they share. With a 32X the 68000 runs in quarter-line slices, then both SH-2s (master x 3/7) catch up in turns of 32 states, and also before any 68000 access to the 32X. | First blank line (V interrupt) |
+| PC Engine | Master clock, 21.477 MHz; 1365 per line, 3 (7.16 MHz) or 12 (1.79 MHz) per CPU cycle | **The HuC6280 sets the pace**, one instruction (or block-transfer byte) at a time, against events per line (line start, display start: render; display end: raster and vertical blank interrupts). The timer counts in master clocks; the PSG catches up on write and at frame end. | After the last line of the VCE's frame (262 or 263) |
 
 What this buys and costs:
 

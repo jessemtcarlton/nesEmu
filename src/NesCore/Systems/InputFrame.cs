@@ -10,7 +10,7 @@ namespace NesCore.Systems;
 /// and netplay datagrams are unchanged. The first <see cref="PadBytes"/> (12) bytes hold every console's pads and devices (Super
 /// NES 5 ports x 2 bytes + flags, GBA 2 + flags); the <see cref="TailBytes"/> after them carry what the home computers add: a
 /// keyboard (<see cref="InputKeyboard"/>, a bit per key) and extra axes. Movies store the tail only when a frame uses it, so files
-/// of the consoles are unchanged; netplay sends whole frames (protocol 17).
+/// of the consoles are unchanged; netplay sends whole frames (protocol 21).
 /// </summary>
 public struct InputFrame : IEquatable<InputFrame>
 {

@@ -41,7 +41,7 @@ public sealed partial class EmulatorHost
             fps = VideoTiming.ExactFrameRate(_core);
             rate = _core.SampleRate;
             channels = _core.AudioChannels; // the console's own sound: stereo for the Game Boy, Super NES and GBA, whatever the Mono setting
-            (w, h) = FrameSource;
+            (w, h) = CoreSource;
             system = _core.System;
             name = $"{SaveBase ?? "BeamRacer"}_{DateTime.Now:yyyyMMdd_HHmmss}.mp4";
         }
@@ -50,7 +50,7 @@ public sealed partial class EmulatorHost
         rec.Start();
         lock (EmuLock)
         {
-            if (!_core.IsLoaded || FrameSource != (w, h) || _core.AudioChannels != channels || _video != null) { rec.Stop(); throw new InvalidOperationException("The game changed while the recording started"); }
+            if (!_core.IsLoaded || CoreSource != (w, h) || _core.AudioChannels != channels || _video != null) { rec.Stop(); throw new InvalidOperationException("The game changed while the recording started"); }
             _video = rec;
             _videoSink = sink;
             ApplyDisplay(UserDisplay); // palette indices on for a recording of the NTSC filter
@@ -100,7 +100,7 @@ public sealed partial class EmulatorHost
         var rec = _video;
         if (rec == null) return;
         int w = _core.FrameWidth, h = _core.FrameHeight; // a Super NES hi-res frame is halved by the recorder (the picture's size is FrameSource)
-        if (NesActive) (w, h) = FrameSource;
+        if (NesActive) (w, h) = CoreSource;
         rec.AddFrame(_core.FrameBuffer, w, h, NesActive && Nes.Ppu.CaptureIndices ? Nes.Ppu.IndexBuffer : null, NesActive ? Nes.Ppu.ColorPhase : 0,
             channels == rec.AudioChannels ? _sampleBuf.AsSpan(0, frames * channels) : default, VideoWaitMs);
         if (rec.Failed)

@@ -93,10 +93,25 @@ running Super NES game."
 **Video standard** (Auto, NTSC (60 Hz), PAL (50 Hz)), **Console region** (Auto, Japan, Export), **FM sound unit (Japanese
 consoles)**. A change restarts a running game.
 
+## Virtual Boy
+
+**Display** (Anaglyph, Left eye, Side by side, Cross-eye). Takes effect at once.
+
+## 3-D and Cardboard
+
+**3-D glasses games** (Off, Anaglyph, Left eye, Side by side, Cross-eye): how Famicom 3D System and Master System 3-D glasses
+games show while they drive the glasses. **Cardboard view** (with a game loaded) and **Cardboard viewer...** (the viewer's
+lens profile: scan its QR code, or type its numbers). See [VR and Cardboard](vr.md).
+
 ## Mega Drive / Genesis
 
 **Console** (Auto, USA (60 Hz), Japan (60 Hz), Europe (50 Hz)), **Six-button pads**, **Low-pass filter (Model 1 sound)**,
 **Ladder effect (Model 1 FM)**. Console and pads restart a running game.
+
+## PC Engine / TurboGrafx-16
+
+**Console** (Auto, PC Engine (Japan), TurboGrafx-16 (USA)), **Multitap (5 players)**, **Six-button pads**. "Auto: a
+"(Japan)" game on a PC Engine, others on a TurboGrafx-16." A change restarts a running game.
 
 ## 32X
 

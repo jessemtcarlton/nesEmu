@@ -122,7 +122,7 @@ public sealed class LibraryState
 public sealed class RomIndex
 {
     public const string IndexFileName = "index.csv";
-    public static readonly string[] RomExtensions = { ".nes", ".unf", ".unif", ".fds", ".zip", ".nsf", ".nsfe", ".gb", ".gbc", ".sfc", ".smc", ".swc", ".fig", ".st", ".bs", ".gba", ".agb", ".sms", ".mk3", ".gg", ".sg", ".sc", ".md", ".gen", ".smd", ".bin", ".32x", ".vb", ".vboy", ".min" };
+    public static readonly string[] RomExtensions = { ".nes", ".unf", ".unif", ".fds", ".zip", ".nsf", ".nsfe", ".gb", ".gbc", ".sfc", ".smc", ".swc", ".fig", ".st", ".bs", ".gba", ".agb", ".sms", ".mk3", ".gg", ".sg", ".sc", ".md", ".gen", ".smd", ".bin", ".32x", ".vb", ".vboy", ".min", ".pce", ".sgx" };
     /// <summary>Known categories in display order (others found in a folder are appended).</summary>
     public static readonly string[] KnownCategories = { "Games", "_Translations", "_Homebrew", "_Asia Unlicensed", "_Arcade", "_Prototypes" };
 
@@ -420,6 +420,8 @@ public sealed class RomIndex
         ["Commodore - VIC-20"] = Systems.ConsoleSystem.Vic20,
         ["Commodore - 64"] = Systems.ConsoleSystem.Commodore64, // also "(Tapes)" and "(PP)", the No-Intro Preservation Project's disks
         ["Sega - 32X"] = Systems.ConsoleSystem.Sega32X,
+        ["NEC - PC Engine - TurboGrafx-16"] = Systems.ConsoleSystem.PcEngine,
+        ["NEC - PC Engine SuperGrafx"] = Systems.ConsoleSystem.SuperGrafx,
         ["Nintendo - Satellaview"] = Systems.ConsoleSystem.SuperNes,
         ["Nintendo - Sufami Turbo"] = Systems.ConsoleSystem.SuperNes,
         ["Nintendo - Nintendo 64"] = null,

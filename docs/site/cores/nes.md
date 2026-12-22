@@ -226,6 +226,14 @@ NES Four Score and Famicom 4-player adapter, Zapper (light sensed from pixels th
 paddle (NES and Famicom), Power Pad / Family Trainer (sides A/B), and the Famicom microphone bit (`$4016` bit 2). NES 2.0
 byte 15 suggests a configuration.
 
+**Famicom 3D System** (`Nes.Glasses.cs`, `Systems/ShutterGlasses.cs`): the shutter glasses follow `$4016` bit 1 (0: the next
+picture is the left eye's, 1: the right eye's, NESdev wiki "Famicom 3D System"). After each frame the picture is kept for the
+eye selected while it was drawn; the glasses count as driven while the bit alternated within the last 30 frames, so a game in
+its 2-D mode, or any other game, is untouched (the Family BASIC keyboard, which uses the same bit as its column select, never
+counts). The core's own frames stay as the console sends them (movies, netplay and recordings); the hosts show the two eyes
+through `IStereoCore` (anaglyph, one eye, side by side, cross-eye, a VR headset, Cardboard). Presentation only: the eye
+pictures are not in save states.
+
 ## Firmware
 
 The NES and Famicom need no BIOS. Only the Famicom Disk System does.

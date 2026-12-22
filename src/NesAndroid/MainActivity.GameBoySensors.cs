@@ -152,6 +152,7 @@ public partial class MainActivity
     public override void OnRequestPermissionsResult(int requestCode, string[] permissions, Permission[] grantResults)
     {
         base.OnRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (HandleCardboardPermission(requestCode, grantResults)) return; // MainActivity.Cardboard.cs
         if (requestCode != RequestCameraPermission) return;
         _host.Camera?.Close(); // forget an earlier "not allowed": the next picture opens the camera
         lock (_host.EmuLock) _host.CameraFeed.ResetNotices();

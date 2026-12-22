@@ -1,4 +1,5 @@
 using NesCore;
+using NesCore.Display;
 
 namespace VbCore;
 
@@ -60,37 +61,18 @@ public sealed partial class Vip
         }
     }
 
-    /// <summary>The host picture of the last two eyes in <paramref name="mode"/> (rows of 384 or 768 pixels).</summary>
-    public void Compose(uint[] picture, VbDisplayMode mode)
+    /// <summary>The last two eyes as pictures, red on black (0xAARRGGBB, 384x224 each): left first, then right.</summary>
+    [NonState] readonly uint[] _eyePictures = new uint[2 * Width * Height];
+
+    /// <summary>The last picture of one eye, red on black (<see cref="NesCore.Systems.IStereoCore.EyePicture"/>).</summary>
+    public ReadOnlySpan<uint> EyePicture(bool right) => _eyePictures.AsSpan(right ? Width * Height : 0, Width * Height);
+
+    /// <summary>The host picture of the last two eyes in <paramref name="view"/> (rows of 384 or 768 pixels): the eye pictures
+    /// are made red on black, then composed by the shared <see cref="StereoComposer"/>.</summary>
+    public void Compose(uint[] picture, StereoView view)
     {
         ArgumentNullException.ThrowIfNull(picture);
-        var left = _eyes.AsSpan(0, Width * Height);
-        var right = _eyes.AsSpan(Width * Height, Width * Height);
-        switch (mode)
-        {
-            case VbDisplayMode.LeftEye:
-                for (int i = 0; i < Width * Height; i++) picture[i] = 0xFF000000 | (uint)left[i] << 16;
-                break;
-            case VbDisplayMode.SideBySide:
-            case VbDisplayMode.CrossEye:
-            {
-                var first = mode == VbDisplayMode.SideBySide ? left : right;
-                var second = mode == VbDisplayMode.SideBySide ? right : left;
-                for (int y = 0; y < Height; y++)
-                    for (int x = 0; x < Width; x++)
-                    {
-                        picture[y * 768 + x] = 0xFF000000 | (uint)first[y * Width + x] << 16;
-                        picture[y * 768 + Width + x] = 0xFF000000 | (uint)second[y * Width + x] << 16;
-                    }
-                break;
-            }
-            default:
-                for (int i = 0; i < Width * Height; i++)
-                {
-                    uint r = right[i];
-                    picture[i] = 0xFF000000 | (uint)left[i] << 16 | r << 8 | r;
-                }
-                break;
-        }
+        for (int i = 0; i < _eyes.Length; i++) _eyePictures[i] = 0xFF000000u | (uint)_eyes[i] << 16;
+        StereoComposer.Compose(EyePicture(false), EyePicture(true), Width, Height, view, redMonochrome: true, picture);
     }
 }

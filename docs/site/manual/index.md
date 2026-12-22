@@ -17,6 +17,7 @@ be checked against the code it is marked "(unverified)".
 | Game Boy Advance | yes | yes | [GBA core](../cores/gba.md) | [GBA](../compat/gba.md) |
 | SG-1000, Master System, Game Gear | yes | yes | [Sega 8-bit core](../cores/sega8.md) | [Sega 8-bit](../compat/sega8.md) |
 | Mega Drive / Genesis, 32X | yes | yes | [Mega Drive core](../cores/md.md) | [Mega Drive](../compat/md.md) |
+| PC Engine / TurboGrafx-16, SuperGrafx (HuCards; no CD yet) | yes | yes | [PC Engine core](../cores/pce.md) | [PC Engine](../compat/pce.md) |
 | Plugin platforms | yes (DLLs in `plugins\`) | built in at build time only | see the [SDK guide](../sdk.md) | - |
 
 No games are included. Use your own legally obtained game backups.
@@ -43,6 +44,7 @@ Using the app
 - [Saves and states](saves-and-states.md): battery saves, state slots and thumbnails, the save sync folder, compatibility across versions
 - [Speed](speed.md): rewind, fast-forward, slow motion, frame advance, run-ahead, Reduce slowdown, Run 50 Hz games at 60 Hz
 - [Display](display.md): filters, CRT, NTSC, palettes, TV and handheld frames, rotation, scaling, HDR, HD packs
+- [VR and Cardboard](vr.md): Virtual Boy and 3-D glasses games in 3-D, a VR headset on the desktop (OpenXR), a Cardboard viewer on Android
 - [Sound](sound.md): stereo / mono, pitch correction, latency
 - [Firmware (BIOS and boot ROMs)](firmware.md): what each system needs (mostly nothing) and how BIOS identity travels with states and netplay
 - [RetroAchievements](achievements.md): login, hardcore and softcore, notifications
