@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- FM Towns core: the board around the 386 (X86Core): memory map, interrupt controllers, timers, DMA, calendar, CMOS, video
+       (CRTC, two VRAM layers, palettes, sprites), sound (the Mega Drive core's YM2612 and an RF5C68), floppy, CD-ROM, keyboard,
+       pads and mouse. Written clean-room from public documentation (docs/cleanroom/FMTOWNS.md). -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Optimize>true</Optimize>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <RootNamespace>FmTownsCore</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NesCore\NesCore.csproj" />
+    <ProjectReference Include="..\X86Core\X86Core.csproj" />
+    <ProjectReference Include="..\MdCore\MdCore.csproj" />
+  </ItemGroup>
+</Project>

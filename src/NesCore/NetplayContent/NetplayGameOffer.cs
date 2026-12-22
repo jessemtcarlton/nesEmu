@@ -66,6 +66,7 @@ public sealed class NetplayGameOffer
         ConsoleSystem.Sega32X => 8 << 20,
         ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx => 4 << 20,
         ConsoleSystem.Vic20 or ConsoleSystem.Commodore64 => 16 << 20, // tapes (.tap) are the largest: a few MB
+        ConsoleSystem.FmTowns => 4 << 20, // floppy images (a 2HD disk is 1.2 MB); a CD's tracks are not sent (both sides open their own copy)
         _ when Platforms.Find(system)?.Info is { } p => Math.Min(p.MaxRomBytes, MaxContentBytes),
         _ => 0,
     };

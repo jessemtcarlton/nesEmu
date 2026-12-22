@@ -17,6 +17,7 @@
   <Project Path="src/Sh2Core/Sh2Core.csproj" />
   <Project Path="src/PceCore/PceCore.csproj" />
   <Project Path="src/X86Core/X86Core.csproj" />
+  <Project Path="src/FmTownsCore/FmTownsCore.csproj" />
   <Project Path="src/MdCore/MdCore.csproj" />
   <Project Path="tools/NesTest/NesTest.csproj" />
 </Solution>

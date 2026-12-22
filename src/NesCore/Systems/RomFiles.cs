@@ -49,6 +49,8 @@ public static class RomFiles
     /// <summary>Commodore 64 cartridges, programs, tapes and disks; a VIC-20 one by its content or a "VIC-20" in its path.</summary>
     public static readonly string[] Commodore64Extensions = { ".crt", ".prg", ".p00", ".t64", ".tap", ".d64", ".g64", ".nib", ".d71", ".d81" };
     static readonly string[] Vic20FileExtensions = [.. Vic20Extensions, .. Commodore64Extensions];
+    /// <summary>FM Towns CD images (.cue / .ccd sheets and their tracks, .iso) and floppy images (.d88, .d77, .hdm, .xdf).</summary>
+    public static readonly string[] FmTownsExtensions = { ".cue", ".ccd", ".iso", ".d88", ".d77", ".hdm", ".xdf" };
 
     /// <summary>True for the VIC-20 and the C64 (one core library runs both).</summary>
     public static bool IsCommodore(ConsoleSystem s) => s is ConsoleSystem.Vic20 or ConsoleSystem.Commodore64;
@@ -82,6 +84,7 @@ public static class RomFiles
         ConsoleSystem.SuperGrafx => SuperGrafxExtensions,
         ConsoleSystem.Vic20 => Vic20FileExtensions,
         ConsoleSystem.Commodore64 => Commodore64Extensions,
+        ConsoleSystem.FmTowns => FmTownsExtensions,
         _ when Platforms.Find(system) is { IsBuiltIn: false } p => p.Extensions,
         _ => NesExtensions,
     };
@@ -108,6 +111,7 @@ public static class RomFiles
         if (ext.Equals(".pce", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.PcEngine;
         if (ext.Equals(".sgx", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.SuperGrafx;
         foreach (var e in Vic20Extensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Vic20;
+        foreach (var e in FmTownsExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.FmTowns;
         foreach (var e in Commodore64Extensions)
             if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return RefineCommodore(fileName, []);
         if (Platforms.SystemOfName(fileName) is { } plugin) return plugin; // a plugin platform's own extension (docs/PLUGINS.md)
@@ -141,8 +145,8 @@ public static class RomFiles
 
     /// <summary>Consoles whose picture can be wider than 256 dots and is shown narrowed to the front's 256 with the sharp picture
     /// through the HD path (FrontFrame.CopyNarrow / CopyWide): the Mega Drive family's 320, the PC Engine family's 342 and 512,
-    /// the VIC-20's and the C64's with their borders.</summary>
-    public static bool HasWidePicture(ConsoleSystem s) => IsMegaDriveFamily(s) || IsPcEngineFamily(s) || IsCommodore(s);
+    /// the VIC-20's and the C64's with their borders, the FM Towns' 640 x 400 / 480.</summary>
+    public static bool HasWidePicture(ConsoleSystem s) => IsMegaDriveFamily(s) || IsPcEngineFamily(s) || IsCommodore(s) || s == ConsoleSystem.FmTowns;
 
     /// <summary>True for the PC Engine, the SuperGrafx and the PC Engine CD (one core runs all three).</summary>
     public static bool IsPcEngineFamily(ConsoleSystem s) => s is ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd;

@@ -36,6 +36,8 @@ public enum ConsoleSystem : byte
     SuperGrafx = 21,
     /// <summary>PC Engine CD-ROM² / TurboGrafx-CD (the PC Engine core with the CD unit and a System Card).</summary>
     PcEngineCd = 22,
+    /// <summary>Fujitsu FM Towns (25: 23 and 24 are taken by work on other branches).</summary>
+    FmTowns = 25,
     /// <summary>Headless test cores (NesTest coretest). Never seen by a user.</summary>
     Test = 255,
 }

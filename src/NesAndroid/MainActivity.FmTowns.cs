@@ -1,0 +1,60 @@
+using Android.Content;
+using FmTownsCore;
+
+namespace NesAndroid;
+
+/// <summary>Menu > FM Towns: the firmware (the user's ROM set imported with the file picker into the app's files as a zip with
+/// fmt_sys.rom, fmt_dos.rom, fmt_fnt.rom and optionally fmt_dic.rom) and the touch mouse.</summary>
+public partial class MainActivity
+{
+    const int RequestTownsRoms = 151;
+    const string PrefTownsFirmware = "towns_firmware", PrefTownsMouse = "towns_mouse";
+
+    string TownsRomPath => System.IO.Path.Combine(_host.SaveFolder, "fmtowns-roms.zip");
+
+    void LoadTownsPrefs()
+    {
+        _host.TownsFirmwareSetting = Store.GetInt(PrefTownsFirmware, 0) == 1 ? TownsFirmwareChoice.Original : TownsFirmwareChoice.Auto;
+        _host.TownsMouseSetting = Store.GetBoolean(PrefTownsMouse, true);
+        _host.TownsRomsFor = () => TownsRoms.Read(Existing(TownsRomPath));
+        _controls.TownsMouse = _host.TownsMouseSetting ? _host.TownsMouseInput : null;
+    }
+
+    void BuildTownsRows()
+    {
+        Section("FM Towns");
+        Choice("Firmware", new[] { "Auto", "Original ROMs" }, () => _host.TownsFirmwareSetting == TownsFirmwareChoice.Original ? 1 : 0,
+            i => { Store.Edit()!.PutInt(PrefTownsFirmware, i)!.Apply(); LoadTownsPrefs(); }, () => !_host.NetplayActive);
+        var b = PanelButton("Import FM Towns ROM set (zip)…", Leave(() => PickCbmRoms(RequestTownsRoms)));
+        _panelRefresh.Add(() => b.Text = "Import FM Towns ROM set (zip)" + (File.Exists(TownsRomPath) ? " (set)" : "") + "…");
+        Row(b);
+        Toggle("Mouse in pad port 2 (drag on the picture, tap to click)", () => _host.TownsMouseSetting, v =>
+        {
+            Store.Edit()!.PutBoolean(PrefTownsMouse, v)!.Apply();
+            LoadTownsPrefs();
+        });
+        Caption(() => "The FM Towns needs your own ROMs (BeamRacer has no boot ROM of its own for it yet). Floppy images (.d88, .d77, .hdm) open here; CD images need the desktop app for now. Changes apply to the next game.");
+    }
+
+    bool HandleTownsRomResult(int requestCode, Result resultCode, Intent? data)
+    {
+        if (requestCode != RequestTownsRoms) return false;
+        if (resultCode != Result.Ok || data?.Data == null) return true;
+        try
+        {
+            var bytes = ReadUri(data.Data);
+            string path = TownsRomPath, tmp = path + ".new";
+            Directory.CreateDirectory(_host.SaveFolder);
+            File.WriteAllBytes(tmp, bytes);
+            if (TownsRoms.Read(tmp) == null) { File.Delete(tmp); throw new InvalidDataException("No fmt_sys.rom, fmt_dos.rom and fmt_fnt.rom were found in that zip"); }
+            File.Move(tmp, path, true);
+            Toast.MakeText(this, "FM Towns ROMs set", ToastLength.Short)!.Show();
+            LoadTownsPrefs();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or Java.Lang.Exception)
+        {
+            Toast.MakeText(this, "FM Towns ROMs: " + ex.Message, ToastLength.Long)!.Show();
+        }
+        return true;
+    }
+}
