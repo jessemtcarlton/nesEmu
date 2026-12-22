@@ -82,7 +82,26 @@ static class Sh2ExtraTests
         FreeRunningTimer();
         DataArray();
         SerialLink();
+        UnlistedOnchip();
         return _fails;
+    }
+
+    // Byte and word reads of the unlisted on-chip offsets 0x6A-0x6F come back (they once recursed until the stack overflowed).
+    static void UnlistedOnchip()
+    {
+        var (cpu, _, asm) = Make("""
+                mov.l reg,r1
+                mov.b @r1,r0
+                mov.w @(2,r1),r0
+                mov.b @(5,r1),r0
+                mov #7,r6
+                bra halt
+                nop
+                .align 4
+        reg:    .long 0xFFFFFE6A
+        """);
+        RunToHalt(cpu, asm);
+        Check("unlisted on-chip reads", cpu.R[6] == 7, $"R6={cpu.R[6]}");
     }
 
     // TRAPA #imm: SR then the address after TRAPA stacked, PC from VBR + imm x 4; RTE restores both (its slot runs first).
