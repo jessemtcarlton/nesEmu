@@ -8,6 +8,14 @@ points, work area and behaviour. When the user selects the original MSX ROMs, th
 Reused BeamRacer parts: the Z80 (`src/Z80Core`, docs/cleanroom/SMSCORE.md), the TMS9918A of the Sega core (`SmsVdp` in its
 SG-1000 mode) for the MSX1's video, and the YM2413 of the Sega core for the FM unit (MSX-MUSIC).
 
+**What was read for this core.** Fetched and read while building it: map.grauw.nl's "MSX BIOS calls" (msxbios.php), "System
+variables" (msxsystemvars.php), "MSX2 SUB-ROM BIOS calls" (subrom.php), "VDP commands speed" (vdp_commands_speed.php) and "VDP
+programming guide" (vdp_guide.php); Konamiman's GitHub transcription of the MSX2 Technical Handbook: chapter 3 (MSX-DOS),
+chapter 4 (VDP, parts a and b) and appendix 4 (work area); the msx.org wiki's "MegaROM Mappers" page; RetroAchievements'
+"Game Identification" page. The other documents in the table (the MSX Technical Handbook for the MSX1, the AY-3-8910, RP5C01 and
+WD279x data sheets) are cited for facts that are widely published in them, but they were not re-read for this core: the rows
+that rest on them are unverified until checked against the documents.
+
 | Part | Sources |
 |---|---|
 | Machine: slots, subslots, ports (`Msx.cs`) | MSX Technical Handbook (ASCII): the I/O map (98h-9Bh VDP, A0h-A2h PSG, A8h-ABh PPI, 7Ch-7Dh FM, B4h-B5h clock, FCh-FFh memory mapper), primary slots through PPI port A, the secondary slot register at FFFFh (read back inverted), the PPI's port C bits (keyboard row, cassette motor, CAPS lamp, key click); the MSX2 Technical Handbook (Konamiman's transcription on GitHub), chapters 1 and 5: the memory mapper, MSX2 slot use |
