@@ -13,6 +13,8 @@ public sealed class MemorySpace
     readonly Action<int, byte>? _poke;
     readonly Func<int, byte>? _read;
     readonly Action<int, byte>? _write;
+    // the array behind a space made by OfArray: block copies go straight to it (libretro memory mirrors copy whole spaces per frame)
+    byte[]? _array;
 
     /// <param name="name">Short lower-case name ("cpu", "ram", "save", "vram"); unique within a core.</param>
     /// <param name="kind">What the space is.</param>
@@ -36,7 +38,7 @@ public sealed class MemorySpace
     {
         ArgumentNullException.ThrowIfNull(data);
         int n = Math.Min(size ?? data.Length, data.Length);
-        return new MemorySpace(name, kind, n, a => data[a], (a, v) => data[a] = v, baseAddress: baseAddress, searchable: searchable);
+        return new MemorySpace(name, kind, n, a => data[a], (a, v) => data[a] = v, baseAddress: baseAddress, searchable: searchable) { _array = data };
     }
 
     public string Name { get; }
@@ -56,7 +58,19 @@ public sealed class MemorySpace
     {
         if ((uint)offset >= (uint)Size) return 0;
         int n = Math.Min(dest.Length, Size - offset);
+        if (_array != null) { _array.AsSpan(offset, n).CopyTo(dest); return n; }
         for (int i = 0; i < n; i++) dest[i] = _peek(offset + i);
+        return n;
+    }
+
+    /// <summary>Pokes <paramref name="src"/> from <paramref name="offset"/> (without side effects where the space allows, as
+    /// <see cref="Poke"/>); returns how many bytes were inside the space.</summary>
+    public int PokeBlock(int offset, ReadOnlySpan<byte> src)
+    {
+        if ((uint)offset >= (uint)Size || !CanWrite) return 0;
+        int n = Math.Min(src.Length, Size - offset);
+        if (_array != null) { src[..n].CopyTo(_array.AsSpan(offset, n)); return n; }
+        for (int i = 0; i < n; i++) Poke(offset + i, src[i]);
         return n;
     }
 

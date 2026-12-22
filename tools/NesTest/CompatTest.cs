@@ -116,7 +116,7 @@ static partial class CompatTest
     }
 
     /// <summary>The compat sweep's scripted pad input for frame <paramref name="f"/>: Start taps, A taps, then walk right.</summary>
-    static byte ScriptedInput(int f)
+    internal static byte ScriptedInput(int f)
     {
         byte b = 0;
         int t = f % 600;

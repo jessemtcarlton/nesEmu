@@ -17,5 +17,6 @@
   <Project Path="src/Sh2Core/Sh2Core.csproj" />
   <Project Path="src/PceCore/PceCore.csproj" />
   <Project Path="src/MdCore/MdCore.csproj" />
+  <Project Path="src/BeamRacer.Libretro/BeamRacer.Libretro.csproj" />
   <Project Path="tools/NesTest/NesTest.csproj" />
 </Solution>

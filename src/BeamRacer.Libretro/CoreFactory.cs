@@ -1,0 +1,279 @@
+#if LR_NES
+using NesCore;
+#endif
+using NesCore.Systems;
+
+namespace BeamRacer.Libretro;
+
+/// <summary>
+/// Makes the BeamRacer core for a game file the way the apps open it (EmulatorHost.System.cs), with the libretro core options
+/// in place of the apps' settings. Used by the exported libretro cores and by NesTest's comparison against reference cores, so
+/// both run the same thing. Only the families this build was compiled for (LR_* constants) are present.
+/// </summary>
+public static class CoreFactory
+{
+    /// <summary>The audio rate the cores are asked for (the frontend resamples).</summary>
+    public const int SampleRate = 48000;
+
+#if LR_ATARI
+    static readonly Lock AtariLock = new();
+#endif
+
+    /// <summary>The system of a game file (a zip is looked into), or null when no family of this build runs it.</summary>
+    public static ConsoleSystem? SystemOf(byte[] data, string fileName, CoreFamily? family = null)
+    {
+        RegisterPlugins();
+        ConsoleSystem s;
+        if (family?.Id == "gw") s = ConsoleSystem.GameAndWatch; // a headerless .bin: the family says what it is
+        else if (family?.Id == "md" && RomFiles.IsBinName(fileName))
+            s = RomFiles.Is32XContent(data) ? ConsoleSystem.Sega32X : ConsoleSystem.MegaDrive;
+        else s = RomFiles.Detect(data, fileName);
+        return Supported(s) && (family == null || FamilyOf(s) == family) ? s : null;
+    }
+
+    /// <summary>The family that runs a system, or null.</summary>
+    public static CoreFamily? FamilyOf(ConsoleSystem s)
+    {
+        if (CoreFamily.All.FirstOrDefault(f => f.Systems.Contains(s)) is { } f) return f;
+        return Platforms.Find(s) is { Id: var id } && id.StartsWith("atari.", StringComparison.Ordinal) ? CoreFamily.Find("atari") : null;
+    }
+
+    /// <summary>This build has the core for a system.</summary>
+    public static bool Supported(ConsoleSystem s) => FamilyOf(s) is { } f && Builds(f.Id);
+
+    /// <summary>This build has the cores of a family (LR_* constants).</summary>
+    public static bool Builds(string familyId) => familyId switch
+    {
+#if LR_NES
+        "nes" => true,
+#endif
+#if LR_GB
+        "gb" => true,
+#endif
+#if LR_SNES
+        "snes" => true,
+#endif
+#if LR_GBA
+        "gba" => true,
+#endif
+#if LR_SMS
+        "sms" => true,
+#endif
+#if LR_MD
+        "md" => true,
+#endif
+#if LR_PCE
+        "pce" => true,
+#endif
+#if LR_VB
+        "vb" => true,
+#endif
+#if LR_PM
+        "pm" => true,
+#endif
+#if LR_GW
+        "gw" => true,
+#endif
+#if LR_CBM
+        "cbm" => true,
+#endif
+#if LR_ATARI
+        "atari" => true,
+#endif
+        _ => false,
+    };
+
+    /// <summary>Registers the Atari platforms (built from source, plugin-shaped) once, as the apps do at start-up.</summary>
+    public static void RegisterPlugins()
+    {
+#if LR_ATARI
+        lock (AtariLock)
+        {
+            if (Platforms.Find(AtariCore.Atari2600Platform.Id) != null) return;
+            var plugin = new AtariCore.AtariPlugin();
+            foreach (var p in plugin.Initialize(null!)) Platforms.Register(p, plugin.Info, null);
+        }
+#endif
+    }
+
+    /// <summary>
+    /// Loads a game: <paramref name="data"/> is the file's bytes (a zip is opened), <paramref name="fileName"/> its name (the
+    /// extension and the region tags count), <paramref name="option"/> the value of a core option (its default when not set),
+    /// <paramref name="firmware"/> a file of the frontend's system directory by name, or null. Throws
+    /// <see cref="InvalidDataException"/> or <see cref="NotSupportedException"/> for a game the core cannot run.
+    /// </summary>
+    public static IConsoleCore Load(ConsoleSystem system, byte[] data, string fileName, Func<string, string> option, Func<string, byte[]?> firmware)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(option);
+        ArgumentNullException.ThrowIfNull(firmware);
+        RegisterPlugins();
+        if (!Supported(system)) throw new NotSupportedException($"This core does not run {ConsoleSystems.Name(system)} games");
+        string family = FamilyOf(system)!.Id;
+#if LR_SNES || LR_GBA || LR_SMS || LR_MD || LR_PCE || LR_VB || LR_PM || LR_GW
+        RomImage Image() => RomImage.Read(data, fileName, RomFiles.Extensions(system), stripCopierHeader: system == ConsoleSystem.SuperNes);
+#endif
+        switch (family)
+        {
+#if LR_NES
+            case "nes":
+            {
+                Cartridge.ForceRegion = option("beamracer_nes_region") switch { "ntsc" => Region.Ntsc, "pal" => Region.Pal, "dendy" => Region.Dendy, _ => null };
+                FdsBios.Choice = option("beamracer_fds_bios") switch { "builtin" => FdsBiosChoice.BuiltIn, "original" => FdsBiosChoice.Original, _ => FdsBiosChoice.Auto };
+                FdsBios.Override = firmware("disksys.rom") is { } fds ? FdsBios.Extract(fds) : null;
+                var nes = new Nes();
+                nes.LoadCartridge(Cartridge.Load(nes, data, fileName));
+                nes.Ppu.RemoveSpriteLimit = option("beamracer_nes_sprite_limit") == "off";
+                return Ready(nes);
+            }
+#endif
+#if LR_GB
+            case "gb":
+            {
+                var file = GbCore.GbRomFile.Read(data, fileName);
+                var gb = new GbCore.GameBoy
+                {
+                    RequestedModel = option("beamracer_gb_model") switch { "dmg" => GbCore.GbModel.Dmg, "cgb" => GbCore.GbModel.Cgb, _ => GbCore.GbModel.Auto },
+                };
+                gb.Load(file.Image, null);
+                return Ready(gb);
+            }
+#endif
+#if LR_SNES
+            case "snes":
+            {
+                var snes = new SnesCore.Snes { RegionOverride = option("beamracer_snes_region") switch { "ntsc" => false, "pal" => true, _ => null } };
+                snes.Load(Image().Image);
+                return Ready(snes);
+            }
+#endif
+#if LR_GBA
+            case "gba":
+            {
+                var gba = new GbaCore.Gba();
+                gba.Load(Image().Image, Bios(option("beamracer_gba_bios"), firmware("gba_bios.bin"), "gba_bios.bin"));
+                return Ready(gba);
+            }
+#endif
+#if LR_SMS
+            case "sms":
+            {
+                var sms = new SmsCore.Sms
+                {
+                    PalOverride = option("beamracer_sms_region") switch { "ntsc" => false, "pal" => true, _ => null },
+                    FmUnit = option("beamracer_sms_fm") != "off",
+                };
+                sms.Load(Image().Image, SmsCore.SegaInput.ModelOf(system), fileName);
+                return Ready(sms);
+            }
+#endif
+#if LR_MD
+            case "md":
+            {
+                var md = new MdCore.Md
+                {
+                    RegionOverride = option("beamracer_md_region") switch
+                    {
+                        "usa" => MdCore.MdRegion.Usa, "japan" => MdCore.MdRegion.Japan, "europe" => MdCore.MdRegion.Europe, _ => null,
+                    },
+                };
+                // a 32X game is told by its name (.32x); a .bin is placed by its content (SystemOf)
+                string name = system == ConsoleSystem.Sega32X ? Path.ChangeExtension(fileName, ".32x") : fileName;
+                md.Load(MdCore.MdCartridge.Normalize(Image().Image), name);
+                md.SixButton[0] = md.SixButton[1] = option("beamracer_md_six_button") != "off";
+                return Ready(md);
+            }
+#endif
+#if LR_PCE
+            case "pce":
+            {
+                var pce = new PceCore.Pce { TurboGrafxOverride = option("beamracer_pce_console") switch { "pce" => false, "tg16" => true, _ => null } };
+                pce.Load(PceCore.PceCartridge.Normalize(Image().Image), system == ConsoleSystem.SuperGrafx, fileName);
+                pce.Multitap = option("beamracer_pce_multitap") == "on";
+                Array.Fill(pce.SixButton, option("beamracer_pce_six_button") == "on");
+                return Ready(pce);
+            }
+#endif
+#if LR_VB
+            case "vb":
+            {
+                var vb = new VbCore.Vb
+                {
+                    DisplayMode = option("beamracer_vb_view") switch
+                    {
+                        "left" => NesCore.Display.StereoView.LeftEye, "side-by-side" => NesCore.Display.StereoView.SideBySide,
+                        "cross-eye" => NesCore.Display.StereoView.CrossEye, _ => NesCore.Display.StereoView.Anaglyph,
+                    },
+                };
+                vb.Load(Image().Image);
+                return Ready(vb);
+            }
+#endif
+#if LR_PM
+            case "pm":
+            {
+                var pm = new PmCore.Pm { OriginalBios = Bios(option("beamracer_pm_bios"), firmware("bios.min"), "bios.min") };
+                pm.Load(Image().Image);
+                return Ready(pm);
+            }
+#endif
+#if LR_GW
+            case "gw":
+            {
+                var gw = new GwCore.Gw();
+                gw.Load(Image().Image);
+                return Ready(gw);
+            }
+#endif
+#if LR_CBM
+            case "cbm":
+            {
+                var machine = option("beamracer_cbm_machine");
+                if (machine == "c64") system = ConsoleSystem.Commodore64;
+                else if (machine == "vic20") system = ConsoleSystem.Vic20;
+                var content = CommodoreCore.CbmContent.Open(data, fileName);
+                bool pal = option("beamracer_cbm_video") switch { "pal" => true, "ntsc" => false, _ => CommodoreCore.CbmContent.IsPalName(fileName) };
+                CommodoreCore.CbmMachine m = system == ConsoleSystem.Vic20
+                    ? new CommodoreCore.Vic20(pal)
+                    : new CommodoreCore.C64(pal, option("beamracer_c64_sid") == "8580" ? CommodoreCore.SidModel.Mos8580 : CommodoreCore.SidModel.Mos6581);
+                m.FirmwareChoice = CommodoreCore.CbmFirmwareChoice.BuiltIn;
+                m.SampleRate = SampleRate;
+                content.LoadInto(m);
+                return Ready(m);
+            }
+#endif
+#if LR_ATARI
+            case "atari":
+            {
+                var entry = Platforms.Find(system)!;
+                var core = new PluginConsoleCore(entry) { SampleRate = SampleRate };
+                byte[]? bios = null;
+                foreach (var spec in entry.Platform!.Info.Bios) bios ??= firmware(spec.FileName);
+                var image = RomFiles.IsZip(data) ? RomFiles.ExtractRom(data, fileName, entry.Extensions).Data : data;
+                core.Load(image, fileName, PluginSettings.Defaults(entry), bios, SampleRate);
+                return core;
+            }
+#endif
+            default:
+                throw new NotSupportedException($"This core does not run {ConsoleSystems.Name(system)} games");
+        }
+    }
+
+#if LR_NES || LR_GB || LR_SNES || LR_GBA || LR_SMS || LR_MD || LR_PCE || LR_VB || LR_PM || LR_GW || LR_CBM
+    static IConsoleCore Ready(IConsoleCore core)
+    {
+        core.SampleRate = SampleRate;
+        return core;
+    }
+#endif
+
+#if LR_GBA || LR_PM
+    /// <summary>The BIOS an Auto / Built-in / Original option asks for: null = the core's built-in one.</summary>
+    static byte[]? Bios(string choice, byte[]? user, string name) => choice switch
+    {
+        "builtin" => null,
+        "original" => user ?? throw new InvalidDataException($"The original BIOS was chosen but {name} is not in the system directory"),
+        _ => user,
+    };
+#endif
+}

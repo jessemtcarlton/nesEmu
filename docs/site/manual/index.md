@@ -48,6 +48,7 @@ Using the app
 - [VR and Cardboard](vr.md): Virtual Boy and 3-D glasses games in 3-D, a VR headset on the desktop (OpenXR), a Cardboard viewer on Android
 - [Sound](sound.md): stereo / mono, pitch correction, latency
 - [Firmware (BIOS and boot ROMs)](firmware.md): what each system needs (mostly nothing) and how BIOS identity travels with states and netplay
+- [libretro cores](libretro.md): BeamRacer's cores as RetroArch / libretro cores: building, installing, options, limitations
 - [RetroAchievements](achievements.md): login, hardcore and softcore, notifications
 - [Netplay](netplay.md): hosting, joining, rollback, input delay, game matching, patches, session speed
 - [Recording](recording.md): video recording, screenshots, rendering a movie to video

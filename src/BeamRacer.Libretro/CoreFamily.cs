@@ -1,0 +1,76 @@
+using NesCore.Systems;
+
+namespace BeamRacer.Libretro;
+
+/// <summary>
+/// A group of systems published as one libretro core (one DLL, <c>beamracer_&lt;Id&gt;_libretro.dll</c>): its name, the file
+/// extensions it accepts, the systems it runs, its options and the firmware files it looks for in the frontend's system
+/// directory (each optional: BeamRacer's built-in firmware runs without them).
+/// </summary>
+public sealed record CoreFamily(string Id, string Name, IReadOnlyList<string> Extensions, IReadOnlyList<ConsoleSystem> Systems,
+    IReadOnlyList<CoreOption> Options, IReadOnlyList<string> Firmware)
+{
+    static readonly string[] Auto3 = ["auto", "builtin", "original"];
+
+    /// <summary>Every family, in publishing order.</summary>
+    public static readonly IReadOnlyList<CoreFamily> All =
+    [
+        new("nes", "BeamRacer NES", ["nes", "fds", "unf", "unif"], [ConsoleSystem.Nes],
+        [
+            new("beamracer_nes_region", "Region", ["auto", "ntsc", "pal", "dendy"]),
+            new("beamracer_nes_sprite_limit", "Sprite limit (8 per line)", ["on", "off"]),
+            new("beamracer_fds_bios", "FDS BIOS (original = disksys.rom)", Auto3),
+        ], ["disksys.rom"]),
+        new("gb", "BeamRacer Game Boy", ["gb", "gbc", "cgb", "sgb"], [ConsoleSystem.GameBoy, ConsoleSystem.GameBoyColor],
+        [
+            new("beamracer_gb_model", "Model", ["auto", "dmg", "cgb"]),
+        ], []),
+        new("snes", "BeamRacer Super NES", ["sfc", "smc", "swc", "fig"], [ConsoleSystem.SuperNes],
+        [
+            new("beamracer_snes_region", "Region", ["auto", "ntsc", "pal"]),
+        ], []),
+        new("gba", "BeamRacer GBA", ["gba", "agb"], [ConsoleSystem.GameBoyAdvance],
+        [
+            new("beamracer_gba_bios", "BIOS (original = gba_bios.bin)", Auto3),
+        ], ["gba_bios.bin"]),
+        new("sms", "BeamRacer Sega 8-bit", ["sms", "gg", "sg", "sc", "mk3"], [ConsoleSystem.Sg1000, ConsoleSystem.MasterSystem, ConsoleSystem.GameGear],
+        [
+            new("beamracer_sms_region", "Video standard", ["auto", "ntsc", "pal"]),
+            new("beamracer_sms_fm", "FM sound unit", ["on", "off"]),
+        ], []),
+        new("md", "BeamRacer Mega Drive", ["md", "gen", "smd", "bin", "32x"], [ConsoleSystem.MegaDrive, ConsoleSystem.Sega32X],
+        [
+            new("beamracer_md_region", "Region", ["auto", "usa", "japan", "europe"]),
+            new("beamracer_md_six_button", "Six-button pads", ["on", "off"]),
+        ], []),
+        new("pce", "BeamRacer PC Engine", ["pce", "sgx"], [ConsoleSystem.PcEngine, ConsoleSystem.SuperGrafx],
+        [
+            new("beamracer_pce_console", "Console", ["auto", "pce", "tg16"]),
+            new("beamracer_pce_six_button", "Six-button pads", ["off", "on"]),
+            new("beamracer_pce_multitap", "Multitap (5 players)", ["off", "on"]),
+        ], []),
+        new("vb", "BeamRacer Virtual Boy", ["vb", "vboy"], [ConsoleSystem.VirtualBoy],
+        [
+            new("beamracer_vb_view", "3-D view", ["anaglyph", "left", "side-by-side", "cross-eye"]),
+        ], []),
+        new("pm", "BeamRacer Pokemon Mini", ["min"], [ConsoleSystem.PokemonMini],
+        [
+            new("beamracer_pm_bios", "BIOS (original = bios.min)", Auto3),
+        ], ["bios.min"]),
+        new("gw", "BeamRacer Game & Watch", ["bin"], [ConsoleSystem.GameAndWatch], [], []),
+        new("cbm", "BeamRacer Commodore", ["prg", "crt", "d64", "g64", "t64", "tap", "p00", "20", "40", "60", "a0", "b0"],
+            [ConsoleSystem.Vic20, ConsoleSystem.Commodore64],
+        [
+            new("beamracer_cbm_machine", "Machine for .prg / .tap / .d64 (by name otherwise)", ["auto", "c64", "vic20"]),
+            new("beamracer_cbm_video", "Video standard", ["auto", "pal", "ntsc"]),
+            new("beamracer_c64_sid", "C64 SID", ["6581", "8580"]),
+        ], []),
+        new("atari", "BeamRacer Atari", ["a26", "a78", "a52", "lnx"], [], [], ["5200.rom", "lynxboot.img"]),
+    ];
+
+    /// <summary>The family of an id, or null.</summary>
+    public static CoreFamily? Find(string id) => All.FirstOrDefault(f => f.Id == id);
+
+    /// <summary>The <c>valid_extensions</c> string of retro_get_system_info.</summary>
+    public string ExtensionList => string.Join('|', Extensions);
+}

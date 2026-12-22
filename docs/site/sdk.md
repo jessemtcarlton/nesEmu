@@ -142,3 +142,11 @@ The contract lists them under "Known gaps" (`docs/PLUGINS.md`). Among them:
 checks, trust, load contexts, faults, states, determinism under speculation, rollback, movies and netplay. Build the sample
 with `dotnet build samples/SamplePlatform -c Release` and copy `Glimmer.dll` to `plugins\Glimmer\` beside `BeamRacer.exe`
 to try it in the app. The step-by-step walk-through is in [writing a plugin](tools/writing-a-plugin.md).
+
+## libretro cores (the other direction)
+
+Plugins bring a console into BeamRacer. The opposite also exists: `src/BeamRacer.Libretro` exports BeamRacer's built-in cores
+(and the Atari platforms, which are built like plugins) as libretro cores for RetroArch and other frontends, one NativeAOT DLL
+per core family. It drives a core only through `IConsoleCore` (input by the core's `InputLayout`, memory by its `MemorySpace`s,
+states by `SaveState` / `SaveStateRaw`), so a platform that implements the contract well also behaves as a libretro core. Plugin
+DLLs loaded at run time are not exported. See [the libretro manual page](manual/libretro.md).
