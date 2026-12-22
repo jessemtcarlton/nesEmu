@@ -2,7 +2,7 @@ using MdCore;
 using NesCore.Media;
 
 /// <summary>
-/// scdprobe &lt;disc&gt; [--bios builtin|dir] [--frames n] [--trace from-frame] [--dump addr] [--mdump addr] [--skip addr] [--cdd]
+/// scdprobe &lt;disc&gt; [--bios builtin|dir] [--frames n] [--trace from-frame] [--dump addr] [--mdump addr] [--skip addr] [--cdd] [--watch addr]
 /// [--pcs addr [n]] [--ring n] [--press frame:buttons] [--shot png] [--bram out] [--bramin file]: runs a Sega CD disc and prints, once a second, both CPUs'
 /// PCs, the drive's state and position, and the shared registers each side touched (counts); with --trace the register
 /// accesses from that frame on (the last 1500, less the --skip addresses), --dump 64 bytes of the sub CPU's program RAM at an
@@ -24,6 +24,8 @@ static class ScdProbe
         string bios = "builtin";
         int frames = 600, traceFrom = int.MaxValue;
         var dumps = new List<uint>();
+        var watches = new List<uint>(); // --watch addr: 20 bytes of program RAM, printed each frame they change
+        var watched = new Dictionary<uint, string>();
         var mdumps = new List<uint>();
         var skip = new HashSet<uint>();
         uint pcStop = uint.MaxValue;
@@ -41,6 +43,7 @@ static class ScdProbe
                 case "--frames": frames = int.Parse(args[++i]); break;
                 case "--trace": traceFrom = int.Parse(args[++i]); break;
                 case "--dump": dumps.Add(Convert.ToUInt32(args[++i], 16)); break;
+                case "--watch": watches.Add(Convert.ToUInt32(args[++i], 16)); break;
                 case "--mdump": mdumps.Add(Convert.ToUInt32(args[++i], 16)); break;
                 case "--skip": skip.Add(Convert.ToUInt32(args[++i], 16)); break;
                 case "--shot": shot = args[++i]; break;
@@ -145,6 +148,12 @@ static class ScdProbe
             foreach (var (pf, pb) in presses) if (frame >= pf && frame < pf + 6) buttons |= pb;
             md.SetButtons(0, buttons);
             md.RunFrame();
+            foreach (uint w in watches)
+            {
+                string v = Convert.ToHexString(mcd.ProgramRam, (int)w, 20);
+                if (watched.GetValueOrDefault(w) != v) Console.WriteLine($"f{frame} watch {w:X5} {v}");
+                watched[w] = v;
+            }
             if (frame % 60 == 59 || frame == frames - 1)
             {
                 Console.WriteLine($"f{frame + 1}: main PC {md.Cpu.PC:X6} SR {md.Cpu.SR:X4}{(md.Cpu.Stopped ? " stopped" : "")}  sub PC {mcd.Sub.PC:X6} SR {mcd.Sub.SR:X4}{(mcd.Sub.Stopped ? " stopped" : "")}  drive {mcd.DriveState} lba {mcd.DriveLba}  display {(md.Vdp.DisplayOn ? "on" : "off")}  z80 PC {md.Z80.PC:X4} c {md.Z80.Cycles}");

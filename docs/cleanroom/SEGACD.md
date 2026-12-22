@@ -144,6 +144,14 @@ Mega-CD BIOS manual (DRVINIT, CDBSTAT's cdd_status layout).
   lead-in, and with it Sega's BIOS shows "Press the START BUTTON" and boots the disc as on the reference. `segacdtest`
   checks each step with the test disc. The reference is an emulator, not a console: what it showed is what Sega's BIOS
   accepts, not necessarily all a real drive does (unverified on hardware).
+- **Pause after a stop** (2026-12-22): The Terminator calls MSCSTOP and then ROMREADN; Sega's BIOS sends stop (the drive
+  re-reads the table of contents, status 9), then pause, and waits for status 4. BeamRacer's drive ignored pause outside
+  play, the BIOS waited for ever with its status 8000h (busy) and the game stayed on its Sega licence screen. The drive now pauses
+  where the head is when pause comes in status 9 (or after the read, if it comes during it) and seeks to its position from
+  a stop. The reference core's run of the same disc did not take this path, so what a real drive does here is an
+  assumption (unverified).
+- **Seek time** and **the decoder's PT / WA**: see "Assumptions" above (seeks of 11 ticks or more; blocks kept from their
+  header, PT and WA over 16 bits).
 
 ## Backup RAM under Sega's BIOS (black box, 2026-12-22)
 
@@ -179,6 +187,14 @@ The discs of the user's collection (read-only, never copied) were looked at as d
   Z80 still in reset, which never grants it. Under Sega's US BIOS 1.10 the same disc's Z80 was out of reset and running
   (`scdprobe` prints the Z80's PC: 006Eh, 0632h) before the game started. The built-in BIOS now starts the Z80 on a loop of
   its own (`di; jr $`) when it boots a disc.
+- **DMNA in 1M mode** (2026-12-22, an assumption fitted to two games; unverified on hardware): the Hardware Manual's scan
+  says RET sets DMNA to 1 and that DMNA 0 means the swap is complete. Under Sega's BIOS The Terminator's main CPU writes 04h
+  to A12003h (DMNA 0) and waits for DMNA to read 1 while its sub CPU waits for DMNA 1 before it writes RET; Time Gal's main
+  CPU sets DMNA to 1 (read-modify-write) after each RET and waits for 0, its sub CPU waiting for 0 too. BeamRacer showed
+  DMNA 1 only for 100 sub-CPU clocks after either write, and The Terminator stopped after its Sega licence screen (the
+  reference core plays its intro). Now a main-CPU write of DMNA 0 in 1M mode reads 1 until the sub CPU writes RET, a write
+  of 1 asks for nothing, and RET still shows 1 for 100 clocks. With it The Terminator plays its intro under Sega's BIOS
+  and Time Gal still plays.
 
 ## BeamRacer's own designs
 

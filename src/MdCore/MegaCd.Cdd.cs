@@ -119,6 +119,19 @@ public sealed partial class MegaCd
         _cddReread = true;
     }
 
+    /// <summary>The pause command: also after a stop, where Sega's BIOS sends it before the seek of a read (MSCSTOP, then
+    /// ROMREADN) and waits for status 4: the drive pauses where the head is (an assumption; docs/cleanroom/SEGACD.md).</summary>
+    void CddPauseCommand()
+    {
+        switch (_cddState)
+        {
+            case CddState.TocReady: _cddState = CddState.Paused; _cddaCount = 0; break;
+            case CddState.Stopped: SeekTo(_cddLba, CddState.Paused); break;
+            case CddState.ReadingToc: _cddAfterToc = CddState.Paused; break;
+            default: DrivePause(); break;
+        }
+    }
+
     void ResetFader()
     {
         _volume = _volumeTarget = 0x400; _volumeStep = 0x400; _masterVolume = 0x400; _deemphasis = 0;
@@ -157,7 +170,7 @@ public sealed partial class MegaCd
                     _cddLba = 0;
                     _playEnd = _disc?.LeadOut ?? 0;
                     if (_cddAfterToc == CddState.Playing) SeekTo(0, CddState.Playing);
-                    else _cddState = _cddAfterToc == CddState.TocReady ? CddState.TocReady : CddState.Stopped;
+                    else _cddState = _cddAfterToc is CddState.TocReady or CddState.Paused ? _cddAfterToc : CddState.Stopped;
                     _cddAfterToc = CddState.Stopped;
                 }
                 break;
@@ -350,7 +363,7 @@ public sealed partial class MegaCd
                 if (_disc != null) DrivePlay(MsfLba(c, 2), _disc.LeadOut, false);
                 break;
             case 0x4: if (_disc != null) DriveSeek(MsfLba(c, 2)); break;
-            case 0x6: DrivePause(); break;
+            case 0x6: CddPauseCommand(); break;
             case 0x7: DriveResume(); break;
             case 0x8: DriveScan(1); break;
             case 0x9: DriveScan(-1); break;

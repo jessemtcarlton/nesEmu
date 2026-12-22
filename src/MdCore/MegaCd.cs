@@ -514,12 +514,19 @@ public sealed partial class MegaCd : IM68kBus
                 if ((byteMask & 1) != 0)
                 {
                     _prgBank = (v >> 6) & 3;
-                    if ((v & 2) != 0)
+                    if (_mode1M)
                     {
-                        // DMNA: 2M mode hands Word RAM to the sub CPU; in 1M mode it reads 1 while the swap is under way, then 0
+                        // 1M mode: writing DMNA = 0 asks the sub CPU for a swap: DMNA reads 1 until the sub CPU writes RET.
+                        // Writing 1 asks for nothing. The Terminator writes 0, waits for 1 and its sub CPU waits for that 1;
+                        // Time Gal sets DMNA to 1 after each RET and waits for 0 (an assumption fitted to both;
+                        // docs/cleanroom/SEGACD.md)
+                        if ((v & 2) == 0) { _dmna = true; _dmnaUntil = long.MaxValue; }
+                    }
+                    else if ((v & 2) != 0)
+                    {
+                        // DMNA: 2M mode hands Word RAM to the sub CPU
                         _dmna = true;
-                        if (!_mode1M) _ret = false;
-                        else _dmnaUntil = Sub.Cycles + SwapClocks;
+                        _ret = false;
                     }
                 }
                 break;
@@ -665,9 +672,9 @@ public sealed partial class MegaCd : IM68kBus
         ResetDrive();
     }
 
-    /// <summary>Sub-CPU clocks a 1M-mode swap shows DMNA = 1 (an assumption). Time Gal's main and sub CPUs both wait for DMNA to
-    /// read 0 after the sub CPU wrote RET and then the main CPU wrote DMNA = 1, with nothing written in between: in 1M mode
-    /// DMNA clears by itself.</summary>
+    /// <summary>Sub-CPU clocks a 1M-mode swap shows DMNA = 1 after RET (an assumption). Time Gal's main and sub CPUs both wait
+    /// for DMNA to read 0 after the sub CPU wrote RET and then the main CPU wrote DMNA = 1, with nothing written in between: in
+    /// 1M mode the swap ends by itself.</summary>
     const long SwapClocks = 100;
 
     /// <summary>DMNA as read: a 1M-mode swap ends by itself.</summary>

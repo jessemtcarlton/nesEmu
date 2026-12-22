@@ -309,6 +309,19 @@ static class SegaCdTest
             md.Write8(0x200000 + 9 * 256 + 5, 0x77);
             uint cellAddr = 0x220000 + (uint)((1 * 32 + 1) * 32 + 1 * 4 + 1);
             Check(md.Read8(cellAddr) == 0x77, $"the cell image view ({md.Read8(cellAddr):X2})");
+            // 1M DMNA: the main CPU's write of 0 asks for a swap (reads 1 until the sub CPU writes RET); a write of 1 asks for
+            // nothing (The Terminator and Time Gal under Sega's BIOS; docs/cleanroom/SEGACD.md)
+            for (int f = 0; f < 2; f++) md.RunFrame();
+            md.Write8(0xA12003, 0x04);
+            for (int f = 0; f < 2; f++) md.RunFrame();
+            Check((md.Read8(0xA12003) & 2) != 0 && (cd.Read8(0xFF8003) & 2) != 0, "1M: DMNA = 0 written by the main CPU reads 1 until RET");
+            cd.Write8(0xFF8003, 0x05);
+            md.RunFrame();
+            Check((md.Read8(0xA12003) & 2) == 0, "1M: the sub CPU's RET ends the swap (DMNA 0)");
+            md.Write8(0xA12003, 0x07);
+            md.RunFrame();
+            Check((md.Read8(0xA12003) & 2) == 0, "1M: DMNA = 1 written by the main CPU asks for nothing");
+            cd.Write8(0xFF8003, 0x04);
             // the font generator
             cd.Write16(0xFF804C, 0x0021);
             cd.Write16(0xFF804E, 0xA000);
@@ -385,6 +398,34 @@ static class SegaCdTest
             Check(cd.DriveState == CddState.ReadingToc, $"after a stop the table of contents is read again ({cd.DriveState})");
             for (int f = 0; f < 20; f++) md.RunFrame();
             Check(cd.DriveState == CddState.TocReady, $"and the drive waits in status 9 ({cd.DriveState})");
+            // pause after a stop (Sega's BIOS: MSCSTOP, then a read sends stop, then pause, and waits for status 4)
+            Command(0x6);
+            for (int f = 0; f < 2; f++) md.RunFrame();
+            Check(cd.DriveState == CddState.Paused && Status()[0] == '4', $"pause after a stop pauses the drive ({cd.DriveState}, {Status()})");
+            // a short seek takes about 9 frames (status 2), as Sega's BIOS saw on the reference core
+            Command(0x4, 0, 0, 0, 0, 5);
+            int seekFrames = 0;
+            for (md.RunFrame(); cd.DriveState == CddState.Seeking && seekFrames < 100; seekFrames++) md.RunFrame();
+            Check(seekFrames is >= 8 and <= 11, $"a short seek takes 8-11 frames ({seekFrames})");
+            // the decoder keeps each block from its header at WA, PT = WA, WA on by 2352, both counting past 3FFFh (Sega's BIOS
+            // on the reference core kept PTs 4980h, 52B0h ... after it set WA to 0)
+            void CdcWrite(int reg, byte v) { cd.Write8(0xFF8005, (byte)reg); cd.Write8(0xFF8007, v); }
+            int CdcRead(int reg) { cd.Write8(0xFF8005, (byte)reg); return cd.Read16(0xFF8006) & 0xFF; }
+            CdcWrite(8, 0x00); CdcWrite(9, 0x3E); // WA = 3E00h
+            CdcWrite(10, 0x84); // CTRL0: DECEN, WRRQ
+            Command(0x3, 0, 0, 0, 0, 2, 0, 5);
+            for (int f = 0; f < 40; f++) md.RunFrame();
+            int pt = CdcRead(8) | CdcRead(9) << 8, wa = CdcRead(10) | CdcRead(11) << 8;
+            Check(cd.DriveState == CddState.Playing && pt > 0x4000 && wa == pt + 2352,
+                $"the decoder's PT and WA count past 3FFFh, WA 2352 past PT (PT {pt:X4}, WA {wa:X4})");
+            int head = CdcRead(4) << 24 | CdcRead(5) << 16 | CdcRead(6) << 8 | CdcRead(7);
+            CdcWrite(10, 0x00);
+            // a host transfer of 4 bytes from DAC = PT to the sub CPU's host data register
+            cd.Write8(0xFF8004, 3);
+            CdcWrite(1, 0x02); // IFCTRL: DOUTEN
+            CdcWrite(2, 3); CdcWrite(3, 0); CdcWrite(4, (byte)pt); CdcWrite(5, (byte)(pt >> 8)); CdcWrite(6, 0); // DBC, DAC, DTTRG
+            int got = cd.Read16(0xFF8008) << 16 | cd.Read16(0xFF8008);
+            Check(got == head, $"the block at PT starts with the header ({got:X8}, HEAD {head:X8})");
             // a bad status checksum is not what the drive sends: the nibble is NOT (sum of the first nine)
             Command(0x4, 0, 0, 0, 0, 2);
             for (int f = 0; f < 150 && cd.DriveState != CddState.Paused; f++) md.RunFrame();
