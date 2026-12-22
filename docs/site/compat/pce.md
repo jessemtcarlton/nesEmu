@@ -8,7 +8,7 @@ Titles are the No-Intro names of the files in the set that was swept. No game da
 
 ## PC Engine / TurboGrafx-16
 
-Swept 2026-12-21 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|
@@ -334,7 +334,7 @@ Swept 2026-12-21 with NesTest compat, 60 s per game, scripted input. Source: Nes
 
 ## SuperGrafx
 
-Swept 2026-12-21 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|

@@ -8,14 +8,14 @@ Titles are the No-Intro names of the files in the set that was swept. No game da
 
 ## Super NES / Super Famicom (No-Intro)
 
-Swept 2026-12-19 with NesTest snessweep, 30 s per game, scripted input. Source: earlier NesTest snessweep run, imported; it predates the DSP-1, Cx4, DSP-2 and ST010 support of 2026-12-20, so chip games marked unsupported may run now. This was a sample of the set (300 titles spread evenly over the set), not every title.
+Swept 2026-12-22 with NesTest snessweep, 30 s per game, scripted input. Source: NesTest snessweep --json. This was a sample of the set (300 of 1746), not every title.
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 263 | 87.7% |
-| flagged | 25 | 8.3% |
-| fails | 2 | 0.7% |
-| unsupported | 10 | 3.3% |
+| ok | 262 | 87.3% |
+| flagged | 28 | 9.3% |
+| fails | 3 | 1.0% |
+| unsupported | 7 | 2.3% |
 | total | 300 | |
 
 ### Not ok
@@ -24,20 +24,19 @@ Swept 2026-12-19 with NesTest snessweep, 30 s per game, scripted input. Source: 
 |---|---|---|---|
 | Derby Stallion 96 (Japan) | fails | black screen | 256x224 colours 3 lively 0/60 LoRom |
 | Dig & Spike Volleyball (USA) | fails | black screen | 256x224 colours 1 lively 0/60 LoRom |
-| Ace o Nerae! (Japan) | unsupported | unsupported | "       !" needs the DSP-1/2/3/4 math coprocessor, which this Super NES core does not emulate yet; known issue: DSP-1 details |
+| Sufami Turbo (Japan) | fails | not loaded | This is the Sufami Turbo BIOS itself: open a Sufami Turbo game (.st) instead |
 | Dragon Ball Z - Hyper Dimension (Japan) | unsupported | unsupported | "DRAGON BALL Z HD" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
 | Itoi Shigesato no Bass Tsuri No. 1 (Japan) | unsupported | unsupported | "Bass Fishing No.1" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
 | Pachi-Slot Monogatari - PAL Kougyou Special (Japan) | unsupported | unsupported | "PACHISURO PALUSUPE" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
 | PGA Tour 96 (USA) (Rev 1) | unsupported | unsupported | "PGA TOUR 96" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
 | Power Rangers Zeo - Battle Racers (USA) | unsupported | unsupported | "POWER RANGERS 4" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
 | Saikousoku Shikou Shougi Mahjong (Japan) | unsupported | unsupported | "SHOUGI MARJONG" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
-| Soukou Kihei Votoms - The Battling Road (Japan) | unsupported | unsupported | "" needs the DSP-1/2/3/4 math coprocessor, which this Super NES core does not emulate yet |
-| Sufami Turbo (Japan) | unsupported | unsupported | "ADD-ON BASE CASSETE" needs the Sufami Turbo adapter, which this Super NES core does not emulate yet |
 | Takemiya Masaki Kudan no Igo Taishou (Japan) | unsupported | unsupported | "" needs the SA-1 coprocessor, which this Super NES core does not emulate yet |
 | Aerobiz (USA) | flagged | boots (blank at the end) | 256x224 colours 2 lively 44/60 LoRom |
 | Beavis and Butt-Head (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 24/60 LoRom |
 | Bill Walsh College Football (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 31/60 HiRom |
 | Boxing Legends of the Ring (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 41/60 LoRom |
+| Elfaria II - The Quest of the Meld (Japan) | flagged | layer-missing | 256x224 colours 64 lively 39/60 HiRom layer-missing: BG3 |
 | ESPN Speedworld (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 45/60 LoRom |
 | F1 World Championship Edition (Europe) | flagged | boots (blank at the end) | 256x224 colours 1 lively 37/60 LoRom |
 | Hokuto no Ken 5 - Tenma Ryuuseiden Ai Zetsu Shou (Japan) | flagged | boots (blank at the end) | 512x224 colours 3 lively 19/60 LoRom |
@@ -52,6 +51,8 @@ Swept 2026-12-19 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Power Instinct (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 23/60 HiRom |
 | Shin Nihon Pro Wrestling Kounin - '95 Tokyo Dome Battle 7 (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 36/60 LoRom |
 | Shougi Zanmai (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 41/60 LoRom |
+| Soukou Kihei Votoms - The Battling Road (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 28/60 HiRom |
+| Super Back to the Future Part II (Japan) | flagged | layer-missing | 256x224 colours 15 lively 35/60 LoRom layer-missing: BG2 |
 | Super Bomberman 3 (Europe) | flagged | boots (blank at the end) | 256x224 colours 1 lively 34/60 HiRom |
 | Super Family Gelaende (Japan) (NP) | flagged | boots (blank at the end) | 256x224 colours 1 lively 46/60 LoRom |
 | Super Naxat Open - Golf de Shoubu da Dorabocchan (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 26/60 LoRom |
@@ -66,7 +67,7 @@ Swept 2026-12-19 with NesTest snessweep, 30 s per game, scripted input. Source: 
 |---|---|---|---|
 | '96 Zenkoku Koukou Soccer Senshuken (Japan) | ok | boots | 256x224 colours 64 lively 41/60 LoRom |
 | 7th Saga, The (USA) | ok | boots | 256x224 colours 6 lively 46/60 HiRom |
-| Ace o Nerae! (Japan) | unsupported | unsupported | "       !" needs the DSP-1/2/3/4 math coprocessor, which this Super NES core does not emulate yet; known issue: DSP-1 details |
+| Ace o Nerae! (Japan) | ok | boots | 256x224 colours 64 lively 28/60 HiRom; known issue: DSP-1 details |
 | Addams Family Values (USA) (En,Fr,De) | ok | boots | 256x224 colours 28 lively 34/60 LoRom |
 | Adventures of Kid Kleets, The (USA) (En,Fr,Es) | ok | boots | 256x224 colours 64 lively 39/60 LoRom |
 | Aerobiz (USA) | flagged | boots (blank at the end) | 256x224 colours 2 lively 44/60 LoRom |
@@ -123,7 +124,7 @@ Swept 2026-12-19 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Dual Orb - Seirei Tama Densetsu (Japan) | ok | boots | 256x224 colours 41 lively 53/60 LoRom |
 | Dynamic Stadium (Japan) | ok | boots | 256x224 colours 64 lively 48/60 LoRom |
 | Earthworm Jim (USA) | ok | boots | 256x224 colours 64 lively 46/60 HiRom |
-| Elfaria II - The Quest of the Meld (Japan) | ok | boots | 256x224 colours 64 lively 39/60 HiRom |
+| Elfaria II - The Quest of the Meld (Japan) | flagged | layer-missing | 256x224 colours 64 lively 39/60 HiRom layer-missing: BG3 |
 | Emmitt Smith Football (USA) | ok | boots | 256x224 colours 5 lively 46/60 LoRom |
 | ESPN Speedworld (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 45/60 LoRom |
 | F-1 Grand Prix - Part II (Japan) | ok | boots | 256x224 colours 24 lively 35/60 HiRom |
@@ -280,7 +281,7 @@ Swept 2026-12-19 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Slayers (Japan) | ok | boots | 256x224 colours 46 lively 43/60 LoRom |
 | Snow White in Happily Ever After (USA) | ok | boots | 256x224 colours 64 lively 33/60 LoRom |
 | Soreyuke Ebisumaru Karakuri Meiro - Kieta Goemon no Nazo!! (Japan) | ok | boots | 256x224 colours 64 lively 50/60 LoRom |
-| Soukou Kihei Votoms - The Battling Road (Japan) | unsupported | unsupported | "" needs the DSP-1/2/3/4 math coprocessor, which this Super NES core does not emulate yet |
+| Soukou Kihei Votoms - The Battling Road (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 28/60 HiRom |
 | Space Football - One on One (USA) | ok | boots | 256x224 colours 64 lively 52/60 LoRom |
 | Spectre (USA) | ok | boots | 256x224 colours 33 lively 47/60 LoRom |
 | Spindizzy Worlds (USA) | ok | boots | 256x224 colours 15 lively 41/60 LoRom |
@@ -288,9 +289,9 @@ Swept 2026-12-19 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Star Trek - Starfleet Academy - Starship Bridge Simulator (USA) | ok | boots | 256x224 colours 54 lively 52/60 LoRom |
 | Sterling Sharpe - End 2 End (USA) | ok | boots | 256x239 colours 28 lively 46/60 LoRom |
 | Street Fighter II Turbo (USA) (Rev 1) | ok | boots | 256x224 colours 35 lively 57/60 HiRom |
-| Sufami Turbo (Japan) | unsupported | unsupported | "ADD-ON BASE CASSETE" needs the Sufami Turbo adapter, which this Super NES core does not emulate yet |
+| Sufami Turbo (Japan) | fails | not loaded | This is the Sufami Turbo BIOS itself: open a Sufami Turbo game (.st) instead |
 | Supapoon DX (Japan) | ok | boots | 256x224 colours 21 lively 54/60 HiRom |
-| Super Back to the Future Part II (Japan) | ok | boots | 256x224 colours 15 lively 35/60 LoRom |
+| Super Back to the Future Part II (Japan) | flagged | layer-missing | 256x224 colours 15 lively 35/60 LoRom layer-missing: BG2 |
 | Super Bases Loaded 3 - License to Steal (USA) | ok | boots | 256x224 colours 51 lively 51/60 LoRom |
 | Super Birdie Rush (Japan) | ok | boots | 256x224 colours 45 lively 54/60 LoRom |
 | Super Bomberman 3 (Europe) | flagged | boots (blank at the end) | 256x224 colours 1 lively 34/60 HiRom |

@@ -1,0 +1,145 @@
+{
+  "set": "sgx",
+  "name": "SuperGrafx",
+  "date": "2026-12-22",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "games": 5,
+  "sampleEvery": 4,
+  "modes": [
+    {
+      "mode": "VPC VDC 2 off",
+      "games": [
+        {
+          "title": "1941 - Counter Attack (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Aldynes - The Misson Code for Rage Crisis (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Battle Ace (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Daimakaimura (Japan)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Madou King Granzort (Japan)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        }
+      ]
+    },
+    {
+      "mode": "VPC priority 01b",
+      "games": [
+        {
+          "title": "1941 - Counter Attack (Japan)",
+          "frames": 900,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "VDC1 BG": 93.1,
+            "VDC1 sprites": 100,
+            "VDC2 BG": 70.7,
+            "VDC2 sprites": 96.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "Aldynes - The Misson Code for Rage Crisis (Japan)",
+          "frames": 452,
+          "share": 50.2,
+          "first": 644,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "VDC1 BG": 82.8,
+            "VDC1 sprites": 100,
+            "VDC2 BG": 60.1,
+            "VDC2 sprites": 96.5
+          },
+          "holes": 0
+        },
+        {
+          "title": "Daimakaimura (Japan)",
+          "frames": 901,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "VDC1 BG": 93.3,
+            "VDC1 sprites": 100,
+            "VDC2 BG": 77.2,
+            "VDC2 sprites": 90.7
+          },
+          "holes": 0
+        },
+        {
+          "title": "Madou King Granzort (Japan)",
+          "frames": 118,
+          "share": 13.1,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "VDC1 BG": 84.1,
+            "VDC1 sprites": 100,
+            "VDC2 BG": 38.6,
+            "VDC2 sprites": 100
+          },
+          "holes": 0
+        }
+      ]
+    },
+    {
+      "mode": "VPC window 2",
+      "games": [
+        {
+          "title": "Daimakaimura (Japan)",
+          "frames": 522,
+          "share": 57.9,
+          "first": 1516,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "VDC1 BG": 92.8,
+            "VDC1 sprites": 100,
+            "VDC2 BG": 77.2,
+            "VDC2 sprites": 85.3
+          },
+          "holes": 0
+        }
+      ]
+    }
+  ]
+}

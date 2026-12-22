@@ -8,12 +8,12 @@ Titles are the No-Intro names of the files in the set that was swept. No game da
 
 ## Mega Drive / Genesis (No-Intro)
 
-Swept 2026-12-20 with NesTest compat, 60 s per game, scripted input. Source: earlier NesTest compat --csv run, imported.
+Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 923 | 99.0% |
-| flagged | 6 | 0.6% |
+| ok | 921 | 98.8% |
+| flagged | 8 | 0.9% |
 | fails | 2 | 0.2% |
 | unsupported | 1 | 0.1% |
 | total | 932 | |
@@ -30,7 +30,9 @@ Swept 2026-12-20 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Lemmings 2 - The Tribes (USA) | flagged | blank-end | one colour since frame 1 |
 | Outback Joey (USA) | flagged | blank-end | one colour since frame 1 display off at end |
 | Puyo Puyo Tsuu (Japan) (Rev A) | flagged | blank-end | one colour since frame 1160 display off at end |
+| Raiden Trad (Japan, USA) (En) | flagged | hidden-layer | hidden-layer: sprites |
 | Sesame Street Counting Cafe (USA) | flagged | blank-end | one colour since frame 113 display off at end |
+| VS Puyo Puyo Sun (USA, Europe) (Mega Drive Mini 2, Genesis Mini 2) | flagged | hidden-layer | hidden-layer: sprites |
 
 ### All titles (932)
 
@@ -668,7 +670,7 @@ Swept 2026-12-20 with NesTest compat, 60 s per game, scripted input. Source: ear
 | R.B.I. Baseball 4 (USA) | ok | ok |  |
 | Race Drivin' (USA) | ok | ok |  |
 | Radical Rex (USA) | ok | ok | display off at end |
-| Raiden Trad (Japan, USA) (En) | ok | ok |  |
+| Raiden Trad (Japan, USA) (En) | flagged | hidden-layer | hidden-layer: sprites |
 | Rainbow Islands Extra (Japan) | ok | ok |  |
 | Rambo III (USA, Europe, Korea) (En) (Rev A) | ok | ok |  |
 | Rampart (USA) | ok | ok |  |
@@ -908,7 +910,7 @@ Swept 2026-12-20 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Virtual Pinball (USA, Europe) | ok | ok |  |
 | Vixen 357 (Japan) | ok | ok |  |
 | VR Troopers (USA, Europe) | ok | ok |  |
-| VS Puyo Puyo Sun (USA, Europe) (Mega Drive Mini 2, Genesis Mini 2) | ok | ok |  |
+| VS Puyo Puyo Sun (USA, Europe) (Mega Drive Mini 2, Genesis Mini 2) | flagged | hidden-layer | hidden-layer: sprites |
 | Wacky Worlds Creativity Studio (USA) | ok | ok |  |
 | Wani Wani World (Japan) | ok | ok |  |
 | Wardner (USA) | ok | ok |  |
@@ -971,7 +973,7 @@ Swept 2026-12-20 with NesTest compat, 60 s per game, scripted input. Source: ear
 
 ## 32X (No-Intro)
 
-Swept 2026-12-20 with NesTest compat, 60 s per game, scripted input. Source: earlier NesTest compat --csv run, imported.
+Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|
