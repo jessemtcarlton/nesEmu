@@ -147,6 +147,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "mediatest" => MediaTest.Run(args),
     "chdverify" => ChdVerify.Run(args),
     "scdprobe" => ScdProbe.Run(args),
+    "scdromcall" => ScdProbe.RomCall(args),
     "cbmdisktest" => CbmDiskTest.Run(args),
     "plugintest" => CoreTest.RunPlugins(args),
     "videotest" => VideoTest.Run(args),

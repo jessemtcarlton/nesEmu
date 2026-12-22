@@ -67,6 +67,18 @@ public sealed partial class MegaCd
         W(MainBoot + 4, 0xA000);                        // the boot (C#)
         W(MainBoot + 6, 0x4ED0);                        // jmp (a0)
         W(MainRte, 0x4E73);
+        // Boot ROM routines games' IPs call by address (a jump table of BRA.Ws from 340h), done as Sega's BIOS was seen to do
+        // them run as a black box (NesTest scdromcall; docs/cleanroom/SEGACD.md, "Boot ROM routines")
+        // the entries not known yet: a line-A opcode BeamRacer's debug hook sees (scdprobe lists them), then RTS
+        for (int e = 0x340; e < 0x400; e += 4) { W(e, 0xA0FE); W(e + 2, 0x4E75); }
+        void Routine(int entry, int at, params ushort[] code)
+        {
+            W(entry, 0x6000); W(entry + 2, at - (entry + 2));
+            for (int i = 0; i < code.Length; i++) W(at + i * 2, code[i]);
+        }
+        Routine(0x340, 0x1000, 0x7000, 0x4DF8, 0xFDDE, 0x3CC0, 0x3CC0, 0x3CC0, 0x3CC0, 0x3CC0, 0x3CC0, 0x3CC0, 0x3CC0, 0x3CC0, 0x4E75);
+        Routine(0x35C, 0x1080, 0x31C0, 0xFDE4, 0x31C1, 0xFDE6, 0x4E75);
+        Routine(0x368, 0x10C0, 0x21C9, 0xFD08, 0x4E75);
         // the default vertical interrupt: the sub CPU's level 2, as a game's own handler does
         W(MainVint, 0x13FC); W(MainVint + 2, 0x0001); L(MainVint + 4, 0x00A12000); W(MainVint + 8, 0x4E73);
         return rom;
@@ -138,8 +150,13 @@ public sealed partial class MegaCd
 
     // ---------------------------------------------------------------- the main CPU's boot
 
+    /// <summary>Debug hook: a game called a boot ROM routine the built-in BIOS does not know yet (its address; it returns at
+    /// once).</summary>
+    [NonState] public Action<uint>? UnknownRomCall;
+
     LineAResult MainLineA(ushort op, uint pc)
     {
+        if (op == 0xA0FE && pc is >= 0x340 and < 0x400 && _bios.Hle) { UnknownRomCall?.Invoke(pc); return LineAResult.Done; }
         if (pc >= 0x20000 || op != 0xA000 || !_bios.Hle) return LineAResult.Exception;
         var cpu = _md.Cpu;
         if (_hlePhase == 0)

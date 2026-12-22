@@ -40,6 +40,8 @@ public sealed partial class MegaCd : IM68kBus
     byte _wp;
     int _prgBank;
     bool _mode1M, _dmna, _ret = true;
+    /// <summary>The sub CPU's clock when a 1M-mode swap ends (DMNA back to 0).</summary>
+    long _dmnaUntil;
     int _pm;
     ushort _hintVector;
     byte _flagsMain, _flagsSub;
@@ -112,7 +114,7 @@ public sealed partial class MegaCd : IM68kBus
         Sub.Cycles = 0;
         _subRunning = _subBusReq = false;
         _wp = 0; _prgBank = 0;
-        _mode1M = false; _dmna = false; _ret = true; _pm = 0;
+        _mode1M = false; _dmna = false; _ret = true; _pm = 0; _dmnaUntil = 0;
         _flagsMain = _flagsSub = 0;
         Array.Clear(_cmd); Array.Clear(_status);
         _ledRed = _ledGreen = false;
@@ -478,7 +480,7 @@ public sealed partial class MegaCd : IM68kBus
             case 0x00:
                 return (ushort)(((_mask & 4) != 0 ? 0x8000 : 0) | ((_pending & 4) != 0 ? 0x0100 : 0)
                     | (_subBusReq || !_subRunning ? 2 : 0) | (_subRunning ? 1 : 0));
-            case 0x02: return (ushort)(_wp << 8 | _prgBank << 6 | (_mode1M ? 4 : 0) | (_dmna ? 2 : 0) | (_ret ? 1 : 0));
+            case 0x02: return (ushort)(_wp << 8 | _prgBank << 6 | (_mode1M ? 4 : 0) | (Dmna() ? 2 : 0) | (_ret ? 1 : 0));
             case 0x04: return CdcModeWord();
             case 0x06: return _hintVector;
             case 0x08: return HostData(main: true);
@@ -513,9 +515,10 @@ public sealed partial class MegaCd : IM68kBus
                     _prgBank = (v >> 6) & 3;
                     if ((v & 2) != 0)
                     {
-                        // DMNA: 2M mode hands Word RAM to the sub CPU; 1M mode asks for a swap at the sub CPU's next RET write
+                        // DMNA: 2M mode hands Word RAM to the sub CPU; in 1M mode it reads 1 while the swap is under way, then 0
                         _dmna = true;
                         if (!_mode1M) _ret = false;
+                        else _dmnaUntil = Sub.Cycles + SwapClocks;
                     }
                 }
                 break;
@@ -554,7 +557,7 @@ public sealed partial class MegaCd : IM68kBus
         switch (r)
         {
             case 0x00: return (ushort)((_ledGreen ? 0x200 : 0) | (_ledRed ? 0x100 : 0) | (Sub.Cycles >= _res0Until ? 1 : 0));
-            case 0x02: return (ushort)(_wp << 8 | _pm << 3 | (_mode1M ? 4 : 0) | (_dmna ? 2 : 0) | (_ret ? 1 : 0));
+            case 0x02: return (ushort)(_wp << 8 | _pm << 3 | (_mode1M ? 4 : 0) | (Dmna() ? 2 : 0) | (_ret ? 1 : 0));
             case 0x04: return (ushort)(CdcModeWord() | _cdcAddr);
             case 0x06: return ReadCdcRegister();
             case 0x08: return HostData(main: false);
@@ -661,6 +664,18 @@ public sealed partial class MegaCd : IM68kBus
         ResetDrive();
     }
 
+    /// <summary>Sub-CPU clocks a 1M-mode swap shows DMNA = 1 (an assumption). Time Gal's main and sub CPUs both wait for DMNA to
+    /// read 0 after the sub CPU wrote RET and then the main CPU wrote DMNA = 1, with nothing written in between: in 1M mode
+    /// DMNA clears by itself.</summary>
+    const long SwapClocks = 100;
+
+    /// <summary>DMNA as read: a 1M-mode swap ends by itself.</summary>
+    bool Dmna()
+    {
+        if (_dmna && _mode1M && Sub.Cycles >= _dmnaUntil) _dmna = false;
+        return _dmna;
+    }
+
     /// <summary>FF8003h: priority mode, 1M / 2M, RET. In 2M mode RET = 1 hands Word RAM back to the main CPU; in 1M mode RET
     /// chooses which bank each CPU has and ends the main CPU's swap request.</summary>
     void WriteMemoryMode(ushort v)
@@ -675,8 +690,11 @@ public sealed partial class MegaCd : IM68kBus
         }
         else
         {
+            // 1M: the banks swap at once; DMNA reads 1 while the swap is under way (Hardware Manual: "setting the RET bit also
+            // causes the DMNA bit to be set to 1", "a DMNA of 0 means the completion of swap")
             _ret = ret;
-            _dmna = false;
+            _dmna = true;
+            _dmnaUntil = Sub.Cycles + SwapClocks;
         }
     }
 

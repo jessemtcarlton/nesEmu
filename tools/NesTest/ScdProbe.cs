@@ -30,6 +30,7 @@ static class ScdProbe
         var presses = new List<(int Frame, ushort Buttons)>();
         int pcHit = 1, pcRing = 400;
         bool cddLog = false;
+        uint mainStop = uint.MaxValue;
         for (int i = 2; i < args.Length; i++)
         {
             switch (args[i])
@@ -43,6 +44,7 @@ static class ScdProbe
                 case "--shot": shot = args[++i]; break;
                 case "--press": { var p = args[++i].Split(':'); presses.Add((int.Parse(p[0]), Convert.ToUInt16(p[1], 16))); break; }
                 case "--cdd": cddLog = true; break;
+                case "--mpcs": mainStop = Convert.ToUInt32(args[++i], 16); break;
                 case "--ring": pcRing = int.Parse(args[++i]); break;
                 case "--pcs": pcStop = Convert.ToUInt32(args[++i], 16); if (i + 1 < args.Length && int.TryParse(args[i + 1], out int h)) { pcHit = h; i++; } break;
             }
@@ -81,6 +83,18 @@ static class ScdProbe
                 if (pc == pcStop && --pcHit == 0) pcDump = [.. pcs];
             };
         }
+        // --mpcs addr: the main CPU's last PCs before it reaches addr (FFFFFFFF... none; 1 = when it first leaves supervisor mode)
+        var mpcs = new Queue<string>();
+        string[]? mDump = null;
+        if (mainStop != uint.MaxValue)
+            md.StepHook = () =>
+            {
+                if (mDump != null) return;
+                var c = md.Cpu;
+                mpcs.Enqueue($"f{frame} main {c.PC:X6} SR {c.SR:X4} A7 {c.A[7]:X8}");
+                while (mpcs.Count > pcRing) mpcs.Dequeue();
+                if (mainStop == 1 ? (c.SR & 0x2000) == 0 : c.PC == mainStop) mDump = [.. mpcs];
+            };
         if (cddLog)
         {
             string last = "";
@@ -93,6 +107,8 @@ static class ScdProbe
                 Console.WriteLine($"f{frame} CDD command {c} after status {Nibbles(status)} ({mcd.DriveState})");
             };
         }
+        var romCalls = new SortedDictionary<uint, int>();
+        mcd.UnknownRomCall = a => romCalls[a] = romCalls.GetValueOrDefault(a) + 1;
         Console.WriteLine($"bios {(mcd.Bios.Hle ? "built-in" : mcd.Bios.Id.ToString("X8"))}");
         for (frame = 0; frame < frames; frame++)
         {
@@ -107,9 +123,11 @@ static class ScdProbe
                 counts.Clear();
             }
         }
+        foreach (var (a, n) in romCalls) Console.WriteLine($"unknown boot ROM routine {a:X6} called {n} times");
         if (shot != null) CompatTest.Png.Save(md.FrameBuffer, shot, md.FrameWidth, md.FrameHeight);
         foreach (var t in trace) Console.WriteLine(t);
         if (pcDump != null) foreach (var t in pcDump) Console.WriteLine(t);
+        if (mDump != null) foreach (var t in mDump) Console.WriteLine(t);
         foreach (uint d in dumps)
         {
             Console.Write($"{d:X6}:");
@@ -125,6 +143,70 @@ static class ScdProbe
         }
         Console.WriteLine($"main D {string.Join(' ', md.Cpu.D.Select(x => x.ToString("X8")))}\nmain A {string.Join(' ', md.Cpu.A.Select(x => x.ToString("X8")))}");
         Console.WriteLine($"sub  D {string.Join(' ', mcd.Sub.D.Select(x => x.ToString("X8")))}\nsub  A {string.Join(' ', mcd.Sub.A.Select(x => x.ToString("X8")))}");
+        md.CloseDiscs();
+        return 0;
+    }
+
+    /// <summary>scdromcall &lt;disc&gt; &lt;bios dir&gt; &lt;addr&gt; [--frames n] [--a0..a6 / d0..d7 hex]: a black-box look at one of Sega's main-CPU
+    /// boot ROM routines that game IPs call: boots the original BIOS for n frames, then calls the routine (SR 2700h, a return
+    /// to a parking loop in work RAM) and prints what changed: VDP registers, VRAM / CRAM / VSRAM ranges, work RAM ranges, the
+    /// registers. No BIOS code is read.</summary>
+    public static int RomCall(string[] args)
+    {
+        if (args.Length < 4) { Console.WriteLine("usage: scdromcall <disc> <bios dir> <hex addr> [--frames n] [--a1 hex ...]"); return 2; }
+        McdBiosFile.SearchDirs.Clear();
+        McdBiosFile.SearchDirs.Add(args[2]); McdBiosFile.Mode = McdBiosMode.Original;
+        uint addr = Convert.ToUInt32(args[3], 16);
+        int frames = 300;
+        var md = new Md();
+        md.LoadDisc(CdImage.Open(args[1]), args[1]);
+        var regs = new List<(string, uint)>();
+        var pokes = new List<(int, byte[])>();
+        for (int i = 4; i < args.Length - 1; i++)
+        {
+            if (args[i] == "--frames") frames = int.Parse(args[++i]);
+            else if (args[i] == "--poke") { var p = args[++i].Split('='); pokes.Add((Convert.ToInt32(p[0], 16) & 0xFFFF, Convert.FromHexString(p[1]))); }
+            else if (args[i].Length == 4 && args[i][2] is 'a' or 'd') regs.Add((args[i][2..], Convert.ToUInt32(args[++i], 16)));
+        }
+        for (int f = 0; f < frames; f++) md.RunFrame();
+        var ram = md.Memory.First(m => m.Name == "ram");
+        byte[] Ram() { var r = new byte[0x10000]; for (int i = 0; i < r.Length; i++) r[i] = ram.Peek(i); return r; }
+        const uint park = 0xFFFC00;
+        ram.Poke((int)(park & 0xFFFF), 0x60); ram.Poke((int)(park & 0xFFFF) + 1, 0xFE); // bra *
+        foreach (var (at, bytes) in pokes) for (int i = 0; i < bytes.Length; i++) ram.Poke(at + i, bytes[i]);
+        var cpu = md.Cpu;
+        foreach (var (n, v) in regs) { int k = n[1] - '0'; if (n[0] == 'a') cpu.A[k] = v; else cpu.D[k] = v; }
+        cpu.A[7] = 0xFFFB00;
+        ram.Poke(0xFB00, 0); ram.Poke(0xFB01, 0xFF); ram.Poke(0xFB02, 0xFC); ram.Poke(0xFB03, 0x00);
+        var r0 = Ram(); var vram0 = (byte[])md.Vdp.Vram.Clone(); var cram0 = (ushort[])md.Vdp.Cram.Clone(); var vs0 = (ushort[])md.Vdp.Vsram.Clone();
+        var vr0 = (byte[])md.Vdp.Regs.Clone();
+        var d0 = (uint[])cpu.D.Clone(); var a0 = (uint[])cpu.A.Clone();
+        var io = new Queue<string>();
+        md.Mcd!.IoTrace = (a, v, w) => { if (a >= 0xA12000) { io.Enqueue($"{(w ? "W" : "R")} {a:X6}={v:X4} pc {cpu.PC:X6}"); if (io.Count > 30) io.Dequeue(); } };
+        cpu.SetSR(0x2700); cpu.PC = addr; cpu.Refill();
+        int ran = 0;
+        for (; ran < 600 && cpu.PC != park; ran++) md.RunFrame();
+        Console.WriteLine($"routine {addr:X6}: {(cpu.PC == park ? $"returned within {ran + 1} frames" : $"did not return, PC {cpu.PC:X6}")}, SR {cpu.SR:X4}");
+        Console.WriteLine($"  D {string.Join(' ', cpu.D.Select((x, i) => x == d0[i] ? "--------" : x.ToString("X8")))}");
+        Console.WriteLine($"  A {string.Join(' ', cpu.A.Select((x, i) => x == a0[i] ? "--------" : x.ToString("X8")))}");
+        for (int i = 0; i < 24; i++) if (md.Vdp.Regs[i] != vr0[i]) Console.WriteLine($"  VDP reg {i:X2}: {vr0[i]:X2} -> {md.Vdp.Regs[i]:X2}");
+        static void Ranges(string what, int n, Func<int, bool> diff, Func<int, string> val)
+        {
+            for (int i = 0; i < n;)
+            {
+                if (!diff(i)) { i++; continue; }
+                int j = i;
+                while (j < n && (diff(j) || j + 1 < n && diff(j + 1))) j++;
+                Console.WriteLine($"  {what} {i:X4}-{j - 1:X4} changed: {string.Join(' ', Enumerable.Range(i, Math.Min(j - i, 24)).Select(val))}{(j - i > 24 ? " ..." : "")}");
+                i = j;
+            }
+        }
+        foreach (var l in io) Console.WriteLine("  io " + l);
+        var r1 = Ram();
+        Ranges("RAM FF", 0x10000, i => r1[i] != r0[i] && (i < 0xFB00 || i > 0xFC01), i => r1[i].ToString("X2"));
+        Ranges("VRAM", 0x10000, i => md.Vdp.Vram[i] != vram0[i], i => md.Vdp.Vram[i].ToString("X2"));
+        Ranges("CRAM", 64, i => md.Vdp.Cram[i] != cram0[i], i => md.Vdp.Cram[i].ToString("X3"));
+        Ranges("VSRAM", 40, i => md.Vdp.Vsram[i] != vs0[i], i => md.Vdp.Vsram[i].ToString("X3"));
         md.CloseDiscs();
         return 0;
     }
