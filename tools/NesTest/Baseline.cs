@@ -424,6 +424,7 @@ static class Baseline
     {
         var m = MsxTest.Boot(path);
         var h = new Dictionary<int, string>();
+        var lc = LayerCheck.For(m);
         int n = frames.Max();
         var buf = new float[16384];
         for (int f = 1; f <= n; f++)
@@ -432,7 +433,9 @@ static class Baseline
             byte b = DiffTest.DefaultInput(f - 1);
             input[0] = b; input[1] = b;
             m.ApplyInput(input);
+            lc?.Before();
             m.RunFrame();
+            lc?.After();
             while (m.ReadSamples(buf) > 0) { }
             if (!frames.Contains(f)) continue;
             uint r = DiffTest.FnvBasis;
@@ -441,7 +444,7 @@ static class Baseline
             for (int i = 0; i < m.FrameWidth * m.FrameHeight; i++) scr = (scr ^ m.FrameBuffer[i]) * DiffTest.FnvPrime;
             h[f] = $"{r:x8}:{scr:x8}";
         }
-        return new(m.Model == MsxCore.MsxModel.Msx2 ? "MSX2" : "MSX", -1, m.ContentCrc, h, null);
+        return new(m.Model == MsxCore.MsxModel.Msx2 ? "MSX2" : "MSX", -1, m.ContentCrc, h, null) { Flags = lc?.FlagText() };
     }
 
     /// <summary>Atari 400/800/XL/XE on the 800XL with BeamRacer's OS (CompatTest.BootA8), <see cref="DiffTest.DefaultInput"/> on
@@ -450,6 +453,7 @@ static class Baseline
     {
         var m = CompatTest.BootA8(path);
         var h = new Dictionary<int, string>();
+        var lc = LayerCheck.For(m);
         int n = frames.Max();
         var buf = new float[16384];
         for (int f = 1; f <= n; f++)
@@ -458,7 +462,9 @@ static class Baseline
             byte b = DiffTest.DefaultInput(f - 1);
             input[0] = b; input[1] = b;
             m.ApplyInput(input);
+            lc?.Before();
             ((IConsoleCore)m).RunFrame();
+            lc?.After();
             while (m.ReadSamples(buf) > 0) { }
             if (!frames.Contains(f)) continue;
             uint r = DiffTest.FnvBasis;
@@ -467,7 +473,7 @@ static class Baseline
             for (int i = 0; i < m.FrameWidth * m.FrameHeight; i++) scr = (scr ^ m.FrameBuffer[i]) * DiffTest.FnvPrime;
             h[f] = $"{r:x8}:{scr:x8}";
         }
-        return new("A8", -1, m.ContentCrc, h, null);
+        return new("A8", -1, m.ContentCrc, h, null) { Flags = lc?.FlagText() };
     }
 
     static int Record(string file, string? list, string? set, int[] frames, Roots roots, int jobs)

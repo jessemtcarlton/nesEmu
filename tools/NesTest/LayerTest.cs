@@ -62,7 +62,7 @@ static class LayerTest
         foreach (var dir in new[] { "NEC - PC Engine SuperGrafx", "NEC - PC Engine - TurboGrafx-16", "Nintendo - Nintendo Entertainment System (Headered)",
             "Sega - Mega Drive - Genesis", "Sega - Master System - Mark III", "Nintendo - Game Boy", "Nintendo - Game Boy Color",
             "Nintendo - Super Nintendo Entertainment System", "Nintendo - Game Boy Advance", "Nintendo - Virtual Boy", "Atari - 7800", "Atari - 5200",
-            "Atari - Lynx (LYX)", "Sega - 32X", "Microsoft - MSX", "Microsoft - MSX2", "Commodore - 64", "Commodore - VIC-20" })
+            "Atari - Lynx (LYX)", "Sega - 32X", "Microsoft - MSX", "Microsoft - MSX2", "Commodore - 64", "Commodore - VIC-20", "Atari - 8-bit Family" })
         {
             // sets kept as one zip on the ROM-set root (Commodore, MSX) are looked for unpacked under NES_EXTRA_SETS
             string d = Path.Combine(roms, dir);

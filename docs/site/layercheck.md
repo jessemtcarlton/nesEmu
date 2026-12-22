@@ -32,13 +32,13 @@ the apps run as fast as before (measured below). When it is on, each core counts
 | Game Boy Advance | BG0-BG3, OBJ | OBJ that should be in front by priority but is not, inside an OBJ-visible window |
 | Virtual Boy | Worlds (normal, H-bias, affine), objects | None (worlds are painted back to front) |
 | Atari 7800 | MARIA objects (direct, characters) | None (painter's order) |
-| Atari 5200 | Playfield, players, missiles | None |
+| Atari 5200, Atari 400/800/XL/XE (GTIA) | Playfield, players, missiles | Players set in front of the whole playfield (PRIOR bit 0) that show playfield |
 | Lynx | Suzy sprites: the background (types 0 and 1, painted first), other sprites, XOR sprites | None (painter's order) |
 | Commodore 64 | Graphics, sprites, sprites (behind graphics) | The VIC-II priority quirk |
 | VIC-20 | Characters | None |
 | MSX2 (V9938) | BG, sprites | None (sprites are always in front); MSX1 (TMS9918A) logs its modes only |
 
-The Atari 2600 (TIA) and the cores without layers (Game & Watch, Pokemon Mini) have no report.
+The Atari 2600 (TIA), the FM Towns and the cores without layers (Game & Watch, Pokemon Mini) have no report; Sega CD games use the Mega Drive VDP's.
 
 ## What the sweeps flag
 

@@ -3,7 +3,7 @@ using NesCore.Systems;
 
 /// <summary>Loads any game the layer check covers into its core as the apps run it (no BIOS where the core has a built-in one),
 /// for <see cref="LayerTest"/>: NES, Game Boy / Color, Sega 8-bit, Mega Drive / 32X, PC Engine / SuperGrafx, Super NES, GBA,
-/// Virtual Boy, VIC-20 / C64 and the registry's platforms (the Atari consoles).</summary>
+/// Virtual Boy, VIC-20 / C64, MSX, the Atari 400/800/XL/XE and the registry's platforms (the Atari consoles).</summary>
 static class LayerRig
 {
     /// <summary>The loaded core, or null when the file is not a game for a covered system.</summary>
@@ -48,6 +48,7 @@ static class LayerRig
         if (RomFiles.IsPcEngineFamily(sys)) return PceTest.Boot(path);
         if (RomFiles.IsCommodore(sys)) return CbmTest.Boot(path);
         if (RomFiles.IsMsx(sys)) return MsxTest.Boot(path);
+        if (sys == ConsoleSystem.Atari8Bit) return CompatTest.BootA8(path);
         if (Platforms.Find(sys) is { Platform: not null } entry)
         {
             var core = new PluginConsoleCore(entry) { SampleRate = 48000 };

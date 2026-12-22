@@ -8,29 +8,131 @@
     {
       "title": "3-D Tic-Tac-Toe (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 3599421,
+            "big": 898,
+            "hidden": 0
+          }
+        },
+        "pictured": 898,
+        "bare": 899,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 4 (playfield over players)"
+        ]
+      }
     },
     {
       "title": "A.E. (USA) (Side A)",
       "status": "fails",
       "check": "jam",
-      "reason": "CPU jammed at frame 87 PC=$0707"
+      "reason": "CPU jammed at frame 87 PC=$0707",
+      "layers": {
+        "sampled": 22,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 626400,
+            "big": 21,
+            "hidden": 0
+          }
+        },
+        "pictured": 21,
+        "bare": 22,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)"
+        ]
+      }
     },
     {
       "title": "Acey-Deucey (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 22272823,
+            "big": 873,
+            "hidden": 0
+          }
+        },
+        "pictured": 873,
+        "bare": 899,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)"
+        ]
+      }
     },
     {
       "title": "Air Rescue I (USA)",
       "status": "fails",
       "check": "jam",
-      "reason": "CPU jammed at frame 1093 PC=$0056"
+      "reason": "CPU jammed at frame 1093 PC=$0056",
+      "layers": {
+        "sampled": 274,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 8386560,
+            "big": 273,
+            "hidden": 0
+          }
+        },
+        "pictured": 273,
+        "bare": 274,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)"
+        ]
+      }
     },
     {
       "title": "Centipede (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 748,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 4541628,
+            "big": 747,
+            "hidden": 0
+          },
+          "players": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 10394,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 747,
+        "bare": 748,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player"
+        ]
+      }
     }
   ]
 }

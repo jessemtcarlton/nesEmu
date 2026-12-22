@@ -2,7 +2,7 @@ using NesCore.Systems;
 
 namespace AtariCore;
 
-// The layer report (ILayerStats on the 5200): per colour clock of the picture, whether the playfield, a player or a missile is
+// The layer report (ILayerStats on the 5200 and the 400/800/XL/XE): per colour clock of the picture, whether the playfield, a player or a missile is
 // there and which the priority logic shows; per line the PRIOR settings in use. A player pixel with PRIOR bit 0 set (players
 // over the whole playfield) that the picture shows as playfield is a hole.
 public sealed partial class Gtia
