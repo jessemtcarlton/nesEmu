@@ -7,7 +7,7 @@ The site has two kinds of pages.
 | Kind | Pages | How they change |
 |---|---|---|
 | Generated | `index.md`, `compat/*.md`, `known-issues.md`, `improvements.md` | Never edited by hand. `NesTest docsite` writes them from the data files. |
-| Hand-written | `how-we-build-cores.md`, `app.md`, `sdk.md`, `cores/*.md`, `manual/*`, `tools/*`, `lua/*`, this page | Edited like any document, checked against the code |
+| Hand-written | `how-we-build-cores.md`, `errata.md`, `app.md`, `sdk.md`, `cores/*.md`, `manual/*`, `tools/*`, `lua/*`, this page | Edited like any document, checked against the code |
 
 The data files are in `docs/site/data`:
 

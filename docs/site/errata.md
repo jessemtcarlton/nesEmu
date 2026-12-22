@@ -1,0 +1,63 @@
+# Errata in the public hardware documentation
+
+BeamRacer's cores are built from public documentation only (see [how we build cores](how-we-build-cores.md)). Where games
+or test programs show that a widely used document is wrong, or leaves out something games depend on, the finding is recorded
+here with its evidence and a proposed correction, worded so it could be offered to the document's maintainers.
+
+Nothing here has been sent anywhere: each entry's **Status** says whether a correction was offered, to whom, and when.
+
+Each entry gives:
+
+- **Document**: the document and the passage.
+- **Says**: what the document states (or leaves open).
+- **Shown**: what games or test programs need, and how it was seen (never by reading another emulator's code).
+- **Evidence**: the games and the BeamRacer commands that show it, so anyone can repeat it.
+- **Proposed correction**: replacement wording for the document.
+- **In BeamRacer**: the code that follows the correction.
+- **Confidence**: `confirmed` (several games, or a test program, agree), `likely` (one game, no contradiction), or
+  `open` (games disagree or the evidence is thin).
+- **Status**: `drafted`, `offered` (where and when), `accepted` or `declined`.
+
+---
+
+## SuperGrafx: VPC priority settings 01b and 10b are swapped
+
+- **Document**: sgxtech.txt (Charles MacDonald, "SuperGrafx technical documentation"), the HuC6202 VPC's priority field.
+- **Says**: "For 01b, VDC #1 sprites are shown behind the VDC #2 background. [...] For 10b, VDC #2 sprites are shown in
+  front of the VDC #1 background and behind VDC #1 sprites."
+- **Shown**: the two descriptions belong to the other values. 01b puts VDC #2's sprites in front of VDC #1's background and
+  behind VDC #1's sprites; 10b puts VDC #1's sprites behind VDC #2's background.
+- **Evidence**:
+  - 1941 Counter Attack writes 77h to both priority registers ($0008 and $0009) and keeps them for the whole game, with the
+    windows off. VDC #1 draws the player's plane, the score and the status bar (as sprites) with the clouds; VDC #2 draws
+    the sea, the islands and the enemy planes. With the documented order the plane, score and status bar vanish behind
+    the sea, leaving sprite-shaped holes; with the swap the game looks as it does on the console, enemies over clouds.
+  - Daimakaimura's time and score display and Madou King Granzort's hero are hidden with the documented order and shown
+    with the swap.
+  - Others had already suspected the swap (nesdev forum, "SuperGrafx VPC emulation", 2017).
+  - Repeat: `NesTest pcetest --film "<game>.sgx" --every 300 --frames 3600 --shots <dir>`; the SuperGrafx stored results are
+    `tools/NesTest/baselines/sgx-set.json`.
+- **Proposed correction**: "For 01b, VDC #2 sprites are shown in front of the VDC #1 background and behind VDC #1 sprites.
+  [...] For 10b, VDC #1 sprites are shown behind the VDC #2 background. However, the VDC #1 background has missing
+  sprite-shaped areas where its sprites are, even though they are hidden behind both background layers." (The two
+  paragraphs exchanged, nothing else changed.)
+- **In BeamRacer**: `src/PceCore/Pce.Video.cs` (`MixVpc`); clean-room note in `docs/cleanroom/PCENGINE.md`.
+- **Confidence**: likely. Three games agree and none contradicts, but no game using 10b has been identified yet, so 10b's
+  behaviour rests on the swap alone. The "missing sprite-shaped areas" detail of 10b is unverified.
+- **Status**: drafted (2026-12-22).
+
+---
+
+## PC Engine: details the documents leave open
+
+These are gaps rather than errors; they are settled by what games need (details in `docs/cleanroom/PCENGINE.md`).
+
+- **HuC6280 CLI and PLP**: take effect for interrupts one instruction late, as on the 6502 family. Without it, interrupt
+  handlers that begin "push, CLI, read the VDC status" re-enter forever. Proposed addition to the HuC6280 instruction
+  descriptions: "As on the 6502, clearing I with CLI or PLP lets a pending interrupt in only after the next instruction."
+  Confidence: confirmed (several games). Status: drafted (2026-12-22).
+- **HuC6270 raster compare**: matches the display's lines and the first line after it (that one a moment after the vertical
+  blank interrupt), not further down the blank. Confidence: likely. Status: drafted (2026-12-22).
+- **384 KB HuCards**: answer as three 128 KB parts (first 256 KB at banks 00h-1Fh, last 128 KB at 20h-3Fh, 40h-4Fh and
+  60h-6Fh, middle 128 KB again at 50h-5Fh and 70h-7Fh). Confidence: open (one layout breaks Dungeon Explorer). Status: drafted
+  (2026-12-22).
