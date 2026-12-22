@@ -18,14 +18,14 @@
       "crc": "4d28a01f",
       "600": "82cd22cd:d50d7dc5",
       "1800": "a0b15d88:d50d7dc5",
-      "3000": "21095ca0:d50d7dc5"
+      "3000": "a381b952:d50d7dc5"
     },
     "set:cylums-sega-cd-rom-collection/Cylum's Sega CD ROM Collection (02-19-2021)/Fatal Fury Special.chd": {
       "system": "SCD",
       "crc": "0c505af0",
-      "600": "b7a49d9e:78ce9688",
-      "1800": "1d0d4b26:44069280",
-      "3000": "711877fc:44069280"
+      "600": "7a7da17c:78ce9688",
+      "1800": "9d2e451c:cc7994cc",
+      "3000": "24b27e32:cc7994cc"
     },
     "set:cylums-sega-cd-rom-collection/Cylum's Sega CD ROM Collection (02-19-2021)/Lunar - Eternal Blue.chd": {
       "system": "SCD",
@@ -39,7 +39,7 @@
       "crc": "b775ecf6",
       "600": "506545ee:b88eb294",
       "1800": "89dac724:b88eb294",
-      "3000": "506545ee:b88eb294"
+      "3000": "f75b161c:b88eb294"
     },
     "set:cylums-sega-cd-rom-collection/Cylum's Sega CD ROM Collection (02-19-2021)/Pitfall - The Mayan Adventure.chd": {
       "system": "SCD",
@@ -51,9 +51,9 @@
     "set:cylums-sega-cd-rom-collection/Cylum's Sega CD ROM Collection (02-19-2021)/Prize Fighter (Disc 2).chd": {
       "system": "SCD",
       "crc": "b0d7b350",
-      "600": "cd5dc9ae:44aa1dc5",
-      "1800": "27e4165c:44aa1dc5",
-      "3000": "65cd9f94:44aa1dc5"
+      "600": "df6cf3e3:44aa1dc5",
+      "1800": "49182555:44aa1dc5",
+      "3000": "d93e00e9:44aa1dc5"
     },
     "set:cylums-sega-cd-rom-collection/Cylum's Sega CD ROM Collection (02-19-2021)/Shining Force CD.chd": {
       "system": "SCD",

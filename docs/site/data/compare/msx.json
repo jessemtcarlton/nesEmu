@@ -2,7 +2,7 @@
   "set": "msx",
   "name": "MSX",
   "date": "2026-12-22",
-  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±300 frames",
+  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within \u00B1300 frames",
   "reference": "blueMSX git 75de53a",
   "sample": 20,
   "titles": [
@@ -20,15 +20,15 @@
       "note": "BeamRacer took the Start press into the game; blueMSX is still on the menu (presses land at different moments)"
     },
     {
-      "title": "B.C.'s Quest (Japan)",
+      "title": "B.C.\u0027s Quest (Japan)",
       "status": "diverges",
-      "ssim": 0.586,
+      "ssim": 0.5863,
       "videoOffset": -276,
       "videoDivergence": 276,
-      "ram": 0.9696,
+      "ram": 0.9699,
       "ramIdentical": 0,
       "ramDivergence": -1,
-      "audio": 0.4281
+      "audio": 0.4316
     },
     {
       "title": "Boogie Woogi Jungle (Japan)",
@@ -119,7 +119,7 @@
       "audio": 0.248
     },
     {
-      "title": "King & Balloon (Japan)",
+      "title": "King \u0026 Balloon (Japan)",
       "status": "diverges",
       "ssim": 0.8,
       "videoOffset": 286,
@@ -151,7 +151,7 @@
       "ramDivergence": -1,
       "audio": 0.119,
       "verdict": "boot",
-      "note": "fixed: LDIRVM now returns the registers the original BIOS returns, and the title is drawn as in blueMSX; the rest is blueMSX's slower BIOS start (offset 288)"
+      "note": "fixed: LDIRVM now returns the registers the original BIOS returns, and the title is drawn as in blueMSX; the rest is blueMSX\u0027s slower BIOS start (offset 288)"
     },
     {
       "title": "Nemesis 2 (Japan, Europe) (En) (Alt)",
@@ -176,7 +176,7 @@
       "audio": 0.7141
     },
     {
-      "title": "Queen's Golf (Japan)",
+      "title": "Queen\u0027s Golf (Japan)",
       "status": "close",
       "ssim": 0.9742,
       "videoOffset": 300,
@@ -232,7 +232,7 @@
     }
   ],
   "triage": [
-    "blueMSX starts through its machine's own BIOS, about 272 frames (its logo) before the cartridge runs, where BeamRacer's built-in BIOS starts the cartridge at once (blueMSX has no option to skip it); the offsets are searched within ±300 frames, and the scripted presses then land at different moments. blueMSX's joystick is now matched by its descriptor names (\"Joy Up\", \"1 / Coleco but.1\" as trigger 1) and its keys through the keyboard device. Pictures line up where no input matters; RAM 0.94-0.98.",
-    "Moai no Hibou was garbled in BeamRacer from the first frames: the built-in BIOS's LDIRVM did not return HL = the VRAM address (fixed; docs/site/errata.md)."
+    "blueMSX starts through its machine\u0027s own BIOS, about 272 frames (its logo) before the cartridge runs, where BeamRacer\u0027s built-in BIOS starts the cartridge at once (blueMSX has no option to skip it); the offsets are searched within \u00B1300 frames, and the scripted presses then land at different moments. blueMSX\u0027s joystick is now matched by its descriptor names (\u0022Joy Up\u0022, \u00221 / Coleco but.1\u0022 as trigger 1) and its keys through the keyboard device. Pictures line up where no input matters; RAM 0.94-0.98.",
+    "Moai no Hibou was garbled in BeamRacer from the first frames: the built-in BIOS\u0027s LDIRVM did not return HL = the VRAM address (fixed; docs/site/errata.md)."
   ]
 }

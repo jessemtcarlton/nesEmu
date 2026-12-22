@@ -2,7 +2,7 @@
   "set": "msx2",
   "name": "MSX2",
   "date": "2026-12-22",
-  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±300 frames",
+  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within \u00B1300 frames",
   "reference": "blueMSX git 75de53a",
   "sample": 20,
   "titles": [
@@ -228,6 +228,6 @@
     }
   ],
   "triage": [
-    "As for the MSX: blueMSX's BIOS start takes about 272 frames more and the presses land at different moments; its joystick is now matched by name. Not triaged further."
+    "As for the MSX: blueMSX\u0027s BIOS start takes about 272 frames more and the presses land at different moments; its joystick is now matched by name. Not triaged further."
   ]
 }
