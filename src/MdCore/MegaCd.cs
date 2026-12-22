@@ -115,6 +115,7 @@ public sealed partial class MegaCd : IM68kBus
         _subRunning = _subBusReq = false;
         _wp = 0; _prgBank = 0;
         _mode1M = false; _dmna = false; _ret = true; _pm = 0; _dmnaUntil = 0;
+        _bramPrepared = false;
         _flagsMain = _flagsSub = 0;
         Array.Clear(_cmd); Array.Clear(_status);
         _ledRed = _ledGreen = false;
@@ -226,7 +227,7 @@ public sealed partial class MegaCd : IM68kBus
         if (a < 0xE0000) return SubWordRam16(a);
         if (a >= 0xFF8000) return SubRegister(a & 0x1FE);
         if (a >= 0xFF0000) return SubPcm(a);
-        if (a >= 0xFE0000) return (ushort)(0xFF00 | _bram[(a >> 1) & 0x1FFF]);
+        if (a >= 0xFE0000) { if (!_bramPrepared) PrepareBram(); BramReadTrace?.Invoke(a); return (ushort)(0xFF00 | _bram[(a >> 1) & 0x1FFF]); }
         return 0;
     }
 
@@ -246,7 +247,7 @@ public sealed partial class MegaCd : IM68kBus
             return (a & 1) == 0 ? (byte)(w >> 8) : (byte)w;
         }
         if (a >= 0xFF0000) return (a & 1) == 0 ? (byte)0 : (byte)SubPcm(a);
-        if (a >= 0xFE0000) return (a & 1) == 0 ? (byte)0xFF : _bram[(a >> 1) & 0x1FFF];
+        if (a >= 0xFE0000) { if (!_bramPrepared) PrepareBram(); BramReadTrace?.Invoke(a); return (a & 1) == 0 ? (byte)0xFF : _bram[(a >> 1) & 0x1FFF]; }
         return 0;
     }
 
@@ -257,7 +258,7 @@ public sealed partial class MegaCd : IM68kBus
         if (a < 0xE0000) { SubWriteWordRam(a & ~1u, v, 3); return; }
         if (a >= 0xFF8000) { WriteSubRegister(a & 0x1FE, v, 3); return; }
         if (a >= 0xFF0000) { WriteSubPcm(a | 1, (byte)v); return; }
-        if (a >= 0xFE0000) _bram[(a >> 1) & 0x1FFF] = (byte)v;
+        if (a >= 0xFE0000) { _bram[(a >> 1) & 0x1FFF] = (byte)v; BramWriteTrace?.Invoke(a, (byte)v); }
     }
 
     public void Write8(uint a, byte v)
@@ -272,7 +273,7 @@ public sealed partial class MegaCd : IM68kBus
         }
         if (a >= 0xFF8000) { WriteSubRegister(a & 0x1FE, (ushort)(v << 8 | v), (a & 1) == 0 ? 2 : 1); return; }
         if (a >= 0xFF0000) { if ((a & 1) != 0) WriteSubPcm(a, v); return; }
-        if (a >= 0xFE0000 && (a & 1) != 0) _bram[(a >> 1) & 0x1FFF] = v;
+        if (a >= 0xFE0000 && (a & 1) != 0) { _bram[(a >> 1) & 0x1FFF] = v; BramWriteTrace?.Invoke(a, v); }
     }
 
     ushort SubPcm(uint a)
@@ -716,6 +717,11 @@ public sealed partial class MegaCd : IM68kBus
     public byte[] WordRam => _wram;
     /// <summary>The internal backup RAM (8 KB).</summary>
     public byte[] BackupRam => _bram;
+
+    /// <summary>Debug hook: every sub-CPU write to the internal backup RAM (address, value).</summary>
+    [NonState] public Action<uint, byte>? BramWriteTrace;
+    /// <summary>Debug hook: every sub-CPU read of the internal backup RAM (address).</summary>
+    [NonState] public Action<uint>? BramReadTrace;
 
     internal bool IsConsistent() =>
         _prg.Length == 0x80000 && _wram.Length == 0x40000 && _bram.Length == 0x2000 && _cmd.Length == 8 && _status.Length == 8

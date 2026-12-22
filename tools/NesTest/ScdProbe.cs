@@ -3,11 +3,12 @@ using NesCore.Media;
 
 /// <summary>
 /// scdprobe &lt;disc&gt; [--bios builtin|dir] [--frames n] [--trace from-frame] [--dump addr] [--mdump addr] [--skip addr] [--cdd]
-/// [--pcs addr [n]] [--ring n] [--press frame:buttons] [--shot png]: runs a Sega CD disc and prints, once a second, both CPUs'
+/// [--pcs addr [n]] [--ring n] [--press frame:buttons] [--shot png] [--bram out] [--bramin file]: runs a Sega CD disc and prints, once a second, both CPUs'
 /// PCs, the drive's state and position, and the shared registers each side touched (counts); with --trace the register
 /// accesses from that frame on (the last 1500, less the --skip addresses), --dump 64 bytes of the sub CPU's program RAM at an
 /// address, --cdd every change of the CDD command with the status the BIOS saw, --pcs the sub CPU's last PCs (--ring of them)
-/// before it reaches an address the n-th time, --press pad 1 buttons (hex) for 6 frames, --shot the last picture. A tool for
+/// before it reaches an address the n-th time, --press pad 1 buttons (hex) for 6 frames, --shot the last picture, --bram the
+/// internal backup RAM at the end (8 KB), --bramin backup RAM to start with. A tool for
 /// finding where a disc stops.
 /// </summary>
 static class ScdProbe
@@ -29,8 +30,9 @@ static class ScdProbe
         string? shot = null;
         var presses = new List<(int Frame, ushort Buttons)>();
         int pcHit = 1, pcRing = 400;
-        bool cddLog = false;
+        bool cddLog = false, calls = false;
         uint mainStop = uint.MaxValue;
+        string? bramOut = null, bramIn = null;
         for (int i = 2; i < args.Length; i++)
         {
             switch (args[i])
@@ -42,8 +44,11 @@ static class ScdProbe
                 case "--mdump": mdumps.Add(Convert.ToUInt32(args[++i], 16)); break;
                 case "--skip": skip.Add(Convert.ToUInt32(args[++i], 16)); break;
                 case "--shot": shot = args[++i]; break;
+                case "--bram": bramOut = args[++i]; break;
+                case "--bramin": bramIn = args[++i]; break;
                 case "--press": { var p = args[++i].Split(':'); presses.Add((int.Parse(p[0]), Convert.ToUInt16(p[1], 16))); break; }
                 case "--cdd": cddLog = true; break;
+                case "--calls": calls = true; break;
                 case "--mpcs": mainStop = Convert.ToUInt32(args[++i], 16); break;
                 case "--ring": pcRing = int.Parse(args[++i]); break;
                 case "--pcs": pcStop = Convert.ToUInt32(args[++i], 16); if (i + 1 < args.Length && int.TryParse(args[i + 1], out int h)) { pcHit = h; i++; } break;
@@ -55,6 +60,7 @@ static class ScdProbe
         var md = new Md();
         md.LoadDisc(CdImage.Open(args[1]), args[1]);
         var mcd = md.Mcd!;
+        if (bramIn != null) File.ReadAllBytes(bramIn).AsSpan(0, mcd.BackupRam.Length).CopyTo(mcd.BackupRam);
         var counts = new SortedDictionary<string, int>();
         var trace = new Queue<string>();
         int frame = 0;
@@ -83,6 +89,27 @@ static class ScdProbe
                 if (pc == pcStop && --pcHit == 0) pcDump = [.. pcs];
             };
         }
+        // --calls: every sub-CPU call of the BIOS manual's entry points _BURAM (5F16h), _CDBOOT (5F1Ch), _CDBIOS (5F22h) with
+        // d0-d1 / a0-a1, and _BURAM's results when it returns (d0, d1, carry) with the backup RAM it read
+        uint buramReturn = uint.MaxValue;
+        var bramReads = new SortedSet<uint>();
+        if (calls && pcStop == uint.MaxValue)
+        {
+            mcd.BramReadTrace = a => { if (buramReturn != uint.MaxValue) bramReads.Add(a); };
+            mcd.SubStepTrace = pc =>
+            {
+                var s = mcd.Sub;
+                if (pc == buramReturn)
+                {
+                    Console.WriteLine($"f{frame}   returns d0 {s.D[0]:X8} d1 {s.D[1]:X8} carry {s.SR & 1}; read {string.Join(' ', bramReads.Select(x => x.ToString("X6")).Take(40))}");
+                    buramReturn = uint.MaxValue;
+                    bramReads.Clear();
+                }
+                if (pc is not (0x5F16 or 0x5F1C or 0x5F22)) return;
+                if (pc == 0x5F16) buramReturn = (uint)(mcd.Read16(s.A[7]) << 16 | mcd.Read16(s.A[7] + 2));
+                Console.WriteLine($"f{frame} {(pc == 0x5F16 ? "_BURAM" : pc == 0x5F22 ? "_CDBIOS" : "_CDBOOT")} d0 {s.D[0]:X4} d1 {s.D[1]:X8} a0 {s.A[0]:X6} a1 {s.A[1]:X6}");
+            };
+        }
         // --mpcs addr: the main CPU's last PCs before it reaches addr (FFFFFFFF... none; 1 = when it first leaves supervisor mode)
         var mpcs = new Queue<string>();
         string[]? mDump = null;
@@ -107,6 +134,8 @@ static class ScdProbe
                 Console.WriteLine($"f{frame} CDD command {c} after status {Nibbles(status)} ({mcd.DriveState})");
             };
         }
+        int bramWrites = 0;
+        mcd.BramWriteTrace = (a, v) => { if (bramWrites++ < 40) Console.WriteLine($"f{frame} backup RAM {a:X6}={v:X2} sub {mcd.Sub.PC:X6}"); };
         var romCalls = new SortedDictionary<uint, int>();
         mcd.UnknownRomCall = a => romCalls[a] = romCalls.GetValueOrDefault(a) + 1;
         Console.WriteLine($"bios {(mcd.Bios.Hle ? "built-in" : mcd.Bios.Id.ToString("X8"))}");
@@ -124,7 +153,9 @@ static class ScdProbe
             }
         }
         foreach (var (a, n) in romCalls) Console.WriteLine($"unknown boot ROM routine {a:X6} called {n} times");
+        if (bramWrites > 0) Console.WriteLine($"{bramWrites} backup RAM writes");
         if (shot != null) CompatTest.Png.Save(md.FrameBuffer, shot, md.FrameWidth, md.FrameHeight);
+        if (bramOut != null) File.WriteAllBytes(bramOut, mcd.BackupRam);
         foreach (var t in trace) Console.WriteLine(t);
         if (pcDump != null) foreach (var t in pcDump) Console.WriteLine(t);
         if (mDump != null) foreach (var t in mDump) Console.WriteLine(t);

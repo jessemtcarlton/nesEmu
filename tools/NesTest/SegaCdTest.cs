@@ -213,6 +213,7 @@ static class SegaCdTest
 
             failed += IsoBoot(dir, verbose);
             failed += Units(verbose);
+            failed += OriginalBiosBackupRam(dir, verbose);
         }
         finally
         {
@@ -222,6 +223,43 @@ static class SegaCdTest
         return failed == 0 ? 0 : 1;
     }
 
+
+    /// <summary>With a boot ROM other than the built-in one, a blank backup RAM shows Sega's empty layout to the sub CPU's first
+    /// read (what Sega's BIOS writes when it formats); RAM holding anything is left alone. The ROM here is a synthetic stand-in
+    /// (a loop), not Sega's.</summary>
+    static int OriginalBiosBackupRam(string dir, bool verbose)
+    {
+        int failed = 0;
+        void Check(bool ok, string what)
+        {
+            if (!ok) failed++;
+            if (!ok || verbose) Console.WriteLine($"  {(ok ? "ok  " : "FAIL")} {what}");
+        }
+        var rom = new byte[McdBios.Size];
+        rom[0] = 0x00; rom[1] = 0xFF; rom[2] = 0xFF; rom[3] = 0x00; // SP
+        rom[7] = 0x08;                                             // PC 8: bra *
+        rom[8] = 0x60; rom[9] = 0xFE;
+        var bios = McdBios.FromFile(rom);
+        foreach (bool blank in new[] { true, false })
+        {
+            using var disc = CdImage.Open(Path.Combine(dir, "BRTEST.iso"));
+            var md = new Md { DiscardOutput = true, McdBiosOverride = bios };
+            md.LoadDisc(disc, "BRTEST.iso");
+            var cd = md.Mcd!;
+            if (!blank) cd.BackupRam[5] = 0x42;
+            md.RunFrame();
+            var tail = new byte[16];
+            for (int i = 0; i < 16; i++) tail[i] = cd.Read8((uint)(0xFE3FE1 + i * 2));
+            string s = System.Text.Encoding.ASCII.GetString(tail);
+            if (blank)
+                Check(s == "RAM_CARTRIDGE___" && cd.BackupRam[0x1FE0] == (byte)'S' && cd.BackupRam[0x1FD1] == 0x7D && cd.BackupRam[0] == 0,
+                    $"an original BIOS finds a blank backup RAM in Sega's empty layout ({s.Replace('\0', '.')})");
+            else
+                Check(tail.All(b => b == 0) && cd.BackupRam[5] == 0x42, "backup RAM holding data is left as it is");
+            md.CloseDiscs();
+        }
+        return failed;
+    }
     /// <summary>The .iso of the same data track boots the same way.</summary>
     static int IsoBoot(string dir, bool verbose)
     {

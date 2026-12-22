@@ -116,13 +116,41 @@ Mega-CD BIOS manual (DRVINIT, CDBSTAT's cdd_status layout).
   3); in status 0 or 9 it sends "no operation"; in status B (no disc) it sends stop.
 - The X'Eye manual lists "Reading TOC -> PLAY" among play's transitions: play asked for during the table-of-contents read
   starts when the read ends (BeamRacer had dropped it).
-- **Open**: with these answers the BIOS reaches its CD player menu but does not offer the disc as a game: it never asks for a
-  track's start (report 5) of a real track, never sends READ and never enables the decoder's interrupt (its mask stays
-  16h: levels 1, 2 and 4), so no disc boots from Sega's BIOS yet. Tried without effect: digits in report 4's nibbles 6-8
-  (a drive version), the flag nibble of reports 0 and 3, report 2's nibbles 4-6, a drive that pauses or plays after its own
-  table-of-contents read, answers to reports 3-5 during status 9. Neither the Hardware Manual nor the X'Eye manual gives the
-  report packets' nibble layout or what the drive reports during a table-of-contents read, which is where the answer
-  probably lies (unverified).
+- With only these answers the BIOS reached its CD player menu ("Press RESET to open the CD tray") but never offered the
+  disc as a game. What it waited for was found by watching the same BIOS boot the same disc on the reference core of
+  [LIBRETRO-REFERENCE.md](LIBRETRO-REFERENCE.md) (`NesTest scdref`): the reference core's libretro memory map exposes the
+  sub CPU's program RAM, where Sega's BIOS keeps the last command nibbles it sent (5864h-586Dh, one nibble a byte), the last
+  status it received (586Eh-5877h) and the table of contents it built (from 587Ah). Read once a frame, as data, both runs
+  side by side; no BIOS code and no reference source was read. What the reference's drive answered (Sonic CD, US BIOS 1.10):
+  - after the periphery reset and after **every stop command**: stop reported once (report code F, `0F00000000`), then
+    status 9 with report code F and every other nibble zero (`9F00000007`, not ready) for about 10 frames, then **status 9
+    with the reports answered** (`9401350009` first / last track, `935653010F` lead-out, `9500028016` track 1 at 00:02:00).
+    The BIOS asks for reports 4, 3 and 5 (track 1), stops the drive once, asks again, then seeks. BeamRacer's drive had
+    stopped in status 0 after its table-of-contents read: the BIOS asked for reports 4 and 3, then sent only "no operation".
+  - **seeking** reports 2 with report code F (`2F0000000E`); the BIOS's first seek is to 00:01:70, five frames before track 1
+    (`4000017003`), the drive pauses there (`400001704F`: absolute time, data flag 4), the BIOS plays from 00:01:73 to read
+    the disc's header and pauses again; then it asks for every track's start (report 5, track number in nibbles 4-5).
+  - report 5: the start time in nibbles 2-7 with the data flag 8 added to the frames' tens digit (nibble 6), the track's
+    last digit in nibble 8 - what BeamRacer already sent.
+  BeamRacer's drive now does the same (`CddState.TocReady`, the re-read of 13 ticks an assumption), a seek may aim into the
+  lead-in, and with it Sega's BIOS shows "Press the START BUTTON" and boots the disc as on the reference. `segacdtest`
+  checks each step with the test disc. The reference is an emulator, not a console: what it showed is what Sega's BIOS
+  accepts, not necessarily all a real drive does (unverified on hardware).
+
+## Backup RAM under Sega's BIOS (black box, 2026-12-22)
+
+Sega's US BIOS 1.10 was run in BeamRacer on a blank (all zero) internal backup RAM, and its own control panel (the CD player
+panel, OPTION, FORMAT, YES) formatted it. Watched: the sub CPU's writes to and reads of FE0000h-FE3FFFh and the _BURAM calls
+(function in d0, results in d0 / d1 / carry); no BIOS code read.
+
+- BRMINIT (function 0) writes 5Ah, A5h and 00h to FE0001h, reads FE0001h and the last 16 bytes (FE3FE1h-FE3FFFh, odd), and
+  on a blank RAM returns carry set, d0 = 2, d1 = 1 (the BIOS manual's "not formatted").
+- BRMFORMAT (function 6) writes only the last 64 bytes: eleven `_` and 00 00 00 00 40, then 00 7D four times and eight
+  zeros, then `SEGA_CD_ROM`, 00 01 00 00 00, then `RAM_CARTRIDGE___`. BRMSTAT then reports 7Dh (125) free blocks.
+- So with an original BIOS a blank backup RAM is given that empty layout before the sub CPU's first read (`MegaCd.PrepareBram`),
+  as a console's RAM is formatted once; otherwise Sonic CD, Shining Force CD and others stop on "backup RAM not
+  initialized" and some games cannot reach the control panel. RAM holding anything is never touched. Lunar: The Silver
+  Star's own "format it?" prompt never called BRMFORMAT in these runs (open).
 
 ## Learned from commercial discs
 

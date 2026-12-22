@@ -59,6 +59,35 @@ public sealed partial class MegaCd
         BramSignature.CopyTo(_bram, (BramBlocks - 1) * BramBlock);
     }
 
+    // ---------------------------------------------------------------- Sega's layout (an original BIOS)
+
+    /// <summary>The last 64 bytes of an empty internal backup RAM in Sega's layout, as Sega's BIOS (US 1.10) wrote them when its own
+    /// control panel formatted the RAM (OPTION, FORMAT, YES; run as a black box, docs/cleanroom/SEGACD.md): a format writes
+    /// nothing else. Its BRMINIT reads the last 16 bytes ("RAM_CARTRIDGE___") to tell a formatted RAM.</summary>
+    static readonly byte[] SegaBramEmpty =
+    [
+        0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x00, 0x00, 0x00, 0x00, 0x40,
+        0x00, 0x7D, 0x00, 0x7D, 0x00, 0x7D, 0x00, 0x7D, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        .. "SEGA_CD_ROM"u8, 0x00, 0x01, 0x00, 0x00, 0x00,
+        .. "RAM_CARTRIDGE___"u8,
+    ];
+
+    /// <summary>Whether the sub CPU has looked at the backup RAM since power-on (<see cref="PrepareBram"/> done).</summary>
+    bool _bramPrepared;
+
+    /// <summary>The internal backup RAM holds nothing (all zero): a new save.</summary>
+    bool BramBlank() => !_bram.AsSpan().ContainsAnyExcept((byte)0);
+
+    /// <summary>With an original BIOS, a blank backup RAM gets Sega's empty layout when the sub CPU first reads it, as a console's
+    /// RAM is formatted once (games otherwise stop on "backup RAM not formatted" and some cannot reach the BIOS's control
+    /// panel). RAM holding anything is left as it is. Done at the first read, not at power-on, so a save loaded after power-on
+    /// is seen first.</summary>
+    void PrepareBram()
+    {
+        _bramPrepared = true;
+        if (!_bios.Hle && BramBlank()) SegaBramEmpty.CopyTo(_bram, _bram.Length - SegaBramEmpty.Length);
+    }
+
     int EntryAt(int i) => BramDirFirst * BramBlock + i * 16;
     bool EntryUsed(int i) => _bram[EntryAt(i)] != 0;
     int EntryStart(int i) => _bram[EntryAt(i) + 12] << 8 | _bram[EntryAt(i) + 13];
