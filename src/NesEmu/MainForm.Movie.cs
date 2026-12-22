@@ -119,6 +119,8 @@ public sealed partial class MainForm
             var li = ms.LastInput;
             t = ms.Describe() + "   P1 " + MovieSession.Buttons(li.Pad1) + "  P2 " + MovieSession.Buttons(li.Pad2);
         }
+        string fb = KeyboardModeHint(), tape = Host.IsLoaded ? Host.TapeStatus() : ""; // MainForm.FamilyBasic.cs
+        foreach (var extra in new[] { tape, fb }) if (extra.Length > 0) t = t.Length > 0 ? t + " | " + extra : extra;
         if (_infoLabel.Text != t) _infoLabel.Text = t;
     }
 

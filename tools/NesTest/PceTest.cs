@@ -16,6 +16,7 @@ using PceCore;
 /// pcetest --film &lt;game&gt; [--every N] [--frames N] [--shots dir] [--until-pc XXXX]: pictures of a game every N frames, the ROM
 ///   banks it mapped and where its CPU is at the end (or the instructions before PC first reaches XXXX), for a game that stops.
 /// pcetest --sheet &lt;dir&gt; &lt;out prefix&gt;: contact sheets of a folder of compat --shots PNGs.
+/// pcetest --write-testcard &lt;file.pce&gt;: writes BeamRacer's own test card (free to share) for checks in the apps.
 /// </summary>
 static class PceTest
 {
@@ -36,6 +37,7 @@ static class PceTest
                 case "--max": max = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
                 case "--verbose": verbose = true; break;
                 case "--sheet": return Sheet(a[i + 1], a[i + 2]); // contact sheets of a folder of shots: <dir> <out prefix>
+                case "--write-testcard": File.WriteAllBytes(a[i + 1], PceCore.PceTestCard.Build()); return 0; // BeamRacer's own card, for app checks
                 case "--film": film = a[++i]; break; // a game: a picture every --every frames up to --frames into --shots
                 case "--until-pc": untilPc = Convert.ToInt32(a[++i], 16); break; // film: the instructions before PC first gets there
                 case "--every": every = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;

@@ -1,0 +1,146 @@
+# Settings
+
+[Manual contents](index.md)
+
+Most settings are menu items that take effect at once and are saved at once (desktop: `settings.json` in the data folder,
+see [Installing](installing.md#what-is-in-the-data-folder); Android: the app's preferences). This page lists the dialogs
+and screens that hold several settings together. For single menu items see [Desktop menus](menus-desktop.md) and
+[Android menu](menus-android.md).
+
+There is no separate "options" window: every setting is reachable from the menus.
+
+## Desktop dialogs
+
+### Display settings
+
+**View > Display settings (overscan, scanlines, Game Boy colours)...** (also **View > On-screen display > Input display
+look > Display settings...**). Changes show live; **Cancel** puts back what was there.
+
+![The Display settings dialog: aspect ratio, filter, integer scaling, rotation, CRT mounting, TV frame, glass, handheld frame and shell, overscan crop with presets, scanline darkness, CRT glow, CRT mask strength and type, Game Boy colours and the input display's look](../img/manual/display-settings.png)
+
+| Row | Choices |
+|---|---|
+| Aspect ratio | Square pixels (1:1), NTSC pixel aspect (8:7), 4:3 stretch |
+| Filter | Nearest (sharp), Smooth (bilinear), Scanlines, CRT (scanlines + bloom + phosphor mask), NTSC composite (artifacts / dot crawl), Sharp bilinear (clean, even pixels) |
+| (check box) | Integer scaling (largest whole multiple, black bars) |
+| Rotation | None, 90° clockwise (vertical arcade games), 180° (upside down), 270° clockwise (90° anticlockwise) |
+| CRT mounting | Standing (scanlines across the screen), On its side (scanlines down the screen) |
+| TV frame | the TV frames (see [Display](display.md#tv-and-handheld-frames)) |
+| (check box) | Glass over the picture (reflections, LCD grid; off = pure pixels) |
+| Handheld games' frame | Auto (the matching handheld), None, Same as the TV frame, Grey brick handheld, Pocket colour handheld, Wide handheld |
+| Handheld shell | Indigo, Red, Sea blue, Yellow, Lime, Clear purple, Clear smoke |
+| (check box) | Backlit screen (pocket and wide handhelds) |
+| Overscan crop (px) | Top, Bottom, Left, Right; buttons **No crop**, **TV-like (8 top/bottom)**, **8 on all sides** |
+| Scanline darkness | slider |
+| CRT glow (bloom) | slider |
+| CRT mask strength | slider |
+| CRT phosphor mask | Auto (the TV frame's era), Aperture grille, Slot mask, Dot (shadow mask), None |
+| Game Boy colours | Greyscale, Classic green (the original screen) (original Game Boy games only) |
+| Input display | Text (button names in a line), Diagram (a drawing of each controller) |
+| Input display corner | Top left, Top right, Bottom left, Bottom right |
+| Input display size | Small, Medium, Large |
+| Input display opacity | slider |
+
+### Controllers, buttons & hotkeys
+
+**Input > Controllers, buttons & hotkeys...**. Three tabs: **Players**, **Buttons**, **Hotkeys**. Fully described in
+[Controls](controls.md#the-controllers-dialog) and [Hotkeys](hotkeys.md).
+
+### NTSC adjust
+
+**View > Palette > NTSC adjust...** (NES). Sliders for **Hue**, **Saturation**, **Brightness**, **Contrast** and
+**Gamma** of the generated NTSC palette and the NTSC composite filter.
+
+### Tilt controls
+
+**Emulation > Game Boy > Tilt controls...**: the keys for tilting, the controller stick, "Full tilt (g)" and "Mouse
+travel for full tilt (px)". See [Controls](controls.md#tilt-and-camera).
+
+### Vs. System DIP switches
+
+**Emulation > Vs. System DIP switches...** (Vs. System games only). The window title reminds you of the coin keys: "Vs. DIP
+switches (F2/F3 = coin 1/2, F4 = service)". Eight numbered check boxes, 1 to 8, are the cabinet's DIP switches;
+**OK** applies them.
+
+### Video options and Render movie to video
+
+**File > Video options** (menu items) and **File > Render movie to video...** (a dialog with the same picture, size,
+quality and sound choices). See [Recording](recording.md).
+
+### RetroAchievements login
+
+**Tools > RetroAchievements > Log in...**: the "RetroAchievements login" dialog, with Username and Password. "Your password
+is sent once to retroachievements.org to get a login token; only the token is saved." See
+[RetroAchievements](achievements.md).
+
+### Netplay host and join
+
+**Netplay > Host game...** and **Netplay > Join game...**. See [Netplay](netplay.md).
+
+### Plugin platform settings
+
+**Emulation > Platforms > <platform> settings...**: a window built from the settings the plugin declares (check boxes,
+lists, numbers). See the [SDK guide](../sdk.md).
+
+### Plugins
+
+**Help > Plugins...**: switch plugins on or off (applies at the next start), open the plugins folder.
+
+### Library
+
+The Library window's folder button holds the library settings: the folder, **Show library when BeamRacer starts without
+a game**, and box art. See [The library](library.md).
+
+### Tool windows
+
+- **Lua Script Window**: toolbar toggles **Auto-reload** ("Restart the script when its file changes on disk (an external
+  editor saved it)") and **Overlay in screenshots** ("Burn the script's drawing into screenshots"). See the
+  [Lua manual](../lua/index.md).
+- **TAS editor > Options**: Pause at the end of the input log, Re-sync the emulation after editing the past
+  (auto-restore), Greenzone memory (128 MB to 2048 MB, default 512 MB), Autosave (Off, every 1, 2, 5 or 10 minutes; default
+  2). See the [tool tutorials](../tools/index.md).
+- **RAM Search**: Signed, BCD, Hex, Include PRG-RAM ($6000).
+
+## Android screens
+
+### Android display screen
+
+☰ > **Display & palette** > **Display... (aspect, filter, renderer)**. Changes apply at once. **Reset to defaults**,
+**Done**.
+
+| Row | Choices |
+|---|---|
+| Aspect ratio | Square 1:1, NTSC 8:7, 4:3 stretch |
+| Integer scaling | on / off |
+| Rotation (90°: vertical arcade games upright) | None, 90°, 180°, 270° |
+| CRT mounting (Scanlines and CRT filters) | Standing, On its side |
+| Filter | Nearest, Smooth, Scanlines, CRT, NTSC composite, Sharp bilinear. "NTSC composite decodes the video signal on the CPU every frame (dot crawl, colour fringes). It is the heaviest option: use it on a fast phone." |
+| CRT: curved screen (OpenGL) | on / off |
+| NTSC: blend alternate fields (CRT look) | on / off |
+| TV frame (with any filter) | None and the TV frames, including Arcade |
+| Frame: glass over the picture (reflections, LCD grid) | on / off |
+| Handheld games' frame (Game Boy, Color, Advance) | Auto, None, Same as TV, Brick, Pocket, Wide |
+| Handheld shell (pocket and wide) | Indigo, Red, Sea blue, Yellow, Lime, Clear purple, Clear smoke |
+| Handheld: backlit screen | on / off |
+| Scanline darkness, CRT glow (bloom), CRT phosphor mask strength | sliders |
+| CRT phosphor mask (Auto: the TV frame's era) | Auto, Aperture grille, Slot, Dot (shadow mask), None |
+| Game Boy colours | Greyscale, Classic green |
+| Overscan crop (pixels) | Top, Bottom, Left, Right; **No crop**, **TV-like: crop 8 top and bottom** |
+| Renderer and timing: Renderer | OpenGL ES (GPU shaders), Canvas (fallback) |
+| Lock to display refresh (smooth, audio rate control) | on / off |
+
+### Android controller setup
+
+☰ > **Input** > **Controllers / remap...**: tabs **Players**, **Buttons**, **Hotkeys**. See
+[Controls](controls.md#android-controller-setup).
+
+### Android netplay screen
+
+☰ > **Movie & netplay** > **Netplay...**. See [Netplay](netplay.md).
+
+### Other Android dialogs
+
+**NTSC adjust...**, **Vs. DIP switches...**, the RetroAchievements login, **Cheats...**, **RAM search...**, **Lua
+script...** and **Debugger / viewers...** open their own screens from the menu.
+
+Next: [Controls](controls.md)

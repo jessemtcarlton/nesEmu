@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Game & Watch core: the Sharp SM510 and SM5A 4-bit LCD microcontrollers, a generic segment-grid picture and the piezo
+       buzzer. Written clean-room from Sharp's public data books (docs/cleanroom/GWCORE.md). Uses NesCore only for
+       system-neutral helpers (save-state walker, NonState, the IConsoleCore contract). -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Optimize>true</Optimize>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <RootNamespace>GwCore</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NesCore\NesCore.csproj" />
+  </ItemGroup>
+</Project>

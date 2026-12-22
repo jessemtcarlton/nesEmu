@@ -10,10 +10,12 @@ using NesCore.Systems;
 using PceCore;
 using SmsCore;
 using SnesCore;
+using VbCore;
 
 namespace NesAndroid;
 
-// The running console: the NES, the Game Boy, the Super NES, the Game Boy Advance or the Sega 8-bit core (one instance of each,
+// The running console: the NES, the Game Boy, the Super NES, the Game Boy Advance, the Sega 8-bit, the Virtual Boy, the Pokémon
+// Mini or the Game & Watch core (one instance of each,
 // reused from game to game), and what the host does differently for the cartridge consoles other than the NES: loading, the picture's size, input
 // frames, battery saves (with the Game Boy's cartridge clock). NES-only features keep using Nes directly and check NesActive;
 // the shared ones go through Core.
@@ -27,6 +29,10 @@ public sealed unsafe partial class EmulatorHost
     public readonly Gba Gba = new();
     /// <summary>The SG-1000 / Master System / Game Gear core.</summary>
     public readonly Sms Sms = new();
+    /// <summary>The Virtual Boy core.</summary>
+    public readonly Vb Vb = new();
+    /// <summary>The Game &amp; Watch core.</summary>
+    public readonly GwCore.Gw Gw = new();
     /// <summary>The Mega Drive / Genesis core.</summary>
     public readonly Md Md = new();
     /// <summary>The PC Engine / TurboGrafx-16 / SuperGrafx core.</summary>
@@ -52,6 +58,8 @@ public sealed unsafe partial class EmulatorHost
     /// (null = by the game, true = Japanese, false = export) and the FM sound unit on Japanese Master Systems.</summary>
     public bool? SmsPalSetting, SmsJapanSetting;
     public bool SmsFmSetting = true;
+    /// <summary>How the Virtual Boy's two eyes are shown (settings; <see cref="SetVbDisplayMode"/>).</summary>
+    public StereoView VbDisplayModeSetting { get; private set; } = StereoView.Anaglyph;
     /// <summary>Mega Drive settings for the next game: the console's region (null = by the game) and six-button pads (else
     /// three-button ones); the sound options apply at once (<see cref="ApplyMdSound"/>).</summary>
     public MdRegion? MdRegionSetting;
@@ -76,6 +84,10 @@ public sealed unsafe partial class EmulatorHost
     public bool GbaActive => ReferenceEquals(_core, Gba);
     /// <summary>An SG-1000, Master System or Game Gear game is running.</summary>
     public bool SmsActive => ReferenceEquals(_core, Sms);
+    /// <summary>A Virtual Boy game is running.</summary>
+    public bool VbActive => ReferenceEquals(_core, Vb);
+    /// <summary>A Game &amp; Watch program is running.</summary>
+    public bool GwActive => ReferenceEquals(_core, Gw);
     /// <summary>A Mega Drive game is running.</summary>
     public bool MdActive => ReferenceEquals(_core, Md);
     /// <summary>A PC Engine or SuperGrafx game is running.</summary>
@@ -86,7 +98,10 @@ public sealed unsafe partial class EmulatorHost
     public byte[]? GameImage => NesActive ? Nes.Cart?.Image : _gameImage;
     /// <summary>Width and height of the running console's picture (the top-left of the 256x240 picture buffer; the Super NES's
     /// low-resolution size, its hi-res frames go through the HD picture).</summary>
-    public (int Width, int Height) FrameSource
+    public (int Width, int Height) FrameSource => _glassesShown.W > 0 && (NesActive || SmsActive) ? _glassesShown : CoreSource;
+
+    /// <summary>The console's own picture size, before a 3-D view of a glasses game (recordings record the console's frames).</summary>
+    public (int Width, int Height) CoreSource
     {
         get
         {
@@ -125,6 +140,14 @@ public sealed unsafe partial class EmulatorHost
             q.BakeTurbo(Sms.FrameCount);
             return SegaInput.FromNesPads(q, false);
         }
+        if (PmActive)
+        {
+            // the NES pad's A / B / Select / Start are the Pokémon Mini's A / B / C / power; the microphone flag its shake
+            q.BakeTurbo(Pm.FrameCount);
+            return PmCore.PmNesPad.FromNesPads(q, (q.Flags & PortInput.FlagMic) != 0);
+        }
+        // the NES pad's A / B / Start / Select are the Game & Watch's Action / Time / Game A / Game B, its Turbo B the Alarm key
+        if (GwActive) return GwCore.GwNesPad.FromNesPads(q, Gw.FrameCount);
         return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Flags = q.Flags };
     }
 
@@ -132,8 +155,9 @@ public sealed unsafe partial class EmulatorHost
     void ApplyCoreInput(in PortInput p)
     {
         if (NesActive) { Nes.ApplyInput(p); return; }
-        // the callers pass frames ForCore has made; the Sega conversion (NES pad bits to the Sega pad's) must not run twice
-        var f = (SmsActive || PluginActive ? p : ForCore(p)).ToFrame();
+        // the callers pass frames ForCore has made; the Sega, Pokémon Mini, Game & Watch and plugin conversions (NES pad bits to
+        // the console's) must not run twice
+        var f = (SmsActive || PmActive || GwActive || PluginActive ? p : ForCore(p)).ToFrame();
         InputDisplay.NoteApplied(f); // the NES keeps its own (Nes.LastInput)
         _core.ApplyInput(f);
     }
@@ -164,8 +188,14 @@ public sealed unsafe partial class EmulatorHost
             case ConsoleSystem.SuperNes:
             {
                 var pal = SnesRegionSetting;
+                var (bios, slotB, slotBSave) = SnesAddOnFor(image, ephemeralName == null); // Sufami Turbo / Satellaview (EmulatorHost.SnesAddOn.cs)
                 core = Snes;
-                load = () => { Snes.RegionOverride = pal; Snes.Load(image); };
+                load = () =>
+                {
+                    Snes.RegionOverride = pal; Snes.AddOnBios = bios; Snes.SufamiSlotB = slotB;
+                    Snes.Load(image);
+                    _slotBSave = slotB == null ? null : slotBSave;
+                };
                 break;
             }
             case ConsoleSystem.Sg1000:
@@ -178,6 +208,13 @@ public sealed unsafe partial class EmulatorHost
                 string regionName = displayName; // the region tags of the file name (a netplay joiner reads the host's)
                 core = Sms;
                 load = () => { Sms.PalOverride = pal; Sms.JapaneseOverride = japan; Sms.FmUnit = fm; Sms.Load(image, model, regionName); };
+                break;
+            }
+            case ConsoleSystem.VirtualBoy:
+            {
+                var mode = VbDisplayModeSetting;
+                core = Vb;
+                load = () => { Vb.DisplayMode = mode; Vb.Load(image); };
                 break;
             }
             case ConsoleSystem.MegaDrive:
@@ -223,6 +260,17 @@ public sealed unsafe partial class EmulatorHost
                 load = () => Gba.Load(image, bios);
                 break;
             }
+            case ConsoleSystem.PokemonMini:
+            {
+                var bios = PmCore.PmBios.ForGame(null); // the app's bios.min (EmulatorHost.Fds.cs) or the built-in one
+                core = Pm;
+                load = () => { Pm.OriginalBios = bios; Pm.Load(image); };
+                break;
+            }
+            case ConsoleSystem.GameAndWatch:
+                core = Gw; // no BIOS, no battery
+                load = () => Gw.Load(image);
+                break;
             case var _ when Platforms.Find(system) is { IsBuiltIn: false } plugin: // a plugin platform built into the APK (EmulatorHost.Plugins.cs)
                 (core, load) = PluginLoad(plugin, image, displayName, identityName);
                 break;
@@ -296,6 +344,7 @@ public sealed unsafe partial class EmulatorHost
     /// low resolution; a hi-res or interlaced one also fills the HD picture at 2x (EmulatorHost.HdPack.cs draws it).</summary>
     void ConvertCoreFrame()
     {
+        if (ConvertGlassesFrame()) return; // a 3-D glasses game in a 3-D view (EmulatorHost.Stereo.cs)
         int w = _core.FrameWidth, h = _core.FrameHeight;
         var src = _core.FrameBuffer;
         uint* d = _pix;
@@ -313,6 +362,11 @@ public sealed unsafe partial class EmulatorHost
             if ((MdActive || PceActive || bigPlugin) && (Display.SourceHeight != lh)) ApplyDisplay(UserDisplay); // 224 or 240 lines (PAL's V30)
             return;
         }
+        if (w > Ppu.Width)
+        {
+            ConvertWideFrame(src, w, h);
+            return;
+        }
         _hdValid = false;
         // a Master System game can switch between 192, 224 and 240 lines: the display follows the picture's size
         if ((SmsActive || PluginActive) && (Display.SourceWidth != w || Display.SourceHeight != h)) ApplyDisplay(UserDisplay);
@@ -321,6 +375,56 @@ public sealed unsafe partial class EmulatorHost
             int sy = Math.Min(y, h - 1);
             for (int x = 0; x <= w && x < W; x++) d[y * W + x] = Swap(src[sy * w + Math.Min(x, w - 1)]);
         }
+    }
+
+    /// <summary>The Virtual Boy's 384 / 768-pixel lines and the Game &amp; Watch's 288 (FrontFrame.SqueezeWide): squeezed into the picture buffer (what the scanline
+    /// and CRT filters draw) and exact at 3x in the HD picture buffer, drawn over the same area.</summary>
+    void ConvertWideFrame(uint[] src, int w, int h)
+    {
+        const int Hw = FrontFrame.MaxWideWidth, Hh = Ppu.Height * FrontFrame.WideScale, N = Hw * Hh;
+        if (_hdTmp.Length != N) _hdTmp = new uint[N];
+        int lh = FrontFrame.SqueezeWide(src, w, h, _snesLow, _hdTmp);
+        if (lh == 0) return;
+        // the mode changed (one eye or two side by side): the display's stretch follows the picture's width
+        if (Math.Abs(Display.SourceStretch - w / (double)Ppu.Width) > 1e-9 || Display.SourceHeight != h) ApplyDisplay(UserDisplay);
+        uint* d = _pix;
+        for (int y = 0; y <= lh && y < H; y++)
+        {
+            int sy = Math.Min(y, lh - 1);
+            for (int x = 0; x < W; x++) d[y * W + x] = Swap(_snesLow[sy * W + x]);
+        }
+        if (_hdBuf == null || _hdW != Hw || _hdH != Hh)
+        {
+            _hdBuf = ByteBuffer.AllocateDirect(N * 4)!;
+            _hdBuf.Order(ByteOrder.NativeOrder()!);
+            _hdPix = (uint*)JNIEnv.GetDirectBufferAddress(_hdBuf.Handle);
+            var old = _hdBmp;
+            _hdBmp = Bitmap.CreateBitmap(Hw, Hh, Bitmap.Config.Argb8888!)!;
+            old?.Recycle();
+            _hdW = Hw; _hdH = Hh;
+        }
+        _hdScale = FrontFrame.WideScale;
+        uint* hd = _hdPix;
+        for (int i = 0; i < N; i++) hd[i] = Swap(_hdTmp[i]);
+        _hdIsConsole = true;
+        _hdValid = true;
+    }
+
+    /// <summary>How the Virtual Boy's eyes are shown: the running picture is composed again at once; a recording ends when the
+    /// picture's size changes (it cannot change size halfway).</summary>
+    public void SetVbDisplayMode(StereoView mode)
+    {
+        bool resized;
+        lock (EmuLock)
+        {
+            VbDisplayModeSetting = mode;
+            int before = Vb.FrameWidth;
+            Vb.DisplayMode = mode;
+            resized = Vb.FrameWidth != before;
+            if (Vb.IsLoaded) Vb.Vip.Compose(Vb.FrameBuffer, mode);
+            if (VbActive) { ConvertCoreFrame(); _redraw = true; } // a paused game shows the new mode too
+        }
+        if (resized && VbActive) EndVideo("The Virtual Boy's picture changed size");
     }
 
     /// <summary>0xAARRGGBB to Android's ARGB_8888 memory order (R, G, B, A = 0xAABBGGRR as a little-endian uint), opaque.</summary>
@@ -380,12 +484,14 @@ public sealed unsafe partial class EmulatorHost
         catch (IOException) { } // no usable save: the game starts with empty RAM, as without one
         catch (UnauthorizedAccessException) { }
         _lastSaved = c.HasBattery ? (byte[]?)c.BatteryRam?.Clone() : null;
+        LoadSlotBBattery();
     }
 
     /// <summary>Writes the running cartridge's save file (EmuLock or emulation thread).</summary>
     void SaveCartBattery()
     {
         var c = CartCore!;
+        SaveSlotBBattery();
         if (!c.HasBattery || _saveFile == null || c.GetBatteryRam() is not { } data) return;
         Directory.CreateDirectory(_saveDir);
         NesCore.Sync.SaveSync.WriteAtomic(_saveFile, data);
@@ -393,5 +499,6 @@ public sealed unsafe partial class EmulatorHost
     }
 
     /// <summary>The cartridge RAM changed since the last save (the Game Boy's clock alone does not make a save due).</summary>
-    bool CartBatteryChanged() => CartCore is { HasBattery: true } c && c.BatteryRam is { } ram && (_lastSaved == null || !ram.AsSpan().SequenceEqual(_lastSaved));
+    bool CartBatteryChanged() => SlotBChanged()
+        || (CartCore is { HasBattery: true } c && c.BatteryRam is { } ram && (_lastSaved == null || !ram.AsSpan().SequenceEqual(_lastSaved)));
 }

@@ -7,7 +7,7 @@ namespace NesEmu;
 public sealed partial class MainForm
 {
     const string PatchFilter = "Patches (*.ips;*.ups;*.bps)|*.ips;*.ups;*.bps|All files (*.*)|*.*";
-    const string RomFilter = "Games (*.nes;*.unf;*.unif;*.fds;*.qd;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.32x;*.pce;*.sgx;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.32x;*.pce;*.sgx;*.zip|All files (*.*)|*.*";
+    const string RomFilter = "Games (*.nes;*.unf;*.unif;*.fds;*.qd;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.32x;*.vb;*.vboy;*.min;*.pce;*.sgx;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.32x;*.vb;*.vboy;*.min;*.pce;*.sgx;*.zip|All files (*.*)|*.*";
 
     readonly ToolStripMenuItem _patchMenu = new("&Patch");
     readonly ToolStripStatusLabel _patchLabel = new() { Visible = false, ForeColor = Theme.Green };

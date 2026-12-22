@@ -12,7 +12,12 @@ namespace NesEmu;
 /// and the Game Boy the first ten, the Super NES its own face buttons and L / R, the Game Boy Advance A / B and L / R). Append
 /// only (settings store the names, tables are indexed by value).
 /// </summary>
-public enum NesButton { Up, Down, Left, Right, A, B, Select, Start, TurboA, TurboB, SnesA, SnesB, SnesX, SnesY, L, R }
+public enum NesButton
+{
+    Up, Down, Left, Right, A, B, Select, Start, TurboA, TurboB, SnesA, SnesB, SnesX, SnesY, L, R,
+    /// <summary>The Virtual Boy's right d-pad (its left one is <see cref="Up"/> ... <see cref="Right"/>).</summary>
+    VbRightUp, VbRightDown, VbRightLeft, VbRightRight,
+}
 
 /// <summary>Emulator hotkeys. Append only.</summary>
 public enum Hotkey
@@ -28,6 +33,10 @@ public enum Hotkey
     RecordVideo,
     // the input display's look: text line or controller diagram
     ToggleInputDisplayMode,
+    /// <summary>The Pokémon Mini's shock sensor (hold: one shake per press).</summary>
+    PokemonMiniShake,
+    /// <summary>Family BASIC keyboard mode on / off (the only hotkey that works while it is on).</summary>
+    ToggleFamilyKeyboard,
 }
 
 /// <summary>
@@ -271,12 +280,15 @@ public sealed class InputMap
     /// <summary>PlayStation controllers' light bar (and DualSense player lights) show the player they drive.</summary>
     public bool PlayerLights = true;
 
-    public static bool IsHeld(Hotkey h) => h is Hotkey.FastForward or Hotkey.Rewind or Hotkey.VsCoin1 or Hotkey.VsCoin2 or Hotkey.VsService or Hotkey.Microphone;
+    public static bool IsHeld(Hotkey h) => h is Hotkey.FastForward or Hotkey.Rewind or Hotkey.VsCoin1 or Hotkey.VsCoin2 or Hotkey.VsService or Hotkey.Microphone
+        or Hotkey.PokemonMiniShake;
 
     public static string ButtonName(NesButton b) => b switch
     {
         NesButton.TurboA => "Turbo A", NesButton.TurboB => "Turbo B",
         NesButton.SnesA => "Super NES A", NesButton.SnesB => "Super NES B", NesButton.SnesX => "Super NES X", NesButton.SnesY => "Super NES Y",
+        NesButton.VbRightUp => "Right d-pad Up", NesButton.VbRightDown => "Right d-pad Down", NesButton.VbRightLeft => "Right d-pad Left",
+        NesButton.VbRightRight => "Right d-pad Right",
         _ => b.ToString(),
     };
 
@@ -309,6 +321,28 @@ public sealed class InputMap
             NesButton.Select => system == ConsoleSystem.GameGear ? "Start (second key)" : "Pause (second key)",
             _ => ButtonName(b),
         },
+        // the Virtual Boy pad's own names (VbCore.VbInputLayout): two d-pads, A / B where the Super NES has them
+        ConsoleSystem.VirtualBoy => b switch
+        {
+            NesButton.Up => "Left Up", NesButton.Down => "Left Down", NesButton.Left => "Left Left", NesButton.Right => "Left Right",
+            NesButton.VbRightUp => "Right Up", NesButton.VbRightDown => "Right Down", NesButton.VbRightLeft => "Right Left", NesButton.VbRightRight => "Right Right",
+            NesButton.SnesA => "A", NesButton.SnesB => "B",
+            _ => ButtonName(b),
+        },
+        // the Pokémon Mini reads the NES rows (PmCore.PmNesPad): Select is its C key, Start its power key
+        ConsoleSystem.PokemonMini => b switch
+        {
+            NesButton.Select => "C",
+            NesButton.Start => "Power",
+            _ => ButtonName(b),
+        },
+        // the Game & Watch reads the NES rows too (GwCore.GwNesPad): its turbo B row is the Alarm key
+        ConsoleSystem.GameAndWatch => b switch
+        {
+            NesButton.A => "Action", NesButton.B => "Time", NesButton.Start => "Game A", NesButton.Select => "Game B",
+            NesButton.TurboA => "Turbo Action", NesButton.TurboB => "Alarm",
+            _ => ButtonName(b),
+        },
         _ when Platforms.Find(system) is { IsBuiltIn: false } p => PluginLabel(p, b) ?? ButtonName(b),
         _ => ButtonName(b),
     };
@@ -339,30 +373,36 @@ public sealed class InputMap
     // turbo rows (their default keys are the Super NES X / Y keys, which no other console reads together with turbo)
     static readonly NesButton[] PceRows = [NesButton.Up, NesButton.Down, NesButton.Left, NesButton.Right, NesButton.SnesA, NesButton.SnesB, NesButton.Select, NesButton.Start, NesButton.SnesY, NesButton.SnesX, NesButton.L, NesButton.R];
     static readonly NesButton[] GbaRows = [NesButton.Up, NesButton.Down, NesButton.Left, NesButton.Right, NesButton.A, NesButton.B, NesButton.L, NesButton.R, NesButton.Select, NesButton.Start];
+    static readonly NesButton[] VbRows = [NesButton.Up, NesButton.Down, NesButton.Left, NesButton.Right,
+        NesButton.VbRightUp, NesButton.VbRightDown, NesButton.VbRightLeft, NesButton.VbRightRight,
+        NesButton.SnesA, NesButton.SnesB, NesButton.L, NesButton.R, NesButton.Select, NesButton.Start];
 
     /// <summary>The actions a console reads, in the order the setup screen lists them: the NES and Game Boy the NES pad with turbo;
     /// the Super NES the D-pad, A B X Y, L R, Select, Start (its face buttons are rows of their own, so their defaults can sit
-    /// where the Super NES pad has them); the Game Boy Advance the NES's A / B plus L / R.</summary>
+    /// where the Super NES pad has them); the Game Boy Advance the NES's A / B plus L / R; the Virtual Boy the D-pad as its left
+    /// d-pad, the right d-pad's rows of its own, the Super NES's A / B (by position, as on the Super NES pad), L R, Select, Start.</summary>
     public static IReadOnlyList<NesButton> RowsFor(ConsoleSystem system) => system switch
     {
         ConsoleSystem.SuperNes => SnesRows,
         ConsoleSystem.GameBoyAdvance => GbaRows,
         ConsoleSystem.MegaDrive => MdRows,
         ConsoleSystem.PcEngine => PceRows,
+        ConsoleSystem.VirtualBoy => VbRows,
         _ when Platforms.Find(system) is { IsBuiltIn: false } p => p.FourFaceButtons ? SnesRows : GbaRows, // a plugin platform: by the roles it declared
         _ => NesRows,
     };
 
-    /// <summary>Consoles reading an action (bit 0 the NES and Game Boy, 1 the Super NES, 2 the GBA, 3 the Mega Drive, 4 the PC
-    /// Engine): two actions on one key only clash when one console reads both.</summary>
+    /// <summary>Consoles reading an action (bit 0 the NES and Game Boy, 1 the Super NES, 2 the GBA, 3 the Mega Drive, 4 the Virtual
+    /// Boy, 5 the PC Engine): two actions on one key only clash when one console reads both.</summary>
     public static int ConsolesOf(NesButton b) => b switch
     {
         NesButton.A or NesButton.B => 1 | 4,
         NesButton.TurboA or NesButton.TurboB => 1,
-        NesButton.SnesA or NesButton.SnesB => 2 | 8 | 16,
-        NesButton.SnesX or NesButton.SnesY => 2 | 8 | 16,
-        NesButton.L or NesButton.R => 2 | 4 | 8 | 16,
-        _ => 31,
+        NesButton.SnesA or NesButton.SnesB => 2 | 8 | 16 | 32,
+        NesButton.SnesX or NesButton.SnesY => 2 | 8 | 32,
+        NesButton.L or NesButton.R => 2 | 4 | 8 | 16 | 32,
+        NesButton.VbRightUp or NesButton.VbRightDown or NesButton.VbRightLeft or NesButton.VbRightRight => 16,
+        _ => 63,
     };
     public static string HotkeyName(Hotkey h) => h switch
     {
@@ -378,6 +418,8 @@ public sealed class InputMap
         Hotkey.TasEditor => "TAS Editor", Hotkey.ToggleFrameCounter => "OSD: frame counter", Hotkey.ToggleLagCounter => "OSD: lag counter",
         Hotkey.ToggleInputDisplay => "OSD: input display", Hotkey.ToggleRerecordCount => "OSD: rerecord count", Hotkey.ToggleMovieMode => "OSD: movie mode",
         Hotkey.RecordVideo => "Record video (start / stop)", Hotkey.ToggleInputDisplayMode => "OSD: input display text / diagram",
+        Hotkey.PokemonMiniShake => "Pokémon Mini: shake (hold)",
+        Hotkey.ToggleFamilyKeyboard => "Family BASIC keyboard mode on / off",
         _ => h.ToString(),
     };
 
@@ -395,6 +437,9 @@ public sealed class InputMap
             // Super NES: B / A where the NES has B / A, Y / X above them (the NES's turbo keys: no console reads both), L / R on Q / W
             Set(t, (int)NesButton.SnesB, K('Z')); Set(t, (int)NesButton.SnesA, K('X')); Set(t, (int)NesButton.SnesY, K('A')); Set(t, (int)NesButton.SnesX, K('S'));
             Set(t, (int)NesButton.L, K('Q')); Set(t, (int)NesButton.R, K('W'));
+            // Virtual Boy: the right d-pad on I / K / J / L (the arrows are the left one)
+            Set(t, (int)NesButton.VbRightUp, K('I')); Set(t, (int)NesButton.VbRightDown, K('K'));
+            Set(t, (int)NesButton.VbRightLeft, K('J')); Set(t, (int)NesButton.VbRightRight, K('L'));
         }
         else
         {
@@ -404,12 +449,15 @@ public sealed class InputMap
             Set(t, (int)NesButton.TurboA, K('Y')); Set(t, (int)NesButton.TurboB, K('T'));
             Set(t, (int)NesButton.SnesB, K('G')); Set(t, (int)NesButton.SnesA, K('H')); Set(t, (int)NesButton.SnesY, K('T')); Set(t, (int)NesButton.SnesX, K('Y'));
             Set(t, (int)NesButton.L, K('R')); Set(t, (int)NesButton.R, K('U'));
+            // the Virtual Boy's right d-pad on the number pad (8 / 5 / 4 / 6)
+            Set(t, (int)NesButton.VbRightUp, K(0x68)); Set(t, (int)NesButton.VbRightDown, K(0x65));
+            Set(t, (int)NesButton.VbRightLeft, K(0x64)); Set(t, (int)NesButton.VbRightRight, K(0x66));
         }
     }
 
     /// <summary>The original XInput mapping: D-pad or left stick, A = A, B or X = B, Back / Start, Y = turbo A, RB = turbo B. The Super
     /// NES by position (its B is the bottom button: A, its A the right one: B, Y left: X, X top: Y), L / R = LB / RB or the triggers;
-    /// the GBA's L / R the same.</summary>
+    /// the GBA's L / R the same. The Virtual Boy's left d-pad is the D-pad / left stick, its right d-pad the right stick.</summary>
     public static void DefaultPad(Bind[,] t)
     {
         Array.Clear(t);
@@ -421,6 +469,8 @@ public sealed class InputMap
         Set(t, (int)NesButton.TurboA, P(PadElem.Y)); Set(t, (int)NesButton.TurboB, P(PadElem.RB));
         Set(t, (int)NesButton.SnesB, P(PadElem.A)); Set(t, (int)NesButton.SnesA, P(PadElem.B)); Set(t, (int)NesButton.SnesY, P(PadElem.X)); Set(t, (int)NesButton.SnesX, P(PadElem.Y));
         Set(t, (int)NesButton.L, P(PadElem.LB), P(PadElem.LT)); Set(t, (int)NesButton.R, P(PadElem.RB), P(PadElem.RT));
+        Set(t, (int)NesButton.VbRightUp, P(PadElem.RStickUp)); Set(t, (int)NesButton.VbRightDown, P(PadElem.RStickDown));
+        Set(t, (int)NesButton.VbRightLeft, P(PadElem.RStickLeft)); Set(t, (int)NesButton.VbRightRight, P(PadElem.RStickRight));
     }
 
     public static void DefaultHotkeys(Bind[,] t)
@@ -442,6 +492,8 @@ public sealed class InputMap
         H(Hotkey.ToggleRerecordCount, K(0xBC, Bind.ModShift)); H(Hotkey.ToggleMovieMode, K(0xBF));
         H(Hotkey.RecordVideo, K(0x7B, Bind.ModCtrl)); // Ctrl+F12, beside the screenshot keys
         H(Hotkey.ToggleInputDisplayMode, K(0xBC, Bind.ModCtrl)); // Ctrl+comma, beside the input display's comma
+        H(Hotkey.PokemonMiniShake, K('V')); // beside the Pokémon Mini's buttons on Z / X (no other key uses V)
+        H(Hotkey.ToggleFamilyKeyboard, K(0x91)); // Scroll Lock: no Family BASIC key sits there, and nothing else uses it
     }
 
     /// <summary>Player defaults: player 1 = keyboard profile 1; every player takes "any unassigned controller", which hands
@@ -718,38 +770,40 @@ public sealed class InputResolver
     /// <summary>
     /// One player's buttons for the NES / Game Boy: low 8 bits = NesCore.Controller bits, plus <see cref="TurboABit"/> /
     /// <see cref="TurboBBit"/>; for the Super NES its pad bits (B Y Select Start Up Down Left Right A X L R); for the GBA its
-    /// KEYINPUT bits (A B Select Start Right Left Up Down R L). <paramref name="keys"/> null = keyboard / mouse inactive (window
+    /// KEYINPUT bits (A B Select Start Right Left Up Down R L); for the Virtual Boy its pad bits (VbCore.VbInputLayout). <paramref name="keys"/> null = keyboard / mouse inactive (window
     /// not in front); <paramref name="padElems"/> = OR of <see cref="PadState.Active"/> of the player's controllers;
     /// <paramref name="powerPad"/> ignores keys of the mat grid.
     /// </summary>
     public int Resolve(int player, KeyReader? keys, ulong padElems, bool powerPad, ConsoleSystem system = ConsoleSystem.Nes)
     {
         int rows = ResolveRows(player, keys, padElems, powerPad, system), r = 0;
-        var map = system switch { ConsoleSystem.SuperNes => SnesBits, ConsoleSystem.GameBoyAdvance => GbaBits, ConsoleSystem.MegaDrive => MdBits, ConsoleSystem.PcEngine => PceBits, _ when Platforms.IsPlugin(system) => PluginBits, _ => NesBits };
+        var map = system switch { ConsoleSystem.SuperNes => SnesBits, ConsoleSystem.GameBoyAdvance => GbaBits, ConsoleSystem.MegaDrive => MdBits, ConsoleSystem.VirtualBoy => VbBits, ConsoleSystem.PcEngine => PceBits, _ when Platforms.IsPlugin(system) => PluginBits, _ => NesBits };
         for (int b = 0; b < map.Length; b++) if ((rows >> b & 1) != 0) r |= map[b];
         return r;
     }
 
     // per NesButton row: the bit it sets on each console (0 = that console does not read the row)
-    static readonly int[] NesBits = [Controller.Up, Controller.Down, Controller.Left, Controller.Right, Controller.A, Controller.B, Controller.Select, Controller.Start, TurboABit, TurboBBit, 0, 0, 0, 0, 0, 0];
-    static readonly int[] SnesBits = [1 << 4, 1 << 5, 1 << 6, 1 << 7, 0, 0, 1 << 2, 1 << 3, 0, 0, 1 << 8, 1 << 0, 1 << 9, 1 << 1, 1 << 10, 1 << 11];
+    static readonly int[] NesBits = [Controller.Up, Controller.Down, Controller.Left, Controller.Right, Controller.A, Controller.B, Controller.Select, Controller.Start, TurboABit, TurboBBit, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    static readonly int[] SnesBits = [1 << 4, 1 << 5, 1 << 6, 1 << 7, 0, 0, 1 << 2, 1 << 3, 0, 0, 1 << 8, 1 << 0, 1 << 9, 1 << 1, 1 << 10, 1 << 11, 0, 0, 0, 0];
     // the Mega Drive pad's bits (MdCore.Md.Button*: Up Down Left Right A B C Start X Y Z Mode)
-    static readonly int[] MdBits = [1, 2, 4, 8, 0, 0, 0x800, 0x80, 0, 0, 0x40, 0x20, 0x200, 0x10, 0x100, 0x400];
+    static readonly int[] MdBits = [1, 2, 4, 8, 0, 0, 0x800, 0x80, 0, 0, 0x40, 0x20, 0x200, 0x10, 0x100, 0x400, 0, 0, 0, 0];
     // the PC Engine pad's bits (PceCore.Pce.Button*: Up Down Left Right I II Select Run III IV V VI) by NesButton
-    static readonly int[] PceBits = [1, 2, 4, 8, 0, 0, 0x40, 0x80, 0, 0, 0x10, 0x20, 0x200, 0x100, 0x400, 0x800];
+    static readonly int[] PceBits = [1, 2, 4, 8, 0, 0, 0x40, 0x80, 0, 0, 0x10, 0x20, 0x200, 0x100, 0x400, 0x800, 0, 0, 0, 0];
     // plugin platforms: the standard controller's bits (bit n = StandardButton n + 1: Up Down Left Right A B X Y L R Select Start),
     // put on the plugin's own buttons by EmulatorHost.PluginFrame; NES A / B and the diamond's A / B are the same roles
-    static readonly int[] PluginBits = [1, 2, 4, 8, 0x10, 0x20, 0x400, 0x800, 0, 0, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200];
+    static readonly int[] PluginBits = [1, 2, 4, 8, 0x10, 0x20, 0x400, 0x800, 0, 0, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200, 0, 0, 0, 0];
+    // the Virtual Boy pad (VbCore.VbInputLayout bit order: left d-pad, right d-pad, A, B, L, R, Start, Select)
+    static readonly int[] VbBits = [1 << 0, 1 << 1, 1 << 2, 1 << 3, 0, 0, 1 << 13, 1 << 12, 0, 0, 1 << 8, 1 << 9, 0, 0, 1 << 10, 1 << 11, 1 << 4, 1 << 5, 1 << 6, 1 << 7];
     // the rows each console reads, as masks (bit n = NesButton n): resolving allocates nothing
     static readonly int NesUse = RowMask(ConsoleSystem.Nes), SnesUse = RowMask(ConsoleSystem.SuperNes), GbaUse = RowMask(ConsoleSystem.GameBoyAdvance),
-        MdUse = RowMask(ConsoleSystem.MegaDrive), PceUse = RowMask(ConsoleSystem.PcEngine);
+        MdUse = RowMask(ConsoleSystem.MegaDrive), VbUse = RowMask(ConsoleSystem.VirtualBoy), PceUse = RowMask(ConsoleSystem.PcEngine);
     static int RowMask(ConsoleSystem system)
     {
         int m = 0;
         foreach (var b in InputMap.RowsFor(system)) m |= 1 << (int)b;
         return m;
     }
-    static readonly int[] GbaBits = [1 << 6, 1 << 7, 1 << 5, 1 << 4, 1 << 0, 1 << 1, 1 << 2, 1 << 3, 0, 0, 0, 0, 0, 0, 1 << 9, 1 << 8];
+    static readonly int[] GbaBits = [1 << 6, 1 << 7, 1 << 5, 1 << 4, 1 << 0, 1 << 1, 1 << 2, 1 << 3, 0, 0, 0, 0, 0, 0, 1 << 9, 1 << 8, 0, 0, 0, 0];
 
     /// <summary>The player's held actions on a console: bit n = <see cref="NesButton"/> n (only the rows the console reads).</summary>
     public int ResolveRows(int player, KeyReader? keys, ulong padElems, bool powerPad, ConsoleSystem system = ConsoleSystem.Nes)
@@ -757,7 +811,7 @@ public sealed class InputResolver
         int r = 0, nb = _buttons;
         int use = system switch
         {
-            ConsoleSystem.SuperNes => SnesUse, ConsoleSystem.GameBoyAdvance => GbaUse, ConsoleSystem.MegaDrive => MdUse, ConsoleSystem.PcEngine => PceUse,
+            ConsoleSystem.SuperNes => SnesUse, ConsoleSystem.GameBoyAdvance => GbaUse, ConsoleSystem.MegaDrive => MdUse, ConsoleSystem.VirtualBoy => VbUse, ConsoleSystem.PcEngine => PceUse,
             _ when Platforms.IsPlugin(system) && Platforms.Find(system) is { } p => p.FourFaceButtons ? SnesUse : GbaUse,
             _ => NesUse,
         };
@@ -790,6 +844,8 @@ public sealed class InputResolver
     {
         if (system == ConsoleSystem.SuperNes) return CleanPair(CleanPair(b, 1 << 4, 1 << 5), 1 << 6, 1 << 7) & 0xFFF;
         if (system == ConsoleSystem.GameBoyAdvance) return CleanPair(CleanPair(b, 1 << 6, 1 << 7), 1 << 4, 1 << 5) & 0x3FF;
+        if (system == ConsoleSystem.VirtualBoy) // both d-pads
+            return CleanPair(CleanPair(CleanPair(CleanPair(b, 1 << 0, 1 << 1), 1 << 2, 1 << 3), 1 << 4, 1 << 5), 1 << 6, 1 << 7) & 0x3FFF;
         if (system == ConsoleSystem.MegaDrive) return CleanPair(CleanPair(b, 1, 2), 4, 8) & 0xFFF;
         if (system == ConsoleSystem.PcEngine) return CleanPair(CleanPair(b, 1, 2), 4, 8) & 0x3FFF;
         if (Platforms.IsPlugin(system)) return CleanPair(CleanPair(b, 1, 2), 4, 8) & 0xFFF; // the standard controller's bits

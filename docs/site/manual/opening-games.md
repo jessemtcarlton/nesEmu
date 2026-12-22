@@ -1,0 +1,111 @@
+# Opening games
+
+[Manual contents](index.md)
+
+## Ways to open a game
+
+Desktop:
+
+- **File > Open ROM...** (Ctrl+O). The dialog's first filter, "Games", lists every type below; the others list one
+  system each, then "NSF music" and "All files".
+- **File > Library...** (Ctrl+Shift+O): see [The library](library.md).
+- **File > Recent ROMs**: the last games you opened, numbered 1 to 9 for the keyboard. A game whose file is gone is
+  shown with " (missing)" and greyed out. **Clear list** at the bottom empties the list. A patched game is listed under
+  its own name, with the patch in its tooltip.
+- **Drag and drop** one or more files onto the window (see [Patches](#patches) for dropping a ROM and a patch together).
+- **Command line**: `BeamRacer.exe <game file>`.
+
+Android:
+
+- ☰ > **Game** > **Open ROM...**, or the **Open ROM** button shown while no game is loaded. Files are picked with the
+  Android file picker.
+- ☰ > **Game** > **Library...**: folders you added, recently played games and patched games. See [The library](library.md).
+- The last game is opened again when the app starts.
+
+## File types per system
+
+The system is chosen from the file name, and for a zip from the names of its entries. A file whose name says nothing
+(a `.bin`) is recognised by its content.
+
+| System | Extensions | Notes |
+|---|---|---|
+| NES / Famicom | `.nes`, `.unf`, `.unif` | iNES, NES 2.0 and UNIF images |
+| Famicom Disk System | `.fds`, `.qd` | `.fds` with or without the 16-byte header, any number of sides; `.qd` disk images |
+| NES music | `.nsf`, `.nsfe` | opens the [NSF player](nsf-player.md) instead of a game |
+| Game Boy | `.gb` | also Super Game Boy enhanced games (they run as Game Boy games) |
+| Game Boy Color | `.gbc` | |
+| Super NES / Super Famicom | `.sfc`, `.smc`, `.swc`, `.fig` | a 512-byte copier header is removed automatically |
+| Game Boy Advance | `.gba`, `.agb` | |
+| SG-1000 / SC-3000 | `.sg`, `.sc` | |
+| Master System / Mark III | `.sms`, `.mk3` | |
+| Game Gear | `.gg` | a Game Gear header's region code also tells a Game Gear game from a Master System one |
+| Mega Drive / Genesis | `.md`, `.gen`, `.smd`, `.bin` | `.smd` interleaved dumps are read; a `.bin` is a Mega Drive game only if its content says so ("SEGA" at 100h) |
+| 32X | `.32x`, `.bin` | a `.bin` is a 32X game when its header names the 32X |
+| PC Engine / TurboGrafx-16 | `.pce` | a 512-byte copier header is removed and a bit-reversed TurboGrafx-16 dump is turned back automatically |
+| SuperGrafx | `.sgx` | a game from a "NEC - PC Engine SuperGrafx" folder runs on a SuperGrafx too |
+| Plugin platforms | each plugin's own | added to the Open dialog's "Games" filter and as a filter of their own |
+| Any of the above | `.zip` | see below |
+
+Source: `NesCore.Systems.RomFiles` and the Open dialog filter in `src/NesEmu/MainForm.cs`.
+
+## Zip files
+
+A `.zip` opens like the file inside it:
+
+- The game is the first entry with one of the system's extensions (an earlier extension of the system's list wins over
+  a later one), else the largest entry that is not a patch.
+- If the zip also holds an `.ips`, `.ups` or `.bps` file, the first one is applied automatically (see below).
+- The library lists a zip under the system of the first game inside it. Zips holding nothing BeamRacer runs (another
+  system's game, a zip of zips, a damaged zip) are not listed.
+
+## Patches
+
+BeamRacer applies IPS, UPS and BPS patches (translations, fixes, hacks). There are three ways a patch is applied:
+
+1. **Automatically, by name.** A patch with the same name as the ROM next to it (`Game.nes` and `Game.ips`, `.ups` or
+   `.bps`) is applied when the ROM opens. So is a patch inside the ROM's zip. If such a patch does not fit, the game opens
+   unpatched and the status bar says "Patch not applied: ...". An automatic patch is part of the ROM: it does not make a
+   separate "patched game". On Android, ROMs are opened through the system picker, which gives the app no path to look
+   next to (unverified whether same-name patches are found there; a patch inside a zip is).
+2. **Chosen explicitly** (desktop): **File > Patch > Open ROM with patch...** (no game running: choose the ROM, then the
+   patch) or **File > Patch > Apply patch...** (restarts the running game with the patch). On Android: ☰ > **Game** >
+   **Apply patch...**, and in the library a long-press on a game offers **Apply patch...**.
+3. **By drag and drop** (desktop): drop a ROM and a patch together to open the ROM patched; drop a patch alone to apply it
+   to the running game (with no game running, BeamRacer asks for the ROM).
+
+An explicitly chosen patch makes a **patched game**: the ROM + patch combination is remembered as its own entry in the
+recent list and the library, under its own name, with its own battery save, states and cheats. Applying a patch asks
+first, because it restarts the game: "Applying a patch restarts the game. Unsaved progress is lost (battery saves are
+kept)." If the game has a battery save, BeamRacer offers to copy it to the patched game ("translations usually work with
+the original's save, ROM hacks often do not").
+
+If an explicit patch does not fit, nothing changes and you are told why: "Patches are made for one exact ROM version
+(region, revision, with or without the 16-byte header); check the patch's readme." Super NES patches are tried on the file
+as it is, and a BPS or UPS patch whose checksum does not match is then tried on the ROM without its copier header.
+
+**File > Patch** also lists "Remembered patches of this ROM:" so you can switch between them, and **Remove patch**
+restarts the game without its patch. On Android the same choice is the **Play as** row in ☰ > **Game** (with "None
+(unpatched)").
+
+## What you are told when a game cannot run
+
+| Message (desktop) | Meaning |
+|---|---|
+| "This ROM uses an unsupported mapper." | An NES cartridge board BeamRacer does not emulate. |
+| "This Super NES game cannot run in BeamRacer yet." (window title "BeamRacer - enhancement chip not supported") | The cartridge needs an enhancement chip the Super NES core lacks; the message names it. |
+| "This Game Boy Advance cartridge cannot run in BeamRacer." | An unsupported GBA cartridge, for example the e-Reader ("The e-Reader needs its card scanner, which is not emulated"). |
+| "FDS BIOS required", "Game Boy Advance BIOS required", "32X BIOS required" | The BIOS setting is "original only" and the file was not found. See [Firmware](firmware.md). |
+| "Could not load ..." | The file could not be read or is not a game. A recent entry whose file is gone is removed. |
+
+On Android the window is titled "Cannot run this game" with the same text. In every case the game that was running keeps
+running. More in [Troubleshooting](troubleshooting.md).
+
+## After a game opens
+
+- Devices are chosen for the game when **Auto-select devices from ROM** is on (NES: Zapper, Arkanoid paddle, Four Score
+  and so on, from the header and a database of known games). The status bar says "Input devices: ...".
+- The window resizes for the system's picture (desktop).
+- Menus that do not apply hide (desktop) or are left out of the menu panel (Android).
+- With a save sync folder set, the newest battery save and states of that game are fetched first.
+
+Next: [The library](library.md)

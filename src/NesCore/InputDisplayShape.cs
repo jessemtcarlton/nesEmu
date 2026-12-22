@@ -27,7 +27,7 @@ public enum PadPartKind : byte { Case, Capsule, Screen, Cross }
 /// <summary>
 /// A simple, original vector drawing of one controller for the input display, per system: the NES pad (a rectangle), the Super NES
 /// pad (a capsule with four coloured face buttons and two shoulders), the Game Boy's button cluster, the Game Boy Advance
-/// (a wide capsule with shoulders), the Master System pad, the Game Gear, the Mega Drive six-button pad and the PC Engine pad. Buttons are placed by name (<see cref="Slots"/>); a button of the layout that the drawing has no
+/// (a wide capsule with shoulders), the Master System pad, the Game Gear, the Mega Drive six-button pad, the Virtual Boy pad, the Pokémon Mini, the Game &amp; Watch and the PC Engine pad. Buttons are placed by name (<see cref="Slots"/>); a button of the layout that the drawing has no
 /// place for is drawn as a labelled pill under it, so any layout can be shown. No logos, no trademarks.
 /// </summary>
 public sealed class InputDisplayShape
@@ -60,6 +60,10 @@ public sealed class InputDisplayShape
         new("Up", PadSlotKind.Arm, cx - a / 2, cy - a * 1.5f, a, a), new("Down", PadSlotKind.Arm, cx - a / 2, cy + a / 2, a, a),
         new("Left", PadSlotKind.Arm, cx - a * 1.5f, cy - a / 2, a, a), new("Right", PadSlotKind.Arm, cx + a / 2, cy - a / 2, a, a),
     ];
+
+    /// <summary>A d-pad whose arms are named "<paramref name="prefix"/>Up" ... (the Virtual Boy's "Left Up", "Right Up", ...).</summary>
+    static PadSlot[] DPad(string prefix, float cx, float cy, float a) =>
+        [.. DPad(cx, cy, a).Select(s => s with { Button = prefix + s.Button })];
 
     static PadSlot Face(string name, float cx, float cy, uint color = 0, float r = 5.5f, string? label = null) =>
         new(name, PadSlotKind.Face, cx - r, cy - r, 2 * r, 2 * r, label ?? name, color);
@@ -107,6 +111,31 @@ public sealed class InputDisplayShape
         [new(PadPartKind.Capsule, 17, 17, 63, 17, 34), new(PadPartKind.Screen, 28, 6, 24, 20), new(PadPartKind.Cross, 15, 18, 6, 0)],
         [.. DPad(15, 18, 6), new("Start", PadSlotKind.Pill, 58, 5, 9, 4), Face("1", 60, 21), Face("2", 71, 17)]);
 
+    /// <summary>The Virtual Boy pad: a wide body with two grips hanging down (an M seen from the front), a d-pad at each end
+    /// ("Left ..." and "Right ..."), L and R on top, Select and Start under the left d-pad, B and A under the right one.</summary>
+    public static readonly InputDisplayShape VirtualBoy = new("Virtual Boy", 112, 56,
+        [new(PadPartKind.Capsule, 15, 24, 97, 24, 30), new(PadPartKind.Capsule, 15, 30, 11, 47, 18), new(PadPartKind.Capsule, 97, 30, 101, 47, 18),
+         new(PadPartKind.Cross, 17, 21, 6, 0), new(PadPartKind.Cross, 95, 21, 6, 0)],
+        [new("L", PadSlotKind.Tab, 6, 0, 20, 9, "L"), new("R", PadSlotKind.Tab, 86, 0, 20, 9, "R"),
+         .. DPad("Left ", 17, 21, 6), .. DPad("Right ", 95, 21, 6),
+         new("Select", PadSlotKind.Pill, 9, 35, 8, 4), new("Start", PadSlotKind.Pill, 8, 43, 8, 4),
+         Face("B", 91, 38), Face("A", 102, 46)]);
+
+    /// <summary>The Pokémon Mini: a small case with the screen at the top, the d-pad under its left end, B and A under its right
+    /// end and C beside it, the power key on the top edge and the shock sensor as a "Shake" pill between the d-pad and B.</summary>
+    public static readonly InputDisplayShape PokemonMini = new("Pokémon Mini", 74, 54,
+        [new(PadPartKind.Case, 0, 0, 74, 54), new(PadPartKind.Screen, 19, 5, 36, 24), new(PadPartKind.Cross, 14, 40, 5, 0)],
+        [.. DPad(14, 40, 5), Face("B", 50, 44), Face("A", 62, 37), Face("C", 65, 21),
+         new("Power", PadSlotKind.Pill, 7, 3, 9, 4), new("Shake", PadSlotKind.Pill, 28, 45, 12, 4)]);
+
+    /// <summary>The Game &amp; Watch: a wide case with the LCD in the middle, the movement keys as a d-pad left of it, the big
+    /// action button right of it (no letter: it is one button) and the unit's four small mode keys (Time, Alarm, Game A, Game B)
+    /// as pills under the LCD. A generic drawing of no particular unit.</summary>
+    public static readonly InputDisplayShape GameAndWatch = new("Game & Watch", 96, 46,
+        [new(PadPartKind.Case, 0, 0, 96, 46), new(PadPartKind.Screen, 23, 5, 50, 28), new(PadPartKind.Cross, 11, 24, 5, 0)],
+        [.. DPad(11, 24, 5), new("Action", PadSlotKind.Face, 79, 18, 12, 12),
+         new("Time", PadSlotKind.Pill, 24, 38, 9, 4), new("Alarm", PadSlotKind.Pill, 36, 38, 9, 4),
+         new("Game A", PadSlotKind.Pill, 51, 38, 9, 4), new("Game B", PadSlotKind.Pill, 63, 38, 9, 4)]);
     /// <summary>The Mega Drive six-button pad: a wide rounded body with the d-pad, Start in the middle, the X / Y / Z row
     /// above the A / B / C row (slanted a little, as the pad has them), Mode as a tab on the top right.</summary>
     public static readonly InputDisplayShape MegaDrive = new("Mega Drive", 88, 48,
@@ -141,11 +170,14 @@ public sealed class InputDisplayShape
         ConsoleSystem.GameBoyAdvance => GameBoyAdvance,
         ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem => MasterSystem,
         ConsoleSystem.GameGear => GameGear,
+        ConsoleSystem.VirtualBoy => VirtualBoy,
+        ConsoleSystem.PokemonMini => PokemonMini,
+        ConsoleSystem.GameAndWatch => GameAndWatch,
         ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X => MegaDrive,
         ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd => PcEngine,
         _ => Platforms.Find(system)?.Drawing,
     };
 
     /// <summary>Every drawing (tests).</summary>
-    public static IReadOnlyList<InputDisplayShape> All => [Nes, SuperNes, GameBoy, GameBoyAdvance, MasterSystem, GameGear, MegaDrive, PcEngine];
+    public static IReadOnlyList<InputDisplayShape> All => [Nes, SuperNes, GameBoy, GameBoyAdvance, MasterSystem, GameGear, MegaDrive, VirtualBoy, PokemonMini, GameAndWatch, PcEngine];
 }

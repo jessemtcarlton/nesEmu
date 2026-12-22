@@ -1,0 +1,18 @@
+{
+  "id": "vic20",
+  "order": 120,
+  "name": "Commodore VIC-20",
+  "maker": "Commodore",
+  "status": "in progress",
+  "branch": "commodore",
+  "summary": "Shares the 6502 core, VIAs, keyboard and media layer with the C64; the VIC chip is on branch vic20-vic.",
+  "planned": "Shares the 6502 core, VIAs, keyboard and media layer with the C64; the VIC chip is on branch vic20-vic.",
+  "variants": [
+    {
+      "name": "VIC-20",
+      "status": "in progress",
+      "notes": "branches commodore, vic20-vic"
+    }
+  ],
+  "compat": []
+}

@@ -45,6 +45,9 @@ static partial class CoreTest
         SuperNesCore();
         GameBoyAdvanceCore();
         SegaCores(); // CoreTest.Sms.cs
+        VirtualBoyCore(); // CoreTest.Vb.cs
+        PokemonMiniCore(); // CoreTest.Pm.cs
+        GameAndWatchCore(); // CoreTest.Gw.cs
         MegaDriveCore(); // CoreTest.Md.cs
         MarsCore(); // CoreTest.Mars.cs
         PcEngineCore(); // CoreTest.Pce.cs

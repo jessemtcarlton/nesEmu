@@ -101,7 +101,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         // Emulate straight at the device's native output rate: no resampling in the mixer, which is what keeps an
         // AudioTrack on the FAST (low-latency) path.
         (Nes.Apu.SampleRate, _burst) = NativeAudioConfig();
-        Gb.SampleRate = Snes.SampleRate = Gba.SampleRate = Sms.SampleRate = Md.SampleRate = Pce.SampleRate = Nes.Apu.SampleRate;
+        Gb.SampleRate = Snes.SampleRate = Gba.SampleRate = Sms.SampleRate = Md.SampleRate = Vb.SampleRate = Pm.SampleRate = Gw.SampleRate = Pce.SampleRate = Nes.Apu.SampleRate;
         _speedAudio = new SpeedAudio(Nes.Apu.SampleRate) { PitchCorrect = _pitchCorrect };
         InitMovies();
         _thread = new Thread(Loop) { IsBackground = true, Name = "Emulation" };
@@ -427,7 +427,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             c = OperatingSystem.IsAndroidVersionAtLeast(26) ? h.Surface!.LockHardwareCanvas() : h.LockCanvas();
             if (c == null) return;
             c.DrawColor(Color.Black);
-            DrawGame(c, sw, sh); // aspect / crop / filter: EmulatorHost.Display.cs
+            if (Cardboard is { } cardboard) CanvasDrawCardboard(c, cardboard, sw, sh); // EmulatorHost.Stereo.cs
+            else DrawGame(c, sw, sh); // aspect / crop / filter: EmulatorHost.Display.cs
         }
         catch { }
         finally
@@ -439,6 +440,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     void ConvertFrame()
     {
         if (!NesActive) { ConvertCoreFrame(); _ntscValid = false; return; } // EmulatorHost.System.cs
+        if (ConvertGlassesFrame()) { _ntscValid = false; return; } // a Famicom 3D System game in a 3-D view (EmulatorHost.Stereo.cs)
         // Ppu.FrameBuffer is 0xAARRGGBB; Android ARGB_8888 memory order is R,G,B,A = 0xAABBGGRR as a little-endian uint.
         var src = Nes.Ppu.FrameBuffer;
         fixed (uint* s = src)
@@ -481,6 +483,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     PortInput FillSampler()
     {
         var s = Sampler;
+        s.FamilyKeyboard = FamilyKeyboardPlugged; // the key bytes come from the on-screen / physical keyboard (MainActivity.FamilyBasic.cs)
         s.WidePads = PceActive;
         if (PceActive)
         {
@@ -488,9 +491,10 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             s.Pad1 = _input.Combined; s.Pad2 = _input.Pad2; s.Pad3 = _input.Pad3; s.Pad4 = _input.Pad4;
             return s.Sample();
         }
-        if (_core.System is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X)
+        if (_core.System is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X or ConsoleSystem.VirtualBoy)
         {
-            // the core's own frame bytes (ForCore): Super NES and Mega Drive pads 1-2 in bytes 0-1 / 2-3, the GBA's pad in bytes 0-1
+            // the core's own frame bytes (ForCore): Super NES and Mega Drive pads 1-2 in bytes 0-1 / 2-3, the GBA's and the Virtual
+            // Boy's pad in bytes 0-1
             int p1 = _input.Combined, p2 = SnesActive || MdActive ? _input.Pad2 : 0;
             s.Pad1 = p1 & 0xFF; s.Pad2 = (p1 >> 8) & 0xFF; s.Pad3 = p2 & 0xFF; s.Pad4 = (p2 >> 8) & 0xFF;
             s.Turbo = 0; s.Mic = false; s.PowerPad = 0;
@@ -498,7 +502,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         }
         s.Pad1 = _input.Combined & 0xFF; s.Pad2 = _input.Pad2; s.Pad3 = _input.Pad3; s.Pad4 = _input.Pad4;
         s.Turbo = _input.Turbo;
-        s.Mic = _input.Mic || _input.PadMic;
+        s.Mic = _input.Mic || _input.PadMic || PhoneShaken; // the Pokémon Mini reads the microphone flag as its shake (PmCore.PmNesPad)
         s.PowerPad = _input.PowerPad;
         // Arkanoid: finger position wins; otherwise the pad's left/right nudge the paddle and A/B press the button.
         int pt = Interlocked.Exchange(ref _input.PaddleTouch, -1);
@@ -544,6 +548,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             GlServiceRelease();
             // a debugger stop (breakpoint / step) idles the loop exactly like a pause; the debug screen resumes it
             bool running = _core.IsLoaded && !_netHold && !UserPaused && !LifecyclePaused && !(MenuPaused && Netplay == null) && NesDebugger is not { Broken: true };
+            UpdatePmRumble(running); // the Pokémon Mini's motor on the vibrator (EmulatorHost.PokemonMini.cs)
             if (!running)
             {
                 if (wasRunning) { AudioPause(); wasRunning = false; _speedAudio?.ResetMeasure(); _input.ReleaseLocks(); } // a pause releases locked fast-forward / rewind

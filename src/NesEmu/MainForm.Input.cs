@@ -119,6 +119,7 @@ public sealed partial class MainForm
             case Hotkey.ScreenshotFiltered: TakeScreenshot(true); break;
             case Hotkey.Fullscreen: ToggleFullscreen(); break;
             case Hotkey.RecordVideo: ToggleVideoHotkey(); break; // MainForm.Video.cs
+            case Hotkey.ToggleFamilyKeyboard: ToggleKeyboardMode(); break; // MainForm.FamilyBasic.cs
             case Hotkey.SwitchDiskSide: if (Host.DiskSides > 0) Host.NextDiskSide(); break;
             case Hotkey.CycleTurboRate:
                 {

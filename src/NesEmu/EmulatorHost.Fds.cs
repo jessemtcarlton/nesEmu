@@ -17,6 +17,8 @@ public sealed partial class EmulatorHost
     {
         if (!FdsBios.SearchDirs.Contains(DataDir)) FdsBios.SearchDirs.Add(DataDir);
         if (!GbaCore.GbaBiosFile.SearchDirs.Contains(DataDir)) GbaCore.GbaBiosFile.SearchDirs.Add(DataDir); // gba_bios.bin, the same way
+        if (!SnesCore.SnesAddOnBios.SearchDirs.Contains(DataDir)) SnesCore.SnesAddOnBios.SearchDirs.Add(DataDir); // STBIOS.bin, BS-X.bin
+        if (!PmCore.PmBios.SearchDirs.Contains(DataDir)) PmCore.PmBios.SearchDirs.Add(DataDir); // the Pokémon Mini's bios.min
         if (!MdCore.MarsBiosFile.SearchDirs.Contains(DataDir)) MdCore.MarsBiosFile.SearchDirs.Add(DataDir); // the 32X's three files
     }
 

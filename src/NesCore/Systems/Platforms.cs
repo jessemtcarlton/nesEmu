@@ -55,13 +55,16 @@ public static class Platforms
             B(ConsoleSystem.Nes, "nes", "Nintendo - Nintendo Entertainment System", "Nintendo - Family Computer", "Nintendo - Family Computer Disk System"),
             B(ConsoleSystem.GameBoy, "gb", "Nintendo - Game Boy"),
             B(ConsoleSystem.GameBoyColor, "gbc", "Nintendo - Game Boy Color"),
-            B(ConsoleSystem.SuperNes, "snes", "Nintendo - Super Nintendo Entertainment System"),
+            B(ConsoleSystem.SuperNes, "snes", "Nintendo - Super Nintendo Entertainment System", "Nintendo - Satellaview", "Nintendo - Sufami Turbo"),
             B(ConsoleSystem.GameBoyAdvance, "gba", "Nintendo - Game Boy Advance"),
             B(ConsoleSystem.Sg1000, "sg1000", "Sega - SG-1000"),
             B(ConsoleSystem.MasterSystem, "sms", "Sega - Master System - Mark III"),
             B(ConsoleSystem.GameGear, "gg", "Sega - Game Gear"),
             B(ConsoleSystem.MegaDrive, "md", "Sega - Mega Drive - Genesis"),
             B(ConsoleSystem.Sega32X, "32x", "Sega - 32X"),
+            B(ConsoleSystem.VirtualBoy, "vb", "Nintendo - Virtual Boy"),
+            B(ConsoleSystem.PokemonMini, "pokemini", "Nintendo - Pokemon Mini"),
+            B(ConsoleSystem.GameAndWatch, "gw", "Nintendo - Game & Watch"),
             B(ConsoleSystem.PcEngine, "pce", "NEC - PC Engine - TurboGrafx-16"),
             B(ConsoleSystem.SuperGrafx, "sgx", "NEC - PC Engine SuperGrafx"),
         ];
@@ -71,12 +74,7 @@ public static class Platforms
     /// platform's own id.</summary>
     public static string IdOf(ConsoleSystem s)
     {
-        if (Find(s) is { } e) return e.Id;
-        return s switch
-        {
-            ConsoleSystem.VirtualBoy => "vb", ConsoleSystem.PokemonMini => "pokemini", ConsoleSystem.GameAndWatch => "gw",
-            _ => "test",
-        };
+        return Find(s) is { } e ? e.Id : "test";
     }
 
     /// <summary>The entry of a system, or null (a value no built-in or plugin has).</summary>

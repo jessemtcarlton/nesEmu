@@ -51,6 +51,8 @@ static partial class Program
         EmulatorHost.InitFds();
         NesCore.FdsBios.Choice = (NesCore.FdsBiosChoice)Math.Clamp(settings.FdsBios, 0, 2);
         GbaCore.GbaBiosFile.Mode = (GbaCore.GbaBiosMode)Math.Clamp(settings.GbaBios, 0, 2);
+        SnesCore.SnesAddOnBios.Mode = (SnesCore.SnesAddOnBiosMode)Math.Clamp(settings.SnesAddOnBios, 0, 2);
+        PmCore.PmBios.Mode = (PmCore.PmBiosMode)Math.Clamp(settings.PmBios, 0, 2);
         MdCore.MarsBiosFile.Mode = (MdCore.MarsBiosMode)Math.Clamp(settings.MarsBios, 0, 2);
         PluginStartup.Load(settings, selfTest != null || pacingSecs > 0, approvePlugins); // before the window: its menus and filters list the plugins' platforms
         using var host = new EmulatorHost();
@@ -1031,6 +1033,7 @@ static partial class Program
         if (LibraryShots(form, host, rom, Shot) is int libFail and > 0) return libFail;
         if (PatchedGameTest(form, host, rom, Shot) is int patchFail and > 0) return patchFail;
         if (ControllersTest(form, host, Shot) is int ctlFail and > 0) return ctlFail;
+        if (FamilyBasicSelfTest(form, host, rom, outDir) is int fbFail and > 0) return fbFail; // Program.FamilyBasic.cs
         if (NsfPlayerTest(form, host, rom, outDir, Shot) is int nsfFail and > 0) return nsfFail;
         if (LuaEditorTest(form, host, outDir) is int luaFail and > 0) return luaFail;
         if (ThemeListTest(outDir) is int themeFail and > 0) return themeFail; // Program.Theme.cs
@@ -1041,6 +1044,9 @@ static partial class Program
         if (SuperNesSelfTest(form, host, outDir, Shot) is int snesFail and > 0) return snesFail; // Program.Consoles.cs
         if (GbaSelfTest(form, host, outDir, Shot) is int gbaFail and > 0) return gbaFail;
         if (SegaSelfTest(form, host, outDir, Shot) is int segaFail and > 0) return segaFail; // Program.Sega.cs
+        if (VirtualBoySelfTest(form, host, outDir, Shot) is int vbFail and > 0) return vbFail; // Program.VirtualBoy.cs
+        if (PokemonMiniSelfTest(form, host, outDir, Shot) is int pmFail and > 0) return pmFail; // Program.PokemonMini.cs
+        if (GameAndWatchSelfTest(form, host, outDir, Shot) is int gwFail and > 0) return gwFail; // Program.GameAndWatch.cs
         if (MegaDriveSelfTest(form, host, outDir, Shot) is int mdFail and > 0) return mdFail; // Program.MegaDrive.cs
         if (MarsSelfTest(form, host, outDir, Shot) is int marsFail and > 0) return marsFail; // Program.Mars.cs
         if (PcEngineSelfTest(form, host, outDir, Shot) is int pceFail and > 0) return pceFail; // Program.PcEngine.cs

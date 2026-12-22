@@ -1,0 +1,1791 @@
+{
+  "set": "pce",
+  "name": "PC Engine / TurboGrafx-16",
+  "date": "2026-12-21",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "source": "NesTest compat --json",
+  "games": [
+    {
+      "title": "1943 Kai (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "21 Emon - Mezase Hotel Ou!! (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Aero Blasters (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "After Burner II (Japan)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 100 pad not read for 3504 frames, interrupts masked, PC=$EE7B 256x240"
+    },
+    {
+      "title": "Air Zonk (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Alien Crush (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 2 frames (a fade) 256x240"
+    },
+    {
+      "title": "Andre Panza Kick Boxing (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240"
+    },
+    {
+      "title": "Aoi Blink (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240"
+    },
+    {
+      "title": "Appare! Gateball (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Armed F (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Artist Tool (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Atomic Robo-Kid Special (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Ballistix (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Bari Bari Densetsu (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Barunba (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 1 frames (a fade) 256x240"
+    },
+    {
+      "title": "Batman (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Battle Chopper (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240"
+    },
+    {
+      "title": "Battle Lode Runner (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Battle Royale (USA)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour 342x240"
+    },
+    {
+      "title": "Benkei Gaiden (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Bikkuriman World (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Blazing Lazers (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Bloody Wolf (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Bomberman '93 (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Bomberman '93 - Special Version (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Bomberman '94 (World) (Wii U Virtual Console)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Bomberman (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Bomberman - Users Battle (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Bonk 3 - Bonk's Big Adventure (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 2 frames (a fade) 256x240"
+    },
+    {
+      "title": "Bonk's Adventure (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Bonk's Revenge (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Bouken Danshaku Don - The Lost Sunheart (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Boxyboy (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Bravoman (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Break In (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Bubblegum Crash! - Knight Sabers 2034 (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Bull Fight - Ring no Hasha (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Burning Angels (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Busou Keiji - Cyber Cross (Japan)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 302 256x240"
+    },
+    {
+      "title": "Cadash (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Champion Wrestler (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Champions Forever Boxing (USA)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 192 342x240"
+    },
+    {
+      "title": "Chase H.Q. (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Chew-Man-Fu (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Chibi Maruko-chan - Quiz de Piihyara (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Chikudenya Toubei - Kubikiri Yakata Yori (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "China Warrior (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Circus Lido (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "City Hunter (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Columns (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Coryoon - Child of Dragon (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Cratermaze (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Cross Wiber - Cyber Combat Police (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Cyber Dodge (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Cyber Knight (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Cyber-Core (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Daichi-kun Crisis - Do Natural (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 15 frames (a fade) 256x240"
+    },
+    {
+      "title": "Daisenpuu (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Darius Alpha (World) (SG Enhanced) (Darius Cozmic Collection)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Darius Plus (Japan) (SG Enhanced)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Darkwing Duck (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Davis Cup Tennis (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240"
+    },
+    {
+      "title": "Dead Moon (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Deep Blue (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Detana!! TwinBee (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Devil's Crush (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Die Hard (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Digital Champ (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Don Doko Don! (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Doraemon - Nobita no Dorabian Night (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Double Dungeons (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Down Load (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Dragon Egg! (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Dragon Saber (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 2 frames (a fade) 256x240"
+    },
+    {
+      "title": "Dragon Spirit (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 30 frames (a fade) 256x240"
+    },
+    {
+      "title": "Dragon's Curse (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Drop Off (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Dungeon Explorer (USA)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 322 256x240"
+    },
+    {
+      "title": "Dungeons & Dragons - Order of the Griffon (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240"
+    },
+    {
+      "title": "Energy (Japan)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 250 256x240"
+    },
+    {
+      "title": "Eternal City - Toshi Tensou Keikaku (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "F-1 Dream (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "F-1 Pilot - You're King of Kings (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "F1 Circus '91 (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "F1 Circus '92 - The Speed of Sound (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "F1 Circus (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "F1 Triple Battle (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Falcon (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Fantasy Zone (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 112 frames (a fade) 256x240"
+    },
+    {
+      "title": "Fighting Run (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Final Blaster (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Final Lap Twin (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Final Match Tennis (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Final Soldier (Japan) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Fire Pro Wrestling - Combination Tag (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Fire Pro Wrestling 2 - 2nd Bout (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Fire Pro Wrestling 3 - Legend Bout (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Formation Soccer - Human Cup '90 (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Formation Soccer - On J League (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Fushigi no Yume no Alice (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Gai Flame (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Gaia no Monshou (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Galaga '90 (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Ganbare! Golf Boys (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Gekisha Boy (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Genji Tsuushin Agedama (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Genpei Toumaden (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Ghost Manor (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240"
+    },
+    {
+      "title": "Gokuraku! Chuuka Taisen (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Gomola Speed (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Gradius (World) (Wii U Virtual Console)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 35 frames (a fade) 256x240"
+    },
+    {
+      "title": "Gunboat (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Gunhed - Special Version (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Hana Taaka Daka! (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 2 frames (a fade) 256x240"
+    },
+    {
+      "title": "Hanii in the Sky (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Hanii on the Road (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Hatris (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Heavy Unit (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Hisou Kihei X-SERD (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Hit the Ice - VHL - The Official Video Hockey League (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Honoo no Toukyuuji - Dodge Danpei (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "ImageFight (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 19 frames (a fade) 256x240"
+    },
+    {
+      "title": "Impossamole (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "J.J. & Jeff (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "J.League Greatest Eleven (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Jack Nicklaus' Turbo Golf (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240"
+    },
+    {
+      "title": "Jackie Chan's Action Kung Fu (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Jaseiken Necromancer (World) (Wii U Virtual Console)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Jigoku Meguri (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Jinmu Denshou (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Juuouki (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Kaizou Choujin Shubibinman (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Kattobi! Takuhai-kun (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Keith Courage in Alpha Zones (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "KickBall (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Kiki Kaikai (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "King of Casino (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Klax (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240"
+    },
+    {
+      "title": "Knight Rider Special (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Kore ga Pro Yakyuu '89 (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Kore ga Pro Yakyuu '90 (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Kyuukyoku Tiger (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Legend of Hero Tonma (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240"
+    },
+    {
+      "title": "Legendary Axe II (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Legendary Axe, The (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Lode Runner - Lost Labyrinth (Japan)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1811 256x240"
+    },
+    {
+      "title": "Maerchen Maze (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 1 frames (a fade) 256x240"
+    },
+    {
+      "title": "Magical Chase (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Mahjong Gakuen - Touma Soushirou Toujou (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Mahjong Gakuen Mild - Touma Soushirou Toujou (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Mahjong Gokuu Special (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Mahjong Haouden - Kaiser's Quest (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Mahjong Shikaku Retsuden - Mahjong Wars (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Maison Ikkoku (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Makai Hakkenden Shada (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Makai Prince Dorabocchan (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Maniac Pro Wres - Asu e no Tatakai (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Metal Stoker (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Military Madness (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240"
+    },
+    {
+      "title": "Mizubaku Daibouken (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Momotarou Densetsu Gaiden - Dai-1-shuu (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Momotarou Densetsu II (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Momotarou Densetsu Turbo (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Momotarou Katsugeki (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Monster Pro Wres (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Morita Shougi PC (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240"
+    },
+    {
+      "title": "Moto Roader (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Moto Roader II (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Naxat Open (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Naxat Stadium (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Nazo no Mascarade (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Necros no Yousai (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Nekketsu Koukou Dodgeball-bu - PC Bangai Hen (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Nekketsu Koukou Dodgeball-bu - PC Soccer Hen (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Neutopia (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Neutopia II (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "New Adventure Island (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "NewZealand Story, The (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "NHK Taiga Drama - Taiheiki (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Night Creatures (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Niko Niko Pun (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Ninja Ryuukenden (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Ninja Spirit (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 15 frames (a fade) 342x240"
+    },
+    {
+      "title": "Ninja Warriors, The (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Obocchama-kun (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Operation Wolf (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Ordyne (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 2 frames (a fade) 256x240"
+    },
+    {
+      "title": "Out Live (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Out Run (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Override (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "P-47 - The Freedom Fighter (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Pac-Land (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Pachio-kun - Juuban Shoubu (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Parasol Stars - The Story of Bubble Bobble III (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Parodius Da! - Shinwa kara Owarai e (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 35 frames (a fade) 256x240"
+    },
+    {
+      "title": "Populous (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240"
+    },
+    {
+      "title": "Power Drift (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Power Eleven (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Power Gate (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Power Golf (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Power League '93 (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Power League 4 (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Power League 5 (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Power League II (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 16 frames (a fade) 256x240"
+    },
+    {
+      "title": "Power League III (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Power Tennis (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Pro Yakyuu World Stadium '91 (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 2 frames (a fade) 256x240"
+    },
+    {
+      "title": "Pro Yakyuu World Stadium (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 1 frames (a fade) 256x240"
+    },
+    {
+      "title": "Psycho Chaser (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Psychosis (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Puzzle Boy (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Puzznic (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "R-Type (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240"
+    },
+    {
+      "title": "Rabio Lepus Special (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Racing Damashii (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Raiden (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 2 frames (a fade) 256x240"
+    },
+    {
+      "title": "Rastan Saga II (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Rock-On (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Ryuukyuu (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "S.C.I. - Special Criminal Investigation (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Sadakichi Seven - Hideyoshi no Ougon (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Salamander (World) (Wii U Virtual Console)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Samurai-Ghost (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Sekigahara (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Sengoku Mahjong (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Shanghai (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240"
+    },
+    {
+      "title": "Shinobi (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Shiryou Sensen - War of the Dead (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Shockman (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Shougi Shodan Icchokusen (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Shougi Shoshinsha Muyou (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240"
+    },
+    {
+      "title": "SideArms (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240"
+    },
+    {
+      "title": "Silent Debuggers (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Sindibad - Chitei no Daimakyuu (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Sinistron (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Skweek (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Soldier Blade (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Soldier Blade - Special Version (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Somer Assault (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Son Son II (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Sonic Spike - World Championship Beach Volleyball (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Space Harrier (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Space Invaders - Fukkatsu no Hi (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Spin Pair (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Spiral Wave (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Splatterhouse (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Stratego (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Street Fighter II' - Champion Edition (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Super Metal Crusher (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Super Momotarou Dentetsu (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Super Momotarou Dentetsu II (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Super Star Soldier (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Super Volleyball (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Susanoou Densetsu (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Takeda Shingen (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Takin' It to the Hoop (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "TaleSpin (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Tatsujin (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Tatsunoko Fighter (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Tenseiryuu - Saint Dragon (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Terra Cresta II - Mandoler no Gyakushuu (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Thunder Blade (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Tiger Road (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Time Cruise (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Timeball (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Titan (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Toilet Kids (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Tower of Druaga, The (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 2 frames (a fade) 256x240"
+    },
+    {
+      "title": "Toy Shop Boys (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Tricky Kick (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Tsuppari Oozumou - Heisei Ban (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Tsuru Teruhito no Jissen Kabushiki Bai Bai Game (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Turrican (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "TV Sports Basketball (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240"
+    },
+    {
+      "title": "TV Sports Football (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240"
+    },
+    {
+      "title": "TV Sports Hockey (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240"
+    },
+    {
+      "title": "Valkyrie no Densetsu (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 2 frames (a fade) 256x240"
+    },
+    {
+      "title": "Veigues - Tactical Gladiator (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Victory Run (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Vigilante (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Volfied (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "W-Ring - The Double Rings (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Wai Wai Mahjong - Yukai na Janyuu-tachi (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Wallaby!! - Usagi no Kuni no Kangaroo Race (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Winning Shot (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240"
+    },
+    {
+      "title": "Wonder Momo (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "World Circuit (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "World Class Baseball (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "World Court Tennis (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 1 frames (a fade) 256x240"
+    },
+    {
+      "title": "World Jockey (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "World Sports Competition (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Xevious - Fardraut Saga (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Yo, Bro (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240"
+    },
+    {
+      "title": "You-You Jinsei (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 1 frames (a fade) 256x240"
+    },
+    {
+      "title": "Youkai Douchuuki (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Zero4 Champ (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    },
+    {
+      "title": "Zipang (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240"
+    }
+  ]
+}

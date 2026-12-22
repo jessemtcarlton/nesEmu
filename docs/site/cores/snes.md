@@ -1,0 +1,297 @@
+# Super NES / Super Famicom core
+
+The Super NES core emulates the NTSC and PAL Super NES (Super Famicom) with standard cartridges in the LoROM, HiROM and
+ExHiROM layouts, and five cartridge enhancement chips: DSP-1, DSP-2, Cx4, ST010 (and the board RAM they come with). The
+console class is `SnesCore.Snes` (`src/SnesCore/Snes.cs`, `Snes.Dma.cs`, and the `IConsoleCore` adapter in
+`Snes.Core.cs`); the project is `src/SnesCore`. Every part was written from public hardware documentation and test-ROM
+sources; the clean-room record is [SNESCORE.md](../../cleanroom/SNESCORE.md) for the console and
+[SNESCHIPS.md](../../cleanroom/SNESCHIPS.md) for the enhancement chips. No firmware file of any kind is needed.
+
+See also: [How we build cores](../how-we-build-cores.md), [Super NES compatibility](../compat/snes.md).
+
+## At a glance
+
+| Item | Value | Source |
+|---|---|---|
+| Main CPU | WDC 65C816 (the 5A22's core), 6 / 8 / 12 master clocks per bus cycle (3.58 / 2.68 / 1.79 MHz) | `Cpu65816.cs`, `Snes.Speed` |
+| Master clock | NTSC 945/44 MHz = 21.477272 MHz; PAL 21.28137 MHz | `Snes.NtscMasterClock`, `PalMasterClock` |
+| Scanline | 1364 master clocks (340 dots of 4 clocks); one 1360-clock line on every second non-interlaced NTSC frame; one 1368-clock line in PAL interlace | `Snes.NewLine` |
+| Frame | NTSC 262 lines, averaged 357366 clocks: 60.0988 Hz; PAL 312 lines: 50.0070 Hz | `Snes.NtscFrameRate`, `PalFrameRate` |
+| Resolution | 256 x 224 or 239 (overscan); 512 wide when any line of the frame is hi-res; height doubled in interlace (max 512 x 478) | `Snes.ComposeFrame` |
+| Sound CPU | Sony SPC700 at 1.024 MHz (own 24.576 MHz crystal), 64 KiB audio RAM | `Spc700.cs`, `SnesApu.cs` |
+| Sound chip | S-DSP, 8 BRR voices, 32000 Hz stereo; resampled to the host rate (default 48000), interleaved float stereo | `SnesDsp.cs`, `SnesApu.Output` |
+| Media | `.sfc` / `.smc` (and `.swc` / `.fig` in the apps), with or without a 512-byte copier header; up to 16 MiB | `SnesCartridge.Parse` |
+| Input | Two 12-button pads (B Y Select Start Up Down Left Right A X L R); multitap "a later stage" | `Snes.Core.cs` (`SnesInputLayout`) |
+
+## Timing and scheduling
+
+**Unit.** Time is counted in master clocks (`Snes._clock`, and `_h` for the position in the current line).
+
+**The CPU drives time.** `Cpu65816` makes exactly one `ICpuBus` call per bus cycle (`Read`, `Write` or `Idle`). The
+`Snes` implementation of those calls adds the cycle's length with `Tick(n)` before doing the access: `Speed(addr)` gives
+6, 8 or 12 clocks by address, and an internal (`Idle`) cycle is 6 clocks. Because the time is added per access, the
+per-address memory speeds and FastROM give the exact instruction timing without any cycle table.
+
+**Line events.** `Tick` runs `RunEvents` whenever `_h` passes the next fixed event position (`EventPos = [24, 536, 600,
+1112]`, then the line length):
+
+| H (clocks) | Event | Code |
+|---|---|---|
+| 24 | HDMA initialisation (line 0 only) | `HdmaInit` |
+| 536 | DRAM refresh: the CPU is held for 40 clocks | `RunEvents` case 1 |
+| 600 | The PPU draws the whole visible line from the register values at this moment | `SnesPpu.RenderLine` |
+| 1112 | HDMA transfers for the line (lines before vertical blank) | `HdmaLine` |
+| 1364 (1360 / 1368) | New line: V counter, vertical blank, frame end, sound catch-up | `NewLine` |
+
+**Interrupts.** `Tick` checks the H/V timer IRQ inside every advance (`CheckIrq`): the H position compared is
+`HTIME * 4 + 14` clocks, or 10 clocks in V-only mode. The IRQ is a level line on the CPU (`Cpu.IrqLine`) cleared by reading
+TIMEUP ($4211) or disabling the timer. NMI is raised at the start of vertical blank (line 225, or 240 with overscan) when
+enabled in NMITIMEN; enabling NMI while the vblank flag is still set raises it late, as on hardware. The CPU samples
+interrupt lines before each instruction (`Cpu65816.Step`).
+
+**DMA.** A write to MDMAEN ($420B) only records the channels; `RunFrame` runs the general-purpose DMA (`RunGpDma`) after
+the current instruction finishes. It aligns to 8 clocks, then costs 8 clocks per channel and 8 per byte. HDMA costs 18 + 8
+per active channel, plus 8 a byte, 8 for a new line counter and 16 for an indirect address (Anomie's figures, cited in
+`Snes.Dma.cs`). DMA and HDMA time is added with the same `Tick`, so line events and IRQs fire during long transfers.
+
+**Sound.** The sound module runs from its own clock. It is caught up (`CatchUpApu`, running the SPC700 to
+`_clock * 5632 / 118125` on NTSC or `* 102400 / 2128137` on PAL) whenever the CPU touches the ports $2140-$217F, at every
+new line, and at the end of `RunFrame`. Inside the module every SPC700 bus cycle is one 1.024 MHz tick
+(`SnesApu.Tick`); timers 0 and 1 step every 128 ticks (8 kHz), timer 2 every 16 (64 kHz), and the DSP produces one sample
+every 32 ticks.
+
+**Frame end.** `RunFrame` loops `Cpu.Step()` until `NewLine` reaches the vertical blank start line; at that point
+`ComposeFrame` builds the output picture, `FrameCount` increments and auto-joypad read is started if enabled.
+
+**Enhancement chips** are not scheduled: each command's results are ready as soon as the command is complete (DSP-1,
+DSP-2, ST010), and a Cx4 program runs to its stop instruction when it is started (cap of 4,000,000 instructions). See
+the chips section.
+
+## Memory map and buses
+
+The A bus is decoded in `Snes.ReadBus` / `WriteBus`; the cartridge map is a table of 4 KiB pages over the whole 24-bit
+space (`SnesCartridge._pageKind` / `_pageBase`, kinds none / ROM / SRAM / chip).
+
+| Banks | Addresses | Contents | Speed (clocks) |
+|---|---|---|---|
+| 00-3F, 80-BF | 0000-1FFF | First 8 KiB of work RAM | 8 |
+| 00-3F, 80-BF | 2100-21FF | B bus: PPU $2100-$213F, APU ports $2140-$217F (4 mirrored), WRAM port $2180-$2183 | 6 |
+| 00-3F, 80-BF | 2000-20FF, 2200-3FFF | Open bus | 6 |
+| 00-3F, 80-BF | 4000-41FF | Joypad serial ports $4016/$4017 | 12 |
+| 00-3F, 80-BF | 4200-43FF | CPU I/O ($4200-$421F) and DMA registers ($4300-$437F) | 6 |
+| 00-3F, 80-BF | 4400-5FFF | Open bus | 6 |
+| 00-3F, 80-BF | 6000-7FFF | Cartridge (SRAM on HiROM / ExHiROM, chip registers on Cx4 / DSP-1 HiROM boards) | 8 |
+| 00-3F, 80-BF | 8000-FFFF | Cartridge ROM | 8; 6 in banks 80+ when MEMSEL bit 0 is set |
+| 40-7D, C0-FF | 0000-FFFF | Cartridge | 8; 6 in banks C0+ with MEMSEL |
+| 7E-7F | 0000-FFFF | 128 KiB work RAM | 8 |
+
+**Open bus.** `_mdr` holds the last value on the data bus (set by every CPU read and write and by DMA); unmapped reads
+return it. The PPU keeps separate PPU1 and PPU2 open-bus latches for its partially driven registers (`SnesPpu.Read`), and
+STAT77 / STAT78 / the counter registers mix open-bus bits in where fullsnes says they float.
+
+**Cartridge layouts** (`SnesCartridge.BuildMap`): LoROM maps 32 KiB ROM banks at 8000-FFFF of banks 00-7D / 80-FF and at
+0000-7FFF of 40-7D / C0-FF, with SRAM at 70-7D / F0-FF:0000-7FFF (and 8000-FFFF too when the ROM is 2 MiB or less).
+HiROM maps 64 KiB banks at 40-7D / C0-FF and their upper halves at 00-3F / 80-BF, SRAM at 20-3F / A0-BF:6000-7FFF.
+ExHiROM puts the first 4 MiB at C0-FF and the rest at 40-7D. ROM sizes that are not a power of two mirror their last
+part (`RomOffset`).
+
+**WRAM port.** $2180-$2183 give a 17-bit auto-incrementing pointer into work RAM.
+
+**DMA units** (`Snes.Dma.cs`): eight channels, registers $43x0-$43xB (and $43xF mirroring $43xB), the eight transfer
+patterns, increment / decrement / fixed A-bus stepping, both directions, HDMA direct and indirect tables with repeat line
+counters. The A-bus side of a DMA cannot reach the B bus or the DMA registers (it reads open bus there).
+
+## CPU (65C816)
+
+- **Style:** an opcode `switch` in `Cpu65816.Ops.cs`; addressing-mode helpers spend their cycles through `Idle()` /
+  `Read()` / `Write()`, so each instruction makes the same sequence of bus cycles as the WDC datasheet's tables. It is
+  per-instruction code with per-cycle bus calls (no microcode table).
+- **Coverage:** every opcode (an undecoded one throws), native and emulation modes, 8/16-bit M and X, decimal mode, the
+  direct-page and stack wrapping rules of emulation mode (`_eaWrap`), MVN / MVP, WAI (an IRQ wakes it even with I set),
+  STP, WDM (skips its signature byte), NMI, IRQ, BRK, COP and ABORT (ABORT unused on the Super NES).
+- **Notable details:** the reset sequence spends five idle cycles before reading the vector; interrupts spend the cycles
+  of the replaced opcode fetch; in emulation mode the (dp,X) pointer's high byte is read from the same page even when DL is
+  not zero (gilyon cputest README); PLB / PLD and other 65C816-only instructions run with a 16-bit S and fix it up after.
+  At power on S is $01FF (some games never set it; commit `0769a3c`).
+- **Validation:** `NesTest snestest --part cpu` runs the SingleStepTests 65816 suite and compares registers, memory and
+  every bus cycle (`tools/NesTest/SnesCpuTest.cs`). Commit `8c6462a` records 5,080,136 of 5,080,400 passing, the rest
+  being the emulation-mode (dp,X) page wrap where the core follows the gilyon hardware note; the test harness now counts
+  those as known divergences (`SnesCpuTest.KnownDivergent`). gilyon's `cputest-basic` / `cputest-full` and krom's
+  CPU tests also run (below).
+
+## Video (PPU1 + PPU2)
+
+The two PPU chips are one class, `SnesPpu` (`SnesPpu.cs` for registers and memory ports, `SnesPpu.Render.cs` for the
+renderer). The renderer is a **scanline renderer**: each visible line is drawn whole at H = 600 from the registers as they
+are at that moment. Raster effects that change registers between lines (HDMA, H-IRQ handlers) are therefore seen;
+changes in the middle of a line are not.
+
+Per line: backgrounds (2/4/8 bpp, 8x8 or 16x16 tiles, offset-per-tile, mosaic, direct colour), mode 7 with EXTBG,
+sprites with the 32-sprite range limit and the 34-tile time limit, the two windows with their logic, main and sub screens,
+colour math (add / subtract, half, fixed colour, clip / prevent regions), pseudo hi-res and modes 5 / 6, and master
+brightness through a lookup table. Layer order follows the fullsnes BG priority chart (`BgZ`, with the mode 1 BG3
+priority bit).
+
+| Address | Name | Status | Notes |
+|---|---|---|---|
+| $2100 | INIDISP | Implemented | Forced blank, brightness; leaving forced blank on the first vblank line reloads the OAM address |
+| $2101 | OBSEL | Implemented | Size pairs, name base, name gap |
+| $2102-$2104 | OAMADD / OAMDATA | Implemented | Word latch for the low table, priority rotation bit; reloaded at vblank |
+| $2105 | BGMODE | Implemented | Modes 0-7, BG3 priority, 16x16 tiles |
+| $2106 | MOSAIC | Implemented | |
+| $2107-$210C | BGnSC, BGnnNBA | Implemented | |
+| $210D-$2114 | BGnHOFS / VOFS | Implemented | Write-twice latches; $210D/$210E also feed the mode 7 offsets |
+| $2115-$2119 | VMAIN, VMADD, VMDATA | Implemented | Address translation, increment on low or high byte; writes only in vblank or forced blank |
+| $211A-$2120 | M7SEL, M7A-M7Y | Implemented | |
+| $2121-$2122 | CGADD / CGDATA | Implemented | Writes are not blocked during active display |
+| $2123-$212B | Window registers | Implemented | |
+| $212C-$212F | TM, TS, TMW, TSW | Implemented | |
+| $2130-$2132 | CGWSEL, CGADSUB, COLDATA | Implemented | |
+| $2133 | SETINI | Partial | Overscan, interlace (doubled height), pseudo hi-res, EXTBG; per-field BG / OBJ interlace is not drawn (no use of the field in `SnesPpu.Render.cs`) |
+| $2134-$2136 | MPYL/M/H | Implemented | Signed M7A x M7B high byte |
+| $2137 | SLHV | Implemented | Latches counters when WRIO bit 7 is set |
+| $2138-$213A | OAM / VRAM read | Implemented | VRAM prefetch buffer |
+| $213B | CGDATAREAD | Implemented | |
+| $213C-$213D | OPHCT / OPVCT | Implemented | Two-read latches |
+| $213E-$213F | STAT77 / STAT78 | Implemented | Time / range over, field, latch flag, PAL bit; chip versions 1 and 3 |
+
+**Output.** `SnesPpu.Output` is 512 x 478 ARGB; `RowHires` marks hi-res rows. `ComposeFrame` makes the frame 512 wide if any
+row is hi-res and doubles the pixels of the normal rows. Hosts show the picture at 4:3 (8:7 pixels on a 256 line).
+
+**CPU-side I/O** ($4200-$421F, `Snes.WriteIo` / `ReadIo`): NMITIMEN, WRIO (with the counter latch on bit 7 falling), the
+multiplier and divider (results available at once; divide by zero gives $FFFF and the dividend as remainder), HTIME /
+VTIME, MDMAEN / HDMAEN, MEMSEL, RDNMI, TIMEUP, HVBJOY (H-blank when H >= 1096 or < 4; auto-joypad busy for 4224 clocks
+starting 520 clocks into vblank), the auto-joypad registers $4218-$421F and the serial ports $4016 / $4017.
+
+## Audio
+
+- **SPC700** (`Spc700.cs`, `Spc700.Ops.cs`): every instruction with its cycle-by-cycle bus pattern, dummy reads
+  included (they reach the I/O ports, so a dummy read of a timer output clears it). SLEEP / STOP halt it for good.
+  Validated against the SingleStepTests SPC700 suite (all pass, commit `8c6462a`) and gilyon's `spctest`.
+- **Sound module** (`SnesApu.cs`): 64 KiB RAM, the boot program at $FFC0-$FFFF while CONTROL bit 7 is set, three timers
+  ($FA-$FF), CONTROL ($F1: timer enables, port clears, boot ROM), DSP address / data ($F2 / $F3), the four ports in each
+  direction. TEST ($F0) is ignored (speed and RAM settings left normal). Writes to $F0-$FF also land in RAM.
+- **S-DSP** (`SnesDsp.cs`, `GaussTable.cs`): emulated **per sample**, not per DSP cycle. Eight voices with BRR decoding,
+  pitch and pitch modulation, 4-point Gaussian interpolation using the 512 table values printed in fullsnes, ADSR and GAIN
+  envelopes with the rate table, the noise generator, echo with the 8-tap FIR, echo feedback and write-enable, main and
+  echo volumes, FLG reset / mute / echo disable, ENDX. KON / KOFF are acted on every second sample (fullsnes "KON/KOFF
+  Notes").
+- **Resampling** (`SnesApu.Output`): each 32 kHz DSP sample produces as many host samples as fall before it, linearly
+  interpolated between the previous and current DSP sample, into a 16384-frame ring. `snestest` checks that one second
+  gives 44100 / 48000 samples at those rates.
+
+## Cartridges and enhancement chips
+
+**Header detection** (`SnesCartridge.Parse`): the copier header is dropped when the file size is 512 bytes over a multiple
+of 1 KiB. The internal header is chosen by scoring the LoROM ($7FC0), HiROM ($FFC0) and ExHiROM ($40FFC0) locations
+(checksum / complement, map mode, size bytes, a plausible reset vector and first opcode, printable title; the scoring is
+original). The country byte picks PAL (codes $02-$0C and $11) unless the host overrides the region.
+
+**Save RAM:** size from header byte $18 (1 << n KiB, up to 256 KiB), battery from the chipset byte; filled with $FF at
+load; exposed as `.srm` through `BatteryRam` / `GetBatteryRam` / `LoadBatteryRam`.
+
+| Chip | Games | Status | How |
+|---|---|---|---|
+| DSP-1 | Super Mario Kart, Pilotwings and 14 more | Runs | High-level: commands computed from the SNES Development Manual's equations (`SnesDsp1.cs`). Mapping per board (LoROM 30-3F or 60-6F, HiROM 00-1F / 00-0F + 20-2F) |
+| DSP-2 | Dungeon Master | Runs | High-level from public command descriptions (`SnesDsp2.cs`); told from DSP-1 by title; DR 20-3F:8000-BFFF, SR C000-FFFF |
+| Cx4 | Mega Man X2, X3 | Runs | Low-level: interprets the HG51B169 instruction set; the games' own programs run; data ROM rebuilt from formulas (`SnesCx4.cs`) |
+| ST010 | F1 ROC II | Runs, partial | High-level (`SnesSt010.cs`); command 05 (computer cars) does nothing; its 4 KiB battery RAM is the save RAM |
+| DSP-3 | SD Gundam GX | Refused | Message names the DSP-3 (detected by title) |
+| DSP-4 | Top Gear 3000 | Refused | Message names the DSP-4 (detected by title) |
+| ST011 | Hayazashi Nidan Morita Shougi | Refused | Detected by "MORITA" in the title |
+| ST018 | Hayazashi Nidan Morita Shougi 2 | Refused | Sub-type $02 |
+| Super FX (GSU) | Star Fox, Yoshi's Island, ... | Refused | |
+| SA-1 | | Refused | Map mode $x3 or chipset $3x |
+| S-DD1 | | Refused | |
+| SPC7110 | | Refused | |
+| OBC1 | | Refused | |
+| S-RTC | | Refused | |
+| Super Game Boy | | Refused | Chipset $E3 |
+| Satellaview | | Refused | Other chipset $Ex |
+| Sufami Turbo | | Refused | Title "ADD-ON BASE CASSETE" (commit `afdf33e`) |
+
+A refused game throws `SnesUnsupportedChipException` from `Snes.Load` with a message such as `"<title>" needs the Super
+FX (GSU) coprocessor, which this Super NES core does not emulate yet` (`SnesCartridge.ChipName`); the apps show it instead
+of a black screen. Sufami Turbo and Satellaview support is being developed on another branch and is **not** part of this
+core yet; on this branch both are only detected and refused. MSU-1 is not present.
+
+Chips are reached through the cartridge map's chip pages (`SnesCartridge.PageChip`, `ChipRegisterAt`) and implement the
+small `SnesCoprocessor` base (`Read`, `Write`, `Reset`).
+
+## Firmware
+
+| Firmware | Built-in replacement | Original |
+|---|---|---|
+| SPC700 IPL boot ROM (64 bytes) | `SnesApu.BootRom`, an original 64-byte program implementing the documented upload protocol ($BBAA signature, $CC kick, block transfers, jump with A = X = Y = 0, SP = $EF) | Not used, not loadable |
+| DSP-1 / DSP-2 / ST010 programs | Command-level replacements | Not used, not loadable |
+| Cx4 data ROM (3 KiB) | Rebuilt from fullsnes formulas; all 1024 entries equal a dump in an aggregate comparison (`NesTest sneschips cx4rom`) | Not used |
+
+Limits: code that enters the original IPL at an address other than $FFC0 is not supported (one homebrew demo uses $FFC9).
+The DSP-1 data ROM dump command (1Fh) answers zeros; its memory test (0Fh) reports success. Since there is no firmware
+choice, nothing firmware-related travels with save states.
+
+## Save states
+
+- `SaveStateRaw` / `LoadStateRaw` use the shared `StateSnapshot` walker over all fields of `Snes`, the CPU, PPU, APU, DSP
+  and the coprocessor; fields marked `[NonState]` (frame buffer, host settings, logs) and the ROM are excluded.
+- `SaveState` writes a 16-byte header (magic `SNSS`, version 1, ROM CRC32, layout signature) followed by the
+  Brotli-compressed body (`Snes.Core.cs`). `LoadState` refuses another game, another build's layout, a damaged or over 8
+  MiB body, and values out of range (`StateIsConsistent`: H, V, event stage, WRAM pointer, OAM address, DSP divider);
+  a refused state restores the console from an undo snapshot.
+- The Cx4 data ROM is rebuilt, not saved; the chip's RAM, ports and registers are saved.
+- `StateHash` (FNV-1a over both CPUs, clocks, all RAMs and key PPU registers) is used for desync checks.
+- The audio resampler position is saved; the old `_accN` field is kept always zero so the layout does not change.
+
+## Testing
+
+| Command | What it checks | Result stated in the repo |
+|---|---|---|
+| `NesTest snestest --part cpu` | SingleStepTests 65816, every bus cycle | 5,080,136 / 5,080,400; the rest are the documented (dp,X) wrap (commit `8c6462a`) |
+| `NesTest snestest --part spc` | SingleStepTests SPC700 (SLEEP / STOP skipped) | All pass (commit `8c6462a`) |
+| `NesTest snestest --part roms` | gilyon cputest-basic / cputest-full / spctest; krom CPU tests; krom picture ROMs shown after 2 s | gilyon all "Success", krom CPU 30/30 (commit `d6013bf`) |
+| `NesTest snestest --part state` | Sample counts at 44100 / 48000 Hz, determinism of two consoles, raw and file save-state round trips, damaged state refused | (no stored figure) |
+| `NesTest coretest` (`CoreTest.Snes.cs`) | Rewind, run-ahead with exact audio, rollback netplay, movies with a power cycle, RAM search, achievements map | All pass (commit `0769a3c`) |
+| `NesTest sneschips` | Chip command checks (DSP-1 protocol and commands, DSP-2, ST010, Cx4 programs and data ROM) | 50 DSP-1 checks at the time of `c31ea93`; later commits add DSP-2, Cx4, ST010 checks |
+| `NesTest sneschips sweep` | Boots every chip game of a set for 60 s | 16 DSP-1 games load and run (SNESCHIPS.md) |
+| `NesTest sneschips trace --script` | Logs chip commands and mode 7 registers with scripted input | Used for Mario Kart, Pilotwings, Mega Man X3, F1 ROC II (SNESCHIPS.md) |
+| `NesTest snesrun <rom>` / `snessweep` | Boot one game headless / sort a library into boots, black screen, crash, unsupported | (no stored figure) |
+
+Test ROMs are fetched by `scripts/fetch-snes-testroms.sh` into `testroms/snes`. No Super NES baseline file exists in
+`tools/NesTest/baselines`.
+
+## Accuracy notes and known gaps
+
+- Scanline renderer: mid-line register changes are not shown (`SnesPpu.Render.cs` class summary).
+- BG and OBJ interlace (SETINI bits 0 and 1 in modes 5 / 6) are not drawn per field; an interlaced frame is twice as tall
+  but both fields render the same line content (from `SnesPpu.Render.cs`, which never reads the field).
+- OAM and CGRAM writes are accepted at any time; only VRAM writes are limited to vblank / forced blank (`SnesPpu.Write`).
+- The multiplier and divider give results immediately rather than after their 8 / 16 CPU cycles (`Snes.WriteIo`).
+- General-purpose DMA starts after the instruction that wrote $420B finishes, not on the write cycle (`Snes.RunFrame`).
+- The S-DSP is emulated per 32 kHz sample, not per DSP cycle (`SnesDsp.cs` summary).
+- The APU TEST register ($F0) is ignored (`SnesApu.Write`).
+- The IPL replacement only supports entry at $FFC0 (SNESCORE.md).
+- DSP-1: rounding may differ in the last bit or two; the projection commands are derived from the manual's figures;
+  Pilotwings' plane banks and circles without input (attitude matrix order unsettled, open); Ace o Nerae! was on a black
+  screen at the 60 s mark (SNESCHIPS.md).
+- DSP-2 command 0D (row scaling) has no public description and is done as nearest-pixel scaling (SNESCHIPS.md).
+- ST010 command 05 does nothing, so computer cars do not race in F1 ROC II (SNESCHIPS.md, `SnesSt010.cs`).
+- Cx4: the chip's timing is not modelled; Mega Man X3's boss fights were not reached by the test script (SNESCHIPS.md).
+- Unsupported chips listed above (Super FX, SA-1, S-DD1, SPC7110, OBC1, S-RTC, DSP-3/4, ST011/018, Super Game Boy,
+  Satellaview, Sufami Turbo).
+- Only two standard pads: no multitap, mouse or Super Scope (`Snes.Core.cs`).
+
+## Improvements on the original hardware
+
+- **No firmware files at all:** the IPL boot ROM and the DSP-1, DSP-2 and ST010 programs are replaced, and the Cx4 data
+  ROM is rebuilt (`SnesApu.BootRom`, `SnesDsp1`, `SnesDsp2`, `SnesSt010`, `SnesCx4.DataRom`).
+- **Region override:** `Snes.RegionOverride` runs a game as NTSC or PAL regardless of its country code (Auto / NTSC / PAL in
+  the apps).
+- **Deterministic chip maths:** DSP-1 sine and cosine come from a table built with + - * / only, so results are identical
+  on every machine for netplay and replays (`SnesDsp1.cs`, SNESCHIPS.md).
+- **Mixed-resolution frames:** a frame where only some lines are hi-res is output at 512 wide with normal lines doubled,
+  so nothing is lost (`Snes.ComposeFrame`).
+- **Front-end features through `IConsoleCore`:** rewind, run-ahead (speculative frames discard audio), rollback netplay,
+  movies, RAM search over work RAM and SRAM, a RetroAchievements memory map, and lag-frame detection (`Snes.Core.cs`,
+  `Snes.LagFrame`).
+- **Safe save states:** a state from another game or build, or a damaged one, is refused and the console is left
+  unchanged.

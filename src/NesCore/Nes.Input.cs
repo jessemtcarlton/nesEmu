@@ -8,6 +8,10 @@ public sealed partial class Nes
     public readonly Arkanoid ArkanoidFamicom = new();
     public readonly PowerPad PowerPad = new();
     public readonly FourScore FourScore;
+    /// <summary>Family BASIC keyboard (<see cref="ExpansionDevice.FamilyBasicKeyboard"/>).</summary>
+    public readonly FamilyKeyboard FamilyKeyboard = new();
+    /// <summary>The Data Recorder behind the Family BASIC keyboard; the host inserts tapes and works the deck.</summary>
+    public readonly FamilyTape Tape;
     bool _mic;
 
     [NonState] InputConfig _inputConfig;
@@ -61,6 +65,11 @@ public sealed partial class Nes
             case ExpansionDevice.ArkanoidFamicom:
                 v |= ArkanoidFamicom.ReadExp(line, peek);
                 break;
+            case ExpansionDevice.FamilyBasicKeyboard:
+                // $4016 D1 = the tape (0 while the keyboard is disabled), $4017 D1-D4 = the selected matrix row and column
+                if (line == 0) { if (FamilyKeyboard.Enabled && Tape.Level()) v |= 0x02; }
+                else v |= FamilyKeyboard.Read();
+                break;
         }
         if (line == 0 && _mic) v |= 0x04;
         return (byte)(v & 0x1F);
@@ -75,16 +84,27 @@ public sealed partial class Nes
         ArkanoidFamicom.Strobe(level);
         PowerPad.Strobe(level);
         FourScore.Strobe(level);
+        FamilyKeyboard.Write(value);
+        if (_inputConfig.Expansion == ExpansionDevice.FamilyBasicKeyboard) Tape.Output(level);
     }
 
     /// <summary>
     /// Applies one frame of host input to every device. Call once before each <see cref="RunFrame"/>.
     /// Deterministic: turbo is derived from the PPU frame counter, nothing else is read from the host.
     /// </summary>
-    public void ApplyInput(in PortInput p)
+    public void ApplyInput(in PortInput input)
     {
-        LastInput = p;
-        if (p.Has(PortInput.FlagPower)) PowerOn(); else if (p.Has(PortInput.FlagReset)) Reset();
+        LastInput = input;
+        if (input.Has(PortInput.FlagPower)) PowerOn(); else if (input.Has(PortInput.FlagReset)) Reset();
+        var p = input;
+        if (_inputConfig.Expansion == ExpansionDevice.FamilyBasicKeyboard)
+        {
+            // these bytes carry key codes with the keyboard plugged in, not pads 3/4, light gun, paddle or mat
+            FamilyKeyboard.Update(input);
+            p.Pad3 = p.Pad4 = 0; p.ZapperX = p.ZapperY = p.Paddle = 0; p.PowerPad = 0;
+            p.Flags &= unchecked((byte)~PortInput.FlagZapperAim);
+        }
+        else FamilyKeyboard.Update(default);
         bool turboOn = p.TurboOn(Ppu.FrameCount);
         for (int i = 0; i < 4; i++)
         {

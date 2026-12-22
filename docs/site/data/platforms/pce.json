@@ -1,0 +1,45 @@
+{
+  "id": "pce",
+  "order": 100,
+  "name": "PC Engine / TurboGrafx-16",
+  "maker": "NEC / Hudson",
+  "status": "partial",
+  "branch": "pcengine",
+  "summary": "HuC6280 stepped an instruction (or block-transfer byte) at a time against line events; a line-based HuC6270 VDC, the HuC6260 VCE's three dot clocks, the PSG; the SuperGrafx's second VDC and priority mixer. HuCards only: the CD-ROM² unit is not emulated yet.",
+  "core": "cores/pce.md",
+  "cleanroom": ["../cleanroom/PCENGINE.md"],
+  "code": ["src/PceCore"],
+  "variants": [
+    { "name": "PC Engine (Japan)", "status": "done" },
+    { "name": "TurboGrafx-16 (USA), bit-reversed images undone", "status": "done" },
+    { "name": "SuperGrafx (second VDC, HuC6202 VPC, 32 KB RAM)", "status": "done" },
+    { "name": "HuCards: plain, 384 / 768 KB layouts, Street Fighter II' mapper, Populous RAM, copier headers", "status": "done" },
+    { "name": "Backup RAM (Tennokoe Bank / backup booster) as a battery save", "status": "done" },
+    { "name": "Two- and six-button pads, turbo switches, multitap (5 players)", "status": "done" },
+    { "name": "CD-ROM² / TurboGrafx-CD, Super CD-ROM², Arcade Card, System Card replacement", "status": "queued", "notes": "not started; PceCd.cs is a stub. .cue / .bin / .chd images are not opened" }
+  ],
+  "firmware": {
+    "summary": "None for HuCards",
+    "builtIn": "HuCard games need no firmware. The CD System Card (and BeamRacer's own replacement for it) is part of the CD work, not started.",
+    "original": "-"
+  },
+  "tests": [
+    { "suite": "SingleStepTests 65x02 (65C02 opcodes the HuC6280 shares)", "command": "NesTest pcetest --part cpu", "result": "418,000 / 418,000", "passed": 418000, "total": 418000, "source": "NesTest pcetest run on branch pcengine" },
+    { "suite": "HuC6280 instructions, cartridge layouts, pads, states, test card", "command": "NesTest pcetest --part ops / --part units", "result": "0 failed", "source": "tools/NesTest/PceTest.cs" },
+    { "suite": "Core checks: state round trip, determinism, rewind, run-ahead, 5-player netplay and movies, damaged states", "command": "NesTest coretest", "result": "all passed", "source": "tools/NesTest/CoreTest.Pce.cs" },
+    { "suite": "Regression baselines", "command": "NesTest baseline check tools/NesTest/baselines/pce-set.json (sgx-set.json)", "result": "297 + 5 entries", "source": "tools/NesTest/baselines" }
+  ],
+  "compat": ["pce", "sgx"],
+  "improvements": [
+    { "title": "Region switch", "detail": "Any game runs as a PC Engine or a TurboGrafx-16 (Auto by the file name's region tag), so region-locked HuCards start (Pce.TurboGrafxOverride)." },
+    { "title": "Odd images load", "detail": "Copier headers and bit-reversed TurboGrafx-16 dumps are fixed on load (PceCartridge.cs)." },
+    { "title": "Five-player netplay", "detail": "The multitap's five pads travel over netplay and in movies (protocol 20)." },
+    { "title": "Backup RAM for every HuCard", "detail": "A Tennokoe Bank / backup booster is always plugged in; its 2 KB is saved like a battery save." }
+  ],
+  "knownIssues": [
+    { "title": "No CD-ROM²", "detail": "No CD unit, ADPCM, CD-DA, Arcade Card or System Card; CD images are not opened.", "source": "src/PceCore/PceCd.cs" },
+    { "title": "Line-based VDC", "detail": "Register changes made mid-line show from the next line; VRAM access timing is not modelled.", "source": "src/PceCore/Vdc.cs" },
+    { "title": "Inferred timing and layouts", "detail": "The raster compare's timing past the display and the 384 KB card layout were inferred from games, not documents.", "source": "docs/cleanroom/PCENGINE.md" },
+    { "title": "Games that stop", "detail": "After Burner II runs into data and executes BRK; Dungeon Explorer freezes with the current 384 KB layout (an older one ran it but broke others); the rest stop on a blank or still screen for reasons not yet found.", "source": "NesTest compat sweep on branch pcengine", "games": ["After Burner II (Japan)", "Battle Royale (USA)", "Busou Keiji - Cyber Cross (Japan)", "Champions Forever Boxing (USA)", "Dungeon Explorer (USA)", "Energy (Japan)", "Lode Runner - Lost Labyrinth (Japan)"] }
+  ]
+}

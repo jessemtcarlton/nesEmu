@@ -1,0 +1,16 @@
+{
+  "id": "atarist",
+  "order": 170,
+  "name": "Atari ST",
+  "maker": "Atari",
+  "status": "queued",
+  "summary": "Planned: a 68000 computer, reusing the 68000 core, with keyboard and floppy media.",
+  "planned": "Planned: a 68000 computer, reusing the 68000 core, with keyboard and floppy media.",
+  "variants": [
+    {
+      "name": "Atari ST",
+      "status": "queued"
+    }
+  ],
+  "compat": []
+}

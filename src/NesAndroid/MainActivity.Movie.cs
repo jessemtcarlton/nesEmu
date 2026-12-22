@@ -45,6 +45,7 @@ public partial class MainActivity
             var li = _host.Movies.LastInput;
             t = _host.Movies.Describe() + "\n" + MovieSession.Buttons(li.Pad1) + (_host.Nes.InputConfig.PlayerCount > 1 ? "  " + MovieSession.Buttons(li.Pad2) : "");
         }
+        if (_host.IsLoaded && _host.FamilyKeyboardPlugged && _host.TapeStatus() is { Length: > 0 } tape) t = t.Length > 0 ? t + "\n" + tape : tape; // MainActivity.FamilyBasic.cs
         var full = InfoWithOsd(t, out var key); // + TAS on-screen display (MainActivity.Tas.cs)
         if (key != _infoKey) { _infoKey = key; _infoText.TextFormatted = full; }
         _infoText.Visibility = key.Length == 0 ? ViewStates.Invisible : ViewStates.Visible;

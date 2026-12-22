@@ -67,7 +67,7 @@ public sealed class Settings
     /// <summary>NesCore.PortDevice per port (0 = controller, 1 = Zapper, 2 = Arkanoid, 3/4 = Power Pad side A/B).</summary>
     public int Port1 { get; set; }
     public int Port2 { get; set; }
-    /// <summary>NesCore.ExpansionDevice (0 = none, 1 = Famicom 4-player, 2 = Arkanoid Famicom).</summary>
+    /// <summary>NesCore.ExpansionDevice (0 = none, 1 = Famicom 4-player, 2 = Arkanoid Famicom, 3 = Family BASIC keyboard).</summary>
     public int Expansion { get; set; }
     public bool FourScore { get; set; }
     /// <summary>Pick the devices from the ROM header / known-title list when a ROM is loaded.</summary>
@@ -107,6 +107,11 @@ public sealed class Settings
     /// <summary>Which BIOS Game Boy Advance games run on (GbaCore.GbaBiosMode): 0 = the user's gba_bios.bin if found, else the
     /// built-in one; 1 = always the built-in one; 2 = the user's only.</summary>
     public int GbaBios { get; set; }
+    /// <summary>Which BIOS Sufami Turbo and Satellaview games run on (SnesCore.SnesAddOnBiosMode): 0 = the user's original if
+    /// found, else the built-in one; 1 = always the built-in one; 2 = the user's only.</summary>
+    public int SnesAddOnBios { get; set; }
+    /// <summary>The Sufami Turbo game in slot B (a file path; empty = the slot is empty).</summary>
+    public string SufamiSlotB { get; set; } = "";
     /// <summary>Which boot ROMs 32X games run on (MdCore.MarsBiosMode): 0 = the user's three files if found, else the built-in
     /// ones; 1 = always the built-in ones; 2 = the user's only.</summary>
     public int MarsBios { get; set; }
@@ -119,6 +124,31 @@ public sealed class Settings
     public bool SmsFm { get; set; } = true;
     /// <summary>The Light Phaser on a Master System's port 1, aimed with the mouse.</summary>
     public bool SmsPhaser { get; set; }
+    /// <summary>How the Virtual Boy's two eyes are shown: "anaglyph" (red / cyan, the default), "left" (the left eye, red on black),
+    /// "sidebyside" (both pictures, parallel viewing) or "crosseye" (both, crossed viewing).</summary>
+    public string VbDisplay { get; set; } = "anaglyph";
+    /// <summary>How a Famicom 3D System or Master System 3-D glasses game shows while it drives the glasses: "off" (as the console
+    /// sends it, eyes on alternate frames), or a Virtual Boy display key ("anaglyph", "left", "sidebyside", "crosseye").</summary>
+    public string GlassesView { get; set; } = "off";
+    /// <summary>The VR headset's virtual screen: width in metres.</summary>
+    public double VrScreenWidth { get; set; } = 3.0;
+    /// <summary>The VR headset's virtual screen: distance from the viewer in metres.</summary>
+    public double VrDistance { get; set; } = 2.5;
+    /// <summary>The VR headset's virtual screen: height of its centre above (below if negative) the eyes, in metres.</summary>
+    public double VrHeight { get; set; }
+    /// <summary>The VR screen follows the head instead of staying in place.</summary>
+    public bool VrHeadLocked { get; set; }
+    /// <summary>A dim room behind the VR screen instead of black.</summary>
+    public bool VrDimRoom { get; set; }
+    /// <summary>Light scanlines on the VR screen.</summary>
+    public bool VrCrtLite { get; set; }
+    /// <summary>The TV or handheld frame around the VR screen.</summary>
+    public bool VrShowFrame { get; set; } = true;
+    /// <summary>Which BIOS Pokémon Mini games run on (PmCore.PmBiosMode): 0 = the user's bios.min if found, else the built-in one;
+    /// 1 = always the built-in one; 2 = only the user's.</summary>
+    public int PmBios { get; set; }
+    /// <summary>The Pokémon Mini's rumble motor runs player 1's controller's motors.</summary>
+    public bool PmRumble { get; set; } = true;
     /// <summary>The Mega Drive's region: "auto" (by the header and file name), "japan", "usa" or "europe" (PAL).</summary>
     public string MdRegion { get; set; } = "auto";
     /// <summary>Six-button pads on the Mega Drive (else three-button pads, for the few games that misread a six-button pad).</summary>

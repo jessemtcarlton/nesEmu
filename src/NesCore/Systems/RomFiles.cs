@@ -12,8 +12,9 @@ public static class RomFiles
     public static readonly string[] NesExtensions = { ".nes", ".unf", ".unif", ".fds", ".qd", ".nsf", ".nsfe" };
     /// <summary>Game Boy (.gb, also the Super Game Boy enhanced ones) and Game Boy Color (.gbc) cartridges.</summary>
     public static readonly string[] GameBoyExtensions = { ".gb", ".gbc" };
-    /// <summary>Super NES / Super Famicom cartridges (.smc / .swc / .fig usually carry a 512-byte copier header).</summary>
-    public static readonly string[] SuperNesExtensions = { ".sfc", ".smc", ".swc", ".fig" };
+    /// <summary>Super NES / Super Famicom cartridges (.smc / .swc / .fig usually carry a 512-byte copier header), Sufami Turbo
+    /// mini-cartridges (.st) and Satellaview memory packs (.bs), which run on the Super NES core through their BIOS cartridge.</summary>
+    public static readonly string[] SuperNesExtensions = { ".sfc", ".smc", ".swc", ".fig", ".st", ".bs" };
     /// <summary>Game Boy Advance cartridges.</summary>
     public static readonly string[] GameBoyAdvanceExtensions = { ".gba", ".agb" };
     /// <summary>SG-1000 and SC-3000 cartridges.</summary>
@@ -22,6 +23,15 @@ public static class RomFiles
     public static readonly string[] MasterSystemExtensions = { ".sms", ".mk3" };
     /// <summary>Game Gear cartridges.</summary>
     public static readonly string[] GameGearExtensions = { ".gg" };
+    /// <summary>Virtual Boy game paks.</summary>
+    public static readonly string[] VirtualBoyExtensions = { ".vb", ".vboy" };
+    /// <summary>Pokémon Mini game files.</summary>
+    public static readonly string[] PokemonMiniExtensions = { ".min" };
+    /// <summary>Game &amp; Watch program ROM dumps. ".bin" says nothing by itself (<see cref="SystemOfName"/> never answers it): a
+    /// .bin is a Game &amp; Watch program by its size and page layout (<see cref="IsGameAndWatchProgram"/>) or its library folder.</summary>
+    public static readonly string[] GameAndWatchExtensions = { ".bin" };
+    /// <summary>Sizes of the Game &amp; Watch program dumps: the SM-5A's 29 pages of 64 bytes, the SM510's 64 pages.</summary>
+    public const int GameAndWatchSm5aSize = 29 * 64, GameAndWatchSm510Size = 4096;
     /// <summary>Mega Drive / Genesis cartridges named as such (.smd: interleaved Super Magic Drive dumps). A ".bin" is one only by its
     /// content ("SEGA" at 100h, <see cref="IsMegaDriveContent"/>); it is listed last for zip entries and file dialogs.</summary>
     public static readonly string[] MegaDriveExtensions = { ".md", ".gen", ".smd" };
@@ -43,6 +53,9 @@ public static class RomFiles
         ConsoleSystem.Sg1000 => Sg1000Extensions,
         ConsoleSystem.MasterSystem => MasterSystemExtensions,
         ConsoleSystem.GameGear => GameGearExtensions,
+        ConsoleSystem.VirtualBoy => VirtualBoyExtensions,
+        ConsoleSystem.PokemonMini => PokemonMiniExtensions,
+        ConsoleSystem.GameAndWatch => GameAndWatchExtensions,
         ConsoleSystem.MegaDrive => MegaDriveFileExtensions,
         ConsoleSystem.Sega32X => Sega32XFileExtensions,
         ConsoleSystem.PcEngine => PcEngineExtensions,
@@ -65,6 +78,8 @@ public static class RomFiles
         foreach (var e in Sg1000Extensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Sg1000;
         foreach (var e in MasterSystemExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.MasterSystem;
         foreach (var e in GameGearExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.GameGear;
+        foreach (var e in VirtualBoyExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.VirtualBoy;
+        foreach (var e in PokemonMiniExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.PokemonMini;
         foreach (var e in MegaDriveExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.MegaDrive;
         foreach (var e in Sega32XExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Sega32X;
         foreach (var e in NesExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Nes;
@@ -148,6 +163,7 @@ public static class RomFiles
         foreach (int h in (ReadOnlySpan<int>)[0x7FF0, 0x3FF0, 0x1FF0])
             if (data.Length >= h + 16 && data.Slice(h, 8).SequenceEqual("TMR SEGA"u8))
                 return (data[h + 15] >> 4) is 5 or 6 or 7 ? ConsoleSystem.GameGear : ConsoleSystem.MasterSystem;
+        if (IsGameAndWatchProgram(data, fileSize)) return ConsoleSystem.GameAndWatch;
         if (IsMegaDriveContent(data, fileSize)) return Is32XContent(data) ? ConsoleSystem.Sega32X : ConsoleSystem.MegaDrive;
         int skip = (fileSize & 0x3FF) == 0x200 ? 0x200 : 0;
         foreach (int h in (ReadOnlySpan<int>)[0x7FC0, 0xFFC0])
@@ -161,13 +177,40 @@ public static class RomFiles
         return null;
     }
 
-    /// <summary>The system of a file on disk: by its name, or for a zip by its first known entry. Unknown files are NES (the
-    /// NES loader reads headerless and odd-named images by their content). Never throws for a damaged zip (NES then, whose
-    /// loader reports the problem).</summary>
+    /// <summary>
+    /// A Game &amp; Watch program ROM dump, by its size and layout (GwCore, docs/cleanroom/GWCORE.md): 1,856 bytes (SM-5A) or 4,096
+    /// (SM510), stored as pages of 64 bytes whose last byte (the page counter's unused 64th state) is the same filler on every
+    /// page, with real program bytes elsewhere; an SM510 dump's pages B-F of each of its four fields are empty (filler only).
+    /// <paramref name="data"/> may be the start of the file only (<paramref name="fileSize"/> is the whole file's): the pages it
+    /// holds whole are checked, at least 5 of them.
+    /// </summary>
+    public static bool IsGameAndWatchProgram(ReadOnlySpan<byte> data, long fileSize)
+    {
+        if (fileSize is not (GameAndWatchSm5aSize or GameAndWatchSm510Size)) return false;
+        int pages = (int)Math.Min(data.Length, fileSize) / 64;
+        if (pages < 5) return false;
+        byte filler = data[63];
+        bool code = false;
+        for (int p = 0; p < pages; p++)
+        {
+            var page = data.Slice(p * 64, 64);
+            if (page[63] != filler) return false;
+            bool empty = !page[..63].ContainsAnyExcept((byte)0);
+            if (fileSize == GameAndWatchSm510Size && (p & 15) >= 11 && !empty) return false;
+            if (!empty && page[..63].ContainsAnyExcept(page[0])) code = true;
+        }
+        return code;
+    }
+
+    /// <summary>The system of a file on disk: by its name, or for a zip by its first known entry; a file in a library folder named
+    /// after the Game &amp; Watch ("Nintendo - Game &amp; Watch", <see cref="Library.RomIndex.FolderHint"/>) is a Game &amp; Watch
+    /// program. Unknown files are NES (the NES loader reads headerless and odd-named images by their content). Never throws for a
+    /// damaged zip (NES then, whose loader reports the problem).</summary>
     public static ConsoleSystem Detect(string path)
     {
         var s = SystemOfName(path);
         if (s is { } named && named != ConsoleSystem.MegaDrive) return named;
+        if (InGameAndWatchFolder(path)) return ConsoleSystem.GameAndWatch;
         try
         {
             using var fs = File.OpenRead(path);
@@ -234,6 +277,19 @@ public static class RomFiles
         int n = 0;
         for (int r; n < head.Length && (r = es.Read(head, n, head.Length - n)) > 0;) n += r;
         return SystemOfContent(head.AsSpan(0, n), largest.Length) ?? Platforms.Probe(head.AsSpan(0, n), largest.Name, largest.Length) ?? ConsoleSystem.Nes;
+    }
+
+    /// <summary>A .bin or .zip file inside a folder the library knows as the Game &amp; Watch's (any folder of the path, '/' or
+    /// '\\' separated).</summary>
+    public static bool InGameAndWatchFolder(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        string ext = Path.GetExtension(path);
+        if (!ext.Equals(".bin", StringComparison.OrdinalIgnoreCase) && !ext.Equals(".zip", StringComparison.OrdinalIgnoreCase)) return false;
+        var parts = path.Split('/', '\\');
+        for (int i = parts.Length - 2; i >= 0; i--)
+            if (Library.RomIndex.FolderHint(parts[i]).System is { } s) return s == ConsoleSystem.GameAndWatch;
+        return false;
     }
 
     public static bool IsZip(ReadOnlySpan<byte> data) => data.Length >= 4 && data[0] == 'P' && data[1] == 'K' && data[2] == 3 && data[3] == 4;

@@ -148,6 +148,7 @@ public sealed partial class Sms : IZ80Bus
     /// <summary>Power on: RAM cleared, every chip reset, then <see cref="Reset"/>.</summary>
     public void PowerOn()
     {
+        _glasses.Reset(); _glassesRight = false;
         Array.Clear(_ram);
         Vdp.PowerOn();
         Psg.Reset();
@@ -265,6 +266,7 @@ public sealed partial class Sms : IZ80Bus
         {
             Array.Copy(Vdp.Screen, FrameBuffer, 256 * lines);
             FrameWidth = 256; FrameHeight = lines;
+            if (Model == SmsModel.MasterSystem) _glasses.EndFrame(_glassesRight, FrameBuffer, FrameWidth, FrameHeight);
         }
     }
 
@@ -286,7 +288,11 @@ public sealed partial class Sms : IZ80Bus
         {
             if (_cartRamHigh) _cartRam[a & 0x3FFF] = v;
             else _ram[a & RamMask] = v;
-            if (a >= 0xFFFC && _mapper == SmsMapper.Sega) WriteSegaRegister(a, v);
+            if (a >= 0xFFF8)
+            {
+                if (a < 0xFFFC) _glassesRight = (v & 1) == 0; // the 3-D glasses (Sms.Glasses.cs)
+                else if (_mapper == SmsMapper.Sega) WriteSegaRegister(a, v);
+            }
             return;
         }
         WriteCart(a, v);

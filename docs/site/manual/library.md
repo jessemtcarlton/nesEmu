@@ -1,0 +1,111 @@
+# The library
+
+[Manual contents](index.md)
+
+The library lists the games in a folder of yours, with search, filters, favourites, recently played games and patched
+games. It never changes or moves your files: what it learns is kept in BeamRacer's own data folder.
+
+## Desktop: the Library window
+
+Open it with **File > Library...** (Ctrl+Shift+O). It is a separate window; the main window keeps running.
+
+### Choosing the folder
+
+The button at the bottom right reads "Choose library folder..." until a folder is set, then "Folder: <path>". Its menu:
+
+| Item | What it does |
+|---|---|
+| Change folder... | pick the folder that holds your games |
+| Reload (F5) | read the folder again |
+| Open in Explorer | open the folder |
+| Show library when BeamRacer starts without a game | open this window at start when no game was given on the command line (on by default) |
+| Download box art (libretro-thumbnails on GitHub) | show cover pictures in the preview (off by default; see below) |
+
+### Two kinds of folder
+
+- **A folder with an `index.csv`** (for example a "Definitive" set made by `tools/romset/definitive.py`) is used as it is.
+  The index gives titles, version tags, categories (Games, Translations, Homebrew, Asia Unlicensed, Arcade, Prototypes...),
+  regions, a "verified good dump" mark and mappers. Loading it takes milliseconds.
+- **Any other folder is scanned.** Each file's system (and for NES games the mapper) comes from its first bytes; a zip's
+  from the first game inside it. Files that are not games are skipped, and so are folders named in the No-Intro / Redump
+  style after systems BeamRacer does not run (for example "Nintendo - Virtual Boy" or "Nintendo - Nintendo 64"), without
+  being opened. Folders named after systems it runs ("Sega - Mega Drive - Genesis", "Sega - 32X", "NEC - PC Engine - TurboGrafx-16",
+  "NEC - PC Engine SuperGrafx", ...) are scanned.
+
+### The scan cache
+
+What a scan learnt is saved in `library-cache\` inside the data folder, one file per library folder, keyed by each file's
+relative path, size and date. The next time, the cached list appears at once and a background scan (two below-normal
+threads) opens only new or changed files. Files that are gone drop out. Files that are not games are remembered too, so
+they are not opened again. The status line shows the scan's progress.
+
+### Finding a game
+
+- **Search box** ("Search titles  (Ctrl+F)"). Ctrl+F or F3 jump to it; Esc clears it (Esc with an empty box closes the
+  window). Typing while the list has the focus goes on editing the search, and Up at the top of the list returns to it.
+- **System filter**: All systems, NES, Game Boy, Game Boy Color, Super NES, Game Boy Advance, SG-1000, Master System,
+  Game Gear, Virtual Boy, Pokémon Mini, Game & Watch, Mega Drive / Genesis, 32X, PC Engine / TurboGrafx-16, SuperGrafx,
+  then each plugin platform.
+- **Region filter** and **mapper filter** ("All regions", "All mappers").
+- **Views** (the row of tabs): ★ Favourites, Recent, All (with its count), then each category with its count.
+  Ctrl+1 to Ctrl+9 select the first nine views.
+- **Columns**: ★, Title, Version / tags, System, Category, Region, ✓ (verified dump), Mapper, Last played. Click a
+  header to sort.
+
+The right-hand pane shows a picture (box art when enabled, otherwise "No screenshot") and details: title, system,
+category, region, mapper, CRC32 without header, size, when it was last played and the file name. For a patched game it
+shows the ROM and patch files and the name its saves use.
+
+### Keys in the Library window
+
+| Key | Action |
+|---|---|
+| Enter or double-click | Play |
+| Ctrl+D | add to / remove from favourites |
+| F2 | rename a patched game |
+| F5 | reload the folder |
+| Ctrl+F, F3 | search box |
+| Esc | clear the search, or close the window |
+| Ctrl+1 ... Ctrl+9 | select a view |
+
+### Right-click menu
+
+For a game: **Play** (Enter), **Add to favourites** / **Remove from favourites** (Ctrl+D), **Remove from recently
+played** (when it was played), **Apply patch...** ("Play this ROM with an IPS / UPS / BPS patch; the combination is
+remembered as its own library entry with its own saves"), **Open containing folder**, **Copy path**.
+
+For a patched game: **Play**, favourites, **Rename...** (F2), **Remove from library** (forgets the ROM + patch
+combination; the ROM, the patch and the saves stay on disk), **Show patch file in Explorer**, **Open containing folder
+(ROM)**, **Copy paths**.
+
+### Box art
+
+Off by default. Turning on **Download box art (libretro-thumbnails on GitHub)** asks first: "Only the name of the selected
+game is sent (to find its picture); pictures are cached in BeamRacer's settings folder." Pictures come from the
+libretro-thumbnails collection on GitHub and are kept in `boxart\` in the data folder.
+
+## Android: the Library screen
+
+Open it with ☰ > **Game** > **Library...**.
+
+- **+ Add folder...** adds a folder (through the Android folder picker, which grants access). You can add several.
+  Long-press a folder's row to remove it ("Stop scanning this folder? Your files are not touched.").
+- **Open file...** opens a single file; **Close** goes back to the game.
+- **Search the shelf** filters by title; chips filter by system ("All systems" and each system present).
+- Sections show **Recently played** and **Patched games** as well as the folders' games.
+- Long-press a game for **Apply patch...**; long-press a patched game for **Rename...**, **Add to favourites** /
+  **Remove from favourites** and **Remove from library**.
+- **Box art** turns cover pictures on or off (the same switch is in ☰ > **Sync & box art** > "Box art in the library
+  (downloads covers)"). Off by default; only game names are sent.
+- An empty library shows: "Empty garage. Add a folder of your own game backups ("Add folder...") and they line up here,
+  or open a single file with "Open file..."."
+
+The scan cache works as on the desktop (kept in the app's own storage, never in your folder).
+
+## Patched games in the library
+
+A ROM opened with an explicitly chosen patch becomes a library entry of its own (see [Opening games](opening-games.md#patches)).
+If its ROM or patch file is missing, the entry says so ("ROM not found: ...", "Patch not found: ...") and offers to
+remove it; its saves are kept.
+
+Next: [Desktop menus](menus-desktop.md)

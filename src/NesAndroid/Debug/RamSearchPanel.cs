@@ -249,7 +249,7 @@ public sealed class RamSearchPanel : DebugPanel
 
     void AddManual()
     {
-        if (!int.TryParse((_addAddr.Text ?? "").Trim().TrimStart('$'), System.Globalization.NumberStyles.HexNumber, null, out int a) || a < 0 || a > 0xFFFF)
+        if (!int.TryParse((_addAddr.Text ?? "").Trim().TrimStart('$'), System.Globalization.NumberStyles.HexNumber, null, out int a) || a < 0 || (a > 0xFFFF && _host.Core is Nes))
         { Toast("Enter an address in hex, e.g. 075A"); return; }
         lock (_host.EmuLock) _host.Nes.Watch.Add(a, CurFormat(), "", _hex.Checked);
         _host.WatchChanged();

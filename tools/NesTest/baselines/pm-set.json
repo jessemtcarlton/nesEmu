@@ -1,0 +1,122 @@
+{
+  "comment": "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+  "frames": [
+    600,
+    1800,
+    3000
+  ],
+  "roms": {
+    "set:Nintendo - Pokemon Mini/Lunch Time (USA) (GameCube).zip": {
+      "system": "PM",
+      "crc": "05c5c126",
+      "600": "6516670c:a5ef89c5",
+      "1800": "4fa83b4b:7f31d8c5",
+      "3000": "6c816810:0a928315"
+    },
+    "set:Nintendo - Pokemon Mini/Pichu Bros. Mini (Japan).zip": {
+      "system": "PM",
+      "crc": "00d8c968",
+      "600": "33d337d2:178347c5",
+      "1800": "304785de:a8fccb15",
+      "3000": "b4c8a647:bfba3465"
+    },
+    "set:Nintendo - Pokemon Mini/Pokemon Party Mini (USA).zip": {
+      "system": "PM",
+      "crc": "938d3819",
+      "600": "ad7cf08d:09de6045",
+      "1800": "debcb650:09de6045",
+      "3000": "0d65d488:09de6045"
+    },
+    "set:Nintendo - Pokemon Mini/Pokemon Party Mini - Baseline Judge (USA) (GameCube).zip": {
+      "system": "PM",
+      "crc": "0cfb4d1c",
+      "600": "0f1b7522:121a6f45",
+      "1800": "c53fd172:95730bc5",
+      "3000": "7d9bd6d3:121a6f45"
+    },
+    "set:Nintendo - Pokemon Mini/Pokemon Party Mini - Chansey's Dribble (Europe) (GameCube).zip": {
+      "system": "PM",
+      "crc": "ba504497",
+      "600": "e66bed0f:42eddf45",
+      "1800": "49b1900d:36466a0c",
+      "3000": "70f82317:dd324c96"
+    },
+    "set:Nintendo - Pokemon Mini/Pokemon Party Mini - Ricochet Dribble (USA) (GameCube).zip": {
+      "system": "PM",
+      "crc": "3322ed38",
+      "600": "e66bed0f:42eddf45",
+      "1800": "49b1900d:36466a0c",
+      "3000": "70f82317:dd324c96"
+    },
+    "set:Nintendo - Pokemon Mini/Pokemon Party Mini - Rocket Start (USA) (GameCube).zip": {
+      "system": "PM",
+      "crc": "44c5271e",
+      "600": "7591ef60:d06550c5",
+      "1800": "464dcf84:d06550c5",
+      "3000": "6509c31a:37887ac5"
+    },
+    "set:Nintendo - Pokemon Mini/Pokemon Party Mini - Slowking's Judge (Europe) (GameCube).zip": {
+      "system": "PM",
+      "crc": "9fd4d48b",
+      "600": "0f1b7522:121a6f45",
+      "1800": "c53fd172:95730bc5",
+      "3000": "7d9bd6d3:121a6f45"
+    },
+    "set:Nintendo - Pokemon Mini/Pokemon Pinball Mini (USA, Europe).zip": {
+      "system": "PM",
+      "crc": "a0091534",
+      "600": "8a13fa3b:da9fbbc5",
+      "1800": "3fc5e0c4:ae0b8145",
+      "3000": "fd1e0df4:ec115d0e"
+    },
+    "set:Nintendo - Pokemon Mini/Pokemon Puzzle Collection (USA, Europe).zip": {
+      "system": "PM",
+      "crc": "2b348340",
+      "600": "633806b6:4a72d686",
+      "1800": "37aa0bcc:dab31d47",
+      "3000": "5107c752:3c9c8d06"
+    },
+    "set:Nintendo - Pokemon Mini/Pokemon Puzzle Collection Vol. 2 (Japan).zip": {
+      "system": "PM",
+      "crc": "76a1bbf8",
+      "600": "13f6a863:d8b2a40a",
+      "1800": "7c15509e:be7950ee",
+      "3000": "d5899797:953f5946"
+    },
+    "set:Nintendo - Pokemon Mini/Pokemon Race Mini (Japan).zip": {
+      "system": "PM",
+      "crc": "f8c842b5",
+      "600": "af58e264:df2d5645",
+      "1800": "51bdb2de:f274eec5",
+      "3000": "76189d63:5e7be377"
+    },
+    "set:Nintendo - Pokemon Mini/Pokemon Sodateyasan Mini (Japan).zip": {
+      "system": "PM",
+      "crc": "d55fc4c8",
+      "600": "576eec76:d15ea126",
+      "1800": "967911e8:19923145",
+      "3000": "bbe17dcc:39d22c18"
+    },
+    "set:Nintendo - Pokemon Mini/Pokemon Tetris (Europe) (En,Ja,Fr).zip": {
+      "system": "PM",
+      "crc": "2fb23527",
+      "600": "f7aead8b:ea5be4e5",
+      "1800": "40b67047:18b87745",
+      "3000": "35eb1d83:07928ac5"
+    },
+    "set:Nintendo - Pokemon Mini/Pokemon Zany Cards (USA, Europe).zip": {
+      "system": "PM",
+      "crc": "8a2fc063",
+      "600": "beba8ad3:9c347314",
+      "1800": "6b42e009:a99c1345",
+      "3000": "ab447ec5:f739f2c5"
+    },
+    "set:Nintendo - Pokemon Mini/Togepi no Daibouken (Japan).zip": {
+      "system": "PM",
+      "crc": "33b3492b",
+      "600": "c96abacb:80e2a345",
+      "1800": "786305b2:a1a60cac",
+      "3000": "1fbd053a:79268945"
+    }
+  }
+}

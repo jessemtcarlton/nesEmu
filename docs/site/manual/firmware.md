@@ -1,0 +1,91 @@
+# Firmware (BIOS and boot ROMs)
+
+[Manual contents](index.md)
+
+No system needs a file of yours to run. Where a console had a BIOS or boot ROM, BeamRacer has its own replacement, written
+for the project from public documentation. You can still give it the console's original file if you have one.
+
+| System | Firmware | Needed? | File(s) |
+|---|---|---|---|
+| NES / Famicom | none | - | - |
+| Famicom Disk System | the FDS BIOS (8 KB) | optional: a built-in BIOS is included | `disksys.rom` |
+| Game Boy | boot ROM (the logo scroll) | optional: games start without one, or with BeamRacer's own intro | any file, 256 bytes |
+| Game Boy Color | boot ROM | optional, as above | any file, 2304 bytes |
+| Super NES | none (the sound CPU's small boot program is part of the emulation) | - | - |
+| Game Boy Advance | the GBA BIOS (16 KB) | optional: a built-in BIOS is included | `gba_bios.bin` |
+| SG-1000, Master System, Game Gear | none | - | - |
+| Mega Drive / Genesis | none | - | - |
+| PC Engine / TurboGrafx-16, SuperGrafx (HuCards) | none | - | - |
+| 32X | three boot ROMs | optional: built-in boot programs are included | `32X_G_BIOS.BIN` (68000 vectors, 256 bytes), `32X_M_BIOS.BIN` (master SH-2), `32X_S_BIOS.BIN` (slave SH-2) |
+| Plugin platforms | as the plugin declares | depends on the plugin: some have a built-in replacement, some need the file | the plugin's file name |
+
+## The three-way BIOS setting
+
+The FDS, GBA and 32X each have the same three choices:
+
+| Choice | Desktop caption | Android caption | Meaning |
+|---|---|---|---|
+| Automatic (default) | Automatic (disksys.rom if found, else built-in) / Automatic (gba_bios.bin if found, else built-in) / Automatic (the original files if found, else built-in) | Auto | your file when one is found, otherwise the built-in one |
+| Built-in | Built-in (BeamRacer's own) | Built-in | always BeamRacer's |
+| Original only | Original disksys.rom only / Original gba_bios.bin only / Original files only | Original only / gba_bios.bin / Original files | only your file; the game does not start without it |
+
+Where the settings are:
+
+- FDS: desktop **Disk > FDS BIOS**; Android ☰ > **Game** > **FDS BIOS** and **Set disksys.rom...**.
+- GBA: desktop **Emulation > Game Boy Advance > BIOS**; Android ☰ > **Game Boy Advance** > **BIOS** and **Import
+  gba_bios.bin...**.
+- 32X: desktop **Emulation > 32X > BIOS**; Android ☰ > **32X** > **BIOS** and **Import the 32X BIOS files...**.
+
+A change restarts a running GBA or 32X game; the FDS choice applies from the next disk game loaded.
+
+## Where BeamRacer looks for your files
+
+Desktop, in this order: a file you chose with **Set ...** (it is copied into the data folder), the data folder
+(`%APPDATA%\BeamRacer` or `UserData`), the folder of `BeamRacer.exe`, and the game's folder. For the 32X all three files
+must be in the same folder, with the right sizes. The GBA BIOS is also found under the names `GBA_BIOS.bin`,
+`GBA_BIOS.BIN`, `gba.bin` and `bios.gba`. Environment variables `NES_FDS_BIOS` and `GBA_BIOS` can also name a file
+(meant for testing).
+
+Android: the files you import are copied into the app's storage.
+
+BeamRacer runs your original files as they are; it does not examine or change them.
+
+## When the original is required but missing
+
+With "Original only" chosen and no file found:
+
+- Desktop: a dialog titled "BeamRacer - FDS BIOS required", "BeamRacer - Game Boy Advance BIOS required" or "BeamRacer -
+  32X BIOS required". For the FDS it says to place `disksys.rom` next to `BeamRacer.exe` or the game, and offers to select
+  it. Choose Automatic or Built-in to play with BeamRacer's own BIOS instead.
+- Android: "Cannot run this game", for example "...Import it in the menu (Game Boy Advance > Import gba_bios.bin), or
+  choose Auto or Built-in." For the FDS the app asks for the BIOS file.
+- A plugin platform: "<platform> needs <description> (<file>): choose it in Emulation > Platform settings > <platform>, or
+  put it next to the game." (The desktop menu is actually **Emulation > Platforms > <platform> settings...**.)
+
+## Game Boy boot ROMs
+
+- **Emulation > Game Boy > Start games without a boot ROM** (default): the game starts at once, as after the boot ROM.
+- **Start games with BeamRacer's own boot intro**: BeamRacer's own start-up animation.
+- **Original Game Boy boot ROM (none)...** / **Original Game Boy Color boot ROM (none)...**: choose the original file (256
+  or 2304 bytes); the caption then names it. Android: **Original Game Boy boot ROM...**, **Original Game Boy Color boot
+  ROM...**, **Forget the original boot ROMs**.
+
+## How BIOS identity travels
+
+A BIOS is code the game runs, so a save state, a movie or a netplay session only replays exactly on the same BIOS.
+BeamRacer gives every BIOS an identity: 0 for its built-in one, otherwise the CRC32 of your file (for the 32X, of the three
+files together).
+
+- **Save states** (GBA, FDS, 32X and plugin platforms with a BIOS) record the identity. Loading a state made with another BIOS switches the running game to
+  that BIOS: the built-in one is always available, an original one only if your file has the same CRC. Otherwise the load
+  is refused with a message naming the BIOS, for example "BeamRacer's built-in BIOS" or "the original BIOS (gba_bios.bin,
+  CRC ...)". After such a switch your setting applies again at the next game load. States from before this was recorded
+  load as they did.
+- **Movies** recorded from power-on store the BIOS in the movie, and playback uses it.
+- **Netplay**: the host's choice wins. The joiner switches to the host's BIOS, or leaves with "Cannot start from the
+  host's game: ..." naming the file it lacks.
+
+The refusal is on purpose: a game is usually inside BIOS code at the end of a frame, and a different BIOS at the same
+addresses would crash it.
+
+Next: [RetroAchievements](achievements.md)

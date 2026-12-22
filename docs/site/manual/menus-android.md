@@ -1,0 +1,179 @@
+# Android menu ("Pit stop")
+
+[Manual contents](index.md)
+
+The Android app has one slide-out menu panel, headed "Pit stop". It is built by `BuildPanel` in
+`src/NesAndroid/MainActivity.Menu.cs` and the files it calls. Labels are quoted as the code has them.
+
+## Opening and closing
+
+- Open: the ☰ button on the screen, the controller's Mode / Home button (the **Open menu** hotkey, rebindable), or a
+  keyboard's Menu key.
+- Close: the ✕ button, a tap outside the panel, Back, or B / Start on a controller.
+- Under the heading, the panel shows the game's name ("No game loaded" without one) and its state: RUNNING, PAUSED,
+  PAUSED WHILE THE MENU IS OPEN, NETPLAY (RUNNING), or OPEN A GAME FROM THE LIBRARY.
+- A row of section shortcuts at the side jumps to each section; with a controller, the d-pad moves through the rows and
+  A presses.
+
+At the top: **Pause while menu is open** (a toggle; during netplay the game keeps running: "pausing one side would stall
+the other player").
+
+"NES only" rows are left out while a game of another system runs. With no game loaded, everything is shown.
+
+## Game
+
+- **Open ROM...**, **Library...**
+- **Reset**, **Pause** / **Resume ▶**, **Screenshot** (saved to Pictures/BeamRacer)
+- **Cheats...** (NES only), **RAM search...**, **Lua script...** (NES only). Cheats, RAM search and Lua are refused in
+  hardcore.
+- **Patch (IPS / UPS / BPS)**: **Play as** (None (unpatched) and each remembered patch, shown when the ROM has some),
+  **Apply patch...**, **Remove patch**. A caption names the patch in use: "Patched with ...: its own saves, states and
+  cheats."
+- **FDS disk** (Famicom Disk System games): Eject, Disk 1A, Disk 1B, ...
+- **FDS BIOS** (NES only): Auto, Built-in, Original only; **Set disksys.rom...** (reads "Set disksys.rom... (set)" once a
+  file is installed).
+- **Insert coin (Vs.)**, **Vs. DIP switches...** (Vs. System games)
+- **Battery saves**: **Export battery save...**, **Import battery save...** (games with a battery), **Export all saves
+  (.zip)...**, **Import all saves (.zip)...**
+
+## RetroAchievements
+
+**Log in...** / **Log out**, **Switch user...**, **Achievements...**, **Profile (web)**, **Game page (web)**, **Hardcore
+mode**. Caption: "Hardcore: no save-state loading, rewind, cheats, slow motion, frame advance, movie playback, Lua writes or
+debug tools. Turning it on restarts the game." See [RetroAchievements](achievements.md).
+
+## Save / load state
+
+A strip of ten slot cards (Slot 0 to Slot 9), each with its thumbnail and the date and time it was saved ("empty"
+otherwise); the chosen slot is outlined. Below: **Save to slot N** and **Load slot N**. "Load a game first." without a
+game; "Save states are not available during netplay." in netplay. Loading is refused in hardcore.
+
+## Input
+
+- A caption lists the connected controllers.
+- **Controllers / remap...**: the controller setup screen (see [Controls](controls.md#android-controller-setup)).
+- **Port 1**, **Port 2** (NES only): Controller, Zapper (tap to shoot), Arkanoid paddle (drag, tap), Power Pad side A,
+  Power Pad side B.
+- **Expansion port** (NES only): None, Famicom 4-player, Arkanoid (FC).
+- **Four Score (4 players)** (NES only), **Auto-select devices from ROM** (NES only).
+- **Turbo rate** (a − / + stepper, "N / s").
+- **Touch d-pad**: 8-way (diagonals), 4-way.
+- **Show turbo buttons**, **Microphone button** (NES only).
+
+## Display & palette
+
+- **Display... (aspect, filter, renderer)**: the Display screen (see [Settings](settings.md#android-display-screen)).
+- **Keep clear of camera cutout & rounded corners**
+- **Show FPS**
+- **Flash a red mark when the emulation slows down or drops time**
+- NES only: **Remove sprite limit (less flicker)**, **Emulate OAM corruption (accurate sprite glitches)**, **Use HD pack**,
+  **Load HD pack (zip)...** (with a status caption), **Palette** (a list), **Load .pal file...**, **NTSC adjust...**
+
+## Game Boy
+
+- **Model**: Auto, Game Boy, Game Boy Color.
+- **Start-up**: Start the game, BeamRacer intro.
+- **Original Game Boy boot ROM...**, **Original Game Boy Color boot ROM...**, **Forget the original boot ROMs**.
+- **Camera (Game Boy Camera)**: **Camera sees** (Phone camera, Picture, Test pattern), **Which camera** (Front, Back),
+  **Mirror the front camera**, **Choose picture...**.
+- **Tilt (Kirby Tilt 'n' Tumble, Command Master)**: **Set current position as level**, **Tilt sensitivity** (0.5×, 1×,
+  1.5×, 2×). "This device has no motion sensor: tilt games stay level." when it has none.
+
+## Super NES
+
+**Video standard**: Auto, NTSC (60 Hz), PAL (50 Hz). "Auto: the one the cartridge was made for. A change restarts a
+running Super NES game."
+
+## Game Boy Advance
+
+**BIOS**: Auto, Built-in, gba_bios.bin; **Import gba_bios.bin...** ("(set)" once imported).
+
+## Master System / Game Gear
+
+**Video standard** (Auto, NTSC (60 Hz), PAL (50 Hz)), **Console region** (Auto, Japan, Export), **FM sound unit (Japanese
+consoles)**. A change restarts a running game.
+
+## Virtual Boy
+
+**Display** (Anaglyph, Left eye, Side by side, Cross-eye). Takes effect at once.
+
+## 3-D and Cardboard
+
+**3-D glasses games** (Off, Anaglyph, Left eye, Side by side, Cross-eye): how Famicom 3D System and Master System 3-D glasses
+games show while they drive the glasses. **Cardboard view** (with a game loaded) and **Cardboard viewer...** (the viewer's
+lens profile: scan its QR code, or type its numbers). See [VR and Cardboard](vr.md).
+
+## Mega Drive / Genesis
+
+**Console** (Auto, USA (60 Hz), Japan (60 Hz), Europe (50 Hz)), **Six-button pads**, **Low-pass filter (Model 1 sound)**,
+**Ladder effect (Model 1 FM)**. Console and pads restart a running game.
+
+## PC Engine / TurboGrafx-16
+
+**Console** (Auto, PC Engine (Japan), TurboGrafx-16 (USA)), **Multitap (5 players)**, **Six-button pads**. "Auto: a
+"(Japan)" game on a PC Engine, others on a TurboGrafx-16." A change restarts a running game.
+
+## 32X
+
+**BIOS**: Auto, Built-in, Original files; **Import the 32X BIOS files...** (choose all three: `32X_G_BIOS.BIN`,
+`32X_M_BIOS.BIN`, `32X_S_BIOS.BIN`). The 32X uses the Mega Drive settings above.
+
+## Console revision (NES only)
+
+**CPU** and **PPU** (the same lists as on the desktop, see [Desktop menus](menus-desktop.md#emulation--console-revision-nes-only)),
+**Region (with Auto revisions)** (Auto, NTSC, PAL, Dendy), **Use the game's suggested revisions (Vs. System, Dendy)**. A
+change power-cycles the game.
+
+## Speed & audio
+
+| Row | Choices |
+|---|---|
+| Game speed | 25%, 50%, 75%, 100%, 125%, 150%, 200%, 300% (below 100% refused in hardcore) |
+| Fast-forward speed (hold) | 2x, 3x, 4x, Max |
+| Netplay session speed (host) | 50%, 75%, 100%, 125%, 150%, 200%, 250%, 300%, while hosting |
+| Frameskip | Auto, 0, 1, 2, 3 |
+| Run-ahead (frames) | Off, 1, 2, 3, 4 (default Off on Android) |
+| Reduce slowdown | Off, Adaptive, +25%, +50%, +100% (NES) |
+| Pitch-corrected audio at non-1x speed | toggle |
+| Sound | Stereo, Mono |
+| Run 50 Hz games at 60 Hz | toggle (a netplay guest follows the host) |
+| Rewind enabled | toggle |
+
+See [Speed](speed.md) and [Sound](sound.md).
+
+## Movie & netplay
+
+**Record from power on...**, **Record from now...**, **Play (.nesmov / .fm2)...** (not in hardcore), **Stop** (shows what
+is running), **Read-only playback**, **Export last movie as .fm2...** (NES only), **Netplay...** (reads "Netplay...
+(connected)" in a session; see [Netplay](netplay.md)).
+
+## Video recording
+
+**Record video** / **Stop recording (m:ss)**; **Picture** (Raw pixels, As displayed); **Size** (1x, 2x, 3x, 4x);
+**Quality** (Small file, Good, High, Best); **Record sound**. "Saved to Movies/BeamRacer as MP4 when you stop." See
+[Recording](recording.md).
+
+## TAS tools
+
+- On-screen display toggles: **Frame counter**, **Lag counter (red on a lag frame)**, **Input display**, **Rerecord
+  count**, **Movie mode (REC / PLAY)**.
+- **Input display** (Text, Diagram), **Input display corner** (Top left, Top right, Bottom left, Bottom right), **Input
+  display size** (Small, Medium, Large), **Input display opacity** (100%, 75%, 50%, 25%), **Input display players** (Player 1, Players 1-2,
+  All).
+- **Pause**, **Frame advance**, **Reset lag count**.
+- **Pause / frame-advance bar on screen**: a small bar over the game with these buttons.
+
+## Sync & box art
+
+A caption names the sync folder and the last result. **Choose sync folder...**, **Sync now**, **Stop syncing**, **Box art
+in the library (downloads covers)**. See [Saves and states](saves-and-states.md#save-sync-folder).
+
+## Debug (NES only)
+
+**Debugger / viewers...**: the debugger and the memory, pattern, nametable and status viewers. Refused in hardcore.
+
+## About
+
+**Licences...**
+
+Next: [Settings](settings.md)

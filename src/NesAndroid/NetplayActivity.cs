@@ -9,7 +9,7 @@ using System.Globalization;
 
 namespace NesAndroid;
 
-/// <summary>Netplay (rollback over UDP, 2-4 players): host a game (shows this device's IP addresses and port) or join one (host:port).
+/// <summary>Netplay (rollback over UDP, 2-5 players): host a game (shows this device's IP addresses and port) or join one (host:port).
 /// The same ROM must be loaded on every side. While connected it shows live ping / delay / rollback statistics.</summary>
 [Activity(Label = "Netplay", Theme = "@style/BeamRacer",
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize |
@@ -53,7 +53,7 @@ public class NetplayActivity : Activity
         ((ScrollView)frame.GetChildAt(0)!).AddView(root);
 
         var title = UiUtil.TitleText(this, "", 22);
-        title.Text = "Netplay (rollback, 2-4 players)";
+        title.Text = "Netplay (rollback, 2-5 players)";
         root.AddView(title);
 
         var modes = new LinearLayout(this) { Orientation = Orientation.Horizontal };
