@@ -174,6 +174,11 @@ The discs of the user's collection (read-only, never copied) were looked at as d
 - **The IP runs with interrupts enabled** (fixed 2026-12-22): Sonic CD's IP code from disc 784h installs its vertical
   interrupt handler at FFFD08h, sets A12006h and then waits on a flag its handler sets, and nowhere lowers the 68000's
   interrupt mask; The Terminator's IP waited for ever with the mask at 7. So the IP is entered with SR = 2000h.
+- **The Z80 runs when a game starts** (fixed 2026-12-22): under the built-in BIOS Lunar: Eternal Blue stopped on its boot
+  screen, the main CPU in a loop that writes 100h to A11100h and waits for bit 0 to clear (the Z80's bus granted), with the
+  Z80 still in reset, which never grants it. Under Sega's US BIOS 1.10 the same disc's Z80 was out of reset and running
+  (`scdprobe` prints the Z80's PC: 006Eh, 0632h) before the game started. The built-in BIOS now starts the Z80 on a loop of
+  its own (`di; jr $`) when it boots a disc.
 
 ## BeamRacer's own designs
 

@@ -242,6 +242,9 @@ public sealed partial class MegaCd
         _subRunning = true;
         _subBusReq = false;
         Sub.Reset();
+        // the Z80 out of reset, running a loop (di; jr $): Sega's BIOS leaves it running its own program, and games request its
+        // bus and wait for the grant (Lunar: Eternal Blue; docs/cleanroom/SEGACD.md)
+        _md.StartZ80([0xF3, 0x18, 0xFE]);
         // the security block the IP starts with: its size by the console's region (the disc's own block for that region)
         uint security = _md.Japanese ? 0x156u : _md.Pal ? 0x56Eu : 0x584u;
         return ipSize > (int)security ? 0xFF0000 + security : 0xFF0000;
