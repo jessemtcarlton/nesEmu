@@ -70,7 +70,7 @@ public sealed partial class MdVdp
         }
         s.Count(0, drawn[0], shown[0]); s.Count(1, drawn[1], shown[1]);
         s.Count(2, drawn[2], shown[2]); s.Count(3, drawn[3], shown[3]);
-        if (wx1 > wx0) s.Add(4, drawn[4], shown[4]);
+        s.Count(4, drawn[4], shown[4]); // a region of plane A, not a switch: games set it over blank tiles to mask lines
         s.Count(5, drawn[5], shown[5]); s.Count(6, drawn[6], shown[6]);
         if (mars.Length > 0) s.Add(7, drawn[7], shown[7]);
 

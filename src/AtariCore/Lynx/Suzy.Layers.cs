@@ -9,7 +9,7 @@ namespace AtariCore;
 // names the sprite types, stretching and tilting.
 public sealed partial class Suzy
 {
-    internal static readonly string[] LayerNameList = ["sprites (background types)", "sprites", "sprites (XOR)"];
+    internal static readonly string[] LayerNameList = ["background (background-type sprites)", "sprites", "sprites (XOR)"];
     const int Width = 160, Lines = 102;
 
     [NonState] LayerStats? _layers;
