@@ -88,6 +88,7 @@ static class Baseline
             if (sys == ConsoleSystem.VirtualBoy) return HashVb(path, frames);
             if (sys == ConsoleSystem.PokemonMini) return HashPm(path, frames);
             if (sys == ConsoleSystem.SuperNes) return HashSnes(path, frames);
+            if (sys == ConsoleSystem.SegaCd) return HashSegaCd(path, frames);
             if (RomFiles.IsMegaDriveFamily(sys)) return HashMd(path, frames);
             if (RomFiles.IsPcEngineFamily(sys)) return HashPce(path, frames);
             if (RomFiles.IsCommodore(sys)) return HashCbm(path, frames);
@@ -233,6 +234,27 @@ static class Baseline
     static RomRun HashMd(string path, int[] frames)
     {
         var md = MdTest.Boot(path);
+        return HashMdRun(md, frames);
+    }
+
+    /// <summary>Sega CD disc (.cue, .iso, .chd) with the built-in BIOS (so the baseline needs no user file), hashed as a Mega
+    /// Drive game (the main 68000's RAM and the picture); system "SCD".</summary>
+    static RomRun HashSegaCd(string path, int[] frames)
+    {
+        var md = new MdCore.Md { DiscardOutput = true, SampleRate = 48000, McdBiosOverride = MdCore.McdBios.BuiltIn };
+        var disc = NesCore.Media.CdImage.Open(path);
+        try { md.LoadDisc(disc, path); }
+        catch { disc.Dispose(); throw; }
+        try
+        {
+            var r = HashMdRun(md, frames);
+            return r with { System = "SCD" };
+        }
+        finally { md.CloseDiscs(); }
+    }
+
+    static RomRun HashMdRun(MdCore.Md md, int[] frames)
+    {
         var ram = md.Memory.First(m => m.Name == "ram");
         var h = new Dictionary<int, string>();
         int n = frames.Max();

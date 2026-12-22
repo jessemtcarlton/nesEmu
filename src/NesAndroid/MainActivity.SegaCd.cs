@@ -5,7 +5,7 @@ using NesCore.Media;
 namespace NesAndroid;
 
 /// <summary>Opening a Sega CD disc: a cue sheet's track files are opened beside it through the library folder's document tree
-/// (an .iso alone also works from the file picker), and the other discs of a "(Disc n)" set in the same folder come along as
+/// (an .iso or a .chd alone also works from the file picker), and the other discs of a "(Disc n)" set in the same folder come along as
 /// the Media menu's discs. Nothing is copied: sectors are read from the files as the drive needs them.</summary>
 public partial class MainActivity
 {
@@ -104,7 +104,7 @@ public partial class MainActivity
                 LoadSegaCdPrefs();
                 if (_host.RunningSystem == NesCore.Systems.ConsoleSystem.SegaCd) _host.ApplyConsoleSettings();
             }, () => !_host.NetplayActive);
-        Caption(() => "Sega CD discs (.cue with their track files, or .iso) open from the library folder and use the Mega Drive settings above. "
+        Caption(() => "Sega CD discs (.cue with their track files, .iso or .chd) open from the library folder and use the Mega Drive settings above. "
             + "BIOS Auto: your BIOS for the disc's region when imported" + (_host.McdBiosRegions.Length > 0 ? " (imported: " + _host.McdBiosRegions + ")" : "")
             + ", else BeamRacer's built-in one. The RAM cartridge is saved with the backup RAM. A change restarts a running disc.");
     }

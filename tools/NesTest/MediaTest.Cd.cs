@@ -33,8 +33,10 @@ static class MediaCdTest
             OneFile(dir);
             PerTrack(dir);
             Isos(dir);
+            MixedSizes(dir);
             Refusals(dir);
             Helpers();
+            _fail += MediaChdTest.Run(dir);
         }
         finally { try { Directory.Delete(dir, true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         return _fail;
@@ -106,6 +108,24 @@ static class MediaCdTest
         Check(cd.FirstDataTrack?.Number == 1, "the first data track");
     }
 
+    /// <summary>One file with a MODE1/2048 track and audio tracks (as chdman's extractcd writes a disc whose data track is
+    /// cooked): times count sectors of each track's own size.</summary>
+    static void MixedSizes(string dir)
+    {
+        var data = Sectors(0, 40, 2048, 0, false);
+        var audio = new byte[(30 + 20) * 2352];
+        for (int i = 0; i < audio.Length; i++) audio[i] = (byte)(i / 2352 + 1);
+        File.WriteAllBytes(Path.Combine(dir, "mixed.bin"), [.. data, .. audio]);
+        File.WriteAllText(Path.Combine(dir, "mixed.cue"), "FILE \"mixed.bin\" BINARY\n  TRACK 01 MODE1/2048\n    INDEX 01 00:00:00\n"
+            + "  TRACK 02 AUDIO\n    INDEX 01 00:00:40\n  TRACK 03 AUDIO\n    INDEX 00 00:00:65\n    INDEX 01 00:00:70\n");
+        using var cd = CdImage.Open(Path.Combine(dir, "mixed.cue"));
+        var buf = new byte[2352];
+        Check(cd.Tracks[1].Start == 40 && cd.Tracks[1].Length == 25 && cd.Tracks[2].Start == 70 && cd.Tracks[2].Length == 20 && cd.LeadOut == 90,
+            $"mixed sector sizes in one file: the tracks' lengths ({cd.Tracks[1].Length}, {cd.Tracks[2].Length}, lead-out {cd.LeadOut})");
+        Check(cd.ReadUser(39, buf) && buf[0] == Pattern(39, 0), "mixed sector sizes: the last 2048-byte sector");
+        Check(cd.ReadRaw(40, buf) && buf[0] == 1 && cd.ReadRaw(72, buf) && buf[0] == 33, "mixed sector sizes: audio sectors after the 2048-byte ones");
+    }
+
     static void Isos(string dir)
     {
         File.WriteAllBytes(Path.Combine(dir, "a.iso"), Sectors(0, 30, 2048, 0, false));
@@ -138,6 +158,7 @@ static class MediaCdTest
 
     static void Helpers()
     {
+        Check(NesCore.Media.ChdFile.Crc16("123456789"u8) == 0x29B1, "CRC-16 of the CHD map and hunks (CCITT-FALSE check value 29B1h)");
         Check(Msf.ToLba(0, 2, 0) == 0 && Msf.FromLba(0) == (0, 2, 0) && Msf.FromLba(4500 - 150) == (1, 0, 0), "MSF: LBA 0 is 00:02:00");
         Check(Msf.ToBcd(59) == 0x59 && Msf.FromBcd(0x74) == 74, "MSF: BCD");
         Check(CdImage.Crc16("123456789"u8) == 0x31C3, "CRC-16/CCITT (XMODEM check value)");

@@ -49,7 +49,9 @@ using NesCore;
 //   NesTest familybasictest [--part unit|real] [--cart <rom|zip>] [--tape <wav|zip>] [--seconds n] [--shots dir]   (Family BASIC keyboard and Data Recorder)
 //   NesTest coretest                                               (system-neutral services on a non-NES test core, CoreTest.cs)
 //   NesTest keyboardtest                                           (emulated keyboards: typing, bindings, movies, netplay, display, Lua; KeyboardTest.cs)
-//   NesTest mediatest                                              (removable media: commands, bay, overlays, states, sets; MediaTest.cs)
+//   NesTest mediatest                                              (removable media: commands, bay, overlays, states, sets, CD images and CHD; MediaTest.cs)
+//   NesTest chdverify <file.chd|dir>... [--extract <dir>]          (decode every hunk of CHDs, check CRCs and SHA-1s, speed; ChdVerify.cs)
+//   NesTest scdprobe <disc> [--bios builtin|dir] [--frames n] [--trace f] [--dump hex]   (where a Sega CD disc stops; ScdProbe.cs)
 //   NesTest cbmdisktest [--sets <dir>] [--rom <1541 zip>]           (Commodore disks: GCR, D64/G64/NIB, CBM DOS, virtual drive and 1541 on the IEC bus)
 //   NesTest playstationtest                                        (DualShock 4 / DualSense reports, button names, motion to tilt)
 //   NesTest videotest [--out dir] [--rom nes] [--gbrom gb] [--frames n]; videotest check <file.mp4> [--seconds s]   (video recording, VideoTest.cs)
@@ -141,6 +143,8 @@ return args.Length == 0 ? Usage() : args[0] switch
     "coretest" => CoreTest.Run(args),
     "keyboardtest" => KeyboardTest.Run(args),
     "mediatest" => MediaTest.Run(args),
+    "chdverify" => ChdVerify.Run(args),
+    "scdprobe" => ScdProbe.Run(args),
     "cbmdisktest" => CbmDiskTest.Run(args),
     "plugintest" => CoreTest.RunPlugins(args),
     "videotest" => VideoTest.Run(args),

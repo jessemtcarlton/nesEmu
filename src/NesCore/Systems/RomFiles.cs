@@ -44,9 +44,9 @@ public static class RomFiles
     public static readonly string[] PcEngineExtensions = { ".pce" };
     /// <summary>SuperGrafx HuCards.</summary>
     public static readonly string[] SuperGrafxExtensions = { ".sgx" };
-    /// <summary>CD images (a cue sheet with its track files, or an .iso); which console a disc is for is read from its first data
+    /// <summary>CD images (a cue sheet with its track files, an .iso, or a CHD); which console a disc is for is read from its first data
     /// sector (<see cref="DetectCd"/>).</summary>
-    public static readonly string[] CdExtensions = { ".cue", ".iso" };
+    public static readonly string[] CdExtensions = { ".cue", ".iso", ".chd" };
 
     /// <summary>VIC-20 cartridge ROMs named by their address (.a0 = A000h, .20 = 2000h, ...: the No-Intro set's names).</summary>
     public static readonly string[] Vic20Extensions = { ".a0", ".b0", ".20", ".40", ".60", ".70" };
@@ -151,7 +151,7 @@ public static class RomFiles
     /// the VIC-20's and the C64's with their borders.</summary>
     public static bool HasWidePicture(ConsoleSystem s) => IsMegaDriveFamily(s) || s == ConsoleSystem.SegaCd || IsPcEngineFamily(s) || IsCommodore(s);
 
-    /// <summary>A CD image's name (.cue, .iso).</summary>
+    /// <summary>A CD image's name (.cue, .iso, .chd).</summary>
     public static bool IsCdName(string fileName) => CdImage.IsCdName(fileName);
 
     /// <summary>The console a disc is for, by its first data sector: "SEGADISCSYSTEM" at its start is a Sega CD disc (the Mega-CD

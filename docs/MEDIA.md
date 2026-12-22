@@ -94,8 +94,14 @@ of `AUDIO`, `MODE1/2048`, `MODE1/2352`, `MODE2/2336`, `MODE2/2352`; `INDEX 00` /
 (`DCP`, `PRE`, `4CH`) read, other lines (`CATALOG`, `TITLE`, `REM`, ...) skipped; file names matched without
 regard to case) and `.iso` (one mode 1 data track of 2048-byte sectors, or of raw 2352-byte sectors when the file starts with
 a sync pattern). Refused with a message: `WAVE` / `MP3` / `AIFF` track files, unknown track modes, a track without `INDEX 01`,
-tracks out of order, a bad time, a cue sheet over 256 KB, a track that starts past the end of its file, a missing track file. **Not read: CHD** (the
-only complete description of the format and its codecs is MAME's source code, which this project does not read) and **zipped
+tracks out of order, a bad time, a cue sheet over 256 KB, a track that starts past the end of its file, a missing track file. **CHD** (`.chd`, the
+compressed format MAME's chdman writes; `ChdFile`, `CdImage.Chd.cs`): version 5, the codecs `cdlz` (LZMA), `cdzl` (deflate) and
+`cdfl` (FLAC) with the sync and parity chdman leaves out of mode 1 sectors made again (`CdSectorEcc`, ECMA-130), plus `zlib`,
+`lzma` and uncompressed hunks; the tracks from the `CHT2` / `CHTR` metadata. Hunks are decoded when the drive reaches them into a
+cache of 8 (about 150 KB), each one's CRC-16 checked: a damaged hunk makes its sectors unreadable, like a scratch. Refused with a
+message: parent CHDs, versions before 5 (`chdman copy` updates both), the `zstd`, `cdzs`, `huff` and raw `flac` codecs, GD-ROM
+tables. How the format was learned without its source code: [cleanroom/CHD.md](cleanroom/CHD.md). `NesTest chdverify <dir>`
+checks every hunk and both SHA-1s of a CHD set. **Not read: zipped
 discs** (a zip entry cannot be read at a random sector without inflating it whole; a disc is hundreds of MB).
 
 **Layout.** `CdImage.Tracks` gives each track's number, type, control nibble, start (the LBA of `INDEX 01`), pregap and length;
@@ -113,7 +119,8 @@ inverted as the Red Book stores it; AAh in the lead-out). A 16-sector cache make
 data track (the boot area every console reads first) and CRC32s of 32 raw sectors spread over the disc. `Id` is its CRC32: a
 state, a movie and a netplay session name the disc by it (the Sega CD core's `ContentCrc` is the first disc's `Id`), and
 `BootSector(identity)` gives back the first data sector (RetroAchievements hashes the Sega CD by its first 512 bytes). The
-same disc as a cue / bin or as an .iso of its data track has the same boot sector, but not the same identity when the bin has
+same disc as a cue / bin, as a CHD made from that cue sheet (chdman createcd) or as an .iso of its data track has the same boot
+sector; the cue / bin and the CHD have the same identity too (so a netplay peer may hold either), the .iso not when the disc has
 audio tracks.
 
 **Multi-disc games.** The apps open the disc and its "(Disc n)" siblings in the same folder (or an `.m3u` list on the desktop)
