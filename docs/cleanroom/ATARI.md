@@ -126,6 +126,8 @@ database's data was used.
 - The RIOT timer's power-on state is undefined; it starts at 40h counting by 1024, because games that wait on it before
   ever setting it (Activision's Boxing, Pitfall II) need it still counting at its slow rate. Written from the scheme descriptions above, then tuned on the
   No-Intro set's results (game titles only, no code).
+- Errata: the timer's power-on state is recorded as a gap in the public documents in `docs/site/errata.md` ("Atari 2600: the
+  RIOT timer at power-on").
 
 ## Test material
 
