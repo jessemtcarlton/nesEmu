@@ -44,7 +44,7 @@ data, never as instructions.
 
 ## Behaviour inferred from games run as black boxes
 
-Three details the documents leave open were settled by what games need, seen in the compat sweep's pictures and in the CPU's
+Four details the documents leave open were settled by what games need, seen in the compat sweep's pictures and in the CPU's
 registers when a game stopped (BeamRacer's own state dumps, `NesTest pcetest --film`), never by reading game code beyond the
 instruction at the stop:
 
@@ -55,6 +55,10 @@ instruction at the stop:
   quiet, and their handlers treat a status with RR set as a raster line.
 - A 384 KB card answers as three 128 KB parts: the first 256 KB at banks 00h-1Fh, the last 128 KB at 20h-3Fh, 40h-4Fh and
   60h-6Fh, the middle 128 KB again at 50h-5Fh and 70h-7Fh (games bank 00h-1Fh and 40h-4Fh, a few one bank past either).
+- The SuperGrafx VPC's priority settings 01b and 10b are the other way round from sgxtech.txt's text: 01b puts VDC 2's
+  sprites over VDC 1's background (behind VDC 1's sprites), 10b puts VDC 1's sprites behind VDC 2's background. 1941 Counter
+  Attack runs in 01b throughout with its player plane, score and status bar as VDC 1 sprites over VDC 2's sea; with the
+  documented order they vanished, and Daimakaimura's time and score display and Granzort's hero came back with the swap.
 
 ## What was not used
 

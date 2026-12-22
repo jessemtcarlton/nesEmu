@@ -1,0 +1,368 @@
+{
+  "set": "a5200",
+  "name": "Atari 5200",
+  "date": "2026-12-22",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "source": "NesTest compat --json",
+  "games": [
+    {
+      "title": "Activision Decathlon, The (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Astro Chase (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ballblazer (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Beamrider (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "BerZerk (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Blue Print (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bounty Bob Strikes Back! (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Buck Rogers - Planet of Zoom (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Carol Shaw's River Raid (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Centipede (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Choplifter! (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Congo Bongo (USA)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 301"
+    },
+    {
+      "title": "Countermeasure (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "David Crane's Pitfall II - Lost Caverns (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Defender (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dig Dug (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dreadnaught Factor, The (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Frogger (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Frogger II - Threeedeep! (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Galaxian (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gorf (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gremlins (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gyruss (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "H.E.R.O. (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "James Bond 007 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Joust (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jungle Hunt (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "K-Razy Shoot-Out (USA)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
+    },
+    {
+      "title": "Kaboom! (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kangaroo (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Keystone Kapers (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mario Bros. (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "MegaMania (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Meteorites (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Miner 2049er Starring Bounty Bob (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Missile Command (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Montezuma's Revenge - Featuring Panama Joe (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Moon Patrol (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mountain King (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mr. Do!'s Castle (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ms. Pac-Man (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pac-Man (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pengo (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pitfall! (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pole Position (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Popeye (USA)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 22"
+    },
+    {
+      "title": "Q-bert (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "QIX (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Quest for Quintana Roo (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "RealSports Baseball (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "RealSports Basketball (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "RealSports Football (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "RealSports Soccer (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "RealSports Tennis (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rescue on Fractalus! (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Robotron 2084 (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Space Dungeon (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Space Invaders (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Space Shuttle - A Journey Into Space (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Star Raiders (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Star Trek - Strategic Operations Simulator (USA)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 36"
+    },
+    {
+      "title": "Star Wars - Return of the Jedi - Death Star Battle (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Star Wars - The Arcade Game (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Breakout (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Cobra (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tempest (USA) (AtariAge)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Vanguard (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wizard of Wor (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zaxxon (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zenji (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zone Ranger (USA)",
+      "status": "ok",
+      "check": "ok"
+    }
+  ]
+}

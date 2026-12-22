@@ -142,7 +142,11 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Lynx display timing.** A display line is drawn at once when timer 0 borrows; mid-line palette changes show from the next line. (`src/AtariCore/Lynx/Lynx.cs`)
 - **7800 games the sweep's input does not start.** Robotron: 2084 (two joysticks) and Xenophobe stay on one picture under the sweep's scripted input (unverified whether they run with real play). (`tools/NesTest/CompatTest.Plugin.cs`)
 - **2600 games the sweep's input does not start.** Berenstain Bears (Kid's Controller), Masters of the Universe, Ski Hunt and Zoo Fun stop on one picture or go blank under the sweep's scripted input (unverified whether they run with real play). (`tools/NesTest/CompatTest.Plugin.cs`)
+- **5200 analog stick is digital.** The stick follows the d-pad: a direction pushes it to its edge. Games that steer by how far the stick is pushed (Pole Position, Star Raiders, Missile Command's speed) cannot be steered gently; there are no analog axes in the input frame yet. (`src/AtariCore/A5200/Atari5200.Input.cs`)
+- **5200: K-Razy Shoot-Out shows nothing.** The game starts and runs but its screen stays one colour; it was poor under the original firmware too, so the cause is in the chips, not the firmware (not found yet). (`src/AtariCore/A8/Antic.cs`)
+- **5200: Frogger II's status line.** The text line at the bottom of the screen draws wrong glyphs (seen in the sweep's last frame; cause not found). (`src/AtariCore/A8/Antic.cs`)
 - **Sweep, Atari 2600.** 4 fail, 0 unsupported, 8 flagged of 482 (2026-12-21): [list](compat/atari8.md).
+- **Sweep, Atari 5200.** 1 fail, 0 unsupported, 3 flagged of 71 (2026-12-22): [list](compat/atari8.md).
 - **Sweep, Atari 7800.** 1 fail, 0 unsupported, 3 flagged of 59 (2026-12-21): [list](compat/atari8.md).
 - **Sweep, Atari Lynx.** 0 fail, 0 unsupported, 1 flagged of 74 (2026-12-21): [list](compat/atari8.md).
 

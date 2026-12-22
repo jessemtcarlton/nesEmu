@@ -1,6 +1,6 @@
 # Atari consoles: clean-room provenance
 
-The Atari cores in `src/AtariCore` (2600, 7800, Lynx) were written from public hardware documentation and from black-box observation
+The Atari cores in `src/AtariCore` (2600, 5200, 7800, Lynx) were written from public hardware documentation and from black-box observation
 only. No emulator's source code was read (Stella, ProSystem, a7800, Atari800, Altirra's source, Handy, Mednafen / Beetle, MAME
 and others), and no Atari firmware was disassembled. The CPU is `src/Mos6502Core` (see [MOS6502.md](MOS6502.md)).
 
@@ -23,6 +23,11 @@ and others), and no Atari firmware was disassembled. The CPU is `src/Mos6502Core
 | POKEY: the four channels, AUDCTL (16-bit pairs, 1.79 MHz clocks, the 15 kHz base, high-pass filters, the 9-bit polynomial), the AUDC distortions, the polynomial counters, RANDOM, the paddle scan, the keyboard code, IRQEN / IRQST, the serial port | POKEY data sheet (C012294); *De Re Atari*, chapter on sound; the Atari 400/800 Hardware Manual |
 | Lynx: memory map and MAPCTL, Mikey's timers (clock selects, linking, reload, done), the interrupt registers, the audio channels (feedback taps, integrate mode, stereo), the display DMA and palette registers, the serial port, the cartridge's page shift register and counter, SYSCTL1, IODIR / IODAT; Suzy's sprite control blocks (SPRCTL0 / 1, reload depth, palette reload, skip), the sprite data (literal and packed lines, quadrants, sizes, stretch, tilt, flips), the sprite types and collision depository, the math unit, the joystick and switch registers | The Epyx *Handy* hardware specification ("Lynx hardware reference", public) |
 | Lynx cartridges: the .lnx header (bank page sizes, title, manufacturer, rotation, EEPROM type) | The public .lnx header description (the Lynx homebrew tools' documentation) |
+| ANTIC: display list instructions (blank, jump, JVB, LMS, DLI, scroll bits), the playfield modes 2-F (heights, bytes per line, colours, hi-res), character sets (CHBASE alignment, CHACTL inversion / blanking / reflection, mode 3 descenders), fine scrolling (HSCROL widening the fetch, VSCROL starting and ending regions), playfield widths and their colour-clock windows, the 1 KB display list wrap, P/M DMA addressing (PMBASE, one- and two-line), the DMA cycle map (missile 0, display list 1, players 2-5, LMS 6-7, refresh from 25 every 4, playfield / character starts and rates, the cycle 106 stop), NMIST / NMIEN / NMIRES, the VBI at line 248 and DLI timing, WSYNC (cycle 105, the 104 deadline), VCOUNT, line and frame timing (114 cycles, 262 / 312 lines) | Avery Lee, *Altirra Hardware Reference Manual* (a public PDF document, chapters 4 and 14); *De Re Atari* (display lists, DLIs); the Atari 400/800 Hardware Manual |
+| GTIA: registers, P/M positions and widths, graphics latches (GRACTL, VDELAY), the priority logic (the manual gives it as equations, used as given), fifth player and multicolour players, hi-res playfields, GTIA modes 9 / 10 / 11, collisions, triggers and their latch, CONSOL, the PAL register, the colour clock positions of the playfield widths, the delays of mid-line writes | *Altirra Hardware Reference Manual*, chapters 6 and 14; *De Re Atari* |
+| 5200: memory map (RAM, the 32 KB cartridge window, GTIA at C000h, ANTIC at D400h, POKEY at E800h, the 2 KB firmware), the controllers (pots for the stick, CONSOL bits 0-1 selecting the keypad, bit 2 powering the pots, the keypad's KBCODE table, the top button on KR2 as shift / break, the bottom button on the triggers, keyboard debounce off) | *Altirra Hardware Reference Manual*, chapter 13 |
+| 5200 firmware interface: the page-zero shadows (POKMSK 00h, RTCLOK 01h-02h, CRITIC 03h, ATRACT 04h, SDLSTL 05h-06h, SDMCTL 07h, PCOLR0-3 08h-0Bh, COLOR0-4 0Ch-10h, PADDL0-7 11h-18h) and the page-two vectors (VIMIRQ 200h ... VTIMR4 21Ah) | cc65's public 5200 headers (`_atari5200os.h`, the library's documentation of the console's RAM layout, read as a document) |
+| 5200 cartridge boards: one-chip, two-chip 16 KB and the 40 KB Bounty Bob board | Worked out from the dumps' own code (where absolute operands point), see "5200 firmware" below; the Bounty Bob bank registers (4FF6h-4FF9h / 5FF6h-5FF9h) are as the computer version of that board is publicly described (unverified for the 5200) |
 | Lynx serial EEPROM | 93C46 ... 93C86 data sheets (command set); the cartridge wiring from the Lynx homebrew notes |
 
 ## Firmware replacements
@@ -37,6 +42,45 @@ and others), and no Atari firmware was disassembled. The CPU is `src/Mos6502Core
   power-on that is the image's first load; later (a multi-load game going back to F800h) the load whose number the game left at
   RAM 80h.
 - **Lynx**: see "Lynx boot" below.
+- **5200**: see "5200 firmware" below.
+
+## 5200 firmware
+
+The 5200's firmware has "no defined vectors" (the hardware manual), yet games jump into it and read it. What BeamRacer's
+replacement (`A5200/Bios5200.cs`) has to provide was learnt by running the original firmware as a black box under
+BeamRacer's 5200 core (`NesTest a52probe --trace --bios <zip>`): for every entry into F800h-FFFFh from game code, the entry
+and exit addresses, the stack pointer before and after, and the writes to page zero, page two and the chip registers made
+before the CPU came back to the game; and the RAM and chip state at the game's first instruction. Games' own code was read
+where they jump into or read the firmware (a game is not Atari firmware). The firmware's code was never read or
+disassembled. Findings:
+
+- A cartridge with FFh at BFFDh starts at line 0 of the first frame with nothing set up (S = FFh, I set). Any other starts
+  about 258 frames later (after the title screen, which BeamRacer does not draw) with RAM and the chips cleared, the vectors
+  VIMIRQ FC03h, VVBLKI FCB8h, VVBLKD FCB2h, VDSLST FEA1h, VKEYBD FD02h, VKEYPD FCB2h (the rest zero; BeamRacer points
+  them at FCB2h), NMIEN C0h, SKCTL 02h, CONSOL 00h, and page zero holding the title screen's leftovers (RTCLOK FFh, SDLSTL
+  2000h, SDMCTL 22h, PCOLR0 1Dh, COLOR1 0Fh, PADDL E4h). Defender builds its display list at 2000h and writes only the
+  hardware pointer, so it needs SDLSTL to be 2000h.
+- BeamRacer also leaves CHBASE at F8h, the firmware's font, which the title screen shows (unverified: the register cannot
+  be read back); games that print text without setting it (the RealSports games' score lines) need it.
+- The NMI enters at FCA2h, writes NMIRES and goes on through VDSLST or VVBLKI with nothing pushed.
+- The IRQ enters at FC00h, then VIMIRQ (FC03h); keyboard interrupts reach VKEYBD with three bytes pushed and are answered
+  by writing IRQEN with the other bits, then POKMSK. Defender's break handler ends PLA RTI, so the break interrupt is passed
+  on with only A pushed.
+- VVBLKD's default FCB2h pops three bytes and returns (PLA TAY PLA TAX PLA RTI); Gorf, Astro Chase, Frogger, K-Razy
+  Shoot-Out and Wizard of Wor end their handlers by jumping there. Blue Print pushes the registers itself and jumps to
+  FCBDh, five bytes into the system VBI at FCB8h (the length of the three pushes).
+- The system VBI (seen in a test cartridge written for this, which left the vectors alone): RTCLOK's low byte (02h), and
+  when it wraps 01h and ATRACT; DLISTH / DLISTL from 06h / 05h, DMACTL from 07h, COLBK down to COLPM0 from 10h down to 08h,
+  PADDL7 down to PADDL0 from the pots, POTGO.
+- Pitfall! and K-Razy Shoot-Out copy 12 bytes from FE95h to 200h: the default vector table (the six vectors above), which
+  ends where the default DLI routine (FEA1h) starts.
+- The keypad routine's result: Defender's VKEYPD routine compares A with 0Ch, 0Dh and 0Eh (Start, Pause, Reset), so the
+  routine passes a key number in A; the digits' numbers follow, the numbers of * (0Ah) and # (0Bh) are unverified.
+- Games show text in the firmware's font (CHBASE F8h); BeamRacer's font (`A8/AtariFont.cs`) is its own drawing in the same
+  character order.
+
+Checked over the 71 games of the No-Intro set: with the built-in firmware the same games reach a picture as with the original
+(compat sweep in `docs/site/data/compat/a5200.json`).
 
 ## Lynx boot
 
@@ -91,5 +135,7 @@ database's data was used.
   joystick-driven box, a display list interrupt, a TIA tone.
 - `tools/NesTest/fixtures/atari/box_lynx.s`: a Lynx test program (MIT), wrapped by NesTest into a .lnx with a directory entry:
   palette, display buffer, a Suzy sprite moved by the pad, Suzy's multiply, a tone on audio channel 0.
-- The No-Intro 2600, 7800 and Lynx sets (not in the repository) for the compatibility sweeps; hashes-only baselines
-  `tools/NesTest/baselines/a2600-set.json`, `a7800-set.json`, `lynx-set.json`.
+- `tools/NesTest/fixtures/atari/box5200.s`: a 5200 test program (MIT): a display list with a mode 7 title in the
+  firmware's font, a DLI, player 0 moved by the stick, a POKEY tone on the bottom button, its own keypad interrupt handler.
+- The No-Intro 2600, 5200, 7800 and Lynx sets (not in the repository) for the compatibility sweeps; hashes-only baselines
+  `tools/NesTest/baselines/a2600-set.json`, `a5200-set.json`, `a7800-set.json`, `lynx-set.json`.

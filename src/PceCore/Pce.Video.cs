@@ -69,10 +69,13 @@ public sealed partial class Pce
         bool s1 = (c1 & Vdc.SpriteBit) != 0, s2 = (c2 & Vdc.SpriteBit) != 0;
         int mode = (setting >> 2) & 3;
         int pick;
+        // sgxtech.txt lists 01b as "VDC 1's sprites behind VDC 2's background" and 10b as "VDC 2's sprites over VDC 1's
+        // background", but games show the two are the other way round: 1941 Counter Attack runs in 01b throughout with its
+        // player plane, score and status bar as VDC 1 sprites over VDC 2's sea, and its enemies (VDC 2 sprites) over VDC 1's clouds
         if (mode == 1)
-            pick = o1 && !s1 ? 1 : o2 ? 2 : o1 ? 1 : 0; // VDC 1's sprites behind VDC 2's background
-        else if (mode == 2)
             pick = o1 && s1 ? 1 : o2 && s2 ? 2 : o1 ? 1 : o2 ? 2 : 0; // VDC 2's sprites over VDC 1's background
+        else if (mode == 2)
+            pick = o1 && !s1 ? 1 : o2 ? 2 : o1 ? 1 : 0; // VDC 1's sprites behind VDC 2's background
         else
             pick = o1 ? 1 : o2 ? 2 : 0;
         return pick == 1 ? c1 & 0x1FF : pick == 2 ? c2 & 0x1FF : 0;

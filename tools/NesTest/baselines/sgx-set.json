@@ -9,9 +9,9 @@
     "set:NEC - PC Engine SuperGrafx/1941 - Counter Attack (Japan).zip": {
       "system": "SGX",
       "crc": "8c4588e2",
-      "600": "c59574a4:acb3e171",
-      "1800": "44d59910:a901d2ed",
-      "3000": "10d2c5d1:31c2f4b0"
+      "600": "c59574a4:6db6a141",
+      "1800": "44d59910:1f0198e6",
+      "3000": "10d2c5d1:7402a1c6"
     },
     "set:NEC - PC Engine SuperGrafx/Aldynes - The Misson Code for Rage Crisis (Japan).zip": {
       "system": "SGX",
@@ -30,16 +30,16 @@
     "set:NEC - PC Engine SuperGrafx/Daimakaimura (Japan).zip": {
       "system": "SGX",
       "crc": "b486a8ed",
-      "600": "ffefd8e3:b800807e",
-      "1800": "95948d86:91515221",
-      "3000": "78098f95:e8efeece"
+      "600": "ffefd8e3:f504014d",
+      "1800": "95948d86:d62929b5",
+      "3000": "78098f95:33c03505"
     },
     "set:NEC - PC Engine SuperGrafx/Madou King Granzort (Japan).zip": {
       "system": "SGX",
       "crc": "1f041166",
-      "600": "cfff7870:e1f6d051",
-      "1800": "65b241bf:8f0fa572",
-      "3000": "b8f654ab:9c241ed1"
+      "600": "cfff7870:b1c07554",
+      "1800": "65b241bf:8626ba9d",
+      "3000": "b8f654ab:1b6ef2fe"
     }
   }
 }
