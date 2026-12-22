@@ -246,6 +246,7 @@ public sealed partial class MainForm : Form
         emu.DropDownItems.Add(BuildPcEngineMenu());
         emu.DropDownItems.Add(Build32XMenu()); // MainForm.Consoles.cs
         emu.DropDownItems.Add(BuildCommodoreMenu());
+        emu.DropDownItems.Add(BuildAtari8Menu());
         emu.DropDownItems.Add(BuildPlatformsMenu()); // plugin platforms (MainForm.Plugins.cs)
         emu.DropDownOpening += (_, _) => { vsDip.Enabled = Host.Nes.Vs != null; UpdatePauseText(); };
 
@@ -539,12 +540,17 @@ public sealed partial class MainForm : Form
     // ------------------------------------------------------------------ ROMs
     void OpenDialog()
     {
-        using var dlg = new OpenFileDialog { Filter = WithPluginExtensions("Games (*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.32x;*.vb;*.vboy;*.min;*.pce;*.sgx;*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.32x;*.vb;*.vboy;*.min;*.pce;*.sgx;*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70;*.zip|NES / Famicom Disk System (*.nes;*.unf;*.unif;*.fds;*.qd)|*.nes;*.unf;*.unif;*.fds;*.qd|Game Boy / Game Boy Color (*.gb;*.gbc)|*.gb;*.gbc|Super NES, Sufami Turbo, Satellaview (*.sfc;*.smc;*.swc;*.fig;*.st;*.bs)|*.sfc;*.smc;*.swc;*.fig;*.st;*.bs|Game Boy Advance (*.gba;*.agb)|*.gba;*.agb|Master System / Game Gear / SG-1000 (*.sms;*.mk3;*.gg;*.sg;*.sc)|*.sms;*.mk3;*.gg;*.sg;*.sc|Mega Drive / Genesis (*.md;*.gen;*.smd;*.bin)|*.md;*.gen;*.smd;*.bin|32X (*.32x)|*.32x|Virtual Boy (*.vb;*.vboy)|*.vb;*.vboy|Pokémon Mini (*.min)|*.min|Game & Watch program (*.bin)|*.bin|PC Engine / TurboGrafx-16 / SuperGrafx (*.pce;*.sgx)|*.pce;*.sgx|Commodore VIC-20 / 64 (*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70)|*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70|NSF music (*.nsf;*.nsfe)|*.nsf;*.nsfe|All files (*.*)|*.*"), Title = "Open ROM" };
+        using var dlg = new OpenFileDialog { Filter = WithPluginExtensions("Games (*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.32x;*.vb;*.vboy;*.min;*.pce;*.sgx;*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70;*.atr;*.atx;*.xex;*.cas;*.car;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.32x;*.vb;*.vboy;*.min;*.pce;*.sgx;*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70;*.atr;*.atx;*.xex;*.cas;*.car;*.zip|NES / Famicom Disk System (*.nes;*.unf;*.unif;*.fds;*.qd)|*.nes;*.unf;*.unif;*.fds;*.qd|Game Boy / Game Boy Color (*.gb;*.gbc)|*.gb;*.gbc|Super NES, Sufami Turbo, Satellaview (*.sfc;*.smc;*.swc;*.fig;*.st;*.bs)|*.sfc;*.smc;*.swc;*.fig;*.st;*.bs|Game Boy Advance (*.gba;*.agb)|*.gba;*.agb|Master System / Game Gear / SG-1000 (*.sms;*.mk3;*.gg;*.sg;*.sc)|*.sms;*.mk3;*.gg;*.sg;*.sc|Mega Drive / Genesis (*.md;*.gen;*.smd;*.bin)|*.md;*.gen;*.smd;*.bin|32X (*.32x)|*.32x|Virtual Boy (*.vb;*.vboy)|*.vb;*.vboy|Pokémon Mini (*.min)|*.min|Game & Watch program (*.bin)|*.bin|PC Engine / TurboGrafx-16 / SuperGrafx (*.pce;*.sgx)|*.pce;*.sgx|Commodore VIC-20 / 64 (*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70)|*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70|Atari 400 / 800 / XL / XE (*.atr;*.atx;*.xex;*.cas;*.car;*.rom;*.bin)|*.atr;*.atx;*.xex;*.cas;*.car;*.rom;*.bin|NSF music (*.nsf;*.nsfe)|*.nsf;*.nsfe|All files (*.*)|*.*"), Title = "Open ROM" };
         // the Game & Watch filter (the 11th) says what a .bin is: its dumps carry no header (other .bin files go by their content)
-        const int GameAndWatchFilter = 11;
+        // the Atari computers' filter (the 14th) likewise says a raw cartridge dump (.rom, .bin) is theirs
+        const int GameAndWatchFilter = 11, Atari8Filter = 14;
         if (dlg.ShowDialog(this) == DialogResult.OK)
+        {
+            bool raw = dlg.FileName.EndsWith(".bin", StringComparison.OrdinalIgnoreCase) || dlg.FileName.EndsWith(".rom", StringComparison.OrdinalIgnoreCase);
             OpenRom(dlg.FileName, null, dlg.FilterIndex == GameAndWatchFilter && dlg.FileName.EndsWith(".bin", StringComparison.OrdinalIgnoreCase)
-                ? NesCore.Systems.ConsoleSystem.GameAndWatch : null);
+                ? NesCore.Systems.ConsoleSystem.GameAndWatch
+                : dlg.FilterIndex == Atari8Filter && raw ? NesCore.Systems.ConsoleSystem.Atari8Bit : null);
+        }
     }
 
     /// <summary>Opens a game (<paramref name="asSystem"/>: the console to run it on instead of the one its file says).</summary>

@@ -296,6 +296,7 @@ public sealed partial class EmulatorHost
     void LoadCartridgeGame(ConsoleSystem system, string path, string? patchPath)
     {
         if (RomFiles.IsCommodore(system)) { InstallCbm(system, path, patchPath); return; } // programs, disks, tapes: EmulatorHost.Commodore.cs
+        if (system == ConsoleSystem.Atari8Bit) { InstallA8(path, patchPath); return; } // EmulatorHost.Atari8.cs
         var file = RomImage.Read(File.ReadAllBytes(path), path, RomFiles.Extensions(system), patchPath == null ? null : File.ReadAllBytes(patchPath),
             patchPath == null ? null : Path.GetFileName(patchPath), system == ConsoleSystem.SuperNes);
         switch (system)
@@ -330,6 +331,7 @@ public sealed partial class EmulatorHost
                 break;
             case ConsoleSystem.Vic20:
             case ConsoleSystem.Commodore64:
+            case ConsoleSystem.Atari8Bit:
                 break; // read above (EmulatorHost.Commodore.cs)
             default:
                 var model = GbModelSetting;

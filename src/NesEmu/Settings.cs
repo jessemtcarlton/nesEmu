@@ -167,6 +167,12 @@ public sealed class Settings
     public string Vic20Memory { get; set; } = "auto";
     public int CbmBorder { get; set; }
     public bool C64SwapJoysticks { get; set; }
+    /// <summary>Atari 400/800/XL/XE (Emulation &gt; Atari computers): the model (800 / xl / xe), video standard (auto / ntsc /
+    /// pal), the OS (auto: the originals when set; builtin) and the user's ROMs (a zip, folder or file: the OS and BASIC).</summary>
+    public string A8Model { get; set; } = "xl";
+    public string A8Video { get; set; } = "auto";
+    public string A8Firmware { get; set; } = "auto";
+    public string A8Roms { get; set; } = "";
     /// <summary>Six-button pads on the Mega Drive (else three-button pads, for the few games that misread a six-button pad).</summary>
     public bool MdSixButton { get; set; } = true;
     /// <summary>The Mega Drive Model 1's output low-pass filter (a softer, console-like sound).</summary>

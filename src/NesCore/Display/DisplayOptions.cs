@@ -213,6 +213,7 @@ public sealed class DisplayOptions
             case Systems.ConsoleSystem.PcEngineCd:
             case Systems.ConsoleSystem.Vic20:
             case Systems.ConsoleSystem.Commodore64:
+            case Systems.ConsoleSystem.Atari8Bit:
             {
                 // the Mega Drive's 320-pixel lines are shown as 256 front pixels (FrontFrame.CopyNarrow; the same width on a
                 // TV as its 256-pixel mode), so both keep the user's aspect choice; the sharp picture is the HD one

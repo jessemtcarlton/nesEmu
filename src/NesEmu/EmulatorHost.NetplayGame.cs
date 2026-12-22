@@ -92,6 +92,11 @@ public sealed partial class EmulatorHost
             InstallCbm(o.System, path != null ? File.ReadAllBytes(path) : load.Image, o.FileName, path, patchPath, patchPath == null ? null : File.ReadAllBytes(patchPath), eph); // a disk set travels as its first disk
             return _core;
         }
+        if (o.System == ConsoleSystem.Atari8Bit)
+        {
+            InstallA8(path != null ? File.ReadAllBytes(path) : load.Image, o.FileName, path, patchPath, patchPath == null ? null : File.ReadAllBytes(patchPath), eph); // a disk set travels as its first disk
+            return _core;
+        }
         if (o.System == ConsoleSystem.VirtualBoy)
         {
             InstallVb(load.Image, path, patchPath, eph, null); // the display mode is each player's own (not emulated state)

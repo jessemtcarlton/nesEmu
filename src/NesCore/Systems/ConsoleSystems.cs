@@ -25,6 +25,7 @@ public static class ConsoleSystems
         ConsoleSystem.PcEngineCd => "PC Engine CD",
         ConsoleSystem.Vic20 => "VIC-20",
         ConsoleSystem.Commodore64 => "Commodore 64",
+        ConsoleSystem.Atari8Bit => "Atari 8-bit computer",
         ConsoleSystem.Test => "Test core",
         _ => Platforms.Find(s)?.Name ?? "Unknown system",
     };
@@ -53,6 +54,7 @@ public static class ConsoleSystems
         ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd => 21477272.7 / (1365 * 263),
         ConsoleSystem.Vic20 => 1022727.0 / (65 * 261),
         ConsoleSystem.Commodore64 => 1022727.0 / (65 * 263),
+        ConsoleSystem.Atari8Bit => 1789773.0 / (114 * 262),
         _ when Platforms.Find(s)?.Info is { } p => p.NominalFrameRate,
         _ => Pacing.HostRate.NtscFps,
     };

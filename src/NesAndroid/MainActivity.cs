@@ -243,6 +243,7 @@ public partial class MainActivity : Activity
         LoadGameBoyPrefs(); // MainActivity.GameBoy.cs
         LoadSnesGbaPrefs(); // MainActivity.Consoles.cs
         LoadCommodorePrefs(); // MainActivity.Commodore.cs
+        LoadAtari8Prefs(); // MainActivity.Atari8.cs
         InitSensors(); // camera and tilt (MainActivity.GameBoySensors.cs)
         _host.ApplyDisplay(DisplayPrefs.Load(this));
         _host.Error += msg => RunOnUiThread(() => Toast.MakeText(this, msg, ToastLength.Long)!.Show());
@@ -702,6 +703,7 @@ public partial class MainActivity : Activity
         if (HandleBootRomResult(requestCode, resultCode, data)) return;
         if (HandleGbaBiosResult(requestCode, resultCode, data)) return;
         if (HandleCbmRomResult(requestCode, resultCode, data)) return;
+        if (HandleA8RomResult(requestCode, resultCode, data)) return;
         if (HandleAddOnResult(requestCode, resultCode, data)) return;
         if (HandleMarsBiosResult(requestCode, resultCode, data)) return;
         if (HandleCameraPictureResult(requestCode, resultCode, data)) return;

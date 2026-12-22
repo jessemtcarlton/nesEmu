@@ -50,6 +50,11 @@ public static class RomFiles
     public static readonly string[] Commodore64Extensions = { ".crt", ".prg", ".p00", ".t64", ".tap", ".d64", ".g64", ".nib", ".d71", ".d81" };
     static readonly string[] Vic20FileExtensions = [.. Vic20Extensions, .. Commodore64Extensions];
 
+    /// <summary>Atari 400/800/XL/XE disks (.atr, .atx), binary load files (.xex), tapes (.cas) and cartridges with a header
+    /// (.car); raw cartridge dumps (.rom, .bin) are the computers' only in a folder named for them.</summary>
+    public static readonly string[] Atari8BitExtensions = { ".atr", ".atx", ".xex", ".cas", ".car" };
+    static readonly string[] Atari8BitFileExtensions = [.. Atari8BitExtensions, ".rom", ".bin"];
+
     /// <summary>True for the VIC-20 and the C64 (one core library runs both).</summary>
     public static bool IsCommodore(ConsoleSystem s) => s is ConsoleSystem.Vic20 or ConsoleSystem.Commodore64;
 
@@ -82,6 +87,7 @@ public static class RomFiles
         ConsoleSystem.SuperGrafx => SuperGrafxExtensions,
         ConsoleSystem.Vic20 => Vic20FileExtensions,
         ConsoleSystem.Commodore64 => Commodore64Extensions,
+        ConsoleSystem.Atari8Bit => Atari8BitFileExtensions,
         _ when Platforms.Find(system) is { IsBuiltIn: false } p => p.Extensions,
         _ => NesExtensions,
     };
@@ -110,6 +116,7 @@ public static class RomFiles
         foreach (var e in Vic20Extensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Vic20;
         foreach (var e in Commodore64Extensions)
             if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return RefineCommodore(fileName, []);
+        foreach (var e in Atari8BitExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Atari8Bit;
         if (Platforms.SystemOfName(fileName) is { } plugin) return plugin; // a plugin platform's own extension (docs/PLUGINS.md)
         return null;
     }
@@ -142,7 +149,7 @@ public static class RomFiles
     /// <summary>Consoles whose picture can be wider than 256 dots and is shown narrowed to the front's 256 with the sharp picture
     /// through the HD path (FrontFrame.CopyNarrow / CopyWide): the Mega Drive family's 320, the PC Engine family's 342 and 512,
     /// the VIC-20's and the C64's with their borders.</summary>
-    public static bool HasWidePicture(ConsoleSystem s) => IsMegaDriveFamily(s) || IsPcEngineFamily(s) || IsCommodore(s);
+    public static bool HasWidePicture(ConsoleSystem s) => IsMegaDriveFamily(s) || IsPcEngineFamily(s) || IsCommodore(s) || s == ConsoleSystem.Atari8Bit;
 
     /// <summary>True for the PC Engine, the SuperGrafx and the PC Engine CD (one core runs all three).</summary>
     public static bool IsPcEngineFamily(ConsoleSystem s) => s is ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd;
@@ -270,6 +277,7 @@ public static class RomFiles
         string dir = Path.GetFileName(Path.GetDirectoryName(path) ?? "");
         if (dir.Contains("VIC-20", StringComparison.OrdinalIgnoreCase) || dir.Contains("VIC20", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Vic20;
         if (dir.Contains("Commodore - 64", StringComparison.OrdinalIgnoreCase) || dir.Equals("C64", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Commodore64;
+        if (dir.Contains("Atari - 8-bit", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Atari8Bit;
         return null;
     }
 

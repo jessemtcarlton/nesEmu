@@ -184,8 +184,9 @@ public sealed unsafe partial class EmulatorHost
     {
         // the VIC-20 and the C64 open programs, cartridges, disks and tapes their own way (CbmContent: a zip's several files)
         var cbm = RomFiles.IsCommodore(system) ? CbmContent.Open(data, displayName, patch) : null;
-        var file = cbm != null ? null : RomImage.Read(data, displayName, RomFiles.Extensions(system), patch, patchName, system == ConsoleSystem.SuperNes);
-        var image = cbm?.Image ?? file!.Image;
+        var a8 = system == ConsoleSystem.Atari8Bit ? AtariCore.Atari8Content.Open(data, displayName, patch) : null; // the Atari computers likewise
+        var file = cbm != null || a8 != null ? null : RomImage.Read(data, displayName, RomFiles.Extensions(system), patch, patchName, system == ConsoleSystem.SuperNes);
+        var image = cbm?.Image ?? a8?.Image ?? file!.Image;
         ICartridgeCore core;
         Action load;
         switch (system)
@@ -250,6 +251,18 @@ public sealed unsafe partial class EmulatorHost
                 {
                     if (cbm!.Media != null && saveBase != null) NesCore.Media.MediaOverlay.LoadAll(System.IO.Path.Combine(_saveDir, saveBase), cbm.Media);
                     cbm.LoadInto(m);
+                };
+                break;
+            }
+            case ConsoleSystem.Atari8Bit:
+            {
+                var m = MakeA8(displayName);
+                string? saveBase = ephemeralName == null ? SaveBaseFor(identityName ?? displayName, patch != null ? patchName ?? "patch" : null) : null;
+                core = m;
+                load = () =>
+                {
+                    if (a8!.Media != null && saveBase != null) NesCore.Media.MediaOverlay.LoadAll(System.IO.Path.Combine(_saveDir, saveBase), a8.Media);
+                    a8.LoadInto(m);
                 };
                 break;
             }
@@ -369,7 +382,7 @@ public sealed unsafe partial class EmulatorHost
         var src = _core.FrameBuffer;
         uint* d = _pix;
         bool bigPlugin = PluginActive && (w > Ppu.Width || h > Ppu.Height) // a plugin's 320 / 512-wide or double-height picture, as the Mega Drive's / Super NES's
-            || _core is CbmMachine; // the VIC-20's and the C64's pictures with their borders (up to 403 wide)
+            || _core is CbmMachine or AtariCore.Atari8; // the VIC-20's and the C64's pictures with their borders (up to 403 wide)
         if (SnesActive || MdActive || PceActive || bigPlugin)
         {
             int lh = FrontFrame.CopyHalf(src, w, h, _snesLow);
@@ -455,7 +468,7 @@ public sealed unsafe partial class EmulatorHost
     /// a Mega Drive 320-wide or double-resolution frame at its own size (320 or 256 x 240 / 480).</summary>
     void ConvertConsoleHd(uint[] src, int w, int h)
     {
-        bool md = MdActive || PceActive || _core is CbmMachine || (PluginActive && w != 2 * Ppu.Width); // a plugin's 512-wide picture as the Super NES's, others as the Mega Drive's
+        bool md = MdActive || PceActive || _core is CbmMachine or AtariCore.Atari8 || (PluginActive && w != 2 * Ppu.Width); // a plugin's 512-wide picture as the Super NES's, others as the Mega Drive's
         int Hw = md ? w : Ppu.Width * 2, Hh = md ? FrontFrame.HdRows(h) : Ppu.Height * 2, N = Hw * Hh;
         if (_hdTmp.Length != N) _hdTmp = new uint[N];
         if (md) FrontFrame.CopyWide(src, w, h, _hdTmp);
