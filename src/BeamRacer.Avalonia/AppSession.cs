@@ -1,3 +1,7 @@
+using CommodoreCore;
+using FmTownsCore;
+using MsxCore;
+using NesCore;
 using NesCore.Display;
 using NesEmu;
 
@@ -72,6 +76,23 @@ sealed class AppSession : IDisposable
         h.MsxMouseSetting = s.MsxMouse;
         h.TownsMouseSetting = s.TownsMouse;
         h.PlatformSettings = s.PlatformSettings;
+        h.StereoAudio = s.StereoAudio;
+        h.RunAhead = Math.Clamp(s.RunAhead, 0, 4);
+        h.ReduceSlowdown = (SlowdownReduction)Math.Clamp(s.ReduceSlowdown, 0, (int)SlowdownReduction.Fixed100);
+        // the per-system model and firmware choices, mapped as the Windows window maps them (MainForm.Consoles.cs, .Msx.cs,
+        // .Commodore.cs, .FmTowns.cs); to move into BeamRacer.Host with the Windows window's copies (docs/AVALONIA.md)
+        h.SufamiSlotBPath = s.SufamiSlotB.Length > 0 ? s.SufamiSlotB : null;
+        h.SmsPalSetting = s.SmsVideo switch { "ntsc" => false, "pal" => true, _ => null };
+        h.SmsJapanSetting = s.SmsRegion switch { "japan" => true, "export" => false, _ => null };
+        h.MdRegionSetting = s.MdRegion switch { "japan" => MdCore.MdRegion.Japan, "usa" => MdCore.MdRegion.Usa, "europe" => MdCore.MdRegion.Europe, _ => null };
+        h.PceTurboGrafxSetting = s.PceRegion switch { "pce" => false, "tg16" => true, _ => null };
+        h.CbmPalSetting = s.CbmVideo switch { "pal" => true, "ntsc" => false, _ => null };
+        h.CbmFirmwareSetting = s.CbmFirmware switch { "builtin" => CbmFirmwareChoice.BuiltIn, "original" => CbmFirmwareChoice.Original, _ => CbmFirmwareChoice.Auto };
+        h.MsxModelSetting = s.MsxMachine switch { "msx1" => MsxModel.Msx1, "msx2" => MsxModel.Msx2, _ => null };
+        h.MsxRegionSetting = s.MsxRegion switch { "japan" => MsxRegion.Japan, "europe" => MsxRegion.Europe, "usa" => MsxRegion.Usa, _ => null };
+        h.MsxPalSetting = s.MsxVideo switch { "50" => true, "60" => false, _ => null };
+        h.MsxFirmwareSetting = s.MsxFirmware switch { "builtin" => MsxFirmwareChoice.BuiltIn, "original" or "library" => MsxFirmwareChoice.Original, _ => MsxFirmwareChoice.Auto };
+        h.TownsFirmwareSetting = s.TownsFirmware is "original" or "library" ? TownsFirmwareChoice.Original : TownsFirmwareChoice.Auto;
     }
 
     /// <summary>The display options in effect for the running game (the settings', fitted to its system).</summary>
