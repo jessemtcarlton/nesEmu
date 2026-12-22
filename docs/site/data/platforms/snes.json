@@ -35,7 +35,9 @@
     { "title": "No firmware files", "detail": "Sound boot program, DSP-1, DSP-2 and ST010 programs replaced; Cx4 data ROM rebuilt." },
     { "title": "Region override", "detail": "Run any game as NTSC or PAL (Snes.RegionOverride)." },
     { "title": "Deterministic DSP-1 trigonometry", "detail": "The sine table is built with + - * / only, so it is identical on every machine for netplay and replays (SnesDsp1.cs)." },
-    { "title": "Mixed hi-res frames kept whole", "detail": "Frames that mix 256- and 512-dot lines are output 512 wide with normal lines doubled (Snes.ComposeFrame)." }
+    { "title": "Mixed hi-res frames kept whole", "detail": "Frames that mix 256- and 512-dot lines are output 512 wide with normal lines doubled (Snes.ComposeFrame)." },
+    { "title": "Remove sprite limit (optional)", "detail": "Draws every sprite past the 32 in range and 34 tiles a line; the range-over and time-over flags stay the chip's (SnesPpu.Render.cs). Off by default." },
+    { "title": "CPU overclock (optional)", "detail": "Extra 65816 time after the last visible line's HDMA with the master clock held (Snes.Enhance.cs). Off by default." }
   ],
   "knownIssues": [
     { "title": "Scanline renderer", "detail": "Register changes in the middle of a line are not shown.", "source": "src/SnesCore/SnesPpu.Render.cs" },

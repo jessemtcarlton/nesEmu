@@ -19,7 +19,7 @@ clean-room from public documentation and test-ROM sources: see [GBCORE.md](../..
 | Frame | 154 lines x 456 dots = 70224 dots; 4194304 / 70224 = 59.7275 fps (no PAL variant) | `GameBoy.cs` `DotsPerFrame`, `FrameRate`; `GbPpu.cs` |
 | Resolution | 160 x 144, ARGB32 frame buffer | `GbPpu.cs` `Width`, `Height` |
 | DMG shades | Greyscale (default) or classic green, a host setting | `GbPpu.Render.cs` `Greyscale`, `ClassicGreen` |
-| CGB colour | RGB555 palette RAM, 8 BG + 8 OBJ palettes, widened to 8 bits by repeating the top bits (no colour correction) | `GbPpu.Render.cs` `Color` |
+| CGB colour | RGB555 palette RAM, 8 BG + 8 OBJ palettes, widened to 8 bits by repeating the top bits; optional LCD colour correction (`LcdColours.Gbc`) | `GbPpu.Render.cs` `Color` |
 | Audio | 2 pulse (CH1 with sweep), wave, noise; stereo via NR50/NR51; output at the host's sample rate (default 44100 Hz) | `GbApu.cs`, `GbApu.Output.cs` |
 | Media | `.gb`, `.gbc` (and zips holding one); cartridge types 0x00-0x1E (ROM, MBC1, MBC2, MBC3, MBC5), 0x22 (MBC7), 0xFC (Camera), 0xFF (HuC1) | `GbCartridgeHeader.cs` |
 | Max ROM | 8 MiB; smaller ROMs are mirrored up to a power of two of at least 32 KiB | `Mbcs/Mbc.cs` `Pad` |
@@ -279,6 +279,10 @@ locations (desktop Emulation > Game Boy, Android Menu > Game Boy).
 
 ## Improvements on the original hardware
 
+- **Optional enhancements** ([manual](../manual/enhancements.md)), off by default: "Remove sprite limit" draws objects past
+  the 10 a line (`GbPpu.ScanExtraObject`, `ExtraPixel`); "Overclock CPU" gives the CPU held extra time at line 143's HBlank,
+  ending at an OAM DMA (`GameBoy.Enhance.cs`); "Colour correction" maps Color colours with the Pan Docs formula
+  (`LcdColours.Gbc`).
 - **No boot ROM needed, no logo check.** Games start directly in the documented post-boot state, or through BeamRacer's own
   intro; neither checks the Nintendo logo nor locks up on a bad header checksum (`GameBoy.Boot.cs`, `GbBootRoms.cs`).
 - **Model choice.** Auto, DMG or CGB per user setting (`GbModel`, `GameBoy.RequestedModel`), so any DMG game can be run on

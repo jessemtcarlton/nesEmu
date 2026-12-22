@@ -37,7 +37,10 @@
     { "title": "Stereo sound at the host's rate", "detail": "The APU's left/right mix is played as stereo (GbApu.Output.cs)." },
     { "title": "Deterministic real-time clock", "detail": "MBC3's clock runs on emulated time, is saved with the battery RAM and is moved on by the time the game was closed (Mbcs/Mbc3.cs)." },
     { "title": "Camera and tilt from today's hardware", "detail": "A webcam, a picture file or a test pattern feeds the Game Boy Camera; keys, a stick, the mouse, a phone's motion sensor or a PlayStation pad's motion sensor tilt MBC7 games. Tilt is part of the input frame, so movies and netplay carry it." },
-    { "title": "Fresh saves format correctly", "detail": "New cartridge RAM starts as 0xFF so games format their save (Mbcs/Mbc.cs)." }
+    { "title": "Fresh saves format correctly", "detail": "New cartridge RAM starts as 0xFF so games format their save (Mbcs/Mbc.cs)." },
+    { "title": "Remove sprite limit (optional)", "detail": "Draws every object past the 10 a line, in the model's priority order (GbPpu.Render.cs). Off by default." },
+    { "title": "CPU overclock (optional)", "detail": "Extra CPU time at the last line's HBlank with timers, PPU and sound held (GameBoy.Enhance.cs); it ends at an OAM DMA. Off by default." },
+    { "title": "Colour correction (optional)", "detail": "Game Boy Color colours mapped to the Color's screen with the Pan Docs formula (LcdColours.Gbc). Off by default." }
   ],
   "knownIssues": [
     { "title": "No Super Game Boy", "detail": "The header's SGB flag is parsed but unused: no borders, palettes or packets.", "source": "src/GbCore/GbCartridgeHeader.cs" },
@@ -45,7 +48,6 @@
     { "title": "No compatibility palette table", "detail": "Monochrome games on the Game Boy Color all get palette ID 0 instead of the per-title palette the console's boot ROM picks.", "source": "src/GbCore/GbCompatPalettes.cs" },
     { "title": "Only DMG-ABC and CGB C/E behaviour", "detail": "DMG0, Pocket, CGB0 and AGB differences are not modelled.", "source": "tools/NesTest/GbTest.cs" },
     { "title": "No link partner", "detail": "The serial port shifts in 1s; infrared never sees light; no printer.", "source": "src/GbCore/GbSerial.cs" },
-    { "title": "No colour correction", "detail": "CGB RGB555 is widened to 8 bits as is, so colours look more saturated than on the LCD.", "source": "src/GbCore/GbPpu.Render.cs" },
     { "title": "Rumble not felt", "detail": "MBC5 rumble is exposed by the core but the apps do not use it.", "source": "src/GbCore/GameBoy.cs" },
     { "title": "DMG wave RAM starts at zero", "detail": "The power-on pattern of wave RAM is not modelled.", "source": "src/GbCore/GbApu.cs" },
     { "title": "Camera sensor registers simplified", "detail": "Gain, offset and Vref have no effect; the picture is written at the end of the capture.", "source": "docs/cleanroom/GBSENSORS.md" },
