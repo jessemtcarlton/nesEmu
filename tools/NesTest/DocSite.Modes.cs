@@ -38,6 +38,7 @@ static partial class DocSite
         sb.Append("shown is the share of each layer's opaque pixels that reached the screen while the mode was in effect, holes the share of front sprite pixels ");
         sb.Append("that showed a layer from behind. A game is flagged when the sweep's check found something (see the compatibility page).\n\n");
         var modes = Arr(log, "modes").OrderBy(m => Arr(m, "games").Count).ThenBy(m => Str(m, "mode"), StringComparer.Ordinal).ToList();
+        if (modes.Count == 0) { sb.Append("No game in the set used a mode this core logs.\n"); return sb.ToString(); }
         sb.Append("| Mode | Games | Flagged |\n|---|---|---|\n");
         foreach (var m in modes)
         {

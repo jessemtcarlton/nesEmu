@@ -130,10 +130,32 @@ static class LayerTest
             else if (a[i] == "--every") every = int.Parse(a[++i], CultureInfo.InvariantCulture);
         }
         var sw = Stopwatch.StartNew();
-        var r = CompatTest.RunOne(rom, 0, seconds, null);
-        Console.WriteLine($"{Path.GetFileName(rom)}: {r.Status} {r.Detail} ({sw.Elapsed.TotalSeconds:F1} s)");
-        if (r.Layers != null) Console.Write(r.Layers.Table());
-        else Console.WriteLine("  no layer report for this core");
+        var sys = RomFiles.Detect(rom);
+        if (sys is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance)
+        {
+            // not compat's systems (snessweep and gbatest sweep them): the same check with the default script
+            var core = LayerRig.Boot(rom);
+            var lc = core == null ? null : LayerCheck.For(core);
+            if (core == null || lc == null) { Console.WriteLine($"{Path.GetFileName(rom)}: not loaded"); return 1; }
+            int n = (int)(seconds * core.FrameRate);
+            for (int f = 0; f < n; f++)
+            {
+                LayerRig.Input(core, DiffTest.DefaultInput(f));
+                lc.Before();
+                core.RunFrame();
+                lc.After();
+            }
+            var flags = lc.Flags();
+            Console.WriteLine($"{Path.GetFileName(rom)}: {(flags.Count == 0 ? "ok" : string.Join("; ", flags))} ({sw.Elapsed.TotalSeconds:F1} s)");
+            Console.Write(lc.Table());
+        }
+        else
+        {
+            var r = CompatTest.RunOne(rom, 0, seconds, null);
+            Console.WriteLine($"{Path.GetFileName(rom)}: {r.Status} {r.Detail} ({sw.Elapsed.TotalSeconds:F1} s)");
+            if (r.Layers != null) Console.Write(r.Layers.Table());
+            else Console.WriteLine("  no layer report for this core");
+        }
         if (film != null) Film(rom, seconds, film, every);
         return 0;
     }

@@ -53,8 +53,9 @@ public sealed partial class GbPpu
         var s = Layers!;
         bool cgb = _gb.CgbMode;
         s.Line(Width);
-        if (cgb || (Lcdc & 1) != 0) s.Add(0, _lBg, _lBgShown);
-        if (_layerWinX < Width) s.Add(1, _lWin, _lWinShown);
+        // a window from the left edge replaces the whole line's background: it is not on there, only counted
+        if (cgb || (Lcdc & 1) != 0) { if (_layerWinX > 0) s.Add(0, _lBg, _lBgShown); else s.Count(0, _lBg, _lBgShown); }
+        s.Count(1, _lWin, _lWinShown); // games cover lines with a window of colour 0 (a mask), so it is counted, never "on"
         if ((Lcdc & 2) != 0) { s.Add(2, _lObj, _lObjShown); s.Add(3, _lBehind, _lBehindShown); }
         if (_lHoles > 0) s.Mode("Color BG tiles in front of objects");
         if (_layerWinX < Width) s.Mode(_layerWinX > 0 ? "window from mid-line" : "window");

@@ -12,7 +12,7 @@ using NesCore.Systems;
 /// <item><c>cutout</c>: sprites the hardware puts in front whose pixels show a layer from behind (sprite-shaped holes) for at
 /// least half of their pixels, in most of the frames that have such sprites.</item>
 /// <item><c>layer-missing</c>: a background layer switched on in nearly every sampled frame that never draws a pixel while the other
-/// layers draw a picture.</item>
+/// layers draw a picture and a tenth of the screen or more shows the backdrop.</item>
 /// </list>
 /// It also keeps, per rarely used mode the core names (<see cref="LayerStats.Mode(string)"/>), the sampled frames it was in
 /// effect, the first one, and the layers' shown share and the holes while it was. Thresholds are tuned on the No-Intro sets so
@@ -37,10 +37,13 @@ sealed class LayerCheck
     /// <summary>... in at least this share of those frames (and at least <see cref="MinFrames"/> of them).</summary>
     const double HoledFrames = 0.5;
     const int MinFrames = 10;
+    /// <summary>layer-missing needs this share of the picture or more left to the backdrop in half the sampled frames: an empty
+    /// layer under full-screen layers (a text layer kept on, a mask) changes nothing on screen.</summary>
+    const double BareShare = 0.10;
 
     readonly ILayerStats _core;
     readonly LayerStats _s;
-    int _frame, _sampled, _pictured;
+    int _frame, _sampled, _pictured, _bare;
     readonly int[] _on, _substantial, _hidden;
     readonly long[] _drawn, _shown;
     int _frontFrames, _holedFrames;
@@ -113,6 +116,9 @@ sealed class LayerCheck
             }
         }
         if (pictured) _pictured++;
+        long shownAll = 0;
+        for (int i = 0; i < n; i++) shownAll += s.Shown[i];
+        if (s.Pixels - shownAll >= s.Pixels * BareShare) _bare++; // a tenth of the picture or more is backdrop: a missing layer would show
         _front += s.Front; _holes += s.Holes;
         if (s.Front >= FrontMin)
         {
@@ -144,7 +150,7 @@ sealed class LayerCheck
         // a layer and its parts ("sprites", "sprites (behind BG)") share one switch: the group is missing when none of them draws.
         // Only backgrounds: games switch sprites on with nothing in them (title screens, adventure games), so an empty sprite layer
         // says nothing
-        if (_sampled >= 2 * MinFrames && _pictured >= _sampled / 2)
+        if (_sampled >= 2 * MinFrames && _pictured >= _sampled / 2 && _bare >= _sampled / 2)
             foreach (var g in Enumerable.Range(0, _on.Length).GroupBy(i => Group(_s.Layers[i])))
                 if (!Sprites(g.Key) && g.Max(i => _on[i]) >= _sampled * 0.9 && g.Sum(i => _drawn[i]) == 0) f.Add("layer-missing: " + g.Key);
         return f;
@@ -192,6 +198,7 @@ sealed class LayerCheck
         }
         var o = new JsonObject { ["sampled"] = _sampled, ["layers"] = layers };
         o["pictured"] = _pictured;
+        o["bare"] = _bare;
         if (_frontFrames > 0) { o["frontFrames"] = _frontFrames; o["holedFrames"] = _holedFrames; }
         if (_front > 0) o["holes"] = Pct(_holes, _front);
         var flags = Flags();
