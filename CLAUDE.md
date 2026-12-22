@@ -17,3 +17,11 @@ The documentation and stats site is `docs/site` ([index](docs/site/index.md), ch
   (`index.md`, `compat/*.md`, `known-issues.md`, `improvements.md`) by hand.
 - Platforms being built on a branch, or planned, are listed with status `in progress` or `queued` and their planned scope.
 - Every claim matches the code; anything not verified is marked "(unverified)".
+
+## Errata in the public documentation
+
+When games or test programs show that a public hardware document is wrong, or leave open something games depend on, record
+it in [docs/site/errata.md](docs/site/errata.md): the document and passage, what it says, what was shown and how (never by
+reading another emulator's code), evidence anyone can repeat, proposed correction wording, the BeamRacer code that follows
+it, confidence and status. Note it in the core's `docs/cleanroom/` file too. Never send a correction to a wiki, forum or
+maintainer without the user's approval; the entry's status records whether and where it was offered.

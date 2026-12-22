@@ -1,0 +1,230 @@
+using Mos6502Core;
+using NesCore;
+
+namespace AtariCore;
+
+/// <summary>
+/// What the 5200 and the 8-bit computers share: the 6502C ("SALLY") at 1.79 MHz (1.77 MHz PAL), ANTIC, GTIA and POKEY on one
+/// clock of 114 machine cycles a line, 262 lines a frame (312 PAL). Every CPU bus cycle first waits out the cycles ANTIC's DMA
+/// takes (<see cref="Antic.Busy"/>), and a write to WSYNC holds the CPU until cycle 105 (of the next line when written at 104
+/// or later); the VBI comes at line 248 cycle 7, a DLI at cycle 8 of the last line of its mode line. The machine (the bus
+/// decoding, the firmware, the inputs) is the subclass's.
+/// </summary>
+public abstract class AnticMachine : IMos6502Bus
+{
+    public readonly Mos6502 Cpu;
+    public readonly Antic Antic = new();
+    public readonly Gtia Gtia = new();
+    public readonly Pokey Pokey = new();
+
+    public bool Pal;
+    public int Line, Cycle;
+    public bool FrameDone, DliPending;
+    /// <summary>A WSYNC write is waiting: the CPU stops at cycle 105 of line <see cref="WsyncLine"/>.</summary>
+    public bool WsyncPending;
+    public int WsyncLine;
+    public long FrameCount;
+    public byte DataBus;
+    public bool InputRead;
+
+    public const int PictureHeight = Antic.VblankLine - Antic.FirstLine;
+    [NonState] protected readonly uint[] Video = new uint[Gtia.Width * PictureHeight];
+    [NonState] protected bool Speculating;
+    [NonState] readonly float[] _audio = new float[8192];
+    [NonState] int _audioCount;
+    [NonState] protected float Volume = 1f;
+    /// <summary>Tools: called before each instruction with its address, and with each CPU write.</summary>
+    [NonState] public Action<int>? Probe;
+    [NonState] public Action<int, byte>? WriteProbe;
+
+    protected AnticMachine()
+    {
+        Cpu = new Mos6502(this, Mos6502Variant.Nmos);
+        Antic.Attach(DmaRead);
+        Gtia.Attach(Antic, Video);
+    }
+
+    public int Lines => Pal ? 312 : 262;
+
+    byte DmaRead(int a) => PeekBus(a & 0xFFFF);
+
+    protected abstract byte ReadBus(int address);
+    protected abstract void WriteBus(int address, byte value);
+    /// <summary>Memory as ANTIC's DMA and the debugger see it: no side effects.</summary>
+    public abstract byte PeekBus(int address);
+    /// <summary>A built-in firmware's routine at the CPU's PC, run in C# instead of 6502 code; true when one ran.</summary>
+    protected virtual bool Trap() => false;
+    /// <summary>Called at the start of every line (keyboard scans, inputs).</summary>
+    protected virtual void OnLine() { }
+    /// <summary>The IRQ sources besides POKEY (the PIA).</summary>
+    protected virtual bool ExtraIrq => false;
+
+    protected void PowerOnChips()
+    {
+        Antic.PowerOn();
+        Gtia.PowerOn();
+        Gtia.Pal = Pal;
+        Gtia.SetPalette(Pal ? AtariPalettes.GtiaPal : AtariPalettes.Ntsc16);
+        Pokey.PowerOn();
+        Line = 0;
+        Cycle = 0;
+        FrameDone = DliPending = WsyncPending = false;
+        WsyncLine = 0;
+        FrameCount = 0;
+        DataBus = 0xFF;
+        _audioCount = 0;
+        Array.Clear(Video);
+        Antic.BeginLine(0, []);
+        Gtia.BeginLine(0, -1);
+    }
+
+    // ---------------------------------------------------------------- time
+
+    /// <summary>One machine cycle passes.</summary>
+    protected void Tick()
+    {
+        Pokey.Tick();
+        Cycle++;
+        if (Cycle == 8 && DliPending)
+        {
+            DliPending = false;
+            if (Antic.SignalDli()) Cpu.NmiPending = true;
+        }
+        else if (Cycle == 7 && Line == Antic.VblankLine)
+        {
+            if (Antic.StartVblank()) Cpu.NmiPending = true;
+        }
+        if (Cycle >= Antic.Cycles) EndLine();
+        Cpu.IrqLine = Pokey.Irq || ExtraIrq;
+    }
+
+    void EndLine()
+    {
+        if (!Speculating) Gtia.RenderTo(Antic.Clocks);
+        TakeAudio();
+        Cycle = 0;
+        Line++;
+        if (Line >= Lines) { Line = 0; FrameDone = true; }
+        DliPending = Antic.BeginLine(Line, []);
+        int row = Line - Antic.FirstLine;
+        Gtia.BeginLine(Line, Speculating || row < 0 || row >= PictureHeight ? -1 : row);
+        OnLine();
+    }
+
+    /// <summary>Waits out ANTIC's DMA and a pending WSYNC before a CPU bus cycle.</summary>
+    void Stall()
+    {
+        if (WsyncPending)
+        {
+            WsyncPending = false;
+            while (Line != WsyncLine || Cycle < 105) Tick();
+        }
+        while (Antic.Busy[Cycle]) Tick();
+    }
+
+    public byte Read(ushort address)
+    {
+        Stall();
+        byte v = ReadBus(address);
+        DataBus = v;
+        Tick();
+        return v;
+    }
+
+    public void Write(ushort address, byte value)
+    {
+        WriteProbe?.Invoke(address, value);
+        Stall();
+        DataBus = value;
+        WriteBus(address, value);
+        Tick();
+    }
+
+    /// <summary>The colour clock the CPU's current cycle reaches (for the GTIA's drawing before a write).</summary>
+    protected int Clock => Math.Max(0, 2 * Cycle - 1);
+
+    protected void WriteGtia(int reg, byte v)
+    {
+        if (!Speculating) Gtia.RenderTo(Clock);
+        Gtia.Write(reg, v);
+    }
+
+    protected void WriteAntic(int reg, byte v)
+    {
+        if ((reg & 0x0F) == 0x0A)
+        {
+            WsyncPending = true;
+            WsyncLine = Cycle <= 103 ? Line : (Line + 1) % Lines;
+            return;
+        }
+        Antic.Write(reg, v);
+    }
+
+    protected byte ReadAntic(int reg) => Antic.Read(reg, Line, Cycle, Lines);
+
+    // ---------------------------------------------------------------- frames
+
+    public void RunFrame()
+    {
+        InputRead = false;
+        BeforeFrame();
+        FrameDone = false;
+        if (_audioCount > 4096) _audioCount = 0;
+        long limit = Cpu.Cycles + 60000;
+        while (!FrameDone)
+        {
+            if (Trap()) continue;
+            Probe?.Invoke(Cpu.PC);
+            if (Cpu.Jammed) { Tick(); continue; }
+            Cpu.Step();
+            if (Cpu.Cycles > limit) { while (!FrameDone) Tick(); }
+        }
+        FrameCount++;
+    }
+
+    protected virtual void BeforeFrame() { }
+
+    void TakeAudio()
+    {
+        // one sample a line (15.7 kHz)
+        if (_audioCount < _audio.Length) _audio[_audioCount++] = Pokey.TakeSample() / 60f * Volume;
+    }
+
+    public double FrameRate => Pal ? 1773447.0 / 114 / 312 : 1789773.0 / 114 / 262;
+    public string RegionName => Pal ? "PAL" : "NTSC";
+    public int VideoWidth => Gtia.Width;
+    public int VideoHeight => PictureHeight;
+    public uint[] VideoBuffer => Video;
+
+    public int AudioSampleRate => (int)Math.Round((Pal ? 1773447.0 : 1789773.0) / 114);
+    public int AudioChannels => 1;
+
+    public int ReadAudio(Span<float> dest)
+    {
+        int n = Math.Min(dest.Length, _audioCount);
+        _audio.AsSpan(0, n).CopyTo(dest);
+        if (n < _audioCount) Array.Copy(_audio, n, _audio, 0, _audioCount - n);
+        _audioCount -= n;
+        return n;
+    }
+
+    public void BeginSpeculation() => Speculating = true;
+    public void EndSpeculation() => Speculating = false;
+
+    // ---------------------------------------------------------------- firmware helpers
+
+    /// <summary>Pushes a byte as the CPU does (no bus timing: the built-in firmware's traps).</summary>
+    protected void Push(byte v)
+    {
+        WriteBus(0x100 | Cpu.S, v);
+        Cpu.S--;
+    }
+
+    protected byte Pull()
+    {
+        Cpu.S++;
+        return PeekBus(0x100 | Cpu.S);
+    }
+
+    protected ushort Word(int a) => (ushort)(PeekBus(a) | PeekBus((a + 1) & 0xFFFF) << 8);
+}

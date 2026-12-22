@@ -1,26 +1,27 @@
-# Atari core: 2600, 7800 and Lynx (and the 6502 family CPU)
+# Atari core: 2600, 5200, 7800 and Lynx (and the 6502 family CPU)
 
-The Atari consoles live in `src/AtariCore`, a plugin built into both apps from source: `AtariPlugin` registers three
-platforms through the platform registry (`docs/PLUGINS.md`): `atari.2600` (`A2600/`), `atari.7800` (`A7800/`) and
-`atari.lynx` (`Lynx/`). The CPU of all three is the shared, cycle-by-cycle 6502 family core in `src/Mos6502Core`
+The Atari consoles live in `src/AtariCore`, a plugin built into both apps from source: `AtariPlugin` registers four
+platforms through the platform registry (`docs/PLUGINS.md`): `atari.2600` (`A2600/`), `atari.5200` (`A5200/`), `atari.7800`
+(`A7800/`) and `atari.lynx` (`Lynx/`). The CPU of all four is the shared, cycle-by-cycle 6502 family core in `src/Mos6502Core`
 (`Mos6502Core.Mos6502`: NMOS 6502 with the undocumented opcodes, 65C02 / 65SC02), which the Commodore cores use too. The
-POKEY (`Pokey.cs`) is shared by the 7800 and, later, the 5200 and 8-bit computers. Everything was written from public
+POKEY (`Pokey.cs`) is shared by the 7800 and the 5200; ANTIC, GTIA and the machine loop around them (`A8/`) are the 5200's
+and will be the 8-bit computers'. Everything was written from public
 documents and black-box observation only; provenance and sources: [`docs/cleanroom/ATARI.md`](../../cleanroom/ATARI.md) and
 [`docs/cleanroom/MOS6502.md`](../../cleanroom/MOS6502.md). General method: [`../how-we-build-cores.md`](../how-we-build-cores.md).
 
-The Atari 5200 and the 400/800/XL/XE computers are not built yet (see the platform's status).
+The 400/800/XL/XE computers are not built yet (see the platform's status).
 
 ## At a glance
 
-| Item | 2600 | 7800 | Lynx |
-|---|---|---|---|
-| CPU | 6507 (NMOS 6502, 13 address lines), 1.19 MHz (3 colour clocks a cycle) | 6502C ("SALLY"), 1.79 MHz; 1.19 MHz for TIA / RIOT accesses | 65SC02, 4 MHz (4 ticks of the 16 MHz system clock a cycle) |
-| Line / frame | 228 colour clocks; as many lines as the game makes (VSYNC ends the frame) | 454 master clocks; 263 lines NTSC, 313 PAL | timer 0 = one line, timer 2 = one frame (usually 159 µs x 105 lines = 59.9 Hz; games may change it) |
-| Picture | 160 x 228 (160 x 240 for 290+ line games), each pixel sent twice: 320 wide, shown in the NES's width | 320 x 240 (PAL 320 x 272) | 160 x 102, turned to 102 x 160 for games held on their side |
-| Sound | TIA, 2 channels, two samples a line (31.4 kHz NTSC) | TIA + POKEY on the cartridge, two samples a line | 4 LFSR channels, stereo, 31,250 Hz |
-| Media | `.a26`, `.bin` in zips; Supercharger tapes (8448-byte loads) | `.a78` (128-byte header), headerless by name | `.lnx` (64-byte header), `.lyx` (headerless) |
-| Firmware | none | built-in boot; original 4 KB BIOS optional | built-in start-up; original 512-byte boot ROM optional |
-| Saves | Supercharger has none | (high score cartridge not built) | serial EEPROM (93C46-93C86) from the .lnx header |
+| Item | 2600 | 5200 | 7800 | Lynx |
+|---|---|---|---|---|
+| CPU | 6507 (NMOS 6502, 13 address lines), 1.19 MHz (3 colour clocks a cycle) | 6502C ("SALLY"), 1.79 MHz, halted for ANTIC's DMA | 6502C ("SALLY"), 1.79 MHz; 1.19 MHz for TIA / RIOT accesses | 65SC02, 4 MHz (4 ticks of the 16 MHz system clock a cycle) |
+| Line / frame | 228 colour clocks; as many lines as the game makes (VSYNC ends the frame) | 114 cycles (228 colour clocks); 262 lines NTSC, 312 PAL | 454 master clocks; 263 lines NTSC, 313 PAL | timer 0 = one line, timer 2 = one frame (usually 159 µs x 105 lines = 59.9 Hz; games may change it) |
+| Picture | 160 x 228 (160 x 240 for 290+ line games), each pixel sent twice: 320 wide, shown in the NES's width | the normal playfield, colour clocks 30h-CFh, x lines 8-247: 320 x 240 (two pixels a colour clock; a wide playfield's edges are cut) | 320 x 240 (PAL 320 x 272) | 160 x 102, turned to 102 x 160 for games held on their side |
+| Sound | TIA, 2 channels, two samples a line (31.4 kHz NTSC) | POKEY, one sample a line (15.7 kHz) | TIA + POKEY on the cartridge, two samples a line | 4 LFSR channels, stereo, 31,250 Hz |
+| Media | `.a26`, `.bin` in zips; Supercharger tapes (8448-byte loads) | `.a52` (4, 8, 16 one- or two-chip, 32, 40 KB) | `.a78` (128-byte header), headerless by name | `.lnx` (64-byte header), `.lyx` (headerless) |
+| Firmware | none | built-in firmware (traps + 6502 code, BeamRacer font); original 2 KB BIOS optional | built-in boot; original 4 KB BIOS optional | built-in start-up; original 512-byte boot ROM optional |
+| Saves | Supercharger has none | none | (high score cartridge not built) | serial EEPROM (93C46-93C86) from the .lnx header |
 
 ## 2600
 
@@ -33,6 +34,24 @@ the shown window and frame rate follow it, so games with odd counts stay still. 
 `.Ar.cs`) covers 2K/4K, F8/F6/F4/EF (+ Superchip), FA, FE, E0, E7 (16 and 8 KB), 3F, 3E, UA, 0840, SB, X07, CV, DPC and
 the Supercharger; `Detect2600.cs` picks the scheme from size and code patterns. Controllers: joystick, paddles, driving,
 keypad, booster grip (`Atari2600.Input.cs`); console switches are platform commands with hotkeys.
+
+## 5200
+
+`Atari5200` (`A5200/Atari5200.cs`) is an `AnticMachine` (`A8/AnticMachine.cs`): one machine cycle per CPU bus cycle, each
+waiting out the cycles ANTIC takes (`Antic.Busy`: missiles at cycle 0, the display list at 1, players at 2-5, LMS / jump
+addresses at 6-7, refresh from 25 every 4 cycles, playfield and character fetches at the manual's start cycles and rates,
+nothing from cycle 106), WSYNC holding the CPU until cycle 105, the VBI at line 248 cycle 7, DLIs at cycle 8. ANTIC
+(`A8/Antic.cs`) works out each line at its cycle 0: display list (blank, jump, JVB, LMS, modes 2-F), fine scrolling,
+playfield widths, character modes (CHBASE, CHACTL, mode 3's descenders), player / missile DMA. GTIA (`A8/Gtia.cs`) draws
+the line colour clock by colour clock as far as the CPU has run (so mid-line colour and position writes land in place):
+players and missiles in three widths, the manual's priority equations (fifth player, multicolour players), hi-res
+playfields, the three GTIA modes, the collision latches, the triggers and CONSOL. Cartridges (`Cart5200.cs`): mirrored
+4 / 8 / 16 / 32 KB, two-chip 16 KB (code at 6000h-9FFFh; told apart by where the code's near references fit) and the 40 KB
+Bounty Bob board. Controllers: the analog stick through POKEY's pots (the d-pad pushes it to its edges), the bottom
+button on GTIA's triggers, keypad and top button through POKEY's keyboard scan on the controller CONSOL selects. The
+built-in firmware (`Bios5200.cs`) is BeamRacer's: the entry points games jump to (the NMI at FCA2h, the IRQ dispatcher at
+FC03h, the system VBI at FCB8h / FCBDh, the exit at FCB2h, the keypad routine at FD02h, the default vector table at FE95h)
+were found by running the original as a black box (`NesTest a52probe --trace`); see the clean-room document.
 
 ## 7800
 
@@ -58,16 +77,16 @@ loader; how that layout was learnt is in the clean-room document. The handheld f
 
 Every core saves all its fields through `StateSnapshot` (`StateIo.cs`, with a layout signature and a consistency check on
 load). Power-on is fixed (registers, RAM cleared), so movies and netplay replay exactly. The dump headers (.a78, .lnx) are
-left out of the netplay content hash (netplay protocol 22 names the three platforms on the wire by id) and the RetroAchievements hash (`Platforms.SetContentHeaderRule`). RetroAchievements
-console ids: 2600 = 25, 7800 = 51, Lynx = 13.
+left out of the netplay content hash (netplay protocol 22 names the platforms on the wire by id; 23 added the 5200) and the RetroAchievements hash (`Platforms.SetContentHeaderRule`). RetroAchievements
+console ids: 2600 = 25, 5200 = 50, 7800 = 51, Lynx = 13 (the 5200 hashes the whole file; unverified against rcheevos).
 
 ## Tests
 
 - `NesTest mos6502test`: SingleStepTests 6502 / 65C02 sets and Klaus Dormann's functional and decimal tests.
-- `NesTest ataritest`: the three test programs in `tools/NesTest/fixtures/atari` (picture, input, sound, states, bank
+- `NesTest ataritest`: the four test programs in `tools/NesTest/fixtures/atari` (picture, input, sound, states, bank
   switching, detection, hashing, determinism, rewind, run-ahead, netplay, movies).
-- `NesTest compat <set>`: the sweeps (`../compat/a2600.md`, `../compat/a7800.md`, `../compat/lynx.md`).
-- `NesTest lynxprobe`, `a26probe`: black-box probes used to learn the Lynx boot layout and to debug 2600 games.
+- `NesTest compat <set>`: the sweeps (`../compat/a2600.md`, `../compat/a5200.md`, `../compat/a7800.md`, `../compat/lynx.md`).
+- `NesTest lynxprobe`, `a26probe`, `a52probe`: black-box probes used to learn the Lynx boot layout and to debug 2600 games.
 
 ## Gaps
 

@@ -186,7 +186,7 @@ Swept 2026-12-21 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Freeway (USA) | ok | ok | 262 lines |
 | Frisco (USA) | ok | ok | 275 lines |
 | Frogger (USA) | ok | ok | 262 lines |
-| Frogger II - Threeedeep! (USA) | ok | ok | 262 lines |
+| Frogger II - Threeedeep! (USA) | ok | ok | 262 lines; known issue: 5200: Frogger II's status line |
 | Frogs and Flies (USA) | ok | ok | 262 lines |
 | Front Line (USA) | ok | ok | 264 lines |
 | Frostbite (USA) | ok | ok | 277 lines |
@@ -521,6 +521,103 @@ Swept 2026-12-21 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Z-Tack (USA) | ok | ok | 311 lines |
 | Zaxxon (USA) | ok | ok | 262 lines |
 | Zoo Fun (USA) | flagged | blank-end | one colour since frame 300 400 lines; known issue: 2600 games the sweep's input does not start |
+
+## Atari 5200
+
+Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+
+| Status | Titles | Share |
+|---|---|---|
+| ok | 67 | 94.4% |
+| flagged | 3 | 4.2% |
+| fails | 1 | 1.4% |
+| unsupported | 0 | 0.0% |
+| total | 71 | |
+
+### Not ok
+
+| Title | Status | Check | Notes |
+|---|---|---|---|
+| K-Razy Shoot-Out (USA) | fails | blank | never more than one colour; known issue: 5200: K-Razy Shoot-Out shows nothing |
+| Congo Bongo (USA) | flagged | frozen | picture unchanged since frame 301 |
+| Popeye (USA) | flagged | frozen | picture unchanged since frame 22 |
+| Star Trek - Strategic Operations Simulator (USA) | flagged | frozen | picture unchanged since frame 36 |
+
+### All titles (71)
+
+| Title | Status | Check | Notes |
+|---|---|---|---|
+| Activision Decathlon, The (USA) | ok | ok |  |
+| Astro Chase (USA) | ok | ok |  |
+| Ballblazer (USA) | ok | ok |  |
+| Beamrider (USA) | ok | ok |  |
+| BerZerk (USA) | ok | ok |  |
+| Blue Print (USA) | ok | ok |  |
+| Bounty Bob Strikes Back! (USA) | ok | ok |  |
+| Buck Rogers - Planet of Zoom (USA) | ok | ok |  |
+| Carol Shaw's River Raid (USA) | ok | ok |  |
+| Centipede (USA) | ok | ok |  |
+| Choplifter! (USA) | ok | ok |  |
+| Congo Bongo (USA) | flagged | frozen | picture unchanged since frame 301 |
+| Countermeasure (USA) | ok | ok |  |
+| David Crane's Pitfall II - Lost Caverns (USA) | ok | ok |  |
+| Defender (USA) | ok | ok |  |
+| Dig Dug (USA) | ok | ok |  |
+| Dreadnaught Factor, The (USA) | ok | ok |  |
+| Frogger (USA) | ok | ok |  |
+| Frogger II - Threeedeep! (USA) | ok | ok | known issue: 5200: Frogger II's status line |
+| Galaxian (USA) | ok | ok |  |
+| Gorf (USA) | ok | ok |  |
+| Gremlins (USA) | ok | ok |  |
+| Gyruss (USA) | ok | ok |  |
+| H.E.R.O. (USA) | ok | ok |  |
+| James Bond 007 (USA) | ok | ok |  |
+| Joust (USA) | ok | ok |  |
+| Jungle Hunt (USA) | ok | ok |  |
+| K-Razy Shoot-Out (USA) | fails | blank | never more than one colour; known issue: 5200: K-Razy Shoot-Out shows nothing |
+| Kaboom! (USA) | ok | ok |  |
+| Kangaroo (USA) | ok | ok |  |
+| Keystone Kapers (USA) | ok | ok |  |
+| Mario Bros. (USA) | ok | ok |  |
+| MegaMania (USA) | ok | ok |  |
+| Meteorites (USA) | ok | ok |  |
+| Miner 2049er Starring Bounty Bob (USA) | ok | ok |  |
+| Missile Command (USA) | ok | ok |  |
+| Montezuma's Revenge - Featuring Panama Joe (USA) | ok | ok |  |
+| Moon Patrol (USA) | ok | ok |  |
+| Mountain King (USA) | ok | ok |  |
+| Mr. Do!'s Castle (USA) | ok | ok |  |
+| Ms. Pac-Man (USA) | ok | ok |  |
+| Pac-Man (USA) | ok | ok |  |
+| Pengo (USA) | ok | ok |  |
+| Pitfall! (USA) | ok | ok |  |
+| Pole Position (USA) | ok | ok |  |
+| Popeye (USA) | flagged | frozen | picture unchanged since frame 22 |
+| Q-bert (USA) | ok | ok |  |
+| QIX (USA) | ok | ok |  |
+| Quest for Quintana Roo (USA) | ok | ok |  |
+| RealSports Baseball (USA) | ok | ok |  |
+| RealSports Basketball (USA) | ok | ok |  |
+| RealSports Football (USA) | ok | ok |  |
+| RealSports Soccer (USA) | ok | ok |  |
+| RealSports Tennis (USA) | ok | ok |  |
+| Rescue on Fractalus! (USA) | ok | ok |  |
+| Robotron 2084 (USA) | ok | ok |  |
+| Space Dungeon (USA) | ok | ok |  |
+| Space Invaders (USA) | ok | ok |  |
+| Space Shuttle - A Journey Into Space (USA) | ok | ok |  |
+| Star Raiders (USA) | ok | ok |  |
+| Star Trek - Strategic Operations Simulator (USA) | flagged | frozen | picture unchanged since frame 36 |
+| Star Wars - Return of the Jedi - Death Star Battle (USA) | ok | ok |  |
+| Star Wars - The Arcade Game (USA) | ok | ok |  |
+| Super Breakout (USA) | ok | ok |  |
+| Super Cobra (USA) | ok | ok |  |
+| Tempest (USA) (AtariAge) | ok | ok |  |
+| Vanguard (USA) | ok | ok |  |
+| Wizard of Wor (USA) | ok | ok |  |
+| Zaxxon (USA) | ok | ok |  |
+| Zenji (USA) | ok | ok |  |
+| Zone Ranger (USA) | ok | ok |  |
 
 ## Atari 7800
 
