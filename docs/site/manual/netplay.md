@@ -106,7 +106,7 @@ Local speed, fast-forward, slow motion and rewind are off during netplay.
 - Speeds below 100% when a player is in RetroAchievements hardcore: "Speeds below 100% are not allowed in
   RetroAchievements hardcore mode".
 - A different protocol version: "Protocol version mismatch (host X, you Y)". Both players need the same netplay protocol
-  (this version uses protocol 24).
+  (this version uses protocol 27).
 - A plugin platform the joiner does not have, or one without netplay support.
 - During netplay: save states, movies, the TAS editor, the debugger and code/data logger, frame advance, rewind, local
   speed changes ("Not available during netplay").

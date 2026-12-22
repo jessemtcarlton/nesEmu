@@ -263,6 +263,13 @@ Every item except the joystick port power-cycles a running game.
 
 Every item power-cycles a running MSX game.
 
+### Emulation > FM Towns
+
+- **Firmware**: Automatic (your ROMs, else the library's), Original ROMs only, From the library; **Set the FM Towns ROMs (folder
+  or zip)...**, **Forget the ROMs**. BeamRacer has no FM Towns boot ROM of its own yet, so a game needs the ROMs. See [Firmware](firmware.md).
+- **Mouse in pad port 2**: the Towns mouse in the second pad port. It follows your mouse while the keyboard is captured
+  (**Scroll Lock**); the pointer is then hidden and held in the picture.
+
 ### Emulation > Platforms
 
 Hidden when no plugin platform is loaded, and while another system's game runs. One **<platform> settings...** item per

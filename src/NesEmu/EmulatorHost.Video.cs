@@ -171,6 +171,7 @@ public sealed partial class EmulatorHost
             if (Platforms.Find(running) is { IsBuiltIn: false } plugin) return MakePluginRenderCore(plugin, image, rom ?? EphemeralName ?? "game");
             if (RomFiles.IsCommodore(running)) return MakeCbmRenderCore(rom);
             if (RomFiles.IsMsx(running)) return MakeMsxRenderCore(rom);
+            if (running == ConsoleSystem.FmTowns) return MakeTownsRenderCore(rom);
             switch (running)
             {
                 case ConsoleSystem.SuperNes:

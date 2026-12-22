@@ -29,7 +29,7 @@ public sealed record FirmwareKnown(string Platform, string Role, string Variant,
 /// <summary>
 /// The firmware BeamRacer can use, and the images it recognises in the library folders (<see cref="FirmwareIndex"/>). Each platform
 /// declares its roles (one file, or several that together form the machine's firmware), whether they combine per role or only as a
-/// set, and the known images of each role with their variants. Platforms built on other branches (Atari 8-bit, MSX, FM Towns) are
+/// set, and the known images of each role with their variants. Platforms built on other branches (Atari 8-bit) are
 /// listed already, so their files show in the library and light up once their cores are merged.
 /// <para>Hashes: libretro-database <c>dat/System.dat</c> (clrmamepro "System" v1.20.0,
 /// https://github.com/libretro/libretro-database), the public list of BIOS files by size, CRC32, MD5 and SHA-1. The Commodore
@@ -68,9 +68,9 @@ public static class FirmwareCatalog
             [new("main", "Main BIOS"), new("sub", "MSX2 / MSX2+ SUB-ROM", Required: false), new("disk", "Disk ROM", Required: false),
              new("kanji", "Kanji font", Required: false), new("fmpac", "FM-PAC / MSX-MUSIC", Required: false), new("dos2", "MSX-DOS 2", Required: false)],
             FirmwareCoupling.Set),
-        new("fmtowns", "FM Towns", [],
+        new("fmtowns", "FM Towns", [ConsoleSystem.FmTowns],
             [new("sys", "System ROM (FMT_SYS)"), new("dos", "DOS ROM (FMT_DOS)"), new("dic", "Dictionary ROM (FMT_DIC)"), new("font", "Font ROM (FMT_FNT)"),
-             new("font20", "20-dot font ROM (FMT_F20)", Required: false)], FirmwareCoupling.Set, "fmtowns"),
+             new("font20", "20-dot font ROM (FMT_F20)", Required: false)], FirmwareCoupling.Set),
     ];
 
     // libretro-database dat/System.dat v1.20.0 (see the class comment): name, size, CRC32, SHA-1, copied as listed there

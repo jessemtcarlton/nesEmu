@@ -47,6 +47,7 @@ static class CompatJson
         "Lynx" => ("lynx", "Atari Lynx"),
         "PCE" => ("pce", "PC Engine / TurboGrafx-16"),
         "SGX" => ("sgx", "SuperGrafx"),
+        "SCD" => ("segacd", "Sega CD / Mega-CD"),
         _ => (system.ToLowerInvariant(), system),
     };
 

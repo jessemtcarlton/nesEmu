@@ -259,6 +259,7 @@ public partial class MainActivity : Activity
         _controls = new TouchControlsView(this, _input) { Sampler = _host.Sampler };
         _host.RewindEnabled = _controls.RewindVisible = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefRewind, true);
         _controls.Touched = () => { };
+        LoadTownsPrefs(); // MainActivity.FmTowns.cs (after the touch controls exist)
         {
             var p = GetSharedPreferences(Prefs, FileCreationMode.Private)!;
             _host.FastForwardPercent = p.GetInt(PrefFfSpeed, 300);
@@ -708,6 +709,7 @@ public partial class MainActivity : Activity
         if (HandleGbaBiosResult(requestCode, resultCode, data)) return;
         if (HandleCbmRomResult(requestCode, resultCode, data)) return;
         if (HandleMsxRomResult(requestCode, resultCode, data)) return;
+        if (HandleTownsRomResult(requestCode, resultCode, data)) return;
         if (HandleAddOnResult(requestCode, resultCode, data)) return;
         if (HandleMarsBiosResult(requestCode, resultCode, data)) return;
         if (HandleMcdBiosResult(requestCode, resultCode, data)) return; // MainActivity.SegaCd.cs

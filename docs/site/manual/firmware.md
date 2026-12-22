@@ -21,6 +21,7 @@ for the project from public documentation. You can still give it the console's o
 | VIC-20 | KERNAL, BASIC and character ROM | optional: BeamRacer's own KERNAL, BASIC and font are included | a zip or folder of the three ROMs (8 KB KERNAL, 8 KB BASIC, 4 KB characters); a 1541 drive ROM (16 KB) for the true drive |
 | Commodore 64 | KERNAL, BASIC and character ROM | optional, as above | a zip or folder of the three ROMs (8 KB each, 4 KB characters); a 1541 drive ROM (16 KB) |
 | MSX, MSX2 | main ROM (BIOS and BASIC), MSX2 SUB-ROM, disk ROM | optional: BeamRacer's own BIOS, SUB-ROM, disk ROM and DOS are included (no BASIC) | the 32 KB main ROM; for the MSX2 the 16 KB SUB-ROM; a 16 KB disk ROM for the WD2793 interface |
+| FM Towns | system ROM, OS ROM, font ROM (and dictionary ROM) | **required**: BeamRacer has no FM Towns boot ROM of its own yet | a zip or folder with `fmt_sys.rom` (256 KB), `fmt_dos.rom` (512 KB), `fmt_fnt.rom` (256 KB), optionally `fmt_dic.rom` (512 KB) |
 | Plugin platforms | as the plugin declares | depends on the plugin: some have a built-in replacement, some need the file | the plugin's file name |
 
 ## The BIOS setting: Auto, Built-in, Original, From library
@@ -52,6 +53,11 @@ Where the settings are:
 - VIC-20 and C64: desktop **Emulation > Commodore > Firmware**; Android ☰ > **Commodore VIC-20 / 64** > **Firmware** and
   the three **Import ... (zip)** buttons.
 
+- FM Towns: desktop **Emulation > FM Towns > Firmware** (Automatic, Original ROMs only, From the library; **Set the FM Towns
+  ROMs (folder or zip)...**, **Forget the ROMs**); Android ☰ > **FM Towns** > **Firmware** (Auto, Original ROMs, From library)
+  and **Import FM Towns ROM set (zip)...**. Automatic uses your set, else the one the library found. Every choice needs the
+  original ROMs for now.
+
 BeamRacer's own Commodore firmware loads and runs cartridges, programs (`.prg`), tapes and disks and has a small BASIC
 (LOAD, RUN, LIST, PRINT, variables, FOR, GOSUB, DIM, POKE / PEEK and the common functions). Disk programs that bring their own
 fast loader need the original KERNAL and a 1541 drive ROM: with the drive ROM set, drive 8 is a true 1541 with its own 6502;
@@ -81,7 +87,8 @@ folders, up to eight folders deep:
 
 The known images are listed by platform and role in `src/NesCore/Firmware/FirmwareCatalog.cs`, with their hashes from the
 public libretro-database `System.dat` list. Hashes are identifiers only: BeamRacer contains no firmware. The list also holds
-the Atari 8-bit and FM Towns files, for the cores being built on other branches. The MSX's main ROM, SUB-ROM and disk ROM
+the Atari 8-bit files, for the core being built on another branch. The FM Towns' system, OS, font and dictionary ROMs come
+from the library with **From the library**, or with Automatic when no set of yours is chosen. The MSX's main ROM, SUB-ROM and disk ROM
 come from the library with **From library** in its BIOS menu, or with Automatic when none of yours is set (an MSX2 main ROM
 before an MSX one, with the SUB-ROM of the same model). The Commodore ROMs are not in that list:
 set them in the Commodore menu as before.

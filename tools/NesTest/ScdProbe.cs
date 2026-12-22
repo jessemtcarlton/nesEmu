@@ -1,0 +1,81 @@
+using MdCore;
+using NesCore.Media;
+
+/// <summary>
+/// scdprobe &lt;disc&gt; [--bios builtin|dir] [--frames n] [--trace from-frame] [--dump addr] [--mdump addr] [--skip addr]: runs a Sega CD disc and prints, once a
+/// second, both CPUs' PCs, the drive's state and position, and the shared registers each side touched (counts); with --trace the
+/// register accesses from that frame on (the last 1500, less the --skip addresses), and --dump 64 bytes of the sub CPU's program RAM at an address. A tool
+/// for finding where a disc stops.
+/// </summary>
+static class ScdProbe
+{
+    public static int Run(string[] args)
+    {
+        if (args.Length < 2) { Console.WriteLine("usage: scdprobe <disc> [--bios builtin|dir] [--frames n] [--trace frame] [--dump hex]"); return 2; }
+        string bios = "builtin";
+        int frames = 600, traceFrom = int.MaxValue;
+        var dumps = new List<uint>();
+        var mdumps = new List<uint>();
+        var skip = new HashSet<uint>();
+        for (int i = 2; i < args.Length - 1; i++)
+        {
+            switch (args[i])
+            {
+                case "--bios": bios = args[++i]; break;
+                case "--frames": frames = int.Parse(args[++i]); break;
+                case "--trace": traceFrom = int.Parse(args[++i]); break;
+                case "--dump": dumps.Add(Convert.ToUInt32(args[++i], 16)); break;
+                case "--mdump": mdumps.Add(Convert.ToUInt32(args[++i], 16)); break;
+                case "--skip": skip.Add(Convert.ToUInt32(args[++i], 16)); break;
+            }
+        }
+        McdBiosFile.SearchDirs.Clear();
+        if (bios == "builtin") McdBiosFile.Mode = McdBiosMode.BuiltIn;
+        else { McdBiosFile.SearchDirs.Add(bios); McdBiosFile.Mode = McdBiosMode.Original; }
+        var md = new Md();
+        md.LoadDisc(CdImage.Open(args[1]), args[1]);
+        var mcd = md.Mcd!;
+        var counts = new SortedDictionary<string, int>();
+        var trace = new Queue<string>();
+        int frame = 0;
+        mcd.IoTrace = (a, v, w) =>
+        {
+            string k = $"{(w ? "W" : "R")} {a:X6}";
+            counts[k] = counts.GetValueOrDefault(k) + 1;
+            if (frame >= traceFrom && !skip.Contains(a))
+            {
+                trace.Enqueue($"f{frame} {k}={v:X4} main {md.Cpu.PC:X6} sub {mcd.Sub.PC:X6}");
+                if (trace.Count > 1500) trace.Dequeue();
+            }
+        };
+        Console.WriteLine($"bios {(mcd.Bios.Hle ? "built-in" : mcd.Bios.Id.ToString("X8"))}");
+        for (frame = 0; frame < frames; frame++)
+        {
+            md.RunFrame();
+            if (frame % 60 == 59 || frame == frames - 1)
+            {
+                Console.WriteLine($"f{frame + 1}: main PC {md.Cpu.PC:X6} SR {md.Cpu.SR:X4}{(md.Cpu.Stopped ? " stopped" : "")}  sub PC {mcd.Sub.PC:X6} SR {mcd.Sub.SR:X4}{(mcd.Sub.Stopped ? " stopped" : "")}  drive {mcd.DriveState} lba {mcd.DriveLba}  display {(md.Vdp.DisplayOn ? "on" : "off")}");
+                Console.WriteLine("   " + string.Join("  ", counts.Select(kv => $"{kv.Key}:{kv.Value}")));
+                counts.Clear();
+            }
+        }
+        foreach (var t in trace) Console.WriteLine(t);
+        foreach (uint d in dumps)
+        {
+            Console.Write($"{d:X6}:");
+            for (int i = 0; i < 64; i++) Console.Write($"{(i % 16 == 0 && i > 0 ? "\n       " : " ")}{mcd.ProgramRam[(d + i) & 0x7FFFF]:X2}");
+            Console.WriteLine();
+        }
+        var bus = md.Memory.First(m => m.Name == "bus");
+        foreach (uint d in mdumps)
+        {
+            Console.Write($"main {d:X6}:");
+            for (int i = 0; i < 64; i++) Console.Write($"{(i % 16 == 0 && i > 0 ? "\n             " : " ")}{bus.Peek((int)(d + i)):X2}");
+            Console.WriteLine();
+        }
+        Console.WriteLine($"main D {string.Join(' ', md.Cpu.D.Select(x => x.ToString("X8")))}\nmain A {string.Join(' ', md.Cpu.A.Select(x => x.ToString("X8")))}");
+        Console.WriteLine($"sub  D {string.Join(' ', mcd.Sub.D.Select(x => x.ToString("X8")))}\nsub  A {string.Join(' ', mcd.Sub.A.Select(x => x.ToString("X8")))}");
+        md.CloseDiscs();
+        return 0;
+    }
+}

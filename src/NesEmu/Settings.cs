@@ -192,6 +192,12 @@ public sealed class Settings
     public string Vic20Memory { get; set; } = "auto";
     public int CbmBorder { get; set; }
     public bool C64SwapJoysticks { get; set; }
+
+    /// <summary>FM Towns (Emulation &gt; FM Towns): firmware (auto / builtin / original), the user's ROM set (a folder or zip with
+    /// fmt_sys.rom, fmt_dos.rom, fmt_fnt.rom and optionally fmt_dic.rom) and the mouse in the second pad port.</summary>
+    public string TownsFirmware { get; set; } = "auto";
+    public string TownsRoms { get; set; } = "";
+    public bool TownsMouse { get; set; }
     /// <summary>Six-button pads on the Mega Drive (else three-button pads, for the few games that misread a six-button pad).</summary>
     public bool MdSixButton { get; set; } = true;
     /// <summary>The Mega Drive Model 1's output low-pass filter (a softer, console-like sound).</summary>

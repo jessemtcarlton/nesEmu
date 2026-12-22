@@ -58,7 +58,7 @@ public sealed partial class LibraryForm : Form
         ((int)ConsoleSystem.PcEngine, "PC Engine / TurboGrafx-16"),
         ((int)ConsoleSystem.SuperGrafx, "SuperGrafx"),
         ((int)ConsoleSystem.Vic20, "VIC-20"), ((int)ConsoleSystem.Commodore64, "Commodore 64"),
-        ((int)ConsoleSystem.Msx, "MSX"), ((int)ConsoleSystem.Msx2, "MSX2"),
+        ((int)ConsoleSystem.Msx, "MSX"), ((int)ConsoleSystem.Msx2, "MSX2"), ((int)ConsoleSystem.FmTowns, "FM Towns"),
     };
     static readonly (int Value, string Label)[] SystemChoices = [.. BuiltInChoices, .. Platforms.Plugins.Select(p => ((int)p.System, p.Name))];
 

@@ -153,6 +153,12 @@ restart a running game; none can change during netplay.
 Built-in, Original ROMs, Library), **Import MSX main ROM (32 KB)...**, **Import MSX2 SUB-ROM (16 KB)...**, **Import disk ROM (16 KB)...**,
 **FM unit (MSX-MUSIC)**, **Mouse in port 1 (MSX2)**. All restart a running MSX game; the choices cannot change during netplay.
 
+## FM Towns
+
+**Firmware** (Auto, Original ROMs, From library), **Import FM Towns ROM set (zip)...**, **Mouse in pad port 2 (drag on the picture, tap to
+click)**. The FM Towns needs your own ROMs. Floppy images (`.d88`, `.d77`, `.hdm`) and CD images (`.cue`, `.ccd`, `.iso`, `.chd`) open; open a CD
+from the library folder that holds its track files. Changes apply to the next game.
+
 ## Keyboard & media
 
 Shown while a computer or a Sega CD disc runs (the Sega CD: only its CD drive, with the game's discs, next disc and eject): **On-screen keyboard**, **Keyboard opacity**, **Paste text**, **Stop typing** (see

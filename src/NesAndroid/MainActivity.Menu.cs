@@ -417,6 +417,7 @@ public partial class MainActivity
         BuildConsoleRows(); // Super NES and Game Boy Advance (MainActivity.Consoles.cs)
         BuildCommodoreRows(); // VIC-20 and C64 (MainActivity.Commodore.cs)
         BuildMsxRows(); // MSX and MSX2 (MainActivity.Msx.cs)
+        BuildTownsRows(); // MainActivity.FmTowns.cs
 
         // ---- Console revision (chips of the emulated console; a change power-cycles the game)
         if (nes)
