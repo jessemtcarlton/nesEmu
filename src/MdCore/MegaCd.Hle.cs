@@ -238,7 +238,7 @@ public sealed partial class MegaCd
         // Word RAM to the main CPU in 2M mode, the drive paused at the start
         _mode1M = false; _ret = true; _dmna = false;
         _cddLba = 0;
-        if (_cddState == CddState.Stopped) _cddState = CddState.Paused;
+        if (_cddState is CddState.Stopped or CddState.TocReady) _cddState = CddState.Paused;
         _subRunning = true;
         _subBusReq = false;
         Sub.Reset();
@@ -476,7 +476,7 @@ public sealed partial class MegaCd
             case 0x0A: DriveOpen(); break; // DRVOPEN
             case 0x10: // DRVINIT
                 DriveClose();
-                if (_cddState == CddState.Stopped && disc != null && (Read8(a0) & 0x80) != 0) PlayTrack(disc, disc.Tracks[0].Number, false, false);
+                if (_cddState is CddState.Stopped or CddState.TocReady && disc != null && (Read8(a0) & 0x80) != 0) PlayTrack(disc, disc.Tracks[0].Number, false, false);
                 break;
             case 0x11: if (disc != null) PlayTrack(disc, Read16(a0), false, false); break; // MSCPLAY
             case 0x12: if (disc != null) PlayTrack(disc, Read16(a0), true, false); break; // MSCPLAY1

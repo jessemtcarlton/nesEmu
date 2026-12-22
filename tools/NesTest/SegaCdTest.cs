@@ -308,6 +308,7 @@ static class SegaCdTest
             Check((cd.Read16(0xFF8036) & 0x100) != 0, $"D/M reads 1 (ROM data) while the drive pauses ({cd.Read16(0xFF8036):X4})");
             // RES0: writing 0 resets the periphery; RES0 reads 0 for about 100 ms, then 1
             Check((cd.Read16(0xFF8000) & 1) == 1, "RES0 reads 1 when the periphery is running");
+            cd.Write16(0xFF8036, 0x0000); // HOCK off: Sega's BIOS turns it on after the reset
             cd.Write8(0xFF8001, 0x00);
             Check((cd.Read16(0xFF8000) & 1) == 0, "RES0 reads 0 right after a periphery reset");
             for (int f = 0; f < 4; f++) md.RunFrame();
@@ -317,12 +318,35 @@ static class SegaCdTest
             // the reset mechanism controller: stopped, its first status all zero (checksum F), the table of contents kept
             Check(cd.DriveState == CddState.Stopped && Status() == "000000000F", $"after a periphery reset the drive reports stop with zero position ({Status()})");
             Check((cd.Read16(0xFF8036) & 0x100) != 0, "D/M reads 1 (ROM data) while the drive is stopped");
+            // once that stop has been reported (HOCK on) the drive reads the table of contents again: status 9, report F
+            // (not ready), then 9 with the reports answered (what Sega's BIOS waits for before it reads the disc)
+            cd.Write16(0xFF8036, 0x0004);
+            for (int f = 0; f < 3; f++) md.RunFrame();
+            Check(cd.DriveState == CddState.ReadingToc && Status() == "9F00000007", $"after the reset's stop the drive reads the table of contents ({cd.DriveState}, {Status()})");
+            for (int f = 0; f < 20; f++) md.RunFrame();
+            Check(cd.DriveState == CddState.TocReady, $"then it waits with the table of contents read ({cd.DriveState})");
             Command(0x2, 0, 0, 0x4);
             for (int f = 0; f < 2; f++) md.RunFrame();
-            Check(Status().StartsWith("040101", StringComparison.Ordinal), $"the first / last track report after a reset ({Status()})");
+            Check(Status().StartsWith("940101", StringComparison.Ordinal), $"the first / last track report after a reset ({Status()})");
+            Command(0x2, 0, 0, 0x5, 0, 1);
+            for (int f = 0; f < 2; f++) md.RunFrame();
+            Check(Status() == "9500028016", $"track 1's start, 00:02:00 with the data flag in the frames' tens digit ({Status()})");
             Command(0x2, 0, 0, 0x0);
             for (int f = 0; f < 2; f++) md.RunFrame();
-            Check(Status() == "000000000F", $"the absolute time stays zero until the head moves ({Status()})");
+            Check(Status() == "9000000006", $"the absolute time stays zero until the head moves ({Status()})");
+            // a seek may aim before the track (Sega's BIOS seeks to 00:01:70, 5 frames before LBA 0); seeking reports F
+            Command(0x4, 0, 0, 0, 0, 1, 7, 0);
+            for (int f = 0; f < 2; f++) md.RunFrame();
+            Check(cd.DriveState == CddState.Seeking && Status() == "2F0000000E", $"seeking: status 2, report F ({cd.DriveState}, {Status()})");
+            for (int f = 0; f < 150 && cd.DriveState != CddState.Paused; f++) md.RunFrame();
+            for (int f = 0; f < 2; f++) md.RunFrame();
+            Check(cd.DriveLba == -5 && Status() == "400001704F", $"paused at 00:01:70, track 1's pregap, data ({cd.DriveLba}, {Status()})");
+            // the stop command: stop reported once (report F), then the table of contents is read again
+            Command(0x1);
+            for (int f = 0; f < 3; f++) md.RunFrame();
+            Check(cd.DriveState == CddState.ReadingToc, $"after a stop the table of contents is read again ({cd.DriveState})");
+            for (int f = 0; f < 20; f++) md.RunFrame();
+            Check(cd.DriveState == CddState.TocReady, $"and the drive waits in status 9 ({cd.DriveState})");
             // a bad status checksum is not what the drive sends: the nibble is NOT (sum of the first nine)
             Command(0x4, 0, 0, 0, 0, 2);
             for (int f = 0; f < 150 && cd.DriveState != CddState.Paused; f++) md.RunFrame();

@@ -152,6 +152,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "chdverify" => ChdVerify.Run(args),
     "scdprobe" => ScdProbe.Run(args),
     "scdromcall" => ScdProbe.RomCall(args),
+    "scdref" => ScdRef.Run(args),
     "cbmdisktest" => CbmDiskTest.Run(args),
     "plugintest" => CoreTest.RunPlugins(args),
     "videotest" => VideoTest.Run(args),
