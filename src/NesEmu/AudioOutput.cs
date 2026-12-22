@@ -7,7 +7,7 @@ namespace NesEmu;
 /// total queue); falls back to the polled waveOut path (<see cref="WaveOutOutput"/>, ~93 ms queue) if WASAPI cannot open
 /// (or NES_AUDIO=waveout). The emulation loop paces itself to keep <see cref="QueuedSamples"/> near <see cref="TargetSamples"/>.
 /// </summary>
-public sealed class AudioOutput : IDisposable
+public sealed class AudioOutput : IHostAudio
 {
     readonly WasapiOutput? _wasapi;
     readonly WaveOutOutput? _wave;
@@ -22,6 +22,7 @@ public sealed class AudioOutput : IDisposable
     }
 
     public int SampleRate { get; }
+    int IHostAudio.TargetSamples => TargetSamples;
     /// <summary>Fill level (samples queued, ring + device) the emulation loop paces to; the WASAPI path raises it on underruns.</summary>
     public static int TargetSamples { get; private set; } = WaveOutOutput.TargetSamples;
     public int QueuedSamples { get { if (_wasapi != null) { TargetSamples = _wasapi.TargetSamples; return _wasapi.QueuedSamples; } return _wave!.QueuedSamples; } }

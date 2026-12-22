@@ -3,11 +3,10 @@ using NesCore;
 using NesCore.Display;
 using NesCore.Systems;
 using NesCore.Video;
-using NesEmu.Video;
 
 namespace NesEmu;
 
-// Video recording (NesCore/Video, written by Media Foundation: Video/MfVideoWriter.cs). The emulation thread hands every
+// Video recording (NesCore/Video, written by the platform's encoder, IHostPlatform.CreateVideoWriter; Windows: Media Foundation, src/NesEmu/Video/MfVideoWriter.cs). The emulation thread hands every
 // finished frame and its samples to the recorder (RecordVideoFrame, from Loop): emulated frames, not wall time, so a recording
 // made at fast-forward plays at normal speed, rewinding and TAS-editor seeks are not recorded, a pause is cut out. The sound
 // is the console's own, before the speed / pitch processing and the output's rate control.
@@ -51,7 +50,7 @@ public sealed partial class EmulatorHost
             (w, h) = CoreSource;
             system = _core.System;
         }
-        var rec = new VideoRecorder(new MfVideoWriter(path), options, display, fps, rate, w, h) { System = system, AudioChannels = channels };
+        var rec = new VideoRecorder(_platform.CreateVideoWriter(path), options, display, fps, rate, w, h) { System = system, AudioChannels = channels };
         rec.Start(); // opens the encoders (outside the lock: it takes a moment)
         lock (EmuLock)
         {
@@ -119,7 +118,7 @@ public sealed partial class EmulatorHost
         var (w, h) = (core.FrameWidth, core.FrameHeight);
         if (core.System == ConsoleSystem.SuperNes || RomFiles.HasWidePicture(core.System) || (core is PluginConsoleCore && (w > Ppu.Width || h > Ppu.Height)))
             (w, h) = (Ppu.Width, h > Ppu.Height ? h / 2 : h); // hi-res / 320-wide frames: at 256
-        var rec = new VideoRecorder(new MfVideoWriter(path), options, display, VideoTiming.ExactFrameRate(core), core.SampleRate, w, h)
+        var rec = new VideoRecorder(_platform.CreateVideoWriter(path), options, display, VideoTiming.ExactFrameRate(core), core.SampleRate, w, h)
             { System = core.System, AudioChannels = core.AudioChannels };
         rec.Start();
         string? err;

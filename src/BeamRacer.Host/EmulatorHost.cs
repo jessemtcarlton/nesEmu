@@ -48,14 +48,14 @@ public sealed partial class EmulatorHost : IDisposable
     public event Action? FrameReady;
     public event Action<string>? Error;
 
-    readonly Input _input = new();
+    readonly Input _input;
     /// <summary>Keyboard / controller input and its bindings (the devices start on the UI thread, see MainForm.InitInput).</summary>
     public Input Input => _input;
     /// <summary>Live host input (keyboard/gamepad poll + mouse); one <see cref="PortInput"/> is sampled per emulated frame.</summary>
     public readonly InputSampler Sampler = new();
     /// <summary>Mouse button state for the Arkanoid button (set by the display control).</summary>
     public volatile bool MouseButton;
-    AudioOutput? _audio;
+    IHostAudio? _audio;
     SpeedAudio _speedAudio;
     volatile bool _audioResetReq;
     /// <summary>Keep the original pitch at fast-forward / slow motion (time-stretched audio); off = muted at non-1x speeds.</summary>
@@ -75,15 +75,26 @@ public sealed partial class EmulatorHost : IDisposable
     int _stepReq, _skipRun;
     readonly float[] _sampleBuf = new float[16384]; // one frame's sound: mono samples or interleaved left/right frames
 
-    public EmulatorHost() { _core = Nes; _speedAudio = new SpeedAudio(Nes.Apu.SampleRate); Lua = new NesCore.Scripting.LuaHost(Nes, new LuaEnv(this)); }
+    /// <summary>A host reading the keyboard and controllers of <paramref name="platform"/>.</summary>
+    public EmulatorHost(IHostPlatform platform)
+    {
+        ArgumentNullException.ThrowIfNull(platform);
+        _platform = platform;
+        _input = new Input(platform);
+        Webcam = platform.CreateCamera(PocketCameraSize.Width, PocketCameraSize.Height);
+        _core = Nes; _speedAudio = new SpeedAudio(Nes.Apu.SampleRate); Lua = new NesCore.Scripting.LuaHost(Nes, new LuaEnv(this));
+    }
+
+    /// <summary>The operating system and window toolkit the host runs on.</summary>
+    readonly IHostPlatform _platform;
 
     public bool IsLoaded => _core.IsLoaded;
 
     public void Start()
     {
         JitWarmup.Start();
-        _timerPeriod = timeBeginPeriod(1) == 0; // 1 ms Sleep granularity for the non-exact pacing paths
-        try { _audio = new AudioOutput(Nes.Apu.SampleRate); } catch { _audio = null; }
+        _timerPeriod = OperatingSystem.IsWindows() && timeBeginPeriod(1) == 0; // 1 ms Sleep granularity for the non-exact pacing paths (Windows)
+        try { _audio = _platform.OpenAudio(Nes.Apu.SampleRate); } catch { _audio = null; }
         if (_audio != null && _audio.SampleRate != Nes.Apu.SampleRate)
         {
             // WASAPI runs at the device mix rate: emulate at that rate so nothing resamples
@@ -399,7 +410,7 @@ public sealed partial class EmulatorHost : IDisposable
             if (speed != 0 && !IsRewinding && _audio is { Available: true } && (speed == 100 || np != null || _speedAudio.PitchCorrect))
             {
                 // nudge by queue fill: target ~3 buffers; +-2% max
-                double err = (_audio.QueuedSamples - AudioOutput.TargetSamples) / (double)AudioOutput.TargetSamples;
+                double err = (_audio.QueuedSamples - _audio.TargetSamples) / (double)_audio.TargetSamples;
                 ft *= 1.0 + Math.Clamp(err * 0.02, -0.02, 0.02);
             }
             next += (long)ft;

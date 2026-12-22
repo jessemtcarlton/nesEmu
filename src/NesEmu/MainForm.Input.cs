@@ -6,12 +6,15 @@ namespace NesEmu;
 // menu / status texts that show the current bindings.
 public sealed partial class MainForm
 {
+    /// <summary>The Windows controllers (XInput / Raw Input) the host reads through <see cref="WindowsPlatform"/>.</summary>
+    InputDevices Pads => (InputDevices)Host.Input.Devices;
+
     void InitInput()
     {
         _inputMap = InputMap.FromSettings(_settings.InputMap);
         Host.Input.Resolver = new InputResolver(_inputMap);
-        Host.Input.Devices.Hotplug += (d, on) => BeginInvokeSafe(() => OnHotplug(d, on));
-        Host.Input.Devices.Start();
+        Pads.Hotplug += (d, on) => BeginInvokeSafe(() => OnHotplug(d, on));
+        Pads.Start();
         _padHotTimer.Tick += (_, _) =>
         {
             if (_controllersOpen) return;
@@ -19,7 +22,7 @@ public sealed partial class MainForm
             for (int h = 0; fired != 0; h++, fired >>= 1) if ((fired & 1) != 0) RunHotkey((Hotkey)h);
         };
         UpdatePadHotkeyTimer();
-        FormClosed += (_, _) => { _padHotTimer.Stop(); Host.Input.Devices.Stop(); };
+        FormClosed += (_, _) => { _padHotTimer.Stop(); Pads.Stop(); };
     }
 
     void UpdatePadHotkeyTimer()

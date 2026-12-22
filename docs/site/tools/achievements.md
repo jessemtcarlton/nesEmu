@@ -5,7 +5,7 @@
 BeamRacer earns RetroAchievements.org achievements and leaderboard entries. You play in **softcore** (everything allowed) or
 **hardcore** (no tools that would make it easier; unlocks count for the hardcore rankings). This page lists exactly what
 hardcore changes, from the code: `src/NesCore/Achievements/AchievementSession.cs`, `src/NesEmu/MainForm.Achievements.cs`,
-`src/NesEmu/EmulatorHost*.cs`, `src/NesAndroid/MainActivity.Achievements.cs` and `src/NesAndroid/EmulatorHost*.cs`.
+`src/BeamRacer.Host/EmulatorHost*.cs`, `src/NesAndroid/MainActivity.Achievements.cs` and `src/NesAndroid/EmulatorHost*.cs`.
 
 ## Getting started
 

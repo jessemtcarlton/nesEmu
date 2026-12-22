@@ -52,7 +52,7 @@ public sealed partial class EmulatorHost
             _h.Notice?.Invoke("Lua script stopped the emulation (emu.stop, exit code " + exitCode + ")");
         }
         public override string? Rewind(int seconds) => _h.LuaRewind(seconds);
-        public override bool IsKeyDown(int vk) => Input.AppActive() && Win32Keys.Instance.Down(vk);
+        public override bool IsKeyDown(int vk) => _h.Input.AppActive() && _h.Input.KeyState.Down(vk);
         public override LuaMouse Mouse
         {
             get { long m = Interlocked.Read(ref _h._luaMouse); return new((short)m, (short)(m >> 16), (m & (1L << 32)) != 0, (m & (1L << 33)) != 0, (m & (1L << 34)) != 0); }
