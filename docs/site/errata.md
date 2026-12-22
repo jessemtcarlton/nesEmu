@@ -135,3 +135,28 @@ sources in `docs/cleanroom/FMTOWNS.md`).
 - **Confidence**: likely for LDIRVM (one game depends on it, the original BIOS agrees); the other routines' values are what
   the original MSX1 BIOS gives, not yet needed by a game. Whether MSX2 BIOS versions return the same is open.
 - **Status**: drafted (2026-12-22).
+
+## GBA: the Classic NES Series cartridges repeat their ROM
+
+- **Document**: GBATEK, "GBA Unpredictable Things" (problemkaputt.de/gbatek-gba-unpredictable-things.htm), the mirroring list.
+- **Says**: "BIOS ROM, Normal ROM Cartridges, and I/O area are NOT mirrored", and with no cartridge the game pak area reads
+  as "incrementing 16bit values (Address/2 AND FFFFh)"; it does not say what a cartridge with a ROM smaller than its address
+  window returns past the ROM's end.
+- **Shown**: the Famicom Mini / Classic NES Series cartridges (game codes starting with F) repeat their ROM through the game
+  pak area, and a game depends on it. Classic NES Series - Metroid's handler for the emulated NES's joypad strobe copies the
+  GBA keys into its latch only when the ROM byte at 08000000h + n equals the one at 08300000h + n (an ARM `eors` of the two,
+  then `stmeq`; the game's own code at 03003454h in IWRAM, seen by tracing BeamRacer's bus accesses while it runs). With
+  open bus past the 1 MB ROM the two seldom match, so Start was ignored on the title screen; with the ROM repeated every
+  1 MB the press is taken at once (in mGBA, the comparison's reference, too). The board database at gbhwdb.gekkio.fi lists an
+  OKI MR27V810F (8 Mbit) mask ROM on Classic NES Series - Pac-Man, whose upper address lines are not decoded.
+- **Evidence**: `NesTest lrcompare run --system gba --game "Classic NES Series - Metroid"` before and after (docs/site/data/
+  compare/gba.json); `NesTest gbatest` ("past the ROM's end: open bus ... on an ordinary cartridge, the ROM's mirror ... on a
+  Classic NES Series one").
+- **Proposed correction**: add to the mirroring list: "Exception: the Famicom Mini / Classic NES Series cartridges (game code
+  Fxxx) use an 8 Mbit (or 32 Mbit) ROM whose upper address lines are not decoded, so the ROM repeats through 08000000h-
+  09FFFFFFh (and the wait-state mirrors); at least Classic NES Series - Metroid checks this."
+- **In BeamRacer**: `src/GbaCore/GbaCartridge.cs` (`Mirrored`), `src/GbaCore/Gba.Bus.cs` (`RomRead16`); clean-room note in
+  `docs/cleanroom/GBACORE.md`.
+- **Confidence**: likely (one game shown to depend on it, the ROM chip agrees; whether every cartridge of the series repeats,
+  and the 32 Mbit Famicom Disk System titles' period, are not checked).
+- **Status**: drafted (2026-12-22).

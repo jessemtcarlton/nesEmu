@@ -389,13 +389,15 @@ public sealed partial class Gba
         _ => 0u,
     };
 
-    /// <summary>A halfword of the game pak at a CPU address (ROM, the GPIO port, the EEPROM, or open bus past the ROM's end).</summary>
+    /// <summary>A halfword of the game pak at a CPU address (ROM, the GPIO port, the EEPROM, or open bus past the ROM's end; a
+    /// mirror of the ROM there on the cartridges that repeat it).</summary>
     ushort RomRead16(uint a)
     {
         var cart = Cart!;
         uint off = a & 0x1FFFFFE;
         if (Save.IsEeprom && cart.IsEepromAddress(a)) return Save.ReadBit();
         if (off is >= 0xC4 and <= 0xC9 && Gpio.ReadEnabled) return Gpio.Read(off);
+        if (cart.Mirrored) off &= (uint)cart.Rom.Length - 1;
         if (off + 1 < (uint)cart.Rom.Length) return (ushort)(cart.Rom[off] | cart.Rom[off + 1] << 8);
         // no ROM there: the bus floats to the halfword address (the address lines double as data lines)
         return (ushort)(off >> 1);

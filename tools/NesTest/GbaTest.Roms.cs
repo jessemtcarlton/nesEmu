@@ -102,8 +102,23 @@ static partial class GbaTest
         var none = GbaCartridge.Parse(SyntheticRom());
         C(none.SaveKind == GbaSaveKind.None && none.DetectSaveByAccess, "no ID string: learnt from access");
 
+        // past the ROM's end: open bus (the halfword address) on an ordinary cartridge, the ROM again on a Famicom Mini /
+        // Classic NES Series one (game code F...; Classic NES Series - Metroid compares a ROM byte with the one 3 MB above it
+        // before it takes the pad)
+        var mirror = SyntheticRom(size: 0x1000);
+        mirror[0x100] = 0x5A;
+        var g = new Gba(); g.Load(mirror);
+        uint open = g.Read16(0x08301100, false);
+        var fam = SyntheticRom(size: 0x1000);
+        "FMRE"u8.CopyTo(fam.AsSpan(0xAC));
+        fam[0x100] = 0x5A;
+        g = new Gba(); g.Load(fam);
+        uint mirrored = g.Read16(0x08301100, false), mirrored8 = g.Read8(0x08300100, false);
+        C(open == (0x301100u >> 1 & 0xFFFF) && mirrored == 0x5A && mirrored8 == 0x5A,
+            $"past the ROM's end: open bus {open:X4} on an ordinary cartridge, the ROM's mirror {mirrored:X4} on a Classic NES Series one");
+
         // learnt from access: a plain write makes SRAM, the flash command sequence makes flash
-        var g = new Gba(); g.Load(SyntheticRom());
+        g = new Gba(); g.Load(SyntheticRom());
         g.Write8(0x0E000010, 0x42, false);
         C(g.Save.Kind == GbaSaveKind.Sram && g.Read8(0x0E000010, false) == 0x42, "first write to 0E000010h makes 32 KiB SRAM");
         g = new Gba(); g.Load(SyntheticRom());
