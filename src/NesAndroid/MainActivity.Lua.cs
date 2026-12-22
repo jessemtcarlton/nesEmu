@@ -45,6 +45,7 @@ public partial class MainActivity
         _luaDialog = b.Create();
         _luaDialog!.DismissEvent += (_, _) => { _luaDialog = null; };
         _luaDialog.Show();
+        FocusRing.Attach(_luaDialog);
         _luaVersion = -1;
         EnsureLuaPoll();
     }
@@ -215,7 +216,9 @@ public partial class MainActivity
         };
         _luaEditor.DismissEvent += (_, _) => { _luaEditor = null; _luaText = null; _luaEdStatus = null; };
         _luaEditor.Window?.SetSoftInputMode(SoftInput.AdjustResize);
+        Tv.Overscan(root, this); // a TV: clear of the overscan
         _luaEditor.Show();
+        if (_luaEditor.Window is { } lw) FocusRing.Attach(lw); // the D-pad focus ring on its buttons
         UpdateLuaEditorStatus();
         EnsureLuaPoll();
     }

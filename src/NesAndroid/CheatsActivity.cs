@@ -22,6 +22,8 @@ public class CheatsActivity : Activity
     TextView _status = null!;
     const int RequestImport = 7101;
 
+    protected override void AttachBaseContext(Android.Content.Context? @base) => base.AttachBaseContext(Tv.Wrap(@base)); // larger text on a TV
+
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
@@ -86,6 +88,7 @@ public class CheatsActivity : Activity
         root.AddView(tools, new LinearLayout.LayoutParams(-1, -2) { TopMargin = p4 });
 
         SetContentView(frame);
+        Tv.Setup(this); // focus ring; on a TV landscape and overscan margins
         if (_host == null || !_host.IsLoaded) { _status.Text = "Load a ROM first."; add.Enabled = false; import.Enabled = false; paste.Enabled = false; browse.Enabled = false; }
         Refill();
     }
@@ -152,6 +155,12 @@ public class CheatsActivity : Activity
         _status.Text = $"{source}: {added} imported" + (dup > 0 ? $", {dup} already listed" : "") + $", {r.Skipped} skipped.";
     }
 
+    /// <summary>The picker goes through <see cref="Tv.Picker"/> (TVs often have none).</summary>
+    public override void StartActivityForResult(Intent? intent, int requestCode)
+    {
+        if (Tv.Picker(this, intent) is { } i) base.StartActivityForResult(i, requestCode);
+    }
+
     void PickFile()
     {
         var intent = new Intent(Intent.ActionOpenDocument);
@@ -192,12 +201,12 @@ public class CheatsActivity : Activity
             }
         }
         catch { }
-        new AlertDialog.Builder(this)!
+        FocusRing.Attach(new AlertDialog.Builder(this)!
             .SetTitle("Paste cheat list")!
             .SetView(et)!
             .SetPositiveButton("Import", (_, _) => AddImported(CheatImport.Parse(et.Text ?? ""), "Pasted list"))!
             .SetNegativeButton("Cancel", (_, _) => { })!
-            .Show();
+            .Show()!);
     }
 
     // ------------------------------------------------------------------ built-in cheat database (libretro-database, CC-BY-SA 4.0)
@@ -272,5 +281,6 @@ public class CheatsActivity : Activity
             ShowGameCheats(g);
         };
         dlg.Show();
+        FocusRing.Attach(dlg);
     }
 }

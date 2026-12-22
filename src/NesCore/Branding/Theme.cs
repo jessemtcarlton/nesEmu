@@ -71,6 +71,8 @@ public static class Theme
         ("control edge on panels", Edge, Night, 3.0), ("control edge on the background", Edge, Void, 3.0),
         ("control edge on buttons", Edge, Raised, 3.0),
         ("focus mark on a selected row", Cyan, Selection, 3.0), ("idle selection mark", Dim, SelectionIdle, 3.0),
+        ("focus ring on the background", Cyan, Void, 3.0), ("focus ring on panels", Cyan, Night, 3.0), ("focus ring on buttons", Cyan, Raised, 3.0),
+        ("focus inner ring in a selected (cyan) chip", Void, Cyan, 3.0), ("focus inner ring on the beam button", Void, Magenta, 3.0),
         ("faded (disabled) text on buttons", Mix(Raised, Ink, DisabledAlpha), Raised, 4.5),
         ("faded (disabled) text on panels", Mix(Night, Ink, DisabledAlpha), Night, 4.5),
     ];

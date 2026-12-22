@@ -89,6 +89,7 @@ public partial class MainActivity
         SetCardboardChrome(false);
         _surface.LongClickable = true;
         ApplyImmersive();
+        UpdateBackCallback(); // MainActivity.Tv.cs
         Toast.MakeText(this, "Cardboard view: Back or a long press to leave", ToastLength.Short)!.Show();
     }
 
@@ -101,6 +102,7 @@ public partial class MainActivity
         SetCardboardChrome(true);
         _surface.LongClickable = false;
         RequestedOrientation = _orientationBefore;
+        UpdateBackCallback();
     }
 
     /// <summary>Hides (or shows again) everything over the picture: the touch controls, the menu button, the FPS and info text.</summary>
@@ -199,6 +201,7 @@ public partial class MainActivity
             .SetNegativeButton("Generic v2", (_, _) => { SaveViewerProfile(CardboardParams.Default); Toast.MakeText(this, "Viewer: generic Cardboard v2", ToastLength.Short)!.Show(); })!
             .Create()!;
         dlg.Show();
+        FocusRing.Attach(dlg);
         UiUtil.StyleDialog(this, dlg);
     }
 
@@ -243,6 +246,7 @@ public partial class MainActivity
             .Create()!;
         dlg.DismissEvent += (_, _) => { cts.Cancel(); };
         dlg.Show();
+        FocusRing.Attach(dlg);
         UiUtil.StyleDialog(this, dlg);
         var bmp = Bitmap.CreateBitmap(ScanSize, ScanSize, Bitmap.Config.Argb8888!)!;
         var token = cts.Token;

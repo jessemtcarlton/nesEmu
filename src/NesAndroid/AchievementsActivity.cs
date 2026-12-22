@@ -27,6 +27,8 @@ public class AchievementsActivity : Activity
     Action? _changed;
     string? _avatarFor;
 
+    protected override void AttachBaseContext(Android.Content.Context? @base) => base.AttachBaseContext(Tv.Wrap(@base)); // larger text on a TV
+
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
@@ -90,6 +92,7 @@ public class AchievementsActivity : Activity
         sv.AddView(_list);
         root.AddView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
         SetContentView(frame);
+        Tv.Setup(this); // focus ring; on a TV landscape and overscan margins
         Fill();
         if (_session != null) { _changed = () => RunOnUiThread(Fill); _session.Changed += _changed; }
     }

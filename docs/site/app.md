@@ -129,6 +129,9 @@ exact list from the code). On Windows, unlocks can be Windows notifications.
 - A slide-out menu ("Pit stop") in the Night Drive theme; touch controls per console layout; gamepad hotkeys (L1 rewind,
   R1 fast-forward, the Mode button opens the menu).
 - Refresh-rate matching (Surface.setFrameRate on Android 11+, display modes on 6-10) and Choreographer vsync pacing.
+- Google TV / Android TV from the same APK: a home-screen banner, the remote (Back opens the menu, the D-pad moves a cyan
+  focus ring through every screen or plays as player 1), touch controls off, landscape, overscan-safe margins and larger
+  text ([manual](manual/tv.md)).
 - A store build compiles out receiving game files over netplay (`-p:NetplayRomReceive=false`).
 
 ## Look and feel

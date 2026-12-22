@@ -12,7 +12,7 @@ public static class AKey
     public const int Back = 4, DpadUp = 19, DpadDown = 20, DpadLeft = 21, DpadRight = 22, DpadCenter = 23,
         A = 29, C = 31, D = 32, E = 33, I = 37, J = 38, K = 39, L = 40, Q = 45, S = 47, V = 50, W = 51, X = 52, Z = 54, ShiftLeft = 59, ShiftRight = 60, Space = 62, Enter = 66, Menu = 82,
         ButtonA = 96, ButtonB = 97, ButtonC = 98, ButtonX = 99, ButtonY = 100, ButtonZ = 101, L1 = 102, R1 = 103, L2 = 104, R2 = 105,
-        ThumbL = 106, ThumbR = 107, Start = 108, Select = 109, Mode = 110, Escape = 111, NumpadEnter = 160;
+        ThumbL = 106, ThumbR = 107, Start = 108, Select = 109, Mode = 110, Escape = 111, MediaPlayPause = 85, NumpadEnter = 160;
 
     public const int AxisX = 0, AxisY = 1, AxisZ = 11, AxisRx = 12, AxisRy = 13, AxisRz = 14, HatX = 15, HatY = 16,
         LTrigger = 17, RTrigger = 18, Gas = 22, Brake = 23;
@@ -354,8 +354,12 @@ public sealed class InputSettings
     public readonly PlayerSlot[] Slots = new PlayerSlot[Players];
     /// <summary>Analog stick / trigger threshold (0..1) for counting as pressed.</summary>
     public float DeadZone = 0.5f;
-    /// <summary>On-screen controls: 0 = hide when a controller is used (touch brings them back), 1 = always shown, 2 = never shown.</summary>
+    /// <summary>On-screen controls: 0 = hide when a controller is used (touch brings them back), 1 = always shown, 2 = never shown.
+    /// Not saved yet: <see cref="TvMode.DefaultTouchMode"/> (never shown on a TV or without a touch screen).</summary>
     public int TouchMode;
+    /// <summary>A TV remote's D-pad and OK button play as player 1 (<see cref="RemotePad"/>); off: the remote only opens the
+    /// menu (Back / Menu) while a game runs.</summary>
+    public bool RemoteAsPad = true;
 
     public InputSettings()
     {
@@ -421,11 +425,30 @@ public sealed class InputSettings
         return t;
     }
 
-    /// <summary>Hotkey defaults: Mode = menu, R1 = fast forward (hold), L1 = rewind (hold).</summary>
+    /// <summary>A TV remote as player 1 (fixed, not remappable: a remote has only these keys): the D-pad, OK (D-pad centre or
+    /// Enter) as A (the Super NES's A too) and Play / Pause as Start. Back and Menu stay with the app (they open the menu).</summary>
+    public static readonly BindingTable RemotePad = MakeRemotePad();
+
+    static BindingTable MakeRemotePad()
+    {
+        var t = new BindingTable(ActionIds);
+        t[(int)GameAction.Up].Add(B(K(AKey.DpadUp)));
+        t[(int)GameAction.Down].Add(B(K(AKey.DpadDown)));
+        t[(int)GameAction.Left].Add(B(K(AKey.DpadLeft)));
+        t[(int)GameAction.Right].Add(B(K(AKey.DpadRight)));
+        foreach (var a in new[] { GameAction.A, GameAction.SnesA })
+            t[(int)a].AddRange(new[] { B(K(AKey.DpadCenter)), B(K(AKey.Enter)), B(K(AKey.NumpadEnter)) });
+        t[(int)GameAction.Start].Add(B(K(AKey.MediaPlayPause)));
+        return t;
+    }
+
+    /// <summary>Hotkey defaults: Mode or both sticks pressed = menu, R1 = fast forward (hold), L1 = rewind (hold). The stick
+    /// combo is there for TVs, where the system often takes the Mode (home) button for itself.</summary>
     public static BindingTable DefaultHot()
     {
         var t = new BindingTable(HotkeyIds);
         t[(int)HotkeyAction.Menu].Add(B(K(AKey.Mode)));
+        t[(int)HotkeyAction.Menu].Add(B(K(AKey.ThumbL), K(AKey.ThumbR)));
         t[(int)HotkeyAction.FastForward].Add(B(K(AKey.R1)));
         t[(int)HotkeyAction.Rewind].Add(B(K(AKey.L1)));
         return t;
@@ -457,6 +480,7 @@ public sealed class InputSettings
         if (float.TryParse(s.GetString("deadzone"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float dz))
             r.DeadZone = Math.Clamp(dz, 0.05f, 0.95f);
         if (int.TryParse(s.GetString("touch_mode"), out int tm)) r.TouchMode = Math.Clamp(tm, 0, 2);
+        if (s.GetString("remote_pad") is { } rp) r.RemoteAsPad = rp != "0";
 
         if (s.GetString("input_v") != null)
         {
@@ -528,6 +552,7 @@ public sealed class InputSettings
         s.PutString("hot", Hot.Serialize());
         s.PutString("deadzone", DeadZone.ToString(System.Globalization.CultureInfo.InvariantCulture));
         s.PutString("touch_mode", TouchMode.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        s.PutString("remote_pad", RemoteAsPad ? "1" : "0");
         SaveSlots(s);
     }
 
@@ -803,6 +828,9 @@ public sealed class InputDev
     /// <summary>Buttons this device currently presses on the running console (for the live view): bit n = <see cref="GameAction"/> n.</summary>
     public int Buttons;
     public bool IsKeyboardLike => Kind != DevKind.Pad;
+    /// <summary>A TV remote (a keyboard-class device with a D-pad but no letter keys, <see cref="TvMode.IsRemote"/>): it drives
+    /// player 1 through <see cref="InputSettings.RemotePad"/> when <see cref="InputSettings.RemoteAsPad"/> is on, else nothing.</summary>
+    public bool Remote;
 }
 
 public struct InputOutput
@@ -1041,6 +1069,7 @@ public sealed class InputRouter
             int p = PadPlayer(d, false);
             return p >= 0 && TableHas(S.Pad[p], r);
         }
+        if (d.Remote) return S.RemoteAsPad && TableHas(InputSettings.RemotePad, r);
         foreach (int p in KbPlayers(d)) if (TableHas(S.Kb[p], r)) return true;
         return false;
     }
@@ -1130,6 +1159,12 @@ public sealed class InputRouter
                 if (p < 0) continue;
                 d.Buttons = Held(S.Pad[p], d, rows);
                 m[p] |= Bits(d.Buttons, sys);
+            }
+            else if (d.Remote)
+            {
+                if (!S.RemoteAsPad) continue;
+                d.Buttons = Held(InputSettings.RemotePad, d, rows);
+                m[0] |= Bits(d.Buttons, sys);
             }
             else
                 foreach (int p in KbPlayers(d))

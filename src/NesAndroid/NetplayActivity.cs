@@ -33,6 +33,8 @@ public class NetplayActivity : Activity
     string _said = "";
     CancellationTokenSource? _cts;
 
+    protected override void AttachBaseContext(Android.Content.Context? @base) => base.AttachBaseContext(Tv.Wrap(@base)); // larger text on a TV
+
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
@@ -113,6 +115,7 @@ public class NetplayActivity : Activity
         root.AddView(done, new LinearLayout.LayoutParams(-1, -2) { TopMargin = p4 });
 
         SetContentView(frame);
+        Tv.Setup(this); // focus ring; on a TV landscape and overscan margins
         Refresh();
         _tick.PostDelayed(Tick, 500);
     }

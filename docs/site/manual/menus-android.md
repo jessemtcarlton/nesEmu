@@ -7,8 +7,8 @@ The Android app has one slide-out menu panel, headed "Pit stop". It is built by 
 
 ## Opening and closing
 
-- Open: the ☰ button on the screen, the controller's Mode / Home button (the **Open menu** hotkey, rebindable), or a
-  keyboard's Menu key.
+- Open: the ☰ button on the screen, the controller's Mode / Home button or both sticks pressed in (L3 + R3) (the **Open
+  menu** hotkey, rebindable), or a keyboard's Menu key. On a TV, also Back (see [Google TV and Android TV](tv.md)).
 - Close: the ✕ button, a tap outside the panel, Back, or B / Start on a controller.
 - Under the heading, the panel shows the game's name ("No game loaded" without one) and its state: RUNNING, PAUSED,
   PAUSED WHILE THE MENU IS OPEN, NETPLAY (RUNNING), or OPEN A GAME FROM THE LIBRARY.
@@ -23,6 +23,7 @@ the other player").
 ## Game
 
 - **Open ROM...**, **Library...**
+- **Quit BeamRacer...** (on a TV only: asks "Quit BeamRacer?"; holding Back asks the same)
 - **Reset**, **Pause** / **Resume ▶**, **Screenshot** (saved to Pictures/BeamRacer)
 - **Cheats...** (NES only), **RAM search...**, **Lua script...** (NES only). Cheats, RAM search and Lua are refused in
   hardcore.

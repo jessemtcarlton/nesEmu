@@ -28,6 +28,8 @@ public class DebugActivity : Activity
     Java.Lang.IRunnable? _tick;
     bool _active;
 
+    protected override void AttachBaseContext(Android.Content.Context? @base) => base.AttachBaseContext(Tv.Wrap(@base)); // larger text on a TV
+
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
@@ -80,6 +82,7 @@ public class DebugActivity : Activity
         if (portrait) root.AddView(ctl, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent) { TopMargin = (int)(4 * d) });
         root.AddView(_content, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 1f));
         SetContentView(root);
+        Tv.Setup(this); // focus ring; on a TV landscape and overscan margins
 
         _handler = new Handler(Looper.MainLooper!);
         _tick = new Java.Lang.Runnable(Tick);

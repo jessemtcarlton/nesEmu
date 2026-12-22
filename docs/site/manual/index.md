@@ -27,6 +27,7 @@ No games are included. Use your own legally obtained game backups.
 Getting started
 
 - [Installing](installing.md): the desktop build or zip, portable mode, the settings folder, the Android APK
+- [Google TV and Android TV](tv.md): sideloading, the remote, controllers, TV settings and layout
 - [First run](first-run.md): what you see the first time, and the first five minutes
 - [Opening games](opening-games.md): file types per system, zips, IPS / UPS / BPS patches, the recent list, drag and drop
 - [The library](library.md): folders, the scan cache, box art, the system filter

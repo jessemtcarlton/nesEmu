@@ -131,12 +131,21 @@ public static class UiUtil
         int idle = transparent ? 0 : fill.ToArgb();
         uint rim = transparent || !outline ? 0u : (fill.ToArgb() == Panel.ToArgb() ? Theme.Rim : 0u);
         var s = new StateListDrawable();
-        s.AddState(new[] { Android.Resource.Attribute.StateFocused },
-            new CutDrawable((uint)(transparent ? Panel.ToArgb() : idle), Theme.Cyan, 2.5f * d, cut));
+        uint focusFill = (uint)(transparent ? Panel.ToArgb() : idle);
+        s.AddState(new[] { Android.Resource.Attribute.StateFocused }, Focused(new CutDrawable(focusFill, Theme.Cyan, 2.5f * d, cut), focusFill, false, d, cut));
         s.AddState(new[] { Android.Resource.Attribute.StatePressed },
             new CutDrawable(Lighter(transparent ? (uint)Panel.ToArgb() : (uint)idle), Theme.Rim, d, cut));
         s.AddState(Array.Empty<int>(), new CutDrawable((uint)idle, rim, d, cut));
         return s;
+    }
+
+    /// <summary>A focused background: the cyan ring, plus a dark inner ring where cyan would not stand out from the fill (a
+    /// selected cyan chip, the beam gradient), so the focus always changes the control by 3:1 or more (TvMode.FocusRing).</summary>
+    static Drawable Focused(CutDrawable ringed, uint fill, bool gradient, float d, float cut)
+    {
+        var (_, inner) = TvMode.FocusRing(fill, gradient);
+        if (inner == 0) return ringed;
+        return new LayerDrawable(new Drawable[] { ringed, new CutDrawable(0, inner, 2f * d, cut) { Inset = 2.5f * d } });
     }
 
     /// <summary>The beam-gradient background of the primary action, with pressed and focused states.</summary>
@@ -144,7 +153,7 @@ public static class UiUtil
     {
         float d = Dp(c), cut = Theme.Cut * d;
         var s = new StateListDrawable();
-        s.AddState(new[] { Android.Resource.Attribute.StateFocused }, new CutDrawable(0, Theme.Cyan, 2.5f * d, cut) { Gradient = true });
+        s.AddState(new[] { Android.Resource.Attribute.StateFocused }, Focused(new CutDrawable(0, Theme.Cyan, 2.5f * d, cut) { Gradient = true }, 0, true, d, cut));
         s.AddState(new[] { Android.Resource.Attribute.StatePressed }, new CutDrawable(0, Theme.Hot, 2f * d, cut) { Gradient = true });
         s.AddState(Array.Empty<int>(), new CutDrawable(0, 0, 0, cut) { Gradient = true });
         return s;

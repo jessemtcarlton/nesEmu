@@ -123,6 +123,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "inputtest" => InputTest.Run(),
     "familybasictest" => FamilyBasicTest.Run(args),
     "androidinputtest" => AndroidInputTest.Run(),
+    "tvtest" => TvTest.Run(),
     "inputmaptest" => InputMapTest.Run(),
     "playstationtest" => PlayStationTest.Run(),
     "movietest" => MovieTest.Run(args),

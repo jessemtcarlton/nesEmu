@@ -67,6 +67,8 @@ public class ControllerSetupActivity : Activity
     static InputSettings S => GamepadInput.Settings;
     int Players => Math.Clamp(GamepadInput.PlayerCount, 2, GamepadInput.MaxSlots);
 
+    protected override void AttachBaseContext(Android.Content.Context? @base) => base.AttachBaseContext(Tv.Wrap(@base)); // larger text on a TV
+
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
@@ -119,6 +121,7 @@ public class ControllerSetupActivity : Activity
         root.AddView(bottom, new LinearLayout.LayoutParams(-1, -2));
 
         SetContentView(frame);
+        Tv.Setup(this); // focus ring; on a TV landscape and overscan margins
         Rebuild();
     }
 
@@ -211,6 +214,7 @@ public class ControllerSetupActivity : Activity
     // ------------------------------------------------------------ content
     void Rebuild()
     {
+        UpdateBackCallback();
         _live.Clear();
         _content.RemoveAllViews();
         for (int i = 0; i < _tabs.Length; i++)
@@ -297,6 +301,11 @@ public class ControllerSetupActivity : Activity
         Choice("", new[] { "Hide when a controller is used", "Always show", "Never show" }, S.TouchMode,
             i => { S.TouchMode = i; GamepadInput.SaveAll(); }, "touch");
         Caption("Touch always drives player 1, together with player 1's controller and keyboard.");
+        Header("TV remote");
+        Choice("", new[] { "Plays as player 1", "Menus only" }, S.RemoteAsPad ? 0 : 1,
+            i => { S.RemoteAsPad = i == 0; GamepadInput.SaveAll(); }, "remote");
+        Caption("Plays as player 1: the remote's D-pad steers, OK is A and Play / Pause is Start, for simple games. Back opens the menu " +
+                "either way (on a TV; hold Back to quit) and the Menu key too. A controller is better for most games.");
         Header("Mouse");
         Caption("With a Zapper plugged in, the mouse aims at the pointer on the game picture and the left button fires. " +
                 "With an Arkanoid paddle, the paddle follows the pointer and the left button is the paddle button. " +
@@ -333,7 +342,7 @@ public class ControllerSetupActivity : Activity
     Java.Lang.ICharSequence DeviceText(InputDev d)
     {
         var sb = new SpannableStringBuilder();
-        string kind = d.Kind switch { DevKind.Pad => "controller", DevKind.Keyboard => "keyboard", _ => "mouse" };
+        string kind = d.Kind switch { DevKind.Pad => "controller", DevKind.Keyboard => d.Remote ? "TV remote" : "keyboard", _ => "mouse" };
         string who;
         if (d.Kind == DevKind.Pad)
         {
@@ -550,18 +559,38 @@ public class ControllerSetupActivity : Activity
         Live();
     }
 
+    BackCallback? _backCb;
+    bool _backCbOn;
+
+    /// <summary>Android 13+: the Back key's release reaches the back-invoked callbacks before the views, so while Back means
+    /// "stop waiting for an input" (or its press just did that) ours takes it instead of the default, which closes the screen.</summary>
+    void UpdateBackCallback()
+    {
+        if (!OperatingSystem.IsAndroidVersionAtLeast(33)) return;
+        bool want = _mode != Mode.None || _swallowUp.Contains(Keycode.Back);
+        if (want == _backCbOn) return;
+        _backCb ??= new BackCallback(() =>
+        {
+            if (!_swallowUp.Remove(Keycode.Back) && _mode != Mode.None) { StopMode(); Rebuild(); }
+            UpdateBackCallback();
+        });
+        if (want) OnBackInvokedDispatcher.RegisterOnBackInvokedCallback(0, _backCb);
+        else OnBackInvokedDispatcher.UnregisterOnBackInvokedCallback(_backCb);
+        _backCbOn = want;
+    }
+
     static bool IsPadButton(Keycode k) => k >= Keycode.ButtonA && k <= Keycode.ButtonMode;
 
     public override bool DispatchKeyEvent(KeyEvent? e)
     {
         if (e == null) return base.DispatchKeyEvent(e);
-        if (e.Action == KeyEventActions.Up && _swallowUp.Remove(e.KeyCode)) { GamepadInput.HandleKey(e); return true; }
+        if (e.Action == KeyEventActions.Up && _swallowUp.Remove(e.KeyCode)) { GamepadInput.HandleKey(e); UpdateBackCallback(); return true; }
         var (dev, _) = GamepadInput.Describe(e);
         if (_mode != Mode.None)
         {
             if (e.KeyCode == Keycode.Back)
             {
-                if (e.Action == KeyEventActions.Down && e.RepeatCount == 0) { StopMode(); Rebuild(); _swallowUp.Add(Keycode.Back); }
+                if (e.Action == KeyEventActions.Down && e.RepeatCount == 0) { StopMode(); _swallowUp.Add(Keycode.Back); Rebuild(); }
                 return true;
             }
             var before = _mode;

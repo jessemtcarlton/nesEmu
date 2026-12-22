@@ -8,6 +8,7 @@
     <color name="nd_ink">#F3F1FF</color>
     <color name="nd_dim">#8F8BB8</color>
     <color name="nd_cyan">#2EE6FF</color>
+    <color name="nd_rim">#2E2B55</color>
 
     <style name="BeamRacer" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:colorAccent">@color/nd_cyan</item>
@@ -22,6 +23,8 @@
         <item name="android:colorControlNormal">@color/nd_dim</item>
         <item name="android:colorControlActivated">@color/nd_cyan</item>
         <item name="android:alertDialogTheme">@style/BeamRacer.Dialog</item>
+        <item name="android:listViewStyle">@style/BeamRacer.List</item>
+        <item name="android:dropDownListViewStyle">@style/BeamRacer.DropDownList</item>
     </style>
 
     <!-- the game screen: same colours, full screen -->
@@ -35,6 +38,8 @@
         <item name="android:colorControlNormal">@color/nd_dim</item>
         <item name="android:colorControlActivated">@color/nd_cyan</item>
         <item name="android:alertDialogTheme">@style/BeamRacer.Dialog</item>
+        <item name="android:listViewStyle">@style/BeamRacer.List</item>
+        <item name="android:dropDownListViewStyle">@style/BeamRacer.DropDownList</item>
     </style>
 
     <!-- dialogs: Night surface, cyan buttons and controls -->
@@ -45,5 +50,25 @@
         <item name="android:textColorSecondary">@color/nd_dim</item>
         <item name="android:colorControlNormal">@color/nd_dim</item>
         <item name="android:colorControlActivated">@color/nd_cyan</item>
+        <item name="android:listViewStyle">@style/BeamRacer.List</item>
+        <item name="android:dropDownListViewStyle">@style/BeamRacer.DropDownList</item>
+        <item name="android:buttonBarButtonStyle">@style/BeamRacer.DialogButton</item>
+    </style>
+
+    <!-- lists: the focused row gets the cyan ring on top (D-pad, remote, controller) -->
+    <style name="BeamRacer.List" parent="@android:style/Widget.Material.ListView">
+        <item name="android:listSelector">@drawable/nd_list_selector</item>
+        <item name="android:drawSelectorOnTop">true</item>
+    </style>
+    <style name="BeamRacer.DropDownList" parent="@android:style/Widget.Material.ListView.DropDown">
+        <item name="android:listSelector">@drawable/nd_list_selector</item>
+        <item name="android:drawSelectorOnTop">true</item>
+    </style>
+    <style name="BeamRacer.DialogButton" parent="@android:style/Widget.Material.Button.Borderless.Colored">
+        <item name="android:background">@drawable/nd_dialog_button</item>
+        <item name="android:textColor">@color/nd_cyan</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:minWidth">72dp</item>
     </style>
 </resources>

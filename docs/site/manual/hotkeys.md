@@ -150,7 +150,7 @@ complete".
 
 | Hotkey | Default |
 |---|---|
-| Open menu | Mode (the controller's Home / PS / Xbox button) |
+| Open menu | Mode (the controller's Home / PS / Xbox button), or L3 + R3 (both sticks pressed in) |
 | Fast forward (hold) | R1 |
 | Fast forward (toggle) | (none) |
 | Rewind (hold) | L1 |
@@ -167,7 +167,8 @@ complete".
 
 Also on Android:
 
-- A keyboard's Menu key opens the menu.
+- A keyboard's Menu key opens the menu. On a TV, Back opens it too and holding Back asks to quit (see
+  [Google TV and Android TV](tv.md)).
 - In the menu panel: the d-pad moves, A presses, B, Start, Back or Mode close it.
 - Touch: the ◀◀ rewind and fast-forward buttons (hold, or slide up to lock).
 

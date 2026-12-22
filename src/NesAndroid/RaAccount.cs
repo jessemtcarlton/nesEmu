@@ -65,6 +65,7 @@ static class RaAccount
             .SetPositiveButton("Log in", (_, _) => { })! // replaced below so a failed login keeps the dialog open
             .SetNegativeButton("Cancel", (_, _) => { })!.Create()!;
         dlg.Show();
+        FocusRing.Attach(dlg);
         var ok = dlg.GetButton((int)DialogButtonType.Positive)!;
         ok.Click += async (_, _) =>
         {

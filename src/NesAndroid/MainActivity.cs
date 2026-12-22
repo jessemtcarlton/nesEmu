@@ -64,6 +64,10 @@ public sealed class GameLayout : FrameLayout
 
     /// <summary>Keep the game picture (and the top-row buttons) clear of the camera cutout and the rounded screen corners.</summary>
     public static bool SafeZone = true;
+
+    /// <summary>A TV's overscan-safe margins (px) for the overlays (buttons, text, the menu and the NSF player); the game picture
+    /// is not inset (TvMode.OverscanXDp). 0 elsewhere.</summary>
+    public static int OverscanX, OverscanY;
     // raw insets from the window (px): display cutout safe insets and the top rounded-corner radius
     static int _cutTop, _cutLeft, _cutRight, _cornerTop;
 
@@ -122,7 +126,8 @@ public sealed class GameLayout : FrameLayout
         Game.Layout(g.Left, g.Top, g.Right, g.Bottom);
         Controls.Layout(0, 0, w, h);
         int pad = (int)(8 * Resources!.DisplayMetrics!.Density);
-        int bt = top + pad;
+        int bt = top + pad + OverscanY;
+        left += OverscanX; right += OverscanX; // the overlays only: the picture was placed above
         MenuButton.Layout(w - right - MenuButton.MeasuredWidth - pad, bt, w - right - pad, bt + MenuButton.MeasuredHeight);
         if (RecText != null) { int ry = bt + MenuButton.MeasuredHeight + pad; RecText.Layout(w - right - pad - RecText.MeasuredWidth, ry, w - right - pad, ry + RecText.MeasuredHeight); }
         FpsText.Layout(left + pad, bt, left + pad + FpsText.MeasuredWidth, bt + FpsText.MeasuredHeight);
@@ -132,7 +137,7 @@ public sealed class GameLayout : FrameLayout
         int cx = g.CenterX(), cy = g.CenterY();
         OpenButton.Layout(cx - ow / 2, cy - oh / 2, cx - ow / 2 + ow, cy - oh / 2 + oh);
         if (TasBar != null) { int tw = TasBar.MeasuredWidth; TasBar.Layout(g.CenterX() - tw / 2, bt, g.CenterX() - tw / 2 + tw, bt + TasBar.MeasuredHeight); }
-        PlayerView?.Layout(left, top, w - right, h);
+        PlayerView?.Layout(left, top + OverscanY, w - right, h - OverscanY);
         ComputerKeyboardView?.Layout(0, 0, w, h);
         MenuOverlay?.Layout(0, 0, w, h);
         if (CanvasPanel is { Visibility: not ViewStates.Gone } cp) { var cr = CanvasRect(w, h); cp.Layout(cr.Left, cr.Top, cr.Right, cr.Bottom); }
@@ -165,7 +170,8 @@ public sealed class GameLayout : FrameLayout
         if (PlayerView != null)
         {
             var (top, left, right) = Insets(w, h);
-            PlayerView.Measure(MeasureSpec.MakeMeasureSpec(w - left - right, MeasureSpecMode.Exactly), MeasureSpec.MakeMeasureSpec(h - top, MeasureSpecMode.Exactly));
+            PlayerView.Measure(MeasureSpec.MakeMeasureSpec(w - left - right - 2 * OverscanX, MeasureSpecMode.Exactly),
+                MeasureSpec.MakeMeasureSpec(h - top - 2 * OverscanY, MeasureSpecMode.Exactly));
         }
     }
 }
@@ -176,6 +182,8 @@ public sealed class GameLayout : FrameLayout
                            ConfigChanges.ScreenLayout | ConfigChanges.KeyboardHidden | ConfigChanges.Keyboard |
                            ConfigChanges.Navigation | ConfigChanges.UiMode | ConfigChanges.Density | ConfigChanges.LayoutDirection,
     ScreenOrientation = ScreenOrientation.Unspecified)]
+// Android TV / Google TV home screen (the banner is in AndroidManifest.xml)
+[IntentFilter(new[] { Intent.ActionMain }, Categories = new[] { Intent.CategoryLeanbackLauncher })]
 public partial class MainActivity : Activity
 {
     const int RequestOpen = 1, RequestPatch = 2, RequestBios = 3, RequestLibrary = 70;
@@ -204,6 +212,8 @@ public partial class MainActivity : Activity
     bool _menuOpen;
 
     public MainActivity() { _fpsTick = UpdateFps; _infoTick = UpdateInfo; _recTick = UpdateRec; }
+
+    protected override void AttachBaseContext(Context? @base) => base.AttachBaseContext(Tv.Wrap(@base)); // larger text on a TV
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
@@ -303,13 +313,14 @@ public partial class MainActivity : Activity
         CreateMenuPanel(root);
         CreateLuaCanvasPanel(root, 1); // MainActivity.Lua.cs: right above the game surface, under the touch controls
         SetContentView(root);
+        InitTv(root); // MainActivity.Tv.cs
 
         _host.Start();
         LoadTasPrefs();
         InitMovieNetplay();
         InitVideo(root); // MainActivity.Video.cs
         MigrateOldPatches();
-        LoadLastRom();
+        if (!OpenFromIntent(Intent)) LoadLastRom();
         UpdateNsfView();
         if (!_host.IsLoaded) StartActivityForResult(new Intent(this, typeof(LibraryActivity)), RequestLibrary);
     }
@@ -665,7 +676,12 @@ public partial class MainActivity : Activity
         _fpsText.PostDelayed(_fpsTick, 500);
     }
 
-    void UpdateOpenButton() => _openButton.Visibility = _host.IsLoaded ? ViewStates.Gone : ViewStates.Visible;
+    void UpdateOpenButton()
+    {
+        _openButton.Visibility = _host.IsLoaded ? ViewStates.Gone : ViewStates.Visible;
+        FocusOpenButtonOnTv(); // MainActivity.Tv.cs
+        UpdateBackCallback();
+    }
 
     // ------------------------------------------------------------ ROM loading
     void OpenRomPicker()
@@ -757,6 +773,27 @@ public partial class MainActivity : Activity
             .SetPositiveButton("Choose file…", (_, _) => OpenBiosPicker())!
             .SetNegativeButton("Cancel", (_, _) => _pendingDisk = null)!
             .Show();
+    }
+
+    /// <summary>A game handed over by <see cref="OpenWithActivity"/> ("Open with" in a file manager). Returns true if it loaded.</summary>
+    bool OpenFromIntent(Intent? i)
+    {
+        if (i?.Data is not { } uri || !i.GetBooleanExtra(OpenWithActivity.ExtraOpen, false)) return false;
+        i.PutExtra(OpenWithActivity.ExtraOpen, false); // once
+        CloseMenu();
+        return LoadRomFromUri(uri);
+    }
+
+    protected override void OnNewIntent(Intent? intent)
+    {
+        base.OnNewIntent(intent);
+        if (OpenFromIntent(intent)) Intent = intent;
+    }
+
+    /// <summary>Every picker this screen opens goes through <see cref="Tv.Picker"/> (TVs often have none).</summary>
+    public override void StartActivityForResult(Intent? intent, int requestCode)
+    {
+        if (Tv.Picker(this, intent) is { } i) base.StartActivityForResult(i, requestCode);
     }
 
     void LoadLastRom()
@@ -901,13 +938,23 @@ public partial class MainActivity : Activity
         if (e != null && e.Action != KeyEventActions.Multiple) _host.NoteKey((int)e.KeyCode, e.Action == KeyEventActions.Down); // emu.isKeyPressed
         // While the menu panel is open it gets D-pad/A/B navigation (MenuPanelKey); no game input.
         if (e != null && _menuOpen) return MenuPanelKey(e) || base.DispatchKeyEvent(e);
-        if (e != null && _swallowUp.Count > 0 && e.Action == KeyEventActions.Up && _swallowUp.Remove(e.KeyCode)) return true;
+        if (e != null && _swallowUp.Count > 0 && e.Action == KeyEventActions.Up && _swallowUp.Remove(e.KeyCode))
+        {
+            if (e.KeyCode == Keycode.Back) UpdateBackCallback();
+            return true;
+        }
         if (e != null)
         {
             if (e.KeyCode == Keycode.Menu && e.Action != KeyEventActions.Multiple)
             {
                 if (e.Action == KeyEventActions.Down && e.RepeatCount == 0) OpenMenu();
                 return true;
+            }
+            // a TV: Back opens the menu (held: quit); the D-pad moves the focus while no game runs or the NSF player shows
+            switch (TvMode.RouteKey((int)e.KeyCode, _tv, _host.IsLoaded, UiScreenShown))
+            {
+                case TvMode.Route.Back: return TvBackKey(e); // MainActivity.Tv.cs
+                case TvMode.Route.Ui: return UiKey(e);
             }
             if (KeyboardKey(e)) return true; // a physical keyboard on a computer (MainActivity.Keyboard.cs)
             if (HandleFamilyKey(e)) return true; // typing on the Family BASIC keyboard (MainActivity.FamilyBasic.cs)
@@ -918,7 +965,8 @@ public partial class MainActivity : Activity
 
     public override bool DispatchGenericMotionEvent(MotionEvent? e)
     {
-        if (e != null && !_menuOpen && GamepadInput.HandleMotion(e)) return true;
+        // no game (or the NSF player): sticks and hats are left to the system, which turns them into D-pad keys for the focus
+        if (e != null && !_menuOpen && _host.IsLoaded && !UiScreenShown && GamepadInput.HandleMotion(e)) return true;
         return base.DispatchGenericMotionEvent(e);
     }
 }

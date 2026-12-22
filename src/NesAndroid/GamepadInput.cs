@@ -48,7 +48,10 @@ public static class GamepadInput
         if (_router != null) { Publish(); return; }
         _store = new PrefsStore(ctx.ApplicationContext!.GetSharedPreferences(PrefsName, FileCreationMode.Private)!);
         InputNames.KeyName = k => KeyEvent.KeyCodeToString((Keycode)k) ?? ("Key " + k);
-        _router = new InputRouter(InputSettings.Load(_store)) { PlayerCount = _players };
+        var settings = InputSettings.Load(_store);
+        // never chosen: no on-screen controls on a TV or without a touch screen (TvMode)
+        if (!_store.Contains("touch_mode")) settings.TouchMode = TvMode.DefaultTouchMode(Tv.Is(ctx), Tv.HasTouchscreen(ctx));
+        _router = new InputRouter(settings) { PlayerCount = _players };
         _router.SlotsChanged = () => { if (_store != null) _router.S.SaveSlots(_store); };
         _router.HotkeyPressed = h => HotkeyPressed?.Invoke(h);
         _router.PadUsed = () => PadUsed?.Invoke();
@@ -137,8 +140,19 @@ public static class GamepadInput
         return e.KeyCode >= Keycode.ButtonA && e.KeyCode <= Keycode.ButtonMode;
     }
 
-    /// <summary>The router device and input of a key event.</summary>
-    public static (InputDev dev, InputRef r) Describe(KeyEvent e) => (Dev(e.DeviceId, IsPad(e) ? DevKind.Pad : DevKind.Keyboard), InputRef.Key((int)e.KeyCode));
+    /// <summary>The router device and input of a key event. A TV remote is a keyboard-class device marked
+    /// <see cref="InputDev.Remote"/> (TvMode.IsRemote: no letter keys, or D-pad only).</summary>
+    public static (InputDev dev, InputRef r) Describe(KeyEvent e)
+    {
+        bool pad = IsPad(e);
+        var d = Dev(e.DeviceId, pad ? DevKind.Pad : DevKind.Keyboard);
+        if (!pad)
+        {
+            var s = e.Source;
+            d.Remote = TvMode.IsRemote(false, e.Device?.KeyboardType == InputKeyboardType.Alphabetic, Has(s, InputSourceType.Dpad), Has(s, InputSourceType.Keyboard));
+        }
+        return (d, InputRef.Key((int)e.KeyCode));
+    }
 
     /// <summary>True if the key is a single-button "Open menu" hotkey (the menu panel closes on it). Does not assign players.</summary>
     public static bool IsMenuKey(KeyEvent e) => _router != null && _router.IsSingleHotkey(InputRef.Key((int)e.KeyCode), HotkeyAction.Menu);

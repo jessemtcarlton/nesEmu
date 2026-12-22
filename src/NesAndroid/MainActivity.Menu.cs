@@ -38,9 +38,12 @@ public sealed class MenuOverlay : ViewGroup
             int top = Math.Min(GameLayout.GameHeight(w, h), h * 55 / 100); // at least 45% of the height for the sheet
             return new Rect(0, top, w, h);
         }
-        int pw = Math.Max(w * 40 / 100, (int)(340 * d));
+        // a TV: clear of the overscan on the right, top and bottom (the scrim still covers the whole screen), and wider for
+        // the larger text
+        int ox = GameLayout.OverscanX, oy = GameLayout.OverscanY;
+        int pw = Math.Max(w * (ox > 0 ? 46 : 40) / 100, (int)(340 * d));
         pw = Math.Min(pw, w * 65 / 100);
-        return new Rect(w - pw, 0, w, h);
+        return new Rect(w - pw - ox, oy, w - ox, h - oy);
     }
 
     protected override void OnMeasure(int widthMeasureSpec, int heightMeasureSpec)
@@ -124,7 +127,6 @@ public partial class MainActivity
     Android.Animation.ValueAnimator? _wipe;
     readonly List<Action> _panelRefresh = new();
     readonly HashSet<Keycode> _swallowUp = new();
-    BackCallback? _backCb;
     int _mp4, _mp8;
     float _md;
 
@@ -193,6 +195,7 @@ public partial class MainActivity
     void OpenMenu()
     {
         if (_menuOpen || _destroyed) return;
+        _backPress.Reset();
         ExitCardboard(); // the menu is read without the viewer (MainActivity.Cardboard.cs)
         _menuOpen = true;
         GamepadInput.ReleaseAll();
@@ -212,11 +215,7 @@ public partial class MainActivity
             p.Alpha = 1;
             Wipe(p, opening: true, 180, null);
         });
-        if (OperatingSystem.IsAndroidVersionAtLeast(33))
-        {
-            _backCb ??= new BackCallback(CloseMenu);
-            OnBackInvokedDispatcher.RegisterOnBackInvokedCallback(0, _backCb);
-        }
+        UpdateBackCallback(); // MainActivity.Tv.cs
         // opened from a pad / keyboard (not in touch mode): put the focus in the panel so D-pad + A work at once
         if (!_overlay.IsInTouchMode && _panelNav.ChildCount > 0) _panelNav.GetChildAt(0)!.RequestFocus();
     }
@@ -228,8 +227,7 @@ public partial class MainActivity
         _controls.Blocked = false;
         ApplyMenuPause();
         _openButton.Focusable = true;
-        if (OperatingSystem.IsAndroidVersionAtLeast(33) && _backCb != null)
-            OnBackInvokedDispatcher.UnregisterOnBackInvokedCallback(_backCb);
+        UpdateBackCallback();
         CurrentFocus?.ClearFocus();
         var p = _overlay.Panel;
         p.Animate()!.Cancel();
@@ -316,6 +314,7 @@ public partial class MainActivity
         // ---- Game
         Section("Game");
         Row(PanelButton("Open ROM…", Leave(OpenRomPicker)), PanelButton("Library…", Leave(OpenLibrary)));
+        if (_tv) Row(PanelButton("Quit BeamRacer…", AskQuit)); // a TV has no recent-apps swipe; holding Back asks the same (MainActivity.Tv.cs)
         var pause = PanelButton("Pause", TogglePause, () => _host.IsLoaded, primary: true);
         _panelRefresh.Add(() => pause.Text = _host.UserPaused ? "Resume ▶" : "Pause");
         Row(PanelButton("Reset", () => _host.Reset(), () => _host.IsLoaded), pause, PanelButton("Screenshot", TakeScreenshot, () => _host.IsLoaded));
@@ -514,7 +513,7 @@ public partial class MainActivity
         var hscroll = new HorizontalScrollView(this);
         hscroll.AddView(text);
         scroll.AddView(hscroll);
-        UiUtil.StyleDialog(this, new AlertDialog.Builder(this)!.SetTitle("Licences")!.SetView(scroll)!.SetPositiveButton("OK", (_, _) => { })!.Show()!);
+        UiUtil.StyleDialog(this, FocusRing.Attach(new AlertDialog.Builder(this)!.SetTitle("Licences")!.SetView(scroll)!.SetPositiveButton("OK", (_, _) => { })!.Show()!));
     }
 
     // ------------------------------------------------------------ control builders

@@ -248,9 +248,11 @@ hotkeys."
 
 - **Players**: which controller and which keyboard / mouse drive each player ("Controller: any unassigned controller"),
   detection ("press any button on the controller or a key on the keyboard that should be player N"), **Swap with**,
-  **Connected devices** (press buttons to see them light up), **Forget device**, and **On-screen controls**: Hide when a
-  controller is used, Always show, Never show. "Select Four Score or Famicom 4-player in Menu > Input to use players 3 and
-  4."
+  **Connected devices** (press buttons to see them light up), **Forget device**, **On-screen controls**: Hide when a
+  controller is used, Always show, Never show (the default on a TV or a device without a touch screen; otherwise Hide when
+  a controller is used), and **TV remote**: Plays as player 1 (default) or Menus only (see
+  [Google TV and Android TV](tv.md#the-remote)). "Select Four Score or Famicom 4-player in Menu > Input to use players 3
+  and 4."
 - **Buttons**: per player and per system (NES / Game Boy, Super NES, Master System, Game Gear, Mega Drive, Virtual Boy, Pokémon Mini, Game & Watch,
   PC Engine). "Tap a
   binding (or +), then press the input. ✕ clears a row." **Analog dead zone (sticks and triggers)**. A "Conflicts (both
