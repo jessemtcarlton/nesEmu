@@ -41,6 +41,7 @@
     <ProjectReference Include="..\MdCore\MdCore.csproj" />
     <ProjectReference Include="..\Mos6502Core\Mos6502Core.csproj" />
     <ProjectReference Include="..\CommodoreCore\CommodoreCore.csproj" />
+    <ProjectReference Include="..\MsxCore\MsxCore.csproj" />
     <ProjectReference Include="..\X86Core\X86Core.csproj" />
     <ProjectReference Include="..\FmTownsCore\FmTownsCore.csproj" />
     <ProjectReference Include="..\Sh2Core\Sh2Core.csproj" />
@@ -64,6 +65,7 @@
     <TrimmerRootAssembly Include="PceCore" />
     <TrimmerRootAssembly Include="Mos6502Core" />
     <TrimmerRootAssembly Include="AtariCore" />
+    <TrimmerRootAssembly Include="MsxCore" />
     <TrimmerRootAssembly Include="X86Core" />
     <TrimmerRootAssembly Include="FmTownsCore" />
     <!-- MoonSharp (Lua) registers its standard library modules and CLR callbacks through reflection: keep it whole -->

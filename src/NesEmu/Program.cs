@@ -1055,6 +1055,7 @@ static partial class Program
         if (PcEngineSelfTest(form, host, outDir, Shot) is int pceFail and > 0) return pceFail; // Program.PcEngine.cs
         if (PluginSelfTest(form, host, outDir, Shot) is int pluginFail and > 0) return pluginFail; // Program.Plugins.cs
         if (AtariSelfTest(form, host, outDir, Shot) is int atariFail and > 0) return atariFail; // Program.Atari.cs
+        if (MsxSelfTest(form, host, outDir, Shot) is int msxFail and > 0) return msxFail; // Program.Msx.cs
         if (SensorSelfTest(form, host, outDir) is int sensorFail and > 0) return sensorFail; // Program.GameBoySensors.cs
         Console.WriteLine($"selftest ok: frames={host.FramesRun} out={outDir}");
         form.Close();

@@ -214,6 +214,8 @@ public sealed class DisplayOptions
             case Systems.ConsoleSystem.PcEngineCd:
             case Systems.ConsoleSystem.Vic20:
             case Systems.ConsoleSystem.Commodore64:
+            case Systems.ConsoleSystem.Msx:
+            case Systems.ConsoleSystem.Msx2:
             case Systems.ConsoleSystem.FmTowns:
             {
                 // the Mega Drive's 320-pixel lines are shown as 256 front pixels (FrontFrame.CopyNarrow; the same width on a

@@ -40,6 +40,11 @@ public enum ConsoleSystem : byte
     SegaCd = 23,
     /// <summary>Fujitsu FM Towns (25: 24 was taken by work on another branch).</summary>
     FmTowns = 25,
+    // 26-39 are left to the branches adding other systems
+    /// <summary>MSX (MSX1) home computers.</summary>
+    Msx = 40,
+    /// <summary>MSX2 home computers (the MSX core with the V9938, the SUB-ROM, the memory mapper and the clock).</summary>
+    Msx2 = 41,
     /// <summary>Headless test cores (NesTest coretest). Never seen by a user.</summary>
     Test = 255,
 }

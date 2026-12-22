@@ -243,6 +243,7 @@ public partial class MainActivity : Activity
         LoadGameBoyPrefs(); // MainActivity.GameBoy.cs
         LoadSnesGbaPrefs(); // MainActivity.Consoles.cs
         LoadCommodorePrefs(); // MainActivity.Commodore.cs
+        LoadMsxPrefs(); // MainActivity.Msx.cs
         InitSensors(); // camera and tilt (MainActivity.GameBoySensors.cs)
         _host.ApplyDisplay(DisplayPrefs.Load(this));
         _host.Error += msg => RunOnUiThread(() => Toast.MakeText(this, msg, ToastLength.Long)!.Show());
@@ -703,6 +704,7 @@ public partial class MainActivity : Activity
         if (HandleBootRomResult(requestCode, resultCode, data)) return;
         if (HandleGbaBiosResult(requestCode, resultCode, data)) return;
         if (HandleCbmRomResult(requestCode, resultCode, data)) return;
+        if (HandleMsxRomResult(requestCode, resultCode, data)) return;
         if (HandleTownsRomResult(requestCode, resultCode, data)) return;
         if (HandleAddOnResult(requestCode, resultCode, data)) return;
         if (HandleMarsBiosResult(requestCode, resultCode, data)) return;

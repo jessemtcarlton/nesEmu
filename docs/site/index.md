@@ -23,11 +23,11 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 
 | | |
 |---|---|
-| Platforms | 8 done, 4 partial, 1 in progress, 3 queued |
-| Core and CPU projects | 15 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 201,433 in 1,038 files |
-| Test commands | 125 `NesTest` commands (`tools/NesTest/Program.cs`) |
-| Games checked by sweeps | 7,559 titles in 21 sets, 6,942 ok (91.8%) |
+| Platforms | 8 done, 6 partial, 1 in progress, 2 queued |
+| Core and CPU projects | 18 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
+| Source lines (non-blank C# and assembly) | 216,479 in 1,115 files |
+| Test commands | 129 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Games checked by sweeps | 8,253 titles in 23 sets, 7,499 ok (90.9%) |
 
 ## Platforms
 
@@ -39,16 +39,17 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy (No-Intro): 1047 of 1051 ok, 1 flagged, 2026-12-19<br>Game Boy Color (No-Intro): 916 of 928 ok, 4 flagged, 2026-12-19 | Built-in; original optional | 4,478 | 10 | [core](cores/gb.md), [compat](compat/gb.md) |
 | [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 263 of 300 ok, 25 flagged (sample 300 titles spread evenly over the set), 2026-12-19<br>Satellaview (branch nintendo-odd, not merged): 177 of 212 ok, 5 flagged, 2026-12-20 | Built-in; none needed | 5,818 | 13 | [core](cores/snes.md), [compat](compat/snes.md) |
 | [Game Boy Advance](#game-boy-advance) | done | not yet swept | Built-in; original optional | 4,740 | 11 | [core](cores/gba.md), [compat](compat/gba.md) |
-| [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000 (No-Intro): 73 of 73 ok, 2026-12-20<br>Master System / Mark III (No-Intro): 347 of 348 ok, 2026-12-20<br>Game Gear (No-Intro): 353 of 354 ok, 2026-12-20 | None needed | 3,028 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
-| [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis (No-Intro): 923 of 932 ok, 6 flagged, 2026-12-20<br>32X (No-Intro): 34 of 34 ok, 2026-12-20 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 10,434 | 11 | [core](cores/md.md), [compat](compat/md.md) |
+| [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000 (No-Intro): 73 of 73 ok, 2026-12-20<br>Master System / Mark III (No-Intro): 347 of 348 ok, 2026-12-20<br>Game Gear (No-Intro): 353 of 354 ok, 2026-12-20 | None needed | 3,032 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
+| [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis (No-Intro): 923 of 932 ok, 6 flagged, 2026-12-20<br>32X (No-Intro): 34 of 34 ok, 2026-12-20 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 10,529 | 11 | [core](cores/md.md), [compat](compat/md.md) |
 | [Virtual Boy](#virtual-boy) | done | Virtual Boy (branch nintendo-odd, not merged): 22 of 22 ok, 2026-12-20 | - | - | 0 | [compat](compat/vb.md) |
 | [Pokémon Mini](#pokémon-mini) | done | not yet swept | - | - | 0 | [compat](compat/pokemini.md) |
 | [Game & Watch](#game--watch) | partial | not yet swept | - | - | 0 | [compat](compat/gameandwatch.md) |
 | [PC Engine / TurboGrafx-16](#pc-engine--turbografx-16) | partial | PC Engine / TurboGrafx-16: 290 of 297 ok, 6 flagged, 2026-12-21<br>SuperGrafx: 5 of 5 ok, 2026-12-21 | None for HuCards | 2,463 | 4 | [core](cores/pce.md), [compat](compat/pce.md) |
 | [Commodore 64](#commodore-64) | partial | Commodore 64 (cartridges): 172 of 327 ok, 114 flagged, 2026-12-21<br>Commodore 64 (Tapes): 124 of 154 ok, 4 flagged (sample 154 of 1684 (every 11th, firmware zips left out)), 2026-12-21<br>Commodore 64 (PP, Preservation Project .nib disks): 79 of 152 ok, 56 flagged (sample 152 of 1665 (every 11th, firmware zips left out)), 2026-12-21 | Built-in, original optional | 9,725 | 10 | [core](cores/c64.md), [compat](compat/c64.md) |
 | [Commodore VIC-20](#commodore-vic-20) | partial | Commodore VIC-20: 190 of 292 ok, 84 flagged, 2026-12-21 | Built-in, original optional | 9,725 | 8 | [core](cores/vic20.md), [compat](compat/vic20.md) |
+| [MSX / MSX2](#msx--msx2) | partial | MSX: 436 of 545 ok, 109 flagged, 2026-12-22<br>MSX2: 121 of 149 ok, 28 flagged, 2026-12-22 | Built-in, original optional | 8,587 | 4 | [core](cores/msx.md), [compat](compat/msx.md) |
 | [Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx](#atari-2600--5200--7800--8-bit-computers--lynx) | in progress | Atari 2600: 470 of 482 ok, 8 flagged, 2026-12-21<br>Atari 5200: 67 of 71 ok, 3 flagged, 2026-12-22<br>Atari 7800: 55 of 59 ok, 3 flagged, 2026-12-21<br>Atari Lynx: 73 of 74 ok, 1 flagged, 2026-12-21 | None for the 2600; built-in firmware for the 5200, 7800 and the Lynx, originals optional | 6,623 | 12 | [core](cores/atari8.md), [compat](compat/atari8.md) |
-| [FM Towns](#fm-towns) | queued | - | - | - | 0 | - |
+| [FM Towns](#fm-towns) | partial | not yet swept | Original only (for now) | 7,311 | 6 | [core](cores/fmtowns.md), [compat](compat/fmtowns.md) |
 | [Atari Jaguar](#atari-jaguar) | queued | - | - | - | 0 | - |
 | [Atari ST](#atari-st) | queued | - | - | - | 0 | - |
 
@@ -267,6 +268,26 @@ Firmware: BeamRacer's own KERNAL (stubs at the documented entry points running C
 
 [how the core is built](cores/vic20.md) · [compatibility](compat/vic20.md) · [COMMODORE clean-room notes](../cleanroom/COMMODORE.md) · [COMMODORE-VIC clean-room notes](../cleanroom/COMMODORE-VIC.md) · [COMMODORE-DRIVE clean-room notes](../cleanroom/COMMODORE-DRIVE.md) · [KEYBOARD clean-room notes](../cleanroom/KEYBOARD.md) · [known issues](known-issues.md#commodore-vic-20) · [improvements](improvements.md#commodore-vic-20)
 
+### MSX / MSX2
+
+ASCII / Microsoft standard. Status: **partial** (branch `msx`). The MSX1 and MSX2 on BeamRacer's Z80: the Sega core's TMS9918A (MSX1), a new V9938 (all screen modes, sprite mode 2, the command engine in CPU time, interlace, 512-dot frames), the AY-3-8910, slots and subslots, the memory mapper, the RP5C01, MegaROM mappers with detection, Konami's SCC, the FM unit (YM2413), .cas tapes, a WD2793 disk interface, the keyboard in JIS or international layout, and BeamRacer's own BIOS / SUB-ROM / disk ROM / DOS (no BASIC). Original ROMs optional.
+
+| Variant | Status | Notes |
+|---|---|---|
+| MSX (MSX1: TMS9918A, 64 KB) | done |  |
+| MSX2 (V9938, 256 KB memory mapper, SUB-ROM, clock chip) | done | the V9938's command timing is derived from published measurements; LINE / SRCH / PSET / POINT costs are estimates (unverified) |
+| Cartridges: plain, ASCII 8 / 16 (with battery RAM), Konami, Konami SCC, R-Type | done | SCC+ and other boards are not emulated |
+| Tapes (.cas) and disks (.dsk, WD2793 interface) | partial | machine-code tapes and disk boot / .COM programs start with the built-in BIOS; BASIC programs need the original ROMs; WAV tapes not supported |
+| FM unit (MSX-MUSIC) | done |  |
+| Joysticks, MSX2 mouse, keyboard (JIS / international) | done | paddles not emulated |
+| MSX-AUDIO | not supported |  |
+| MSX2+ | queued | planned: V9958 (YJK modes, horizontal scroll), the MSX2+ SUB-ROM additions |
+| MSX turbo R | queued | planned: the R800 CPU and the PCM |
+
+Firmware: BeamRacer's own BIOS (the documented jump table with C# routines behind trap stubs, the work area, a real interrupt handler), MSX2 SUB-ROM, disk ROM and DOS (src/MsxCore/MsxBios*.cs, MsxDos.cs). No BASIC interpreter: cartridges, machine-code tapes and disk programs start; otherwise a start screen says so. The user's main ROM (32 KB), MSX2 SUB-ROM (16 KB) and disk ROM (16 KB) (Auto / Built-in / Original); their CRC is the IBiosCore identity in states and netplay. Not tested here: no original ROM was available (unverified).
+
+[how the core is built](cores/msx.md) · [compatibility](compat/msx.md) · [MSX clean-room notes](../cleanroom/MSX.md) · [KEYBOARD clean-room notes](../cleanroom/KEYBOARD.md) · [known issues](known-issues.md#msx--msx2) · [improvements](improvements.md#msx--msx2)
+
 ### Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx
 
 Atari. Status: **in progress** (branch `atari8bit`). The Atari 2600, 5200, 7800 and Lynx run in both apps as built-in platforms on a shared, cycle-by-cycle 6502-family CPU (Mos6502Core), with clean-room firmware for the 5200, 7800 and Lynx, states, rewind, run-ahead, movies, netplay and achievements. The 5200 (branch atari8bit) brought ANTIC and GTIA; the 400/800/XL/XE computers (a PIA, a clean-room OS and BASIC, the shared keyboard and the disk / cassette media) are being built on that branch.
@@ -285,11 +306,21 @@ Firmware: 5200: BeamRacer's firmware (Bios5200.cs) provides the entry points gam
 
 ### FM Towns
 
-Fujitsu. Status: **queued**. Planned: an x86 (80386-class) computer with CD-ROM, keyboard and floppy/hard disk media.
+Fujitsu. Status: **partial** (branch `fmtowns`). An 80386 + 387 interpreter (src/X86Core) and the original FM Towns board: memory map, two 8259s, two 8253s, the uPD71071 DMAC, the RTC, CRTC and two-layer / 256-colour video with sprites, YM2612 and RF5C68 sound, the MB8877A floppy controller, the CD-ROM drive as far as its protocol is known, keyboard, pads and mouse. Runs the user's original ROMs: floppies boot (MS-DOS 6.2 to its prompt); CD games stop after their IPL's first reads.
 
 | Variant | Status | Notes |
 |---|---|---|
-| FM Towns | queued |  |
+| 80386 CPU: real, protected, paging, virtual-8086; 387 FPU | done | interpreter, Intel's per-instruction clocks; no decoded-instruction cache or JIT yet |
+| FM Towns (Model 1 / 2 class) with the original ROMs | partial | boot ROM logo, floppy boot (MS-DOS 6.2 runs commands) |
+| Floppy images .d88 / .d77 / .hdm / .xdf, writes to overlay files | done |  |
+| CD-ROM (.cue / .ccd / .iso through the shared CD layer) and CD-DA | in progress | the drive's protocol is unpublished; the commands the firmware was seen to accept work, games stop after their first reads. .chd comes with the shared layer's CHD reader |
+| JIS keyboard, two Towns pads, mouse | partial | keyboard main block verified against MS-DOS; other keys unverified |
+| BeamRacer boot ROM (no original firmware) | queued | what it must provide: docs/cleanroom/FMTOWNS.md |
+| SCSI hard disk, RS-232C, printer, IC card; Marty / Car Marty / Towns II and 486 models | queued |  |
+
+Firmware: None yet: Built-in refuses to start with a message. docs/cleanroom/FMTOWNS.md lists what a replacement boot ROM must provide. The user's fmt_sys.rom, fmt_dos.rom, fmt_fnt.rom (and fmt_dic.rom) from a folder or zip (Emulation > FM Towns, Android: Menu > FM Towns); their CRC is the IBiosCore identity in states and netplay.
+
+[how the core is built](cores/fmtowns.md) · [compatibility](compat/fmtowns.md) · [FMTOWNS clean-room notes](../cleanroom/FMTOWNS.md) · [known issues](known-issues.md#fm-towns)
 
 ### Atari Jaguar
 
@@ -354,6 +385,9 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Commodore VIC-20 | Disks, GCR and the 1541 | `NesTest cbmdisktest` | all passed | tools/NesTest/CbmDiskTest.cs |
 | Commodore VIC-20 | VIC 6560 / 6561 alone | `NesTest vic6560test` | all passed | tools/NesTest/Vic6560Test.cs |
 | Commodore VIC-20 | Regression baselines | `NesTest baseline check tools/NesTest/baselines/vic20-set.json --roms <dir>` | 292 entries | tools/NesTest/baselines |
+| MSX / MSX2 | MSX machine, BIOS, PSG, mappers, V9938 ports / interrupts / commands / sprites, tape | `NesTest msxtest` | all passed | tools/NesTest/MsxTest.cs, MsxTest.Chips.cs |
+| MSX / MSX2 | Core contract: determinism, rewind, run-ahead, netplay, movies, RAM search, achievements map | `NesTest coretest` | all passed | tools/NesTest/CoreTest.Msx.cs |
+| MSX / MSX2 | Regression baselines | `NesTest baseline check tools/NesTest/baselines/msx-set.json (msx2-set.json) --roms <dir>` | 545 + 149 entries | tools/NesTest/baselines |
 | Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx | SingleStepTests 6502, Synertek / WDC / Rockwell 65C02 | `NesTest mos6502test` | all pass (2,560,000 + 2,560,000 + 2,540,000 + 2,560,000) | commit 6dd2565, docs/cleanroom/MOS6502.md |
 | Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx | Klaus Dormann 6502 functional, 65C02 extended, decimal | `NesTest mos6502test --part dormann` | pass | commit 6dd2565 |
 | Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx | Atari test programs (2600, 5200, 7800, Lynx: picture, input, sound, states, detection, hashes, rewind, run-ahead, netplay, movies) | `NesTest ataritest` | all pass | tools/NesTest/CoreTest.Atari.cs |
@@ -361,6 +395,9 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx | Speed (compat sweeps, 2 workers) | `NesTest compat <set> --jobs 2` | 2600 1.01 ms/frame, 7800 0.62 ms/frame, Lynx 0.87 ms/frame, 5200 about 1.4 ms/frame | compat sweeps on branch atari |
 | Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx | Regression baselines | `NesTest baseline check tools/NesTest/baselines/a2600-set.json (a5200-set, a7800-set, lynx-set)` | 482 + 71 + 59 + 74 entries | tools/NesTest/baselines |
 | Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx | 5200 compat sweep (60 s, scripted input) | `NesTest compat "Atari - 5200" --jobs 2` | 67 of 71 ok; Congo Bongo, Star Trek and Popeye wait on a title screen for keypad keys the script does not press, K-Razy Shoot-Out blank | docs/site/data/compat/a5200.json |
+| FM Towns | SingleStepTests 80386 (real mode, 941 files) | `NesTest x86test` | 1,758,659 / 1,758,699 | x86test run on branch fmtowns (commit 61d8af4) |
+| FM Towns | FM Towns chips, floppy and CD images, input; boot of a floppy the test writes (with the user's ROMs) | `NesTest fmtownstest --roms <folder>` | all passed | tools/NesTest/FmTownsTest.cs |
+| FM Towns | Core contract: determinism, rewind, run-ahead, netplay, movies (with FMTOWNS_ROMS) | `NesTest coretest` | all passed | tools/NesTest/CoreTest.FmTowns.cs |
 | all | System-neutral services on a test core and the real cores (rewind, run-ahead, rollback, movies, RAM search, achievements, pacing) | `NesTest coretest` | pass (per the commits that added each core) | commit messages |
 | all | Platform plugin loader and contract with the sample plugin | `NesTest plugintest` | pass | commit message of the plugin SDK |
 | all | Parser fuzzing (files and packets) | `NesTest fuzz` | no recorded totals | tools/NesTest/FuzzTest.cs |
@@ -374,25 +411,28 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/AtariCore` | 42 | 5,860 |
 | `src/BeamRacer.Sdk` | 42 | 788 |
 | `src/CommodoreCore` | 45 | 8,962 |
+| `src/FmTownsCore` | 16 | 3,410 |
 | `src/GbCore` | 34 | 4,478 |
 | `src/GbaCore` | 21 | 4,740 |
 | `src/GwCore` | 12 | 1,225 |
 | `src/M68kCore` | 7 | 1,679 |
 | `src/MdCore` | 33 | 6,914 |
 | `src/Mos6502Core` | 6 | 763 |
-| `src/NesAndroid` | 98 | 18,357 |
-| `src/NesCore` | 274 | 50,042 |
-| `src/NesEmu` | 152 | 27,943 |
+| `src/MsxCore` | 30 | 5,555 |
+| `src/NesAndroid` | 102 | 18,694 |
+| `src/NesCore` | 275 | 50,225 |
+| `src/NesEmu` | 157 | 28,411 |
 | `src/PceCore` | 16 | 2,463 |
 | `src/PmCore` | 23 | 2,495 |
 | `src/Sh2Core` | 5 | 1,246 |
 | `src/SmsCore` | 15 | 2,209 |
 | `src/SnesCore` | 26 | 5,818 |
 | `src/VbCore` | 14 | 2,200 |
-| `src/Z80Core` | 5 | 819 |
+| `src/X86Core` | 13 | 3,901 |
+| `src/Z80Core` | 5 | 823 |
 | `samples/SamplePlatform` | 5 | 584 |
-| `tools/NesTest` | 163 | 51,848 |
-| total | 1,038 | 201,433 |
+| `tools/NesTest` | 171 | 53,036 |
+| total | 1,115 | 216,479 |
 
 ## Compatibility statuses
 

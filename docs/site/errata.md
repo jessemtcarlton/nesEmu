@@ -85,3 +85,26 @@ sources in `docs/cleanroom/FMTOWNS.md`).
   read answers 22h per sector and 06h at the end (end MSF inclusive); the table of contents answers 16h / 17h pairs. In
   BeamRacer: `src/FmTownsCore/Towns.Cd.cs`. Confidence: open (the boot ROM and one game's IPL accept them; the rest of the
   protocol is unknown). Status: drafted (2026-12-22).
+
+---
+
+## MSX BIOS: the VDP routines leave interrupts enabled
+
+- **Document**: Grauw's "MSX BIOS calls" list (map.grauw.nl/resources/msxbios.php), the entries WRTVDP (0047h), RDVRM
+  (004Ah), WRTVRM (004Dh), SETRD (0050h), SETWRT (0053h), FILVRM (0056h), LDIRMV (0059h), LDIRVM (005Ch), DISSCR (0041h) and
+  ENASCR (0044h).
+- **Says**: nothing about the interrupt state after these calls (it does say that RDSLT turns interrupts off and leaves them
+  off).
+- **Shown**: a game depends on these routines ending with interrupts enabled (they write the VDP's two-byte address or
+  register sequence, which must not be split by the interrupt handler's own VDP status read, so they disable interrupts
+  around it and enable them at the end). Bosconian's INIT selects its second page with ENASLT, which leaves interrupts off,
+  sets the VDP registers with WRTVDP, puts its game loop on H.KEYI and then waits in `JP $` forever; it contains no EI on that
+  path. With interrupts left as the caller had them, the screen stays black; with the routines enabling them, the game runs.
+  King & Balloon and Mappy start the same way. Seen by running the games (BeamRacer's own BIOS, `NesTest msxshot`).
+- **Evidence**: `NesTest msxshot "Bosconian (Japan).zip" out.png --frames 1200 --press` (the stored results:
+  `tools/NesTest/baselines/msx-set.json`).
+- **Proposed correction**: add to each of these entries: "Interrupts are enabled on return."
+- **In BeamRacer**: `src/MsxCore/MsxBios.Vdp.cs` (`VdpEi`); clean-room note in `docs/cleanroom/MSX.md`.
+- **Confidence**: likely. Three games need it and none contradicts; which of the routines enable interrupts (all of them, or
+  only some) is not settled by these games (open).
+- **Status**: drafted (2026-12-22).

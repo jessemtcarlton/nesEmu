@@ -70,6 +70,8 @@ public static class Platforms
             B(ConsoleSystem.SuperGrafx, "sgx", "NEC - PC Engine SuperGrafx"),
             B(ConsoleSystem.Vic20, "vic20", "Commodore - VIC-20"),
             B(ConsoleSystem.Commodore64, "c64", "Commodore - 64", "Commodore - 64 (Tapes)", "Commodore - 64 (PP)"),
+            B(ConsoleSystem.Msx, "msx", "Microsoft - MSX"),
+            B(ConsoleSystem.Msx2, "msx2", "Microsoft - MSX2"),
             B(ConsoleSystem.FmTowns, "fmtowns", "Fujitsu - FM Towns"),
         ];
     }

@@ -247,6 +247,7 @@ public sealed partial class MainForm : Form
         emu.DropDownItems.Add(Build32XMenu()); // MainForm.Consoles.cs
         emu.DropDownItems.Add(BuildSegaCdMenu()); // MainForm.SegaCd.cs
         emu.DropDownItems.Add(BuildCommodoreMenu());
+        emu.DropDownItems.Add(BuildMsxMenu());
         emu.DropDownItems.Add(BuildTownsMenu());
         emu.DropDownItems.Add(BuildPlatformsMenu()); // plugin platforms (MainForm.Plugins.cs)
         emu.DropDownOpening += (_, _) => { vsDip.Enabled = Host.Nes.Vs != null; UpdatePauseText(); };
