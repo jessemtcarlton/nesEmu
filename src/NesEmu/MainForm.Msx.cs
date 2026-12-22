@@ -38,8 +38,11 @@ public sealed partial class MainForm
 
         var fw = Sub("&BIOS", "BeamRacer's own BIOS (no BASIC: cartridges, machine-code tapes and disk programs start), or your own original\n"
             + "MSX ROMs (main ROM 32 KB, MSX2 SUB-ROM 16 KB, disk ROM 16 KB). Changing it power-cycles a running game.");
-        foreach (var (key, text) in new[] { ("auto", "&Automatic (the originals if set, else built-in)"), ("builtin", "&Built-in (BeamRacer's own)"), ("original", "&Original ROMs only") })
+        foreach (var (key, text) in new[] { ("auto", "&Automatic (the originals if set, else built-in)"), ("builtin", "&Built-in (BeamRacer's own)"), ("original", "&Original ROMs only"),
+                                            ("library", "From &library (the ROMs found in the library folders)") })
             Choice(fw, text, () => _settings.MsxFirmware == key, () => _settings.MsxFirmware = key);
+        var fromLibrary = (ToolStripMenuItem)fw.DropDownItems[^1];
+        fw.DropDownOpening += (_, _) => MarkLibraryChoice(fromLibrary, "msx"); // MainForm.Firmware.cs
         fw.DropDownItems.Add(new ToolStripSeparator());
         fw.DropDownItems.Add(new ToolStripMenuItem("Set &main ROM (32 KB)...", null, (_, _) => PickMsxRom(0)));
         fw.DropDownItems.Add(new ToolStripMenuItem("Set MSX2 &SUB-ROM (16 KB)...", null, (_, _) => PickMsxRom(1)));
@@ -74,10 +77,16 @@ public sealed partial class MainForm
         Host.MsxModelSetting = _settings.MsxMachine switch { "msx1" => MsxModel.Msx1, "msx2" => MsxModel.Msx2, _ => null };
         Host.MsxRegionSetting = _settings.MsxRegion switch { "japan" => MsxRegion.Japan, "europe" => MsxRegion.Europe, "usa" => MsxRegion.Usa, _ => null };
         Host.MsxPalSetting = _settings.MsxVideo switch { "50" => true, "60" => false, _ => null };
-        Host.MsxFirmwareSetting = _settings.MsxFirmware switch { "builtin" => MsxFirmwareChoice.BuiltIn, "original" => MsxFirmwareChoice.Original, _ => MsxFirmwareChoice.Auto };
+        Host.MsxFirmwareSetting = _settings.MsxFirmware switch { "builtin" => MsxFirmwareChoice.BuiltIn, "original" or "library" => MsxFirmwareChoice.Original, _ => MsxFirmwareChoice.Auto };
         Host.MsxFmSetting = _settings.MsxFm;
         Host.MsxMouseSetting = _settings.MsxMouse;
-        Host.MsxRomsFor = () => MsxContent.ReadRoms(_settings.MsxMainRom, _settings.MsxSubRom, _settings.MsxDiskRom);
+        // "library": only the ROMs the library scan found; Auto: yours, else the library's (NesCore.Firmware)
+        Host.MsxRomsFor = () => _settings.MsxFirmware switch
+        {
+            "library" => MsxContent.LibraryRoms(),
+            "original" => MsxContent.ReadRoms(_settings.MsxMainRom, _settings.MsxSubRom, _settings.MsxDiskRom),
+            _ => MsxContent.ReadRoms(_settings.MsxMainRom, _settings.MsxSubRom, _settings.MsxDiskRom) ?? MsxContent.LibraryRoms(),
+        };
     }
 
     void MsxSettingChanged()

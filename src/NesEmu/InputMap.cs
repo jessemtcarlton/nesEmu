@@ -39,6 +39,10 @@ public enum Hotkey
     PokemonMiniShake,
     /// <summary>Family BASIC keyboard mode on / off (the only hotkey that works while it is on).</summary>
     ToggleFamilyKeyboard,
+    /// <summary>Close game: back to the library (or its Systems view).</summary>
+    CloseGame,
+    /// <summary>Load the running game's "on close" auto state.</summary>
+    LoadAutoState,
 }
 
 /// <summary>
@@ -423,6 +427,7 @@ public sealed class InputMap
         Hotkey.KeyboardCapture => "Computers: keyboard capture on / off (the keyboard-mode key does it too)", Hotkey.PasteText => "Computers: paste text into the machine",
         Hotkey.PokemonMiniShake => "Pokémon Mini: shake (hold)",
         Hotkey.ToggleFamilyKeyboard => "Keyboard mode on / off (Family BASIC; a computer's keyboard capture)",
+        Hotkey.CloseGame => "Close game (back to the library)", Hotkey.LoadAutoState => "Load auto state (on close)",
         _ => h.ToString(),
     };
 
@@ -498,6 +503,8 @@ public sealed class InputMap
         H(Hotkey.PasteText, K('V', Bind.ModCtrl | Bind.ModShift));
         H(Hotkey.PokemonMiniShake, K('V')); // beside the Pokémon Mini's buttons on Z / X (no other key uses V)
         H(Hotkey.ToggleFamilyKeyboard, K(0x91)); // Scroll Lock: no Family BASIC key sits there, and nothing else uses it
+        H(Hotkey.CloseGame, K('W', Bind.ModCtrl)); // Ctrl+W closes a document elsewhere too
+        H(Hotkey.LoadAutoState, K(0x76, Bind.ModShift)); // Shift+F7, beside Load state (F7)
     }
 
     /// <summary>Player defaults: player 1 = keyboard profile 1; every player takes "any unassigned controller", which hands

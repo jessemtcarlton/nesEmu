@@ -67,7 +67,9 @@ public sealed class NetplayGameOffer
         ConsoleSystem.SegaCd => 0, // a disc is never sent: each player opens their own copy (matched by CdImage.Identity)
         ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx => 4 << 20,
         ConsoleSystem.Vic20 or ConsoleSystem.Commodore64 => 16 << 20, // tapes (.tap) are the largest: a few MB
+        ConsoleSystem.Atari8Bit => 16 << 20, // disks and tapes: at most a few MB
         ConsoleSystem.Msx or ConsoleSystem.Msx2 => 4 << 20, // the largest cartridges are 2 MB, disks 720 KB
+        ConsoleSystem.FmTowns => 4 << 20, // floppy images (a 2HD disk is 1.2 MB); a CD's tracks are not sent (both sides open their own copy)
         _ when Platforms.Find(system)?.Info is { } p => Math.Min(p.MaxRomBytes, MaxContentBytes),
         _ => 0,
     };

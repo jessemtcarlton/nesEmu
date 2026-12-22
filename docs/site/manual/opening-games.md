@@ -41,12 +41,14 @@ The system is chosen from the file name, and for a zip from the names of its ent
 | Game Gear | `.gg` | a Game Gear header's region code also tells a Game Gear game from a Master System one |
 | Mega Drive / Genesis | `.md`, `.gen`, `.smd`, `.bin` | `.smd` interleaved dumps are read; a `.bin` is a Mega Drive game only if its content says so ("SEGA" at 100h) |
 | 32X | `.32x`, `.bin` | a `.bin` is a 32X game when its header names the 32X |
-| Sega CD / Mega-CD | `.cue`, `.iso` | a cue sheet with its track files (`.bin`, one for the disc or one per track) beside it, or an `.iso` of the data track; see "Discs" below |
+| Sega CD / Mega-CD | `.cue`, `.iso`, `.chd` | a cue sheet with its track files (`.bin`, one for the disc or one per track) beside it, a CHD (MAME's compressed disc format), or an `.iso` of the data track; see "Discs" below |
 | PC Engine / TurboGrafx-16 | `.pce` | a 512-byte copier header is removed and a bit-reversed TurboGrafx-16 dump is turned back automatically |
 | SuperGrafx | `.sgx` | a game from a "NEC - PC Engine SuperGrafx" folder runs on a SuperGrafx too |
 | VIC-20 | `.a0`, `.b0`, `.20`, `.40`, `.60`, `.70`, `.crt`, `.prg`, `.tap`, `.d64` | cartridge ROMs named by their address; a 16 KB `.60` / `.20` / `.40` holds two chips (the second at A000h). A `.prg`, `.crt`, `.tap` or `.d64` is a VIC-20 one by its content (VIC-20 load address or cartridge header) or a "VIC-20" in its path |
 | Commodore 64 | `.crt`, `.prg`, `.p00`, `.t64`, `.tap`, `.d64`, `.g64`, `.nib` | cartridges, programs, tape archives, tape signal recordings, disks (`.g64` / `.nib` with their copy protection kept for the true drive); a zip of a `.bin` in a folder named "Commodore - 64" is a C64 cartridge. 1571 and 1581 disks (`.d71`, `.d81`) are in the Open filter but not supported |
+| Atari 400/800/XL/XE | `.atr`, `.atx`, `.xex`, `.cas`, `.car`, `.rom`, `.bin` | disks (`.atx` track images keep their copy protection), binary load files, tapes, cartridges (`.car` with its header; a raw `.rom` / `.bin` of 8 or 16 KB, or 32-128 KB XEGS, when the Atari filter of the Open dialog is used or the file is in a folder named "Atari - 8-bit Family"). A "disk" holding a cartridge dump opens as the cartridge |
 | MSX, MSX2 | `.rom`, `.mx1`, `.mx2`, `.cas`, `.dsk` | cartridges (`.mx1` / `.mx2` name the machine; a `.rom` is an MSX2 one in a folder whose path names "MSX2"), tapes (`.cas`) and disks (`.dsk`, MSX2 unless the folder names the MSX; a zip of several disks is one set). The mapper of a large cartridge is found from the game's own bank writes |
+| FM Towns | `.cue`, `.ccd`, `.iso`, `.chd`, `.d88`, `.d77`, `.hdm`, `.xdf` | CD images (a `.cue` with `.bin` tracks, a CloneCD `.ccd` with its `.img`, an `.iso`, a `.chd`) and floppy images; the game's floppies in the same folder with the same title (a user disk) go into the floppy drives. Writes to a floppy go to an overlay file beside the saves, never into the image. A disc opens on the FM Towns by its boot sector ("IPL4"), or for a disc without one by its folder ("Fujitsu - FM Towns", or a folder with "FM Towns" in its name). On Android, open a CD from the library folder that holds its track files (one disc, no swaps). The original ROMs are needed (see [Firmware](firmware.md)) |
 | Plugin platforms | each plugin's own | added to the Open dialog's "Games" filter and as a filter of their own |
 | Any of the above | `.zip` | see below |
 
@@ -55,10 +57,14 @@ Source: `NesCore.Systems.RomFiles` and the Open dialog filter in `src/NesEmu/Mai
 ## Discs (Sega CD / Mega-CD)
 
 - Open the **`.cue`** (not its `.bin` track files): the tracks are read from the files the cue sheet names, in the same
-  folder (names are matched without regard to case). An **`.iso`** of the data track also works, without CD audio. CHD
-  images and zipped discs are not supported: convert a CHD to cue / bin first.
+  folder (names are matched without regard to case). A **`.chd`** (made by MAME's `chdman createcd`) holds the whole disc in
+  one file and plays the same as its cue / bin: the same sectors, CD audio, achievements and netplay identity (a player with
+  the CHD can join a player with the cue / bin). CHDs that need a parent CHD, CHDs older than version 5 and the `zstd`
+  codec are refused with a message (`chdman copy` makes a plain version 5 CHD). An **`.iso`** of the data track also
+  works, without CD audio. Zipped discs are not supported.
 - A disc is read from its files while it plays, never copied into memory. On Android, open discs from the library folder
-  (the file picker gives the app the cue sheet but not its track files; an `.iso` works from the picker).
+  (the file picker gives the app the cue sheet but not its track files; an `.iso` or a `.chd` works from the picker). A CHD
+  is decoded a few sectors at a time as the drive reads them; a damaged part of a CHD reads like a scratched disc.
 - A disc is a Sega CD disc when its first sector starts "SEGADISCSYSTEM". Any other disc is refused with a message; a PC
   Engine CD-ROM disc is told apart but not emulated yet.
 - **Multi-disc games:** the other discs of a set named "(Disc 1)", "(Disc 2)", ... in the same folder (desktop: also an

@@ -86,6 +86,6 @@
     }
   ],
   "triage": [
-    "All six discs reach their title or intro in Genesis Plus GX within 30 s; in BeamRacer neither the original BIOS (still on its own screen at frame 1799) nor the built-in BIOS (stops at its \"Starting\" screen) reaches the game. A bug of ours, listed as a known issue."
+    "All six discs reach their title or intro in Genesis Plus GX within 30 s with the same BIOS files (bios_CD_U/E/J.bin, staged for both sides, so BeamRacer's Auto picks the original). BeamRacer stays on the original BIOS's screen at frame 1799; run with the built-in BIOS (--ours-opt beamracer_mcd_bios=builtin) it stops at its \"Starting\" screen. Bugs of ours, already listed as the known issues \"Sega CD with an original BIOS\" and \"Sega CD: most commercial discs stop before their game\" (rerun after merging main's Sega CD boot fixes: unchanged)."
   ]
 }

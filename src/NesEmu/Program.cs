@@ -49,12 +49,12 @@ static partial class Program
         if (hdr != null) settings.HdrOutput = hdr.Equals("sdr", StringComparison.OrdinalIgnoreCase) ? Controls.HdrOutput.ForceSdr : Controls.HdrOutput.Auto;
         if (sync != null) settings.SyncMode = sync.ToLowerInvariant() switch { "timer" => 1, "vrr" => 2, "display" => 3, _ => 0 };
         EmulatorHost.InitFds();
-        NesCore.FdsBios.Choice = (NesCore.FdsBiosChoice)Math.Clamp(settings.FdsBios, 0, 2);
-        GbaCore.GbaBiosFile.Mode = (GbaCore.GbaBiosMode)Math.Clamp(settings.GbaBios, 0, 2);
-        SnesCore.SnesAddOnBios.Mode = (SnesCore.SnesAddOnBiosMode)Math.Clamp(settings.SnesAddOnBios, 0, 2);
-        PmCore.PmBios.Mode = (PmCore.PmBiosMode)Math.Clamp(settings.PmBios, 0, 2);
-        MdCore.MarsBiosFile.Mode = (MdCore.MarsBiosMode)Math.Clamp(settings.MarsBios, 0, 2);
-        MdCore.McdBiosFile.Mode = (MdCore.McdBiosMode)Math.Clamp(settings.McdBios, 0, 2);
+        NesCore.FdsBios.Choice = (NesCore.FdsBiosChoice)Math.Clamp(settings.FdsBios, 0, 3);
+        GbaCore.GbaBiosFile.Mode = (GbaCore.GbaBiosMode)Math.Clamp(settings.GbaBios, 0, 3);
+        SnesCore.SnesAddOnBios.Mode = (SnesCore.SnesAddOnBiosMode)Math.Clamp(settings.SnesAddOnBios, 0, 3);
+        PmCore.PmBios.Mode = (PmCore.PmBiosMode)Math.Clamp(settings.PmBios, 0, 3);
+        MdCore.MarsBiosFile.Mode = (MdCore.MarsBiosMode)Math.Clamp(settings.MarsBios, 0, 3);
+        MdCore.McdBiosFile.Mode = (MdCore.McdBiosMode)Math.Clamp(settings.McdBios, 0, 3);
         PluginStartup.Load(settings, selfTest != null || pacingSecs > 0, approvePlugins); // before the window: its menus and filters list the plugins' platforms
         using var host = new EmulatorHost();
         var form = new MainForm(host, settings);
@@ -940,7 +940,14 @@ static partial class Program
     static int SelfTest(MainForm form, EmulatorHost host, string rom, string outDir, string? lua = null, string? hdPack = null, string? gbRom = null)
     {
         Directory.CreateDirectory(outDir);
-        new Thread(() => { Thread.Sleep(120000); Console.Error.WriteLine("selftest: hard timeout"); Environment.Exit(3); }) { IsBackground = true }.Start();
+        new Thread(() => { Thread.Sleep(240000); Console.Error.WriteLine("selftest: hard timeout"); Environment.Exit(3); }) { IsBackground = true }.Start();
+        // no auto states in the user's save folder and no "Resume?" question, except in the Close game pass (Program.CloseGame.cs)
+        form.AppSettings.AutoStateOnClose = host.AutoStateOnClose = false;
+        form.ResumeAnswer = () => false;
+        // the user's library firmware (File > Library) must not change what the passes run on, and the selftest's library scans
+        // must not replace the user's list of it
+        NesCore.Firmware.FirmwareIndex.Current = new NesCore.Firmware.FirmwareIndex();
+        LibraryForm.FirmwareFileOverride = Path.Combine(Path.GetFullPath(outDir), "firmware.json");
         form.Show();
         host.SpeedPercent = 0;
         Pump(100);
@@ -1056,7 +1063,9 @@ static partial class Program
         if (PluginSelfTest(form, host, outDir, Shot) is int pluginFail and > 0) return pluginFail; // Program.Plugins.cs
         if (AtariSelfTest(form, host, outDir, Shot) is int atariFail and > 0) return atariFail; // Program.Atari.cs
         if (MsxSelfTest(form, host, outDir, Shot) is int msxFail and > 0) return msxFail; // Program.Msx.cs
+        if (FmTownsSelfTest(form, host, outDir, Shot) is int townsFail and > 0) return townsFail; // Program.FmTowns.cs
         if (SensorSelfTest(form, host, outDir) is int sensorFail and > 0) return sensorFail; // Program.GameBoySensors.cs
+        if (CloseGameSelfTest(form, host, rom, outDir, Shot) is int closeFail and > 0) return closeFail; // Program.CloseGame.cs
         Console.WriteLine($"selftest ok: frames={host.FramesRun} out={outDir}");
         form.Close();
         return 0;

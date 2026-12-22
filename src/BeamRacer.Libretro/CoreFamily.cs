@@ -38,7 +38,7 @@ public sealed record CoreFamily(string Id, string Name, IReadOnlyList<string> Ex
             new("beamracer_sms_region", "Video standard", ["auto", "ntsc", "pal"]),
             new("beamracer_sms_fm", "FM sound unit", ["on", "off"]),
         ], []),
-        new("md", "BeamRacer Mega Drive", ["md", "gen", "smd", "bin", "32x", "cue", "iso"], [ConsoleSystem.MegaDrive, ConsoleSystem.Sega32X, ConsoleSystem.SegaCd],
+        new("md", "BeamRacer Mega Drive", ["md", "gen", "smd", "bin", "32x", "cue", "ccd", "iso", "chd"], [ConsoleSystem.MegaDrive, ConsoleSystem.Sega32X, ConsoleSystem.SegaCd],
         [
             new("beamracer_md_region", "Region", ["auto", "usa", "japan", "europe"]),
             new("beamracer_md_six_button", "Six-button pads", ["on", "off"]),

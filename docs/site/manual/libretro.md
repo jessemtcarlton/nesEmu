@@ -18,7 +18,7 @@ These cores are experimental. They are not published as downloads yet: build the
 | `beamracer_snes_libretro.dll` | Super NES | sfc, smc, swc, fig | - |
 | `beamracer_gba_libretro.dll` | Game Boy Advance | gba, agb | `gba_bios.bin` |
 | `beamracer_sms_libretro.dll` | SG-1000, Master System, Game Gear | sms, gg, sg, sc, mk3 | - |
-| `beamracer_md_libretro.dll` | Mega Drive / Genesis, 32X, Sega CD / Mega-CD | md, gen, smd, bin, 32x, cue, iso | `bios_CD_U.bin`, `bios_CD_E.bin`, `bios_CD_J.bin` (Sega CD) |
+| `beamracer_md_libretro.dll` | Mega Drive / Genesis, 32X, Sega CD / Mega-CD | md, gen, smd, bin, 32x, cue, ccd, iso, chd | `bios_CD_U.bin`, `bios_CD_E.bin`, `bios_CD_J.bin` (Sega CD) |
 | `beamracer_pce_libretro.dll` | PC Engine / TurboGrafx-16, SuperGrafx (HuCards) | pce, sgx | - |
 | `beamracer_vb_libretro.dll` | Virtual Boy | vb, vboy | - |
 | `beamracer_pm_libretro.dll` | Pokémon Mini | min | `bios.min` |
@@ -93,10 +93,11 @@ start without it.
 ## Limitations
 
 - Cheat codes typed into the frontend (`retro_cheat_set`) are ignored; memory cheats work.
-- No light guns, paddles, mice or tilt through libretro yet; no Super Game Boy, Sufami Turbo, Satellaview or CD systems.
+- No light guns, paddles, mice or tilt through libretro yet; no Super Game Boy, Sufami Turbo or Satellaview; of the CD systems only the Sega CD (no PC Engine CD or FM Towns core
+  is exported yet, nor the Atari 8-bit computers).
 - The Game Boy's real-time clock is not exposed as `RETRO_MEMORY_RTC`.
 - Options apply when a game is loaded, not while it runs.
 - Commodore and MSX disks and tapes run from the file given; a second disk of a set (disk control) is not offered.
-- Sega CD discs are opened from their file (a .cue with its track files, or an .iso): the core asks the frontend for the path
-  (`cue\|iso` need the full path). CHD images are not read; convert them to .cue / .bin first (for example with MAME's chdman).
+- Sega CD discs are opened from their file (a .cue or .ccd with its track files, an .iso or a .chd): the core asks the frontend
+  for the path (`cue\|ccd\|iso\|chd` need the full path). A CHD that needs a parent CHD is not read.
 - The Sega CD core in a libretro frontend has no RAM cartridge option yet.

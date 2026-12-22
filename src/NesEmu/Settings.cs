@@ -79,6 +79,12 @@ public sealed class Settings
     public InputMapSettings? InputMap { get; set; }
     /// <summary>Rewind (hold the rewind hotkey, Backspace by default) enabled.</summary>
     public bool RewindEnabled { get; set; } = true;
+    /// <summary>Write an auto state ("Auto (on close)") when a game is closed, replaced or BeamRacer quits (NesCore.AutoStates).</summary>
+    public bool AutoStateOnClose { get; set; } = true;
+    /// <summary>Opening a game with an "on close" auto state: "ask", "always" (load it) or "never".</summary>
+    public string AutoResume { get; set; } = "ask";
+    /// <summary>Minutes between periodic autosaves (rotating, three per game); 0 = off.</summary>
+    public int AutoSaveMinutes { get; set; } = NesCore.AutoStates.DefaultIntervalMinutes;
     /// <summary>Draw more than 8 sprites per scanline (reduces flicker; flags/timing unchanged).</summary>
     public bool RemoveSpriteLimit { get; set; }
     /// <summary>Use Mesen-format HD packs (HdPacks/&lt;rom name&gt;/hires.txt or .zip next to the exe, in the settings folder or next to the ROM).</summary>
@@ -183,6 +189,18 @@ public sealed class Settings
     public string Vic20Memory { get; set; } = "auto";
     public int CbmBorder { get; set; }
     public bool C64SwapJoysticks { get; set; }
+    /// <summary>Atari 400/800/XL/XE (Emulation &gt; Atari computers): the model (800 / xl / xe), video standard (auto / ntsc /
+    /// pal), the OS (auto: the originals when set; builtin) and the user's ROMs (a zip, folder or file: the OS and BASIC).</summary>
+    public string A8Model { get; set; } = "xl";
+    public string A8Video { get; set; } = "auto";
+    public string A8Firmware { get; set; } = "auto";
+    public string A8Roms { get; set; } = "";
+
+    /// <summary>FM Towns (Emulation &gt; FM Towns): firmware (auto / builtin / original), the user's ROM set (a folder or zip with
+    /// fmt_sys.rom, fmt_dos.rom, fmt_fnt.rom and optionally fmt_dic.rom) and the mouse in the second pad port.</summary>
+    public string TownsFirmware { get; set; } = "auto";
+    public string TownsRoms { get; set; } = "";
+    public bool TownsMouse { get; set; }
     /// <summary>Six-button pads on the Mega Drive (else three-button pads, for the few games that misread a six-button pad).</summary>
     public bool MdSixButton { get; set; } = true;
     /// <summary>The Mega Drive Model 1's output low-pass filter (a softer, console-like sound).</summary>

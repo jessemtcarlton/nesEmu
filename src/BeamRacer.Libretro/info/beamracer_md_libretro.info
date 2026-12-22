@@ -1,7 +1,7 @@
 # BeamRacer Mega Drive core (MIT). Built from src/BeamRacer.Libretro with -p:LrFamily=md; see docs/site/manual/libretro.md
 display_name = "Sega - Mega Drive - Genesis / 32X / Sega CD (BeamRacer)"
 authors = "BeamRacer contributors"
-supported_extensions = "md|gen|smd|bin|32x|cue|iso"
+supported_extensions = "md|gen|smd|bin|32x|cue|ccd|iso|chd"
 corename = "BeamRacer Mega Drive"
 categories = "Emulator"
 license = "MIT"

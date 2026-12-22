@@ -22,7 +22,8 @@ pictures and sound per frame. This page records which reference cores were used,
 Windows x64 nightly builds from the libretro buildbot, `https://buildbot.libretro.com/nightly/windows/x86_64/latest/`, and the
 core information files from `https://buildbot.libretro.com/assets/frontend/info.zip` (name, version, licence below are from
 those `.info` files and the buildbot listing; downloaded 2026-12-22). Sega CD games: CHD images from the user's collection,
-converted to .cue / .bin with MAME's chdman into the temporary folder (CHD is not read by BeamRacer).
+converted to .cue / .bin with MAME's chdman into the temporary folder (BeamRacer reads CHD since this pass; the
+converted copies were used on both sides).
 
 | System(s) | Core | DLL | Version (.info; what the core reported, where different) | Build date (buildbot) | Licence (.info) | Firmware used |
 |---|---|---|---|---|---|---|
@@ -48,7 +49,8 @@ converted to .cue / .bin with MAME's chdman into the temporary folder (CHD is no
 | MSX, MSX2 | blueMSX | `bluemsx_libretro.dll` | SVN (reports "blueMSX git 75de53a") | 2026-12-21 | GPLv2 | its system files (`Machines`, `Databases`) from the buildbot's `assets/system/blueMSX.zip`, copied whole into the temporary system folder |
 
 Not compared: Game & Watch (the libretro `gw` core runs its own simulator format, not ROM dumps of the SM5xx programs BeamRacer
-loads), PC Engine CD (no BeamRacer libretro export for it yet), the Atari 8-bit computers (not a BeamRacer core yet).
+loads), PC Engine CD (no BeamRacer libretro export for it yet), the Atari 8-bit computers and the FM Towns (BeamRacer
+cores merged after this pass; not exported as libretro cores or compared yet).
 
 ## What "the same input" means
 

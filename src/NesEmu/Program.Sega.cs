@@ -23,7 +23,7 @@ static partial class Program
         {
             if (!OpenAndRun(form, host, rom, 240)) { Check(false, "open " + rom); return 51; }
             Check(host.SmsActive && host.RunningSystem == ConsoleSystem.MasterSystem, "the game runs on the Master System (" + host.RunningSystem + ")");
-            Check(form.NesOnlyItemsAvailable == 0, $"NES-only menus hidden ({form.NesOnlyItemsAvailable} still shown)");
+            Check(SystemMenusScoped(form, host, out var scopeWhy), scopeWhy); // Program.CloseGame.cs: no other system's menus
             Check(Math.Abs(host.Sms.FrameRate - 59.9227) < 0.001, $"frame rate {host.Sms.FrameRate:0.0000}");
             var px = form.GameView.CaptureRaw(out int w, out int h);
             PngWriter.Save(Path.Combine(outDir, "sms-raw.png"), px, w, h);

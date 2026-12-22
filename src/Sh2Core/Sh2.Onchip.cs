@@ -227,7 +227,12 @@ public sealed partial class Sh2
             case 0xE0: return _icr;
             case 0xE2: return _ipra;
             case 0xE4: return _vcrwdt;
-            default: return (ushort)(OnchipRead8(a) << 8 | OnchipRead8(a + 1));
+            // OnchipRead8 sends 0x60-0x6F and 0xE0-0xE5 here as words, so the unlisted ones (0x6A-0x6F) read the plain
+            // register file rather than going back to OnchipRead8, which would call this again without end.
+            default:
+                return o is >= 0x60 and < 0x70 || o is >= 0xE0 and < 0xE6
+                    ? (ushort)(_io[o] << 8 | _io[o + 1])
+                    : (ushort)(OnchipRead8(a) << 8 | OnchipRead8(a + 1));
         }
     }
 

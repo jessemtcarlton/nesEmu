@@ -53,6 +53,7 @@ static partial class CoreTest
         MsxCores(); // CoreTest.Msx.cs
         MarsCore(); // CoreTest.Mars.cs
         PcEngineCore(); // CoreTest.Pce.cs
+        TownsCore(); // CoreTest.FmTowns.cs (with FMTOWNS_ROMS)
         BiosSuite("all");
         StereoChecks();
         Console.WriteLine(_fail == 0 ? "coretest: all passed" : $"coretest: {_fail} FAILED");

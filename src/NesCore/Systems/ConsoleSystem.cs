@@ -29,7 +29,9 @@ public enum ConsoleSystem : byte
     Vic20 = 13,
     /// <summary>Commodore 64.</summary>
     Commodore64 = 14,
-    // 15-19 are left to the branches adding the Atari and other consoles
+    /// <summary>Atari 400 / 800 / XL / XE computers (the 5200's chips with a keyboard, disks and tapes).</summary>
+    Atari8Bit = 15,
+    // 16-19 are left to the branches adding other consoles
     /// <summary>PC Engine / TurboGrafx-16 (HuCards).</summary>
     PcEngine = 20,
     /// <summary>SuperGrafx (its own HuCards; the PC Engine core with the second VDC).</summary>
@@ -38,7 +40,9 @@ public enum ConsoleSystem : byte
     PcEngineCd = 22,
     /// <summary>The Sega CD / Mega-CD on a Mega Drive / Genesis (a disc; the Mega Drive core with the sub CPU and the CD hardware).</summary>
     SegaCd = 23,
-    // 24-39 are left to the branches adding other systems
+    /// <summary>Fujitsu FM Towns (25: 24 was taken by work on another branch).</summary>
+    FmTowns = 25,
+    // 26-39 are left to the branches adding other systems
     /// <summary>MSX (MSX1) home computers.</summary>
     Msx = 40,
     /// <summary>MSX2 home computers (the MSX core with the V9938, the SUB-ROM, the memory mapper and the clock).</summary>

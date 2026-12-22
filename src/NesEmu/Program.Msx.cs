@@ -28,6 +28,7 @@ static partial class Program
                 var m = host.Msx;
                 Check(m != null && m.Model == model, $"{name}: the cartridge runs on the {model}");
                 if (m == null) continue;
+                Check(SystemMenusScoped(form, host, out var scopeWhy), name + ": " + scopeWhy); // no other system's menus (Program.CloseGame.cs)
                 Check(MsxRow(m, 0).Trim() == "HELLO MSX", $"{name}: the program printed HELLO MSX (\"{MsxRow(m, 0)}\")");
                 var px = form.GameView.CaptureRaw(out int pw, out int ph);
                 PngWriter.Save(Path.Combine(outDir, name + "-raw.png"), px, pw, ph);

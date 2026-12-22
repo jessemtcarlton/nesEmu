@@ -190,6 +190,27 @@ static class SegaCdTest
             string want = Convert.ToHexStringLower(System.Security.Cryptography.MD5.HashData(SegaCdTestDisc.UserData().AsSpan(0, 512)));
             Check(ra == want, $"RetroAchievements hash: MD5 of the boot sector's first 512 bytes ({ra})");
 
+            // the same disc as a CHD (written as chdman's createcd lays it out): the same identity, so netplay pairs a CHD with a
+            // cue sheet, the same RetroAchievements hash, and the test program runs from it
+            var (chdFrames, chdLines) = ChdWriter.FromDisc(disc);
+            string chdPath = Path.Combine(dir, "BRTEST.chd");
+            File.WriteAllBytes(chdPath, ChdWriter.Write(chdFrames, chdLines, _ => ChdWriter.Store.Auto));
+            using (var chdDisc = CdImage.Open(chdPath))
+            {
+                Check(chdDisc.Id == disc.Id && chdDisc.Identity().AsSpan().SequenceEqual(id), $"CHD: the same identity as the cue sheet ({chdDisc.Id:X8})");
+                Check(NesCore.Achievements.AchievementSession.GameHash(chdDisc.Identity(), ConsoleSystem.SegaCd) == ra, "CHD: the same RetroAchievements hash");
+                Check(RomFiles.Detect(chdPath) == ConsoleSystem.SegaCd, "CHD: detected as a Sega CD disc");
+            }
+            var chdMatch = NesCore.NetplayContent.NetplayGameMatcher.Find(hostGame.Offer, [Cand(Path.Combine(dir, "BRTEST.iso")), Cand(chdPath)]);
+            Check(chdMatch?.Candidate.Key == chdPath, $"netplay: a joiner holding the CHD matches the host's cue sheet ({chdMatch?.Candidate.Key})");
+            var chdMd = new Md { DiscardOutput = true, SampleRate = 48000, McdBiosOverride = McdBios.BuiltIn };
+            chdMd.LoadDisc(CdImage.Open(chdPath), chdPath);
+            int chdFramesRun = 0;
+            while (chdFramesRun < 900 && chdMd.Mcd!.Read16(0xFF8020) != 0x600D) { chdMd.RunFrame(); chdFramesRun++; }
+            Check(chdMd.Mcd!.Read16(0xFF8020) == 0x600D && chdMd.ContentCrc == ((IConsoleCore)md).ContentCrc,
+                $"CHD: the test program runs from the CHD (step {chdMd.Mcd!.Read16(0xFF8020):X4} after {chdFramesRun} frames)");
+            chdMd.CloseDiscs();
+
             failed += IsoBoot(dir, verbose);
             failed += Units(verbose);
         }

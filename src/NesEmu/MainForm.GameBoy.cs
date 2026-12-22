@@ -2,24 +2,12 @@ using GbCore;
 
 namespace NesEmu;
 
-// Game Boy / Game Boy Color in the main window: the model and boot ROM settings (Emulation > Game Boy), and the NES-only menus
-// and windows that are hidden while a Game Boy game runs.
+// Game Boy / Game Boy Color in the main window: the model and boot ROM settings (Emulation > Game Boy), and what changes in the
+// window when the running system changes (UpdateSystemUi).
 public sealed partial class MainForm
 {
-    /// <summary>Menu items that only mean something for NES games (hidden and disabled while another console runs).</summary>
-    readonly List<ToolStripItem> _nesOnlyItems = new();
     /// <summary>Picture size the window was last sized for (the NES's until a Game Boy game runs).</summary>
     (int, int, NesCore.Systems.ConsoleSystem) _sizedFor = (NesCore.Ppu.Width, NesCore.Ppu.Height, NesCore.Systems.ConsoleSystem.Nes);
-
-    /// <summary>NES-only menu items currently offered (selftest: none while a Game Boy game runs).</summary>
-    internal int NesOnlyItemsAvailable => _nesOnlyItems.Count(i => i.Available);
-
-    /// <summary>Marks a menu item NES-only (see <see cref="UpdateSystemUi"/>) and returns it.</summary>
-    T NesOnly<T>(T item) where T : ToolStripItem
-    {
-        _nesOnlyItems.Add(item);
-        return item;
-    }
 
     /// <summary>Emulation &gt; Game Boy: which model runs Game Boy games, and the optional boot ROMs. A change re-inserts a running
     /// Game Boy game (power cycle on the new console).</summary>
@@ -120,7 +108,7 @@ public sealed partial class MainForm
     void UpdateSystemUi()
     {
         bool nes = Host.NesActive;
-        foreach (var it in _nesOnlyItems) { it.Visible = nes; it.Enabled = nes; }
+        ApplySystemScope(); // MainForm.SystemMenus.cs: only the running system's menus while a game is loaded
         if (!nes)
         {
             foreach (var v in OpenViewers.Where(v => v != _ramSearch).ToList()) v.Close(); // PPU, APU, memory viewers and the debugger read the NES

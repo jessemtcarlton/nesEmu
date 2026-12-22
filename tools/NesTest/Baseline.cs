@@ -88,10 +88,12 @@ static class Baseline
             if (sys == ConsoleSystem.VirtualBoy) return HashVb(path, frames);
             if (sys == ConsoleSystem.PokemonMini) return HashPm(path, frames);
             if (sys == ConsoleSystem.SuperNes) return HashSnes(path, frames);
+            if (sys == ConsoleSystem.SegaCd) return HashSegaCd(path, frames);
             if (RomFiles.IsMegaDriveFamily(sys)) return HashMd(path, frames);
             if (RomFiles.IsPcEngineFamily(sys)) return HashPce(path, frames);
             if (RomFiles.IsCommodore(sys)) return HashCbm(path, frames);
             if (RomFiles.IsMsx(sys)) return HashMsx(path, frames);
+            if (sys == ConsoleSystem.Atari8Bit) return HashA8(path, frames);
             if (Platforms.Find(sys) is { Platform: not null } plugin) return HashPlugin(path, plugin, frames);
             int n = frames.Max();
             var input = new byte[n + 2];
@@ -234,6 +236,27 @@ static class Baseline
     static RomRun HashMd(string path, int[] frames)
     {
         var md = MdTest.Boot(path);
+        return HashMdRun(md, frames);
+    }
+
+    /// <summary>Sega CD disc (.cue, .iso, .chd) with the built-in BIOS (so the baseline needs no user file), hashed as a Mega
+    /// Drive game (the main 68000's RAM and the picture); system "SCD".</summary>
+    static RomRun HashSegaCd(string path, int[] frames)
+    {
+        var md = new MdCore.Md { DiscardOutput = true, SampleRate = 48000, McdBiosOverride = MdCore.McdBios.BuiltIn };
+        var disc = NesCore.Media.CdImage.Open(path);
+        try { md.LoadDisc(disc, path); }
+        catch { disc.Dispose(); throw; }
+        try
+        {
+            var r = HashMdRun(md, frames);
+            return r with { System = "SCD" };
+        }
+        finally { md.CloseDiscs(); }
+    }
+
+    static RomRun HashMdRun(MdCore.Md md, int[] frames)
+    {
         var ram = md.Memory.First(m => m.Name == "ram");
         var h = new Dictionary<int, string>();
         int n = frames.Max();
@@ -384,6 +407,32 @@ static class Baseline
             h[f] = $"{r:x8}:{scr:x8}";
         }
         return new(m.Model == MsxCore.MsxModel.Msx2 ? "MSX2" : "MSX", -1, m.ContentCrc, h, null);
+    }
+
+    /// <summary>Atari 400/800/XL/XE on the 800XL with BeamRacer's OS (CompatTest.BootA8), <see cref="DiffTest.DefaultInput"/> on
+    /// both joysticks; hashes of the 64 KB RAM and the ARGB picture after frame k.</summary>
+    static RomRun HashA8(string path, int[] frames)
+    {
+        var m = CompatTest.BootA8(path);
+        var h = new Dictionary<int, string>();
+        int n = frames.Max();
+        var buf = new float[16384];
+        for (int f = 1; f <= n; f++)
+        {
+            var input = new InputFrame();
+            byte b = DiffTest.DefaultInput(f - 1);
+            input[0] = b; input[1] = b;
+            m.ApplyInput(input);
+            ((IConsoleCore)m).RunFrame();
+            while (m.ReadSamples(buf) > 0) { }
+            if (!frames.Contains(f)) continue;
+            uint r = DiffTest.FnvBasis;
+            foreach (byte x in m.Ram) r = (r ^ x) * DiffTest.FnvPrime;
+            uint scr = DiffTest.FnvBasis;
+            for (int i = 0; i < m.FrameWidth * m.FrameHeight; i++) scr = (scr ^ m.FrameBuffer[i]) * DiffTest.FnvPrime;
+            h[f] = $"{r:x8}:{scr:x8}";
+        }
+        return new("A8", -1, m.ContentCrc, h, null);
     }
 
     static int Record(string file, string? list, string? set, int[] frames, Roots roots, int jobs)

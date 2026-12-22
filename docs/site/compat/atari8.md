@@ -801,6 +801,35 @@ Swept 2026-12-21 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Xybots (USA, Europe) | ok | ok |  |
 | Zarlor Mercenary (World) | ok | ok |  |
 
+## Atari 400/800/XL/XE
+
+Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+
+| Status | Titles | Share |
+|---|---|---|
+| ok | 3 | 60.0% |
+| flagged | 0 | 0.0% |
+| fails | 2 | 40.0% |
+| unsupported | 0 | 0.0% |
+| total | 5 | |
+
+### Not ok
+
+| Title | Status | Check | Notes |
+|---|---|---|---|
+| A.E. (USA) (Side A) | fails | jam | CPU jammed at frame 87 PC=$0707; known issue: 400/800/XL/XE: no BASIC, copy-protected A.E. |
+| Air Rescue I (USA) | fails | jam | CPU jammed at frame 1093 PC=$0056; known issue: 400/800/XL/XE: no BASIC, copy-protected A.E. |
+
+### All titles (5)
+
+| Title | Status | Check | Notes |
+|---|---|---|---|
+| 3-D Tic-Tac-Toe (USA) | ok | ok |  |
+| A.E. (USA) (Side A) | fails | jam | CPU jammed at frame 87 PC=$0707; known issue: 400/800/XL/XE: no BASIC, copy-protected A.E. |
+| Acey-Deucey (USA) | ok | ok |  |
+| Air Rescue I (USA) | fails | jam | CPU jammed at frame 1093 PC=$0056; known issue: 400/800/XL/XE: no BASIC, copy-protected A.E. |
+| Centipede (Europe) | ok | ok |  |
+
 ## Compared with reference libretro cores
 
 A sample of each set ran from power-on in BeamRacer and in a public libretro core, run as a black box, with the same scripted input (`NesTest lrcompare`; the cores, versions and rules are in [the reference-core list](../../cleanroom/LIBRETRO-REFERENCE.md)). Columns: picture likeness (mean SSIM of the luma at 160x120, 1 = the same), system-RAM likeness (share of identical blocks of 1/2048 of the RAM, at least 16 bytes, frame by frame) and sound likeness (spectral correlation per second), each at the best frame offset within ±10 frames (the picture also at the best shift within ±12 pixels of 160x120, as cores show different overscan and borders). **match**: picture >= 0.97, sound >= 0.85, RAM >= 0.95; **close**: picture >= 0.85; **diverges**: less. A difference is not a verdict: the verdict column says, after a look, whose behaviour it is (ours: a bug of ours; theirs: the reference core's; boot: power-on or boot timing only; unknown).

@@ -10,12 +10,12 @@ public partial class MainActivity
     const int RequestSufamiBios = 86, RequestBsxBios = 87, RequestSlotB = 88;
     const string PrefAddOnBios = "snes_addon_bios";
 
-    void LoadAddOnPrefs() => SnesAddOnBios.Mode = (SnesAddOnBiosMode)Math.Clamp(Store.GetInt(PrefAddOnBios, 0), 0, 2);
+    void LoadAddOnPrefs() => SnesAddOnBios.Mode = (SnesAddOnBiosMode)Math.Clamp(Store.GetInt(PrefAddOnBios, 0), 0, 3);
 
     /// <summary>The rows under "Super NES" in the console settings.</summary>
     void BuildAddOnRows()
     {
-        Choice("Sufami Turbo / Satellaview BIOS", new[] { "Auto", "Built-in", "Original" }, () => (int)SnesAddOnBios.Mode, SetAddOnBiosMode,
+        Choice("Sufami Turbo / Satellaview BIOS", new[] { "Auto", "Built-in", "Original", "Library" }, () => (int)SnesAddOnBios.Mode, i => { if (LibraryFirmwareOk(i == 3, "snes-addon")) SetAddOnBiosMode(i); },
             () => !_host.NetplayActive);
         var st = PanelButton("Import Sufami Turbo BIOS…", Leave(() => Pick(RequestSufamiBios)));
         var bs = PanelButton("Import BS-X BIOS…", Leave(() => Pick(RequestBsxBios)));

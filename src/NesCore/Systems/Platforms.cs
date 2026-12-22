@@ -70,8 +70,10 @@ public static class Platforms
             B(ConsoleSystem.SuperGrafx, "sgx", "NEC - PC Engine SuperGrafx"),
             B(ConsoleSystem.Vic20, "vic20", "Commodore - VIC-20"),
             B(ConsoleSystem.Commodore64, "c64", "Commodore - 64", "Commodore - 64 (Tapes)", "Commodore - 64 (PP)"),
+            B(ConsoleSystem.Atari8Bit, "atari8bit", "Atari - 8-bit Family"),
             B(ConsoleSystem.Msx, "msx", "Microsoft - MSX"),
             B(ConsoleSystem.Msx2, "msx2", "Microsoft - MSX2"),
+            B(ConsoleSystem.FmTowns, "fmtowns", "Fujitsu - FM Towns"),
         ];
     }
 
@@ -344,8 +346,8 @@ public static class Platforms
         var items = new List<SettingDef>
         {
             SettingDef.Choice(PluginSettings.BiosMode, "BIOS", b.HasBuiltIn ? "auto" : "original",
-                b.HasBuiltIn ? [new("auto", "Auto (yours when found, else the built-in one)"), new("builtin", "Built-in"), new("original", "Original only")]
-                             : [new("original", "Original (" + b.FileName + ")")]) with
+                b.HasBuiltIn ? [new("auto", "Auto (yours when found, else the library's, else the built-in one)"), new("builtin", "Built-in"), new("original", "Original only"), new("library", "From library")]
+                             : [new("original", "Original (" + b.FileName + ")"), new("library", "From library")]) with
             { Group = "BIOS", Help = $"{b.Description}: the file {b.FileName}, chosen below, next to the game or in the BIOS folder." },
             SettingDef.File(PluginSettings.BiosFile, b.Description + " file", "BIOS files|*.bin;*.rom;" + "*" + Path.GetExtension(b.FileName) + "|All files|*.*") with { Group = "BIOS" },
         };

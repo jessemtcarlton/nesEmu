@@ -9,6 +9,8 @@ public enum GbaBiosMode
     BuiltIn,
     /// <summary>Only the user's copy; loading fails without one.</summary>
     Original,
+    /// <summary>Only the copy found in the library folders (NesCore.Firmware.FirmwareIndex); loading fails without one.</summary>
+    Library,
 }
 
 /// <summary>Thrown when <see cref="GbaBiosMode.Original"/> is chosen and no BIOS file is found. The BIOS is never bundled.</summary>
@@ -32,9 +34,15 @@ public static class GbaBiosFile
     /// <summary>The data if it is a BIOS image (16 KiB), else null.</summary>
     public static byte[]? Check(byte[] data) => data.Length == GbaBios.Size ? data : null;
 
-    /// <summary>Finds a BIOS: <see cref="Override"/>, env GBA_BIOS, then <see cref="SearchDirs"/>, the exe dir and the ROM's
+    /// <summary>The user's BIOS: a file (<see cref="FindFile"/>), else the library's copy. Null if none.</summary>
+    public static byte[]? Find(string? romPath) => FindFile(romPath) ?? FindLibrary();
+
+    /// <summary>The original found in the library folders (NesCore.Firmware.FirmwareIndex), or null.</summary>
+    public static byte[]? FindLibrary() => NesCore.Firmware.FirmwareIndex.Current.ReadPick("gba", "bios") is { } b ? Check(b) : null;
+
+    /// <summary>Finds a BIOS file: <see cref="Override"/>, env GBA_BIOS, then <see cref="SearchDirs"/>, the exe dir and the ROM's
     /// dir. Null if none.</summary>
-    public static byte[]? Find(string? romPath)
+    public static byte[]? FindFile(string? romPath)
     {
         if (Override != null) return Override;
         var env = Environment.GetEnvironmentVariable("GBA_BIOS");
@@ -63,7 +71,8 @@ public static class GbaBiosFile
     public static byte[]? ForGame(string? romPath) => Mode switch
     {
         GbaBiosMode.BuiltIn => null,
-        GbaBiosMode.Original => Find(romPath) ?? throw new GbaBiosMissingException("No Game Boy Advance BIOS (gba_bios.bin) was found"),
+        GbaBiosMode.Original => FindFile(romPath) ?? throw new GbaBiosMissingException("No Game Boy Advance BIOS (gba_bios.bin) was found"),
+        GbaBiosMode.Library => FindLibrary() ?? throw new GbaBiosMissingException("No Game Boy Advance BIOS was found in the library folders"),
         _ => Find(romPath),
     };
 }

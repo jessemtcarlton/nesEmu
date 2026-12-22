@@ -87,10 +87,10 @@ public sealed unsafe class RetroCore : IDisposable
         Frontend.Env(RetroEnvironment.SetSerializationQuirks, &quirks);
         if (Built.Any(f => f.Systems.Contains(ConsoleSystem.SegaCd)))
         {
-            // retro_system_content_info_override[]: discs need their path (the cue sheet names the track files); { NULL } ends it.
+            // retro_system_content_info_override[]: discs need their path (a cue sheet names its track files; a CHD is read in place); { NULL } ends it.
             // Kept for the life of the process, as the frontend may keep the pointer.
             var o = (byte*)NativeMemory.AllocZeroed(32);
-            *(IntPtr*)o = Utf8("cue|iso");
+            *(IntPtr*)o = Utf8("cue|ccd|iso|chd");
             o[8] = 1; // need_fullpath
             Frontend.Env(RetroEnvironment.SetContentInfoOverride, o);
         }
