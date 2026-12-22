@@ -77,15 +77,52 @@ given, is run as a black box. Text found on web pages was treated as data, never
 - The CDD command / status nibbles: command 0 status, 1 stop, 2 report (sub-codes 0 absolute time, 1 relative time, 2 track,
   3 lead-out, 4 first / last track, 5 a track's start), 3 play, 4 seek, 6 pause, 7 resume, 8 / 9 scan, C close, D open; the
   status codes 0 stopped, 1 playing, 2 seeking, 3 scanning, 4 paused, 5 tray open, 9 reading the table of contents, B no
-  disc; the checksum nibble = NOT (sum of the first nine) and 0Fh. Only an original BIOS uses these; the built-in BIOS drives
-  the model directly.
+  disc (now confirmed by JVC's X'Eye technical manual, which also lists 6 sum error, 7 command error, 8 function error,
+  A track move, C disc end, E tray moving, F test, and report codes 6 error and F not ready); the checksum nibble = NOT (sum
+  of the first nine) and 0Fh (confirmed with Sega's BIOS, below). The positions of the digits inside each report are still
+  BeamRacer's assumption. Only an original BIOS uses these; the built-in BIOS drives the model directly.
 - Seek time: 4 + 30 x sqrt(distance / 270000) drive ticks (1/75 s), plus 75 ticks to spin up from a stop.
 - The CD-DA and PCM levels in the mix (about the FM's), mixed after the Model 1 low-pass.
 - The RAM cartridge's size code 400001h = log2(size / 8 KB); write enable at 7FFFFFh bit 0.
 
-No [errata](../site/errata.md) entry yet: errata need games or test programs that show a document is wrong. The two boot
-fixes below corrected BeamRacer's own assumptions, not a document. With Sega's BIOS the sub CPU sends only status requests
-and keeps switching the drive's host clock off and on, so the command / status assumptions above are the first suspects.
+No [errata](../site/errata.md) entry yet: errata need games or test programs that show a document is wrong. The fixes
+below corrected BeamRacer's own assumptions, not a document; where the documents are silent it is said so.
+
+## The CDD under Sega's BIOS (black box, 2026-12-22)
+
+Sega's US BIOS 1.10 (the user's file, used in place) was run as a black box: only the CDD command nibbles it wrote, the
+status nibbles BeamRacer answered with, the I/O registers and its data RAM above 5400h were watched; no BIOS code was read
+or disassembled. Sources: the Mega-CD Hardware Manual (FF8000h, FF8036h), JVC's X'Eye technical manual (RG-M10BU, 1994:
+the mechanism controller's commands, status, report and error codes, ERES, the 13.3 ms communication interval) and Sega's
+Mega-CD BIOS manual (DRVINIT, CDBSTAT's cdd_status layout).
+
+- **The checksum** is NOT (sum of nibbles 0-8) AND 0Fh both ways: the BIOS's "no operation" command is 0000000000F; a status
+  with any other checksum is ignored (no command follows it).
+- **RES0** (FF8001h bit 0): the BIOS writes 0 at every start and then polls RES0 until it reads 1, as the Hardware Manual
+  says (0 during the periphery reset, about 100 ms). BeamRacer had RES0 fixed at 1 and no reset. The reset is the X'Eye
+  manual's ERES: it resets the CD-ROM decoder (the LC8951's registers), the PCM chip and the mechanism controller.
+- **The drive after ERES**: the BIOS's first status after it sets HOCK must report stop with every other nibble zero
+  (0000000000F). With BeamRacer's drive still in status 9 (reading the table of contents), with any status code 0-F, any
+  report code 0-F with the real time, or with the patterns 111111111 or 0F0000000, the BIOS marked the drive failed (one
+  byte of its work RAM to FFh) and started its sub-CPU program again two frames later, for ever: every disc stopped on the
+  Sega logo. 000000000 (then F) passes. So the reset mechanism controller reports stop with a zero position; BeamRacer keeps
+  the position zero until the head moves (a seek or play).
+- **The table of contents is kept** over ERES: the BIOS then asks for report 4 (first / last track) and report 3 (lead-out)
+  while the drive is stopped and takes the answers. With those reports zeroed it shows "Press RESET to open the CD tray"
+  (no disc); with the table kept it plays its intro and opens the CD player menu.
+- **D/M** (FF8036h bit 8) is 1 for ROM data, including stop and pause, and 0 only while music plays (Hardware Manual);
+  BeamRacer had it the other way round. The BIOS's behaviour did not change with it.
+- While the drive reports 1, 2, 3, 4, A or C the BIOS asks for reports 0, 1 and 2 in turn (command 2, report code in nibble
+  3); in status 0 or 9 it sends "no operation"; in status B (no disc) it sends stop.
+- The X'Eye manual lists "Reading TOC -> PLAY" among play's transitions: play asked for during the table-of-contents read
+  starts when the read ends (BeamRacer had dropped it).
+- **Open**: with these answers the BIOS reaches its CD player menu but does not offer the disc as a game: it never asks for a
+  track's start (report 5) of a real track, never sends READ and never enables the decoder's interrupt (its mask stays
+  16h: levels 1, 2 and 4), so no disc boots from Sega's BIOS yet. Tried without effect: digits in report 4's nibbles 6-8
+  (a drive version), the flag nibble of reports 0 and 3, report 2's nibbles 4-6, a drive that pauses or plays after its own
+  table-of-contents read, answers to reports 3-5 during status 9. Neither the Hardware Manual nor the X'Eye manual gives the
+  report packets' nibble layout or what the drive reports during a table-of-contents read, which is where the answer
+  probably lies (unverified).
 
 ## Learned from commercial discs
 

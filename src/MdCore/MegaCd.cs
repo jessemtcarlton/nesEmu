@@ -45,6 +45,8 @@ public sealed partial class MegaCd : IM68kBus
     byte _flagsMain, _flagsSub;
     readonly ushort[] _cmd = new ushort[8], _status = new ushort[8];
     bool _ledRed, _ledGreen;
+    /// <summary>The sub CPU's clock when the periphery reset (RES0 of FF8001h) ends: RES0 reads 0 until then.</summary>
+    long _res0Until;
 
     // sub-side interrupts: pending levels (bit n = level n) and the mask (IEN1-IEN6 at bits 1-6)
     int _pending, _mask;
@@ -62,6 +64,8 @@ public sealed partial class MegaCd : IM68kBus
     /// main CPU's (A12000h + r): the address, the value, true for a write; and the built-in BIOS's calls (the line-A opcode as
     /// the address, d0 as the value). Null in the apps.</summary>
     [NonState] public Action<uint, ushort, bool>? IoTrace;
+    /// <summary>A debugging hook: called with the sub CPU's PC before each instruction it runs (NesTest scdprobe).</summary>
+    [NonState] public Action<uint>? SubStepTrace;
 
     /// <summary>The sub CPU's clock count at the next timer / drive / graphics event.</summary>
     long _nextEvent;
@@ -112,6 +116,7 @@ public sealed partial class MegaCd : IM68kBus
         _flagsMain = _flagsSub = 0;
         Array.Clear(_cmd); Array.Clear(_status);
         _ledRed = _ledGreen = false;
+        _res0Until = PeripheryResetClocks;
         _pending = 0; _mask = 0;
         _timer = 0; _timerNext = long.MaxValue;
         _stopwatchBase = 0;
@@ -160,6 +165,7 @@ public sealed partial class MegaCd : IM68kBus
                 while (cpu.Cycles < until)
                 {
                     if (cpu.Stopped && cpu.IrqLevel <= ((cpu.SR >> 8) & 7)) { cpu.Cycles = until; break; }
+                    SubStepTrace?.Invoke(cpu.PC);
                     cpu.Step();
                 }
             }
@@ -547,7 +553,7 @@ public sealed partial class MegaCd : IM68kBus
     {
         switch (r)
         {
-            case 0x00: return (ushort)((_ledGreen ? 0x200 : 0) | (_ledRed ? 0x100 : 0) | 1);
+            case 0x00: return (ushort)((_ledGreen ? 0x200 : 0) | (_ledRed ? 0x100 : 0) | (Sub.Cycles >= _res0Until ? 1 : 0));
             case 0x02: return (ushort)(_wp << 8 | _pm << 3 | (_mode1M ? 4 : 0) | (_dmna ? 2 : 0) | (_ret ? 1 : 0));
             case 0x04: return (ushort)(CdcModeWord() | _cdcAddr);
             case 0x06: return ReadCdcRegister();
@@ -581,6 +587,7 @@ public sealed partial class MegaCd : IM68kBus
         {
             case 0x00:
                 if (hi) { _ledRed = (v & 0x100) != 0; _ledGreen = (v & 0x200) != 0; }
+                if (lo && (v & 1) == 0) ResetPeriphery();
                 break;
             case 0x02:
                 if (lo) WriteMemoryMode(v);
@@ -638,6 +645,20 @@ public sealed partial class MegaCd : IM68kBus
                 if (lo) _subcode[(r & 0x7E) + 1] = (byte)v;
                 break;
         }
+    }
+
+    /// <summary>About 100 ms of the sub CPU's clock: how long a periphery reset lasts (Hardware Manual, FF8000h).</summary>
+    const long PeripheryResetClocks = SubClock / 10;
+
+    /// <summary>RES0 = 0 (FF8001h): the periphery reset (ERES in JVC's X'Eye technical manual): the CD-ROM decoder, the PCM
+    /// sound source and the drive's mechanism controller are reset; RES0 reads 0 for about 100 ms, then 1 (Hardware Manual).
+    /// Sega's BIOS does this at every start and waits for RES0.</summary>
+    void ResetPeriphery()
+    {
+        _res0Until = Sub.Cycles + PeripheryResetClocks;
+        ResetCdcRegisters();
+        Pcm.Reset();
+        ResetDrive();
     }
 
     /// <summary>FF8003h: priority mode, 1M / 2M, RET. In 2M mode RET = 1 hands Word RAM back to the main CPU; in 1M mode RET

@@ -31,11 +31,19 @@ public sealed partial class MegaCd
     {
         Array.Clear(_cdcBuffer);
         _cdcAddr = 0; _dmaAddr = 0;
+        _dd = 0; _edt = _dsr = false;
+        ResetCdcRegisters();
+    }
+
+    /// <summary>The LC8951's own registers to their reset state (the gate array's FF8004h-FF800Ah and the buffer RAM keep
+    /// theirs).</summary>
+    void ResetCdcRegisters()
+    {
         _ifctrl = _ctrl0 = _ctrl1 = _sbout = 0;
         _ifstat = 0xFF;
         _dbc = _dac = _wa = _pt = 0;
         Array.Clear(_head); Array.Clear(_stat);
-        _dd = 0; _edt = _dsr = false; _hostXfer = false;
+        _hostXfer = false;
     }
 
     /// <summary>FF8004h / A12004h's high byte: EDT, DSR, the destination.</summary>

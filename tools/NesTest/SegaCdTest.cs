@@ -285,6 +285,61 @@ static class SegaCdTest
             Check(cd.DriveState == CddState.Seeking, $"the CDD seek command (state {cd.DriveState})");
             for (int f = 0; f < 10; f++) md.RunFrame();
             Check(cd.Read16(0xFF8038) >> 8 == 0x4 || cd.Read16(0xFF8038) >> 8 == 0x2, $"the status nibbles report the pause ({cd.Read16(0xFF8038):X4})");
+
+            // what Sega's BIOS showed (docs/cleanroom/SEGACD.md, "The CDD under Sega's BIOS")
+            string Status()
+            {
+                var n = new char[10];
+                for (int i = 0; i < 10; i += 2)
+                {
+                    ushort w = cd.Read16((uint)(0xFF8038 + i));
+                    n[i] = "0123456789ABCDEF"[w >> 8 & 15]; n[i + 1] = "0123456789ABCDEF"[w & 15];
+                }
+                return new string(n);
+            }
+            void Command(params byte[] nib)
+            {
+                var c = new byte[9];
+                nib.CopyTo(c, 0);
+                int s = 0;
+                foreach (byte b in c) s += b;
+                for (int i = 0; i < 9; i += 2) cd.Write16((uint)(0xFF8042 + i), (ushort)(c[i] << 8 | (i + 1 < 9 ? c[i + 1] : ~s & 0xF)));
+            }
+            Check((cd.Read16(0xFF8036) & 0x100) != 0, $"D/M reads 1 (ROM data) while the drive pauses ({cd.Read16(0xFF8036):X4})");
+            // RES0: writing 0 resets the periphery; RES0 reads 0 for about 100 ms, then 1
+            Check((cd.Read16(0xFF8000) & 1) == 1, "RES0 reads 1 when the periphery is running");
+            cd.Write8(0xFF8001, 0x00);
+            Check((cd.Read16(0xFF8000) & 1) == 0, "RES0 reads 0 right after a periphery reset");
+            for (int f = 0; f < 4; f++) md.RunFrame();
+            Check((cd.Read16(0xFF8000) & 1) == 0, "RES0 still reads 0 after 4 frames (about 67 ms)");
+            for (int f = 0; f < 4; f++) md.RunFrame();
+            Check((cd.Read16(0xFF8000) & 1) == 1, "RES0 reads 1 again after 8 frames (about 133 ms)");
+            // the reset mechanism controller: stopped, its first status all zero (checksum F), the table of contents kept
+            Check(cd.DriveState == CddState.Stopped && Status() == "000000000F", $"after a periphery reset the drive reports stop with zero position ({Status()})");
+            Check((cd.Read16(0xFF8036) & 0x100) != 0, "D/M reads 1 (ROM data) while the drive is stopped");
+            Command(0x2, 0, 0, 0x4);
+            for (int f = 0; f < 2; f++) md.RunFrame();
+            Check(Status().StartsWith("040101", StringComparison.Ordinal), $"the first / last track report after a reset ({Status()})");
+            Command(0x2, 0, 0, 0x0);
+            for (int f = 0; f < 2; f++) md.RunFrame();
+            Check(Status() == "000000000F", $"the absolute time stays zero until the head moves ({Status()})");
+            // a bad status checksum is not what the drive sends: the nibble is NOT (sum of the first nine)
+            Command(0x4, 0, 0, 0, 0, 2);
+            for (int f = 0; f < 150 && cd.DriveState != CddState.Paused; f++) md.RunFrame();
+            for (int f = 0; f < 2; f++) md.RunFrame();
+            string st = Status();
+            int stSum = 0;
+            for (int i = 0; i < 9; i++) stSum += Convert.ToInt32(st[i..(i + 1)], 16);
+            Check(st[0] == '4' && Convert.ToInt32(st[9..], 16) == (~stSum & 0xF), $"the pause after a seek, with the checksum NOT sum ({st})");
+            // play asked for during a table-of-contents read starts once the read ends (JVC X'Eye manual: "Reading TOC -> PLAY")
+            Command(0xD);
+            for (int f = 0; f < 5; f++) md.RunFrame();
+            Command(0xC);
+            for (int f = 0; f < 2; f++) md.RunFrame();
+            Check(cd.DriveState == CddState.ReadingToc, $"closing the tray reads the table of contents ({cd.DriveState})");
+            Command(0x7);
+            for (int f = 0; f < 150 && cd.DriveState is CddState.ReadingToc or CddState.Seeking; f++) md.RunFrame();
+            Check(cd.DriveState == CddState.Playing, $"play during the table-of-contents read plays when it ends ({cd.DriveState})");
         }
         finally
         {
