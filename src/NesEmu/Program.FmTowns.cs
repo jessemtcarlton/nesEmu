@@ -1,4 +1,5 @@
 using FmTownsCore;
+using NesCore.Display;
 using NesCore.Systems;
 
 namespace NesEmu;
@@ -28,8 +29,14 @@ static partial class Program
             if (!OpenAndRun(form, host, disk, 240)) { Check(false, "open " + disk); return 96; }
             Check(host.RunningSystem == ConsoleSystem.FmTowns && host.Towns != null, "the floppy runs on the FM Towns");
             Check(SystemMenusScoped(form, host, out var scopeWhy), "fmtowns: " + scopeWhy); // Program.CloseGame.cs
-            var px = form.GameView.CaptureRaw(out int pw, out int ph);
+            // the core's own picture (the window's front holds it narrowed to 256 wide; the 640-wide one goes through the HD path)
+            var t = host.Towns!;
+            int pw = t.FrameWidth, ph = t.FrameHeight;
+            var px = t.FrameBuffer.AsSpan(0, pw * ph).ToArray();
+            PngWriter.Save(Path.Combine(outDir, "fmtowns-raw.png"), px, pw, ph);
             Check(pw >= 640 && ph >= 400 && Colours(px) >= 2, $"the boot ROM's picture {pw}x{ph} with {Colours(px)} colours");
+            var front = form.GameView.CaptureRaw(out int fw, out int fh);
+            Check(Colours(front) >= 2, $"the window's picture {fw}x{fh} with {Colours(front)} colours");
             shot(form, "fmtowns-main");
             host.SaveState(9);
             long saved = host.FrameCounter;
