@@ -16,7 +16,7 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Power-on alignment.** The CPU/PPU alignment at power-on is fixed; it is random on hardware. (`docs/cleanroom/SPEC.md`)
 - **Differences from MesenCE.** 123 of 642 games differ from MesenCE over 3000 frames, a few unexplained. (`docs/accuracy/mesen-diff.md`)
 - **2C05-05 ID.** The $2002 ID of the RC2C05-05 is undocumented and left as open bus. (`src/NesCore/ConsoleRevision.cs`)
-- **Sweep, NES / Famicom (No-Intro, headered).** 0 fail, 7 unsupported, 6 flagged of 1392 (2026-12-22): [list](compat/nes.md).
+- **Sweep, NES / Famicom (No-Intro, headered).** 0 fail, 7 unsupported, 123 flagged of 1392 (2026-12-19): [list](compat/nes.md).
 
 ## Game Boy / Game Boy Color
 
@@ -48,11 +48,12 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Cx4 timing.** Chip timing is not modelled; Mega Man X3's boss fights were not reached by the test script. (`docs/cleanroom/SNESCHIPS.md`)
 - **Unsupported chips.** Super FX, SA-1, S-DD1, SPC7110, DSP-3/4, ST011/018, OBC1, S-RTC games are refused. (`src/SnesCore/SnesCartridge.cs`)
 - **Input devices.** No multitap, mouse or Super Scope. (`src/SnesCore/Snes.Core.cs`)
-- **Sweep, Super NES / Super Famicom (No-Intro).** 3 fail, 7 unsupported, 28 flagged of 300 (2026-12-22): [list](compat/snes.md).
+- **Sweep, Super NES / Super Famicom (No-Intro).** 2 fail, 10 unsupported, 25 flagged of 300 (2026-12-19): [list](compat/snes.md).
 - **Sweep, Satellaview (branch nintendo-odd, not merged).** 30 fail, 0 unsupported, 5 flagged of 212 (2026-12-20): [list](compat/snes.md).
 
 ## Game Boy Advance
 
+- **Classic NES Series - Metroid: stays on the title screen.** In the libretro comparison (docs/site/data/compare/gba.json) the game stays on its title screen through the Start presses at frames 600 and 1200; in mGBA the same input starts the game. The Classic NES Series games are known to depend on fine timing; cause not yet found. (`docs/site/data/compare/gba.json`)
 - **Line renderer.** Register changes in the middle of a line show from the next line. (`src/GbaCore/GbaPpu.cs`)
 - **Approximate prefetch buffer.** The cartridge prefetch is approximate; CPU/PPU VRAM contention is not modelled. (`src/GbaCore/Gba.Bus.cs`)
 - **DMA not interleaved.** A DMA runs to completion between instructions. (`docs/cleanroom/GBACORE.md`)
@@ -77,11 +78,12 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **No open bus.** Unmapped reads return FFh. (`src/SmsCore/Sms.Memory.cs`)
 - **Interrupt mode 0.** A non-RST byte on the bus is treated as RST 38h. (`src/Z80Core`)
 - **Nemesis mapper.** Coded but never selected by detection. (`src/SmsCore/SmsCartridge.cs`)
-- **Sweep, Master System / Mark III (No-Intro).** 1 fail, 0 unsupported, 0 flagged of 348 (2026-12-22): [list](compat/sega8.md).
-- **Sweep, Game Gear (No-Intro).** 1 fail, 0 unsupported, 0 flagged of 354 (2026-12-22): [list](compat/sega8.md).
+- **Sweep, Master System / Mark III (No-Intro).** 1 fail, 0 unsupported, 0 flagged of 348 (2026-12-20): [list](compat/sega8.md).
+- **Sweep, Game Gear (No-Intro).** 1 fail, 0 unsupported, 0 flagged of 354 (2026-12-20): [list](compat/sega8.md).
 
 ## Mega Drive / Genesis / 32X / Sega CD
 
+- **Paperboy: Start does not start the game.** In the libretro comparison Paperboy (USA, Europe) stays on its menu through the Start presses at frames 600 and 1200; in Genesis Plus GX the same input starts a game. Cause not yet found. (`docs/site/data/compare/md.json`)
 - **Line-based VDP.** Changes made mid-line show from the next line. (`src/MdCore/MdVdp.Render.cs`)
 - **Missing VDP features.** No HV counter latch, external interrupt (light guns), 128 KB VRAM mode or mode 4. (`src/MdCore/MdVdp.cs`)
 - **No 68000 wait states.** None for ROM, RAM or I/O; no bus error; interrupt acknowledge takes a fixed time. (`src/MdCore/Md.cs`)
@@ -89,11 +91,13 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Unsupported cartridges.** SVP (Virtua Racing), J-Cart and mappers other than Super Street Fighter II. (`src/MdCore/MdCartridge.cs`)
 - **SH-2 cache and timing.** The cache is not modelled (memory always coherent); no pipeline contention; 32X wait states rounded; auto-request DMA finishes at once. (`src/Sh2Core/Sh2.cs, docs/cleanroom/32X.md`)
 - **32X picture.** Composed only when the VDP is in H40, one line at a time. (`src/MdCore/Md.cs`)
-- **Sega CD untested on commercial discs.** Only BeamRacer's own test disc was run; no commercial game or original BIOS was available. Many details are assumptions marked in the clean-room notes (CDD command codes, the ASIC's rotation direction and timing, the PCM's sample format, mix levels). (`docs/cleanroom/SEGACD.md`)
+- **Sega CD: most commercial discs stop before their game.** Of 14 discs (60 s each, built-in BIOS) Fatal Fury Special reaches its fights; 8 stay on the boot screen with the main CPU lost after the IP starts (The Terminator: the main 68000 runs into work RAM's top with its stack at FA1002h), 5 end on a blank screen (Prize Fighter disc 2, Sonic CD, Dragon's Lair, Pitfall). Two boot problems were found and fixed (the IP's extent and its interrupt mask); the rest are not yet traced. Many details remain assumptions marked in the clean-room notes (the ASIC's rotation and timing, the PCM's sample format, mix levels). (`docs/site/data/compat/segacd.json, docs/cleanroom/SEGACD.md`)
+- **Sega CD with an original BIOS.** Sega's BIOS (US 1.10 and the others in the user's collection) shows its logo and stops at frame 125 on every disc: its sub CPU sends only status requests to the drive, turns the drive's host clock (HOCK) off and on every two frames and never reports the disc to the main CPU. The drive's command / status protocol is BeamRacer's assumption (docs/cleanroom/SEGACD.md) and is the first place to look. (`src/MdCore/MegaCd.Cdd.cs`)
 - **Sega CD high-level BIOS.** No CD player or backup RAM screen; backup RAM in BeamRacer's own layout (an original BIOS sees it unformatted); main-CPU jump table beyond FFFD06h assumed. (`src/MdCore/MegaCd.Hle.cs, src/MdCore/MegaCd.Backup.cs`)
-- **Sega CD not emulated parts.** Mode 1, CD+G subcode (R-W), the CD 32X combination, CHD and zipped discs; Android: a Sega CD game can be hosted in netplay but not joined. (`docs/cleanroom/SEGACD.md`)
+- **Sega CD not emulated parts.** Mode 1, CD+G subcode (R-W), the CD 32X combination, zipped discs, parent CHDs; Android: a Sega CD game can be hosted in netplay but not joined. (`docs/cleanroom/SEGACD.md`)
 - **PWM sampling.** Read once per YM2612 sample (about 53 kHz), sample-and-hold. (`src/MdCore/Mars.Pwm.cs`)
-- **Sweep, Mega Drive / Genesis (No-Intro).** 2 fail, 1 unsupported, 8 flagged of 932 (2026-12-22): [list](compat/md.md).
+- **Sweep, Mega Drive / Genesis (No-Intro).** 2 fail, 1 unsupported, 6 flagged of 932 (2026-12-20): [list](compat/md.md).
+- **Sweep, Sega CD / Mega-CD (14 CHD discs, built-in BIOS).** 0 fail, 0 unsupported, 13 flagged of 14 (2026-12-22): [list](compat/md.md).
 
 ## Virtual Boy
 
@@ -104,7 +108,7 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Line-based VDC.** Register changes made mid-line show from the next line; VRAM access timing is not modelled. (`src/PceCore/Vdc.cs`)
 - **Inferred timing and layouts.** The raster compare's timing past the display and the 384 KB card layout were inferred from games, not documents. (`docs/cleanroom/PCENGINE.md`)
 - **Games that stop.** After Burner II runs into data and executes BRK; Dungeon Explorer freezes with the current 384 KB layout (an older one ran it but broke others); the rest stop on a blank or still screen for reasons not yet found. (`NesTest compat sweep on branch pcengine`)
-- **Sweep, PC Engine / TurboGrafx-16.** 1 fail, 0 unsupported, 6 flagged of 297 (2026-12-22): [list](compat/pce.md).
+- **Sweep, PC Engine / TurboGrafx-16.** 1 fail, 0 unsupported, 6 flagged of 297 (2026-12-21): [list](compat/pce.md).
 
 ## Commodore 64
 
@@ -136,6 +140,7 @@ Every known gap, per platform, with where it is documented in the code or the cl
 
 ## MSX / MSX2
 
+- **Moai no Hibou: garbled screen.** In the libretro comparison (NesTest lrcompare, docs/site/data/compare/msx.json) Moai no Hibou (Japan) shows striped garbage from the first frames and a garbled title screen on BeamRacer's built-in BIOS, where blueMSX shows the title and the game. Not yet tried with the original BIOS; cause not yet found. (`docs/site/data/compare/msx.json`)
 - **BASIC cartridges need the original ROMs.** Cartridges that hold a BASIC program (their header's TEXT entry) cannot run on the built-in BIOS, which has no BASIC; the start screen says so. (`src/MsxCore/MsxBios.cs`)
 - **Games that end on the built-in start screen.** No cartridge took over: R-Type and King Knight's boards, and a few others, are not started by the built-in BIOS (cause not yet found). (`compat sweeps on branch msx`)
 - **Japanese text in the BIOS font.** The built-in font has no kana or graphic characters of the Japanese character set, so games that print Japanese through the BIOS show other glyphs. (`src/MsxCore/MsxFont.cs`)
@@ -157,8 +162,18 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **5200 analog stick is digital.** The stick follows the d-pad: a direction pushes it to its edge. Games that steer by how far the stick is pushed (Pole Position, Star Raiders, Missile Command's speed) cannot be steered gently; there are no analog axes in the input frame yet. (`src/AtariCore/A5200/Atari5200.Input.cs`)
 - **5200: K-Razy Shoot-Out shows nothing.** The game starts and runs but its screen stays one colour; it was poor under the original firmware too, so the cause is in the chips, not the firmware (not found yet). (`src/AtariCore/A8/Antic.cs`)
 - **5200: Frogger II's status line.** The text line at the bottom of the screen draws wrong glyphs (seen in the sweep's last frame; cause not found). (`src/AtariCore/A8/Antic.cs`)
+- **400/800/XL/XE: no BASIC, copy-protected A.E..** BeamRacer's OS has no BASIC: programs in BASIC need the original BASIC ROM (Air Rescue I returns to DOS and crashes, probably for this; unverified). A.E. (Side A)'s loader reads phantom sectors whose copy depends on the drive's exact timing; with the manual's ideal 810 timing it takes a path that crashes. Programs calling undocumented OS routines need the original OS. XIO 18 (fill) draws a line. The Kryoflux flux images of the set are not read. (`src/AtariCore/A8/Atari8.Os.cs`)
 - **Sweep, Atari 2600.** 4 fail, 0 unsupported, 8 flagged of 482 (2026-12-21): [list](compat/atari8.md).
 - **Sweep, Atari 5200.** 1 fail, 0 unsupported, 3 flagged of 71 (2026-12-22): [list](compat/atari8.md).
-- **Sweep, Atari 7800.** 1 fail, 0 unsupported, 3 flagged of 59 (2026-12-22): [list](compat/atari8.md).
-- **Sweep, Atari Lynx.** 0 fail, 0 unsupported, 1 flagged of 74 (2026-12-22): [list](compat/atari8.md).
+- **Sweep, Atari 7800.** 1 fail, 0 unsupported, 3 flagged of 59 (2026-12-21): [list](compat/atari8.md).
+- **Sweep, Atari Lynx.** 0 fail, 0 unsupported, 1 flagged of 74 (2026-12-21): [list](compat/atari8.md).
+- **Sweep, Atari 400/800/XL/XE.** 2 fail, 0 unsupported, 0 flagged of 5 (2026-12-22): [list](compat/atari8.md).
+
+## FM Towns
+
+- **CD games stop early.** The CD-ROM drive's command set is unpublished; after the commands seen so far (seek, read, table of contents) games wait for a status the core does not give (command 80h with parameter 08h). (`src/FmTownsCore/Towns.Cd.cs`)
+- **No BeamRacer boot ROM.** The user's original ROMs are needed. (`docs/cleanroom/FMTOWNS.md`)
+- **Speed.** About 3-4 ms a frame on the desktop while DOS runs (measured with the scratch runner); Android untested for speed. (`docs/site/cores/fmtowns.md`)
+- **No achievements.** RetroAchievements has a console id (58) but publishes no hash method for the FM Towns. (`src/NesCore/Achievements/AchievementSession.cs`)
+- **Android: one disc, no swaps.** Android opens an FM Towns CD from the library folder (the track files beside it) and puts only that disc in the drive. (`src/NesAndroid/EmulatorHost.FmTowns.cs`)
 

@@ -13,7 +13,7 @@ using NesCore.Systems;
 /// "libtest --whole &lt;folder&gt;" only measures a library scan of a whole folder (e.g. every No-Intro set): the first scan with
 /// an empty cache, the list from the saved cache (what a second open shows at once), and the rescan that checks for changes.
 /// </summary>
-static class LibraryTest
+static partial class LibraryTest
 {
     static int _fail, _pass;
     static void Check(string what, bool ok, string detail = "")
@@ -34,6 +34,8 @@ static class LibraryTest
         Synthetic();
         FallbackScan();
         ZipProbe();
+        Firmware(); // LibraryTest.Firmware.cs
+        CloseGameUnits();
         if (File.Exists(Path.Combine(real, RomIndex.IndexFileName))) Real(real);
         else Console.WriteLine($"libtest: {real}\\index.csv not found, real-set checks skipped");
         if (Directory.Exists(sets)) RealSets(sets);

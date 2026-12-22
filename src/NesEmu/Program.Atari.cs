@@ -27,6 +27,7 @@ static partial class Program
             {
                 if (!OpenAndRun(form, host, rom, 240)) { Check(false, "open " + rom); continue; }
                 Check(host.PluginActive && host.RunningSystem == platform.System, $"{name} runs on {platform.Name} ({ConsoleSystems.Name(host.RunningSystem)})");
+                Check(SystemMenusScoped(form, host, out var scopeWhy), name + ": " + scopeWhy); // Program.CloseGame.cs
                 var px = form.GameView.CaptureRaw(out int pw, out int ph);
                 PngWriter.Save(Path.Combine(outDir, name + "-raw.png"), px, pw, ph);
                 Check(pw == w && ph == h && Colours(px) >= 2, $"{name}: picture {pw}x{ph} with {Colours(px)} colours");
@@ -45,6 +46,43 @@ static partial class Program
                 Check(host.FrameCounter == saved, $"{name}: load state restores the frame");
                 if (platform.Commands.Count > 0) Check(host.RunPluginCommand(platform.Commands[0]) == null, $"{name}: the console switch command runs");
                 Check(_selftestErrors.Count == 0, $"{name}: no errors");
+            }
+            finally { form.TestAnswer = null; _selftestErrors = null; host.Paused = true; }
+        }
+        // the 400/800/XL/XE: the binary load file hello8 (CIO, a deferred VBI, K:) on the built-in OS, its keyboard
+        var xex = FindUp(Path.Combine("tools", "NesTest", "fixtures", "atari", "hello8.xex"));
+        if (xex == null) Check(false, "hello8.xex missing");
+        else
+        {
+            _selftestErrors = new();
+            form.TestAnswer = _ => true;
+            try
+            {
+                if (!OpenAndRun(form, host, xex, 240)) Check(false, "open " + xex);
+                else
+                {
+                    Check(host.A8 != null && host.HasKeyboard, "hello8 runs on an Atari computer with a keyboard");
+                    Check(SystemMenusScoped(form, host, out var scopeWhy), "hello8: " + scopeWhy); // Program.CloseGame.cs
+                    var px = form.GameView.CaptureRaw(out int pw, out int ph);
+                    PngWriter.Save(Path.Combine(outDir, "hello8-raw.png"), px, pw, ph);
+                    Check(ph == 240 && Colours(px) >= 2, $"hello8: picture {pw}x{ph} with {Colours(px)} colours");
+                    shot(form, "hello8-main");
+                    var o = form.GameView.Options.Clone();
+                    o.TvFrame = TvFrameStyle.WoodConsole;
+                    FrameShot(o.ForSystem(ConsoleSystem.Atari8Bit, pw, ph), px, pw, ph, Path.Combine(outDir, "hello8-frame.png"), Check, 1600, 1200, 500);
+                    InputDisplayShots(form, host, outDir, "hello8", Check);
+                    int keys = host.A8!.Ram[0x603];
+                    host.TypeText("Q");
+                    for (int i = 0; i < 10 && host.Keyboard.Typer.Busy; i++) RunFrames(host, 10);
+                    RunFrames(host, 10);
+                    Check(host.A8.Ram[0x603] == keys + 1 && host.A8.Ram[0x602] == 'Q', $"hello8: a typed Q reaches K: ({host.A8.Ram[0x602]:X2})");
+                    host.SaveState(9);
+                    long saved = host.FrameCounter;
+                    RunFrames(host, 60);
+                    host.LoadState(9);
+                    Check(host.FrameCounter == saved, "hello8: load state restores the frame");
+                    Check(_selftestErrors.Count == 0, "hello8: no errors");
+                }
             }
             finally { form.TestAnswer = null; _selftestErrors = null; host.Paused = true; }
         }

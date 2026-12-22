@@ -20,6 +20,8 @@ public enum SnesAddOnBiosMode
     BuiltIn,
     /// <summary>Only the user's original; loading fails without one.</summary>
     Original,
+    /// <summary>Only the copy found in the library folders (NesCore.Firmware.FirmwareIndex); loading fails without one.</summary>
+    Library,
 }
 
 /// <summary>Thrown when <see cref="SnesAddOnBiosMode.Original"/> is chosen and no BIOS file is found. The BIOS is never bundled.</summary>
@@ -61,8 +63,15 @@ public static class SnesAddOnBios
         };
     }
 
-    /// <summary>The user's BIOS for <paramref name="addOn"/>, or null when none is found.</summary>
-    public static byte[]? Find(SnesAddOn addOn, string? romPath)
+    /// <summary>The user's BIOS for <paramref name="addOn"/>: a file (<see cref="FindFile"/>), else the library's copy; null when none is found.</summary>
+    public static byte[]? Find(SnesAddOn addOn, string? romPath) => FindFile(addOn, romPath) ?? FindLibrary(addOn);
+
+    /// <summary>The original found in the library folders (NesCore.Firmware.FirmwareIndex), or null.</summary>
+    public static byte[]? FindLibrary(SnesAddOn addOn) =>
+        NesCore.Firmware.FirmwareIndex.Current.ReadPick("snes-addon", addOn == SnesAddOn.SufamiTurbo ? "sufami" : "bsx", "J") is { } b ? Check(addOn, b) : null;
+
+    /// <summary>The user's BIOS file for <paramref name="addOn"/>, or null when none is found.</summary>
+    public static byte[]? FindFile(SnesAddOn addOn, string? romPath)
     {
         var over = addOn == SnesAddOn.SufamiTurbo ? SufamiOverride : SatellaviewOverride;
         if (over != null) return Check(addOn, over);
@@ -89,7 +98,9 @@ public static class SnesAddOnBios
     public static byte[]? ForGame(SnesAddOn addOn, string? romPath) => Mode switch
     {
         SnesAddOnBiosMode.BuiltIn => null,
-        SnesAddOnBiosMode.Original => Find(addOn, romPath) ?? throw new SnesAddOnBiosMissingException(addOn,
+        SnesAddOnBiosMode.Library => FindLibrary(addOn) ?? throw new SnesAddOnBiosMissingException(addOn,
+            $"No {Name(addOn)} BIOS was found in the library folders"),
+        SnesAddOnBiosMode.Original => FindFile(addOn, romPath) ?? throw new SnesAddOnBiosMissingException(addOn,
             $"No original {Name(addOn)} BIOS was found (set one in the Super NES menu, or put it next to the game)"),
         _ => Find(addOn, romPath),
     };

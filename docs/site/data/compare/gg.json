@@ -1,0 +1,233 @@
+{
+  "set": "gg",
+  "name": "Game Gear",
+  "date": "2026-12-22",
+  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames",
+  "reference": "Genesis Plus GX v1.7.4 51348f6",
+  "sample": 20,
+  "titles": [
+    {
+      "title": "5 in One FunPak (USA)",
+      "status": "match",
+      "ssim": 0.9989,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9952,
+      "ramIdentical": 7,
+      "ramDivergence": 1,
+      "audio": 0.9772
+    },
+    {
+      "title": "Baku Baku (USA)",
+      "status": "match",
+      "ssim": 0.9993,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9961,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9386
+    },
+    {
+      "title": "Captain America and the Avengers (USA)",
+      "status": "match",
+      "ssim": 0.9994,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9999,
+      "ramIdentical": 1766,
+      "ramDivergence": 15,
+      "audio": 0.987
+    },
+    {
+      "title": "Cool Spot (USA)",
+      "status": "match",
+      "ssim": 0.9982,
+      "videoOffset": 1,
+      "videoDivergence": 302,
+      "ram": 0.9947,
+      "ramIdentical": 304,
+      "ramDivergence": 2,
+      "audio": 0.9889
+    },
+    {
+      "title": "Dynamite Headdy (USA, Europe)",
+      "status": "match",
+      "ssim": 0.9998,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9965,
+      "ramIdentical": 123,
+      "ramDivergence": 8,
+      "audio": 0.9437
+    },
+    {
+      "title": "Foreman for Real (Japan, USA) (En)",
+      "status": "match",
+      "ssim": 0.9996,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.996,
+      "ramIdentical": 125,
+      "ramDivergence": 125,
+      "audio": 0.984
+    },
+    {
+      "title": "Gojira - Kaijuu Daishingeki (Japan)",
+      "status": "match",
+      "ssim": 0.9999,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9954,
+      "ramIdentical": 28,
+      "ramDivergence": 26,
+      "audio": 0.9517
+    },
+    {
+      "title": "J.League Soccer - Dream Eleven (Japan)",
+      "status": "match",
+      "ssim": 0.9997,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9975,
+      "ramIdentical": 25,
+      "ramDivergence": 25,
+      "audio": 0.9405
+    },
+    {
+      "title": "KLAX (USA, Europe)",
+      "status": "match",
+      "ssim": 0.9987,
+      "videoOffset": 1,
+      "videoDivergence": 599,
+      "ram": 0.9953,
+      "ramIdentical": 4,
+      "ramDivergence": 2,
+      "audio": 1
+    },
+    {
+      "title": "Magic Knight Rayearth (Japan)",
+      "status": "match",
+      "ssim": 0.9869,
+      "videoOffset": 3,
+      "videoDivergence": 620,
+      "ram": 0.985,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9562
+    },
+    {
+      "title": "Monster Truck Wars (USA, Europe)",
+      "status": "match",
+      "ssim": 0.9878,
+      "videoOffset": -1,
+      "videoDivergence": 901,
+      "ram": 0.9838,
+      "ramIdentical": 3,
+      "ramDivergence": 3,
+      "audio": 0.9696
+    },
+    {
+      "title": "Ninku (Japan)",
+      "status": "match",
+      "ssim": 0.999,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9916,
+      "ramIdentical": 12,
+      "ramDivergence": 4,
+      "audio": 0.986
+    },
+    {
+      "title": "Phantasy Star Adventure (Japan)",
+      "status": "match",
+      "ssim": 1,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 1,
+      "ramIdentical": 1794,
+      "ramDivergence": 7,
+      "audio": 0.9458
+    },
+    {
+      "title": "Pro Yakyuu GG League (Japan)",
+      "status": "match",
+      "ssim": 0.9999,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.998,
+      "ramIdentical": 1,
+      "ramDivergence": 1,
+      "audio": 0.9685
+    },
+    {
+      "title": "Royal Stone - Hirakareshi Toki no Tobira (Japan)",
+      "status": "match",
+      "ssim": 0.9959,
+      "videoOffset": 0,
+      "videoDivergence": 263,
+      "ram": 0.9951,
+      "ramIdentical": 563,
+      "ramDivergence": 1,
+      "audio": 0.9588
+    },
+    {
+      "title": "Slider (USA, Europe)",
+      "status": "match",
+      "ssim": 0.9929,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9912,
+      "ramIdentical": 3,
+      "ramDivergence": 3,
+      "audio": 0.9604
+    },
+    {
+      "title": "Spider-Man - X-Men - Arcade's Revenge (USA)",
+      "status": "match",
+      "ssim": 0.9999,
+      "videoOffset": 1,
+      "videoDivergence": -1,
+      "ram": 0.9969,
+      "ramIdentical": 127,
+      "ramDivergence": 122,
+      "audio": 0.9647
+    },
+    {
+      "title": "Super Space Invaders (USA, Europe)",
+      "status": "match",
+      "ssim": 0.9989,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9977,
+      "ramIdentical": 596,
+      "ramDivergence": 5,
+      "audio": 0.9573
+    },
+    {
+      "title": "Tempo Jr. (World)",
+      "status": "match",
+      "ssim": 0.9998,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9967,
+      "ramIdentical": 19,
+      "ramDivergence": 19,
+      "audio": 0.9682
+    },
+    {
+      "title": "Wizard Pinball (Europe)",
+      "status": "match",
+      "ssim": 0.9995,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9947,
+      "ramIdentical": 3,
+      "ramDivergence": 3,
+      "audio": 0.9584
+    }
+  ],
+  "triage": [
+    "All 20 sampled titles match."
+  ]
+}

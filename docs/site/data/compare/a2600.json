@@ -1,0 +1,235 @@
+{
+  "set": "a2600",
+  "name": "Atari 2600",
+  "date": "2026-12-22",
+  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames",
+  "reference": "Stella 8.0_pre 56a6dda",
+  "sample": 20,
+  "titles": [
+    {
+      "title": "3-D Tic-Tac-Toe (USA)",
+      "status": "close",
+      "ssim": 0.8768,
+      "videoOffset": -2,
+      "videoDivergence": 30,
+      "ram": 0.7133,
+      "ramIdentical": 600,
+      "ramDivergence": 600,
+      "audio": 0.929
+    },
+    {
+      "title": "Backgammon (USA)",
+      "status": "close",
+      "ssim": 0.8991,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.7487,
+      "ramIdentical": 2,
+      "ramDivergence": 2,
+      "audio": 0.9249
+    },
+    {
+      "title": "Breakout ~ Breakaway IV (Japan, USA) (En)",
+      "status": "diverges",
+      "ssim": 0.7829,
+      "videoOffset": 0,
+      "videoDivergence": 37,
+      "ram": 0.6864,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9195
+    },
+    {
+      "title": "Circus Atari (Japan, USA) (En)",
+      "status": "diverges",
+      "ssim": 0.687,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.5678,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9292
+    },
+    {
+      "title": "Dark Chambers (USA)",
+      "status": "diverges",
+      "ssim": 0.6357,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.6912,
+      "ramIdentical": 633,
+      "ramDivergence": 300,
+      "audio": 0.9698
+    },
+    {
+      "title": "Eli's Ladder (USA)",
+      "status": "diverges",
+      "ssim": 0.8459,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.9992,
+      "ramIdentical": 1797,
+      "ramDivergence": 600,
+      "audio": 0.9961
+    },
+    {
+      "title": "Freeway (USA)",
+      "status": "diverges",
+      "ssim": 0.7088,
+      "videoOffset": 1,
+      "videoDivergence": 30,
+      "ram": 0.8346,
+      "ramIdentical": 2,
+      "ramDivergence": 2,
+      "audio": 0.9185,
+      "verdict": "boot",
+      "note": "the same screen; picture likeness is lowered by the cars' positions only"
+    },
+    {
+      "title": "Great Escape (USA)",
+      "status": "diverges",
+      "ssim": 0.7962,
+      "videoOffset": 6,
+      "videoDivergence": 541,
+      "ram": 0.1121,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.6928
+    },
+    {
+      "title": "Jr. Pac-Man (USA)",
+      "status": "diverges",
+      "ssim": 0.5597,
+      "videoOffset": -1,
+      "videoDivergence": 30,
+      "ram": 0.2985,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.7994
+    },
+    {
+      "title": "MagiCard (USA)",
+      "status": "diverges",
+      "ssim": 0.1574,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.1024,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9236
+    },
+    {
+      "title": "Mogul Maniac (USA)",
+      "status": "close",
+      "ssim": 0.8918,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.9157,
+      "ramIdentical": 600,
+      "ramDivergence": 600,
+      "audio": 0.8844
+    },
+    {
+      "title": "Omega Race (USA)",
+      "status": "close",
+      "ssim": 0.9384,
+      "videoOffset": 0,
+      "videoDivergence": 1630,
+      "ram": 0.921,
+      "ramIdentical": 931,
+      "ramDivergence": 600,
+      "audio": 0.9735
+    },
+    {
+      "title": "Polaris (USA)",
+      "status": "close",
+      "ssim": 0.8948,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.8176,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.915
+    },
+    {
+      "title": "RealSports Baseball (USA)",
+      "status": "diverges",
+      "ssim": 0.8473,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.3171,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9682
+    },
+    {
+      "title": "Seaquest (USA)",
+      "status": "diverges",
+      "ssim": 0.6563,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.5561,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.931
+    },
+    {
+      "title": "Sorcerer (USA)",
+      "status": "close",
+      "ssim": 0.8886,
+      "videoOffset": -2,
+      "videoDivergence": 300,
+      "ram": 0.6399,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9744
+    },
+    {
+      "title": "Star Raiders (USA)",
+      "status": "diverges",
+      "ssim": 0.7623,
+      "videoOffset": -2,
+      "videoDivergence": 601,
+      "ram": 0.2592,
+      "ramIdentical": 1,
+      "ramDivergence": 3,
+      "audio": 0.9922
+    },
+    {
+      "title": "Summer Games (USA)",
+      "status": "diverges",
+      "ssim": 0.8442,
+      "videoOffset": 1,
+      "videoDivergence": 30,
+      "ram": 0.8438,
+      "ramIdentical": 1,
+      "ramDivergence": 1,
+      "audio": 0.9571
+    },
+    {
+      "title": "Tennis (USA)",
+      "status": "diverges",
+      "ssim": 0.6577,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.7503,
+      "ramIdentical": 2,
+      "ramDivergence": 2,
+      "audio": 0.7525
+    },
+    {
+      "title": "Video Chess (USA)",
+      "status": "diverges",
+      "ssim": 0.6736,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.8558,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9227
+    }
+  ],
+  "triage": [
+    "Stella outputs 160 pixels wide, BeamRacer 320 (each pixel doubled); the comparison stretches one to the other. The same screens (Freeway); RAM differs where games do not clear it at power-on."
+  ]
+}

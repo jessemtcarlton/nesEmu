@@ -88,6 +88,8 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
         if (head.Length >= 0x144 && head[0x104] == 0xCE && head[0x105] == 0xED && head[0x106] == 0x66 && head[0x107] == 0x66)
             return new((head[0x143] & 0x80) != 0 ? ConsoleSystem.GameBoyColor : ConsoleSystem.GameBoy, -1);
         if (byName == ConsoleSystem.Commodore64) return new(RomFiles.RefineCommodore(name, head), -1);
+        if (RomFiles.IsAtariCas(name, head)) return new(ConsoleSystem.Atari8Bit, -1);
+        if (RomFiles.HeaderOverRomName(name, head, size) is { } byHeader) return new(byHeader, -1);
         if (byName != null) return new(byName, -1);
         // Mega Drive: "SEGA" at 100h (a .bin is one only by this)
         if (RomFiles.IsMegaDriveContent(head, head.Length)) return new(RomFiles.Is32XContent(head) ? ConsoleSystem.Sega32X : ConsoleSystem.MegaDrive, -1);

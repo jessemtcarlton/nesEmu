@@ -20,7 +20,11 @@ public sealed unsafe partial class EmulatorHost
         if (!PmCore.PmBios.SearchDirs.Contains(_saveDir)) PmCore.PmBios.SearchDirs.Add(_saveDir); // bios.min (EmulatorHost.PokemonMini.cs)
         if (!MdCore.MarsBiosFile.SearchDirs.Contains(_saveDir)) MdCore.MarsBiosFile.SearchDirs.Add(_saveDir); // the 32X's three files
         if (!MdCore.McdBiosFile.SearchDirs.Contains(_saveDir)) MdCore.McdBiosFile.SearchDirs.Add(_saveDir); // the Sega CD's, by region
+        NesCore.Firmware.FirmwareIndex.Current = NesCore.Firmware.FirmwareIndex.Load(FirmwarePath); // the library's BIOS files (LibraryActivity.Firmware.cs)
     }
+
+    /// <summary>The firmware the library scan found (NesCore.Firmware.FirmwareIndex), kept for the next start.</summary>
+    public string FirmwarePath => System.IO.Path.Combine(_saveDir, "firmware.json");
 
     /// <summary>The regions (MdCore.McdBios.FileNames order: Japan, USA, Europe) whose Sega CD BIOS was imported.</summary>
     public string McdBiosRegions => string.Join(", ", new[] { "Japan", "USA", "Europe" }.Where((_, r) => File.Exists(System.IO.Path.Combine(_saveDir, MdCore.McdBios.FileNames[r][0]))));

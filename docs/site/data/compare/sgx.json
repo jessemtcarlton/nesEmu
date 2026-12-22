@@ -1,0 +1,68 @@
+{
+  "set": "sgx",
+  "name": "SuperGrafx",
+  "date": "2026-12-22",
+  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames",
+  "reference": "Beetle SuperGrafx v1.29.0 9c11dcd",
+  "sample": 5,
+  "titles": [
+    {
+      "title": "1941 - Counter Attack (Japan)",
+      "status": "close",
+      "ssim": 0.9577,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9879,
+      "ramIdentical": 18,
+      "ramDivergence": 18,
+      "audio": 0.9064
+    },
+    {
+      "title": "Aldynes - The Misson Code for Rage Crisis (Japan)",
+      "status": "match",
+      "ssim": 0.9999,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9983,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9916
+    },
+    {
+      "title": "Battle Ace (Japan)",
+      "status": "match",
+      "ssim": 0.9725,
+      "videoOffset": 0,
+      "videoDivergence": 611,
+      "ram": 0.9838,
+      "ramIdentical": 7,
+      "ramDivergence": 9,
+      "audio": 0.9525
+    },
+    {
+      "title": "Daimakaimura (Japan)",
+      "status": "close",
+      "ssim": 0.8769,
+      "videoOffset": -1,
+      "videoDivergence": 250,
+      "ram": 0.9942,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9931
+    },
+    {
+      "title": "Madou King Granzort (Japan)",
+      "status": "match",
+      "ssim": 0.998,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9979,
+      "ramIdentical": 4,
+      "ramDivergence": 4,
+      "audio": 0.9853
+    }
+  ],
+  "triage": [
+    "3 of 5 match; the two close ones show the same screens a frame apart."
+  ]
+}

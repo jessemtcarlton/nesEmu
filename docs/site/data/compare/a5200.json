@@ -1,0 +1,233 @@
+{
+  "set": "a5200",
+  "name": "Atari 5200",
+  "date": "2026-12-22",
+  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames",
+  "reference": "Atari800 7.3.0 4bbc6e4",
+  "sample": 20,
+  "titles": [
+    {
+      "title": "Activision Decathlon, The (USA)",
+      "status": "close",
+      "ssim": 0.8722,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.9978,
+      "ramIdentical": 28,
+      "ramDivergence": 28,
+      "audio": 0.9374
+    },
+    {
+      "title": "Beamrider (USA)",
+      "status": "diverges",
+      "ssim": 0.8095,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.9968,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 1
+    },
+    {
+      "title": "Buck Rogers - Planet of Zoom (USA)",
+      "status": "diverges",
+      "ssim": 0.5911,
+      "videoOffset": 10,
+      "videoDivergence": 30,
+      "ram": 0.914,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.7272
+    },
+    {
+      "title": "Choplifter! (USA)",
+      "status": "close",
+      "ssim": 0.9133,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.954,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9803
+    },
+    {
+      "title": "Defender (USA)",
+      "status": "diverges",
+      "ssim": 0.7072,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.9632,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.8627
+    },
+    {
+      "title": "Frogger (USA)",
+      "status": "diverges",
+      "ssim": 0.6974,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.9795,
+      "ramIdentical": 28,
+      "ramDivergence": 28,
+      "audio": 0.4667
+    },
+    {
+      "title": "Gremlins (USA)",
+      "status": "diverges",
+      "ssim": 0.6581,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.8574,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.8064
+    },
+    {
+      "title": "James Bond 007 (USA)",
+      "status": "diverges",
+      "ssim": 0.3938,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.9558,
+      "ramIdentical": 65,
+      "ramDivergence": 29,
+      "audio": 0.3333
+    },
+    {
+      "title": "Kaboom! (USA)",
+      "status": "close",
+      "ssim": 0.8555,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.9956,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.7333
+    },
+    {
+      "title": "Mario Bros. (USA)",
+      "status": "diverges",
+      "ssim": 0.7538,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.9797,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9462
+    },
+    {
+      "title": "Missile Command (USA)",
+      "status": "diverges",
+      "ssim": 0.6444,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.9532,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.8971
+    },
+    {
+      "title": "Mr. Do!'s Castle (USA)",
+      "status": "diverges",
+      "ssim": 0.8173,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.9231,
+      "ramIdentical": 155,
+      "ramDivergence": 15,
+      "audio": 0.1667
+    },
+    {
+      "title": "Pengo (USA)",
+      "status": "diverges",
+      "ssim": 0.5686,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.727,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.725
+    },
+    {
+      "title": "Q-bert (USA)",
+      "status": "diverges",
+      "ssim": 0.7594,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.9973,
+      "ramIdentical": 8,
+      "ramDivergence": 6,
+      "audio": 0.9182
+    },
+    {
+      "title": "RealSports Baseball (USA)",
+      "status": "close",
+      "ssim": 0.8654,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.9967,
+      "ramIdentical": 4,
+      "ramDivergence": 617,
+      "audio": 0.6705
+    },
+    {
+      "title": "RealSports Tennis (USA)",
+      "status": "close",
+      "ssim": 0.8807,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.9837,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.6486
+    },
+    {
+      "title": "Space Dungeon (USA)",
+      "status": "diverges",
+      "ssim": 0.6074,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.783,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.8
+    },
+    {
+      "title": "Star Trek - Strategic Operations Simulator (USA)",
+      "status": "diverges",
+      "ssim": 0.3488,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.9699,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.3254
+    },
+    {
+      "title": "Super Breakout (USA)",
+      "status": "diverges",
+      "ssim": 0.759,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.9925,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.8823
+    },
+    {
+      "title": "Wizard of Wor (USA)",
+      "status": "diverges",
+      "ssim": 0.6336,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.9407,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.7988
+    }
+  ],
+  "triage": [
+    "Atari800 outputs 336 pixels wide against BeamRacer's 320; the same screens (Beamrider's player prompt) and RAM 0.92-1.00. Picture likeness stays 0.6-0.87 (unknown: the horizontal window and the palette)."
+  ]
+}

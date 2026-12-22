@@ -20,18 +20,26 @@ for the project from public documentation. You can still give it the console's o
 | Sega CD / Mega-CD | the BIOS ROM (128 KB) | optional: a built-in BIOS is included | one per region: `bios_CD_U.bin` (USA), `bios_CD_E.bin` (Europe), `bios_CD_J.bin` (Japan); also found as `segacd_bios_us.bin`, `mega-cd_bios_eu.bin`, `mega-cd_bios_jp.bin` and similar |
 | VIC-20 | KERNAL, BASIC and character ROM | optional: BeamRacer's own KERNAL, BASIC and font are included | a zip or folder of the three ROMs (8 KB KERNAL, 8 KB BASIC, 4 KB characters); a 1541 drive ROM (16 KB) for the true drive |
 | Commodore 64 | KERNAL, BASIC and character ROM | optional, as above | a zip or folder of the three ROMs (8 KB each, 4 KB characters); a 1541 drive ROM (16 KB) |
+| Atari 400/800/XL/XE | the OS ROM; BASIC | optional: BeamRacer's own OS is included (no BASIC) | a zip, folder or file: the 10 KB 400/800 OS, the 16 KB XL/XE OS, the 8 KB BASIC (told apart by size; unverified with real ROMs) |
 | MSX, MSX2 | main ROM (BIOS and BASIC), MSX2 SUB-ROM, disk ROM | optional: BeamRacer's own BIOS, SUB-ROM, disk ROM and DOS are included (no BASIC) | the 32 KB main ROM; for the MSX2 the 16 KB SUB-ROM; a 16 KB disk ROM for the WD2793 interface |
+| FM Towns | system ROM, OS ROM, font ROM (and dictionary ROM) | **required**: BeamRacer has no FM Towns boot ROM of its own yet | a zip or folder with `fmt_sys.rom` (256 KB), `fmt_dos.rom` (512 KB), `fmt_fnt.rom` (256 KB), optionally `fmt_dic.rom` (512 KB) |
 | Plugin platforms | as the plugin declares | depends on the plugin: some have a built-in replacement, some need the file | the plugin's file name |
 
-## The three-way BIOS setting
+## The BIOS setting: Auto, Built-in, Original, From library
 
-The FDS, GBA, 32X and Sega CD each have the same three choices:
+The FDS, GBA, Super NES add-ons (Sufami Turbo, Satellaview), Pokémon Mini, 32X and Sega CD each have the same four choices
+(the plugin platforms with a BIOS, such as the Atari 5200, 7800 and Lynx, have them in their settings window):
 
 | Choice | Desktop caption | Android caption | Meaning |
 |---|---|---|---|
 | Automatic (default) | Automatic (disksys.rom if found, else built-in) / Automatic (gba_bios.bin if found, else built-in) / Automatic (the original files if found, else built-in) | Auto | your file when one is found, otherwise the built-in one |
 | Built-in | Built-in (BeamRacer's own) | Built-in | always BeamRacer's |
 | Original only | Original disksys.rom only / Original gba_bios.bin only / Original files only | Original only / gba_bios.bin / Original files | only your file; the game does not start without it |
+| From library | From library (the copy found in the library folders) | Library | only a copy the library scan found ([BIOS files in the library](#bios-files-in-the-library)); the game does not start without it |
+
+Automatic also uses a copy found in the library when no file of yours is found, before the built-in one. **From library** is
+greyed out on the desktop (with a tooltip saying why) while the library holds no usable copy; on Android choosing it then
+shows a note and keeps the old choice.
 
 Where the settings are:
 
@@ -45,6 +53,20 @@ Where the settings are:
 
 - VIC-20 and C64: desktop **Emulation > Commodore > Firmware**; Android ☰ > **Commodore VIC-20 / 64** > **Firmware** and
   the three **Import ... (zip)** buttons.
+
+- Atari 400/800/XL/XE: desktop **Emulation > Atari computers > Operating system**; Android ☰ > **Atari 400 / 800 / XL / XE** >
+  **Operating system** (Auto, Built-in, From library) and **Import Atari OS / BASIC ROMs**. Automatic uses your ROMs, else the
+  ones the library found, else BeamRacer's own OS.
+
+BeamRacer's own Atari OS boots disks (`.atr`, `.atx`), tapes (`.cas`), binary load files (`.xex`) and cartridges, and gives
+programs the documented OS interface: the vectors, CIO with the screen editor (E:), display (S:, graphics 0-15), keyboard (K:)
+and cassette (C:) handlers, SIO and the disk interface, the vertical blank and its timers. DOS disks work (their D: handler
+is DOS's own). It has no BASIC: programs written in BASIC need the original BASIC ROM, and programs that call undocumented OS
+routines need the original OS.
+- FM Towns: desktop **Emulation > FM Towns > Firmware** (Automatic, Original ROMs only, From the library; **Set the FM Towns
+  ROMs (folder or zip)...**, **Forget the ROMs**); Android ☰ > **FM Towns** > **Firmware** (Auto, Original ROMs, From library)
+  and **Import FM Towns ROM set (zip)...**. Automatic uses your set, else the one the library found. Every choice needs the
+  original ROMs for now.
 
 BeamRacer's own Commodore firmware loads and runs cartridges, programs (`.prg`), tapes and disks and has a small BASIC
 (LOAD, RUN, LIST, PRINT, variables, FOR, GOSUB, DIM, POKE / PEEK and the common functions). Disk programs that bring their own
@@ -62,10 +84,44 @@ screen saying so. The MSX2 SUB-ROM is BeamRacer's own too (the screen modes, pal
 
 A change restarts a running GBA, 32X or Sega CD game; the FDS choice applies from the next disk game loaded.
 
+## BIOS files in the library
+
+The library scan (desktop: opening the Library window; Android: the Library screen) also looks for firmware in the library
+folders, up to eight folders deep:
+
+- loose files whose size is that of a known firmware image are hashed; a file is recognised by its size, CRC32 and SHA-1,
+  whatever its name ("✓" when the SHA-1 matched as well, "?" when only the CRC32 did);
+- `.zip` files whose name or folder says "bios", "firmware", "system card", "syscard" or "boot rom" are looked into (the
+  No-Intro `[BIOS]` sets, a "BIOS Files" folder);
+- files named like firmware that match nothing known are listed as unrecognised and never used.
+
+The known images are listed by platform and role in `src/NesCore/Firmware/FirmwareCatalog.cs`, with their hashes from the
+public libretro-database `System.dat` list. Hashes are identifiers only: BeamRacer contains no firmware. The Atari
+400/800/XL/XE's OS (400/800 OS-A or OS-B, XL/XE) and BASIC come from the library with **From the library** in its Operating
+system menu, or with Automatic when no ROMs of yours are set (the 10 KB image for the 400/800 model, the 16 KB one for the
+XL/XE). The FM Towns' system, OS, font and dictionary ROMs come
+from the library with **From the library**, or with Automatic when no set of yours is chosen. The MSX's main ROM, SUB-ROM and disk ROM
+come from the library with **From library** in its BIOS menu, or with Automatic when none of yours is set (an MSX2 main ROM
+before an MSX one, with the SUB-ROM of the same model). The Commodore ROMs are not in that list:
+set them in the Commodore menu as before.
+
+Firmware files never appear as games. The list of what was found is kept (`firmware.json` in the data folder; Android: in the
+app's storage) for the next start.
+
+A platform's firmware has **roles**: one file (the GBA BIOS), several files that together form the firmware (the 32X's 68000,
+master SH-2 and slave SH-2 boot ROMs), or variants of one role (the Sega CD BIOS per region, the Game Boy boot ROM per
+model). Roles either combine freely or only as a **set**: the 32X runs the three originals together or the three built-in
+programs, never a mix, so an incomplete set in the library is listed but not used. Among variants, the game decides: a US
+Sega CD disc gets the U BIOS (else E, else J), a Japanese disc the J one; a Game Boy Color game the CGB boot ROM.
+
+With the Game Boy's **Start games with BeamRacer's own boot intro** chosen and no original boot ROM set, a verified boot ROM
+from the library runs instead of BeamRacer's intro.
+
 ## Where BeamRacer looks for your files
 
 Desktop, in this order: a file you chose with **Set ...** (it is copied into the data folder), the data folder
-(`%APPDATA%\BeamRacer` or `UserData`), the folder of `BeamRacer.exe`, and the game's folder. For the 32X all three files
+(`%APPDATA%\BeamRacer` or `UserData`), the folder of `BeamRacer.exe`, the game's folder, and then (Automatic only) the
+library's copy. For the 32X all three files
 must be in the same folder, with the right sizes. The GBA BIOS is also found under the names `GBA_BIOS.bin`,
 `GBA_BIOS.BIN`, `gba.bin` and `bios.gba`. Environment variables `NES_FDS_BIOS` and `GBA_BIOS` can also name a file
 (meant for testing).

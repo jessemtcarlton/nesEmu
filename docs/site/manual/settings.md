@@ -89,7 +89,14 @@ lists, numbers). See the [SDK guide](../sdk.md).
 ### Library
 
 The Library window's folder button holds the library settings: the folder, **Show library when BeamRacer starts without
-a game**, and box art. See [The library](library.md).
+a game**, and box art. See [The library](library.md). The library scan also finds BIOS files for the BIOS settings' **From
+library** choice ([Firmware](firmware.md#bios-files-in-the-library)).
+
+### Auto states
+
+**File > Auto states** (desktop) and ☰ > **Save / load state** (Android): **Save a state when the game closes** (on),
+**Resume when a game opens** (Ask, Always, Never; default Ask) and **Autosave every** (Off, 1, 2, 5, 10 minutes; default 5).
+See [Auto states](saves-and-states.md#auto-states).
 
 ### Tool windows
 

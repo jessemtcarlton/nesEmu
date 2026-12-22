@@ -10,3 +10,43 @@ Titles are the No-Intro names of the files in the set that was swept. No game da
 
 Not yet swept: no per-title results are stored for this set. Run a sweep with `--json` (see [CONTRIBUTING](../CONTRIBUTING.md)).
 
+## Compared with reference libretro cores
+
+A sample of each set ran from power-on in BeamRacer and in a public libretro core, run as a black box, with the same scripted input (`NesTest lrcompare`; the cores, versions and rules are in [the reference-core list](../../cleanroom/LIBRETRO-REFERENCE.md)). Columns: picture likeness (mean SSIM of the luma at 160x120, 1 = the same), system-RAM likeness (share of identical blocks of 1/2048 of the RAM, at least 16 bytes, frame by frame) and sound likeness (spectral correlation per second), each at the best frame offset within ±10 frames (the picture also at the best shift within ±12 pixels of 160x120, as cores show different overscan and borders). **match**: picture >= 0.97, sound >= 0.85, RAM >= 0.95; **close**: picture >= 0.85; **diverges**: less. A difference is not a verdict: the verdict column says, after a look, whose behaviour it is (ours: a bug of ours; theirs: the reference core's; boot: power-on or boot timing only; unknown).
+
+### Game Boy Advance against mGBA 0.11-199-0756cfb
+
+Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames; 20 titles spread over the set.
+
+Findings:
+
+- Pictures and sound are near identical for most titles (picture 0.94-1.00, sound 0.95-1.00); the RAM compared is IWRAM against mGBA's SYSTEM_RAM and drifts while the pictures stay the same (unknown which area mGBA exposes there).
+
+| Result | Titles |
+|---|---|
+| close | 17 |
+| diverges | 3 |
+
+| Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
+|---|---|---|---|---|---|---|---|
+| 007 - Everything or Nothing (USA, Europe) (En,Fr,De) | close | 0.943 | 0 | 0.477 | 0.997 |  |  |
+| Avatar - The Last Airbender (USA) | close | 0.918 | -3 | 0.609 | 0.999 |  |  |
+| Digimon Racing (USA) (En,Fr,De,Es,It) | close | 0.991 | 1 | 0.528 | 0.988 |  |  |
+| Final Fight One (USA) | close | 0.979 | 0 | 0.811 | 0.559 |  |  |
+| GT Advance - Championship Racing (USA, Europe) | close | 0.978 | 0 | 0.546 | 0.997 |  |  |
+| Ice Age 2 - The Meltdown (USA) | close | 0.987 | 2 | 0.397 | 0.992 |  |  |
+| Kingdom Hearts - Chain of Memories (USA) | close | 1 | 0 | 0.665 | 0.998 |  |  |
+| Looney Tunes Double Pack (USA) | close | 1 | 0 | 0.695 | 0.96 |  |  |
+| Megaman - Battle Network 5 - Team Protoman (USA) | close | 0.998 | 0 | 0.273 | 0.952 |  |  |
+| Ms. Pac-Man - Maze Madness (USA) | close | 0.997 | 1 | 0.245 | 1 |  |  |
+| Pac-Man Collection (USA) | close | 0.957 | -3 | 0.055 | 0.994 |  |  |
+| Punch King - Arcade Boxing (USA) | close | 0.995 | 0 | 0.675 | 0.998 |  |  |
+| SD Gundam G Generation Advance (Japan) | close | 0.971 | 1 | 0.511 | 0.989 |  |  |
+| Sonic Pinball Party (USA) (En,Ja,Fr,De,Es,It) | close | 0.95 | 3 | 0.65 | 0.952 |  |  |
+| Super Robot Taisen - Original Generation 2 (USA) | close | 0.998 | 0 | 0.741 | 0.94 |  |  |
+| Tony Hawk's American Sk8land (USA) | close | 0.997 | 0 | 0.262 | 0.995 |  |  |
+| WarioWare - Twisted! (USA, Australia) | close | 0.998 | 0 | 0.294 | 0.984 |  |  |
+| Boktai - The Sun Is in Your Hand (USA) | diverges | 0.671 | 0 | 0.609 | 0.942 | boot | BeamRacer's cartridge clock starts unset, so the game asks for the time; mGBA's clock is set |
+| Classic NES Series - Metroid (USA, Europe) | diverges | 0.589 | -1 | 0.003 | 0.711 | ours | stays on the title screen through the Start presses; mGBA starts the game (known issue) |
+| Ed, Edd n Eddy - Jawbreakers! (USA) (Rev 1) | diverges | 0.728 | -3 | 0.618 | 0.893 | boot | the same screen with the scrolling background a few pixels apart |
+

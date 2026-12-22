@@ -1,0 +1,239 @@
+{
+  "set": "gba",
+  "name": "Game Boy Advance",
+  "date": "2026-12-22",
+  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames",
+  "reference": "mGBA 0.11-199-0756cfb",
+  "sample": 20,
+  "titles": [
+    {
+      "title": "007 - Everything or Nothing (USA, Europe) (En,Fr,De)",
+      "status": "close",
+      "ssim": 0.9425,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.4772,
+      "ramIdentical": 1,
+      "ramDivergence": 1,
+      "audio": 0.9965
+    },
+    {
+      "title": "Avatar - The Last Airbender (USA)",
+      "status": "close",
+      "ssim": 0.9177,
+      "videoOffset": -3,
+      "videoDivergence": 63,
+      "ram": 0.6093,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9986
+    },
+    {
+      "title": "Boktai - The Sun Is in Your Hand (USA)",
+      "status": "diverges",
+      "ssim": 0.671,
+      "videoOffset": 0,
+      "videoDivergence": 68,
+      "ram": 0.6087,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.942,
+      "verdict": "boot",
+      "note": "BeamRacer's cartridge clock starts unset, so the game asks for the time; mGBA's clock is set"
+    },
+    {
+      "title": "Classic NES Series - Metroid (USA, Europe)",
+      "status": "diverges",
+      "ssim": 0.5892,
+      "videoOffset": -1,
+      "videoDivergence": 32,
+      "ram": 0.0026,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.7109,
+      "verdict": "ours",
+      "note": "stays on the title screen through the Start presses; mGBA starts the game (known issue)"
+    },
+    {
+      "title": "Digimon Racing (USA) (En,Fr,De,Es,It)",
+      "status": "close",
+      "ssim": 0.9905,
+      "videoOffset": 1,
+      "videoDivergence": 328,
+      "ram": 0.5275,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9882
+    },
+    {
+      "title": "Ed, Edd n Eddy - Jawbreakers! (USA) (Rev 1)",
+      "status": "diverges",
+      "ssim": 0.7275,
+      "videoOffset": -3,
+      "videoDivergence": 30,
+      "ram": 0.6183,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.8927,
+      "verdict": "boot",
+      "note": "the same screen with the scrolling background a few pixels apart"
+    },
+    {
+      "title": "Final Fight One (USA)",
+      "status": "close",
+      "ssim": 0.9788,
+      "videoOffset": 0,
+      "videoDivergence": 649,
+      "ram": 0.8109,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.5588
+    },
+    {
+      "title": "GT Advance - Championship Racing (USA, Europe)",
+      "status": "close",
+      "ssim": 0.9784,
+      "videoOffset": 0,
+      "videoDivergence": 752,
+      "ram": 0.5461,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.997
+    },
+    {
+      "title": "Ice Age 2 - The Meltdown (USA)",
+      "status": "close",
+      "ssim": 0.9873,
+      "videoOffset": 2,
+      "videoDivergence": 52,
+      "ram": 0.3973,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9922
+    },
+    {
+      "title": "Kingdom Hearts - Chain of Memories (USA)",
+      "status": "close",
+      "ssim": 0.9998,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.6649,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9982
+    },
+    {
+      "title": "Looney Tunes Double Pack (USA)",
+      "status": "close",
+      "ssim": 0.9998,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.6945,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9602
+    },
+    {
+      "title": "Megaman - Battle Network 5 - Team Protoman (USA)",
+      "status": "close",
+      "ssim": 0.9983,
+      "videoOffset": 0,
+      "videoDivergence": 199,
+      "ram": 0.2725,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9521
+    },
+    {
+      "title": "Ms. Pac-Man - Maze Madness (USA)",
+      "status": "close",
+      "ssim": 0.9974,
+      "videoOffset": 1,
+      "videoDivergence": 361,
+      "ram": 0.2448,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 1
+    },
+    {
+      "title": "Pac-Man Collection (USA)",
+      "status": "close",
+      "ssim": 0.9571,
+      "videoOffset": -3,
+      "videoDivergence": 52,
+      "ram": 0.0548,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9942
+    },
+    {
+      "title": "Punch King - Arcade Boxing (USA)",
+      "status": "close",
+      "ssim": 0.9946,
+      "videoOffset": 0,
+      "videoDivergence": 200,
+      "ram": 0.6749,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9979
+    },
+    {
+      "title": "SD Gundam G Generation Advance (Japan)",
+      "status": "close",
+      "ssim": 0.9712,
+      "videoOffset": 1,
+      "videoDivergence": 84,
+      "ram": 0.5111,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9894
+    },
+    {
+      "title": "Sonic Pinball Party (USA) (En,Ja,Fr,De,Es,It)",
+      "status": "close",
+      "ssim": 0.9504,
+      "videoOffset": 3,
+      "videoDivergence": 298,
+      "ram": 0.6504,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9523
+    },
+    {
+      "title": "Super Robot Taisen - Original Generation 2 (USA)",
+      "status": "close",
+      "ssim": 0.9975,
+      "videoOffset": 0,
+      "videoDivergence": 779,
+      "ram": 0.7408,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9403
+    },
+    {
+      "title": "Tony Hawk's American Sk8land (USA)",
+      "status": "close",
+      "ssim": 0.997,
+      "videoOffset": 0,
+      "videoDivergence": 419,
+      "ram": 0.2622,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9952
+    },
+    {
+      "title": "WarioWare - Twisted! (USA, Australia)",
+      "status": "close",
+      "ssim": 0.9983,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.2937,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9835
+    }
+  ],
+  "triage": [
+    "Pictures and sound are near identical for most titles (picture 0.94-1.00, sound 0.95-1.00); the RAM compared is IWRAM against mGBA's SYSTEM_RAM and drifts while the pictures stay the same (unknown which area mGBA exposes there)."
+  ]
+}

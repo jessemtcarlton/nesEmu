@@ -21,23 +21,25 @@ public partial class MainActivity
         _host.MsxModelSetting = Store.GetInt(PrefMsxMachine, 0) switch { 1 => MsxModel.Msx1, 2 => MsxModel.Msx2, _ => null };
         _host.MsxRegionSetting = Store.GetInt(PrefMsxRegion, 0) switch { 1 => MsxRegion.Japan, 2 => MsxRegion.Europe, 3 => MsxRegion.Usa, _ => null };
         _host.MsxPalSetting = Store.GetInt(PrefMsxVideo, 0) switch { 1 => false, 2 => true, _ => null };
-        _host.MsxFirmwareSetting = (MsxFirmwareChoice)Math.Clamp(Store.GetInt(PrefMsxFirmware, 0), 0, 2);
+        int fw = Math.Clamp(Store.GetInt(PrefMsxFirmware, 0), 0, 3); // 3: from the library (NesCore.Firmware)
+        _host.MsxFirmwareSetting = fw == 3 ? MsxFirmwareChoice.Original : (MsxFirmwareChoice)fw;
         _host.MsxFmSetting = Store.GetBoolean(PrefMsxFm, true);
         _host.MsxMouseSetting = Store.GetBoolean(PrefMsxMouse, false);
-        _host.MsxRomsFor = () => MsxContent.ReadRoms(Existing(MsxRomPath(RequestMsxMain)), Existing(MsxRomPath(RequestMsxSub)), Existing(MsxRomPath(RequestMsxDisk)));
+        MsxRoms? Yours() => MsxContent.ReadRoms(Existing(MsxRomPath(RequestMsxMain)), Existing(MsxRomPath(RequestMsxSub)), Existing(MsxRomPath(RequestMsxDisk)));
+        _host.MsxRomsFor = () => fw switch { 3 => MsxContent.LibraryRoms(), 2 => Yours(), _ => Yours() ?? MsxContent.LibraryRoms() };
     }
 
     void BuildMsxRows()
     {
-        Section("MSX / MSX2");
+        SectionFor("MSX / MSX2", NesCore.Systems.SystemScope.Msx);
         Choice("Machine", new[] { "Auto", "MSX", "MSX2" }, () => Store.GetInt(PrefMsxMachine, 0),
             i => { Store.Edit()!.PutInt(PrefMsxMachine, i)!.Apply(); MsxChanged(); }, () => !_host.NetplayActive);
         Choice("Region (keyboard)", new[] { "Auto", "Japan", "Europe", "USA" }, () => Store.GetInt(PrefMsxRegion, 0),
             i => { Store.Edit()!.PutInt(PrefMsxRegion, i)!.Apply(); MsxChanged(); }, () => !_host.NetplayActive);
         Choice("Video", new[] { "Auto", "60 Hz", "50 Hz" }, () => Store.GetInt(PrefMsxVideo, 0),
             i => { Store.Edit()!.PutInt(PrefMsxVideo, i)!.Apply(); MsxChanged(); }, () => !_host.NetplayActive);
-        Choice("BIOS", new[] { "Auto", "Built-in", "Original ROMs" }, () => (int)_host.MsxFirmwareSetting,
-            i => { Store.Edit()!.PutInt(PrefMsxFirmware, i)!.Apply(); MsxChanged(); }, () => !_host.NetplayActive);
+        Choice("BIOS", new[] { "Auto", "Built-in", "Original ROMs", "Library" }, () => Math.Clamp(Store.GetInt(PrefMsxFirmware, 0), 0, 3),
+            i => { if (!LibraryFirmwareOk(i == 3, "msx")) return; Store.Edit()!.PutInt(PrefMsxFirmware, i)!.Apply(); MsxChanged(); }, () => !_host.NetplayActive);
         foreach (var (req, text) in new[] { (RequestMsxMain, "Import MSX main ROM (32 KB)"), (RequestMsxSub, "Import MSX2 SUB-ROM (16 KB)"), (RequestMsxDisk, "Import disk ROM (16 KB)") })
         {
             int r = req;

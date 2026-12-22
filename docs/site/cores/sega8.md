@@ -210,7 +210,7 @@ save file is loaded for all of them but written only once the game has enabled i
 **Region.** Japanese is chosen by override, else SG-1000, else a Japanese file-name tag, else the header region code (3 or 5)
 when the name has no region tag, else a `.mk3` extension. PAL is chosen by override, else by a Europe / Australia name tag
 with no NTSC tag. The FM unit is fitted on Japanese Master Systems when `FmUnit` is on (the default). All three are host
-settings (`PalOverride`, `JapaneseOverride`, `FmUnit`, set in `src/NesEmu/EmulatorHost.System.cs` and
+settings (`PalOverride`, `JapaneseOverride`, `FmUnit`, set in `src/BeamRacer.Host/EmulatorHost.System.cs` and
 `src/NesAndroid/EmulatorHost.System.cs`).
 
 **Peripherals.** Pads (port A / B, active low, TR / TH output read-back), Pause on NMI, Game Gear Start, the Light Phaser on

@@ -191,6 +191,19 @@ dotnet_diagnostic.CA1708.severity = none
 dotnet_diagnostic.CA2213.severity = suggestion
 dotnet_diagnostic.CA2000.severity = suggestion
 
+[src/BeamRacer.Host/**.cs]
+# The desktop front end's shared half, moved out of src/NesEmu unchanged: its disposables (the video recorder handed between
+# threads, netplay transports owned by the session, the present thread's event) are checked by hand as they were there.
+dotnet_diagnostic.CA2213.severity = suggestion
+dotnet_diagnostic.CA2000.severity = suggestion
+
+[src/BeamRacer.Avalonia/**.cs]
+# Avalonia: controls and windows are owned by the visual tree and release their bitmaps and tokens when they leave it (or are
+# closed), and the sound device is handed to the host, which disposes it at shutdown; the analyzers cannot see either.
+dotnet_diagnostic.CA1001.severity = suggestion
+dotnet_diagnostic.CA2000.severity = suggestion
+dotnet_diagnostic.CA2213.severity = suggestion
+
 [src/NesAndroid/**.cs]
 # Android views, paints, bitmaps and other Java peers are IDisposable; views belong to the view hierarchy and the rest live
 # as long as their activity, released by the Java and .NET GCs together. Bitmaps and other large native buffers are

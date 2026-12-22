@@ -92,7 +92,8 @@ public partial class MainActivity
         CloseMenu();
         _host.MenuPaused = true;
         var dlg = new AlertDialog.Builder(this)!.SetTitle("Quit BeamRacer?")!
-            .SetMessage("Battery saves are kept. Progress since your last save or save state is lost.")!
+            .SetMessage(_host.AutoStateOnClose && _host.IsLoaded ? "Battery saves are kept, and the game is saved as \"On close\" to resume next time."
+                : "Battery saves are kept. Progress since your last save or save state is lost.")!
             .SetPositiveButton("Quit", (_, _) => Finish())!
             .SetNegativeButton("Keep playing", (_, _) => { })!
             .Create()!;

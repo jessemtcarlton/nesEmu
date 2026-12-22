@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- BeamRacer's cross-platform desktop app (preview): Avalonia UI, SDL sound and controllers, the same emulation host as
+       the Windows app (src/BeamRacer.Host). Builds for win-x64, linux-x64 and osx-arm64 (docs/AVALONIA.md):
+       dotnet publish src/BeamRacer.Avalonia -c Release -r linux-x64 -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <Optimize>true</Optimize>
+    <AssemblyName>BeamRacer.Avalonia</AssemblyName>
+    <!-- not "BeamRacer.Avalonia": inside a namespace of that name "Avalonia.Controls" would mean our own sub-namespace -->
+    <RootNamespace>BeamRacer.CrossPlatform</RootNamespace>
+    <Product>BeamRacer</Product>
+    <AssemblyTitle>BeamRacer (cross-platform preview)</AssemblyTitle>
+    <Company>BeamRacer</Company>
+    <Description>BeamRacer, a cycle-accurate multi-system emulator (cross-platform preview)</Description>
+    <ApplicationIcon>..\NesEmu\BeamRacer.ico</ApplicationIcon>
+    <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
+    <!-- no ahead-of-time or trimming yet: plugins are loaded from DLLs as in the Windows app -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\BeamRacer.Host\BeamRacer.Host.csproj" />
+  </ItemGroup>
+  <!-- the Atari consoles: a plugin built into the app from source, registered at start-up (docs/PLUGINS.md), as in BeamRacer.exe -->
+  <ItemGroup><AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute"><_Parameter1>BeamRacerPlugin</_Parameter1><_Parameter2>AtariCore</_Parameter2></AssemblyAttribute></ItemGroup>
+  <ItemGroup>
+    <!-- Avalonia UI 11 (MIT, https://github.com/AvaloniaUI/Avalonia), see THIRD-PARTY-NOTICES.txt -->
+    <PackageReference Include="Avalonia" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.24" />
+    <!-- SDL 3 (zlib) for sound and controllers through the ppy.SDL3-CS bindings (MIT, https://github.com/ppy/SDL3-CS), which
+         carry SDL's native libraries for each runtime -->
+    <PackageReference Include="ppy.SDL3-CS" Version="2026.1217.0" />
+  </ItemGroup>
+</Project>

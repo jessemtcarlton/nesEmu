@@ -1,0 +1,36 @@
+{
+  "set": "atari8bit",
+  "name": "Atari 400/800/XL/XE",
+  "date": "2026-12-22",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "source": "NesTest compat --json",
+  "games": [
+    {
+      "title": "3-D Tic-Tac-Toe (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "A.E. (USA) (Side A)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 87 PC=$0707"
+    },
+    {
+      "title": "Acey-Deucey (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Air Rescue I (USA)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 1093 PC=$0056"
+    },
+    {
+      "title": "Centipede (Europe)",
+      "status": "ok",
+      "check": "ok"
+    }
+  ]
+}

@@ -52,8 +52,11 @@ public sealed class LynxCart
     /// <summary>The games that are played with the Lynx turned on its side (a .lyx image has no header to say so).</summary>
     static int RotationByName(string name)
     {
-        string[] left = ["Gauntlet - The Third Encounter", "Klax", "NFL Football", "Lexis"];
+        string[] left = ["Gauntlet - The Third Encounter", "Klax", "Lexis"];
         foreach (var g in left) if (name.Contains(g, StringComparison.OrdinalIgnoreCase)) return 1;
+        // NFL Football is held the other way: its own text reads upside down turned left (seen in the libretro comparison)
+        string[] right = ["NFL Football"];
+        foreach (var g in right) if (name.Contains(g, StringComparison.OrdinalIgnoreCase)) return 2;
         return 0;
     }
 

@@ -1,0 +1,239 @@
+{
+  "set": "pce",
+  "name": "PC Engine",
+  "date": "2026-12-22",
+  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames",
+  "reference": "Beetle PCE v1.29.0 974fe08",
+  "sample": 20,
+  "titles": [
+    {
+      "title": "1943 Kai (Japan)",
+      "status": "match",
+      "ssim": 0.9866,
+      "videoOffset": 0,
+      "videoDivergence": 1561,
+      "ram": 0.9763,
+      "ramIdentical": 1,
+      "ramDivergence": 1,
+      "audio": 0.9777
+    },
+    {
+      "title": "Barunba (Japan)",
+      "status": "match",
+      "ssim": 0.9982,
+      "videoOffset": -1,
+      "videoDivergence": -1,
+      "ram": 0.9889,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.922
+    },
+    {
+      "title": "Bonk's Adventure (USA)",
+      "status": "match",
+      "ssim": 0.9864,
+      "videoOffset": 0,
+      "videoDivergence": 772,
+      "ram": 0.9774,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9809
+    },
+    {
+      "title": "Chibi Maruko-chan - Quiz de Piihyara (Japan)",
+      "status": "match",
+      "ssim": 0.9981,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9857,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9248
+    },
+    {
+      "title": "Darius Plus (Japan) (SG Enhanced)",
+      "status": "diverges",
+      "ssim": 0.6833,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.9554,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9518,
+      "verdict": "boot",
+      "note": "the same stage with the enemies a few frames apart"
+    },
+    {
+      "title": "Dragon Spirit (USA)",
+      "status": "match",
+      "ssim": 0.9978,
+      "videoOffset": 0,
+      "videoDivergence": 42,
+      "ram": 0.993,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9785
+    },
+    {
+      "title": "Fighting Run (Japan)",
+      "status": "match",
+      "ssim": 0.9853,
+      "videoOffset": -1,
+      "videoDivergence": 1274,
+      "ram": 0.9789,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9969
+    },
+    {
+      "title": "Ganbare! Golf Boys (Japan)",
+      "status": "close",
+      "ssim": 0.9692,
+      "videoOffset": 1,
+      "videoDivergence": 30,
+      "ram": 0.9651,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9767
+    },
+    {
+      "title": "Hisou Kihei X-SERD (Japan)",
+      "status": "match",
+      "ssim": 0.9933,
+      "videoOffset": -1,
+      "videoDivergence": 423,
+      "ram": 0.9511,
+      "ramIdentical": 2,
+      "ramDivergence": 2,
+      "audio": 0.9246
+    },
+    {
+      "title": "Keith Courage in Alpha Zones (USA)",
+      "status": "match",
+      "ssim": 0.9961,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9804,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9881
+    },
+    {
+      "title": "Mahjong Gakuen - Touma Soushirou Toujou (Japan)",
+      "status": "match",
+      "ssim": 0.9793,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.994,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9828
+    },
+    {
+      "title": "Momotarou Katsugeki (Japan)",
+      "status": "match",
+      "ssim": 0.9953,
+      "videoOffset": -3,
+      "videoDivergence": 603,
+      "ram": 0.9683,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9128
+    },
+    {
+      "title": "NHK Taiga Drama - Taiheiki (Japan)",
+      "status": "diverges",
+      "ssim": 0.2752,
+      "videoOffset": -10,
+      "videoDivergence": 44,
+      "ram": 0.9185,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.3135,
+      "verdict": "unknown",
+      "note": "BeamRacer is still on the opening text at frame 1799; Beetle PCE is on the map"
+    },
+    {
+      "title": "Parasol Stars - The Story of Bubble Bobble III (USA)",
+      "status": "match",
+      "ssim": 0.9831,
+      "videoOffset": -1,
+      "videoDivergence": 87,
+      "ram": 0.9796,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9867
+    },
+    {
+      "title": "Pro Yakyuu World Stadium (Japan)",
+      "status": "match",
+      "ssim": 0.9989,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9959,
+      "ramIdentical": 2,
+      "ramDivergence": 4,
+      "audio": 0.9973
+    },
+    {
+      "title": "Samurai-Ghost (USA)",
+      "status": "diverges",
+      "ssim": 0.6862,
+      "videoOffset": 3,
+      "videoDivergence": 30,
+      "ram": 0.9551,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9728,
+      "verdict": "unknown",
+      "note": "the same scene with the scroll a few pixels apart"
+    },
+    {
+      "title": "Soldier Blade - Special Version (Japan)",
+      "status": "match",
+      "ssim": 0.9995,
+      "videoOffset": -1,
+      "videoDivergence": -1,
+      "ram": 0.9763,
+      "ramIdentical": 5,
+      "ramDivergence": 6,
+      "audio": 0.9913
+    },
+    {
+      "title": "Super Volleyball (USA)",
+      "status": "match",
+      "ssim": 0.9982,
+      "videoOffset": 0,
+      "videoDivergence": 313,
+      "ram": 0.9927,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9759
+    },
+    {
+      "title": "Tower of Druaga, The (Japan)",
+      "status": "match",
+      "ssim": 0.998,
+      "videoOffset": -1,
+      "videoDivergence": 324,
+      "ram": 0.9935,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.998
+    },
+    {
+      "title": "Wai Wai Mahjong - Yukai na Janyuu-tachi (Japan)",
+      "status": "match",
+      "ssim": 0.9907,
+      "videoOffset": 0,
+      "videoDivergence": 601,
+      "ram": 0.9514,
+      "ramIdentical": 5,
+      "ramDivergence": 5,
+      "audio": 0.9351
+    }
+  ],
+  "triage": [
+    "16 of 20 match once the host names a pad in ports 1 and 2 (Beetle PCE reads no pad until then)."
+  ]
+}

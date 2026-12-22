@@ -1,0 +1,238 @@
+{
+  "set": "lynx",
+  "name": "Atari Lynx",
+  "date": "2026-12-22",
+  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames",
+  "reference": "Handy 0.97 bc55d46",
+  "sample": 20,
+  "titles": [
+    {
+      "title": "A.P.B. (USA, Europe)",
+      "status": "diverges",
+      "ssim": 0.775,
+      "videoOffset": 6,
+      "videoDivergence": 188,
+      "ram": 0.9206,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.8373,
+      "verdict": "unknown",
+      "note": "the same text; BeamRacer shows the grid behind it, Handy a black background"
+    },
+    {
+      "title": "Basketbrawl (USA, Europe)",
+      "status": "close",
+      "ssim": 0.8837,
+      "videoOffset": 0,
+      "videoDivergence": 183,
+      "ram": 0.9362,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.5088
+    },
+    {
+      "title": "Bill & Ted's Excellent Adventure (USA, Europe)",
+      "status": "close",
+      "ssim": 0.8844,
+      "videoOffset": 4,
+      "videoDivergence": 193,
+      "ram": 0.924,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.7077
+    },
+    {
+      "title": "California Games (World)",
+      "status": "diverges",
+      "ssim": 0.7523,
+      "videoOffset": 8,
+      "videoDivergence": 224,
+      "ram": 0.85,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.5022
+    },
+    {
+      "title": "Crystal Mines II (USA, Europe)",
+      "status": "close",
+      "ssim": 0.8784,
+      "videoOffset": 1,
+      "videoDivergence": 184,
+      "ram": 0.9197,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.8547
+    },
+    {
+      "title": "Double Dragon (USA, Europe)",
+      "status": "close",
+      "ssim": 0.8682,
+      "videoOffset": 0,
+      "videoDivergence": 184,
+      "ram": 0.9459,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.7373
+    },
+    {
+      "title": "Fat Bobby (USA, Europe)",
+      "status": "diverges",
+      "ssim": 0.7669,
+      "videoOffset": 8,
+      "videoDivergence": 190,
+      "ram": 0.8373,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.6857
+    },
+    {
+      "title": "Gauntlet - The Third Encounter (World)",
+      "status": "diverges",
+      "ssim": 0.7607,
+      "videoOffset": 2,
+      "videoDivergence": 227,
+      "ram": 0.8166,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.6832
+    },
+    {
+      "title": "Hydra (USA, Europe)",
+      "status": "diverges",
+      "ssim": 0.6741,
+      "videoOffset": 1,
+      "videoDivergence": 189,
+      "ram": 0.8939,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.4396
+    },
+    {
+      "title": "Klax (World)",
+      "status": "diverges",
+      "ssim": 0.5709,
+      "videoOffset": 1,
+      "videoDivergence": 191,
+      "ram": 0.8028,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.5196
+    },
+    {
+      "title": "Lynx Casino (USA, Europe)",
+      "status": "diverges",
+      "ssim": 0.7095,
+      "videoOffset": 9,
+      "videoDivergence": 189,
+      "ram": 0.8563,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.7469
+    },
+    {
+      "title": "NFL Football (USA, Europe)",
+      "status": "close",
+      "ssim": 0.945,
+      "videoOffset": 1,
+      "videoDivergence": 187,
+      "ram": 0.9367,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.8161,
+      "verdict": "ours",
+      "note": "was rotated the wrong way (fixed in this branch)"
+    },
+    {
+      "title": "Paperboy (World)",
+      "status": "close",
+      "ssim": 0.9445,
+      "videoOffset": 2,
+      "videoDivergence": 184,
+      "ram": 0.9501,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.8511
+    },
+    {
+      "title": "QIX (USA, Europe)",
+      "status": "close",
+      "ssim": 0.916,
+      "videoOffset": 3,
+      "videoDivergence": 183,
+      "ram": 0.9153,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.7589
+    },
+    {
+      "title": "RoadBlasters (World)",
+      "status": "diverges",
+      "ssim": 0.8172,
+      "videoOffset": 1,
+      "videoDivergence": 189,
+      "ram": 0.9183,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.4227
+    },
+    {
+      "title": "S.T.U.N. Runner (USA, Europe)",
+      "status": "diverges",
+      "ssim": 0.8141,
+      "videoOffset": 3,
+      "videoDivergence": 192,
+      "ram": 0.9532,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.4156
+    },
+    {
+      "title": "Steel Talons (USA, Europe)",
+      "status": "close",
+      "ssim": 0.8831,
+      "videoOffset": 3,
+      "videoDivergence": 188,
+      "ram": 0.9483,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.3533
+    },
+    {
+      "title": "Super Skweek (USA, Europe)",
+      "status": "diverges",
+      "ssim": 0.7968,
+      "videoOffset": 2,
+      "videoDivergence": 191,
+      "ram": 0.9088,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.7507
+    },
+    {
+      "title": "Tournament Cyberball (USA, Europe)",
+      "status": "diverges",
+      "ssim": 0.8144,
+      "videoOffset": 1,
+      "videoDivergence": 187,
+      "ram": 0.8703,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.5884
+    },
+    {
+      "title": "World Class Soccer (USA, Europe)",
+      "status": "close",
+      "ssim": 0.8848,
+      "videoOffset": 0,
+      "videoDivergence": 184,
+      "ram": 0.936,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.6745
+    }
+  ],
+  "triage": [
+    "Handy and BeamRacer both run the user's lynxboot.img; the games start 1-9 frames apart. NFL Football was shown upside down in BeamRacer (its own text upside down; it is held turned right, not left): fixed in this branch (src/AtariCore/Lynx/LynxCart.cs), now close.",
+    "The rest reach the same screens; the remaining differences (A.P.B.: the grid behind the text drawn in BeamRacer and not in Handy at frame 1793) are not triaged."
+  ]
+}

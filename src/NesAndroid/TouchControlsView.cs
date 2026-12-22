@@ -71,6 +71,13 @@ public sealed class TouchControlsView : View
     public bool ZapperMode { get; set; }
     /// <summary>Arkanoid mode: dragging on the game image moves the paddle, a tap presses its button.</summary>
     public bool PaddleMode { get; set; }
+    /// <summary>The FM Towns mouse (null: off): a finger dragged on the picture (not on a button) moves it, a short tap clicks
+    /// the left button; a mouse over the picture moves it with its buttons. Only while an FM Towns game runs.</summary>
+    public Action<int, int, int>? TownsMouse { get; set; }
+    int _tmId = -1, _tmX, _tmY;
+    long _tmT;
+    bool _tmMoved;
+    Action? _tmRelease;
     /// <summary>Power Pad mode: a 4x3 grid replaces the D-pad / A / B.</summary>
     public bool PowerPadMode { get; set; }
     /// <summary>Show small Turbo A / Turbo B buttons next to A / B.</summary>
@@ -726,6 +733,52 @@ public sealed class TouchControlsView : View
         return true;
     }
 
+    bool TownsMouseActive => TownsMouse != null && ConsoleLayout == ConsoleSystem.FmTowns;
+
+    /// <summary>The FM Towns mouse from a finger or a mouse on the picture, in its pixels (640 wide; the NES-pixel map is scaled).
+    /// Returns true when the event was used.</summary>
+    bool TownsMouseTouch(MotionEvent e, MotionEventActions action, bool mouse)
+    {
+        var m = TownsMouse!;
+        int i = action is MotionEventActions.PointerDown or MotionEventActions.PointerUp ? e.ActionIndex : 0;
+        float x = e.GetX(i), y = e.GetY(i);
+        int id = e.GetPointerId(i);
+        if (action is MotionEventActions.Down or MotionEventActions.PointerDown)
+        {
+            if (_tmId >= 0 || HitTest(x, y) != 0 || !GameToNes(x, y, out int nx, out int ny)) return false;
+            _tmId = id; _tmX = nx * 5 / 2; _tmY = ny * 2; _tmT = e.EventTime; _tmMoved = false;
+            if (mouse) m(0, 0, MouseButtons(e));
+            return true;
+        }
+        if (id != _tmId && action != MotionEventActions.Move) return false;
+        int k = e.FindPointerIndex(_tmId);
+        if (k < 0) { _tmId = -1; return false; }
+        if (GameToNes(e.GetX(k), e.GetY(k), out int px, out int py))
+        {
+            px = px * 5 / 2; py *= 2;
+            int dx = px - _tmX, dy = py - _tmY;
+            if (Math.Abs(dx) + Math.Abs(dy) > 6) _tmMoved = true;
+            _tmX = px; _tmY = py;
+            m(dx, dy, mouse ? MouseButtons(e) : 0);
+        }
+        if (action is MotionEventActions.Up or MotionEventActions.PointerUp or MotionEventActions.Cancel)
+        {
+            _tmId = -1;
+            if (mouse) m(0, 0, 0);
+            else if (!_tmMoved && e.EventTime - _tmT < 350 && action != MotionEventActions.Cancel)
+            {
+                m(0, 0, 1); // a tap: the left button for a moment
+                _tmRelease ??= () => TownsMouse?.Invoke(0, 0, 0);
+                RemoveCallbacks(_tmRelease);
+                PostDelayed(_tmRelease, 120);
+            }
+        }
+        return action != MotionEventActions.Move || k >= 0;
+    }
+
+    static int MouseButtons(MotionEvent e) =>
+        ((e.ButtonState & MotionEventButtonState.Primary) != 0 ? 1 : 0) | ((e.ButtonState & MotionEventButtonState.Secondary) != 0 ? 2 : 0);
+
     /// <summary>Scripts' mouse (LuaPointer): the first pointer over the game picture; a touch or the primary mouse button = left.</summary>
     void TrackLuaPointer(MotionEvent e, bool hover)
     {
@@ -800,6 +853,8 @@ public sealed class TouchControlsView : View
         if (e == null) return false;
         TrackLuaPointer(e, false);
         if (Blocked) { ReleaseTouches(); return true; } // menu panel open: fingers already down here stay inert
+        if (TownsMouseActive && (_tmId >= 0 || e.ActionMasked is MotionEventActions.Down or MotionEventActions.PointerDown)
+            && TownsMouseTouch(e, e.ActionMasked, IsMouse(e)) && e.PointerCount == 1) return true; // the only finger is the mouse
         if (IsMouse(e))
         {
             // a mouse press that starts on the game picture (Zapper / paddle) stays a device gesture until it is released

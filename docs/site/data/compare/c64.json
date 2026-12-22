@@ -1,0 +1,233 @@
+{
+  "set": "c64",
+  "name": "Commodore 64",
+  "date": "2026-12-22",
+  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames",
+  "reference": "VICE x64 3.10 cd72607",
+  "sample": 20,
+  "titles": [
+    {
+      "title": "Activision Decathlon, The (USA, Europe)",
+      "status": "diverges",
+      "ssim": 0.7461,
+      "videoOffset": 1,
+      "videoDivergence": 35,
+      "ram": 0.2496,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.934
+    },
+    {
+      "title": "Astroblitz (USA, Europe)",
+      "status": "diverges",
+      "ssim": 0.8241,
+      "videoOffset": 3,
+      "videoDivergence": 30,
+      "ram": 0.3689,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 1
+    },
+    {
+      "title": "Blueprint (USA, Europe)",
+      "status": "close",
+      "ssim": 0.9051,
+      "videoOffset": 4,
+      "videoDivergence": 1032,
+      "ram": 0.1101,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 1
+    },
+    {
+      "title": "Clowns (Japan) (v01) (MAX)",
+      "status": "diverges",
+      "ssim": 0.7102,
+      "videoOffset": 4,
+      "videoDivergence": 30,
+      "ram": 0.0191,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 1
+    },
+    {
+      "title": "Diamond Mine (USA, Europe)",
+      "status": "diverges",
+      "ssim": 0.4992,
+      "videoOffset": 6,
+      "videoDivergence": 30,
+      "ram": 0.1055,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.8
+    },
+    {
+      "title": "Facemaker (USA, Europe)",
+      "status": "diverges",
+      "ssim": 0.2088,
+      "videoOffset": -2,
+      "videoDivergence": 30,
+      "ram": 0.0159,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 1
+    },
+    {
+      "title": "Gorf (USA, Europe)",
+      "status": "diverges",
+      "ssim": 0.824,
+      "videoOffset": 2,
+      "videoDivergence": 30,
+      "ram": 0.1019,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.6779
+    },
+    {
+      "title": "Juice! (USA, Europe)",
+      "status": "close",
+      "ssim": 0.8829,
+      "videoOffset": 2,
+      "videoDivergence": 30,
+      "ram": 0.1428,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.8937
+    },
+    {
+      "title": "Leader Board - Pro Golf Simulator (USA, Europe)",
+      "status": "diverges",
+      "ssim": 0.0988,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.7747,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.2823
+    },
+    {
+      "title": "Maze Man (USA, Europe)",
+      "status": "diverges",
+      "ssim": 0.0459,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.0078,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 1
+    },
+    {
+      "title": "Mountain King (USA, Europe)",
+      "status": "diverges",
+      "ssim": 0.7009,
+      "videoOffset": 9,
+      "videoDivergence": 30,
+      "ram": 0.2328,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.4243
+    },
+    {
+      "title": "Number Nabber, Shape Grabber (USA, Europe)",
+      "status": "diverges",
+      "ssim": 0.4491,
+      "videoOffset": 8,
+      "videoDivergence": 30,
+      "ram": 0.0586,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 1
+    },
+    {
+      "title": "Pinball Spectacular (World) (MAX)",
+      "status": "diverges",
+      "ssim": 0.759,
+      "videoOffset": -1,
+      "videoDivergence": 30,
+      "ram": 0.0225,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 1
+    },
+    {
+      "title": "Rack 'em Up! (USA, Europe)",
+      "status": "diverges",
+      "ssim": 0.7247,
+      "videoOffset": 6,
+      "videoDivergence": 30,
+      "ram": 0.3402,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9429
+    },
+    {
+      "title": "River Raid (USA, Europe)",
+      "status": "close",
+      "ssim": 0.902,
+      "videoOffset": 2,
+      "videoDivergence": 30,
+      "ram": 0.1878,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9656
+    },
+    {
+      "title": "Seafox (USA, Europe)",
+      "status": "diverges",
+      "ssim": 0.7333,
+      "videoOffset": 9,
+      "videoDivergence": 30,
+      "ram": 0.6578,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 1
+    },
+    {
+      "title": "Spitball (USA, Europe)",
+      "status": "diverges",
+      "ssim": 0.6423,
+      "videoOffset": 10,
+      "videoDivergence": 30,
+      "ram": 0.1668,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.6286
+    },
+    {
+      "title": "Super Smash (USA, Europe)",
+      "status": "diverges",
+      "ssim": 0.619,
+      "videoOffset": 10,
+      "videoDivergence": 30,
+      "ram": 0.0793,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 1
+    },
+    {
+      "title": "Tool-64, The (USA, Europe)",
+      "status": "close",
+      "ssim": 0.8885,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.0174,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 1
+    },
+    {
+      "title": "Viking Raider (USA, Europe)",
+      "status": "diverges",
+      "ssim": 0.193,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.0144,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.7714
+    }
+  ],
+  "triage": [
+    "VICE stays PAL whatever its model option says, so BeamRacer runs PAL too. VICE does not take the scripted Return key from the host, so games that wait for Return stay on their first screen there (Diamond Mine); these rows say little about emulation until the harness feeds VICE's keyboard."
+  ]
+}

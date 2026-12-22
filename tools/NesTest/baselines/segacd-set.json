@@ -1,0 +1,87 @@
+{
+  "comment": "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame; Mega Drive and 32X: 68000 RAM and the ARGB picture, the 32X's layer included; PC Engine and SuperGrafx: the work RAM (8 KB, 32 KB on the SuperGrafx) and the ARGB picture), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+  "frames": [
+    600,
+    1800,
+    3000
+  ],
+  "roms": {
+    "set:cylums-sega-cd-rom-collection/Cylum's Sega CD ROM Collection (02-19-2021)/Adventures of Batman & Robin, The.chd": {
+      "system": "SCD",
+      "crc": "e758943c",
+      "600": "5f4c42e2:541ca348",
+      "1800": "5f4c42e2:541ca348",
+      "3000": "67f8415c:541ca348"
+    },
+    "set:cylums-sega-cd-rom-collection/Cylum's Sega CD ROM Collection (02-19-2021)/Dragon's Lair.chd": {
+      "system": "SCD",
+      "crc": "4d28a01f",
+      "600": "82cd22cd:d50d7dc5",
+      "1800": "a0b15d88:d50d7dc5",
+      "3000": "21095ca0:d50d7dc5"
+    },
+    "set:cylums-sega-cd-rom-collection/Cylum's Sega CD ROM Collection (02-19-2021)/Fatal Fury Special.chd": {
+      "system": "SCD",
+      "crc": "0c505af0",
+      "600": "b7a49d9e:78ce9688",
+      "1800": "1d0d4b26:44069280",
+      "3000": "711877fc:44069280"
+    },
+    "set:cylums-sega-cd-rom-collection/Cylum's Sega CD ROM Collection (02-19-2021)/Lunar - Eternal Blue.chd": {
+      "system": "SCD",
+      "crc": "a0c8ed4a",
+      "600": "0e296464:888983c3",
+      "1800": "0e296464:888983c3",
+      "3000": "0e296464:888983c3"
+    },
+    "set:cylums-sega-cd-rom-collection/Cylum's Sega CD ROM Collection (02-19-2021)/Lunar - The Silver Star.chd": {
+      "system": "SCD",
+      "crc": "b775ecf6",
+      "600": "506545ee:b88eb294",
+      "1800": "89dac724:b88eb294",
+      "3000": "506545ee:b88eb294"
+    },
+    "set:cylums-sega-cd-rom-collection/Cylum's Sega CD ROM Collection (02-19-2021)/Pitfall - The Mayan Adventure.chd": {
+      "system": "SCD",
+      "crc": "7de41ede",
+      "600": "e9be769d:60121dc5",
+      "1800": "2f8bc8e6:60121dc5",
+      "3000": "6c80c0f8:60121dc5"
+    },
+    "set:cylums-sega-cd-rom-collection/Cylum's Sega CD ROM Collection (02-19-2021)/Prize Fighter (Disc 2).chd": {
+      "system": "SCD",
+      "crc": "b0d7b350",
+      "600": "cd5dc9ae:44aa1dc5",
+      "1800": "27e4165c:44aa1dc5",
+      "3000": "65cd9f94:44aa1dc5"
+    },
+    "set:cylums-sega-cd-rom-collection/Cylum's Sega CD ROM Collection (02-19-2021)/Shining Force CD.chd": {
+      "system": "SCD",
+      "crc": "d8e17fb2",
+      "600": "2daadd89:65eb17df",
+      "1800": "2daadd89:65eb17df",
+      "3000": "2daadd89:65eb17df"
+    },
+    "set:cylums-sega-cd-rom-collection/Cylum's Sega CD ROM Collection (02-19-2021)/Sonic the Hedgehog CD.chd": {
+      "system": "SCD",
+      "crc": "54977927",
+      "600": "d67bb31a:644f7dc5",
+      "1800": "d67bb31a:644f7dc5",
+      "3000": "d67bb31a:644f7dc5"
+    },
+    "set:cylums-sega-cd-rom-collection/Cylum's Sega CD ROM Collection (02-19-2021)/Terminator, The.chd": {
+      "system": "SCD",
+      "crc": "19bf8b38",
+      "600": "e8a260ec:83f25cc7",
+      "1800": "736d5d0e:83f25cc7",
+      "3000": "35732f8e:83f25cc7"
+    },
+    "set:cylums-sega-cd-rom-collection/Cylum's Sega CD ROM Collection (02-19-2021)/Time Gal.chd": {
+      "system": "SCD",
+      "crc": "18fabf2b",
+      "600": "63091560:bb14a854",
+      "1800": "63091560:bb14a854",
+      "3000": "63091560:bb14a854"
+    }
+  }
+}

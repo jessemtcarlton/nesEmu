@@ -26,7 +26,7 @@ static partial class Program
             if (!OpenAndRun(form, host, photo, 120)) { Check(false, "open " + photo); return 40; }
             Check(host.SnesActive && host.RunningSystem == ConsoleSystem.SuperNes, "the game runs on the Super NES (" + host.RunningSystem + ")");
             Check(!host.Nes.IsLoaded, "the NES was left empty");
-            Check(form.NesOnlyItemsAvailable == 0, $"NES-only menus hidden ({form.NesOnlyItemsAvailable} still shown)");
+            Check(SystemMenusScoped(form, host, out var scopeWhy), scopeWhy); // Program.CloseGame.cs: no other system's menus
             Check(Math.Abs(host.Snes.FrameRate - 60.0988) < 0.01, $"NTSC frame rate {host.Snes.FrameRate:0.0000}");
             var px = form.GameView.CaptureRaw(out int w, out int h);
             PngWriter.Save(Path.Combine(outDir, "snes-raw.png"), px, w, h);
@@ -128,7 +128,7 @@ static partial class Program
         {
             if (!OpenAndRun(form, host, pic, 120)) { Check(false, "open " + pic); return 42; }
             Check(host.GbaActive && host.RunningSystem == ConsoleSystem.GameBoyAdvance, "the game runs on the GBA (" + host.RunningSystem + ")");
-            Check(form.NesOnlyItemsAvailable == 0, $"NES-only menus hidden ({form.NesOnlyItemsAvailable} still shown)");
+            Check(SystemMenusScoped(form, host, out var scopeWhy), scopeWhy); // Program.CloseGame.cs: no other system's menus
             Check(Math.Abs(host.Gba.FrameRate - 59.7275) < 0.01, $"frame rate {host.Gba.FrameRate:0.0000}");
             var px = form.GameView.CaptureRaw(out int w, out int h);
             PngWriter.Save(Path.Combine(outDir, "gba-raw.png"), px, w, h);

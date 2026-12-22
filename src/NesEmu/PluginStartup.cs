@@ -9,21 +9,8 @@ namespace NesEmu;
 static class PluginStartup
 {
     /// <summary>Loads the plugins beside the exe and in its plugins\ folder.</summary>
-    public static void Load(Settings settings, bool testRun, bool approveAll)
-    {
-        // the platforms built into the app first (no trust question: they are the app), so their ids keep the first plugin values
-        foreach (var line in PluginLoader.RegisterBuiltIn(typeof(PluginStartup).Assembly, Settings.DataFolder))
-            System.Diagnostics.Trace.WriteLine("plugin " + line);
-        bool asked = false;
-        PluginLoader.LoadAll(AppContext.BaseDirectory, settings.Plugins, rec =>
-        {
-            if (approveAll) return true;
-            if (testRun) return null; // never a dialog in a test run
-            asked = true;
-            return Ask(rec);
-        }, Settings.DataFolder);
-        if (asked) settings.Save();
-    }
+    public static void Load(Settings settings, bool testRun, bool approveAll) =>
+        HostStartup.LoadPlugins(settings, typeof(PluginStartup).Assembly, testRun, approveAll, Ask);
 
     /// <summary>The trust question for one plugin: Yes loads it (and remembers), No skips it (and remembers), Cancel asks again
     /// next time.</summary>

@@ -1,0 +1,233 @@
+{
+  "set": "vic20",
+  "name": "VIC-20",
+  "date": "2026-12-22",
+  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames",
+  "reference": "VICE xvic 3.10 cd72607",
+  "sample": 20,
+  "titles": [
+    {
+      "title": "A.E. (World)",
+      "status": "diverges",
+      "ssim": 0.2613,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.0609,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.6
+    },
+    {
+      "title": "Amok! (World)",
+      "status": "diverges",
+      "ssim": 0.1229,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.1411,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 1
+    },
+    {
+      "title": "Avenger (Japan, USA)",
+      "status": "diverges",
+      "ssim": 0.4812,
+      "videoOffset": 2,
+      "videoDivergence": 30,
+      "ram": 0.029,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9655
+    },
+    {
+      "title": "Cave-in (World) (Alt)",
+      "status": "diverges",
+      "ssim": 0.585,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.035,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.4405
+    },
+    {
+      "title": "Cosmic Cruncher (World) (Alt 2)",
+      "status": "diverges",
+      "ssim": 0.1684,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.0673,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 1
+    },
+    {
+      "title": "Defender (World) (v1.1)",
+      "status": "diverges",
+      "ssim": 0.7192,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.0852,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.0962
+    },
+    {
+      "title": "Face Maker (World)",
+      "status": "diverges",
+      "ssim": 0.4003,
+      "videoOffset": 8,
+      "videoDivergence": 30,
+      "ram": 0.0593,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9932
+    },
+    {
+      "title": "Ghost Manor (Japan, USA)",
+      "status": "diverges",
+      "ssim": 0.4854,
+      "videoOffset": 5,
+      "videoDivergence": 30,
+      "ram": 0.1303,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9907
+    },
+    {
+      "title": "Jungle Hunt (Japan, USA)",
+      "status": "diverges",
+      "ssim": 0.4085,
+      "videoOffset": 8,
+      "videoDivergence": 30,
+      "ram": 0.0639,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.2637
+    },
+    {
+      "title": "Medieval Joust (World) (Alt)",
+      "status": "diverges",
+      "ssim": 0.8357,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.1324,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 1
+    },
+    {
+      "title": "Money Wars (Japan, USA) (Alt 2)",
+      "status": "diverges",
+      "ssim": 0.2028,
+      "videoOffset": 8,
+      "videoDivergence": 30,
+      "ram": 0.0733,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 1
+    },
+    {
+      "title": "Number Crunch (Japan, USA)",
+      "status": "diverges",
+      "ssim": 0.4823,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.0351,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.5939
+    },
+    {
+      "title": "Pirate's Cove Adventure (World) (SYS 32592)",
+      "status": "diverges",
+      "ssim": 0.1368,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.025,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 1
+    },
+    {
+      "title": "Raid on Fort Knox (World) (Alt)",
+      "status": "diverges",
+      "ssim": 0.3247,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.0822,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.1714
+    },
+    {
+      "title": "Robot Panic (World) (Alt)",
+      "status": "diverges",
+      "ssim": 0.3726,
+      "videoOffset": 1,
+      "videoDivergence": 30,
+      "ram": 0.0592,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.7143
+    },
+    {
+      "title": "Serpentine (Europe)",
+      "status": "diverges",
+      "ssim": 0.498,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.1092,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.25
+    },
+    {
+      "title": "Spider City (Japan, USA) (Alt)",
+      "status": "diverges",
+      "ssim": 0.3692,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.1161,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.1724
+    },
+    {
+      "title": "Story Machine (World)",
+      "status": "diverges",
+      "ssim": 0.136,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.0247,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 1
+    },
+    {
+      "title": "Titan (World)",
+      "status": "diverges",
+      "ssim": 0.4104,
+      "videoOffset": 8,
+      "videoDivergence": 30,
+      "ram": 0.021,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9429
+    },
+    {
+      "title": "VIC Super Lander (Japan, USA)",
+      "status": "diverges",
+      "ssim": 0.3826,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.0376,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.931
+    }
+  ],
+  "triage": [
+    "As for the C64: VICE ignores the scripted keys, and runs 7 of the 20 sampled games as NTSC (60 Hz) while BeamRacer runs PAL; the pictures differ in size and border (233x240 against 448x284, or 400x234 for the NTSC ones: VICE shows them twice as wide). Not triaged."
+  ]
+}

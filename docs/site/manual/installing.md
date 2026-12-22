@@ -2,7 +2,8 @@
 
 [Manual contents](index.md)
 
-BeamRacer comes as a Windows desktop app and an Android app. Neither includes any games.
+BeamRacer comes as a Windows desktop app and an Android app, with a cross-platform desktop app in preview. None includes
+any games.
 
 ## Windows desktop
 
@@ -72,6 +73,28 @@ Delete the app's folder. To remove your data too, delete `%APPDATA%\BeamRacer` (
 mode). If you used Windows notifications for RetroAchievements, choose **Tools > RetroAchievements > Notifications >
 Remove Windows notification registration** first: it deletes the one registry key BeamRacer writes
 (`HKCU\Software\Classes\AppUserModelId\BeamRacer.Emulator`).
+
+
+## Linux and macOS (preview)
+
+`src/BeamRacer.Avalonia` is a desktop app for Windows, Linux and macOS, built with Avalonia UI and SDL 3. It is a preview:
+it opens games (File > Open game..., File > Library..., or a game on the command line), runs the games through the same
+emulation host, cores and settings as the Windows app (its selftest has run the NES, Game Boy, Mega Drive, Sega CD, PC
+Engine, Super NES, Game Boy Advance, Atari 800XL and Atari 2600; the other systems are unverified in this app), and has the
+File, Emulation, View and Help menus: save states and slots, the auto state, Close game, pause, frame advance, reset, fast
+forward, slow motion, speed, rewind, the picture filters and scaling, and the Atari computers' model, video and OS choices.
+Keys and controller buttons follow the bindings in the settings; SDL gamepads are read, with rumble (unverified: no
+controller tested yet). It has no dialogs for controllers, display, sound or firmware yet, no netplay, movies, achievements,
+Lua, debugger or video recording.
+
+Build it with the .NET 11 SDK from the repository root (`-r linux-x64`, `-r osx-arm64` or `-r win-x64`):
+
+    dotnet publish src/BeamRacer.Avalonia -c Release -r linux-x64 --self-contained true -o out/linux-x64
+
+The app is `out/linux-x64/BeamRacer.Avalonia`. It keeps its data in the same folder as the Windows app on Windows
+(`%APPDATA%\BeamRacer`) and in `~/.config/BeamRacer` on Linux (unverified; macOS unverified). It has been checked on Windows
+only, by its headless selftest; Linux and macOS builds are built but not yet run (unverified). The full status and the
+parity checklist are in [AVALONIA.md](../../AVALONIA.md).
 
 ## Android
 

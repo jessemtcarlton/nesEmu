@@ -1,0 +1,38 @@
+using NesCore.Systems;
+
+namespace BeamRacer.CrossPlatform;
+
+/// <summary>
+/// One menu item as data (no window types, so the selftest checks the menus headless): its text, what it does, whether it is
+/// ticked, and the systems it belongs to. While a game runs only the running system's items show; with no game loaded all of
+/// them do, so settings can be made in advance (<see cref="SystemScope.Shows"/>, the rule the Windows and Android apps use).
+/// </summary>
+sealed class MenuNode
+{
+    public string Text { get; init; } = "";
+    /// <summary>The key shown beside the item (the hotkey bound to the same action), or null.</summary>
+    public Func<string?>? Shortcut { get; init; }
+    public Action? Click { get; init; }
+    /// <summary>A tick beside the item, or null for no tick box.</summary>
+    public Func<bool>? Checked { get; init; }
+    /// <summary>Enabled now (null = always).</summary>
+    public Func<bool>? Enabled { get; init; }
+    /// <summary>The systems this item belongs to; null = every system.</summary>
+    public ConsoleSystem[]? Systems { get; init; }
+    public bool IsSeparator { get; init; }
+    public List<MenuNode> Items { get; } = [];
+
+    /// <summary>A line between groups of items.</summary>
+    public static MenuNode Separator() => new() { IsSeparator = true };
+
+    /// <summary>The item shows while <paramref name="running"/> runs (null = no game loaded).</summary>
+    public bool ShowsFor(ConsoleSystem? running) => Systems == null || SystemScope.Shows(Systems, running);
+
+    /// <summary>This item and every item below it.</summary>
+    public IEnumerable<MenuNode> All()
+    {
+        yield return this;
+        foreach (var c in Items)
+            foreach (var d in c.All()) yield return d;
+    }
+}

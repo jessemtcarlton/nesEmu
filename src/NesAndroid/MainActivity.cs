@@ -187,7 +187,7 @@ public sealed class GameLayout : FrameLayout
 public partial class MainActivity : Activity
 {
     const int RequestOpen = 1, RequestPatch = 2, RequestBios = 3, RequestLibrary = 70;
-    const string PrefFdsBios = "fds_bios";   // NesCore.FdsBiosChoice: 0 auto, 1 built-in, 2 original only
+    const string PrefFdsBios = "fds_bios";   // NesCore.FdsBiosChoice: 0 auto, 1 built-in, 2 original only, 3 library
     const string Prefs = "nesemu", PrefUri = "last_uri", PrefPatch = "last_patch", PrefFps = "show_fps", PrefRewind = "rewind",
         PrefFfSpeed = "ff_speed", PrefSpeed = "emu_speed", PrefPitchAudio = "pitch_audio", PrefStereoAudio = "stereo_audio", PrefSkip = "frameskip", PrefRunAhead = "run_ahead", PrefZapper = "zapper", PrefNoSpriteLimit = "no_sprite_limit", PrefOamCorruption = "oam_corruption", PrefCpuRev = "cpu_revision", PrefPpuRev = "ppu_revision", PrefSuggestedRev = "suggested_revisions", PrefRegion = "console_region", PrefHdPacks = "hd_packs",
         PrefPort1 = "port1", PrefPort2 = "port2", PrefExp = "expansion", PrefFourScore = "fourscore", PrefAutoDev = "auto_devices",
@@ -233,7 +233,7 @@ public partial class MainActivity : Activity
         InitLuaHostEvents(); // MainActivity.Lua.cs
         _host.InitFds();
         _host.InitPlugins(); // the plugin platforms built into the APK (src/NesAndroid/plugins, EmulatorHost.Plugins.cs)
-        FdsBios.Choice = (FdsBiosChoice)Math.Clamp(Store.GetInt(PrefFdsBios, 0), 0, 2);
+        FdsBios.Choice = (FdsBiosChoice)Math.Clamp(Store.GetInt(PrefFdsBios, 0), 0, 3);
         _host.HdPackRoots = new[] { FilesDir!.AbsolutePath, GetExternalFilesDir(null)?.AbsolutePath }.Where(p => p != null).ToArray()!;
         _host.UseHdPacks = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefHdPacks, true);
         NesAndroid.Debug.DebugHub.Host = _host;
@@ -243,6 +243,7 @@ public partial class MainActivity : Activity
         LoadGameBoyPrefs(); // MainActivity.GameBoy.cs
         LoadSnesGbaPrefs(); // MainActivity.Consoles.cs
         LoadCommodorePrefs(); // MainActivity.Commodore.cs
+        LoadAtari8Prefs(); // MainActivity.Atari8.cs
         LoadMsxPrefs(); // MainActivity.Msx.cs
         InitSensors(); // camera and tilt (MainActivity.GameBoySensors.cs)
         _host.ApplyDisplay(DisplayPrefs.Load(this));
@@ -259,6 +260,7 @@ public partial class MainActivity : Activity
         _controls = new TouchControlsView(this, _input) { Sampler = _host.Sampler };
         _host.RewindEnabled = _controls.RewindVisible = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefRewind, true);
         _controls.Touched = () => { };
+        LoadTownsPrefs(); // MainActivity.FmTowns.cs (after the touch controls exist)
         {
             var p = GetSharedPreferences(Prefs, FileCreationMode.Private)!;
             _host.FastForwardPercent = p.GetInt(PrefFfSpeed, 300);
@@ -321,6 +323,7 @@ public partial class MainActivity : Activity
         InitMovieNetplay();
         InitVideo(root); // MainActivity.Video.cs
         MigrateOldPatches();
+        LoadAutoStatePrefs(); // MainActivity.AutoStates.cs
         if (!OpenFromIntent(Intent)) LoadLastRom();
         UpdateNsfView();
         if (!_host.IsLoaded) StartActivityForResult(new Intent(this, typeof(LibraryActivity)), RequestLibrary);
@@ -395,6 +398,9 @@ public partial class MainActivity : Activity
     protected override void OnStop()
     {
         StopVideoForBackground(); // a recording is saved when the app leaves the screen (MainActivity.Video.cs)
+        // Android may end the process while the app is in the background: the "on close" auto state is written now
+        // (EmulatorHost.Close.cs), so the next start can resume where the user left off
+        if (_host.SaveCloseState() is { } note) Toast.MakeText(this, note, ToastLength.Short)!.Show();
         base.OnStop();
     }
 
@@ -703,7 +709,9 @@ public partial class MainActivity : Activity
         if (HandleBootRomResult(requestCode, resultCode, data)) return;
         if (HandleGbaBiosResult(requestCode, resultCode, data)) return;
         if (HandleCbmRomResult(requestCode, resultCode, data)) return;
+        if (HandleA8RomResult(requestCode, resultCode, data)) return;
         if (HandleMsxRomResult(requestCode, resultCode, data)) return;
+        if (HandleTownsRomResult(requestCode, resultCode, data)) return;
         if (HandleAddOnResult(requestCode, resultCode, data)) return;
         if (HandleMarsBiosResult(requestCode, resultCode, data)) return;
         if (HandleMcdBiosResult(requestCode, resultCode, data)) return; // MainActivity.SegaCd.cs
@@ -883,6 +891,7 @@ public partial class MainActivity : Activity
             ApplyPreferredDisplayMode(); // 50 / 60 Hz to suit the game's region (MainActivity.Tas.cs)
             SyncInBackground(null); // the previous game's battery save was flushed by the load
             UpdateNsfView();
+            OfferResume(); // "Resume where you left off" (MainActivity.AutoStates.cs)
             return true;
         }
         catch (Exception ex)

@@ -29,7 +29,7 @@ static partial class Program
             PmBios.Mode = PmBiosMode.BuiltIn;
             if (!OpenAndRun(form, host, rom, 120)) { Check(false, "open " + rom); return 65; }
             Check(host.PmActive && host.RunningSystem == ConsoleSystem.PokemonMini, "the program runs on the Pokémon Mini (" + host.RunningSystem + ")");
-            Check(form.NesOnlyItemsAvailable == 0, $"NES-only menus hidden ({form.NesOnlyItemsAvailable} still shown)");
+            Check(SystemMenusScoped(form, host, out var scopeWhy), scopeWhy); // Program.CloseGame.cs: no other system's menus
             Check(Math.Abs(host.Pm.FrameRate - 71.89) < 0.01, $"frame rate {host.Pm.FrameRate:0.000}");
             Check(host.Pm.BiosId == BiosIds.BuiltIn, "the built-in BIOS runs");
             var px = form.GameView.CaptureRaw(out int w, out int h);

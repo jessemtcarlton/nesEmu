@@ -16,7 +16,7 @@ public sealed record CameraDevice(string Name, string Id);
 /// When Windows refuses access (Settings &gt; Privacy &amp; security &gt; Camera) or there is no camera, <see cref="Problem"/> says
 /// so and <see cref="TryCapture"/> returns false; the camera feed then shows the chosen picture or the test pattern.
 /// </summary>
-public sealed unsafe class MfCamera : ICameraSource, IDisposable
+public sealed unsafe class MfCamera : IHostCamera
 {
     [DllImport("mf.dll")] static extern int MFEnumDeviceSources(IntPtr attributes, out IntPtr activates, out uint count);
     [DllImport("mfreadwrite.dll")] static extern int MFCreateSourceReaderFromMediaSource(IntPtr source, IntPtr attributes, out IntPtr reader);
@@ -56,6 +56,8 @@ public sealed unsafe class MfCamera : ICameraSource, IDisposable
 
     /// <summary>The device is open and delivering pictures (the "camera in use" indicator).</summary>
     public bool Running => _open;
+    string? IHostCamera.DeviceId { get => DeviceId; set => DeviceId = value; }
+    bool IHostCamera.Mirror { get => Mirror; set => Mirror = value; }
 
     public string? Problem => _problem;
 

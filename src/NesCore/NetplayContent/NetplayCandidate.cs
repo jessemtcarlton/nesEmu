@@ -15,7 +15,7 @@ public sealed class NetplayCandidate
     /// <summary>0 = recently opened, 1 = library: recent files are preferred between equal matches.</summary>
     public int Tier { get; init; }
     public required Func<Stream> Open { get; init; }
-    /// <summary>Opens a CD image (a .cue with its track files, an .iso) for a disc console's game, whose content is the disc's
+    /// <summary>Opens a CD image (a .cue with its track files, an .iso, a .chd) for a disc console's game, whose content is the disc's
     /// identity (<see cref="Media.CdImage.Identity"/>), not the file's bytes; null where the front end cannot (the file is skipped).</summary>
     public Func<Media.CdImage>? OpenDisc { get; init; }
 }

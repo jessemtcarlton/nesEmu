@@ -41,7 +41,7 @@ static partial class CoreTest
         }
         // the assembled test programs are kept beside their sources for the app's selftest (BeamRacer.exe has no assembler)
         string fx = Path.Combine("tools", "NesTest", "fixtures", "atari");
-        foreach (var (file, image) in new[] { ("bars2600.a26", Bars2600()), ("box7800.a78", Box7800()), ("box_lynx.lnx", BoxLynx()), ("box5200.a52", Box5200()) })
+        foreach (var (file, image) in new[] { ("bars2600.a26", Bars2600()), ("box7800.a78", Box7800()), ("box_lynx.lnx", BoxLynx()), ("box5200.a52", Box5200()), ("hello8.xex", Hello8()) })
         {
             string path = Path.Combine(fx, file);
             if (args.Contains("--write-fixtures")) File.WriteAllBytes(path, image);
@@ -51,6 +51,7 @@ static partial class CoreTest
         Atari7800Core();
         LynxCore();
         Atari5200Core();
+        Atari8Core();
         Console.WriteLine(_fail == 0 ? "ataritest: all passed" : $"ataritest: {_fail} FAILED");
         return _fail == 0 ? 0 : 1;
     }

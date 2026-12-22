@@ -58,6 +58,11 @@ public sealed partial class MegaCd : IM68kBus
     byte _fontColor;
     ushort _fontBits;
 
+    /// <summary>A debugging hook (NesTest scdprobe): every access to the shared registers, the sub CPU's (FF8000h + r) and the
+    /// main CPU's (A12000h + r): the address, the value, true for a write; and the built-in BIOS's calls (the line-A opcode as
+    /// the address, d0 as the value). Null in the apps.</summary>
+    [NonState] public Action<uint, ushort, bool>? IoTrace;
+
     /// <summary>The sub CPU's clock count at the next timer / drive / graphics event.</summary>
     long _nextEvent;
 
@@ -455,6 +460,13 @@ public sealed partial class MegaCd : IM68kBus
     internal ushort MainRegister(uint a)
     {
         CatchUp(_md.NowMaster);
+        ushort v = MainRegisterValue(a);
+        IoTrace?.Invoke(0xA12000 | (a & 0x3E), v, false);
+        return v;
+    }
+
+    ushort MainRegisterValue(uint a)
+    {
         switch (a & 0x3E)
         {
             case 0x00:
@@ -475,6 +487,7 @@ public sealed partial class MegaCd : IM68kBus
     internal void WriteMainRegister(uint a, ushort v, int byteMask)
     {
         CatchUp(_md.NowMaster);
+        IoTrace?.Invoke(0xA12000 | (a & 0x3E), v, true);
         switch (a & 0x3E)
         {
             case 0x00:
@@ -524,6 +537,14 @@ public sealed partial class MegaCd : IM68kBus
 
     ushort SubRegister(uint r)
     {
+        if (IoTrace == null) return SubRegisterValue(r);
+        ushort v = SubRegisterValue(r);
+        IoTrace(0xFF8000 | r, v, false);
+        return v;
+    }
+
+    ushort SubRegisterValue(uint r)
+    {
         switch (r)
         {
             case 0x00: return (ushort)((_ledGreen ? 0x200 : 0) | (_ledRed ? 0x100 : 0) | 1);
@@ -554,6 +575,7 @@ public sealed partial class MegaCd : IM68kBus
 
     void WriteSubRegister(uint r, ushort v, int byteMask)
     {
+        IoTrace?.Invoke(0xFF8000 | r, v, true);
         bool hi = (byteMask & 2) != 0, lo = (byteMask & 1) != 0;
         switch (r)
         {

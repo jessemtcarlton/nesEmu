@@ -1,0 +1,233 @@
+{
+  "set": "sg1000",
+  "name": "SG-1000",
+  "date": "2026-12-22",
+  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames",
+  "reference": "Genesis Plus GX v1.7.4 51348f6",
+  "sample": 20,
+  "titles": [
+    {
+      "title": "007 James Bond (Japan) (Othello Multivision)",
+      "status": "close",
+      "ssim": 0.9665,
+      "videoOffset": 0,
+      "videoDivergence": 98,
+      "ram": 0.8677,
+      "ramIdentical": 289,
+      "ramDivergence": 85,
+      "audio": 0.9519
+    },
+    {
+      "title": "Bomb Jack (Japan, Australia) (Ja)",
+      "status": "close",
+      "ssim": 0.997,
+      "videoOffset": 0,
+      "videoDivergence": 261,
+      "ram": 0.8959,
+      "ramIdentical": 40,
+      "ramDivergence": 1,
+      "audio": 0.8179
+    },
+    {
+      "title": "Challenge Derby (Japan) (Rev 1) (Othello Multivision)",
+      "status": "close",
+      "ssim": 0.9201,
+      "videoOffset": 0,
+      "videoDivergence": 93,
+      "ram": 0.6742,
+      "ramIdentical": 88,
+      "ramDivergence": 80,
+      "audio": 0.9576
+    },
+    {
+      "title": "Champion Golf (Japan, Europe, Australia, New Zealand) (Ja)",
+      "status": "close",
+      "ssim": 0.9915,
+      "videoOffset": 0,
+      "videoDivergence": 58,
+      "ram": 0.842,
+      "ramIdentical": 60,
+      "ramDivergence": 57,
+      "audio": 0.912
+    },
+    {
+      "title": "Champion Pro Wrestling (Japan)",
+      "status": "close",
+      "ssim": 0.9522,
+      "videoOffset": 0,
+      "videoDivergence": 64,
+      "ram": 0.809,
+      "ramIdentical": 178,
+      "ramDivergence": 58,
+      "audio": 0.9691
+    },
+    {
+      "title": "Choplifter (Japan, Australia) (Ja)",
+      "status": "close",
+      "ssim": 0.9777,
+      "videoOffset": -1,
+      "videoDivergence": 214,
+      "ram": 0.8711,
+      "ramIdentical": 134,
+      "ramDivergence": 29,
+      "audio": 0.9014
+    },
+    {
+      "title": "Doki Doki Penguin Land (Japan)",
+      "status": "close",
+      "ssim": 0.9988,
+      "videoOffset": 0,
+      "videoDivergence": 202,
+      "ram": 0.9039,
+      "ramIdentical": 56,
+      "ramDivergence": 57,
+      "audio": 0.9099
+    },
+    {
+      "title": "Elevator Action (Japan)",
+      "status": "close",
+      "ssim": 0.9929,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.8786,
+      "ramIdentical": 75,
+      "ramDivergence": 57,
+      "audio": 0.8538
+    },
+    {
+      "title": "Golgo 13 (Japan)",
+      "status": "close",
+      "ssim": 0.9453,
+      "videoOffset": 0,
+      "videoDivergence": 71,
+      "ram": 0.7623,
+      "ramIdentical": 70,
+      "ramDivergence": 57,
+      "audio": 0.8044
+    },
+    {
+      "title": "H.E.R.O. (Japan)",
+      "status": "match",
+      "ssim": 0.9996,
+      "videoOffset": 0,
+      "videoDivergence": 219,
+      "ram": 0.9799,
+      "ramIdentical": 370,
+      "ramDivergence": 6,
+      "audio": 0.9159
+    },
+    {
+      "title": "Hyper Sports (Japan)",
+      "status": "match",
+      "ssim": 0.9946,
+      "videoOffset": 0,
+      "videoDivergence": 52,
+      "ram": 0.9562,
+      "ramIdentical": 13,
+      "ramDivergence": 39,
+      "audio": 0.9286
+    },
+    {
+      "title": "Monaco GP (Japan, Europe) (Ja) (Rev 2)",
+      "status": "close",
+      "ssim": 0.9995,
+      "videoOffset": 0,
+      "videoDivergence": 762,
+      "ram": 0.9375,
+      "ramIdentical": 61,
+      "ramDivergence": 57,
+      "audio": 0.8595
+    },
+    {
+      "title": "Orguss (Japan, Europe, Australia, New Zealand) (En)",
+      "status": "close",
+      "ssim": 0.9887,
+      "videoOffset": 1,
+      "videoDivergence": 69,
+      "ram": 0.837,
+      "ramIdentical": 56,
+      "ramDivergence": 57,
+      "audio": 0.9283
+    },
+    {
+      "title": "Pachinko II (Japan)",
+      "status": "match",
+      "ssim": 0.9976,
+      "videoOffset": 0,
+      "videoDivergence": 95,
+      "ram": 0.9532,
+      "ramIdentical": 72,
+      "ramDivergence": 71,
+      "audio": 0.9779
+    },
+    {
+      "title": "Q-bert (Japan) (Othello Multivision)",
+      "status": "close",
+      "ssim": 0.9957,
+      "videoOffset": 4,
+      "videoDivergence": 40,
+      "ram": 0.9371,
+      "ramIdentical": 33,
+      "ramDivergence": 33,
+      "audio": 0.8882
+    },
+    {
+      "title": "San-nin Mahjong (Japan) (Othello Multivision)",
+      "status": "close",
+      "ssim": 0.9575,
+      "videoOffset": 0,
+      "videoDivergence": 90,
+      "ram": 0.5368,
+      "ramIdentical": 90,
+      "ramDivergence": 90,
+      "audio": 0.883
+    },
+    {
+      "title": "Shinnyushain Tooru-kun (Japan)",
+      "status": "close",
+      "ssim": 0.9971,
+      "videoOffset": 0,
+      "videoDivergence": 85,
+      "ram": 0.9054,
+      "ramIdentical": 83,
+      "ramDivergence": 57,
+      "audio": 0.9329
+    },
+    {
+      "title": "Space Armor (Japan) (Rev 1) (Othello Multivision)",
+      "status": "close",
+      "ssim": 0.9875,
+      "videoOffset": 0,
+      "videoDivergence": 225,
+      "ram": 0.9226,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9186
+    },
+    {
+      "title": "Star Force (Japan, Australia) (Ja)",
+      "status": "close",
+      "ssim": 0.9998,
+      "videoOffset": 0,
+      "videoDivergence": 198,
+      "ram": 0.9168,
+      "ramIdentical": 132,
+      "ramDivergence": 67,
+      "audio": 0.9088
+    },
+    {
+      "title": "Yamato (Japan, Europe, Australia, New Zealand) (En)",
+      "status": "close",
+      "ssim": 0.9955,
+      "videoOffset": 0,
+      "videoDivergence": 106,
+      "ram": 0.8942,
+      "ramIdentical": 110,
+      "ramDivergence": 105,
+      "audio": 0.9272
+    }
+  ],
+  "triage": [
+    "Pictures match (0.92-1.00) and sound is close; RAM likeness 0.54-0.94 (unknown: the 1 KB of RAM and its mirrors as each core exposes them)."
+  ]
+}

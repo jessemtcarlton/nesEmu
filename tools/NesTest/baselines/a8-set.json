@@ -1,0 +1,45 @@
+{
+  "comment": "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame; Mega Drive and 32X: 68000 RAM and the ARGB picture, the 32X's layer included; PC Engine and SuperGrafx: the work RAM (8 KB, 32 KB on the SuperGrafx) and the ARGB picture), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+  "frames": [
+    600,
+    1800,
+    3000
+  ],
+  "roms": {
+    "set:Atari - 8-bit Family/3-D Tic-Tac-Toe (USA).zip": {
+      "system": "A8",
+      "crc": "4660c404",
+      "600": "c1a23a0e:7dd16684",
+      "1800": "a11dfb65:16debcda",
+      "3000": "1145417a:2721365a"
+    },
+    "set:Atari - 8-bit Family/A.E. (USA) (Side A).zip": {
+      "system": "A8",
+      "crc": "8b22deaf",
+      "600": "274c19c9:415e24ef",
+      "1800": "274c19c9:415e24ef",
+      "3000": "274c19c9:415e24ef"
+    },
+    "set:Atari - 8-bit Family/Acey-Deucey (USA).zip": {
+      "system": "A8",
+      "crc": "5a2c7194",
+      "600": "152fe1a5:115de305",
+      "1800": "8a073d30:de25b69c",
+      "3000": "a746a515:37c98188"
+    },
+    "set:Atari - 8-bit Family/Air Rescue I (USA).zip": {
+      "system": "A8",
+      "crc": "a219e8ee",
+      "600": "d93cf32b:a96e8dc5",
+      "1800": "83721c4b:a96e8dc5",
+      "3000": "83721c4b:a96e8dc5"
+    },
+    "set:Atari - 8-bit Family/Centipede (Europe).zip": {
+      "system": "A8",
+      "crc": "44bb1842",
+      "600": "ebfe09a8:333d9d6d",
+      "1800": "ed630df8:66974ab3",
+      "3000": "e47097c3:c6e1210d"
+    }
+  }
+}

@@ -9,4 +9,6 @@ public enum PmBiosMode
     BuiltIn,
     /// <summary>Only the user's original; loading fails without one.</summary>
     Original,
+    /// <summary>Only the copy found in the library folders (NesCore.Firmware.FirmwareIndex); loading fails without one.</summary>
+    Library,
 }

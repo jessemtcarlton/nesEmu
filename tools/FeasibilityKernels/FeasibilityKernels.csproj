@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Feasibility benchmarks (docs/site/feasibility.md): CPU kernels (interpreters and IL recompilers), scheduler, CPU render
+       and MPEG-1 kernels, shared by tools/Feasibility (desktop) and tools/FeasibilityAndroid. Test-only: never part of an app. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Optimize>true</Optimize>
+    <RootNamespace>Feasibility</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\NesCore\NesCore.csproj" />
+    <ProjectReference Include="..\..\src\Sh2Core\Sh2Core.csproj" />
+    <ProjectReference Include="..\..\src\M68kCore\M68kCore.csproj" />
+    <ProjectReference Include="..\..\src\VbCore\VbCore.csproj" />
+  </ItemGroup>
+</Project>

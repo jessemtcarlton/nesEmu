@@ -1,0 +1,31 @@
+Feasibility 2026-12-22 10:58 UTC, 24 logical CPUs, Microsoft Windows NT 10.0.26300.0
+probe: DynamicMethod built and ran: f(4, 5) = 19 (right), first build and call 0.10 ms, 3.18 ns per call (checksum -1747812800)
+runtime: .NET 11.0.1, X64, dynamic code supported True, compiled True, Vector128 accelerated True, runtime CoreCLR
+== CPU kernels: guest MIPS (median of runs, min-max), guest MHz of emulated time per second, cycles per instruction
+r3000a   Interpreter      34.5 MIPS (32.4-43.7)      43.3 guest MHz  CPI 1.26
+r3000a   DecodeCache     166.9 MIPS (160.2-191.9)     209.4 guest MHz  CPI 1.26
+r3000a   Recompiler      647.8 MIPS (516.6-917.0)     813.2 guest MHz  CPI 1.26  blocks 130 compile 10.9 ms
+vr4300   Interpreter      31.3 MIPS (30.3-33.0)      48.3 guest MHz  CPI 1.54
+vr4300   DecodeCache     167.8 MIPS (137.3-193.1)     259.1 guest MHz  CPI 1.54
+vr4300   Recompiler      525.5 MIPS (343.0-566.0)     811.4 guest MHz  CPI 1.54  blocks 85 compile 3.7 ms
+r5900    Interpreter      12.3 MIPS (6.1-24.1)      12.7 guest MHz  CPI 1.04
+r5900    DecodeCache      48.2 MIPS (24.8-168.5)      49.9 guest MHz  CPI 1.04
+r5900    Recompiler      311.3 MIPS (292.4-317.1)     322.7 guest MHz  CPI 1.04  blocks 81 compile 3.8 ms
+sh2      Interpreter      28.3 MIPS (14.0-33.5)      31.8 guest MHz  CPI 1.12
+sh2      DecodeCache     178.5 MIPS (162.0-186.3)     200.7 guest MHz  CPI 1.12
+sh2      Recompiler     1048.5 MIPS (587.0-1324.7)    1179.1 guest MHz  CPI 1.12  blocks 80 compile 1.1 ms
+sh2      Core             68.3 MIPS (39.0-74.7)      75.4 guest MHz  CPI 1.10
+sh4      Interpreter      33.0 MIPS (31.4-37.4)      35.3 guest MHz  CPI 1.07
+sh4      DecodeCache     190.6 MIPS (179.4-211.1)     203.8 guest MHz  CPI 1.07
+sh4      Recompiler      752.3 MIPS (704.6-859.5)     804.6 guest MHz  CPI 1.07  blocks 57 compile 1.0 ms
+gekko    Interpreter      31.8 MIPS (30.8-32.8)      34.6 guest MHz  CPI 1.09
+gekko    DecodeCache     149.5 MIPS (133.6-156.1)     162.7 guest MHz  CPI 1.09
+gekko    Recompiler      410.3 MIPS (380.2-442.2)     446.4 guest MHz  CPI 1.09  blocks 83 compile 1.6 ms
+arm60    Interpreter      31.0 MIPS (24.6-36.6)      56.1 guest MHz  CPI 1.81
+arm60    DecodeCache     136.1 MIPS (126.7-144.1)     246.4 guest MHz  CPI 1.81
+arm60    Recompiler      389.1 MIPS (361.4-419.8)     704.4 guest MHz  CPI 1.81  blocks 112 compile 1.7 ms
+jagrisc  Interpreter      19.5 MIPS (17.9-20.2)      24.6 guest MHz  CPI 1.26
+jagrisc  DecodeCache     153.5 MIPS (143.8-165.2)     194.2 guest MHz  CPI 1.26
+jagrisc  Recompiler      955.6 MIPS (872.0-1475.7)    1208.7 guest MHz  CPI 1.26  blocks 49 compile 1.0 ms
+v810     Core             85.3 MIPS (22.5-94.8)     155.9 guest MHz  CPI 1.83
+m68000   Core             32.7 MIPS (17.2-33.8)     326.8 guest MHz  CPI 10.00

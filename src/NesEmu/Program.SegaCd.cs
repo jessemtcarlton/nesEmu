@@ -31,7 +31,7 @@ static partial class Program
             Check(cd is { } c && c.Bios.Id == BiosIds.BuiltIn, "the built-in BIOS");
             Check(cd?.Read16(0xFF8020) == 0x600D, $"the sub CPU's test program finished ({cd?.Read16(0xFF8020):X4})");
             Check(host.MediaBay is { } bay && bay.Set.Count == 1 && bay.Mounted(MdCore.MegaCd.DriveSlot) == 0, "the media bay holds the disc");
-            Check(form.NesOnlyItemsAvailable == 0, $"NES-only menus hidden ({form.NesOnlyItemsAvailable} still shown)");
+            Check(SystemMenusScoped(form, host, out var scopeWhy), scopeWhy); // Program.CloseGame.cs: no other system's menus
             Check(host.Core.AudioChannels == 2, "the Sega CD is stereo");
             var px = form.GameView.CaptureRaw(out int w, out int h);
             PngWriter.Save(Path.Combine(outDir, "segacd-raw.png"), px, w, h);

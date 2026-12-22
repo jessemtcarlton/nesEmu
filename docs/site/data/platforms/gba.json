@@ -20,7 +20,7 @@
   "firmware": {
     "summary": "Built-in; original optional",
     "builtIn": "A hand-assembled ARM image whose functions are done in C# behind traps (src/GbaCore/Gba.Bios.cs); boots straight into the game.",
-    "original": "Optional: gba_bios.bin (16 KB), Auto / Built-in / Original. Its intro is not shown. The BIOS identity travels with states, movies and netplay."
+    "original": "Optional: gba_bios.bin (16 KB), Auto / Built-in / Original / From library (a copy the library scan found by its hashes). Its intro is not shown. The BIOS identity travels with states, movies and netplay."
   },
   "tests": [
     { "suite": "SingleStepTests ARM7TDMI (about 2.25 million cases)", "command": "NesTest gbatest --part cpu", "result": "14288 differ, all in the multiply carry flag", "source": "docs/cleanroom/GBACORE.md" },
@@ -34,6 +34,7 @@
     { "title": "Clean sound output", "detail": "Resampled to the host rate with a DC-removing high-pass (GbaApu.Output.cs)." }
   ],
   "knownIssues": [
+    { "title": "Classic NES Series - Metroid: stays on the title screen", "detail": "In the libretro comparison (docs/site/data/compare/gba.json) the game stays on its title screen through the Start presses at frames 600 and 1200; in mGBA the same input starts the game. The Classic NES Series games are known to depend on fine timing; cause not yet found.", "source": "docs/site/data/compare/gba.json" },
     { "title": "Line renderer", "detail": "Register changes in the middle of a line show from the next line.", "source": "src/GbaCore/GbaPpu.cs" },
     { "title": "Approximate prefetch buffer", "detail": "The cartridge prefetch is approximate; CPU/PPU VRAM contention is not modelled.", "source": "src/GbaCore/Gba.Bus.cs" },
     { "title": "DMA not interleaved", "detail": "A DMA runs to completion between instructions.", "source": "docs/cleanroom/GBACORE.md" },

@@ -59,6 +59,8 @@ public enum MarsBiosMode
     BuiltIn,
     /// <summary>Only the user's copies; loading fails without them.</summary>
     Original,
+    /// <summary>Only the set found in the library folders (NesCore.Firmware.FirmwareIndex: all three, never mixed with built-in parts).</summary>
+    Library,
 }
 
 /// <summary>Thrown when <see cref="MarsBiosMode.Original"/> is chosen and the three files are not found. They are never bundled.</summary>
@@ -78,9 +80,21 @@ public static class MarsBiosFile
     /// <summary>The host's setting.</summary>
     public static MarsBiosMode Mode = MarsBiosMode.Auto;
 
+    /// <summary>The user's set: files (<see cref="FindFile"/>), else the library's; null when neither has all three.</summary>
+    public static MarsBios? Find(string? romPath) => FindFile(romPath) ?? FindLibrary();
+
+    /// <summary>The library's set (all three roles: the 32X's firmware is a set, NesCore.Firmware.FirmwareCoupling.Set), or null.</summary>
+    public static MarsBios? FindLibrary()
+    {
+        var lib = NesCore.Firmware.FirmwareIndex.Current;
+        if (lib.ReadPick("32x", "m68k") is not { } v || lib.ReadPick("32x", "master") is not { } m || lib.ReadPick("32x", "slave") is not { } s) return null;
+        try { return MarsBios.FromFiles(v, m, s); }
+        catch (InvalidDataException) { return null; }
+    }
+
     /// <summary>The three files from <see cref="Override"/>, <see cref="SearchDirs"/>, BeamRacer's folder or the game's folder;
     /// null when no folder has all three with the right sizes.</summary>
-    public static MarsBios? Find(string? romPath)
+    public static MarsBios? FindFile(string? romPath)
     {
         if (Override != null) return Override;
         var dirs = new List<string>(SearchDirs) { AppContext.BaseDirectory };
@@ -112,7 +126,8 @@ public static class MarsBiosFile
     public static MarsBios ForGame(string? romPath) => Mode switch
     {
         MarsBiosMode.BuiltIn => MarsBios.BuiltIn,
-        MarsBiosMode.Original => Find(romPath) ?? throw new MarsBiosMissingException("The 32X BIOS files (32X_G_BIOS.BIN, 32X_M_BIOS.BIN, 32X_S_BIOS.BIN) were not found"),
+        MarsBiosMode.Original => FindFile(romPath) ?? throw new MarsBiosMissingException("The 32X BIOS files (32X_G_BIOS.BIN, 32X_M_BIOS.BIN, 32X_S_BIOS.BIN) were not found"),
+        MarsBiosMode.Library => FindLibrary() ?? throw new MarsBiosMissingException("The library folders do not hold all three 32X BIOS files"),
         _ => Find(romPath) ?? MarsBios.BuiltIn,
     };
 }

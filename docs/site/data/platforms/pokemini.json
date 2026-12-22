@@ -11,5 +11,6 @@
       "status": "done"
     }
   ],
-  "compat": []
+  "compat": [],
+  "compare": ["pm"]
 }

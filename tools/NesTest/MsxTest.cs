@@ -42,8 +42,14 @@ static partial class MsxTest
     static void Fixture()
     {
         string? dir = null;
-        for (var d = new DirectoryInfo(AppContext.BaseDirectory); d != null; d = d.Parent)
-            if (Directory.Exists(Path.Combine(d.FullName, "tools", "NesTest", "fixtures"))) { dir = Path.Combine(d.FullName, "tools", "NesTest", "fixtures", "msx"); break; }
+        // NesTest runs from the repo root (the test ROMs are relative), and may be built outside the repo: try the working
+        // directory first, then the folders above the build.
+        foreach (string start in new[] { Environment.CurrentDirectory, AppContext.BaseDirectory })
+        {
+            for (var d = new DirectoryInfo(start); d != null && dir == null; d = d.Parent)
+                if (Directory.Exists(Path.Combine(d.FullName, "tools", "NesTest", "fixtures"))) dir = Path.Combine(d.FullName, "tools", "NesTest", "fixtures", "msx");
+            if (dir != null) break;
+        }
         if (dir == null) { Check(false, "fixtures: the tools/NesTest/fixtures folder is found"); return; }
         string path = Path.Combine(dir, "hello.rom");
         var rom = TestCartridge();

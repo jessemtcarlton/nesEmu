@@ -238,6 +238,44 @@ public static class LibraryStore
         return list;
     }
 
+    /// <summary>Looks through a library folder (up to 8 levels) for firmware (NesCore.Firmware.FirmwareIndex.Check: loose files of a
+    /// known firmware size, zips named like firmware), adding what it finds to <paramref name="into"/>. Locations are document URIs.</summary>
+    public static void ScanFirmware(Context c, string treeUriStr, NesCore.Firmware.FirmwareIndex into, CancellationToken ct, int maxDocs = 40000)
+    {
+        var tree = Android.Net.Uri.Parse(treeUriStr)!;
+        var resolver = c.ContentResolver!;
+        var queue = new Queue<(string id, int depth)>();
+        queue.Enqueue((DocumentsContract.GetTreeDocumentId(tree)!, 0));
+        string[] cols = { DocumentsContract.Document.ColumnDocumentId, DocumentsContract.Document.ColumnDisplayName, DocumentsContract.Document.ColumnMimeType,
+                          DocumentsContract.Document.ColumnSize };
+        int visited = 0;
+        while (queue.Count > 0 && visited < maxDocs && !ct.IsCancellationRequested)
+        {
+            var (dirId, depth) = queue.Dequeue();
+            var found = new List<(string id, string name, long size)>();
+            using (var cur = resolver.Query(DocumentsContract.BuildChildDocumentsUriUsingTree(tree, dirId)!, cols, null, null, null))
+            {
+                if (cur == null) continue;
+                while (cur.MoveToNext() && visited < maxDocs)
+                {
+                    visited++;
+                    string id = cur.GetString(0) ?? "", name = cur.GetString(1) ?? "", mime = cur.GetString(2) ?? "";
+                    if (mime == DocumentsContract.Document.MimeTypeDir) { if (depth < 8) queue.Enqueue((id, depth + 1)); }
+                    else found.Add((id, name, cur.IsNull(3) ? -1 : cur.GetLong(3)));
+                }
+            }
+            foreach (var (id, name, size) in found)
+            {
+                if (ct.IsCancellationRequested) return;
+                bool zip = name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
+                if (!zip && !NesCore.Firmware.FirmwareCatalog.IsCandidateSize(size) && !name.Contains("bios", StringComparison.OrdinalIgnoreCase)) continue;
+                var uri = DocumentsContract.BuildDocumentUriUsingTree(tree, id)!;
+                // the URI ends with the document id, which keeps the file's name and folders for the checks on names ("[BIOS]", "BIOS Files")
+                into.Check(uri.ToString()!, size, () => resolver.OpenInputStream(uri) ?? throw new IOException("Cannot open " + name));
+            }
+        }
+    }
+
     /// <summary>
     /// Scans a tree for ROMs (bounded depth / count). Every entry gets the shared library entry (<see cref="LibEntry.Rom"/>: title,
     /// tags, region from GoodNES or No-Intro names, category from the top-level subfolder) and its system and mapper from the start of

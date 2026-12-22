@@ -24,7 +24,7 @@
   "firmware": {
     "summary": "None for cartridges; FDS built-in, original optional",
     "builtIn": "Cartridges need none. Disk games run on BeamRacer's own FDS BIOS (src/NesCore/Fds/Bios/*.s), with no logo or licence-screen check.",
-    "original": "Optional disksys.rom (Auto / Built-in / Original only). Its identity travels with states, movies and netplay."
+    "original": "Optional disksys.rom (Auto / Built-in / Original only / From library). Its identity travels with states, movies and netplay."
   },
   "tests": [
     { "suite": "Machine-checkable test ROMs (blargg, kevtris and newer suites)", "command": "NesTest testsuite", "result": "375 / 375, no known failures", "passed": 375, "total": 375, "source": "README, docs/cleanroom/BASELINE.md" },

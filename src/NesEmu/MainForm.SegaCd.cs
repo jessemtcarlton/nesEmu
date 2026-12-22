@@ -17,7 +17,8 @@ public sealed partial class MainForm
         foreach (var (text, mode) in new[] {
             ("&Automatic (the original for the disc's region if found, else built-in)", McdBiosMode.Auto),
             ("B&uilt-in (BeamRacer's own)", McdBiosMode.BuiltIn),
-            ("&Original files only", McdBiosMode.Original) })
+            ("&Original files only", McdBiosMode.Original),
+            ("From &library (the disc's region first)", McdBiosMode.Library) })
         {
             var m = mode;
             var it = new ToolStripMenuItem(text, null, (_, _) => SetMcdBios(m));
@@ -30,7 +31,7 @@ public sealed partial class MainForm
             int r = index;
             bios.DropDownItems.Add(new ToolStripMenuItem($"Set the {region} BIOS...", null, (_, _) => LocateMcdBios(false, null, r)));
         }
-        bios.DropDownOpening += (_, _) => { foreach (var (m, it) in choices) it.Checked = m == McdBiosFile.Mode; };
+        bios.DropDownOpening += (_, _) => { foreach (var (m, it) in choices) { it.Checked = m == McdBiosFile.Mode; if (m == McdBiosMode.Library) MarkLibraryChoice(it, "segacd"); } };
         menu.DropDownItems.Add(bios);
 
         var cart = new ToolStripMenuItem("&RAM cartridge");

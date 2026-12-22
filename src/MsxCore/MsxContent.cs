@@ -60,6 +60,17 @@ public sealed class MsxContent
         return c;
     }
 
+    /// <summary>The original ROMs found in the library folders (NesCore.Firmware.FirmwareIndex): an MSX2 main ROM before an MSX
+    /// one (an MSX2 runs MSX games too), the SUB-ROM of the same model, and the disk ROM; null without a main ROM.</summary>
+    public static MsxRoms? LibraryRoms()
+    {
+        var lib = NesCore.Firmware.FirmwareIndex.Current;
+        var main = lib.Pick("msx", "main", "MSX2", "MSX", "MSX2+");
+        if (main == null || NesCore.Firmware.FirmwareIndex.Read(main) is not { } m) return null;
+        var sub = main.Variant == "MSX" ? null : lib.ReadPick("msx", "sub", main.Variant);
+        return new MsxRoms(m, sub, lib.ReadPick("msx", "disk"));
+    }
+
     /// <summary>The user's original ROMs: the main ROM (32 KB), the MSX2 SUB-ROM (16 KB) and a disk ROM (16 KB), each a file or a
     /// zip holding one file of that size; null without a valid main ROM.</summary>
     public static MsxRoms? ReadRoms(string? main, string? sub, string? disk)

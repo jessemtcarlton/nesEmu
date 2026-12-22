@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The desktop front end's platform-free half, shared by the Windows app (src/NesEmu, WinForms) and the cross-platform
+       app (src/BeamRacer.Avalonia): settings, input mapping, the plugin loader and (later steps) the emulation host. No
+       WinForms and no Windows-only calls that are not guarded (docs/AVALONIA.md). The namespace stays NesEmu so the code
+       moved here from src/NesEmu is unchanged. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <Optimize>true</Optimize>
+    <RootNamespace>NesEmu</RootNamespace>
+    <AssemblyName>BeamRacer.Host</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="BeamRacer" />
+    <InternalsVisibleTo Include="BeamRacer.Avalonia" />
+    <InternalsVisibleTo Include="NesTest" />
+  </ItemGroup>
+  <ItemGroup><ProjectReference Include="..\NesCore\NesCore.csproj" /><ProjectReference Include="..\GbCore\GbCore.csproj" /><ProjectReference Include="..\SnesCore\SnesCore.csproj" /><ProjectReference Include="..\GbaCore\GbaCore.csproj" /><ProjectReference Include="..\Z80Core\Z80Core.csproj" /><ProjectReference Include="..\SmsCore\SmsCore.csproj" /><ProjectReference Include="..\M68kCore\M68kCore.csproj" /><ProjectReference Include="..\MdCore\MdCore.csproj" /><ProjectReference Include="..\Sh2Core\Sh2Core.csproj" /><ProjectReference Include="..\VbCore\VbCore.csproj" /><ProjectReference Include="..\PmCore\PmCore.csproj" /><ProjectReference Include="..\GwCore\GwCore.csproj" /><ProjectReference Include="..\PceCore\PceCore.csproj" /><ProjectReference Include="..\Mos6502Core\Mos6502Core.csproj" /><ProjectReference Include="..\CommodoreCore\CommodoreCore.csproj" /><ProjectReference Include="..\MsxCore\MsxCore.csproj" /><ProjectReference Include="..\AtariCore\AtariCore.csproj" /><ProjectReference Include="..\X86Core\X86Core.csproj" /><ProjectReference Include="..\FmTownsCore\FmTownsCore.csproj" /></ItemGroup>
+</Project>

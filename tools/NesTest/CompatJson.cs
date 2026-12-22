@@ -23,7 +23,7 @@ static class CompatJson
     {
         "ok" or "boots" => "ok",
         "unsupported" => "unsupported",
-        "blank-end" or "frozen" or "audio-nan" or "audio-clip" or "boots (blank at the end)" or "static" or "basic-ready" or "no-start"
+        "blank-end" or "frozen" or "audio-nan" or "audio-clip" or "boots (blank at the end)" or "static" or "basic-ready" or "no-start" or "memo-pad"
             or "cutout" or "hidden-layer" or "layer-missing" => "flagged",
         _ => "fails",
     };
@@ -46,9 +46,11 @@ static class CompatJson
         "5200" => ("a5200", "Atari 5200"),
         "7800" => ("a7800", "Atari 7800"),
         "Lynx" => ("lynx", "Atari Lynx"),
+        "A8" => ("atari8bit", "Atari 400/800/XL/XE"),
         "PCE" => ("pce", "PC Engine / TurboGrafx-16"),
         "SGX" => ("sgx", "SuperGrafx"),
         "VB" => ("vb", "Virtual Boy"),
+        "SCD" => ("segacd", "Sega CD / Mega-CD"),
         _ => (system.ToLowerInvariant(), system),
     };
 

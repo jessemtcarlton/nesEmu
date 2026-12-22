@@ -28,8 +28,10 @@ public sealed unsafe partial class EmulatorHost
     {
         if (_lastRom is not { } r) return false;
         if (Netplay != null) { Error?.Invoke("The console can't be changed during netplay"); return false; }
+        _reinserting = true; // a power cycle on new settings, not leaving the game: no "on close" auto state (EmulatorHost.Close.cs)
         try { LoadRom(r.Data, r.Name, r.Patch, r.PatchName); return true; }
         catch (Exception e) { Error?.Invoke("Reload failed: " + e.Message); return false; }
+        finally { _reinserting = false; }
     }
 
     /// <summary>"RP2A03G CPU + RP2C02G PPU, Ntsc" style summary of the running console (plus the game's suggestion).</summary>

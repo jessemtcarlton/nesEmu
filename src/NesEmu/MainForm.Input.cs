@@ -6,12 +6,15 @@ namespace NesEmu;
 // menu / status texts that show the current bindings.
 public sealed partial class MainForm
 {
+    /// <summary>The Windows controllers (XInput / Raw Input) the host reads through <see cref="WindowsPlatform"/>.</summary>
+    InputDevices Pads => (InputDevices)Host.Input.Devices;
+
     void InitInput()
     {
         _inputMap = InputMap.FromSettings(_settings.InputMap);
         Host.Input.Resolver = new InputResolver(_inputMap);
-        Host.Input.Devices.Hotplug += (d, on) => BeginInvokeSafe(() => OnHotplug(d, on));
-        Host.Input.Devices.Start();
+        Pads.Hotplug += (d, on) => BeginInvokeSafe(() => OnHotplug(d, on));
+        Pads.Start();
         _padHotTimer.Tick += (_, _) =>
         {
             if (_controllersOpen) return;
@@ -19,7 +22,7 @@ public sealed partial class MainForm
             for (int h = 0; fired != 0; h++, fired >>= 1) if ((fired & 1) != 0) RunHotkey((Hotkey)h);
         };
         UpdatePadHotkeyTimer();
-        FormClosed += (_, _) => { _padHotTimer.Stop(); Host.Input.Devices.Stop(); };
+        FormClosed += (_, _) => { _padHotTimer.Stop(); Pads.Stop(); };
     }
 
     void UpdatePadHotkeyTimer()
@@ -136,6 +139,8 @@ public sealed partial class MainForm
             // one key for both: a computer's keyboard capture, else the Family BASIC keyboard mode (MainForm.FamilyBasic.cs)
             case Hotkey.ToggleFamilyKeyboard: if (Host.HasKeyboard) SetKeyboardCapture(!Host.KeyboardCapture); else ToggleKeyboardMode(); break;
             case Hotkey.PasteText: PasteToMachine(); break;
+            case Hotkey.CloseGame: CloseGame(true); break; // MainForm.CloseGame.cs
+            case Hotkey.LoadAutoState: LoadAutoState(0); break;
             case Hotkey.CycleTurboRate:
                 {
                     int i = Array.IndexOf(_turboRates, _settings.TurboRate);
@@ -178,6 +183,7 @@ public sealed partial class MainForm
         _fullscreenItem.ShortcutKeyDisplayString = T(Hotkey.Fullscreen);
         _shotItem.ShortcutKeyDisplayString = T(Hotkey.Screenshot);
         _shotFItem.ShortcutKeyDisplayString = T(Hotkey.ScreenshotFiltered);
+        _closeGameItem.ShortcutKeyDisplayString = T(Hotkey.CloseGame);
         for (int i = 0; i < 10; i++) _slotItems[i].ShortcutKeyDisplayString = T(Hotkey.Slot0 + i);
         string ff = T(Hotkey.FastForward), rw = T(Hotkey.Rewind), mic = T(Hotkey.Microphone);
         _ffHoldItem.Text = ff.Length > 0 ? "Hold " + ff + " = fast forward" : "Fast forward (hold): not bound";
