@@ -57,6 +57,8 @@ static partial class FrontendTest
         Check("anaglyph: red 40%, blue 50% on a lit picture (Pinball Quest-like, 10% dark) does not look red / blue", !Anaglyph.Looks(pinball, sw, sw));
         var thin = Sq((x, y) => x < 4 ? blue : black);
         Check("anaglyph: a blue picture with no red does not", !Anaglyph.Looks(thin, sw, sw));
+        var blueOnly = Sq((x, y) => x < 40 ? blue : black); // blue half the picture, dark the rest, no red at all
+        Check("anaglyph: half blue on black, no red, does not look red / blue", !Anaglyph.Looks(blueOnly, sw, sw));
 
         // the Auto list (NesCore.Display.AnaglyphGames): only a listed game's picture can be split by Auto
         Check("anaglyph list: the US Rad Racer dump is a Detect game", AnaglyphGames.Find(0x8B9D3E9C) is { Mode: AnaglyphGameMode.Detect });
@@ -86,6 +88,11 @@ static partial class FrontendTest
         d.Reset();
         for (int i = 0; i < 120; i++) d.Feed(i % 10 == 0 ? ana : normal, w, h);
         Check("anaglyph detector: off when one frame in ten is", !d.Active);
+        // a new game starts over: the last game's red / blue picture does not carry into the next one (EmulatorHost.Stereo.cs, S4)
+        for (int i = 0; i < 60; i++) d.Feed(ana, w, h);
+        Check("anaglyph detector: on for a red / blue game before the reset", d.Active);
+        d.Reset();
+        Check("anaglyph detector: a reset detector is off, and one ordinary frame keeps it off", !d.Active && !d.Feed(normal, w, h));
     }
 
     /// <summary>anaglyphprobe: see the class summary.</summary>
