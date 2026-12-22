@@ -49,6 +49,7 @@ static partial class CompatTest
                     break;
             }
         }
+        CoreTest.AtariEntry(AtariCore.Atari2600Platform.Id); // the platforms built in from source, registered as the apps do
         var roms = new List<string>();
         foreach (var p in inputs)
         {
@@ -56,7 +57,7 @@ static partial class CompatTest
             foreach (var f in Directory.EnumerateFiles(p, "*", recursive ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly))
             {
                 var ext = Path.GetExtension(f).ToLowerInvariant();
-                if (ext is ".nes" or ".zip" or ".fds" or ".unf" or ".gb" or ".gbc" or ".sms" or ".gg" or ".sg" or ".sc" or ".mk3" or ".md" or ".gen" or ".smd" or ".bin" or ".32x" or ".pce" or ".sgx") roms.Add(f);
+                if (ext is ".nes" or ".zip" or ".fds" or ".unf" or ".gb" or ".gbc" or ".sms" or ".gg" or ".sg" or ".sc" or ".mk3" or ".md" or ".gen" or ".smd" or ".bin" or ".32x" or ".pce" or ".sgx" || Platforms.PluginExtensions.Contains(ext)) roms.Add(f);
             }
         }
         roms.Sort(StringComparer.OrdinalIgnoreCase);
@@ -199,6 +200,7 @@ static partial class CompatTest
         if (RomFiles.IsMegaDriveFamily(sys)) return RunMd(rom, frames, seconds, shots, sw);
         if (RomFiles.IsPcEngineFamily(sys)) return RunPce(rom, frames, seconds, shots, sw);
         if (RomFiles.IsCommodore(sys)) return RunCbm(rom, frames, seconds, shots, sw);
+        if (Platforms.Find(sys) is { Platform: not null } plugin) return RunPlugin(rom, plugin, frames, seconds, shots, sw);
         return RomFiles.IsGameBoy(sys) ? RunGb(rom, frames, seconds, shots, sw) : RunNes(rom, frames, seconds, shots, sw);
     }
 

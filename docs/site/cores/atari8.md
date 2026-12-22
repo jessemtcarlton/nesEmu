@@ -1,0 +1,74 @@
+# Atari core: 2600, 7800 and Lynx (and the 6502 family CPU)
+
+The Atari consoles live in `src/AtariCore`, a plugin built into both apps from source: `AtariPlugin` registers three
+platforms through the platform registry (`docs/PLUGINS.md`): `atari.2600` (`A2600/`), `atari.7800` (`A7800/`) and
+`atari.lynx` (`Lynx/`). The CPU of all three is the shared, cycle-by-cycle 6502 family core in `src/Mos6502Core`
+(`Mos6502Core.Mos6502`: NMOS 6502 with the undocumented opcodes, 65C02 / 65SC02), which the Commodore cores use too. The
+POKEY (`Pokey.cs`) is shared by the 7800 and, later, the 5200 and 8-bit computers. Everything was written from public
+documents and black-box observation only; provenance and sources: [`docs/cleanroom/ATARI.md`](../../cleanroom/ATARI.md) and
+[`docs/cleanroom/MOS6502.md`](../../cleanroom/MOS6502.md). General method: [`../how-we-build-cores.md`](../how-we-build-cores.md).
+
+The Atari 5200 and the 400/800/XL/XE computers are not built yet (see the platform's status).
+
+## At a glance
+
+| Item | 2600 | 7800 | Lynx |
+|---|---|---|---|
+| CPU | 6507 (NMOS 6502, 13 address lines), 1.19 MHz (3 colour clocks a cycle) | 6502C ("SALLY"), 1.79 MHz; 1.19 MHz for TIA / RIOT accesses | 65SC02, 4 MHz (4 ticks of the 16 MHz system clock a cycle) |
+| Line / frame | 228 colour clocks; as many lines as the game makes (VSYNC ends the frame) | 454 master clocks; 263 lines NTSC, 313 PAL | timer 0 = one line, timer 2 = one frame (usually 159 µs x 105 lines = 59.9 Hz; games may change it) |
+| Picture | 160 x 228 (160 x 240 for 290+ line games), each pixel sent twice: 320 wide, shown in the NES's width | 320 x 240 (PAL 320 x 272) | 160 x 102, turned to 102 x 160 for games held on their side |
+| Sound | TIA, 2 channels, two samples a line (31.4 kHz NTSC) | TIA + POKEY on the cartridge, two samples a line | 4 LFSR channels, stereo, 31,250 Hz |
+| Media | `.a26`, `.bin` in zips; Supercharger tapes (8448-byte loads) | `.a78` (128-byte header), headerless by name | `.lnx` (64-byte header), `.lyx` (headerless) |
+| Firmware | none | built-in boot; original 4 KB BIOS optional | built-in start-up; original 512-byte boot ROM optional |
+| Saves | Supercharger has none | (high score cartridge not built) | serial EEPROM (93C46-93C86) from the .lnx header |
+
+## 2600
+
+`Atari2600` (`A2600/Atari2600.cs`) is the bus: every CPU access runs 3 TIA colour clocks and one RIOT cycle (and the DPC's
+clock), then decodes A12 (cartridge), A7 (TIA) and A9 (RIOT RAM / I/O). WSYNC holds the CPU's RDY line until the line ends.
+The TIA (`Tia.cs`, `Tia.Registers.cs`) is clocked one colour clock at a time: object position counters, the HMOVE extra pulses
+and the late-HBLANK comb, NUSIZ copies, VDEL, collisions every visible pixel, the playfield with score and priority modes;
+`TiaAudio.cs` runs the two polynomial channels. The frame ends at VSYNC; the line count is voted (8 frames in a row) before
+the shown window and frame rate follow it, so games with odd counts stay still. Bank switching (`Cart2600.cs`, `.Dpc.cs`,
+`.Ar.cs`) covers 2K/4K, F8/F6/F4/EF (+ Superchip), FA, FE, E0, E7 (16 and 8 KB), 3F, 3E, UA, 0840, SB, X07, CV, DPC and
+the Supercharger; `Detect2600.cs` picks the scheme from size and code patterns. Controllers: joystick, paddles, driving,
+keypad, booster grip (`Atari2600.Input.cs`); console switches are platform commands with hotkeys.
+
+## 7800
+
+`Atari7800` (`A7800/Atari7800.cs`) counts master clocks: 4 per CPU cycle, 6 for TIA / RIOT accesses. MARIA (`Maria.cs`) does its
+DMA from line 16 (`FirstDmaLine`) for the 240 (PAL 272) shown lines: it walks the display list list and the zone's display lists (4- and 5-byte headers, indirect /
+character mode, holey DMA), draws 160A/B and 320A-D, and its DMA time is added to the line so the CPU is
+halted for it; a DLI raises an NMI. Cartridges (`Cart7800.cs`): flat, SuperGame (with RAM / bank 6 at 4000h), Absolute,
+Activision, POKEY at 4000h or 450h. Without the BIOS the console starts in the state the BIOS leaves (INPTCTRL locked in 7800
+mode) at the cartridge's reset vector; no signature check.
+
+## Lynx
+
+`Lynx` (`Lynx/Lynx.cs`) counts 16 MHz ticks; Mikey's timers (`Mikey.cs`) count microseconds, chain (0-2-4, 1-3-5-7-audio),
+and timer 0's borrow draws a display line (DMA from DISPADR, 4 bits a pixel through the 16-entry palette) and timer 2's ends
+the frame. Writing CPUSLEEP after SPRGO runs Suzy's sprite engine (`Suzy.cs`: SCB chain, reload depth, literal and packed
+data, quadrants, sizes, stretch, tilt, flips, sprite types, collision buffer) while the CPU sleeps, for the bus time it
+counted. Suzy's math unit multiplies (signed or not, accumulating) and divides. The cartridge (`LynxCart.cs`) is a page
+shift register and a counter. The EEPROM (`LynxEeprom.cs`) speaks the 93Cxx command set. The built-in start-up
+(`LynxBoot.cs`) loads the two files named by the cartridge's directory and starts the second without decrypting the
+loader; how that layout was learnt is in the clean-room document. The handheld frame is drawn in code (`LynxFrame.cs`).
+
+## States, rewind, netplay, movies
+
+Every core saves all its fields through `StateSnapshot` (`StateIo.cs`, with a layout signature and a consistency check on
+load). Power-on is fixed (registers, RAM cleared), so movies and netplay replay exactly. The dump headers (.a78, .lnx) are
+left out of the netplay content hash (netplay protocol 22 names the three platforms on the wire by id) and the RetroAchievements hash (`Platforms.SetContentHeaderRule`). RetroAchievements
+console ids: 2600 = 25, 7800 = 51, Lynx = 13.
+
+## Tests
+
+- `NesTest mos6502test`: SingleStepTests 6502 / 65C02 sets and Klaus Dormann's functional and decimal tests.
+- `NesTest ataritest`: the three test programs in `tools/NesTest/fixtures/atari` (picture, input, sound, states, bank
+  switching, detection, hashing, determinism, rewind, run-ahead, netplay, movies).
+- `NesTest compat <set>`: the sweeps (`../compat/a2600.md`, `../compat/a7800.md`, `../compat/lynx.md`).
+- `NesTest lynxprobe`, `a26probe`: black-box probes used to learn the Lynx boot layout and to debug 2600 games.
+
+## Gaps
+
+See the platform's known issues on the [index](../index.md).

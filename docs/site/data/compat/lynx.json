@@ -1,0 +1,380 @@
+{
+  "set": "lynx",
+  "name": "Atari Lynx",
+  "date": "2026-12-21",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "source": "NesTest compat --json",
+  "games": [
+    {
+      "title": "A.P.B. (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Awesome Golf (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Baseball Heroes (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Basketbrawl (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Batman Returns (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Battle Wheels (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Battlezone 2000 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bill & Ted's Excellent Adventure (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Block Out (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Blue Lightning (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bubble Trouble (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "California Games (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Checkered Flag (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Chip's Challenge (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Crystal Mines II (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Desert Strike - Return to the Gulf (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dinolympics (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dirty Larry - Renegade Cop (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Double Dragon (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dracula - The Undead (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Electrocop (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "European Soccer Challenge (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fat Bobby (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fidelity Ultimate Chess Challenge, The (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gates of Zendocon (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gauntlet - The Third Encounter (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gordo 106 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hard Drivin' (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hockey (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hydra (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ishido - The Way of Stones (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jimmy Connors' Tennis (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Joust (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Klax (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Krazy Ace - Miniature Golf (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kung Food (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lemmings (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lynx Casino (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Malibu Bikini Volleyball (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ms. Pac-Man (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "NFL Football (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ninja Gaiden (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ninja Gaiden III - The Ancient Ship of Doom (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pac-Land (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Paperboy (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pinball Jam (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pit-Fighter (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Power Factor (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "QIX (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rampage (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rampart (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "RoadBlasters (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Robo-Squash (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Robotron 2084 (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rygar (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "S.T.U.N. Runner (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Scrapyard Dog (USA, Europe)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1203"
+    },
+    {
+      "title": "Shadow of the Beast (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shanghai (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Steel Talons (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Asteroids, Missile Command (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Off-Road (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Skweek (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Switchblade II (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Todd's Adventures in Slime World (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Toki (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tournament Cyberball (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Turbo Sub (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Viking Child (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Warbirds (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "World Class Soccer (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Xenophobe (World)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Xybots (USA, Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zarlor Mercenary (World)",
+      "status": "ok",
+      "check": "ok"
+    }
+  ]
+}

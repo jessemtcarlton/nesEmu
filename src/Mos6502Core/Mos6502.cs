@@ -72,6 +72,7 @@ public sealed partial class Mos6502
         PC = 0;
         IrqLine = NmiLine = NmiPending = _nmiLast = false;
         Rdy = true;
+        Cycles = 0;
         Reset();
     }
 

@@ -5,29 +5,190 @@
   "maker": "Atari",
   "status": "in progress",
   "branch": "atari",
-  "summary": "A shared, cycle-by-cycle MOS 6502-family CPU (Mos6502Core) is done on branches mos6502 / atari; the systems themselves are planned, with keyboard support for the 8-bit computers.",
-  "planned": "A shared, cycle-by-cycle MOS 6502-family CPU (Mos6502Core) is done on branches mos6502 / atari; the systems themselves are planned, with keyboard support for the 8-bit computers.",
+  "summary": "On branch atari: the Atari 2600, 7800 and Lynx run in both apps as built-in platforms on a shared, cycle-by-cycle 6502-family CPU (Mos6502Core), with clean-room boot code for the 7800 and the Lynx, states, rewind, run-ahead, movies, netplay and achievements. The 5200 and the 400/800/XL/XE computers (ANTIC, GTIA, PIA, a clean-room OS, the shared keyboard and the disk / cassette media) are planned.",
+  "core": "cores/atari8.md",
+  "cleanroom": [
+    "../cleanroom/ATARI.md",
+    "../cleanroom/MOS6502.md"
+  ],
+  "code": [
+    "src/AtariCore",
+    "src/Mos6502Core"
+  ],
   "variants": [
     {
       "name": "Atari 2600",
-      "status": "in progress"
-    },
-    {
-      "name": "Atari 5200",
-      "status": "in progress"
+      "status": "done",
+      "notes": "TIA, RIOT, 19 bank-switching schemes (and the Superchip RAM) incl. DPC and the Supercharger, auto-detected; joystick, paddles, driving, keypad, booster grip; NTSC / PAL / SECAM"
     },
     {
       "name": "Atari 7800",
-      "status": "in progress"
-    },
-    {
-      "name": "Atari 400/800/XL/XE",
-      "status": "in progress"
+      "status": "done",
+      "notes": "MARIA, TIA sound, POKEY, SuperGame / Absolute / Activision; 2600 cartridges open on the 2600 platform (no 2600 mode inside the 7800); no high score cartridge"
     },
     {
       "name": "Atari Lynx",
-      "status": "in progress"
+      "status": "done",
+      "notes": "Mikey, Suzy sprites and math, audio, EEPROM, rotation, handheld frame; ComLynx not connected"
+    },
+    {
+      "name": "Atari 5200",
+      "status": "queued",
+      "notes": "planned: ANTIC / GTIA / POKEY shared with the 8-bit computers, analog stick and keypad, clean-room OS"
+    },
+    {
+      "name": "Atari 400/800/XL/XE",
+      "status": "queued",
+      "notes": "planned: clean-room OS with CIO / SIO, .atr / .xex / .cas through the shared media layer, the shared keyboard; Kryoflux flux images not planned"
     }
   ],
-  "compat": []
+  "firmware": {
+    "summary": "None for the 2600; built-in boot for the 7800 and the Lynx, originals optional",
+    "builtIn": "7800: the console starts in the state the BIOS leaves (7800 mode locked, no cartridge signature check) at the cartridge's reset vector. Lynx: BeamRacer's start-up loads the title picture and the program named by the cartridge's directory and starts the program, without decrypting the loader (LynxBoot.cs).",
+    "original": "7800: the 4 KB BIOS optional. Lynx: the 512-byte boot ROM (lynxboot.img) optional; with it every game of the set boots."
+  },
+  "tests": [
+    {
+      "suite": "SingleStepTests 6502, Synertek / WDC / Rockwell 65C02",
+      "command": "NesTest mos6502test",
+      "result": "all pass (2,560,000 + 2,560,000 + 2,540,000 + 2,560,000)",
+      "passed": 10220000,
+      "total": 10220000,
+      "source": "commit 6dd2565, docs/cleanroom/MOS6502.md"
+    },
+    {
+      "suite": "Klaus Dormann 6502 functional, 65C02 extended, decimal",
+      "command": "NesTest mos6502test --part dormann",
+      "result": "pass",
+      "source": "commit 6dd2565"
+    },
+    {
+      "suite": "Atari test programs (picture, input, sound, states, detection, hashes, rewind, run-ahead, netplay, movies)",
+      "command": "NesTest ataritest",
+      "result": "all pass",
+      "source": "tools/NesTest/CoreTest.Atari.cs"
+    },
+    {
+      "suite": "Lynx start-up against the original boot ROM",
+      "command": "NesTest lynxprobe <set> [--bios <zip>] --frames 900 --shots <dir>",
+      "result": "picture at frame 900: 69 of 74 built-in, 70 of 74 original",
+      "passed": 69,
+      "total": 74,
+      "source": "docs/cleanroom/ATARI.md"
+    },
+    {
+      "suite": "Speed (compat sweeps, 2 workers)",
+      "command": "NesTest compat <set> --jobs 2",
+      "result": "2600 1.01 ms/frame, 7800 0.62 ms/frame, Lynx 0.87 ms/frame",
+      "source": "compat sweeps on branch atari"
+    },
+    {
+      "suite": "Regression baselines",
+      "command": "NesTest baseline check tools/NesTest/baselines/a2600-set.json (a7800-set, lynx-set)",
+      "result": "482 + 59 + 74 entries",
+      "source": "tools/NesTest/baselines"
+    }
+  ],
+  "compat": [
+    "a2600",
+    "a7800",
+    "lynx"
+  ],
+  "improvements": [
+    {
+      "title": "No BIOS needed",
+      "detail": "The 7800 and the Lynx start without their boot ROMs, with no cartridge signature check and no encryption: homebrew and hacks that were never signed run."
+    },
+    {
+      "title": "Bank switching found for you",
+      "detail": "2600 cartridges' schemes are recognised from size and code (Detect2600.cs); headerless 7800 dumps get their type from size or a short table (Cart7800.KnownTypes)."
+    },
+    {
+      "title": "Steady picture",
+      "detail": "2600 games that make odd line counts keep a still picture: the shown window and the frame rate follow the count only once it holds for 8 frames."
+    },
+    {
+      "title": "Lynx held either way",
+      "detail": "Games played with the Lynx on its side turn the picture and the d-pad, from the .lnx header or the title."
+    }
+  ],
+  "knownIssues": [
+    {
+      "title": "Supercharger multiload and a few tapes",
+      "detail": "Rabbit Transit stops at its second load; Dragonstomper and Frogger jam; Fireball shows nothing; Communist Mutants and Suicide Mission freeze.",
+      "source": "src/AtariCore/A2600/Cart2600.Ar.cs",
+      "games": [
+        "Rabbit Transit (USA)",
+        "Dragonstomper (USA)",
+        "Official Frogger, The (USA)",
+        "Fireball (USA)",
+        "Communist Mutants from Space (USA)",
+        "Suicide Mission (USA)"
+      ]
+    },
+    {
+      "title": "2600 schemes not built",
+      "detail": "DPC+ (ARM cartridges), MegaBoy's F0 and the 3E+ / CDF families are not built. Tapper's switching is not recognised.",
+      "source": "src/AtariCore/A2600/Cart2600.cs",
+      "games": [
+        "MegaBoy (USA)",
+        "Tapper (USA)"
+      ]
+    },
+    {
+      "title": "No 7800 high score cartridge",
+      "detail": "Games that save high scores to the cartridge do not keep them.",
+      "source": "src/AtariCore/A7800/Cart7800.cs"
+    },
+    {
+      "title": "7800 headerless dumps outside the table",
+      "detail": "A headerless dump that needs RAM, bank 6 or Activision / Absolute switching and is not in Cart7800.KnownTypes starts wrong; a .a78 header fixes it. Desert Falcon and the PAL 32 in 1 are not solved.",
+      "source": "src/AtariCore/A7800/Cart7800.cs",
+      "games": [
+        "Desert Falcon (USA)",
+        "32 in 1 (Australia)"
+      ]
+    },
+    {
+      "title": "Lynx start-up gaps",
+      "detail": "A.P.B., Bubble Trouble and Jimmy Connors' Tennis show a picture only with the original boot ROM (unverified cause: state the loader leaves). ComLynx (the cable) is not connected. Scrapyard Dog goes blank after its title in the sweep, with either boot (unverified cause).",
+      "source": "src/AtariCore/Lynx/LynxBoot.cs",
+      "games": [
+        "A.P.B. (USA, Europe)",
+        "Bubble Trouble (USA, Europe)",
+        "Jimmy Connors' Tennis (USA, Europe)",
+        "Scrapyard Dog (USA, Europe)"
+      ]
+    },
+    {
+      "title": "Light guns",
+      "detail": "The 2600 / 7800 light guns (XG-1) are not built.",
+      "source": "src/AtariCore"
+    },
+    {
+      "title": "Lynx display timing",
+      "detail": "A display line is drawn at once when timer 0 borrows; mid-line palette changes show from the next line.",
+      "source": "src/AtariCore/Lynx/Lynx.cs"
+    },
+    {
+      "title": "7800 games the sweep's input does not start",
+      "detail": "Robotron: 2084 (two joysticks) and Xenophobe stay on one picture under the sweep's scripted input (unverified whether they run with real play).",
+      "source": "tools/NesTest/CompatTest.Plugin.cs",
+      "games": [
+        "Robotron - 2084 (USA)",
+        "Xenophobe (USA)"
+      ]
+    },
+    {
+      "title": "2600 games the sweep's input does not start",
+      "detail": "Berenstain Bears (Kid's Controller), Masters of the Universe, Ski Hunt and Zoo Fun stop on one picture or go blank under the sweep's scripted input (unverified whether they run with real play).",
+      "source": "tools/NesTest/CompatTest.Plugin.cs",
+      "games": [
+        "Berenstain Bears (USA)",
+        "Masters of the Universe - The Power of He-Man (USA)",
+        "Ski Hunt (Europe)",
+        "Zoo Fun (USA)"
+      ]
+    }
+  ]
 }

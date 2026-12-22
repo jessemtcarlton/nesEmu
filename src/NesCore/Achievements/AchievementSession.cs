@@ -247,7 +247,7 @@ public sealed class AchievementSession : IDisposable
                 or ConsoleSystem.Commodore64 or ConsoleSystem.Vic20 => rc_hash_buffer(romFile), // the whole file (rcheevos hashes C64 disks so)
             ConsoleSystem.SuperNes => rc_hash_buffer(romFile.Length % 8192 == 512 ? romFile.AsSpan(512) : romFile),
             ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx => rc_hash_buffer(romFile.Length % 0x20000 == 512 ? romFile.AsSpan(512) : romFile),
-            _ when Platforms.Find(system)?.Info is { } p => rc_hash_buffer(romFile.AsSpan(Math.Min(p.ContentHeaderBytes, romFile.Length))), // a plugin platform: rcheevos' whole-file hash
+            _ when Platforms.Find(system) is { Info: not null } p => rc_hash_buffer(romFile.AsSpan(Platforms.ContentHeaderLength(p, romFile))), // a plugin platform: rcheevos' whole-file hash (less a dump header)
             _ => rc_hash_nes(romFile),
         };
     }

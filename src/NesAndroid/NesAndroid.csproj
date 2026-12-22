@@ -43,6 +43,7 @@
     <ProjectReference Include="..\CommodoreCore\CommodoreCore.csproj" />
     <ProjectReference Include="..\Sh2Core\Sh2Core.csproj" />
     <ProjectReference Include="..\PceCore\PceCore.csproj" />
+    <ProjectReference Include="..\AtariCore\AtariCore.csproj" />
     <!-- save states walk NesCore fields via reflection: keep them all -->
     <TrimmerRootAssembly Include="NesCore" />
     <!-- the same for the Game Boy core's state -->
@@ -59,8 +60,15 @@
     <TrimmerRootAssembly Include="MdCore" />
     <TrimmerRootAssembly Include="Sh2Core" />
     <TrimmerRootAssembly Include="PceCore" />
+    <TrimmerRootAssembly Include="Mos6502Core" />
+    <TrimmerRootAssembly Include="AtariCore" />
     <!-- MoonSharp (Lua) registers its standard library modules and CLR callbacks through reflection: keep it whole -->
     <TrimmerRootAssembly Include="MoonSharp.Interpreter" />
+    <!-- the Atari consoles: a plugin built into the app from source, registered at start-up like the plugins\ DLLs below -->
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>BeamRacerPlugin</_Parameter1>
+      <_Parameter2>AtariCore</_Parameter2>
+    </AssemblyAttribute>
   </ItemGroup>
   <!-- Platform plugins built into the APK (docs/PLUGINS.md, "Android"). Android loads no code at run time (Play policy; the
        app is fully trimmed and AOT-compiled), so a plugin is compiled in: every DLL in plugins\ is referenced, kept whole by

@@ -38,6 +38,7 @@ using NesCore;
 //   NesTest vrtest [--part stereo|cardboard|qr|xr|layout] [--vb <rom|zip>] [--shots dir]   (3-D glasses, stereo views, Cardboard, QR reader, OpenXR session, VrTest.cs)
 //   NesTest pmtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n] [--jobs n]   (Pokémon Mini core)
 //   NesTest gwtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n]   (Game & Watch core)
+//   NesTest mos6502test [--root <dir with testroms/>] [--set 6502|synertek65c02|wdc65c02|rockwell65c02] [--only <file>] [--part ss|dormann] [--max N] [--verbose]   (6502 family: SingleStepTests 65x02, Dormann functional / decimal)
 //   NesTest ym2612test   (Mega Drive FM chip alone: pitch, scale, DAC, timers, busy, release, spam, state, speed)
 //   NesTest m68ktest [--root <dir with testroms/>] [--only <file>] [--max N] [--jobs N] [--show N] [--verbose]   (68000: SingleStepTests 680x0 JSON)
 //   NesTest marstest <rom> [--frames N] [--trace] [--shot <png>] [--input]   (one 32X game: SH-2 / 68000 state, timing, MarsTest.cs)
@@ -168,6 +169,10 @@ return args.Length == 0 ? Usage() : args[0] switch
     "vic6560test" => Vic6560Test.Run(args),
     "sidtest" => SidTest.Run(args),
     "viciitest" => VicIITest.Run(args),
+    "ataritest" => CoreTest.RunAtari(args),
+    "lynxprobe" => LynxProbe.Run(args),
+    "a26probe" => A26Probe.Run(args),
+    "a78probe" => A78Probe.Run(args),
     "ym2612test" => Ym2612Test.Run(args),
     "m68ktest" => M68kTest.Run(args),
     "sh2test" => Sh2Test.Run(args),

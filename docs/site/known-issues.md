@@ -131,3 +131,18 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Firmware zips in the set.** The set's [BIOS] zips are the ROMs themselves, not programs: set them in Emulation > Commodore > Firmware. (`src/CommodoreCore/CbmMachine.cs`)
 - **Sweep, Commodore VIC-20.** 18 fail, 0 unsupported, 84 flagged of 292 (2026-12-21): [list](compat/vic20.md).
 
+## Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx
+
+- **Supercharger multiload and a few tapes.** Rabbit Transit stops at its second load; Dragonstomper and Frogger jam; Fireball shows nothing; Communist Mutants and Suicide Mission freeze. (`src/AtariCore/A2600/Cart2600.Ar.cs`)
+- **2600 schemes not built.** DPC+ (ARM cartridges), MegaBoy's F0 and the 3E+ / CDF families are not built. Tapper's switching is not recognised. (`src/AtariCore/A2600/Cart2600.cs`)
+- **No 7800 high score cartridge.** Games that save high scores to the cartridge do not keep them. (`src/AtariCore/A7800/Cart7800.cs`)
+- **7800 headerless dumps outside the table.** A headerless dump that needs RAM, bank 6 or Activision / Absolute switching and is not in Cart7800.KnownTypes starts wrong; a .a78 header fixes it. Desert Falcon and the PAL 32 in 1 are not solved. (`src/AtariCore/A7800/Cart7800.cs`)
+- **Lynx start-up gaps.** A.P.B., Bubble Trouble and Jimmy Connors' Tennis show a picture only with the original boot ROM (unverified cause: state the loader leaves). ComLynx (the cable) is not connected. Scrapyard Dog goes blank after its title in the sweep, with either boot (unverified cause). (`src/AtariCore/Lynx/LynxBoot.cs`)
+- **Light guns.** The 2600 / 7800 light guns (XG-1) are not built. (`src/AtariCore`)
+- **Lynx display timing.** A display line is drawn at once when timer 0 borrows; mid-line palette changes show from the next line. (`src/AtariCore/Lynx/Lynx.cs`)
+- **7800 games the sweep's input does not start.** Robotron: 2084 (two joysticks) and Xenophobe stay on one picture under the sweep's scripted input (unverified whether they run with real play). (`tools/NesTest/CompatTest.Plugin.cs`)
+- **2600 games the sweep's input does not start.** Berenstain Bears (Kid's Controller), Masters of the Universe, Ski Hunt and Zoo Fun stop on one picture or go blank under the sweep's scripted input (unverified whether they run with real play). (`tools/NesTest/CompatTest.Plugin.cs`)
+- **Sweep, Atari 2600.** 4 fail, 0 unsupported, 8 flagged of 482 (2026-12-21): [list](compat/atari8.md).
+- **Sweep, Atari 7800.** 1 fail, 0 unsupported, 3 flagged of 59 (2026-12-21): [list](compat/atari8.md).
+- **Sweep, Atari Lynx.** 0 fail, 0 unsupported, 1 flagged of 74 (2026-12-21): [list](compat/atari8.md).
+

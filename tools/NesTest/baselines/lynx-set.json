@@ -1,0 +1,528 @@
+{
+  "comment": "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame; Mega Drive and 32X: 68000 RAM and the ARGB picture, the 32X's layer included), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+  "frames": [
+    600,
+    1800,
+    3000
+  ],
+  "roms": {
+    "set:Atari - Lynx (LYX)/A.P.B. (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "f6fb48fb",
+      "600": "de9c8ff0:dabf63e9",
+      "1800": "970f7615:dabf63e9",
+      "3000": "8c9c9285:dabf63e9"
+    },
+    "set:Atari - Lynx (LYX)/Awesome Golf (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "0483cd2a",
+      "600": "41c1cafc:f831d312",
+      "1800": "b5a005c4:f831d312",
+      "3000": "97ab0dd9:f831d312"
+    },
+    "set:Atari - Lynx (LYX)/Baseball Heroes (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "3943c116",
+      "600": "43d2ca76:fd68aa7d",
+      "1800": "7c43bd61:ef84ef53",
+      "3000": "9659741f:944b9214"
+    },
+    "set:Atari - Lynx (LYX)/Basketbrawl (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "4161bb4a",
+      "600": "f8e6ff11:76f7130e",
+      "1800": "c239efdd:6e37b584",
+      "3000": "0316645c:4f79d738"
+    },
+    "set:Atari - Lynx (LYX)/Batman Returns (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "277f82c2",
+      "600": "2681e65e:0eff5790",
+      "1800": "39c90880:47963eb8",
+      "3000": "1652f52a:058125f0"
+    },
+    "set:Atari - Lynx (LYX)/Battle Wheels (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "779faece",
+      "600": "dd7155ed:d7f49b7e",
+      "1800": "cf7fdab2:ab84c21b",
+      "3000": "491aa8ed:3d1c893c"
+    },
+    "set:Atari - Lynx (LYX)/Battlezone 2000 (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "30fee726",
+      "600": "89c2eedb:12dee321",
+      "1800": "67bf2ca8:e9003c03",
+      "3000": "c031adf6:d8fcd044"
+    },
+    "set:Atari - Lynx (LYX)/Bill & Ted's Excellent Adventure (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "143a313e",
+      "600": "aa9780d1:b2e4fde1",
+      "1800": "ae57403f:a4bcd0c5",
+      "3000": "e502a21c:19f50b2a"
+    },
+    "set:Atari - Lynx (LYX)/Block Out (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "3cd75df3",
+      "600": "860b3069:539d4844",
+      "1800": "91e53a0f:539d4844",
+      "3000": "303f5da3:539d4844"
+    },
+    "set:Atari - Lynx (LYX)/Blue Lightning (World).zip": {
+      "system": "Lynx",
+      "crc": "daf587b1",
+      "600": "f0a80a7f:46be95f4",
+      "1800": "dee049c0:2dbed839",
+      "3000": "c27bf35f:052dd9fe"
+    },
+    "set:Atari - Lynx (LYX)/Bubble Trouble (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "333daece",
+      "600": "a889bbbb:e47824e5",
+      "1800": "99135b76:7e24a71b",
+      "3000": "ceafd9aa:5c9b5436"
+    },
+    "set:Atari - Lynx (LYX)/California Games (World).zip": {
+      "system": "Lynx",
+      "crc": "a08f0b59",
+      "600": "b74bcd56:14e4609b",
+      "1800": "ec266eaa:f0e0f5d5",
+      "3000": "59d4063c:b02fb1b5"
+    },
+    "set:Atari - Lynx (LYX)/Checkered Flag (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "19c5a7a5",
+      "600": "edcc936c:834f5c6e",
+      "1800": "af6a3cec:d90b747b",
+      "3000": "f3d73d91:09f5b9a2"
+    },
+    "set:Atari - Lynx (LYX)/Chip's Challenge (World).zip": {
+      "system": "Lynx",
+      "crc": "6a5f53ed",
+      "600": "5b1129ab:8b021dab",
+      "1800": "44f9edd9:8b021dab",
+      "3000": "558a4e0d:8b021dab"
+    },
+    "set:Atari - Lynx (LYX)/Crystal Mines II (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "aec474c8",
+      "600": "62b84ade:b18a37ed",
+      "1800": "b1995767:b18a37ed",
+      "3000": "af328546:b18a37ed"
+    },
+    "set:Atari - Lynx (LYX)/Desert Strike - Return to the Gulf (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "b9ac1fe5",
+      "600": "2de7f0f3:3c26dffd",
+      "1800": "8d0074f1:7ca8dd45",
+      "3000": "488506ea:1e8cd43e"
+    },
+    "set:Atari - Lynx (LYX)/Dinolympics (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "50386cfa",
+      "600": "902ebaf2:107a1a98",
+      "1800": "fdc2d579:89da2a88",
+      "3000": "49bb48d9:31b37d76"
+    },
+    "set:Atari - Lynx (LYX)/Dirty Larry - Renegade Cop (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "d565fbb7",
+      "600": "9291d8e9:ee46cbd8",
+      "1800": "935488ef:ee46cbd8",
+      "3000": "bd265bda:ee46cbd8"
+    },
+    "set:Atari - Lynx (LYX)/Double Dragon (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "fbfc0f05",
+      "600": "70f7e14f:5cd4b002",
+      "1800": "6649b985:a4bcd0c5",
+      "3000": "e57245c0:a4bcd0c5"
+    },
+    "set:Atari - Lynx (LYX)/Dracula - The Undead (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "33bb74c7",
+      "600": "a5353fae:d3368a06",
+      "1800": "b5cd8046:d3368a06",
+      "3000": "2fd85f2e:d3368a06"
+    },
+    "set:Atari - Lynx (LYX)/Electrocop (World).zip": {
+      "system": "Lynx",
+      "crc": "bd97116b",
+      "600": "6a426579:96ef1d00",
+      "1800": "bdc3286b:96ef1d00",
+      "3000": "8335e8b3:96ef1d00"
+    },
+    "set:Atari - Lynx (LYX)/European Soccer Challenge (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "f83397f9",
+      "600": "617fee58:0fe4b7b8",
+      "1800": "8e8667f4:5d0dafa3",
+      "3000": "76363a52:5d0dafa3"
+    },
+    "set:Atari - Lynx (LYX)/Fat Bobby (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "9034ee27",
+      "600": "3f53c83a:48264aff",
+      "1800": "d07ee6e2:bfe0dc05",
+      "3000": "9432eb45:e7615f10"
+    },
+    "set:Atari - Lynx (LYX)/Fidelity Ultimate Chess Challenge, The (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "7e4b5945",
+      "600": "0fb17ce5:40c2dd90",
+      "1800": "ec1bb59e:68d9bff1",
+      "3000": "56530945:68d9bff1"
+    },
+    "set:Atari - Lynx (LYX)/Gates of Zendocon (World).zip": {
+      "system": "Lynx",
+      "crc": "494cc568",
+      "600": "59fb306d:511e7762",
+      "1800": "b28980bf:511e7762",
+      "3000": "cc3baf86:511e7762"
+    },
+    "set:Atari - Lynx (LYX)/Gauntlet - The Third Encounter (World).zip": {
+      "system": "Lynx",
+      "crc": "7f0ec7ad",
+      "600": "a7949082:ed6bb13c",
+      "1800": "aedc1e83:75585c58",
+      "3000": "a0861fd1:75b319cb"
+    },
+    "set:Atari - Lynx (LYX)/Gordo 106 (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "d20a85fc",
+      "600": "d0a38840:f519f70e",
+      "1800": "559b40fe:d49648dd",
+      "3000": "bfbedf34:c718c287"
+    },
+    "set:Atari - Lynx (LYX)/Hard Drivin' (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "6df63834",
+      "600": "9eef3424:37ef338f",
+      "1800": "6174998a:37ef338f",
+      "3000": "b66eabaa:37ef338f"
+    },
+    "set:Atari - Lynx (LYX)/Hockey (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "e8b45707",
+      "600": "22e0b359:047660a1",
+      "1800": "c3b4cb06:ebe13668",
+      "3000": "71490435:5f0c3e94"
+    },
+    "set:Atari - Lynx (LYX)/Hydra (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "e3041c6c",
+      "600": "0d26e423:5f72c8f0",
+      "1800": "86806188:5f72c8f0",
+      "3000": "e72cf3c8:5f72c8f0"
+    },
+    "set:Atari - Lynx (LYX)/Ishido - The Way of Stones (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "5cf8bbf0",
+      "600": "a6332a6f:3a7acd55",
+      "1800": "206e1a89:3a7acd55",
+      "3000": "99c8d3e2:3a7acd55"
+    },
+    "set:Atari - Lynx (LYX)/Jimmy Connors' Tennis (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "2455b6cf",
+      "600": "d0f4da06:02a56e06",
+      "1800": "34acbda6:112cdba5",
+      "3000": "5aa24ab8:71dafc4e"
+    },
+    "set:Atari - Lynx (LYX)/Joust (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "5dba792a",
+      "600": "c815093e:f53cfffd",
+      "1800": "2476113d:205febd7",
+      "3000": "d3aaed74:8692260e"
+    },
+    "set:Atari - Lynx (LYX)/Klax (World).zip": {
+      "system": "Lynx",
+      "crc": "a53649f1",
+      "600": "68b0614e:81b15a1c",
+      "1800": "58d7589f:81b15a1c",
+      "3000": "a6c5dbe1:81b15a1c"
+    },
+    "set:Atari - Lynx (LYX)/Krazy Ace - Miniature Golf (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "bed5ba2b",
+      "600": "eb4fc7ec:a38ff0f9",
+      "1800": "66eaf0bf:4e94e56b",
+      "3000": "54e09c82:9936aa64"
+    },
+    "set:Atari - Lynx (LYX)/Kung Food (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "cd1bd405",
+      "600": "93a57e11:3ef75a75",
+      "1800": "8feb4145:3ef75a75",
+      "3000": "db6ff534:3ef75a75"
+    },
+    "set:Atari - Lynx (LYX)/Lemmings (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "39b9b8cc",
+      "600": "757efb49:125c2cf4",
+      "1800": "73ea0b9e:b252536f",
+      "3000": "233970ce:b252536f"
+    },
+    "set:Atari - Lynx (LYX)/Lynx Casino (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "1091a268",
+      "600": "4f1e6546:fe24d259",
+      "1800": "7005569d:fe24d259",
+      "3000": "c6c8b850:fe24d259"
+    },
+    "set:Atari - Lynx (LYX)/Malibu Bikini Volleyball (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "aba6da3d",
+      "600": "9d8ed8fa:8ff99f3e",
+      "1800": "5c1b832c:14d4000a",
+      "3000": "287a3816:31114eb6"
+    },
+    "set:Atari - Lynx (LYX)/Ms. Pac-Man (World).zip": {
+      "system": "Lynx",
+      "crc": "7de3783a",
+      "600": "10a385c2:a73c706a",
+      "1800": "c96f4a66:b5e43cc3",
+      "3000": "1f6e93f8:0e5960ca"
+    },
+    "set:Atari - Lynx (LYX)/NFL Football (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "006fd398",
+      "600": "4482d467:195926db",
+      "1800": "72447bee:f3bf52b1",
+      "3000": "a9bf1067:de087242"
+    },
+    "set:Atari - Lynx (LYX)/Ninja Gaiden (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "22d47d51",
+      "600": "6b8fef57:49fdef86",
+      "1800": "16992b98:e4a49ac3",
+      "3000": "5286f3ed:a7b3d441"
+    },
+    "set:Atari - Lynx (LYX)/Ninja Gaiden III - The Ancient Ship of Doom (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "f3e3f811",
+      "600": "2bf33954:1d0ffade",
+      "1800": "c8094d45:1d0ffade",
+      "3000": "470ad475:1d0ffade"
+    },
+    "set:Atari - Lynx (LYX)/Pac-Land (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "aa50dd22",
+      "600": "7fa464fe:9aa5bfba",
+      "1800": "0656dc4e:9aa5bfba",
+      "3000": "a9e3d1fb:9aa5bfba"
+    },
+    "set:Atari - Lynx (LYX)/Paperboy (World).zip": {
+      "system": "Lynx",
+      "crc": "4cdfbd57",
+      "600": "d70db871:cd85e307",
+      "1800": "16aaacbf:cd85e307",
+      "3000": "62a88208:cd85e307"
+    },
+    "set:Atari - Lynx (LYX)/Pinball Jam (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "14d38ca7",
+      "600": "fcb96e1a:aa2692bb",
+      "1800": "5809d11f:aa2692bb",
+      "3000": "4e57b56f:aa2692bb"
+    },
+    "set:Atari - Lynx (LYX)/Pit-Fighter (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "2393135f",
+      "600": "515d877b:3a01be24",
+      "1800": "81a135bb:1906a6ac",
+      "3000": "cdacca20:3d216f76"
+    },
+    "set:Atari - Lynx (LYX)/Power Factor (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "99c42034",
+      "600": "8e8ee5d7:b298f0b3",
+      "1800": "b753751f:b298f0b3",
+      "3000": "647e4cff:b298f0b3"
+    },
+    "set:Atari - Lynx (LYX)/QIX (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "b9881423",
+      "600": "54143010:932291e3",
+      "1800": "ba321006:f41a9f3d",
+      "3000": "09422004:6693a31d"
+    },
+    "set:Atari - Lynx (LYX)/Rampage (World).zip": {
+      "system": "Lynx",
+      "crc": "b10b7c8e",
+      "600": "66dd6ceb:2df1899b",
+      "1800": "78131397:3c82f3a7",
+      "3000": "b782f01f:5aa1a489"
+    },
+    "set:Atari - Lynx (LYX)/Rampart (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "139f301d",
+      "600": "8096a3f6:937f56e3",
+      "1800": "61619565:03891022",
+      "3000": "94281445:0f96bca2"
+    },
+    "set:Atari - Lynx (LYX)/RoadBlasters (World).zip": {
+      "system": "Lynx",
+      "crc": "6867e80c",
+      "600": "c96e9538:04d34d4b",
+      "1800": "a691a24c:3fb2ccaf",
+      "3000": "03417251:d32bbed6"
+    },
+    "set:Atari - Lynx (LYX)/Robo-Squash (World).zip": {
+      "system": "Lynx",
+      "crc": "d1dff2b2",
+      "600": "9f529496:08c7a9ab",
+      "1800": "d1362db9:81cc8506",
+      "3000": "1c816c82:6be33be0"
+    },
+    "set:Atari - Lynx (LYX)/Robotron 2084 (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "7a6049b5",
+      "600": "5a5893be:042b7f95",
+      "1800": "65f78efd:eae9d65f",
+      "3000": "88e11824:aa499213"
+    },
+    "set:Atari - Lynx (LYX)/Rygar (World).zip": {
+      "system": "Lynx",
+      "crc": "67e5bdba",
+      "600": "700ac6ae:39b4e3ec",
+      "1800": "7eaa66ab:713f869f",
+      "3000": "56d9e6cc:e54f6085"
+    },
+    "set:Atari - Lynx (LYX)/S.T.U.N. Runner (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "8595c40b",
+      "600": "2b59976a:c7e3e7f7",
+      "1800": "3939ef9f:c7e3e7f7",
+      "3000": "5bd54188:c7e3e7f7"
+    },
+    "set:Atari - Lynx (LYX)/Scrapyard Dog (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "be166f3b",
+      "600": "35a9c2a8:3499ca5c",
+      "1800": "7f49d474:a4bcd0c5",
+      "3000": "111ad478:a4bcd0c5"
+    },
+    "set:Atari - Lynx (LYX)/Shadow of the Beast (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "eb78baa3",
+      "600": "00b6114f:6db4b505",
+      "1800": "41569e57:e64adf00",
+      "3000": "de65182a:e4c2bd71"
+    },
+    "set:Atari - Lynx (LYX)/Shanghai (World).zip": {
+      "system": "Lynx",
+      "crc": "192bcd04",
+      "600": "679194e1:2236239c",
+      "1800": "abe3ae4e:6e34356b",
+      "3000": "bf636fd7:f7e7763b"
+    },
+    "set:Atari - Lynx (LYX)/Steel Talons (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "5b2308ed",
+      "600": "33984547:69728330",
+      "1800": "7591cdd7:69728330",
+      "3000": "ed0a50f7:69728330"
+    },
+    "set:Atari - Lynx (LYX)/Super Asteroids, Missile Command (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "2da7e2a8",
+      "600": "cd139506:2e6ff6a3",
+      "1800": "1ea42047:2e6ff6a3",
+      "3000": "4bff4fe7:2e6ff6a3"
+    },
+    "set:Atari - Lynx (LYX)/Super Off-Road (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "690caeb0",
+      "600": "f3998733:a38ff0f9",
+      "1800": "224d8739:6c57b099",
+      "3000": "2f7736d9:cbf3c726"
+    },
+    "set:Atari - Lynx (LYX)/Super Skweek (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "dfa61571",
+      "600": "55ce8a39:3ea02360",
+      "1800": "e1ded4d5:3ea02360",
+      "3000": "e2c754fd:3ea02360"
+    },
+    "set:Atari - Lynx (LYX)/Switchblade II (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "13657705",
+      "600": "1669f286:28b36224",
+      "1800": "c015f5bd:b27978df",
+      "3000": "1469dbfd:2970591d"
+    },
+    "set:Atari - Lynx (LYX)/Todd's Adventures in Slime World (World).zip": {
+      "system": "Lynx",
+      "crc": "ae267e29",
+      "600": "5722f393:9d107e89",
+      "1800": "9ef49b93:a4bcd0c5",
+      "3000": "aabde85c:a4bcd0c5"
+    },
+    "set:Atari - Lynx (LYX)/Toki (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "156a4a4c",
+      "600": "8c538ac0:3af34d1b",
+      "1800": "666e5950:3af34d1b",
+      "3000": "58c3f2bb:3af34d1b"
+    },
+    "set:Atari - Lynx (LYX)/Tournament Cyberball (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "0590a9e3",
+      "600": "10903df8:d5a609f4",
+      "1800": "1e7ef0ef:44e52da9",
+      "3000": "98ca8d4f:44e52da9"
+    },
+    "set:Atari - Lynx (LYX)/Turbo Sub (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "a4b924d6",
+      "600": "c6e10ad3:f7d56137",
+      "1800": "79fb27ae:b7e9cff9",
+      "3000": "2468c322:1f3071b0"
+    },
+    "set:Atari - Lynx (LYX)/Viking Child (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "8d56828b",
+      "600": "212c8e5c:51d53c8a",
+      "1800": "bafbbd72:dc35eb67",
+      "3000": "e2b91d53:9eef12b2"
+    },
+    "set:Atari - Lynx (LYX)/Warbirds (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "b946ba49",
+      "600": "9b1b572f:e584f515",
+      "1800": "ea85ac60:1fcec9b3",
+      "3000": "4fed3057:f34567e5"
+    },
+    "set:Atari - Lynx (LYX)/World Class Soccer (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "91233794",
+      "600": "69dffa03:feebec81",
+      "1800": "9d4413e1:f152683e",
+      "3000": "4ad51083:c81ceae7"
+    },
+    "set:Atari - Lynx (LYX)/Xenophobe (World).zip": {
+      "system": "Lynx",
+      "crc": "9bed736d",
+      "600": "38e2ed6e:e9d139d6",
+      "1800": "d592705f:84595a82",
+      "3000": "28822282:3dc14559"
+    },
+    "set:Atari - Lynx (LYX)/Xybots (USA, Europe).zip": {
+      "system": "Lynx",
+      "crc": "89e2a595",
+      "600": "1e5e7dc6:ad9c4ef8",
+      "1800": "79cbbf7f:0ca9e6e3",
+      "3000": "ed327c7f:7b73ba87"
+    },
+    "set:Atari - Lynx (LYX)/Zarlor Mercenary (World).zip": {
+      "system": "Lynx",
+      "crc": "cb27199d",
+      "600": "f0246005:807e59dd",
+      "1800": "ecaf5c45:f48289bd",
+      "3000": "a7195f8c:b4a20b3e"
+    }
+  }
+}

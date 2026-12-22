@@ -60,7 +60,22 @@ public static class PluginLoader
         foreach (var d in subs) yield return d;
     }
 
-    /// <summary>The plugin DLLs of the search folders (by metadata), each read once.</summary>
+    /// <summary>The assembly names of the plugins built into the app (registered by <see cref="RegisterBuiltIn"/>): their DLLs
+    /// beside the exe are part of the app, not plugins to ask about.</summary>
+    static readonly HashSet<string> BuiltInNames = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Registers the platforms compiled into the app (the [assembly: AssemblyMetadata("BeamRacerPlugin", name)] of the
+    /// exe: the Atari consoles). Returns the log lines.</summary>
+    public static List<string> RegisterBuiltIn(System.Reflection.Assembly app, string dataFolder)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+        foreach (var m in app.GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false).Cast<System.Reflection.AssemblyMetadataAttribute>())
+            if (m.Key == NesCore.Systems.Platforms.BuiltInPluginKey && !string.IsNullOrEmpty(m.Value)) BuiltInNames.Add(m.Value);
+        return NesCore.Systems.Platforms.RegisterBuiltInPlugins(app, info => new Host(info, dataFolder, info.Name));
+    }
+
+    /// <summary>The plugin DLLs of the search folders (by metadata), each read once; the app's own built-in plugin DLLs beside
+    /// the exe are left out.</summary>
     public static List<PluginRecord> Discover(string appFolder)
     {
         var found = new List<PluginRecord>();
@@ -71,8 +86,12 @@ public static class PluginLoader
             try { files = Directory.GetFiles(dir, "*.dll"); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { continue; }
             Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+            bool exeFolder = string.Equals(System.IO.Path.GetFullPath(dir).TrimEnd('\\'), System.IO.Path.GetFullPath(appFolder).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
             foreach (var f in files)
+            {
+                if (exeFolder && BuiltInNames.Contains(System.IO.Path.GetFileNameWithoutExtension(f))) continue;
                 if (seen.Add(System.IO.Path.GetFullPath(f)) && Inspect(f) is { } rec) found.Add(rec);
+            }
         }
         return found;
     }

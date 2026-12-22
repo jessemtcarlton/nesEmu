@@ -47,6 +47,7 @@ static class Baseline
         if (a.Length < 3) { Console.WriteLine("usage: baseline record|check|pick|testlist <file> [options]"); return 2; }
         string cmd = a[1], file = a[2];
         var roots = new Roots();
+        CoreTest.AtariEntry(AtariCore.Atari2600Platform.Id); // the platforms built in from source, registered as the apps do
         string? list = null, only = null, set = null; int[] frames = { 600, 1800, 3000 }; int jobs = Environment.ProcessorCount, count = 300;
         for (int i = 3; i < a.Length; i++)
         {
@@ -90,6 +91,7 @@ static class Baseline
             if (RomFiles.IsMegaDriveFamily(sys)) return HashMd(path, frames);
             if (RomFiles.IsPcEngineFamily(sys)) return HashPce(path, frames);
             if (RomFiles.IsCommodore(sys)) return HashCbm(path, frames);
+            if (Platforms.Find(sys) is { Platform: not null } plugin) return HashPlugin(path, plugin, frames);
             int n = frames.Max();
             var input = new byte[n + 2];
             for (int f = 0; f < input.Length; f++) input[f] = DiffTest.DefaultInput(f);
@@ -287,6 +289,48 @@ static class Baseline
             h[f] = $"{r:x8}:{scr:x8}";
         }
         return new(pce.SuperGrafx ? "SGX" : "PCE", -1, pce.ContentCrc, h, null);
+    }
+
+    /// <summary>A platform of the registry (the Atari consoles) through PluginConsoleCore as the apps run it: the default
+    /// settings, <see cref="DiffTest.DefaultInput"/> put on port 1's buttons by role (NES A / B / Select / Start = the roles A / B /
+    /// Select / Start); hashes of the platform's work RAM spaces and the ARGB picture after frame k.</summary>
+    static RomRun HashPlugin(string path, PlatformEntry entry, int[] frames)
+    {
+        using var core = new PluginConsoleCore(entry);
+        byte[] data = File.ReadAllBytes(path);
+        string name = Path.GetFileName(path);
+        if (RomFiles.IsZip(data)) (data, name, _, _) = RomFiles.ExtractRom(data, name, entry.Extensions);
+        core.Load(data, name, PluginSettings.Defaults(entry), null, 48000);
+        var rams = core.Memory.Where(m => m.Kind == MemoryKind.WorkRam).ToList();
+        var h = new Dictionary<int, string>();
+        int n = frames.Max();
+        var port = entry.Layout!.Ports[0];
+        var audio = new float[16384];
+        for (int f = 1; f <= n; f++)
+        {
+            int b = DiffTest.DefaultInput(f - 1), std = 0;
+            (byte Nes, BeamRacer.Sdk.StandardButton Role)[] map =
+            [
+                (NesCore.Controller.Up, BeamRacer.Sdk.StandardButton.Up), (NesCore.Controller.Down, BeamRacer.Sdk.StandardButton.Down),
+                (NesCore.Controller.Left, BeamRacer.Sdk.StandardButton.Left), (NesCore.Controller.Right, BeamRacer.Sdk.StandardButton.Right),
+                (NesCore.Controller.A, BeamRacer.Sdk.StandardButton.A), (NesCore.Controller.B, BeamRacer.Sdk.StandardButton.B),
+                (NesCore.Controller.Select, BeamRacer.Sdk.StandardButton.Select), (NesCore.Controller.Start, BeamRacer.Sdk.StandardButton.Start),
+            ];
+            foreach (var (nes, role) in map) if ((b & nes) != 0) std |= Platforms.StandardBit(role);
+            uint bits = entry.PortBitsFromStandard(0, std);
+            var frame = new InputFrame();
+            for (int i = 0; i < port.Width; i++) frame[port.Offset + i] = (byte)(bits >> (8 * i));
+            core.ApplyInput(frame);
+            core.RunFrame();
+            while (core.ReadSamples(audio) > 0) { }
+            if (!frames.Contains(f)) continue;
+            uint r = DiffTest.FnvBasis;
+            foreach (var m in rams) for (int i = 0; i < m.Size; i++) r = (r ^ m.Peek(i)) * DiffTest.FnvPrime;
+            uint scr = DiffTest.FnvBasis;
+            for (int i = 0; i < core.FrameWidth * core.FrameHeight; i++) scr = (scr ^ core.FrameBuffer[i]) * DiffTest.FnvPrime;
+            h[f] = $"{r:x8}:{scr:x8}";
+        }
+        return new(entry.ShortName, -1, core.ContentCrc, h, null);
     }
 
     /// <summary>VIC-20 / C64 run with BeamRacer's firmware (CbmTest.Boot: PAL by the name), <see cref="DiffTest.DefaultInput"/> on

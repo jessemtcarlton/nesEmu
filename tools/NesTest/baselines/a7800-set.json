@@ -1,0 +1,423 @@
+{
+  "comment": "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame; Mega Drive and 32X: 68000 RAM and the ARGB picture, the 32X's layer included), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+  "frames": [
+    600,
+    1800,
+    3000
+  ],
+  "roms": {
+    "set:Atari - 7800/32 in 1 (Australia).zip": {
+      "system": "7800",
+      "crc": "eaef28ea",
+      "600": "1ea6b0bd:d565adc5",
+      "1800": "5cf7574b:d565adc5",
+      "3000": "4b016be4:d565adc5"
+    },
+    "set:Atari - 7800/Ace of Aces (USA).zip": {
+      "system": "7800",
+      "crc": "05a2b94c",
+      "600": "07da6010:0b6ccd39",
+      "1800": "71efaf54:d3f40b35",
+      "3000": "9d49d7e6:5df20afb"
+    },
+    "set:Atari - 7800/Alien Brigade (USA).zip": {
+      "system": "7800",
+      "crc": "c8849d36",
+      "600": "82b4b5cf:688964fb",
+      "1800": "095ce016:81c0dd19",
+      "3000": "d8cab927:a8b895ad"
+    },
+    "set:Atari - 7800/Asteroids (USA).zip": {
+      "system": "7800",
+      "crc": "dfb93f40",
+      "600": "83ad4aef:1800c42b",
+      "1800": "260d3ea8:b717c11f",
+      "3000": "ee6673d9:a14b53af"
+    },
+    "set:Atari - 7800/Ballblazer (USA).zip": {
+      "system": "7800",
+      "crc": "a4c4808b",
+      "600": "6bf502ac:a2715581",
+      "1800": "6c179560:22b48039",
+      "3000": "43612120:16bf20a7"
+    },
+    "set:Atari - 7800/Barnyard Blaster (USA).zip": {
+      "system": "7800",
+      "crc": "ed0a587d",
+      "600": "fce05a4a:af4ed82e",
+      "1800": "2b58e1a4:a7e88ca7",
+      "3000": "d20850d5:a7e88ca7"
+    },
+    "set:Atari - 7800/Basketbrawl (USA).zip": {
+      "system": "7800",
+      "crc": "c8b9d7b5",
+      "600": "2d97cd78:3204c5f9",
+      "1800": "2913e3b7:183e3a93",
+      "3000": "33bca4dd:b5f3022b"
+    },
+    "set:Atari - 7800/Centipede (USA).zip": {
+      "system": "7800",
+      "crc": "020efe25",
+      "600": "c4df5f6f:d0fbf105",
+      "1800": "732eb2ae:c05e1d65",
+      "3000": "f0821cb4:fd6642cf"
+    },
+    "set:Atari - 7800/Choplifter! (USA).zip": {
+      "system": "7800",
+      "crc": "419bff61",
+      "600": "021e5469:8d51014b",
+      "1800": "35cf87a3:e0904725",
+      "3000": "0bbe5a9e:e0904725"
+    },
+    "set:Atari - 7800/Commando (USA).zip": {
+      "system": "7800",
+      "crc": "cd1a98c5",
+      "600": "e8ca006f:2bb33dc6",
+      "1800": "21e48140:82684d4e",
+      "3000": "70fc30d3:fee5cd98"
+    },
+    "set:Atari - 7800/Crack'ed (USA).zip": {
+      "system": "7800",
+      "crc": "e645fd1f",
+      "600": "be475748:5acaf87d",
+      "1800": "874276da:c13c5abf",
+      "3000": "2944a446:3939ad75"
+    },
+    "set:Atari - 7800/Crossbow (USA).zip": {
+      "system": "7800",
+      "crc": "d2ea5686",
+      "600": "2074066e:314a7ad7",
+      "1800": "0b57ef81:52e9bf53",
+      "3000": "3390dc0a:c4e2ae13"
+    },
+    "set:Atari - 7800/Dark Chambers (USA).zip": {
+      "system": "7800",
+      "crc": "366777f1",
+      "600": "ed0484fa:0b2b7867",
+      "1800": "5e691ce1:30adf3f1",
+      "3000": "a2919b83:195c3efd"
+    },
+    "set:Atari - 7800/Desert Falcon (USA).zip": {
+      "system": "7800",
+      "crc": "a1dc0899",
+      "600": "ea044172:a60172d4",
+      "1800": "ea044172:a60172d4",
+      "3000": "ea044172:a60172d4"
+    },
+    "set:Atari - 7800/Dig Dug (USA).zip": {
+      "system": "7800",
+      "crc": "50cb13f3",
+      "600": "9bc79cd9:31533803",
+      "1800": "6383ea3a:e3bd8faf",
+      "3000": "1a289028:ad6a961b"
+    },
+    "set:Atari - 7800/Donkey Kong (USA).zip": {
+      "system": "7800",
+      "crc": "065e063f",
+      "600": "b2941c82:2e849d4d",
+      "1800": "e15ecb1c:55ec76b1",
+      "3000": "7e2c5320:8dcf6723"
+    },
+    "set:Atari - 7800/Donkey Kong Junior (USA).zip": {
+      "system": "7800",
+      "crc": "1c5a1082",
+      "600": "600f354b:416f52d5",
+      "1800": "2d828641:a50dae7f",
+      "3000": "b6f3f289:aea6f74b"
+    },
+    "set:Atari - 7800/Double Dragon (USA).zip": {
+      "system": "7800",
+      "crc": "aa265865",
+      "600": "d59096af:06ab23d4",
+      "1800": "6810fec0:fc3702d2",
+      "3000": "455a7f96:bcb77909"
+    },
+    "set:Atari - 7800/F-18 Hornet (USA).zip": {
+      "system": "7800",
+      "crc": "63d1c7c1",
+      "600": "1d275469:4ec4b063",
+      "1800": "dfc3dc2c:fa1af7f8",
+      "3000": "13f0bc62:41ec745b"
+    },
+    "set:Atari - 7800/Fatal Run (USA).zip": {
+      "system": "7800",
+      "crc": "a44df354",
+      "600": "9e7dbe31:5f80f3cd",
+      "1800": "7c871fcb:6a7ad809",
+      "3000": "d2626254:8875439b"
+    },
+    "set:Atari - 7800/Fight Night (USA).zip": {
+      "system": "7800",
+      "crc": "720ebc74",
+      "600": "b4a61cbc:afca3e57",
+      "1800": "6c1e36a6:afca3e57",
+      "3000": "c1ed2086:afca3e57"
+    },
+    "set:Atari - 7800/Food Fight (USA).zip": {
+      "system": "7800",
+      "crc": "e64a5cde",
+      "600": "b27b1494:83fde38b",
+      "1800": "cdfed18f:acec0ae1",
+      "3000": "37ed360f:f678533f"
+    },
+    "set:Atari - 7800/Galaga (USA).zip": {
+      "system": "7800",
+      "crc": "1a0a3eb3",
+      "600": "2dc0a83b:920b4713",
+      "1800": "32091750:a6e84e29",
+      "3000": "d1c60e54:c20098bd"
+    },
+    "set:Atari - 7800/Hat Trick (USA).zip": {
+      "system": "7800",
+      "crc": "cf6f4a6c",
+      "600": "79290439:ab7ce111",
+      "1800": "b6df2384:a332f383",
+      "3000": "e8e6f124:bb9342e3"
+    },
+    "set:Atari - 7800/Ikari Warriors (USA).zip": {
+      "system": "7800",
+      "crc": "8a6c1f15",
+      "600": "43c5bc9c:7cfe1d15",
+      "1800": "aa504c63:8b851035",
+      "3000": "6a5b6a12:8b851035"
+    },
+    "set:Atari - 7800/Impossible Mission (USA).zip": {
+      "system": "7800",
+      "crc": "3b1f2f47",
+      "600": "4e12c11f:9e93a191",
+      "1800": "6e791ee7:8b54e035",
+      "3000": "ae454df3:8b54e035"
+    },
+    "set:Atari - 7800/Jinks (USA).zip": {
+      "system": "7800",
+      "crc": "0818d8cd",
+      "600": "eb0342ec:5440657a",
+      "1800": "cc46bd65:5440657a",
+      "3000": "cc46bd65:5440657a"
+    },
+    "set:Atari - 7800/Joust (USA).zip": {
+      "system": "7800",
+      "crc": "2c430bce",
+      "600": "a8e5f125:cc0eea51",
+      "1800": "8a6d6336:f05dc4bd",
+      "3000": "157b1add:b54073f5"
+    },
+    "set:Atari - 7800/Karateka (USA).zip": {
+      "system": "7800",
+      "crc": "fec21472",
+      "600": "e1e9ce93:547e78cb",
+      "1800": "f57c1df7:1ea32d43",
+      "3000": "b2dd16c6:4d05250f"
+    },
+    "set:Atari - 7800/Kung-Fu Master (USA).zip": {
+      "system": "7800",
+      "crc": "297899bb",
+      "600": "a4ad8f39:90bed3d4",
+      "1800": "2e1cdfe4:34da02bf",
+      "3000": "ac246df5:058052fa"
+    },
+    "set:Atari - 7800/Mario Bros. (USA).zip": {
+      "system": "7800",
+      "crc": "8021a13b",
+      "600": "1ce8ffda:24a34921",
+      "1800": "907eeda6:a334a3d5",
+      "3000": "8162471d:6b8006bb"
+    },
+    "set:Atari - 7800/Mat Mania Challenge (USA).zip": {
+      "system": "7800",
+      "crc": "aba91829",
+      "600": "ce5dc0c6:6146c68d",
+      "1800": "416e4d70:5ecdcc47",
+      "3000": "5eb72a76:d167a74f"
+    },
+    "set:Atari - 7800/Mean 18 Ultimate Golf (USA).zip": {
+      "system": "7800",
+      "crc": "cf21d9ac",
+      "600": "b8e195c8:d8a9cd1d",
+      "1800": "743e6dca:7b1d5ad1",
+      "3000": "ac8232dc:912096d1"
+    },
+    "set:Atari - 7800/Meltdown (USA).zip": {
+      "system": "7800",
+      "crc": "4a8f2171",
+      "600": "23b9153a:a469c569",
+      "1800": "ed1999cb:ed7ebcb9",
+      "3000": "863b2c1f:75fd670d"
+    },
+    "set:Atari - 7800/Midnight Mutants (USA).zip": {
+      "system": "7800",
+      "crc": "187ec84e",
+      "600": "5f4f3c36:69879129",
+      "1800": "4f0c4a53:092f0b47",
+      "3000": "a2e9edea:95f8e919"
+    },
+    "set:Atari - 7800/Motor Psycho (USA).zip": {
+      "system": "7800",
+      "crc": "1e219482",
+      "600": "8c6c3f7e:90af51aa",
+      "1800": "2bdc7a24:b1ad6d95",
+      "3000": "9de84588:f689f8cd"
+    },
+    "set:Atari - 7800/Ms. Pac-Man (USA).zip": {
+      "system": "7800",
+      "crc": "e42fc700",
+      "600": "8869a4e9:fd7749e5",
+      "1800": "a792625b:fe893875",
+      "3000": "ddd3ecb1:b2db061d"
+    },
+    "set:Atari - 7800/Ninja Golf (USA).zip": {
+      "system": "7800",
+      "crc": "cb48e8dc",
+      "600": "a1a775f2:b55c791b",
+      "1800": "b1a21dfd:a67a426f",
+      "3000": "90dc9896:f6b06bfd"
+    },
+    "set:Atari - 7800/One-on-One Basketball (USA).zip": {
+      "system": "7800",
+      "crc": "7d9370fb",
+      "600": "0b4eb5ba:d0d02b97",
+      "1800": "07fe6502:dce4cd51",
+      "3000": "07fe6502:dce4cd51"
+    },
+    "set:Atari - 7800/Pete Rose Baseball (USA).zip": {
+      "system": "7800",
+      "crc": "f33d4dfa",
+      "600": "2ac22532:157ddf15",
+      "1800": "4876f26c:f9ee9c55",
+      "3000": "08341c8f:acc63545"
+    },
+    "set:Atari - 7800/Planet Smashers (USA).zip": {
+      "system": "7800",
+      "crc": "4e3b9e64",
+      "600": "dfaa6025:e8dac4a7",
+      "1800": "5056da87:98d58dc5",
+      "3000": "32362c19:98d58dc5"
+    },
+    "set:Atari - 7800/Pole Position II (USA).zip": {
+      "system": "7800",
+      "crc": "a85fb962",
+      "600": "b9d08269:09bd5315",
+      "1800": "162bd1e0:fe87e0ea",
+      "3000": "3442af50:34c1431a"
+    },
+    "set:Atari - 7800/Rampage (USA).zip": {
+      "system": "7800",
+      "crc": "39a316aa",
+      "600": "10aac592:a53d44a9",
+      "1800": "621006ae:e1c8af2f",
+      "3000": "6053ffdf:31f20ee3"
+    },
+    "set:Atari - 7800/RealSports Baseball (USA).zip": {
+      "system": "7800",
+      "crc": "b1508030",
+      "600": "9f28c854:6d2a54eb",
+      "1800": "30d710c9:fb26ad99",
+      "3000": "73329cb9:2bc1591b"
+    },
+    "set:Atari - 7800/Robotron - 2084 (USA).zip": {
+      "system": "7800",
+      "crc": "cb22305d",
+      "600": "e2c225bc:84c6b087",
+      "1800": "e2c225bc:84c6b087",
+      "3000": "e2c225bc:84c6b087"
+    },
+    "set:Atari - 7800/Scrapyard Dog (USA).zip": {
+      "system": "7800",
+      "crc": "5cc8c34f",
+      "600": "df4bf81b:9f0feb75",
+      "1800": "b1760a9f:70e9333f",
+      "3000": "ead88e1e:06f81d25"
+    },
+    "set:Atari - 7800/Sentinel (Europe).zip": {
+      "system": "7800",
+      "crc": "47340df9",
+      "600": "5ebf999f:0bf92cbc",
+      "1800": "a181e1cd:949a9ea4",
+      "3000": "e6ccc877:e235542c"
+    },
+    "set:Atari - 7800/Summer Games (USA).zip": {
+      "system": "7800",
+      "crc": "65c6df3f",
+      "600": "89c4bf53:ea46ee2d",
+      "1800": "3eddb866:cb9a6824",
+      "3000": "f93938f1:35f24354"
+    },
+    "set:Atari - 7800/Super Huey UH-IX (USA).zip": {
+      "system": "7800",
+      "crc": "71846500",
+      "600": "23745cbe:5bbbea33",
+      "1800": "5b9c68b6:f369da53",
+      "3000": "334fd85b:10cf9c07"
+    },
+    "set:Atari - 7800/Super Skateboardin' (USA).zip": {
+      "system": "7800",
+      "crc": "13b68650",
+      "600": "cd0b8b89:8b751ed3",
+      "1800": "2fcbc1a8:a097d2f3",
+      "3000": "46d249d5:4c9ed643"
+    },
+    "set:Atari - 7800/Tank Command (USA).zip": {
+      "system": "7800",
+      "crc": "db91b181",
+      "600": "b31ba1b2:612c3bc7",
+      "1800": "872c9534:a6428b61",
+      "3000": "40bceba1:d8fbe325"
+    },
+    "set:Atari - 7800/Title Match Pro Wrestling (USA).zip": {
+      "system": "7800",
+      "crc": "bc23c57b",
+      "600": "45c2199b:cde12f09",
+      "1800": "f25b936e:6549511b",
+      "3000": "fc0e889b:2db7b247"
+    },
+    "set:Atari - 7800/Tomcat - The F-14 Fighter Simulator (USA).zip": {
+      "system": "7800",
+      "crc": "513cb9ee",
+      "600": "186dfc06:c7110d97",
+      "1800": "f28a90d2:5312c751",
+      "3000": "28eefc98:2446bce1"
+    },
+    "set:Atari - 7800/Touchdown Football (USA).zip": {
+      "system": "7800",
+      "crc": "aae12695",
+      "600": "02936d7b:aac1fe6b",
+      "1800": "aaa1c8a2:2e1ae1b2",
+      "3000": "a6c04cb4:98d58dc5"
+    },
+    "set:Atari - 7800/Tower Toppler (USA).zip": {
+      "system": "7800",
+      "crc": "4407ba04",
+      "600": "8c1d436b:d90aab7f",
+      "1800": "f881125b:d90aab7f",
+      "3000": "0acf2dcb:d90aab7f"
+    },
+    "set:Atari - 7800/Water Ski (USA).zip": {
+      "system": "7800",
+      "crc": "930b30df",
+      "600": "82c8f782:1076525b",
+      "1800": "c2c250aa:2ec82f5b",
+      "3000": "6be0e92f:cbd3497b"
+    },
+    "set:Atari - 7800/Winter Games (USA).zip": {
+      "system": "7800",
+      "crc": "8981b531",
+      "600": "6622190a:5929254d",
+      "1800": "875e6cc1:62505335",
+      "3000": "94a6da9e:62505335"
+    },
+    "set:Atari - 7800/Xenophobe (USA).zip": {
+      "system": "7800",
+      "crc": "5fd9a141",
+      "600": "0db9f0c6:8d0db46d",
+      "1800": "0db9f0c6:8d0db46d",
+      "3000": "0db9f0c6:8d0db46d"
+    },
+    "set:Atari - 7800/Xevious (USA).zip": {
+      "system": "7800",
+      "crc": "75fc124f",
+      "600": "3dd99b46:628e1bf7",
+      "1800": "ad1f2541:98c9cd3f",
+      "3000": "d341c8eb:4618b957"
+    }
+  }
+}

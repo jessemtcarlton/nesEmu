@@ -23,10 +23,10 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 | | |
 |---|---|
 | Platforms | 8 done, 4 partial, 1 in progress, 4 queued |
-| Core and CPU projects | 14 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 189,215 in 961 files |
-| Test commands | 119 `NesTest` commands (`tools/NesTest/Program.cs`) |
-| Games checked by sweeps | 6,873 titles in 17 sets, 6,277 ok (91.3%) |
+| Core and CPU projects | 15 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
+| Source lines (non-blank C# and assembly) | 195,138 in 1,003 files |
+| Test commands | 123 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Games checked by sweeps | 7,488 titles in 20 sets, 6,875 ok (91.8%) |
 
 ## Platforms
 
@@ -44,9 +44,9 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Pokémon Mini](#pokémon-mini) | done | not yet swept | - | - | 0 | [compat](compat/pokemini.md) |
 | [Game & Watch](#game--watch) | partial | not yet swept | - | - | 0 | [compat](compat/gameandwatch.md) |
 | [PC Engine / TurboGrafx-16](#pc-engine--turbografx-16) | partial | PC Engine / TurboGrafx-16: 290 of 297 ok, 6 flagged, 2026-12-21<br>SuperGrafx: 5 of 5 ok, 2026-12-21 | None for HuCards | 2,460 | 4 | [core](cores/pce.md), [compat](compat/pce.md) |
-| [Commodore 64](#commodore-64) | partial | Commodore 64 (cartridges): 172 of 327 ok, 114 flagged, 2026-12-21<br>Commodore 64 (Tapes): 124 of 154 ok, 4 flagged (sample 154 of 1684 (every 11th, firmware zips left out)), 2026-12-21<br>Commodore 64 (PP, Preservation Project .nib disks): 79 of 152 ok, 56 flagged (sample 152 of 1665 (every 11th, firmware zips left out)), 2026-12-21 | Built-in, original optional | 9,724 | 10 | [core](cores/c64.md), [compat](compat/c64.md) |
-| [Commodore VIC-20](#commodore-vic-20) | partial | Commodore VIC-20: 190 of 292 ok, 84 flagged, 2026-12-21 | Built-in, original optional | 9,724 | 8 | [core](cores/vic20.md), [compat](compat/vic20.md) |
-| [Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx](#atari-2600--5200--7800--8-bit-computers--lynx) | in progress | - | - | - | 0 | - |
+| [Commodore 64](#commodore-64) | partial | Commodore 64 (cartridges): 172 of 327 ok, 114 flagged, 2026-12-21<br>Commodore 64 (Tapes): 124 of 154 ok, 4 flagged (sample 154 of 1684 (every 11th, firmware zips left out)), 2026-12-21<br>Commodore 64 (PP, Preservation Project .nib disks): 79 of 152 ok, 56 flagged (sample 152 of 1665 (every 11th, firmware zips left out)), 2026-12-21 | Built-in, original optional | 9,725 | 10 | [core](cores/c64.md), [compat](compat/c64.md) |
+| [Commodore VIC-20](#commodore-vic-20) | partial | Commodore VIC-20: 190 of 292 ok, 84 flagged, 2026-12-21 | Built-in, original optional | 9,725 | 8 | [core](cores/vic20.md), [compat](compat/vic20.md) |
+| [Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx](#atari-2600--5200--7800--8-bit-computers--lynx) | in progress | Atari 2600: 470 of 482 ok, 8 flagged, 2026-12-21<br>Atari 7800: 55 of 59 ok, 3 flagged, 2026-12-21<br>Atari Lynx: 73 of 74 ok, 1 flagged, 2026-12-21 | None for the 2600; built-in boot for the 7800 and the Lynx, originals optional | 5,196 | 9 | [core](cores/atari8.md), [compat](compat/atari8.md) |
 | [Sega CD / Mega CD](#sega-cd--mega-cd) | queued | - | - | - | 0 | - |
 | [FM Towns](#fm-towns) | queued | - | - | - | 0 | - |
 | [Atari Jaguar](#atari-jaguar) | queued | - | - | - | 0 | - |
@@ -265,15 +265,19 @@ Firmware: BeamRacer's own KERNAL (stubs at the documented entry points running C
 
 ### Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx
 
-Atari. Status: **in progress** (branch `atari`). A shared, cycle-by-cycle MOS 6502-family CPU (Mos6502Core) is done on branches mos6502 / atari; the systems themselves are planned, with keyboard support for the 8-bit computers.
+Atari. Status: **in progress** (branch `atari`). On branch atari: the Atari 2600, 7800 and Lynx run in both apps as built-in platforms on a shared, cycle-by-cycle 6502-family CPU (Mos6502Core), with clean-room boot code for the 7800 and the Lynx, states, rewind, run-ahead, movies, netplay and achievements. The 5200 and the 400/800/XL/XE computers (ANTIC, GTIA, PIA, a clean-room OS, the shared keyboard and the disk / cassette media) are planned.
 
 | Variant | Status | Notes |
 |---|---|---|
-| Atari 2600 | in progress |  |
-| Atari 5200 | in progress |  |
-| Atari 7800 | in progress |  |
-| Atari 400/800/XL/XE | in progress |  |
-| Atari Lynx | in progress |  |
+| Atari 2600 | done | TIA, RIOT, 19 bank-switching schemes (and the Superchip RAM) incl. DPC and the Supercharger, auto-detected; joystick, paddles, driving, keypad, booster grip; NTSC / PAL / SECAM |
+| Atari 7800 | done | MARIA, TIA sound, POKEY, SuperGame / Absolute / Activision; 2600 cartridges open on the 2600 platform (no 2600 mode inside the 7800); no high score cartridge |
+| Atari Lynx | done | Mikey, Suzy sprites and math, audio, EEPROM, rotation, handheld frame; ComLynx not connected |
+| Atari 5200 | queued | planned: ANTIC / GTIA / POKEY shared with the 8-bit computers, analog stick and keypad, clean-room OS |
+| Atari 400/800/XL/XE | queued | planned: clean-room OS with CIO / SIO, .atr / .xex / .cas through the shared media layer, the shared keyboard; Kryoflux flux images not planned |
+
+Firmware: 7800: the console starts in the state the BIOS leaves (7800 mode locked, no cartridge signature check) at the cartridge's reset vector. Lynx: BeamRacer's start-up loads the title picture and the program named by the cartridge's directory and starts the program, without decrypting the loader (LynxBoot.cs). 7800: the 4 KB BIOS optional. Lynx: the 512-byte boot ROM (lynxboot.img) optional; with it every game of the set boots.
+
+[how the core is built](cores/atari8.md) · [compatibility](compat/atari8.md) · [ATARI clean-room notes](../cleanroom/ATARI.md) · [MOS6502 clean-room notes](../cleanroom/MOS6502.md) · [known issues](known-issues.md#atari-2600--5200--7800--8-bit-computers--lynx) · [improvements](improvements.md#atari-2600--5200--7800--8-bit-computers--lynx)
 
 ### Sega CD / Mega CD
 
@@ -352,6 +356,12 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Commodore VIC-20 | Disks, GCR and the 1541 | `NesTest cbmdisktest` | all passed | tools/NesTest/CbmDiskTest.cs |
 | Commodore VIC-20 | VIC 6560 / 6561 alone | `NesTest vic6560test` | all passed | tools/NesTest/Vic6560Test.cs |
 | Commodore VIC-20 | Regression baselines | `NesTest baseline check tools/NesTest/baselines/vic20-set.json --roms <dir>` | 292 entries | tools/NesTest/baselines |
+| Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx | SingleStepTests 6502, Synertek / WDC / Rockwell 65C02 | `NesTest mos6502test` | all pass (2,560,000 + 2,560,000 + 2,540,000 + 2,560,000) | commit 6dd2565, docs/cleanroom/MOS6502.md |
+| Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx | Klaus Dormann 6502 functional, 65C02 extended, decimal | `NesTest mos6502test --part dormann` | pass | commit 6dd2565 |
+| Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx | Atari test programs (picture, input, sound, states, detection, hashes, rewind, run-ahead, netplay, movies) | `NesTest ataritest` | all pass | tools/NesTest/CoreTest.Atari.cs |
+| Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx | Lynx start-up against the original boot ROM | `NesTest lynxprobe <set> [--bios <zip>] --frames 900 --shots <dir>` | picture at frame 900: 69 of 74 built-in, 70 of 74 original | docs/cleanroom/ATARI.md |
+| Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx | Speed (compat sweeps, 2 workers) | `NesTest compat <set> --jobs 2` | 2600 1.01 ms/frame, 7800 0.62 ms/frame, Lynx 0.87 ms/frame | compat sweeps on branch atari |
+| Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx | Regression baselines | `NesTest baseline check tools/NesTest/baselines/a2600-set.json (a7800-set, lynx-set)` | 482 + 59 + 74 entries | tools/NesTest/baselines |
 | all | System-neutral services on a test core and the real cores (rewind, run-ahead, rollback, movies, RAM search, achievements, pacing) | `NesTest coretest` | pass (per the commits that added each core) | commit messages |
 | all | Platform plugin loader and contract with the sample plugin | `NesTest plugintest` | pass | commit message of the plugin SDK |
 | all | Parser fuzzing (files and packets) | `NesTest fuzz` | no recorded totals | tools/NesTest/FuzzTest.cs |
@@ -362,6 +372,7 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 
 | Project | Files | Lines |
 |---|---|---|
+| `src/AtariCore` | 33 | 4,433 |
 | `src/BeamRacer.Sdk` | 42 | 788 |
 | `src/CommodoreCore` | 45 | 8,962 |
 | `src/GbCore` | 34 | 4,478 |
@@ -369,10 +380,10 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/GwCore` | 12 | 1,225 |
 | `src/M68kCore` | 6 | 1,651 |
 | `src/MdCore` | 23 | 4,332 |
-| `src/Mos6502Core` | 6 | 762 |
-| `src/NesAndroid` | 96 | 18,118 |
-| `src/NesCore` | 270 | 49,363 |
-| `src/NesEmu` | 148 | 27,595 |
+| `src/Mos6502Core` | 6 | 763 |
+| `src/NesAndroid` | 96 | 18,149 |
+| `src/NesCore` | 270 | 49,386 |
+| `src/NesEmu` | 149 | 27,667 |
 | `src/PceCore` | 16 | 2,460 |
 | `src/PmCore` | 23 | 2,495 |
 | `src/Sh2Core` | 5 | 1,246 |
@@ -381,8 +392,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/VbCore` | 14 | 2,200 |
 | `src/Z80Core` | 5 | 819 |
 | `samples/SamplePlatform` | 5 | 584 |
-| `tools/NesTest` | 149 | 49,370 |
-| total | 961 | 189,215 |
+| `tools/NesTest` | 157 | 50,733 |
+| total | 1,003 | 195,138 |
 
 ## Compatibility statuses
 
