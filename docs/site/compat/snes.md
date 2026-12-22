@@ -634,3 +634,45 @@ Swept 2026-12-20 with NesTest addontest (branch nintendo-odd). Source: set sweep
 | Zelda no Densetsu - Kamigami no Triforce (Japan) (5-21) | ok | ok |  |
 | Zootto Mahjong! - Preview Ban (Japan) | ok | ok |  |
 
+## Compared with reference libretro cores
+
+A sample of each set ran from power-on in BeamRacer and in a public libretro core, run as a black box, with the same scripted input (`NesTest lrcompare`; the cores, versions and rules are in [the reference-core list](../../cleanroom/LIBRETRO-REFERENCE.md)). Columns: picture likeness (mean SSIM of the luma at 160x120, 1 = the same), system-RAM likeness (share of identical blocks of 1/2048 of the RAM, at least 16 bytes, frame by frame) and sound likeness (spectral correlation per second), each at the best frame offset within ±10 frames (the picture also at the best shift within ±12 pixels of 160x120, as cores show different overscan and borders). **match**: picture >= 0.97, sound >= 0.85, RAM >= 0.95; **close**: picture >= 0.85; **diverges**: less. A difference is not a verdict: the verdict column says, after a look, whose behaviour it is (ours: a bug of ours; theirs: the reference core's; boot: power-on or boot timing only; unknown).
+
+### Super NES against bsnes 115
+
+Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames; 20 titles spread over the set.
+
+Findings:
+
+- bsnes gives no system RAM through the API (neither retro_get_memory_data nor a memory map), so the RAM column is empty.
+- Most close titles reach the same screens; the pictures differ in fade timing and in the frames right after the Start presses.
+
+| Result | Titles |
+|---|---|
+| match | 7 |
+| close | 10 |
+| diverges | 3 |
+
+| Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
+|---|---|---|---|---|---|---|---|
+| '96 Zenkoku Koukou Soccer Senshuken (Japan) | match | 0.99 | -1 | - | 0.997 |  |  |
+| Game no Tetsujin - The Shanghai (Japan) | match | 0.978 | -1 | - | 0.954 |  |  |
+| Jeopardy! - Deluxe Edition (USA) | match | 0.985 | -1 | - | 0.996 |  |  |
+| King of Dragons (USA) | match | 0.99 | 0 | - | 0.998 |  |  |
+| Pink Goes to Hollywood (USA) | match | 0.978 | -1 | - | 0.994 |  |  |
+| Shougi Zanmai (Japan) | match | 0.971 | -1 | - | 0.996 |  |  |
+| Top Gear 2 (USA) | match | 0.987 | 0 | - | 0.984 |  |  |
+| Batman Returns (USA) | close | 0.936 | 0 | - | 0.93 |  |  |
+| Capcom's Soccer Shootout (USA) | close | 0.943 | -1 | - | 0.983 |  |  |
+| Emmitt Smith Football (USA) | close | 0.931 | 2 | - | 0.993 |  |  |
+| Heiwa Pachinko World 3 (Japan) | close | 0.968 | 0 | - | 0.991 |  |  |
+| Magical Drop (Japan) | close | 0.905 | -1 | - | 0.996 |  |  |
+| Oekaki Logic (Japan) (NP) | close | 0.938 | 0 | - | 0.991 |  |  |
+| Rocky Rodent (USA) | close | 0.879 | -2 | - | 0.995 |  |  |
+| Supapoon DX (Japan) | close | 0.968 | 2 | - | 0.93 |  |  |
+| Super James Pond (USA) | close | 0.944 | -6 | - | 0.996 |  |  |
+| Super Trump Collection 2 (Japan) | close | 0.924 | -1 | - | 0.994 |  |  |
+| Dekitate High School (Japan) | diverges | 0.814 | 1 | - | 0.988 |  |  |
+| Monopoly (Japan) | diverges | 0.829 | 0 | - | 0.995 | boot | the opening fade starts a few frames apart; the same name-entry screen at frame 1799 |
+| Whizz (USA) | diverges | 0.487 | 0 | - | 0.63 | boot | the screens after the Start press change a few frames apart; the same stage start at frame 1799 |
+

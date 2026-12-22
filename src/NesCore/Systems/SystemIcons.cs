@@ -57,6 +57,7 @@ public static class SystemIcons
             case ConsoleSystem.Vic20: c.Computer(Cream, Brown, Orange); break;
             case ConsoleSystem.Commodore64: c.Computer(0xFF8C7F6A, Brown, DarkGrey); break;
             case ConsoleSystem.FmTowns: c.Computer(DarkGrey, Black, Blue); break;
+            case ConsoleSystem.Atari8Bit: c.Computer(Grey, Black, Gold); c.Fill(10, 9, 12, 3, DarkGrey); break; // a cartridge slot above the keys
             default:
                 if (Platforms.Find(s)?.Info?.Icon is { Count: 256 } icon) c.Scaled(icon);
                 else c.Cartridge(DarkGrey, Teal);

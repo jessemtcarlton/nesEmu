@@ -1,0 +1,189 @@
+{
+  "set": "pm",
+  "name": "Pokemon Mini",
+  "date": "2026-12-22",
+  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames",
+  "reference": "PokeMini v0.60",
+  "sample": 16,
+  "titles": [
+    {
+      "title": "Lunch Time (USA) (GameCube)",
+      "status": "diverges",
+      "ssim": 0.6645,
+      "videoOffset": 4,
+      "videoDivergence": 30,
+      "ram": 0.8276,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.5417
+    },
+    {
+      "title": "Pichu Bros. Mini (Japan)",
+      "status": "diverges",
+      "ssim": 0.7586,
+      "videoOffset": 4,
+      "videoDivergence": 30,
+      "ram": 0.8815,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.7083
+    },
+    {
+      "title": "Pokemon Party Mini (USA)",
+      "status": "diverges",
+      "ssim": 0.5636,
+      "videoOffset": 4,
+      "videoDivergence": 30,
+      "ram": 0.8583,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.7083
+    },
+    {
+      "title": "Pokemon Party Mini - Baseline Judge (USA) (GameCube)",
+      "status": "close",
+      "ssim": 0.8972,
+      "videoOffset": 4,
+      "videoDivergence": 30,
+      "ram": 0.8985,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.4583
+    },
+    {
+      "title": "Pokemon Party Mini - Chansey's Dribble (Europe) (GameCube)",
+      "status": "close",
+      "ssim": 0.8991,
+      "videoOffset": 4,
+      "videoDivergence": 30,
+      "ram": 0.8957,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.4583
+    },
+    {
+      "title": "Pokemon Party Mini - Ricochet Dribble (USA) (GameCube)",
+      "status": "close",
+      "ssim": 0.8974,
+      "videoOffset": 4,
+      "videoDivergence": 30,
+      "ram": 0.8957,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.4583
+    },
+    {
+      "title": "Pokemon Party Mini - Rocket Start (USA) (GameCube)",
+      "status": "close",
+      "ssim": 0.8971,
+      "videoOffset": 4,
+      "videoDivergence": 30,
+      "ram": 0.8957,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.4583
+    },
+    {
+      "title": "Pokemon Party Mini - Slowking's Judge (Europe) (GameCube)",
+      "status": "close",
+      "ssim": 0.8993,
+      "videoOffset": 4,
+      "videoDivergence": 30,
+      "ram": 0.8986,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.4583
+    },
+    {
+      "title": "Pokemon Pinball Mini (USA, Europe)",
+      "status": "diverges",
+      "ssim": 0.8155,
+      "videoOffset": 4,
+      "videoDivergence": 30,
+      "ram": 0.8657,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.6667
+    },
+    {
+      "title": "Pokemon Puzzle Collection (USA, Europe)",
+      "status": "close",
+      "ssim": 0.8524,
+      "videoOffset": 4,
+      "videoDivergence": 30,
+      "ram": 0.8989,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.625
+    },
+    {
+      "title": "Pokemon Puzzle Collection Vol. 2 (Japan)",
+      "status": "diverges",
+      "ssim": 0.8449,
+      "videoOffset": 4,
+      "videoDivergence": 30,
+      "ram": 0.8323,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.625
+    },
+    {
+      "title": "Pokemon Race Mini (Japan)",
+      "status": "diverges",
+      "ssim": 0.8347,
+      "videoOffset": 7,
+      "videoDivergence": 33,
+      "ram": 0.8404,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.75
+    },
+    {
+      "title": "Pokemon Sodateyasan Mini (Japan)",
+      "status": "close",
+      "ssim": 0.8965,
+      "videoOffset": 6,
+      "videoDivergence": 30,
+      "ram": 0.8608,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.2917
+    },
+    {
+      "title": "Pokemon Tetris (Europe) (En,Ja,Fr)",
+      "status": "diverges",
+      "ssim": 0.7178,
+      "videoOffset": 4,
+      "videoDivergence": 30,
+      "ram": 0.7786,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.6667
+    },
+    {
+      "title": "Pokemon Zany Cards (USA, Europe)",
+      "status": "close",
+      "ssim": 0.9427,
+      "videoOffset": 4,
+      "videoDivergence": 30,
+      "ram": 0.9534,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.4167
+    },
+    {
+      "title": "Togepi no Daibouken (Japan)",
+      "status": "close",
+      "ssim": 0.8721,
+      "videoOffset": 6,
+      "videoDivergence": 30,
+      "ram": 0.8539,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.2917
+    }
+  ],
+  "triage": [
+    "PokeMini runs at 72.000 Hz against BeamRacer's 71.89 and blends frames like the LCD (its \"analog\" mode), so the offset drifts and the pictures differ in fades; the end screens are the same (Pokemon Party Mini's clock setting)."
+  ]
+}

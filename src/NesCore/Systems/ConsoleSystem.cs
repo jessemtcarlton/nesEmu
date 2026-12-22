@@ -29,7 +29,9 @@ public enum ConsoleSystem : byte
     Vic20 = 13,
     /// <summary>Commodore 64.</summary>
     Commodore64 = 14,
-    // 15-19 are left to the branches adding the Atari and other consoles
+    /// <summary>Atari 400 / 800 / XL / XE computers (the 5200's chips with a keyboard, disks and tapes).</summary>
+    Atari8Bit = 15,
+    // 16-19 are left to the branches adding other consoles
     /// <summary>PC Engine / TurboGrafx-16 (HuCards).</summary>
     PcEngine = 20,
     /// <summary>SuperGrafx (its own HuCards; the PC Engine core with the second VDC).</summary>

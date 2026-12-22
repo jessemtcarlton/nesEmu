@@ -2,7 +2,9 @@
   <Project Path="src/BeamRacer.Sdk/BeamRacer.Sdk.csproj" />
   <Project Path="src/GbCore/GbCore.csproj" />
   <Project Path="src/NesCore/NesCore.csproj" />
+  <Project Path="src/BeamRacer.Host/BeamRacer.Host.csproj" />
   <Project Path="src/NesEmu/NesEmu.csproj" />
+  <Project Path="src/BeamRacer.Avalonia/BeamRacer.Avalonia.csproj" />
   <Project Path="src/GbaCore/GbaCore.csproj" />
   <Project Path="src/SnesCore/SnesCore.csproj" />
   <Project Path="src/Z80Core/Z80Core.csproj" />
@@ -20,6 +22,7 @@
   <Project Path="src/X86Core/X86Core.csproj" />
   <Project Path="src/FmTownsCore/FmTownsCore.csproj" />
   <Project Path="src/MdCore/MdCore.csproj" />
+  <Project Path="src/BeamRacer.Libretro/BeamRacer.Libretro.csproj" />
   <Project Path="tools/NesTest/NesTest.csproj" />
   <Project Path="tools/FeasibilityKernels/FeasibilityKernels.csproj" />
   <Project Path="tools/Feasibility/Feasibility.csproj" />

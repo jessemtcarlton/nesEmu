@@ -1,0 +1,238 @@
+{
+  "set": "snes",
+  "name": "Super NES",
+  "date": "2026-12-22",
+  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames",
+  "reference": "bsnes 115",
+  "sample": 20,
+  "titles": [
+    {
+      "title": "'96 Zenkoku Koukou Soccer Senshuken (Japan)",
+      "status": "match",
+      "ssim": 0.99,
+      "videoOffset": -1,
+      "videoDivergence": 468,
+      "ram": null,
+      "ramIdentical": null,
+      "ramDivergence": null,
+      "audio": 0.9969
+    },
+    {
+      "title": "Batman Returns (USA)",
+      "status": "close",
+      "ssim": 0.9362,
+      "videoOffset": 0,
+      "videoDivergence": 150,
+      "ram": null,
+      "ramIdentical": null,
+      "ramDivergence": null,
+      "audio": 0.9296
+    },
+    {
+      "title": "Capcom's Soccer Shootout (USA)",
+      "status": "close",
+      "ssim": 0.9426,
+      "videoOffset": -1,
+      "videoDivergence": 202,
+      "ram": null,
+      "ramIdentical": null,
+      "ramDivergence": null,
+      "audio": 0.9828
+    },
+    {
+      "title": "Dekitate High School (Japan)",
+      "status": "diverges",
+      "ssim": 0.8141,
+      "videoOffset": 1,
+      "videoDivergence": 244,
+      "ram": null,
+      "ramIdentical": null,
+      "ramDivergence": null,
+      "audio": 0.9877
+    },
+    {
+      "title": "Emmitt Smith Football (USA)",
+      "status": "close",
+      "ssim": 0.9313,
+      "videoOffset": 2,
+      "videoDivergence": 30,
+      "ram": null,
+      "ramIdentical": null,
+      "ramDivergence": null,
+      "audio": 0.9926
+    },
+    {
+      "title": "Game no Tetsujin - The Shanghai (Japan)",
+      "status": "match",
+      "ssim": 0.9778,
+      "videoOffset": -1,
+      "videoDivergence": 66,
+      "ram": null,
+      "ramIdentical": null,
+      "ramDivergence": null,
+      "audio": 0.9544
+    },
+    {
+      "title": "Heiwa Pachinko World 3 (Japan)",
+      "status": "close",
+      "ssim": 0.9679,
+      "videoOffset": 0,
+      "videoDivergence": 186,
+      "ram": null,
+      "ramIdentical": null,
+      "ramDivergence": null,
+      "audio": 0.9907
+    },
+    {
+      "title": "Jeopardy! - Deluxe Edition (USA)",
+      "status": "match",
+      "ssim": 0.9848,
+      "videoOffset": -1,
+      "videoDivergence": -1,
+      "ram": null,
+      "ramIdentical": null,
+      "ramDivergence": null,
+      "audio": 0.9956
+    },
+    {
+      "title": "King of Dragons (USA)",
+      "status": "match",
+      "ssim": 0.9902,
+      "videoOffset": 0,
+      "videoDivergence": 716,
+      "ram": null,
+      "ramIdentical": null,
+      "ramDivergence": null,
+      "audio": 0.9983
+    },
+    {
+      "title": "Magical Drop (Japan)",
+      "status": "close",
+      "ssim": 0.9052,
+      "videoOffset": -1,
+      "videoDivergence": 38,
+      "ram": null,
+      "ramIdentical": null,
+      "ramDivergence": null,
+      "audio": 0.9963
+    },
+    {
+      "title": "Monopoly (Japan)",
+      "status": "diverges",
+      "ssim": 0.8288,
+      "videoOffset": 0,
+      "videoDivergence": 112,
+      "ram": null,
+      "ramIdentical": null,
+      "ramDivergence": null,
+      "audio": 0.9948,
+      "verdict": "boot",
+      "note": "the opening fade starts a few frames apart; the same name-entry screen at frame 1799"
+    },
+    {
+      "title": "Oekaki Logic (Japan) (NP)",
+      "status": "close",
+      "ssim": 0.9378,
+      "videoOffset": 0,
+      "videoDivergence": 57,
+      "ram": null,
+      "ramIdentical": null,
+      "ramDivergence": null,
+      "audio": 0.9907
+    },
+    {
+      "title": "Pink Goes to Hollywood (USA)",
+      "status": "match",
+      "ssim": 0.978,
+      "videoOffset": -1,
+      "videoDivergence": 626,
+      "ram": null,
+      "ramIdentical": null,
+      "ramDivergence": null,
+      "audio": 0.9942
+    },
+    {
+      "title": "Rocky Rodent (USA)",
+      "status": "close",
+      "ssim": 0.8793,
+      "videoOffset": -2,
+      "videoDivergence": 37,
+      "ram": null,
+      "ramIdentical": null,
+      "ramDivergence": null,
+      "audio": 0.9953
+    },
+    {
+      "title": "Shougi Zanmai (Japan)",
+      "status": "match",
+      "ssim": 0.9705,
+      "videoOffset": -1,
+      "videoDivergence": 77,
+      "ram": null,
+      "ramIdentical": null,
+      "ramDivergence": null,
+      "audio": 0.9957
+    },
+    {
+      "title": "Supapoon DX (Japan)",
+      "status": "close",
+      "ssim": 0.9677,
+      "videoOffset": 2,
+      "videoDivergence": 39,
+      "ram": null,
+      "ramIdentical": null,
+      "ramDivergence": null,
+      "audio": 0.9301
+    },
+    {
+      "title": "Super James Pond (USA)",
+      "status": "close",
+      "ssim": 0.9441,
+      "videoOffset": -6,
+      "videoDivergence": 167,
+      "ram": null,
+      "ramIdentical": null,
+      "ramDivergence": null,
+      "audio": 0.9961
+    },
+    {
+      "title": "Super Trump Collection 2 (Japan)",
+      "status": "close",
+      "ssim": 0.9236,
+      "videoOffset": -1,
+      "videoDivergence": 182,
+      "ram": null,
+      "ramIdentical": null,
+      "ramDivergence": null,
+      "audio": 0.9941
+    },
+    {
+      "title": "Top Gear 2 (USA)",
+      "status": "match",
+      "ssim": 0.9871,
+      "videoOffset": 0,
+      "videoDivergence": 47,
+      "ram": null,
+      "ramIdentical": null,
+      "ramDivergence": null,
+      "audio": 0.9844
+    },
+    {
+      "title": "Whizz (USA)",
+      "status": "diverges",
+      "ssim": 0.4871,
+      "videoOffset": 0,
+      "videoDivergence": 609,
+      "ram": null,
+      "ramIdentical": null,
+      "ramDivergence": null,
+      "audio": 0.6303,
+      "verdict": "boot",
+      "note": "the screens after the Start press change a few frames apart; the same stage start at frame 1799"
+    }
+  ],
+  "triage": [
+    "bsnes gives no system RAM through the API (neither retro_get_memory_data nor a memory map), so the RAM column is empty.",
+    "Most close titles reach the same screens; the pictures differ in fade timing and in the frames right after the Start presses."
+  ]
+}

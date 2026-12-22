@@ -881,3 +881,80 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Zombie Hunter (Japan) | ok | ok |  |
 | Zukkoke Yajikita Onmitsu Douchuu (Japan) | ok | ok |  |
 
+## Compared with reference libretro cores
+
+A sample of each set ran from power-on in BeamRacer and in a public libretro core, run as a black box, with the same scripted input (`NesTest lrcompare`; the cores, versions and rules are in [the reference-core list](../../cleanroom/LIBRETRO-REFERENCE.md)). Columns: picture likeness (mean SSIM of the luma at 160x120, 1 = the same), system-RAM likeness (share of identical blocks of 1/2048 of the RAM, at least 16 bytes, frame by frame) and sound likeness (spectral correlation per second), each at the best frame offset within ±10 frames (the picture also at the best shift within ±12 pixels of 160x120, as cores show different overscan and borders). **match**: picture >= 0.97, sound >= 0.85, RAM >= 0.95; **close**: picture >= 0.85; **diverges**: less. A difference is not a verdict: the verdict column says, after a look, whose behaviour it is (ours: a bug of ours; theirs: the reference core's; boot: power-on or boot timing only; unknown).
+
+### MSX against blueMSX git 75de53a
+
+Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±300 frames; 20 titles spread over the set.
+
+Findings:
+
+- blueMSX starts through its machine's own BIOS, about 272 frames (its logo) before the cartridge runs, where BeamRacer's built-in BIOS starts the cartridge at once; the offsets are searched within ±300 frames. The scripted presses then land at different moments, and blueMSX publishes no input descriptors, so whether its pad reads the script as BeamRacer's does is not known. Pictures line up where no input matters (Lode Runner 0.97, Queen's Golf 0.96); RAM 0.94-0.98.
+- Moai no Hibou is garbled in BeamRacer from the first frames: a bug of ours, listed as a known issue.
+
+| Result | Titles |
+|---|---|
+| close | 3 |
+| diverges | 17 |
+
+| Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
+|---|---|---|---|---|---|---|---|
+| Doordoor (Japan) | close | 0.888 | 271 | 0.968 | 0.4 |  |  |
+| Lode Runner (Japan) | close | 0.973 | 298 | 0.976 | 0.76 |  |  |
+| Queen's Golf (Japan) | close | 0.963 | 300 | 0.975 | 0.033 |  |  |
+| 10-Yard Fight (Japan) | diverges | 0.502 | 272 | 0.964 | 0.96 | boot | BeamRacer took the Start press into the game; blueMSX is still on the menu (presses land at different moments) |
+| B.C.'s Quest (Japan) | diverges | 0.585 | -276 | 0.969 | 0.422 |  |  |
+| Boogie Woogi Jungle (Japan) | diverges | 0.617 | 287 | 0.978 | 0.012 |  |  |
+| Castle Excellent (Japan) | diverges | 0.81 | 271 | 0.973 | 0.43 |  |  |
+| Confused (Europe) | diverges | 0.305 | 299 | 0.939 | 0.96 |  |  |
+| F16 Fighting Falcon (Japan) | diverges | 0.436 | 72 | 0.97 | 1 |  |  |
+| Galaga (Japan) | diverges | 0.769 | 256 | 0.971 | 0.381 |  |  |
+| Hades no Monsho (Japan) | diverges | 0.346 | 274 | 0.964 | 0.117 |  |  |
+| Hyper Sports 3 (Japan) | diverges | 0.441 | 296 | 0.968 | 0.248 |  |  |
+| King & Balloon (Japan) | diverges | 0.8 | 286 | 0.967 | 0.246 |  |  |
+| Moai no Hibou (Japan) | diverges | 0.143 | 273 | 0.953 | 0.178 | ours | garbled screen from the first frames on the built-in BIOS (known issue) |
+| Nemesis 2 (Japan, Europe) (En) (Alt) | diverges | 0.501 | 298 | 0.949 | 0.45 |  |  |
+| Pegasus (Japan) | diverges | 0.751 | -2 | 0.975 | 0.647 |  |  |
+| Senjyo (Japan) | diverges | 0.559 | 93 | 0.964 | 1 |  |  |
+| Star Command (Japan) | diverges | 0.211 | -300 | 0.936 | 0.8 |  |  |
+| Tank Battalion (Japan) | diverges | 0.833 | 299 | 0.969 | 0.2 |  |  |
+| Twin Bee (Japan) (Alt 3) | diverges | 0.552 | 90 | 0.958 | 0.234 |  |  |
+
+### MSX2 against blueMSX git 75de53a
+
+Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±300 frames; 20 titles spread over the set.
+
+Findings:
+
+- As for the MSX: blueMSX's BIOS start takes about 272 frames more and the presses land at different moments; not triaged further.
+
+| Result | Titles |
+|---|---|
+| close | 2 |
+| diverges | 18 |
+
+| Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
+|---|---|---|---|---|---|---|---|
+| Hal Note (Japan) | close | 0.865 | 277 | 0.879 | 1 |  |  |
+| Hole in One Special (Japan) | close | 0.853 | 298 | 0.981 | 0.036 |  |  |
+| 1942 (Japan) | diverges | 0.653 | 298 | 0.977 | 0.655 |  |  |
+| Aoki Ookami to Shiroki Mejika - Genghis Khan (Japan) | diverges | 0.226 | 118 | 0.841 | 0.179 |  |  |
+| Cockpit, The (Japan) | diverges | 0.509 | 299 | 0.983 | 0.325 |  |  |
+| Double Vision (Japan) | diverges | 0.231 | -300 | 0.89 | 0.4 |  |  |
+| Dynamite Bowl (Japan) | diverges | 0.584 | 283 | 0.985 | 0.117 |  |  |
+| Family Boxing - MSX Title Match (Japan) | diverges | 0.643 | -6 | 0.977 | 0.167 |  |  |
+| Ganbare Goemon! - Karakuri Douchuu (Japan) (Wii U Virtual Console) | diverges | 0.441 | 283 | 0.981 | 0.587 |  |  |
+| Kempelen Chess (Japan) | diverges | 0.286 | 298 | 0.976 | 0.222 |  |  |
+| Lupin Sansei - Babylon no Ougon Densetsu (Japan) | diverges | 0.599 | 298 | 0.982 | 0.247 |  |  |
+| Metal Gear 2 - Solid Snake (Japan) | diverges | 0.45 | 283 | 0.963 | 0.84 |  |  |
+| Nobunaga no Yabou - Sengoku Gunyuuden (Japan) | diverges | 0.841 | 283 | 0.875 | 0.24 |  |  |
+| Penguin-kun Wars 2 (Japan) | diverges | 0.194 | -30 | 0.944 | 0.241 |  |  |
+| Rastan Saga (Japan) | diverges | 0.239 | 282 | 0.985 | 0.96 |  |  |
+| Sangokushi (Japan) | diverges | 0.799 | 291 | 0.986 | 0.296 |  |  |
+| Strategic Mars (Japan) | diverges | 0.182 | -300 | 0.943 | 0.16 |  |  |
+| Taiyou no Shinden - Asteka II (Japan) | diverges | 0.217 | 81 | 0.986 | 0.679 |  |  |
+| Tsurikichi Sanpei - Tsuri Sennin Hen (Japan) | diverges | 0.695 | 283 | 0.984 | 0.406 |  |  |
+| Xevious - Fardraut Saga (Japan) | diverges | 0.435 | 295 | 0.983 | 0.36 |  |  |
+

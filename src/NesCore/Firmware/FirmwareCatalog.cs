@@ -29,8 +29,8 @@ public sealed record FirmwareKnown(string Platform, string Role, string Variant,
 /// <summary>
 /// The firmware BeamRacer can use, and the images it recognises in the library folders (<see cref="FirmwareIndex"/>). Each platform
 /// declares its roles (one file, or several that together form the machine's firmware), whether they combine per role or only as a
-/// set, and the known images of each role with their variants. Platforms built on other branches (Atari 8-bit) are
-/// listed already, so their files show in the library and light up once their cores are merged.
+/// set, and the known images of each role with their variants. The plugin platforms (the Atari 5200, 7800 and Lynx) name
+/// their plugin id instead of systems.
 /// <para>Hashes: libretro-database <c>dat/System.dat</c> (clrmamepro "System" v1.20.0,
 /// https://github.com/libretro/libretro-database), the public list of BIOS files by size, CRC32, MD5 and SHA-1. The Commodore
 /// ROMs are not in it: they are recognised by their structure where the core reads them (CommodoreCore.CbmRomFiles), not here.</para>
@@ -61,9 +61,9 @@ public static class FirmwareCatalog
         new("vic20", "VIC-20", [ConsoleSystem.Vic20],
             [new("kernal", "KERNAL"), new("basic", "BASIC"), new("chargen", "Character ROM"), new("1541", "1541 drive ROM", Required: false, Separate: true)],
             FirmwareCoupling.Set),
-        new("atari8", "Atari 400/800/XL/XE", [],
+        new("atari8", "Atari 400/800/XL/XE", [ConsoleSystem.Atari8Bit],
             [new("os", "Operating system (400/800 OS-A or OS-B, or XL/XE OS)"), new("basic", "Atari BASIC", Required: false), new("xegame", "XEGS game", Required: false)],
-            FirmwareCoupling.PerRole, "atari.8bit"),
+            FirmwareCoupling.PerRole),
         new("msx", "MSX", [ConsoleSystem.Msx, ConsoleSystem.Msx2],
             [new("main", "Main BIOS"), new("sub", "MSX2 / MSX2+ SUB-ROM", Required: false), new("disk", "Disk ROM", Required: false),
              new("kanji", "Kanji font", Required: false), new("fmpac", "FM-PAC / MSX-MUSIC", Required: false), new("dos2", "MSX-DOS 2", Required: false)],

@@ -1,0 +1,238 @@
+{
+  "set": "gbc",
+  "name": "Game Boy Color",
+  "date": "2026-12-22",
+  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±240 frames",
+  "reference": "SameBoy 1.0.5 90e2899",
+  "sample": 20,
+  "titles": [
+    {
+      "title": "007 - The World Is Not Enough (USA, Europe)",
+      "status": "close",
+      "ssim": 0.9682,
+      "videoOffset": 187,
+      "videoDivergence": 1509,
+      "ram": 0.9349,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9809
+    },
+    {
+      "title": "Baby Felix - Halloween (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "close",
+      "ssim": 0.92,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.3276,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.7881
+    },
+    {
+      "title": "Buffy the Vampire Slayer (USA, Europe)",
+      "status": "diverges",
+      "ssim": 0.8396,
+      "videoOffset": 186,
+      "videoDivergence": 31,
+      "ram": 0.6966,
+      "ramIdentical": 1,
+      "ramDivergence": 2,
+      "audio": 0.6522,
+      "verdict": "boot",
+      "note": "the same intro, at different points (the presses land at different moments)"
+    },
+    {
+      "title": "Daa! Daa! Daa! - Totsuzen Card de Battle de Uranai de! (Japan)",
+      "status": "diverges",
+      "ssim": 0.6821,
+      "videoOffset": 186,
+      "videoDivergence": 614,
+      "ram": 0.9553,
+      "ramIdentical": 1,
+      "ramDivergence": 1,
+      "audio": 0.4214
+    },
+    {
+      "title": "Dr. Rin ni Kiitemite! - Koi no Rin Fuusui (Japan)",
+      "status": "diverges",
+      "ssim": 0.8348,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.7026,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.2098
+    },
+    {
+      "title": "Fort Boyard (Europe) (En,Fr,De,Es,It,Nl,Pt)",
+      "status": "diverges",
+      "ssim": 0.8,
+      "videoOffset": 179,
+      "videoDivergence": 259,
+      "ram": 0.1697,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.963
+    },
+    {
+      "title": "Guruguru Garakutas (Japan) (SGB Enhanced) (GB Compatible)",
+      "status": "close",
+      "ssim": 0.886,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.4635,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.4591
+    },
+    {
+      "title": "Hugo - Black Diamond Fever (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da,Fi)",
+      "status": "diverges",
+      "ssim": 0.2425,
+      "videoOffset": 187,
+      "videoDivergence": 113,
+      "ram": 0.447,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.177,
+      "verdict": "boot",
+      "note": "the presses land 186 frames later in the game on SameBoy; BeamRacer is in level 1, SameBoy at the intro"
+    },
+    {
+      "title": "Karamuchou wa Oosawagi! - Okawari! (Japan) (SGB Enhanced, GB Compatible) (NP)",
+      "status": "diverges",
+      "ssim": 0.8325,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.4353,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.4549
+    },
+    {
+      "title": "LEGO Racers (USA) (En,Fr,Es)",
+      "status": "diverges",
+      "ssim": 0.8313,
+      "videoOffset": 182,
+      "videoDivergence": 257,
+      "ram": 0.1732,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.4482
+    },
+    {
+      "title": "Mary-Kate and Ashley - Pocket Planner (USA, Europe) (GB Compatible)",
+      "status": "diverges",
+      "ssim": 0.732,
+      "videoOffset": 185,
+      "videoDivergence": 137,
+      "ram": 0.4761,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.5243
+    },
+    {
+      "title": "Minna no Shougi - Shokyuu Hen (Japan) (Rev 1) (GB Compatible)",
+      "status": "diverges",
+      "ssim": 0.8298,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.4047,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.4887
+    },
+    {
+      "title": "NBA Hoopz (USA)",
+      "status": "diverges",
+      "ssim": 0.6607,
+      "videoOffset": 187,
+      "videoDivergence": 41,
+      "ram": 0.9724,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.7005
+    },
+    {
+      "title": "Perfect Dark (USA, Europe) (En,Fr,De,Es,It) (Rumble Version)",
+      "status": "diverges",
+      "ssim": 0.6231,
+      "videoOffset": 216,
+      "videoDivergence": 30,
+      "ram": 0.0728,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.231
+    },
+    {
+      "title": "Powerpuff Girls, The - Paint the Townsville Green (USA) (Rev 2)",
+      "status": "diverges",
+      "ssim": 0.705,
+      "videoOffset": 184,
+      "videoDivergence": 187,
+      "ram": 0.8445,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.8069
+    },
+    {
+      "title": "Robin Hood (Europe) (En,Fr,De,Es,It,Nl)",
+      "status": "diverges",
+      "ssim": 0.8169,
+      "videoOffset": 60,
+      "videoDivergence": 30,
+      "ram": 0.9309,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.6201
+    },
+    {
+      "title": "Shamus (USA, Europe) (GB Compatible)",
+      "status": "diverges",
+      "ssim": 0.6464,
+      "videoOffset": 169,
+      "videoDivergence": 246,
+      "ram": 0.4629,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.4637
+    },
+    {
+      "title": "Super Gals! Kotobuki Ran (Japan)",
+      "status": "close",
+      "ssim": 0.8983,
+      "videoOffset": -1,
+      "videoDivergence": 30,
+      "ram": 0.5659,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.6232
+    },
+    {
+      "title": "Tom and Jerry - Mouse Hunt (USA) (En,Fr,Es)",
+      "status": "close",
+      "ssim": 0.8562,
+      "videoOffset": 186,
+      "videoDivergence": 43,
+      "ram": 0.4828,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.2472
+    },
+    {
+      "title": "Wario Land II (USA, Europe) (SGB Enhanced) (GB Compatible)",
+      "status": "close",
+      "ssim": 0.8639,
+      "videoOffset": -3,
+      "videoDivergence": 30,
+      "ram": 0.4362,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.5444
+    }
+  ],
+  "triage": [
+    "SameBoy runs its own boot ROM, about 186 frames, and has no option to skip it; the offset search finds that, but the scripted presses (timed from power-on) then land at different moments of each game, so play differs after the first press (Hugo: BeamRacer is already in level 1 while SameBoy shows the intro). Boot-timing differences of the harness; no bug of either side shown yet.",
+    "Compared with SameBoy's colour correction off."
+  ]
+}

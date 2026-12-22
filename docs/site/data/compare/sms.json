@@ -1,0 +1,235 @@
+{
+  "set": "sms",
+  "name": "Master System",
+  "date": "2026-12-22",
+  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames",
+  "reference": "Genesis Plus GX v1.7.4 51348f6",
+  "sample": 20,
+  "titles": [
+    {
+      "title": "20 em 1 (Brazil)",
+      "status": "match",
+      "ssim": 0.9999,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9875,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9017
+    },
+    {
+      "title": "Alien Syndrome (USA, Europe, Brazil) (En)",
+      "status": "match",
+      "ssim": 0.9945,
+      "videoOffset": 0,
+      "videoDivergence": 76,
+      "ram": 0.9864,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9754
+    },
+    {
+      "title": "Baku Baku (Brazil) (En)",
+      "status": "match",
+      "ssim": 1,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9961,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9278
+    },
+    {
+      "title": "Buggy Run (Europe, Brazil) (En)",
+      "status": "match",
+      "ssim": 1,
+      "videoOffset": 1,
+      "videoDivergence": -1,
+      "ram": 0.996,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9697
+    },
+    {
+      "title": "Comical Machine Gun Joe (Japan)",
+      "status": "match",
+      "ssim": 0.9976,
+      "videoOffset": 0,
+      "videoDivergence": 734,
+      "ram": 0.9631,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9109
+    },
+    {
+      "title": "Dr. Robotnik's Mean Bean Machine (Europe, Brazil) (En)",
+      "status": "match",
+      "ssim": 0.9978,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9925,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9069
+    },
+    {
+      "title": "Fantasy Zone - The Maze (USA, Europe, Brazil) (En)",
+      "status": "match",
+      "ssim": 0.9984,
+      "videoOffset": 0,
+      "videoDivergence": 131,
+      "ram": 0.9908,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.968
+    },
+    {
+      "title": "Ghost House (USA, Europe, Brazil) (En)",
+      "status": "close",
+      "ssim": 0.8765,
+      "videoOffset": -1,
+      "videoDivergence": 122,
+      "ram": 0.9111,
+      "ramIdentical": 59,
+      "ramDivergence": 31,
+      "audio": 0.5829,
+      "verdict": "boot",
+      "note": "RAM differs from frame 31 and play differs after it: a random seed from the power-on state"
+    },
+    {
+      "title": "Great Volleyball (USA, Europe, Brazil) (En)",
+      "status": "match",
+      "ssim": 1,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9959,
+      "ramIdentical": 1,
+      "ramDivergence": 62,
+      "audio": 0.9149
+    },
+    {
+      "title": "King's Quest - Quest for the Crown (USA)",
+      "status": "match",
+      "ssim": 0.9989,
+      "videoOffset": 0,
+      "videoDivergence": 39,
+      "ram": 0.9943,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9953
+    },
+    {
+      "title": "Masters of Combat (Europe, Brazil) (En)",
+      "status": "match",
+      "ssim": 0.999,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.994,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.969
+    },
+    {
+      "title": "Mortal Kombat II (Europe, Brazil) (En)",
+      "status": "match",
+      "ssim": 1,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9954,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9855
+    },
+    {
+      "title": "Penguin Land (USA, Europe)",
+      "status": "match",
+      "ssim": 0.9828,
+      "videoOffset": 0,
+      "videoDivergence": 61,
+      "ram": 0.984,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9233
+    },
+    {
+      "title": "R-Type (World)",
+      "status": "close",
+      "ssim": 0.9673,
+      "videoOffset": -1,
+      "videoDivergence": 131,
+      "ram": 0.9587,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9308
+    },
+    {
+      "title": "Sapo Xule - O Mestre do Kung Fu (Brazil)",
+      "status": "match",
+      "ssim": 1,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9961,
+      "ramIdentical": 668,
+      "ramDivergence": 63,
+      "audio": 0.9426
+    },
+    {
+      "title": "Sitio do Picapau Amarelo (Brazil)",
+      "status": "match",
+      "ssim": 1,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9987,
+      "ramIdentical": 710,
+      "ramDivergence": 3,
+      "audio": 0.9954
+    },
+    {
+      "title": "Spider-Man (USA, Europe, Brazil) (En)",
+      "status": "match",
+      "ssim": 0.9981,
+      "videoOffset": 1,
+      "videoDivergence": 901,
+      "ram": 0.9956,
+      "ramIdentical": 24,
+      "ramDivergence": 5,
+      "audio": 0.9786
+    },
+    {
+      "title": "Super Racing (Japan)",
+      "status": "match",
+      "ssim": 1,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9948,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9729
+    },
+    {
+      "title": "Time Soldiers (USA, Europe, Brazil) (En)",
+      "status": "match",
+      "ssim": 0.976,
+      "videoOffset": 0,
+      "videoDivergence": 128,
+      "ram": 0.954,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9252
+    },
+    {
+      "title": "Wonder Boy in Monster Land (USA, Europe)",
+      "status": "match",
+      "ssim": 1,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9959,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9582
+    }
+  ],
+  "triage": [
+    "Compared with the FM unit off on both sides (Genesis Plus GX's \"auto\" gives export consoles the FM unit): 18 of 20 match. BeamRacer's sound is about 3.6 times louder (mix level only; the same notes)."
+  ]
+}

@@ -35,13 +35,16 @@ static partial class DocSite
         string compatDir = Path.Combine(data, "compat");
         if (Directory.Exists(compatDir))
             foreach (var f in Directory.GetFiles(compatDir, "*.json")) { var c = Load(f); compat[Str(c, "set")] = c; }
+        string compareDir = Path.Combine(data, "compare");
+        if (Directory.Exists(compareDir))
+            foreach (var f in Directory.GetFiles(compareDir, "*.json")) { var c = Load(f); Compare[Str(c, "set")] = c; }
 
         var loc = Projects(root);
         int commands = Regex.Count(File.ReadAllText(Path.Combine(root, "tools", "NesTest", "Program.cs")), @"^\s*""[a-z0-9]+"" =>", RegexOptions.Multiline);
 
         Directory.CreateDirectory(Path.Combine(site, "compat"));
         WriteFile(Path.Combine(site, "index.md"), Index(siteInfo, platforms, compat, loc, commands, root));
-        foreach (var p in platforms.Where(p => Arr(p, "compat").Count > 0 || Str(p, "status") is "done" or "partial"))
+        foreach (var p in platforms.Where(p => Arr(p, "compat").Count > 0 || CompareSets(p).Count > 0 || Str(p, "status") is "done" or "partial"))
             WriteFile(Path.Combine(site, "compat", Str(p, "id") + ".md"), CompatPage(p, compat));
         WriteFile(Path.Combine(site, "known-issues.md"), KnownIssues(platforms, compat));
         WriteFile(Path.Combine(site, "improvements.md"), Improvements(siteInfo, platforms));
@@ -173,7 +176,7 @@ static partial class DocSite
 
         // platforms
         sb.Append("## Platforms\n\nStatus: **done** (in both apps), **partial**, **in progress** (on a branch), **queued** (planned). Coverage counts the titles of a No-Intro-style set that ran headless with scripted input (60 s per game unless the compatibility page says otherwise) and passed the automatic checks (see [compatibility statuses](#compatibility-statuses)). Sets swept on a branch are marked so.\n\n");
-        sb.Append("| Platform | Status | Coverage | Firmware | Code lines | Known issues | Pages |\n|---|---|---|---|---|---|---|\n");
+        sb.Append("| Platform | Status | Coverage | vs reference cores | Firmware | Code lines | Known issues | Pages |\n|---|---|---|---|---|---|---|---|\n");
         foreach (var p in platforms)
         {
             string id = Str(p, "id"), status = Str(p, "status");
@@ -182,7 +185,7 @@ static partial class DocSite
             if (File.Exists(Path.Combine(root, "docs", "site", "compat", id + ".md")) || Arr(p, "compat").Count > 0 || status is "done" or "partial") pages.Add($"[compat](compat/{id}.md)");
             int lines = PlatformLines(root, p);
             string fw = Str(p["firmware"], "summary");
-            sb.Append(CultureInfo.InvariantCulture, $"| [{Cell(Str(p, "name"))}](#{Slug(Str(p, "name"))}) | {status} | {(status is "done" or "partial" || Arr(p, "compat").Count > 0 ? Coverage(p, compat) : "-")} | {Cell(fw.Length > 0 ? fw : "-")} | {(lines > 0 ? lines.ToString("N0", CultureInfo.InvariantCulture) : "-")} | {Arr(p, "knownIssues").Count} | {(pages.Count > 0 ? string.Join(", ", pages) : "-")} |\n");
+            sb.Append(CultureInfo.InvariantCulture, $"| [{Cell(Str(p, "name"))}](#{Slug(Str(p, "name"))}) | {status} | {(status is "done" or "partial" || Arr(p, "compat").Count > 0 ? Coverage(p, compat) : "-")} | {CompareCell(p)} | {Cell(fw.Length > 0 ? fw : "-")} | {(lines > 0 ? lines.ToString("N0", CultureInfo.InvariantCulture) : "-")} | {Arr(p, "knownIssues").Count} | {(pages.Count > 0 ? string.Join(", ", pages) : "-")} |\n");
         }
         sb.Append('\n');
 
@@ -251,7 +254,7 @@ static partial class DocSite
         foreach (var k in Arr(p, "knownIssues"))
             foreach (var g in Arr(k, "games")) issueOf[g!.GetValue<string>()] = Str(k, "title");
         var sets = Arr(p, "compat").Select(s => s!.GetValue<string>()).ToList();
-        if (sets.Count == 0) { sb.Append("Not yet swept.\n"); return sb.ToString(); }
+        if (sets.Count == 0) { sb.Append("Not yet swept.\n\n").Append(CompareSection(p)); return sb.ToString(); }
         foreach (var id in sets)
         {
             if (!compat.TryGetValue(id, out var c))
@@ -278,6 +281,7 @@ static partial class DocSite
             foreach (var g in games.OrderBy(g => Str(g, "title"), StringComparer.OrdinalIgnoreCase)) sb.Append(Row(g, issueOf));
             sb.Append('\n');
         }
+        sb.Append(CompareSection(p));
         return sb.ToString();
     }
 

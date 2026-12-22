@@ -1,0 +1,235 @@
+{
+  "set": "md",
+  "name": "Mega Drive",
+  "date": "2026-12-22",
+  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames",
+  "reference": "Genesis Plus GX v1.7.4 51348f6",
+  "sample": 20,
+  "titles": [
+    {
+      "title": "16t (Japan) (SegaNet)",
+      "status": "close",
+      "ssim": 0.9414,
+      "videoOffset": 1,
+      "videoDivergence": 429,
+      "ram": 0.9925,
+      "ramIdentical": 4,
+      "ramDivergence": 1,
+      "audio": 0.8211
+    },
+    {
+      "title": "Asterix and the Great Rescue (USA)",
+      "status": "close",
+      "ssim": 0.966,
+      "videoOffset": 0,
+      "videoDivergence": 320,
+      "ram": 0.9932,
+      "ramIdentical": 12,
+      "ramDivergence": 12,
+      "audio": 0.9864
+    },
+    {
+      "title": "Blockbuster World Video Game Championship II (USA)",
+      "status": "close",
+      "ssim": 0.9502,
+      "videoOffset": 2,
+      "videoDivergence": 241,
+      "ram": 0.8734,
+      "ramIdentical": 2,
+      "ramDivergence": 2,
+      "audio": 0.9667
+    },
+    {
+      "title": "Chester Cheetah - Wild Wild Quest (USA)",
+      "status": "close",
+      "ssim": 0.9614,
+      "videoOffset": 6,
+      "videoDivergence": 895,
+      "ram": 0.9918,
+      "ramIdentical": 96,
+      "ramDivergence": 76,
+      "audio": 0.856
+    },
+    {
+      "title": "Deadly Moves (USA)",
+      "status": "match",
+      "ssim": 0.9936,
+      "videoOffset": 1,
+      "videoDivergence": 399,
+      "ram": 0.9933,
+      "ramIdentical": 6,
+      "ramDivergence": 2,
+      "audio": 0.9625
+    },
+    {
+      "title": "Eliminate Down (Japan)",
+      "status": "close",
+      "ssim": 0.9514,
+      "videoOffset": 1,
+      "videoDivergence": 318,
+      "ram": 0.9865,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.8874
+    },
+    {
+      "title": "Formula One (USA)",
+      "status": "match",
+      "ssim": 0.9829,
+      "videoOffset": 4,
+      "videoDivergence": 358,
+      "ram": 0.9911,
+      "ramIdentical": 6,
+      "ramDivergence": 6,
+      "audio": 0.8996
+    },
+    {
+      "title": "Hellfire (USA)",
+      "status": "match",
+      "ssim": 0.988,
+      "videoOffset": 2,
+      "videoDivergence": 189,
+      "ram": 0.9631,
+      "ramIdentical": 6,
+      "ramDivergence": 6,
+      "audio": 0.8843
+    },
+    {
+      "title": "Joe Montana II - Sports Talk Football (World) (Rev A)",
+      "status": "close",
+      "ssim": 0.9771,
+      "videoOffset": 3,
+      "videoDivergence": 299,
+      "ram": 0.8823,
+      "ramIdentical": 5,
+      "ramDivergence": 5,
+      "audio": 0.932
+    },
+    {
+      "title": "Lion King, The (World)",
+      "status": "match",
+      "ssim": 0.9811,
+      "videoOffset": 9,
+      "videoDivergence": 1192,
+      "ram": 0.9864,
+      "ramIdentical": 82,
+      "ramDivergence": 71,
+      "audio": 0.88
+    },
+    {
+      "title": "Micro Machines (USA) (Rev 1)",
+      "status": "match",
+      "ssim": 0.9766,
+      "videoOffset": 1,
+      "videoDivergence": 52,
+      "ram": 0.9908,
+      "ramIdentical": 2,
+      "ramDivergence": 2,
+      "audio": 0.9592
+    },
+    {
+      "title": "NewZealand Story, The (Japan)",
+      "status": "match",
+      "ssim": 0.9929,
+      "videoOffset": 1,
+      "videoDivergence": 352,
+      "ram": 0.995,
+      "ramIdentical": 41,
+      "ramDivergence": 39,
+      "audio": 0.9331
+    },
+    {
+      "title": "Paperboy (USA, Europe)",
+      "status": "diverges",
+      "ssim": 0.541,
+      "videoOffset": 0,
+      "videoDivergence": 38,
+      "ram": 0.9586,
+      "ramIdentical": 10,
+      "ramDivergence": 10,
+      "audio": 0.5309,
+      "verdict": "ours",
+      "note": "BeamRacer stays on the menu through the Start presses; Genesis Plus GX starts a game (known issue)"
+    },
+    {
+      "title": "Prince of Persia (USA)",
+      "status": "match",
+      "ssim": 0.9937,
+      "videoOffset": 2,
+      "videoDivergence": 409,
+      "ram": 0.9693,
+      "ramIdentical": 5,
+      "ramDivergence": 2,
+      "audio": 0.9289
+    },
+    {
+      "title": "Road Rash 3 (USA, Europe)",
+      "status": "close",
+      "ssim": 0.9698,
+      "videoOffset": 3,
+      "videoDivergence": 225,
+      "ram": 0.955,
+      "ramIdentical": 212,
+      "ramDivergence": 2,
+      "audio": 0.9271
+    },
+    {
+      "title": "Simpsons, The - Bart vs. the Space Mutants (USA, Europe) (Rev A)",
+      "status": "close",
+      "ssim": 0.9892,
+      "videoOffset": 0,
+      "videoDivergence": 355,
+      "ram": 0.8957,
+      "ramIdentical": 2,
+      "ramDivergence": 2,
+      "audio": 0.9883
+    },
+    {
+      "title": "Street Fighter II' - Special Champion Edition (USA)",
+      "status": "close",
+      "ssim": 0.995,
+      "videoOffset": 0,
+      "videoDivergence": 1238,
+      "ram": 0.9114,
+      "ramIdentical": 224,
+      "ramDivergence": 224,
+      "audio": 0.9463
+    },
+    {
+      "title": "Tecmo Super Hockey (USA)",
+      "status": "match",
+      "ssim": 0.97,
+      "videoOffset": 10,
+      "videoDivergence": 251,
+      "ram": 0.9898,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9287
+    },
+    {
+      "title": "Troy Aikman NFL Football (USA)",
+      "status": "match",
+      "ssim": 0.9918,
+      "videoOffset": 1,
+      "videoDivergence": 596,
+      "ram": 0.9947,
+      "ramIdentical": 12,
+      "ramDivergence": 12,
+      "audio": 0.9167
+    },
+    {
+      "title": "Where in Time Is Carmen Sandiego (USA, Europe) (En,Fr,De,Es,It)",
+      "status": "close",
+      "ssim": 0.9661,
+      "videoOffset": 0,
+      "videoDivergence": 103,
+      "ram": 0.9543,
+      "ramIdentical": 96,
+      "ramDivergence": 2,
+      "audio": 0.9795
+    }
+  ],
+  "triage": [
+    "9 match, 10 close: the same screens, a few frames apart."
+  ]
+}

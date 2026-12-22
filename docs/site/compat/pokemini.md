@@ -7,3 +7,40 @@
 Titles are the No-Intro names of the files in the set that was swept. No game data is stored here. See [compatibility statuses](../index.md#compatibility-statuses) for what each status means.
 
 Not yet swept.
+
+## Compared with reference libretro cores
+
+A sample of each set ran from power-on in BeamRacer and in a public libretro core, run as a black box, with the same scripted input (`NesTest lrcompare`; the cores, versions and rules are in [the reference-core list](../../cleanroom/LIBRETRO-REFERENCE.md)). Columns: picture likeness (mean SSIM of the luma at 160x120, 1 = the same), system-RAM likeness (share of identical blocks of 1/2048 of the RAM, at least 16 bytes, frame by frame) and sound likeness (spectral correlation per second), each at the best frame offset within ±10 frames (the picture also at the best shift within ±12 pixels of 160x120, as cores show different overscan and borders). **match**: picture >= 0.97, sound >= 0.85, RAM >= 0.95; **close**: picture >= 0.85; **diverges**: less. A difference is not a verdict: the verdict column says, after a look, whose behaviour it is (ours: a bug of ours; theirs: the reference core's; boot: power-on or boot timing only; unknown).
+
+### Pokemon Mini against PokeMini v0.60
+
+Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames; 16 titles spread over the set.
+
+Findings:
+
+- PokeMini runs at 72.000 Hz against BeamRacer's 71.89 and blends frames like the LCD (its "analog" mode), so the offset drifts and the pictures differ in fades; the end screens are the same (Pokemon Party Mini's clock setting).
+
+| Result | Titles |
+|---|---|
+| close | 9 |
+| diverges | 7 |
+
+| Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
+|---|---|---|---|---|---|---|---|
+| Pokemon Party Mini - Baseline Judge (USA) (GameCube) | close | 0.897 | 4 | 0.899 | 0.458 |  |  |
+| Pokemon Party Mini - Chansey's Dribble (Europe) (GameCube) | close | 0.899 | 4 | 0.896 | 0.458 |  |  |
+| Pokemon Party Mini - Ricochet Dribble (USA) (GameCube) | close | 0.897 | 4 | 0.896 | 0.458 |  |  |
+| Pokemon Party Mini - Rocket Start (USA) (GameCube) | close | 0.897 | 4 | 0.896 | 0.458 |  |  |
+| Pokemon Party Mini - Slowking's Judge (Europe) (GameCube) | close | 0.899 | 4 | 0.899 | 0.458 |  |  |
+| Pokemon Puzzle Collection (USA, Europe) | close | 0.852 | 4 | 0.899 | 0.625 |  |  |
+| Pokemon Sodateyasan Mini (Japan) | close | 0.897 | 6 | 0.861 | 0.292 |  |  |
+| Pokemon Zany Cards (USA, Europe) | close | 0.943 | 4 | 0.953 | 0.417 |  |  |
+| Togepi no Daibouken (Japan) | close | 0.872 | 6 | 0.854 | 0.292 |  |  |
+| Lunch Time (USA) (GameCube) | diverges | 0.665 | 4 | 0.828 | 0.542 |  |  |
+| Pichu Bros. Mini (Japan) | diverges | 0.759 | 4 | 0.882 | 0.708 |  |  |
+| Pokemon Party Mini (USA) | diverges | 0.564 | 4 | 0.858 | 0.708 |  |  |
+| Pokemon Pinball Mini (USA, Europe) | diverges | 0.816 | 4 | 0.866 | 0.667 |  |  |
+| Pokemon Puzzle Collection Vol. 2 (Japan) | diverges | 0.845 | 4 | 0.832 | 0.625 |  |  |
+| Pokemon Race Mini (Japan) | diverges | 0.835 | 7 | 0.84 | 0.75 |  |  |
+| Pokemon Tetris (Europe) (En,Ja,Fr) | diverges | 0.718 | 4 | 0.779 | 0.667 |  |  |
+

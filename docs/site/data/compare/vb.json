@@ -1,0 +1,233 @@
+{
+  "set": "vb",
+  "name": "Virtual Boy",
+  "date": "2026-12-22",
+  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames",
+  "reference": "Beetle VB v1.31.0 3d8052c",
+  "sample": 20,
+  "titles": [
+    {
+      "title": "3-D Tetris (USA)",
+      "status": "close",
+      "ssim": 0.964,
+      "videoOffset": 0,
+      "videoDivergence": 310,
+      "ram": 0.9883,
+      "ramIdentical": 2,
+      "ramDivergence": 5,
+      "audio": 0.9825
+    },
+    {
+      "title": "Galactic Pinball (Japan, USA) (En)",
+      "status": "close",
+      "ssim": 0.8985,
+      "videoOffset": -1,
+      "videoDivergence": 639,
+      "ram": 0.9863,
+      "ramIdentical": 56,
+      "ramDivergence": 49,
+      "audio": 0.9332
+    },
+    {
+      "title": "Golf (USA)",
+      "status": "close",
+      "ssim": 0.9128,
+      "videoOffset": 0,
+      "videoDivergence": 84,
+      "ram": 0.9941,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.8923
+    },
+    {
+      "title": "Insmouth no Yakata (Japan)",
+      "status": "close",
+      "ssim": 0.9109,
+      "videoOffset": -1,
+      "videoDivergence": 300,
+      "ram": 0.9987,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9915
+    },
+    {
+      "title": "Jack Bros. (USA)",
+      "status": "close",
+      "ssim": 0.8989,
+      "videoOffset": -1,
+      "videoDivergence": 46,
+      "ram": 0.998,
+      "ramIdentical": 15,
+      "ramDivergence": 12,
+      "audio": 0.953
+    },
+    {
+      "title": "Mario Clash (Japan, USA) (En)",
+      "status": "close",
+      "ssim": 0.9612,
+      "videoOffset": -5,
+      "videoDivergence": 304,
+      "ram": 0.9941,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9373
+    },
+    {
+      "title": "Mario's Tennis (Japan, USA) (En)",
+      "status": "close",
+      "ssim": 0.9486,
+      "videoOffset": 0,
+      "videoDivergence": 33,
+      "ram": 0.9927,
+      "ramIdentical": 2,
+      "ramDivergence": 2,
+      "audio": 0.9742
+    },
+    {
+      "title": "Nester's Funky Bowling (USA)",
+      "status": "match",
+      "ssim": 0.982,
+      "videoOffset": 0,
+      "videoDivergence": 308,
+      "ram": 0.9871,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9691
+    },
+    {
+      "title": "Panic Bomber (USA)",
+      "status": "close",
+      "ssim": 0.9323,
+      "videoOffset": 0,
+      "videoDivergence": 1225,
+      "ram": 0.9901,
+      "ramIdentical": 1,
+      "ramDivergence": 2,
+      "audio": 0.9945
+    },
+    {
+      "title": "Red Alarm (USA)",
+      "status": "match",
+      "ssim": 0.9737,
+      "videoOffset": -1,
+      "videoDivergence": 105,
+      "ram": 0.9976,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9906
+    },
+    {
+      "title": "Space Invaders - Virtual Collection (Japan)",
+      "status": "close",
+      "ssim": 0.9408,
+      "videoOffset": 0,
+      "videoDivergence": 68,
+      "ram": 0.9962,
+      "ramIdentical": 1,
+      "ramDivergence": 1,
+      "audio": 0.947
+    },
+    {
+      "title": "Space Squash (Japan)",
+      "status": "match",
+      "ssim": 0.9708,
+      "videoOffset": -1,
+      "videoDivergence": 602,
+      "ram": 1,
+      "ramIdentical": 1800,
+      "ramDivergence": -1,
+      "audio": 0.9919
+    },
+    {
+      "title": "Teleroboxer (Japan, USA) (En)",
+      "status": "close",
+      "ssim": 0.9517,
+      "videoOffset": -7,
+      "videoDivergence": 320,
+      "ram": 0.9928,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9479
+    },
+    {
+      "title": "V-Tetris (Japan)",
+      "status": "close",
+      "ssim": 0.9338,
+      "videoOffset": -1,
+      "videoDivergence": 30,
+      "ram": 0.9996,
+      "ramIdentical": 564,
+      "ramDivergence": 2,
+      "audio": 0.9055
+    },
+    {
+      "title": "Vertical Force (USA)",
+      "status": "close",
+      "ssim": 0.9528,
+      "videoOffset": -1,
+      "videoDivergence": 602,
+      "ram": 0.9937,
+      "ramIdentical": 1,
+      "ramDivergence": 1,
+      "audio": 0.9944
+    },
+    {
+      "title": "Virtual Bowling (Japan)",
+      "status": "close",
+      "ssim": 0.9398,
+      "videoOffset": 2,
+      "videoDivergence": 317,
+      "ram": 0.9963,
+      "ramIdentical": 829,
+      "ramDivergence": 301,
+      "audio": 0.927
+    },
+    {
+      "title": "Virtual Boy Wario Land (Japan, USA) (En)",
+      "status": "close",
+      "ssim": 0.9626,
+      "videoOffset": -2,
+      "videoDivergence": 646,
+      "ram": 0.9929,
+      "ramIdentical": 2,
+      "ramDivergence": 3,
+      "audio": 0.9834
+    },
+    {
+      "title": "Virtual Fishing (Japan)",
+      "status": "close",
+      "ssim": 0.9152,
+      "videoOffset": -1,
+      "videoDivergence": 1199,
+      "ram": 0.9982,
+      "ramIdentical": 2,
+      "ramDivergence": 2,
+      "audio": 0.9691
+    },
+    {
+      "title": "Virtual Lab (Japan)",
+      "status": "close",
+      "ssim": 0.9686,
+      "videoOffset": -10,
+      "videoDivergence": 308,
+      "ram": 0.9975,
+      "ramIdentical": 2,
+      "ramDivergence": 2,
+      "audio": 0.9963
+    },
+    {
+      "title": "Virtual League Baseball (USA)",
+      "status": "match",
+      "ssim": 0.9945,
+      "videoOffset": 0,
+      "videoDivergence": 625,
+      "ram": 0.9997,
+      "ramIdentical": 1106,
+      "ramDivergence": 4,
+      "audio": 0.9801
+    }
+  ],
+  "triage": [
+    "Compared with the left eye only (Beetle VB's default): 4 match, 16 close; RAM 0.99-1.00 and sound 0.89-0.99 throughout, so the picture differences are of shade (the red levels), not of content."
+  ]
+}

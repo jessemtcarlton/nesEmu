@@ -1,0 +1,236 @@
+{
+  "set": "a7800",
+  "name": "Atari 7800",
+  "date": "2026-12-22",
+  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames",
+  "reference": "ProSystem 1.3e 8a88014",
+  "sample": 20,
+  "titles": [
+    {
+      "title": "32 in 1 (Australia)",
+      "status": "close",
+      "ssim": 1,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.8906,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.5
+    },
+    {
+      "title": "Alien Brigade (USA)",
+      "status": "diverges",
+      "ssim": 0.5364,
+      "videoOffset": 0,
+      "videoDivergence": 300,
+      "ram": 0.584,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.656
+    },
+    {
+      "title": "Barnyard Blaster (USA)",
+      "status": "diverges",
+      "ssim": 0.6618,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.7422,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9294
+    },
+    {
+      "title": "Choplifter! (USA)",
+      "status": "diverges",
+      "ssim": 0.7993,
+      "videoOffset": -1,
+      "videoDivergence": 30,
+      "ram": 0.4396,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.8653
+    },
+    {
+      "title": "Crossbow (USA)",
+      "status": "close",
+      "ssim": 0.8579,
+      "videoOffset": 0,
+      "videoDivergence": 34,
+      "ram": 0.6857,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9803
+    },
+    {
+      "title": "Dig Dug (USA)",
+      "status": "diverges",
+      "ssim": 0.7936,
+      "videoOffset": 0,
+      "videoDivergence": 301,
+      "ram": 0.3689,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9649
+    },
+    {
+      "title": "Double Dragon (USA)",
+      "status": "diverges",
+      "ssim": 0.8231,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.4673,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.8639
+    },
+    {
+      "title": "Fight Night (USA)",
+      "status": "diverges",
+      "ssim": 0.7759,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.6691,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9821
+    },
+    {
+      "title": "Hat Trick (USA)",
+      "status": "diverges",
+      "ssim": 0.8189,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.4526,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.5284
+    },
+    {
+      "title": "Jinks (USA)",
+      "status": "diverges",
+      "ssim": 0.4338,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.6086,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.3415
+    },
+    {
+      "title": "Kung-Fu Master (USA)",
+      "status": "diverges",
+      "ssim": 0.5525,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.7409,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9716,
+      "verdict": "unknown",
+      "note": "the same floor; colours differ (floor blue against yellow), picture placed lower in ProSystem"
+    },
+    {
+      "title": "Mean 18 Ultimate Golf (USA)",
+      "status": "diverges",
+      "ssim": 0.4078,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.3738,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9919
+    },
+    {
+      "title": "Motor Psycho (USA)",
+      "status": "diverges",
+      "ssim": 0.7286,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.3458,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.8348
+    },
+    {
+      "title": "One-on-One Basketball (USA)",
+      "status": "diverges",
+      "ssim": 0.7047,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.0765,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.638
+    },
+    {
+      "title": "Pole Position II (USA)",
+      "status": "diverges",
+      "ssim": 0.8237,
+      "videoOffset": 1,
+      "videoDivergence": 30,
+      "ram": 0.3762,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9632
+    },
+    {
+      "title": "Robotron - 2084 (USA)",
+      "status": "diverges",
+      "ssim": 0.8401,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.7699,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.3667
+    },
+    {
+      "title": "Summer Games (USA)",
+      "status": "diverges",
+      "ssim": 0.8167,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.4554,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.984
+    },
+    {
+      "title": "Tank Command (USA)",
+      "status": "diverges",
+      "ssim": 0.5768,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.542,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.5422
+    },
+    {
+      "title": "Touchdown Football (USA)",
+      "status": "diverges",
+      "ssim": 0.3346,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.8779,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.4154
+    },
+    {
+      "title": "Winter Games (USA)",
+      "status": "diverges",
+      "ssim": 0.5186,
+      "videoOffset": -1,
+      "videoDivergence": 30,
+      "ram": 0.384,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.8141
+    }
+  ],
+  "triage": [
+    "ProSystem names its switches \"Console Reset\" and \"Console Pause\": matched by name since this run (before, the script's Start reached ProSystem as Pause and every game stayed paused).",
+    "Both sides now reach the same screens (Kung-Fu Master's first floor). The pictures differ in palette (Kung-Fu Master's floor is blue in BeamRacer and yellow in ProSystem) and in where the picture sits vertically; which palette is right is not settled (unknown)."
+  ]
+}
