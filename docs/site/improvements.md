@@ -71,3 +71,10 @@ More in [What the app does](app.md).
 - **Six-button pads by default.** With a three-button setting for the few games that need it.
 - **Odd images load.** .smd, byte-swapped and copier-header images; other emulators' 16-bit-wide save files are accepted.
 
+## Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx
+
+- **No BIOS needed.** The 7800 and the Lynx start without their boot ROMs, with no cartridge signature check and no encryption: homebrew and hacks that were never signed run.
+- **Bank switching found for you.** 2600 cartridges' schemes are recognised from size and code (Detect2600.cs); headerless 7800 dumps get their type from size or a short table (Cart7800.KnownTypes).
+- **Steady picture.** 2600 games that make odd line counts keep a still picture: the shown window and the frame rate follow the count only once it holds for 8 frames.
+- **Lynx held either way.** Games played with the Lynx on its side turn the picture and the d-pad, from the .lnx header or the title.
+

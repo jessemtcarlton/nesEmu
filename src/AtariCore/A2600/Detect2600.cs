@@ -75,14 +75,15 @@ public static class Detect2600
     /// accesses are there.</summary>
     static bool IsE0(ReadOnlySpan<byte> rom)
     {
-        int c = 0;
+        Span<int> groups = stackalloc int[3];
         for (int i = rom.Length - 0x400; i + 2 < rom.Length; i++)
         {
             if (!IsAbsOp(rom[i])) continue;
             int addr = rom[i + 1] | rom[i + 2] << 8;
-            if ((addr & 0x1000) != 0 && (addr & 0xFFF) is >= 0xFE0 and <= 0xFF7) c++;
+            if ((addr & 0x1000) != 0 && (addr & 0xFFF) is >= 0xFE0 and <= 0xFF7) groups[((addr & 0xFFF) - 0xFE0) >> 3]++;
         }
-        return c >= 3;
+        int used = (groups[0] > 0 ? 1 : 0) + (groups[1] > 0 ? 1 : 0) + (groups[2] > 0 ? 1 : 0);
+        return groups[0] + groups[1] + groups[2] >= 3 && used >= 2;
     }
 
     /// <summary>Absolute-addressing instructions on a cartridge address whose low 12 bits are in [lo, hi].</summary>
@@ -100,11 +101,12 @@ public static class Detect2600
         return c;
     }
 
+    /// <summary>Loads, stores and BITs of exactly <paramref name="target"/> (the UA and 0840 switch addresses).</summary>
     static int RefsTo(ReadOnlySpan<byte> rom, int target)
     {
         int c = 0;
         for (int i = 0; i + 2 < rom.Length; i++)
-            if (IsAbsOp(rom[i]) && (rom[i + 1] | rom[i + 2] << 8) == target) c++;
+            if (rom[i] is 0xAD or 0x8D or 0x2C or 0x0C or 0xAE or 0xAC or 0x8E or 0x8C && (rom[i + 1] | rom[i + 2] << 8) == target) c++;
         return c;
     }
 

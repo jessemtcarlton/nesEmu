@@ -49,6 +49,15 @@ binding next to their items.
 | Record video (start / stop) | Ctrl+F12 | records to the videos folder with a dated name |
 | OSD: input display text / diagram | Ctrl+, | |
 
+Platform commands (Emulation > Platforms, desktop) have fixed shortcuts while their platform's game runs; they change the
+game, so they are refused during netplay, movies and hardcore mode:
+
+| Platform | Command | Shortcut |
+|---|---|---|
+| Atari 2600 | Flip the TV type switch (colour / black and white) | Ctrl+Shift+B |
+| Atari 2600, Atari 7800 | Flip the left difficulty switch | Ctrl+Shift+1 |
+| Atari 2600, Atari 7800 | Flip the right difficulty switch | Ctrl+Shift+2 |
+
 While a Power Pad is plugged in, the keys 1-4, Q-R and A-F (without Ctrl / Alt / Shift) go to the mat and not to hotkeys.
 
 ![The Hotkeys tab of the Controllers dialog](../img/manual/controllers-hotkeys.png)

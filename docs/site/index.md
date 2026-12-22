@@ -23,10 +23,10 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 | | |
 |---|---|
 | Platforms | 8 done, 1 partial, 4 in progress, 4 queued |
-| Core and CPU projects | 11 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 169,006 in 846 files |
-| Test commands | 107 `NesTest` commands (`tools/NesTest/Program.cs`) |
-| Games checked by sweeps | 5,646 titles in 11 sets, 5,417 ok (95.9%) |
+| Core and CPU projects | 13 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
+| Source lines (non-blank C# and assembly) | 175,958 in 895 files |
+| Test commands | 112 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Games checked by sweeps | 6,261 titles in 14 sets, 6,015 ok (96.1%) |
 
 ## Platforms
 
@@ -46,7 +46,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [PC Engine / TurboGrafx-16](#pc-engine--turbografx-16) | in progress | - | - | - | 0 | - |
 | [Commodore 64](#commodore-64) | in progress | - | - | - | 0 | - |
 | [Commodore VIC-20](#commodore-vic-20) | in progress | - | - | - | 0 | - |
-| [Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx](#atari-2600--5200--7800--8-bit-computers--lynx) | in progress | - | - | - | 0 | - |
+| [Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx](#atari-2600--5200--7800--8-bit-computers--lynx) | in progress | Atari 2600: 470 of 482 ok, 8 flagged, 2026-12-21<br>Atari 7800: 55 of 59 ok, 3 flagged, 2026-12-21<br>Atari Lynx: 73 of 74 ok, 1 flagged, 2026-12-21 | None for the 2600; built-in boot for the 7800 and the Lynx, originals optional | 5,192 | 9 | [core](cores/atari8.md), [compat](compat/atari8.md) |
 | [Sega CD / Mega CD](#sega-cd--mega-cd) | queued | - | - | - | 0 | - |
 | [FM Towns](#fm-towns) | queued | - | - | - | 0 | - |
 | [Atari Jaguar](#atari-jaguar) | queued | - | - | - | 0 | - |
@@ -236,15 +236,19 @@ Commodore. Status: **in progress** (branch `commodore`). Shares the 6502 core, V
 
 ### Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx
 
-Atari. Status: **in progress** (branch `atari`). A shared, cycle-by-cycle MOS 6502-family CPU (Mos6502Core) is done on branches mos6502 / atari; the systems themselves are planned, with keyboard support for the 8-bit computers.
+Atari. Status: **in progress** (branch `atari`). On branch atari: the Atari 2600, 7800 and Lynx run in both apps as built-in platforms on a shared, cycle-by-cycle 6502-family CPU (Mos6502Core), with clean-room boot code for the 7800 and the Lynx, states, rewind, run-ahead, movies, netplay and achievements. The 5200 and the 400/800/XL/XE computers (ANTIC, GTIA, PIA, a clean-room OS, the shared keyboard and the disk / cassette media) are planned.
 
 | Variant | Status | Notes |
 |---|---|---|
-| Atari 2600 | in progress |  |
-| Atari 5200 | in progress |  |
-| Atari 7800 | in progress |  |
-| Atari 400/800/XL/XE | in progress |  |
-| Atari Lynx | in progress |  |
+| Atari 2600 | done | TIA, RIOT, 19 bank-switching schemes (and the Superchip RAM) incl. DPC and the Supercharger, auto-detected; joystick, paddles, driving, keypad, booster grip; NTSC / PAL / SECAM |
+| Atari 7800 | done | MARIA, TIA sound, POKEY, SuperGame / Absolute / Activision; 2600 cartridges open on the 2600 platform (no 2600 mode inside the 7800); no high score cartridge |
+| Atari Lynx | done | Mikey, Suzy sprites and math, audio, EEPROM, rotation, handheld frame; ComLynx not connected |
+| Atari 5200 | queued | planned: ANTIC / GTIA / POKEY shared with the 8-bit computers, analog stick and keypad, clean-room OS |
+| Atari 400/800/XL/XE | queued | planned: clean-room OS with CIO / SIO, .atr / .xex / .cas through the shared media layer, the shared keyboard; Kryoflux flux images not planned |
+
+Firmware: 7800: the console starts in the state the BIOS leaves (7800 mode locked, no cartridge signature check) at the cartridge's reset vector. Lynx: BeamRacer's start-up loads the title picture and the program named by the cartridge's directory and starts the program, without decrypting the loader (LynxBoot.cs). 7800: the 4 KB BIOS optional. Lynx: the 512-byte boot ROM (lynxboot.img) optional; with it every game of the set boots.
+
+[how the core is built](cores/atari8.md) · [compatibility](compat/atari8.md) · [ATARI clean-room notes](../cleanroom/ATARI.md) · [MOS6502 clean-room notes](../cleanroom/MOS6502.md) · [known issues](known-issues.md#atari-2600--5200--7800--8-bit-computers--lynx) · [improvements](improvements.md#atari-2600--5200--7800--8-bit-computers--lynx)
 
 ### Sega CD / Mega CD
 
@@ -308,6 +312,12 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Mega Drive / Genesis / 32X | SH-2: SH-4 single-step data and hand-written cases | `NesTest sh2test` | no totals recorded | tools/NesTest/Sh2Test.cs |
 | Mega Drive / Genesis / 32X | YM2612 alone: pitch, scale, DAC, timers, busy, release, state | `NesTest ym2612test` | no totals recorded | tools/NesTest/Ym2612Test.cs |
 | Mega Drive / Genesis / 32X | Regression baselines | `NesTest baseline check tools/NesTest/baselines/md-set.json (32x-set.json)` | 933 + 34 entries | tools/NesTest/baselines |
+| Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx | SingleStepTests 6502, Synertek / WDC / Rockwell 65C02 | `NesTest mos6502test` | all pass (2,560,000 + 2,560,000 + 2,540,000 + 2,560,000) | commit 6dd2565, docs/cleanroom/MOS6502.md |
+| Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx | Klaus Dormann 6502 functional, 65C02 extended, decimal | `NesTest mos6502test --part dormann` | pass | commit 6dd2565 |
+| Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx | Atari test programs (picture, input, sound, states, detection, hashes, rewind, run-ahead, netplay, movies) | `NesTest ataritest` | all pass | tools/NesTest/CoreTest.Atari.cs |
+| Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx | Lynx start-up against the original boot ROM | `NesTest lynxprobe <set> [--bios <zip>] --frames 900 --shots <dir>` | picture at frame 900: 69 of 74 built-in, 70 of 74 original | docs/cleanroom/ATARI.md |
+| Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx | Speed (compat sweeps, 2 workers) | `NesTest compat <set> --jobs 2` | 2600 1.01 ms/frame, 7800 0.62 ms/frame, Lynx 0.87 ms/frame | compat sweeps on branch atari |
+| Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx | Regression baselines | `NesTest baseline check tools/NesTest/baselines/a2600-set.json (a7800-set, lynx-set)` | 482 + 59 + 74 entries | tools/NesTest/baselines |
 | all | System-neutral services on a test core and the real cores (rewind, run-ahead, rollback, movies, RAM search, achievements, pacing) | `NesTest coretest` | pass (per the commits that added each core) | commit messages |
 | all | Platform plugin loader and contract with the sample plugin | `NesTest plugintest` | pass | commit message of the plugin SDK |
 | all | Parser fuzzing (files and packets) | `NesTest fuzz` | no recorded totals | tools/NesTest/FuzzTest.cs |
@@ -318,15 +328,17 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 
 | Project | Files | Lines |
 |---|---|---|
+| `src/AtariCore` | 33 | 4,429 |
 | `src/BeamRacer.Sdk` | 42 | 788 |
 | `src/GbCore` | 34 | 4,478 |
 | `src/GbaCore` | 21 | 4,740 |
 | `src/GwCore` | 12 | 1,225 |
 | `src/M68kCore` | 6 | 1,651 |
 | `src/MdCore` | 23 | 4,332 |
-| `src/NesAndroid` | 87 | 16,837 |
-| `src/NesCore` | 253 | 47,848 |
-| `src/NesEmu` | 140 | 26,596 |
+| `src/Mos6502Core` | 6 | 763 |
+| `src/NesAndroid` | 87 | 16,868 |
+| `src/NesCore` | 253 | 47,871 |
+| `src/NesEmu` | 141 | 26,665 |
 | `src/PmCore` | 23 | 2,495 |
 | `src/Sh2Core` | 5 | 1,246 |
 | `src/SmsCore` | 15 | 2,209 |
@@ -334,8 +346,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/VbCore` | 14 | 2,200 |
 | `src/Z80Core` | 5 | 819 |
 | `samples/SamplePlatform` | 5 | 584 |
-| `tools/NesTest` | 135 | 45,140 |
-| total | 846 | 169,006 |
+| `tools/NesTest` | 144 | 46,777 |
+| total | 895 | 175,958 |
 
 ## Compatibility statuses
 

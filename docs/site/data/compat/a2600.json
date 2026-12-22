@@ -1,0 +1,2901 @@
+{
+  "set": "a2600",
+  "name": "Atari 2600",
+  "date": "2026-12-21",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "source": "NesTest compat --json",
+  "games": [
+    {
+      "title": "3-D Tic-Tac-Toe (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "32 in 1 Game Cartridge (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "339 lines"
+    },
+    {
+      "title": "4 Game in One (Europe) (Bit Corporation)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "312 lines"
+    },
+    {
+      "title": "Acid Drop (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "328 lines"
+    },
+    {
+      "title": "Activision Decathlon, The (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "271 lines"
+    },
+    {
+      "title": "Adventure (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Adventures of TRON (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "270 lines"
+    },
+    {
+      "title": "Air Raid (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "290 lines"
+    },
+    {
+      "title": "Air Raiders (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "276 lines"
+    },
+    {
+      "title": "Air-Sea Battle ~ Target Fun (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "269 lines"
+    },
+    {
+      "title": "Airlock (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "260 lines"
+    },
+    {
+      "title": "Alien (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "272 lines"
+    },
+    {
+      "title": "Alien's Return (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "322 lines"
+    },
+    {
+      "title": "Alpha Beam with Ernie (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "321 lines"
+    },
+    {
+      "title": "Amidar (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Armor Ambush (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Artillery Duel (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "242 lines"
+    },
+    {
+      "title": "Assault (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "260 lines"
+    },
+    {
+      "title": "Asteroids (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Astroblast (USA) (v1.1)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "264 lines"
+    },
+    {
+      "title": "Atlantis (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "271 lines"
+    },
+    {
+      "title": "Atlantis II (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "271 lines"
+    },
+    {
+      "title": "Bachelor Party (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "257 lines"
+    },
+    {
+      "title": "Bachelorette Party (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Backgammon (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Bank Heist (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "271 lines"
+    },
+    {
+      "title": "Barnstorming (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "269 lines"
+    },
+    {
+      "title": "Base Attack (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "369 lines"
+    },
+    {
+      "title": "Baseball (USA) (Activision Anthology - Remix Edition)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "264 lines"
+    },
+    {
+      "title": "Basic Math (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Basketball (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "282 lines"
+    },
+    {
+      "title": "Battlezone (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "264 lines"
+    },
+    {
+      "title": "Beamrider (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Beany Bopper (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Beat'Em & Eat'Em (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Berenstain Bears (USA)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 3 262 lines"
+    },
+    {
+      "title": "Bermuda Triangle (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "271 lines"
+    },
+    {
+      "title": "Berzerk (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Big Bird's Egg Catch (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Birthday Mania (USA) (Robert A. Tokar)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Black Jack (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Blueprint (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "BMX Air Master (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Bobby Is Going Home (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Boing! (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "251 lines"
+    },
+    {
+      "title": "Bowling (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Boxing (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Brain Games (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Breakout ~ Breakaway IV (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "267 lines"
+    },
+    {
+      "title": "Bridge (USA) (v1.1)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Buck Rogers - Planet of Zoom (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Bugs (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "264 lines"
+    },
+    {
+      "title": "Bump 'n' Jump (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "267 lines"
+    },
+    {
+      "title": "Bumper Bash (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "270 lines"
+    },
+    {
+      "title": "BurgerTime (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "289 lines"
+    },
+    {
+      "title": "Burning Desire (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "300 lines"
+    },
+    {
+      "title": "Cakewalk (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "267 lines"
+    },
+    {
+      "title": "California Games (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Canyon Bomber (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Carnival (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Casino ~ Poker Plus (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "286 lines"
+    },
+    {
+      "title": "Cat Trax (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "295 lines"
+    },
+    {
+      "title": "Cathouse Blues (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "271 lines"
+    },
+    {
+      "title": "Centipede (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "291 lines"
+    },
+    {
+      "title": "Challenge (Canada)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Challenge of.... NEXAR, The (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Championship Soccer ~ Soccer (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Chase the Chuck Wagon (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "252 lines"
+    },
+    {
+      "title": "Checkers (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "278 lines"
+    },
+    {
+      "title": "China Syndrome (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Chopper Command (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "264 lines"
+    },
+    {
+      "title": "Chuck Norris Superkicks (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "268 lines"
+    },
+    {
+      "title": "Circus Atari (Japan, USA) (En)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Coco Nuts (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "259 lines"
+    },
+    {
+      "title": "Codebreaker (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Combat ~ Tank-Plus (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Commando (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Commando Raid (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "268 lines"
+    },
+    {
+      "title": "Communist Mutants from Space (USA)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 306 262 lines"
+    },
+    {
+      "title": "Condor Attack (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "264 lines"
+    },
+    {
+      "title": "Congo Bongo (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Cookie Monster Munch (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "264 lines"
+    },
+    {
+      "title": "Cosmic Ark (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Cosmic Commuter (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "294 lines"
+    },
+    {
+      "title": "Cosmic Creeps (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "261 lines"
+    },
+    {
+      "title": "Cosmic Swarm (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Crackpots (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "269 lines"
+    },
+    {
+      "title": "Crash Dive (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "264 lines"
+    },
+    {
+      "title": "Crazy Climber (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Cross Force (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "265 lines"
+    },
+    {
+      "title": "Crossbow (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "266 lines"
+    },
+    {
+      "title": "Crypts of Chaos (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Crystal Castles (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "272 lines"
+    },
+    {
+      "title": "Custer's Revenge (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "271 lines"
+    },
+    {
+      "title": "Dancing Plate (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "313 lines"
+    },
+    {
+      "title": "Dark Cavern (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "268 lines"
+    },
+    {
+      "title": "Dark Chambers (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Deadly Duck (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Death Trap (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "400 lines"
+    },
+    {
+      "title": "Defender (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Demolition Herby (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Demon Attack (USA) (Rev 1)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Demons to Diamonds (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "261 lines"
+    },
+    {
+      "title": "Desert Falcon (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "280 lines"
+    },
+    {
+      "title": "Dice Puzzle (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "268 lines"
+    },
+    {
+      "title": "Dig Dug (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "309 lines"
+    },
+    {
+      "title": "Dishaster (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Dodge 'Em ~ Dodger Cars (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "270 lines"
+    },
+    {
+      "title": "Dolphin (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "270 lines"
+    },
+    {
+      "title": "Donkey Kong (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "275 lines"
+    },
+    {
+      "title": "Donkey Kong Junior (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Double Dragon (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Double Dunk (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "270 lines"
+    },
+    {
+      "title": "Dragon Defender (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "316 lines"
+    },
+    {
+      "title": "Dragonfire (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Dragonstomper (USA)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 26 PC=$00C6 400 lines"
+    },
+    {
+      "title": "Dragster (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "E.T. - The Extra-Terrestrial (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Earth Dies Screaming, The (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "324 lines"
+    },
+    {
+      "title": "Eggomania (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Eli's Ladder (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "261 lines"
+    },
+    {
+      "title": "Encounter at L-5 (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Enduro (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Entombed (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Escape from the Mindmaster (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Espial (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "261 lines"
+    },
+    {
+      "title": "Extra Terrestrials (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "261 lines"
+    },
+    {
+      "title": "Fantastic Voyage (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "277 lines"
+    },
+    {
+      "title": "Farmyard Fun (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "305 lines"
+    },
+    {
+      "title": "Fast Eddie (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Fast Food (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "257 lines"
+    },
+    {
+      "title": "Fatal Run (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "261 lines"
+    },
+    {
+      "title": "Fathom (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Final Approach (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "273 lines"
+    },
+    {
+      "title": "Fire Fighter (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "274 lines"
+    },
+    {
+      "title": "Fire Fly (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "261 lines"
+    },
+    {
+      "title": "Fire Spinner (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "268 lines"
+    },
+    {
+      "title": "Fireball (USA)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour 400 lines"
+    },
+    {
+      "title": "Fishing Derby (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Flag Capture ~ Capture (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Flash Gordon (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "270 lines"
+    },
+    {
+      "title": "Football (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Forest (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "321 lines"
+    },
+    {
+      "title": "Frankenstein's Monster (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "266 lines"
+    },
+    {
+      "title": "Freeway (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Frisco (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "275 lines"
+    },
+    {
+      "title": "Frogger (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Frogger II - Threeedeep! (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Frogs and Flies (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Front Line (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "264 lines"
+    },
+    {
+      "title": "Frostbite (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "277 lines"
+    },
+    {
+      "title": "G.I. Joe - Cobra Strike (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Galaxian (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Gamma-Attack (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "266 lines"
+    },
+    {
+      "title": "Gangster Alley (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Gas Hog (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Gauntlet (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "275 lines"
+    },
+    {
+      "title": "Ghost Manor (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Ghostbusters (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Ghostbusters II (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "336 lines"
+    },
+    {
+      "title": "Gigolo (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "271 lines"
+    },
+    {
+      "title": "Glacier Patrol (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "261 lines"
+    },
+    {
+      "title": "Glib - Video Word Game (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Golf (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Gopher (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "264 lines"
+    },
+    {
+      "title": "Gorf (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "261 lines"
+    },
+    {
+      "title": "Grand Prix (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Gravitar (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "303 lines"
+    },
+    {
+      "title": "Great Escape (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "261 lines"
+    },
+    {
+      "title": "Gremlins (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "268 lines"
+    },
+    {
+      "title": "Guardian (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Gyruss (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "269 lines"
+    },
+    {
+      "title": "H.E.R.O. (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "270 lines"
+    },
+    {
+      "title": "Halloween (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "271 lines"
+    },
+    {
+      "title": "Hangman ~ Spelling (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Haunted House (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Hole Hunter (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "275 lines"
+    },
+    {
+      "title": "Home Run ~ Baseball (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Human Cannonball ~ Cannon Man (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "274 lines"
+    },
+    {
+      "title": "Hunt & Score ~ Memory Match (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "I Want My Mommy (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "I.Q. 180 (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "268 lines"
+    },
+    {
+      "title": "Ice Hockey (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "300 lines"
+    },
+    {
+      "title": "Ikari Warriors (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "276 lines"
+    },
+    {
+      "title": "Indy 500 ~ Race (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "261 lines"
+    },
+    {
+      "title": "Infiltrate (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "274 lines"
+    },
+    {
+      "title": "International Soccer (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "IQ 180 (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "275 lines"
+    },
+    {
+      "title": "James Bond 007 (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "257 lines"
+    },
+    {
+      "title": "Jawbreaker (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "264 lines"
+    },
+    {
+      "title": "Journey Escape (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Joust (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "300 lines"
+    },
+    {
+      "title": "Jr. Pac-Man (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "268 lines"
+    },
+    {
+      "title": "Jungle Fever (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "300 lines"
+    },
+    {
+      "title": "Jungle Hunt (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "274 lines"
+    },
+    {
+      "title": "Kaboom! (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Kangaroo (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Karate (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "269 lines"
+    },
+    {
+      "title": "Keystone Kapers (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "278 lines"
+    },
+    {
+      "title": "Killer Satellites (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "271 lines"
+    },
+    {
+      "title": "King Kong (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "264 lines"
+    },
+    {
+      "title": "Klax (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "265 lines"
+    },
+    {
+      "title": "Knight on the Town (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "265 lines"
+    },
+    {
+      "title": "Kool-Aid Man (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "261 lines"
+    },
+    {
+      "title": "Krull (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Kung-Fu Master (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Lady in Wading (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "265 lines"
+    },
+    {
+      "title": "Laser Blast (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Laser Gates (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Lilly Adventure (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "281 lines"
+    },
+    {
+      "title": "Lochjaw (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "271 lines"
+    },
+    {
+      "title": "Lock 'n' Chase (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "London Blitz (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "257 lines"
+    },
+    {
+      "title": "Lost Luggage (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "267 lines"
+    },
+    {
+      "title": "M.A.D. (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "M.A.S.H (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "276 lines"
+    },
+    {
+      "title": "MagiCard (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Malagai (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Mangia' (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "260 lines"
+    },
+    {
+      "title": "Marauder (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Marine Wars (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "264 lines"
+    },
+    {
+      "title": "Mario Bros. (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Master Builder (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "261 lines"
+    },
+    {
+      "title": "Masters of the Universe - The Power of He-Man (USA)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 303 274 lines"
+    },
+    {
+      "title": "Math Gran Prix (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "267 lines"
+    },
+    {
+      "title": "Maze Craze - A Game of Cops 'n Robbers ~ Maze Mania - A Game of Cops 'n Robbers (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Mega Force (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "264 lines"
+    },
+    {
+      "title": "MegaBoy (USA)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour 400 lines"
+    },
+    {
+      "title": "MegaMania - A Space Nightmare (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "280 lines"
+    },
+    {
+      "title": "Midnight Magic (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "261 lines"
+    },
+    {
+      "title": "Millipede (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Mind Maze (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "274 lines"
+    },
+    {
+      "title": "Miner 2049er - Starring Bounty Bob (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "261 lines"
+    },
+    {
+      "title": "Miner 2049er Volume II (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Mines of Minos (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "261 lines"
+    },
+    {
+      "title": "Miniature Golf ~ Arcade Golf (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Missile Command (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "268 lines"
+    },
+    {
+      "title": "Missile Control (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "314 lines"
+    },
+    {
+      "title": "Missile War ~ Astro War (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "306 lines"
+    },
+    {
+      "title": "Mission 3,000 A.D. (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "268 lines"
+    },
+    {
+      "title": "Mission Survive (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "314 lines"
+    },
+    {
+      "title": "Mogul Maniac (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Montezuma's Revenge - Featuring Panama Joe (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "284 lines"
+    },
+    {
+      "title": "Moon Patrol (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "275 lines"
+    },
+    {
+      "title": "Moonsweeper (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Morse Code Tutor (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "265 lines"
+    },
+    {
+      "title": "Motocross (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "324 lines"
+    },
+    {
+      "title": "Motocross Racer (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "MotoRodeo (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Mountain King (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Mouse Trap (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "266 lines"
+    },
+    {
+      "title": "Mr. Do! (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "267 lines"
+    },
+    {
+      "title": "Mr. Do!'s Castle (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "265 lines"
+    },
+    {
+      "title": "Mr. Postman (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Ms. Pac-Man (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Music Machine, The (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "249 lines"
+    },
+    {
+      "title": "My Golf (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "317 lines"
+    },
+    {
+      "title": "Name This Game (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Night Driver (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "No Escape! (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Nuts (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "269 lines"
+    },
+    {
+      "title": "Obelix (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Off the Wall (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Official Frogger, The (USA)",
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 10 PC=$F3F2 262 lines"
+    },
+    {
+      "title": "Oink! (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "265 lines"
+    },
+    {
+      "title": "Omega Race (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "264 lines"
+    },
+    {
+      "title": "Open Sesame (Europe) (Bit Corporation)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "312 lines"
+    },
+    {
+      "title": "Oscar's Trash Race (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "291 lines"
+    },
+    {
+      "title": "Othello (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "376 lines"
+    },
+    {
+      "title": "Out of Control (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Outlaw ~ Gunslinger (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Pac-Man (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Panda Chase (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "310 lines"
+    },
+    {
+      "title": "Parachute (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "303 lines"
+    },
+    {
+      "title": "Party Mix (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Pengo (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Pete Rose Baseball (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "264 lines"
+    },
+    {
+      "title": "Phantom UFO (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "318 lines"
+    },
+    {
+      "title": "Pharaoh's Curse (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "272 lines"
+    },
+    {
+      "title": "Phaser Patrol (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Phoenix (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "264 lines"
+    },
+    {
+      "title": "Pick 'n' Pile (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "312 lines"
+    },
+    {
+      "title": "Picnic (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Piece o' Cake (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Pigs in Space - Starring Miss Piggy (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Pitfall II - Lost Caverns (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "267 lines"
+    },
+    {
+      "title": "Pitfall! - Pitfall Harry's Jungle Adventure (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Planet Patrol (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Plaque Attack (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "276 lines"
+    },
+    {
+      "title": "Polaris (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Pole Position (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "269 lines"
+    },
+    {
+      "title": "Pooyan (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Popeye (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "273 lines"
+    },
+    {
+      "title": "Porky's (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "272 lines"
+    },
+    {
+      "title": "Pressure Cooker (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Private Eye (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "277 lines"
+    },
+    {
+      "title": "Pygmy (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "312 lines"
+    },
+    {
+      "title": "Q-bert (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Q-bert's Qubes (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "273 lines"
+    },
+    {
+      "title": "Quadrun (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Quest for Quintana Roo (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Quick Step! (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Rabbit Transit (USA)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1212 400 lines"
+    },
+    {
+      "title": "Racing Car (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "270 lines"
+    },
+    {
+      "title": "Racquetball (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Radar (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "266 lines"
+    },
+    {
+      "title": "Radar Lock (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "277 lines"
+    },
+    {
+      "title": "Raft Rider (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Raiders of the Lost Ark (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Ram It (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Rampage! (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "276 lines"
+    },
+    {
+      "title": "Raumpatrouille (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "322 lines"
+    },
+    {
+      "title": "Reactor (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "RealSports Baseball (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "RealSports Boxing (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "261 lines"
+    },
+    {
+      "title": "RealSports Football (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "292 lines"
+    },
+    {
+      "title": "RealSports Soccer (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "RealSports Tennis (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "266 lines"
+    },
+    {
+      "title": "RealSports Volleyball (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Red Sea Crossing (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "282 lines"
+    },
+    {
+      "title": "Rescue Terra I (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "283 lines"
+    },
+    {
+      "title": "Revenge of the Beefsteak Tomatoes (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "275 lines"
+    },
+    {
+      "title": "Riddle of the Sphinx (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "River Patrol (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "River Raid (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "269 lines"
+    },
+    {
+      "title": "River Raid II (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Road Runner (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "276 lines"
+    },
+    {
+      "title": "Robin Hood (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "265 lines"
+    },
+    {
+      "title": "Robot Tank (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "400 lines"
+    },
+    {
+      "title": "Roc 'n Rope (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "264 lines"
+    },
+    {
+      "title": "Room of Doom (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Rubik's Cube (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "278 lines"
+    },
+    {
+      "title": "Save Our Ship (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "281 lines"
+    },
+    {
+      "title": "Sea Battle (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Sea Hawk (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Sea Hunt ~ Scuba Diver (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "268 lines"
+    },
+    {
+      "title": "Sea Monster (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "269 lines"
+    },
+    {
+      "title": "Seaquest (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "269 lines"
+    },
+    {
+      "title": "Secret Quest (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "267 lines"
+    },
+    {
+      "title": "See Saw (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "316 lines"
+    },
+    {
+      "title": "Sentinel (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "271 lines"
+    },
+    {
+      "title": "Shootin' Gallery (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "273 lines"
+    },
+    {
+      "title": "Shuttle Orbiter (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "261 lines"
+    },
+    {
+      "title": "Sir Lancelot (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Skate Boardin' (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Skeet Shoot (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "261 lines"
+    },
+    {
+      "title": "Ski Hunt (Europe)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 300 400 lines"
+    },
+    {
+      "title": "Ski Run (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "295 lines"
+    },
+    {
+      "title": "Skiing (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Sky Diver ~ Dare Diver (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Sky Jinks (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "266 lines"
+    },
+    {
+      "title": "Sky Skipper (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Slot Machine ~ Slots (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Slot Racers ~ Maze (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Smurf - Rescue in Gargamel's Castle (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Smurfs Save the Day (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Sneak 'n Peek (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Snoopy and the Red Baron (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "266 lines"
+    },
+    {
+      "title": "Solar Fox (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Solar Storm (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Solaris (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "291 lines"
+    },
+    {
+      "title": "Sorcerer (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "266 lines"
+    },
+    {
+      "title": "Sorcerer's Apprentice (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "286 lines"
+    },
+    {
+      "title": "Space Attack (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "261 lines"
+    },
+    {
+      "title": "Space Cavern (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "266 lines"
+    },
+    {
+      "title": "Space Invaders (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Space Jockey (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "287 lines"
+    },
+    {
+      "title": "Space Shuttle - A Journey into Space (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "268 lines"
+    },
+    {
+      "title": "Space Tunnel (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "272 lines"
+    },
+    {
+      "title": "Space War ~ Space Combat (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Spacechase (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "264 lines"
+    },
+    {
+      "title": "SpaceMaster X-7 (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "268 lines"
+    },
+    {
+      "title": "Spider Fighter (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "268 lines"
+    },
+    {
+      "title": "Spider Maze (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "265 lines"
+    },
+    {
+      "title": "Spider-Man (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "274 lines"
+    },
+    {
+      "title": "Spike's Peak (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "279 lines"
+    },
+    {
+      "title": "Spitfire Attack (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Springer (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "276 lines"
+    },
+    {
+      "title": "Sprint Master (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "264 lines"
+    },
+    {
+      "title": "Spy Hunter (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "260 lines"
+    },
+    {
+      "title": "Squeeze Box (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Squirrel ~ O Esquilo (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Sssnake (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "264 lines"
+    },
+    {
+      "title": "Stampede (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "276 lines"
+    },
+    {
+      "title": "Star Fox (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "268 lines"
+    },
+    {
+      "title": "Star Raiders (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Star Ship ~ Outer Space (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Star Strike (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "266 lines"
+    },
+    {
+      "title": "Star Trek - Strategic Operations Simulator (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "259 lines"
+    },
+    {
+      "title": "Star Voyager (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Star Wars - Jedi Arena (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Star Wars - Return of the Jedi - Death Star Battle (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Star Wars - The Arcade Game (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Star Wars - The Empire Strikes Back (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Stargate (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Stargunner (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "267 lines"
+    },
+    {
+      "title": "StarMaster (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Steeplechase (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Stellar Track (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "261 lines"
+    },
+    {
+      "title": "Stone Age (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "295 lines"
+    },
+    {
+      "title": "Strategy X (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "264 lines"
+    },
+    {
+      "title": "Strawberry Shortcake - Musical Match-Ups (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Street Racer ~ Speedway II (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Stronghold (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "267 lines"
+    },
+    {
+      "title": "Stunt Man (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "272 lines"
+    },
+    {
+      "title": "Sub-Scan (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "269 lines"
+    },
+    {
+      "title": "Submarine Commander (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "266 lines"
+    },
+    {
+      "title": "Subterranea (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Suicide Mission (USA)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 5 262 lines"
+    },
+    {
+      "title": "Summer Games (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Super Baseball (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "310 lines"
+    },
+    {
+      "title": "Super Breakout (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Super Challenge Baseball (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Super Challenge Football (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "268 lines"
+    },
+    {
+      "title": "Super Cobra (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "267 lines"
+    },
+    {
+      "title": "Super Football (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "276 lines"
+    },
+    {
+      "title": "Superman (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Surfer's Paradise - But Danger Below! (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "312 lines"
+    },
+    {
+      "title": "Surround ~ Chase (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Survival Island (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Survival Run (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "270 lines"
+    },
+    {
+      "title": "Sweat! The Decathlon Game (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "261 lines"
+    },
+    {
+      "title": "Sword of Saros (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "261 lines"
+    },
+    {
+      "title": "Swordfight (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "255 lines"
+    },
+    {
+      "title": "SwordQuest - EarthWorld (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "294 lines"
+    },
+    {
+      "title": "SwordQuest - FireWorld (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "269 lines"
+    },
+    {
+      "title": "SwordQuest - WaterWorld (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Tac-Scan (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "267 lines"
+    },
+    {
+      "title": "Tanks but No Tanks (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Tapeworm (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "261 lines"
+    },
+    {
+      "title": "Tapper (USA)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 7 400 lines"
+    },
+    {
+      "title": "Tax Avoiders (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "251 lines"
+    },
+    {
+      "title": "Taz (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Tennis (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "282 lines"
+    },
+    {
+      "title": "Texas Chainsaw Massacre, The (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "260 lines"
+    },
+    {
+      "title": "Threshold (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "274 lines"
+    },
+    {
+      "title": "Thunderground (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "264 lines"
+    },
+    {
+      "title": "Time Pilot (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "260 lines"
+    },
+    {
+      "title": "Time Warp (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "264 lines"
+    },
+    {
+      "title": "Title Match Pro Wrestling (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "266 lines"
+    },
+    {
+      "title": "Tomarc the Barbarian (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "265 lines"
+    },
+    {
+      "title": "Tomcat - The F-14 Fighter Simulator (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "281 lines"
+    },
+    {
+      "title": "Tooth Protectors (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "249 lines"
+    },
+    {
+      "title": "Towering Inferno (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Track and Field (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "269 lines"
+    },
+    {
+      "title": "Treasure Below (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "312 lines"
+    },
+    {
+      "title": "Treasure Island (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "312 lines"
+    },
+    {
+      "title": "Trick Shot (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "TRON - Deadly Discs (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "265 lines"
+    },
+    {
+      "title": "Tunnel Runner (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Turmoil (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Tutankham (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Universal Chaos (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "265 lines"
+    },
+    {
+      "title": "Up 'n Down (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Vanguard (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "263 lines"
+    },
+    {
+      "title": "Venture (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "261 lines"
+    },
+    {
+      "title": "Video Checkers ~ Checkers (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "322 lines"
+    },
+    {
+      "title": "Video Chess (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "306 lines"
+    },
+    {
+      "title": "Video Jogger (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "258 lines"
+    },
+    {
+      "title": "Video Life (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Video Olympics ~ Pong Sports (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Video Pinball ~ Arcade Pinball (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "264 lines"
+    },
+    {
+      "title": "Video Reflex (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "298 lines"
+    },
+    {
+      "title": "Vogel Flieh (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "301 lines"
+    },
+    {
+      "title": "Wabbit (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "261 lines"
+    },
+    {
+      "title": "Walker ~ Schussel, der Polizistenschreck (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "304 lines"
+    },
+    {
+      "title": "Wall Ball (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "281 lines"
+    },
+    {
+      "title": "Wall-Defender (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "260 lines"
+    },
+    {
+      "title": "Warlords (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Warplock (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "257 lines"
+    },
+    {
+      "title": "Wing War (Europe)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "314 lines"
+    },
+    {
+      "title": "Winter Games (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Wizard of Wor (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "274 lines"
+    },
+    {
+      "title": "Word Zapper (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "World End (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "282 lines"
+    },
+    {
+      "title": "Worm War I (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "268 lines"
+    },
+    {
+      "title": "X-Man (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "253 lines"
+    },
+    {
+      "title": "Xenophobe (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "295 lines"
+    },
+    {
+      "title": "Yars' Revenge (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Z-Tack (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "311 lines"
+    },
+    {
+      "title": "Zaxxon (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "262 lines"
+    },
+    {
+      "title": "Zoo Fun (USA)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 300 400 lines"
+    }
+  ]
+}

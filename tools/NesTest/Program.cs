@@ -159,6 +159,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "ataritest" => CoreTest.RunAtari(args),
     "lynxprobe" => LynxProbe.Run(args),
     "a26probe" => A26Probe.Run(args),
+    "a78probe" => A78Probe.Run(args),
     "ym2612test" => Ym2612Test.Run(args),
     "m68ktest" => M68kTest.Run(args),
     "sh2test" => Sh2Test.Run(args),

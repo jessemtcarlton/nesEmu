@@ -41,6 +41,9 @@ static class CompatJson
         "32X" => ("32x", "32X"),
         "SNES" => ("snes", "Super NES / Super Famicom"),
         "GBA" => ("gba", "Game Boy Advance"),
+        "2600" => ("a2600", "Atari 2600"),
+        "7800" => ("a7800", "Atari 7800"),
+        "Lynx" => ("lynx", "Atari Lynx"),
         _ => (system.ToLowerInvariant(), system),
     };
 

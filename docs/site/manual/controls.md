@@ -67,7 +67,14 @@ rows it needs. The Buttons tab's **Console** list shows the rows under each syst
 | SG-1000 / Master System | button 1, button 2, Pause | B = button 1, A = button 2, Start = Pause (Select also works as Pause) |
 | Game Gear | button 1, button 2, Start | B = button 1, A = button 2, Start = Start |
 | Mega Drive / Genesis, 32X | A, B, C, X, Y, Z, Mode, Start | A / B / C on the Super NES Y / B / A rows; X / Y / Z on L / X / R; Mode on Select |
+| Atari 2600 | joystick: Fire, Trigger (booster grip), console Select, Reset | Fire = A, Trigger = B, Select = Select, Reset = Start |
+| Atari 7800 | joystick: left button, right button, console Select, Reset, Pause | left = A, right = B, Select = Select, Reset = Start, Pause = the Super NES X row |
+| Atari Lynx | A, B, Option 1, Option 2, Pause | A, B, Option 1 = Select, Option 2 = the Super NES X row, Pause = Start |
 | Plugin platforms | the plugin's own buttons | mapped by the plugin onto the same rows |
+
+The Atari 2600's paddles, keypads and booster grips are extra controls of the 2600 platform (`Atari2600Platform.Layout`:
+four paddle positions, two 12-key keypads, two booster grip buttons). A Lynx game held on its side (Gauntlet, Klax, Lexis,
+NFL Football, or a .lnx header that says so) turns the picture and the d-pad with it, so Up stays up on the screen.
 
 **Six-button pads** (Emulation > Mega Drive / Genesis) is on by default; turn it off for the few older games that misread
 a six-button pad.

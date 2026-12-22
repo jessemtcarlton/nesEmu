@@ -1,0 +1,309 @@
+{
+  "set": "a7800",
+  "name": "Atari 7800",
+  "date": "2026-12-21",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "source": "NesTest compat --json",
+  "games": [
+    {
+      "title": "32 in 1 (Australia)",
+      "status": "fails",
+      "check": "blank",
+      "reason": "never more than one colour"
+    },
+    {
+      "title": "Ace of Aces (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Alien Brigade (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Asteroids (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ballblazer (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Barnyard Blaster (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Basketbrawl (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Centipede (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Choplifter! (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Commando (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Crack'ed (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Crossbow (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dark Chambers (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Desert Falcon (USA)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 3"
+    },
+    {
+      "title": "Dig Dug (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Donkey Kong (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Donkey Kong Junior (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Double Dragon (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "F-18 Hornet (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fatal Run (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fight Night (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Food Fight (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Galaga (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hat Trick (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ikari Warriors (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Impossible Mission (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jinks (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Joust (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Karateka (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kung-Fu Master (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mario Bros. (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mat Mania Challenge (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mean 18 Ultimate Golf (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Meltdown (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Midnight Mutants (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Motor Psycho (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ms. Pac-Man (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ninja Golf (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "One-on-One Basketball (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pete Rose Baseball (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Planet Smashers (USA)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 108 frames (a fade)"
+    },
+    {
+      "title": "Pole Position II (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rampage (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "RealSports Baseball (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Robotron - 2084 (USA)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 303"
+    },
+    {
+      "title": "Scrapyard Dog (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sentinel (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Summer Games (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Huey UH-IX (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Skateboardin' (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tank Command (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Title Match Pro Wrestling (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tomcat - The F-14 Fighter Simulator (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Touchdown Football (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tower Toppler (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Water Ski (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Winter Games (USA)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Xenophobe (USA)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 308"
+    },
+    {
+      "title": "Xevious (USA)",
+      "status": "ok",
+      "check": "ok"
+    }
+  ]
+}

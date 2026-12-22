@@ -52,7 +52,7 @@ public sealed class Cart7800
             c.Pal = (image[57] & 1) != 0;
             c.HighScore = (image[58] & 1) != 0;
         }
-        else if (rom.Length > 0xC000) c.Type = 2; // a big headerless image: SuperGame
+        else c.Type = HeaderlessType(rom);
         int t = c.Type;
         c.PokeyAt4000 = (t & 0x0001) != 0;
         c.RamAt4000 = (t & 0x0004) != 0 || (t & 0x0080) != 0;
@@ -67,6 +67,44 @@ public sealed class Cart7800
         if (c.Scheme == Scheme7800.Flat && rom.Length > 0xC000) throw new BeamRacer.Sdk.PlatformContentException("This 7800 cartridge is larger than 48 KB but its header names no bank switching.");
         c.Ram = c.RamAt4000 ? new byte[c.BankedRam ? 0x8000 : 0x4000] : [];
         return c;
+    }
+
+    /// <summary>The header's cartridge type for an image without a header: from <see cref="KnownTypes"/>, else 144 KB = SuperGame
+    /// with its first bank at 4000h, more than 48 KB = SuperGame, else a flat cartridge.</summary>
+    internal static int HeaderlessType(ReadOnlySpan<byte> rom) =>
+        KnownTypes.TryGetValue(Crc32(rom), out int t) ? t
+        : rom.Length == 0x24000 ? 0x000A
+        : rom.Length > 0xC000 ? 0x0002 : 0x0000;
+
+    /// <summary>Headerless dumps whose bank switching cannot be told from their size, by CRC-32. The types were found by running
+    /// each game under every header type and keeping the one that shows the game (NesTest a78probe; docs/cleanroom/ATARI.md).</summary>
+    static readonly Dictionary<uint, int> KnownTypes = new()
+    {
+        [0xC8B9D7B5u] = 0x0012, // Basketbrawl: SuperGame, bank 6 at 4000h
+        [0x4A8F2171u] = 0x0012, // Meltdown
+        [0x187EC84Eu] = 0x0012, // Midnight Mutants
+        [0x5CC8C34Fu] = 0x0012, // Scrapyard Dog
+        [0x5FD9A141u] = 0x0012, // Xenophobe
+        [0xA44DF354u] = 0x0012, // Fatal Run
+        [0x4407BA04u] = 0x0012, // Tower Toppler
+        [0x05A2B94Cu] = 0x0012, // Ace of Aces
+        [0x3B1F2F47u] = 0x0006, // Impossible Mission: SuperGame, RAM at 4000h
+        [0x65C6DF3Fu] = 0x0006, // Summer Games
+        [0xAAE12695u] = 0x0006, // Touchdown Football
+        [0x39A316AAu] = 0x0100, // Rampage: Activision
+        [0xAA265865u] = 0x0100, // Double Dragon
+        [0x63D1C7C1u] = 0x0200, // F-18 Hornet: Absolute
+    };
+
+    static uint Crc32(ReadOnlySpan<byte> data)
+    {
+        uint crc = 0xFFFFFFFF;
+        foreach (byte b in data)
+        {
+            crc ^= b;
+            for (int k = 0; k < 8; k++) crc = (crc >> 1) ^ (0xEDB88320u & (uint)-(int)(crc & 1));
+        }
+        return ~crc;
     }
 
     public static bool HasHeader(ReadOnlySpan<byte> image) =>

@@ -62,6 +62,14 @@ written, and where the CPU ran. The boot ROM's code was never read or disassembl
   show a picture at that moment, with the built-in start-up 69; A.P.B., Bubble Trouble and Jimmy Connors' Tennis show a
   picture only with the original ROM (a gap: some state the loader leaves that the start-up does not).
 
+## 7800 headerless images
+
+Dumps without an .a78 header do not say how their cartridge switches banks. BeamRacer guesses from the size (144 KB:
+SuperGame with its first bank at 4000h; more than 48 KB: SuperGame; else flat) and keeps a short table of CRC-32s for the
+dumps whose type the size does not give (`Cart7800.KnownTypes`). The table was made by running each such game under every
+header type (`NesTest a78probe --shots`) and keeping the type whose pictures show the game; no other emulator's or
+database's data was used.
+
 ## What was observed instead of read
 
 - Frame shape: games that make 262 lines (NTSC) or 312 (PAL) are shown 160 x 228 (NTSC) or 160 x 240 (PAL); the window of
