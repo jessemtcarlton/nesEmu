@@ -40,10 +40,17 @@ public sealed partial class Md
     // ---------------------------------------------------------------- BIOS identity (IBiosCore)
 
     /// <summary>0 = the built-in 32X boot programs, else the CRC32 of the user's three files; null for a Mega Drive game.</summary>
-    public uint? BiosId => Cart == null || Mars == null ? null : Mars.Bios.Id;
+    public uint? BiosId => Cart == null ? null : Mcd != null ? Mcd.Bios.Id : Mars == null ? null : Mars.Bios.Id;
 
     public bool UseBios(uint id)
     {
+        if (Mcd != null)
+        {
+            if (Mcd.Bios.Id == id) return true;
+            if (id == BiosIds.BuiltIn) { Mcd.UseBios(McdBios.BuiltIn); return true; }
+            if (McdBiosFile.Find(null, Japanese ? MdRegion.Japan : Pal ? MdRegion.Europe : MdRegion.Usa) is { } c && c.Id == id) { Mcd.UseBios(c); return true; }
+            return false;
+        }
         if (Mars == null) return false;
         if (Mars.Bios.Id == id) return true;
         if (id == BiosIds.BuiltIn) { Mars.UseBios(MarsBios.BuiltIn); return true; }

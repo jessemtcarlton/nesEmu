@@ -69,6 +69,7 @@ public static class NetplayGameMatcher
 
     static bool Plausible(NetplayCandidate c, NetplayGameOffer offer)
     {
+        if (RomFiles.IsCdName(c.Name)) return c.OpenDisc != null && (SystemFits(c.Name, offer.System) || offer.System == ConsoleSystem.FmTowns); // a disc: by its identity (the name says the Sega CD for any disc)
         if (c.ContentCrc is uint crc && crc != offer.ContentCrc32) return false;
         if (IsZipName(c.Name)) return c.Size < 0 || c.Size <= NetplayGameOffer.MaxContentBytes + 1024;
         if (!SystemFits(c.Name, offer.System)) return false;
@@ -77,6 +78,13 @@ public static class NetplayGameMatcher
 
     static NetplayMatch? Check(NetplayCandidate c, NetplayGameOffer offer, ref long read)
     {
+        if (RomFiles.IsCdName(c.Name))
+        {
+            byte[] id;
+            using (var disc = c.OpenDisc!()) id = disc.Identity();
+            read += id.Length;
+            return GameContent.Matches(id, offer) ? Made(c, id, c.Name, offer, false) : null;
+        }
         byte[] file;
         using (var s = c.Open()) file = ReadBounded(s, NetplayGameOffer.MaxContentBytes + 1024);
         read += file.Length;

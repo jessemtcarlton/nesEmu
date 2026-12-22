@@ -335,7 +335,7 @@ public class LibraryActivity : Activity
         _systems.Visibility = ViewStates.Visible;
         _systemRow.AddView(Chip("All systems", _system == null, () => { _system = null; Rebuild(); }));
         foreach (var s in new[] { ConsoleSystem.Nes, ConsoleSystem.GameBoy, ConsoleSystem.GameBoyColor, ConsoleSystem.SuperNes, ConsoleSystem.GameBoyAdvance,
-            ConsoleSystem.Sg1000, ConsoleSystem.MasterSystem, ConsoleSystem.GameGear, ConsoleSystem.MegaDrive, ConsoleSystem.Sega32X, ConsoleSystem.VirtualBoy,
+            ConsoleSystem.Sg1000, ConsoleSystem.MasterSystem, ConsoleSystem.GameGear, ConsoleSystem.MegaDrive, ConsoleSystem.Sega32X, ConsoleSystem.SegaCd, ConsoleSystem.VirtualBoy,
             ConsoleSystem.PokemonMini, ConsoleSystem.GameAndWatch, ConsoleSystem.PcEngine, ConsoleSystem.SuperGrafx, ConsoleSystem.Vic20, ConsoleSystem.Commodore64, ConsoleSystem.FmTowns }.Concat(Platforms.Plugins.Select(p => p.System))) // then the plugin platforms built in
         {
             var sys = s;

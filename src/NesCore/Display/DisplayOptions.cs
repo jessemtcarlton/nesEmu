@@ -208,6 +208,7 @@ public sealed class DisplayOptions
             case Systems.ConsoleSystem.SuperNes:
             case Systems.ConsoleSystem.MegaDrive:
             case Systems.ConsoleSystem.Sega32X:
+            case Systems.ConsoleSystem.SegaCd:
             case Systems.ConsoleSystem.PcEngine:
             case Systems.ConsoleSystem.SuperGrafx:
             case Systems.ConsoleSystem.PcEngineCd:

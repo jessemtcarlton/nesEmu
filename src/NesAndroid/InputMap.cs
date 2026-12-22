@@ -1174,7 +1174,7 @@ public sealed class InputRouter
                     m[p] |= Bits(b, sys);
                 }
         }
-        if (sys is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X or ConsoleSystem.VirtualBoy or ConsoleSystem.PcEngine)
+        if (sys is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X or ConsoleSystem.SegaCd or ConsoleSystem.VirtualBoy or ConsoleSystem.PcEngine)
         {
             // the console's own pad bits (12 / 10 / 14 of them); no turbo buttons
             o.P1 = m[0]; o.P2 = m[1]; o.P3 = m[2]; o.P4 = m[3];

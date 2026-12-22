@@ -33,7 +33,7 @@ public partial class MainActivity
             Store.Edit()!.PutBoolean(PrefTownsMouse, v)!.Apply();
             LoadTownsPrefs();
         });
-        Caption(() => "The FM Towns needs your own ROMs (BeamRacer has no boot ROM of its own for it yet). Floppy images (.d88, .d77, .hdm) open here; CD images need the desktop app for now. Changes apply to the next game.");
+        Caption(() => "The FM Towns needs your own ROMs (BeamRacer has no boot ROM of its own for it yet). Floppy images (.d88, .d77, .hdm) and CD images (.cue, .ccd, .iso) open here; open a CD from the library folder that holds its track files. Changes apply to the next game.");
     }
 
     bool HandleTownsRomResult(int requestCode, Result resultCode, Intent? data)

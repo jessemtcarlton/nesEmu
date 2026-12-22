@@ -1,5 +1,7 @@
 using FmTownsCore;
 using NesCore;
+using NesCore.Media;
+using NesCore.Systems;
 
 namespace NesAndroid;
 
@@ -25,6 +27,34 @@ public sealed partial class EmulatorHost
         Interlocked.Add(ref _townsDx, dx);
         Interlocked.Add(ref _townsDy, dy);
         Volatile.Write(ref _townsButtons, buttons);
+    }
+
+    /// <summary>The console of the disc in <see cref="DiscSource"/> (by its first data sector, <see cref="RomFiles.DetectCd"/>); the
+    /// Sega CD when it cannot be told (its loader then says what is wrong).</summary>
+    ConsoleSystem DiscSystem()
+    {
+        var src = DiscSource!.Value;
+        var (name, open) = src.Discs[Math.Clamp(src.First, 0, src.Discs.Count - 1)];
+        try
+        {
+            using var d = CdImage.Open(name, open);
+            return RomFiles.DetectCd(d) ?? ConsoleSystem.SegaCd;
+        }
+        catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException) { return ConsoleSystem.SegaCd; }
+    }
+
+    /// <summary>An FM Towns disc from <see cref="DiscSource"/>, read in place through the document provider: its identity (netplay
+    /// and the library match discs by it) and the load. Only the disc opened goes into the drive (no disc swaps on Android).</summary>
+    (byte[] Identity, Action Load) PrepareTownsDisc(out FmTowns core)
+    {
+        var src = DiscSource ?? throw new InvalidDataException("An FM Towns disc must be opened from its folder (the cue sheet and its track files): open it from the library.");
+        var (name, open) = src.Discs[Math.Clamp(src.First, 0, src.Discs.Count - 1)];
+        byte[] id;
+        using (var d = CdImage.Open(name, open)) id = d.Identity();
+        var t = MakeTowns(name);
+        t.OpenDisc = n => CdImage.Open(n, open);
+        core = t;
+        return (id, () => t.Load(name, new MediaSet()));
     }
 
     FmTowns MakeTowns(string name)

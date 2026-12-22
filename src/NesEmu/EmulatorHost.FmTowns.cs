@@ -54,7 +54,10 @@ public sealed partial class EmulatorHost
         ConfigureTowns(t);
         var media = FmTowns.OpenMedia(path);
         if (media.Count > 0 && ephemeralName == null) MediaOverlay.LoadAll(Path.Combine(Settings.SaveDir, RomNameFor(path, null)), media);
-        byte[] image = media.Count > 0 ? media[0].Data : [];
+        // a disc's "image" is its identity (netplay offers and matches discs by it, as the Sega CD's); a floppy's is the file
+        byte[] image;
+        if (RomFiles.IsCdName(path)) { using var disc = CdImage.Open(path); image = disc.Identity(); }
+        else image = media.Count > 0 ? media[0].Data : [];
         InstallCartCore(t, () => t.Load(path, media), image, ephemeralName == null ? path : null, null, ephemeralName, null);
     }
 

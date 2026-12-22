@@ -30,9 +30,9 @@
       "status": "done"
     },
     {
-      "name": "CD-ROM (.cue / .ccd / .iso) and CD-DA",
+      "name": "CD-ROM (.cue / .ccd / .iso through the shared CD layer) and CD-DA",
       "status": "in progress",
-      "notes": "the drive's protocol is unpublished; the commands the firmware was seen to accept work, games stop after their first reads. No .chd (waits for the shared CD layer)"
+      "notes": "the drive's protocol is unpublished; the commands the firmware was seen to accept work, games stop after their first reads. .chd comes with the shared layer's CHD reader"
     },
     {
       "name": "JIS keyboard, two Towns pads, mouse",
@@ -91,8 +91,8 @@
     },
     {
       "title": "No .chd",
-      "detail": "Waits for BeamRacer's shared CD image layer.",
-      "source": "src/FmTownsCore/DiscImage.cs"
+      "detail": "Waits for the CHD reader of BeamRacer's shared CD image layer; the FM Towns opens discs through that layer, so it will read them then.",
+      "source": "src/NesCore/Media/Cd/CdImage.cs"
     },
     {
       "title": "Speed",
@@ -100,14 +100,14 @@
       "source": "docs/site/cores/fmtowns.md"
     },
     {
-      "title": "Android: floppies only",
-      "detail": "The Android app opens one file at a time, so CD images (a sheet and its track files) do not open there yet.",
-      "source": "src/NesAndroid/EmulatorHost.System.cs"
-    },
-    {
       "title": "No achievements",
       "detail": "RetroAchievements has a console id (58) but publishes no hash method for the FM Towns.",
       "source": "src/NesCore/Achievements/AchievementSession.cs"
+    },
+    {
+      "title": "Android: one disc, no swaps",
+      "detail": "Android opens an FM Towns CD from the library folder (the track files beside it) and puts only that disc in the drive.",
+      "source": "src/NesAndroid/EmulatorHost.FmTowns.cs"
     }
   ]
 }

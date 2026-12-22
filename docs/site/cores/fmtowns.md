@@ -22,7 +22,7 @@ after. BeamRacer has no boot ROM of its own for the machine yet.
 | Frame | the CRTC's own: lines of (HST + 1) dots at the selected dot clock, (VST + 1) / 2 lines (`Towns.UpdateTiming`); the apps pace at 59.94 Hz |
 | Picture | 640 x 400 or 640 x 480 (and the 320-dot modes drawn doubled); two layers or one, sprites on layer 1 |
 | Sound | YM2612 (MdCore's) at 8 MHz / 144, RF5C68 PCM at 8 MHz / 384, CD-DA at 44.1 kHz; stereo |
-| Media | CD: `.cue` (with PREGAP), `.ccd` + `.img`, `.iso`; floppy: `.d88`, `.d77`, `.hdm`, `.xdf`, raw 2HD / 1.44 MB / 720 KB by size |
+| Media | CD: `.cue`, `.ccd` + `.img`, `.iso` (the shared CD layer); floppy: `.d88`, `.d77`, `.hdm`, `.xdf`, raw 2HD / 1.44 MB / 720 KB by size |
 | Input | two Towns pads (A, B, Run, Select), the mouse in pad port 2, the JIS keyboard |
 | Saves | CMOS (2 KB) and learning RAM (8 KB) as the battery file; floppy writes to overlay files (docs/MEDIA.md) |
 
@@ -57,11 +57,13 @@ or 387 single-step data exists yet for the 386; those paths are checked by the f
 | Video | `Towns.Video.cs` | CRTC timing and windows, the video output controller, 256 / 16 / 32768-colour layers, the FMR-compatible planes, sprites (1024, 16 x 16, rotation, palettes), rendered once a frame |
 | Sound | `Towns.Sound.cs`, `Rf5c68.cs` | mixed and resampled to the host rate; mute and volume registers |
 | Floppy | `Fdc8877.cs`, `FloppyDisk.cs` | MB8877A commands with seek / byte timing, two drives |
-| CD-ROM | `Towns.Cd.cs`, `DiscImage.cs` | the commands the firmware has been seen to accept (see the clean-room record); reads by DMA or by port, CD-DA playback |
+| CD-ROM | `Towns.Cd.cs` | the commands the firmware has been seen to accept (see the clean-room record); reads by DMA or by port, CD-DA playback |
 | Keyboard, pads, mouse | `Towns.Input.cs`, `TownsKeyboard.cs` | 2-byte key events at keyboard speed; the pad's Run / Select as Left+Right / Up+Down; the mouse's nibbles on the COM line |
 
-`ITownsDisc` is the interface the CD drive reads through; `DiscImage` is a minimal local reader (cue / ccd / iso, no .chd yet)
-to be replaced by BeamRacer's shared CD layer when it lands.
+The drive reads discs through BeamRacer's shared CD image layer (`NesCore.Media.CdImage`: `.cue` + track files, `.ccd` +
+`.img`, `.iso`; docs/MEDIA.md). A disc is an FM Towns one when its first data sector starts "IPL4" (`RomFiles.DetectCd`), so
+a `.cue` opens on the FM Towns by its content; a disc without a boot sector (one started from a Towns OS floppy) is told by
+its folder (a "Fujitsu - FM Towns" library folder, or one with "FM Towns" in its name). `.chd` comes with the shared layer's CHD reader.
 
 ## Firmware
 
@@ -97,8 +99,9 @@ floppies, so achievements are off for it (`AchievementSession.SupportsSystem`).
 ## Known gaps
 
 - The CD-ROM protocol beyond what the firmware was seen to accept: CD games stop after their IPL's first reads.
-- No BeamRacer boot ROM; no .chd reader (waits for the shared CD layer).
+- No BeamRacer boot ROM; no .chd (waits for the shared CD layer's CHD reader).
 - No SCSI hard disk, no RS-232C, no printer, no IC memory card; no Marty / Car Marty / Towns II hardware (the 486 models,
   the new PCM, the hi-res modes).
 - Keyboard codes outside the main block unverified; no Android on-screen keyboard layout of its own beyond the shared one.
+- Android opens a CD from the library folder (its track files beside it) and puts only that disc in the drive: no disc swaps there.
 - The 387's exceptions are masked only.

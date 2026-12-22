@@ -28,7 +28,7 @@ replies they accept). The ROMs' code was not disassembled to copy routines; no R
 | [8877] | Fujitsu MB8877A (WD1793-compatible) FDC data; the WD179x command set | `Fdc8877.cs` |
 | [RF5C68] | Ricoh RF5C68 register description (as in [TDB] 5.3 and the WIKI PCM pages) | `Rf5c68.cs` |
 | [D88] | the .d88 / .d77 floppy image layout (a public format description: 2B0h header, 164 track offsets, 16-byte sector headers) | `FloppyDisk.cs` |
-| [CUE] | the CDRWIN cue sheet format and the CloneCD .ccd control file (public format descriptions) | `DiscImage.cs` |
+| [CUE] | the CloneCD .ccd control file (public format descriptions of its sections and keys) | `src/NesCore/Media/Cd/CloneCdSheet.cs` (the shared CD layer, which reads the cue sheets) |
 
 The YM2612 is BeamRacer's own (`src/MdCore`, written clean-room for the Mega Drive: see [MDCORE.md](MDCORE.md)).
 

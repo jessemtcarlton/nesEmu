@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using NesCore.Media;
 
 namespace NesCore.Systems;
 
@@ -43,6 +44,9 @@ public static class RomFiles
     public static readonly string[] PcEngineExtensions = { ".pce" };
     /// <summary>SuperGrafx HuCards.</summary>
     public static readonly string[] SuperGrafxExtensions = { ".sgx" };
+    /// <summary>CD images (a cue sheet with its track files, or an .iso); which console a disc is for is read from its first data
+    /// sector (<see cref="DetectCd"/>).</summary>
+    public static readonly string[] CdExtensions = { ".cue", ".ccd", ".iso" };
 
     /// <summary>VIC-20 cartridge ROMs named by their address (.a0 = A000h, .20 = 2000h, ...: the No-Intro set's names).</summary>
     public static readonly string[] Vic20Extensions = { ".a0", ".b0", ".20", ".40", ".60", ".70" };
@@ -82,6 +86,7 @@ public static class RomFiles
         ConsoleSystem.Sega32X => Sega32XFileExtensions,
         ConsoleSystem.PcEngine => PcEngineExtensions,
         ConsoleSystem.SuperGrafx => SuperGrafxExtensions,
+        ConsoleSystem.SegaCd or ConsoleSystem.PcEngineCd => CdExtensions,
         ConsoleSystem.Vic20 => Vic20FileExtensions,
         ConsoleSystem.Commodore64 => Commodore64Extensions,
         ConsoleSystem.FmTowns => FmTownsExtensions,
@@ -110,6 +115,8 @@ public static class RomFiles
         foreach (var e in NesExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Nes;
         if (ext.Equals(".pce", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.PcEngine;
         if (ext.Equals(".sgx", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.SuperGrafx;
+        // a disc image: the Sega CD by its name (the only disc console wired in; Detect reads the disc to tell)
+        foreach (var e in CdExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.SegaCd;
         foreach (var e in Vic20Extensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Vic20;
         foreach (var e in FmTownsExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.FmTowns;
         foreach (var e in Commodore64Extensions)
@@ -146,7 +153,53 @@ public static class RomFiles
     /// <summary>Consoles whose picture can be wider than 256 dots and is shown narrowed to the front's 256 with the sharp picture
     /// through the HD path (FrontFrame.CopyNarrow / CopyWide): the Mega Drive family's 320, the PC Engine family's 342 and 512,
     /// the VIC-20's and the C64's with their borders, the FM Towns' 640 x 400 / 480.</summary>
-    public static bool HasWidePicture(ConsoleSystem s) => IsMegaDriveFamily(s) || IsPcEngineFamily(s) || IsCommodore(s) || s == ConsoleSystem.FmTowns;
+    public static bool HasWidePicture(ConsoleSystem s) => IsMegaDriveFamily(s) || s == ConsoleSystem.SegaCd || IsPcEngineFamily(s) || IsCommodore(s) || s == ConsoleSystem.FmTowns;
+
+    /// <summary>A CD image's name (.cue, .ccd, .iso).</summary>
+    public static bool IsCdName(string fileName) => CdImage.IsCdName(fileName);
+
+    /// <summary>The console a disc is for, by its first data sector: "SEGADISCSYSTEM" at its start is a Sega CD disc (the Mega-CD
+    /// software manual's disc header), "PC Engine CD-ROM SYSTEM" at 20h of the data track's second sector a PC Engine CD one (as
+    /// RetroAchievements' public hashing description finds it), "IPL4" at the start of the data track's first sector an FM Towns
+    /// one (the boot sector the FM Towns boot ROM loads; FMTOWNS知識WIKI, IPL). Null for a music CD or anything else.</summary>
+    public static ConsoleSystem? DetectCd(CdImage disc)
+    {
+        ArgumentNullException.ThrowIfNull(disc);
+        var t = disc.FirstDataTrack;
+        if (t == null) return null;
+        Span<byte> s = stackalloc byte[CdImage.UserDataSize];
+        bool first = disc.ReadUser(t.Start, s);
+        if (first && s[..14].SequenceEqual("SEGADISCSYSTEM"u8)) return ConsoleSystem.SegaCd;
+        if (first && s[..4].SequenceEqual("IPL4"u8)) return ConsoleSystem.FmTowns;
+        if (t.Length > 1 && disc.ReadUser(t.Start + 1, s) && s.Slice(0x20, 23).SequenceEqual("PC Engine CD-ROM SYSTEM"u8)) return ConsoleSystem.PcEngineCd;
+        return null;
+    }
+
+    /// <summary>A disc console named by a folder the file is in, for a disc its boot sector does not tell (an FM Towns CD that is
+    /// not bootable, started from a Towns OS floppy): a library set folder ("Fujitsu - FM Towns", <see cref="Library.RomIndex.FolderHint"/>)
+    /// or a folder whose name has "FM Towns" in it.</summary>
+    static ConsoleSystem? CdFolderSystem(string path)
+    {
+        var parts = Path.GetFullPath(path).Split('/', '\\');
+        for (int i = parts.Length - 2; i >= 0; i--)
+        {
+            if (Library.RomIndex.FolderHint(parts[i]).System is { } s && s is ConsoleSystem.SegaCd or ConsoleSystem.PcEngineCd or ConsoleSystem.FmTowns) return s;
+            if (parts[i].Contains("FM Towns", StringComparison.OrdinalIgnoreCase) || parts[i].Contains("FMTowns", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.FmTowns;
+        }
+        return null;
+    }
+
+    /// <summary>The console of a CD image file on disk: by its first data sector, else by its folder; the Sega CD when it cannot be
+    /// told (the loader then says what is wrong).</summary>
+    public static ConsoleSystem DetectCdFile(string path)
+    {
+        try
+        {
+            using var disc = CdImage.Open(path);
+            return DetectCd(disc) ?? CdFolderSystem(path) ?? ConsoleSystem.SegaCd;
+        }
+        catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException) { return ConsoleSystem.SegaCd; }
+    }
 
     /// <summary>True for the PC Engine, the SuperGrafx and the PC Engine CD (one core runs all three).</summary>
     public static bool IsPcEngineFamily(ConsoleSystem s) => s is ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd;
@@ -238,6 +291,7 @@ public static class RomFiles
     /// damaged zip (NES then, whose loader reports the problem).</summary>
     public static ConsoleSystem Detect(string path)
     {
+        if (IsCdName(path)) return DetectCdFile(path);
         var s = SystemOfName(path);
         if (s is { } named && named != ConsoleSystem.MegaDrive && named != ConsoleSystem.Commodore64) return named;
         if (InGameAndWatchFolder(path)) return ConsoleSystem.GameAndWatch;

@@ -45,8 +45,8 @@ the recorded commands.
 
 The layer reads bytes; the cores understand formats. Plain sector images (`.d64`, `.atr`) are the priority; track-level images
 (`.g64`, `.atx`) are the core's business (an image's `Data` is whatever the file holds, the overlay works on any bytes). An image
-is at most 64 MiB in memory; a CD's data tracks will be read from their files instead (a later addition: `MediaImage` for a CD
-would hold the table of contents, the core reads sectors through a reader the host gives it).
+is at most 64 MiB in memory; a CD is read from its files instead (see "CD images" below: the bay's image for a disc holds its
+identity, the core reads sectors through `CdImage`).
 
 ## How a core adopts it
 
@@ -82,3 +82,45 @@ movies and netplay); the `.fds.sav` file becomes an overlay of the 65 500-byte s
 write the overlay); NES states keep their reflection layout by keeping the mapper's fields and adding the bay's state as an
 extra field. That changes FDS states and movie timing of side swaps, so it waits until the FDS baselines and `testsuite` can be
 compared before and after (not done in this change).
+
+## CD images (`NesCore/Media/Cd`)
+
+Discs are too large to hold in memory, so a CD is not a `MediaImage` of its bytes: `CdImage` reads sectors from the files as
+the drive asks for them, and the bay's image for a disc is the disc's **identity** (below), small enough for states and netplay
+to compare. The layer knows nothing of any console; the Sega CD and the FM Towns use it, a PC Engine CD core can later.
+
+**Formats.** `.cue` sheets (`CueSheet`: `FILE` with `BINARY` or `MOTOROLA`, one file for the disc or one per track; `TRACK nn`
+of `AUDIO`, `MODE1/2048`, `MODE1/2352`, `MODE2/2336`, `MODE2/2352`; `INDEX 00` / `INDEX 01`, `PREGAP`, `POSTGAP`, `FLAGS`
+(`DCP`, `PRE`, `4CH`) read, other lines (`CATALOG`, `TITLE`, `REM`, ...) skipped; file names matched without
+regard to case), CloneCD control files (`.ccd` with the `.img` of the same name, `CloneCdSheet`: each `[TRACK n]`'s `MODE`
+(0 audio, 1, 2) and `INDEX 0` / `INDEX 1`, an `[Entry]`'s `PLBA` when a track has no `INDEX 1`, its `Control` for the copy and
+pre-emphasis flags; read as a cue sheet over the image; the `.sub` file is not read, the subchannel Q is made from the layout)
+and `.iso` (one mode 1 data track of 2048-byte sectors, or of raw 2352-byte sectors when the file starts with
+a sync pattern). Refused with a message: `WAVE` / `MP3` / `AIFF` track files, unknown track modes, a track without `INDEX 01`,
+tracks out of order, a bad time, a cue sheet over 256 KB, a track that starts past the end of its file, a missing track file. **Not read: CHD** (the
+only complete description of the format and its codecs is MAME's source code, which this project does not read) and **zipped
+discs** (a zip entry cannot be read at a random sector without inflating it whole; a disc is hundreds of MB).
+
+**Layout.** `CdImage.Tracks` gives each track's number, type, control nibble, start (the LBA of `INDEX 01`), pregap and length;
+`LeadOut` the first LBA after the last track. A pregap in the file (`INDEX 00`) is read from it; a `PREGAP` or `POSTGAP` is
+silence (or zeros) that takes no room in the file. LBA 0 is MSF 00:02:00 (`Msf`: 75 frames a second, the 150-frame lead-in,
+BCD helpers).
+
+**Reading.** `ReadRaw(lba, 2352 bytes)` gives a raw sector: data sectors stored as 2048 (or 2336) bytes get a sync pattern and
+a header (MSF in BCD, mode) made up, the user data is not given an EDC / ECC; audio sectors are 588 stereo 16-bit samples,
+little-endian (a `MOTOROLA` file is swapped); a gap is zeros. `ReadUser(lba, 2048 bytes)` gives a data sector's user data (false
+for audio). `SubQ(lba, 12 bytes)` gives subchannel Q (mode 1: control / ADR, track, index, relative and absolute MSF, the CRC-16
+inverted as the Red Book stores it; AAh in the lead-out). A 16-sector cache makes sequential reads cheap. Images are read-only.
+
+**Identity.** `Identity()` is a ~40 KB blob: "BRCD", a version, the table of contents, the first 16 user sectors of the first
+data track (the boot area every console reads first) and CRC32s of 32 raw sectors spread over the disc. `Id` is its CRC32: a
+state, a movie and a netplay session name the disc by it (the Sega CD core's `ContentCrc` is the first disc's `Id`), and
+`BootSector(identity)` gives back the first data sector (RetroAchievements hashes the Sega CD by its first 512 bytes). The
+same disc as a cue / bin or as an .iso of its data track has the same boot sector, but not the same identity when the bin has
+audio tracks.
+
+**Multi-disc games.** The apps open the disc and its "(Disc n)" siblings in the same folder (or an `.m3u` list on the desktop)
+and hand the core all of them; the core's bay has one `CdRom` slot and an image per disc (`ReadOnly`, no overlay). The Media
+menu's Insert / Eject / Next commands travel in the input frame like every other media command, so a disc swap replays in
+movies, rewind and netplay; the core opens and closes the tray (`MegaCd.Discs.cs`). A state records which disc was in the
+drive by its index.

@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using FmTownsCore;
+using NesCore.Media;
 using NesCore.Systems;
 
 /// <summary>
@@ -108,26 +109,24 @@ static class FmTownsTest
             // a data track of 20 sectors, then an audio track after a 2-second pregap that is not in the file
             var bin = new byte[(20 + 30) * 2352];
             bin[16 * 2352 + 16] = 0x01; bin[16 * 2352 + 17] = (byte)'C'; // LBA 16's user data starts "\x01C"
+            "IPL4"u8.CopyTo(bin.AsSpan(16)); // the boot sector the FM Towns boot ROM looks for
             File.WriteAllBytes(Path.Combine(dir, "Game (Japan).bin"), bin);
             File.WriteAllText(Path.Combine(dir, "Game (Japan).cue"),
                 "FILE \"Game (Japan).bin\" BINARY\n  TRACK 01 MODE1/2352\n    INDEX 01 00:00:00\n  TRACK 02 AUDIO\n    PREGAP 00:02:00\n    INDEX 01 00:00:20\n");
             File.WriteAllBytes(Path.Combine(dir, "Game (Japan)[UserDisk].d88"), MakeD88Blank());
-            using (var disc = DiscImage.Open(Path.Combine(dir, "Game (Japan).cue")))
+            using (var disc = CdImage.Open(Path.Combine(dir, "Game (Japan).cue"))) // the shared CD image layer (docs/MEDIA.md)
             {
                 var buf = new byte[2048];
-                Check(disc.TrackCount == 2 && disc.TrackStart(1) == 0 && disc.TrackStart(2) == 20 + 150 && disc.TrackIsAudio(2) && !disc.TrackIsAudio(1)
-                    && disc.LeadOut == 20 + 150 + 30, $".cue: tracks at 0 and {disc.TrackStart(2)} (the PREGAP's 150 sectors are on the disc, not in the file), lead-out {disc.LeadOut}");
-                Check(disc.ReadData(16, buf) && buf[0] == 1 && buf[1] == 'C', ".cue: a MODE1/2352 sector's 2048 user bytes");
+                var tr = disc.Tracks;
+                Check(tr.Count == 2 && tr[0].Start == 0 && tr[1].Start == 20 + 150 && !tr[1].IsData && tr[0].IsData && disc.LeadOut == 20 + 150 + 30,
+                    $".cue: tracks at 0 and {tr[^1].Start} (the PREGAP's 150 sectors are on the disc, not in the file), lead-out {disc.LeadOut}");
+                Check(disc.ReadUser(16, buf) && buf[0] == 1 && buf[1] == 'C', ".cue: a MODE1/2352 sector's 2048 user bytes");
+                Check(RomFiles.DetectCd(disc) == ConsoleSystem.FmTowns, "a disc whose first data sector starts \"IPL4\" is an FM Towns disc");
             }
             var set = FmTowns.OpenMedia(Path.Combine(dir, "Game (Japan).cue"));
             Check(set.Count == 2 && set[0].FileName.EndsWith(".cue", StringComparison.OrdinalIgnoreCase) && set[1].FileName.EndsWith(".d88", StringComparison.OrdinalIgnoreCase),
                 "media set of a CD: its sheet and the user disk beside it (for the floppy drives)");
-            // a CloneCD control file over the same image
-            File.Copy(Path.Combine(dir, "Game (Japan).bin"), Path.Combine(dir, "Clone.img"));
-            File.WriteAllText(Path.Combine(dir, "Clone.ccd"),
-                "[CloneCD]\nVersion=3\n[Disc]\nTocEntries=4\n[Entry 0]\nPoint=0xa0\n[Entry 1]\nPoint=0x01\nPLBA=0\n[Entry 2]\nPoint=0x02\nPLBA=20\n[TRACK 1]\nMODE=1\nINDEX 1=0\n[TRACK 2]\nMODE=0\nINDEX 1=20\n");
-            using (var ccd = DiscImage.Open(Path.Combine(dir, "Clone.ccd")))
-                Check(ccd.TrackCount == 2 && ccd.TrackStart(2) == 20 && ccd.TrackIsAudio(2), $".ccd + .img: {ccd.TrackCount} tracks, track 2 at {ccd.TrackStart(2)}");
+            Check(RomFiles.Detect(Path.Combine(dir, "Game (Japan).cue")) == ConsoleSystem.FmTowns, "an FM Towns .cue opens on the FM Towns (by its disc, not its name)");
         }
         finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
     }

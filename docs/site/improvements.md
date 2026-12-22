@@ -62,13 +62,14 @@ More in [What the app does](app.md).
 - **Repeatable power-on.** Fixed Z80 register values, so movies and netplay replay exactly.
 - **3-D glasses without the glasses.** A game that drives the 3-D glasses shows both eyes at once (anaglyph, side by side, cross-eye) instead of flickering, or in true 3-D in a VR headset (desktop) or a Cardboard viewer (Android); off by default, and only while the game alternates the eyes (Sms.Glasses.cs).
 
-## Mega Drive / Genesis / 32X
+## Mega Drive / Genesis / 32X / Sega CD
 
 - **No TMSS screen.** Games boot straight in (Md.Version in Md.Io.cs).
 - **Region-free.** Auto region from the header, plus a forced-region setting (MdRegion.cs).
 - **32X without Sega's ROMs.** The built-in boot ROMs do no security check.
 - **Sound options.** The Model 1 ladder effect and the low-pass can be switched off.
 - **Six-button pads by default.** With a three-button setting for the few games that need it.
+- **Sega CD without Sega's BIOS.** The built-in BIOS boots discs and answers the BIOS calls; the Sega licence screen and logo are not shown.
 - **Odd images load.** .smd, byte-swapped and copier-header images; other emulators' 16-bit-wide save files are accepted.
 
 ## PC Engine / TurboGrafx-16

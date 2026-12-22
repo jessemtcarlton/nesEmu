@@ -30,7 +30,21 @@ public sealed class FmTowns : ICartridgeCore, IBiosCore, IMediaCore
     [NonState] TownsRoms? _roms;
     [NonState] public TownsFirmwareChoice FirmwareChoice = TownsFirmwareChoice.Auto;
     [NonState] readonly MediaBay _media;
-    [NonState] DiscImage? _disc, _isoDisc;
+    [NonState] CdImage? _disc, _bootDisc; // the media bay's disc (a sheet's), the disc given at load when the bay has none (.iso)
+    [NonState] string? _discPath;
+    /// <summary>How the host opens a CD image by the name it gave (Android: through the document provider, the track files beside
+    /// it); null opens the file at that path (<see cref="CdImage.Open"/>). Every disc goes through BeamRacer's shared CD image
+    /// layer (docs/MEDIA.md, "CDs").</summary>
+    [NonState] public Func<string, CdImage>? OpenDisc;
+
+    // the folder of the file the game was loaded from: the media bay's images are named without it
+    [NonState] string _mediaDir = "";
+
+    CdImage OpenCd(string path)
+    {
+        if (OpenDisc is { } open) return open(path);
+        return CdImage.Open(Path.IsPathRooted(path) || _mediaDir.Length == 0 ? path : Path.Combine(_mediaDir, path));
+    }
     [NonState] uint _contentCrc;
     [NonState] bool _loaded;
     [NonState] int _specDepth;
@@ -107,14 +121,16 @@ public sealed class FmTowns : ICartridgeCore, IBiosCore, IMediaCore
                 : "The FM Towns ROMs are not set (Emulation > FM Towns > ROM folder: fmt_sys.rom, fmt_dos.rom, fmt_fnt.rom)");
         string ext = Path.GetExtension(path).ToLowerInvariant();
         media ??= OpenMedia(path);
-        _isoDisc?.Dispose();
-        _isoDisc = null;
+        _mediaDir = Path.IsPathRooted(path) ? Path.GetDirectoryName(path) ?? "" : "";
+        _bootDisc?.Dispose();
+        _bootDisc = null;
         Machine.SetRoms(roms);
         _media.Load(media);
-        if (ext == ".iso")
+        if (ext == ".iso" || (CdExtensions.Contains(ext) && media.Count == 0))
         {
-            _isoDisc = DiscImage.Open(path);
-            _contentCrc = _isoDisc.Id;
+            // a disc the bay does not hold: an .iso, or a sheet the host opens itself (OpenDisc)
+            _bootDisc = OpenCd(path);
+            _contentCrc = _bootDisc.Id;
         }
         else if (media.Count > 0)
         {
@@ -122,7 +138,7 @@ public sealed class FmTowns : ICartridgeCore, IBiosCore, IMediaCore
             _contentCrc = CdSheetExtensions.Contains(ext) ? (_disc?.Id ?? media[0].Crc) : media[0].Crc;
         }
         else throw new InvalidDataException("Not an FM Towns CD or floppy image");
-        if (_isoDisc != null) Machine.Disc = _isoDisc;
+        if (_bootDisc != null) Machine.Disc = _bootDisc;
         _loaded = true;
         _bootState = null;
         PowerOn();
@@ -141,13 +157,14 @@ public sealed class FmTowns : ICartridgeCore, IBiosCore, IMediaCore
         {
             _disc?.Dispose();
             _disc = null;
+            _discPath = null;
             var img = _media.Image(SlotCd);
             if (img != null)
             {
-                try { _disc = DiscImage.Open(img.FileName); }
+                try { _disc = OpenCd(img.FileName); _discPath = img.FileName; }
                 catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException) { _disc = null; }
             }
-            Machine.Disc = _disc ?? (img == null ? _isoDisc : null);
+            Machine.Disc = _disc ?? (img == null ? _bootDisc : null);
             Machine.CdMediaChanged();
             return;
         }
@@ -369,13 +386,14 @@ public sealed class FmTowns : ICartridgeCore, IBiosCore, IMediaCore
             Machine.Fdc.Protect[d] = _media.WriteProtected(d);
         }
         var cd = _media.Image(SlotCd);
-        if (cd != null && (_disc == null || !string.Equals(_disc.FilePath, cd.FileName, StringComparison.OrdinalIgnoreCase)))
+        if (cd != null && (_disc == null || !string.Equals(_discPath, cd.FileName, StringComparison.OrdinalIgnoreCase)))
         {
             _disc?.Dispose();
-            try { _disc = DiscImage.Open(cd.FileName); }
+            _discPath = null;
+            try { _disc = OpenCd(cd.FileName); _discPath = cd.FileName; }
             catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException) { _disc = null; }
         }
-        Machine.Disc = cd != null ? _disc : _isoDisc;
+        Machine.Disc = cd != null ? _disc : _bootDisc;
         Machine.AfterStateLoad();
         if (!keepAudio) ClearAudio();
     }

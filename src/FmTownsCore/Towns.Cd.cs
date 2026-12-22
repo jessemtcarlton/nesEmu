@@ -1,4 +1,5 @@
 using NesCore;
+using NesCore.Media;
 namespace FmTownsCore;
 
 // The internal CD-ROM drive's controller at 04C0h-04CDh (FM TOWNS Technical Databook chapter 6: the master status and control
@@ -8,8 +9,9 @@ namespace FmTownsCore;
 // marked unverified there.
 public sealed partial class Towns
 {
-    /// <summary>The disc in the drive (not state: the media layer puts it back after a state load).</summary>
-    [NonState] public ITownsDisc? Disc;
+    /// <summary>The disc in the drive (BeamRacer's shared CD image layer; not state: the media layer puts it back after a state
+    /// load).</summary>
+    [NonState] public CdImage? Disc;
 
     public bool CdSubIrq, CdDmaIrq, CdSubIrqEnable, CdDmaIrqEnable;
     public readonly byte[] CdParams = new byte[8];
@@ -165,8 +167,9 @@ public sealed partial class Towns
                 if (noDisc) { CdPushStatus(0x21, 0, 0, 0); break; }
                 int lba = CdPlaying ? CdPlayLba : CdReadLba;
                 int t = 1;
-                for (int i = 1; i <= Disc!.TrackCount; i++) if (Disc.TrackStart(i) <= lba) t = i;
-                int rel = lba - Disc.TrackStart(t);
+                int start = 0;
+                foreach (var tr in Disc!.Tracks) if (tr.Start <= lba) { t = tr.Number; start = tr.Start; }
+                int rel = lba - start;
                 CdLbaToMsf(rel - 150, out byte rm, out byte rs, out byte rf);
                 CdLbaToMsf(lba, out byte am, out byte asec, out byte af);
                 CdPushStatus(0x18, 0, 0, 0);
@@ -205,14 +208,14 @@ public sealed partial class Towns
         CdPushStatus(0x16, 0, 0xA0, 0);
         CdPushStatus(0x17, 1, 0, 0);
         CdPushStatus(0x16, 0, 0xA1, 0);
-        CdPushStatus(0x17, ToBcd(d.TrackCount), 0, 0);
+        CdPushStatus(0x17, ToBcd(d.Tracks[^1].Number), 0, 0);
         CdLbaToMsf(d.LeadOut, out byte lm, out byte ls, out byte lf);
         CdPushStatus(0x16, 0, 0xA2, 0);
         CdPushStatus(0x17, lm, ls, lf);
-        for (int t = 1; t <= d.TrackCount; t++)
+        foreach (var t in d.Tracks)
         {
-            CdLbaToMsf(d.TrackStart(t), out byte m, out byte s, out byte f);
-            CdPushStatus(0x16, (byte)(d.TrackIsAudio(t) ? 0x00 : 0x40), ToBcd(t), 0);
+            CdLbaToMsf(t.Start, out byte m, out byte s, out byte f);
+            CdPushStatus(0x16, (byte)(t.IsData ? 0x40 : 0x00), ToBcd(t.Number), 0);
             CdPushStatus(0x17, m, s, f);
         }
     }
@@ -270,7 +273,7 @@ public sealed partial class Towns
         CdWait -= us;
         if (CdWait > 0) return;
         CdWait += 13_333; // 75 sectors a second
-        if (!Disc.ReadData(CdReadLba, CdSector)) CdSector.AsSpan().Clear();
+        if (!Disc.ReadUser(CdReadLba, CdSector)) CdSector.AsSpan().Clear();
         CdReadLba++;
         CdSectorPos = 0;
         CdSectorReady = true;
@@ -291,7 +294,7 @@ public sealed partial class Towns
                 if (CdRepeat) CdPlayLba = CdPlayStart;
                 else { CdPlaying = false; return; }
             }
-            if (!Disc.ReadAudio(CdPlayLba, CdAudioBuf)) CdAudioBuf.AsSpan().Clear();
+            if (Disc.TrackAt(CdPlayLba) is not { IsData: false } || !Disc.ReadRaw(CdPlayLba, CdAudioBuf)) CdAudioBuf.AsSpan().Clear(); // a data sector plays as silence
             CdPlayLba++;
             CdAudioPos = 0;
         }

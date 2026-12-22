@@ -135,7 +135,7 @@ public sealed unsafe partial class EmulatorHost
             AddTilt(ref frame); // MBC7: the accelerometer travels in bytes 1-4 (EmulatorHost.Sensors.cs)
             return PortInput.FromFrame(frame);
         }
-        if (SnesActive || MdActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags };
+        if (SnesActive || MdActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags, Tail = q.Tail }; // the tail: the Sega CD's media commands
         if (PceActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Turbo = q.Turbo, TurboPeriod = q.TurboPeriod, ZapperX = q.ZapperX, ZapperY = q.ZapperY, Paddle = q.Paddle, PowerPad = (byte)q.PowerPad, Flags = (byte)(q.Flags & (PortInput.FlagReset | PortInput.FlagPower)) };
         if (_core is PluginConsoleCore pc) return PluginFrame(pc.Platform, q); // EmulatorHost.Plugins.cs
         if (_core is FmTowns) return TownsFrame(q); // pads, the touch mouse, keys (EmulatorHost.FmTowns.cs)
@@ -186,8 +186,14 @@ public sealed unsafe partial class EmulatorHost
     {
         // the VIC-20 and the C64 open programs, cartridges, disks and tapes their own way (CbmContent: a zip's several files)
         var cbm = RomFiles.IsCommodore(system) ? CbmContent.Open(data, displayName, patch) : null;
-        var file = cbm != null ? null : RomImage.Read(data, displayName, RomFiles.Extensions(system), patch, patchName, system == ConsoleSystem.SuperNes);
-        var image = cbm?.Image ?? file!.Image;
+        if (system == ConsoleSystem.PcEngineCd) throw new InvalidDataException("PC Engine CD-ROM discs are not emulated yet.");
+        // a Sega CD disc is read in place (EmulatorHost.SegaCd.cs): its "image" is the disc's identity
+        FmTowns? townsDisc = null;
+        var disc = system == ConsoleSystem.SegaCd ? PrepareDiscs(displayName)
+            : system == ConsoleSystem.FmTowns && RomFiles.IsCdName(displayName) ? PrepareTownsDisc(out townsDisc) // EmulatorHost.FmTowns.cs
+            : default((byte[] Identity, Action Load)?);
+        var file = cbm != null || disc != null ? null : RomImage.Read(data, displayName, RomFiles.Extensions(system), patch, patchName, system == ConsoleSystem.SuperNes);
+        var image = disc?.Identity ?? cbm?.Image ?? file!.Image;
         ICartridgeCore core;
         Action load;
         switch (system)
@@ -242,6 +248,10 @@ public sealed unsafe partial class EmulatorHost
                 };
                 break;
             }
+            case ConsoleSystem.SegaCd:
+                core = Md;
+                load = disc!.Value.Load;
+                break;
             case ConsoleSystem.Vic20:
             case ConsoleSystem.Commodore64:
             {
@@ -255,9 +265,13 @@ public sealed unsafe partial class EmulatorHost
                 };
                 break;
             }
+            case ConsoleSystem.FmTowns when townsDisc != null: // a disc, read in place like the Sega CD's
+                core = townsDisc;
+                load = disc!.Value.Load;
+                break;
             case ConsoleSystem.FmTowns:
             {
-                // floppy images only: the app reads one file, and a CD image is a sheet and its track files (EmulatorHost.FmTowns.cs)
+                // a floppy image (the disk alone: the app reads one file)
                 var t = MakeTowns(displayName);
                 var set = new NesCore.Media.MediaSet([new NesCore.Media.MediaImage(NesCore.Media.MediaSet.DisplayName(displayName), displayName, image)]);
                 string? saveBase = ephemeralName == null ? SaveBaseFor(identityName ?? displayName, patch != null ? patchName ?? "patch" : null) : null;
@@ -371,6 +385,7 @@ public sealed unsafe partial class EmulatorHost
         _core = Nes;
         AttachKeyboard();
         _gameImage = null; _lastSaved = null;
+        Md.CloseDiscs(); // a Sega CD game's files
         _hdValid = false;
         ApplyDisplay(UserDisplay);
     }

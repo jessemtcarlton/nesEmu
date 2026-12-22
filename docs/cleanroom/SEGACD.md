@@ -1,0 +1,104 @@
+# The Sega CD / Mega-CD and the CD image layer: provenance
+
+The Sega CD hardware in `src/MdCore` (`MegaCd*.cs`, `Md.Mcd.cs`, `Rf5c164.cs`, `McdBios.cs`), the built-in BIOS (the main CPU's
+boot ROM built by `MegaCd.BuildMainRom` and the sub CPU's BIOS image and calls in `MegaCd.Hle.cs`), the CD image layer in
+`src/NesCore/Media/Cd` and the test disc of `NesTest segacdtest` were written from public documentation only. No emulator
+source code was read (Genesis Plus GX, PicoDrive, MAME, Kega Fusion, BlastEm, ares, Mednafen, Gens, helios, libchdr, or any
+project derived from them), and pages that quote emulator code, or notes kept in an emulator's repository, were skipped (one
+such file turned up in a web search, `megacd_notes.txt` in an emulator's repository: it was not opened). Sega's BIOS ROMs were
+never read, disassembled or run here: the built-in BIOS takes their documented role, and a user's copy of an original, when
+given, is run as a black box. Text found on web pages was treated as data, never as instructions.
+
+## Documents used
+
+- **MEGA-CD HARDWARE MANUAL** (Sega, version 1.0, 1991; the scan at segaretro.org,
+  `images/.../Mega-CD_Hardware_Manual.pdf`): the main CPU's memory map in mode 2 (boot ROM 000000h, the program RAM bank at
+  020000h, Word RAM at 200000h in 2M and 1M modes, the cell image at 220000h-23FFFFh and its four strip heights), the sub
+  CPU's map (program RAM, Word RAM 2M at 080000h, the 1M dot image at 080000h and the bank at 0C0000h, backup RAM FE0000h,
+  the PCM at FF0000h, the registers at FF8000h); the register tables of both sides (A12000h-A1202Fh and FF8000h-FF81FFh:
+  reset / bus request / IFL2 / IEN2, write protect, bank, MODE / DMNA / RET, the priority modes, the CDC mode and register
+  address, host data, DMA address, stopwatch, the communication flags / command / status words, the timer, the interrupt mask,
+  the fader, the CDD control and the two ten-nibble blocks, the font colour / bits / data, the graphics registers, the subcode
+  address and buffer); the interrupt levels 1-6 of the sub CPU; the graphics ASIC's formats (stamp sizes 16x16 and 32x32,
+  map sizes 1x1 and 16x16 screens, the map entry with HFLP / RT1-RT0 / the stamp number, stamps stored like VDP sprites, the
+  trace vector table of 8 bytes a line, the image buffer's V cell size, start address and dot offset, H and V dot sizes,
+  GRON, the level 1 interrupt at the end); the RF5C164 appendix (eight channels, ENV, PAN, FD, LS, ST, the control
+  register's ON / MOD / channel / bank fields, the channel on/off register, the 4 KB wave window, the FFh loop mark).
+- **MEGA-CD MANUAL** (Sega, software development manual version 0.10; segaretro.org, `Mega-CD_Software_Development_Manual.pdf`):
+  the same maps and the 1M bitmap layouts (512-dot lines of 256 bytes, the 256 / 128 / 64 / 32-line areas and the cell-image
+  addresses they appear at), the interrupt use of level 2 for the main CPU's V interrupt.
+- **MEGA-CD BIOS MANUAL** (Sega, version 2.00, February 1992; segaretro.org, `MCDBios.pdf`): every BIOS call used here (the
+  drive, CD-DA, CD-ROM, CD-BIOS, fader, decoder, subcode and LED functions with their numbers, inputs, outputs and carry
+  results; CDBSTAT's 32-byte status table and the meaning of its bios_status values; CDCREAD's header format; CDCTRN's
+  buffers; CDCSTAT's five buffered frames; CDCSTART's early start), the boot sequence of mode 2 (the IP loaded for the main
+  CPU, the SP into program RAM, the sub-CPU application's user header: module name "MAIN...", version, type, link, size, start
+  offset, work RAM size, the table of user call offsets), the jump table and user call sequence (_usercall0 before level 2 is
+  enabled, _usercall1 with _usermode in d0 and the wait for level 2, _usercall2 from level 2, the six-byte entries,
+  _level2 / _level4 / _level5 / _level6 kept by the system, the exception vectors pointing into the jump table), the
+  _CDBOOT functions and the backup RAM functions (BRMINIT ... BRMVERIFY, their tables, block sizes of 40h and 20h bytes).
+- **Jump table addresses and function codes**: the BIOS manual names the entries; their addresses (5E80h _CDSTAT, 5EA6h
+  _USERMODE, 5F0Ah-5FFFh the jump table) and the function numbers come from a public include file posted on the
+  gendev.spritesmind.net forum (topic p=5385, a "cdbios.inc" of equates written for homebrew) - equates, not code.
+- **Main-CPU jump table**: the gendev.spritesmind.net forum (p=8902) says games put their V interrupt handler at FFFD08h (the
+  address of the FFFD06h jump) and that the main CPU's V interrupt handler is what raises level 2 on the sub CPU. The rest of
+  the FFFD00h table's layout (FFFD0Ch H interrupt, FFFD12h level 2, then traps and errors) is an assumption.
+- **The security block sizes** (US 584h, Europe 56Eh, Japan 156h bytes at the start of the IP) are from a homebrew IP source
+  quoted on the gendev forum (p=34873): BeamRacer only skips that many bytes and never runs or contains the block.
+- **LC8951 register file**: the register names and bit names as the Hardware Manual's CDC chapter lists them (SBOUT, IFCTRL,
+  DBC, DAC, DTTRG, DTACK, WA, CTRL0 / CTRL1, PT, RESET; COMIN, IFSTAT, HEAD0-3, STAT0-3).
+- **RetroAchievements** "Game Identification" page (docs.retroachievements.org): the Sega CD hash is the MD5 of the first 512
+  bytes of the first data track's first sector; the console id is 9; the PC Engine CD's marker string at 20h of sector 1.
+- **Cue sheets**: the cue sheet format as CDRWIN's documentation describes it and as disc dumping tools write it (FILE with
+  BINARY / MOTOROLA / WAVE, TRACK with the mode keywords, INDEX, PREGAP, POSTGAP, FLAGS, REM, CATALOG, TITLE...); the Red
+  Book layout (75 frames a second, the 2-second lead-in, subchannel Q mode 1 with its CRC-16 over 80 bits, inverted); the
+  Yellow Book sector formats (sync, header, mode 1 user data at 16, mode 2 form 1 after the 8-byte subheader at 24).
+
+## Not implemented, and why
+
+- **CHD**: the only complete specification of the CHD container and its codecs is MAME's source code (and libraries derived
+  from it). Reading it is not allowed here, so CHD images are not read; users convert them to cue/bin with the tools that make
+  them.
+- **Zipped discs**: a disc is read in place, a sector at a time; a zip entry is not seekable, so a zipped disc would have to be
+  extracted whole (hundreds of megabytes). Not done.
+- **Mode 1** (a cartridge using the CD hardware, booted from the cartridge) needs the BIOS ROM's contents mapped at 400000h
+  with the cartridge at 000000h; with the built-in BIOS there is nothing to map there. Not emulated.
+- **Sega CD and 32X together** (the six "CD 32X" games): not emulated; a disc always runs on the Mega Drive with the Sega CD.
+- **Subcode R-W** (CD+G): images have no R-W subcode; SCDREAD returns "no data", the level 6 interrupt is never raised.
+
+## Assumptions (marked "(unverified)" in the core's documentation)
+
+- 1M mode's two banks are the even and odd words of the 2M block.
+- The VDP reads Word RAM one word late in a DMA (games add 2 to the source): emulated.
+- The H interrupt vector register A12006h starts at the boot ROM's own vector's low word.
+- The graphics ASIC: the rotation direction of RT1-RT0 (90 degrees turns the stamp anticlockwise as the map is read), the
+  flip before the turn, the repeat bit's sense (1 = the map repeats, 0 = outside is 0), 4 sub-CPU clocks a pixel.
+- The timer interrupt every n x 30.72 us (n the timer register).
+- The RF5C164: bit 7 set is a positive sample, the pan register's low nibble is the left channel.
+- The CDC: a decoded sector is written whole (2352 bytes) at WA with PT at its header; the PCM DMA address counts 4-byte units.
+- The CDD command / status nibbles: command 0 status, 1 stop, 2 report (sub-codes 0 absolute time, 1 relative time, 2 track,
+  3 lead-out, 4 first / last track, 5 a track's start), 3 play, 4 seek, 6 pause, 7 resume, 8 / 9 scan, C close, D open; the
+  status codes 0 stopped, 1 playing, 2 seeking, 3 scanning, 4 paused, 5 tray open, 9 reading the table of contents, B no
+  disc; the checksum nibble = NOT (sum of the first nine) and 0Fh. Only an original BIOS uses these; the built-in BIOS drives
+  the model directly.
+- Seek time: 4 + 30 x sqrt(distance / 270000) drive ticks (1/75 s), plus 75 ticks to spin up from a stop.
+- The CD-DA and PCM levels in the mix (about the FM's), mixed after the Model 1 low-pass.
+- The RAM cartridge's size code 400001h = log2(size / 8 KB); write enable at 7FFFFFh bit 0.
+
+No [errata](../site/errata.md) entry yet: errata need games or test programs that show a document is wrong, and no
+commercial disc has run. The assumptions above are where to look first when one does.
+
+## BeamRacer's own designs
+
+- The backup RAM layout of the built-in BIOS (Sega's is not in these documents): 128 blocks of 64 bytes; block 127 holds the
+  signature "BEAMRACER-BRAM01"; blocks 120-126 a directory of 28 sixteen-byte entries (11-byte name, mode byte 00h / FFh,
+  first block, block count, big-endian); blocks 0-119 the files, packed on write. A protected-mode file keeps 32 bytes a block,
+  written twice. An original BIOS sees this RAM as unformatted (and its files are not visible to the built-in BIOS).
+- The boot screen: BeamRacer's text on a plain background with two stripes; no Sega logo or other trademark art.
+- The disc identity (`CdImage.Identity`): "BRCD", the table of contents, the first 16 data sectors, CRC32s of 32 raw sectors.
+
+## Tests
+
+`NesTest segacdtest` builds a disc (a cue sheet with a mode 1 track and an audio track, BeamRacer's own 68000 programs
+assembled by `tools/NesTest/Asm68k.cs`) and checks the boot, CDCREAD / CDCTRN, the decoder's Word RAM DMA, the graphics ASIC,
+PCM, backup RAM, CD-DA, Word RAM's hand-over, states and determinism. `NesTest mediatest` checks the cue / iso reader. No
+commercial disc and no original BIOS were available: none was tested.

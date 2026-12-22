@@ -119,6 +119,12 @@ lens profile: scan its QR code, or type its numbers). See [VR and Cardboard](vr.
 **BIOS**: Auto, Built-in, Original files; **Import the 32X BIOS files...** (choose all three: `32X_G_BIOS.BIN`,
 `32X_M_BIOS.BIN`, `32X_S_BIOS.BIN`). The 32X uses the Mega Drive settings above.
 
+## Sega CD / Mega-CD
+
+**BIOS**: Auto, Built-in, Original files; **Import a Sega CD BIOS (USA)...**, **(Europe)...**, **(Japan)...** (a 128 KB
+file each); **RAM cartridge** (None, 8 KB, 32 KB, 128 KB, 512 KB). The caption names the regions whose BIOS was imported. A
+change restarts a running disc. Discs open from the library folder; the Sega CD uses the Mega Drive settings above.
+
 ## Commodore VIC-20 / 64
 
 **Video standard** (Auto, NTSC (60 Hz), PAL (50 Hz)), **Firmware** (Auto, Built-in, Original ROMs), **Import VIC-20 ROM set
@@ -129,12 +135,12 @@ restart a running game; none can change during netplay.
 ## FM Towns
 
 **Firmware** (Auto, Original ROMs), **Import FM Towns ROM set (zip)...**, **Mouse in pad port 2 (drag on the picture, tap to
-click)**. The FM Towns needs your own ROMs. On Android only floppy images (`.d88`, `.d77`, `.hdm`) open for now: a CD image is a
-sheet with separate track files. Changes apply to the next game.
+click)**. The FM Towns needs your own ROMs. Floppy images (`.d88`, `.d77`, `.hdm`) and CD images (`.cue`, `.ccd`, `.iso`) open; open a CD
+from the library folder that holds its track files. Changes apply to the next game.
 
 ## Keyboard & media
 
-Shown while a computer runs: **On-screen keyboard**, **Keyboard opacity**, **Paste text**, **Stop typing** (see
+Shown while a computer or a Sega CD disc runs (the Sega CD: only its CD drive, with the game's discs, next disc and eject): **On-screen keyboard**, **Keyboard opacity**, **Paste text**, **Stop typing** (see
 [Computer keyboards](controls.md#computer-keyboards)), then one row per drive with its images, next disk, eject, write protect
 and revert.
 
