@@ -201,7 +201,8 @@ The discs of the user's collection (read-only, never copied) were looked at as d
 - The backup RAM layout of the built-in BIOS (Sega's is not in these documents): 128 blocks of 64 bytes; block 127 holds the
   signature "BEAMRACER-BRAM01"; blocks 120-126 a directory of 28 sixteen-byte entries (11-byte name, mode byte 00h / FFh,
   first block, block count, big-endian); blocks 0-119 the files, packed on write. A protected-mode file keeps 32 bytes a block,
-  written twice. An original BIOS sees this RAM as unformatted (and its files are not visible to the built-in BIOS).
+  written twice. An original BIOS sees this RAM as unformatted (and its files are not visible to the built-in BIOS). The
+  built-in BIOS formats the RAM at power-on only when it is all zero: a RAM in Sega's layout keeps its saves for Sega's BIOS.
 - The boot screen: BeamRacer's text on a plain background with two stripes; no Sega logo or other trademark art.
 - The disc identity (`CdImage.Identity`): "BRCD", the table of contents, the first 16 data sectors, CRC32s of 32 raw sectors.
 
