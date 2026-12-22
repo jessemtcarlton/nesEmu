@@ -90,7 +90,7 @@ inserted, the floppies' written sectors). RAM, VRAM and sprite RAM (7 MB) are wr
 ones as one bit each (`FmTowns.SavePages`), so a raw state is about 0.4-1 MB; saved files are Brotli-compressed. Rewind keeps
 every third frame in up to 192 MB on the desktop and every fourth in 48 MB on Android (`EmulatorHost.Rewind.cs`). The CD reader and the parsed floppies are rebuilt after a load. A
 power cycle goes back to the state right after loading. Netplay runs FM Towns games when both sides open the same image
-(CD tracks are never sent; a floppy set travels as its first disk); protocol 25.
+(CD tracks are never sent; a floppy set travels as its first disk); protocol 27 (25 on its branch).
 
 ## Achievements
 
