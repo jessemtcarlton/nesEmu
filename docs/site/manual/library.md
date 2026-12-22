@@ -114,11 +114,15 @@ Open it with ☰ > **Game** > **Library...**.
   it ran as, even when it was opened from outside the folders.
 - **Order** (next to the search box) steps through **Order: A–Z** (by title, "The Legend of Zelda" under L), **Order:
   recent** (the games played last first) and **Order: most played** (the games played most often first); the rest follow in
-  title order. The library counts each time a game is opened. The choice is kept.
+  title order. The library counts each time a game is started from the library or opened as a file; the game the app
+  resumes at start is not counted again, and a patched game counts under its own patch, apart from its base ROM. A game
+  played before the counts were kept sorts by its last play in the recent list. The choice is kept.
 - **The A–Z picker** down the shelf's right edge (in the A–Z order, with 20 games or more): tap or drag a letter to jump to
   the first game under it (# for titles starting with a digit or a sign); a large letter shows where the finger is, and
-  letters with no game are faded. With a D-pad or remote, press Right on the shelf to reach it, Up / Down to move the letter
-  (the shelf follows at once) and Left to go back; a keyboard's letter keys jump too.
+  letters with no game are faded. With several folders, a letter jumps to its first game in the list, so a letter that more
+  than one folder has is reached in the first folder only: narrow the shelf with the search box to reach the others. With a
+  D-pad or remote, press Right on the shelf to reach it, Up / Down to move the letter (the shelf follows at once) and Left to
+  go back; a keyboard's letter keys jump too.
 
 ![The Android library filtered to NES: the system chips with their counts, Recently played and the folder's 3 of 25 games](../img/manual/android-library-filter.png)
 

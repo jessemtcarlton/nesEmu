@@ -1,4 +1,5 @@
 using NesCore.Library;
+using NesCore.Systems;
 
 /// <summary>The shelf's letter index and play statistics (NesCore.Library.Shelf.cs): the Android library's A-Z picker and its
 /// Recent / Most played orders.</summary>
@@ -39,5 +40,47 @@ static partial class LibraryTest
         var many = new PlayStats();
         for (int i = 0; i < PlayStats.Max + 10; i++) many.Played("k" + i, i);
         Check("plays: at most Max games, the oldest dropped", many.Count == PlayStats.Max && many.Plays("k0") == 0 && many.Plays("k" + (PlayStats.Max + 9)) == 1);
+
+        // a play of a game opened by its uri with a CRC key counts under both, once each (LibraryStore.Touch)
+        var uk = new PlayStats();
+        uk.Played("content://rom/a", "crc:A", 7000);
+        Eq("plays: a uri and its key count one play each", (uk.Plays("content://rom/a"), uk.Plays("crc:A")), (1, 1));
+        uk.Played("content://rom/b", "content://rom/b", 8000);
+        Eq("plays: a key equal to the uri counts once", (uk.Plays("content://rom/b"), uk.Count), (1, 3));
+        uk.Played("content://rom/c", null, 9000);
+        Eq("plays: no key: the uri only", (uk.Plays("content://rom/c"), uk.Count), (1, 4));
+        // a patched game is its own game under its base ROM and patch (LibraryStore.CountPatchedPlay): not the plain ROM's plays
+        string patched = PlayStats.PatchKey("content://rom/a", "content://patch/p");
+        uk.Played(patched, null, 10000);
+        Eq("patched: counted under its own key", (uk.Plays(patched), uk.Plays("crc:A")), (1, 1));
+        Check("patched: another patch of the same ROM is another game", PlayStats.PatchKey("r", "p1") != PlayStats.PatchKey("r", "p2"));
+
+        // "Recent" with no stats for a game falls back to the library's own history (its recent entry), never ranking it as unplayed
+        var history = new Dictionary<string, long> { ["crc:1"] = 4000, ["crc:2"] = 9000 };
+        Eq("order: recent falls back to the history of a game the stats do not know",
+            string.Join(",", new PlayStats().Order(keys, ShelfSort.Recent, k => k, k => history.GetValueOrDefault(k))), "crc:2,crc:1,crc:0,crc:3");
+        Eq("order: recent keeps the stats over the history",
+            string.Join(",", ps.Order(keys, ShelfSort.Recent, k => k, k => history.GetValueOrDefault(k))), "crc:3,crc:1,crc:2,crc:0");
+        Eq("order: most played breaks ties (no plays) by the history, then the title order", string.Join(",", new PlayStats().Order(keys, ShelfSort.MostPlayed, k => k, k => history.GetValueOrDefault(k))),
+            "crc:2,crc:1,crc:0,crc:3");
+
+        // the system row is built from the Systems view's tiles: the same counts, systems and order, firmware files and the PC Engine CD included
+        var entries = new List<SystemEntry>
+        {
+            new(ConsoleSystem.Nes, false), new(ConsoleSystem.GameBoy, false), new(ConsoleSystem.GameBoy, false), new(ConsoleSystem.PcEngineCd, false),
+            new(ConsoleSystem.PcEngine, false), new(ConsoleSystem.Nes, true), new(ConsoleSystem.GameBoyColor, true),
+        };
+        var tiles = LibrarySystems.Tiles(entries);
+        var chips = LibrarySystems.Chips(tiles, null);
+        Eq("chips: All systems, then one chip per tile", chips.Count, tiles.Count + 1);
+        Eq("chips: All systems counts the games, not the firmware files", (chips[0].System, chips[0].Games), ((ConsoleSystem?)null, 5));
+        Eq("chips: the tiles' systems, counts and order", string.Join(",", chips.Skip(1).Select(c => c.System + ":" + c.Games)), string.Join(",", tiles.Select(t => t.System + ":" + t.Games)));
+        Check("chips: a firmware-only system has no tile and no chip", !chips.Any(c => c.System == ConsoleSystem.GameBoyColor) && !tiles.Any(t => t.System == ConsoleSystem.GameBoyColor));
+        Check("chips: the PC Engine CD has its own chip", chips.Any(c => c.System == ConsoleSystem.PcEngineCd && c.Games == 1));
+        var kept = LibrarySystems.Chips(tiles, ConsoleSystem.SegaCd);
+        Check("chips: a chosen system without games stays, with 0, in its place", kept.Count == chips.Count + 1
+            && kept.Any(c => c.System == ConsoleSystem.SegaCd && c.Games == 0));
+        var none = new List<SystemEntry> { new(ConsoleSystem.Nes, true) };
+        Eq("chips: a firmware-only library has no games", LibrarySystems.Chips(LibrarySystems.Tiles(none), null).Single().Games, 0);
     }
 }

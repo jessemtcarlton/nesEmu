@@ -72,14 +72,21 @@ public static class Anaglyph
         return (red, blue, other, total);
     }
 
-    /// <summary>Whether one picture looks like a red / blue 3-D one: both colours present (each at least 2% of the picture),
-    /// and hardly any other colour (under a tenth of the red and blue together, and under 3% of the picture).</summary>
+    /// <summary>Whether one picture looks like a red / blue 3-D one: red at least a tenth of the picture and blue at least 8% (the
+    /// US Rad Racer's 3-D mode measures red 20-26%, blue 10%; Goal! and Sqoon, mostly blue pictures with some red players or
+    /// sprites, measure red 5-8%), each under 60% (a picture that is mostly one colour is not a 3-D one), hardly any other
+    /// colour (under a tenth of the red and blue together, and under 3% of the picture), and at least 45% dark, grey or purple: the two
+    /// eyes' pictures are drawn on a dark ground (Rad Racer's 3-D mode is 64-73% dark; Pinball Quest's red ground and blue table,
+    /// 27% red and 50% blue, are 20-40% dark and pass the colour shares alone).</summary>
     public static bool Looks(ReadOnlySpan<uint> px, int w, int h) => Looks(Census(px, w, h));
 
     /// <summary><see cref="Looks(ReadOnlySpan{uint}, int, int)"/> from a <see cref="Census"/> (a front end that counts its own
     /// pixel format).</summary>
     public static bool Looks((int Red, int Blue, int Other, int Total) c) =>
-        c.Total > 0 && c.Red * 50 >= c.Total && c.Blue * 50 >= c.Total && c.Other * 10 < c.Red + c.Blue && c.Other * 100 < c.Total * 3;
+        c.Total > 0 && c.Red * 10 >= c.Total && c.Blue * 100 >= c.Total * 8
+        && c.Red * 5 <= c.Total * 3 && c.Blue * 5 <= c.Total * 3
+        && c.Other * 10 < c.Red + c.Blue && c.Other * 100 < c.Total * 3
+        && (c.Total - c.Red - c.Blue - c.Other) * 100 >= c.Total * 45;
 }
 
 /// <summary>
@@ -87,9 +94,10 @@ public static class Anaglyph
 /// running share of the frames that look red / blue (each frame weighs 1/20): on above <see cref="OnShare"/>, off below
 /// <see cref="OffShare"/>, so a game that draws its 3-D picture on every other frame still counts, and a single frame (a
 /// flash, a fade) does not flip the view. From a steady picture it turns on after about 8 frames and off after about 30.
-/// Tested with <c>NesTest anaglyphprobe</c>: it follows the US Rad Racer's 3-D mode (Select while racing) on and off;
-/// The 3-D Battles of WorldRunner's 3-D mode is not detected (its green status bar, and blue drawn too dark), so it needs
-/// <see cref="AnaglyphMode.On"/>.
+/// Tested with <c>NesTest anaglyphprobe</c>: it follows the US Rad Racer's 3-D mode (Select while racing) on and off. It is
+/// only used by Auto for the games on <see cref="AnaglyphGames"/> marked Detect: on any other game the picture is not split
+/// unless the setting is On. The 3-D Battles of WorldRunner's 3-D mode is not detected (its green status bar, and blue drawn
+/// too dark), so it is listed as Split.
 /// </summary>
 public sealed class AnaglyphDetector
 {

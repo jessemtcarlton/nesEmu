@@ -86,7 +86,8 @@ from any of these:
 - **Cardboard** at the top of the menu (next to ✕), or **☰ > Cardboard & 3-D > Cardboard view**.
 - The **3-D** button left of ☰ on the game screen. It shows while the game can be seen in 3-D: a Virtual Boy game, a 3-D
   glasses game with its 3-D mode on, or a red / blue 3-D picture (below). The first time in a game, a message says so:
-  "3-D game: tap 3-D at the top to see it in a Cardboard viewer" (or "3-D glasses mode: ...", "Red / blue 3-D: ...").
+  "3-D game: tap 3-D at the top, or open Menu > Cardboard & 3-D" (or "3-D glasses mode: ...", "Red / blue 3-D: ..."). The
+  3-D button is for touch; with a controller or a TV remote, the menu has the view (Menu > Cardboard & 3-D).
 - In the library, long-press a game (or press Y / Menu on it) and choose **Play in Cardboard (3-D viewer)**: the game opens
   straight in the view.
 
@@ -103,18 +104,29 @@ while playing; tested with `NesTest anaglyphprobe`, below). The Famicom's Highwa
 3-D glasses game, above). **☰ > Cardboard & 3-D > Red / blue 3-D pictures in Cardboard** chooses what the Cardboard view
 does with such a picture:
 
-- **Auto** (the default): it splits the picture between the eyes while the picture looks red / blue (red and blue parts,
-  hardly any green, yellow or orange): within about a sixth of a second after the game's 3-D mode starts, and about half a
-  second after it stops. It follows the US Rad Racer's 3-D mode on and off. It misses The 3-D Battles of WorldRunner's (its
-  green status bar stays on screen, and its blue is drawn too dark): choose Split for that game.
-- **Split**: always, whatever the game shows.
+- **Auto** (the default): it acts only on the games the app knows to draw a red / blue 3-D mode (the list below). On the
+  US **Rad Racer** it splits the picture between the eyes while the picture looks red / blue (red and blue parts, hardly any
+  green, yellow or orange): within about a second after its 3-D mode starts, and about a second after it stops. On **The 3-D
+  Battles of WorldRunner** it always splits the picture (its colours do not pass the test, so it is not detected: that game
+  is split whatever is on screen). Every other game is not split by Auto, so a picture that is mostly blue is never split by
+  mistake. For such a game, choose Split yourself.
+- **Split**: always, whatever the game shows, for any game.
 - **Off**: both eyes see the picture as it is.
+
+**The list** is in the app's code (`NesCore/Display/AnaglyphGames.cs`) and names each game by the CRC32 of its ROM: the US Rad
+Racer (`Rad Racer (U) [!]`, the verified dump) and The 3-D Battles of WorldRunner (`(U)`). A patched copy, or another dump,
+is not on the list, so Auto leaves it alone; Split and On still apply. The list was measured with `NesTest anaglyphprobe`
+(below), and its remarks say where each entry comes from and how a game is added. A game that is not on the list needs Split
+chosen by hand.
 
 How it was tested: `NesTest anaglyphprobe <rom> --select <frames>` runs an NES game with Start pressed through the title
 screens, A held, and Select at the given frames, and prints every second how much of the picture is red, blue and other
-colours and whether Auto would split it (`--out <folder>` saves pictures). With the US Rad Racer (Select at frame 2400, again
-at 3000) Auto turned on within the next second's sample and off again after the second Select; with The 3-D Battles of
-WorldRunner (Select at 3300) the 3-D mode came on but Auto stayed off. How the split pictures look through a real viewer is
+colours, its CRC and whether Auto would split it (`--out <folder>` saves pictures). With the US Rad Racer (`Rad Racer (U) [!].nes`,
+Select at frame 2400, again at 3000) the picture turned red and the detector on at the first sample after the first Select
+(frame 2460), and off again by the sample after the second Select (frame 3060). The other dump in the library, `Rad Racer
+(U) [b1]`, shows a solid green screen in the probe and is not used. `NesTest anaglyphsweep <folder> --count 50` plays a
+sample of the library's NES games (read only, 2 workers, 3600 frames each) and fails when the detector turns on for a game
+that is not on the list: the test that keeps Auto to the listed games. How the split pictures look through a real viewer is
 unverified.
 
 Split, the left eye sees the picture's red, the right eye its blue (and green), each in grey: what the paper glasses do. As

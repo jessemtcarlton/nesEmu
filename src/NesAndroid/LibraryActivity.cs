@@ -366,20 +366,14 @@ public partial class LibraryActivity : Activity
     {
         UpdateSystemsButton(); // LibraryActivity.Systems.cs
         _systemRow.RemoveAllViews();
-        var counts = new Dictionary<ConsoleSystem, int>();
-        void Count(LibEntry e) { var s = SystemOf(e); counts[s] = counts.GetValueOrDefault(s) + 1; }
-        foreach (var f in _indexed.Values) foreach (var g in f.Games) Count(g);
-        foreach (var sc in _scans.Values) if (sc != null) foreach (var g in sc) Count(g);
-        if (counts.Count < 2 && _system == null) { _systems.Visibility = ViewStates.Gone; return; }
+        // the same tiles as the Systems view (LibrarySystems: firmware files are not games, the PC Engine CD has its own chip)
+        var tiles = SystemTiles();
+        if (tiles.Count < 2 && _system == null) { _systems.Visibility = ViewStates.Gone; return; }
         _systems.Visibility = ViewStates.Visible;
-        _systemRow.AddView(Chip("All systems " + counts.Values.Sum(), _system == null, () => { _system = null; Rebuild(); }));
-        foreach (var s in new[] { ConsoleSystem.Nes, ConsoleSystem.GameBoy, ConsoleSystem.GameBoyColor, ConsoleSystem.SuperNes, ConsoleSystem.GameBoyAdvance,
-            ConsoleSystem.Sg1000, ConsoleSystem.MasterSystem, ConsoleSystem.GameGear, ConsoleSystem.MegaDrive, ConsoleSystem.Sega32X, ConsoleSystem.SegaCd, ConsoleSystem.VirtualBoy,
-            ConsoleSystem.PokemonMini, ConsoleSystem.GameAndWatch, ConsoleSystem.PcEngine, ConsoleSystem.SuperGrafx, ConsoleSystem.Vic20, ConsoleSystem.Commodore64, ConsoleSystem.Msx, ConsoleSystem.Msx2, ConsoleSystem.FmTowns, ConsoleSystem.Atari8Bit }.Concat(Platforms.Plugins.Select(p => p.System))) // then the plugin platforms built in
+        foreach (var c in LibrarySystems.Chips(tiles, _system))
         {
-            if (counts.GetValueOrDefault(s) == 0 && _system != s) continue; // only the systems that have games (and the chosen one)
-            var sys = s;
-            _systemRow.AddView(Chip(ConsoleSystems.Name(s) + " " + counts.GetValueOrDefault(s), _system == s, () => { _system = sys; Rebuild(); }));
+            var sys = c.System; // null: All systems
+            _systemRow.AddView(Chip(c.System == null ? "All systems " + c.Games : c.Name + " " + c.Games, _system == sys, () => { _system = sys; Rebuild(); }));
         }
     }
 
@@ -541,8 +535,12 @@ public partial class LibraryActivity : Activity
     {
         var list = sorted ? games.ToList() : games.OrderBy(SortTitle, StringComparer.Ordinal).ToList();
         if (_sort == ShelfSort.Name) return list;
-        return _stats.Order(list, _sort, e => e.FavKey);
+        return _stats.Order(list, _sort, e => e.PlayKey, HistoryLast);
     }
+
+    /// <summary>A game's last play from the library's own history (its recent entry, or the recent list's entry for its key), for
+    /// the play stats that do not know it yet (a game played before the counts were kept sorts as played too). 0 = never.</summary>
+    long HistoryLast(LibEntry e) => e.LastPlayed > 0 ? e.LastPlayed : e.Key != null ? _playedByKey.GetValueOrDefault(e.Key) : 0;
 
     static string SortTitle(LibEntry e) => e.Rom?.SortTitle is { Length: > 0 } st ? st : RomIndex.SortKey(e.Title);
 
@@ -713,8 +711,8 @@ public partial class LibraryActivity : Activity
         }
         facts.Add(("File", e.Rom?.FileName ?? e.Name));
         if (e.Folder != null) facts.Add(("Folder", e.Folder));
-        int plays = _stats.Plays(e.FavKey);
-        long last = Math.Max(_stats.Last(e.FavKey), e.LastPlayed > 0 ? e.LastPlayed : e.Key != null ? _playedByKey.GetValueOrDefault(e.Key) : 0);
+        int plays = _stats.Plays(e.PlayKey);
+        long last = Math.Max(_stats.Last(e.PlayKey), HistoryLast(e));
         facts.Add(("Played", plays == 0 && last == 0 ? "never" : (plays > 0 ? plays + (plays == 1 ? " time" : " times") : "")
             + (last > 0 ? (plays > 0 ? ", last " : "last ") + DateTimeOffset.FromUnixTimeMilliseconds(last).LocalDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.CurrentCulture) : "")));
         foreach (var (k, v) in facts)
@@ -973,7 +971,7 @@ public partial class LibraryActivity : Activity
             }
             long played = e.Patch != null ? e.LastPlayed : e.LastPlayed > 0 ? e.LastPlayed : e.Key != null ? a._playedByKey.GetValueOrDefault(e.Key) : 0;
             if (e.Problem != null) parts.Insert(0, e.Problem);
-            int plays = a._stats.Plays(e.FavKey);
+            int plays = a._stats.Plays(e.PlayKey);
             if (plays > 1) parts.Add(plays + "× played");
             if (played > 0) parts.Add("Played " + DateTimeOffset.FromUnixTimeMilliseconds(played).LocalDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.CurrentCulture));
             else if (e.Rom == null && e.Folder != null) parts.Add(e.Folder);

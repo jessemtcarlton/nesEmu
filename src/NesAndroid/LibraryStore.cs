@@ -22,6 +22,8 @@ public sealed class LibEntry
     public NesCore.Systems.ConsoleSystem? RanAs;
     public string Title => Patch?.Name ?? Rom?.Title ?? System.IO.Path.GetFileNameWithoutExtension(Name);
     public string FavKey => Key ?? Uri;
+    /// <summary>The key the play counts and "Most played" / "Recent" use (NesCore.Library.PlayStats): a patched game is its own game.</summary>
+    public string PlayKey => Patch != null ? NesCore.Library.PlayStats.PatchKey(Patch.Game.Rom, Patch.Game.Patch) : FavKey;
 }
 
 /// <summary>A folder with an index.csv: its parsed index and the ROMs resolved to SAF document uris.</summary>
@@ -128,21 +130,29 @@ public static class LibraryStore
 
     /// <summary>Counts a play under the game's uri and, when known, its CRC key: a scanned game is looked up by its uri
     /// (<see cref="LibEntry.FavKey"/>), an indexed one or a game opened another way by its key.</summary>
-    static void CountPlay(Context c, string uri, string? key, long now)
+    static void CountPlay(Context c, string uri, string? key, long now) => CountPlays(c, s => s.Played(uri, key, now));
+
+    /// <summary>Counts a play of a patched game (its base ROM and patch: NesCore.Library.PlayStats.PatchKey), apart from the plain ROM.</summary>
+    public static void CountPatchedPlay(Context c, string romUri, string patchUri)
+    {
+        lock (Gate) CountPlays(c, s => s.Played(NesCore.Library.PlayStats.PatchKey(romUri, patchUri), null, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()));
+    }
+
+    static void CountPlays(Context c, Action<NesCore.Library.PlayStats> count)
     {
         try
         {
             var stats = LoadStats(c);
-            stats.Played(uri, now);
-            if (key != null && key != uri) stats.Played(key, now);
+            count(stats);
             File.WriteAllText(System.IO.Path.Combine(c.FilesDir!.AbsolutePath, StatsFile), stats.Serialize());
         }
         catch (IOException) { } // a count is not worth an error
     }
 
     /// <summary>Records that a ROM was just loaded (moves it to the top). <paramref name="key"/>: RomIndex.KeyForRom of the image, so the
-    /// play shows up on the matching index entry even when the ROM was opened another way.</summary>
-    public static void Touch(Context c, string uri, string name, string? key = null, NesCore.Systems.ConsoleSystem? system = null)
+    /// play shows up on the matching index entry even when the ROM was opened another way. <paramref name="count"/> false: the
+    /// game was resumed at start (not a play of its own), so it moves to the top but is not counted.</summary>
+    public static void Touch(Context c, string uri, string name, string? key = null, NesCore.Systems.ConsoleSystem? system = null, bool count = true)
     {
         lock (Gate)
         {
@@ -150,7 +160,7 @@ public static class LibraryStore
             recent.RemoveAll(e => e.Uri == uri || (key != null && e.Key == key));
             long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             recent.Insert(0, new LibEntry { Uri = uri, Name = name, Key = key, LastPlayed = now, RanAs = system });
-            CountPlay(c, uri, key, now);
+            if (count) CountPlay(c, uri, key, now);
             if (recent.Count > MaxRecent)
             {
                 foreach (var old in recent.Skip(MaxRecent)) Release(c, old.Uri, folders);

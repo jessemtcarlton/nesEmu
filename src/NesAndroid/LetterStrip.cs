@@ -16,6 +16,10 @@ public sealed class LetterStrip : View
     readonly Paint _text = new(PaintFlags.AntiAlias) { TextAlign = Paint.Align.Center };
     readonly Paint _mark = new(PaintFlags.AntiAlias);
     readonly float _d;
+    /// <summary>The letters as strings, made once (OnDraw draws them on every frame of a drag).</summary>
+    static readonly string[] Letters = [.. ShelfLetters.All.Select(c => c.ToString())];
+    /// <summary>Where the strip sits in the window (GetLocationInWindow, the bubble's place), reused on every jump.</summary>
+    readonly int[] _at = new int[2];
     int[] _starts = new int[ShelfLetters.All.Length];
     int _current = -1;
     bool _dragging;
@@ -62,7 +66,7 @@ public sealed class LetterStrip : View
                 _text.Color = UiUtil.Bg;
             }
             else _text.Color = has ? UiUtil.Fg : UiUtil.Col(Brand.Muted);
-            canvas.DrawText(ShelfLetters.All[i].ToString(), cx, cy - (_text.Descent() + _text.Ascent()) / 2, _text);
+            canvas.DrawText(Letters[i], cx, cy - (_text.Descent() + _text.Ascent()) / 2, _text);
         }
     }
 
@@ -133,8 +137,8 @@ public sealed class LetterStrip : View
             int size = (int)(64 * _d);
             _bubble = new PopupWindow(_bubbleView, size, size, false) { Touchable = false };
         }
-        _bubbleView!.Text = ShelfLetters.All[i].ToString();
-        int[] at = new int[2];
+        _bubbleView!.Text = Letters[i];
+        int[] at = _at;
         GetLocationInWindow(at);
         int s = (int)(64 * _d);
         int x = at[0] - s - (int)(12 * _d), y = at[1] + (int)(PaddingTop + Row * i + Row / 2) - s / 2;

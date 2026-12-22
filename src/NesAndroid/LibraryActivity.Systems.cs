@@ -30,14 +30,19 @@ public partial class LibraryActivity
         return _systemsView;
     }
 
-    /// <summary>The tiles for the games found so far.</summary>
-    List<SystemTile> SystemTiles()
+    /// <summary>The tiles for the games found so far (the system row's chips come from the same entries: LibrarySystems.Chips).</summary>
+    List<SystemTile> SystemTiles() => LibrarySystems.Tiles(SystemEntries());
+
+    /// <summary>Every library file found so far, as the system views count it: its system, and whether it is firmware.</summary>
+    List<SystemEntry> SystemEntries()
     {
-        var all = new List<ConsoleSystem>();
-        foreach (var f in _indexed.Values) foreach (var g in f.Games) all.Add(SystemOf(g));
-        foreach (var sc in _scans.Values) if (sc != null) foreach (var g in sc) if (!IsFirmware(g)) all.Add(SystemOf(g));
-        return LibrarySystems.Tiles(all);
+        var all = new List<SystemEntry>();
+        foreach (var f in _indexed.Values) foreach (var g in f.Games) all.Add(SystemEntryOf(g));
+        foreach (var sc in _scans.Values) if (sc != null) foreach (var g in sc) all.Add(SystemEntryOf(g));
+        return all;
     }
+
+    SystemEntry SystemEntryOf(LibEntry e) => new(SystemOf(e), IsFirmware(e));
 
     /// <summary>After the folders' games changed: the button's count, and the view opened for Close game once two systems are known.</summary>
     void UpdateSystemsButton()

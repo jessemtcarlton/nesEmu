@@ -43,6 +43,32 @@ static partial class FrontendTest
         Check("anaglyph: an ordinary picture (sky, grass, red) does not", !Anaglyph.Looks(normal, w, h));
         Check("anaglyph: a grey picture does not", !Anaglyph.Looks(flat, w, h));
 
+        // the false positives found on the library (Sqoon, Goal!, World Games): mostly blue, a few red sprites. Sampled every 4th
+        // pixel, so 80 x 80 gives exact shares: column 0 red (5%), column 4 black (5%), the rest blue (90%).
+        const int sw = 80;
+        uint[] Sq(Func<int, int, uint> f) { var p = new uint[sw * sw]; for (int y = 0; y < sw; y++) for (int x = 0; x < sw; x++) p[y * sw + x] = f(x, y); return p; }
+        var sqoon = Sq((x, y) => x == 0 ? red : x == 4 ? black : blue);
+        Check("anaglyph: a mostly blue picture with 5% red (Sqoon-like) does not look red / blue", !Anaglyph.Looks(sqoon, sw, sw));
+        var goal = Sq((x, y) => x < 16 ? black : x < 32 ? blue : x < 40 ? red : blue);
+        Check("anaglyph: 10% red over a blue field (blue 70%) does not look red / blue", !Anaglyph.Looks(goal, sw, sw));
+        var rr = Sq((x, y) => x < 20 ? red : x < 28 ? blue : black);
+        Check("anaglyph: Rad Racer's 3-D mode (red 25%, blue 10%) looks red / blue", Anaglyph.Looks(rr, sw, sw));
+        var pinball = Sq((x, y) => x < 32 ? red : x < 72 ? blue : black); // a red ground and a blue table: no dark ground (Pinball Quest)
+        Check("anaglyph: red 40%, blue 50% on a lit picture (Pinball Quest-like, 10% dark) does not look red / blue", !Anaglyph.Looks(pinball, sw, sw));
+        var thin = Sq((x, y) => x < 4 ? blue : black);
+        Check("anaglyph: a blue picture with no red does not", !Anaglyph.Looks(thin, sw, sw));
+
+        // the Auto list (NesCore.Display.AnaglyphGames): only a listed game's picture can be split by Auto
+        Check("anaglyph list: the US Rad Racer dump is a Detect game", AnaglyphGames.Find(0x8B9D3E9C) is { Mode: AnaglyphGameMode.Detect });
+        Check("anaglyph list: The 3-D Battles of WorldRunner is a Split game", AnaglyphGames.Find(0xE6A477B2) is { Mode: AnaglyphGameMode.Split });
+        Check("anaglyph list: any other CRC is not on it", AnaglyphGames.Find(0x00000000) == null && AnaglyphGames.Find(0x12345678) == null);
+        Check("anaglyph auto: a game off the list is never split, even when the picture looks red / blue",
+            !AnaglyphGames.AutoSplits(null, true) && !AnaglyphGames.AutoSplits(null, false));
+        Check("anaglyph auto: a Detect game follows its detector",
+            AnaglyphGames.AutoSplits(new AnaglyphGame("t", 1, AnaglyphGameMode.Detect), true)
+            && !AnaglyphGames.AutoSplits(new AnaglyphGame("t", 1, AnaglyphGameMode.Detect), false));
+        Check("anaglyph auto: a Split game is always split", AnaglyphGames.AutoSplits(new AnaglyphGame("t", 1, AnaglyphGameMode.Split), false));
+
         var d = new AnaglyphDetector();
         d.Feed(ana, w, h);
         Check("anaglyph detector: one frame does not switch it on", !d.Active);
@@ -76,32 +102,44 @@ static partial class FrontendTest
         var trace = ti >= 0 && ti + 1 < a.Length ? a[ti + 1].Split(',').Select(int.Parse).ToArray() : [-1, -1];
         if (outDir != null) Directory.CreateDirectory(outDir);
         var nes = new Nes();
-        nes.LoadCartridge(Cartridge.Load(nes, rom));
+        var cart = Cartridge.Load(nes, rom);
+        nes.LoadCartridge(cart);
+        var game = AnaglyphGames.Find(cart.Crc); // the Auto list: only these games' pictures are split by Auto
+        Console.WriteLine($"{Path.GetFileName(rom)}: crc {cart.Crc:X8}, Auto list: {(game == null ? "not listed" : game.Title + " (" + game.Mode + ")")}");
         var det = new AnaglyphDetector();
-        int looked = 0, active = 0;
+        int looked = 0, active = 0, split = 0;
         for (int f = 0; f < frames; f++)
         {
-            byte b = 0;
-            if (f < 1800 && f % 90 is >= 0 and < 6) b |= Controller.Start; // through the title and the menus
-            if (f >= 1200) b |= Controller.A;                              // accelerate / go
-            foreach (int s in selects) if (f >= s && f < s + 6) b |= Controller.Select;
-            nes.Pads[0].Buttons = b;
+            nes.Pads[0].Buttons = Inputs(f, selects);
             nes.RunFrame();
             var px = nes.Ppu.FrameBuffer;
             bool looks = Anaglyph.Looks(px, 256, 240);
             bool on = det.Feed(px, 256, 240);
+            bool auto = AnaglyphGames.AutoSplits(game, on);
             if (looks) looked++;
             if (on) active++;
+            if (auto) split++;
             bool traced = f + 1 >= trace[0] && f + 1 <= trace[1];
             if (traced && outDir != null) PngWriter.Save(Path.Combine(outDir, $"t{f + 1:D5}.png"), px, 256, 240);
             if (f % 60 == 59 || traced)
             {
                 var (rd, bl, ot, tot) = Anaglyph.Census(px, 256, 240);
-                Console.WriteLine($"frame {f + 1,5}: red {rd * 100.0 / tot,5:0.0}%  blue {bl * 100.0 / tot,5:0.0}%  other {ot * 100.0 / tot,5:0.0}%  looks {(looks ? "yes" : "no ")}  auto {(on ? "ON" : "off")}");
+                Console.WriteLine($"frame {f + 1,5}: red {rd * 100.0 / tot,5:0.0}%  blue {bl * 100.0 / tot,5:0.0}%  other {ot * 100.0 / tot,5:0.0}%  looks {(looks ? "yes" : "no ")}  detector {(on ? "ON" : "off")}  auto {(auto ? "SPLIT" : "off")}");
             }
             if (outDir != null && f % 600 == 599) PngWriter.Save(Path.Combine(outDir, $"f{f + 1:D5}.png"), px, 256, 240);
         }
-        Console.WriteLine($"anaglyphprobe: {frames} frames, looks red / blue in {looked}, Auto on for {active}");
+        Console.WriteLine($"anaglyphprobe: {frames} frames, looks red / blue in {looked}, detector on for {active}, Auto splits {split}");
         return 0;
+    }
+
+    /// <summary>The pad's buttons for a frame of the probe and the sweep: Start presses through the title and menus (until frame
+    /// 1800), A held from frame 1200 (accelerate / go), Select held for 6 frames from each <paramref name="selects"/> frame.</summary>
+    static byte Inputs(int f, IReadOnlySet<int> selects)
+    {
+        byte b = 0;
+        if (f < 1800 && f % 90 is >= 0 and < 6) b |= Controller.Start;
+        if (f >= 1200) b |= Controller.A;
+        foreach (int s in selects) if (f >= s && f < s + 6) b |= Controller.Select;
+        return b;
     }
 }

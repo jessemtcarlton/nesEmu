@@ -79,8 +79,9 @@ public partial class MainActivity
                 Store.Edit()!.PutInt(PrefAnaglyph, (int)_host.AnaglyphSetting)!.Apply();
             });
             Caption(() => "Some games draw their own 3-D mode for red / blue paper glasses (the US Rad Racer: press Select while racing). "
-                + "Split gives each eye its colour's picture in the Cardboard view, in grey; Auto does it only while the picture looks red / "
-                + "blue. Auto misses The 3-D Battles of WorldRunner's 3-D mode: choose Split for it." + (_host.AnaglyphShown ? " Splitting now." : ""));
+                + "Split gives each eye its colour's picture in the Cardboard view, in grey, in any game. Auto does it only for the games "
+                + "it knows: the US Rad Racer while its 3-D mode is on, The 3-D Battles of WorldRunner always. Any other game is not split by Auto."
+                + (_host.AnaglyphShown ? " Splitting now." : ""));
         }
     }
 
@@ -134,7 +135,7 @@ public partial class MainActivity
 
     /// <summary>Whether the running game shows in 3-D in the Cardboard view now.</summary>
     bool Game3d => _host.IsLoaded && (_host.RunningSystem == NesCore.Systems.ConsoleSystem.VirtualBoy || _host.GlassesActive
-        || _host.AnaglyphSeen && _host.AnaglyphSetting != AnaglyphMode.Off);
+        || _host.AnaglyphSeen || _host.AnaglyphSetting == AnaglyphMode.Auto && _host.AnaglyphShown); // Auto on a listed Split game: always
 
     /// <summary>Shows or hides the 3-D button (UpdateInfo's tick and the game's start).</summary>
     void UpdateVrButton()
@@ -158,10 +159,11 @@ public partial class MainActivity
     {
         if (_hint3dShown || !Game3d || _cardboard) return;
         _hint3dShown = true;
-        // short: Android shows two lines of a toast at most
+        // short: Android shows two lines of a toast at most. The 3-D button is touch only, so the words name the menu too (a TV
+        // or a controller has no button to tap).
         string what = _host.RunningSystem == NesCore.Systems.ConsoleSystem.VirtualBoy ? "3-D game"
             : _host.GlassesActive ? "3-D glasses mode" : "Red / blue 3-D";
-        Toast.MakeText(this, what + ": tap 3-D at the top to see it in a Cardboard viewer", ToastLength.Long)!.Show();
+        Toast.MakeText(this, what + ": tap 3-D at the top, or open Menu > Cardboard & 3-D", ToastLength.Long)!.Show();
     }
 
     // ------------------------------------------------------------------ the menu audit (tools/NesTest menuaudit)

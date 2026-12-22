@@ -91,6 +91,19 @@ public sealed class PlayStats
             foreach (var old in _games.OrderBy(p => p.Value.Last).Take(_games.Count - Max).Select(p => p.Key).ToList()) _games.Remove(old);
     }
 
+    /// <summary>Counts a play of a game the library knows by its uri and, when it has one, its CRC key (a game opened another way
+    /// still counts on its index entry). The uri and the key are one game: counted once under each, never twice under one.</summary>
+    public void Played(string uri, string? key, long unixMs)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(uri);
+        Played(uri, unixMs);
+        if (key != null && key != uri) Played(key, unixMs);
+    }
+
+    /// <summary>The key a patched game's plays count under: its base ROM and its patch, apart from the unpatched ROM (a patched
+    /// game is another game for the library's orders).</summary>
+    public static string PatchKey(string romUri, string patchUri) => "patch:" + romUri + "|" + patchUri;
+
     public string Serialize()
     {
         var sb = new StringBuilder();
@@ -117,14 +130,16 @@ public sealed class PlayStats
     }
 
     /// <summary>Orders items for a shelf: <see cref="ShelfSort.Name"/> leaves them as they are (already in title order);
-    /// Recent and MostPlayed put played games first, the rest after in their original order (a stable sort).</summary>
-    public List<T> Order<T>(IEnumerable<T> items, ShelfSort sort, Func<T, string?> key)
+    /// Recent and MostPlayed put played games first, the rest after in their original order (a stable sort).
+    /// <paramref name="lastBefore"/> gives an item's last play from the front end's own history (its recent list) for an item
+    /// the stats do not know yet, so a game played before the stats existed still sorts as played.</summary>
+    public List<T> Order<T>(IEnumerable<T> items, ShelfSort sort, Func<T, string?> key, Func<T, long>? lastBefore = null)
     {
         ArgumentNullException.ThrowIfNull(items);
         ArgumentNullException.ThrowIfNull(key);
         var list = items.ToList();
         if (sort == ShelfSort.Name) return list;
-        var ranked = list.Select((item, i) => (item, i, plays: Plays(key(item)), last: Last(key(item)))).ToList();
+        var ranked = list.Select((item, i) => (item, i, plays: Plays(key(item)), last: LastOrFallback(item, key, lastBefore))).ToList();
         ranked.Sort((a, b) =>
         {
             int c = sort == ShelfSort.MostPlayed ? b.plays.CompareTo(a.plays) : 0;
@@ -132,5 +147,12 @@ public sealed class PlayStats
             return c != 0 ? c : a.i.CompareTo(b.i);
         });
         return ranked.Select(r => r.item).ToList();
+    }
+
+    /// <summary>The item's last play: the stats' when they know it, else the front end's own (0 = never).</summary>
+    long LastOrFallback<T>(T item, Func<T, string?> key, Func<T, long>? lastBefore)
+    {
+        long last = Last(key(item));
+        return last == 0 && lastBefore != null ? lastBefore(item) : last;
     }
 }

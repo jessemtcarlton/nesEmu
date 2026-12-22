@@ -823,7 +823,7 @@ public partial class MainActivity : Activity
         var s = Store.GetString(PrefUri, null);
         if (string.IsNullOrEmpty(s)) return;
         var p = Store.GetString(PrefPatch, null); // the last game was a patched one: reopen it patched
-        try { LoadRomFromUri(Android.Net.Uri.Parse(s)!, quiet: true, patchUri: string.IsNullOrEmpty(p) ? null : Android.Net.Uri.Parse(p)); } catch { }
+        try { LoadRomFromUri(Android.Net.Uri.Parse(s)!, quiet: true, patchUri: string.IsNullOrEmpty(p) ? null : Android.Net.Uri.Parse(p), resume: true); } catch { }
     }
 
     string DisplayName(Android.Net.Uri uri) => PatchStore.DisplayName(this, uri, "rom.nes");
@@ -839,9 +839,10 @@ public partial class MainActivity : Activity
     /// <summary>
     /// Loads a ROM, unpatched or with <paramref name="patchUri"/> (a patched game: its own identity, saves and library entry, remembered
     /// on success). Opening a ROM never applies a patch by itself. A patch that does not fit (or cannot be read) is reported and the
-    /// running game keeps running unchanged. Remembers the game for the next start.
+    /// running game keeps running unchanged. Remembers the game for the next start. <paramref name="resume"/>: the game the last
+    /// start resumed (not a play: the "Most played" count is left as it is).
     /// </summary>
-    bool LoadRomFromUri(Android.Net.Uri uri, bool quiet = false, Android.Net.Uri? patchUri = null)
+    bool LoadRomFromUri(Android.Net.Uri uri, bool quiet = false, Android.Net.Uri? patchUri = null, bool resume = false)
     {
         try
         {
@@ -883,10 +884,14 @@ public partial class MainActivity : Activity
             }
             string key = NesCore.Library.RomIndex.KeyForRom(disc ? _host.GameImage ?? bytes : bytes); // a disc: by its identity
             _romUri = uri; _patchUri = patchUri; _romKey = key;
-            if (patchUri != null) PatchStore.Touch(this, uri.ToString()!, patchUri.ToString()!, name, patchName!, key);
+            if (patchUri != null)
+            {
+                PatchStore.Touch(this, uri.ToString()!, patchUri.ToString()!, name, patchName!, key);
+                if (!resume) LibraryStore.CountPatchedPlay(this, uri.ToString()!, patchUri.ToString()!);
+            }
             else
             {
-                LibraryStore.Touch(this, uri.ToString()!, name, key, _host.RunningSystem);
+                LibraryStore.Touch(this, uri.ToString()!, name, key, _host.RunningSystem, count: !resume);
                 PatchStore.AdoptRom(this, uri.ToString()!, name, key);
             }
             var ed = Store.Edit()!.PutString(PrefUri, uri.ToString())!;

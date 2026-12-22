@@ -163,6 +163,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "libtest" => LibraryTest.Run(args),
     "frontendtest" => FrontendTest.Run(args),
     "anaglyphprobe" => FrontendTest.AnaglyphProbe(args),
+    "anaglyphsweep" => FrontendTest.AnaglyphSweep(args),
     "menuaudit" => MenuScopeTest.Audit(args),
     "nsftest" => NsfTest.Run(args),
     "nsfprobe" => NsfTest.Probe(args),

@@ -73,27 +73,49 @@ public sealed unsafe partial class EmulatorHost
 
     // ------------------------------------------------------------------ red / blue 3-D pictures (NesCore.Display.Anaglyph)
 
-    /// <summary>Whether a game's own red / blue 3-D picture is split between the eyes in the Cardboard view (Auto: while the
-    /// picture looks like one).</summary>
+    /// <summary>Whether a game's own red / blue 3-D picture is split between the eyes in the Cardboard view. Auto acts only on
+    /// the games on <see cref="AnaglyphGames"/> (their picture decides, or they are always split); Split and On are the
+    /// player's choice for any game.</summary>
     public volatile AnaglyphMode AnaglyphSetting = AnaglyphMode.Auto;
     readonly AnaglyphDetector _anaglyph = new();
     uint[] _anaLeft = [], _anaRight = [];
+    /// <summary>The running game's entry on the Auto list (null: not on it, so Auto does nothing). Set under EmuLock on load.</summary>
+    volatile AnaglyphGame? _anaglyphGame;
+    /// <summary>The detector starts over on the next picture (set on load under EmuLock; FeedAnaglyph clears it on the emulation
+    /// thread), so the last game's picture does not show as the new game's 3-D.</summary>
+    volatile bool _anaglyphReset = true;
 
-    /// <summary>The running game's picture looks red / blue now (the detector's answer, whatever the setting; not for a core
-    /// that has its own two eyes).</summary>
-    public bool AnaglyphSeen => _anaglyph.Active && !StereoCoreActive;
+    /// <summary>The running game's Auto entry (its title and mode), or null when it is not on the list.</summary>
+    public AnaglyphGame? AnaglyphListed => _anaglyphGame;
 
-    /// <summary>The Cardboard view splits the picture between the eyes now.</summary>
-    public bool AnaglyphShown => !StereoCoreActive && _core.IsLoaded && RunningSystem != ConsoleSystem.VirtualBoy
-        && (AnaglyphSetting == AnaglyphMode.On || AnaglyphSetting == AnaglyphMode.Auto && _anaglyph.Active);
+    /// <summary>The detector runs for this game now: On, or Auto on a listed game that is detected (a Split listing needs none).</summary>
+    bool AnaglyphDetecting => _core.IsLoaded && !StereoCoreActive
+        && (AnaglyphSetting == AnaglyphMode.On || AnaglyphSetting == AnaglyphMode.Auto && _anaglyphGame is { Mode: AnaglyphGameMode.Detect });
+
+    /// <summary>The running game's picture looks red / blue now (the detector's answer, for a game the setting may detect; not
+    /// for a core that has its own two eyes).</summary>
+    public bool AnaglyphSeen => AnaglyphDetecting && !_anaglyphReset && _anaglyph.Active;
+
+    /// <summary>The Cardboard view splits the picture between the eyes now: On for any game, Auto for a listed game only.</summary>
+    public bool AnaglyphShown => !StereoCoreActive && _core.IsLoaded && RunningSystem != ConsoleSystem.VirtualBoy && !_anaglyphReset
+        && (AnaglyphSetting == AnaglyphMode.On || AnaglyphSetting == AnaglyphMode.Auto && AnaglyphGames.AutoSplits(_anaglyphGame, _anaglyph.Active));
 
     bool StereoCoreActive => _core is IStereoCore { StereoActive: true };
+
+    /// <summary>Under EmuLock, after a game is loaded (any core): its Auto entry (none for a disc or NSF, or another system's
+    /// game) and the detector starts over.</summary>
+    void AnaglyphLoaded(Cartridge? cart)
+    {
+        _anaglyphGame = cart is { IsFds: false, IsNsf: false } ? AnaglyphGames.Find(cart.Crc) : null;
+        _anaglyphReset = true;
+    }
 
     /// <summary>After each picture (ConvertFrame, emulation thread): counts every 4th pixel of the shown part (the picture
     /// buffer is R,G,B,A in memory) for the detector.</summary>
     void FeedAnaglyph()
     {
-        if (AnaglyphSetting == AnaglyphMode.Off || StereoCoreActive || !_core.IsLoaded) { if (_anaglyph.Active) _anaglyph.Reset(); return; }
+        if (_anaglyphReset) { _anaglyphReset = false; _anaglyph.Reset(); }
+        if (!AnaglyphDetecting) { if (_anaglyph.Active) _anaglyph.Reset(); return; }
         var d = Display;
         int cw = Math.Max(1, d.CroppedWidth), ch = Math.Max(1, d.CroppedHeight), x0 = d.CropLeft, y0 = d.CropTop;
         if (x0 + cw > W || y0 + ch > H) return;

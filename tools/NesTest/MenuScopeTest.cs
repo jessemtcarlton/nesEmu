@@ -9,7 +9,7 @@ using NesCore.Systems;
 /// really showed: the lines the app logs (tag BeamRacerMenu) when started with the extra menu_dump (docs/site/manual/android.md,
 /// "Checking the menu"), one per row: system, section, text.
 /// </summary>
-static class MenuScopeTest
+static partial class MenuScopeTest
 {
     /// <summary>Words that name a system (or family), with the systems a text containing them belongs to. Longer names first:
     /// a match is blanked before the shorter ones are looked for ("Super NES" is not "NES", "Game Boy Advance" not "Game Boy").</summary>
@@ -111,6 +111,8 @@ static class MenuScopeTest
             foreach (var name in used.Keys) Check($"Section(MenuScope.{name}) is a declared section", declared.TryGetValue(name, out var it) && it.IsSection);
             Check("MenuScope.Sections lists every section", declared.Values.Where(i => i.IsSection).All(MenuScope.Sections.Contains));
             Check("MenuScope.Rows lists every row", declared.Values.Where(i => !i.IsSection).All(MenuScope.Rows.Contains));
+            // the menu builders' literals that name a system sit under that system's block (MenuScopeTest.Literals.cs)
+            CheckLiterals(dir, (what, ok) => Check(what, ok));
         }
         Console.WriteLine(fail == 0 ? "menu scope: all passed" : $"menu scope: {fail} FAILED");
         return fail;

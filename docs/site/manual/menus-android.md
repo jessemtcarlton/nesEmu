@@ -103,7 +103,8 @@ For every system, right after Display:
   eyes: it shows in 3-D" or "This game shows on a big flat screen."
 - **3-D glasses games** (NES and Master System only: Off, Anaglyph, Left eye, Side by side, Cross-eye): how Famicom 3D System
   and Master System 3-D glasses games show while they drive the glasses.
-- **Red / blue 3-D pictures in Cardboard** (every system but the Virtual Boy: Off, Auto, Split; Auto by default): for games
+- **Red / blue 3-D pictures in Cardboard** (every system but the Virtual Boy: Off, Auto, Split; Auto by default, and it acts only on
+  the games on the list in [VR and Cardboard](vr.md)): for games
   that draw their own red / blue 3-D mode, such as the US Rad Racer.
 
 See [VR and Cardboard](vr.md).
