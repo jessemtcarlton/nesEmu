@@ -4,7 +4,7 @@ using NesCore.Systems;
 
 namespace NesEmu;
 
-/// <summary>The Sega CD / Mega-CD: opening a disc (a .cue with its tracks, an .iso; the other discs of a multi-disc game come
+/// <summary>The Sega CD / Mega-CD: opening a disc (a .cue with its tracks, an .iso, a .chd; the other discs of a multi-disc game come
 /// with it as media), the BIOS and RAM cartridge settings. The disc runs on the Mega Drive core (<see cref="Md.LoadDiscs"/>).</summary>
 public sealed partial class EmulatorHost
 {

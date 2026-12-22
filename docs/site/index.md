@@ -25,9 +25,9 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 1 in progress, 2 queued |
 | Core and CPU projects | 18 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 219,042 in 1,136 files |
-| Test commands | 129 `NesTest` commands (`tools/NesTest/Program.cs`) |
-| Games checked by sweeps | 8,253 titles in 23 sets, 7,499 ok (90.9%) |
+| Source lines (non-blank C# and assembly) | 221,370 in 1,149 files |
+| Test commands | 131 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Games checked by sweeps | 8,267 titles in 24 sets, 7,500 ok (90.7%) |
 
 ## Platforms
 
@@ -40,7 +40,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 263 of 300 ok, 25 flagged (sample 300 titles spread evenly over the set), 2026-12-19<br>Satellaview (branch nintendo-odd, not merged): 177 of 212 ok, 5 flagged, 2026-12-20 | Built-in; none needed | 5,827 | 13 | [core](cores/snes.md), [compat](compat/snes.md) |
 | [Game Boy Advance](#game-boy-advance) | done | not yet swept | Built-in; original optional | 4,747 | 11 | [core](cores/gba.md), [compat](compat/gba.md) |
 | [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000 (No-Intro): 73 of 73 ok, 2026-12-20<br>Master System / Mark III (No-Intro): 347 of 348 ok, 2026-12-20<br>Game Gear (No-Intro): 353 of 354 ok, 2026-12-20 | None needed | 3,032 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
-| [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis (No-Intro): 923 of 932 ok, 6 flagged, 2026-12-20<br>32X (No-Intro): 34 of 34 ok, 2026-12-20 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 10,556 | 11 | [core](cores/md.md), [compat](compat/md.md) |
+| [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis (No-Intro): 923 of 932 ok, 6 flagged, 2026-12-20<br>32X (No-Intro): 34 of 34 ok, 2026-12-20<br>Sega CD / Mega-CD (14 CHD discs, built-in BIOS): 1 of 14 ok, 13 flagged, 2026-12-22 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 11,895 | 12 | [core](cores/md.md), [compat](compat/md.md) |
 | [Virtual Boy](#virtual-boy) | done | Virtual Boy (branch nintendo-odd, not merged): 22 of 22 ok, 2026-12-20 | - | - | 0 | [compat](compat/vb.md) |
 | [Pokémon Mini](#pokémon-mini) | done | not yet swept | - | - | 0 | [compat](compat/pokemini.md) |
 | [Game & Watch](#game--watch) | partial | not yet swept | - | - | 0 | [compat](compat/gameandwatch.md) |
@@ -49,7 +49,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Commodore VIC-20](#commodore-vic-20) | partial | Commodore VIC-20: 190 of 292 ok, 84 flagged, 2026-12-21 | Built-in, original optional | 9,725 | 8 | [core](cores/vic20.md), [compat](compat/vic20.md) |
 | [MSX / MSX2](#msx--msx2) | partial | MSX: 436 of 545 ok, 109 flagged, 2026-12-22<br>MSX2: 121 of 149 ok, 28 flagged, 2026-12-22 | Built-in, original optional | 8,597 | 4 | [core](cores/msx.md), [compat](compat/msx.md) |
 | [Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx](#atari-2600--5200--7800--8-bit-computers--lynx) | in progress | Atari 2600: 470 of 482 ok, 8 flagged, 2026-12-21<br>Atari 5200: 67 of 71 ok, 3 flagged, 2026-12-22<br>Atari 7800: 55 of 59 ok, 3 flagged, 2026-12-21<br>Atari Lynx: 73 of 74 ok, 1 flagged, 2026-12-21 | None for the 2600; built-in firmware for the 5200, 7800 and the Lynx, originals optional | 6,623 | 12 | [core](cores/atari8.md), [compat](compat/atari8.md) |
-| [FM Towns](#fm-towns) | partial | not yet swept | Original only (for now) | 7,322 | 6 | [core](cores/fmtowns.md), [compat](compat/fmtowns.md) |
+| [FM Towns](#fm-towns) | partial | not yet swept | Original only (for now) | 7,322 | 5 | [core](cores/fmtowns.md), [compat](compat/fmtowns.md) |
 | [Atari Jaguar](#atari-jaguar) | queued | - | - | - | 0 | - |
 | [Atari ST](#atari-st) | queued | - | - | - | 0 | - |
 
@@ -172,11 +172,11 @@ Sega. Status: **done**. 68000 stepped an instruction at a time against master-cl
 | Virtua Racing (SVP chip) | not supported | refused with a message |
 | Codemasters J-Cart, other mappers, mouse, multitap, light guns | not supported |  |
 | Master System mode (VDP mode 4) | not supported |  |
-| Sega CD / Mega-CD (mode 2: discs as .cue / .iso) | done | tested only with BeamRacer's own test disc; no commercial disc tested |
+| Sega CD / Mega-CD (mode 2: discs as .cue / .iso / .chd) | in progress | BeamRacer's test disc passes; no commercial disc reaches its game yet (see the known issues and the segacd compat set) |
 | Sega CD RAM cartridge (8-512 KB) | done |  |
 | Sega CD mode 1 (cartridge using the CD hardware) | not supported |  |
 | Sega CD + 32X (CD 32X games) | not supported |  |
-| CHD disc images | not supported | the only full specification is MAME's source code |
+| CHD disc images (v5; cdlz, cdzl, cdfl, zlib, lzma) | done | clean-room reader learned from chdman's output (docs/cleanroom/CHD.md); parent CHDs and zstd are refused with a message |
 
 Firmware: The Mega Drive reports version 0 (no TMSS), so no licence screen and no BIOS. The 32X runs BeamRacer's own three boot ROMs (src/MdCore/MarsBoot/*.s), with no security check. The Sega CD runs BeamRacer's high-level BIOS (src/MdCore/MegaCd.Hle.cs): its own boot screen, the IP / SP boot of the disc, the sub CPU's BIOS calls (CD drive, CD-DA, decoder, subcode, backup RAM in its own layout); no CD player or backup RAM manager. 32X: Sega's 32X_G/M/S_BIOS.BIN optional (Auto / Built-in / Original / From library, the three only as a complete set); their identity travels with states and netplay. Sega CD: bios_CD_U/E/J.bin (one per region) optional, likewise; from the library the disc's region is picked first.
 
@@ -313,7 +313,7 @@ Fujitsu. Status: **partial** (branch `fmtowns`). An 80386 + 387 interpreter (src
 | 80386 CPU: real, protected, paging, virtual-8086; 387 FPU | done | interpreter, Intel's per-instruction clocks; no decoded-instruction cache or JIT yet |
 | FM Towns (Model 1 / 2 class) with the original ROMs | partial | boot ROM logo, floppy boot (MS-DOS 6.2 runs commands) |
 | Floppy images .d88 / .d77 / .hdm / .xdf, writes to overlay files | done |  |
-| CD-ROM (.cue / .ccd / .iso through the shared CD layer) and CD-DA | in progress | the drive's protocol is unpublished; the commands the firmware was seen to accept work, games stop after their first reads. .chd comes with the shared layer's CHD reader |
+| CD-ROM (.cue / .ccd / .iso / .chd through the shared CD layer) and CD-DA | in progress | the drive's protocol is unpublished; the commands the firmware was seen to accept work, games stop after their first reads. A .chd opens at load like an .iso (not in the media bay); booting one with the original ROMs is (unverified): no FM Towns ROMs were at hand when the CHD reader came |
 | JIS keyboard, two Towns pads, mouse | partial | keyboard main block verified against MS-DOS; other keys unverified |
 | BeamRacer boot ROM (no original firmware) | queued | what it must provide: docs/cleanroom/FMTOWNS.md |
 | SCSI hard disk, RS-232C, printer, IC card; Marty / Car Marty / Towns II and 486 models | queued |  |
@@ -368,8 +368,9 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Mega Drive / Genesis / 32X / Sega CD | SH-2: SH-4 single-step data and hand-written cases | `NesTest sh2test` | no totals recorded | tools/NesTest/Sh2Test.cs |
 | Mega Drive / Genesis / 32X / Sega CD | YM2612 alone: pitch, scale, DAC, timers, busy, release, state | `NesTest ym2612test` | no totals recorded | tools/NesTest/Ym2612Test.cs |
 | Mega Drive / Genesis / 32X / Sega CD | Sega CD test disc: boot, CDC reads and DMA, graphics ASIC, PCM, backup RAM, CD-DA, Word RAM, states, disc swap | `NesTest segacdtest` | 37 / 37 checks; 0.7-1.1 ms a frame running, state 1004 KB raw | tools/NesTest/SegaCdTest.cs, tools/NesTest/SegaCdTestDisc.cs |
-| Mega Drive / Genesis / 32X / Sega CD | CD images: cue / bin / iso, gaps, subchannel Q, identity | `NesTest mediatest` | all passed (69 checks, of which the CD layer's are in MediaTest.Cd.cs) | tools/NesTest/MediaTest.Cd.cs |
-| Mega Drive / Genesis / 32X / Sega CD | Regression baselines | `NesTest baseline check tools/NesTest/baselines/md-set.json (32x-set.json)` | 933 + 34 entries | tools/NesTest/baselines |
+| Mega Drive / Genesis / 32X / Sega CD | CD images: cue / bin / iso / chd, gaps, subchannel Q, identity | `NesTest mediatest` | all passed (the CD layer's checks in MediaTest.Cd.cs, the CHD reader's in MediaTest.Chd.cs) | tools/NesTest/MediaTest.Cd.cs, tools/NesTest/MediaTest.Chd.cs |
+| Mega Drive / Genesis / 32X / Sega CD | CHD files: every hunk's CRC-16, the data and overall SHA-1 | `NesTest chdverify <dir>` | 18 / 18 discs of the user's collection (14 Sega CD, 4 FM Towns), 35 MB/s | docs/cleanroom/CHD.md |
+| Mega Drive / Genesis / 32X / Sega CD | Regression baselines | `NesTest baseline check tools/NesTest/baselines/md-set.json (32x-set.json, segacd-set.json)` | 933 + 34 + 11 entries | tools/NesTest/baselines |
 | PC Engine / TurboGrafx-16 | SingleStepTests 65x02 (65C02 opcodes the HuC6280 shares) | `NesTest pcetest --part cpu` | 418,000 / 418,000 | NesTest pcetest run on branch pcengine |
 | PC Engine / TurboGrafx-16 | HuC6280 instructions, cartridge layouts, pads, states, test card | `NesTest pcetest --part ops / --part units` | 0 failed | tools/NesTest/PceTest.cs |
 | PC Engine / TurboGrafx-16 | Core checks: state round trip, determinism, rewind, run-ahead, 5-player netplay and movies, damaged states | `NesTest coretest` | all passed | tools/NesTest/CoreTest.Pce.cs |
@@ -416,11 +417,11 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/GbaCore` | 21 | 4,747 |
 | `src/GwCore` | 12 | 1,225 |
 | `src/M68kCore` | 7 | 1,679 |
-| `src/MdCore` | 33 | 6,941 |
+| `src/MdCore` | 33 | 6,970 |
 | `src/Mos6502Core` | 6 | 763 |
 | `src/MsxCore` | 30 | 5,565 |
 | `src/NesAndroid` | 107 | 19,239 |
-| `src/NesCore` | 282 | 51,090 |
+| `src/NesCore` | 290 | 52,400 |
 | `src/NesEmu` | 165 | 29,276 |
 | `src/PceCore` | 16 | 2,463 |
 | `src/PmCore` | 23 | 2,502 |
@@ -431,8 +432,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/X86Core` | 13 | 3,901 |
 | `src/Z80Core` | 5 | 823 |
 | `samples/SamplePlatform` | 5 | 584 |
-| `tools/NesTest` | 172 | 53,253 |
-| total | 1,136 | 219,042 |
+| `tools/NesTest` | 177 | 54,242 |
+| total | 1,149 | 221,370 |
 
 ## Compatibility statuses
 

@@ -22,6 +22,8 @@ public sealed partial class MegaCd
         SubSetJmp = 0x1050, SubRts = 0x1054, SubRte = 0x1056;
     const int StatusTable = 0x5E80, UserMode = 0x5EA6;
     const int SpBase = 0x6000;
+    /// <summary>Where the IP starts on the disc (after the 200h-byte system header).</summary>
+    const int IpStart = 0x200;
 
     // the main CPU's ROM layout
     const int MainBoot = 0x200, MainRte = 0x300, MainVint = 0x310;
@@ -161,6 +163,9 @@ public sealed partial class MegaCd
         uint entry = BootDisc(disc!);
         cpu.A[0] = entry;
         cpu.A[7] = MainJumpTable;
+        // the IP runs with interrupts enabled: games install their vertical interrupt handler (FFFD08h) and wait for it without
+        // lowering the mask themselves (docs/cleanroom/SEGACD.md, "The IP")
+        cpu.SetSR(0x2000);
         cpu.Cycles += 20000;
         _hlePhase = 2;
         return LineAResult.Done;
@@ -203,11 +208,15 @@ public sealed partial class MegaCd
     {
         Span<byte> head = stackalloc byte[0x200];
         ReadDiscBytes(disc, 0, head);
-        uint ipOff = Be32(head, 0x30), ipSize = Math.Min(Be32(head, 0x34), 0x8000u);
+        // The IP occupies the disc from 200h (the security block, then the IP's own code) to the end of the area the header names
+        // (typically offset 800h, size 800h): games' code at FF0584h refers to addresses past FF0600h that hold disc bytes from
+        // 800h on, so the whole run from 200h is loaded at FF0000h (docs/cleanroom/SEGACD.md, "The IP").
+        long ipEnd = Math.Max((long)Be32(head, 0x30) + Be32(head, 0x34), IpStart);
+        int ipSize = (int)Math.Min(ipEnd - IpStart, 0x8000);
         uint spOff = Be32(head, 0x40), spSize = Math.Min(Be32(head, 0x44), (uint)(_prg.Length - SpBase));
         var ram = _md.WorkRam;
         Array.Clear(ram, 0, 0x8000);
-        ReadDiscBytes(disc, ipOff, ram.AsSpan(0, (int)ipSize));
+        ReadDiscBytes(disc, IpStart, ram.AsSpan(0, ipSize));
         ReadDiscBytes(disc, spOff, _prg.AsSpan(SpBase, (int)spSize));
         // Word RAM to the main CPU in 2M mode, the drive paused at the start
         _mode1M = false; _ret = true; _dmna = false;
@@ -218,7 +227,7 @@ public sealed partial class MegaCd
         Sub.Reset();
         // the security block the IP starts with: its size by the console's region (the disc's own block for that region)
         uint security = _md.Japanese ? 0x156u : _md.Pal ? 0x56Eu : 0x584u;
-        return ipSize > security ? 0xFF0000 + security : 0xFF0000;
+        return ipSize > (int)security ? 0xFF0000 + security : 0xFF0000;
     }
 
     void InstallMainJumpTable()
@@ -390,6 +399,7 @@ public sealed partial class MegaCd
     {
         if (pc >= SpBase || op < 0xA100 || op > 0xA11F || !_bios.Hle) return LineAResult.Exception;
         var cpu = Sub;
+        IoTrace?.Invoke(op, (ushort)D(0), false);
         switch (op)
         {
             case 0xA100: // init
