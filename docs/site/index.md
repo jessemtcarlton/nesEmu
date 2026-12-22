@@ -12,6 +12,7 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 | [Tool tutorials](tools/index.md) | RAM search, cheat codes and the cheat finder, TAS editor, debugger, achievements, netplay, library, patches, writing a plugin |
 | [Lua manual](lua/index.md) | Scripting: getting started, the editor and canvas, the full API reference, tested example scripts |
 | [How we build cores](how-we-build-cores.md) | Clean room, CPU validation, timing and scheduling, buses, registers, save states, determinism, testing, performance |
+| [Feasibility of heavier systems](feasibility.md) | Which later consoles (PS1 to PS2, the CD systems) fit the 60 fps target: measured CPU kernels, IL recompilers, scheduler, render and MPEG-1 costs, desktop and Android |
 | [Errata in the public documentation](errata.md) | Where games show a widely used hardware document is wrong or incomplete: evidence and proposed corrections |
 | [What the app does](app.md) | Everything around the cores: rewind, run-ahead, netplay, movies, cheats, achievements, Lua, recording, frames, filters, library, BIOS, pacing, Android |
 | [Plugin SDK guide](sdk.md) | Adding a platform as a DLL ([the contract](../PLUGINS.md)) |
@@ -25,7 +26,7 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 1 in progress, 2 queued |
 | Core and CPU projects | 18 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 219,035 in 1,136 files |
+| Source lines (non-blank C# and assembly) | 224,579 in 1,170 files |
 | Test commands | 129 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 8,253 titles in 23 sets, 7,499 ok (90.9%) |
 
@@ -421,7 +422,7 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/MsxCore` | 30 | 5,565 |
 | `src/NesAndroid` | 107 | 19,239 |
 | `src/NesCore` | 282 | 51,090 |
-| `src/NesEmu` | 165 | 29,269 |
+| `src/NesEmu` | 165 | 29,276 |
 | `src/PceCore` | 16 | 2,463 |
 | `src/PmCore` | 23 | 2,502 |
 | `src/Sh2Core` | 5 | 1,246 |
@@ -431,8 +432,11 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/X86Core` | 13 | 3,901 |
 | `src/Z80Core` | 5 | 823 |
 | `samples/SamplePlatform` | 5 | 584 |
-| `tools/NesTest` | 172 | 53,253 |
-| total | 1,136 | 219,035 |
+| `tools/Feasibility` | 3 | 470 |
+| `tools/FeasibilityAndroid` | 1 | 61 |
+| `tools/FeasibilityKernels` | 30 | 5,005 |
+| `tools/NesTest` | 172 | 53,254 |
+| total | 1,170 | 224,579 |
 
 ## Compatibility statuses
 
