@@ -72,6 +72,13 @@ is lined up at the best offset within ±10 frames, since emulators disagree by a
 starts. The picture is also lined up at the best shift within ±12 pixels of the 160x120 luma (a shift is kept only when it
 raises the SSIM by more than 0.02), because cores show different parts of the overscan and border.
 
+`NesTest scdref <cue> <bios dir> <out>` (Sega CD only) runs one disc under the user's original BIOS on Genesis Plus GX and on
+BeamRacer with the same Start presses and writes, at chosen frames, the main CPU's work RAM, the sub CPU's program RAM (the
+reference core's memory map declares it: a descriptor of 80000h bytes) and the picture of each side, then lists where the two
+differ in the BIOS's data area. That is how the drive protocol Sega's BIOS waits for was found (docs/cleanroom/SEGACD.md, "The
+CDD under Sega's BIOS"): the BIOS keeps the command and status nibbles it exchanges in its program RAM. Only the bytes the
+API hands back are read, once a frame; never the reference core's source, never BIOS code.
+
 ## Settings that make the two sides comparable
 
 Each reference core is set (core options in `LrCompare.Systems`) to show what BeamRacer shows, where it has an option for it:

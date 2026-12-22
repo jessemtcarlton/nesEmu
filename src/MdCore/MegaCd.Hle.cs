@@ -137,7 +137,7 @@ public sealed partial class MegaCd
         {
             _stalled = true;
             _rereadSector = true;
-            _wa = (ushort)((_wa - CdImage.RawSectorSize) & (CdcBufferSize - 1));
+            _wa = (ushort)(_wa - CdImage.RawSectorSize);
             DrivePause();
             return;
         }

@@ -2,8 +2,8 @@ using NesCore.Media;
 
 namespace MdCore;
 
-// The CD-ROM decoder (an LC8951 as the Mega-CD Hardware Manual describes it): the drive's sectors go into a 16 KB buffer (the
-// whole 2352 bytes at the write address WA, the pointer PT left at the sector's header, WA moved on by 2352), the decoder
+// The CD-ROM decoder (an LC8951 as the Mega-CD Hardware Manual describes it): the drive's sectors go into a 16 KB buffer (from
+// the header on, at the write address WA, the pointer PT left at the header, WA moved on by 2352), the decoder
 // interrupt (DECI, sub-CPU level 5 when DECIEN) marks each one; the host transfer (DTTRG) moves DBC + 1 bytes from the data
 // address DAC to the destination in FF8004h's DD bits: the main CPU's or the sub CPU's host data register (read a word at a
 // time, DSR set while one is ready), the PCM wave RAM, program RAM or Word RAM by DMA (to the address of FF800Ah); EDT is set at
@@ -214,10 +214,12 @@ public sealed partial class MegaCd
         _stat[3] = 0; // VALST active: the header and status are valid
         if ((_ctrl0 & 0x04) != 0)
         {
+            // the block from its header on (the 12 sync bytes are not kept) at WA, PT at the header: with WA set to 0, Sega's BIOS
+            // on the reference core read PTs that were multiples of 2352 (docs/cleanroom/SEGACD.md)
             int at = _wa;
-            for (int i = 0; i < CdImage.RawSectorSize; i++) _cdcBuffer[(at + i) & (CdcBufferSize - 1)] = raw[i];
-            _pt = (ushort)((at + 12) & (CdcBufferSize - 1));
-            _wa = (ushort)((at + CdImage.RawSectorSize) & (CdcBufferSize - 1));
+            for (int i = 12; i < CdImage.RawSectorSize; i++) _cdcBuffer[(at + i - 12) & (CdcBufferSize - 1)] = raw[i];
+            _pt = (ushort)at;
+            _wa = (ushort)(at + CdImage.RawSectorSize); // WA and PT count to FFFFh; the 16 KB RAM sees their low 14 bits
         }
         _ifstat &= unchecked((byte)~IfDeci);
         UpdateCdcIrq();

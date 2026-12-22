@@ -73,7 +73,11 @@ given, is run as a black box. Text found on web pages was treated as data, never
   flip before the turn, the repeat bit's sense (1 = the map repeats, 0 = outside is 0), 4 sub-CPU clocks a pixel.
 - The timer interrupt every n x 30.72 us (n the timer register).
 - The RF5C164: bit 7 set is a positive sample, the pan register's low nibble is the left channel.
-- The CDC: a decoded sector is written whole (2352 bytes) at WA with PT at its header; the PCM DMA address counts 4-byte units.
+- The CDC: a decoded sector is written from its header on (the 12 sync bytes are not kept) at WA, with PT = WA at its header and
+  WA moved on by 2352; WA and PT count over 16 bits and the 16 KB RAM sees their low 14 bits. Evidence: Sega's BIOS on the
+  reference core (scdref) keeps the PTs it reads in a table in program RAM, and after it set WA to 0 they were 4980h, 52B0h,
+  5BE0h, 6510h, 6E40h (multiples of 2352, past 4000h); BeamRacer's were 12 more and wrapped at 4000h (the whole sector kept
+  from its sync). (unverified on hardware) The PCM DMA address counts 4-byte units.
 - The CDD command / status nibbles: command 0 status, 1 stop, 2 report (sub-codes 0 absolute time, 1 relative time, 2 track,
   3 lead-out, 4 first / last track, 5 a track's start), 3 play, 4 seek, 6 pause, 7 resume, 8 / 9 scan, C close, D open; the
   status codes 0 stopped, 1 playing, 2 seeking, 3 scanning, 4 paused, 5 tray open, 9 reading the table of contents, B no
@@ -81,7 +85,11 @@ given, is run as a black box. Text found on web pages was treated as data, never
   A track move, C disc end, E tray moving, F test, and report codes 6 error and F not ready); the checksum nibble = NOT (sum
   of the first nine) and 0Fh (confirmed with Sega's BIOS, below). The positions of the digits inside each report are still
   BeamRacer's assumption. Only an original BIOS uses these; the built-in BIOS drives the model directly.
-- Seek time: 4 + 30 x sqrt(distance / 270000) drive ticks (1/75 s), plus 75 ticks to spin up from a stop.
+- Seek time: 11 + 30 x sqrt(distance / 270000) drive ticks (1/75 s), plus 75 ticks to spin up from a stop (an assumption
+  fitted to the reference core, not measured on hardware). Sega's BIOS on the reference core (`scdref --cdd`, Time Gal, Pitfall,
+  Shining Force CD) shows status 2 for 9 frames after a play or seek of a few hundred sectors and 13-14 frames across 13,000.
+  With 4 ticks the data of a ROMREAD arrived before the game asked for it: the BIOS's buffer of seven sectors filled, it
+  stopped storing (WRRQ off) and sought again, and Time Gal restarted the same read for ever.
 - The CD-DA and PCM levels in the mix (about the FM's), mixed after the Model 1 low-pass.
 - The RAM cartridge's size code 400001h = log2(size / 8 KB); write enable at 7FFFFFh bit 0.
 

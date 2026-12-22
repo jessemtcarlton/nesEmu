@@ -4,24 +4,27 @@ using NesCore.Media;
 
 /// <summary>
 /// scdref &lt;cue&gt; &lt;bios dir&gt; &lt;out dir&gt; [--frames n] [--at f,f,...] [--press frame] [--side ref|ours|both] [--core dll]
-/// [--prg from-to]: runs a Sega CD disc under an original BIOS on the black-box reference core
+/// [--prg from-to] [--cdd]: runs a Sega CD disc under an original BIOS on the black-box reference core
 /// (docs/cleanroom/LIBRETRO-REFERENCE.md) and on BeamRacer, both from power-on with Start held for 6 frames at each --press frame,
 /// and at each --at frame writes the main CPU's work RAM, the sub CPU's program RAM (where the reference core's memory map
 /// shows it) and a picture of each side; prints the reference core's memory map and, per --at frame, where the two work RAMs
 /// differ and where the program RAMs differ between --prg from-to (hex; default 5000h-6000h, the BIOS's data). Only what the
 /// libretro API hands back is used; no BIOS code is read (code bytes are the same on both sides and never printed).
+/// --cdd writes cdd-ref.txt / cdd-ours.txt: the drive command and status nibbles the BIOS keeps at 5864h / 586Eh, each frame
+/// they change.
 /// </summary>
 static class ScdRef
 {
     public static int Run(string[] a)
     {
-        if (a.Length < 4) { Console.WriteLine("usage: scdref <cue> <bios dir> <out dir> [--frames n] [--at f,f] [--press f] [--side ref|ours|both] [--prg from-to]"); return 2; }
+        if (a.Length < 4) { Console.WriteLine("usage: scdref <cue> <bios dir> <out dir> [--frames n] [--at f,f] [--press f] [--side ref|ours|both] [--prg from-to] [--cdd]"); return 2; }
         string cue = a[1], bios = a[2], outDir = a[3];
         string dll = @"F:\beamracer_tmp\lrcores\genesis_plus_gx_libretro.dll", side = "both";
         int frames = 900, prgFrom = 0x5000, prgTo = 0x6000;
+        bool cdd = false;
         var at = new SortedSet<int>();
         var presses = new List<int>();
-        for (int i = 4; i < a.Length - 1; i++)
+        for (int i = 4; i < a.Length; i++)
         {
             switch (a[i])
             {
@@ -30,13 +33,14 @@ static class ScdRef
                 case "--press": presses.Add(int.Parse(a[++i])); break;
                 case "--side": side = a[++i]; break;
                 case "--core": dll = a[++i]; break;
+                case "--cdd": cdd = true; break;
                 case "--prg": { var r = a[++i].Split('-'); prgFrom = Convert.ToInt32(r[0], 16); prgTo = Convert.ToInt32(r[1], 16); break; }
             }
         }
         at.Add(frames - 1);
         bool Held(int f) => presses.Any(p => f >= p && f < p + 6);
         Directory.CreateDirectory(outDir);
-        if (side is "ref" or "both") RunRef(dll, cue, bios, outDir, frames, at, Held);
+        if (side is "ref" or "both") RunRef(dll, cue, bios, outDir, frames, at, Held, cdd);
         if (side is "ours" or "both")
         {
             McdBiosFile.SearchDirs.Clear();
@@ -44,10 +48,12 @@ static class ScdRef
             var md = new Md();
             md.LoadDisc(CdImage.Open(cue), cue);
             var ram = md.Memory.First(m => m.Name == "ram");
+            using var cddLog = new CddLog(Path.Combine(outDir, "cdd-ours.txt"));
             for (int f = 0; f < frames; f++)
             {
                 md.SetButtons(0, Held(f) ? (ushort)0x80 : (ushort)0);
                 md.RunFrame();
+                if (cdd) { var prg = md.Mcd!.ProgramRam; cddLog.Add(f, k => prg[k]); }
                 if (!at.Contains(f)) continue;
                 var r = new byte[0x10000];
                 for (int i = 0; i < r.Length; i++) r[i] = ram.Peek(i);
@@ -65,13 +71,14 @@ static class ScdRef
         return 0;
     }
 
-    static unsafe void RunRef(string dll, string cue, string bios, string outDir, int frames, SortedSet<int> at, Func<int, bool> held)
+    static unsafe void RunRef(string dll, string cue, string bios, string outDir, int frames, SortedSet<int> at, Func<int, bool> held, bool cdd)
     {
         string sys = Path.Combine(outDir, "system");
         Directory.CreateDirectory(sys);
         foreach (var n in new[] { "bios_CD_U.bin", "bios_CD_E.bin", "bios_CD_J.bin" })
             if (File.Exists(Path.Combine(bios, n))) File.Copy(Path.Combine(bios, n), Path.Combine(sys, n), true);
         using var host = new LrHost(dll, sys, Path.Combine(outDir, "saves"));
+        using var cddLog = new CddLog(Path.Combine(outDir, "cdd-ref.txt"));
         if (!host.LoadGame(cue, [])) { Console.WriteLine("reference: load failed"); return; }
         Console.WriteLine($"reference {host.Name} {host.Version}");
         foreach (var d in host.MemoryMap)
@@ -81,6 +88,10 @@ static class ScdRef
             host.Pads[0] = held(f) ? 1u << 3 : 0; // RetroPad Start
             host.Audio.Clear();
             host.RunFrame();
+            if (cdd)
+                foreach (var d in host.MemoryMap)
+                    if (d.Len == 0x80000 && d.Ptr != 0)
+                        cddLog.Add(f, k => ((byte*)d.Ptr + d.Offset)[k ^ 1]); // the reference core's words are byte-swapped
             if (!at.Contains(f)) continue;
             File.WriteAllBytes(Path.Combine(outDir, $"ref-ram-{f}.bin"), host.Memory(RetroMemory.SystemRam));
             // the sub CPU's program RAM: the reference core's map descriptor of 80000h bytes
@@ -89,6 +100,24 @@ static class ScdRef
                     File.WriteAllBytes(Path.Combine(outDir, $"ref-prg-{f}.bin"), new ReadOnlySpan<byte>((byte*)d.Ptr + d.Offset, 0x80000).ToArray());
             CompatTest.Png.Save(host.Frame, Path.Combine(outDir, $"ref-{f}.png"), host.Width, host.Height);
         }
+    }
+
+    /// <summary>--cdd: the drive command and status Sega's BIOS keeps in program RAM (the ten nibbles at 5864h and at 586Eh,
+    /// docs/cleanroom/SEGACD.md), a line each frame they change.</summary>
+    sealed class CddLog(string path) : IDisposable
+    {
+        readonly StreamWriter _w = new(path);
+        string _last = "";
+
+        public void Add(int frame, Func<int, byte> prg)
+        {
+            string s = $"cmd {string.Concat(Enumerable.Range(0x5864, 10).Select(k => (prg(k) & 15).ToString("X")))} st {string.Concat(Enumerable.Range(0x586E, 10).Select(k => (prg(k) & 15).ToString("X")))}";
+            if (s == _last) return;
+            _last = s;
+            _w.WriteLine($"f{frame} {s}");
+        }
+
+        public void Dispose() => _w.Dispose();
     }
 
     /// <summary>Where ours and the reference's copy of a memory differ (between from and to), the reference's word order found.</summary>

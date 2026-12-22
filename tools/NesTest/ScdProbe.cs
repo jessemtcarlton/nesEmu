@@ -71,7 +71,7 @@ static class ScdProbe
             if (frame >= traceFrom && !skip.Contains(a))
             {
                 trace.Enqueue($"f{frame} {k}={v:X4} main {md.Cpu.PC:X6} sub {mcd.Sub.PC:X6} c {mcd.Sub.Cycles}");
-                if (trace.Count > 1500) trace.Dequeue();
+                if (trace.Count > 200000) trace.Dequeue();
             }
         };
         // --pcs addr [n]: the sub CPU's last 400 PCs (with SR) before it reaches addr for the n-th time, the I/O mixed in

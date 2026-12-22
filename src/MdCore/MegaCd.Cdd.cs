@@ -242,7 +242,7 @@ public sealed partial class MegaCd
     static int SeekTicks(int from, int to, bool spinUp)
     {
         int d = Math.Abs(to - from);
-        int t = 4 + (int)(30 * Math.Sqrt(d / 270000.0));
+        int t = 11 + (int)(30 * Math.Sqrt(d / 270000.0));
         return spinUp ? t + 75 : t;
     }
 
