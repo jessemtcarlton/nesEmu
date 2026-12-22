@@ -108,3 +108,30 @@ sources in `docs/cleanroom/FMTOWNS.md`).
 - **Confidence**: likely. Three games need it and none contradicts; which of the routines enable interrupts (all of them, or
   only some) is not settled by these games (open).
 - **Status**: drafted (2026-12-22).
+
+## MSX BIOS: the registers LDIRVM and the other VRAM routines return
+
+- **Document**: Grauw's "MSX BIOS calls" list (map.grauw.nl/resources/msxbios.php), the entries LDIRVM (005Ch), LDIRMV
+  (0059h), FILVRM (0056h), SETRD (0050h) and SETWRT (0053h); the MSX2 Technical Handbook's BIOS listing gives the same
+  entries.
+- **Says**: "Registers: All" (changed), with no values, so a program may not rely on any register after the call.
+- **Shown**: a game relies on LDIRVM's results. Moai no Hibou copies its title graphics with a loop of `LD BC,180h /
+  CALL LDIRVM / LD BC,800h / ADD HL,BC / EX DE,HL`: it expects HL to come back holding the VRAM address it passed in DE, so
+  that adding 800h steps to the next third of the pattern table, and DE to come back past the source. With the registers left
+  as they were the later copies go to wrapped addresses and the screen is garbled from the first frames; with the values
+  below the title is drawn as on the console. The values were seen by running the original MSX1 BIOS image (supplied by the
+  user, never bundled) in BeamRacer as a black box and storing the registers after each call: LDIRVM returns HL = the VRAM
+  address (DE in), DE = the source address + BC, BC = 0, A = 0, F = 44h; LDIRMV returns HL as it was, DE = the destination
+  + BC, BC = 0, A = 0; FILVRM returns BC = 0 with HL and A kept; SETWRT returns A = (H & 3Fh) | 40h and SETRD A = H & 3Fh (the
+  byte they sent to the VDP's address port last).
+- **Evidence**: `NesTest lrcompare capture --side ours --rom "Moai no Hibou (Japan).zip" --frames 400 --out <dir>` with the
+  built-in BIOS before and after the change, and the same game under `beamracer_msx_bios=original` and in blueMSX (the
+  comparison's reference); `NesTest msxtest` ("LDIRVM returns HL = the VRAM address ...") checks the values on a synthetic
+  cartridge.
+- **Proposed correction**: LDIRVM: "On return HL = the VRAM address given in DE, DE = the source address + BC, BC = 0, A = 0."
+  LDIRMV: "On return DE = the destination + BC, BC = 0, A = 0; HL unchanged." FILVRM: "On return BC = 0; A and HL unchanged."
+- **In BeamRacer**: `src/MsxCore/MsxBios.Vdp.cs` (`Ldirvm`, `Ldirmv`, `Filvrm`, `Setrd`, `Setwrt`); clean-room note in
+  `docs/cleanroom/MSX.md`.
+- **Confidence**: likely for LDIRVM (one game depends on it, the original BIOS agrees); the other routines' values are what
+  the original MSX1 BIOS gives, not yet needed by a game. Whether MSX2 BIOS versions return the same is open.
+- **Status**: drafted (2026-12-22).

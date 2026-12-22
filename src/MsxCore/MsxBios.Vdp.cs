@@ -74,17 +74,25 @@ public sealed partial class MsxBios
 
     void Rdvrm() { Cpu.A = VramPeek(Cpu.HL & VramMask); VdpEi(); Cost(60); }
     void Wrtvrm() { VramAddress(Cpu.HL & VramMask, true); _m.Out(0x98, Cpu.A); VdpEi(); Cost(60); }
-    void Setrd() { VramAddress(Cpu.HL & VramMask, false); VdpEi(); }
-    void Setwrt() { VramAddress(Cpu.HL & VramMask, true); VdpEi(); }
+    /// <summary>SETRD (0050h) / SETWRT (0053h): A is left the second byte written to port 99h (the address's bits 13-8, with
+    /// bit 6 set for writing).</summary>
+    void Setrd() { VramAddress(Cpu.HL & VramMask, false); Cpu.A = (byte)((Cpu.HL >> 8) & 0x3F); VdpEi(); }
+    void Setwrt() { VramAddress(Cpu.HL & VramMask, true); Cpu.A = (byte)((Cpu.HL >> 8) & 0x3F | 0x40); VdpEi(); }
 
-    /// <summary>FILVRM (0056h): BC bytes of A from HL.</summary>
+    /// <summary>FILVRM (0056h): BC bytes of A from HL. Leaves BC 0 and the zero flag set (the loop's end), A and HL as they
+    /// were.</summary>
     void Filvrm()
     {
         int n = Cpu.BC;
         VramFill(Cpu.HL & VramMask, n, Cpu.A);
+        Cpu.BC = 0;
+        Cpu.F = CopyDoneFlags;
         VdpEi();
         Cost(40 + n * 24);
     }
+
+    /// <summary>The flags the block routines leave (Z and P/V: the count tested as zero), as the original BIOS leaves them.</summary>
+    const byte CopyDoneFlags = 0x44;
 
     /// <summary>LDIRMV (0059h): BC bytes from VRAM HL to RAM DE.</summary>
     void Ldirmv()
@@ -92,16 +100,24 @@ public sealed partial class MsxBios
         int n = Cpu.BC, src = Cpu.HL & VramMask, dst = Cpu.DE;
         VramAddress(src, false);
         for (int i = 0; i < n; i++) Poke((dst + i) & 0xFFFF, _m.In(0x98));
+        // HL stays the VRAM address, DE ends past the copy, BC and A 0
+        Cpu.DE = (ushort)(dst + n);
+        Cpu.BC = 0; Cpu.A = 0; Cpu.F = CopyDoneFlags;
         VdpEi();
         Cost(40 + n * 30);
     }
 
-    /// <summary>LDIRVM (005Ch): BC bytes from RAM HL to VRAM DE.</summary>
+    /// <summary>LDIRVM (005Ch): BC bytes from RAM HL to VRAM DE. Returns with HL the VRAM address (DE as called), DE past the
+    /// copied bytes, BC and A 0: Moai no Hibou adds 800h to the HL it gets back to step to the next third of the screen's tables
+    /// (docs/site/errata.md).</summary>
     void Ldirvm()
     {
         int n = Cpu.BC, src = Cpu.HL, dst = Cpu.DE & VramMask;
         VramAddress(dst, true);
         for (int i = 0; i < n; i++) _m.Out(0x98, Peek((src + i) & 0xFFFF));
+        Cpu.HL = Cpu.DE;
+        Cpu.DE = (ushort)(src + n);
+        Cpu.BC = 0; Cpu.A = 0; Cpu.F = CopyDoneFlags;
         VdpEi();
         Cost(40 + n * 30);
     }

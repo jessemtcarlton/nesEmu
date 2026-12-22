@@ -56,7 +56,9 @@ picture is 256 wide, or 512 when any line of the frame is in a 512-dot mode (TEX
 are then doubled, the way the PC Engine core makes mixed-width frames. 192 or 212 lines, 424 with interlace and alternate pages.
 
 **Settled by games** (docs/site/errata.md): the BIOS's VDP routines (WRTVDP, SETRD, SETWRT, RDVRM, WRTVRM, FILVRM, LDIRMV,
-LDIRVM, DISSCR, ENASCR) end with interrupts enabled; INIT is called the way CALSLT calls, so a cartridge whose INIT lies in
+LDIRVM, DISSCR, ENASCR) end with interrupts enabled; LDIRVM returns HL = the VRAM address and DE past the source (Moai no
+Hibou steps through the pattern table with them), LDIRMV / FILVRM return BC = 0, SETRD / SETWRT the address port's last byte
+in A (values seen by running the original MSX1 BIOS as a black box); INIT is called the way CALSLT calls, so a cartridge whose INIT lies in
 page 0 starts there (Sparkie, Crazy Train), with a plain cartridge shown again in page 0.
 
 **Unverified details** (marked in the code): the line interrupt's place in the line and its use of R23; sprites following R23;

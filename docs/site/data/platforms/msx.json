@@ -109,11 +109,6 @@
   ],
   "knownIssues": [
     {
-      "title": "Moai no Hibou: garbled screen",
-      "detail": "In the libretro comparison (NesTest lrcompare, docs/site/data/compare/msx.json) Moai no Hibou (Japan) shows striped garbage from the first frames and a garbled title screen on BeamRacer's built-in BIOS, where blueMSX shows the title and the game. Not yet tried with the original BIOS; cause not yet found.",
-      "source": "docs/site/data/compare/msx.json"
-    },
-    {
       "title": "BASIC cartridges need the original ROMs",
       "detail": "Cartridges that hold a BASIC program (their header's TEXT entry) cannot run on the built-in BIOS, which has no BASIC; the start screen says so.",
       "source": "src/MsxCore/MsxBios.cs",

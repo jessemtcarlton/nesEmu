@@ -30,6 +30,7 @@ static partial class MsxTest
         V9938Commands();
         V9938Sprites();
         Tape();
+        VramRoutineRegisters();
         Fixture();
         Console.WriteLine(_fail == 0 ? "msxtest: all passed" : $"msxtest: {_fail} FAILED");
         return _fail == 0 ? 0 : 1;
@@ -94,6 +95,39 @@ static partial class MsxTest
         c.CopyTo(r, 0x10);
         "HELLO MSX\0"u8.CopyTo(r.AsSpan(0x100));
         return r;
+    }
+
+    /// <summary>The registers the BIOS's VRAM routines return, as the original MSX BIOS returns them (seen by running it, not by
+    /// reading it): LDIRVM leaves HL = the VRAM address, DE past the source, BC and A 0 (Moai no Hibou steps HL by 800h to fill
+    /// the next third of its tables); LDIRMV DE past the destination; FILVRM BC 0; SETWRT A the address's high bits | 40h.</summary>
+    static void VramRoutineRegisters()
+    {
+        var r = new byte[0x4000];
+        r[0] = (byte)'A'; r[1] = (byte)'B'; r[2] = 0x10; r[3] = 0x40;
+        var c = new List<byte>();
+        void B(params int[] b) { foreach (int x in b) c.Add((byte)x); }
+        // stores HL, DE, BC, AF (L H E D C B F A) at an address
+        void Store(int at) { B(0x22, at & 255, at >> 8, 0xED, 0x53, (at + 2) & 255, (at + 2) >> 8, 0xED, 0x43, (at + 4) & 255, (at + 4) >> 8, 0xF5, 0xE1, 0x22, (at + 6) & 255, (at + 6) >> 8); }
+        B(0xF3, 0x31, 0x00, 0xF0);                                                        // DI / LD SP,F000h
+        B(0x21, 0x00, 0xC0, 0x11, 0x34, 0x12, 0x01, 0x10, 0x00, 0x3E, 0x55, 0xCD, 0x5C, 0x00); Store(0xE000); // LDIRVM C000h -> 1234h, 16
+        B(0x21, 0x34, 0x12, 0x11, 0x00, 0xC1, 0x01, 0x10, 0x00, 0x3E, 0x55, 0xCD, 0x59, 0x00); Store(0xE008); // LDIRMV 1234h -> C100h, 16
+        B(0x21, 0x00, 0x13, 0x11, 0x77, 0x66, 0x01, 0x10, 0x00, 0x3E, 0xAA, 0xCD, 0x56, 0x00); Store(0xE010); // FILVRM 1300h, 16 x AAh
+        B(0x21, 0x00, 0x13, 0xCD, 0x53, 0x00); Store(0xE018);                                                 // SETWRT 1300h
+        B(0x18, 0xFE);
+        c.CopyTo(r, 0x10);
+        foreach (var model in new[] { MsxModel.Msx1, MsxModel.Msx2 })
+        {
+            var m = Machine(model, r, "regs.rom");
+            Frames(m, 120);
+            int W(int a) => m.Peek((ushort)a) | m.Peek((ushort)(a + 1)) << 8;
+            Check(W(0xE000) == 0x1234 && W(0xE002) == 0xC010 && W(0xE004) == 0 && m.Peek(0xE007) == 0,
+                $"{N(model)}: LDIRVM returns HL = the VRAM address, DE past the source, BC and A 0 (HL {W(0xE000):X4} DE {W(0xE002):X4} BC {W(0xE004):X4} A {m.Peek(0xE007):X2})");
+            Check(W(0xE008) == 0x1234 && W(0xE00A) == 0xC110 && W(0xE00C) == 0 && m.Peek(0xE00F) == 0,
+                $"{N(model)}: LDIRMV returns DE past the destination, BC and A 0 (HL {W(0xE008):X4} DE {W(0xE00A):X4} BC {W(0xE00C):X4})");
+            Check(W(0xE010) == 0x1300 && W(0xE014) == 0 && m.Peek(0xE017) == 0xAA, $"{N(model)}: FILVRM returns BC 0, A and HL kept");
+            Check(m.Peek(0xE01F) == 0x53, $"{N(model)}: SETWRT returns A = the address's high bits | 40h ({m.Peek(0xE01F):X2})");
+            Check(m.Vdp.Vram[0x1300] == 0xAA && m.Peek(0xC100) == m.Peek(0xC000), $"{N(model)}: the copies and the fill reached their places");
+        }
     }
 
     internal static Msx Machine(MsxModel model, byte[]? rom = null, string name = "test.rom")
