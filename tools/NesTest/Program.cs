@@ -180,6 +180,8 @@ return args.Length == 0 ? Usage() : args[0] switch
     "marstest" => MarsTest.Run(args),
     "mdtest" => MdTest.Run(args),
     "cbmtest" => CbmTest.Run(args),
+    "msxtest" => MsxTest.Run(args),
+    "msxshot" => MsxTest.ShotCmd(args),
     "cbmshot" => CbmTest.ShotCmd(args),
     "cbmdebug" => CbmTest.DebugCmd(args),
     "mdshot" => MdTest.Shot(args),

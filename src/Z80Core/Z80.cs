@@ -50,6 +50,10 @@ public sealed partial class Z80
     /// <summary>T-states run since power on.</summary>
     public long Cycles;
 
+    /// <summary>Wait states the machine adds to every M1 cycle (opcode and prefix fetches, interrupt acknowledge): 0 on the Sega
+    /// consoles, 1 on the MSX, whose bus logic stretches each M1 by one T-state.</summary>
+    [NonState] public int M1Wait;
+
     [NonState] bool _flagsWritten;
     [NonState] byte _prevQ;
     /// <summary>0 = HL, 1 = IX, 2 = IY: the prefix of the instruction being decoded.</summary>
@@ -142,6 +146,7 @@ public sealed partial class Z80
         LastLdAir = false; Q = 0;
         Iff1 = Iff2 = false;
         IncR();
+        Cycles += M1Wait;
         byte data = _bus.InterruptData();
         switch (IM)
         {
@@ -166,10 +171,10 @@ public sealed partial class Z80
 
     // ---------------------------------------------------------------- bus cycles
 
-    /// <summary>An M1 cycle: 4 T-states, R counts.</summary>
+    /// <summary>An M1 cycle: 4 T-states (plus the machine's <see cref="M1Wait"/>), R counts.</summary>
     byte Fetch()
     {
-        Cycles += 4;
+        Cycles += 4 + M1Wait;
         IncR();
         return _bus.Read(PC++);
     }

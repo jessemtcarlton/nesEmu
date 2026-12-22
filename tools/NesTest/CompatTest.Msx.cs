@@ -1,0 +1,42 @@
+using System.Diagnostics;
+using MsxCore;
+using NesCore.Systems;
+
+// The compat sweep's runner for the MSX and MSX2.
+static partial class CompatTest
+{
+    /// <summary>An MSX / MSX2 cartridge, tape or disk with BeamRacer's BIOS (MsxTest.Boot: the machine by the folder, the region by
+    /// the name); the script's pad on both joystick ports (A / B the triggers, Select = SPACE, Start = RETURN, player 1's
+    /// directions also the cursor keys). "no-start" is BeamRacer's own start screen left showing (no cartridge, disk or tape
+    /// program took over).</summary>
+    static Result RunMsx(string rom, int frames, double seconds, string? shots, Stopwatch sw)
+    {
+        Msx m;
+        string sysName = "MSX";
+        try
+        {
+            m = MsxTest.Boot(rom);
+            sysName = m.Model == MsxModel.Msx2 ? "MSX2" : "MSX";
+        }
+        catch (Exception ex) { return new Result(rom, sysName, "", 0, -1, "loadfail", ex.GetType().Name + ": " + ex.Message, 0, 0, 0, 0, 0, 0, 0, 0, sw.Elapsed.TotalSeconds); }
+        string hw = m.RegionName;
+        if (frames <= 0) frames = (int)Math.Round(seconds * m.FrameRate);
+        var p = new Probe();
+        string status = "ok", detail = "";
+        try
+        {
+            for (int f = 0; f < frames; f++)
+            {
+                var input = new InputFrame();
+                byte b = DiffTest.DefaultInput(f);
+                input[0] = b; input[1] = b;
+                m.ApplyInput(input);
+                m.RunFrame();
+                p.After(m.FrameBuffer, m.FrameWidth * m.FrameHeight, m.ReadSamples, true);
+            }
+        }
+        catch (Exception ex) { status = "exception"; detail = ex.GetType().Name + ": " + ex.Message; }
+        if (status is "ok" or "frozen" && MsxTest.OnStartScreen(m)) { status = "no-start"; detail = MsxTest.ScreenLine(m, 2); }
+        return Finish(rom, sysName, hw, m.ContentCrc, m.Cart is { } c ? (int)c.Mapper : -1, status, detail, m.FrameBuffer, m.FrameWidth, m.FrameHeight, p, frames, shots, sw);
+    }
+}

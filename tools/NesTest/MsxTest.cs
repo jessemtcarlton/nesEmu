@@ -1,0 +1,244 @@
+using MsxCore;
+using NesCore.Systems;
+
+/// <summary>
+/// msxtest: the MSX and MSX2 (MsxCore) with BeamRacer's own BIOS. A test cartridge built here (no game ROM needed) boots through
+/// the BIOS's cartridge scan, prints through CHPUT, echoes typed keys through CHGET and reads the joystick through GTSTCK; then
+/// determinism, save-state round trips, the PSG, the cartridge mappers, the V9938 (ports, palette, every bitmap mode's commands,
+/// sprite mode 2, the line interrupt) and the tape. Exit code 1 on any failure.
+///   NesTest msxtest [--shots dir]
+///   NesTest msxshot &lt;file&gt; &lt;out.png&gt; [--frames N] [--msx2]
+/// </summary>
+static partial class MsxTest
+{
+    static int _fail;
+    static void Check(bool ok, string what) { Console.WriteLine((ok ? "PASS  " : "FAIL  ") + what); if (!ok) _fail++; }
+
+    public static int Run(string[] a)
+    {
+        string? shots = null;
+        for (int i = 1; i < a.Length; i++) if (a[i] == "--shots") shots = a[++i];
+        foreach (var model in new[] { MsxModel.Msx1, MsxModel.Msx2 })
+        {
+            Boot(model, shots);
+            Typing(model);
+            States(model);
+        }
+        Psg();
+        Mappers();
+        V9938Ports();
+        V9938Commands();
+        V9938Sprites();
+        Tape();
+        Fixture();
+        Console.WriteLine(_fail == 0 ? "msxtest: all passed" : $"msxtest: {_fail} FAILED");
+        return _fail == 0 ? 0 : 1;
+    }
+
+    // ------------------------------------------------------------------ the test cartridge
+
+    /// <summary>The desktop selftest's MSX pass runs tools/NesTest/fixtures/msx/hello.rom: it must be this test's cartridge
+    /// (written there when missing or stale).</summary>
+    static void Fixture()
+    {
+        string? dir = null;
+        for (var d = new DirectoryInfo(AppContext.BaseDirectory); d != null; d = d.Parent)
+            if (Directory.Exists(Path.Combine(d.FullName, "tools", "NesTest", "fixtures"))) { dir = Path.Combine(d.FullName, "tools", "NesTest", "fixtures", "msx"); break; }
+        if (dir == null) { Check(false, "fixtures: the tools/NesTest/fixtures folder is found"); return; }
+        string path = Path.Combine(dir, "hello.rom");
+        var rom = TestCartridge();
+        if (!File.Exists(path) || !File.ReadAllBytes(path).AsSpan().SequenceEqual(rom))
+        {
+            Directory.CreateDirectory(dir);
+            File.WriteAllBytes(path, rom);
+            Console.WriteLine("wrote " + path);
+        }
+        Check(File.ReadAllBytes(path).AsSpan().SequenceEqual(rom), "fixtures: msx/hello.rom is the test cartridge");
+    }
+
+    /// <summary>A 16 KB cartridge at 4000h: SCREEN 1 (INIT32), "HELLO MSX" through CHPUT, then a loop that stores GTSTCK(0) at
+    /// C000h, GTTRIG(0) at C001h and echoes keys (CHSNS / CHGET / CHPUT).</summary>
+    internal static byte[] TestCartridge()
+    {
+        var r = new byte[0x4000];
+        r[0] = (byte)'A'; r[1] = (byte)'B'; r[2] = 0x10; r[3] = 0x40;
+        var c = new List<byte>();
+        void B(params int[] b) { foreach (int x in b) c.Add((byte)x); }
+        B(0xF3);                         // DI
+        B(0x31, 0x00, 0xF0);             // LD SP,F000h
+        B(0xCD, 0x6F, 0x00);             // CALL INIT32
+        B(0x21, 0x00, 0x41);             // LD HL,msg (4100h)
+        int loop = c.Count;
+        B(0x7E, 0xB7);                   // LD A,(HL) / OR A
+        B(0x28, 0x06);                   // JR Z,+6
+        B(0xCD, 0xA2, 0x00, 0x23);       // CALL CHPUT / INC HL
+        B(0x18, (byte)(loop - (c.Count + 2)));
+        B(0xFB);                         // EI
+        int main = c.Count;
+        B(0x76);                         // HALT
+        B(0xAF, 0xCD, 0xD5, 0x00);       // XOR A / CALL GTSTCK
+        B(0x32, 0x00, 0xC0);             // LD (C000h),A
+        B(0xAF, 0xCD, 0xD8, 0x00);       // XOR A / CALL GTTRIG
+        B(0x32, 0x01, 0xC0);             // LD (C001h),A
+        B(0xCD, 0x9C, 0x00);             // CALL CHSNS
+        B(0x28, 0x06);                   // JR Z,+6
+        B(0xCD, 0x9F, 0x00);             // CALL CHGET
+        B(0xCD, 0xA2, 0x00);             // CALL CHPUT
+        B(0x18, (byte)(main - (c.Count + 2)));
+        c.CopyTo(r, 0x10);
+        "HELLO MSX\0"u8.CopyTo(r.AsSpan(0x100));
+        return r;
+    }
+
+    internal static Msx Machine(MsxModel model, byte[]? rom = null, string name = "test.rom")
+    {
+        var m = new Msx(model, MsxRegion.Europe, false) { SampleRate = 44100 };
+        m.Load(name, rom ?? TestCartridge());
+        return m;
+    }
+
+    static void Frames(Msx m, int n, Func<int, InputFrame>? input = null)
+    {
+        var buf = new float[8192];
+        for (int i = 0; i < n; i++)
+        {
+            m.ApplyInput(input?.Invoke(i) ?? default);
+            m.RunFrame();
+            while (m.ReadSamples(buf) > 0) { }
+        }
+    }
+
+    /// <summary>The text of the SCREEN 1 name table's first row.</summary>
+    static string Row(Msx m, int row, int width = 32)
+    {
+        int name = m.Model == MsxModel.Msx2 ? 0x1800 : 0x1800;
+        var sb = new System.Text.StringBuilder();
+        for (int i = 0; i < width; i++) { byte b = m.Vdp.Vram[name + row * 32 + i]; sb.Append(b is >= 32 and < 127 ? (char)b : '.'); }
+        return sb.ToString().TrimEnd();
+    }
+
+    static string N(MsxModel m) => m == MsxModel.Msx2 ? "MSX2" : "MSX";
+
+    static void Boot(MsxModel model, string? shots)
+    {
+        var m = Machine(model);
+        Frames(m, 60);
+        Check(Row(m, 0).Trim() == "HELLO MSX", $"{N(model)}: the cartridge boots and prints through CHPUT (\"{Row(m, 0)}\")");
+        var f = m.FrameBuffer;
+        bool varied = false;
+        for (int i = 1; i < m.FrameWidth * m.FrameHeight; i++) if (f[i] != f[0]) { varied = true; break; }
+        Check(varied, $"{N(model)}: the picture shows the text ({m.FrameWidth}x{m.FrameHeight})");
+        Check(m.FrameRate is > 59 and < 61, $"{N(model)}: 60 Hz ({m.FrameRate:F2})");
+        if (shots != null)
+        {
+            Directory.CreateDirectory(shots);
+            CompatTest.Png.Save(m.FrameBuffer, Path.Combine(shots, $"msxtest-{N(model).ToLowerInvariant()}.png"), m.FrameWidth, m.FrameHeight);
+        }
+    }
+
+    static InputFrame Keys(params int[] bits)
+    {
+        var f = new InputFrame();
+        foreach (int b in bits) f[MsxKeyboard.Offset + b / 8] |= (byte)(1 << (b % 8));
+        return f;
+    }
+
+    static void Typing(MsxModel model)
+    {
+        var m = Machine(model);
+        Frames(m, 30);
+        // A (row 2 bit 6), then B, each held 3 frames with a gap
+        int a = 2 * 8 + 6, b = 2 * 8 + 7;
+        Frames(m, 12, i => i < 3 ? Keys(a) : i is >= 6 and < 9 ? Keys(b) : default);
+        Check(Row(m, 1).StartsWith("ab", StringComparison.Ordinal) || Row(m, 0).Contains("ab", StringComparison.Ordinal),
+            $"{N(model)}: typed keys reach CHGET (\"{Row(m, 0)}|{Row(m, 1)}\")");
+        // SHIFT + A
+        Frames(m, 6, i => i < 3 ? Keys(MsxKeyboard.Shift, a) : default);
+        string all = Row(m, 0) + Row(m, 1);
+        Check(all.Contains("abA", StringComparison.Ordinal), $"{N(model)}: SHIFT gives capitals (\"{all}\")");
+        // the joystick (pad 1 right + trigger A) through GTSTCK(0) (the cursor keys) and GTTRIG(0) (space)
+        var pad = new InputFrame();
+        pad[0] = 0x80 | 0x04; // right, Select = space
+        Frames(m, 3, _ => pad);
+        Check(m.Peek(0xC000) == 3, $"{N(model)}: GTSTCK reads pad 1's right as direction 3 ({m.Peek(0xC000)})");
+        Check(m.Peek(0xC001) == 0xFF, $"{N(model)}: GTTRIG(0) reads the space bar ({m.Peek(0xC001):X2})");
+    }
+
+    static void States(MsxModel model)
+    {
+        var m = Machine(model);
+        Frames(m, 40);
+        var s = m.SaveState();
+        Frames(m, 30, i => i % 10 < 3 ? Keys(2 * 8 + 6) : default);
+        uint h1 = m.StateHash();
+        var f1 = (uint[])m.FrameBuffer.Clone();
+        m.LoadState(s);
+        Frames(m, 30, i => i % 10 < 3 ? Keys(2 * 8 + 6) : default);
+        Check(m.StateHash() == h1 && f1.AsSpan().SequenceEqual(m.FrameBuffer), $"{N(model)}: a save state replays identically");
+        var m2 = Machine(model);
+        Frames(m2, 40);
+        Frames(m2, 30, i => i % 10 < 3 ? Keys(2 * 8 + 6) : default);
+        Check(m2.StateHash() == h1, $"{N(model)}: two runs are identical (determinism)");
+        bool threw = false;
+        try { m.LoadState([1, 2, 3]); } catch (InvalidDataException) { threw = true; }
+        Check(threw, $"{N(model)}: a damaged state is refused");
+    }
+}
+
+static partial class MsxTest
+{
+    /// <summary>Opens a file the way the apps do: the machine by its name or folder (MSX2 folder: an MSX2), the region by the
+    /// No-Intro name, zips looked into.</summary>
+    internal static Msx Boot(string path)
+    {
+        var sys = RomFiles.Detect(path);
+        var content = MsxContent.Open(File.ReadAllBytes(path), path);
+        var (region, pal) = MsxContent.RegionOf(Path.GetFileName(path));
+        var m = new Msx(sys == ConsoleSystem.Msx2 ? MsxModel.Msx2 : MsxModel.Msx1, region, pal) { SampleRate = 44100 };
+        content.LoadInto(m);
+        return m;
+    }
+
+    /// <summary>The text of row <paramref name="row"/> of a text screen (SCREEN 0's name table at 0).</summary>
+    internal static string ScreenLine(Msx m, int row)
+    {
+        var sb = new System.Text.StringBuilder();
+        int w = m.Peek(MsxBios.Linlen) > 40 ? 80 : 40;
+        for (int i = 0; i < w; i++) { byte b = m.Vdp.Vram[row * w + i]; sb.Append(b is >= 32 and < 127 ? (char)b : ' '); }
+        return sb.ToString().Trim();
+    }
+
+    /// <summary>BeamRacer's own start screen is showing (SCREEN 0 with its title on the first line).</summary>
+    internal static bool OnStartScreen(Msx m) =>
+        m.Peek(MsxBios.Scrmod) == 0 && ScreenLine(m, 0).StartsWith("BeamRacer MSX", StringComparison.Ordinal);
+}
+
+static partial class MsxTest
+{
+    /// <summary>msxshot &lt;file&gt; &lt;out.png&gt; [--frames N] [--press]: runs a game (pressing SPACE / trigger now and then with
+    /// --press) and saves the picture; prints the slot of each page, the PC and the screen mode.</summary>
+    public static int ShotCmd(string[] a)
+    {
+        if (a.Length < 3) { Console.WriteLine("msxshot <file> <out.png> [--frames N] [--press]"); return 2; }
+        int frames = 600;
+        bool press = false;
+        for (int i = 3; i < a.Length; i++)
+        {
+            if (a[i] == "--frames") frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
+            else if (a[i] == "--press") press = true;
+        }
+        var m = Boot(a[1]);
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        Frames(m, frames, f =>
+        {
+            var x = new InputFrame();
+            if (press) { byte b = DiffTest.DefaultInput(f); x[0] = b; x[1] = b; }
+            return x;
+        });
+        double ms = sw.Elapsed.TotalMilliseconds / frames;
+        CompatTest.Png.Save(m.FrameBuffer, a[2], m.FrameWidth, m.FrameHeight);
+        Console.WriteLine($"{m.System} {m.RegionName} mapper {(m.Cart?.Mapper.ToString() ?? "-")} PC={m.Cpu.PC:X4} slots {m.SlotOfPage(0):X}/{m.SlotOfPage(1):X}/{m.SlotOfPage(2):X}/{m.SlotOfPage(3):X} SCRMOD {m.Peek(MsxBios.Scrmod)} {m.FrameWidth}x{m.FrameHeight} {ms:F2} ms/frame");
+        Console.WriteLine("screen: " + ScreenLine(m, 0) + " | " + ScreenLine(m, 2) + " | " + ScreenLine(m, 3));
+        return 0;
+    }
+}
