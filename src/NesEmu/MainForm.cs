@@ -41,6 +41,8 @@ public sealed partial class MainForm : Form
     AudioViewerForm? _audio;
     /// <summary>Player view shown instead of the game picture while an NSF is loaded (see <see cref="UpdateNsfView"/>).</summary>
     readonly NsfPlayerView _nsfView;
+    /// <summary>Player view shown while the music player runs (every other rip format and playlists).</summary>
+    readonly MusicPlayerView _musicView;
     DebuggerForm? _debugger;
     CdlForm? _cdl;
     RamSearchForm? _ramSearch;
@@ -69,6 +71,8 @@ public sealed partial class MainForm : Form
         host.NsfRepeatMode = (NesCore.Nsf.NsfRepeat)Math.Clamp(settings.NsfRepeat, 0, 2);
         _nsfView = new NsfPlayerView(host, TogglePause, () => ShowAudio(), t => _statusLabel.Text = t) { Dock = DockStyle.Fill, Visible = false };
         Controls.Add(_nsfView);
+        _musicView = new MusicPlayerView(host, TogglePause, t => _statusLabel.Text = t) { Dock = DockStyle.Fill, Visible = false };
+        Controls.Add(_musicView);
         BuildMenu();
         InitTas();
         InitAchievements();
@@ -547,7 +551,7 @@ public sealed partial class MainForm : Form
     // ------------------------------------------------------------------ ROMs
     void OpenDialog()
     {
-        using var dlg = new OpenFileDialog { Filter = WithPluginExtensions("Games (*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.32x;*.cue;*.iso;*.chd;*.vb;*.vboy;*.min;*.pce;*.sgx;*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70;*.ccd;*.d88;*.d77;*.hdm;*.xdf;*.atr;*.atx;*.xex;*.cas;*.car;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.32x;*.cue;*.iso;*.chd;*.vb;*.vboy;*.min;*.pce;*.sgx;*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70;*.ccd;*.d88;*.d77;*.hdm;*.xdf;*.atr;*.atx;*.xex;*.cas;*.car;*.zip|NES / Famicom Disk System (*.nes;*.unf;*.unif;*.fds;*.qd)|*.nes;*.unf;*.unif;*.fds;*.qd|Game Boy / Game Boy Color (*.gb;*.gbc)|*.gb;*.gbc|Super NES, Sufami Turbo, Satellaview (*.sfc;*.smc;*.swc;*.fig;*.st;*.bs)|*.sfc;*.smc;*.swc;*.fig;*.st;*.bs|Game Boy Advance (*.gba;*.agb)|*.gba;*.agb|Master System / Game Gear / SG-1000 (*.sms;*.mk3;*.gg;*.sg;*.sc)|*.sms;*.mk3;*.gg;*.sg;*.sc|Mega Drive / Genesis (*.md;*.gen;*.smd;*.bin)|*.md;*.gen;*.smd;*.bin|32X (*.32x)|*.32x|Virtual Boy (*.vb;*.vboy)|*.vb;*.vboy|Pokémon Mini (*.min)|*.min|Game & Watch program (*.bin)|*.bin|PC Engine / TurboGrafx-16 / SuperGrafx (*.pce;*.sgx)|*.pce;*.sgx|Commodore VIC-20 / 64 (*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70)|*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70|Sega CD / Mega-CD (*.cue;*.iso;*.chd)|*.cue;*.iso;*.chd|FM Towns CD and floppy images (*.cue;*.ccd;*.iso;*.chd;*.d88;*.d77;*.hdm;*.xdf)|*.cue;*.ccd;*.iso;*.chd;*.d88;*.d77;*.hdm;*.xdf|Atari 400 / 800 / XL / XE (*.atr;*.atx;*.xex;*.cas;*.car;*.rom;*.bin)|*.atr;*.atx;*.xex;*.cas;*.car;*.rom;*.bin|NSF music (*.nsf;*.nsfe)|*.nsf;*.nsfe|All files (*.*)|*.*"), Title = "Open ROM" };
+        using var dlg = new OpenFileDialog { Filter = WithPluginExtensions("Games (*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.32x;*.cue;*.iso;*.chd;*.vb;*.vboy;*.min;*.pce;*.sgx;*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70;*.ccd;*.d88;*.d77;*.hdm;*.xdf;*.atr;*.atx;*.xex;*.cas;*.car;*.gbs;*.vgm;*.vgz;*.spc;*.sid;*.hes;*.kss;*.sap;*.gsf;*.minigsf;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.32x;*.cue;*.iso;*.chd;*.vb;*.vboy;*.min;*.pce;*.sgx;*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70;*.ccd;*.d88;*.d77;*.hdm;*.xdf;*.atr;*.atx;*.xex;*.cas;*.car;*.gbs;*.vgm;*.vgz;*.spc;*.sid;*.hes;*.kss;*.sap;*.gsf;*.minigsf;*.zip|NES / Famicom Disk System (*.nes;*.unf;*.unif;*.fds;*.qd)|*.nes;*.unf;*.unif;*.fds;*.qd|Game Boy / Game Boy Color (*.gb;*.gbc)|*.gb;*.gbc|Super NES, Sufami Turbo, Satellaview (*.sfc;*.smc;*.swc;*.fig;*.st;*.bs)|*.sfc;*.smc;*.swc;*.fig;*.st;*.bs|Game Boy Advance (*.gba;*.agb)|*.gba;*.agb|Master System / Game Gear / SG-1000 (*.sms;*.mk3;*.gg;*.sg;*.sc)|*.sms;*.mk3;*.gg;*.sg;*.sc|Mega Drive / Genesis (*.md;*.gen;*.smd;*.bin)|*.md;*.gen;*.smd;*.bin|32X (*.32x)|*.32x|Virtual Boy (*.vb;*.vboy)|*.vb;*.vboy|Pokémon Mini (*.min)|*.min|Game & Watch program (*.bin)|*.bin|PC Engine / TurboGrafx-16 / SuperGrafx (*.pce;*.sgx)|*.pce;*.sgx|Commodore VIC-20 / 64 (*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70)|*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70|Sega CD / Mega-CD (*.cue;*.iso;*.chd)|*.cue;*.iso;*.chd|FM Towns CD and floppy images (*.cue;*.ccd;*.iso;*.chd;*.d88;*.d77;*.hdm;*.xdf)|*.cue;*.ccd;*.iso;*.chd;*.d88;*.d77;*.hdm;*.xdf|Atari 400 / 800 / XL / XE (*.atr;*.atx;*.xex;*.cas;*.car;*.rom;*.bin)|*.atr;*.atx;*.xex;*.cas;*.car;*.rom;*.bin|Music (NSF, GBS, VGM, SPC, SID, HES, KSS, SAP, GSF) and playlists (*.nsf;*.nsfe;*.gbs;*.vgm;*.vgz;*.spc;*.sid;*.hes;*.kss;*.sap;*.gsf;*.minigsf;*.m3u)|*.nsf;*.nsfe;*.gbs;*.vgm;*.vgz;*.spc;*.sid;*.hes;*.kss;*.sap;*.gsf;*.minigsf;*.m3u|All files (*.*)|*.*"), Title = "Open ROM" };
         // the Game & Watch filter (the 11th) says what a .bin is: its dumps carry no header (other .bin files go by their content)
         // the Atari computers' filter (the 16th) likewise says a raw cartridge dump (.rom, .bin) is theirs
         const int GameAndWatchFilter = 11, Atari8Filter = 16;
@@ -644,30 +648,36 @@ public sealed partial class MainForm : Form
         return true;
     }
 
-    /// <summary>Switches between the game picture and the NSF player view after a load.</summary>
+    /// <summary>Switches between the game picture, the NSF player view and the music player view after a load.</summary>
     void UpdateNsfView()
     {
         var p = Host.Nsf;
-        bool nsf = p != null;
-        if (nsf)
-        {
-            _nsfView.Bind(p!);
-            _nsfView.Visible = true;
-            _nsfView.BringToFront();
-            _display.Visible = false;
-            // the player needs more room than a 1x/2x game window
-            var min = this.Px(new Size(720, 520));
-            if (WindowState == FormWindowState.Normal && !_fullscreen && (ClientSize.Width < min.Width || ClientSize.Height < min.Height))
-                ClientSize = new Size(Math.Max(ClientSize.Width, min.Width), Math.Max(ClientSize.Height, min.Height));
-        }
-        else if (_nsfView.Visible)
+        bool nsf = p != null, music = Host.MusicActive;
+        if (nsf) { _nsfView.Bind(p!); _musicView.Visible = false; ShowPlayer(_nsfView); }
+        else if (music) { _musicView.Bind(); _nsfView.Visible = false; ShowPlayer(_musicView); }
+        else if (_nsfView.Visible || _musicView.Visible)
         {
             _nsfView.Visible = false;
+            _musicView.Visible = false;
             _display.Visible = true;
             _display.BringToFront();
             if (WindowState == FormWindowState.Normal && !_fullscreen) ApplyScale(_settings.Scale);
         }
     }
+
+    void ShowPlayer(Control view)
+    {
+        view.Visible = true;
+        view.BringToFront();
+        _display.Visible = false;
+        // the player needs more room than a 1x/2x game window
+        var min = this.Px(new Size(720, 520));
+        if (WindowState == FormWindowState.Normal && !_fullscreen && (ClientSize.Width < min.Width || ClientSize.Height < min.Height))
+            ClientSize = new Size(Math.Max(ClientSize.Width, min.Width), Math.Max(ClientSize.Height, min.Height));
+    }
+
+    /// <summary>The music player view (selftest).</summary>
+    internal MusicPlayerView MusicView => _musicView;
 
     /// <summary>The NSF player view (selftest).</summary>
     internal NsfPlayerView NsfView => _nsfView;

@@ -15,5 +15,5 @@ public sealed partial class EmulatorHost
 
     /// <summary>Before the frames of every loop pass (emulation thread): no extra time in netplay, movies, the TAS editor,
     /// RetroAchievements hardcore mode or the NSF player.</summary>
-    void BlockExtraTime() => Nes.BlockExtraTimeFor(Netplay != null, Movies, Tas != null, Hardcore, Nsf != null);
+    void BlockExtraTime() => Nes.BlockExtraTimeFor(Netplay != null, Movies, Tas != null, Hardcore, MusicMode);
 }

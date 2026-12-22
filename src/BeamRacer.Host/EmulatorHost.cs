@@ -306,7 +306,7 @@ public sealed partial class EmulatorHost : IDisposable
                 {
                     // Rewind is suspended while the debugger is attached (its re-render would hit breakpoints) and during movies / netplay.
                     var tas = np == null ? Tas : null;
-                    if (NesDebugger != null || np != null || Movies.Active || tas != null || Nsf != null || !RewindTick())
+                    if (NesDebugger != null || np != null || Movies.Active || tas != null || MusicMode || !RewindTick())
                     {
                         if (np != null && Netplay != np) continue; // disconnected meanwhile: drop this frame
                         var luaIn = Lua.BeforeFrame(ForCore(ApplyAuto(Sampler.Sample()))); // autofire/autohold, script callbacks + joypad.set (ignored while a movie plays)
@@ -324,10 +324,11 @@ public sealed partial class EmulatorHost : IDisposable
                             // RetroAchievements: real frames only (run-ahead's speculative frames were rolled back above)
                             AchievementsFrame(tas != null || Movies.Mode == MovieMode.Playing);
                             if (Nsf != null) { Nsf.Update(); if (Nsf.Stopped) Paused = true; } // NSF player: fade, end of track, auto-advance
+                            else if (MusicActive && Music.Player.Stopped) Paused = true; // the music player: the end of the list
                         }
                         if (frameDone && np == null) AutoSaveTick(); // periodic autosave (EmulatorHost.Close.cs)
                         if (np != null) np.EndFrame();
-                        else if (frameDone && !Movies.Active && tas == null && Nsf == null) RewindCapture();
+                        else if (frameDone && !Movies.Active && tas == null && !MusicMode) RewindCapture();
                         if (frameDone) FdsTick();
                         int n = AudioFrames.Read(_core, _sampleBuf, out int ch); // frames: mono, or left/right pairs from a stereo console
                         if (frameDone) RecordVideoFrame(n, ch); // the console's own samples, before speed / rate processing (EmulatorHost.Video.cs)
@@ -375,7 +376,7 @@ public sealed partial class EmulatorHost : IDisposable
             }
             else { _skipRun++; Interlocked.Increment(ref FramesSkipped); }
             // ---- presentation + pacing (EmulatorHost.Pacing.cs) ----
-            if (present && Nsf == null) // the NSF player view shows no game picture
+            if (present && !MusicMode) // the NSF player view shows no game picture
             {
                 // vsync-locked: present here and wait for the vblank below; otherwise the present thread shows it (EmulatorHost.Exact.cs)
                 if (locked) PresentToDisplay(true);

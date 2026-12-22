@@ -30,7 +30,7 @@ public sealed partial class LibraryForm
     /// <summary>The "Systems" button at the start of the view tabs, and the tiles for the library's games.</summary>
     void AddSystemsButton(List<RomEntry> all)
     {
-        _tiles = LibrarySystems.Tiles(all.Select(e => e.System));
+        _tiles = LibrarySystems.Tiles(all.SelectMany(RomIndex.TileSystems));
         var b = new ToolStripButton("▦ Systems  " + _tiles.Count) { Tag = SystemsViewId, Padding = new Padding(4, 1, 4, 1), ToolTipText = "Ctrl+1: a tile per system", Checked = _systemsPanel.Visible };
         b.Click += (_, _) => ShowSystems();
         _views.Items.Add(b);

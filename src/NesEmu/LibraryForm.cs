@@ -59,6 +59,7 @@ public sealed partial class LibraryForm : Form
         ((int)ConsoleSystem.SuperGrafx, "SuperGrafx"),
         ((int)ConsoleSystem.Vic20, "VIC-20"), ((int)ConsoleSystem.Commodore64, "Commodore 64"),
         ((int)ConsoleSystem.Msx, "MSX"), ((int)ConsoleSystem.Msx2, "MSX2"), ((int)ConsoleSystem.FmTowns, "FM Towns"), ((int)ConsoleSystem.Atari8Bit, "Atari 8-bit"),
+        ((int)ConsoleSystem.Music, "Music (rips and playlists)"),
     };
     static readonly (int Value, string Label)[] SystemChoices = [.. BuiltInChoices, .. Platforms.Plugins.Select(p => ((int)p.System, p.Name))];
 

@@ -38,6 +38,7 @@ sealed class NsfPlayerView : UserControl
     readonly ComboBox _repeat = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 150 };
     readonly Button _export = new() { Text = "Export WAV…", AutoSize = true };
     readonly Button _viewer = new() { Text = "Audio viewer…", AutoSize = true };
+    readonly Button _addToList = new() { Text = "Add to playlist…", AutoSize = true };
     readonly Label _time = new() { AutoSize = true, Font = new Font("Consolas", 11f), Anchor = AnchorStyles.Left, Margin = new Padding(8, 6, 8, 0) };
     readonly Timeline _timeline = new() { Dock = DockStyle.Fill, Margin = new Padding(8, 4, 8, 0) };
     readonly Button _ab = new() { Text = "A–B", AutoSize = true };
@@ -122,21 +123,25 @@ sealed class NsfPlayerView : UserControl
         };
         _export.Click += (_, _) => ExportWav();
         _viewer.Click += (_, _) => _showAudioViewer();
+        _addToList.Click += (_, _) => AddToPlaylist();
         transport.Controls.Add(_prev, 0, 0); transport.Controls.Add(_play, 1, 0); transport.Controls.Add(_next, 2, 0);
         transport.Controls.Add(_time, 3, 0); transport.Controls.Add(_repeat, 5, 0);
         var more = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
         more.Controls.Add(_export); more.Controls.Add(_viewer);
         transport.Controls.Add(more, 6, 0);
 
-        // scrub bar row: the bar, then the A-B / clip controls and the clip light at its right end
-        var scrubRow = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 1, Margin = new Padding(0), Padding = new Padding(0, 0, 8, 0) };
+        // scrub bar row: the bar, then the A-B / clip controls, the clip light and Add to playlist at its right end (the
+        // transport row below has no room left for another button at the default window size)
+        var scrubRow = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 5, RowCount = 1, Margin = new Padding(0), Padding = new Padding(0, 0, 8, 0) };
         scrubRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        for (int i = 0; i < 3; i++) scrubRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        _ab.Anchor = _exportClip.Anchor = AnchorStyles.Left;
+        for (int i = 0; i < 4; i++) scrubRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        _ab.Anchor = _exportClip.Anchor = _addToList.Anchor = AnchorStyles.Left;
+        _addToList.Margin = new Padding(12, 3, 3, 3);
         _clipLight.Anchor = AnchorStyles.Left;
         _clipLight.Size = new Size(40, 22); // logical size: the view is DPI-scaled with the form
         _clipLight.Margin = new Padding(6, 0, 0, 0);
         scrubRow.Controls.Add(_timeline, 0, 0); scrubRow.Controls.Add(_ab, 1, 0); scrubRow.Controls.Add(_exportClip, 2, 0); scrubRow.Controls.Add(_clipLight, 3, 0);
+        scrubRow.Controls.Add(_addToList, 4, 0);
         _repeat.Margin = new Padding(3, 5, 3, 3);
 
         _ab.Click += (_, _) => CycleAb();
@@ -353,6 +358,31 @@ sealed class NsfPlayerView : UserControl
         });
         if (_host.Nsf is { LoopA: not null, LoopB: null } q && q.ElapsedMs <= q.LoopA) _status("Loop point B must be after A");
         Tick();
+    }
+
+    /// <summary>Adds the playing track to a playlist (.m3u, new or existing) in the music player's extended format: the NSF's
+    /// file, the song (1-based in the line, as NSF lines are), its title, length and fade.</summary>
+    void AddToPlaylist()
+    {
+        var p = _host.Nsf;
+        string? rom = _host.RomPath;
+        if (p == null || rom == null) return;
+        int song = p.Song;
+        using var dlg = new SaveFileDialog
+        {
+            Filter = "Playlist (*.m3u)|*.m3u", Title = "Add the track to a playlist (choose an existing list or name a new one)",
+            OverwritePrompt = false, InitialDirectory = Path.GetDirectoryName(rom) ?? "", FileName = "Playlist.m3u",
+        };
+        if (dlg.ShowDialog(FindForm()) != DialogResult.OK) return;
+        try
+        {
+            _host.AddToPlaylist(dlg.FileName, rom, song, p.File.TrackLabel(song), p.HasKnownLength(song) ? p.LengthMs(song) : -1, p.File.TrackFade(song));
+            _status($"Added \"{p.File.TrackLabel(song)}\" to {Path.GetFileName(dlg.FileName)}");
+        }
+        catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(FindForm(), ex.Message, "Add to playlist", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
     }
 
     /// <summary>Exports the current track as WAV; with <paramref name="fromMs"/> / <paramref name="toMs"/> only that clip (the A-B part).</summary>
