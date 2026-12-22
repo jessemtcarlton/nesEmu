@@ -48,6 +48,18 @@ The layer reads bytes; the cores understand formats. Plain sector images (`.d64`
 is at most 64 MiB in memory; a CD is read from its files instead (see "CD images" below: the bay's image for a disc holds its
 identity, the core reads sectors through `CdImage`).
 
+## Music files and playlists
+
+The music player's rips and playlists (`src/NesCore/Music`, `src/MusicCore`; manual: docs/site/manual/music-player.md) are not
+media, but they follow the same hostile-input rules. `MusicLimits` caps them: a file 32 MiB, an inflated VGZ or GSF program
+32 MiB, a playlist 1 MiB and 10000 entries, a line 4096 characters, a tag 512 characters, 256 tracks a file, 2 hours a track,
+4 levels of PSF `_lib`. Every parser checks lengths against the bytes it has before it copies or allocates, every loop over file
+data has a bound, and a damaged file is refused with `InvalidDataException` (`MusicEngines.Open` turns a parser's slip into
+that too). Playlist lines and `_lib` names resolve only inside the list's folder (`MusicPlaylist.ResolveFile`: no rooted,
+network or colon names, no `..` or empty parts, the right extension, a regular file, the size cap), the rules of
+`MediaSet.PlaylistFile` on the media-hardening branch; the two are to be shared once both are merged. `NesTest musictest`
+mutates each format's synthetic rip and playlists (bounded, with an allocation budget).
+
 ## How a core adopts it
 
 ```csharp

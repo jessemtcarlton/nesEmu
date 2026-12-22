@@ -338,6 +338,7 @@ public static class RomFiles
     /// damaged zip (NES then, whose loader reports the problem).</summary>
     public static ConsoleSystem Detect(string path)
     {
+        if (IsMusicPlayerFile(path)) return ConsoleSystem.Music;
         if (IsCdName(path)) return DetectCdFile(path);
         var s = SystemOfName(path);
         if (s is { } msx && IsMsx(msx) && CommodoreFolder(path) is { } cbm) return cbm; // a Commodore cartridge named .rom
@@ -384,6 +385,12 @@ public static class RomFiles
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException) { return ConsoleSystem.Nes; }
     }
 
+    /// <summary>A file the music player opens: a rip of a format other than NSF (single NSF files play on the NES core's NSF
+    /// player), or an .m3u playlist of music files (Music.MusicPlaylist.IsMusicPlaylist; disc lists stay with their console).</summary>
+    public static bool IsMusicPlayerFile(string path) =>
+        Music.MusicFormats.IsPlayerName(path)
+        || (Path.GetExtension(path).Equals(".m3u", StringComparison.OrdinalIgnoreCase) && Music.MusicPlaylist.IsMusicPlaylist(path));
+
     static ConsoleSystem? CommodoreFolder(string path)
     {
         string dir = Path.GetFileName(Path.GetDirectoryName(path) ?? "");
@@ -397,6 +404,7 @@ public static class RomFiles
     public static ConsoleSystem Detect(byte[] data, string fileName)
     {
         ArgumentNullException.ThrowIfNull(data);
+        if (Music.MusicFormats.IsPlayerName(fileName)) return ConsoleSystem.Music;
         if (IsZip(data))
         {
             try { return DetectZip(new MemoryStream(data, false)); }
