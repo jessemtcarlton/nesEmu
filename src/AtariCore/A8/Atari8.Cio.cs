@@ -37,7 +37,6 @@ public sealed partial class Atari8
         CioTruncated = false;
         CioTempOpen = false;
         int hid = Ram[0x340 + x];
-        DebugLog?.Invoke($"CIO x={x:X2} cmd={CioCmd} hid={hid:X2} buf={CioBuffer:X4} name={(char)PeekBus(CioBuffer)}{(char)PeekBus(CioBuffer + 1)}{(char)PeekBus(CioBuffer + 2)}{(char)PeekBus(CioBuffer + 3)}");
         if (CioCmd == 3)
         {
             if (hid != 0xFF) { CioReturn(129); return; }
@@ -199,7 +198,6 @@ public sealed partial class Atari8
     void CioReturn(byte status)
     {
         int x = CioX;
-        DebugLog?.Invoke($"CIO return {status} count={CioCount} ret={Ram[0x100 + ((Cpu.S + 1) & 0xFF)] | Ram[0x100 + ((Cpu.S + 2) & 0xFF)] << 8:X4}");
         if (CioStage != 0)
         {
             Ram[0x343 + x] = status;

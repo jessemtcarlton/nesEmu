@@ -233,11 +233,9 @@ public sealed partial class Atari8
     bool CartLeftPresent => Cart is { MapsLeft: true } || BasicOn;
     bool CartPresent => CartLeftPresent && PeekBus(0xBFFC) == 0;
 
-    [NesCore.NonState] public Action<string>? DebugLog;
 
     void BootStep()
     {
-        DebugLog?.Invoke($"boot stage {BootStage} DOSINI={RamWord(DOSINI):X4} DOSVEC={RamWord(DOSVEC):X4} BOOTQ={Ram[BOOTQ]:X2} C={Cpu.P & 1}");
         switch (BootStage)
         {
             case 0: // cartridge initialisation
@@ -447,7 +445,6 @@ public sealed partial class Atari8
         if (dev + unit - 1 == 0x31 && _disk != null) (status, cycles) = DiskCommand(cmd, buf, len, aux); // the drive: DDEVIC + DUNIT - 1
         else if (dev == 0x60 && _tapeRecords != null) (status, cycles) = TapeCommand(cmd, buf, len);
         SioStatus = status;
-        DebugLog?.Invoke($"SIO dev={dev:X2} cmd={cmd:X2} buf={buf:X4} len={len} aux={aux} -> {status} (caller {Ram[0x100 + ((Cpu.S + 1) & 0xFF)] | Ram[0x100 + ((Cpu.S + 2) & 0xFF)] << 8:X4})");
         if (!wait) { SioFinish(); return; }
         WaitKind = 1;
         WaitUntil = Cpu.Cycles + cycles;
@@ -475,11 +472,12 @@ public sealed partial class Atari8
                 // the command frame and the drive's acknowledgement go first; then the drive finds the sector and sends it (its
                 // bytes, a checksum and the completion byte)
                 if (d is AtxDisk atx) atx.HeadTrack = HeadTrack;
-                var r = d.Read(sector, _sector.AsSpan(0, n), Cpu.Cycles + CommandCycles);
+                var r = d.Read(sector, _sector.AsSpan(0, n), Cpu.Cycles);
                 if (d is AtxDisk atx2) HeadTrack = atx2.HeadTrack;
                 Ram[DVSTAT + 1] = (byte)~r.Fdc;
-                int cycles = CommandCycles + r.Wait + SectorCycles(n);
-                if (!r.Ok && r.Fdc == 0x10) return (144, CommandCycles + r.Wait + SectorCycles(0));
+                // a plain image does not say where its sectors are: about two sectors a turn, as the 810's interleave gives
+                int cycles = d is AtxDisk ? r.Wait + ReturnCycles * n / 128 : 186000 * n / 128;
+                if (!r.Ok && r.Fdc == 0x10) return (144, r.Wait + 2000);
                 for (int i = 0; i < Math.Min(n, len == 0 ? n : len); i++) WriteBus((buf + i) & 0xFFFF, _sector[i]);
                 return (r.Ok ? (byte)1 : (byte)144, cycles);
             }
@@ -510,8 +508,9 @@ public sealed partial class Atari8
         }
     }
 
-    /// <summary>A command frame (5 bytes at 19,200 baud) and the drive's acknowledgement.</summary>
-    const int CommandCycles = 6 * 932;
+    /// <summary>The 810 computing the checksum and sending a 128-byte sector (74.06 ms, Altirra Hardware Reference Manual table
+    /// 56).</summary>
+    const int ReturnCycles = 132550;
     /// <summary>The track the drive's head is over (track images time their reads by it).</summary>
     public int HeadTrack;
 

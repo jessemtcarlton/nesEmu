@@ -106,9 +106,10 @@ public sealed class AtxDisk : AtariDisk
     /// 8 µs units (26,042 a turn), so the copy of a sector that comes under the head first is read.</summary>
     const double CyclesPerTurn = 1789773.0 * 60 / 288;
     const int PositionsPerTurn = 26042;
-    /// <summary>The 810's head: about 5.3 ms a track step and 10 ms to settle (unverified figures); a sector takes about 8 ms to
-    /// pass under it.</summary>
-    const int StepCycles = 9500, SettleCycles = 17900, SectorPassCycles = 14700;
+    /// <summary>The 810's timing as the Altirra Hardware Reference Manual gives it (chapter 10, "Ideal 810 sector read timing"
+    /// and the 810's seek): the command frame, the acknowledgement and the firmware take 6.44 ms before the controller looks for
+    /// the sector; reading it takes 9.66 ms; a seek 5.3 ms a track and 10 ms to settle (CPU cycles at 1.79 MHz).</summary>
+    public const int ToControllerCycles = 11526, ReadSectorCycles = 17289, StepCycles = 9486, SettleCycles = 17898;
 
     /// <summary>The track the head is over (machine state: the caller saves it with its own).</summary>
     public int HeadTrack;
@@ -186,12 +187,12 @@ public sealed class AtxDisk : AtariDisk
         HeadTrack = track;
         var copies = _tracks[track].Where(s => s.Number == number).ToList();
         // not there: the controller gives up after looking for it for two turns
-        if (copies.Count == 0) return new(false, 0x10, seek + (int)(2 * CyclesPerTurn));
+        if (copies.Count == 0) return new(false, 0x10, ToControllerCycles + seek + (int)(2 * CyclesPerTurn));
         // the copy that comes under the head first from where the disk is once the head is there
-        long start = cycle + seek;
+        long start = cycle + ToControllerCycles + seek;
         int now = (int)(start % (long)CyclesPerTurn * PositionsPerTurn / (long)CyclesPerTurn);
         var s = copies.OrderBy(c => (c.Position - now + PositionsPerTurn) % PositionsPerTurn).First();
-        int wait = seek + (int)((long)((s.Position - now + PositionsPerTurn) % PositionsPerTurn) * (long)CyclesPerTurn / PositionsPerTurn) + SectorPassCycles;
+        int wait = ToControllerCycles + seek + (int)((long)((s.Position - now + PositionsPerTurn) % PositionsPerTurn) * (long)CyclesPerTurn / PositionsPerTurn) + ReadSectorCycles;
         if ((s.Status & 0x10) != 0) return new(false, s.Status, wait);
         int n = Math.Min(into.Length, Math.Max(0, _data.Length - s.Offset));
         if (n > 0) _data.AsSpan(s.Offset, n).CopyTo(into);
