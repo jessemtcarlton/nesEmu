@@ -31,6 +31,7 @@
   ],
   "compat": ["gb", "gbc"],
   "improvements": [
+    { "title": "GBS music rips in the music player", "detail": "Game Boy and Game Boy Color music rips (.gbs) play on this core with a small driver: timer or frame rate, double speed; also Game Boy logs in VGM files (src/MusicCore/GbsEngine.cs, VgmEngine.cs; manual: music-player.md)." },
     { "title": "No boot ROM needed", "detail": "Direct start or BeamRacer's own intro; no logo check or checksum lock-up (GameBoy.Boot.cs, GbBootRoms.cs)." },
     { "title": "Model choice", "detail": "Auto / Game Boy / Game Boy Color: monochrome games on the Color, dual-mode games on the original." },
     { "title": "Palettes for the original Game Boy", "detail": "Greyscale by default, or classic green." },

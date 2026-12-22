@@ -103,6 +103,7 @@
     "c64-pp"
   ],
   "improvements": [
+    { "title": "SID tunes in the music player", "detail": "PSID and RSID tunes (.sid) play on this core's 6510 and SID in a small C64 of the player's own: subtunes, 6581 / 8580, PAL / NTSC, up to three SIDs (src/MusicCore/SidEngine.cs; manual: music-player.md)." },
     {
       "title": "Runs without Commodore's ROMs",
       "detail": "The built-in KERNAL and BASIC load and run cartridges, programs, tapes and disks."

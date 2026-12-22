@@ -113,6 +113,7 @@
     "atari8bit"
   ],
   "improvements": [
+    { "title": "SAP music rips in the music player", "detail": "SAP rips (.sap, types B and C, mono and stereo) play on the 6502 and this core's POKEY; also POKEY logs in VGM files (src/MusicCore/SapEngine.cs; manual: music-player.md)." },
     {
       "title": "No BIOS needed",
       "detail": "The 7800 and the Lynx start without their boot ROMs, with no cartridge signature check and no encryption: homebrew and hacks that were never signed run."
