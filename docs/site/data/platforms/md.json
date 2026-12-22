@@ -49,6 +49,7 @@
     { "title": "Odd images load", "detail": ".smd, byte-swapped and copier-header images; other emulators' 16-bit-wide save files are accepted." }
   ],
   "knownIssues": [
+    { "title": "Paperboy: Start does not start the game", "detail": "In the libretro comparison Paperboy (USA, Europe) stays on its menu through the Start presses at frames 600 and 1200; in Genesis Plus GX the same input starts a game. Cause not yet found.", "source": "docs/site/data/compare/md.json" },
     { "title": "Line-based VDP", "detail": "Changes made mid-line show from the next line.", "source": "src/MdCore/MdVdp.Render.cs" },
     { "title": "Missing VDP features", "detail": "No HV counter latch, external interrupt (light guns), 128 KB VRAM mode or mode 4.", "source": "src/MdCore/MdVdp.cs" },
     { "title": "No 68000 wait states", "detail": "None for ROM, RAM or I/O; no bus error; interrupt acknowledge takes a fixed time.", "source": "src/MdCore/Md.cs" },

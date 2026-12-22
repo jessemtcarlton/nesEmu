@@ -844,3 +844,114 @@ Swept 2026-12-20 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Zool - Ninja of the 'Nth' Dimension (USA) | ok | ok |  |
 | Zoop (USA) | ok | ok |  |
 
+## Compared with reference libretro cores
+
+A sample of each set ran from power-on in BeamRacer and in a public libretro core, run as a black box, with the same scripted input (`NesTest lrcompare`; the cores, versions and rules are in [the reference-core list](../../cleanroom/LIBRETRO-REFERENCE.md)). Columns: picture likeness (mean SSIM of the luma at 160x120, 1 = the same), system-RAM likeness (share of identical blocks of 1/2048 of the RAM, at least 16 bytes, frame by frame) and sound likeness (spectral correlation per second), each at the best frame offset within ±10 frames (the picture also at the best shift within ±12 pixels of 160x120, as cores show different overscan and borders). **match**: picture >= 0.97, sound >= 0.85, RAM >= 0.95; **close**: picture >= 0.85; **diverges**: less. A difference is not a verdict: the verdict column says, after a look, whose behaviour it is (ours: a bug of ours; theirs: the reference core's; boot: power-on or boot timing only; unknown).
+
+### SG-1000 against Genesis Plus GX v1.7.4 51348f6
+
+Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames; 20 titles spread over the set.
+
+Findings:
+
+- Pictures match (0.92-1.00) and sound is close; RAM likeness 0.54-0.94 (unknown: the 1 KB of RAM and its mirrors as each core exposes them).
+
+| Result | Titles |
+|---|---|
+| match | 3 |
+| close | 17 |
+
+| Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
+|---|---|---|---|---|---|---|---|
+| H.E.R.O. (Japan) | match | 1 | 0 | 0.98 | 0.916 |  |  |
+| Hyper Sports (Japan) | match | 0.995 | 0 | 0.956 | 0.929 |  |  |
+| Pachinko II (Japan) | match | 0.998 | 0 | 0.953 | 0.978 |  |  |
+| 007 James Bond (Japan) (Othello Multivision) | close | 0.967 | 0 | 0.868 | 0.952 |  |  |
+| Bomb Jack (Japan, Australia) (Ja) | close | 0.997 | 0 | 0.896 | 0.818 |  |  |
+| Challenge Derby (Japan) (Rev 1) (Othello Multivision) | close | 0.92 | 0 | 0.674 | 0.958 |  |  |
+| Champion Golf (Japan, Europe, Australia, New Zealand) (Ja) | close | 0.992 | 0 | 0.842 | 0.912 |  |  |
+| Champion Pro Wrestling (Japan) | close | 0.952 | 0 | 0.809 | 0.969 |  |  |
+| Choplifter (Japan, Australia) (Ja) | close | 0.978 | -1 | 0.871 | 0.901 |  |  |
+| Doki Doki Penguin Land (Japan) | close | 0.999 | 0 | 0.904 | 0.91 |  |  |
+| Elevator Action (Japan) | close | 0.993 | 0 | 0.879 | 0.854 |  |  |
+| Golgo 13 (Japan) | close | 0.945 | 0 | 0.762 | 0.804 |  |  |
+| Monaco GP (Japan, Europe) (Ja) (Rev 2) | close | 1 | 0 | 0.938 | 0.86 |  |  |
+| Orguss (Japan, Europe, Australia, New Zealand) (En) | close | 0.989 | 1 | 0.837 | 0.928 |  |  |
+| Q-bert (Japan) (Othello Multivision) | close | 0.996 | 4 | 0.937 | 0.888 |  |  |
+| San-nin Mahjong (Japan) (Othello Multivision) | close | 0.958 | 0 | 0.537 | 0.883 |  |  |
+| Shinnyushain Tooru-kun (Japan) | close | 0.997 | 0 | 0.905 | 0.933 |  |  |
+| Space Armor (Japan) (Rev 1) (Othello Multivision) | close | 0.988 | 0 | 0.923 | 0.919 |  |  |
+| Star Force (Japan, Australia) (Ja) | close | 1 | 0 | 0.917 | 0.909 |  |  |
+| Yamato (Japan, Europe, Australia, New Zealand) (En) | close | 0.996 | 0 | 0.894 | 0.927 |  |  |
+
+### Master System against Genesis Plus GX v1.7.4 51348f6
+
+Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames; 20 titles spread over the set.
+
+Findings:
+
+- Compared with the FM unit off on both sides (Genesis Plus GX's "auto" gives export consoles the FM unit): 18 of 20 match. BeamRacer's sound is about 3.6 times louder (mix level only; the same notes).
+
+| Result | Titles |
+|---|---|
+| match | 18 |
+| close | 2 |
+
+| Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
+|---|---|---|---|---|---|---|---|
+| 20 em 1 (Brazil) | match | 1 | 0 | 0.988 | 0.902 |  |  |
+| Alien Syndrome (USA, Europe, Brazil) (En) | match | 0.995 | 0 | 0.986 | 0.975 |  |  |
+| Baku Baku (Brazil) (En) | match | 1 | 0 | 0.996 | 0.928 |  |  |
+| Buggy Run (Europe, Brazil) (En) | match | 1 | 1 | 0.996 | 0.97 |  |  |
+| Comical Machine Gun Joe (Japan) | match | 0.998 | 0 | 0.963 | 0.911 |  |  |
+| Dr. Robotnik's Mean Bean Machine (Europe, Brazil) (En) | match | 0.998 | 0 | 0.993 | 0.907 |  |  |
+| Fantasy Zone - The Maze (USA, Europe, Brazil) (En) | match | 0.998 | 0 | 0.991 | 0.968 |  |  |
+| Great Volleyball (USA, Europe, Brazil) (En) | match | 1 | 0 | 0.996 | 0.915 |  |  |
+| King's Quest - Quest for the Crown (USA) | match | 0.999 | 0 | 0.994 | 0.995 |  |  |
+| Masters of Combat (Europe, Brazil) (En) | match | 0.999 | 0 | 0.994 | 0.969 |  |  |
+| Mortal Kombat II (Europe, Brazil) (En) | match | 1 | 0 | 0.995 | 0.986 |  |  |
+| Penguin Land (USA, Europe) | match | 0.983 | 0 | 0.984 | 0.923 |  |  |
+| Sapo Xule - O Mestre do Kung Fu (Brazil) | match | 1 | 0 | 0.996 | 0.943 |  |  |
+| Sitio do Picapau Amarelo (Brazil) | match | 1 | 0 | 0.999 | 0.995 |  |  |
+| Spider-Man (USA, Europe, Brazil) (En) | match | 0.998 | 1 | 0.996 | 0.979 |  |  |
+| Super Racing (Japan) | match | 1 | 0 | 0.995 | 0.973 |  |  |
+| Time Soldiers (USA, Europe, Brazil) (En) | match | 0.976 | 0 | 0.954 | 0.925 |  |  |
+| Wonder Boy in Monster Land (USA, Europe) | match | 1 | 0 | 0.996 | 0.958 |  |  |
+| Ghost House (USA, Europe, Brazil) (En) | close | 0.877 | -1 | 0.911 | 0.583 | boot | RAM differs from frame 31 and play differs after it: a random seed from the power-on state |
+| R-Type (World) | close | 0.967 | -1 | 0.959 | 0.931 |  |  |
+
+### Game Gear against Genesis Plus GX v1.7.4 51348f6
+
+Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames; 20 titles spread over the set.
+
+Findings:
+
+- All 20 sampled titles match.
+
+| Result | Titles |
+|---|---|
+| match | 20 |
+
+| Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
+|---|---|---|---|---|---|---|---|
+| 5 in One FunPak (USA) | match | 0.999 | 0 | 0.995 | 0.977 |  |  |
+| Baku Baku (USA) | match | 0.999 | 0 | 0.996 | 0.939 |  |  |
+| Captain America and the Avengers (USA) | match | 0.999 | 0 | 1 | 0.987 |  |  |
+| Cool Spot (USA) | match | 0.998 | 1 | 0.995 | 0.989 |  |  |
+| Dynamite Headdy (USA, Europe) | match | 1 | 0 | 0.997 | 0.944 |  |  |
+| Foreman for Real (Japan, USA) (En) | match | 1 | 0 | 0.996 | 0.984 |  |  |
+| Gojira - Kaijuu Daishingeki (Japan) | match | 1 | 0 | 0.995 | 0.952 |  |  |
+| J.League Soccer - Dream Eleven (Japan) | match | 1 | 0 | 0.998 | 0.941 |  |  |
+| KLAX (USA, Europe) | match | 0.999 | 1 | 0.995 | 1 |  |  |
+| Magic Knight Rayearth (Japan) | match | 0.987 | 3 | 0.985 | 0.956 |  |  |
+| Monster Truck Wars (USA, Europe) | match | 0.988 | -1 | 0.984 | 0.97 |  |  |
+| Ninku (Japan) | match | 0.999 | 0 | 0.992 | 0.986 |  |  |
+| Phantasy Star Adventure (Japan) | match | 1 | 0 | 1 | 0.946 |  |  |
+| Pro Yakyuu GG League (Japan) | match | 1 | 0 | 0.998 | 0.969 |  |  |
+| Royal Stone - Hirakareshi Toki no Tobira (Japan) | match | 0.996 | 0 | 0.995 | 0.959 |  |  |
+| Slider (USA, Europe) | match | 0.993 | 0 | 0.991 | 0.96 |  |  |
+| Spider-Man - X-Men - Arcade's Revenge (USA) | match | 1 | 1 | 0.997 | 0.965 |  |  |
+| Super Space Invaders (USA, Europe) | match | 0.999 | 0 | 0.998 | 0.957 |  |  |
+| Tempo Jr. (World) | match | 1 | 0 | 0.997 | 0.968 |  |  |
+| Wizard Pinball (Europe) | match | 1 | 0 | 0.995 | 0.958 |  |  |
+

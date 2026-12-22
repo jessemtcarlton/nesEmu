@@ -354,3 +354,65 @@ Swept 2026-12-21 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Daimakaimura (Japan) | ok | ok | 342x240 |
 | Madou King Granzort (Japan) | ok | ok | 256x240 |
 
+## Compared with reference libretro cores
+
+A sample of each set ran from power-on in BeamRacer and in a public libretro core, run as a black box, with the same scripted input (`NesTest lrcompare`; the cores, versions and rules are in [the reference-core list](../../cleanroom/LIBRETRO-REFERENCE.md)). Columns: picture likeness (mean SSIM of the luma at 160x120, 1 = the same), system-RAM likeness (share of identical blocks of 1/2048 of the RAM, at least 16 bytes, frame by frame) and sound likeness (spectral correlation per second), each at the best frame offset within ±10 frames (the picture also at the best shift within ±12 pixels of 160x120, as cores show different overscan and borders). **match**: picture >= 0.97, sound >= 0.85, RAM >= 0.95; **close**: picture >= 0.85; **diverges**: less. A difference is not a verdict: the verdict column says, after a look, whose behaviour it is (ours: a bug of ours; theirs: the reference core's; boot: power-on or boot timing only; unknown).
+
+### PC Engine against Beetle PCE v1.29.0 974fe08
+
+Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames; 20 titles spread over the set.
+
+Findings:
+
+- 16 of 20 match once the host names a pad in ports 1 and 2 (Beetle PCE reads no pad until then).
+
+| Result | Titles |
+|---|---|
+| match | 16 |
+| close | 1 |
+| diverges | 3 |
+
+| Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
+|---|---|---|---|---|---|---|---|
+| 1943 Kai (Japan) | match | 0.987 | 0 | 0.976 | 0.978 |  |  |
+| Barunba (Japan) | match | 0.998 | -1 | 0.989 | 0.922 |  |  |
+| Bonk's Adventure (USA) | match | 0.986 | 0 | 0.977 | 0.981 |  |  |
+| Chibi Maruko-chan - Quiz de Piihyara (Japan) | match | 0.998 | 0 | 0.986 | 0.925 |  |  |
+| Dragon Spirit (USA) | match | 0.998 | 0 | 0.993 | 0.979 |  |  |
+| Fighting Run (Japan) | match | 0.985 | -1 | 0.979 | 0.997 |  |  |
+| Hisou Kihei X-SERD (Japan) | match | 0.993 | -1 | 0.951 | 0.925 |  |  |
+| Keith Courage in Alpha Zones (USA) | match | 0.996 | 0 | 0.98 | 0.988 |  |  |
+| Mahjong Gakuen - Touma Soushirou Toujou (Japan) | match | 0.979 | 0 | 0.994 | 0.983 |  |  |
+| Momotarou Katsugeki (Japan) | match | 0.995 | -3 | 0.968 | 0.913 |  |  |
+| Parasol Stars - The Story of Bubble Bobble III (USA) | match | 0.983 | -1 | 0.98 | 0.987 |  |  |
+| Pro Yakyuu World Stadium (Japan) | match | 0.999 | 0 | 0.996 | 0.997 |  |  |
+| Soldier Blade - Special Version (Japan) | match | 1 | -1 | 0.976 | 0.991 |  |  |
+| Super Volleyball (USA) | match | 0.998 | 0 | 0.993 | 0.976 |  |  |
+| Tower of Druaga, The (Japan) | match | 0.998 | -1 | 0.994 | 0.998 |  |  |
+| Wai Wai Mahjong - Yukai na Janyuu-tachi (Japan) | match | 0.991 | 0 | 0.951 | 0.935 |  |  |
+| Ganbare! Golf Boys (Japan) | close | 0.969 | 1 | 0.965 | 0.977 |  |  |
+| Darius Plus (Japan) (SG Enhanced) | diverges | 0.683 | 0 | 0.955 | 0.952 | boot | the same stage with the enemies a few frames apart |
+| NHK Taiga Drama - Taiheiki (Japan) | diverges | 0.275 | -10 | 0.919 | 0.314 | unknown | BeamRacer is still on the opening text at frame 1799; Beetle PCE is on the map |
+| Samurai-Ghost (USA) | diverges | 0.686 | 3 | 0.955 | 0.973 | unknown | the same scene with the scroll a few pixels apart |
+
+### SuperGrafx against Beetle SuperGrafx v1.29.0 9c11dcd
+
+Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames; 5 titles spread over the set.
+
+Findings:
+
+- 3 of 5 match; the two close ones show the same screens a frame apart.
+
+| Result | Titles |
+|---|---|
+| match | 3 |
+| close | 2 |
+
+| Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
+|---|---|---|---|---|---|---|---|
+| Aldynes - The Misson Code for Rage Crisis (Japan) | match | 1 | 0 | 0.998 | 0.992 |  |  |
+| Battle Ace (Japan) | match | 0.973 | 0 | 0.984 | 0.953 |  |  |
+| Madou King Granzort (Japan) | match | 0.998 | 0 | 0.998 | 0.985 |  |  |
+| 1941 - Counter Attack (Japan) | close | 0.958 | 0 | 0.988 | 0.906 |  |  |
+| Daimakaimura (Japan) | close | 0.877 | -1 | 0.994 | 0.993 |  |  |
+

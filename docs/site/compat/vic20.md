@@ -422,3 +422,42 @@ Swept 2026-12-21 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | [BIOS] Commodore VIC-20 (Sweden) | fails | loadfail | InvalidDataException: Not a program, tape, disk or cartridge this machine can use; known issue: Firmware zips in the set |
 | [BIOS] Commodore VIC-20 (USA) | fails | loadfail | InvalidDataException: Not a program, tape, disk or cartridge this machine can use; known issue: Firmware zips in the set |
 
+## Compared with reference libretro cores
+
+A sample of each set ran from power-on in BeamRacer and in a public libretro core, run as a black box, with the same scripted input (`NesTest lrcompare`; the cores, versions and rules are in [the reference-core list](../../cleanroom/LIBRETRO-REFERENCE.md)). Columns: picture likeness (mean SSIM of the luma at 160x120, 1 = the same), system-RAM likeness (share of identical blocks of 1/2048 of the RAM, at least 16 bytes, frame by frame) and sound likeness (spectral correlation per second), each at the best frame offset within ±10 frames (the picture also at the best shift within ±12 pixels of 160x120, as cores show different overscan and borders). **match**: picture >= 0.97, sound >= 0.85, RAM >= 0.95; **close**: picture >= 0.85; **diverges**: less. A difference is not a verdict: the verdict column says, after a look, whose behaviour it is (ours: a bug of ours; theirs: the reference core's; boot: power-on or boot timing only; unknown).
+
+### VIC-20 against VICE xvic 3.10 cd72607
+
+Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames; 20 titles spread over the set.
+
+Findings:
+
+- As for the C64: VICE ignores the scripted keys, and runs 7 of the 20 sampled games as NTSC (60 Hz) while BeamRacer runs PAL; the pictures differ in size and border (233x240 against 448x284, or 400x234 for the NTSC ones: VICE shows them twice as wide). Not triaged.
+
+| Result | Titles |
+|---|---|
+| diverges | 20 |
+
+| Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
+|---|---|---|---|---|---|---|---|
+| A.E. (World) | diverges | 0.261 | 0 | 0.061 | 0.6 |  |  |
+| Amok! (World) | diverges | 0.123 | 0 | 0.141 | 1 |  |  |
+| Avenger (Japan, USA) | diverges | 0.481 | 2 | 0.029 | 0.966 |  |  |
+| Cave-in (World) (Alt) | diverges | 0.585 | 0 | 0.035 | 0.441 |  |  |
+| Cosmic Cruncher (World) (Alt 2) | diverges | 0.168 | 0 | 0.067 | 1 |  |  |
+| Defender (World) (v1.1) | diverges | 0.719 | 0 | 0.085 | 0.096 |  |  |
+| Face Maker (World) | diverges | 0.4 | 8 | 0.059 | 0.993 |  |  |
+| Ghost Manor (Japan, USA) | diverges | 0.485 | 5 | 0.13 | 0.991 |  |  |
+| Jungle Hunt (Japan, USA) | diverges | 0.409 | 8 | 0.064 | 0.264 |  |  |
+| Medieval Joust (World) (Alt) | diverges | 0.836 | 0 | 0.132 | 1 |  |  |
+| Money Wars (Japan, USA) (Alt 2) | diverges | 0.203 | 8 | 0.073 | 1 |  |  |
+| Number Crunch (Japan, USA) | diverges | 0.482 | 0 | 0.035 | 0.594 |  |  |
+| Pirate's Cove Adventure (World) (SYS 32592) | diverges | 0.137 | 0 | 0.025 | 1 |  |  |
+| Raid on Fort Knox (World) (Alt) | diverges | 0.325 | 0 | 0.082 | 0.171 |  |  |
+| Robot Panic (World) (Alt) | diverges | 0.373 | 1 | 0.059 | 0.714 |  |  |
+| Serpentine (Europe) | diverges | 0.498 | 0 | 0.109 | 0.25 |  |  |
+| Spider City (Japan, USA) (Alt) | diverges | 0.369 | 0 | 0.116 | 0.172 |  |  |
+| Story Machine (World) | diverges | 0.136 | 0 | 0.025 | 1 |  |  |
+| Titan (World) | diverges | 0.41 | 8 | 0.021 | 0.943 |  |  |
+| VIC Super Lander (Japan, USA) | diverges | 0.383 | 0 | 0.038 | 0.931 |  |  |
+

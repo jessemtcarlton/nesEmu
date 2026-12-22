@@ -53,6 +53,7 @@ Every known gap, per platform, with where it is documented in the code or the cl
 
 ## Game Boy Advance
 
+- **Classic NES Series - Metroid: stays on the title screen.** In the libretro comparison (docs/site/data/compare/gba.json) the game stays on its title screen through the Start presses at frames 600 and 1200; in mGBA the same input starts the game. The Classic NES Series games are known to depend on fine timing; cause not yet found. (`docs/site/data/compare/gba.json`)
 - **Line renderer.** Register changes in the middle of a line show from the next line. (`src/GbaCore/GbaPpu.cs`)
 - **Approximate prefetch buffer.** The cartridge prefetch is approximate; CPU/PPU VRAM contention is not modelled. (`src/GbaCore/Gba.Bus.cs`)
 - **DMA not interleaved.** A DMA runs to completion between instructions. (`docs/cleanroom/GBACORE.md`)
@@ -82,6 +83,7 @@ Every known gap, per platform, with where it is documented in the code or the cl
 
 ## Mega Drive / Genesis / 32X / Sega CD
 
+- **Paperboy: Start does not start the game.** In the libretro comparison Paperboy (USA, Europe) stays on its menu through the Start presses at frames 600 and 1200; in Genesis Plus GX the same input starts a game. Cause not yet found. (`docs/site/data/compare/md.json`)
 - **Line-based VDP.** Changes made mid-line show from the next line. (`src/MdCore/MdVdp.Render.cs`)
 - **Missing VDP features.** No HV counter latch, external interrupt (light guns), 128 KB VRAM mode or mode 4. (`src/MdCore/MdVdp.cs`)
 - **No 68000 wait states.** None for ROM, RAM or I/O; no bus error; interrupt acknowledge takes a fixed time. (`src/MdCore/Md.cs`)
@@ -138,6 +140,7 @@ Every known gap, per platform, with where it is documented in the code or the cl
 
 ## MSX / MSX2
 
+- **Moai no Hibou: garbled screen.** In the libretro comparison (NesTest lrcompare, docs/site/data/compare/msx.json) Moai no Hibou (Japan) shows striped garbage from the first frames and a garbled title screen on BeamRacer's built-in BIOS, where blueMSX shows the title and the game. Not yet tried with the original BIOS; cause not yet found. (`docs/site/data/compare/msx.json`)
 - **BASIC cartridges need the original ROMs.** Cartridges that hold a BASIC program (their header's TEXT entry) cannot run on the built-in BIOS, which has no BASIC; the start screen says so. (`src/MsxCore/MsxBios.cs`)
 - **Games that end on the built-in start screen.** No cartridge took over: R-Type and King Knight's boards, and a few others, are not started by the built-in BIOS (cause not yet found). (`compat sweeps on branch msx`)
 - **Japanese text in the BIOS font.** The built-in font has no kana or graphic characters of the Japanese character set, so games that print Japanese through the BIOS show other glyphs. (`src/MsxCore/MsxFont.cs`)
@@ -159,10 +162,12 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **5200 analog stick is digital.** The stick follows the d-pad: a direction pushes it to its edge. Games that steer by how far the stick is pushed (Pole Position, Star Raiders, Missile Command's speed) cannot be steered gently; there are no analog axes in the input frame yet. (`src/AtariCore/A5200/Atari5200.Input.cs`)
 - **5200: K-Razy Shoot-Out shows nothing.** The game starts and runs but its screen stays one colour; it was poor under the original firmware too, so the cause is in the chips, not the firmware (not found yet). (`src/AtariCore/A8/Antic.cs`)
 - **5200: Frogger II's status line.** The text line at the bottom of the screen draws wrong glyphs (seen in the sweep's last frame; cause not found). (`src/AtariCore/A8/Antic.cs`)
+- **400/800/XL/XE: no BASIC, copy-protected A.E..** BeamRacer's OS has no BASIC: programs in BASIC need the original BASIC ROM (Air Rescue I returns to DOS and crashes, probably for this; unverified). A.E. (Side A)'s loader reads phantom sectors whose copy depends on the drive's exact timing; with the manual's ideal 810 timing it takes a path that crashes. Programs calling undocumented OS routines need the original OS. XIO 18 (fill) draws a line. The Kryoflux flux images of the set are not read. (`src/AtariCore/A8/Atari8.Os.cs`)
 - **Sweep, Atari 2600.** 4 fail, 0 unsupported, 8 flagged of 482 (2026-12-21): [list](compat/atari8.md).
 - **Sweep, Atari 5200.** 1 fail, 0 unsupported, 3 flagged of 71 (2026-12-22): [list](compat/atari8.md).
 - **Sweep, Atari 7800.** 1 fail, 0 unsupported, 3 flagged of 59 (2026-12-21): [list](compat/atari8.md).
 - **Sweep, Atari Lynx.** 0 fail, 0 unsupported, 1 flagged of 74 (2026-12-21): [list](compat/atari8.md).
+- **Sweep, Atari 400/800/XL/XE.** 2 fail, 0 unsupported, 0 flagged of 5 (2026-12-22): [list](compat/atari8.md).
 
 ## FM Towns
 

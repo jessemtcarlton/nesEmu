@@ -1550,3 +1550,42 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Zombie Nation (USA) | flagged | blank-end | one colour since frame 3588 |
 | Zunou Senkan Galg (Japan) (En) | ok | ok |  |
 
+## Compared with reference libretro cores
+
+A sample of each set ran from power-on in BeamRacer and in a public libretro core, run as a black box, with the same scripted input (`NesTest lrcompare`; the cores, versions and rules are in [the reference-core list](../../cleanroom/LIBRETRO-REFERENCE.md)). Columns: picture likeness (mean SSIM of the luma at 160x120, 1 = the same), system-RAM likeness (share of identical blocks of 1/2048 of the RAM, at least 16 bytes, frame by frame) and sound likeness (spectral correlation per second), each at the best frame offset within ±10 frames (the picture also at the best shift within ±12 pixels of 160x120, as cores show different overscan and borders). **match**: picture >= 0.97, sound >= 0.85, RAM >= 0.95; **close**: picture >= 0.85; **diverges**: less. A difference is not a verdict: the verdict column says, after a look, whose behaviour it is (ours: a bug of ours; theirs: the reference core's; boot: power-on or boot timing only; unknown).
+
+### NES against Mesen 0.9.9
+
+Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames; 20 titles spread over the set.
+
+Findings:
+
+- All 20 sampled titles match Mesen in picture, sound and RAM.
+
+| Result | Titles |
+|---|---|
+| match | 20 |
+
+| Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
+|---|---|---|---|---|---|---|---|
+| '89 Dennou Kyuusei Uranai (Japan) | match | 1 | 0 | 0.984 | 0.991 |  |  |
+| Astro Fang - Super Machine (Japan) | match | 1 | 0 | 0.995 | 0.979 |  |  |
+| Bill Elliott's NASCAR Challenge (USA) | match | 0.998 | 0 | 0.974 | 0.981 |  |  |
+| Chiyonofuji no Ooichou (Japan) | match | 0.993 | 0 | 0.976 | 0.962 |  |  |
+| Desert Commander (USA) | match | 1 | 0 | 0.995 | 0.981 |  |  |
+| Elevator Action (USA) | match | 0.999 | 0 | 0.978 | 0.992 |  |  |
+| Flintstones, The - The Rescue of Dino & Hoppy (USA) | match | 1 | 0 | 0.968 | 0.986 |  |  |
+| Gotcha! - The Sport! (USA) | match | 1 | 0 | 0.98 | 0.97 |  |  |
+| I Love Softball (Japan) | match | 1 | 0 | 0.995 | 0.947 |  |  |
+| Juuouki (Japan) | match | 1 | 0 | 0.987 | 0.985 |  |  |
+| Lasalle Ishii no Child's Quest (Japan) | match | 1 | 0 | 0.991 | 0.991 |  |  |
+| Mario's Time Machine (USA) | match | 1 | 0 | 0.992 | 0.989 |  |  |
+| Ms. Pac-Man (USA) (Namco) | match | 1 | 0 | 0.995 | 0.997 |  |  |
+| Othello (USA) | match | 1 | 0 | 0.996 | 0.988 |  |  |
+| Q-bert (USA) | match | 0.998 | 0 | 0.991 | 0.989 |  |  |
+| Sanma no Meitantei (Japan) | match | 1 | 0 | 0.994 | 0.988 |  |  |
+| Slalom (USA) | match | 0.996 | 0 | 0.967 | 0.986 |  |  |
+| Super Spike V'Ball (USA) | match | 1 | 0 | 0.981 | 0.977 |  |  |
+| Tiny Toon Adventures (USA) | match | 0.999 | 0 | 0.965 | 0.974 |  |  |
+| Wagyan Land 3 (Japan) | match | 0.994 | 0 | 0.952 | 0.959 |  |  |
+

@@ -1,0 +1,233 @@
+{
+  "set": "nes",
+  "name": "NES",
+  "date": "2026-12-22",
+  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames",
+  "reference": "Mesen 0.9.9",
+  "sample": 20,
+  "titles": [
+    {
+      "title": "'89 Dennou Kyuusei Uranai (Japan)",
+      "status": "match",
+      "ssim": 1,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9839,
+      "ramIdentical": 3,
+      "ramDivergence": 2,
+      "audio": 0.9912
+    },
+    {
+      "title": "Astro Fang - Super Machine (Japan)",
+      "status": "match",
+      "ssim": 0.9997,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9954,
+      "ramIdentical": 739,
+      "ramDivergence": 2,
+      "audio": 0.9785
+    },
+    {
+      "title": "Bill Elliott's NASCAR Challenge (USA)",
+      "status": "match",
+      "ssim": 0.9979,
+      "videoOffset": 0,
+      "videoDivergence": 209,
+      "ram": 0.9735,
+      "ramIdentical": 2,
+      "ramDivergence": 2,
+      "audio": 0.981
+    },
+    {
+      "title": "Chiyonofuji no Ooichou (Japan)",
+      "status": "match",
+      "ssim": 0.9931,
+      "videoOffset": 0,
+      "videoDivergence": 278,
+      "ram": 0.9762,
+      "ramIdentical": 8,
+      "ramDivergence": 8,
+      "audio": 0.9618
+    },
+    {
+      "title": "Desert Commander (USA)",
+      "status": "match",
+      "ssim": 1,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.995,
+      "ramIdentical": 680,
+      "ramDivergence": 2,
+      "audio": 0.9809
+    },
+    {
+      "title": "Elevator Action (USA)",
+      "status": "match",
+      "ssim": 0.9989,
+      "videoOffset": 0,
+      "videoDivergence": 1336,
+      "ram": 0.9782,
+      "ramIdentical": 753,
+      "ramDivergence": 1,
+      "audio": 0.9915
+    },
+    {
+      "title": "Flintstones, The - The Rescue of Dino & Hoppy (USA)",
+      "status": "match",
+      "ssim": 1,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9684,
+      "ramIdentical": 3,
+      "ramDivergence": 3,
+      "audio": 0.9857
+    },
+    {
+      "title": "Gotcha! - The Sport! (USA)",
+      "status": "match",
+      "ssim": 1,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9803,
+      "ramIdentical": 40,
+      "ramDivergence": 4,
+      "audio": 0.9703
+    },
+    {
+      "title": "I Love Softball (Japan)",
+      "status": "match",
+      "ssim": 1,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9946,
+      "ramIdentical": 566,
+      "ramDivergence": 4,
+      "audio": 0.9465
+    },
+    {
+      "title": "Juuouki (Japan)",
+      "status": "match",
+      "ssim": 1,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9865,
+      "ramIdentical": 4,
+      "ramDivergence": 3,
+      "audio": 0.985
+    },
+    {
+      "title": "Lasalle Ishii no Child's Quest (Japan)",
+      "status": "match",
+      "ssim": 1,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9911,
+      "ramIdentical": 347,
+      "ramDivergence": 6,
+      "audio": 0.9906
+    },
+    {
+      "title": "Mario's Time Machine (USA)",
+      "status": "match",
+      "ssim": 1,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.992,
+      "ramIdentical": 439,
+      "ramDivergence": 2,
+      "audio": 0.9886
+    },
+    {
+      "title": "Ms. Pac-Man (USA) (Namco)",
+      "status": "match",
+      "ssim": 1,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9947,
+      "ramIdentical": 584,
+      "ramDivergence": 6,
+      "audio": 0.9974
+    },
+    {
+      "title": "Othello (USA)",
+      "status": "match",
+      "ssim": 1,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9961,
+      "ramIdentical": 897,
+      "ramDivergence": 3,
+      "audio": 0.9882
+    },
+    {
+      "title": "Q-bert (USA)",
+      "status": "match",
+      "ssim": 0.9982,
+      "videoOffset": 0,
+      "videoDivergence": 262,
+      "ram": 0.9906,
+      "ramIdentical": 594,
+      "ramDivergence": 3,
+      "audio": 0.9891
+    },
+    {
+      "title": "Sanma no Meitantei (Japan)",
+      "status": "match",
+      "ssim": 1,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9943,
+      "ramIdentical": 486,
+      "ramDivergence": 5,
+      "audio": 0.9879
+    },
+    {
+      "title": "Slalom (USA)",
+      "status": "match",
+      "ssim": 0.9961,
+      "videoOffset": 0,
+      "videoDivergence": 47,
+      "ram": 0.9673,
+      "ramIdentical": 2,
+      "ramDivergence": 2,
+      "audio": 0.986
+    },
+    {
+      "title": "Super Spike V'Ball (USA)",
+      "status": "match",
+      "ssim": 1,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9807,
+      "ramIdentical": 130,
+      "ramDivergence": 8,
+      "audio": 0.9766
+    },
+    {
+      "title": "Tiny Toon Adventures (USA)",
+      "status": "match",
+      "ssim": 0.9985,
+      "videoOffset": 0,
+      "videoDivergence": 218,
+      "ram": 0.9648,
+      "ramIdentical": 2,
+      "ramDivergence": 2,
+      "audio": 0.9738
+    },
+    {
+      "title": "Wagyan Land 3 (Japan)",
+      "status": "match",
+      "ssim": 0.9944,
+      "videoOffset": 0,
+      "videoDivergence": 608,
+      "ram": 0.9523,
+      "ramIdentical": 6,
+      "ramDivergence": 5,
+      "audio": 0.959
+    }
+  ],
+  "triage": [
+    "All 20 sampled titles match Mesen in picture, sound and RAM."
+  ]
+}

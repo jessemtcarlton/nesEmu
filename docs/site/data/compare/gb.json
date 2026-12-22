@@ -1,0 +1,235 @@
+{
+  "set": "gb",
+  "name": "Game Boy",
+  "date": "2026-12-22",
+  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames",
+  "reference": "Gambatte v0.5.0-netlink c0d68b5",
+  "sample": 20,
+  "titles": [
+    {
+      "title": "3 Choume no Tama - Tama and Friends - 3 Choume Obake Panic!! (Japan)",
+      "status": "match",
+      "ssim": 0.9944,
+      "videoOffset": -2,
+      "videoDivergence": 70,
+      "ram": 0.9623,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9514
+    },
+    {
+      "title": "Ayakashi no Shiro (Japan)",
+      "status": "match",
+      "ssim": 0.9958,
+      "videoOffset": 0,
+      "videoDivergence": 304,
+      "ram": 0.9971,
+      "ramIdentical": 869,
+      "ramDivergence": 12,
+      "audio": 0.9882
+    },
+    {
+      "title": "Bonk's Adventure (USA)",
+      "status": "match",
+      "ssim": 0.9849,
+      "videoOffset": 0,
+      "videoDivergence": 76,
+      "ram": 0.9746,
+      "ramIdentical": 283,
+      "ramDivergence": 11,
+      "audio": 0.9891
+    },
+    {
+      "title": "Choplifter II - Rescue & Survive (USA)",
+      "status": "match",
+      "ssim": 0.999,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9975,
+      "ramIdentical": 644,
+      "ramDivergence": 281,
+      "audio": 0.9834
+    },
+    {
+      "title": "Doraemon no Study Boy 1 - Shou 1 Kokugo Kanji (Japan)",
+      "status": "diverges",
+      "ssim": 0.493,
+      "videoOffset": -4,
+      "videoDivergence": 176,
+      "ram": 0.9511,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.7102,
+      "verdict": "unknown",
+      "note": "the walking animation is a few frames apart from frame 176; at the end Gambatte has taken an A press into the first menu item and BeamRacer is still on the menu"
+    },
+    {
+      "title": "Final Fantasy Legend II (USA)",
+      "status": "match",
+      "ssim": 0.9999,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.968,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9963
+    },
+    {
+      "title": "Go Go Ackman (Japan) (SGB Enhanced)",
+      "status": "close",
+      "ssim": 0.9858,
+      "videoOffset": -2,
+      "videoDivergence": 294,
+      "ram": 0.6703,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9193
+    },
+    {
+      "title": "Hercules (USA, Europe) (SGB Enhanced)",
+      "status": "match",
+      "ssim": 0.9992,
+      "videoOffset": -2,
+      "videoDivergence": -1,
+      "ram": 0.9968,
+      "ramIdentical": 230,
+      "ramDivergence": 23,
+      "audio": 0.9
+    },
+    {
+      "title": "Jinsei Game (Japan) (SGB Enhanced)",
+      "status": "close",
+      "ssim": 0.9936,
+      "videoOffset": 0,
+      "videoDivergence": 109,
+      "ram": 0.9273,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9613
+    },
+    {
+      "title": "Konami GB Collection Vol.3 (Japan) (SGB Enhanced)",
+      "status": "close",
+      "ssim": 0.9845,
+      "videoOffset": 0,
+      "videoDivergence": 42,
+      "ram": 0.9827,
+      "ramIdentical": 33,
+      "ramDivergence": 18,
+      "audio": 0.8124
+    },
+    {
+      "title": "Master Karateka (Japan)",
+      "status": "match",
+      "ssim": 0.9989,
+      "videoOffset": 0,
+      "videoDivergence": 603,
+      "ram": 0.9907,
+      "ramIdentical": 51,
+      "ramDivergence": 9,
+      "audio": 0.9791
+    },
+    {
+      "title": "Monster Maker 2 - Uru no Hiken (Japan)",
+      "status": "close",
+      "ssim": 0.9859,
+      "videoOffset": 0,
+      "videoDivergence": 44,
+      "ram": 0.8889,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9906
+    },
+    {
+      "title": "NHL Hockey 95 (USA, Europe) (SGB Enhanced)",
+      "status": "match",
+      "ssim": 0.9994,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.967,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9984
+    },
+    {
+      "title": "Palamedes (Europe)",
+      "status": "match",
+      "ssim": 0.9758,
+      "videoOffset": 0,
+      "videoDivergence": 70,
+      "ram": 0.9963,
+      "ramIdentical": 1130,
+      "ramDivergence": 27,
+      "audio": 0.9548
+    },
+    {
+      "title": "Populous (Europe)",
+      "status": "match",
+      "ssim": 0.9988,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9987,
+      "ramIdentical": 1751,
+      "ramDivergence": 936,
+      "audio": 0.9768
+    },
+    {
+      "title": "Roger Clemens' MVP Baseball (USA) (Rev 1)",
+      "status": "match",
+      "ssim": 0.9995,
+      "videoOffset": 0,
+      "videoDivergence": -1,
+      "ram": 0.9931,
+      "ramIdentical": 1,
+      "ramDivergence": 5,
+      "audio": 0.9919
+    },
+    {
+      "title": "Sneaky Snakes (USA, Europe)",
+      "status": "match",
+      "ssim": 0.9752,
+      "videoOffset": 0,
+      "videoDivergence": 310,
+      "ram": 0.98,
+      "ramIdentical": 4,
+      "ramDivergence": 316,
+      "audio": 0.9676
+    },
+    {
+      "title": "Super James Pond (Europe)",
+      "status": "close",
+      "ssim": 0.9505,
+      "videoOffset": 0,
+      "videoDivergence": 30,
+      "ram": 0.2,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.9738
+    },
+    {
+      "title": "Tokoro's Mahjong Jr. (Japan) (SGB Enhanced)",
+      "status": "match",
+      "ssim": 0.9958,
+      "videoOffset": 0,
+      "videoDivergence": 65,
+      "ram": 0.9892,
+      "ramIdentical": 4,
+      "ramDivergence": 14,
+      "audio": 0.9697
+    },
+    {
+      "title": "Wario Land - Super Mario Land 3 (World)",
+      "status": "match",
+      "ssim": 0.9892,
+      "videoOffset": -1,
+      "videoDivergence": 157,
+      "ram": 0.9963,
+      "ramIdentical": 12,
+      "ramDivergence": 12,
+      "audio": 0.9549
+    }
+  ],
+  "triage": [
+    "14 of 20 match; the close ones show the same pictures (0.95-0.99) with RAM that drifts (work-RAM areas the games do not clear)."
+  ]
+}

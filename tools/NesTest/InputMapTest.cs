@@ -3,7 +3,7 @@ using NesCore;
 using NesEmu;
 
 /// <summary>
-/// "inputmaptest": the desktop input bindings (src/NesEmu/InputMap.cs) without devices or windows.
+/// "inputmaptest": the desktop input bindings (src/BeamRacer.Host/InputMap.cs) without devices or windows.
 /// - default bindings reproduce the original hard-coded input exactly (keyboard, XInput pads 1-4, turbo, hotkeys), checked
 ///   against a copy of the old code over random key / pad states;
 /// - text and settings.json round trips, old settings files (no InputMap) and partial maps load with the defaults;

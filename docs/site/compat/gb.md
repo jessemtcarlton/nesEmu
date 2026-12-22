@@ -2045,3 +2045,81 @@ Swept 2026-12-19 with NesTest compat, 60 s per game, scripted input. Source: ear
 | Zoids - Shirogane no Juukishin Liger Zero (Japan) | ok | ok |  |
 | Zok Zok Heroes (Japan) | ok | ok |  |
 
+## Compared with reference libretro cores
+
+A sample of each set ran from power-on in BeamRacer and in a public libretro core, run as a black box, with the same scripted input (`NesTest lrcompare`; the cores, versions and rules are in [the reference-core list](../../cleanroom/LIBRETRO-REFERENCE.md)). Columns: picture likeness (mean SSIM of the luma at 160x120, 1 = the same), system-RAM likeness (share of identical blocks of 1/2048 of the RAM, at least 16 bytes, frame by frame) and sound likeness (spectral correlation per second), each at the best frame offset within ±10 frames (the picture also at the best shift within ±12 pixels of 160x120, as cores show different overscan and borders). **match**: picture >= 0.97, sound >= 0.85, RAM >= 0.95; **close**: picture >= 0.85; **diverges**: less. A difference is not a verdict: the verdict column says, after a look, whose behaviour it is (ours: a bug of ours; theirs: the reference core's; boot: power-on or boot timing only; unknown).
+
+### Game Boy against Gambatte v0.5.0-netlink c0d68b5
+
+Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames; 20 titles spread over the set.
+
+Findings:
+
+- 14 of 20 match; the close ones show the same pictures (0.95-0.99) with RAM that drifts (work-RAM areas the games do not clear).
+
+| Result | Titles |
+|---|---|
+| match | 14 |
+| close | 5 |
+| diverges | 1 |
+
+| Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
+|---|---|---|---|---|---|---|---|
+| 3 Choume no Tama - Tama and Friends - 3 Choume Obake Panic!! (Japan) | match | 0.994 | -2 | 0.962 | 0.951 |  |  |
+| Ayakashi no Shiro (Japan) | match | 0.996 | 0 | 0.997 | 0.988 |  |  |
+| Bonk's Adventure (USA) | match | 0.985 | 0 | 0.975 | 0.989 |  |  |
+| Choplifter II - Rescue & Survive (USA) | match | 0.999 | 0 | 0.998 | 0.983 |  |  |
+| Final Fantasy Legend II (USA) | match | 1 | 0 | 0.968 | 0.996 |  |  |
+| Hercules (USA, Europe) (SGB Enhanced) | match | 0.999 | -2 | 0.997 | 0.9 |  |  |
+| Master Karateka (Japan) | match | 0.999 | 0 | 0.991 | 0.979 |  |  |
+| NHL Hockey 95 (USA, Europe) (SGB Enhanced) | match | 0.999 | 0 | 0.967 | 0.998 |  |  |
+| Palamedes (Europe) | match | 0.976 | 0 | 0.996 | 0.955 |  |  |
+| Populous (Europe) | match | 0.999 | 0 | 0.999 | 0.977 |  |  |
+| Roger Clemens' MVP Baseball (USA) (Rev 1) | match | 1 | 0 | 0.993 | 0.992 |  |  |
+| Sneaky Snakes (USA, Europe) | match | 0.975 | 0 | 0.98 | 0.968 |  |  |
+| Tokoro's Mahjong Jr. (Japan) (SGB Enhanced) | match | 0.996 | 0 | 0.989 | 0.97 |  |  |
+| Wario Land - Super Mario Land 3 (World) | match | 0.989 | -1 | 0.996 | 0.955 |  |  |
+| Go Go Ackman (Japan) (SGB Enhanced) | close | 0.986 | -2 | 0.67 | 0.919 |  |  |
+| Jinsei Game (Japan) (SGB Enhanced) | close | 0.994 | 0 | 0.927 | 0.961 |  |  |
+| Konami GB Collection Vol.3 (Japan) (SGB Enhanced) | close | 0.985 | 0 | 0.983 | 0.812 |  |  |
+| Monster Maker 2 - Uru no Hiken (Japan) | close | 0.986 | 0 | 0.889 | 0.991 |  |  |
+| Super James Pond (Europe) | close | 0.951 | 0 | 0.2 | 0.974 |  |  |
+| Doraemon no Study Boy 1 - Shou 1 Kokugo Kanji (Japan) | diverges | 0.493 | -4 | 0.951 | 0.71 | unknown | the walking animation is a few frames apart from frame 176; at the end Gambatte has taken an A press into the first menu item and BeamRacer is still on the menu |
+
+### Game Boy Color against SameBoy 1.0.5 90e2899
+
+Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±240 frames; 20 titles spread over the set.
+
+Findings:
+
+- SameBoy runs its own boot ROM, about 186 frames, and has no option to skip it; the offset search finds that, but the scripted presses (timed from power-on) then land at different moments of each game, so play differs after the first press (Hugo: BeamRacer is already in level 1 while SameBoy shows the intro). Boot-timing differences of the harness; no bug of either side shown yet.
+- Compared with SameBoy's colour correction off.
+
+| Result | Titles |
+|---|---|
+| close | 6 |
+| diverges | 14 |
+
+| Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
+|---|---|---|---|---|---|---|---|
+| 007 - The World Is Not Enough (USA, Europe) | close | 0.968 | 187 | 0.935 | 0.981 |  |  |
+| Baby Felix - Halloween (Europe) (En,Fr,De,Es,It,Nl) | close | 0.92 | 0 | 0.328 | 0.788 |  |  |
+| Guruguru Garakutas (Japan) (SGB Enhanced) (GB Compatible) | close | 0.886 | 0 | 0.464 | 0.459 |  |  |
+| Super Gals! Kotobuki Ran (Japan) | close | 0.898 | -1 | 0.566 | 0.623 |  |  |
+| Tom and Jerry - Mouse Hunt (USA) (En,Fr,Es) | close | 0.856 | 186 | 0.483 | 0.247 |  |  |
+| Wario Land II (USA, Europe) (SGB Enhanced) (GB Compatible) | close | 0.864 | -3 | 0.436 | 0.544 |  |  |
+| Buffy the Vampire Slayer (USA, Europe) | diverges | 0.84 | 186 | 0.697 | 0.652 | boot | the same intro, at different points (the presses land at different moments) |
+| Daa! Daa! Daa! - Totsuzen Card de Battle de Uranai de! (Japan) | diverges | 0.682 | 186 | 0.955 | 0.421 |  |  |
+| Dr. Rin ni Kiitemite! - Koi no Rin Fuusui (Japan) | diverges | 0.835 | 0 | 0.703 | 0.21 |  |  |
+| Fort Boyard (Europe) (En,Fr,De,Es,It,Nl,Pt) | diverges | 0.8 | 179 | 0.17 | 0.963 |  |  |
+| Hugo - Black Diamond Fever (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da,Fi) | diverges | 0.243 | 187 | 0.447 | 0.177 | boot | the presses land 186 frames later in the game on SameBoy; BeamRacer is in level 1, SameBoy at the intro |
+| Karamuchou wa Oosawagi! - Okawari! (Japan) (SGB Enhanced, GB Compatible) (NP) | diverges | 0.833 | 0 | 0.435 | 0.455 |  |  |
+| LEGO Racers (USA) (En,Fr,Es) | diverges | 0.831 | 182 | 0.173 | 0.448 |  |  |
+| Mary-Kate and Ashley - Pocket Planner (USA, Europe) (GB Compatible) | diverges | 0.732 | 185 | 0.476 | 0.524 |  |  |
+| Minna no Shougi - Shokyuu Hen (Japan) (Rev 1) (GB Compatible) | diverges | 0.83 | 0 | 0.405 | 0.489 |  |  |
+| NBA Hoopz (USA) | diverges | 0.661 | 187 | 0.972 | 0.701 |  |  |
+| Perfect Dark (USA, Europe) (En,Fr,De,Es,It) (Rumble Version) | diverges | 0.623 | 216 | 0.073 | 0.231 |  |  |
+| Powerpuff Girls, The - Paint the Townsville Green (USA) (Rev 2) | diverges | 0.705 | 184 | 0.845 | 0.807 |  |  |
+| Robin Hood (Europe) (En,Fr,De,Es,It,Nl) | diverges | 0.817 | 60 | 0.931 | 0.62 |  |  |
+| Shamus (USA, Europe) (GB Compatible) | diverges | 0.646 | 169 | 0.463 | 0.464 |  |  |
+

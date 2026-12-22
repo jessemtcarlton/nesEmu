@@ -265,6 +265,16 @@ Every item power-cycles a running MSX game.
 - **Mouse in pad port 2**: the Towns mouse in the second pad port. It follows your mouse while the keyboard is captured
   (**Scroll Lock**); the pointer is then hidden and held in the picture.
 
+### Emulation > Atari computers (400 / 800 / XL / XE)
+
+- **Model**: 400 / 800 (48 KB), 800XL (64 KB), 130XE (128 KB, banked).
+- **Video standard**: Auto (by the file name), NTSC (60 Hz), PAL (50 Hz).
+- **Operating system**: Automatic (your originals if set, else the library's, else built-in), Built-in (BeamRacer's own),
+  From the library (the OS and BASIC the library scan found); **Set the original ROMs
+  (zip, folder or file)...**, **Forget the original ROMs**. See [Firmware](firmware.md).
+
+Every item power-cycles a running game.
+
 ### Emulation > Platforms
 
 Hidden when no plugin platform is loaded, and while another system's game runs. One **<platform> settings...** item per
@@ -274,9 +284,9 @@ shortcuts always need Ctrl, Alt or Shift).
 
 ## Media (computers, Sega CD)
 
-Shown while a VIC-20, C64, MSX or Sega CD game runs. For the Sega CD it has one drive, **CD drive**, with the game's discs (the
+Shown while a VIC-20, C64, MSX, Atari computer or Sega CD game runs. For the Sega CD it has one drive, **CD drive**, with the game's discs (the
 disc opened and its "(Disc n)" siblings), **Next disk** and **Eject**; a swap opens and closes the drive's tray.
-For the computers: One submenu per drive (the datasette, disk drive 8 or the MSX's drive A, the cartridge port): the images of
+For the computers: One submenu per drive (the datasette, disk drive 8 or the MSX's drive A or the Atari's disk drive 1 and program recorder, the cartridge port): the images of
 the game's set (pick one to insert it), **Next disk**, the sides of a two-sided disk, **Eject**, **Write protect** and **Revert
 disk to the original...**. Disk writes go to a copy kept with the game's saves, never into your image; Revert throws that copy
 away. In netplay only the host changes disks; during a movie the changes come from the movie. **Next disk** is also the Switch

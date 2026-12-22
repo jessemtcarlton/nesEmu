@@ -1,0 +1,221 @@
+using NesCore;
+using NesCore.Systems;
+
+namespace NesEmu;
+
+/// <summary>
+/// Live host input for the emulation thread: keyboard / mouse buttons (only while one of our windows is in front) and controllers
+/// (also in the background if the user allows it), resolved through the user's bindings (<see cref="InputResolver"/>).
+/// No allocation per frame: the player &lt;-&gt; controller assignment is recomputed only when a controller connects / disconnects
+/// or the bindings change.
+/// </summary>
+public sealed class Input
+{
+    readonly IHostPlatform _platform;
+    /// <summary>The controllers (the platform's).</summary>
+    public readonly IPadBackend Devices;
+    volatile InputResolver _res = new(InputMap.Defaults());
+    // assignment cache (emulation thread)
+    InputResolver? _assignRes;
+    int _assignVer = -1;
+    PadDevice[] _assignDevs = Array.Empty<PadDevice>();
+    int[][] _assign = { Array.Empty<int>(), Array.Empty<int>(), Array.Empty<int>(), Array.Empty<int>() };
+    ulong[] _masks = new ulong[8];
+    ulong _anyPads;
+    ulong _hotPrev;
+
+    /// <summary>The bindings in effect (replace to apply new ones; any thread).</summary>
+    public InputResolver Resolver { get => _res; set => _res = value; }
+
+    /// <summary>Reads the keyboard and controllers of <paramref name="platform"/>.</summary>
+    public Input(IHostPlatform platform)
+    {
+        ArgumentNullException.ThrowIfNull(platform);
+        _platform = platform;
+        Devices = platform.Pads;
+    }
+
+    /// <summary>The keyboard and mouse buttons (the platform's).</summary>
+    public KeyReader KeyState => _platform.Keys;
+
+    /// <summary>The mouse pointer in screen pixels (the platform's).</summary>
+    public bool CursorPosition(out int x, out int y) => _platform.CursorPosition(out x, out y);
+
+    /// <summary>One of the app's windows is in front.</summary>
+    public bool AppActive() => _platform.AppActive();
+
+    /// <summary>The PC keyboard is captured by an emulated keyboard (EmulatorHost.Keyboard.cs): keys drive no pad and no held hotkey.</summary>
+    public volatile bool KeyboardCaptured;
+
+    /// <summary>Family BASIC keyboard mode (UI thread writes, emulation thread reads): the PC keyboard types on the Family BASIC
+    /// keyboard (<see cref="FamilyKeyboardKeys"/>) and drives no buttons or held hotkeys; controllers keep working.</summary>
+    public volatile bool KeyboardMode;
+    /// <summary>Keyboard mode is on and the running game has the keyboard plugged in (set by <see cref="Apply"/>).</summary>
+    volatile bool _typing;
+
+    KeyReader? Keys(bool active) => active && !_typing && !KeyboardCaptured ? _platform.Keys : null;
+
+    public bool FastForwardHeld => _res.Held(Hotkey.FastForward, Keys(AppActive()), _anyPads, false);
+    public bool RewindHeld => _res.Held(Hotkey.Rewind, Keys(AppActive()), _anyPads, false);
+    /// <summary>UI thread: a hotkey's key / controller combination is down right now (frame advance / rewind hold-to-repeat).</summary>
+    public bool HotkeyHeld(Hotkey h) => _res.Held(h, Keys(AppActive()), _hotPrev | _anyPads, false);
+
+    /// <summary>Vs. System front panel: coin 1/2 (held), service.</summary>
+    public void ApplyVs(VsSystem? vs)
+    {
+        if (vs == null) return;
+        var r = _res;
+        var k = Keys(AppActive());
+        vs.SetCoin(0, r.Held(Hotkey.VsCoin1, k, _anyPads, false));
+        vs.SetCoin(1, r.Held(Hotkey.VsCoin2, k, _anyPads, false));
+        vs.Service = r.Held(Hotkey.VsService, k, _anyPads, false);
+    }
+
+    /// <summary>Polls the controllers and returns each connected one's active elements (index = <see cref="IPadBackend.Connected"/>).</summary>
+    PadDevice[] PollPads(InputResolver r, bool padsAllowed)
+    {
+        if (padsAllowed) Devices.Poll();
+        var devs = Devices.Connected;
+        if (_masks.Length < devs.Length) _masks = new ulong[devs.Length * 2];
+        ulong any = 0;
+        for (int i = 0; i < devs.Length; i++)
+        {
+            ulong m = padsAllowed && devs[i].Connected ? devs[i].State.Active(r.Threshold) : 0;
+            _masks[i] = m;
+            any |= m;
+        }
+        _anyPads = any;
+        return devs;
+    }
+
+    void EnsureAssignment(InputResolver r, PadDevice[] devs)
+    {
+        int ver = Devices.Version;
+        if (ver == _assignVer && ReferenceEquals(r, _assignRes) && ReferenceEquals(devs, _assignDevs)) return;
+        var infos = new PadInfo[devs.Length];
+        for (int i = 0; i < devs.Length; i++) infos[i] = devs[i].Info;
+        _assign = PadAssigner.Assign(infos, r.Map);
+        _assignVer = ver; _assignRes = r; _assignDevs = devs;
+        Devices.ShowPlayers(devs, _assign, r.Map.PlayerLights); // PlayStation light bars: the player colour
+    }
+
+    /// <summary>
+    /// Fills the frame sampler: pads 1-4 and their turbo buttons from the bindings, microphone, Power Pad key grid (fixed keys
+    /// 1-4 / Q-R / A-F) and the Arkanoid button (mouse button or player 1's A). Aim / paddle position come from the mouse.
+    /// </summary>
+    public void Apply(InputSampler s, InputConfig cfg, bool mouseButton, ConsoleSystem system = ConsoleSystem.Nes)
+    {
+        var r = _res;
+        bool active = AppActive();
+        bool familyKeyboard = system == ConsoleSystem.Nes && cfg.Expansion == ExpansionDevice.FamilyBasicKeyboard;
+        _typing = familyKeyboard && KeyboardMode;
+        var keys = Keys(active);
+        bool powerPad = cfg.Port1 is PortDevice.PowerPadA or PortDevice.PowerPadB || cfg.Port2 is PortDevice.PowerPadA or PortDevice.PowerPadB;
+        var devs = PollPads(r, active || r.Background);
+        EnsureAssignment(r, devs);
+        int turbo = 0, p1 = 0;
+        for (int p = 0; p < InputMap.Players; p++)
+        {
+            ulong m = 0;
+            foreach (int i in _assign[p]) if (i < devs.Length) m |= _masks[i];
+            int v = r.Resolve(p, keys, m, powerPad, system);
+            if (system == ConsoleSystem.PcEngine)
+            {
+                // the PC Engine's 16-bit pads (InputSampler.WidePads: players 1-4 in frame bytes 0-7; EmulatorHost.ForCore)
+                int c = InputResolver.Clean(v, system);
+                switch (p) { case 0: s.Pad1 = c; break; case 1: s.Pad2 = c; break; case 2: s.Pad3 = c; break; default: s.Pad4 = c; break; }
+                continue;
+            }
+            if (system is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive or ConsoleSystem.VirtualBoy || Platforms.IsPlugin(system))
+            {
+                // the core's own frame bytes (EmulatorHost.ForCore): Super NES and Mega Drive pads 1-2 in bytes 0-1 / 2-3 (a plugin
+                // platform's players 1-2 as standard-controller masks, EmulatorHost.PluginFrame), the
+                // GBA's and the Virtual Boy's pad in bytes 0-1
+                int c = InputResolver.Clean(v, system);
+                if (p == 0) { s.Pad1 = c & 0xFF; s.Pad2 = c >> 8; }
+                else if (p == 1 && system is not (ConsoleSystem.GameBoyAdvance or ConsoleSystem.VirtualBoy)) { s.Pad3 = c & 0xFF; s.Pad4 = c >> 8; }
+                else if (p == 1) s.Pad3 = s.Pad4 = 0;
+                continue;
+            }
+            if (p == 0) p1 = v;
+            byte b = InputResolver.Clean(v);
+            switch (p) { case 0: s.Pad1 = b; break; case 1: s.Pad2 = b; break; case 2: s.Pad3 = b; break; default: s.Pad4 = b; break; }
+            if ((v & InputResolver.TurboABit) != 0) turbo |= PortInput.TurboA << (2 * p);
+            if ((v & InputResolver.TurboBBit) != 0) turbo |= PortInput.TurboB << (2 * p);
+        }
+        s.WidePads = system == ConsoleSystem.PcEngine;
+        if (s.WidePads) return;
+        s.Turbo = turbo;
+        // the Pokémon Mini's shock sensor travels as the microphone flag (EmulatorHost.ForCore); the Famicom's microphone otherwise
+        s.Mic = r.Held(system == ConsoleSystem.PokemonMini ? Hotkey.PokemonMiniShake : Hotkey.Microphone, keys, _anyPads, powerPad);
+        int pad = 0;
+        if (active && powerPad && !_typing)
+            for (int i = 0; i < 12; i++) if (_platform.Keys.Down(Vk.PowerPadKeys[i])) pad |= 1 << i;
+        s.PowerPad = pad;
+        bool vaus = cfg.Port1 == PortDevice.Arkanoid || cfg.Port2 == PortDevice.Arkanoid || cfg.Expansion == ExpansionDevice.ArkanoidFamicom;
+        s.PaddleButton = mouseButton || (vaus && (p1 & Controller.A) != 0);
+        s.FamilyKeyboard = familyKeyboard;
+        Span<int> held = stackalloc int[16];
+        int n = _typing && active ? FamilyKeyboardKeys.Held(_platform.Keys, held) : 0;
+        s.SetFamilyKeys(held[..n]);
+    }
+
+    /// <summary>Emulation thread, after <see cref="Apply"/>: the state of the first connected controller that drives player 1
+    /// (tilt with a stick). False when player 1 has no controller.</summary>
+    public bool Player1Pad(out PadState state)
+    {
+        var devs = _assignDevs;
+        foreach (int i in _assign[0])
+            if (i < devs.Length && devs[i].Connected) { state = devs[i].State; return true; }
+        state = default;
+        return false;
+    }
+
+    /// <summary>Emulation thread: turns the motors of the controllers driving player 1 on (a medium rumble) or off (the Pokémon
+    /// Mini's rumble motor). Nothing in test runs (<see cref="IPadBackend.AllowOutput"/>). False when none can rumble.</summary>
+    public bool RumblePlayer1(bool on)
+    {
+        if (!Devices.AllowOutput) return false;
+        var devs = _assignDevs;
+        bool any = false;
+        foreach (int i in _assign[0])
+            if (i < devs.Length && devs[i].Connected) any |= Devices.Rumble(devs[i], on ? 0.55f : 0, on ? 0.35f : 0);
+        return any;
+    }
+
+    /// <summary>Player 1's controller's motion sensors, if a controller driving player 1 sends them (PlayStation pads).</summary>
+    public bool Player1Motion(out PadMotion motion)
+    {
+        var devs = _assignDevs;
+        foreach (int i in _assign[0])
+            if (i < devs.Length && devs[i].Connected && devs[i].Motion.Valid) { motion = devs[i].Motion; return true; }
+        motion = default;
+        return false;
+    }
+
+    /// <summary>UI thread: controller hotkeys that were just pressed (bit = <see cref="Hotkey"/>). Polls the controllers itself so
+    /// it also works while paused.</summary>
+    public ulong PollPadHotkeys()
+    {
+        var r = _res;
+        bool allowed = AppActive() || r.Background;
+        if (allowed) Devices.Poll();
+        ulong now = 0;
+        if (allowed)
+            foreach (var d in Devices.Connected) if (d.Connected) now |= d.State.Active(r.Threshold);
+        ulong fired = r.PadEdges(_hotPrev, now);
+        _hotPrev = now;
+        return fired;
+    }
+
+    /// <summary>Players a controller drives under a map (UI: status messages, dialog), 0-based; empty if none.</summary>
+    public List<int> PlayersOf(PadDevice d, InputMap map)
+    {
+        var devs = Devices.Connected;
+        var a = PadAssigner.Assign(devs.Select(x => x.Info).ToList(), map);
+        int idx = Array.IndexOf(devs, d);
+        var res = new List<int>();
+        for (int p = 0; p < InputMap.Players; p++) if (idx >= 0 && a[p].Contains(idx)) res.Add(p);
+        return res;
+    }
+}

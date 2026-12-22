@@ -4,36 +4,6 @@ using NesCore;
 
 namespace NesEmu;
 
-/// <summary>A physical controller (XInput slot or DirectInput/HID game controller) in the normalized layout.</summary>
-public sealed class PadDevice
-{
-    public string Id = "", TypeKey = "", Name = "";
-    /// <summary>Which kind of pad (button names on screen; PlayStation pads also get rumble, light bar and motion here).</summary>
-    public PadFamily Family;
-    public int XSlot = -1;
-    public bool IsXInput => XSlot >= 0;
-    public volatile bool Connected;
-    /// <summary>Current state (XInput: polled; HID: updated by WM_INPUT on the UI thread). Torn reads are harmless.</summary>
-    public PadState State;
-    public PadInfo Info => new(Id, TypeKey, Name);
-    /// <summary>Motion sensors (PlayStation pads once they send full reports; otherwise not <see cref="PadMotion.Valid"/>).
-    /// Written with <see cref="State"/>; torn reads are harmless.</summary>
-    public PadMotion Motion;
-
-    // HID
-    internal IntPtr Handle, Preparsed;
-    internal int ReportBytes, MaxUsages;
-    internal int[] ButtonMap = Array.Empty<int>();
-    internal HidValue[] Values = Array.Empty<HidValue>();
-    /// <summary>PlayStation pad: connected over Bluetooth (report ids and CRCs differ from USB).</summary>
-    internal bool Bluetooth;
-    internal PadCalibration Calibration = PadCalibration.Nominal;
-    /// <summary>PlayStation pad: the output side (rumble, lights), owned by the PlayStation writer thread.</summary>
-    internal SonyLink? Sony;
-}
-
-struct HidValue { public ushort Usage; public int Axis; public bool Invert, Trigger, Hat; public int Min, Max, Bits; }
-
 /// <summary>
 /// Controller enumeration and reading. XInput (Xbox-compatible pads, ids "xinput:0".."xinput:3" = the XInput slot / player light)
 /// is polled; every other game controller (DualShock / DualSense, Switch Pro, 8BitDo D-mode, generic USB) comes through Raw Input
@@ -42,7 +12,7 @@ struct HidValue { public ushort Usage; public int Axis; public bool Invert, Trig
 /// Raw input is registered with INPUTSINK (also in the background; <see cref="Input"/> decides whether to use it) and DEVNOTIFY
 /// (hot-plug). No extra libraries: nothing to bundle in the single-file exe.
 /// </summary>
-public sealed partial class InputDevices
+public sealed partial class InputDevices : IPadBackend
 {
     // ---------------------------------------------------------------- XInput
     [StructLayout(LayoutKind.Sequential)] struct XInputGamepad { public ushort Buttons; public byte LT, RT; public short LX, LY, RX, RY; }
@@ -122,6 +92,9 @@ public sealed partial class InputDevices
         }
         Hotplug?.Invoke(d, connected);
     }
+
+    void IPadBackend.Poll() => PollXInput();
+    bool IPadBackend.AllowOutput => AllowDeviceOutput;
 
     /// <summary>Reads the XInput pads (disconnected slots are re-probed every 2 s: probing an empty slot is slow). Any thread.</summary>
     public void PollXInput()

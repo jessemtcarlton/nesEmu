@@ -2,7 +2,7 @@
 
 [Manual contents](index.md)
 
-Every key the apps respond to outside the game's own buttons, from the code: `src/NesEmu/InputMap.cs`
+Every key the apps respond to outside the game's own buttons, from the code: `src/BeamRacer.Host/InputMap.cs`
 (`DefaultHotkeys`, `HotkeyName`), `MainForm.Input.cs`, the menus' `ShortcutKeys`, the tool windows, and
 `src/NesAndroid/InputMap.cs`. Game buttons are in [Controls](controls.md).
 

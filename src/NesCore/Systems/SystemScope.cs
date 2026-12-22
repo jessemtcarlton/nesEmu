@@ -41,6 +41,8 @@ public static class SystemScope
     public static readonly ConsoleSystem[] Commodore = [ConsoleSystem.Vic20, ConsoleSystem.Commodore64];
     /// <summary>The MSX and MSX2.</summary>
     public static readonly ConsoleSystem[] Msx = [ConsoleSystem.Msx, ConsoleSystem.Msx2];
+    /// <summary>The Atari 400/800/XL/XE computers (one system value; the model is a setting).</summary>
+    public static readonly ConsoleSystem[] Atari8 = [ConsoleSystem.Atari8Bit];
 
     /// <summary>A plugin platform's value by its registry id (an empty list when no such platform is installed, so its items stay
     /// hidden while any game runs).</summary>

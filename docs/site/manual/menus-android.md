@@ -142,6 +142,10 @@ change restarts a running disc. Discs open from the library folder; the Sega CD 
 None, 3 KB, 8 KB, 16 KB, 24 KB, 32 KB), **Border** (Normal, Full, None), **C64 joystick in port 1**. All but the joystick port
 restart a running game; none can change during netplay.
 
+## Atari 400 / 800 / XL / XE
+
+**Model** (400 / 800, 800XL, 130XE), **Video standard** (Auto, NTSC (60 Hz), PAL (50 Hz)), **Operating system** (Auto, Built-in, From library),
+**Import Atari OS / BASIC ROMs (zip or file)...**. Each restarts a running game; none can change during netplay.
 ## MSX / MSX2
 
 **Machine** (Auto, MSX, MSX2), **Region (keyboard)** (Auto, Japan, Europe, USA), **Video** (Auto, 60 Hz, 50 Hz), **BIOS** (Auto,
