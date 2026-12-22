@@ -49,9 +49,6 @@ public sealed partial class MdVdp
             bool op = sh && (sp & 0x3E) == 0x3E && (sp & 0x0F) != 0;
             int ls = (sp & 0x0F) == 0 || op ? -1 : (sp & 0x40) != 0 ? 6 : 5;
             if (op) operators++;
-            if (la >= 0) drawn[la]++;
-            if (lb >= 0) drawn[lb]++;
-            if (ls >= 0) drawn[ls]++;
             if (ls == 6) s.Front++;
             bool marsShown = mars.Length > x && (mars[x] & 2) != 0;
             if (mars.Length > x && (mars[x] & 1) != 0) drawn[7]++;
@@ -61,16 +58,20 @@ public sealed partial class MdVdp
                 if (ls == 6 && !marsFront) s.Holes++; // a front sprite covered by the 32X's picture although the Mega Drive is in front
                 continue;
             }
+            // the Mega Drive's pixels under the 32X's picture are left out: games cover them on purpose
+            if (la >= 0) drawn[la]++;
+            if (lb >= 0) drawn[lb]++;
+            if (ls >= 0) drawn[ls]++;
             if (leftBlank && x < 8) continue;
             int w = _mdWin[x];
             if (w == 0 && op) w = la >= 0 && ((a & 0x40) != 0 || !(lb >= 0 && (b & 0x40) != 0)) ? 1 : lb >= 0 ? 2 : 3;
             int l = w switch { 0 => ls, 1 => la, 2 => lb, _ => -1 };
             if (l >= 0) shown[l]++;
         }
-        s.Add(0, drawn[0], shown[0]); s.Add(1, drawn[1], shown[1]);
-        s.Add(2, drawn[2], shown[2]); s.Add(3, drawn[3], shown[3]);
+        s.Count(0, drawn[0], shown[0]); s.Count(1, drawn[1], shown[1]);
+        s.Count(2, drawn[2], shown[2]); s.Count(3, drawn[3], shown[3]);
         if (wx1 > wx0) s.Add(4, drawn[4], shown[4]);
-        s.Add(5, drawn[5], shown[5]); s.Add(6, drawn[6], shown[6]);
+        s.Count(5, drawn[5], shown[5]); s.Count(6, drawn[6], shown[6]);
         if (mars.Length > 0) s.Add(7, drawn[7], shown[7]);
 
         if (sh) s.Mode("shadow / highlight");

@@ -46,8 +46,8 @@ public sealed partial class Maria
         s.Line(Width);
         int direct = 0, chars = 0;
         foreach (byte o in _owner!) { if (o == 1) direct++; else if (o == 2) chars++; }
-        s.Add(0, _lDirect, direct);
-        s.Add(1, _lChar, chars);
+        s.Count(0, _lDirect, direct);
+        s.Count(1, _lChar, chars);
         s.Mode(ReadMode switch { 0 => "160A / 160B", 2 => "320B / 320D", 3 => "320A / 320C", _ => "read mode 1 (undefined)" });
         if (Kangaroo) s.Mode("kangaroo mode");
         if (_lHoley) s.Mode("holey DMA");

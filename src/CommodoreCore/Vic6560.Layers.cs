@@ -33,7 +33,7 @@ public sealed partial class Vic6560
         if (_lPixels > 0)
         {
             s.Line(_lPixels);
-            s.Add(0, _lFg, _lFg);
+            s.Count(0, _lFg, _lFg);
             if (_lMulti > 0) s.Mode("multicolour characters");
             if ((Regs[3] & 1) != 0) s.Mode("8x16 characters");
             if ((Regs[15] & 8) == 0) s.Mode("inverted colours");

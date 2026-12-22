@@ -60,6 +60,14 @@ public sealed class LayerStats
         Shown[layer] += shown;
     }
 
+    /// <summary>Like <see cref="Add"/> for a layer the hardware has no switch for (Mega Drive planes and sprites, Master System
+    /// layers, MARIA objects): its pixels are counted but it is not "switched on", so an unused one is not reported missing.</summary>
+    public void Count(int layer, int drawn, int shown)
+    {
+        Drawn[layer] += drawn;
+        Shown[layer] += shown;
+    }
+
     /// <summary>Mode <paramref name="name"/> was in effect for one line. Pass string literals: names are matched by reference
     /// first, so the lookup is a few compares and never allocates.</summary>
     public void Mode(string name) => Mode(name, 1);

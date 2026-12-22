@@ -40,9 +40,9 @@ public sealed partial class SmsVdp
             }
         }
         s.Holes += holes;
-        s.Add(0, bg, bgShown);
-        s.Add(1, pri, priShown);
-        s.Add(2, spr, sprShown);
+        s.Count(0, bg, bgShown);
+        s.Count(1, pri, priShown);
+        s.Count(2, spr, sprShown);
         if (holes > 0) s.Mode("BG priority tiles in front of sprites");
         if (leftBlank) s.Mode("left column blanked");
         if ((Regs[0] & 0x40) != 0) s.Mode("top rows not scrolled");
