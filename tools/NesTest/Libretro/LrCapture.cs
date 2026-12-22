@@ -154,8 +154,14 @@ static class LrCapture
         meta["log"] = Log(host.Log);
     }
 
-    static string NtscName(string name) => System.Text.RegularExpressions.Regex.Replace(name,
-        @", ?(Europe|PAL)|(Europe|PAL), ?|\((Europe|PAL)\)", "");
+    /// <summary>The name without PAL region words, and with "(USA)" added where none of USA / Japan / NTSC is left (VICE ran
+    /// "Titan (World)" at 50 Hz).</summary>
+    static string NtscName(string name)
+    {
+        string n = System.Text.RegularExpressions.Regex.Replace(name, @", ?(Europe|PAL)|(Europe|PAL), ?|\((Europe|PAL)\)", "");
+        if (!System.Text.RegularExpressions.Regex.IsMatch(n, "USA|Japan|NTSC")) n = Path.GetFileNameWithoutExtension(n) + " (USA)" + Path.GetExtension(n);
+        return n;
+    }
 
     static JsonArray Log(List<string> log) => new([.. log.Take(40).Select(l => (JsonNode)l)]);
 
