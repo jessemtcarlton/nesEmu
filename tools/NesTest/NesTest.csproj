@@ -12,21 +12,9 @@
   <ItemGroup><ProjectReference Include="..\..\src\NesCore\NesCore.csproj" /><ProjectReference Include="..\..\src\GbCore\GbCore.csproj" /><ProjectReference Include="..\..\src\SnesCore\SnesCore.csproj" /><ProjectReference Include="..\..\src\GbaCore\GbaCore.csproj" /><ProjectReference Include="..\..\src\Z80Core\Z80Core.csproj" /><ProjectReference Include="..\..\src\SmsCore\SmsCore.csproj" /><ProjectReference Include="..\..\src\M68kCore\M68kCore.csproj" /><ProjectReference Include="..\..\src\MdCore\MdCore.csproj" /><ProjectReference Include="..\..\src\Sh2Core\Sh2Core.csproj" /><ProjectReference Include="..\..\src\VbCore\VbCore.csproj" /><ProjectReference Include="..\..\src\PmCore\PmCore.csproj" /><ProjectReference Include="..\..\src\GwCore\GwCore.csproj" /><ProjectReference Include="..\..\src\PceCore\PceCore.csproj" /><ProjectReference Include="..\..\src\Mos6502Core\Mos6502Core.csproj" /><ProjectReference Include="..\..\src\CommodoreCore\CommodoreCore.csproj" /><ProjectReference Include="..\..\src\MsxCore\MsxCore.csproj" />
     <ProjectReference Include="..\..\src\AtariCore\AtariCore.csproj" />
     <ProjectReference Include="..\..\src\X86Core\X86Core.csproj" /><ProjectReference Include="..\..\src\FmTownsCore\FmTownsCore.csproj" /></ItemGroup>
-  <!-- the desktop app's settings model (no WinForms dependency), for patchtest's settings.json round trips -->
-  <ItemGroup>
-    <Compile Include="..\..\src\NesEmu\Settings.cs" Link="NesEmu\Settings.cs" />
-    <Compile Include="..\..\src\NesEmu\LibrarySettings.cs" Link="NesEmu\LibrarySettings.cs" />
-    <Compile Include="..\..\src\NesEmu\GbSensorSettings.cs" Link="NesEmu\GbSensorSettings.cs" />
-    <Compile Include="..\..\src\NesEmu\InputMap.cs" Link="NesEmu\InputMap.cs" />
-    <!-- the desktop plugin loader and its trust settings (plugintest: discovery, version checks, load contexts) -->
-    <Compile Include="..\..\src\NesEmu\PluginLoader.cs" Link="NesEmu\PluginLoader.cs" />
-    <Compile Include="..\..\src\NesEmu\PluginTrustSettings.cs" Link="NesEmu\PluginTrustSettings.cs" />
-    <!-- PlayStation pad reports, button names and the motion to tilt adapter (playstationtest) -->
-    <Compile Include="..\..\src\NesEmu\PadLabels.cs" Link="NesEmu\PadLabels.cs" />
-    <Compile Include="..\..\src\NesEmu\PlayStationReports.cs" Link="NesEmu\PlayStationReports.cs" />
-    <Compile Include="..\..\src\NesEmu\PadMotion.cs" Link="NesEmu\PadMotion.cs" />
-    <Compile Include="..\..\src\NesEmu\PadTilt.cs" Link="NesEmu\PadTilt.cs" />
-  </ItemGroup>
+  <!-- the desktop front end's shared half: settings model (patchtest's settings.json round trips), input mapping
+       (inputmaptest), the plugin loader and its trust settings (plugintest), PlayStation pad reports and motion (playstationtest) -->
+  <ItemGroup><ProjectReference Include="..\..\src\BeamRacer.Host\BeamRacer.Host.csproj" /></ItemGroup>
   <!-- the desktop app's video writer (Windows Media Foundation, no WinForms), for videotest: it records and decodes real files -->
   <ItemGroup>
     <Compile Include="..\..\src\NesEmu\Video\MediaFoundation.cs" Link="NesEmu\Video\MediaFoundation.cs" />
