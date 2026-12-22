@@ -3,7 +3,8 @@ using System.Runtime.InteropServices;
 namespace NesEmu;
 
 /// <summary>The emulation host's view of Windows (<see cref="IHostPlatform"/>): GetAsyncKeyState keys, the foreground window,
-/// the cursor position, and XInput / Raw Input controllers (<see cref="InputDevices"/>).</summary>
+/// the cursor position, XInput / Raw Input controllers (<see cref="InputDevices"/>), keys by position (<see cref="HidKeyboard"/>),
+/// WASAPI / waveOut sound (<see cref="AudioOutput"/>), the Media Foundation webcam and video writer, and DWM's clock.</summary>
 public sealed class WindowsPlatform : IHostPlatform
 {
     [DllImport("user32.dll")] static extern bool GetCursorPos(out Point pt);
@@ -21,4 +22,16 @@ public sealed class WindowsPlatform : IHostPlatform
         return ok;
     }
     public IPadBackend Pads => Devices;
+    public IPositionalKeys PositionalKeys { get; } = new HidPositions();
+    public IHostAudio OpenAudio(int preferredRate) => new AudioOutput(preferredRate);
+    public IHostCamera CreateCamera(int width, int height) => new Video.MfCamera(width, height);
+    public NesCore.Video.IVideoSink CreateVideoWriter(string path) => new Video.MfVideoWriter(path);
+    public bool CompositorRefresh(out double hz) => DisplayTiming.DwmVBlank(out _, out _, out hz);
+
+    sealed class HidPositions : IPositionalKeys
+    {
+        public int[] Ids => HidKeyboard.Ids;
+        public bool Down(int id) => HidKeyboard.Down(id);
+        public int VirtualKey(int id) => HidKeyboard.VirtualKey(id);
+    }
 }

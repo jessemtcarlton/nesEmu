@@ -4,7 +4,7 @@ using NesCore.Pacing;
 
 namespace NesEmu;
 
-/// <summary>A GPU view the emulation thread draws to and (when vsync-locked) waits on. Implemented by DisplayControl's Direct3D path.</summary>
+/// <summary>A GPU view the emulation thread draws to and (when vsync-locked) waits on. Implemented by the Windows app's DisplayControl (Direct3D 11).</summary>
 public interface IFramePresenter
 {
     /// <summary>The presenter draws the game (false: the GDI view paints from FrameReady as before).</summary>
@@ -90,6 +90,7 @@ public sealed partial class EmulatorHost
     /// </summary>
     static IntPtr JoinMmcss()
     {
+        if (!OperatingSystem.IsWindows()) return IntPtr.Zero; // MMCSS is Windows'; other systems schedule the thread by its priority
         try { uint idx = 0; return AvSetMmThreadCharacteristics("Games", ref idx); } catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { }
         return IntPtr.Zero;
     }
@@ -191,7 +192,7 @@ public sealed partial class EmulatorHost
         if (!_pacer.Locked) { _dwmHzAtLock = 0; _vrrOdd = 0; return; }
         if (now < _vrrCheckAt) return;
         _vrrCheckAt = now + Stopwatch.Frequency / 2;
-        if (!DisplayTiming.DwmVBlank(out _, out _, out double hz) || hz <= 0) return;
+        if (!_platform.CompositorRefresh(out double hz) || hz <= 0) return;
         if (_dwmHzAtLock == 0)
         {
             // only trust DWM's clock if it matches this window's monitor when the lock starts (multi-monitor: it may not)
@@ -223,8 +224,8 @@ public sealed partial class EmulatorHost
     {
         var a = _audio!;
         // vsync-locked: the ratio absorbs the display/game rate difference; exact speed: only the audio device's clock drift
-        double ratio = _exactAudio ? _pacer.Drc.Update(1.0, a.PreciseQueued, AudioOutput.TargetSamples)
-                                   : _pacer.AudioRatio(a.PreciseQueued, AudioOutput.TargetSamples, _lockFps);
+        double ratio = _exactAudio ? _pacer.Drc.Update(1.0, a.PreciseQueued, a.TargetSamples)
+                                   : _pacer.AudioRatio(a.PreciseQueued, a.TargetSamples, _lockFps);
         _drcResampler.Channels = channels;
         var o = _drcResampler.Process(buf, n, ratio, out int m);
         if (m > 0) a.Enqueue(o, m, channels);
