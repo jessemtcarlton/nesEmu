@@ -31,6 +31,7 @@ static partial class MsxTest
         V9938Sprites();
         Tape();
         VramRoutineRegisters();
+        ScreenModeR1();
         Fixture();
         Console.WriteLine(_fail == 0 ? "msxtest: all passed" : $"msxtest: {_fail} FAILED");
         return _fail == 0 ? 0 : 1;
@@ -95,6 +96,37 @@ static partial class MsxTest
         c.CopyTo(r, 0x10);
         "HELLO MSX\0"u8.CopyTo(r.AsSpan(0x100));
         return r;
+    }
+
+    /// <summary>R1 after the screen-mode routines, as the original BIOS leaves it (seen by running it, not by reading it): the
+    /// SETxxx routines change only the mode bits, keeping display, interrupt enable and sprite size; the MSX1's INIxxx routines also
+    /// turn the display on, the MSX2's INIxxx set R1 = 60h | mode | sprite size. Jyan Friend turns the VDP interrupt off, calls
+    /// SETGRP and INIGRP, and sets up its work area before it turns the interrupt on: with the interrupt turned on by SETGRP its
+    /// frame handler ran on an unset work area, nested every frame and left the screen black.</summary>
+    static void ScreenModeR1()
+    {
+        var r = new byte[0x4000];
+        r[0] = (byte)'A'; r[1] = (byte)'B'; r[2] = 0x10; r[3] = 0x40;
+        var c = new List<byte>();
+        void B(params int[] b) { foreach (int x in b) c.Add((byte)x); }
+        // WRTVDP R1 = v, DI, CALL routine, DI, then the VDP's R1 as RG1SAV (F3E0h) holds it stored at an address
+        void Call(int v, int routine, int at) => B(0x06, v, 0x0E, 0x01, 0xCD, 0x47, 0x00, 0xF3, 0xCD, routine, 0x00, 0xF3, 0x3A, 0xE0, 0xF3, 0x32, at & 255, at >> 8);
+        B(0xF3, 0x31, 0x00, 0xF0);
+        Call(0x82, 0x7E, 0xE000); // SETGRP
+        Call(0xE3, 0x78, 0xE001); // SETTXT
+        Call(0x82, 0x81, 0xE002); // SETMLT
+        Call(0x82, 0x72, 0xE003); // INIGRP
+        Call(0x80, 0x6C, 0xE004); // INITXT
+        B(0x18, 0xFE);
+        c.CopyTo(r, 0x10);
+        foreach (var model in new[] { MsxModel.Msx1, MsxModel.Msx2 })
+        {
+            var m = Machine(model, r, "r1.rom");
+            Frames(m, 300);
+            string got = string.Join(" ", Enumerable.Range(0, 5).Select(i => m.Peek((ushort)(0xE000 + i)).ToString("X2", System.Globalization.CultureInfo.InvariantCulture)));
+            string want = model == MsxModel.Msx1 ? "82 F3 8A C2 D0" : "82 F3 8A 62 70";
+            Check(got == want, $"{N(model)}: SETGRP / SETTXT / SETMLT keep R1's other bits, INIGRP / INITXT as the original ({got}, want {want})");
+        }
     }
 
     /// <summary>The registers the BIOS's VRAM routines return, as the original MSX BIOS returns them (seen by running it, not by

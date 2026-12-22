@@ -137,6 +137,8 @@ public sealed partial class MsxBios
             OutReg(9, (byte)(_m.Vdp.Pal ? 0x02 : 0x00));
             InitPalette();
         }
+        // the start-up's R1 before the first screen: 16K, display and interrupt on (the screen routines keep those bits)
+        Poke(Rg0sav + 1, 0xE0);
         Initxt();
     }
 
@@ -165,13 +167,24 @@ public sealed partial class MsxBios
         }
     }
 
-    byte SpriteSizeBits => (byte)(SavedReg(1) & 0x03);
+    /// <summary>R1 for a screen mode: the mode bits (M1 = 10h for text, M2 = 08h for multicolour) over the R1 the program last
+    /// set (RG1SAV). The 16K, display, interrupt-enable and sprite size bits stay as they were: the original BIOS keeps them (seen
+    /// as a black box: SETGRP leaves R1 = 82h at 82h; Jyan Friend turns the VDP interrupt off before SETGRP and sets up its work
+    /// area before turning it on again).</summary>
+    byte ModeR1(byte mode) => (byte)(SavedReg(1) & 0xE7 | mode);
+
+    /// <summary>R1 for the INIxxx routines and CHGMOD (the display bit aside, which ENASCR sets at the end): as
+    /// <see cref="ModeR1"/> on the MSX1; the MSX2's SUB-ROM sets the interrupt enable and clears bit 7, keeping only the sprite
+    /// size bits (seen as a black box: INIGRP leaves R1 = 62h after R1 = 82h or E2h).</summary>
+    byte InitR1(byte mode) => Msx2 ? (byte)(0x20 | mode | SavedReg(1) & 0x03) : ModeR1(mode);
     byte TextColour => (byte)(Peek(Forclr) << 4 | (Peek(Bakclr) & 0x0F));
 
-    void BaseRegs(byte r0, byte r1, int name, int colour, int pattern, int sat, int spt)
+    /// <summary>The mode and table registers; <paramref name="init"/> (the INIxxx routines) turns the display off while the tables
+    /// are set up (ENASCR turns it on at the end), the SETxxx routines leave it as it was.</summary>
+    void BaseRegs(byte r0, byte r1, int name, int colour, int pattern, int sat, int spt, bool init = true)
     {
         OutReg(0, r0);
-        OutReg(1, (byte)(r1 & ~0x40)); // display off while the tables are set up
+        OutReg(1, init ? (byte)(r1 & ~0x40) : r1);
         OutReg(2, (byte)(name >> 10));
         OutReg(3, (byte)(colour >> 6));
         OutReg(4, (byte)(pattern >> 11));
@@ -195,9 +208,9 @@ public sealed partial class MsxBios
         if (wide)
         {
             pattern = 0x1000;
-            BaseRegs(0x04, 0xF0, name | 0x0C00, 0x0800 | 0x01C0, pattern, 0, 0);
+            BaseRegs(0x04, InitR1(0x10), name | 0x0C00, 0x0800 | 0x01C0, pattern, 0, 0);
         }
-        else BaseRegs(0x00, 0xF0, name, 0, pattern, 0, 0);
+        else BaseRegs(0x00, InitR1(0x10), name, 0, pattern, 0, 0);
         Msx2Lines(false);
         OutReg(7, TextColour);
         VramWriteBytes(pattern, Font);
@@ -214,7 +227,7 @@ public sealed partial class MsxBios
     void Init32()
     {
         int name = PeekW(T32nam), colour = PeekW(T32nam + 2), pattern = PeekW(T32nam + 4), sat = PeekW(T32nam + 6), spt = PeekW(T32nam + 8);
-        BaseRegs(0x00, (byte)(0xE0 | SpriteSizeBits), name, colour, pattern, sat, spt);
+        BaseRegs(0x00, InitR1(0), name, colour, pattern, sat, spt);
         Msx2Lines(false);
         OutReg(7, Peek(Bdrclr));
         VramWriteBytes(pattern, Font);
@@ -235,7 +248,7 @@ public sealed partial class MsxBios
     {
         int name = PeekW(Grpnam), colour = PeekW(Grpnam + 2), pattern = PeekW(Grpnam + 4), sat = PeekW(Grpnam + 6), spt = PeekW(Grpnam + 8);
         if (screen4) sat = 0x1E00;
-        BaseRegs(screen4 ? (byte)0x04 : (byte)0x02, (byte)(0xE0 | SpriteSizeBits), name, colour | 0x1FC0, pattern | 0x1800, sat | (screen4 ? 0x0380 : 0), spt);
+        BaseRegs(screen4 ? (byte)0x04 : (byte)0x02, InitR1(0), name, colour | 0x1FC0, pattern | 0x1800, sat | (screen4 ? 0x0380 : 0), spt);
         PokeW(Atrbas, sat);
         Msx2Lines(false);
         OutReg(7, Peek(Bdrclr));
@@ -253,7 +266,7 @@ public sealed partial class MsxBios
     void Inimlt()
     {
         int name = PeekW(Mltnam), pattern = PeekW(Mltnam + 4), sat = PeekW(Mltnam + 6), spt = PeekW(Mltnam + 8);
-        BaseRegs(0x00, (byte)(0xE8 | SpriteSizeBits), name, 0, pattern, sat, spt);
+        BaseRegs(0x00, InitR1(0x08), name, 0, pattern, sat, spt);
         Msx2Lines(false);
         OutReg(7, Peek(Bdrclr));
         VramAddress(name, true);
@@ -275,7 +288,7 @@ public sealed partial class MsxBios
         byte r0 = mode switch { 5 => 0x06, 6 => 0x08, 7 => 0x0A, _ => 0x0E };
         int sat = wide ? 0xFA00 : 0x7600, spt = wide ? 0xF000 : 0x7800;
         OutReg(0, r0);
-        OutReg(1, (byte)(0xA0 | SpriteSizeBits));
+        OutReg(1, (byte)(InitR1(0) & ~0x40));
         OutReg(2, 0x1F);
         OutReg(5, (byte)((sat >> 7) | 0x07));
         OutReg(11, (byte)(sat >> 15));
@@ -293,10 +306,10 @@ public sealed partial class MsxBios
         Cost(200000);
     }
 
-    void Settxt() => BaseRegs(0x00, 0xF0, PeekW(Txtnam), 0, PeekW(Txtnam + 4), 0, 0);
-    void Sett32() => BaseRegs(0x00, (byte)(0xE0 | SpriteSizeBits), PeekW(T32nam), PeekW(T32nam + 2), PeekW(T32nam + 4), PeekW(T32nam + 6), PeekW(T32nam + 8));
-    void Setgrp() => BaseRegs(0x02, (byte)(0xE0 | SpriteSizeBits), PeekW(Grpnam), PeekW(Grpnam + 2) | 0x1FC0, PeekW(Grpnam + 4) | 0x1800, PeekW(Grpnam + 6), PeekW(Grpnam + 8));
-    void Setmlt() => BaseRegs(0x00, (byte)(0xE8 | SpriteSizeBits), PeekW(Mltnam), 0, PeekW(Mltnam + 4), PeekW(Mltnam + 6), PeekW(Mltnam + 8));
+    void Settxt() => BaseRegs(0x00, ModeR1(0x10), PeekW(Txtnam), 0, PeekW(Txtnam + 4), 0, 0, false);
+    void Sett32() => BaseRegs(0x00, ModeR1(0), PeekW(T32nam), PeekW(T32nam + 2), PeekW(T32nam + 4), PeekW(T32nam + 6), PeekW(T32nam + 8), false);
+    void Setgrp() => BaseRegs(0x02, ModeR1(0), PeekW(Grpnam), PeekW(Grpnam + 2) | 0x1FC0, PeekW(Grpnam + 4) | 0x1800, PeekW(Grpnam + 6), PeekW(Grpnam + 8), false);
+    void Setmlt() => BaseRegs(0x00, ModeR1(0x08), PeekW(Mltnam), 0, PeekW(Mltnam + 4), PeekW(Mltnam + 6), PeekW(Mltnam + 8), false);
 
     /// <summary>CHGCLR (0062h): the colours of the work area to the VDP.</summary>
     void Chgclr()

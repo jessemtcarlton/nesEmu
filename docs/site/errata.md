@@ -136,6 +136,32 @@ sources in `docs/cleanroom/FMTOWNS.md`).
   the original MSX1 BIOS gives, not yet needed by a game. Whether MSX2 BIOS versions return the same is open.
 - **Status**: drafted (2026-12-22).
 
+## MSX BIOS: the screen-mode routines keep the VDP's interrupt enable
+- **Document**: Grauw's "MSX BIOS calls" list (map.grauw.nl/resources/msxbios.php), the entries SETTXT (0078h), SETT32
+  (007Bh), SETGRP (007Eh), SETMLT (0081h), INITXT (006Ch), INIT32 (006Fh), INIGRP (0072h) and INIMLT (0075h); the MSX2
+  Technical Handbook's BIOS listing gives the same entries.
+- **Says**: "Switches to SCREEN 2" (and so on) with the table addresses used, and nothing about VDP register 1's other bits:
+  the display, the interrupt enable (IE0) and the sprite size and magnification.
+- **Shown**: a game depends on SETGRP leaving R1's interrupt enable as it was. Jyan Friend turns the VDP interrupt off with
+  WRTVDP (R1 = 82h), installs its frame handler on H.TIMI, calls SETGRP and INIGRP, sets up its work area and only then turns
+  the interrupt on. With SETGRP setting the interrupt enable, the handler ran at once on an unset work area (a count of FFh
+  blocks to copy), took longer than a frame, nested every frame and left the screen black. Running the original MSX1 BIOS
+  and an MSX2 main ROM with its SUB-ROM (as black boxes, in BeamRacer) on a test cartridge that sets R1 with WRTVDP and calls
+  each routine gives: the SETxxx routines change only the mode bits (M1 = 10h for text, M2 = 08h for multicolour) and keep
+  bit 7, the display, the interrupt enable and the sprite bits, on both machines; the MSX1's INIxxx routines do the same and
+  turn the display on; the MSX2's INIxxx routines and CHGMOD leave R1 = 60h | mode bits | sprite bits (display and interrupt
+  on, bit 7 clear) whatever R1 was.
+- **Evidence**: `NesTest msxshot "Jyan Friend (Japan).zip" out.png --frames 600` before and after the change (black, then
+  the TAITO title as in blueMSX); `NesTest msxtest` ("SETGRP / SETTXT / SETMLT keep R1's other bits ...") checks the values on
+  a synthetic cartridge for both models.
+- **Proposed correction**: SETTXT, SETT32, SETGRP, SETMLT: "Only the mode bits of VDP register 1 are changed; the display,
+  interrupt-enable and sprite bits are kept." INITXT, INIT32, INIGRP, INIMLT: "MSX1: as SETxxx, and the display is turned on.
+  MSX2: register 1 is set to display on, interrupt on, with the sprite size and magnification kept."
+- **In BeamRacer**: `src/MsxCore/MsxBios.Vdp.cs` (`ModeR1`, `InitR1`, `BaseRegs`); clean-room note in `docs/cleanroom/MSX.md`.
+- **Confidence**: likely (one game depends on it; the original BIOS images agree in every case tried: six R1 values for each
+  MSX1 routine, four for each MSX2 routine and CHGMOD 4-8).
+- **Status**: drafted (2026-12-22).
+
 ## GBA: the Classic NES Series cartridges repeat their ROM
 
 - **Document**: GBATEK, "GBA Unpredictable Things" (problemkaputt.de/gbatek-gba-unpredictable-things.htm), the mirroring list.
