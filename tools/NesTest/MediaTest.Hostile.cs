@@ -115,7 +115,8 @@ static class MediaHostileTest
 
         kind[0] = 0; length[0] = hunkBytes + 5000;
         var (long1, bytes) = Measure(() => ChdFile.Open(new MemoryStream(Splice(good, ChdWriter.Map(kind, length, offset, crc, 64)), false)).Dispose());
-        Check(long1 != null && long1.Contains("damaged", StringComparison.Ordinal) && bytes < AllocBudget,
+        // the refusal must be the first hunk's: a later hunk's own check would refuse the map without this one
+        Check(long1 != null && long1.Contains("(hunk 0)", StringComparison.Ordinal) && bytes < AllocBudget,
             $"CHD: a compressed hunk longer than a hunk is refused before its buffer is made ({long1}, {bytes >> 10} KB)");
     }
 
