@@ -4,7 +4,7 @@ using NesCore.Systems;
 namespace SmsCore;
 
 // The layer report (ILayerStats on Sms): mode 4's background (tiles with and without the priority bit) and sprites, and which
-// reached the screen; a sprite pixel under a priority tile's opaque pixel is counted as a hole (the hardware's "background in
+// reached the screen; a sprite pixel under a priority tile's opaque pixel is not a hole (the hardware's "background in
 // front of sprites", which games use on purpose; the mode log names it). The TMS9918A modes report their lines and mode only.
 public sealed partial class SmsVdp
 {
@@ -37,10 +37,9 @@ public sealed partial class SmsVdp
                 spr++;
                 if (visible && sprWins) sprShown++;
                 if (visible) s.Front++;
-                if (visible && high) holes++;
+                if (visible && high) holes++; // under a priority tile: in front by design, so not a hole; the mode log names it
             }
         }
-        s.Holes += holes;
         s.Count(0, bg, bgShown);
         s.Count(1, pri, priShown);
         s.Count(2, spr, sprShown);

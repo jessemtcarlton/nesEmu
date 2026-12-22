@@ -5,7 +5,8 @@ namespace SnesCore;
 
 // The layer report (ILayerStats on Snes): per line, the opaque pixels of each background and of the sprites by priority, which
 // of them won the main screen or reached the picture from the sub screen (colour math's operand, the hi-res even pixel), the
-// priority-3 sprite pixels a background covers (BG3 on top in mode 1, a window that masks the sprites), and the modes in use.
+// priority-3 sprite pixels a background covers as holes (except mode 1's BG3 on top, which is in front by design; a window that
+// masks the sprites hides them without a hole), and the modes in use.
 public sealed partial class SnesPpu
 {
     internal static readonly string[] LayerNameList = ["BG1", "BG2", "BG3", "BG4", "OBJ (priority 0)", "OBJ (priority 1)", "OBJ (priority 2)", "OBJ (priority 3)"];
@@ -51,7 +52,9 @@ public sealed partial class SnesPpu
             if (obj && _objPrio[x] == 3 && (Tm & ~(Tmw & _window[x]) & 0x10) != 0)
             {
                 s.Front++;
-                if (m < 4) s.Holes++; // a priority-3 sprite pixel covered by a background (BG3 on top in mode 1); sprites a window masks are hidden, not holes
+                // a priority-3 sprite pixel covered by a background: only mode 1's BG3 on top may do that (by design, not a hole);
+                // sprites a window masks are hidden, not holes
+                if (m < 4 && !(m == 2 && mode == 1 && (Bgmode & 0x08) != 0)) s.Holes++;
             }
         }
         for (int bg = 0; bg < 4; bg++) if ((rendered >> bg & 1) != 0) s.Add(bg, drawn[bg], shown[bg]);

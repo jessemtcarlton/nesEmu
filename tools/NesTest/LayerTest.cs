@@ -152,7 +152,8 @@ static class LayerTest
         int n = (int)(seconds * core.FrameRate);
         for (int f = 1; f <= n; f++)
         {
-            LayerRig.Input(core, DiffTest.DefaultInput(f));
+            if (core is PluginConsoleCore pc) { core.ApplyInput(CompatTest.PluginInput(pc.Platform, f - 1)); LayerRig.Input(core, null); }
+            else LayerRig.Input(core, DiffTest.DefaultInput(f));
             bool shot = f % every == 0;
             if (ls != null) ls.Layers = shot ? s : null;
             core.RunFrame();

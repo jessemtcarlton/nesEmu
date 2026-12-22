@@ -5,8 +5,8 @@ namespace GbCore;
 
 // The layer report (ILayerStats on GameBoy): per pixel as it reaches the LCD, the background or window colour and the object
 // colour, and which the picture shows (Mix's rules). Colour 0 of the background counts as empty: it is what objects behind the
-// background show through. An object without the behind-background bit that the picture does not show is a hole: on the Color
-// a background tile's priority attribute covers it (the mode log names it).
+// background show through. An object without the behind-background bit that the picture does not show is not a hole: on the
+// Color a background tile's priority attribute puts the tile in front by design (the mode log names it).
 public sealed partial class GbPpu
 {
     internal static readonly string[] LayerNameList = ["BG", "window", "OBJ", "OBJ (behind BG)"];
@@ -42,7 +42,7 @@ public sealed partial class GbPpu
                 _lObj++;
                 s.Front++;
                 if (objShown) _lObjShown++;
-                else { s.Holes++; _lHoles++; }
+                else _lHoles++; // under a Color BG-priority tile: in front by design, not a hole; the mode log names it
             }
         }
         if (x == Width - 1) LayerLine();

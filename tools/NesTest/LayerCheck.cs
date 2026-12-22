@@ -6,12 +6,12 @@ using NesCore.Systems;
 /// The sweeps' hidden-layer check: turns a core's layer report (<see cref="ILayerStats"/>) on for every <see cref="Every"/>th
 /// frame, adds the frames up and names what looks wrong:
 /// <list type="bullet">
-/// <item><c>hidden-layer</c>: a layer with substantial opaque content (at least <see cref="SubstantialShare"/> of the picture)
+/// <item><c>hidden-layer</c>: a sprite layer (not a part the hardware puts behind) with substantial opaque content (at least <see cref="SubstantialShare"/> of the picture)
 /// that the picture hides almost entirely (under <see cref="HiddenShown"/> of its pixels shown) in most of the frames where it
 /// draws that much, and draws that much in a fair part of the run.</item>
 /// <item><c>cutout</c>: sprites the hardware puts in front whose pixels show a layer from behind (sprite-shaped holes) for at
 /// least half of their pixels, in most of the frames that have such sprites.</item>
-/// <item><c>layer-missing</c>: a layer switched on in nearly every sampled frame that never draws a pixel while the other
+/// <item><c>layer-missing</c>: a background layer switched on in nearly every sampled frame that never draws a pixel while the other
 /// layers draw a picture.</item>
 /// </list>
 /// It also keeps, per rarely used mode the core names (<see cref="LayerStats.Mode(string)"/>), the sampled frames it was in
@@ -136,19 +136,31 @@ sealed class LayerCheck
     {
         var f = new List<string>();
         if (_frontFrames >= MinFrames && _holedFrames >= _frontFrames * HoledFrames) f.Add("cutout");
-        // a part the hardware puts behind on purpose ("sprites (behind BG)") is not flagged for being hidden: that is its job
+        // only sprite layers: a background under another opaque background is how the hardware works (games leave pictures in a
+        // covered plane), and a part the hardware puts behind on purpose ("sprites (behind BG)") is hidden by its job
         for (int i = 0; i < _on.Length; i++)
-            if (!Behind(_s.Layers[i]) && _substantial[i] >= Math.Max(MinFrames, _sampled * SubstantialFrames) && _hidden[i] >= _substantial[i] * HiddenFrames)
+            if (Sprites(_s.Layers[i]) && !Behind(_s.Layers[i]) && _substantial[i] >= Math.Max(MinFrames, _sampled * SubstantialFrames) && _hidden[i] >= _substantial[i] * HiddenFrames)
                 f.Add("hidden-layer: " + _s.Layers[i]);
-        // a layer and its parts ("sprites", "sprites (behind BG)") share one switch: the group is missing when none of them draws
+        // a layer and its parts ("sprites", "sprites (behind BG)") share one switch: the group is missing when none of them draws.
+        // Only backgrounds: games switch sprites on with nothing in them (title screens, adventure games), so an empty sprite layer
+        // says nothing
         if (_sampled >= 2 * MinFrames && _pictured >= _sampled / 2)
             foreach (var g in Enumerable.Range(0, _on.Length).GroupBy(i => Group(_s.Layers[i])))
-                if (g.Max(i => _on[i]) >= _sampled * 0.9 && g.Sum(i => _drawn[i]) == 0) f.Add("layer-missing: " + g.Key);
+                if (!Sprites(g.Key) && g.Max(i => _on[i]) >= _sampled * 0.9 && g.Sum(i => _drawn[i]) == 0) f.Add("layer-missing: " + g.Key);
         return f;
     }
 
-    /// <summary>A part the hardware draws behind another layer by choice: named "... (behind ...)".</summary>
-    static bool Behind(string name) => name.Contains("(behind", StringComparison.Ordinal);
+    /// <summary>A sprite layer: sprites, OBJ, players or objects, with or without a chip prefix or a part.</summary>
+    static bool Sprites(string name)
+    {
+        string g = Group(name);
+        return g.EndsWith("sprites", StringComparison.Ordinal) || g == "OBJ" || g == "players" || g == "objects";
+    }
+
+    /// <summary>A part the hardware draws behind another layer by choice: named "... (behind ...)", or the Super NES's sprite
+    /// priorities 0-2 ("OBJ (priority 0)"), which backgrounds may cover by design.</summary>
+    static bool Behind(string name) => name.Contains("(behind", StringComparison.Ordinal)
+        || (name.Contains("(priority ", StringComparison.Ordinal) && !name.Contains("(priority 3)", StringComparison.Ordinal));
 
     /// <summary>The layer a part belongs to: the name before " (" ("sprites (behind BG)" is part of "sprites").</summary>
     static string Group(string name) => name.IndexOf(" (", StringComparison.Ordinal) is var k and > 0 ? name[..k] : name;
@@ -173,11 +185,14 @@ sealed class LayerCheck
             {
                 ["on"] = Pct(_on[i], _sampled),
                 ["shown"] = Pct(_shown[i], _drawn[i]),
+                ["drawn"] = _drawn[i],
                 ["big"] = _substantial[i],
                 ["hidden"] = _hidden[i],
             };
         }
         var o = new JsonObject { ["sampled"] = _sampled, ["layers"] = layers };
+        o["pictured"] = _pictured;
+        if (_frontFrames > 0) { o["frontFrames"] = _frontFrames; o["holedFrames"] = _holedFrames; }
         if (_front > 0) o["holes"] = Pct(_holes, _front);
         var flags = Flags();
         if (flags.Count > 0) o["flags"] = new JsonArray(flags.Select(x => (JsonNode)x).ToArray());

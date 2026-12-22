@@ -60,12 +60,16 @@ static class LayerRig
         return null;
     }
 
-    /// <summary>The same pad byte on the core's first input byte (what it means differs per core; both runs get the same).</summary>
-    public static void Input(IConsoleCore core, byte b)
+    /// <summary>The same pad byte on the core's first input byte (what it means differs per core; both runs get the same), or
+    /// with null none (the caller applied its own); the sound made so far is read and dropped.</summary>
+    public static void Input(IConsoleCore core, byte? b)
     {
-        var f = new InputFrame();
-        f[0] = b;
-        core.ApplyInput(f);
+        if (b is { } v)
+        {
+            var f = new InputFrame();
+            f[0] = v;
+            core.ApplyInput(f);
+        }
         var audio = Audio;
         while (core.ReadSamples(audio) > 0) { }
     }

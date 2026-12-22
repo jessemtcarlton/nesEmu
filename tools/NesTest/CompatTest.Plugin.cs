@@ -30,15 +30,7 @@ static partial class CompatTest
         {
             for (int f = 0; f < frames; f++)
             {
-                byte nes = ScriptedInput(f);
-                int std = 0;
-                if ((nes & NesCore.Controller.Start) != 0) std |= Platforms.StandardBit(StandardButton.Start);
-                if ((nes & NesCore.Controller.A) != 0) std |= Platforms.StandardBit(StandardButton.A);
-                if ((nes & NesCore.Controller.Right) != 0) std |= Platforms.StandardBit(StandardButton.Right);
-                var frame = new InputFrame();
-                uint bits = entry.PortBitsFromStandard(0, std);
-                for (int i = 0; i < entry.Layout!.Ports[0].Width; i++) frame[entry.Layout.Ports[0].Offset + i] = (byte)(bits >> (8 * i));
-                core.ApplyInput(frame);
+                core.ApplyInput(PluginInput(entry, f));
                 layers?.Before();
                 core.RunFrame();
                 layers?.After();
@@ -50,5 +42,19 @@ static partial class CompatTest
         catch (Exception ex) { status = "exception"; detail = ex.GetType().Name + ": " + ex.Message; }
         if (core.Inner is AtariCore.Atari2600 t) detail = (detail + $" {t.StableLines} lines").Trim();
         return Finish(rom, sys, hw, core.ContentCrc, kind, status, detail, core.FrameBuffer, core.FrameWidth, core.FrameHeight, p, frames, shots, sw, layers);
+    }
+
+    /// <summary>Frame <paramref name="f"/> of the sweep's script (<see cref="ScriptedInput"/>) on a plugin platform's first pad.</summary>
+    internal static InputFrame PluginInput(PlatformEntry entry, int f)
+    {
+        byte nes = ScriptedInput(f);
+        int std = 0;
+        if ((nes & NesCore.Controller.Start) != 0) std |= Platforms.StandardBit(StandardButton.Start);
+        if ((nes & NesCore.Controller.A) != 0) std |= Platforms.StandardBit(StandardButton.A);
+        if ((nes & NesCore.Controller.Right) != 0) std |= Platforms.StandardBit(StandardButton.Right);
+        var frame = new InputFrame();
+        uint bits = entry.PortBitsFromStandard(0, std);
+        for (int i = 0; i < entry.Layout!.Ports[0].Width; i++) frame[entry.Layout.Ports[0].Offset + i] = (byte)(bits >> (8 * i));
+        return frame;
     }
 }
