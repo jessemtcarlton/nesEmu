@@ -310,7 +310,7 @@ public class LibraryActivity : Activity
         _systemRow.AddView(Chip("All systems", _system == null, () => { _system = null; Rebuild(); }));
         foreach (var s in new[] { ConsoleSystem.Nes, ConsoleSystem.GameBoy, ConsoleSystem.GameBoyColor, ConsoleSystem.SuperNes, ConsoleSystem.GameBoyAdvance,
             ConsoleSystem.Sg1000, ConsoleSystem.MasterSystem, ConsoleSystem.GameGear, ConsoleSystem.MegaDrive, ConsoleSystem.Sega32X, ConsoleSystem.VirtualBoy,
-            ConsoleSystem.PokemonMini, ConsoleSystem.GameAndWatch }.Concat(Platforms.Plugins.Select(p => p.System))) // then the plugin platforms built in
+            ConsoleSystem.PokemonMini, ConsoleSystem.GameAndWatch, ConsoleSystem.PcEngine, ConsoleSystem.SuperGrafx }.Concat(Platforms.Plugins.Select(p => p.System))) // then the plugin platforms built in
         {
             var sys = s;
             _systemRow.AddView(Chip(ConsoleSystems.Name(s) + " " + counts.GetValueOrDefault(s), _system == s, () => { _system = sys; Rebuild(); }));

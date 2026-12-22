@@ -20,13 +20,21 @@ public static class ConsoleSystems
         ConsoleSystem.GameGear => "Game Gear",
         ConsoleSystem.MegaDrive => "Mega Drive / Genesis",
         ConsoleSystem.Sega32X => "32X",
+        ConsoleSystem.PcEngine => "PC Engine / TurboGrafx-16",
+        ConsoleSystem.SuperGrafx => "SuperGrafx",
+        ConsoleSystem.PcEngineCd => "PC Engine CD",
         ConsoleSystem.Test => "Test core",
         _ => Platforms.Find(s)?.Name ?? "Unknown system",
     };
 
     /// <summary>The console whose controller and input settings a system uses: the 32X's are the Mega Drive's (it is an add-on
-    /// read through the Mega Drive's pads); every other system its own.</summary>
-    public static ConsoleSystem InputFamily(ConsoleSystem s) => s == ConsoleSystem.Sega32X ? ConsoleSystem.MegaDrive : s;
+    /// read through the Mega Drive's pads), the SuperGrafx's and the PC Engine CD's the PC Engine's; every other system its own.</summary>
+    public static ConsoleSystem InputFamily(ConsoleSystem s) => s switch
+    {
+        ConsoleSystem.Sega32X => ConsoleSystem.MegaDrive,
+        ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd => ConsoleSystem.PcEngine,
+        _ => s,
+    };
 
     /// <summary>Frames per second of the system's main (NTSC / only) model: NES 60.0988, Game Boy and Color 4194304 / 70224 =
     /// 59.7275, Super NES 60.0988, GBA 16777216 / 280896 = 59.7275, Virtual Boy 50.27, Pokémon Mini 4000000 / 55640 = 71.89
@@ -40,6 +48,7 @@ public static class ConsoleSystems
         ConsoleSystem.GameAndWatch => 64.0,
         ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear => 3579545.0 / (228 * 262),
         ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X => 53693175.0 / (3420 * 262),
+        ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd => 21477272.7 / (1365 * 263),
         _ when Platforms.Find(s)?.Info is { } p => p.NominalFrameRate,
         _ => Pacing.HostRate.NtscFps,
     };

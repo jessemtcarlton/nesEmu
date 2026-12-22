@@ -94,7 +94,7 @@ public sealed partial class MainForm
         foreach (int p in new[] { 100, 75, 50, 25 })
             Item(opacity, p + "%", o => o.Opacity == p, o => o with { Opacity = p });
         var players = new ToolStripMenuItem("&Players");
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < 5; i++) // five: the PC Engine's multitap
         {
             int bit = 1 << i;
             Item(players, "Player &" + (i + 1), o => (o.Players & bit) != 0, o => o with { Players = (o.Players ^ bit) == 0 ? o.Players : o.Players ^ bit }); // at least one stays on

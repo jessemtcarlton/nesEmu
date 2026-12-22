@@ -64,7 +64,7 @@ public enum NetplayRole { Host, Client }
 public enum NetStep { Run, Stall, Closed }
 
 /// <summary>
-/// GGPO-style rollback netplay for 2-4 players over UDP, for any <see cref="IConsoleCore"/> (star topology: the host relays inputs, so only the host needs a reachable port).
+/// GGPO-style rollback netplay for 2-5 players over UDP, for any <see cref="IConsoleCore"/> (star topology: the host relays inputs, so only the host needs a reachable port).
 ///
 /// <b>Rollback.</b> Every player's input for frame f is sampled at frame f-<see cref="Delay"/> and sent at once. A frame runs as soon as it
 /// is at most <see cref="MaxRollback"/> frames past the last frame for which every player's input is known (<see cref="ConfirmedFrame"/>);
@@ -98,7 +98,7 @@ public enum NetStep { Run, Stall, Closed }
 /// </summary>
 public sealed partial class NetplaySession : IDisposable
 {
-    public const int ProtocolVersion = 19; // 4: save state format 2 at session start; 5: clean-room DMA/interrupt/frame counter state layout; 6: session speed; 7: system in Hello; 8: game announcement, auto-match, patch and game transfer; 9: Super NES and Game Boy Advance games (an older peer cannot run or match them); 10: the start state names the GBA / FDS BIOS and the joiner runs the host's (IBiosCore); 11: SG-1000, Master System and Game Gear games; 12: Mega Drive / Genesis games; 15: plugin platforms, named by id in Hello and the game announcement (Platforms.WriteSystem); 16: 32X games (13 and 14 were taken by work on other branches); 17-18: other branches (the Commodore and Atari computers); 19: Sufami Turbo and Satellaview games and their BIOS, Virtual Boy games, Pokémon Mini games, Game & Watch programs (an older peer cannot run them)
+    public const int ProtocolVersion = 20; // 4: save state format 2 at session start; 5: clean-room DMA/interrupt/frame counter state layout; 6: session speed; 7: system in Hello; 8: game announcement, auto-match, patch and game transfer; 9: Super NES and Game Boy Advance games (an older peer cannot run or match them); 10: the start state names the GBA / FDS BIOS and the joiner runs the host's (IBiosCore); 11: SG-1000, Master System and Game Gear games; 12: Mega Drive / Genesis games; 15: plugin platforms, named by id in Hello and the game announcement (Platforms.WriteSystem); 16: 32X games (13 and 14 were taken by work on other branches); 17-18: other branches (the Commodore and Atari computers); 19: Sufami Turbo and Satellaview games and their BIOS, Virtual Boy games, Pokémon Mini games, Game & Watch programs (an older peer cannot run them); 20: PC Engine / SuperGrafx games and five players (the PC Engine's multitap)
 
     /// <summary>The reject text for peers on different protocol versions: names both and says which side must update (the
     /// joiner reads it, so "you" is the joiner).</summary>
@@ -110,7 +110,7 @@ public sealed partial class NetplaySession : IDisposable
     public static readonly int[] SpeedPresets = { 75, 100, 125, 150, 200 };
     public const int DefaultPort = 7845;
     public const int HashInterval = 60;
-    public const int DefaultMaxRollback = 8, MaxRollbackLimit = 15, MaxDelay = 8, MaxPlayers = 4;
+    public const int DefaultMaxRollback = 8, MaxRollbackLimit = 15, MaxDelay = 8, MaxPlayers = 5;
     const int Ring = 1024, RingMask = Ring - 1, SnapRing = 32;
     const int FragSize = 1000, Window = 64, MaxDatagram = 1300;
     /// <summary>Size of a data datagram's fixed header; the Join message is padded to <see cref="JoinMinBytes"/> so that the host's
@@ -232,7 +232,7 @@ public sealed partial class NetplaySession : IDisposable
         public uint EchoStamp; public double EchoAt; public bool HaveEcho;
         public double Rtt = -1; public int RttSamples;
         // game
-        public readonly int[] Knows = { -1, -1, -1, -1 };
+        public readonly int[] Knows = [.. Enumerable.Repeat(-1, MaxPlayers)];
         public long RemoteFrame = -1; public double RemoteFrameAt;
     }
 

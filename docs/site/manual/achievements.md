@@ -4,7 +4,8 @@
 
 BeamRacer can earn [RetroAchievements](https://retroachievements.org) (a free account on that site is needed) for every
 system it runs: NES / Famicom (and FDS), Game Boy, Game Boy Color, Super NES, Game Boy Advance, SG-1000, Master System,
-Game Gear, Mega Drive / Genesis and 32X, plus plugin platforms that declare a RetroAchievements console.
+Game Gear, Mega Drive / Genesis, 32X, PC Engine / TurboGrafx-16 and SuperGrafx (both RetroAchievements console 8; the
+hash skips a 512-byte copier header), plus plugin platforms that declare a RetroAchievements console.
 
 ## Logging in
 

@@ -53,6 +53,8 @@ public sealed class LibraryForm : Form
         ((int)ConsoleSystem.GameAndWatch, "Game & Watch"),
         ((int)ConsoleSystem.MegaDrive, "Mega Drive / Genesis"),
         ((int)ConsoleSystem.Sega32X, "32X"),
+        ((int)ConsoleSystem.PcEngine, "PC Engine / TurboGrafx-16"),
+        ((int)ConsoleSystem.SuperGrafx, "SuperGrafx"),
     };
     static readonly (int Value, string Label)[] SystemChoices = [.. BuiltInChoices, .. Platforms.Plugins.Select(p => ((int)p.System, p.Name))];
 

@@ -52,7 +52,7 @@ public sealed class NetplayGameOffer
 
     /// <summary>Largest game image a joiner accepts from a host, per system (NES 4 MB, Game Boy / Color 8 MB, Super NES 8 MB, GBA
     /// 32 MB, the Sega 8-bit consoles 4 MB, the Mega Drive 10 MB, the 32X 8 MB, the Virtual Boy 4 MB, the Pokémon Mini 2 MB, the
-    /// Game &amp; Watch 64 KB: the largest cartridges each had, with room).</summary>
+    /// Game &amp; Watch 64 KB, PC Engine and SuperGrafx HuCards 4 MB: the largest cartridges each had, with room).</summary>
     public static int MaxRomBytes(ConsoleSystem system) => system switch
     {
         ConsoleSystem.Nes => 4 << 20,
@@ -64,13 +64,14 @@ public sealed class NetplayGameOffer
         ConsoleSystem.GameAndWatch => 64 << 10, // a program ROM dump is 1,856 or 4,096 bytes
         ConsoleSystem.MegaDrive => 10 << 20,
         ConsoleSystem.Sega32X => 8 << 20,
+        ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx => 4 << 20,
         _ when Platforms.Find(system)?.Info is { } p => Math.Min(p.MaxRomBytes, MaxContentBytes),
         _ => 0,
     };
 
     /// <summary>Systems whose games netplay can't carry (the headless test cores, a plugin platform without netplay support): a
     /// host doesn't announce one and a joiner refuses one with a clear message.</summary>
-    public static bool Unsupported(ConsoleSystem system) => system is ConsoleSystem.Test
+    public static bool Unsupported(ConsoleSystem system) => system is ConsoleSystem.Test or ConsoleSystem.PcEngineCd // CD games: not emulated yet
         || (byte)system == Platforms.WireExternal || Platforms.Find(system)?.Info is { Netplay: false };
 
     /// <summary>"\"Super Mario Bros.\" (USA) (Rev 1)": the name, region and revision as known.</summary>

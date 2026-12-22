@@ -44,6 +44,8 @@ static class CompatJson
         "2600" => ("a2600", "Atari 2600"),
         "7800" => ("a7800", "Atari 7800"),
         "Lynx" => ("lynx", "Atari Lynx"),
+        "PCE" => ("pce", "PC Engine / TurboGrafx-16"),
+        "SGX" => ("sgx", "SuperGrafx"),
         _ => (system.ToLowerInvariant(), system),
     };
 

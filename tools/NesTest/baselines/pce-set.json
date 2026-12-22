@@ -1,0 +1,2089 @@
+{
+  "comment": "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame; Mega Drive and 32X: 68000 RAM and the ARGB picture, the 32X's layer included; PC Engine and SuperGrafx: the work RAM (8 KB, 32 KB on the SuperGrafx) and the ARGB picture), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+  "frames": [
+    600,
+    1800,
+    3000
+  ],
+  "roms": {
+    "set:NEC - PC Engine - TurboGrafx-16/1943 Kai (Japan).zip": {
+      "system": "PCE",
+      "crc": "fde08d6d",
+      "600": "6a0a5210:e67d5dc5",
+      "1800": "703362ce:a866c771",
+      "3000": "b72fc85d:94047ba3"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/21 Emon - Mezase Hotel Ou!! (Japan).zip": {
+      "system": "PCE",
+      "crc": "73614660",
+      "600": "b235d3a2:b6a70216",
+      "1800": "cba20d4e:c7634868",
+      "3000": "9584cd8b:17afd300"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Aero Blasters (USA).zip": {
+      "system": "PCE",
+      "crc": "b03e0b32",
+      "600": "e2761033:1f40d5cb",
+      "1800": "5eba8063:1f40d5cb",
+      "3000": "7c97b713:1f40d5cb"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/After Burner II (Japan).zip": {
+      "system": "PCE",
+      "crc": "ca72a828",
+      "600": "c3b388c1:b79efd25",
+      "1800": "5a1a3789:b79efd25",
+      "3000": "0bc85941:b79efd25"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Air Zonk (USA).zip": {
+      "system": "PCE",
+      "crc": "933d5bcc",
+      "600": "57f1235e:e67d5dc5",
+      "1800": "2b08899a:d7486cef",
+      "3000": "957be077:7a9333df"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Alien Crush (USA).zip": {
+      "system": "PCE",
+      "crc": "ea488494",
+      "600": "d5d52262:c51000f9",
+      "1800": "cf043bea:7687c4df",
+      "3000": "877a843a:aa2e1cfc"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Andre Panza Kick Boxing (USA).zip": {
+      "system": "PCE",
+      "crc": "a980e0e9",
+      "600": "08dcc401:d46cb2f8",
+      "1800": "6ccf3ced:38652512",
+      "3000": "550f0b4c:38652512"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Aoi Blink (Japan).zip": {
+      "system": "PCE",
+      "crc": "08a09b9a",
+      "600": "091ec629:7ac722a4",
+      "1800": "9b0223fb:3a19025b",
+      "3000": "d220ed2a:8eda6900"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Appare! Gateball (Japan).zip": {
+      "system": "PCE",
+      "crc": "2b54cba2",
+      "600": "6681578e:dbe22bdc",
+      "1800": "e3c1e030:54a6b27a",
+      "3000": "5956db71:5b9d9be6"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Armed F (Japan).zip": {
+      "system": "PCE",
+      "crc": "20ef87fd",
+      "600": "db33b35c:77ce8da0",
+      "1800": "219dacdc:77ce8da0",
+      "3000": "9b282284:77ce8da0"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Artist Tool (Japan).zip": {
+      "system": "PCE",
+      "crc": "5e4fa713",
+      "600": "7f08d66a:090c20fb",
+      "1800": "0d2dc7eb:4e3685d7",
+      "3000": "69675d95:4e3685d7"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Atomic Robo-Kid Special (Japan).zip": {
+      "system": "PCE",
+      "crc": "dd175efd",
+      "600": "27b69f1e:4605481b",
+      "1800": "763d7ff0:4605481b",
+      "3000": "b1867bb3:4605481b"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Ballistix (USA).zip": {
+      "system": "PCE",
+      "crc": "420fa189",
+      "600": "05bc3391:71ead199",
+      "1800": "3bebdef9:f9886843",
+      "3000": "31634736:447fdc5d"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Bari Bari Densetsu (Japan).zip": {
+      "system": "PCE",
+      "crc": "c267e25d",
+      "600": "af41f8d6:e67d5dc5",
+      "1800": "29c89608:8cfe1f05",
+      "3000": "6046cd40:de6c095f"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Barunba (Japan).zip": {
+      "system": "PCE",
+      "crc": "4a3df3ca",
+      "600": "7e5a4642:21c084cb",
+      "1800": "e3aa1d9b:663803ea",
+      "3000": "cf180b7c:fdbe88ae"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Batman (Japan).zip": {
+      "system": "PCE",
+      "crc": "106bb7b2",
+      "600": "0881f986:b7823f85",
+      "1800": "cfcb1a4e:9077f0be",
+      "3000": "3ea74b4f:94718eef"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Battle Chopper (Japan).zip": {
+      "system": "PCE",
+      "crc": "2cb92290",
+      "600": "d1dab118:17197e45",
+      "1800": "8f0bc2a7:74fff0fe",
+      "3000": "bfc4654a:8b63d221"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Battle Lode Runner (Japan).zip": {
+      "system": "PCE",
+      "crc": "59e44f45",
+      "600": "6145ad61:81615cdb",
+      "1800": "dddad329:bd9330f4",
+      "3000": "ee036eeb:26d01cc1"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Battle Royale (USA).zip": {
+      "system": "PCE",
+      "crc": "e70b01af",
+      "600": "cfa7c66c:17197e45",
+      "1800": "f7e01754:17197e45",
+      "3000": "c7be0b9c:17197e45"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Benkei Gaiden (Japan).zip": {
+      "system": "PCE",
+      "crc": "e1a73797",
+      "600": "27256b17:a45bf62f",
+      "1800": "b0db69a4:2ece5dc5",
+      "3000": "11b59d08:646b3aae"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Bikkuriman World (Japan).zip": {
+      "system": "PCE",
+      "crc": "2841fd1e",
+      "600": "ca5a3a4e:1b1193df",
+      "1800": "04eaaf94:eb41fe6b",
+      "3000": "67a755ad:6b017126"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Blazing Lazers (USA).zip": {
+      "system": "PCE",
+      "crc": "b4a1b0f6",
+      "600": "f8a6198a:e67d5dc5",
+      "1800": "978435ea:d81c4b94",
+      "3000": "aab0e1df:85a436ff"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Bloody Wolf (USA).zip": {
+      "system": "PCE",
+      "crc": "37baf6bc",
+      "600": "b7f8d416:bd88976a",
+      "1800": "87774024:cd2d953d",
+      "3000": "6f87415f:cd2d953d"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Bomberman '93 (USA).zip": {
+      "system": "PCE",
+      "crc": "56171c1c",
+      "600": "a773516f:541b1c83",
+      "1800": "a8fa870b:2fc9278b",
+      "3000": "007b4fb7:9ac9faf5"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Bomberman '93 - Special Version (Japan).zip": {
+      "system": "PCE",
+      "crc": "02309aa0",
+      "600": "ca81aa79:ae07c7b8",
+      "1800": "2b10e7e8:a7f05f23",
+      "3000": "9f4d2f2f:093725b0"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Bomberman '94 (World) (Wii U Virtual Console).zip": {
+      "system": "PCE",
+      "crc": "1aab222e",
+      "600": "f783905e:1ee03e37",
+      "1800": "3ead07bb:871492e6",
+      "3000": "fe98074c:261aaaf8"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Bomberman (USA).zip": {
+      "system": "PCE",
+      "crc": "5f6f3c2a",
+      "600": "a5aa4215:72c06af0",
+      "1800": "203c27a9:afbc33d4",
+      "3000": "fb81b0c5:45d4306b"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Bomberman - Users Battle (Japan).zip": {
+      "system": "PCE",
+      "crc": "1489fa51",
+      "600": "fa599be1:a3b83201",
+      "1800": "0b3dfd1e:a3b83201",
+      "3000": "2d07a70d:a3b83201"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Bonk 3 - Bonk's Big Adventure (USA).zip": {
+      "system": "PCE",
+      "crc": "5a3f76d8",
+      "600": "40a496d1:e67d5dc5",
+      "1800": "54ae13a1:e5643048",
+      "3000": "0ad28c81:9a0146f6"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Bonk's Adventure (USA).zip": {
+      "system": "PCE",
+      "crc": "599ead9b",
+      "600": "1284bce2:487043d3",
+      "1800": "5cbf18be:bbd44530",
+      "3000": "83cf38c9:91808699"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Bonk's Revenge (USA).zip": {
+      "system": "PCE",
+      "crc": "14250f9a",
+      "600": "e3bc8208:fda42c33",
+      "1800": "89b09bd1:dc805ebc",
+      "3000": "bc680346:dc805ebc"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Bouken Danshaku Don - The Lost Sunheart (Japan).zip": {
+      "system": "PCE",
+      "crc": "8f4d9f94",
+      "600": "3c39ea52:ffd0800c",
+      "1800": "48ad87aa:81ad1b4d",
+      "3000": "0fe26714:d26efc7b"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Boxyboy (USA).zip": {
+      "system": "PCE",
+      "crc": "605be213",
+      "600": "297a5c8d:98728a36",
+      "1800": "bf463d66:50484d85",
+      "3000": "3339cf1b:50484d85"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Bravoman (USA).zip": {
+      "system": "PCE",
+      "crc": "cca08b02",
+      "600": "9d1e0cba:3d688fe6",
+      "1800": "e9dddb76:b37f7eae",
+      "3000": "6704d4b5:eb422e9c"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Break In (Japan).zip": {
+      "system": "PCE",
+      "crc": "c9d7426a",
+      "600": "6e5cfee8:bfd48973",
+      "1800": "0aafb7ab:4fabd4d1",
+      "3000": "577edfdb:4fabd4d1"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Bubblegum Crash! - Knight Sabers 2034 (Japan).zip": {
+      "system": "PCE",
+      "crc": "0d766139",
+      "600": "aa1b31f7:042aa96d",
+      "1800": "1816b414:49884c41",
+      "3000": "c4345874:49884c41"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Bull Fight - Ring no Hasha (Japan).zip": {
+      "system": "PCE",
+      "crc": "5c4d1991",
+      "600": "c65df7b1:25944741",
+      "1800": "36d02937:6df15dc1",
+      "3000": "a0eea164:c0c6f8eb"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Burning Angels (Japan).zip": {
+      "system": "PCE",
+      "crc": "d233c05a",
+      "600": "772d2ea6:d2ae6d72",
+      "1800": "38e02090:e8e9f7ce",
+      "3000": "b9ac3a64:58a14669"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Busou Keiji - Cyber Cross (Japan).zip": {
+      "system": "PCE",
+      "crc": "d0c250ca",
+      "600": "54873ee0:e2a9beb0",
+      "1800": "7ecbc4b2:b82d6609",
+      "3000": "41690e7d:c9a40e1d"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Cadash (USA).zip": {
+      "system": "PCE",
+      "crc": "bb0b3aef",
+      "600": "abede793:e67d5dc5",
+      "1800": "8e906c48:59386c50",
+      "3000": "d15272c4:c9e36728"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Champion Wrestler (Japan).zip": {
+      "system": "PCE",
+      "crc": "9edc0aea",
+      "600": "6fd25b48:008438ab",
+      "1800": "b7a68547:2a31ae0e",
+      "3000": "797189aa:9a420756"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Champions Forever Boxing (USA).zip": {
+      "system": "PCE",
+      "crc": "15ee889a",
+      "600": "5e76060c:17197e45",
+      "1800": "539af38e:17197e45",
+      "3000": "0370cfb5:17197e45"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Chase H.Q. (USA).zip": {
+      "system": "PCE",
+      "crc": "9298254c",
+      "600": "10ce0a3b:c880121b",
+      "1800": "4c5292ec:1c103ad7",
+      "3000": "6c4f04de:29f2cb20"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Chew-Man-Fu (USA).zip": {
+      "system": "PCE",
+      "crc": "8cd13e9a",
+      "600": "0316b559:f9e28af6",
+      "1800": "66deab90:5268cf9b",
+      "3000": "962d0e48:1e463cde"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Chibi Maruko-chan - Quiz de Piihyara (Japan).zip": {
+      "system": "PCE",
+      "crc": "951ed380",
+      "600": "45054a58:403cf5d8",
+      "1800": "ca396b0f:f885cf44",
+      "3000": "e54cc720:91069e03"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Chikudenya Toubei - Kubikiri Yakata Yori (Japan).zip": {
+      "system": "PCE",
+      "crc": "cab21b2e",
+      "600": "cfbea03d:0934bfd2",
+      "1800": "68fbbfc7:51dbb354",
+      "3000": "99304205:25a2a2c0"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/China Warrior (USA).zip": {
+      "system": "PCE",
+      "crc": "a2ee361d",
+      "600": "baf60ad6:2493ef53",
+      "1800": "f1cf04af:a4c35854",
+      "3000": "2c932f42:634f3af3"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Circus Lido (Japan).zip": {
+      "system": "PCE",
+      "crc": "c3212c24",
+      "600": "b69b1cd3:898d785f",
+      "1800": "69b935e2:1cce74f2",
+      "3000": "64171004:e25606d3"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/City Hunter (Japan).zip": {
+      "system": "PCE",
+      "crc": "f91b055f",
+      "600": "df9d565f:4608c1c1",
+      "1800": "ac674abd:29ae0402",
+      "3000": "1d12c5ca:c295e79d"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Columns (Japan).zip": {
+      "system": "PCE",
+      "crc": "99f7a572",
+      "600": "c1e32635:5c55b83a",
+      "1800": "f55f9466:67abc9f8",
+      "3000": "adf1d12c:571c8d01"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Coryoon - Child of Dragon (Japan).zip": {
+      "system": "PCE",
+      "crc": "b4d29e3b",
+      "600": "019a284a:1dbb2e8f",
+      "1800": "82c8ecb4:3d4f82d1",
+      "3000": "53c64abf:94bff2bf"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Cratermaze (USA).zip": {
+      "system": "PCE",
+      "crc": "9033e83a",
+      "600": "7262779b:7f625459",
+      "1800": "ad130a26:fd37470a",
+      "3000": "d3484cff:e3461857"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Cross Wiber - Cyber Combat Police (Japan).zip": {
+      "system": "PCE",
+      "crc": "2df97bd0",
+      "600": "d3818ff3:485beb51",
+      "1800": "fc316c14:28acf44c",
+      "3000": "f3365dfb:e3e62a58"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Cyber Dodge (Japan).zip": {
+      "system": "PCE",
+      "crc": "b5326b16",
+      "600": "8173de32:2cb9b56c",
+      "1800": "31841dbd:2cb9b56c",
+      "3000": "a8e8d514:2cb9b56c"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Cyber Knight (Japan).zip": {
+      "system": "PCE",
+      "crc": "a594fac0",
+      "600": "eb843ed7:6c7c90e4",
+      "1800": "7fdb8488:05c68776",
+      "3000": "5717d4ad:4ec5c6fb"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Cyber-Core (USA).zip": {
+      "system": "PCE",
+      "crc": "4cfb6e3e",
+      "600": "221585d2:b366df5c",
+      "1800": "d97c977b:792adf5c",
+      "3000": "8e31a421:f42adf5c"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Daichi-kun Crisis - Do Natural (Japan).zip": {
+      "system": "PCE",
+      "crc": "61a2935f",
+      "600": "f6a3f616:c9aa361b",
+      "1800": "cb3c9a0e:7ecc8e5b",
+      "3000": "71b28747:adac1d2e"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Daisenpuu (Japan).zip": {
+      "system": "PCE",
+      "crc": "9107bcc8",
+      "600": "5b3d2c18:5be68f2f",
+      "1800": "06d9aab8:5be68f2f",
+      "3000": "16b811b8:5be68f2f"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Darius Alpha (World) (SG Enhanced) (Darius Cozmic Collection).zip": {
+      "system": "PCE",
+      "crc": "eb2466f9",
+      "600": "877443b1:023320d3",
+      "1800": "6af8bbf5:bd3c0efc",
+      "3000": "c4a75b5e:2941e807"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Darius Plus (Japan) (SG Enhanced).zip": {
+      "system": "PCE",
+      "crc": "bebfe042",
+      "600": "6f285510:c4e17d17",
+      "1800": "a4a646bf:c4e17d17",
+      "3000": "8fda3725:c4e17d17"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Darkwing Duck (USA).zip": {
+      "system": "PCE",
+      "crc": "4ac97606",
+      "600": "ba994ddd:9d9a5348",
+      "1800": "c702d51e:5dd191fb",
+      "3000": "5fc5d980:5dd191fb"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Davis Cup Tennis (USA).zip": {
+      "system": "PCE",
+      "crc": "9edab596",
+      "600": "0e40e7a3:0f9ff12c",
+      "1800": "91b1d46c:17197e45",
+      "3000": "91b1d46c:17197e45"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Dead Moon (USA).zip": {
+      "system": "PCE",
+      "crc": "f5d98b0b",
+      "600": "de931b37:34271abc",
+      "1800": "176f58a4:b352feeb",
+      "3000": "7f0b658b:2b51deff"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Deep Blue (USA).zip": {
+      "system": "PCE",
+      "crc": "16b40b44",
+      "600": "4bfeedb1:947ef357",
+      "1800": "9dc587f0:339ca902",
+      "3000": "bcfee975:a5c72de7"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Detana!! TwinBee (Japan).zip": {
+      "system": "PCE",
+      "crc": "5cf59d80",
+      "600": "10095372:c8b055c5",
+      "1800": "1479221f:5fa77e85",
+      "3000": "709839a5:6a258d23"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Devil's Crush (USA).zip": {
+      "system": "PCE",
+      "crc": "157b4492",
+      "600": "85bcd2e6:459816ba",
+      "1800": "af08af76:73db9569",
+      "3000": "1633bc7f:a05539dd"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Die Hard (Japan).zip": {
+      "system": "PCE",
+      "crc": "1b5b1cb1",
+      "600": "9160be25:4b26feb7",
+      "1800": "304666ab:3d79ac95",
+      "3000": "87811908:50c54b0a"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Digital Champ (Japan).zip": {
+      "system": "PCE",
+      "crc": "17ba3032",
+      "600": "4eef4543:d2de4684",
+      "1800": "0270463d:7b217241",
+      "3000": "9f382ede:b5a3eb5c"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Don Doko Don! (Japan).zip": {
+      "system": "PCE",
+      "crc": "f42aa73e",
+      "600": "3bdee904:5c984f6f",
+      "1800": "ea9575cf:4bf6f6b6",
+      "3000": "1fa1b30a:beae7e85"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Doraemon - Nobita no Dorabian Night (Japan).zip": {
+      "system": "PCE",
+      "crc": "013a747f",
+      "600": "41fc87b7:b1ba786d",
+      "1800": "34fb5331:b1ba786d",
+      "3000": "93fdbac0:c49f9199"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Double Dungeons (USA).zip": {
+      "system": "PCE",
+      "crc": "4a1a8c60",
+      "600": "6e4d7d83:82e4f77e",
+      "1800": "ef896b21:4961717f",
+      "3000": "830f0a66:82e4f77e"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Down Load (Japan).zip": {
+      "system": "PCE",
+      "crc": "85101c20",
+      "600": "c6acb655:6e3a4c98",
+      "1800": "b6f3d7f2:cac74c98",
+      "3000": "f7af189f:6e3a4c98"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Dragon Egg! (Japan).zip": {
+      "system": "PCE",
+      "crc": "442405d5",
+      "600": "f36a2505:cc17ebb6",
+      "1800": "2801652b:2660f47d",
+      "3000": "9cb4b3d4:0ba001ad"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Dragon Saber (Japan).zip": {
+      "system": "PCE",
+      "crc": "3219849c",
+      "600": "df7b8f30:9c5a0c4b",
+      "1800": "fdf366eb:660cd77f",
+      "3000": "58b66a7b:9ca7bfeb"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Dragon Spirit (USA).zip": {
+      "system": "PCE",
+      "crc": "086f148c",
+      "600": "5f01ea38:cab6bf17",
+      "1800": "ff0a63a7:cab6bf17",
+      "3000": "8208cccd:cab6bf17"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Dragon's Curse (USA).zip": {
+      "system": "PCE",
+      "crc": "7d2c4b09",
+      "600": "f6183a30:86d42dd8",
+      "1800": "a65bfbe2:a9f512c9",
+      "3000": "2c3eb219:44b6f4c9"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Drop Off (USA).zip": {
+      "system": "PCE",
+      "crc": "fea27b32",
+      "600": "f5b4fe7b:04018bea",
+      "1800": "8d0aca8b:62b4491d",
+      "3000": "9a30c2b2:8c152042"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Dungeon Explorer (USA).zip": {
+      "system": "PCE",
+      "crc": "4ff01515",
+      "600": "e09f9dcb:5bf2c98f",
+      "1800": "7c5e2cea:5bf2c98f",
+      "3000": "9475e771:5bf2c98f"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Dungeons & Dragons - Order of the Griffon (USA).zip": {
+      "system": "PCE",
+      "crc": "fae0fc60",
+      "600": "a9cc1495:806a9df5",
+      "1800": "7a225f01:db4c97ee",
+      "3000": "440918c7:db4c97ee"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Energy (Japan).zip": {
+      "system": "PCE",
+      "crc": "ca68ff21",
+      "600": "e72d1718:6ba3a069",
+      "1800": "ca18ec01:6ba3a069",
+      "3000": "ff31d58d:6ba3a069"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Eternal City - Toshi Tensou Keikaku (Japan).zip": {
+      "system": "PCE",
+      "crc": "b18d102d",
+      "600": "c12a4ba8:cb2332b8",
+      "1800": "dcce5e7d:6044bcea",
+      "3000": "a3009848:76385b77"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/F-1 Dream (Japan).zip": {
+      "system": "PCE",
+      "crc": "d50ff730",
+      "600": "7f63ea39:6316ccf9",
+      "1800": "66ba4731:6316ccf9",
+      "3000": "64afa1db:6316ccf9"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/F-1 Pilot - You're King of Kings (Japan).zip": {
+      "system": "PCE",
+      "crc": "09048174",
+      "600": "8bd8845f:b6d326d6",
+      "1800": "172bc90c:46641118",
+      "3000": "b40ecffb:8e87c343"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/F1 Circus '91 (Japan).zip": {
+      "system": "PCE",
+      "crc": "d7cfd70f",
+      "600": "cc42d058:d2dded1e",
+      "1800": "584befdc:25b63399",
+      "3000": "7a8e45c1:f26f9e7f"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/F1 Circus '92 - The Speed of Sound (Japan).zip": {
+      "system": "PCE",
+      "crc": "b268f2a2",
+      "600": "8b1f95ea:fdcaa8a5",
+      "1800": "f6bea167:f7876b67",
+      "3000": "ad550ac6:c285fe5a"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/F1 Circus (Japan).zip": {
+      "system": "PCE",
+      "crc": "e14dee08",
+      "600": "910398dc:2becc46d",
+      "1800": "91e8f633:1b08ad57",
+      "3000": "3c850bd0:1b08ad57"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/F1 Triple Battle (Japan).zip": {
+      "system": "PCE",
+      "crc": "13bf0409",
+      "600": "93e0d8c9:32ba9567",
+      "1800": "5a25fb65:933e0a16",
+      "3000": "2d101767:933e0a16"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Falcon (USA).zip": {
+      "system": "PCE",
+      "crc": "0bc0a12b",
+      "600": "56c75a8b:8b72428b",
+      "1800": "b6f00298:8b72428b",
+      "3000": "035562d8:8b72428b"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Fantasy Zone (USA).zip": {
+      "system": "PCE",
+      "crc": "e8c3573d",
+      "600": "31632d60:23d05133",
+      "1800": "528fe1c9:23d05133",
+      "3000": "2d54a0c7:23d05133"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Fighting Run (Japan).zip": {
+      "system": "PCE",
+      "crc": "1828d2e5",
+      "600": "936a087d:85a4dc85",
+      "1800": "aee5337f:c0992a9b",
+      "3000": "66625532:31bf8713"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Final Blaster (Japan).zip": {
+      "system": "PCE",
+      "crc": "c90971ba",
+      "600": "1f47eba6:beb678d3",
+      "1800": "cf566637:24fcd2fe",
+      "3000": "ef141564:e04ecc76"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Final Lap Twin (USA).zip": {
+      "system": "PCE",
+      "crc": "26408ea3",
+      "600": "b3e7460c:2847a5ed",
+      "1800": "07441fec:211db918",
+      "3000": "c326f70a:4ff53a62"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Final Match Tennis (Japan).zip": {
+      "system": "PCE",
+      "crc": "560d2305",
+      "600": "eed7398c:a590908a",
+      "1800": "767521bf:7f5a5f64",
+      "3000": "bbea2829:d0e02853"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Final Soldier (Japan) (En).zip": {
+      "system": "PCE",
+      "crc": "af2dd2af",
+      "600": "18eef35e:8b2d0e29",
+      "1800": "b74c38b8:31484ba6",
+      "3000": "1e5f20cf:a535747a"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Fire Pro Wrestling - Combination Tag (Japan).zip": {
+      "system": "PCE",
+      "crc": "90ed6575",
+      "600": "a58cd062:3be81555",
+      "1800": "df67764a:b1da47be",
+      "3000": "591a01f9:dd0583d2"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Fire Pro Wrestling 2 - 2nd Bout (Japan).zip": {
+      "system": "PCE",
+      "crc": "e88987bb",
+      "600": "5aef35c3:ef3507e4",
+      "1800": "af4c59b2:22a8b922",
+      "3000": "0c058ae9:22a8b922"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Fire Pro Wrestling 3 - Legend Bout (Japan).zip": {
+      "system": "PCE",
+      "crc": "534e8808",
+      "600": "4ca06e34:28f6ad27",
+      "1800": "ce26b851:b90f69d6",
+      "3000": "e67a099c:f11f42e0"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Formation Soccer - Human Cup '90 (Japan).zip": {
+      "system": "PCE",
+      "crc": "85a1e7b6",
+      "600": "fa3be5d5:d91334cc",
+      "1800": "46859f77:72980ae1",
+      "3000": "1a1b985e:e67d5dc5"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Formation Soccer - On J League (Japan).zip": {
+      "system": "PCE",
+      "crc": "7146027c",
+      "600": "04b6ea75:e67d5dc5",
+      "1800": "52b29625:7b6af68f",
+      "3000": "73d9705f:dc46eec9"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Fushigi no Yume no Alice (Japan).zip": {
+      "system": "PCE",
+      "crc": "12c4e6fd",
+      "600": "a59b2a9f:033bf4c9",
+      "1800": "73cdc71d:868f553d",
+      "3000": "e1be0883:868f553d"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Gai Flame (Japan).zip": {
+      "system": "PCE",
+      "crc": "95f90dec",
+      "600": "fdfedb53:b82b5332",
+      "1800": "5c526259:b82b5332",
+      "3000": "692b7605:b82b5332"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Gaia no Monshou (Japan).zip": {
+      "system": "PCE",
+      "crc": "6fd6827c",
+      "600": "c66b8a31:7f6ca687",
+      "1800": "bc1d6dc8:413f29ff",
+      "3000": "fdda5443:cd6a88c3"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Galaga '90 (USA).zip": {
+      "system": "PCE",
+      "crc": "2909dec6",
+      "600": "e6d4e24c:9585ba57",
+      "1800": "b88eb1a2:0af00a65",
+      "3000": "45b822ae:5f4f0d90"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Ganbare! Golf Boys (Japan).zip": {
+      "system": "PCE",
+      "crc": "27a4d11a",
+      "600": "9edf9ec5:fe64d7d8",
+      "1800": "3bb11986:0d085ed6",
+      "3000": "26b0b437:0d085ed6"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Gekisha Boy (Japan).zip": {
+      "system": "PCE",
+      "crc": "e8702d51",
+      "600": "a21b3f1c:40a1c7e7",
+      "1800": "46473237:bba94298",
+      "3000": "57aaf673:9f965e46"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Genji Tsuushin Agedama (Japan).zip": {
+      "system": "PCE",
+      "crc": "ad450dfc",
+      "600": "f53432dd:540b5438",
+      "1800": "2774e0eb:cbbc41c7",
+      "3000": "46db2c55:e67d5dc5"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Genpei Toumaden (Japan).zip": {
+      "system": "PCE",
+      "crc": "b926c682",
+      "600": "fb264910:79991eb7",
+      "1800": "a38016de:c906ced3",
+      "3000": "71186a52:895aedcd"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Ghost Manor (USA).zip": {
+      "system": "PCE",
+      "crc": "2db4c1fd",
+      "600": "8a29da05:be30c5fd",
+      "1800": "80756bbe:17197e45",
+      "3000": "a9ee262b:33586475"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Gokuraku! Chuuka Taisen (Japan).zip": {
+      "system": "PCE",
+      "crc": "e749a22c",
+      "600": "d9dfa505:9b6e450d",
+      "1800": "909e5de8:00dd9065",
+      "3000": "6de8bae8:d6b0870a"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Gomola Speed (Japan).zip": {
+      "system": "PCE",
+      "crc": "4bd38f17",
+      "600": "e04d7646:aef672d0",
+      "1800": "ae336b63:aef672d0",
+      "3000": "c17c298d:aef672d0"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Gradius (World) (Wii U Virtual Console).zip": {
+      "system": "PCE",
+      "crc": "a5273cc4",
+      "600": "a1bc6480:e67d5dc5",
+      "1800": "5cb3cef6:678707dc",
+      "3000": "17594b11:e563d580"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Gunboat (USA).zip": {
+      "system": "PCE",
+      "crc": "f370b58e",
+      "600": "e33c53c3:ca267907",
+      "1800": "a831d97a:453a775f",
+      "3000": "ef69b8a9:453a775f"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Gunhed - Special Version (Japan).zip": {
+      "system": "PCE",
+      "crc": "57f183ae",
+      "600": "e2d8dfef:0b98f23e",
+      "1800": "e426f21f:fc5e03db",
+      "3000": "fb243623:d12e9a7b"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Hana Taaka Daka! (Japan).zip": {
+      "system": "PCE",
+      "crc": "ba4d0dd4",
+      "600": "a0b77fd7:7ea48553",
+      "1800": "53f32c72:752d133c",
+      "3000": "462ee5a4:19069322"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Hanii in the Sky (Japan).zip": {
+      "system": "PCE",
+      "crc": "bf3e2cc7",
+      "600": "db41e9fe:4f25ad2e",
+      "1800": "4a1acaf4:16cc0b89",
+      "3000": "86a19a83:e50dca91"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Hanii on the Road (Japan).zip": {
+      "system": "PCE",
+      "crc": "9897fa86",
+      "600": "c781cb00:6d72f082",
+      "1800": "46b8f19d:2316af20",
+      "3000": "34e63183:75568995"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Hatris (Japan).zip": {
+      "system": "PCE",
+      "crc": "44e7df53",
+      "600": "fa5a2abb:c9b663cc",
+      "1800": "97cda011:e539d6e4",
+      "3000": "69170737:fbd18cd7"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Heavy Unit (Japan).zip": {
+      "system": "PCE",
+      "crc": "eb923de5",
+      "600": "84ab32b2:ea1b80f6",
+      "1800": "5312a574:dbf49337",
+      "3000": "446a7cd6:b1250ca7"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Hisou Kihei X-SERD (Japan).zip": {
+      "system": "PCE",
+      "crc": "1cab1ee6",
+      "600": "111e145f:3deeb3e2",
+      "1800": "94639fb7:a5dcfa5e",
+      "3000": "7bfed167:b82b24fd"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Hit the Ice - VHL - The Official Video Hockey League (USA).zip": {
+      "system": "PCE",
+      "crc": "8b29c3aa",
+      "600": "9e700319:ff7ff9e3",
+      "1800": "8417aadc:6070819d",
+      "3000": "49c2dc9e:d4939dc8"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Honoo no Toukyuuji - Dodge Danpei (Japan).zip": {
+      "system": "PCE",
+      "crc": "b01ee703",
+      "600": "af09a28b:0f691c9b",
+      "1800": "d27e9625:837ed5f1",
+      "3000": "82a8aa24:75eab069"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/ImageFight (Japan).zip": {
+      "system": "PCE",
+      "crc": "a80c565f",
+      "600": "afbaadde:e67d5dc5",
+      "1800": "79eb317b:03e2868c",
+      "3000": "ab7a5d6d:b08b4be3"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Impossamole (USA).zip": {
+      "system": "PCE",
+      "crc": "e2470f5f",
+      "600": "98c2d605:72655f17",
+      "1800": "0efb7ae6:ace85435",
+      "3000": "1498431d:f491fc25"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/J.J. & Jeff (USA).zip": {
+      "system": "PCE",
+      "crc": "e01c5127",
+      "600": "baf3274c:ddff9787",
+      "1800": "ada33af1:f572508f",
+      "3000": "c29f5e19:9e4ef7e5"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/J.League Greatest Eleven (Japan).zip": {
+      "system": "PCE",
+      "crc": "0ad97b04",
+      "600": "a2231ff6:6f36f191",
+      "1800": "2bed3179:c68b6f53",
+      "3000": "8feaebe6:228f6f53"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Jack Nicklaus' Turbo Golf (USA).zip": {
+      "system": "PCE",
+      "crc": "83384572",
+      "600": "5779fd09:6a11f5f7",
+      "1800": "fbafc493:6a11f5f7",
+      "3000": "99a78768:6a11f5f7"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Jackie Chan's Action Kung Fu (USA).zip": {
+      "system": "PCE",
+      "crc": "9d2f6193",
+      "600": "5923f4a4:02ae81f0",
+      "1800": "22940919:2026d4c3",
+      "3000": "8879f862:8e7e80ea"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Jaseiken Necromancer (World) (Wii U Virtual Console).zip": {
+      "system": "PCE",
+      "crc": "9aa5295c",
+      "600": "9ffd7e87:f6bb76e3",
+      "1800": "229c5018:135b0969",
+      "3000": "365c386b:f0b0322b"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Jigoku Meguri (Japan).zip": {
+      "system": "PCE",
+      "crc": "cc7d3eeb",
+      "600": "6d785557:ef215e91",
+      "1800": "ea36e980:864b701a",
+      "3000": "497d18e9:a85aee0f"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Jinmu Denshou (Japan).zip": {
+      "system": "PCE",
+      "crc": "c150637a",
+      "600": "ab42b380:c99f5aa2",
+      "1800": "facd0a5f:d55e3b7b",
+      "3000": "27529a99:d55e3b7b"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Juuouki (Japan).zip": {
+      "system": "PCE",
+      "crc": "c8c7d63e",
+      "600": "619a59bb:566a0035",
+      "1800": "f0da86e8:1be17578",
+      "3000": "4f209774:b65ee016"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Kaizou Choujin Shubibinman (Japan).zip": {
+      "system": "PCE",
+      "crc": "a9084d6e",
+      "600": "3829c44f:221d1781",
+      "1800": "27077a71:e767b083",
+      "3000": "5bef2f53:bbea27d0"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Kattobi! Takuhai-kun (Japan).zip": {
+      "system": "PCE",
+      "crc": "4f2844b0",
+      "600": "a73d6680:567abb13",
+      "1800": "d8f1f2fd:567abb13",
+      "3000": "7c689821:567abb13"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Keith Courage in Alpha Zones (USA).zip": {
+      "system": "PCE",
+      "crc": "474d7a72",
+      "600": "b5841360:ff9ae15b",
+      "1800": "3c5b7955:5064f7fc",
+      "3000": "9d83aa41:88452c1d"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/KickBall (Japan).zip": {
+      "system": "PCE",
+      "crc": "7e3c367b",
+      "600": "5e8b5a34:edd7207d",
+      "1800": "02a0929b:ddb8d26f",
+      "3000": "220a1b87:ddb8d26f"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Kiki Kaikai (Japan).zip": {
+      "system": "PCE",
+      "crc": "c0cb5add",
+      "600": "05479f6d:baca4d00",
+      "1800": "15460dcb:2eacc925",
+      "3000": "4eda20bf:b6497291"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/King of Casino (USA).zip": {
+      "system": "PCE",
+      "crc": "2f2e2240",
+      "600": "6f536d12:b231c1c6",
+      "1800": "cf84a61e:6a3b2201",
+      "3000": "bc7b57b3:4815dbbe"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Klax (USA).zip": {
+      "system": "PCE",
+      "crc": "0f1b59b4",
+      "600": "5324d6be:5c50faf6",
+      "1800": "9201126c:03ce52db",
+      "3000": "6926bee4:82227e48"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Knight Rider Special (Japan).zip": {
+      "system": "PCE",
+      "crc": "c614116c",
+      "600": "86518666:a4b72812",
+      "1800": "5d418282:a4b72812",
+      "3000": "3abc6929:a4b72812"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Kore ga Pro Yakyuu '89 (Japan).zip": {
+      "system": "PCE",
+      "crc": "44f60137",
+      "600": "8440408c:de746d94",
+      "1800": "6f43fa1c:43fc924d",
+      "3000": "1619e2bc:43fc924d"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Kore ga Pro Yakyuu '90 (Japan).zip": {
+      "system": "PCE",
+      "crc": "1772b229",
+      "600": "2390ae43:e005d1aa",
+      "1800": "33aca686:a2648eb1",
+      "3000": "cc23346d:a2648eb1"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Kyuukyoku Tiger (Japan).zip": {
+      "system": "PCE",
+      "crc": "09509315",
+      "600": "03c12501:055f2560",
+      "1800": "ec007f11:055f2560",
+      "3000": "c10f4a01:055f2560"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Legend of Hero Tonma (USA).zip": {
+      "system": "PCE",
+      "crc": "3c131486",
+      "600": "d62605f0:f8a0ee1d",
+      "1800": "e87ab66b:7cf5d019",
+      "3000": "46c9b38a:b300dd16"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Legendary Axe II (USA).zip": {
+      "system": "PCE",
+      "crc": "220ebf91",
+      "600": "7402f144:e67d5dc5",
+      "1800": "ba510c07:b9b88596",
+      "3000": "fe362189:34882beb"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Legendary Axe, The (USA).zip": {
+      "system": "PCE",
+      "crc": "2d211007",
+      "600": "8bef1cc5:a3deaefb",
+      "1800": "7d834477:a3deaefb",
+      "3000": "e6a89c4e:a3deaefb"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Lode Runner - Lost Labyrinth (Japan).zip": {
+      "system": "PCE",
+      "crc": "e6ee1468",
+      "600": "b0958940:730c72c3",
+      "1800": "643a836e:5a381a64",
+      "3000": "4c1cb66f:5a381a64"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Maerchen Maze (Japan).zip": {
+      "system": "PCE",
+      "crc": "a15a1f37",
+      "600": "ece41bd7:98405627",
+      "1800": "f4c6bbb9:6b8b7d59",
+      "3000": "6db648bd:1868737b"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Magical Chase (USA).zip": {
+      "system": "PCE",
+      "crc": "95cd2979",
+      "600": "91565627:8169e038",
+      "1800": "7ca8f952:74423904",
+      "3000": "63d4a124:74423904"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Mahjong Gakuen - Touma Soushirou Toujou (Japan).zip": {
+      "system": "PCE",
+      "crc": "f5b90d55",
+      "600": "0851cdbf:2a1986c3",
+      "1800": "3ed68fec:a454377d",
+      "3000": "3cf61fa6:b3507431"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Mahjong Gakuen Mild - Touma Soushirou Toujou (Japan).zip": {
+      "system": "PCE",
+      "crc": "f4148600",
+      "600": "c438222d:2a1986c3",
+      "1800": "342a2560:a454377d",
+      "3000": "6e212010:b3507431"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Mahjong Gokuu Special (Japan).zip": {
+      "system": "PCE",
+      "crc": "f8861456",
+      "600": "42091d9c:064dd566",
+      "1800": "314a3bd3:652e5766",
+      "3000": "834b7546:b6237266"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Mahjong Haouden - Kaiser's Quest (Japan).zip": {
+      "system": "PCE",
+      "crc": "df10c895",
+      "600": "28848d6c:fa0c61d2",
+      "1800": "ff2c6064:4afd371a",
+      "3000": "2b79ba33:61033d18"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Mahjong Shikaku Retsuden - Mahjong Wars (Japan).zip": {
+      "system": "PCE",
+      "crc": "6c34aaea",
+      "600": "1c097cfc:7a61169b",
+      "1800": "d47d5e12:fc37de20",
+      "3000": "0ab9237a:ae7d5dc5"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Maison Ikkoku (Japan).zip": {
+      "system": "PCE",
+      "crc": "5c78fee1",
+      "600": "5f0cb892:a8ac8ca5",
+      "1800": "5ca88609:10b9f417",
+      "3000": "277738a2:735b8775"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Makai Hakkenden Shada (Japan).zip": {
+      "system": "PCE",
+      "crc": "be62eef5",
+      "600": "fbcaba43:2500327b",
+      "1800": "1443b09b:2500327b",
+      "3000": "4b8c409f:2500327b"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Makai Prince Dorabocchan (Japan).zip": {
+      "system": "PCE",
+      "crc": "b101b333",
+      "600": "bc7eb54b:9f697d89",
+      "1800": "a0730777:f9ba15e9",
+      "3000": "3008aae8:9e7e045d"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Maniac Pro Wres - Asu e no Tatakai (Japan).zip": {
+      "system": "PCE",
+      "crc": "99f2865c",
+      "600": "b80bff38:83c845b5",
+      "1800": "744e4086:3d74c1f7",
+      "3000": "1f78b475:52a382cf"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Metal Stoker (Japan).zip": {
+      "system": "PCE",
+      "crc": "25a02bee",
+      "600": "bdcdeffa:0ed8629b",
+      "1800": "72acf184:bc573d89",
+      "3000": "023c1be2:30fad4d5"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Military Madness (USA).zip": {
+      "system": "PCE",
+      "crc": "93f316f7",
+      "600": "e938eace:20b049a1",
+      "1800": "863c0300:2c457e6e",
+      "3000": "7e77ef38:532b2435"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Mizubaku Daibouken (Japan).zip": {
+      "system": "PCE",
+      "crc": "b2ef558d",
+      "600": "5b97b3ec:4fa5923d",
+      "1800": "5084238f:5a3ded07",
+      "3000": "b1983b66:5ac466f0"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Momotarou Densetsu Gaiden - Dai-1-shuu (Japan).zip": {
+      "system": "PCE",
+      "crc": "f860455c",
+      "600": "121e674a:adb38273",
+      "1800": "53483a89:da483140",
+      "3000": "5c6e9a30:af7dec3f"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Momotarou Densetsu II (Japan).zip": {
+      "system": "PCE",
+      "crc": "d9e1549a",
+      "600": "429738bc:738ba8de",
+      "1800": "b3a2db8c:7d474147",
+      "3000": "8383c6ea:f5680d3e"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Momotarou Densetsu Turbo (Japan).zip": {
+      "system": "PCE",
+      "crc": "625221a6",
+      "600": "984f4e46:a44e93c1",
+      "1800": "02e3a6a9:2b90d14e",
+      "3000": "1fb04676:d95773b2"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Momotarou Katsugeki (Japan).zip": {
+      "system": "PCE",
+      "crc": "345f43e9",
+      "600": "59d4fa86:88bdc0e5",
+      "1800": "09a152e3:bdb57fb0",
+      "3000": "43833e10:b6725e0b"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Monster Pro Wres (Japan).zip": {
+      "system": "PCE",
+      "crc": "f2e46d25",
+      "600": "c549aeb9:7f30e673",
+      "1800": "d7eeebc7:a21a9364",
+      "3000": "6ec072b8:434ccd1d"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Morita Shougi PC (Japan).zip": {
+      "system": "PCE",
+      "crc": "2546efe0",
+      "600": "7785bf94:2e8c5af3",
+      "1800": "83907ea7:cab11aad",
+      "3000": "b0c10202:cab11aad"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Moto Roader (USA).zip": {
+      "system": "PCE",
+      "crc": "e2b0d544",
+      "600": "d80179e0:a2b84175",
+      "1800": "6321b0ae:0cded5c8",
+      "3000": "5b07bcec:2eef6ea5"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Moto Roader II (Japan).zip": {
+      "system": "PCE",
+      "crc": "0b7f6e5f",
+      "600": "6b8d8812:0b43ad18",
+      "1800": "422421b2:cc550838",
+      "3000": "b04abedb:7bc7403d"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/NHK Taiga Drama - Taiheiki (Japan).zip": {
+      "system": "PCE",
+      "crc": "a32430d5",
+      "600": "6ae6c112:4d2c5724",
+      "1800": "3f787bd8:3e9b0cd4",
+      "3000": "bfcb895e:3e9b0cd4"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Naxat Open (Japan).zip": {
+      "system": "PCE",
+      "crc": "60ecae22",
+      "600": "95d356cd:892f69eb",
+      "1800": "75191064:5e397893",
+      "3000": "2d7ffa22:e67d5dc5"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Naxat Stadium (Japan).zip": {
+      "system": "PCE",
+      "crc": "20a7d128",
+      "600": "c841d484:f5ed16b0",
+      "1800": "432a797b:0707cc03",
+      "3000": "a884b1fd:96df5ee9"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Nazo no Mascarade (Japan).zip": {
+      "system": "PCE",
+      "crc": "0441d85a",
+      "600": "e399d3f8:1a4dc6cc",
+      "1800": "d35ac76f:041fe1a1",
+      "3000": "ac40aa3b:f2324a97"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Necros no Yousai (Japan).zip": {
+      "system": "PCE",
+      "crc": "fb0fdcfe",
+      "600": "1262a346:7012b1c3",
+      "1800": "da7a50aa:34cb51c8",
+      "3000": "2d5d02d5:fecbff61"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Nekketsu Koukou Dodgeball-bu - PC Bangai Hen (Japan).zip": {
+      "system": "PCE",
+      "crc": "65fdb863",
+      "600": "246b890f:7fc4c7d3",
+      "1800": "a4fcdde8:c7331c5d",
+      "3000": "c8632384:cd9d4023"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Nekketsu Koukou Dodgeball-bu - PC Soccer Hen (Japan).zip": {
+      "system": "PCE",
+      "crc": "f2285c6d",
+      "600": "37e42859:df94885f",
+      "1800": "422987d7:9dba75c1",
+      "3000": "73f3bead:9dba75c1"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Neutopia (USA).zip": {
+      "system": "PCE",
+      "crc": "a9a94e1b",
+      "600": "4e952cc6:5899a168",
+      "1800": "a78ac678:08143f35",
+      "3000": "2c22dd42:e9415943"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Neutopia II (USA).zip": {
+      "system": "PCE",
+      "crc": "c4ed4307",
+      "600": "92095db2:96235168",
+      "1800": "6ff25cb9:5b7fb16f",
+      "3000": "745b404f:6d3e6f4b"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/New Adventure Island (USA).zip": {
+      "system": "PCE",
+      "crc": "756a1802",
+      "600": "e5fb59eb:c55056be",
+      "1800": "7bfa533d:c55056be",
+      "3000": "083a13ad:c55056be"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/NewZealand Story, The (Japan).zip": {
+      "system": "PCE",
+      "crc": "8e4d75a8",
+      "600": "933f7c46:71822d14",
+      "1800": "2df4fcc6:f5b46c3e",
+      "3000": "bdd27993:135bfa17"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Night Creatures (USA).zip": {
+      "system": "PCE",
+      "crc": "c159761b",
+      "600": "dbe3e1e7:415fa9a8",
+      "1800": "fad698a3:9cc0b2fd",
+      "3000": "1cd4ab97:e67d5dc5"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Niko Niko Pun (Japan).zip": {
+      "system": "PCE",
+      "crc": "82def9ee",
+      "600": "b2d40506:2e145230",
+      "1800": "ad527f2a:00d4ee86",
+      "3000": "13994394:300493fb"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Ninja Ryuukenden (Japan).zip": {
+      "system": "PCE",
+      "crc": "67573bac",
+      "600": "2f5aaf6d:be6faa02",
+      "1800": "2e1d0e9e:097ddfca",
+      "3000": "c09761e0:56fc455c"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Ninja Spirit (USA).zip": {
+      "system": "PCE",
+      "crc": "de8af1c1",
+      "600": "9df22ef5:e591a075",
+      "1800": "2d50235e:22454a3e",
+      "3000": "b4088982:df3079d0"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Ninja Warriors, The (Japan).zip": {
+      "system": "PCE",
+      "crc": "96e0cd9d",
+      "600": "b7337c85:20b90c62",
+      "1800": "a42c54f5:20b90c62",
+      "3000": "e8f6c1a5:20b90c62"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Obocchama-kun (Japan).zip": {
+      "system": "PCE",
+      "crc": "4d3b0bc9",
+      "600": "4b817567:cf5555fa",
+      "1800": "a92520b8:7ac55a50",
+      "3000": "40c75e05:d519a1a4"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Operation Wolf (Japan).zip": {
+      "system": "PCE",
+      "crc": "ff898f87",
+      "600": "d1d2019b:a18ccfcd",
+      "1800": "e2101bfb:4a839857",
+      "3000": "c3cc9695:f1a8876c"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Ordyne (USA).zip": {
+      "system": "PCE",
+      "crc": "e7bf2a74",
+      "600": "5c31a531:6030b058",
+      "1800": "c796faaf:6030b058",
+      "3000": "317bb880:6030b058"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Out Live (Japan).zip": {
+      "system": "PCE",
+      "crc": "5cdb3f5b",
+      "600": "8c07f7a2:755444b9",
+      "1800": "c5888709:98b083b6",
+      "3000": "ec8ee67a:04ec69b4"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Out Run (Japan).zip": {
+      "system": "PCE",
+      "crc": "e203f223",
+      "600": "bc01c440:7b8029a9",
+      "1800": "84040ed4:e58dc46b",
+      "3000": "5015ecfb:2082986b"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Override (Japan).zip": {
+      "system": "PCE",
+      "crc": "b74ec562",
+      "600": "10ab4f71:e67d5dc5",
+      "1800": "f5ff53cb:8a2495c6",
+      "3000": "50f2e7c8:c1c9bfc7"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/P-47 - The Freedom Fighter (Japan).zip": {
+      "system": "PCE",
+      "crc": "7632db90",
+      "600": "495b4b56:411db9d7",
+      "1800": "ef76886c:f9c980de",
+      "3000": "6f5e934e:345e2dcd"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Pac-Land (USA).zip": {
+      "system": "PCE",
+      "crc": "d6e30ccd",
+      "600": "4f28c8ce:eda4bcb8",
+      "1800": "981dfd63:edd10d71",
+      "3000": "e28bdb07:99ab9a37"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Pachio-kun - Juuban Shoubu (Japan).zip": {
+      "system": "PCE",
+      "crc": "4148fd7c",
+      "600": "b513316f:b2de766f",
+      "1800": "6f83dd62:9b38d432",
+      "3000": "ee774740:3c27228e"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Parasol Stars - The Story of Bubble Bobble III (USA).zip": {
+      "system": "PCE",
+      "crc": "e6458212",
+      "600": "848d0347:ddd97de8",
+      "1800": "1a73d7b3:b6d013e9",
+      "3000": "fa8746f4:817ae6ea"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Parodius Da! - Shinwa kara Owarai e (Japan).zip": {
+      "system": "PCE",
+      "crc": "647718f9",
+      "600": "deb2fe49:28d48698",
+      "1800": "bf67a867:3820e53f",
+      "3000": "e49f7f6c:e4bec0d7"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Populous (Japan).zip": {
+      "system": "PCE",
+      "crc": "083c956a",
+      "600": "f144f25d:ab37e15f",
+      "1800": "31c99ba9:fb300f5f",
+      "3000": "25729c43:19c5ea46"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Power Drift (Japan).zip": {
+      "system": "PCE",
+      "crc": "25e0f6e9",
+      "600": "f72ad0ec:90d83679",
+      "1800": "74fbb934:dd186730",
+      "3000": "2caae4ba:bf506660"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Power Eleven (Japan).zip": {
+      "system": "PCE",
+      "crc": "3e647d8b",
+      "600": "dee97fbb:ce155dc5",
+      "1800": "a9a5384b:af0467e9",
+      "3000": "36fd5e3c:da2490cc"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Power Gate (Japan).zip": {
+      "system": "PCE",
+      "crc": "be8b6e3b",
+      "600": "9318021b:13954284",
+      "1800": "d8291715:c91812e4",
+      "3000": "4b04d03d:86604c04"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Power Golf (USA).zip": {
+      "system": "PCE",
+      "crc": "ed1d3843",
+      "600": "69fd67c0:4733695f",
+      "1800": "efdfac73:c19af95f",
+      "3000": "f350a5f2:c19af95f"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Power League '93 (Japan).zip": {
+      "system": "PCE",
+      "crc": "7d3e6f33",
+      "600": "52284de9:97b2b543",
+      "1800": "bdfab97a:742a97bd",
+      "3000": "9fa6f7d7:b5c2633c"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Power League 4 (Japan).zip": {
+      "system": "PCE",
+      "crc": "30cc3563",
+      "600": "c56f273b:5518ce38",
+      "1800": "1b14a84e:75337fb1",
+      "3000": "114015a3:1cb63d08"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Power League 5 (Japan).zip": {
+      "system": "PCE",
+      "crc": "8b61e029",
+      "600": "b4df84ba:4acd8701",
+      "1800": "6d509640:8dff8d70",
+      "3000": "48287776:7b3836c2"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Power League II (Japan).zip": {
+      "system": "PCE",
+      "crc": "c5fdfa89",
+      "600": "f18c95ce:99ce3829",
+      "1800": "9e33617e:b73e0ebf",
+      "3000": "d0ddcf8b:a012a260"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Power League III (Japan).zip": {
+      "system": "PCE",
+      "crc": "8aa4b220",
+      "600": "531e3743:d2627990",
+      "1800": "6a0d1d4f:0cbef565",
+      "3000": "021c8a74:ed8ff5ff"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Power Tennis (Japan).zip": {
+      "system": "PCE",
+      "crc": "8def5aa1",
+      "600": "2a79810c:83bb2252",
+      "1800": "52049fd8:86670e22",
+      "3000": "5b3c6947:85b0520c"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Pro Yakyuu World Stadium '91 (Japan).zip": {
+      "system": "PCE",
+      "crc": "66b167a9",
+      "600": "8dd1e2e1:6a8552af",
+      "1800": "0cd74024:9867fe47",
+      "3000": "4f6b65ef:a4f6f3c5"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Pro Yakyuu World Stadium (Japan).zip": {
+      "system": "PCE",
+      "crc": "34e089a9",
+      "600": "e2463fc5:f85b1deb",
+      "1800": "67ad3051:19019689",
+      "3000": "66f374cb:11a563cb"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Psycho Chaser (Japan).zip": {
+      "system": "PCE",
+      "crc": "03883ee8",
+      "600": "705a9bdf:129c926c",
+      "1800": "58aa5eef:6244bc6f",
+      "3000": "d5e0141b:ae7b822c"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Psychosis (USA).zip": {
+      "system": "PCE",
+      "crc": "6cc10824",
+      "600": "76c69ff6:b018eab6",
+      "1800": "3acdce79:b018eab6",
+      "3000": "ff568e21:b018eab6"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Puzzle Boy (Japan).zip": {
+      "system": "PCE",
+      "crc": "faa6e187",
+      "600": "4ba62da6:f2b0ef78",
+      "1800": "9dc670a3:a2cf544b",
+      "3000": "d123be1a:a2cf544b"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Puzznic (Japan).zip": {
+      "system": "PCE",
+      "crc": "965c95b3",
+      "600": "4ad70d2a:3fcc74be",
+      "1800": "ad29d3c2:9ce072e0",
+      "3000": "e44a8896:8b5a3a39"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/R-Type (USA).zip": {
+      "system": "PCE",
+      "crc": "91ce5156",
+      "600": "9847be16:165ce50c",
+      "1800": "49dda7be:53a8eac3",
+      "3000": "fef15ca1:f0b993fb"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Rabio Lepus Special (Japan).zip": {
+      "system": "PCE",
+      "crc": "d8373de6",
+      "600": "9a3de46e:b4e0939d",
+      "1800": "2b10fd29:b4e0939d",
+      "3000": "32fedec9:b4e0939d"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Racing Damashii (Japan).zip": {
+      "system": "PCE",
+      "crc": "3e79734c",
+      "600": "ecbef477:983cd140",
+      "1800": "19ab50ea:e19a5c45",
+      "3000": "8ed28036:49bc0a32"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Raiden (USA).zip": {
+      "system": "PCE",
+      "crc": "bc59c31e",
+      "600": "98f0688f:015b00a3",
+      "1800": "9a4200d7:034fc152",
+      "3000": "aa25b1e5:e107722c"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Rastan Saga II (Japan).zip": {
+      "system": "PCE",
+      "crc": "00c38e69",
+      "600": "2e4ec36b:e67d5dc5",
+      "1800": "c21050ce:993aaeca",
+      "3000": "01c09da5:b2e46dc7"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Rock-On (Japan).zip": {
+      "system": "PCE",
+      "crc": "2fd65312",
+      "600": "d1456db6:526ee1ad",
+      "1800": "c2d77b89:bfa68bfe",
+      "3000": "79a2a0bb:fe656c95"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Ryuukyuu (Japan).zip": {
+      "system": "PCE",
+      "crc": "91e6896f",
+      "600": "e126f875:09f5916b",
+      "1800": "9b273b38:6a474fdc",
+      "3000": "89004db6:6a474fdc"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/S.C.I. - Special Criminal Investigation (Japan).zip": {
+      "system": "PCE",
+      "crc": "09a0bfcc",
+      "600": "d408f9a6:e67d5dc5",
+      "1800": "e206d2f8:e865c51f",
+      "3000": "cf2ffecc:80e64fde"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Sadakichi Seven - Hideyoshi no Ougon (Japan).zip": {
+      "system": "PCE",
+      "crc": "f999356f",
+      "600": "d472fe4f:9dc416b4",
+      "1800": "99703ed6:9d2c05b2",
+      "3000": "92647c1f:79e26c02"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Salamander (World) (Wii U Virtual Console).zip": {
+      "system": "PCE",
+      "crc": "a869a0b4",
+      "600": "22708d2c:19c39cec",
+      "1800": "acf03257:1d441016",
+      "3000": "d8984577:4f7b2a99"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Samurai-Ghost (USA).zip": {
+      "system": "PCE",
+      "crc": "77a924b7",
+      "600": "b6fd1942:89c4bc63",
+      "1800": "f4cd0e41:c384e16c",
+      "3000": "09162456:6e27fdb2"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Sekigahara (Japan).zip": {
+      "system": "PCE",
+      "crc": "2e955051",
+      "600": "67771053:8e8d97b3",
+      "1800": "251a890b:856908e8",
+      "3000": "e24d37e1:856908e8"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Sengoku Mahjong (Japan).zip": {
+      "system": "PCE",
+      "crc": "90e6bf49",
+      "600": "802b471b:1f864377",
+      "1800": "8b59621e:1f864377",
+      "3000": "12bf1f9a:1f864377"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Shanghai (Japan).zip": {
+      "system": "PCE",
+      "crc": "6923d736",
+      "600": "32b6a83b:07354406",
+      "1800": "bed70550:3ca7e835",
+      "3000": "03f1e6f7:004f26bf"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Shinobi (Japan).zip": {
+      "system": "PCE",
+      "crc": "bc655cf3",
+      "600": "f08d15b6:11c172a7",
+      "1800": "9aec7a0d:eda57f29",
+      "3000": "f44c9d3a:1111f1dc"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Shiryou Sensen - War of the Dead (Japan).zip": {
+      "system": "PCE",
+      "crc": "469a0fdf",
+      "600": "d06adcbe:b6348081",
+      "1800": "c4f1f15d:cf9d1bf3",
+      "3000": "20bc7f0c:f2407ca1"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Shockman (USA).zip": {
+      "system": "PCE",
+      "crc": "2774462c",
+      "600": "7aca9281:309fd56d",
+      "1800": "e3616636:5b5f8195",
+      "3000": "709df2f8:f729a366"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Shougi Shodan Icchokusen (Japan).zip": {
+      "system": "PCE",
+      "crc": "23ec8970",
+      "600": "a232d514:b527e19e",
+      "1800": "0cbfdb65:61ab6a5d",
+      "3000": "56931314:5050e06f"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Shougi Shoshinsha Muyou (Japan).zip": {
+      "system": "PCE",
+      "crc": "457f2bc4",
+      "600": "7e30d93b:b79fa656",
+      "1800": "6ab8e2b3:1430c893",
+      "3000": "c5af52ef:7b3b6f03"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/SideArms (USA).zip": {
+      "system": "PCE",
+      "crc": "d1993c9f",
+      "600": "6d2d23ac:fc0a14bd",
+      "1800": "b0f2fc33:65b56bf2",
+      "3000": "2ec2c9ba:e8791df5"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Silent Debuggers (USA).zip": {
+      "system": "PCE",
+      "crc": "fa7e5d66",
+      "600": "9e13c409:f1344158",
+      "1800": "244618f2:eac8cd9a",
+      "3000": "3863854f:669924cd"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Sindibad - Chitei no Daimakyuu (Japan).zip": {
+      "system": "PCE",
+      "crc": "b5c4eebd",
+      "600": "96e05da9:52a2c68a",
+      "1800": "a597c12a:52a2c68a",
+      "3000": "1145e6c7:52a2c68a"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Sinistron (USA).zip": {
+      "system": "PCE",
+      "crc": "4f6e2dbd",
+      "600": "f5ae336a:2db1d96e",
+      "1800": "f4eb701b:2db1d96e",
+      "3000": "76310c11:2db1d96e"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Skweek (Japan).zip": {
+      "system": "PCE",
+      "crc": "4d539c9f",
+      "600": "f69b6f83:3a06428f",
+      "1800": "98c03f10:063d48dd",
+      "3000": "e33d8f15:5a8832e5"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Soldier Blade (USA).zip": {
+      "system": "PCE",
+      "crc": "4bb68b13",
+      "600": "df7a74cd:cad9faff",
+      "1800": "bbc830fb:cad9faff",
+      "3000": "04906adb:cad9faff"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Soldier Blade - Special Version (Japan).zip": {
+      "system": "PCE",
+      "crc": "f39f38ed",
+      "600": "aec207fe:8d60f8bd",
+      "1800": "5a8ae9db:454f0b7d",
+      "3000": "39da430f:e67d5dc5"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Somer Assault (USA).zip": {
+      "system": "PCE",
+      "crc": "8fcaf2e9",
+      "600": "8dfd1a61:b661b228",
+      "1800": "c4463e21:e67d5dc5",
+      "3000": "3c1e14b8:899df2b8"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Son Son II (Japan).zip": {
+      "system": "PCE",
+      "crc": "d7921df2",
+      "600": "a381efc9:f56d00b5",
+      "1800": "677224e4:886417a5",
+      "3000": "994d0e2d:0dff24f2"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Sonic Spike - World Championship Beach Volleyball (USA).zip": {
+      "system": "PCE",
+      "crc": "f74e5eb3",
+      "600": "7628404d:1d1c38ea",
+      "1800": "6e4c8f49:f07c308e",
+      "3000": "4c620443:2bc33760"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Space Harrier (USA).zip": {
+      "system": "PCE",
+      "crc": "43b05eb8",
+      "600": "1461feb3:743d3cc8",
+      "1800": "540a0586:8f8865d2",
+      "3000": "4982a375:edc7d2e6"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Space Invaders - Fukkatsu no Hi (Japan).zip": {
+      "system": "PCE",
+      "crc": "99496db3",
+      "600": "01041cc3:c8abef98",
+      "1800": "35eb5da0:3163c012",
+      "3000": "09a82fb7:3163c012"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Spin Pair (Japan).zip": {
+      "system": "PCE",
+      "crc": "1c6ff459",
+      "600": "69f9bedf:837393c2",
+      "1800": "c88969df:9409bb0b",
+      "3000": "cad77b7e:1c9aa2a7"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Spiral Wave (Japan).zip": {
+      "system": "PCE",
+      "crc": "a5290dd0",
+      "600": "b7995a6f:be61acb1",
+      "1800": "43f1272c:75bc623c",
+      "3000": "fbfcda3f:92d7ef49"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Splatterhouse (USA).zip": {
+      "system": "PCE",
+      "crc": "d00ca74f",
+      "600": "1e8dd0e9:a8ac0b8c",
+      "1800": "b05e8d59:a8ac0b8c",
+      "3000": "e55a1949:a8ac0b8c"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Stratego (Japan).zip": {
+      "system": "PCE",
+      "crc": "727f4656",
+      "600": "0396452f:e67d5dc5",
+      "1800": "a2b575a5:55dd92e2",
+      "3000": "eb8ae6c0:55dd92e2"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Street Fighter II' - Champion Edition (Japan).zip": {
+      "system": "PCE",
+      "crc": "d15cb6bb",
+      "600": "f49eec46:6cc5821d",
+      "1800": "bb866802:7245be56",
+      "3000": "6b3f2ecc:d8afb1e0"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Super Metal Crusher (Japan).zip": {
+      "system": "PCE",
+      "crc": "56488b36",
+      "600": "d0db33ab:e67d5dc5",
+      "1800": "b5953d1a:e03656b3",
+      "3000": "20c42542:e03656b3"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Super Momotarou Dentetsu (Japan).zip": {
+      "system": "PCE",
+      "crc": "3eb5304a",
+      "600": "ee0ef862:1d2ef8b6",
+      "1800": "1edcdbb1:8c6f1c33",
+      "3000": "21b06c50:04fee95d"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Super Momotarou Dentetsu II (Japan).zip": {
+      "system": "PCE",
+      "crc": "2bc023fc",
+      "600": "790905d5:00367249",
+      "1800": "8df1d983:48a81fae",
+      "3000": "eb893587:57dfdf01"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Super Star Soldier (USA).zip": {
+      "system": "PCE",
+      "crc": "db29486f",
+      "600": "049166b2:0f652a49",
+      "1800": "87854d1f:4aa39508",
+      "3000": "3d07ea5a:f52fc92c"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Super Volleyball (USA).zip": {
+      "system": "PCE",
+      "crc": "245040b3",
+      "600": "73dcf620:77c3b514",
+      "1800": "971f621f:7c27d9f0",
+      "3000": "c73c2868:641594a7"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Susanoou Densetsu (Japan).zip": {
+      "system": "PCE",
+      "crc": "cf73d8fc",
+      "600": "506a5ebe:de1bd7fb",
+      "1800": "79513c1b:e67d5dc5",
+      "3000": "a4a99e40:75c249c0"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/TV Sports Basketball (USA).zip": {
+      "system": "PCE",
+      "crc": "ea54d653",
+      "600": "95c1ef10:ccf8589d",
+      "1800": "cba87cd5:0bd0b6d8",
+      "3000": "23d21a13:6a5d4327"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/TV Sports Football (USA).zip": {
+      "system": "PCE",
+      "crc": "5e25b557",
+      "600": "4abd8b4d:c6b2d873",
+      "1800": "d112c2ca:abc5999b",
+      "3000": "e07d700d:44addd08"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/TV Sports Hockey (USA).zip": {
+      "system": "PCE",
+      "crc": "97fe5bcf",
+      "600": "3e59f7cc:7d4facf7",
+      "1800": "cf35ce55:17197e45",
+      "3000": "8a94f0ce:17197e45"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Takeda Shingen (Japan).zip": {
+      "system": "PCE",
+      "crc": "f022be13",
+      "600": "e0f13590:e9653265",
+      "1800": "8a5bd83c:af8f5983",
+      "3000": "2ba92bd6:1b394bc1"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Takin' It to the Hoop (USA).zip": {
+      "system": "PCE",
+      "crc": "e9d51797",
+      "600": "49fa12c3:a3b37f2a",
+      "1800": "64e80d6d:a3b37f2a",
+      "3000": "40085932:a3b37f2a"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/TaleSpin (USA).zip": {
+      "system": "PCE",
+      "crc": "bae9cecc",
+      "600": "b2edfd17:0d121d17",
+      "1800": "c6a00f47:bec1782b",
+      "3000": "93e2083a:837f8a73"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Tatsujin (Japan).zip": {
+      "system": "PCE",
+      "crc": "a6088275",
+      "600": "6846476d:67bea2ee",
+      "1800": "1004bca5:67bea2ee",
+      "3000": "53d29f79:67bea2ee"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Tatsunoko Fighter (Japan).zip": {
+      "system": "PCE",
+      "crc": "eeb6dd43",
+      "600": "20bf1275:5c6e519e",
+      "1800": "0aa39117:09156c0e",
+      "3000": "2dc8ac30:09156c0e"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Tenseiryuu - Saint Dragon (Japan).zip": {
+      "system": "PCE",
+      "crc": "2e278ccb",
+      "600": "973f9280:26e3060d",
+      "1800": "7a1956ce:26e3060d",
+      "3000": "2dbe052f:26e3060d"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Terra Cresta II - Mandoler no Gyakushuu (Japan).zip": {
+      "system": "PCE",
+      "crc": "1b2d0077",
+      "600": "414e3591:5eb45985",
+      "1800": "92273057:539580ef",
+      "3000": "0178c5b6:125480c3"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Thunder Blade (Japan).zip": {
+      "system": "PCE",
+      "crc": "ddc3e809",
+      "600": "bacb4f2e:24b02075",
+      "1800": "9b9e1a50:73c93d97",
+      "3000": "68018085:485a9a22"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Tiger Road (USA).zip": {
+      "system": "PCE",
+      "crc": "985d492d",
+      "600": "59be77eb:46b8a073",
+      "1800": "bb4ded18:46b8a073",
+      "3000": "4ee278ae:46b8a073"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Time Cruise (USA).zip": {
+      "system": "PCE",
+      "crc": "02c39660",
+      "600": "2d77889d:74b17c2c",
+      "1800": "de5c6e30:726d5962",
+      "3000": "ac6913ae:3069418e"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Timeball (USA).zip": {
+      "system": "PCE",
+      "crc": "5d395019",
+      "600": "e4408fc8:f80fb143",
+      "1800": "231fcca3:a9b13937",
+      "3000": "41fde9e0:8f664c2f"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Titan (Japan).zip": {
+      "system": "PCE",
+      "crc": "d20f382f",
+      "600": "01ecee9e:d0feae32",
+      "1800": "3d7fb445:d0feae32",
+      "3000": "5b6bbd4a:d0feae32"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Toilet Kids (Japan).zip": {
+      "system": "PCE",
+      "crc": "53b7784b",
+      "600": "2cc0b024:5684775f",
+      "1800": "e701e108:14f7b32a",
+      "3000": "abbb670b:41af11ce"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Tower of Druaga, The (Japan).zip": {
+      "system": "PCE",
+      "crc": "72e00bc4",
+      "600": "2b83cd30:c3fb029c",
+      "1800": "d14843d9:9528e283",
+      "3000": "cd74d42f:e2fc7290"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Toy Shop Boys (Japan).zip": {
+      "system": "PCE",
+      "crc": "97c5ee9a",
+      "600": "fbd9947e:f0eabc41",
+      "1800": "b90b8cac:7f0814bf",
+      "3000": "6eb78003:0dc51ee6"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Tricky Kick (USA).zip": {
+      "system": "PCE",
+      "crc": "48e6fd34",
+      "600": "87d95c9a:b6193a90",
+      "1800": "394ce7c5:a73d4429",
+      "3000": "ace41335:11f5141d"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Tsuppari Oozumou - Heisei Ban (Japan).zip": {
+      "system": "PCE",
+      "crc": "61a6e210",
+      "600": "193ee38e:e67d5dc5",
+      "1800": "4833e3c2:f5bf172a",
+      "3000": "08f4476d:f5bf172a"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Tsuru Teruhito no Jissen Kabushiki Bai Bai Game (Japan).zip": {
+      "system": "PCE",
+      "crc": "f70112e5",
+      "600": "9dc327b5:1c924359",
+      "1800": "ea3754e3:faecd399",
+      "3000": "1bac1d19:e67d5dc5"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Turrican (USA).zip": {
+      "system": "PCE",
+      "crc": "eb045edf",
+      "600": "c4dd1f22:29db57c9",
+      "1800": "1d0cd562:fa89834e",
+      "3000": "0e57d20e:f6e18cf2"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Valkyrie no Densetsu (Japan).zip": {
+      "system": "PCE",
+      "crc": "a3303978",
+      "600": "941aa74e:165446d5",
+      "1800": "14ac701d:ede46eb2",
+      "3000": "a578da7f:ede46eb2"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Veigues - Tactical Gladiator (USA).zip": {
+      "system": "PCE",
+      "crc": "99d14fb7",
+      "600": "f8a4138d:390bfcc7",
+      "1800": "0a5f4287:907c1815",
+      "3000": "1ee9f021:6e23f418"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Victory Run (USA).zip": {
+      "system": "PCE",
+      "crc": "85cbd045",
+      "600": "612faeb8:5abe860b",
+      "1800": "4ddff6aa:936d67aa",
+      "3000": "76063406:936d67aa"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Vigilante (USA).zip": {
+      "system": "PCE",
+      "crc": "79d49a0d",
+      "600": "df2cad59:cb5be423",
+      "1800": "3da95a01:95544870",
+      "3000": "94df6352:498f3b63"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Volfied (Japan).zip": {
+      "system": "PCE",
+      "crc": "ad226f30",
+      "600": "a21304be:84c7acd9",
+      "1800": "9c59d561:106cca73",
+      "3000": "9de52f73:46b475e9"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/W-Ring - The Double Rings (Japan).zip": {
+      "system": "PCE",
+      "crc": "be990010",
+      "600": "dec1fab4:54873260",
+      "1800": "ae091a96:54873260",
+      "3000": "727b76e8:54873260"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Wai Wai Mahjong - Yukai na Janyuu-tachi (Japan).zip": {
+      "system": "PCE",
+      "crc": "a2a0776e",
+      "600": "2271eefc:0224684c",
+      "1800": "36f0a73d:44b58194",
+      "3000": "602a832b:ff51e354"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Wallaby!! - Usagi no Kuni no Kangaroo Race (Japan).zip": {
+      "system": "PCE",
+      "crc": "0112d0c7",
+      "600": "ecf7516a:5a2fe0ea",
+      "1800": "3941348d:bce5fd6b",
+      "3000": "addd4dac:6106e745"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Winning Shot (Japan).zip": {
+      "system": "PCE",
+      "crc": "9b5ebc58",
+      "600": "b9a5989a:c0f09304",
+      "1800": "3bc33028:c0f09304",
+      "3000": "85ff8470:4a38eab9"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Wonder Momo (Japan).zip": {
+      "system": "PCE",
+      "crc": "59d07314",
+      "600": "bbe11bc2:3705383f",
+      "1800": "83488e8d:4bbc84c9",
+      "3000": "6b703aba:87e4c2db"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/World Circuit (Japan).zip": {
+      "system": "PCE",
+      "crc": "b3eeea2e",
+      "600": "858478b3:78e5bcf1",
+      "1800": "e7d26e69:2bcbdf95",
+      "3000": "427812ca:9b95cf65"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/World Class Baseball (USA).zip": {
+      "system": "PCE",
+      "crc": "4186d0c0",
+      "600": "0e39a419:7566faea",
+      "1800": "25eadbee:cb04f5f4",
+      "3000": "adfd1b03:1602d24a"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/World Court Tennis (USA).zip": {
+      "system": "PCE",
+      "crc": "a4457df0",
+      "600": "78c7f949:f89bd2d6",
+      "1800": "ffe355d0:839d0a75",
+      "3000": "5fc9a264:8fda38d1"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/World Jockey (Japan).zip": {
+      "system": "PCE",
+      "crc": "a9ab2954",
+      "600": "093c27e1:f1e8b4de",
+      "1800": "7ea3af69:f1e8b4de",
+      "3000": "be5f7cdd:f1e8b4de"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/World Sports Competition (USA).zip": {
+      "system": "PCE",
+      "crc": "4b93f0ac",
+      "600": "589c20a2:429b5e51",
+      "1800": "6b395388:1f3ea463",
+      "3000": "c2cf4a3d:683ae431"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Xevious - Fardraut Saga (Japan).zip": {
+      "system": "PCE",
+      "crc": "f8f85eec",
+      "600": "38705542:2fdb6d82",
+      "1800": "f1447f5e:f71beb6e",
+      "3000": "03be5e24:9e6a0199"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Yo, Bro (USA).zip": {
+      "system": "PCE",
+      "crc": "3ca7db48",
+      "600": "ebf66ec5:615ca3fe",
+      "1800": "3ca0d26b:0f33824a",
+      "3000": "a5c222b9:d28896dd"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/You-You Jinsei (Japan).zip": {
+      "system": "PCE",
+      "crc": "c0905ca9",
+      "600": "a77e385b:d0ae4377",
+      "1800": "cb3abb1c:8e6089c0",
+      "3000": "4257ef7b:14a1a1f4"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Youkai Douchuuki (Japan).zip": {
+      "system": "PCE",
+      "crc": "80c3f824",
+      "600": "b6c57a6b:cdf8f793",
+      "1800": "322b3ddd:260cf8e1",
+      "3000": "66d4efe6:1d1c6f62"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Zero4 Champ (Japan).zip": {
+      "system": "PCE",
+      "crc": "ee156721",
+      "600": "bd935921:d173865b",
+      "1800": "0b25ca74:835c1869",
+      "3000": "1a1bbdf1:57c92209"
+    },
+    "set:NEC - PC Engine - TurboGrafx-16/Zipang (Japan).zip": {
+      "system": "PCE",
+      "crc": "67aab7a1",
+      "600": "fc93ee69:25b0ee76",
+      "1800": "fa2b28ed:12f0663a",
+      "3000": "4060e5ce:12f0663a"
+    }
+  }
+}

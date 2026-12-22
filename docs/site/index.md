@@ -22,11 +22,11 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 
 | | |
 |---|---|
-| Platforms | 8 done, 1 partial, 4 in progress, 4 queued |
-| Core and CPU projects | 13 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 175,958 in 895 files |
-| Test commands | 112 `NesTest` commands (`tools/NesTest/Program.cs`) |
-| Games checked by sweeps | 6,261 titles in 14 sets, 6,015 ok (96.1%) |
+| Platforms | 8 done, 2 partial, 3 in progress, 4 queued |
+| Core and CPU projects | 14 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
+| Source lines (non-blank C# and assembly) | 179,609 in 915 files |
+| Test commands | 113 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Games checked by sweeps | 6,563 titles in 16 sets, 6,310 ok (96.1%) |
 
 ## Platforms
 
@@ -43,10 +43,10 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Virtual Boy](#virtual-boy) | done | Virtual Boy (branch nintendo-odd, not merged): 22 of 22 ok, 2026-12-20 | - | - | 0 | [compat](compat/vb.md) |
 | [Pokémon Mini](#pokémon-mini) | done | not yet swept | - | - | 0 | [compat](compat/pokemini.md) |
 | [Game & Watch](#game--watch) | partial | not yet swept | - | - | 0 | [compat](compat/gameandwatch.md) |
-| [PC Engine / TurboGrafx-16](#pc-engine--turbografx-16) | in progress | - | - | - | 0 | - |
+| [PC Engine / TurboGrafx-16](#pc-engine--turbografx-16) | partial | PC Engine / TurboGrafx-16: 290 of 297 ok, 6 flagged, 2026-12-21<br>SuperGrafx: 5 of 5 ok, 2026-12-21 | None for HuCards | 2,460 | 4 | [core](cores/pce.md), [compat](compat/pce.md) |
 | [Commodore 64](#commodore-64) | in progress | - | - | - | 0 | - |
 | [Commodore VIC-20](#commodore-vic-20) | in progress | - | - | - | 0 | - |
-| [Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx](#atari-2600--5200--7800--8-bit-computers--lynx) | in progress | Atari 2600: 470 of 482 ok, 8 flagged, 2026-12-21<br>Atari 7800: 55 of 59 ok, 3 flagged, 2026-12-21<br>Atari Lynx: 73 of 74 ok, 1 flagged, 2026-12-21 | None for the 2600; built-in boot for the 7800 and the Lynx, originals optional | 5,192 | 9 | [core](cores/atari8.md), [compat](compat/atari8.md) |
+| [Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx](#atari-2600--5200--7800--8-bit-computers--lynx) | in progress | Atari 2600: 470 of 482 ok, 8 flagged, 2026-12-21<br>Atari 7800: 55 of 59 ok, 3 flagged, 2026-12-21<br>Atari Lynx: 73 of 74 ok, 1 flagged, 2026-12-21 | None for the 2600; built-in boot for the 7800 and the Lynx, originals optional | 5,196 | 9 | [core](cores/atari8.md), [compat](compat/atari8.md) |
 | [Sega CD / Mega CD](#sega-cd--mega-cd) | queued | - | - | - | 0 | - |
 | [FM Towns](#fm-towns) | queued | - | - | - | 0 | - |
 | [Atari Jaguar](#atari-jaguar) | queued | - | - | - | 0 | - |
@@ -210,13 +210,21 @@ Nintendo. Status: **partial**. Sharp SM510 / SM-5A MCUs from the data books, sho
 
 ### PC Engine / TurboGrafx-16
 
-NEC / Hudson. Status: **in progress** (branch `pcengine`). Planned: PC Engine and TurboGrafx-16, SuperGrafx and the CD-ROM² system. No commits on the branch yet.
+NEC / Hudson. Status: **partial** (branch `pcengine`). HuC6280 stepped an instruction (or block-transfer byte) at a time against line events; a line-based HuC6270 VDC, the HuC6260 VCE's three dot clocks, the PSG; the SuperGrafx's second VDC and priority mixer. HuCards only: the CD-ROM² unit is not emulated yet.
 
 | Variant | Status | Notes |
 |---|---|---|
-| PC Engine / TurboGrafx-16 | in progress |  |
-| SuperGrafx | in progress |  |
-| CD-ROM² / TurboGrafx-CD | in progress |  |
+| PC Engine (Japan) | done |  |
+| TurboGrafx-16 (USA), bit-reversed images undone | done |  |
+| SuperGrafx (second VDC, HuC6202 VPC, 32 KB RAM) | done |  |
+| HuCards: plain, 384 / 768 KB layouts, Street Fighter II' mapper, Populous RAM, copier headers | done |  |
+| Backup RAM (Tennokoe Bank / backup booster) as a battery save | done |  |
+| Two- and six-button pads, turbo switches, multitap (5 players) | done |  |
+| CD-ROM² / TurboGrafx-CD, Super CD-ROM², Arcade Card, System Card replacement | queued | not started; PceCd.cs is a stub. .cue / .bin / .chd images are not opened |
+
+Firmware: HuCard games need no firmware. The CD System Card (and BeamRacer's own replacement for it) is part of the CD work, not started. -
+
+[how the core is built](cores/pce.md) · [compatibility](compat/pce.md) · [PCENGINE clean-room notes](../cleanroom/PCENGINE.md) · [known issues](known-issues.md#pc-engine--turbografx-16) · [improvements](improvements.md#pc-engine--turbografx-16)
 
 ### Commodore 64
 
@@ -312,6 +320,10 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Mega Drive / Genesis / 32X | SH-2: SH-4 single-step data and hand-written cases | `NesTest sh2test` | no totals recorded | tools/NesTest/Sh2Test.cs |
 | Mega Drive / Genesis / 32X | YM2612 alone: pitch, scale, DAC, timers, busy, release, state | `NesTest ym2612test` | no totals recorded | tools/NesTest/Ym2612Test.cs |
 | Mega Drive / Genesis / 32X | Regression baselines | `NesTest baseline check tools/NesTest/baselines/md-set.json (32x-set.json)` | 933 + 34 entries | tools/NesTest/baselines |
+| PC Engine / TurboGrafx-16 | SingleStepTests 65x02 (65C02 opcodes the HuC6280 shares) | `NesTest pcetest --part cpu` | 418,000 / 418,000 | NesTest pcetest run on branch pcengine |
+| PC Engine / TurboGrafx-16 | HuC6280 instructions, cartridge layouts, pads, states, test card | `NesTest pcetest --part ops / --part units` | 0 failed | tools/NesTest/PceTest.cs |
+| PC Engine / TurboGrafx-16 | Core checks: state round trip, determinism, rewind, run-ahead, 5-player netplay and movies, damaged states | `NesTest coretest` | all passed | tools/NesTest/CoreTest.Pce.cs |
+| PC Engine / TurboGrafx-16 | Regression baselines | `NesTest baseline check tools/NesTest/baselines/pce-set.json (sgx-set.json)` | 297 + 5 entries | tools/NesTest/baselines |
 | Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx | SingleStepTests 6502, Synertek / WDC / Rockwell 65C02 | `NesTest mos6502test` | all pass (2,560,000 + 2,560,000 + 2,540,000 + 2,560,000) | commit 6dd2565, docs/cleanroom/MOS6502.md |
 | Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx | Klaus Dormann 6502 functional, 65C02 extended, decimal | `NesTest mos6502test --part dormann` | pass | commit 6dd2565 |
 | Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx | Atari test programs (picture, input, sound, states, detection, hashes, rewind, run-ahead, netplay, movies) | `NesTest ataritest` | all pass | tools/NesTest/CoreTest.Atari.cs |
@@ -328,7 +340,7 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 
 | Project | Files | Lines |
 |---|---|---|
-| `src/AtariCore` | 33 | 4,429 |
+| `src/AtariCore` | 33 | 4,433 |
 | `src/BeamRacer.Sdk` | 42 | 788 |
 | `src/GbCore` | 34 | 4,478 |
 | `src/GbaCore` | 21 | 4,740 |
@@ -336,9 +348,10 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/M68kCore` | 6 | 1,651 |
 | `src/MdCore` | 23 | 4,332 |
 | `src/Mos6502Core` | 6 | 763 |
-| `src/NesAndroid` | 87 | 16,868 |
-| `src/NesCore` | 253 | 47,871 |
-| `src/NesEmu` | 141 | 26,665 |
+| `src/NesAndroid` | 87 | 16,961 |
+| `src/NesCore` | 253 | 47,944 |
+| `src/NesEmu` | 142 | 26,848 |
+| `src/PceCore` | 16 | 2,460 |
 | `src/PmCore` | 23 | 2,495 |
 | `src/Sh2Core` | 5 | 1,246 |
 | `src/SmsCore` | 15 | 2,209 |
@@ -346,8 +359,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/VbCore` | 14 | 2,200 |
 | `src/Z80Core` | 5 | 819 |
 | `samples/SamplePlatform` | 5 | 584 |
-| `tools/NesTest` | 144 | 46,777 |
-| total | 895 | 175,958 |
+| `tools/NesTest` | 147 | 47,615 |
+| total | 915 | 179,609 |
 
 ## Compatibility statuses
 

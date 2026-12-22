@@ -87,7 +87,7 @@ public sealed partial class EmulatorHost
 
     PortInput ApplyAuto(PortInput p)
     {
-        if (SnesActive || GbaActive || MdActive) return p; // the autofire / autohold masks are NES pad bits
+        if (SnesActive || GbaActive || MdActive || PceActive) return p; // the autofire / autohold masks are NES pad bits
         bool on = ((FrameCounter + AutoFireOffset) & 1) == 0;
         for (int i = 0; i < 4; i++)
         {

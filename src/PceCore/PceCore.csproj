@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- PC Engine / TurboGrafx-16 and SuperGrafx core: the HuC6280 CPU, HuC6270 VDCs, HuC6260 VCE, HuC6202 VPC, PSG, HuCards and the
+       CD-ROM² unit. Written clean-room from public hardware documentation (docs/cleanroom/PCENGINE.md). Uses NesCore only for
+       system-neutral helpers (save-state walker, NonState, the IConsoleCore contract). -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Optimize>true</Optimize>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <RootNamespace>PceCore</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NesCore\NesCore.csproj" />
+  </ItemGroup>
+</Project>

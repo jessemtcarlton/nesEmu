@@ -155,6 +155,12 @@ public sealed class Settings
     public bool MdSixButton { get; set; } = true;
     /// <summary>The Mega Drive Model 1's output low-pass filter (a softer, console-like sound).</summary>
     public bool MdLowPass { get; set; } = true;
+    /// <summary>The PC Engine's console: "auto" (a "(Japan)" game on a PC Engine, others on a TurboGrafx-16), "pce" or "tg16".</summary>
+    public string PceRegion { get; set; } = "auto";
+    /// <summary>The PC Engine's multitap (five pads; games for one or two players work with it too).</summary>
+    public bool PceMultitap { get; set; } = true;
+    /// <summary>Six-button pads (Avenue Pad 6) on the PC Engine (else two-button pads: a few games misread a six-button pad).</summary>
+    public bool PceSixButton { get; set; }
     /// <summary>The YM2612's "ladder effect" (the Model 1 DAC's distortion near zero, which quiet FM notes are known by).</summary>
     public bool MdLadder { get; set; } = true;
     /// <summary>Camera and tilt cartridges (Game Boy Camera, MBC7).</summary>

@@ -8,7 +8,7 @@ What BeamRacer adds to the consoles it emulates. The emulation itself aims to ma
 
 - **Rewind.** Hold a key to step back through up to 30 s of play, with the original pictures (src/NesCore/Rewind.cs). Every system.
 - **Run-ahead.** Runs frames ahead and shows the future one, removing the game's own input lag (Systems.RunAhead). Every system.
-- **Rollback netplay.** 2-4 players over UDP with GGPO-style rollback, game matching by content and a session speed for everyone (NetplaySession).
+- **Rollback netplay.** 2-5 players (5 on the PC Engine) over UDP with GGPO-style rollback, game matching by content and a session speed for everyone (NetplaySession).
 - **Save states that survive updates.** States carry their field layout and load in later builds; a damaged or mismatched state is refused and the running game is left untouched.
 - **Movies and TAS tools.** Record and play back input movies; the NES has a full TAS editor with greenzone, branches and markers.
 - **RetroAchievements.** Achievements, leaderboards, hardcore and softcore on every built-in system.
@@ -70,6 +70,13 @@ More in [What the app does](app.md).
 - **Sound options.** The Model 1 ladder effect and the low-pass can be switched off.
 - **Six-button pads by default.** With a three-button setting for the few games that need it.
 - **Odd images load.** .smd, byte-swapped and copier-header images; other emulators' 16-bit-wide save files are accepted.
+
+## PC Engine / TurboGrafx-16
+
+- **Region switch.** Any game runs as a PC Engine or a TurboGrafx-16 (Auto by the file name's region tag), so region-locked HuCards start (Pce.TurboGrafxOverride).
+- **Odd images load.** Copier headers and bit-reversed TurboGrafx-16 dumps are fixed on load (PceCartridge.cs).
+- **Five-player netplay.** The multitap's five pads travel over netplay and in movies (protocol 20).
+- **Backup RAM for every HuCard.** A Tennokoe Bank / backup booster is always plugged in; its 2 KB is saved like a battery save.
 
 ## Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx
 

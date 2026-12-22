@@ -143,8 +143,8 @@ public static class FrontFrame
     }
 
     /// <summary>
-    /// A Mega Drive picture at the front's size: a 320-pixel line is narrowed to 256 (each front pixel the area-weighted mean of the
-    /// 1.25 source pixels it covers: the 320-pixel mode fills the same width of a TV as the 256-pixel one; any other width up to 511 alike), a 256-pixel line is
+    /// A Mega Drive or PC Engine picture at the front's size: a 320-pixel line is narrowed to 256 (each front pixel the area-weighted mean of the
+    /// 1.25 source pixels it covers: the 320-pixel mode fills the same width of a TV as the 256-pixel one; any other width alike, such as the PC Engine's 342 and 512), a 256-pixel line is
     /// copied, and a double-resolution interlaced frame (448 / 480 lines) has each pair of lines averaged. Returns the height of the
     /// result (rows of 256 in <paramref name="dest"/>, edges repeated as in <see cref="Copy"/>).
     /// </summary>
@@ -163,7 +163,7 @@ public static class FrontFrame
             for (int x = 0; x < Stride; x++)
             {
                 // front pixel x covers source [x * width / 256, (x + 1) * width / 256): in 1/256ths of a source pixel, the
-                // whole ones and the two partial edges (320 wide: 1.25 source pixels; any width up to 511, such as the Game &
+                // whole ones and the two partial edges (320 wide: 1.25 source pixels; any width, such as the PC Engine's 342 and 512, the Game &
                 // Watch's 288 and the Virtual Boy's 384, the same way)
                 int a = x * width, end = a + width;
                 int r = 0, g = 0, b = 0;

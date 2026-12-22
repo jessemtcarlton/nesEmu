@@ -92,6 +92,13 @@ public sealed class TouchControlsView : View
     /// <summary>The Mega Drive: A / B / C (bits YBit / B / A, so the Super NES's B and A sit under the same thumb), X / Y / Z
     /// (LBit / XBit / RBit) when <see cref="SixButtons"/>, Start and Mode (Select).</summary>
     bool Mega => _console == ConsoleSystem.MegaDrive;
+    /// <summary>The PC Engine: II / I where B / A sit (with turbo switches), or with six-button pads III / II / I in a row and
+    /// IV / V / VI above them (the Mega Drive's places); Select and Run.</summary>
+    bool Pce => _console == ConsoleSystem.PcEngine;
+    /// <summary>Three buttons in a row with three above (the Mega Drive, a six-button PC Engine pad).</summary>
+    bool Rows3 => Mega || (Pce && _six);
+    string Row1(int i) => Pce ? i switch { 0 => "III", 1 => "II", _ => "I" } : i switch { 0 => "A", 1 => "B", _ => "C" };
+    string Row2(int i) => Pce ? i switch { 0 => "IV", 1 => "V", _ => "VI" } : i switch { 0 => "X", 1 => "Y", _ => "Z" };
     /// <summary>Show X / Y / Z for Mega Drive games (the six-button pad setting).</summary>
     public bool SixButtons
     {
@@ -99,7 +106,7 @@ public sealed class TouchControlsView : View
         set { if (_six == value) return; _six = value; Invalidate(); }
     }
     bool _six = true;
-    bool Turbo => ShowTurbo && !Shoulders && !Mega && !Pm && !Gw;
+    bool Turbo => ShowTurbo && !Shoulders && !Rows3 && !Pm && !Gw;
     /// <summary>The Pokémon Mini reads the NES buttons (PmCore.PmNesPad): A, B, Select = C (a round button above B here), Start =
     /// the power button (a small pill); the microphone button is its shake (the shock sensor), always shown.</summary>
     bool Pm => _console == ConsoleSystem.PokemonMini;
@@ -112,9 +119,9 @@ public sealed class TouchControlsView : View
     /// <summary>The Sega 8-bit consoles use the NES buttons under their own names: B = 1, A = 2, Start and Select = Pause (Start on
     /// the Game Gear; SmsCore.SegaInput).</summary>
     bool Sega => RomFiles.IsSega8(_console);
-    string LabelA => Sega ? "2" : "A";
-    string LabelB => Sega ? "1" : "B";
-    string LabelStart => Pm ? "POWER" : Gw ? "GAME A" : Sega ? _console == ConsoleSystem.GameGear ? "START" : "PAUSE" : "START";
+    string LabelA => Sega ? "2" : Pce ? "I" : "A";
+    string LabelB => Sega ? "1" : Pce ? "II" : "B";
+    string LabelStart => Pm ? "POWER" : Gw ? "GAME A" : Sega ? _console == ConsoleSystem.GameGear ? "START" : "PAUSE" : Pce ? "RUN" : "START";
     string LabelSelect => Sega ? LabelStart : Mega ? "MODE" : Gw ? "GAME B" : "SELECT";
     Action? _clearAim, _releasePaddleButton;
     int _pdId = -1; float _pdX; long _pdT; bool _pdMoved;
@@ -276,17 +283,17 @@ public sealed class TouchControlsView : View
         DrawDpad(canvas, _dx, _dy, _dr, _mask);
         if (Vb) DrawDpad(canvas, _ex, _ey, _er, _mask >> RightShift);
 
-        if (Mega)
+        if (Rows3)
         {
-            Round(canvas, _m1x, _mby, _mr, (_mask & YBit) != 0, "A");
-            Round(canvas, _m2x, _mby, _mr, (_mask & Controller.B) != 0, "B");
-            Round(canvas, _m3x, _mby, _mr, (_mask & Controller.A) != 0, "C");
+            Round(canvas, _m1x, _mby, _mr, (_mask & YBit) != 0, Row1(0));
+            Round(canvas, _m2x, _mby, _mr, (_mask & Controller.B) != 0, Row1(1));
+            Round(canvas, _m3x, _mby, _mr, (_mask & Controller.A) != 0, Row1(2));
             if (_six)
             {
                 float r = _mr * 0.75f;
-                Round(canvas, _m1x, _mty, r, (_mask & LBit) != 0, "X");
-                Round(canvas, _m2x, _mty, r, (_mask & XBit) != 0, "Y");
-                Round(canvas, _m3x, _mty, r, (_mask & RBit) != 0, "Z");
+                Round(canvas, _m1x, _mty, r, (_mask & LBit) != 0, Row2(0));
+                Round(canvas, _m2x, _mty, r, (_mask & XBit) != 0, Row2(1));
+                Round(canvas, _m3x, _mty, r, (_mask & RBit) != 0, Row2(2));
             }
         }
         else if (Snes)
@@ -540,7 +547,7 @@ public sealed class TouchControlsView : View
                 m |= DpadDirection(ddx, ddy, _dr * 0.2f, FourWay);
             }
             if (Vb && Sq(x - _ex, y - _ey) <= _er * _er * 2.0f) m |= DpadDirection(x - _ex, y - _ey, _er * 0.2f, FourWay) << RightShift;
-            if (Mega)
+            if (Rows3)
             {
                 float b2 = _mr * 1.15f; b2 *= b2; // neighbours nearly touch: a finger between two presses both
                 if (Sq(x - _m1x, y - _mby) <= b2) m |= YBit;
@@ -676,6 +683,10 @@ public sealed class TouchControlsView : View
             ConsoleSystem.MegaDrive => Bit(Controller.Up, 1) | Bit(Controller.Down, 2) | Bit(Controller.Left, 4) | Bit(Controller.Right, 8)
                 | Bit(YBit, 0x10) | Bit(Controller.B, 0x20) | Bit(Controller.A, 0x40) | Bit(Controller.Start, 0x80)
                 | Bit(LBit, 0x100) | Bit(XBit, 0x200) | Bit(RBit, 0x400) | Bit(Controller.Select, 0x800),
+            // PceCore.Pce.Button*: Up Down Left Right I II Select Run III IV V VI Turbo I Turbo II
+            ConsoleSystem.PcEngine => Bit(Controller.Up, 1) | Bit(Controller.Down, 2) | Bit(Controller.Left, 4) | Bit(Controller.Right, 8)
+                | Bit(Controller.A, 0x10) | Bit(Controller.B, 0x20) | Bit(Controller.Select, 0x40) | Bit(Controller.Start, 0x80)
+                | Bit(YBit, 0x100) | Bit(LBit, 0x200) | Bit(XBit, 0x400) | Bit(RBit, 0x800) | Bit(TurboABit, 0x1000) | Bit(TurboBBit, 0x2000),
             ConsoleSystem.GameBoyAdvance => Bit(Controller.A, 1 << 0) | Bit(Controller.B, 1 << 1) | Bit(Controller.Select, 1 << 2) | Bit(Controller.Start, 1 << 3)
                 | Bit(Controller.Right, 1 << 4) | Bit(Controller.Left, 1 << 5) | Bit(Controller.Up, 1 << 6) | Bit(Controller.Down, 1 << 7)
                 | Bit(RBit, 1 << 8) | Bit(LBit, 1 << 9),

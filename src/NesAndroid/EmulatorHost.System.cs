@@ -7,6 +7,7 @@ using MdCore;
 using NesCore;
 using NesCore.Display;
 using NesCore.Systems;
+using PceCore;
 using SmsCore;
 using SnesCore;
 using VbCore;
@@ -34,6 +35,8 @@ public sealed unsafe partial class EmulatorHost
     public readonly GwCore.Gw Gw = new();
     /// <summary>The Mega Drive / Genesis core.</summary>
     public readonly Md Md = new();
+    /// <summary>The PC Engine / TurboGrafx-16 / SuperGrafx core.</summary>
+    public readonly Pce Pce = new();
     /// <summary>The core of the loaded game (<see cref="Nes"/> until another console's game is opened). Written under EmuLock.</summary>
     volatile IConsoleCore _core = null!;
     /// <summary>Reused run-ahead snapshot for cores other than the NES (which keeps its own).</summary>
@@ -62,6 +65,10 @@ public sealed unsafe partial class EmulatorHost
     public MdRegion? MdRegionSetting;
     public bool MdSixButtonSetting = true;
     public volatile bool MdLowPassSetting = true, MdLadderSetting = true;
+    /// <summary>PC Engine settings for the next game: the console's region (null = by the game's name, true = TurboGrafx-16,
+    /// false = PC Engine), the multitap (five pads) and six-button pads for every player.</summary>
+    public bool? PceTurboGrafxSetting;
+    public bool PceMultitapSetting = true, PceSixButtonSetting;
 
     /// <summary>The running core.</summary>
     public IConsoleCore Core => _core;
@@ -83,6 +90,8 @@ public sealed unsafe partial class EmulatorHost
     public bool GwActive => ReferenceEquals(_core, Gw);
     /// <summary>A Mega Drive game is running.</summary>
     public bool MdActive => ReferenceEquals(_core, Md);
+    /// <summary>A PC Engine or SuperGrafx game is running.</summary>
+    public bool PceActive => ReferenceEquals(_core, Pce);
     /// <summary>The running console.</summary>
     public ConsoleSystem RunningSystem => _core.System;
     /// <summary>The running game's ROM image as loaded (what RetroAchievements hashes), or null.</summary>
@@ -98,7 +107,7 @@ public sealed unsafe partial class EmulatorHost
         {
             if (NesActive) return (Ppu.Width, Ppu.Height);
             var c = _core;
-            if (c.System != ConsoleSystem.SuperNes && !RomFiles.IsMegaDriveFamily(c.System) && !(c is PluginConsoleCore && (c.FrameWidth > Ppu.Width || c.FrameHeight > Ppu.Height)))
+            if (c.System != ConsoleSystem.SuperNes && !RomFiles.HasWidePicture(c.System) && !(c is PluginConsoleCore && (c.FrameWidth > Ppu.Width || c.FrameHeight > Ppu.Height)))
                 return (c.FrameWidth, c.FrameHeight);
             int h = c.FrameHeight;
             return (Ppu.Width, h > Ppu.Height ? h / 2 : h);
@@ -123,6 +132,7 @@ public sealed unsafe partial class EmulatorHost
             return PortInput.FromFrame(frame);
         }
         if (SnesActive || MdActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags };
+        if (PceActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Turbo = q.Turbo, TurboPeriod = q.TurboPeriod, ZapperX = q.ZapperX, ZapperY = q.ZapperY, Paddle = q.Paddle, PowerPad = (byte)q.PowerPad, Flags = (byte)(q.Flags & (PortInput.FlagReset | PortInput.FlagPower)) };
         if (_core is PluginConsoleCore pc) return PluginFrame(pc.Platform, q); // EmulatorHost.Plugins.cs
         if (SmsActive)
         {
@@ -225,6 +235,24 @@ public sealed unsafe partial class EmulatorHost
                 };
                 break;
             }
+            case ConsoleSystem.PcEngine:
+            case ConsoleSystem.SuperGrafx:
+            {
+                bool? tg = PceTurboGrafxSetting;
+                bool tap = PceMultitapSetting, six = PceSixButtonSetting, sgx = system == ConsoleSystem.SuperGrafx;
+                string regionName = displayName;
+                image = PceCartridge.Normalize(image); // without a copier header, in plain bit order: what RetroAchievements hashes
+                var card = image;
+                core = Pce;
+                load = () =>
+                {
+                    Pce.TurboGrafxOverride = tg;
+                    Pce.Load(card, sgx, regionName);
+                    Pce.Multitap = tap;
+                    Array.Fill(Pce.SixButton, six);
+                };
+                break;
+            }
             case ConsoleSystem.GameBoyAdvance:
             {
                 var bios = GbaBiosFile.ForGame(null); // the app's gba_bios.bin (EmulatorHost.Fds.cs) or the built-in one
@@ -321,7 +349,7 @@ public sealed unsafe partial class EmulatorHost
         var src = _core.FrameBuffer;
         uint* d = _pix;
         bool bigPlugin = PluginActive && (w > Ppu.Width || h > Ppu.Height); // a plugin's 320 / 512-wide or double-height picture, as the Mega Drive's / Super NES's
-        if (SnesActive || MdActive || bigPlugin)
+        if (SnesActive || MdActive || PceActive || bigPlugin)
         {
             int lh = FrontFrame.CopyHalf(src, w, h, _snesLow);
             for (int y = 0; y <= lh && y < H; y++)
@@ -331,7 +359,7 @@ public sealed unsafe partial class EmulatorHost
             }
             if (w > Ppu.Width || h > Ppu.Height) ConvertConsoleHd(src, w, h);
             else _hdValid = false;
-            if ((MdActive || bigPlugin) && (Display.SourceHeight != lh)) ApplyDisplay(UserDisplay); // 224 or 240 lines (PAL's V30)
+            if ((MdActive || PceActive || bigPlugin) && (Display.SourceHeight != lh)) ApplyDisplay(UserDisplay); // 224 or 240 lines (PAL's V30)
             return;
         }
         if (w > Ppu.Width)
@@ -406,7 +434,7 @@ public sealed unsafe partial class EmulatorHost
     /// a Mega Drive 320-wide or double-resolution frame at its own size (320 or 256 x 240 / 480).</summary>
     void ConvertConsoleHd(uint[] src, int w, int h)
     {
-        bool md = MdActive || (PluginActive && w != 2 * Ppu.Width); // a plugin's 512-wide picture as the Super NES's, others as the Mega Drive's
+        bool md = MdActive || PceActive || (PluginActive && w != 2 * Ppu.Width); // a plugin's 512-wide picture as the Super NES's, others as the Mega Drive's
         int Hw = md ? w : Ppu.Width * 2, Hh = md ? FrontFrame.HdRows(h) : Ppu.Height * 2, N = Hw * Hh;
         if (_hdTmp.Length != N) _hdTmp = new uint[N];
         if (md) FrontFrame.CopyWide(src, w, h, _hdTmp);

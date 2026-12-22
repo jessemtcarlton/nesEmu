@@ -4,7 +4,7 @@
   "sharedImprovements": [
     { "title": "Rewind", "detail": "Hold a key to step back through up to 30 s of play, with the original pictures (src/NesCore/Rewind.cs). Every system." },
     { "title": "Run-ahead", "detail": "Runs frames ahead and shows the future one, removing the game's own input lag (Systems.RunAhead). Every system." },
-    { "title": "Rollback netplay", "detail": "2-4 players over UDP with GGPO-style rollback, game matching by content and a session speed for everyone (NetplaySession)." },
+    { "title": "Rollback netplay", "detail": "2-5 players (5 on the PC Engine) over UDP with GGPO-style rollback, game matching by content and a session speed for everyone (NetplaySession)." },
     { "title": "Save states that survive updates", "detail": "States carry their field layout and load in later builds; a damaged or mismatched state is refused and the running game is left untouched." },
     { "title": "Movies and TAS tools", "detail": "Record and play back input movies; the NES has a full TAS editor with greenzone, branches and markers." },
     { "title": "RetroAchievements", "detail": "Achievements, leaderboards, hardcore and softcore on every built-in system." },

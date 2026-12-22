@@ -89,6 +89,7 @@ static class Baseline
             if (sys == ConsoleSystem.PokemonMini) return HashPm(path, frames);
             if (sys == ConsoleSystem.SuperNes) return HashSnes(path, frames);
             if (RomFiles.IsMegaDriveFamily(sys)) return HashMd(path, frames);
+            if (RomFiles.IsPcEngineFamily(sys)) return HashPce(path, frames);
             if (Platforms.Find(sys) is { Platform: not null } plugin) return HashPlugin(path, plugin, frames);
             int n = frames.Max();
             var input = new byte[n + 2];
@@ -257,6 +258,38 @@ static class Baseline
         return new(md.Mars != null ? "32X" : "MD", -1, md.ContentCrc, h, null);
     }
 
+    /// <summary>PC Engine / SuperGrafx run: <see cref="DiffTest.DefaultInput"/> on pad 1 through the apps' mapping (NES A = I,
+    /// B = II, Start = Run, Select = Select); hashes of the work RAM and the ARGB picture after frame k.</summary>
+    static RomRun HashPce(string path, int[] frames)
+    {
+        var pce = PceTest.Boot(path);
+        var ram = pce.Memory.First(m => m.Name == "ram");
+        var h = new Dictionary<int, string>();
+        int n = frames.Max();
+        for (int f = 1; f <= n; f++)
+        {
+            int b = DiffTest.DefaultInput(f - 1);
+            int pad = 0;
+            if ((b & NesCore.Controller.Up) != 0) pad |= PceCore.Pce.ButtonUp;
+            if ((b & NesCore.Controller.Down) != 0) pad |= PceCore.Pce.ButtonDown;
+            if ((b & NesCore.Controller.Left) != 0) pad |= PceCore.Pce.ButtonLeft;
+            if ((b & NesCore.Controller.Right) != 0) pad |= PceCore.Pce.ButtonRight;
+            if ((b & NesCore.Controller.A) != 0) pad |= PceCore.Pce.ButtonI;
+            if ((b & NesCore.Controller.B) != 0) pad |= PceCore.Pce.ButtonII;
+            if ((b & NesCore.Controller.Start) != 0) pad |= PceCore.Pce.ButtonRun;
+            if ((b & NesCore.Controller.Select) != 0) pad |= PceCore.Pce.ButtonSelect;
+            pce.SetButtons(0, (ushort)pad);
+            pce.RunFrame();
+            if (!frames.Contains(f)) continue;
+            uint r = DiffTest.FnvBasis;
+            for (int i = 0; i < ram.Size; i++) r = (r ^ ram.Peek(i)) * DiffTest.FnvPrime;
+            uint scr = DiffTest.FnvBasis;
+            for (int i = 0; i < pce.FrameWidth * PceCore.Pce.FrameHeight; i++) scr = (scr ^ pce.FrameBuffer[i]) * DiffTest.FnvPrime;
+            h[f] = $"{r:x8}:{scr:x8}";
+        }
+        return new(pce.SuperGrafx ? "SGX" : "PCE", -1, pce.ContentCrc, h, null);
+    }
+
     /// <summary>A platform of the registry (the Atari consoles) through PluginConsoleCore as the apps run it: the default
     /// settings, <see cref="DiffTest.DefaultInput"/> put on port 1's buttons by role (NES A / B / Select / Start = the roles A / B /
     /// Select / Start); hashes of the platform's work RAM spaces and the ARGB picture after frame k.</summary>
@@ -333,7 +366,7 @@ static class Baseline
         foreach (var id in ids.Where(res.ContainsKey).OrderBy(x => x, StringComparer.Ordinal)) roms[id] = res[id];
         var root = new JsonObject
         {
-            ["comment"] = "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame; Mega Drive and 32X: 68000 RAM and the ARGB picture, the 32X's layer included), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+            ["comment"] = "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame; Mega Drive and 32X: 68000 RAM and the ARGB picture, the 32X's layer included; PC Engine and SuperGrafx: the work RAM (8 KB, 32 KB on the SuperGrafx) and the ARGB picture), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
             ["frames"] = new JsonArray(frames.Select(f => (JsonNode)f).ToArray()),
             ["roms"] = roms,
         };

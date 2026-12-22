@@ -41,6 +41,8 @@ The system is chosen from the file name, and for a zip from the names of its ent
 | Game Gear | `.gg` | a Game Gear header's region code also tells a Game Gear game from a Master System one |
 | Mega Drive / Genesis | `.md`, `.gen`, `.smd`, `.bin` | `.smd` interleaved dumps are read; a `.bin` is a Mega Drive game only if its content says so ("SEGA" at 100h) |
 | 32X | `.32x`, `.bin` | a `.bin` is a 32X game when its header names the 32X |
+| PC Engine / TurboGrafx-16 | `.pce` | a 512-byte copier header is removed and a bit-reversed TurboGrafx-16 dump is turned back automatically |
+| SuperGrafx | `.sgx` | a game from a "NEC - PC Engine SuperGrafx" folder runs on a SuperGrafx too |
 | Plugin platforms | each plugin's own | added to the Open dialog's "Games" filter and as a filter of their own |
 | Any of the above | `.zip` | see below |
 

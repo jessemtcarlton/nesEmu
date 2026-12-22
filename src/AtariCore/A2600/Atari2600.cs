@@ -45,7 +45,11 @@ public sealed partial class Atari2600 : IPlatformCore, IMos6502Bus
     /// <summary>Lines of the last frames, kept still for the frame rate.</summary>
     public int StableLines = 262, LinesCandidate = -1, LinesVotes;
 
-    [NonState] uint[] _video = new uint[160 * 240];
+    [NonState] uint[] _video = new uint[PictureWidth * 240];
+
+    /// <summary>The picture's width: each of the TIA's 160 pixels is sent twice, so the app shows the line in the width of the
+    /// NES's 256 pixels (a 2600 pixel is 1.5 NES pixels wide on the same TV; 1.6 shown).</summary>
+    public const int PictureWidth = 320;
     [NonState] int _videoHeight = 228;
     [NonState] float _volume = 1f;
     [NonState] uint _stateSignature;
@@ -253,20 +257,20 @@ public sealed partial class Atari2600 : IPlatformCore, IMos6502Bus
         for (int y = 0; y < h; y++)
         {
             int line = ShownTop + y;
-            int d = y * Tia.Width;
-            if (line < 0 || line >= Tia.MaxLines) { Array.Clear(_video, d, Tia.Width); continue; }
+            int d = y * PictureWidth;
+            if (line < 0 || line >= Tia.MaxLines) { Array.Clear(_video, d, PictureWidth); continue; }
             int s = line * Tia.Width;
             for (int x = 0; x < Tia.Width; x++)
             {
                 byte c = src[s + x];
-                _video[d + x] = pal[mono ? c & 0x0F : c];
+                _video[d + 2 * x] = _video[d + 2 * x + 1] = pal[mono ? c & 0x0F : c];
             }
         }
     }
 
     public double FrameRate => (Region == Region2600.Ntsc ? 3579545.0 / 228 : 3546894.0 / 228) / Math.Clamp(StableLines, 200, 400);
     public string RegionName => Region switch { Region2600.Pal => "PAL", Region2600.Secam => "SECAM", _ => "NTSC" };
-    public int VideoWidth => Tia.Width;
+    public int VideoWidth => PictureWidth;
     public int VideoHeight => _videoHeight;
     public uint[] VideoBuffer => _video;
 

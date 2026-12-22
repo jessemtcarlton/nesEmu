@@ -1049,6 +1049,7 @@ static partial class Program
         if (GameAndWatchSelfTest(form, host, outDir, Shot) is int gwFail and > 0) return gwFail; // Program.GameAndWatch.cs
         if (MegaDriveSelfTest(form, host, outDir, Shot) is int mdFail and > 0) return mdFail; // Program.MegaDrive.cs
         if (MarsSelfTest(form, host, outDir, Shot) is int marsFail and > 0) return marsFail; // Program.Mars.cs
+        if (PcEngineSelfTest(form, host, outDir, Shot) is int pceFail and > 0) return pceFail; // Program.PcEngine.cs
         if (PluginSelfTest(form, host, outDir, Shot) is int pluginFail and > 0) return pluginFail; // Program.Plugins.cs
         if (AtariSelfTest(form, host, outDir, Shot) is int atariFail and > 0) return atariFail; // Program.Atari.cs
         if (SensorSelfTest(form, host, outDir) is int sensorFail and > 0) return sensorFail; // Program.GameBoySensors.cs

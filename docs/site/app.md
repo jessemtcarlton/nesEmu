@@ -26,7 +26,7 @@ The [user manual](manual/index.md) explains how to use each one.
 
 ## Playing together
 
-**Rollback netplay** (`Netplay.cs`, `Netplay.Content.cs`, `NetplayContent/`): GGPO-style rollback for 2-4 players over UDP
+**Rollback netplay** (`Netplay.cs`, `Netplay.Content.cs`, `NetplayContent/`): GGPO-style rollback for 2-5 players (5 on the PC Engine) over UDP
 (default port 7845; only the host forwards a port, and the host relays inputs).
 
 - Remote input is predicted. A wrong prediction loads that frame's raw snapshot and re-simulates silently, so only the

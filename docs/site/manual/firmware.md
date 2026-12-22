@@ -15,6 +15,7 @@ for the project from public documentation. You can still give it the console's o
 | Game Boy Advance | the GBA BIOS (16 KB) | optional: a built-in BIOS is included | `gba_bios.bin` |
 | SG-1000, Master System, Game Gear | none | - | - |
 | Mega Drive / Genesis | none | - | - |
+| PC Engine / TurboGrafx-16, SuperGrafx (HuCards) | none | - | - |
 | 32X | three boot ROMs | optional: built-in boot programs are included | `32X_G_BIOS.BIN` (68000 vectors, 256 bytes), `32X_M_BIOS.BIN` (master SH-2), `32X_S_BIOS.BIN` (slave SH-2) |
 | Plugin platforms | as the plugin declares | depends on the plugin: some have a built-in replacement, some need the file | the plugin's file name |
 

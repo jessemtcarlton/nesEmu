@@ -1,5 +1,5 @@
 {
-  "comment": "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame; Mega Drive and 32X: 68000 RAM and the ARGB picture, the 32X's layer included), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+  "comment": "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame; Mega Drive and 32X: 68000 RAM and the ARGB picture, the 32X's layer included; PC Engine and SuperGrafx: the work RAM (8 KB, 32 KB on the SuperGrafx) and the ARGB picture), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
   "frames": [
     600,
     1800,
@@ -9,3376 +9,3376 @@
     "set:Atari - 2600/3-D Tic-Tac-Toe (USA).zip": {
       "system": "2600",
       "crc": "58805709",
-      "600": "33d7980c:74d727f5",
-      "1800": "e84a0cd1:994651a5",
-      "3000": "a3491a22:e6dc416a"
+      "600": "33d7980c:25bd345d",
+      "1800": "e84a0cd1:80f5cb19",
+      "3000": "a3491a22:e4d68fab"
     },
     "set:Atari - 2600/32 in 1 Game Cartridge (Europe).zip": {
       "system": "2600",
       "crc": "eaef28ea",
-      "600": "27a21db4:6695c79d",
-      "1800": "6ae00092:efcc74eb",
-      "3000": "9c9aa08a:f7fbad67"
+      "600": "27a21db4:d3c7c435",
+      "1800": "6ae00092:35e6b1bd",
+      "3000": "9c9aa08a:c0fe32f1"
     },
     "set:Atari - 2600/4 Game in One (Europe) (Bit Corporation).zip": {
       "system": "2600",
       "crc": "23a8d1af",
-      "600": "a35efec2:f4a032f4",
-      "1800": "8075893b:32ce554c",
-      "3000": "e8fc5bde:24f51aca"
+      "600": "a35efec2:ff57651b",
+      "1800": "8075893b:74322c1b",
+      "3000": "e8fc5bde:bb57f873"
     },
     "set:Atari - 2600/Acid Drop (Europe).zip": {
       "system": "2600",
       "crc": "14cddac7",
-      "600": "73f36a9c:f35f628d",
-      "1800": "84ff8238:afc215c5",
-      "3000": "84ff8238:afc215c5"
+      "600": "73f36a9c:ebb602d5",
+      "1800": "84ff8238:b1ee8dc5",
+      "3000": "84ff8238:b1ee8dc5"
     },
     "set:Atari - 2600/Activision Decathlon, The (USA).zip": {
       "system": "2600",
       "crc": "3feb39b1",
-      "600": "08444c11:f3fe4d82",
-      "1800": "50a30207:65671d40",
-      "3000": "ab1c2eb9:2f6d735b"
+      "600": "08444c11:a7e7a47f",
+      "1800": "50a30207:7f8dae7b",
+      "3000": "ab1c2eb9:8db58f91"
     },
     "set:Atari - 2600/Adventure (USA).zip": {
       "system": "2600",
       "crc": "a6db4b3a",
-      "600": "934c7fe1:81a35255",
-      "1800": "10153b47:d63a9c55",
-      "3000": "01a6c1d7:d63a9c55"
+      "600": "934c7fe1:14475a85",
+      "1800": "10153b47:ef0f2285",
+      "3000": "01a6c1d7:ef0f2285"
     },
     "set:Atari - 2600/Adventures of TRON (USA).zip": {
       "system": "2600",
       "crc": "1b8019d6",
-      "600": "cba562cd:72206a52",
-      "1800": "169da67e:05db4dab",
-      "3000": "eaef7852:b551135e"
+      "600": "cba562cd:2ec6335b",
+      "1800": "169da67e:54c6568d",
+      "3000": "eaef7852:a76c8ecb"
     },
     "set:Atari - 2600/Air Raid (USA).zip": {
       "system": "2600",
       "crc": "b0e53814",
-      "600": "4c2e5edf:f5b520d8",
-      "1800": "df59d688:32570176",
-      "3000": "98fba116:f9089057"
+      "600": "4c2e5edf:e2185a07",
+      "1800": "df59d688:ad6b59f7",
+      "3000": "98fba116:8d86a0e1"
     },
     "set:Atari - 2600/Air Raiders (USA).zip": {
       "system": "2600",
       "crc": "bb16539d",
-      "600": "42e38765:e46ac16b",
-      "1800": "599eb594:c006d077",
-      "3000": "bc9c3e56:c006d077"
+      "600": "42e38765:bf0038ed",
+      "1800": "599eb594:6f05f435",
+      "3000": "bc9c3e56:6f05f435"
     },
     "set:Atari - 2600/Air-Sea Battle ~ Target Fun (Japan, USA) (En).zip": {
       "system": "2600",
       "crc": "1fc6c0f1",
-      "600": "eddd567c:a7339fc0",
-      "1800": "b18be60b:73962190",
-      "3000": "b2e84323:2666be78"
+      "600": "eddd567c:549e7f9b",
+      "1800": "b18be60b:70a6e9db",
+      "3000": "b2e84323:feca762b"
     },
     "set:Atari - 2600/Airlock (USA).zip": {
       "system": "2600",
       "crc": "25c90ce7",
-      "600": "3aa7c9db:d221620b",
-      "1800": "ae2ce0fa:381c657e",
-      "3000": "edfd45c8:3aed4cb2"
+      "600": "3aa7c9db:6fa8c6e9",
+      "1800": "ae2ce0fa:98998733",
+      "3000": "edfd45c8:07ca748b"
     },
     "set:Atari - 2600/Alien (USA).zip": {
       "system": "2600",
       "crc": "6d61059f",
-      "600": "41b0b259:55d91e96",
-      "1800": "80c064a3:057c8a3b",
-      "3000": "f5bfc439:6b564843"
+      "600": "41b0b259:88d542b3",
+      "1800": "80c064a3:97f6cfb1",
+      "3000": "f5bfc439:b01972f1"
     },
     "set:Atari - 2600/Alien's Return (Europe).zip": {
       "system": "2600",
       "crc": "c161f53b",
-      "600": "176e5087:82a6fb40",
-      "1800": "48192108:ed0ad822",
-      "3000": "f56ebde1:ee6a644c"
+      "600": "176e5087:8f0d651b",
+      "1800": "48192108:26eff77f",
+      "3000": "f56ebde1:3200ced3"
     },
     "set:Atari - 2600/Alpha Beam with Ernie (Japan, USA) (En).zip": {
       "system": "2600",
       "crc": "27c6b897",
-      "600": "19e35ecf:409c3d6e",
-      "1800": "c0f303b7:dedb9436",
-      "3000": "543dcbfa:9c405449"
+      "600": "19e35ecf:b5568163",
+      "1800": "c0f303b7:5de919b3",
+      "3000": "543dcbfa:76f4c92d"
     },
     "set:Atari - 2600/Amidar (USA).zip": {
       "system": "2600",
       "crc": "8eb5bd72",
-      "600": "e46ddd0a:4ffae54e",
-      "1800": "4783868d:bc728d6e",
-      "3000": "8395feaa:ead9019d"
+      "600": "e46ddd0a:649b1043",
+      "1800": "4783868d:2ed08de3",
+      "3000": "8395feaa:6cf36805"
     },
     "set:Atari - 2600/Armor Ambush (USA).zip": {
       "system": "2600",
       "crc": "fc35704b",
-      "600": "b0436e72:cbdfb973",
-      "1800": "96e9b499:eeba6a39",
-      "3000": "f2b67fb0:c722f767"
+      "600": "b0436e72:64bd46dd",
+      "1800": "96e9b499:f7c65f91",
+      "3000": "f2b67fb0:bf503ac1"
     },
     "set:Atari - 2600/Artillery Duel (USA).zip": {
       "system": "2600",
       "crc": "1d0f7e8d",
-      "600": "56650195:ee55401d",
-      "1800": "4d343644:b816f189",
-      "3000": "0cc7594d:8e2d7541"
+      "600": "56650195:a113eb95",
+      "1800": "4d343644:949f0c55",
+      "3000": "0cc7594d:a60e7b95"
     },
     "set:Atari - 2600/Assault (USA).zip": {
       "system": "2600",
       "crc": "ab3a2b77",
-      "600": "49425be7:499e6d68",
-      "1800": "8fb43a8d:70fc5e64",
-      "3000": "5fb3b793:3751d890"
+      "600": "49425be7:f2547393",
+      "1800": "8fb43a8d:b17f310b",
+      "3000": "5fb3b793:d6225dcb"
     },
     "set:Atari - 2600/Asteroids (Japan, USA) (En).zip": {
       "system": "2600",
       "crc": "c7d64c94",
-      "600": "439fdeb4:52264725",
-      "1800": "7ca05e8d:fc623989",
-      "3000": "681c2c79:f3b8bab5"
+      "600": "439fdeb4:1cc8fb01",
+      "1800": "7ca05e8d:6c10ef15",
+      "3000": "681c2c79:4626b101"
     },
     "set:Atari - 2600/Astroblast (USA) (v1.1).zip": {
       "system": "2600",
       "crc": "1de25331",
-      "600": "6981aaa7:8430d893",
-      "1800": "e2b52b97:8430d893",
-      "3000": "5ddd1947:8430d893"
+      "600": "6981aaa7:a998dc65",
+      "1800": "e2b52b97:a998dc65",
+      "3000": "5ddd1947:a998dc65"
     },
     "set:Atari - 2600/Atlantis (USA).zip": {
       "system": "2600",
       "crc": "92560498",
-      "600": "37ca0ce0:07812668",
-      "1800": "7c2a618d:3beb770e",
-      "3000": "3ee9508b:990b41bf"
+      "600": "37ca0ce0:dcc3ccd3",
+      "1800": "7c2a618d:c24834c7",
+      "3000": "3ee9508b:f487d87d"
     },
     "set:Atari - 2600/Atlantis II (USA).zip": {
       "system": "2600",
       "crc": "ba5566aa",
-      "600": "9a4aa1ee:07812668",
-      "1800": "98a51307:c108acd5",
-      "3000": "2785a3ae:ec853abe"
+      "600": "9a4aa1ee:dcc3ccd3",
+      "1800": "98a51307:c66a40d9",
+      "3000": "2785a3ae:560a5af7"
     },
     "set:Atari - 2600/BMX Air Master (USA).zip": {
       "system": "2600",
       "crc": "b4017ee3",
-      "600": "64ec6cc6:f1731a91",
-      "1800": "1f6038d8:6c57035d",
-      "3000": "535b331c:6c57035d"
+      "600": "64ec6cc6:7707fb41",
+      "1800": "1f6038d8:2ac82111",
+      "3000": "535b331c:2ac82111"
     },
     "set:Atari - 2600/Bachelor Party (USA).zip": {
       "system": "2600",
       "crc": "d9cd6c95",
-      "600": "544197c0:8a85eed8",
-      "1800": "44824564:e38d1d11",
-      "3000": "c3c3d17b:bc0b3061"
+      "600": "544197c0:79898b4b",
+      "1800": "44824564:dec2474d",
+      "3000": "c3c3d17b:40771a6d"
     },
     "set:Atari - 2600/Bachelorette Party (USA).zip": {
       "system": "2600",
       "crc": "e8189eeb",
-      "600": "d7013248:0dec78db",
-      "1800": "43c6c8fb:f8b36683",
-      "3000": "2f62e784:2a701613"
+      "600": "d7013248:58d01c75",
+      "1800": "43c6c8fb:a0590aa5",
+      "3000": "2f62e784:cbe806c5"
     },
     "set:Atari - 2600/Backgammon (USA).zip": {
       "system": "2600",
       "crc": "e2a7ffa6",
-      "600": "7ef00635:fd84ddc3",
-      "1800": "0b85faf4:d9c6ed59",
-      "3000": "6effffb4:d9c6ed59"
+      "600": "7ef00635:4933d3ed",
+      "1800": "0b85faf4:ea7d59c9",
+      "3000": "6effffb4:ea7d59c9"
     },
     "set:Atari - 2600/Bank Heist (USA).zip": {
       "system": "2600",
       "crc": "7aa79d1e",
-      "600": "f31c7642:c075c411",
-      "1800": "960b4964:7cda0cad",
-      "3000": "f16e7a89:a940b801"
+      "600": "f31c7642:f6f69ded",
+      "1800": "960b4964:b0d43189",
+      "3000": "f16e7a89:202e1d41"
     },
     "set:Atari - 2600/Barnstorming (USA).zip": {
       "system": "2600",
       "crc": "4a005181",
-      "600": "3e2f8f34:709ffd3c",
-      "1800": "7898aa5e:b4d215fe",
-      "3000": "4322da08:a17685dd"
+      "600": "3e2f8f34:8eb392d7",
+      "1800": "7898aa5e:97e243ff",
+      "3000": "4322da08:ffc85ef1"
     },
     "set:Atari - 2600/Base Attack (Europe).zip": {
       "system": "2600",
       "crc": "81f1e5dd",
-      "600": "dcda8f24:43b2fed4",
-      "1800": "22d1f3e0:902d0da8",
-      "3000": "00948b73:cf66e914"
+      "600": "dcda8f24:a6f0faef",
+      "1800": "22d1f3e0:7ad80f97",
+      "3000": "00948b73:bc665813"
     },
     "set:Atari - 2600/Baseball (USA) (Activision Anthology - Remix Edition).zip": {
       "system": "2600",
       "crc": "ef851fa2",
-      "600": "8a04c0a4:8a0366ed",
-      "1800": "0674bb54:2a769921",
-      "3000": "c789b20c:2a769921"
+      "600": "8a04c0a4:afd79195",
+      "1800": "0674bb54:6122fcdd",
+      "3000": "c789b20c:6122fcdd"
     },
     "set:Atari - 2600/Basic Math (USA).zip": {
       "system": "2600",
       "crc": "d48ebac0",
-      "600": "152afbdf:3a993565",
-      "1800": "ba8badca:3a993565",
-      "3000": "9652b4b1:3a993565"
+      "600": "152afbdf:9e309d85",
+      "1800": "ba8badca:9e309d85",
+      "3000": "9652b4b1:9e309d85"
     },
     "set:Atari - 2600/Basketball (USA).zip": {
       "system": "2600",
       "crc": "b31d49f0",
-      "600": "799baf01:b59659e0",
-      "1800": "9b3321d0:2d4dc7d1",
-      "3000": "21c8130d:b3a0c03f"
+      "600": "799baf01:22904f33",
+      "1800": "9b3321d0:0a3aa095",
+      "3000": "21c8130d:ee85e965"
     },
     "set:Atari - 2600/Battlezone (Japan, USA) (En).zip": {
       "system": "2600",
       "crc": "9155dd1d",
-      "600": "2f9c41b1:af0a6410",
-      "1800": "4f4b689f:10e37c45",
-      "3000": "826aa0a4:c77d3363"
+      "600": "2f9c41b1:6b3c1773",
+      "1800": "4f4b689f:6447ff71",
+      "3000": "826aa0a4:bb465ed5"
     },
     "set:Atari - 2600/Beamrider (USA).zip": {
       "system": "2600",
       "crc": "1618565b",
-      "600": "bae3b75f:8fb37085",
-      "1800": "2de27d60:0282eed1",
-      "3000": "44f9cff0:fea8514f"
+      "600": "bae3b75f:78e9401d",
+      "1800": "2de27d60:c0930fd1",
+      "3000": "44f9cff0:5df39129"
     },
     "set:Atari - 2600/Beany Bopper (USA).zip": {
       "system": "2600",
       "crc": "b722bc8f",
-      "600": "6aa957a0:513e86e4",
-      "1800": "18812a05:06ae2e44",
-      "3000": "8497a64c:6d601574"
+      "600": "6aa957a0:2262b823",
+      "1800": "18812a05:3afaf243",
+      "3000": "8497a64c:dff2f69f"
     },
     "set:Atari - 2600/Beat'Em & Eat'Em (USA).zip": {
       "system": "2600",
       "crc": "c90d4f84",
-      "600": "f4306c52:dcdee87a",
-      "1800": "d139b2a1:2b45292e",
-      "3000": "c941747c:03e0b9f2"
+      "600": "f4306c52:1dc20dd3",
+      "1800": "d139b2a1:06d1d6db",
+      "3000": "c941747c:88521d33"
     },
     "set:Atari - 2600/Berenstain Bears (USA).zip": {
       "system": "2600",
       "crc": "29d28baf",
-      "600": "5c05d39a:d7ccb312",
-      "1800": "f86cf281:d7ccb312",
-      "3000": "00133364:d7ccb312"
+      "600": "5c05d39a:c79cb897",
+      "1800": "f86cf281:c79cb897",
+      "3000": "00133364:c79cb897"
     },
     "set:Atari - 2600/Bermuda Triangle (USA).zip": {
       "system": "2600",
       "crc": "0fcb5b94",
-      "600": "cbead497:d647508f",
-      "1800": "c0f7d996:ecf438aa",
-      "3000": "685d4d8e:6388f8ff"
+      "600": "cbead497:25994815",
+      "1800": "c0f7d996:51236ffb",
+      "3000": "685d4d8e:851f3889"
     },
     "set:Atari - 2600/Berzerk (Japan, USA) (En).zip": {
       "system": "2600",
       "crc": "2e8b4b5f",
-      "600": "d7e6a5cd:dc7c582b",
-      "1800": "b775b258:d3085a8c",
-      "3000": "1eae37ee:4f48b319"
+      "600": "d7e6a5cd:edba5369",
+      "1800": "b775b258:a7eae993",
+      "3000": "1eae37ee:c6672709"
     },
     "set:Atari - 2600/Big Bird's Egg Catch (Japan, USA) (En).zip": {
       "system": "2600",
       "crc": "96dc9a9c",
-      "600": "719e6a73:9bf53c2a",
-      "1800": "f835b03e:996bb08e",
-      "3000": "cbe91ab2:bc5ae2c2"
+      "600": "719e6a73:d109d8db",
+      "1800": "f835b03e:adee38b3",
+      "3000": "cbe91ab2:f8772a87"
     },
     "set:Atari - 2600/Birthday Mania (USA) (Robert A. Tokar).zip": {
       "system": "2600",
       "crc": "a9400431",
-      "600": "6ed1725c:2f86ec2b",
-      "1800": "928160ea:b64ec18b",
-      "3000": "0e019941:07de62e8"
+      "600": "6ed1725c:7b752de5",
+      "1800": "928160ea:891bdb91",
+      "3000": "0e019941:5645ce67"
     },
     "set:Atari - 2600/Black Jack (USA).zip": {
       "system": "2600",
       "crc": "4b0ee010",
-      "600": "bc293ebd:8ea22ed9",
-      "1800": "b0be77df:b3851cad",
-      "3000": "59a483f3:b3851cad"
+      "600": "bc293ebd:0feb6f3d",
+      "1800": "b0be77df:f1fab035",
+      "3000": "59a483f3:f1fab035"
     },
     "set:Atari - 2600/Blueprint (USA).zip": {
       "system": "2600",
       "crc": "da7b9dfa",
-      "600": "82ac1f0c:86f89ad9",
-      "1800": "d22c0181:ae118441",
-      "3000": "d4f3b902:86bc2501"
+      "600": "82ac1f0c:1266e519",
+      "1800": "d22c0181:1dbd85b1",
+      "3000": "d4f3b902:6f564af1"
     },
     "set:Atari - 2600/Bobby Is Going Home (USA).zip": {
       "system": "2600",
       "crc": "99a2a654",
-      "600": "20332002:b4245c82",
-      "1800": "ac9ba24b:08395d7c",
-      "3000": "c0aad85b:08395d7c"
+      "600": "20332002:424fc837",
+      "1800": "ac9ba24b:5b6d4d9b",
+      "3000": "c0aad85b:5b6d4d9b"
     },
     "set:Atari - 2600/Boing! (USA).zip": {
       "system": "2600",
       "crc": "ad380487",
-      "600": "25a67692:d493d2bb",
-      "1800": "bdb39f5d:6eca0b76",
-      "3000": "ed7bf8d9:dec3db94"
+      "600": "25a67692:150f1bd5",
+      "1800": "bdb39f5d:c909ced3",
+      "3000": "ed7bf8d9:775ab127"
     },
     "set:Atari - 2600/Bowling (USA).zip": {
       "system": "2600",
       "crc": "fea0d6d5",
-      "600": "e57fe8ff:6921ef71",
-      "1800": "b5b48d00:7fb571a5",
-      "3000": "e69b5212:919c2bdd"
+      "600": "e57fe8ff:87f45b91",
+      "1800": "b5b48d00:e658c901",
+      "3000": "e69b5212:223eddb1"
     },
     "set:Atari - 2600/Boxing (USA).zip": {
       "system": "2600",
       "crc": "9ece0021",
-      "600": "51413809:b424ab97",
-      "1800": "4e1f868c:b56516c5",
-      "3000": "f9a48216:10f9538e"
+      "600": "51413809:f63568ed",
+      "1800": "4e1f868c:5135b53d",
+      "3000": "f9a48216:c1ea38bf"
     },
     "set:Atari - 2600/Brain Games (USA).zip": {
       "system": "2600",
       "crc": "150709c2",
-      "600": "ed283bf0:d30aa31d",
-      "1800": "2728e15f:b2a810fd",
-      "3000": "0e6d04f3:b2a810fd"
+      "600": "ed283bf0:3b0ec84d",
+      "1800": "2728e15f:077d44ad",
+      "3000": "0e6d04f3:077d44ad"
     },
     "set:Atari - 2600/Breakout ~ Breakaway IV (Japan, USA) (En).zip": {
       "system": "2600",
       "crc": "3037638c",
-      "600": "9e7aacd4:99679b7d",
-      "1800": "8d893225:c0a41fbd",
-      "3000": "4cf2e4c9:391c85a5"
+      "600": "9e7aacd4:722f5ff5",
+      "1800": "8d893225:8571db95",
+      "3000": "4cf2e4c9:85216185"
     },
     "set:Atari - 2600/Bridge (USA) (v1.1).zip": {
       "system": "2600",
       "crc": "8db95d1e",
-      "600": "aeecd2f9:848d8fa9",
-      "1800": "dd007506:36e9043d",
-      "3000": "a44b1cd1:36e9043d"
+      "600": "aeecd2f9:3d7ad83d",
+      "1800": "dd007506:918124e5",
+      "3000": "a44b1cd1:918124e5"
     },
     "set:Atari - 2600/Buck Rogers - Planet of Zoom (USA).zip": {
       "system": "2600",
       "crc": "2030f686",
-      "600": "cad7ee37:ccbdbbfa",
-      "1800": "9e1bd998:5360dbc9",
-      "3000": "64cde6e5:40454254"
+      "600": "cad7ee37:12d98d83",
+      "1800": "9e1bd998:042603b9",
+      "3000": "64cde6e5:3bdd3f77"
     },
     "set:Atari - 2600/Bugs (USA).zip": {
       "system": "2600",
       "crc": "1202427c",
-      "600": "4954b5a0:a66cfda1",
-      "1800": "1ff3baa6:fc0b3d01",
-      "3000": "49507264:f87aa90f"
+      "600": "4954b5a0:52b350e5",
+      "1800": "1ff3baa6:5ce9f2ed",
+      "3000": "49507264:65638c01"
     },
     "set:Atari - 2600/Bump 'n' Jump (USA).zip": {
       "system": "2600",
       "crc": "0209c0e5",
-      "600": "101d13d1:02204eb4",
-      "1800": "d6312601:52b2874e",
-      "3000": "3e8e62f4:a4e97821"
+      "600": "101d13d1:0bef131f",
+      "1800": "d6312601:ce36b213",
+      "3000": "3e8e62f4:e4ccffa1"
     },
     "set:Atari - 2600/Bumper Bash (USA).zip": {
       "system": "2600",
       "crc": "b1a6a23e",
-      "600": "c84f3a86:a12dcb2c",
-      "1800": "85c7d4c3:8e2de8b1",
-      "3000": "468a6d83:ed635055"
+      "600": "c84f3a86:43dba23f",
+      "1800": "85c7d4c3:9d6a3611",
+      "3000": "468a6d83:76c589c9"
     },
     "set:Atari - 2600/BurgerTime (USA).zip": {
       "system": "2600",
       "crc": "c183fbbc",
-      "600": "7cc33ae5:1a56f3b6",
-      "1800": "0da2651e:1e71a9dc",
-      "3000": "43444447:8f40a175"
+      "600": "7cc33ae5:846d3bcf",
+      "1800": "0da2651e:cb496c3b",
+      "3000": "43444447:2c786099"
     },
     "set:Atari - 2600/Burning Desire (USA).zip": {
       "system": "2600",
       "crc": "92f91d36",
-      "600": "8a1d2499:d5f997b2",
-      "1800": "d031e52d:a2e7f7b0",
-      "3000": "e30f4e6e:7964e3e3"
+      "600": "8a1d2499:fd255d63",
+      "1800": "d031e52d:ce7c17e3",
+      "3000": "e30f4e6e:ab17fa15"
     },
     "set:Atari - 2600/Cakewalk (USA).zip": {
       "system": "2600",
       "crc": "73494211",
-      "600": "13d3662a:37c5f207",
-      "1800": "98a5dee2:bcb03d9f",
-      "3000": "4641450e:e6c81d3d"
+      "600": "13d3662a:91dbd621",
+      "1800": "98a5dee2:97cf2fa1",
+      "3000": "4641450e:e544e4f9"
     },
     "set:Atari - 2600/California Games (USA).zip": {
       "system": "2600",
       "crc": "e9a3fdc3",
-      "600": "07358ceb:78079a0d",
-      "1800": "51a9377a:78079a0d",
-      "3000": "bf18d64b:78079a0d"
+      "600": "07358ceb:833670f5",
+      "1800": "51a9377a:833670f5",
+      "3000": "bf18d64b:833670f5"
     },
     "set:Atari - 2600/Canyon Bomber (USA).zip": {
       "system": "2600",
       "crc": "e914b8ca",
-      "600": "358535ad:8bb0e6cd",
-      "1800": "bc679ad9:4588a9dd",
-      "3000": "65ce7ff9:8a85ede1"
+      "600": "358535ad:2cb15c29",
+      "1800": "bc679ad9:5295156d",
+      "3000": "65ce7ff9:f36847f1"
     },
     "set:Atari - 2600/Carnival (USA).zip": {
       "system": "2600",
       "crc": "7ac3c700",
-      "600": "d2dc1bae:02155c1c",
-      "1800": "a9a1f1d5:b1ef53d1",
-      "3000": "9aac32b1:e6ff3863"
+      "600": "d2dc1bae:b1ee99eb",
+      "1800": "a9a1f1d5:063e533d",
+      "3000": "9aac32b1:ab882ba1"
     },
     "set:Atari - 2600/Casino ~ Poker Plus (USA).zip": {
       "system": "2600",
       "crc": "420b8248",
-      "600": "76d3d105:38900981",
-      "1800": "86b2badd:bc52d60f",
-      "3000": "7ce455ff:e5e1bc45"
+      "600": "76d3d105:f053fa5d",
+      "1800": "86b2badd:41ad9edd",
+      "3000": "7ce455ff:596a5dbd"
     },
     "set:Atari - 2600/Cat Trax (USA).zip": {
       "system": "2600",
       "crc": "c847e5ec",
-      "600": "a5733d36:d27ab82f",
-      "1800": "c87c75f6:08d8e79a",
-      "3000": "74b5b110:778c393d"
+      "600": "a5733d36:9b00fe15",
+      "1800": "c87c75f6:86ede4e3",
+      "3000": "74b5b110:09f92711"
     },
     "set:Atari - 2600/Cathouse Blues (USA).zip": {
       "system": "2600",
       "crc": "3c4e3f41",
-      "600": "baf5fcf6:8111ac4a",
-      "1800": "448e1622:3f8b4cc4",
-      "3000": "da3a43b1:6ed1a216"
+      "600": "baf5fcf6:3e698483",
+      "1800": "448e1622:7deeab23",
+      "3000": "da3a43b1:e011e65b"
     },
     "set:Atari - 2600/Centipede (Japan, USA) (En).zip": {
       "system": "2600",
       "crc": "77396102",
-      "600": "b53e53bb:ba7c15eb",
-      "1800": "abd7ec8c:b2ecfba8",
-      "3000": "d3dc1d5a:86fa3abe"
+      "600": "b53e53bb:0597d66d",
+      "1800": "abd7ec8c:58f337d3",
+      "3000": "d3dc1d5a:ba133dcb"
     },
     "set:Atari - 2600/Challenge (Canada).zip": {
       "system": "2600",
       "crc": "1f19aa5d",
-      "600": "b91a5b03:d4babce6",
-      "1800": "86c47504:3f527b09",
-      "3000": "ec6801e7:f410bac3"
+      "600": "b91a5b03:c225ab2b",
+      "1800": "86c47504:dd3ecf45",
+      "3000": "ec6801e7:d6c607d9"
     },
     "set:Atari - 2600/Challenge of.... NEXAR, The (USA).zip": {
       "system": "2600",
       "crc": "74cc37d4",
-      "600": "a7dc5ff2:b3953095",
-      "1800": "1d897e85:22959ac3",
-      "3000": "f5ead697:f68bef88"
+      "600": "a7dc5ff2:b2d3919d",
+      "1800": "1d897e85:3a624241",
+      "3000": "f5ead697:302bd357"
     },
     "set:Atari - 2600/Championship Soccer ~ Soccer (USA).zip": {
       "system": "2600",
       "crc": "3f59bb60",
-      "600": "820460e0:437ed8e5",
-      "1800": "0095cd35:13e8a74d",
-      "3000": "1e15ebbd:59e58005"
+      "600": "820460e0:f83bfbb5",
+      "1800": "0095cd35:41232235",
+      "3000": "1e15ebbd:53eebba5"
     },
     "set:Atari - 2600/Chase the Chuck Wagon (USA).zip": {
       "system": "2600",
       "crc": "63e4fc7f",
-      "600": "b66b6014:884531cb",
-      "1800": "2c91ed96:76d3d59c",
-      "3000": "c5dea6cc:4578973f"
+      "600": "b66b6014:eab0418d",
+      "1800": "2c91ed96:f930ad2f",
+      "3000": "c5dea6cc:d5650cd5"
     },
     "set:Atari - 2600/Checkers (USA).zip": {
       "system": "2600",
       "crc": "e74f1b59",
-      "600": "a640cc2d:06360068",
-      "1800": "83abd082:06360068",
-      "3000": "86283dde:06360068"
+      "600": "a640cc2d:8cc005c7",
+      "1800": "83abd082:8cc005c7",
+      "3000": "86283dde:8cc005c7"
     },
     "set:Atari - 2600/China Syndrome (USA).zip": {
       "system": "2600",
       "crc": "a714e79c",
-      "600": "07791cfa:34d529e7",
-      "1800": "d7c715c0:200986a3",
-      "3000": "77ea46ce:26fb19a5"
+      "600": "07791cfa:1c67fdd1",
+      "1800": "d7c715c0:93efc6b1",
+      "3000": "77ea46ce:e224e2ad"
     },
     "set:Atari - 2600/Chopper Command (USA).zip": {
       "system": "2600",
       "crc": "1dfa64df",
-      "600": "f7ddc4b9:eb98529f",
-      "1800": "57e0a146:7db244c6",
-      "3000": "0ba9524b:f61ef52d"
+      "600": "f7ddc4b9:99f6fcf9",
+      "1800": "57e0a146:59af8163",
+      "3000": "0ba9524b:1b50842d"
     },
     "set:Atari - 2600/Chuck Norris Superkicks (USA).zip": {
       "system": "2600",
       "crc": "96210c6c",
-      "600": "b613c9a8:c99e38b0",
-      "1800": "24ed0cd0:7dce72e1",
-      "3000": "f46f0000:7dce72e1"
+      "600": "b613c9a8:6d35db6b",
+      "1800": "24ed0cd0:43d600ad",
+      "3000": "f46f0000:43d600ad"
     },
     "set:Atari - 2600/Circus Atari (Japan, USA) (En).zip": {
       "system": "2600",
       "crc": "d2a330a3",
-      "600": "d69a422d:7b9fc4ac",
-      "1800": "e8085068:1e5e859b",
-      "3000": "28df1c3e:b8f94f11"
+      "600": "d69a422d:07c2371f",
+      "1800": "e8085068:3322ba31",
+      "3000": "28df1c3e:c0ffe02d"
     },
     "set:Atari - 2600/Coco Nuts (USA).zip": {
       "system": "2600",
       "crc": "b3e44e5c",
-      "600": "3be7dcbc:88a14c99",
-      "1800": "b8d4cfc1:969403e3",
-      "3000": "c11be0a1:2b7d5311"
+      "600": "3be7dcbc:0e4e008d",
+      "1800": "b8d4cfc1:503fef45",
+      "3000": "c11be0a1:1b4ec5dd"
     },
     "set:Atari - 2600/Codebreaker (USA).zip": {
       "system": "2600",
       "crc": "947edb18",
-      "600": "83b326e2:4eb1467d",
-      "1800": "2382e63b:4eb1467d",
-      "3000": "fbbfded1:4b52f085"
+      "600": "83b326e2:6e2de9b5",
+      "1800": "2382e63b:6e2de9b5",
+      "3000": "fbbfded1:c8666a45"
     },
     "set:Atari - 2600/Combat ~ Tank-Plus (USA).zip": {
       "system": "2600",
       "crc": "9c326a97",
-      "600": "4f34fbb0:0b7ce835",
-      "1800": "8674670b:fad840a5",
-      "3000": "fe88ab09:fad840a5"
+      "600": "4f34fbb0:e18232e5",
+      "1800": "8674670b:fd96cbd9",
+      "3000": "fe88ab09:fd96cbd9"
     },
     "set:Atari - 2600/Commando (USA).zip": {
       "system": "2600",
       "crc": "8d3025dc",
-      "600": "710bdcd2:34560fe1",
-      "1800": "e4fdb576:91bec676",
-      "3000": "d359b796:58b077d6"
+      "600": "710bdcd2:911842a1",
+      "1800": "e4fdb576:df135b17",
+      "3000": "d359b796:30e4d827"
     },
     "set:Atari - 2600/Commando Raid (USA).zip": {
       "system": "2600",
       "crc": "e46583e6",
-      "600": "92505e1e:4eb4ef66",
-      "1800": "92362970:fb0cafe8",
-      "3000": "d91999b6:fb0cafe8"
+      "600": "92505e1e:612ded17",
+      "1800": "92362970:04d14dff",
+      "3000": "d91999b6:04d14dff"
     },
     "set:Atari - 2600/Communist Mutants from Space (USA).zip": {
       "system": "2600",
       "crc": "d64ec816",
-      "600": "9d4b61bd:d05915c5",
-      "1800": "9d4b61bd:d05915c5",
-      "3000": "9d4b61bd:d05915c5"
+      "600": "9d4b61bd:98d58dc5",
+      "1800": "9d4b61bd:98d58dc5",
+      "3000": "9d4b61bd:98d58dc5"
     },
     "set:Atari - 2600/Condor Attack (USA).zip": {
       "system": "2600",
       "crc": "b6c582eb",
-      "600": "14088836:83d25c7b",
-      "1800": "407edc19:80b1d620",
-      "3000": "f7868911:1f03c66b"
+      "600": "14088836:3729a791",
+      "1800": "407edc19:094f3967",
+      "3000": "f7868911:91d78711"
     },
     "set:Atari - 2600/Congo Bongo (USA).zip": {
       "system": "2600",
       "crc": "3f6e7e0c",
-      "600": "e358357e:29277f34",
-      "1800": "554a0453:d85fc429",
-      "3000": "c762b504:09b331c7"
+      "600": "e358357e:14a3f613",
+      "1800": "554a0453:4a8c8eb5",
+      "3000": "c762b504:a713e9ed"
     },
     "set:Atari - 2600/Cookie Monster Munch (USA).zip": {
       "system": "2600",
       "crc": "97ba488f",
-      "600": "484a59a5:dbd7a8cf",
-      "1800": "4958ea12:e0882bdf",
-      "3000": "fdcfa642:e0882bdf"
+      "600": "484a59a5:d64bca91",
+      "1800": "4958ea12:d459b061",
+      "3000": "fdcfa642:d459b061"
     },
     "set:Atari - 2600/Cosmic Ark (USA).zip": {
       "system": "2600",
       "crc": "cb374f0e",
-      "600": "f4cf04e7:072c1ebd",
-      "1800": "011140ea:ddc3d6d7",
-      "3000": "52aae5b1:a52f30e2"
+      "600": "f4cf04e7:3c98eccd",
+      "1800": "011140ea:f1da28ad",
+      "3000": "52aae5b1:5849cc93"
     },
     "set:Atari - 2600/Cosmic Commuter (USA).zip": {
       "system": "2600",
       "crc": "4939ba40",
-      "600": "0830df20:5232d1de",
-      "1800": "5c47a2cd:b3096dde",
-      "3000": "cb486cf6:30c201de"
+      "600": "0830df20:0ca705bb",
+      "1800": "5c47a2cd:e588f5bb",
+      "3000": "cb486cf6:6d246dbb"
     },
     "set:Atari - 2600/Cosmic Creeps (USA).zip": {
       "system": "2600",
       "crc": "47aaa2dd",
-      "600": "c2e789ce:d4ad29ef",
-      "1800": "eb9ccccf:26fa8253",
-      "3000": "e80b12a2:2d75de20"
+      "600": "c2e789ce:b48a5055",
+      "1800": "eb9ccccf:c691a56d",
+      "3000": "e80b12a2:0ecf79ff"
     },
     "set:Atari - 2600/Cosmic Swarm (USA).zip": {
       "system": "2600",
       "crc": "27f1ae48",
-      "600": "09899d2a:3b06a7fd",
-      "1800": "96773a94:97e12605",
-      "3000": "90864648:0449f2f5"
+      "600": "09899d2a:74001aed",
+      "1800": "96773a94:7636ecf5",
+      "3000": "90864648:689e9dad"
     },
     "set:Atari - 2600/Crackpots (USA).zip": {
       "system": "2600",
       "crc": "ecd891b3",
-      "600": "90e9b57c:2db1d3fe",
-      "1800": "4bd5b489:217c7474",
-      "3000": "330636db:181d7aa3"
+      "600": "90e9b57c:82b9f5af",
+      "1800": "4bd5b489:e19457f7",
+      "3000": "330636db:c5b683b1"
     },
     "set:Atari - 2600/Crash Dive (USA).zip": {
       "system": "2600",
       "crc": "59fe4666",
-      "600": "11649ea0:6e178ab5",
-      "1800": "d485c834:d069978a",
-      "3000": "9e97afe6:29a515f6"
+      "600": "11649ea0:c9d447a5",
+      "1800": "d485c834:a0df1433",
+      "3000": "9e97afe6:67cb5b27"
     },
     "set:Atari - 2600/Crazy Climber (USA).zip": {
       "system": "2600",
       "crc": "a3a3c009",
-      "600": "4194b584:8c9e2d11",
-      "1800": "c925bbd9:51d41c88",
-      "3000": "8a918283:094a3dc0"
+      "600": "4194b584:41c36101",
+      "1800": "c925bbd9:45945fb7",
+      "3000": "8a918283:56b11a4b"
     },
     "set:Atari - 2600/Cross Force (USA).zip": {
       "system": "2600",
       "crc": "41b0d615",
-      "600": "35f7ddad:bc6d23f4",
-      "1800": "1df3a284:51cddbee",
-      "3000": "ee0bd82e:de3ffb90"
+      "600": "35f7ddad:a87d9833",
+      "1800": "1df3a284:73751b3f",
+      "3000": "ee0bd82e:8a93355f"
     },
     "set:Atari - 2600/Crossbow (USA).zip": {
       "system": "2600",
       "crc": "1f233140",
-      "600": "1fac21bf:7aedc4a6",
-      "1800": "c3f4e209:90c6d9d6",
-      "3000": "809100cb:90c6d9d6"
+      "600": "1fac21bf:6142e037",
+      "1800": "c3f4e209:fd0e54f7",
+      "3000": "809100cb:fd0e54f7"
     },
     "set:Atari - 2600/Crypts of Chaos (USA).zip": {
       "system": "2600",
       "crc": "c5b29962",
-      "600": "ee41c69c:b7be0b39",
-      "1800": "529e7e2d:d66328a9",
-      "3000": "0dab7507:700c01a7"
+      "600": "ee41c69c:f54f98c9",
+      "1800": "529e7e2d:c08adc8d",
+      "3000": "0dab7507:986292d9"
     },
     "set:Atari - 2600/Crystal Castles (USA).zip": {
       "system": "2600",
       "crc": "9007b5ac",
-      "600": "c8f48ead:0618859b",
-      "1800": "84ff3b56:9e67c774",
-      "3000": "49bb822d:62f715ae"
+      "600": "c8f48ead:7ea7edb1",
+      "1800": "84ff3b56:06dfee3b",
+      "3000": "49bb822d:5d20026b"
     },
     "set:Atari - 2600/Custer's Revenge (USA).zip": {
       "system": "2600",
       "crc": "21283941",
-      "600": "f40a9958:ae5c4051",
-      "1800": "0ad0380c:ad89f198",
-      "3000": "e48845fe:aedeb451"
+      "600": "f40a9958:c7625a31",
+      "1800": "0ad0380c:c363a287",
+      "3000": "e48845fe:4f91c631"
     },
     "set:Atari - 2600/Dancing Plate (USA).zip": {
       "system": "2600",
       "crc": "250c4e3f",
-      "600": "40369ec4:aa91aaf8",
-      "1800": "5a71c6d5:f829c808",
-      "3000": "88405b9b:af1e2c1e"
+      "600": "40369ec4:a6cca353",
+      "1800": "5a71c6d5:47f50a47",
+      "3000": "88405b9b:488cc6cf"
     },
     "set:Atari - 2600/Dark Cavern (USA).zip": {
       "system": "2600",
       "crc": "0481078c",
-      "600": "eed57bf3:bc49af31",
-      "1800": "475486bf:bc49af31",
-      "3000": "4463eace:7dbaa65b"
+      "600": "eed57bf3:37f42905",
+      "1800": "475486bf:37f42905",
+      "3000": "4463eace:3181f599"
     },
     "set:Atari - 2600/Dark Chambers (USA).zip": {
       "system": "2600",
       "crc": "83900281",
-      "600": "e3517712:c43d3dd2",
-      "1800": "de3b325a:8d12920d",
-      "3000": "b3edaaa5:582d3729"
+      "600": "e3517712:ae7f7d77",
+      "1800": "de3b325a:e19b3045",
+      "3000": "b3edaaa5:f4f63941"
     },
     "set:Atari - 2600/Deadly Duck (USA).zip": {
       "system": "2600",
       "crc": "f33a9a2d",
-      "600": "766170d7:bf4f9541",
-      "1800": "28b45577:556c6606",
-      "3000": "d743b38e:22645bc4"
+      "600": "766170d7:fce5ab01",
+      "1800": "28b45577:7929ea2b",
+      "3000": "d743b38e:2cb62a93"
     },
     "set:Atari - 2600/Death Trap (USA).zip": {
       "system": "2600",
       "crc": "fdf79a60",
-      "600": "ead4cb24:fb0146ae",
-      "1800": "e6bb3aaa:e16ca47f",
-      "3000": "81a71748:6c74b9e5"
+      "600": "ead4cb24:5af4a883",
+      "1800": "e6bb3aaa:7ecbba09",
+      "3000": "81a71748:73674549"
     },
     "set:Atari - 2600/Defender (USA).zip": {
       "system": "2600",
       "crc": "0df43d8e",
-      "600": "3b14197e:47e82e7f",
-      "1800": "d73a9dcb:126509b7",
-      "3000": "a8781228:fc78d1a9"
+      "600": "3b14197e:469f3f05",
+      "1800": "d73a9dcb:701ba259",
+      "3000": "a8781228:12094279"
     },
     "set:Atari - 2600/Demolition Herby (USA).zip": {
       "system": "2600",
       "crc": "e9305ae2",
-      "600": "cd605a0f:042d4c22",
-      "1800": "2af5c72f:ad85c86b",
-      "3000": "f484eb6a:8e7adbec"
+      "600": "cd605a0f:4bf6ca1b",
+      "1800": "2af5c72f:81e3e399",
+      "3000": "f484eb6a:188218b3"
     },
     "set:Atari - 2600/Demon Attack (USA) (Rev 1).zip": {
       "system": "2600",
       "crc": "31c9df5e",
-      "600": "fc7a55db:f91efd17",
-      "1800": "bf0e36b9:8273c346",
-      "3000": "2c9fd0e2:e2a406b3"
+      "600": "fc7a55db:24c12cf9",
+      "1800": "bf0e36b9:d09203cb",
+      "3000": "2c9fd0e2:91c52a29"
     },
     "set:Atari - 2600/Demons to Diamonds (USA).zip": {
       "system": "2600",
       "crc": "9b97c3da",
-      "600": "9204d35c:99e07187",
-      "1800": "01bd9746:69fb162d",
-      "3000": "53a2d320:245c881b"
+      "600": "9204d35c:47419ed9",
+      "1800": "01bd9746:6825d585",
+      "3000": "53a2d320:7b12ecb9"
     },
     "set:Atari - 2600/Desert Falcon (USA).zip": {
       "system": "2600",
       "crc": "caa0054e",
-      "600": "2e4b2bce:833994e6",
-      "1800": "bdeba8e6:d69681ad",
-      "3000": "480683d2:84c90575"
+      "600": "2e4b2bce:28e4fee7",
+      "1800": "bdeba8e6:6a81c4ed",
+      "3000": "480683d2:5ae61ecd"
     },
     "set:Atari - 2600/Dice Puzzle (USA).zip": {
       "system": "2600",
       "crc": "8d05d61b",
-      "600": "12010211:400d3145",
-      "1800": "16257612:2b3f50dd",
-      "3000": "abeb0e28:a1f3f6ea"
+      "600": "12010211:df7ff145",
+      "1800": "16257612:62c5d5a5",
+      "3000": "abeb0e28:e131867b"
     },
     "set:Atari - 2600/Dig Dug (USA).zip": {
       "system": "2600",
       "crc": "ee7b80d1",
-      "600": "d62a4206:d4ff21cd",
-      "1800": "4bdf8d15:14dabf5f",
-      "3000": "eac6ed62:56bdb093"
+      "600": "d62a4206:82d935ed",
+      "1800": "4bdf8d15:2ede7949",
+      "3000": "eac6ed62:f23ac9c1"
     },
     "set:Atari - 2600/Dishaster (USA).zip": {
       "system": "2600",
       "crc": "c8150316",
-      "600": "7939a20a:60525615",
-      "1800": "6b420cf1:cf71fcfe",
-      "3000": "0f27a8b5:1e325254"
+      "600": "7939a20a:1a383099",
+      "1800": "6b420cf1:9f02b74f",
+      "3000": "0f27a8b5:b22ddcdf"
     },
     "set:Atari - 2600/Dodge 'Em ~ Dodger Cars (USA).zip": {
       "system": "2600",
       "crc": "0c74479b",
-      "600": "b7bf0cbe:038e0c41",
-      "1800": "3151bafb:9d695464",
-      "3000": "ed7727ad:72284d4d"
+      "600": "b7bf0cbe:63913a5d",
+      "1800": "3151bafb:1812e56b",
+      "3000": "ed7727ad:16b97725"
     },
     "set:Atari - 2600/Dolphin (USA).zip": {
       "system": "2600",
       "crc": "9e38a7b9",
-      "600": "c7c747bb:e2ad3bf7",
-      "1800": "e90b8bbf:aa9d3d9d",
-      "3000": "3cfe3494:e794713b"
+      "600": "c7c747bb:b61d42ad",
+      "1800": "e90b8bbf:c30ee605",
+      "3000": "3cfe3494:8c4d3cb9"
     },
     "set:Atari - 2600/Donkey Kong (USA).zip": {
       "system": "2600",
       "crc": "f331b069",
-      "600": "84f42fc1:34b579d1",
-      "1800": "e324c0b4:26d95307",
-      "3000": "b20836ce:e3eb40ad"
+      "600": "84f42fc1:893de815",
+      "1800": "e324c0b4:9d546221",
+      "3000": "b20836ce:c2991dbd"
     },
     "set:Atari - 2600/Donkey Kong Junior (USA).zip": {
       "system": "2600",
       "crc": "9ef649e5",
-      "600": "ddfd230a:34c61e9b",
-      "1800": "bfb79e73:f597343b",
-      "3000": "e1d96191:f2a0293b"
+      "600": "ddfd230a:85475721",
+      "1800": "bfb79e73:bfb88ae1",
+      "3000": "e1d96191:19a34ce1"
     },
     "set:Atari - 2600/Double Dragon (USA).zip": {
       "system": "2600",
       "crc": "8320bb37",
-      "600": "85e4e22d:662e26ce",
-      "1800": "ac859028:bb907e24",
-      "3000": "cc445e5d:6d168cd9"
+      "600": "85e4e22d:a1100c4f",
+      "1800": "ac859028:04c1a41f",
+      "3000": "cc445e5d:e306b371"
     },
     "set:Atari - 2600/Double Dunk (USA).zip": {
       "system": "2600",
       "crc": "208f6c20",
-      "600": "cdc1f9a7:d8664640",
-      "1800": "8daa2d73:18813c2d",
-      "3000": "bb7dfd84:fdd880f8"
+      "600": "cdc1f9a7:86c970ff",
+      "1800": "8daa2d73:c671c9a5",
+      "3000": "bb7dfd84:caaaf333"
     },
     "set:Atari - 2600/Dragon Defender (Europe).zip": {
       "system": "2600",
       "crc": "0d57e23d",
-      "600": "ddc49c84:5549ea33",
-      "1800": "e23a6d9b:b87d14c7",
-      "3000": "baed356f:0622371f"
+      "600": "ddc49c84:b531c8cd",
+      "1800": "e23a6d9b:26693209",
+      "3000": "baed356f:52ddc059"
     },
     "set:Atari - 2600/Dragonfire (USA).zip": {
       "system": "2600",
       "crc": "ba5dc02c",
-      "600": "6e14a4a6:3f11c657",
-      "1800": "e1d8b13d:45013af3",
-      "3000": "9709bfef:681bee73"
+      "600": "6e14a4a6:19f4fe69",
+      "1800": "e1d8b13d:f55bd6b5",
+      "3000": "9709bfef:3a3e14f5"
     },
     "set:Atari - 2600/Dragonstomper (USA).zip": {
       "system": "2600",
       "crc": "291f7f92",
-      "600": "7ab7371c:d05915c5",
-      "1800": "7ab7371c:d05915c5",
-      "3000": "7ab7371c:d05915c5"
+      "600": "7ab7371c:98d58dc5",
+      "1800": "7ab7371c:98d58dc5",
+      "3000": "7ab7371c:98d58dc5"
     },
     "set:Atari - 2600/Dragster (USA).zip": {
       "system": "2600",
       "crc": "4042d3ab",
-      "600": "d9c967c7:491e4273",
-      "1800": "6ea0ff02:21756df3",
-      "3000": "be5ccb32:21756df3"
+      "600": "d9c967c7:990dfce5",
+      "1800": "6ea0ff02:516a2a65",
+      "3000": "be5ccb32:516a2a65"
     },
     "set:Atari - 2600/E.T. - The Extra-Terrestrial (USA).zip": {
       "system": "2600",
       "crc": "6d0a475f",
-      "600": "791272fa:fc7790cb",
-      "1800": "7245b2ef:da43e274",
-      "3000": "2cdb07ff:da43e274"
+      "600": "791272fa:7ac52f81",
+      "1800": "7245b2ef:1a6d77db",
+      "3000": "2cdb07ff:1a6d77db"
     },
     "set:Atari - 2600/Earth Dies Screaming, The (USA).zip": {
       "system": "2600",
       "crc": "8a6c65f0",
-      "600": "70cbe941:352ae776",
-      "1800": "abac3288:07c5407a",
-      "3000": "ffcbfaad:3ade0b58"
+      "600": "70cbe941:0ffed197",
+      "1800": "abac3288:82841133",
+      "3000": "ffcbfaad:dbbef517"
     },
     "set:Atari - 2600/Eggomania (USA).zip": {
       "system": "2600",
       "crc": "c78ec927",
-      "600": "039c4bcb:e6dd0fba",
-      "1800": "c28a1a38:b3b1db32",
-      "3000": "29c8d6b7:62b9cbac"
+      "600": "039c4bcb:6f182d03",
+      "1800": "c28a1a38:a7437e67",
+      "3000": "29c8d6b7:1fec4df3"
     },
     "set:Atari - 2600/Eli's Ladder (USA).zip": {
       "system": "2600",
       "crc": "2c5e6932",
-      "600": "90896742:483b86f7",
-      "1800": "6c451e3e:483b86f7",
-      "3000": "1bff8dca:483b86f7"
+      "600": "90896742:15428019",
+      "1800": "6c451e3e:15428019",
+      "3000": "1bff8dca:15428019"
     },
     "set:Atari - 2600/Encounter at L-5 (USA).zip": {
       "system": "2600",
       "crc": "e78fe552",
-      "600": "3f087591:d05fcd7a",
-      "1800": "524bc9ae:d55c4617",
-      "3000": "4a276228:434d96ff"
+      "600": "3f087591:f9293fdb",
+      "1800": "524bc9ae:10910959",
+      "3000": "4a276228:28624e39"
     },
     "set:Atari - 2600/Enduro (USA).zip": {
       "system": "2600",
       "crc": "2ef17b2e",
-      "600": "3b948f99:17cbf50c",
-      "1800": "f3336893:de8b7666",
-      "3000": "fa09934a:bd4f7bef"
+      "600": "3b948f99:4ceb59e3",
+      "1800": "f3336893:fa588bfb",
+      "3000": "fa09934a:0f9fe28d"
     },
     "set:Atari - 2600/Entombed (USA).zip": {
       "system": "2600",
       "crc": "e48ec9dc",
-      "600": "812e6178:be6221e5",
-      "1800": "64ef17ff:2352f626",
-      "3000": "02d8b529:31c82525"
+      "600": "812e6178:273294c5",
+      "1800": "64ef17ff:92ecab6b",
+      "3000": "02d8b529:f4f2e965"
     },
     "set:Atari - 2600/Escape from the Mindmaster (USA).zip": {
       "system": "2600",
       "crc": "fd0c8bfc",
-      "600": "ee1cb4af:30905abb",
-      "1800": "cf054200:92941519",
-      "3000": "e6b1b4ce:81d1ad4b"
+      "600": "ee1cb4af:83fff865",
+      "1800": "cf054200:3c123925",
+      "3000": "e6b1b4ce:cb425119"
     },
     "set:Atari - 2600/Espial (USA).zip": {
       "system": "2600",
       "crc": "1f95351a",
-      "600": "ba40c38a:829ffaa5",
-      "1800": "037fb9c5:5b98bf07",
-      "3000": "44ccb2a7:7011ee5d"
+      "600": "ba40c38a:24e74d69",
+      "1800": "037fb9c5:faf4ceb5",
+      "3000": "44ccb2a7:82ca12c9"
     },
     "set:Atari - 2600/Extra Terrestrials (USA).zip": {
       "system": "2600",
       "crc": "3889d018",
-      "600": "edb0db8d:5c1cff35",
-      "1800": "23467a48:35214d85",
-      "3000": "04798998:753ae11d"
+      "600": "edb0db8d:ba7a7175",
+      "1800": "23467a48:9df99b7d",
+      "3000": "04798998:1f85f32d"
     },
     "set:Atari - 2600/Fantastic Voyage (USA).zip": {
       "system": "2600",
       "crc": "a60e153f",
-      "600": "8b869b6c:09c03334",
-      "1800": "c8c5196f:9db999b9",
-      "3000": "d77ac3a1:4241f9d0"
+      "600": "8b869b6c:2fcf7cef",
+      "1800": "c8c5196f:1beee32d",
+      "3000": "d77ac3a1:a3acba73"
     },
     "set:Atari - 2600/Farmyard Fun (USA).zip": {
       "system": "2600",
       "crc": "73474b03",
-      "600": "f35f524d:f5ec1cd6",
-      "1800": "8b80a080:069ee298",
-      "3000": "5a640108:7c85aef6"
+      "600": "f35f524d:f821871b",
+      "1800": "8b80a080:705f57d7",
+      "3000": "5a640108:2976065b"
     },
     "set:Atari - 2600/Fast Eddie (USA).zip": {
       "system": "2600",
       "crc": "0c0a7a02",
-      "600": "faa8790b:b123b8de",
-      "1800": "03c09ecb:523700e9",
-      "3000": "442b080f:750bbcb9"
+      "600": "faa8790b:58aad917",
+      "1800": "03c09ecb:7ff62d79",
+      "3000": "442b080f:cdaec98d"
     },
     "set:Atari - 2600/Fast Food (USA).zip": {
       "system": "2600",
       "crc": "62388455",
-      "600": "19279377:b71d11b3",
-      "1800": "03c9566f:a8c6bfe8",
-      "3000": "2a3d0076:1316a682"
+      "600": "19279377:f4489d31",
+      "1800": "03c9566f:6317db67",
+      "3000": "2a3d0076:d590c1a3"
     },
     "set:Atari - 2600/Fatal Run (USA).zip": {
       "system": "2600",
       "crc": "60b08497",
-      "600": "9a1410f0:b92a69e4",
-      "1800": "e71909d6:1c7b9115",
-      "3000": "3d825a24:ac5962a1"
+      "600": "9a1410f0:147449ab",
+      "1800": "e71909d6:6cbf6365",
+      "3000": "3d825a24:79b57ae9"
     },
     "set:Atari - 2600/Fathom (USA).zip": {
       "system": "2600",
       "crc": "93da13cc",
-      "600": "88b4fd40:84c2547a",
-      "1800": "319f7273:6a6467fe",
-      "3000": "f73a7a2d:16165112"
+      "600": "88b4fd40:45f4bcdb",
+      "1800": "319f7273:0b7a3f8b",
+      "3000": "f73a7a2d:eb1f96db"
     },
     "set:Atari - 2600/Final Approach (USA).zip": {
       "system": "2600",
       "crc": "ff23f469",
-      "600": "38cea746:b82109e7",
-      "1800": "59274eed:47e34823",
-      "3000": "8cf6e2dc:e3b57375"
+      "600": "38cea746:f307c7d5",
+      "1800": "59274eed:39a562e5",
+      "3000": "8cf6e2dc:85fa6ec5"
     },
     "set:Atari - 2600/Fire Fighter (USA).zip": {
       "system": "2600",
       "crc": "e361fb42",
-      "600": "6b39e232:ba29fc36",
-      "1800": "98a90f79:e952fec1",
-      "3000": "feb61b28:00deff2c"
+      "600": "6b39e232:4c314ac3",
+      "1800": "98a90f79:6b819fa5",
+      "3000": "feb61b28:f79cddeb"
     },
     "set:Atari - 2600/Fire Fly (USA).zip": {
       "system": "2600",
       "crc": "7a8e4ec7",
-      "600": "3011beab:519a4dbf",
-      "1800": "994facf7:4ae0c91f",
-      "3000": "2bbe3ba8:18016353"
+      "600": "3011beab:6e479631",
+      "1800": "994facf7:a3bb0bfd",
+      "3000": "2bbe3ba8:e1b19719"
     },
     "set:Atari - 2600/Fire Spinner (USA).zip": {
       "system": "2600",
       "crc": "f497456e",
-      "600": "652606ba:a61e9b09",
-      "1800": "2398dfa6:c2876b8b",
-      "3000": "d01c989b:c2876b8b"
+      "600": "652606ba:376f1599",
+      "1800": "2398dfa6:7ca6c051",
+      "3000": "d01c989b:7ca6c051"
     },
     "set:Atari - 2600/Fireball (USA).zip": {
       "system": "2600",
       "crc": "b32ae162",
-      "600": "716ea028:d05915c5",
-      "1800": "2053eee6:d05915c5",
-      "3000": "714790dc:d05915c5"
+      "600": "716ea028:98d58dc5",
+      "1800": "2053eee6:98d58dc5",
+      "3000": "714790dc:98d58dc5"
     },
     "set:Atari - 2600/Fishing Derby (USA).zip": {
       "system": "2600",
       "crc": "204c928f",
-      "600": "2bbf56ba:c342e838",
-      "1800": "3ed89063:13f6f58d",
-      "3000": "2870256c:30f66ab1"
+      "600": "2bbf56ba:a698d4af",
+      "1800": "3ed89063:726236cd",
+      "3000": "2870256c:952ad275"
     },
     "set:Atari - 2600/Flag Capture ~ Capture (USA).zip": {
       "system": "2600",
       "crc": "8aa1c41e",
-      "600": "dc2b0e41:4fc39dc5",
-      "1800": "abdd293e:5c2099c5",
-      "3000": "8a7bead4:020a08c5"
+      "600": "dc2b0e41:e8a16545",
+      "1800": "abdd293e:2aa30b45",
+      "3000": "8a7bead4:e5193145"
     },
     "set:Atari - 2600/Flash Gordon (USA).zip": {
       "system": "2600",
       "crc": "0d61ce7d",
-      "600": "3cc009c8:f672affa",
-      "1800": "0f5f682b:ac4306ef",
-      "3000": "92b7101c:f4d6ca24"
+      "600": "3cc009c8:aee2ff1b",
+      "1800": "0f5f682b:01cd2369",
+      "3000": "92b7101c:b69d6397"
     },
     "set:Atari - 2600/Football (USA).zip": {
       "system": "2600",
       "crc": "3b73ee02",
-      "600": "636172ba:0fdf0616",
-      "1800": "d7efe266:27b7efc3",
-      "3000": "dedfefba:27b7efc3"
+      "600": "636172ba:668bd8bb",
+      "1800": "d7efe266:9e032de9",
+      "3000": "dedfefba:9e032de9"
     },
     "set:Atari - 2600/Forest (Europe).zip": {
       "system": "2600",
       "crc": "1aaab749",
-      "600": "da353c45:a755195a",
-      "1800": "6cd95a49:8fc7841c",
-      "3000": "31824750:f559522e"
+      "600": "da353c45:a4ca02e7",
+      "1800": "6cd95a49:59121e5f",
+      "3000": "31824750:bd1a6cd3"
     },
     "set:Atari - 2600/Frankenstein's Monster (USA).zip": {
       "system": "2600",
       "crc": "ad44dff9",
-      "600": "c1882b0e:8578a911",
-      "1800": "c505f835:902ad5c9",
-      "3000": "0acd1b47:e0d12811"
+      "600": "c1882b0e:201b1371",
+      "1800": "c505f835:52540161",
+      "3000": "0acd1b47:62692781"
     },
     "set:Atari - 2600/Freeway (USA).zip": {
       "system": "2600",
       "crc": "b13ec413",
-      "600": "84e16e88:e7ea9e15",
-      "1800": "8c011f34:78b06599",
-      "3000": "752e3c71:e625c555"
+      "600": "84e16e88:1d5a8111",
+      "1800": "8c011f34:705f1e05",
+      "3000": "752e3c71:bcc0f2d1"
     },
     "set:Atari - 2600/Frisco (USA).zip": {
       "system": "2600",
       "crc": "c4f16d4d",
-      "600": "74b9ec58:22b77220",
-      "1800": "fc9170b4:a23eadec",
-      "3000": "cb302a89:75942d82"
+      "600": "74b9ec58:3f8aaf4f",
+      "1800": "fc9170b4:ca72c30b",
+      "3000": "cb302a89:c9a58eeb"
     },
     "set:Atari - 2600/Frogger (USA).zip": {
       "system": "2600",
       "crc": "f5e1af92",
-      "600": "329435a2:2fc94113",
-      "1800": "6a4faafd:5e8fb95c",
-      "3000": "96dfb534:b65babd5"
+      "600": "329435a2:9dbe90b1",
+      "1800": "6a4faafd:aacfc903",
+      "3000": "96dfb534:29782e79"
     },
     "set:Atari - 2600/Frogger II - Threeedeep! (USA).zip": {
       "system": "2600",
       "crc": "3ba0d9bf",
-      "600": "e497c71c:08b0d88f",
-      "1800": "3ceb98fe:f0b44a37",
-      "3000": "2f84c66c:b126b3b2"
+      "600": "e497c71c:66d95279",
+      "1800": "3ceb98fe:3ca7dc51",
+      "3000": "2f84c66c:58c81d7b"
     },
     "set:Atari - 2600/Frogs and Flies (USA).zip": {
       "system": "2600",
       "crc": "6476c136",
-      "600": "ccad3ffb:62c1d389",
-      "1800": "079b1691:3722f2f3",
-      "3000": "ea0090fe:1cf8294f"
+      "600": "ccad3ffb:a3c747e5",
+      "1800": "079b1691:2c2bfc75",
+      "3000": "ea0090fe:8b7c2955"
     },
     "set:Atari - 2600/Front Line (USA).zip": {
       "system": "2600",
       "crc": "c352f290",
-      "600": "86af7e93:8a2a9fba",
-      "1800": "0b9b60f9:166e8e22",
-      "3000": "aa8e8c60:92d87769"
+      "600": "86af7e93:19279faf",
+      "1800": "0b9b60f9:d7687e7b",
+      "3000": "aa8e8c60:e1735dfd"
     },
     "set:Atari - 2600/Frostbite (USA).zip": {
       "system": "2600",
       "crc": "b61be7a3",
-      "600": "9d396520:06cae584",
-      "1800": "38b5416e:0a0a5474",
-      "3000": "aebba82f:e6bd614b"
+      "600": "9d396520:5a90486b",
+      "1800": "38b5416e:b4aef793",
+      "3000": "aebba82f:537dcbf9"
     },
     "set:Atari - 2600/G.I. Joe - Cobra Strike (USA).zip": {
       "system": "2600",
       "crc": "6bcbcd37",
-      "600": "03043628:533dfcea",
-      "1800": "6859e2b5:590aed4d",
-      "3000": "a9041fb6:10e9d112"
+      "600": "03043628:6146828b",
+      "1800": "6859e2b5:2777d5d1",
+      "3000": "a9041fb6:39ff56b7"
     },
     "set:Atari - 2600/Galaxian (USA).zip": {
       "system": "2600",
       "crc": "4e9fe271",
-      "600": "ed2526f5:8ce0bd77",
-      "1800": "85e0125f:f8d1971e",
-      "3000": "247b5f81:d01f9016"
+      "600": "ed2526f5:43102695",
+      "1800": "85e0125f:67acb8e7",
+      "3000": "247b5f81:edd6ae3f"
     },
     "set:Atari - 2600/Gamma-Attack (USA).zip": {
       "system": "2600",
       "crc": "d1efe8bb",
-      "600": "f519b6a7:12a00021",
-      "1800": "beaebae0:ba5c5d8b",
-      "3000": "9d38fa5f:0e9cc045"
+      "600": "f519b6a7:4b58a049",
+      "1800": "beaebae0:f3acc7e5",
+      "3000": "9d38fa5f:52e844a1"
     },
     "set:Atari - 2600/Gangster Alley (USA).zip": {
       "system": "2600",
       "crc": "03c2452c",
-      "600": "11baca5c:85c92439",
-      "1800": "6c986348:ae73a5b0",
-      "3000": "aa58c557:f7fded12"
+      "600": "11baca5c:1f1f15dd",
+      "1800": "6c986348:3b49b607",
+      "3000": "aa58c557:d346a3c7"
     },
     "set:Atari - 2600/Gas Hog (USA).zip": {
       "system": "2600",
       "crc": "40699ca5",
-      "600": "c7d063c0:79c9bea7",
-      "1800": "815e6b9c:9ca1fa1e",
-      "3000": "3afb5d5e:2fba8ec0"
+      "600": "c7d063c0:1ea6ee61",
+      "1800": "815e6b9c:179a3b13",
+      "3000": "3afb5d5e:6ebd6093"
     },
     "set:Atari - 2600/Gauntlet (USA).zip": {
       "system": "2600",
       "crc": "c7ac23c7",
-      "600": "eedd6789:5accf44b",
-      "1800": "c62e4eb9:9163b7b8",
-      "3000": "41550229:850f7067"
+      "600": "eedd6789:df6d4621",
+      "1800": "c62e4eb9:a734f59b",
+      "3000": "41550229:5ffcb069"
     },
     "set:Atari - 2600/Ghost Manor (USA).zip": {
       "system": "2600",
       "crc": "6fc46219",
-      "600": "e2687a80:fc958e01",
-      "1800": "efd693e6:bc89f42d",
-      "3000": "df7b451a:290f006b"
+      "600": "e2687a80:8dab80dd",
+      "1800": "efd693e6:6477a21d",
+      "3000": "df7b451a:147524cd"
     },
     "set:Atari - 2600/Ghostbusters (USA).zip": {
       "system": "2600",
       "crc": "45443d13",
-      "600": "942e3842:81725725",
-      "1800": "e8bb6675:5a2336df",
-      "3000": "88a3c4b3:a13a5d6f"
+      "600": "942e3842:c2d9f4ad",
+      "1800": "e8bb6675:31dee959",
+      "3000": "88a3c4b3:8d0829d9"
     },
     "set:Atari - 2600/Ghostbusters II (Europe).zip": {
       "system": "2600",
       "crc": "a3c342b8",
-      "600": "0b0f61bc:eda8316f",
-      "1800": "c29ea040:0a77efa5",
-      "3000": "8ee39e79:bc2296cf"
+      "600": "0b0f61bc:18673139",
+      "1800": "c29ea040:e42eaac9",
+      "3000": "8ee39e79:24b0ea61"
     },
     "set:Atari - 2600/Gigolo (USA).zip": {
       "system": "2600",
       "crc": "4e16a8dc",
-      "600": "e6195636:17dec43f",
-      "1800": "f5c68a62:05449505",
-      "3000": "00f29c31:8bb5e25d"
+      "600": "e6195636:eb1d0f21",
+      "1800": "f5c68a62:ebbea781",
+      "3000": "00f29c31:52d71331"
     },
     "set:Atari - 2600/Glacier Patrol (USA).zip": {
       "system": "2600",
       "crc": "44e77fd6",
-      "600": "ad2eab85:ce85c279",
-      "1800": "f07573ee:04d6f890",
-      "3000": "d31e8a00:fba5be7c"
+      "600": "ad2eab85:471e413d",
+      "1800": "f07573ee:5410f363",
+      "3000": "d31e8a00:5405dfdb"
     },
     "set:Atari - 2600/Glib - Video Word Game (USA).zip": {
       "system": "2600",
       "crc": "50bb03a4",
-      "600": "e00483b4:b5805864",
-      "1800": "1be8f64d:60210af7",
-      "3000": "8e7a6583:60210af7"
+      "600": "e00483b4:93501843",
+      "1800": "1be8f64d:c2704c8d",
+      "3000": "8e7a6583:c2704c8d"
     },
     "set:Atari - 2600/Golf (USA).zip": {
       "system": "2600",
       "crc": "46a9f200",
-      "600": "6d09dd07:da1906dd",
-      "1800": "ca10dfd9:c0d2271d",
-      "3000": "6cf9c9e9:c0d2271d"
+      "600": "6d09dd07:88e6eaf5",
+      "1800": "ca10dfd9:5cf7c5b5",
+      "3000": "6cf9c9e9:5cf7c5b5"
     },
     "set:Atari - 2600/Gopher (USA).zip": {
       "system": "2600",
       "crc": "ac8321d8",
-      "600": "eeffa2ae:01c0dce5",
-      "1800": "697b8a47:30f1a273",
-      "3000": "329509dd:34820fce"
+      "600": "eeffa2ae:47f940e1",
+      "1800": "697b8a47:eca33e01",
+      "3000": "329509dd:1e163ab3"
     },
     "set:Atari - 2600/Gorf (USA).zip": {
       "system": "2600",
       "crc": "9bd137aa",
-      "600": "859af5c5:585af559",
-      "1800": "edf3d19f:020e402d",
-      "3000": "6886d8b5:41b15a73"
+      "600": "859af5c5:1d057ba9",
+      "1800": "edf3d19f:45297921",
+      "3000": "6886d8b5:8d0fccbd"
     },
     "set:Atari - 2600/Grand Prix (USA).zip": {
       "system": "2600",
       "crc": "e855273d",
-      "600": "95bcd5ce:f6855c74",
-      "1800": "ab721ded:695ee4f4",
-      "3000": "5ceb218c:feae89fc"
+      "600": "95bcd5ce:8be4be67",
+      "1800": "ab721ded:e74feaa7",
+      "3000": "5ceb218c:5b26d183"
     },
     "set:Atari - 2600/Gravitar (USA).zip": {
       "system": "2600",
       "crc": "c87fccbe",
-      "600": "68446519:cb6172c5",
-      "1800": "b6b838de:78d5ede6",
-      "3000": "ff083b5c:5d8c087f"
+      "600": "68446519:35d3dc55",
+      "1800": "b6b838de:9ab62fbb",
+      "3000": "ff083b5c:bae0eb2d"
     },
     "set:Atari - 2600/Great Escape (USA).zip": {
       "system": "2600",
       "crc": "99c240c1",
-      "600": "b594431a:9df41a5d",
-      "1800": "4adc84bb:da183350",
-      "3000": "8e0fba68:56a74373"
+      "600": "b594431a:7084d481",
+      "1800": "4adc84bb:d4b4e12f",
+      "3000": "8e0fba68:57a9a07d"
     },
     "set:Atari - 2600/Gremlins (USA).zip": {
       "system": "2600",
       "crc": "48d5991f",
-      "600": "ab712994:2f692553",
-      "1800": "9e26fb07:8279183d",
-      "3000": "35811a51:26140fa8"
+      "600": "ab712994:fdedc1c5",
+      "1800": "9e26fb07:09172575",
+      "3000": "35811a51:0f09d8d7"
     },
     "set:Atari - 2600/Guardian (USA).zip": {
       "system": "2600",
       "crc": "121738f5",
-      "600": "26d77614:48d76597",
-      "1800": "25c6c9af:da65423b",
-      "3000": "4c43626f:06152159"
+      "600": "26d77614:08d78bb5",
+      "1800": "25c6c9af:f647910d",
+      "3000": "4c43626f:955e4751"
     },
     "set:Atari - 2600/Gyruss (USA).zip": {
       "system": "2600",
       "crc": "0d78e8a9",
-      "600": "aeaa8475:5a4795a5",
-      "1800": "0227e252:ce0d220f",
-      "3000": "4d8f233d:9ab652a8"
+      "600": "aeaa8475:9c4b1fb9",
+      "1800": "0227e252:55b67c3d",
+      "3000": "4d8f233d:f16849bf"
     },
     "set:Atari - 2600/H.E.R.O. (USA).zip": {
       "system": "2600",
       "crc": "721e95b7",
-      "600": "10ebf010:42697b8f",
-      "1800": "f52dc222:b455c82f",
-      "3000": "b74f046b:91b2eac3"
+      "600": "10ebf010:64dd04ed",
+      "1800": "f52dc222:6f961e1d",
+      "3000": "b74f046b:bcdfa7b5"
     },
     "set:Atari - 2600/Halloween (USA).zip": {
       "system": "2600",
       "crc": "b1b11806",
-      "600": "adeae9ce:e6374d6e",
-      "1800": "7492447b:3bd50ed5",
-      "3000": "b3e039a5:2c039fab"
+      "600": "adeae9ce:4a5217c3",
+      "1800": "7492447b:68c97fa5",
+      "3000": "b3e039a5:a3e6ea79"
     },
     "set:Atari - 2600/Hangman ~ Spelling (USA).zip": {
       "system": "2600",
       "crc": "c2bcc789",
-      "600": "0c937a72:c85ec6d5",
-      "1800": "127bfa80:523efbd5",
-      "3000": "e1183299:523efbd5"
+      "600": "0c937a72:a680bfe5",
+      "1800": "127bfa80:568652e5",
+      "3000": "e1183299:568652e5"
     },
     "set:Atari - 2600/Haunted House (USA).zip": {
       "system": "2600",
       "crc": "aa62d961",
-      "600": "c586c716:0df89817",
-      "1800": "617bc669:71e2e40a",
-      "3000": "83f73a9d:fa7a6ee4"
+      "600": "c586c716:d1dd2dfd",
+      "1800": "617bc669:eddbb75b",
+      "3000": "83f73a9d:528a812f"
     },
     "set:Atari - 2600/Hole Hunter (USA).zip": {
       "system": "2600",
       "crc": "66d5ce67",
-      "600": "3fd6dbe4:0d57ef35",
-      "1800": "d0c6a67d:539f239c",
-      "3000": "8ec28388:dcdbff07"
+      "600": "3fd6dbe4:651c505d",
+      "1800": "d0c6a67d:7e569e2f",
+      "3000": "8ec28388:7c1ced15"
     },
     "set:Atari - 2600/Home Run ~ Baseball (USA).zip": {
       "system": "2600",
       "crc": "45ace998",
-      "600": "13d33c1e:9179c0e4",
-      "1800": "62b687cf:9179c0e4",
-      "3000": "f7e11dc9:9179c0e4"
+      "600": "13d33c1e:c35d1b97",
+      "1800": "62b687cf:c35d1b97",
+      "3000": "f7e11dc9:c35d1b97"
     },
     "set:Atari - 2600/Human Cannonball ~ Cannon Man (USA).zip": {
       "system": "2600",
       "crc": "f05a41e1",
-      "600": "28d65d73:ff3949b1",
-      "1800": "5ce26004:3e49fded",
-      "3000": "c46bcf4f:22ad4d61"
+      "600": "28d65d73:b12e8a4d",
+      "1800": "5ce26004:f2d2c2dd",
+      "3000": "c46bcf4f:a2023c8d"
     },
     "set:Atari - 2600/Hunt & Score ~ Memory Match (USA).zip": {
       "system": "2600",
       "crc": "17de8070",
-      "600": "863e96b3:8a972421",
-      "1800": "e8419e90:b9bf9bd9",
-      "3000": "ddc648be:bf9b2fe1"
+      "600": "863e96b3:85b3dc5d",
+      "1800": "e8419e90:6e60f8e5",
+      "3000": "ddc648be:82c696ed"
     },
     "set:Atari - 2600/I Want My Mommy (USA).zip": {
       "system": "2600",
       "crc": "57908550",
-      "600": "a13ca1b6:17073dbe",
-      "1800": "118a99ab:78735533",
-      "3000": "82f107b2:1db3603c"
+      "600": "a13ca1b6:e95f5bf3",
+      "1800": "118a99ab:655e9d11",
+      "3000": "82f107b2:b3d8a1d3"
     },
     "set:Atari - 2600/I.Q. 180 (USA).zip": {
       "system": "2600",
       "crc": "4dc2a674",
-      "600": "e3762ce7:5b0aae20",
-      "1800": "8858b991:827b9fef",
-      "3000": "909e90b1:6c4ce421"
+      "600": "e3762ce7:48332487",
+      "1800": "8858b991:306e0a1d",
+      "3000": "909e90b1:615fad81"
     },
     "set:Atari - 2600/IQ 180 (USA).zip": {
       "system": "2600",
       "crc": "5ea5d7e3",
-      "600": "e3762ce7:9b3ac6e0",
-      "1800": "8858b991:d84a0eef",
-      "3000": "909e90b1:4e3211a1"
+      "600": "e3762ce7:a703af87",
+      "1800": "8858b991:625daa1d",
+      "3000": "909e90b1:6c417b81"
     },
     "set:Atari - 2600/Ice Hockey (USA).zip": {
       "system": "2600",
       "crc": "adab8cdf",
-      "600": "b8d7104e:024f10be",
-      "1800": "03e5e981:a4186155",
-      "3000": "aef88b1f:984adefd"
+      "600": "b8d7104e:a0b75f67",
+      "1800": "03e5e981:90f02a41",
+      "3000": "aef88b1f:9e6403d9"
     },
     "set:Atari - 2600/Ikari Warriors (USA).zip": {
       "system": "2600",
       "crc": "5b7ce555",
-      "600": "14ec75c8:78565653",
-      "1800": "93afff6a:6a75ee3f",
-      "3000": "e7d918bf:3847178d"
+      "600": "14ec75c8:2aeb09ed",
+      "1800": "93afff6a:31474a19",
+      "3000": "e7d918bf:326f0411"
     },
     "set:Atari - 2600/Indy 500 ~ Race (USA).zip": {
       "system": "2600",
       "crc": "b43da2a3",
-      "600": "c19d1143:8c04ec41",
-      "1800": "bd794733:bd069bd5",
-      "3000": "25d3d512:bd069bd5"
+      "600": "c19d1143:7b047025",
+      "1800": "bd794733:d54e3fc9",
+      "3000": "25d3d512:d54e3fc9"
     },
     "set:Atari - 2600/Infiltrate (USA).zip": {
       "system": "2600",
       "crc": "612bd4da",
-      "600": "9cabba7c:a0d676de",
-      "1800": "fadebf3d:c5ea4c92",
-      "3000": "be659297:f3130898"
+      "600": "9cabba7c:9039047b",
+      "1800": "fadebf3d:dbdf2567",
+      "3000": "be659297:4011c4af"
     },
     "set:Atari - 2600/International Soccer (USA).zip": {
       "system": "2600",
       "crc": "b9d549a2",
-      "600": "e9874434:ed6739df",
-      "1800": "898c12ea:963a46e1",
-      "3000": "d390335b:e23d0529"
+      "600": "e9874434:cfcdbe2d",
+      "1800": "898c12ea:463e96ad",
+      "3000": "d390335b:953bb6bd"
     },
     "set:Atari - 2600/James Bond 007 (USA).zip": {
       "system": "2600",
       "crc": "34d3ffc8",
-      "600": "482d2a1f:1d766858",
-      "1800": "e9e13e84:83c06d81",
-      "3000": "abe48595:737b3336"
+      "600": "482d2a1f:65dc1127",
+      "1800": "e9e13e84:977ae0c9",
+      "3000": "abe48595:a4647827"
     },
     "set:Atari - 2600/Jawbreaker (USA).zip": {
       "system": "2600",
       "crc": "fc11bf67",
-      "600": "745759a0:4f03021d",
-      "1800": "d278de08:a8730d40",
-      "3000": "654783fe:a82b1401"
+      "600": "745759a0:3413b721",
+      "1800": "d278de08:64045fe7",
+      "3000": "654783fe:fa8cf53d"
     },
     "set:Atari - 2600/Journey Escape (USA).zip": {
       "system": "2600",
       "crc": "52ff8027",
-      "600": "20d17721:d3a3ff5d",
-      "1800": "782b0b36:652e4bca",
-      "3000": "dcb9b5d2:4e5cb63c"
+      "600": "20d17721:d0803769",
+      "1800": "782b0b36:77f730b3",
+      "3000": "dcb9b5d2:d70b884f"
     },
     "set:Atari - 2600/Joust (USA).zip": {
       "system": "2600",
       "crc": "a07b3304",
-      "600": "85db5c83:21991ed1",
-      "1800": "6366bb2d:bca1a6d9",
-      "3000": "5de65b69:2f300a7f"
+      "600": "85db5c83:81d026bd",
+      "1800": "6366bb2d:a7599889",
+      "3000": "5de65b69:9a1c0ed9"
     },
     "set:Atari - 2600/Jr. Pac-Man (USA).zip": {
       "system": "2600",
       "crc": "5c345bac",
-      "600": "42d5a51f:ccaf511c",
-      "1800": "e2347794:1378e45e",
-      "3000": "fbae2bc2:9ca7f5dc"
+      "600": "42d5a51f:399a5e2b",
+      "1800": "e2347794:32f545af",
+      "3000": "fbae2bc2:3d1c5e77"
     },
     "set:Atari - 2600/Jungle Fever (USA).zip": {
       "system": "2600",
       "crc": "0123617b",
-      "600": "7f1a6a40:d7d4d488",
-      "1800": "039c6614:478bdf2e",
-      "3000": "13328be3:c4ed13ab"
+      "600": "7f1a6a40:252b4ecb",
+      "1800": "039c6614:204746cb",
+      "3000": "13328be3:63a3025d"
     },
     "set:Atari - 2600/Jungle Hunt (USA).zip": {
       "system": "2600",
       "crc": "9c3e8734",
-      "600": "133bcde3:a926d5ce",
-      "1800": "e344ed7f:35db5660",
-      "3000": "b98ebb8b:3f8cd4a2"
+      "600": "133bcde3:a7f3b5c3",
+      "1800": "e344ed7f:c8037e6b",
+      "3000": "b98ebb8b:53f556f3"
     },
     "set:Atari - 2600/Kaboom! (USA).zip": {
       "system": "2600",
       "crc": "813f00f6",
-      "600": "35a4e53d:6094a484",
-      "1800": "e144a444:3ac9c84e",
-      "3000": "68099d1b:3ac9c84e"
+      "600": "35a4e53d:04d97577",
+      "1800": "e144a444:7d337d7f",
+      "3000": "68099d1b:7d337d7f"
     },
     "set:Atari - 2600/Kangaroo (USA).zip": {
       "system": "2600",
       "crc": "b9ab57e6",
-      "600": "f03ede67:e26ded79",
-      "1800": "aa14d5d9:bae88e5a",
-      "3000": "1742cf29:51831938"
+      "600": "f03ede67:422a0b5d",
+      "1800": "aa14d5d9:86169f1b",
+      "3000": "1742cf29:6e2fb06f"
     },
     "set:Atari - 2600/Karate (USA).zip": {
       "system": "2600",
       "crc": "ac0a9ce0",
-      "600": "f43743d7:fd5c2720",
-      "1800": "a31b3ba2:2605d096",
-      "3000": "9d3ee4d2:b66f9562"
+      "600": "f43743d7:a0ef66fb",
+      "1800": "a31b3ba2:558fd86f",
+      "3000": "9d3ee4d2:56844f8b"
     },
     "set:Atari - 2600/Keystone Kapers (USA).zip": {
       "system": "2600",
       "crc": "3e55f3a1",
-      "600": "d2916680:a9ac9f52",
-      "1800": "5cc19e3a:24fb1f47",
-      "3000": "b8a761dd:5b7ad826"
+      "600": "d2916680:5d94a3a3",
+      "1800": "5cc19e3a:7c8de531",
+      "3000": "b8a761dd:b1576093"
     },
     "set:Atari - 2600/Killer Satellites (USA).zip": {
       "system": "2600",
       "crc": "bdd932dc",
-      "600": "607d2c59:b8968ec9",
-      "1800": "d85c9c5c:ebeb61b4",
-      "3000": "6c50020f:65a50ae8"
+      "600": "607d2c59:88bd16d1",
+      "1800": "d85c9c5c:220d204f",
+      "3000": "6c50020f:e82fea6f"
     },
     "set:Atari - 2600/King Kong (USA).zip": {
       "system": "2600",
       "crc": "cb6f5617",
-      "600": "c849d435:5148de7d",
-      "1800": "460b39df:bd0ec567",
-      "3000": "db84554c:73e75b06"
+      "600": "c849d435:794fd2b5",
+      "1800": "460b39df:cec56e31",
+      "3000": "db84554c:8511fb2b"
     },
     "set:Atari - 2600/Klax (USA).zip": {
       "system": "2600",
       "crc": "6bc47721",
-      "600": "f78d1cd2:ff11d00e",
-      "1800": "f05b5a7a:a06930ad",
-      "3000": "80750867:e95bf56b"
+      "600": "f78d1cd2:3fd767cb",
+      "1800": "f05b5a7a:8cdc5c25",
+      "3000": "80750867:7816315d"
     },
     "set:Atari - 2600/Knight on the Town (USA).zip": {
       "system": "2600",
       "crc": "acea70a6",
-      "600": "b861de0d:9f7a56f7",
-      "1800": "1410b3a9:b1d7de07",
-      "3000": "d841792b:5073a0da"
+      "600": "b861de0d:7c90e24d",
+      "1800": "1410b3a9:7fc6c129",
+      "3000": "d841792b:51f8db1b"
     },
     "set:Atari - 2600/Kool-Aid Man (USA).zip": {
       "system": "2600",
       "crc": "d9bd009b",
-      "600": "f71a959d:b06ce3a5",
-      "1800": "86a53919:918b64bb",
-      "3000": "3a640200:aac09356"
+      "600": "f71a959d:4ebf6c85",
+      "1800": "86a53919:2728a855",
+      "3000": "3a640200:eac758f3"
     },
     "set:Atari - 2600/Krull (USA).zip": {
       "system": "2600",
       "crc": "1a67e6ed",
-      "600": "48f2c425:15b7845a",
-      "1800": "aa5972fc:c7bb02f6",
-      "3000": "d888dfa7:94d0b67d"
+      "600": "48f2c425:de1a2f0b",
+      "1800": "aa5972fc:618c1767",
+      "3000": "d888dfa7:35af6471"
     },
     "set:Atari - 2600/Kung-Fu Master (USA).zip": {
       "system": "2600",
       "crc": "5fea6e51",
-      "600": "83f78d5b:4572c838",
-      "1800": "84e468ae:8bbf0627",
-      "3000": "a7e2ed55:b646a636"
+      "600": "83f78d5b:5d0f639b",
+      "1800": "84e468ae:8767d889",
+      "3000": "a7e2ed55:373ac153"
     },
     "set:Atari - 2600/Lady in Wading (USA).zip": {
       "system": "2600",
       "crc": "f197bbcc",
-      "600": "dc5f723a:64f01aac",
-      "1800": "0bad10c0:6807f4f0",
-      "3000": "d5af2bca:50a111f1"
+      "600": "dc5f723a:d16d6db3",
+      "1800": "0bad10c0:7e5a0a6f",
+      "3000": "d5af2bca:64dcfa21"
     },
     "set:Atari - 2600/Laser Blast (USA).zip": {
       "system": "2600",
       "crc": "99365f26",
-      "600": "4f949b4b:47ea5bff",
-      "1800": "a7d802fc:7526833b",
-      "3000": "583f5653:2c420e39"
+      "600": "4f949b4b:976e2915",
+      "1800": "a7d802fc:994c02dd",
+      "3000": "583f5653:064a6035"
     },
     "set:Atari - 2600/Laser Gates (USA).zip": {
       "system": "2600",
       "crc": "4b7865af",
-      "600": "9291e6fa:378a644c",
-      "1800": "3e856b27:4aba682a",
-      "3000": "0d19f719:2e60ee9a"
+      "600": "9291e6fa:08b00cd3",
+      "1800": "3e856b27:da42ad43",
+      "3000": "0d19f719:0b146c7f"
     },
     "set:Atari - 2600/Lilly Adventure (USA).zip": {
       "system": "2600",
       "crc": "c6d30567",
-      "600": "ee975019:c3522303",
-      "1800": "6fdc95cb:bd23ed92",
-      "3000": "a40ae359:51046e7f"
+      "600": "ee975019:fe7d19f5",
+      "1800": "6fdc95cb:3e1cdb9b",
+      "3000": "a40ae359:465a52b1"
     },
     "set:Atari - 2600/Lochjaw (USA).zip": {
       "system": "2600",
       "crc": "b2a2ff31",
-      "600": "cc4e57bc:f19f54ea",
-      "1800": "789b57c4:92f485a8",
-      "3000": "7378a228:90c84082"
+      "600": "cc4e57bc:65c9f3bf",
+      "1800": "789b57c4:48de2b47",
+      "3000": "7378a228:7dc9d113"
     },
     "set:Atari - 2600/Lock 'n' Chase (USA).zip": {
       "system": "2600",
       "crc": "7994bf16",
-      "600": "03b0c77e:a38969c5",
-      "1800": "0db621d9:b3d6fb0b",
-      "3000": "aa67bf9b:911c310b"
+      "600": "03b0c77e:1f567dc5",
+      "1800": "0db621d9:e6489115",
+      "3000": "aa67bf9b:c011a475"
     },
     "set:Atari - 2600/London Blitz (USA).zip": {
       "system": "2600",
       "crc": "d23cd66c",
-      "600": "d80772be:bfa9526b",
-      "1800": "86c7a1d0:db627311",
-      "3000": "1c548acb:db627311"
+      "600": "d80772be:90629afd",
+      "1800": "86c7a1d0:714bcda5",
+      "3000": "1c548acb:714bcda5"
     },
     "set:Atari - 2600/Lost Luggage (USA).zip": {
       "system": "2600",
       "crc": "551bdd37",
-      "600": "de273fa0:389302d0",
-      "1800": "737cf073:c83bb82c",
-      "3000": "f79e70a2:8b83e21e"
+      "600": "de273fa0:bbf90457",
+      "1800": "737cf073:8d1c6bff",
+      "3000": "f79e70a2:e6012a9b"
     },
     "set:Atari - 2600/M.A.D. (USA).zip": {
       "system": "2600",
       "crc": "5cb68fe5",
-      "600": "ba9b377b:db487af8",
-      "1800": "a54cd81b:d602a218",
-      "3000": "aa60894c:64b3363d"
+      "600": "ba9b377b:579e155b",
+      "1800": "a54cd81b:8f598fd3",
+      "3000": "aa60894c:623fbe85"
     },
     "set:Atari - 2600/M.A.S.H (USA).zip": {
       "system": "2600",
       "crc": "13e1c83d",
-      "600": "2d2d4ff2:185f8791",
-      "1800": "4dc40406:a3a00aff",
-      "3000": "ebd5d155:5d52906f"
+      "600": "2d2d4ff2:332bdba1",
+      "1800": "4dc40406:3851f7ad",
+      "3000": "ebd5d155:bcecea4d"
     },
     "set:Atari - 2600/MagiCard (USA).zip": {
       "system": "2600",
       "crc": "14f126c0",
-      "600": "73b283af:2f2825c5",
-      "1800": "3a8054ca:2f2825c5",
-      "3000": "3a8054ca:2f2825c5"
+      "600": "73b283af:820735c5",
+      "1800": "3a8054ca:820735c5",
+      "3000": "3a8054ca:820735c5"
     },
     "set:Atari - 2600/Malagai (USA).zip": {
       "system": "2600",
       "crc": "65790ef9",
-      "600": "8ae79d09:8b9a05df",
-      "1800": "862ec83a:18ff9d47",
-      "3000": "291b5cdd:7522641b"
+      "600": "8ae79d09:7f59d8d9",
+      "1800": "862ec83a:104bff55",
+      "3000": "291b5cdd:eb5ea341"
     },
     "set:Atari - 2600/Mangia' (USA).zip": {
       "system": "2600",
       "crc": "b807b775",
-      "600": "47cc6c6c:c0461014",
-      "1800": "c03f4123:70721434",
-      "3000": "964411bc:c09cca17"
+      "600": "47cc6c6c:f90ce407",
+      "1800": "c03f4123:fdde3f6f",
+      "3000": "964411bc:9ae49745"
     },
     "set:Atari - 2600/Marauder (USA).zip": {
       "system": "2600",
       "crc": "f8a8b470",
-      "600": "28b171dc:ef5237ac",
-      "1800": "ce1a00f4:540b9ae4",
-      "3000": "1ca78ebe:36398d54"
+      "600": "28b171dc:0f00eeff",
+      "1800": "ce1a00f4:680e0c3f",
+      "3000": "1ca78ebe:a8055c1f"
     },
     "set:Atari - 2600/Marine Wars (USA).zip": {
       "system": "2600",
       "crc": "4d281ee3",
-      "600": "11bac770:6a8ac2fa",
-      "1800": "0ba63c35:1ccf144a",
-      "3000": "a6aa3665:4db7d76f"
+      "600": "11bac770:7d65372f",
+      "1800": "0ba63c35:3cdc4afb",
+      "3000": "a6aa3665:447fb4b5"
     },
     "set:Atari - 2600/Mario Bros. (USA).zip": {
       "system": "2600",
       "crc": "8fbf7e90",
-      "600": "a025025c:933e303a",
-      "1800": "5992deae:6cabe573",
-      "3000": "514f8ef6:04743543"
+      "600": "a025025c:21420177",
+      "1800": "5992deae:ae5f5185",
+      "3000": "514f8ef6:89574ee5"
     },
     "set:Atari - 2600/Master Builder (USA).zip": {
       "system": "2600",
       "crc": "dd196d6c",
-      "600": "ff8fd076:bcdc5ad9",
-      "1800": "4f48a532:cdfd98eb",
-      "3000": "08389d6a:a1ddfdc5"
+      "600": "ff8fd076:3dc3ddc1",
+      "1800": "4f48a532:ca91c771",
+      "3000": "08389d6a:0a57dca5"
     },
     "set:Atari - 2600/Masters of the Universe - The Power of He-Man (USA).zip": {
       "system": "2600",
       "crc": "0603e177",
-      "600": "87088680:51ad13f8",
-      "1800": "5a8b7ca6:0e0b415d",
-      "3000": "078c4fc2:0e0b415d"
+      "600": "87088680:173e302b",
+      "1800": "5a8b7ca6:57e3a839",
+      "3000": "078c4fc2:57e3a839"
     },
     "set:Atari - 2600/Math Gran Prix (USA).zip": {
       "system": "2600",
       "crc": "ccc90c98",
-      "600": "94e681d9:cded8e97",
-      "1800": "9a1c5764:0bcca457",
-      "3000": "5b948056:91544c17"
+      "600": "94e681d9:88b88bad",
+      "1800": "9a1c5764:b76dd80d",
+      "3000": "5b948056:7bb7ae0d"
     },
     "set:Atari - 2600/Maze Craze - A Game of Cops 'n Robbers ~ Maze Mania - A Game of Cops 'n Robbers (USA).zip": {
       "system": "2600",
       "crc": "0098e428",
-      "600": "0eb676b2:a4ec0bc5",
-      "1800": "7c171c28:85af46fb",
-      "3000": "3ca16079:85af46fb"
+      "600": "0eb676b2:f19761c5",
+      "1800": "7c171c28:62ebf1f5",
+      "3000": "3ca16079:62ebf1f5"
     },
     "set:Atari - 2600/Mega Force (USA).zip": {
       "system": "2600",
       "crc": "9e6ae8c2",
-      "600": "0dfe5180:78d5a0ec",
-      "1800": "25f5e870:dcf19b9b",
-      "3000": "af997c9e:3b6c564e"
+      "600": "0dfe5180:ece4385b",
+      "1800": "25f5e870:d61ef66d",
+      "3000": "af997c9e:98ce6eeb"
     },
     "set:Atari - 2600/MegaBoy (USA).zip": {
       "system": "2600",
       "crc": "26914ce0",
-      "600": "2dea7caf:e05f3dc5",
-      "1800": "2dea7caf:e05f3dc5",
-      "3000": "2dea7caf:e05f3dc5"
+      "600": "2dea7caf:aca1ddc5",
+      "1800": "2dea7caf:aca1ddc5",
+      "3000": "2dea7caf:aca1ddc5"
     },
     "set:Atari - 2600/MegaMania - A Space Nightmare (USA).zip": {
       "system": "2600",
       "crc": "33edc33e",
-      "600": "1a52839a:6b7026c9",
-      "1800": "0b9d3c2e:6bbadc8c",
-      "3000": "36f06892:b113621b"
+      "600": "1a52839a:baa16269",
+      "1800": "0b9d3c2e:6167b89f",
+      "3000": "36f06892:53691de9"
     },
     "set:Atari - 2600/Midnight Magic (USA).zip": {
       "system": "2600",
       "crc": "5c5447b9",
-      "600": "77e2d4c0:8d024998",
-      "1800": "9a2af96d:53c50d6c",
-      "3000": "2d91ccca:53c50d6c"
+      "600": "77e2d4c0:4f607f77",
+      "1800": "9a2af96d:d8e1c877",
+      "3000": "2d91ccca:d8e1c877"
     },
     "set:Atari - 2600/Millipede (USA).zip": {
       "system": "2600",
       "crc": "ccc82dd0",
-      "600": "24faf407:5c44e473",
-      "1800": "b7622db6:759595d1",
-      "3000": "befff1a7:72096bbd"
+      "600": "24faf407:51be36ed",
+      "1800": "b7622db6:2e113aa5",
+      "3000": "befff1a7:f60f4715"
     },
     "set:Atari - 2600/Mind Maze (USA).zip": {
       "system": "2600",
       "crc": "7cc6c991",
-      "600": "71e60441:4b5725f1",
-      "1800": "0ce001b7:d22476e5",
-      "3000": "c997ffe1:7082c937"
+      "600": "71e60441:1ad6ddf1",
+      "1800": "0ce001b7:8dfd270d",
+      "3000": "c997ffe1:40d2f529"
     },
     "set:Atari - 2600/Miner 2049er - Starring Bounty Bob (USA).zip": {
       "system": "2600",
       "crc": "19f9ef1c",
-      "600": "c7bfbb8c:08da24d7",
-      "1800": "a3f30ef3:ca36ea5e",
-      "3000": "6601419a:b74ea1ce"
+      "600": "c7bfbb8c:63019139",
+      "1800": "a3f30ef3:83c830bf",
+      "3000": "6601419a:e266010f"
     },
     "set:Atari - 2600/Miner 2049er Volume II (USA).zip": {
       "system": "2600",
       "crc": "71e814e9",
-      "600": "2ddcf18f:e536a616",
-      "1800": "4d12f4ec:77b14076",
-      "3000": "af831f08:bf541a57"
+      "600": "2ddcf18f:43045c07",
+      "1800": "4d12f4ec:3ef09873",
+      "3000": "af831f08:c7fe2969"
     },
     "set:Atari - 2600/Mines of Minos (USA).zip": {
       "system": "2600",
       "crc": "c799e944",
-      "600": "3413a2e7:5685797f",
-      "1800": "8917be90:055ea14e",
-      "3000": "f0d524aa:d7635295"
+      "600": "3413a2e7:58191be9",
+      "1800": "8917be90:b740701b",
+      "3000": "f0d524aa:fb07c455"
     },
     "set:Atari - 2600/Miniature Golf ~ Arcade Golf (USA).zip": {
       "system": "2600",
       "crc": "28562315",
-      "600": "bd3231f7:3d5339cd",
-      "1800": "02a64cd8:335d4515",
-      "3000": "7b09a68f:f66d90fd"
+      "600": "bd3231f7:3850cff5",
+      "1800": "02a64cd8:ca9eb085",
+      "3000": "7b09a68f:aefc8b15"
     },
     "set:Atari - 2600/Missile Command (USA).zip": {
       "system": "2600",
       "crc": "cff14904",
-      "600": "f972eea6:cd3562f1",
-      "1800": "f4fad2cc:3b520d1e",
-      "3000": "0847cc1c:40ea088c"
+      "600": "f972eea6:4b2a7bc1",
+      "1800": "f4fad2cc:a590955b",
+      "3000": "0847cc1c:573732a3"
     },
     "set:Atari - 2600/Missile Control (Europe).zip": {
       "system": "2600",
       "crc": "ac80976b",
-      "600": "f327d68b:90cf5584",
-      "1800": "059fe9f1:8c63a4c2",
-      "3000": "bb6eb7c7:b941cc2a"
+      "600": "f327d68b:ac1adc3f",
+      "1800": "059fe9f1:27da0abf",
+      "3000": "bb6eb7c7:bf0f0177"
     },
     "set:Atari - 2600/Missile War ~ Astro War (Europe).zip": {
       "system": "2600",
       "crc": "e83f5848",
-      "600": "2b74397b:9e2c1e0b",
-      "1800": "cb311367:9d16a08a",
-      "3000": "078dc684:93146fea"
+      "600": "2b74397b:25a0a139",
+      "1800": "cb311367:b57797fb",
+      "3000": "078dc684:65636a2b"
     },
     "set:Atari - 2600/Mission 3,000 A.D. (USA).zip": {
       "system": "2600",
       "crc": "b959a92f",
-      "600": "b464e949:698dde98",
-      "1800": "8fdcad8e:afa55494",
-      "3000": "3faebc71:9cebfcfa"
+      "600": "b464e949:d3a01d23",
+      "1800": "8fdcad8e:9166bb93",
+      "3000": "3faebc71:cba4040f"
     },
     "set:Atari - 2600/Mission Survive (Europe).zip": {
       "system": "2600",
       "crc": "b70f52dc",
-      "600": "207e2e42:41362260",
-      "1800": "0cdbe5ee:7c166186",
-      "3000": "9cbf201e:42e8a87e"
+      "600": "207e2e42:e8956e4b",
+      "1800": "0cdbe5ee:893ea88b",
+      "3000": "9cbf201e:f0536cfb"
     },
     "set:Atari - 2600/Mogul Maniac (USA).zip": {
       "system": "2600",
       "crc": "50afe04b",
-      "600": "b2e94eb4:13d070db",
-      "1800": "91bb0e0a:ed17477b",
-      "3000": "16a4930a:ed17477b"
+      "600": "b2e94eb4:1450f1b1",
+      "1800": "91bb0e0a:73340531",
+      "3000": "16a4930a:73340531"
     },
     "set:Atari - 2600/Montezuma's Revenge - Featuring Panama Joe (USA).zip": {
       "system": "2600",
       "crc": "e680a1c9",
-      "600": "c68b3b96:c85e64b0",
-      "1800": "2a65ad70:ddc177ae",
-      "3000": "b4c8759a:1ff58b56"
+      "600": "c68b3b96:baf4c1ef",
+      "1800": "2a65ad70:fb23bc1b",
+      "3000": "b4c8759a:8f1cc17b"
     },
     "set:Atari - 2600/Moon Patrol (USA).zip": {
       "system": "2600",
       "crc": "d641ef2d",
-      "600": "8406b549:5eac4c81",
-      "1800": "ee02e267:a588a287",
-      "3000": "b4c8bd6b:4639c9cf"
+      "600": "8406b549:b3d026e5",
+      "1800": "ee02e267:daef2425",
+      "3000": "b4c8bd6b:8c1b9d49"
     },
     "set:Atari - 2600/Moonsweeper (USA).zip": {
       "system": "2600",
       "crc": "450b5c57",
-      "600": "0d04d203:313157d7",
-      "1800": "1bf88804:dc7c890b",
-      "3000": "6a441a48:e06a6511"
+      "600": "0d04d203:b196ef11",
+      "1800": "1bf88804:bd2a8275",
+      "3000": "6a441a48:5753ff91"
     },
     "set:Atari - 2600/Morse Code Tutor (USA).zip": {
       "system": "2600",
       "crc": "022cbe5f",
-      "600": "668151b9:14fdd7d4",
-      "1800": "d0a09738:c9ccbbea",
-      "3000": "ddfe5009:f80ae136"
+      "600": "668151b9:7a33bddb",
+      "1800": "d0a09738:558376db",
+      "3000": "ddfe5009:0abd2cdf"
     },
     "set:Atari - 2600/MotoRodeo (USA).zip": {
       "system": "2600",
       "crc": "89998e29",
-      "600": "a701052f:dad55e79",
-      "1800": "3bfa006e:0a62b208",
-      "3000": "df74d532:cd8e2fc0"
+      "600": "a701052f:0fddcd51",
+      "1800": "3bfa006e:4b2e300b",
+      "3000": "df74d532:27937a23"
     },
     "set:Atari - 2600/Motocross (USA).zip": {
       "system": "2600",
       "crc": "36feb44c",
-      "600": "46901efa:f88438f6",
-      "1800": "cb56bb99:14c5aec8",
-      "3000": "113b0bf7:68a688a4"
+      "600": "46901efa:96a39863",
+      "1800": "cb56bb99:7e575133",
+      "3000": "113b0bf7:c505385b"
     },
     "set:Atari - 2600/Motocross Racer (USA).zip": {
       "system": "2600",
       "crc": "0d1bc1cb",
-      "600": "4c8a107f:6fc7a413",
-      "1800": "466b9588:d965d5cd",
-      "3000": "c00b4638:8dd1a80d"
+      "600": "4c8a107f:99c5f415",
+      "1800": "466b9588:f5279815",
+      "3000": "c00b4638:7266b685"
     },
     "set:Atari - 2600/Mountain King (USA).zip": {
       "system": "2600",
       "crc": "ed778991",
-      "600": "827c96f3:73f6fcc4",
-      "1800": "2b9b3c9f:2bba9853",
-      "3000": "1dad6305:a6a2c701"
+      "600": "827c96f3:25ead87f",
+      "1800": "2b9b3c9f:33cce621",
+      "3000": "1dad6305:c1992ff5"
     },
     "set:Atari - 2600/Mouse Trap (USA).zip": {
       "system": "2600",
       "crc": "9ddd45d3",
-      "600": "d34bc16f:b15a670e",
-      "1800": "c52cb3ab:0a9b95f4",
-      "3000": "f85fee86:255c5420"
+      "600": "d34bc16f:8cf1a407",
+      "1800": "c52cb3ab:dabda057",
+      "3000": "f85fee86:c9747d6b"
     },
     "set:Atari - 2600/Mr. Do! (USA).zip": {
       "system": "2600",
       "crc": "860a47a1",
-      "600": "f781728c:fa3c79e1",
-      "1800": "3b9d65e4:9290ace1",
-      "3000": "3b904197:22c7362a"
+      "600": "f781728c:466f22dd",
+      "1800": "3b9d65e4:afba4ac5",
+      "3000": "3b904197:9c5ce003"
     },
     "set:Atari - 2600/Mr. Do!'s Castle (USA).zip": {
       "system": "2600",
       "crc": "2cbbf3fe",
-      "600": "3dc72412:5355e945",
-      "1800": "a55921a2:d354895c",
-      "3000": "c1e6faef:5ef04d70"
+      "600": "3dc72412:1c93b76d",
+      "1800": "a55921a2:ee58395f",
+      "3000": "c1e6faef:0c3c2fef"
     },
     "set:Atari - 2600/Mr. Postman (USA).zip": {
       "system": "2600",
       "crc": "a7b03aa5",
-      "600": "97b9de54:dbe6b932",
-      "1800": "2054f9b8:874d5312",
-      "3000": "8058a38d:d99b630c"
+      "600": "97b9de54:a865895b",
+      "1800": "2054f9b8:1adfd32b",
+      "3000": "8058a38d:7e77e58f"
     },
     "set:Atari - 2600/Ms. Pac-Man (USA).zip": {
       "system": "2600",
       "crc": "b2d08fc9",
-      "600": "5675707e:898632a6",
-      "1800": "1cb18e2c:ec874b22",
-      "3000": "4caa4c39:19d40bef"
+      "600": "5675707e:2f2bfc4b",
+      "1800": "1cb18e2c:cded8757",
+      "3000": "4caa4c39:5ea6730d"
     },
     "set:Atari - 2600/Music Machine, The (USA).zip": {
       "system": "2600",
       "crc": "bd133d59",
-      "600": "16c1dd3f:dfbfd531",
-      "1800": "49b862de:ba21e9d9",
-      "3000": "63e6e8c7:978eaab0"
+      "600": "16c1dd3f:738d7ee9",
+      "1800": "49b862de:21b5b571",
+      "3000": "63e6e8c7:719e53c3"
     },
     "set:Atari - 2600/My Golf (Europe).zip": {
       "system": "2600",
       "crc": "0d2cbd53",
-      "600": "10cbe2ff:c94b11bd",
-      "1800": "ce8835d0:8e304896",
-      "3000": "f3702e60:8e304896"
+      "600": "10cbe2ff:8c2becb5",
+      "1800": "ce8835d0:26f42a9f",
+      "3000": "f3702e60:26f42a9f"
     },
     "set:Atari - 2600/Name This Game (USA).zip": {
       "system": "2600",
       "crc": "a86e1ad8",
-      "600": "9eacf59e:3963f635",
-      "1800": "ad93e7a6:2fdb6a45",
-      "3000": "6b000a0e:50d8ffd8"
+      "600": "9eacf59e:f969457d",
+      "1800": "ad93e7a6:a980b8e9",
+      "3000": "6b000a0e:bbaf073b"
     },
     "set:Atari - 2600/Night Driver (USA).zip": {
       "system": "2600",
       "crc": "600d8a96",
-      "600": "2140e3da:3724abc5",
-      "1800": "fda735ea:3724abc5",
-      "3000": "624e6676:3724abc5"
+      "600": "2140e3da:7f86ddc5",
+      "1800": "fda735ea:7f86ddc5",
+      "3000": "624e6676:7f86ddc5"
     },
     "set:Atari - 2600/No Escape! (USA).zip": {
       "system": "2600",
       "crc": "8941caea",
-      "600": "817710b4:18652ffa",
-      "1800": "6b41de16:323e0be9",
-      "3000": "d5eaf544:0d268e73"
+      "600": "817710b4:f63a4597",
+      "1800": "6b41de16:aa698819",
+      "3000": "d5eaf544:044ef80d"
     },
     "set:Atari - 2600/Nuts (USA).zip": {
       "system": "2600",
       "crc": "9b443896",
-      "600": "c794c31b:ced833d2",
-      "1800": "5ff2389a:a53a8822",
-      "3000": "ad6a2660:7621ba64"
+      "600": "c794c31b:fac909cb",
+      "1800": "5ff2389a:122b79d7",
+      "3000": "ad6a2660:7269cb3b"
     },
     "set:Atari - 2600/Obelix (USA).zip": {
       "system": "2600",
       "crc": "29a51ea4",
-      "600": "af54ee9d:dc33b45c",
-      "1800": "ba82b9cb:a4a7cddf",
-      "3000": "99558f9a:e77fe268"
+      "600": "af54ee9d:3c8af0bb",
+      "1800": "ba82b9cb:8fff9269",
+      "3000": "99558f9a:d478e183"
     },
     "set:Atari - 2600/Off the Wall (USA).zip": {
       "system": "2600",
       "crc": "a09779ea",
-      "600": "1f083f81:12e066a3",
-      "1800": "3227fcb5:a49c12b2",
-      "3000": "2bc7248b:7c7edf9c"
+      "600": "1f083f81:b7f76aa5",
+      "1800": "3227fcb5:2e987e83",
+      "3000": "2bc7248b:6df321cb"
     },
     "set:Atari - 2600/Official Frogger, The (USA).zip": {
       "system": "2600",
       "crc": "1228e48c",
-      "600": "f8903071:d05915c5",
-      "1800": "f8903071:d05915c5",
-      "3000": "f8903071:d05915c5"
+      "600": "f8903071:98d58dc5",
+      "1800": "f8903071:98d58dc5",
+      "3000": "f8903071:98d58dc5"
     },
     "set:Atari - 2600/Oink! (USA).zip": {
       "system": "2600",
       "crc": "86f99b5e",
-      "600": "59daafb3:ac2055cc",
-      "1800": "2bbf6746:7e0dbbce",
-      "3000": "180696ea:8905e8ca"
+      "600": "59daafb3:c3b34e57",
+      "1800": "2bbf6746:ebb62a53",
+      "3000": "180696ea:a33e9f57"
     },
     "set:Atari - 2600/Omega Race (USA).zip": {
       "system": "2600",
       "crc": "e9876116",
-      "600": "96d0ad19:da344841",
-      "1800": "da9eca0a:b3b434c2",
-      "3000": "499b0712:c2318e23"
+      "600": "96d0ad19:aa3a3cd1",
+      "1800": "da9eca0a:0c0cd1db",
+      "3000": "499b0712:eda970d5"
     },
     "set:Atari - 2600/Open Sesame (Europe) (Bit Corporation).zip": {
       "system": "2600",
       "crc": "0d12fd9b",
-      "600": "a35efec2:f4a032f4",
-      "1800": "8075893b:32ce554c",
-      "3000": "e8fc5bde:24f51aca"
+      "600": "a35efec2:ff57651b",
+      "1800": "8075893b:74322c1b",
+      "3000": "e8fc5bde:bb57f873"
     },
     "set:Atari - 2600/Oscar's Trash Race (USA).zip": {
       "system": "2600",
       "crc": "34721d7b",
-      "600": "52cdeef9:4fe31d95",
-      "1800": "990b97d0:71a72b58",
-      "3000": "8a0962ae:71a72b58"
+      "600": "52cdeef9:4361b7cd",
+      "1800": "990b97d0:7453a583",
+      "3000": "8a0962ae:7453a583"
     },
     "set:Atari - 2600/Othello (USA).zip": {
       "system": "2600",
       "crc": "171ae72f",
-      "600": "426251d3:98a2444d",
-      "1800": "9b72821a:98a2444d",
-      "3000": "fb9b0e48:98a2444d"
+      "600": "426251d3:cb410d55",
+      "1800": "9b72821a:cb410d55",
+      "3000": "fb9b0e48:cb410d55"
     },
     "set:Atari - 2600/Out of Control (USA).zip": {
       "system": "2600",
       "crc": "ca4d03fb",
-      "600": "74d20bd9:f5dc26f1",
-      "1800": "d97e7b4c:4a6cc6e1",
-      "3000": "baa4bddd:7d30bc7d"
+      "600": "74d20bd9:f8c47089",
+      "1800": "d97e7b4c:c5d8b001",
+      "3000": "baa4bddd:a20a2a01"
     },
     "set:Atari - 2600/Outlaw ~ Gunslinger (USA).zip": {
       "system": "2600",
       "crc": "68dd7acd",
-      "600": "443c14b1:f85654ad",
-      "1800": "b04353be:ec615a2d",
-      "3000": "23e75a81:6ec5d19d"
+      "600": "443c14b1:14120945",
+      "1800": "b04353be:257f53c5",
+      "3000": "23e75a81:e4920dd5"
     },
     "set:Atari - 2600/Pac-Man (USA).zip": {
       "system": "2600",
       "crc": "ddc9a881",
-      "600": "7b7dde08:ea5f3dd1",
-      "1800": "b5b27a37:3f755bd9",
-      "3000": "8da5b586:42707721"
+      "600": "7b7dde08:4fda957d",
+      "1800": "b5b27a37:8aa72b0d",
+      "3000": "8da5b586:59d1f255"
     },
     "set:Atari - 2600/Panda Chase (Europe).zip": {
       "system": "2600",
       "crc": "af417a00",
-      "600": "fad5f245:4514333c",
-      "1800": "6f988cb7:badb6130",
-      "3000": "1a0de06c:d9f7d7d4"
+      "600": "fad5f245:4b6137a7",
+      "1800": "6f988cb7:e2296077",
+      "3000": "1a0de06c:e39c64ef"
     },
     "set:Atari - 2600/Parachute (Europe).zip": {
       "system": "2600",
       "crc": "40e4bc6a",
-      "600": "ca3f096e:8c80def3",
-      "1800": "0489da37:2b8a9b90",
-      "3000": "487946b7:6330f9e5"
+      "600": "ca3f096e:dd72aa41",
+      "1800": "0489da37:1cd8692b",
+      "3000": "487946b7:4e0f9e29"
     },
     "set:Atari - 2600/Party Mix (USA).zip": {
       "system": "2600",
       "crc": "8b8ae545",
-      "600": "98b9d3e8:347d417c",
-      "1800": "a1521f3d:3cc031a4",
-      "3000": "9fab7681:ec65b924"
+      "600": "98b9d3e8:24fc02d3",
+      "1800": "a1521f3d:dfee0743",
+      "3000": "9fab7681:e445adc3"
     },
     "set:Atari - 2600/Pengo (USA).zip": {
       "system": "2600",
       "crc": "7667e739",
-      "600": "79ada9bd:d3e20b97",
-      "1800": "d28dc704:19166843",
-      "3000": "4f740ed1:b487986d"
+      "600": "79ada9bd:0e24af91",
+      "1800": "d28dc704:23458fe9",
+      "3000": "4f740ed1:18fbd1a1"
     },
     "set:Atari - 2600/Pete Rose Baseball (USA).zip": {
       "system": "2600",
       "crc": "d0c6fc32",
-      "600": "8a04c0a4:8a0366ed",
-      "1800": "0674bb54:2a769921",
-      "3000": "c789b20c:2a769921"
+      "600": "8a04c0a4:afd79195",
+      "1800": "0674bb54:6122fcdd",
+      "3000": "c789b20c:6122fcdd"
     },
     "set:Atari - 2600/Phantom UFO (USA).zip": {
       "system": "2600",
       "crc": "69d3abc5",
-      "600": "65e13a09:cae58fe7",
-      "1800": "ca86f6d0:10a519a3",
-      "3000": "a4113052:33d1db21"
+      "600": "65e13a09:19b14341",
+      "1800": "ca86f6d0:ad02c889",
+      "3000": "a4113052:ccbcf7a1"
     },
     "set:Atari - 2600/Pharaoh's Curse (USA).zip": {
       "system": "2600",
       "crc": "c17c5f64",
-      "600": "a965ab65:20a50930",
-      "1800": "72e6cb3c:f6b15ec4",
-      "3000": "d35f7773:4838e7c9"
+      "600": "a965ab65:a89485bf",
+      "1800": "72e6cb3c:320d9e73",
+      "3000": "d35f7773:551c0361"
     },
     "set:Atari - 2600/Phaser Patrol (USA).zip": {
       "system": "2600",
       "crc": "eaf31bd7",
-      "600": "bbc4c46d:1f219cb4",
-      "1800": "d549d5cf:bbea6434",
-      "3000": "a492631c:9d91077a"
+      "600": "bbc4c46d:23019aa7",
+      "1800": "d549d5cf:64eb21db",
+      "3000": "a492631c:454e0017"
     },
     "set:Atari - 2600/Phoenix (USA).zip": {
       "system": "2600",
       "crc": "6ae1b66c",
-      "600": "ad4cbe09:b5d4e25f",
-      "1800": "aef836a8:01037666",
-      "3000": "2c84bc87:6476bc1a"
+      "600": "ad4cbe09:99a867e1",
+      "1800": "aef836a8:73b25bcf",
+      "3000": "2c84bc87:b38583fb"
     },
     "set:Atari - 2600/Pick 'n' Pile (Europe).zip": {
       "system": "2600",
       "crc": "cb76a9d4",
-      "600": "6d09960e:5da529c5",
-      "1800": "c7de9ee2:5da529c5",
-      "3000": "f833b1f6:5da529c5"
+      "600": "6d09960e:ec9a05c5",
+      "1800": "c7de9ee2:ec9a05c5",
+      "3000": "f833b1f6:ec9a05c5"
     },
     "set:Atari - 2600/Picnic (USA).zip": {
       "system": "2600",
       "crc": "1d507a61",
-      "600": "0ad702b2:81d2ea8f",
-      "1800": "04db57cf:18483a7d",
-      "3000": "7f4cfad7:0954fc76"
+      "600": "0ad702b2:6255ce29",
+      "1800": "04db57cf:71797895",
+      "3000": "7f4cfad7:9662683f"
     },
     "set:Atari - 2600/Piece o' Cake (USA).zip": {
       "system": "2600",
       "crc": "40355166",
-      "600": "0bae71e1:8fdab6e4",
-      "1800": "67e93720:a10458f9",
-      "3000": "7b3f5583:4f7f6975"
+      "600": "0bae71e1:837f780b",
+      "1800": "67e93720:c8882605",
+      "3000": "7b3f5583:d5d068dd"
     },
     "set:Atari - 2600/Pigs in Space - Starring Miss Piggy (USA).zip": {
       "system": "2600",
       "crc": "27673d7c",
-      "600": "db094e7a:7e28f267",
-      "1800": "8db5c119:e8ba3d1d",
-      "3000": "c102f094:95daf18e"
+      "600": "db094e7a:9e0d10dd",
+      "1800": "8db5c119:c4e7cc55",
+      "3000": "c102f094:8d82aee3"
     },
     "set:Atari - 2600/Pitfall II - Lost Caverns (USA).zip": {
       "system": "2600",
       "crc": "097ce7ad",
-      "600": "dd705c8a:ef6ef5d6",
-      "1800": "abd8c1c6:9395b563",
-      "3000": "232d43b2:7438d7aa"
+      "600": "dd705c8a:9196d1c3",
+      "1800": "abd8c1c6:8dcf8061",
+      "3000": "232d43b2:ed9e5c3f"
     },
     "set:Atari - 2600/Pitfall! - Pitfall Harry's Jungle Adventure (USA).zip": {
       "system": "2600",
       "crc": "42ad47bf",
-      "600": "e7cad022:03b296ae",
-      "1800": "1c830d71:a3525a37",
-      "3000": "942dcf4b:24afc0c9"
+      "600": "e7cad022:54d8dd13",
+      "1800": "1c830d71:35ef1ae1",
+      "3000": "942dcf4b:19d2e595"
     },
     "set:Atari - 2600/Planet Patrol (USA).zip": {
       "system": "2600",
       "crc": "1e8ebb51",
-      "600": "9fe91c9d:a18f24bc",
-      "1800": "4db1a84e:2feb86f1",
-      "3000": "3b6233c4:1a53b0dc"
+      "600": "9fe91c9d:106420df",
+      "1800": "4db1a84e:48cec851",
+      "3000": "3b6233c4:2876c467"
     },
     "set:Atari - 2600/Plaque Attack (USA).zip": {
       "system": "2600",
       "crc": "d5a5eb9e",
-      "600": "60a4e953:75793812",
-      "1800": "134b5eeb:6102833d",
-      "3000": "028e9524:942e0aa5"
+      "600": "60a4e953:3897e45b",
+      "1800": "134b5eeb:8478979d",
+      "3000": "028e9524:d0230c81"
     },
     "set:Atari - 2600/Polaris (USA).zip": {
       "system": "2600",
       "crc": "25b78f89",
-      "600": "07da2ed7:47c9116f",
-      "1800": "a04b1072:ebcd85c8",
-      "3000": "655f65ff:13d2983b"
+      "600": "07da2ed7:72e46961",
+      "1800": "a04b1072:c067b153",
+      "3000": "655f65ff:e26bd571"
     },
     "set:Atari - 2600/Pole Position (USA).zip": {
       "system": "2600",
       "crc": "bd822518",
-      "600": "e510f6d5:6285b319",
-      "1800": "0addf86e:7e3b369f",
-      "3000": "18c1c59a:fbcd7eea"
+      "600": "e510f6d5:6b7e232d",
+      "1800": "0addf86e:9c9ae74d",
+      "3000": "18c1c59a:836d60e7"
     },
     "set:Atari - 2600/Pooyan (USA).zip": {
       "system": "2600",
       "crc": "fe24be60",
-      "600": "7893b940:3ddc2bf7",
-      "1800": "e383b7de:38c9c898",
-      "3000": "fad00ebe:a50a7e92"
+      "600": "7893b940:72a3a5c5",
+      "1800": "e383b7de:95c70ffb",
+      "3000": "fad00ebe:dcaf16cb"
     },
     "set:Atari - 2600/Popeye (USA).zip": {
       "system": "2600",
       "crc": "7d287f20",
-      "600": "fd9e3acf:f981e9f3",
-      "1800": "74708bf7:4301137b",
-      "3000": "1d14badf:f4c6f818"
+      "600": "fd9e3acf:4901e2e1",
+      "1800": "74708bf7:9e8e5fc9",
+      "3000": "1d14badf:ac9f45eb"
     },
     "set:Atari - 2600/Porky's (USA).zip": {
       "system": "2600",
       "crc": "add0b98a",
-      "600": "a0c8ad12:b82af63b",
-      "1800": "cf6a506c:818cfb45",
-      "3000": "66d35af8:77e64fbb"
+      "600": "a0c8ad12:2198567d",
+      "1800": "cf6a506c:f8147891",
+      "3000": "66d35af8:200ed065"
     },
     "set:Atari - 2600/Pressure Cooker (USA).zip": {
       "system": "2600",
       "crc": "ccf597d8",
-      "600": "5ae559c9:86cb97c8",
-      "1800": "1dff431d:8b366a34",
-      "3000": "3c7ee960:c966685f"
+      "600": "5ae559c9:8f4005db",
+      "1800": "1dff431d:dc258bc7",
+      "3000": "3c7ee960:73ae9fad"
     },
     "set:Atari - 2600/Private Eye (USA).zip": {
       "system": "2600",
       "crc": "ea3bff1c",
-      "600": "b7297237:85c92127",
-      "1800": "5f8f64b4:0c0969db",
-      "3000": "dd839d91:9e5161a8"
+      "600": "b7297237:34c6cf65",
+      "1800": "5f8f64b4:9ce7d7e1",
+      "3000": "dd839d91:1224bd53"
     },
     "set:Atari - 2600/Pygmy (Europe).zip": {
       "system": "2600",
       "crc": "6f22448d",
-      "600": "03b0c77e:0cdaf395",
-      "1800": "0db621d9:f2d84f6b",
-      "3000": "aa67bf9b:9d8ab9fb"
+      "600": "03b0c77e:7edb96a5",
+      "1800": "0db621d9:2b3d2531",
+      "3000": "aa67bf9b:487b6bed"
     },
     "set:Atari - 2600/Q-bert (USA).zip": {
       "system": "2600",
       "crc": "54142e3e",
-      "600": "38c01bfe:593e93e9",
-      "1800": "c817cad0:ac499e2c",
-      "3000": "31fe18d6:08fb2d4b"
+      "600": "38c01bfe:d492b34d",
+      "1800": "c817cad0:18182473",
+      "3000": "31fe18d6:25b64bc5"
     },
     "set:Atari - 2600/Q-bert's Qubes (USA).zip": {
       "system": "2600",
       "crc": "d9f499c5",
-      "600": "148d2096:ec777fdf",
-      "1800": "e7781b47:bea0e651",
-      "3000": "9e97dcae:27790f43"
+      "600": "148d2096:8e1624b9",
+      "1800": "e7781b47:523559b5",
+      "3000": "9e97dcae:1ba02115"
     },
     "set:Atari - 2600/Quadrun (USA).zip": {
       "system": "2600",
       "crc": "8d3c887b",
-      "600": "47ce0f4d:e39eb3a3",
-      "1800": "268e1dab:347b682f",
-      "3000": "f04db11f:d05915c5"
+      "600": "47ce0f4d:0d9c4425",
+      "1800": "268e1dab:3a1c7d2d",
+      "3000": "f04db11f:98d58dc5"
     },
     "set:Atari - 2600/Quest for Quintana Roo (USA).zip": {
       "system": "2600",
       "crc": "f9f58dd3",
-      "600": "a6c6e42f:f198d3a2",
-      "1800": "12648617:fc0774ee",
-      "3000": "6c285967:8faa2458"
+      "600": "a6c6e42f:fde2926b",
+      "1800": "12648617:04252d2b",
+      "3000": "6c285967:81f89c03"
     },
     "set:Atari - 2600/Quick Step! (USA).zip": {
       "system": "2600",
       "crc": "057440fe",
-      "600": "749d605f:07d9aafb",
-      "1800": "5ede1f10:1d4ab95f",
-      "3000": "f8c32a89:39451a96"
+      "600": "749d605f:dbdc4ff5",
+      "1800": "5ede1f10:5ceafbb5",
+      "3000": "f8c32a89:b44e7323"
     },
     "set:Atari - 2600/Rabbit Transit (USA).zip": {
       "system": "2600",
       "crc": "517e5561",
-      "600": "e535a23f:d05915c5",
-      "1800": "e535a23f:d05915c5",
-      "3000": "e535a23f:d05915c5"
+      "600": "e535a23f:98d58dc5",
+      "1800": "e535a23f:98d58dc5",
+      "3000": "e535a23f:98d58dc5"
     },
     "set:Atari - 2600/Racing Car (USA).zip": {
       "system": "2600",
       "crc": "f78489b0",
-      "600": "c84ed5b5:84b92e91",
-      "1800": "338856fe:89971d61",
-      "3000": "eaaec9b7:52900871"
+      "600": "c84ed5b5:081b082d",
+      "1800": "338856fe:0ff3de2d",
+      "3000": "eaaec9b7:793209ed"
     },
     "set:Atari - 2600/Racquetball (USA).zip": {
       "system": "2600",
       "crc": "7eef9ac0",
-      "600": "fe29ebad:270424b7",
-      "1800": "630c65e9:dfbfffe1",
-      "3000": "41ffeb38:eda01f99"
+      "600": "fe29ebad:c8b003c1",
+      "1800": "630c65e9:70b67831",
+      "3000": "41ffeb38:3de2d199"
     },
     "set:Atari - 2600/Radar (USA).zip": {
       "system": "2600",
       "crc": "5161a246",
-      "600": "f8b33c5b:4d07d09c",
-      "1800": "f02121a3:656d07bc",
-      "3000": "f113ddd5:85b2f21c"
+      "600": "f8b33c5b:cbed2a53",
+      "1800": "f02121a3:58466513",
+      "3000": "f113ddd5:af246553"
     },
     "set:Atari - 2600/Radar Lock (USA).zip": {
       "system": "2600",
       "crc": "c29f7285",
-      "600": "cb47b0eb:e72c0cbb",
-      "1800": "73948153:310f61c9",
-      "3000": "d30e22e1:80921070"
+      "600": "cb47b0eb:35d9c065",
+      "1800": "73948153:c34195b1",
+      "3000": "d30e22e1:412cb1b3"
     },
     "set:Atari - 2600/Raft Rider (USA).zip": {
       "system": "2600",
       "crc": "3d1292f8",
-      "600": "63e4480d:d05915c5",
-      "1800": "4f9db673:4ccfcd4e",
-      "3000": "b81426bb:fdf2ce14"
+      "600": "63e4480d:98d58dc5",
+      "1800": "4f9db673:c4ca075b",
+      "3000": "b81426bb:518ee65f"
     },
     "set:Atari - 2600/Raiders of the Lost Ark (USA).zip": {
       "system": "2600",
       "crc": "e05fe273",
-      "600": "fda71497:fae677f3",
-      "1800": "09f4e813:fae677f3",
-      "3000": "e971cee3:fae677f3"
+      "600": "fda71497:69755aa9",
+      "1800": "09f4e813:69755aa9",
+      "3000": "e971cee3:69755aa9"
     },
     "set:Atari - 2600/Ram It (USA).zip": {
       "system": "2600",
       "crc": "582d5b62",
-      "600": "d3c7e820:7d30033a",
-      "1800": "a1b70e3c:89e0b963",
-      "3000": "63eecfdf:5539bbf4"
+      "600": "d3c7e820:d54f7d5b",
+      "1800": "a1b70e3c:3a090699",
+      "3000": "63eecfdf:aa3fb47f"
     },
     "set:Atari - 2600/Rampage! (USA).zip": {
       "system": "2600",
       "crc": "f0b446ac",
-      "600": "46e2637b:38501e13",
-      "1800": "fc2978fe:0d653dae",
-      "3000": "1979dfbd:f847e419"
+      "600": "46e2637b:41b0ff59",
+      "1800": "fc2978fe:5ae0b5df",
+      "3000": "1979dfbd:a64842b5"
     },
     "set:Atari - 2600/Raumpatrouille (USA).zip": {
       "system": "2600",
       "crc": "3dfee54b",
-      "600": "9823da74:25293e6e",
-      "1800": "39abc3b3:9f68ccae",
-      "3000": "11bf33cb:cdf30e51"
+      "600": "9823da74:1b30243f",
+      "1800": "39abc3b3:5b7a03e7",
+      "3000": "11bf33cb:f8c6b475"
     },
     "set:Atari - 2600/Reactor (USA).zip": {
       "system": "2600",
       "crc": "1619e222",
-      "600": "6db720a5:dcc1435d",
-      "1800": "921a61c3:4f16aa8a",
-      "3000": "8ab86880:02d52be1"
+      "600": "6db720a5:58b2e3fd",
+      "1800": "921a61c3:8c244e3b",
+      "3000": "8ab86880:79e99b9d"
     },
     "set:Atari - 2600/RealSports Baseball (USA).zip": {
       "system": "2600",
       "crc": "3c5a1b5f",
-      "600": "1f7eba25:062eed8b",
-      "1800": "226873c0:b9c6ffdb",
-      "3000": "ddd31171:aca44639"
+      "600": "1f7eba25:731f96e5",
+      "1800": "226873c0:5038e035",
+      "3000": "ddd31171:9500eff9"
     },
     "set:Atari - 2600/RealSports Boxing (USA).zip": {
       "system": "2600",
       "crc": "3398a1b2",
-      "600": "e4b26c8e:2a0a2e01",
-      "1800": "4b2f7ac7:9febed0f",
-      "3000": "f2b53fc0:07f25a5e"
+      "600": "e4b26c8e:107a57a5",
+      "1800": "4b2f7ac7:894a6d71",
+      "3000": "f2b53fc0:ce705f27"
     },
     "set:Atari - 2600/RealSports Football (USA).zip": {
       "system": "2600",
       "crc": "f89f64ef",
-      "600": "269b363b:7471851b",
-      "1800": "759cd059:c83c84d5",
-      "3000": "926925af:9a15ee6c"
+      "600": "269b363b:70a6a181",
+      "1800": "759cd059:640dbef1",
+      "3000": "926925af:21b6b68b"
     },
     "set:Atari - 2600/RealSports Soccer (USA).zip": {
       "system": "2600",
       "crc": "02d89819",
-      "600": "1ab73624:f3c18e17",
-      "1800": "ab9e2870:2365bac9",
-      "3000": "c78d50c0:d731b44d"
+      "600": "1ab73624:fe826ce5",
+      "1800": "ab9e2870:c88009f1",
+      "3000": "c78d50c0:0776d731"
     },
     "set:Atari - 2600/RealSports Tennis (USA).zip": {
       "system": "2600",
       "crc": "379001a0",
-      "600": "21b0626b:67070cde",
-      "1800": "9dd6c54b:6c11475a",
-      "3000": "59ed7e97:6c11475a"
+      "600": "21b0626b:cb27c97b",
+      "1800": "9dd6c54b:883a6f37",
+      "3000": "59ed7e97:883a6f37"
     },
     "set:Atari - 2600/RealSports Volleyball (USA).zip": {
       "system": "2600",
       "crc": "54fc9eb2",
-      "600": "f2998fe3:7f4db1f0",
-      "1800": "c7444107:eecdb89a",
-      "3000": "1bc89754:99c7eeec"
+      "600": "f2998fe3:2e9e638f",
+      "1800": "c7444107:7a9545bb",
+      "3000": "1bc89754:5cf367b3"
     },
     "set:Atari - 2600/Red Sea Crossing (USA).zip": {
       "system": "2600",
       "crc": "e81e232a",
-      "600": "8e6a9eb3:5ee98b0f",
-      "1800": "47bbee91:1f5a82f9",
-      "3000": "b1b07bb5:a5dd96c3"
+      "600": "8e6a9eb3:98001009",
+      "1800": "47bbee91:134959d5",
+      "3000": "b1b07bb5:53d2d02d"
     },
     "set:Atari - 2600/Rescue Terra I (USA).zip": {
       "system": "2600",
       "crc": "a509ad53",
-      "600": "f3b2022d:49c6f5e5",
-      "1800": "bfe5bef7:15476495",
-      "3000": "18628451:ef2779bf"
+      "600": "f3b2022d:6fd10b85",
+      "1800": "bfe5bef7:568421e5",
+      "3000": "18628451:63f0f865"
     },
     "set:Atari - 2600/Revenge of the Beefsteak Tomatoes (USA).zip": {
       "system": "2600",
       "crc": "243a36df",
-      "600": "9828592e:5fe4a22c",
-      "1800": "a5d02e4e:ab8b7d11",
-      "3000": "ee4aab8b:2c750541"
+      "600": "9828592e:970afaef",
+      "1800": "a5d02e4e:72e7c62d",
+      "3000": "ee4aab8b:9a3cb96d"
     },
     "set:Atari - 2600/Riddle of the Sphinx (USA).zip": {
       "system": "2600",
       "crc": "183a87e3",
-      "600": "a31b457d:d03e8a21",
-      "1800": "d0f52850:cb3d8121",
-      "3000": "061458e3:cb3d8121"
+      "600": "a31b457d:d545916d",
+      "1800": "d0f52850:4874a96d",
+      "3000": "061458e3:4874a96d"
     },
     "set:Atari - 2600/River Patrol (USA).zip": {
       "system": "2600",
       "crc": "c820bd75",
-      "600": "db2a8e49:f465de9d",
-      "1800": "538e0644:2073ea43",
-      "3000": "d39c70c2:52f37251"
+      "600": "db2a8e49:8dbc6049",
+      "1800": "538e0644:982463e9",
+      "3000": "d39c70c2:ac3d0fd1"
     },
     "set:Atari - 2600/River Raid (USA).zip": {
       "system": "2600",
       "crc": "c3eb7e1e",
-      "600": "f7ed2826:beb83ee8",
-      "1800": "65d19254:28a79746",
-      "3000": "79bd9d4f:219077f4"
+      "600": "f7ed2826:d1511de3",
+      "1800": "65d19254:c22c2bbf",
+      "3000": "79bd9d4f:d628fbd3"
     },
     "set:Atari - 2600/River Raid II (USA).zip": {
       "system": "2600",
       "crc": "27d2df2c",
-      "600": "7e439ba5:60507435",
-      "1800": "a141a810:60507435",
-      "3000": "d0dab028:60507435"
+      "600": "7e439ba5:23554591",
+      "1800": "a141a810:23554591",
+      "3000": "d0dab028:23554591"
     },
     "set:Atari - 2600/Road Runner (USA).zip": {
       "system": "2600",
       "crc": "cb79c061",
-      "600": "3dcd8cf0:4e9b12fc",
-      "1800": "ff93c249:fc625363",
-      "3000": "d0e06003:739b9227"
+      "600": "3dcd8cf0:67a0c5b3",
+      "1800": "ff93c249:15ade081",
+      "3000": "d0e06003:55987021"
     },
     "set:Atari - 2600/Robin Hood (USA).zip": {
       "system": "2600",
       "crc": "df96102b",
-      "600": "cdf96872:dc70c765",
-      "1800": "fcb434d2:43823b01",
-      "3000": "2520679e:002358fd"
+      "600": "cdf96872:55c8f3ed",
+      "1800": "fcb434d2:99309bb9",
+      "3000": "2520679e:76a38be9"
     },
     "set:Atari - 2600/Robot Tank (USA).zip": {
       "system": "2600",
       "crc": "e127c012",
-      "600": "7663dd02:5e46822b",
-      "1800": "61159a6d:30d55cda",
-      "3000": "3e2bae5c:0f401394"
+      "600": "7663dd02:c9cedf75",
+      "1800": "61159a6d:73346dbf",
+      "3000": "3e2bae5c:60073fb3"
     },
     "set:Atari - 2600/Roc 'n Rope (USA).zip": {
       "system": "2600",
       "crc": "9d51c969",
-      "600": "aa7054f8:3bed93a1",
-      "1800": "861fcf73:8be52871",
-      "3000": "b624d4ea:1f83d044"
+      "600": "aa7054f8:5c589111",
+      "1800": "861fcf73:35922191",
+      "3000": "b624d4ea:26b2aff7"
     },
     "set:Atari - 2600/Room of Doom (USA).zip": {
       "system": "2600",
       "crc": "f27fc3be",
-      "600": "76ac9363:38f9979d",
-      "1800": "72790d25:be398d0d",
-      "3000": "bfc6f88d:be398d0d"
+      "600": "76ac9363:957227c5",
+      "1800": "72790d25:82111185",
+      "3000": "bfc6f88d:82111185"
     },
     "set:Atari - 2600/Rubik's Cube (USA).zip": {
       "system": "2600",
       "crc": "37f23cb8",
-      "600": "c13ff711:620c81f1",
-      "1800": "c79fbbb5:e54c0cf7",
-      "3000": "0ae010fb:6745a8fd"
+      "600": "c13ff711:333fb911",
+      "1800": "c79fbbb5:f23f1a39",
+      "3000": "0ae010fb:8ba0a651"
     },
     "set:Atari - 2600/Save Our Ship (USA).zip": {
       "system": "2600",
       "crc": "c15a66e7",
-      "600": "aae40980:e492055c",
-      "1800": "476d7a1b:0b979193",
-      "3000": "acda3f1f:9185c0db"
+      "600": "aae40980:e501e913",
+      "1800": "476d7a1b:f3e0e9b5",
+      "3000": "acda3f1f:4a9b52dd"
     },
     "set:Atari - 2600/Sea Battle (USA).zip": {
       "system": "2600",
       "crc": "83b4eb19",
-      "600": "30d1874e:d8e6ef45",
-      "1800": "7ae79c3a:6b2ad129",
-      "3000": "6468566e:62acc3c9"
+      "600": "30d1874e:028fd4c5",
+      "1800": "7ae79c3a:3c59e60d",
+      "3000": "6468566e:200ce2cd"
     },
     "set:Atari - 2600/Sea Hawk (USA).zip": {
       "system": "2600",
       "crc": "5224dc7b",
-      "600": "3ff6946a:4f1d0b7d",
-      "1800": "b024228f:09c1d71f",
-      "3000": "7ddecf78:bf1ad4f9"
+      "600": "3ff6946a:649d8b41",
+      "1800": "b024228f:d11a7ec9",
+      "3000": "7ddecf78:970e0fc1"
     },
     "set:Atari - 2600/Sea Hunt ~ Scuba Diver (USA).zip": {
       "system": "2600",
       "crc": "f94a8aec",
-      "600": "6b632d5d:58547a83",
-      "1800": "03dbd1d4:80352e25",
-      "3000": "681edcef:4c313e71"
+      "600": "6b632d5d:37287d89",
+      "1800": "03dbd1d4:3c55ea7d",
+      "3000": "681edcef:32ab7c7d"
     },
     "set:Atari - 2600/Sea Monster (USA).zip": {
       "system": "2600",
       "crc": "d6490bf3",
-      "600": "085627fa:a8850f2a",
-      "1800": "8637d81c:513a64f3",
-      "3000": "b493c7ce:b1c7d649"
+      "600": "085627fa:d760a38b",
+      "1800": "8637d81c:f18a7d79",
+      "3000": "b493c7ce:7da8356d"
     },
     "set:Atari - 2600/Seaquest (USA).zip": {
       "system": "2600",
       "crc": "8658e8d9",
-      "600": "9cc0657c:514e5318",
-      "1800": "92b17a87:033a11aa",
-      "3000": "39c9ae8b:fe63e466"
+      "600": "9cc0657c:acead663",
+      "1800": "92b17a87:a57eb7ef",
+      "3000": "39c9ae8b:b52a6877"
     },
     "set:Atari - 2600/Secret Quest (USA).zip": {
       "system": "2600",
       "crc": "93c9eb47",
-      "600": "3094e465:0c4d8e57",
-      "1800": "46cd2c7f:11278b9e",
-      "3000": "6fd1e0b0:53f5b245"
+      "600": "3094e465:3aea38c5",
+      "1800": "46cd2c7f:11c9a143",
+      "3000": "6fd1e0b0:0e460db5"
     },
     "set:Atari - 2600/See Saw (Europe).zip": {
       "system": "2600",
       "crc": "6c6c3249",
-      "600": "fc512fab:f9cd770f",
-      "1800": "78ed0eee:15965f3b",
-      "3000": "175ba144:ea03307d"
+      "600": "fc512fab:7b57f461",
+      "1800": "78ed0eee:fa06f7d9",
+      "3000": "175ba144:1ee0b265"
     },
     "set:Atari - 2600/Sentinel (USA).zip": {
       "system": "2600",
       "crc": "d457b245",
-      "600": "b5f61548:276d1ab9",
-      "1800": "fb89d1bd:9f1a4695",
-      "3000": "da5c9f90:4ccb3951"
+      "600": "b5f61548:0083f4b5",
+      "1800": "fb89d1bd:36009309",
+      "3000": "da5c9f90:3e581381"
     },
     "set:Atari - 2600/Shootin' Gallery (USA).zip": {
       "system": "2600",
       "crc": "b89aff8b",
-      "600": "40b316cc:ca7633ee",
-      "1800": "df57cd28:6c4ad946",
-      "3000": "25a058fe:cd36f5d7"
+      "600": "40b316cc:556fd77b",
+      "1800": "df57cd28:69f507af",
+      "3000": "25a058fe:e9bf9171"
     },
     "set:Atari - 2600/Shuttle Orbiter (USA).zip": {
       "system": "2600",
       "crc": "253d6396",
-      "600": "3c1206fc:8ffb690c",
-      "1800": "3d3e00a4:966b6b72",
-      "3000": "ba672427:7f21cf46"
+      "600": "3c1206fc:63c2ecdb",
+      "1800": "3d3e00a4:56c2fb7b",
+      "3000": "ba672427:9fe2ef07"
     },
     "set:Atari - 2600/Sir Lancelot (USA).zip": {
       "system": "2600",
       "crc": "eb792891",
-      "600": "00930ec8:3e709b77",
-      "1800": "26624c29:1ba37827",
-      "3000": "6a6aa4ab:271a4c11"
+      "600": "00930ec8:107d6ced",
+      "1800": "26624c29:255a8e6d",
+      "3000": "6a6aa4ab:97da3ced"
     },
     "set:Atari - 2600/Skate Boardin' (USA).zip": {
       "system": "2600",
       "crc": "6ee721f7",
-      "600": "4a9a427a:5b0a0203",
-      "1800": "f96b6440:bc66cb20",
-      "3000": "89de5cfb:10de87ff"
+      "600": "4a9a427a:60f0ed85",
+      "1800": "f96b6440:4a68fddf",
+      "3000": "89de5cfb:feafc149"
     },
     "set:Atari - 2600/Skeet Shoot (USA).zip": {
       "system": "2600",
       "crc": "57d69b13",
-      "600": "faf874a7:f7e71bea",
-      "1800": "20909535:137281e6",
-      "3000": "872eb68d:59dd71e6"
+      "600": "faf874a7:4979485b",
+      "1800": "20909535:61876c0b",
+      "3000": "872eb68d:e46bac0b"
     },
     "set:Atari - 2600/Ski Hunt (Europe).zip": {
       "system": "2600",
       "crc": "5df00a09",
-      "600": "cfa08488:d05915c5",
-      "1800": "cfa08488:d05915c5",
-      "3000": "cfa08488:d05915c5"
+      "600": "cfa08488:98d58dc5",
+      "1800": "cfa08488:98d58dc5",
+      "3000": "cfa08488:98d58dc5"
     },
     "set:Atari - 2600/Ski Run (USA).zip": {
       "system": "2600",
       "crc": "d6634a09",
-      "600": "b0ed1af0:d7710c2b",
-      "1800": "7908c750:0d2df14f",
-      "3000": "e90099a6:3da0975e"
+      "600": "b0ed1af0:9f9c773d",
+      "1800": "7908c750:21e3ffad",
+      "3000": "e90099a6:f94f6977"
     },
     "set:Atari - 2600/Skiing (USA).zip": {
       "system": "2600",
       "crc": "35f80a22",
-      "600": "84752452:0cd8f1e1",
-      "1800": "8211f9fc:4336b023",
-      "3000": "0dffb6cc:4336b023"
+      "600": "84752452:7a1bfa05",
+      "1800": "8211f9fc:a2e96025",
+      "3000": "0dffb6cc:a2e96025"
     },
     "set:Atari - 2600/Sky Diver ~ Dare Diver (USA).zip": {
       "system": "2600",
       "crc": "00312ea9",
-      "600": "b193de37:dd4f6683",
-      "1800": "eb4d52b2:b88034c7",
-      "3000": "f329ee3e:302ec4bf"
+      "600": "b193de37:c4cece65",
+      "1800": "eb4d52b2:9a061855",
+      "3000": "f329ee3e:1b5ba65d"
     },
     "set:Atari - 2600/Sky Jinks (USA).zip": {
       "system": "2600",
       "crc": "96f8cf59",
-      "600": "33ccf56e:73b06deb",
-      "1800": "5cf0f99a:a153ee5d",
-      "3000": "6850bd37:1bc153ee"
+      "600": "33ccf56e:a1f67b4d",
+      "1800": "5cf0f99a:b0330ed1",
+      "3000": "6850bd37:e4f3497b"
     },
     "set:Atari - 2600/Sky Skipper (USA).zip": {
       "system": "2600",
       "crc": "cc6e0f22",
-      "600": "35c6b868:6bf84ca2",
-      "1800": "4d08a90e:52eb2838",
-      "3000": "1af4dbb2:643e72ef"
+      "600": "35c6b868:20896dd3",
+      "1800": "4d08a90e:7b9ed49b",
+      "3000": "1af4dbb2:f3a591e1"
     },
     "set:Atari - 2600/Slot Machine ~ Slots (USA).zip": {
       "system": "2600",
       "crc": "cb378d95",
-      "600": "2d79bf5b:aced00cd",
-      "1800": "32c63800:dab94503",
-      "3000": "4976ae32:9ed8fb03"
+      "600": "2d79bf5b:2b8c3c5d",
+      "1800": "32c63800:b2c53e69",
+      "3000": "4976ae32:ca2cf5e9"
     },
     "set:Atari - 2600/Slot Racers ~ Maze (USA).zip": {
       "system": "2600",
       "crc": "177dbdf8",
-      "600": "a63d29a3:0572b145",
-      "1800": "198ab381:13de3945",
-      "3000": "c8016585:13de3945"
+      "600": "a63d29a3:fe5052c5",
+      "1800": "198ab381:a10a54c5",
+      "3000": "c8016585:a10a54c5"
     },
     "set:Atari - 2600/Smurf - Rescue in Gargamel's Castle (USA).zip": {
       "system": "2600",
       "crc": "e0624a7f",
-      "600": "ce45bd7d:b5237e3a",
-      "1800": "54882a07:f16a00b7",
-      "3000": "af4a980f:ee9a9a81"
+      "600": "ce45bd7d:e337acd3",
+      "1800": "54882a07:0bb8183d",
+      "3000": "af4a980f:1cdc621d"
     },
     "set:Atari - 2600/Smurfs Save the Day (USA).zip": {
       "system": "2600",
       "crc": "ad89c697",
-      "600": "316dffa8:9def678c",
-      "1800": "b0ef03dc:e2c36679",
-      "3000": "21332190:861639d5"
+      "600": "316dffa8:c3e001e7",
+      "1800": "b0ef03dc:7b121ee1",
+      "3000": "21332190:48a7bb01"
     },
     "set:Atari - 2600/Sneak 'n Peek (USA).zip": {
       "system": "2600",
       "crc": "93b17c39",
-      "600": "8e30b67a:8c609258",
-      "1800": "c6fd49fb:bbc3ec17",
-      "3000": "3e5f9618:06627b82"
+      "600": "8e30b67a:d27768ff",
+      "1800": "c6fd49fb:f5695d6d",
+      "3000": "3e5f9618:bce61bf3"
     },
     "set:Atari - 2600/Snoopy and the Red Baron (USA).zip": {
       "system": "2600",
       "crc": "d1039967",
-      "600": "9143759a:0654e3e0",
-      "1800": "5ce21641:e73bc9aa",
-      "3000": "ba380d2d:f956da9b"
+      "600": "9143759a:84632ea3",
+      "1800": "5ce21641:367a4477",
+      "3000": "ba380d2d:9197b981"
     },
     "set:Atari - 2600/Solar Fox (USA).zip": {
       "system": "2600",
       "crc": "d2ca6ce8",
-      "600": "be787591:3126a9d7",
-      "1800": "fce40bba:1c418279",
-      "3000": "bd3881b3:d5a0095d"
+      "600": "be787591:4f29feb9",
+      "1800": "fce40bba:3b146cf5",
+      "3000": "bd3881b3:cc9475fd"
     },
     "set:Atari - 2600/Solar Storm (USA).zip": {
       "system": "2600",
       "crc": "a970b3e3",
-      "600": "4c273093:2dfd5ee7",
-      "1800": "4ef3d75b:fb5ef2ac",
-      "3000": "bcaf6e43:3bc4dd2f"
+      "600": "4c273093:f993cf29",
+      "1800": "4ef3d75b:181602cb",
+      "3000": "bcaf6e43:016876e5"
     },
     "set:Atari - 2600/Solaris (USA).zip": {
       "system": "2600",
       "crc": "2b87850e",
-      "600": "c583b98e:5584d710",
-      "1800": "aad1ce09:e3662eaa",
-      "3000": "5e785119:6580ad97"
+      "600": "c583b98e:4658160b",
+      "1800": "aad1ce09:568e6b5f",
+      "3000": "5e785119:b47b96ad"
     },
     "set:Atari - 2600/Sorcerer (USA).zip": {
       "system": "2600",
       "crc": "c7734be6",
-      "600": "5e19da34:3113fa77",
-      "1800": "48386d05:4e51db4d",
-      "3000": "0715932a:9e174db9"
+      "600": "5e19da34:4f637461",
+      "1800": "48386d05:760f17dd",
+      "3000": "0715932a:72a4afbd"
     },
     "set:Atari - 2600/Sorcerer's Apprentice (USA).zip": {
       "system": "2600",
       "crc": "e5dbfed1",
-      "600": "1e351aea:385cb811",
-      "1800": "f1349241:81662f6f",
-      "3000": "bbc1565e:18eb27c5"
+      "600": "1e351aea:e1f14e75",
+      "1800": "f1349241:02b81f2d",
+      "3000": "bbc1565e:11db74dd"
     },
     "set:Atari - 2600/Space Attack (USA).zip": {
       "system": "2600",
       "crc": "b34a3e57",
-      "600": "5b323a6b:485f20c5",
-      "1800": "6a1f3c41:9958ad7d",
-      "3000": "6f697f60:20c2559d"
+      "600": "5b323a6b:aadf83c5",
+      "1800": "6a1f3c41:e122eb99",
+      "3000": "6f697f60:14d47401"
     },
     "set:Atari - 2600/Space Cavern (USA).zip": {
       "system": "2600",
       "crc": "3b0ffd89",
-      "600": "a5c08184:95c1a909",
-      "1800": "57f31689:2f636680",
-      "3000": "5d268672:6eb406db"
+      "600": "a5c08184:b75ecb3d",
+      "1800": "57f31689:7a3b8eb7",
+      "3000": "5d268672:64e1c341"
     },
     "set:Atari - 2600/Space Invaders (USA).zip": {
       "system": "2600",
       "crc": "a6e867b3",
-      "600": "0af3488a:5ae3bc0f",
-      "1800": "e77b0da2:afb2f99e",
-      "3000": "744c31a9:81a6d4cf"
+      "600": "0af3488a:241558d9",
+      "1800": "e77b0da2:0922cf23",
+      "3000": "744c31a9:ce3f702d"
     },
     "set:Atari - 2600/Space Jockey (USA).zip": {
       "system": "2600",
       "crc": "ab24d73e",
-      "600": "dd2d5642:d5a74b26",
-      "1800": "05e292df:eb228370",
-      "3000": "e02baf6e:ca30ebc6"
+      "600": "dd2d5642:02cadde7",
+      "1800": "05e292df:8a0ccf47",
+      "3000": "e02baf6e:6c470dc3"
     },
     "set:Atari - 2600/Space Shuttle - A Journey into Space (USA).zip": {
       "system": "2600",
       "crc": "dd210cf3",
-      "600": "7b1cca78:364cedcf",
-      "1800": "f4b9e753:1f57264b",
-      "3000": "39b6b54e:134f9f07"
+      "600": "7b1cca78:3827ab5d",
+      "1800": "f4b9e753:510c3135",
+      "3000": "39b6b54e:5f425b39"
     },
     "set:Atari - 2600/Space Tunnel (USA).zip": {
       "system": "2600",
       "crc": "1b62e1b8",
-      "600": "af5f69a2:e08f3b58",
-      "1800": "f89cf0a8:93890ee5",
-      "3000": "6fd2b52d:93890ee5"
+      "600": "af5f69a2:7cfa335b",
+      "1800": "f89cf0a8:b570a33d",
+      "3000": "6fd2b52d:b570a33d"
     },
     "set:Atari - 2600/Space War ~ Space Combat (USA).zip": {
       "system": "2600",
       "crc": "65622f2a",
-      "600": "ffb0de60:a51f8125",
-      "1800": "43132f68:3661ebf5",
-      "3000": "fc39c3cb:0d405ad9"
+      "600": "ffb0de60:b1f4e225",
+      "1800": "43132f68:b512c5c1",
+      "3000": "fc39c3cb:6ea27591"
     },
     "set:Atari - 2600/SpaceMaster X-7 (USA).zip": {
       "system": "2600",
       "crc": "e554d7d0",
-      "600": "fcfa2b1d:db14606f",
-      "1800": "d1e1ec5e:b18e8453",
-      "3000": "dfcd279f:43d1496b"
+      "600": "fcfa2b1d:d7d857cd",
+      "1800": "d1e1ec5e:2c14b2cd",
+      "3000": "dfcd279f:491e0219"
     },
     "set:Atari - 2600/Spacechase (USA).zip": {
       "system": "2600",
       "crc": "2954d22d",
-      "600": "2be06775:156542bd",
-      "1800": "1f99224e:e06a3728",
-      "3000": "e4281d6d:f909b42d"
+      "600": "2be06775:f705ce45",
+      "1800": "1f99224e:6b7b9d07",
+      "3000": "e4281d6d:a60ba805"
     },
     "set:Atari - 2600/Spider Fighter (USA).zip": {
       "system": "2600",
       "crc": "bf0941f6",
-      "600": "65e13a09:68ace5e4",
-      "1800": "5d3187d3:a0638e36",
-      "3000": "3912f564:664626f6"
+      "600": "65e13a09:5e2c45bf",
+      "1800": "5d3187d3:82f4a82b",
+      "3000": "3912f564:af5421f7"
     },
     "set:Atari - 2600/Spider Maze (USA).zip": {
       "system": "2600",
       "crc": "fbc1911d",
-      "600": "bc401170:98cc73e5",
-      "1800": "7753c34e:8195cc30",
-      "3000": "90c3630f:8d29fbbd"
+      "600": "bc401170:90f2d4f9",
+      "1800": "7753c34e:ce8f2f1b",
+      "3000": "90c3630f:56dc3be5"
     },
     "set:Atari - 2600/Spider-Man (USA).zip": {
       "system": "2600",
       "crc": "4dfea848",
-      "600": "516d3154:d54b856c",
-      "1800": "bfe6fde6:3e64994e",
-      "3000": "f7bbd82a:27c900ae"
+      "600": "516d3154:6abdc75f",
+      "1800": "bfe6fde6:7220b8fb",
+      "3000": "f7bbd82a:657ac213"
     },
     "set:Atari - 2600/Spike's Peak (USA).zip": {
       "system": "2600",
       "crc": "50efea8d",
-      "600": "a7f01e74:2d123707",
-      "1800": "91ce8049:3e6b8f09",
-      "3000": "2787a448:86349176"
+      "600": "a7f01e74:b04a9efd",
+      "1800": "91ce8049:f99e85c5",
+      "3000": "2787a448:c53ef223"
     },
     "set:Atari - 2600/Spitfire Attack (USA).zip": {
       "system": "2600",
       "crc": "093507d8",
-      "600": "982402b9:7fc4ed29",
-      "1800": "8755e272:ef7fd0c1",
-      "3000": "1920a4ce:e5a5f571"
+      "600": "982402b9:69812069",
+      "1800": "8755e272:f1836661",
+      "3000": "1920a4ce:964b808d"
     },
     "set:Atari - 2600/Springer (USA).zip": {
       "system": "2600",
       "crc": "dd183a4f",
-      "600": "e45dc7b4:a39ad054",
-      "1800": "8535efe8:906190f2",
-      "3000": "776a767c:ef974003"
+      "600": "e45dc7b4:943f82d3",
+      "1800": "8535efe8:37870203",
+      "3000": "776a767c:33958b71"
     },
     "set:Atari - 2600/Sprint Master (USA).zip": {
       "system": "2600",
       "crc": "c495904e",
-      "600": "4b920caa:4d23be6f",
-      "1800": "f632372f:5ed5694b",
-      "3000": "f7f16f8b:0b905969"
+      "600": "4b920caa:862c07e1",
+      "1800": "f632372f:0c00b839",
+      "3000": "f7f16f8b:f2148ac5"
     },
     "set:Atari - 2600/Spy Hunter (USA).zip": {
       "system": "2600",
       "crc": "4f804e49",
-      "600": "ec95dae5:9f3de7c7",
-      "1800": "ceae7a50:2e30237f",
-      "3000": "10d0a32d:af5f3ff1"
+      "600": "ec95dae5:74bb1169",
+      "1800": "ceae7a50:ee8ad405",
+      "3000": "10d0a32d:4b2a0325"
     },
     "set:Atari - 2600/Squeeze Box (USA).zip": {
       "system": "2600",
       "crc": "d37f3fb3",
-      "600": "554779bc:10fe88e5",
-      "1800": "6ed79c0d:44dbb530",
-      "3000": "6565c998:7272e370"
+      "600": "554779bc:1b1df91d",
+      "1800": "6ed79c0d:51bea0f7",
+      "3000": "6565c998:d39b3d17"
     },
     "set:Atari - 2600/Squirrel ~ O Esquilo (USA).zip": {
       "system": "2600",
       "crc": "ac2920ef",
-      "600": "b06e23ec:f71711cd",
-      "1800": "35903330:23e5b906",
-      "3000": "2865ccc5:9335bc6e"
+      "600": "b06e23ec:29e9e2f9",
+      "1800": "35903330:d19d80bf",
+      "3000": "2865ccc5:193b0f43"
     },
     "set:Atari - 2600/Sssnake (USA).zip": {
       "system": "2600",
       "crc": "1b5b0212",
-      "600": "dfad7512:1e6766c5",
-      "1800": "2fa2c20e:71f76a33",
-      "3000": "5bf4a02e:71f76a33"
+      "600": "dfad7512:69e24a85",
+      "1800": "2fa2c20e:504633e5",
+      "3000": "5bf4a02e:504633e5"
     },
     "set:Atari - 2600/Stampede (USA).zip": {
       "system": "2600",
       "crc": "740800f3",
-      "600": "d4ecaa65:9e2237c9",
-      "1800": "0a5732ba:f120f4fa",
-      "3000": "35212a76:f120f4fa"
+      "600": "d4ecaa65:bd4a0ea1",
+      "1800": "0a5732ba:e385767b",
+      "3000": "35212a76:e385767b"
     },
     "set:Atari - 2600/Star Fox (USA).zip": {
       "system": "2600",
       "crc": "915ec040",
-      "600": "a4458459:ae5d4c36",
-      "1800": "bc7704e7:5d81c7dc",
-      "3000": "a1c517be:cf0f915c"
+      "600": "a4458459:b2c18807",
+      "1800": "bc7704e7:1cdad107",
+      "3000": "a1c517be:bedd3507"
     },
     "set:Atari - 2600/Star Raiders (USA).zip": {
       "system": "2600",
       "crc": "2ae193ee",
-      "600": "f690f081:26405dcf",
-      "1800": "ade36df6:cf8a95e3",
-      "3000": "5bb4ba79:43e279d8"
+      "600": "f690f081:c76d587d",
+      "1800": "ade36df6:200981d1",
+      "3000": "5bb4ba79:f1cd0097"
     },
     "set:Atari - 2600/Star Ship ~ Outer Space (USA).zip": {
       "system": "2600",
       "crc": "6609267e",
-      "600": "8e944e6a:d6824461",
-      "1800": "b98032bb:b299b611",
-      "3000": "fa792153:44218568"
+      "600": "8e944e6a:8c9e5dc5",
+      "1800": "b98032bb:e5495c6d",
+      "3000": "fa792153:1b156b07"
     },
     "set:Atari - 2600/Star Strike (USA).zip": {
       "system": "2600",
       "crc": "936a596d",
-      "600": "edb90051:32895978",
-      "1800": "69c6c358:034a7e41",
-      "3000": "aea28765:fba12693"
+      "600": "edb90051:3cb7feab",
+      "1800": "69c6c358:a6263c11",
+      "3000": "aea28765:a24c9645"
     },
     "set:Atari - 2600/Star Trek - Strategic Operations Simulator (USA).zip": {
       "system": "2600",
       "crc": "820ea8a2",
-      "600": "ed09c21f:1d5a4c69",
-      "1800": "edd314ee:0f7a65c4",
-      "3000": "ff0675fd:cfa06bc4"
+      "600": "ed09c21f:782c2645",
+      "1800": "edd314ee:b3c07c57",
+      "3000": "ff0675fd:d7661657"
     },
     "set:Atari - 2600/Star Voyager (USA).zip": {
       "system": "2600",
       "crc": "4fe8477f",
-      "600": "e73b437b:fbbcc6fd",
-      "1800": "56a4c636:adafc2c5",
-      "3000": "70203e70:efa856e1"
+      "600": "e73b437b:746157d1",
+      "1800": "56a4c636:92b00b15",
+      "3000": "70203e70:ac98493d"
     },
     "set:Atari - 2600/Star Wars - Jedi Arena (USA).zip": {
       "system": "2600",
       "crc": "9e36d347",
-      "600": "f4092947:a152c985",
-      "1800": "6f77dde2:693a4114",
-      "3000": "45625344:0639d52c"
+      "600": "f4092947:f7c50951",
+      "1800": "6f77dde2:8efa352f",
+      "3000": "45625344:91f103e7"
     },
     "set:Atari - 2600/Star Wars - Return of the Jedi - Death Star Battle (USA).zip": {
       "system": "2600",
       "crc": "0886a55d",
-      "600": "3a30f89f:204ff144",
-      "1800": "6039ba66:cc4ce618",
-      "3000": "5b945c5d:ddd77060"
+      "600": "3a30f89f:f31b208b",
+      "1800": "6039ba66:ccab16e3",
+      "3000": "5b945c5d:0b49b393"
     },
     "set:Atari - 2600/Star Wars - The Arcade Game (USA).zip": {
       "system": "2600",
       "crc": "65c31ca4",
-      "600": "a20d4a02:2cd0d0db",
-      "1800": "dabddc4f:fde5ae33",
-      "3000": "61dbb50d:ac866109"
+      "600": "a20d4a02:56d130a5",
+      "1800": "dabddc4f:f18d98b5",
+      "3000": "61dbb50d:68b473e5"
     },
     "set:Atari - 2600/Star Wars - The Empire Strikes Back (USA).zip": {
       "system": "2600",
       "crc": "ee8c9a89",
-      "600": "67bf5bfa:4ff96fd5",
-      "1800": "a638edb8:280b5fe5",
-      "3000": "b99d7244:4dde1ab9"
+      "600": "67bf5bfa:e6099841",
+      "1800": "a638edb8:8dc0beb5",
+      "3000": "b99d7244:80ea756d"
     },
     "set:Atari - 2600/StarMaster (USA).zip": {
       "system": "2600",
       "crc": "25248b4b",
-      "600": "679c0d35:9ff5d4c6",
-      "1800": "f927ef15:efa006d9",
-      "3000": "3bc84043:21d73729"
+      "600": "679c0d35:521d3ad3",
+      "1800": "f927ef15:966a5691",
+      "3000": "3bc84043:622ffaf1"
     },
     "set:Atari - 2600/Stargate (USA).zip": {
       "system": "2600",
       "crc": "cde3530e",
-      "600": "d5cbe69b:0f0d14d7",
-      "1800": "d362eed9:21e6fa8f",
-      "3000": "7ee684fe:f6834794"
+      "600": "d5cbe69b:faecd0f5",
+      "1800": "d362eed9:06b6bc51",
+      "3000": "7ee684fe:d4f99d7f"
     },
     "set:Atari - 2600/Stargunner (USA).zip": {
       "system": "2600",
       "crc": "fca9c17b",
-      "600": "83b47d9d:b63e599a",
-      "1800": "c96728ad:c0fc27da",
-      "3000": "29fe4bf0:f7244f72"
+      "600": "83b47d9d:56336977",
+      "1800": "c96728ad:d9f318e7",
+      "3000": "29fe4bf0:ea5064d3"
     },
     "set:Atari - 2600/Steeplechase (USA).zip": {
       "system": "2600",
       "crc": "5f6c32c3",
-      "600": "4af7e2de:5f729913",
-      "1800": "c7a3d3d6:937b10b0",
-      "3000": "2d2e87a6:6459c8ac"
+      "600": "4af7e2de:dbad3da5",
+      "1800": "c7a3d3d6:da46f43f",
+      "3000": "2d2e87a6:43557033"
     },
     "set:Atari - 2600/Stellar Track (USA).zip": {
       "system": "2600",
       "crc": "a76e93bf",
-      "600": "f9064b6d:589603c3",
-      "1800": "30b025be:6b8b47a1",
-      "3000": "5c771675:58d97014"
+      "600": "f9064b6d:b5af0e69",
+      "1800": "30b025be:7d213ca1",
+      "3000": "5c771675:b1f1ab8b"
     },
     "set:Atari - 2600/Stone Age (USA).zip": {
       "system": "2600",
       "crc": "8bcdb222",
-      "600": "338f87ed:b4c31c59",
-      "1800": "e9e93fe8:9e199d31",
-      "3000": "22ea2a8f:eb14447b"
+      "600": "338f87ed:52c5138d",
+      "1800": "e9e93fe8:b91131bd",
+      "3000": "22ea2a8f:d153d041"
     },
     "set:Atari - 2600/Strategy X (USA).zip": {
       "system": "2600",
       "crc": "2af91a81",
-      "600": "9bc48040:9b4d9bf5",
-      "1800": "a8f149ab:c7e806c3",
-      "3000": "426876a0:1e49ef0e"
+      "600": "9bc48040:9da88375",
+      "1800": "a8f149ab:2280a4e9",
+      "3000": "426876a0:3b53dfeb"
     },
     "set:Atari - 2600/Strawberry Shortcake - Musical Match-Ups (USA).zip": {
       "system": "2600",
       "crc": "fb29e31f",
-      "600": "c140a635:b79ad4ac",
-      "1800": "dca1611d:a3a22c54",
-      "3000": "546d4e6c:a3a22c54"
+      "600": "c140a635:17417c37",
+      "1800": "dca1611d:6ba46aa7",
+      "3000": "546d4e6c:6ba46aa7"
     },
     "set:Atari - 2600/Street Racer ~ Speedway II (USA).zip": {
       "system": "2600",
       "crc": "47592880",
-      "600": "d11d476b:8840a7d1",
-      "1800": "f60b8cb6:c2fb56df",
-      "3000": "daddc449:339ab7b5"
+      "600": "d11d476b:dff558ed",
+      "1800": "f60b8cb6:4bbe6919",
+      "3000": "daddc449:81b1a6d5"
     },
     "set:Atari - 2600/Stronghold (USA).zip": {
       "system": "2600",
       "crc": "bb91ffa6",
-      "600": "95f2c9d3:c3d77ee5",
-      "1800": "1ea86639:125af02d",
-      "3000": "047833ef:42e73988"
+      "600": "95f2c9d3:8272a095",
+      "1800": "1ea86639:0d5989d9",
+      "3000": "047833ef:7fd262fb"
     },
     "set:Atari - 2600/Stunt Man (USA).zip": {
       "system": "2600",
       "crc": "ea30cdd5",
-      "600": "778afb6d:b5228ecb",
-      "1800": "2962a930:cce8632b",
-      "3000": "17405192:c8eb1355"
+      "600": "778afb6d:9514ccc5",
+      "1800": "2962a930:051df445",
+      "3000": "17405192:baddf8a5"
     },
     "set:Atari - 2600/Sub-Scan (USA).zip": {
       "system": "2600",
       "crc": "5069d7da",
-      "600": "cbf74381:a24302f4",
-      "1800": "a06f5e4b:57e77d61",
-      "3000": "fc662e66:5d237ea1"
+      "600": "cbf74381:445d0a03",
+      "1800": "a06f5e4b:b4d80e5d",
+      "3000": "fc662e66:8a57120d"
     },
     "set:Atari - 2600/Submarine Commander (USA).zip": {
       "system": "2600",
       "crc": "3262960a",
-      "600": "27a7d06a:6c4c8616",
-      "1800": "4368e1a0:732d6e3b",
-      "3000": "804612a4:7543e0e5"
+      "600": "27a7d06a:888df077",
+      "1800": "4368e1a0:46f4d49d",
+      "3000": "804612a4:aa2d2b01"
     },
     "set:Atari - 2600/Subterranea (USA).zip": {
       "system": "2600",
       "crc": "2ab951f7",
-      "600": "5acbc600:b2f41f54",
-      "1800": "2b39d565:57e3df95",
-      "3000": "2454f99c:0a274fd0"
+      "600": "5acbc600:a6323823",
+      "1800": "2b39d565:ce1a8bc5",
+      "3000": "2454f99c:322826c3"
     },
     "set:Atari - 2600/Suicide Mission (USA).zip": {
       "system": "2600",
       "crc": "b92c49e3",
-      "600": "df304e01:a31cb825",
-      "1800": "df304e01:a31cb825",
-      "3000": "df304e01:a31cb825"
+      "600": "df304e01:b18c0af5",
+      "1800": "df304e01:b18c0af5",
+      "3000": "df304e01:b18c0af5"
     },
     "set:Atari - 2600/Summer Games (USA).zip": {
       "system": "2600",
       "crc": "b9cd3f86",
-      "600": "b8805125:c1f5277b",
-      "1800": "6d9468d3:c1f5277b",
-      "3000": "95d60fd2:c1f5277b"
+      "600": "b8805125:d84d2d61",
+      "1800": "6d9468d3:d84d2d61",
+      "3000": "95d60fd2:d84d2d61"
     },
     "set:Atari - 2600/Super Baseball (USA).zip": {
       "system": "2600",
       "crc": "c3704b73",
-      "600": "54a43cd3:fa2b4903",
-      "1800": "08199d1e:06c46b35",
-      "3000": "ae60712a:7f0e58a1"
+      "600": "54a43cd3:693d2f39",
+      "1800": "08199d1e:dc5e3afd",
+      "3000": "ae60712a:a562d7e5"
     },
     "set:Atari - 2600/Super Breakout (USA).zip": {
       "system": "2600",
       "crc": "b0f20d31",
-      "600": "b5e362b9:be56422d",
-      "1800": "2db4b68a:289557ad",
-      "3000": "1b9431fe:49077d0d"
+      "600": "b5e362b9:f5c49a35",
+      "1800": "2db4b68a:fdf2b115",
+      "3000": "1b9431fe:7e72da15"
     },
     "set:Atari - 2600/Super Challenge Baseball (USA).zip": {
       "system": "2600",
       "crc": "f7e88ec2",
-      "600": "35aaff5f:7a409334",
-      "1800": "160aba9c:7a409334",
-      "3000": "dfddabdc:7a409334"
+      "600": "35aaff5f:16a724c3",
+      "1800": "160aba9c:16a724c3",
+      "3000": "dfddabdc:16a724c3"
     },
     "set:Atari - 2600/Super Challenge Football (USA).zip": {
       "system": "2600",
       "crc": "55f02efe",
-      "600": "a85ad4af:32bedd1b",
-      "1800": "527aae66:642a039b",
-      "3000": "a1089bb7:5ec784a7"
+      "600": "a85ad4af:ebff06f9",
+      "1800": "527aae66:0da6c7b9",
+      "3000": "a1089bb7:2a90e631"
     },
     "set:Atari - 2600/Super Cobra (USA).zip": {
       "system": "2600",
       "crc": "de97103d",
-      "600": "23b2fa44:593d59d6",
-      "1800": "0357daf5:71d4f060",
-      "3000": "b09d3dcb:8f9159e8"
+      "600": "23b2fa44:0b66d217",
+      "1800": "0357daf5:a7f4e51f",
+      "3000": "b09d3dcb:c07ee007"
     },
     "set:Atari - 2600/Super Football (USA).zip": {
       "system": "2600",
       "crc": "c9b16f3c",
-      "600": "fcae488f:5ecdb900",
-      "1800": "f745dc5c:0fdca826",
-      "3000": "8738be18:8eef2bc9"
+      "600": "fcae488f:739c0443",
+      "1800": "f745dc5c:aaf6a0b3",
+      "3000": "8738be18:f4247535"
     },
     "set:Atari - 2600/Superman (USA).zip": {
       "system": "2600",
       "crc": "afd7317b",
-      "600": "424024c8:a92900d6",
-      "1800": "ac8234ec:48c48e1a",
-      "3000": "84fdbc8b:6e196fc5"
+      "600": "424024c8:b9c2cc37",
+      "1800": "ac8234ec:dba340e3",
+      "3000": "84fdbc8b:bb22b191"
     },
     "set:Atari - 2600/Surfer's Paradise - But Danger Below! (Europe).zip": {
       "system": "2600",
       "crc": "8c68f2ae",
-      "600": "0b357788:5ba0f4d4",
-      "1800": "6c46a2e5:ab3f00d5",
-      "3000": "75b6cdb2:ab3f00d5"
+      "600": "0b357788:b23dc7ef",
+      "1800": "6c46a2e5:efb3665d",
+      "3000": "75b6cdb2:efb3665d"
     },
     "set:Atari - 2600/Surround ~ Chase (USA).zip": {
       "system": "2600",
       "crc": "dcb11f23",
-      "600": "0955d6ab:93671069",
-      "1800": "12a8aa97:612253d9",
-      "3000": "3ecbb1d7:818a9d59"
+      "600": "0955d6ab:eb32e60d",
+      "1800": "12a8aa97:4260028d",
+      "3000": "3ecbb1d7:887c36cd"
     },
     "set:Atari - 2600/Survival Island (USA).zip": {
       "system": "2600",
       "crc": "8ab91d6b",
-      "600": "5e8d0569:75c886dc",
-      "1800": "be8cde8c:dff0c43f",
-      "3000": "134d8e39:77a7c180"
+      "600": "5e8d0569:9568023f",
+      "1800": "be8cde8c:ee2145bd",
+      "3000": "134d8e39:0faeaa77"
     },
     "set:Atari - 2600/Survival Run (USA).zip": {
       "system": "2600",
       "crc": "8c0eea30",
-      "600": "00a7e06b:fa93178f",
-      "1800": "5821a7be:837ccbb5",
-      "3000": "cd60da02:ab4a258f"
+      "600": "00a7e06b:be3be2cd",
+      "1800": "5821a7be:298592c5",
+      "3000": "cd60da02:8e0b60f9"
     },
     "set:Atari - 2600/Sweat! The Decathlon Game (USA).zip": {
       "system": "2600",
       "crc": "f24b44e3",
-      "600": "57fd6cef:43e09a3d",
-      "1800": "7a9b9652:67e60eb5",
-      "3000": "0648bc62:8c47dbb5"
+      "600": "57fd6cef:5ee4d1d1",
+      "1800": "7a9b9652:fb1b8941",
+      "3000": "0648bc62:746baa01"
     },
     "set:Atari - 2600/Sword of Saros (USA).zip": {
       "system": "2600",
       "crc": "d96a3632",
-      "600": "6150114c:42fc2ce3",
-      "1800": "18464271:90c18d7f",
-      "3000": "79ba5e92:340578e3"
+      "600": "6150114c:c80a4531",
+      "1800": "18464271:93f3ea55",
+      "3000": "79ba5e92:78767b31"
     },
     "set:Atari - 2600/SwordQuest - EarthWorld (USA).zip": {
       "system": "2600",
       "crc": "9031a479",
-      "600": "7d4ce397:b8d72b2b",
-      "1800": "49a2d9d7:2619514e",
-      "3000": "db17c90a:67ddfd90"
+      "600": "7d4ce397:0a925991",
+      "1800": "49a2d9d7:f5172d83",
+      "3000": "db17c90a:f2daf857"
     },
     "set:Atari - 2600/SwordQuest - FireWorld (USA).zip": {
       "system": "2600",
       "crc": "6ae46a0c",
-      "600": "19f39466:bae4cdf2",
-      "1800": "f7129859:9791bae3",
-      "3000": "59422dd7:49e657b5"
+      "600": "19f39466:1c8bcad7",
+      "1800": "f7129859:cb514719",
+      "3000": "59422dd7:29307811"
     },
     "set:Atari - 2600/SwordQuest - WaterWorld (USA).zip": {
       "system": "2600",
       "crc": "ca7b4685",
-      "600": "8a1e8b31:232ef23c",
-      "1800": "b929d331:c4994abd",
-      "3000": "cf1ab046:c4994abd"
+      "600": "8a1e8b31:60d1353b",
+      "1800": "b929d331:8e8232e5",
+      "3000": "cf1ab046:8e8232e5"
     },
     "set:Atari - 2600/Swordfight (USA).zip": {
       "system": "2600",
       "crc": "f1ad77be",
-      "600": "b492e65c:d8e5c704",
-      "1800": "e7b62078:c72340ea",
-      "3000": "fe891914:4965c704"
+      "600": "b492e65c:c459888b",
+      "1800": "e7b62078:1a2de343",
+      "3000": "fe891914:1629888b"
     },
     "set:Atari - 2600/TRON - Deadly Discs (USA).zip": {
       "system": "2600",
       "crc": "d35b22f9",
-      "600": "2825805c:29c733b0",
-      "1800": "f7c4bafc:e280823b",
-      "3000": "ff822b03:71129949"
+      "600": "2825805c:4abdf23f",
+      "1800": "f7c4bafc:61421ed9",
+      "3000": "ff822b03:df492d3d"
     },
     "set:Atari - 2600/Tac-Scan (USA).zip": {
       "system": "2600",
       "crc": "a2a42bec",
-      "600": "71264663:06586d87",
-      "1800": "3ead248d:c2109460",
-      "3000": "31ea2a03:272ee345"
+      "600": "71264663:945dcc6d",
+      "1800": "3ead248d:f8525117",
+      "3000": "31ea2a03:0b551d81"
     },
     "set:Atari - 2600/Tanks but No Tanks (USA).zip": {
       "system": "2600",
       "crc": "4adbb1f9",
-      "600": "96754a85:16482587",
-      "1800": "9e977e5b:25993fe8",
-      "3000": "25806378:20dd746c"
+      "600": "96754a85:8885befd",
+      "1800": "9e977e5b:cf56cc13",
+      "3000": "25806378:163ee1b3"
     },
     "set:Atari - 2600/Tapeworm (USA).zip": {
       "system": "2600",
       "crc": "d63474b3",
-      "600": "5ffeba28:2e2e5a5c",
-      "1800": "3aed7699:424b5711",
-      "3000": "613ff156:6e4a2b71"
+      "600": "5ffeba28:dc32244b",
+      "1800": "3aed7699:431ec861",
+      "3000": "613ff156:b692ebb9"
     },
     "set:Atari - 2600/Tapper (USA).zip": {
       "system": "2600",
       "crc": "d28afb2c",
-      "600": "1e424c70:3b39b5c5",
-      "1800": "1e424c70:3b39b5c5",
-      "3000": "1e424c70:3b39b5c5"
+      "600": "1e424c70:3bd60dc5",
+      "1800": "1e424c70:3bd60dc5",
+      "3000": "1e424c70:3bd60dc5"
     },
     "set:Atari - 2600/Tax Avoiders (USA).zip": {
       "system": "2600",
       "crc": "468d734c",
-      "600": "e2a2280a:0bad4728",
-      "1800": "5fa5e3cc:b866a419",
-      "3000": "0f3b0918:dee21811"
+      "600": "e2a2280a:7e177b8f",
+      "1800": "5fa5e3cc:86769a25",
+      "3000": "0f3b0918:ab7e216d"
     },
     "set:Atari - 2600/Taz (USA).zip": {
       "system": "2600",
       "crc": "c9d7ec9b",
-      "600": "660453d4:2ecd01e5",
-      "1800": "60abc47e:dddc59a5",
-      "3000": "3153929f:f073742d"
+      "600": "660453d4:2b519745",
+      "1800": "60abc47e:cdcf2545",
+      "3000": "3153929f:d03fb131"
     },
     "set:Atari - 2600/Tennis (USA).zip": {
       "system": "2600",
       "crc": "0a42515b",
-      "600": "e813ebc3:e5fb05e0",
-      "1800": "275b75c1:56e15cb2",
-      "3000": "1f1edd75:7335975c"
+      "600": "e813ebc3:9f6f4b33",
+      "1800": "275b75c1:dd22c043",
+      "3000": "1f1edd75:5ff0b55f"
     },
     "set:Atari - 2600/Texas Chainsaw Massacre, The (USA).zip": {
       "system": "2600",
       "crc": "ec389caa",
-      "600": "33c2687d:7803178d",
-      "1800": "879a7f43:52124877",
-      "3000": "6c8db25e:49aedeff"
+      "600": "33c2687d:db0cfdf9",
+      "1800": "879a7f43:47511c81",
+      "3000": "6c8db25e:8d734515"
     },
     "set:Atari - 2600/Threshold (USA).zip": {
       "system": "2600",
       "crc": "ce5097fd",
-      "600": "be015da2:5c32c8a3",
-      "1800": "db66652d:9bf1f457",
-      "3000": "2ba01d7a:1826168b"
+      "600": "be015da2:349b619d",
+      "1800": "db66652d:cfe74bf1",
+      "3000": "2ba01d7a:567a27d9"
     },
     "set:Atari - 2600/Thunderground (USA).zip": {
       "system": "2600",
       "crc": "9e67c699",
-      "600": "d45af965:b4077dee",
-      "1800": "3fa0c350:b05f0f19",
-      "3000": "eef473ab:d41d5ed9"
+      "600": "d45af965:085186db",
+      "1800": "3fa0c350:2f59bb71",
+      "3000": "eef473ab:a665d671"
     },
     "set:Atari - 2600/Time Pilot (USA).zip": {
       "system": "2600",
       "crc": "21ee7db4",
-      "600": "dc890f0a:9f424bd7",
-      "1800": "5790cb08:108d79dc",
-      "3000": "0636b19a:f0c53c36"
+      "600": "dc890f0a:4857c449",
+      "1800": "5790cb08:9bb5d4e3",
+      "3000": "0636b19a:3ac989c7"
     },
     "set:Atari - 2600/Time Warp (USA).zip": {
       "system": "2600",
       "crc": "e5bc054d",
-      "600": "6be221aa:aee552b4",
-      "1800": "143709e6:99f339f4",
-      "3000": "4a482c58:00f783bc"
+      "600": "6be221aa:b74b96f3",
+      "1800": "143709e6:27f876c3",
+      "3000": "4a482c58:65ab4c03"
     },
     "set:Atari - 2600/Title Match Pro Wrestling (USA).zip": {
       "system": "2600",
       "crc": "ef708c03",
-      "600": "ddc3cf0d:b1883952",
-      "1800": "ba9a982f:967eed1f",
-      "3000": "59ee094c:e0b8b27e"
+      "600": "ddc3cf0d:29b59a93",
+      "1800": "ba9a982f:9c6cfe6d",
+      "3000": "59ee094c:296b90c3"
     },
     "set:Atari - 2600/Tomarc the Barbarian (USA).zip": {
       "system": "2600",
       "crc": "b5b5ac84",
-      "600": "6f206120:93bc5086",
-      "1800": "33faa6bc:43132d58",
-      "3000": "0b38d16c:f10cd00c"
+      "600": "6f206120:08eda21f",
+      "1800": "33faa6bc:74b435b7",
+      "3000": "0b38d16c:45e08c97"
     },
     "set:Atari - 2600/Tomcat - The F-14 Fighter Simulator (USA).zip": {
       "system": "2600",
       "crc": "8987c473",
-      "600": "6c09058a:70b49ec1",
-      "1800": "528e1dbf:d9b29417",
-      "3000": "3dd2528e:e38af7a9"
+      "600": "6c09058a:998dc531",
+      "1800": "528e1dbf:0b791279",
+      "3000": "3dd2528e:8b978351"
     },
     "set:Atari - 2600/Tooth Protectors (USA).zip": {
       "system": "2600",
       "crc": "fd8c81e5",
-      "600": "5818a181:8a3c3308",
-      "1800": "c4460483:690cafa8",
-      "3000": "57aead4b:34c735c1"
+      "600": "5818a181:8ced6eef",
+      "1800": "c4460483:47a76dcb",
+      "3000": "57aead4b:372fedd5"
     },
     "set:Atari - 2600/Towering Inferno (USA).zip": {
       "system": "2600",
       "crc": "2c7b86b8",
-      "600": "5182ec32:b3b3e665",
-      "1800": "d7d32641:a6c1ff2b",
-      "3000": "41e68295:990f5e6e"
+      "600": "5182ec32:f2a7e6a5",
+      "1800": "d7d32641:04dcc735",
+      "3000": "41e68295:68c3cd2f"
     },
     "set:Atari - 2600/Track and Field (USA).zip": {
       "system": "2600",
       "crc": "21827056",
-      "600": "99e2541d:68bfbfda",
-      "1800": "13e65121:5c3625bd",
-      "3000": "7056f4e4:7e0b5a12"
+      "600": "99e2541d:4da2138f",
+      "1800": "13e65121:9af233d1",
+      "3000": "7056f4e4:e8dc1e13"
     },
     "set:Atari - 2600/Treasure Below (Europe).zip": {
       "system": "2600",
       "crc": "d2cea797",
-      "600": "c7e1edc7:9556f1be",
-      "1800": "de4aec4a:537e27a5",
-      "3000": "3badc7a7:9556f1be"
+      "600": "c7e1edc7:89e5124f",
+      "1800": "de4aec4a:b748cbe9",
+      "3000": "3badc7a7:89e5124f"
     },
     "set:Atari - 2600/Treasure Island (Europe).zip": {
       "system": "2600",
       "crc": "907f1d90",
-      "600": "a45fb9ff:5baf0eb4",
-      "1800": "03ed1182:0374abe7",
-      "3000": "9e37f004:80d21a25"
+      "600": "a45fb9ff:599d70bf",
+      "1800": "03ed1182:b8f07c69",
+      "3000": "9e37f004:62baff7d"
     },
     "set:Atari - 2600/Trick Shot (USA).zip": {
       "system": "2600",
       "crc": "d1ce4634",
-      "600": "b9e28737:17af4fe1",
-      "1800": "1fd3d996:246611c9",
-      "3000": "c74dbd96:d3718c99"
+      "600": "b9e28737:6f43e4cd",
+      "1800": "1fd3d996:14cfc105",
+      "3000": "c74dbd96:196986dd"
     },
     "set:Atari - 2600/Tunnel Runner (USA).zip": {
       "system": "2600",
       "crc": "a02745f8",
-      "600": "ef30eb6a:11c715a5",
-      "1800": "d2142e58:4d5de5ca",
-      "3000": "66b65561:cb9e2452"
+      "600": "ef30eb6a:2800aa49",
+      "1800": "d2142e58:707b644b",
+      "3000": "66b65561:80b6dfdb"
     },
     "set:Atari - 2600/Turmoil (USA).zip": {
       "system": "2600",
       "crc": "8c65298a",
-      "600": "cf8c7a77:327a88a8",
-      "1800": "b483d130:44cd61f3",
-      "3000": "7773f38b:5d3cbc25"
+      "600": "cf8c7a77:d65b0ef3",
+      "1800": "b483d130:b4d3c12d",
+      "3000": "7773f38b:d251a1ad"
     },
     "set:Atari - 2600/Tutankham (USA).zip": {
       "system": "2600",
       "crc": "ec959bf2",
-      "600": "b1f9fa7d:e0acebbe",
-      "1800": "1b81bca6:84b6f45f",
-      "3000": "69cb5c1f:355dd912"
+      "600": "b1f9fa7d:237d8f07",
+      "1800": "1b81bca6:6ca435b1",
+      "3000": "69cb5c1f:0f8db0ff"
     },
     "set:Atari - 2600/Universal Chaos (USA).zip": {
       "system": "2600",
       "crc": "25efa169",
-      "600": "4e41494e:cbd910ed",
-      "1800": "57a80fe2:d17c7f2b",
-      "3000": "6bbecd27:6a7ec857"
+      "600": "4e41494e:a59f46a5",
+      "1800": "57a80fe2:0aa089a5",
+      "3000": "6bbecd27:dd6a8c1d"
     },
     "set:Atari - 2600/Up 'n Down (USA).zip": {
       "system": "2600",
       "crc": "c04c2b58",
-      "600": "17fec2f2:08380fc5",
-      "1800": "17fec2f2:08380fc5",
-      "3000": "17fec2f2:08380fc5"
+      "600": "17fec2f2:ef4781c5",
+      "1800": "17fec2f2:ef4781c5",
+      "3000": "17fec2f2:ef4781c5"
     },
     "set:Atari - 2600/Vanguard (USA).zip": {
       "system": "2600",
       "crc": "c4bec521",
-      "600": "9f5b2378:bf90d994",
-      "1800": "8f5db7f1:c9ed0616",
-      "3000": "2c34c744:0d940614"
+      "600": "9f5b2378:c4f417f3",
+      "1800": "8f5db7f1:89163a1f",
+      "3000": "2c34c744:acd402c7"
     },
     "set:Atari - 2600/Venture (USA).zip": {
       "system": "2600",
       "crc": "85e0ca62",
-      "600": "e9cb88dc:2fac00c5",
-      "1800": "14c344bc:b7425aeb",
-      "3000": "7b64c437:3c8b4cc5"
+      "600": "e9cb88dc:7c804845",
+      "1800": "14c344bc:bf498905",
+      "3000": "7b64c437:e4fd8645"
     },
     "set:Atari - 2600/Video Checkers ~ Checkers (USA).zip": {
       "system": "2600",
       "crc": "3df33335",
-      "600": "4562a9a9:27e50f3d",
-      "1800": "8b529d76:50cf8a5d",
-      "3000": "73afcbd0:27e50f3d"
+      "600": "4562a9a9:5bae5345",
+      "1800": "8b529d76:990f3bb5",
+      "3000": "73afcbd0:5bae5345"
     },
     "set:Atari - 2600/Video Chess (USA).zip": {
       "system": "2600",
       "crc": "b6226a54",
-      "600": "084f4cb6:933182ed",
-      "1800": "5215039f:a80dcd67",
-      "3000": "22a4b203:a80dcd67"
+      "600": "084f4cb6:a1fb6899",
+      "1800": "5215039f:64aa0f01",
+      "3000": "22a4b203:64aa0f01"
     },
     "set:Atari - 2600/Video Jogger (USA).zip": {
       "system": "2600",
       "crc": "28fa8d77",
-      "600": "0ed51180:583eb736",
-      "1800": "c7de33cb:68c1bc01",
-      "3000": "6c2c4304:37b49449"
+      "600": "0ed51180:d5b82837",
+      "1800": "c7de33cb:8c7394e9",
+      "3000": "6c2c4304:e3791f59"
     },
     "set:Atari - 2600/Video Life (USA).zip": {
       "system": "2600",
       "crc": "34b0b5c2",
-      "600": "38ba56a1:31d5c152",
-      "1800": "52c248a6:4cf21ac4",
-      "3000": "ad911833:d9101e64"
+      "600": "38ba56a1:9284027f",
+      "1800": "52c248a6:5da13d0f",
+      "3000": "ad911833:6db875af"
     },
     "set:Atari - 2600/Video Olympics ~ Pong Sports (USA).zip": {
       "system": "2600",
       "crc": "e4bc89c4",
-      "600": "85c2bb1e:73024217",
-      "1800": "411660fa:4e7f5a47",
-      "3000": "830e2aca:0b60eb28"
+      "600": "85c2bb1e:f86b3dd9",
+      "1800": "411660fa:44d79179",
+      "3000": "830e2aca:baed5cef"
     },
     "set:Atari - 2600/Video Pinball ~ Arcade Pinball (USA).zip": {
       "system": "2600",
       "crc": "10d95426",
-      "600": "7e32648b:68c5adc4",
-      "1800": "a9ce71d0:ef5e2a15",
-      "3000": "76b63020:ef5e2a15"
+      "600": "7e32648b:3fd1e387",
+      "1800": "a9ce71d0:482547ad",
+      "3000": "76b63020:482547ad"
     },
     "set:Atari - 2600/Video Reflex (USA).zip": {
       "system": "2600",
       "crc": "77b8b0d1",
-      "600": "f5d42805:96001b3a",
-      "1800": "32f2551f:17dca8e6",
-      "3000": "e658010c:27cbf952"
+      "600": "f5d42805:38c2d57b",
+      "1800": "32f2551f:5713397f",
+      "3000": "e658010c:f92fb2f3"
     },
     "set:Atari - 2600/Vogel Flieh (Europe).zip": {
       "system": "2600",
       "crc": "1ca034ca",
-      "600": "db82548d:9ecb59b7",
-      "1800": "e05c428a:b618469d",
-      "3000": "a8dae4b5:cec6f909"
+      "600": "db82548d:845e59f1",
+      "1800": "e05c428a:e3591915",
+      "3000": "a8dae4b5:cfd51819"
     },
     "set:Atari - 2600/Wabbit (USA).zip": {
       "system": "2600",
       "crc": "2d07ed77",
-      "600": "aa267e3f:270c9d51",
-      "1800": "b7f58fae:4e795a69",
-      "3000": "3147aa49:ce1679b0"
+      "600": "aa267e3f:d3ef51d9",
+      "1800": "b7f58fae:d3e000a5",
+      "3000": "3147aa49:86ad51fb"
     },
     "set:Atari - 2600/Walker ~ Schussel, der Polizistenschreck (Europe).zip": {
       "system": "2600",
       "crc": "da8e49fb",
-      "600": "1ecd3a62:0a4dfd9a",
-      "1800": "1b6d3b64:61ab8cb3",
-      "3000": "05ba4b17:b4d9ed6f"
+      "600": "1ecd3a62:38863493",
+      "1800": "1b6d3b64:73bdd64d",
+      "3000": "05ba4b17:cde49539"
     },
     "set:Atari - 2600/Wall Ball (USA).zip": {
       "system": "2600",
       "crc": "9ac6a295",
-      "600": "a7f10e10:a16894bc",
-      "1800": "240e164b:e456f4ff",
-      "3000": "fb768ff8:ff7429f7"
+      "600": "a7f10e10:327780f7",
+      "1800": "240e164b:20930e79",
+      "3000": "fb768ff8:fbf4e759"
     },
     "set:Atari - 2600/Wall-Defender (USA).zip": {
       "system": "2600",
       "crc": "6841d2a7",
-      "600": "cb2de02c:57e4da23",
-      "1800": "561ca074:99e81c7f",
-      "3000": "fcf65bd7:ff5be3d2"
+      "600": "cb2de02c:6f01512d",
+      "1800": "561ca074:c80e1891",
+      "3000": "fcf65bd7:f6c49283"
     },
     "set:Atari - 2600/Warlords (USA).zip": {
       "system": "2600",
       "crc": "cf174b57",
-      "600": "b1b2a60e:de592127",
-      "1800": "d5f26f48:5ac065e7",
-      "3000": "48682b6c:3a35df8f"
+      "600": "b1b2a60e:f1137e7d",
+      "1800": "d5f26f48:cc6ad09d",
+      "3000": "48682b6c:8770d2ed"
     },
     "set:Atari - 2600/Warplock (USA).zip": {
       "system": "2600",
       "crc": "6531d4e1",
-      "600": "0d294eb8:69a9b776",
-      "1800": "6165797b:69a9b776",
-      "3000": "66d45ecc:69a9b776"
+      "600": "0d294eb8:143026e3",
+      "1800": "6165797b:143026e3",
+      "3000": "66d45ecc:143026e3"
     },
     "set:Atari - 2600/Wing War (Europe).zip": {
       "system": "2600",
       "crc": "cfebef9e",
-      "600": "42a9054a:45bb5a69",
-      "1800": "6b4cd3bb:5d63794c",
-      "3000": "10715340:b67c6847"
+      "600": "42a9054a:a7858bb5",
+      "1800": "6b4cd3bb:e12eebe7",
+      "3000": "10715340:c3fde6b1"
     },
     "set:Atari - 2600/Winter Games (USA).zip": {
       "system": "2600",
       "crc": "ddff6850",
-      "600": "1a4ba83f:3cdf7591",
-      "1800": "f4312569:3cdf7591",
-      "3000": "a31ac184:3cdf7591"
+      "600": "1a4ba83f:5391411d",
+      "1800": "f4312569:5391411d",
+      "3000": "a31ac184:5391411d"
     },
     "set:Atari - 2600/Wizard of Wor (USA).zip": {
       "system": "2600",
       "crc": "926f6f11",
-      "600": "da818f42:0900e8b2",
-      "1800": "97e4575d:b3aeb5e1",
-      "3000": "2946aac4:b702ead2"
+      "600": "da818f42:7d93edb3",
+      "1800": "97e4575d:b3575e81",
+      "3000": "2946aac4:4a25466f"
     },
     "set:Atari - 2600/Word Zapper (USA).zip": {
       "system": "2600",
       "crc": "a11eeeab",
-      "600": "993912f2:0e91a3cd",
-      "1800": "33acc05f:36f9cb63",
-      "3000": "2bb08f6c:dc6073e5"
+      "600": "993912f2:39ed5a99",
+      "1800": "33acc05f:44d1e2cd",
+      "3000": "2bb08f6c:7c5d7e65"
     },
     "set:Atari - 2600/World End (USA).zip": {
       "system": "2600",
       "crc": "9be88ada",
-      "600": "e1757ebc:88988b85",
-      "1800": "9214c15c:54d7dac8",
-      "3000": "62d02817:83f7f51f"
+      "600": "e1757ebc:9fd8d0c5",
+      "1800": "9214c15c:c2f1990f",
+      "3000": "62d02817:21c623ed"
     },
     "set:Atari - 2600/Worm War I (USA).zip": {
       "system": "2600",
       "crc": "97b83a54",
-      "600": "8281d572:abf10169",
-      "1800": "e79db071:1a061046",
-      "3000": "2e8f2e0c:3c26978f"
+      "600": "8281d572:b99f05f1",
+      "1800": "e79db071:a36fa793",
+      "3000": "2e8f2e0c:11bfb1b9"
     },
     "set:Atari - 2600/X-Man (USA).zip": {
       "system": "2600",
       "crc": "91659af1",
-      "600": "8099cb51:8c121179",
-      "1800": "39a7bf41:8c121179",
-      "3000": "f1cb19f1:8c121179"
+      "600": "8099cb51:1669806d",
+      "1800": "39a7bf41:1669806d",
+      "3000": "f1cb19f1:1669806d"
     },
     "set:Atari - 2600/Xenophobe (USA).zip": {
       "system": "2600",
       "crc": "f875c406",
-      "600": "6a99a19a:17cea2e7",
-      "1800": "24793197:b5babb17",
-      "3000": "5c5e090b:073cfe53"
+      "600": "6a99a19a:fa1c049d",
+      "1800": "24793197:82e6f209",
+      "3000": "5c5e090b:ba24d441"
     },
     "set:Atari - 2600/Yars' Revenge (USA).zip": {
       "system": "2600",
       "crc": "dfa1c825",
-      "600": "074cb245:b3280095",
-      "1800": "2aadff8f:2eb17d7d",
-      "3000": "518e5250:1ba87d69"
+      "600": "074cb245:61626485",
+      "1800": "2aadff8f:5ba4609d",
+      "3000": "518e5250:79ea0b6d"
     },
     "set:Atari - 2600/Z-Tack (USA).zip": {
       "system": "2600",
       "crc": "42a76f54",
-      "600": "5397bfe4:37a558b9",
-      "1800": "f2ba8920:c9a7ecee",
-      "3000": "54f47033:16ad2cc3"
+      "600": "5397bfe4:dc154451",
+      "1800": "f2ba8920:4abf0643",
+      "3000": "54f47033:dfaf491d"
     },
     "set:Atari - 2600/Zaxxon (USA).zip": {
       "system": "2600",
       "crc": "265aa87f",
-      "600": "f6a13df3:dce1dfff",
-      "1800": "f57f8b1b:fe99f990",
-      "3000": "722e13f6:e5c3df15"
+      "600": "f6a13df3:51c8bead",
+      "1800": "f57f8b1b:c148da57",
+      "3000": "722e13f6:38ab78f9"
     },
     "set:Atari - 2600/Zoo Fun (USA).zip": {
       "system": "2600",
       "crc": "c1da05f6",
-      "600": "81218112:d05915c5",
-      "1800": "81218112:d05915c5",
-      "3000": "81218112:d05915c5"
+      "600": "81218112:98d58dc5",
+      "1800": "81218112:98d58dc5",
+      "3000": "81218112:98d58dc5"
     }
   }
 }

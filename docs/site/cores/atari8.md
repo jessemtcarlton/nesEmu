@@ -16,7 +16,7 @@ The Atari 5200 and the 400/800/XL/XE computers are not built yet (see the platfo
 |---|---|---|---|
 | CPU | 6507 (NMOS 6502, 13 address lines), 1.19 MHz (3 colour clocks a cycle) | 6502C ("SALLY"), 1.79 MHz; 1.19 MHz for TIA / RIOT accesses | 65SC02, 4 MHz (4 ticks of the 16 MHz system clock a cycle) |
 | Line / frame | 228 colour clocks; as many lines as the game makes (VSYNC ends the frame) | 454 master clocks; 263 lines NTSC, 313 PAL | timer 0 = one line, timer 2 = one frame (usually 159 µs x 105 lines = 59.9 Hz; games may change it) |
-| Picture | 160 x 228 (160 x 240 for 290+ line games) | 320 x 240 (PAL 320 x 272) | 160 x 102, turned to 102 x 160 for games held on their side |
+| Picture | 160 x 228 (160 x 240 for 290+ line games), each pixel sent twice: 320 wide, shown in the NES's width | 320 x 240 (PAL 320 x 272) | 160 x 102, turned to 102 x 160 for games held on their side |
 | Sound | TIA, 2 channels, two samples a line (31.4 kHz NTSC) | TIA + POKEY on the cartridge, two samples a line | 4 LFSR channels, stereo, 31,250 Hz |
 | Media | `.a26`, `.bin` in zips; Supercharger tapes (8448-byte loads) | `.a78` (128-byte header), headerless by name | `.lnx` (64-byte header), `.lyx` (headerless) |
 | Firmware | none | built-in boot; original 4 KB BIOS optional | built-in start-up; original 512-byte boot ROM optional |

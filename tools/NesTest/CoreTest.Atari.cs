@@ -66,8 +66,8 @@ static partial class CoreTest
         var a2600 = (Atari2600)c.Inner!;
         var audio = new float[16384];
         for (int k = 0; k < 120; k++) { c.ApplyInput(default); c.RunFrame(); c.ReadSamples(audio); }
-        Check(c.FrameWidth == 160 && c.FrameHeight == 228 && a2600.Tia.LastFrameLines == 261 && Math.Abs(c.FrameRate - 3579545.0 / 228 / 261) < 1e-9,
-            $"{sys}: 160x{c.FrameHeight}, {c.FrameRate:F3} fps from the program's 261-line frame");
+        Check(c.FrameWidth == 320 && c.FrameHeight == 228 && a2600.Tia.LastFrameLines == 261 && Math.Abs(c.FrameRate - 3579545.0 / 228 / 261) < 1e-9,
+            $"{sys}: 320x{c.FrameHeight} (160 pixels sent twice), {c.FrameRate:F3} fps from the program's 261-line frame");
         int colours = c.FrameBuffer.Take(c.FrameWidth * c.FrameHeight).Distinct().Count();
         Check(colours >= 8, $"{sys}: the colour bars show ({colours} colours)");
 

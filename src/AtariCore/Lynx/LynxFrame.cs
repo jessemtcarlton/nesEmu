@@ -13,15 +13,17 @@ sealed class LynxFrame : IFramePainter
     const uint CaseEdge = 0xFF101214, Case = 0xFF2B2E33, Grip = 0xFF232529, Bezel = 0xFF0E0F11, Key = 0xFF4A4E55, KeyDark = 0xFF3A3D43,
         Slot = 0xFF17191C, Lamp = 0xFF5BC26A;
 
+    const double BodyUnits = 2.9;
+
     public FrameLayout Layout(int viewWidth, int viewHeight, double pictureAspect)
     {
         if (pictureAspect < 1) return default;
-        // the case is 2.6 units wide by 1.1 tall; the screen opening 1.0 unit wide in the middle
-        double unit = Math.Min(viewWidth / 2.6, viewHeight / 1.1);
-        if (unit < 80) return default;
-        int bw = (int)(unit * 2.6), bh = (int)(unit * 1.1);
+        // the case is 2.9 units wide by 1.15 tall; the screen opening 1.3 units wide in the middle
+        double unit = Math.Min(viewWidth / BodyUnits, viewHeight / 1.15);
+        if (unit < 70) return default;
+        int bw = (int)(unit * BodyUnits), bh = (int)(unit * 1.15);
         int bx = (viewWidth - bw) / 2, by = (viewHeight - bh) / 2;
-        int sw = (int)unit, sh = (int)(sw / pictureAspect);
+        int sw = (int)(unit * 1.3), sh = (int)(sw / pictureAspect);
         var screen = new PixelRect(bx + (bw - sw) / 2, by + (bh - sh) / 2 - (int)(unit * 0.03), sw, sh);
         return new FrameLayout(screen, new PixelRect(bx, by, bw, bh));
     }
@@ -29,7 +31,7 @@ sealed class LynxFrame : IFramePainter
     public void Paint(Span<uint> p, int w, int h, FrameLayout layout, PixelRect picture)
     {
         var b = layout.Body;
-        double u = b.Width / 2.6;
+        double u = b.Width / BodyUnits;
         int r = (int)(u * 0.32);
         Shapes.RoundRect(p, w, h, b.X, b.Y, b.Width, b.Height, r, CaseEdge);
         Shapes.RoundRect(p, w, h, b.X + 3, b.Y + 3, b.Width - 6, b.Height - 6, r - 2, Case);

@@ -27,6 +27,7 @@ static partial class FrontendTest
         ("pm", ConsoleSystem.PokemonMini, PmCore.PmInputLayout.Instance, 96, 64),
         ("gw", ConsoleSystem.GameAndWatch, GwCore.GwInputLayout.Instance, GwCore.Gw.FrameWidth, GwCore.Gw.FrameHeight),
         ("md", ConsoleSystem.MegaDrive, MdCore.MdInputLayout.Instance, 320, 224),
+        ("pce", ConsoleSystem.PcEngine, PceCore.PceInputLayout.Instance, 256, 240),
     ];
 
     /// <summary>The buttons of <paramref name="names"/> the port has (the Sega pads have 1 / 2 and Pause where others have A / B).</summary>
@@ -83,6 +84,7 @@ static partial class FrontendTest
                      (ConsoleSystem.PokemonMini, ["Up", "Down", "Left", "Right", "A", "B", "C", "Power", "Turbo A", "Turbo B", "Shake"]),
                      (ConsoleSystem.GameAndWatch, ["Up", "Down", "Left", "Right", "Action", "Time", "Game B", "Game A", "Turbo Action", "Alarm"]),
                      (ConsoleSystem.MegaDrive, ["Up", "Down", "Left", "Right", "A", "B", "C", "X", "Y", "Z", "Start", "Mode"]),
+                     (ConsoleSystem.PcEngine, ["Up", "Down", "Left", "Right", "I", "II", "Select", "Run", "III", "IV", "V", "VI"]),
                  })
             foreach (var (w, h, k) in new[] { (770f, 200f, 1f), (962f, 250f, 1.25f), (1540f, 400f, 2f), (600f, 200f, 1f) })
             {
@@ -317,6 +319,7 @@ static partial class FrontendTest
                 if (held.Length > 1) held[1] = MaskOf(layout, 1, "Left", "B", "2", "Select");
                 if (system == ConsoleSystem.SuperNes) held[0] |= Mask(layout, 0, "Y", "L");
                 if (system == ConsoleSystem.GameBoyAdvance) held[0] |= Mask(layout, 0, "R");
+                if (system == ConsoleSystem.PcEngine) { held[0] |= Mask(layout, 0, "I", "Run", "VI"); held[1] |= Mask(layout, 1, "II", "Turbo I"); }
                 if (system == ConsoleSystem.VirtualBoy) held[0] |= Mask(layout, 0, "Left Up", "Right Right", "L");
                 if (system == ConsoleSystem.PokemonMini) held[0] |= Mask(layout, 0, "C", "Shake");
                 if (system == ConsoleSystem.GameAndWatch) held[0] |= Mask(layout, 0, "Action", "Game A", "Alarm");

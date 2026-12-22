@@ -207,10 +207,12 @@ static partial class NetplayTest
         // Super NES and GBA (protocol 9), the Virtual Boy, Pokémon Mini and Game & Watch (protocol 19) are
         {
             // every console the apps sell runs now; the headless test core is the one they never run (a host announcing it is
-            // refused the same way any unsupported system would be)
-            var real = Enum.GetValues<ConsoleSystem>().Where(c => c != ConsoleSystem.Test).ToList();
-            NetKit.Check(real.All(c => !NetplayGameOffer.Unsupported(c) && NetplayGameOffer.MaxRomBytes(c) > 0) && NetplayGameOffer.Unsupported(ConsoleSystem.Test),
-                "every real console is carried (with a size cap); only the test core is not");
+            // refused the same way any unsupported system would be); the PC Engine CD has its number but no emulation yet, so it is
+            // refused too
+            var real = Enum.GetValues<ConsoleSystem>().Where(c => c is not (ConsoleSystem.Test or ConsoleSystem.PcEngineCd)).ToList();
+            NetKit.Check(real.All(c => !NetplayGameOffer.Unsupported(c) && NetplayGameOffer.MaxRomBytes(c) > 0) && NetplayGameOffer.Unsupported(ConsoleSystem.Test)
+                && NetplayGameOffer.Unsupported(ConsoleSystem.PcEngineCd),
+                "every real console is carried (with a size cap); only the test core and the PC Engine CD (not emulated yet) are not");
             {
                 const ConsoleSystem unsupported = ConsoleSystem.Test;
                 var hn = Loaded(file, hostPath);

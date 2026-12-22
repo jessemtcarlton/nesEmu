@@ -177,6 +177,9 @@ public sealed class InputSampler
     public volatile int Paddle = 128;
     public volatile bool PaddleButton, Mic;
     public volatile int PowerPad;
+    /// <summary>Pad1-Pad4 hold 16-bit pads of a console with wide pads (the PC Engine's five-pad frame): <see cref="Sample"/>
+    /// returns them as frame bytes 0-1, 2-3, 4-5 and 6-7 and nothing else but the flags the host adds.</summary>
+    public volatile bool WidePads;
     /// <summary>The Family BASIC keyboard is plugged in: <see cref="Sample"/> fills the key bytes (<see cref="FamilyKeyboard.SetKeys"/>)
     /// from <see cref="SetFamilyKeys"/> instead of players 3/4, light gun, paddle and mat.</summary>
     public volatile bool FamilyKeyboard;
@@ -198,6 +201,15 @@ public sealed class InputSampler
 
     public PortInput Sample()
     {
+        if (WidePads)
+        {
+            int a = Pad1, b = Pad2, c = Pad3, d = Pad4;
+            return new PortInput
+            {
+                Pad1 = (byte)a, Pad2 = (byte)(a >> 8), Pad3 = (byte)b, Pad4 = (byte)(b >> 8),
+                Turbo = (byte)c, TurboPeriod = (byte)(c >> 8), ZapperX = (byte)d, ZapperY = (byte)(d >> 8),
+            };
+        }
         var p = new PortInput
         {
             Pad1 = (byte)Pad1, Pad2 = (byte)Pad2, Pad3 = (byte)Pad3, Pad4 = (byte)Pad4,

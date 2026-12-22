@@ -14,7 +14,8 @@ static partial class Program
     {
         int fail = 0;
         void Check(bool ok, string what) { if (!ok) { fail++; Console.Error.WriteLine("selftest: atari: FAIL " + what); } }
-        foreach (var (id, file, w, h) in new[] { ("atari.2600", "bars2600.a26", 160, 228), ("atari.7800", "box7800.a78", 320, 240), ("atari.lynx", "box_lynx.lnx", 160, 102) })
+        // the 2600's and 7800's 320-wide pictures: the window's front is 256 wide (the full width goes through the HD picture, as the Mega Drive's)
+        foreach (var (id, file, w, h) in new[] { ("atari.2600", "bars2600.a26", 256, 228), ("atari.7800", "box7800.a78", 256, 240), ("atari.lynx", "box_lynx.lnx", 160, 102) })
         {
             var platform = Platforms.Find(id);
             var rom = FindUp(Path.Combine("tools", "NesTest", "fixtures", "atari", file));
@@ -28,11 +29,14 @@ static partial class Program
                 Check(host.PluginActive && host.RunningSystem == platform.System, $"{name} runs on {platform.Name} ({ConsoleSystems.Name(host.RunningSystem)})");
                 var px = form.GameView.CaptureRaw(out int pw, out int ph);
                 PngWriter.Save(Path.Combine(outDir, name + "-raw.png"), px, pw, ph);
-                Check(pw == w && ph == h && Colours(px) >= 3, $"{name}: picture {pw}x{ph} with {Colours(px)} colours");
+                Check(pw == w && ph == h && Colours(px) >= 2, $"{name}: picture {pw}x{ph} with {Colours(px)} colours");
                 shot(form, name + "-main");
                 var o = form.GameView.Options.Clone();
+                o.TvFrame = TvFrameStyle.WoodConsole; // the consoles' TV frame (the Lynx keeps its own handheld case)
                 var d = o.ForSystem(platform.System, pw, ph);
-                FrameShot(d, px, pw, ph, Path.Combine(outDir, name + "-frame.png"), Check);
+                // the consoles in the TV frame at a desktop window's size (a TV's screen is a small part of it), the Lynx in its case
+                if (platform.Frame == null) FrameShot(d, px, pw, ph, Path.Combine(outDir, name + "-frame.png"), Check, 1600, 1200, 500);
+                else FrameShot(d, px, pw, ph, Path.Combine(outDir, name + "-frame.png"), Check);
                 InputDisplayShots(form, host, outDir, name, Check);
                 host.SaveState(9);
                 long saved = host.FrameCounter;

@@ -95,6 +95,14 @@ Every known gap, per platform, with where it is documented in the code or the cl
 ## Virtual Boy
 
 
+## PC Engine / TurboGrafx-16
+
+- **No CD-ROM².** No CD unit, ADPCM, CD-DA, Arcade Card or System Card; CD images are not opened. (`src/PceCore/PceCd.cs`)
+- **Line-based VDC.** Register changes made mid-line show from the next line; VRAM access timing is not modelled. (`src/PceCore/Vdc.cs`)
+- **Inferred timing and layouts.** The raster compare's timing past the display and the 384 KB card layout were inferred from games, not documents. (`docs/cleanroom/PCENGINE.md`)
+- **Games that stop.** After Burner II runs into data and executes BRK; Dungeon Explorer freezes with the current 384 KB layout (an older one ran it but broke others); the rest stop on a blank or still screen for reasons not yet found. (`NesTest compat sweep on branch pcengine`)
+- **Sweep, PC Engine / TurboGrafx-16.** 1 fail, 0 unsupported, 6 flagged of 297 (2026-12-21): [list](compat/pce.md).
+
 ## Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx
 
 - **Supercharger multiload and a few tapes.** Rabbit Transit stops at its second load; Dragonstomper and Frogger jam; Fireball shows nothing; Communist Mutants and Suicide Mission freeze. (`src/AtariCore/A2600/Cart2600.Ar.cs`)

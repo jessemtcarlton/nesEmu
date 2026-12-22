@@ -39,6 +39,10 @@ public static class RomFiles
     /// <summary>32X cartridges (a ".bin" is one by its content: <see cref="Is32XContent"/>).</summary>
     public static readonly string[] Sega32XExtensions = { ".32x" };
     static readonly string[] Sega32XFileExtensions = { ".32x", ".bin" };
+    /// <summary>PC Engine / TurboGrafx-16 HuCards.</summary>
+    public static readonly string[] PcEngineExtensions = { ".pce" };
+    /// <summary>SuperGrafx HuCards.</summary>
+    public static readonly string[] SuperGrafxExtensions = { ".sgx" };
 
     /// <summary>The extensions of a system's ROMs (zip entries, file dialogs, netplay matching).</summary>
     public static IReadOnlyList<string> Extensions(ConsoleSystem system) => system switch
@@ -54,6 +58,8 @@ public static class RomFiles
         ConsoleSystem.GameAndWatch => GameAndWatchExtensions,
         ConsoleSystem.MegaDrive => MegaDriveFileExtensions,
         ConsoleSystem.Sega32X => Sega32XFileExtensions,
+        ConsoleSystem.PcEngine => PcEngineExtensions,
+        ConsoleSystem.SuperGrafx => SuperGrafxExtensions,
         _ when Platforms.Find(system) is { IsBuiltIn: false } p => p.Extensions,
         _ => NesExtensions,
     };
@@ -77,6 +83,8 @@ public static class RomFiles
         foreach (var e in MegaDriveExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.MegaDrive;
         foreach (var e in Sega32XExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Sega32X;
         foreach (var e in NesExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Nes;
+        if (ext.Equals(".pce", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.PcEngine;
+        if (ext.Equals(".sgx", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.SuperGrafx;
         if (Platforms.SystemOfName(fileName) is { } plugin) return plugin; // a plugin platform's own extension (docs/PLUGINS.md)
         return null;
     }
@@ -105,6 +113,13 @@ public static class RomFiles
         // behind a 512-byte copier header
         return fileSize % 0x4000 == 512 && (Sega(data, 0x300) || Sega(data, 0x301));
     }
+
+    /// <summary>Consoles whose picture can be wider than 256 dots and is shown narrowed to the front's 256 with the sharp picture
+    /// through the HD path (FrontFrame.CopyNarrow / CopyWide): the Mega Drive family's 320, the PC Engine family's 342 and 512.</summary>
+    public static bool HasWidePicture(ConsoleSystem s) => IsMegaDriveFamily(s) || IsPcEngineFamily(s);
+
+    /// <summary>True for the PC Engine, the SuperGrafx and the PC Engine CD (one core runs all three).</summary>
+    public static bool IsPcEngineFamily(ConsoleSystem s) => s is ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd;
 
     /// <summary>True for the Mega Drive and the 32X (one core runs both: the 32X is the Mega Drive with its add-on).</summary>
     public static bool IsMegaDriveFamily(ConsoleSystem s) => s is ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X;

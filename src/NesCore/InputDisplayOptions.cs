@@ -25,9 +25,9 @@ public sealed record InputDisplayOptions
     public InputDisplaySize Size { get; init; } = InputDisplaySize.Medium;
     /// <summary>10-100 %: the whole display (the backdrop behind it is a little more see-through).</summary>
     public int Opacity { get; init; } = 100;
-    /// <summary>Bit n = player n + 1 is shown (when that controller is plugged in). Devices (light gun, paddle, mat) are always
+    /// <summary>Bit n = player n + 1 is shown (when that controller is plugged in; five: the PC Engine's multitap). Devices (light gun, paddle, mat) are always
     /// shown while plugged in.</summary>
-    public int Players { get; init; } = 0xF;
+    public int Players { get; init; } = 0x1F;
     /// <summary>Scripts: the top-left corner in game pixels instead of <see cref="Corner"/> (NaN = use the corner).</summary>
     [System.Text.Json.Serialization.JsonIgnore] public float X { get; init; } = float.NaN;
     [System.Text.Json.Serialization.JsonIgnore] public float Y { get; init; } = float.NaN;
@@ -86,7 +86,7 @@ public sealed record InputDisplayOptions
                 case "corner": if (Enum.TryParse(v, true, out InputDisplayCorner c) && Enum.IsDefined(c)) o = o with { Corner = c }; break;
                 case "size": if (Enum.TryParse(v, true, out InputDisplaySize z) && Enum.IsDefined(z)) o = o with { Size = z }; break;
                 case "opacity": if (int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out int op)) o = o with { Opacity = op }; break;
-                case "players": if (int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out int p) && p > 0) o = o with { Players = p }; break;
+                case "players": if (int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out int p) && p > 0) o = o with { Players = p == 0xF ? 0x1F : p }; break; // 0xF: all four players before the fifth existed
             }
         }
         return o.Normalize();

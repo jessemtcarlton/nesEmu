@@ -108,6 +108,11 @@ lens profile: scan its QR code, or type its numbers). See [VR and Cardboard](vr.
 **Console** (Auto, USA (60 Hz), Japan (60 Hz), Europe (50 Hz)), **Six-button pads**, **Low-pass filter (Model 1 sound)**,
 **Ladder effect (Model 1 FM)**. Console and pads restart a running game.
 
+## PC Engine / TurboGrafx-16
+
+**Console** (Auto, PC Engine (Japan), TurboGrafx-16 (USA)), **Multitap (5 players)**, **Six-button pads**. "Auto: a
+"(Japan)" game on a PC Engine, others on a TurboGrafx-16." A change restarts a running game.
+
 ## 32X
 
 **BIOS**: Auto, Built-in, Original files; **Import the 32X BIOS files...** (choose all three: `32X_G_BIOS.BIN`,

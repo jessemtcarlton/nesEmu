@@ -2,12 +2,12 @@
 
 [Manual contents](index.md)
 
-Play with 2 to 4 players over a network or the internet. BeamRacer uses rollback netcode: each player's game runs
+Play with 2 to 5 players (5 only on the PC Engine, with its multitap) over a network or the internet. BeamRacer uses rollback netcode: each player's game runs
 without waiting, predicts the other players' input, and corrects itself when the real input arrives. Desktop and Android
 play together.
 
 Systems: NES / Famicom, Game Boy, Game Boy Color, Super NES, Game Boy Advance, SG-1000, Master System, Game Gear, Mega
-Drive / Genesis, 32X, and plugin platforms that declare netplay support.
+Drive / Genesis, 32X, PC Engine / TurboGrafx-16, SuperGrafx, and plugin platforms that declare netplay support.
 
 ## Hosting (desktop)
 
@@ -16,7 +16,7 @@ Load the game, then **Netplay > Host game...** ("Host netplay game"):
 | Field | Choices |
 |---|---|
 | UDP port: | default 7845 |
-| Players: | 2 players, 3 players (needs Four Score), 4 players (needs Four Score) |
+| Players: | 2 players, 3 players (needs Four Score / multitap), 4 players (needs Four Score / multitap), 5 players (PC Engine multitap) |
 | Netcode: | Rollback (up to 8 frames, recommended), Rollback, deep (up to 15 frames, slow PCs stutter), Delay-based lockstep (no rollback) |
 | Input delay: | Auto (from ping), 0 frames ... 8 frames |
 | Speed: | the session speed, a percentage (presets 75 / 100 / 125 / 150 / 200%) |
@@ -37,7 +37,7 @@ a patch the host plays with is sent to you. Your controller 1 becomes the player
 
 ## Android
 
-☰ > **Movie & netplay** > **Netplay...** opens "Netplay (rollback, 2-4 players)": **Host** / **Join**, the address
+☰ > **Movie & netplay** > **Netplay...** opens "Netplay (rollback, 2-5 players)": **Host** / **Join**, the address
 ("Host address, e.g. 192.168.1.20:7845"), **Input delay**, **Netcode**, **Players**, **Speed**, **Turn away waiting
 players** and **Disconnect**. Android hosts cannot offer to send the game, and the store build cannot receive one (see
 [Installing](installing.md#installing-the-apk)).
@@ -74,7 +74,7 @@ SHA-256, and "Only accept games you may play, for example homebrew the host made
   entry, no states, cheats or achievements;
 - must match the announced SHA-256;
 - has a size limit per system: NES 4 MB, Game Boy / Color 8 MB, Super NES 8 MB, GBA 32 MB, Sega 8-bit 4 MB, Mega Drive 10
-  MB, 32X 8 MB.
+  MB, 32X 8 MB, Virtual Boy 4 MB, Pokémon Mini 2 MB, Game & Watch 64 KB, PC Engine and SuperGrafx 4 MB.
 
 ## Rollback window and input delay
 

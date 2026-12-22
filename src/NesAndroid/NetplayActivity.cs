@@ -9,7 +9,7 @@ using System.Globalization;
 
 namespace NesAndroid;
 
-/// <summary>Netplay (rollback over UDP, 2-4 players): host a game (shows this device's IP addresses and port) or join one (host:port).
+/// <summary>Netplay (rollback over UDP, 2-5 players): host a game (shows this device's IP addresses and port) or join one (host:port).
 /// The same ROM must be loaded on every side. While connected it shows live ping / delay / rollback statistics.</summary>
 [Activity(Label = "Netplay", Theme = "@style/BeamRacer",
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize |
@@ -53,7 +53,7 @@ public class NetplayActivity : Activity
         ((ScrollView)frame.GetChildAt(0)!).AddView(root);
 
         var title = UiUtil.TitleText(this, "", 22);
-        title.Text = "Netplay (rollback, 2-4 players)";
+        title.Text = "Netplay (rollback, 2-5 players)";
         root.AddView(title);
 
         var modes = new LinearLayout(this) { Orientation = Orientation.Horizontal };
@@ -137,7 +137,7 @@ public class NetplayActivity : Activity
         _delayBtn.Visibility = _modeBtn.Visibility = _playersBtn.Visibility = _host ? ViewStates.Visible : ViewStates.Gone;
         _delayBtn.Text = "Input delay: " + (_delay < 0 ? "auto (from ping)" : _delay + " frame" + (_delay != 1 ? "s" : ""));
         _modeBtn.Text = "Netcode: " + _mode switch { 0 => $"rollback (up to {NetplaySession.DefaultMaxRollback} frames)", 1 => $"deep rollback (up to {NetplaySession.MaxRollbackLimit} frames, fast devices)", _ => "delay-based lockstep" };
-        _playersBtn.Text = "Players: " + _players + (_players > 2 ? " (game must support Four Score)" : "");
+        _playersBtn.Text = "Players: " + _players + (_players > 4 ? " (PC Engine multitap)" : _players > 2 ? " (game must support Four Score / multitap)" : "");
         // session speed: chosen before hosting, and changed live by the host while connected; a guest sees the host's
         _speedBtn.Visibility = _host || connected ? ViewStates.Visible : ViewStates.Gone;
         _speedBtn.Enabled = !connected || np!.Role == NetplayRole.Host;

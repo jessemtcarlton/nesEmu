@@ -100,6 +100,7 @@ file**, **Quality: Good**, **Quality: High**, **Quality: Best**, and **Record so
 | Virtual Boy | | Display submenu, below |
 | 3-D glasses | | below |
 | Mega Drive / Genesis | | submenu, below |
+| PC Engine / TurboGrafx-16 | | submenu, below |
 | 32X | | BIOS submenu, below |
 | Platforms | | shown only when a plugin platform is loaded, below |
 
@@ -185,6 +186,15 @@ game); the window changes shape when it starts or stops. Recordings, movies and 
 
 Console and pads power-cycle a running game; the two sound options apply at once. The 32X uses these settings too.
 
+### Emulation > PC Engine / TurboGrafx-16
+
+- **Console**: Auto (by the game), PC Engine (Japan), TurboGrafx-16 (USA). Auto puts a "(Japan)" game on a PC Engine and
+  others on a TurboGrafx-16 (a few games refuse the other one).
+- **Multitap (5 players)** (on by default): players 2-5 answer only with it.
+- **Six-button pads** (off by default): Avenue Pad 6 pads (buttons III-VI). Off: two-button pads, which every game reads.
+
+Each change power-cycles a running game. The SuperGrafx uses these settings too.
+
 ### Emulation > 32X > BIOS
 
 **Automatic (the original files if found, else built-in)**, **Built-in (BeamRacer's own)**, **Original files only**, then
@@ -245,7 +255,7 @@ Lime, Clear purple, Clear smoke; **Backlit screen (pocket and wide handhelds)**.
 | Input display | , (comma) |
 | Rerecord count | Shift+, |
 | Movie mode (REC / PLAY RO / RW) | / (on by default) |
-| Input display look | submenu: Text (button names), Diagram (controller drawing) (Ctrl+,), Corner (Top left, Top right, Bottom left, Bottom right), Size (Small, Medium, Large), Opacity (100%, 75%, 50%, 25%), Players (Player 1 ... Player 4), Display settings... |
+| Input display look | submenu: Text (button names), Diagram (controller drawing) (Ctrl+,), Corner (Top left, Top right, Bottom left, Bottom right), Size (Small, Medium, Large), Opacity (100%, 75%, 50%, 25%), Players (Player 1 ... Player 5), Display settings... |
 
 ### View > Renderer
 
@@ -364,7 +374,8 @@ editor) are closed. The RAM Search window stays open.
 - File > Movie > **TAS Editor...**
 - Input > **Port 1**, **Port 2**, **Expansion port (Famicom)**, **Four Score (4 players, NES)**, **Auto-select devices from ROM**
 
-The other system menus (Game Boy, Super NES, Game Boy Advance, Master System / Game Gear, Mega Drive / Genesis, 32X) stay
+The other system menus (Game Boy, Super NES, Game Boy Advance, Master System / Game Gear, Mega Drive / Genesis, PC Engine /
+TurboGrafx-16, 32X) stay
 visible whatever runs, so you can set them up before loading a game. **Vs. System DIP switches...** stays visible but is
 greyed out unless a Vs. System game runs.
 

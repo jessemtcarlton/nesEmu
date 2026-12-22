@@ -17,6 +17,7 @@ be checked against the code it is marked "(unverified)".
 | Game Boy Advance | yes | yes | [GBA core](../cores/gba.md) | [GBA](../compat/gba.md) |
 | SG-1000, Master System, Game Gear | yes | yes | [Sega 8-bit core](../cores/sega8.md) | [Sega 8-bit](../compat/sega8.md) |
 | Mega Drive / Genesis, 32X | yes | yes | [Mega Drive core](../cores/md.md) | [Mega Drive](../compat/md.md) |
+| PC Engine / TurboGrafx-16, SuperGrafx (HuCards; no CD yet) | yes | yes | [PC Engine core](../cores/pce.md) | [PC Engine](../compat/pce.md) |
 | Plugin platforms | yes (DLLs in `plugins\`) | built in at build time only | see the [SDK guide](../sdk.md) | - |
 
 No games are included. Use your own legally obtained game backups.

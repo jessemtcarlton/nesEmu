@@ -76,18 +76,17 @@ static partial class Program
     }
 
     /// <summary>The frame as the renderer composes it: the painted case, the picture scaled into its screen (nearest pixel).</summary>
-    static void FrameShot(DisplayOptions d, uint[] px, int w, int h, string path, Action<bool, string> check)
+    static void FrameShot(DisplayOptions d, uint[] px, int w, int h, string path, Action<bool, string> check, int viewW = 720, int viewH = 900, int minWidth = 300)
     {
-        const int Vw = 720, Vh = 900;
-        var layout = TvFrame.Layout(d.ActiveTvFrame, d, Vw, Vh);
-        var img = new uint[Vw * Vh];
-        TvFrame.Render(d.ActiveTvFrame, layout, img, Vw, Vh);
+        var layout = TvFrame.Layout(d.ActiveTvFrame, d, viewW, viewH);
+        var img = new uint[viewW * viewH];
+        TvFrame.Render(d.ActiveTvFrame, layout, img, viewW, viewH);
         var p = layout.Picture;
         for (int y = 0; y < p.H; y++)
             for (int x = 0; x < p.W; x++)
-                img[(p.Y + y) * Vw + p.X + x] = 0xFF000000 | px[(y * h / p.H) * w + x * w / p.W];
+                img[(p.Y + y) * viewW + p.X + x] = 0xFF000000 | px[(y * h / p.H) * w + x * w / p.W];
         for (int i = 0; i < img.Length; i++) if (img[i] >> 24 == 0) img[i] = 0xFF101418; // the window's background where nothing is drawn
-        PngWriter.Save(path, img, Vw, Vh);
-        check(layout.Valid && p.W >= 300, $"the plugin's frame lays out a {p.W}x{p.H} picture in {Vw}x{Vh}");
+        PngWriter.Save(path, img, viewW, viewH);
+        check(layout.Valid && p.W >= minWidth, $"the plugin's frame lays out a {p.W}x{p.H} picture in {viewW}x{viewH}");
     }
 }

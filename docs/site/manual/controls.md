@@ -70,6 +70,7 @@ rows it needs. The Buttons tab's **Console** list shows the rows under each syst
 | Atari 2600 | joystick: Fire, Trigger (booster grip), console Select, Reset | Fire = A, Trigger = B, Select = Select, Reset = Start |
 | Atari 7800 | joystick: left button, right button, console Select, Reset, Pause | left = A, right = B, Select = Select, Reset = Start, Pause = the Super NES X row |
 | Atari Lynx | A, B, Option 1, Option 2, Pause | A, B, Option 1 = Select, Option 2 = the Super NES X row, Pause = Start |
+| PC Engine / TurboGrafx-16, SuperGrafx | I, II, Select, Run (+ III, IV, V, VI with six-button pads) | I / II on the Super NES A / B rows; III / IV on the Super NES Y / X rows; V / VI on L / R; Run on Start |
 | Plugin platforms | the plugin's own buttons | mapped by the plugin onto the same rows |
 
 The Atari 2600's paddles, keypads and booster grips are extra controls of the 2600 platform (`Atari2600Platform.Layout`:
@@ -78,6 +79,11 @@ NFL Football, or a .lnx header that says so) turns the picture and the d-pad wit
 
 **Six-button pads** (Emulation > Mega Drive / Genesis) is on by default; turn it off for the few older games that misread
 a six-button pad.
+
+**Six-button pads** (Emulation > PC Engine / TurboGrafx-16) is off by default: two-button pads suit every game, six-button
+pads (the Avenue Pad 6) add III-VI for the games that use them. **Multitap (5 players)** (on by default) plugs in a
+TurboTap / MultiTap: players 2-5 answer only with it. Players 1-4 are bound in the Controllers dialog; netplay and movies
+carry all five pads.
 
 ## The Controllers dialog
 
@@ -107,7 +113,8 @@ hidden, you choose which of the two drives a player.
 ![The Buttons tab with a DualSense: the controller drawing, the binding table with keyboard and controller columns, and PlayStation button names](../img/manual/controllers-buttons-dualsense.png)
 
 - **Player** and **Console** lists (NES and Game Boy, Super NES, Game Boy Advance, Master System (NES buttons), Game Gear
-  (NES buttons), Mega Drive / Genesis).
+  (NES buttons), Mega Drive / Genesis, Virtual Boy, Pokémon Mini (NES buttons), Game & Watch (NES buttons), PC Engine /
+  TurboGrafx-16).
 - A drawing of the controller: click a button on it, or a binding in the table, then press the key or controller button.
   "Esc cancels, Delete clears." Each row has keyboard and controller columns.
 - Keyboard columns edit the player's keyboard profile, shared by every player that uses it.
@@ -191,6 +198,7 @@ On-screen controls cover the picture's sides. They change with the system:
 - Super NES: a diamond of A, B, X, Y, and L / R.
 - Game Boy Advance: A, B, L, R, SELECT, START.
 - Mega Drive: A, B, C, with X, Y, Z when six-button pads are on, and MODE.
+- PC Engine: I, II, SELECT, RUN; with six-button pads on, two rows of three: III, II, I below and IV, V, VI above.
 - Master System / Game Gear: buttons 1 and 2, and PAUSE (Master System) or START (Game Gear).
 - Rewind (◀◀) and fast-forward buttons: hold, or slide up off the button to lock it on; tap again to release.
 - **Touch d-pad**: 8-way (diagonals) or 4-way.
@@ -221,7 +229,8 @@ hotkeys."
   **Connected devices** (press buttons to see them light up), **Forget device**, and **On-screen controls**: Hide when a
   controller is used, Always show, Never show. "Select Four Score or Famicom 4-player in Menu > Input to use players 3 and
   4."
-- **Buttons**: per player and per system (NES / Game Boy, Super NES, Master System, Game Gear, Mega Drive). "Tap a
+- **Buttons**: per player and per system (NES / Game Boy, Super NES, Master System, Game Gear, Mega Drive, Virtual Boy, Pokémon Mini, Game & Watch,
+  PC Engine). "Tap a
   binding (or +), then press the input. ✕ clears a row." **Analog dead zone (sticks and triggers)**. A "Conflicts (both
   happen)" list shows clashes.
 - **Hotkeys**: see [Hotkeys](hotkeys.md#android). "Hotkeys work from every controller and keyboard."
