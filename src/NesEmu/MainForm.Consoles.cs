@@ -397,6 +397,7 @@ public sealed partial class MainForm
         Host.MdSixButtonSetting = _settings.MdSixButton;
         Host.MdLowPassSetting = _settings.MdLowPass;
         Host.MdLadderSetting = _settings.MdLadder;
+        Host.McdCartRamSetting = _settings.McdCartRam;
     }
 
     void MegaDriveSettingChanged(bool reload)

@@ -22,6 +22,11 @@
     <ApplicationIcon>BeamRacer.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup><EmbeddedResource Include="BeamRacer.ico" LogicalName="BeamRacer.ico" /></ItemGroup>
+  <!-- the selftest's Sega CD pass boots NesTest's test disc (Program.SegaCd.cs) -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\NesTest\Asm68k.cs" Link="SelfTest\Asm68k.cs" />
+    <Compile Include="..\..\tools\NesTest\SegaCdTestDisc.cs" Link="SelfTest\SegaCdTestDisc.cs" />
+  </ItemGroup>
   <!-- the theme's fonts (SIL OFL 1.1, see THIRD-PARTY-NOTICES.txt), shared with the Android app; loaded by Theme.Font -->
   <ItemGroup><EmbeddedResource Include="..\NesCore\Branding\Fonts\*.ttf" LogicalName="BeamRacer.Fonts.%(Filename)%(Extension)" /></ItemGroup>
   <ItemGroup><ProjectReference Include="..\NesCore\NesCore.csproj" /><ProjectReference Include="..\GbCore\GbCore.csproj" /><ProjectReference Include="..\SnesCore\SnesCore.csproj" /><ProjectReference Include="..\GbaCore\GbaCore.csproj" /><ProjectReference Include="..\Z80Core\Z80Core.csproj" /><ProjectReference Include="..\SmsCore\SmsCore.csproj" /><ProjectReference Include="..\M68kCore\M68kCore.csproj" /><ProjectReference Include="..\MdCore\MdCore.csproj" /><ProjectReference Include="..\Sh2Core\Sh2Core.csproj" /><ProjectReference Include="..\VbCore\VbCore.csproj" /><ProjectReference Include="..\PmCore\PmCore.csproj" /><ProjectReference Include="..\GwCore\GwCore.csproj" /><ProjectReference Include="..\PceCore\PceCore.csproj" /><ProjectReference Include="..\Mos6502Core\Mos6502Core.csproj" /><ProjectReference Include="..\CommodoreCore\CommodoreCore.csproj" /><ProjectReference Include="..\AtariCore\AtariCore.csproj" /></ItemGroup>

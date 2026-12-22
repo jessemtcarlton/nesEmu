@@ -17,13 +17,14 @@ for the project from public documentation. You can still give it the console's o
 | Mega Drive / Genesis | none | - | - |
 | PC Engine / TurboGrafx-16, SuperGrafx (HuCards) | none | - | - |
 | 32X | three boot ROMs | optional: built-in boot programs are included | `32X_G_BIOS.BIN` (68000 vectors, 256 bytes), `32X_M_BIOS.BIN` (master SH-2), `32X_S_BIOS.BIN` (slave SH-2) |
+| Sega CD / Mega-CD | the BIOS ROM (128 KB) | optional: a built-in BIOS is included | one per region: `bios_CD_U.bin` (USA), `bios_CD_E.bin` (Europe), `bios_CD_J.bin` (Japan); also found as `segacd_bios_us.bin`, `mega-cd_bios_eu.bin`, `mega-cd_bios_jp.bin` and similar |
 | VIC-20 | KERNAL, BASIC and character ROM | optional: BeamRacer's own KERNAL, BASIC and font are included | a zip or folder of the three ROMs (8 KB KERNAL, 8 KB BASIC, 4 KB characters); a 1541 drive ROM (16 KB) for the true drive |
 | Commodore 64 | KERNAL, BASIC and character ROM | optional, as above | a zip or folder of the three ROMs (8 KB each, 4 KB characters); a 1541 drive ROM (16 KB) |
 | Plugin platforms | as the plugin declares | depends on the plugin: some have a built-in replacement, some need the file | the plugin's file name |
 
 ## The three-way BIOS setting
 
-The FDS, GBA and 32X each have the same three choices:
+The FDS, GBA, 32X and Sega CD each have the same three choices:
 
 | Choice | Desktop caption | Android caption | Meaning |
 |---|---|---|---|
@@ -37,6 +38,9 @@ Where the settings are:
 - GBA: desktop **Emulation > Game Boy Advance > BIOS**; Android ☰ > **Game Boy Advance** > **BIOS** and **Import
   gba_bios.bin...**.
 - 32X: desktop **Emulation > 32X > BIOS**; Android ☰ > **32X** > **BIOS** and **Import the 32X BIOS files...**.
+- Sega CD: desktop **Emulation > Sega CD > BIOS** (with **Set the USA / Europe / Japan BIOS...**); Android ☰ > **Sega CD /
+  Mega-CD** > **BIOS** and the three **Import a Sega CD BIOS (...)...** buttons. Automatic uses your BIOS for the disc's
+  region, else another region's, else the built-in one.
 
 - VIC-20 and C64: desktop **Emulation > Commodore > Firmware**; Android ☰ > **Commodore VIC-20 / 64** > **Firmware** and
   the three **Import ... (zip)** buttons.
@@ -47,7 +51,7 @@ fast loader need the original KERNAL and a 1541 drive ROM: with the drive ROM se
 without it, a faster virtual drive that answers the documented DOS commands. The original ROMs' identity travels with states
 and netplay.
 
-A change restarts a running GBA or 32X game; the FDS choice applies from the next disk game loaded.
+A change restarts a running GBA, 32X or Sega CD game; the FDS choice applies from the next disk game loaded.
 
 ## Where BeamRacer looks for your files
 
@@ -61,12 +65,20 @@ Android: the files you import are copied into the app's storage.
 
 BeamRacer runs your original files as they are; it does not examine or change them.
 
+**The Sega CD's built-in BIOS** shows BeamRacer's own start screen (no Sega logo) while the drive reads the disc, then
+starts the game the way the original BIOS does: it loads the disc's initial program for the main 68000 and its system
+program for the sub 68000, and answers the BIOS calls games make (CD drive, CD audio, the CD-ROM decoder, subcode, backup
+RAM). It has no CD player or backup RAM manager screen: a music CD or a disc without a game shows a message. Its backup
+RAM layout is BeamRacer's own, so saves made with the original BIOS and with the built-in one do not see each other (use
+the same BIOS setting for a game). It was tested only with BeamRacer's own test disc, not with commercial games
+(unverified).
+
 ## When the original is required but missing
 
 With "Original only" chosen and no file found:
 
 - Desktop: a dialog titled "BeamRacer - FDS BIOS required", "BeamRacer - Game Boy Advance BIOS required" or "BeamRacer -
-  32X BIOS required". For the FDS it says to place `disksys.rom` next to `BeamRacer.exe` or the game, and offers to select
+  32X BIOS required" or "BeamRacer - Sega CD BIOS required". For the FDS it says to place `disksys.rom` next to `BeamRacer.exe` or the game, and offers to select
   it. Choose Automatic or Built-in to play with BeamRacer's own BIOS instead.
 - Android: "Cannot run this game", for example "...Import it in the menu (Game Boy Advance > Import gba_bios.bin), or
   choose Auto or Built-in." For the FDS the app asks for the BIOS file.
@@ -87,7 +99,7 @@ A BIOS is code the game runs, so a save state, a movie or a netplay session only
 BeamRacer gives every BIOS an identity: 0 for its built-in one, otherwise the CRC32 of your file (for the 32X, of the three
 files together).
 
-- **Save states** (GBA, FDS, 32X and plugin platforms with a BIOS) record the identity. Loading a state made with another BIOS switches the running game to
+- **Save states** (GBA, FDS, 32X, Sega CD and plugin platforms with a BIOS) record the identity. Loading a state made with another BIOS switches the running game to
   that BIOS: the built-in one is always available, an original one only if your file has the same CRC. Otherwise the load
   is refused with a message naming the BIOS, for example "BeamRacer's built-in BIOS" or "the original BIOS (gba_bios.bin,
   CRC ...)". After such a switch your setting applies again at the next game load. States from before this was recorded

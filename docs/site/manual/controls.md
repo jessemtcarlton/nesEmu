@@ -66,7 +66,7 @@ rows it needs. The Buttons tab's **Console** list shows the rows under each syst
 | Game Boy Advance | A, B, L, R, Select, Start | the NES rows plus L, R |
 | SG-1000 / Master System | button 1, button 2, Pause | B = button 1, A = button 2, Start = Pause (Select also works as Pause) |
 | Game Gear | button 1, button 2, Start | B = button 1, A = button 2, Start = Start |
-| Mega Drive / Genesis, 32X | A, B, C, X, Y, Z, Mode, Start | A / B / C on the Super NES Y / B / A rows; X / Y / Z on L / X / R; Mode on Select |
+| Mega Drive / Genesis, 32X, Sega CD | A, B, C, X, Y, Z, Mode, Start | A / B / C on the Super NES Y / B / A rows; X / Y / Z on L / X / R; Mode on Select |
 | Atari 2600 | joystick: Fire, Trigger (booster grip), console Select, Reset | Fire = A, Trigger = B, Select = Select, Reset = Start |
 | Atari 7800 | joystick: left button, right button, console Select, Reset, Pause | left = A, right = B, Select = Select, Reset = Start, Pause = the Super NES X row |
 | Atari Lynx | A, B, Option 1, Option 2, Pause | A, B, Option 1 = Select, Option 2 = the Super NES X row, Pause = Start |

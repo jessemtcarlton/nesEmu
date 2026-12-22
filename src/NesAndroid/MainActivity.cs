@@ -704,6 +704,7 @@ public partial class MainActivity : Activity
         if (HandleCbmRomResult(requestCode, resultCode, data)) return;
         if (HandleAddOnResult(requestCode, resultCode, data)) return;
         if (HandleMarsBiosResult(requestCode, resultCode, data)) return;
+        if (HandleMcdBiosResult(requestCode, resultCode, data)) return; // MainActivity.SegaCd.cs
         if (HandleCameraPictureResult(requestCode, resultCode, data)) return;
         if (HandleMovieResult(requestCode, resultCode, data)) return;
         if (HandleLuaResult(requestCode, resultCode, data)) return;
@@ -824,7 +825,10 @@ public partial class MainActivity : Activity
         try
         {
             string name = DisplayName(uri);
-            byte[] bytes = ReadUri(uri);
+            bool disc = NesCore.Systems.RomFiles.IsCdName(name);
+            if (disc) PrepareDiscSource(uri, name); // a Sega CD disc is read in place (MainActivity.SegaCd.cs)
+            else _host.DiscSource = null;
+            byte[] bytes = disc ? [] : ReadUri(uri);
             byte[]? patch = null; string? patchName = null;
             if (patchUri != null)
             {
@@ -856,7 +860,7 @@ public partial class MainActivity : Activity
                                         (_host.IsLoaded ? "\n\nThe current game keeps running unchanged." : ""));
                 return false;
             }
-            string key = NesCore.Library.RomIndex.KeyForRom(bytes);
+            string key = NesCore.Library.RomIndex.KeyForRom(disc ? _host.GameImage ?? bytes : bytes); // a disc: by its identity
             _romUri = uri; _patchUri = patchUri; _romKey = key;
             if (patchUri != null) PatchStore.Touch(this, uri.ToString()!, patchUri.ToString()!, name, patchName!, key);
             else

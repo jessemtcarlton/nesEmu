@@ -315,7 +315,7 @@ public sealed partial class LuaHost
         ConsoleSystem.Nes => "nes", ConsoleSystem.GameBoy => "gb", ConsoleSystem.GameBoyColor => "gbc", ConsoleSystem.SuperNes => "snes",
         ConsoleSystem.GameBoyAdvance => "gba", ConsoleSystem.VirtualBoy => "vb", ConsoleSystem.PokemonMini => "pokemini",
         ConsoleSystem.GameAndWatch => "gw", ConsoleSystem.Sg1000 => "sg1000", ConsoleSystem.MasterSystem => "sms",
-        ConsoleSystem.GameGear => "gg", ConsoleSystem.MegaDrive => "md", ConsoleSystem.Sega32X => "32x",
+        ConsoleSystem.GameGear => "gg", ConsoleSystem.MegaDrive => "md", ConsoleSystem.Sega32X => "32x", ConsoleSystem.SegaCd => "segacd",
         ConsoleSystem.PcEngine => "pce", ConsoleSystem.SuperGrafx => "sgx", ConsoleSystem.PcEngineCd => "pcecd", _ => Platforms.IdOf(s), // a plugin platform's id
     };
 
