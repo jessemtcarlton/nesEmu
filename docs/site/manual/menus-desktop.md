@@ -152,6 +152,11 @@ See [Speed](speed.md).
 
 A change power-cycles the game. A chip that exists in one region only also sets the timing.
 
+Each console's menu below ends with its enhancements (off by default): **Remove sprite limit (less flicker)**, **Overclock
+CPU (reduce slowdown)** (Off (the real console), +25% CPU time, +50% CPU time, +100% CPU time) and, for the Game Boy and the
+Game Boy Advance, **Colour correction (LCD colours)**. The overclock is greyed out in RetroAchievements hardcore mode, the
+first two during netplay. See [Enhancements](enhancements.md).
+
 ### Emulation > Game Boy
 
 - **Auto (Game Boy Color for Color games)**, **Game Boy**, **Game Boy Color**: the model. A change restarts a running

@@ -237,6 +237,7 @@ public sealed partial class MainForm : Form
         emu.DropDownItems.Add(BuildSoundMenu());
         var vsDip = PaletteUi.BuildVsItem(this, () => Host.Nes.Vs);
         emu.DropDownItems.Add(NesOnly(BuildConsoleMenu()));
+        LoadEnhancementSettings(); // the other consoles' enhancements, before their menus (MainForm.Enhancements.cs)
         // each system's settings: only the running system's while a game is loaded, all of them without one (MainForm.SystemMenus.cs)
         emu.DropDownItems.Add(NesOnly(vsDip));
         emu.DropDownItems.Add(ForSystems(BuildGameBoyMenu(), NesCore.Systems.SystemScope.GameBoy)); // MainForm.GameBoy.cs

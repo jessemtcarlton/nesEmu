@@ -80,6 +80,11 @@ default), **Resume when a game opens** (Ask, Always, Never) and **Autosave every
 - NES only: **Remove sprite limit (less flicker)**, **Emulate OAM corruption (accurate sprite glitches)**, **Use HD pack**,
   **Load HD pack (zip)...** (with a status caption), **Palette** (a list), **Load .pal file...**, **NTSC adjust...**
 
+The sections of the Game Boy, Super NES, Game Boy Advance, Master System / Game Gear, Mega Drive / Genesis, PC Engine /
+TurboGrafx-16 and MSX / MSX2 end with their enhancements (off by default): **Remove sprite limit (less flicker)**, **Overclock
+CPU (reduce slowdown)** (Off, +25%, +50%, +100%; greyed out in hardcore mode) and, for the Game Boy and the Game Boy
+Advance, **Colour correction (LCD colours)**, with a caption. See [Enhancements](enhancements.md).
+
 ## Game Boy
 
 - **Model**: Auto, Game Boy, Game Boy Color.

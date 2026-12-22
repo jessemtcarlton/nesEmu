@@ -98,7 +98,7 @@ public enum NetStep { Run, Stall, Closed }
 /// </summary>
 public sealed partial class NetplaySession : IDisposable
 {
-    public const int ProtocolVersion = 26; // 4: save state format 2 at session start; 5: clean-room DMA/interrupt/frame counter state layout; 6: session speed; 7: system in Hello; 8: game announcement, auto-match, patch and game transfer; 9: Super NES and Game Boy Advance games (an older peer cannot run or match them); 10: the start state names the GBA / FDS BIOS and the joiner runs the host's (IBiosCore); 11: SG-1000, Master System and Game Gear games; 12: Mega Drive / Genesis games; 15: plugin platforms, named by id in Hello and the game announcement (Platforms.WriteSystem); 16: 32X games (13 and 14 were taken by work on other branches); 18: another branch (the Atari computers); 19: Sufami Turbo and Satellaview games and their BIOS, Virtual Boy games, Pokémon Mini games, Game & Watch programs (an older peer cannot run them); 20: PC Engine / SuperGrafx games and five players (the PC Engine's multitap); 21: 32-byte input frames (computer keyboards, media commands), the VIC-20 and the C64 (they were 17 on their branch); 22: the Atari 2600, 7800 and Lynx platforms (an older peer does not have them); 23: the Atari 5200 platform; 24: Sega CD games, matched by the disc identity; 26: the MSX and MSX2 (25 is taken by another branch)
+    public const int ProtocolVersion = 27; // 4: save state format 2 at session start; 5: clean-room DMA/interrupt/frame counter state layout; 6: session speed; 7: system in Hello; 8: game announcement, auto-match, patch and game transfer; 9: Super NES and Game Boy Advance games (an older peer cannot run or match them); 10: the start state names the GBA / FDS BIOS and the joiner runs the host's (IBiosCore); 11: SG-1000, Master System and Game Gear games; 12: Mega Drive / Genesis games; 15: plugin platforms, named by id in Hello and the game announcement (Platforms.WriteSystem); 16: 32X games (13 and 14 were taken by work on other branches); 18: another branch (the Atari computers); 19: Sufami Turbo and Satellaview games and their BIOS, Virtual Boy games, Pokémon Mini games, Game & Watch programs (an older peer cannot run them); 20: PC Engine / SuperGrafx games and five players (the PC Engine's multitap); 21: 32-byte input frames (computer keyboards, media commands), the VIC-20 and the C64 (they were 17 on their branch); 22: the Atari 2600, 7800 and Lynx platforms (an older peer does not have them); 23: the Atari 5200 platform; 24: Sega CD games, matched by the disc identity; 26: the MSX and MSX2 (25 is taken by another branch); 27: the host's enhancements (sprite limit, overclock) in Welcome
 
     /// <summary>The reject text for peers on different protocol versions: names both and says which side must update (the
     /// joiner reads it, so "you" is the joiner).</summary>
@@ -430,12 +430,13 @@ public sealed partial class NetplaySession : IDisposable
             AnyHardcore = _opt.Hardcore || joined.Any(p => p.Hardcore); // the players who actually start (not ones who left the lobby)
             // anybody else (connected but no Hello yet) is turned away
             foreach (var p in _order.Where(p => !p.Hello).ToList()) { SendReject(p.Ep, "The game has already started"); DropPeer(p); }
-            byte[] state; InputConfig cfg = default; bool sprite = false, oam = false;
+            byte[] state; InputConfig cfg = default; bool sprite = false, oam = false; var enhance = Enhancements.Off;
             lock (_emuLock)
             {
                 DisableCheats();
                 state = _core.SaveState();
                 if (_core is Nes nes) { cfg = nes.InputConfig; sprite = nes.Ppu.RemoveSpriteLimit; oam = nes.Ppu.EmulateOamCorruption; }
+                if (_core is IEnhancedCore ec) enhance = ec.Enhancements.Shared; // every peer runs the host's sprite limit and overclock
             }
             _startState = state;
             var names = new[] { _opt.PlayerName }.Concat(joined.Select(p => p.Name)).ToArray();
@@ -447,6 +448,7 @@ public sealed partial class NetplaySession : IDisposable
                     w.Write(sprite); w.Write(oam);
                     w.Write((ushort)SpeedPercent); w.Write(Pal60); w.Write(AnyHardcore);
                     w.Write((byte)cfg.Port1); w.Write((byte)cfg.Port2); w.Write((byte)cfg.Expansion); w.Write(cfg.FourScore);
+                    enhance.Write(w);
                     w.Write(_opt.RomName); foreach (var n in names) w.Write(n);
                     w.Write(state.Length); w.Write(state);
                 }));
@@ -482,6 +484,7 @@ public sealed partial class NetplaySession : IDisposable
                 bool sprite = r.ReadBoolean(), oam = r.ReadBoolean();
                 int speed = r.ReadUInt16(); bool pal60 = r.ReadBoolean(), anyHardcore = r.ReadBoolean();
                 var cfg = new InputConfig { Port1 = (PortDevice)r.ReadByte(), Port2 = (PortDevice)r.ReadByte(), Expansion = (ExpansionDevice)r.ReadByte(), FourScore = r.ReadBoolean() };
+                var enhance = Enhancements.Read(r);
                 // the host is a remote party: everything below indexes arrays or sizes the rollback, so check it
                 if (count is < 2 or > MaxPlayers || index < 1 || index >= count || delay > MaxDelay || rollback > MaxRollbackLimit
                     || !Enum.IsDefined(cfg.Port1) || !Enum.IsDefined(cfg.Port2) || !Enum.IsDefined(cfg.Expansion) || speed is < MinSpeed or > MaxSpeed)
@@ -501,6 +504,8 @@ public sealed partial class NetplaySession : IDisposable
                 {
                     DisableCheats();
                     if (_core is Nes nes) { nes.InputConfig = cfg; nes.Ppu.RemoveSpriteLimit = sprite; nes.Ppu.EmulateOamCorruption = oam; }
+                    // the host's sprite limit and overclock (EnhancementGate leaves them alone while the session runs); our own colours
+                    if (_core is IEnhancedCore ec) ec.Enhancements = enhance with { ColourCorrection = ec.Enhancements.ColourCorrection };
                     // the host's BIOS comes with its state (IBiosCore): this side switches to it, or cannot play when it lacks it
                     try { _core.LoadState(state); }
                     catch (InvalidDataException e)

@@ -37,6 +37,7 @@ public partial class MainActivity
         _host.MdLowPassSetting = Store.GetBoolean(PrefMdLowPass, true);
         _host.MdLadderSetting = Store.GetBoolean(PrefMdLadder, true);
         LoadSegaCdPrefs(); // MainActivity.SegaCd.cs
+        LoadEnhancementPrefs(); // MainActivity.Enhancements.cs
         _host.PceTurboGrafxSetting = Store.GetString(PrefPceRegion, "auto") switch { "pce" => false, "tg16" => true, _ => null };
         _host.PceMultitapSetting = Store.GetBoolean(PrefPceTap, true);
         _host.PceSixButtonSetting = Store.GetBoolean(PrefPceSix, false);
@@ -70,6 +71,7 @@ public partial class MainActivity
             () => _host.SnesRegionSetting switch { false => 1, true => 2, _ => 0 }, SetSnesRegion, () => !_host.NetplayActive);
         Caption(() => "Auto: the one the cartridge was made for. A change restarts a running Super NES game.");
         BuildAddOnRows(); // MainActivity.SnesAddOn.cs
+        EnhancementRows(NesCore.Systems.EnhancementFamily.SuperNes); // MainActivity.Enhancements.cs
 
         SectionFor("Game Boy Advance", NesCore.Systems.SystemScope.GameBoyAdvance);
         Choice("BIOS", new[] { "Auto", "Built-in", "gba_bios.bin", "Library" }, () => (int)GbaBiosFile.Mode, i => { if (LibraryFirmwareOk(i == 3, "gba")) SetGbaBiosMode((GbaBiosMode)i); }, () => !_host.NetplayActive);
@@ -77,6 +79,7 @@ public partial class MainActivity
         _panelRefresh.Add(() => pick.Text = "Import gba_bios.bin" + (_host.HasGbaBios ? " (set)" : "") + "…");
         Row(pick);
         Caption(() => "Auto: your gba_bios.bin when imported, else BeamRacer's built-in BIOS. A change restarts a running GBA game.");
+        EnhancementRows(NesCore.Systems.EnhancementFamily.GameBoyAdvance);
 
         SectionFor("Master System / Game Gear", NesCore.Systems.SystemScope.Sega8);
         Choice("Video standard", new[] { "Auto", "NTSC (60 Hz)", "PAL (50 Hz)" },
@@ -90,6 +93,7 @@ public partial class MainActivity
             if (_host.SmsActive) _host.ApplyConsoleSettings();
         }, () => !_host.NetplayActive);
         Caption(() => "Auto: PAL for European releases, the region by the game. The FM unit plays FM music in Japanese games that support it. A change restarts a running game.");
+        EnhancementRows(NesCore.Systems.EnhancementFamily.Sega8);
 
         SectionFor("Virtual Boy", NesCore.Systems.SystemScope.VirtualBoy);
         Choice("Display", new[] { "Anaglyph", "Left eye", "Side by side", "Cross-eye" }, () => (int)_host.VbDisplayModeSetting, i =>
@@ -128,6 +132,7 @@ public partial class MainActivity
         Toggle("Low-pass filter (Model 1 sound)", () => _host.MdLowPassSetting, v => { Store.Edit()!.PutBoolean(PrefMdLowPass, v)!.Apply(); MdChanged(false); });
         Toggle("Ladder effect (Model 1 FM)", () => _host.MdLadderSetting, v => { Store.Edit()!.PutBoolean(PrefMdLadder, v)!.Apply(); MdChanged(false); });
         Caption(() => "Auto: the console the game's header allows (its file name's region first, then USA, Japan, Europe). Three-button pads suit the few games that misread a six-button pad. Console and pads restart a running game.");
+        EnhancementRows(NesCore.Systems.EnhancementFamily.MegaDrive); // the 32X and the Sega CD use these too
 
         SectionFor("PC Engine / TurboGrafx-16", NesCore.Systems.SystemScope.PcEngine);
         Choice("Console", new[] { "Auto", "PC Engine (Japan)", "TurboGrafx-16 (USA)" },
@@ -136,6 +141,7 @@ public partial class MainActivity
         Toggle("Multitap (5 players)", () => _host.PceMultitapSetting, v => { Store.Edit()!.PutBoolean(PrefPceTap, v)!.Apply(); PceChanged(); }, () => !_host.NetplayActive);
         Toggle("Six-button pads", () => _host.PceSixButtonSetting, v => { Store.Edit()!.PutBoolean(PrefPceSix, v)!.Apply(); PceChanged(); }, () => !_host.NetplayActive);
         Caption(() => "Auto: a \"(Japan)\" game on a PC Engine, others on a TurboGrafx-16. Six-button pads add III-VI for the games that use them; two-button pads suit every game. A change restarts a running game.");
+        EnhancementRows(NesCore.Systems.EnhancementFamily.PcEngine);
 
         SectionFor("32X", NesCore.Systems.SystemScope.Sega32X);
         Choice("BIOS", new[] { "Auto", "Built-in", "Original files", "Library" }, () => (int)MdCore.MarsBiosFile.Mode, i => { if (LibraryFirmwareOk(i == 3, "32x")) SetMarsBiosMode((MdCore.MarsBiosMode)i); }, () => !_host.NetplayActive);

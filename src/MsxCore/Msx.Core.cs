@@ -70,6 +70,7 @@ public sealed partial class Msx : ICartridgeCore, IBiosCore, IMediaCore
         Slots[1 * 4] = (MsxSlotDevice?)Cart ?? EmptySlot.Instance;
         UpdateFmSlot();
         _loaded = true;
+        ApplyEnhancements(); // Msx.Enhance.cs
         SelectFirmware();
         _bootState = null;
         PowerOn();

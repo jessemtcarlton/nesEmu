@@ -84,6 +84,7 @@ public sealed partial class Md : IM68kBus, IZ80Bus
         SetupSave();
         Array.Clear(FrameBuffer);
         (FrameWidth, FrameHeight) = (320, 224);
+        ApplyEnhancements(); // Md.Enhance.cs
         PowerOn();
     }
 
@@ -154,6 +155,7 @@ public sealed partial class Md : IM68kBus, IZ80Bus
             PictureStart();
             RunCpu(_lineStart + MdVdp.LineClocks);
             EndLine();
+            if (Vdp.Line == Vdp.PictureLines) RunExtraTime(); // overclock, before the vertical interrupt (Md.Enhance.cs)
         }
         RunAudio(Now);
         FrameCount++;

@@ -11,6 +11,13 @@ public sealed partial class SmsVdp
     [NonState] readonly bool[] _spriteHere = new bool[256];
     [NonState] readonly int[] _lineSprites = new int[64];
 
+    /// <summary>Enhancement (a host setting, not console state): draw every sprite of a line, past the chip's 8 (TMS modes: 4).
+    /// The overflow / fifth-sprite and collision flags still come from the sprites the chip would draw, so games run the same;
+    /// only the picture changes.</summary>
+    [NonState] public bool NoSpriteLimit;
+    /// <summary>How many of this line's <see cref="_lineSprites"/> the chip itself draws (the rest are the enhancement's).</summary>
+    [NonState] int _hwSprites;
+
     void RenderLine(int line, long lineStart)
     {
         var dst = Screen.AsSpan(line * 256, 256);
@@ -77,16 +84,22 @@ public sealed partial class SmsVdp
         int height = (Regs[1] & 0x02) != 0 ? 16 : 8;
         if ((Regs[1] & 0x01) != 0) height *= 2;
         bool tall = ActiveLines > 192;
-        int n = 0;
+        int n = 0, hw = -1;
         for (int i = 0; i < 64; i++)
         {
             int y = Vram[sat + i];
             if (y == 0xD0 && !tall) break;
             int dy = (line - y - 1) & 0xFF;
             if (dy >= height) continue;
-            if (n == 8) { if (!border) _overflowFlag = true; break; }
+            if (n == 8 && hw < 0)
+            {
+                if (!border) _overflowFlag = true;
+                hw = 8; // the chip stops here; with the enhancement the rest are drawn too
+                if (!NoSpriteLimit || border) break;
+            }
             _lineSprites[n++] = i;
         }
+        _hwSprites = hw < 0 ? n : hw;
         return n;
     }
 
@@ -122,7 +135,8 @@ public sealed partial class SmsVdp
                 if (c == 0) continue;
                 if (_spriteHere[sx])
                 {
-                    if (firstCollision < 0 || sx < firstCollision) firstCollision = sx;
+                    // sprites past the chip's limit (NoSpriteLimit) never collide: the flag stays the chip's
+                    if (k < _hwSprites && (firstCollision < 0 || sx < firstCollision)) firstCollision = sx;
                     continue;
                 }
                 _spriteHere[sx] = true;
@@ -224,7 +238,7 @@ public sealed partial class SmsVdp
         int sat = (Regs[5] & 0x7F) << 7;
         int size = (Regs[1] & 0x02) != 0 ? 16 : 8;
         if ((Regs[1] & 0x01) != 0) size *= 2;
-        int n = 0, i = 0;
+        int n = 0, i = 0, hw = -1;
         for (; i < 32; i++)
         {
             int y = Vram[sat + i * 4];
@@ -232,15 +246,17 @@ public sealed partial class SmsVdp
             int top = y > 0xE0 ? y - 256 : y;
             int dy = line - top - 1;
             if (dy < 0 || dy >= size) continue;
-            if (n == 4)
+            if (n == 4 && hw < 0)
             {
                 if (!_overflowFlag) _fifthSprite = i;
                 _overflowFlag = true;
-                break;
+                hw = 4; // the chip stops here; with the enhancement the rest are drawn too (no flag changes below)
+                if (!NoSpriteLimit) break;
             }
             _lineSprites[n++] = i;
         }
         if (!_overflowFlag) _fifthSprite = Math.Min(i, 31);
+        _hwSprites = hw < 0 ? n : hw;
         return n;
     }
 
@@ -273,7 +289,7 @@ public sealed partial class SmsVdp
                 int addr = pb + name * 8 + (col >= 8 ? 16 : 0) + dy;
                 if (((Vram[addr & 0x3FFF] << (col & 7)) & 0x80) == 0) continue;
                 // collisions count every set pattern bit, transparent colour or not
-                if (_spriteHere[sx]) { if (firstCollision < 0 || sx < firstCollision) firstCollision = sx; continue; }
+                if (_spriteHere[sx]) { if (k < _hwSprites && (firstCollision < 0 || sx < firstCollision)) firstCollision = sx; continue; }
                 _spriteHere[sx] = true;
                 if (colour != 0) dst[sx] = TmsColour(colour);
             }

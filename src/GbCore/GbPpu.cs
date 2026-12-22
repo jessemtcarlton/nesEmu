@@ -114,7 +114,7 @@ public sealed partial class GbPpu
         for (int i = 0; i < 64; i++) { BgPalette[i] = 0xFF; ObjPalette[i] = 0xFF; }
         _line = _dot = 0; _ly = 0; _cmpLy = 0; _statMode = 0; _statLine = false; _lycEqual = false;
         _firstLine = false; _blankFrame = false; _inTransfer = false;
-        _winLine = 0; _wyMatched = false; _objCount = 0;
+        _winLine = 0; _wyMatched = false; _objCount = 0; _exCount = 0;
         // the rest of the line machinery, so a power cycle starts exactly like a fresh console
         _objDone = 0; _bgCount = _bgHead = _objHead = 0; _fetchStep = _warmup = _fetchTileX = 0;
         _fetchTile = _fetchAttr = _fetchLo = _fetchHi = 0; _discard = _cx = _x = _stall = 0; _stallObj = -1;
@@ -168,6 +168,7 @@ public sealed partial class GbPpu
         {
             _statMode = 2;
             _objCount = 0;
+            _exCount = 0;
             if (_line == 0) { _winLine = 0; _wyMatched = false; }
             if (Wy == _line) _wyMatched = true;
             if (cgbTiming || _line == 0) { _ly = (byte)_line; _cmpLy = _line; }
@@ -245,7 +246,12 @@ public sealed partial class GbPpu
 
     void ScanObject(int i)
     {
-        if (_objCount >= 10 || _gb.OamDmaActive) return;
+        if (_gb.OamDmaActive) return;
+        if (_objCount >= 10)
+        {
+            if (NoSpriteLimit) ScanExtraObject(i); // GbPpu.Render.cs
+            return;
+        }
         int y = Oam[i * 4];
         int h = (Lcdc & 4) != 0 ? 16 : 8;
         int row = _line + 16 - y;
@@ -300,7 +306,7 @@ public sealed partial class GbPpu
         // line 0 after enabling starts with mode 0 and goes straight to mode 3, a little late (Mooneye lcdon_timing-GS)
         _line = 0; _dot = LcdOnDot; _ly = 0; _cmpLy = 0; _statMode = 0;
         _firstLine = true; _blankFrame = true;
-        _objCount = 0; _winLine = 0; _wyMatched = Wy == 0;
+        _objCount = 0; _exCount = 0; _winLine = 0; _wyMatched = Wy == 0;
         UpdateStatLine();
     }
 

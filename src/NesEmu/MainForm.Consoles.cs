@@ -34,6 +34,7 @@ public sealed partial class MainForm
         menu.DropDownItems.Add(new ToolStripSeparator());
         menu.DropDownItems.Add(BuildAddOnBiosMenu());
         menu.DropDownItems.Add(BuildSlotBMenu());
+        AddEnhancementItems(menu, NesCore.Systems.EnhancementFamily.SuperNes); // MainForm.Enhancements.cs
         return menu;
     }
 
@@ -191,6 +192,7 @@ public sealed partial class MainForm
             fm.Checked = _settings.SmsFm;
             phaser.Checked = _settings.SmsPhaser;
         };
+        AddEnhancementItems(menu, NesCore.Systems.EnhancementFamily.Sega8); // MainForm.Enhancements.cs
         return menu;
     }
 
@@ -387,6 +389,7 @@ public sealed partial class MainForm
             lowPass.Checked = _settings.MdLowPass;
             ladder.Checked = _settings.MdLadder;
         };
+        AddEnhancementItems(menu, NesCore.Systems.EnhancementFamily.MegaDrive); // MainForm.Enhancements.cs
         return menu;
     }
 
@@ -448,6 +451,7 @@ public sealed partial class MainForm
             tap.Checked = _settings.PceMultitap;
             six.Checked = _settings.PceSixButton;
         };
+        AddEnhancementItems(menu, NesCore.Systems.EnhancementFamily.PcEngine); // MainForm.Enhancements.cs
         return menu;
     }
 
@@ -486,6 +490,7 @@ public sealed partial class MainForm
         bios.DropDownItems.Add(new ToolStripMenuItem("&Set gba_bios.bin...", null, (_, _) => LocateGbaBios(false)));
         bios.DropDownOpening += (_, _) => { foreach (var (m, it) in choices) { it.Checked = m == GbaBiosFile.Mode; if (m == GbaBiosMode.Library) MarkLibraryChoice(it, "gba"); } };
         menu.DropDownItems.Add(bios);
+        AddEnhancementItems(menu, NesCore.Systems.EnhancementFamily.GameBoyAdvance); // MainForm.Enhancements.cs
         return menu;
     }
 

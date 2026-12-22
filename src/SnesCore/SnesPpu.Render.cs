@@ -22,7 +22,11 @@ public sealed partial class SnesPpu
     [NonState] readonly byte[] _objPrio = new byte[256];
     [NonState] readonly bool[] _objMath = new bool[256];
     [NonState] readonly byte[] _window = new byte[256];
-    [NonState] readonly int[] _range = new int[32];
+    [NonState] readonly int[] _range = new int[128];
+
+    /// <summary>Enhancement (a host setting, not console state): draw every sprite of a line, past the chip's 32 in range and
+    /// 34 tiles. Range over and time over (STAT77) still come from what the chip would fetch; only the picture changes.</summary>
+    [NonState] public bool NoSpriteLimit;
     [NonState] readonly byte[] _rowPix = new byte[8];
     [NonState] readonly byte[] _chan = new byte[16 * 32];
 
@@ -379,7 +383,7 @@ public sealed partial class SnesPpu
         Array.Clear(_objColor);
         int sizeSel = Obsel >> 5;
         int first = OamPriority ? (OamAddr >> 2) & 0x7F : 0;
-        int count = 0;
+        int count = 0, hwCount = -1;
         for (int i = 0; i < 128; i++)
         {
             int n = (first + i) & 127;
@@ -391,14 +395,24 @@ public sealed partial class SnesPpu
             int row = (v - 1 - Oam[n * 4 + 1]) & 0xFF;
             if (row >= h) continue;
             if (xs != -256 && xs + w <= 0) continue;
-            if (count == 32) { RangeOver = true; break; }
+            if (count == 32 && hwCount < 0)
+            {
+                RangeOver = true;
+                hwCount = 32; // the chip stops here; with NoSpriteLimit the rest are drawn too
+                if (!NoSpriteLimit) break;
+            }
             _range[count++] = n;
         }
+        if (hwCount < 0) hwCount = count;
         if (count == 0) return;
         int nameBase = (Obsel & 7) << 13, gap = ((Obsel >> 3 & 3) + 1) << 12;
         int tiles = 0;
+        bool timeOver = false;
         for (int j = count - 1; j >= 0; j--)
         {
+            // the chip fetches its range from the last sprite back and stops after 34 tiles; sprites past its range (j >= hwCount)
+            // and tiles past time over are the enhancement's: drawn, not counted
+            bool hw = j < hwCount;
             int n = _range[j];
             int hi = Oam[0x200 + (n >> 2)] >> ((n & 3) * 2);
             bool large = (hi & 2) != 0;
@@ -415,8 +429,16 @@ public sealed partial class SnesPpu
             {
                 int tx = xs + t * 8;
                 if (tx <= -8 || tx >= 256) continue;
-                if (tiles == 34) { TimeOver = true; return; }
-                tiles++;
+                if (hw && !timeOver)
+                {
+                    if (tiles == 34)
+                    {
+                        TimeOver = true;
+                        if (!NoSpriteLimit) return;
+                        timeOver = true;
+                    }
+                    else tiles++;
+                }
                 int c = hf ? w / 8 - 1 - t : t;
                 int tile = (((t0 & 0x0F) + c) & 0x0F) | (((t0 & 0xF0) + ((row >> 3) << 4)) & 0xF0);
                 int word = nameBase + ((attr & 1) != 0 ? gap : 0) + tile * 16 + (row & 7);
