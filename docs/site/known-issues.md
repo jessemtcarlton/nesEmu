@@ -131,6 +131,15 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Firmware zips in the set.** The set's [BIOS] zips are the ROMs themselves, not programs: set them in Emulation > Commodore > Firmware. (`src/CommodoreCore/CbmMachine.cs`)
 - **Sweep, Commodore VIC-20.** 18 fail, 0 unsupported, 84 flagged of 292 (2026-12-21): [list](compat/vic20.md).
 
+## MSX / MSX2
+
+- **BASIC cartridges need the original ROMs.** Cartridges that hold a BASIC program (their header's TEXT entry) cannot run on the built-in BIOS, which has no BASIC; the start screen says so. (`src/MsxCore/MsxBios.cs`)
+- **Games that end on the built-in start screen.** No cartridge took over: R-Type and King Knight's boards, and a few others, are not started by the built-in BIOS (cause not yet found). (`compat sweeps on branch msx`)
+- **Japanese text in the BIOS font.** The built-in font has no kana or graphic characters of the Japanese character set, so games that print Japanese through the BIOS show other glyphs. (`src/MsxCore/MsxFont.cs`)
+- **Blank or still pictures after 60 s.** Some wait in menus for keys the sweep's script does not press; others stop on a blank screen (causes not yet found: likely BIOS calls behaving differently from the originals, mapper guesses such as Aleste's and Fantasy Zone II's, and page-0 starters like Beam Rider; unverified). (`compat sweeps on branch msx`)
+- **Sweep, MSX.** 0 fail, 0 unsupported, 109 flagged of 545 (2026-12-22): [list](compat/msx.md).
+- **Sweep, MSX2.** 0 fail, 0 unsupported, 28 flagged of 149 (2026-12-22): [list](compat/msx.md).
+
 ## Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx
 
 - **Supercharger multiload and a few tapes.** Rabbit Transit stops at its second load; Dragonstomper and Frogger jam; Fireball shows nothing; Communist Mutants and Suicide Mission freeze. (`src/AtariCore/A2600/Cart2600.Ar.cs`)

@@ -1,0 +1,1053 @@
+{
+  "comment": "NesTest baseline: per frame, FNV-1a of work RAM and of the picture (NES: CPU RAM and the 9-bit color indices at scanline 240 dot 0; Game Boy: WRAM+HRAM and the ARGB frame; Sega 8-bit: system RAM and the ARGB frame; Mega Drive and 32X: 68000 RAM and the ARGB picture, the 32X's layer included; PC Engine and SuperGrafx: the work RAM (8 KB, 32 KB on the SuperGrafx) and the ARGB picture), DiffTest.DefaultInput on pad 1. Regenerate with `NesTest baseline record <this file>` after an intended behaviour change.",
+  "frames": [
+    600,
+    1800,
+    3000
+  ],
+  "roms": {
+    "set:Microsoft - MSX2/1942 (Japan).zip": {
+      "system": "MSX2",
+      "crc": "c99e5601",
+      "600": "e5731845:6acc44ba",
+      "1800": "6f5b2aea:532bce30",
+      "3000": "0f6b64f1:ed45e25b"
+    },
+    "set:Microsoft - MSX2/A Ressha de Ikou MSX (Japan).zip": {
+      "system": "MSX2",
+      "crc": "c956e1df",
+      "600": "f85b3729:5e1214c5",
+      "1800": "7287c420:5e1214c5",
+      "3000": "a26d19f3:5e1214c5"
+    },
+    "set:Microsoft - MSX2/AcroJet (Japan).zip": {
+      "system": "MSX2",
+      "crc": "d2ee4051",
+      "600": "fc383d83:0cce5dc5",
+      "1800": "26602769:0cce5dc5",
+      "3000": "30dfda57:0cce5dc5"
+    },
+    "set:Microsoft - MSX2/Aleste (Japan).zip": {
+      "system": "MSX2",
+      "crc": "c29edd84",
+      "600": "4e30b42a:90cbadc5",
+      "1800": "cd542892:90cbadc5",
+      "3000": "913a38c7:90cbadc5"
+    },
+    "set:Microsoft - MSX2/Alges no Yoku (Japan).zip": {
+      "system": "MSX2",
+      "crc": "225705cc",
+      "600": "73cd16c6:5a39ad44",
+      "1800": "168c6707:54cd55e5",
+      "3000": "bd9eaca9:479b22eb"
+    },
+    "set:Microsoft - MSX2/American Soccer (Japan).zip": {
+      "system": "MSX2",
+      "crc": "bcf03d8b",
+      "600": "caa98638:820c708f",
+      "1800": "39cb5eed:b5baf14c",
+      "3000": "aecd4dfd:185d5761"
+    },
+    "set:Microsoft - MSX2/Aoki Ookami to Shiroki Mejika - Genchou Hishi (Japan).zip": {
+      "system": "MSX2",
+      "crc": "075ab646",
+      "600": "4eb68da0:b17abdc5",
+      "1800": "8604fc6b:eac8efbd",
+      "3000": "403343db:eac8efbd"
+    },
+    "set:Microsoft - MSX2/Aoki Ookami to Shiroki Mejika - Genghis Khan (Japan).zip": {
+      "system": "MSX2",
+      "crc": "3b5b3fd8",
+      "600": "960b8629:0cce5dc5",
+      "1800": "960b8629:0cce5dc5",
+      "3000": "960b8629:0cce5dc5"
+    },
+    "set:Microsoft - MSX2/Arctic - Active Rail Playing (Japan).zip": {
+      "system": "MSX2",
+      "crc": "ae3167ee",
+      "600": "296081cb:90cbadc5",
+      "1800": "d9e53df3:90cbadc5",
+      "3000": "d9e53df3:90cbadc5"
+    },
+    "set:Microsoft - MSX2/Arkanoid II - Revenge of Doh (Japan).zip": {
+      "system": "MSX2",
+      "crc": "00d36af6",
+      "600": "050cf7c7:cf62f75f",
+      "1800": "cb809800:cf62f75f",
+      "3000": "8c0a5b6e:3708b7a0"
+    },
+    "set:Microsoft - MSX2/AshGuine - Densetsu no Seisenshi (Japan).zip": {
+      "system": "MSX2",
+      "crc": "3cb34efb",
+      "600": "a1d3a52f:ccb2bc72",
+      "1800": "db8ac588:bfe85a9d",
+      "3000": "6a8e209b:6d87e4fb"
+    },
+    "set:Microsoft - MSX2/AshGuine Story II - Kokuu no Gajou (Japan).zip": {
+      "system": "MSX2",
+      "crc": "47a82d74",
+      "600": "fdc832ec:4026d09d",
+      "1800": "6434a268:7a52acb8",
+      "3000": "133ffa87:db27f86a"
+    },
+    "set:Microsoft - MSX2/AshGuine Story III - Fukushuu no Honoo (Japan).zip": {
+      "system": "MSX2",
+      "crc": "353382ce",
+      "600": "92ec22eb:2de18a4b",
+      "1800": "0f5518f8:80af2b49",
+      "3000": "c46886f9:fa2ba232"
+    },
+    "set:Microsoft - MSX2/Bubble Bobble (Japan).zip": {
+      "system": "MSX2",
+      "crc": "6524d9fc",
+      "600": "909366ac:770cb91c",
+      "1800": "2b36832e:4ed4afce",
+      "3000": "df21ce08:f904735f"
+    },
+    "set:Microsoft - MSX2/Cockpit, The (Japan).zip": {
+      "system": "MSX2",
+      "crc": "5f354e65",
+      "600": "777bfa09:3cb76492",
+      "1800": "483a4844:e168e1f8",
+      "3000": "f3f9d859:6172ce78"
+    },
+    "set:Microsoft - MSX2/Contra (Japan) (Wii U Virtual Console).zip": {
+      "system": "MSX2",
+      "crc": "4e82660d",
+      "600": "a8aa407b:3f778ac4",
+      "1800": "31d1d2c7:90cbadc5",
+      "3000": "83456c94:2564a094"
+    },
+    "set:Microsoft - MSX2/Crimson (Japan).zip": {
+      "system": "MSX2",
+      "crc": "8528a795",
+      "600": "29814cba:d25aa2e9",
+      "1800": "54e84e27:db45067b",
+      "3000": "0dd77a85:db45067b"
+    },
+    "set:Microsoft - MSX2/Daikoukai Jidai (Japan).zip": {
+      "system": "MSX2",
+      "crc": "ec7a8012",
+      "600": "8365d069:b17abdc5",
+      "1800": "dfe30d15:f1e2a259",
+      "3000": "9a12314d:c47d8669"
+    },
+    "set:Microsoft - MSX2/Daisenryaku (Japan).zip": {
+      "system": "MSX2",
+      "crc": "43f14f1f",
+      "600": "34600a68:24314fc9",
+      "1800": "1f022c64:619b2776",
+      "3000": "e9da8a28:619b2776"
+    },
+    "set:Microsoft - MSX2/Darwin 4078 (Japan).zip": {
+      "system": "MSX2",
+      "crc": "7098faf0",
+      "600": "58c2086a:618ad0ca",
+      "1800": "aefc8ca8:8a08edc5",
+      "3000": "d914277b:8a08edc5"
+    },
+    "set:Microsoft - MSX2/Deep Forest (Japan).zip": {
+      "system": "MSX2",
+      "crc": "f221b845",
+      "600": "0d740fa8:e3ebcb72",
+      "1800": "a5624830:94e1ae3e",
+      "3000": "a0df9321:81545a72"
+    },
+    "set:Microsoft - MSX2/Dires - Giger Loop (Japan).zip": {
+      "system": "MSX2",
+      "crc": "5acbd591",
+      "600": "7a79b056:7dfe1c53",
+      "1800": "b56bd073:fb20b242",
+      "3000": "56f3872d:e3f4139e"
+    },
+    "set:Microsoft - MSX2/Double Vision (Japan).zip": {
+      "system": "MSX2",
+      "crc": "e1148738",
+      "600": "2106c2e4:0cce5dc5",
+      "1800": "76ed968e:0cce5dc5",
+      "3000": "b93395a2:0cce5dc5"
+    },
+    "set:Microsoft - MSX2/Dragon Buster (Japan).zip": {
+      "system": "MSX2",
+      "crc": "49252882",
+      "600": "0849d210:d62845c9",
+      "1800": "969936b3:b31f95b2",
+      "3000": "14fcd4e7:2fcfbeb7"
+    },
+    "set:Microsoft - MSX2/Dragon Quest (Japan).zip": {
+      "system": "MSX2",
+      "crc": "7729e7a9",
+      "600": "47e5a7b5:1be59040",
+      "1800": "db12bce6:d9cf3a40",
+      "3000": "722da6eb:d9cf3a40"
+    },
+    "set:Microsoft - MSX2/Dragon Quest II (Japan).zip": {
+      "system": "MSX2",
+      "crc": "0bf0c3f5",
+      "600": "3dcf4893:5accb20a",
+      "1800": "909ab661:d2f1c555",
+      "3000": "a7b79acb:d2f1c555"
+    },
+    "set:Microsoft - MSX2/Dragon Slayer IV - Drasle Family (Japan).zip": {
+      "system": "MSX2",
+      "crc": "98095852",
+      "600": "b05c7982:8d8f9651",
+      "1800": "7f0c7716:bc0c87d5",
+      "3000": "e513f84b:bc0c87d5"
+    },
+    "set:Microsoft - MSX2/Dragon Slayer Jr. - Romancia (Japan).zip": {
+      "system": "MSX2",
+      "crc": "17f9ee7f",
+      "600": "1862367b:fedde9c5",
+      "1800": "f1a4486c:fedde9c5",
+      "3000": "44d06ed4:fedde9c5"
+    },
+    "set:Microsoft - MSX2/Druid (Japan).zip": {
+      "system": "MSX2",
+      "crc": "94982598",
+      "600": "54f3fc30:2cef272e",
+      "1800": "5e01a1d3:86116341",
+      "3000": "ce600d44:ca9abee1"
+    },
+    "set:Microsoft - MSX2/Dynamite Bowl (Japan).zip": {
+      "system": "MSX2",
+      "crc": "9935e9bd",
+      "600": "9bd95796:dbf7f9d7",
+      "1800": "253689ee:af66b84a",
+      "3000": "060a264a:af66b84a"
+    },
+    "set:Microsoft - MSX2/Eidolon, The (Europe).zip": {
+      "system": "MSX2",
+      "crc": "14913432",
+      "600": "dadfe28a:0cce5dc5",
+      "1800": "dadfe28a:0cce5dc5",
+      "3000": "dadfe28a:0cce5dc5"
+    },
+    "set:Microsoft - MSX2/Elthlead (Japan).zip": {
+      "system": "MSX2",
+      "crc": "a8e9ac9b",
+      "600": "04d6f481:67737264",
+      "1800": "8d2a5862:63dca303",
+      "3000": "e5305f46:c00ec169"
+    },
+    "set:Microsoft - MSX2/Empereur, L' (Japan).zip": {
+      "system": "MSX2",
+      "crc": "c7521809",
+      "600": "df2491e1:f23ac255",
+      "1800": "e863a4fd:5d7cbe4f",
+      "3000": "816e60e9:5d7cbe4f"
+    },
+    "set:Microsoft - MSX2/Europe Sensen (Japan).zip": {
+      "system": "MSX2",
+      "crc": "413d4700",
+      "600": "cbdd2e45:b17abdc5",
+      "1800": "feeb0477:3236b81e",
+      "3000": "73f81233:3236b81e"
+    },
+    "set:Microsoft - MSX2/F-15 Strike Eagle (Japan).zip": {
+      "system": "MSX2",
+      "crc": "53cce88d",
+      "600": "0aa5c0d0:e83f22ba",
+      "1800": "5657a218:24b552c0",
+      "3000": "b65817ab:0cce5dc5"
+    },
+    "set:Microsoft - MSX2/Famicle Parodic (Japan).zip": {
+      "system": "MSX2",
+      "crc": "0e03847b",
+      "600": "a1df7820:3ec6131b",
+      "1800": "47025d83:1e4179f2",
+      "3000": "736df6ab:1e4179f2"
+    },
+    "set:Microsoft - MSX2/Family Billiards (Japan).zip": {
+      "system": "MSX2",
+      "crc": "7c867d98",
+      "600": "d1809e4b:90cbadc5",
+      "1800": "871ac0f3:c631ef45",
+      "3000": "75940383:c631ef45"
+    },
+    "set:Microsoft - MSX2/Family Boxing - MSX Title Match (Japan).zip": {
+      "system": "MSX2",
+      "crc": "7030f2ab",
+      "600": "f95892a0:8bc6d2df",
+      "1800": "09436984:d0c36b82",
+      "3000": "144235c2:eee92dd0"
+    },
+    "set:Microsoft - MSX2/Fantasy Zone II - The Tears of Opa-Opa (Japan).zip": {
+      "system": "MSX2",
+      "crc": "1bdfaeeb",
+      "600": "bda1582e:0cce5dc5",
+      "1800": "904ee085:0cce5dc5",
+      "3000": "2eaed864:0cce5dc5"
+    },
+    "set:Microsoft - MSX2/Final Mystery Murder Club - Satsujin Club (Japan).zip": {
+      "system": "MSX2",
+      "crc": "fe797d88",
+      "600": "7876b3fb:ceaa2fe4",
+      "1800": "018f3828:1cfee67e",
+      "3000": "cfa255e8:11c66429"
+    },
+    "set:Microsoft - MSX2/Fire Ball (Japan).zip": {
+      "system": "MSX2",
+      "crc": "cdcdc6c0",
+      "600": "74273e78:90cbadc5",
+      "1800": "53a2b7fd:710e15ec",
+      "3000": "955376b5:2911ab5f"
+    },
+    "set:Microsoft - MSX2/Fleet Commander II - Koukon no Kaiiki (Japan).zip": {
+      "system": "MSX2",
+      "crc": "9f152e9b",
+      "600": "4fbf5428:860ca5c5",
+      "1800": "cf57e26a:860ca5c5",
+      "3000": "3ae9a82f:860ca5c5"
+    },
+    "set:Microsoft - MSX2/Gakuen Monogatari - High School Story (Japan).zip": {
+      "system": "MSX2",
+      "crc": "fbdafe4e",
+      "600": "8b34f30a:f267db67",
+      "1800": "8fddec66:3d170fdf",
+      "3000": "a1644ef3:3d170fdf"
+    },
+    "set:Microsoft - MSX2/Gambler Jiko Chuushinha 2 - Jishou! Kyougou Janshi Hen (Japan).zip": {
+      "system": "MSX2",
+      "crc": "eb67d4d6",
+      "600": "f1c63d6f:b9d67946",
+      "1800": "817f3072:9f230f0f",
+      "3000": "d7cb55a3:8e040558"
+    },
+    "set:Microsoft - MSX2/Ganbare Goemon! - Karakuri Douchuu (Japan) (Wii U Virtual Console).zip": {
+      "system": "MSX2",
+      "crc": "40e53ea3",
+      "600": "c0c6f9c6:9939bd09",
+      "1800": "8fd582db:849c1eb7",
+      "3000": "7fe03099:205898c6"
+    },
+    "set:Microsoft - MSX2/Garakuta (Japan).zip": {
+      "system": "MSX2",
+      "crc": "33c37313",
+      "600": "0c7bc802:860ca5c5",
+      "1800": "3d6b6132:860ca5c5",
+      "3000": "e8182a11:860ca5c5"
+    },
+    "set:Microsoft - MSX2/Garyuu Ou (Japan).zip": {
+      "system": "MSX2",
+      "crc": "2fb0ed30",
+      "600": "2d3d8029:02a28058",
+      "1800": "df7c854b:d88e6a64",
+      "3000": "ee811bf9:2d4ec6dc"
+    },
+    "set:Microsoft - MSX2/Gekitotsu Pennant Race - Pro Yakyuu, The (Japan).zip": {
+      "system": "MSX2",
+      "crc": "c08faf0e",
+      "600": "00e5f615:d9e9957f",
+      "1800": "03d7cf5a:cb430b0d",
+      "3000": "bc416623:02d6371e"
+    },
+    "set:Microsoft - MSX2/Gekitotsu Pennant Race 2 (Japan) (English Menu).zip": {
+      "system": "MSX2",
+      "crc": "e92fc432",
+      "600": "9ecb2815:3ff33be1",
+      "1800": "80e1debd:ce55490b",
+      "3000": "2be2026a:ce55490b"
+    },
+    "set:Microsoft - MSX2/Girly Block (Japan).zip": {
+      "system": "MSX2",
+      "crc": "28094960",
+      "600": "fe794f18:0cce5dc5",
+      "1800": "273f3b12:0cce5dc5",
+      "3000": "a75fdc2c:0cce5dc5"
+    },
+    "set:Microsoft - MSX2/Hacker (Japan).zip": {
+      "system": "MSX2",
+      "crc": "8df56d42",
+      "600": "16a3fe82:90cbadc5",
+      "1800": "16a3fe82:90cbadc5",
+      "3000": "16a3fe82:90cbadc5"
+    },
+    "set:Microsoft - MSX2/Hai no Majutsushi (Japan).zip": {
+      "system": "MSX2",
+      "crc": "e0e72736",
+      "600": "ce91ac7f:b17abdc5",
+      "1800": "37fd6bb1:51f59789",
+      "3000": "998d5337:63b2049e"
+    },
+    "set:Microsoft - MSX2/Hal Note (Japan).zip": {
+      "system": "MSX2",
+      "crc": "ff05fbbf",
+      "600": "fc30e12e:0cce5dc5",
+      "1800": "fc30e12e:0cce5dc5",
+      "3000": "fc30e12e:0cce5dc5"
+    },
+    "set:Microsoft - MSX2/Han Seimei Senki Andorogynus (Japan).zip": {
+      "system": "MSX2",
+      "crc": "c6f74489",
+      "600": "7d87e671:43039dc5",
+      "1800": "93424680:7d45d143",
+      "3000": "c47c9bbd:a9c9fb8e"
+    },
+    "set:Microsoft - MSX2/Hard Ball (Japan).zip": {
+      "system": "MSX2",
+      "crc": "1d7040af",
+      "600": "108e0f50:1a36dc04",
+      "1800": "1956753f:65791790",
+      "3000": "fe93c41e:65791790"
+    },
+    "set:Microsoft - MSX2/Heroes of the Lance (Japan).zip": {
+      "system": "MSX2",
+      "crc": "95f2eb6d",
+      "600": "52180cb7:9656412d",
+      "1800": "15765f09:23b7d46f",
+      "3000": "761d7972:23b7d46f"
+    },
+    "set:Microsoft - MSX2/Higemaru Makai Shima - Nanatsu no Shima Daibouken (Japan).zip": {
+      "system": "MSX2",
+      "crc": "17baf3ed",
+      "600": "0de11f58:0411bbae",
+      "1800": "700841ab:c4db29e3",
+      "3000": "95112f74:c4db29e3"
+    },
+    "set:Microsoft - MSX2/High School! Kimengumi (Japan).zip": {
+      "system": "MSX2",
+      "crc": "1123545c",
+      "600": "8ebbc169:ea4e86db",
+      "1800": "c212e25c:916a6d28",
+      "3000": "33fafad3:916a6d28"
+    },
+    "set:Microsoft - MSX2/Hinotori - Houou Hen (Japan).zip": {
+      "system": "MSX2",
+      "crc": "3ab5ae57",
+      "600": "1f0692a3:90cbadc5",
+      "1800": "02c1d5fd:908dc1b4",
+      "3000": "87cbcb0d:eb85a322"
+    },
+    "set:Microsoft - MSX2/Hole in One Special (Japan).zip": {
+      "system": "MSX2",
+      "crc": "f35df283",
+      "600": "ddefcba7:77ac0e43",
+      "1800": "bf5883c9:459fc7a5",
+      "3000": "ed1c9356:459fc7a5"
+    },
+    "set:Microsoft - MSX2/Hydlide 3 - The Space Memories (Japan).zip": {
+      "system": "MSX2",
+      "crc": "00db86c8",
+      "600": "13709abf:10ca1fbf",
+      "1800": "f30188d8:10ca1fbf",
+      "3000": "b7081dfa:10ca1fbf"
+    },
+    "set:Microsoft - MSX2/Ide Yousuke Meijin no Jissen Mahjong (Japan).zip": {
+      "system": "MSX2",
+      "crc": "935f1bde",
+      "600": "ceabe5e9:da566dc5",
+      "1800": "b31a645f:135e6dc5",
+      "3000": "770f4be0:135e6dc5"
+    },
+    "set:Microsoft - MSX2/Ikari (Japan).zip": {
+      "system": "MSX2",
+      "crc": "a9a66075",
+      "600": "3869641a:58939941",
+      "1800": "6cb66e9c:7a37107c",
+      "3000": "e5d30436:7a37107c"
+    },
+    "set:Microsoft - MSX2/Inemuriryuu Asada Tetsuya no A-kyuu Mahjong (Japan).zip": {
+      "system": "MSX2",
+      "crc": "f5174422",
+      "600": "40da8e7b:da104c00",
+      "1800": "b335ae3b:de97e512",
+      "3000": "e20fc889:fd15eeb0"
+    },
+    "set:Microsoft - MSX2/Inindou - Datou Nobunaga (Japan).zip": {
+      "system": "MSX2",
+      "crc": "881b3849",
+      "600": "e3ffe367:f2fbf5c5",
+      "1800": "472122c0:649ad634",
+      "3000": "304512c2:649ad634"
+    },
+    "set:Microsoft - MSX2/Ishin no Arashi (Japan).zip": {
+      "system": "MSX2",
+      "crc": "8bc34dca",
+      "600": "10080815:9743b42a",
+      "1800": "fa19efe6:73c50bb2",
+      "3000": "5c733bed:8fa66f92"
+    },
+    "set:Microsoft - MSX2/Jansei (Japan).zip": {
+      "system": "MSX2",
+      "crc": "00b8e82e",
+      "600": "f2bbf669:d07bd53f",
+      "1800": "25c61499:104f57cb",
+      "3000": "330798e2:447f58cb"
+    },
+    "set:Microsoft - MSX2/Kempelen Chess (Japan).zip": {
+      "system": "MSX2",
+      "crc": "053aa66e",
+      "600": "66d1f796:95b28e5a",
+      "1800": "b6a6acd5:46181f58",
+      "3000": "7f50e6bd:46c78eb0"
+    },
+    "set:Microsoft - MSX2/Kiki Kaikai (Japan).zip": {
+      "system": "MSX2",
+      "crc": "5c859406",
+      "600": "8c98d4ae:b292b8e2",
+      "1800": "8389ad2c:515d240a",
+      "3000": "a5bda266:c466253a"
+    },
+    "set:Microsoft - MSX2/King Kong 2 - Yomigaeru Densetsu (Japan).zip": {
+      "system": "MSX2",
+      "crc": "23b78a2d",
+      "600": "a50c8d5e:39f6e625",
+      "1800": "3d01a515:c68ef7b9",
+      "3000": "6a1ace4f:39fd1176"
+    },
+    "set:Microsoft - MSX2/Kisei (Japan).zip": {
+      "system": "MSX2",
+      "crc": "167a53da",
+      "600": "24d16526:9629edfb",
+      "1800": "1d6000f3:a07e42cf",
+      "3000": "1d6000f3:a07e42cf"
+    },
+    "set:Microsoft - MSX2/Kitahei (Japan).zip": {
+      "system": "MSX2",
+      "crc": "0767af40",
+      "600": "ff063f64:ef19f8f9",
+      "1800": "700e919a:e76e0531",
+      "3000": "b73a7a7b:b11ab85a"
+    },
+    "set:Microsoft - MSX2/Koronis Rift (Europe).zip": {
+      "system": "MSX2",
+      "crc": "fb348de6",
+      "600": "d06ef893:0cce5dc5",
+      "1800": "d06ef893:0cce5dc5",
+      "3000": "d06ef893:0cce5dc5"
+    },
+    "set:Microsoft - MSX2/Labyrinth (Japan).zip": {
+      "system": "MSX2",
+      "crc": "9926f43c",
+      "600": "b52b9000:90cbadc5",
+      "1800": "bf256810:78274055",
+      "3000": "c2abbd74:143f2015"
+    },
+    "set:Microsoft - MSX2/Lupin Sansei - Babylon no Ougon Densetsu (Japan).zip": {
+      "system": "MSX2",
+      "crc": "bfe150c4",
+      "600": "6a9222e4:962e2a5f",
+      "1800": "b3dae425:43039dc5",
+      "3000": "61affd53:43039dc5"
+    },
+    "set:Microsoft - MSX2/Lupin Sansei - Cagliostro no Shiro (Japan).zip": {
+      "system": "MSX2",
+      "crc": "c4096e6b",
+      "600": "185085e9:115af065",
+      "1800": "db04a615:382db375",
+      "3000": "9afc092d:a18ab95f"
+    },
+    "set:Microsoft - MSX2/Mad Rider (Japan).zip": {
+      "system": "MSX2",
+      "crc": "f87bd172",
+      "600": "b38ce733:d9c09829",
+      "1800": "052339c1:d9c09829",
+      "3000": "b0c153f0:f76ae02d"
+    },
+    "set:Microsoft - MSX2/Maison Ikkoku - Kanketsu Hen - Sayonara, Soshite... (Japan).zip": {
+      "system": "MSX2",
+      "crc": "94191aae",
+      "600": "72ea2e0d:b17abdc5",
+      "1800": "75516f3c:a39262c5",
+      "3000": "dd70ad10:bd707a56"
+    },
+    "set:Microsoft - MSX2/Maison Ikkoku - Omoide no Photograph (Japan).zip": {
+      "system": "MSX2",
+      "crc": "f4d127c0",
+      "600": "63275984:9c8393ec",
+      "1800": "cbfca3e7:3da58503",
+      "3000": "b0198729:3da58503"
+    },
+    "set:Microsoft - MSX2/Malaya no Hibou (Japan).zip": {
+      "system": "MSX2",
+      "crc": "f7a9591d",
+      "600": "dae4eb93:5d4096d7",
+      "1800": "f4463972:816da28b",
+      "3000": "c2ce8d4d:69061381"
+    },
+    "set:Microsoft - MSX2/Metal Gear (Europe).zip": {
+      "system": "MSX2",
+      "crc": "e85c5731",
+      "600": "99b34896:2a9f1c70",
+      "1800": "98a0e7d3:05624d07",
+      "3000": "43c64b76:8134206d"
+    },
+    "set:Microsoft - MSX2/Metal Gear 2 - Solid Snake (Japan).zip": {
+      "system": "MSX2",
+      "crc": "18b1f34b",
+      "600": "fca2e1d9:90cbadc5",
+      "1800": "663cc95a:59020763",
+      "3000": "3c600c85:1a5440ee"
+    },
+    "set:Microsoft - MSX2/Mirai (Japan).zip": {
+      "system": "MSX2",
+      "crc": "70aa93cf",
+      "600": "c44b3862:43039dc5",
+      "1800": "c44b3862:43039dc5",
+      "3000": "c44b3862:43039dc5"
+    },
+    "set:Microsoft - MSX2/Mississippi Satsujinjiken (Japan).zip": {
+      "system": "MSX2",
+      "crc": "3f69a464",
+      "600": "c9110b4d:ae7dcf8d",
+      "1800": "73c33a32:56c6a7cc",
+      "3000": "23360f8a:ee84730e"
+    },
+    "set:Microsoft - MSX2/Moero!! Nettou Yakyuu '88 (Japan).zip": {
+      "system": "MSX2",
+      "crc": "68745c64",
+      "600": "9f6548e3:1b154517",
+      "1800": "e7d7cd40:649f80e2",
+      "3000": "c3adb32b:b8ed5943"
+    },
+    "set:Microsoft - MSX2/Monmon Kaibutsu (Japan).zip": {
+      "system": "MSX2",
+      "crc": "ebccb796",
+      "600": "1e9731e2:6367be73",
+      "1800": "a4b41474:819ac01a",
+      "3000": "cba09972:4111ede0"
+    },
+    "set:Microsoft - MSX2/Nekketsu Juudou (Japan).zip": {
+      "system": "MSX2",
+      "crc": "758c6087",
+      "600": "35151dfe:d18a5d74",
+      "1800": "2ae2cb57:34cce574",
+      "3000": "f6538a80:b435b9a0"
+    },
+    "set:Microsoft - MSX2/Ninja-kun - Asura no Shou (Japan).zip": {
+      "system": "MSX2",
+      "crc": "f56a00e6",
+      "600": "915f7640:fe8fa3b3",
+      "1800": "901c7ba2:76913008",
+      "3000": "caadd3ea:d9e05c57"
+    },
+    "set:Microsoft - MSX2/Nobunaga no Yabou - Bushou Fuuun Roku (Japan).zip": {
+      "system": "MSX2",
+      "crc": "0ff8e2c7",
+      "600": "0f1e073d:97eabdc5",
+      "1800": "81d4073e:d076583f",
+      "3000": "ba5e810c:1726c84f"
+    },
+    "set:Microsoft - MSX2/Nobunaga no Yabou - Sengoku Gunyuuden (Japan).zip": {
+      "system": "MSX2",
+      "crc": "69c11d81",
+      "600": "26648694:a824878d",
+      "1800": "c658b51d:5d6909d0",
+      "3000": "ddcd1bab:f09efbd0"
+    },
+    "set:Microsoft - MSX2/Nobunaga no Yabou - Zenkoku Ban (Japan).zip": {
+      "system": "MSX2",
+      "crc": "653f1c73",
+      "600": "1aeba478:9a0227b0",
+      "1800": "cbe4ba50:9a0227b0",
+      "3000": "c6efd31e:f9072c76"
+    },
+    "set:Microsoft - MSX2/Ogre (Japan).zip": {
+      "system": "MSX2",
+      "crc": "f2544e2e",
+      "600": "7cb9f041:82cda4c5",
+      "1800": "d618ff9f:957e35e9",
+      "3000": "37617c28:957e35e9"
+    },
+    "set:Microsoft - MSX2/Ouke no Tani - El Giza no Fuuin (Japan).zip": {
+      "system": "MSX2",
+      "crc": "b1cb1052",
+      "600": "cd41cf02:6f969bc9",
+      "1800": "66408726:f76225f3",
+      "3000": "eebb8f27:d7c45237"
+    },
+    "set:Microsoft - MSX2/Out Run (Japan).zip": {
+      "system": "MSX2",
+      "crc": "0a9f8d6c",
+      "600": "5a3f095f:9f921f1b",
+      "1800": "e7c731b9:ec0d3909",
+      "3000": "4d378048:0ef2083e"
+    },
+    "set:Microsoft - MSX2/Pac-Mania (Japan).zip": {
+      "system": "MSX2",
+      "crc": "7df16fc8",
+      "600": "4f0a8539:e138233c",
+      "1800": "f472a735:fe25324f",
+      "3000": "49228ac7:98f89bbb"
+    },
+    "set:Microsoft - MSX2/Pachi Pro Densetsu (Japan).zip": {
+      "system": "MSX2",
+      "crc": "252798f6",
+      "600": "ed033b07:1d1f95a1",
+      "1800": "fe83a293:b546b2ac",
+      "3000": "19993483:b546b2ac"
+    },
+    "set:Microsoft - MSX2/Penguin-kun Wars 2 (Japan).zip": {
+      "system": "MSX2",
+      "crc": "b1b24da1",
+      "600": "b31c8467:0cce5dc5",
+      "1800": "b31c8467:0cce5dc5",
+      "3000": "b31c8467:0cce5dc5"
+    },
+    "set:Microsoft - MSX2/Predator (Japan).zip": {
+      "system": "MSX2",
+      "crc": "e85a4a6b",
+      "600": "822e288d:ba05c19d",
+      "1800": "2c362774:3813323e",
+      "3000": "bdb7a9cb:ab14592e"
+    },
+    "set:Microsoft - MSX2/Pro Yakyuu Family Stadium - Pennant Race (Japan).zip": {
+      "system": "MSX2",
+      "crc": "356b7d2a",
+      "600": "b3a54579:75cc6b32",
+      "1800": "b3a54579:75cc6b32",
+      "3000": "b3a54579:75cc6b32"
+    },
+    "set:Microsoft - MSX2/Pro Yakyuu Fan - Telenet Stadium (Japan).zip": {
+      "system": "MSX2",
+      "crc": "c065bc29",
+      "600": "d45f46a2:43039dc5",
+      "1800": "5585abfd:77f36a3c",
+      "3000": "94affe1b:be3bfe63"
+    },
+    "set:Microsoft - MSX2/Professional Mahjong Gokuu (Japan).zip": {
+      "system": "MSX2",
+      "crc": "2abb1ec4",
+      "600": "9ab70dd8:b1ad9436",
+      "1800": "61b365cc:b1ad9436",
+      "3000": "846fe9a9:b1ad9436"
+    },
+    "set:Microsoft - MSX2/Project A2 - Shijousaidai no Hyouteki (Japan).zip": {
+      "system": "MSX2",
+      "crc": "1b285fe3",
+      "600": "d8bf8c7f:c2c28478",
+      "1800": "c0c72802:ad9a29b0",
+      "3000": "6512e05e:d3da143a"
+    },
+    "set:Microsoft - MSX2/Quarth (Japan) (Wii U Virtual Console).zip": {
+      "system": "MSX2",
+      "crc": "a0014e7f",
+      "600": "b938fb47:c35f68dd",
+      "1800": "064e38f4:890a56c8",
+      "3000": "adc931e2:6cb24e64"
+    },
+    "set:Microsoft - MSX2/Quinpl (Japan).zip": {
+      "system": "MSX2",
+      "crc": "8d94af7d",
+      "600": "62d7ee18:90cbadc5",
+      "1800": "caf06650:f7bb26ad",
+      "3000": "caf06650:f7bb26ad"
+    },
+    "set:Microsoft - MSX2/Rastan Saga (Japan).zip": {
+      "system": "MSX2",
+      "crc": "84461e73",
+      "600": "b0ce466c:971c2a3b",
+      "1800": "075275d5:7770e9cb",
+      "3000": "0af9c73f:ba0359b0"
+    },
+    "set:Microsoft - MSX2/Relics (Japan).zip": {
+      "system": "MSX2",
+      "crc": "babc68f2",
+      "600": "15de0e15:378a220f",
+      "1800": "4cf79c28:4357c17f",
+      "3000": "41530481:ab52020b"
+    },
+    "set:Microsoft - MSX2/Replicart (Japan).zip": {
+      "system": "MSX2",
+      "crc": "6eee12c4",
+      "600": "f945e62a:f5057dc5",
+      "1800": "0ff0d8f3:eb2ec2b7",
+      "3000": "056fdc8d:f259c094"
+    },
+    "set:Microsoft - MSX2/Return of Ishtar, The (Japan).zip": {
+      "system": "MSX2",
+      "crc": "8ee8212c",
+      "600": "5c919f30:5fa4f307",
+      "1800": "b7eb7dc4:7b238aa0",
+      "3000": "819d4a1e:383c33ef"
+    },
+    "set:Microsoft - MSX2/Return of Jelda (Japan).zip": {
+      "system": "MSX2",
+      "crc": "5ccc09ab",
+      "600": "cb985410:99d57512",
+      "1800": "708d45eb:dc77c2ed",
+      "3000": "dc709dd7:fb11384d"
+    },
+    "set:Microsoft - MSX2/Rick to Mick no Daibouken (Japan).zip": {
+      "system": "MSX2",
+      "crc": "e79aa962",
+      "600": "d3bc8a89:751dc1b1",
+      "1800": "c5fa8fc4:751dc1b1",
+      "3000": "fad07231:751dc1b1"
+    },
+    "set:Microsoft - MSX2/Royal Blood (Japan).zip": {
+      "system": "MSX2",
+      "crc": "fb9e42e1",
+      "600": "33647996:65fb366d",
+      "1800": "8065d1b5:b17abdc5",
+      "3000": "76846919:ae813877"
+    },
+    "set:Microsoft - MSX2/Sangokushi (Japan).zip": {
+      "system": "MSX2",
+      "crc": "b83aa6f5",
+      "600": "e66f5e28:6c9d64ae",
+      "1800": "f8644935:6c9d64ae",
+      "3000": "2f31b311:6c9d64ae"
+    },
+    "set:Microsoft - MSX2/Sangokushi II (Japan).zip": {
+      "system": "MSX2",
+      "crc": "c89b93b5",
+      "600": "4438d4e5:1ae71361",
+      "1800": "9d2fa9e4:6b87cdc6",
+      "3000": "ca577db7:6b87cdc6"
+    },
+    "set:Microsoft - MSX2/Scramble Formation (Japan).zip": {
+      "system": "MSX2",
+      "crc": "226795e0",
+      "600": "c352b89e:bb845df0",
+      "1800": "4260dd7d:a46571bf",
+      "3000": "60755266:90cbadc5"
+    },
+    "set:Microsoft - MSX2/Seikima II Special - Akuma no Gyakushuu (Japan).zip": {
+      "system": "MSX2",
+      "crc": "e37b681e",
+      "600": "4e8f5b58:0fbd8497",
+      "1800": "c8827e1f:3ee03951",
+      "3000": "5dc87eeb:93e73262"
+    },
+    "set:Microsoft - MSX2/Shanghai (Japan).zip": {
+      "system": "MSX2",
+      "crc": "3b815dc6",
+      "600": "7842f295:1cadb7b3",
+      "1800": "f0f42767:d4c4b6b5",
+      "3000": "20f1aa72:d4c4b6b5"
+    },
+    "set:Microsoft - MSX2/Shiryou Sensen - War of the Dead (Japan).zip": {
+      "system": "MSX2",
+      "crc": "39e1c37a",
+      "600": "38fe0ad2:b93ac441",
+      "1800": "38fe0ad2:b93ac441",
+      "3000": "38fe0ad2:b93ac441"
+    },
+    "set:Microsoft - MSX2/Space Manbow (Japan) (Wii U Virtual Console).zip": {
+      "system": "MSX2",
+      "crc": "27405eed",
+      "600": "27140c69:9dee975d",
+      "1800": "0aa92388:90cbadc5",
+      "3000": "0aa92388:90cbadc5"
+    },
+    "set:Microsoft - MSX2/Star Virgin (Japan).zip": {
+      "system": "MSX2",
+      "crc": "cbdfcc35",
+      "600": "28a3f9cb:7c645797",
+      "1800": "afc9e541:5ee41857",
+      "3000": "e5a60bf2:bd50f512"
+    },
+    "set:Microsoft - MSX2/Strategic Mars (Japan).zip": {
+      "system": "MSX2",
+      "crc": "4a3abb65",
+      "600": "e7314d1a:0cce5dc5",
+      "1800": "190b7004:10b69dc5",
+      "3000": "190b7004:10b69dc5"
+    },
+    "set:Microsoft - MSX2/Suikoden - Tenmei no Chikai (Japan).zip": {
+      "system": "MSX2",
+      "crc": "187d3a21",
+      "600": "7d62a44c:3100d8c5",
+      "1800": "01a965d3:35a261b6",
+      "3000": "ad567377:1a43199c"
+    },
+    "set:Microsoft - MSX2/Super Daisenryaku (Japan).zip": {
+      "system": "MSX2",
+      "crc": "8df9945a",
+      "600": "b4d1171c:16a7ff50",
+      "1800": "b4d1171c:16a7ff50",
+      "3000": "b4d1171c:16a7ff50"
+    },
+    "set:Microsoft - MSX2/Super Load Runner (Japan).zip": {
+      "system": "MSX2",
+      "crc": "80ecac11",
+      "600": "3c365a0a:5e1214c5",
+      "1800": "1289c43c:5e1214c5",
+      "3000": "2053adb0:5e1214c5"
+    },
+    "set:Microsoft - MSX2/Super Rambo Special (Japan).zip": {
+      "system": "MSX2",
+      "crc": "b2392ef3",
+      "600": "f8a5b94c:4bf39124",
+      "1800": "3529fe6d:26e96aee",
+      "3000": "750a5738:26e96aee"
+    },
+    "set:Microsoft - MSX2/Super Runner (Japan).zip": {
+      "system": "MSX2",
+      "crc": "5a5be701",
+      "600": "91d2e908:0f39bfce",
+      "1800": "9e8d5e6c:fbee6ccb",
+      "3000": "b164efa0:54dcbf13"
+    },
+    "set:Microsoft - MSX2/Super Tritorn (Japan).zip": {
+      "system": "MSX2",
+      "crc": "cbb00ef1",
+      "600": "7c581302:e4964eec",
+      "1800": "3225c7b1:65cfbb04",
+      "3000": "552e60af:a9e7db98"
+    },
+    "set:Microsoft - MSX2/Taiyou no Shinden - Asteka II (Japan).zip": {
+      "system": "MSX2",
+      "crc": "ae82a874",
+      "600": "a31c9ed8:0cce5dc5",
+      "1800": "a31c9ed8:0cce5dc5",
+      "3000": "a31c9ed8:0cce5dc5"
+    },
+    "set:Microsoft - MSX2/Tanikawa Hiroshi no Shougi Shinan 2 (Japan).zip": {
+      "system": "MSX2",
+      "crc": "f640670c",
+      "600": "4c758c91:9dab4e13",
+      "1800": "3c67f8ee:44f64f5f",
+      "3000": "1da7c4c0:44f64f5f"
+    },
+    "set:Microsoft - MSX2/Teitoku no Ketsudan (Japan).zip": {
+      "system": "MSX2",
+      "crc": "c31f459c",
+      "600": "b56c38ce:6e35366d",
+      "1800": "ea0a4ca3:8e0aa2f4",
+      "3000": "b3e707e8:b17abdc5"
+    },
+    "set:Microsoft - MSX2/Tengoku Yoitoko (Japan).zip": {
+      "system": "MSX2",
+      "crc": "7e637801",
+      "600": "f9aecd07:57499d30",
+      "1800": "dfc2a15a:0ce6b235",
+      "3000": "aa616b07:0ce6b235"
+    },
+    "set:Microsoft - MSX2/Tetris (Japan).zip": {
+      "system": "MSX2",
+      "crc": "aa598dfd",
+      "600": "892d2390:88c11dd5",
+      "1800": "e4b6380c:dd25bed5",
+      "3000": "5664bc2f:a35ebd71"
+    },
+    "set:Microsoft - MSX2/Topple Zip (Japan).zip": {
+      "system": "MSX2",
+      "crc": "96b33497",
+      "600": "493b3a33:80ade7d6",
+      "1800": "0463a095:b06ca80e",
+      "3000": "0d84a17b:7b6f7777"
+    },
+    "set:Microsoft - MSX2/Treasure of Usas, The (Japan, Europe) (En).zip": {
+      "system": "MSX2",
+      "crc": "30396650",
+      "600": "b8bdc32a:869743dd",
+      "1800": "913376ae:cc5a3a42",
+      "3000": "305ab355:13d38beb"
+    },
+    "set:Microsoft - MSX2/Tsurikichi Sanpei - Blue Marine Hen (Japan).zip": {
+      "system": "MSX2",
+      "crc": "ff7395a3",
+      "600": "281bd505:ff646d68",
+      "1800": "4c9ae6ef:ff646d68",
+      "3000": "ea2370c7:ff646d68"
+    },
+    "set:Microsoft - MSX2/Tsurikichi Sanpei - Tsuri Sennin Hen (Japan).zip": {
+      "system": "MSX2",
+      "crc": "24238b21",
+      "600": "a972c4f8:583aa4b0",
+      "1800": "3dbaa072:2c603bed",
+      "3000": "7edb219d:933a39f8"
+    },
+    "set:Microsoft - MSX2/Ultima Exodus (Japan).zip": {
+      "system": "MSX2",
+      "crc": "37b9e10f",
+      "600": "fa78543f:fa82251e",
+      "1800": "1e47a0e6:f2648003",
+      "3000": "c1a7d470:99ee8f8e"
+    },
+    "set:Microsoft - MSX2/Urusei Yatsura - Koi no Survival Birthday (Japan).zip": {
+      "system": "MSX2",
+      "crc": "e564a25f",
+      "600": "47d6b001:899c0ba1",
+      "1800": "538c7b59:c34032ad",
+      "3000": "7d735fa9:e419603d"
+    },
+    "set:Microsoft - MSX2/Vampire Killer (Japan, Europe) (En).zip": {
+      "system": "MSX2",
+      "crc": "5953d084",
+      "600": "d2cf13bb:1996da82",
+      "1800": "e548b354:4d0c40f8",
+      "3000": "b8b330b2:f09318bc"
+    },
+    "set:Microsoft - MSX2/Victorious Nine II - Koukou Yakyuu Hen (Japan).zip": {
+      "system": "MSX2",
+      "crc": "94ebc319",
+      "600": "e1680a12:066b9f19",
+      "1800": "082cec14:871933d5",
+      "3000": "44f09dd2:871933d5"
+    },
+    "set:Microsoft - MSX2/Wizardry (Japan).zip": {
+      "system": "MSX2",
+      "crc": "08a5ca60",
+      "600": "7c5b9a8a:09f2e9c5",
+      "1800": "e64b1e08:09f2e9c5",
+      "3000": "6b795044:09f2e9c5"
+    },
+    "set:Microsoft - MSX2/Woody Poco (Japan).zip": {
+      "system": "MSX2",
+      "crc": "aea8d064",
+      "600": "b823e947:6a97ec40",
+      "1800": "ca077fd5:a22eac14",
+      "3000": "081cf31b:d214930f"
+    },
+    "set:Microsoft - MSX2/Xevious - Fardraut Saga (Japan).zip": {
+      "system": "MSX2",
+      "crc": "97591725",
+      "600": "13a5e165:9d864a26",
+      "1800": "2cfd7107:c5dbc9df",
+      "3000": "92abd35b:a7e1c848"
+    },
+    "set:Microsoft - MSX2/Yaksa (Japan).zip": {
+      "system": "MSX2",
+      "crc": "ff974ee3",
+      "600": "d1511231:502cde00",
+      "1800": "38a86834:09a3cb35",
+      "3000": "374ab94b:09a3cb35"
+    },
+    "set:Microsoft - MSX2/Yamamura Misa Suspense - Kyoto Ryuu no Tera Satsujinjiken (Japan).zip": {
+      "system": "MSX2",
+      "crc": "dcb1a61e",
+      "600": "65ff3309:08f9a641",
+      "1800": "f4b8279a:04b0d548",
+      "3000": "9f87ab7b:215832f6"
+    },
+    "set:Microsoft - MSX2/Yuurei-kun (Japan).zip": {
+      "system": "MSX2",
+      "crc": "712ae3c6",
+      "600": "cf35a016:39744f19",
+      "1800": "111555fd:39744f19",
+      "3000": "c97171cd:39744f19"
+    },
+    "set:Microsoft - MSX2/Zanac Ex (Japan).zip": {
+      "system": "MSX2",
+      "crc": "d153b2f2",
+      "600": "98392059:0c648b05",
+      "1800": "30c8f6fc:a19ce154",
+      "3000": "0b444e0c:8cac9995"
+    },
+    "set:Microsoft - MSX2/Zoids - Chuuou Tairiku no Tatakai (Japan).zip": {
+      "system": "MSX2",
+      "crc": "2605031e",
+      "600": "3761ce6f:fecd7723",
+      "1800": "2473e155:4326b1d0",
+      "3000": "7b50af9c:30bbbfee"
+    },
+    "set:Microsoft - MSX2/Zombie Hunter (Japan).zip": {
+      "system": "MSX2",
+      "crc": "a29e6ab4",
+      "600": "43c8fdae:27447dc4",
+      "1800": "9a8a0af7:6bc7c563",
+      "3000": "5c208e91:9255a36d"
+    },
+    "set:Microsoft - MSX2/Zukkoke Yajikita Onmitsu Douchuu (Japan).zip": {
+      "system": "MSX2",
+      "crc": "d0ececc6",
+      "600": "beb3615d:9e75e7e6",
+      "1800": "c4badb15:3d2625b7",
+      "3000": "a05e4dbf:d1d3d156"
+    }
+  }
+}

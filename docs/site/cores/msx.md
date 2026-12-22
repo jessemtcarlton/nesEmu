@@ -3,8 +3,7 @@
 `src/MsxCore` runs the MSX (MSX1) and the MSX2 as one machine class, `MsxCore.Msx` (`Msx*.cs`), built for the generation chosen
 (`MsxModel`). The CPU is BeamRacer's Z80 (`src/Z80Core`), the MSX1's video chip the TMS9918A of the Sega core (`SmsVdp` in its
 SG-1000 mode) and the FM unit the Sega core's YM2413. Everything was written from public documents only; the sources are listed in
-[`docs/cleanroom/MSX.md`](../../cleanroom/MSX.md). Compatibility: [`../compat/msx.md`](../compat/msx.md) and
-[`../compat/msx2.md`](../compat/msx2.md). General method: [`../how-we-build-cores.md`](../how-we-build-cores.md).
+[`docs/cleanroom/MSX.md`](../../cleanroom/MSX.md). Compatibility (both sets): [`../compat/msx.md`](../compat/msx.md). General method: [`../how-we-build-cores.md`](../how-we-build-cores.md).
 
 ## At a glance
 
@@ -30,6 +29,12 @@ command engine runs in the CPU's time: each byte or dot costs the CPU cycles tha
 YMMM, LMMV and LMMM imply (sprites on, off, screen off); LINE, SRCH, PSET and POINT are estimates. CE in S2 stays set until the
 command's last unit has been paid for, so games that poll it wait as long as on the hardware (to the precision of the
 measurements).
+
+## Speed
+
+Measured with `NesTest msxshot` (Release build, one thread, below-normal priority, other work running on the machine): 0.3 to
+0.45 ms per emulated frame for MSX1 cartridges and 0.35 to 0.85 ms for MSX2 ones (V9938 commands and 212-line modes), about
+2 % to 5 % of a 60 Hz frame.
 
 ## Picture
 

@@ -1,0 +1,786 @@
+{
+  "set": "msx2",
+  "name": "MSX2",
+  "date": "2026-12-22",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "source": "NesTest compat --json",
+  "games": [
+    {
+      "title": "1942 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "A Ressha de Ikou MSX (Japan)",
+      "status": "flagged",
+      "check": "no-start",
+      "reason": "This cartridge is a BASIC program."
+    },
+    {
+      "title": "AcroJet (Japan)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 181"
+    },
+    {
+      "title": "Aleste (Japan)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 4"
+    },
+    {
+      "title": "Alges no Yoku (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "American Soccer (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Aoki Ookami to Shiroki Mejika - Genchou Hishi (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Aoki Ookami to Shiroki Mejika - Genghis Khan (Japan)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1"
+    },
+    {
+      "title": "Arctic - Active Rail Playing (Japan)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 689"
+    },
+    {
+      "title": "Arkanoid II - Revenge of Doh (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "AshGuine - Densetsu no Seisenshi (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "AshGuine Story II - Kokuu no Gajou (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "AshGuine Story III - Fukushuu no Honoo (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Bubble Bobble (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Cockpit, The (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Contra (Japan) (Wii U Virtual Console)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Crimson (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Daikoukai Jidai (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Daisenryaku (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Darwin 4078 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Deep Forest (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dires - Giger Loop (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Double Vision (Japan)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1"
+    },
+    {
+      "title": "Dragon Buster (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dragon Quest (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dragon Quest II (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dragon Slayer IV - Drasle Family (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dragon Slayer Jr. - Romancia (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 30 frames (a fade)"
+    },
+    {
+      "title": "Druid (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Dynamite Bowl (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Eidolon, The (Europe)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1"
+    },
+    {
+      "title": "Elthlead (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Empereur, L' (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Europe Sensen (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "F-15 Strike Eagle (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 482 frames (a fade)"
+    },
+    {
+      "title": "Famicle Parodic (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Family Billiards (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Family Boxing - MSX Title Match (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fantasy Zone II - The Tears of Opa-Opa (Japan)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 15"
+    },
+    {
+      "title": "Final Mystery Murder Club - Satsujin Club (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fire Ball (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Fleet Commander II - Koukon no Kaiiki (Japan)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1893"
+    },
+    {
+      "title": "Gakuen Monogatari - High School Story (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gambler Jiko Chuushinha 2 - Jishou! Kyougou Janshi Hen (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ganbare Goemon! - Karakuri Douchuu (Japan) (Wii U Virtual Console)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Garakuta (Japan)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 375"
+    },
+    {
+      "title": "Garyuu Ou (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Gekitotsu Pennant Race - Pro Yakyuu, The (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 42 frames (a fade)"
+    },
+    {
+      "title": "Gekitotsu Pennant Race 2 (Japan) (English Menu)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Girly Block (Japan)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1"
+    },
+    {
+      "title": "Hacker (Japan)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 10"
+    },
+    {
+      "title": "Hai no Majutsushi (Japan)",
+      "status": "flagged",
+      "check": "no-start",
+      "reason": "There is no BASIC interpreter built i"
+    },
+    {
+      "title": "Hal Note (Japan)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1"
+    },
+    {
+      "title": "Han Seimei Senki Andorogynus (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hard Ball (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Heroes of the Lance (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Higemaru Makai Shima - Nanatsu no Shima Daibouken (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "High School! Kimengumi (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hinotori - Houou Hen (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hole in One Special (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Hydlide 3 - The Space Memories (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ide Yousuke Meijin no Jissen Mahjong (Japan)",
+      "status": "ok",
+      "check": "ok",
+      "reason": "one colour for the last 331 frames (a fade)"
+    },
+    {
+      "title": "Ikari (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Inemuriryuu Asada Tetsuya no A-kyuu Mahjong (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Inindou - Datou Nobunaga (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ishin no Arashi (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Jansei (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kempelen Chess (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kiki Kaikai (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "King Kong 2 - Yomigaeru Densetsu (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kisei (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Kitahei (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Koronis Rift (Europe)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1"
+    },
+    {
+      "title": "Labyrinth (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lupin Sansei - Babylon no Ougon Densetsu (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Lupin Sansei - Cagliostro no Shiro (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mad Rider (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Maison Ikkoku - Kanketsu Hen - Sayonara, Soshite... (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Maison Ikkoku - Omoide no Photograph (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Malaya no Hibou (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Metal Gear (Europe)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Metal Gear 2 - Solid Snake (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Mirai (Japan)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 2"
+    },
+    {
+      "title": "Mississippi Satsujinjiken (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Moero!! Nettou Yakyuu '88 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Monmon Kaibutsu (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nekketsu Juudou (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ninja-kun - Asura no Shou (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nobunaga no Yabou - Bushou Fuuun Roku (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nobunaga no Yabou - Sengoku Gunyuuden (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Nobunaga no Yabou - Zenkoku Ban (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ogre (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ouke no Tani - El Giza no Fuuin (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Out Run (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pac-Mania (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pachi Pro Densetsu (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Penguin-kun Wars 2 (Japan)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 52"
+    },
+    {
+      "title": "Predator (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Pro Yakyuu Family Stadium - Pennant Race (Japan)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 70"
+    },
+    {
+      "title": "Pro Yakyuu Fan - Telenet Stadium (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Professional Mahjong Gokuu (Japan)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 529"
+    },
+    {
+      "title": "Project A2 - Shijousaidai no Hyouteki (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Quarth (Japan) (Wii U Virtual Console)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Quinpl (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rastan Saga (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Relics (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Replicart (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Return of Ishtar, The (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Return of Jelda (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Rick to Mick no Daibouken (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Royal Blood (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Sangokushi (Japan)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 334"
+    },
+    {
+      "title": "Sangokushi II (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Scramble Formation (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Seikima II Special - Akuma no Gyakushuu (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shanghai (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Shiryou Sensen - War of the Dead (Japan)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 67"
+    },
+    {
+      "title": "Space Manbow (Japan) (Wii U Virtual Console)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1418"
+    },
+    {
+      "title": "Star Virgin (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Strategic Mars (Japan)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 864"
+    },
+    {
+      "title": "Suikoden - Tenmei no Chikai (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Daisenryaku (Japan)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 302"
+    },
+    {
+      "title": "Super Load Runner (Japan)",
+      "status": "flagged",
+      "check": "no-start",
+      "reason": "This cartridge is a BASIC program."
+    },
+    {
+      "title": "Super Rambo Special (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Runner (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Super Tritorn (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Taiyou no Shinden - Asteka II (Japan)",
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1"
+    },
+    {
+      "title": "Tanikawa Hiroshi no Shougi Shinan 2 (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Teitoku no Ketsudan (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tengoku Yoitoko (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tetris (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Topple Zip (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Treasure of Usas, The (Japan, Europe) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Tsurikichi Sanpei - Blue Marine Hen (Japan)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 128"
+    },
+    {
+      "title": "Tsurikichi Sanpei - Tsuri Sennin Hen (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Ultima Exodus (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Urusei Yatsura - Koi no Survival Birthday (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Vampire Killer (Japan, Europe) (En)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Victorious Nine II - Koukou Yakyuu Hen (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Wizardry (Japan)",
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 2"
+    },
+    {
+      "title": "Woody Poco (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Xevious - Fardraut Saga (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Yaksa (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Yamamura Misa Suspense - Kyoto Ryuu no Tera Satsujinjiken (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Yuurei-kun (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zanac Ex (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zoids - Chuuou Tairiku no Tatakai (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zombie Hunter (Japan)",
+      "status": "ok",
+      "check": "ok"
+    },
+    {
+      "title": "Zukkoke Yajikita Onmitsu Douchuu (Japan)",
+      "status": "ok",
+      "check": "ok"
+    }
+  ]
+}
