@@ -22,7 +22,7 @@ public sealed class MsxContent
 
     /// <summary>Opens <paramref name="data"/> (the file at <paramref name="path"/>; a disk also takes its "(Disk n of m)"
     /// siblings), with a patch applied to a cartridge (<paramref name="patch"/>, or a patch file inside the zip).</summary>
-    public static MsxContent Open(byte[] data, string path, byte[]? patch = null)
+    public static MsxContent Open(byte[] data, string path, byte[]? patch = null, bool siblings = true)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(path);
@@ -32,13 +32,17 @@ public sealed class MsxContent
             using var za = new ZipArchive(new MemoryStream(data, false), ZipArchiveMode.Read);
             var disks = new List<MediaImage>();
             MsxContent? first = null;
+            var budget = new ZipBudget(ZipLimits.MaxZipBytes);
             foreach (var e in za.Entries.OrderBy(e => e.FullName, StringComparer.OrdinalIgnoreCase))
             {
                 if (e.Length <= 0) continue;
                 if (patch == null && RomPatcher.IsPatchName(e.Name)) { patch = ZipLimits.ReadAll(e, ZipLimits.MaxRomBytes); continue; }
                 string ext = Path.GetExtension(e.Name).ToLowerInvariant();
                 if (!Known.Contains(ext)) continue;
-                var bytes = ZipLimits.ReadAll(e, MediaImage.MaxBytes);
+                // the entries share one byte budget; a zip's disks are at most MaxZipImages (see ZipBudget)
+                if (disks.Count == ZipLimits.MaxZipImages) break;
+                var bytes = budget.Read(e, MediaImage.MaxBytes);
+                if (bytes == null) break;
                 if (Msx.DiskExtensions.Contains(ext)) disks.Add(new MediaImage(Path.GetFileNameWithoutExtension(e.Name), e.Name, bytes));
                 else first ??= new MsxContent { FileName = e.Name, Data = bytes };
             }
@@ -49,7 +53,7 @@ public sealed class MsxContent
         else
         {
             c = new MsxContent { FileName = Path.GetFileName(path), Data = data };
-            if (Msx.DiskExtensions.Contains(Path.GetExtension(path).ToLowerInvariant()) && File.Exists(path))
+            if (siblings && Msx.DiskExtensions.Contains(Path.GetExtension(path).ToLowerInvariant()) && File.Exists(path))
             {
                 var set = MediaSet.Open(path, Msx.DiskExtensions);
                 if (set.Count > 1) c.Media = set;

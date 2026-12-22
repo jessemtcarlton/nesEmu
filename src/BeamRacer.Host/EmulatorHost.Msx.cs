@@ -34,7 +34,7 @@ public sealed partial class EmulatorHost
     /// null with <paramref name="ephemeralName"/>: a game received over netplay).</summary>
     void InstallMsx(ConsoleSystem system, byte[] file, string name, string? path, string? patchPath, byte[]? patch, string? ephemeralName, bool bySystem = false)
     {
-        var content = MsxContent.Open(file, path ?? name, patch);
+        var content = MsxContent.Open(file, path ?? name, patch, siblings: path != null); // no siblings for a game with no file here
         var m = NewMsx(system, name, bySystem);
         if (content.Media != null && path != null) MediaOverlay.LoadAll(Path.Combine(Settings.SaveDir, RomNameFor(path, patchPath)), content.Media);
         else if (content.Media == null && path != null && Msx.DiskExtensions.Contains(Path.GetExtension(content.FileName).ToLowerInvariant()))

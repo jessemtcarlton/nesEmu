@@ -26,7 +26,8 @@ public sealed partial class EmulatorHost
 
     void InstallA8(byte[] file, string name, string? path, string? patchPath, byte[]? patch, string? ephemeralName)
     {
-        var content = Atari8Content.Open(file, path ?? name, patch);
+        // no siblings when the game has no file here (received over netplay): its name must not be looked up in the folder
+        var content = Atari8Content.Open(file, path ?? name, patch, siblings: path != null);
         var m = NewA8(A8ModelSetting, A8PalSetting ?? Atari8Content.IsPalName(name));
         if (content.Media != null && path != null) MediaOverlay.LoadAll(Path.Combine(Settings.SaveDir, RomNameFor(path, patchPath)), content.Media);
         InstallCartCore(m, () => content.LoadInto(m), content.Image, path, patchPath, ephemeralName, null);

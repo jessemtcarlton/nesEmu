@@ -34,7 +34,7 @@ public sealed partial class EmulatorHost
     /// cartridge's address; <paramref name="path"/> null with <paramref name="ephemeralName"/>: a game received over netplay).</summary>
     void InstallCbm(ConsoleSystem system, byte[] file, string name, string? path, string? patchPath, byte[]? patch, string? ephemeralName)
     {
-        var content = CbmContent.Open(file, path ?? name, patch);
+        var content = CbmContent.Open(file, path ?? name, patch, siblings: path != null); // no siblings for a game with no file here
         bool pal = CbmPalSetting ?? CbmContent.IsPalName(name);
         var kind = system == ConsoleSystem.Vic20 ? CbmKind.Vic20 : CbmKind.C64;
         CbmMachine m = kind == CbmKind.Vic20

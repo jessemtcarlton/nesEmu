@@ -32,10 +32,24 @@ public static class MediaOverlay
             try { img.ApplyOverlay(File.ReadAllBytes(p)); img.Modified = false; }
             catch (Exception e) when (e is InvalidDataException or EndOfStreamException or IOException)
             {
-                problems.Add($"The saved changes to {img.Name} could not be used ({e.Message}); the disk starts as the original.");
+                // a damaged file is set aside, not left for the next save to overwrite: the user's earlier changes stay on disk
+                // (a cut-short file is an EndOfStreamException, which is an IOException too: damage, not a failed read)
+                string? kept = e is InvalidDataException or EndOfStreamException ? SetAside(p) : null;
+                problems.Add($"The saved changes to {img.Name} could not be used ({e.Message}); the disk starts as the original."
+                    + (kept != null ? $" The damaged file was kept as {Path.GetFileName(kept)}." : ""));
             }
         }
         return problems;
+    }
+
+    /// <summary>Renames a damaged overlay to <c>&lt;name&gt;.bad</c> (then <c>&lt;name&gt;.2.bad</c>, ... so nothing is overwritten);
+    /// null when it could not be renamed.</summary>
+    static string? SetAside(string path)
+    {
+        string bad = path + ".bad";
+        for (int n = 2; File.Exists(bad); n++) bad = path + "." + n + ".bad";
+        try { File.Move(path, bad); return bad; }
+        catch (IOException) { return null; }
     }
 
     /// <summary>Writes the overlays of images written since the last save (atomically; an image back to its original removes the

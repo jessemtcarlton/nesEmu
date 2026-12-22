@@ -20,7 +20,7 @@ public sealed record CbmContent(string FileName, byte[] Data, List<(string Name,
 
     /// <summary>Opens a file's bytes (<paramref name="path"/> for its name and siblings; null: no siblings), a patch applied to a
     /// cartridge or program.</summary>
-    public static CbmContent Open(byte[] file, string path, byte[]? patch = null)
+    public static CbmContent Open(byte[] file, string path, byte[]? patch = null, bool siblings = true)
     {
         ArgumentNullException.ThrowIfNull(file);
         ArgumentNullException.ThrowIfNull(path);
@@ -28,7 +28,7 @@ public sealed record CbmContent(string FileName, byte[] Data, List<(string Name,
         string ext = Path.GetExtension(path).ToLowerInvariant();
         if (MediaExtensions.Contains(ext))
         {
-            var set = File.Exists(path) ? MediaSet.Open(path, MediaExtensions) : new MediaSet([new MediaImage(MediaSet.DisplayName(path), Path.GetFileName(path), file)]);
+            var set = siblings && File.Exists(path) ? MediaSet.Open(path, MediaExtensions) : new MediaSet([new MediaImage(MediaSet.DisplayName(path), Path.GetFileName(path), file)]);
             return new CbmContent(Path.GetFileName(path), [], [], set);
         }
         if (patch != null) file = RomPatcher.Apply(file, patch);
@@ -55,8 +55,15 @@ public sealed record CbmContent(string FileName, byte[] Data, List<(string Name,
         if (patch == null && entries.FirstOrDefault(e => RomPatcher.IsPatchName(e.Name)) is { } pe) patch = ZipLimits.ReadAll(pe, ZipLimits.MaxRomBytes);
         if (patch != null) data = RomPatcher.Apply(data, patch);
         var others = new List<(string, byte[])>();
+        var budget = new ZipBudget(ZipLimits.MaxZipBytes);
         foreach (var e in entries)
-            if (e != main && Carts.Contains(Ext(e))) others.Add((e.Name, ZipLimits.ReadAll(e, ZipLimits.MaxRomBytes)));
+        {
+            if (e == main || !Carts.Contains(Ext(e))) continue;
+            // the extra cartridges share one byte budget (see ZipBudget): the rest of the zip is not read
+            var bytes = budget.Read(e, ZipLimits.MaxRomBytes);
+            if (bytes == null) break;
+            others.Add((e.Name, bytes));
+        }
         // the zip's name carries the tags ("(SYS 32592)") its files may not
         string name = Path.GetFileNameWithoutExtension(path) + Path.GetExtension(main.Name);
         return new CbmContent(name, data, others, null);

@@ -16,18 +16,19 @@ public sealed class MediaImage
     public const int MaxBytes = 64 << 20;
 
     readonly byte[] _original;
+    // the working copy, made at the first write: until then an image that is only read holds one array, not two
+    byte[]? _working;
     readonly bool[] _dirty;
     int _dirtyCount;
 
     /// <param name="name">For menus ("Disk 1 of 3").</param>
     /// <param name="fileName">The file (or zip entry) it came from: its extension says the format.</param>
-    /// <param name="data">The image's bytes (kept; the image makes its own working copy).</param>
+    /// <param name="data">The image's bytes (kept as the original; the working copy is made at the first write).</param>
     public MediaImage(string name, string fileName, byte[] data)
     {
         ArgumentNullException.ThrowIfNull(data);
         if (data.Length > MaxBytes) throw new InvalidDataException($"{fileName} is too large for a disk or tape image ({data.Length / (1 << 20)} MB)");
         Name = name; FileName = fileName; _original = data;
-        Data = (byte[])data.Clone();
         _dirty = new bool[(data.Length + BlockSize - 1) / BlockSize];
         Crc = RomPatcher.Crc32(data);
     }
@@ -38,9 +39,11 @@ public sealed class MediaImage
     public string Format => Path.GetExtension(FileName).ToLowerInvariant();
     /// <summary>CRC-32 of the original image.</summary>
     public uint Crc { get; }
-    /// <summary>The image as the machine has it now (read freely; write through <see cref="Write(int, byte)"/>).</summary>
-    public byte[] Data { get; }
-    public int Length => Data.Length;
+    /// <summary>The image as the machine has it now (read freely; write through <see cref="Write(int, byte)"/>). It is the original's
+    /// array until the first write, then the working copy: a holder that keeps the array across writes reads the original, so it
+    /// reads through the image instead.</summary>
+    public byte[] Data => _working ?? _original;
+    public int Length => _original.Length;
     /// <summary>Sides of the medium (2 for a flippy disk or an FDS disk with two sides); a core that knows sets it.</summary>
     public int Sides { get; set; } = 1;
     /// <summary>The medium's own write protection (a tab, a read-only format). <see cref="MediaBay"/> also has the user's switch.</summary>
@@ -54,7 +57,7 @@ public sealed class MediaImage
     public void Write(int offset, byte value)
     {
         if ((uint)offset >= (uint)Data.Length || Data[offset] == value) return;
-        Data[offset] = value;
+        Working[offset] = value;
         Mark(offset / BlockSize);
     }
 
@@ -64,6 +67,9 @@ public sealed class MediaImage
         if (offset < 0 || (long)offset + bytes.Length > Data.Length) throw new ArgumentOutOfRangeException(nameof(offset));
         for (int i = 0; i < bytes.Length; i++) Write(offset + i, bytes[i]);
     }
+
+    /// <summary>The working copy, made from the original at the first write.</summary>
+    byte[] Working => _working ??= (byte[])_original.Clone();
 
     void Mark(int block)
     {
@@ -75,7 +81,7 @@ public sealed class MediaImage
     /// <summary>Back to the original (the overlay is dropped).</summary>
     public void Revert()
     {
-        _original.CopyTo(Data, 0);
+        _working = null;
         Array.Clear(_dirty); _dirtyCount = 0; Modified = true;
     }
 
@@ -102,7 +108,7 @@ public sealed class MediaImage
         uint crc = r.ReadUInt32(); int len = r.ReadInt32(); int n = r.ReadInt32();
         if (crc != Crc || len != Data.Length) throw new InvalidDataException($"The saved state is for another version of {Name} (CRC {crc:X8}, this one {Crc:X8})");
         if (n < 0 || n > _dirty.Length) throw new InvalidDataException("Bad media overlay");
-        if (apply) { _original.CopyTo(Data, 0); Array.Clear(_dirty); _dirtyCount = 0; }
+        if (apply) { _working = null; Array.Clear(_dirty); _dirtyCount = 0; }
         for (int i = 0; i < n; i++)
         {
             int b = r.ReadInt32();
@@ -111,7 +117,7 @@ public sealed class MediaImage
             var bytes = r.ReadBytes(size);
             if (bytes.Length != size) throw new EndOfStreamException();
             if (!apply) continue;
-            bytes.CopyTo(Data, b * BlockSize);
+            bytes.CopyTo(Working, b * BlockSize);
             if (!_dirty[b]) { _dirty[b] = true; _dirtyCount++; }
         }
         if (apply) Modified = true;

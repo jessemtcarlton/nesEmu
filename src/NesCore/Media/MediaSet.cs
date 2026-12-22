@@ -73,9 +73,7 @@ public sealed partial class MediaSet
             {
                 string line = raw.Trim();
                 if (line.Length == 0 || line.StartsWith('#')) continue;
-                string p = Path.GetFullPath(Path.Combine(dir, line));
-                if (!File.Exists(p)) throw new InvalidDataException($"The playlist names {line}, which was not found next to it.");
-                AddFile(set, p, extensions);
+                AddFile(set, PlaylistFile(dir, line, extensions), extensions);
             }
         }
         else
@@ -110,9 +108,36 @@ public sealed partial class MediaSet
         return c != 0 ? c : string.Compare(a, b, StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>
+    /// The file a playlist line names, inside the playlist's folder. A playlist is text from whoever wrote it, so only a bare name
+    /// or a relative path is taken: no drive, no rooted or network path, no ".." (a "\" is a separator too), and a file of the
+    /// slot's formats (or a zip) that is a regular file, not a link, and not bigger than an image. Throws
+    /// <see cref="InvalidDataException"/> with a message for the user otherwise.
+    /// </summary>
+    public static string PlaylistFile(string dir, string line, IReadOnlyList<string> extensions)
+    {
+        string rel = line.Replace('\\', '/');
+        bool inside = !rel.StartsWith('/') && !rel.Contains(':') && !Path.IsPathRooted(line)
+            && rel.Split('/').All(part => part.Length > 0 && part != "..");
+        if (!inside) throw new InvalidDataException($"The playlist names {line}, which is not a file in its folder.");
+        string root = Path.TrimEndingDirectorySeparator(dir) + Path.DirectorySeparatorChar;
+        string full = Path.GetFullPath(Path.Combine(root, rel));
+        if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException($"The playlist names {line}, which is not a file in its folder.");
+        string ext = Path.GetExtension(full).ToLowerInvariant();
+        if (ext != ".zip" && !extensions.Contains(ext)) throw new InvalidDataException($"The playlist names {line}, which is not a {string.Join(" / ", extensions)} image.");
+        var fi = new FileInfo(full);
+        if (!fi.Exists) throw new InvalidDataException($"The playlist names {line}, which was not found next to it.");
+        if ((fi.Attributes & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != 0)
+            throw new InvalidDataException($"The playlist names {line}, which is not a plain file.");
+        if (fi.Length > MediaImage.MaxBytes * 2L) throw new InvalidDataException($"{fi.Name} is too large.");
+        return full;
+    }
+
     static void AddFile(MediaSet set, string path, IReadOnlyList<string> extensions)
     {
         var fi = new FileInfo(path);
+        string ext = Path.GetExtension(fi.Name).ToLowerInvariant();
+        if (ext != ".zip" && !extensions.Contains(ext)) throw new InvalidDataException($"{fi.Name} is not a {string.Join(" / ", extensions)} image.");
         if (fi.Length > MediaImage.MaxBytes * 2L) throw new InvalidDataException($"{fi.Name} is too large.");
         var data = File.ReadAllBytes(path);
         AddBytes(set, data, fi.Name, extensions);
@@ -133,8 +158,17 @@ public sealed partial class MediaSet
         using var zip = new ZipArchive(new MemoryStream(data), ZipArchiveMode.Read);
         var entries = zip.Entries.Where(e => e.Length > 0 && extensions.Contains(Path.GetExtension(e.Name).ToLowerInvariant()))
             .OrderBy(e => e.FullName, Comparer<string>.Create(CompareNames)).ToList();
+        // the images share one byte budget and the zip takes at most a few: a zip of many entries, each under its own cap, is
+        // not read in full (a 4 MB zip of zeros once held gigabytes)
+        var budget = new ZipBudget(ZipLimits.MaxZipBytes);
+        int taken = 0;
         foreach (var e in entries)
-            if (set.Add(new MediaImage(DisplayName(e.Name), e.Name, ZipLimits.ReadAll(e, MediaImage.MaxBytes))) < 0) break;
+        {
+            if (taken == ZipLimits.MaxZipImages) break;
+            var bytes = budget.Read(e, MediaImage.MaxBytes);
+            if (bytes == null || set.Add(new MediaImage(DisplayName(e.Name), e.Name, bytes)) < 0) break;
+            taken++;
+        }
     }
 
     /// <summary>The name shown in menus: the file name without extension and without the region / language tags that every

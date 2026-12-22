@@ -188,15 +188,16 @@ public sealed unsafe partial class EmulatorHost
         GbModel? gbModel, string? identityName)
     {
         // the VIC-20 and the C64 open programs, cartridges, disks and tapes their own way (CbmContent: a zip's several files)
-        var cbm = RomFiles.IsCommodore(system) ? CbmContent.Open(data, displayName, patch) : null;
+        // no siblings: on Android a game is a document, and its display name is not a file in this folder (a netplay game never is)
+        var cbm = RomFiles.IsCommodore(system) ? CbmContent.Open(data, displayName, patch, siblings: false) : null;
         if (system == ConsoleSystem.PcEngineCd) throw new InvalidDataException("PC Engine CD-ROM discs are not emulated yet.");
         // a Sega CD disc is read in place (EmulatorHost.SegaCd.cs): its "image" is the disc's identity
         FmTowns? townsDisc = null;
         var disc = system == ConsoleSystem.SegaCd ? PrepareDiscs(displayName)
             : system == ConsoleSystem.FmTowns && RomFiles.IsCdName(displayName) ? PrepareTownsDisc(out townsDisc) // EmulatorHost.FmTowns.cs
             : default((byte[] Identity, Action Load)?);
-        var msx = RomFiles.IsMsx(system) ? MsxCore.MsxContent.Open(data, displayName, patch) : null; // cartridges, tapes, disk sets
-        var a8 = system == ConsoleSystem.Atari8Bit ? AtariCore.Atari8Content.Open(data, displayName, patch) : null; // the Atari computers likewise
+        var msx = RomFiles.IsMsx(system) ? MsxCore.MsxContent.Open(data, displayName, patch, siblings: false) : null; // cartridges, tapes, disk sets
+        var a8 = system == ConsoleSystem.Atari8Bit ? AtariCore.Atari8Content.Open(data, displayName, patch, siblings: false) : null; // the Atari computers likewise
         var file = cbm != null || msx != null || a8 != null || disc != null ? null : RomImage.Read(data, displayName, RomFiles.Extensions(system), patch, patchName, system == ConsoleSystem.SuperNes);
         var image = disc?.Identity ?? cbm?.Image ?? msx?.Image ?? a8?.Image ?? file!.Image;
         ICartridgeCore core;
