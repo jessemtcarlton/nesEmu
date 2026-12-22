@@ -43,6 +43,8 @@ using NesCore;
 //   NesTest m68ktest [--root <dir with testroms/>] [--only <file>] [--max N] [--jobs N] [--show N] [--verbose]   (68000: SingleStepTests 680x0 JSON)
 //   NesTest marstest <rom> [--frames N] [--trace] [--shot <png>] [--input]   (one 32X game: SH-2 / 68000 state, timing, MarsTest.cs)
 //   NesTest marsboot [build]   (the built-in 32X boot programs: committed bytes = assembled sources, MarsBootTest.cs)
+//   NesTest x86test [--dir <MOO folder>] [--only <file>|extra] [--max N] [--jobs N] [--show N]   (80386: SingleStepTests 80386 real mode + protected-mode checks, X86Test.cs)
+//   NesTest fmtownstest [--roms <folder or zip>]   (FM Towns: chips, floppy and CD images, input; with the user's ROMs a self-written boot floppy, states, determinism, FmTownsTest.cs)
 //   NesTest sh2test [--root <dir with testroms/>] [--only <file>|extra] [--max N] [--show N] [--bench]   (SH-2: SH-4 single-step data + hand-written, Sh2Test.cs)
 //   NesTest mdtest [--part units|roms|state|audio] [--sets <ROM-set root>] [--shots dir]; mdshot <rom|zip> <frames> <out.png>; mdbench <rom|zip>... [--frames N]   (Mega Drive core)
 //   NesTest smstest [--root <dir with testroms/>] [--part roms|state] [--shots dir]; smsshot <rom|zip> <frames> <out.png> [--model sg|sms|gg]   (Sega 8-bit core)
@@ -177,10 +179,15 @@ return args.Length == 0 ? Usage() : args[0] switch
     "ym2612test" => Ym2612Test.Run(args),
     "m68ktest" => M68kTest.Run(args),
     "sh2test" => Sh2Test.Run(args),
+    "x86test" => X86Test.Run(args),
+    "fmtownstest" => FmTownsTest.Run(args),
     "marsboot" => MarsBootTest.Run(args),
     "marstest" => MarsTest.Run(args),
     "mdtest" => MdTest.Run(args),
+    "segacdtest" => SegaCdTest.Run(args),
     "cbmtest" => CbmTest.Run(args),
+    "msxtest" => MsxTest.Run(args),
+    "msxshot" => MsxTest.ShotCmd(args),
     "cbmshot" => CbmTest.ShotCmd(args),
     "cbmdebug" => CbmTest.DebugCmd(args),
     "mdshot" => MdTest.Shot(args),

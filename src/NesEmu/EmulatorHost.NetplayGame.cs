@@ -32,7 +32,9 @@ public sealed partial class EmulatorHost
         byte[]? file = null, patchBytes = null;
         try
         {
-            if (path != null) file = File.ReadAllBytes(path);
+            // a disc: its identity (never a CD image's hundreds of MB); a floppy or cartridge: the file
+            if (path != null) file = system == ConsoleSystem.SegaCd || (system == ConsoleSystem.FmTowns && RomFiles.IsCdName(path)) ? image
+                : new FileInfo(path).Length <= Math.Max(NetplayGameOffer.MaxRomBytes(system), 64 << 20) ? File.ReadAllBytes(path) : null;
             if (patch != null) patchBytes = File.ReadAllBytes(patch);
         }
         catch (IOException) { file = null; patchBytes = null; } // moved or locked since it was opened: the running image is announced as it is
@@ -87,6 +89,12 @@ public sealed partial class EmulatorHost
             InstallPce(load.Image, o.System == ConsoleSystem.SuperGrafx, o.FileName, path, patchPath, eph, null); // region and pads come with the host's state
             return Pce;
         }
+        if (RomFiles.IsMsx(o.System))
+        {
+            // the machine is the host's (its system); the region and the FM unit come with the host's state
+            InstallMsx(o.System, path != null ? File.ReadAllBytes(path) : load.Image, o.FileName, path, patchPath, patchPath == null ? null : File.ReadAllBytes(patchPath), eph, true);
+            return _core;
+        }
         if (RomFiles.IsCommodore(o.System))
         {
             InstallCbm(o.System, path != null ? File.ReadAllBytes(path) : load.Image, o.FileName, path, patchPath, patchPath == null ? null : File.ReadAllBytes(patchPath), eph); // a disk set travels as its first disk
@@ -95,6 +103,13 @@ public sealed partial class EmulatorHost
         if (o.System == ConsoleSystem.Atari8Bit)
         {
             InstallA8(path != null ? File.ReadAllBytes(path) : load.Image, o.FileName, path, patchPath, patchPath == null ? null : File.ReadAllBytes(patchPath), eph); // a disk set travels as its first disk
+            return _core;
+        }
+        if (o.System == ConsoleSystem.FmTowns)
+        {
+            // a CD's tracks are not sent: both sides open their own copy (a floppy set travels as its first disk)
+            if (path == null) throw new InvalidDataException("FM Towns games are not sent over netplay: open the same CD or floppy image on both sides");
+            InstallTowns(path, null);
             return _core;
         }
         if (o.System == ConsoleSystem.VirtualBoy)
@@ -112,6 +127,13 @@ public sealed partial class EmulatorHost
         {
             InstallGw(load.Image, path, patchPath, eph, null);
             return Gw;
+        }
+        if (o.System == ConsoleSystem.SegaCd)
+        {
+            // a disc is never sent: the joiner plays its own copy, found by the disc's identity (NetplayGameMatcher)
+            if (path == null) throw new InvalidDataException("A Sega CD game can't be received over netplay: each player needs their own copy of the disc.");
+            InstallMcd(path, eph);
+            return Md;
         }
         if (RomFiles.IsMegaDriveFamily(o.System))
         {

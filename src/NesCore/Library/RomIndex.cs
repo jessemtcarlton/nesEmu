@@ -122,7 +122,7 @@ public sealed class LibraryState
 public sealed class RomIndex
 {
     public const string IndexFileName = "index.csv";
-    public static readonly string[] RomExtensions = { ".nes", ".unf", ".unif", ".fds", ".zip", ".nsf", ".nsfe", ".gb", ".gbc", ".sfc", ".smc", ".swc", ".fig", ".st", ".bs", ".gba", ".agb", ".sms", ".mk3", ".gg", ".sg", ".sc", ".md", ".gen", ".smd", ".bin", ".32x", ".vb", ".vboy", ".min", ".pce", ".sgx" };
+    public static readonly string[] RomExtensions = { ".nes", ".unf", ".unif", ".fds", ".zip", ".nsf", ".nsfe", ".gb", ".gbc", ".sfc", ".smc", ".swc", ".fig", ".st", ".bs", ".gba", ".agb", ".sms", ".mk3", ".gg", ".sg", ".sc", ".md", ".gen", ".smd", ".bin", ".32x", ".vb", ".vboy", ".min", ".pce", ".sgx", ".cue", ".iso", ".rom", ".mx1", ".mx2", ".cas", ".dsk" };
     /// <summary>Known categories in display order (others found in a folder are appended).</summary>
     public static readonly string[] KnownCategories = { "Games", "_Translations", "_Homebrew", "_Asia Unlicensed", "_Arcade", "_Prototypes" };
 
@@ -419,8 +419,12 @@ public sealed class RomIndex
         ["Sega - Mega Drive - Genesis"] = Systems.ConsoleSystem.MegaDrive,
         ["Commodore - VIC-20"] = Systems.ConsoleSystem.Vic20,
         ["Atari - 8-bit Family"] = Systems.ConsoleSystem.Atari8Bit,
+        ["Fujitsu - FM Towns"] = Systems.ConsoleSystem.FmTowns,
         ["Commodore - 64"] = Systems.ConsoleSystem.Commodore64, // also "(Tapes)" and "(PP)", the No-Intro Preservation Project's disks
         ["Sega - 32X"] = Systems.ConsoleSystem.Sega32X,
+        ["Sega - Mega-CD - Sega CD"] = Systems.ConsoleSystem.SegaCd,
+        ["Microsoft - MSX"] = Systems.ConsoleSystem.Msx,
+        ["Microsoft - MSX2"] = Systems.ConsoleSystem.Msx2,
         ["NEC - PC Engine - TurboGrafx-16"] = Systems.ConsoleSystem.PcEngine,
         ["NEC - PC Engine SuperGrafx"] = Systems.ConsoleSystem.SuperGrafx,
         ["Nintendo - Satellaview"] = Systems.ConsoleSystem.SuperNes,
@@ -467,7 +471,9 @@ public sealed class RomIndex
     /// Watch set's folder (<see cref="Systems.RomFiles.InGameAndWatchFolder"/>, '/' separated <paramref name="relPath"/>) is a
     /// Game &amp; Watch program (the dumps carry no header). The Android scan uses it too.</summary>
     public static Systems.RomProbe WithFolder(string relPath, Systems.RomProbe probe) =>
-        probe.System == null && Systems.RomFiles.InGameAndWatchFolder(relPath) ? new(Systems.ConsoleSystem.GameAndWatch, -1) : probe;
+        probe.System == null && Systems.RomFiles.InGameAndWatchFolder(relPath) ? new(Systems.ConsoleSystem.GameAndWatch, -1)
+        : probe.System is { } s && Systems.RomFiles.IsMsx(s) ? new(Systems.RomFiles.RefineMsx(relPath), -1) // an MSX1 file in the MSX2 folder
+        : probe;
 
     /// <summary>A .bin whose name alone says nothing (outside the Game &amp; Watch folder): not listed by a name-only scan.</summary>
     static bool IsUnknownBin(string relPath) =>

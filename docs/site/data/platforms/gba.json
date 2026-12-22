@@ -20,7 +20,7 @@
   "firmware": {
     "summary": "Built-in; original optional",
     "builtIn": "A hand-assembled ARM image whose functions are done in C# behind traps (src/GbaCore/Gba.Bios.cs); boots straight into the game.",
-    "original": "Optional: gba_bios.bin (16 KB), Auto / Built-in / Original. Its intro is not shown. The BIOS identity travels with states, movies and netplay."
+    "original": "Optional: gba_bios.bin (16 KB), Auto / Built-in / Original / From library (a copy the library scan found by its hashes). Its intro is not shown. The BIOS identity travels with states, movies and netplay."
   },
   "tests": [
     { "suite": "SingleStepTests ARM7TDMI (about 2.25 million cases)", "command": "NesTest gbatest --part cpu", "result": "14288 differ, all in the multiply carry flag", "source": "docs/cleanroom/GBACORE.md" },

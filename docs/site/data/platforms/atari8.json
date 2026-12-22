@@ -45,7 +45,7 @@
   "firmware": {
     "summary": "None for the 2600; built-in firmware for the 5200, 7800, the Lynx and the 400/800/XL/XE (OS only, no BASIC), originals optional",
     "builtIn": "5200: BeamRacer's firmware (Bios5200.cs) provides the entry points games jump into (NMI, IRQ dispatcher, system VBI, exit, keypad routine, default vector table), found by running the original as a black box, and its own font; cartridges start without the title screen. 7800: the console starts in the state the BIOS leaves (7800 mode locked, no cartridge signature check) at the cartridge's reset vector. Lynx: BeamRacer's start-up loads the title picture and the program named by the cartridge's directory and starts the program, without decrypting the loader (LynxBoot.cs). 400/800/XL/XE: BeamRacer's OS (Atari8Os.cs, Atari8.Os.cs, Atari8.Cio.cs): the documented vectors and RAM variables, CIO and its handlers, SIO and the boot, as traps and short 6502 routines; no BASIC.",
-    "original": "5200: the 2 KB BIOS optional. 7800: the 4 KB BIOS optional. Lynx: the 512-byte boot ROM (lynxboot.img) optional; with it every game of the set boots. 400/800/XL/XE: the 10 KB (800) or 16 KB (XL / XE) OS and the 8 KB BASIC optional (unverified: no original ROMs were available to run)."
+    "original": "5200: the 2 KB BIOS optional. 7800: the 4 KB BIOS optional. Lynx: the 512-byte boot ROM (lynxboot.img) optional; with it every game of the set boots. 400/800/XL/XE: the 10 KB (800) or 16 KB (XL / XE) OS and the 8 KB BASIC optional, set in the menu or found by the library scan (FirmwareCatalog platform atari8; Operating system: Auto, Built-in, From library) (unverified: no original ROMs were available to run)."
   },
   "tests": [
     {

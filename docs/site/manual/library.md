@@ -29,7 +29,7 @@ The button at the bottom right reads "Choose library folder..." until a folder i
 - **Any other folder is scanned.** Each file's system (and for NES games the mapper) comes from its first bytes; a zip's
   from the first game inside it. Files that are not games are skipped, and so are folders named in the No-Intro / Redump
   style after systems BeamRacer does not run (for example "Nintendo - Virtual Boy" or "Nintendo - Nintendo 64"), without
-  being opened. Folders named after systems it runs ("Sega - Mega Drive - Genesis", "Sega - 32X", "NEC - PC Engine - TurboGrafx-16",
+  being opened. Folders named after systems it runs ("Sega - Mega Drive - Genesis", "Sega - 32X", "Sega - Mega-CD - Sega CD", "NEC - PC Engine - TurboGrafx-16",
   "NEC - PC Engine SuperGrafx", ...) are scanned.
 
 ### The scan cache
@@ -44,7 +44,7 @@ they are not opened again. The status line shows the scan's progress.
 - **Search box** ("Search titles  (Ctrl+F)"). Ctrl+F or F3 jump to it; Esc clears it (Esc with an empty box closes the
   window). Typing while the list has the focus goes on editing the search, and Up at the top of the list returns to it.
 - **System filter**: All systems, NES, Game Boy, Game Boy Color, Super NES, Game Boy Advance, SG-1000, Master System,
-  Game Gear, Virtual Boy, Pokémon Mini, Game & Watch, Mega Drive / Genesis, 32X, PC Engine / TurboGrafx-16, SuperGrafx,
+  Game Gear, Virtual Boy, Pokémon Mini, Game & Watch, Mega Drive / Genesis, 32X, Sega CD / Mega-CD, PC Engine / TurboGrafx-16, SuperGrafx,
   then each plugin platform.
 - **Region filter** and **mapper filter** ("All regions", "All mappers").
 - **Views** (the row of tabs): ★ Favourites, Recent, All (with its count), then each category with its count.
@@ -65,8 +65,9 @@ shows the ROM and patch files and the name its saves use.
 | F2 | rename a patched game |
 | F5 | reload the folder |
 | Ctrl+F, F3 | search box |
-| Esc | clear the search, or close the window |
-| Ctrl+1 ... Ctrl+9 | select a view |
+| Esc | clear the search, or close the window; in the Systems view, back to the list |
+| Ctrl+1 | the Systems view |
+| Ctrl+2 ... Ctrl+9 | select a view |
 
 ### Right-click menu
 
@@ -84,6 +85,22 @@ Off by default. Turning on **Download box art (libretro-thumbnails on GitHub)** 
 game is sent (to find its picture); pictures are cached in BeamRacer's settings folder." Pictures come from the
 libretro-thumbnails collection on GitHub and are kept in `boxart\` in the data folder.
 
+### The Systems view
+
+The **▦ Systems N** button at the start of the view tabs (Ctrl+1) shows a tile per system that has games in the folder
+(plugin platforms included), each with BeamRacer's own picture of the machine (no maker's logos), its name, its number of
+games and, when the library holds its firmware, "BIOS ✓" or "BIOS: 2 of 3". Choosing a tile filters the list to that system;
+**All systems** removes the filter. Keys: arrows or Tab move between tiles (the focused tile has a cyan border), Enter or Space
+chooses, Esc goes back to the list. **Close game** (File menu, Ctrl+W) opens the library on this view when the folder holds
+games of more than one system.
+
+### BIOS / firmware section
+
+While the list is filtered to a system whose firmware was found in the folder, a **BIOS / firmware in the library** section
+above the list names each part (role) with the variants found, where each file is, ✓ when verified, and for a set whether it
+is complete and what is missing. It is hidden for systems with nothing found. See
+[BIOS files in the library](firmware.md#bios-files-in-the-library).
+
 ## Android: the Library screen
 
 Open it with ☰ > **Game** > **Library...**.
@@ -92,6 +109,13 @@ Open it with ☰ > **Game** > **Library...**.
   Long-press a folder's row to remove it ("Stop scanning this folder? Your files are not touched.").
 - **Open file...** opens a single file; **Close** goes back to the game.
 - **Search the shelf** filters by title; chips filter by system ("All systems" and each system present).
+- **Systems N** (top bar) shows a tile per system with games in the folders, with its picture, name, number of games and
+  "BIOS ✓" / "BIOS: 2 of 3" when its firmware was found; choosing a tile filters the shelf, Back returns to it. On a TV every
+  tile takes the focus ring and the remote moves between them. **Close game** in the menu opens the library on this view
+  when the folders hold games of more than one system.
+- While the shelf is filtered to a system whose firmware was found, a **BIOS / firmware in the library** section above the
+  shelf lists it (hidden otherwise; see [BIOS files in the library](firmware.md#bios-files-in-the-library)). Firmware files
+  never show as games.
 - Sections show **Recently played** and **Patched games** as well as the folders' games.
 - Long-press a game for **Apply patch...**; long-press a patched game for **Rename...**, **Add to favourites** /
   **Remove from favourites** and **Remove from library**.

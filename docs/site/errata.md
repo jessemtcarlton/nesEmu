@@ -61,3 +61,50 @@ These are gaps rather than errors; they are settled by what games need (details 
 - **384 KB HuCards**: answer as three 128 KB parts (first 256 KB at banks 00h-1Fh, last 128 KB at 20h-3Fh, 40h-4Fh and
   60h-6Fh, middle 128 KB again at 50h-5Fh and 70h-7Fh). Confidence: open (one layout breaks Dungeon Explorer). Status: drafted
   (2026-12-22).
+
+---
+
+## FM Towns: details the documents leave open
+
+Gaps in the FM TOWNS Technical Databook (Part I, English translation) and the FMTOWNS知識WIKI that the original firmware
+depends on; settled by running the user's own boot ROMs and the MS-DOS 6.2 boot disk on the core as black boxes (details and
+sources in `docs/cleanroom/FMTOWNS.md`).
+
+- **FMR text and kanji VRAM**: the 4 KB windows at C8000h and CA000h are sprite RAM's first 4 KB and the 4 KB at 2000h (the
+  boot ROM writes text through C8000h and reads it back at 81000000h). Proposed addition to the memory map: "C8000h-C8FFFh
+  and CA000h-CAFFFh are views of sprite RAM offsets 0000h-0FFFh and 2000h-2FFFh." Evidence: MS-DOS 6.2's prompt is invisible
+  without it, `NesTest fmtownstest --roms <dir>`. In BeamRacer: `src/FmTownsCore/Towns.cs` (MapC0). Confidence: likely (one
+  ROM set and one OS). Status: drafted (2026-12-22).
+- **FMR registers as I/O ports**: the memory-mapped registers at CFF80h-CFFDFh are also reached at I/O ports FF80h-FFDFh
+  (MS-DOS uses the ports). In BeamRacer: `src/FmTownsCore/Towns.Io.cs`. Confidence: likely. Status: drafted (2026-12-22).
+- **Keyboard key codes**: the Databook's key-address diagram is not translated. The main block's codes (Esc 01h, digits
+  02h-0Bh, Tab 10h, Q row 11h-1Ch, Return 1Dh, A row 1Eh-29h, Z row 2Ah-34h, space 35h, keypad 36h-47h) match MS-DOS 6.2's
+  own key table and typing at its prompt. In BeamRacer: `src/FmTownsCore/TownsKeyboard.cs`. Confidence: likely (main block
+  only). Status: drafted (2026-12-22).
+- **CD-ROM drive replies**: the Databook calls the command set unpublished. A seek with status answers 00h and later 04h; a
+  read answers 22h per sector and 06h at the end (end MSF inclusive); the table of contents answers 16h / 17h pairs. In
+  BeamRacer: `src/FmTownsCore/Towns.Cd.cs`. Confidence: open (the boot ROM and one game's IPL accept them; the rest of the
+  protocol is unknown). Status: drafted (2026-12-22).
+
+---
+
+## MSX BIOS: the VDP routines leave interrupts enabled
+
+- **Document**: Grauw's "MSX BIOS calls" list (map.grauw.nl/resources/msxbios.php), the entries WRTVDP (0047h), RDVRM
+  (004Ah), WRTVRM (004Dh), SETRD (0050h), SETWRT (0053h), FILVRM (0056h), LDIRMV (0059h), LDIRVM (005Ch), DISSCR (0041h) and
+  ENASCR (0044h).
+- **Says**: nothing about the interrupt state after these calls (it does say that RDSLT turns interrupts off and leaves them
+  off).
+- **Shown**: a game depends on these routines ending with interrupts enabled (they write the VDP's two-byte address or
+  register sequence, which must not be split by the interrupt handler's own VDP status read, so they disable interrupts
+  around it and enable them at the end). Bosconian's INIT selects its second page with ENASLT, which leaves interrupts off,
+  sets the VDP registers with WRTVDP, puts its game loop on H.KEYI and then waits in `JP $` forever; it contains no EI on that
+  path. With interrupts left as the caller had them, the screen stays black; with the routines enabling them, the game runs.
+  King & Balloon and Mappy start the same way. Seen by running the games (BeamRacer's own BIOS, `NesTest msxshot`).
+- **Evidence**: `NesTest msxshot "Bosconian (Japan).zip" out.png --frames 1200 --press` (the stored results:
+  `tools/NesTest/baselines/msx-set.json`).
+- **Proposed correction**: add to each of these entries: "Interrupts are enabled on return."
+- **In BeamRacer**: `src/MsxCore/MsxBios.Vdp.cs` (`VdpEi`); clean-room note in `docs/cleanroom/MSX.md`.
+- **Confidence**: likely. Three games need it and none contradicts; which of the routines enable interrupts (all of them, or
+  only some) is not settled by these games (open).
+- **Status**: drafted (2026-12-22).

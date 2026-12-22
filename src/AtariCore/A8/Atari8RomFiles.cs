@@ -34,6 +34,24 @@ public static class Atari8RomFiles
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException) { return null; }
     }
 
+    /// <summary>The original ROMs the library scan found (NesCore.Firmware.FirmwareIndex, platform "atari8": the "os" role's
+    /// 400/800 and XL/XE images, told apart by size, and the "basic" role); null when it found none.</summary>
+    public static Atari8Roms? LibraryRoms()
+    {
+        var lib = NesCore.Firmware.FirmwareIndex.Current;
+        byte[]? os800 = null, osXl = null;
+        foreach (var f in lib.For("atari8").Where(f => f.Role == "os").OrderByDescending(f => f.Verified)
+            .ThenBy(f => f.Variant is "OS-B" or "XL" ? 0 : 1))
+        {
+            if (NesCore.Firmware.FirmwareIndex.Read(f) is not { } d) continue;
+            if (d.Length == 0x2800) os800 ??= d;
+            else if (d.Length == 0x4000) osXl ??= d;
+        }
+        var basic = lib.ReadPick("atari8", "basic");
+        if (basic is { Length: not 0x2000 }) basic = null;
+        return os800 == null && osXl == null && basic == null ? null : new Atari8Roms(os800, osXl, basic);
+    }
+
     static bool Wanted(long n) => n is 0x2000 or 0x2800 or 0x4000;
 
     static List<(string Name, byte[] Data)> Files(string source)

@@ -91,6 +91,7 @@ static class Baseline
             if (RomFiles.IsMegaDriveFamily(sys)) return HashMd(path, frames);
             if (RomFiles.IsPcEngineFamily(sys)) return HashPce(path, frames);
             if (RomFiles.IsCommodore(sys)) return HashCbm(path, frames);
+            if (RomFiles.IsMsx(sys)) return HashMsx(path, frames);
             if (sys == ConsoleSystem.Atari8Bit) return HashA8(path, frames);
             if (Platforms.Find(sys) is { Platform: not null } plugin) return HashPlugin(path, plugin, frames);
             int n = frames.Max();
@@ -358,6 +359,32 @@ static class Baseline
             h[f] = $"{r:x8}:{scr:x8}";
         }
         return new(m.System == ConsoleSystem.Vic20 ? "VIC20" : "C64", -1, m.ContentCrc, h, null);
+    }
+
+    /// <summary>MSX / MSX2 run with BeamRacer's BIOS (MsxTest.Boot), <see cref="DiffTest.DefaultInput"/> on both joystick ports;
+    /// hashes of the main RAM and the ARGB picture after frame k.</summary>
+    static RomRun HashMsx(string path, int[] frames)
+    {
+        var m = MsxTest.Boot(path);
+        var h = new Dictionary<int, string>();
+        int n = frames.Max();
+        var buf = new float[16384];
+        for (int f = 1; f <= n; f++)
+        {
+            var input = new InputFrame();
+            byte b = DiffTest.DefaultInput(f - 1);
+            input[0] = b; input[1] = b;
+            m.ApplyInput(input);
+            m.RunFrame();
+            while (m.ReadSamples(buf) > 0) { }
+            if (!frames.Contains(f)) continue;
+            uint r = DiffTest.FnvBasis;
+            foreach (byte x in m.WorkRam) r = (r ^ x) * DiffTest.FnvPrime;
+            uint scr = DiffTest.FnvBasis;
+            for (int i = 0; i < m.FrameWidth * m.FrameHeight; i++) scr = (scr ^ m.FrameBuffer[i]) * DiffTest.FnvPrime;
+            h[f] = $"{r:x8}:{scr:x8}";
+        }
+        return new(m.Model == MsxCore.MsxModel.Msx2 ? "MSX2" : "MSX", -1, m.ContentCrc, h, null);
     }
 
     /// <summary>Atari 400/800/XL/XE on the 800XL with BeamRacer's OS (CompatTest.BootA8), <see cref="DiffTest.DefaultInput"/> on

@@ -171,6 +171,8 @@ public sealed partial class EmulatorHost
             if (Platforms.Find(running) is { IsBuiltIn: false } plugin) return MakePluginRenderCore(plugin, image, rom ?? EphemeralName ?? "game");
             if (RomFiles.IsCommodore(running)) return MakeCbmRenderCore(rom);
             if (running == ConsoleSystem.Atari8Bit) return MakeA8RenderCore(rom);
+            if (RomFiles.IsMsx(running)) return MakeMsxRenderCore(rom);
+            if (running == ConsoleSystem.FmTowns) return MakeTownsRenderCore(rom);
             switch (running)
             {
                 case ConsoleSystem.SuperNes:
@@ -209,6 +211,16 @@ public sealed partial class EmulatorHost
                     md.Load(image, running == ConsoleSystem.Sega32X ? "game.32x" : null);
                     md.SixButton[0] = md.SixButton[1] = mdSix;
                     return md;
+                case ConsoleSystem.SegaCd:
+                {
+                    // the disc from its files, on the running game's BIOS (it is not in the state)
+                    if (rom == null) throw new InvalidOperationException("This game is held in memory only (received over netplay): it cannot be rendered");
+                    var (discs, names, first) = OpenDiscSet(rom);
+                    var cd = new MdCore.Md { SampleRate = 48000, RegionOverride = mdRegion, McdBiosOverride = Md.Mcd?.Bios, McdCartRamSize = Md.Mcd?.CartRamSize ?? 0 };
+                    cd.LoadDiscs(discs, names, first, rom);
+                    cd.SixButton[0] = cd.SixButton[1] = mdSix;
+                    return cd;
+                }
                 case ConsoleSystem.PcEngine:
                 case ConsoleSystem.SuperGrafx:
                     // the running console's region and pads, as the movie was recorded on

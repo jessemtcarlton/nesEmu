@@ -36,7 +36,7 @@ public partial class MainActivity
 
     void BuildGameBoyRows()
     {
-        Section("Game Boy");
+        SectionFor("Game Boy", NesCore.Systems.SystemScope.GameBoy); // MainActivity.Menu.cs: shown for the running system only
         Choice("Model", new[] { "Auto", "Game Boy", "Game Boy Color" }, () => (int)_host.GbModelSetting, i => SetGbModel((GbModel)i), () => !_host.NetplayActive);
         Caption(() => "Auto: the Game Boy Color for games made for it, the original Game Boy for the rest. A change restarts a running Game Boy game.");
         Choice("Start-up", new[] { "Start the game", "BeamRacer intro" }, () => _host.GbBootIntro ? 1 : 0, i => SetGbBootIntro(i == 1), () => !_host.NetplayActive);

@@ -61,7 +61,12 @@ grant lasting access (unverified per file manager); opening it again from the fi
 | Back, held for 0.7 seconds or longer | asks "Quit BeamRacer?" (**Keep playing** is focused) | - |
 | Menu (on remotes that have it) | opens the menu | closes the menu |
 
-- The menu also has **Quit BeamRacer...** (Game section) on a TV.
+- The menu's Game section has **Close game** (back to the library, on its Systems view when the folders hold more than
+  one system) and, on a TV, **Quit BeamRacer...** below it. Both save the game as "On close" first when **Save a state
+  when the game closes** is on ([Auto states](saves-and-states.md#auto-states)); the quit question then says so.
+- When a game with an "On close" state opens and **Resume when a game opens** is Ask, "Resume where you left off?" asks
+  with **Resume** focused: OK resumes, Back or **Start over** runs the game from power on.
+- The library's **Systems** view is a grid of tiles the remote moves through; OK chooses, Back returns to the shelf.
 - With no game loaded the app starts in the library, with the focus on the first game (or on **Open file...** when the
   shelf is empty). Back from there shows the game screen with the focus on **Open ROM**; Back again leaves the app.
 - While NES music (an NSF file) plays, the D-pad moves through the player's buttons and track list; on the position bar,

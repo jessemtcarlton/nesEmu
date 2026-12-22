@@ -33,7 +33,8 @@ public sealed partial class MainForm
 
         var fw = Sub("&Operating system", "BeamRacer's own OS (boots disks, tapes, programs and cartridges; no BASIC) or Atari's original OS and BASIC\n"
             + "from your own files. Programs that call undocumented OS routines need the original. Changing it power-cycles a running game.");
-        foreach (var (key, text) in new[] { ("auto", "&Automatic (the original if set, else built-in)"), ("builtin", "&Built-in (BeamRacer's own)") })
+        foreach (var (key, text) in new[] { ("auto", "&Automatic (your originals if set, else the library's, else built-in)"), ("builtin", "&Built-in (BeamRacer's own)"),
+            ("library", "From the &library (the ROMs the library scan found)") })
             Choice(fw, text, () => _settings.A8Firmware == key, () => _settings.A8Firmware = key);
         fw.DropDownItems.Add(new ToolStripSeparator());
         fw.DropDownItems.Add(new ToolStripMenuItem("Set the original &ROMs (zip, folder or file)...", null, (_, _) => PickAtari8Roms()));
@@ -50,7 +51,8 @@ public sealed partial class MainForm
         Host.A8ModelSetting = _settings.A8Model switch { "800" => Atari8Model.Atari800, "xe" => Atari8Model.Xe, _ => Atari8Model.Xl };
         Host.A8PalSetting = _settings.A8Video switch { "pal" => true, "ntsc" => false, _ => null };
         Host.A8PreferOriginal = _settings.A8Firmware != "builtin";
-        Host.A8Roms = () => Atari8RomFiles.Read(_settings.A8Roms);
+        string fw = _settings.A8Firmware;
+        Host.A8Roms = () => fw == "library" ? Atari8RomFiles.LibraryRoms() : Atari8RomFiles.Read(_settings.A8Roms) ?? Atari8RomFiles.LibraryRoms();
     }
 
     void Atari8SettingChanged()

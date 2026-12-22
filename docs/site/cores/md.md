@@ -1,4 +1,4 @@
-# Mega Drive / Genesis and 32X core
+# Mega Drive / Genesis, 32X and Sega CD core
 
 The Mega Drive core runs the Sega Mega Drive (Japan, NTSC), the Genesis (Americas, NTSC), the PAL Mega Drive, and the 32X
 add-on when a 32X cartridge is loaded. The main class is `MdCore.Md` (`src/MdCore/Md.cs`, its `IConsoleCore` side in
@@ -11,8 +11,10 @@ core. It is an object (`MdCore.Mars`, `src/MdCore/Mars*.cs`) that the Mega Drive
 
 All of it was written clean-room. The specifications are [MDCORE.md](../../cleanroom/MDCORE.md) (68000, VDP, YM2612, I/O,
 cartridges) and [32X.md](../../cleanroom/32X.md) (SH-2, 32X, boot ROMs). Game compatibility is on the
-[compatibility page](../compat/md.md). The Sega CD / Mega CD is **not implemented** (it is queued). The 68000 address range it
-would use (400000h-7FFFFFh) reads 0.
+[compatibility page](../compat/md.md). The Sega CD / Mega-CD is an add-on object too (`MdCore.MegaCd`, `src/MdCore/MegaCd*.cs`),
+attached when a disc is loaded (`Md.LoadDiscs` in `src/MdCore/Md.Mcd.cs`); the core then reports `ConsoleSystem.SegaCd`. It is
+described in "The Sega CD" below and in [SEGACD.md](../../cleanroom/SEGACD.md). Without a disc, the 68000 range it uses
+(000000h-7FFFFFh outside the cartridge) is the cartridge's, as before.
 
 ## At a glance
 
@@ -423,7 +425,7 @@ The test data is fetched, never committed: `scripts/fetch-md-testroms.sh` (68000
 - **Unsupported cartridges:** Virtua Racing's SVP (refused), Codemasters J-Cart games, and unlicensed mappers (only SSF2 is
   implemented) (`MdCartridge.cs`, MDCORE.md).
 - **Peripherals:** only 3- and 6-button pads. No mouse, multitap or light gun (`Md.Io.cs`).
-- **Sega CD / Mega CD:** not implemented.
+- **Sega CD:** see "The Sega CD" below for what is assumed and what is not emulated.
 - **SH-2 cache:** not modelled. Memory is always coherent, so a game that relies on stale cache lines would differ, and
   cached accesses cost nothing (`Sh2.cs` remarks; 32X.md).
 - **SH-2 timing:** no pipeline contention (`Sh2.Ops.cs`). The 32X wait states are rounded from the manual (32X.md). The SH-2s
@@ -434,6 +436,64 @@ The test data is fetched, never committed: `scripts/fetch-md-testroms.sh` (68000
 - **PWM:** sampled once per YM2612 sample (about 53 kHz), sample-and-hold (`Md.Audio.cs`, `Mars.PwmOut`).
 - **32X adapter enable:** once on, the adapter stays on until power off (comment in `Mars.Write68k`).
 - **m68ktest exceptions:** three SingleStepTests cases are allowed to differ (MDCORE.md).
+
+## The Sega CD
+
+**Structure.** `MegaCd` holds the sub 68000 (a second `M68k` at 12.5 MHz, `MegaCd.SubClock`), 512 KB of program RAM, 256 KB
+of Word RAM, the 8 KB backup RAM, the PCM chip (`Rf5c164`, 64 KB of wave RAM), the CD controller (`MegaCd.Cdc.cs`, an LC8951
+with its 16 KB buffer), the CD drive (`MegaCd.Cdd.cs`), the graphics ASIC (`MegaCd.Gfx.cs`), the RAM cartridge
+(`MegaCd.Backup.cs`) and the discs (`MegaCd.Discs.cs`). Discs are read through the shared CD image layer
+(`src/NesCore/Media/Cd`, documented in docs/MEDIA.md): `.cue` with its `.bin` tracks, `.iso`; not CHD, not zipped.
+
+**Timing.** The main 68000 runs in quarter-line slices (`Md.McdSlice`, 855 master clocks); after each the sub CPU catches up
+to the same time (`MegaCd.CatchUp`: sub clocks = master x 12.5 MHz / master clock, computed exactly). The sub CPU's events
+(the timer, every n x 384 sub clocks; the drive's 75 Hz tick; the end of an ASIC operation) are run between its
+instructions. A halted or stopped sub CPU skips ahead to its next event. A register access from either side sees the other
+caught up to the slice, not to the instruction.
+
+**Drive and decoder.** The drive ticks 75 times a second. Reading the table of contents or closing the tray takes 75 ticks;
+a seek takes 4 + 30 x sqrt(distance / 270,000) ticks, plus 75 to spin up from a stop (an assumption: no figure in the
+manuals). While playing, each tick reads the next sector: a data sector goes to the decoder (2352 bytes at its write address,
+the header pointer at its header, the decoder interrupt, level 5), an audio sector's 588 samples to the CD-DA output.
+Transfers from the decoder's buffer go to the main or sub CPU's host data register, PCM RAM, program RAM or Word RAM. The
+drive's command and status nibbles (FF8038h-FF8049h) and the level 4 interrupt are modelled for an original BIOS; their
+command codes are assumptions.
+
+**Graphics ASIC.** Writing the image buffer's V size starts an operation: the stamps of the stamp map are drawn through the
+trace vector table into the image buffer in Word RAM (16x16 or 32x32 stamps, 1x1 or 16x16-screen maps, repeat, the four
+rotations and the flip, priority modes), at once; the busy flag stays set and the level 1 interrupt comes after
+32 + V x (H x 4 + 16) sub clocks (an estimate).
+
+**Sound.** The PCM chip makes a sample every 384 sub clocks (32.55 kHz); CD audio is 44.1 kHz. Both are resampled to the
+Mega Drive's YM2612 sample rate in `Md.RunAudio` and added after the Model 1 low-pass, in stereo, at a level close to the
+FM's (an assumption). A sub-CPU write to a PCM register first brings the sound up to its time.
+
+**Word RAM, interrupts, registers.** 2M mode (one CPU owns all 256 KB; DMNA / RET hand-over) and 1M mode (two banks, the dot
+image view at 080000h-0BFFFFh with the underwrite / overwrite priority modes, the cell image view at 220000h on the main side)
+are modelled; the 1M banks are the even and odd words of the 2M block (assumed). The sub CPU's interrupts 1-6 (ASIC, main
+CPU's level 2 request, timer, drive, decoder, subcode) have their mask bits in FF8032h and are autovectored. Communication
+flags, the eight command and eight status words, program RAM banking and write protection, the stopwatch, the font
+generator and the fader are there.
+
+**The built-in BIOS** (`MegaCd.Hle.cs`). The main CPU's boot ROM is a few instructions around one line-A opcode that the core
+answers natively: it draws BeamRacer's boot screen, waits for the drive, loads the disc's IP (to 68000 RAM at FF0000h) and SP
+(to program RAM at 6000h), installs the main CPU's jump table at FFFD00h (the V interrupt entry at FFFD06h) and starts the IP
+after the security block, which is never run or included. The sub CPU's BIOS image has the documented jump table
+(5F0Ah-5FFFh: _CDBIOS, _BURAM, _CDBOOT, the user calls, the level 2-6 and trap entries) whose entries are line-A stubs; the
+calls are implemented natively: the drive and CD-DA functions (MSC*, DRV*, ROM*), the decoder (CDCSTART, CDCREAD, CDCTRN,
+CDCACK, CDCSTAT, with a five-frame queue), subcode (SCD*), fader, LEDs, the 32-byte status table, and the backup RAM
+functions (BRMINIT ... BRMVERIFY, in BeamRacer's own layout). The original BIOS (one 128 KB file per region, `McdBios`,
+`McdBiosFile`) is optional and runs as a black box, its identity in states (`Md.BiosId`).
+
+**Save, states, front end.** The battery save is the 8 KB backup RAM followed by the RAM cartridge's. A state holds both CPUs,
+every memory and the drive position (about 1 MB raw, a few KB compressed; the desktop and Android rewind keep every second frame in twice the
+memory, as for the 32X); a disc is named by its identity (`CdImage.Id`, the core's content CRC). The Media menu swaps discs
+through the input frame. RAM search has "prgram", "wordram" and "bram"; the RetroAchievements map is 68000 RAM, program RAM
+and the first 128 KB of Word RAM (rcheevos' regions; the byte order of the last two is assumed).
+
+**Not emulated.** Mode 1 (a cartridge using the CD hardware), the CD 32X combination, CD+G subcode, the CD player and backup
+RAM manager screens of the original BIOS, CHD and zipped images. **Tested only on BeamRacer's own test disc**
+(`NesTest segacdtest`); no commercial disc and no original BIOS were available, so game compatibility is unknown (unverified).
 
 ## Improvements on the original hardware
 

@@ -90,7 +90,7 @@ public sealed partial class MainForm
         handheld.DropDownItems.Add(shellMenu);
         _backlightItem.Click += (_, _) => UpdateDisplay(o => o.HandheldBacklight = !o.HandheldBacklight);
         handheld.DropDownItems.Add(_backlightItem);
-        tvFrame.DropDownItems.Add(handheld);
+        tvFrame.DropDownItems.Add(ForSystems(handheld, NesCore.Systems.SystemScope.GameBoyHandhelds)); // MainForm.SystemMenus.cs
         // a game made for a vertical arcade monitor (tate) is turned upright; the emulated tube can stand on its side too
         var rotation = new ToolStripMenuItem("&Rotation");
         foreach (var (r, name) in new[] { (PictureRotation.None, "&None"), (PictureRotation.Cw90, "&90\u00b0 clockwise (vertical arcade games)"),

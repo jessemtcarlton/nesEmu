@@ -18,9 +18,13 @@ public sealed unsafe partial class EmulatorHost
     {
         if (!RewindEnabled || Hardcore) { _rewind = null; return; }
         // a 32X state is ~680 KB (SDRAM and both frame buffers): every third frame in 48 MB keeps about 3.5 s
-        bool big = _core.System == NesCore.Systems.ConsoleSystem.Sega32X;
-        if (_rewind != null && _rewind.Interval != (big ? 3 : 1)) _rewind = null;
-        (_rewind ??= big ? new RewindBuffer(30, 3, 48L * 1024 * 1024) : new RewindBuffer(30, 1, 32L * 1024 * 1024)).Capture(_core);
+        // ~680 KB (32X) / ~1 MB (Sega CD) states every third frame; an FM Towns state is 0.4-1 MB (its non-zero memory pages):
+        // every fourth frame; both in 48 MB
+        bool big = _core.System is NesCore.Systems.ConsoleSystem.Sega32X or NesCore.Systems.ConsoleSystem.SegaCd;
+        bool towns = _core.System == NesCore.Systems.ConsoleSystem.FmTowns;
+        int interval = towns ? 4 : big ? 3 : 1;
+        if (_rewind != null && _rewind.Interval != interval) _rewind = null;
+        (_rewind ??= big || towns ? new RewindBuffer(30, interval, 48L * 1024 * 1024) : new RewindBuffer(30, 1, 32L * 1024 * 1024)).Capture(_core);
     }
 
     /// <summary>If the rewind button is held, steps back one frame and returns true (caller skips normal emulation).</summary>

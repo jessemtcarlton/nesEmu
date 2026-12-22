@@ -24,7 +24,7 @@ public sealed class MdInputLayout : InputLayout
 /// <summary>The Mega Drive / Genesis as an <see cref="IConsoleCore"/>: rewind, run-ahead, netplay, movies, RAM search and
 /// achievements. Picture 320x224 (H40) or 256x224 (H32), 240 lines in PAL's V30 mode, 448 / 480 in double-resolution interlace;
 /// hosts show it at 4:3. 59.92 or 49.70 frames a second. Sound stereo.</summary>
-public sealed partial class Md : ICartridgeCore, IBiosCore
+public sealed partial class Md : ICartridgeCore, IBiosCore, NesCore.Media.IMediaCore
 {
     [NonState] int _specDepth;
     [NonState] bool _specDiscard;
@@ -32,7 +32,7 @@ public sealed partial class Md : ICartridgeCore, IBiosCore
     [NonState] MdCartridge? _memoryFor;
     [NonState] MemoryStream? _stateBody;
 
-    ConsoleSystem IConsoleCore.System => Mars != null ? ConsoleSystem.Sega32X : ConsoleSystem.MegaDrive;
+    ConsoleSystem IConsoleCore.System => Mcd != null ? ConsoleSystem.SegaCd : Mars != null ? ConsoleSystem.Sega32X : ConsoleSystem.MegaDrive;
     public bool IsLoaded => Cart != null;
     /// <summary>CRC32 of the ROM image (de-interleaved).</summary>
     public uint ContentCrc => _romCrc;
@@ -54,7 +54,11 @@ public sealed partial class Md : ICartridgeCore, IBiosCore
         else if ((flags & PortInput.FlagReset) != 0) Reset();
         SetButtons(0, (ushort)(frame[0] | frame[1] << 8));
         SetButtons(1, (ushort)(frame[2] | frame[3] << 8));
+        Mcd?.Media.Apply(frame); // a disc change (Sega CD)
     }
+
+    /// <summary>The Sega CD's drive and the game's discs; null for a cartridge.</summary>
+    public NesCore.Media.MediaBay? Media => Mcd?.Media;
 
     public uint GetPortButtons(int port) => GetButtons(port);
     public void SetPortButtons(int port, uint buttons) => SetButtons(port, (ushort)buttons);
@@ -106,6 +110,7 @@ public sealed partial class Md : ICartridgeCore, IBiosCore
         Vdp.AfterStateLoad();
         Cpu.Attach(this);
         Mars?.AfterStateLoad();
+        Mcd?.AfterStateLoad();
     }
 
     /// <summary>Values a state could carry that the core would index with.</summary>
@@ -116,14 +121,16 @@ public sealed partial class Md : ICartridgeCore, IBiosCore
         && _sram.Length == (Cart!.Save is MdSaveKind.None or MdSaveKind.Eeprom ? 0 : Cart.SaveSize)
         && _eeprom.Data.Length == (Cart.Save == MdSaveKind.Eeprom ? Cart.EepromWiring.Size : 128)
         && _ymPhase is >= 0 and < YmClocks && _psgPhase is >= 0 and < PsgClocks && _z80Bank is >= 0 and < 0x200
-        && (Mars == null || Mars.IsConsistent());
+        && (Mars == null || Mars.IsConsistent()) && (Mcd == null || Mcd.IsConsistent());
 
     const uint StateMagic = 0x5344444D; // "MDDS"
     const uint MarsStateMagic = 0x5358324D; // "M2XS": a 32X game's state, whose header also names the boot ROMs (IBiosCore)
+    const uint McdStateMagic = 0x5344434D; // "MCDS": a Sega CD game's state, whose header also names the boot ROM
     const int StateVersion = 1;
     const int MaxState = 4 << 20;
 
-    int StateHeaderSize => Mars != null ? 24 : 20;
+    int StateHeaderSize => Mars != null || Mcd != null ? 24 : 20;
+    uint StateMagicNow => Mcd != null ? McdStateMagic : Mars != null ? MarsStateMagic : StateMagic;
 
     /// <summary>A save-state file: header (magic, version, ROM CRC, layout signature, region; for a 32X game the boot ROMs'
     /// identity) then the Brotli-compressed raw state.</summary>
@@ -135,12 +142,13 @@ public sealed partial class Md : ICartridgeCore, IBiosCore
         StateSnapshot.Save(this, _stateBody, Excluded);
         using var ms = new MemoryStream();
         Span<byte> head = stackalloc byte[StateHeaderSize];
-        BinaryPrimitives.WriteUInt32LittleEndian(head, Mars != null ? MarsStateMagic : StateMagic);
+        BinaryPrimitives.WriteUInt32LittleEndian(head, StateMagicNow);
         BinaryPrimitives.WriteInt32LittleEndian(head[4..], StateVersion);
         BinaryPrimitives.WriteUInt32LittleEndian(head[8..], _romCrc);
         BinaryPrimitives.WriteUInt32LittleEndian(head[12..], StateSnapshot.LayoutSignature(this, Excluded));
         BinaryPrimitives.WriteInt32LittleEndian(head[16..], (Pal ? 1 : 0) | (Japanese ? 2 : 0));
         if (Mars != null) BinaryPrimitives.WriteUInt32LittleEndian(head[20..], Mars.Bios.Id);
+        if (Mcd != null) BinaryPrimitives.WriteUInt32LittleEndian(head[20..], Mcd.Bios.Id);
         ms.Write(head);
         using (var br = new System.IO.Compression.BrotliStream(ms, System.IO.Compression.CompressionLevel.Fastest, true))
             br.Write(_stateBody.GetBuffer(), 0, (int)_stateBody.Length);
@@ -155,9 +163,9 @@ public sealed partial class Md : ICartridgeCore, IBiosCore
         ArgumentNullException.ThrowIfNull(data);
         if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
         int headSize = StateHeaderSize;
-        uint magic = Mars != null ? MarsStateMagic : StateMagic;
+        uint magic = StateMagicNow;
         if (data.Length < headSize || BinaryPrimitives.ReadUInt32LittleEndian(data) != magic)
-            throw new InvalidDataException(Mars != null ? "Not a 32X save state" : "Not a Mega Drive save state");
+            throw new InvalidDataException(Mcd != null ? "Not a Sega CD save state" : Mars != null ? "Not a 32X save state" : "Not a Mega Drive save state");
         if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4)) != StateVersion) throw new InvalidDataException("Unsupported save state version");
         if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(8)) != _romCrc) throw new InvalidDataException("Save state is for another game");
         if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12)) != StateSnapshot.LayoutSignature(this, Excluded))
@@ -172,6 +180,15 @@ public sealed partial class Md : ICartridgeCore, IBiosCore
                 bios = id == BiosIds.BuiltIn ? MarsBios.BuiltIn
                     : MarsBiosFile.Find(null) is { } b && b.Id == id ? b
                     : throw new InvalidDataException(MissingMarsBios(id, "save state"));
+        }
+        McdBios? cdBios = null;
+        if (Mcd != null)
+        {
+            uint id = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(20));
+            if (id != Mcd.Bios.Id)
+                cdBios = id == BiosIds.BuiltIn ? McdBios.BuiltIn
+                    : McdBiosFile.Find(null, Japanese ? MdRegion.Japan : Pal ? MdRegion.Europe : MdRegion.Usa) is { } b && b.Id == id ? b
+                    : throw new InvalidDataException(BiosIds.Missing(ConsoleSystem.SegaCd, id, "save state"));
         }
         using var raw = new MemoryStream();
         try
@@ -200,6 +217,7 @@ public sealed partial class Md : ICartridgeCore, IBiosCore
             throw e as InvalidDataException ?? new InvalidDataException("Bad save state", e);
         }
         if (bios != null) Mars!.UseBios(bios);
+        if (cdBios != null) Mcd!.UseBios(cdBios);
         AfterStateLoad();
         ClearAudio();
     }
@@ -224,6 +242,7 @@ public sealed partial class Md : ICartridgeCore, IBiosCore
         foreach (ushort w in Vdp.Vsram) W(w);
         W(Vdp.Line); W(_z80Bank); W(_pad[0]); W(_pad[1]); W(_audioAt);
         Mars?.Hash(A, W);
+        Mcd?.Hash(A, W);
         return h;
     }
 
@@ -232,20 +251,39 @@ public sealed partial class Md : ICartridgeCore, IBiosCore
     long ICartridgeCore.FrameCount => FrameCount;
 
     /// <summary>The cartridge has battery RAM or an EEPROM (by its header).</summary>
-    public bool HasBattery => Cart != null && _saveKind != MdSaveKind.None;
+    public bool HasBattery => Cart != null && (_saveKind != MdSaveKind.None || Mcd != null);
 
     /// <summary>The live save memory, or null before the game has written to it.</summary>
-    byte[]? IConsoleCore.BatteryRam => !HasBattery || !_sramUsed ? null : _saveKind == MdSaveKind.Eeprom ? _eeprom.Data : _sram;
+    byte[]? IConsoleCore.BatteryRam => Mcd != null ? McdSave() : !HasBattery || !_sramUsed ? null : _saveKind == MdSaveKind.Eeprom ? _eeprom.Data : _sram;
 
     /// <summary>A copy of the save for the .sav file: the RAM's own bytes (8-bit RAM without the unused byte of each word),
     /// the EEPROM's bytes; null when there is none yet.</summary>
-    public byte[]? GetBatteryRam() => !HasBattery || !_sramUsed ? null : _saveKind == MdSaveKind.Eeprom ? _eeprom.Data.ToArray() : _sram.ToArray();
+    public byte[]? GetBatteryRam() => Mcd != null ? McdSave().ToArray() : !HasBattery || !_sramUsed ? null : _saveKind == MdSaveKind.Eeprom ? _eeprom.Data.ToArray() : _sram.ToArray();
+
+    /// <summary>A Sega CD's save: the internal backup RAM (8 KB), then the RAM cartridge's bytes when there is one (the live
+    /// array without a cartridge).</summary>
+    byte[] McdSave()
+    {
+        var cd = Mcd!;
+        if (cd.CartRam.Length == 0) return cd.BackupRam;
+        var all = new byte[cd.BackupRam.Length + cd.CartRam.Length];
+        cd.BackupRam.CopyTo(all, 0);
+        cd.CartRam.CopyTo(all, cd.BackupRam.Length);
+        return all;
+    }
 
     /// <summary>Loads a .sav file: this core's own layout, or one with both bytes of each word (twice the size; the used byte
     /// of each is taken), as other emulators write 8-bit RAM.</summary>
     public void LoadBatteryRam(ReadOnlySpan<byte> data)
     {
         if (Cart == null || data.Length == 0 || !HasBattery) return;
+        if (Mcd is { } cd)
+        {
+            data[..Math.Min(data.Length, cd.BackupRam.Length)].CopyTo(cd.BackupRam);
+            if (data.Length > cd.BackupRam.Length && cd.CartRam.Length > 0)
+                data[cd.BackupRam.Length..][..Math.Min(data.Length - cd.BackupRam.Length, cd.CartRam.Length)].CopyTo(cd.CartRam);
+            return;
+        }
         if (_saveKind == MdSaveKind.Eeprom)
         {
             data[..Math.Min(data.Length, _eeprom.Data.Length)].CopyTo(_eeprom.Data);
@@ -284,6 +322,20 @@ public sealed partial class Md : ICartridgeCore, IBiosCore
                     a => a < 0x10000 ? _ram[a ^ 1] : a - 0x10000 < _sram.Length ? _sram[a - 0x10000] : (byte)0,
                     (a, v) => { if (a < 0x10000) _ram[a ^ 1] = v; else if (a - 0x10000 < _sram.Length) _sram[a - 0x10000] = v; }),
             };
+            if (Mcd is { } cd)
+            {
+                // the Sega CD: program RAM, Word RAM and the backup RAM (searchable), and the RetroAchievements map: the 68000 RAM
+                // at 0, the program RAM at 10000h, the first 128 KB of Word RAM at 90000h (rcheevos consoleinfo.c's regions), all
+                // with the bytes of each word swapped (the swap of the last two: unverified)
+                var prg = cd.ProgramRam;
+                var wram = cd.WordRam;
+                list.Insert(3, MemorySpace.OfArray("prgram", MemoryKind.WorkRam, prg, 0, searchable: true));
+                list.Insert(4, MemorySpace.OfArray("wordram", MemoryKind.WorkRam, cd.WordRam, 0x200000, searchable: true));
+                list.Insert(5, MemorySpace.OfArray("bram", MemoryKind.SaveRam, cd.BackupRam, 0));
+                list[^1] = new("achievements", MemoryKind.Achievements, 0xB0000,
+                    a => a < 0x10000 ? _ram[a ^ 1] : a < 0x90000 ? prg[(a - 0x10000) ^ 1] : wram[(a - 0x90000) ^ 1],
+                    (a, v) => { if (a < 0x10000) _ram[a ^ 1] = v; else if (a < 0x90000) prg[(a - 0x10000) ^ 1] = v; else wram[(a - 0x90000) ^ 1] = v; });
+            }
             if (Mars is { } mars)
             {
                 // the 32X: SDRAM (searchable, as the SH-2s see it at 06000000h), and the RetroAchievements map in place of the
@@ -303,6 +355,7 @@ public sealed partial class Md : ICartridgeCore, IBiosCore
     {
         a &= 0xFFFFFF;
         if (a >= 0xE00000) return _ram[a & 0xFFFF];
+        if (Mcd != null) return a < 0x800000 ? Mcd.Peek(a) : (byte)0;
         if (a < 0x400000) { int o = RomOffset(a); return o < _rom.Length ? _rom[o] : (byte)0; }
         return 0;
     }

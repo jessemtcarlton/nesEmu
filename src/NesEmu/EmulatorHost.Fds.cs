@@ -11,6 +11,8 @@ public sealed partial class EmulatorHost
     /// <summary>Directory (the settings data dir) where a user-supplied BIOS is kept.</summary>
     public static string DataDir => Path.GetDirectoryName(Settings.SaveDir)!;
     public static string BiosPath => Path.Combine(DataDir, "disksys.rom");
+    /// <summary>The firmware the library scan found (NesCore.Firmware.FirmwareIndex), kept for the next start.</summary>
+    public static string FirmwarePath => Path.Combine(DataDir, "firmware.json");
 
     /// <summary>Registers the settings dir as a BIOS search location. Call once at start-up.</summary>
     public static void InitFds()
@@ -20,6 +22,8 @@ public sealed partial class EmulatorHost
         if (!SnesCore.SnesAddOnBios.SearchDirs.Contains(DataDir)) SnesCore.SnesAddOnBios.SearchDirs.Add(DataDir); // STBIOS.bin, BS-X.bin
         if (!PmCore.PmBios.SearchDirs.Contains(DataDir)) PmCore.PmBios.SearchDirs.Add(DataDir); // the Pokémon Mini's bios.min
         if (!MdCore.MarsBiosFile.SearchDirs.Contains(DataDir)) MdCore.MarsBiosFile.SearchDirs.Add(DataDir); // the 32X's three files
+        if (!MdCore.McdBiosFile.SearchDirs.Contains(DataDir)) MdCore.McdBiosFile.SearchDirs.Add(DataDir); // the Sega CD's, by region
+        NesCore.Firmware.FirmwareIndex.Current = NesCore.Firmware.FirmwareIndex.Load(FirmwarePath); // the library's BIOS files (LibraryForm.Firmware.cs)
     }
 
     /// <summary>Keeps the chosen 32X BIOS files in the settings dir under their usual names, each told apart by its size (256

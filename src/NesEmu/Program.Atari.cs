@@ -27,6 +27,7 @@ static partial class Program
             {
                 if (!OpenAndRun(form, host, rom, 240)) { Check(false, "open " + rom); continue; }
                 Check(host.PluginActive && host.RunningSystem == platform.System, $"{name} runs on {platform.Name} ({ConsoleSystems.Name(host.RunningSystem)})");
+                Check(SystemMenusScoped(form, host, out var scopeWhy), name + ": " + scopeWhy); // Program.CloseGame.cs
                 var px = form.GameView.CaptureRaw(out int pw, out int ph);
                 PngWriter.Save(Path.Combine(outDir, name + "-raw.png"), px, pw, ph);
                 Check(pw == w && ph == h && Colours(px) >= 2, $"{name}: picture {pw}x{ph} with {Colours(px)} colours");
@@ -61,6 +62,7 @@ static partial class Program
                 else
                 {
                     Check(host.A8 != null && host.HasKeyboard, "hello8 runs on an Atari computer with a keyboard");
+                    Check(SystemMenusScoped(form, host, out var scopeWhy), "hello8: " + scopeWhy); // Program.CloseGame.cs
                     var px = form.GameView.CaptureRaw(out int pw, out int ph);
                     PngWriter.Save(Path.Combine(outDir, "hello8-raw.png"), px, pw, ph);
                     Check(ph == 240 && Colours(px) >= 2, $"hello8: picture {pw}x{ph} with {Colours(px)} colours");

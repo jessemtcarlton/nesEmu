@@ -26,8 +26,10 @@ public sealed partial class EmulatorHost
     {
         if (RomPath == null) return false;
         if (Netplay != null) { Notice?.Invoke("The console can't be changed during netplay"); return false; }
+        _reinserting = true; // a power cycle on new settings, not leaving the game: no "on close" auto state (EmulatorHost.Close.cs)
         try { LoadRom(RomPath, PatchPath); return true; }
         catch (Exception e) { Notice?.Invoke("Reload failed: " + e.Message); return false; }
+        finally { _reinserting = false; }
     }
 
     /// <summary>"RP2A03G + RP2C02G, NTSC" style summary of the running console.</summary>

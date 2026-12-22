@@ -102,7 +102,7 @@ Every core saves all its fields through `StateSnapshot` (`StateIo.cs`, with a la
 load). Power-on is fixed (registers, RAM cleared), so movies and netplay replay exactly. The dump headers (.a78, .lnx) are
 left out of the netplay content hash (netplay protocol 22 names the platforms on the wire by id; 23 added the 5200) and the RetroAchievements hash (`Platforms.SetContentHeaderRule`). RetroAchievements
 console ids: 2600 = 25, 5200 = 50, 7800 = 51, Lynx = 13 (the 5200 hashes the whole file; unverified against rcheevos). The 400/800/XL/XE
-have no RetroAchievements console here (unverified whether rcheevos has added one); netplay protocol 27 added them, a disk set
+have no RetroAchievements console here (unverified whether rcheevos has added one); netplay protocol 28 added them, a disk set
 travelling as its first disk.
 
 ## Tests
