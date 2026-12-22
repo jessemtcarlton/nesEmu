@@ -49,4 +49,19 @@ public static class AtariIcons
             }
         return px;
     }
+
+    /// <summary>A large black console with a silver band and a slot on top.</summary>
+    public static uint[] Console5200()
+    {
+        var px = new uint[256];
+        for (int y = 0; y < 16; y++)
+            for (int x = 0; x < 16; x++)
+            {
+                bool body = y is >= 4 and <= 12 && x is >= 0 and <= 15;
+                bool band = y is 10 or 11;
+                bool slot = y is 5 or 6 && x is >= 4 and <= 11;
+                px[y * 16 + x] = !body ? 0u : slot ? 0xFF505050 : band ? 0xFFB8B8C0 : 0xFF141414;
+            }
+        return px;
+    }
 }

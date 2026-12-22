@@ -6,7 +6,7 @@ namespace NesEmu;
 static partial class Program
 {
     /// <summary>
-    /// The selftest's Atari pass: the 2600, 7800 and Lynx test programs (tools/NesTest/fixtures/atari, written for BeamRacer) through the
+    /// The selftest's Atari pass: the 2600, 5200, 7800 and Lynx test programs (tools/NesTest/fixtures/atari, written for BeamRacer) through the
     /// main window on the built-in Atari platforms: the core runs them, the picture, the TV frame, the input display drawn from
     /// the platform's joystick, a save state, a console switch command (the Lynx has none; its frame is the handheld one).
     /// </summary>
@@ -14,8 +14,8 @@ static partial class Program
     {
         int fail = 0;
         void Check(bool ok, string what) { if (!ok) { fail++; Console.Error.WriteLine("selftest: atari: FAIL " + what); } }
-        // the 2600's and 7800's 320-wide pictures: the window's front is 256 wide (the full width goes through the HD picture, as the Mega Drive's)
-        foreach (var (id, file, w, h) in new[] { ("atari.2600", "bars2600.a26", 256, 228), ("atari.7800", "box7800.a78", 256, 240), ("atari.lynx", "box_lynx.lnx", 160, 102) })
+        // the 2600's, 5200's and 7800's 320-wide pictures: the window's front is 256 wide (the full width goes through the HD picture, as the Mega Drive's)
+        foreach (var (id, file, w, h) in new[] { ("atari.2600", "bars2600.a26", 256, 228), ("atari.5200", "box5200.a52", 256, 240), ("atari.7800", "box7800.a78", 256, 240), ("atari.lynx", "box_lynx.lnx", 160, 102) })
         {
             var platform = Platforms.Find(id);
             var rom = FindUp(Path.Combine("tools", "NesTest", "fixtures", "atari", file));

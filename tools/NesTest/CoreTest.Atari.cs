@@ -41,7 +41,7 @@ static partial class CoreTest
         }
         // the assembled test programs are kept beside their sources for the app's selftest (BeamRacer.exe has no assembler)
         string fx = Path.Combine("tools", "NesTest", "fixtures", "atari");
-        foreach (var (file, image) in new[] { ("bars2600.a26", Bars2600()), ("box7800.a78", Box7800()), ("box_lynx.lnx", BoxLynx()) })
+        foreach (var (file, image) in new[] { ("bars2600.a26", Bars2600()), ("box7800.a78", Box7800()), ("box_lynx.lnx", BoxLynx()), ("box5200.a52", Box5200()) })
         {
             string path = Path.Combine(fx, file);
             if (args.Contains("--write-fixtures")) File.WriteAllBytes(path, image);
@@ -50,6 +50,7 @@ static partial class CoreTest
         Atari2600Core();
         Atari7800Core();
         LynxCore();
+        Atari5200Core();
         Console.WriteLine(_fail == 0 ? "ataritest: all passed" : $"ataritest: {_fail} FAILED");
         return _fail == 0 ? 0 : 1;
     }
@@ -186,6 +187,90 @@ static partial class CoreTest
         "ACTUAL CART DATA STARTS HERE"u8.CopyTo(img.AsSpan(100));
         rom.CopyTo(img, 128);
         return img;
+    }
+
+    internal static byte[] Box5200() => new Asm6502().Assemble(Path.Combine("tools", "NesTest", "fixtures", "atari", "box5200.s"), 0xA000, 0x2000);
+
+    static PluginConsoleCore Make5200(byte[] rom, string name = "box5200.a52")
+    {
+        var entry = AtariEntry(Atari5200Platform.Id);
+        var c = new PluginConsoleCore(entry) { SampleRate = 48000 };
+        c.Load(rom, name, PluginSettings.Defaults(entry), null, 48000);
+        return c;
+    }
+
+    static void Atari5200Core()
+    {
+        const string sys = "5200";
+        byte[] rom = Box5200();
+        var entry = AtariEntry(Atari5200Platform.Id);
+        Check(RomFiles.Detect(rom, "box5200.a52") == entry.System, $"{sys}: .a52 files are the 5200's");
+        string hash = NesCore.Achievements.AchievementSession.GameHash(rom, entry.System);
+        Check(hash.Length == 32, $"{sys}: RetroAchievements hash ({hash})");
+
+        var c = Make5200(rom);
+        var a = (Atari5200)c.Inner!;
+        var audio = new float[16384];
+        for (int k = 0; k < 60; k++) { c.ApplyInput(default); c.RunFrame(); c.ReadSamples(audio); }
+        Check(c.FrameWidth == 320 && c.FrameHeight == 240 && Math.Abs(c.FrameRate - 59.92) < 0.02, $"{sys}: {c.FrameWidth}x{c.FrameHeight}, {c.FrameRate:F3} fps");
+        var fb = c.FrameBuffer.Take(320 * 240).ToArray();
+        uint box = AtariPalettes.Ntsc16[0x46], dliBg = AtariPalettes.Ntsc16[0x84], text = AtariPalettes.Ntsc16[0x1A];
+        int boxPixels = fb.Count(p => p == box), dliPixels = fb.Count(p => p == dliBg), textPixels = fb.Count(p => p == text);
+        Check(boxPixels == 16 * 8 * 2, $"{sys}: GTIA draws player 0 ({boxPixels} pixels)");
+        Check(dliPixels > 320 * 100 && textPixels > 1000, $"{sys}: the DLI's background ({dliPixels} pixels) and the mode 7 title in the firmware's font ({textPixels} pixels)");
+        Check(a.Ram[0x44] == 1, $"{sys}: one display list interrupt a frame ({a.Ram[0x44]})");
+        Check(a.Ram[0x02] >= 59 && a.Ram[0x42] >= 59, $"{sys}: the firmware's VBI counts RTCLOK ({a.Ram[0x02]}) and runs the deferred VBI ({a.Ram[0x42]})");
+        int x0 = a.Ram[0x40];
+        var right = new InputFrame(); right[0] = 8;
+        for (int k = 0; k < 10; k++) { c.ApplyInput(right); c.RunFrame(); }
+        Check(x0 == 100 && a.Ram[0x40] is >= 108 and <= 110, $"{sys}: the analog stick moves the box ({x0} -> {a.Ram[0x40]})");
+        var fire = new InputFrame(); fire[0] = 16;
+        c.ReadSamples(audio);
+        float peak = 0;
+        for (int k = 0; k < 20; k++)
+        {
+            c.ApplyInput(fire); c.RunFrame();
+            int got;
+            while ((got = c.ReadSamples(audio)) > 0) for (int i = 0; i < got; i++) peak = Math.Max(peak, Math.Abs(audio[i]));
+        }
+        Check(peak > 0.03f, $"{sys}: the bottom button sounds POKEY (peak {peak:F2})");
+        var one = new InputFrame(); one[1] = 2; // keypad 1
+        for (int k = 0; k < 3; k++) { c.ApplyInput(one); c.RunFrame(); }
+        Check(a.Ram[0x45] == 0x1E, $"{sys}: the keypad's 1 reaches the game's keyboard interrupt as KBCODE 1Eh ({a.Ram[0x45]:X2})");
+
+        var st = c.SaveState();
+        uint h = c.StateHash();
+        for (int k = 0; k < 30; k++) { c.ApplyInput(GbScript(k)); c.RunFrame(); }
+        c.LoadState(st);
+        Check(c.StateHash() == h, $"{sys}: state file round trip");
+
+        // cartridge layouts
+        var two = new byte[0x4000];
+        for (int i = 0; i < 0x4000; i += 16) { two[i] = 0x4C; int at = 0x6000 + i; two[i + 1] = (byte)at; two[i + 2] = (byte)(at >> 8); }
+        two[0] = 0x11; two[0x2000] = 0x22;
+        var cart = Cart5200.Create(two);
+        Check(cart.Layout == Layout5200.TwoChip && cart.Read(0x4000) == 0x11 && cart.Read(0x6000) == 0x11 && cart.Read(0x8000) == 0x22 && cart.Read(0xA000) == 0x22,
+            "5200 cartridge: a 16 KB image whose code runs at 6000h-9FFFh is two 8 KB chips");
+        var one16 = new byte[0x4000];
+        for (int i = 0; i < 0x4000; i += 16) { one16[i] = 0x4C; int at = 0x8000 + i; one16[i + 1] = (byte)at; one16[i + 2] = (byte)(at >> 8); }
+        cart = Cart5200.Create(one16);
+        Check(cart.Layout == Layout5200.Mirrored, "5200 cartridge: a 16 KB image whose code runs at 8000h-BFFFh is one chip");
+        var bob = new byte[40 * 1024];
+        for (int b = 0; b < 10; b++) bob.AsSpan(b * 0x1000, 0x1000).Fill((byte)b);
+        cart = Cart5200.Create(bob);
+        cart.Read(0x4FF8); cart.Read(0x5FF7);
+        Check(cart.Layout == Layout5200.BountyBob && cart.Read(0x4000) == 4 && cart.Read(0x5000) == 7 && cart.Read(0xB000) == 1,
+            "5200 cartridge: the 40 KB board's banks");
+        var fw = Bios5200.Image;
+        Check(fw.Length == 0x800 && fw[0x7FC] == (Bios5200.ColdStart & 0xFF) && fw[Bios5200.Exit - 0xF800] == 0x68,
+            "5200 firmware: the built-in image's reset vector and exit routine");
+
+        Func<IConsoleCore?> make = () => Make5200(rom);
+        GbDeterminism(make, sys);
+        GbRewind(make, sys);
+        GbRunAhead(make, sys);
+        GbNetplay(make, sys);
+        GbMovies(make, sys);
     }
 
     static PluginConsoleCore Make7800(byte[] rom, string name = "box7800.a78")

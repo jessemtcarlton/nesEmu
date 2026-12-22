@@ -15,8 +15,10 @@ public static class AtariPalettes
     public static readonly uint[] Ntsc16 = Make(pal: false, levels16: true);
     public static readonly uint[] Pal16 = Make(pal: true, levels16: true);
     public static readonly uint[] Secam = MakeSecam();
+    /// <summary>The PAL GTIA: 16 luminances, hue 0 grey and fifteen colours.</summary>
+    public static readonly uint[] GtiaPal = Make(pal: true, levels16: true, gtia: true);
 
-    static uint[] Make(bool pal, bool levels16)
+    static uint[] Make(bool pal, bool levels16, bool gtia = false)
     {
         var p = new uint[256];
         for (int c = 0; c < 256; c++)
@@ -25,7 +27,12 @@ public static class AtariPalettes
             double y = levels16 ? lum / 15.0 : (lum & 0x0E) / 14.0;
             double angle;
             bool grey;
-            if (pal)
+            if (gtia)
+            {
+                grey = hue == 0;
+                angle = -60 + (hue - 1) * 24.0;
+            }
+            else if (pal)
             {
                 grey = hue is 0 or 1 or 14 or 15;
                 angle = -44 + (hue - 2) * 30.0;
