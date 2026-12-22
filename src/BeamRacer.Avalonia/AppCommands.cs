@@ -6,7 +6,8 @@ namespace BeamRacer.CrossPlatform;
 /// <summary>What the window must do for a command (dialogs and the status line); the selftest passes a stand-in.</summary>
 interface IAppUi
 {
-    void OpenGameDialog();
+    /// <summary>The Open game dialog; <paramref name="asSystem"/> opens the file as that system (a raw cartridge dump).</summary>
+    void OpenGameDialog(NesCore.Systems.ConsoleSystem? asSystem = null);
     void ShowLibrary();
     void Exit();
     /// <summary>A short message in the status line.</summary>
@@ -25,11 +26,11 @@ sealed class AppCommands(AppSession session, IAppUi ui)
     /// <summary>Slow motion's speed (percent), as the Windows app's default.</summary>
     const int SlowMotionPercent = 50;
 
-    public void OpenGame(string path)
+    public void OpenGame(string path, NesCore.Systems.ConsoleSystem? asSystem = null)
     {
         try
         {
-            Host.LoadRom(path);
+            Host.LoadRom(path, null, asSystem);
             session.Settings.AddRecent(path);
             session.Settings.Save();
             ui.Status("Loaded " + Path.GetFileName(path));
@@ -117,6 +118,14 @@ sealed class AppCommands(AppSession session, IAppUi ui)
         change(session.Settings);
         apply?.Invoke(Host, session.Settings);
         session.Settings.Save();
+    }
+
+    /// <summary>Changes an Atari computer setting; a running Atari computer power-cycles into it, as in the Windows app.</summary>
+    public void SetAtari8(Action<Settings> change)
+    {
+        Set(change);
+        session.ApplyAtari8Settings();
+        if (Host.A8Active) Host.ApplyConsoleSettings();
     }
 
     /// <summary>Changes a display option (the picture follows at the next frame).</summary>

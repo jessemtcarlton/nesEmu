@@ -19,7 +19,8 @@ static class AppMenus
         bool Loaded() => host.IsLoaded;
 
         var file = new MenuNode { Text = "_File" };
-        file.Items.Add(new MenuNode { Text = "_Open game...", Click = c.Ui.OpenGameDialog });
+        file.Items.Add(new MenuNode { Text = "_Open game...", Click = () => c.Ui.OpenGameDialog() });
+        file.Items.Add(new MenuNode { Text = "Open an Atari computer _cartridge (.rom / .bin)...", Click = () => c.Ui.OpenGameDialog(ConsoleSystem.Atari8Bit) });
         file.Items.Add(new MenuNode { Text = "_Library...", Click = c.Ui.ShowLibrary });
         file.Items.Add(new MenuNode { Text = "_Close game", Click = c.CloseGame, Enabled = Loaded, Shortcut = () => Key(Hotkey.CloseGame) });
         file.Items.Add(MenuNode.Separator());
@@ -73,6 +74,7 @@ static class AppMenus
         emu.Items.Add(Toggle(c, "C64: swap joysticks", [ConsoleSystem.Commodore64], x => x.C64SwapJoysticks, (x, v) => x.C64SwapJoysticks = v, (h, x) => h.C64SwapJoysticksSetting = x.C64SwapJoysticks));
         emu.Items.Add(Toggle(c, "MSX: FM-PAC sound", SystemScope.Msx, x => x.MsxFm, (x, v) => x.MsxFm = v, (h, x) => h.MsxFmSetting = x.MsxFm));
         emu.Items.Add(Toggle(c, "MSX: mouse", SystemScope.Msx, x => x.MsxMouse, (x, v) => x.MsxMouse = v, (h, x) => h.MsxMouseSetting = x.MsxMouse));
+        emu.Items.Add(Atari8Menu(c));
 
         var view = new MenuNode { Text = "_View" };
         var filter = new MenuNode { Text = "_Filter" };
@@ -106,6 +108,29 @@ static class AppMenus
         var help = new MenuNode { Text = "_Help" };
         help.Items.Add(new MenuNode { Text = "_About BeamRacer", Click = () => c.Ui.Status($"BeamRacer cross-platform preview {typeof(AppMenus).Assembly.GetName().Version} on {Environment.OSVersion.Platform}, {s.Host.AudioInfo}") });
         return [file, emu, view, help];
+    }
+
+    /// <summary>Emulation &gt; Atari computers: model, video standard and OS, as the Windows app's MainForm.Atari8.cs (choosing the
+    /// original ROM files is not in this app yet: a path set in the Windows app applies).</summary>
+    static MenuNode Atari8Menu(AppCommands c)
+    {
+        var s = c.Session.Settings;
+        var menu = new MenuNode { Text = "A_tari computers (400 / 800 / XL / XE)", Systems = SystemScope.Atari8 };
+        MenuNode Sub(string text, (string Key, string Text)[] choices, Func<string> get, Action<Settings, string> set)
+        {
+            var sub = new MenuNode { Text = text, Systems = SystemScope.Atari8 };
+            foreach (var (key, label) in choices)
+            {
+                string k = key;
+                sub.Items.Add(new MenuNode { Text = label, Systems = SystemScope.Atari8, Checked = () => get() == k, Click = () => c.SetAtari8(x => set(x, k)) });
+            }
+            return sub;
+        }
+        menu.Items.Add(Sub("_Model", [("800", "_400 / 800"), ("xl", "_800XL"), ("xe", "_130XE")], () => s.A8Model, (x, v) => x.A8Model = v));
+        menu.Items.Add(Sub("_Video standard", [("auto", "_Auto (by the file name)"), ("ntsc", "_NTSC (60 Hz)"), ("pal", "_PAL (50 Hz)")], () => s.A8Video, (x, v) => x.A8Video = v));
+        menu.Items.Add(Sub("_Operating system", [("auto", "_Automatic (your originals if set, else the library's, else built-in)"), ("builtin", "_Built-in (BeamRacer's own)"),
+            ("library", "From the _library (the ROMs the library scan found)")], () => s.A8Firmware, (x, v) => x.A8Firmware = v));
+        return menu;
     }
 
     static MenuNode Toggle(AppCommands c, string text, ConsoleSystem[] systems, Func<Settings, bool> get, Action<Settings, bool> set, Action<EmulatorHost, Settings> apply) =>

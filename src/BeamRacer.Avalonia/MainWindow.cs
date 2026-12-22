@@ -145,17 +145,20 @@ sealed class MainWindow : Window, IAppUi
 
     // ------------------------------------------------------------------ IAppUi
 
-    public async void OpenGameDialog()
+    public async void OpenGameDialog(ConsoleSystem? asSystem = null)
     {
         try
         {
+            var types = asSystem == ConsoleSystem.Atari8Bit
+                ? [new FilePickerFileType("Atari computer cartridge (*.rom, *.bin, *.zip)") { Patterns = ["*.rom", "*.bin", "*.zip"] }, FilePickerFileTypes.All]
+                : GameFileTypes.All().Select(t => new FilePickerFileType(t.Name) { Patterns = t.Patterns }).ToList();
             var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
             {
-                Title = "Open game",
+                Title = asSystem == ConsoleSystem.Atari8Bit ? "Open an Atari computer cartridge" : "Open game",
                 AllowMultiple = false,
-                FileTypeFilter = [FilePickerFileTypes.All], // the app finds the system from the file itself
+                FileTypeFilter = types,
             }).ConfigureAwait(true);
-            if (files.Count > 0 && files[0].TryGetLocalPath() is { } path) _commands.OpenGame(path);
+            if (files.Count > 0 && files[0].TryGetLocalPath() is { } path) _commands.OpenGame(path, asSystem);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
         {

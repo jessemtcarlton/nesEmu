@@ -15,7 +15,8 @@ same in both. The windows, the presentation and the devices differ.
 | Sound and controllers (SDL 3) | SDL's dummy sound driver in the selftest; real devices unverified | unverified | unverified |
 
 The selftest on Windows (`--selftest` with `--also`) covers the NES (nestest, Super Mario Bros.), Game Boy, Mega Drive,
-PC Engine, Super NES, Game Boy Advance and the Atari 2600 (the built-in plugin). The other cores load through the same host
+Sega CD (a `.chd` disc on the built-in BIOS), PC Engine, Super NES, Game Boy Advance, the Atari 800XL (`hello8.xex`, the
+NesTest fixture) and the Atari 2600 (the built-in plugin). The other cores load through the same host
 code as in the Windows app, but this app has not run them yet (unverified).
 
 ## How it is put together
@@ -90,7 +91,8 @@ unverified until someone runs it), **shared** (works through the shared host wit
 
 | Feature | Status |
 |---|---|
-| Open a game from a file dialog | built |
+| Open a game from a file dialog (file types from the registered platforms: every system, plugins, .chd and the other CD images, .zip) | built (the selftest checks the type list) |
+| Open a raw Atari computer cartridge (.rom / .bin) | built (File > Open an Atari computer cartridge...) |
 | Open a game from the command line (`BeamRacer.Avalonia game.nes`) | built |
 | Library: scan, cache, filter, play | built (the scan and cache code is the shared library code, tested by `libtest`) |
 | Library: box art, favourites, systems sidebar, firmware box, patches | no |
@@ -98,6 +100,7 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | Every built-in core | shared; selftest-checked: NES, Game Boy, Mega Drive, PC Engine, Super NES, Game Boy Advance |
 | Plugin platforms (built-in Atari plugin, plugin DLLs) | shared; the selftest checks that the Atari platforms are registered and runs the Atari 2600. Plugin DLLs load with no trust prompt (the Plugins dialog is missing): only plugins already allowed in the settings run. |
 | Firmware (BIOS) and model / region choices from the settings | shared (`HostStartup.ApplyFirmwareChoices`, `AppSession.ApplySettings`); no dialogs to pick files |
+| Atari 400/800/XL/XE: model, video standard, operating system | built (Emulation > Atari computers, shown only while one runs); choosing the original ROM files is not in this app yet (a path set in the Windows app applies) |
 | Close game (auto state, teardown order) | done (selftest) |
 | Exit auto state ("on close") | built |
 | Multi-disc, FDS sides, Sega CD / FM Towns media menus | FDS "next side" hotkey only; no media menus |
@@ -222,9 +225,11 @@ elsewhere (`~/.config/BeamRacer` on Linux; unverified on macOS). `portable.txt` 
 It opens no window and needs no display, so it can run on a build machine. It uses a throwaway settings folder and SDL's
 silent "dummy" sound driver. For each game it:
 
-1. opens the game and runs 300 frames at full speed;
+1. opens the game and runs 300 frames at full speed (and on, up to 1800 frames, while the picture is still black: a disc
+   booting);
 2. checks that the sound reaches the device (and, once over all the games, that some game is not silent);
-3. checks that the menus show exactly that system's items;
+3. checks that the menus show exactly that system's items (and, once, that the Open game file types include every system,
+   `.chd` and the Atari computers' files);
 4. draws the picture through every CPU filter and checks it is not blank, saving a PNG to the out folder;
 5. saves a state, runs 60 frames, loads the state, runs the same 60 frames and checks that the pictures match;
 6. closes the game and checks the menus show every item again.

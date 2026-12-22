@@ -1,3 +1,4 @@
+using AtariCore;
 using CommodoreCore;
 using FmTownsCore;
 using MsxCore;
@@ -93,6 +94,19 @@ sealed class AppSession : IDisposable
         h.MsxPalSetting = s.MsxVideo switch { "50" => true, "60" => false, _ => null };
         h.MsxFirmwareSetting = s.MsxFirmware switch { "builtin" => MsxFirmwareChoice.BuiltIn, "original" or "library" => MsxFirmwareChoice.Original, _ => MsxFirmwareChoice.Auto };
         h.TownsFirmwareSetting = s.TownsFirmware is "original" or "library" ? TownsFirmwareChoice.Original : TownsFirmwareChoice.Auto;
+        ApplyAtari8Settings();
+    }
+
+    /// <summary>The Atari 400/800/XL/XE choices (model, video standard, OS), mapped as the Windows window's MainForm.Atari8.cs.</summary>
+    public void ApplyAtari8Settings()
+    {
+        var s = Settings;
+        var h = Host;
+        h.A8ModelSetting = s.A8Model switch { "800" => Atari8Model.Atari800, "xe" => Atari8Model.Xe, _ => Atari8Model.Xl };
+        h.A8PalSetting = s.A8Video switch { "pal" => true, "ntsc" => false, _ => null };
+        h.A8PreferOriginal = s.A8Firmware != "builtin";
+        string fw = s.A8Firmware;
+        h.A8Roms = () => fw == "library" ? Atari8RomFiles.LibraryRoms() : Atari8RomFiles.Read(s.A8Roms) ?? Atari8RomFiles.LibraryRoms();
     }
 
     /// <summary>The display options in effect for the running game (the settings', fitted to its system).</summary>

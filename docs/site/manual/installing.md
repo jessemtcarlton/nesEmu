@@ -79,12 +79,13 @@ Remove Windows notification registration** first: it deletes the one registry ke
 
 `src/BeamRacer.Avalonia` is a desktop app for Windows, Linux and macOS, built with Avalonia UI and SDL 3. It is a preview:
 it opens games (File > Open game..., File > Library..., or a game on the command line), runs the games through the same
-emulation host, cores and settings as the Windows app (its selftest has run the NES, Game Boy, Mega Drive, PC Engine, Super
-NES, Game Boy Advance and Atari 2600; the other systems are unverified in this app), and has the File, Emulation, View and
-Help menus: save states and slots, the auto state, Close game, pause, frame advance, reset, fast forward, slow motion,
-speed, rewind, the picture filters and scaling. Keys and controller buttons follow the bindings in the settings; SDL
-gamepads are read, with rumble (unverified: no controller tested yet). It has no dialogs for controllers, display, sound or
-firmware yet, no netplay, movies, achievements, Lua, debugger or video recording.
+emulation host, cores and settings as the Windows app (its selftest has run the NES, Game Boy, Mega Drive, Sega CD, PC
+Engine, Super NES, Game Boy Advance, Atari 800XL and Atari 2600; the other systems are unverified in this app), and has the
+File, Emulation, View and Help menus: save states and slots, the auto state, Close game, pause, frame advance, reset, fast
+forward, slow motion, speed, rewind, the picture filters and scaling, and the Atari computers' model, video and OS choices.
+Keys and controller buttons follow the bindings in the settings; SDL gamepads are read, with rumble (unverified: no
+controller tested yet). It has no dialogs for controllers, display, sound or firmware yet, no netplay, movies, achievements,
+Lua, debugger or video recording.
 
 Build it with the .NET 11 SDK from the repository root (`-r linux-x64`, `-r osx-arm64` or `-r win-x64`):
 

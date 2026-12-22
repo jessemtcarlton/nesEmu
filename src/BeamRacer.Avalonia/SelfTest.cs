@@ -40,6 +40,11 @@ static class SelfTest
         Console.WriteLine($"selftest: platforms {Platforms.BuiltIn.Count} built in, {Platforms.Plugins.Count} plugin ({string.Join(", ", Platforms.Plugins.Select(p => p.Id))})");
         Check(Platforms.Plugins.Any(p => p.Id.StartsWith("atari", StringComparison.Ordinal)), "the built-in Atari platforms are registered");
 
+        var types = GameFileTypes.All();
+        var games = types[0].Patterns;
+        Check(new[] { "*.nes", "*.chd", "*.cue", "*.atr", "*.xex", "*.car", "*.zip" }.All(games.Contains) && types[^1].Patterns.SequenceEqual(["*.*"]),
+            $"Open game file types: {types.Count} entries, {games.Length} extensions under Games (with .chd and the Atari computers)");
+
         var ui = new TestUi();
         var commands = new AppCommands(session, ui);
         var menus = AppMenus.Build(commands);
@@ -76,9 +81,16 @@ static class SelfTest
         }
         MenuScope(menus, system);
 
-        // every CPU filter at a 4x view, picture not blank
+        // a disc or a computer may still be booting with a black screen: run on (up to 1800 frames) until the picture lights
         var composer = new PictureComposer();
         var display = session.Settings.Display;
+        display.Filter = FilterMode.Nearest;
+        var lightSw = Stopwatch.StartNew();
+        while (!(composer.Compose(host, session.View, 512, 480) && Lit(composer)) && Interlocked.Read(ref host.FramesRun) < 1800 && lightSw.Elapsed.TotalSeconds < 60)
+            Thread.Sleep(50);
+        if (Interlocked.Read(ref host.FramesRun) > frames + 30) Console.WriteLine($"selftest: {tag}: picture lit after {Interlocked.Read(ref host.FramesRun)} frames");
+
+        // every CPU filter at a 4x view, picture not blank
         foreach (var f in Enum.GetValues<FilterMode>())
         {
             if (f == FilterMode.Ntsc && system != ConsoleSystem.Nes) continue;
@@ -162,7 +174,7 @@ static class SelfTest
     sealed class TestUi : IAppUi
     {
         public string Last { get; private set; } = "";
-        public void OpenGameDialog() { }
+        public void OpenGameDialog(ConsoleSystem? asSystem = null) { }
         public void ShowLibrary() { }
         public void Exit() { }
         public void Status(string text) { Last = text; Console.WriteLine("selftest: status: " + text); }
