@@ -452,13 +452,16 @@ to the same time (`MegaCd.CatchUp`: sub clocks = master x 12.5 MHz / master cloc
 instructions. A halted or stopped sub CPU skips ahead to its next event. A register access from either side sees the other
 caught up to the slice, not to the instruction.
 
-**Drive and decoder.** The drive ticks 75 times a second. Reading the table of contents or closing the tray takes 75 ticks;
-a seek takes 4 + 30 x sqrt(distance / 270,000) ticks, plus 75 to spin up from a stop (an assumption: no figure in the
-manuals). While playing, each tick reads the next sector: a data sector goes to the decoder (2352 bytes at its write address,
-the header pointer at its header, the decoder interrupt, level 5), an audio sector's 588 samples to the CD-DA output.
-Transfers from the decoder's buffer go to the main or sub CPU's host data register, PCM RAM, program RAM or Word RAM. The
-drive's command and status nibbles (FF8038h-FF8049h) and the level 4 interrupt are modelled for an original BIOS; their
-command codes are assumptions.
+**Drive and decoder.** The drive ticks 75 times a second. Reading the table of contents or closing the tray takes 75 ticks
+(13 after a stop or a periphery reset, when the disc is already spinning); a seek takes 11 + 30 x sqrt(distance / 270,000)
+ticks, plus 75 to spin up from a stop (fitted to the black-box reference core: about 9 frames for a short seek; not
+measured on hardware). While playing, each tick reads the next sector: a data sector goes to the decoder (from its header
+on at the write address WA, the header pointer PT = WA, WA on by 2352, both counting over 16 bits; the decoder interrupt,
+level 5), an audio sector's 588 samples to the CD-DA output. Transfers from the decoder's buffer go to the main or sub CPU's
+host data register, PCM RAM, program RAM or Word RAM. The drive's command and status nibbles (FF8038h-FF8049h), RES0, HOCK
+and the level 4 interrupt follow what Sega's BIOS sends and waits for (docs/cleanroom/SEGACD.md, "The CDD under Sega's
+BIOS"): stop reported once after a reset or a stop, then status 9 while the table of contents is read again, report F
+while not ready, seeks into the lead-in, pause after a stop. A real drive may do more (unverified on hardware).
 
 **Graphics ASIC.** Writing the image buffer's V size starts an operation: the stamps of the stamp map are drawn through the
 trace vector table into the image buffer in Word RAM (16x16 or 32x32 stamps, 1x1 or 16x16-screen maps, repeat, the four
@@ -471,7 +474,9 @@ FM's (an assumption). A sub-CPU write to a PCM register first brings the sound u
 
 **Word RAM, interrupts, registers.** 2M mode (one CPU owns all 256 KB; DMNA / RET hand-over) and 1M mode (two banks, the dot
 image view at 080000h-0BFFFFh with the underwrite / overwrite priority modes, the cell image view at 220000h on the main side)
-are modelled; the 1M banks are the even and odd words of the 2M block (assumed). The sub CPU's interrupts 1-6 (ASIC, main
+are modelled; the 1M banks are the even and odd words of the 2M block (assumed). In 1M mode RET shows DMNA 1 for 100 sub
+clocks, and the main CPU's write of DMNA 0 reads 1 until the sub CPU writes RET (fitted to The Terminator and Time Gal;
+assumed). The sub CPU's interrupts 1-6 (ASIC, main
 CPU's level 2 request, timer, drive, decoder, subcode) have their mask bits in FF8032h and are autovectored. Communication
 flags, the eight command and eight status words, program RAM banking and write protection, the stopwatch, the font
 generator and the fader are there.
@@ -479,12 +484,15 @@ generator and the fader are there.
 **The built-in BIOS** (`MegaCd.Hle.cs`). The main CPU's boot ROM is a few instructions around one line-A opcode that the core
 answers natively: it draws BeamRacer's boot screen, waits for the drive, loads the disc's IP (to 68000 RAM at FF0000h) and SP
 (to program RAM at 6000h), installs the main CPU's jump table at FFFD00h (the V interrupt entry at FFFD06h) and starts the IP
-after the security block, which is never run or included. The sub CPU's BIOS image has the documented jump table
+after the security block, which is never run or included, with the Z80 started on a loop of its own (Sega's BIOS leaves
+the Z80 running; games wait for its bus). The sub CPU's BIOS image has the documented jump table
 (5F0Ah-5FFFh: _CDBIOS, _BURAM, _CDBOOT, the user calls, the level 2-6 and trap entries) whose entries are line-A stubs; the
 calls are implemented natively: the drive and CD-DA functions (MSC*, DRV*, ROM*), the decoder (CDCSTART, CDCREAD, CDCTRN,
 CDCACK, CDCSTAT, with a five-frame queue), subcode (SCD*), fader, LEDs, the 32-byte status table, and the backup RAM
 functions (BRMINIT ... BRMVERIFY, in BeamRacer's own layout). The original BIOS (one 128 KB file per region, `McdBios`,
-`McdBiosFile`) is optional and runs as a black box, its identity in states (`Md.BiosId`).
+`McdBiosFile`) is optional and runs as a black box, its identity in states (`Md.BiosId`). Under it a blank backup RAM
+is given the empty layout Sega's BIOS formats (its own FORMAT writes the same), so games find it initialized; the two
+layouts differ, so files saved under one BIOS are not seen under the other.
 
 **Save, states, front end.** The battery save is the 8 KB backup RAM followed by the RAM cartridge's. A state holds both CPUs,
 every memory and the drive position (about 1 MB raw, a few KB compressed; the desktop and Android rewind keep every second frame in twice the
@@ -493,10 +501,12 @@ through the input frame. RAM search has "prgram", "wordram" and "bram"; the Retr
 and the first 128 KB of Word RAM (rcheevos' regions; the byte order of the last two is assumed).
 
 **Not emulated.** Mode 1 (a cartridge using the CD hardware), the CD 32X combination, CD+G subcode, the CD player and backup
-RAM manager screens of the original BIOS, zipped images and parent CHDs. **Commercial discs**: of the 14 discs in the
-user's collection (`docs/site/data/compat/segacd.json`, 60 s each with the built-in BIOS) Fatal Fury Special reaches its
-fights and the others stop before their game; with Sega's own BIOS every disc stops on the logo (the drive protocol is an
-assumption). `NesTest scdprobe` shows where a disc stops (both CPUs, the drive, the registers each side touches).
+RAM manager screens of the original BIOS, zipped images and parent CHDs. **Commercial discs** (the 14 in the user's
+collection, 60 s each): with Sega's BIOS 9 reach a title, intro or menu (`docs/site/data/compat/segacd-bios.json`); with
+the built-in BIOS Fatal Fury Special, Sonic CD and Sonic CD++ reach their game and the rest stop before it
+(`docs/site/data/compat/segacd.json`); see the known issues. `NesTest scdprobe` shows where a disc stops (both CPUs, the
+drive, the registers each side touches, `--calls` for the BIOS calls, `--watch` for program RAM); `NesTest scdref --cdd`
+puts the drive's command and status nibbles next to the reference core's.
 
 ## Improvements on the original hardware
 

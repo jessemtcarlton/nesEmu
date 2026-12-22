@@ -258,6 +258,19 @@ static class SegaCdTest
                 Check(tail.All(b => b == 0) && cd.BackupRam[5] == 0x42, "backup RAM holding data is left as it is");
             md.CloseDiscs();
         }
+        // the built-in BIOS formats only a blank RAM: one in Sega's layout (with its saves) survives a power-on
+        {
+            using var disc = CdImage.Open(Path.Combine(dir, "BRTEST.iso"));
+            var md = new Md { DiscardOutput = true, McdBiosOverride = McdBios.BuiltIn };
+            md.LoadDisc(disc, "BRTEST.iso");
+            var cd = md.Mcd!;
+            "RAM_CARTRIDGE___"u8.CopyTo(cd.BackupRam.AsSpan(0x1FF0));
+            cd.BackupRam[5] = 0x42;
+            md.PowerOn();
+            md.RunFrame();
+            Check(cd.BackupRam[5] == 0x42 && cd.BackupRam[0x1FF0] == (byte)'R', "the built-in BIOS leaves a backup RAM in Sega's layout as it is");
+            md.CloseDiscs();
+        }
         return failed;
     }
     /// <summary>The .iso of the same data track boots the same way.</summary>

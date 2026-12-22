@@ -1022,12 +1022,12 @@ Swept 2026-12-20 with NesTest compat, 60 s per game, scripted input. Source: ear
 
 ## Sega CD / Mega-CD (14 CHD discs, built-in BIOS)
 
-Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input, built-in BIOS. Source: NesTest compat --csv.
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 1 | 7.1% |
-| flagged | 13 | 92.9% |
+| ok | 3 | 21.4% |
+| flagged | 11 | 78.6% |
 | fails | 0 | 0.0% |
 | unsupported | 0 | 0.0% |
 | total | 14 | |
@@ -1036,38 +1036,77 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| Adventures of Batman & Robin, The | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 001030 1.85 ms/frame (worst 16.3) |
-| Dragon's Lair | flagged | blank-end | one colour since frame 126 bios built-in sub PC 009354 1.75 ms/frame (worst 17.6) |
-| Final Fight CD (Enhanced Colors) | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 005F46 1.45 ms/frame (worst 18.5) |
-| Lunar - Eternal Blue | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 01D660 1.88 ms/frame (worst 17.8) |
-| Lunar - Eternal Blue (Unworked) | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 01D660 1.94 ms/frame (worst 14.8) |
-| Lunar - The Silver Star | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 00608A 2.00 ms/frame (worst 19.7) |
-| Pitfall - The Mayan Adventure | flagged | blank-end | one colour since frame 202 display off at end bios built-in sub PC BCE3CDF2 1.41 ms/frame (worst 9.1) |
-| Prize Fighter (Disc 2) | flagged | blank-end | one colour since frame 116 bios built-in sub PC 007A7A 1.75 ms/frame (worst 20.0); known issue: Sega CD: most commercial discs stop before their game |
-| Shining Force CD | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 006406 1.62 ms/frame (worst 18.8) |
-| Sonic the Hedgehog CD | flagged | blank-end | one colour since frame 138 display off at end bios built-in sub PC 00C02A 1.17 ms/frame (worst 12.7); known issue: Sega CD: most commercial discs stop before their game |
-| Sonic the Hedgehog CD++ | flagged | blank-end | one colour since frame 138 display off at end bios built-in sub PC 00C02A 1.34 ms/frame (worst 19.0) |
-| Terminator, The | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 006D2E 1.79 ms/frame (worst 13.7) |
-| Time Gal | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 006082 2.11 ms/frame (worst 27.0) |
+| Adventures of Batman & Robin, The | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 001030 1.66 ms/frame (worst 10.3) |
+| Dragon's Lair | flagged | blank-end | one colour since frame 137 bios built-in sub PC 00934E 1.60 ms/frame (worst 2.6); known issue: Sega CD with Sega's BIOS: 5 of 14 discs end blank |
+| Final Fight CD (Enhanced Colors) | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 005F46 1.41 ms/frame (worst 11.3) |
+| Lunar - Eternal Blue | flagged | blank-end | one colour since frame 341 display off at end bios built-in sub PC 01D6AC 1.12 ms/frame (worst 5.0); known issue: Sega CD: most commercial discs stop before their game with the built-in BIOS |
+| Lunar - Eternal Blue (Unworked) | flagged | blank-end | one colour since frame 341 display off at end bios built-in sub PC 01D6AC 1.26 ms/frame (worst 7.6) |
+| Lunar - The Silver Star | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 00608A 1.76 ms/frame (worst 8.6) |
+| Pitfall - The Mayan Adventure | flagged | blank-end | one colour since frame 214 display off at end bios built-in sub PC FC9E2701 0.94 ms/frame (worst 2.5) |
+| Prize Fighter (Disc 2) | flagged | blank-end | one colour since frame 122 bios built-in sub PC 007A5E 1.42 ms/frame (worst 2.0) |
+| Shining Force CD | flagged | blank-end | one colour since frame 184 bios built-in sub PC 00613C 1.42 ms/frame (worst 5.8); known issue: Sega CD with Sega's BIOS: 5 of 14 discs end blank |
+| Terminator, The | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 005F46 1.53 ms/frame (worst 3.7) |
+| Time Gal | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 009198 1.52 ms/frame (worst 2.2); known issue: Sega CD: most commercial discs stop before their game with the built-in BIOS |
 
 ### All titles (14)
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| Adventures of Batman & Robin, The | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 001030 1.85 ms/frame (worst 16.3) |
-| Dragon's Lair | flagged | blank-end | one colour since frame 126 bios built-in sub PC 009354 1.75 ms/frame (worst 17.6) |
-| Fatal Fury Special | ok | ok | bios built-in sub PC 005F7C 2.02 ms/frame (worst 21.2) |
-| Final Fight CD (Enhanced Colors) | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 005F46 1.45 ms/frame (worst 18.5) |
-| Lunar - Eternal Blue | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 01D660 1.88 ms/frame (worst 17.8) |
-| Lunar - Eternal Blue (Unworked) | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 01D660 1.94 ms/frame (worst 14.8) |
-| Lunar - The Silver Star | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 00608A 2.00 ms/frame (worst 19.7) |
-| Pitfall - The Mayan Adventure | flagged | blank-end | one colour since frame 202 display off at end bios built-in sub PC BCE3CDF2 1.41 ms/frame (worst 9.1) |
-| Prize Fighter (Disc 2) | flagged | blank-end | one colour since frame 116 bios built-in sub PC 007A7A 1.75 ms/frame (worst 20.0); known issue: Sega CD: most commercial discs stop before their game |
-| Shining Force CD | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 006406 1.62 ms/frame (worst 18.8) |
-| Sonic the Hedgehog CD | flagged | blank-end | one colour since frame 138 display off at end bios built-in sub PC 00C02A 1.17 ms/frame (worst 12.7); known issue: Sega CD: most commercial discs stop before their game |
-| Sonic the Hedgehog CD++ | flagged | blank-end | one colour since frame 138 display off at end bios built-in sub PC 00C02A 1.34 ms/frame (worst 19.0) |
-| Terminator, The | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 006D2E 1.79 ms/frame (worst 13.7) |
-| Time Gal | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 006082 2.11 ms/frame (worst 27.0) |
+| Adventures of Batman & Robin, The | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 001030 1.66 ms/frame (worst 10.3) |
+| Dragon's Lair | flagged | blank-end | one colour since frame 137 bios built-in sub PC 00934E 1.60 ms/frame (worst 2.6); known issue: Sega CD with Sega's BIOS: 5 of 14 discs end blank |
+| Fatal Fury Special | ok | ok | bios built-in sub PC 005F7C 1.69 ms/frame (worst 41.7) |
+| Final Fight CD (Enhanced Colors) | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 005F46 1.41 ms/frame (worst 11.3) |
+| Lunar - Eternal Blue | flagged | blank-end | one colour since frame 341 display off at end bios built-in sub PC 01D6AC 1.12 ms/frame (worst 5.0); known issue: Sega CD: most commercial discs stop before their game with the built-in BIOS |
+| Lunar - Eternal Blue (Unworked) | flagged | blank-end | one colour since frame 341 display off at end bios built-in sub PC 01D6AC 1.26 ms/frame (worst 7.6) |
+| Lunar - The Silver Star | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 00608A 1.76 ms/frame (worst 8.6) |
+| Pitfall - The Mayan Adventure | flagged | blank-end | one colour since frame 214 display off at end bios built-in sub PC FC9E2701 0.94 ms/frame (worst 2.5) |
+| Prize Fighter (Disc 2) | flagged | blank-end | one colour since frame 122 bios built-in sub PC 007A5E 1.42 ms/frame (worst 2.0) |
+| Shining Force CD | flagged | blank-end | one colour since frame 184 bios built-in sub PC 00613C 1.42 ms/frame (worst 5.8); known issue: Sega CD with Sega's BIOS: 5 of 14 discs end blank |
+| Sonic the Hedgehog CD | ok | ok | bios built-in sub PC 001030 1.80 ms/frame (worst 3.0); known issue: Sega CD with Sega's BIOS: 5 of 14 discs end blank |
+| Sonic the Hedgehog CD++ | ok | ok | bios built-in sub PC 005F34 1.74 ms/frame (worst 13.4) |
+| Terminator, The | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 005F46 1.53 ms/frame (worst 3.7) |
+| Time Gal | flagged | frozen | picture unchanged since frame 90 bios built-in sub PC 009198 1.52 ms/frame (worst 2.2); known issue: Sega CD: most commercial discs stop before their game with the built-in BIOS |
+
+## Sega CD / Mega-CD (14 CHD discs, Sega's US BIOS 1.10)
+
+Swept 2026-12-22 with NesTest compat --mcdbios, 60 s per game, scripted input, the user's own BIOS files (bios_CD_U/E/J.bin). Source: NesTest compat --csv.
+
+| Status | Titles | Share |
+|---|---|---|
+| ok | 9 | 64.3% |
+| flagged | 5 | 35.7% |
+| fails | 0 | 0.0% |
+| unsupported | 0 | 0.0% |
+| total | 14 | |
+
+### Not ok
+
+| Title | Status | Check | Notes |
+|---|---|---|---|
+| Adventures of Batman & Robin, The | flagged | blank-end | one colour since frame 1106 bios C6D10268 sub PC 000604 1.82 ms/frame (worst 10.2) |
+| Dragon's Lair | flagged | blank-end | one colour since frame 1126 bios C6D10268 sub PC 009332 1.68 ms/frame (worst 23.0); known issue: Sega CD with Sega's BIOS: 5 of 14 discs end blank |
+| Shining Force CD | flagged | blank-end | one colour since frame 1144 bios C6D10268 sub PC 00060E 1.64 ms/frame (worst 4.7); known issue: Sega CD with Sega's BIOS: 5 of 14 discs end blank |
+| Sonic the Hedgehog CD | flagged | blank-end | one colour since frame 2123 display off at end bios C6D10268 sub PC 007704 1.51 ms/frame (worst 16.9); known issue: Sega CD with Sega's BIOS: 5 of 14 discs end blank |
+| Sonic the Hedgehog CD++ | flagged | blank-end | one colour since frame 2123 display off at end bios C6D10268 sub PC 007704 1.40 ms/frame (worst 12.3) |
+
+### All titles (14)
+
+| Title | Status | Check | Notes |
+|---|---|---|---|
+| Adventures of Batman & Robin, The | flagged | blank-end | one colour since frame 1106 bios C6D10268 sub PC 000604 1.82 ms/frame (worst 10.2) |
+| Dragon's Lair | flagged | blank-end | one colour since frame 1126 bios C6D10268 sub PC 009332 1.68 ms/frame (worst 23.0); known issue: Sega CD with Sega's BIOS: 5 of 14 discs end blank |
+| Fatal Fury Special | ok | ok | bios C6D10268 sub PC 00891A 1.73 ms/frame (worst 13.6) |
+| Final Fight CD (Enhanced Colors) | ok | ok | bios 550F30BB sub PC 008E28 1.80 ms/frame (worst 20.1) |
+| Lunar - Eternal Blue | ok | ok | display off at end bios C6D10268 sub PC 01D6AC 1.65 ms/frame (worst 12.6); known issue: Sega CD: most commercial discs stop before their game with the built-in BIOS |
+| Lunar - Eternal Blue (Unworked) | ok | ok | display off at end bios C6D10268 sub PC 00EFE8 1.82 ms/frame (worst 17.9) |
+| Lunar - The Silver Star | ok | ok | bios C6D10268 sub PC 01019C 1.58 ms/frame (worst 22.0) |
+| Pitfall - The Mayan Adventure | ok | ok | bios C6D10268 sub PC 00602C 1.76 ms/frame (worst 30.5) |
+| Prize Fighter (Disc 2) | ok | ok | bios C6D10268 sub PC 007A82 1.60 ms/frame (worst 23.4) |
+| Shining Force CD | flagged | blank-end | one colour since frame 1144 bios C6D10268 sub PC 00060E 1.64 ms/frame (worst 4.7); known issue: Sega CD with Sega's BIOS: 5 of 14 discs end blank |
+| Sonic the Hedgehog CD | flagged | blank-end | one colour since frame 2123 display off at end bios C6D10268 sub PC 007704 1.51 ms/frame (worst 16.9); known issue: Sega CD with Sega's BIOS: 5 of 14 discs end blank |
+| Sonic the Hedgehog CD++ | flagged | blank-end | one colour since frame 2123 display off at end bios C6D10268 sub PC 007704 1.40 ms/frame (worst 12.3) |
+| Terminator, The | ok | ok | bios C6D10268 sub PC 00633E 1.66 ms/frame (worst 20.3) |
+| Time Gal | ok | ok | bios C6D10268 sub PC 00060E 1.63 ms/frame (worst 4.3); known issue: Sega CD: most commercial discs stop before their game with the built-in BIOS |
 
 ## Compared with reference libretro cores
 
