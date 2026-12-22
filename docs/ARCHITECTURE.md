@@ -8,7 +8,9 @@ writing code are in [STYLE.md](STYLE.md).
 | Project | What it is | Size |
 |---|---|---|
 | `src/NesCore` | The consoles and everything that isn't about a platform: the system-neutral core interface (`Systems/`), the NES: chips, mappers, cartridges and file formats, save states, movies, netplay, rewind/run-ahead, debugger, cheats, HD packs, NSF player, Lua, RetroAchievements, library index, save sync, pacing maths. No UI and no OS calls (except file I/O). | ~33k lines |
-| `src/NesEmu` | Windows front end (builds `BeamRacer.exe`; the product is BeamRacer, the C# projects keep their NesEmu / NesCore / NesAndroid names): WinForms, Direct3D 11 presentation, WASAPI/waveOut audio, Raw Input/XInput, every dialog and viewer. | ~21k lines |
+| `src/BeamRacer.Host` | The platform-free half of the desktop front end, shared by the Windows app and the cross-platform app: `EmulatorHost` (the emulation thread, pacing, every feature file), the input hub (`Input`, `InputMap`, tilt, pad model), `Settings`, the plugin loader and `HostStartup`. No WinForms; its few Win32 calls (timer resolution, waitable timer, MMCSS) run only under `OperatingSystem.IsWindows()`; the platform comes in through `IHostPlatform` (keys, controllers, sound, camera, video writer, compositor clock). | ~7.4k lines |
+| `src/NesEmu` | Windows front end (builds `BeamRacer.exe`; the product is BeamRacer, the C# projects keep their NesEmu / NesCore / NesAndroid names): WinForms, Direct3D 11 presentation, WASAPI/waveOut audio, Raw Input/XInput, Media Foundation, every dialog and viewer, and `WindowsPlatform` (its `IHostPlatform`). | ~24k lines |
+| `src/BeamRacer.Avalonia` | The cross-platform desktop app (preview; `docs/AVALONIA.md`): Avalonia UI windows and menus, the CPU picture path into a bitmap, SDL 3 sound and controllers (`Platform/`), and a headless `--selftest`. References `BeamRacer.Host`. Builds for win-x64, linux-x64 and osx-arm64. | ~1.7k lines |
 | `src/NesAndroid` | Android front end: activities, GLES presentation, AudioTrack, gamepads and touch, SAF storage. | ~12k lines |
 | `src/Z80Core` | A self-contained Zilog Z80 (`Z80Core.Z80` driven through `IZ80Bus`: memory, ports, interrupt acknowledge), every documented and undocumented opcode, exact T-states. No dependencies; shared by the Sega 8-bit core and the later Mega Drive core. Clean room: `docs/cleanroom/SMSCORE.md`. | ~0.9k lines |
 | `src/SmsCore` | The Sega 8-bit core (`SmsCore.Sms`): SG-1000, Master System / Mark III and Game Gear as three models of one core (VDP, SN76489, YM2413, mappers). References `NesCore` and `Z80Core`. | ~2.3k lines |
@@ -20,10 +22,10 @@ writing code are in [STYLE.md](STYLE.md).
 | `src/MsxCore` | The MSX and MSX2 (`MsxCore.Msx`): slots and subslots, the PPI, the AY-3-8910, the V9938 (`V9938*`: all screen modes, sprite mode 2, the timed command engine; the MSX1 uses the Sega core's TMS9918A), the memory mapper, the RP5C01 clock, cartridge mappers with detection (`MsxCartridge`), Konami's SCC, the FM unit (the Sega core's YM2413), `.cas` tapes, a WD2793 disk interface with `.dsk` images, and BeamRacer's own BIOS / SUB-ROM / disk ROM / DOS (`MsxBios*`, `MsxDos`; no BASIC; the user's original ROMs run instead when chosen). References `NesCore`, `Z80Core` and `SmsCore`. Tested by `NesTest msxtest`. Clean room: `docs/cleanroom/MSX.md`. | ~6k lines |
 | `src/BeamRacer.Sdk` | The public contract for platform plugins (`IPlugin`, `IPlatform`, `IPlatformCore`, settings schema, input layout, controller drawing, frame painter). No dependencies, versioned by its assembly version. `NesCore` references it; plugins reference only it. See `docs/PLUGINS.md`. | ~1k lines |
 | `samples/SamplePlatform` | Glimmer, the sample plugin (built separately, not shipped): the worked example of `docs/PLUGINS.md`. | ~0.8k lines |
-| `tools/NesTest` | Headless test runner: one command per feature, test-ROM suites, baselines, fuzzer, tools (scoreboard, diff against Mesen). Links a few plain-C# front-end files (`Settings.cs`, `InputMap.cs`) to test them. | ~28k lines |
+| `tools/NesTest` | Headless test runner: one command per feature, test-ROM suites, baselines, fuzzer, tools (scoreboard, diff against Mesen). References `BeamRacer.Host` to test the desktop host's settings, input mapping and plugin loading. | ~28k lines |
 
-Both front ends reference `NesCore` only. `NesTest` references `NesCore` and links individual front-end files that have no
-UI types in them.
+The Android app references `NesCore` (and the cores); both desktop apps reference `BeamRacer.Host`, which references `NesCore`
+and the cores. `NesTest` references `NesCore` and `BeamRacer.Host`, and links the Media Foundation files of `NesEmu`.
 
 ### Look and feel ("Night Drive")
 
@@ -325,7 +327,8 @@ and `HostRate.Pal60Option` picks the session's choice. The console never sees th
 
 Both front ends are built around one `EmulatorHost` (partial class, one file per feature) that owns the consoles (`Nes`,
 `Gb`, and `Core`, the running one), the emulation thread and the locks (`EmuLock`, `FrontLock`; see STYLE.md, Threads), plus a main window/activity split the same way
-(`MainForm.<Feature>.cs`, `MainActivity.<Feature>.cs`).
+(`MainForm.<Feature>.cs`, `MainActivity.<Feature>.cs`). The desktop `EmulatorHost` is in `src/BeamRacer.Host` and serves both desktop
+apps; the cross-platform app (`src/BeamRacer.Avalonia`, preview) has no per-feature window files yet (docs/AVALONIA.md).
 
 | Desktop | Android | Content |
 |---|---|---|
@@ -421,7 +424,7 @@ left when a thread ends, `D3DRenderer.Upload` checks sizes, the frame-latency ha
 
 | File | Finding |
 |---|---|
-| `src/NesEmu/EmulatorHost.cs` | Frame-copy pattern repeated 7× (plan step 9). |
+| `src/BeamRacer.Host/EmulatorHost.cs` | Frame-copy pattern repeated 7× (plan step 9). |
 | `src/NesCore/GameDb.cs` | Being replaced by the MAME-based database; `.editorconfig` lowers its findings until then (TEMPORARY section). |
 | `src/NesAndroid/EmulatorHost.cs` | `Stop` joins the emulation thread with a timeout and carries on if it is still running. Bitmaps for screenshots and the state list are not recycled (left to the GC). |
 

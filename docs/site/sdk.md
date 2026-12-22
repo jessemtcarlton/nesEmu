@@ -21,8 +21,8 @@ This page is a readable tour. [docs/PLUGINS.md](../PLUGINS.md) is the contract: 
 | Managing | Help > Plugins: list, reasons, switch off / on (next start), open the plugins folder | Rebuild, sign and install the APK |
 
 Each plugin runs in its own `AssemblyLoadContext` and gets the app's copy of the SDK, so a plugin must not ship
-`BeamRacer.Sdk.dll` (reference it with `Private="false"`). The loader is `src/NesEmu/PluginLoader.cs`; trust decisions are
-stored by path and SHA-256 in `settings.json` (`src/NesEmu/PluginTrustSettings.cs`). A plugin whose bytes change is asked
+`BeamRacer.Sdk.dll` (reference it with `Private="false"`). The loader is `src/BeamRacer.Host/PluginLoader.cs`; trust decisions are
+stored by path and SHA-256 in `settings.json` (`src/BeamRacer.Host/PluginTrustSettings.cs`). A plugin whose bytes change is asked
 about again.
 
 **Trust.** A plugin is ordinary .NET code with the user's rights; there is no sandbox. The app shows the name, version,

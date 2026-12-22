@@ -1,0 +1,247 @@
+# The cross-platform desktop app (Avalonia, preview)
+
+`src/BeamRacer.Avalonia` is the start of a desktop app that runs on Linux and macOS as well as Windows. It is a **preview**.
+The Windows app (`src/NesEmu`, WinForms + Direct3D 11, `BeamRacer.exe`) stays the shipping Windows app until the
+cross-platform one reaches parity. Both desktop apps run the same emulation host (`src/BeamRacer.Host`), so a game behaves the
+same in both. The windows, the presentation and the devices differ.
+
+## Status
+
+| | Windows (win-x64) | Linux (linux-x64) | macOS (osx-arm64) |
+|---|---|---|---|
+| Builds and publishes with 0 warnings | yes | yes | yes |
+| Headless `--selftest` | passes | not run: WSL is not installed on the build machine (unverified) | not run: no Mac (unverified) |
+| Window, menus, picture, keys | built; never run interactively by the agents (unverified) | unverified | unverified |
+| Sound and controllers (SDL 3) | SDL's dummy sound driver in the selftest; real devices unverified | unverified | unverified |
+
+The selftest on Windows (`--selftest` with `--also`) covers the NES (nestest, Super Mario Bros.), Game Boy, Mega Drive,
+PC Engine, Super NES, Game Boy Advance and the Atari 2600 (the built-in plugin). The other cores load through the same host
+code as in the Windows app, but this app has not run them yet (unverified).
+
+## How it is put together
+
+```
+BeamRacer.exe (src/NesEmu, Windows)           BeamRacer.Avalonia (src/BeamRacer.Avalonia, any OS)
+  WinForms windows, D3D11, WASAPI, XInput,      Avalonia windows, CPU picture into a bitmap,
+  Raw Input HID, Media Foundation               SDL 3 sound and controllers
+  WindowsPlatform : IHostPlatform               AvaloniaPlatform : IHostPlatform
+                 \                             /
+                  src/BeamRacer.Host (no WinForms, no OS calls except guarded Windows timing):
+                  EmulatorHost (emulation thread, pacing, every feature), Input / InputMap / tilt / pad model,
+                  Settings, plugin loader, HostStartup (firmware choices, plugin loading at start-up)
+                                       |
+                  src/NesCore + the cores + BeamRacer.Sdk
+```
+
+`IHostPlatform` (`src/BeamRacer.Host/IHostPlatform.cs`) is what a desktop app gives the host:
+
+| Member | Windows app | Cross-platform app |
+|---|---|---|
+| `Keys` (key state by Windows virtual-key code), `AppActive`, `PositionalKeys` (keys by USB HID usage, for computer keyboards) | `GetAsyncKeyState`, the foreground window, Raw Input keyboard (`HidKeyboard`) | `Platform/KeyState.cs`, fed by the window's key events. `Platform/AvaloniaKeys.cs` maps Avalonia's physical keys to HID usages and to the US-layout virtual keys that the bindings use. All keys are released when the window loses focus. |
+| `CursorPosition` | `GetCursorPos` (mouse tilt) | none yet |
+| `Pads` (`IPadBackend`: devices, poll, player lights, rumble) | `InputDevices` (XInput, Raw Input HID, DualSense / DualShock 4 reports) | `Platform/SdlPads.cs` (SDL 3 gamepads: buttons, sticks, triggers, rumble, light bar colours) |
+| `OpenAudio` (`IHostAudio`) | `AudioOutput` (WASAPI, waveOut) | `Platform/SdlAudio.cs` (an SDL 3 audio stream, float stereo, 50 ms target) |
+| `CreateCamera` (`IHostCamera`, Pocket Camera) | Media Foundation (`MfCamera`) | `NoCamera` (no picture) |
+| `CreateVideoWriter` (MP4 recording) | Media Foundation (`MfVideoWriter`) | not supported (throws `NotSupportedException`) |
+| `CompositorRefresh` (vsync-locked pacing) | DWM (`DisplayTiming.DwmVBlank`) | none: the host paces by its timer |
+
+The app's own parts:
+
+- `AppSession`: the settings (the same `settings.json` as the Windows app: on Windows both apps share `%APPDATA%\BeamRacer`),
+  firmware choices, plugins and the host, with the settings applied to the host.
+- `AppCommands`: every command for the menus and the hotkeys (open, close, states, pause, speed, screenshot...), with no
+  window types, so the selftest drives the same code. `IAppUi` is what a command needs from the window.
+- `MenuNode` / `AppMenus`: the menus as data. A system-specific item carries the systems it is for, and `SystemScope.Shows`
+  hides it while another system runs, the same rule as the Windows and Android menus. `MenuBuilder` turns the nodes into
+  Avalonia menu items.
+- `PictureComposer`: the CPU picture path of the Windows app's `DisplayControl` (the frame and HD pictures under `FrontLock`,
+  `FrameFilter.Apply` for the filters, `DisplayGeometry` for the destination rectangle). `GameView` copies the result into a
+  `WriteableBitmap`, and Avalonia (Skia) scales it with nearest or smooth sampling.
+- `LibraryWindow`: the library from `NesCore.Library` (`RomIndex`, `ScanCache`): the cached list at once, then a background
+  rescan, with the cache saved in the data folder. Filter by title or system; Enter or a double click plays.
+- `SelfTest`: the headless check (below).
+
+## Libraries
+
+| Library | Used for | Licence |
+|---|---|---|
+| Avalonia 11.3.24 (`Avalonia`, `Avalonia.Desktop`, `Avalonia.Themes.Fluent`) | windows, menus, dialogs, drawing (Skia) | MIT |
+| SkiaSharp, HarfBuzzSharp, MicroCom.Runtime, Tmds.DBus.Protocol (with Avalonia) | drawing, text, the native interop, the Linux desktop bus | MIT (the native Skia and HarfBuzz under BSD 3-Clause and "Old MIT", with their own notices) |
+| ppy.SDL3-CS 2026.1217.0 | C# bindings for SDL 3, with SDL's native libraries for each runtime | MIT |
+| SDL 3.5.0 (`SDL3.dll`, `libSDL3.so`, `libSDL3.dylib`) | sound output, gamepads | zlib |
+
+All are listed in `THIRD-PARTY-NOTICES.txt`.
+
+How the sound backend was chosen:
+
+| Option | Sound | Gamepads | Licence | Notes |
+|---|---|---|---|---|
+| **SDL 3** (chosen) | yes (WASAPI, PulseAudio / PipeWire / ALSA, Core Audio) | yes, with a controller database, rumble, LEDs, motion sensors and DualSense effects | zlib | One library for both. ppy.SDL3-CS carries the native libraries for win-x64, linux-x64 and osx-arm64 (and more). |
+| SDL 2 | yes | yes | zlib | Older API; SDL 3 replaces it. |
+| OpenAL Soft (through Silk.NET) | yes | no | LGPL-2.1 (OpenAL Soft); Silk.NET MIT | LGPL needs dynamic linking and notices; a second library would be needed for gamepads. |
+| miniaudio | yes | no | public domain or MIT-0 | No maintained .NET package with native libraries for all three systems; no gamepads. |
+
+## Parity checklist
+
+Legend: **done** (in the app, selftest-checked where it says so), **built** (in the app, not checked by the selftest:
+unverified until someone runs it), **shared** (works through the shared host with no app code), **no** (not yet).
+
+### Games and systems
+
+| Feature | Status |
+|---|---|
+| Open a game from a file dialog | built |
+| Open a game from the command line (`BeamRacer.Avalonia game.nes`) | built |
+| Library: scan, cache, filter, play | built (the scan and cache code is the shared library code, tested by `libtest`) |
+| Library: box art, favourites, systems sidebar, firmware box, patches | no |
+| Recent files menu | no (opening a game records it in `RecentFiles`, as the Windows app does) |
+| Every built-in core | shared; selftest-checked: NES, Game Boy, Mega Drive, PC Engine, Super NES, Game Boy Advance |
+| Plugin platforms (built-in Atari plugin, plugin DLLs) | shared; the selftest checks that the Atari platforms are registered and runs the Atari 2600. Plugin DLLs load with no trust prompt (the Plugins dialog is missing): only plugins already allowed in the settings run. |
+| Firmware (BIOS) and model / region choices from the settings | shared (`HostStartup.ApplyFirmwareChoices`, `AppSession.ApplySettings`); no dialogs to pick files |
+| Close game (auto state, teardown order) | done (selftest) |
+| Exit auto state ("on close") | built |
+| Multi-disc, FDS sides, Sega CD / FM Towns media menus | FDS "next side" hotkey only; no media menus |
+| NSF player view | no (NSF files play through the host; the player view is missing) |
+
+### Picture
+
+| Feature | Status |
+|---|---|
+| CPU path: Nearest, Smooth, Sharp bilinear, Scanlines, CRT, NTSC (NES) | done (selftest: every filter composes a picture that is not blank) |
+| Integer scaling, aspect modes | built (menu); the geometry is the shared `DisplayGeometry` |
+| Crop, rotation, Game Boy palette | crop and rotation follow the settings (no menu); Game Boy colours in the menu |
+| HD packs | the composer has the HD path; loading packs needs the HD pack menu (no) |
+| Slowdown indicator | built |
+| GPU shaders (CRT and frame shaders), HDR | no: see "Shaders" below |
+| On-screen messages, input display, Lua overlays | no |
+| VR (OpenXR) | no |
+
+### Sound
+
+| Feature | Status |
+|---|---|
+| Sound output | done (selftest: SDL stream open, the frames reach it; at least one game is not silent) |
+| Stereo / mono, pitch correction, the shared audio chain | shared (the settings apply at start-up; no menu) |
+| Device choice, latency setting, sound dialog | no |
+
+### Input
+
+| Feature | Status |
+|---|---|
+| Keyboard bindings (the shared `InputMap`) | built |
+| Computer keyboards by key position (Family BASIC, C64, MSX, FM Towns) | built (HID usages from physical keys) |
+| Hotkeys | built (every hotkey of `AppCommands.RunHotkey`; others say "not in the cross-platform app yet") |
+| Controller hotkeys | built (polled by the window's timer, as in the Windows app) |
+| SDL gamepads: buttons, sticks, rumble, light bars | built |
+| DualSense / DualShock 4 extras (adaptive triggers, motion tilt, touchpad) | no |
+| Mouse buttons | built |
+| Light guns, mouse aim, paddles, mouse tilt | no (no cursor position yet) |
+| Controllers dialog (rebinding) | no: bindings made in the Windows app apply |
+
+### Time
+
+| Feature | Status |
+|---|---|
+| Save states, ten slots | done (selftest: save, 60 frames, load, the same 60 frames give the same picture) |
+| Load the auto state | built |
+| Pause, frame advance, reset, power cycle | done (selftest uses pause and frame advance) |
+| Fast forward (hold and toggle), slow motion, speed | built |
+| Rewind (hold the key) | built (the rewind itself is shared host code) |
+| Run-ahead, reduce slowdown, 50 Hz at 60 Hz | shared (settings apply; only "50 Hz at 60 Hz" is in the menu) |
+| Vsync-locked pacing | no (timer pacing: no compositor clock) |
+
+### Everything else
+
+| Feature | Status |
+|---|---|
+| Screenshots (PNG) | built |
+| Video recording | no (Media Foundation is Windows-only; see below) |
+| Movies, TAS editor | no |
+| Netplay | no (the protocol is shared; the dialogs are missing) |
+| RetroAchievements | no (the session is shared; the login and lists are missing) |
+| Lua scripting | no |
+| Debugger, memory / pattern / nametable viewers, RAM search, cheats, CDL | no |
+| Patches (IPS / BPS / UPS) | no |
+| Pocket Camera, Game Boy sensors | no camera (`NoCamera`); tilt from the controller only |
+| Windows toasts | Windows-only; an SDL or desktop notification later |
+| Themes, translations of the "Night Drive" look | Fluent dark theme for now |
+
+## What stays Windows-only in `src/NesEmu`
+
+| Area | Files | Cross-platform replacement |
+|---|---|---|
+| Presentation | `Controls/D3DRenderer.cs`, `Controls/DisplayControl*.cs`, `Controls/HdrOutput.cs`, `DisplayTiming.cs` (DWM) | `GameView` (CPU path) now; a GPU path later |
+| Sound | `AudioOutput.cs` (waveOut), `WasapiOutput.cs` | `SdlAudio` |
+| Controllers | `InputDevices.cs`, `InputDevices.PlayStation.cs` (XInput, Raw Input HID, DualSense / DualShock 4 reports) | `SdlPads` |
+| Keyboard | `Win32Keys.cs` (`GetAsyncKeyState`), `HidKeyboard.cs` (Raw Input), `MainForm.Keyboard.cs` | `KeyState`, `AvaloniaKeys` |
+| Media | `Video/MediaFoundation.cs`, `MfVideoWriter.cs`, `MfMediaReader.cs`, `MfCamera.cs` | none yet |
+| VR | `Vr/OpenXr*.cs`, `VrScene.cs`, `VrSession.cs` (D3D11 swapchains) | none yet |
+| Notifications | `WindowsToasts.cs` | none yet |
+| Look | `Theme.cs` (embedded fonts, dark title bar), `BeamToolStripRenderer.cs`, `DpiUi.cs` | Avalonia styles |
+| Windows and dialogs | `MainForm*.cs`, `LibraryForm*.cs`, `ControllersForm.cs`, every `*Form.cs` and the viewers | Avalonia windows, one at a time |
+| Interop in editors | `Controls/LuaEditor.cs`, `LibraryForm.cs` (shell calls) | Avalonia controls |
+
+Already shared (no change needed): everything in `src/NesCore` (cores, states, movies, netplay, RetroAchievements, Lua,
+library, filters and geometry, video composer, PNG writer, audio chain), and now `src/BeamRacer.Host`.
+
+## Shaders (a later milestone)
+
+The Windows app's GPU path draws the frame through HLSL pixel shaders in Direct3D 11. Two ways to port it:
+
+- **Avalonia's own GPU drawing.** Avalonia draws with Skia on OpenGL, Vulkan, Metal or Direct3D (through ANGLE). Skia's runtime
+  effects (SkSL, through SkiaSharp's `SKRuntimeEffect`) run a pixel shader inside Avalonia's drawing from a custom draw
+  operation (`ICustomDrawOperation` with `ISkiaSharpApiLeaseFeature`). The CRT and filter shaders are per-pixel maths on one
+  texture, so they translate from HLSL to SkSL nearly line by line. This keeps one renderer on every OS.
+- **A surface of our own.** `OpenGlControlBase` (Avalonia's OpenGL control) or a Silk.NET OpenGL / Vulkan surface hosted
+  in the window gives full control (render targets, the multi-pass NTSC, HDR), at the cost of a second renderer per OS
+  (OpenGL is deprecated on macOS).
+
+The first is the likely next step; the second only if a shader needs more than one pass that SkSL cannot express.
+
+## Building
+
+The .NET 11 SDK is needed. From the repository root:
+
+    dotnet build src/BeamRacer.Avalonia -c Release
+    dotnet publish src/BeamRacer.Avalonia -c Release -r win-x64 --self-contained true -o out/win-x64
+    dotnet publish src/BeamRacer.Avalonia -c Release -r linux-x64 --self-contained true -o out/linux-x64
+    dotnet publish src/BeamRacer.Avalonia -c Release -r osx-arm64 --self-contained true -o out/osx-arm64
+
+Each publish is about 115-125 MB and carries the .NET runtime, so no .NET install is needed to run it. The app is
+`BeamRacer.Avalonia.exe` on Windows and `BeamRacer.Avalonia` on Linux and macOS. macOS needs an app bundle and signing before it
+can be handed to other people; neither is set up yet. On Linux, SDL needs the usual desktop sound server (PipeWire or
+PulseAudio) and Avalonia needs X11 (unverified: not run on Linux yet).
+
+The data folder is the same as the Windows app's: `%APPDATA%\BeamRacer` on Windows, and .NET's application data folder
+elsewhere (`~/.config/BeamRacer` on Linux; unverified on macOS). `portable.txt` next to the app works as in the Windows app.
+
+## The headless selftest
+
+    BeamRacer.Avalonia --selftest <game> --out <folder> [--also <game>]...
+
+It opens no window and needs no display, so it can run on a build machine. It uses a throwaway settings folder and SDL's
+silent "dummy" sound driver. For each game it:
+
+1. opens the game and runs 300 frames at full speed;
+2. checks that the sound reaches the device (and, once over all the games, that some game is not silent);
+3. checks that the menus show exactly that system's items;
+4. draws the picture through every CPU filter and checks it is not blank, saving a PNG to the out folder;
+5. saves a state, runs 60 frames, loads the state, runs the same 60 frames and checks that the pictures match;
+6. closes the game and checks the menus show every item again.
+
+It prints one `selftest: ok` / `selftest: FAIL` line per check and ends with `selftest ok` (exit code 0) or the number of
+failures (exit code 1).
+
+## Next milestones
+
+1. Run the window on Windows, Linux and macOS by hand, then fix what that shows (focus, key repeat, menu shortcuts, HiDPI).
+2. Light guns and mouse aim (cursor position in `GameView`), and the mouse-tilt path.
+3. The dialogs that make it usable alone: controllers (rebinding), display, sound, firmware, plugins (the trust prompt).
+4. GPU shaders through Skia runtime effects; vsync-locked pacing from the display's refresh.
+5. Movies, netplay, RetroAchievements, Lua: their logic is shared, so these are windows only.
+6. Video recording on Linux and macOS (a choice to make: an encoder such as FFmpeg is LGPL or GPL; the platform encoders
+   are VA-API / GStreamer on Linux and AVFoundation on macOS).
+7. Packaging: a macOS app bundle, a Linux AppImage or Flatpak.
+8. Move "settings to host options" into `src/BeamRacer.Host`: `AppSession.ApplySettings` repeats the mappings that the Windows
+   window does next to its menu items (`MainForm.Consoles.cs`, `.Msx.cs`, `.Commodore.cs`, `.FmTowns.cs` and others); one
+   shared routine should serve both.

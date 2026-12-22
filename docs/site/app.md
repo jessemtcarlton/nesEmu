@@ -8,6 +8,11 @@ front ends, Windows (`src/NesEmu`, WinForms + Direct3D 11) and Android (`src/Nes
 `EmulatorHost` split into a file per feature, kept in step with the other. A new core, and a [plugin](sdk.md), gets these
 services without writing them.
 
+A third front end, the cross-platform desktop app (`src/BeamRacer.Avalonia`, Avalonia UI and SDL 3, for Windows, Linux and
+macOS), is in preview. It runs the desktop `EmulatorHost`, which moved to `src/BeamRacer.Host` so that both desktop apps
+share it, and so far has the main menus, the library, save states and the speed controls; the tables below describe the
+Windows and Android apps. Its status and parity checklist: [AVALONIA.md](../AVALONIA.md).
+
 The tables mark what is system-neutral (works on every core that implements the interface) and what is NES-only today.
 The [user manual](manual/index.md) explains how to use each one.
 
