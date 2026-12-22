@@ -85,6 +85,15 @@ public sealed unsafe class RetroCore : IDisposable
         Frontend.Env(RetroEnvironment.SetSupportAchievements, &yes);
         ulong quirks = 0; // states are complete, fixed in size and need no frame run first
         Frontend.Env(RetroEnvironment.SetSerializationQuirks, &quirks);
+        if (Built.Any(f => f.Systems.Contains(ConsoleSystem.SegaCd)))
+        {
+            // retro_system_content_info_override[]: discs need their path (the cue sheet names the track files); { NULL } ends it.
+            // Kept for the life of the process, as the frontend may keep the pointer.
+            var o = (byte*)NativeMemory.AllocZeroed(32);
+            *(IntPtr*)o = Utf8("cue|iso");
+            o[8] = 1; // need_fullpath
+            Frontend.Env(RetroEnvironment.SetContentInfoOverride, o);
+        }
     }
 
     /// <summary>A UTF-8 copy the frontend may keep a pointer to for the life of the process.</summary>
@@ -129,7 +138,8 @@ public sealed unsafe class RetroCore : IDisposable
         if (game == null) return false;
         string? path = game->Path != 0 ? Marshal.PtrToStringUTF8(game->Path) : null;
         byte[] data;
-        if (game->Data != 0 && game->Size > 0)
+        if (path != null && RomFiles.IsCdName(path)) data = []; // a disc is read from its files as it plays
+        else if (game->Data != 0 && game->Size > 0)
         {
             if (game->Size > int.MaxValue) { Frontend.Log(3, "The game is too large"); return false; }
             data = new byte[(int)game->Size];
@@ -137,11 +147,11 @@ public sealed unsafe class RetroCore : IDisposable
         }
         else if (path != null) data = File.ReadAllBytes(path);
         else return false;
-        return Load(data, path != null ? Path.GetFileName(path) : "game." + Built[0].Extensions[0]);
+        return Load(data, path != null ? Path.GetFileName(path) : "game." + Built[0].Extensions[0], path);
     }
 
     /// <summary>Loads a game from its bytes and file name (also used directly by NesTest).</summary>
-    public static bool Load(byte[] data, string fileName)
+    public static bool Load(byte[] data, string fileName, string? path = null)
     {
         Unload();
         Frontend.AttachLog();
@@ -168,7 +178,7 @@ public sealed unsafe class RetroCore : IDisposable
         _bitmasks = Frontend.Env(RetroEnvironment.GetInputBitmasks, null);
         IConsoleCore core;
 #pragma warning disable CA2000 // the core passes to RetroCore, which disposes it (or the catch below does)
-        try { core = CoreFactory.Load(system, data, fileName, Option, Firmware); }
+        try { core = CoreFactory.Load(system, data, fileName, Option, Firmware, path); }
         catch (Exception e) when (e is InvalidDataException or NotSupportedException or ArgumentException or IOException)
 #pragma warning restore CA2000
         {
@@ -226,6 +236,9 @@ public sealed unsafe class RetroCore : IDisposable
         _mirrors.Clear();
         _save?.Dispose(); _system?.Dispose(); _video?.Dispose(); // also in _mirrors; Dispose is idempotent
         _raw.Dispose();
+#if LR_MD
+        if (_core is MdCore.Md md) md.CloseDiscs(); // a Sega CD game's track files
+#endif
         (_core as IDisposable)?.Dispose();
     }
 

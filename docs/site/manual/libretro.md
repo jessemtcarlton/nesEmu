@@ -18,13 +18,14 @@ These cores are experimental. They are not published as downloads yet: build the
 | `beamracer_snes_libretro.dll` | Super NES | sfc, smc, swc, fig | - |
 | `beamracer_gba_libretro.dll` | Game Boy Advance | gba, agb | `gba_bios.bin` |
 | `beamracer_sms_libretro.dll` | SG-1000, Master System, Game Gear | sms, gg, sg, sc, mk3 | - |
-| `beamracer_md_libretro.dll` | Mega Drive / Genesis, 32X | md, gen, smd, bin, 32x | - |
+| `beamracer_md_libretro.dll` | Mega Drive / Genesis, 32X, Sega CD / Mega-CD | md, gen, smd, bin, 32x, cue, iso | `bios_CD_U.bin`, `bios_CD_E.bin`, `bios_CD_J.bin` (Sega CD) |
 | `beamracer_pce_libretro.dll` | PC Engine / TurboGrafx-16, SuperGrafx (HuCards) | pce, sgx | - |
 | `beamracer_vb_libretro.dll` | Virtual Boy | vb, vboy | - |
 | `beamracer_pm_libretro.dll` | Pokémon Mini | min | `bios.min` |
 | `beamracer_gw_libretro.dll` | Game & Watch (program dumps) | bin | - |
 | `beamracer_cbm_libretro.dll` | Commodore 64, VIC-20 | prg, crt, d64, g64, t64, tap, p00, 20, 40, 60, a0, b0 | - (BeamRacer's own KERNAL and BASIC) |
-| `beamracer_atari_libretro.dll` | Atari 2600, 7800, 5200, Lynx | a26, a78, a52, lnx | `5200.rom`, `lynxboot.img` |
+| `beamracer_msx_libretro.dll` | MSX, MSX2 | rom, mx1, mx2, cas, dsk | `MSX.ROM`; `MSX2.ROM` and `MSX2EXT.ROM`; `DISK.ROM` |
+| `beamracer_atari_libretro.dll` | Atari 2600, 7800, 5200, Lynx | a26, a78, a52, lnx, lyx | `5200.rom`, `lynxboot.img` |
 
 One DLL per family keeps each core small: the build leaves out the other systems' code. Each DLL has a `.info` file of the
 same name (`src/BeamRacer.Libretro/info`) that tells the frontend its name, file types and firmware.
@@ -37,7 +38,7 @@ You need the .NET 11 SDK and the C++ build tools of Visual Studio (NativeAOT lin
 dotnet publish src/BeamRacer.Libretro -c Release -r win-x64 -p:PublishAot=true -p:LrFamily=nes
 ```
 
-`LrFamily` is one of `nes gb snes gba sms md pce vb pm gw cbm atari` (or `all` for one DLL with every core). The DLL is
+`LrFamily` is one of `nes gb snes gba sms md pce vb pm gw cbm msx atari` (or `all` for one DLL with every core). The DLL is
 written to `src/BeamRacer.Libretro/bin/Release/<family>/net11.0/win-x64/publish/beamracer_<family>_libretro.dll`, with its
 `.info` file in the `info` folder beside it. Only Windows x64 has been built and tested (other runtime identifiers are
 untested).
@@ -64,11 +65,12 @@ The cores were tested through BeamRacer's own libretro test host (`NesTest lrtes
 | Region (Super NES) | auto, ntsc, pal | next game load |
 | BIOS (GBA) | auto, builtin, original | next game load |
 | Video standard, FM sound unit (Sega 8-bit) | auto / ntsc / pal; on / off | next game load |
-| Region, Six-button pads (Mega Drive) | auto / usa / japan / europe; on / off | next game load |
+| Region, Six-button pads, Sega CD BIOS (Mega Drive) | auto / usa / japan / europe; on / off; auto / builtin / original | next game load |
 | Console, Six-button pads, Multitap (PC Engine) | auto / pce / tg16; off / on; off / on | next game load |
 | 3-D view (Virtual Boy) | anaglyph, left, side-by-side, cross-eye | next game load |
 | BIOS (Pokémon Mini) | auto, builtin, original | next game load |
 | Machine, Video standard, C64 SID (Commodore) | auto / c64 / vic20; auto / pal / ntsc; 6581 / 8580 | next game load |
+| Machine, BIOS, FM unit (MSX) | auto / msx1 / msx2; auto / builtin / original; on / off | next game load |
 
 "auto" for a BIOS uses the original file when it is in the system directory, else the built-in one; "original" refuses to
 start without it.
@@ -94,4 +96,7 @@ start without it.
 - No light guns, paddles, mice or tilt through libretro yet; no Super Game Boy, Sufami Turbo, Satellaview or CD systems.
 - The Game Boy's real-time clock is not exposed as `RETRO_MEMORY_RTC`.
 - Options apply when a game is loaded, not while it runs.
-- Commodore disks and tapes run from the file given; a second disk of a set (disk control) is not offered.
+- Commodore and MSX disks and tapes run from the file given; a second disk of a set (disk control) is not offered.
+- Sega CD discs are opened from their file (a .cue with its track files, or an .iso): the core asks the frontend for the path
+  (`cue\|iso` need the full path). CHD images are not read; convert them to .cue / .bin first (for example with MAME's chdman).
+- The Sega CD core in a libretro frontend has no RAM cartridge option yet.

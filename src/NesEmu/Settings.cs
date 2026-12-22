@@ -119,6 +119,11 @@ public sealed class Settings
     /// <summary>Which boot ROMs 32X games run on (MdCore.MarsBiosMode): 0 = the user's three files if found, else the built-in
     /// ones; 1 = always the built-in ones; 2 = the user's only.</summary>
     public int MarsBios { get; set; }
+    /// <summary>Which BIOS Sega CD discs run on (MdCore.McdBiosMode): 0 = the user's file for the disc's region if found, else the
+    /// built-in one; 1 = always the built-in one; 2 = the user's only.</summary>
+    public int McdBios { get; set; }
+    /// <summary>The Sega CD's RAM cartridge in KB (0 = none, else 8 to 512, a power of two).</summary>
+    public int McdCartRam { get; set; }
     /// <summary>Video standard of SG-1000 / Master System games: "auto" (PAL for European releases by the file name), "ntsc" or
     /// "pal". The Game Gear is always 60 Hz.</summary>
     public string SmsVideo { get; set; } = "auto";
@@ -159,6 +164,17 @@ public sealed class Settings
     /// user's ROM sets (a zip or folder per machine, and the 1541's), the C64's SID (6581 / 8580), the VIC-20's memory (auto, none,
     /// 3k, 8k, 16k, 24k, 32k), the border (0 normal, 1 full, 2 none) and the C64's joystick port.</summary>
     public string CbmVideo { get; set; } = "auto";
+    /// <summary>MSX (Emulation &gt; MSX): the machine (auto / msx1 / msx2), region (auto / japan / europe / usa), video (auto / 60 /
+    /// 50), BIOS (auto / builtin / original), the user's ROM files (main, SUB-ROM, disk), the FM unit and a mouse in port 1.</summary>
+    public string MsxMachine { get; set; } = "auto";
+    public string MsxRegion { get; set; } = "auto";
+    public string MsxVideo { get; set; } = "auto";
+    public string MsxFirmware { get; set; } = "auto";
+    public string MsxMainRom { get; set; } = "";
+    public string MsxSubRom { get; set; } = "";
+    public string MsxDiskRom { get; set; } = "";
+    public bool MsxFm { get; set; } = true;
+    public bool MsxMouse { get; set; }
     public string CbmFirmware { get; set; } = "auto";
     public string CbmVic20Roms { get; set; } = "";
     public string CbmC64Roms { get; set; } = "";

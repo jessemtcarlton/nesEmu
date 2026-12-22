@@ -25,6 +25,7 @@ public static class CoreFactory
         RegisterPlugins();
         ConsoleSystem s;
         if (family?.Id == "gw") s = ConsoleSystem.GameAndWatch; // a headerless .bin: the family says what it is
+        else if (RomFiles.IsCdName(fileName)) s = ConsoleSystem.SegaCd; // the only disc system with a libretro core here
         else if (family?.Id == "md" && RomFiles.IsBinName(fileName))
             s = RomFiles.Is32XContent(data) ? ConsoleSystem.Sega32X : ConsoleSystem.MegaDrive;
         else s = RomFiles.Detect(data, fileName);
@@ -77,6 +78,9 @@ public static class CoreFactory
 #if LR_CBM
         "cbm" => true,
 #endif
+#if LR_MSX
+        "msx" => true,
+#endif
 #if LR_ATARI
         "atari" => true,
 #endif
@@ -99,10 +103,11 @@ public static class CoreFactory
     /// <summary>
     /// Loads a game: <paramref name="data"/> is the file's bytes (a zip is opened), <paramref name="fileName"/> its name (the
     /// extension and the region tags count), <paramref name="option"/> the value of a core option (its default when not set),
-    /// <paramref name="firmware"/> a file of the frontend's system directory by name, or null. Throws
+    /// <paramref name="firmware"/> a file of the frontend's system directory by name, or null; <paramref name="path"/> the file's path when the
+    /// frontend gave one (a Sega CD disc is opened from it, with the tracks its cue sheet names). Throws
     /// <see cref="InvalidDataException"/> or <see cref="NotSupportedException"/> for a game the core cannot run.
     /// </summary>
-    public static IConsoleCore Load(ConsoleSystem system, byte[] data, string fileName, Func<string, string> option, Func<string, byte[]?> firmware)
+    public static IConsoleCore Load(ConsoleSystem system, byte[] data, string fileName, Func<string, string> option, Func<string, byte[]?> firmware, string? path = null)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(option);
@@ -179,7 +184,20 @@ public static class CoreFactory
                 };
                 // a 32X game is told by its name (.32x); a .bin is placed by its content (SystemOf)
                 string name = system == ConsoleSystem.Sega32X ? Path.ChangeExtension(fileName, ".32x") : fileName;
-                md.Load(MdCore.MdCartridge.Normalize(Image().Image), name);
+                if (system == ConsoleSystem.SegaCd)
+                {
+                    if (path == null) throw new NotSupportedException("A Sega CD disc is opened from its file: the frontend must give its path");
+                    MdCore.McdBiosFile.Mode = option("beamracer_mcd_bios") switch { "builtin" => MdCore.McdBiosMode.BuiltIn, "original" => MdCore.McdBiosMode.Original, _ => MdCore.McdBiosMode.Auto };
+                    MdCore.McdBiosFile.Override = null;
+                    foreach (var n in new[] { "bios_CD_U.bin", "bios_CD_E.bin", "bios_CD_J.bin" })
+                        if (MdCore.McdBiosFile.Override == null && firmware(n) is { Length: MdCore.McdBios.Size } b) MdCore.McdBiosFile.Override = MdCore.McdBios.FromFile(b);
+#pragma warning disable CA2000 // the disc passes to the core, which closes it (or the catch below does)
+                    var disc = NesCore.Media.CdImage.Open(path);
+                    try { md.LoadDiscs([disc], [(Path.GetFileNameWithoutExtension(fileName), fileName)], 0, path); }
+                    catch { disc.Dispose(); throw; }
+#pragma warning restore CA2000
+                }
+                else                 md.Load(MdCore.MdCartridge.Normalize(Image().Image), name);
                 md.SixButton[0] = md.SixButton[1] = option("beamracer_md_six_button") != "off";
                 return Ready(md);
             }
@@ -242,6 +260,27 @@ public static class CoreFactory
                 return Ready(m);
             }
 #endif
+#if LR_MSX
+            case "msx":
+            {
+                var content = MsxCore.MsxContent.Open(data, fileName);
+                var (region, pal) = MsxCore.MsxContent.RegionOf(fileName);
+                var model = option("beamracer_msx_model") switch
+                {
+                    "msx1" => MsxCore.MsxModel.Msx1, "msx2" => MsxCore.MsxModel.Msx2,
+                    _ => system == ConsoleSystem.Msx2 ? MsxCore.MsxModel.Msx2 : MsxCore.MsxModel.Msx1,
+                };
+                var m = new MsxCore.Msx(model, region, pal, option("beamracer_msx_fm") != "off")
+                {
+                    FirmwareChoice = option("beamracer_msx_bios") switch { "builtin" => MsxCore.MsxFirmwareChoice.BuiltIn, "original" => MsxCore.MsxFirmwareChoice.Original, _ => MsxCore.MsxFirmwareChoice.Auto },
+                    SampleRate = SampleRate,
+                };
+                var main = firmware(model == MsxCore.MsxModel.Msx2 ? "MSX2.ROM" : "MSX.ROM");
+                m.SetOriginals(main == null ? null : new MsxCore.MsxRoms(main, model == MsxCore.MsxModel.Msx2 ? firmware("MSX2EXT.ROM") : null, firmware("DISK.ROM")));
+                content.LoadInto(m);
+                return Ready(m);
+            }
+#endif
 #if LR_ATARI
             case "atari":
             {
@@ -259,7 +298,7 @@ public static class CoreFactory
         }
     }
 
-#if LR_NES || LR_GB || LR_SNES || LR_GBA || LR_SMS || LR_MD || LR_PCE || LR_VB || LR_PM || LR_GW || LR_CBM
+#if LR_NES || LR_GB || LR_SNES || LR_GBA || LR_SMS || LR_MD || LR_PCE || LR_VB || LR_PM || LR_GW || LR_CBM || LR_MSX
     static IConsoleCore Ready(IConsoleCore core)
     {
         core.SampleRate = SampleRate;

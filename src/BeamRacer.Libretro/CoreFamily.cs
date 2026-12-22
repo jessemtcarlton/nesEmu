@@ -38,11 +38,12 @@ public sealed record CoreFamily(string Id, string Name, IReadOnlyList<string> Ex
             new("beamracer_sms_region", "Video standard", ["auto", "ntsc", "pal"]),
             new("beamracer_sms_fm", "FM sound unit", ["on", "off"]),
         ], []),
-        new("md", "BeamRacer Mega Drive", ["md", "gen", "smd", "bin", "32x"], [ConsoleSystem.MegaDrive, ConsoleSystem.Sega32X],
+        new("md", "BeamRacer Mega Drive", ["md", "gen", "smd", "bin", "32x", "cue", "iso"], [ConsoleSystem.MegaDrive, ConsoleSystem.Sega32X, ConsoleSystem.SegaCd],
         [
             new("beamracer_md_region", "Region", ["auto", "usa", "japan", "europe"]),
             new("beamracer_md_six_button", "Six-button pads", ["on", "off"]),
-        ], []),
+            new("beamracer_mcd_bios", "Sega CD BIOS (original = bios_CD_U.bin, bios_CD_E.bin, bios_CD_J.bin)", Auto3),
+        ], ["bios_CD_U.bin", "bios_CD_E.bin", "bios_CD_J.bin"]),
         new("pce", "BeamRacer PC Engine", ["pce", "sgx"], [ConsoleSystem.PcEngine, ConsoleSystem.SuperGrafx],
         [
             new("beamracer_pce_console", "Console", ["auto", "pce", "tg16"]),
@@ -65,7 +66,13 @@ public sealed record CoreFamily(string Id, string Name, IReadOnlyList<string> Ex
             new("beamracer_cbm_video", "Video standard", ["auto", "pal", "ntsc"]),
             new("beamracer_c64_sid", "C64 SID", ["6581", "8580"]),
         ], []),
-        new("atari", "BeamRacer Atari", ["a26", "a78", "a52", "lnx"], [], [], ["5200.rom", "lynxboot.img"]),
+        new("msx", "BeamRacer MSX", ["rom", "mx1", "mx2", "cas", "dsk"], [ConsoleSystem.Msx, ConsoleSystem.Msx2],
+        [
+            new("beamracer_msx_model", "Machine (auto: MSX2 for .mx2 and MSX2 sets)", ["auto", "msx1", "msx2"]),
+            new("beamracer_msx_bios", "BIOS (original = MSX.ROM; MSX2.ROM and MSX2EXT.ROM; DISK.ROM)", Auto3),
+            new("beamracer_msx_fm", "FM unit (MSX-MUSIC)", ["on", "off"]),
+        ], ["MSX.ROM", "MSX2.ROM", "MSX2EXT.ROM", "DISK.ROM"]),
+        new("atari", "BeamRacer Atari", ["a26", "a78", "a52", "lnx", "lyx"], [], [], ["5200.rom", "lynxboot.img"]),
     ];
 
     /// <summary>The family of an id, or null.</summary>

@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using NesCore.Media;
 
 namespace NesCore.Systems;
 
@@ -43,12 +44,42 @@ public static class RomFiles
     public static readonly string[] PcEngineExtensions = { ".pce" };
     /// <summary>SuperGrafx HuCards.</summary>
     public static readonly string[] SuperGrafxExtensions = { ".sgx" };
+    /// <summary>CD images (a cue sheet with its track files, or an .iso); which console a disc is for is read from its first data
+    /// sector (<see cref="DetectCd"/>).</summary>
+    public static readonly string[] CdExtensions = { ".cue", ".iso" };
 
     /// <summary>VIC-20 cartridge ROMs named by their address (.a0 = A000h, .20 = 2000h, ...: the No-Intro set's names).</summary>
     public static readonly string[] Vic20Extensions = { ".a0", ".b0", ".20", ".40", ".60", ".70" };
     /// <summary>Commodore 64 cartridges, programs, tapes and disks; a VIC-20 one by its content or a "VIC-20" in its path.</summary>
     public static readonly string[] Commodore64Extensions = { ".crt", ".prg", ".p00", ".t64", ".tap", ".d64", ".g64", ".nib", ".d71", ".d81" };
     static readonly string[] Vic20FileExtensions = [.. Vic20Extensions, .. Commodore64Extensions];
+
+    /// <summary>MSX cartridges (.rom; .mx1 / .mx2 name the machine), tapes (.cas) and disks (.dsk). A .rom or .cas is an MSX1
+    /// program unless its folder names the MSX2; a .dsk is an MSX2 one unless its folder names the MSX1 (<see cref="RefineMsx"/>).</summary>
+    public static readonly string[] MsxExtensions = { ".rom", ".mx1", ".mx2", ".cas", ".dsk" };
+
+    /// <summary>True for the MSX and the MSX2 (one core runs both).</summary>
+    public static bool IsMsx(ConsoleSystem s) => s is ConsoleSystem.Msx or ConsoleSystem.Msx2;
+
+    /// <summary>The MSX model a file is for: .mx1 / .mx2 by name, else a path naming "MSX2" (a library folder) makes it an MSX2
+    /// one, a path naming the MSX alone an MSX1 one, else .dsk files are MSX2 (most MSX disk games are) and the rest MSX1.</summary>
+    public static ConsoleSystem RefineMsx(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        string ext = Path.GetExtension(path).ToLowerInvariant();
+        if (ext == ".mx2") return ConsoleSystem.Msx2;
+        if (ext == ".mx1") return ConsoleSystem.Msx;
+        return MsxFolder(path) ?? (ext == ".dsk" ? ConsoleSystem.Msx2 : ConsoleSystem.Msx);
+    }
+
+    /// <summary>The MSX model a path's folders name ("MSX2" before "MSX"), or null.</summary>
+    static ConsoleSystem? MsxFolder(string path)
+    {
+        string dir = Path.GetDirectoryName(path.Replace('/', Path.DirectorySeparatorChar)) ?? "";
+        if (dir.Contains("MSX2", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Msx2;
+        if (dir.Contains("MSX", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Msx;
+        return null;
+    }
 
     /// <summary>True for the VIC-20 and the C64 (one core library runs both).</summary>
     public static bool IsCommodore(ConsoleSystem s) => s is ConsoleSystem.Vic20 or ConsoleSystem.Commodore64;
@@ -80,8 +111,10 @@ public static class RomFiles
         ConsoleSystem.Sega32X => Sega32XFileExtensions,
         ConsoleSystem.PcEngine => PcEngineExtensions,
         ConsoleSystem.SuperGrafx => SuperGrafxExtensions,
+        ConsoleSystem.SegaCd or ConsoleSystem.PcEngineCd => CdExtensions,
         ConsoleSystem.Vic20 => Vic20FileExtensions,
         ConsoleSystem.Commodore64 => Commodore64Extensions,
+        ConsoleSystem.Msx or ConsoleSystem.Msx2 => MsxExtensions,
         _ when Platforms.Find(system) is { IsBuiltIn: false } p => p.Extensions,
         _ => NesExtensions,
     };
@@ -107,9 +140,13 @@ public static class RomFiles
         foreach (var e in NesExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Nes;
         if (ext.Equals(".pce", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.PcEngine;
         if (ext.Equals(".sgx", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.SuperGrafx;
+        // a disc image: the Sega CD by its name (the only disc console wired in; Detect reads the disc to tell)
+        foreach (var e in CdExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.SegaCd;
         foreach (var e in Vic20Extensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Vic20;
         foreach (var e in Commodore64Extensions)
             if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return RefineCommodore(fileName, []);
+        foreach (var e in MsxExtensions)
+            if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return RefineMsx(fileName);
         if (Platforms.SystemOfName(fileName) is { } plugin) return plugin; // a plugin platform's own extension (docs/PLUGINS.md)
         return null;
     }
@@ -141,8 +178,36 @@ public static class RomFiles
 
     /// <summary>Consoles whose picture can be wider than 256 dots and is shown narrowed to the front's 256 with the sharp picture
     /// through the HD path (FrontFrame.CopyNarrow / CopyWide): the Mega Drive family's 320, the PC Engine family's 342 and 512,
-    /// the VIC-20's and the C64's with their borders.</summary>
-    public static bool HasWidePicture(ConsoleSystem s) => IsMegaDriveFamily(s) || IsPcEngineFamily(s) || IsCommodore(s);
+    /// the VIC-20's and the C64's with their borders, the MSX2's 512.</summary>
+    public static bool HasWidePicture(ConsoleSystem s) => IsMegaDriveFamily(s) || s == ConsoleSystem.SegaCd || IsPcEngineFamily(s) || IsCommodore(s) || IsMsx(s);
+
+    /// <summary>A CD image's name (.cue, .iso).</summary>
+    public static bool IsCdName(string fileName) => CdImage.IsCdName(fileName);
+
+    /// <summary>The console a disc is for, by its first data sector: "SEGADISCSYSTEM" at its start is a Sega CD disc (the Mega-CD
+    /// software manual's disc header), "PC Engine CD-ROM SYSTEM" at 20h of the data track's second sector a PC Engine CD one (as
+    /// RetroAchievements' public hashing description finds it). Null for a music CD or anything else.</summary>
+    public static ConsoleSystem? DetectCd(CdImage disc)
+    {
+        ArgumentNullException.ThrowIfNull(disc);
+        var t = disc.FirstDataTrack;
+        if (t == null) return null;
+        Span<byte> s = stackalloc byte[CdImage.UserDataSize];
+        if (disc.ReadUser(t.Start, s) && s[..14].SequenceEqual("SEGADISCSYSTEM"u8)) return ConsoleSystem.SegaCd;
+        if (t.Length > 1 && disc.ReadUser(t.Start + 1, s) && s.Slice(0x20, 23).SequenceEqual("PC Engine CD-ROM SYSTEM"u8)) return ConsoleSystem.PcEngineCd;
+        return null;
+    }
+
+    /// <summary>The console of a CD image file on disk; the Sega CD when it cannot be told (the loader then says what is wrong).</summary>
+    public static ConsoleSystem DetectCdFile(string path)
+    {
+        try
+        {
+            using var disc = CdImage.Open(path);
+            return DetectCd(disc) ?? ConsoleSystem.SegaCd;
+        }
+        catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException) { return ConsoleSystem.SegaCd; }
+    }
 
     /// <summary>True for the PC Engine, the SuperGrafx and the PC Engine CD (one core runs all three).</summary>
     public static bool IsPcEngineFamily(ConsoleSystem s) => s is ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd;
@@ -234,7 +299,9 @@ public static class RomFiles
     /// damaged zip (NES then, whose loader reports the problem).</summary>
     public static ConsoleSystem Detect(string path)
     {
+        if (IsCdName(path)) return DetectCdFile(path);
         var s = SystemOfName(path);
+        if (s is { } msx && IsMsx(msx) && CommodoreFolder(path) is { } cbm) return cbm; // a Commodore cartridge named .rom
         if (s is { } named && named != ConsoleSystem.MegaDrive && named != ConsoleSystem.Commodore64) return named;
         if (InGameAndWatchFolder(path)) return ConsoleSystem.GameAndWatch;
         try
@@ -259,6 +326,7 @@ public static class RomFiles
                 return SystemOfContent(head, fs.Length) ?? Platforms.Probe(head, path, fs.Length) ?? ConsoleSystem.Nes;
             }
             var z = DetectZip(fs);
+            if (IsMsx(z)) return CommodoreFolder(path) ?? MsxFolder(path) ?? z; // a .rom in a Commodore folder; an MSX2 folder's zips
             // a zip of a raw ROM with a generic extension (.bin) in a folder named for a Commodore machine
             return z is ConsoleSystem.Nes or ConsoleSystem.MegaDrive && CommodoreFolder(path) is { } f ? f : z;
         }

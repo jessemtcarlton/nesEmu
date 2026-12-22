@@ -34,7 +34,14 @@ static class LrTest
         ["pm"] = ["Nintendo - Pokemon Mini"],
         ["gw"] = ["Nintendo - Game & Watch"],
         ["cbm"] = [@"X:\Emulators\Console\Commodore - 64", @"X:\Emulators\Console\Commodore - VIC-20"],
+        ["msx"] = [@"F:\beamracer_tmp\lrsets\Microsoft - MSX", @"F:\beamracer_tmp\lrsets\Microsoft - MSX2"],
         ["atari"] = [],
+    };
+
+    /// <summary>Disc images (cue sheets) a family is tested with, outside the ROM sets: discs made for testing on this machine.</summary>
+    internal static readonly Dictionary<string, string[]> DiscFiles = new()
+    {
+        ["md"] = [@"F:\beamracer_tmp\lrdiscs\Time Gal\Time Gal.cue"],
     };
 
     public static int Run(string[] a)
@@ -52,11 +59,11 @@ static class LrTest
             foreach (var fam in CoreFamily.All)
             {
                 if (only != null && !only.Contains(fam.Id)) continue;
-                foreach (var (name, data) in Games(fam, sets))
+                foreach (var (name, data, disc) in Games(fam, sets))
                 {
                     string? dll = dllDir == null ? null : Path.Combine(dllDir, $"beamracer_{fam.Id}_libretro.dll");
                     if (dll != null && !File.Exists(dll)) { Console.WriteLine($"SKIP  {fam.Id}: {dll} not built"); break; }
-                    Identity(fam, name, data, dll, frames, tmp);
+                    Identity(fam, name, data, disc, dll, frames, tmp);
                 }
             }
         }
@@ -71,12 +78,17 @@ static class LrTest
     static string? Arg(string[] a, string n) { int i = Array.IndexOf(a, n); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
 
     /// <summary>The games a family is tested with: fixtures for the Atari systems, else the first loadable game of each set.</summary>
-    static IEnumerable<(string Name, byte[] Data)> Games(CoreFamily fam, string sets)
+    static IEnumerable<(string Name, byte[] Data, string? Disc)> Games(CoreFamily fam, string sets)
     {
+        foreach (var cue in DiscFiles.GetValueOrDefault(fam.Id, []))
+        {
+            if (!File.Exists(cue)) { Console.WriteLine($"SKIP  {fam.Id}: no disc at {cue}"); continue; }
+            yield return (Path.GetFileName(cue), File.ReadAllBytes(cue), cue);
+        }
         if (fam.Id == "atari")
         {
             foreach (var f in new[] { "bars2600.a26", "box7800.a78", "box5200.a52", "box_lynx.lnx" })
-                yield return (f, File.ReadAllBytes(Path.Combine("tools", "NesTest", "fixtures", "atari", f)));
+                yield return (f, File.ReadAllBytes(Path.Combine("tools", "NesTest", "fixtures", "atari", f)), null);
             yield break;
         }
         foreach (var folder in SetFolders[fam.Id])
@@ -90,7 +102,7 @@ static class LrTest
                 if (bytes == null) continue;
                 try { if (LrOurs.Load(bytes, entry, null) == null) continue; }
                 catch (Exception e) when (e is InvalidDataException or NotSupportedException) { continue; }
-                yield return (entry, bytes);
+                yield return (entry, bytes, null);
                 break;
             }
         }
@@ -125,15 +137,18 @@ static class LrTest
         Check(pulled && none && pushed && p[20] == 9 && !m.Push(), "mirror: core memory pulled in, frontend writes pushed back (a cheat or loaded .srm), nothing pushed when unchanged");
     }
 
-    static void Identity(CoreFamily fam, string name, byte[] data, string? dll, int frames, string tmp)
+    static void Identity(CoreFamily fam, string name, byte[] data, string? disc, string? dll, int frames, string tmp)
     {
         string label = $"{fam.Id} ({(dll == null ? "in-process exports" : Path.GetFileName(dll))}) {name}";
-        var ours = LrOurs.Load(data, name, null);
+        var ours = LrOurs.Load(data, name, null, path: disc);
         if (ours == null) { Check(false, label + ": loads directly"); return; }
         using var host = new LrHost(dll, Path.Combine(tmp, "system"), Path.Combine(tmp, "saves"));
-        string path = Path.Combine(tmp, "content", name);
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllBytes(path, data);
+        string path = disc ?? Path.Combine(tmp, "content", name); // a disc stays beside its track files
+        if (disc == null)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllBytes(path, data);
+        }
         if (!host.LoadGame(path, data)) { Check(false, label + ": retro_load_game"); return; }
         Check(host.PixelFormat == RetroPixelFormat.Xrgb8888 && host.Name.StartsWith("BeamRacer", StringComparison.Ordinal) && host.Extensions.Length > 0
             && host.Descriptors.Count > 0 && Math.Abs(host.Av.Fps - ours.Core.FrameRate) < 1e-9 && host.Av.SampleRate == CoreFactory.SampleRate,

@@ -50,6 +50,7 @@ static partial class CoreTest
         GameAndWatchCore(); // CoreTest.Gw.cs
         MegaDriveCore(); // CoreTest.Md.cs
         CommodoreCores(); // CoreTest.Cbm.cs
+        MsxCores(); // CoreTest.Msx.cs
         MarsCore(); // CoreTest.Mars.cs
         PcEngineCore(); // CoreTest.Pce.cs
         BiosSuite("all");

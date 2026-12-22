@@ -20,20 +20,23 @@ public static class ConsoleSystems
         ConsoleSystem.GameGear => "Game Gear",
         ConsoleSystem.MegaDrive => "Mega Drive / Genesis",
         ConsoleSystem.Sega32X => "32X",
+        ConsoleSystem.SegaCd => "Sega CD / Mega-CD",
         ConsoleSystem.PcEngine => "PC Engine / TurboGrafx-16",
         ConsoleSystem.SuperGrafx => "SuperGrafx",
         ConsoleSystem.PcEngineCd => "PC Engine CD",
         ConsoleSystem.Vic20 => "VIC-20",
         ConsoleSystem.Commodore64 => "Commodore 64",
+        ConsoleSystem.Msx => "MSX",
+        ConsoleSystem.Msx2 => "MSX2",
         ConsoleSystem.Test => "Test core",
         _ => Platforms.Find(s)?.Name ?? "Unknown system",
     };
 
-    /// <summary>The console whose controller and input settings a system uses: the 32X's are the Mega Drive's (it is an add-on
+    /// <summary>The console whose controller and input settings a system uses: the 32X's and the Sega CD's are the Mega Drive's (add-ons
     /// read through the Mega Drive's pads), the SuperGrafx's and the PC Engine CD's the PC Engine's; every other system its own.</summary>
     public static ConsoleSystem InputFamily(ConsoleSystem s) => s switch
     {
-        ConsoleSystem.Sega32X => ConsoleSystem.MegaDrive,
+        ConsoleSystem.Sega32X or ConsoleSystem.SegaCd => ConsoleSystem.MegaDrive,
         ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd => ConsoleSystem.PcEngine,
         _ => s,
     };
@@ -49,10 +52,11 @@ public static class ConsoleSystems
         ConsoleSystem.PokemonMini => 4000000.0 / (65 * 856),
         ConsoleSystem.GameAndWatch => 64.0,
         ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear => 3579545.0 / (228 * 262),
-        ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X => 53693175.0 / (3420 * 262),
+        ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X or ConsoleSystem.SegaCd => 53693175.0 / (3420 * 262),
         ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd => 21477272.7 / (1365 * 263),
         ConsoleSystem.Vic20 => 1022727.0 / (65 * 261),
         ConsoleSystem.Commodore64 => 1022727.0 / (65 * 263),
+        ConsoleSystem.Msx or ConsoleSystem.Msx2 => 3579545.0 / (228 * 262),
         _ when Platforms.Find(s)?.Info is { } p => p.NominalFrameRate,
         _ => Pacing.HostRate.NtscFps,
     };

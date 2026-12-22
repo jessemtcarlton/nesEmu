@@ -21,7 +21,8 @@ pictures and sound per frame. This page records which reference cores were used,
 
 Windows x64 nightly builds from the libretro buildbot, `https://buildbot.libretro.com/nightly/windows/x86_64/latest/`, and the
 core information files from `https://buildbot.libretro.com/assets/frontend/info.zip` (name, version, licence below are from
-those `.info` files and the buildbot listing; downloaded 2026-12-22).
+those `.info` files and the buildbot listing; downloaded 2026-12-22). Sega CD games: CHD images from the user's collection,
+converted to .cue / .bin with MAME's chdman into the temporary folder (CHD is not read by BeamRacer).
 
 | System(s) | Core | DLL | Version (.info) | Build date (buildbot) | Licence (.info) | Firmware used |
 |---|---|---|---|---|---|---|
@@ -31,7 +32,7 @@ those `.info` files and the buildbot listing; downloaded 2026-12-22).
 | Super NES | bsnes | `bsnes_libretro.dll` | 115 | 2026-12-21 | GPLv3 | none |
 | Super NES (second opinion, not in the first pass) | Mesen-S | `mesen-s_libretro.dll` | 0.4.0 | 2026-12-21 | GPLv3 | none |
 | GBA | mGBA | `mgba_libretro.dll` | 0.10-dev | 2026-12-21 | MPL-2.0 | none (its own high-level BIOS) |
-| SG-1000, Master System, Game Gear, Mega Drive | Genesis Plus GX | `genesis_plus_gx_libretro.dll` | v1.7.4 | 2026-12-21 | Non-commercial | none |
+| SG-1000, Master System, Game Gear, Mega Drive, Sega CD | Genesis Plus GX | `genesis_plus_gx_libretro.dll` | v1.7.4 | 2026-12-21 | Non-commercial | Sega CD: `bios_CD_U.bin`, `bios_CD_E.bin`, `bios_CD_J.bin` (the user's, from the "BIOS Files" folder of the Sega CD collection on X:) |
 | 32X | PicoDrive | `picodrive_libretro.dll` | 1.99 | 2026-12-21 | MAME | none |
 | PC Engine | Beetle PCE | `mednafen_pce_libretro.dll` | v0.9.38.7 | 2026-12-21 | GPL-2.0-or-later | none (HuCards) |
 | SuperGrafx | Beetle SuperGrafx | `mednafen_supergrafx_libretro.dll` | v1.23.0 | 2026-12-21 | GPL-2.0-or-later | none (HuCards) |
@@ -44,14 +45,16 @@ those `.info` files and the buildbot listing; downloaded 2026-12-22).
 | Atari 5200 | Atari800 | `atari800_libretro.dll` | 7.3.0 | 2026-12-21 | GPL-2.0-or-later | `5200.rom` (the user's, from the No-Intro BIOS zip) |
 | Commodore 64 | VICE x64 | `vice_x64_libretro.dll` | 3.10 | 2026-12-21 | GPLv2 | none (VICE carries its own ROMs) |
 | VIC-20 | VICE xvic | `vice_xvic_libretro.dll` | 3.10 | 2026-12-21 | GPLv2 | none |
+| MSX, MSX2 | blueMSX | `bluemsx_libretro.dll` | SVN | 2026-12-21 | GPLv2 | its system files (`Machines`, `Databases`) from the buildbot's `assets/system/blueMSX.zip`, copied whole into the temporary system folder |
 
 Not compared: Game & Watch (the libretro `gw` core runs its own simulator format, not ROM dumps of the SM5xx programs BeamRacer
-loads), Sega CD and PC Engine CD (not in the first pass), the Atari 8-bit computers (not a BeamRacer core yet).
+loads), PC Engine CD (no BeamRacer libretro export for it yet), the Atari 8-bit computers (not a BeamRacer core yet).
 
 ## What "the same input" means
 
 Both sides start from power-on and get the compat sweep's scripted pad (`CompatTest.ScriptedInput`: Start taps from frame
-600, A taps, walking right) on player 1. BeamRacer's buttons are found on the RetroPad by `PadMap` (the same table the
+600, A taps, walking right) on player 1. BeamRacer gets the same system folder as the reference core, so where the user's firmware is staged (Lynx, 5200, Sega
+CD) both run it; elsewhere BeamRacer runs its own built-in firmware. BeamRacer's buttons are found on the RetroPad by `PadMap` (the same table the
 exported libretro cores use); the reference core's by its input descriptors (RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS):
 the RetroPad id whose description names our button (for example the Mega Drive's "C", the PC Engine's "I"). Where a core
 names nothing that matches, the same RetroPad id is used, and the report says so (`inputMap` in each game's JSON).

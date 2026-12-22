@@ -27,10 +27,14 @@ using BeamRacer.Libretro.Abi;
 static class LrCompare
 {
     /// <summary>A system compared: its set id (as docs/site/data/compat), the reference core, where its games are, core options
-    /// for the reference core, firmware it needs (a zip on X: and the name it is copied as into the temp system directory).</summary>
-    internal sealed record LrSystem(string Id, string Name, string Core, string[] Folders, string[] Options, (string Zip, string As)[] Firmware);
+    /// for the reference core, firmware it needs (a zip on X: and the name it is copied as into the temp system directory). Pattern: the
+    /// game files (cue sheets for discs, searched in subfolders too); Tree: a folder copied whole into the system directory (a
+    /// reference core's own machine files).</summary>
+    internal sealed record LrSystem(string Id, string Name, string Core, string[] Folders, string[] Options, (string Zip, string As)[] Firmware,
+        string Pattern = "*.zip", string? Tree = null);
 
     const string Console_ = @"X:\Emulators\Console";
+    const string SegaCdBios = @"X:\Emulators\Roms\cylums-sega-cd-rom-collection\Cylum's Sega CD ROM Collection (02-19-2021)\BIOS Files";
 
     internal static readonly LrSystem[] Systems =
     [
@@ -52,6 +56,10 @@ static class LrCompare
         new("a7800", "Atari 7800", "prosystem", ["Atari - 7800"], [], []),
         new("lynx", "Atari Lynx", "handy", ["Atari - Lynx (LYX)"], [], [(Console_ + @"\Atari - Lynx\[BIOS] Atari Lynx (USA, Europe).zip", "lynxboot.img")]),
         new("a5200", "Atari 5200", "atari800", ["Atari - 5200"], ["atari800_system=5200"], [(Console_ + @"\Atari - 5200\[BIOS] Atari 5200 (USA).zip", "5200.rom")]),
+        new("segacd", "Sega CD", "genesis_plus_gx", [@"F:\beamracer_tmp\lrdiscs"], [],
+            [(SegaCdBios + @"\bios_CD_U.bin", "bios_CD_U.bin"), (SegaCdBios + @"\bios_CD_E.bin", "bios_CD_E.bin"), (SegaCdBios + @"\bios_CD_J.bin", "bios_CD_J.bin")], "*.cue"),
+        new("msx", "MSX", "bluemsx", [@"F:\beamracer_tmp\lrsets\Microsoft - MSX"], ["bluemsx_msxtype=MSX", "bluemsx_rtc_source=fixed epoch"], [], Tree: @"F:\beamracer_tmp\lrcores\bluemsx-system"),
+        new("msx2", "MSX2", "bluemsx", [@"F:\beamracer_tmp\lrsets\Microsoft - MSX2"], ["beamracer_msx_model=msx2", "bluemsx_msxtype=MSX2", "bluemsx_rtc_source=fixed epoch"], [], Tree: @"F:\beamracer_tmp\lrcores\bluemsx-system"),
         new("c64", "Commodore 64", "vice_x64", [Console_ + @"\Commodore - 64"], [], []),
         new("vic20", "VIC-20", "vice_xvic", [Console_ + @"\Commodore - VIC-20"], [], []),
     ];
@@ -135,6 +143,17 @@ static class LrCompare
     static bool StageFirmware(LrSystem sys, string sysDir)
     {
         Directory.CreateDirectory(sysDir);
+        if (sys.Tree != null)
+        {
+            if (!Directory.Exists(sys.Tree)) return false;
+            foreach (var f in Directory.EnumerateFiles(sys.Tree, "*", SearchOption.AllDirectories))
+            {
+                string dest = Path.Combine(sysDir, Path.GetRelativePath(sys.Tree, f));
+                if (File.Exists(dest)) continue;
+                Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+                File.Copy(f, dest);
+            }
+        }
         foreach (var (zip, name) in sys.Firmware)
         {
             string dest = Path.Combine(sysDir, name);
@@ -153,7 +172,7 @@ static class LrCompare
     {
         string[] skip = ["(Beta", "(Proto", "(Demo", "(Pirate", "(Unl", "(Sample", "(Program)", "[BIOS]", "(Aftermarket", "(Kiosk"];
         var all = sys.Folders.Select(f => Path.IsPathRooted(f) ? f : Path.Combine(roms, f)).Where(Directory.Exists)
-            .SelectMany(d => Directory.EnumerateFiles(d, "*.zip"))
+            .SelectMany(d => Directory.EnumerateFiles(d, sys.Pattern, sys.Pattern == "*.zip" ? SearchOption.TopDirectoryOnly : SearchOption.AllDirectories))
             .Where(f => !skip.Any(s => Path.GetFileName(f).Contains(s, StringComparison.OrdinalIgnoreCase)))
             .Order(StringComparer.OrdinalIgnoreCase).ToList();
         if (all.Count <= count) return all;
@@ -169,7 +188,9 @@ static class LrCompare
         JsonObject result;
         try
         {
-            Child(["lrcompare", "capture", "--side", "ours", "--rom", rom, "--frames", frames.ToString(System.Globalization.CultureInfo.InvariantCulture), "--out", oursDir]);
+            var oursArgs = new List<string> { "lrcompare", "capture", "--side", "ours", "--rom", rom, "--frames", frames.ToString(System.Globalization.CultureInfo.InvariantCulture), "--out", oursDir, "--sysdir", sysDir };
+            foreach (var o in sys.Options) { oursArgs.Add("--opt"); oursArgs.Add(o); } // ours takes the beamracer_* ones
+            Child([.. oursArgs]);
             var oursMeta = Meta(oursDir);
             var args = new List<string> { "lrcompare", "capture", "--side", "ref", "--core", dll, "--rom", rom, "--frames", frames.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 "--out", refDir, "--sysdir", sysDir, "--names", (string?)oursMeta?["names"] ?? "" };

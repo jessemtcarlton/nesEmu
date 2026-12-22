@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- BeamRacer's cores as libretro cores (docs/site/manual/libretro.md). Built as a plain library it is the managed
        implementation that NesTest drives in-process (lrtest); published with NativeAOT it is a C-ABI DLL exporting the libretro
-       API (Exports.cs). One DLL per core family: LrFamily picks the family (nes, gb, snes, gba, sms, md, pce, vb, pm, gw, cbm,
+       API (Exports.cs). One DLL per core family: LrFamily picks the family (nes, gb, snes, gba, sms, md, pce, vb, pm, gw, cbm, msx,
        atari; "all" = every core in one DLL), which sets the LR_* constants the factory is compiled with, so the trimmer drops
        the other cores. Every core project is referenced either way (one restore graph for all families); only the published
        DLL differs. The libretro API header (libretro.h, MIT) is the interface specification; these bindings are written from it. -->
@@ -20,7 +20,7 @@
     <AssemblyName Condition="'$(LrFamily)' != 'all'">beamracer_$(LrFamily)_libretro</AssemblyName>
     <IntermediateOutputPath>obj\$(Configuration)\$(LrFamily)\</IntermediateOutputPath>
     <OutputPath>bin\$(Configuration)\$(LrFamily)\</OutputPath>
-    <DefineConstants Condition="'$(LrFamily)' == 'all'">$(DefineConstants);LR_NES;LR_GB;LR_SNES;LR_GBA;LR_SMS;LR_MD;LR_PCE;LR_VB;LR_PM;LR_GW;LR_CBM;LR_ATARI</DefineConstants>
+    <DefineConstants Condition="'$(LrFamily)' == 'all'">$(DefineConstants);LR_NES;LR_GB;LR_SNES;LR_GBA;LR_SMS;LR_MD;LR_PCE;LR_VB;LR_PM;LR_GW;LR_CBM;LR_MSX;LR_ATARI</DefineConstants>
     <DefineConstants Condition="'$(LrFamily)' != 'all'">$(DefineConstants);LR_$(LrFamily.ToUpperInvariant())</DefineConstants>
   </PropertyGroup>
   <!-- dotnet publish -r win-x64 -c Release -p:LrFamily=nes: a native DLL (NativeAOT, shared library) -->
@@ -39,8 +39,8 @@
     <TrimmerRootAssembly Include="GbCore" Condition="'$(LrFamily)' == 'gb' Or '$(LrFamily)' == 'all'" />
     <TrimmerRootAssembly Include="SnesCore" Condition="'$(LrFamily)' == 'snes' Or '$(LrFamily)' == 'all'" />
     <TrimmerRootAssembly Include="GbaCore" Condition="'$(LrFamily)' == 'gba' Or '$(LrFamily)' == 'all'" />
-    <TrimmerRootAssembly Include="Z80Core" Condition="'$(LrFamily)' == 'sms' Or '$(LrFamily)' == 'md' Or '$(LrFamily)' == 'all'" />
-    <TrimmerRootAssembly Include="SmsCore" Condition="'$(LrFamily)' == 'sms' Or '$(LrFamily)' == 'md' Or '$(LrFamily)' == 'all'" />
+    <TrimmerRootAssembly Include="Z80Core" Condition="'$(LrFamily)' == 'msx' Or '$(LrFamily)' == 'sms' Or '$(LrFamily)' == 'md' Or '$(LrFamily)' == 'all'" />
+    <TrimmerRootAssembly Include="SmsCore" Condition="'$(LrFamily)' == 'msx' Or '$(LrFamily)' == 'sms' Or '$(LrFamily)' == 'md' Or '$(LrFamily)' == 'all'" />
     <TrimmerRootAssembly Include="M68kCore" Condition="'$(LrFamily)' == 'md' Or '$(LrFamily)' == 'all'" />
     <TrimmerRootAssembly Include="Sh2Core" Condition="'$(LrFamily)' == 'md' Or '$(LrFamily)' == 'all'" />
     <TrimmerRootAssembly Include="MdCore" Condition="'$(LrFamily)' == 'md' Or '$(LrFamily)' == 'all'" />
@@ -50,6 +50,7 @@
     <TrimmerRootAssembly Include="GwCore" Condition="'$(LrFamily)' == 'gw' Or '$(LrFamily)' == 'all'" />
     <TrimmerRootAssembly Include="Mos6502Core" Condition="'$(LrFamily)' == 'cbm' Or '$(LrFamily)' == 'atari' Or '$(LrFamily)' == 'all'" />
     <TrimmerRootAssembly Include="CommodoreCore" Condition="'$(LrFamily)' == 'cbm' Or '$(LrFamily)' == 'all'" />
+    <TrimmerRootAssembly Include="MsxCore" Condition="'$(LrFamily)' == 'msx' Or '$(LrFamily)' == 'all'" />
     <TrimmerRootAssembly Include="AtariCore" Condition="'$(LrFamily)' == 'atari' Or '$(LrFamily)' == 'all'" />
   </ItemGroup>
   <ItemGroup>
@@ -68,6 +69,7 @@
     <ProjectReference Include="..\GwCore\GwCore.csproj" />
     <ProjectReference Include="..\Mos6502Core\Mos6502Core.csproj" />
     <ProjectReference Include="..\CommodoreCore\CommodoreCore.csproj" />
+    <ProjectReference Include="..\MsxCore\MsxCore.csproj" />
     <ProjectReference Include="..\AtariCore\AtariCore.csproj" />
   </ItemGroup>
   <ItemGroup>

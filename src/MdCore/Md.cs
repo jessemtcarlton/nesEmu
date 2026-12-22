@@ -72,6 +72,7 @@ public sealed partial class Md : IM68kBus, IZ80Bus
     public void Load(byte[] rom, string? fileName = null)
     {
         var cart = MdCartridge.Parse(rom);
+        DetachMcd();
         Cart = cart;
         SetupMars(Mars.IsMarsRom(cart.Rom, fileName), fileName);
         _rom = cart.Rom;
@@ -113,6 +114,7 @@ public sealed partial class Md : IM68kBus, IZ80Bus
         FrameCount = 0;
         ResetAudio();
         Mars?.PowerOn(0);
+        Mcd?.PowerOn();
         Reset();
     }
 
@@ -136,6 +138,7 @@ public sealed partial class Md : IM68kBus, IZ80Bus
         _audioAt = now;
         Cpu.Reset();
         Mars?.Reset(now);
+        Mcd?.Reset();
         UpdateIrq();
     }
 
@@ -164,6 +167,7 @@ public sealed partial class Md : IM68kBus, IZ80Bus
     void RunCpu(long until)
     {
         var mars = Mars;
+        if (Mcd is { } mcd) { RunWithMcd(mcd, until); return; }
         if (mars == null) { Run68k(until); return; }
         while (Cpu.Cycles * 7 < until)
         {
@@ -342,8 +346,9 @@ public sealed partial class Md : IM68kBus, IZ80Bus
     public ushort Read16(uint a)
     {
         a &= 0xFFFFFF;
-        if (a < 0x400000) return a < 0x100 && MarsVectors ? MarsVector16(a) : ReadCart16(a);
+        if (a < 0x400000) return Mcd != null ? Mcd.MainRead16(a) : a < 0x100 && MarsVectors ? MarsVector16(a) : ReadCart16(a);
         if (a >= 0xE00000) return (ushort)(_ram[a & 0xFFFE] << 8 | _ram[(a & 0xFFFF) | 1]);
+        if (Mcd != null && a < 0x800000) return Mcd.MainRead16(a);
         if (a >= 0xC00000) return (a & 0xE700E0) == 0xC00000 ? ReadVdp(a & 0x1F, Now) : (ushort)0;
         if (a >= 0xA00000 && a < 0xA20000) return ReadSystem16(a);
         if (Mars != null && a >= 0x840000 && a < 0xA00000) return ReadMarsWindow16(a);
@@ -353,8 +358,9 @@ public sealed partial class Md : IM68kBus, IZ80Bus
     public byte Read8(uint a)
     {
         a &= 0xFFFFFF;
-        if (a < 0x400000) return a < 0x100 && MarsVectors ? (byte)(MarsVector16(a) >> ((a & 1) == 0 ? 8 : 0)) : ReadCart8(a);
+        if (a < 0x400000) return Mcd != null ? Mcd.MainRead8(a) : a < 0x100 && MarsVectors ? (byte)(MarsVector16(a) >> ((a & 1) == 0 ? 8 : 0)) : ReadCart8(a);
         if (a >= 0xE00000) return _ram[a & 0xFFFF];
+        if (Mcd != null && a < 0x800000) return Mcd.MainRead8(a);
         if (a >= 0xC00000)
         {
             if ((a & 0xE700E0) != 0xC00000) return 0;
@@ -374,6 +380,7 @@ public sealed partial class Md : IM68kBus, IZ80Bus
     {
         a &= 0xFFFFFF;
         if (a >= 0xE00000) { _ram[a & 0xFFFE] = (byte)(v >> 8); _ram[(a & 0xFFFF) | 1] = (byte)v; return; }
+        if (Mcd != null && a < 0x800000) { Mcd.MainWrite(a & ~1u, v, 3); return; }
         if (a < 0x400000) { if (!WriteMarsVector(a, v, 3)) WriteCart16(a, v); return; }
         if (a >= 0xC00000)
         {
@@ -390,6 +397,7 @@ public sealed partial class Md : IM68kBus, IZ80Bus
     {
         a &= 0xFFFFFF;
         if (a >= 0xE00000) { _ram[a & 0xFFFF] = v; return; }
+        if (Mcd != null && a < 0x800000) { Mcd.MainWrite(a & ~1u, (ushort)(v << 8 | v), (a & 1) == 0 ? 2 : 1); return; }
         if (a < 0x400000) { if (!WriteMarsVector(a, (ushort)(v << 8 | v), (a & 1) == 0 ? 2 : 1)) WriteCart8(a, v); return; }
         if (a >= 0xC00000)
         {
@@ -421,6 +429,7 @@ public sealed partial class Md : IM68kBus, IZ80Bus
     internal ushort DmaRead(uint a)
     {
         a &= 0xFFFFFF;
+        if (Mcd != null && a < 0x400000) return Mcd.DmaRead16(a);
         if (a < 0x400000) return ReadCart16(a);
         if (Mars != null && a >= 0x880000 && a < 0xA00000) return ReadMarsWindow16(a);
         if (a >= 0xE00000) return (ushort)(_ram[a & 0xFFFE] << 8 | _ram[(a & 0xFFFF) | 1]);
@@ -500,6 +509,7 @@ public sealed partial class Md : IM68kBus, IZ80Bus
 
     ushort ReadSystem16(uint a)
     {
+        if (Mcd != null && (a & 0xFFFFC0) == 0xA12000) return Mcd.MainRegister(a);
         if (Mars != null && a >= 0xA130EC && a < 0xA15400 && IsMarsRegister(a)) return ReadMarsRegister(a);
         if (a < 0xA10000)
         {
@@ -515,6 +525,11 @@ public sealed partial class Md : IM68kBus, IZ80Bus
 
     byte ReadSystem8(uint a)
     {
+        if (Mcd != null && (a & 0xFFFFC0) == 0xA12000)
+        {
+            ushort w = Mcd.MainRegister(a & ~1u);
+            return (a & 1) == 0 ? (byte)(w >> 8) : (byte)w;
+        }
         if (Mars != null && a >= 0xA130EC && a < 0xA15400 && IsMarsRegister(a))
         {
             ushort w = ReadMarsRegister(a & ~1u);
@@ -528,6 +543,7 @@ public sealed partial class Md : IM68kBus, IZ80Bus
 
     void WriteSystem16(uint a, ushort v)
     {
+        if (Mcd != null && (a & 0xFFFFC0) == 0xA12000) { Mcd.WriteMainRegister(a, v, 3); return; }
         if (Mars != null && a >= 0xA15100 && a < 0xA15400) { MarsTrace?.Invoke(true, a, v); Mars.Write68k(a, v, Now); return; }
         if (a < 0xA10000) { WriteZ80Space(a, (byte)(v >> 8)); return; }
         if (a < 0xA10020) { WriteIo(a | 1, (byte)v); return; }
@@ -536,6 +552,7 @@ public sealed partial class Md : IM68kBus, IZ80Bus
 
     void WriteSystem8(uint a, byte v)
     {
+        if (Mcd != null && (a & 0xFFFFC0) == 0xA12000) { Mcd.WriteMainRegister(a & ~1u, (ushort)(v << 8 | v), (a & 1) == 0 ? 2 : 1); return; }
         if (Mars != null && a >= 0xA15100 && a < 0xA15400) { MarsTrace?.Invoke(true, a, v); Mars.Write68k(a & ~1u, (ushort)(v << 8 | v), Now, (a & 1) == 0 ? 2 : 1); return; }
         if (a < 0xA10000) { WriteZ80Space(a, v); return; }
         if (a < 0xA10020) { WriteIo(a, v); return; }

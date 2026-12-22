@@ -16,6 +16,7 @@
 | Game Gear | stereo (its sound chip can place each channel left, right or both) |
 | SG-1000, Master System | mono (FM unit included) |
 | Mega Drive / Genesis, 32X | stereo |
+| Sega CD / Mega-CD | stereo: the Mega Drive's sound plus the PCM chip's eight channels and CD audio |
 | Plugin platforms | as the plugin produces it |
 
 **Stereo** plays the left and right channels as the console made them. **Mono** mixes left and right to the middle:

@@ -32,8 +32,8 @@ static class LrCapture
             var (entry, data) = LrCompare.Extract(rom);
             if (data == null) throw new InvalidDataException("no game in the zip");
             meta["entry"] = entry;
-            if (side == "ref") CaptureRef(dll!, entry, data, frames, outDir, sysDir ?? Path.Combine(outDir, "system"), names, opts, meta);
-            else CaptureOurs(entry, data, frames, outDir, sysDir, meta);
+            if (side == "ref") CaptureRef(dll!, entry, data, NesCore.Systems.RomFiles.IsCdName(rom) ? rom : null, frames, outDir, sysDir ?? Path.Combine(outDir, "system"), names, opts, meta);
+            else CaptureOurs(entry, data, frames, outDir, sysDir, opts, NesCore.Systems.RomFiles.IsCdName(rom) ? rom : null, meta);
         }
         catch (Exception e) when (e is not OutOfMemoryException)
         {
@@ -76,11 +76,14 @@ static class LrCapture
         public void Dispose() { Ram.Dispose(); Video.Dispose(); Audio.Dispose(); _z.Dispose(); }
     }
 
-    static void CaptureRef(string dll, string entry, byte[] data, int frames, string outDir, string sysDir, string names, Dictionary<string, string> opts, JsonObject meta)
+    static void CaptureRef(string dll, string entry, byte[] data, string? disc, int frames, string outDir, string sysDir, string names, Dictionary<string, string> opts, JsonObject meta)
     {
-        string content = Path.Combine(outDir, "content", entry);
-        Directory.CreateDirectory(Path.GetDirectoryName(content)!);
-        File.WriteAllBytes(content, data);
+        string content = disc ?? Path.Combine(outDir, "content", entry); // a disc stays beside its track files
+        if (disc == null)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(content)!);
+            File.WriteAllBytes(content, data);
+        }
         using var host = new LrHost(dll, sysDir, Path.Combine(outDir, "saves"));
         foreach (var (k, v) in opts) host.OptionOverrides[k] = v;
         meta["core"] = host.Name; meta["version"] = host.Version; meta["dll"] = Path.GetFileName(dll);
@@ -170,9 +173,9 @@ static class LrCapture
         return ours.Split('|').Any(o => N(desc) == N(o));
     }
 
-    static void CaptureOurs(string entry, byte[] data, int frames, string outDir, string? sysDir, JsonObject meta)
+    static void CaptureOurs(string entry, byte[] data, int frames, string outDir, string? sysDir, Dictionary<string, string> opts, string? disc, JsonObject meta)
     {
-        var ours = LrOurs.Load(data, entry, sysDir) ?? throw new NotSupportedException("no BeamRacer core runs " + entry);
+        var ours = LrOurs.Load(data, entry, sysDir, opts, disc) ?? throw new NotSupportedException("no BeamRacer core runs " + entry);
         var core = ours.Core;
         meta["core"] = "BeamRacer"; meta["version"] = BeamRacer.Libretro.RetroCore.Version;
         meta["system"] = ConsoleSystems.Name(core.System);

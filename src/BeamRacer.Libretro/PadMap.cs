@@ -30,7 +30,7 @@ public sealed class PadMap
         {
             ConsoleSystem.Sg1000 or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear =>
                 ["1", "", "", "Pause|Start", null, null, null, null, "2", "", "", "", "", "", "", ""],
-            ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X =>
+            ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X or ConsoleSystem.SegaCd =>
                 ["B", "A", "Mode", "Start", null, null, null, null, "C", "Y", "X", "Z", "", "", "", ""],
             ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd =>
                 ["II", "III", "Select", "Run", null, null, null, null, "I", "IV", "V", "VI", "", "", "", ""],
@@ -42,6 +42,8 @@ public sealed class PadMap
                 ["Time", "Alarm", "Game B", "Game A", null, null, null, null, "Action", "", "", "", "", "", "", ""],
             ConsoleSystem.Vic20 or ConsoleSystem.Commodore64 =>
                 ["Fire", "", "Space", "Return", null, null, null, null, "Fire 2", "", "", "", "", "", "", ""],
+            ConsoleSystem.Msx or ConsoleSystem.Msx2 =>
+                ["Trigger A", "", "Space", "Return", null, null, null, null, "Trigger B", "", "", "", "", "", "", ""],
             _ when platformId != null => null, // plugin platforms: by role
             _ => ["B", "Y", "Select", "Start", null, null, null, null, "A", "X", "L", "R", "", "", "", ""],
         };

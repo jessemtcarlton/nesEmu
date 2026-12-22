@@ -47,6 +47,10 @@ public sealed partial class M68k
     public bool Halted;
     /// <summary>TAS writes its result back. The Mega Drive's bus does not complete TAS's write cycle, so it sets this false.</summary>
     [NonState] public bool TasWriteBack = true;
+    /// <summary>Called for a line-A opcode (Axxxh) with the opcode and its address before the line-A exception is taken: a built-in
+    /// firmware implements its routines in C# behind such opcodes (the Sega CD BIOS calls). <see cref="LineAResult.Exception"/>
+    /// takes the exception as usual (a game's own line-A use).</summary>
+    [NonState] public Func<ushort, uint, LineAResult>? LineAHook;
 
     /// <summary>The previous interrupt level seen at an instruction boundary, for the level-7 edge.</summary>
     int _lastIrq;

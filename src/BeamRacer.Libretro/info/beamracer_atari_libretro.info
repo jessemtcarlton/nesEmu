@@ -1,7 +1,7 @@
 # BeamRacer Atari core (MIT). Built from src/BeamRacer.Libretro with -p:LrFamily=atari; see docs/site/manual/libretro.md
 display_name = "Atari - 2600 / 7800 / 5200 / Lynx (BeamRacer)"
 authors = "BeamRacer contributors"
-supported_extensions = "a26|a78|a52|lnx"
+supported_extensions = "a26|a78|a52|lnx|lyx"
 corename = "BeamRacer Atari"
 categories = "Emulator"
 license = "MIT"

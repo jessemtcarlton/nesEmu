@@ -26,13 +26,13 @@ sealed class LrOurs
     public IReadOnlyList<PadMap> PadMaps => _pads;
 
     /// <summary>Loads a game with the options' defaults (or <paramref name="options"/>) and firmware from <paramref name="systemDir"/>.</summary>
-    public static LrOurs? Load(byte[] data, string fileName, string? systemDir, IReadOnlyDictionary<string, string>? options = null)
+    public static LrOurs? Load(byte[] data, string fileName, string? systemDir, IReadOnlyDictionary<string, string>? options = null, string? path = null)
     {
         if (CoreFactory.SystemOf(data, fileName) is not { } sys) return null;
         var fam = CoreFactory.FamilyOf(sys)!;
         string Opt(string k) => options != null && options.TryGetValue(k, out var v) ? v : fam.Options.FirstOrDefault(o => o.Key == k)?.Default ?? "";
         byte[]? Fw(string n) => systemDir != null && File.Exists(Path.Combine(systemDir, n)) ? File.ReadAllBytes(Path.Combine(systemDir, n)) : null;
-        return new LrOurs(CoreFactory.Load(sys, data, fileName, Opt, Fw));
+        return new LrOurs(CoreFactory.Load(sys, data, fileName, Opt, Fw, path));
     }
 
     public void RunFrame()

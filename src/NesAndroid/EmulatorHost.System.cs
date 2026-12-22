@@ -134,7 +134,7 @@ public sealed unsafe partial class EmulatorHost
             AddTilt(ref frame); // MBC7: the accelerometer travels in bytes 1-4 (EmulatorHost.Sensors.cs)
             return PortInput.FromFrame(frame);
         }
-        if (SnesActive || MdActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags };
+        if (SnesActive || MdActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags, Tail = q.Tail }; // the tail: the Sega CD's media commands
         if (PceActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Turbo = q.Turbo, TurboPeriod = q.TurboPeriod, ZapperX = q.ZapperX, ZapperY = q.ZapperY, Paddle = q.Paddle, PowerPad = (byte)q.PowerPad, Flags = (byte)(q.Flags & (PortInput.FlagReset | PortInput.FlagPower)) };
         if (_core is PluginConsoleCore pc) return PluginFrame(pc.Platform, q); // EmulatorHost.Plugins.cs
         if (SmsActive)
@@ -184,8 +184,12 @@ public sealed unsafe partial class EmulatorHost
     {
         // the VIC-20 and the C64 open programs, cartridges, disks and tapes their own way (CbmContent: a zip's several files)
         var cbm = RomFiles.IsCommodore(system) ? CbmContent.Open(data, displayName, patch) : null;
-        var file = cbm != null ? null : RomImage.Read(data, displayName, RomFiles.Extensions(system), patch, patchName, system == ConsoleSystem.SuperNes);
-        var image = cbm?.Image ?? file!.Image;
+        if (system == ConsoleSystem.PcEngineCd) throw new InvalidDataException("PC Engine CD-ROM discs are not emulated yet.");
+        // a Sega CD disc is read in place (EmulatorHost.SegaCd.cs): its "image" is the disc's identity
+        var disc = system == ConsoleSystem.SegaCd ? PrepareDiscs(displayName) : default((byte[] Identity, Action Load)?);
+        var msx = RomFiles.IsMsx(system) ? MsxCore.MsxContent.Open(data, displayName, patch) : null; // cartridges, tapes, disk sets
+        var file = cbm != null || msx != null || disc != null ? null : RomImage.Read(data, displayName, RomFiles.Extensions(system), patch, patchName, system == ConsoleSystem.SuperNes);
+        var image = disc?.Identity ?? cbm?.Image ?? msx?.Image ?? file!.Image;
         ICartridgeCore core;
         Action load;
         switch (system)
@@ -240,6 +244,10 @@ public sealed unsafe partial class EmulatorHost
                 };
                 break;
             }
+            case ConsoleSystem.SegaCd:
+                core = Md;
+                load = disc!.Value.Load;
+                break;
             case ConsoleSystem.Vic20:
             case ConsoleSystem.Commodore64:
             {
@@ -250,6 +258,21 @@ public sealed unsafe partial class EmulatorHost
                 {
                     if (cbm!.Media != null && saveBase != null) NesCore.Media.MediaOverlay.LoadAll(System.IO.Path.Combine(_saveDir, saveBase), cbm.Media);
                     cbm.LoadInto(m);
+                };
+                break;
+            }
+            case ConsoleSystem.Msx:
+            case ConsoleSystem.Msx2:
+            {
+                var m = MakeMsx(system, displayName, ephemeralName != null);
+                string? saveBase = ephemeralName == null ? SaveBaseFor(identityName ?? displayName, patch != null ? patchName ?? "patch" : null) : null;
+                core = m;
+                load = () =>
+                {
+                    if (msx!.Media == null && MsxCore.Msx.DiskExtensions.Contains(System.IO.Path.GetExtension(msx.FileName).ToLowerInvariant()))
+                        msx.Media = new NesCore.Media.MediaSet([new NesCore.Media.MediaImage(System.IO.Path.GetFileNameWithoutExtension(msx.FileName), msx.FileName, msx.Data)]);
+                    if (msx.Media != null && saveBase != null) NesCore.Media.MediaOverlay.LoadAll(System.IO.Path.Combine(_saveDir, saveBase), msx.Media);
+                    msx.LoadInto(m);
                 };
                 break;
             }
@@ -355,6 +378,7 @@ public sealed unsafe partial class EmulatorHost
         _core = Nes;
         AttachKeyboard();
         _gameImage = null; _lastSaved = null;
+        Md.CloseDiscs(); // a Sega CD game's files
         _hdValid = false;
         ApplyDisplay(UserDisplay);
     }
@@ -369,7 +393,8 @@ public sealed unsafe partial class EmulatorHost
         var src = _core.FrameBuffer;
         uint* d = _pix;
         bool bigPlugin = PluginActive && (w > Ppu.Width || h > Ppu.Height) // a plugin's 320 / 512-wide or double-height picture, as the Mega Drive's / Super NES's
-            || _core is CbmMachine; // the VIC-20's and the C64's pictures with their borders (up to 403 wide)
+            || _core is CbmMachine // the VIC-20's and the C64's pictures with their borders (up to 403 wide)
+            || _core is MsxCore.Msx; // the MSX2's 512-wide and interlaced pictures
         if (SnesActive || MdActive || PceActive || bigPlugin)
         {
             int lh = FrontFrame.CopyHalf(src, w, h, _snesLow);
@@ -455,7 +480,7 @@ public sealed unsafe partial class EmulatorHost
     /// a Mega Drive 320-wide or double-resolution frame at its own size (320 or 256 x 240 / 480).</summary>
     void ConvertConsoleHd(uint[] src, int w, int h)
     {
-        bool md = MdActive || PceActive || _core is CbmMachine || (PluginActive && w != 2 * Ppu.Width); // a plugin's 512-wide picture as the Super NES's, others as the Mega Drive's
+        bool md = MdActive || PceActive || _core is CbmMachine || _core is MsxCore.Msx || (PluginActive && w != 2 * Ppu.Width); // a plugin's 512-wide picture as the Super NES's, others as the Mega Drive's
         int Hw = md ? w : Ppu.Width * 2, Hh = md ? FrontFrame.HdRows(h) : Ppu.Height * 2, N = Hw * Hh;
         if (_hdTmp.Length != N) _hdTmp = new uint[N];
         if (md) FrontFrame.CopyWide(src, w, h, _hdTmp);
