@@ -149,8 +149,16 @@ static class KeyboardTest
         k.Touch(Bit("B"), true);
         string both = Fill(k);
         k.Touch(Bit("B"), false);
-        Check(both == "B+Shift" && Fill(k).Length == 0, "touch: the next key comes with shift, then shift lets go");
+        var after = new List<string>();
+        for (int i = 0; i < KeyboardInput.MinTouchFrames; i++) after.Add(Fill(k));
+        Check(both == "B+Shift" && after.Take(KeyboardInput.MinTouchFrames - 1).All(f => f == "B+Shift") && after[^1].Length == 0,
+            "touch: the next key comes with shift for the key's frames, then both let go (" + string.Join(",", after) + ")");
+        k.Touch(Bit("D"), true); k.Touch(Bit("D"), false); // a tap shorter than a frame
+        var tap = new List<string>();
+        for (int i = 0; i <= KeyboardInput.MinTouchFrames; i++) tap.Add(Fill(k));
+        Check(tap.Count(f => f == "D") == KeyboardInput.MinTouchFrames && tap[^1].Length == 0, "touch: a quick tap is down for the minimum frames (" + string.Join(",", tap) + ")");
         k.Touch(Bit("ShiftLock"), true); k.Touch(Bit("C"), true); k.Touch(Bit("C"), false);
+        for (int i = 0; i < KeyboardInput.MinTouchFrames; i++) Fill(k);
         Check(Fill(k) == "ShiftLock", "touch: a locking key stays down");
         k.Touch(Bit("ShiftLock"), true);
         Check(Fill(k).Length == 0, "touch: a second touch releases it");

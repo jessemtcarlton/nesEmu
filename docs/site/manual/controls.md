@@ -188,7 +188,7 @@ Desktop:
 Android:
 
 - An on-screen keyboard drawn from the machine's layout covers the bottom of the screen. Drag the bar on its top edge to resize
-  it. Shift, Ctrl and the Commodore key stay down until the next key (sticky modifiers).
+  it. Shift, Ctrl and the Commodore key stay down until the next key (sticky modifiers). A tap holds a key for at least three frames, so the machine's keyboard scan sees even a quick tap.
 - ☰ > **Keyboard & media**: **On-screen keyboard** (show / hide), **Keyboard opacity** (40%, 70%, 100%), **Paste text** (the
   clipboard), **Stop typing**.
 - A Bluetooth or USB keyboard types by key position. Keys that a gamepad also has stay with the pad when they come from a

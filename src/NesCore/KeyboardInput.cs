@@ -17,6 +17,12 @@ public sealed class KeyboardInput
     readonly bool[] _host = new bool[HidKeys.Count];
     readonly bool[] _touch = new bool[MaxBits];
     readonly bool[] _latched = new bool[MaxBits];
+    readonly int[] _hold = new int[MaxBits]; // frames a touched key stays down after a quick tap
+    bool _releaseModifiers; // an ordinary key was let go: the sticky modifiers go once it has been seen
+
+    /// <summary>Frames a touched key stays down at least, so a tap shorter than the firmware's keyboard scan (or than a frame
+    /// on a slow device) still reaches the machine.</summary>
+    public const int MinTouchFrames = 3;
     InputKeyboard? _keyboard;
     int[]?[] _map = new int[]?[HidKeys.Count];
     volatile bool _capture, _symbolic;
@@ -50,7 +56,7 @@ public sealed class KeyboardInput
         lock (_lock)
         {
             _keyboard = keyboard; _map = map;
-            Array.Clear(_host); Array.Clear(_touch); Array.Clear(_latched);
+            Array.Clear(_host); Array.Clear(_touch); Array.Clear(_latched); Array.Clear(_hold); _releaseModifiers = false;
         }
         Typer.Cancel();
     }
@@ -86,7 +92,8 @@ public sealed class KeyboardInput
 
     /// <summary>
     /// An emulated key touched on screen or clicked (by <see cref="KeyboardKey.Bit"/>). Modifiers (a <see cref="KeyRole"/>) and
-    /// locking keys are sticky: a touch latches them, the next ordinary key's release lets the modifiers go (a locking key stays
+    /// locking keys are sticky: a touch latches them, the next ordinary key's release lets the modifiers go (once the machine has
+    /// seen that key: a touched key is down for at least <see cref="MinTouchFrames"/> frames) (a locking key stays
     /// until touched again); a second touch of a latched modifier releases it.
     /// </summary>
     public void Touch(int bit, bool down)
@@ -100,17 +107,16 @@ public sealed class KeyboardInput
                 return;
             }
             _touch[bit] = down;
-            if (!down)
-                foreach (var m in _keyboard.Keys)
-                    if (m.Role != KeyRole.None && !m.Locking) _latched[m.Bit] = false;
+            if (down) _hold[bit] = MinTouchFrames;
+            else _releaseModifiers = true;
         }
     }
 
     /// <summary>Releases touched and latched keys (the on-screen keyboard closed).</summary>
-    public void ReleaseTouch() { lock (_lock) { Array.Clear(_touch); Array.Clear(_latched); } }
+    public void ReleaseTouch() { lock (_lock) { Array.Clear(_touch); Array.Clear(_latched); Array.Clear(_hold); _releaseModifiers = false; } }
 
     /// <summary>The key is held on screen or latched (for drawing the on-screen keyboard).</summary>
-    public bool TouchDown(int bit) { lock (_lock) return (uint)bit < MaxBits && (_touch[bit] || _latched[bit]); }
+    public bool TouchDown(int bit) { lock (_lock) return (uint)bit < MaxBits && (_touch[bit] || _latched[bit] || _hold[bit] > 0); }
 
     /// <summary>A character typed on the host in symbolic mode (or pasted one by one).</summary>
     public void TypeChar(char c) => Typer.Type(c.ToString());
@@ -131,8 +137,22 @@ public sealed class KeyboardInput
                 foreach (int b in bits)
                     if (kb.ByBit(b) is { Locking: false }) kb.Set(ref frame, b, true);
             }
+            // the sticky modifiers are let go once no ordinary key they modified is still down (a tapped key keeps them for its
+            // minimum frames)
+            bool ordinaryDown = false;
             foreach (var k in kb.Keys)
-                if (_touch[k.Bit] || _latched[k.Bit]) kb.Set(ref frame, k.Bit, true);
+                if (k.Role == KeyRole.None && !k.Locking && (_touch[k.Bit] || _hold[k.Bit] > 0)) ordinaryDown = true;
+            if (_releaseModifiers && !ordinaryDown)
+            {
+                _releaseModifiers = false;
+                foreach (var m in kb.Keys)
+                    if (m.Role != KeyRole.None && !m.Locking) _latched[m.Bit] = false;
+            }
+            foreach (var k in kb.Keys)
+            {
+                if (_touch[k.Bit] || _hold[k.Bit] > 0 || _latched[k.Bit]) kb.Set(ref frame, k.Bit, true);
+                if (_hold[k.Bit] > 0) _hold[k.Bit]--;
+            }
         }
         Typer.Step(kb, ref frame);
     }

@@ -24,7 +24,7 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 3 partial, 2 in progress, 4 queued |
 | Core and CPU projects | 13 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 180,201 in 900 files |
+| Source lines (non-blank C# and assembly) | 180,285 in 901 files |
 | Test commands | 116 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 6,571 titles in 15 sets, 5,982 ok (91.0%) |
 
@@ -357,8 +357,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/MdCore` | 23 | 4,332 |
 | `src/Mos6502Core` | 6 | 762 |
 | `src/NesAndroid` | 90 | 16,812 |
-| `src/NesCore` | 246 | 47,406 |
-| `src/NesEmu` | 138 | 26,043 |
+| `src/NesCore` | 246 | 47,425 |
+| `src/NesEmu` | 139 | 26,100 |
 | `src/PmCore` | 23 | 2,495 |
 | `src/Sh2Core` | 5 | 1,246 |
 | `src/SmsCore` | 14 | 2,181 |
@@ -366,8 +366,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/VbCore` | 15 | 2,225 |
 | `src/Z80Core` | 5 | 819 |
 | `samples/SamplePlatform` | 5 | 584 |
-| `tools/NesTest` | 144 | 47,634 |
-| total | 900 | 180,201 |
+| `tools/NesTest` | 144 | 47,642 |
+| total | 901 | 180,285 |
 
 ## Compatibility statuses
 
