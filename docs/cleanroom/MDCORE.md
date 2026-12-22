@@ -125,3 +125,8 @@ algorithm order without the real chip's one-sample modulator delays; the busy fl
   time; a game that polls the flag with the interrupt enabled (Pac-Man 2, Tyrants) sees it before the handler clears it.
 - **A11100h reads** drive only the bus-grant bit; the other bits read the 68000's prefetched word, as open bus does (Time
   Killers tests bit 0 of a word read).
+
+## Errata
+
+Where games showed a public document wrong or incomplete, the finding, its evidence and the proposed correction are in
+`docs/site/errata.md` ("Mega Drive: details the documents leave open"). Nothing was sent to the documents' maintainers.

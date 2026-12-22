@@ -106,3 +106,8 @@ SMS Power!'s Gear-to-Gear cable page gives port 05h: bits 0-2 status (send buffe
 bits 3-7 the NMI enable, the two enable bits and the speed, as written. With no cable the core keeps the status bits clear and
 returns the mode bits as written (the page does not say what an unconnected port reads; clear status lets a game that sends a
 byte carry on, as with no partner it never gets an answer). Pac-Attack waits for its enable bits to read back before it starts.
+
+## Errata
+
+Where games showed a public document wrong or incomplete, the finding, its evidence and the proposed correction are in
+`docs/site/errata.md` ("Sega 8-bit: details the documents leave open"). Nothing was sent to the documents' maintainers.

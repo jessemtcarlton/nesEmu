@@ -113,3 +113,8 @@ averages. Its code was never read or printed.
 - Not emulated (stage 1): the link port (serial transfers complete at once with no partner), e-Reader (refused with a message),
   solar sensor (Boktai), tilt (Kirby Tilt 'n' Tumble, Yoshi Topsy-Turvy), gyro and rumble (WarioWare: Twisted!, Drill Dozer):
   the games load with a notice; GB Player detection; Play-Yan and video carts.
+
+## Errata
+
+Where games showed a public document wrong or incomplete, the finding, its evidence and the proposed correction are in
+`docs/site/errata.md` ("Game Boy Advance BIOS: details GBATEK leaves open"). Nothing was sent to the documents' maintainers.
