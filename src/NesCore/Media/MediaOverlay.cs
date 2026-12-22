@@ -49,7 +49,7 @@ public static class MediaOverlay
         string bad = path + ".bad";
         for (int n = 2; File.Exists(bad); n++) bad = path + "." + n + ".bad";
         try { File.Move(path, bad); return bad; }
-        catch (IOException) { return null; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; } // it stays where it is; the caller reports the damage without the kept name
     }
 
     /// <summary>Writes the overlays of images written since the last save (atomically; an image back to its original removes the

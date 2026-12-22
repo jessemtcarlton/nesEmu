@@ -41,8 +41,9 @@ public sealed partial class EmulatorHost
             ? new Vic20(pal) { MemoryOverride = Vic20MemorySetting }
             : new C64(pal, C64SidSetting);
         ConfigureCbm(m);
-        if (content.Media != null && path != null) MediaOverlay.LoadAll(Path.Combine(Settings.SaveDir, RomNameFor(path, patchPath)), content.Media);
+        if (content.Media != null && path != null) foreach (var problem in MediaOverlay.LoadAll(Path.Combine(Settings.SaveDir, RomNameFor(path, patchPath)), content.Media)) Notice?.Invoke(problem);
         InstallCartCore(m, () => content.LoadInto(m), content.Image, path, patchPath, ephemeralName, null);
+        foreach (var problem in content.Problems) Notice?.Invoke(problem); // a zip cut by its limits: the user is told what was left out
     }
 
     /// <summary>The settings a new Commodore machine starts with.</summary>

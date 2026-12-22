@@ -15,6 +15,9 @@ public sealed record Atari8Content(string FileName, byte[] Data, MediaSet? Media
 {
     public byte[] Image => Media is { Count: > 0 } m ? m[0].Data : Data;
 
+    /// <summary>What the apps tell the user about the file's set (a zip cut by its budget or its image count); empty when none.</summary>
+    public IReadOnlyList<string> Problems => Media?.Problems ?? [];
+
     static readonly string[] MediaExtensions = [.. Atari8.DiskExtensions, .. Atari8.TapeExtensions];
     static readonly string[] Others = [.. Atari8.ProgramExtensions, .. Atari8.CartExtensions];
 

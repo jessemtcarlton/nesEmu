@@ -108,7 +108,8 @@ public sealed class MediaImage
         uint crc = r.ReadUInt32(); int len = r.ReadInt32(); int n = r.ReadInt32();
         if (crc != Crc || len != Data.Length) throw new InvalidDataException($"The saved state is for another version of {Name} (CRC {crc:X8}, this one {Crc:X8})");
         if (n < 0 || n > _dirty.Length) throw new InvalidDataException("Bad media overlay");
-        if (apply) { _working = null; Array.Clear(_dirty); _dirtyCount = 0; }
+        // a working copy is kept and reset in place: a state load (rewind, netplay rollback, run-ahead) makes no new array
+        if (apply) { if (_working != null) _original.CopyTo(_working, 0); Array.Clear(_dirty); _dirtyCount = 0; }
         for (int i = 0; i < n; i++)
         {
             int b = r.ReadInt32();

@@ -1,8 +1,12 @@
 using System.Buffers.Binary;
+using System.Diagnostics;
 using System.IO.Compression;
 using System.Text;
 using NesCore;
 using NesCore.Media;
+using NesCore.NetplayContent;
+using NesCore.Systems;
+using NesEmu;
 
 /// <summary>
 /// mediatest's hostile-input part: a CHD whose header claims 2^24 hunks in a few hundred bytes (plain and compressed), a
@@ -53,10 +57,16 @@ static class MediaHostileTest
         Tracks();
         CueMutator(work);
         ZipBudgetTest(work);
+        ZipCounts();
+        ZipDamage();
         Playlists(work);
+        DiscPlaylists(work);
+        Junctions(work);
         BayState();
         Overlays(work);
+        OverlayRenameRefused(work);
         ReceivedGame(work);
+        ReceivedNetplayGames(work);
         return _fail;
     }
 
@@ -98,6 +108,11 @@ static class MediaHostileTest
         // the same claim on the compressed map: the disc's size refuses it first
         var (compressed, compBytes) = Measure(() => ChdFile.Open(new MemoryStream(bigGood, false), (long)(CdImage.MaxSectors + 4 * CdImage.MaxTracks) * ChdFile.CdFrameBytes).Dispose());
         Check(compressed != null && compBytes < AllocBudget, $"CHD: a compressed map of 2^24 hunks is refused before allocation ({compressed}, {compBytes >> 10} KB)");
+
+        // without a size cap (a caller with no disc size) the map's own bound refuses it: n hunks need at least n / 736 bytes of map
+        var (noCap, noCapBytes) = Measure(() => ChdFile.Open(new MemoryStream(bigGood, false)).Dispose());
+        Check(noCap != null && noCap.Contains("more hunks than its map can hold", StringComparison.Ordinal) && noCapBytes < AllocBudget,
+            $"CHD: a compressed map of 2^24 hunks with no size cap is refused by its bound before allocation ({noCap}, {noCapBytes >> 10} KB)");
     }
 
     /// <summary>A parent hunk in the map is refused (parents are not read), and a compressed hunk whose length is more than a hunk
@@ -263,6 +278,8 @@ static class MediaHostileTest
         MediaSet.AddBytes(set, big, "game.zip", [".d64"]);
         long total = set.Images.Sum(i => (long)i.Length);
         Check(set.Count == 12 && total <= ZipLimits.MaxZipBytes, $"zip: the byte budget stops the images ({set.Count} of 14, {total >> 20} MB held)");
+        Check(set.Problems.Count == 1 && set.Problems[0].Contains("Only the first 12 of the 14", StringComparison.Ordinal),
+            $"zip: a set cut by the budget says how many it has ({(set.Problems.Count > 0 ? set.Problems[0] : "none")})");
 
         var many = ZipOfZeros(40, 1024, "Disk {0}.d64");
         var small = new MediaSet();
@@ -381,5 +398,231 @@ static class MediaHostileTest
             Check(msx.Media == null, "received game: the MSX content has no sibling set");
         }
         finally { Environment.CurrentDirectory = saved; }
+    }
+
+    /// <summary>A CD is read in place, so a playlist's CD is not refused for its size: a CHD of 300 MB (a sparse file here, its bytes
+    /// never read) is named by the list, and an .m3u of two CHDs opens as two discs.</summary>
+    static void DiscPlaylists(string work)
+    {
+        string dir = Path.Combine(work, "discs");
+        Directory.CreateDirectory(dir);
+        string big = Path.Combine(dir, "Big Disc.chd");
+        try
+        {
+            using (var fs = File.Create(big)) fs.SetLength(300L << 20);
+            string? why = Refuse(() =>
+            {
+                string p = MediaSet.PlaylistFile(dir, "Big Disc.chd", RomFiles.CdExtensions);
+                if (!string.Equals(p, Path.GetFullPath(big), StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException($"named {p}");
+            });
+            Check(why == null, $"playlist: a 300 MB CHD in a list is named, not refused for its size ({why})");
+        }
+        finally { File.Delete(big); }
+
+        var frames = new byte[16 * ChdFile.CdFrameBytes];
+        new Random(5).NextBytes(frames);
+        string[] lines = [$"TRACK:1 TYPE:MODE1_RAW SUBTYPE:NONE FRAMES:16 PREGAP:0 PGTYPE:MODE1 PGSUB:NONE POSTGAP:0"];
+        File.WriteAllBytes(Path.Combine(dir, "Disc A.chd"), ChdWriter.Write(frames, lines, _ => ChdWriter.Store.CdZlib));
+        File.WriteAllBytes(Path.Combine(dir, "Disc B.chd"), ChdWriter.Write(frames, lines, _ => ChdWriter.Store.CdZlib));
+        string list = Path.Combine(dir, "two.m3u");
+        File.WriteAllText(list, "Disc A.chd\nDisc B.chd\n");
+        int discs = -1;
+        string? why2 = Refuse(() =>
+        {
+            var (opened, _, _) = EmulatorHost.OpenDiscSet(list);
+            discs = opened.Count;
+            foreach (var d in opened) d.Dispose();
+        });
+        Check(why2 == null && discs == 2, $"playlist: an .m3u of two CHD discs opens as two discs ({why2}, {discs})");
+    }
+
+    /// <summary>A playlist line through a directory junction is refused: the name would open a file in another folder, and only the
+    /// last part of the path (the file itself) was checked before.</summary>
+    static void Junctions(string work)
+    {
+        string root = Path.Combine(work, "junction");
+        string target = Path.Combine(root, "elsewhere");
+        string lists = Path.Combine(root, "lists");
+        string link = Path.Combine(lists, "linked");
+        Directory.CreateDirectory(target);
+        Directory.CreateDirectory(lists);
+        File.WriteAllBytes(Path.Combine(target, "Disk 1.d64"), new byte[300]);
+        try
+        {
+            using (var mk = Process.Start(new ProcessStartInfo("cmd", $"/c mklink /J \"{link}\" \"{target}\"") { UseShellExecute = false, CreateNoWindow = true }))
+                mk?.WaitForExit();
+            if (!Directory.Exists(link)) { Check(false, "playlist: a junction could not be made for the test (mklink /J)"); return; }
+            string list = Path.Combine(lists, "list.m3u");
+            File.WriteAllText(list, "linked/Disk 1.d64\n");
+            string? why = Refuse(() => MediaSet.Open(list, [".d64"]));
+            Check(why != null && why.Contains("link", StringComparison.Ordinal), $"playlist: a line through a directory junction is refused ({why})");
+        }
+        finally
+        {
+            if (Directory.Exists(link)) Directory.Delete(link); // the junction only: what it points to stays
+            Directory.Delete(root, true);
+        }
+    }
+
+    /// <summary>A zip of two random 64 KB entries whose first entry's deflate data is broken: its first block gets the reserved type.</summary>
+    static byte[] DamagedZip(string first, string second)
+    {
+        var data = new byte[64 << 10];
+        new Random(7).NextBytes(data);
+        var ms = new MemoryStream();
+        using (var z = new ZipArchive(ms, ZipArchiveMode.Create, true))
+        {
+            using (var s = z.CreateEntry(first, CompressionLevel.Optimal).Open()) s.Write(data);
+            using (var s = z.CreateEntry(second, CompressionLevel.Optimal).Open()) s.Write(data);
+        }
+        byte[] zip = ms.ToArray();
+        // the first entry's local header: 30 bytes, then its name and extra field, then its deflate data
+        int at = 30 + BinaryPrimitives.ReadUInt16LittleEndian(zip.AsSpan(26)) + BinaryPrimitives.ReadUInt16LittleEndian(zip.AsSpan(28));
+        zip[at] = 0x07; // BFINAL 1, BTYPE 3 (reserved)
+        return zip;
+    }
+
+    /// <summary>A damaged entry is an InvalidDataException through every reader of the zip, not a full budget that drops the entry
+    /// and the rest of the zip without a word (the disk, the C64 starting with no disk, the MSX's "no cartridge, tape or disk").</summary>
+    static void ZipDamage()
+    {
+        var disks = DamagedZip("Game (Disk 1 of 2).d64", "Game (Disk 2 of 2).d64");
+        string? a = Refuse(() => MediaSet.AddBytes(new MediaSet(), disks, "game.zip", [".d64"]));
+        Check(a != null && !a.StartsWith("OTHER", StringComparison.Ordinal), $"zip: a damaged entry throws InvalidDataException through MediaSet.AddBytes ({a})");
+        string? c = Refuse(() => CommodoreCore.CbmContent.Open(disks, "game.zip"));
+        Check(c != null && !c.StartsWith("OTHER", StringComparison.Ordinal), $"zip: a damaged disk throws InvalidDataException through CbmContent.Open ({c})");
+        var msx = DamagedZip("Game (Disk 1 of 2).dsk", "Game (Disk 2 of 2).dsk");
+        string? m = Refuse(() => MsxCore.MsxContent.Open(msx, "game.zip"));
+        Check(m != null && !m.StartsWith("OTHER", StringComparison.Ordinal), $"zip: a damaged disk throws InvalidDataException through MsxContent.Open ({m})");
+    }
+
+    /// <summary>The counts and the byte budget of the cores' zips: an MSX zip of 40 disks gives its first 16 and says so; disks past the
+    /// budget give those that fit and say so; Commodore cartridge files past the budget stop there and say so.</summary>
+    static void ZipCounts()
+    {
+        var many = ZipOfZeros(40, 1024, "Disk {0}.dsk");
+        var msx = MsxCore.MsxContent.Open(many, "many.zip");
+        Check(msx.Media is { Count: ZipLimits.MaxZipImages } && msx.Problems.Count == 1,
+            $"MSX zip: 40 disks give the first {ZipLimits.MaxZipImages}, and the problem says so ({msx.Media?.Count ?? 0} disks, {msx.Problems.Count} problem)");
+
+        var big = ZipOfZeros(14, 20 << 20, "Game (Disk {0} of 14).dsk");
+        var msxBig = MsxCore.MsxContent.Open(big, "big.zip");
+        long held = msxBig.Media?.Images.Sum(i => (long)i.Length) ?? 0;
+        Check(msxBig.Media is { Count: 12 } && held <= ZipLimits.MaxZipBytes && msxBig.Problems.Count == 1,
+            $"MSX zip: the byte budget holds for disks ({msxBig.Media?.Count ?? 0} of 14, {held >> 20} MB held, {msxBig.Problems.Count} problem)");
+
+        var carts = ZipOfZeros(7, 50 << 20, "Cart {0}.crt");
+        var cbm = CommodoreCore.CbmContent.Open(carts, "carts.zip");
+        Check(cbm.Others.Count == 5 && cbm.Problems.Count == 1,
+            $"Commodore zip: cartridge files past the budget are not read, and the problem says so ({cbm.Others.Count} of 6 extra, {cbm.Problems.Count} problem)");
+    }
+
+    /// <summary>A damaged overlay whose kept name is taken (a folder is in the way, so the rename is refused) is reported, not thrown: the
+    /// game still opens and the file stays where it is.</summary>
+    static void OverlayRenameRefused(string work)
+    {
+        string dir = Path.Combine(work, "ovl-refused");
+        Directory.CreateDirectory(dir);
+        string saveBase = Path.Combine(dir, "Game");
+        var img = new MediaImage("Disk", "Disk.d64", new byte[1000]);
+        string ovl = MediaOverlay.PathFor(saveBase, img);
+        File.WriteAllBytes(ovl, [1, 2, 3]);
+        Directory.CreateDirectory(ovl + ".bad");
+        List<string>? problems = null;
+        string? why = Refuse(() => problems = MediaOverlay.LoadAll(saveBase, new MediaSet([img])));
+        Check(why == null && problems is { Count: 1 } && problems[0].Contains("could not be used", StringComparison.Ordinal) && File.Exists(ovl),
+            $"overlay: a damaged file that cannot be renamed is reported and left in place ({why ?? string.Join(" | ", problems ?? [])})");
+    }
+
+    /// <summary>A game received over netplay (no file here) is loaded as the sent image alone: its set has one image holding the sent
+    /// bytes, the folder's same-named files and their "(Disk 2 of 2)" siblings are not read, and the game loads. For the Atari, the
+    /// Commodore and the MSX. A zip of 40 disks received says what was left out (the host's notice).</summary>
+    static void ReceivedNetplayGames(string work)
+    {
+        string dir = Path.Combine(work, "netplay");
+        Directory.CreateDirectory(dir);
+        string saved = Environment.CurrentDirectory;
+        try
+        {
+            Environment.CurrentDirectory = dir;
+            // the folder's own files: zeros under the names the sent images carry (the sent bytes are 0x55)
+            var folderFiles = new (string Name, int Size)[]
+            {
+                ("Game (Disk 1 of 2).atr", 720 * 128), ("Game (Disk 2 of 2).atr", 720 * 128),
+                ("Game (Disk 1 of 2).d64", 174848), ("Game (Disk 2 of 2).d64", 174848),
+                ("Game (Disk 1 of 2).dsk", 737280), ("Game (Disk 2 of 2).dsk", 737280),
+            };
+            foreach (var (name, size) in folderFiles) File.WriteAllBytes(name, new byte[size]);
+            var host = new EmulatorHost(new HeadlessPlatform());
+            var cases = new (ConsoleSystem System, string Name, int Size, Func<MediaBay?> Bay)[]
+            {
+                (ConsoleSystem.Atari8Bit, "Game (Disk 1 of 2).atr", 720 * 128, () => host.A8?.Media),
+                (ConsoleSystem.Commodore64, "Game (Disk 1 of 2).d64", 174848, () => host.Cbm?.Media),
+                (ConsoleSystem.Msx, "Game (Disk 1 of 2).dsk", 737280, () => host.Msx?.Media),
+            };
+            foreach (var (system, name, size, bay) in cases)
+            {
+                var sent = Enumerable.Repeat((byte)0x55, size).ToArray();
+                var load = new NetplayGameLoad { Offer = new NetplayGameOffer { System = system, FileName = name }, Image = sent, Received = true };
+                string? why = Refuse(() => host.LoadNetplayGame(load, null));
+                var set = bay()?.Set;
+                bool one = set is { Count: 1 } && set[0].Data.AsSpan().SequenceEqual(sent);
+                Check(why == null && one && host.IsLoaded,
+                    $"netplay: a received {system} disk is one image holding the sent bytes, and the game loads ({why}, {set?.Count ?? 0} images)");
+            }
+
+            var notes = new List<string>();
+            host.Notice += notes.Add;
+            var many = ZipOfZeros(40, 1024, "Disk {0}.atr");
+            var zipLoad = new NetplayGameLoad { Offer = new NetplayGameOffer { System = ConsoleSystem.Atari8Bit, FileName = "Many.zip" }, Image = many, Received = true };
+            string? zipWhy = Refuse(() => host.LoadNetplayGame(zipLoad, null));
+            // the host's other notes (the game it replaced saving its state, say) are not counted
+            int cutNotes = notes.Count(n => n.Contains("Only the first 16", StringComparison.Ordinal));
+            Check(zipWhy == null && cutNotes == 1,
+                $"netplay: a received zip cut by its disk count says so through the host's notice ({zipWhy}, {cutNotes} such notice of {notes.Count})");
+        }
+        finally { Environment.CurrentDirectory = saved; }
+    }
+
+    /// <summary>A host platform with no keys, pads, sound, camera or window: what the netplay loader reads from the host, and nothing
+    /// more.</summary>
+    sealed class HeadlessPlatform : IHostPlatform
+    {
+        public KeyReader Keys { get; } = new NoKeys();
+        public bool AppActive() => false;
+        public bool CursorPosition(out int x, out int y) { x = 0; y = 0; return false; }
+        public IPadBackend Pads { get; } = new NoPads();
+        public IPositionalKeys PositionalKeys { get; } = new NoPositionalKeys();
+        public IHostAudio OpenAudio(int preferredRate) => throw new NotSupportedException("no sound device in this test");
+        public IHostCamera CreateCamera(int width, int height) => new NoCamera();
+        public NesCore.Video.IVideoSink CreateVideoWriter(string path) => throw new NotSupportedException("no video writer in this test");
+        public bool CompositorRefresh(out double hz) { hz = 0; return false; }
+
+        sealed class NoKeys : KeyReader { public override bool Down(int vk) => false; }
+        sealed class NoPads : IPadBackend
+        {
+            public PadDevice[] Connected => [];
+            public int Version => 0;
+            public string Status => "";
+            public void Poll() { }
+            public void ShowPlayers(PadDevice[] devs, int[][] assign, bool on) { }
+            public bool Rumble(PadDevice d, float strong, float weak) => false;
+            public bool AllowOutput => false;
+        }
+        sealed class NoPositionalKeys : IPositionalKeys
+        {
+            public int[] Ids => [];
+            public bool Down(int id) => false;
+            public int VirtualKey(int id) => 0;
+        }
+        sealed class NoCamera : IHostCamera
+        {
+            public bool TryCapture(Span<byte> luminance, int width, int height) => false;
+            public string? DeviceId { get; set; }
+            public bool Mirror { get; set; }
+            public bool Running => false;
+            public void Stop() { }
+            public void Dispose() { }
+        }
     }
 }

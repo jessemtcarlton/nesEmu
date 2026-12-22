@@ -25,6 +25,17 @@ public sealed partial class MediaSet
     public int Count => _images.Count;
     public MediaImage this[int index] => _images[index];
 
+    readonly List<string> _problems = [];
+    /// <summary>What was left out of the set and why (a zip cut by its budget or its image count), for the user; empty when all was read.</summary>
+    public IReadOnlyList<string> Problems => _problems;
+
+    /// <summary>Records something the user should be told about the set (<see cref="Problems"/>).</summary>
+    public void AddProblem(string message)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        _problems.Add(message);
+    }
+
     public MediaSet() { }
     public MediaSet(IEnumerable<MediaImage> images) { foreach (var i in images) Add(i); }
 
@@ -111,8 +122,10 @@ public sealed partial class MediaSet
     /// <summary>
     /// The file a playlist line names, inside the playlist's folder. A playlist is text from whoever wrote it, so only a bare name
     /// or a relative path is taken: no drive, no rooted or network path, no ".." (a "\" is a separator too), and a file of the
-    /// slot's formats (or a zip) that is a regular file, not a link, and not bigger than an image. Throws
-    /// <see cref="InvalidDataException"/> with a message for the user otherwise.
+    /// slot's formats (or a zip) that is a regular file, not a link, and not reached through a link (every folder on the way is
+    /// checked, a junction included). Throws <see cref="InvalidDataException"/> with a message for the user otherwise.
+    /// No size is checked here: a disk is checked when it is read into memory (<see cref="AddFile"/>), and a CD is read in place
+    /// (a CHD of hundreds of MB is a normal disc).
     /// </summary>
     public static string PlaylistFile(string dir, string line, IReadOnlyList<string> extensions)
     {
@@ -123,13 +136,22 @@ public sealed partial class MediaSet
         string root = Path.TrimEndingDirectorySeparator(dir) + Path.DirectorySeparatorChar;
         string full = Path.GetFullPath(Path.Combine(root, rel));
         if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException($"The playlist names {line}, which is not a file in its folder.");
+        // each folder between the list and the file: a junction there sends the name to another folder (only the last part was checked before)
+        string folder = Path.TrimEndingDirectorySeparator(dir);
+        var parts = rel.Split('/');
+        for (int i = 0; i < parts.Length - 1; i++)
+        {
+            folder = Path.Combine(folder, parts[i]);
+            var di = new DirectoryInfo(folder);
+            if (di.Exists && (di.Attributes & FileAttributes.ReparsePoint) != 0)
+                throw new InvalidDataException($"The playlist names {line}, which goes through a link ({parts[i]}).");
+        }
         string ext = Path.GetExtension(full).ToLowerInvariant();
         if (ext != ".zip" && !extensions.Contains(ext)) throw new InvalidDataException($"The playlist names {line}, which is not a {string.Join(" / ", extensions)} image.");
         var fi = new FileInfo(full);
         if (!fi.Exists) throw new InvalidDataException($"The playlist names {line}, which was not found next to it.");
         if ((fi.Attributes & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != 0)
             throw new InvalidDataException($"The playlist names {line}, which is not a plain file.");
-        if (fi.Length > MediaImage.MaxBytes * 2L) throw new InvalidDataException($"{fi.Name} is too large.");
         return full;
     }
 
@@ -162,13 +184,16 @@ public sealed partial class MediaSet
         // not read in full (a 4 MB zip of zeros once held gigabytes)
         var budget = new ZipBudget(ZipLimits.MaxZipBytes);
         int taken = 0;
+        string? cut = null; // why the rest of the zip's images were not read (the user is told)
         foreach (var e in entries)
         {
-            if (taken == ZipLimits.MaxZipImages) break;
+            if (taken == ZipLimits.MaxZipImages) { cut = $"a zip takes at most {ZipLimits.MaxZipImages} images"; break; }
             var bytes = budget.Read(e, MediaImage.MaxBytes);
-            if (bytes == null || set.Add(new MediaImage(DisplayName(e.Name), e.Name, bytes)) < 0) break;
+            if (bytes == null) { cut = $"the images of a zip hold at most {ZipLimits.MaxZipBytes >> 20} MB together"; break; }
+            if (set.Add(new MediaImage(DisplayName(e.Name), e.Name, bytes)) < 0) { cut = $"a set takes at most {MaxImages} images"; break; }
             taken++;
         }
+        if (cut != null) set.AddProblem($"Only the first {taken} of the {entries.Count} images in {fileName} were read ({cut}).");
     }
 
     /// <summary>The name shown in menus: the file name without extension and without the region / language tags that every

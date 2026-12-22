@@ -33,6 +33,7 @@ static class MediaTest
         BayActions();
         Overlays();
         States();
+        StateCopies();
         Files();
         _fail += MediaCdTest.Run();
         Console.WriteLine(_fail == 0 ? "mediatest: all passed" : $"mediatest: {_fail} FAILED");
@@ -116,6 +117,38 @@ static class MediaTest
         refused = false;
         try { bay.ReadState(new BinaryReader(new MemoryStream(cut))); } catch (Exception e) when (e is InvalidDataException or EndOfStreamException) { refused = true; }
         Check(refused, "state: a truncated state is refused");
+    }
+
+    /// <summary>A state load of a bay whose disk was written keeps the disk's working copy (rewind, netplay rollback and run-ahead load
+    /// a state every frame): 200 loads of a bay, and 200 loads of a C64 with its disk written, allocate far less than a copy of the
+    /// disk each.</summary>
+    static void StateCopies()
+    {
+        var img = new MediaImage("Disk", "Disk.d64", new byte[174848]);
+        var bay = new MediaBay([new MediaSlot("drive8", "Drive 8", MediaKind.Floppy, Ext) { Writable = true }]);
+        bay.Load(new MediaSet([img]));
+        bay.Insert(0, 0);
+        img.Write(5000, 0x42);
+        var ms = new MemoryStream();
+        using (var w = new BinaryWriter(ms, System.Text.Encoding.UTF8, true)) bay.WriteState(w);
+        byte[] state = ms.ToArray();
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 200; i++) bay.ReadState(new BinaryReader(new MemoryStream(state)));
+        long used = GC.GetAllocatedBytesForCurrentThread() - before;
+        Check(img.Data[5000] == 0x42 && img.Changed, "state: a load of a written disk keeps the disk's written block");
+        Check(used < 4 << 20, $"state: 200 loads of a bay with a written disk allocate {used >> 10} KB (a copy of the disk is {img.Length >> 10} KB)");
+
+        var c64 = CbmTest.Empty(CommodoreCore.CbmKind.C64);
+        var content = CommodoreCore.CbmContent.Open(new byte[174848], "Disk.d64", null, siblings: false);
+        content.LoadInto(c64);
+        c64.Media!.Image(0)!.Write(5000, 0x42);
+        byte[] machine = c64.SaveState();
+        long before64 = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 200; i++) c64.LoadState(machine);
+        long used64 = GC.GetAllocatedBytesForCurrentThread() - before64;
+        Check(c64.Media.Image(0)!.Data[5000] == 0x42, "state: a C64 state load keeps the written disk block");
+        // the machine's own state work is most of this; the disk's share is what the bay check above measures
+        Console.WriteLine($"      measured: 200 loads, bay alone {used >> 10} KB; C64 with a written 170 KB disk {used64 >> 10} KB");
     }
 
     static void Files()
