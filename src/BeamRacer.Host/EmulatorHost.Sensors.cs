@@ -1,6 +1,5 @@
 using GbCore;
 using NesCore.Sensors;
-using NesEmu.Video;
 
 namespace NesEmu;
 
@@ -12,7 +11,7 @@ public sealed partial class EmulatorHost
     /// <summary>The picture source camera games get (fields set by the window from the settings).</summary>
     public readonly CameraFeed CameraFeed = new();
     /// <summary>The webcam (opened when a camera game first takes a picture).</summary>
-    public readonly MfCamera Webcam = new(PocketCameraSize.Width, PocketCameraSize.Height);
+    public readonly IHostCamera Webcam;
     TiltInput? _tilt;
     /// <summary>Tilt from keys, a stick or the mouse (MBC7 games).</summary>
     public TiltInput Tilt => _tilt ??= new TiltInput(_input) { Extra = PadMotion };

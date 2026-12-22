@@ -60,7 +60,7 @@ public sealed partial class EmulatorHost
             DroppedMs += behind * 1000 / freq;
             Alert();
             _catchingUp = false;
-            _audio?.TrimTo(AudioOutput.TargetSamples); // the device played silence meanwhile; start again at the normal latency
+            _audio?.TrimTo(_audio.TargetSamples); // the device played silence meanwhile; start again at the normal latency
             return now;
         }
         if (behind > frameTicks)
@@ -73,7 +73,7 @@ public sealed partial class EmulatorHost
         {
             _catchingUp = false;
             // the frames run back to back queued their audio at once: drop what is above the normal latency
-            _audio?.TrimTo(AudioOutput.TargetSamples);
+            _audio?.TrimTo(_audio.TargetSamples);
         }
         WaitUntil(next, sw, freq);
         return next;
@@ -99,7 +99,8 @@ public sealed partial class EmulatorHost
         if (!_timerTried)
         {
             _timerTried = true;
-            try { _timer = CreateWaitableTimerExW(IntPtr.Zero, null, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS); } catch (EntryPointNotFoundException) { _timer = null; }
+            if (OperatingSystem.IsWindows()) // elsewhere Thread.Sleep and the spin below
+                try { _timer = CreateWaitableTimerExW(IntPtr.Zero, null, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS); } catch (EntryPointNotFoundException) { _timer = null; }
             if (_timer is { IsInvalid: true }) { _timer.Dispose(); _timer = null; }
         }
         long spin = freq * 6 / 10000; // 0.6 ms

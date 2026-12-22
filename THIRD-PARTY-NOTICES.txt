@@ -76,6 +76,47 @@ The runtime's own third-party notices:
 https://github.com/dotnet/runtime/blob/main/THIRD-PARTY-NOTICES.TXT
 
 ==============================================================================
+Avalonia UI 11 (cross-platform desktop app, BeamRacer.Avalonia only) - MIT License
+https://github.com/AvaloniaUI/Avalonia
+Copyright 2013-2026 (c) The AvaloniaUI Project
+With it ship, each under the MIT License: MicroCom.Runtime (Copyright 2021
+Nikita Tsukanov), Tmds.DBus.Protocol (Copyright Tom Deseyn, Linux only),
+SkiaSharp and HarfBuzzSharp (Copyright Microsoft Corporation). The native Skia
+and HarfBuzz libraries inside SkiaSharp and HarfBuzzSharp are under their own
+licences (Skia: BSD 3-Clause; HarfBuzz: "Old MIT"; with libpng, FreeType, zlib
+and others), listed in the THIRD-PARTY-NOTICES.txt of the SkiaSharp package:
+https://github.com/mono/SkiaSharp/blob/main/THIRD-PARTY-NOTICES.txt
+
+==============================================================================
+ppy.SDL3-CS (SDL 3 bindings, BeamRacer.Avalonia only) - MIT License
+https://github.com/ppy/SDL3-CS
+Copyright (c) 2024 ppy Pty Ltd
+
+==============================================================================
+SDL 3 (Simple DirectMedia Layer: sound and controllers, BeamRacer.Avalonia
+only; SDL3.dll / libSDL3.so / libSDL3.dylib, unmodified, from ppy.SDL3-CS) -
+zlib License
+https://github.com/libsdl-org/SDL
+
+Copyright (C) 1997-2026 Sam Lantinga <slouken@libsdl.org>  (SDL 3.5.0)
+
+This software is provided 'as-is', without any express or implied
+warranty.  In no event will the authors be held liable for any damages
+arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not
+   claim that you wrote the original software. If you use this software
+   in a product, an acknowledgment in the product documentation would be
+   appreciated but is not required.
+2. Altered source versions must be plainly marked as such, and must not be
+   misrepresented as being the original software.
+3. This notice may not be removed or altered from any source distribution.
+
+==============================================================================
 The MIT License text, for every MIT component above:
 
 Permission is hereby granted, free of charge, to any person obtaining a copy

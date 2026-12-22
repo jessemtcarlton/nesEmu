@@ -1,16 +1,7 @@
-using System.Runtime.InteropServices;
 using NesCore;
 using NesCore.Systems;
 
 namespace NesEmu;
-
-/// <summary>Keyboard and mouse buttons through GetAsyncKeyState.</summary>
-public sealed class Win32Keys : KeyReader
-{
-    [DllImport("user32.dll")] static extern short GetAsyncKeyState(int vKey);
-    public static readonly Win32Keys Instance = new();
-    public override bool Down(int vk) => (GetAsyncKeyState(vk) & 0x8000) != 0;
-}
 
 /// <summary>
 /// Live host input for the emulation thread: keyboard / mouse buttons (only while one of our windows is in front) and controllers
@@ -20,10 +11,9 @@ public sealed class Win32Keys : KeyReader
 /// </summary>
 public sealed class Input
 {
-    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
-    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
-
-    public readonly InputDevices Devices = new();
+    readonly IHostPlatform _platform;
+    /// <summary>The controllers (the platform's).</summary>
+    public readonly IPadBackend Devices;
     volatile InputResolver _res = new(InputMap.Defaults());
     // assignment cache (emulation thread)
     InputResolver? _assignRes;
@@ -37,13 +27,22 @@ public sealed class Input
     /// <summary>The bindings in effect (replace to apply new ones; any thread).</summary>
     public InputResolver Resolver { get => _res; set => _res = value; }
 
-    public static bool AppActive()
+    /// <summary>Reads the keyboard and controllers of <paramref name="platform"/>.</summary>
+    public Input(IHostPlatform platform)
     {
-        var h = GetForegroundWindow();
-        if (h == IntPtr.Zero) return false;
-        _ = GetWindowThreadProcessId(h, out uint pid); // returns the thread id; pid is 0 on failure, which never matches
-        return pid == (uint)Environment.ProcessId;
+        ArgumentNullException.ThrowIfNull(platform);
+        _platform = platform;
+        Devices = platform.Pads;
     }
+
+    /// <summary>The keyboard and mouse buttons (the platform's).</summary>
+    public KeyReader KeyState => _platform.Keys;
+
+    /// <summary>The mouse pointer in screen pixels (the platform's).</summary>
+    public bool CursorPosition(out int x, out int y) => _platform.CursorPosition(out x, out y);
+
+    /// <summary>One of the app's windows is in front.</summary>
+    public bool AppActive() => _platform.AppActive();
 
     /// <summary>The PC keyboard is captured by an emulated keyboard (EmulatorHost.Keyboard.cs): keys drive no pad and no held hotkey.</summary>
     public volatile bool KeyboardCaptured;
@@ -54,7 +53,7 @@ public sealed class Input
     /// <summary>Keyboard mode is on and the running game has the keyboard plugged in (set by <see cref="Apply"/>).</summary>
     volatile bool _typing;
 
-    KeyReader? Keys(bool active) => active && !_typing && !KeyboardCaptured ? Win32Keys.Instance : null;
+    KeyReader? Keys(bool active) => active && !_typing && !KeyboardCaptured ? _platform.Keys : null;
 
     public bool FastForwardHeld => _res.Held(Hotkey.FastForward, Keys(AppActive()), _anyPads, false);
     public bool RewindHeld => _res.Held(Hotkey.Rewind, Keys(AppActive()), _anyPads, false);
@@ -72,10 +71,10 @@ public sealed class Input
         vs.Service = r.Held(Hotkey.VsService, k, _anyPads, false);
     }
 
-    /// <summary>Polls the controllers and returns each connected one's active elements (index = <see cref="InputDevices.Connected"/>).</summary>
+    /// <summary>Polls the controllers and returns each connected one's active elements (index = <see cref="IPadBackend.Connected"/>).</summary>
     PadDevice[] PollPads(InputResolver r, bool padsAllowed)
     {
-        if (padsAllowed) Devices.PollXInput();
+        if (padsAllowed) Devices.Poll();
         var devs = Devices.Connected;
         if (_masks.Length < devs.Length) _masks = new ulong[devs.Length * 2];
         ulong any = 0;
@@ -151,13 +150,13 @@ public sealed class Input
         s.Mic = r.Held(system == ConsoleSystem.PokemonMini ? Hotkey.PokemonMiniShake : Hotkey.Microphone, keys, _anyPads, powerPad);
         int pad = 0;
         if (active && powerPad && !_typing)
-            for (int i = 0; i < 12; i++) if (Win32Keys.Instance.Down(Vk.PowerPadKeys[i])) pad |= 1 << i;
+            for (int i = 0; i < 12; i++) if (_platform.Keys.Down(Vk.PowerPadKeys[i])) pad |= 1 << i;
         s.PowerPad = pad;
         bool vaus = cfg.Port1 == PortDevice.Arkanoid || cfg.Port2 == PortDevice.Arkanoid || cfg.Expansion == ExpansionDevice.ArkanoidFamicom;
         s.PaddleButton = mouseButton || (vaus && (p1 & Controller.A) != 0);
         s.FamilyKeyboard = familyKeyboard;
         Span<int> held = stackalloc int[16];
-        int n = _typing && active ? FamilyKeyboardKeys.Held(Win32Keys.Instance, held) : 0;
+        int n = _typing && active ? FamilyKeyboardKeys.Held(_platform.Keys, held) : 0;
         s.SetFamilyKeys(held[..n]);
     }
 
@@ -173,10 +172,10 @@ public sealed class Input
     }
 
     /// <summary>Emulation thread: turns the motors of the controllers driving player 1 on (a medium rumble) or off (the Pokémon
-    /// Mini's rumble motor). Nothing in test runs (<see cref="InputDevices.AllowDeviceOutput"/>). False when none can rumble.</summary>
+    /// Mini's rumble motor). Nothing in test runs (<see cref="IPadBackend.AllowOutput"/>). False when none can rumble.</summary>
     public bool RumblePlayer1(bool on)
     {
-        if (!InputDevices.AllowDeviceOutput) return false;
+        if (!Devices.AllowOutput) return false;
         var devs = _assignDevs;
         bool any = false;
         foreach (int i in _assign[0])
@@ -200,7 +199,7 @@ public sealed class Input
     {
         var r = _res;
         bool allowed = AppActive() || r.Background;
-        if (allowed) Devices.PollXInput();
+        if (allowed) Devices.Poll();
         ulong now = 0;
         if (allowed)
             foreach (var d in Devices.Connected) if (d.Connected) now |= d.State.Active(r.Threshold);

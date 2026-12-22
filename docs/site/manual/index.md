@@ -4,6 +4,11 @@ This manual covers the two BeamRacer apps: the Windows desktop app (`BeamRacer.e
 same systems with the same emulation cores (`src/NesCore` and the other core projects); they differ in their menus, their
 input and a few desktop-only tools.
 
+A third app, for Linux and macOS as well as Windows, is in preview (`src/BeamRacer.Avalonia`): it opens games, runs them on
+the same emulation host as the Windows app, and has the main menus, save states and speed controls, but not yet the dialogs
+and tools. This manual describes the Windows and Android apps; the preview's status is in [the cross-platform
+app](installing.md#linux-and-macos-preview).
+
 Every menu caption, setting label and key in this manual is taken from the app's source code. Where something could not
 be checked against the code it is marked "(unverified)".
 

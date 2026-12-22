@@ -5,7 +5,7 @@ using System.Globalization;
 namespace NesEmu;
 
 // Input bindings: model, defaults, settings.json form, runtime resolution, player <-> controller assignment, conflicts and capture.
-// No WinForms / Win32 here (NesTest links this file for "inputmaptest"); the devices themselves are in InputDevices.cs.
+// No WinForms / Win32 here (src/BeamRacer.Host, shared with the cross-platform app; NesTest "inputmaptest"); the Windows devices are in src/NesEmu/InputDevices.cs.
 
 /// <summary>
 /// Controller actions a player can bind, for every console (<see cref="InputMap.RowsFor"/> says which a console reads: the NES

@@ -4,7 +4,7 @@ using NesCore.Systems;
 
 namespace NesEmu;
 
-// Emulated keyboards (VIC-20, C64, ...) and media changes: the PC keyboard is read by position every frame (HidKeyboard) and
+// Emulated keyboards (VIC-20, C64, ...) and media changes: the PC keyboard is read by position every frame (IPositionalKeys; Windows: HidKeyboard) and
 // handed to the shared KeyboardInput; with capture off only keys that are bound to nothing reach the machine, with capture on
 // every key does (and none drives a pad or a held hotkey). Text typed in symbolic mode, pasted or typed by the on-screen keyboard
 // goes through KeyboardInput's typer. The frame's tail (key bits, the media command) is made once per frame and added to the
@@ -59,10 +59,11 @@ public sealed partial class EmulatorHost
         bool active = Input.AppActive();
         bool capture = Keyboard.Capture;
         var res = _input.Resolver;
-        foreach (int id in HidKeyboard.Ids)
+        var pk = _platform.PositionalKeys;
+        foreach (int id in pk.Ids)
         {
-            bool down = active && HidKeyboard.Down(id);
-            if (down && !capture && res.KeyBound(HidKeyboard.VirtualKey(id))) down = false; // a pad button or hotkey: not the machine's
+            bool down = active && pk.Down(id);
+            if (down && !capture && res.KeyBound(pk.VirtualKey(id))) down = false; // a pad button or hotkey: not the machine's
             if (down == _hostDown[id]) continue;
             _hostDown[id] = down;
             Keyboard.SetHost(id, down);

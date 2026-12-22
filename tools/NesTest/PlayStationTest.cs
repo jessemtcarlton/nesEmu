@@ -4,7 +4,7 @@ using NesCore;
 using NesEmu;
 
 /// <summary>
-/// "playstationtest": PlayStation pad support without a pad (src/NesEmu/PlayStationReports.cs, PadLabels.cs, PadTilt.cs and
+/// "playstationtest": PlayStation pad support without a pad (src/BeamRacer.Host/PlayStationReports.cs, PadLabels.cs, PadTilt.cs and
 /// the Android names in src/NesAndroid/InputMap.cs):
 /// - button names per controller family on both apps, and the hotkey text following the connected controllers;
 /// - DualShock 4 / DualSense output reports (USB and Bluetooth) byte by byte, the Bluetooth CRC-32 checked against a

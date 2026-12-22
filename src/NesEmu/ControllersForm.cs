@@ -12,7 +12,7 @@ namespace NesEmu;
 public sealed class ControllersForm : Form
 {
     readonly Input _input;
-    InputDevices Dev => _input.Devices;
+    InputDevices Dev => (InputDevices)_input.Devices; // the Windows app's controllers (WindowsPlatform)
     readonly InputMap _map;
     public InputMap Map => _map;
     InputConfig _config;
@@ -564,7 +564,7 @@ public sealed class ControllersForm : Form
     {
         var masks = PadMasks();
         var devs = _maskDevs;
-        if (_cap != null && Input.AppActive()) // keys typed in another program are not captured
+        if (_cap != null && Win32Keys.AppActive()) // keys typed in another program are not captured
         {
             bool over = _capButton != null && _capButton.ClientRectangle.Contains(_capButton.PointToClient(Cursor.Position));
             if (_cap.Feed(Win32Keys.Instance, masks, over) != CaptureTracker.State.Pending) { _capDevs = devs; FinishCapture(); }
@@ -578,7 +578,7 @@ public sealed class ControllersForm : Form
     {
         var assign = PadAssigner.Assign(devs.Select(d => d.Info).ToList(), _map);
         var keys = Win32Keys.Instance;
-        bool active = Input.AppActive();
+        bool active = Win32Keys.AppActive();
         var down = new List<string>();
         if (active) for (int vk = 8; vk < 256; vk++) if (!Vk.IsMouse(vk) && vk is not (0x10 or 0x11 or 0x12) && keys.Down(vk)) down.Add(Vk.Name(vk));
         var mouse = new List<string>();
@@ -637,7 +637,7 @@ public sealed class ControllersForm : Form
         var assign = PadAssigner.Assign(devs.Select(d => d.Info).ToList(), _map);
         ulong m = 0;
         foreach (int i in assign[p]) m |= masks[i];
-        int v = _cap != null ? 0 : _liveRes.ResolveRows(p, Input.AppActive() ? Win32Keys.Instance : null, m, false, ShownConsole);
+        int v = _cap != null ? 0 : _liveRes.ResolveRows(p, Win32Keys.AppActive() ? Win32Keys.Instance : null, m, false, ShownConsole);
         for (int b = 0; b < ShownRows; b++)
         {
             int action = RowAction(b);

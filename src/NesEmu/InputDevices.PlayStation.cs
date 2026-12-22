@@ -4,22 +4,6 @@ using Brand = NesCore.Branding.Theme;
 
 namespace NesEmu;
 
-/// <summary>The output side of one PlayStation pad: its HID file, what it should show and whether that has been sent.
-/// Fields are guarded by <see cref="InputDevices"/>' PlayStation lock.</summary>
-sealed class SonyLink
-{
-    public required PadDevice Dev;
-    public required string Path;
-    public int OutLen, FeatLen;
-    public IntPtr File = InputDevices.NoFile;
-    public bool Calibrated, Gone, Dirty;
-    /// <summary>We have changed the light bar (so it is put back to neutral when we stop).</summary>
-    public bool LightsOwned;
-    public PlayStationOutput Want;
-    public long RumbleOffAt;
-    public int Sequence;
-}
-
 // PlayStation pads (DualShock 4, DualSense): rumble, light bar = player colour, motion calibration and the Steam Input
 // duplicate hint. Reports are built by PlayStationReports; this file does the Win32 file I/O, on one writer thread so that
 // a slow Bluetooth write never holds up the UI or the emulation thread.
