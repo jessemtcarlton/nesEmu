@@ -371,7 +371,7 @@ public sealed partial class MainForm : Form
 
     void InitStatusBar()
     {
-        _statusBar.Items.AddRange(new ToolStripItem[] { _statusLabel, _recLabel, _infoLabel, _patchLabel, _slotLabel });
+        _statusBar.Items.AddRange(new ToolStripItem[] { _statusLabel, _kbLabel, _recLabel, _infoLabel, _patchLabel, _slotLabel }); // _kbLabel: MainForm.Keyboard.cs
         _statusBar.SizingGrip = false;
         // a HUD: mono fields with room for the renderer's slanted separator before each one
         foreach (ToolStripItem it in _statusBar.Items) it.Padding = new Padding(10, 0, 2, 0);

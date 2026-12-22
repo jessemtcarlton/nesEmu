@@ -38,7 +38,6 @@ public sealed partial class MainForm
             _kbCapture.Checked = Host.KeyboardCapture;
             _kbStop.Enabled = Host.Keyboard.Typer.Busy;
         };
-        _statusBar.Items.Insert(1, _kbLabel);
         _mediaMenu.DropDownOpening += (_, _) => BuildMediaMenu();
         _mediaMenu.DropDownItems.Add(new ToolStripMenuItem("(no drives)") { Enabled = false });
         InputLanguageChanged += (_, _) => HidKeyboard.Refresh(GetCurrentThreadId());
@@ -109,6 +108,23 @@ public sealed partial class MainForm
                 return false; // becomes a character (OnKeyPress)
         }
         return true;
+    }
+
+    /// <summary>Selftest: keyboard capture on a running computer. A hotkey's key is the machine's while capturing, Scroll Lock
+    /// releases it; returns the problems found.</summary>
+    internal List<string> KeyboardCaptureSelfTest()
+    {
+        var problems = new List<string>();
+        SetKeyboardCapture(true);
+        if (!Host.KeyboardCapture || !Host.Input.KeyboardCaptured) problems.Add("capture turns on on a computer");
+        if (!_kbLabel.Visible) problems.Add("the KEYBOARD indicator shows while capturing");
+        bool paused = Host.Paused;
+        var msg = new Message { Msg = 0x100 };
+        if (!ProcessCmdKey(ref msg, Keys.P) || Host.Paused != paused) problems.Add("P goes to the machine while capturing, not to the pause hotkey");
+        msg = new Message { Msg = 0x100 };
+        ProcessCmdKey(ref msg, Keys.Scroll);
+        if (Host.KeyboardCapture || Host.Input.KeyboardCaptured || _kbLabel.Visible) problems.Add("Scroll Lock releases the capture");
+        return problems;
     }
 
     protected override void OnKeyPress(KeyPressEventArgs e)
