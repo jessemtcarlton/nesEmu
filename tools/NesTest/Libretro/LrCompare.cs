@@ -9,6 +9,7 @@ using BeamRacer.Libretro.Abi;
 /// Black-box comparison of BeamRacer's cores with public libretro cores (docs/cleanroom/LIBRETRO-REFERENCE.md):
 ///   NesTest lrcompare run [--system id,id|all] [--count 20] [--frames 1800] [--jobs 2] [--window 10] [--out dir] [--cores dir]
 ///                         [--roms dir] [--json docs/site/data/compare] [--keep]
+///                         [--ours-opt key=value ...] (a BeamRacer core option for this run, e.g. beamracer_mcd_bios=builtin)
 ///   NesTest lrcompare capture ...      (one side of one game, run by "run" in a child process; LrCapture.cs)
 ///   NesTest lrcompare pair &lt;oursDir&gt; &lt;refDir&gt; &lt;outDir&gt;   (compare two captures again)
 /// Per game both sides run from power-on with the same scripted pad (the compat sweep's: <see cref="CompatTest.ScriptedInput"/>,
@@ -29,9 +30,10 @@ static class LrCompare
     /// <summary>A system compared: its set id (as docs/site/data/compat), the reference core, where its games are, core options
     /// for the reference core, firmware it needs (a zip on X: and the name it is copied as into the temp system directory). Pattern: the
     /// game files (cue sheets for discs, searched in subfolders too); Tree: a folder copied whole into the system directory (a
-    /// reference core's own machine files).</summary>
+    /// reference core's own machine files); Window: the frame offsets searched, when the reference core runs a boot animation
+    /// longer than the command's window (0: the command's).</summary>
     internal sealed record LrSystem(string Id, string Name, string Core, string[] Folders, string[] Options, (string Zip, string As)[] Firmware,
-        string Pattern = "*.zip", string? Tree = null);
+        string Pattern = "*.zip", string? Tree = null, int Window = 0);
 
     const string Console_ = @"X:\Emulators\Console";
     const string SegaCdBios = @"X:\Emulators\Roms\cylums-sega-cd-rom-collection\Cylum's Sega CD ROM Collection (02-19-2021)\BIOS Files";
@@ -40,28 +42,29 @@ static class LrCompare
     [
         new("nes", "NES", "mesen", ["Nintendo - Nintendo Entertainment System (Headered)"], [], []),
         new("gb", "Game Boy", "gambatte", ["Nintendo - Game Boy"], [], []),
-        new("gbc", "Game Boy Color", "sameboy", ["Nintendo - Game Boy Color"], [], []),
+        new("gbc", "Game Boy Color", "sameboy", ["Nintendo - Game Boy Color"], ["sameboy_color_correction_mode=off"], [], Window: 240), // SameBoy runs its boot ROM's animation
         new("snes", "Super NES", "bsnes", ["Nintendo - Super Nintendo Entertainment System"], [], []),
         new("gba", "Game Boy Advance", "mgba", ["Nintendo - Game Boy Advance"], [], []),
-        new("sms", "Master System", "genesis_plus_gx", ["Sega - Master System - Mark III"], [], []),
+        new("sms", "Master System", "genesis_plus_gx", ["Sega - Master System - Mark III"],
+            ["genesis_plus_gx_ym2413=disabled", "beamracer_sms_fm=off"], []), // its "auto" gives export consoles the FM unit too: compare the PSG
         new("gg", "Game Gear", "genesis_plus_gx", ["Sega - Game Gear"], [], []),
         new("sg1000", "SG-1000", "genesis_plus_gx", ["Sega - SG-1000"], [], []),
         new("md", "Mega Drive", "genesis_plus_gx", ["Sega - Mega Drive - Genesis"], [], []),
         new("32x", "32X", "picodrive", ["Sega - 32X"], [], []),
         new("pce", "PC Engine", "mednafen_pce", ["NEC - PC Engine - TurboGrafx-16"], [], []),
         new("sgx", "SuperGrafx", "mednafen_supergrafx", ["NEC - PC Engine SuperGrafx"], [], []),
-        new("vb", "Virtual Boy", "mednafen_vb", ["Nintendo - Virtual Boy"], [], []),
-        new("pm", "Pokemon Mini", "pokemini", ["Nintendo - Pokemon Mini"], [], []),
+        new("vb", "Virtual Boy", "mednafen_vb", ["Nintendo - Virtual Boy"], ["beamracer_vb_view=left", "vb_cpu_emulation=accurate"], []), // its default shows the left eye only
+        new("pm", "Pokemon Mini", "pokemini", ["Nintendo - Pokemon Mini"], ["pokemini_video_scale=1x", "pokemini_60hz_mode=disabled", "pokemini_lcdfilter=none"], []),
         new("a2600", "Atari 2600", "stella", ["Atari - 2600"], [], []),
         new("a7800", "Atari 7800", "prosystem", ["Atari - 7800"], [], []),
         new("lynx", "Atari Lynx", "handy", ["Atari - Lynx (LYX)"], [], [(Console_ + @"\Atari - Lynx\[BIOS] Atari Lynx (USA, Europe).zip", "lynxboot.img")]),
         new("a5200", "Atari 5200", "atari800", ["Atari - 5200"], ["atari800_system=5200"], [(Console_ + @"\Atari - 5200\[BIOS] Atari 5200 (USA).zip", "5200.rom")]),
         new("segacd", "Sega CD", "genesis_plus_gx", [@"F:\beamracer_tmp\lrdiscs"], [],
             [(SegaCdBios + @"\bios_CD_U.bin", "bios_CD_U.bin"), (SegaCdBios + @"\bios_CD_E.bin", "bios_CD_E.bin"), (SegaCdBios + @"\bios_CD_J.bin", "bios_CD_J.bin")], "*.cue"),
-        new("msx", "MSX", "bluemsx", [@"F:\beamracer_tmp\lrsets\Microsoft - MSX"], ["bluemsx_msxtype=MSX", "bluemsx_rtc_source=fixed epoch"], [], Tree: @"F:\beamracer_tmp\lrcores\bluemsx-system"),
-        new("msx2", "MSX2", "bluemsx", [@"F:\beamracer_tmp\lrsets\Microsoft - MSX2"], ["beamracer_msx_model=msx2", "bluemsx_msxtype=MSX2", "bluemsx_rtc_source=fixed epoch"], [], Tree: @"F:\beamracer_tmp\lrcores\bluemsx-system"),
-        new("c64", "Commodore 64", "vice_x64", [Console_ + @"\Commodore - 64"], [], []),
-        new("vic20", "VIC-20", "vice_xvic", [Console_ + @"\Commodore - VIC-20"], [], []),
+        new("msx", "MSX", "bluemsx", [@"F:\beamracer_tmp\lrsets\Microsoft - MSX"], ["bluemsx_msxtype=MSX", "bluemsx_rtc_source=fixed epoch", "bluemsx_vdp_synctype=60Hz"], [], Tree: @"F:\beamracer_tmp\lrcores\bluemsx-system", Window: 300),
+        new("msx2", "MSX2", "bluemsx", [@"F:\beamracer_tmp\lrsets\Microsoft - MSX2"], ["beamracer_msx_model=msx2", "bluemsx_msxtype=MSX2", "bluemsx_rtc_source=fixed epoch", "bluemsx_vdp_synctype=60Hz"], [], Tree: @"F:\beamracer_tmp\lrcores\bluemsx-system", Window: 300),
+        new("c64", "Commodore 64", "vice_x64", [Console_ + @"\Commodore - 64"], ["beamracer_cbm_video=pal", "vice_drive_sound_emulation=disabled"], []),
+        new("vic20", "VIC-20", "vice_xvic", [Console_ + @"\Commodore - VIC-20"], ["beamracer_cbm_video=pal", "vice_drive_sound_emulation=disabled"], []),
     ];
 
     public static int Run(string[] a)
@@ -80,6 +83,8 @@ static class LrCompare
         string? json = Arg(a, "--json");
         int count = Int(a, "--count", 20), frames = Int(a, "--frames", 1800), jobs = Math.Min(2, Int(a, "--jobs", 2)), window = Int(a, "--window", 10);
         bool keep = a.Contains("--keep");
+        var oursOpts = new List<string>();
+        for (int i = 0; i < a.Length - 1; i++) if (a[i] == "--ours-opt") oursOpts.Add(a[i + 1]);
         var want = (Arg(a, "--system") ?? "all").Split(',');
         int bad = 0;
         foreach (var sys in Systems.Where(s => want.Contains("all") || want.Contains(s.Id)))
@@ -92,15 +97,16 @@ static class LrCompare
             if (!StageFirmware(sys, sysDir)) { Console.WriteLine($"{sys.Id}: firmware the reference core needs is missing; skipped"); continue; }
             var games = Pick(sys, roms, count);
             Console.WriteLine($"{sys.Id}: {games.Count} games against {sys.Core}, {frames} frames, {jobs} workers");
+            int win = sys.Window > 0 ? sys.Window : window;
             var results = new List<JsonObject>();
             var sw = Stopwatch.StartNew();
             Limits.ForEach(games, jobs, rom =>
             {
-                var res = OneGame(sys, rom, dll, sysDir, sysOut, frames, window, keep);
+                var res = OneGame(sys, rom, dll, sysDir, sysOut, frames, win, keep, oursOpts);
                 lock (results) { results.Add(res); Console.WriteLine($"  {res["status"],-10} {Path.GetFileNameWithoutExtension(rom)}  {Summary(res)}"); }
             });
             results.Sort((x, y) => string.CompareOrdinal((string?)x["title"], (string?)y["title"]));
-            WriteSet(sys, results, sysOut, json, frames, window, dll);
+            WriteSet(sys, results, sysOut, json, frames, win, dll);
             bad += results.Count(r => (string?)r["status"] is "ours-failed");
             Console.WriteLine($"{sys.Id}: done in {sw.Elapsed.TotalMinutes:F1} min");
         }
@@ -179,7 +185,7 @@ static class LrCompare
         return [.. Enumerable.Range(0, count).Select(i => all[(int)((long)i * all.Count / count)]).Distinct()];
     }
 
-    static JsonObject OneGame(LrSystem sys, string rom, string dll, string sysDir, string sysOut, int frames, int window, bool keep)
+    static JsonObject OneGame(LrSystem sys, string rom, string dll, string sysDir, string sysOut, int frames, int window, bool keep, List<string> oursOpts)
     {
         string title = Path.GetFileNameWithoutExtension(rom);
         string safe = Safe(title);
@@ -190,6 +196,7 @@ static class LrCompare
         {
             var oursArgs = new List<string> { "lrcompare", "capture", "--side", "ours", "--rom", rom, "--frames", frames.ToString(System.Globalization.CultureInfo.InvariantCulture), "--out", oursDir, "--sysdir", sysDir };
             foreach (var o in sys.Options) { oursArgs.Add("--opt"); oursArgs.Add(o); } // ours takes the beamracer_* ones
+            foreach (var o in oursOpts) { oursArgs.Add("--opt"); oursArgs.Add(o); }
             Child([.. oursArgs]);
             var oursMeta = Meta(oursDir);
             var args = new List<string> { "lrcompare", "capture", "--side", "ref", "--core", dll, "--rom", rom, "--frames", frames.ToString(System.Globalization.CultureInfo.InvariantCulture),
@@ -250,7 +257,9 @@ static class LrCompare
         public short[] Audio = [];
         public double Fps, Rate;
 
-        public static Capture Read(string dir)
+        /// <summary>Reads a capture; <paramref name="cw"/>, <paramref name="ch"/>: the canvas its pictures are centred on before scaling
+        /// (see <see cref="LrMetrics.Luma"/>; 0: none).</summary>
+        public static Capture Read(string dir, int cw = 0, int ch = 0)
         {
             var meta = LrCompare.Meta(dir) ?? throw new InvalidDataException("no meta.json in " + dir);
             var c = new Capture { Meta = meta, Dir = dir };
@@ -268,7 +277,7 @@ static class LrCompare
                     w.Add(BitConverter.ToInt32(hdr, 4)); h.Add(BitConverter.ToInt32(hdr, 8));
                     var z = new byte[len];
                     fs.ReadExactly(z);
-                    luma.Add(LrMetrics.Luma(Inflate(z, w[^1] * h[^1] * 3), w[^1], h[^1]));
+                    luma.Add(LrMetrics.Luma(Inflate(z, w[^1] * h[^1] * 3), w[^1], h[^1], cw, ch));
                 }
             }
             c.VideoAt = [.. at]; c.W = [.. w]; c.H = [.. h]; c.Luma = [.. luma]; c.Frames = luma.Count;
@@ -310,8 +319,14 @@ static class LrCompare
     internal static JsonObject Compare(string oursDir, string refDir, string outDir, string title, int window)
     {
         var res = new JsonObject { ["title"] = title };
-        var ours = Capture.Read(oursDir);
-        var theirs = Capture.Read(refDir);
+        // pictures of nearly the same size (within 25% on an axis) are compared at the same pixel scale, centred on the larger;
+        // others (a doubled width, a scaled output) are stretched to the same size
+        var (ow, oh) = FirstSize(oursDir);
+        var (tw, th) = FirstSize(refDir);
+        static int Canvas(int a, int b) => a > 0 && b > 0 && Math.Max(a, b) * 4 <= Math.Min(a, b) * 5 ? Math.Max(a, b) : 0;
+        int cw = Canvas(ow, tw), ch = Canvas(oh, th);
+        var ours = Capture.Read(oursDir, cw, ch);
+        var theirs = Capture.Read(refDir, cw, ch);
         res["reference"] = $"{theirs.Meta["core"]} {theirs.Meta["version"]}";
         if (ours.Meta["error"] is { } oe) { res["status"] = "ours-failed"; res["error"] = (string?)oe; return Finish(res, outDir); }
         if (theirs.Meta["error"] is { } te) { res["status"] = "ref-failed"; res["error"] = (string?)te; res["refLog"] = theirs.Meta["log"]?.DeepClone(); return Finish(res, outDir); }
@@ -321,7 +336,11 @@ static class LrCompare
         int n = Math.Min(ours.Frames, theirs.Frames);
 
         // video: best offset by SSIM, then per frame
-        int kv = BestOffset(n, window, (f, k) => LrMetrics.Ssim(ours.Luma[f], theirs.Luma[f + k]), 3);
+        // the visible windows can differ (overscan, borders): the shift of their picture that lines it up with ours, then the frame
+        // offset, then the shift again at that offset
+        var (sx, sy) = BestShift(ours, theirs, n, 0);
+        int kv = BestOffset(n, window, (f, k) => LrMetrics.Ssim(ours.Luma[f], theirs.Luma[f + k], sx, sy), 3);
+        (sx, sy) = BestShift(ours, theirs, n, kv);
         var ssim = new List<double>();
         int firstVideo = -1;
         int exact = 0, mapped = 0, sameSize = 0;
@@ -329,7 +348,7 @@ static class LrCompare
         {
             int g = f + kv;
             if (g < 0 || g >= n) continue;
-            double s = LrMetrics.Ssim(ours.Luma[f], theirs.Luma[g]);
+            double s = LrMetrics.Ssim(ours.Luma[f], theirs.Luma[g], sx, sy);
             ssim.Add(s);
             if (firstVideo < 0 && f >= 30 && s < 0.90) firstVideo = f;
         }
@@ -345,7 +364,7 @@ static class LrCompare
         }
         res["video"] = new JsonObject
         {
-            ["offset"] = kv, ["ssimMean"] = R(ssim.DefaultIfEmpty(0).Average()), ["ssimMin"] = R(ssim.DefaultIfEmpty(0).Min()),
+            ["offset"] = kv, ["shift"] = $"{sx},{sy}", ["ssimMean"] = R(ssim.DefaultIfEmpty(0).Average()), ["ssimMin"] = R(ssim.DefaultIfEmpty(0).Min()),
             ["framesAbove95"] = R(ssim.Count == 0 ? 0 : ssim.Count(s => s >= 0.95) / (double)ssim.Count),
             ["firstDivergence"] = firstVideo, ["sampledSameSize"] = sameSize, ["sampledExact"] = exact, ["sampledPaletteExact"] = mapped,
         };
@@ -385,9 +404,38 @@ static class LrCompare
 
     static double R(double v) => Math.Round(v, 4);
 
+    /// <summary>The size of a capture's first picture (0, 0 without one).</summary>
+    static (int W, int H) FirstSize(string dir)
+    {
+        string path = Path.Combine(dir, "video.bin");
+        if (!File.Exists(path)) return (0, 0);
+        using var fs = File.OpenRead(path);
+        var hdr = new byte[12];
+        return fs.Read(hdr, 0, 12) == 12 ? (BitConverter.ToInt32(hdr, 4), BitConverter.ToInt32(hdr, 8)) : (0, 0);
+    }
+
+    /// <summary>The shift (in 160x120 luma pixels, within ±12 x ±12) of the reference picture that best matches ours over frames
+    /// spread across the run (offset <paramref name="k"/>); (0, 0) unless another is clearly better.</summary>
+    static (int Dx, int Dy) BestShift(Capture ours, Capture theirs, int n, int k)
+    {
+        var frames = Enumerable.Range(1, 8).Select(i => i * n / 9).Where(f => f + k >= 0 && f + k < n).ToList();
+        double Score(int dx, int dy) => frames.Count == 0 ? 0 : frames.Average(f => LrMetrics.Ssim(ours.Luma[f], theirs.Luma[f + k], dx, dy));
+        double zero = Score(0, 0), best = zero;
+        (int, int) bs = (0, 0);
+        for (int dy = -12; dy <= 12; dy++)
+            for (int dx = -12; dx <= 12; dx++)
+            {
+                if (dx == 0 && dy == 0) continue;
+                double s = Score(dx, dy);
+                if (s > best) { best = s; bs = (dx, dy); }
+            }
+        return best > zero + 0.02 ? bs : (0, 0);
+    }
+
     /// <summary>The offset k in ±window (our frame f against their f+k) with the best mean score; 0 unless another is clearly better.</summary>
     static int BestOffset(int n, int window, Func<int, int, double> score, int step)
     {
+        step = Math.Max(step, window / 8); // a wide search samples fewer frames per offset
         double Mean(int k)
         {
             double s = 0; int c = 0;
@@ -585,7 +633,7 @@ static class LrCompare
         if (r["error"] != null) return sb.Append($"Error: {r["error"]}\n").ToString();
         sb.Append($"- picture: {r["size"]}, {r["fps"]} fps\n");
         var v = r["video"]!; var ram = r["ram"]!; var au = r["audio"]!;
-        sb.Append($"- video: offset {v["offset"]} frames, SSIM mean {v["ssimMean"]} min {v["ssimMin"]}, {v["framesAbove95"]} of frames >= 0.95, first below 0.90 at frame {v["firstDivergence"]}; sampled same-size frames {v["sampledSameSize"]}, exact {v["sampledExact"]}, exact up to palette {v["sampledPaletteExact"]}\n");
+        sb.Append($"- video: offset {v["offset"]} frames, reference picture shifted by {v["shift"]} (160x120 pixels), SSIM mean {v["ssimMean"]} min {v["ssimMin"]}, {v["framesAbove95"]} of frames >= 0.95, first below 0.90 at frame {v["firstDivergence"]}; sampled same-size frames {v["sampledSameSize"]}, exact {v["sampledExact"]}, exact up to palette {v["sampledPaletteExact"]}\n");
         sb.Append($"- RAM: {ram["region"]} vs {ram["refSource"]} ({ram["refSize"]} bytes){(ram["byteSwapped"] is { } bs && (bool)bs ? ", 16-bit swapped" : "")}, offset {ram["offset"]}, similarity {ram["similarity"]}, identical frames {ram["framesIdentical"]} (first {ram["firstIdentical"]}), first divergence {ram["firstDivergence"]}\n");
         if (ram["diffs"] is JsonArray d && d.Count > 0) sb.Append($"  - frame {ram["diffFrame"]}: {ram["diffBytes"]} bytes differ (ours vs reference): {string.Join(", ", d.Select(x => (string?)x))}\n");
         sb.Append($"- audio: {au["seconds"]} s, spectral similarity mean {au["similarityMean"]} min {au["similarityMin"]}, loudness ratio {au["loudnessRatio"]}, envelope lag {au["envelopeLagMs"]} ms ({au["samples"]})\n");
@@ -593,7 +641,7 @@ static class LrCompare
         return sb.ToString();
     }
 
-    /// <summary>The site's data for a set; verdicts and notes already in the file stay with their titles.</summary>
+    /// <summary>The site's data for a set; verdicts and notes already in the file stay with their titles, and the set's triage list stays.</summary>
     static void WriteSet(LrSystem sys, List<JsonObject> results, string sysOut, string? jsonDir, int frames, int window, string dll)
     {
         var titles = new JsonArray();
@@ -617,7 +665,9 @@ static class LrCompare
         if (jsonDir == null) return;
         Directory.CreateDirectory(jsonDir);
         string path = Path.Combine(jsonDir, sys.Id + ".json");
-        if (File.Exists(path) && JsonNode.Parse(File.ReadAllText(path))?["titles"] is JsonArray old)
+        var oldSet = File.Exists(path) ? JsonNode.Parse(File.ReadAllText(path)) : null;
+        if (oldSet?["triage"] is JsonArray triage) set["triage"] = triage.DeepClone(); // the set's findings, written by hand after a look
+        if (oldSet?["titles"] is JsonArray old)
             foreach (var t in titles.OfType<JsonObject>())
                 if (old.OfType<JsonObject>().FirstOrDefault(x => (string?)x["title"] == (string?)t["title"]) is { } prev)
                     foreach (var k in new[] { "verdict", "note" })

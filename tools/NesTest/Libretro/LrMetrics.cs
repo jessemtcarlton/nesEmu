@@ -9,24 +9,29 @@ static class LrMetrics
 {
     public const int LumaW = 160, LumaH = 120, AudioRate = 16000;
 
-    /// <summary>A picture (0xRRGGBB, w x h) as luma at <see cref="LumaW"/> x <see cref="LumaH"/>, averaging the source area of each cell.</summary>
-    public static byte[] Luma(ReadOnlySpan<byte> rgb, int w, int h)
+    /// <summary>A picture (0xRRGGBB, w x h) as luma at <see cref="LumaW"/> x <see cref="LumaH"/>, averaging the source area of each cell.
+    /// <paramref name="cw"/>, <paramref name="ch"/> (when larger than the picture): the picture is first centred on a black canvas of that
+    /// size, so two pictures of nearly the same size keep the same pixel scale (336 and 320 pixels wide, a wider border).</summary>
+    public static byte[] Luma(ReadOnlySpan<byte> rgb, int w, int h, int cw = 0, int ch = 0)
     {
         var o = new byte[LumaW * LumaH];
         if (w <= 0 || h <= 0) return o;
+        int W = Math.Max(w, cw), H = Math.Max(h, ch), ox = (W - w) / 2, oy = (H - h) / 2;
         for (int y = 0; y < LumaH; y++)
         {
-            int y0 = y * h / LumaH, y1 = Math.Max(y0 + 1, (y + 1) * h / LumaH);
+            int y0 = y * H / LumaH, y1 = Math.Max(y0 + 1, (y + 1) * H / LumaH);
             for (int x = 0; x < LumaW; x++)
             {
-                int x0 = x * w / LumaW, x1 = Math.Max(x0 + 1, (x + 1) * w / LumaW);
+                int x0 = x * W / LumaW, x1 = Math.Max(x0 + 1, (x + 1) * W / LumaW);
                 long sum = 0; int n = 0;
                 for (int yy = y0; yy < y1; yy++)
                     for (int xx = x0; xx < x1; xx++)
                     {
-                        int p = (yy * w + xx) * 3;
-                        sum += (rgb[p] * 77 + rgb[p + 1] * 150 + rgb[p + 2] * 29) >> 8;
                         n++;
+                        int sx = xx - ox, sy = yy - oy;
+                        if ((uint)sx >= (uint)w || (uint)sy >= (uint)h) continue;
+                        int p = (sy * w + sx) * 3;
+                        sum += (rgb[p] * 77 + rgb[p + 1] * 150 + rgb[p + 2] * 29) >> 8;
                     }
                 o[y * LumaW + x] = (byte)(sum / n);
             }
@@ -34,20 +39,22 @@ static class LrMetrics
         return o;
     }
 
-    /// <summary>Mean SSIM of two luma pictures over 8x8 windows (step 4).</summary>
-    public static double Ssim(byte[] a, byte[] b)
+    /// <summary>Mean SSIM of two luma pictures over 8x8 windows (step 4); <paramref name="dx"/>, <paramref name="dy"/> shift the second
+    /// picture (its pixel at x + dx, y + dy is compared with the first's at x, y; only windows inside both count): two cores that
+    /// show the same picture through a different visible window (overscan, borders) line up.</summary>
+    public static double Ssim(byte[] a, byte[] b, int dx = 0, int dy = 0)
     {
         const double C1 = 6.5025, C2 = 58.5225; // (0.01*255)^2, (0.03*255)^2
         double total = 0; int windows = 0;
-        for (int y = 0; y + 8 <= LumaH; y += 4)
-            for (int x = 0; x + 8 <= LumaW; x += 4)
+        for (int y = Math.Max(0, -dy); y + 8 <= Math.Min(LumaH, LumaH - dy); y += 4)
+            for (int x = Math.Max(0, -dx); x + 8 <= Math.Min(LumaW, LumaW - dx); x += 4)
             {
                 double sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0;
                 for (int j = 0; j < 8; j++)
                     for (int i = 0; i < 8; i++)
                     {
-                        int k = (y + j) * LumaW + x + i;
-                        double va = a[k], vb = b[k];
+                        int k = (y + j) * LumaW + x + i, kb = (y + j + dy) * LumaW + x + i + dx;
+                        double va = a[k], vb = b[kb];
                         sa += va; sb += vb; saa += va * va; sbb += vb * vb; sab += va * vb;
                     }
                 double ma = sa / 64, mb = sb / 64;

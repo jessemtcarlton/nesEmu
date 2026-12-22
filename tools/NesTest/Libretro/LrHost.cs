@@ -108,7 +108,12 @@ sealed unsafe class LrHost : IDisposable
             _loaded = _api.LoadGame(&gi) != 0;
         }
         finally { Marshal.FreeCoTaskMem(pp); Marshal.FreeHGlobal(dp); }
-        if (_loaded) { RetroSystemAvInfo av; _api.GetSystemAvInfo(&av); Av = av; }
+        if (_loaded)
+        {
+            RetroSystemAvInfo av; _api.GetSystemAvInfo(&av); Av = av;
+            // a pad in the first two ports: some cores (Mednafen PCE) read no pad until the frontend names the device
+            for (uint p = 0; p < 2; p++) _api.SetControllerPortDevice(p, RetroDevice.Joypad);
+        }
         return _loaded;
     }
 

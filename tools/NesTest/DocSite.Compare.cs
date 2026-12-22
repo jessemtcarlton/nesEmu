@@ -41,7 +41,7 @@ static partial class DocSite
         if (sets.Count == 0) return "";
         var sb = new StringBuilder("## Compared with reference libretro cores\n\n");
         sb.Append("A sample of each set ran from power-on in BeamRacer and in a public libretro core, run as a black box, with the same scripted input (`NesTest lrcompare`; the cores, versions and rules are in [the reference-core list](../../cleanroom/LIBRETRO-REFERENCE.md)). ");
-        sb.Append("Columns: picture likeness (mean SSIM of the luma at 160x120, 1 = the same), system-RAM likeness (share of identical blocks of 1/2048 of the RAM, at least 16 bytes, frame by frame) and sound likeness (spectral correlation per second), each at the best frame offset within ±10 frames. ");
+        sb.Append("Columns: picture likeness (mean SSIM of the luma at 160x120, 1 = the same), system-RAM likeness (share of identical blocks of 1/2048 of the RAM, at least 16 bytes, frame by frame) and sound likeness (spectral correlation per second), each at the best frame offset within ±10 frames (the picture also at the best shift within ±12 pixels of 160x120, as cores show different overscan and borders). ");
         sb.Append("**match**: picture >= 0.97, sound >= 0.85, RAM >= 0.95; **close**: picture >= 0.85; **diverges**: less. A difference is not a verdict: the verdict column says, after a look, whose behaviour it is (ours: a bug of ours; theirs: the reference core's; boot: power-on or boot timing only; unknown).\n\n");
         foreach (var id in sets)
         {
@@ -50,6 +50,12 @@ static partial class DocSite
             int n = Arr(c, "titles").Count;
             sb.Append(CultureInfo.InvariantCulture, $"### {Str(c, "name")} against {Str(c, "reference")}\n\n");
             sb.Append(CultureInfo.InvariantCulture, $"Run {Str(c, "date")} with {Str(c, "tool")}; {n} titles spread over the set.\n\n");
+            if (Arr(c, "triage") is { Count: > 0 } triage)
+            {
+                sb.Append("Findings:\n\n");
+                foreach (var f in triage) sb.Append(CultureInfo.InvariantCulture, $"- {f}\n");
+                sb.Append('\n');
+            }
             sb.Append("| Result | Titles |\n|---|---|\n");
             foreach (var s in CompareStatuses.Where(s => t[s] > 0)) sb.Append(CultureInfo.InvariantCulture, $"| {s} | {t[s]} |\n");
             sb.Append("\n| Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |\n|---|---|---|---|---|---|---|---|\n");

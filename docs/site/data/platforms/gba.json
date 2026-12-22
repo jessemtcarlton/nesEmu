@@ -34,6 +34,7 @@
     { "title": "Clean sound output", "detail": "Resampled to the host rate with a DC-removing high-pass (GbaApu.Output.cs)." }
   ],
   "knownIssues": [
+    { "title": "Classic NES Series - Metroid: stays on the title screen", "detail": "In the libretro comparison (docs/site/data/compare/gba.json) the game stays on its title screen through the Start presses at frames 600 and 1200; in mGBA the same input starts the game. The Classic NES Series games are known to depend on fine timing; cause not yet found.", "source": "docs/site/data/compare/gba.json" },
     { "title": "Line renderer", "detail": "Register changes in the middle of a line show from the next line.", "source": "src/GbaCore/GbaPpu.cs" },
     { "title": "Approximate prefetch buffer", "detail": "The cartridge prefetch is approximate; CPU/PPU VRAM contention is not modelled.", "source": "src/GbaCore/Gba.Bus.cs" },
     { "title": "DMA not interleaved", "detail": "A DMA runs to completion between instructions.", "source": "docs/cleanroom/GBACORE.md" },

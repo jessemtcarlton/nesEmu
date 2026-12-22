@@ -53,6 +53,7 @@ Every known gap, per platform, with where it is documented in the code or the cl
 
 ## Game Boy Advance
 
+- **Classic NES Series - Metroid: stays on the title screen.** In the libretro comparison (docs/site/data/compare/gba.json) the game stays on its title screen through the Start presses at frames 600 and 1200; in mGBA the same input starts the game. The Classic NES Series games are known to depend on fine timing; cause not yet found. (`docs/site/data/compare/gba.json`)
 - **Line renderer.** Register changes in the middle of a line show from the next line. (`src/GbaCore/GbaPpu.cs`)
 - **Approximate prefetch buffer.** The cartridge prefetch is approximate; CPU/PPU VRAM contention is not modelled. (`src/GbaCore/Gba.Bus.cs`)
 - **DMA not interleaved.** A DMA runs to completion between instructions. (`docs/cleanroom/GBACORE.md`)
@@ -82,6 +83,8 @@ Every known gap, per platform, with where it is documented in the code or the cl
 
 ## Mega Drive / Genesis / 32X / Sega CD
 
+- **Sega CD: commercial discs do not reach the game (vs Genesis Plus GX).** In the libretro comparison (NesTest lrcompare, 1800 frames, docs/site/data/compare/segacd.json) all six discs tried (Sonic the Hedgehog CD, Time Gal, Lunar - The Silver Star, Shining Force CD, Dragon's Lair, Pitfall - The Mayan Adventure; .cue / .bin converted from the user's CHDs) reach their title or intro in Genesis Plus GX within 30 s with the same BIOS files. In BeamRacer the original BIOS (bios_CD_U/E/J.bin) is still on its own screen at frame 1799, and the built-in BIOS stops at its "Starting <game>" screen. Cause not yet found. (`tools/NesTest/Libretro/LrCompare.cs, src/MdCore/MegaCd.cs`)
+- **Paperboy: Start does not start the game.** In the libretro comparison Paperboy (USA, Europe) stays on its menu through the Start presses at frames 600 and 1200; in Genesis Plus GX the same input starts a game. Cause not yet found. (`docs/site/data/compare/md.json`)
 - **Line-based VDP.** Changes made mid-line show from the next line. (`src/MdCore/MdVdp.Render.cs`)
 - **Missing VDP features.** No HV counter latch, external interrupt (light guns), 128 KB VRAM mode or mode 4. (`src/MdCore/MdVdp.cs`)
 - **No 68000 wait states.** None for ROM, RAM or I/O; no bus error; interrupt acknowledge takes a fixed time. (`src/MdCore/Md.cs`)
@@ -136,6 +139,7 @@ Every known gap, per platform, with where it is documented in the code or the cl
 
 ## MSX / MSX2
 
+- **Moai no Hibou: garbled screen.** In the libretro comparison (NesTest lrcompare, docs/site/data/compare/msx.json) Moai no Hibou (Japan) shows striped garbage from the first frames and a garbled title screen on BeamRacer's built-in BIOS, where blueMSX shows the title and the game. Not yet tried with the original BIOS; cause not yet found. (`docs/site/data/compare/msx.json`)
 - **BASIC cartridges need the original ROMs.** Cartridges that hold a BASIC program (their header's TEXT entry) cannot run on the built-in BIOS, which has no BASIC; the start screen says so. (`src/MsxCore/MsxBios.cs`)
 - **Games that end on the built-in start screen.** No cartridge took over: R-Type and King Knight's boards, and a few others, are not started by the built-in BIOS (cause not yet found). (`compat sweeps on branch msx`)
 - **Japanese text in the BIOS font.** The built-in font has no kana or graphic characters of the Japanese character set, so games that print Japanese through the BIOS show other glyphs. (`src/MsxCore/MsxFont.cs`)

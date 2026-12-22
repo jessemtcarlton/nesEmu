@@ -801,3 +801,153 @@ Swept 2026-12-21 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Xybots (USA, Europe) | ok | ok |  |
 | Zarlor Mercenary (World) | ok | ok |  |
 
+## Compared with reference libretro cores
+
+A sample of each set ran from power-on in BeamRacer and in a public libretro core, run as a black box, with the same scripted input (`NesTest lrcompare`; the cores, versions and rules are in [the reference-core list](../../cleanroom/LIBRETRO-REFERENCE.md)). Columns: picture likeness (mean SSIM of the luma at 160x120, 1 = the same), system-RAM likeness (share of identical blocks of 1/2048 of the RAM, at least 16 bytes, frame by frame) and sound likeness (spectral correlation per second), each at the best frame offset within ±10 frames (the picture also at the best shift within ±12 pixels of 160x120, as cores show different overscan and borders). **match**: picture >= 0.97, sound >= 0.85, RAM >= 0.95; **close**: picture >= 0.85; **diverges**: less. A difference is not a verdict: the verdict column says, after a look, whose behaviour it is (ours: a bug of ours; theirs: the reference core's; boot: power-on or boot timing only; unknown).
+
+### Atari 2600 against Stella 8.0_pre 56a6dda
+
+Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames; 20 titles spread over the set.
+
+Findings:
+
+- Stella outputs 160 pixels wide, BeamRacer 320 (each pixel doubled); the comparison stretches one to the other. The same screens (Freeway); RAM differs where games do not clear it at power-on.
+
+| Result | Titles |
+|---|---|
+| close | 6 |
+| diverges | 14 |
+
+| Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
+|---|---|---|---|---|---|---|---|
+| 3-D Tic-Tac-Toe (USA) | close | 0.877 | -2 | 0.713 | 0.929 |  |  |
+| Backgammon (USA) | close | 0.899 | 0 | 0.749 | 0.925 |  |  |
+| Mogul Maniac (USA) | close | 0.892 | 0 | 0.916 | 0.884 |  |  |
+| Omega Race (USA) | close | 0.938 | 0 | 0.921 | 0.974 |  |  |
+| Polaris (USA) | close | 0.895 | 0 | 0.818 | 0.915 |  |  |
+| Sorcerer (USA) | close | 0.889 | -2 | 0.64 | 0.974 |  |  |
+| Breakout ~ Breakaway IV (Japan, USA) (En) | diverges | 0.783 | 0 | 0.686 | 0.92 |  |  |
+| Circus Atari (Japan, USA) (En) | diverges | 0.687 | 0 | 0.568 | 0.929 |  |  |
+| Dark Chambers (USA) | diverges | 0.636 | 0 | 0.691 | 0.97 |  |  |
+| Eli's Ladder (USA) | diverges | 0.846 | 0 | 0.999 | 0.996 |  |  |
+| Freeway (USA) | diverges | 0.709 | 1 | 0.835 | 0.919 | boot | the same screen; picture likeness is lowered by the cars' positions only |
+| Great Escape (USA) | diverges | 0.796 | 6 | 0.112 | 0.693 |  |  |
+| Jr. Pac-Man (USA) | diverges | 0.56 | -1 | 0.299 | 0.799 |  |  |
+| MagiCard (USA) | diverges | 0.157 | 0 | 0.102 | 0.924 |  |  |
+| RealSports Baseball (USA) | diverges | 0.847 | 0 | 0.317 | 0.968 |  |  |
+| Seaquest (USA) | diverges | 0.656 | 0 | 0.556 | 0.931 |  |  |
+| Star Raiders (USA) | diverges | 0.762 | -2 | 0.259 | 0.992 |  |  |
+| Summer Games (USA) | diverges | 0.844 | 1 | 0.844 | 0.957 |  |  |
+| Tennis (USA) | diverges | 0.658 | 0 | 0.75 | 0.753 |  |  |
+| Video Chess (USA) | diverges | 0.674 | 0 | 0.856 | 0.923 |  |  |
+
+### Atari 5200 against Atari800 7.3.0 4bbc6e4
+
+Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames; 20 titles spread over the set.
+
+Findings:
+
+- Atari800 outputs 336 pixels wide against BeamRacer's 320; the same screens (Beamrider's player prompt) and RAM 0.92-1.00. Picture likeness stays 0.6-0.87 (unknown: the horizontal window and the palette).
+
+| Result | Titles |
+|---|---|
+| close | 5 |
+| diverges | 15 |
+
+| Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
+|---|---|---|---|---|---|---|---|
+| Activision Decathlon, The (USA) | close | 0.872 | 0 | 0.998 | 0.937 |  |  |
+| Choplifter! (USA) | close | 0.913 | 0 | 0.954 | 0.98 |  |  |
+| Kaboom! (USA) | close | 0.856 | 0 | 0.996 | 0.733 |  |  |
+| RealSports Baseball (USA) | close | 0.865 | 0 | 0.997 | 0.671 |  |  |
+| RealSports Tennis (USA) | close | 0.881 | 0 | 0.984 | 0.649 |  |  |
+| Beamrider (USA) | diverges | 0.81 | 0 | 0.997 | 1 |  |  |
+| Buck Rogers - Planet of Zoom (USA) | diverges | 0.591 | 10 | 0.914 | 0.727 |  |  |
+| Defender (USA) | diverges | 0.707 | 0 | 0.963 | 0.863 |  |  |
+| Frogger (USA) | diverges | 0.697 | 0 | 0.98 | 0.467 |  |  |
+| Gremlins (USA) | diverges | 0.658 | 0 | 0.857 | 0.806 |  |  |
+| James Bond 007 (USA) | diverges | 0.394 | 0 | 0.956 | 0.333 |  |  |
+| Mario Bros. (USA) | diverges | 0.754 | 0 | 0.98 | 0.946 |  |  |
+| Missile Command (USA) | diverges | 0.644 | 0 | 0.953 | 0.897 |  |  |
+| Mr. Do!'s Castle (USA) | diverges | 0.817 | 0 | 0.923 | 0.167 |  |  |
+| Pengo (USA) | diverges | 0.569 | 0 | 0.727 | 0.725 |  |  |
+| Q-bert (USA) | diverges | 0.759 | 0 | 0.997 | 0.918 |  |  |
+| Space Dungeon (USA) | diverges | 0.607 | 0 | 0.783 | 0.8 |  |  |
+| Star Trek - Strategic Operations Simulator (USA) | diverges | 0.349 | 0 | 0.97 | 0.325 |  |  |
+| Super Breakout (USA) | diverges | 0.759 | 0 | 0.993 | 0.882 |  |  |
+| Wizard of Wor (USA) | diverges | 0.634 | 0 | 0.941 | 0.799 |  |  |
+
+### Atari 7800 against ProSystem 1.3e 8a88014
+
+Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames; 20 titles spread over the set.
+
+Findings:
+
+- ProSystem names its switches "Console Reset" and "Console Pause": matched by name since this run (before, the script's Start reached ProSystem as Pause and every game stayed paused).
+- Both sides now reach the same screens (Kung-Fu Master's first floor). The pictures differ in palette (Kung-Fu Master's floor is blue in BeamRacer and yellow in ProSystem) and in where the picture sits vertically; which palette is right is not settled (unknown).
+
+| Result | Titles |
+|---|---|
+| close | 2 |
+| diverges | 18 |
+
+| Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
+|---|---|---|---|---|---|---|---|
+| 32 in 1 (Australia) | close | 1 | 0 | 0.891 | 0.5 |  |  |
+| Crossbow (USA) | close | 0.858 | 0 | 0.686 | 0.98 |  |  |
+| Alien Brigade (USA) | diverges | 0.536 | 0 | 0.584 | 0.656 |  |  |
+| Barnyard Blaster (USA) | diverges | 0.662 | 0 | 0.742 | 0.929 |  |  |
+| Choplifter! (USA) | diverges | 0.799 | -1 | 0.44 | 0.865 |  |  |
+| Dig Dug (USA) | diverges | 0.794 | 0 | 0.369 | 0.965 |  |  |
+| Double Dragon (USA) | diverges | 0.823 | 0 | 0.467 | 0.864 |  |  |
+| Fight Night (USA) | diverges | 0.776 | 0 | 0.669 | 0.982 |  |  |
+| Hat Trick (USA) | diverges | 0.819 | 0 | 0.453 | 0.528 |  |  |
+| Jinks (USA) | diverges | 0.434 | 0 | 0.609 | 0.342 |  |  |
+| Kung-Fu Master (USA) | diverges | 0.553 | 0 | 0.741 | 0.972 | unknown | the same floor; colours differ (floor blue against yellow), picture placed lower in ProSystem |
+| Mean 18 Ultimate Golf (USA) | diverges | 0.408 | 0 | 0.374 | 0.992 |  |  |
+| Motor Psycho (USA) | diverges | 0.729 | 0 | 0.346 | 0.835 |  |  |
+| One-on-One Basketball (USA) | diverges | 0.705 | 0 | 0.077 | 0.638 |  |  |
+| Pole Position II (USA) | diverges | 0.824 | 1 | 0.376 | 0.963 |  |  |
+| Robotron - 2084 (USA) | diverges | 0.84 | 0 | 0.77 | 0.367 |  |  |
+| Summer Games (USA) | diverges | 0.817 | 0 | 0.455 | 0.984 |  |  |
+| Tank Command (USA) | diverges | 0.577 | 0 | 0.542 | 0.542 |  |  |
+| Touchdown Football (USA) | diverges | 0.335 | 0 | 0.878 | 0.415 |  |  |
+| Winter Games (USA) | diverges | 0.519 | -1 | 0.384 | 0.814 |  |  |
+
+### Atari Lynx against Handy 0.97 bc55d46
+
+Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames; 20 titles spread over the set.
+
+Findings:
+
+- Handy and BeamRacer both run the user's lynxboot.img; the games start 1-9 frames apart. NFL Football was shown upside down in BeamRacer (its own text upside down; it is held turned right, not left): fixed in this branch (src/AtariCore/Lynx/LynxCart.cs), now close.
+- The rest reach the same screens; the remaining differences (A.P.B.: the grid behind the text drawn in BeamRacer and not in Handy at frame 1793) are not triaged.
+
+| Result | Titles |
+|---|---|
+| close | 9 |
+| diverges | 11 |
+
+| Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
+|---|---|---|---|---|---|---|---|
+| Basketbrawl (USA, Europe) | close | 0.884 | 0 | 0.936 | 0.509 |  |  |
+| Bill & Ted's Excellent Adventure (USA, Europe) | close | 0.884 | 4 | 0.924 | 0.708 |  |  |
+| Crystal Mines II (USA, Europe) | close | 0.878 | 1 | 0.92 | 0.855 |  |  |
+| Double Dragon (USA, Europe) | close | 0.868 | 0 | 0.946 | 0.737 |  |  |
+| NFL Football (USA, Europe) | close | 0.945 | 1 | 0.937 | 0.816 | ours | was rotated the wrong way (fixed in this branch) |
+| Paperboy (World) | close | 0.945 | 2 | 0.95 | 0.851 |  |  |
+| QIX (USA, Europe) | close | 0.916 | 3 | 0.915 | 0.759 |  |  |
+| Steel Talons (USA, Europe) | close | 0.883 | 3 | 0.948 | 0.353 |  |  |
+| World Class Soccer (USA, Europe) | close | 0.885 | 0 | 0.936 | 0.675 |  |  |
+| A.P.B. (USA, Europe) | diverges | 0.775 | 6 | 0.921 | 0.837 | unknown | the same text; BeamRacer shows the grid behind it, Handy a black background |
+| California Games (World) | diverges | 0.752 | 8 | 0.85 | 0.502 |  |  |
+| Fat Bobby (USA, Europe) | diverges | 0.767 | 8 | 0.837 | 0.686 |  |  |
+| Gauntlet - The Third Encounter (World) | diverges | 0.761 | 2 | 0.817 | 0.683 |  |  |
+| Hydra (USA, Europe) | diverges | 0.674 | 1 | 0.894 | 0.44 |  |  |
+| Klax (World) | diverges | 0.571 | 1 | 0.803 | 0.52 |  |  |
+| Lynx Casino (USA, Europe) | diverges | 0.71 | 9 | 0.856 | 0.747 |  |  |
+| RoadBlasters (World) | diverges | 0.817 | 1 | 0.918 | 0.423 |  |  |
+| S.T.U.N. Runner (USA, Europe) | diverges | 0.814 | 3 | 0.953 | 0.416 |  |  |
+| Super Skweek (USA, Europe) | diverges | 0.797 | 2 | 0.909 | 0.751 |  |  |
+| Tournament Cyberball (USA, Europe) | diverges | 0.814 | 1 | 0.87 | 0.588 |  |  |
+

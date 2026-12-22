@@ -45,3 +45,43 @@ Swept 2026-12-20 with NesTest vbtest (branch nintendo-odd). Source: game sweep o
 | Virtual League Baseball (USA) | ok | ok |  |
 | Waterworld (USA) | ok | ok |  |
 
+## Compared with reference libretro cores
+
+A sample of each set ran from power-on in BeamRacer and in a public libretro core, run as a black box, with the same scripted input (`NesTest lrcompare`; the cores, versions and rules are in [the reference-core list](../../cleanroom/LIBRETRO-REFERENCE.md)). Columns: picture likeness (mean SSIM of the luma at 160x120, 1 = the same), system-RAM likeness (share of identical blocks of 1/2048 of the RAM, at least 16 bytes, frame by frame) and sound likeness (spectral correlation per second), each at the best frame offset within ±10 frames (the picture also at the best shift within ±12 pixels of 160x120, as cores show different overscan and borders). **match**: picture >= 0.97, sound >= 0.85, RAM >= 0.95; **close**: picture >= 0.85; **diverges**: less. A difference is not a verdict: the verdict column says, after a look, whose behaviour it is (ours: a bug of ours; theirs: the reference core's; boot: power-on or boot timing only; unknown).
+
+### Virtual Boy against Beetle VB v1.31.0 3d8052c
+
+Run 2026-12-22 with NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames; 20 titles spread over the set.
+
+Findings:
+
+- Compared with the left eye only (Beetle VB's default): 4 match, 16 close; RAM 0.99-1.00 and sound 0.89-0.99 throughout, so the picture differences are of shade (the red levels), not of content.
+
+| Result | Titles |
+|---|---|
+| match | 4 |
+| close | 16 |
+
+| Title | Result | Picture | Frame offset | RAM | Sound | Verdict | Note |
+|---|---|---|---|---|---|---|---|
+| Nester's Funky Bowling (USA) | match | 0.982 | 0 | 0.987 | 0.969 |  |  |
+| Red Alarm (USA) | match | 0.974 | -1 | 0.998 | 0.991 |  |  |
+| Space Squash (Japan) | match | 0.971 | -1 | 1 | 0.992 |  |  |
+| Virtual League Baseball (USA) | match | 0.995 | 0 | 1 | 0.98 |  |  |
+| 3-D Tetris (USA) | close | 0.964 | 0 | 0.988 | 0.983 |  |  |
+| Galactic Pinball (Japan, USA) (En) | close | 0.899 | -1 | 0.986 | 0.933 |  |  |
+| Golf (USA) | close | 0.913 | 0 | 0.994 | 0.892 |  |  |
+| Insmouth no Yakata (Japan) | close | 0.911 | -1 | 0.999 | 0.992 |  |  |
+| Jack Bros. (USA) | close | 0.899 | -1 | 0.998 | 0.953 |  |  |
+| Mario Clash (Japan, USA) (En) | close | 0.961 | -5 | 0.994 | 0.937 |  |  |
+| Mario's Tennis (Japan, USA) (En) | close | 0.949 | 0 | 0.993 | 0.974 |  |  |
+| Panic Bomber (USA) | close | 0.932 | 0 | 0.99 | 0.995 |  |  |
+| Space Invaders - Virtual Collection (Japan) | close | 0.941 | 0 | 0.996 | 0.947 |  |  |
+| Teleroboxer (Japan, USA) (En) | close | 0.952 | -7 | 0.993 | 0.948 |  |  |
+| V-Tetris (Japan) | close | 0.934 | -1 | 1 | 0.906 |  |  |
+| Vertical Force (USA) | close | 0.953 | -1 | 0.994 | 0.994 |  |  |
+| Virtual Bowling (Japan) | close | 0.94 | 2 | 0.996 | 0.927 |  |  |
+| Virtual Boy Wario Land (Japan, USA) (En) | close | 0.963 | -2 | 0.993 | 0.983 |  |  |
+| Virtual Fishing (Japan) | close | 0.915 | -1 | 0.998 | 0.969 |  |  |
+| Virtual Lab (Japan) | close | 0.969 | -10 | 0.998 | 0.996 |  |  |
+

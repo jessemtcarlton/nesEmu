@@ -1,0 +1,91 @@
+{
+  "set": "segacd",
+  "name": "Sega CD",
+  "date": "2026-12-22",
+  "tool": "NesTest lrcompare, 1800 frames per game from power-on, compat-sweep input, offsets searched within ±10 frames",
+  "reference": "Genesis Plus GX v1.7.4 51348f6",
+  "sample": 6,
+  "titles": [
+    {
+      "title": "Dragon's Lair",
+      "status": "diverges",
+      "ssim": 0.3735,
+      "videoOffset": 0,
+      "videoDivergence": 125,
+      "ram": 0.7576,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.3642,
+      "verdict": "ours",
+      "note": "does not reach the game (known issue)"
+    },
+    {
+      "title": "Lunar - The Silver Star",
+      "status": "diverges",
+      "ssim": 0.4201,
+      "videoOffset": 0,
+      "videoDivergence": 125,
+      "ram": 0.8588,
+      "ramIdentical": 2,
+      "ramDivergence": 2,
+      "audio": 0.5976,
+      "verdict": "ours",
+      "note": "does not reach the game (known issue)"
+    },
+    {
+      "title": "Pitfall - The Mayan Adventure",
+      "status": "diverges",
+      "ssim": 0.3602,
+      "videoOffset": 0,
+      "videoDivergence": 125,
+      "ram": 0.6497,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.3309,
+      "verdict": "ours",
+      "note": "does not reach the game (known issue)"
+    },
+    {
+      "title": "Shining Force CD",
+      "status": "diverges",
+      "ssim": 0.3305,
+      "videoOffset": 0,
+      "videoDivergence": 125,
+      "ram": 0.8217,
+      "ramIdentical": 2,
+      "ramDivergence": 2,
+      "audio": 0.2642,
+      "verdict": "ours",
+      "note": "does not reach the game (known issue)"
+    },
+    {
+      "title": "Sonic the Hedgehog CD",
+      "status": "diverges",
+      "ssim": 0.3625,
+      "videoOffset": 0,
+      "videoDivergence": 125,
+      "ram": 0.7483,
+      "ramIdentical": 0,
+      "ramDivergence": -1,
+      "audio": 0.2976,
+      "verdict": "ours",
+      "note": "does not reach the game (known issue)"
+    },
+    {
+      "title": "Time Gal",
+      "status": "diverges",
+      "ssim": 0.3984,
+      "videoOffset": 0,
+      "videoDivergence": 125,
+      "ram": 0.7846,
+      "ramIdentical": 2,
+      "ramDivergence": 2,
+      "audio": 0.1976,
+      "verdict": "ours",
+      "note": "does not reach the game (known issue)"
+    }
+  ],
+  "triage": [
+    "All six discs reach their title or intro in Genesis Plus GX within 30 s; in BeamRacer neither the original BIOS (still on its own screen at frame 1799) nor the built-in BIOS (stops at its \"Starting\" screen) reaches the game. A bug of ours, listed as a known issue."
+  ]
+}

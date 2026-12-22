@@ -168,9 +168,13 @@ static class LrCapture
             s = s.ToLowerInvariant();
             int p = s.IndexOf('(', StringComparison.Ordinal);
             if (p > 0) s = s[..p];
-            return s.Replace("button", "", StringComparison.Ordinal).Replace("d-pad", "", StringComparison.Ordinal).Trim();
+            // "Console Reset" (ProSystem) is the console's Reset switch
+            return s.Replace("button", "", StringComparison.Ordinal).Replace("d-pad", "", StringComparison.Ordinal).Replace("console ", "", StringComparison.Ordinal).Trim();
         }
-        return ours.Split('|').Any(o => N(desc) == N(o));
+        // "Left button" (the 7800's left fire button) is a button, not the d-pad's Left
+        static bool Direction(string s) => s is "up" or "down" or "left" or "right";
+        static bool Button(string s) => s.Contains("button", StringComparison.OrdinalIgnoreCase);
+        return ours.Split('|').Any(o => N(desc) == N(o) && !(Direction(N(o)) && Button(o) != Button(desc)));
     }
 
     static void CaptureOurs(string entry, byte[] data, int frames, string outDir, string? sysDir, Dictionary<string, string> opts, string? disc, JsonObject meta)
