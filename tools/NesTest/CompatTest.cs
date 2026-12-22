@@ -9,6 +9,7 @@ using NesCore.Systems;
 /// <summary>
 /// Compatibility sweep over a ROM library (NES, Game Boy / Color, SG-1000, Master System, Game Gear, Mega Drive, PC Engine / SuperGrafx; the system comes from the file or the zip's entry):
 ///   NesTest compat &lt;dir-or-rom&gt;... [--seconds S | --frames N] [--jobs N] [--shots dir] [--csv out.csv] [--md out.md] [--json dir] [--recursive]
+/// Sega CD discs (.cue, .chd) run with the built-in BIOS, or with --mcdbios &lt;dir&gt; the user's originals from that folder.
 /// Each ROM runs headless for S emulated seconds (default 60; --frames sets a frame count instead) with a scripted "press Start /
 /// A now and then, then walk right" input, in parallel (at most --jobs workers, NES_TEST_THREADS caps it). Game Boy games run on
 /// the model their header asks for (Auto). Statuses, worst first:
@@ -31,6 +32,7 @@ static partial class CompatTest
     {
         int frames = 0; double seconds = 60; string? shots = null, csv = null, md = null, json = null; bool recursive = false; int jobs = Limits.MaxThreads;
         var inputs = new List<string>();
+        SetMcdBios("builtin");
         for (int i = 1; i < a.Length; i++)
         {
             switch (a[i])
@@ -43,6 +45,7 @@ static partial class CompatTest
                 case "--json": json = a[++i]; break;
                 case "--jobs": jobs = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
                 case "--recursive": recursive = true; break;
+                case "--mcdbios": SetMcdBios(a[++i]); break;
                 default:
                     if (a[i].StartsWith('@')) inputs.AddRange(File.ReadAllLines(a[i][1..]).Where(l => l.Length > 0)); // @list.txt = one ROM path per line
                     else inputs.Add(a[i]);
@@ -57,7 +60,7 @@ static partial class CompatTest
             foreach (var f in Directory.EnumerateFiles(p, "*", recursive ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly))
             {
                 var ext = Path.GetExtension(f).ToLowerInvariant();
-                if (ext is ".nes" or ".zip" or ".fds" or ".unf" or ".gb" or ".gbc" or ".sms" or ".gg" or ".sg" or ".sc" or ".mk3" or ".md" or ".gen" or ".smd" or ".bin" or ".32x" or ".pce" or ".sgx" || Platforms.PluginExtensions.Contains(ext)) roms.Add(f);
+                if (ext is ".cue" or ".chd" or ".nes" or ".zip" or ".fds" or ".unf" or ".gb" or ".gbc" or ".sms" or ".gg" or ".sg" or ".sc" or ".mk3" or ".md" or ".gen" or ".smd" or ".bin" or ".32x" or ".pce" or ".sgx" || Platforms.PluginExtensions.Contains(ext)) roms.Add(f);
             }
         }
         roms.Sort(StringComparer.OrdinalIgnoreCase);
@@ -196,6 +199,7 @@ static partial class CompatTest
         ConsoleSystem sys;
         try { sys = RomFiles.Detect(rom); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return new Result(rom, "?", "", 0, -1, "loadfail", ex.Message, 0, 0, 0, 0, 0, 0, 0, 0, sw.Elapsed.TotalSeconds); }
+        if (sys == ConsoleSystem.SegaCd) return RunSegaCd(rom, frames, seconds, shots, sw);
         if (RomFiles.IsSega8(sys)) return RunSms(rom, sys, frames, seconds, shots, sw);
         if (RomFiles.IsMegaDriveFamily(sys)) return RunMd(rom, frames, seconds, shots, sw);
         if (RomFiles.IsPcEngineFamily(sys)) return RunPce(rom, frames, seconds, shots, sw);

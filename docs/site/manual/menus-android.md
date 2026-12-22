@@ -155,7 +155,7 @@ Built-in, Original ROMs, Library), **Import MSX main ROM (32 KB)...**, **Import 
 ## FM Towns
 
 **Firmware** (Auto, Original ROMs, From library), **Import FM Towns ROM set (zip)...**, **Mouse in pad port 2 (drag on the picture, tap to
-click)**. The FM Towns needs your own ROMs. Floppy images (`.d88`, `.d77`, `.hdm`) and CD images (`.cue`, `.ccd`, `.iso`) open; open a CD
+click)**. The FM Towns needs your own ROMs. Floppy images (`.d88`, `.d77`, `.hdm`) and CD images (`.cue`, `.ccd`, `.iso`, `.chd`) open; open a CD
 from the library folder that holds its track files. Changes apply to the next game.
 
 ## Keyboard & media

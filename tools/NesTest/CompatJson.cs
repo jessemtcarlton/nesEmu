@@ -48,6 +48,7 @@ static class CompatJson
         "A8" => ("atari8bit", "Atari 400/800/XL/XE"),
         "PCE" => ("pce", "PC Engine / TurboGrafx-16"),
         "SGX" => ("sgx", "SuperGrafx"),
+        "SCD" => ("segacd", "Sega CD / Mega-CD"),
         _ => (system.ToLowerInvariant(), system),
     };
 

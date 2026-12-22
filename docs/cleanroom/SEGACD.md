@@ -55,9 +55,8 @@ given, is run as a black box. Text found on web pages was treated as data, never
 
 ## Not implemented, and why
 
-- **CHD**: the only complete specification of the CHD container and its codecs is MAME's source code (and libraries derived
-  from it). Reading it is not allowed here, so CHD images are not read; users convert them to cue/bin with the tools that make
-  them.
+- **CHD**: now read (`ChdFile`); there is no published specification, so the container and its CD codecs were learned from
+  chdman's output on designed inputs, never from source code: see [CHD.md](CHD.md).
 - **Zipped discs**: a disc is read in place, a sector at a time; a zip entry is not seekable, so a zipped disc would have to be
   extracted whole (hundreds of megabytes). Not done.
 - **Mode 1** (a cartridge using the CD hardware, booted from the cartridge) needs the BIOS ROM's contents mapped at 400000h
@@ -84,8 +83,24 @@ given, is run as a black box. Text found on web pages was treated as data, never
 - The CD-DA and PCM levels in the mix (about the FM's), mixed after the Model 1 low-pass.
 - The RAM cartridge's size code 400001h = log2(size / 8 KB); write enable at 7FFFFFh bit 0.
 
-No [errata](../site/errata.md) entry yet: errata need games or test programs that show a document is wrong, and no
-commercial disc has run. The assumptions above are where to look first when one does.
+No [errata](../site/errata.md) entry yet: errata need games or test programs that show a document is wrong. The two boot
+fixes below corrected BeamRacer's own assumptions, not a document. With Sega's BIOS the sub CPU sends only status requests
+and keeps switching the drive's host clock off and on, so the command / status assumptions above are the first suspects.
+
+## Learned from commercial discs
+
+The discs of the user's collection (read-only, never copied) were looked at as data; no BIOS code was read or disassembled.
+
+- **The IP's extent** (fixed 2026-12-22): Sonic CD's header gives the IP area (its fields at 30h-37h) as offset 800h, size
+  800h, but the security block starts at disc byte 200h, right after the 200h-byte system header. The game's
+  own code at 200h + 584h (a US disc) refers to work RAM addresses past FF0600h that hold disc bytes from 800h on (Sonic CD:
+  the code at disc 784h sets the vertical interrupt to FF0642h, and disc 842h holds a routine). So the main CPU's IP is the
+  run of disc bytes from 200h to the end of the header's IP area, loaded at FF0000h. The built-in BIOS had loaded only the
+  header's area (from 800h), so every commercial disc started on zeros and stopped; BeamRacer's own test disc puts its IP at
+  200h and did not show it.
+- **The IP runs with interrupts enabled** (fixed 2026-12-22): Sonic CD's IP code from disc 784h installs its vertical
+  interrupt handler at FFFD08h, sets A12006h and then waits on a flag its handler sets, and nowhere lowers the 68000's
+  interrupt mask; The Terminator's IP waited for ever with the mask at 7. So the IP is entered with SR = 2000h.
 
 ## BeamRacer's own designs
 
@@ -100,5 +115,7 @@ commercial disc has run. The assumptions above are where to look first when one 
 
 `NesTest segacdtest` builds a disc (a cue sheet with a mode 1 track and an audio track, BeamRacer's own 68000 programs
 assembled by `tools/NesTest/Asm68k.cs`) and checks the boot, CDCREAD / CDCTRN, the decoder's Word RAM DMA, the graphics ASIC,
-PCM, backup RAM, CD-DA, Word RAM's hand-over, states and determinism. `NesTest mediatest` checks the cue / iso reader. No
-commercial disc and no original BIOS were available: none was tested.
+PCM, backup RAM, CD-DA, Word RAM's hand-over, states and determinism. `NesTest mediatest` checks the cue / iso / chd reader.
+The user's collection of 14 CHD discs and Sega's BIOS files (used in place, never copied) are swept by `NesTest compat <dir>
+--recursive` (`--mcdbios <dir>` for the originals) into `docs/site/data/compat/segacd.json`, with the baseline
+`tools/NesTest/baselines/segacd-set.json`; `NesTest scdprobe <disc>` shows where one stops.

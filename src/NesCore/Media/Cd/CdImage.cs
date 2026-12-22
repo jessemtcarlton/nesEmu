@@ -5,15 +5,15 @@ namespace NesCore.Media;
 
 /// <summary>
 /// A read-only CD image: a cue sheet with its track files (.cue + .bin, one file or one per track), a CloneCD control file with
-/// its image (.ccd + .img, <see cref="CloneCdSheet"/>), or a plain .iso (one mode 1
-/// track of 2048- or 2352-byte sectors). The sectors stay in their files and are read when the drive reaches them; the image
+/// its image (.ccd + .img, <see cref="CloneCdSheet"/>), a plain .iso (one mode 1 track of 2048- or 2352-byte sectors), or a CHD
+/// (chdman's compressed format, <see cref="ChdFile"/>; CdImage.Chd.cs). The sectors stay in their files and are read when the drive reaches them; the image
 /// holds the table of contents, the open files and a few recently read sectors. Reads give the 2352-byte sector as the drive's
 /// decoder sees it (sync, header and data; a 2048-byte image's sectors get their sync and header made up, without EDC / ECC),
 /// the 2048-byte user data of a data sector, the subchannel Q of any position and the 16-bit samples of a CD-DA sector.
 /// <see cref="Id"/> identifies the disc (netplay, states, the library): a CRC32 over the table of contents, the first sixteen data
 /// sectors and samples spread over the disc. Shared by every disc-based core (docs/MEDIA.md, "CDs").
 /// </summary>
-public sealed class CdImage : IDisposable
+public sealed partial class CdImage : IDisposable
 {
     /// <summary>Bytes of a raw sector.</summary>
     public const int RawSectorSize = 2352;
@@ -41,7 +41,7 @@ public sealed class CdImage : IDisposable
         Array.Fill(_cacheLba, int.MinValue);
     }
 
-    /// <summary>The image's file name (the .cue or .iso).</summary>
+    /// <summary>The image's file name (the .cue, .iso or .chd).</summary>
     public string Name { get; }
     /// <summary>The tracks in order.</summary>
     public IReadOnlyList<CdTrack> Tracks => _tracks;
@@ -51,14 +51,14 @@ public sealed class CdImage : IDisposable
     public IReadOnlyList<string> Files => _fileNames;
 
     /// <summary>The extensions of CD images this reader opens.</summary>
-    public static readonly string[] Extensions = [".cue", ".ccd", ".iso"];
+    public static readonly string[] Extensions = [".cue", ".ccd", ".iso", ".chd"];
 
     /// <summary>True when <paramref name="fileName"/> names an image this reader opens.</summary>
     public static bool IsCdName(string fileName) =>
         fileName != null && Extensions.Contains(Path.GetExtension(fileName).ToLowerInvariant());
 
     /// <summary>
-    /// Opens a .cue, .ccd or .iso file. <paramref name="resolve"/> opens a file the cue sheet names (by its name as written; seekable, read
+    /// Opens a .cue, .ccd, .iso or .chd file. <paramref name="resolve"/> opens a file the cue sheet names (by its name as written; seekable, read
     /// only); without it the files are opened next to the cue sheet. Throws <see cref="InvalidDataException"/> with a message for the
     /// user when the image cannot be used (a missing track file, an unknown track type, a file too short for its tracks).
     /// </summary>
@@ -67,6 +67,11 @@ public sealed class CdImage : IDisposable
         ArgumentNullException.ThrowIfNull(path);
         string dir = Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
         resolve ??= name => OpenBeside(dir, name);
+        if (Path.GetExtension(path).Equals(".chd", StringComparison.OrdinalIgnoreCase))
+        {
+            string fileName = Path.GetFileName(path);
+            return FromChd(fileName, resolve(fileName));
+        }
         if (Path.GetExtension(path).Equals(".iso", StringComparison.OrdinalIgnoreCase))
         {
             string fileName = Path.GetFileName(path);
@@ -151,14 +156,19 @@ public sealed class CdImage : IDisposable
 
     /// <summary>
     /// The tracks' disc positions. Each file's sectors follow the previous file's; a PREGAP adds sectors that are in no file before
-    /// its track's INDEX 00 / 01; a POSTGAP adds them after its track. LBA 0 is the first track's INDEX 01.
+    /// its track's INDEX 00 / 01; a POSTGAP adds them after its track. LBA 0 is the first track's INDEX 01. Times in a file count
+    /// sectors, each of its own track's size: a file of a MODE1/2048 track and AUDIO tracks (as chdman's extractcd writes one) has
+    /// 2048-byte sectors up to the second track's INDEX 00 and 2352-byte sectors after it.
     /// </summary>
     static CdTrack[] Layout(CueSheet cue, long[] lengths, out int leadOut)
     {
         int n = cue.Tracks.Count;
         // "virtual" positions: frames counted from the first file's first sector, inserted gaps included
         long vFileBase = 0, inserted = 0, fileFrames = 0;
-        int file = -1;
+        // within the current file: the sector (frameBase) at which the current track's sectors start and its byte offset
+        long frameBase = 0, byteBase = 0;
+        int file = -1, prevSize = 0;
+        var fileOffset = new long[n];
         var vStart = new long[n];
         var vPregapStart = new long[n];
         var vInFileEnd = new long[n];
@@ -171,12 +181,19 @@ public sealed class CdImage : IDisposable
                 if (file >= 0) vFileBase += inserted + fileFrames;
                 file = t.File;
                 inserted = 0;
-                fileFrames = lengths[file] / t.SectorSize;
+                frameBase = 0; byteBase = 0; prevSize = t.SectorSize;
             }
             inserted += t.Pregap;
             long idx1 = t.Index1!.Value;
             long idx0 = t.Index0 ?? idx1;
             if (idx0 > idx1) throw new InvalidDataException($"Track {t.Number}'s INDEX 00 comes after its INDEX 01.");
+            if (idx0 < frameBase) throw new InvalidDataException($"Track {t.Number} of the cue sheet starts before the track before it.");
+            byteBase += (idx0 - frameBase) * prevSize;
+            frameBase = idx0;
+            prevSize = t.SectorSize;
+            if (byteBase > lengths[file]) throw new InvalidDataException($"Track {t.Number} starts past the end of {cue.Files[file].Name}.");
+            fileFrames = frameBase + (lengths[file] - byteBase) / t.SectorSize;
+            fileOffset[i] = byteBase + (idx1 - idx0) * t.SectorSize;
             if (idx1 > fileFrames) throw new InvalidDataException($"Track {t.Number} starts past the end of {cue.Files[file].Name}.");
             vStart[i] = vFileBase + inserted + idx1;
             vPregapStart[i] = vFileBase + inserted + idx0 - t.Pregap;
@@ -203,7 +220,7 @@ public sealed class CdImage : IDisposable
             {
                 Number = t.Number, Type = t.Type, Control = control, Start = (int)start, Length = (int)(end - start),
                 Pregap = (int)(vStart[i] - vPregapStart[i]), File = t.File, SectorSize = t.SectorSize,
-                FileOffset = idx1 * t.SectorSize, FileLba = (int)(start - (idx1 - idx0)), FileEndLba = (int)(vInFileEnd[i] - origin),
+                FileOffset = fileOffset[i], FileLba = (int)(start - (idx1 - idx0)), FileEndLba = (int)(vInFileEnd[i] - origin),
                 SwapSamples = cue.Files[t.File].BigEndian && t.Type == CdTrackType.Audio,
             };
         }
@@ -248,7 +265,7 @@ public sealed class CdImage : IDisposable
         if (t != null && lba < LeadOut)
         {
             long frame = lba - t.Start; // sectors from INDEX 01 (negative in the pregap)
-            long pos = t.FileOffset + frame * t.SectorSize;
+            long pos = t.FileOffset + frame * (t.Stride > 0 ? t.Stride : t.SectorSize);
             bool inFile = lba >= t.FileLba && lba < t.FileEndLba && pos >= 0 && pos + t.SectorSize <= _fileLength[t.File];
             if (t.Type == CdTrackType.Audio)
             {

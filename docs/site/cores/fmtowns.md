@@ -63,7 +63,8 @@ or 387 single-step data exists yet for the 386; those paths are checked by the f
 The drive reads discs through BeamRacer's shared CD image layer (`NesCore.Media.CdImage`: `.cue` + track files, `.ccd` +
 `.img`, `.iso`; docs/MEDIA.md). A disc is an FM Towns one when its first data sector starts "IPL4" (`RomFiles.DetectCd`), so
 a `.cue` opens on the FM Towns by its content; a disc without a boot sector (one started from a Towns OS floppy) is told by
-its folder (a "Fujitsu - FM Towns" library folder, or one with "FM Towns" in its name). `.chd` comes with the shared layer's CHD reader.
+its folder (a "Fujitsu - FM Towns" library folder, or one with "FM Towns" in its name). A `.chd` (the shared layer's CHD reader)
+opens at load like an `.iso`; booting one with the original ROMs is (unverified).
 
 ## Firmware
 
@@ -90,7 +91,7 @@ inserted, the floppies' written sectors). RAM, VRAM and sprite RAM (7 MB) are wr
 ones as one bit each (`FmTowns.SavePages`), so a raw state is about 0.4-1 MB; saved files are Brotli-compressed. Rewind keeps
 every third frame in up to 192 MB on the desktop and every fourth in 48 MB on Android (`EmulatorHost.Rewind.cs`). The CD reader and the parsed floppies are rebuilt after a load. A
 power cycle goes back to the state right after loading. Netplay runs FM Towns games when both sides open the same image
-(CD tracks are never sent; a floppy set travels as its first disk); protocol 25.
+(CD tracks are never sent; a floppy set travels as its first disk); protocol 27 (25 on its branch).
 
 ## Achievements
 
@@ -100,7 +101,7 @@ floppies, so achievements are off for it (`AchievementSession.SupportsSystem`).
 ## Known gaps
 
 - The CD-ROM protocol beyond what the firmware was seen to accept: CD games stop after their IPL's first reads.
-- No BeamRacer boot ROM; no .chd (waits for the shared CD layer's CHD reader).
+- No BeamRacer boot ROM; a `.chd` is not held in the media bay (opened at load only, like an `.iso`).
 - No SCSI hard disk, no RS-232C, no printer, no IC memory card; no Marty / Car Marty / Towns II hardware (the 486 models,
   the new PCM, the hi-res modes).
 - Keyboard codes outside the main block unverified; no Android on-screen keyboard layout of its own beyond the shared one.

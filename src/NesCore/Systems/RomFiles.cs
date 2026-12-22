@@ -44,17 +44,17 @@ public static class RomFiles
     public static readonly string[] PcEngineExtensions = { ".pce" };
     /// <summary>SuperGrafx HuCards.</summary>
     public static readonly string[] SuperGrafxExtensions = { ".sgx" };
-    /// <summary>CD images (a cue sheet with its track files, or an .iso); which console a disc is for is read from its first data
+    /// <summary>CD images (a cue sheet with its track files, an .iso, or a CHD); which console a disc is for is read from its first data
     /// sector (<see cref="DetectCd"/>).</summary>
-    public static readonly string[] CdExtensions = { ".cue", ".ccd", ".iso" };
+    public static readonly string[] CdExtensions = { ".cue", ".ccd", ".iso", ".chd" };
 
     /// <summary>VIC-20 cartridge ROMs named by their address (.a0 = A000h, .20 = 2000h, ...: the No-Intro set's names).</summary>
     public static readonly string[] Vic20Extensions = { ".a0", ".b0", ".20", ".40", ".60", ".70" };
     /// <summary>Commodore 64 cartridges, programs, tapes and disks; a VIC-20 one by its content or a "VIC-20" in its path.</summary>
     public static readonly string[] Commodore64Extensions = { ".crt", ".prg", ".p00", ".t64", ".tap", ".d64", ".g64", ".nib", ".d71", ".d81" };
     static readonly string[] Vic20FileExtensions = [.. Vic20Extensions, .. Commodore64Extensions];
-    /// <summary>FM Towns CD images (.cue / .ccd sheets and their tracks, .iso) and floppy images (.d88, .d77, .hdm, .xdf).</summary>
-    public static readonly string[] FmTownsExtensions = { ".cue", ".ccd", ".iso", ".d88", ".d77", ".hdm", ".xdf" };
+    /// <summary>FM Towns CD images (.cue / .ccd sheets and their tracks, .iso, .chd) and floppy images (.d88, .d77, .hdm, .xdf).</summary>
+    public static readonly string[] FmTownsExtensions = { ".cue", ".ccd", ".iso", ".chd", ".d88", ".d77", ".hdm", ".xdf" };
 
     /// <summary>MSX cartridges (.rom; .mx1 / .mx2 name the machine), tapes (.cas) and disks (.dsk). A .rom or .cas is an MSX1
     /// program unless its folder names the MSX2; a .dsk is an MSX2 one unless its folder names the MSX1 (<see cref="RefineMsx"/>).</summary>
@@ -202,7 +202,7 @@ public static class RomFiles
     /// the VIC-20's and the C64's with their borders, the MSX2's 512, the FM Towns' 640 x 400 / 480, the Atari computers' 320.</summary>
     public static bool HasWidePicture(ConsoleSystem s) => IsMegaDriveFamily(s) || s == ConsoleSystem.SegaCd || IsPcEngineFamily(s) || IsCommodore(s) || IsMsx(s) || s == ConsoleSystem.FmTowns || s == ConsoleSystem.Atari8Bit;
 
-    /// <summary>A CD image's name (.cue, .ccd, .iso).</summary>
+    /// <summary>A CD image's name (.cue, .ccd, .iso, .chd).</summary>
     public static bool IsCdName(string fileName) => CdImage.IsCdName(fileName);
 
     /// <summary>The console a disc is for, by its first data sector: "SEGADISCSYSTEM" at its start is a Sega CD disc (the Mega-CD

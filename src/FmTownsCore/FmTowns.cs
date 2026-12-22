@@ -10,7 +10,7 @@ namespace FmTownsCore;
 public enum TownsFirmwareChoice { Auto, BuiltIn, Original }
 
 /// <summary>
-/// The FM Towns as a BeamRacer core: a CD image (.cue, .ccd, .iso) or a floppy image (.d88, .d77, .hdm) and the user's original
+/// The FM Towns as a BeamRacer core: a CD image (.cue, .ccd, .iso, .chd) or a floppy image (.d88, .d77, .hdm) and the user's original
 /// ROMs; the two floppy drives and the CD-ROM drive as removable media (part of the input, so swaps replay in movies and
 /// netplay); the JIS keyboard, two Towns pads and the mouse (on pad port 2 while the frame says it is used); save states,
 /// run-ahead and the memory spaces. The CMOS and the learning RAM are the battery save.
@@ -21,8 +21,8 @@ public sealed class FmTowns : ICartridgeCore, IBiosCore, IMediaCore
     public static readonly string[] FloppyExtensions = [".d88", ".d77", ".hdm", ".xdf"];
     /// <summary>CD images the media bay holds (their small descriptor file; the tracks are read from the files it names).</summary>
     public static readonly string[] CdSheetExtensions = [".cue", ".ccd"];
-    /// <summary>Every CD image the core opens (.iso: one data track, opened at load only: too large for the media bay).</summary>
-    public static readonly string[] CdExtensions = [".cue", ".ccd", ".iso"];
+    /// <summary>Every CD image the core opens (.iso and .chd: opened at load only, too large for the media bay).</summary>
+    public static readonly string[] CdExtensions = [".cue", ".ccd", ".iso", ".chd"];
 
     /// <summary>The machine.</summary>
     public Towns Machine { get; } = new();
@@ -126,9 +126,9 @@ public sealed class FmTowns : ICartridgeCore, IBiosCore, IMediaCore
         _bootDisc = null;
         Machine.SetRoms(roms);
         _media.Load(media);
-        if (ext == ".iso" || (CdExtensions.Contains(ext) && media.Count == 0))
+        if (ext is ".iso" or ".chd" || (CdExtensions.Contains(ext) && media.Count == 0))
         {
-            // a disc the bay does not hold: an .iso, or a sheet the host opens itself (OpenDisc)
+            // a disc the bay does not hold: an .iso or .chd, or a sheet the host opens itself (OpenDisc)
             _bootDisc = OpenCd(path);
             _contentCrc = _bootDisc.Id;
         }

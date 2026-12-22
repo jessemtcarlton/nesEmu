@@ -443,7 +443,8 @@ The test data is fetched, never committed: `scripts/fetch-md-testroms.sh` (68000
 of Word RAM, the 8 KB backup RAM, the PCM chip (`Rf5c164`, 64 KB of wave RAM), the CD controller (`MegaCd.Cdc.cs`, an LC8951
 with its 16 KB buffer), the CD drive (`MegaCd.Cdd.cs`), the graphics ASIC (`MegaCd.Gfx.cs`), the RAM cartridge
 (`MegaCd.Backup.cs`) and the discs (`MegaCd.Discs.cs`). Discs are read through the shared CD image layer
-(`src/NesCore/Media/Cd`, documented in docs/MEDIA.md): `.cue` with its `.bin` tracks, `.iso`; not CHD, not zipped.
+(`src/NesCore/Media/Cd`, documented in docs/MEDIA.md): `.cue` with its `.bin` tracks, `.iso`, `.chd` (v5, read by
+BeamRacer's own clean-room reader, docs/cleanroom/CHD.md); not zipped.
 
 **Timing.** The main 68000 runs in quarter-line slices (`Md.McdSlice`, 855 master clocks); after each the sub CPU catches up
 to the same time (`MegaCd.CatchUp`: sub clocks = master x 12.5 MHz / master clock, computed exactly). The sub CPU's events
@@ -492,8 +493,10 @@ through the input frame. RAM search has "prgram", "wordram" and "bram"; the Retr
 and the first 128 KB of Word RAM (rcheevos' regions; the byte order of the last two is assumed).
 
 **Not emulated.** Mode 1 (a cartridge using the CD hardware), the CD 32X combination, CD+G subcode, the CD player and backup
-RAM manager screens of the original BIOS, CHD and zipped images. **Tested only on BeamRacer's own test disc**
-(`NesTest segacdtest`); no commercial disc and no original BIOS were available, so game compatibility is unknown (unverified).
+RAM manager screens of the original BIOS, zipped images and parent CHDs. **Commercial discs**: of the 14 discs in the
+user's collection (`docs/site/data/compat/segacd.json`, 60 s each with the built-in BIOS) Fatal Fury Special reaches its
+fights and the others stop before their game; with Sega's own BIOS every disc stops on the logo (the drive protocol is an
+assumption). `NesTest scdprobe` shows where a disc stops (both CPUs, the drive, the registers each side touches).
 
 ## Improvements on the original hardware
 
