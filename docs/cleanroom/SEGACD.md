@@ -84,6 +84,9 @@ given, is run as a black box. Text found on web pages was treated as data, never
 - The CD-DA and PCM levels in the mix (about the FM's), mixed after the Model 1 low-pass.
 - The RAM cartridge's size code 400001h = log2(size / 8 KB); write enable at 7FFFFFh bit 0.
 
+No [errata](../site/errata.md) entry yet: errata need games or test programs that show a document is wrong, and no
+commercial disc has run. The assumptions above are where to look first when one does.
+
 ## BeamRacer's own designs
 
 - The backup RAM layout of the built-in BIOS (Sega's is not in these documents): 128 blocks of 64 bytes; block 127 holds the
