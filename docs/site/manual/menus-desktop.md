@@ -213,6 +213,15 @@ Each change power-cycles a running game. The SuperGrafx uses these settings too.
 
 Every item except the joystick port power-cycles a running game.
 
+### Emulation > Atari computers (400 / 800 / XL / XE)
+
+- **Model**: 400 / 800 (48 KB), 800XL (64 KB), 130XE (128 KB, banked).
+- **Video standard**: Auto (by the file name), NTSC (60 Hz), PAL (50 Hz).
+- **Operating system**: Automatic (the original if set, else built-in), Built-in (BeamRacer's own); **Set the original ROMs
+  (zip, folder or file)...**, **Forget the original ROMs**. See [Firmware](firmware.md).
+
+Every item power-cycles a running game.
+
 ### Emulation > Platforms
 
 Hidden when no plugin platform is loaded. One **<platform> settings...** item per plugin platform (a settings window
@@ -221,7 +230,8 @@ shortcuts always need Ctrl, Alt or Shift).
 
 ## Media (computers)
 
-Shown while a VIC-20 or C64 game runs. One submenu per drive (the datasette, disk drive 8, the cartridge port): the images of
+Shown while a VIC-20, C64 or Atari computer game runs. One submenu per drive (the datasette, disk drive 8, the cartridge port; the
+Atari's disk drive 1 and program recorder): the images of
 the game's set (pick one to insert it), **Next disk**, the sides of a two-sided disk, **Eject**, **Write protect** and **Revert
 disk to the original...**. Disk writes go to a copy kept with the game's saves, never into your image; Revert throws that copy
 away. In netplay only the host changes disks; during a movie the changes come from the movie. **Next disk** is also the Switch

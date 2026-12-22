@@ -1,4 +1,4 @@
-# Atari core: 2600, 5200, 7800 and Lynx (and the 6502 family CPU)
+# Atari core: 2600, 5200, 7800, Lynx and the 400/800/XL/XE computers (and the 6502 family CPU)
 
 The Atari consoles live in `src/AtariCore`, a plugin built into both apps from source: `AtariPlugin` registers four
 platforms through the platform registry (`docs/PLUGINS.md`): `atari.2600` (`A2600/`), `atari.5200` (`A5200/`), `atari.7800`
@@ -9,7 +9,8 @@ and will be the 8-bit computers'. Everything was written from public
 documents and black-box observation only; provenance and sources: [`docs/cleanroom/ATARI.md`](../../cleanroom/ATARI.md) and
 [`docs/cleanroom/MOS6502.md`](../../cleanroom/MOS6502.md). General method: [`../how-we-build-cores.md`](../how-we-build-cores.md).
 
-The 400/800/XL/XE computers are not built yet (see the platform's status).
+The 400/800/XL/XE computers (`A8/Atari8*.cs`) are a built-in system (`ConsoleSystem.Atari8Bit`), not a plugin platform,
+because they need the shared keyboard and media layers the plugin SDK does not carry (as the Commodore machines).
 
 ## At a glance
 
@@ -53,6 +54,28 @@ built-in firmware (`Bios5200.cs`) is BeamRacer's: the entry points games jump to
 FC03h, the system VBI at FCB8h / FCBDh, the exit at FCB2h, the keypad routine at FD02h, the default vector table at FE95h)
 were found by running the original as a black box (`NesTest a52probe --trace`); see the clean-room document.
 
+## 400/800/XL/XE computers
+
+`Atari8` (`A8/Atari8.cs`) is an `AnticMachine` like the 5200, with the computers' memory map: 48 KB (800), 64 KB (800XL) or
+128 KB (130XE) of RAM, the PIA (`PORTA` the joysticks; `PORTB` on the XL / XE switching the OS ROM, BASIC, the self-test ROM
+and the 130XE's four 16 KB banks at 4000h for the CPU and ANTIC separately), cartridges (`Atari8Cart.cs`: 8 / 16 KB, the right
+slot, XEGS 32-128 KB; `.car` headers or raw dumps by size). The keyboard (`Atari8Keyboard.cs`) is the shared keyboard device:
+the frame's key bits are scanned the way POKEY does (key code, Shift, Control, debounce, the keyboard and Break interrupts);
+START / SELECT / OPTION reach CONSOL. The media layer holds disk drive 1 and the program recorder (`MediaBay`): disks are
+`.atr` (writes go to the overlay) and `.atx` track images (`AtariDisk.cs`: phantom sectors by the angle of the disk, missing
+sectors, weak bytes, the head's track), tapes `.cas`; `.xex` binary load files are loaded by the OS.
+
+The OS is BeamRacer's (`Atari8Os.cs` builds the 16 KB image; `Atari8.Os.cs`, `Atari8.Cio.cs` are its routines, run as traps):
+the documented vectors and RAM variables, the cold / warm start, the boot (cartridge init, disk boot through the boot header,
+DOSINI, the cassette boot, binary load files with INITAD / RUNAD, then the cartridge, DOSVEC or a memo pad), SIO and DSKINV for
+the disk and the recorder (the drive's time is spent in a wait loop with interrupts running, using the 810's ideal timing
+from the Altirra manual: the copy of a phantom sector is the one under the head), CIO with eight IOCBs and HATABS (DOS's D:
+handler loaded from disk is called as 6502 code), and its handlers: E: (the screen editor: logical lines, cursor
+control characters, insert / delete, the record on Return), S: (graphics 0-15 with the text window; PLOT, LOCATE, DRAWTO
+(XIO 17); XIO 18 fill is drawn as a line), K: (ATASCII with Caps and inverse), C: (reading records), P: (absent). The
+vertical blank keeps the shadows, the clock, the five timers and key repeat. There is no BASIC; the original OS and BASIC
+can be set (unverified).
+
 ## 7800
 
 `Atari7800` (`A7800/Atari7800.cs`) counts master clocks: 4 per CPU cycle, 6 for TIA / RIOT accesses. MARIA (`Maria.cs`) does its
@@ -78,12 +101,14 @@ loader; how that layout was learnt is in the clean-room document. The handheld f
 Every core saves all its fields through `StateSnapshot` (`StateIo.cs`, with a layout signature and a consistency check on
 load). Power-on is fixed (registers, RAM cleared), so movies and netplay replay exactly. The dump headers (.a78, .lnx) are
 left out of the netplay content hash (netplay protocol 22 names the platforms on the wire by id; 23 added the 5200) and the RetroAchievements hash (`Platforms.SetContentHeaderRule`). RetroAchievements
-console ids: 2600 = 25, 5200 = 50, 7800 = 51, Lynx = 13 (the 5200 hashes the whole file; unverified against rcheevos).
+console ids: 2600 = 25, 5200 = 50, 7800 = 51, Lynx = 13 (the 5200 hashes the whole file; unverified against rcheevos). The 400/800/XL/XE
+have no RetroAchievements console here (unverified whether rcheevos has added one); netplay protocol 27 added them, a disk set
+travelling as its first disk.
 
 ## Tests
 
 - `NesTest mos6502test`: SingleStepTests 6502 / 65C02 sets and Klaus Dormann's functional and decimal tests.
-- `NesTest ataritest`: the four test programs in `tools/NesTest/fixtures/atari` (picture, input, sound, states, bank
+- `NesTest ataritest`: the test programs (hello8 and boot8 for the computers) in `tools/NesTest/fixtures/atari` (picture, input, sound, states, bank
   switching, detection, hashing, determinism, rewind, run-ahead, netplay, movies).
 - `NesTest compat <set>`: the sweeps (`../compat/a2600.md`, `../compat/a5200.md`, `../compat/a7800.md`, `../compat/lynx.md`).
 - `NesTest lynxprobe`, `a26probe`, `a52probe`: black-box probes used to learn the Lynx boot layout and to debug 2600 games.

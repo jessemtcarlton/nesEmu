@@ -19,6 +19,7 @@ for the project from public documentation. You can still give it the console's o
 | 32X | three boot ROMs | optional: built-in boot programs are included | `32X_G_BIOS.BIN` (68000 vectors, 256 bytes), `32X_M_BIOS.BIN` (master SH-2), `32X_S_BIOS.BIN` (slave SH-2) |
 | VIC-20 | KERNAL, BASIC and character ROM | optional: BeamRacer's own KERNAL, BASIC and font are included | a zip or folder of the three ROMs (8 KB KERNAL, 8 KB BASIC, 4 KB characters); a 1541 drive ROM (16 KB) for the true drive |
 | Commodore 64 | KERNAL, BASIC and character ROM | optional, as above | a zip or folder of the three ROMs (8 KB each, 4 KB characters); a 1541 drive ROM (16 KB) |
+| Atari 400/800/XL/XE | the OS ROM; BASIC | optional: BeamRacer's own OS is included (no BASIC) | a zip, folder or file: the 10 KB 400/800 OS, the 16 KB XL/XE OS, the 8 KB BASIC (told apart by size; unverified with real ROMs) |
 | Plugin platforms | as the plugin declares | depends on the plugin: some have a built-in replacement, some need the file | the plugin's file name |
 
 ## The three-way BIOS setting
@@ -40,6 +41,15 @@ Where the settings are:
 
 - VIC-20 and C64: desktop **Emulation > Commodore > Firmware**; Android ☰ > **Commodore VIC-20 / 64** > **Firmware** and
   the three **Import ... (zip)** buttons.
+
+- Atari 400/800/XL/XE: desktop **Emulation > Atari computers > Operating system**; Android ☰ > **Atari 400 / 800 / XL / XE** >
+  **Operating system** and **Import Atari OS / BASIC ROMs**.
+
+BeamRacer's own Atari OS boots disks (`.atr`, `.atx`), tapes (`.cas`), binary load files (`.xex`) and cartridges, and gives
+programs the documented OS interface: the vectors, CIO with the screen editor (E:), display (S:, graphics 0-15), keyboard (K:)
+and cassette (C:) handlers, SIO and the disk interface, the vertical blank and its timers. DOS disks work (their D: handler
+is DOS's own). It has no BASIC: programs written in BASIC need the original BASIC ROM, and programs that call undocumented OS
+routines need the original OS.
 
 BeamRacer's own Commodore firmware loads and runs cartridges, programs (`.prg`), tapes and disks and has a small BASIC
 (LOAD, RUN, LIST, PRINT, variables, FOR, GOSUB, DIM, POKE / PEEK and the common functions). Disk programs that bring their own

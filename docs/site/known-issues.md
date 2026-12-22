@@ -145,8 +145,10 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **5200 analog stick is digital.** The stick follows the d-pad: a direction pushes it to its edge. Games that steer by how far the stick is pushed (Pole Position, Star Raiders, Missile Command's speed) cannot be steered gently; there are no analog axes in the input frame yet. (`src/AtariCore/A5200/Atari5200.Input.cs`)
 - **5200: K-Razy Shoot-Out shows nothing.** The game starts and runs but its screen stays one colour; it was poor under the original firmware too, so the cause is in the chips, not the firmware (not found yet). (`src/AtariCore/A8/Antic.cs`)
 - **5200: Frogger II's status line.** The text line at the bottom of the screen draws wrong glyphs (seen in the sweep's last frame; cause not found). (`src/AtariCore/A8/Antic.cs`)
+- **400/800/XL/XE: no BASIC, copy-protected A.E..** BeamRacer's OS has no BASIC: programs in BASIC need the original BASIC ROM (Air Rescue I returns to DOS and crashes, probably for this; unverified). A.E. (Side A)'s loader reads phantom sectors whose copy depends on the drive's exact timing; with the manual's ideal 810 timing it takes a path that crashes. Programs calling undocumented OS routines need the original OS. XIO 18 (fill) draws a line. The Kryoflux flux images of the set are not read. (`src/AtariCore/A8/Atari8.Os.cs`)
 - **Sweep, Atari 2600.** 4 fail, 0 unsupported, 8 flagged of 482 (2026-12-21): [list](compat/atari8.md).
 - **Sweep, Atari 5200.** 1 fail, 0 unsupported, 3 flagged of 71 (2026-12-22): [list](compat/atari8.md).
 - **Sweep, Atari 7800.** 1 fail, 0 unsupported, 3 flagged of 59 (2026-12-21): [list](compat/atari8.md).
 - **Sweep, Atari Lynx.** 0 fail, 0 unsupported, 1 flagged of 74 (2026-12-21): [list](compat/atari8.md).
+- **Sweep, Atari 400/800/XL/XE.** 2 fail, 0 unsupported, 0 flagged of 5 (2026-12-22): [list](compat/atari8.md).
 

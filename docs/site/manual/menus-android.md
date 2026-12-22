@@ -126,6 +126,11 @@ lens profile: scan its QR code, or type its numbers). See [VR and Cardboard](vr.
 None, 3 KB, 8 KB, 16 KB, 24 KB, 32 KB), **Border** (Normal, Full, None), **C64 joystick in port 1**. All but the joystick port
 restart a running game; none can change during netplay.
 
+## Atari 400 / 800 / XL / XE
+
+**Model** (400 / 800, 800XL, 130XE), **Video standard** (Auto, NTSC (60 Hz), PAL (50 Hz)), **Operating system** (Auto, Built-in),
+**Import Atari OS / BASIC ROMs (zip or file)...**. Each restarts a running game; none can change during netplay.
+
 ## Keyboard & media
 
 Shown while a computer runs: **On-screen keyboard**, **Keyboard opacity**, **Paste text**, **Stop typing** (see

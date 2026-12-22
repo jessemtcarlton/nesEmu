@@ -6,7 +6,7 @@ BeamRacer reads the keyboard, Xbox-compatible (XInput) controllers, PlayStation 
 other HID gamepads on the desktop, and touch, Bluetooth / USB controllers, keyboards and mice on Android. Every binding
 can be changed. Hotkeys (save state, fast-forward and so on) are on their own page: [Hotkeys](hotkeys.md).
 
-The VIC-20 and the Commodore 64 have a keyboard of their own: see [Computer keyboards](#computer-keyboards).
+The VIC-20, the Commodore 64 and the Atari 400/800/XL/XE have a keyboard of their own: see [Computer keyboards](#computer-keyboards).
 
 ## Desktop keyboard defaults
 
@@ -211,6 +211,11 @@ Android:
   gamepad.
 
 The input display shows the keys held.
+
+Atari 400/800/XL/XE: the keys sit where they are on the Atari keyboard; the keys the PC lacks are F2 **Option**, F3 **Select**,
+F4 **Start**, F5 **Reset** (warm start), F6 **Help**, F7 **Break**, End the Atari (inverse video) key; the PC's arrow keys
+give the Atari's cursor keys (Control with - = + *); < and > are on the PC's - and =, the Atari's - and = on [ and ]. The joystick is the pad: A or B is the fire button, the pad's Select and Start
+press the console's SELECT and START.
 
 
 

@@ -4,8 +4,8 @@
   "name": "Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx",
   "maker": "Atari",
   "status": "in progress",
-  "branch": "atari8bit",
-  "summary": "The Atari 2600, 5200, 7800 and Lynx run in both apps as built-in platforms on a shared, cycle-by-cycle 6502-family CPU (Mos6502Core), with clean-room firmware for the 5200, 7800 and Lynx, states, rewind, run-ahead, movies, netplay and achievements. The 5200 (branch atari8bit) brought ANTIC and GTIA; the 400/800/XL/XE computers (a PIA, a clean-room OS and BASIC, the shared keyboard and the disk / cassette media) are being built on that branch.",
+  "branch": "atari-computers",
+  "summary": "The Atari 2600, 5200, 7800 and Lynx run in both apps as built-in platforms on a shared, cycle-by-cycle 6502-family CPU (Mos6502Core), with clean-room firmware for the 5200, 7800 and Lynx, states, rewind, run-ahead, movies, netplay and achievements. The 400/800/XL/XE computers (branch atari-computers) run on the 5200's ANTIC / GTIA / POKEY with the PIA, BeamRacer's own OS (CIO, SIO, disk and tape boot, binary load files), the shared keyboard and the disk / tape media; BASIC is not built.",
   "core": "cores/atari8.md",
   "cleanroom": [
     "../cleanroom/ATARI.md",
@@ -39,13 +39,13 @@
     {
       "name": "Atari 400/800/XL/XE",
       "status": "in progress",
-      "notes": "planned on branch atari8bit: PIA (joysticks, XL/XE PORTB banking), a clean-room OS (vectors, CIO with E: / S: / K:, SIO through the shared media layer, disk boot and .xex loading), a BASIC replacement, the shared keyboard, .atr / .xex / .cas / .car; ATX copy-protected images need their own reader; Kryoflux flux images not planned"
+      "notes": "Built on branch atari-computers: 800 / 800XL / 130XE (PORTB banking), the shared keyboard, disk drive 1 (.atr with writes to the overlay, .atx track images with phantom / missing / weak sectors and the 810's ideal timing), the program recorder (.cas), .xex, cartridges (8 / 16 KB, right slot, XEGS, .car); BeamRacer's OS (vectors, CIO with E: / S: / K: / C:, DOS's own D: handler, SIO, DSKINV, VBI and timers). Not built: BASIC (original BASIC selectable, unverified), the printer, writing tapes, Kryoflux flux images; RetroAchievements not offered."
     }
   ],
   "firmware": {
-    "summary": "None for the 2600; built-in firmware for the 5200, 7800 and the Lynx, originals optional",
-    "builtIn": "5200: BeamRacer's firmware (Bios5200.cs) provides the entry points games jump into (NMI, IRQ dispatcher, system VBI, exit, keypad routine, default vector table), found by running the original as a black box, and its own font; cartridges start without the title screen. 7800: the console starts in the state the BIOS leaves (7800 mode locked, no cartridge signature check) at the cartridge's reset vector. Lynx: BeamRacer's start-up loads the title picture and the program named by the cartridge's directory and starts the program, without decrypting the loader (LynxBoot.cs).",
-    "original": "5200: the 2 KB BIOS optional. 7800: the 4 KB BIOS optional. Lynx: the 512-byte boot ROM (lynxboot.img) optional; with it every game of the set boots."
+    "summary": "None for the 2600; built-in firmware for the 5200, 7800, the Lynx and the 400/800/XL/XE (OS only, no BASIC), originals optional",
+    "builtIn": "5200: BeamRacer's firmware (Bios5200.cs) provides the entry points games jump into (NMI, IRQ dispatcher, system VBI, exit, keypad routine, default vector table), found by running the original as a black box, and its own font; cartridges start without the title screen. 7800: the console starts in the state the BIOS leaves (7800 mode locked, no cartridge signature check) at the cartridge's reset vector. Lynx: BeamRacer's start-up loads the title picture and the program named by the cartridge's directory and starts the program, without decrypting the loader (LynxBoot.cs). 400/800/XL/XE: BeamRacer's OS (Atari8Os.cs, Atari8.Os.cs, Atari8.Cio.cs): the documented vectors and RAM variables, CIO and its handlers, SIO and the boot, as traps and short 6502 routines; no BASIC.",
+    "original": "5200: the 2 KB BIOS optional. 7800: the 4 KB BIOS optional. Lynx: the 512-byte boot ROM (lynxboot.img) optional; with it every game of the set boots. 400/800/XL/XE: the 10 KB (800) or 16 KB (XL / XE) OS and the 8 KB BASIC optional (unverified: no original ROMs were available to run)."
   },
   "tests": [
     {
@@ -63,7 +63,7 @@
       "source": "commit 6dd2565"
     },
     {
-      "suite": "Atari test programs (2600, 5200, 7800, Lynx: picture, input, sound, states, detection, hashes, rewind, run-ahead, netplay, movies)",
+      "suite": "Atari test programs (2600, 5200, 7800, Lynx, 400/800/XL/XE: picture, input, keyboard, CIO, disk / tape / cartridge boot, .atx sectors, sound, states, detection, hashes, rewind, run-ahead, netplay, movies)",
       "command": "NesTest ataritest",
       "result": "all pass",
       "source": "tools/NesTest/CoreTest.Atari.cs"
@@ -84,8 +84,8 @@
     },
     {
       "suite": "Regression baselines",
-      "command": "NesTest baseline check tools/NesTest/baselines/a2600-set.json (a5200-set, a7800-set, lynx-set)",
-      "result": "482 + 71 + 59 + 74 entries",
+      "command": "NesTest baseline check tools/NesTest/baselines/a2600-set.json (a5200-set, a7800-set, lynx-set; a8-set with --roms on the set extracted from its zip of zips)",
+      "result": "482 + 71 + 59 + 74 + 5 entries",
       "source": "tools/NesTest/baselines"
     },
     {
@@ -95,13 +95,22 @@
       "passed": 67,
       "total": 71,
       "source": "docs/site/data/compat/a5200.json"
+    },
+    {
+      "suite": "400/800/XL/XE compat sweep (60 s, scripted input)",
+      "command": "NesTest compat \"<extracted Atari - 8-bit Family>\" --jobs 2",
+      "result": "3 of 5 ok (3-D Tic-Tac-Toe, Acey-Deucey, Centipede); A.E. (copy protection) and Air Rescue I (probably needs BASIC) crash",
+      "passed": 3,
+      "total": 5,
+      "source": "docs/site/data/compat/atari8bit.json"
     }
   ],
   "compat": [
     "a2600",
     "a5200",
     "a7800",
-    "lynx"
+    "lynx",
+    "atari8bit"
   ],
   "improvements": [
     {
@@ -123,6 +132,10 @@
     {
       "title": "Lynx held either way",
       "detail": "Games played with the Lynx on its side turn the picture and the d-pad, from the .lnx header or the title."
+    },
+    {
+      "title": "Atari computers without the OS ROM",
+      "detail": "Disks, tapes, binary load files and cartridges boot with BeamRacer's own OS; DOS disks load their programs through it."
     }
   ],
   "knownIssues": [
@@ -222,6 +235,15 @@
       "source": "src/AtariCore/A8/Antic.cs",
       "games": [
         "Frogger II - Threeedeep! (USA)"
+      ]
+    },
+    {
+      "title": "400/800/XL/XE: no BASIC, copy-protected A.E.",
+      "detail": "BeamRacer's OS has no BASIC: programs in BASIC need the original BASIC ROM (Air Rescue I returns to DOS and crashes, probably for this; unverified). A.E. (Side A)'s loader reads phantom sectors whose copy depends on the drive's exact timing; with the manual's ideal 810 timing it takes a path that crashes. Programs calling undocumented OS routines need the original OS. XIO 18 (fill) draws a line. The Kryoflux flux images of the set are not read.",
+      "source": "src/AtariCore/A8/Atari8.Os.cs",
+      "games": [
+        "A.E. (USA) (Side A)",
+        "Air Rescue I (USA)"
       ]
     }
   ]

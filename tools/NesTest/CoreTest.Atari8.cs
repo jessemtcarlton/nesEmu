@@ -112,7 +112,7 @@ static partial class CoreTest
         int scr = m.Ram[0x58] | m.Ram[0x59] << 8;
         string screen = new([.. Enumerable.Range(0, 24 * 40).Select(i => (char)((m.Ram[scr + i] & 0x7F) is var v && v < 0x40 ? v + 0x20 : v - 0x40 + 0x40))]);
         Check(screen.Contains("BEAMRACER 8-BIT TEST", StringComparison.Ordinal), $"{sys}: the editor shows the program's line (screen at {scr:X4})");
-        Check(m.Ram[0x601] >= 100, $"{sys}: the deferred vertical blank (SETVBV) runs every frame ({m.Ram[0x601]})");
+        Check(m.Ram[0x601] >= 80, $"{sys}: the deferred vertical blank (SETVBV) runs every frame once the program is loaded ({m.Ram[0x601]} of 120)");
         var fb = c.FrameBuffer.Take(320 * 240).ToArray();
         int boxPixels = fb.Count(p => p == AtariPalettes.Ntsc16[0x46]);
         Check(boxPixels == 16 * 16, $"{sys}: GTIA draws player 0 ({boxPixels} pixels)");

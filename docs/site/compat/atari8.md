@@ -801,3 +801,32 @@ Swept 2026-12-21 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Xybots (USA, Europe) | ok | ok |  |
 | Zarlor Mercenary (World) | ok | ok |  |
 
+## Atari 400/800/XL/XE
+
+Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+
+| Status | Titles | Share |
+|---|---|---|
+| ok | 3 | 60.0% |
+| flagged | 0 | 0.0% |
+| fails | 2 | 40.0% |
+| unsupported | 0 | 0.0% |
+| total | 5 | |
+
+### Not ok
+
+| Title | Status | Check | Notes |
+|---|---|---|---|
+| A.E. (USA) (Side A) | fails | jam | CPU jammed at frame 87 PC=$0707; known issue: 400/800/XL/XE: no BASIC, copy-protected A.E. |
+| Air Rescue I (USA) | fails | jam | CPU jammed at frame 1093 PC=$0056; known issue: 400/800/XL/XE: no BASIC, copy-protected A.E. |
+
+### All titles (5)
+
+| Title | Status | Check | Notes |
+|---|---|---|---|
+| 3-D Tic-Tac-Toe (USA) | ok | ok |  |
+| A.E. (USA) (Side A) | fails | jam | CPU jammed at frame 87 PC=$0707; known issue: 400/800/XL/XE: no BASIC, copy-protected A.E. |
+| Acey-Deucey (USA) | ok | ok |  |
+| Air Rescue I (USA) | fails | jam | CPU jammed at frame 1093 PC=$0056; known issue: 400/800/XL/XE: no BASIC, copy-protected A.E. |
+| Centipede (Europe) | ok | ok |  |
+
