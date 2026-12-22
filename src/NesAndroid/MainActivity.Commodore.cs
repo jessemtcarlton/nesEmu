@@ -37,7 +37,7 @@ public partial class MainActivity
 
     void BuildCommodoreRows()
     {
-        SectionFor("Commodore VIC-20 / 64", NesCore.Systems.SystemScope.Commodore);
+        Section(MenuScope.Commodore);
         Choice("Video standard", new[] { "Auto", "NTSC (60 Hz)", "PAL (50 Hz)" },
             () => _host.CbmPalSetting switch { false => 1, true => 2, _ => 0 },
             i => { Store.Edit()!.PutString(PrefCbmVideo, i switch { 1 => "ntsc", 2 => "pal", _ => "auto" })!.Apply(); CbmChanged(); }, () => !_host.NetplayActive);

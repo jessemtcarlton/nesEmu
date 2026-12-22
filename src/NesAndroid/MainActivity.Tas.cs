@@ -25,7 +25,7 @@ public partial class MainActivity
 
     void BuildTasRows()
     {
-        Section("TAS tools");
+        Section(MenuScope.Tas);
         foreach (var (item, text) in new[] { (OsdItems.FrameCounter, "Frame counter"), (OsdItems.LagCounter, "Lag counter (red on a lag frame)"),
                      (OsdItems.InputDisplay, "Input display"), (OsdItems.Rerecords, "Rerecord count"), (OsdItems.MovieMode, "Movie mode (REC / PLAY)") })
         {
@@ -47,8 +47,10 @@ public partial class MainActivity
             i => SetInputDisplay(_host.InputDisplay.Options with { Players = players[i] }));
         var pause = PanelButton("Pause", TogglePause, () => _host.IsLoaded);
         _panelRefresh.Add(() => pause.Text = _host.UserPaused ? "Resume" : "Pause");
-        Row(pause, PanelButton("Frame advance", DoFrameAdvance, () => _host.IsLoaded && !_host.NetplayActive),
-            PanelButton("Reset lag count", () => { lock (_host.EmuLock) _host.Nes.ResetLagCount(); }, () => _host.IsLoaded));
+        var advance = PanelButton("Frame advance", DoFrameAdvance, () => _host.IsLoaded && !_host.NetplayActive);
+        if (Shows(MenuScope.LagReset)) // the NES keeps its own lag count; the other systems count a movie's lag frames
+            Row(pause, advance, PanelButton("Reset lag count", () => { lock (_host.EmuLock) if (_host.NesActive) _host.Nes.ResetLagCount(); }, () => _host.IsLoaded));
+        else Row(pause, advance);
         Toggle("Pause / frame-advance bar on screen", () => _tasBar?.Visibility == ViewStates.Visible, on => SetTasBar(on, persist: true));
     }
 

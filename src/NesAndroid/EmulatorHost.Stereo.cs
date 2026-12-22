@@ -71,6 +71,52 @@ public sealed unsafe partial class EmulatorHost
         return true;
     }
 
+    // ------------------------------------------------------------------ red / blue 3-D pictures (NesCore.Display.Anaglyph)
+
+    /// <summary>Whether a game's own red / blue 3-D picture is split between the eyes in the Cardboard view (Auto: while the
+    /// picture looks like one).</summary>
+    public volatile AnaglyphMode AnaglyphSetting = AnaglyphMode.Auto;
+    readonly AnaglyphDetector _anaglyph = new();
+    uint[] _anaLeft = [], _anaRight = [];
+
+    /// <summary>The running game's picture looks red / blue now (the detector's answer, whatever the setting; not for a core
+    /// that has its own two eyes).</summary>
+    public bool AnaglyphSeen => _anaglyph.Active && !StereoCoreActive;
+
+    /// <summary>The Cardboard view splits the picture between the eyes now.</summary>
+    public bool AnaglyphShown => !StereoCoreActive && _core.IsLoaded && RunningSystem != ConsoleSystem.VirtualBoy
+        && (AnaglyphSetting == AnaglyphMode.On || AnaglyphSetting == AnaglyphMode.Auto && _anaglyph.Active);
+
+    bool StereoCoreActive => _core is IStereoCore { StereoActive: true };
+
+    /// <summary>After each picture (ConvertFrame, emulation thread): counts every 4th pixel of the shown part (the picture
+    /// buffer is R,G,B,A in memory) for the detector.</summary>
+    void FeedAnaglyph()
+    {
+        if (AnaglyphSetting == AnaglyphMode.Off || StereoCoreActive || !_core.IsLoaded) { if (_anaglyph.Active) _anaglyph.Reset(); return; }
+        var d = Display;
+        int cw = Math.Max(1, d.CroppedWidth), ch = Math.Max(1, d.CroppedHeight), x0 = d.CropLeft, y0 = d.CropTop;
+        if (x0 + cw > W || y0 + ch > H) return;
+        int red = 0, blue = 0, other = 0, total = 0;
+        uint* src = _pix;
+        for (int y = 0; y < ch; y += 4)
+            for (int x = 0; x < cw; x += 4)
+            {
+                total++;
+                switch (Anaglyph.Classify(Swap(src[(y0 + y) * W + x0 + x])))
+                {
+                    case Anaglyph.Hue.Red: red++; break;
+                    case Anaglyph.Hue.Blue: blue++; break;
+                    case Anaglyph.Hue.Other: other++; break;
+                }
+            }
+        bool was = _anaglyph.Active;
+        if (_anaglyph.Feed(Anaglyph.Looks((red, blue, other, total))) && !was) AnaglyphStarted?.Invoke();
+    }
+
+    /// <summary>Raised (emulation thread) when the running game's picture starts to look red / blue: the activity's 3-D hint.</summary>
+    public event Action? AnaglyphStarted;
+
     // ------------------------------------------------------------------ the Cardboard view
 
     int _cbProgram, _cbLens, _cbScale, _cbK, _cbFov, _cbHalf, _cbBackground, _cbSrc;
@@ -120,7 +166,14 @@ public sealed unsafe partial class EmulatorHost
         uint* src = _pix; // R,G,B,A memory order: back to 0xAARRGGBB
         for (int y = 0; y < ch; y++)
             for (int x = 0; x < cw; x++) _cbLeft[y * cw + x] = Swap(src[(y0 + y) * W + x0 + x]);
-        return (_cbLeft, _cbLeft, cw, ch, cw * DisplayGeometry.PixelAspect(d) / ch);
+        double shown = cw * DisplayGeometry.PixelAspect(d) / ch;
+        if (AnaglyphShown) // a red / blue picture: each eye its colour's part, in grey (NesCore.Display.Anaglyph)
+        {
+            if (_anaLeft.Length < cw * ch) { _anaLeft = new uint[cw * ch]; _anaRight = new uint[cw * ch]; }
+            Anaglyph.Split(_cbLeft.AsSpan(0, cw * ch), _anaLeft, _anaRight);
+            return (_anaLeft, _anaRight, cw, ch, shown);
+        }
+        return (_cbLeft, _cbLeft, cw, ch, shown);
     }
 
     /// <summary>Draws the Cardboard view with GL (emulation thread, context current). False: the program could not be made.</summary>
