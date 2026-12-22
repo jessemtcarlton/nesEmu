@@ -23,6 +23,7 @@ static partial class CompatTest
         string hw = core.RegionName.Replace(' ', '-');
         int kind = core.Inner is AtariCore.Atari2600 a ? (int)a.Cart.Scheme : 0;
         if (frames <= 0) frames = (int)Math.Round(seconds * core.FrameRate);
+        var layers = LayerCheck.For(core);
         var p = new Probe();
         string status = "ok", detail = "";
         try
@@ -38,7 +39,9 @@ static partial class CompatTest
                 uint bits = entry.PortBitsFromStandard(0, std);
                 for (int i = 0; i < entry.Layout!.Ports[0].Width; i++) frame[entry.Layout.Ports[0].Offset + i] = (byte)(bits >> (8 * i));
                 core.ApplyInput(frame);
+                layers?.Before();
                 core.RunFrame();
+                layers?.After();
                 if (core.Faulted) { status = "exception"; detail = core.FaultMessage ?? ""; break; }
                 p.After(core.FrameBuffer, core.FrameWidth * core.FrameHeight, core.ReadSamples, true);
                 if (core.Inner is AtariCore.Atari2600 { Cpu.Jammed: true } j) { status = "jam"; detail = $"CPU jammed at frame {f} PC=${j.Cpu.PC:X4}"; break; }
@@ -46,6 +49,6 @@ static partial class CompatTest
         }
         catch (Exception ex) { status = "exception"; detail = ex.GetType().Name + ": " + ex.Message; }
         if (core.Inner is AtariCore.Atari2600 t) detail = (detail + $" {t.StableLines} lines").Trim();
-        return Finish(rom, sys, hw, core.ContentCrc, kind, status, detail, core.FrameBuffer, core.FrameWidth, core.FrameHeight, p, frames, shots, sw);
+        return Finish(rom, sys, hw, core.ContentCrc, kind, status, detail, core.FrameBuffer, core.FrameWidth, core.FrameHeight, p, frames, shots, sw, layers);
     }
 }

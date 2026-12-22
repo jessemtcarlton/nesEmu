@@ -6,8 +6,8 @@ The site has two kinds of pages.
 
 | Kind | Pages | How they change |
 |---|---|---|
-| Generated | `index.md`, `compat/*.md`, `known-issues.md`, `improvements.md` | Never edited by hand. `NesTest docsite` writes them from the data files. |
-| Hand-written | `how-we-build-cores.md`, `errata.md`, `app.md`, `sdk.md`, `cores/*.md`, `manual/*`, `tools/*`, `lua/*`, this page | Edited like any document, checked against the code |
+| Generated | `index.md`, `compat/*.md`, `modes/*.md`, `known-issues.md`, `improvements.md` | Never edited by hand. `NesTest docsite` writes them from the data files. |
+| Hand-written | `how-we-build-cores.md`, `errata.md`, `layercheck.md`, `app.md`, `sdk.md`, `cores/*.md`, `manual/*`, `tools/*`, `lua/*`, this page | Edited like any document, checked against the code |
 
 The data files are in `docs/site/data`:
 
@@ -15,7 +15,8 @@ The data files are in `docs/site/data`:
 |---|---|---|
 | `site.json` | hand | The intro, improvements shared by every system, test results that are not per platform |
 | `platforms/<id>.json` | hand | One platform: name, status (`done`, `partial`, `in progress`, `queued`), branch, summary, variants with their status, firmware, test results with their source, compat set ids, improvements, known issues (with `games` to link titles on the compat page), the code folders counted for its size |
-| `compat/<set>.json` | the sweep runners | One game set's last sweep: date, tool, source, sample size if not the whole set, and every title's status, check and reason |
+| `compat/<set>.json` | the sweep runners | One game set's last sweep: date, tool, source, sample size if not the whole set, and every title's status, check and reason, and for cores with a layer report the hidden-layer check's numbers (`layers`) |
+| `modes/<set>.json` | the sweep runners | The same sweep's priority-mode log: every rarely used priority, mixing, blending or window mode a game set, the games, the sampled frames and the layers' shown share while it was in effect ([the hidden-layer check](layercheck.md)) |
 
 ## Checklist for every platform change
 
@@ -33,14 +34,18 @@ When a platform is added, gains a variant, fixes or finds a gap, or changes stat
 ## Checklist for every compatibility sweep
 
 - [ ] Run the sweep with `--json`:
-  - NES, Game Boy / Color, Sega 8-bit, Mega Drive, 32X: `NesTest compat <set folder> --jobs 8 --json docs/site/data/compat`
-    (one file per system found)
+  - NES, Game Boy / Color, Sega 8-bit, Mega Drive, 32X, PC Engine, SuperGrafx, Atari, Commodore, Virtual Boy: `NesTest compat
+    <set folder> --jobs 8 --json docs/site/data/compat` (one file per system found, and the mode logs in `data/modes`)
   - Super NES: `NesTest snessweep <set folder> --count <all> --json docs/site/data/compat/snes.json`
   - GBA: `NesTest gbatest --part library --dir <set folder> --sample <all> --json docs/site/data/compat/gba.json`
 - [ ] Run the sweep over the whole set when you can. A sample is marked as one on the page.
 - [ ] Older outputs can be imported: `NesTest docsite import <file> --set <id> --name "<set name>" --format csv|snessweep|tsv
       [--system NES] [--date yyyy-mm-dd] [--source "<where it came from>"]`.
 - [ ] Look at the titles that are not ok. When one is explained, add it to a known issue's `games` in the platform file.
+      For `cutout`, `hidden-layer` and `layer-missing`, look at the game's pictures (`NesTest layertest game <rom>` prints the
+      layer table) and follow [the hidden-layer check](layercheck.md): a real bug becomes a known issue; a false positive is
+      listed there with its reason.
+- [ ] Read the mode pages (`modes/<set>.md`) for modes only flagged games use.
 - [ ] Run `NesTest docsite`.
 
 Never put ROM data, hashes beyond those the baselines already store, or anything personal (paths, names) in the data files.

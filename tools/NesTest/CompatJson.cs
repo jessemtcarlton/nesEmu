@@ -14,7 +14,7 @@ using System.Text.Json.Nodes;
 /// </summary>
 static class CompatJson
 {
-    internal sealed record Entry(string Title, string Check, string Reason);
+    internal sealed record Entry(string Title, string Check, string Reason, JsonObject? Layers = null);
 
     internal static readonly JsonSerializerOptions Options = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
@@ -23,7 +23,8 @@ static class CompatJson
     {
         "ok" or "boots" => "ok",
         "unsupported" => "unsupported",
-        "blank-end" or "frozen" or "audio-nan" or "audio-clip" or "boots (blank at the end)" or "static" or "basic-ready" => "flagged",
+        "blank-end" or "frozen" or "audio-nan" or "audio-clip" or "boots (blank at the end)" or "static" or "basic-ready"
+            or "cutout" or "hidden-layer" or "layer-missing" => "flagged",
         _ => "fails",
     };
 
@@ -47,6 +48,7 @@ static class CompatJson
         "Lynx" => ("lynx", "Atari Lynx"),
         "PCE" => ("pce", "PC Engine / TurboGrafx-16"),
         "SGX" => ("sgx", "SuperGrafx"),
+        "VB" => ("vb", "Virtual Boy"),
         _ => (system.ToLowerInvariant(), system),
     };
 
@@ -58,6 +60,7 @@ static class CompatJson
         {
             var o = new JsonObject { ["title"] = g.Title, ["status"] = Map(g.Check), ["check"] = g.Check };
             if (g.Reason.Length > 0) o["reason"] = g.Reason;
+            if (g.Layers != null) o["layers"] = g.Layers;
             arr.Add(o);
         }
         var doc = new JsonObject
@@ -83,7 +86,7 @@ static class CompatJson
         {
             var (id, name) = SetOf(sys.Key);
             Write(Path.Combine(dir, id + ".json"), id, name, tool, "NesTest compat --json", null,
-                sys.Select(r => new Entry(Path.GetFileNameWithoutExtension(r.Rom), r.Status, r.Detail)));
+                sys.Select(r => new Entry(Path.GetFileNameWithoutExtension(r.Rom), r.Status, r.Detail, r.Layers?.ToJson())));
         }
     }
 

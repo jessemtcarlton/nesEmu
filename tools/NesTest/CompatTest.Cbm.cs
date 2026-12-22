@@ -27,6 +27,7 @@ static partial class CompatTest
         catch (Exception ex) { return new Result(rom, sysName, "", 0, -1, "loadfail", ex.GetType().Name + ": " + ex.Message, 0, 0, 0, 0, 0, 0, 0, 0, sw.Elapsed.TotalSeconds); }
         string hw = m.RegionName;
         if (frames <= 0) frames = (int)Math.Round(seconds * m.FrameRate);
+        var layers = LayerCheck.For(m);
         var p = new Probe();
         string status = "ok", detail = "";
         try
@@ -37,7 +38,9 @@ static partial class CompatTest
                 byte b = DiffTest.DefaultInput(f);
                 input[0] = b; input[1] = b;
                 m.ApplyInput(input);
+                layers?.Before();
                 m.RunFrame();
+                layers?.After();
                 p.After(m.FrameBuffer, m.FrameWidth * m.FrameHeight, m.ReadSamples, true);
                 if (m.Cpu.Jammed) { status = "jam"; detail = $"CPU jammed at frame {f} PC=${m.Cpu.PC:X4}"; break; }
             }
@@ -56,6 +59,6 @@ static partial class CompatTest
             status = "basic-ready";
             detail = screen.Split('\n').Select(l => l.Trim()).LastOrDefault(l => l.Length > 0 && l != "READY.") ?? "";
         }
-        return Finish(rom, sysName, hw, m.ContentCrc, m is Vic20 v ? (int)v.Expansion : ((C64)m).Cart?.Hardware ?? -1, status, detail, m.FrameBuffer, m.FrameWidth, m.FrameHeight, p, frames, shots, sw);
+        return Finish(rom, sysName, hw, m.ContentCrc, m is Vic20 v ? (int)v.Expansion : ((C64)m).Cart?.Hardware ?? -1, status, detail, m.FrameBuffer, m.FrameWidth, m.FrameHeight, p, frames, shots, sw, layers);
     }
 }

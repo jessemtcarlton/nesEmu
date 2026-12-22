@@ -45,6 +45,7 @@ static partial class DocSite
             WriteFile(Path.Combine(site, "compat", Str(p, "id") + ".md"), CompatPage(p, compat));
         WriteFile(Path.Combine(site, "known-issues.md"), KnownIssues(platforms, compat));
         WriteFile(Path.Combine(site, "improvements.md"), Improvements(siteInfo, platforms));
+        ModePages(site, data);
         if (html != null) return Html(root, html);
         return 0;
     }
@@ -232,7 +233,7 @@ static partial class DocSite
         "## Compatibility statuses\n\n" +
         "| Status | Meaning |\n|---|---|\n" +
         "| ok | Ran the whole sweep with a changing picture and sane audio. Not a guarantee that the game can be finished. |\n" +
-        "| flagged | The automatic check saw something worth a look: one colour or an unchanged picture for the last 10 s, or clipped audio. Often harmless (a game waiting on a black screen); not yet looked at by a person. |\n" +
+        "| flagged | The automatic check saw something worth a look: one colour or an unchanged picture for the last 10 s, clipped audio, or a layer the picture hides or cuts sprite-shaped holes into (`hidden-layer`, `cutout`, `layer-missing`: see [the hidden-layer check](layercheck.md)). Often harmless (a game waiting on a black screen); not yet looked at by a person. |\n" +
         "| fails | Did not load, threw an error, jammed or hung the CPU, or never showed more than one colour. |\n" +
         "| unsupported | Needs a mapper, chip or cartridge type that is not emulated; the app names it instead of showing a black screen. |\n\n" +
         "The `check` column on the compatibility pages is the sweep runner's own word (`tools/NesTest/CompatTest.cs` explains each).\n";

@@ -8,24 +8,27 @@ using NesCore.Systems;
 
 /// <summary>
 /// Compatibility sweep over a ROM library (NES, Game Boy / Color, SG-1000, Master System, Game Gear, Mega Drive, PC Engine / SuperGrafx; the system comes from the file or the zip's entry):
-///   NesTest compat &lt;dir-or-rom&gt;... [--seconds S | --frames N] [--jobs N] [--shots dir] [--csv out.csv] [--md out.md] [--json dir] [--recursive]
+///   NesTest compat &lt;dir-or-rom&gt;... [--seconds S | --frames N] [--jobs N] [--shots dir] [--csv out.csv] [--md out.md] [--json dir] [--recursive] [--no-layers]
 /// Each ROM runs headless for S emulated seconds (default 60; --frames sets a frame count instead) with a scripted "press Start /
 /// A now and then, then walk right" input, in parallel (at most --jobs workers, NES_TEST_THREADS caps it). Game Boy games run on
 /// the model their header asks for (Auto). Statuses, worst first:
 ///   loadfail (bad file), unsupported (mapper / cartridge type not emulated), exception, jam (NES CPU jam opcode), lock (Game Boy
 ///   undefined opcode), hang (Game Boy HALT with no interrupt enabled, or STOP that never wakes, for the last 5 s), blank (one
 ///   colour on every sampled frame), blank-end (one colour for the last 10 s or more; shorter is a fade and passes), frozen (picture unchanged from the 10 s mark to the end
-///   although the script kept pressing buttons), audio-nan (NaN or infinite samples), audio-clip (over 1% of samples clipped), ok.
+///   although the script kept pressing buttons), audio-nan (NaN or infinite samples), audio-clip (over 1% of samples clipped), then the hidden-layer
+///   check's cutout, hidden-layer and layer-missing (LayerCheck.cs; on for every core with a layer report, sampled every fourth
+///   frame; --no-layers turns it off), ok.
 /// With --shots, writes a PNG of the final frame per ROM. --csv writes one row per ROM, --md a summary with the titles per status, --json the documentation site's
-/// compatibility data, one file per system (docs/site/data/compat, see CompatJson.cs).
+/// compatibility data, one file per system (docs/site/data/compat, see CompatJson.cs), and the priority-mode log
+/// next to it (docs/site/data/modes, LayerModes.cs).
 /// </summary>
 static partial class CompatTest
 {
     internal sealed record Result(string Rom, string System, string Hw, uint Crc, int Mapper, string Status, string Detail, int Colors,
-        double Coverage, int LastChange, int Frames, long Samples, long Nan, long Clips, float Peak, double Secs);
+        double Coverage, int LastChange, int Frames, long Samples, long Nan, long Clips, float Peak, double Secs, LayerCheck? Layers = null);
 
     /// <summary>Statuses in report order (worst first).</summary>
-    static readonly string[] Order = ["loadfail", "unsupported", "exception", "jam", "lock", "hang", "basic-error", "blank", "blank-end", "frozen", "audio-nan", "audio-clip", "ok"];
+    static readonly string[] Order = ["loadfail", "unsupported", "exception", "jam", "lock", "hang", "basic-error", "blank", "blank-end", "frozen", "audio-nan", "audio-clip", "cutout", "hidden-layer", "layer-missing", "ok"];
 
     public static int Run(string[] a)
     {
@@ -43,6 +46,7 @@ static partial class CompatTest
                 case "--json": json = a[++i]; break;
                 case "--jobs": jobs = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
                 case "--recursive": recursive = true; break;
+                case "--no-layers": LayerCheck.Disabled = true; break; // the hidden-layer check off (speed comparisons)
                 default:
                     if (a[i].StartsWith('@')) inputs.AddRange(File.ReadAllLines(a[i][1..]).Where(l => l.Length > 0)); // @list.txt = one ROM path per line
                     else inputs.Add(a[i]);
@@ -57,7 +61,7 @@ static partial class CompatTest
             foreach (var f in Directory.EnumerateFiles(p, "*", recursive ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly))
             {
                 var ext = Path.GetExtension(f).ToLowerInvariant();
-                if (ext is ".nes" or ".zip" or ".fds" or ".unf" or ".gb" or ".gbc" or ".sms" or ".gg" or ".sg" or ".sc" or ".mk3" or ".md" or ".gen" or ".smd" or ".bin" or ".32x" or ".pce" or ".sgx" || Platforms.PluginExtensions.Contains(ext)) roms.Add(f);
+                if (ext is ".nes" or ".zip" or ".fds" or ".unf" or ".gb" or ".gbc" or ".sms" or ".gg" or ".sg" or ".sc" or ".mk3" or ".md" or ".gen" or ".smd" or ".bin" or ".32x" or ".pce" or ".sgx" or ".vb" || Platforms.PluginExtensions.Contains(ext)) roms.Add(f);
             }
         }
         roms.Sort(StringComparer.OrdinalIgnoreCase);
@@ -85,7 +89,8 @@ static partial class CompatTest
             File.WriteAllText(csv, sb.ToString());
         }
         if (md != null) File.WriteAllText(md, Markdown(list, sw.Elapsed));
-        if (json != null) CompatJson.WriteSystems(json, list, FormattableString.Invariant($"NesTest compat, {(frames > 0 ? frames + " frames" : seconds + " s")} per game, scripted input"));
+        string tool = FormattableString.Invariant($"NesTest compat, {(frames > 0 ? frames + " frames" : seconds + " s")} per game, scripted input");
+        if (json != null) { CompatJson.WriteSystems(json, list, tool); LayerModes.WriteSystems(json, list, tool); }
         Console.WriteLine();
         foreach (var sys in list.GroupBy(r => r.System).OrderBy(g => g.Key))
         {
@@ -190,7 +195,10 @@ static partial class CompatTest
         }
     }
 
-    static Result RunOne(string rom, int frames, double seconds, string? shots)
+    /// <summary>Test switch for layertest: SuperGrafx games mix the VPC priority settings as sgxtech.txt has them.</summary>
+    internal static bool DocumentedVpcOrder;
+
+    internal static Result RunOne(string rom, int frames, double seconds, string? shots)
     {
         var sw = Stopwatch.StartNew();
         ConsoleSystem sys;
@@ -200,6 +208,7 @@ static partial class CompatTest
         if (RomFiles.IsMegaDriveFamily(sys)) return RunMd(rom, frames, seconds, shots, sw);
         if (RomFiles.IsPcEngineFamily(sys)) return RunPce(rom, frames, seconds, shots, sw);
         if (RomFiles.IsCommodore(sys)) return RunCbm(rom, frames, seconds, shots, sw);
+        if (sys == ConsoleSystem.VirtualBoy) return RunVb(rom, frames, seconds, shots, sw);
         if (Platforms.Find(sys) is { Platform: not null } plugin) return RunPlugin(rom, plugin, frames, seconds, shots, sw);
         return RomFiles.IsGameBoy(sys) ? RunGb(rom, frames, seconds, shots, sw) : RunNes(rom, frames, seconds, shots, sw);
     }
@@ -221,6 +230,7 @@ static partial class CompatTest
         int mapper = cart.MapperNumber;
         string hw = cart.Region.ToString();
         if (frames <= 0) frames = (int)Math.Round(seconds * nes.FrameRate);
+        var layers = LayerCheck.For(nes);
         var p = new Probe();
         string status = "ok", detail = "";
         try
@@ -228,14 +238,16 @@ static partial class CompatTest
             for (int f = 0; f < frames; f++)
             {
                 nes.Pads[0].Buttons = ScriptedInput(f);
+                layers?.Before();
                 nes.RunFrame();
+                layers?.After();
                 p.After(nes.Ppu.FrameBuffer, nes.Ppu.FrameBuffer.Length, nes.Apu.ReadSamples, false);
                 if (nes.Cpu.Jammed) { status = "jam"; detail = $"CPU jammed at frame {f} PC=${nes.Cpu.PC:X4}"; break; }
             }
         }
         catch (Exception ex) { status = "exception"; detail = ex.GetType().Name + ": " + ex.Message; }
         p.Clips += nes.Apu.TakeClips();
-        return Finish(rom, "NES", hw, cart.Crc, mapper, status, detail, nes.Ppu.FrameBuffer, 256, 240, p, frames, shots, sw);
+        return Finish(rom, "NES", hw, cart.Crc, mapper, status, detail, nes.Ppu.FrameBuffer, 256, 240, p, frames, shots, sw, layers);
     }
 
     static Result RunGb(string rom, int frames, double seconds, string? shots, Stopwatch sw)
@@ -258,6 +270,7 @@ static partial class CompatTest
 
         string hw = gb.IsCgbHardware ? (gb.CgbMode ? "CGB" : "CGB-compat") : "DMG";
         if (frames <= 0) frames = (int)Math.Round(seconds * GameBoy.FrameRate);
+        var layers = LayerCheck.For(gb);
         var p = new Probe();
         string status = "ok", detail = "";
         int stuckSince = -1; string stuckWhy = "";
@@ -266,7 +279,9 @@ static partial class CompatTest
             for (int f = 0; f < frames; f++)
             {
                 gb.SetButtons(ScriptedInput(f));
+                layers?.Before();
                 gb.RunFrame();
+                layers?.After();
                 p.After(gb.FrameBuffer, GameBoy.ScreenWidth * GameBoy.ScreenHeight, gb.ReadSamples, true);
                 if (gb.Cpu.Locked) { status = "lock"; detail = $"undefined opcode locked the CPU at frame {f} PC=${gb.Cpu.PC:X4}"; break; }
                 string? why = gb.Cpu.Halted && (gb.IE & 0x1F) == 0 ? "HALT with IE=0" : gb.Cpu.Stopped ? "STOP" : null;
@@ -277,11 +292,11 @@ static partial class CompatTest
         catch (Exception ex) { status = "exception"; detail = ex.GetType().Name + ": " + ex.Message; }
         if (status == "ok" && stuckSince >= 0 && frames - stuckSince >= 300) { status = "hang"; detail = $"{stuckWhy} since frame {stuckSince} PC=${gb.Cpu.PC:X4}"; }
         if (!gb.Ppu.LcdOn) detail = (detail + " LCD off at end").Trim();
-        return Finish(rom, sysName, hw, gb.RomCrc, type, status, detail, gb.FrameBuffer, GameBoy.ScreenWidth, GameBoy.ScreenHeight, p, frames, shots, sw);
+        return Finish(rom, sysName, hw, gb.RomCrc, type, status, detail, gb.FrameBuffer, GameBoy.ScreenWidth, GameBoy.ScreenHeight, p, frames, shots, sw, layers);
     }
 
     internal static Result Finish(string rom, string sys, string hw, uint crc, int mapper, string status, string detail, uint[] fb, int w, int h, Probe p,
-        int frames, string? shots, Stopwatch sw)
+        int frames, string? shots, Stopwatch sw, LayerCheck? layers = null)
     {
         int len = w * h;
         var counts = new Dictionary<uint, int>();
@@ -297,12 +312,19 @@ static partial class CompatTest
             else if (p.Nan > 0) { status = "audio-nan"; detail = $"{p.Nan} non-finite samples"; }
             else if (p.Samples > 0 && p.Clips > p.Samples / 100) { status = "audio-clip"; detail = $"{p.Clips} of {p.Samples} samples clipped"; }
         }
+        if (layers != null)
+        {
+            // the picture's layers: a game that runs and draws can still hide a layer or cut holes in its sprites
+            var flags = layers.Flags();
+            if (status == "ok" && LayerCheck.Kind(flags) is { } kind) status = kind;
+            if (flags.Count > 0) detail = (detail + " " + string.Join("; ", flags)).Trim();
+        }
         if (shots != null)
         {
             try { Png.Save(fb, Path.Combine(shots, Path.GetFileNameWithoutExtension(rom) + ".png"), w, h); }
             catch (IOException) { } // a screenshot is a convenience; the result stands without it
         }
-        return new Result(rom, sys, hw, crc, mapper, status, detail, counts.Count, coverage, p.LastChange, p.Frame, p.Samples, p.Nan, p.Clips, p.Peak, sw.Elapsed.TotalSeconds);
+        return new Result(rom, sys, hw, crc, mapper, status, detail, counts.Count, coverage, p.LastChange, p.Frame, p.Samples, p.Nan, p.Clips, p.Peak, sw.Elapsed.TotalSeconds, layers);
     }
 
     static uint Hash(uint[] fb, int len)

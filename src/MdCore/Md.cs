@@ -211,6 +211,7 @@ public sealed partial class Md : IM68kBus, IZ80Bus
                 int row = Vdp.RowOf(line);
                 if (row < 480) Mars.ComposeLine(line, Vdp.Screen.AsSpan(row * 320, 320), _marsBackdrop, Now);
             }
+            if (Vdp.LayerPending) ReportLayers();
         }
         else if (line == Vdp.PictureLines)
         {

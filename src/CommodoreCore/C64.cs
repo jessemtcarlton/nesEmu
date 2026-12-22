@@ -11,7 +11,7 @@ namespace CommodoreCore;
 /// a disk drive on the serial bus. Every CPU bus cycle runs the chips one cycle; the VIC-II's BA line holds the CPU (RDY) on
 /// badlines and sprite fetches.
 /// </summary>
-public sealed class C64 : CbmMachine, IMos6502Bus, IVicIIBus
+public sealed partial class C64 : CbmMachine, IMos6502Bus, IVicIIBus
 {
     public readonly VicII Vic;
     public readonly Sid Sid;

@@ -1,0 +1,208 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+using NesCore.Systems;
+
+/// <summary>
+/// The sweeps' hidden-layer check: turns a core's layer report (<see cref="ILayerStats"/>) on for every <see cref="Every"/>th
+/// frame, adds the frames up and names what looks wrong:
+/// <list type="bullet">
+/// <item><c>hidden-layer</c>: a layer with substantial opaque content (at least <see cref="SubstantialShare"/> of the picture)
+/// that the picture hides almost entirely (under <see cref="HiddenShown"/> of its pixels shown) in most of the frames where it
+/// draws that much, and draws that much in a fair part of the run.</item>
+/// <item><c>cutout</c>: sprites the hardware puts in front whose pixels show a layer from behind (sprite-shaped holes) for at
+/// least half of their pixels, in most of the frames that have such sprites.</item>
+/// <item><c>layer-missing</c>: a layer switched on in nearly every sampled frame that never draws a pixel while the other
+/// layers draw a picture.</item>
+/// </list>
+/// It also keeps, per rarely used mode the core names (<see cref="LayerStats.Mode(string)"/>), the sampled frames it was in
+/// effect, the first one, and the layers' shown share and the holes while it was. Thresholds are tuned on the No-Intro sets so
+/// false positives are rare; the ones left are listed in docs/site/layercheck.md.
+/// </summary>
+sealed class LayerCheck
+{
+    /// <summary>Sampled frames: one in this many.</summary>
+    public const int Every = 4;
+    /// <summary>A layer's frame counts as substantial at this share of the picture's pixels.</summary>
+    const double SubstantialShare = 0.01;
+    /// <summary>A substantial frame counts as hidden when less than this share of the layer's pixels reached the screen.</summary>
+    const double HiddenShown = 0.10;
+    /// <summary>hidden-layer: hidden in at least this share of the layer's substantial frames ...</summary>
+    const double HiddenFrames = 0.75;
+    /// <summary>... which are at least this share of the sampled frames.</summary>
+    const double SubstantialFrames = 0.25;
+    /// <summary>cutout: a frame with at least this many front sprite pixels counts ...</summary>
+    const int FrontMin = 64;
+    /// <summary>... and is holed when at least this share of them show a layer from behind ...</summary>
+    const double HoleShare = 0.5;
+    /// <summary>... in at least this share of those frames (and at least <see cref="MinFrames"/> of them).</summary>
+    const double HoledFrames = 0.5;
+    const int MinFrames = 10;
+
+    readonly ILayerStats _core;
+    readonly LayerStats _s;
+    int _frame, _sampled, _pictured;
+    readonly int[] _on, _substantial, _hidden;
+    readonly long[] _drawn, _shown;
+    int _frontFrames, _holedFrames;
+    long _front, _holes;
+    readonly Dictionary<string, ModeUse> _modes = new(StringComparer.Ordinal);
+
+    /// <summary>One mode's use in a run.</summary>
+    internal sealed class ModeUse
+    {
+        public int Frames, First = -1;
+        public long[] Drawn = [], Shown = [];
+        public long Front, Holes;
+    }
+
+    LayerCheck(ILayerStats core)
+    {
+        _core = core;
+        _s = new LayerStats(core.LayerNames);
+        int n = core.LayerNames.Count;
+        _on = new int[n]; _substantial = new int[n]; _hidden = new int[n];
+        _drawn = new long[n]; _shown = new long[n];
+    }
+
+    /// <summary>The check for a core that reports its layers, else null.</summary>
+    /// <summary>Set by `compat --no-layers`: <see cref="For"/> gives null, so a run is as fast as one without the check.</summary>
+    public static bool Disabled;
+
+    public static LayerCheck? For(object? core) => Disabled ? null : Source(core) is { } l ? new LayerCheck(l) : null;
+
+    /// <summary>The layer report of a core, or of the platform core inside a registry platform's wrapper; null when it has none.</summary>
+    public static ILayerStats? Source(object? core) => core switch
+    {
+        ILayerStats l => l,
+        PluginConsoleCore p => p.Inner as ILayerStats,
+        _ => null,
+    };
+
+    /// <summary>The layer names.</summary>
+    public IReadOnlyList<string> Names => _s.Layers;
+    /// <summary>Sampled frames so far.</summary>
+    public int Sampled => _sampled;
+    /// <summary>Modes seen, by name.</summary>
+    internal IReadOnlyDictionary<string, ModeUse> Modes => _modes;
+
+    /// <summary>Before a frame: the report on for sampled frames, off otherwise.</summary>
+    public void Before() => _core.Layers = _frame % Every == 0 ? _s : null;
+
+    /// <summary>After the frame: adds a sampled frame's counts.</summary>
+    public void After()
+    {
+        bool sampled = _frame % Every == 0;
+        _frame++;
+        if (!sampled) return;
+        _core.Layers = null;
+        var s = _s;
+        if (s.Lines == 0) { s.Clear(); return; } // nothing drawn this frame (display off, a lag frame without a picture)
+        _sampled++;
+        int n = _on.Length;
+        double big = Math.Max(64, s.Pixels * SubstantialShare);
+        bool pictured = false;
+        for (int i = 0; i < n; i++)
+        {
+            if (s.EnabledLines[i] > 0) _on[i]++;
+            _drawn[i] += s.Drawn[i]; _shown[i] += s.Shown[i];
+            if (s.Drawn[i] >= big)
+            {
+                pictured = true;
+                _substantial[i]++;
+                if (s.Shown[i] < s.Drawn[i] * HiddenShown) _hidden[i]++;
+            }
+        }
+        if (pictured) _pictured++;
+        _front += s.Front; _holes += s.Holes;
+        if (s.Front >= FrontMin)
+        {
+            _frontFrames++;
+            if (s.Holes >= s.Front * HoleShare) _holedFrames++;
+        }
+        for (int m = 0; m < s.ModeCount; m++)
+        {
+            if (s.ModeLines(m) == 0) continue;
+            string name = s.ModeName(m);
+            if (!_modes.TryGetValue(name, out var u)) _modes[name] = u = new ModeUse { First = _frame - 1, Drawn = new long[n], Shown = new long[n] };
+            u.Frames++;
+            for (int i = 0; i < n; i++) { u.Drawn[i] += s.Drawn[i]; u.Shown[i] += s.Shown[i]; }
+            u.Front += s.Front; u.Holes += s.Holes;
+        }
+        s.Clear();
+    }
+
+    /// <summary>The flags of the run so far ("hidden-layer: VDC1 sprites", "cutout", "layer-missing: BG3"), worst first.</summary>
+    public List<string> Flags()
+    {
+        var f = new List<string>();
+        if (_frontFrames >= MinFrames && _holedFrames >= _frontFrames * HoledFrames) f.Add("cutout");
+        // a part the hardware puts behind on purpose ("sprites (behind BG)") is not flagged for being hidden: that is its job
+        for (int i = 0; i < _on.Length; i++)
+            if (!Behind(_s.Layers[i]) && _substantial[i] >= Math.Max(MinFrames, _sampled * SubstantialFrames) && _hidden[i] >= _substantial[i] * HiddenFrames)
+                f.Add("hidden-layer: " + _s.Layers[i]);
+        // a layer and its parts ("sprites", "sprites (behind BG)") share one switch: the group is missing when none of them draws
+        if (_sampled >= 2 * MinFrames && _pictured >= _sampled / 2)
+            foreach (var g in Enumerable.Range(0, _on.Length).GroupBy(i => Group(_s.Layers[i])))
+                if (g.Max(i => _on[i]) >= _sampled * 0.9 && g.Sum(i => _drawn[i]) == 0) f.Add("layer-missing: " + g.Key);
+        return f;
+    }
+
+    /// <summary>A part the hardware draws behind another layer by choice: named "... (behind ...)".</summary>
+    static bool Behind(string name) => name.Contains("(behind", StringComparison.Ordinal);
+
+    /// <summary>The layer a part belongs to: the name before " (" ("sprites (behind BG)" is part of "sprites").</summary>
+    static string Group(string name) => name.IndexOf(" (", StringComparison.Ordinal) is var k and > 0 ? name[..k] : name;
+
+    /// <summary>The kind of the worst flag ("cutout", "hidden-layer", "layer-missing"), or null.</summary>
+    /// <summary>The flags as one line for a baseline entry ("" for none).</summary>
+    public string FlagText() => string.Join("; ", Flags());
+
+    public static string? Kind(List<string> flags) => flags.Count == 0 ? null : flags[0].Split(':')[0];
+
+    static double Pct(long part, long whole) => whole == 0 ? 0 : Math.Round(100.0 * part / whole, 1);
+
+    /// <summary>The stats for the compatibility data: per layer that was ever on, the share of sampled frames it was on, its
+    /// share of its pixels shown, and the frames it was substantial / hidden; the front sprite pixels and the holes.</summary>
+    public JsonObject ToJson()
+    {
+        var layers = new JsonObject();
+        for (int i = 0; i < _on.Length; i++)
+        {
+            if (_on[i] == 0 && _drawn[i] == 0) continue;
+            layers[_s.Layers[i]] = new JsonObject
+            {
+                ["on"] = Pct(_on[i], _sampled),
+                ["shown"] = Pct(_shown[i], _drawn[i]),
+                ["big"] = _substantial[i],
+                ["hidden"] = _hidden[i],
+            };
+        }
+        var o = new JsonObject { ["sampled"] = _sampled, ["layers"] = layers };
+        if (_front > 0) o["holes"] = Pct(_holes, _front);
+        var flags = Flags();
+        if (flags.Count > 0) o["flags"] = new JsonArray(flags.Select(x => (JsonNode)x).ToArray());
+        if (_modes.Count > 0) o["modes"] = new JsonArray(_modes.Keys.OrderBy(k => k, StringComparer.Ordinal).Select(k => (JsonNode)k).ToArray());
+        return o;
+    }
+
+    /// <summary>One line for the console: the flags and the modes.</summary>
+    public string Summary()
+    {
+        var flags = Flags();
+        string s = flags.Count > 0 ? string.Join("; ", flags) : "";
+        if (_modes.Count > 0) s = (s + " modes: " + string.Join(", ", _modes.Keys.OrderBy(k => k, StringComparer.Ordinal))).Trim();
+        return s;
+    }
+
+    /// <summary>Per layer: name, share shown, frames substantial / hidden (for layertest and triage).</summary>
+    public string Table()
+    {
+        var sb = new System.Text.StringBuilder();
+        sb.Append(CultureInfo.InvariantCulture, $"sampled {_sampled}, front sprite pixels {_front}, holes {Pct(_holes, _front)}% ({_holedFrames}/{_frontFrames} frames)\n");
+        for (int i = 0; i < _on.Length; i++)
+            sb.Append(CultureInfo.InvariantCulture, $"  {_s.Layers[i],-26} on {_on[i],5}  drawn {_drawn[i],10}  shown {Pct(_shown[i], _drawn[i]),5}%  big {_substantial[i],5}  hidden {_hidden[i],5}\n");
+        foreach (var (k, u) in _modes.OrderBy(p => p.Key, StringComparer.Ordinal))
+            sb.Append(CultureInfo.InvariantCulture, $"  mode {k}: {u.Frames} frames from {u.First}, holes {Pct(u.Holes, u.Front)}%\n");
+        return sb.ToString();
+    }
+}

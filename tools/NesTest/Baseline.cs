@@ -11,7 +11,7 @@ using NesCore.Systems;
 /// Regression baseline: per-ROM hashes of work RAM + picture at fixed frames under the diff harness's scripted input.
 ///   NesTest baseline record &lt;baseline.json&gt; [--list roms.txt | --set &lt;folder under the ROM-set root&gt;] [--frames 600,1800,3000]
 ///                           [--lib dir] [--testroms dir] [--roms dir] [--jobs N]
-///   NesTest baseline check  &lt;baseline.json&gt; [--lib dir] [--testroms dir] [--roms dir] [--jobs N] [--only lib|test|set]
+///   NesTest baseline check  &lt;baseline.json&gt; [--lib dir] [--testroms dir] [--roms dir] [--jobs N] [--only lib|test|set] [--update-flags]
 ///   NesTest baseline pick   &lt;roms.txt&gt; [--count 300] [--lib dir]        (choose a mapper-diverse game list from the library)
 ///   NesTest baseline testlist &lt;roms.txt&gt; [--testroms dir]                  (every .nes under the test ROM root)
 /// ROMs are named "lib:&lt;path relative to the library root&gt;", "test:&lt;path relative to the test ROM root&gt;" or
@@ -21,7 +21,9 @@ using NesCore.Systems;
 /// "GBC", by the model Auto picks) and hash work RAM (+ HRAM, + the Color's other banks) and the ARGB picture. Every entry made
 /// since the set baselines also has "crc" (CRC32 of the ROM image without an iNES header), so a ROM file replaced by another dump
 /// under the same name is reported as such instead of as a behaviour change. check exits 1 when any present ROM's hashes changed
-/// (or it now fails to load / loaded before).
+/// (or it now fails to load / loaded before). Entries also keep "layers", the hidden-layer check's flags over the run (LayerCheck.cs, sampled
+/// every fourth frame; "" for none): check reports a flag that appears or goes away as a change, and --update-flags writes the
+/// flags into a baseline whose hashes all held.
 /// </summary>
 static class Baseline
 {
@@ -49,6 +51,7 @@ static class Baseline
         var roots = new Roots();
         CoreTest.AtariEntry(AtariCore.Atari2600Platform.Id); // the platforms built in from source, registered as the apps do
         string? list = null, only = null, set = null; int[] frames = { 600, 1800, 3000 }; int jobs = Environment.ProcessorCount, count = 300;
+        bool updateFlags = false;
         for (int i = 3; i < a.Length; i++)
         {
             switch (a[i])
@@ -62,12 +65,13 @@ static class Baseline
                 case "--jobs": jobs = int.Parse(a[++i]); break;
                 case "--count": count = int.Parse(a[++i]); break;
                 case "--only": only = a[++i]; break;
+                case "--update-flags": updateFlags = true; break;
             }
         }
         return cmd switch
         {
             "record" => Record(file, list, set, frames, roots, jobs),
-            "check" => Check(file, roots, jobs, only),
+            "check" => Check(file, roots, jobs, only, updateFlags),
             "pick" => Pick(file, roots, count, jobs),
             "testlist" => TestList(file, roots),
             _ => 2,
@@ -76,7 +80,11 @@ static class Baseline
 
     /// <summary>One ROM's run: the system ("NES" with its mapper, "GB" / "GBC"), the ROM's CRC32, the hashes at the requested frames
     /// ("ramhash:screenhash" per frame), or "error: ..." when the ROM does not load/run.</summary>
-    sealed record RomRun(string System, int Mapper, uint Crc, Dictionary<int, string> H, string? Err);
+    sealed record RomRun(string System, int Mapper, uint Crc, Dictionary<int, string> H, string? Err)
+    {
+        /// <summary>The hidden-layer check's flags over the run ("" for none; null for a core without a layer report).</summary>
+        public string? Flags { get; init; }
+    }
 
     static RomRun Hash(string path, int[] frames)
     {
@@ -95,8 +103,8 @@ static class Baseline
             int n = frames.Max();
             var input = new byte[n + 2];
             for (int f = 0; f < input.Length; f++) input[f] = DiffTest.DefaultInput(f);
-            var r = DiffTest.RunOurs(path, null, input, n, only: frames.ToHashSet());
-            return new("NES", r.Mapper, r.Crc, frames.ToDictionary(f => f, f => $"{r.Ram[f]:x8}:{r.Scr[f]:x8}"), null);
+            var r = DiffTest.RunOurs(path, null, input, n, only: frames.ToHashSet(), layers: true);
+            return new("NES", r.Mapper, r.Crc, frames.ToDictionary(f => f, f => $"{r.Ram[f]:x8}:{r.Scr[f]:x8}"), null) { Flags = r.Flags };
         }
         catch (Exception ex) { return new("", -1, 0, new(), ex.GetType().Name + ": " + ex.Message); }
     }
@@ -110,11 +118,14 @@ static class Baseline
         gb.Apu.DiscardOutput = true;
         gb.Load(file.Image, null);
         var h = new Dictionary<int, string>();
+        var lc = LayerCheck.For(gb);
         int n = frames.Max();
         for (int f = 1; f <= n; f++)
         {
             gb.SetButtons(DiffTest.DefaultInput(f - 1));
+            lc?.Before();
             gb.RunFrame();
+            lc?.After();
             if (!frames.Contains(f)) continue;
             uint ram = DiffTest.FnvBasis;
             foreach (var m in gb.Memory)
@@ -124,7 +135,7 @@ static class Baseline
             foreach (var px in gb.FrameBuffer) scr = (scr ^ px) * DiffTest.FnvPrime;
             h[f] = $"{ram:x8}:{scr:x8}";
         }
-        return new(gb.RunningSystem == ConsoleSystem.GameBoyColor ? "GBC" : "GB", -1, gb.RomCrc, h, null);
+        return new(gb.RunningSystem == ConsoleSystem.GameBoyColor ? "GBC" : "GB", -1, gb.RomCrc, h, null) { Flags = lc?.FlagText() };
     }
 
     /// <summary>SG-1000 / Master System / Game Gear run: the console by the file (as the apps pick it), no BIOS,
@@ -137,11 +148,14 @@ static class Baseline
         sms.Load(data, SmsCore.SegaInput.ModelOf(sys), name);
         var ram = sms.Memory.First(m => m.Name == "ram");
         var h = new Dictionary<int, string>();
+        var lc = LayerCheck.For(sms);
         int n = frames.Max();
         for (int f = 1; f <= n; f++)
         {
             sms.SetButtons(0, SmsCore.SegaInput.FromNesPad(DiffTest.DefaultInput(f - 1), true));
+            lc?.Before();
             sms.RunFrame();
+            lc?.After();
             if (!frames.Contains(f)) continue;
             uint r = DiffTest.FnvBasis;
             for (int i = 0; i < ram.Size; i++) r = (r ^ ram.Peek(i)) * DiffTest.FnvPrime;
@@ -150,7 +164,7 @@ static class Baseline
             h[f] = $"{r:x8}:{scr:x8}";
         }
         string tag = sms.Model switch { SmsCore.SmsModel.Sg1000 => "SG", SmsCore.SmsModel.GameGear => "GG", _ => "SMS" };
-        return new(tag, -1, sms.ContentCrc, h, null);
+        return new(tag, -1, sms.ContentCrc, h, null) { Flags = lc?.FlagText() };
     }
 
     /// <summary>Super NES run (the Sufami Turbo and Satellaview sets): the built-in add-on BIOS, <see cref="SnesAddOnTest.Script"/>
@@ -163,11 +177,14 @@ static class Baseline
         snes.Load(image.Image);
         var ram = snes.Memory.First(m => m.Name == "achievements");
         var h = new Dictionary<int, string>();
+        var lc = LayerCheck.For(snes);
         int n = frames.Max();
         for (int f = 1; f <= n; f++)
         {
             snes.SetButtons(0, SnesAddOnTest.Script(f - 1));
+            lc?.Before();
             snes.RunFrame();
+            lc?.After();
             if (!frames.Contains(f)) continue;
             uint r = DiffTest.FnvBasis;
             for (int i = 0; i < ram.Size; i++) r = (r ^ ram.Peek(i)) * DiffTest.FnvPrime;
@@ -175,7 +192,7 @@ static class Baseline
             foreach (var px in snes.FrameBuffer) scr = (scr ^ px) * DiffTest.FnvPrime;
             h[f] = $"{r:x8}:{scr:x8}";
         }
-        return new(snes.AddOn == SnesCore.SnesAddOn.None ? "SNES" : snes.AddOn.ToString(), -1, snes.ContentCrc, h, null);
+        return new(snes.AddOn == SnesCore.SnesAddOn.None ? "SNES" : snes.AddOn.ToString(), -1, snes.ContentCrc, h, null) { Flags = lc?.FlagText() };
     }
 
     /// <summary>Virtual Boy run: <see cref="VbTest.ScriptedInput"/> on the game pad; hashes of WRAM + game pak RAM and the
@@ -187,11 +204,14 @@ static class Baseline
         vb.Load(VbTest.ReadRom(path));
         var ram = vb.Memory.First(m => m.Name == "achievements");
         var h = new Dictionary<int, string>();
+        var lc = LayerCheck.For(vb);
         int n = frames.Max();
         for (int f = 1; f <= n; f++)
         {
             vb.Buttons = VbTest.ScriptedInput(f - 1);
+            lc?.Before();
             vb.RunFrame();
+            lc?.After();
             if (!frames.Contains(f)) continue;
             uint r = DiffTest.FnvBasis;
             for (int i = 0; i < ram.Size; i++) r = (r ^ ram.Peek(i)) * DiffTest.FnvPrime;
@@ -199,7 +219,7 @@ static class Baseline
             foreach (var px in vb.FrameBuffer.AsSpan(0, 384 * 224)) scr = (scr ^ px) * DiffTest.FnvPrime;
             h[f] = $"{r:x8}:{scr:x8}";
         }
-        return new("VB", -1, vb.ContentCrc, h, null);
+        return new("VB", -1, vb.ContentCrc, h, null) { Flags = lc?.FlagText() };
     }
 
     /// <summary>Pokémon Mini run: <see cref="PmTest.ScriptedInput"/> on the keys; hashes of RAM + registers (the 4 KiB RAM
@@ -211,11 +231,14 @@ static class Baseline
         var ram = pm.Memory.First(m => m.Name == "ram");
         var bus = pm.Memory.First(m => m.Name == "bus");
         var h = new Dictionary<int, string>();
+        var lc = LayerCheck.For(pm);
         int n = frames.Max();
         for (int f = 1; f <= n; f++)
         {
             pm.Buttons = PmTest.ScriptedInput(f - 1);
+            lc?.Before();
             pm.RunFrame();
+            lc?.After();
             if (!frames.Contains(f)) continue;
             uint r = DiffTest.FnvBasis;
             for (int i = 0; i < ram.Size; i++) r = (r ^ ram.Peek(i)) * DiffTest.FnvPrime;
@@ -224,7 +247,7 @@ static class Baseline
             foreach (var px in pm.FrameBuffer) scr = (scr ^ px) * DiffTest.FnvPrime;
             h[f] = $"{r:x8}:{scr:x8}";
         }
-        return new("PM", -1, pm.ContentCrc, h, null);
+        return new("PM", -1, pm.ContentCrc, h, null) { Flags = lc?.FlagText() };
     }
 
     /// <summary>Mega Drive run: the console by the header and the file name (Auto), six-button pads, <see cref="DiffTest.DefaultInput"/>
@@ -235,6 +258,7 @@ static class Baseline
         var md = MdTest.Boot(path);
         var ram = md.Memory.First(m => m.Name == "ram");
         var h = new Dictionary<int, string>();
+        var lc = LayerCheck.For(md);
         int n = frames.Max();
         for (int f = 1; f <= n; f++)
         {
@@ -248,7 +272,9 @@ static class Baseline
             if ((b & NesCore.Controller.Start) != 0) pad |= MdCore.Md.ButtonStart;
             if ((b & NesCore.Controller.Select) != 0) pad |= MdCore.Md.ButtonMode;
             md.SetButtons(0, pad);
+            lc?.Before();
             md.RunFrame();
+            lc?.After();
             if (!frames.Contains(f)) continue;
             uint r = DiffTest.FnvBasis;
             for (int i = 0; i < ram.Size; i++) r = (r ^ ram.Peek(i)) * DiffTest.FnvPrime;
@@ -256,7 +282,7 @@ static class Baseline
             for (int i = 0; i < md.FrameWidth * md.FrameHeight; i++) scr = (scr ^ md.FrameBuffer[i]) * DiffTest.FnvPrime;
             h[f] = $"{r:x8}:{scr:x8}";
         }
-        return new(md.Mars != null ? "32X" : "MD", -1, md.ContentCrc, h, null);
+        return new(md.Mars != null ? "32X" : "MD", -1, md.ContentCrc, h, null) { Flags = lc?.FlagText() };
     }
 
     /// <summary>PC Engine / SuperGrafx run: <see cref="DiffTest.DefaultInput"/> on pad 1 through the apps' mapping (NES A = I,
@@ -266,6 +292,7 @@ static class Baseline
         var pce = PceTest.Boot(path);
         var ram = pce.Memory.First(m => m.Name == "ram");
         var h = new Dictionary<int, string>();
+        var lc = LayerCheck.For(pce);
         int n = frames.Max();
         for (int f = 1; f <= n; f++)
         {
@@ -280,7 +307,9 @@ static class Baseline
             if ((b & NesCore.Controller.Start) != 0) pad |= PceCore.Pce.ButtonRun;
             if ((b & NesCore.Controller.Select) != 0) pad |= PceCore.Pce.ButtonSelect;
             pce.SetButtons(0, (ushort)pad);
+            lc?.Before();
             pce.RunFrame();
+            lc?.After();
             if (!frames.Contains(f)) continue;
             uint r = DiffTest.FnvBasis;
             for (int i = 0; i < ram.Size; i++) r = (r ^ ram.Peek(i)) * DiffTest.FnvPrime;
@@ -288,7 +317,7 @@ static class Baseline
             for (int i = 0; i < pce.FrameWidth * PceCore.Pce.FrameHeight; i++) scr = (scr ^ pce.FrameBuffer[i]) * DiffTest.FnvPrime;
             h[f] = $"{r:x8}:{scr:x8}";
         }
-        return new(pce.SuperGrafx ? "SGX" : "PCE", -1, pce.ContentCrc, h, null);
+        return new(pce.SuperGrafx ? "SGX" : "PCE", -1, pce.ContentCrc, h, null) { Flags = lc?.FlagText() };
     }
 
     /// <summary>A platform of the registry (the Atari consoles) through PluginConsoleCore as the apps run it: the default
@@ -303,6 +332,7 @@ static class Baseline
         core.Load(data, name, PluginSettings.Defaults(entry), null, 48000);
         var rams = core.Memory.Where(m => m.Kind == MemoryKind.WorkRam).ToList();
         var h = new Dictionary<int, string>();
+        var lc = LayerCheck.For(core);
         int n = frames.Max();
         var port = entry.Layout!.Ports[0];
         var audio = new float[16384];
@@ -321,7 +351,9 @@ static class Baseline
             var frame = new InputFrame();
             for (int i = 0; i < port.Width; i++) frame[port.Offset + i] = (byte)(bits >> (8 * i));
             core.ApplyInput(frame);
+            lc?.Before();
             core.RunFrame();
+            lc?.After();
             while (core.ReadSamples(audio) > 0) { }
             if (!frames.Contains(f)) continue;
             uint r = DiffTest.FnvBasis;
@@ -330,7 +362,7 @@ static class Baseline
             for (int i = 0; i < core.FrameWidth * core.FrameHeight; i++) scr = (scr ^ core.FrameBuffer[i]) * DiffTest.FnvPrime;
             h[f] = $"{r:x8}:{scr:x8}";
         }
-        return new(entry.ShortName, -1, core.ContentCrc, h, null);
+        return new(entry.ShortName, -1, core.ContentCrc, h, null) { Flags = lc?.FlagText() };
     }
 
     /// <summary>VIC-20 / C64 run with BeamRacer's firmware (CbmTest.Boot: PAL by the name), <see cref="DiffTest.DefaultInput"/> on
@@ -339,6 +371,7 @@ static class Baseline
     {
         var m = CbmTest.Boot(path);
         var h = new Dictionary<int, string>();
+        var lc = LayerCheck.For(m);
         int n = frames.Max();
         var buf = new float[16384];
         for (int f = 1; f <= n; f++)
@@ -347,7 +380,9 @@ static class Baseline
             byte b = DiffTest.DefaultInput(f - 1);
             input[0] = b; input[1] = b;
             m.ApplyInput(input);
+            lc?.Before();
             m.RunFrame();
+            lc?.After();
             while (m.ReadSamples(buf) > 0) { }
             if (!frames.Contains(f)) continue;
             uint r = DiffTest.FnvBasis;
@@ -356,7 +391,7 @@ static class Baseline
             for (int i = 0; i < m.FrameWidth * m.FrameHeight; i++) scr = (scr ^ m.FrameBuffer[i]) * DiffTest.FnvPrime;
             h[f] = $"{r:x8}:{scr:x8}";
         }
-        return new(m.System == ConsoleSystem.Vic20 ? "VIC20" : "C64", -1, m.ContentCrc, h, null);
+        return new(m.System == ConsoleSystem.Vic20 ? "VIC20" : "C64", -1, m.ContentCrc, h, null) { Flags = lc?.FlagText() };
     }
 
     static int Record(string file, string? list, string? set, int[] frames, Roots roots, int jobs)
@@ -386,6 +421,7 @@ static class Baseline
                 if (r.System == "NES") o["mapper"] = r.Mapper; else o["system"] = r.System;
                 if (id.StartsWith("set:", StringComparison.Ordinal)) o["crc"] = r.Crc.ToString("x8", System.Globalization.CultureInfo.InvariantCulture);
                 foreach (var (f, v) in r.H) o[f.ToString()] = v;
+                if (r.Flags != null) o["layers"] = r.Flags;
             }
             res[id] = o;
         });
@@ -402,13 +438,14 @@ static class Baseline
         return 0;
     }
 
-    static int Check(string file, Roots roots, int jobs, string? only)
+    static int Check(string file, Roots roots, int jobs, string? only, bool updateFlags = false)
     {
         var j = JsonNode.Parse(File.ReadAllText(file))!;
         int[] frames = j["frames"]!.AsArray().Select(x => (int)x!).ToArray();
         var entries = j["roms"]!.AsObject().Where(kv => only == null || kv.Key.StartsWith(only + ":")).Select(kv => (kv.Key, kv.Value!.AsObject())).ToList();
         int same = 0, changed = 0, missing = 0;
         var report = new ConcurrentBag<string>();
+        var flagsNow = new ConcurrentDictionary<string, string>();
         var sw = Stopwatch.StartNew();
         Limits.ForEach(entries, jobs, e =>
         {
@@ -427,11 +464,23 @@ static class Baseline
             {
                 var bad = frames.Where(f => (string?)exp[f.ToString()] != h[f]).ToList();
                 if (bad.Count > 0) diff = "frames " + string.Join(", ", bad.Select(f => $"{f} ({What((string?)exp[f.ToString()] ?? ":", h[f])})"));
+                // the hidden-layer check: a flag that appears or goes away is a change of its own, reported with the hashes
+                string? expLayers = (string?)exp["layers"];
+                if (r.Flags != null && expLayers != null && r.Flags != expLayers)
+                    diff = (diff == null ? "" : diff + "; ") + $"layer flags were '{expLayers}' now '{r.Flags}'";
             }
+            if (r.Flags != null) flagsNow[id] = r.Flags;
             if (diff == null) Interlocked.Increment(ref same);
             else { Interlocked.Increment(ref changed); report.Add($"CHANGED {id}: {diff}"); }
         });
         foreach (var l in report.OrderBy(x => x)) Console.WriteLine(l);
+        if (updateFlags && changed == 0)
+        {
+            // --update-flags: the hashes held, so the entries take the layer check's flags (a baseline made before the check had none)
+            foreach (var (id, exp) in entries) if (flagsNow.TryGetValue(id, out var fl)) exp["layers"] = fl;
+            File.WriteAllText(file, j.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }) + "\n");
+            Console.WriteLine($"layer flags written for {flagsNow.Count} entries -> {file}");
+        }
         Console.WriteLine($"baseline {Path.GetFileName(file)}: {same} same, {changed} changed, {missing} missing (skipped) in {sw.Elapsed.TotalSeconds:F0}s");
         return changed > 0 ? 1 : 0;
     }

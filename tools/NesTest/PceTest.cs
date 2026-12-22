@@ -525,7 +525,7 @@ static class PceTest
 
     /// <summary>Contact sheets of the PNGs in <paramref name="dir"/> (compat --shots), 48 to a sheet at half size, in name order:
     /// "&lt;prefix&gt;-1.png", ... The file list goes to "&lt;prefix&gt;.txt" (sheet, cell, name).</summary>
-    static int Sheet(string dir, string prefix)
+    internal static int Sheet(string dir, string prefix)
     {
         var files = Directory.GetFiles(dir, "*.png").Order(StringComparer.OrdinalIgnoreCase).ToList();
         const int cols = 8, rows = 6, cw = 171, ch = 120;

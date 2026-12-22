@@ -29,6 +29,7 @@ public sealed partial class Vip
         for (int eye = 0; eye < 2; eye++)
         {
             Array.Fill(_strip, (byte)_bkcolLatched);
+            if (Layers != null) LayerGroupStart();
             int objGroup = 3;
             for (int w = 31; w >= 0; w--)
             {
@@ -39,12 +40,14 @@ public sealed partial class Vip
                 int bgm = (h0 >> 12) & 3;
                 if (bgm == 3)
                 {
+                    SetLayer(3);
                     DrawObjects(eye, y0, objGroup);
                     objGroup = (objGroup - 1) & 3;
                     continue;
                 }
-                if ((h0 & (eye == 0 ? 0x8000 : 0x4000)) != 0) DrawWorld(eye, y0, attr, h0, bgm);
+                if ((h0 & (eye == 0 ? 0x8000 : 0x4000)) != 0) { SetLayer(bgm); DrawWorld(eye, y0, attr, h0, bgm); }
             }
+            if (Layers != null) LayerGroupEnd(y0);
             // pack: one halfword per column holds rows y0..y0+7
             int fb = (eye == 0 ? 0 : 0x10000) + (buf == 0 ? 0 : 0x8000) + group * 2;
             for (int x = 0; x < Width; x++)
@@ -106,7 +109,7 @@ public sealed partial class Vip
                     int i = x - destX + shift;
                     int sx = (amx << 6) + dx * i, sy = (amy << 6) + dy * i;
                     int p = BgPixel(sx >> 9, sy >> 9);
-                    if (p >= 0) _strip[row + x] = (byte)p;
+                    if (p >= 0) { _strip[row + x] = (byte)p; if (_owner != null) Own(row + x); }
                 }
             }
             else
@@ -121,7 +124,7 @@ public sealed partial class Vip
                 for (int x = xStart; x < xEnd; x++)
                 {
                     int p = BgPixel(srcX + x - destX, srcY);
-                    if (p >= 0) _strip[row + x] = (byte)p;
+                    if (p >= 0) { _strip[row + x] = (byte)p; if (_owner != null) Own(row + x); }
                 }
             }
         }
@@ -189,7 +192,7 @@ public sealed partial class Vip
                 int x = x0 + c;
                 if ((uint)x >= Width) continue;
                 int pix = (bits >> ((hflip ? 7 - c : c) * 2)) & 3;
-                if (pix != 0) _strip[row + x] = (byte)((pal >> (pix * 2)) & 3);
+                if (pix != 0) { _strip[row + x] = (byte)((pal >> (pix * 2)) & 3); if (_owner != null) Own(row + x); }
             }
         }
     }

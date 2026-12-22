@@ -30,8 +30,10 @@ public sealed partial class SmsVdp
             return;
         }
         DrawMode4Background(line);
+        if (Layers != null) Array.Copy(_bg, _bgBefore, 256);
         DrawMode4Sprites(line, lineStart, sprites);
         if ((Regs[0] & 0x20) != 0) for (int x = 0; x < 8; x++) _bg[x] = (byte)backdrop;
+        if (Layers != null) Mode4LayerLine(sprites);
         for (int x = 0; x < 256; x++) dst[x] = Colour(_bg[x]);
     }
 
@@ -158,6 +160,7 @@ public sealed partial class SmsVdp
         bool text = M1 && !M2 && !M3;
         int sprites = text ? 0 : EvaluateTmsSprites(line);
         if (!DisplayOn) { dst.Fill(backdrop); return; }
+        if (Layers != null) TmsLayerLine(text);
         int fg = Regs[7] >> 4;
         if (text)
         {
