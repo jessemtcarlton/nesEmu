@@ -132,6 +132,16 @@ static partial class FrontendTest
         Eq("content: a 32X header in a .bin", NesCore.Systems.RomFiles.Detect(marsImg, "game.bin"), NesCore.Systems.ConsoleSystem.Sega32X);
         Eq("content: a 32X header in an .md", NesCore.Systems.RomFiles.Detect(marsImg, "game.md"), NesCore.Systems.ConsoleSystem.Sega32X);
         Check("content: a .bin without a Mega Drive header is not a Mega Drive game", NesCore.Systems.RomFiles.Detect(new byte[0x10000], "game.bin") != NesCore.Systems.ConsoleSystem.MegaDrive);
+        // a music playlist opened as a game (Android: a document has no folder for its lines) is refused with the desktop message; a
+        // playlist of disk images is not music and is not refused here
+        string musicList = "";
+        try { NesCore.Systems.RomFiles.Detect(System.Text.Encoding.UTF8.GetBytes("a.nsf::NSF,1\nb.kss\n"), "list.m3u"); }
+        catch (InvalidDataException e) { musicList = e.Message; }
+        Check("a music playlist opened as a game is refused: the desktop app only", musicList.StartsWith("Playlists open in the desktop app only", StringComparison.Ordinal) && musicList.Contains("list.m3u", StringComparison.Ordinal), musicList);
+        bool diskList = false;
+        try { NesCore.Systems.RomFiles.Detect(System.Text.Encoding.UTF8.GetBytes("disk1.d64\ndisk2.d64\n"), "set.m3u"); }
+        catch (InvalidDataException) { diskList = true; }
+        Check("a playlist of disk images is not refused as a music playlist", !diskList);
         var swapped = new byte[mdImg.Length];
         for (int i = 0; i < swapped.Length; i += 2) { swapped[i] = mdImg[i + 1]; swapped[i + 1] = mdImg[i]; }
         Eq("content: a byte-swapped image in a .bin", NesCore.Systems.RomFiles.Detect(swapped, "game.bin"), NesCore.Systems.ConsoleSystem.MegaDrive);

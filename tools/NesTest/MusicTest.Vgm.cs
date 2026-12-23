@@ -31,13 +31,13 @@ static partial class MusicTest
         return [.. h, .. d, .. gd3];
     }
 
-    static void Wait(List<byte> d, int samples)
+    internal static void Wait(List<byte> d, int samples)
     {
         while (samples > 0) { int n = Math.Min(samples, 65535); d.Add(0x61); d.Add((byte)n); d.Add((byte)(n >> 8)); samples -= n; }
     }
 
     /// <summary>A PSG tone (SN76489 channel 0 at <paramref name="period"/>, full volume) for one second, then silence.</summary>
-    static byte[] PsgVgm(int period, bool loop = false) => TestVgm(d =>
+    internal static byte[] PsgVgm(int period, bool loop = false) => TestVgm(d =>
     {
         d.AddRange([0x50, (byte)(0x80 | (period & 0x0F)), 0x50, (byte)(period >> 4), 0x50, 0x90]);
         Wait(d, 44100);
@@ -163,6 +163,13 @@ static partial class MusicTest
         Play(am, 0, 1000);
         Check("VGM: every chip at its limit renders a second in bounded time", sw.Elapsed.TotalSeconds < 30, $"({sw.Elapsed.TotalSeconds:0.0} s)");
 
+        // eight DAC streams at the 32-bit maximum (4 GHz; held to 1 MHz by the engine): a second of audio well under a second
+        var dac = MusicEngines.Open(DacStreamVgm(), "dac.vgm");
+        var dacWatch = System.Diagnostics.Stopwatch.StartNew();
+        Play(dac, 0, 1000);
+        dacWatch.Stop();
+        Check("VGM: eight DAC streams at FFFFFFFFh render a second well under a second", dacWatch.ElapsedMilliseconds < 500, $"({dacWatch.ElapsedMilliseconds} ms)");
+
         HostileSamples.Add(("VGM", raw, ".vgm"));
         HostileSamples.Add(("VGM FM", fm, ".vgm"));
         HostileSamples.Add(("VGZ", Gzip(raw), ".vgz"));
@@ -182,6 +189,21 @@ static partial class MusicTest
             Wait(d, 4410);
         }, [(0x2C, 7670453)]), ".vgm"));
     }
+
+    /// <summary>Eight DAC streams at FFFFFFFFh (4 GHz, held to 1 MHz by the engine) over a 32-byte block, for a second: the work per
+    /// sample must not grow with the frequency (a log that set 4 GHz made ~97000 steps a sample per stream).</summary>
+    internal static byte[] DacStreamVgm() => TestVgm(d =>
+    {
+        d.AddRange([0x67, 0x66, 0x00, 0x20, 0x00, 0x00, 0x00]);
+        for (int i = 0; i < 32; i++) d.Add((byte)(i * 8));
+        for (byte id = 0; id < 8; id++)
+        {
+            d.AddRange([0x90, id, 0x02, 0x00, 0x2A]);                                    // stream id: YM2612 port 0, register 2Ah
+            d.AddRange([0x92, id, 0xFF, 0xFF, 0xFF, 0xFF]);                               // its frequency: FFFFFFFFh
+            d.AddRange([0x93, id, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00]); // from 0, forever
+        }
+        Wait(d, 44100);
+    }, [(0x2C, 7670453)]);
 
     /// <summary>Rising zero crossings of the left channel.</summary>
     static int Rising(ReadOnlySpan<float> s)

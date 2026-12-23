@@ -52,6 +52,10 @@ public sealed class VgmEngine : MusicEngine
     readonly Stream?[] _streams = new Stream?[256];
     double _dcL, _dcR, _hpL, _hpR;
 
+    /// <summary>The highest frequency a DAC stream (92h) is played at. Above it the value is held here: no log means more than a
+    /// few steps a sample, and a 32-bit value (4 GHz) only made the work per sample large.</summary>
+    const uint MaxStreamHz = 1_000_000;
+
     sealed class Stream
     {
         public int Chip, Port, Reg;
@@ -369,7 +373,7 @@ public sealed class VgmEngine : MusicEngine
         {
             case 0x90: (_streams[id] ??= new Stream()).Reset(B(2) & 0x7F, B(3), B(4)); break; // reused: a log may set up a stream many times
             case 0x91: if (s != null) { s.StepSize = Math.Max((int)B(3), 1); s.StepBase = B(4); } break;
-            case 0x92: if (s != null) s.Frequency = BitConverter.ToUInt32(_d, _pos + 2); break;
+            case 0x92: if (s != null) s.Frequency = Math.Min(BitConverter.ToUInt32(_d, _pos + 2), MaxStreamHz); break;
             case 0x93:
                 if (s != null)
                 {
@@ -499,25 +503,31 @@ public sealed class VgmEngine : MusicEngine
         Emit((float)ol, (float)or);
     }
 
+    /// <summary>The DAC streams' steps for one output sample. A stream steps Frequency / 44100 times a sample, but the chip only
+    /// sees the sample's last write (the streams run before the chips clock in <see cref="Sample"/>), so the steps are counted and
+    /// the last one written once: the work is per stream, not per step (a 4 GHz header made ~97000 steps a sample).</summary>
     void RunStreams()
     {
         foreach (var s in _streams)
         {
             if (s is not { Running: true } || s.Frequency == 0) continue;
             s.Acc += s.Frequency;
-            while (s.Acc >= VgmRate && s.Running)
+            long steps = (long)(s.Acc / VgmRate);
+            s.Acc -= (double)steps * VgmRate;
+            long writes = s.Left <= 0 ? 0 : s.Left == int.MaxValue ? steps : Math.Min(steps, s.Left);
+            if (writes > 0)
             {
-                s.Acc -= VgmRate;
-                if (s.Left <= 0) { s.Running = false; break; }
-                int at = s.Pos;
-                if (_opn2 != null && s.Chip == 0x02 && at >= 0 && at < _pcm.Count)
+                // the last step that reads inside the block (a step past its end writes nothing, as before)
+                if (_opn2 != null && s.Chip == 0x02 && s.Pos < _pcm.Count)
                 {
+                    long k = Math.Min(writes - 1, (_pcm.Count - 1 - s.Pos) / s.StepSize);
                     _opn2.WriteAddress(s.Port & 1, (byte)s.Reg);
-                    _opn2.WriteData(s.Port & 1, _pcm[at]);
+                    _opn2.WriteData(s.Port & 1, _pcm[s.Pos + (int)(k * s.StepSize)]);
                 }
-                s.Pos += s.StepSize;
-                if (s.Left != int.MaxValue) s.Left--;
+                s.Pos = (int)Math.Min((long)s.Pos + writes * s.StepSize, int.MaxValue);
+                if (s.Left != int.MaxValue) s.Left -= (int)writes;
             }
+            if (s.Left <= 0) s.Running = false;
         }
     }
 }

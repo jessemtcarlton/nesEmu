@@ -34,7 +34,9 @@ public sealed class GsfEngine : MusicEngine
     long _libBytes;
     readonly HashSet<string> _libSeen = new(StringComparer.OrdinalIgnoreCase);
 
-    public GsfEngine(byte[] d, string path)
+    /// <param name="path">The file the bytes came from: its folder is where the libraries are read from. Null: no folder (Android's
+    /// documents), and a file that names a library is refused (a GSF set needs the desktop app).</param>
+    public GsfEngine(byte[] d, string? path)
     {
         ArgumentNullException.ThrowIfNull(d);
         var rom = new MemoryStream();
@@ -60,21 +62,21 @@ public sealed class GsfEngine : MusicEngine
     }
 
     /// <summary>Reads one PSF file (and, depth first, its libraries) into <paramref name="rom"/>.</summary>
-    void Load(byte[] d, string path, int depth, MemoryStream rom, ref uint entry, ref bool entrySet, Dictionary<string, string>? tags)
+    void Load(byte[] d, string? path, int depth, MemoryStream rom, ref uint entry, ref bool entrySet, Dictionary<string, string>? tags)
     {
-        if (d.Length < 16 || !d.AsSpan(0, 3).SequenceEqual("PSF"u8)) throw new InvalidDataException($"{Path.GetFileName(path)} is not a PSF file.");
-        if (d[3] != 0x22) throw new InvalidDataException($"{Path.GetFileName(path)} is a PSF file of another console (version {d[3]:X2}h), not a GSF.");
+        if (d.Length < 16 || !d.AsSpan(0, 3).SequenceEqual("PSF"u8)) throw new InvalidDataException($"{NameOf(path)} is not a PSF file.");
+        if (d[3] != 0x22) throw new InvalidDataException($"{NameOf(path)} is a PSF file of another console (version {d[3]:X2}h), not a GSF.");
         long reserved = BitConverter.ToUInt32(d, 4), size = BitConverter.ToUInt32(d, 8);
         uint crc = BitConverter.ToUInt32(d, 12);
         long progAt = 16 + reserved;
-        if (progAt + size > d.Length) throw new InvalidDataException($"{Path.GetFileName(path)} is cut short.");
+        if (progAt + size > d.Length) throw new InvalidDataException($"{NameOf(path)} is cut short.");
         var fileTags = ReadTags(d, (int)(progAt + size), tags);
-        string dir = Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
+        string? dir = path == null ? null : Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
         if (fileTags.TryGetValue("_lib", out var lib)) LoadLib(dir, lib, depth, rom, ref entry, ref entrySet);
         if (size > 0)
         {
             var prog = d.AsSpan((int)progAt, (int)size);
-            if (Crc32(prog) != crc) throw new InvalidDataException($"{Path.GetFileName(path)}'s program fails its CRC check.");
+            if (Crc32(prog) != crc) throw new InvalidDataException($"{NameOf(path)}'s program fails its CRC check.");
             var data = Inflate(prog.ToArray());
             if (depth > 0) Charge(data.Length);
             if (data.Length >= 12)
@@ -96,8 +98,9 @@ public sealed class GsfEngine : MusicEngine
     /// <summary>Loads one library. Its name is resolved and typed like a playlist's file; a name already loaded in this open is
     /// refused (a library is loaded once), and the loads and the bytes read or inflated stay within <see cref="MusicLimits"/>:
     /// the fan-out of _lib names at every level is bounded, not only its depth.</summary>
-    void LoadLib(string dir, string name, int depth, MemoryStream rom, ref uint entry, ref bool entrySet)
+    void LoadLib(string? dir, string name, int depth, MemoryStream rom, ref uint entry, ref bool entrySet)
     {
+        if (dir == null) throw new InvalidDataException($"The GSF names the library {name}: a GSF set needs the desktop app (its libraries are read from a folder).");
         if (depth + 1 > MusicLimits.MaxLibDepth) throw new InvalidDataException("The GSF's libraries are nested too deep.");
         string full = MusicPlaylist.ResolveFile(dir, name.Trim(), LibExtensions);
         if (!_libSeen.Add(full)) throw new InvalidDataException($"The GSF names {name} more than once; a library is loaded once.");
@@ -106,6 +109,8 @@ public sealed class GsfEngine : MusicEngine
         Charge(new FileInfo(full).Length);
         Load(MusicPlaylist.ReadMusicFile(full), full, depth + 1, rom, ref entry, ref entrySet, null);
     }
+
+    static string NameOf(string? path) => path == null ? "The GSF" : Path.GetFileName(path);
 
     /// <summary>Counts bytes read or inflated for the libraries; refused past <see cref="MusicLimits.MaxLibBytes"/>.</summary>
     void Charge(long bytes)

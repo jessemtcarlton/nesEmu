@@ -400,11 +400,20 @@ public static class RomFiles
         return null;
     }
 
-    /// <summary>The system of an image already in memory (a zip is looked into); <paramref name="fileName"/> gives the extension.</summary>
+    /// <summary>The message for a music playlist opened where its files cannot be read (Android: a document has no folder next to it).
+    /// Remove with the Android playlists job (EmulatorHost.cs LoadRom goes through <see cref="Detect(byte[], string)"/>).</summary>
+    public static string PlaylistsDesktopOnly(string playlistName) =>
+        $"Playlists open in the desktop app only: {playlistName} names music files next to it, which this app cannot reach.";
+
+    /// <summary>The system of an image already in memory (a zip is looked into); <paramref name="fileName"/> gives the extension.
+    /// A music playlist (.m3u of music files) throws <see cref="InvalidDataException"/>: its lines name files in its folder.</summary>
     public static ConsoleSystem Detect(byte[] data, string fileName)
     {
         ArgumentNullException.ThrowIfNull(data);
         if (Music.MusicFormats.IsPlayerName(fileName)) return ConsoleSystem.Music;
+        if (data.Length <= Music.MusicLimits.MaxPlaylistBytes && Path.GetExtension(fileName).Equals(".m3u", StringComparison.OrdinalIgnoreCase)
+            && Music.MusicPlaylist.IsMusicText(Music.MusicPlaylist.Decode(data)))
+            throw new InvalidDataException(PlaylistsDesktopOnly(Path.GetFileName(fileName)));
         if (IsZip(data))
         {
             try { return DetectZip(new MemoryStream(data, false)); }

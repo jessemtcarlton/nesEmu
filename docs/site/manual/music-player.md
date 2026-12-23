@@ -55,7 +55,8 @@ other formats.
 - The screen shows the playing track's tags, the track list (tap to play), the position with a seek bar, previous /
   play-pause / next, **Shuffle** and **Repeat**.
 - Android opens one music file at a time (all its tracks). Playlists open in the desktop app only: a playlist names files next
-  to it, and a document picked on Android does not give the app its folder.
+  to it, and a document picked on Android does not give the app its folder. A GSF that names `_lib` libraries needs the desktop
+  app for the same reason (the libraries are read from its folder).
 - Background playback with the media notification is for NSF files only for now; other formats pause when the app leaves the
   screen.
 

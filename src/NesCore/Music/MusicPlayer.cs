@@ -137,15 +137,23 @@ public sealed class MusicPlayer
         lock (_prefetchLock)
         {
             if (_prefetched is { } p && string.Equals(p.Path, path, StringComparison.OrdinalIgnoreCase)) { e = p.Engine; _prefetched = null; }
+            else if (_prefetchFailed is { } f && string.Equals(f.Path, path, StringComparison.OrdinalIgnoreCase))
+            {
+                _prefetchFailed = null; // refused once with its message; the entry keeps it
+                throw new InvalidDataException(f.Message);
+            }
         }
-        e ??= _open(path); // not prefetched (or the prefetch failed): opened here, the one read the gapless switch makes
+        // not handed over: opened here, under the caller's lock. The hosts open a file first (PathToOpen, OpenAhead) for every
+        // start they make, so this is reached only when the list changed between that and the start.
+        e ??= _open(path);
         _engine = e; _enginePath = path;
         return e;
     }
 
-    // the next file, opened off the emulation thread (Prefetch) and taken here: a gapless switch then does no file I/O under the lock
+    // the next file, opened off the emulation thread (OpenAhead) and taken here: a start then does no file I/O under the lock
     readonly object _prefetchLock = new();
     (string Path, IMusicEngine Engine)? _prefetched;
+    (string Path, string Message)? _prefetchFailed; // the last open that failed: its start refuses the entry with the message
 
     /// <summary>The file the next track plays (null: none comes next). A host opens it on another thread and hands it over with
     /// <see cref="Prefetch"/>, so the switch into the track does no file reads under the emulation lock.</summary>
@@ -155,29 +163,52 @@ public sealed class MusicPlayer
         {
             if (Entries.Count == 0 || Index < 0) return null;
             int next = NextIndex(Index, wrap: Repeat == NsfRepeat.All);
-            return next >= 0 && Entries[next].Error == null ? Entries[next].Path : null;
+            if (next < 0 || Entries[next].Error != null) return null;
+            // the file that is open already (a whole-file list, or one file repeated) is not opened again
+            return string.Equals(Entries[next].Path, _enginePath, StringComparison.OrdinalIgnoreCase) ? null : Entries[next].Path;
         }
     }
 
     string? _queuedPath;
 
     /// <summary>Starts opening the next file on a worker thread, once per file. The switch into it then finds the engine handed
-    /// over (<see cref="Prefetch"/>) and reads nothing under the emulation lock. Called under the lock after a <see cref="Render"/>;
-    /// a file that fails to open here is opened again when its track starts, and refused then with its message.</summary>
+    /// over (<see cref="Prefetch"/>) and reads nothing under the emulation lock. Called under the lock after a <see cref="Render"/>.</summary>
     public void PrefetchNext()
     {
         string? next = NextFilePath;
         if (next == null || string.Equals(next, _queuedPath, StringComparison.OrdinalIgnoreCase)) return;
         _queuedPath = next;
-        var open = _open;
-        Task.Run(() =>
+        Task.Run(() => OpenAhead(next));
+    }
+
+    /// <summary>The file that <see cref="Start"/> of entry <paramref name="index"/> would open: null when its engine is here or
+    /// handed over, when the entry is refused, or when its file already failed to open (the start refuses it with that message,
+    /// without reading it again). Reads no file: a host calls it under its lock, then calls <see cref="OpenAhead"/> outside it.</summary>
+    public string? PathToOpen(int index)
+    {
+        if (index < 0 || index >= Entries.Count) return null;
+        var e = Entries[index];
+        if (e.Error != null) return null;
+        if (_engine != null && string.Equals(_enginePath, e.Path, StringComparison.OrdinalIgnoreCase)) return null;
+        lock (_prefetchLock)
         {
-            try { Prefetch(next, open(next)); }
-            catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or NotSupportedException)
-            {
-                // best effort: the track's start opens it again and reports the error on its entry
-            }
-        });
+            if (_prefetched is { } p && string.Equals(p.Path, e.Path, StringComparison.OrdinalIgnoreCase)) return null;
+            if (_prefetchFailed is { } f && string.Equals(f.Path, e.Path, StringComparison.OrdinalIgnoreCase)) return null;
+        }
+        return e.Path;
+    }
+
+    /// <summary>Opens a file ahead of its start, on the calling thread (a worker: no lock held) and hands the engine over
+    /// (<see cref="Prefetch"/>). A failure is kept for the start, which refuses the entry with its message. Thread-safe.</summary>
+    public void OpenAhead(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        try { Prefetch(path, _open(path)); }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // the same rule as a start's: an engine's failure is the entry's error, not the host's
+            lock (_prefetchLock) _prefetchFailed = (path, ex.Message);
+        }
     }
 
     /// <summary>Hands over an engine opened for <paramref name="path"/> ahead of time. Thread-safe (the only member that is): called
@@ -189,7 +220,34 @@ public sealed class MusicPlayer
         lock (_prefetchLock) _prefetched = (path, engine);
     }
 
-    /// <summary>The title shown for an entry: the list's, else the file's (when it is the open file), else "file #n".</summary>
+    /// <summary>Runs a transport step (<see cref="Start"/>, <see cref="Next"/>, <see cref="Previous"/>) with its file opened first, on a
+    /// worker and outside the lock. <paramref name="withLock"/> runs an action on the player under the host's emulation lock;
+    /// <paramref name="target"/> gives the entry the step starts and <paramref name="step"/> does the step, both under that lock. The
+    /// file is opened between the two lock sections, so the step reads nothing from disk under the lock (the rare step that still
+    /// needs a file, because the list changed meanwhile, opens it under the lock, as a gapless switch does). Call it from the host's
+    /// UI or input thread; the task completes when the step has run.</summary>
+    public static async Task RunStepAsync(Action<Action<MusicPlayer>> withLock, Func<MusicPlayer, int> target, Action<MusicPlayer> step)
+    {
+        ArgumentNullException.ThrowIfNull(withLock);
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(step);
+        MusicPlayer? player = null;
+        for (int attempt = 0; ; attempt++)
+        {
+            string? path = null;
+            withLock(p =>
+            {
+                player = p;
+                path = attempt < 4 ? p.PathToOpen(target(p)) : null; // bounded: after a few rounds the step runs as it is
+                if (path == null) step(p);
+            });
+            if (path == null || player == null) return;
+            string file = path;
+            var opener = player;
+            await Task.Run(() => opener.OpenAhead(file)).ConfigureAwait(false);
+        }
+    }
+
     /// <summary>
     /// The views' snapshot (see <see cref="MusicSnapshot"/>). The caller holds the host's lock: this reads the list, the track and
     /// the engine together, so the row, the title and the tags of one snapshot belong to the same track.
@@ -206,6 +264,7 @@ public sealed class MusicPlayer
             Stopped, Shuffle, Repeat);
     }
 
+    /// <summary>The title shown for an entry: the list's, else the file's (when it is the open file), else "file #n".</summary>
     public string TitleOf(MusicEntry e)
     {
         ArgumentNullException.ThrowIfNull(e);
@@ -348,11 +407,17 @@ public sealed class MusicPlayer
     /// <summary>The shuffled play order (tests).</summary>
     public IReadOnlyList<int> ShuffleOrder => _shuffle;
 
+    /// <summary>The entry <see cref="Next"/> starts (wraps around).</summary>
+    public int NextTarget => NextIndex(Math.Max(Index, 0), wrap: true);
+
+    /// <summary>The entry <see cref="Previous"/> starts: the playing one again after 3 s (like most players).</summary>
+    public int PreviousTarget => Index >= 0 && (ElapsedMs > 3000 || Entries.Count == 1) ? Index : PreviousIndex(Math.Max(Index, 0));
+
     /// <summary>Next entry (wraps around).</summary>
-    public bool Next() => Start(NextIndex(Math.Max(Index, 0), wrap: true));
+    public bool Next() => Start(NextTarget);
 
     /// <summary>Previous entry; restarts the current one after 3 s (like most players).</summary>
-    public bool Previous() => Index >= 0 && (ElapsedMs > 3000 || Entries.Count == 1) ? Start(Index) : Start(PreviousIndex(Math.Max(Index, 0)));
+    public bool Previous() => Start(PreviousTarget);
 
     /// <summary>Fills <paramref name="stereo"/> with the next samples: the track with its fade, then (playing on) the next track.</summary>
     public void Render(Span<float> stereo)
@@ -440,9 +505,9 @@ public sealed class MusicPlayer
         TrackFinished = Stopped = false;
     }
 
-    /// <summary>Most audio a seek renders silently in one <see cref="Render"/> call (about a second): a seek of ten minutes takes
-    /// a few hundred calls, and no call holds the emulation lock for more than this.</summary>
-    public const int SeekSliceMs = 1000;
+    /// <summary>Most audio a seek renders silently in one <see cref="Render"/> call (50 ms): a seek is caught up a slice a frame, so
+    /// no call holds the emulation lock for long (a second of audio took 214 ms of it in the slow engines).</summary>
+    public const int SeekSliceMs = 50;
 
     /// <summary>A seek is under way: the output is silent until the engine has caught up to the target.</summary>
     public bool SeekPending => _seekTo >= 0;

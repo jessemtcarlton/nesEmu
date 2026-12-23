@@ -14,8 +14,9 @@ public static class MusicEngines
     }
 
     /// <summary>Parses a music file's bytes; <paramref name="path"/> names it (its extension, and the folder a GSF's libraries
-    /// are read from; null: no libraries).</summary>
-    public static IMusicEngine Open(byte[] data, string path)
+    /// are read from). <paramref name="libraries"/> false: the file has no folder (Android's documents), so a GSF that names a
+    /// library is refused with a message that says a GSF set needs the desktop app.</summary>
+    public static IMusicEngine Open(byte[] data, string path, bool libraries = true)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(path);
@@ -33,7 +34,7 @@ public static class MusicEngines
                 "HES" => new HesEngine(data),
                 "KSS" => new KssEngine(data),
                 "SAP" => new SapEngine(data),
-                "GSF" => new GsfEngine(data, path),
+                "GSF" => new GsfEngine(data, libraries ? path : null),
                 _ => throw new InvalidDataException($"{Path.GetFileName(path)} is not a music file the player knows."),
             };
         }

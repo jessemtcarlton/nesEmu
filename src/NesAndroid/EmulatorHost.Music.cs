@@ -29,14 +29,17 @@ public sealed partial class EmulatorHost
     public void MusicTogglePlay()
     {
         if (!MusicActive) return;
-        if (Music.Player.Stopped) { WithMusic(p => p.Start(0)); UserPaused = false; }
+        if (MusicStopped) { _ = MusicPlayer.RunStepAsync(WithMusic, _ => 0, p => p.Start(0)); UserPaused = false; }
         else SetPausedSynced(!UserPaused);
         NsfStateChanged?.Invoke();
     }
 
+    /// <summary>The list ran out (read under the emulation lock: the emulation thread ends a track).</summary>
+    bool MusicStopped { get { lock (EmuLock) return Music.Player.Stopped; } }
+
     /// <summary>Plays entry <paramref name="index"/> of the music player's list.</summary>
-    public void MusicPlay(int index) { WithMusic(p => p.Start(index)); UserPaused = false; NsfStateChanged?.Invoke(); }
+    public void MusicPlay(int index) { _ = MusicPlayer.RunStepAsync(WithMusic, _ => index, p => p.Start(index)); UserPaused = false; NsfStateChanged?.Invoke(); }
 
     /// <summary>Music is playing (the background playback service keeps it going).</summary>
-    public bool MusicPlaying => MusicActive && !UserPaused && !Music.Player.Stopped;
+    public bool MusicPlaying => MusicActive && !UserPaused && !MusicStopped;
 }

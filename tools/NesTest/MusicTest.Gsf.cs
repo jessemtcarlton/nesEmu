@@ -6,7 +6,7 @@ static partial class MusicTest
 {
     /// <summary>A 260-byte GBA ROM in ARM code: it turns the sound on (SOUNDCNT_X, _L, _H), sets square channel 1 to volume 15 and
     /// starts it with the SOUND1CNT_X word stored at 100h (the song: a minigsf patches it), then loops.</summary>
-    static byte[] TestGbaRom(int freq)
+    internal static byte[] TestGbaRom(int freq)
     {
         uint[] code =
         [

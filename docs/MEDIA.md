@@ -54,7 +54,8 @@ The music player's rips and playlists (`src/NesCore/Music`, `src/MusicCore`; man
 media, but they follow the same hostile-input rules. `MusicLimits` caps them: a file 32 MiB, an inflated VGZ or GSF program
 32 MiB, a playlist 1 MiB and 10000 entries, a line 4096 characters, a tag 512 characters, 256 tracks a file, 2 hours a track,
 4 levels of PSF `_lib`, and per GSF open 16 libraries loaded (each name once) and 64 MiB read and inflated for them
-(`MusicLimits.MaxLibLoads`, `MaxLibBytes`). A VGM's chip clock above its chip's range is refused (`VgmEngine.MaxClocks`). Every
+(`MusicLimits.MaxLibLoads`, `MaxLibBytes`). A VGM's chip clock above its chip's range is refused (`VgmEngine.MaxClocks`), and a DAC stream's frequency (90h-95h) is held to
+1 MHz (`VgmEngine.MaxStreamHz`), so a stream costs the same work a sample whatever the log says. Every
 parser checks lengths against the bytes it has before it copies or allocates, every loop over file data has a bound, and a
 damaged file is refused with `InvalidDataException` (`MusicEngines.Open` turns a parser's slip into that too). A player whose
 engine throws in `Start` or `Render` ends that entry with its message and plays on.

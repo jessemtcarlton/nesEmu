@@ -57,7 +57,7 @@ sealed class MusicPlayerView : UserControl
         _list.Columns.Add("File", 200);
         _list.Columns.Add("Length", 70, HorizontalAlignment.Right);
         _list.Columns.Add("Fade", 56, HorizontalAlignment.Right);
-        _list.ItemActivate += (_, _) => { if (_list.SelectedIndices.Count > 0) { int i = _list.SelectedIndices[0]; _host.WithMusic(p => p.Start(i)); _host.Paused = false; } };
+        _list.ItemActivate += (_, _) => { if (_list.SelectedIndices.Count > 0) { int i = _list.SelectedIndices[0]; _ = MusicPlayer.RunStepAsync(_host.WithMusic, _ => i, p => p.Start(i)); _host.Paused = false; } };
 
         var edit = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, WrapContents = true, Padding = new Padding(6, 2, 6, 2) };
         edit.Controls.AddRange(new Control[] { _add, _remove, _up, _down, _edit, _open, _save, _export });
@@ -75,13 +75,13 @@ sealed class MusicPlayerView : UserControl
         _repeat.SelectedIndex = 0;
         _repeat.SelectedIndexChanged += (_, _) => { if (!_syncing) _host.WithMusic(p => p.Repeat = (NsfRepeat)_repeat.SelectedIndex); };
         _shuffle.CheckedChanged += (_, _) => { if (!_syncing) _host.WithMusic(p => p.Shuffle = _shuffle.Checked); };
-        _prev.Click += (_, _) => { _host.WithMusic(p => p.Previous()); _host.Paused = false; };
-        _next.Click += (_, _) => { _host.WithMusic(p => p.Next()); _host.Paused = false; };
+        _prev.Click += (_, _) => { _ = MusicPlayer.RunStepAsync(_host.WithMusic, p => p.PreviousTarget, p => p.Previous()); _host.Paused = false; };
+        _next.Click += (_, _) => { _ = MusicPlayer.RunStepAsync(_host.WithMusic, p => p.NextTarget, p => p.Next()); _host.Paused = false; };
         _play.Click += (_, _) =>
         {
             bool stopped;
             lock (_host.EmuLock) stopped = _host.Music.Player.Stopped;
-            if (stopped) { _host.WithMusic(p => p.Start(0)); _host.Paused = false; }
+            if (stopped) { _ = MusicPlayer.RunStepAsync(_host.WithMusic, _ => 0, p => p.Start(0)); _host.Paused = false; }
             else _togglePause();
         };
         transport.Controls.AddRange(new Control[] { _prev, _play, _next, _time, _shuffle, _repeat });
@@ -295,17 +295,23 @@ sealed class MusicPlayerView : UserControl
         _export.Text = "Cancel export";
         Task.Run(() =>
         {
-            // streamed to the file as it is rendered (the track is not held in memory); a cancelled export leaves no file
-            long frames;
-            using (var fs = File.Create(path))
+            // streamed to the file as it is rendered (the track is not held in memory); a cancelled or failed export leaves no file
+            long frames = 0;
+            bool done = false;
+            try
             {
-                frames = MusicPlayer.ExportWav(fs, MusicCore.MusicEngines.Open, e, 44100, progress: f =>
+                using (var fs = File.Create(path))
                 {
-                    BeginInvokeSafe(() => _status($"Exporting... {(int)(f * 100)}%"));
-                    return !cts.IsCancellationRequested;
-                });
+                    frames = MusicPlayer.ExportWav(fs, MusicCore.MusicEngines.Open, e, 44100, progress: f =>
+                    {
+                        BeginInvokeSafe(() => _status($"Exporting... {(int)(f * 100)}%"));
+                        return !cts.IsCancellationRequested;
+                    });
+                }
+                done = !cts.IsCancellationRequested;
             }
-            if (cts.IsCancellationRequested) { File.Delete(path); return "Export cancelled"; }
+            finally { if (!done) File.Delete(path); }
+            if (!done) return "Export cancelled";
             return $"Exported {MusicPlaylist.FormatTime((int)(frames * 1000 / 44100))} to {Path.GetFileName(path)}";
         }).ContinueWith(t => BeginInvokeSafe(() =>
         {

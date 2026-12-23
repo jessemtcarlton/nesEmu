@@ -51,13 +51,14 @@ public sealed class MusicConsole : ICartridgeCore
     }
 
     /// <summary>Opens a music file already in memory (Android's documents): all its tracks. Playlists need files on disk (their
-    /// lines name files next to them) and are refused here.</summary>
+    /// lines name files next to them) and are refused here. A GSF set (a file that names libraries) needs the desktop app: the
+    /// document has no folder to read the libraries from, so the libraries are refused, not read from the process's folder.</summary>
     public void LoadData(byte[] data, string name)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(name);
         if (data.Length > MusicLimits.MaxFileBytes) throw new InvalidDataException($"{name} is too large.");
-        var p = new MusicPlayer(_ => MusicEngines.Open(data, name)) { SampleRate = SampleRate, Repeat = Player.Repeat };
+        var p = new MusicPlayer(_ => MusicEngines.Open(data, name, libraries: false)) { SampleRate = SampleRate, Repeat = Player.Repeat };
         p.Entries.Add(new MusicEntry { Path = name, Name = name, Format = MusicFormats.CodeOfName(name) });
         if (!p.Start(0)) throw new InvalidDataException(p.Entries[0].Error ?? $"{name} cannot be played.");
         Player = p;

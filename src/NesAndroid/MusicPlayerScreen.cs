@@ -75,9 +75,9 @@ public sealed class MusicPlayerScreen : LinearLayout
             row.AddView(b, new LayoutParams(0, ViewGroup.LayoutParams.WrapContent, weight));
             return b;
         }
-        _prev = Btn(transport, "⏮", () => { _host.WithMusic(p => p.Previous()); _host.UserPaused = false; }, 1);
+        _prev = Btn(transport, "⏮", () => { _ = MusicPlayer.RunStepAsync(_host.WithMusic, p => p.PreviousTarget, p => p.Previous()); _host.UserPaused = false; }, 1);
         _play = Btn(transport, "⏸", () => _host.MusicTogglePlay(), 1.4f);
-        _next = Btn(transport, "⏭", () => { _host.WithMusic(p => p.Next()); _host.UserPaused = false; }, 1);
+        _next = Btn(transport, "⏭", () => { _ = MusicPlayer.RunStepAsync(_host.WithMusic, p => p.NextTarget, p => p.Next()); _host.UserPaused = false; }, 1);
         _play.TextSize = 22; _prev.TextSize = 20; _next.TextSize = 20;
         AddView(transport, new LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent) { TopMargin = P(4) });
 
