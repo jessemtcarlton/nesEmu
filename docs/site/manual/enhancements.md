@@ -44,13 +44,27 @@ real chip's, so no game behaves differently; only the picture has more in it. A 
 line (the flicker you see in many shooters) still cycles them, so some flicker stays in such games; the option removes the
 sprites that vanish because a line is full.
 
-Sonic's lost rings on the Mega Drive are both kinds. When Sonic is hit, up to 36 sprites share a line for the first few
-frames, past the console's 20, so whole rows of rings drop out: in scripted runs (`NesTest enhancetest lines`) 15 lines of
-Sonic the Hedgehog's picture were over the limit at the burst, and 17 lines of Sonic the Hedgehog 2's. With the option those
-rings are drawn. Within about 10 frames the rings have spread out, no line is full any more, and the picture is the same
-with and without the option although 50 or more ring sprites are still on screen; the blinking of the scattered rings after
-that is drawn by the game itself, not caused by the limit, and stays. Over the runs only 20 of 1500 (Sonic 1) and 19 of 2600
-(Sonic 2) frames looked different at all.
+Sonic's lost rings on the Mega Drive are both kinds. When Sonic is hit, a burst of rings shares a line: the console's
+limit (20 sprites a line, or the dot limit) drops whole rows of them, and with the option those rings are drawn. The
+rings spread out within a few frames, after which the picture is the same with and without the option. The blinking of the
+scattered rings after that is drawn by the game itself and stays.
+
+To see it for yourself, run the scripted Mega Drive game (Sonic the Hedgehog, or Sonic 2 from the same folder of the ROM set)
+with the lines report (from the NesTest folder, a ROM file or a zip of one):
+
+    NesTest enhancetest lines "<Sonic.zip>" --out <folder for the report>
+
+It plays the game with the title's Start and then holding right (defaults: 3600 frames, right from frame 900, Start at 700),
+once on the real console and once with the option, and writes `lines.csv` (one row a frame: the sprites in the list, the most
+on one line, the lines over the limit, the pixels that differ) and the picture pairs of the frames that differ most. Add
+`--poke F:ADDR=VALUE` to set a RAM byte (for example a ring count) at a frame, `--hold-right-from`, `--start-at` or
+`--jump-every` to change the script, `--dump F` to list the sprites of one frame. With the defaults, on the Sonic 1 ROM of
+the December 2026 check: 223 of the 3600 frames had lines over the limit (most sprites on one line: 13; the most sprites
+in the list: 53, at frame 613), and no frame's picture differed with the option. Sonic 2 with the same arguments had no line
+over the limit (the most sprites in the list: 51, at frame 701). The earlier figures in this manual (15 lines of Sonic 1's
+picture and 17 of Sonic 2's over the limit at the burst, and 20 of 1500 and 19 of 2600 frames that looked different) were not
+reproduced with these arguments, and the arguments of that run were not recorded (unverified); until they are, treat them as
+unverified.
 
 Some games use the limit on purpose to hide part of a sprite. On the Mega Drive the usual way is to put sprites off the
 picture on the lines to hide, using up the line (Sonic the Hedgehog's title screen hides Sonic's lower half behind the
@@ -70,9 +84,16 @@ finished its frame's work), so games that do not slow down are not changed much.
   console from a 60 Hz one, for example) and would hang or choose wrongly with extra time.
 - Not available in RetroAchievements hardcore mode (it changes how a game plays).
 - A game that times something by counting how long it runs between two frames may run too fast or behave differently with
-  it; turn it off for such a game. Games found to break with +100% (`NesTest enhancetest sweep` with the compat script,
-  December 2026: a first sweep of 965 games of the systems here, 25 s each, then the 49 that ended differently or looked wrong again for
-  30 s with the 3-second start-up rule): they hang, go black or stop reading the controller.
+  it; turn it off for such a game. Games found to break with +100% were found by a sweep of the ROM sets, one game after
+  another, with the option off and on, for 25 s each in December 2026 (965 games), then the 49 that ended differently or
+  looked wrong again for 30 s with the 3-second start-up rule. A single game can be checked the same way:
+
+      NesTest enhancetest sweep "<game zip>" --frames 1800 --oc 100 --jobs 2 --csv <file>
+
+  (`--frames 1800` is 30 s of the game; `--csv` writes one row a game; `--shots <folder>` writes the picture pairs.) On the
+  December 2026 check, Adventures of Mighty Max came out blank, as the table says; Cannon Fodder and BreakThru! came out
+  frozen, which the table words differently (the screens were not compared by eye, unverified). The sweep's full list was
+  not re-run. They hang, go black or stop reading the controller.
 
   | System | Game | What happens with the overclock |
   |---|---|---|
