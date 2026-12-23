@@ -399,7 +399,7 @@ static class CbmTest
         var without = Empty(kind, false, FakeOriginals(false));
         Frames(without, 20);
         string a = Refusal(without, with.SaveState()), b = Refusal(with, without.SaveState());
-        Check(a.Contains("1541", StringComparison.Ordinal) && b.Contains("1541", StringComparison.Ordinal),
+        Check(a.Contains("the 1541 drive is", StringComparison.Ordinal) && b.Contains("the 1541 drive is", StringComparison.Ordinal),
             $"{n}: a state with the 1541 drive set the other way is refused, and the message names the 1541 ({a}; {b})");
     }
 
@@ -461,8 +461,9 @@ static class CbmTest
         else m.FirmwareChoice = CbmFirmwareChoice.BuiltIn;
         m.Load("test.d64", img.Data, [], new MediaSet([img]));
         int f = 0;
-        while (f < 3000 && !Screen(m).Contains("LOADING", StringComparison.Ordinal)) { Frames(m, 1); f++; }
-        Check(Screen(m).Contains("LOADING", StringComparison.Ordinal), $"{n}: a LOAD from a .d64 is in progress ({f} frames; {FirstLines(Screen(m))})");
+        bool MidLoad() => Screen(m).Contains("LOADING", StringComparison.Ordinal);
+        while (f < 3000 && !MidLoad()) { Frames(m, 1); f++; }
+        Check(MidLoad(), $"{n}: a LOAD from a .d64 is in progress ({f} frames; {FirstLines(Screen(m))})");
         byte[] mid = m.SaveState();
         bool done = RunUntil(m, "PRG OK");
         Check(done, $"{n}: the LOAD runs to the program when it is not rewound ({FirstLines(Screen(m))})");
