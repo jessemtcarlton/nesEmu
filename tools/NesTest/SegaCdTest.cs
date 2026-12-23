@@ -444,6 +444,8 @@ static class SegaCdTest
     static (bool returned, bool carry, uint d0) CallBuram(Md md, uint fn)
     {
         var cd = md.Mcd!;
+        // the sub CPU runs nothing until its program has booted: let the test program finish first (it leaves the RAM as it is)
+        for (int f = 0; f < 900 && cd.Read16(0xFF8020) != 0x600D; f++) md.RunFrame();
         const uint park = 0x7FE00, stack = 0x7FF00;
         cd.ProgramRam[park] = 0x60; cd.ProgramRam[park + 1] = 0xFE;                             // bra *
         cd.ProgramRam[stack] = 0x00; cd.ProgramRam[stack + 1] = 0x07;                           // the return address,
