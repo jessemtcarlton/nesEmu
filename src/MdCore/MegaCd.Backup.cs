@@ -78,14 +78,27 @@ public sealed partial class MegaCd
     /// <summary>The internal backup RAM holds nothing (all zero): a new save.</summary>
     bool BramBlank() => !_bram.AsSpan().ContainsAnyExcept((byte)0);
 
-    /// <summary>With an original BIOS, a blank backup RAM gets Sega's empty layout when the sub CPU first reads it, as a console's
-    /// RAM is formatted once (games otherwise stop on "backup RAM not formatted" and some cannot reach the BIOS's control
-    /// panel). RAM holding anything is left as it is. Done at the first read, not at power-on, so a save loaded after power-on
-    /// is seen first.</summary>
+    /// <summary>The RAM holds nothing but Sega's empty layout (the last 64 bytes as <see cref="SegaBramEmpty"/>, zeros before
+    /// them): what a format writes and nothing else.</summary>
+    bool BramSegaEmpty()
+    {
+        int tail = _bram.Length - SegaBramEmpty.Length;
+        return _bram.AsSpan(0, tail).IndexOfAnyExcept((byte)0) < 0 && _bram.AsSpan(tail).SequenceEqual(SegaBramEmpty);
+    }
+
+    /// <summary>The RAM is in BeamRacer's layout with no file in it (a format, or the files deleted).</summary>
+    bool BramFormattedEmpty() => BramFormatted() && BramFiles() == 0;
+
+    /// <summary>With an original BIOS, a RAM with no file in it (all zero, or BeamRacer's layout with no file) gets Sega's empty
+    /// layout when the sub CPU first reads it, as a console's RAM is formatted once (games otherwise stop on "backup RAM not
+    /// formatted" and some cannot reach the BIOS's control panel). A RAM holding a file is left as it is. Done at the first
+    /// read, not at power-on, so a save loaded after power-on is seen first.</summary>
     void PrepareBram()
     {
         _bramPrepared = true;
-        if (!_bios.Hle && BramBlank()) SegaBramEmpty.CopyTo(_bram, _bram.Length - SegaBramEmpty.Length);
+        if (_bios.Hle || !(BramBlank() || BramFormattedEmpty())) return;
+        Array.Clear(_bram);
+        SegaBramEmpty.CopyTo(_bram, _bram.Length - SegaBramEmpty.Length);
     }
 
     int EntryAt(int i) => BramDirFirst * BramBlock + i * 16;
@@ -161,6 +174,13 @@ public sealed partial class MegaCd
         int fn = (int)(D(0) & 0xFFFF);
         uint a0 = Sub.A[0], a1 = Sub.A[1];
         Carry(false);
+        // in Sega's layout (an original BIOS's RAM, with its saves) a file call finds nothing and writes nothing
+        if (fn is 2 or 3 or 4 or 5 or 7 or 8 && !BramFormatted())
+        {
+            if (fn == 8) SetDw(0, 0);
+            Carry(true);
+            return;
+        }
         void Display()
         {
             var s = "BEAMRACERRAM"u8;

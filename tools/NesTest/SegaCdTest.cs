@@ -214,6 +214,7 @@ static class SegaCdTest
             failed += IsoBoot(dir, verbose);
             failed += Units(verbose);
             failed += OriginalBiosBackupRam(dir, verbose);
+            failed += BootRoutines(dir, verbose);
         }
         finally
         {
@@ -258,21 +259,153 @@ static class SegaCdTest
                 Check(tail.All(b => b == 0) && cd.BackupRam[5] == 0x42, "backup RAM holding data is left as it is");
             md.CloseDiscs();
         }
-        // the built-in BIOS formats only a blank RAM: one in Sega's layout (with its saves) survives a power-on
+        // Sega's layout with a save in it: the empty tail and a data byte (LoadDisc has written BeamRacer's signature, so the RAM
+        // is cleared first). The built-in BIOS's power-on leaves it byte for byte, and so do the test program's BRMWRITE and
+        // BRMVERIFY, which find no file in it.
         {
             using var disc = CdImage.Open(Path.Combine(dir, "BRTEST.iso"));
             var md = new Md { DiscardOutput = true, McdBiosOverride = McdBios.BuiltIn };
             md.LoadDisc(disc, "BRTEST.iso");
             var cd = md.Mcd!;
-            "RAM_CARTRIDGE___"u8.CopyTo(cd.BackupRam.AsSpan(0x1FF0));
+            Array.Clear(cd.BackupRam);
+            SegaTail.CopyTo(cd.BackupRam.AsSpan(0x1FC0));
             cd.BackupRam[5] = 0x42;
+            var before = cd.BackupRam.ToArray();
             md.PowerOn();
             md.RunFrame();
-            Check(cd.BackupRam[5] == 0x42 && cd.BackupRam[0x1FF0] == (byte)'R', "the built-in BIOS leaves a backup RAM in Sega's layout as it is");
+            Check(cd.BackupRam.AsSpan().SequenceEqual(before), "the built-in BIOS leaves a backup RAM in Sega's layout as it is (power-on)");
             md.CloseDiscs();
+        }
+        {
+            using var disc = CdImage.Open(Path.Combine(dir, "BRTEST.iso"));
+            var md = new Md { DiscardOutput = true, McdBiosOverride = McdBios.BuiltIn };
+            md.LoadDisc(disc, "BRTEST.iso");
+            var cd = md.Mcd!;
+            Array.Clear(cd.BackupRam);
+            SegaTail.CopyTo(cd.BackupRam.AsSpan(0x1FC0));
+            cd.BackupRam[5] = 0x42;
+            var before = cd.BackupRam.ToArray();
+            for (int f = 0; f < 900 && md.Mcd!.Read16(0xFF8020) != 0x600D; f++) md.RunFrame();
+            Check(cd.Read16(0xFF8020) == 0x600D && cd.BackupRam.AsSpan().SequenceEqual(before),
+                "the test program's BRMWRITE and BRMVERIFY leave a backup RAM in Sega's layout byte for byte as it is");
+            md.CloseDiscs();
+        }
+        // a RAM with no file in it goes to the BIOS that comes next: BeamRacer's layout under built-in BIOS, Sega's empty layout
+        // under an original one (both directions); a RAM with a file in it is left for the BIOS that wrote it
+        {
+            using var disc = CdImage.Open(Path.Combine(dir, "BRTEST.iso"));
+            var md = new Md { DiscardOutput = true, McdBiosOverride = McdBios.BuiltIn };
+            md.LoadDisc(disc, "BRTEST.iso");
+            var cd = md.Mcd!;
+            Array.Clear(cd.BackupRam);
+            SegaTail.CopyTo(cd.BackupRam.AsSpan(0x1FC0));
+            md.PowerOn();
+            Check(System.Text.Encoding.ASCII.GetString(cd.BackupRam, 0x1FC0, 16) == "BEAMRACER-BRAM01" && cd.BackupRam.AsSpan(0, 0x1FC0).IndexOfAnyExcept((byte)0) < 0,
+                "an empty RAM in Sega's layout is formatted for the built-in BIOS at power-on");
+            md.CloseDiscs();
+        }
+        {
+            // an empty BeamRacer-layout RAM under an original BIOS: given Sega's empty layout at the first read
+            using var disc = CdImage.Open(Path.Combine(dir, "BRTEST.iso"));
+            var md = new Md { DiscardOutput = true, McdBiosOverride = bios };
+            md.LoadDisc(disc, "BRTEST.iso");
+            var cd = md.Mcd!;
+            Array.Clear(cd.BackupRam);
+            System.Text.Encoding.ASCII.GetBytes("BEAMRACER-BRAM01").CopyTo(cd.BackupRam, 0x1FC0);
+            _ = cd.Read8(0xFE0001);
+            Check(cd.BackupRam.AsSpan(0, 0x1FC0).IndexOfAnyExcept((byte)0) < 0 && cd.BackupRam.AsSpan(0x1FC0).SequenceEqual(SegaTail),
+                "an empty BeamRacer-layout RAM is given Sega's empty layout under an original BIOS");
+            md.CloseDiscs();
+            // a BeamRacer-layout RAM with a file in it (a directory entry in use) is left as it is under an original BIOS
+            using var disc2 = CdImage.Open(Path.Combine(dir, "BRTEST.iso"));
+            var md2 = new Md { DiscardOutput = true, McdBiosOverride = bios };
+            md2.LoadDisc(disc2, "BRTEST.iso");
+            var cd2 = md2.Mcd!;
+            Array.Clear(cd2.BackupRam);
+            System.Text.Encoding.ASCII.GetBytes("BEAMRACER-BRAM01").CopyTo(cd2.BackupRam, 0x1FC0);
+            cd2.BackupRam[120 * 64] = (byte)'A';
+            var kept = cd2.BackupRam.ToArray();
+            _ = cd2.Read8(0xFE0001);
+            Check(cd2.BackupRam.AsSpan().SequenceEqual(kept), "a BeamRacer-layout RAM holding a file is left as it is under an original BIOS");
+            md2.CloseDiscs();
         }
         return failed;
     }
+
+    /// <summary>Sega's empty layout (the last 64 bytes of the internal RAM as Sega's BIOS formats it; the same bytes as
+    /// MegaCd's SegaBramEmpty, written out here).</summary>
+    static readonly byte[] SegaTail =
+    [
+        0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x00, 0x00, 0x00, 0x00, 0x40,
+        0x00, 0x7D, 0x00, 0x7D, 0x00, 0x7D, 0x00, 0x7D, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        .. "SEGA_CD_ROM"u8.ToArray(), 0x00, 0x01, 0x00, 0x00, 0x00,
+        .. "RAM_CARTRIDGE___"u8.ToArray(),
+    ];
+    /// <summary>What the built-in BIOS does after a boot, each check removable on its own: the Z80 runs and grants its bus when
+    /// a game asks (Lunar: Eternal Blue, MegaCd.Hle.cs StartZ80); in 1M mode a RET shows DMNA 1 at once and DMNA 0 once the sub
+    /// CPU has run on (Time Gal, MegaCd.cs WriteMemoryMode / SwapClocks); the boot ROM's routines at 340h, 35Ch and 368h, called
+    /// as a game's IP calls them, leave the RAM and the registers docs/cleanroom/SEGACD.md (Boot ROM routines) describes.</summary>
+    static int BootRoutines(string dir, bool verbose)
+    {
+        int failed = 0;
+        void Check(bool ok, string what)
+        {
+            if (!ok) failed++;
+            if (!ok || verbose) Console.WriteLine($"  {(ok ? "ok  " : "FAIL")} {what}");
+        }
+        using var disc = CdImage.Open(Path.Combine(dir, "BRTEST.iso"));
+        var md = new Md { DiscardOutput = true, McdBiosOverride = McdBios.BuiltIn };
+        md.LoadDisc(disc, "BRTEST.iso");
+        var cd = md.Mcd!;
+        for (int f = 0; f < 900 && cd.Read16(0xFF8020) != 0x600D; f++) md.RunFrame();
+        Check(cd.Read16(0xFF8020) == 0x600D, "the test program finished before the BIOS checks");
+
+        // the Z80: running after the boot, its bus granted when the 68000 requests it (A11100h bit 8 reads 0)
+        md.Write16(0xA11100, 0x0100);
+        Check((md.Read16(0xA11100) & 0x0100) == 0, "the built-in BIOS starts the Z80: its bus is granted when a game requests it");
+        md.Write16(0xA11100, 0);
+
+        // 1M mode: the sub CPU's RET (FF8003h, 1M and RET) shows DMNA 1 at once and 0 once the sub CPU has run on
+        cd.Write16(0xFF8002, 0x0005);
+        Check((md.Read16(0xA12002) & 2) != 0, "1M mode: DMNA reads 1 right after the sub CPU writes RET");
+        md.RunFrame();
+        Check((md.Read16(0xA12002) & 2) == 0, "1M mode: DMNA reads 0 a little later, after the swap");
+
+        // the boot ROM's routines, called as a game's IP calls them (a return to a parking loop at FFFC00h, SR 2700h)
+        const uint park = 0xFFFC00, stack = 0xFFFB00;
+        md.Write16(park, 0x60FE); // bra *
+        md.Write16(stack, 0x00FF); md.Write16(stack + 2, 0xFC00); // the return address
+        uint Call(uint addr, uint d0, uint d1, uint a1, int frames = 5)
+        {
+            var cpu = md.Cpu;
+            cpu.D[0] = d0; cpu.D[1] = d1; cpu.A[1] = a1; cpu.A[7] = stack;
+            cpu.SetSR(0x2700); cpu.PC = addr; cpu.Refill();
+            for (int f = 0; f < frames && cpu.PC != park; f++) md.RunFrame();
+            return cpu.PC == park ? 1u : 0u;
+        }
+        uint Long(uint a) => (uint)(md.Read16(a) << 16 | md.Read16(a + 2));
+        for (uint a = 0xFFFDDE; a <= 0xFFFDF0; a += 2) md.Write16(a, 0xAAAA);
+        md.Write16(0xFFFD08, 0x0000); md.Write16(0xFFFD0A, 0x0000);
+        // 340h: nine words from FFFDDEh are cleared (A6 ends after them)
+        uint returned = Call(0x340, 0x1234, 0x5678, 0);
+        bool cleared = true;
+        for (uint a = 0xFFFDDE; a <= 0xFFFDEE; a += 2) cleared &= md.Read16(a) == 0;
+        Check(returned == 1 && cleared && md.Read16(0xFFFDF0) == 0xAAAA, "boot ROM 340h clears FFFDDE-FFFDEF (nine words, FFFDF0 kept)");
+        Check((md.Cpu.A[6] & 0xFFFFFF) == 0xFFFDF0, $"boot ROM 340h leaves A6 at FFFDF0h ({md.Cpu.A[6]:X8})");
+        // 35Ch: D0 to FFFDE4h and D1 to FFFDE6h (words)
+        returned = Call(0x35C, 0x1234, 0x5678, 0);
+        Check(returned == 1 && md.Read16(0xFFFDE4) == 0x1234 && md.Read16(0xFFFDE6) == 0x5678,
+            $"boot ROM 35Ch stores D0 at FFFDE4h and D1 at FFFDE6h ({md.Read16(0xFFFDE4):X4} {md.Read16(0xFFFDE6):X4})");
+        // 368h: A1 (a long) to FFFD08h, the V interrupt's vector
+        returned = Call(0x368, 0, 0, 0x00ABCDEF);
+        Check(returned == 1 && Long(0xFFFD08) == 0x00ABCDEF, $"boot ROM 368h stores A1 at FFFD08h ({Long(0xFFFD08):X8})");
+        // an entry not known returns at once (its line-A opcode is answered and the RTS follows)
+        returned = Call(0x344, 0, 0, 0, 1);
+        Check(returned == 1, "an unknown boot ROM entry (344h) returns at once");
+        md.CloseDiscs();
+        return failed;
+    }
+
     /// <summary>The .iso of the same data track boots the same way.</summary>
     static int IsoBoot(string dir, bool verbose)
     {

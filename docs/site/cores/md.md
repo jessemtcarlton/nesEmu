@@ -453,10 +453,10 @@ instructions. A halted or stopped sub CPU skips ahead to its next event. A regis
 caught up to the slice, not to the instruction.
 
 **Drive and decoder.** The drive ticks 75 times a second. Reading the table of contents or closing the tray takes 75 ticks
-(13 after a stop or a periphery reset, when the disc is already spinning); a seek takes 11 + 30 x sqrt(distance / 270,000)
+(13 after a stop or a periphery reset, when the disc is already spinning: unverified); a seek takes 11 + 30 x sqrt(distance / 270,000)
 ticks, plus 75 to spin up from a stop (fitted to the black-box reference core: about 9 frames for a short seek; not
 measured on hardware). While playing, each tick reads the next sector: a data sector goes to the decoder (from its header
-on at the write address WA, the header pointer PT = WA, WA on by 2352, both counting over 16 bits; the decoder interrupt,
+on at the write address WA, the header pointer PT = WA, WA on by 2352, both counting over 16 bits (unverified); the decoder interrupt,
 level 5), an audio sector's 588 samples to the CD-DA output. Transfers from the decoder's buffer go to the main or sub CPU's
 host data register, PCM RAM, program RAM or Word RAM. The drive's command and status nibbles (FF8038h-FF8049h), RES0, HOCK
 and the level 4 interrupt follow what Sega's BIOS sends and waits for (docs/cleanroom/SEGACD.md, "The CDD under Sega's
@@ -489,13 +489,17 @@ the Z80 running; games wait for its bus). The sub CPU's BIOS image has the docum
 (5F0Ah-5FFFh: _CDBIOS, _BURAM, _CDBOOT, the user calls, the level 2-6 and trap entries) whose entries are line-A stubs; the
 calls are implemented natively: the drive and CD-DA functions (MSC*, DRV*, ROM*), the decoder (CDCSTART, CDCREAD, CDCTRN,
 CDCACK, CDCSTAT, with a five-frame queue), subcode (SCD*), fader, LEDs, the 32-byte status table, and the backup RAM
-functions (BRMINIT ... BRMVERIFY, in BeamRacer's own layout). The original BIOS (one 128 KB file per region, `McdBios`,
-`McdBiosFile`) is optional and runs as a black box, its identity in states (`Md.BiosId`). Under it a blank backup RAM
-is given the empty layout Sega's BIOS formats (its own FORMAT writes the same), so games find it initialized; the two
-layouts differ, so files saved under one BIOS are not seen under the other.
+functions (BRMINIT ... BRMVERIFY, in BeamRacer's own layout). The boot ROM's routines at 340h, 35Ch and 368h (the calls a game's
+IP makes by address) run BeamRacer's code, and an entry not yet known returns at once (docs/cleanroom/SEGACD.md, "Boot ROM
+routines"; unverified). The original BIOS (one 128 KB file per region, `McdBios`, `McdBiosFile`) is optional and runs as a
+black box, its identity in states (`Md.BiosId`). Under it a backup RAM with no file in it (all zero, or BeamRacer's layout
+with no file) is given the empty layout Sega's BIOS formats (its own FORMAT writes the same), so games find it initialized;
+the built-in BIOS does the same for a RAM with nothing but that empty layout. The two layouts differ, so files saved under
+one BIOS are not seen under the other. The built-in BIOS's file calls (BRMSERCH to BRMVERIFY) find no file in a RAM in Sega's
+layout and write nothing; its BRMFORMAT still formats any RAM (open: a game that formats a Sega-layout RAM is not guarded).
 
 **Save, states, front end.** The battery save is the 8 KB backup RAM followed by the RAM cartridge's. A state holds both CPUs,
-every memory and the drive position (about 1 MB raw, a few KB compressed; the desktop and Android rewind keep every second frame in twice the
+every memory and the drive position (about 1 MB raw, a few KB compressed; a Sega CD state is version 2, and a version 1 state made by an earlier build is refused with a message; the desktop and Android rewind keep every second frame in twice the
 memory, as for the 32X); a disc is named by its identity (`CdImage.Id`, the core's content CRC). The Media menu swaps discs
 through the input frame. RAM search has "prgram", "wordram" and "bram"; the RetroAchievements map is 68000 RAM, program RAM
 and the first 128 KB of Word RAM (rcheevos' regions; the byte order of the last two is assumed).

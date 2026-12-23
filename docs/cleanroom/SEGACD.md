@@ -165,8 +165,27 @@ panel, OPTION, FORMAT, YES) formatted it. Watched: the sub CPU's writes to and r
   zeros, then `SEGA_CD_ROM`, 00 01 00 00 00, then `RAM_CARTRIDGE___`. BRMSTAT then reports 7Dh (125) free blocks.
 - So with an original BIOS a blank backup RAM is given that empty layout before the sub CPU's first read (`MegaCd.PrepareBram`),
   as a console's RAM is formatted once; otherwise Sonic CD, Shining Force CD and others stop on "backup RAM not
-  initialized" and some games cannot reach the control panel. RAM holding anything is never touched. Lunar: The Silver
+  initialized" and some games cannot reach the control panel. A RAM holding a file is never touched (a BeamRacer-layout RAM with
+  no file is given the empty layout too). Lunar: The Silver
   Star's own "format it?" prompt never called BRMFORMAT in these runs (open).
+
+## Boot ROM routines (black box, 2026-12-22)
+
+Games' IPs call some of the main CPU's boot ROM routines by address (the boot ROM's jump table of BRA.Ws from 340h, one entry
+every four bytes). The built-in BIOS runs its own code for the entries below. Method: `NesTest scdromcall <disc> <bios dir>
+<addr>` boots Sega's US BIOS 1.10 (the user's file, read in place, never copied) on a disc for 300 frames, then calls the
+routine on the main CPU (SR 2700h, a return to a parking loop at FFFC00h, the stack at FFFB00h) and prints what changed: the
+work RAM ranges, the VDP's registers and memories, the registers. No BIOS code was read or disassembled; only the effects were
+watched, and what is written here is what they showed (unverified on hardware).
+
+- **340h** (no arguments): clears the nine words FFFDDEh-FFFDEFh to zero, A6 ends at FFFDF0h, D0 is 0 (the routine's last word
+  reads FFFDF0h unchanged). Observed under Sega's BIOS: the same words cleared, nothing else in work RAM.
+- **35Ch** (D0, D1): stores the low word of D0 at FFFDE4h and the low word of D1 at FFFDE6h.
+- **368h** (A1): stores A1 as a long word at FFFD08h, the vertical interrupt's vector that games set (see "Main-CPU jump table").
+- **340h-3FFh, the other entries**: the built-in BIOS answers them with a line-A opcode and returns at once, as if empty; Sega's
+  BIOS entries there were not characterised.
+
+The built-in BIOS checks these in `segacdtest` (`BootRoutines`): each routine's words after a call, and an unknown entry returning.
 
 ## Learned from commercial discs
 
@@ -202,7 +221,10 @@ The discs of the user's collection (read-only, never copied) were looked at as d
   signature "BEAMRACER-BRAM01"; blocks 120-126 a directory of 28 sixteen-byte entries (11-byte name, mode byte 00h / FFh,
   first block, block count, big-endian); blocks 0-119 the files, packed on write. A protected-mode file keeps 32 bytes a block,
   written twice. An original BIOS sees this RAM as unformatted (and its files are not visible to the built-in BIOS). The
-  built-in BIOS formats the RAM at power-on only when it is all zero: a RAM in Sega's layout keeps its saves for Sega's BIOS.
+  built-in BIOS formats the RAM at power-on when it has no file in it: all zero, or Sega's empty layout (below) and nothing else.
+  A RAM in Sega's layout with a save keeps it for Sega's BIOS, and the built-in BIOS's file calls find no file in it and write
+  nothing (its BRMFORMAT still formats any RAM: open). Under Sega's BIOS a RAM with no file is given Sega's empty layout (all zero,
+  or BeamRacer's layout with no file in it), so the two directions switch with an empty RAM.
 - The boot screen: BeamRacer's text on a plain background with two stripes; no Sega logo or other trademark art.
 - The disc identity (`CdImage.Identity`): "BRCD", the table of contents, the first 16 data sectors, CRC32s of 32 raw sectors.
 

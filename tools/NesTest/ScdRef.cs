@@ -8,19 +8,23 @@ using NesCore.Media;
 /// (docs/cleanroom/LIBRETRO-REFERENCE.md) and on BeamRacer, both from power-on with Start held for 6 frames at each --press frame,
 /// and at each --at frame writes the main CPU's work RAM, the sub CPU's program RAM (where the reference core's memory map
 /// shows it) and a picture of each side; prints the reference core's memory map and, per --at frame, where the two work RAMs
-/// differ and where the program RAMs differ between --prg from-to (hex; default 5000h-6000h, the BIOS's data). Only what the
+/// differ and where the program RAMs differ between --prg from-to (hex; default 5400h-6000h, the BIOS's data). The program
+/// RAM dumps keep only the data area (5400h to the end), not the BIOS's code, and the BIOS files are read in place, never copied. Only what the
 /// libretro API hands back is used; no BIOS code is read (code bytes are the same on both sides and never printed).
 /// --cdd writes cdd-ref.txt / cdd-ours.txt: the drive command and status nibbles the BIOS keeps at 5864h / 586Eh, each frame
 /// they change.
 /// </summary>
 static class ScdRef
 {
+    /// <summary>The program RAM the dumps keep: the data area (5400h to the end); the BIOS's code below it is not dumped.</summary>
+    const int DataFrom = 0x5400;
+
     public static int Run(string[] a)
     {
         if (a.Length < 4) { Console.WriteLine("usage: scdref <cue> <bios dir> <out dir> [--frames n] [--at f,f] [--press f] [--side ref|ours|both] [--prg from-to] [--cdd]"); return 2; }
         string cue = a[1], bios = a[2], outDir = a[3];
         string dll = @"F:\beamracer_tmp\lrcores\genesis_plus_gx_libretro.dll", side = "both";
-        int frames = 900, prgFrom = 0x5000, prgTo = 0x6000;
+        int frames = 900, prgFrom = DataFrom, prgTo = 0x6000;
         bool cdd = false;
         var at = new SortedSet<int>();
         var presses = new List<int>();
@@ -58,7 +62,7 @@ static class ScdRef
                 var r = new byte[0x10000];
                 for (int i = 0; i < r.Length; i++) r[i] = ram.Peek(i);
                 File.WriteAllBytes(Path.Combine(outDir, $"ours-ram-{f}.bin"), r);
-                File.WriteAllBytes(Path.Combine(outDir, $"ours-prg-{f}.bin"), md.Mcd!.ProgramRam[..0x80000]);
+                File.WriteAllBytes(Path.Combine(outDir, $"ours-prg-{f}.bin"), md.Mcd!.ProgramRam[DataFrom..]);
                 CompatTest.Png.Save(md.FrameBuffer, Path.Combine(outDir, $"ours-{f}.png"), md.FrameWidth, md.FrameHeight);
             }
             md.CloseDiscs();
@@ -66,18 +70,15 @@ static class ScdRef
         foreach (int f in at)
         {
             Diff(outDir, f, "ram", 0xFF0000, 0, 0x10000);
-            Diff(outDir, f, "prg", 0, prgFrom, prgTo);
+            Diff(outDir, f, "prg", DataFrom, Math.Max(0, prgFrom - DataFrom), prgTo - DataFrom);
         }
         return 0;
     }
 
     static unsafe void RunRef(string dll, string cue, string bios, string outDir, int frames, SortedSet<int> at, Func<int, bool> held, bool cdd)
     {
-        string sys = Path.Combine(outDir, "system");
-        Directory.CreateDirectory(sys);
-        foreach (var n in new[] { "bios_CD_U.bin", "bios_CD_E.bin", "bios_CD_J.bin" })
-            if (File.Exists(Path.Combine(bios, n))) File.Copy(Path.Combine(bios, n), Path.Combine(sys, n), true);
-        using var host = new LrHost(dll, sys, Path.Combine(outDir, "saves"));
+        // the BIOS files are read where they are (the reference core's system directory is the BIOS folder: nothing is copied)
+        using var host = new LrHost(dll, bios, Path.Combine(outDir, "saves"));
         using var cddLog = new CddLog(Path.Combine(outDir, "cdd-ref.txt"));
         if (!host.LoadGame(cue, [])) { Console.WriteLine("reference: load failed"); return; }
         Console.WriteLine($"reference {host.Name} {host.Version}");
@@ -97,7 +98,7 @@ static class ScdRef
             // the sub CPU's program RAM: the reference core's map descriptor of 80000h bytes
             foreach (var d in host.MemoryMap)
                 if (d.Len == 0x80000 && d.Ptr != 0)
-                    File.WriteAllBytes(Path.Combine(outDir, $"ref-prg-{f}.bin"), new ReadOnlySpan<byte>((byte*)d.Ptr + d.Offset, 0x80000).ToArray());
+                    File.WriteAllBytes(Path.Combine(outDir, $"ref-prg-{f}.bin"), new ReadOnlySpan<byte>((byte*)d.Ptr + d.Offset + DataFrom, 0x80000 - DataFrom).ToArray());
             CompatTest.Png.Save(host.Frame, Path.Combine(outDir, $"ref-{f}.png"), host.Width, host.Height);
         }
     }

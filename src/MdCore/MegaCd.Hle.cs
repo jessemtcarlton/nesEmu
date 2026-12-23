@@ -110,8 +110,9 @@ public sealed partial class MegaCd
         HleClearQueue();
         _cdcOn = _stalled = _rereadSector = _readPrepared = false;
         _ledMode = 0; _lastHeader = 0; _hleStatusLow = 0;
-        // a blank RAM gets BeamRacer's layout; one in another layout (Sega's BIOS's, with its saves) is left as it is
-        if (!BramFormatted() && BramBlank()) BramFormat();
+        // a RAM with no file in it (all zero, or Sega's empty layout) gets BeamRacer's layout; one holding a save in Sega's
+        // layout is left as it is for Sega's BIOS
+        if (!BramFormatted() && (BramBlank() || BramSegaEmpty())) BramFormat();
     }
 
     void HleClearQueue()

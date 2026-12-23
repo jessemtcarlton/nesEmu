@@ -19,6 +19,7 @@ static class ScdProbe
         {
             Console.WriteLine("usage: scdprobe <disc> [--bios builtin|dir] [--frames n] [--trace frame] [--dump hex] [--mdump hex] [--skip hex]");
             Console.WriteLine("       [--cdd] [--pcs hex [n]] [--ring n] [--press frame:hex] [--shot png]");
+            Console.WriteLine("       [--watch hex] [--calls] [--bram out] [--bramin file] [--mpcs hex]");
             return 2;
         }
         string bios = "builtin";
