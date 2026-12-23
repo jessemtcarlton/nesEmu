@@ -36,7 +36,7 @@ public sealed partial class MainForm
                 + "During netplay every player's game sees the test pattern; movies keep the pictures they were recorded with.",
         };
         var useWebcam = new ToolStripMenuItem("&Webcam", null, (_, _) => SetCameraSource("camera"));
-        var useImage = new ToolStripMenuItem("&Picture file...", null, (_, _) => PickCameraImage());
+        var useImage = new ToolStripMenuItem("&Picture file…", null, (_, _) => PickCameraImage());
         var usePattern = new ToolStripMenuItem("&Test pattern", null, (_, _) => SetCameraSource("pattern"));
         var devices = new ToolStripMenuItem("Webcam &device");
         var mirror = new ToolStripMenuItem("&Mirror the webcam picture", null, (_, _) => { Sensors.CameraMirror = !Sensors.CameraMirror; SensorsChanged(); });
@@ -46,7 +46,7 @@ public sealed partial class MainForm
         {
             useWebcam.Checked = Sensors.CameraSource == "camera";
             useImage.Checked = Sensors.CameraSource == "image";
-            useImage.Text = "&Picture file" + (Sensors.CameraImage.Length > 0 ? ": " + Path.GetFileName(Sensors.CameraImage) : "") + "...";
+            useImage.Text = "&Picture file" + (Sensors.CameraImage.Length > 0 ? ": " + Path.GetFileName(Sensors.CameraImage) : "") + "…";
             usePattern.Checked = Sensors.CameraSource == "pattern";
             mirror.Checked = Sensors.CameraMirror;
             release.Checked = Sensors.ReleaseCameraWhenMinimised;
@@ -66,7 +66,7 @@ public sealed partial class MainForm
                 });
             }
         };
-        var tilt = new ToolStripMenuItem("&Tilt controls...", null, (_, _) => ShowTiltControls())
+        var tilt = new ToolStripMenuItem("&Tilt controls…", null, (_, _) => ShowTiltControls())
         {
             ToolTipText = "Keys, a controller stick or the mouse tilt Kirby Tilt 'n' Tumble and other tilt cartridges.",
         };
@@ -182,8 +182,8 @@ public sealed partial class MainForm
         {
             int row = i;
             grid.Controls.Add(new Label { Text = keys[i].Item1, AutoSize = true, Anchor = AnchorStyles.Left });
-            var b = new Button { Text = BindText(picked[i]), Dock = DockStyle.Fill };
-            b.Click += (_, _) => { b.Text = "Press a key or mouse button... (Esc: none)"; b.Tag = "wait"; };
+            var b = new Button { Text = BindText(picked[i]), Anchor = AnchorStyles.Left | AnchorStyles.Right };
+            b.Click += (_, _) => { b.Text = "Press a key or mouse button… (Esc: none)"; b.Tag = "wait"; };
             b.KeyDown += (_, e) =>
             {
                 if (b.Tag is not "wait") return;
@@ -201,16 +201,18 @@ public sealed partial class MainForm
             grid.Controls.Add(b);
         }
         grid.Controls.Add(new Label { Text = "Controller stick", AutoSize = true, Anchor = AnchorStyles.Left });
-        var stick = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Fill };
+        var stick = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Anchor = AnchorStyles.Left | AnchorStyles.Right };
         stick.Items.AddRange(new object[] { "Right stick", "Left stick", "None" });
         stick.SelectedIndex = Sensors.TiltStick switch { "left" => 1, "none" => 2, _ => 0 };
         grid.Controls.Add(stick);
         grid.Controls.Add(new Label { Text = "Full tilt (g)", AutoSize = true, Anchor = AnchorStyles.Left });
-        var maxG = new NumericUpDown { Minimum = 0.1m, Maximum = 2m, DecimalPlaces = 1, Increment = 0.1m, Value = (decimal)Math.Clamp(Sensors.TiltMaxG, 0.1, 2.0), Dock = DockStyle.Fill };
+        var maxG = new NumericUpDown { Minimum = 0.1m, Maximum = 2m, DecimalPlaces = 1, Increment = 0.1m, Value = (decimal)Math.Clamp(Sensors.TiltMaxG, 0.1, 2.0), Anchor = AnchorStyles.Left | AnchorStyles.Right };
         grid.Controls.Add(maxG);
         grid.Controls.Add(new Label { Text = "Mouse travel for full tilt (px)", AutoSize = true, Anchor = AnchorStyles.Left });
-        var px = new NumericUpDown { Minimum = 20, Maximum = 2000, Increment = 10, Value = Math.Clamp(Sensors.TiltMousePixels, 20, 2000), Dock = DockStyle.Fill };
+        var px = new NumericUpDown { Minimum = 20, Maximum = 2000, Increment = 10, Value = Math.Clamp(Sensors.TiltMousePixels, 20, 2000), Anchor = AnchorStyles.Left | AnchorStyles.Right };
         grid.Controls.Add(px);
+        // every row as high as its controls (the table's default rows share the height out), its controls centred in it
+        for (int i = 0; i < grid.RowCount; i++) grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Width = 90 };
         var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, Width = 90 };
         var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, Height = 44, Padding = new Padding(8) };

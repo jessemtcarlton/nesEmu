@@ -87,7 +87,7 @@ public partial class MainActivity
         var labels = new TextView[2];
         void Update()
         {
-            labels[0].Text = $"Hue {cur.Hue:0} deg";
+            labels[0].Text = $"Hue {cur.Hue:0}°";
             labels[1].Text = $"Saturation {cur.Saturation * 100:0}%";
             Palettes.NtscSettings = cur;
             Palettes.Select(Palettes.Ntsc);

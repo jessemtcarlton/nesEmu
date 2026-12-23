@@ -99,7 +99,7 @@ file**, **Quality: Good**, **Quality: High**, **Quality: Best**, and **Record so
 |---|---|---|
 | Pause / Resume | P | the caption shows what a click does |
 | Reset | Ctrl+R | soft reset |
-| Power Cycle | (none by default) | power off and on |
+| Power cycle | (none by default) | power off and on |
 | Frame advance | F6 | pauses, then steps one frame per press; holding repeats |
 | Frame rewind (step back one frame) | Shift+F6 | |
 | Speed | | submenu, below |

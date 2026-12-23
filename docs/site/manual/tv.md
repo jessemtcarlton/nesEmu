@@ -69,7 +69,7 @@ grant lasting access (unverified per file manager); opening it again from the fi
 - The library's **Systems** view is a grid of tiles the remote moves through; OK chooses, Back returns to the shelf.
 - The library's **A–Z picker** sits right of the shelf: Right reaches it, Up / Down move the letter (the shelf jumps along),
   Left returns to the shelf. In the menu panel, each section's band takes the focus too: OK folds or opens the section.
-- With no game loaded the app starts in the library, with the focus on the first game (or on **Open file...** when the
+- With no game loaded the app starts in the library, with the focus on the first game (or on **Open ROM…** when the
   shelf is empty). Back from there shows the game screen with the focus on **Open ROM**; Back again leaves the app.
 - While NES music (an NSF file) plays, the D-pad moves through the player's buttons and track list; on the position bar,
   left / right seek 5 seconds.

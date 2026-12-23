@@ -17,8 +17,8 @@ public sealed partial class LibraryForm : Form
     readonly Settings _settings;
     LibrarySettings L => _settings.Library;
 
-    // one row: search, then the filters the system buttons don't cover (region; mapper for NES games). The system is chosen
-    // with the Systems button and its tiles only (LibraryForm.Systems.cs): a second system drop-down here said the same thing twice.
+    // one row: search, the System button (its tiles are the only system filter: LibraryForm.Systems.cs), region, and mapper for
+    // NES games
     readonly TextBox _search = new() { PlaceholderText = "Search titles  (Ctrl+F)", Width = 340, Margin = new Padding(0, 0, 8, 0) };
     readonly ComboBox _region = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 120, Margin = new Padding(0, 0, 8, 0) };
     readonly ComboBox _mapper = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 170, Margin = new Padding(0, 0, 8, 0) };
@@ -117,6 +117,7 @@ public sealed partial class LibraryForm : Form
         Controls.Add(_views);
         var bar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(8, 7, 8, 4), WrapContents = false };
         bar.Controls.Add(_search);
+        bar.Controls.Add(_systemBtn);
         bar.Controls.Add(_region);
         bar.Controls.Add(_mapper);
         Controls.Add(bar);
@@ -128,7 +129,7 @@ public sealed partial class LibraryForm : Form
         Controls.Add(strip);
         BuildFolderMenu();
 
-        _mapper.Visible = MapperShown;
+        MakeSystemButton(); // LibraryForm.Systems.cs
         foreach (var r in RegionChoices) _region.Items.Add(RomIndex.RegionLabel(r));
         _region.SelectedIndex = Math.Max(0, Array.IndexOf(RegionChoices, (RegionGroup)L.Region));
         _region.SelectedIndexChanged += (_, _) => { if (!_syncing) { L.Region = (int)RegionChoices[Math.Max(0, _region.SelectedIndex)]; Refilter(); } };
@@ -155,13 +156,17 @@ public sealed partial class LibraryForm : Form
 
     // fixed columns scale with the DPI; the title column takes the rest
     static readonly int[] ColWidths = { 26, 0, 170, 100, 110, 70, 28, 112, 118 };
+    /// <summary>The Mapper column: shown with the mapper filter only (NES games).</summary>
+    const int MapperColumn = 7;
+    static string Favourites(int n) => n == 1 ? "1 favourite" : n + " favourites";
+
     void SizeColumns()
     {
         if (!_list.IsHandleCreated) return;
         float k = _list.DeviceDpi / 96f;
         int rest = _list.ClientSize.Width - SystemInformation.VerticalScrollBarWidth;
         for (int i = 0; i < ColWidths.Length; i++)
-            if (i != 1) { int w = (int)(ColWidths[i] * k); if (_list.Columns[i].Width != w) _list.Columns[i].Width = w; rest -= w; }
+            if (i != 1) { int w = i == MapperColumn && !MapperShown ? 0 : (int)(ColWidths[i] * k); if (_list.Columns[i].Width != w) _list.Columns[i].Width = w; rest -= w; }
         int tw = Math.Max((int)(200 * k), rest);
         if (_list.Columns[1].Width != tw) _list.Columns[1].Width = tw;
     }
@@ -478,7 +483,7 @@ public sealed partial class LibraryForm : Form
         string filt = (L.System >= 0 ? " · " + ConsoleSystems.Name((ConsoleSystem)L.System) : "") + (L.Region != 0 ? " · " + RomIndex.RegionLabel((RegionGroup)L.Region) : "") + (MapperShown && L.Mapper >= 0 ? " · mapper " + L.Mapper : "");
         _status.Text = $"{_rows.Count} shown{filt}   ·   {_index.Entries.Count} in library ({src}, " +
                        (_scanStatus.Length > 0 ? _scanStatus + ")" : $"loaded in {_index.LoadMs:0} ms)") +
-                       (_patched.Count > 0 ? $" + {_patched.Count} patched" : "") + $"   ·   {State.Favourites.Count + _settings.PatchedGames.Count(g => g.Favourite)} favourites";
+                       (_patched.Count > 0 ? $" + {_patched.Count} patched" : "") + $"   ·   {Favourites(State.Favourites.Count + _settings.PatchedGames.Count(g => g.Favourite))}";
     }
 
     void UpdateHeaders()
@@ -665,7 +670,7 @@ public sealed partial class LibraryForm : Form
         _menu.Items.Add(new ToolStripSeparator());
         if (e.Patched is { } pg)
         {
-            _menu.Items.Add(new ToolStripMenuItem("Re&name...", null, (_, _) => RenamePatched(pg)) { ShortcutKeyDisplayString = "F2" });
+            _menu.Items.Add(new ToolStripMenuItem("Re&name…", null, (_, _) => RenamePatched(pg)) { ShortcutKeyDisplayString = "F2" });
             _menu.Items.Add(new ToolStripMenuItem("Remove from &library", null, (_, _) => ForgetPatched(pg))
                 { ToolTipText = "Forgets this ROM + patch combination. The ROM, the patch and the saves stay on disk." });
             _menu.Items.Add(new ToolStripMenuItem("Show &patch file in Explorer", null, (_, _) => { if (File.Exists(pg.Patch)) StartExplorer("/select,\"" + pg.Patch + "\""); }) { Enabled = File.Exists(pg.Patch) });
@@ -673,7 +678,7 @@ public sealed partial class LibraryForm : Form
             _menu.Items.Add(new ToolStripMenuItem("&Copy paths", null, (_, _) => Clipboard.SetText(pg.Rom + Environment.NewLine + pg.Patch)));
             return true;
         }
-        _menu.Items.Add(new ToolStripMenuItem("&Apply patch...", null, (_, _) => ApplyPatchTo(e))
+        _menu.Items.Add(new ToolStripMenuItem("&Apply patch…", null, (_, _) => ApplyPatchTo(e))
             { ToolTipText = "Play this ROM with an IPS / UPS / BPS patch; the combination is remembered as its own library entry with its own saves" });
         _menu.Items.Add(new ToolStripSeparator());
         _menu.Items.Add(new ToolStripMenuItem("Open containing &folder", null, (_, _) => { if (e.FullPath != null) StartExplorer("/select,\"" + e.FullPath + "\""); }));

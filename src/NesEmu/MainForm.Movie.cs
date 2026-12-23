@@ -38,9 +38,9 @@ public sealed partial class MainForm
     ToolStripMenuItem BuildMovieMenu()
     {
         var m = new ToolStripMenuItem("&Movie");
-        m.DropDownItems.Add(new ToolStripMenuItem("Record from &power on...", null, (_, _) => RecordMovie(true)));
-        m.DropDownItems.Add(new ToolStripMenuItem("Record from &now...", null, (_, _) => RecordMovie(false)));
-        m.DropDownItems.Add(new ToolStripMenuItem("&Play (.nesmov / FCEUX .fm2 / BizHawk .bk2)...", null, (_, _) => PlayMovie()));
+        m.DropDownItems.Add(new ToolStripMenuItem("Record from &power on…", null, (_, _) => RecordMovie(true)));
+        m.DropDownItems.Add(new ToolStripMenuItem("Record from &now…", null, (_, _) => RecordMovie(false)));
+        m.DropDownItems.Add(new ToolStripMenuItem("&Play (.nesmov / FCEUX .fm2 / BizHawk .bk2)…", null, (_, _) => PlayMovie()));
         _moviePlayStart = new ToolStripMenuItem("Play from s&tart", null, (_, _) => RunTasHotkey(Hotkey.PlayMovieFromStart));
         m.DropDownItems.Add(_moviePlayStart);
         _movieStop = new ToolStripMenuItem("&Stop", null, (_, _) => { Host.StopMovie(); _display.Invalidate(); });
@@ -48,12 +48,12 @@ public sealed partial class MainForm
         m.DropDownItems.Add(new ToolStripSeparator());
         _movieReadOnly.Click += (_, _) => { lock (Host.EmuLock) Host.Movies.ReadOnly = _movieReadOnly.Checked; };
         m.DropDownItems.Add(_movieReadOnly);
-        _movieExport = new ToolStripMenuItem("&Export last movie as FCEUX .fm2...", null, (_, _) => ExportFm2());
+        _movieExport = new ToolStripMenuItem("&Export last movie as FCEUX .fm2…", null, (_, _) => ExportFm2());
         m.DropDownItems.Add(_movieExport);
-        var exportBk2 = new ToolStripMenuItem("Export last movie as &BizHawk .bk2...", null, (_, _) => ExportBk2());
+        var exportBk2 = new ToolStripMenuItem("Export last movie as &BizHawk .bk2…", null, (_, _) => ExportBk2());
         m.DropDownItems.Add(exportBk2);
         m.DropDownItems.Add(new ToolStripSeparator());
-        m.DropDownItems.Add(NesOnly(new ToolStripMenuItem("&TAS Editor...", null, (_, _) => { if (!HardcoreBlocked("The TAS editor")) ShowTasEditor(); })));
+        m.DropDownItems.Add(NesOnly(new ToolStripMenuItem("&TAS Editor…", null, (_, _) => { if (!HardcoreBlocked("The TAS editor")) ShowTasEditor(); })));
         m.DropDownOpening += (_, _) =>
         {
             _movieStop.Enabled = Host.Movies.Active;
@@ -128,10 +128,10 @@ public sealed partial class MainForm
     ToolStripMenuItem BuildNetplayMenu()
     {
         var m = new ToolStripMenuItem("&Netplay");
-        _npHost = new ToolStripMenuItem("&Host game...", null, (_, _) => ShowNetplayDialog(true));
-        _npJoin = new ToolStripMenuItem("&Join game...", null, (_, _) => ShowNetplayDialog(false));
+        _npHost = new ToolStripMenuItem("&Host game…", null, (_, _) => ShowNetplayDialog(true));
+        _npJoin = new ToolStripMenuItem("&Join game…", null, (_, _) => ShowNetplayDialog(false));
         _npDisconnect = new ToolStripMenuItem("&Disconnect", null, (_, _) => Host.DisconnectNetplay());
-        _npStats = new ToolStripMenuItem("&Statistics...", null, (_, _) => ShowNetplayStats());
+        _npStats = new ToolStripMenuItem("&Statistics…", null, (_, _) => ShowNetplayStats());
         var speed = BuildSessionSpeedMenu(); // MainForm.Pal60.cs
         m.DropDownItems.AddRange(new ToolStripItem[] { _npHost, _npJoin, _npDisconnect, new ToolStripSeparator(), speed, _npStats, new ToolStripSeparator() });
         m.DropDownItems.AddRange(BuildNetplayGameItems()); // MainForm.NetplayGame.cs
@@ -157,28 +157,28 @@ public sealed partial class MainForm
         int y = 10;
         var info = new Label { Left = 12, Top = y, Width = 416, Height = 66 };
         y += 72;
-        var addrLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "Host address:", Visible = !host };
+        var addrLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "Host address", Visible = !host };
         var addr = new TextBox { Left = 130, Top = y, Width = 200, Text = _lastNetplayAddress, Visible = !host };
-        var portLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "UDP port:", Visible = host };
+        var portLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "UDP port", Visible = host };
         var port = new NumericUpDown { Left = 130, Top = y, Width = 80, Minimum = 1, Maximum = 65535, Value = NetplaySession.DefaultPort, Visible = host };
         y += 30;
-        var playersLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "Players:", Visible = host };
+        var playersLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "Players", Visible = host };
         var players = new ComboBox { Left = 130, Top = y, Width = 200, DropDownStyle = ComboBoxStyle.DropDownList, Visible = host };
         players.Items.AddRange(new object[] { "2 players", "3 players (needs Four Score / multitap)", "4 players (needs Four Score / multitap)", "5 players (PC Engine multitap)" });
         players.SelectedIndex = Math.Clamp(_lastNetplayPlayers, 0, 3);
         y += 30;
-        var modeLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "Netcode:", Visible = host };
+        var modeLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "Netcode", Visible = host };
         var mode = new ComboBox { Left = 130, Top = y, Width = 290, DropDownStyle = ComboBoxStyle.DropDownList, Visible = host };
         mode.Items.AddRange(new object[] { $"Rollback (up to {NetplaySession.DefaultMaxRollback} frames, recommended)", "Rollback, deep (up to 15 frames, slow PCs stutter)", "Delay-based lockstep (no rollback)" });
         mode.SelectedIndex = Math.Clamp(_lastNetplayMode, 0, 2);
         y += 30;
-        var delayLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "Input delay:", Visible = host };
+        var delayLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "Input delay", Visible = host };
         var delay = new ComboBox { Left = 130, Top = y, Width = 200, DropDownStyle = ComboBoxStyle.DropDownList, Visible = host };
         delay.Items.Add("Auto (from ping)"); for (int i = 0; i <= NetplaySession.MaxDelay; i++) delay.Items.Add(i + " frame" + (i != 1 ? "s" : ""));
         delay.SelectedIndex = Math.Clamp(_lastNetplayDelay, 0, delay.Items.Count - 1);
         y += 30;
         // session speed: every player runs at this speed (pitch kept); the host can change it later (Netplay > Session speed)
-        var speedLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "Speed:", Visible = host };
+        var speedLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "Speed", Visible = host };
         var speed = new ComboBox { Left = 130, Top = y, Width = 200, DropDownStyle = ComboBoxStyle.DropDown, Visible = host, Text = _lastNetplaySpeed };
         foreach (int s in NetplaySession.SpeedPresets) speed.Items.Add(s + "%");
         // sending the game: off by default, confirmed per session (MainForm.NetplayGame.cs; Netplay > Allow sending games hides it)

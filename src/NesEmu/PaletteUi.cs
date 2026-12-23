@@ -35,7 +35,7 @@ static class PaletteUi
         menu.DropDownItems.Add(custom);
         custom.Click += (_, _) => Choose(Palettes.Custom);
         menu.DropDownItems.Add(new ToolStripSeparator());
-        menu.DropDownItems.Add(new ToolStripMenuItem("&Load .pal file...", null, (_, _) =>
+        menu.DropDownItems.Add(new ToolStripMenuItem("&Load .pal file…", null, (_, _) =>
         {
             using var dlg = new OpenFileDialog { Filter = "Palette files (*.pal)|*.pal|All files|*.*", Title = "Load palette" };
             if (dlg.ShowDialog(owner) != DialogResult.OK) return;
@@ -49,7 +49,7 @@ static class PaletteUi
             }
             catch (Exception ex) { MessageBox.Show(owner, ex.Message, "Load palette", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }));
-        menu.DropDownItems.Add(new ToolStripMenuItem("NTSC &adjust...", null, (_, _) =>
+        menu.DropDownItems.Add(new ToolStripMenuItem("NTSC &adjust…", null, (_, _) =>
         {
             using var dlg = new NtscAdjustForm(s);
             if (dlg.ShowDialog(owner) == DialogResult.OK) Choose(Palettes.Ntsc);
@@ -66,7 +66,7 @@ static class PaletteUi
 
     public static ToolStripMenuItem BuildVsItem(IWin32Window owner, Func<VsSystem?> vs)
     {
-        var it = new ToolStripMenuItem("Vs. System &DIP switches...", null, (_, _) =>
+        var it = new ToolStripMenuItem("Vs. System &DIP switches…", null, (_, _) =>
         {
             var v = vs();
             if (v == null) return;
@@ -144,7 +144,7 @@ sealed class NtscAdjustForm : Form
     void Changed()
     {
         var c = Cur;
-        _labels[0].Text = $"{_hue.Value} deg"; _labels[1].Text = $"{_sat.Value}%"; _labels[2].Text = $"{_bri.Value}%"; _labels[3].Text = $"{_con.Value}%"; _labels[4].Text = $"{c.Gamma:0.00}";
+        _labels[0].Text = $"{_hue.Value}°"; _labels[1].Text = $"{_sat.Value}%"; _labels[2].Text = $"{_bri.Value}%"; _labels[3].Text = $"{_con.Value}%"; _labels[4].Text = $"{c.Gamma:0.00}";
         Palettes.NtscSettings = c;
         Palettes.Select(Palettes.Ntsc); // live preview in the emulator window as well
         var t = Palettes.ActiveTable;

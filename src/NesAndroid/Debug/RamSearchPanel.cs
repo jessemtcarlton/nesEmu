@@ -236,7 +236,7 @@ public sealed class RamSearchPanel : DebugPanel
         var s = _search;
         if (s == null) return;
         _results.NotifyDataSetChanged();
-        _info.Text = s.Count == 0 ? "No matches - Undo, or New scan." : $"{s.Count:N0} result(s) after scan {s.ScanCount}. Tap one to add it to the address list.";
+        _info.Text = s.Count == 0 ? "No matches - Undo, or New scan." : $"{s.Count:N0} {(s.Count == 1 ? "result" : "results")} after scan {s.ScanCount}. Tap one to add it to the address list.";
         UpdateEnabled();
     }
 

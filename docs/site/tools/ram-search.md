@@ -35,17 +35,17 @@ Top half, the search:
 
 | Control | Meaning |
 |---|---|
-| **Scan type:** | How to compare (lists below). The list changes after the first scan. |
-| **Value:** ... **and** ... | The number to compare with. The second box is only for **Between...**. Decimal; prefix `$` or `0x` for hex, or tick **Hex**. Press Enter in a box to run the scan. |
-| **First Scan** | Starts a search. After the first scan the button reads **New Scan** and starts over. |
-| **Next Scan** | Filters the remaining candidates against fresh memory. |
+| **Scan type** | How to compare (lists below). The list changes after the first scan. |
+| **Value** ... **and** ... | The number to compare with. The second box is only for **Between...**. Decimal; prefix `$` or `0x` for hex, or tick **Hex**. Press Enter in a box to run the scan. |
+| **First scan** | Starts a search. After the first scan the button reads **New scan** and starts over. |
+| **Next scan** | Filters the remaining candidates against fresh memory. |
 | **Undo** | Takes back the last scan (one level). Undoing the first scan resets the search. |
 | **Reset** | Throws the search away. |
-| **Value type:** | `1 byte`, `2 bytes (little endian)`, `2 bytes (big endian)`, `3 bytes (little endian)`, `3 bytes (big endian)`, `4 bytes (little endian)`, `4 bytes (big endian)` |
+| **Value type** | `1 byte`, `2 bytes (little endian)`, `2 bytes (big endian)`, `3 bytes (little endian)`, `3 bytes (big endian)`, `4 bytes (little endian)`, `4 bytes (big endian)` |
 | **Signed** / **BCD** / **Hex** | Signed: two's complement. BCD: two decimal digits per byte (Signed is turned off). Hex: show and type values in hex. Value type, Signed, BCD and the PRG-RAM box are locked once a search runs. |
 
 The result list has the columns **Address**, **Value**, **Previous**, **First scan**. Values refresh live; a value that just
-changed is drawn in amber for about half a second. The line next to the options reads "N result(s) after scan K".
+changed is drawn in amber for about half a second. The line next to the options reads "N results after scan K".
 
 Bottom half, the **Address list** (see [The address list](#the-address-list)).
 
@@ -71,7 +71,7 @@ Compared with the previous scan unless the caption says otherwise.
 | Greater than... / Less than... | is greater / less than Value |
 | Between... | is between the two values |
 | Increased / Decreased | went up / down since the previous scan |
-| Increased by... / Decreased by... | went up / down by exactly Value |
+| Increased by… / Decreased by… | went up / down by exactly Value |
 | Changed / Unchanged | changed / stayed the same since the previous scan |
 | Equal to first scan / Different from first scan | equals / differs from what it was at the first scan |
 
@@ -85,16 +85,16 @@ repository's own scripts: `scripts/bizhawk_style_smb.lua` reads lives from `$075
 game stores "lives minus one". That off-by-one is a good lesson in itself.
 
 1. Start the game and begin playing. Note the number of lives the game shows (say 3).
-2. Open Tools > RAM Search... (Ctrl+F). Leave **Value type:** at `1 byte`, Signed and BCD off.
-3. **Scan type:** `Exact value`, **Value:** `3`, press **First Scan**. Expect many results: the NES has only 2 KB of RAM, but
+2. Open Tools > RAM Search... (Ctrl+F). Leave **Value type** at `1 byte`, Signed and BCD off.
+3. **Scan type** `Exact value`, **Value** `3`, press **First scan**. Expect many results: the NES has only 2 KB of RAM, but
    lots of bytes hold small numbers.
-4. Lose a life, wait until play resumes, and choose **Exact value** `2`, **Next Scan**. Here is the lesson: `$075A` is **not**
+4. Lose a life, wait until play resumes, and choose **Exact value** `2`, **Next scan**. Here is the lesson: `$075A` is **not**
    in the list, because the game stores 2 when 3 lives are shown and 1 when 2 are shown.
 5. Press **Reset** (Undo only goes back one scan) and search without assuming the number:
-   - **First Scan** with `Unknown initial value`.
-   - Lose a life: **Next Scan** with `Decreased`.
-   - Play a little without dying: **Next Scan** with `Unchanged`, a couple of times.
-   - Lose another life: **Next Scan** with `Decreased by...` `1`.
+   - **First scan** with `Unknown initial value`.
+   - Lose a life: **Next scan** with `Decreased`.
+   - Play a little without dying: **Next scan** with `Unchanged`, a couple of times.
+   - Lose another life: **Next scan** with `Decreased by…` `1`.
 6. A handful of results remain, `$075A` among them. Its **Value** is one less than the lives on screen.
 7. Double-click `$075A` (or select it and press Enter, or **Add selected results**) to put it in the address list.
 

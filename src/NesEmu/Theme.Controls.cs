@@ -57,17 +57,38 @@ static partial class Theme
         b.LostFocus += (_, _) => Refresh();
         b.EnabledChanged += (_, _) => Refresh();
         Refresh();
-        // Windows draws a disabled flat button's text dark grey on the dark fill (about 1.5:1): drawn again in Muted (4.5:1)
+        // The text is drawn again here, centred on the button's middle like a drop-down's: Windows lays a flat button's text out
+        // from the font's whole line (tall at the bundled font) and, when that is taller than the button, puts it at the top and
+        // cuts its bottom off; and it draws a disabled button's text dark grey on the dark fill (about 1.5:1), here Muted (4.5:1).
         b.Paint += (_, e) =>
         {
-            if (b.Enabled || b.Image != null || b.Text.Length == 0) return;
+            if (b.Image != null || b.Text.Length == 0 || _dropButtons.TryGetValue(b, out _)) return;
             int k = Math.Max(1, b.FlatAppearance.BorderSize);
             var inner = Rectangle.Inflate(b.ClientRectangle, -k, -k);
-            using (var fill = new SolidBrush(b.BackColor)) e.Graphics.FillRectangle(fill, inner);
-            var flags = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.HidePrefix;
-            TextRenderer.DrawText(e.Graphics, b.Text, b.Font, Rectangle.Inflate(inner, -b.LogicalToDeviceUnits(2), 0), TokTextDisabled, flags);
+            using (var fill = new SolidBrush(ButtonFill(b))) e.Graphics.FillRectangle(fill, inner);
+            var flags = TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | (b.UseMnemonic ? TextFormatFlags.HidePrefix : TextFormatFlags.NoPrefix)
+                | (b.TextAlign is ContentAlignment.TopLeft or ContentAlignment.MiddleLeft or ContentAlignment.BottomLeft ? TextFormatFlags.Left
+                    : b.TextAlign is ContentAlignment.TopRight or ContentAlignment.MiddleRight or ContentAlignment.BottomRight ? TextFormatFlags.Right
+                    : TextFormatFlags.HorizontalCenter);
+            var color = !b.Enabled ? TokTextDisabled : b.ForeColor;
+            TextRenderer.DrawText(e.Graphics, b.Text, b.Font, Rectangle.Inflate(inner, -b.LogicalToDeviceUnits(3), 0), color, flags);
         };
     }
+
+    /// <summary>A themed button's fill now: disabled, pressed, under the mouse, on (a toggle) or normal.</summary>
+    static Color ButtonFill(ButtonBase b)
+    {
+        if (!b.Enabled) return b.BackColor == TokFill ? TokFillDisabled : b.BackColor;
+        bool over = b.ClientRectangle.Contains(b.PointToClient(Cursor.Position));
+        var fa = b.FlatAppearance;
+        if (over && b.Capture && (Control.MouseButtons & MouseButtons.Left) != 0 && !fa.MouseDownBackColor.IsEmpty) return fa.MouseDownBackColor;
+        if (b is CheckBox { Checked: true } or RadioButton { Checked: true } && !fa.CheckedBackColor.IsEmpty) return fa.CheckedBackColor;
+        if (over && !fa.MouseOverBackColor.IsEmpty) return fa.MouseOverBackColor;
+        return b.BackColor;
+    }
+
+    /// <summary>Buttons drawn as drop-downs (<see cref="AttachDropButton"/>): they draw their own text.</summary>
+    static readonly ConditionalWeakTable<Control, object> _dropButtons = new();
 
     /// <summary>
     /// Explicit Segoe UI fonts on inputs and buttons (left from before the theme's fonts) give a row two heights and two
@@ -162,6 +183,32 @@ static partial class Theme
             };
         }
     }
+
+    /// <summary>
+    /// A button that opens a choice, drawn like a drop-down: the control fill, the Edge outline (Cyan with the focus), its text
+    /// from the drop-downs' text edge and their chevron at the right.
+    /// </summary>
+    internal static void AttachDropButton(Button b)
+    {
+        b.TextAlign = ContentAlignment.MiddleLeft;
+        _dropButtons.AddOrUpdate(b, Themed);
+        b.Paint += (_, e) =>
+        {
+            var r = b.ClientRectangle;
+            using (var fill = new SolidBrush(b.Enabled ? TokFill : TokFillDisabled)) e.Graphics.FillRectangle(fill, r);
+            int arrow = b.LogicalToDeviceUnits(18);
+            var text = Rectangle.FromLTRB(r.Left + b.LogicalToDeviceUnits(Tok.DesktopPadX - 2), r.Top, r.Right - arrow, r.Bottom);
+            TextRenderer.DrawText(e.Graphics, b.Text, b.Font, text, b.Enabled ? TokText : TokTextDisabled,
+                TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+            Chevron(e.Graphics, Rectangle.FromLTRB(r.Right - arrow, r.Top, r.Right, r.Bottom), false, Dim, b);
+            using var pen = new Pen(b.Focused ? TokEdgeFocus : b.Enabled ? TokEdge : TokEdgeDisabled);
+            e.Graphics.DrawRectangle(pen, 0, 0, r.Width - 1, r.Height - 1);
+        };
+    }
+
+    /// <summary>The width a drop-down button needs for its text and chevron.</summary>
+    internal static int DropButtonWidth(Button b, string text) =>
+        TextRenderer.MeasureText(text, b.Font).Width + b.LogicalToDeviceUnits(Tok.DesktopPadX - 2 + 18 + 4);
 
     /// <summary>A small chevron centred in a rectangle, pointing up or down.</summary>
     static void Chevron(Graphics g, Rectangle r, bool up, Color color, Control dpiOf)
@@ -301,6 +348,21 @@ static partial class Theme
     /// The mark of a check box or radio button in the theme: an Edge-outlined box on the control fill, Cyan with a Void tick when
     /// checked (Windows draws a white box and a blue tick). Drawn over Windows' mark after it paints.
     /// </summary>
+    /// <summary>A check box mark as <see cref="AttachCheck"/> draws it (for rows of lists with check boxes).</summary>
+    internal static void DrawCheckMark(Graphics g, Rectangle r, bool on, bool enabled, Control dpiOf)
+    {
+        int s = r.Width;
+        var box = new Rectangle(r.X, r.Y, s - 1, s - 1);
+        using (var fill = new SolidBrush(!enabled ? TokFillDisabled : on ? TokAccent : TokFill)) g.FillRectangle(fill, box);
+        using (var pen = new Pen(!enabled ? TokEdgeDisabled : on ? TokAccent : TokEdge)) g.DrawRectangle(pen, box);
+        if (!on) return;
+        var old = g.SmoothingMode;
+        g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        using var tick = new Pen(enabled ? TokOnAccent : Muted, Math.Max(1.5f, s / 7f));
+        g.DrawLines(tick, new[] { new PointF(box.Left + s * 0.22f, box.Top + s * 0.52f), new PointF(box.Left + s * 0.42f, box.Top + s * 0.72f), new PointF(box.Left + s * 0.78f, box.Top + s * 0.28f) });
+        g.SmoothingMode = old;
+    }
+
     static void AttachCheck(ButtonBase c)
     {
         Drawn(c);
@@ -384,7 +446,9 @@ static partial class Theme
         tb.HandleCreated += (_, _) => { Fit(); HideFocusRect(tb); };
         if (tb.IsHandleCreated) { Fit(); HideFocusRect(tb); }
         TrackPainter.Attach(tb);
-        tb.GotFocus += (_, _) => tb.Invalidate();
+        // the dotted focus rectangle comes back when the keyboard moves the focus (WM_UPDATEUISTATE): hidden again each time
+        tb.GotFocus += (_, _) => { HideFocusRect(tb); tb.Invalidate(); };
+        tb.KeyUp += (_, _) => HideFocusRect(tb);
         tb.LostFocus += (_, _) => tb.Invalidate();
     }
 
@@ -518,6 +582,8 @@ static partial class Theme
         {
             case TableLayoutPanel t: AlignTable(t); break;
             case FlowLayoutPanel { WrapContents: false, FlowDirection: FlowDirection.LeftToRight or FlowDirection.RightToLeft } f: AlignFlow(f); break;
+            // a wrapping flow that holds one line (every control on the same top) is a row too
+            case FlowLayoutPanel { FlowDirection: FlowDirection.LeftToRight or FlowDirection.RightToLeft } f when OneLine(f): AlignFlow(f); break;
             case FlowLayoutPanel: break;
             default: AlignAbsolute(root); break;
         }
@@ -532,12 +598,46 @@ static partial class Theme
     static void FitButton(Button b)
     {
         if (b.Image != null || b.Dock != DockStyle.None || b.AutoSize || (b.Text ?? "").Contains('\n')) return;
-        int h = ButtonHeight(b);
+        int h = Math.Max(ButtonHeight(b), GlyphFit(b));
         if (b.Height <= h || b.Height > h * 2 + h / 3) return;
         int textW = TextRenderer.MeasureText(b.Text, b.Font).Width + b.LogicalToDeviceUnits(2 * Tok.DesktopPadX);
         if (textW > b.Width) return; // its text wraps onto a second line: it needs the height
         b.SetBounds(b.Left, b.Top + (b.Height - h) / 2, b.Width, h);
     }
+
+    static int Border(ButtonBase b) => b.FlatStyle == FlatStyle.Flat ? Math.Max(1, b.FlatAppearance.BorderSize) : 2;
+
+    /// <summary>A button that can take a row's height: one line of text, no picture, not docked.</summary>
+    static bool IsRowButton(Control c) => c is Button { Image: null, Dock: DockStyle.None } b && b.Text is { Length: > 0 } t && !t.Contains('\n')
+        && TextRenderer.MeasureText(t, b.Font).Width + b.LogicalToDeviceUnits(2 * Tok.DesktopPadX) <= Math.Max(b.Width, b.AutoSize ? int.MaxValue : 0);
+
+    /// <summary>
+    /// The height of a button in a row with an input: the input's, or more when the text needs it (never cut). An auto-sized
+    /// button stops sizing itself, so the row keeps one height.
+    /// </summary>
+    static int RowButtonHeight(Button b, Control input) => Math.Max(input.Height, GlyphFit(b));
+
+    /// <summary>The least height that shows a line of a themed button's text whole (it is drawn centred, AttachButton): the font's
+    /// em and the borders, with a pixel of air.</summary>
+    internal static int GlyphFit(ButtonBase b) => (int)Math.Ceiling(b.Font.SizeInPoints * b.DeviceDpi / 72f) + 2 * Border(b) + b.LogicalToDeviceUnits(2);
+
+    static void FitRowButton(Button b, Control input)
+    {
+        int h = RowButtonHeight(b, input);
+        StopSizing(b);
+        int top = input.Top + (input.Height - h) / 2; // on the input's centre line
+        if (b.Height != h || b.Top != top) b.SetBounds(b.Left, top, b.Width, h);
+    }
+
+    /// <summary>A button taking a row's height: no longer auto-sized, and without the 23 px least height DpiUi gives auto-sized
+    /// buttons (taller than a text box at the bundled font).</summary>
+    static void StopSizing(Button b)
+    {
+        if (b.AutoSize) { int w = b.Width; b.AutoSize = false; b.Width = w; }
+        if (b.MinimumSize.Height > 0) b.MinimumSize = new Size(b.MinimumSize.Width, 0);
+    }
+
+    static bool IsInput(Control c) => c is TextBox { Multiline: false } or ComboBox or UpDownBase;
 
     /// <summary>
     /// A control changed its height after its form was aligned (its window is made only when its tab page first shows):
@@ -550,6 +650,18 @@ static partial class Theme
     }
 
     static readonly HashSet<Control> _realign = new();
+
+    /// <summary>
+    /// Where a label's text line sits in it: an auto-sized label draws its line at the top, and the line (the font's whole
+    /// height, tall at the bundled font) is what text boxes and drop-downs centre. Check boxes centre their text themselves.
+    /// </summary>
+    static int LineTop(Control l) => l is Label { AutoSize: true, TextAlign: ContentAlignment.TopLeft or ContentAlignment.TopCenter or ContentAlignment.TopRight } ? l.Padding.Top : 0;
+
+    static int LineHeight(Control l) => l is Label { AutoSize: true, TextAlign: ContentAlignment.TopLeft or ContentAlignment.TopCenter or ContentAlignment.TopRight }
+        ? TextRenderer.MeasureText("Ag", l.Font).Height : l.Height;
+
+    /// <summary>The centre of a label's text line (what the audit compares with the field's centre).</summary>
+    static int LineCentre(Control l) => l.Top + LineTop(l) + LineHeight(l) / 2;
 
     /// <summary>A one-line control a label can name.</summary>
     static bool IsField(Control c) => c is ComboBox or UpDownBase or TrackBar or TextBox { Multiline: false } or Button
@@ -580,13 +692,11 @@ static partial class Theme
         var kids = parent.Controls.Cast<Control>().Where(c => c.Dock == DockStyle.None).ToList();
         var fields = kids.Where(IsField).ToList();
         if (fields.Count == 0) return;
-        // a button beside a text box or drop-down sits on its line, so the row has one height and one top
-        foreach (var b in fields.OfType<Button>().ToList())
+        // a button beside a text box or drop-down sits on its centre line and takes its height (more if its text needs it)
+        foreach (var b in fields.OfType<Button>().Where(IsRowButton).ToList())
         {
             int mid = b.Top + b.Height / 2;
-            var input = fields.FirstOrDefault(f => f is TextBox or ComboBox or UpDownBase && mid >= f.Top && mid < f.Bottom
-                && Math.Abs(b.Height - f.Height) <= b.LogicalToDeviceUnits(6) && (b.Image == null || b.Text.Length > 0));
-            if (input != null) b.SetBounds(b.Left, input.Top, b.Width, input.Height);
+            if (fields.FirstOrDefault(f => IsInput(f) && mid >= f.Top && mid < f.Bottom) is { } input) FitRowButton(b, input);
         }
         foreach (var l in kids.Where(IsLineLabel).ToList())
         {
@@ -603,7 +713,7 @@ static partial class Theme
                     _ => ContentAlignment.MiddleLeft,
                 };
             }
-            else l.Top = f.Top + (f.Height - l.Height) / 2;
+            else l.Top = f.Top + (f.Height - LineHeight(l)) / 2 - LineTop(l); // its line on the field's, as the field's text is
         }
     }
 
@@ -642,12 +752,54 @@ static partial class Theme
             l.Anchor = (l.Anchor & (AnchorStyles.Left | AnchorStyles.Right)) | AnchorStyles.Top;
             f.Anchor = (f.Anchor & (AnchorStyles.Left | AnchorStyles.Right)) | AnchorStyles.Top;
         }
+        // a button in a row with an input: the input's height, placed in its cell the way the input is
+        foreach (var b in kids.OfType<Button>().Where(IsRowButton))
+        {
+            var pos = t.GetPositionFromControl(b);
+            if (pos.Row < 0 || t.GetRowSpan(b) != 1) continue;
+            if (kids.FirstOrDefault(k => IsInput(k) && t.GetRowSpan(k) == 1 && t.GetPositionFromControl(k).Row == pos.Row) is not { } input) continue;
+            int h = RowButtonHeight(b, input);
+            StopSizing(b);
+            if (b.Height != h) b.Height = h;
+            b.Anchor = (b.Anchor & (AnchorStyles.Left | AnchorStyles.Right)) | (input.Anchor & (AnchorStyles.Top | AnchorStyles.Bottom));
+            if ((b.Anchor & (AnchorStyles.Top | AnchorStyles.Bottom)) == (AnchorStyles.Top | AnchorStyles.Bottom)) b.Anchor &= ~AnchorStyles.Bottom;
+            b.Margin = new Padding(b.Margin.Left, input.Margin.Top + (input.Height - h) / 2, b.Margin.Right, input.Margin.Bottom);
+        }
+    }
+
+    static bool OneLine(FlowLayoutPanel f) => f.Controls.Count > 1;
+
+    /// <summary>The lines of a flow (controls whose rows overlap), in order; one line before the flow is laid out.</summary>
+    static List<List<Control>> FlowLines(FlowLayoutPanel f)
+    {
+        var kids = f.Controls.Cast<Control>().Where(c => c.Visible || !f.IsHandleCreated).ToList();
+        var lines = new List<List<Control>>();
+        if (!f.IsHandleCreated || !f.WrapContents) { lines.Add(kids); return lines; }
+        foreach (var k in kids)
+        {
+            var line = lines.FirstOrDefault(l => l.Any(o => k.Top - k.Margin.Top < o.Bottom + o.Margin.Bottom && k.Bottom + k.Margin.Bottom > o.Top - o.Margin.Top));
+            if (line == null) lines.Add(line = new List<Control>());
+            line.Add(k);
+        }
+        return lines;
     }
 
     static void AlignFlow(FlowLayoutPanel f)
     {
-        var kids = f.Controls.Cast<Control>().Where(c => c.Visible || !f.IsHandleCreated).ToList();
+        foreach (var line in FlowLines(f)) AlignFlowLine(line);
+    }
+
+    static void AlignFlowLine(List<Control> kids)
+    {
         if (kids.Count < 2) return;
+        // buttons in a row with an input take its height (more only if their text needs it)
+        if (kids.FirstOrDefault(IsInput) is { } input)
+            foreach (var b in kids.OfType<Button>().Where(IsRowButton))
+            {
+                int h = RowButtonHeight(b, input);
+                StopSizing(b);
+                if (b.Height != h) b.Height = h;
+            }
         int row = kids.Max(c => c.Height);
         foreach (var c in kids)
         {
@@ -688,8 +840,24 @@ static partial class Theme
                 foreach (var l in kids.Where(IsLineLabel))
                 {
                     if (FieldFor(l, fields) is not { } f) continue;
-                    int lc = l.Top + l.Height / 2, fc = f.Top + f.Height / 2;
+                    int lc = LineCentre(l), fc = f.Top + f.Height / 2;
                     if (Math.Abs(lc - fc) > 2) issues.Add($"label {l.Text} {lc - fc:+0;-0} px off the centre of {f.GetType().Name} beside it");
+                }
+            }
+            if (standard && c is Button { Visible: true, Image: null } tb && tb.Text is { Length: > 0 } bt && !bt.Contains('\n') && tb.IsHandleCreated
+                && GlyphFit(tb) > tb.Height)
+                issues.Add($"button text taller than the button ({tb.Height} px): " + Name());
+            if (c.HasChildren && c is not (ToolStrip or UpDownBase or ComboBox or DataGridView))
+            {
+                // a button in a row with an input: the input's height (more only when its text needs it), on its centre line
+                var kids = c.Controls.Cast<Control>().Where(k => k.Visible).ToList();
+                foreach (var b in kids.OfType<Button>().Where(IsRowButton))
+                {
+                    int mid = b.Top + b.Height / 2;
+                    if (kids.FirstOrDefault(k => IsInput(k) && mid >= k.Top && mid < k.Bottom) is not { } input) continue;
+                    int want = RowButtonHeight(b, input), off = mid - (input.Top + input.Height / 2);
+                    if (Math.Abs(b.Height - want) > 1 || Math.Abs(off) > 2)
+                        issues.Add($"button \"{b.Text}\" {b.Height} px high, {off:+0;-0} px off the line of the {input.Height} px {input.GetType().Name} beside it (want {want} px)");
                 }
             }
             if (c is TableLayoutPanel { Visible: true } t)
@@ -700,7 +868,7 @@ static partial class Theme
                 {
                     int row = t.GetPositionFromControl(l).Row;
                     if (kids.FirstOrDefault(k => IsField(k) && t.GetPositionFromControl(k).Row == row && t.GetRowSpan(k) == 1) is not { } f) continue;
-                    int lc = l.Top + l.Height / 2, fc = f.Top + f.Height / 2;
+                    int lc = LineCentre(l), fc = f.Top + f.Height / 2;
                     if (Math.Abs(lc - fc) > 2)
                         issues.Add($"label {l.Text} {lc - fc:+0;-0} px off the centre of {f.GetType().Name} in its table row (label {l.Top}+{l.Height} margin {l.Margin}, field {f.Top}+{f.Height} margin {f.Margin} anchor {f.Anchor})");
                 }
@@ -714,6 +882,34 @@ static partial class Theme
     /// <summary>Selftest hook: called with every themed window when it is first shown (the selftest captures and closes dialogs
     /// that would otherwise wait for the user).</summary>
     internal static Action<Form>? ShownHook;
+
+    /// <summary>
+    /// One text edge per column: a text box's, an up-down's and an editable drop-down's text starts <see cref="Tok.DesktopPadX"/>
+    /// less 2 px in, where the drawn drop-downs start theirs (EM_SETMARGINS on the edit window).
+    /// </summary>
+    static void AttachTextInset(Control c)
+    {
+        void Set()
+        {
+            IntPtr edit = c switch
+            {
+                TextBox => c.Handle,
+                UpDownBase ud => ud.Controls.OfType<TextBox>().FirstOrDefault() is { IsHandleCreated: true } t ? t.Handle : IntPtr.Zero,
+                ComboBox { DropDownStyle: ComboBoxStyle.DropDown } => FindWindowExW(c.Handle, IntPtr.Zero, "Edit", null),
+                _ => IntPtr.Zero,
+            };
+            if (edit == IntPtr.Zero) return;
+            int m = c.LogicalToDeviceUnits(Tok.DesktopPadX - 2) - (c is ComboBox ? c.LogicalToDeviceUnits(2) : 0);
+            _ = SendMessage(edit, 0x00D3 /* EM_SETMARGINS */, (IntPtr)3 /* EC_LEFTMARGIN | EC_RIGHTMARGIN */, (IntPtr)(m | (m << 16)));
+        }
+        c.HandleCreated += (_, _) => c.BeginInvoke(Set);
+        c.DpiChangedAfterParent += (_, _) => Set();
+        c.FontChanged += (_, _) => { if (c.IsHandleCreated) Set(); }; // a new font resets the margins
+        if (c.IsHandleCreated) Set();
+    }
+
+    [LibraryImport("user32.dll", EntryPoint = "FindWindowExW", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial IntPtr FindWindowExW(IntPtr parent, IntPtr after, string cls, string? title);
 
     [LibraryImport("user32.dll")]
     private static partial IntPtr GetWindowDC(IntPtr hwnd);

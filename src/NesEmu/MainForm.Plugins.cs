@@ -22,7 +22,7 @@ public sealed partial class MainForm
             {
                 if (Host.IsLoaded && Host.RunningSystem != p.System) continue; // another platform's settings: not while a game runs
                 var platform = p;
-                menu.DropDownItems.Add(new ToolStripMenuItem(platform.Name + " &settings...", null, (_, _) => ShowPlatformSettings(platform))
+                menu.DropDownItems.Add(new ToolStripMenuItem(platform.Name + " &settings…", null, (_, _) => ShowPlatformSettings(platform))
                 {
                     ToolTipText = platform.Plugin is { } info ? $"From the plugin {info.Name} {info.Version}" : null,
                 });

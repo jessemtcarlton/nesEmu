@@ -121,7 +121,7 @@ BeamRacer carries the NES cheat files of libretro-database (CC BY-SA 4.0) inside
    compared). The status line names the best match: "<game> (best match for this ROM): N cheats, M checked". If nothing
    matches it says "No matching game found - search for it above."
 3. To pick another game, type in **Search all games...**.
-4. Tick the cheats you want (**Check all** / **Check none** help), then **Add checked**. **Cancel** adds nothing.
+4. Tick the cheats you want (**Tick all** / **Untick all** help), then **Add ticked**. **Cancel** adds nothing.
 5. The chosen cheats are added to the game's list **disabled** ("Nothing is enabled until you tick it in the Cheats window").
    Codes already in the list are skipped; the line under the list reports "Cheat database: N cheat(s) imported, M already in the
    list, K skipped."

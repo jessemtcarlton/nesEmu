@@ -295,7 +295,7 @@ public partial class MainActivity : Activity
         GamepadInput.PadUsed = GamepadUsed;
         ApplyTouchMode();
 
-        _openButton = UiUtil.StyleBtn(this, new Button(this) { Text = "Open ROM" });
+        _openButton = UiUtil.StyleBtn(this, new Button(this) { Text = "Open ROM…" });
         _openButton.Click += (_, _) => OpenRomPicker();
 
         _fpsText = new TextView(this) { Typeface = UiUtil.MonoFace(this), TextSize = 11 }; // small: the timing lines under it fit a phone held upright

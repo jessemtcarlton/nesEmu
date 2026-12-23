@@ -23,11 +23,11 @@ stores lives minus one.
 ### 1. Search
 
 1. Start a game. Open Tools > RAM Search... (Ctrl+F).
-2. **Value type:** `1 byte`. **Scan type:** `Unknown initial value`. **First Scan**. Every address is a candidate.
-3. Lose a life. When play resumes, **Scan type:** `Decreased`, **Next Scan**.
-4. Without dying, play a few seconds and run **Next Scan** with `Unchanged`. Repeat two or three times: this throws out timers
+2. **Value type** `1 byte`. **Scan type** `Unknown initial value`. **First scan**. Every address is a candidate.
+3. Lose a life. When play resumes, **Scan type** `Decreased`, **Next scan**.
+4. Without dying, play a few seconds and run **Next scan** with `Unchanged`. Repeat two or three times: this throws out timers
    and positions.
-5. Lose another life and run **Next Scan** with `Decreased by...`, Value `1`.
+5. Lose another life and run **Next scan** with `Decreased by…`, Value `1`.
 6. If more than a few results remain, repeat steps 4 and 5. Watch the **Value** column: the right byte moves exactly when the
    lives counter does.
 

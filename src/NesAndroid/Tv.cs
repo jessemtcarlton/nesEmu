@@ -78,7 +78,7 @@ public static class Tv
         }
         string what = i.Action switch
         {
-            Intent.ActionOpenDocumentTree => "This device has no folder picker. Games still open one at a time with \"Open file…\" or from a file manager (\"Open with\" BeamRacer).",
+            Intent.ActionOpenDocumentTree => "This device has no folder picker. Games still open one at a time with \"Open ROM…\" or from a file manager (\"Open with\" BeamRacer).",
             Intent.ActionCreateDocument => "This device has no file picker to save with. Install a file manager app, then try again.",
             _ => "This device has no file picker. Install a file manager app, then try again.",
         };

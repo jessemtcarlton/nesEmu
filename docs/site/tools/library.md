@@ -15,7 +15,7 @@ Code: `src/NesCore/Library/RomIndex.cs` (index and scan), `src/NesCore/Library/S
 - Desktop: File > Library... (Ctrl+Shift+O). Window title "Library". The folder button at the bottom right ("Choose library
   folder…" or "Folder: <path>") has Change folder…, Reload (F5), Open in Explorer, "Show library when BeamRacer starts without a
   game" and "Download box art (libretro-thumbnails on GitHub)".
-- Android: Menu > Game > Library…, with **Open file…**, **+ Add folder…**, **Box art** and **Close**. Android keeps several
+- Android: Menu > Game > Library…, with **Open ROM…**, **+ Add folder…**, **Box art** and **Close**. Android keeps several
   folders.
 
 ## Two kinds of folder

@@ -234,13 +234,13 @@ public class CheatsActivity : Activity
         new AlertDialog.Builder(this)!
             .SetTitle(game.Name + " (" + cheats.Count + ")")!
             .SetMultiChoiceItems(labels, chosen, (_, e) => chosen[e.Which] = e.IsChecked)!
-            .SetPositiveButton("Add checked", (_, _) =>
+            .SetPositiveButton("Add ticked", (_, _) =>
             {
                 var r = new CheatImportResult();
                 for (int i = 0; i < cheats.Count; i++) if (chosen[i]) r.Cheats.Add(cheats[i]);
                 AddImported(r, "Cheat database");
             })!
-            .SetNeutralButton("Other game...", (_, _) => PickGame())!
+            .SetNeutralButton("Other game…", (_, _) => PickGame())!
             .SetNegativeButton("Cancel", (_, _) => { })!
             .Show();
     }

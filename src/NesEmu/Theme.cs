@@ -146,7 +146,8 @@ static partial class Theme
         // labels onto their controls' centre lines once the controls have their final (DPI-scaled) sizes (Theme.Controls.cs)
         f.Load += (_, _) => AlignRows(f);
         f.DpiChanged += (_, _) => f.BeginInvoke(() => { if (!f.IsDisposed) AlignRows(f); });
-        f.Shown += (_, _) => ShownHook?.Invoke(f);
+        // and again once shown: flows and tables have laid out their lines by then (a wrapping flow is aligned line by line)
+        f.Shown += (_, _) => { AlignRows(f); ShownHook?.Invoke(f); };
     }
 
     /// <summary>Themes one control and its children (and children added later).</summary>
@@ -190,6 +191,8 @@ static partial class Theme
         if (_themed.TryGetValue(c, out _)) return; // once per control: the walk runs again when it moves to another parent
         _themed.Add(c, Themed);
         UnifyFont(c);
+        // a scrolling panel's scroll bars dark like the lists' (Windows draws them light)
+        if (c is Panel { AutoScroll: true } or FlowLayoutPanel { AutoScroll: true } or TableLayoutPanel { AutoScroll: true }) DarkControlTheme(c, "DarkMode_Explorer");
         switch (c)
         {
             case MenuStrip or StatusStrip or ToolStrip:
@@ -214,9 +217,10 @@ static partial class Theme
                 c.ForeColor = Ink;
                 switch (c)
                 {
-                    case TextBox tb: tb.BorderStyle = BorderStyle.FixedSingle; break;
+                    case TextBox tb: tb.BorderStyle = BorderStyle.FixedSingle; if (tb.Parent is not UpDownBase) AttachTextInset(tb); break;
                     case RichTextBox rtb when rtb.BorderStyle != BorderStyle.None: rtb.BorderStyle = BorderStyle.FixedSingle; break;
-                    case ListBox lb when lb.BorderStyle != BorderStyle.None: lb.BorderStyle = BorderStyle.FixedSingle; break;
+                    case ListBox lb when lb.BorderStyle != BorderStyle.None: lb.BorderStyle = BorderStyle.FixedSingle; OwnListBox(lb); break;
+                    case ListBox lb: OwnListBox(lb); break;
                 }
                 DarkControlTheme(c, "DarkMode_Explorer"); // dark scroll bars
                 if (c is not (TextBoxBase { BorderStyle: BorderStyle.None } or ListBox { BorderStyle: BorderStyle.None }) && c.Parent is not UpDownBase)
@@ -227,12 +231,14 @@ static partial class Theme
                 ud.ForeColor = Ink;
                 DarkControlTheme(c, "DarkMode_Explorer");
                 AttachUpDown(ud);
+                AttachTextInset(ud);
                 break;
             case ComboBox cb:
                 cb.BackColor = Raised;
                 cb.ForeColor = Ink;
                 DarkControlTheme(c, "DarkMode_CFD"); // the open list's dark scroll bar; the control itself is drawn by AttachCombo
                 AttachCombo(cb);
+                AttachTextInset(cb);
                 break;
             case ListView lv:
                 lv.BackColor = Void;
@@ -264,6 +270,10 @@ static partial class Theme
             case DataGridView g:
                 g.BackgroundColor = Void;
                 g.GridColor = Rim;
+                // single lines in Rim: the 3-D borders are drawn in the system's light colours
+                if (g.CellBorderStyle != DataGridViewCellBorderStyle.None) g.CellBorderStyle = DataGridViewCellBorderStyle.Single;
+                g.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
+                g.RowHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
                 g.BorderStyle = BorderStyle.None;
                 g.EnableHeadersVisualStyles = false;
                 g.DefaultCellStyle.BackColor = Void;
@@ -317,6 +327,8 @@ static partial class Theme
                 // tabs drawn as the theme's section tabs: Dim names, the open one in Ink on Raised with a cyan underline;
                 // the strip beside the tabs (which Windows paints white) is painted Night
                 tc.DrawMode = TabDrawMode.OwnerDrawFixed;
+                // the tokens' padding around a tab's name (Windows' default is tight at the bundled font)
+                tc.Padding = new Point(tc.LogicalToDeviceUnits(NesCore.Branding.ControlTokens.DesktopPadX + 4), tc.LogicalToDeviceUnits(4));
                 tc.DrawItem += DrawTab;
                 TabStripPainter.Attach(tc);
                 break;
@@ -349,7 +361,30 @@ static partial class Theme
     }
 
     /// <summary>Rows are drawn by <see cref="DrawRow"/> (small icons included); lists with check boxes keep the list's own drawing.</summary>
-    static bool OwnRows(ListView lv) => !lv.CheckBoxes && lv.StateImageList == null;
+    static bool OwnRows(ListView lv) => lv.StateImageList == null;
+
+    /// <summary>A list box's rows drawn in the theme: the chosen row on the "on" fill with a cyan mark (Windows draws it in its
+    /// blue). Check box lists keep Windows' drawing (they can't be owner-drawn).</summary>
+    static void OwnListBox(ListBox lb)
+    {
+        if (lb is CheckedListBox || lb.DrawMode != DrawMode.Normal) return;
+        lb.DrawMode = DrawMode.OwnerDrawFixed;
+        lb.ItemHeight = Math.Max(lb.ItemHeight, TextRenderer.MeasureText("Ag", lb.Font).Height + lb.LogicalToDeviceUnits(2));
+        lb.DrawItem += (_, e) =>
+        {
+            if (e.Index < 0 || e.Index >= lb.Items.Count) return;
+            bool sel = (e.State & DrawItemState.Selected) != 0;
+            using (var b = new SolidBrush(sel ? C(NesCore.Branding.ControlTokens.FillOn) : lb.BackColor)) e.Graphics.FillRectangle(b, e.Bounds);
+            if (sel)
+            {
+                using var mark = new SolidBrush(lb.Focused ? Cyan : Dim);
+                e.Graphics.FillRectangle(mark, e.Bounds.Left, e.Bounds.Top, Math.Max(2, lb.LogicalToDeviceUnits(3)), e.Bounds.Height);
+            }
+            var r = Rectangle.FromLTRB(e.Bounds.Left + lb.LogicalToDeviceUnits(6), e.Bounds.Top, e.Bounds.Right - 2, e.Bounds.Bottom);
+            TextRenderer.DrawText(e.Graphics, lb.GetItemText(lb.Items[e.Index]), lb.Font, r, lb.Enabled ? Ink : Muted,
+                TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+        };
+    }
 
     /// <summary>
     /// Column widths are written in 96-DPI units throughout the app; Windows does not scale a list's columns with the form, so
@@ -399,6 +434,13 @@ static partial class Theme
             _ => TextFormatFlags.Left,
         };
         int pad = lv.LogicalToDeviceUnits(e.ColumnIndex == 0 ? 6 : 4);
+        if (e.ColumnIndex == 0 && lv.CheckBoxes)
+        {
+            // the row's check box in the theme (Edge box on the fill, Cyan with a Void tick when ticked), where Windows puts its own
+            int bs = lv.LogicalToDeviceUnits(13), bx = e.Bounds.Left + lv.LogicalToDeviceUnits(3), by = e.Bounds.Top + (e.Bounds.Height - bs) / 2;
+            DrawCheckMark(g, new Rectangle(bx, by, bs, bs), e.Item.Checked, lv.Enabled, lv);
+            pad = lv.LogicalToDeviceUnits(3) + bs + lv.LogicalToDeviceUnits(6);
+        }
         if (e.ColumnIndex == 0 && lv.SmallImageList is { } icons)
         {
             // the row's icon (e.g. an achievement badge), centred in its slot; the slot stays empty until the image arrives
