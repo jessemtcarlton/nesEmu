@@ -261,6 +261,13 @@ static class CbmTest
         Check(b.StateHash() == h2, $"{n}: raw snapshot (rewind / run-ahead) round trip");
     }
 
+    /// <summary>Loads a file; a refusal is false (the check it feeds reports FAIL) instead of ending the run.</summary>
+    static bool LoadOrFail(CbmMachine m, string name, byte[] data)
+    {
+        try { m.Load(name, data); return true; }
+        catch (InvalidDataException ex) { Console.WriteLine($"      {name}: {ex.Message}"); return false; }
+    }
+
     static void Cartridge()
     {
         // a C64 8 KB cartridge with the CBM80 autostart: writes a marker and loops
@@ -278,15 +285,15 @@ static class CbmTest
         prefixed[0] = 0x00; prefixed[1] = 0x80;
         rom.CopyTo(prefixed, 2);
         var pm = new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
-        pm.Load("dump.bin", prefixed);
+        bool pLoaded = LoadOrFail(pm, "dump.bin", prefixed);
         Frames(pm, 30);
-        Check(pm.Ram[0xC000] == 0x77, "C64: a .bin dump with a $8000 load address in front autostarts");
+        Check(pLoaded && pm.Ram[0xC000] == 0x77, "C64: a .bin dump with a $8000 load address in front autostarts");
         var quarter = new byte[0x1000];
         rom.AsSpan(0, 0x1000).CopyTo(quarter);
         var qm = new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
-        qm.Load("quarter.bin", quarter);
+        bool qLoaded = LoadOrFail(qm, "quarter.bin", quarter);
         Frames(qm, 30);
-        Check(qm.Ram[0xC000] == 0x77, "C64: a 4 KB .bin dump with CBM80 autostarts (mirrored in the 8 KB window)");
+        Check(qLoaded && qm.Ram[0xC000] == 0x77, "C64: a 4 KB .bin dump with CBM80 autostarts (mirrored in the 8 KB window)");
         // a VIC-20 cartridge at A000h with the A0CBM signature
         var v = new byte[0x2000];
         v[0] = 0x09; v[1] = 0xA0; v[2] = 0x09; v[3] = 0xA0;
