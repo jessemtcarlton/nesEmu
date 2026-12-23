@@ -343,6 +343,16 @@ static class CbmTest
         catch (InvalidDataException ex) { Console.WriteLine($"      {name}: {ex.Message}"); return false; }
     }
 
+    /// <summary>An 8 KB C64 cartridge image with the CBM80 signature that starts at 8009h with <paramref name="code"/>.</summary>
+    static byte[] Autostart8K(byte[] code)
+    {
+        var rom = new byte[0x2000];
+        rom[0] = 0x09; rom[1] = 0x80; rom[2] = 0x09; rom[3] = 0x80;
+        rom[4] = 0xC3; rom[5] = 0xC2; rom[6] = 0xCD; rom[7] = 0x38; rom[8] = 0x30;
+        code.CopyTo(rom, 9);
+        return rom;
+    }
+
     static void Cartridge()
     {
         var booted = Empty(CbmKind.C64);
@@ -462,6 +472,25 @@ static class CbmTest
         bool same = true;
         for (int i = 0; i < 32; i++) same &= vm64.Peek((ushort)(0xFD30 + i)) == BootVector(i);
         Check(same, "C64: the table of RAM vectors at FD30h holds what RESTOR sets at 0314h-0333h");
+        // an IRQ handler ending with JMP EA7Eh (BadLands, Cyberball): the KERNAL acknowledges CIA 1 there and returns, so the next
+        // interrupt is the next timer underflow (about one a frame) and the main loop keeps running, as on the original (black box).
+        // IOINIT, 0314 = handler, CLI, loop: INC 03F4; handler: INC 03F0/03F1, JMP EA7E
+        var ack = Autostart8K([0x20, 0x84, 0xFF, 0x78, 0xA9, 0x1E, 0x8D, 0x14, 0x03, 0xA9, 0x80, 0x8D, 0x15, 0x03, 0x58, 0xEE, 0xF4, 0x03, 0x4C, 0x18, 0x80,
+            0xEE, 0xF0, 0x03, 0xD0, 0x03, 0xEE, 0xF1, 0x03, 0x4C, 0x7E, 0xEA]);
+        var am = new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+        am.Load("ack.bin", ack);
+        Frames(am, 60);
+        int irqs = am.Ram[0x03F0] | am.Ram[0x03F1] << 8;
+        Check(irqs is > 40 and < 120 && am.Cpu.PC is >= 0x8018 and <= 0x801D, $"C64: an IRQ handler ending at EA7Eh is acknowledged ({irqs} interrupts in 60 frames, PC ${am.Cpu.PC:X4})");
+        // MEMTOP's setting half at FE2Dh (Ninja Remix): X / Y into 0283h / 0284h even with the carry set, X and Y kept (the original's
+        // result as a black box). MEMSIZ = 1111, X = 34, Y = 56, SEC, JSR FE2D, X / Y / MEMSIZ -> 03F2 / 03F3 / 03F0-03F1
+        var mt = Autostart8K([0xA9, 0x11, 0x8D, 0x83, 0x02, 0x8D, 0x84, 0x02, 0xA2, 0x34, 0xA0, 0x56, 0x38, 0x20, 0x2D, 0xFE, 0x8E, 0xF2, 0x03,
+            0x8C, 0xF3, 0x03, 0xAD, 0x83, 0x02, 0x8D, 0xF0, 0x03, 0xAD, 0x84, 0x02, 0x8D, 0xF1, 0x03, 0x4C, 0x2B, 0x80]);
+        var mm = new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+        mm.Load("memtop.bin", mt);
+        Frames(mm, 10);
+        string mtGot = Convert.ToHexString(mm.Ram, 0x03F0, 4);
+        Check(mtGot == "34563456", $"C64: FE2Dh sets MEMSIZ from X / Y (0283 0284 X Y = {mtGot}, original 34563456)");
         // joystick 1 shares CIA 1's port B with the keyboard rows: held up it closes row 0 in every column, and the KERNAL's scan
         // reads the highest key number, "1" (Congo Bongo's "1 for one player" prompt takes it), as the original does as a black box
         var jm = Empty(CbmKind.C64);

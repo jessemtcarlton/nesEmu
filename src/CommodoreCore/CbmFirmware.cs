@@ -76,7 +76,7 @@ public sealed partial class CbmFirmware
         Reset, Nmi, Brk, Cold, Warm, BasicStep, SysReturn,
         Cint, Ioinit, Ramtas, Restor, Vector, Setmsg, Second, Tksa, Memtop, Membot, Scnkey, Settmo, Acptr, Ciout, Untlk, Unlsn,
         Listen, Talk, Readst, Setlfs, Setnam, Open, Close, Chkin, Chkout, Clrchn, Chrin, Chrout, Load, Save, Settim, Rdtim, Stop,
-        Getin, Clall, Udtim, Screen, Plot, Iobase, ClearScreen, ResetAfterCartridge, InitEditor, IrqAfterClock, StopKey, InitVic, ColourPointer,
+        Getin, Clall, Udtim, Screen, Plot, Iobase, ClearScreen, ResetAfterCartridge, InitEditor, IrqAfterClock, StopKey, InitVic, ColourPointer, SetMemtop,
     }
 
     // well-known addresses per machine
@@ -154,6 +154,9 @@ public sealed partial class CbmFirmware
         Stub((ushort)(_irqMain + 3), Trap.IrqAfterClock);
         Put(_irqExit, 0x68, 0xA8, 0x68, 0xAA, 0x68, 0x40); // PLA TAY PLA TAX PLA RTI
         if (_kind == CbmKind.Vic20) Put((ushort)(_irqExit - 3), 0xAD, 0x24, 0x91); // EB15: LDA 9124 (acknowledges VIA 2's timer) then the exit
+        // EA7E: LDA DC0D (acknowledges CIA 1) then the exit; BadLands' and Cyberball's handlers end with JMP EA7E, and an IRQ handler
+        // doing that on the original (black box) is not entered again until the next timer underflow
+        else Put((ushort)(_irqExit - 3), 0xAD, 0x0D, 0xDC);
         Put(_nmiEntry, 0x78, 0x6C, 0x18, 0x03); // SEI, JMP (0318)
         Put(_nmiMain, 0x48, 0x8A, 0x48, 0x98, 0x48); // PHA TXA PHA TYA PHA, then the routine
         Stub((ushort)(_nmiMain + 5), Trap.Nmi);
@@ -187,10 +190,12 @@ public sealed partial class CbmFirmware
         // VIC-II set-up alone (E5A0h: the Fun Play / Power Play cartridges call it; the original, run as a black box, sets the video
         // registers there and leaves HIBASE, the CIAs and the screen alone; the VIC-20's is E5C3h, which Tomarc the Barbarian calls),
         // and the colour RAM pointer F3h / F4h set from the screen line pointer D1h / D2h (C64 EA24h, VIC-20 EAB2h: Menagerie; the
-        // original, run as a black box, gives D800h / 9400h + the line's offset within its 1 KB)
+        // original, run as a black box, gives D800h / 9400h + the line's offset within its 1 KB), and on the C64 MEMTOP's setting half
+        // at FE2Dh (Ninja Remix: X / Y into 0283h / 0284h whatever the carry, as the original does)
         (ushort At, Trap T)[] inner = _kind == CbmKind.C64
             ? [(0xFD50, Trap.Ramtas), (0xFD15, Trap.Restor), (0xFDA3, Trap.Ioinit), (0xFF5B, Trap.Cint), (0xE544, Trap.ClearScreen), (0xE518, Trap.InitEditor),
-               (0xEA87, Trap.Scnkey), (0xF6BC, Trap.StopKey), (0xE5A0, Trap.InitVic), (0xEA24, Trap.ColourPointer)]
+               (0xEA87, Trap.Scnkey), (0xF6BC, Trap.StopKey), (0xE5A0, Trap.InitVic), (0xEA24, Trap.ColourPointer),
+               (0xFE2D, Trap.SetMemtop)]
             : [(0xFD8D, Trap.Ramtas), (0xFD52, Trap.Restor), (0xFDF9, Trap.Ioinit), (0xE518, Trap.Cint), (0xE55F, Trap.ClearScreen),
                (0xE5C3, Trap.InitVic), (0xEAB2, Trap.ColourPointer)];
         foreach (var (at, t) in inner) Stub(at, t);
@@ -322,6 +327,7 @@ public sealed partial class CbmFirmware
                 // as a black box); CINT moves it to HIBASE afterwards
                 if (_kind == CbmKind.Vic20) { Poke(0x9002, Peek(0x9002) & 0x7F); Poke(0x9005, 0xC0); }
                 break;
+            case Trap.SetMemtop: Poke(Memsiz, c.X); Poke(Memsiz + 1, c.Y); break;
             case Trap.ColourPointer: PokeWord(0xF3, (_kind == CbmKind.C64 ? 0xD800 : 0x9400) | (Word(Pnt) & 0x3FF)); break;
             case Trap.Screen: c.X = (byte)Columns; c.Y = (byte)Rows; break;
             case Trap.Plot:

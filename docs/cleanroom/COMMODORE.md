@@ -50,8 +50,37 @@ CIA / VIA FLAG input, and the true 1541 runs its own DOS ROM over the IEC bus.
 built-in; Built-in; Original. The originals are recognized by size and hardware vectors only and run as black boxes; their CRC
 is the `IBiosCore` identity in states and netplay (built-in = 0).
 
+**Entries behind the jump table.** Cartridges call routines inside the KERNAL that the guides do not list, and expect the
+original's side effects. Each was found from a cartridge's own code (its JSR / JMP targets and the vectors it stores, seen with
+`NesTest cbmprobe --trace`) and its effect taken from the original KERNAL run as a black box on a small test cartridge: the
+registers and RAM after the call (`cbmprobe --original <dir> --at <pc>` dumps 0000h-03FFh when the program gets back). No ROM
+byte was read. The built-in KERNAL has a stub at each:
+
+| Address | Called by | Effect observed with the original |
+|---|---|---|
+| C64 FCEFh | Miner 2049er, Lunar Leeper, Sammy Lightfoot (their start vector at 8000h) | the reset after the cartridge check: I/O, RAM, vectors, screen, then BASIC's cold start through A000h (the cartridge's ROMH) |
+| C64 E518h | Kindercomp | the screen editor's start-up with the VIC-II set up; CIA 1's timer left alone (DC0E unchanged) |
+| C64 FF81h / FF5Bh (CINT) | Galaxian and most cartridges | as E518h, then CIA 1's timer A started with its interrupt enabled; with HIBASE 0 (power-on RAM, no RAMTAS yet) the screen is cleared bottom row first, each row at HIBASE as it is then: 0280h-03E7h is cleared, HIBASE becomes 20h on the way and the rows above land at 2000h, so zero page and the stack survive |
+| C64 EA31h / EA34h | Kindercomp (0314h = EA34h) | the IRQ routine is JSR UDTIM first; EA34h is the rest (the clock does not advance) |
+| C64 EA87h, F6BCh | 64 Doctor | the keyboard scan (C5h / CBh, the buffer) and the STOP key update (91h) |
+| C64 EB81h, EBC2h, EC03h, EC78h | 64 Doctor (EB81h) | the keyboard decode tables: PETSCII by key number (C64-wiki memory map for the places; the bytes are BeamRacer's own decoding; modifier and empty entries unverified) |
+| C64 E5A0h | Fun Play / Power Play menus | the VIC-II registers alone (D011 1Bh, D016 C8h, D018 15h, D020 / D021 light blue / blue); HIBASE, CIAs and screen untouched |
+| C64 FD30h | Action Replay cartridges (copy it to 0314h) | RESTOR's table of the RAM vectors 0314h-0333h (C64-wiki memory map for the place) |
+| C64 EA24h, VIC-20 EAB2h | Menagerie (VIC-20) | F3h / F4h = D800h / 9400h + (D1h / D2h AND 3FFh) |
+| VIC-20 E5C3h | Tomarc the Barbarian | the VIC registers to fixed defaults (9002h 16h, 9005h C0h, whatever HIBASE holds); CINT moves the screen to HIBASE afterwards |
+| VIC-20 E518h (CINT) | most cartridges | the VIC and the editor; VIA 2's interrupts left off |
+
+Other behaviour taken from the originals as black boxes: the reset enters a "CBM80" / "A0CBM" cartridge with the chips as
+the reset line left them (processor port DDR 0, CIA 1's timers stopped and masked); the C64's keyboard scan keeps the highest
+key number when several keys are down (joystick 1 up closes row 0 in every column and reads as "1", key 56, which Congo
+Bongo's player prompt takes); the key number in CBh is drive line * 8 + sense line on the VIC-20 as on the C64 (A = 11h); the
+power-on colours are the guides' (C64 light blue on blue, text light blue 0Eh; VIC-20 white screen, cyan border, blue text 06h).
+
 ## Known limitations
 
+- Cartridges that run their own BASIC program through the original BASIC ROM's internals (C64 Tenpins: E453h, E3BFh, then the
+  interpreter at A7AEh) and programs that checksum the ROMs (VIC-20 Predator sums A000h-C0FEh, the first page of BASIC included)
+  need the original ROMs.
 - Built-in BASIC: no REL files; floating point is .NET double rounded to
   the 5-byte format on store, so the last digit of some results differs from the original ROM's.
 - Built-in KERNAL: the serial bus routines (TALK / LISTEN / ACPTR / CIOUT) talk to the virtual drive directly, not over the
