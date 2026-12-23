@@ -19,8 +19,11 @@ public static class Tv
     public static bool Is(Context c)
     {
         if (_is is { } v) return v;
+        // the UI mode type from the configuration, not UiModeManager: on some Android versions UiModeManager.CurrentModeType asks the
+        // context for its display id, and an activity's context passed to AttachBaseContext has none yet (it threw at startup)
         int mode = 0;
-        if (c.GetSystemService(Context.UiModeService) is UiModeManager ui) mode = (int)ui.CurrentModeType;
+        try { mode = (int)(c.Resources?.Configuration?.UiMode ?? 0) & (int)Android.Content.Res.UiMode.TypeMask; }
+        catch (Java.Lang.Exception) { }
         bool leanback = c.PackageManager?.HasSystemFeature(PackageManager.FeatureLeanback) == true;
         _is = TvMode.IsTv(mode, leanback);
         return _is.Value;
