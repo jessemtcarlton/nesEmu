@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text;
 using CommodoreCore;
 using NesCore;
@@ -40,6 +41,8 @@ static class CbmTest
         {
             string n = kind == CbmKind.C64 ? "C64" : "VIC-20";
             BiosRefusals(kind, n);
+            OpenRewind(kind, n);
+            RomsFollowBios(kind, n);
             BrotliBomb(Empty(kind), n);
         }
         if (roms != null) Originals(roms, shots);
@@ -289,6 +292,51 @@ static class CbmTest
             $"{n}: a refused state naming the built-in firmware leaves the originals in use ({got}, BiosId {on.BiosId:X8} before {want:X8})");
         try { on.LoadState(good); Check(on.BiosId == BiosIds.BuiltIn, $"{n}: a good state from the built-in firmware loads and switches to it"); }
         catch (Exception e) { Check(false, $"{n}: a good state from the built-in firmware loads ({e.GetType().Name}: {e.Message})"); }
+    }
+
+    /// <summary>The ROMs the bus reads follow the firmware a state switches to: a good state from the built-in firmware, loaded on the
+    /// originals, reads the built-in KERNAL and character ROM (the CPU runs the built-in traps over the KERNAL it reads, so a stale
+    /// KERNAL would run them over the original). The stand-in originals carry a character ROM the built-in one does not have.</summary>
+    static void RomsFollowBios(CbmKind kind, string n)
+    {
+        var fromBuiltIn = Empty(kind);
+        Frames(fromBuiltIn, 20);
+        byte[] good = fromBuiltIn.SaveState();
+        var originals = new CbmRoms(Enumerable.Repeat((byte)0xEA, 0x2000).ToArray(), Enumerable.Repeat((byte)0xEA, 0x2000).ToArray(), Enumerable.Repeat((byte)0x5A, 0x1000).ToArray());
+        var on = Empty(kind, false, originals);
+        Frames(on, 20);
+        byte[] Rom(CbmMachine m, string field) => (byte[])m.GetType().GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(m)!;
+        bool startsOnOriginals = Rom(on, "_chargen").AsSpan().SequenceEqual(originals.Chargen);
+        try
+        {
+            on.LoadState(good);
+            bool sameRoms = Rom(on, "_chargen").AsSpan().SequenceEqual(Rom(fromBuiltIn, "_chargen"))
+                && Rom(on, "_kernal").AsSpan().SequenceEqual(Rom(fromBuiltIn, "_kernal"))
+                && Rom(on, "_basic").AsSpan().SequenceEqual(Rom(fromBuiltIn, "_basic"));
+            Check(startsOnOriginals && sameRoms && on.BiosId == BiosIds.BuiltIn,
+                $"{n}: after a good state from the built-in firmware, the bus reads the built-in ROMs (BiosId {on.BiosId:X8}, original character ROM before: {startsOnOriginals})");
+        }
+        catch (Exception e) { Check(false, $"{n}: a good state from the built-in firmware loads on the originals ({e.GetType().Name}: {e.Message})"); }
+    }
+
+    /// <summary>Every rewind or rollback across an OPEN: a state from before a channel was opened is loaded while the channel is open. The
+    /// state empties the channel's buffer (it had none then), and the load goes through: the array field is nullable, and the
+    /// console's channel is closed again afterwards. The channel is opened as a direct-access buffer (no disk needed).</summary>
+    static void OpenRewind(CbmKind kind, string n)
+    {
+        var m = Empty(kind);
+        Frames(m, 20);
+        byte[] before = m.SaveState(); // channel 2 closed
+        uint hash = m.StateHash();
+        var drive = (VirtualDrive)m.GetType().GetField("Drive8")!.GetValue(m)!; // both machines have one, on their own types
+        var data = (Array)typeof(VirtualDrive).GetField("_data", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(drive)!;
+        data.SetValue(new byte[256], 2); // what OPEN 2,8,2 with "#" leaves
+        string got;
+        try { m.LoadState(before); got = "loaded"; }
+        catch (InvalidDataException e) { got = "refused: " + e.Message; }
+        catch (Exception e) { got = "threw " + e.GetType().Name; }
+        Check(got == "loaded" && data.GetValue(2) == null && m.StateHash() == hash,
+            $"{n}: a state from before an OPEN loads while the channel is open, and the channel is closed again ({got}, buffer {(data.GetValue(2) == null ? "empty" : "kept")}, same state {m.StateHash() == hash})");
     }
 
     /// <summary>A state whose Brotli body inflates to 64 MB (a few kilobytes of Brotli) is refused, and the load allocates no more than

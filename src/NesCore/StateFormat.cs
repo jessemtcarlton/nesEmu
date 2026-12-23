@@ -139,7 +139,7 @@ sealed class StateDocument
     long _valueBudget;
 
     /// <summary>One value per this many bytes of the body at most. Measured on the 526 NES state loads of statecompat (fixtures from
-    /// earlier builds): the densest holds one value per 774 bytes, so 64 leaves a wide margin, and the objects a hostile body can make
+    /// earlier builds): the densest holds one value per 663 bytes (Castlevania III, its MMC5), so 64 leaves a wide margin, and the objects a hostile body can make
     /// stay about its own size.</summary>
     const int BodyBytesPerValue = 64;
 
@@ -340,7 +340,7 @@ sealed class StateDocument
             int i = same ? k : src.Layout.Find(f);
             if (i < 0) continue;
             var cur = f.GetValue(target);
-            var nv = Convert(src.Layout.Fields[i].Kind, src.Values[i], f.FieldType, cur);
+            var nv = Convert(src.Layout.Fields[i].Kind, src.Values[i], f.FieldType, cur, f.IsDefined(typeof(StateNullableAttribute), false));
             // readonly arrays and parts are made by the constructor and never null: a state that says otherwise is damaged
             // (or hostile) and would only fail later, in the middle of a frame
             if (nv == null && cur != null && f.IsInitOnly) throw new InvalidDataException($"Save state is corrupt ({type.Name}.{f.Name} is missing)");
@@ -355,7 +355,7 @@ sealed class StateDocument
         }
     }
 
-    object? Convert(string kind, object? v, Type t, object? cur)
+    object? Convert(string kind, object? v, Type t, object? cur, bool nullableItems = false)
     {
         if (ReferenceEquals(v, Keep)) return cur;
         bool prim = t.IsPrimitive || t.IsEnum;
@@ -363,7 +363,7 @@ sealed class StateDocument
         if (prim != (kind[0] == 'p') || t.IsArray != (kind[0] == 'a') || (t.IsValueType && !prim) != (kind[0] == 's')) return cur;
         if (prim) return ToPrim(v!, t);
         if (v == null) return null;
-        if (v is Arr a) return ApplyArray(a, t, (Array?)cur);
+        if (v is Arr a) return ApplyArray(a, t, (Array?)cur, nullableItems);
         var o = (Obj)v;
         if (t.IsValueType) { ApplyFields(o, cur!); return cur; }
         if (cur == null) throw new InvalidDataException($"This save state does not fit the loaded game ({o.Layout.Name} is not in use)");
@@ -400,7 +400,7 @@ sealed class StateDocument
     }
 
     [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("AOT", "IL3050", Justification = "Save states walk NesCore's own types by reflection; the Android app roots the whole NesCore assembly (TrimmerRootAssembly) and is not AOT-compiled, so every field, type and array type exists at run time")]
-    Array? ApplyArray(Arr a, Type t, Array? cur)
+    Array? ApplyArray(Arr a, Type t, Array? cur, bool nullableItems)
     {
         if (a.Applied) return cur;
         a.Applied = true;
@@ -422,8 +422,9 @@ sealed class StateDocument
         {
             var old = cur.GetValue(i);
             var nv = Convert(a.Elem, a.Items![i], et, old);
-            // an item the console has is not emptied by a state, as a field is not (see StateSerializer's array reader)
-            if (nv == null && old != null && !et.IsValueType) throw new InvalidDataException("Save state is corrupt: an item of an array is empty in the state, but the console has it");
+            // an item the console has is not emptied by a state unless its array field is [StateNullable] (see StateSerializer's array
+            // reader); the named load's undo is a whole raw restore, which gives the item back
+            if (nv == null && old != null && !et.IsValueType && !nullableItems) throw new InvalidDataException("Save state is corrupt: an item of an array is empty in the state, but the console has it");
             cur.SetValue(nv, i);
         }
         return cur;

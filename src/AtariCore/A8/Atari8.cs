@@ -514,7 +514,9 @@ public sealed partial class Atari8 : AnticMachine, ICartridgeCore, IBiosCore, IM
 
     const uint StateMagic = 0x38495441; // "ATI8"
     const int StateVersion = 1;
-    const int MaxState = 8 << 20; // a state body inflated past this is refused (a Brotli bomb is small)
+    const int FixedState = 8 << 20; // the console's own state (a few hundred KB); the media's overlays are added to it
+    /// <summary>The most a state body may inflate to: the console's own state and the media's overlays at worst. A Brotli bomb is small and is refused here.</summary>
+    int StateLimit => (int)global::System.Math.Min(int.MaxValue / 2, FixedState + _media.MaxStateBytes);
 
     public byte[] SaveState()
     {
@@ -522,6 +524,7 @@ public sealed partial class Atari8 : AnticMachine, ICartridgeCore, IBiosCore, IM
         _stateBody ??= new MemoryStream();
         _stateBody.SetLength(0);
         SaveStateRaw(_stateBody);
+        if (_stateBody.Length > StateLimit) throw new InvalidOperationException("The state is larger than it can be loaded: the media are larger than a state allows");
         using var ms = new MemoryStream();
         Span<byte> head = stackalloc byte[28];
         BinaryPrimitives.WriteUInt32LittleEndian(head, StateMagic);
@@ -550,7 +553,7 @@ public sealed partial class Atari8 : AnticMachine, ICartridgeCore, IBiosCore, IM
         // the operating system it was made with is checked here and switched to after the load has gone through: a refused state leaves it alone
         uint bios = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(20));
         if (bios != (BiosId ?? 0) && !CanUseBios(bios)) throw new InvalidDataException($"This state was made with {BiosIds.Describe(System, bios)}, which is not available here");
-        byte[] raw = StateSnapshot.InflateBody(data, 28, MaxState);
+        byte[] raw = StateSnapshot.InflateBody(data, 28, StateLimit);
         var undo = new MemoryStream();
         SaveStateRaw(undo);
         try { LoadStateRaw(raw); }

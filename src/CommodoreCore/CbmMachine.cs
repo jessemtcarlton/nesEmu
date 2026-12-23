@@ -112,6 +112,8 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
     protected abstract void RunUntilFrame();
     /// <summary>Power-on of the chips (RAM pattern, registers) for the current content.</summary>
     protected abstract void PowerOnChips();
+    /// <summary>Points the ROM fields at the firmware UseBuiltIn names (power-on and every UseBios).</summary>
+    protected abstract void SelectRoms();
     protected abstract void ResetChips();
     /// <summary>Applies the machine's own part of a frame (joysticks to ports, paddles).</summary>
     protected virtual void ApplyMachineInput(in InputFrame frame) { }
@@ -478,7 +480,9 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
 
     const uint StateMagic = 0x4D424D43; // "CMBM"
     const int StateVersion = 1;
-    const int MaxState = 8 << 20; // a state body inflated past this is refused (a Brotli bomb is small)
+    const int FixedState = 8 << 20; // the console's own state (a few hundred KB); the media's overlays are added to it
+    /// <summary>The most a state body may inflate to: the console's own state and the media's overlays at worst. A Brotli bomb is small and is refused here.</summary>
+    int StateLimit => (int)global::System.Math.Min(int.MaxValue / 2, FixedState + _media.MaxStateBytes);
 
     public byte[] SaveState()
     {
@@ -486,6 +490,7 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
         _stateBody ??= new MemoryStream();
         _stateBody.SetLength(0);
         SaveStateRaw(_stateBody);
+        if (_stateBody.Length > StateLimit) throw new InvalidOperationException("The state is larger than it can be loaded: the media are larger than a state allows");
         using var ms = new MemoryStream();
         Span<byte> head = stackalloc byte[24];
         BinaryPrimitives.WriteUInt32LittleEndian(head, StateMagic);
@@ -512,7 +517,7 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
         // the firmware it was made with is checked here and switched to after the load has gone through: a refused state leaves it alone
         uint bios = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(20));
         if (bios != (BiosId ?? 0) && !CanUseBios(bios)) throw new InvalidDataException($"This state was made with {BiosIds.Describe(System, bios)}, which is not available here");
-        byte[] raw = StateSnapshot.InflateBody(data, 24, MaxState);
+        byte[] raw = StateSnapshot.InflateBody(data, 24, StateLimit);
         var undo = new MemoryStream();
         SaveStateRaw(undo);
         try { LoadStateRaw(raw); }
@@ -552,6 +557,7 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
     {
         if (!CanUseBios(id)) return false;
         UseBuiltIn = id == BiosIds.BuiltIn;
+        SelectRoms(); // the KERNAL the CPU traps over and the ROM the bus reads come from the same firmware
         return true;
     }
 

@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using AtariCore;
+using NesCore.Media;
 using NesCore.Systems;
 
 /// <summary>The Atari 400/800/XL/XE: the test programs hello8 (a binary load file using CIO, SETVBV and the shadows) and boot8
@@ -135,6 +136,30 @@ static partial class CoreTest
         catch (Exception e) { got = "threw " + e.GetType().Name; }
         long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
         Check(got == "refused" && allocated < 64L << 20, $"{sys}: a 64 MB Brotli bomb in a {evil.Length >> 10} KB state is refused ({got}, {allocated >> 20} MB allocated)");
+    }
+
+    /// <summary>A disk the program has written all over (a 12 MB .atr, every block changed) is saved and loaded back: the state's limit is
+    /// the console's own state plus the disk's overlay at worst, so the load takes what the save wrote, and the disk comes back as it was.</summary>
+    static void Atari8LargeDisk()
+    {
+        const string sys = "Atari 8-bit";
+        var atr = new byte[16 + (12 << 20)];
+        atr[0] = 0x96; atr[1] = 0x02; atr[4] = 0x80; atr[6] = 0x0C; // an .atr header: 0xC0000 paragraphs (12 MB), 128-byte sectors
+        var src = MakeAtari8(atr, "big.atr");
+        var img = src.Media!.Set.Images[0];
+        var pattern = new byte[MediaImage.BlockSize];
+        for (int off = 0; off < img.Length; off += MediaImage.BlockSize)
+        {
+            Array.Fill(pattern, (byte)(off >> 8));
+            img.Write(off, pattern);
+        }
+        byte[] file = src.SaveState();
+        var dst = MakeAtari8(atr, "big.atr");
+        string got;
+        try { dst.LoadState(file); got = "loaded"; }
+        catch (Exception e) { got = e.GetType().Name + ": " + e.Message; }
+        bool same = got == "loaded" && dst.Media!.Set.Images[0].Data.AsSpan().SequenceEqual(img.Data);
+        Check(same, $"{sys}: a state of a 12 MB disk written all over ({file.Length >> 20} MB file) loads and the disk comes back as saved ({got})");
     }
 
     static void Atari8Core()

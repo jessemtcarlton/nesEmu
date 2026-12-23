@@ -143,6 +143,17 @@ static partial class CoreTest
         RawLoadAllocation(nes, "NES", 512);
 
         // the root (NesCore.Nes) has one field, Items: an array of EmptyStruct, which has no fields; the body is padded to its length
+        static byte[] Wrap(uint crc, MemoryStream body)
+        {
+            var file = new MemoryStream();
+            using (var h = new BinaryWriter(file, System.Text.Encoding.UTF8, true))
+            {
+                h.Write(0x53534E45u); h.Write(2); h.Write(crc); h.Write(0u); h.Write((int)body.Length);
+            }
+            using (var z = new System.IO.Compression.BrotliStream(file, System.IO.Compression.CompressionLevel.Fastest, true))
+                z.Write(body.GetBuffer(), 0, (int)body.Length);
+            return file.ToArray();
+        }
         static byte[] Craft(uint crc, int count, int bodyLength)
         {
             var body = new MemoryStream();
@@ -154,14 +165,22 @@ static partial class CoreTest
                 w.Write((byte)1); w.Write(count); // TagNew, the length of the array
             }
             while (body.Length < bodyLength) body.WriteByte(0);
-            var file = new MemoryStream();
-            using (var h = new BinaryWriter(file, System.Text.Encoding.UTF8, true))
+            return Wrap(crc, body);
+        }
+        // the same root with a second field, Pad: a 4000-byte byte array after the 16 empty structs. It makes the body its own length,
+        // so nothing but the empty-layout check refuses the structs (they read no bytes, and a budget of a body's length allows them)
+        static byte[] CraftWithPad(uint crc)
+        {
+            var body = new MemoryStream();
+            using (var w = new BinaryWriter(body, System.Text.Encoding.UTF8, true))
             {
-                h.Write(0x53534E45u); h.Write(2); h.Write(crc); h.Write(0u); h.Write((int)body.Length);
+                w.Write((ushort)2);
+                w.Write("NesCore.Nes"); w.Write((ushort)2); w.Write(""); w.Write("Items"); w.Write("asEmptyStruct"); w.Write(""); w.Write("Pad"); w.Write("ap6");
+                w.Write("EmptyStruct"); w.Write((ushort)0);
+                w.Write((byte)1); w.Write(16);
+                w.Write((byte)1); w.Write(4000); w.Write(new byte[4000]);
             }
-            using (var z = new System.IO.Compression.BrotliStream(file, System.IO.Compression.CompressionLevel.Fastest, true))
-                z.Write(body.GetBuffer(), 0, (int)body.Length);
-            return file.ToArray();
+            return Wrap(crc, body);
         }
         var cases = new (string Name, byte[] File)[]
         {
@@ -170,6 +189,7 @@ static partial class CoreTest
             // no bytes after the array: the trailing-data check would refuse a padded body whatever the layout says, so this one only
             // the empty layout refuses (the padded cases above are refused by the budget and the trailing check)
             ("an array of one empty struct, nothing after it", Craft(crc, 1, 0)),
+            ("16 empty structs, then a 4000-byte array that makes the body its own length", CraftWithPad(crc)),
         };
         foreach (var (name, file) in cases)
         {
@@ -341,7 +361,8 @@ static partial class CoreTest
 
     /// <summary>
     /// A state that empties an object the console always has (<paramref name="field"/>) is refused after the walk has set the fields
-    /// before it, and the console keeps its state: the core's load catch undoes whatever the walk did, for any failure.
+    /// before it, and the console keeps its state: the core's load catch undoes whatever the walk did, for any failure. The state is
+    /// the emptied raw body packed under the destination's own header, so the header is not what refuses it: the walker is.
     /// </summary>
     static void EmptiedObjectRefused(Func<IConsoleCore?> make, string sys, string field)
     {
@@ -350,16 +371,33 @@ static partial class CoreTest
         var f = FieldOf(src.GetType(), field);
         object? keep = f.GetValue(src);
         f.SetValue(src, null);
-        byte[] bad = src.SaveState();
+        var emptied = new MemoryStream();
+        src.SaveStateRaw(emptied);
         f.SetValue(src, keep);
         var dst = make()!;
         for (int k = 0; k < 40; k++) { dst.ApplyInput(Script(k)); dst.RunFrame(); } // another picture, so the walk changes fields
         uint h = dst.StateHash();
-        string got;
+        var dstRaw = new MemoryStream();
+        dst.SaveStateRaw(dstRaw);
+        byte[] bad = WithHeaderOf(dst.SaveState(), dstRaw.ToArray(), emptied.ToArray());
+        string got, message = "";
         try { dst.LoadState(bad); got = "loaded"; }
-        catch (InvalidDataException) { got = "refused"; }
+        catch (InvalidDataException e) { got = "refused"; message = e.Message; }
         catch (Exception e) { got = "threw " + e.GetType().Name; }
-        Check(got == "refused" && dst.StateHash() == h, $"{sys}: a state that empties {field}, which the console always has, is refused and the console unchanged ({got})");
+        Check(got == "refused" && message.Contains(field) && dst.StateHash() == h,
+            $"{sys}: a state that empties {field}, which the console always has, is refused by the walker naming it and the console unchanged ({got}: {message})");
+    }
+
+    /// <summary>The state file with <paramref name="raw"/> as its body: the bytes of <paramref name="file"/> before its Brotli stream
+    /// (whose body is <paramref name="body"/>), then <paramref name="raw"/> compressed.</summary>
+    static byte[] WithHeaderOf(byte[] file, byte[] body, byte[] raw)
+    {
+        int headLen = HeaderLength(file, body);
+        if (headLen < 0) throw new InvalidOperationException("the state file's header is not found before its body");
+        var packed = new MemoryStream();
+        packed.Write(file, 0, headLen);
+        using (var z = new System.IO.Compression.BrotliStream(packed, System.IO.Compression.CompressionLevel.Fastest, true)) z.Write(raw);
+        return packed.ToArray();
     }
 
     static FieldInfo FieldOf(Type t, string name)
@@ -369,8 +407,8 @@ static partial class CoreTest
         throw new MissingFieldException(t.FullName, name);
     }
 
-    /// <summary>Bytes a raw load allocates (rewind, run-ahead and rollback make one every frame): averaged over 20 loads after warm-up,
-    /// at most <paramref name="limit"/>.</summary>
+    /// <summary>Bytes a raw load allocates (rewind, run-ahead and rollback make one every frame): the least of five batches of 20 loads
+    /// after warm-up (a batch can be raised by the runtime's own allocations, never lowered), at most <paramref name="limit"/>.</summary>
     static void RawLoadAllocation(IConsoleCore core, string sys, long limit)
     {
         for (int k = 0; k < 30; k++) { core.ApplyInput(Script(k)); core.RunFrame(); }
@@ -378,10 +416,14 @@ static partial class CoreTest
         core.SaveStateRaw(ms);
         byte[] body = ms.ToArray();
         for (int i = 0; i < 3; i++) core.LoadStateRaw(body);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 20; i++) core.LoadStateRaw(body);
-        long per = (GC.GetAllocatedBytesForCurrentThread() - before) / 20;
-        Check(per <= limit, $"{sys}: a raw load allocates {per} bytes (at most {limit})");
+        long per = long.MaxValue;
+        for (int batch = 0; batch < 5; batch++)
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 20; i++) core.LoadStateRaw(body);
+            per = Math.Min(per, (GC.GetAllocatedBytesForCurrentThread() - before) / 20);
+        }
+        Check(per <= limit, $"{sys}: a raw load allocates {per} bytes (the least of 5 batches; at most {limit})");
     }
 
     /// <summary>The length of a state file's header: the offset where its Brotli stream starts, the one that inflates to <paramref name="body"/>

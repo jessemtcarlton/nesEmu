@@ -78,7 +78,7 @@ static partial class CoreTest
             damage(src.Ppu);
             byte[] bad = src.SaveState();
             var dst = GbBoot(rom, GbModel.Dmg)!;
-            for (int k = 0; k < 30; k++) { dst.ApplyInput(GbScript(k)); dst.RunFrame(); }
+            for (int k = 0; k < 40; k++) { dst.ApplyInput(GbScript(k)); dst.RunFrame(); } // not the picture the state holds: a load that went through would change the hash
             uint h = dst.StateHash();
             string got;
             try { dst.LoadState(bad); got = "loaded"; }
@@ -143,5 +143,34 @@ static partial class CoreTest
         byte[] data = File.ReadAllBytes(rom);
         Func<IConsoleCore?> make = () => { var s = new Sms { SampleRate = 48000 }; s.Load(data, SmsModel.MasterSystem, "VDPTEST.sms"); return s; };
         StateFileMutations(make, "Master System VDP test", 40);
+        SmsVdpDamage(make, "Master System VDP test");
+    }
+
+    /// <summary>VDP values a state may carry that the core would index with: an address past the 16 KB of video RAM, a code of 4, a short
+    /// video RAM. Each is refused by the core's own check (StateIsConsistent), and the console keeps its state.</summary>
+    static void SmsVdpDamage(Func<IConsoleCore?> make, string sys)
+    {
+        static void Set(SmsVdp v, string name, object value) => FieldOf(typeof(SmsVdp), name).SetValue(v, value);
+        var damages = new (string What, Action<SmsVdp> Damage)[]
+        {
+            ("an address of 0x4000 (the video RAM has 0x4000 bytes)", v => Set(v, "_addr", 0x4000)),
+            ("a code of 4 (codes are 0 to 3)", v => Set(v, "_code", 4)),
+            ("a video RAM of 100 bytes", v => Set(v, "Vram", new byte[100])),
+        };
+        foreach (var (what, damage) in damages)
+        {
+            var src = (Sms)make()!;
+            for (int k = 0; k < 30; k++) { src.ApplyInput(Script(k)); src.RunFrame(); }
+            damage(src.Vdp);
+            byte[] bad = src.SaveState();
+            var dst = (Sms)make()!;
+            for (int k = 0; k < 40; k++) { dst.ApplyInput(Script(k)); dst.RunFrame(); } // not the picture the state holds
+            uint h = dst.StateHash();
+            string got;
+            try { dst.LoadState(bad); got = "loaded"; }
+            catch (InvalidDataException) { got = "refused"; }
+            catch (Exception e) { got = "threw " + e.GetType().Name; }
+            Check(got == "refused" && dst.StateHash() == h, $"{sys}: a state with {what} is refused and the console unchanged ({got})");
+        }
     }
 }
