@@ -361,8 +361,14 @@ static partial class MusicTest
 
         // M1: a state load after a forward seek has finished (a paused host never took it in Render): the seek's engine is taken back, the
         // state's file opens off the lock, and the state plays at its saved time with audio
-        int m1Opens = 0;
-        var m1p = new MusicPlayer(path => { Interlocked.Increment(ref m1Opens); return MusicEngines.Open(path); }) { SampleRate = 48000 };
+        int m1Opens = 0, m1Locked = 0;
+        var m1Gate = new object();
+        var m1p = new MusicPlayer(path =>
+        {
+            Interlocked.Increment(ref m1Opens);
+            if (Monitor.IsEntered(m1Gate)) Interlocked.Increment(ref m1Locked);
+            return MusicEngines.Open(path);
+        }) { SampleRate = 48000 };
         m1p.Entries.AddRange([
             new MusicEntry { Path = nsf, Name = "player.nsf", Format = "NSF" }, new MusicEntry { Path = nsf2, Name = "player2.nsf", Format = "NSF" },
             new MusicEntry { Path = nsf, Name = "player.nsf", Format = "NSF" }, new MusicEntry { Path = nsf2, Name = "player2.nsf", Format = "NSF" },
@@ -375,16 +381,16 @@ static partial class MusicTest
         while (m1p.SeekProgress < 1 && m1Wait.Elapsed.TotalSeconds < 60) Thread.Sleep(5);
         Thread.Sleep(100); // the worker has stopped (its last block is in)
         string m1Error = "";
-        try { LoadLikeHost(m1, State(3, 0, 2000), new object()); }
+        try { LoadLikeHost(m1, State(3, 0, 2000), m1Gate); }
         catch (InvalidDataException e) { m1Error = e.Message; }
         DrainSeek(m1p);
         int m1Index = m1p.Index;
         double m1Elapsed = m1p.ElapsedMs;
         var m1Buf = new float[4096 * 2];
         m1p.Render(m1Buf);
-        Check("a state load after a finished forward seek: the engine is taken back, the state's file opens off the lock, and it plays at its time with audio",
-            m1Error.Length == 0 && m1Index == 3 && Math.Abs(m1Elapsed - 2000) < 1 && Peak(m1Buf) > 0.01f,
-            $"(index {m1Index}, elapsed {m1Elapsed:0} ms, peak {Peak(m1Buf):0.000}, error \"{m1Error}\", opened {m1Opens} times)");
+        Check("a state load after a finished forward seek: the engine is taken back, the state's file opens once off the lock, and it plays at its time with audio",
+            m1Error.Length == 0 && m1Index == 3 && Math.Abs(m1Elapsed - 2000) < 1 && Peak(m1Buf) > 0.01f && m1Opens == 2 && m1Locked == 0,
+            $"(index {m1Index}, elapsed {m1Elapsed:0} ms, peak {Peak(m1Buf):0.000}, error \"{m1Error}\", opened {m1Opens} times, under the lock {m1Locked})");
 
         // M3.1: a file whose read fails once while it is prefetched is not kept: the next track opens it again and plays with no error
         int bReads2 = 0;
