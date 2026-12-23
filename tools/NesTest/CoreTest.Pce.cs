@@ -199,6 +199,7 @@ static partial class CoreTest
         using var rawMs = new MemoryStream();
         pce.SaveStateRaw(rawMs);
         byte[] body = rawMs.ToArray();
+        for (int k = 30; k < 45; k++) { pce.ApplyInput(PceScript(k)); pce.RunFrame(); } // the console has moved on: a load that sets fields visibly changes it
         uint h = pce.StateHash();
         var outcomes = new List<string>();
         foreach (int cut in new[] { body.Length / 4, body.Length / 2, body.Length * 3 / 4 })
