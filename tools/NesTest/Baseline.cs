@@ -525,7 +525,7 @@ static class Baseline
         var j = JsonNode.Parse(File.ReadAllText(file))!;
         int[] frames = j["frames"]!.AsArray().Select(x => (int)x!).ToArray();
         var entries = j["roms"]!.AsObject().Where(kv => only == null || kv.Key.StartsWith(only + ":")).Select(kv => (kv.Key, kv.Value!.AsObject())).ToList();
-        int same = 0, changed = 0, missing = 0;
+        int same = 0, changed = 0, flagOnly = 0, missing = 0;
         var report = new ConcurrentBag<string>();
         var flagsNow = new ConcurrentDictionary<string, string>();
         var sw = Stopwatch.StartNew();
@@ -536,7 +536,7 @@ static class Baseline
             if (p == null || !File.Exists(p)) { Interlocked.Increment(ref missing); return; }
             var r = Hash(p, frames);
             var (h, err) = (r.H, r.Err);
-            string? diff = null;
+            string? diff = null, flagDiff = null;
             string? expErr = (string?)exp["error"];
             string? expCrc = (string?)exp["crc"];
             if (expCrc != null && err == null && expCrc != r.Crc.ToString("x8", System.Globalization.CultureInfo.InvariantCulture))
@@ -549,22 +549,34 @@ static class Baseline
                 // the hidden-layer check: a flag that appears or goes away is a change of its own, reported with the hashes
                 string? expLayers = (string?)exp["layers"];
                 if (r.Flags != null && expLayers != null && r.Flags != expLayers)
-                    diff = (diff == null ? "" : diff + "; ") + $"layer flags were '{expLayers}' now '{r.Flags}'";
+                    flagDiff = $"layer flags were '{expLayers}' now '{r.Flags}'";
             }
             if (r.Flags != null) flagsNow[id] = r.Flags;
-            if (diff == null) Interlocked.Increment(ref same);
-            else { Interlocked.Increment(ref changed); report.Add($"CHANGED {id}: {diff}"); }
+            if (diff != null) { Interlocked.Increment(ref changed); report.Add($"CHANGED {id}: {diff}" + (flagDiff == null ? "" : "; " + flagDiff)); }
+            else if (flagDiff != null) { Interlocked.Increment(ref flagOnly); report.Add($"FLAGS {id}: {flagDiff}"); }
+            else Interlocked.Increment(ref same);
         });
         foreach (var l in report.OrderBy(x => x)) Console.WriteLine(l);
-        if (updateFlags && changed == 0)
+        var (write, exit) = Decide(updateFlags, changed, flagOnly);
+        if (write)
         {
-            // --update-flags: the hashes held, so the entries take the layer check's flags (a baseline made before the check had none)
+            // --update-flags: the hashes held, so the entries take the layer check's flags (a baseline made before the check had none,
+            // or one whose flags changed: a flag-only change is what the option is for)
             foreach (var (id, exp) in entries) if (flagsNow.TryGetValue(id, out var fl)) exp["layers"] = fl;
             File.WriteAllText(file, j.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }) + "\n");
-            Console.WriteLine($"layer flags written for {flagsNow.Count} entries -> {file}");
+            Console.WriteLine($"layer flags written for {flagsNow.Count} entries ({flagOnly} flag-only changes) -> {file}");
         }
-        Console.WriteLine($"baseline {Path.GetFileName(file)}: {same} same, {changed} changed, {missing} missing (skipped) in {sw.Elapsed.TotalSeconds:F0}s");
-        return changed > 0 ? 1 : 0;
+        else if (updateFlags) Console.WriteLine($"layer flags not written: {changed} hash change(s) (--update-flags needs none)");
+        Console.WriteLine($"baseline {Path.GetFileName(file)}: {same} same, {changed} changed, {flagOnly} flags changed, {missing} missing (skipped) in {sw.Elapsed.TotalSeconds:F0}s");
+        return exit;
+    }
+
+    /// <summary>What a check does with its tally. --update-flags writes the flags when no hash changed, flag-only differences
+    /// included; check exits 1 when a hash or a flag changed, unless the flags were written.</summary>
+    internal static (bool WriteFlags, int Exit) Decide(bool updateFlags, int changed, int flagOnly)
+    {
+        bool write = updateFlags && changed == 0;
+        return (write, !write && changed + flagOnly > 0 ? 1 : 0);
     }
 
     static string What(string was, string now)

@@ -20,7 +20,8 @@ using NesCore.Systems;
 /// </summary>
 sealed class LayerCheck
 {
-    /// <summary>Sampled frames: one in this many.</summary>
+    /// <summary>Sampled frames: one in this many, the 4th, 8th, ... of the run, so the baselines' frames 600, 1800 and 3000 are
+    /// among them and their pictures are the ones the report was on for.</summary>
     public const int Every = 4;
     /// <summary>A layer's frame counts as substantial at this share of the picture's pixels.</summary>
     const double SubstantialShare = 0.01;
@@ -67,10 +68,10 @@ sealed class LayerCheck
         _drawn = new long[n]; _shown = new long[n];
     }
 
-    /// <summary>The check for a core that reports its layers, else null.</summary>
     /// <summary>Set by `compat --no-layers`: <see cref="For"/> gives null, so a run is as fast as one without the check.</summary>
     public static bool Disabled;
 
+    /// <summary>The check for a core that reports its layers, else null.</summary>
     public static LayerCheck? For(object? core) => Disabled ? null : Source(core) is { } l ? new LayerCheck(l) : null;
 
     /// <summary>The layer report of a core, or of the platform core inside a registry platform's wrapper; null when it has none.</summary>
@@ -89,12 +90,15 @@ sealed class LayerCheck
     internal IReadOnlyDictionary<string, ModeUse> Modes => _modes;
 
     /// <summary>Before a frame: the report on for sampled frames, off otherwise.</summary>
-    public void Before() => _core.Layers = _frame % Every == 0 ? _s : null;
+    public void Before() => _core.Layers = IsSampled(_frame) ? _s : null;
+
+    /// <summary>Whether the frame with this 0-based index is sampled: the (index + 1)th frame is a multiple of <see cref="Every"/>.</summary>
+    static bool IsSampled(int index) => (index + 1) % Every == 0;
 
     /// <summary>After the frame: adds a sampled frame's counts.</summary>
     public void After()
     {
-        bool sampled = _frame % Every == 0;
+        bool sampled = IsSampled(_frame);
         _frame++;
         if (!sampled) return;
         _core.Layers = null;
@@ -171,10 +175,10 @@ sealed class LayerCheck
     /// <summary>The layer a part belongs to: the name before " (" ("sprites (behind BG)" is part of "sprites").</summary>
     static string Group(string name) => name.IndexOf(" (", StringComparison.Ordinal) is var k and > 0 ? name[..k] : name;
 
-    /// <summary>The kind of the worst flag ("cutout", "hidden-layer", "layer-missing"), or null.</summary>
     /// <summary>The flags as one line for a baseline entry ("" for none).</summary>
     public string FlagText() => string.Join("; ", Flags());
 
+    /// <summary>The kind of the worst flag ("cutout", "hidden-layer", "layer-missing"), or null.</summary>
     public static string? Kind(List<string> flags) => flags.Count == 0 ? null : flags[0].Split(':')[0];
 
     static double Pct(long part, long whole) => whole == 0 ? 0 : Math.Round(100.0 * part / whole, 1);

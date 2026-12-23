@@ -9,7 +9,10 @@ namespace MdCore;
 // highlight operator colours are not counted as sprite pixels: they change the planes' brightness, they are not drawn.
 public sealed partial class MdVdp
 {
-    internal static readonly string[] LayerNameList = ["plane A", "plane A (high)", "plane B", "plane B (high)", "window", "sprites", "sprites (high)", "32X"];
+    // "sprites (behind high planes)": a low-priority sprite losing to a high-priority plane is what the game asked for, so the
+    // hidden-layer check does not look at it (its name is a part the hardware puts behind); the holes it can show are counted
+    // on "sprites (high)" instead (ReportLine)
+    internal static readonly string[] LayerNameList = ["plane A", "plane A (high)", "plane B", "plane B (high)", "window", "sprites (behind high planes)", "sprites (high)", "32X"];
 
     /// <summary>The layer report being filled, or null (the default) for none; see <see cref="ILayerStats"/>.</summary>
     [NonState] public LayerStats? Layers;
@@ -67,6 +70,9 @@ public sealed partial class MdVdp
             if (w == 0 && op) w = la >= 0 && ((a & 0x40) != 0 || !(lb >= 0 && (b & 0x40) != 0)) ? 1 : lb >= 0 ? 2 : 3;
             int l = w switch { 0 => ls, 1 => la, 2 => lb, _ => -1 };
             if (l >= 0) shown[l]++;
+            // a high-priority sprite pixel the picture does not show, with no 32X dot over it, is a hole: the mixer gives high sprites
+            // their pixels, so this stays at zero unless a change to the mixer breaks that (a guard, not a count of a game's look)
+            if (ls == 6 && l != ls && !(mars.Length > x && (mars[x] & 1) != 0)) s.Holes++;
         }
         s.Count(0, drawn[0], shown[0]); s.Count(1, drawn[1], shown[1]);
         s.Count(2, drawn[2], shown[2]); s.Count(3, drawn[3], shown[3]);

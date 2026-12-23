@@ -23,9 +23,9 @@ the apps run as fast as before (measured below). When it is on, each core counts
 
 | Core | Layers | Holes counted for |
 |---|---|---|
-| NES | BG, sprites, sprites (behind BG) | The sprite priority quirk (a behind-BG sprite earlier in OAM covers a front sprite) |
+| NES | BG, sprites, sprites (behind BG) | None: the sprite priority quirk (a behind-BG sprite earlier in OAM covers a front sprite) is logged as the mode "sprite priority quirk", as the priority tiles of the other cores are |
 | Super NES | BG1-BG4, OBJ by priority 0-3 | Priority 3 OBJ not masked by a window but covered by a BG (other than mode 1's BG3 on top) |
-| Mega Drive / 32X | Planes A and B (low, high), window, sprites (low, high), the 32X picture | Front sprites covered by the 32X picture |
+| Mega Drive / 32X | Planes A and B (low, high), window, sprites (behind high planes), sprites (high), the 32X picture | Front (high-priority) sprites covered by the 32X picture; high-priority sprite pixels the mixer does not show with no 32X dot over them (a guard: zero while the mixer gives high sprites their pixels) |
 | SG-1000 / Master System / Game Gear | BG, BG (priority tiles), sprites (mode 4; the TMS9918A modes log their modes only) | None (priority tiles are in front by design; the mode log names them) |
 | PC Engine / SuperGrafx | Each VDC's BG, sprites, sprites (behind BG) | VDC 1's front sprites covered by VDC 2 (the VPC's choice) |
 | Game Boy / Color | BG (not on where the window covers the line), window (counted; games mask lines with it), OBJ, OBJ (behind BG) | None (Color BG-priority tiles are in front by design; the mode log names them) |
@@ -38,7 +38,9 @@ the apps run as fast as before (measured below). When it is on, each core counts
 | VIC-20 | Characters | None |
 | MSX2 (V9938) | BG, sprites | None (sprites are always in front); MSX1 (TMS9918A) logs its modes only |
 
-The Atari 2600 (TIA), the FM Towns and the cores without layers (Game & Watch, Pokemon Mini) have no report; Sega CD games use the Mega Drive VDP's.
+The Atari 2600 (TIA), the FM Towns and the cores without layers (Game & Watch, Pokemon Mini) have no report. Sega CD discs have none
+either: the Sega CD core reports no layers, so `layertest` skips the set and its compat data has no layer figures (a gap, not
+checked).
 
 ## What the sweeps flag
 
@@ -50,8 +52,8 @@ three statuses, after the existing ones (a crash or a blank screen still wins):
 - **hidden-layer**: a sprite layer with substantial content (at least 1% of the picture's pixels, or 64) in at least a quarter
   of the sampled frames, of which under 10% reached the screen in three quarters of those frames. Backgrounds are not checked:
   a plane under another opaque plane is how the hardware works, and games leave pictures in covered planes (the 32X's Doom and
-  Zaxxon's Motherbase 2000 keep one in plane B). Parts the hardware puts behind on purpose ("sprites (behind BG)", the Super
-  NES's OBJ priorities 0-2) are not checked either.
+  Zaxxon's Motherbase 2000 keep one in plane B). Parts the hardware puts behind on purpose ("sprites (behind BG)", "sprites
+  (behind high planes)" on the Mega Drive, the Super NES's OBJ priorities 0-2) are not checked either.
 - **layer-missing**: a background layer the game switched on in 90% of the sampled frames that never drew a pixel while the other layers drew
   a picture in at least half of them, with a tenth of the screen or more left to the backdrop in half of them (an empty layer
   under full-screen layers, such as a text layer kept on, changes nothing on screen). Sprite layers are not checked: games switch sprites on with nothing in them (title
@@ -66,9 +68,16 @@ use it, how long, and whether those games are flagged, so a mode only a few game
 
 ## Commands
 
-- `NesTest layertest`: the bookkeeping, the SuperGrafx regression (1941 Counter Attack must be flagged "cutout" with the VPC order
-  sgxtech.txt gives, through the test-only switch `Pce.DocumentedVpcOrder`, and not with the corrected one) and, for one game
-  of every covered set, the same pictures with the report on every frame as with it off.
+- `NesTest layertest`: the bookkeeping; the three rules on made-up frames, each threshold tested on both sides (a fake core feeds
+  the check: a sprite layer drawing 5% with 0% shown is hidden-layer, at 20% shown it is not, a "(behind ...)" part and a
+  background never are; an empty background under 20% backdrop is layer-missing, at 5% backdrop it is not, a sprite layer never;
+  50% holes in 10 sampled frames is cutout, at 40% or over 9 frames it is not); the baseline `--update-flags` decision; the
+  SuperGrafx regression (1941 Counter Attack must be flagged "cutout" with the VPC order sgxtech.txt gives, through the
+  test-only switch `Pce.DocumentedVpcOrder`, and not with the corrected one); a sampled frame starting clean (Commodore 64 and
+  VIC-20: the frame after a reported one reports the same counts); the Mega Drive's high-priority sprite holes (none without a
+  32X); and, for one game of every covered set, the same pictures with the report on every frame as with it off. A set that is
+  not unpacked, or whose core reports no layers, is printed as `skipped` with the reason. The zip-only sets (Microsoft MSX and
+  MSX2, Commodore 64 and VIC-20, Atari 8-bit Family) are looked for unpacked under `NES_EXTRA_SETS`.
 - `NesTest layertest game <rom> [--seconds S] [--documented-vpc] [--film <dir> [--every N]]`: one game as the sweep runs it,
   with the per-layer table and the modes; `--film` writes a picture every N frames, named with that frame's holes and least-shown
   layer, and a contact sheet.
@@ -99,26 +108,37 @@ difference beyond noise.
 
 ## Results and false positives
 
-Swept in December 2026, 60 s per game (Super NES, Game Boy Advance, Game Boy and Game Boy Color 30 s; the Super NES and Game
-Boy Advance 300 games each), two workers.
+The sweeps of 2026-12-22 ran with the check on (their mode logs in `data/modes/` say so): the Super NES with `snessweep` at 30 s
+per game (300 games in the compat data), Game Boy and Game Boy Color with `compat` at 30 s (1,049 and 922 games in their mode logs),
+Game Boy Advance with `gbatest --part library` at 30 s (300 games), the other sets at 60 s, two workers. The compat data
+(`data/compat/<set>.json`) carries the layer figures for every set above except Game Boy, Game Boy Color (committed 2026-12-19, no
+figures), Game Boy Advance (no file yet), Commodore 64 and VIC-20 (no figures), Virtual Boy and Sega CD (no figures; the Sega CD
+core reports no layers). Where the compat data is missing, the flags below come from the mode logs, which list only the flagged games
+that used a mode: unverified for every other game of those sets.
 
 - **SuperGrafx**: 1941 Counter Attack is flagged with the VPC order sgxtech.txt gives and passes with the corrected order
   (`layertest`). With the correction, nothing in the set is flagged.
-- **No flag** in the NES (1,392), Mega Drive (932, apart from the two below), 32X, Master System, Game Gear, SG-1000, PC Engine,
-  SuperGrafx, Atari 5200, Atari 7800, Atari 400/800/XL/XE (5), Lynx, Virtual Boy, Commodore 64, VIC-20, MSX and MSX2 sets.
+- **No flag** in the NES (1,385 with a layer report), 32X (34), Master System (348), Game Gear (354), SG-1000 (73), PC Engine (297),
+  SuperGrafx (5), Atari 5200 (71), Atari 7800 (59), Atari 400/800/XL/XE (5), Lynx (74), MSX (545) and MSX2 (149) sets. The Mega
+  Drive (931) has the two flags in the table below (in its compat data as swept, before the rename of its sprite layer). Commodore 64
+  and VIC-20: no flagged game in their mode logs (unverified: no layer figures in their compat data).
+- Super NES (300 games, 2026-12-22): 262 ok, 28 flagged (26 "boots (blank at the end)", which are not layer flags, and the two
+  layer flags below), 3 fails, 7 unsupported. Ace o Nerae! boots and is ok in this sweep. "Sufami Turbo (Japan)" is in the sample as
+  "fails: not loaded": it is the add-on's BIOS, firmware and not a game, so the 3 fails are two games and a BIOS. It is not
+  taken out of the sample (the sweep is not re-run: unverified).
 - No real emulation bug was found. The flags that remain are false positives, kept because the rules that would drop them
   would also drop the bugs they are for:
 
 | Set | Game | Flag | Why it is not a bug |
 |---|---|---|---|
-| Mega Drive | Raiden Trad | hidden-layer: sprites | The attract mode's low-priority sprites sit behind a high-priority full-screen window on the title. |
-| Mega Drive | VS Puyo Puyo Sun | hidden-layer: sprites | Low-priority sprites behind high-priority planes on the title and tutorial; the pictures are right. |
+| Mega Drive | Raiden Trad | hidden-layer: sprites | The attract mode's low-priority sprites sit behind a high-priority full-screen window on the title. Removed by the rename of the sprite layer to "sprites (behind high planes)" on this branch; the compat data still has the flag until the sweep is re-run (unverified). |
+| Mega Drive | VS Puyo Puyo Sun | hidden-layer: sprites | Low-priority sprites behind high-priority planes on the title and tutorial; the pictures are right. Removed by the same rename (unverified: compat data not re-swept). |
 | Super NES | Elfaria II | layer-missing: BG3 | BG3 is the text layer; no text box opens in the first 30 s. |
 | Super NES | Super Back to the Future Part II | layer-missing: BG2 | The game switches every layer on (also the empty OBJ priorities 1 and 2); logos and title are complete. |
-| Game Boy Advance | Classic NES Series / Famicom Mini (Bomberman, Ice Climber, Xevious, Clu Clu Land, Makaimura, Palthena no Kagami) | layer-missing: BG0 | Nintendo's NES emulator keeps BG0 on and empty and draws the NES picture in BG3; the pictures are right. |
-| Game Boy Advance | Mega Man Battle Network 4 Blue Moon | layer-missing: BG0 | An empty text layer during the intro. |
-| Game Boy | Mikeneko Holmes no Kishidou | layer-missing: BG | For the first 30 s the BG shows only colour 0 beside the text window; a 60 s run draws it. |
-| Game Boy Color | Bakukyuu Renpatsu!! Super B-Daman: Gekitan! Rising Valkyrie!! | layer-missing: BG | A name-entry screen and portrait in the window and sprites; the BG shows only colour 0 in the first 30 s. |
+| Game Boy Advance | Classic NES Series / Famicom Mini (Bomberman, Ice Climber, Xevious, Clu Clu Land, Makaimura, Palthena no Kagami) | layer-missing: BG0 | Not shown by the data: no GBA compat file is committed and the 2026-12-22 mode log does not list these games (unverified; the earlier note that Nintendo's NES emulator keeps BG0 on and empty is also unverified). |
+| Game Boy Advance | Mega Man Battle Network 4 Blue Moon | layer-missing: BG0 | In the 2026-12-22 mode log (30 s run); no GBA compat file is committed (unverified). An empty text layer during the intro. |
+| Game Boy | Mikeneko Holmes no Kishidou | layer-missing: BG | In the 2026-12-22 mode log (30 s run); the gb compat file is 2026-12-19 without figures (unverified). For the first 30 s the BG shows only colour 0 beside the text window. |
+| Game Boy Color | Bakukyuu Renpatsu!! Super B-Daman: Gekitan! Rising Valkyrie!! | layer-missing: BG | In the 2026-12-22 mode log (30 s run); the gbc compat file is 2026-12-19 without figures (unverified). A name-entry screen and portrait in the window and sprites; the BG shows only colour 0 in the first 30 s. |
 
 ### Flags in the stored baselines
 
@@ -129,10 +149,10 @@ script), so a few games are flagged there that the sweeps pass, and the reverse.
 
 | Baseline | Game | Flag | Verdict |
 |---|---|---|---|
-| md-set | Raiden Trad | hidden-layer: sprites | False positive (above). |
-| md-set | Crusader of Centy | hidden-layer: sprites | False positive: low-priority sprites under high-priority planes in the intro; the file-select screen is complete. |
-| md-set | Ultimate Soccer | hidden-layer: sprites | False positive: low-priority sprites under the high-priority plane B of the menus; the menus are complete. |
-| nes-set | I Love Softball | cutout | Every hole comes from the sprite priority quirk (a behind-BG sprite earlier in OAM covering a front sprite; the mode log has it in 117 of 752 sampled frames), documented hardware behaviour the game relies on; the menus and map look complete. That the picture matches the console is unverified. |
+| md-set | Raiden Trad | hidden-layer: sprites | False positive (above). The rename of the sprite layer to "sprites (behind high planes)" removes this flag; the baseline's `layers` field is stale until `baseline check --update-flags` is run (not run for this change: unverified). |
+| md-set | Crusader of Centy | hidden-layer: sprites | False positive: low-priority sprites under high-priority planes in the intro; the file-select screen is complete. Removed by the rename (field stale, unverified, as above). |
+| md-set | Ultimate Soccer | hidden-layer: sprites | False positive: low-priority sprites under the high-priority plane B of the menus; the menus are complete. Removed by the rename (field stale, unverified, as above). |
+| nes-set | I Love Softball | cutout | No longer a flag on this branch: its holes were the sprite priority quirk, which is now the mode "sprite priority quirk" only (the 60 s sweep's mode log counts it in 117 of 902 sampled frames; that the picture matches the console is unverified). The baseline's `layers` field still says "cutout" until `baseline check --update-flags` is run (not run for this change: unverified). |
 | bs-set | Mario Paint - BS Ban, Mario Paint - Yuushou Naizou Ban | layer-missing: BG1, BG2 | Deliberate: the title's letters are sprites on the backdrop; BG1 and BG2 are on and empty. |
 | bs-set | Chrono Trigger - Character Zukan | layer-missing: BG1 | Deliberate: the menu is in BG2, BG3 and sprites; BG1 is on and empty. |
 | bs-set | BS Zelda no Densetsu - Inishie no Sekiban - Dai-4-wa (SoundLink) | layer-missing: BG1, BG2 | Known gap, not a video bug: the episode waits for the satellite broadcast, which the built-in BIOS does not reproduce (`docs/cleanroom/SNESADDONS.md`); only the clock and status line show. |
@@ -142,6 +162,13 @@ Flags the tuning removed (each checked on a contact sheet):
 
 - Master System and Game Gear "cutout" (Taz-Mania, Zillion, Mickey's Ultimate Challenge): priority tiles in front of sprites
   are the hardware's design, so they are no longer holes; the mode log lists them.
+- NES "cutout" (I Love Softball, the baseline's flag): the sprite priority quirk is logged as the mode "sprite priority quirk"
+  and no longer counted as holes, like the priority tiles above. The NES compat data still has the old hole figure (32.1% in
+  its mode log, 11% in the compat file) until the sweep is re-run (unverified).
+- Mega Drive "hidden-layer: sprites" (Raiden Trad, VS Puyo Puyo Sun, Crusader of Centy, Ultimate Soccer): the low-priority sprite
+  layer is named "sprites (behind high planes)", a part the hardware puts behind, so it is not checked. A high-priority sprite
+  pixel the mixer does not show, with no 32X dot over it, is still counted as a hole ("sprites (high)"), as a guard: it is zero
+  in the current mixer, and `layertest` checks that on a game.
 - 5200 "layer-missing: players" (Beamrider, Popeye, Congo Bongo, Star Trek) and PC Engine "layer-missing: VDC1 sprites"
   (Nazo no Masquerade, Pac-Land, Daichi-kun Crisis, Cyber Cross): games switch sprites on with nothing in them; only
   backgrounds are checked now.

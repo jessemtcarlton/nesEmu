@@ -5,7 +5,8 @@ namespace NesCore;
 // The layer report (ILayerStats on Nes): per pixel what the background and the sprites drew and which reached the screen, per
 // line the layers switched on and the modes. A front-priority sprite pixel the screen shows as background is the sprite
 // priority quirk (a behind-background sprite earlier in OAM covers it, Super Mario Bros. 3's mushroom in the block): counted
-// as a hole and as the mode "sprite priority quirk".
+// among the front pixels and logged as the mode "sprite priority quirk", not as a hole: it is the hardware's behaviour, as
+// the SMS / Game Gear priority tiles and the Game Boy Color's are, and the mode log lists the games that rely on it.
 public sealed partial class Ppu
 {
     /// <summary>The layers of <see cref="Layers"/>: background, sprites in front of it, sprites behind it.</summary>
@@ -31,7 +32,7 @@ public sealed partial class Ppu
         {
             _lFront++;
             s.Front++;
-            if (bgPix != 0) { s.Holes++; _lQuirk++; }
+            if (bgPix != 0) _lQuirk++;
         }
     }
 

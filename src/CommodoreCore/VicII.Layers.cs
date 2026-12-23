@@ -11,9 +11,16 @@ public sealed partial class VicII
 {
     internal static readonly string[] LayerNameList = ["graphics", "sprites", "sprites (behind graphics)"];
 
-    /// <summary>The layer report being filled, or null (the default) for none; see <see cref="ILayerStats"/>.</summary>
-    [NonState] public LayerStats? Layers;
+    [NonState] LayerStats? _layers;
     [NonState] int _lLine = -1, _lPixels, _lFg, _lFgShown, _lSpr, _lSprShown, _lBehind, _lBehindShown, _lQuirk, _lMode;
+
+    /// <summary>The layer report being filled, or null (the default) for none; see <see cref="ILayerStats"/>. Setting it starts a
+    /// new report: the counts of the line the last one ended on are not carried into it (the line is written when the next starts).</summary>
+    public LayerStats? Layers
+    {
+        get => _layers;
+        set { _layers = value; _lLine = -1; _lPixels = _lFg = _lFgShown = _lSpr = _lSprShown = _lBehind = _lBehindShown = _lQuirk = _lMode = 0; }
+    }
 
     void LayerPixel(bool fg, int hits, bool firstBehind, int mode)
     {

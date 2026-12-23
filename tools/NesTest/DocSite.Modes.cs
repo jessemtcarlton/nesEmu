@@ -43,7 +43,8 @@ static partial class DocSite
         foreach (var m in modes)
         {
             var games = Arr(m, "games");
-            int flagged = games.Count(g => Str(g, "status") != "ok");
+            // the hidden-layer check's flags only (a crash or a blank screen is another column's business)
+            int flagged = games.Count(g => Arr(g, "flags").Count > 0);
             sb.Append(CultureInfo.InvariantCulture, $"| [{Cell(Str(m, "mode"))}](#{Slug(Str(m, "mode"))}) | {games.Count} | {flagged} |\n");
         }
         sb.Append('\n');

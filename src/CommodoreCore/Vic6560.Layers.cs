@@ -11,9 +11,16 @@ public sealed partial class Vic6560
 {
     internal static readonly string[] LayerNameList = ["characters"];
 
-    /// <summary>The layer report being filled, or null (the default) for none; see <see cref="ILayerStats"/>.</summary>
-    [NonState] public LayerStats? Layers;
+    [NonState] LayerStats? _layers;
     [NonState] int _lLine = -1, _lPixels, _lFg, _lMulti;
+
+    /// <summary>The layer report being filled, or null (the default) for none; see <see cref="ILayerStats"/>. Setting it starts a
+    /// new report: the counts of the line the last one ended on are not carried into it (the line is written when the next starts).</summary>
+    public LayerStats? Layers
+    {
+        get => _layers;
+        set { _layers = value; _lLine = -1; _lPixels = _lFg = _lMulti = 0; }
+    }
 
     void LayerCell(byte pattern)
     {
