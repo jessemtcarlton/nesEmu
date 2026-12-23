@@ -463,6 +463,10 @@ public sealed partial class CbmFirmware
         {
             if (_linePos < 0)
             {
+                // the line input runs with interrupts enabled (cursor blink, keyboard scan): the originals, run as a black box, return
+                // from the CHRIN that took a line with I clear even when it was called with I set, and from the ones that hand out the
+                // rest of the line with I as it was; VICMon calls CHRIN from its BRK entry
+                c.P &= unchecked((byte)~Mos6502Core.Mos6502.FlagI);
                 if (!EditorPoll()) { Wait(); return; }
                 _linePos = 0;
             }
