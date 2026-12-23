@@ -132,9 +132,10 @@ public sealed class C64 : CbmMachine, IMos6502Bus, IVicIIBus
 
     public override void InitVideo()
     {
-        // the VIC-II: 25 rows, screen on, 40 columns, screen at 0400h and characters at 1000h (the ROM), our colours
+        // the VIC-II: 25 rows, screen on, 40 columns, screen at 0400h and characters at 1000h (the ROM); the documented power-on
+        // colours, light blue border on blue (programs that print in black or blue rely on them)
         Write(0xD011, 0x1B); Write(0xD016, 0xC8); Write(0xD018, 0x14);
-        Write(0xD020, 6); Write(0xD021, 0);
+        Write(0xD020, 14); Write(0xD021, 6);
         Write(0xD015, 0); Write(0xD01A, 0); Write(0xD019, 0xFF);
     }
 

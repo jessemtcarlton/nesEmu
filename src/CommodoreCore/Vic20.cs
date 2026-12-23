@@ -257,7 +257,9 @@ public sealed partial class Vic20 : CbmMachine, IMos6502Bus, IVicBus
         Write(0x9003, 0x2E); // 23 rows, 8x8 characters
         Write(0x9005, (byte)(page == 0x1E ? 0xF0 : 0xC0));
         Write(0x900E, 0x00);
-        Write(0x900F, 0x0E); // black background, blue border... (bits 7-4 background, bit 3 normal, bits 2-0 border)
+        // the documented power-on colours: white background, cyan border (bits 7-4 background, bit 3 normal, bits 2-0 border); the
+        // Scott Adams adventures print in black and blue on it
+        Write(0x900F, 0x1B);
     }
 
     // ------------------------------------------------------------------ memory

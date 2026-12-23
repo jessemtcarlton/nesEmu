@@ -134,6 +134,17 @@ static class CbmTest
         Check(s.Contains("READY.") && s.Contains("BYTES FREE"), $"{n}: built-in firmware boots to READY ({FirstLines(s)})");
         Check(m.FrameWidth > 0 && m.FrameHeight is > 0 and <= 240, $"{n}: picture {m.FrameWidth}x{m.FrameHeight}");
         Shot(m, shots, n + "-ready");
+        // the documented power-on colours (Scott Adams' adventures print in black and blue on the VIC-20's white screen)
+        bool colours = kind == CbmKind.C64
+            ? (m.Peek(0xD020) & 15) == 14 && (m.Peek(0xD021) & 15) == 6 && m.Ram[0x0286] == 14
+            : m.Peek(0x900F) == 0x1B && m.Ram[0x0286] == 6;
+        Check(colours, $"{n}: the documented power-on colours (text colour {m.Ram[0x0286]})");
+        // the key number in CBh is drive line * 8 + sense line on both machines (VIC-20: A = 11h with the original as a black box)
+        var bkb = m.Input.Keyboard!;
+        var a = bkb.Find("A")!;
+        Frames(m, 3, _ => { var f = new InputFrame(); bkb.Set(ref f, a.Bit, true); return f; });
+        Check(m.Ram[0xCB] == a.Bit && (kind == CbmKind.C64 ? a.Bit == 0x0A : a.Bit == 0x11), $"{n}: the key number of A in CBh ({m.Ram[0xCB]:X2}h)");
+        Frames(m, 5);
         var pal = Empty(kind, pal: true);
         Frames(pal, 150);
         Check(Screen(pal).Contains("READY."), $"{n}: PAL model boots");
@@ -469,6 +480,33 @@ static class CbmTest
         vm.Load("game.a0", v);
         Frames(vm, 30);
         Check(vm.Ram[0x033C] == 0x66, "VIC-20: a cartridge at A000h autostarts (A0CBM)");
+        // the VIC-20's VIC set-up at E5C3h (Tomarc the Barbarian) and colour pointer at EAB2h (Menagerie), and the C64's EA24h; the
+        // results are the original KERNALs' as black boxes: 9002h 16h, 9005h C0h, HIBASE kept; F3h / F4h = 9400h / D800h + the line
+        // pointer's offset within 1 KB. 9002 = 55, HIBASE = 77, JSR E5C3, 9002 / 9005 / HIBASE -> 03F0-03F2; D1/D2 = 1E2C,
+        // JSR EAB2, F3 / F4 / D1 / D2 -> 03F3-03F6
+        var vv = new byte[0x2000];
+        vv[0] = 0x09; vv[1] = 0xA0; vv[2] = 0x09; vv[3] = 0xA0;
+        vv[4] = 0x41; vv[5] = 0x30; vv[6] = 0xC3; vv[7] = 0xC2; vv[8] = 0xCD;
+        byte[] vvCode = [0xA9, 0x55, 0x8D, 0x02, 0x90, 0xA9, 0x77, 0x8D, 0x88, 0x02, 0x20, 0xC3, 0xE5, 0xAD, 0x02, 0x90, 0x8D, 0xF0, 0x03, 0xAD, 0x05, 0x90,
+            0x8D, 0xF1, 0x03, 0xAD, 0x88, 0x02, 0x8D, 0xF2, 0x03, 0xA9, 0x2C, 0x85, 0xD1, 0xA9, 0x1E, 0x85, 0xD2, 0xA9, 0x11, 0x85, 0xF3, 0x85, 0xF4,
+            0x20, 0xB2, 0xEA, 0xA5, 0xF3, 0x8D, 0xF3, 0x03, 0xA5, 0xF4, 0x8D, 0xF4, 0x03, 0xA5, 0xD1, 0x8D, 0xF5, 0x03, 0xA5, 0xD2, 0x8D, 0xF6, 0x03,
+            0x4C, 0x4D, 0xA0];
+        vvCode.CopyTo(vv, 9);
+        var vvm = new Vic20 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+        vvm.Load("vicinit.a0", vv);
+        Frames(vvm, 10);
+        string got = Convert.ToHexString(vvm.Ram, 0x03F0, 7);
+        Check(got == "16C0772C962C1E", $"VIC-20: E5C3h and EAB2h leave what the original does (9002 9005 HIBASE F3 F4 D1 D2 = {got}, original 16C0772C962C1E)");
+        var cp = new byte[0x2000];
+        cp[0] = 0x09; cp[1] = 0x80; cp[2] = 0x09; cp[3] = 0x80;
+        cp[4] = 0xC3; cp[5] = 0xC2; cp[6] = 0xCD; cp[7] = 0x38; cp[8] = 0x30;
+        byte[] cpCode = [0xA9, 0x28, 0x85, 0xD1, 0xA9, 0x04, 0x85, 0xD2, 0xA9, 0x11, 0x85, 0xF3, 0x85, 0xF4, 0x20, 0x24, 0xEA, 0xA5, 0xF3, 0x8D, 0xF3, 0x03,
+            0xA5, 0xF4, 0x8D, 0xF4, 0x03, 0x4C, 0x24, 0x80];
+        cpCode.CopyTo(cp, 9);
+        var cpm = new C64 { FirmwareChoice = CbmFirmwareChoice.BuiltIn };
+        cpm.Load("colour.bin", cp);
+        Frames(cpm, 10);
+        Check(cpm.Ram[0x03F3] == 0x28 && cpm.Ram[0x03F4] == 0xD8, $"C64: EA24h sets the colour pointer from the line pointer (F3/F4 ${cpm.Ram[0x03F4]:X2}{cpm.Ram[0x03F3]:X2}, original $D828)");
     }
 
     static void Originals(string root, string? shots)

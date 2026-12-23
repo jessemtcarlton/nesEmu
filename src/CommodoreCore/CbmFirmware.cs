@@ -76,7 +76,7 @@ public sealed partial class CbmFirmware
         Reset, Nmi, Brk, Cold, Warm, BasicStep, SysReturn,
         Cint, Ioinit, Ramtas, Restor, Vector, Setmsg, Second, Tksa, Memtop, Membot, Scnkey, Settmo, Acptr, Ciout, Untlk, Unlsn,
         Listen, Talk, Readst, Setlfs, Setnam, Open, Close, Chkin, Chkout, Clrchn, Chrin, Chrout, Load, Save, Settim, Rdtim, Stop,
-        Getin, Clall, Udtim, Screen, Plot, Iobase, ClearScreen, ResetAfterCartridge, InitEditor, IrqAfterClock, StopKey, InitVic,
+        Getin, Clall, Udtim, Screen, Plot, Iobase, ClearScreen, ResetAfterCartridge, InitEditor, IrqAfterClock, StopKey, InitVic, ColourPointer,
     }
 
     // well-known addresses per machine
@@ -185,11 +185,14 @@ public sealed partial class CbmFirmware
         // C64-wiki document: RAMTAS, RESTOR, IOINIT, CINT), the screen editor's clear-screen and start-up (E518h) entries, and on the
         // C64 the keyboard scan (EA87h, SCNKEY's routine) and the clock update's STOP key part (F6BCh) that 64 Doctor calls, and the
         // VIC-II set-up alone (E5A0h: the Fun Play / Power Play cartridges call it; the original, run as a black box, sets the video
-        // registers there and leaves HIBASE, the CIAs and the screen alone)
+        // registers there and leaves HIBASE, the CIAs and the screen alone; the VIC-20's is E5C3h, which Tomarc the Barbarian calls),
+        // and the colour RAM pointer F3h / F4h set from the screen line pointer D1h / D2h (C64 EA24h, VIC-20 EAB2h: Menagerie; the
+        // original, run as a black box, gives D800h / 9400h + the line's offset within its 1 KB)
         (ushort At, Trap T)[] inner = _kind == CbmKind.C64
             ? [(0xFD50, Trap.Ramtas), (0xFD15, Trap.Restor), (0xFDA3, Trap.Ioinit), (0xFF5B, Trap.Cint), (0xE544, Trap.ClearScreen), (0xE518, Trap.InitEditor),
-               (0xEA87, Trap.Scnkey), (0xF6BC, Trap.StopKey), (0xE5A0, Trap.InitVic)]
-            : [(0xFD8D, Trap.Ramtas), (0xFD52, Trap.Restor), (0xFDF9, Trap.Ioinit), (0xE518, Trap.Cint), (0xE55F, Trap.ClearScreen)];
+               (0xEA87, Trap.Scnkey), (0xF6BC, Trap.StopKey), (0xE5A0, Trap.InitVic), (0xEA24, Trap.ColourPointer)]
+            : [(0xFD8D, Trap.Ramtas), (0xFD52, Trap.Restor), (0xFDF9, Trap.Ioinit), (0xE518, Trap.Cint), (0xE55F, Trap.ClearScreen),
+               (0xE5C3, Trap.InitVic), (0xEAB2, Trap.ColourPointer)];
         foreach (var (at, t) in inner) Stub(at, t);
         // LOAD: STX C3 / STY C4 / JMP (0330); SAVE: STX AE / STY AF / TAX / LDA 00,X / STA C1 / LDA 01,X / STA C2 / JMP (0332)
         Put(0xFFD5, 0x4C, 0x00, 0xE0);
@@ -313,7 +316,13 @@ public sealed partial class CbmFirmware
             case Trap.Clall: Poke(Ldtnd, 0); Clrchn(); break;
             case Trap.Udtim: TickClock(); StopKey(); break;
             case Trap.StopKey: StopKey(); break;
-            case Trap.InitVic: _host.InitVideo(); break;
+            case Trap.InitVic:
+                _host.InitVideo();
+                // the VIC-20's E5C3h leaves the screen at its fixed default (9002h = 16h, 9005h = C0h with HIBASE 77h, the original run
+                // as a black box); CINT moves it to HIBASE afterwards
+                if (_kind == CbmKind.Vic20) { Poke(0x9002, Peek(0x9002) & 0x7F); Poke(0x9005, 0xC0); }
+                break;
+            case Trap.ColourPointer: PokeWord(0xF3, (_kind == CbmKind.C64 ? 0xD800 : 0x9400) | (Word(Pnt) & 0x3FF)); break;
             case Trap.Screen: c.X = (byte)Columns; c.Y = (byte)Rows; break;
             case Trap.Plot:
                 if ((c.P & Mos6502.FlagC) != 0) { c.X = Peek(Tblx); c.Y = Peek(Pntr); }

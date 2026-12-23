@@ -44,7 +44,9 @@ public sealed partial class CbmFirmware
         Poke(Xmax, 10);
         Poke(Delay, 16); Poke(Kount, 4);
         Poke(Blnsw, 1); Poke(Blnct, 20); Poke(Blnon, 0);
-        if (Peek(Color) == 0 && Peek(0x0287) == 0) Poke(Color, _kind == CbmKind.C64 ? 3 : 3);
+        // the documented power-on text colour: light blue on the C64, blue on the VIC-20 (the original CINT, run as a black box, leaves
+        // 0286h at 0Eh / 06h)
+        if (Peek(Color) == 0 && Peek(0x0287) == 0) Poke(Color, _kind == CbmKind.C64 ? 14 : 6);
         Poke(Lstx, 64); Poke(Sfdx, 64);
         Poke(Qtsw, 0); Poke(Insrt, 0); Poke(Rvs, 0);
         Clrchn();
@@ -298,8 +300,9 @@ public sealed partial class CbmFirmware
                 // the original KERNAL run as a black box); the VIC-20 keeps the first key found (unverified)
                 if (key == 64 || _kind == CbmKind.C64) key = d * 8 + s;
             }
-        // the key number programs read: the C64's is column * 8 + row, the VIC-20's row * 8 + column
-        int num = key == 64 || _kind == CbmKind.C64 ? key : (key & 7) * 8 + (key >> 3);
+        // the key number programs read: drive line * 8 + sense line on both machines (the original VIC-20 KERNAL, run as a black box,
+        // gives 11h for A: drive line 2, sense line 1)
+        int num = key;
         Poke(StopFlag, stop ? 0x7F : 0xFF);
         int last = Peek(Lstx);
         Poke(Lstshf, Peek(Shflag));

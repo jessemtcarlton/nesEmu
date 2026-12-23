@@ -21,7 +21,7 @@ static class CompatJson
     /// <summary>Site status of a runner's own result word.</summary>
     public static string Map(string check) => check.ToLowerInvariant() switch
     {
-        "ok" or "boots" => "ok",
+        "ok" or "boots" or "utility" => "ok",
         "unsupported" => "unsupported",
         "firmware" => "firmware",
         "blank-end" or "frozen" or "audio-nan" or "audio-clip" or "boots (blank at the end)" or "static" or "basic-ready" or "no-start" or "memo-pad" => "flagged",

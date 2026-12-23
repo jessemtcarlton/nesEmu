@@ -16,7 +16,8 @@ using NesCore.Systems;
 ///   loadfail (bad file), unsupported (mapper / cartridge type not emulated), exception, jam (NES CPU jam opcode), lock (Game Boy
 ///   undefined opcode), hang (Game Boy HALT with no interrupt enabled, or STOP that never wakes, for the last 5 s), blank (one
 ///   colour on every sampled frame), blank-end (one colour for the last 10 s or more; shorter is a fade and passes), frozen (picture unchanged from the 10 s mark to the end
-///   although the script kept pressing buttons), audio-nan (NaN or infinite samples), audio-clip (over 1% of samples clipped), ok.
+///   although the script kept pressing buttons), audio-nan (NaN or infinite samples), audio-clip (over 1% of samples clipped), ok; for the Commodore
+///   machines also basic-error, basic-ready and utility (CompatTest.Cbm.cs).
 /// With --shots, writes a PNG of the final frame per ROM. --csv writes one row per ROM, --md a summary with the titles per status, --json the documentation site's
 /// compatibility data, one file per system (docs/site/data/compat, see CompatJson.cs).
 /// </summary>
@@ -26,7 +27,7 @@ static partial class CompatTest
         double Coverage, int LastChange, int Frames, long Samples, long Nan, long Clips, float Peak, double Secs);
 
     /// <summary>Statuses in report order (worst first).</summary>
-    static readonly string[] Order = ["loadfail", "unsupported", "exception", "jam", "lock", "hang", "basic-error", "blank", "blank-end", "frozen", "audio-nan", "audio-clip", "ok", "firmware"];
+    static readonly string[] Order = ["loadfail", "unsupported", "exception", "jam", "lock", "hang", "basic-error", "blank", "blank-end", "frozen", "audio-nan", "audio-clip", "ok", "utility", "firmware"];
 
     public static int Run(string[] a)
     {
